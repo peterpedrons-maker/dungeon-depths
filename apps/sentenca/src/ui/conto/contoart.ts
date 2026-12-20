@@ -84,7 +84,16 @@ const HOLD = 4.5; // segundos parado com o quadro inteiro
 const WIPE = 1.0; // a dissolução
 const WORD_T = 0.45; // o tempo de escrever uma palavra da legenda
 
-export function makeConto(frames: CFrame[]) {
+// (Pedro, 20/12) os BRASEIROS do prólogo: dois braseiros de ferro desenhados nos cantos de baixo da parede, e a luz do quadro vem deles (quente,
+// tremendo, mais forte embaixo). Só no prólogo; o Contador conta na luz da praça
+export function makeConto(frames: CFrame[], opts: { braseiros?: boolean } = {}) {
+  const BRAS = !!opts.braseiros;
+  // (o quanto cada braseiro está aceso, 0..1; o prólogo acende um e depois o outro)
+  const fogoK = [BRAS ? 1 : 0, BRAS ? 1 : 0];
+  let fogoA = new Float32Array(0);
+  let fogoB = new Float32Array(0);
+  let brasX = [0, 0];
+  let brasY = 0; // a boca dos braseiros (px)
   const canvas = document.createElement('canvas');
   const g = canvas.getContext('2d')!;
   let W = 0;
@@ -237,6 +246,22 @@ export function makeConto(frames: CFrame[]) {
         const f = Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy));
         light[y * W + x] = 0.1 + 0.85 * f * f * (3 - 2 * f);
       }
+    if (BRAS) {
+      // a luz de cada braseiro: cai com a distância, um pouco mais larga para os lados que para cima
+      brasX = [Math.round(W * 0.075), Math.round(W * 0.925)];
+      brasY = Math.round(H * 0.82);
+      fogoA = new Float32Array(W * H);
+      fogoB = new Float32Array(W * H);
+      const R = H * 0.42;
+      for (let y = 0; y < H; y++)
+        for (let x = 0; x < W; x++) {
+          for (const [k, arr] of [[0, fogoA], [1, fogoB]] as [number, Float32Array][]) {
+            const dx = (x - brasX[k]) / (R * 1.3);
+            const dy = (y - (brasY - H * 0.08)) / (R * 1.7);
+            arr[y * W + x] = 1 / (1 + dx * dx + dy * dy);
+          }
+        }
+    }
     // (refaz o quadro de agora, já riscado até onde estava)
     const keepFt = ft;
     if (fi === 0) keepTone.fill(-2);
@@ -345,6 +370,7 @@ export function makeConto(frames: CFrame[]) {
   const paint = (dt: number, veil: number, image: boolean, run: boolean) => {
     if (!img) return;
     now += dt;
+    if (BRAS) fagulhasPasso(dt);
     let wipeK = 0;
     if (run && !finished) {
       const t = ft + dt;
@@ -379,6 +405,9 @@ export function makeConto(frames: CFrame[]) {
       if (m.life >= m.max) motes.splice(i, 1);
     }
     legendDraw(wipeK);
+    // (o tremor das duas chamas, cada uma no seu ritmo)
+    const flA = 1 + 0.07 * Math.sin(now * 13.1) + 0.05 * Math.sin(now * 23.7 + 1) + 0.03 * Math.sin(now * 41.3);
+    const flB = 1 + 0.07 * Math.sin(now * 12.3 + 2) + 0.05 * Math.sin(now * 25.1 + 4) + 0.03 * Math.sin(now * 37.9 + 1);
     const L = lut();
     const d = img.data;
     const lx0 = 0;
@@ -398,7 +427,16 @@ export function makeConto(frames: CFrame[]) {
           d[o4 + 3] = 0;
           continue;
         }
-        const lv = light[i];
+        let lv = light[i];
+        let quente = 0;
+        if (BRAS) {
+          // (a luz dos braseiros, tremendo; sem eles, quase preto)
+          const fa = fogoA[i] * fogoK[0] * flA;
+          const fb = fogoB[i] * fogoK[1] * flB;
+          const c = Math.min(1.2, (fa + fb) * 1.15 + 0.12 * (fogoK[0] + fogoK[1]) * 0.5);
+          lv = 0.025 + c;
+          quente = Math.min(1, c);
+        }
         let rr: number;
         let gg: number;
         let bb: number;
@@ -417,13 +455,18 @@ export function makeConto(frames: CFrame[]) {
         rr = wr * (0.1 + lv * 0.95) * tone2;
         gg = wg * (0.1 + lv * 0.95) * tone2;
         bb = wb * (0.13 + lv * 1.0) * tone2;
+        if (BRAS) {
+          rr = wr * lv * 1.05 * tone2 * (1 + 0.2 * quente);
+          gg = wg * lv * tone2 * (1 + 0.02 * quente);
+          bb = wb * lv * tone2 * (1 - 0.22 * quente);
+        }
         // o giz (a moldura e o quadro): devolve bem a luz; o risco novo sai claro e esfria em ~1 s
         let k = keepTone[i] > -2 ? keepTone[i] : tone[i];
         if (k > -2 && keepTone[i] === -2 && wipeK > 0 && hash(x * 3 + 1, y * 7 + 5) < wipeK) k = -2;
         if (k > -2) {
           const c = k < 0 ? DUST_RGB : CHALK_RGB[k];
           // (o giz puxado para o frio da pedra: o branco-amarelado caía, na paleta, ora no verde ora no rosa, e o risco virava confete)
-          const l = 0.45 + lv * 0.58;
+          const l = BRAS ? 0.1 + Math.min(1, lv) * 0.9 : 0.45 + lv * 0.58;
           const age = now - born[i];
           const fresh = age < 0.9 ? 1 - age / 0.9 : 0;
           rr = c[0] * l * 0.97 + fresh * 0.2;
@@ -437,7 +480,7 @@ export function makeConto(frames: CFrame[]) {
             const h = hash(x * 7 + 3, y * 13 + 1);
             if (h > 0.1) {
               const c = CHALK_RGB[h < 0.35 ? 0 : h < 0.7 ? 1 : 2];
-              const l = 0.42 + lv * 0.6;
+              const l = BRAS ? 0.1 + Math.min(1, lv) * 0.88 : 0.42 + lv * 0.6;
               rr = c[0] * l * 0.97;
               gg = c[1] * l * 0.97;
               bb = Math.min(1, c[2] * l * 1.06);
@@ -466,6 +509,7 @@ export function makeConto(frames: CFrame[]) {
         d[o4 + 1] = c[1];
         d[o4 + 2] = c[2];
       };
+      if (BRAS) for (let k = 0; k < 2; k++) drawBraseiro(put, brasX[k], brasY, fogoK[k], k);
       for (const m of motes) if (m.life / m.max < 0.6 || (Math.round(m.x) + Math.round(m.y)) % 2) put(m.x, m.y, [142, 140, 168]);
       // a ponta do giz: um pontinho branco que treme
       if (run && tipX >= 0 && ft < drawEnd) {
@@ -476,10 +520,76 @@ export function makeConto(frames: CFrame[]) {
     g.putImageData(img, 0, 0);
   };
 
+  // um braseiro de ferro em pixels: três pés, a bacia, a brasa e a chama (que nasce pequena e cresce com `k`)
+  const fagulhas: { x: number; y: number; vy: number; life: number; k: number }[] = [];
+  const drawBraseiro = (put: (x: number, y: number, c: number[]) => void, cx: number, rim: number, k: number, who: number) => {
+    const u = Math.max(1, Math.round(H / 95)); // (o «pixel» do desenho, para o braseiro ter o mesmo tamanho em toda tela)
+    const lit = 0.35 + 0.65 * k;
+    const ferro = (v: number) => [Math.round(34 + 70 * v * lit), Math.round(28 + 44 * v * lit), Math.round(30 + 26 * v * lit)];
+    const bw = 7 * u; // meia largura da bacia
+    const bh = 5 * u;
+    const floor = H - 1;
+    // os pés (do fundo da bacia ao chão, abrindo)
+    for (let y = rim + bh; y <= floor; y++) {
+      const t = (y - rim - bh) / Math.max(1, floor - rim - bh);
+      for (const s of [-1, 1]) {
+        const x = cx + s * (2 * u + t * 5 * u);
+        for (let w = 0; w < u; w++) put(x + w * s, y, ferro(s < 0 ? 0.25 : 0.55));
+      }
+      if (t < 0.85) for (let w = 0; w < u; w++) put(cx + w, y, ferro(0.4));
+    }
+    // o anel dos pés
+    for (let x = cx - 5 * u; x <= cx + 5 * u; x++) for (let w = 0; w < u; w++) put(x, Math.round(rim + bh + (floor - rim - bh) * 0.45) + w, ferro(0.35));
+    // a bacia (meia lua), mais clara na borda de cima, onde a brasa bate
+    for (let y = rim; y <= rim + bh; y++) {
+      const t = (y - rim) / bh;
+      const hw = Math.round(bw * Math.sqrt(Math.max(0, 1 - t * t * 0.85)));
+      for (let x = cx - hw; x <= cx + hw; x++) put(x, y, ferro(y - rim < u ? 1 : 0.5 - t * 0.3 + (x < cx ? -0.1 : 0.1)));
+    }
+    // a brasa por cima da borda
+    for (let x = cx - bw + u; x <= cx + bw - u; x++) {
+      const h = hash(x * 5 + who * 17, Math.floor(now * 3));
+      const c = k < 0.05 ? [40, 24, 22] : h > 0.6 ? [255, 170, 70] : h > 0.25 ? [220, 80, 36] : [120, 34, 26];
+      put(x, rim - 1, c);
+      if (h > 0.5) put(x, rim - 2, c);
+    }
+    if (k <= 0.02) return;
+    // a chama: cada coluna com uma altura que treme; o miolo claro embaixo, o vermelho na ponta
+    const fw = Math.round(bw * (0.55 + 0.45 * k));
+    const Hf = 16 * u * k * (0.9 + 0.1 * Math.sin(now * 9 + who));
+    for (let x = cx - fw; x <= cx + fw; x++) {
+      const dx = (x - cx) / (fw + 0.5);
+      const n = hash(Math.floor(x / u) * 7 + who * 31, Math.floor(now * 12)) * 0.45 + Math.sin(now * 7 + x * 0.6 + who) * 0.15;
+      const h = Math.max(0, Hf * (1 - dx * dx) * (0.7 + n));
+      for (let y = 0; y < h; y++) {
+        const q = y / Math.max(1, h);
+        const c = q < 0.3 ? [255, 244, 190] : q < 0.55 ? [255, 200, 86] : q < 0.8 ? [240, 122, 44] : [178, 56, 30];
+        if (q > 0.8 && hash(x, y + Math.floor(now * 20)) < 0.35) continue;
+        put(x, rim - 2 - y, c);
+      }
+    }
+    // as fagulhas: poucas, subindo e apagando
+    if (hash(who * 9 + 1, Math.floor(now * 9)) > 0.86 - k * 0.1 && fagulhas.length < 16) fagulhas.push({ x: cx + (r() - 0.5) * fw * 1.4, y: rim - Hf * 0.6, vy: 10 + r() * 14, life: 0.6 + r() * 0.7, k: who });
+    for (const f of fagulhas) if (f.k === who && f.life > 0) put(f.x + Math.sin(f.life * 9) * 1.2, f.y, f.life > 0.35 ? [255, 214, 120] : [210, 96, 40]);
+  };
+  const fagulhasPasso = (dt: number) => {
+    for (let i = fagulhas.length - 1; i >= 0; i--) {
+      const f = fagulhas[i];
+      f.life -= dt;
+      f.y -= f.vy * dt;
+      if (f.life <= 0) fagulhas.splice(i, 1);
+    }
+  };
+
   return {
     canvas,
     resize,
     paint,
+    // (o prólogo) o quanto cada braseiro está aceso, 0..1
+    fogo: (a: number, b: number) => {
+      fogoK[0] = Math.max(0, Math.min(1, a));
+      fogoK[1] = Math.max(0, Math.min(1, b));
+    },
     // as palavras da legenda agora: o meio (fração da tela), a linha de baixo dos glifos e se já foram ditas
     words: () => {
       const last = fi >= frames.length - 1;

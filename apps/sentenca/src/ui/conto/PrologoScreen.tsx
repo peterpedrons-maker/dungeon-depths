@@ -15,35 +15,12 @@ const A = {
 };
 const IN = 0.9; // o véu descobre a parede
 const OUT = 1.1; // o véu cobre de volta
-// (Pedro, 20/12) O ACHADO: antes do 1º risco, a câmera vem chegando pelo escuro até a parede lisa, e uma luz de chama acha a parede (sem névoa).
+// (Pedro, 20/12) O ACHADO: antes do 1º risco, no escuro, os dois braseiros da parede pegam fogo (um, depois o outro) e a luz deles mostra a
+// parede lisa enquanto a câmera recua até ela inteira (contoart.ts, `braseiros`)
 // E o conto um pouco mais depressa (o traço, a pausa com o quadro inteiro e a passagem de um quadro para o outro)
-const ACHADO = 3.6; // segundos da chegada (a luz acha a parede, a câmera para nela)
+const ACHADO = 3.6; // segundos da chegada (os braseiros acendem, a câmera para na parede)
 const VEL = 1.4;
-const ZOOM0 = 1.55; // o quanto a câmera começa perto do meio da parede (e recua até o quadro inteiro)
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
-// um ruído suave que se repete (64 × 64): o tremor da chama
-const NOISE = (() => {
-  const N = 64;
-  const g = new Float32Array(16 * 16);
-  for (let i = 0; i < g.length; i++) g[i] = ((Math.sin(i * 127.1 + 311.7) * 43758.5453) % 1 + 1) % 1;
-  const out = new Float32Array(N * N);
-  const sm = (t: number) => t * t * (3 - 2 * t);
-  for (let y = 0; y < N; y++)
-    for (let x = 0; x < N; x++) {
-      const fx = (x / N) * 16;
-      const fy = (y / N) * 16;
-      const x0 = Math.floor(fx);
-      const y0 = Math.floor(fy);
-      const tx = sm(fx - x0);
-      const ty = sm(fy - y0);
-      const v = (a: number, b: number) => g[((b & 15) << 4) | (a & 15)];
-      const a = v(x0, y0) + (v(x0 + 1, y0) - v(x0, y0)) * tx;
-      const b = v(x0, y0 + 1) + (v(x0 + 1, y0 + 1) - v(x0, y0 + 1)) * tx;
-      out[y * N + x] = a + (b - a) * ty;
-    }
-  return { N, out };
-})();
-const fogAt = (x: number, y: number) => NOISE.out[(((y % NOISE.N) + NOISE.N) % NOISE.N) * NOISE.N + (((x % NOISE.N) + NOISE.N) % NOISE.N)];
+const ZOOM0 = 1.2; // o quanto a câmera começa perto do meio da parede (e recua até o quadro inteiro)
 const coarse = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
 
 export default function PrologoScreen() {
@@ -57,7 +34,7 @@ export default function PrologoScreen() {
   };
 
   useEffect(() => {
-    const conto = (contoRef.current = makeConto(PROLOGO));
+    const conto = (contoRef.current = makeConto(PROLOGO, { braseiros: true }));
     const cv = ref.current!;
     const cg = cv.getContext('2d')!;
     let raf = 0;
@@ -91,6 +68,9 @@ export default function PrologoScreen() {
         achado = Math.min(1, s.t / ACHADO);
         veil = 1 - Math.min(1, s.t / IN); // (sai do preto do jogo)
         if (s.t >= ACHADO) st.current = { p: 'story', t: 0 };
+        // os braseiros pegam fogo: o da esquerda, depois o da direita (com um susto de claridade quando a chama pega)
+        const pega = (a: number) => { const k = Math.max(0, Math.min(1, (s.t - a) / 0.9)); return k * k * (3 - 2 * k) + Math.max(0, 0.25 * Math.sin(Math.min(1, (s.t - a) / 0.5) * Math.PI)) * (s.t > a ? 1 : 0); };
+        conto.fogo(pega(0.55), pega(1.45));
       } else if (s.p === 'story') {
         run = true;
         if (conto.finished()) st.current = { p: 'out', t: 0 };
@@ -101,6 +81,7 @@ export default function PrologoScreen() {
           prologo.end();
         }
       } else veil = 1;
+      if (achado < 0) conto.fogo(1, 1);
       conto.paint(s.p === 'story' ? dt * VEL : dt, veil, true, run);
       if (cv.width !== conto.canvas.width || cv.height !== conto.canvas.height) {
         cv.width = conto.canvas.width;
@@ -120,51 +101,6 @@ export default function PrologoScreen() {
         const sy = (H - sh) / 2 + (H - sh) * 0.25 * (1 - e);
         cg.imageSmoothingEnabled = false;
         cg.drawImage(conto.canvas, sx, sy, sw, sh, 0, 0, W, H);
-        // (Pedro, 20/12: «a luz que acha a parede») no escuro, uma luz quente e pequena, como a de uma chama levada na mão, vem de baixo à esquerda
-        // varrendo a pedra, acha o painel e se abre até ele inteiro; a borda da luz é pontilhada como a luz do jogo, e alguns grãos de pó brilham
-        // nela. No fim a luz cobre tudo (igual ao conto sem efeito), para o 1º risco começar sem emenda
-        const id = cg.getImageData(0, 0, W, H);
-        const d = id.data;
-        const tt = s.t;
-        const sm = (a: number, b: number, x: number) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
-        const ea = sm(0, 1, achado);
-        const lx = W * (0.02 + 0.48 * ea) + Math.sin(achado * 5.2) * W * 0.05 * (1 - ea);
-        const ly = H * (0.78 - 0.3 * ea) + Math.cos(achado * 4.1) * H * 0.05 * (1 - ea);
-        const flick = 1 + 0.035 * Math.sin(tt * 17) + 0.025 * Math.sin(tt * 29 + 1.3) + 0.02 * (fogAt(Math.floor(tt * 40), 7) - 0.5);
-        const rad = H * (0.24 + 1.5 * Math.pow(sm(0.15, 1, achado), 1.6)) * flick;
-        const cheio = sm(0.7, 1, achado); // (no fim a luz vira o quadro inteiro)
-        const quente = 1 - sm(0.55, 1, achado); // (o tom de chama passa ao do conto)
-        for (let y = 0; y < H; y++)
-          for (let x = 0; x < W; x++) {
-            const dx = x - lx;
-            const dy = (y - ly) * 1.15;
-            const q = Math.sqrt(dx * dx + dy * dy) / rad;
-            let L = Math.max(0, 1 - q * q);
-            L = L * L * (3 - 2 * L);
-            const b = BAYER[(y & 3) * 4 + (x & 3)];
-            L = Math.max(0, Math.min(1, Math.round(L * 5 + (b - 0.5)) / 5));
-            L = L + (1 - L) * cheio;
-            const o = (y * W + x) * 4;
-            d[o] = Math.min(255, d[o] * L * (1 + 0.22 * quente));
-            d[o + 1] = d[o + 1] * L * (1 - 0.04 * quente);
-            d[o + 2] = d[o + 2] * L * (1 - 0.3 * quente);
-          }
-        // os grãos de pó: poucos, só onde a luz já chegou, subindo devagar
-        for (let k = 0; k < 14; k++) {
-          const px = Math.floor(((k * 0.618 + 0.13) % 1) * W + Math.sin(tt * 0.7 + k) * 6);
-          const py = Math.floor((((k * 0.377 + 0.5) % 1) * H - tt * (3 + (k % 4))) % H + H) % H;
-          const dx = px - lx;
-          const dy = (py - ly) * 1.15;
-          const L = 1 - Math.sqrt(dx * dx + dy * dy) / (rad * 0.85);
-          const tw = 0.5 + 0.5 * Math.sin(tt * 3 + k * 2.1);
-          if (L <= 0 || tw < 0.35 || px < 0 || px >= W) continue;
-          const o = (py * W + px) * 4;
-          const a = Math.min(1, L * 1.6) * tw * (1 - cheio);
-          d[o] += (255 - d[o]) * a * 0.8;
-          d[o + 1] += (214 - d[o + 1]) * a * 0.8;
-          d[o + 2] += (150 - d[o + 2]) * a * 0.8;
-        }
-        cg.putImageData(id, 0, 0);
       }
     };
     raf = requestAnimationFrame(tick);

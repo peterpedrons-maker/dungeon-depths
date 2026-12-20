@@ -11769,10 +11769,11 @@ lado); a legenda do quadro 3 é o boato de origem inteiro.
 câmera vem do escuro, perto e um pouco abaixo do meio da parede, e recua até ela inteira enquanto a névoa (nuvens grandes, pontilhadas só na
 borda, como a luz do jogo) se abre do meio para as bordas; só então o giz começa. O conto anda 1,4 vez mais depressa (o traço, a pausa com o
 quadro inteiro e a passagem). O prólogo inteiro passou de ~58 s para ~47 s. Espaço/Enter na chegada vai direto para o 1º quadro.
-**A luz que acha a parede (Pedro, 20/12, no lugar da névoa).** A névoa saiu: no escuro, uma luz quente e pequena, como a de uma chama levada
-na mão (com tremor), vem de baixo à esquerda varrendo a pedra, acha o painel e se abre até ele inteiro; a borda é pontilhada como a luz do jogo,
-e uns grãos de pó brilham nela. O tom de chama passa ao do conto no último terço, e no fim a luz cobre tudo, para o 1º risco começar sem
-emenda. Liga com o fim do prólogo (o círculo de luz por onde ele cai).
+**Os braseiros (Pedro, 20/12, no lugar da névoa e depois da «luz que acha a parede»).** A parede do prólogo ganhou DOIS BRASEIROS de ferro
+desenhados em pixel nos cantos de baixo (três pés, a bacia, a brasa, a chama que treme e solta fagulhas), e a luz do quadro inteiro vem
+deles: quente, tremendo cada uma no seu ritmo, mais forte embaixo e alcançando o alto do painel. Na chegada (3,6 s), no escuro, o da
+esquerda pega fogo (com um susto de claridade), depois o da direita, e a câmera recua até a parede inteira; eles ficam acesos o prólogo todo.
+Só no prólogo (`makeConto(..., { braseiros: true })`, `conto.fogo(a, b)` em `contoart.ts`); as histórias do Contador continuam na luz fria da praça.
 
 **Os botões do celular e o aviso de salvamento (Pedro, 20/12: «estão muito grandes»).** Os botões de arremessar, posicionar e girar seguem
 a ALTURA da tela (`--tb: clamp(54px, 16vh, 84px)` em `index.css`): num celular deitado (360 px) cada um tem 76×58 em vez de 92×78, e a
