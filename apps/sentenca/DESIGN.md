@@ -12357,3 +12357,73 @@ Na s2, a lanterna vai ao lintel e a frase aparece, uma palavra dela quica, a res
 - No celular não há gesto de «recolher com o dado na mão» (o botão do dado arremessa): a marca se desfaz tocando-a de novo.
 - A subida de volta pelo poço (do 4 para o 3) e a porta da s2 para a s3 (hoje o corredor acaba numa luz).
 
+
+## 241. A arte das salas 1 e 2 do capítulo 4: o templo engolido, o líquen, a água e a trava da grade (cenógrafo, 20/12)
+
+Pedido: dar vida às duas salas em graybox (§240) sem mexer no puzzle (as casas, os alvos, o que se vê e se alcança, os blocos SALA), mais dois
+pedidos do `enigmista` (a ponta leste do monte de cantaria e um sinal físico da grade travada) e dois do motor (o roxo da luz da mira e o ✕).
+
+### 241.1 As peças novas
+- **`src/scene/liquen.ts`** (`criaLiquen`): o líquen das salas, o mesmo desenho do poço da viagem (halo pontilhado OPACO + miolo de pontinhos que
+  respira), num desenho só por sala. `mancha(p, n, raio)` em qualquer superfície plana; `escorrido(a, b, n, quantas)`: o fio d'água que
+  serpenteia pela pedra (pontinhos sem halo) e as colônias que engrossam embaixo. `longe`: pontos que ele evita (as casas da Troca, 1,3 a
+  1,4 m, porque o ✕ é do mesmo verde; as escritas, 1,5 m ou mais). Apaga com o escuro da Casa (`fxDim`); menos manchas na qualidade média,
+  baixa e no celular; parado com «reduzir movimento».
+- **`c4kit.ts`**: `pilastra` (base, fuste, capitel; quebrada em degrau; a caixa do dado opcional), `entulho` (lascas pequenas giradas),
+  `topoPartido` (as fiadas que sobraram em cima de um muro, em DEGRAUS: o pixel art das ruínas), `aguaDeitada` e `aguaPoca` (a lâmina para o
+  `superficie` da água), `estalactite`. E a rocha separada em duas: **`rock` sem o veio** (paredes e teto: o veio repetido a cada 2,4 m numa
+  parede inteira virava «chuva riscada») e **`rockVein`** com o veio de cobre (as massas soltas: o penedo, as pontas do teto).
+- **A regra das peças** (escrita no kit): a pedra clara (`stone`) é só das coisas das casas e o tom claro (`collar`) só dos colares; nada de
+  decoração redonda solta (o tambor é coisa de casa) e nada pendurado (no capítulo 4, o que pende de um gancho é casa). Por isso o monte de
+  cantaria e o muro do eco passaram para a pedra lavrada escura: as pedras dos ganchos são as únicas claras da s2.
+
+### 241.2 A s1 «Pedra Solta»
+**O lugar:** uma câmara de rocha em que o templo aflora pela primeira vez; a caverna é seca no alto e molhada embaixo, o templo é feito.
+- **A chegada:** a boca da cabine virou um portal do templo (ombreiras e verga de pedra lavrada, soleira gasta), casando com a cantaria do fundo
+  do poço da viagem; a água do poço escorre pela rocha do oeste (o único líquen da chegada) e alguém que esperou ali deixou uma **tigela
+  embaixo da gota** (com um dedo de água; a gota cai nela) e um toco de vela apagado.
+- **O fosso:** a água parada no fundo (`superficie`, parada, escura), as duas lajes da passarela **caídas nela** (partidas, tortas: a história
+  dos dois buracos), o líquen grosso nas duas paredes da linha d'água para cima e no pé dos pilares do apoio, duas gotas do teto (com a ponta de
+  rocha de onde caem) fazendo anel na água. **A única luz fria real da sala** mora ali, embaixo da passarela: os buracos e as vigas se leem em
+  silhueta contra o frio (as cinco luzes frias do graybox saíram, DIRECAO §4.2b).
+- **O chão de rocha:** o penedo virou uma massa de rocha bruta do chão ao teto (a caixa do dado e o obstáculo são os mesmos), um escorrido nele e
+  outro na parede leste, a umidade na beira do fosso, entulho só nos cantos (longe do caminho, do encaixe redondo e dos berços), três pontas
+  de rocha no teto.
+- **O tablado (o templo):** a parede do fundo de cantaria com quatro pilastras (a do meio-leste quebrada, o pedaço dela caído com o entulho), a
+  cornija partida e as fiadas que sobraram em cima dela, em degraus, mais altas no oeste e quase nenhuma no leste, contra a rocha; a porta
+  oeste entre duas pilastras; a água que vaza pela parede do fundo (escorrido, poça, gota); o caminho gasto da passarela até a porta.
+
+### 241.3 A s2 «A Obra Parada»
+**O lugar:** o pátio de uma obra que parou diante da fachada do templo antigo; a obra é de quem veio depois e tentou levantar de novo o que caiu.
+- **A fachada:** a cantaria vai até a cornija (4,9 m; do lado do pátio, com dois entalhes por onde a corrente do contrapeso passa); em cima, a rocha
+  que engoliu o topo e as fiadas que sobraram em degraus, mais altas no meio (onde a roldana se apoia). Três pilastras do lado do pátio (a do leste
+  quebrada), quatro do lado do átrio, entulho no pé. **A caixa do dado continua inteira até o teto** (o dado não passa por cima da fachada).
+- **A obra:** o andaime ganhou o travessão, a escora em diagonal, as braçadeiras de ferro e as tábuas empilhadas ao pé; a **masseira de cal**
+  no pé da parede oeste (a «cal fresca» da legenda), e as juntas de argamassa fresca no muro baixo que o eco assenta. **O monte de cantaria**
+  (enigmista): a ponta leste, de x 2,25 a 2,97, baixou para **1,2 m** (a malha, a caixa do dado e o obstáculo); o resto continua a 1,75 m.
+- **O átrio:** pilastras nas paredes, o caminho gasto do vão à porta e, no canto oeste, a água que vaza: as lajes cederam e juntaram uma **poça**
+  (com a gota do teto fazendo anel), o líquen sobe a parede e a pilastra dali; **a única luz fria real da sala** é baixa, nesse canto. A frase
+  do lintel continua no escuro até a lanterna chegar (o líquen e a luz fria ficam a 2,6 m ou mais dela). Saíram as três luzes frias do graybox.
+- **A trava da grade** (enigmista): no eixo do guincho, em cima do vão (à direita, dos dois lados da fachada), uma **catraca** de ferro com a
+  **lingueta** erguida; e, dentro da ombreira leste, um **ferrolho**. Aceito o julgamento, quando a grade chega em cima (`travada()` e a grade a
+  1), a lingueta **cai nos dentes** e o ferrolho corre para debaixo da grade, rente à verga, com o estalo (`latchShut`, o som de trava que já
+  existe). O ferrolho é o sinal que se vê de verdade: quem volta pelo vão passa embaixo dele (a catraca fica alta e, com a lanterna no
+  lintel, no escuro). No `reset`/`recomecar` volta a subir; no `skip()` já vem caída. Nada disso é casa nem muda o puzzle.
+
+### 241.4 O motor: a luz da mira na face 4 e o ✕
+- **A luz que a mão carrega** na face 4 é o roxo da Troca **lavado** (62% para um quase-neutro, `diehud.ts`): o roxo cheio pintava de roxo a pedra
+  clara das casas e os colares de perto. O dado, a plaquinha e o fantasma do posicionar continuam roxos (o `frame.ts` passou a pintar o fantasma
+  com a cor da FACE, não com a da luz). O alvo e a mira não mudaram.
+- **O ✕ (`TROCA_COR`) fica como está:** de perto é a coisa mais forte do quadro (traço grosso, dois tons, contorno escuro, desenhado por cima) e
+  de longe a forma de X não se confunde com as colônias redondas do líquen; o que se garantiu foi o líquen nunca nascer perto de uma casa.
+
+### 241.5 Conferido
+`tsc`; `npm run verificar` (sem `--tudo`: tudo certo, com `verify_troca`, `verify_c4_pedrasolta`, `verify_c4_obraparada`, `verify_i18n`);
+`verify_colisao --cap3 --cap4` e `--resolvidas` (com o servidor): nenhum buraco (as pilastras, o entulho, o andaime, a verga do portal e as
+lajes do fundo do fosso ganharam caixa e obstáculo). No navegador: as duas salas resolvidas pela regra do toque (`__mdd.trocaToque`) e o
+julgamento da s2 com a tecla E (abre; a grade sobe e trava; o ferrolho e a lingueta caem); a luz da mão perto da pedra da fenda sem roxo; o ✕
+na pedra. **Desempenho:** o trabalho do quadro (sem freio, Pixel 7 emulado, a média de três vistas) foi de 4,2 para 4,7 ms na s1 e de 3,2 para
+3,5 ms na s2; as chamadas de desenho ficaram iguais (82 contra 89 na s1, 87 contra 76 na s2; a trava inteira é uma malha refeita só quando
+mexe). O `verify_desempenho` com freio 4x já estourava o orçamento com o graybox nesta máquina (SwiftShader), e continua estourando; vale
+medir num celular de verdade. **Não testado:** a chegada pela viagem (a cabine encostada no portal novo) só foi vista com o `?ir=`; a
+passada a pé pelas duas salas com as teclas.

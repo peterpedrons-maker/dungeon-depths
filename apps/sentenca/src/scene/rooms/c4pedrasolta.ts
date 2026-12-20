@@ -15,7 +15,10 @@ import * as THREE from 'three';
 import { buildDoor, doorFrame, Kit } from '../kit';
 import { floorPlane, ST } from '../arch';
 import { Batch } from '../peso';
-import { c4Mats, colarChao, colarNicho, colarRedondo, pedraQuadrada, rochaComNicho, solido, tambor } from './c4kit';
+import { aguaDeitada, c4Mats, colarChao, colarNicho, colarRedondo, entulho, estalactite, pedraQuadrada, pilastra, rochaComNicho, solido, tambor, topoPartido } from './c4kit';
+import { mergeInto, rockMass } from '../rocha';
+import { criaLiquen } from '../liquen';
+import { gotejo, superficie, type Superficie } from '../agua';
 import type { Box, Casa, Ctx, Rect, Room } from '../types';
 import { T } from '../../i18n';
 
@@ -135,6 +138,8 @@ export function buildC4PedraSolta(ctx: Ctx): Room {
   const rects: Rect[] = [];
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
   const CP = (id: string) => SALA.casas.find((c) => c.id === id)!;
+  const rochas: THREE.BufferGeometry[] = []; // (as massas de rocha bruta: um desenho só, no fim)
+  const gotas: { x: number; z: number; yTop: number; yBot: number; period: number; phase: number; anel: boolean }[] = []; // (as gotas do teto)
   // o nicho de cada berço de parede (para dentro da rocha, atrás da boca)
   // (a face da rocha é a do meio da pedra, menos no a2, em que a pedra fica 0,1 m para dentro da sala e a face é a parede leste, x 8; o nicho vai
   // da face até o fundo da pedra e mais 7 cm)
@@ -169,7 +174,10 @@ export function buildC4PedraSolta(ctx: Ctx): Room {
   rochaComNicho(B, M.rock, boxes, rects, ROCHA.n, H, nichoDe('c1'));
   rochaComNicho(B, M.rock, boxes, rects, ROCHA.e1, H, nichoDe('c2'));
   rochaComNicho(B, M.rock, boxes, rects, ROCHA.e2, H);
-  solido(B, M.rock, boxes, rects, PENEDO.x0, 0, PENEDO.z0, PENEDO.x1, H, PENEDO.z1);
+  // (o penedo: a caixa do dado e o obstáculo de sempre; a malha é uma massa de rocha bruta do chão ao teto, um palmo para dentro da caixa)
+  boxes.push({ min: V(PENEDO.x0, 0, PENEDO.z0), max: V(PENEDO.x1, H, PENEDO.z1) });
+  rects.push([PENEDO.x0, PENEDO.z0, PENEDO.x1, PENEDO.z1, H]);
+  rochas.push(rockMass({ x: (PENEDO.x0 + PENEDO.x1) / 2 + 0.05, y: H / 2, z: (PENEDO.z0 + PENEDO.z1) / 2, w: PENEDO.x1 - PENEDO.x0 - 0.1, h: H + 0.4, d: PENEDO.z1 - PENEDO.z0 - 0.12, seed: 4111, amp: 0.1, freq: 1.2, round: 0.32, cell: 0.4 }));
   // a parede leste (rocha, do fundo do fosso ao teto; o berço a2 nela) e a norte; a sul do chão de rocha (o leste da fenda)
   rochaComNicho(B, M.rock, boxes, rects, { x0: X1, z0: Z0, x1: X1 + 0.6, z1: Z1 }, H, nichoDe('a2'), FOSSO.fundo - 0.2);
   solido(B, M.rock, boxes, rects, X0 - 0.6, 0, Z0 - 0.6, X1 + 0.6, H, Z0);
@@ -253,41 +261,172 @@ export function buildC4PedraSolta(ctx: Ctx): Room {
   const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 1, connected: true, wallMat: M.rock, uvScale: ST, thick: 0.45, frame: doorFrame('L', SALA.mundo.saida.z, X0, X1, Z0, Z1) });
   door.setOpen(1);
 
-  // ══ A LUZ: o brilho mineral (o líquen e o veio de cobre, o verde-cobre do capítulo), fraco e frio; a lanterna quente é a da cabine ══
-  kit.light(BOCA.x, 2.6, -2.6, 0x8fd8c0, 9);
-  kit.light(4.6, 2.4, -3.0, 0x6fc8b0, 5);
-  kit.light(1.5, 3.4, -7.2, 0x6fc8b0, 14);
-  kit.light(0, -1.6, -9.75, 0x4fb89c, 7);
-  kit.light(-1.0, 3.6, -14.6, 0x9fe0cc, 14);
-  kit.light(-6.0, 3.0, -7.0, 0x6fc8b0, 7);
-  // (os pontos do líquen onde a luz nasce: um punhado de manchas pálidas na rocha, no alto)
+  // ══ A ARTE (cenógrafo, 20/12; DESIGN.md §241) ═══════════════════════════════════════════════════════════════════════════════════════════
+  // O LUGAR: uma câmara de rocha em que o templo antigo aflora pela primeira vez. A chegada e o chão de rocha são caverna (rocha bruta, seca no
+  // alto, molhada embaixo); o FOSSO é obra do templo, com a água parada no fundo, as duas lajes da passarela caídas nela e o líquen grosso na
+  // beira da água (a única luz fria de verdade da sala mora ali, embaixo da passarela: o caminho se lê em silhueta contra o frio); o TABLADO é o
+  // templo: a parede do fundo de cantaria com pilastras, o topo partido em degraus contra a rocha, a porta oeste entre duas pilastras. Um seco,
+  // o outro molhado; um bruto, o outro feito. O FOCO de cada trecho é o do puzzle: na chegada, a pedra clara na fenda e o berço vazio; no chão de
+  // rocha, os dois buracos da passarela contra o brilho do fosso; no tablado, a pedra no berço da beira. Nada de decoração no caminho dos
+  // arremessos, nada claro (o claro é das coisas e dos colares), nada redondo solto, nada pendurado.
+  // (o que o líquen evita: as casas, 1,3 m em volta do meio de cada uma: o ✕ é do mesmo verde)
+  const lq = criaLiquen({ seed: 4121, longe: SALA.casas.map((c) => [c.p[0], c.p[1], c.p[2], 1.3] as [number, number, number, number]) });
+  const nW = V(1, 0, 0);
+  const nE = V(-1, 0, 0);
+  const nN = V(0, 0, 1); // (a parede do norte de um trecho: olha para o sul)
+  const nS = V(0, 0, -1);
+  const nUp = V(0, 1, 0);
+  let sd = 4131;
+  const rr = () => ((sd = (sd * 16807) % 2147483647) & 0xffff) / 0x10000;
+
+  // ── A CHEGADA: a boca da cabine é um portal do templo (o poço da viagem acaba em cantaria: viagemArte.ts), com as ombreiras gastas e a verga;
+  // a água do poço escorre pela rocha do oeste até o chão, e alguém que esperou aqui deixou uma tigela embaixo da gota ──
   {
-    const lq = new THREE.MeshBasicMaterial({ color: 0x4fb89c });
-    const lq2 = new THREE.MeshBasicMaterial({ color: 0xa6f0d6 });
-    let s = 77;
-    const rnd = () => ((s = (s * 16807) % 2147483647) & 0xffff) / 0x10000;
-    const spot = (x: number, y: number, z: number, nx: number, nz: number) => {
-      for (let k = 0; k < 7; k++) {
-        const r = 0.03 + rnd() * 0.05;
-        const m = new THREE.Mesh(new THREE.CircleGeometry(r, 5), k % 3 ? lq : lq2);
-        const a = rnd() * 0.9 - 0.45;
-        const b = rnd() * 0.7 - 0.35;
-        m.position.set(x + (nz !== 0 ? a : 0) + nx * 0.01, y + b, z + (nx !== 0 ? a : 0) + nz * 0.01);
-        m.rotation.y = Math.atan2(nx, nz);
-        m.userData.noPlan = true;
-        m.userData.noCollide = true;
-        kit.group.add(m);
-      }
-    };
-    spot(ROCHA.n.x0 + 0.3, 3.1, ROCHA.n.z1, 0, 1);
-    spot(PENEDO.x0, 2.6, -2.6, -1, 0);
-    spot(2.0, 3.6, ROCHA.sw.z0, 0, -1);
-    spot(X1, 3.2, -12.5, -1, 0);
-    spot(X0, 3.4, -16.0, 1, 0);
+    const bx0 = BOCA.x - BOCA.w / 2;
+    const bx1 = BOCA.x + BOCA.w / 2;
+    const sai = 0.1; // (o quanto o portal sai da rocha)
+    // as ombreiras (a do leste mais estreita: encosta no berço c2) e a verga, de pedra lavrada escura; a soleira gasta no chão
+    B.stone(0.3, BOCA.h, sai, M.dressed, bx0 - 0.15, BOCA.h / 2, -0.012 - sai / 2);
+    B.stone(0.17, BOCA.h, sai, M.dressed, bx1 + 0.085, BOCA.h / 2, -0.012 - sai / 2);
+    B.stone(BOCA.w + 0.62, 0.42, sai + 0.04, M.dressed, BOCA.x - 0.07, BOCA.h + 0.21, -0.012 - (sai + 0.04) / 2);
+    B.stone(BOCA.w + 0.3, 0.035, 0.34, M.dressed, BOCA.x, 0.0175, -0.17);
+    boxes.push({ min: V(bx0 - 0.3, 0, -0.13), max: V(bx0, BOCA.h, 0) }, { min: V(bx1, 0, -0.13), max: V(bx1 + 0.17, BOCA.h, 0) }, { min: V(BOCA.x - 0.07 - (BOCA.w + 0.62) / 2, BOCA.h, -0.16), max: V(BOCA.x - 0.07 + (BOCA.w + 0.62) / 2, BOCA.h + 0.42, 0) });
+    rects.push([bx0 - 0.3, -0.13, bx0, 0.4], [bx1, -0.13, bx1 + 0.17, 0.4]);
+    // o escorrido do oeste (a água que desce do poço pela rocha) e a umidade no pé
+    lq.escorrido(V(ROCHA.n.x0 + 0.012, 4.6, -2.3), V(ROCHA.n.x0 + 0.012, 0.15, -2.55), nW, 22, 0.05);
+    kit.damp(ROCHA.n.x0, 0.05, -2.55, 1, 0, 1.4);
+    // a tigela (barro escuro, lascada) com um dedo de água, e a gota que cai nela; um toco de vela apagado ao lado
+    const tg = V(ROCHA.n.x0 + 0.32, 0, -2.55);
+    // (tudo no lote da sala: o barro no material da madeira, que tem a mesma cor; a água no fundo escuro dos nichos; a cera no tom do colar)
+    const tig = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.085, 0.09, 9, 1, false), M.wood);
+    tig.position.set(tg.x, 0.045, tg.z);
+    B.add(tig);
+    const ag = new THREE.Mesh(new THREE.CircleGeometry(0.115, 9), M.dark);
+    ag.rotation.x = -Math.PI / 2;
+    ag.position.set(tg.x, 0.092, tg.z);
+    B.add(ag);
+    B.stone(0.05, 0.07, 0.05, M.collar, tg.x + 0.2, 0.035, tg.z - 0.16); // (o toco de vela: cera velha)
+    kit.contact(tg.x, tg.z, 0.5);
+    gotas.push({ x: tg.x, z: tg.z, yTop: H - 0.3, yBot: 0.07, period: 4.1, phase: 0.6, anel: false });
   }
 
+  // ── O FOSSO: a água parada no fundo, as duas lajes da passarela caídas nela, o líquen grosso na beira da água e a ÚNICA luz fria ──
+  const AGUA_Y = FOSSO.fundo + 0.16;
+  const agua = superficie(kit, {
+    geo: aguaDeitada(X0, X1, FOSSO.z0, FOSSO.z1, AGUA_Y),
+    flow: [0, 0],
+    turb: 0.08,
+    scale: 1.6,
+    deep: 0x040707,
+    lit: 0x12302c,
+    env: 0x1c3a34,
+    f0: 0.3,
+  });
+  {
+    // as lajes caídas (cada uma partida em duas, tortas, meio afundadas), embaixo dos buracos
+    const laje = (x: number, z: number, w: number, d: number, rx: number, rz: number, ry: number) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.22, d), M.dressed);
+      m.position.set(x, FOSSO.fundo + 0.1, z);
+      m.rotation.set(rx, ry, rz);
+      B.add(m);
+    };
+    laje(-0.2, -8.95, 0.62, 0.95, 0.35, 0.12, 0.2);
+    laje(0.35, -9.4, 0.55, 0.7, -0.18, -0.3, -0.4);
+    laje(-0.15, -10.3, 0.9, 0.6, 0.25, 0.22, 0.9);
+    laje(0.3, -10.7, 0.5, 0.55, -0.4, 0.1, 0.3);
+    // (no fundo do fosso só se cai: o escuro leva de volta; mesmo assim as lajes caídas são sólidas)
+    rects.push([-0.75, -11.0, 0.75, -8.5, FOSSO.fundo + 0.42]);
+    boxes.push({ min: V(-0.75, FOSSO.fundo, -11.0), max: V(0.75, FOSSO.fundo + 0.42, -8.5) });
+    // o líquen: nas duas paredes do fosso, da linha da água até um metro e meio acima, mais denso embaixo e perto das gotas
+    for (let i = 0; i < 95; i++) {
+      const sul = rr() < 0.55;
+      const x = X0 + 0.3 + rr() * (X1 - X0 - 0.6);
+      const y = AGUA_Y + 0.05 + Math.pow(rr(), 2.2) * 1.7;
+      lq.mancha(V(x, y, sul ? FOSSO.z1 : FOSSO.z0), sul ? nS : nN, 0.04 + rr() * 0.07, 3 + Math.floor(rr() * 4));
+    }
+    // (a parede oeste do fosso, embaixo da porta)
+    for (let i = 0; i < 14; i++) lq.mancha(V(X0, AGUA_Y + 0.05 + Math.pow(rr(), 2) * 1.4, FOSSO.z0 + 0.2 + rr() * 2.1), nW, 0.04 + rr() * 0.05, 3);
+    // os pilares do apoio da passarela: o pé molhado
+    for (const z of [-8.75, -9.75, -10.75]) for (const s of [-1, 1]) for (let k = 0; k < 2; k++) lq.mancha(V(s * 0.42 + s * 0.101, AGUA_Y + 0.1 + rr() * 0.5, z + (rr() - 0.5) * 0.12), V(s, 0, 0), 0.03, 3);
+    // as gotas do teto na água (cada uma com a sua ponta de rocha)
+    gotas.push({ x: 5.3, z: -9.4, yTop: H - 1.1, yBot: AGUA_Y, period: 3.3, phase: 0.2, anel: true }, { x: -4.7, z: -10.2, yTop: H - 0.9, yBot: AGUA_Y, period: 5.2, phase: 2.1, anel: true });
+    rochas.push(estalactite(5.3, -9.4, H, 1.3, 4141), estalactite(-4.7, -10.2, H, 1.1, 4142, 0.5));
+  }
+  // A ÚNICA LUZ FRIA da sala: embaixo da passarela, perto da água e do líquen mais denso (a passarela e os buracos em silhueta contra ela)
+  kit.light(-0.9, AGUA_Y + 1.0, -9.75, 0x4fb89c, 16);
+
+  // ── O CHÃO DE ROCHA: o pé molhado das paredes (o líquen sobe pouco), o entulho nos cantos, nunca no caminho nem perto de um berço ──
+  {
+    // a beira do fosso, do lado do chão de rocha: a umidade sobe da água
+    for (let i = 0; i < 18; i++) {
+      const x = X0 + 0.4 + rr() * (X1 - X0 - 0.8);
+      lq.mancha(V(x, 0.003, FOSSO.z1 + 0.06 + rr() * 0.3), nUp, 0.03 + rr() * 0.04, 2);
+    }
+    // um escorrido no penedo (a face oeste, à vista de quem sai da fenda) e outro na parede leste ao norte do penedo
+    lq.escorrido(V(PENEDO.x0 - 0.02, 5.5, -2.0), V(PENEDO.x0 - 0.02, 0.1, -2.6), nE, 16, 0.05);
+    lq.escorrido(V(X1 - 0.012, 4.8, -4.9), V(X1 - 0.012, 0.1, -5.2), nE, 12, 0.045);
+    kit.damp(PENEDO.x0, 0.05, -2.6, -1, 0, 1.3);
+    entulho(B, M.dressed, 4151, 6.4, -5.5, 7.8, -4.35, 7);
+    entulho(B, M.dressed, 4152, -7.8, -6.5, -6.6, -6.0, 5);
+    entulho(B, M.dressed, 4153, -3.1, -6.45, -2.0, -6.0, 4);
+    for (const [x0, z0, x1, z1] of [[6.4, -5.5, 7.8, -4.35], [-7.8, -6.5, -6.6, -6.0], [-3.1, -6.45, -2.0, -6.0]]) boxes.push({ min: V(x0 - 0.2, 0, z0 - 0.2), max: V(x1 + 0.2, 0.24, z1 + 0.2) });
+    for (const [x, z, w] of [[7.1, -4.9, 1.6], [-7.2, -6.25, 1.3], [-2.55, -6.2, 1.1]] as const) kit.contact(x, z, w, 0.8);
+    rochas.push(estalactite(-3.6, -7.3, H, 1.6, 4143, 0.8), estalactite(3.2, -6.8, H, 1.0, 4144, 0.5), estalactite(4.5, -1.0, H, 0.9, 4145, 0.45));
+  }
+
+  // ── O TABLADO: o templo. A parede do fundo de cantaria com as pilastras, a cornija e o topo partido em degraus contra a rocha; a porta oeste
+  // entre duas pilastras; o caminho gasto da passarela até a porta; a água que vaza pela parede do fundo ──
+  {
+    const FZ = Z0 + 0.25; // (a face da parede de cantaria, encostada na rocha)
+    solido(B, M.dressed, boxes, rects, X0, 0, Z0 - 0.01, X1, 3.2, FZ);
+    // a cornija (partida num trecho: caiu com o topo)
+    B.stone(5.6, 0.22, 0.34, M.dressed, -4.9, 3.31, FZ + 0.1);
+    B.stone(6.2, 0.22, 0.34, M.dressed, 3.9, 3.31, FZ + 0.1);
+    // o topo partido: as fiadas que sobraram em cima da cornija, em degraus (mais alto no oeste, quase nada no leste, onde a rocha cedeu)
+    topoPartido(B, M.dressed, { eixo: 'x', a0: X0, a1: X1, c: FZ - 0.14, prof: 0.28, y0: 3.42, alto: (t) => Math.max(0, 6.5 - 9 * t + 2.2 * Math.sin(t * 17)) });
+    // as pilastras (a do meio-leste quebrada: o pedaço dela está no chão)
+    for (const [x, q] of [[-5.6, 0], [-1.9, 0], [1.9, 2.1], [5.6, 0]] as const) {
+      pilastra(B, M, x, FZ, 0, 1, 3.2, q ? { quebra: q, boxes } : { boxes });
+      rects.push([x - 0.4, FZ, x + 0.4, FZ + 0.34]);
+    }
+    entulho(B, M.dressed, 4154, 1.2, FZ + 0.3, 3.0, FZ + 1.1, 8);
+    { const m = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.55, 0.2), M.dressed); m.position.set(2.6, 0.12, FZ + 0.9); m.rotation.set(1.45, 0.5, 0.1); B.add(m); }
+    entulho(B, M.dressed, 4155, 4.2, FZ + 0.3, 7.6, FZ + 0.9, 7);
+    // (o pedaço da pilastra e o entulho dela: o jogador contorna, o dado bate)
+    rects.push([1.0, FZ + 0.15, 3.15, FZ + 1.25, 0.4]);
+    boxes.push({ min: V(1.0, 0, FZ + 0.15), max: V(3.15, 0.4, FZ + 1.25) }, { min: V(4.0, 0, FZ + 0.1), max: V(7.8, 0.24, FZ + 1.1) });
+    kit.contact(2.2, FZ + 0.7, 2.4, 1.0);
+    kit.contact(5.9, FZ + 0.55, 3.2, 0.8);
+    // a porta oeste entre duas pilastras
+    for (const z of [SALA.mundo.saida.z - 1.75, SALA.mundo.saida.z + 1.75]) {
+      pilastra(B, M, X0, z, 1, 0, 3.6, { w: 0.5, boxes });
+      rects.push([X0, z - 0.35, X0 + 0.32, z + 0.35]);
+    }
+    // a água que vaza pela parede do fundo (no oeste, onde as fiadas sobem mais), o pé molhado, a poça e a gota
+    lq.escorrido(V(-4.0, 5.6, FZ + 0.012), V(-4.1, 0.15, FZ + 0.012), nN, 24, 0.055);
+    kit.damp(-4.1, 0.05, FZ, 0, 1, 1.6);
+    kit.puddle(-4.05, FZ + 0.75, 1.1, 0.4);
+    gotas.push({ x: -4.05, z: FZ + 0.7, yTop: H - 0.4, yBot: 0.02, period: 6.3, phase: 3.3, anel: false });
+    // o caminho gasto: da passarela à porta
+    kit.wear([[0, FOSSO.z0 - 0.3], [-2.6, -12.6], [-5.6, -13.7], [X0 + 0.6, SALA.mundo.saida.z]], 1.0);
+    // a frente do tablado (a parede de cantaria do fosso): a umidade sobe da água
+    kit.damp(-5.0, -2.2, FOSSO.z0, 0, 1, 1.8);
+    kit.damp(5.4, -2.3, FOSSO.z0, 0, 1, 1.6);
+  }
+  // (a mesma beira do lado do tablado)
+  for (let i = 0; i < 12; i++) lq.mancha(V(X0 + 0.4 + rr() * (X1 - X0 - 0.8), 0.003, FOSSO.z0 - 0.06 - rr() * 0.25), nUp, 0.03 + rr() * 0.03, 2);
+
+  kit.add(mergeInto(rochas, M.rockVein));
   B.flush(kit);
   kit.bake();
+  {
+    const m = lq.malha();
+    if (m) kit.group.add(m);
+  }
+  // as gotas: as do fosso fazem anel na água; as outras caem na tigela e na poça (só o pingo)
+  const semAnel = { anel() {}, update() {}, dispose() {}, mesh: null } as unknown as Superficie;
+  const gFosso = gotejo(kit, agua, gotas.filter((g) => g.anel));
+  const gSeco = gotejo(kit, semAnel, gotas.filter((g) => !g.anel));
 
   // ══ O ESTADO: o que há em cada casa ══
   const em: Record<string, string | null> = {};
@@ -424,6 +563,9 @@ export function buildC4PedraSolta(ctx: Ctx): Room {
     holdsDie: () => false,
     update(dt, t) {
       kit.tick(dt, t);
+      agua.update();
+      gFosso.update(t);
+      gSeco.update(t);
       if (!ctx.here()) return;
       const p = ctx.player.pos;
       // A QUEDA no fosso (um passo na passarela incompleta): o escuro e a volta à chegada; a sala fica como está (a marca também: §M.3)

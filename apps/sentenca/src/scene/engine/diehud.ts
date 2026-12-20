@@ -4,6 +4,8 @@
 import * as THREE from 'three';
 import { DIE_FACES, FACE_EULER, BENCH } from './constants';
 import { FACES } from '../../faces';
+
+const LUZ_NEUTRA = new THREE.Color('#e8e4dc');
 import { blobShadowTexture } from '../textures';
 import { dieFaceTexture, dieGlowTexture, dieFlashTextures, dieSketchBlend, dieRostoBlend, faceMarks } from '../dietex';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
@@ -465,6 +467,10 @@ export function createDieHud(cx: DieHudCtx) {
     rostosDirty = true;
     updateMats();
     accentLight.color.set(FACES[n - 1]?.color ?? '#ffffff');
+    // (cenógrafo, 20/12, DESIGN.md §241) a luz que a mão carrega na face 4 é o roxo da Troca LAVADO: o roxo cheio pintava de roxo a pedra perto
+    // (a pedra clara das casas, os colares) e brigava com o verde-cobre do capítulo. A face continua roxa no dado, na plaquinha e no fantasma
+    // do posicionar (frame.ts lê a cor da face, não a da luz); só a luz que bate no mundo fica quase neutra
+    if (n === 4) accentLight.color.lerp(LUZ_NEUTRA, 0.62);
   };
   applyFace(3); // o jogo começa na face Fogo
   computeTarget(cx.face, 0);

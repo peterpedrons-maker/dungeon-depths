@@ -1,6 +1,7 @@
 // O LAÇO: o quadro (frame), o laço que o chama (loop), o guarda das cenas (DESIGN.md §144), o erro guardado e a sala vizinha só quando se vê (§106).
 // Saiu do scene.ts (DESIGN.md §146); o estado do motor chega pelo contexto (cx). Caminho quente: nada de alocar por quadro aqui.
 import * as THREE from 'three';
+import { FACES } from '../../faces';
 import type { DieState, AltarPhase, Room } from '../types';
 import { T, tx, type Text } from '../../i18n';
 import { ui } from '../../story/ui';
@@ -917,7 +918,7 @@ export function createFrame(cx: FrameCtx) {
     if (aim) {
       ghost.position.copy(aim.p).addScaledVector(aim.n, R + 0.02);
       ghost.rotation.y = cx.t * 0.8;
-      ghostMat.color.copy(accentLight.color);
+      ghostMat.color.set(FACES[cx.face - 1]?.color ?? '#ffffff'); // (a cor da face, não a da luz da mão: na face 4 a luz é lavada, §241)
     }
 
     // ── mãos (dado e giz trocam de lugar com um deslize suave) ──

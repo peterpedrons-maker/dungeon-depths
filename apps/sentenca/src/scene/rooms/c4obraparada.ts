@@ -24,7 +24,10 @@ import { makeEco } from '../ecos';
 import { makeInscription, type Inscription } from '../inscription';
 import { stairsX } from './shell';
 import { fixedChain, sheave } from './c3kit';
-import { c4Mats, solido } from './c4kit';
+import { aguaPoca, c4Mats, entulho, estalactite, pilastra, solido, topoPartido } from './c4kit';
+import { mergeInto } from '../rocha';
+import { criaLiquen } from '../liquen';
+import { gotejo, superficie } from '../agua';
 import type { Box, Casa, Ctx, Interactable, Rect, Room } from '../types';
 import { T } from '../../i18n';
 
@@ -112,6 +115,8 @@ export const ECO_OBRA_PENSA = T('Ainda está construindo.', 'Still building.', '
 
 export function buildC4ObraParada(ctx: Ctx): Room {
   const M = c4Mats();
+  const cal = new THREE.MeshLambertMaterial({ color: 0x9c968a }); // (a argamassa fresca: cinza claro fosco, nunca o branco da escrita)
+  const corda = M.iron; // (as braçadeiras do andaime: ferro, no lote do ferro)
   const kit = new Kit('troca');
   kit.lively = true;
   const B = new Batch();
@@ -149,9 +154,13 @@ export function buildC4ObraParada(ctx: Ctx): Room {
   }
 
   // ══ A FACHADA do templo, inteira até a rocha, com o VÃO e a GRADE de ferro que sobe e desce por inteiro ══
-  solido(B, M.dressed, boxes, rects, X0, 0, FA.z0, VAO.x0, H, FA.z1);
-  solido(B, M.dressed, boxes, rects, VAO.x1, 0, FA.z0, X1, H, FA.z1);
-  solido(B, M.dressed, boxes, rects, VAO.x0, VAO.h, FA.z0, VAO.x1, H, FA.z1, { rect: false });
+  // (cenógrafo, 20/12, §241: a cantaria vai até a cornija, a 4,9 m; em cima, a rocha da caverna, que engoliu o topo, e as fiadas que sobraram em
+  // degraus. A caixa do dado continua inteira até o teto: o dado não passa por cima da fachada)
+  const CORN = 4.9;
+  solido(B, M.dressed, boxes, rects, X0, 0, FA.z0, VAO.x0, CORN, FA.z1);
+  solido(B, M.dressed, boxes, rects, VAO.x1, 0, FA.z0, X1, CORN, FA.z1);
+  solido(B, M.dressed, boxes, rects, VAO.x0, VAO.h, FA.z0, VAO.x1, CORN, FA.z1, { rect: false });
+  solido(B, M.rock, boxes, rects, X0, CORN, FA.z0 + 0.06, X1, H, FA.z1 - 0.06, { rect: false });
   // (as ombreiras e a verga do vão, um tom mais claro: o vão se lê de longe)
   for (const s of [-1, 1]) B.stone(0.16, VAO.h + 0.16, FA.z1 - FA.z0 + 0.08, M.collar, s < 0 ? VAO.x0 - 0.08 : VAO.x1 + 0.08, (VAO.h + 0.16) / 2, VAO.z);
   B.stone(VAO.x1 - VAO.x0 + 0.32, 0.18, FA.z1 - FA.z0 + 0.08, M.collar, 0, VAO.h + 0.09, VAO.z);
@@ -185,13 +194,26 @@ export function buildC4ObraParada(ctx: Ctx): Room {
     const [mx0, mz0, mx1, mz1] = MONTE;
     let r = 11;
     const rnd = () => ((r = (r * 16807) % 2147483647) & 0xffff) / 0x10000;
+    // (enigmista, 20/12: a ponta leste, de x 2,25 em diante, fica na linha de quem arremessa no contrapeso K do meio do pátio: baixa para 1,2 m)
+    // (cenógrafo: a cantaria do monte é a pedra lavrada escura; a clara é só das pedras dos ganchos)
+    const LESTE = 2.25;
     for (let x = mx0; x < mx1 - 0.05; x += 0.75) {
-      const h = 0.9 + rnd() * 0.5;
-      B.stone(0.72, h, mz1 - mz0, M.stone, x + 0.37, h / 2, (mz0 + mz1) / 2);
-      if (rnd() > 0.4) B.stone(0.5, 0.35, mz1 - mz0 - 0.06, M.dressed, x + 0.3 + rnd() * 0.2, h + 0.17, (mz0 + mz1) / 2);
+      const ponta = x >= LESTE - 0.01;
+      const h = ponta ? 0.85 : 0.9 + rnd() * 0.5;
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.72, h, mz1 - mz0), M.dressed);
+      m.position.set(x + 0.37, h / 2, (mz0 + mz1) / 2);
+      m.rotation.y = (rnd() - 0.5) * 0.06;
+      B.add(m);
+      if (rnd() > 0.4 || ponta) {
+        const c = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.33, mz1 - mz0 - 0.06), M.dressed);
+        c.position.set(ponta ? x + 0.4 : x + 0.3 + rnd() * 0.2, h + 0.165, (mz0 + mz1) / 2);
+        c.rotation.set(0, (rnd() - 0.5) * 0.3, ponta ? 0 : (rnd() - 0.5) * 0.12);
+        B.add(c);
+      }
     }
-    boxes.push({ min: V(mx0, 0, mz0), max: V(mx1, 1.75, mz1) });
-    rects.push([mx0, mz0, mx1, mz1, 1.4]);
+    boxes.push({ min: V(mx0, 0, mz0), max: V(LESTE, 1.75, mz1) }, { min: V(LESTE, 0, mz0), max: V(mx1, 1.2, mz1) });
+    rects.push([mx0, mz0, LESTE, mz1, 1.4], [LESTE, mz0, mx1, mz1, 1.2]);
+    kit.contact((mx0 + mx1) / 2, (mz0 + mz1) / 2, mx1 - mx0 + 0.6, 1.0);
     const [ax0, az0, ax1, az1] = ANT;
     for (const z of [az0 + 0.05, az1 - 0.05]) {
       for (let x = ax0; x <= ax1 + 1e-6; x += 0.17) B.stone(0.05, H, 0.05, M.iron, x, H / 2, z);
@@ -204,7 +226,10 @@ export function buildC4ObraParada(ctx: Ctx): Room {
   // ══ O ECO DA OBRA PARADA (C4.1; cenário): o muro baixo que ele assenta, no canto oeste junto da fachada, e ele agachando e pondo a pedra ══
   {
     const [ex0, ez0, ex1, ez1] = SALA.eco_c41.rect;
-    for (let x = ex0; x < ex1 - 0.05; x += 0.5) B.stone(0.48, 0.42, ez1 - ez0, M.stone, x + 0.25, 0.21, (ez0 + ez1) / 2);
+    for (let x = ex0; x < ex1 - 0.05; x += 0.5) B.stone(0.48, 0.42, ez1 - ez0, M.dressed, x + 0.25, 0.21, (ez0 + ez1) / 2);
+    // (a argamassa fresca nas juntas: a cal clara entre as pedras do muro que ele assenta, e o respingo dela no chão)
+    for (let x = ex0 + 0.5; x < ex1 - 0.05; x += 0.5) B.stone(0.025, 0.4, ez1 - ez0 + 0.01, cal, x, 0.2, (ez0 + ez1) / 2);
+    B.stone(ex1 - ex0, 0.03, ez1 - ez0 + 0.01, cal, (ex0 + ex1) / 2, 0.43, (ez0 + ez1) / 2);
     boxes.push({ min: V(ex0, 0, ez0), max: V(ex1, 0.42, ez1) });
     rects.push([ex0, ez0, ex1, ez1, 0.42]);
     const eco = makeEco({
@@ -226,6 +251,7 @@ export function buildC4ObraParada(ctx: Ctx): Room {
   }
 
   // ══ OS GANCHOS (as casas: todos de argola) e as COISAS que pendem neles ══
+  // (cenógrafo: no capítulo 4 o que pende de um gancho é casa; nada mais na sala pende, nenhum gancho é de enfeite)
   const hookObj: Record<string, THREE.Object3D[]> = {};
   const hookMat = M.iron;
   for (const c of SALA.casas) {
@@ -258,6 +284,36 @@ export function buildC4ObraParada(ctx: Ctx): Room {
     solido(B, M.wood, boxes, rects, y1.p[0] - 0.1, 0, y1.p[2] - 0.32, y1.p[0] + 0.1, 3.3, y1.p[2] - 0.12);
     B.stone(1.8, 0.08, 0.32, M.wood, y1.p[0] - 0.7, 3.1, y1.p[2] - 0.22);
     solido(B, M.wood, boxes, rects, y1.p[0] - 1.6, 0, y1.p[2] - 0.32, y1.p[0] - 1.4, 3.3, y1.p[2] - 0.12);
+    // (cenógrafo) o travessão de baixo, a escora em diagonal e as amarras: o andaime parado no meio do pátio (só a malha: o dado passa pelo vão;
+    // o jogador não passa entre os postes)
+    const zc = y1.p[2] - 0.22;
+    B.stone(1.4, 0.09, 0.09, M.wood, y1.p[0] - 0.8, 0.95, zc + 0.12);
+    boxes.push({ min: V(y1.p[0] - 1.5, 0.9, zc + 0.07), max: V(y1.p[0] - 0.1, 1.0, zc + 0.17) });
+    {
+      const a = V(y1.p[0] - 1.42, 0.25, zc - 0.12);
+      const b = V(y1.p[0] - 0.12, 2.95, zc - 0.12);
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.08, a.distanceTo(b), 0.08), M.wood);
+      m.position.copy(a).add(b).multiplyScalar(0.5);
+      m.rotation.z = -Math.atan2(b.x - a.x, b.y - a.y);
+      B.add(m);
+      // (para o dado, a escora em quatro degraus finos atrás dos postes)
+      for (let k = 0; k < 4; k++) {
+        const p0 = a.clone().lerp(b, k / 4);
+        const p1 = a.clone().lerp(b, (k + 1) / 4);
+        boxes.push({ min: V(p0.x - 0.04, p0.y, a.z - 0.04), max: V(p1.x + 0.04, p1.y, a.z + 0.04) });
+      }
+    }
+    for (const [x, y] of [[y1.p[0] - 1.5, 0.95], [y1.p[0] - 0.1, 0.95], [y1.p[0] - 1.5, 3.05], [y1.p[0] - 0.1, 3.05]] as const) {
+      B.stone(0.26, 0.12, 0.26, corda, x, y, zc);
+      boxes.push({ min: V(x - 0.13, y - 0.06, zc - 0.13), max: V(x + 0.13, y + 0.06, zc + 0.13) });
+    }
+    rects.push([y1.p[0] - 1.6, zc - 0.16, y1.p[0], zc + 0.18]);
+    // as tábuas que sobraram, empilhadas ao pé do andaime (do lado de dentro do pátio, longe do gancho)
+    for (let k = 0; k < 4; k++) B.stone(1.7 - k * 0.12, 0.05, 0.26, M.wood, y1.p[0] - 2.6 + k * 0.03, 0.025 + k * 0.05, zc - 0.7 + (k % 2) * 0.03);
+    rects.push([y1.p[0] - 3.5, zc - 0.86, y1.p[0] - 1.7, zc - 0.54, 0.2]);
+    boxes.push({ min: V(y1.p[0] - 3.5, 0, zc - 0.86), max: V(y1.p[0] - 1.7, 0.2, zc - 0.54) });
+    kit.contact(y1.p[0] - 0.8, zc, 2.2, 0.8);
+    kit.contact(y1.p[0] - 2.6, zc - 0.7, 2.0, 0.6);
   }
   // as coisas: a LANTERNA (ferro e vidro, acesa e fechada) e as três pedras de argola com o nome talhado nelas (GRANDE e PEQUENAS)
   const obj: Record<string, THREE.Group> = {};
@@ -316,13 +372,186 @@ export function buildC4ObraParada(ctx: Ctx): Room {
     boxes.push({ min: V(1.5, 1.15, Z0), max: V(1.7, 1.45, Z0 + 0.12) });
   }
 
-  // ══ A LUZ: a lanterna é a luz do lugar; no átrio, só o frio do líquen, fraco (sem a lanterna, a frase não se lê) ══
-  kit.light(-5.0, 4.6, -18.5, 0x4fb89c, 3.5);
-  kit.light(5.0, 4.6, -15.0, 0x4fb89c, 2.5);
-  kit.light(6.5, 3.4, -2.0, 0x6fc8b0, 3); // (a entrada, para quem chega)
+  // ══ A ARTE (cenógrafo, 20/12; DESIGN.md §241) ═══════════════════════════════════════════════════════════════════════════════════════════
+  // O LUGAR: o pátio de uma obra que parou diante da fachada do templo. A fachada é a do templo antigo (pilastras, a cornija, o topo engolido pela
+  // rocha e partido em degraus); a obra é de quem veio depois e tentou levantar de novo o que caiu (o andaime, o monte de cantaria, a masseira de
+  // cal, o muro baixo que o eco assenta e que nunca sobe). Atrás da grade, o átrio: o templo por dentro, lajes, pilastras, o fundo com a porta
+  // e a frase, e a água que vaza no canto oeste (o único líquen grosso da sala e a única luz fria). O FOCO: do pátio, a lanterna (a única luz
+  // quente) e, pela grade, a porta; a corrente do contrapeso desenha o caminho do peso até a grade. Nada pende além das coisas dos ganchos.
+  const lq = criaLiquen({
+    seed: 4221,
+    longe: [...SALA.casas.map((c) => [c.p[0], c.p[1] - 0.3, c.p[2], 1.4] as [number, number, number, number]), [FR.x, FR.y, FR.z, 2.6]],
+  });
+  let sd = 4231;
+  const rr = () => ((sd = (sd * 16807) % 2147483647) & 0xffff) / 0x10000;
+  const rochas: THREE.BufferGeometry[] = [];
 
+  // ── A FACHADA: as pilastras dos dois lados, a cornija e as fiadas que sobraram em cima dela, em degraus, contra a rocha ──
+  {
+    const fp = FA.z1; // (a face do pátio)
+    const fa = FA.z0; // (a do átrio)
+    for (const x of [-2.6, 2.3, 6.6]) {
+      pilastra(B, M, x, fp, 0, 1, CORN, x === 6.6 ? { quebra: 2.4, boxes } : { boxes });
+      rects.push([x - 0.4, fp, x + 0.4, fp + 0.3]);
+    }
+    for (const x of [-6.5, -2.6, 2.6, 6.5]) {
+      pilastra(B, M, x, fa, 0, -1, CORN, { boxes });
+      rects.push([x - 0.4, fa - 0.3, x + 0.4, fa]);
+    }
+    for (const [z, nz] of [[fp, 1], [fa, -1]] as const) {
+      // a cornija (partida no oeste, onde a rocha desceu; do lado do pátio, com os dois entalhes por onde a corrente do contrapeso passa)
+      const trechos: [number, number][] = nz > 0 ? [[-4.4, VAO.x1 - 0.45], [VAO.x1 + 0.05, 3.75], [4.25, X1]] : [[-4.4, X1]];
+      for (const [a, b] of trechos) B.stone(b - a, 0.24, 0.36, M.dressed, (a + b) / 2, CORN + 0.12, z + nz * 0.12);
+      B.stone(1.6, 0.24, 0.36, M.dressed, -7.1, CORN + 0.12, z + nz * 0.12);
+      // as fiadas de cima: altas no meio (onde a roldana se apoia), poucas no oeste, médias no leste
+      topoPartido(B, M.dressed, {
+        eixo: 'x',
+        a0: X0,
+        a1: X1,
+        c: z - nz * 0.15,
+        prof: 0.3,
+        y0: CORN + 0.24,
+        alto: (t) => Math.min(4, 4.6 * Math.exp(-(((t - 0.6) / 0.24) ** 2)) + 1.3 * Math.sin(t * 13 + (nz > 0 ? 0 : 1.7)) - 0.2),
+      });
+    }
+    // o que caiu do topo, no pé da fachada do lado do pátio (longe do vão, do gancho K e do muro do eco)
+    entulho(B, M.dressed, 4241, -4.2, fp + 0.25, -3.2, fp + 0.8, 6);
+    entulho(B, M.dressed, 4242, 6.0, fp + 0.3, 7.7, fp + 1.0, 8);
+    boxes.push({ min: V(-4.35, 0, fp + 0.05), max: V(-3.05, 0.22, fp + 1.0) }, { min: V(5.8, 0, fp + 0.05), max: V(7.85, 0.22, fp + 1.2) });
+    kit.contact(7.0, fp + 0.6, 2.2, 0.9);
+  }
+
+  // ── A OBRA: a masseira de cal no pé da parede oeste (a cal fresca: o cheiro da legenda), o respingo dela no chão ──
+  {
+    const mx = X0 + 0.55;
+    const mz = -8.0;
+    B.stone(0.06, 0.32, 1.3, M.wood, mx - 0.33, 0.16, mz);
+    B.stone(0.06, 0.32, 1.3, M.wood, mx + 0.33, 0.16, mz);
+    B.stone(0.72, 0.32, 0.06, M.wood, mx, 0.16, mz - 0.62);
+    B.stone(0.72, 0.32, 0.06, M.wood, mx, 0.16, mz + 0.62);
+    B.stone(0.6, 0.2, 1.18, cal, mx, 0.12, mz);
+    B.stone(0.5, 0.012, 0.4, cal, mx + 0.6, 0.006, mz + 0.5);
+    boxes.push({ min: V(mx - 0.36, 0, mz - 0.65), max: V(mx + 0.36, 0.32, mz + 0.65) });
+    rects.push([mx - 0.36, mz - 0.65, mx + 0.36, mz + 0.65, 0.32]);
+    kit.contact(mx, mz, 1.0, 1.6);
+  }
+
+  // ── O PÁTIO: a água que escorre pela rocha do oeste e do sul (o líquen nasce ali, pouco: o pátio é seco), o desgaste da entrada ao andaime ──
+  lq.escorrido(V(X0 + 0.012, 5.8, -9.4), V(X0 + 0.012, 0.1, -9.6), V(1, 0, 0), 20, 0.05);
+  lq.escorrido(V(-6.2, 6.2, Z1 - 0.012), V(-6.5, 0.1, Z1 - 0.012), V(0, 0, -1), 16, 0.05);
+  kit.damp(X0, 0.05, -9.6, 1, 0, 1.4);
+  kit.damp(-6.5, 0.05, Z1, 0, -1, 1.3);
+  kit.wear([[ESCADA.xLow - 0.2, (ESCADA.z0 + ESCADA.z1) / 2], [1.0, -4.0], [-2.0, -7.6], [0, -10.9]], 1.1);
+  rochas.push(estalactite(-6.0, -1.2, H, 1.2, 4243, 0.55), estalactite(-7.4, -9.6, H, 0.9, 4244, 0.45), estalactite(5.0, -5.5, H, 1.4, 4245, 0.7));
+
+  // ── O ÁTRIO: o templo por dentro. A pilastra do fundo, o desgaste do vão à porta; e, no canto oeste, a água que vaza: as lajes cederam e
+  // juntaram uma poça, a gota cai do teto nela, o líquen sobe a parede (a única luz fria da sala mora aqui) ──
+  pilastra(B, M, -4.6, Z0, 0, 1, CORN, { boxes });
+  rects.push([-5.0, Z0, -4.2, Z0 + 0.3]);
+  for (const [z, s] of [[-14.6, -1], [-20.2, -1], [-15.4, 1]] as const) {
+    pilastra(B, M, s < 0 ? X0 : X1, z, -s, 0, CORN, { boxes });
+    rects.push(s < 0 ? [X0, z - 0.4, X0 + 0.3, z + 0.4] : [X1 - 0.3, z - 0.4, X1, z + 0.4]);
+  }
+  kit.wear([[0, FA.z0 - 0.4], [0, -16.8], [0, Z0 + 0.6]], 1.2);
+  const POCA = { x: -6.4, z: -19.6, rx: 1.05, rz: 1.25 };
+  const poca = superficie(kit, {
+    geo: aguaPoca(POCA.x, POCA.z, POCA.rx, POCA.rz, 0.018, 4.2),
+    flow: [0, 0],
+    turb: 0.07,
+    scale: 1.7,
+    deep: 0x050706,
+    lit: 0x10221f,
+    env: 0x1a302c,
+    f0: 0.24,
+    opacidade: 0.7,
+  });
+  {
+    // o líquen: na beira da poça, no pé e na parede do oeste e do fundo, subindo por onde a água vaza; mais denso embaixo
+    for (let i = 0; i < 26; i++) {
+      const a = rr() * Math.PI * 2;
+      const k = 1.0 + rr() * 0.45;
+      lq.mancha(V(POCA.x + Math.cos(a) * POCA.rx * k, 0.004, POCA.z + Math.sin(a) * POCA.rz * k), V(0, 1, 0), 0.03 + rr() * 0.05, 3);
+    }
+    lq.escorrido(V(X0 + 0.012, 6.0, -20.6), V(X0 + 0.012, 0.1, -19.9), V(1, 0, 0), 34, 0.065);
+    lq.escorrido(V(-6.9, 5.4, Z0 + 0.012), V(-6.7, 0.1, Z0 + 0.012), V(0, 0, 1), 22, 0.055);
+    for (let i = 0; i < 18; i++) lq.mancha(V(X0 + 0.012, 0.1 + Math.pow(rr(), 2) * 1.2, -18.6 - rr() * 3.2), V(1, 0, 0), 0.04 + rr() * 0.05, 3);
+    kit.damp(X0, 0.05, -20.0, 1, 0, 2.0);
+    kit.damp(-6.8, 0.05, Z0, 0, 1, 1.6);
+    rochas.push(estalactite(POCA.x + 0.2, POCA.z - 0.3, H, 1.3, 4246, 0.6));
+  }
+  // A ÚNICA LUZ FRIA: no canto da poça, baixa (a frase, do outro lado do átrio, continua no escuro até a lanterna chegar)
+  kit.light(-6.6, 1.1, -19.9, 0x4fb89c, 8);
+
+  // ── A TRAVA DA GRADE (enigmista, 20/12): a catraca no eixo do guincho, em cima do vão, dos dois lados da fachada, e a LINGUETA de ferro que fica
+  // erguida enquanto a grade obedece ao contrapeso. Aceito o julgamento, quando a grade chega em cima, a lingueta CAI nos dentes (o estalo): a Casa
+  // a travou, e a pedra pequena no contrapeso não a segura mais. Não é peça de puzzle: só mostra por que a grade não desce ──
+  const pinos: THREE.Vector3[] = []; // (o pino de cada lingueta, dos dois lados)
+  {
+    const CX = VAO.x1 + 0.42;
+    const CY = VAO.h + 0.55;
+    for (const [z, nz] of [[FA.z1, 1], [FA.z0, -1]] as const) {
+      const g = new THREE.Group();
+      g.position.set(CX, CY, z + nz * 0.07);
+      // o eixo, o tambor do guincho e a catraca (a roda dentada: o disco e os dentes)
+      const eixo = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.16, 8), M.iron);
+      eixo.rotation.x = Math.PI / 2;
+      g.add(eixo);
+      const roda = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.05, 14), M.iron);
+      roda.rotation.x = Math.PI / 2;
+      g.add(roda);
+      for (let k = 0; k < 12; k++) {
+        const a = (k / 12) * Math.PI * 2;
+        const d = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.06, 0.05), M.iron);
+        d.position.set(Math.cos(a) * 0.22, Math.sin(a) * 0.22, 0);
+        d.rotation.z = a + 0.5;
+        g.add(d);
+      }
+      // a chapa que prende tudo na fachada
+      const chapa = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.62, 0.03), M.iron);
+      chapa.position.set(0.12, 0.05, -nz * 0.05);
+      g.add(chapa);
+      g.updateMatrixWorld(true);
+      // (as peças paradas vão para o lote da sala: um desenho só)
+      B.addGroup(g);
+      pinos.push(new THREE.Vector3(CX + 0.36, CY + 0.28, z + nz * 0.11));
+    }
+  }
+  // e o FERROLHO: com a lingueta, uma barra de ferro corre de dentro da ombreira leste para debaixo da grade erguida, rente à verga, no meio da
+  // espessura da fachada: quem volta pelo vão a vê em cima da cabeça, dos dois lados (a catraca fica alta e no escuro depois que a lanterna
+  // vai para o lintel; o ferrolho fica no caminho)
+  // (as duas linguetas e o ferrolho são UMA malha, refeita só quando se mexem: na queda, ~0,15 s, e no recomeçar)
+  const trava = new THREE.Mesh(new THREE.BufferGeometry(), M.chain);
+  kit.group.add(trava);
+  B.stone(0.08, 0.2, 0.3, M.iron, VAO.x1 - 0.04, VAO.h - 0.1, VAO.z); // (a guia do ferrolho na boca da ombreira)
+  const peca = (w: number, h: number, d: number, x: number, y: number, z: number, rz = 0, px = 0, py = 0) => {
+    const g = new THREE.BoxGeometry(w, h, d).translate(x, y, 0);
+    if (rz) g.rotateZ(rz);
+    return g.translate(px, py, z);
+  };
+  let linguetaK = -1; // 0 erguida .. 1 caída na catraca
+  const setLingueta = (k: number) => {
+    if (k === linguetaK) return;
+    linguetaK = k;
+    const rz = (1 - k) * -1.0 + k * -0.15; // (erguida: a ponta para cima; caída: a ponta nos dentes)
+    const gs: THREE.BufferGeometry[] = [];
+    for (const p of pinos) gs.push(peca(0.36, 0.06, 0.04, -0.17, 0, p.z, rz, p.x, p.y), peca(0.06, 0.1, 0.04, -0.33, -0.05, p.z, rz, p.x, p.y), peca(0.07, 0.07, 0.08, 0, 0, p.z, 0, p.x, p.y));
+    gs.push(peca(0.55, 0.09, 0.14, VAO.x1 + 0.3 - Math.min(1, k * 1.15) * 0.62, VAO.h - 0.1, VAO.z));
+    const m = mergeInto(gs, M.chain);
+    trava.geometry.dispose();
+    trava.geometry = m.geometry;
+    trava.geometry.computeBoundingSphere();
+    for (const g of gs) g.dispose();
+  };
+  setLingueta(0);
+
+  kit.add(mergeInto(rochas, M.rockVein));
   B.flush(kit);
   kit.bake();
+  {
+    const m = lq.malha();
+    if (m) kit.group.add(m);
+  }
+  const gota = gotejo(kit, poca, [{ x: POCA.x + 0.2, z: POCA.z - 0.3, yTop: H - 1.2, yBot: 0.018, period: 3.9, phase: 1.3 }]);
 
   // ══ O ESTADO: o que há em cada gancho ══
   const em: Record<string, string | null> = {};
@@ -394,6 +623,7 @@ export function buildC4ObraParada(ctx: Ctx): Room {
     locked = false;
     doorK = 0;
     door.setOpen(0);
+    setLingueta(0);
     setGrade(aberta() ? 1 : 0);
     setRead(lida() ? 1 : 0);
   };
@@ -508,6 +738,19 @@ export function buildC4ObraParada(ctx: Ctx): Room {
     update(dt, t) {
       kit.tick(dt, t);
       for (const f of upd) f(dt, t);
+      poca.update();
+      gota.update(t);
+      // a lingueta: cai (depressa, com um repique) quando a Casa trava a grade em cima; sobe devagar se a sala recomeça
+      {
+        const alvo = travada() && gk >= 1 ? 1 : 0;
+        if (alvo !== linguetaK) {
+          const k = alvo > linguetaK ? Math.min(1, linguetaK + dt / 0.14) : Math.max(0, linguetaK - dt / 0.8);
+          setLingueta(k);
+          if (k >= 1 && ctx.here()) {
+            ctx.sfx('latchShut', 'grade', V(VAO.x1 + 0.42, VAO.h + 0.55, VAO.z));
+          }
+        }
+      }
       // a grade: sobe devagar (~1,2 s) quando o peso grande chega ao contrapeso; cai depressa (~0,35 s) quando ele sai; e, aceito o julgamento,
       // sobe e fica (a volta)
       const gt = aberta() || travada() ? 1 : 0;
@@ -566,6 +809,7 @@ export function buildC4ObraParada(ctx: Ctx): Room {
       solved = true;
       doorK = 1;
       door.setOpen(1);
+      setLingueta(1);
     },
     isSolved: () => solved,
     dispose() {},

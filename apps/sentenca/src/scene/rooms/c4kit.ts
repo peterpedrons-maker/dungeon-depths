@@ -5,12 +5,13 @@
 import * as THREE from 'three';
 import { THEMES } from '../textures';
 import { flagstones, masonry, reliefMat } from '../arch';
-import { rockMat, rockTexture } from '../rocha';
+import { rockMass, rockMat, rockTexture } from '../rocha';
 import type { Batch } from '../peso';
 import type { Box, Rect } from '../types';
 
 export interface C4Mats {
-  rock: THREE.MeshLambertMaterial; // a rocha da caverna (com o veio de cobre que brilha um pouco no escuro)
+  rock: THREE.MeshLambertMaterial; // a rocha da caverna (as paredes e o teto: sem o veio, que repetido a cada 2,4 m numa parede inteira virava chuva riscada)
+  rockVein: THREE.MeshLambertMaterial; // a rocha com o veio de cobre que brilha um pouco no escuro (as massas soltas: o penedo, as pontas do teto)
   rockFloor: THREE.MeshLambertMaterial;
   dressed: THREE.MeshLambertMaterial; // a pedra lavrada do templo
   slabs: THREE.MeshLambertMaterial; // as lajes do tablado
@@ -33,9 +34,11 @@ export function c4Mats(): C4Mats {
   };
   if (mats) return mats;
   const rockT = rockTexture({ seed: 4101, base: ['#1c1a17', '#23211d', '#2b2823', '#34302a', '#3d3831'], crack: '#050403', cells: 18, strata: 0.8, cracks: 5, vein: { color: '#2a6a5c', glow: '#5fd0b0', n: 1 } });
+  const bareT = rockTexture({ seed: 4107, base: ['#1c1a17', '#23211d', '#2b2823', '#34302a', '#3d3831'], crack: '#050403', cells: 18, strata: 0.8, cracks: 5 });
   const floorT = rockTexture({ seed: 4102, base: ['#22201c', '#292620', '#302c26', '#37332c'], crack: '#060504', cells: 22, strata: 0.3, cracks: 3 });
   mats = {
-    rock: rockMat(rockT, { bump: 6, glowK: 0.35 }),
+    rock: rockMat(bareT, { bump: 6 }),
+    rockVein: rockMat(rockT, { bump: 6, glowK: 0.35 }),
     rockFloor: rockMat(floorT, { bump: 4 }),
     dressed: reliefMat(masonry({ rows: [22, 32], blocks: [40, 76], seed: 4103, theme: 'troca', tint: 1.0, cracks: 0.35 }), 3),
     slabs: reliefMat(flagstones(4104, 'troca'), 4),
@@ -147,6 +150,130 @@ export function pedraQuadrada(M: C4Mats, L: number, seed: number) {
     g.add(chip);
   }
   return g;
+}
+
+// ══ AS PEÇAS DA RUÍNA (cenógrafo, 20/12; DESIGN.md §241): o templo antigo engolido pela caverna. Tudo na pedra lavrada ESCURA (`dressed`) ou na
+// rocha: a pedra clara (`stone`) é só das coisas das casas e o tom claro (`collar`) só dos colares. Nada de decoração redonda solta (o tambor é
+// coisa de casa), nada pendurado (no capítulo 4, o que pende de um gancho é casa) ══
+
+// UMA PILASTRA encostada na parede (a face da parede em (x, z), virada para nx, nz): a base mais larga, o fuste e o capitel; `quebra` = a
+// altura em que ela parou (a parte de cima caiu: o topo fica em degrau). Sem colisão (rente à parede: a sala põe o obstáculo se precisar)
+export function pilastra(B: Batch, M: C4Mats, x: number, z: number, nx: number, nz: number, h: number, o: { w?: number; prof?: number; quebra?: number; boxes?: Box[] } = {}) {
+  const w = o.w ?? 0.62;
+  const pf = o.prof ?? 0.2;
+  const along = Math.abs(nz) > 0.5; // (a parede corre em x)
+  if (o.boxes) {
+    // (a caixa do dado: o fuste inteiro, com a saliência da base; o capitel fica no alto)
+    const hw = (w + 0.18) / 2;
+    const d = pf + 0.1;
+    const [ax0, ax1] = along ? [x - hw, x + hw] : [Math.min(x, x + nx * d), Math.max(x, x + nx * d)];
+    const [az0, az1] = along ? [Math.min(z, z + nz * d), Math.max(z, z + nz * d)] : [z - hw, z + hw];
+    o.boxes.push({ min: new THREE.Vector3(ax0, 0, az0), max: new THREE.Vector3(ax1, Math.min(h, o.quebra ?? h) + 0.3, az1) });
+  }
+  const box = (ww: number, hh: number, dd: number, y: number, out: number) => {
+    const sx = along ? ww : dd;
+    const sz = along ? dd : ww;
+    B.stone(sx, hh, sz, M.dressed, x + nx * (out + dd / 2 - 0.01), y + hh / 2, z + nz * (out + dd / 2 - 0.01));
+  };
+  const top = Math.min(h, o.quebra ?? h);
+  box(w + 0.18, 0.32, pf + 0.1, 0, 0); // a base
+  box(w + 0.08, 0.1, pf + 0.05, 0.32, 0); // o toro da base
+  if (top > 0.6) box(w, top - 0.42 - (top < h ? 0 : 0.38), pf, 0.42, 0); // o fuste
+  if (top >= h) {
+    box(w + 0.1, 0.14, pf + 0.06, h - 0.38, 0); // o colarinho
+    box(w + 0.24, 0.24, pf + 0.14, h - 0.24, 0); // o ábaco
+  } else {
+    // (quebrada: um toco de fuste mais curto de um lado, a quebra em degrau)
+    box(w * 0.55, 0.3, pf, top, 0);
+  }
+}
+
+// ENTULHO: lascas de pedra lavrada caídas (pequenas, ≤ 0,4 m, giradas, meio enterradas), num retângulo; nunca no caminho (a sala escolhe onde)
+export function entulho(B: Batch, mat: THREE.Material, seed: number, x0: number, z0: number, x1: number, z1: number, n: number, y = 0) {
+  let s = seed;
+  const r = () => ((s = (s * 16807) % 2147483647) & 0xffff) / 0x10000;
+  for (let i = 0; i < n; i++) {
+    const w = 0.14 + r() * 0.26;
+    const h = 0.08 + r() * 0.16;
+    const d = 0.12 + r() * 0.22;
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    m.position.set(x0 + r() * (x1 - x0), y + h * 0.3, z0 + r() * (z1 - z0));
+    m.rotation.set((r() - 0.5) * 0.5, r() * Math.PI, (r() - 0.5) * 0.5);
+    B.add(m);
+  }
+}
+
+// O TOPO PARTIDO de um muro de cantaria (o pixel art das ruínas: as pedras faltando em DEGRAUS): fiadas de blocos de `fiada` m de altura, de
+// x0 a x1 (ou z0 a z1, `eixo`), a partir de `y0`; em cada coluna de blocos o muro acaba numa altura (a função `alto(t)` dá quantas fiadas, t de 0 a
+// 1 ao longo do muro). As juntas desencontradas fiada a fiada. Só a malha (a colisão é da sala)
+export function topoPartido(B: Batch, mat: THREE.Material, o: { eixo: 'x' | 'z'; a0: number; a1: number; c: number; prof: number; y0: number; fiada?: number; bloco?: number; alto: (t: number) => number }) {
+  const f = o.fiada ?? 0.45;
+  const b = o.bloco ?? 0.9;
+  const L = o.a1 - o.a0;
+  const nc = Math.max(1, Math.round(L / (b / 2)));
+  const passo = L / nc; // (meias-pedras: a junta desencontra de uma fiada para a outra)
+  const altura = Array.from({ length: nc }, (_, i) => Math.max(0, Math.round(o.alto((i + 0.5) / nc))));
+  const maxF = Math.max(0, ...altura);
+  for (let k = 0; k < maxF; k++) {
+    const off = k % 2;
+    let i = off ? -1 : 0;
+    while (i < nc) {
+      const i0 = Math.max(0, i);
+      const i1 = Math.min(nc, i + 2);
+      // a pedra existe se as duas meias-colunas dela chegam a esta fiada; se só uma chega, meia pedra
+      let a = i0;
+      let e = i1;
+      while (a < e && altura[a] <= k) a++;
+      while (e > a && altura[e - 1] <= k) e--;
+      if (e > a) {
+        const ca = o.a0 + (a + e) / 2 * passo;
+        const len = (e - a) * passo - 0.02;
+        const y = o.y0 + k * f + f / 2;
+        if (o.eixo === 'x') B.stone(len, f - 0.02, o.prof, mat, ca, y, o.c);
+        else B.stone(o.prof, f - 0.02, len, mat, o.c, y, ca);
+      }
+      i += 2;
+    }
+  }
+}
+
+// a lâmina de água deitada (para `superficie`, agua.ts): o uv em metros (x de través, y ao longo)
+export function aguaDeitada(x0: number, x1: number, z0: number, z1: number, y: number) {
+  const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0, 1, 1);
+  g.rotateX(-Math.PI / 2);
+  g.translate((x0 + x1) / 2, y, (z0 + z1) / 2);
+  const p = g.attributes.position as THREE.BufferAttribute;
+  const uv = g.attributes.uv as THREE.BufferAttribute;
+  for (let i = 0; i < p.count; i++) uv.setXY(i, p.getZ(i) - z0, p.getX(i));
+  return g;
+}
+
+// uma POÇA rasa no chão (para `superficie`): uma elipse de borda irregular, deitada, com o uv em metros
+export function aguaPoca(x: number, z: number, rx: number, rz: number, y: number, seed: number) {
+  const N = 18;
+  const pos: number[] = [x, y, z];
+  const uv: number[] = [0, 0];
+  for (let i = 0; i < N; i++) {
+    const a = (i / N) * Math.PI * 2;
+    const k = 0.82 + 0.18 * Math.sin(a * 3 + seed) * Math.cos(a * 2 - seed * 0.7);
+    const px = x + Math.cos(a) * rx * k;
+    const pz = z + Math.sin(a) * rz * k;
+    pos.push(px, y, pz);
+    uv.push(px - x, pz - z);
+  }
+  const idx: number[] = [];
+  for (let i = 0; i < N; i++) idx.push(0, 1 + ((i + 1) % N), 1 + i);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
+// UMA PONTA DE ROCHA que desce do teto (onde a água pinga): só a malha, sem colisão (fica no alto, longe dos arremessos)
+export function estalactite(x: number, z: number, topo: number, h: number, seed: number, w = 0.6) {
+  return rockMass({ x, y: topo - h / 2 + 0.1, z, w, h, d: w * 0.9, seed, amp: 0.08, round: 0.65, cell: 0.22 });
 }
 
 // O TAMBOR de coluna (a coisa redonda): um cilindro de pedra com as caneluras rasas
