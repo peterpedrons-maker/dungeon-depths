@@ -274,8 +274,9 @@ jogando e os relatórios de erro do aparelho dele.
   capítulo ZERO das Conversas, «Antes da Luz»). O MOTOR DAS DUAS METADES está feito até onde não depende da planta (`DESIGN.md` §234: as salas-fantasma, a troca em passos, o salvamento
   com a metade, o verificador; na troca a placa de vídeo solta 13 276 → 34 geometrias). A PLANTA DO CAPÍTULO 4 foi APROVADA pelo Pedro em 20/12 (`docs/cap4/planta.md`, «APROVADA»: 17 salas, a cidade grande com furo na praça,
   a porta nova da Biblioteca para o elevador, a história da estrela no capítulo 5). FALTAM, agora com a planta: a VIAGEM (a
-  cabine, a névoa, a parada no meio, o som), os dois cruzamentos, o mapa do caderno com as duas metades; e as SALAS do capítulo 4. Do prólogo, para depois: o som
-  (sonoplasta) e o fim «só o círculo fica». Aviso do narrador para a 3ª história do Contador: a estrela NÃO incendeia a Casa (só o clarão),
+  cabine, a névoa, a parada no meio, o som), os dois cruzamentos, o mapa do caderno com as duas metades; e as SALAS do capítulo 4. Do prólogo: FEITOS em 20/12 os braseiros a giz com fogo de verdade, a chegada «como um isqueiro», a chama que respira, o FIM
+  COM O VENTO (substitui o «só o círculo fica»: o vento só apaga o fogo, 1,5 s de preto, ele acorda) e a legenda legível (§233); falta só o
+  som (sonoplasta: o giz, o fogo pegando, o vento, o fogo apagando). Aviso do narrador para a 3ª história do Contador: a estrela NÃO incendeia a Casa (só o clarão),
   senão contradiz o prólogo.
   A conferir com o enigmista quando ele passar pelo capítulo 3: o toque de giz do Contador a cada passo contado (s10; ajuda a contar, uma
   linha em `setHead`); e, do som novo, o dado não comemora mais a cada cravo, conta ou tecla (não era passo certo).
