@@ -10,6 +10,7 @@ import { drawGlyphPart } from '../../book/font';
 import { bayer, chaikin, chalkDot, CHALK_RGB, DUST_RGB, hash, rnd, type Plot } from '../../scene/chalkdraw';
 import { wallBase } from '../chalkart';
 import { braseiro } from '../../scene/muralgiz';
+import { FLAME_H, FLAME_W, flameFrames } from '../../scene/textures';
 import type { CFrame, CItem } from './historia1';
 
 // a paleta do capítulo 1 (a mesma do motor, scene/engine/post.ts `PALETTE`; copiada aqui porque o protótipo fica fora do motor)
@@ -573,12 +574,20 @@ export function makeConto(frames: CFrame[], opts: { braseiros?: boolean } = {}) 
     const lamb = Math.pow(Math.max(0, Math.sin(now * 0.83 + ph * 1.3)), 6);
     return 1 + 0.022 * Math.sin(now * 2.1 + ph) + 0.014 * Math.sin(now * 3.3 + ph * 2.1) + 0.03 * lamb;
   };
-  // um ruído suave no tempo (cada coluna da chama muda de forma sem saltos)
-  const suave = (a: number, t: number) => {
-    const t0 = Math.floor(t);
-    const f = t - t0;
-    const k = f * f * (3 - 2 * f);
-    return hash(a, t0) * (1 - k) + hash(a, t0 + 1) * k;
+  // (pedido do Pedro, 20/12) A CHAMA DO JOGO: os mesmos 8 quadros da chama alta dos braseiros e tochas (textures.ts `flameFrames`, 12 × 18,
+  // §99), lidos uma vez e ampliados em pixels inteiros; cada braseiro anda no seu passo, a 9 quadros por segundo, como no jogo
+  let chamaPx: Uint8ClampedArray[] | null = null;
+  const chama = () => {
+    if (chamaPx) return chamaPx;
+    try {
+      chamaPx = flameFrames(FLAME_W, FLAME_H).map((t) => {
+        const src = t.image as HTMLCanvasElement;
+        return src.getContext('2d')!.getImageData(0, 0, FLAME_W, FLAME_H).data;
+      });
+    } catch {
+      chamaPx = [];
+    }
+    return chamaPx;
   };
   // o VENTO do fim do prólogo (0..1): a chama se deita para a direita e encolhe, as fagulhas correm
   let vento = 0;
@@ -596,24 +605,31 @@ export function makeConto(frames: CFrame[], opts: { braseiros?: boolean } = {}) 
         if (h > 0.5) put(x, rim - 1, c);
       }
     if (k <= 0.02) return;
-    // a chama: cada coluna com uma altura que treme; o miolo claro embaixo, o vermelho na ponta
-    const fw = Math.round(bw * (0.45 + 0.4 * Math.min(1, k)));
-    const Hf = 14 * u * k * respira(who) * (1 - 0.35 * vento);
-    // (o vento deita a chama: cada pixel anda para a direita conforme sobe, com uma ondulação)
+    const fr = chama();
+    if (!fr.length) return;
+    // o tamanho: a chama do jogo ocupa ~1,5 vez a meia boca da bacia; o pixel dela é um número inteiro de pixels da tela
+    const p = Math.max(1, Math.round((bw * 1.5) / FLAME_W));
+    const kk = Math.min(1, k) * respira(who) * (1 - 0.35 * vento);
+    const ws = 0.55 + 0.45 * Math.min(1, k); // (no isqueiro a chama nasce estreita)
+    const Wd = Math.max(2, Math.round(FLAME_W * p * ws));
+    const Hd = Math.max(2, Math.round(FLAME_H * p * kk));
+    const Hf = Hd;
+    const src = fr[Math.floor(now * 9 + who * 3.7) % fr.length];
+    // (o vento deita a chama: cada linha anda para a direita conforme sobe, com uma ondulação)
     const lean = vento * (0.9 + 0.25 * Math.sin(now * 5 + who));
-    for (let x = cx - fw; x <= cx + fw; x++) {
-      const dx = (x - cx) / (fw + 0.5);
-      const n = suave(Math.floor(x / u) * 7 + who * 31, now * 4) * 0.32 + Math.sin(now * 3.1 + x * 0.5 + who) * 0.08;
-      const h = Math.max(0, Hf * (1 - dx * dx) * (0.74 + n));
-      for (let y = 0; y < h; y++) {
-        const q = y / Math.max(1, h);
-        const c = q < 0.3 ? [255, 244, 190] : q < 0.55 ? [255, 200, 86] : q < 0.8 ? [240, 122, 44] : [178, 56, 30];
-        if (q > 0.82 && hash(x, y + Math.floor(now * 8)) < 0.3) continue;
-        put(x + Math.round(lean * y * (0.6 + 0.4 * q)), rim - 2 - y, c);
+    const x0 = Math.round(cx - Wd / 2);
+    for (let dy = 0; dy < Hd; dy++) {
+      const sy = FLAME_H - 1 - Math.min(FLAME_H - 1, Math.floor((dy * FLAME_H) / Hd));
+      const sh = Math.round(lean * dy * (0.6 + 0.4 * (dy / Hd)));
+      for (let dx = 0; dx < Wd; dx++) {
+        const sx = Math.min(FLAME_W - 1, Math.floor((dx * FLAME_W) / Wd));
+        const o = (sy * FLAME_W + sx) * 4;
+        if (src[o + 3] < 128) continue;
+        put(x0 + dx + sh, rim - 1 - dy, [src[o], src[o + 1], src[o + 2]]);
       }
     }
     // as fagulhas: poucas, subindo e apagando
-    if (hash(who * 9 + 1, Math.floor(now * 9)) > 0.86 - k * 0.1 && fagulhas.length < 16) fagulhas.push({ x: cx + (r() - 0.5) * fw * 1.4, y: rim - Hf * 0.6, vy: 10 + r() * 14, vx: 0, life: 0.6 + r() * 0.7, k: who });
+    if (hash(who * 9 + 1, Math.floor(now * 9)) > 0.86 - k * 0.1 && fagulhas.length < 16) fagulhas.push({ x: cx + (r() - 0.5) * Wd * 0.7, y: rim - Hf * 0.6, vy: 10 + r() * 14, vx: 0, life: 0.6 + r() * 0.7, k: who });
     for (const f of fagulhas) if (f.k === who && f.life > 0) put(f.x + Math.sin(f.life * 9) * 1.2, f.y, f.life > 0.35 ? [255, 214, 120] : [210, 96, 40]);
   };
   const fagulhasPasso = (dt: number) => {
