@@ -337,6 +337,8 @@ jogando e os relatórios de erro do aparelho dele.
     jogador (alta 4 fogos, média 3, baixa e «reduzir movimento» nenhum); nenhuma perto de escrita, lousa ou tocha de puzzle; −1 chamada de desenho.
   - [x] **pó nos feixes** (20/12, DESIGN §235): conferido feixe a feixe; só faltava a luz do furo do UM descendo pelo vão do poço (ganhou o pó).
   - [ ] reflexo de verdade e água nova: fora deste pedido.
+  - [x] **glifos legíveis no mundo** (20/12, DESIGN §236): as mipmaps «nítidas» das escritas (a cal fica clara e o sulco um fio escuro de longe;
+    o giz dos autos um tico mais claro no escuro); contraste mediano 65 → 91 nos caps. 2 e 3; e as **mariposas** um pouco maiores, de asa batendo.
 - **O MUNDO EM DUAS METADES (Pedro, 16/12; regra no CLAUDE.md):** capítulos 1–3 e 4–7; só se monta a metade do jogador; cruzar só pela
   passagem 3→4 e pelo elevador cidade dos ecos ↔ Biblioteca; o carregamento é a própria viagem, nunca uma tela de load. Entra na planta do
   capítulo 4 e o motor é feito antes da 1ª sala do capítulo 4.

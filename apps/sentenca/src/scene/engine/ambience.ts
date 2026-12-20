@@ -203,7 +203,7 @@ export function createAmbience(cx: AmbienceCtx) {
   const mW = new THREE.Vector3();
   const mN = new THREE.Vector3();
   let mothT = -1;
-  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__mariposas = () => slots.map((s) => (s.e ? { sala: rooms[s.i]?.name, i: s.i, w: +s.w.toFixed(2), local: s.e.moth?.toArray().map((v) => +v.toFixed(2)), tocha: !!s.e.mothN?.lengthSq() } : null)); // i18n-ok
+  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__mariposas = () => slots.map((s) => (s.e ? { sala: rooms[s.i]?.name, i: s.i, w: +s.w.toFixed(2), local: s.e.moth?.toArray().map((v) => +v.toFixed(2)), tocha: !!s.e.mothN?.lengthSq(), n: s.e.mothN?.toArray().map((v) => +v.toFixed(2)) } : null)); // i18n-ok
   if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__mariposasSala = (i: number) => rooms[i]?.emitters.filter((e) => e.moth).map((e) => [e.moth!.toArray().map((v) => +v.toFixed(2)), Math.round(e.intensity)]);
   const updateMoths = (t: number) => {
     const dt = mothT < 0 ? 0 : Math.max(0, Math.min(0.1, t - mothT));

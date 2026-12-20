@@ -610,6 +610,33 @@ export function installDebugHooks(cx: installDebugHooksCtx) {
         return ins ? [ins.center.x, ins.center.y, ins.center.z, ins.normal.x, ins.normal.z] : null;
       },
       autosHide: (i: number, v = false) => cx.rooms[i]?.inscriptions?.filter((x) => x.autos).forEach((x) => x.panels.forEach((p) => (p.mesh.visible = v))),
+      // (testes, a legibilidade dos glifos, DESIGN.md §236) mostra/esconde a inscrição k da sala i (as palavras, a moldura, o que a frase acendível
+      // pôs por cima) e devolve onde ela cai na tela (NDC: x0, y0, x1, y1), para comparar a parede com e sem a escrita
+      inscVis: (i: number, k: number, v: boolean) => {
+        const ins = cx.rooms[i]?.inscriptions?.[k];
+        if (!ins) return null;
+        const mats = new Set<THREE.Material>(ins.extras);
+        const box = new THREE.Box3();
+        for (const p of ins.panels) {
+          p.mesh.visible = v;
+          p.mesh.traverse((o) => (o.visible = v));
+          box.expandByObject(p.mesh);
+        }
+        cx.rooms[i].group.traverse((o) => {
+          const m = (o as THREE.Mesh).material as THREE.Material | undefined;
+          if (m && mats.has(m)) o.visible = v;
+        });
+        cx.camera.updateMatrixWorld();
+        const q = [Infinity, Infinity, -Infinity, -Infinity];
+        for (let c = 0; c < 8; c++) {
+          const pt = new THREE.Vector3(c & 1 ? box.max.x : box.min.x, c & 2 ? box.max.y : box.min.y, c & 4 ? box.max.z : box.min.z).project(cx.camera);
+          q[0] = Math.min(q[0], pt.x);
+          q[1] = Math.min(q[1], pt.y);
+          q[2] = Math.max(q[2], pt.x);
+          q[3] = Math.max(q[3], pt.y);
+        }
+        return q;
+      },
       autosDbg: (i: number) => {
         const ins = cx.rooms[i]?.inscriptions?.find((x) => x.autos);
         if (!ins) return null;

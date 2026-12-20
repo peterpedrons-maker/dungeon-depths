@@ -267,7 +267,7 @@ export function mothSwarm() {
         uniform float uT; uniform float uEach;
         uniform vec4 uC[${MOTH_SLOTS}]; uniform vec4 uN[${MOTH_SLOTS}];
         attribute vec4 aSeed;
-        varying float vA;
+        varying float vA; varying float vL; varying float vW; varying float vS;
         void main(){
           int s = int(aSeed.x + 0.5);
           vec4 c = uC[0]; vec4 nn = uN[0];
@@ -295,16 +295,37 @@ export function mothSwarm() {
           o *= 1.0 + (1.0 - c.w) * 2.2;
           vec4 mv = modelViewMatrix * vec4(c.xyz + o, 1.0);
           gl_Position = projectionMatrix * mv;
-          gl_PointSize = -mv.z < 3.2 ? 2.0 : 1.0;
-          // a luz que as mostra é a do fogo: mais perto do meio do voo, mais claras; a asa bate (pisca) e a pousada fica mais apagada
+          // (§236) 3 px de perto, 2 px de longe: o bastante para o desenho da ASA (o fragmento recorta o quadradinho), que é o que faz ler INSETO
+          vS = -mv.z < 3.2 ? 3.0 : 2.0;
+          gl_PointSize = vS;
+          // a luz que as mostra é a do fogo: mais perto do meio do voo, mais claras. A asa bate: aberta (larga) / fechada (um risco), 7 a 11
+          // vezes por segundo; a pousada fica de asa aberta, só com um tremido de vez em quando
           float lit = 1.0 - 0.55 * smoothstep(0.2, 1.4, length(o) / max(R, 0.05));
-          float wing = 0.35 + 0.65 * step(0.45, fract(uT * (7.0 + aSeed.w * 4.0) + k));
-          vA = on * lit * mix(wing, 0.45, rest) * ${fogFade('-mv.z')};
+          float flap = step(0.45, fract(uT * (7.0 + aSeed.w * 4.0) + k));
+          float twitch = step(0.93, fract(uT * 1.3 + k * 0.7));
+          vW = mix(flap, 1.0 - twitch, step(0.5, rest));
+          vL = lit * mix(1.0, 0.8, rest);
+          vA = on * ${fogFade('-mv.z')};
           if (on < 0.001) gl_Position = vec4(2.0, 2.0, 2.0, 1.0); // (fora da tela: a vaga sem fogo não desenha nada)
         }`,
-      fragmentShader: 'uniform float uDim; varying float vA; void main(){ gl_FragColor = vec4(0.97, 0.84, 0.6, vA * 0.85 * uDim); }',
+      // O DESENHO (§236): um bichinho de pixel, não uma faísca. De perto (3 px): asa aberta = as duas asas em cima e a fileira do meio
+      // (X.X / XXX), asa fechada = um risco de dois pixels no meio (.X. / .X.); de longe (2 px): aberta = dois lado a lado, fechada = um.
+      // Cor de pó claro, marfim-acinzentado (frio o bastante para não sumir na pedra acesa, nunca o laranja das brasas), mais escura longe da chama; o corpo um tom abaixo das asas. Desenho opaco
+      // (não soma luz): sobre a chama fica uma silhueta, não um brilho a mais
+      fragmentShader: `
+        uniform float uDim; varying float vA; varying float vL; varying float vW; varying float vS;
+        void main(){
+          vec2 p = floor(gl_PointCoord * vS);
+          bool body = false; bool keep;
+          if (vS > 2.5) {
+            body = p.x == 1.0 && p.y == 1.0;
+            keep = vW > 0.5 ? (p.y == 1.0 || (p.y == 0.0 && p.x != 1.0)) : (p.x == 1.0 && p.y >= 1.0);
+          } else keep = p.y == 1.0 && (vW > 0.5 || p.x == 0.0);
+          if (!keep) discard;
+          vec3 c = mix(vec3(0.4, 0.34, 0.28), vec3(0.92, 0.88, 0.8), vL) * (body ? 0.72 : 1.0);
+          gl_FragColor = vec4(c, vA * uDim);
+        }`,
       transparent: true,
-      blending: THREE.AdditiveBlending,
       depthWrite: false,
       fog: true,
     }),

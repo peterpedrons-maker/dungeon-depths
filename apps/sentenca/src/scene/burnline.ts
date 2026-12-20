@@ -15,6 +15,7 @@ import { glyphsOf } from '../story/lexicon';
 import { CELL, GLYPH_SIZE, PAD } from './glyphcell';
 import type { Inscription } from './inscription';
 import type { Kit } from './kit';
+import { crispGlyphMips } from './glyphtex';
 import { canvasTexture, settle, drawGlowGlyph, glowColor, glowStrokeMaterial, makeFlashMesh, PER_GLYPH, pulseK, rng, softCapsule } from './firefx';
 
 const SOOT = new THREE.Color(0.25, 0.22, 0.21); // a escrita apagada pela Casa, enegrecida
@@ -86,7 +87,7 @@ export function makeBurnLine(kit: Kit, ins: Inscription, o: { size: number; hold
       fg.fillStyle = '#9c8a62';
       for (const q of sm) if (r() < 0.25) fg.fillRect(Math.round(q.x + (r() - 0.5) * 3), Math.round(q.y + (r() - 0.5) * 3), 2, 2);
     });
-    const ftex = canvasTexture(settle(fc));
+    const ftex = crispGlyphMips(canvasTexture(settle(fc))); // (de longe o marfim continua claro e o sulco, um fio escuro: glyphtex.ts, §236)
     ftex.anisotropy = 4;
     p.mat.map = ftex;
     p.mat.emissiveMap = null;

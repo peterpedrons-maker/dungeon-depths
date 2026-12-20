@@ -9,6 +9,7 @@ import { glyphsOf } from '../story/lexicon';
 
 import { CELL, GLYPH_SIZE, PAD } from './glyphcell';
 import { makeWordGlow, type WordGlow } from './firefx';
+import { crispGlyphMips } from './glyphtex';
 export { CELL, GLYPH_SIZE, PAD };
 const CAL = '#f1ebd9';
 const SULCO = '#15110f';
@@ -85,13 +86,16 @@ function settled(img: ImageData): HTMLCanvasElement {
   return c;
 }
 
-function tex(c: HTMLCanvasElement): THREE.CanvasTexture {
+// `crisp`: a escrita (palavra, losango, moldura) leva as mipmaps nítidas (glyphtex.ts, DESIGN.md §236): de longe a cal continua clara e o sulco
+// continua um fio escuro, em vez de virarem um marrom médio da cor da pedra. `rimA`: o alfa do contorno que nasce no giz (não talhado)
+function tex(c: HTMLCanvasElement, crisp = false, rimA = 255): THREE.CanvasTexture {
   const t = new THREE.CanvasTexture(c);
   t.magFilter = THREE.NearestFilter;
   t.minFilter = THREE.LinearMipmapLinearFilter; // de longe o traço fino se perderia no filtro pixelado
   t.generateMipmaps = true;
   t.anisotropy = 4;
   t.colorSpace = THREE.SRGBColorSpace;
+  if (crisp) crispGlyphMips(t, rimA);
   return t;
 }
 
@@ -249,7 +253,7 @@ export function makeInscription(group: THREE.Group, o: InscribeOpts, surfaces: T
   let gap: THREE.Mesh | undefined;
   let leadMat: THREE.MeshLambertMaterial | null = null;
   if (o.lead) {
-    const t = tex(leadCanvas());
+    const t = tex(leadCanvas(), true);
     leadMat = new THREE.MeshLambertMaterial({ map: t, transparent: true, alphaTest: 0.02, depthWrite: false, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
     const lm = new THREE.Mesh(new THREE.PlaneGeometry(leadW, leadW), leadMat);
     const lx = cursor + leadW / 2;
@@ -262,13 +266,13 @@ export function makeInscription(group: THREE.Group, o: InscribeOpts, surfaces: T
   }
   items.forEach((it, i) => {
     const w = widths[i];
-    const t = tex(it.c);
+    const t = tex(it.c, !!it.id, o.chalk ? 150 : 255);
     const mat = new THREE.MeshLambertMaterial({
       map: t,
       transparent: true,
       alphaTest: 0.02,
       depthWrite: false,
-      emissive: o.chalk ? 0x23272c : 0xffffff, // (o giz não brilha com a cal: só não some de todo no escuro, como o giz claro na pedra)
+      emissive: o.chalk ? 0x48505a : 0xffffff, // (o giz não brilha com a cal: só não some no escuro, como o giz claro na pedra; §236: um tico mais, o título se lê na sala escura)
       emissiveMap: it.id ? t : null,
       emissiveIntensity: 0,
       polygonOffset: true,
@@ -314,7 +318,7 @@ export function makeInscription(group: THREE.Group, o: InscribeOpts, surfaces: T
     rect(10, 10, cw - 20, ch - 20, 12, SULCO);
     rect(10, 10, cw - 20, ch - 20, 5, CAL);
     rect(24, 24, cw - 48, ch - 48, 4, CAL);
-    const t = tex(c);
+    const t = tex(c, true);
     plaqueMat = new THREE.MeshLambertMaterial({ map: t, transparent: true, alphaTest: 0.02, depthWrite: false, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
     const pm = new THREE.Mesh(new THREE.PlaneGeometry(W, Hh), plaqueMat);
     pm.position.set(o.x + Math.sin(ry) * 0.004, o.y, o.z + Math.cos(ry) * 0.004);

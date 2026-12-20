@@ -23,7 +23,7 @@ substituir uma antiga.
 | o escuro da Casa e a cal | §49 | |
 | a planta e o level design | §73 (cap. 1), §125 (a regra), §126 (cap. 2) | §20 |
 | os furos de luz e as gemas | §69, §72, §73; as duas últimas gemas do cap. 3 (o ábaco, a mesa de luz da Biblioteca): §223 | |
-| arte e luz | §43, §44, §61 a §66, §99, §100; a colisão §124; os panos com peso §151; **o z-fighting (faces coplanares ganham dono no carregamento): §211** | |
+| arte e luz | §43, §44, §61 a §66, §99, §100; a colisão §124; os panos com peso §151; **o z-fighting (faces coplanares ganham dono no carregamento): §211**; **os glifos legíveis de longe (as mipmaps nítidas da escrita): §236** | |
 | som e música | §60, §79, §86, §116; o som do fim do capítulo 2 (o 1º eco, a placa subindo, o quarto do salão de 28 m) §162; o capítulo 3: os sinos e a maquinaria §200, e os sons das salas do meio, do alçapão do atalho e da lanterna §230 | |
 | interface (tela inicial, menus, carregamento, falas) | §45, §46, §80, §82, §83, §87, §88, §105, §110, §112, §115; a troca de face e a página das faces do caderno §147; **a plaquinha da face (a face escolhida sempre à vista, a do dado lá fora ao lado) e a troca mais clara §218**; **o tutorial guiado do Eco na Vertigem (só até o 1º eco) e o recolher que diz «deixa o eco» §219**; **o sistema da interface (duas superfícies do kit, pedra e papel; poucas cores, uma escala de letra, um jeito de entrar; a fala no papel do caderno) §221**; o dado pede o caderno quando o Peso chega §149; o HUD quieto nos momentos de roteiro (sem mira, fantasma nem aviso) §152; **o kit da interface** (a pedra pintada, a estela da tela inicial, as folhas dos espaços, a palavra que acende no sulco) §155 | §28 |
 | **o controle (gamepad)**: o mapa de botões, os contextos, o cursor do caderno, o teclado do controle, os ícones dos botões, a vibração | **§222** | |
@@ -11893,3 +11893,48 @@ Pedido do Pedro: «mais vida no ambiente», barato e sem pesar no celular. Só e
 
 Para teste (só no modo de desenvolvimento): `__mariposas()` (as 4 vagas: sala, presença, ponto) e `__mariposasSala(i)` (os fogos com mariposa da
 sala i e a força de cada um).
+
+## 236. Glifos legíveis no mundo (e as mariposas um pouco mais visíveis) (cenógrafo, 20/12)
+
+Pedido do Pedro: «os glifos estão bem difíceis de ler… às vezes numa superfície clara da parede»; e as mariposas «só um pouquinho» mais visíveis.
+
+**A passada.** Todas as inscrições das salas 1 a 61 (`__mdd.inscriptions()`), até 6 por sala, 238 no total, fotografadas de frente a 2,4 m (PC
+1280×720; as piores também no celular, Pixel 7 deitado). Para medir, cada uma foi fotografada COM e SEM a escrita (o gancho de teste novo
+`__mdd.inscVis(sala, k, v)`): a diferença dá os pixels do traço, e o contraste é quanto o traço claro fica acima da parede atrás dele.
+Os capítulos 2 e 3 foram medidos também com os marcos de quem chegou lá (`&ir=aplaca`): a cal brilha mais conforme o jogador aprende
+(`inscGlow`, 0,24 no começo, até 0,74), e o teste sem marcos subestimava o brilho dela.
+
+**A causa comum: a mipmap.** A tela tem ~200–280 linhas; a 2–3 m uma palavra é desenhada com a textura reduzida 2 a 6 vezes. A mipmap comum faz
+a média de cada bloco: a cal clara (8 px de traço) se mistura com o sulco escuro em volta (2,5 px de cada lado) e com o vazio transparente. De
+longe a cal virava um marrom médio, da cor da pedra (na paleta do cap. 2, um ocre), e o sulco escuro sumia de vez: em 218 de 237 escritas ele
+não aparecia na tela. Na pedra clara ou acesa, sem o fio escuro, o traço se perdia. O desenho, a cor e a luz estavam certos; era o filtro.
+
+**O conserto, no lugar comum** (`src/scene/glyphtex.ts`, `crispGlyphMips`): as mipmaps das texturas de escrita são refeitas nível a nível com
+três classes de texel, sem meio-tom: CLARO se o traço cobre ao menos 30% do bloco (o traço engorda um pouco de longe em vez de apagar), ESCURO
+onde havia sulco e em volta de todo texel claro (um contorno de 1 texel em CADA nível), VAZIO com a cor do sulco por baixo (sem franja preta). O
+nível 0 (de perto) é o desenho de sempre; a cor de cada classe é a média dela no bloco (a cal gasta, a cal verde do escuro, o marfim continuam
+com a sua cor). Os níveis são feitos na hora de subir a textura e soltos logo depois (a memória do §225 não cresce). Vale para:
+- as palavras, o losango de abertura e a moldura das inscrições (`inscription.ts`, todas as salas, inclusive a cal do escuro e os títulos dos autos);
+- a pedra das frases acendíveis, o sulco com o marfim (`burnline.ts`). A luz dourada da frase acesa (`firefx.ts`) não mudou.
+- O GIZ (títulos dos autos, boatos da Galeria) não tem sulco: o contorno que nasce nele é mais leve (alfa 150), e o giz brilha um tico mais no
+  escuro (emissivo `0x23272c` → `0x48505a`): o título acima da porta se lê nas salas escuras do cap. 3.
+
+**O resultado medido** (contraste do traço claro sobre a parede, 0–255): caps. 2 e 3 com os marcos, 138 escritas, mediana 65 → 91; o contorno
+escuro visível em 4 → 37 delas. Cap. 1 sem marcos (o pior caso, o começo do jogo): mediana 65 → 79 nas 237; nas 48 piores, 48 → 73. No
+celular a diferença é maior: rótulos pequenos (os pratos, as balanças, os sinos) que sumiam de todo a 2,4 m agora aparecem.
+
+**O que NÃO mudou:** o que está escrito, a posição, o tamanho, a altura, a luz das salas, quem aparece quando (opacidade, `hidden`, a cal só no
+escuro, as linhas de visão). Nenhuma escrita ficou visível de onde não era: só fica nítida onde já se via borrada. Nenhuma sala precisou de
+ajuste pontual: as que ainda medem pouco são frases ACESAS em parede dourada (A Placa; o dourado sobre a pedra que ele mesmo ilumina, de
+propósito) e o «LANÇAR» da Encharcada (um achado, discreto de propósito; ficou legível de perto, como devia).
+
+Ficaram de fora (desenho direto, sem mipmap, já nítido de longe): os relevos dos achados (`achados.ts`), as lombadas da Biblioteca, os panos
+bordados (`makeCloth`, que já têm o `thick`), os murais a giz (`muralgiz.ts`) e os desenhos dos corredores.
+
+**As mariposas** (`fx.ts` `mothSwarm`, §235): 3 px de perto e 2 px de longe (antes 2 e 1); o ponto virou um bichinho: asa ABERTA = as duas asas
+em cima e a fileira do meio (`X.X / XXX`), asa FECHADA = um risco de dois pixels; de longe, dois lado a lado ou um. A pousada fica de asa
+aberta, com um tremido de vez em quando. Cor marfim-acinzentada, o corpo um tom abaixo, desenho opaco (não soma luz como a faísca): lê como
+inseto e não como brasa. Continuam poucas (as mesmas vagas e contas do §235); nada de chamada de desenho nova.
+
+Para teste: `__mdd.inscVis(i, k, v)` (mostra/esconde a inscrição k da sala i e devolve onde ela cai na tela); `__mariposas()` agora diz também a
+parede atrás de cada fogo (`n`).
