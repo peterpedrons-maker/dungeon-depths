@@ -7,6 +7,7 @@ import { ui } from '../../story/ui';
 import { config } from '../../story/config';
 import type { ChalkMode, SceneOptions, Tool } from './api';
 import { ecoAoRecolher } from './eco';
+import { trocaAoRecolher } from './troca';
 import { dialogue } from '../../story/dialogue';
 import { pad, padGame, padRoute, synthHold, type Btn } from '../../input/gamepad';
 
@@ -81,6 +82,8 @@ export function createInput(cx: InputCtx) {
       cx.action();
     } else if (k === 'e') {
       if (!cx.interact() && cx.hasDie) {
+        // (docs/cap4/puzzles.md §M.3, regra 6) com o dado NA MÃO e uma marca da Troca pendente, recolher desfaz a marca (o «cancelar» de longe)
+        if (trocaAoRecolher()) return;
         ecoAoRecolher(); // (§192: com o DE NOVO na mão, fica o eco)
         cx.recall();
       }

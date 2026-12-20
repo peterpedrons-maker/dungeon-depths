@@ -2136,6 +2136,18 @@ export class Sfx {
     if (!this.ac || this.mode === 2) return;
     this.sample('face_echo', 0.08, 0.62, 0, 1, 0, 1200, 0, 0, true);
   }
+  // A TROCA (engine/troca.ts; docs/cap4/puzzles.md §M.4). PROVISÓRIO (os sons de verdade, `trocaMarca`, `trocaDesfaz`, `troca`, `trocaQuica`, são
+  // do sonoplasta): feitos das gravações que já existem, só para o gesto não ser mudo. A marca: um toque seco de pedra, agudo; o desfazer: o mesmo,
+  // grave e abafado; a troca: o toque e o mesmo de trás para frente (as duas coisas indo e vindo); o quique: a pedra batendo, curta
+  troca(ev: 'marca' | 'desfaz' | 'troca' | 'quica') {
+    if (!this.ac || this.mode === 2) return;
+    if (ev === 'marca') this.sample('put2', 0.32, rand(1.3, 1.38), 0, 0.15, 0, 4200);
+    else if (ev === 'desfaz') this.sample('put1', 0.22, rand(0.7, 0.76), 0, 0.15, 0, 1800);
+    else if (ev === 'troca') {
+      this.sample('face_echo_rev', 0.16, 1.05, 0, 0.45, 0, 3200);
+      this.sample('put2', 0.3, rand(1.0, 1.06), 0.38, 0.15, 0, 3800);
+    } else this.sample(pick(['bounce1', 'bounce2']), 0.4, rand(1.15, 1.25), 0, 0.12, 0, 3000);
+  }
 
   // A LEMBRANÇA (sonoplasta, §212): uma gravação tocada como MEMÓRIA. Sem o grave e sem o agudo (passa-alta e passa-baixa: como de longe, através
   // de alguma coisa), baixa no seco e quase toda na cauda longa (`verbSend`), e com um pouco do eco dos efeitos se `echo`: soa na sala, mas um

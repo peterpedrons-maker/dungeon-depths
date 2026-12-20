@@ -8,6 +8,8 @@
 //   --resolvidas  confere também com cada sala resolvida (pilares de pé, portas abertas, pontes no lugar)
 //   --grao G      o tamanho do montinho (padrão 0,5 m; menor separa objetos encostados uns nos outros)
 //   --eco         com o dado já com o Eco (o marco `eco`): o que só existe depois dele (a mesa de luz da Biblioteca, DESIGN.md §223)
+//   --cap4        (DESIGN.md §240) as salas do capítulo 4 (?cap4=1): monta a METADE B do mundo (§234) e confere só as salas dela (as da metade A
+//                 viram fantasmas); `--sala N` conta da 1ª sala da lista inteira, como sempre (o `__mdd.rooms()` diz o número)
 // Sai com erro se alguma sala tiver buraco.
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
@@ -24,6 +26,7 @@ const G = opt('--grao') ? +opt('--grao') : undefined; // (o tamanho do montinho,
 const URL0 = opt('--url') ?? process.env.COLISAO_URL ?? 'http://127.0.0.1:5313/';
 const ECO = args.includes('--eco'); // (§223) o marco `eco`: a mesa de luz da Biblioteca só existe depois dele
 const CAP3 = args.includes('--cap3'); // (§192) com as salas do capítulo 3 (só com ?cap3=1 enquanto não está publicado)
+const CAP4 = args.includes('--cap4'); // (§240) as salas do capítulo 4, na metade B
 let chromium;
 try {
   ({ chromium } = createRequire(import.meta.url)('playwright'));
@@ -38,9 +41,15 @@ await page.addInitScript((ECO_FLAG) => {
   localStorage.clear();
   localStorage.setItem('mdd-progress-v1', JSON.stringify({ flags: { intro: true, caiu: true, dado: true, caderno: true, fogo: true, passagem1: true, ...(ECO_FLAG ? { peso: true, eco: true } : {}) }, burned: {} }));
 }, ECO);
-await page.goto(`${URL0}?titulo=0&intro=0&splash=0&cap2=1${CAP3 ? '&cap3=1' : ''}&lang=pt`, { waitUntil: 'networkidle' });
+await page.goto(`${URL0}?titulo=0&intro=0&splash=0&cap2=1${CAP3 ? '&cap3=1' : ''}${CAP4 ? '&cap4=1' : ''}&lang=pt`, { waitUntil: 'networkidle' });
 await page.waitForFunction(() => window.__mdd, null, { timeout: 180000 });
 await page.waitForTimeout(6000); // (os modelos 3D chegam depois)
+if (CAP4) {
+  // (§234) a metade B: a troca no preto (sem a viagem) e o jogador na 1ª sala dela
+  await page.evaluate(() => window.__mdd.viajar(1));
+  await page.waitForFunction(() => window.__mdd.metade().metade === 1 && !window.__mdd.metade().trocando, null, { timeout: 120000 });
+  await page.waitForTimeout(3000);
+}
 const rooms = await page.evaluate(() => window.__mdd.rooms().map((r) => r.n));
 let bad = 0;
 const run = async (label, solved = false) => {
@@ -48,6 +57,7 @@ const run = async (label, solved = false) => {
   console.log('sala'.padEnd(36) + 'chão alcançado  jogador  dado  (dado, miúdos)   ms');
   for (let i = 0; i < rooms.length; i++) {
     if (ONLY && ONLY !== i + 1) continue;
+    if (!rooms[i]) continue; // (a sala da metade que não está montada é um fantasma, sem nome: §234)
     if (solved) {
       // (resolvida: o jogador vai até a sala e espera as portas, as grades e os pilares chegarem no lugar; só a sala ativa se mexe)
       await page.evaluate((k) => {

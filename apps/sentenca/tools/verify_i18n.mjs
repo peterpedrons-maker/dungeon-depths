@@ -84,11 +84,20 @@ function scan(src) {
   return out;
 }
 const lineOf = (src, at) => src.slice(0, at).split('\n').length;
+// (DESIGN.md §240) o BLOCO SALA de uma sala (`const SALA = { ... }; // fim da SALA`): o JSON que o verificador dela lê (as notas do enigmista, o
+// nome das zonas e das casas, «o que é»). É dado do verificador, nunca vai para a tela; e é JSON puro (sem lugar para o `// i18n-ok`)
+const salaBlocos = (src) => {
+  const a = src.indexOf('\nconst SALA = ');
+  const b = a >= 0 ? src.indexOf('; // fim da SALA', a) : -1;
+  return a >= 0 && b > a ? [a, b] : null;
+};
 for (const f of files) {
   const src = readFileSync(f, 'utf8');
+  const sb = salaBlocos(src);
   for (const t of scan(src)) {
     const s = t.s;
     if (t.inT || /i18n-ok/.test(t.line)) continue;
+    if (sb && t.at > sb[0] && t.at < sb[1]) continue;
     if (s.length < 3 || !/[a-zA-ZÀ-ú]{2}/.test(s)) continue;
     if (!(ACC.test(s) || (/\s/.test(s) && PT.test(s)))) continue;
     const before = t.before;

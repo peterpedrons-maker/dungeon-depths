@@ -1,0 +1,37 @@
+{
+ "_": "gerado por tools/planta/planta_cap4.py (não edite à mão)",
+ "salas": [
+  {
+   "n": "Pedra Solta",
+   "d": "N",
+   "x": 47.0,
+   "z": 106.0,
+   "andar": "I",
+   "saida": [
+    "L",
+    -14.0
+   ],
+   "entrada": [
+    "F",
+    0.25
+   ],
+   "y": -62.0
+  },
+  {
+   "n": "A Obra Parada",
+   "d": "N",
+   "x": 27.0,
+   "z": 94.0,
+   "andar": "I",
+   "saida": [
+    "B",
+    0.0
+   ],
+   "entrada": [
+    "R",
+    -2.0
+   ],
+   "y": -63.0
+  }
+ ]
+}

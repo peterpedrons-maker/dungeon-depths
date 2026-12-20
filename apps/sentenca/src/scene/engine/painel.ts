@@ -14,6 +14,7 @@ import type { DieState, Painel, PainelAlvo, PainelDica, Room } from '../types';
 import type { Place } from '../place';
 import type { Tool } from './api';
 import { ecoAoRecolher } from './eco';
+import { trocaAlvos } from './troca';
 import { padNow } from '../../input/gamepad';
 
 // (pedido do Pedro, 09/12: vira o PADRÃO para todos; `?painel=0` desliga, só para teste)
@@ -157,6 +158,9 @@ export function createPainel(cx: PainelCtx) {
       for (const p of f()) out.push({ p, face, own: [o], sock: false });
     }
     if (face === 3) for (const p of r.alvos?.() ?? []) out.push({ p, face, own: [], sock: false });
+    // (docs/cap4/puzzles.md §M.7) A TROCA: com a face 4 na mão, as casas da sala (todas as que têm forma, inclusive as `nunca`) são alvos; o
+    // posicionar leva o dado ao meio da casa (o encaixe: o ponto da mira menos o raio do dado; o toque acontece lá: engine/troca.ts)
+    if (face === 4) for (const c of trocaAlvos(ri)) out.push({ p: c.ponto.clone(), face, own: c.corpo?.() ?? [], sock: true });
   };
   const pts: Alvo[] = [];
   const raw = new THREE.Vector2();
@@ -166,7 +170,7 @@ export function createPainel(cx: PainelCtx) {
     const ri = cx.curRoom;
     const r = cx.rooms[ri];
     const want =
-      PAINEL && !painelAny() && cx.mode === 'play' && cx.hasDie && cx.tool === 'die' && cx.dieState === 'hand' && (cx.face === 2 || cx.face === 3) && !cx.busy() && !cx.lookLocked() && !cx.blocked() && !dark() && r && r.autoAim !== false;
+      PAINEL && !painelAny() && cx.mode === 'play' && cx.hasDie && cx.tool === 'die' && cx.dieState === 'hand' && (cx.face === 2 || cx.face === 3 || (cx.face === 4 && !!r?.troca)) && !cx.busy() && !cx.lookLocked() && !cx.blocked() && !dark() && r && r.autoAim !== false;
     if (!want) {
       magnetOn = false;
       return;

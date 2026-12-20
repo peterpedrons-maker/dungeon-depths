@@ -36,6 +36,7 @@ substituir uma antiga.
 | o céu das salas sem teto (o Claustro) e a névoa dos pátios | §153; a neblina que desce pela abertura do Claustro, em ondas, com o vento, e a névoa do ar da sala (pós-processo) §154 | a placa de nuvens do §100 |
 | o capítulo 2 | §120 (projeto), §122 (a passagem; **sem tela preta, o título por cima da imagem e a descida do capítulo 3: §191**), §123, §126 (planta), §127 a §143, §157 e §160 (uma por sala; §160 = a s18, o fim do capítulo), §161 (o altar do Eco, a linha 2 e o fecho 2→3), §135 (a cena do giz), §156 (a C8 nova); **as salas refeitas pela régua: §165 (a s17), §166 (a s15), §167 (a s10), §169 (a s7), §170 (a s8), §171 (a s1)** | §123 (a s1 antiga: o puzzle das duas grades); §138 (a C8 antiga); §136 (a s10 antiga: o puzzle; a arte, §136.1, continua valendo); §132 (a s7 antiga: o puzzle; a arte, §132.1, continua valendo) |
 | o capítulo 3 (uma seção por sala) | a planta `docs/cap3/planta.md`; §191 (a descida), §192 (o motor do Eco, s1 e s2), §194, §195, §198, §199, §201, §204, §205, §206; **§212 (s12 «Cinzas»: o eco do passado, a Casa conta o que vê)**; **§213 (s13 «No Fundo»: os ecos que contam, um mente)**; **§214 (s14 «Sempre Embaixo da Luz»: o 3º respiro, o fundo do poço, o Escrivão na ponte)**; **§216 (s15 «Sozinha»: a máquina de espelhos; o console gira tudo, o peso escolhe, o eco não barra a luz)**; **§215 (s16 «Encharcada»: a cisterna; o fogo do dado se afoga e mede, o do eco não; o segredo do LANÇAR)**; **§217 (s17 «Todos Contra Mim»: o tribunal dos ecos, ver é ver acontecer e o boato; o altar da Troca, a linha 3 e o fecho do capítulo 3)**; **§223 (as duas gemas que faltavam: o ábaco do Contador na s10 e a mesa de luz da Biblioteca, só depois do Eco)** | |
+| **o capítulo 4 (a Troca)** | a planta `docs/cap4/planta.md` (aprovada 20/12); os puzzles `docs/cap4/puzzles.md`; as duas metades do mundo §234 e a viagem §239; **o motor da Troca e as salas 1 e 2 («Pedra Solta», «A Obra Parada», só com `?cap4=1`): §240** | |
 | próximos passos e ritmo | `ROTEIRO.md`; `HISTORIA.md` F0 | §11, §13 |
 
 ## 1. Pitch
@@ -12242,3 +12243,114 @@ lanterna quase não balança, o líquen não respira, a vista não anda, o pó n
 **Teste:** `?ir=todoscontramim&metades=teste&splash=0&titulo=0&intro=0`, `__mdd.viagem()`; para capturas, `__timeScale` (0 congela) e
 `__mdd.look(yaw, pitch)` no meio da descida. **Falta:** a subida de volta (o mesmo poço, de baixo para cima) e o elevador da cidade à
 Biblioteca (90 m: o mesmo kit, com outra ordem de faixas).
+
+
+## 240. O motor da Troca e as salas 1 e 2 do capítulo 4 (20/12)
+
+Pedido: o MOTOR DA FACE DA TROCA e as DUAS PRIMEIRAS SALAS DO CAPÍTULO 4, funcionais (graybox com colisão), atrás de uma chave de teste, como o
+`enigmista` projetou e provou (`docs/cap4/puzzles.md`: as fichas da s1 e da s2, os blocos SALA e a seção M, a especificação do motor; o modelo da
+regra do toque em `tools/troca_modelo.mjs`). A arte fina é do cenógrafo; os textos, do narrador; os sons, do sonoplasta.
+
+**A chave: `?cap4=1`** (`plan.ts`, `CAP4`; como foi `?cap3=1`). Com ela, a METADE B do mundo (§234, `engine/constants.ts`, `METADES[1]`) tem a s1 e a
+s2 (no lugar da sala de teste do `?metades=teste`), posicionadas pela planta (`src/scene/planta_cap4.json`, gravado por
+`tools/planta/planta_cap4.py`, que confere caixa, porta e entrada de cada sala contra a planta aprovada; giro 'N', a origem no meio da parede sul),
+e a viagem do fim do capítulo 3 chega na s1. **Sem a chave, nada muda no jogo publicado** (a metade B fica vazia, o fecho do 3 é a tela de fim).
+Os links de teste: `?cap4=1&ir=pedrasolta`, `?cap4=1&ir=obraparada` (o `engine/ir.ts` monta a metade B na hora e dá os marcos do fim do capítulo
+3, `cap3`, `troca`, `passagem3`: Fogo, Peso, Eco e Troca, com a Troca na mão) e `?cap4=1&ir=todoscontramim` + `__mdd.viagem()` (a viagem até a s1).
+
+### 240.1 O motor da Troca (`engine/troca.ts`; a regra em `trocaRegra.js`)
+- **A regra do toque** mora num módulo só, `src/scene/trocaRegra.js` (+ `.d.ts`), que o motor chama e o novo `tools/verify_troca.mjs` confere contra o
+  `toque` do modelo de referência (12 mil toques sorteados: iguais), mais os casos de borda do §M.6 e o motor lido no código. A ordem é a do §M.3:
+  `nunca` quica; presa (o jogador em cima ou dentro, `Casa.sob`; o eco nela; o dado parado nela; `Room.segurada`) quica; sem marca, MARCA; a
+  marcada, DESMARCA; outra da mesma espécie e do mesmo colar (palavra: da mesma família), TROCA; senão quica e a marca fica.
+- **O gesto é o de sempre.** A cada passo da física do voo da face 4 (`frame.ts`), o dado é testado contra as casas ativas da sala dele; a 1ª em
+  que ele ENTRA recebe o toque (no mesmo passo, a de centro mais perto). Um toque por arremesso. O posicionar é o mesmo caminho (o dado posto no
+  meio da casa toca no 1º passo). Depois do toque o dado volta sozinho (o `recall`); no quique, bate, volta um palmo e volta à mão em 0,35 s.
+- **A marca dura** até a troca, até ser desfeita (tocá-la de novo, ou **E / A com o dado na mão**, `trocaAoRecolher` no `input.ts`, antes do eco e
+  do recolher de sempre, e depois do «usar»), até a recusa (`roomctx.ts`, junto com o eco), até a sala recomeçar (`ctx.troca.limpar()` no
+  `reset()`), até a casa marcada deixar de ser casa ou até o jogador SAIR DA SALA (o `curRoom` muda). A queda (a volta à entrada da mesma sala),
+  andar, mudar de face e arremessar outra face não a apagam. Uma por vez no mundo; não é salva. No escuro da Casa, nenhum toque.
+- **O que a sala declara** (`types.ts`): `Room.troca`, `Room.casas()` (cada `Casa`: id, espécie, colar, ponto, `caixa` ou `raio`, `conteudo()`,
+  `sob(pés)`, `nunca`, `ativa()`, `corpo()`), `Room.trocar(a, b)` (a sala troca o estado JÁ, no mesmo quadro: o peso, a luz, o nome vão com a
+  coisa; devolve o que aparece em cada casa) e `Room.segurada` [depois]. **A sala é a dona do estado.** A sala vê a Troca em `ctx.troca` (`marca`,
+  `n`, `ultima()`, `limpar()`).
+- **`PHYS[4]`** = `{ speed: 10, up: 0.1, g: 14, e: 0.35, fr: 3 }` (a proposta do §M.3; o `verify_troca` confere que é o `fisica4` dos blocos SALA).
+  Nas salas dos capítulos 1 a 3 (sem `troca`) o dado da face 4 é um dado comum, agora com essa física (antes caía na do Eco).
+- **A mecânica fácil:** a auto-mira (§184, `painel.ts`) pega as casas com a face 4 na mão (todas as que têm forma, inclusive as `nunca`); nas duas
+  salas, de até 6,5 m (`autoAim: { raio: 6.5 }`: o arremesso da Troca alcança longe e as casas são grandes). **Com a mira grudada numa casa, o voo
+  é PARA ela** (`trocaMira`, chamado pelo `die.ts`): as casas do caminho não contam (o §M.6, caso 9: o 2º buraco da passarela, mirado do chão de
+  rocha, passa rente ao 1º). Sem a mira grudada, vale «a 1ª em que entra». Um arremesso de face 4 que passa a ~0,5 m (0,75 no celular) de um alvo
+  pequeno (um gancho) se curva até ele (`trocaGuia`, como a ajuda de mira do Fogo). **As casas em que o dado já nasce dentro** (saindo da mão
+  perto de um berço) **não contam**, a menos que o arremesso vá para elas (a menos de ~35° do meio): sem isso, quem arremessava na fenda de perto
+  do berço c2 marcava o berço.
+- **O ✕** (dois traços em dois tons do verde-cobre do capítulo 4, `TROCA_COR`; §M.4 e a sugestão do REGRAS §2.4; uma constante só para o cenógrafo):
+  um sprite sobre a face da casa do lado de quem olha (o meio da caixa empurrado até a borda dela, na direção do olho), desenhado por cima de
+  tudo, mas **só quando essa face está à vista** (um raio do olho até ele a cada quadro; o que é da casa, `corpo()`, não conta). Assim ele não se
+  corta na quina da pedra e não aparece através da rocha. **A troca à vista** (0,5 s): o estado muda no quadro do toque; o que chegou em cada
+  casa se refaz da escala quase nula, com um anel de luz nas duas casas (esboço do «desfaz-se em pontos e refaz-se»: o fino é do cenógrafo). O glifo
+  EM VEZ DE do dado da mão acende a cada troca (`flashFace(4)`). **Os sons** são provisórios (`sfx.troca`: marca, desfaz, troca, quica, feitos das
+  gravações que já existem): os de verdade são do sonoplasta.
+- **Testes:** `__mdd.troca()` (a marca, as trocas, o conteúdo de cada casa da sala), `__mdd.trocaToque(id)` (o toque pela regra, sem a física),
+  `__mdd.trocaRecolher()`.
+
+### 240.2 A s1 «Pedra Solta» (`rooms/c4pedrasolta.ts`; PUZZLES.md Sala 62)
+Fiel à ficha (§1 do projeto): a chegada (o nicho de rocha da cabine), a fenda com a pedra P1 no encaixe g, os berços c1 e c2, o penedo, o chão de
+rocha com a1, a2 e o encaixe redondo r2, o fosso de 3 m com a passarela de dois buracos (h1, h2), o tablado com t1 (P2), t2, r1 (o tambor) e a porta
+oeste (aberta desde o começo: sala de espaço). Os colares se leem (a moldura clara dos berços na rocha, o meio-fio dos encaixes do chão, as vigas da
+passarela, o anel das bases redondas). O alvo de cada casa é a pedra + 0,1 m; nos buracos, a mira vai à boca (rente ao chão: o olho a vê e o arco
+entra por cima). A queda no fosso: o escuro e a volta à chegada, a sala e a marca como estavam. A colisão: as pedras nos berços barram, as dos
+buracos são chão, o jogador não entra nos nichos; o dado bate em tudo. **A cabine:** a parede sul da chegada é feita de planos de um lado só,
+logo dentro da sala, com a boca de 2,2 × 2,5 m (a do poço da viagem) no x 0,25: nada da sala entra no poço (z 0 a 3,5), e a viagem acha a
+entrada pelo `entryOf` e põe o poço logo atrás dela (o poço da planta, 4,25 m ao sul, fica encostado na parede: a viagem não tem corredor). A boca
+fica fechada para quem anda (a subida de volta ainda não existe); sem a viagem (o `?ir=`, um jogo carregado) atrás dela há um vão de rocha
+escura, um palmo FORA do poço. A luz: o brilho frio do líquen (seis `Emitter` fracos) e a lanterna da cabine. Resolvida quando o jogador chega ao
+tablado; o `skip()` deixa a passarela inteira. A pergunta **q19, MENTIRA**, entrou no corredor s1 → s2 (`story/quiz.ts`, as opções do roteiro do
+narrador, `docs/ROTEIRO_CENAS_4-7.md` §5; nenhuma palavra nova a traduzir).
+
+### 240.3 A s2 «A Obra Parada» (`rooms/c4obraparada.ts`; PUZZLES.md Sala 63)
+Fiel à ficha (§2): o pátio (o poste do andaime com a lanterna em Y1, a TRÊS em Y2, o gancho Y3; o eco da obra parada assentando pedras no muro
+baixo, cenário), o monte de cantaria, a fachada com o vão de 2,8 m e a grade de ferro (sobe em ~1,2 s quando uma pedra GRANDE chega ao gancho K,
+cai em ~0,35 s quando ela sai; a corrente de K sobe à roldana e desce à grade), o anteparo de grade até o teto (o olho passa, o dado não), o átrio
+com o gancho H em cima da porta, a frase do lintel, o gancho da porta Q (a UM; a corrente corre pela parede até a trava da porta, sempre
+esticada) e C1. As coisas pendem dos ganchos e vão com tudo: a lanterna é um `Emitter` que anda com ela (a única luz quente), as pedras levam o
+peso (a grade lê o K) e o nome talhado (uma inscrição dentro do grupo da pedra; o centro dela, para o caderno, anda junto). **A frase do lintel**
+(«PEDRA DOIS ABRIR PORTA CONFIRMADO», a proposta do enigmista, na placa talhada; o narrador revisa) só aparece com a lanterna em H; com ela acesa, as
+cinco palavras viram casas `nunca` (quicam). **O julgamento:** «Tentar abrir» a porta (a lanterna em H e a DOIS em Q: abre; senão, a recusa com
+`entrada`). O aviso só vale olhando para a porta (olhando para o gancho H, em cima dela, o clique é o arremesso: sem isso, quem mirava H do pé da
+porta pedia o julgamento sem querer). **Trancado fora:** o jogador aquém do plano da grade, a grade em baixo, nenhuma pedra grande num gancho do
+pátio nem a marca num gancho do átrio com uma: a recusa sozinha. A entrada (leste) fica 1 m acima do chão, num patamar com escada (a planta: entra-se
+a -62, o chão a -63). O `skip()` deixa a sala como o jogador a deixa ao sair (a grade em baixo: a volta ao pátio fica fechada, como o puzzle quer).
+
+### 240.4 O que ficou diferente do projeto (o mínimo, e por quê)
+1. **O gancho H subiu de 3,0 para 4,4 m** (no bloco SALA da sala e no do projeto): a frase do lintel não cabia entre o arco da porta (2,65 m, a
+   pedra de fecho até ~3 m) e a lanterna pendurada, que a tapava e a queimava de luz. O verificador rodou de novo: de onde se toca não mudou.
+2. **O alvo de um gancho é uma caixa** (o gancho e o que pende dele, ±0,42 m), não a esfera de 0,45 m do §M.1: a coisa pende 0,3 a 0,8 m abaixo do
+   gancho, e mirar a pedra tem de valer.
+3. **A auto-mira de longe (6,5 m) e o voo para a casa mirada** (§240.1): a régua «o mesmo alcance do posicionar» (3,2 m) deixava o 2º buraco da
+   passarela, mirado do chão de rocha, cair no 1º.
+4. **A casa em que o dado nasce não conta** (§240.1), regra nova do motor (o «entra» do §M.3 levado ao pé da letra).
+5. **O «Tentar abrir» da s2** só vale olhando para a porta (§240.3).
+6. O `verify_i18n` passou a ignorar o bloco SALA das salas (JSON do verificador, nunca vai à tela, sem lugar para o `// i18n-ok`); o `verify_eco`
+   aceita as salas do capítulo 3 em diante (as do 4 ecoam: `eco: true`, a regra do capítulo); o `verify_colisao` ganhou `--cap4` (monta a metade B).
+
+### 240.5 Conferido
+`tsc`; `npm run verificar` (sem `--tudo`: todos os verificadores sem servidor, inclusive o novo `verify_troca` e os dois do capítulo 4, que agora
+leem o bloco SALA das salas); o build; `verify_colisao --cap3 --cap4` (e `--resolvidas`): nenhum buraco nas duas; `verify_metades` (o `?metades=teste`
+de sempre). **No navegador** (Chromium, `--use-gl=angle`), as duas salas resolvidas pela solução da ficha com ARREMESSOS DE VERDADE (a mira e o
+clique) e `__mdd.trocaToque` nos passos de ir e vir: na s1, a fenda abre, a marca espera do outro lado, o tambor quica (a marca fica), as duas pedras
+fazem a passarela, anda-se por ela até o tablado; cair no fosso volta à chegada com a marca; E com o dado na mão desfaz; o «Reiniciar» volta tudo.
+Na s2, a lanterna vai ao lintel e a frase aparece, uma palavra dela quica, a resposta errada (a UM no gancho da porta) recusa e volta tudo (o
+`recomecar` volta ao estado do começo), a troca feita «de dentro» tranca fora e a Casa recusa sozinha, e a solução abre a porta. **A viagem**
+`?cap4=1&ir=todoscontramim` → `__mdd.viagem()`: a metade B montada na descida, a cabine abre na chegada da s1 e ele dá o passo para dentro
+(x 0,25, z -1,06), sem erro na página.
+
+### 240.6 Falta
+- A arte fina das duas salas e do ✕ e da troca à vista (cenógrafo): a rocha e o templo, o líquen, os colares, o eco da obra, a lanterna; o roxo
+  da luz de destaque da mira (a cor da face 4) pinta muito a pedra de perto, vale olhar.
+- Os nomes, subtítulos e autos das salas (narrador: os de agora são os provisórios da planta); a frase do lintel revista; o texto da q19 (as
+  opções já são as do roteiro).
+- Os sons da Troca (sonoplasta): `trocaMarca`, `trocaDesfaz`, `troca`, `trocaQuica`, a volta do dado; os da grade e da lanterna.
+- A conversa pelo giz com o eco da obra parada e o pensamento «Ainda está construindo.» (o eco está lá, como cenário).
+- No celular não há gesto de «recolher com o dado na mão» (o botão do dado arremessa): a marca se desfaz tocando-a de novo.
+- A subida de volta pelo poço (do 4 para o 3) e a porta da s2 para a s3 (hoje o corredor acaba numa luz).
+

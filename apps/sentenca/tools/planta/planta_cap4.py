@@ -396,6 +396,41 @@ for k in ORDER:
     x0, y0, x1, y1 = r.rect()
     print('  %-3s %-36s %4.1f × %4.1f m  chão %+.1f, entra %+.1f, sai %+.1f, teto %+.1f  aba %-4s %s' % (k, r.name, x1 - x0, y1 - y0, r.floor, r.yin, r.yout, r.top, '/'.join(r.tabs), TIPO[k]))
 
+# ══ A PLANTA DO CAPÍTULO 4 PARA O JOGO (src/scene/planta_cap4.json; o motor da Troca e as salas 1 e 2, DESIGN.md §240) ══
+# Como a do capítulo 3: só as salas que JÁ existem no jogo (com `?cap4=1`), cada uma com o giro, a ORIGEM (o ponto 0,0 da sala, no plano), o
+# andar, a porta e a entrada (a parede e o ponto nela, nas coordenadas da sala: x à direita de quem entra, z negativo para o fundo) e a altura do
+# chão. A caixa de cada sala no jogo tem de cair na caixa desta planta, e a porta e a entrada nos pontos da planta: conferido aqui. As salas do
+# capítulo 4 andam para o NORTE (o giro 'N': x do mundo = origem + x, y do mundo = origem + z), com o 0 no meio da parede sul (os blocos SALA de
+# docs/cap4/puzzles.md). A s1 entra pelo sul (a cabine: a viagem põe o poço logo atrás da entrada, `engine/viagem.ts`); a s2, pelo leste, 1 m
+# acima do chão dela (o patamar e a escada: `entranceY`).
+def rot4(d, lx, lz):
+    return {'N': (lx, lz), 'E': (-lz, lx), 'S': (-lx, -lz), 'W': (lz, -lx)}[d]
+
+
+JOGO4 = {  # a sala: (o nome no jogo, o giro, a origem no plano, a caixa local x0 x1 z0 z1, a porta, a entrada)
+    '1': ('Pedra Solta', 'N', (47.0, 106.0), (-8.0, 8.0, -18.0, 0.0), ('L', -14.0), ('F', 0.25)),  # (a chegada; a porta oeste do tablado, para a s2)
+    '2': ('A Obra Parada', 'N', (27.0, 94.0), (-8.0, 8.0, -22.0, 0.0), ('B', 0.0), ('R', -2.0)),  # (entra-se pelo leste, no pátio; sai-se pelo norte, no átrio)
+}
+for k, (nm, d, (ox, oy), (lx0, lx1, lz0, lz1), (es, ea), (ns, na)) in JOGO4.items():
+    r = C4[k]
+    P = lambda lx, lz: (ox + rot4(d, lx, lz)[0], oy + rot4(d, lx, lz)[1])
+    pts = [P(lx0, lz0), P(lx1, lz1)]
+    rect = (min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts))
+    if any(abs(a - b) > 0.01 for a, b in zip(rect, r.rect())):
+        warn('A SALA %s NO JOGO NÃO CAI NA CAIXA DA PLANTA: %s × %s' % (k, rect, r.rect()))
+    door = {'B': (ea, lz0), 'L': (lx0, ea), 'R': (lx1, ea)}[es]
+    ent = {'F': (na, lz1), 'L': (lx0, na), 'R': (lx1, na)}[ns]
+    if math.dist(P(*door), r.door()[0]) > 0.01 or math.dist(P(*ent), r.entrance()[0]) > 0.01:
+        warn('A PORTA OU A ENTRADA DA SALA %s NO JOGO NÃO BATE COM A PLANTA: %s %s × %s %s' % (k, P(*door), P(*ent), r.door()[0], r.entrance()[0]))
+JS4 = os.path.join(HERE, '..', '..', 'src', 'scene', 'planta_cap4.json')
+with open(JS4, 'w') as fh:
+    import json
+    json.dump({'_': 'gerado por tools/planta/planta_cap4.py (não edite à mão)',
+               'salas': [{'n': nm, 'd': d, 'x': ox, 'z': oy, 'andar': tab_of(C4[k].yin), 'saida': [es, ea], 'entrada': [ns, na], 'y': C4[k].floor}
+                         for k, (nm, d, (ox, oy), _b, (es, ea), (ns, na)) in JOGO4.items()]}, fh, ensure_ascii=False, indent=1)
+print('── no jogo (src/scene/planta_cap4.json, só com ?cap4=1) ──')
+print('  ' + ', '.join('s%s %s' % (k, v[0]) for k, v in JOGO4.items()) + (' (caixas, portas e entradas batem com a planta)' if not problems else ''))
+
 if ONLY_CHECK or not OUT:
     sys.exit(1 if problems else 0)
 

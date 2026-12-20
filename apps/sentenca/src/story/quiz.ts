@@ -63,6 +63,9 @@ export const QUIZ: QuizDef[] = [
   // «CONTÁVEIS MENTIR BOATO», com a figura do cochicho; a tábua mais velha do Arquivo Alto, «CRIME IGUAL MENTIR CONFIRMADO»). «dizer» e «boato» são
   // as duas metades do composto (DIZER + BOATO); «ver» é o que o dado disse que fez
   { id: 'q17', word: 'mentir', right: 'mentir', wrong: ['dizer', 'boato', 'ver'], when: { room: 'Cinzas', at: 'after' } },
+  // CAPÍTULO 4 (só com ?cap4=1: a sala só existe lá; docs/ROTEIRO_CENAS_4-7.md §5, as opções do narrador): a 19ª, MENTIRA, no corredor de 4 m entre a
+  // s1 «Pedra Solta» e a s2 «A Obra Parada» (docs/cap4/planta.md §7). As quatro palavras já têm a tradução aqui embaixo
+  { id: 'q19', word: 'mentira', right: 'mentira', wrong: ['boato', 'verdade', 'dúvida'], when: { room: 'Pedra Solta', at: 'after' } },
 ];
 
 export const IDK = 'não sei'; // i18n-ok (chave; a tela mostra MEAN[IDK])

@@ -15,6 +15,7 @@ import type { Connector } from '../connector';
 import type { Tool } from './api';
 import { PAINEL, type PainelApi } from './painel';
 import { ecoAoRecolher } from './eco';
+import { trocaMira } from './troca';
 import { rumble } from '../../input/gamepad';
 import { dieFaceHud, faceKindOf } from '../../story/dieface';
 
@@ -296,6 +297,8 @@ export function createDieThrow(cx: DieThrowCtx) {
       const v = cx.arcTo(dieP, toL(cx.dieRoom, tmpV.copy(mag)), ph.speed, ph.g);
       if (v) dieV.copy(v);
     }
+    // (docs/cap4/puzzles.md §M.6, caso 9) a Troca: com a mira grudada numa casa, o voo é para ela (engine/troca.ts)
+    if (cx.face === 4) trocaMira(cx.dieRoom, mag);
     dieW.set((Math.random() - 0.5) * 14, (Math.random() - 0.5) * 14, (Math.random() - 0.5) * 14);
     toW(cx.dieRoom, dieP, worldDie.position);
     worldModel.scale.setScalar(0.42);

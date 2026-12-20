@@ -2150,25 +2150,28 @@ num dos três pratos.
   «PORTA»: a porta abre. Passando por ela, o fecho do capítulo 3 («TRÊS · As Testemunhas», com a linha 3) e a tela de fim (o capítulo 4 ainda não
   existe).
 
-## CAPÍTULO 4 · TROCA (PROJETO: as salas e o motor ainda não existem; `docs/cap4/puzzles.md`; a planta em `docs/cap4/planta.md`)
+## CAPÍTULO 4 · TROCA (em construção; só com `?cap4=1`; o projeto em `docs/cap4/puzzles.md`, a planta em `docs/cap4/planta.md`; o motor e as salas 1 e 2: DESIGN.md §240)
 
-### A Troca (a face 4, o glifo EM VEZ DE): as regras (projeto do motor: `docs/cap4/puzzles.md` §M; `docs/REGRAS_FACES.md` §2; o modelo em `tools/troca_modelo.mjs`)
+### A Troca (a face 4, o glifo EM VEZ DE): as regras (o motor: `src/scene/engine/troca.ts`, a regra do toque em `src/scene/trocaRegra.js`, `tools/verify_troca.mjs`; a especificação em `docs/cap4/puzzles.md` §M; `docs/REGRAS_FACES.md` §2; o modelo em `tools/troca_modelo.mjs`)
 - **Dois toques:** com a face EM VEZ DE em cima, arremesse (ou posicione) numa **casa** (um encaixe com colar, um gancho de argola, um buraco de
   laje; depois, uma palavra talhada ou um braseiro): ela ganha um **✕ de luz** e o dado volta sozinho. Toque outra casa do **mesmo colar**: as duas
   trocam o que têm. Casa vazia vale (trocar com o vazio é mudar a coisa de lugar). Tocar de novo a marcada a desfaz; **recolher com o dado na mão
-  também desfaz**.
+  também desfaz** (E, ou A no controle, sem nada para usar na frente).
+- **A mira:** a auto-mira pega as casas com a face 4 na mão (de até ~6,5 m nas salas da Troca); com a mira grudada numa casa, o arremesso vai para
+  ela (as casas do caminho não contam). Posicionar perto de uma casa leva o dado ao meio dela.
 - **A marca espera:** fica até a troca, até ser desfeita, até a recusa ou até o jogador sair da sala; andar, cair ou mudar de face não a apagam.
 - **A coisa vai com tudo o que é dela:** o peso, a luz, o nome talhado nela. O nome talhado na casa fica.
 - **Não troca (o dado quica):** colar diferente; a casa com o jogador em cima ou dentro; a casa com o eco ou o dado parado nela; a frase com
   CONFIRMADO. A Troca não troca o jogador com nada.
 
-### Sala 63 (cap. 4, s1; a sala 62 é Mais Fundo, a viagem) — Pedra Solta — introdução 1 da Troca (PROJETO; `tools/verify_c4_pedrasolta.mjs`)
+### Sala 62 (cap. 4, s1; a chegada da viagem 3→4) — Pedra Solta — introdução 1 da Troca (`tools/verify_c4_pedrasolta.mjs`; `rooms/c4pedrasolta.ts`; DESIGN.md §240)
 - **A sala:** a cabine abre num nicho de rocha cuja única saída, uma fenda, está fechada por uma pedra solta num encaixe do chão; no nicho, dois
   berços vazios do mesmo colar quadrado. Além da fenda e de um penedo, o chão de rocha acaba num fosso; a passarela até o tablado perdeu as duas
   lajes (dois buracos de colar quadrado). Do chão de rocha se vê UMA pedra, no berço da beira do tablado; da chegada não se vê a passarela, nem da
   passarela a chegada. Um tambor de coluna, redondo, numa base redonda do tablado (outra base redonda, vazia, no chão de rocha).
 - **Solução:**
-  1. Na chegada, com a face **EM VEZ DE**: toque a **pedra da fenda** e depois um **berço vazio** da chegada: a pedra vai para o berço, a fenda abre.
+  1. Na chegada, com a face **EM VEZ DE** (arremessando ou posicionando: «tocar»): toque a **pedra da fenda** e depois um **berço vazio** da
+     chegada: a pedra vai para o berço, a fenda abre.
   2. Ainda na chegada, toque **essa pedra** (o ✕ fica nela).
   3. Atravesse a fenda, contorne o penedo e vá até o fosso (o ✕ continua lá atrás).
   4. Toque um **buraco da passarela**: a pedra da chegada aparece nele.
@@ -2179,7 +2182,7 @@ num dos três pratos.
 - **Custo de chutar:** o plano ao acaso de 8 ações sai 1 vez em ~285 mil; o explorador que mapeia os estados ~1,5 h (15 vezes o pensar, ~6 min).
 - **Palavras:** nenhuma.
 
-### Sala 64 (cap. 4, s2) — A Obra Parada — introdução 2 da Troca: o estado vai junto (PROJETO; `tools/verify_c4_obraparada.mjs`)
+### Sala 63 (cap. 4, s2) — A Obra Parada — introdução 2 da Troca: o estado vai junto (`tools/verify_c4_obraparada.mjs`; `rooms/c4obraparada.ts`; DESIGN.md §240)
 - **A sala:** o pátio de uma obra parada (o eco que assenta pedras num muro que nunca sobe, no canto) diante da fachada do templo. No vão da fachada,
   uma grade que fica em cima enquanto o **gancho do contrapeso** (no pátio) segura uma pedra GRANDE: a pedra **DOIS**. Atrás, o átrio e a porta de
   saída, com uma frase no lintel que só se lê com luz e um gancho vazio em cima dela; na parede leste do átrio, o **gancho da porta** (a corrente
@@ -2189,7 +2192,8 @@ num dos três pratos.
   jogador volta ao pátio). E a Casa também recusa quem fica trancado fora (a grade em baixo, o jogador no pátio e nada que a erga).
 - **Solução:**
   1. No pátio, com a face **EM VEZ DE**: toque a **lanterna**.
-  2. Entre no átrio e toque o **gancho em cima da porta**: a lanterna vai para ele e a frase aparece: «PEDRA DOIS ABRIR PORTA CONFIRMADO».
+  2. Entre no átrio (pelo vão da fachada, contornando o anteparo de grade) e toque o **gancho em cima da porta** (a 4,4 m, olhando para cima: aí o
+     clique é o arremesso, não o «Tentar abrir»): a lanterna vai para ele e a frase aparece: «PEDRA DOIS ABRIR PORTA CONFIRMADO».
   3. Volte ao pátio e toque o **contrapeso da grade** (a pedra DOIS).
   4. Entre no átrio e toque o **gancho da porta** (o da pedra UM): a DOIS vai para ele, a UM para o contrapeso, e a grade cai **atrás** de você.
   5. **Tente abrir** a porta.

@@ -1,6 +1,6 @@
 // Constantes do motor (fora do createScene): as chaves da URL, a lista das salas (a ordem do jogo) e as faces do dado.
 // (Saiu do scene.ts: DESIGN.md §145.)
-import { CAP2, CAP3, DURO, JUIZ } from '../plan';
+import { CAP2, CAP3, CAP4, DURO, JUIZ } from '../plan';
 import { DEMO } from '../../demo';
 import type { RoomBuilder } from '../types';
 import { buildVestibulo } from '../rooms/vestibulo';
@@ -56,6 +56,8 @@ import { buildContador } from '../rooms/contador';
 import { buildEcoConversa } from '../rooms/ecoconversa';
 import { buildEscrivaoDesenho } from '../rooms/escrivaodesenho';
 import { buildCap4Estilo } from '../rooms/cap4estilo';
+import { buildC4PedraSolta } from '../rooms/c4pedrasolta';
+import { buildC4ObraParada } from '../rooms/c4obraparada';
 import { buildAguaEstilo } from '../rooms/aguaestilo';
 import { ESTILOS_FUNDO } from '../rooms/estilosFundo';
 import { buildJuizSala } from '../rooms/juizsala';
@@ -102,7 +104,11 @@ export const BUILDERS: RoomBuilder[] = import.meta.env.MODE === 'demo' ? MAIN_BU
 // que está montada. A metade B ainda não tem sala (o capítulo 4 começa pela planta); `?metades=teste` põe nela a sala de estilo do capítulo 4,
 // só para exercitar a troca (tools/verify_metades.mjs).
 const METADE_TESTE = import.meta.env.MODE !== 'demo' && !JUIZ && !VITRINE && new URLSearchParams(location.search).get('metades') === 'teste';
-export const METADES: RoomBuilder[][] = [BUILDERS, METADE_TESTE ? [buildCap4Estilo] : []];
+// O CAPÍTULO 4 (DESIGN.md §240; só com ?cap4=1, a chave de teste: plan.ts): a metade B tem as salas feitas do capítulo, na ordem da planta
+// (docs/cap4/planta.md): a 1ª é a sala de chegada da viagem do fim do capítulo 3 (engine/viagem.ts). Com a chave, a sala de teste do
+// `?metades=teste` sai do lugar
+const CAP4_SALAS: RoomBuilder[] = import.meta.env.MODE !== 'demo' && CAP4 && !JUIZ && !VITRINE && !LAB ? [buildC4PedraSolta, buildC4ObraParada] : [];
+export const METADES: RoomBuilder[][] = [BUILDERS, CAP4_SALAS.length ? CAP4_SALAS : METADE_TESTE ? [buildCap4Estilo] : []];
 export const SALAS: RoomBuilder[] = METADES.flat();
 export const metadeDe = (i: number) => (i < METADES[0].length ? 0 : 1);
 export const mundo = { metade: 0 };

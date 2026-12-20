@@ -3,7 +3,7 @@
 Uma página só, para não se perder. **Atualizar a cada commit de sala ou decisão.** O detalhe de cada coisa mora no documento dela
 (mapa abaixo); aqui fica só o estado e o próximo passo.
 
-Última atualização: 16/12.
+Última atualização: 20/12.
 
 ## O jogo em três linhas
 Puzzle de masmorra 3D em primeira pessoa, pixel art. O jogador está condenado por uma sentença escrita numa língua inventada (os Contáveis) e
@@ -16,7 +16,7 @@ Sete capítulos, um por face do dado, ~110 salas, 6 a 8 h; cada capítulo termin
 | 1 | Fogo (ACENDER) | acende braseiros e frases; a escrita só aparece à luz | 24 | **completo, publicado**; desde 08/12 a versão **dura** (leis L2/L3, as três últimas salas de §163) é o padrão |
 | 2 | Peso (IGUAL) | pesa 2 nas balanças, placas, rodas e cestos; o giz chega no meio | 18 | **publicado** (08/12, sem chave na URL, `DESIGN.md` §182); arte, textos e sons de todas as salas feitos; falta o Pedro jogar |
 | 3 | Eco (DE NOVO) | **deixa um eco** que continua fazendo o que ele fazia (decidido pelo Pedro, 30/11; as regras: `DESIGN.md` §192) | 17 | **PUBLICADO em 15/12 (pedido do Pedro), sem chave na URL; `?cap3=0` volta ao jogo de antes. Faltam as gemas 2 e 3 (em feitura) e o Pedro jogar.** Histórico: a planta aprovada; a descida D (§191); o motor do Eco e as salas s1 «Vertigem» e s2 «Temos Visita» (§192); s3 «Sem Resposta» e s4 «Domingo» (§195); a s5 «A Varanda», o 1º respiro (§194), e a ponte 5→6 (§198); a s6 «Do Lado de Lá» (só língua) e a s7 «Arrepio» (a conversa com o eco pelo giz) (§201); a s8 «Ninguém em Casa», a porta-puzzle (§199); a s9 «Pela Metade», o eco no ar (§204); a s11 «Pendurada», a cabine e o cesto do contrapeso (o eco do outro lado da roda; §205; `?cap3=1&ir=pendurada`; a ficha do ábaco da s10 em §205.1) |
-| 4 | Troca (EM VEZ DE) | troca o estado de duas coisas ou duas palavras numa frase | 17 | por fazer; **o roteiro das cenas de história dos caps. 4 a 7** (16/12, narrador, com as decisões do Pedro do mesmo dia): `docs/ROTEIRO_CENAS_4-7.md`; falta o Pedro decidir D1, D4 e D5 |
+| 4 | Troca (EM VEZ DE) | troca o estado de duas coisas ou duas palavras numa frase | 17 | **em construção, só com `?cap4=1`**: a planta APROVADA (20/12, `docs/cap4/planta.md`); a viagem 3→4 (§239); **o motor da Troca e as salas s1 «Pedra Solta» e s2 «A Obra Parada» em graybox (20/12, §240; ver «Capítulo 4 agora»)**; o roteiro das cenas dos caps. 4 a 7: `docs/ROTEIRO_CENAS_4-7.md` |
 | 5 | Deslizar (ENTÃO) | define a ordem (A dispara B); a nota dela | 16 | por fazer |
 | 6 | Atravessar (NÃO) | nega: apaga o efeito de outra face | 15 | por fazer |
 | 7 | o veredito | a descida, o Juiz, a parede lisa; três finais e o secreto «LANÇAR CASA» | 3 | por fazer |
@@ -51,6 +51,31 @@ Cada sala: enigmista (puzzle + verificador) → cenógrafo (arte) → narrador (
 **Cuidado com a repetição (pedido do Pedro, 30/11):** um tipo de puzzle pode voltar, mas sempre mais complexo. As balanças e os cestos voltam
 muito neste capítulo; o enigmista mantém a tabela «o que cada sala traz de novo» em `docs/cap2/puzzles.md` e a escada dos cestos (s15, s17,
 s18; em 06/12 as três viraram ideias diferentes: a s15 lê a roda e amarra a corda, §166; a s17 pesa duas vezes, §165; a s18 assenta duas vigas, §160).
+
+## Capítulo 4 agora (Troca · «QUATRO · O Nome» · só com `?cap4=1`)
+A planta aprovada (`docs/cap4/planta.md`), os puzzles projetados pelo enigmista (`docs/cap4/puzzles.md`). As salas entram na METADE B do mundo
+(§234) e a viagem do fim do capítulo 3 chega na s1. Links: `?cap4=1&ir=pedrasolta`, `?cap4=1&ir=obraparada`, `?cap4=1&ir=todoscontramim` e
+`__mdd.viagem()`.
+
+| sala | nome (provisório) | estado |
+|---|---|---|
+| P | Mais Fundo (a viagem) | **feita** (§239: a cabine, o poço, o som, o cartão «QUATRO · O Nome»); com `?cap4=1` chega na chegada da s1 |
+| s1 | Pedra Solta (PUZZLES.md Sala 62) | **graybox no jogo** (20/12, §240.2; `verify_c4_pedrasolta`): a marca espera o jogador atravessar; resolvida no navegador com arremessos de verdade; colisão sem buraco. **Falta:** a arte (cenógrafo), o nome e o subtítulo (narrador), os sons da Troca (sonoplasta), o Pedro andar |
+| — | o corredor s1 → s2 | **a pergunta q19, MENTIRA, no jogo** (`story/quiz.ts`; as opções do roteiro do narrador) |
+| s2 | A Obra Parada (PUZZLES.md Sala 63) | **graybox no jogo** (20/12, §240.3; `verify_c4_obraparada`): o estado vai junto e o lado da troca decide; a recusa e o «trancado fora» testados; colisão sem buraco. **Falta:** a arte, o nome, o subtítulo e a revisão da frase do lintel, os sons, a conversa pelo giz com o eco da obra e o pensamento «Ainda está construindo.», o Pedro andar |
+| s3 a s17 | | por fazer (de duas em duas, com link de teste, como no capítulo 3) |
+
+**O motor da Troca** (§240.1): `engine/troca.ts`, a regra do toque em `scene/trocaRegra.js` (conferida contra o modelo por `verify_troca`), a
+auto-mira das casas, o ✕, a troca à vista, `ctx.troca`, `__mdd.troca()`. Os sons e o desenho do ✕ são provisórios.
+
+**A conta do orçamento** (a planta §7, o que as salas feitas já cumprem):
+- **P:** o cartão «QUATRO · O Nome» na descida e a viagem: feitos (§239).
+- **s1:** nada a cumprir além da chegada (sem gema, furo, folha, eco, pergunta; Escrivão força 0): cumprido.
+- **corredor s1 → s2:** a **q19 (MENTIRA)**: feita (1 de 3 perguntas do capítulo).
+- **s2:** o **eco da obra parada (C4.1)**: no jogo como cenário (o muro baixo e o gesto de assentar; 1º eco do capítulo); **o pensamento «Ainda está
+  construindo.» e a conversa pelo giz: FALTAM**; sem gema, furo, folha, pergunta; Escrivão força 0: cumprido.
+- **O capítulo, até aqui:** gemas 0 de 4; furos 0 de 6; folhas 0 de 6; perguntas 1 de 3 (q19); respiros 0 de 3; Escrivão 0 de 1; achados de
+  palavra 0 (LANÇAR, ESCOLHER, ELE); ecos: a obra parada (s2); momentos de história 0; pensamentos 0 de até 9 (o da s2 pendente).
 
 ## Próximos passos (em ordem)
 

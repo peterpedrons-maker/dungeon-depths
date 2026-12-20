@@ -19,6 +19,7 @@ import type { SceneOptions } from './api';
 import { RECUSA_COR, RECUSA_SUB, RECUSA_TITULO } from '../../story/recusa';
 import { rumble } from '../../input/gamepad';
 import { ecoEm, ecoLimpar } from './eco';
+import { trocaEm, trocaLimpar } from './troca';
 
 // (L3, DESIGN.md §159) o ESTADO DO COMEÇO de cada sala que declara `estado()` (gravado por world.ts logo depois de montá-la) e a conta das
 // recusas (testes: `__mdd.recusas()`); `difere` = a última recusa NÃO levou a sala ao estado do começo (o recomeçar esqueceu alguma coisa)
@@ -288,6 +289,7 @@ export function createRoomCtx(cx: RoomCtxCtx) {
           recusando.delete(idx);
           o.onDark?.();
           ecoLimpar(idx); // (§192: o eco é parte do que o jogador montou: vai junto, antes de a sala recomeçar)
+          trocaLimpar(idx); // (docs/cap4/puzzles.md §M.5: e a marca da Troca, com a conta das trocas)
           const antes = import.meta.env.DEV ? ESTADO0[idx] : undefined;
           if (r.recomecar) r.recomecar();
           else r.reset();
@@ -370,6 +372,17 @@ export function createRoomCtx(cx: RoomCtxCtx) {
           return ecoEm(idx).pos;
         },
         clear: () => ecoLimpar(idx),
+      },
+      // (docs/cap4/puzzles.md §M.5) a Troca, vista desta sala (engine/troca.ts)
+      troca: {
+        get marca() {
+          return trocaEm(idx).marca;
+        },
+        get n() {
+          return trocaEm(idx).n;
+        },
+        ultima: () => trocaEm(idx).ultima,
+        limpar: () => trocaLimpar(idx),
       },
       chalk: {
         dotsOn: (o) =>

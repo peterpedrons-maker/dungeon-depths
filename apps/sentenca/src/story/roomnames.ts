@@ -72,6 +72,10 @@ export const ROOM_NAMES: Record<string, Tx> = {
   'Sozinha': T('Sozinha', 'Alone', 'Sola'), // (s15; DESIGN.md §216; docs/NOMES_SALAS.md)
   'Encharcada': T('Encharcada', 'Soaked', 'Empapada'), // (s16; DESIGN.md §215; docs/NOMES_SALAS.md)
   'Todos Contra Mim': T('Todos Contra Mim', 'All Against Me', 'Todos Contra Mí'), // (s17, o fim do capítulo 3 e o altar da Troca; DESIGN.md §217; docs/NOMES_SALAS.md)
+  // capítulo 4 (só com ?cap4=1; DESIGN.md §240). OS NOMES SÃO PROVISÓRIOS, os da planta (docs/cap4/planta.md: só o lugar e o clima); os de
+  // verdade, na voz dela, são do narrador
+  'Pedra Solta': T('Pedra Solta', 'Loose Stone', 'Piedra Suelta'), // (s1, a chegada da viagem 3→4)
+  'A Obra Parada': T('A Obra Parada', 'The Stalled Works', 'La Obra Parada'), // (s2)
 };
 const ROOM = T('Sala', 'Room', 'Sala');
 

@@ -32,6 +32,7 @@ import { loading } from '../../story/loading';
 import type { PassPhase, Slot, TitleAct } from './kinds';
 import type { SceneOptions, Tool } from './api';
 import { ESTADO0, RECUSAS } from './roomctx';
+import { trocaAoRecolher, trocaDebug, trocaToque } from './troca';
 
 // o que o trecho usa do createScene (getters e setters lá no scene.ts)
 export interface installDebugHooksCtx {
@@ -260,6 +261,11 @@ export function installDebugHooks(cx: installDebugHooksCtx) {
       // (§234, tools/verify_metades.mjs) as duas metades: qual está montada, quantas salas são de verdade, e a troca de teste
       metade: () => ({ metade: mundo.metade, montadas: cx.rooms.filter((r) => !cx.ehFantasma(r)).length, fantasmas: cx.rooms.filter((r) => cx.ehFantasma(r)).length, trocando: cx.trocando(), placa: cx.warmState, naChegada: cx.memNaChegada, geo: cx.renderer.info.memory.geometries, tex: cx.renderer.info.memory.textures }),
       viajar: (para: number, sala?: string) => cx.viajarTeste(para, sala),
+      // (docs/cap4/puzzles.md §M.5) A TROCA: a marca, as trocas e o conteúdo de cada casa da sala do jogador; `trocaToque` = o toque numa casa da
+      // sala do jogador, como se o dado da face 4 chegasse nela (a mesma regra, sem a física: os testes de solução)
+      troca: () => trocaDebug(),
+      trocaToque: (id: string) => trocaToque(cx.curRoom, id),
+      trocaRecolher: () => trocaAoRecolher(),
       // (§239) a VIAGEM de verdade, da sala de agora (a cabine, a descida, a troca, a chegada) e o estado dela
       viagem: (para = 1) => cx.viagemParte(cx.curRoom, para),
       viagemEstado: () => cx.viagemEstado(),

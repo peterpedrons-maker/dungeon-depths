@@ -18,6 +18,7 @@ import type { StepKind, Sfx } from '../audio';
 import { BENCH } from './constants';
 import { GEMS } from '../../story/gems';
 import { fxEye } from '../fx';
+import { trocaGuia, trocaTick, trocaVoo } from './troca';
 import type { createDiaryBook } from '../../book/book3d';
 import type { Chalk } from '../chalk';
 import type { Connector } from '../connector';
@@ -692,7 +693,13 @@ export function createFrame(cx: FrameCtx) {
           }
         }
       }
-      for (let i = 0; i < n && cx.dieState === 'flying'; i++) stepDie(dt / n);
+      // (docs/cap4/puzzles.md §M.3) A TROCA: a face 4 se curva até um gancho de perto (a ajuda de mira) e, a cada passo do voo, toca a 1ª casa em que
+      // entra (engine/troca.ts; o dado volta sozinho para a mão)
+      if (cx.thrownFace === 4) trocaGuia(dt, coarse ? 0.75 : 0.5);
+      for (let i = 0; i < n && cx.dieState === 'flying'; i++) {
+        stepDie(dt / n);
+        if (cx.thrownFace === 4 && trocaVoo()) break;
+      }
       toW(cx.dieRoom, dieP, worldDie.position);
       const w = dieW.length();
       if (w > 1e-4) {
@@ -790,6 +797,7 @@ export function createFrame(cx: FrameCtx) {
       dieShadowMat.opacity = Math.max(0, 1 - hgt / 3);
     } else dieShadow.visible = false;
     updateBurn(dt, cx.t);
+    trocaTick(dt); // (a marca da Troca segue a casa e some quando o jogador sai da sala; o quique volta; a troca à vista: engine/troca.ts)
     if (cx.mode === 'play' && !BENCH) {
       chatTick(dt, moving);
       quizTick(dt);

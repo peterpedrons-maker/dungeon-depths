@@ -51,6 +51,7 @@ import { createPost } from './engine/post';
 import { createOpening } from './engine/opening';
 import { createRoomCtx } from './engine/roomctx';
 import { initEco } from './engine/eco';
+import { initTroca } from './engine/troca';
 import { createWorld } from './engine/world';
 import { createReading } from './engine/reading';
 import { BUDGET, SHADOWS, createLights } from './engine/lights';
@@ -534,6 +535,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     1: { speed: 11, up: 0.14, g: 14, e: 0.9, fr: 0.5 }, // Ricochete: leve e saltitante
     2: { speed: 6.5, up: 0.1, g: 30, e: 0.12, fr: 7 }, // Peso: cai e fica
     3: { speed: 8.5, up: 0.12, g: 16, e: 0.5, fr: 2.5 }, // Fogo: meio-termo
+    4: { speed: 10, up: 0.1, g: 14, e: 0.35, fr: 3 }, // Troca (docs/cap4/puzzles.md §M.3, `fisica4` dos blocos SALA): leve e direto, alcança um gancho a 3 m de altura a ~5 m
   };
   const R = 0.22;
   let dieRoll = 0;
@@ -799,6 +801,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   // ── O DADO: A FÍSICA (engine/die.ts) ──
   const { puffWarm, stepDie, handWorld, animFrom, animTo, recall, lookAtWorld } = createDie(cx);
   initEco(cx); // (§192) O ECO (engine/eco.ts): nasce quando o jogador recolhe o dado parado com a face DE NOVO na mão
+  initTroca(cx); // (docs/cap4/puzzles.md §M) A TROCA (engine/troca.ts): o dado da face EM VEZ DE toca as casas das salas feitas para ela
 
   // ── O ALTAR (DESIGN.md §77): o dado sai da mão, para na boca de um nicho da parede, vira para o jogador a face ainda selada e entra DEVAGAR;
   // a pedra fecha, a luz acende lá dentro (o marco que libera a face nova), a pedra abre e ele sai com a face nova virada para o jogador e volta

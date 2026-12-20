@@ -1,5 +1,11 @@
 # Capítulo 4 · Troca · os puzzles (projeto do `enigmista`): s1 «Pedra Solta», s2 «A Obra Parada» e o motor da Troca
 
+> **20/12, depois: NO JOGO (só com `?cap4=1`; DESIGN.md §240).** O motor da Troca (`src/scene/engine/troca.ts`, a regra do toque em
+> `src/scene/trocaRegra.js`, conferida contra `tools/troca_modelo.mjs` por `tools/verify_troca.mjs`) e as duas salas (`rooms/c4pedrasolta.ts`,
+> `rooms/c4obraparada.ts`, graybox) existem. Os blocos SALA moram agora nas salas, e os verificadores leem de lá. **Uma mudança no bloco da s2:** o
+> gancho H subiu de 3,0 para 4,4 m (a frase do lintel cabe entre o arco da porta e a lanterna pendurada, que a ilumina de cima sem tapar); o
+> verificador rodou de novo: de onde se toca não mudou. O que ficou diferente da seção M está no §240.
+
 > **20/12. Projeto, nada no jogo.** Nenhuma sala, nenhuma linha de `src/` mudou: o motor da Troca ainda não existe, e este documento diz o que
 > ele precisa (seção M). As duas salas nascem da planta aprovada (`docs/cap4/planta.md`, seções 3, 4 e 7; a caixa, a entrada e a saída de cada
 > uma são as de `tools/planta/planta_cap4.py`, e os verificadores conferem). As regras são as de `docs/REGRAS_FACES.md` §2 com as decisões do
@@ -409,7 +415,7 @@ palavra nova. Para o `tools/verify_c4_vocabulario.mjs`: `{ sala: 's2 A Obra Para
     {"id": "Y1", "especie": "coisa", "colar": "argola", "p": [-4.0, 2.0, -6.0], "faces": [[-4.0, -5.8], [-4.0, -6.2], [-3.8, -6.0], [-4.2, -6.0]], "o_que_e": "gancho num poste do andaime, no meio do pátio"},
     {"id": "Y2", "especie": "coisa", "colar": "argola", "p": [-7.85, 2.0, -3.0], "faces": [[-7.75, -3.0]], "o_que_e": "gancho na parede oeste do pátio"},
     {"id": "Y3", "especie": "coisa", "colar": "argola", "p": [7.85, 1.9, -7.5], "faces": [[7.75, -7.5]], "o_que_e": "gancho na parede leste do pátio"},
-    {"id": "H", "especie": "coisa", "colar": "argola", "p": [0, 3.0, -21.8], "faces": [[0, -21.7]], "o_que_e": "o gancho em cima da porta de saída, sobre a frase do lintel"},
+    {"id": "H", "especie": "coisa", "colar": "argola", "p": [0, 4.4, -21.8], "faces": [[0, -21.7]], "o_que_e": "o gancho em cima da porta de saída, sobre a frase do lintel"},
     {"id": "Q", "especie": "coisa", "colar": "argola", "p": [7.85, 1.9, -19.0], "faces": [[7.75, -19.0]], "o_que_e": "o gancho do contrapeso da porta, na parede leste do átrio; a corrente corre pela parede até a porta"},
     {"id": "C1", "especie": "coisa", "colar": "argola", "p": [-7.85, 1.9, -17.0], "faces": [[-7.75, -17.0]], "o_que_e": "gancho na parede oeste do átrio"}
   ],

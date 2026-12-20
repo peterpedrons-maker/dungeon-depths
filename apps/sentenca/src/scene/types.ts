@@ -91,6 +91,26 @@ export interface PainelDica {
   toque: Text;
 }
 
+// (docs/cap4/puzzles.md §M.1) A TROCA (a face 4, EM VEZ DE; engine/troca.ts): uma CASA é um lugar da sala que troca o que tem com outra casa da
+// mesma espécie e do mesmo colar. A sala declara as casas (`Room.casas`) e é a dona do estado (o que há em cada uma, o peso, a luz); o motor valida
+// o toque (a regra é a de `trocaRegra.js`), chama `Room.trocar` e anima. Pontos LOCAIS da sala.
+export type EspecieCasa = 'coisa' | 'palavra' | 'fogo';
+export interface Casa {
+  id: string;
+  especie: EspecieCasa;
+  colar?: string; // 'coisa': o encaixe ('quadrado', 'redondo', 'argola'...): só troca com casa do mesmo colar
+  familia?: string; // [depois] 'palavra': a família da moldura (src/story/lexicon.json)
+  palavra?: { insc: Inscription; i: number }; // [depois] 'palavra': a palavra de uma inscrição (a casa é a palavra; a frase continua inteira)
+  ponto: THREE.Vector3; // o meio do alvo: onde fica o ✕ e para onde a auto-mira puxa
+  raio?: number; // o alvo em esfera (os ganchos: 0,45 m)
+  caixa?: [number, number, number, number, number, number]; // ou em caixa: x0, y0, z0, x1, y1, z1 (as pedras, os buracos do chão: a pedra + 0,1 m)
+  conteudo(): string | null; // o que há agora (um id da sala; null = vazia). Só informação: quem troca é a sala
+  sob?(pes: THREE.Vector3): boolean; // o jogador (os pés, local) está em cima ou dentro: não troca
+  nunca?: boolean; // tem forma de casa e nunca troca (as palavras de frase com CONFIRMADO): quica
+  ativa?(): boolean; // false = agora não é casa (uma frase escondida); sem isto, true
+  corpo?(): THREE.Object3D[]; // o que é desta casa (o encaixe, a coisa nela): a auto-mira não conta como obstáculo entre o olho e o alvo
+}
+
 // O que o motor oferece a cada sala.
 export interface Ctx {
   caption(title: Text, sub: Text, color: string): void; // (os três idiomas: src/i18n.ts)
@@ -185,6 +205,15 @@ export interface Ctx {
     readonly pos: THREE.Vector3;
     clear(): void;
   };
+  // (docs/cap4/puzzles.md §M.5) A TROCA, vista desta sala (engine/troca.ts): a casa marcada (o ✕; null = nenhuma), quantas trocas desde que a
+  // sala começou, a última (as duas casas e quando, em s do relógio dos efeitos) e `limpar()`: a sala recomeçou (a marca some e a conta zera; o
+  // `reset()` e o `recomecar()` chamam, como o `ctx.eco.clear()`; a recusa já limpa)
+  troca: {
+    readonly marca: string | null;
+    readonly n: number;
+    ultima(): { a: string; b: string; t: number } | null;
+    limpar(): void;
+  };
   chalk: {
     dotsOn(surface: THREE.Object3D): ChalkDot[];
     clear(surface: THREE.Object3D): number; // (DESIGN.md §139) a Casa apaga o giz desta superfície (devolve quantos pontinhos saíram)
@@ -249,6 +278,14 @@ export interface Room {
   sockets?: Socket[]; // pontos de encaixe ao posicionar o dado
   // (DESIGN.md §192) esta sala ECOA: recolher o dado parado com a face DE NOVO na mão deixa o eco (engine/eco.ts). As salas do capítulo 3 em diante
   eco?: boolean;
+  // (docs/cap4/puzzles.md §M.1) esta sala foi feita para a TROCA (a face 4; engine/troca.ts): `casas()` = as casas dela (a lista pode ser fixa; o
+  // conteúdo, não); `trocar(a, b)` = a sala troca o que há nas duas casas JÁ, no mesmo quadro (o peso, a luz, o nome vão com a coisa) e devolve o
+  // que vai aparecer em cada uma, para a animação; `segurada(id)` [depois] = o que mais segura uma casa. Sem `troca`, o dado da face 4 é um dado
+  // comum (as salas dos capítulos 1 a 3)
+  troca?: boolean;
+  casas?(): Casa[];
+  trocar?(a: string, b: string): { a?: THREE.Object3D[]; b?: THREE.Object3D[] } | void;
+  segurada?(id: string): boolean;
   // (DESIGN.md §219) a sala do TUTORIAL GUIADO do Eco (a Vertigem): até o 1º eco do jogador (o marco `ecoTut`), o motor mostra o passo de agora
   // (pôr o dado de Peso numa placa, girar até o DE NOVO, recolher), lendo o estado real do dado e o `holdsDie()` da sala
   ecoTut?: boolean;
