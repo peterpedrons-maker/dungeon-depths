@@ -139,7 +139,7 @@ SAIDA_45 = [(35.0, 50.0), (35.0, 59.0)]  # o portão do capítulo 5: do cais de 
 
 ATALHOS4 = [
     ('O ELEVADOR (a divisa): da rua do canal (s10) à Biblioteca, 90,5 m; é por ele que se volta ao Museu dos Nomes', ELEV),
-    ('a volta do altar (s17) à cidade: a porta do altar abre na rua do canal, a 13 m do elevador e a 23 m da praça', (C4['17'].door()[0], (30.0, 17.0))),
+    ('a volta do altar (s17) à cidade: a porta do altar abre na rua do canal, a 20 m do elevador e a 11 m da praça', (C4['17'].door()[0], (30.0, 17.0))),
     ('a descida 3→4 (a divisa): a cabine sobe e desce nos dois sentidos', POCO34),
     ('a escada das fachadas (dentro da s10): do balcão da s9 até a praça, pelos terraços; depois de descida, sobe-se por ela', ((34.0, -26.0), (34.0, -20.0))),
 ]
@@ -586,8 +586,8 @@ for pi, pn in enumerate(PANELS):
 
 # ══ O TRAJETO EM CORTE (a altura do chão, sala por sala) ══
 py0 = TOP + PH + 60
-g.text((GAP, py0 - 34), 'O TRAJETO EM CORTE: a altura de cada sala na ordem do caminho (o risco é por onde se anda; a faixa clara, do chão mais baixo ao teto). ● = furo, com o poço subindo.',
-       fill=INK, font=F_H)
+g.text((GAP, py0 - 34), 'O TRAJETO EM CORTE', fill=INK, font=F_H)
+g.text((GAP + 290, py0 - 30), 'a altura de cada sala na ordem do caminho (o risco é por onde se anda; a faixa, do chão mais baixo ao teto). O ponto verde é o furo, com o poço subindo até o céu.', fill=INK, font=F_L)
 YMIN, YMAX = -104.0, -38.0
 PX0, PX1 = GAP + 70, W - GAP - 20
 PHH = PROF_H - 110
@@ -626,8 +626,8 @@ for i, k in enumerate(ORDER):
 
 # ══ O CORTE NORTE-SUL (x = o elevador e a descida, projetados): o que fica em cima de quê, e os dois cruzamentos ══
 sy0 = TOP + PH + PROF_H + 70
-g.text((GAP, sy0 - 40), 'CORTE NORTE-SUL (visto do leste; as salas projetadas): os capítulos 1 a 3 em pardo, o 4 em azul. Os dois únicos cruzamentos da divisa (verde) e os seis poços da face 6.',
-       fill=INK, font=F_H)
+g.text((GAP, sy0 - 40), 'CORTE NORTE-SUL', fill=INK, font=F_H)
+g.text((GAP + 250, sy0 - 36), 'visto do leste, as salas projetadas: os capítulos 1 a 3 em pardo, o 4 em azul; em verde, os dois únicos cruzamentos da divisa; os riscos finos são os seis poços da face 6.', fill=INK, font=F_L)
 SX0, SX1 = GAP + 70, W - GAP - 20
 SYMIN, SYMAX = -104.0, 22.0
 SHH = SEC_H - 120
@@ -673,7 +673,8 @@ g.text((x_b, CYs(17.5)), 'a Biblioteca', fill=(110, 86, 50), font=F_S, anchor='m
 # ══ O MAPA DO CADERNO (só na versão com as faces): deitado como no caderno (o norte para a direita), na escala dele, com os 21 furos ══
 yb = TOP + PH + PROF_H + SEC_H + 30
 if SHOW_FACES:
-    g.text((GAP, yb), 'O MAPA DO CADERNO, deitado como no caderno (o norte para a direita), 4× a escala dele (%.3f px/m): as salas dos capítulos 1 a 4 e os 21 furos' % SC4, fill=INK, font=F_H)
+    g.text((GAP, yb), 'O MAPA DO CADERNO', fill=INK, font=F_H)
+    g.text((GAP + 290, yb + 4), 'deitado como no caderno (o norte para a direita), 4× a escala dele (%.3f px/m): as salas dos capítulos 1 a 4 e os 21 furos' % SC4, fill=INK, font=F_L)
     KC = SC4 * 4.0
     u0, v0 = -BB4[3], BB4[0]
     mw, mh = (BB4[3] - BB4[1]) * KC, (BB4[2] - BB4[0]) * KC
@@ -714,8 +715,8 @@ if SHOW_FACES:
 
 # a legenda
 ly = TOP + PH + PROF_H + SEC_H + CAD_H + 40
-items = [(PARDO, 'capítulos 1 a 3'), (FILL['I'], 'capítulo 4, as ruínas altas (-50 a -84)'), (FILL['J'], 'capítulo 4, a cidade e o fundo (abaixo de -84)'), (VAZIO, 'o abismo (o vazio)'),
-         ((190, 230, 200), 'os dois cruzamentos da divisa (verticais)'), ((222, 196, 152), 'corredor; em vermelho o TRAJETO'), ((250, 200, 40), 'momento de parar e olhar')]
+items = [(PARDO, 'capítulos 1 a 3'), (FILL['I'], 'cap. 4, as ruínas altas'), (FILL['J'], 'cap. 4, a cidade e o fundo'), (VAZIO, 'o abismo (o vazio)'),
+         ((190, 230, 200), 'os dois cruzamentos da divisa'), ((222, 196, 152), 'corredor; em vermelho o TRAJETO'), ((250, 200, 40), 'momento de parar e olhar')]
 x = GAP
 for col, t in items:
     g.rectangle([x, ly, x + 30, ly + 22], fill=col, outline=INK, width=2)

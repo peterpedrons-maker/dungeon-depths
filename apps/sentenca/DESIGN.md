@@ -11765,6 +11765,11 @@ lado); a legenda do quadro 3 é o boato de origem inteiro.
   cada um em gravura (`public/conversas/pro-1..4.png`, feitos das capturas da vitrine pela opção `--de` de `tools/conversas_quadros.mjs`). Quem
   já tinha um jogo salvo também ganha as quatro folhas.
 
+**A chegada e a velocidade (Pedro, 20/12: «tá indo bem devagarzinho» e «a escrita começa do nada»).** Antes do 1º risco, 3,6 s de CHEGADA: a
+câmera vem do escuro, perto e um pouco abaixo do meio da parede, e recua até ela inteira enquanto a névoa (nuvens grandes, pontilhadas só na
+borda, como a luz do jogo) se abre do meio para as bordas; só então o giz começa. O conto anda 1,4 vez mais depressa (o traço, a pausa com o
+quadro inteiro e a passagem). O prólogo inteiro passou de ~58 s para ~47 s. Espaço/Enter na chegada vai direto para o 1º quadro.
+
 **Para depois.** O som (o giz riscando, e a sugestão do narrador de ele continuar no preto até o baque da abertura: sonoplasta). O fim «só o
 círculo fica» do roteiro: hoje o véu cobre a parede inteira (a moldura também é `keep`). Parar de desenhar o mundo por baixo enquanto o
 prólogo toca (num aparelho fraco, o mundo no preto ainda custa quadros).
