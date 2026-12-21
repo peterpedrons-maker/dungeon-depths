@@ -13096,7 +13096,9 @@ nada pende sobre ela), com a poça no chão que caiu, e dois fios descem pelas p
 o ambiente subiu (1,35 → 1,6). O pátio de cima não tem cristal nenhum (a metade de pé é a seca); o nicho da gema fica a ~9 m de todo cristal (gema não
 é cristal, B12). **A laje** do portão virou um bloco só (a pedra lavrada sem junta, um tom abaixo da pedra clara das coisas: ela não se troca); antes
 lia como um pedaço de muro. **O título dos autos** (CHÃO, pelo narrador) fica em cima do arco, a ~2,5 m acima das palavras dos umbrais e abaixo da
-cornija: não se lê como uma 3ª palavra (conferido na captura do arco); não precisou de `AUTOS_SIDE`.
+cornija: não se lê como uma 3ª palavra (conferido na captura do arco); não precisou de `AUTOS_SIDE`. **O portal da entrada (21/12, «esse arco não está muito legal»):** UMA peça (`arcoEntrada`, `c4patioArte.ts`, no lugar do `buildEntrance`): os
+umbrais SÃO as ombreiras (bases-colar, impostas, arco de nove aduelas que atravessa a parede, soleira, a luz do corredor desenhando o vão); passagem de
+0,84 para 1,24 m; as palavras (as mesmas, nos mesmos lados) a 1,3 m; o bloco SALA não mudou (o z de cada umbral = o lado dele + a meia largura).
 
 **s8 «Entulho».** A nave de um templo em obra de escoramento que parou no meio. **A leitura do patamar** (o puzzle inteiro é ela): a MADEIRA ganhou o
 tom quente (um clone do material, mais claro e mais saturado: a de s1 e s2 não muda) e o TOPO com os anéis claros nas pontas de cada travessa, tranca
@@ -13137,3 +13139,131 @@ abre); os arremessos acima. Capturas PC 1280 × 720 e celular 844 × 390 em `scr
 `a2_patio_pc_alto`, `d_s7_dentro_resolvida`, `a3_patio_cel_*`, `b3_entulho_cel_ler`). **Não medido:** o desempenho no `verify_desempenho` (a s7 já
 tinha muitas chamadas de desenho por causa das dezoito estelas com duas inscrições cada: ~430 no graybox, ~450 agora numa vista da guarda; a
 s8, +10 a +15); vale medir num celular de verdade. **Para o Pedro decidir:** a s7 com muitas chamadas de desenho (as estelas), se pesar no celular.
+
+
+
+## 254. As salas 9 e 10 do capítulo 4: «A Pedra Mais Velha» (a pedra de origem) e «Os Que Ficaram» (a cidade dos ecos, a gema 3) (graybox, só com `?cap4=1`, 21/12)
+
+Pedido: construir a s9 e a s10 exatamente como o `enigmista` projetou (`docs/cap4/puzzles.md` §9 e §10: as fichas, os blocos SALA, o segredo da s9
+e «onde fica cada coisa» da s10), com os verificadores `tools/verify_c4_pedramaisvelha.mjs` e `tools/verify_c4_osqueficaram.mjs`, ligadas à s8 e
+entre si. Graybox legível; a arte é do cenógrafo, os nomes, as legendas e os textos do narrador, os sons do sonoplasta; o Contador, o sino que
+badala e a viagem do elevador são cenas e motor, depois. `src/scene/rooms/c4pedramaisvelha.ts` e `c4osqueficaram.ts`; links de teste
+`?cap4=1&ir=apedramaisvelha` e `?cap4=1&ir=osqueficaram`; PUZZLES.md Salas 70 e 71.
+
+**Na planta.** `planta_cap4.py` (`JOGO4['9']` e `['10']`): a s9 com a origem (30,25; -30), caixa x ±11,75 × z 0 a -16, a entrada na parede leste em
+z -8 (o patamar a +2, -70) e a porta na parede SUL em x 3,75 (a da frente da sala); a s10 com a origem (32,5; 50), a caixa da sala inteira (x ±9,5 ×
+z 0 a -76: a praça, a rua e o cais), a entrada no alto da parede NORTE em x 1,5 (o balcão, +20 = -72) e a porta na parede leste da praça em z -62; o
+0 da s10 é o chão da praça (-92; `YJOGO`), e o andar dela no caderno é o da cidade (a aba J: `tab_of` agora lê o `YJOGO`). A ferramenta aceita a porta
+na frente (`'F'`) e a entrada no fundo (`'B'`). `--checar`: caixas, portas e entradas batem. Com a s9 na planta, a porta da s8 deixou de dar numa luz.
+**O kit:** `doorFrame('F')` e `entryFrame('B')` (o quadro de meia volta, `q = 2`): a porta da s9 sai pela parede da frente para o balcão, e a s10 se
+entra pelo fundo. O motor não precisou de mais nada (o corredor da fila, a passagem e o `roomAt` já usam a direção da porta).
+
+**As regras num módulo só** (como as da s7 e da s8): `src/scene/pedraLeitura.js` (+ `.d.ts`: o `fato` de cada registro lido pelo estado, o `regOk`
+e o `aceita`) e `src/scene/cidadeNomes.js` (+ `.d.ts`: os nomes por pontos, NOME, a resposta dos ecos de uma casa, `resp`, quem eles apontam,
+`quem`, e a tampa, `tampa`). A sala e o verificador usam o MESMO arquivo; o da s9 mudou só para importá-lo (a saída é a mesma, menos a 1ª linha), o
+da s10 também e ganhou uma linha: a tampa abre com 4 pares das 261.121 maneiras de encher as duas casas (o nome de um dos mais velhos de H3 ao lado do
+da criança, em qualquer ordem). Os blocos SALA são os do projeto, sem mudança.
+
+**A s9.** O chão de rocha, as paredes de rocha, o teto de rocha (`tetoRocha`) com o furo. O PATAMAR (+2) com o peitoril nos dois lados e oito
+degraus para o oeste na largura dele inteira. O FURO 2 (C): o poço que sobe, a moeda de céu, o feixe reto com a poeira e a mancha fria no chão do
+caminho (a única luz fria da sala). O ARCO SOZINHO (dois pilares e a verga, sem parede). A PEDRA (a pedra clara das coisas, 2,4 × 2,4 × 0,7) no
+estrado de 0,4 m (com um degrau baixo na frente: sobe-se sem pular), a pergunta talhada a 1,9 m. O BRASEIRO fechado (`makeBrazier` aceso, com a
+grelha de ferro por cima; o dado de Fogo não é chamado nele). A PORTA DO BALCÃO (`buildDoor` no quadro da frente, a argola, `connected` com a s10):
+a lei na verga numa placa clara a 3,3 m, os quatro registros em placas claras dos dois lados do vão, a lanterna fixa em cima (uma luz quente a 1,8 m
+da parede: perto, a lei lia dourada, a cor da escrita acesa). As quinze palavras (a pedra e os registros) são casas de PALAVRA (`trocaPalavras`),
+a PERGUNTA e a verga são casas `nunca` (quicam); as lousas-painel «Tocar a pedra» (3 palavras) e «Tocar a porta» (as 12 dos registros). «Tentar
+abrir» olhando a porta (`aim().d.z > 0,35`): `pedraLeitura.aceita` com [a pedra, R1..R4] lidos das casas e o fogo no braseiro; aceita: a porta sobe e
+fica, as quinze palavras viram `nunca` (um `get nunca()` que lê o «sim»), o entulho atrás da pedra afunda e some, e 2,4 s depois o pensamento «Quase
+a minha linha.» (o roteiro C4.4, nos três idiomas); senão `ctx.recusa({ entrada: true })` (as palavras voltam ao talhado, o jogador no patamar).
+**O segredo:** o vão atrás da pedra (entre o estrado e a parede oeste) e o NICHO na parede oeste; a lâmpada fechada (`lanternaMalha`) pende de um
+braço de ferro na boca do nicho. O braseiro e a lâmpada são casas de FOGO; a lâmpada só é casa depois do «sim» (`ativa`). Com o fogo na lâmpada, a
+lei perdida «JULGAR IGUAL LANÇAR CONFIRMADO» aparece no fundo do nicho (`reveal`; volta a esconder se o fogo sai), com o desenho (um risco que sobe e
+um dado, em cal) e o lugar da folha p36 (ela aparece quando o narrador a puser em `story/herpages.ts`, como a p39 da s8). Nome e legenda
+provisórios («O arco ficou sozinho.»).
+
+**A s10.** A PRAÇA (19 × 32, o teto de rocha a +22 com três vãos: o furo F, a boca da laje da s6 com a garganta de 3 m até o chão dela, e o vão em
+cima do balcão, porque o arco da entrada sobe até 22,65), a RUA DO CANAL (10 × 34, o teto a +12) e o CAIS (10 × 10, o chão a -6, o teto a +8).
+**A escada das fachadas:** duas faixas de 3 m encostadas na parede norte (A, colada a ela; B, para a praça), separadas por uma PAREDE-ESPINHA, e
+quatro lances em degraus de 0,5 m que voltam: o balcão (A, +20) → L1 para o oeste → o patamar oeste (+15,5) → L2 (B) para o leste → o patamar leste
+(+9,5) → L3 (A) para o oeste → o patamar oeste de baixo (+3,5) → L4 (B) para o leste → o chão, em (-2; -71,5). Os lances ficam uns em cima dos outros
+(12 m de vão livre): o `groundY` escolhe o piso pelos pés, como as salas de andares sobrepostos; a espinha e os parapeitos são `rects` com o pé ou o
+alto de cada andar. Andado no navegador do balcão ao chão (W), sem tropeço. **O canal:** entra pelo arco do rio (alinhado ao arco da s5, do outro
+lado de 1,5 m de rocha: o rio chega a +2, o fundo do abismo, e cai no canal), corre para o leste até x -0,5, desce a rua colado à parede oeste dela e
+cai 6 m no cais, onde a água passa por baixo do PORTÃO do capítulo 5 (fechado, sem argola) para o escuro. Três pontes (para H1/H2, da metade oeste
+para a leste, e a da volta do altar). A água é o chão do dado. **A escada do cais** desce do lado leste da rua (20 degraus de 30 cm).
+**As três casas** (paredes de 3,4 m, abertas em cima): a mesa da família com os nomes no tampo (as grades 3 × 3 talhadas e os pontos do nome, de 6
+cm; em H3, a pedra raspada no lugar do terceiro), os bancos, os ecos sentados (a criança menor) e, na parede da família por dentro, a casa de
+pontos de escrever (no ponto do projeto) e a da resposta ao lado. **A conversa pelo giz, por casa** (o laço do Arrepio, cap. 3): escrito na casa
+dela e o giz parado 1,4 s, com o jogador a menos de 7 m, os ecos da casa olham para a parede e leem só os PONTOS (`lerPontos`) e `cidadeNomes.resp`
+decide: NOME → um por vez, cada um ergue o braço e o nome dele acende em pontos de luz na casa da resposta (no 1º NOME, o pensamento «Respondeu com o
+braço.», do roteiro C4.5); o nome de quem está à mesa → os outros olham para ele e um aponta; o nome que falta (só em H3) → o mais velho P3 se
+levanta, sai pela porta baixa dos fundos e fica de joelhos no CANTO ESCONDIDO, olhando a tampa (e não volta); outra coisa → abaixam a cabeça. **A
+gema 3** (`gems.ts`, id `cidade`): a tampa é o `makeGemNiche` de sempre na rocha da ponta leste do canto, com a ARGOLA na laje; as duas casas de
+pontos lado a lado, na altura de uma criança (0,95 m), na parede norte do canto, junto dele; «Tentar abrir» olhando para o leste:
+`cidadeNomes.tampa`; aceita, o nicho abre e a gema é a de sempre (a cena, o caderno); senão `ctx.recusa({ secs: 1 })` (o escuro curto) e só o giz da
+tampa sai (`recomecar`: nada da cidade volta; o mais velho fica no canto). **O resto do orçamento, nos lugares do projeto:** a MESA DE LANCE embaixo
+do furo F (o feixe e a mancha fria no tampo; a única luz fria da cidade), o SINO (a armação de pedra, sem badalo) e a PLACA redonda na parede leste,
+o MURO CLARO do Contador com um desenho de riscos provisório (o lugar; a cena dele é outra tarefa), o MURO DO LEMA «DIZER IGUAL FAZER» com a figura
+(uma mão escreve, a outra faz; a frase na ponta leste do muro, de onde se lê da praça) e o BECO atrás dele, os lugares da p37 (no canto morto do
+beco) e da p38 (embaixo da mesa de H1) (as duas aparecem quando o narrador as puser em `herpages.ts`), ELE numa tabuinha de pedra em pé no tampo de
+H3 com a mão que aponta a cadeira vazia (o achado de ELE), o POÇO DO ELEVADOR (as paredes, a cabine parada com a lâmpada e a corrente, o portão de
+grade fechado), a VOLTA DO ALTAR (o portal fechado por uma laje na parede oeste da rua) e a saída para a s11 (a porta aberta da parede leste da praça,
+o corredor acabando numa luz). O pensamento do 1º olhar («Uma cidade inteira, sem um barulho.») vem no balcão. Nome e legenda provisórios («Ainda
+moram aqui.»). A s10 não é sala da Troca (nenhuma casa; o dado da face 4 é um dado comum ali).
+**Os 35 ecos:** os 12 de perto são `makeEco` (os 8 das casas, dois de pé na mesa de lance olhando para cima, um agachado no canal, um no sino), e o
+processador só monta a pose deles com o jogador a menos de 16 m; os 23 de longe ficam nas janelas das fachadas, cada um montado uma vez e todos
+juntos num `Points` só (1.380 pontos, o mesmo material dos ecos), parados. As 56 janelas acesas são uma malha só (cor por vértice; um quarto delas
+apagadas) com o peitoril de cada uma no lote de pedra. O sumiço no meio do gesto (o chamado) não foi feito (cenógrafo, com o Contador).
+
+**A s6 e a cidade de verdade.** Com a s10 na planta, a s6 já não põe o fundo pintado (`cidadeFundo.ts` fica no código: volta sozinho se a s10
+sair da planta): pela boca da laje desenha-se a praça de verdade, 25 m abaixo (conferido: daquele ponto, as salas desenhadas são a s6 e a s10),
+e o dado que cai pela boca vai até o chão da praça (`PRACA_Y`, já estava). **A caixa da vista da s6 ficou só a garganta da laje** (até 3,5 m abaixo
+do chão dela; era até o chão da praça): a coluna de 25 m ficava à vista de quase toda a praça, e a s6 era desenhada de lá o tempo todo (~100
+chamadas a mais). De baixo, pela boca, vê-se só a garganta e, no fim, a luz quente da oficina (um plano). **A s5** (`c4ondeaaguacai.ts`): com a s10
+na planta, o túnel do arco do rio vai só até a parede da praça (1,5 m) e sem a curva escura nem o brilho, que ficavam dentro da praça.
+
+**Desempenho** (`__mdd.perf()`: as chamadas de desenho e os triângulos do quadro, com o pós-processo; a média de cinco quadros; Chromium com
+SwiftShader, 1280 × 720, sem GPU: os quadros por segundo só comparam as vistas entre si):
+
+| vista | chamadas | triângulos | salas desenhadas |
+|---|---|---|---|
+| s10, do balcão para a praça | 150 | 41 mil | s5, s6, s9, s10 |
+| s10, o pé da escada | 100 | 14 mil | s10 |
+| s10, a praça olhando para o norte (a escada, o sino, a porta do balcão) | 210 | 45 mil | s5, s9, s10 |
+| s10, a mesa de lance | 84 | 28 mil | s5, s10 |
+| s10, o arco do rio (a s5 por ele) | 87 | 29 mil | s5, s10 |
+| s10, a rua · o cais · dentro de H2 · o lema | 64 · 70 · 58 · 70 | 8 a 10 mil | s10 |
+| s9, o patamar · a porta | 125 · 117 | 18 · 15 mil | s8, s9, s10 · s9, s10 |
+| s6, a laje (a praça de verdade embaixo) | 151 | 25 mil | s6, s10 |
+
+A s10 sozinha fica em 60 a 100 chamadas; o que passa disso é a s9 (pela porta do balcão) e a s5 (pelo arco do rio, a vista que a s5 já pedia).
+**Uma luz fria real** na cidade (a do furo F) e uma na s9 (a do furo C); o quente é o fogo (as tochas das casas, do pé da escada, do sino, da rua, do
+cais e dos terraços; a lâmpada da cabine; uma brasa no canto escondido). Os lotes de pedra são um desenho por material; os 12 ecos de perto, um
+cada; os 23 de longe e as 56 janelas, um cada grupo. **Não medido:** `verify_desempenho` no Pixel emulado, e num celular de verdade.
+
+**O que mudou do projeto (o mínimo; os blocos SALA e as regras são os do projeto):** (1) s9: a lei da verga a 3,3 m (o projeto dizia 3,0; a
+pedra-chave do arco da porta vai até lá); (2) s9: a lâmpada do nicho pende de um braço com o pé a 1,9 m (a 1,7 m ela batia na cabeça no vão de
+1,35 m); (3) s9: a pergunta com 28 cm por símbolo (cabe na face de 2,4 m) e um degrau baixo na frente do estrado; (4) s10: as duas casas da tampa
+na parede norte do canto, junto do nicho, não na própria tampa (o canto tem 2 m de fundo: não cabem o nicho e as duas casas na mesma parede); (5)
+s10: o arco do rio alinhado ao da s5 (z -65,1 a -61,3, até +5,6), não 2,8 m em volta de z -64; o canal continua em z -64; (6) s10: o vão no teto em
+cima do balcão (até 24,2) para o arco da entrada; (7) s10: a casa da resposta a 0,62 m da de escrever, para o lado da porta (em H1, para o sul); (8)
+s10: a frase do lema na ponta leste do muro; (9) a s10 sem `troca` (sem casas da Troca); (10) a vista da s6 só pela garganta (acima); (11) s9: os registros 12 cm para fora do vão (no
+ponto do projeto, a palavra da ponta encostava no aro de pedra da porta; a casa continua sendo a palavra).
+
+**Conferido.** `tsc`; `npm run verificar` (sem `--tudo`: tudo certo, com o `verify_i18n` e o `verify_troca`); os dois verificadores novos e os do
+capítulo 4; a planta `--checar`: OK; `verify_colisao --cap3 --cap4`, inicial e `--resolvidas`: as dez salas sem buraco (a s9 tinha o entulho
+girado e a lâmpada do vão; a s10, a fresta entre o patamar leste e H3, a faixa A embaixo de L3, os degraus de L4, a água do canal e do cais como chão
+do dado, as paredes da vala, a cabine, a laje da volta do altar, as molduras das casas de pontos e o peitoril de uma janela do cais em cima da
+escada: corrigidos); `verify_metades`: OK; `verify_gema`: OK. **No navegador** (Chromium, `--use-gl=angle`, `?cap4=1`): da s8 (resolvida),
+andando (W) pela porta oeste e o corredor até o patamar da s9 e os degraus; da s9 (resolvida), andando pela porta do balcão até o balcão da s10; a
+escada das fachadas inteira, andando, do balcão (+20) ao chão da praça, e a escada do cais até -6. **s9:** o erro típico (só o VOCÊ de R1 na pedra)
+→ «Tentar abrir» → a recusa, as palavras de volta, o jogador no patamar (o recomeçar volta ao estado do começo); a solução da ficha (3 trocas) →
+a porta sobe, o entulho cai, o pensamento; as palavras quicam depois do «sim»; o fogo trocado com a lâmpada → a lei aparece no nicho e a pergunta
+apaga. **s10:** NOME em H1 → os três erguem o braço e os nomes acendem na casa da resposta; o nome de P1 em H1 → apontam; ●·● / ··· / ●●· em H3 → P3
+se levanta e vai ao canto; a tampa com o nome da criança nas duas casas → a recusa (o escuro curto; só o giz da tampa sai; o mais velho fica); com
+o de P3 ao lado do da criança → o nicho abre e a gema `cidade` vai para o caderno. O giz escrito pelo motor (`__mdd.stroke`), ponto a ponto, nas
+covinhas. Capturas em `scratchpad/c4s910/` (`t3_s9_*`, `t5_*`, `f_*`).
+
+**Falta:** a arte das duas salas (cenógrafo: a ruína e a pedra mais gasta; a cidade, as fachadas, a luz, os ecos finos e o sumiço); a p36, a p37 e
+a p38 em `herpages.ts`, os registros e a verga revistos, os nomes, as legendas e os autos, os outros pensamentos da cidade (narrador); o Contador e a
+história 1, o sino que badala na placa (cenas); a viagem do elevador até a Biblioteca (motor); os sons (sonoplasta); o Pedro andar.

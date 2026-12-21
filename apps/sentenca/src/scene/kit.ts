@@ -831,8 +831,10 @@ export const CORRIDOR = 3.2;
 // PORTAS E ENTRADAS EM QUALQUER PAREDE (DESIGN.md §73, passo 3). A porta e a entrada são montadas num QUADRO: a origem no meio do vão, no
 // chão da parede; na porta, o -z do quadro aponta para FORA da sala (para o corredor); na entrada, para DENTRO. `a`..`b` = a extensão da
 // parede no x do quadro. Giro em quartos de volta (como em place.ts). Sala retangular X0..X1 × Z0..Z1 (Z1 = a frente).
-export type DoorSide = 'B' | 'L' | 'R'; // fundo, esquerda, direita
-export type EntrySide = 'F' | 'L' | 'R'; // frente, esquerda, direita
+// (§254: a porta também pode sair pela FRENTE, 'F', e a entrada vir pelo FUNDO, 'B': a s9 do capítulo 4 sai pela parede sul, a da frente, para o
+// balcão da s10, que se entra pela parede norte, a do fundo dela)
+export type DoorSide = 'B' | 'L' | 'R' | 'F'; // fundo, esquerda, direita, frente
+export type EntrySide = 'F' | 'L' | 'R' | 'B'; // frente, esquerda, direita, fundo
 export interface Frame {
   q: number;
   x: number;
@@ -843,11 +845,13 @@ export interface Frame {
 export function doorFrame(side: DoorSide, at: number, X0: number, X1: number, Z0: number, Z1: number): Frame {
   if (side === 'L') return { q: 1, x: X0, z: at, a: at - Z1, b: at - Z0 };
   if (side === 'R') return { q: 3, x: X1, z: at, a: Z0 - at, b: Z1 - at };
+  if (side === 'F') return { q: 2, x: at, z: Z1, a: at - X1, b: at - X0 };
   return { q: 0, x: at, z: Z0, a: X0 - at, b: X1 - at };
 }
 export function entryFrame(side: EntrySide, at: number, X0: number, X1: number, Z0: number, Z1: number): Frame {
   if (side === 'L') return { q: 3, x: X0, z: at, a: Z0 - at, b: Z1 - at };
   if (side === 'R') return { q: 1, x: X1, z: at, a: at - Z1, b: at - Z0 };
+  if (side === 'B') return { q: 2, x: at, z: Z0, a: at - X1, b: at - X0 };
   return { q: 0, x: at, z: Z1, a: X0 - at, b: X1 - at };
 }
 // onde a porta/entrada ficou, na sala: o ponto no meio do vão (na parede) e a direção (porta: para fora; entrada: para dentro)

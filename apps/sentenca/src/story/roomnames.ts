@@ -82,6 +82,9 @@ export const ROOM_NAMES: Record<string, Tx> = {
   'Por Cima das Casas': T('Cobertura', 'Penthouse', 'Ático'), // (s6: a oficina no alto, por cima da cidade, vista por ela como anúncio de imóvel; o fio da casa (Desculpe o Transtorno). Só o lugar: nada das tábuas, dos ecos, do banco vazio nem da porta; docs/cap4/textos.md §12)
   'O Pátio Partido': T('Tropeço', 'Stumble', 'Tropezón'), // (s7: o chão que desceu um metro, sentido no corpo dela; uma palavra, como Dominó e Torcicolo. Nada dos dois lados, das estelas, do arco nem do portão; docs/cap4/textos.md §13)
   'Entulho': T('Capacete', 'Hard Hat', 'Casco'), // (s8: a abóbada pela metade em cima da cabeça, o fio da obra (Desculpe o Transtorno); a piada contra o medo. Nada das vigas, do óleo, das trancas nem do nicho; docs/cap4/textos.md §13)
+  // (s9 e s10, §254: por ora, o nome da planta nos três idiomas; o da voz dela é do narrador)
+  'A Pedra Mais Velha': T('A Pedra Mais Velha', 'The Oldest Stone', 'La Piedra Más Vieja'),
+  'Os Que Ficaram': T('Os Que Ficaram', 'Those Who Stayed', 'Los Que Se Quedaron'),
 };
 const ROOM = T('Sala', 'Room', 'Sala');
 

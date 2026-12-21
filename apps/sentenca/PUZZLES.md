@@ -2376,7 +2376,7 @@ num dos três pratos.
 - **A volta (no jogo):** com a porta aberta, as trancas que a Casa repõe ficam **recolhidas** ao longo da parede, ao norte do vão (não barram a
   passagem); continuam casas de pedra, e o segredo sai igual.
 
-### Sala 70 (cap. 4, s9) — A Pedra Mais Velha — a pedra de origem, só língua · faixa 3 · **PROJETO** (nada no jogo; `tools/verify_c4_pedramaisvelha.mjs`; `docs/cap4/puzzles.md` §9; o segredo em §9.12)
+### Sala 70 (cap. 4, s9) — A Pedra Mais Velha — a pedra de origem, só língua · faixa 3 (`tools/verify_c4_pedramaisvelha.mjs`; `rooms/c4pedramaisvelha.ts`, a regra em `scene/pedraLeitura.js`; `docs/cap4/puzzles.md` §9; o segredo em §9.12; DESIGN.md §254; só com `?cap4=1`, graybox)
 - **A sala:** entra-se pelo leste, num patamar alto. No caminho, a luz fria do furo cai no chão; depois, o **arco sozinho** e, num estrado, a **pedra
   mais velha** com a pergunta «**ALGUÉM ACENDER CASA ?**», acesa por um **braseiro fechado** que já arde quando se chega. Na parede sul, a **porta do
   balcão** (a argola), com a lei na verga, «**DIZER IGUAL FAZER CONFIRMADO**», e no batente quatro **registros**: «VOCÊ ACENDER BRASEIRO», «NINGUÉM
@@ -2405,7 +2405,7 @@ num dos três pratos.
   apagada. Com a face **EM VEZ DE**, troque o fogo do **braseiro** com a **lâmpada**: a pergunta apaga e, no nicho, aparecem «**JULGAR IGUAL LANÇAR
   CONFIRMADO**», o desenho de um risco que sobe e um dado, e a folha **p36**. (A mesma troca devolve a luz à pergunta; a porta, aberta, não fecha.)
 
-### Sala 71 (cap. 4, s10) — Os Que Ficaram — respiro 2, a cidade dos ecos; a gema 3 (eco e giz) · **PROJETO** (nada no jogo; `tools/verify_c4_osqueficaram.mjs`; `docs/cap4/puzzles.md` §10)
+### Sala 71 (cap. 4, s10) — Os Que Ficaram — respiro 2, a cidade dos ecos; a gema 3 (eco e giz) (`tools/verify_c4_osqueficaram.mjs`; `rooms/c4osqueficaram.ts`, a regra da gema em `scene/cidadeNomes.js`; `docs/cap4/puzzles.md` §10; a gema `cidade`; DESIGN.md §254; só com `?cap4=1`, graybox)
 - **A cidade:** desce-se do balcão pela escada das fachadas até a praça: a **mesa de lance** vazia na luz do 3º furo, o **sino mudo**, a **placa
   de pressão** na parede leste, o **Contador** no muro, o muro do **lema** (no beco atrás dele, a **p37**), o canal, e a rua do canal até o
   **elevador** para a Biblioteca e o cais, onde fica o **portão do capítulo 5**. **Sem trava:** a saída para a s11 é a porta da parede leste da praça.
@@ -2421,8 +2421,9 @@ num dos três pratos.
      ●·● / ●·● / ●●·. O nome que falta: **●·● / ··· / ●●·** (os pontos 0, 2, 6 e 7).
   4. Escreva esse nome na parede de H3: o mais velho ●●● / ·●· / ●●· se levanta, sai pela porta baixa dos fundos e vai até o canto escondido atrás
      da casa. Siga.
-  5. Na tampa baixa da rocha, escreva lado a lado o nome dele e o da criança (em qualquer ordem; o do outro mais velho também serve) e **tente
-     abrir**: a gema 3. (Errado: o escuro curto, só o giz da tampa sai.)
+  5. Na tampa baixa da rocha (a argola, na ponta leste do canto), escreva nas duas casas lado a lado, na parede norte do canto junto dela, o nome
+     dele e o da criança (em qualquer ordem; o do outro mais velho também serve) e **tente abrir**: a gema 3. (Errado: o escuro curto, só o giz da
+     tampa sai.)
 - **A ideia:** o nome de um Contável é o corpo dele, e a criança herda o que os dois têm; quem foi chamado perdeu o nome, e o nome volta pela
   família. A pergunta não é «quem é você», é «quem falta».
 - **Custo de chutar:** 1 em 1.533 (um padrão numa parede); quem não lê, ~38 min escrevendo padrões (5,4 vezes o pensar, ~7 min).

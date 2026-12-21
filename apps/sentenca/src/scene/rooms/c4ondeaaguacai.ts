@@ -405,21 +405,26 @@ export function buildC4OndeAAguaCai(ctx: Ctx): Room {
     }
     for (const s of [-1, 1]) BF.stone(0.7, ARCO.h - ARCO.w / 2 + 0.6, 0.5, molhado, X1 - 0.12, RIO_Y - 0.6 + (ARCO.h - ARCO.w / 2 + 0.6) / 2, ARCO.z + s * (ARCO.w / 2 + 0.25));
     // o túnel (as paredes escuras) e, no fim, a curva por onde a luz vem
+    // (§254: com a s10 na planta, o túnel vai só até a parede da praça, 1,5 m adiante: de lá em diante é a s10, que se vê por ele; sem a curva)
+    const comS10 = !!planPlace('Os Que Ficaram'); // i18n-ok (chave da planta)
+    const TUN = comS10 ? 1.5 : 3.4;
     for (const s of [-1, 1]) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(3.4, ARCO.h + 0.6, 0.3), M.rock);
-      m.position.set(X1 + 1.7, RIO_Y - 0.3 + (ARCO.h + 0.6) / 2, ARCO.z + s * (ARCO.w / 2 + 0.15));
+      const m = new THREE.Mesh(new THREE.BoxGeometry(TUN, ARCO.h + 0.6, 0.3), M.rock);
+      m.position.set(X1 + TUN / 2, RIO_Y - 0.3 + (ARCO.h + 0.6) / 2, ARCO.z + s * (ARCO.w / 2 + 0.15));
       m.userData.noPlan = true;
       kit.group.add(m);
     }
-    const tt = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.3, ARCO.w + 0.6), M.rock);
-    tt.position.set(X1 + 1.7, RIO_Y + ARCO.h + 0.15, ARCO.z);
+    const tt = new THREE.Mesh(new THREE.BoxGeometry(TUN, 0.3, ARCO.w + 0.6), M.rock);
+    tt.position.set(X1 + TUN / 2, RIO_Y + ARCO.h + 0.15, ARCO.z);
     tt.userData.noPlan = true;
     kit.group.add(tt);
-    const fim = new THREE.Mesh(new THREE.BoxGeometry(0.3, ARCO.h + 0.6, ARCO.w + 0.6), M.dark);
-    fim.position.set(X1 + 3.5, RIO_Y + ARCO.h / 2, ARCO.z);
-    fim.userData.noPlan = true;
-    kit.group.add(fim);
-    kit.flameGlow(X1 + 3.1, RIO_Y + 1.1, ARCO.z + 0.6, 4.2, 0xff9a50);
+    if (!comS10) {
+      const fim = new THREE.Mesh(new THREE.BoxGeometry(0.3, ARCO.h + 0.6, ARCO.w + 0.6), M.dark);
+      fim.position.set(X1 + 3.5, RIO_Y + ARCO.h / 2, ARCO.z);
+      fim.userData.noPlan = true;
+      kit.group.add(fim);
+      kit.flameGlow(X1 + 3.1, RIO_Y + 1.1, ARCO.z + 0.6, 4.2, 0xff9a50);
+    }
   }
 
   // ══ O RIO, lá embaixo: corre para leste, verde-escuro (o líquido junta embaixo), a espuma nas pedras e no pé da queda ══

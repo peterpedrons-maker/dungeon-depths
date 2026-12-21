@@ -682,7 +682,9 @@ export function buildC4PorCimaDasCasas(ctx: Ctx): Room {
     exit: door.exit,
     entry: entrance.entry,
     // (planta.md §6) pela boca da laje, a praça da s10 lá embaixo: quando ela existir, o motor a desenha quando a boca está à vista
-    views: [{ room: 'Os Que Ficaram', box: [LX0, PRACA_Y - 0.5, LZ0, LX1, 0.05, LZ1] }], // i18n-ok (chave da planta)
+    // (§254: a caixa é só a garganta da laje, até 3,5 m abaixo do chão; até o chão da praça, a coluna de 25 m ficava à vista de quase toda a praça e a
+    // s6 era desenhada de lá o tempo todo, ~100 chamadas a mais. Daqui, olhando pela boca, a praça aparece igual)
+    views: [{ room: 'Os Que Ficaram', box: [LX0, -3.5, LZ0, LX1, 0.05, LZ1] }], // i18n-ok (chave da planta)
     start: new THREE.Vector3(X0 + 1.0, PATAMAR.y, SALA.mundo.entrada.z),
     startYaw: -Math.PI / 2, // (de frente para o leste: a sala inteira, a bancada e a prateleira à esquerda, a boca à direita)
     fog: { color: '#060505', near: 12, far: 38 },

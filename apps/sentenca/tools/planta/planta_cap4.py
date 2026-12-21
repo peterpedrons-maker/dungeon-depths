@@ -422,8 +422,14 @@ JOGO4 = {  # a sala: (o nome no jogo, o giro, a origem no plano, a caixa local x
     '7': ('O Pátio Partido', 'N', (56.0, -8.0), (-8.0, 8.0, -18.0, 0.0), ('B', 0.0), ('L', -8.0)),
     # (§252: o entulho; entra-se pelo SUL, num patamar a +2 (-68), vindo da s7; sai-se pela porta oeste, no chão (-70), para a s9, que se entra pelo leste)
     '8': ('Entulho', 'N', (56.0, -30.0), (-8.0, 8.0, -16.0, 0.0), ('L', -8.0), ('F', 0.0)),
+    # (§254: a pedra mais velha; entra-se pelo LESTE, num patamar a +2 (-70), vindo da s8; sai-se pela porta do balcão, na parede SUL (a da frente:
+    # 'F'), no chão (-72), para o balcão da s10)
+    '9': ('A Pedra Mais Velha', 'N', (30.25, -30.0), (-11.75, 11.75, -16.0, 0.0), ('F', 3.75), ('R', -8.0)),
+    # (§254: a cidade; entra-se pelo BALCÃO, no alto da parede NORTE da praça (a do fundo: 'B'), a +20 (-72), vindo da s9; sai-se pela parede leste
+    # da praça, no chão (-92), para a s11. A caixa é a da sala inteira (a praça, a rua do canal e o cais); o 0 é o chão da praça, não o do cais)
+    '10': ('Os Que Ficaram', 'N', (32.5, 50.0), (-9.5, 9.5, -76.0, 0.0), ('R', -62.0), ('B', 1.5)),
 }
-YJOGO = {'5': -66.0}  # (a altura do 0 da sala no jogo, quando não é o chão mais baixo dela: o abismo da s5 tem o chão no rio, 24 m abaixo da ponte)
+YJOGO = {'5': -66.0, '10': -92.0}  # (a altura do 0 da sala no jogo, quando não é o chão mais baixo dela: o abismo da s5 tem o chão no rio, 24 m abaixo da ponte; a s10, o cais 6 m abaixo da praça)
 for k, (nm, d, (ox, oy), (lx0, lx1, lz0, lz1), (es, ea), (ns, na)) in JOGO4.items():
     r = C4[k]
     P = lambda lx, lz: (ox + rot4(d, lx, lz)[0], oy + rot4(d, lx, lz)[1])
@@ -431,15 +437,15 @@ for k, (nm, d, (ox, oy), (lx0, lx1, lz0, lz1), (es, ea), (ns, na)) in JOGO4.item
     rect = (min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts))
     if any(abs(a - b) > 0.01 for a, b in zip(rect, r.rect())):
         warn('A SALA %s NO JOGO NÃO CAI NA CAIXA DA PLANTA: %s × %s' % (k, rect, r.rect()))
-    door = {'B': (ea, lz0), 'L': (lx0, ea), 'R': (lx1, ea)}[es]
-    ent = {'F': (na, lz1), 'L': (lx0, na), 'R': (lx1, na)}[ns]
+    door = {'B': (ea, lz0), 'L': (lx0, ea), 'R': (lx1, ea), 'F': (ea, lz1)}[es]
+    ent = {'F': (na, lz1), 'L': (lx0, na), 'R': (lx1, na), 'B': (na, lz0)}[ns]
     if math.dist(P(*door), r.door()[0]) > 0.01 or math.dist(P(*ent), r.entrance()[0]) > 0.01:
         warn('A PORTA OU A ENTRADA DA SALA %s NO JOGO NÃO BATE COM A PLANTA: %s %s × %s %s' % (k, P(*door), P(*ent), r.door()[0], r.entrance()[0]))
 JS4 = os.path.join(HERE, '..', '..', 'src', 'scene', 'planta_cap4.json')
 with open(JS4, 'w') as fh:
     import json
     json.dump({'_': 'gerado por tools/planta/planta_cap4.py (não edite à mão)',
-               'salas': [{'n': nm, 'd': d, 'x': ox, 'z': oy, 'andar': tab_of(C4[k].yin), 'saida': [es, ea], 'entrada': [ns, na], 'y': YJOGO.get(k, C4[k].floor)}
+               'salas': [{'n': nm, 'd': d, 'x': ox, 'z': oy, 'andar': tab_of(YJOGO.get(k, C4[k].yin)), 'saida': [es, ea], 'entrada': [ns, na], 'y': YJOGO.get(k, C4[k].floor)}
                          for k, (nm, d, (ox, oy), _b, (es, ea), (ns, na)) in JOGO4.items()]}, fh, ensure_ascii=False, indent=1)
 print('── no jogo (src/scene/planta_cap4.json, só com ?cap4=1) ──')
 print('  ' + ', '.join('s%s %s' % (k, v[0]) for k, v in JOGO4.items()) + (' (caixas, portas e entradas batem com a planta)' if not problems else ''))

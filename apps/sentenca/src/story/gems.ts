@@ -21,6 +21,8 @@ export const GEMS: { id: string; chapter: number; room: string; where: string }[
   { id: 'volta', chapter: 3, room: 'A Biblioteca', where: 'a mesa de luz da Ala das Pedras (cap. 1, a volta pelo atalho; só depois do Eco): a cruz de MAIS furada, as covas de MENOS no chão; o eco do Peso numa ponta da cruz, o dado de Fogo na outra' },
   // (DESIGN.md §252) a 1ª do capítulo 4: o nicho da metade que caiu, em «O Pátio Partido» (só com ?cap4=1)
   { id: 'patio', chapter: 4, room: 'O Pátio Partido', where: 'o nicho da metade que caiu (cap. 4, s7): a laje que trancava o portão tem um nome de cada lado (DOIS no pátio, CINCO por dentro); o lintel trocado diz PEDRA DOIS IGUAL PEDRA CINCO' },
+  // (DESIGN.md §254) a 2ª do capítulo 4 (a «gema 3» da planta): a tampa do canto escondido, em «Os Que Ficaram» (só com ?cap4=1)
+  { id: 'cidade', chapter: 4, room: 'Os Que Ficaram', where: 'a tampa do canto escondido atrás de H3 (cap. 4, s10): o nome da criança que falta são os pontos comuns aos dois mais velhos; escrito na parede da família, um deles vai ao canto; na tampa, o nome dele ao lado do da criança' },
 ];
 
 // quantas faces estão completas com n gemas

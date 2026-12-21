@@ -1,6 +1,6 @@
 // Verifica «OS QUE FICARAM» (capítulo 4, s10; o RESPIRO 2, a cidade dos ecos, o centro do capítulo: SEM TRAVA no caminho; docs/cap4/puzzles.md §10;
-// docs/cap4/planta.md §4, §6 e §7; roteiro C4.5). A sala ainda não existe: o verificador lê o bloco SALA do projeto (docs/cap4/puzzles.md,
-// `<!-- SALA:c4osqueficaram -->`) e, quando a sala for feita, o de src/scene/rooms/c4osqueficaram.ts. Prova:
+// docs/cap4/planta.md §4, §6 e §7; roteiro C4.5). O verificador lê o bloco SALA da sala (src/scene/rooms/c4osqueficaram.ts; antes de ela existir,
+// o do projeto, docs/cap4/puzzles.md, `<!-- SALA:c4osqueficaram -->`) e a regra da gema de src/scene/cidadeNomes.js, a MESMA da sala. Prova:
 //   1. a planta e o lugar: a praça, a rua do canal e o cais (os volumes da planta), a entrada pelo balcão da s9, a saída para a s11, o 3º furo
 //      sobre a mesa de lance, o elevador no poço ELEV, a volta do altar, o portão do capítulo 5 no cais;
 //   2. o respiro: do balcão à saída nada se resolve (nenhuma porta que julga no caminho); onde fica cada coisa do orçamento (o sino mudo, a
@@ -14,6 +14,7 @@
 // Uso: node tools/verify_c4_osqueficaram.mjs
 import { readFileSync } from 'node:fs';
 import { lerSala, plantaSala, portaLocal } from './troca_modelo.mjs';
+import { cidadeNomes } from '../src/scene/cidadeNomes.js'; // (a regra da gema: a MESMA da sala, rooms/c4osqueficaram.ts)
 
 let fail = false;
 const check = (c, m) => {
@@ -22,7 +23,7 @@ const check = (c, m) => {
 };
 const note = (m) => console.log(`  ${m}`);
 const { SALA, fonte } = lerSala('c4osqueficaram', 'c4osqueficaram.ts');
-console.log(`(o bloco SALA de ${fonte})`);
+console.log(`(o bloco SALA de ${fonte}; a regra da gema de src/scene/cidadeNomes.js)`);
 const LEX = JSON.parse(readFileSync(new URL('../src/story/lexicon.json', import.meta.url)));
 const PY = readFileSync(new URL('./planta/planta_cap4.py', import.meta.url), 'utf8');
 const { X0, X1, Z0, Z1 } = SALA.caixa;
@@ -103,18 +104,14 @@ console.log('\n2. O respiro e onde fica cada coisa');
 
 // ══ 3. A GEMA 3: o nome que falta ══
 console.log('\n3. A gema 3 (eco e giz): o nome que falta');
-const NM = Object.fromEntries(Object.entries(SALA.nomes).map(([k, v]) => [k, new Set(v)]));
-const S = (s) => [...s].sort((a, b) => a - b).join(',');
-const PTS = (w) => {
-  const g = w.g;
-  return g ? [...new Set([...(g.p || []), ...(g.l || []).flat()])].sort((a, b) => a - b).join(',') : null;
-};
+const GEMA = cidadeNomes(SALA, { lex: LEX }); // (os nomes, a chave de um padrão, os pontos de uma palavra, NOME, a conversa e a tampa)
+const { NM, S, PTS } = GEMA;
 const PALAVRAS = new Map();
 for (const w of LEX) {
   const p = PTS(w);
   if (p !== null) PALAVRAS.set(p, [...(PALAVRAS.get(p) || []), w.id]);
 }
-const PERG = PTS(LEX.find((w) => w.id === SALA.conversa.pergunta));
+const PERG = GEMA.PERG;
 const grade = (s) => [0, 1, 2].map((r) => [0, 1, 2].map((c) => (s.has(r * 3 + c) ? '●' : '·')).join('')).join('/');
 const FAM = SALA.familias;
 // as regras simples de herança (quem pensa noutra regra): as operações de conjunto e «um pedaço de cada um» por região da grade
@@ -153,21 +150,18 @@ const C3 = NM[FAM.H3.crianca];
   check(C3.size === 4 && vis.every((k) => S(NM[k]) !== S(C3)) && !PALAVRAS.has(S(C3)), `o nome que falta tem ${C3.size} pontos, não é nome de ninguém à vista nem os pontos de palavra nenhuma do léxico (ninguém o escreve por acaso escrevendo uma palavra)`);
   check(Object.values(NM).every((s) => S(s) !== PERG), `a pergunta, NOME (os pontos ${PERG}), não é o nome de ninguém: perguntar nunca chama alguém`);
   check(SALA.esconderijo.quem_vai === FAM.H3.velhos[0] && SALA.esconderijo.tampa.casas === 2, `quem vai ao canto é ${SALA.esconderijo.quem_vai}, um dos mais velhos de H3; a tampa tem duas casas: o nome dele ao lado do da criança (amar é escrever o padrão do outro ao lado do seu: MUNDO §12)`);
-  // a conversa como regra: só o nome que falta, na parede da casa dele, faz alguém se levantar
-  const resp = (casa, s) => {
-    const k = S(s);
-    if (k === PERG) return 'braço';
-    const f = FAM[casa];
-    const aqui = [...f.velhos, ...(f.falta ? [] : [f.crianca])];
-    if (aqui.some((n) => S(NM[n]) === k)) return 'aponta';
-    if (f.falta && S(NM[f.crianca]) === k) return 'vai';
-    return 'abaixa';
-  };
+  // a conversa como regra (cidadeNomes.js, `resp`): só o nome que falta, na parede da casa dele, faz alguém se levantar
+  const resp = GEMA.resp;
   const todos = [];
   for (let m = 1; m < 512; m++) todos.push(new Set([0, 1, 2, 3, 4, 5, 6, 7, 8].filter((i) => m & (1 << i))));
   const vai = [];
   for (const h of Object.keys(FAM)) for (const s of todos) if (resp(h, s) === 'vai') vai.push([h, S(s)]);
   check(vai.length === 1 && vai[0][0] === 'H3' && vai[0][1] === S(C3), `das ${fmt(todos.length * 3)} coisas que se podem escrever nas três paredes (os 511 padrões de pontos × 3 casas), uma só faz alguém se levantar: o nome que falta, na parede de H3`);
+  // a tampa (cidadeNomes.js, `tampa`): os dois nomes lado a lado, o de um dos mais velhos de H3 e o da criança, em qualquer ordem
+  const [v1, v2] = FAM.H3.velhos.map((k) => NM[k]);
+  const pares = [];
+  for (const a of todos) for (const b of todos) if (GEMA.tampa(a, b)) pares.push([S(a), S(b)]);
+  check(pares.length === 4 && GEMA.tampa(v1, C3) && GEMA.tampa(C3, v2) && !GEMA.tampa(C3, C3) && !GEMA.tampa(v1, v2), `a tampa abre com ${pares.length} pares de padrões das ${fmt(511 * 511)} maneiras de encher as duas casas: o nome de um dos dois mais velhos de H3 ao lado do da criança, em qualquer ordem (só a criança, ou só os dois mais velhos: recusa)`);
   globalThis.__G = { todos, resp };
 }
 

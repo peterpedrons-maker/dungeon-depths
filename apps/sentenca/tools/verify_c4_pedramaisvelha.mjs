@@ -1,7 +1,7 @@
 // Verifica «A PEDRA MAIS VELHA» (capítulo 4, s9; A PEDRA DE ORIGEM: a pergunta «ALGUÉM ACENDER CASA ?» e a porta do balcão, que abre quando a Casa
 // responde à pergunta e o que os quatro registros da porta dizem é o que se faz; e o SEGREDO da lei perdida e da folha p36; docs/cap4/puzzles.md §9;
-// docs/cap4/planta.md §4 e §7; HISTORIA.md B0.3, F4 e G4). A sala ainda não existe: o verificador lê o bloco SALA do projeto (docs/cap4/puzzles.md,
-// `<!-- SALA:c4pedramaisvelha -->`) e, quando a sala for feita, o de src/scene/rooms/c4pedramaisvelha.ts. Prova:
+// docs/cap4/planta.md §4 e §7; HISTORIA.md B0.3, F4 e G4). O verificador lê o bloco SALA da sala (src/scene/rooms/c4pedramaisvelha.ts; antes de
+// ela existir, o do projeto, docs/cap4/puzzles.md, `<!-- SALA:c4pedramaisvelha -->`) e a regra de src/scene/pedraLeitura.js, a MESMA da sala. Prova:
 //   1. a planta e o lugar: a caixa (23,5 × 16, pé-direito 12), o patamar da entrada, a porta do balcão, o furo no chão do caminho (longe da pedra e
 //      da porta: não ilumina puzzle), o arco, a pedra e o braseiro, o nicho atrás da pedra;
 //   2. as palavras: toda palavra da pedra, dos registros e da verga já foi ensinada (os capítulos 1 a 3); LANÇAR só no segredo; nada do Escrivão;
@@ -15,6 +15,7 @@
 // Uso: node tools/verify_c4_pedramaisvelha.mjs
 import { readFileSync } from 'node:fs';
 import { lerSala, plantaSala, portaLocal } from './troca_modelo.mjs';
+import { pedraLeitura } from '../src/scene/pedraLeitura.js'; // (a regra da Casa: a MESMA da sala, rooms/c4pedramaisvelha.ts)
 
 let fail = false;
 const check = (c, m) => {
@@ -23,7 +24,7 @@ const check = (c, m) => {
 };
 const note = (m) => console.log(`  ${m}`);
 const { SALA, fonte } = lerSala('c4pedramaisvelha', 'c4pedramaisvelha.ts');
-console.log(`(o bloco SALA de ${fonte})`);
+console.log(`(o bloco SALA de ${fonte}; a regra de src/scene/pedraLeitura.js)`);
 const LEX = JSON.parse(readFileSync(new URL('../src/story/lexicon.json', import.meta.url)));
 const FAM = Object.fromEntries(LEX.map((w) => [w.id, w.fam]));
 const PT = Object.fromEntries(LEX.map((w) => [w.id, w.pt.split(' ')[0].toUpperCase()]));
@@ -36,10 +37,8 @@ const min = (s) => (s >= 5400 ? `${(s / 3600).toFixed(1)} h` : `${Math.round(s /
 const fmt = (n) => n.toLocaleString('pt-BR');
 
 // as quinze casas de palavra: a pedra (sem a marca) e os quatro registros, cada uma [pessoa, verbo, coisa]
-const REG = SALA.porta.registros;
-const INI = [SALA.pedra.frase.slice(0, 3), ...REG.map((r) => r.frase)];
+const { REG, INI, ORIGEM, regOk, aceita } = pedraLeitura(SALA); // (ORIGEM: a pergunta respondida, a pedra com VOCÊ)
 const ROT = ['a pedra', ...REG.map((r) => r.id)];
-const ORIGEM = ['voce', 'acender', 'casa']; // a pergunta respondida (a pedra com VOCÊ)
 
 // ══ 1. A PLANTA E O LUGAR ══
 console.log('1. A planta e o lugar');
@@ -102,38 +101,10 @@ const FORTES = new Set(['efeito', 'demo', 'rotulo', 'figura', 'dado', 'deducao',
 
 // ══ 3. A SALA COMO JOGO ══
 console.log('\n3. A sala como jogo («Tentar abrir» a porta: a Casa responde à pedra e lê os registros pelo estado)');
-// A REGRA (vai para src/scene/pedraLeitura.js quando a sala existir). O fato de um registro [pessoa, verbo, coisa] é lido PELO ESTADO, na hora de
-// tentar: `st` = as palavras da pedra não são as talhadas; `dt` = alguma palavra da porta não é a talhada. Devolve { V, A, N } (o que é verdade
-// com VOCÊ, ALGUÉM, NINGUÉM) ou 'amb' (ACENDER numa coisa que não é fogo: a luz do braseiro «acende» a pedra? o verificador roda as três leituras)
-// ou 'casa' (a CASA fora da pedra: a pergunta não é mais a dela). `M.trocaCoisa`: o modelo errado em que «trocar» é mudar a coisa de lugar.
-function fato(v, o, ctx, M = {}) {
-  const T = (V, A, N) => ({ V, A, N });
-  if (o === 'casa') return 'casa';
-  if (v === 'acender') return o === 'brasa' ? T(false, true, false) : 'amb';
-  if (v === 'trocar') {
-    if (M.trocaCoisa) return T(false, false, true);
-    if (o === 'pedra') return ctx.st ? T(true, true, false) : T(false, false, true);
-    if (o === 'porta') return ctx.dt ? T(true, true, false) : T(false, false, true);
-    return T(false, false, true); // o fogo do braseiro está nele: ninguém o trocou
-  }
-  if (v === 'pegar') return T(false, false, true);
-  return T(false, false, true);
-}
-const PI = { voce: 'V', alguem: 'A', ninguem: 'N' };
-function regOk([p, v, o], ctx, amb, M) {
-  const f = fato(v, o, ctx, M);
-  if (f === 'casa') return false;
-  if (f === 'amb') return amb === 'falso' ? false : amb === 'N' ? p === 'ninguem' : p !== 'ninguem';
-  return !!f[PI[p]];
-}
-// o julgamento: `est` = [pedra, R1..R4], cada um [pessoa, verbo, coisa]; `fogo` = o fogo está no braseiro. M.semJ1: a Casa não julgaria a pedra
-function aceita(est, { amb = 'falso', fogo = true, M = {} } = {}) {
-  if (!fogo) return false; // a pergunta no escuro: a Casa não a lê
-  const st = est[0].join() !== INI[0].join();
-  const dt = est.slice(1).some((r, i) => r.join() !== INI[i + 1].join());
-  if (!M.semJ1 && est[0].join() !== ORIGEM.join()) return false;
-  return est.slice(1).every((r) => regOk(r, { st, dt }, amb, M));
-}
+// A REGRA (src/scene/pedraLeitura.js, a mesma da sala): o fato de um registro [pessoa, verbo, coisa] é lido PELO ESTADO, na hora de tentar (a troca
+// é um fato: tocar a pedra faz «TROCAR PEDRA», tocar a porta faz «TROCAR PORTA»); `aceita` = a Casa responde à pedra (só com VOCÊ, só com o
+// braseiro aceso) e lê os quatro registros (`regOk`). As três leituras de ACENDER numa coisa que não é fogo (`amb`) e os modelos errados (`M`)
+// são do verificador.
 const perms = (arr) => {
   const out = new Set();
   const rec = (a, i) => {

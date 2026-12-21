@@ -1609,6 +1609,12 @@ p39 lê errado («o incêndio»): nenhum final empurrado.
 > balanças; os ecos como peça; as estelas de duas faces; o fogo pelas canaletas): aqui **a troca é ela mesma um acontecimento que outras frases
 > contam**, e **a peça é você** (VOCÊ é verdade onde você fez alguma coisa). É o item 1 de `REGRAS_FACES.md` §2.5 («cada troca muda duas frases, e a
 > que doa também conta»; cai «a troca mexe só nas frases que ela toca») junto do item 5 («achar o VOCÊ que se pode perder»).
+>
+> **21/12, NO JOGO (graybox, só com `?cap4=1`; DESIGN.md §254):** `rooms/c4pedramaisvelha.ts`, a regra em `scene/pedraLeitura.js` (a mesma do
+> verificador, que agora lê o bloco da sala; a saída dele não mudou). O bloco SALA é este, sem mudança. O que o construtor decidiu (detalhe): a lei
+> da verga a 3,3 m (a pedra-chave do arco da porta vai até 3,0); a lâmpada do nicho pende de um braço com o pé a 1,9 m (a 1,7 m ela batia na cabeça
+> de quem entra no vão de 1,35 m); um degrau baixo na frente do estrado; a pergunta com 28 cm por símbolo (cabe na face de 2,4 m); a porta sai pela
+> parede da frente da sala (`doorFrame('F')`, novo no kit).
 
 ### 9.1 A ideia
 A ruína isolada na rocha: o **arco sozinho** no meio do caminho e, depois dele, num estrado baixo, **a pedra mais velha** com a pergunta talhada
@@ -1825,6 +1831,14 @@ num nicho que só abre com os registros refeitos «na outra luz» (o braseiro ap
 > `cenografo`, os textos do `narrador`, o sino do `sonoplasta`, as histórias do Contador do roteiro (C4.5). Prova: `node tools/verify_c4_osqueficaram.mjs`
 > (OK). Nada muda na planta: a praça, a rua do canal e o cais são os volumes de `planta_cap4.py` (`CID_PRACA`, `CID_RUA`, `CID_CAIS`), o elevador o
 > `ELEV`, a saída do capítulo 5 o `SAIDA_45`, a volta do altar o `VOLTA`.
+>
+> **21/12, NO JOGO (graybox, só com `?cap4=1`; DESIGN.md §254):** `rooms/c4osqueficaram.ts`, a regra da gema em `scene/cidadeNomes.js` (a mesma do
+> verificador, que agora lê o bloco da sala e confere também a tampa). O bloco SALA é este, sem mudança. O que o construtor decidiu (detalhe): a
+> escada das fachadas em duas faixas de 3 m com uma parede-espinha entre elas e quatro lances que voltam (o balcão +20 → +15,5 → +9,5 → +3,5 → o
+> chão, o pé em (-2; -71,5)); as duas casas de pontos da tampa na parede norte do canto, junto do nicho (no ponto do projeto não cabem o nicho e as
+> duas casas: o canto tem 2 m de fundo); a casa da resposta, 0,62 m ao lado da casa de escrever; o arco do rio alinhado ao arco da s5 (z -65,1 a
+> -61,3, até +5,6; o rio chega a +2 e cai no canal); um vão no teto em cima do balcão (o arco da entrada sobe até 22,65); o muro do lema com a frase
+> na ponta leste (de lá se lê da praça); a saída para a s11 aberta, dando numa luz.
 
 ### 10.1 A gema 3: «o nome que falta» (a ideia)
 A cidade é dos Contáveis chamados que ficaram (D1). **O nome de um Contável é o padrão de pontos do corpo dele** (MUNDO §4), e **o da criança herda
