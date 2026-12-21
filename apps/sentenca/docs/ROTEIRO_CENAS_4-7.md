@@ -250,19 +250,19 @@ do Poço, vista do fundo: D5). Têm de parecer **muito fundos**:
 
   | quando | pt | en | es |
   |---|---|---|---|
-  | a primeira vista, de cima | Uma cidade inteira, sem um barulho. | A whole town, and not a sound. | Una ciudad entera, sin un ruido. |
+  | a primeira vista, de cima | Uma cidade inteira, e ninguém fala. | A whole town, and nobody's talking. | Una ciudad entera, y nadie habla. |
   | ao ver o Contador (o reconhece do cap. 3) | O que conta. Aqui também. | The counting one. Here too. | El que cuenta. Aquí también. |
   | quando ele toca o próprio peito e fica contente | Esqueceu de contar a si mesmo. | He forgot to count himself. | Se olvidó de contarse. |
-  | quando um eco responde ao giz mostrando o braço | Respondeu com o braço. | It answered with its arm. | Me contestó con el brazo. |
+  | quando os ecos de uma casa respondem ao giz mostrando o braço | Responderam com o braço. | They answered with their arms. | Contestaron con el brazo. |
 
-  Nenhum pensamento quando um eco some (o silêncio narra).
+  Nenhum pensamento quando um eco some (o silêncio narra). (21/12, `docs/cap4/textos.md` §14: o 1º e o 4º revistos no jogo.)
 - **As folhas da cidade (segredos):**
   - **p37** (perto da s10, num beco atrás do muro do lema; ela lê o lema pela metade. O texto não muda; desde 19/12 o jogador já lê FAZER
     quando a acha, e por isso vê onde ela erra):
 
     | pt | en | es |
     |---|---|---|
-    | Numa parede, três símbolos e um desenho: uma mão escreve, a outra faz. / O do meio eu sei, é o da balança. / Os outros dois, acho que são a mesma coisa. | On a wall, three symbols and a drawing: one hand writes, the other does. / The middle one I know. The scale. / The other two, I think they're the same thing. | En una pared, tres símbolos y un dibujo: una mano escribe, la otra hace. / El del medio lo sé, el de la balanza. / Los otros dos, creo que son lo mismo. |
+    | Numa parede, três símbolos e um desenho: uma mão escreve, a outra faz. / O do meio eu sei, é o da balança. / Os outros dois, acho que são a mesma coisa. | On a wall, three symbols and a drawing: one hand writes, the other does it. / The middle one I know. The scale. / The other two, I think they're the same thing. | En una pared, tres símbolos y un dibujo: una mano escribe, la otra lo hace. / El del medio lo sé, el de la balanza. / Los otros dos, creo que son lo mismo. |
 
     Medida: 13 / 12 / 13. **Erro plantado, de leve:** DIZER e FAZER são símbolos diferentes; a intuição dela, que são a mesma coisa, é o que o lema
     diz. Força 0. Combina com a anotação dela no dicionário, em FAZER: «dizer com a mão?» (`HER_NOTES`, 19/12).

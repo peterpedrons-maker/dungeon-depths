@@ -320,3 +320,81 @@ O «estrela» dela fica: a regra do §10 vale para os pensamentos e legendas del
 
 **Pensamentos e falas do dado: nenhum.** O orçamento não pede (s7: a gema; s8: o segredo, força 0) e o B12 proíbe pensamento sobre a estrela.
 **A conta do capítulo:** pensamentos, continua 1 (o eco da s2); falas do dado, continua 1 (o MEDO da s5); folhas no jogo, p35 e p39.
+
+## 14. A s9 «A Pedra Mais Velha» e a s10 «Os Que Ficaram»: os nomes, as legendas, os autos, a p36 a p38, os pensamentos e as frases · 21/12, aplicados
+
+**Os nomes e as legendas.** As chaves continuam as da planta (`A Pedra Mais Velha`, `Os Que Ficaram`): planta, salvos, gema `cidade`, verificadores.
+
+| chave | nome pt | en | es | legenda pt | en | es |
+|---|---|---|---|---|---|---|
+| A Pedra Mais Velha (s9) | **Arco do Triunfo** | Arc de Triomphe | Arco de Triunfo | A rocha engoliu o resto. | The rock swallowed the rest. | La roca se tragó el resto. |
+| Os Que Ficaram (s10) | **Vizinhos** | Neighbors | Vecinos | Tem luz nas janelas. | There are lights in the windows. | Hay luz en las ventanas. |
+
+- **Arco do Triunfo:** o arco sozinho no meio da ruína, sem parede nenhuma, lido por ela como monumento de cartão-postal. A piada contra o medo
+  (o fio de Cobertura, o anúncio de imóvel) e a ironia que só paga depois: nada ali é triunfo, é onde tudo começou a dar errado. O arco não é
+  peça (não é casa, passa-se por ele ou em volta). Nada da pedra, da pergunta, do braseiro, dos registros nem do nicho. Cada idioma usa o nome
+  do monumento dele (em inglês o de Paris se diz em francês). De fora: «Cartão-Postal» (bom, mas aponta a vista pelo arco como coisa a fazer),
+  «Ruína» (só descreve), qualquer coisa com «pedra» ou «pergunta» (a peça da história).
+- **A rocha engoliu o resto.** A voz dele: por que o arco está sozinho, sem dizer arco (a provisória «O arco ficou sozinho.» repetiria o nome).
+  **Cuidado registrado para as próximas legendas da sala:** nada de quem acendeu o braseiro («Alguém deixou o fogo aceso» seria o fato do R1, a
+  solução) nem de ALGUÉM / NINGUÉM / VOCÊ em frase nenhuma dele aqui.
+- **Vizinhos:** a cidade lida por ela como vizinhança. O fio da casa e das visitas (Temos Visita, Fique à Vontade, o «Dei bom dia» da p28) e,
+  depois de Pendurada («As luzes lá de baixo pareciam uma cidade de noite»), uma cidade de verdade. Humor seco: os vizinhos não respondem bom dia
+  (respondem com o braço). Nada das famílias, dos nomes, da mesa, do canto nem do Contador. De fora: «Cidade Fantasma» (diz o que os ecos são),
+  «Saudade» (bonito, mas destoa do capítulo e SAUDADE é palavra do léxico), qualquer coisa com mesa (Mesa para Quatro, cap. 2).
+- **Tem luz nas janelas.** O que se vê do balcão (as 56 janelas acesas), na voz dele. O som fica para o pensamento logo depois, sem repetir. A
+  provisória («Ainda moram aqui.») repetiria o nome.
+
+**Os autos** (`src/story/autos.ts`, `AUTOS_CAP4`):
+
+| sala | nome dela | autos | id | bate? | lê-se |
+|---|---|---|---|---|---|
+| s9 A Pedra Mais Velha | Arco do Triunfo | PRIMEIRO | `primeiro` | quase (a pedra de antes de todas; ela viu o monumento) | cap. 2 |
+| s10 Os Que Ficaram | Vizinhos | (nenhum: respiro, como s5 e s14) | | | |
+
+Força 0 (relido depois da nota, «o primeiro» é também o 1º Escrivão; antes, só a pedra mais velha). Não repete título do jogo, não é palavra de
+final, não diz o que a sala pede (a solução não tem ordem: 3 trocas em qualquer ordem). **De fora:** DÚVIDA (a PERGUNTA dentro da moldura: a marca
+proibida), ACASO e JULGAR (a lei perdida do segredo; ACASO puxaria LANÇAR), CULPA (empurraria o Cumprir), QUEM (já é de Temos Visita), ALGUÉM,
+VOCÊ e NINGUÉM (as pessoas dos registros), FOGO e ACENDER (o braseiro), VELHO (já é de Cinzas).
+
+**As folhas** (`src/story/herpages.ts`, só com `?cap4=1`; os ids que as salas procuram: `p36` em `c4pedramaisvelha.ts`, `PAGE37` e `PAGE38` em
+`c4osqueficaram.ts`). Os textos de G4 e do roteiro (C4.4, C4.5), medidos de novo com a quebra do caderno:
+
+| folha | onde | medida | o que muda |
+|---|---|---|---|
+| p36 | o chão do nicho atrás da pedra (aparece com o fogo na lâmpada) | 9 / 8 / 8 | nada (G4) |
+| p37 | o canto morto do beco atrás do muro do lema | 13 / 12 / 13 | só o fim da 1ª linha: «the other does it», «la otra lo hace» (o «does» sozinho e o «hace» sem objeto soavam traduzidos) |
+| p38 | embaixo da mesa de H1 | 12 / 12 / 12 | nada |
+
+A p37 cabe justa (13 linhas em pt e es). As três são força 0. A p37 conta «três símbolos»: o lema do muro tem de continuar sem marca (abaixo).
+
+**Os pensamentos.**
+
+| sala | quando | antes | depois (pt · en · es) |
+|---|---|---|---|
+| s9 | a porta aceita (2,4 s depois) | Quase a minha linha. | **fica** · Almost my line. · Casi mi línea. |
+| s10 | o 1º olhar, no balcão | Uma cidade inteira, sem um barulho. | **Uma cidade inteira, e ninguém fala.** · A whole town, and nobody's talking. · Una ciudad entera, y nadie habla. |
+| s10 | a 1ª casa que responde a NOME | Respondeu com o braço. | **Responderam com o braço.** · They answered with their arms. · Contestaron con el brazo. |
+
+- **Quase a minha linha.** Fica: constata a linha 1 sem a marca, só depois do «sim» (nunca na troca).
+- **e ninguém fala:** a cidade não está muda (o canal, a queda no cais, o rio da s5 pelo arco, o som da escrita); quem não faz barulho são eles.
+  «Sem um barulho» ia brigar com o som da sala. É também o povo que «fica em silêncio» (MUNDO §23), sem dizer.
+- **Responderam:** no jogo o pensamento vem depois de a casa inteira erguer o braço, um por um; o singular contava um só.
+- **A conta da s10 (4, planta §7):** 2 aqui (o balcão e o braço); **os outros 2 ficam para a tarefa do Contador**, quando a cena dele existir:
+  «O que conta. Aqui também.» (ao vê-lo) e «Esqueceu de contar a si mesmo.» (quando ele toca o peito), os do roteiro C4.5, a revisar com a cena.
+  Nenhum pensamento quando um eco some, nenhum no passo-chave da gema (seguir o mais velho, a tampa), nenhum sobre ELE, o lema ou as folhas.
+- **A conta do capítulo:** pensamentos, 4 no jogo (o eco da s2, a s9, os 2 da s10) e 2 reservados (o Contador): 6 de até 9 (faltam s12, s16,
+  s17). Falas do dado: continua 1 (o MEDO da s5). Folhas no jogo: p35 a p39.
+
+**As frases em glifos (revistas; nenhuma palavra mudou).**
+- **s9, os quatro registros** (`voce acender brasa`, `ninguem trocar porta`, `voce pegar pedra`, `voce trocar brasa`): afirmações, então o sujeito
+  primeiro; três símbolos; **sem marca, de propósito** (a regra do §7: no capítulo da Troca, o que não tem marca se troca). TROCAR é da família dos
+  verbos no léxico: «VOCÊ TROCAR PEDRA» se lê como verbo, como os do §12. Nenhuma desconhecida. **Ficam.**
+- **s9, a verga** (`dizer igual fazer conf`): a lei da oficina da s6, a mesma leitura do §12 (lei ou ordem, pedem a mesma coisa); termina na marca.
+  **Fica.**
+- **s9, a pedra** (`alguem acender casa perg`) e **a lei perdida** (`julgar igual lancar conf`): da bíblia (B0.2, G4), não se mexe. A lei segue o
+  precedente da verga (IGUAL ligando verbos).
+- **s10, o lema** (`dizer igual fazer`): **fica sem marca.** É o eco da lei da s6 escrito no muro como dito do dia a dia, não como lei talhada; e a
+  p37 conta «três símbolos». Se um dia ganhar CONFIRMADO, a p37 tem de mudar junto.
+- **s10, ELE** na tabuinha de H3: uma palavra com a figura da mão que aponta (o achado). **Fica.**
+- **Nada que mexa em solução:** não há proposta pendente para o `enigmista`.

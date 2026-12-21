@@ -575,7 +575,60 @@ export const HER_PAGES: HerPage[] = [
         ]
       : [],
   },
-  // (p36 a p38 entram aqui, com as s9 e s10)
+  {
+    id: 'p36',
+    // onde: 'Arco do Triunfo (a chave «A Pedra Mais Velha», cap. 4, s9; C4.4, G4): no chão do nicho atrás da pedra de origem; o vão abre quando a
+    // porta aceita, e a folha só aparece com o fogo trocado para a lâmpada do nicho (`PAGE` em c4pedramaisvelha.ts)'
+    // (força 0, E2: não fala do Escrivão. A de HISTORIA.md G4, sem mudança: a 2ª das três aparições de LANÇAR (a lei perdida «JULGAR IGUAL LANÇAR
+    // CONFIRMADO» está na parede, em cima dela). Meio errada, como a nota dela em LANÇAR («o dado vai embora?»): lançar é mesmo o dado indo, e ela
+    // não lê a lei. Não empurra final nenhum (não diz lançar a Casa). Nada do puzzle da porta, dos registros, da pergunta nem do braseiro.
+    // Medida: 9 / 8 / 8 linhas de 16 letras)
+    body: CAP4
+      ? [
+          T(
+            'Numa pedra escondida, um desenho: um risco que sobe e um dado.',
+            'On a hidden stone, a drawing: a line going up and a die.',
+            'En una piedra escondida, un dibujo: una raya que sube y un dado.',
+          ),
+          T('Acho que é o dado indo embora.', "I think it's the die going away.", 'Creo que es el dado yéndose.'),
+        ]
+      : [],
+  },
+  {
+    id: 'p37',
+    // onde: 'Vizinhos (a chave «Os Que Ficaram», cap. 4, s10; C4.5): no canto morto do beco atrás do muro do lema, que se entra pela ponta leste
+    // do muro; da praça não se vê (`PAGE37` em c4osqueficaram.ts)'
+    // (força 0, E2. O texto de docs/ROTEIRO_CENAS_4-7.md C4.5; só o fim da 1ª linha em inglês e espanhol ficou mais natural («the other does it»,
+    // «la otra lo hace»; docs/cap4/textos.md §14). ERRO PLANTADO, de leve: DIZER e FAZER são símbolos diferentes, e a intuição dela, que são a
+    // mesma coisa, é o que o lema diz. Quem a acha já lê FAZER (cap. 2) e vê onde ela erra. Combina com a nota dela em FAZER, «dizer com a mão?».
+    // Os três símbolos são os do muro (o lema sem marca). Medida: 13 / 12 / 13 linhas de 16 letras)
+    body: CAP4
+      ? [
+          T(
+            'Numa parede, três símbolos e um desenho: uma mão escreve, a outra faz.',
+            'On a wall, three symbols and a drawing: one hand writes, the other does it.',
+            'En una pared, tres símbolos y un dibujo: una mano escribe, la otra lo hace.',
+          ),
+          T('O do meio eu sei, é o da balança.', 'The middle one I know. The scale.', 'El del medio lo sé, el de la balanza.'),
+          T('Os outros dois, acho que são a mesma coisa.', "The other two, I think they're the same thing.", 'Los otros dos, creo que son lo mismo.'),
+        ]
+      : [],
+  },
+  {
+    id: 'p38',
+    // onde: 'Vizinhos (a chave «Os Que Ficaram», cap. 4, s10; C4.5): embaixo da mesa da família de H1, a 1ª casa para quem desce a escada
+    // (`PAGE38` em c4osqueficaram.ts)'
+    // (força 0, E2: não fala do Escrivão. O texto de docs/ROTEIRO_CENAS_4-7.md C4.5, sem mudança. CERTA (MUNDO §4: o nome de um Contável é o padrão
+    // de pontos dele): prepara a conversa pelo giz da casa, onde fica, sem dizer o que escrever nem a herança da criança. O fio do nome (p25, p26,
+    // p35): ela procura o dela no corpo e não acha. Medida: 12 / 12 / 12 linhas de 16 letras)
+    body: CAP4
+      ? [
+          T('Os daqui têm pontinhos no braço, cada um de um jeito.', 'The ones here have dots on their arms, each one different.', 'Los de aquí tienen puntitos en el brazo, cada uno distinto.'),
+          T('Acho que é o nome.', "I think it's the name.", 'Creo que es el nombre.'),
+          T('Olhei os meus braços. Só pintas. Nome nenhum.', 'I checked my arms. Just freckles. No name.', 'Miré mis brazos. Solo lunares. Ningún nombre.'),
+        ]
+      : [],
+  },
   {
     id: 'p39',
     // onde: 'Capacete (a chave «Entulho», cap. 4, s8; C4.3, D3): no chão do nicho do mural da estrela que caiu, atrás do monte do sudeste; o nicho
