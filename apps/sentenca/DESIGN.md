@@ -13450,3 +13450,15 @@ capítulo inteiro, com o Pedro olhando.
   diferença e a desfaz numa mola criticamente amortecida (18/s): a 60 quadros, de 0 ou 28 cm por quadro para 3 a 5 cm. Vale em toda escada de degraus
   do jogo; os pés e a colisão não mudam. O maior degrau que se desce sem cair passou de 0,30 para 0,34 m (os do cais têm 0,30 exatos: cada um
   contava como uma queda, com o tranco e o som).
+
+## 259. A água que corre de verdade (pedido do Pedro, 21/12: «melhorar a fluidez, num estilo PoE»)
+
+O defeito: o desenho da água deslizava inteiro, rígido, numa direção só. Em `agua.ts` (vale para o rio da s5, o canal, o cais, as poças):
+- **A corrente viva (`corre`):** o grosso do desenho anda com a corrente, sem emenda; o que cada ponto tem de diferente (mais devagar na beira, o
+  desvio em volta da pedra, a sombra e o rebojo atrás dela, a queda que empurra para fora, os redemoinhos) deforma o desenho em duas fases que se
+  revezam. Uma fase some enquanto a outra nasce, e o contraste é corrigido na troca: não pulsa (medido quadro a quadro).
+- **A espuma** vai com a onda e se desfaz em renda. **O fundo** (`fundo`): as pedras de baixo, tortas pela refração, mais escuras no meio, e a rede de
+  luz. **A curva** (`curva`): o canal da praça dobra para a rua sem emenda nem espuma no meio.
+- **As quedas:** os fios serpenteiam, cada tamanho no seu passo. `bolo` e `fio` são novos, para as quedas estreitas: a da praça estufava e saía do canal.
+- **As paredes do canal:** o reflexo virou uma rede de fios finos, não mais manchas soltas.
+- **O peso** (SwiftShader, s10): canal 36 → 42 ms, cais 35 → 40, praça 52 → 57. Qualidade baixa: uma fase só e sem o fundo. Sem medida em celular.
