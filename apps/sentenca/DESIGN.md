@@ -13078,3 +13078,62 @@ travessa. Capturas em `scratchpad/c4s78/`.
 legíveis do patamar, a abóbada rachada, os montes, o MURAL no traço do Contador; a luz das duas salas, ainda escura de graybox); as palavras das
 estelas, do arco e da gema, os nomes, as legendas e a p39 em `herpages.ts` (narrador); o clarão do óleo, a madeira queimando, a abóbada e o monte
 (sonoplasta); o Pedro andar.
+
+
+## 253. A arte das salas 7 e 8 do capítulo 4: o pátio partido pela falha e o entulho do cimbre, com o mural da estrela (cenógrafo, 21/12; só com `?cap4=1`)
+
+Pedido: dar arte às s7 e s8 (graybox do §252) no padrão das s1 a s6, sem mudar solução, palavra, casa, ponto de casa nem o que se vê de onde. O que é
+só lugar foi para dois arquivos (`rooms/c4patioArte.ts`, `artePatio`; `rooms/c4entulhoArte.ts`, `arteEntulho`, chamados antes do `B.flush`); nas
+salas, só Edits pequenos (a luz, o teto, o ambiente, o material da laje, o sulco das canaletas, a caixa da cunha).
+
+**s7 «O Pátio Partido».** O pátio de um templo que uma FALHA partiu de leste a oeste, na beira. A metade de pé fica SECA: pilastras inteiras do
+chão de cima até a cornija (5 m), a cornija em volta, a rocha da caverna em cima dela, o pó gasto nos caminhos do arco ao portão e em volta das
+fileiras da guarda, a sombra de contato de cada plinto. A metade que caiu fica MOLHADA: pilastras partidas, cada uma numa altura, tocos da cornija,
+a rocha da caverna descendo pela parede até ~3 m (a borda de baixo em dente), as lajes do pátio quebradas e desencontradas no chão (planos rente,
+nada em que se tropece; longe dos degraus e do nicho) e as rachas. A beira: a laje de cima quebrada em dentes por cima da parede de 1 m (fora dos
+degraus). A falha sobe pelas duas paredes (a racha) e corre pelo teto com a crosta de cristal; dela pende o CACHO GRANDE (1,3 m do poste da trave:
+nada pende sobre ela), com a poça no chão que caiu, e dois fios descem pelas paredes na falha. **A luz:** a fria é UMA só (eram seis), junto do cacho;
+o ambiente subiu (1,35 → 1,6). O pátio de cima não tem cristal nenhum (a metade de pé é a seca); o nicho da gema fica a ~9 m de todo cristal (gema não
+é cristal, B12). **A laje** do portão virou um bloco só (a pedra lavrada sem junta, um tom abaixo da pedra clara das coisas: ela não se troca); antes
+lia como um pedaço de muro. **O título dos autos** (CHÃO, pelo narrador) fica em cima do arco, a ~2,5 m acima das palavras dos umbrais e abaixo da
+cornija: não se lê como uma 3ª palavra (conferido na captura do arco); não precisou de `AUTOS_SIDE`.
+
+**s8 «Entulho».** A nave de um templo em obra de escoramento que parou no meio. **A leitura do patamar** (o puzzle inteiro é ela): a MADEIRA ganhou o
+tom quente (um clone do material, mais claro e mais saturado: a de s1 e s2 não muda) e o TOPO com os anéis claros nas pontas de cada travessa, tranca
+e cunha (o corte que só madeira tem: vai junto com a viga, some quando ela vira pedra ou queima); a PEDRA continua a pedra clara e grossa das coisas.
+Do patamar, olhando para baixo, cada viga se lê como marrom ou cinza claro, de qualquer ponto (capturas com o começo, o segredo e a solução montados).
+As CANALETAS ganharam um sulco próprio (`sulcoTexture`, o mesmo desenho do capítulo 1): a borda de pedra clara dos dois lados, o fundo de óleo
+velho quase preto e as setas a cal maiores: do patamar, linhas nítidas com o rumo do óleo. **A boca** (a lâmpada fechada) parecia acesa desde o
+começo (o vidro âmbar é desenho sem luz): agora o vidro fica escuro e fosco enquanto ela está apagada e volta ao âmbar quando o fogo chega.
+**O lugar:** a imposta (onde a abóbada nasce) nas paredes do oeste; onde ela caiu, a rocha da caverna em cima (o leste, o norte e o sul a leste da
+quebra; longe do arco da entrada, onde vai o título); o DENTE da abóbada partida (aduelas quebradas em degrau na beira das lajes que ficaram); as
+rachas por baixo das lajes; os MONTES são a abóbada caída (aduelas e blocos de cantaria no meio da rocha; os do sudeste vão junto quando o monte
+escorrega, abaixo de 2,3 m: a ponta do arco do nicho continua aparecendo); o gasto do pé da escada à porta e ao braseiro. **O movimento:** um pó
+cinza, pouco (22 grãos de um pixel), caindo devagar das frestas entre as lajes da abóbada («algo range lá em cima»; sai das frestas, não das escoras:
+não aponta nenhuma viga). **A luz:** a fria é UMA só (eram sete), junto do CACHO GRANDE na racha do teto do vão aberto (1,4 m ou mais de toda casa,
+com a poça embaixo; um fio pela rocha do leste); o ambiente subiu (1,8 → 2,05). O quente é o do braseiro, da boca e do óleo correndo.
+**O mural da estrela** (D3, `HISTORIA.md` B12; o segredo): na parede do fundo do nicho, no traço dos murais do Contador (`muralgiz.ts`, a laje lisa
+com o sulco, 80 × 80 unidades em 2 × 2 m): a moldura de dente de serra; a CASA (o dado grande, UM em cima, DOIS na frente, TRÊS no lado, como no
+prólogo) em pé, APAGADA; quatro Contáveis (uma criança) de braços para cima, um apontando; poucas estrelas paradas; e a estrela AINDA CAINDO, o rabo
+tracejado atrás dela, do canto de cima, apontando para o canto da Casa onde vai bater (nenhum clarão: ainda não bateu). A cabeça da estrela é uma
+LASCA DE CRISTAL de verdade, um cacho miúdo de cinco cristais cravado na parede, na altura dos olhos (a única cor do desenho; nunca na Casa, sem
+raios, sem chama; não ilumina nada). O ponto que o graybox reservava em volta do mural no `longe` da luz fria saiu (era o que impedia o cristal ali).
+
+**Alvo fácil (regra do Pedro, 15/12).** Conferido com arremessos de verdade (a face EM VEZ DE, a ação do clique): na s7, estelas da tela de frente
+(f3, f5) e por trás (f3, de baixo), da guarda (g5, g11) e o umbral UN, cada um na casa mirada; na s8, as travessas d, e, g, h, a escora E2 e a CUNHA K.
+**A cunha não se tocava com arremesso** (só com o posicionar, de 1,6 m): ela fica enfiada sob o monte, e o dado batia na caixa do monte antes de
+entrar na caixa dela. A caixa de alvo da cunha agora sai até a boca da fresta, na frente do monte, e sobe um palmo (até 0,95 m); o ponto, a cunha e o
+monte não mudam: do chão, de 1,2 a 3,2 m, o arremesso marca K. (Do patamar não se alcança K: o peitoril tapa, como antes.) As trancas continuam pela
+lousa-painel da porta; as palavras da gema pela lousa-painel de cada frase.
+
+**O que não mudou (de propósito):** os blocos SALA, as regras (`patioLeitura.js`, `entulhoFogo.js`), as casas e os pontos delas, as frases, as
+estelas, os umbrais, a laje e a corrente, o portão, o nicho da gema, as vigas, as canaletas (o traçado), a escada, o patamar, o peitoril, os
+pedaços da abóbada e as escoras; os textos (`T(...)`, do narrador).
+
+**Conferido.** `tsc`; `verify_c4_patiopartido` e `verify_c4_entulho`: OK; `verify_colisao --cap3 --cap4`, inicial e `--resolvidas`: nenhum buraco (a
+rocha nova pediu caixas do dado nas paredes, e um bloco do monte do nordeste, uma caixa maior). No navegador (Chromium, `--use-gl=angle`): s7 resolvida
+(as seis trocas da ficha, «Tentar abrir», a laje sobe e o portão abre); s8 o segredo (o monte escorrega, o nicho e o mural) e a solução (a porta
+abre); os arremessos acima. Capturas PC 1280 × 720 e celular 844 × 390 em `scratchpad/c4s78arte/` (`b2_entulho_pc_ler`, `e_s8_mural`,
+`a2_patio_pc_alto`, `d_s7_dentro_resolvida`, `a3_patio_cel_*`, `b3_entulho_cel_ler`). **Não medido:** o desempenho no `verify_desempenho` (a s7 já
+tinha muitas chamadas de desenho por causa das dezoito estelas com duas inscrições cada: ~430 no graybox, ~450 agora numa vista da guarda; a
+s8, +10 a +15); vale medir num celular de verdade. **Para o Pedro decidir:** a s7 com muitas chamadas de desenho (as estelas), se pesar no celular.

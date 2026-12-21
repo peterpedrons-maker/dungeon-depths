@@ -32,6 +32,7 @@ import { LEX } from '../../story/lexicon';
 import type { Box, Casa, Ctx, Interactable, Painel, PainelAlvo, Rect, Room } from '../types';
 import { T } from '../../i18n';
 import { argola } from '../argola'; // (§245) o portão e o nicho que julgam
+import { artePatio, FALHA_FIXOS } from './c4patioArte'; // (§253) o lugar: a falha, a cornija, a rocha, o chão que caiu, a luz fria
 
 // ── A SALA (o verificador LÊ este bloco: JSON puro entre `const SALA = ` e `; // fim da SALA`; mude os dois juntos) ──
 // Coordenadas LOCAIS (as do projeto, docs/cap4/puzzles.md §7.2): x para o leste, z negativo para o norte, a origem no meio da parede sul; no mundo,
@@ -176,7 +177,10 @@ export function buildC4PatioPartido(ctx: Ctx): Room {
   // ══ A LAJE (de pé atrás do portão, DOIS no sul e CINCO no norte), A TRAVE E A CORRENTE ══
   const laje = new THREE.Group();
   {
-    const m = new THREE.Mesh(blocoGeo(LW, LH, LD, 7711), M.dressed);
+    // (cenógrafo, §253: a laje é UM bloco, a pedra lavrada sem junta; um tom abaixo da pedra clara das coisas: ela não se troca)
+    const lajeMat = M.stone.clone();
+    lajeMat.color.setScalar(0.78);
+    const m = new THREE.Mesh(blocoGeo(LW, LH, LD, 7711), lajeMat);
     m.position.y = LH / 2;
     m.castShadow = true;
     laje.add(m);
@@ -299,25 +303,15 @@ export function buildC4PatioPartido(ctx: Ctx): Room {
     }
   }
 
-  // ══ A LUZ (fria: as trincas verde-cobre; nada acende) ══
+  // ══ A LUZ E O LUGAR (cenógrafo, §253: `c4patioArte.ts`): a falha, as pilastras e a cornija, a rocha, o chão que caiu, o gasto; a fria é UMA só,
+  // a do cacho grande que pende da falha em cima da beira; nada acende ══
   const lf = criaLuzFria({ seed: 7991, longe: [...Object.values(BERCO).map((b) => [b.x, PY + 1.3, b.z, 1.4] as [number, number, number, number]), [0, 1.4, LZ, 2.2], [GM.nicho.p[0], 1.4, GM.nicho.p[2], 1.6]] });
-  lf.cacho(V(X0 + 0.2, 5.2, -3.6), V(1, -0.2, 0), 0.45, { quantos: 4 });
-  lf.cacho(V(X1 - 0.2, 5.4, -5.8), V(-1, -0.2, 0), 0.5, { quantos: 5 });
-  lf.cacho(V(-3.4, 5.0, Z0 + 0.2), V(0, -0.2, 1), 0.45, { quantos: 4 });
-  lf.cacho(V(-4.0, H + 0.02, -12.6), V(0, -1, 0), 0.55, { quantos: 5 });
-  lf.poca(-4.0, 0.004, -12.4, 0.3);
-  lf.cacho(V(2.6, H + 0.02, -5.0), V(0, -1, 0), 0.45, { quantos: 4 });
-  kit.light(-3.5, 5.6, -4.2, 0x9ad8bc, 26).range = 11;
-  kit.light(3.5, 5.6, -4.2, 0x9ad8bc, 26).range = 11;
-  kit.light(0, 4.6, -8.6, 0x9ad8bc, 22).range = 9; // (a tela, de frente, e o portão)
-  kit.light(-2.0, 4.2, -14.2, 0x8fcdb4, 22).range = 9; // (a metade que caiu: as faces de dentro da tela, os pedaços)
-  kit.light(4.6, 3.2, -15.8, 0x8fcdb4, 16).range = 6; // (o nicho e o lintel)
-  kit.light(-6.6, 3.2, -8.0, 0x9ad8bc, 10).range = 4; // (o arco, de dentro)
+  artePatio({ kit, B, M, boxes, rects, caixa: SALA.caixa, H, PY, ZB, lf, berços: Object.values(BERCO) });
 
   B.flush(kit);
   kit.bake();
   for (const m of lf.malhas()) kit.group.add(m);
-  kit.group.add(malhaTeto(tetoRocha({ x0: X0, x1: X1, z0: Z0, z1: Z1, y: H, seed: 7993, sobe: 1.1, fixos: [[0, LZ, 1.2]] }), M.rockTeto));
+  kit.group.add(malhaTeto(tetoRocha({ x0: X0, x1: X1, z0: Z0, z1: Z1, y: H, seed: 7993, sobe: 1.1, fixos: [[0, LZ, 1.2], ...FALHA_FIXOS] }), M.rockTeto));
 
   // ══ O ESTADO: a estela de cada berço e o umbral de cada lado do arco ══
   let solved = false;
@@ -505,7 +499,7 @@ export function buildC4PatioPartido(ctx: Ctx): Room {
     eco: true,
     troca: true,
     name: 'O Pátio Partido', // i18n-ok (a chave da sala: a tela traduz com roomTitle)
-    subtitle: T('Metade ficou de pé.', 'Half of it is still standing.', 'La mitad sigue en pie.'), // (provisória, do construtor: só o lugar; o narrador decide)
+    subtitle: T('Metade ficou de pé.', 'Half of it is still standing.', 'La mitad sigue en pie.'), // (narrador, 21/12: a do construtor fica; embaixo de «Tropeço», o que caiu e o que não caiu; docs/cap4/textos.md §13)
     theme: 'troca',
     group: kit.group,
     surfaces: kit.surfaces,
@@ -519,7 +513,7 @@ export function buildC4PatioPartido(ctx: Ctx): Room {
     start: new THREE.Vector3(X0 + 1.0, PY, SALA.mundo.entrada.z),
     startYaw: -Math.PI / 2 + 0.25, // (de frente para o leste, um pouco para o norte: o pátio, a guarda e a tela ao fundo, o portão)
     fog: { color: '#060505', near: 12, far: 38 },
-    ambient: { color: 0x4e504c, intensity: 1.35 },
+    ambient: { color: 0x4e504c, intensity: 1.6 }, // (cenógrafo, §253: o banho frio do capítulo; a luz fria é uma só, a do cacho da falha)
     boxes: [...boxes, portaoBox, lajeBox, ...kit.boxes],
     interactables,
     ambience: { size: 0.85 },

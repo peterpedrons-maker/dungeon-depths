@@ -28,7 +28,7 @@ import { blocoGeo, c4Mats, caixaM, entulho, malhaTeto, solido, tetoRocha } from 
 import { criaLuzFria } from '../luzfria';
 import { rockMass } from '../rocha';
 import { makeBrazier } from '../brazier';
-import { burntTexture, grooveTexture } from '../firegrid';
+import { burntTexture } from '../firegrid';
 import { lanternaMalha } from './c4obraparada';
 import { planPlace } from '../plan';
 import { entulhoFogo, type EntulhoCorrida } from '../entulhoFogo';
@@ -36,6 +36,7 @@ import { diary, diaryStore } from '../../story/diary';
 import { HER_PAGES } from '../../story/herpages';
 import type { Box, Casa, Ctx, Interactable, Painel, PainelAlvo, Rect, Room } from '../types';
 import { T } from '../../i18n';
+import { arteEntulho, sulcoTexture, TETO_FIXOS } from './c4entulhoArte'; // (§253) o lugar: a abóbada, os montes, a madeira, a luz fria, o mural
 
 // ── A SALA (o verificador LÊ este bloco: JSON puro entre `const SALA = ` e `; // fim da SALA`; mude os dois juntos) ──
 // Coordenadas LOCAIS (as do projeto, docs/cap4/puzzles.md §8.2): x para o leste, z negativo para o norte, a origem no meio da parede sul; no mundo,
@@ -293,7 +294,7 @@ export function buildC4Entulho(ctx: Ctx): Room {
       kit.group.add(m);
       return m;
     };
-    const gt = grooveTexture().clone();
+    const gt = sulcoTexture().clone(); // (§253: o sulco com a borda clara e as setas a cal, legível do patamar)
     gt.needsUpdate = true;
     gt.repeat.set(len / 0.32, 1);
     mk(0.3, new THREE.MeshLambertMaterial({ map: gt, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -3 }), 0);
@@ -427,6 +428,12 @@ export function buildC4Entulho(ctx: Ctx): Room {
     const pad = c.tipo === 'tranca' ? [0.16, 0.16, 0.2] : c.tipo === 'escora' ? [0.24, 0.0, 0.24] : [0.12, 0.12, 0.12];
     const caixa: Viga['caixa'] = [meio.x - meia[0] - pad[0], Math.max(0, meio.y - meia[1] - pad[1]), meio.z - meia[2] - pad[2], meio.x + meia[0] + pad[0], meio.y + meia[1] + pad[1], meio.z + meia[2] + pad[2]];
     if (c.tipo === 'escora') caixa[4] = 2.4; // (o alvo da escora: do chão a 2,4 m; o resto do fuste é só obstáculo)
+    // (cenógrafo, §253: a cunha fica enfiada sob o monte, que o dado acerta antes dela; o alvo dela sai até a boca da fresta, na frente do monte, e
+    // sobe um palmo: um arremesso do chão a toca, não só o posicionar de perto. O ponto e a cunha não mudam)
+    if (c.tipo === 'cunha') {
+      caixa[0] = MONTE_SE.x0 - 0.35;
+      caixa[4] = 0.95;
+    }
     vigas[c.id] = { id: c.id, tipo: c.tipo, grupo: g, madeira, pedra, chama, box: { min: V(0, 0, 0), max: V(0, 0, 0) }, ponto, caixa, meia, meio };
   }
   // os suportes de ferro das trancas, nas duas ombreiras da porta
@@ -436,21 +443,9 @@ export function buildC4Entulho(ctx: Ctx): Room {
       boxes.push({ min: V(TRANCA_X - 0.18, CS(id).p[1] - 0.2, z - 0.1), max: V(TRANCA_X + 0.18, CS(id).p[1] - 0.14, z + 0.1) });
     }
 
-  // ══ A LUZ (o frio das trincas; o quente só do braseiro, da boca e do óleo correndo) ══
-  const lf = criaLuzFria({ seed: 8501, longe: [...SALA.casas.map((c) => [P[c.id][0], 1.2, P[c.id][1], 1.0] as [number, number, number, number]), [NX, 1.3, -1.6, 2.0], [X0, 1.3, SALA.porta.z, 2.2]] });
-  lf.cacho(V(X0 + 0.2, 5.0, -13.0), V(1, -0.2, 0), 0.45, { quantos: 4 });
-  lf.cacho(V(3.6, H + 0.02, -9.0), V(0, -1, 0), 0.6, { quantos: 5 });
-  lf.poca(3.6, 0.004, -8.6, 0.32);
-  lf.cacho(V(-5.4, 4.0, Z0 + 0.2), V(0, -0.2, 1), 0.45, { quantos: 4 });
-  lf.cacho(V(X1 - 0.2, 5.6, -10.0), V(-1, -0.2, 0), 0.4, { quantos: 3 });
-  // (o chão inteiro tem de se ler do patamar: as canaletas, as setas, cada viga)
-  kit.light(-3.0, 3.9, -12.0, 0x9ad8bc, 34).range = 10;
-  kit.light(-2.5, 3.9, -7.0, 0x9ad8bc, 34).range = 10;
-  kit.light(2.4, 4.2, -11.0, 0x9ad8bc, 34).range = 10;
-  kit.light(4.0, 5.5, -7.5, 0x9ad8bc, 36).range = 12;
-  kit.light(4.6, 2.9, -3.2, 0x8fcdb4, 22).range = 7; // (o canto do sudeste e a cunha)
-  kit.light(-6.2, 3.0, -8.0, 0x8fcdb4, 24).range = 7; // (a porta e as trancas)
-  kit.light(0, 4.0, -1.2, 0x9ad8bc, 12).range = 6; // (o patamar)
+  // ══ A LUZ (cenógrafo, §253: a fria é UMA só, a do cacho grande da racha do teto, no vão onde a abóbada caiu: `c4entulhoArte.ts`; o quente só do
+  // braseiro, da boca e do óleo correndo) ══
+  const lf = criaLuzFria({ seed: 8501, longe: [...SALA.casas.map((c) => [P[c.id][0], 1.2, P[c.id][1], 1.0] as [number, number, number, number]), [X0, 1.3, SALA.porta.z, 2.2]] });
 
   // A FOLHA p39 (o segredo: no nicho do mural; o texto é do narrador, C4.3)
   const interactables: Interactable[] = [];
@@ -484,10 +479,11 @@ export function buildC4Entulho(ctx: Ctx): Room {
   entulho(B, M.dressed, 8602, 2.6, -15.6, 3.8, -13.8, 6);
   entulho(B, M.dressed, 8603, 7.0, -10.4, 7.8, -8.4, 6);
   boxes.push({ min: V(-7.7, 0, -15.7), max: V(-4.9, 0.25, -14.7) }, { min: V(2.5, 0, -15.7), max: V(3.9, 0.25, -13.7) }, { min: V(6.9, 0, -10.5), max: V(7.9, 0.25, -8.3) });
+  arteEntulho({ kit, B, M, boxes, rects, caixa: SALA.caixa, H, lf, vigas, monte, boca, bocaSprites, nichoX: NX });
   B.flush(kit);
   kit.bake();
   for (const m of lf.malhas()) kit.group.add(m);
-  kit.group.add(malhaTeto(tetoRocha({ x0: X0, x1: X1, z0: Z0, z1: Z1, y: H, seed: 8571, sobe: 1.2 }), M.rockTeto));
+  kit.group.add(malhaTeto(tetoRocha({ x0: X0, x1: X1, z0: Z0, z1: Z1, y: H, seed: 8571, sobe: 1.2, fixos: TETO_FIXOS }), M.rockTeto));
 
   // ══ O ESTADO: o material de cada encaixe (pedra ou madeira), o que queimou, o fogo das duas casas de fogo ══
   let solved = false;
@@ -629,7 +625,7 @@ export function buildC4Entulho(ctx: Ctx): Room {
     eco: true,
     troca: true,
     name: 'Entulho', // i18n-ok (a chave da sala: a tela traduz com roomTitle)
-    subtitle: T('Ninguém tirou nada daqui.', 'Nobody cleared anything away.', 'Nadie se llevó nada de aquí.'), // (provisória, do construtor: só o lugar; o narrador decide)
+    subtitle: T('Algo range lá em cima.', 'Something creaks up above.', 'Algo cruje allá arriba.'), // (narrador, 21/12: o clima, pelo ouvido; nada das vigas, do óleo nem das trancas; docs/cap4/textos.md §13)
     theme: 'troca',
     group: kit.group,
     surfaces: kit.surfaces,
@@ -643,7 +639,7 @@ export function buildC4Entulho(ctx: Ctx): Room {
     start: new THREE.Vector3(SALA.mundo.entrada.x, PAT.y, Z1 - 1.0),
     startYaw: 0, // (de frente para o norte: a sala inteira do alto, a boca no monte à direita, a porta à esquerda)
     fog: { color: '#060505', near: 12, far: 36 },
-    ambient: { color: 0x4e504c, intensity: 1.8 },
+    ambient: { color: 0x4e504c, intensity: 2.05 }, // (cenógrafo, §253: o banho frio; a rede inteira se lê do patamar com uma luz fria só)
     boxes: [...boxes, ...Object.values(vigas).map((v) => v.box), ...pedacos.map((p) => p.box), monteBox, ...kit.boxes],
     sockets: [F0.socket],
     interactables,
