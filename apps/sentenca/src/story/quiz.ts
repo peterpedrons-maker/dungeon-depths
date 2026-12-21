@@ -76,8 +76,9 @@ export const QUIZ: QuizDef[] = [
   // de fora (a q1: fácil de descartar); «trocar»/«swap» também (é o id do glifo: a armadilha seria injusta)
   { id: 'q20', word: 'trocar', right: 'em vez de', wrong: ['igual', 'de novo', 'depois'], when: { room: 'Colunas Deitadas', at: 'after' } },
   // a 21ª, ESCOLHER, no corredor entre a s6 «Por Cima das Casas» (o achado: a tábua verdadeira em cima de quem escolhe) e a s7 (docs/cap4/planta.md
-  // §7; DESIGN.md §250). As opções do roteiro (docs/ROTEIRO_CENAS_4-7.md), PROVISÓRIAS até o narrador: «pegar» é a metade do glifo (ESCOLHER = PEGAR
-  // + EM VEZ DE), «trocar» a outra metade, «dar» o contrário de pegar. Enquanto a s7 não existe, a porta da s6 não dá em corredor: ela vem como a
+  // §7; DESIGN.md §250). As opções do roteiro (docs/ROTEIRO_CENAS_4-7.md), DEFINITIVAS (narrador, 21/12; docs/cap4/textos.md §12): «pegar» é a metade
+  // do glifo e o que o eco se vê fazendo (a armadilha forte); «trocar», a outra metade, o verbo da face; «dar», o contrário de pegar (ele ergue a pedra
+  // e a devolve). «ver» ficou de fora (o glifo já é lido desde o cap. 3: fácil de descartar). Enquanto a s7 não existe, a porta da s6 não dá em corredor: ela vem como a
   // pergunta devida, com a sala resolvida e o jogador calmo
   { id: 'q21', word: 'escolher', right: 'escolher', wrong: ['pegar', 'trocar', 'dar'], when: { room: 'Por Cima das Casas', at: 'after' } },
 ];

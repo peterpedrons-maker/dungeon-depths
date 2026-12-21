@@ -146,5 +146,6 @@ export const AUTOS_CAP4: Record<string, string> = {
   'A Obra Parada': 'novo', // (quase bate: a obra nova que não nasce; o «Desculpe o Transtorno» dela)
   'Colunas Deitadas': 'quebrar', // (não bate: ela viu um dominó; os autos, o que se quebrou; lê-se no cap. 6. ÚLTIMO e PRIMEIRO entregariam a pilha)
   'A Nave': 'contaveis', // (não bate: ela sentiu o pescoço; os autos dizem de quem era o templo. Lê-se desde o cap. 1; GRANDE e IGUAL ajudariam)
+  'Por Cima das Casas': 'mundo', // (quase bate com «Cobertura»: o que se vê lá de cima. Lê-se no cap. 5. De fora: LUGAR, VAZIO e OUTRO (as ideias da sala), DAR (opção da q21, logo depois), CASA (a do final secreto); docs/cap4/textos.md §12)
 };
 Object.assign(ROOM_AUTOS, AUTOS_CAP4);

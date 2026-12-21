@@ -12937,3 +12937,65 @@ na bancada, ele olha uma e outra e não pega). Capturas em `scratchpad/c4s6/`.
 as seis tábuas, o lintel, o rótulo, o nome, a legenda, os autos e o texto da q21 (narrador); as batidas, o «escolher», o murmúrio da cidade pela
 laje (sonoplasta); a conversa pelo giz com os ecos (o motor); o Pedro andar.
 
+
+
+## 251. A arte da sala 6 do capítulo 4: a oficina por cima das casas e a cidade vista pela laje (cenógrafo, 21/12; só com `?cap4=1`)
+
+Pedido: a arte da s6 no padrão das s1 a s5, sem mudar o puzzle (casas, alvos, o que se vê de onde, o bloco SALA). O que é só lugar foi para um
+arquivo à parte (`src/scene/rooms/c4porcimaArte.ts`, `arteOficina`, chamado antes do `B.flush`); a cidade é `src/scene/cidadeFundo.ts`; na sala,
+só Edits pequenos (a luz, os cristais, os gestos, a tábua em metros, a espessura da laje, a corda).
+
+**O lugar.** A oficina foi erguida até a CORNIJA (4,6 m: pilastras entre os postos, nos quatro lados, e a faixa de pedra lavrada em volta); dali
+para cima é a rocha da caverna (`rockSheet`, um palmo à frente da cantaria) e o teto de rocha de antes. **Os quatro lugares** são iguais entre si:
+cada um tem a mesma laje clara e gasta no chão, onde alguém ficou de pé ou sentado anos a fio (atrás de quem escolhe e de quem conta, ao lado do
+bloco de quem pega, aos pés do banco vazio); o cabide não tem (é guarda). **Os três postos** com eco ganharam um TAPUME: tábuas soltas de alturas
+desiguais encostadas na parede atrás do eco (madeira, não um nicho de pedra: nada imita o berço de uma casa; sem esteio nem travessa, para não ler
+como porta). Os pontos do eco se leem contra a madeira escura; contra a cantaria clara, sumiam. **O banco vazio** lê como LUGAR de alguém: o sarilho
+do guincho entre os postes (o tambor, a corda enrolada nele, a manivela), a corda que sobe reta rente ao poste e corre por cima da trave até a
+roldana (nada solto no ar), as luvas de couro em cima do banco, a bilha de barro no pé dele, e a ponta da corda que desce pela boca amarrada num
+anel logo abaixo da laje (a carga foi solta e ninguém puxou de volta). **O cabide** lê como GUARDA: a régua com duas mãos-francesas de ferro, nada
+embaixo, e entre os dois ganchos a MARCA CLARA na parede, onde uma terceira tábua ficou pendurada muito tempo (a pedra limpa e o rasgo do grampo
+arrancado, sem gancho: não é casa; um rasgo só, porque dois furinhos lado a lado liam como os olhos dela). **A laje partida:** rachas no chão
+saindo do meio-fio, e por dentro da boca a laje quebrada em dentes de rocha (antes, a espessura era cantaria iluminada: lia como um poço de tijolo).
+**Desgaste:** o caminho do pé da escada até a porta e o das pedras, de quem pega até o banco do guincho. Sem lascas soltas perto dos postos (uma
+lasca de 0,26 m leria como uma pedra PEQUENA). Nada de braseiro nem lamparina.
+
+**A cidade pela laje** (`cidadeFundo.ts`; até a s10 existir). Não é mais um plano pintado: é UM plano embaixo da boca (a -1,6 m, 12 × 12 m) com um
+shader que traça a vista raio a raio, no lugar certo do mundo: a GARGANTA de rocha que alarga embaixo da laje (o teto da praça caiu em volta dela;
+a borda de baixo quebrada) e, 25 m abaixo do chão da oficina, a praça como a planta a desenha (`planta_cap4.py`, CID_PRACA): o salão de 19 × 32 m,
+18 casas encostadas nas paredes (os terraços da escada das fachadas no norte, o vão da mesa e o arco do rio no oeste, a rua do canal abrindo no sul),
+as paredes do salão com FACHADAS talhadas na rocha, as JANELAS ACESAS em fileiras (umas apagadas, a luz de vela respirando devagar), as poças de luz
+das portas, o CANAL (o rio entra pelo arco do oeste e vira para o sul: o líquido que brilha, no mesmo verde-cobre da queda da s5), a MESA DE LANCE
+embaixo do furo F e o fio de luz dele com a poeira dentro, nove ECOS pequenos indo e vindo (dois parados perto da mesa) e o ar morno e escuro da
+cidade. A perspectiva, a paralaxe (andar pela beira muda o que se vê) e o tamanho das coisas são os de 25 m, sem nada a 25 m de verdade (a névoa
+da sala e o fim da câmera, 40 m, apagavam o plano pintado). Um desenho só, ~30 caixas testadas por pixel, só onde a boca está na tela. O dado que
+cai pela boca some atrás dele (e volta à mão, como antes). Lição de cor: o shader devolve LINEAR (o motor converte para sRGB na saída); as cores
+pensadas na tela passam por `pow(c, 2,2)` no fim, senão os escuros viram um cinza lavado. **Quando a s10 existir**, o motor desenha a praça de
+verdade pela boca (`views`) e o fundo sai, e com ele a garganta: quem construir a s10 põe a garganta (ou o teto quebrado da praça) embaixo da laje.
+O desenho da praça aqui (onde ficam as casas, o canal, a mesa) é uma proposta coerente com a planta, não uma decisão da s10.
+
+**A luz** (DIRECAO_DE_ARTE §4.2b). A quente é a única que vem de baixo: a luz da boca desceu para dentro da garganta (-2,2 m), e acende de baixo
+o teto, as paredes, a trave e as bordas da boca, não o chão em volta (antes, rente ao chão, estourava a espessura da laje em amarelo); a coluna de
+luz de antes e, nela, uma poeira morna rala da altura dos olhos para cima. A fria é UMA só, como pede a regra (eram cinco): um CACHO GRANDE de
+cristal no teto, no meio dos três postos, com a poça do que pinga dele no chão; ela acende de cima e de frente as tábuas, as pedras e os ecos dos
+três postos, e a parede atrás deles fica de raspão. Os outros cristais, menores, na rocha em cima da cornija. O ambiente subiu (a sala estava
+escura demais): `0x4e504c × 1,5`.
+
+**Os gestos** (a regra e o `faz` não mudaram; só as poses, os tempos dentro do laço e a mão da cópia). Cada momento tem uma silhueta: OLHAR = as
+duas mãos apoiadas na beira da bancada e o tronco debruçado; ALCANÇAR = o tronco gira e desce, o braço estende e o outro abre para equilibrar; a
+GRANDE vem com as DUAS mãos até o peito e o corpo cede (joelhos, o tronco para trás); a PEQUENA, numa mão só até a altura dos olhos, a cabeça
+acompanhando. Quem escolhe hesita antes de decidir (olha uma, olha a outra, volta à escolhida); duas iguais: olha mais depressa, de um lado ao
+outro, e abre as mãos; nenhuma: olha os nichos vazios. Quem conta apoia a esquerda na prateleira, a direita desce seca em cada pedra e a cabeça a
+segue; no fim se endireita. Quem pega se agacha para a grande (duas mãos) e usa uma mão para a pequena; vazio, as mãos voltam abertas e ele olha para
+elas. `limbs` 3 → 3,6 (mais pontos nos braços).
+
+**Conferido.** `npm run verificar` (sem `--tudo`): tudo certo. `verify_c4_porcimadascasas` e `verify_troca`: OK. `verify_colisao --cap3 --cap4`,
+inicial e `--resolvidas`: a s6 sem buraco (a corda do sarilho, a manivela e as mãos-francesas pediram caixas; o chão alcançado é o mesmo de antes).
+No navegador (Chromium, `--use-gl=angle`): a auto-mira dos 12 alvos de sete lugares do chão, no PC e no celular emulado (toque, 915 × 412), cada
+um na casa certa, e os dez arremessos de verdade do construtor, cada um na casa mirada; o erro típico → a recusa e tudo de volta; a solução → a
+porta abre. Os gestos capturados em vários momentos do laço. **Desempenho** (`verify_desempenho`, Pixel 7 emulado, CPU 4×, SwiftShader; na mesma
+rodada a Nave e a s5): s6 p50 18,9 ms, p95 41 ms, 194 chamadas, 37 mil triângulos, a mais leve das três (a Nave deu p95 63 nesta rodada contra
+35 no §249: a máquina estava ruidosa; vale medir num celular de verdade). Capturas (PC 1280 × 720 ×2 e celular 844 × 390) em
+`scratchpad/c4s6arte/` (`v8_pc_*`, `v6_pc_boca*`, `c1_cel_*`, `g3_*` os gestos).
+**Não feito / a ver:** o murmúrio da cidade subindo pela laje e as batidas (sonoplasta); as frases, o nome e a legenda (narrador); a s10 de
+verdade (a garganta vai com ela).

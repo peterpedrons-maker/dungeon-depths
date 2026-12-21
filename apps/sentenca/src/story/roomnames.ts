@@ -79,7 +79,7 @@ export const ROOM_NAMES: Record<string, Tx> = {
   'Colunas Deitadas': T('Dominó', 'Dominoes', 'Dominó'), // (s3: a fileira que caiu, vista como brinquedo; lê a queda em fila, que é justamente a ordem que NÃO serve: não ajuda, e paga depois. Nada da escada, da pilha nem do nome; docs/cap4/textos.md §6)
   'A Nave': T('Torcicolo', 'Stiff Neck', 'Tortícolis'), // (s4: o corpo dela, de tanto olhar para cima na colunata de 10 m; nada das balanças, da galeria nem do eco; docs/cap4/textos.md §6)
   'Onde a Água Cai': T('Corda Bamba', 'Tightrope', 'Cuerda Floja'), // (s5, o respiro 1: ela atravessando a coluna tombada sobre o abismo, como no circo; a piada contra o medo, e a vida dela por um fio. Nada da água acesa nem do furo; docs/cap4/textos.md §11)
-  'Por Cima das Casas': T('Por Cima das Casas', 'Above the Houses', 'Por Encima de las Casas'), // (s6: PROVISÓRIO, o da planta; o nome de verdade é do narrador)
+  'Por Cima das Casas': T('Cobertura', 'Penthouse', 'Ático'), // (s6: a oficina no alto, por cima da cidade, vista por ela como anúncio de imóvel; o fio da casa (Desculpe o Transtorno). Só o lugar: nada das tábuas, dos ecos, do banco vazio nem da porta; docs/cap4/textos.md §12)
 };
 const ROOM = T('Sala', 'Room', 'Sala');
 

@@ -222,3 +222,60 @@ natural, e não muda puzzle nenhum.
 
 **Os autos da s5: nenhum.** Os respiros não têm título a giz (caps. 1 a 3: A Varanda, Fique à Vontade, Sempre Embaixo da Luz; `autos.ts`,
 `AUTOS_CAP4` já diz que s5, s10 e s14 ficam sem). Nada a pôr.
+
+## 12. A s6 «Por Cima das Casas»: o nome, a legenda, as tábuas, o lintel, a q21 e os autos · 21/12, aplicados
+
+**O nome e a legenda.** A chave continua `Por Cima das Casas` (planta, salvos, q21, verificador).
+
+| chave | nome pt | en | es | legenda pt | en | es |
+|---|---|---|---|---|---|---|
+| Por Cima das Casas (s6) | **Cobertura** | Penthouse | Ático | A luz vem de baixo. | The light comes from below. | La luz viene de abajo. |
+
+- **Cobertura:** a oficina no alto, por cima da cidade, com um buraco no chão por vista, lida por ela como anúncio de imóvel. É o fio da casa
+  (Desculpe o Transtorno, Fique à Vontade) e a piada contra o medo de quem está pendurada em cima de 25 m. Uma palavra, como Dominó e Torcicolo.
+  Só o lugar: nada das tábuas, dos ecos, do banco vazio, de escolher nem da porta. Cada idioma usa o andar de cima dele («penthouse»; na Espanha,
+  «ático»). De fora: «Quarto com Vista» (bom, mas aponta a vista como coisa a fazer e é longo), «Hora Extra» (os ecos trabalhando: chega perto das
+  peças do puzzle).
+- **A luz vem de baixo.** Fica a do construtor: constata, é o estranho da sala (a única luz quente sobe pelo buraco) e, embaixo de «Cobertura»,
+  é a causa debaixo do efeito, como em Torcicolo. Não diz cidade, janela nem casa: a praça se descobre olhando. Nada do céu nem da luz fria (B12).
+
+**As seis tábuas e o lintel: conferidos, sem mudança** (o sentido que `porcimaLeitura.js` e o verificador leem fica igual; o verificador passa).
+
+| onde | glifos | lê-se |
+|---|---|---|
+| T1 (hE, quem escolhe) | `eu escolher pedra n1` | EU ESCOLHER PEDRA UM |
+| T2 (hK, quem conta) | `eu pegar pedra n3` | EU PEGAR PEDRA TRÊS |
+| T3 (hP, quem pega) | `eu contar n2 pedra` | EU CONTAR DOIS PEDRA |
+| T4 (hO, o banco vazio) | `ninguem escolher pedra n1` | NINGUÉM ESCOLHER PEDRA UM |
+| T5 (r1, o cabide) | `eu pegar pedra n1` | EU PEGAR PEDRA UM |
+| T6 (r2, o cabide) | `alguem escolher pedra n2` | ALGUÉM ESCOLHER PEDRA DOIS |
+| o lintel | `dizer igual fazer conf` | DIZER IGUAL FAZER CONFIRMADO |
+| o rótulo da bancada | `escolha` | ESCOLHA |
+
+- **As tábuas são afirmações:** o sujeito primeiro (EU, NINGUÉM, ALGUÉM), como «PLACA ABRIR PORTA CONFIRMADO». PEGAR e ESCOLHER levam **PEDRA +
+  número** (o nome: QUAL pedra), CONTAR leva **número + PEDRA** (a quantidade), como o boato da s3 («EU CONTAR CINCO PEDRA»): a lição da Balança
+  Acesa trabalha sem ninguém dizer. Quatro símbolos cada. A única palavra desconhecida é ESCOLHER (T1, T4, T6), e a T1 é a demonstração: o eco
+  embaixo dela faz o que ela diz, e o glifo é PEGAR + EM VEZ DE, as duas metades já lidas.
+- **Sem marca, de propósito** (segue o §7): no capítulo da Troca, a frase sem marca é a que muda de lugar, e as tábuas mudam de gancho. Quem tem
+  a marca é o lintel, a lei que não se mexe. É também a 1ª vez que o jogador vê coisa talhada dizendo o falso (as tábuas fora do lugar), o que
+  responde, sem ninguém dizer, à folha errada «O que está talhado não mente.». Força 0.
+- **O lintel começa por um verbo, e está certo assim.** Pela regra de fala, frase do mundo que começa por verbo é ordem: lida como lei, «dizer é
+  igual a fazer»; lida como ordem, «diga igual ao que se faz». As duas leituras pedem a mesma coisa, que é o que a porta julga (a tábua de cada
+  lugar diz o que quem está embaixo faz), e nenhuma diz como. Precedente de IGUAL ligando verbos: «CRIME IGUAL MENTIR CONFIRMADO» (cap. 2). É o
+  lema da cidade (s10, `dizer igual fazer`): aparece aqui primeiro, como a lei da oficina, e na praça volta como eco. Termina na marca (porta
+  depois da sala 8).
+- **Palavras:** EU, PEGAR, PEDRA, CONTAR, NINGUÉM, ALGUÉM, UM, DOIS, TRÊS, DIZER, IGUAL, FAZER, CONFIRMADO (caps. 1 a 3, canal forte); ESCOLHER e
+  ESCOLHA, os achados desta sala (demonstração; rótulo). Nenhuma de história nova, nenhum VOCÊ, nenhum LANÇAR.
+
+**A q21 (ESCOLHER), definitiva.** Corredor 6→7. O glifo `escolher`; certa **escolher** · choose · elegir; erradas **pegar, trocar, dar** · take,
+swap, give · tomar, cambiar, dar (o `MEAN` já tinha as quatro).
+- **pegar:** a metade de cima do glifo e o que se vê o eco fazer: a armadilha forte e justa (quem leu a sala sabe que ele pega *em vez de*).
+- **trocar:** a outra metade, o verbo da face. Aqui pode entrar (na q20 não podia, porque lá era o próprio glifo).
+- **dar:** o contrário de pegar, e o fim do gesto (ele ergue a pedra e a devolve).
+- De fora: **ver** (ele olha uma e outra, mas o glifo VER é lido desde o cap. 3: fácil de descartar), **contar** (a tábua do vizinho).
+
+**Os autos: MUNDO** (`src/story/autos.ts`, `AUTOS_CAP4`). Quase bate com «Cobertura» (o que se vê lá de cima); lê-se no cap. 5; força 0; não
+repete título nenhum do jogo. De fora: LUGAR, VAZIO e OUTRO (diriam as ideias da sala: o lugar diz quem é EU, o lugar vazio também fala, escolher
+outra pedra), DAR (opção da q21, logo depois), CASA (a do final secreto), DIA (já é de Domingo).
+
+**A conta do capítulo:** nenhum pensamento novo (continua 1, o do eco da s2); nenhuma fala do dado (continua 1, o MEDO da s5).

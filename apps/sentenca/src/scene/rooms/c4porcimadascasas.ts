@@ -12,7 +12,7 @@
 // pega, quem pega ↔ o gancho do cabide com «EU PEGAR PEDRA UM»; «Tentar abrir» a porta (a da argola). Errado: a recusa (o escuro, tudo de volta, o
 // jogador no patamar). Nada acende antes do «sim»; aceito, a porta abre e fica aberta.
 // O GRAYBOX: a arte fina é do `cenografo` (a oficina, os gestos, o fundo pintado da praça embaixo da laje até a s10 existir); as frases das tábuas,
-// do lintel e do rótulo são as propostas do enigmista (o `narrador` revisa); o nome e a legenda são provisórios.
+// do lintel e do rótulo são as do enigmista, conferidas pelo `narrador` sem mudança (21/12, docs/cap4/textos.md §12); o nome na tela é «Cobertura».
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
 import { floorPlane, ST } from '../arch';
@@ -20,10 +20,12 @@ import { Batch } from '../peso';
 import { ecoCaixa, ecoJoints, keyPose, makeEco, type Eco, type EcoPose } from '../ecos';
 import { makeInscription, type Inscription } from '../inscription';
 import { stairsX } from './shell';
-import { c4Mats, colarChao, malhaTeto, pedraQuadrada, solido, tetoRocha } from './c4kit';
+import { c4Mats, caixaM, colarChao, malhaTeto, pedraQuadrada, solido, tetoRocha } from './c4kit';
+import { arteOficina } from './c4porcimaArte'; // (cenógrafo, §251)
 import { ganchoMalha } from './c4obraparada';
 import { criaLuzFria } from '../luzfria';
 import { lightShaft } from '../fx';
+import { fundoCidade } from '../cidadeFundo';
 import { planPlace } from '../plan';
 import { porcimaLeitura } from '../porcimaLeitura';
 import type { Box, Casa, Ctx, Interactable, Rect, Room } from '../types';
@@ -90,7 +92,7 @@ const [LX0, LZ0, LX1, LZ1] = SALA.laje.rect;
 const BORDA = SALA.laje.borda; // (a borda da laje: 30 cm de largura e de altura)
 const LC = { x: (LX0 + LX1) / 2, z: (LZ0 + LZ1) / 2 };
 const PRACA_Y = -25; // (o chão da praça da s10, 25 m abaixo: planta.md §6)
-const FUNDO_Y = -7; // (o fundo pintado, até a s10 existir: mais perto que a praça de verdade; o dado que cai pela boca para nele)
+const FUNDO_Y = -7; // (até a s10 existir, o dado que cai pela boca para aqui, escondido atrás do fundo traçado da cidade, e volta à mão: §251)
 const TAMPO = 0.62; // o tampo da bancada, da prateleira e do bloco (os nichos ficam em cima, cada um com o colar quadrado)
 const COLAR_L = 0.58; // o lado de dentro do colar quadrado de um nicho
 const PEDRA_L: Record<string, number> = { GRANDE: 0.5, PEQUENA: 0.26 }; // (GRANDE e PEQUENA bem diferentes: o critério de quem escolhe se vê de longe)
@@ -190,94 +192,22 @@ export function buildC4PorCimaDasCasas(ctx: Ctx): Room {
     rects.push([LX0 - b, LZ0 - b, LX1 + b, LZ1 + b]);
     // a espessura da laje partida (os lados da boca, 0,7 m de pedra lavrada) e as lascas dela, embaixo
     const E = 0.7;
-    BF.stone(LX1 - LX0, E, 0.1, M.dressed, LC.x, -E / 2, LZ0 + 0.05);
-    BF.stone(LX1 - LX0, E, 0.1, M.dressed, LC.x, -E / 2, LZ1 - 0.05);
-    BF.stone(0.1, E, LZ1 - LZ0, M.dressed, LX0 + 0.05, -E / 2, LC.z);
-    BF.stone(0.1, E, LZ1 - LZ0, M.dressed, LX1 - 0.05, -E / 2, LC.z);
+    // (cenógrafo, §251: o cascalho da laje é a rocha, não cantaria; os dentes da quebra são da arte, `c4porcimaArte.ts`)
+    BF.stone(LX1 - LX0, E, 0.1, M.rock, LC.x, -E / 2, LZ0 + 0.05);
+    BF.stone(LX1 - LX0, E, 0.1, M.rock, LC.x, -E / 2, LZ1 - 0.05);
+    BF.stone(0.1, E, LZ1 - LZ0, M.rock, LX0 + 0.05, -E / 2, LC.z);
+    BF.stone(0.1, E, LZ1 - LZ0, M.rock, LX1 - 0.05, -E / 2, LC.z);
   }
-  // O FUNDO PINTADO (provisório, do construtor, até a s10 existir: o cenógrafo o pinta de verdade): a praça vista de 25 m, os telhados escuros, as
-  // janelas acesas e as poças de luz quente no chão. Sem névoa (de cima, a cidade é a coisa mais clara que se vê)
+  // O FUNDO (até a s10 existir): a cidade vista de cima, TRAÇADA num plano só no pé da laje (cenógrafo, §251; `cidadeFundo.ts`): a garganta de
+  // rocha que alarga embaixo da laje e, 25 m abaixo, a praça como a planta a desenha (as casas, as janelas acesas, o canal, a mesa de lance no
+  // fio do furo F, os ecos indo e vindo), com a perspectiva e a paralaxe de 25 m. O dado que cai pela boca some atrás dele (e volta à mão)
   const comS10 = !!planPlace('Os Que Ficaram'); // i18n-ok (chave da planta)
-  if (!comS10) {
-    const S = 512;
-    const cv = document.createElement('canvas');
-    cv.width = S;
-    cv.height = S;
-    const g = cv.getContext('2d')!;
-    let r = 6151;
-    const rnd = () => ((r = (r * 16807) % 2147483647) & 0xffff) / 0x10000;
-    // (o desenho cobre o plano inteiro: pela boca, o olho vê a cidade de lado, longe do meio; nada de borda preta à vista)
-    g.fillStyle = '#3a2a1c';
-    g.fillRect(0, 0, S, S);
-    const C = S / 2;
-    const PR = 70; // (o raio da praça, em px)
-    // a praça: o chão de pedra, mais claro no meio
-    const pr = g.createRadialGradient(C, C, 6, C, C, PR + 10);
-    pr.addColorStop(0, '#9a7a54');
-    pr.addColorStop(0.8, '#6a5038');
-    pr.addColorStop(1, '#3a2a1c');
-    g.fillStyle = pr;
-    g.fillRect(0, 0, S, S);
-    // as quadras de casas (os telhados escuros), em volta da praça até a borda; as janelas acesas e as poças de luz quente nas ruas
-    for (let y = 8; y < S - 8; y += 30)
-      for (let x = 8; x < S - 8; x += 30) {
-        const cx = x + 12 + (rnd() - 0.5) * 6;
-        const cy = y + 12 + (rnd() - 0.5) * 6;
-        if (Math.hypot(cx - C, cy - C) < PR + 8) continue;
-        const w = 16 + rnd() * 8;
-        const h = 14 + rnd() * 8;
-        const q = g.createRadialGradient(cx, cy + h / 2 + 3, 1, cx, cy + h / 2 + 3, 14);
-        q.addColorStop(0, 'rgba(255,180,100,0.55)');
-        q.addColorStop(1, 'rgba(255,140,60,0)');
-        g.fillStyle = q;
-        g.fillRect(cx - 16, cy + h / 2 - 12, 32, 32);
-        g.fillStyle = rnd() < 0.5 ? '#140e0a' : '#1a120c';
-        g.fillRect(cx - w / 2, cy - h / 2, w, h);
-        g.fillStyle = '#261a12';
-        g.fillRect(cx - w / 2, cy - 1, w, 2);
-        for (let k = 0; k < 3; k++) {
-          if (rnd() < 0.35) continue;
-          g.fillStyle = rnd() < 0.5 ? '#ffc878' : '#ffa050';
-          g.fillRect(cx - w / 2 + 2 + k * (w / 3), cy + h / 2, 3, 3);
-        }
-      }
-    // as poças de luz das portas, em volta da praça
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * Math.PI * 2 + rnd() * 0.3;
-      const x = C + Math.cos(a) * (PR + 4);
-      const y = C + Math.sin(a) * (PR + 4);
-      const q = g.createRadialGradient(x, y, 1, x, y, 16);
-      q.addColorStop(0, 'rgba(255,196,120,0.8)');
-      q.addColorStop(1, 'rgba(255,150,70,0)');
-      g.fillStyle = q;
-      g.fillRect(x - 20, y - 20, 40, 40);
-    }
-    // a mesa de lance, de lado, no fio de luz do furo F
-    const fx = C + 30;
-    const fy = C - 20;
-    const fl = g.createRadialGradient(fx, fy, 1, fx, fy, 22);
-    fl.addColorStop(0, 'rgba(220,240,232,0.5)');
-    fl.addColorStop(1, 'rgba(200,230,220,0)');
-    g.fillStyle = fl;
-    g.fillRect(fx - 30, fy - 30, 60, 60);
-    g.fillStyle = '#4a3e32';
-    g.fillRect(fx - 6, fy - 4, 12, 8);
-    const tex = new THREE.CanvasTexture(cv);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    // (o fundo fica mais perto que a praça de verdade, 7 m em vez de 25, com as casas e a praça menores na mesma conta: a névoa da sala
-    // escurece o que passa de ~12 m)
-    const FY = FUNDO_Y;
-    const FL = 30;
-    const fundo = new THREE.Mesh(new THREE.PlaneGeometry(FL, FL), new THREE.MeshBasicMaterial({ map: tex, fog: false }));
-    fundo.rotation.x = -Math.PI / 2;
-    fundo.position.set(LC.x, FY, LC.z);
-    fundo.userData.noPlan = true;
-    fundo.userData.noCollide = true;
-    kit.group.add(fundo);
-  }
+  if (!comS10) kit.group.add(fundoCidade({ cx: LC.x, cz: LC.z, w: 12, d: 12, y: -1.6 }).mesh);
   // A ÚNICA LUZ QUENTE DA SALA: a das janelas, subindo pela boca (acende a borda, a trave do guincho e o teto em cima)
-  kit.light(LC.x, 0.4, LC.z, 0xffa860, 30).range = 9;
+  // (cenógrafo, §251: embaixo da laje, na garganta: acende de baixo o que está em cima, o teto, as paredes, a trave, e não o chão em volta da boca)
+  kit.light(LC.x, -2.2, LC.z, 0xffa860, 42).range = 16;
   lightShaft(kit.group, V(LC.x, -1.5, LC.z), V(LC.x, H - 0.4, LC.z), 1.4, 1.9, 0xffb070, 0.035);
+  kit.beamDust(LC.x, LC.z, 1.3, 1.2, 5.0, 10, 0xffc890, 0); // (§251: a poeira morna que sobe da cidade, só dentro da coluna de luz da boca, da altura dos olhos para cima: olhando para baixo, ela não se mistura com as janelas)
 
   // ══ O BANCO VAZIO (na beira leste da laje): o banco, a corda enrolada em cima dele, o guincho (os dois postes, a trave que passa por cima da
   // boca, a roldana e a corda que desce por ela) e o gancho hO, numa tira de ferro que pende da trave ══
@@ -309,7 +239,7 @@ export function buildC4PorCimaDasCasas(ctx: Ctx): Room {
     rold.position.set(LC.x, TY - 0.12, bz);
     B.add(rold);
     B.stone(0.03, TY - 0.1, 0.03, corda, LC.x + 0.17, (TY - 0.1) / 2, bz);
-    BF.stone(0.03, 2.6, 0.03, corda, LC.x + 0.17, -1.3, bz);
+    BF.stone(0.03, 0.55, 0.03, corda, LC.x + 0.17, -0.275, bz); // (até o anel em que a ponta dela está amarrada, embaixo da laje: `c4porcimaArte.ts`)
     // a tira de ferro que segura o gancho hO
     const c = CP('hO');
     const zf = c.p[2] - NORMAL.hO[1] * RECUO;
@@ -351,7 +281,7 @@ export function buildC4PorCimaDasCasas(ctx: Ctx): Room {
     for (const p of ins.panels) w = Math.max(w, Math.abs(p.mesh.position.x) + ((p.mesh.geometry as THREE.PlaneGeometry).parameters?.width ?? 0.2) / 2);
     const W = 2 * w + 0.22;
     MEIA[t] = W / 2;
-    const tab = new THREE.Mesh(new THREE.BoxGeometry(W, TABUA.h, TABUA.esp), M.wood);
+    const tab = new THREE.Mesh(caixaM(W, TABUA.h, TABUA.esp, 61 + i * 5), M.wood); // (o veio em metros: §247)
     tab.position.y = TABUA.topo - TABUA.h / 2;
     tab.castShadow = true;
     g.add(tab);
@@ -382,18 +312,27 @@ export function buildC4PorCimaDasCasas(ctx: Ctx): Room {
   });
   for (const k of Object.keys(obj)) caixaDe[k] = { min: V(0, -99, 0), max: V(0, -99, 0) };
 
-  // ══ A LEI DA OFICINA no lintel da porta (a proposta do enigmista; o narrador revisa): «DIZER IGUAL FAZER CONFIRMADO». Com CONFIRMADO: as palavras
+  // ══ A LEI DA OFICINA no lintel da porta (conferida pelo narrador, 21/12): «DIZER IGUAL FAZER CONFIRMADO». Com CONFIRMADO: as palavras
   // quicam (não são casas que trocam) ══
   const lintel = kit.inscribe({ words: SALA.porta.lintel, x: X1 - 0.03, y: 3.3, z: SALA.porta.z, nx: -1, nz: 0, size: 0.3, plaque: true, age: 0.3, seed: 6401 });
 
   // ══ OS TRÊS ECOS (o gesto de cada um muda com as pedras ao alcance dele, no fim do laço: `Eco.gesto`) ══
   // as poses (o vulto olha para +z local; `twist` + vira para +x local, o lado do braço direito)
-  const REST: EcoPose = { head: 0.35, lean: 0.08, armR: [0.15, 0.1, 0.25], armL: [0.15, -0.1, 0.25] };
-  const olha = (s: number): EcoPose => ({ head: 0.65, headYaw: s * 0.75, twist: s * 0.3, lean: 0.3, armR: [0.3, 0.1, 0.4], armL: [0.3, -0.1, 0.4] });
-  const braco = (meu: boolean, fw: number, bend: number, s: number): [number, number, number] => (meu ? [fw, 0.05 * s, bend] : [0.3, 0.1 * s, 0.4]);
-  const alcanca = (s: number): EcoPose => ({ crouch: 0.22, lean: 0.7, twist: s * 0.6, head: 0.6, headYaw: s * 0.3, armR: braco(s > 0, 1.3, 0.1, 1), armL: braco(s < 0, 1.3, 0.1, -1) });
-  const ergue = (s: number): EcoPose => ({ lean: 0.05, twist: s * 0.2, head: -0.3, armR: braco(s > 0, 2.1, 0.8, 1), armL: braco(s < 0, 2.1, 0.8, -1) });
-  const ombros: EcoPose = { head: 0.75, lean: 0.15, armR: [0.1, 0.4, 0.3], armL: [0.1, -0.4, 0.3] };
+  // (cenógrafo, §251: os gestos finos. Cada momento tem uma silhueta que se lê de longe: olhar = as duas mãos apoiadas na beira da bancada e o
+  // tronco debruçado; alcançar = o tronco gira e desce, o braço estende, o outro abre para equilibrar; a GRANDE vem com as duas mãos até o peito,
+  // o corpo cede (joelhos, o tronco para trás); a PEQUENA vem numa mão só até a altura dos olhos, e a cabeça a acompanha. `ab` + = para fora)
+  const REST: EcoPose = { head: 0.3, lean: 0.06, armR: [0.18, 0.1, 0.3], armL: [0.18, 0.1, 0.3] };
+  const olha = (s: number): EcoPose => ({ head: 0.75, headYaw: s * 0.7, twist: s * 0.25, lean: 0.42, crouch: 0.05, armR: [0.75, 0.12, 0.35], armL: [0.75, 0.12, 0.35] });
+  const alcanca = (s: number, dois = false): EcoPose => {
+    const estende: [number, number, number] = [1.35, 0.05, 0.05];
+    const abre: [number, number, number] = [0.1, 0.35, 0.4];
+    return { crouch: 0.25, lean: 0.75, twist: s * 0.65, head: 0.55, headYaw: s * 0.25, armR: dois || s > 0 ? estende : abre, armL: dois || s < 0 ? estende : abre };
+  };
+  const ergue = (s: number, dois = false): EcoPose =>
+    dois
+      ? { crouch: 0.1, lean: -0.08, twist: s * 0.15, head: 0.25, armR: [1.15, -0.12, 1.25], armL: [1.15, -0.12, 1.25] }
+      : { lean: 0.0, twist: s * 0.3, head: -0.2, headYaw: s * 0.35, armR: s > 0 ? [2.0, 0.15, 1.0] : [0.15, 0.12, 0.3], armL: s < 0 ? [2.0, 0.15, 1.0] : [0.15, 0.12, 0.3] };
+  const ombros: EcoPose = { head: 0.55, lean: 0.12, armR: [0.55, 0.55, 1.1], armL: [0.55, 0.55, 1.1] }; // (as mãos abertas: nenhuma)
   // o que cada gesto mostra: a cópia em pontos da pedra (o nicho dela, quando aparece e quando some, a mão) e as batidas de quem conta
   type Info = { copia?: { pedra: string; nicho: string; a: number; b: number; maos: 'R' | 'L' | '2' }; batidas?: { t: number; nicho: string }[] };
   const INFO = new Map<[number, EcoPose][], Info>();
@@ -416,47 +355,58 @@ export function buildC4PorCimaDasCasas(ctx: Ctx): Room {
     if (a && b && grande(a) !== grande(b)) {
       const n = grande(a) ? 'e1' : 'e2';
       const s = LADO[n];
+      const d = grande(em[n]); // (a escolhida é sempre a grande: duas mãos)
       return gesto(`E:esc:${n}:${em[n]}`, () => ({ // i18n-ok (a chave do gesto)
-        keys: [[0, REST], [0.1, olha(-1)], [0.24, olha(1)], [0.36, olha(s)], [0.46, alcanca(s)], [0.54, alcanca(s)], [0.66, ergue(s)], [0.78, ergue(s)], [0.88, alcanca(s)], [0.95, REST]],
-        info: { copia: { pedra: em[n]!, nicho: n, a: 0.52, b: 0.9, maos: s > 0 ? 'R' : 'L' } },
+        keys: [[0, REST], [0.08, olha(-1)], [0.2, olha(-1)], [0.28, olha(1)], [0.38, olha(1)], [0.44, olha(s)], [0.52, alcanca(s, d)], [0.58, alcanca(s, d)], [0.68, ergue(s, d)], [0.8, ergue(s, d)], [0.88, alcanca(s, d)], [0.95, REST]],
+        info: { copia: { pedra: em[n]!, nicho: n, a: 0.56, b: 0.9, maos: d ? '2' : s > 0 ? 'R' : 'L' } },
       }));
     }
-    if (a && b) return gesto('E:iguais', () => ({ keys: [[0, REST], [0.12, olha(-1)], [0.3, olha(1)], [0.46, olha(-1)], [0.6, olha(1)], [0.72, ombros], [0.85, ombros], [0.95, REST]], info: {} }));
+    if (a && b) return gesto('E:iguais', () => ({ keys: [[0, REST], [0.1, olha(-1)], [0.22, olha(-1)], [0.32, olha(1)], [0.44, olha(1)], [0.52, olha(-1)], [0.6, olha(1)], [0.7, ombros], [0.84, ombros], [0.94, REST]], info: {} }));
     if (a || b) {
       const n = a ? 'e1' : 'e2';
       const s = LADO[n];
+      const d = grande(em[n]);
       return gesto(`E:uma:${n}:${em[n]}`, () => ({ // i18n-ok (a chave do gesto)
-        keys: [[0, REST], [0.2, alcanca(s)], [0.3, alcanca(s)], [0.45, ergue(s)], [0.65, ergue(s)], [0.78, alcanca(s)], [0.9, REST]],
-        info: { copia: { pedra: em[n]!, nicho: n, a: 0.28, b: 0.82, maos: s > 0 ? 'R' : 'L' } },
+        keys: [[0, REST], [0.12, olha(s)], [0.22, alcanca(s, d)], [0.28, alcanca(s, d)], [0.4, ergue(s, d)], [0.62, ergue(s, d)], [0.74, alcanca(s, d)], [0.82, REST]],
+        info: { copia: { pedra: em[n]!, nicho: n, a: 0.26, b: 0.78, maos: d ? '2' : s > 0 ? 'R' : 'L' } },
       }));
     }
-    return gesto('E:nada', () => ({ keys: [[0, REST], [0.5, { ...REST, head: 0.55 }]], info: {} }));
+    return gesto('E:nada', () => ({ keys: [[0, REST], [0.3, { ...REST, head: 0.6, headYaw: -0.4 }], [0.6, { ...REST, head: 0.6, headYaw: 0.4 }], [0.85, REST]], info: {} }));
   };
   // quem conta: a mão passa da esquerda para a direita (k1, k2, k3); bate onde há pedra, passa por cima onde não há
   const TW = [-0.75, 0, 0.75];
   const TB = [0.25, 0.45, 0.65];
-  const sobre = (i: number): EcoPose => ({ lean: 0.45, twist: TW[i], head: 0.6, headYaw: TW[i] * 0.5, armR: [1.0, 0.05, 0.5], armL: [0.2, -0.1, 0.3] });
-  const bate = (i: number): EcoPose => ({ crouch: 0.08, lean: 0.55, twist: TW[i], head: 0.65, headYaw: TW[i] * 0.5, armR: [0.8, 0.05, 0.1], armL: [0.2, -0.1, 0.3] });
+  // (a mão esquerda apoiada na beira da prateleira; a direita paira sobre a pedra e desce seca nela; a cabeça segue a mão; no fim, ele se endireita)
+  const sobre = (i: number): EcoPose => ({ lean: 0.5, twist: TW[i] * 0.9, head: 0.7, headYaw: TW[i] * 0.4, armR: [1.05, 0.05, 0.55], armL: [0.7, 0.12, 0.35] });
+  const bate = (i: number): EcoPose => ({ crouch: 0.06, lean: 0.56, twist: TW[i] * 0.9, head: 0.75, headYaw: TW[i] * 0.4, armR: [0.85, 0.05, 0.15], armL: [0.7, 0.12, 0.35] });
+  const contou: EcoPose = { head: 0.1, lean: 0.04, armR: [0.3, 0.1, 0.5], armL: [0.3, 0.1, 0.5] };
   const gestoK = () => {
     const cheio = SALA.lugares.K.casas.map((c) => !!em[c]);
     return gesto(`K:${cheio.map(Number).join('')}`, () => {
       const keys: [number, EcoPose][] = [[0, REST]];
-      cheio.forEach((c, i) => keys.push([TB[i] - 0.06, sobre(i)], [TB[i], c ? bate(i) : sobre(i)], [TB[i] + 0.05, sobre(i)]));
-      keys.push([0.84, REST]);
+      cheio.forEach((c, i) => keys.push([TB[i] - 0.05, sobre(i)], [TB[i], c ? bate(i) : sobre(i)], [TB[i] + 0.035, sobre(i)]));
+      keys.push([0.76, contou], [0.88, REST]);
       return { keys, info: { batidas: cheio.flatMap((c, i) => (c ? [{ t: TB[i], nicho: SALA.lugares.K.casas[i] }] : [])) } };
     });
   };
-  const pegaP: EcoPose = { crouch: 0.3, lean: 0.7, head: 0.6, armR: [1.25, 0.0, 0.2], armL: [1.25, 0.0, 0.2] };
-  const ergueP: EcoPose = { lean: 0.1, head: 0.3, armR: [1.3, 0.0, 1.1], armL: [1.3, 0.0, 1.1] };
-  const vazioP: EcoPose = { lean: 0.15, head: 0.75, armR: [1.0, 0.05, 1.35], armL: [1.0, -0.05, 1.35] };
+  // (a GRANDE: agachado, as duas mãos, sobe até o peito e o corpo cede; a PEQUENA: uma mão só, até os olhos; vazio: as mãos voltam abertas e ele
+  // olha para elas)
+  const pegaP: EcoPose = { crouch: 0.35, lean: 0.65, head: 0.6, armR: [1.2, -0.05, 0.2], armL: [1.2, -0.05, 0.2] };
+  const ergueP: EcoPose = { crouch: 0.1, lean: -0.1, head: 0.2, armR: [1.15, -0.12, 1.25], armL: [1.15, -0.12, 1.25] };
+  const pega1: EcoPose = { crouch: 0.25, lean: 0.6, twist: 0.1, head: 0.6, armR: [1.25, 0.0, 0.15], armL: [0.6, 0.12, 0.3] };
+  const ergue1: EcoPose = { lean: 0.0, head: -0.15, headYaw: 0.2, armR: [1.9, 0.1, 1.0], armL: [0.2, 0.12, 0.3] };
+  const vazioP: EcoPose = { lean: 0.15, head: 0.8, armR: [0.95, 0.12, 1.3], armL: [0.95, 0.12, 1.3] };
   const gestoP = () => {
     const p = em.p1 ?? null;
-    if (p)
+    if (p) {
+      const d = grande(p);
+      const [pg, eg] = d ? [pegaP, ergueP] : [pega1, ergue1];
       return gesto(`P:${p}`, () => ({
-        keys: [[0, REST], [0.2, pegaP], [0.3, pegaP], [0.45, ergueP], [0.65, ergueP], [0.78, pegaP], [0.86, pegaP], [0.95, REST]],
-        info: { copia: { pedra: p, nicho: 'p1', a: 0.28, b: 0.84, maos: '2' } },
+        keys: [[0, REST], [0.16, pg], [0.26, pg], [0.42, eg], [0.64, eg], [0.76, pg], [0.84, pg], [0.94, REST]],
+        info: { copia: { pedra: p, nicho: 'p1', a: 0.24, b: 0.82, maos: d ? '2' : 'R' } },
       }));
-    return gesto('P:vazio', () => ({ keys: [[0, REST], [0.2, pegaP], [0.3, pegaP], [0.45, vazioP], [0.65, vazioP], [0.85, REST]], info: {} }));
+    }
+    return gesto('P:vazio', () => ({ keys: [[0, REST], [0.16, pegaP], [0.26, pegaP], [0.4, vazioP], [0.62, vazioP], [0.82, REST]], info: {} }));
   };
   const LUG = SALA.lugares;
   const ECOS: { id: 'E' | 'K' | 'P'; eco: Eco; period: number; yaw: number; pos: THREE.Vector3; faz: () => [number, EcoPose][] }[] = [];
@@ -466,7 +416,7 @@ export function buildC4PorCimaDasCasas(ctx: Ctx): Room {
     ['P', 7.5, 5.1, 617, gestoP],
   ] as const) {
     const L = LUG[id];
-    const eco = makeEco({ x: L.p[0], z: L.p[1], yaw: L.yaw, period, delay, n: 260, seed, limbs: 3, keys: [[0, REST]] });
+    const eco = makeEco({ x: L.p[0], z: L.p[1], yaw: L.yaw, period, delay, n: 260, seed, limbs: 3.6, keys: [[0, REST]] }); // (§251: mais pontos nos braços: o gesto lê)
     kit.group.add(eco.points);
     ECOS.push({ id, eco, period, yaw: L.yaw, pos: V(L.p[0], 0, L.p[1]), faz });
   }
@@ -547,23 +497,40 @@ export function buildC4PorCimaDasCasas(ctx: Ctx): Room {
 
   // ══ A LUZ (fria: o cristal e o líquido que brilha, nas paredes; não acende nada) ══
   const lf = criaLuzFria({ seed: 6501, longe: [...SALA.casas.map((c) => [c.p[0], c.p[1] - 0.3, c.p[2], 1.3] as [number, number, number, number]), [X1, 3.3, SALA.porta.z, 2.4]] });
-  lf.cacho(V(-5.2, 5.6, Z0), V(0, -0.2, 1), 0.55, { quantos: 5 });
-  lf.cacho(V(1.0, 5.4, Z0), V(0, -0.2, 1), 0.45, { quantos: 4 });
-  lf.cacho(V(X1, 5.5, -14.2), V(-1, -0.2, 0), 0.5, { quantos: 4 });
-  lf.cacho(V(6.2, 5.2, Z1), V(0, -0.2, -1), 0.45, { quantos: 4 });
-  lf.cacho(V(X0, 5.0, -5.0), V(1, -0.2, 0), 0.5, { quantos: 4 });
-  // (a luz fria dos cachos, de cima e um pouco à frente de cada lugar: as tábuas, os ecos e as pedras se leem do chão)
-  kit.light(-2.5, 4.3, -13.8, 0x9ad8bc, 16).range = 8;
-  kit.light(4.0, 4.3, -13.8, 0x9ad8bc, 16).range = 8;
-  kit.light(6.2, 4.3, -11.5, 0x9ad8bc, 13).range = 7;
-  kit.light(-2.0, 4.0, -1.6, 0x9ad8bc, 12).range = 7;
-  kit.light(-1.0, 4.2, -8.2, 0x9ad8bc, 10).range = 7;
+  // (cenógrafo, §251) o cristal na rocha em cima da cornija (a folha de rocha fica um palmo à frente da cantaria) e o CACHO GRANDE no teto, no meio
+  // dos três lugares de trabalho, com a poça do que pinga dele no chão: a ÚNICA luz fria de verdade da sala sai dele e acende de cima e de frente
+  // as tábuas, as pedras e os ecos dos três lugares (a parede atrás dos ecos fica de raspão, mais escura: os pontos se leem contra ela)
+  const TETO_CACHO = { x: 0.75, z: -12.8 };
+  lf.cacho(V(TETO_CACHO.x, H + 0.02, TETO_CACHO.z), V(0, -1, 0), 0.7, { quantos: 6, abre: 0.6 });
+  lf.cacho(V(TETO_CACHO.x + 0.9, H + 0.02, TETO_CACHO.z - 0.5), V(0, -1, 0), 0.3, { quantos: 3 });
+  lf.poca(TETO_CACHO.x + 0.05, 0.004, TETO_CACHO.z + 0.1, 0.32);
+  lf.cacho(V(-5.2, 5.5, Z0 + 0.2), V(0, -0.2, 1), 0.45, { quantos: 4 });
+  lf.cacho(V(X1 - 0.2, 5.6, -14.2), V(-1, -0.2, 0), 0.4, { quantos: 4 });
+  lf.cacho(V(6.2, 5.3, Z1 - 0.2), V(0, -0.2, -1), 0.4, { quantos: 3 });
+  lf.cacho(V(X0 + 0.2, 5.2, -5.0), V(1, -0.2, 0), 0.45, { quantos: 4 });
+  kit.light(TETO_CACHO.x, H - 0.9, TETO_CACHO.z, 0x9ad8bc, 34).range = 11;
+
+  // ══ A ARTE DO LUGAR (cenógrafo, §251; `c4porcimaArte.ts`): as pilastras, a cornija e a rocha em cima; a laje partida; as quatro lajes gastas
+  // dos lugares; o sarilho, as luvas, a bilha e o estrado do banco vazio; o cabide; o desgaste ══
+  {
+    const [bx, bz] = SALA.lugares.O.p;
+    arteOficina({
+      kit, B, BF, M, boxes, rects, H,
+      caixa: SALA.caixa,
+      laje: { x0: LX0, z0: LZ0, x1: LX1, z1: LZ1, borda: BORDA },
+      banco: { x: bx, z: bz, postes: 0.2, trave: 3.85 },
+      roldana: { x: LC.x, y: 3.85 - 0.12, z: bz },
+      corda,
+      lugares: [[SALA.lugares.E.p[0], -15.3, 1.1, 0.6], [SALA.lugares.K.p[0], -15.3, 1.1, 0.6], [7.2, SALA.lugares.P.p[1], 0.6, 1.1], [bx + 0.7, bz, 0.6, 1.1]],
+      postos: [[SALA.lugares.E.p[0], Z0, 0, 1], [SALA.lugares.K.p[0], Z0, 0, 1], [X1, SALA.lugares.P.p[1], -1, 0]],
+    });
+  }
 
   B.flush(kit);
   for (const m of BF.flush(kit)) m.userData.noPlan = true;
   kit.bake();
   for (const m of lf.malhas()) kit.group.add(m);
-  kit.group.add(malhaTeto(tetoRocha({ x0: X0, x1: X1, z0: Z0, z1: Z1, y: H, seed: 6571, sobe: 1.0 }), M.rockTeto));
+  kit.group.add(malhaTeto(tetoRocha({ x0: X0, x1: X1, z0: Z0, z1: Z1, y: H, seed: 6571, sobe: 1.0, fixos: [[0.75, -12.8, 1.0], [1.65, -13.3, 0.5]] }), M.rockTeto));
 
   // ══ O ESTADO: a tábua de cada gancho e a pedra de cada nicho ══
   let solved = false;
@@ -702,7 +669,7 @@ export function buildC4PorCimaDasCasas(ctx: Ctx): Room {
     eco: true,
     troca: true,
     name: 'Por Cima das Casas', // i18n-ok (a chave da sala: a tela traduz com roomTitle)
-    // (PROVISÓRIA, do construtor: o narrador escreve a de verdade; só o lugar e o clima, nada das tábuas, dos ecos nem da porta)
+    // (narrador, 21/12, docs/cap4/textos.md §12: fica a do construtor; embaixo de «Cobertura», a causa da vista. Nada das tábuas, dos ecos nem da porta)
     subtitle: T('A luz vem de baixo.', 'The light comes from below.', 'La luz viene de abajo.'),
     theme: 'troca',
     group: kit.group,
@@ -719,7 +686,7 @@ export function buildC4PorCimaDasCasas(ctx: Ctx): Room {
     start: new THREE.Vector3(X0 + 1.0, PATAMAR.y, SALA.mundo.entrada.z),
     startYaw: -Math.PI / 2, // (de frente para o leste: a sala inteira, a bancada e a prateleira à esquerda, a boca à direita)
     fog: { color: '#060505', near: 12, far: 38 },
-    ambient: { color: 0x4a4740, intensity: 1.25 },
+    ambient: { color: 0x4e504c, intensity: 1.5 }, // (cenógrafo, §251: o banho frio do capítulo; o quente vem da boca, o frio do cacho do teto)
     boxes: [...boxes, ...Object.values(caixaDe), ...kit.boxes],
     interactables,
     ambience: { size: 0.8 },
