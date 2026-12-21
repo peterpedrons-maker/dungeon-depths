@@ -2307,6 +2307,73 @@ num dos três pratos.
 - **No jogo (21/12, graybox):** resolvida no navegador pela solução acima, com arremessos de verdade (a auto-mira pega cada casa no PC e no celular
   emulado), e a recusa conferida no erro típico (trocar só as tábuas de quem conta e de quem pega).
 
+### Sala 68 (cap. 4, s7) — O Pátio Partido — PROJETO (nada no jogo) · máquina: a fechadura que se lê dos dois lados · faixa 3 (`tools/verify_c4_patiopartido.mjs`; `docs/cap4/puzzles.md` §7; a gema 4 em §7.12)
+- **A sala:** um pátio do templo partido ao meio: a metade sul de pé (o pátio de cima, por onde se entra), a norte caída 1 m (lajes partidas,
+  entulho, a saída). Na beira, a **tela**: seis estelas de pé numa mureta e, no meio, um **portão** de grade com argola; atrás dele, de pé, a **laje**
+  que o tranca (DOIS na face que se vê pela grade). No pátio, mais doze estelas soltas nos seus berços (a **guarda**), com caminho em volta. **Cada
+  estela tem uma palavra em cada face** (uma para o sul, outra para o norte); elas trocam de berço pela face **EM VEZ DE**, e as palavras vão junto. No
+  arco da entrada, sem portão, os dois umbrais atravessam a parede com uma palavra de cada lado: do corredor se lê «ABRIR PORTA», do pátio também
+  (a pedra da esquerda de quem entra é a da direita de quem sai).
+- **No começo:** a tela diz, do pátio, «PEGAR PEDRA DOIS E ABRIR PORTA», com seis estelas que dizem a mesma palavra nas duas faces. Na guarda: PEGAR |
+  PORTA, PEDRA | ABRIR, DOIS | E, E | DOIS, ABRIR | PEDRA, PORTA | PEGAR, e seis iscas (PEGAR | PEDRA, PEDRA | PEGAR, DOIS | ABRIR, E | PEDRA, ABRIR |
+  PORTA, PORTA | ABRIR) (frente | verso).
+- **O julgamento:** «Tentar abrir» o portão (a argola). A Casa lê a tela **dos dois lados**: do pátio, as faces sul de oeste para leste; de dentro, as
+  faces norte, **de leste para oeste**. Se as duas leituras são a mesma frase e ela é uma ordem que a Casa faz inteira, a corrente ergue a laje e o
+  portão sobe e fica. Errado: nada se mexe; o escuro; as estelas voltam; o jogador à entrada.
+- **Solução:**
+  1. Tente abrir como está: recusa. Olhe o arco dos dois lados: a mesma frase, com as pedras cruzadas.
+  2. As estelas da tela, iguais dos dois lados, diriam de dentro «PORTA ABRIR E DOIS PEDRA PEGAR». O verso de cada lugar tem de ser a frente do
+     lugar espelhado (o 1º com o 6º, o 2º com o 5º, o 3º com o 4º).
+  3. Troque, da esquerda para a direita (olhando o portão do pátio), as estelas da tela por **PEGAR | PORTA**, **PEDRA | ABRIR**, **DOIS | E**,
+     **E | DOIS**, **ABRIR | PEDRA** e **PORTA | PEGAR** (6 trocas).
+  4. **Tente abrir:** a laje sobe (DOIS de um lado, CINCO do outro) e o portão abre.
+- **A ideia:** a fechadura não lê só o lado que se vê; de dentro, a frase vem de trás para a frente; e as pedras vêm em pares, uma «em vez da» outra.
+  As que parecem certas (iguais dos dois lados) são a armadilha; o par vizinho do arco também.
+- **Custo de chutar:** uma resposta em 13.366.080 maneiras de encher a tela; quem lê só a frente tem 729 arranjos que dizem a ordem (~9 h, 27 vezes o
+  pensar, ~20 min).
+- **Palavras:** exige PEGAR, PEDRA, DOIS, E, ABRIR e PORTA (caps. 1 a 3). As palavras são propostas (o narrador revisa).
+- **A gema 4 (segredo, do lado de dentro):** no nicho da parede norte da metade que caiu, o lintel diz «PORTA TRÊS ABRIR PEDRA UM»; três pedaços
+  caídos no entulho têm mais palavras («PEDRA QUATRO PEGAR SINO ZERO», «MESA CINCO IGUAL PORTA DOIS», «LIVRO UM DIZER MESA QUATRO»). O nicho abre
+  quando o lintel diz uma verdade da sala.
+  1. Do lado de dentro, a laje erguida mostra CINCO; do pátio ela é DOIS: a mesma pedra.
+  2. Pela lousa-painel, troque no lintel o PORTA pelo PEDRA do lintel caído, o TRÊS pelo DOIS, o ABRIR pelo IGUAL e o UM pelo CINCO (os três da base
+     partida): «**PEDRA DOIS IGUAL PEDRA CINCO**».
+  3. **Tente abrir** o nicho: a gema. (Errado: o escuro, as quatro frases voltam; o portão continua aberto.) Duas verdades em 2.944 frases; ~22 h
+     para quem não lê.
+
+### Sala 69 (cap. 4, s8) — Entulho — PROJETO (nada no jogo) · porta-puzzle, Troca + Fogo · faixa 3 (`tools/verify_c4_entulho.mjs`; `docs/cap4/puzzles.md` §8; o segredo em §8.12)
+- **A sala:** a abóbada caiu pela metade: a oeste está em cima, rachada, pousada em **escoras** de madeira; a leste caiu em dois montes, e um pedaço
+  dela pende sobre o canto do sudeste, em mais duas escoras. Entra-se por um **patamar** 2 m acima do chão (dele se vê tudo). A **porta** da saída,
+  a oeste, está trancada por **três trancas de pedra**. No chão, **canaletas** de óleo (as setas do capítulo 1) descem da **boca do óleo**, uma lâmpada
+  **fechada** no alto do monte do nordeste, e se repartem até a porta (cada ramo acaba no pé de uma tranca). Pelo caminho, **travessas** sobre a
+  canaleta e, ao lado das bifurcações, as **escoras**. Tranca, escora, travessa e a **cunha** baixa que segura o monte do sudeste: a mesma viga, de
+  madeira ou de pedra, que a face **EM VEZ DE** troca de lugar (dezessete vigas, nenhum encaixe vazio: quatro de pedra, as trancas e uma travessa
+  alta, `b`). Um **braseiro aberto** ao pé da escada, fora das canaletas.
+- **O fogo:** o dado de Fogo acende o braseiro aberto (só ele); a boca fechada só pega fogo pela Troca (o braseiro aceso com a boca apagada). O óleo
+  corre num clarão: toda viga de madeira por onde passa queima e some; a de pedra o para. Escora queimada: a abóbada cai (a Casa desfaz a corrida
+  inteira e recusa). Apagado o fogo, as três trancas queimadas: a porta abre e fica; sobrou tranca: recusa (o escuro, as vigas e o óleo voltam, o
+  jogador ao patamar). Enquanto o fogo corre, a Troca quica.
+- **Solução:**
+  1. Do patamar, siga as canaletas: cada tranca tem uma escora ao lado do caminho (a de cima, E1; a do meio, E3; a de baixo, E2); o ramo do canto do
+     sudeste (as escoras E4, E5 e a cunha) não leva a tranca nenhuma; a travessa `b`, de pedra, fecha o ramo do sul inteiro.
+  2. Com a face **EM VEZ DE**, troque cada tranca por uma escora do caminho: **TN ↔ E1**, **TM ↔ E3**, **TS ↔ E2** (as trancas pela lousa-painel da
+     porta). É no mesmo quadro: a abóbada não cai.
+  3. Desça o dique: troque a travessa **b** (pedra) pela travessa **e** do ramo do canto: agora o fogo chega à tranca de baixo, e o dique guarda E4, E5
+     e a cunha.
+  4. Acenda o braseiro com o dado de **Fogo** e troque o fogo dele com a **boca do óleo**: as três trancas queimam, nenhuma escora; a porta abre.
+- **A ideia:** a tranca de pedra não queima e só sai trocada, e a pedra que sai é a que guia o fogo (vira escora ou dique); tirar a escora não derruba
+  (a Troca é no mesmo quadro); e um dique guarda duas escoras (há quatro pedras para cinco escoras). Acender logo queima E1 e E3 e mostra a lei inteira.
+- **Custo de chutar:** uma resposta em 2.380 maneiras de pôr as quatro pedras; o testador que não pensa ~34 h (171 vezes o pensar, ~12 min). O elo
+  fraco: quem já pôs as três escoras do caminho em pedra e chuta a 4ª, 14 maneiras (~9 min).
+- **Palavras:** nenhuma (a sala não tem texto).
+- **O segredo (o mural da estrela que caiu e a p39):** por cima do monte do sudeste aparece a ponta de um arco lavrado. Se a cunha queima numa corrida
+  sem queda, o monte escorrega para um vão do chão e abre o nicho.
+  1. Troque **TN ↔ c**, **TM ↔ E4**, **TS ↔ E5** e **b ↔ d** (o ramo do norte fechado, as escoras do canto em pedra, o ramo do sul fechado antes da
+     E2).
+  2. Acenda o braseiro e troque o fogo com a boca: o óleo vai por a, b e e e queima a cunha; o nicho abre (o mural e a folha p39). As trancas não
+     queimaram: a recusa vem, e o nicho fica aberto. (Também: pedra em c, E2, E4 e E5.) Depois da porta aberta, quem volta acha o cimbre refeito e
+     faz o mesmo. Duas maneiras em 2.380; ~32 h para quem não pensa.
+
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
 | # | Quando | Glifo | Resposta certa (as outras opções) |

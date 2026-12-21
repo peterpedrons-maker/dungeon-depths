@@ -1,4 +1,13 @@
-# Capítulo 4 · Troca · os puzzles (projeto do `enigmista`): s1 «Pedra Solta», s2 «A Obra Parada», s3 «Colunas Deitadas», s4 «A Nave», s6 «Por Cima das Casas» e o motor da Troca
+# Capítulo 4 · Troca · os puzzles (projeto do `enigmista`): s1 «Pedra Solta», s2 «A Obra Parada», s3 «Colunas Deitadas», s4 «A Nave», s6 «Por Cima das Casas», s7 «O Pátio Partido», s8 «Entulho» e o motor da Troca
+
+> **21/12, por último: PROJETO das salas 7 e 8 (nada no jogo; seções 7 e 8).** A s7 «O Pátio Partido» (máquina: a fechadura de seis estelas de duas
+> faces que a Casa lê dos dois lados; de dentro a frase vem de trás para a frente, e só as pedras que são o avesso uma da outra, nos lugares
+> espelhados, dizem a ordem dos dois lados) com a **gema 4** (o lintel do nicho tem de dizer a verdade: a laje tem um nome de cada lado, «PEDRA DOIS
+> IGUAL PEDRA CINCO»); `tools/verify_c4_patiopartido.mjs` (OK): uma resposta em 13.366.080, quem lê só a frente ~9 h (27 ×), nota 12; a gema, 2 em
+> 2.944, nota 10. A s8 «Entulho» (porta-puzzle sem texto: as trancas de pedra não queimam e só saem trocadas pelas escoras de madeira, que a Troca
+> troca no mesmo quadro; o fogo do braseiro vai pela Troca à boca fechada do óleo e corre as canaletas; um dique guarda duas escoras) com o **segredo**
+> do mural da estrela que caiu e da p39 (a cunha queimada sem cair a abóbada); `tools/verify_c4_entulho.mjs` (OK): uma resposta em 2.380, ~34 h
+> (171 ×), nota 12; o segredo, 2 em 2.380, nota 11. O motor: nada novo na s7; na s8, a casa de fogo declarada pela sala (§8.10). Nada muda na planta.
 
 > **21/12, por último: PROJETO da sala 6, «Por Cima das Casas» (nada no jogo; seção 6).** Os ecos como peça e o achado de ESCOLHER e ESCOLHA: seis
 > tábuas «EU ...» em ganchos em cima de três ecos que trabalham (quem escolhe, quem conta, quem pega) e de um banco vazio; a Casa abre quando cada
@@ -1149,6 +1158,424 @@ prateleira, o vazio pode ir para qualquer nicho, desde que fiquem duas pedras: o
   "custo": {"toque": 3, "andar": 5, "tentar": 5, "recusa": 6, "pensar": 18}
 }
 ```
+
+---
+
+## 7. s7 · «O Pátio Partido» · máquina: a fechadura que se lê dos dois lados · `tools/verify_c4_patiopartido.mjs`
+
+> **21/12, PROJETO (nada no jogo).** A máquina da planta («as estelas que trocam de marca»; planta.md §4) e a **gema 4** (língua; §7). Prova:
+> `node tools/verify_c4_patiopartido.mjs` (OK, ~0,2 s). Nada muda na planta: a caixa, as portas e as alturas são as de `planta_cap4.py`. O tipo não
+> repete as s1 a s6 (espaço, a luz e o peso que vão junto, a ordem da Casa nas palavras, as balanças, os ecos como peça): aqui as palavras são
+> **coisas de duas faces**, e a mesma estela diz uma coisa para quem está de um lado e outra para quem está do outro.
+
+### 7.1 A ideia
+Um pátio do templo partido ao meio: a metade sul está de pé, lajeada (o pátio de cima); a metade norte caiu 1 m, com as lajes partidas e o
+entulho. Na beira, uma **tela**: seis **estelas** de pé numa mureta partida e, no meio delas, um **portão** de grade com argola. Atrás do portão,
+de pé, uma **laje** o tranca (DOIS talhado na face que se vê pela grade); a corrente da Casa pende da trave em cima dela. No pátio, mais doze
+estelas soltas, de pé nos seus berços (a **guarda**), com caminho em volta de cada uma. **Cada estela tem uma palavra em cada face**: uma virada
+para o sul, outra para o norte. Elas são coisas (colar «estela»): trocam de berço pela Troca, e as duas palavras vão com elas.
+
+No começo, a tela diz, para quem olha do pátio: «**PEGAR PEDRA DOIS E ABRIR PORTA**», a ordem da Lacuna (cap. 2) que ergue a laje e abre o
+portão. Tentar abrir: **recusa**. A sala pede três coisas que nenhuma parede diz:
+1. **A Casa lê a tela dos dois lados.** O portão se abre para os dois lados: quem chega de dentro lê as faces norte. Se as duas leituras não são a
+   mesma frase, a Casa não sabe qual fazer e não faz nada (a regra da Lacuna: o que tem dois sentidos não manda). As seis estelas do começo dizem a
+   mesma palavra nas duas faces: parecem as mais seguras.
+2. **De dentro, a frase vem de trás para a frente.** Quem lê do lado de lá tem a estela do leste à esquerda: o 6º lugar é a 1ª palavra. Então as
+   estelas iguais dos dois lados (as do começo) dizem, de dentro, «PORTA ABRIR E DOIS PEDRA PEGAR». Para a frase ser a mesma dos dois lados, a
+   estela do 1º lugar tem de ter **no verso a palavra da frente do 6º**, e assim o 2º com o 5º, o 3º com o 4º.
+3. **As pedras vêm em pares, uma «em vez da» outra.** Na guarda há seis estelas assim: PEGAR | PORTA e PORTA | PEGAR, PEDRA | ABRIR e ABRIR |
+   PEDRA, DOIS | E e E | DOIS. E há seis iscas com a mesma frente e o verso de outro lugar (PEGAR | PEDRA, ABRIR | PORTA…), entre elas o par que
+   copia o arco (as duas pedras lado a lado).
+
+**A lei está à vista na entrada.** O arco por onde se chega perdeu o portão, mas ficaram os dois umbrais, cada um uma pedra que atravessa a parede
+com uma palavra de cada lado: do corredor se lê «ABRIR PORTA»; do pátio, também; e a pedra que está à esquerda de quem entra é a da direita de
+quem sai (o umbral do norte tem ABRIR por fora e PORTA por dentro; o do sul, o contrário). Quem olha o arco com atenção vê a tela resolvida em
+dois lugares.
+
+### 7.2 O lugar e as casas
+Coordenadas da sala (a origem no meio da parede sul; no mundo, x = 56 + x e y = −8 + z). Teto a 7 m. A **entrada** é o arco da parede oeste em
+z −8 (vem da s6 pelo corredor de 4 m, com a pergunta q21; entra-se a −67, no pátio de cima, sem patamar); a **saída**, a passagem da parede norte
+em x 0, no chão de baixo (a −68; para a s8 pelo corredor de 4 m). Sem braseiro (no capítulo 4 seria casa de fogo) e sem furo; a luz é a fria das
+trincas (verde-cobre) e a lanterna do portão, se o cenógrafo quiser (fechada e fixa: não é casa).
+- **O pátio de cima** (z 0 a −10,6, a +1): a guarda, doze berços de estela em três fileiras (z −2,2, −4,8 e −7,4; x −5,2, −1,8, 1,8 e 5,2), a
+  2 m ou mais uns dos outros, com caminho em volta de cada um (o verso de toda estela da guarda se lê dando a volta).
+- **A tela** (z −10,4): os seis lugares f1 a f6 (x −6,4, −4,4, −2,4 a oeste do portão; 2,4, 4,4 e 6,4 a leste), as estelas de pé na mureta
+  partida (1,2 m de alto entre elas: ninguém passa). O **portão** (x −0,9 a 0,9), de grade, com a **argola**: o olho passa, o dado não.
+- **A laje** (de pé atrás do portão, z −11,6; 2,4 × 2,4 × 0,4 m): DOIS na face sul, CINCO na face norte. A corrente pende da trave a 5,6 m.
+- **A metade que caiu** (z −10,6 a −18, a 0): degraus de entulho do portão para baixo, a passagem da saída, e o **nicho da gema** na parede
+  norte (x 5,6), com o lintel e três pedaços caídos de inscrição no entulho (§7.12).
+- **O arco** (a entrada): os umbrais UN (z −8,6: ABRIR por fora, PORTA por dentro) e US (z −7,4: PORTA por fora, ABRIR por dentro), colar
+  «umbral» (só trocam um com o outro; trocados, o arco passa a dizer PORTA ABRIR dos dois lados e nada mais acontece: é um arco sem portão).
+
+**As casas:** os 18 berços de estela (6 na tela, 12 na guarda), todas de **coisa**, colar «estela»; nenhum vazio (as estelas só trocam entre si).
+As palavras das estelas são **das estelas** (coisa solta: §M.2), não casas de palavra. **O que não é casa:** a mureta, o portão, a laje (a Casa a
+ergue; ninguém a troca), a corrente, a trave, o entulho. Os umbrais são casas só um do outro.
+
+| estelas (frente, sul · verso, norte) | onde no começo |
+|---|---|
+| L1 PEGAR · PEGAR, L2 PEDRA · PEDRA, L3 DOIS · DOIS, L4 E · E, L5 ABRIR · ABRIR, L6 PORTA · PORTA | a tela, f1 a f6 (de fora: a ordem certa) |
+| A1 PEGAR · PORTA, A2 PEDRA · ABRIR, A3 DOIS · E, A4 E · DOIS, A5 ABRIR · PEDRA, A6 PORTA · PEGAR | a guarda: g5, g10, g4, g7, g12, g2 |
+| V1 PEGAR · PEDRA, V2 PEDRA · PEGAR, V3 DOIS · ABRIR, V4 E · PEDRA, V5 ABRIR · PORTA, V6 PORTA · ABRIR | a guarda: g3, g8, g11, g1, g6, g9 |
+
+### 7.3 A solução, em passos (pronta para o `PUZZLES.md`)
+1. A tela já diz, do pátio, «PEGAR PEDRA DOIS E ABRIR PORTA». Tente abrir: a Casa recusa (o escuro, tudo volta).
+2. Olhe o arco da entrada dos dois lados: diz «ABRIR PORTA» do corredor e do pátio, e cada umbral tem uma palavra de cada lado (a pedra da
+   esquerda de quem entra é a da direita de quem sai). O portão se lê **também de dentro**, e de dentro a ordem dos lugares se inverte.
+3. Dê a volta nas estelas da guarda e anote as duas faces. As da tela (iguais dos dois lados) diriam, de dentro, «PORTA ABRIR E DOIS PEDRA
+   PEGAR». Para a frase ser a mesma dos dois lados, o verso de cada lugar tem de ser a frente do lugar espelhado.
+4. Com a face **EM VEZ DE**, troque cada estela da tela pela da guarda que tem a mesma frente e o verso certo: f1 ↔ **PEGAR | PORTA**, f2 ↔
+   **PEDRA | ABRIR**, f3 ↔ **DOIS | E**, f4 ↔ **E | DOIS**, f5 ↔ **ABRIR | PEDRA**, f6 ↔ **PORTA | PEGAR** (6 trocas, em qualquer ordem).
+5. **Tente abrir** o portão: a frase é a mesma dos dois lados; a corrente ergue a laje (DOIS de um lado, CINCO do outro) e o portão sobe e fica.
+   Atravesse a metade que caiu até a saída, ao norte.
+
+### 7.4 Por que é dedução, e o erro (a recusa)
+- **Resposta única** (o verificador prova): das **13.366.080** maneiras de pôr seis das dezoito estelas na tela, **480** se leem igual dos dois
+  lados, e a Casa faz **uma**. As outras 479 dizem coisas que não são ordem («PEGAR PEDRA PEGAR PEDRA ABRIR PORTA»…).
+- **As armadilhas, cada uma com o porquê no mundo** (nunca na tela):
+  - **«a fechadura lê o lado que eu vejo»** (o hábito das s2, s3 e s6): o começo já estaria certo; a Casa o recusa. Lendo só a frente, **729**
+    arranjos dizem a ordem (cada palavra está na frente de três estelas): a frente não decide;
+  - **«o verso se lê na mesma ordem»**: só as estelas iguais dos dois lados serviriam, e são exatamente as do começo: recusadas;
+  - **«o par é o vizinho»** (copiar o arco ao pé da letra: as duas pedras lado a lado): o arranjo V1 V2 A3 A4 V5 V6 diz de fora a ordem e de
+    dentro «ABRIR PORTA DOIS E PEGAR PEDRA»: recusado;
+  - só «ABRIR PORTA» não abre (a laje tranca o portão); e as 479 frases simétricas que não são ordem.
+- **Cada peça é necessária:** sem as seis estelas «em vez de», nenhuma resposta; sem as seis iscas, quem lê só a frente teria 64 arranjos em vez de
+  729 (são elas que tiram a sorte de quem não vira a pedra).
+- **A recusa:** «Tentar abrir» o portão (a argola, olhando para ele). Errado: nada se mexe (a laje não sobe, L2); o escuro; as dezoito estelas
+  voltam aos berços do começo, a marca some, o jogador volta à entrada (`ctx.recusa({ entrada: true })`). Antes do «sim» nada acontece.
+- **Ninguém fica preso:** dezoito estelas em dezoito berços do mesmo colar, nenhum com alguém dentro: toda troca se desfaz com ela mesma; a recusa
+  volta ao começo. Depois do «sim», o portão fica em cima (trava) e a volta é livre.
+- **Quem pensa pela metade:** quem lê o verso na mesma ordem, ou copia o par vizinho do arco, fica preso (tem de pensar de novo); quem entende o
+  espelho resolve numa tentativa. O elo mais fraco é quem lê só a frente: 729 arranjos, ~9 h.
+
+### 7.5 O custo de testar à força (o verificador mede; T pensar estimado ~20 min)
+- **p1 = 1 em 13.366.080**; a montagem inteira ~89 s (6 trocas, «Tentar abrir» e o escuro). T acaso: centenas de milhares de horas.
+- **Quem lê só a frente** e testa os 729 arranjos que dizem a ordem, sem repetir: **~9 h, 27 vezes o pensar**. Quem não lê nada: dezenas de
+  milhares de horas.
+
+### 7.6 Palavras
+**Exige** PEGAR (a Lacuna, cap. 2), PEDRA, DOIS, E, ABRIR e PORTA: todas ensinadas por um canal forte nos capítulos 1 a 3 (o verificador confere nas
+listas deles). A gema: PEDRA, DOIS, IGUAL e CINCO, e as outras palavras dos pedaços (PORTA, TRÊS, UM, QUATRO, ZERO, SINO, MESA, LIVRO, PEGAR, ABRIR,
+DIZER), todas dos capítulos 1 a 3. **Nenhuma palavra nova, nenhum VOCÊ nem ALGUÉM (é a s9), nenhum LANÇAR.** As palavras são **propostas; o
+`narrador` revisa** (a ordem da tela tem de continuar a da Lacuna e de seis palavras; o arco, duas palavras, uma por umbral, iguais dos dois lados com
+as pedras cruzadas; os pedaços da gema, frases falsas). Para o `tools/verify_c4_vocabulario.mjs`, quando existir: `{ sala: 's7 O Pátio Partido',
+mostra: [...m('frase', 'pegar', 'pedra', 'n2', 'e', 'abrir', 'porta'), ...m('rotulo', 'n2', 'n5'), ...m('frase', 'porta', 'n3', 'abrir', 'pedra',
+'n1', 'n4', 'pegar', 'sino', 'n0', 'mesa', 'n5', 'igual', 'livro', 'dizer')], exige: ['pegar', 'pedra', 'n2', 'e', 'abrir', 'porta'] }` (a gema
+exige, à parte, `['pedra', 'n2', 'igual', 'n5']`).
+
+### 7.7 O que se vê de onde
+- **Da entrada (o arco):** o pátio inteiro, a floresta de estelas da guarda, a tela ao fundo com a frase de frente, o portão e, pela grade, a laje
+  com DOIS. Virando-se, o arco por dentro.
+- **Do pátio:** a frente das estelas da tela; o verso e a frente de toda estela da guarda (dando a volta); pela grade, a laje e a corrente. **Não**
+  o verso das estelas da tela (vira para o norte, para a metade que caiu, um metro abaixo).
+- **De dentro (depois do «sim»):** o momento de parar e olhar da sala: a tela inteira de costas, dizendo a mesma ordem; a laje erguida na corrente,
+  com CINCO; o pátio de cima por cima da mureta; o nicho da gema e os pedaços caídos.
+
+### 7.8 O orçamento (planta §7)
+- **A gema 4 (língua)**: §7.12, no nicho da metade que caiu (o id proposto: `patio`). É a única coisa da planta nesta sala.
+- Sem furo, folha, eco, pergunta nem Escrivão (**força 0**). A q21 é do corredor de antes (6 → 7); o corredor 7 → 8 não tem nada.
+
+### 7.9 A ficha da régua
+- **Tipo:** sala de puzzle (máquina: a fechadura de estelas).
+- **A ideia (I = 3):** cai «a fechadura lê o lado que eu vejo» (o hábito das s2, s3 e s6); cai «o verso se lê na mesma ordem» (de dentro, a estela do
+  1º lugar fala no 6º); e o uso novo da Troca: as pedras vêm em pares, uma «em vez da» outra.
+- **Obviedade (O = 2):** (a) papel: não (a frente já diz a ordem certa); (b) toda peça como parece: não (as que parecem mais seguras, iguais dos dois
+  lados, são a armadilha); (c) regra escrita: não; (d) «qual combinação?»: em parte.
+- **Interação (M = 2)** (cada troca muda as duas frases ao mesmo tempo) · **Informação (Inf = 2)** (o verso das estelas da tela não se vê do pátio:
+  na guarda, dando a volta; na tela, tirando-as; a lei, no arco da entrada).
+- **A sorte (L1):** N = 13.366.080, p1 = 1 em 13.366.080, c ~89 s; quem lê só a frente ~9 h (27 ×); quem não lê, dezenas de milhares de horas.
+- **L2:** só «sim» (a laje sobe e o portão abre) ou «não» (o escuro); **L3:** «Tentar abrir»; voltam as dezoito estelas.
+- **T pensar:** ~20 min · **nota 12** (I 3 · O 2 · M 2 · Inf 2 · F 3) → **faixa 3**.
+
+### 7.10 Para os outros
+- **O motor (o mínimo): nada novo.** As estelas são casas de coisa do colar «estela» (a Troca já existe); cada uma leva **duas** inscrições de uma
+  palavra, costas com costas (a s6 já leva frase na tábua e a s2 nome na pedra: a inscrição anda com a coisa). As casas de palavra da gema, a
+  lousa-painel nas frases (a s3) e o nicho (`makeGemNiche`) já existem. A gema entra em `src/story/gems.ts` (proposta: `{ id: 'patio', chapter: 4,
+  room: 'O Pátio Partido', … }`).
+- **A sala (quem constrói):** a regra num módulo, `src/scene/patioLeitura.js` (a leitura dos dois lados e a ordem da Lacuna, as do verificador), que
+  a sala e o verificador importam (como o `porcimaLeitura.js`). «Tentar abrir» o portão: lê f1…f6 pela face sul e f6…f1 pela face norte; iguais, e
+  a ordem feita, a corrente ergue a laje e o portão sobe e fica (trava); senão `ctx.recusa({ entrada: true })`. O `estado()`: a estela de cada berço
+  e as palavras de dentro. O `skip()`: as seis estelas da resposta na tela, a laje em cima, o portão aberto. O nicho: «Tentar abrir» (a argola) julga
+  o lintel (§7.12).
+- **Cenógrafo:** o pátio partido (a metade de cima lajeada, a de baixo 1 m abaixo, lajes quebradas, entulho); as estelas da guarda **com caminho em
+  volta** (o verso é a informação); as palavras das estelas grandes, uma por face, legíveis a 6 m; a tela de costas para o norte, na beira; a laje de
+  pé atrás da grade, DOIS para o sul e CINCO para o norte; a corrente e a trave; o arco com os umbrais atravessando a parede (a palavra de fora e a de
+  dentro de cada um à mesma altura). **Gema não é cristal** (B12): o nicho lavrado, longe dos cachos de cristal da metade que caiu.
+- **Narrador:** a frase da tela e as faces das estelas, o arco, os nomes da laje e as quatro frases de dentro (propostas acima, com as restrições do
+  §7.6); a legenda e o subtítulo da sala (abstratos), os autos.
+
+### 7.11 O bloco SALA
+<!-- SALA:c4patiopartido -->
+```json
+{
+  "sala": "O Pátio Partido",
+  "planta": {"nivel": -68, "largura": 16, "comprimento": 18, "teto": 7},
+  "caixa": {"X0": -8, "X1": 8, "Z0": -18, "Z1": 0},
+  "mundo": {"origem": [56.0, -8.0], "nota": "x do mundo = 56 + x; y do mundo = -8 + z (planta_cap4.py: a sala 7 em x 48 a 64, y -26 a -8)", "entrada": {"parede": "W", "z": -8.0, "de": "a s6 (o corredor de 4 m na y -16 do mundo, com a pergunta q21); entra-se a -67, no pátio de cima"}, "saida": {"parede": "N", "x": 0.0, "para": "a s8 (o corredor de 4 m na x 56 do mundo); sai-se a -68, do chão que caiu"}},
+  "fisica4": {"speed": 10, "up": 0.1, "g": 14, "e": 0.35, "fr": 3},
+  "mao": 1.34,
+  "patio": {"rect": [-8.0, -10.6, 8.0, 0.0], "y": 1.0, "o_que_e": "a metade de pé: o pátio de cima, lajeado, com as estelas da guarda"},
+  "desabado": {"rect": [-8.0, -18.0, 8.0, -10.6], "y": 0.0, "o_que_e": "a metade que caiu 1 m: lajes partidas e entulho; só se entra pelo portão da tela"},
+  "arco": {"o_que_e": "o arco da entrada: o portão apodreceu, ficaram os dois umbrais, cada um uma pedra que atravessa a parede com uma palavra de cada lado", "colar": "umbral", "umbrais": {"UN": {"p": [-8.0, 1.0, -8.6], "oeste": "abrir", "leste": "porta"}, "US": {"p": [-8.0, 1.0, -7.4], "oeste": "porta", "leste": "abrir"}}},
+  "tela": {"z": -10.4, "altura": 2.2, "colar": "estela", "portao": {"x": [-0.9, 0.9], "argola": true}, "lugares": [{"id": "f1", "x": -6.4}, {"id": "f2", "x": -4.4}, {"id": "f3", "x": -2.4}, {"id": "f4", "x": 2.4}, {"id": "f5", "x": 4.4}, {"id": "f6", "x": 6.4}], "o_que_e": "a fechadura do portão: seis estelas de pé numa mureta partida, na beira da metade que caiu; o portão de grade no meio. Lê-se do pátio (as faces sul, de oeste para leste) e de dentro (as faces norte, de leste para oeste)"},
+  "laje": {"p": [0.0, 0.0, -11.6], "tamanho": [2.4, 2.4, 0.4], "sul": "n2", "norte": "n5", "corrente": [0.0, 5.6, -11.6], "o_que_e": "a laje de pé atrás do portão, que o tranca: DOIS talhado na face sul (vê-se pela grade), CINCO na face norte (só se vê do lado de dentro); a corrente da Casa pende da trave em cima dela"},
+  "guarda": [{"id": "g1", "p": [-5.2, -2.2]}, {"id": "g2", "p": [-1.8, -2.2]}, {"id": "g3", "p": [1.8, -2.2]}, {"id": "g4", "p": [5.2, -2.2]}, {"id": "g5", "p": [-5.2, -4.8]}, {"id": "g6", "p": [-1.8, -4.8]}, {"id": "g7", "p": [1.8, -4.8]}, {"id": "g8", "p": [5.2, -4.8]}, {"id": "g9", "p": [-5.2, -7.4]}, {"id": "g10", "p": [-1.8, -7.4]}, {"id": "g11", "p": [1.8, -7.4]}, {"id": "g12", "p": [5.2, -7.4]}],
+  "estelas": {
+    "L1": ["pegar", "pegar"], "L2": ["pedra", "pedra"], "L3": ["n2", "n2"], "L4": ["e", "e"], "L5": ["abrir", "abrir"], "L6": ["porta", "porta"],
+    "A1": ["pegar", "porta"], "A2": ["pedra", "abrir"], "A3": ["n2", "e"], "A4": ["e", "n2"], "A5": ["abrir", "pedra"], "A6": ["porta", "pegar"],
+    "V1": ["pegar", "pedra"], "V2": ["pedra", "pegar"], "V3": ["n2", "abrir"], "V4": ["e", "pedra"], "V5": ["abrir", "porta"], "V6": ["porta", "abrir"]
+  },
+  "inicio": {"f1": "L1", "f2": "L2", "f3": "L3", "f4": "L4", "f5": "L5", "f6": "L6", "g1": "V4", "g2": "A6", "g3": "V1", "g4": "A3", "g5": "A1", "g6": "V5", "g7": "A4", "g8": "V2", "g9": "V6", "g10": "A2", "g11": "V3", "g12": "A5"},
+  "porta": {"julgamento": "«Tentar abrir» o portão (olhando para ele, o da argola): a Casa lê a tela dos dois lados; se as duas leituras são a mesma frase e ela é uma ordem que a Casa pode fazer inteira (a Lacuna), faz: ergue a laje pela corrente e abre o portão; senão, ctx.recusa({ entrada: true })"},
+  "gema": {
+    "nicho": {"p": [5.6, 1.0, -17.95], "argola": true, "o_que_e": "o nicho da gema 4, na parede norte da metade que caiu, a leste da saída"},
+    "textos": {
+      "G": {"p": [5.6, 1.9, -17.95], "palavras": ["porta", "n3", "abrir", "pedra", "n1"], "o_que_e": "o lintel do nicho: a frase que a Casa julga"},
+      "F1": {"p": [-5.0, 0.4, -14.0], "palavras": ["pedra", "n4", "pegar", "sino", "n0"], "o_que_e": "um lintel caído no entulho"},
+      "F2": {"p": [-2.6, 0.6, -16.6], "palavras": ["mesa", "n5", "igual", "porta", "n2"], "o_que_e": "a base partida de uma estela"},
+      "F3": {"p": [3.0, 0.5, -13.0], "palavras": ["livro", "n1", "dizer", "mesa", "n4"], "o_que_e": "um bloco rachado"}
+    },
+    "julgamento": "«Tentar abrir» o nicho (a argola): a Casa lê o lintel G; abre se ele é verdade; senão, ctx.recusa() (as palavras das quatro frases voltam; o portão, se já se abriu, fica aberto)"
+  },
+  "custo": {"toque": 3, "andar": 7, "tentar": 5, "recusa": 6, "pensar": 20, "pensar_gema": 6}
+}
+```
+
+### 7.12 A gema 4: a laje tem um nome de cada lado
+**A ideia.** Na metade que caiu, o **nicho** da gema (parede norte, x 5,6), fechado por uma laje com argola. No lintel, cinco palavras talhadas, sem
+marca: «**PORTA TRÊS ABRIR PEDRA UM**» (coisa, número, verbo, coisa, número). No entulho, três pedaços caídos de inscrições antigas, com palavras soltas
+das mesmas famílias: «PEDRA QUATRO PEGAR SINO ZERO» (um lintel caído), «MESA CINCO IGUAL PORTA DOIS» (a base partida de uma estela), «LIVRO UM DIZER
+MESA QUATRO» (um bloco rachado). Todas são casas de palavra (sem CONFIRMADO). **O nicho abre quando o lintel diz uma verdade da sala.** A única que
+as palavras de dentro conseguem dizer: a laje que trancava o portão tem **dois nomes**, DOIS na face do pátio e CINCO na face de dentro (só se vê
+depois do portão, com a laje erguida): «**PEDRA DOIS IGUAL PEDRA CINCO**».
+
+**A solução, em passos (pronta para o `PUZZLES.md`):**
+1. Depois do portão, olhe a laje erguida pelo lado de dentro: CINCO. Pelo pátio ela é DOIS. A mesma pedra.
+2. Com a face **EM VEZ DE** (pela lousa-painel de cada frase): troque o **PORTA** do lintel pelo **PEDRA** do lintel caído; o **TRÊS** pelo **DOIS**
+   da base partida; o **ABRIR** pelo **IGUAL** da base partida; o **UM** pelo **CINCO** da base partida.
+3. O lintel diz «PEDRA DOIS IGUAL PEDRA CINCO». **Tente abrir** o nicho: ele abre, com a gema. («PEDRA CINCO IGUAL PEDRA DOIS» também é verdade.)
+
+**Por que é dedução, e o erro:**
+- **Verdade única** (o verificador): das **2.944** frases que a Troca monta no lintel com as palavras de dentro, **2** são verdade (as duas ordens da
+  mesma). A Casa só sabe o que tem nome: a laje (DOIS e CINCO); a porta e o resto não têm nome, e nenhum verbo além de IGUAL diz fato que ela conheça.
+- **A hipótese que cai: «uma pedra tem um nome só»** (o da frente, o da s2, o do plinto da s3): com ela, nenhuma frase serve («PEDRA DOIS IGUAL PEDRA
+  DOIS» não se monta: há um DOIS só nas casas; os números repetidos, UM e QUATRO, não nomeiam nada). Quem acha que a laje «abriu a porta» e escreve
+  «PEDRA DOIS ABRIR PORTA …» não acha verdade nenhuma (a porta não tem nome).
+- **Peças necessárias:** sem a base partida (o CINCO e o IGUAL), nenhuma verdade.
+- **A recusa:** «Tentar abrir» o nicho errado: o escuro; as quatro frases de dentro voltam ao começo; o portão, já aberto, continua aberto.
+- **A sorte:** **p1 = 2 em 2.944 (1 em 1.472)**; a verdade mais perto fica a 4 trocas; o testador que não lê, da frase mais barata para a mais cara,
+  **~22 h, 224 vezes o pensar** (~6 min). O elo fraco: quem sabe que a laje tem outro nome e não foi ver qual chuta entre cinco números (~3 min).
+- **A régua:** segredo · I 2 (a pedra tem um nome de cada lado; IGUAL entre os dois é verdade) · O 2 · M 1 · Inf 2 (o nome de trás só depois do
+  portão) · F 3 · **nota 10 → faixa 3**.
+- **Leitura:** as quatro frases ficam a 3 m ou mais umas das outras, cada uma com a sua lousa-painel (palavras juntas: nunca mira fina). A gema é
+  ciano, lapidada, pisca, sozinha no nicho lavrado (B12: nunca o cristal).
+
+
+---
+
+## 8. s8 · «Entulho» · porta-puzzle (Troca + Fogo): as trancas de pedra e o fogo pelo chão · `tools/verify_c4_entulho.mjs`
+
+> **21/12, PROJETO (nada no jogo).** A porta-puzzle da planta (Troca + Fogo; a abóbada caída; planta.md §4) e o **segredo** do mural da estrela que
+> caiu e da folha p39 (D3; §7). Prova: `node tools/verify_c4_entulho.mjs` (OK, ~0,1 s). Nada muda na planta. **Sem texto nenhum**: depois de três
+> salas de frase (s3, s6, s7), uma porta que é só fogo, madeira e pedra. O tipo não repete as s1 a s7 nem as do capítulo 1 com canaleta: lá o fogo
+> **escrevia** (acendia o desenho); aqui ele **tira** (queima as trancas), e o que decide por onde ele corre é o material das vigas, que a Troca muda.
+
+### 8.1 A ideia
+A abóbada da sala caiu pela metade. A metade oeste ainda está em cima, rachada, pousada em **escoras** de madeira; a leste caiu em dois **montes**
+(o do nordeste e o do sudeste), e um pedaço dela pende sobre o canto do sudeste, pousado em mais duas escoras. A **porta** da saída, na parede oeste,
+está trancada por **três trancas de pedra** atravessadas.
+
+No chão, as **canaletas** de óleo do cimbre (a linguagem do capítulo 1: as setas mostram para onde o óleo desce) saem da **boca do óleo**, uma lâmpada
+**fechada** no alto do monte do nordeste, e se repartem morro abaixo até a porta: cada ramo acaba na cuba do pé do suporte de uma tranca. Pelo
+caminho, **travessas** (vigas deitadas sobre a canaleta) e, ao lado das bifurcações, as **escoras** com o pé na cuba. Tranca, escora, travessa e a
+**cunha** baixa que segura o monte do sudeste contra a parede: **a mesma viga**, de madeira ou de pedra, num encaixe só (o colar «viga»). Dezessete
+vigas em dezessete encaixes: quatro de pedra (as três trancas e uma travessa alta, `b`), treze de madeira.
+
+**O fogo:** o dado de Fogo só acende o **braseiro aberto** ao pé da escada (que não está em canaleta nenhuma). A boca é fechada: o dado não a acende.
+**A Troca leva o fogo**: braseiro aceso com boca apagada, e a boca pega. O óleo corre num clarão: **toda viga de madeira por onde ele passa queima e
+some; a de pedra o para.** Escora queimada: a abóbada em cima dela cai. A ignição da boca é a tentativa: no fim, abóbada caída é a recusa; as três
+trancas queimadas, a porta abre e fica; sobrou tranca, a recusa.
+
+A sala pede três coisas que nada diz:
+1. **A tranca de pedra não queima, e não há encaixe vazio: ela só sai da porta trocada por madeira**, e a madeira que entra é a que o fogo leva. A
+   pedra vai para onde a madeira estava. **A pedra que não queima é a que guia o fogo.**
+2. **A escora ao lado do caminho do fogo tem de virar pedra, e a Troca a troca no mesmo quadro**: a abóbada nunca fica sem apoio. Cai «tirar a
+   escora derruba».
+3. **Um dique guarda duas escoras.** No caminho estão cinco escoras e há quatro pedras: as três do caminho viram pedra (E1, E2, E3) e a quarta vira o
+   **dique** da travessa do ramo do canto (`e`), que guarda E4, E5 e a cunha de uma vez. O dique que já existe (a travessa `b`, de pedra) está **alto
+   demais**: fecha o ramo do sul inteiro, a tranca de baixo junto. A pedra dele tem de descer.
+
+### 8.2 O lugar e as casas
+Coordenadas da sala (a origem no meio da parede sul; no mundo, x = 56 + x e y = −30 + z). Pé-direito 8. A **entrada** é a da parede sul em x 0, num
+**patamar** 2 m acima do chão (x −3 a 3, z 0 a −2,4; entra-se a −68), com uma escada colada à parede que desce para o norte (x −4,6 a −3); a
+**saída**, a porta da parede oeste em z −8, no chão (a −70; para a s9 pelo corredor de 6 m, que se entra pelo leste).
+- **O braseiro aberto F0** (x −5,6; z −4,4): ao pé da escada, longe de toda canaleta (2,5 m). O dado de Fogo o acende.
+- **A boca O** (x 5,6; z −13,6; a 2,2 m, no alto do monte do nordeste): a lâmpada fechada de onde sai o óleo.
+- **As canaletas** (uma árvore; nenhuma cruza outra): O → a; a → b e c; b → d e e; d → TS e E2; e → E4, E5 e K; c → f e g; f → TN e E1; g → h e
+  E3; h → TM.
+- **A porta** (o vão de z −8,9 a −7,1): TN (a de cima, 2 m), TM (1,3 m) e TS (a de baixo, 0,6 m), as cubas dos suportes em z −8,9, −8,0 e −7,1.
+
+| casa | o quê | onde (x, z) | no começo |
+|---|---|---|---|
+| a, b, c, d, e, f, g, h | travessas (vigas deitadas sobre a canaleta) | a (4,4; −12,2) · b (3,2; −8,8) · c (1; −12,8) · d (−1,4; −6,6) · e (4,6; −5,8) · f (−3; −12,4) · g (0,4; −10,2) · h (−3,6; −9,6) | **b de pedra**; as outras de madeira |
+| E1, E2, E3 | escoras da abóbada de pé | E1 (−3,2; −14,4) · E2 (−1,2; −4,6) · E3 (1,6; −9) | madeira |
+| E4, E5 | escoras do pedaço pendurado do sudeste | E4 (6,2; −7) · E5 (6,6; −4,6) | madeira |
+| K | a cunha do monte do sudeste (o segredo) | (6,8; −2,2) | madeira |
+| TN, TM, TS | as trancas da porta | na porta | **pedra** |
+
+Todas de **coisa**, colar «viga». **As de fogo:** F0 (aberto) e O (fechada), casas de **fogo** (a Troca troca o fogo de uma com a da outra). **O que
+não é casa:** as canaletas, os montes, a abóbada, a porta, a escada. Sem texto.
+
+### 8.3 A solução, em passos (pronta para o `PUZZLES.md`)
+1. Do patamar, siga as canaletas da boca até a porta e veja onde estão as escoras: três ao lado do caminho de cada tranca (E1 no ramo de cima, E3 no
+   do meio, E2 no de baixo) e duas no ramo do canto do sudeste (E4 e E5), que não leva a tranca nenhuma.
+2. Com a face **EM VEZ DE**, troque cada tranca de pedra por uma escora do caminho: **TN ↔ E1**, **TM ↔ E3**, **TS ↔ E2** (pela lousa-painel da
+   porta). As escoras viram pedra (a abóbada não cai: é no mesmo quadro); as trancas viram madeira.
+3. Troque a travessa alta, de pedra, pela travessa do ramo do canto: **b ↔ e**. Agora o fogo passa por b até a tranca de baixo, e o dique em e guarda
+   E4, E5 e a cunha.
+4. Acenda o **braseiro aberto** com o dado de Fogo. Com a face **EM VEZ DE**, troque o fogo dele com a **boca do óleo** (a lâmpada fechada no monte):
+   o óleo corre, as três trancas queimam, nenhuma escora, e a porta abre e fica.
+(4 trocas de viga, em qualquer ordem e qualquer par de pedra com madeira; depois o fogo.)
+
+### 8.4 Por que é dedução, e o erro (a recusa)
+- **Resposta única** (o verificador prova): das **2.380** maneiras de pôr as quatro pedras nas dezessete casas, **uma** abre a porta sem cair a
+  abóbada: pedra em e, E1, E2 e E3.
+- **As armadilhas, cada uma com o porquê no mundo** (nunca na tela):
+  - **acender logo:** o fogo corre pelo ramo de cima e do meio e queima E1 e E3 (a abóbada cai); o ramo do sul fica intacto atrás da travessa de
+    pedra. A 1ª corrida mostra a lei inteira (a madeira queima, a pedra para, a escora queimada derruba) e **não dá o segredo** (a cunha não queima);
+  - **«tirar a escora derruba»** (só diques, nenhuma escora tocada): nenhuma resposta;
+  - **«cada escora com a sua pedra»** (nenhum dique): nenhuma resposta (seriam cinco pedras);
+  - **o dique que já existe** (b): com ele no lugar, nenhuma resposta (a tranca de baixo fica atrás dele);
+  - **a tranca de pedra que queima**: não queima, e sem encaixe vazio só sai trocada.
+- **Cada peça é necessária:** sem a E5 (o canto com uma escora só), duas maneiras abririam (a E4 de pedra no lugar do dique): é a segunda escora que
+  obriga o dique. A cunha não queima na resposta (o dique a guarda): o segredo não sai de graça.
+- **A recusa:** a ignição é o julgamento. A corrida é um clarão (~1,5 s); enquanto ela dura, a Troca quica (a Casa está julgando). Escora queimada: o
+  pedaço da abóbada cai em poeira, **a Casa desfaz a corrida inteira** (a cunha e o monte voltam também), o escuro, as vigas e o óleo voltam ao
+  começo, o fogo do braseiro apaga, o jogador volta ao patamar (`ctx.recusa({ entrada: true })`). Sem queda e com tranca sobrando: a mesma recusa,
+  depois do fogo apagar. Não há «Tentar abrir»: a porta não julga, ela está trancada.
+- **Ninguém fica preso:** toda troca se desfaz com ela mesma; o braseiro se acende de novo; nenhuma grade fecha; a recusa volta ao começo.
+- **Quem pensa pela metade:** quem entende que as escoras do caminho viram pedra e chuta onde pôr a 4ª tem 14 maneiras (~9 min; cada corrida mostra
+  por onde o fogo foi, e quem olha acha o dique em duas ou três: o elo mais fraco); quem não troca escora, ou protege cada escora com a sua, fica
+  preso.
+
+### 8.5 O custo de testar à força (o verificador mede; T pensar estimado ~12 min)
+- **p1 = 1 em 2.380**; a montagem inteira ~74 s (4 trocas, o fogo, a troca dele com a boca, a corrida e o escuro).
+- **O testador que não pensa** (da montagem mais barata para a mais cara, sem repetir): **~34 h, 171 vezes o pensar**.
+- **A resposta física** (o fogo correndo à vista) é a do mundo (L2: «o fogo corre por onde corre»); ela mostra a rede, não o lugar das quatro pedras.
+
+### 8.6 Palavras
+**Nenhuma.** A sala não tem frase (`verify_c4_vocabulario.mjs`, quando existir: `{ sala: 's8 Entulho', mostra: [], exige: [] }`). O que se lê é a forma
+das coisas: madeira e pedra, a escora sob a abóbada, a canaleta com as setas (capítulo 1), a lâmpada fechada (s2).
+
+### 8.7 O que se vê de onde
+- **Do patamar (+2):** a sala inteira de cima, o lugar de ler o puzzle: as canaletas com as setas da boca até a porta, cada viga (a madeira e a pedra
+  bem diferentes), as escoras sob a abóbada rachada, o pedaço pendurado do sudeste, o monte do nordeste com a lâmpada fechada no alto, a porta com as
+  três trancas de pedra, o braseiro ao pé da escada.
+- **Do chão:** os montes escondem ramos (do pé da escada não se vê o ramo de cima atrás do monte; de perto da porta, o canto do sudeste); as trancas
+  pela lousa-painel da porta («Tocar a porta»).
+- **O segredo:** por cima do monte do sudeste aparece a ponta de um arco lavrado na parede leste: há alguma coisa atrás do entulho.
+
+### 8.8 O orçamento (planta §7)
+- **O segredo do mural da estrela que caiu (D3) e a folha p39** (§8.12): no nicho atrás do monte do sudeste.
+- Sem gema, furo, eco, pergunta nem Escrivão (**força 0**). O corredor 8 → 9 não tem nada (a s9 começa no arco sozinho).
+
+### 8.9 A ficha da régua
+- **Tipo:** sala de puzzle (porta-puzzle; Troca + Fogo).
+- **A ideia (I = 3):** cai «a tranca de pedra não sai» (sai trocada, e vira escora ou dique: a pedra que não queima guia o fogo); cai «tirar a escora
+  derruba» (a Troca troca no mesmo quadro); e o uso novo: um dique guarda duas escoras.
+- **Obviedade (O = 2):** (a) papel: não há; (b) toda peça como parece: não (as trancas são as que saem, as escoras as que se mexem, e o dique que existe
+  está errado); (c) regra escrita: não; (d) «qual combinação?»: em parte.
+- **Interação (M = 2)** (o material das vigas decide por onde o fogo corre; o fogo decide quais vigas somem; a Troca muda as duas coisas) ·
+  **Informação (Inf = 2)** (a rede inteira só se lê do patamar; do chão os montes escondem ramos).
+- **A sorte (L1):** N = 2.380, p1 = 1 em 2.380, c ~74 s; T ideal ~34 h (171 ×); o elo mais fraco ~9 min (quem já fez a parte difícil).
+- **L2:** a resposta física (o fogo corre, a abóbada cai, a porta abre); nada pisca, nada diz por quê. **L3:** a ignição; voltam as vigas e o óleo.
+- **T pensar:** ~12 min · **nota 12** (I 3 · O 2 · M 2 · Inf 2 · F 3) → **faixa 3**.
+
+### 8.10 Para os outros
+- **O motor (o mínimo):**
+  1. **A casa de fogo** (o «[depois]» do §M.2 e do §M.7): a sala declara F0 e O como casas de espécie `fogo` (a regra, `trocaRegra.js`, já as aceita:
+     fogo com fogo); `trocar` muda quem está aceso. A brasa em arco do §M.4 (o fogo passando de um ao outro) é aparência. A boca fechada não é alvo do
+     dado de Fogo (como a lanterna da s2). O dado de Fogo **só acende braseiro**: na viga, na canaleta e na boca, é um dado comum (como no capítulo 1).
+  2. **A Troca quica durante a corrida:** `Room.segurada()` verdadeiro para todas as casas enquanto o fogo corre (já existe em `troca.ts`).
+  3. Nada mais: a corrida, a queda e a porta são da sala.
+- **A sala (quem constrói):** a regra num módulo, `src/scene/entulhoFogo.js` (a árvore das canaletas e o fogo do verificador), que a sala e o
+  verificador importam. A corrida: a canaleta acesa (`makeFloorChannel`, cap. 1) e a viga de madeira queimando e sumindo (a calha da Ponte de Madeira).
+  O julgamento no fim da corrida (§8.4). O `estado()`: o material de cada encaixe e o fogo das duas casas de fogo. O `skip()`: a porta aberta. **A
+  volta:** a porta aberta fica; a cada entrada a Casa repõe o cimbre do começo (as vigas e o óleo), para o segredo continuar lá. As três trancas pela
+  lousa-painel da porta.
+- **Cenógrafo:** a madeira e a pedra **legíveis de longe** (é a informação inteira); as escoras com a cabeça na abóbada rachada (as do pedaço pendurado
+  também), a cunha **baixa**, enfiada sob o monte do sudeste (a queda dela não é a da abóbada: o monte escorrega para um vão do chão); as canaletas
+  com setas, em árvore, sem se cruzar; a lâmpada fechada no alto do monte; a ponta do arco do nicho aparecendo por cima do monte; da escada e do chão,
+  os montes escondendo parte da rede (o patamar é o lugar de ler). **O mural (D3, `HISTORIA.md` B12, no traço do Contador):** Contáveis olhando para
+  cima, uma estrela caindo sobre uma casa; a estrela é **uma lasca de cristal** encravada (a única cor do desenho), nunca na casa, sem raios, sem
+  chama; a casa **não aparece acesa**. A p39 ao lado (o texto já existe, `docs/ROTEIRO_CENAS_4-7.md` C4.3).
+- **Narrador:** o nome e a legenda da sala (abstratos), os autos; a p39 está escrita. **Sonoplasta:** o clarão do óleo, a madeira queimando, o pedaço da
+  abóbada caindo, o monte escorregando.
+
+### 8.11 O bloco SALA
+<!-- SALA:c4entulho -->
+```json
+{
+  "sala": "Entulho",
+  "planta": {"nivel": -70, "largura": 16, "comprimento": 16, "teto": 8},
+  "caixa": {"X0": -8, "X1": 8, "Z0": -16, "Z1": 0},
+  "mundo": {"origem": [56.0, -30.0], "nota": "x do mundo = 56 + x; y do mundo = -30 + z (planta_cap4.py: a sala 8 em x 48 a 64, y -46 a -30)", "entrada": {"parede": "S", "x": 0.0, "de": "a s7 (o corredor de 4 m na x 56 do mundo); entra-se a -68, num patamar 2 m acima do chão"}, "saida": {"parede": "W", "z": -8.0, "para": "a s9 (o corredor de 6 m na y -38 do mundo; entra-se nela pelo leste)"}},
+  "fisica4": {"speed": 10, "up": 0.1, "g": 14, "e": 0.35, "fr": 3},
+  "mao": 1.34,
+  "patamar": {"rect": [-3.0, -2.4, 3.0, 0.0], "y": 2.0, "escada": {"rect": [-4.6, -4.2, -3.0, -0.4], "o_que_e": "desce do patamar para o norte, colada à parede oeste do vão"}},
+  "abobada": {"de_pe": "a metade oeste da abóbada ainda está em cima, rachada, e pousa nas escoras E1, E2 e E3", "pendurada": "um pedaço dela pende sobre o canto sudeste e pousa nas escoras E4 e E5", "caida": "a metade leste caiu: o monte do nordeste (onde fica a boca do óleo) e o monte do sudeste (contra o nicho do mural)"},
+  "fogo": {
+    "F0": {"p": [-5.6, 0.6, -4.4], "o_que_e": "um braseiro aberto, ao pé da escada: o dado de Fogo o acende; não está em canaleta nenhuma"},
+    "O": {"p": [5.6, 2.2, -13.6], "o_que_e": "a boca do óleo: uma lâmpada FECHADA no alto do monte do nordeste, de onde saem as canaletas; o dado de Fogo não a acende (é fechada); a Troca põe fogo nela (com o do braseiro aberto)"}
+  },
+  "colar": "viga",
+  "casas": [
+    {"id": "a", "tipo": "travessa", "p": [4.4, -12.2], "o_que_e": "a viga deitada sobre a canaleta, ao pé do monte"},
+    {"id": "b", "tipo": "travessa", "p": [3.2, -8.8], "o_que_e": "travessa do ramo do sul"},
+    {"id": "c", "tipo": "travessa", "p": [1.0, -12.8], "o_que_e": "travessa do ramo do norte"},
+    {"id": "d", "tipo": "travessa", "p": [-1.4, -6.6], "o_que_e": "travessa antes da tranca de baixo"},
+    {"id": "e", "tipo": "travessa", "p": [4.6, -5.8], "o_que_e": "travessa do ramo do canto sudeste"},
+    {"id": "f", "tipo": "travessa", "p": [-3.0, -12.4], "o_que_e": "travessa antes da tranca de cima"},
+    {"id": "g", "tipo": "travessa", "p": [0.4, -10.2], "o_que_e": "travessa do meio"},
+    {"id": "h", "tipo": "travessa", "p": [-3.6, -9.6], "o_que_e": "travessa antes da tranca do meio"},
+    {"id": "E1", "tipo": "escora", "p": [-3.2, -14.4], "o_que_e": "escora da abóbada de pé, no norte"},
+    {"id": "E2", "tipo": "escora", "p": [-1.2, -4.6], "o_que_e": "escora da abóbada de pé, perto do patamar"},
+    {"id": "E3", "tipo": "escora", "p": [1.6, -9.0], "o_que_e": "escora da abóbada de pé, no meio"},
+    {"id": "E4", "tipo": "escora", "p": [6.2, -7.0], "o_que_e": "escora do pedaço pendurado do sudeste"},
+    {"id": "E5", "tipo": "escora", "p": [6.6, -4.6], "o_que_e": "a outra escora do pedaço pendurado"},
+    {"id": "K", "tipo": "cunha", "p": [6.8, -2.2], "o_que_e": "a cunha baixa que segura o monte do sudeste contra a parede (atrás dele, o nicho do mural)"},
+    {"id": "TN", "tipo": "tranca", "p": [-7.75, 2.0, -8.0], "cuba": [-7.5, -8.9], "o_que_e": "a tranca de cima da porta (o pé do suporte na cuba do norte)"},
+    {"id": "TM", "tipo": "tranca", "p": [-7.75, 1.3, -8.0], "cuba": [-7.5, -8.0], "o_que_e": "a tranca do meio (a cuba do meio)"},
+    {"id": "TS", "tipo": "tranca", "p": [-7.75, 0.6, -8.0], "cuba": [-7.5, -7.1], "o_que_e": "a tranca de baixo (a cuba do sul)"}
+  ],
+  "canaletas": [["O", "a"], ["a", "b"], ["a", "c"], ["b", "d"], ["b", "e"], ["d", "TS"], ["d", "E2"], ["e", "E4"], ["e", "E5"], ["e", "K"], ["c", "f"], ["c", "g"], ["f", "TN"], ["f", "E1"], ["g", "h"], ["g", "E3"], ["h", "TM"]],
+  "inicio": {"pedra": ["TN", "TM", "TS", "b"], "nota": "as três trancas e a travessa b (um dique alto demais: fecha o ramo do sul inteiro) são de pedra; as outras treze vigas, de madeira"},
+  "segredo": {"cunha": "K", "nicho": {"p": [7.95, 1.0, -1.6]}, "o_que_e": "o nicho do mural da estrela que caiu e a folha p39, atrás do monte do sudeste"},
+  "porta": {"z": -8.0, "vao": [-8.9, -7.1], "julgamento": "o fogo (a ignição da boca) é a tentativa: a corrida é um clarão (a rede inteira em ~1,5 s) e, enquanto ela dura, a Troca quica; no fim, se queimou escora, a abóbada cai e a Casa desfaz a corrida inteira (recusa automática; a cunha e o monte voltam também); senão, o que queimou fica (a cunha queimada abre o nicho, que não fecha mais) e, se as três trancas queimaram, a porta abre e fica; se sobrou alguma, recusa. Não há «Tentar abrir»: a porta não julga, ela está trancada"},
+  "custo": {"toque": 3, "andar": 6, "acender": 4, "corrida": 4, "recusa": 6, "pensar": 12, "pensar_segredo": 6}
+}
+```
+
+### 8.12 O segredo: o mural da estrela que caiu e a p39
+**A ideia.** O monte do sudeste está encostado na parede leste, segurado pela **cunha** (K), uma viga baixa no fim do ramo do canto, depois do dique.
+Por cima do monte aparece a ponta de um arco lavrado. Se a cunha queima, o monte escorrega para um vão do chão e abre o **nicho**: o mural e a folha.
+A cunha é a única viga que pode queimar sem castigo. Para o fogo chegar a ela, o caminho a → b → e tem de ser todo de madeira (nem o dique alto,
+nem o do canto) e as duas escoras do pedaço pendurado (E4 e E5) têm de ser de pedra; com quatro pedras, não sobra para as escoras do caminho: o ramo
+do norte se fecha inteiro (pedra na travessa c) e o do sul se fecha antes da escora E2 (pedra em d) ou a E2 vira pedra.
+
+**A solução, em passos (pronta para o `PUZZLES.md`):**
+1. Com a face **EM VEZ DE**: troque as trancas pelas escoras do canto e pela travessa do norte: **TN ↔ c**, **TM ↔ E4**, **TS ↔ E5**; e desça a pedra
+   da travessa alta para a de baixo: **b ↔ d**.
+2. Acenda o braseiro aberto e troque o fogo dele com a boca. O óleo corre por a, b e e e queima a **cunha**; o monte escorrega e o nicho abre (o
+   mural da estrela que caiu e a p39). As trancas não queimaram: a recusa vem, e **o nicho fica aberto**.
+(Também: pedra em c, E2, E4 e E5. Depois da porta aberta, quem volta encontra o cimbre do começo e faz o mesmo.)
+
+**Por que é dedução, e o erro:** das 2.380 maneiras, **2** queimam a cunha sem cair a abóbada (c, d, E4, E5 · c, E2, E4, E5); nenhuma delas abre a
+porta. **A cunha só conta numa corrida sem queda:** em 713 montagens ela queima junto com uma escora, e então a Casa desfaz a corrida inteira (o monte
+volta). Quem vê a cunha e só tira o dique: a E5 queima, a abóbada cai. **A sorte:** **p1 = 2 em 2.380 (1 em 1.190)**; a mais perto muda 4 pedras; o
+testador que não pensa **~32 h, 317 vezes o pensar** (~6 min). **A régua:** segredo · I 2 (a viga que pode queimar; o canto inteiro em pedra e o norte
+fechado) · O 2 · M 2 · Inf 2 · F 3 · **nota 11 → faixa 3**. **História:** força 0 para o Escrivão; o mural é pista da verdade do crime (B9, B12), e a
+p39 lê errado («o incêndio»): nenhum final empurrado.
+
 
 ---
 
