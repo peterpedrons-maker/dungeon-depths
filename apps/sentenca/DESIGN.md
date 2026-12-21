@@ -13268,6 +13268,108 @@ covinhas. Capturas em `scratchpad/c4s910/` (`t3_s9_*`, `t5_*`, `f_*`).
 a p38 em `herpages.ts`, os registros e a verga revistos, os nomes, as legendas e os autos, os outros pensamentos da cidade (narrador); o Contador e a
 história 1, o sino que badala na placa (cenas); a viagem do elevador até a Biblioteca (motor); os sons (sonoplasta); o Pedro andar.
 
+## 255. A arte das salas 9 e 10 do capítulo 4: a cela do templo de antes e a cidade nas paredes (cenógrafo, 21/12; só com `?cap4=1`)
+
+Pedido: dar arte à s9 e à s10 (graybox do §254) no padrão das s1 a s8, sem mudar solução, palavra, casa, ponto de casa nem o que se vê de onde, e
+SEM pesar (a pior vista da praça já dava ~210 chamadas). O que é só lugar foi para dois arquivos (`rooms/c4pedraArte.ts`, `artePedra` e a
+`pedraGasta`; `rooms/c4cidadeArte.ts`, `arteCidade`, `aguaCidade`, `cabineElevador`, `juntaAtlas`); nas salas, só Edits pequenos (as chamadas, a
+colisão do arco, o material do fundo do nicho, o ambiente da s9, o parapeito do balcão, a água, o sino, a cabine, as janelas, o eco que anda).
+
+**s9 «A Pedra Mais Velha».** A sala mais velha do templo, a primeira que a caverna engoliu. Do templo de antes sobrou a CELA: o chão de lajes
+gastas (lajes faltando, a borda leste roída um pouco além do arco), o pé das paredes norte e sul em fiadas que acabam em degrau (mais altas junto
+da rocha, rentes perto do arco; as pontas da parede do arco só nos cantos, 1,8 m livres de cada lado: passa-se em volta), três blocos caídos de
+través (longe do caminho patamar → arco e do caminho até a porta) e, de pé, só o ARCO, na forma mais velha: dois pilares de três blocos enormes
+um tico desencontrados, o cepo, e a VERGA de uma pedra só, rachada no meio e cedida 1 cm (o fuste passou a 0,64 m e o plinto a 0,9 m: a passagem
+entre os pilares tem 2,1 m; a colisão é só caixa na sala). A PEDRA é a mais gasta do jogo (`pedraGasta`): o alto em crista, as arestas em pé
+comidas em curva, uma lasca funda no canto de trás, o grão mole nas costas; tudo para dentro da caixa e a face da pergunta plana onde ela está.
+As paredes de rocha (norte, oeste, leste) ganharam as folhas de rocha da caverna, no lote da rocha das paredes (as folgas: o vão atrás da pedra, o
+nicho, o patamar e a entrada); a parede sul é a cantaria da sala de depois (o rodapé e a cornija a 6,2 m, longe da verga, dos registros e da
+lanterna). O NICHO do segredo tem moldura de cantaria (ombreiras, verga, soleira) e o fundo lavrado: a lei perdida e o desenho se leem na pedra lisa
+à luz da lâmpada (captura `s9b_lei`). O furo pinga: a mancha úmida no chão do caminho e a crosta e um cacho de cristal na boca do poço, e só ali
+(um cacho numa parede, visto do patamar, lia como um pontinho perdido: saiu). O desgaste: da entrada aos degraus, ao furo, ao arco e à pedra, e dos
+degraus à porta. Ambiente 1,5 → 1,7 (a rocha e o arco se leem; o foco continua a pedra acesa dentro do arco). Nada mudou nos registros, na
+verga, na lanterna, no braseiro, na lâmpada, nas casas nem nas lousas-painel.
+
+**s10 «Os Que Ficaram», a cidade nas paredes** (a direção do ROTEIRO, «A CIDADE DOS ECOS»). Os condenados talharam as casas na rocha do salão em
+andares de TERRAÇOS: a laje sobre mísulas, o parapeito baixo, portas e janelas com ombreira e verga de pedra lavrada, PANOS no lugar de folha,
+umas portas de tábua, ESCADAS DE MÃO de um terraço ao outro (chegam por um alçapão na laje de cima), a galeria do 3º andar que passa por cima da
+boca da rua e uma PONTE de tábuas atravessando a rua. As acesas são as `janelas` da sala, agora PORTAS acesas no fundo dos terraços (o eco de longe
+fica de pé na frente delas, como antes): a luz é PINTADA (o vão mais claro embaixo, onde está o fogo do cômodo; o halo na parede e a poça no
+terraço), respirando devagar como vela, cada uma no seu tempo; a maioria das portas é escura. A ESCADA DAS FACHADAS passa na frente de portas
+talhadas na parede norte (ao longo de L1 e L3) e na face sul da espinha (ao longo de L2 e L4: a soleira no degrau mais alto que a moldura cobre,
+para a verga nunca ficar na altura da cabeça); a cornija da espinha; a passagem do patamar leste com ombreira e verga; o BALCÃO com mísulas e
+a faixa vistas da praça. A RUA é um cânion de fachadas (portas no chão, duas acesas com o pano aberto e a poça de luz na rua); o CAIS tem o terraço
+sobre a água, os frades de pedra e as argolas de amarrar. As CASAS de baixo: a capa nas paredes, ombreira, verga e soleira gasta na porta, a
+prateleira com as bilhas, a esteira, a bilha d'água no canto, o pano de sombra numa trave por cima de um canto (a mesa fica à vista do balcão),
+e em H3, embaixo da cadeira vazia, os SAPATOS pequenos. O canto escondido ganhou o pote de brasa e o cobertor de quem esperou ali (longe da tampa e
+das duas casas de pontos). A MESA DE LANCE ganhou a borda (o dado não cai do tampo) e, no pé dela, um DADO DE PEDRA partido (o lance de antes). O
+SINO é um sino de verdade (o perfil torneado, a faixa da boca, a argola vazia do badalo; o metal velho da Casa, sem material novo), com base e
+capitel nos pilares. O muro do lema tem rodapé e capa; o BECO, as contagens a giz de quem se escondeu ali (riscos de cinco, nunca glifo), o cobertor
+e as bilhas. O ARCO DO RIO tem as aduelas e as ombreiras; o cristal no fecho e numa ombreira (por onde o líquido entra) e a crosta só no pé da
+queda e no fim do canal. A CABINE do elevador é a gaiola de ferro da Casa (a da viagem 3→4: cantoneiras, chapa de baixo, barras, cintas, os X, o
+teto com a forquilha e a roldana, as correntes subindo pelo poço). O chão gasto pelos caminhos de quem mora (do pé da escada à mesa e às casas,
+pelas pontes, até a rua e o cais).
+**A água** (`aguaCidade`, a mesma da s5 e da sala de teste): o canal em dois trechos que correm (do arco para o leste; para o sul pela rua, com a
+borda que acelera antes de cair), a queda do rio no canal, a queda do canal no cais (com o borrifo) e a água do cais saindo por baixo do portão;
+o líquido que brilha, verde-cobre, com o brilho das tochas perto. Sem espelho de verdade (como a s5), para não desenhar a sala duas vezes.
+**Os ecos:** quem atravessa a praça (do sino à porta de H2 e de volta) vai SEMPRE pela ponte: os ecos contornam a água acesa e nunca pisam nela
+(`textos.md` §10, força 0); o da mesa de lance ergue o braço para o furo e SOME no meio do gesto (o chamado; o laço recomeça).
+**O balcão:** o parapeito do balcão baixou de 1 m para 0,8 m (a colisão é a mesma): a câmera acaba em 40 m e, com o parapeito alto, o chão
+da praça ficava todo atrás dele. Agora, de pé no parapeito, vê-se a praça de ~28 a 40 m: o canal, o chão, os terraços dos dois lados.
+
+**O que não mudou (de propósito):** os blocos SALA e as regras (`pedraLeitura.js`, `cidadeNomes.js`), as casas de palavra e de fogo da s9 e os
+pontos delas, as lousas-painel, as casas de pontos, a tampa, os nomes nos tampos (nada em cima das mesas), os bancos e os ecos das casas, as
+`janelas` (o lugar dos 23 ecos de longe), o furo, a mesa de lance, as pontes, a escada das fachadas (só o parapeito do balcão), as luzes (as
+mesmas: uma fria real em cada sala, o resto fogo; a luz pintada não é luz). Os textos (`T(...)`, do narrador).
+
+**Desempenho** (`__mdd.perf()`, as mesmas vistas do §254; a MEDIANA de 8 quadros, porque a média de 5 pegava picos de ~150 chamadas/145 mil
+triângulos em quadros soltos; o «antes» medido de novo assim, com o código de antes; Chromium com SwiftShader, 1280 × 720):
+
+| vista | antes (chamadas · triângulos · q/s) | depois |
+|---|---|---|
+| s10, a praça olhando para o norte (a pior) | 211 · 45 mil · 18,8 | 219 · 59 mil · 17,5 |
+| s10, do balcão para a praça | 151 · 41 mil · 27,2 | 156 · 55 mil · 23,8 |
+| s10, o pé da escada | 101 · 14 mil · 25,3 | 106 · 25 mil · 22,3 |
+| s10, a mesa de lance · o arco do rio | 84 · 28 mil · 88 · 29 mil | 93 · 40 mil · 95 · 41 mil |
+| s10, a rua · o cais | 64 · 10 mil · 71 · 10 mil | 72 · 22 mil · 78 · 22 mil |
+| s10, dentro de H2 · o lema | 59 · 8 mil · 71 · 8 mil | 64 · 19 mil · 78 · 21 mil |
+| s9, o patamar · a porta | 125 · 18 mil · 117 · 15 mil | 135 · 34 mil · 125 · 29 mil |
+| s6, a laje | 152 · 25 mil | 157 · 37 mil |
+
+As chamadas sobem 5 a 10 por vista (+4% na pior). O que custou e o que se tirou: a pedra das fachadas, as casas, a cabine e a escada do cais
+num lote por material (a escada do cais antes era um 2º lote: −2); as caixas encostadas na parede sem a face de trás; as portas escuras altas só
+com a verga; as bilhas no mesmo desenho dos panos; os três tampos com os nomes e os três desenhos a giz num ATLAS só (`juntaAtlas`: −5; as
+contagens do beco entraram nele de graça); o sino sem material novo; a luz pintada, os halos e os panos, um desenho cada; nenhuma luz nova; a queda curta do arco
+sem fios nem espuma. Sobem: a água que corre (os dois trechos do canal, o cais, as duas quedas, o borrifo), o eco que anda, o cristal, o
+desgaste; na s9, as lajes da cela, o desgaste, a umidade e o cristal (a s9 aparece da praça pela porta do balcão). Os TRIÂNGULOS sobem ~11 mil em
+toda vista da s10 (a cidade inteira é um lote só e não se corta por vista: ~6 mil das fachadas, ~1,5 mil da cabine, o resto bilhas, cristal e
+água) e ~5 mil da s9. Os quadros por segundo no SwiftShader caem 7 a 15% (a água que corre é um shader caro por pixel; na rua o canal ocupa uma
+faixa longa). **Não medido:** `verify_desempenho` no Pixel emulado e um celular de verdade.
+
+**Conferido.** `tsc`; `npm run verificar` (sem `--tudo`): tudo certo; `verify_c4_pedramaisvelha` e `verify_c4_osqueficaram`: OK;
+`verify_colisao --cap3 --cap4`, inicial e `--resolvidas`: nenhum buraco (a arte toda tem caixa do dado; as peças altas, um obstáculo «com pé» que
+só barra quem bateria a cabeça; as bases do sino, cheias). Os lugares alcançáveis conferidos um a um com o `trace` da colisão (s9: a frente da
+pedra, as voltas do arco, o braseiro, a porta, os registros, o furo, e o vão depois do «sim»; s10: as casas H1 e H2 e as casas de pontos delas, o
+beco e a p37, a mesa, o sino, a placa, o Contador, a porta da s11, a escada inteira, a rua, a volta do altar, o elevador e o cais). No navegador
+(Chromium, `--use-gl=angle`): s9 resolvida pela ficha (o erro típico → a recusa; as 3 trocas → a porta sobe, o entulho cai; o fogo na lâmpada →
+a lei no nicho); s10 a conversa e a gema (NOME → o braço; o nome de P1 → apontam; o nome que falta → o mais velho vai ao canto; a tampa recusa o
+errado e abre com o certo; a gema `cidade` no caderno), com o giz escrito pelo motor e o jogador posto em cada casa. Capturas em
+`scratchpad/c4s910arte/` (`F1` a `F4` PC, `F5` a `F8` celular 844 × 390 com toque; `s9b_lei`; `antes_*` o graybox).
+
+**Achado, de antes da arte (para o Pedro e o enigmista decidirem; não mexi):** **H3 não se alcança andando**, e com ela o canto escondido e a
+tampa da gema 3. A porta de H3 (oeste, z −71,5) dá na fresta de 0,5 m entre a casa e o bloco cheio do patamar leste da escada (x 2,5 a 3,5, z −76
+a −70, até +9,5), que já tem um obstáculo (`rects` «a fresta entre o patamar leste e a parede de H3»). Conferido no código de antes (`git stash`,
+o mesmo `trace`): igual. O §254 resolveu a gema escrevendo o giz pelo motor, sem andar até lá. Proposta: a porta de H3 na parede SUL (z −67,5,
+virada para a praça, em x ~6), mudando o bloco SALA (`casas.H3.porta`) e o verificador; a prateleira que pus na parede sul por dentro sai para a
+leste. **E o motor:** a câmera acaba em 40 m (`CAM_FAR`, `scene.ts`): do balcão, o cânion da rua (o «momento 3» da planta, §5) fica além disso,
+no preto. Proposta: um `Room.camFar` (80 m na s10; a névoa já vai a 72), olhando o efeito no contorno e na névoa do pós-processo.
+
+**A porta de H3 (21/12, depois da arte):** o cenógrafo achou que H3 não se entrava andando: a porta, na parede oeste em z −71,5, dava na
+fresta cheia colada ao patamar leste da escada (de z −74 a −70). A porta foi para a ponta sul da mesma parede (z −68,8, que dá na praça entre o
+parapeito da faixa B e o canto da casa) e a parede da família trocou de lugar com ela (as casas de pontos em z −71,5 e −70,88, a da resposta para o
+lado da porta, como nas outras casas). Andado no navegador: da praça ao fundo de H3 e de H3 pela porta baixa ao canto escondido. A tabuinha de ELE no
+tampo ganhou caixa de colisão para o dado (era o único buraco do `verify_colisao` na s10). A regra, as casas de pontos e a solução não mudam.
+
 ## 256. Os caminhos de fogo, desenho novo (pedido do Pedro, 21/12: «os caminhos de fogo podem melhorar, da sala Capacete por exemplo»)
 
 Antes a canaleta era uma faixa escura pintada no chão e o fogo, uma chaminha só andando sobre uma tira laranja chapada. Agora um desenho só para

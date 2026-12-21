@@ -33,6 +33,7 @@ import { HER_PAGES } from '../../story/herpages';
 import type { Box, Ctx, Interactable, Rect, Room } from '../types';
 import { T } from '../../i18n';
 import { argola } from '../argola'; // (§245) a tampa que julga
+import { aguaCidade, arteCidade, cabineElevador, juntaAtlas } from './c4cidadeArte'; // (§255) a arte da cidade e a água que corre
 
 // ── A SALA (o verificador LÊ este bloco: JSON puro entre `const SALA = ` e `; // fim da SALA`; mude os dois juntos) ──
 // Coordenadas LOCAIS (as do projeto, docs/cap4/puzzles.md §10.2): x para o leste, z negativo para o norte, a origem no meio da borda sul do conjunto;
@@ -60,7 +61,7 @@ const SALA = {
   "casas": {
     "H1": {"rect": [-9.5, -61.0, -5.0, -55.0], "porta": [-5.0, -58.0], "mesa": [-7.5, -58.0], "parede": [-5.15, 1.5, -56.3], "ecos": ["P1", "Q1", "C1"], "p38": [-7.5, -58.0]},
     "H2": {"rect": [-9.5, -54.0, -5.0, -48.5], "porta": [-5.0, -51.0], "mesa": [-7.5, -51.2], "parede": [-5.15, 1.5, -49.4], "ecos": ["P2", "Q2", "C2"]},
-    "H3": {"rect": [4.0, -74.0, 9.5, -67.5], "porta": [4.0, -71.5], "mesa": [7.0, -70.8], "parede": [4.15, 1.5, -69.0], "ecos": ["P3", "Q3"], "vazia": "C3", "fundos": [8.5, -74.0], "ele": true}
+    "H3": {"rect": [4.0, -74.0, 9.5, -67.5], "porta": [4.0, -68.8], "mesa": [7.0, -70.8], "parede": [4.15, 1.5, -71.5], "ecos": ["P3", "Q3"], "vazia": "C3", "fundos": [8.5, -74.0], "ele": true}
   },
   "nomes": {"P1": [0, 1, 3, 4, 7], "Q1": [1, 2, 4, 5, 7], "C1": [1, 4, 7], "P2": [2, 3, 4, 5, 6, 8], "Q2": [0, 2, 4, 6, 7, 8], "C2": [2, 4, 6, 8], "P3": [0, 1, 2, 4, 6, 7], "Q3": [0, 2, 3, 5, 6, 7], "C3": [0, 2, 6, 7]},
   "familias": {
@@ -456,8 +457,10 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
   {
     const L1 = PECAS[1];
     for (let x = -8.5; x < ALCOVA.x0 - 1e-6; x += RUN) bloco(M.dressed, x, 0, ZA[1] - 0.15, x + RUN, L1.y(x + RUN / 2) + 1.0, ZA[1] + 0.15, false);
-    bloco(M.dressed, ALCOVA.x0, 0, ZA[1] - 0.15, 2.5, BAL_Y + 1.0, ZA[1] + 0.15, false);
-    bloco(M.dressed, 2.5, E2Y + 2.6, ZA[1] - 0.15, ALCOVA.x1, BAL_Y + 1.0, ZA[1] + 0.15, false);
+    // (§255: o parapeito do balcão com 0,8 m, não 1 m: a câmera acaba em 40 m e, com o parapeito alto, o chão da praça ficava todo atrás dele; a
+    // colisão continua a mesma, o jogador não passa)
+    bloco(M.dressed, ALCOVA.x0, 0, ZA[1] - 0.15, 2.5, BAL_Y + 0.8, ZA[1] + 0.15, false);
+    bloco(M.dressed, 2.5, E2Y + 2.6, ZA[1] - 0.15, ALCOVA.x1, BAL_Y + 0.8, ZA[1] + 0.15, false);
     rects.push([-8.5, ZA[1] - 0.15, 2.5, ZA[1] + 0.15]);
     rects.push([2.5, ZA[1] - 0.15, ALCOVA.x1, ZA[1] + 0.15, undefined, E2Y + 1.5]);
     // (o balcão: o peitoril do lado leste, sobre o patamar leste e o canto escondido)
@@ -495,23 +498,7 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
 
   // ══ O CANAL: entra pelo arco do rio (parede oeste), corre para o leste, desce a rua colado à parede oeste dela e cai 6 m no cais ══
   const aguaMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(corLiquido.corpo).multiplyScalar(0.55) });
-  const canalFundo = new THREE.MeshLambertMaterial({ color: 0x1a1d1a });
-  const agua = (x0: number, x1: number, z0: number, z1: number, y: number) => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), aguaMat);
-    m.rotation.x = -Math.PI / 2;
-    m.position.set((x0 + x1) / 2, y, (z0 + z1) / 2);
-    m.userData.noCollide = true;
-    B.add(m);
-  };
-  const vala = (x0: number, x1: number, z0: number, z1: number) => {
-    agua(x0, x1, z0, z1, CANAL_Y);
-    const f = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), canalFundo);
-    f.rotation.x = -Math.PI / 2;
-    f.position.set((x0 + x1) / 2, -0.55, (z0 + z1) / 2);
-    B.add(f);
-  };
-  vala(X0 - 0.2, CN1, CW0, CW1); // (desde o pé da queda do arco)
-  vala(CN0, CN1, CW1, RU[3]);
+  // (§255: a água que corre no canal, as quedas e o cais são da arte, `aguaCidade`, depois do lote; aqui fica o leito)
   // as bordas do canal (a pedra lavrada, rente) e a queda no cais
   for (const [x0, z0, x1, z1] of [
     [X0, CW0 - 0.12, CN1, CW0],
@@ -532,11 +519,6 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
     boxes.push({ min: V(x0, -0.6, z0), max: V(x1, 0.06, z1) });
   }
   {
-    const q = new THREE.Mesh(new THREE.PlaneGeometry(CANAL_W, -YC + CANAL_Y), new THREE.MeshBasicMaterial({ color: new THREE.Color(corLiquido.claro).multiplyScalar(0.5) }));
-    q.position.set(-0.5, (YC + CANAL_Y) / 2, RU[3] + 0.02);
-    q.userData.noCollide = true;
-    kit.group.add(q);
-    agua(CA[0], POCA_X1, CA[1], CA[3] + 1.4, YC + 0.3);
     B.stone(0.2, 0.4, CA[3] - CA[1], M.collar, POCA_X1, YC + 0.2, (CA[1] + CA[3]) / 2);
     boxes.push({ min: V(POCA_X1 - 0.1, YC, CA[1]), max: V(POCA_X1 + 0.1, YC + 0.4, CA[3]) });
   }
@@ -566,18 +548,13 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
     tt.position.set((X0 + ARCO_RIO.x0) / 2, ARCO_RIO.h + 0.15, zc);
     tt.userData.noPlan = true;
     kit.group.add(tt);
-    const rio = new THREE.Mesh(new THREE.PlaneGeometry(X0 - ARCO_RIO.x0 - 0.1, ARCO_RIO.z1 - ARCO_RIO.z0), aguaMat);
+    // (§255: o rio do túnel na largura do canal, que é por onde ele cai)
+    const rio = new THREE.Mesh(new THREE.PlaneGeometry(X0 - ARCO_RIO.x0 - 0.1, CW1 - CW0), aguaMat);
     rio.rotation.x = -Math.PI / 2;
-    rio.position.set((X0 - 0.1 + ARCO_RIO.x0) / 2, ARCO_RIO.rio, zc);
+    rio.position.set((X0 - 0.1 + ARCO_RIO.x0) / 2, ARCO_RIO.rio, (CW0 + CW1) / 2);
     rio.userData.noPlan = true;
     rio.userData.noCollide = true;
     kit.group.add(rio);
-    const cai = new THREE.Mesh(new THREE.PlaneGeometry(CANAL_W, ARCO_RIO.rio - CANAL_Y), new THREE.MeshBasicMaterial({ color: new THREE.Color(corLiquido.claro).multiplyScalar(0.5) }));
-    cai.position.set(X0 - 0.1, (ARCO_RIO.rio + CANAL_Y) / 2, -64);
-    cai.rotation.y = Math.PI / 2;
-    cai.userData.noPlan = true;
-    cai.userData.noCollide = true;
-    kit.group.add(cai);
     // (o degrau de rocha de onde o rio cai, embaixo da água de cima)
     const deg = new THREE.Mesh(new THREE.BoxGeometry(X0 - ARCO_RIO.x0, ARCO_RIO.rio + 0.6, ARCO_RIO.z1 - ARCO_RIO.z0), M.rock);
     deg.position.set((X0 - 0.12 + ARCO_RIO.x0) / 2 - 0.01, (ARCO_RIO.rio - 0.6) / 2 - 0.01, zc);
@@ -613,7 +590,8 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
     casaParede(x0, z1 - 2 * PW, x1 + PW, z1);
     casaParede(x1 - PW, z0, x1 + PW, z1, { at: h.porta[1], w: 1.2 });
   }
-  // H3 (a parede leste é a da praça; a porta para o oeste; a porta baixa dos fundos, para o canto escondido)
+  // H3 (a parede oeste é a da praça; a porta para o oeste, na ponta sul dela, a única que dá na praça: o resto da parede encosta no patamar leste da
+  // escada; a porta baixa dos fundos, para o canto escondido)
   {
     const [x0, z0, x1, z1] = H3.rect;
     casaParede(x0 - PW, z0, x1, z0 + 2 * PW, { at: H3.fundos[0], w: 0.9, h: 1.9 });
@@ -622,6 +600,7 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
   }
   // as mesas da família (com os nomes no tampo) e os bancos
   const MESA = { w: 1.7, d: 1.0, h: 0.74 };
+  const planos: THREE.Mesh[] = []; // (os planos pintados: o atlas, no fim)
   const tampo = (mx: number, mz: number, nomes: (readonly number[] | null)[]) => {
     bloco(M.dressed, mx - MESA.w / 2 + 0.1, 0, mz - MESA.d / 2 + 0.1, mx + MESA.w / 2 - 0.1, MESA.h - 0.08, mz + MESA.d / 2 - 0.1, 'cheio');
     const m = new THREE.Mesh(blocoGeo(MESA.w, 0.08, MESA.d, 10201 + Math.round(mz)), M.stone);
@@ -635,7 +614,7 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
     n.rotation.x = -Math.PI / 2;
     n.position.set(mx, MESA.h + 0.003, mz);
     n.userData.noCollide = true;
-    kit.group.add(n);
+    planos.push(n); // (§255: no atlas, com os desenhos a giz: um desenho só)
   };
   const NM = SALA.nomes as Record<string, number[]>;
   tampo(H1.mesa[0], H1.mesa[1], [NM.P1, NM.C1, NM.Q1]);
@@ -650,6 +629,7 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
     const tab = new THREE.Mesh(blocoGeo(0.34, 0.3, 0.06, 10301), M.collar);
     tab.position.set(tx, MESA.h + 0.15, tz);
     B.add(tab);
+    boxes.push({ min: V(tx - 0.17, MESA.h, tz - 0.03), max: V(tx + 0.17, MESA.h + 0.3, tz + 0.03) }); // (o dado bate nela)
     kit.inscribe({ words: ['ele'], x: tx, y: MESA.h + 0.16, z: tz + 0.032, nx: 0, nz: 1, size: 0.18, age: 0.25, seed: 10303 });
     const mao = new THREE.Mesh(
       new THREE.PlaneGeometry(0.26, 0.26),
@@ -669,7 +649,7 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
     mao.rotation.x = -Math.PI / 2;
     mao.position.set(mx + 0.05, MESA.h + 0.009, mz + 0.3);
     mao.userData.noCollide = true;
-    kit.group.add(mao);
+    planos.push(mao);
   }
   // os bancos (os mais velhos de frente um para o outro; a criança no lado sul; em H3, a cadeira vazia)
   const banco = (x: number, z: number) => bloco(M.wood, x - 0.22, 0, z - 0.22, x + 0.22, 0.44, z + 0.22);
@@ -716,7 +696,7 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
   };
   // a parede da família: a casa de escrever no ponto do projeto; a da resposta ao lado, para o lado da porta (em H1, para o sul)
   const parede: Record<string, { escreve: CasaP; resposta: CasaP }> = {};
-  for (const [k, h, nx, dz] of [['H1', H1, -1, 0.62], ['H2', H2, -1, -0.62], ['H3', H3, 1, -0.62]] as const) {
+  for (const [k, h, nx, dz] of [['H1', H1, -1, 0.62], ['H2', H2, -1, -0.62], ['H3', H3, 1, 0.62]] as const) {
     const [px, py, pz] = h.parede;
     const wx = nx < 0 ? h.rect[2] - PW : h.rect[0] + PW;
     parede[k] = { escreve: mkCasa(wx, py, pz, nx, 0), resposta: mkCasa(wx, py, pz + dz, nx, 0) };
@@ -734,9 +714,7 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
     const [sx, sz] = SALA.sino.p;
     for (const dx of [-0.9, 0.9]) bloco(M.dressed, sx + dx - 0.2, 0, sz - 0.2, sx + dx + 0.2, 3.6, sz + 0.2);
     bloco(M.dressed, sx - 1.2, 3.6, sz - 0.25, sx + 1.2, 3.95, sz + 0.25, false);
-    const sino = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.6, 0.95, 14, 1, true), new THREE.MeshLambertMaterial({ color: 0x6a5a3a, side: THREE.DoubleSide }));
-    sino.position.set(sx, 3.6 - 0.55, sz);
-    B.add(sino);
+    // (§255: o bronze do sino, a coroa e a argola do badalo que não está, as bases e os capitéis: a arte)
     B.stone(0.6, 0.12, 0.6, M.iron, sx, 3.55, sz);
     boxes.push({ min: V(sx - 0.6, 2.55, sz - 0.6), max: V(sx + 0.6, 3.6, sz + 0.6) });
     const pp = SALA.placa_parede.p;
@@ -778,7 +756,7 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
     cont.position.set(X1 - 0.07, cp[1], cp[2]);
     cont.rotation.y = -Math.PI / 2;
     cont.userData.noCollide = true;
-    kit.group.add(cont);
+    planos.push(cont);
     // o muro do lema (virado para o norte) e o beco atrás dele
     const [[mx0, mz], [mx1]] = SALA.lema.muro;
     bloco(M.collar, mx0, 0, mz - 0.17, mx1, SALA.lema.altura, mz + 0.17);
@@ -809,7 +787,7 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
     fig.position.set(lx, 1.3, mz - 0.18);
     fig.rotation.y = Math.PI;
     fig.userData.noCollide = true;
-    kit.group.add(fig);
+    planos.push(fig);
   }
   // o POÇO DO ELEVADOR (na rua, lado leste; a porta para o oeste): o poço, a cabine parada e o portão fechado. A viagem é do motor, depois
   {
@@ -821,14 +799,7 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
     // a cabine (a caixa de madeira e ferro, a lâmpada dentro)
     const cx = (ex0 + ex1) / 2 + 0.1;
     const cz = (ez0 + ez1) / 2;
-    B.stone(2.4, 0.15, 2.4, M.wood, cx, 0.075, cz);
-    B.stone(2.4, 0.12, 2.4, M.wood, cx, 2.6, cz);
-    for (const [dx, dz] of [[-1.15, -1.15], [1.15, -1.15], [-1.15, 1.15], [1.15, 1.15]]) B.stone(0.1, 2.5, 0.1, M.iron, cx + dx, 1.35, cz + dz);
-    B.stone(0.06, 2.5, 2.4, M.wood, cx + 1.17, 1.35, cz);
-    B.stone(0.06, 0.06, 0.06, M.iron, cx, 5.5, cz);
-    const corr = new THREE.Mesh(new THREE.BoxGeometry(0.05, HR - 2.7, 0.05), M.chain);
-    corr.position.set(cx, 2.7 + (HR - 2.7) / 2, cz);
-    B.add(corr);
+    cabineElevador(B, M, cx, cz, HR); // (§255: a gaiola de ferro da Casa, a mesma da viagem 3→4)
     kit.light(cx, 2.2, cz, 0xffa050, 6).range = 3.5;
     // o portão de grade (fechado)
     for (let z = ez0 + 0.4; z < ez1 - 0.35; z += 0.16) B.stone(0.04, 2.9, 0.04, M.iron, ex0 + 0.15, 1.45, z);
@@ -886,28 +857,54 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
     for (const z of [-40, -33, -26, -20]) janelas.push([RU[2] - 0.02, y, z, -1, 0]);
   }
   janelas.push([RU[0] + 0.02, YC + 3.2, -2.5, 1, 0], [RU[0] + 0.02, YC + 3.2, -6.5, 1, 0]); // (o cais: na parede oeste; a leste desce a escada)
-  {
-    const geos: THREE.BufferGeometry[] = [];
-    let s = 101;
-    const rnd = () => ((s = (s * 16807) % 2147483647) & 0xffff) / 0x10000;
-    const cols: number[] = [];
-    for (const [x, y, z, nx, nz] of janelas) {
-      const g = new THREE.PlaneGeometry(0.8, 1.2);
-      g.rotateY(Math.atan2(nx, nz));
-      g.translate(x, y, z);
-      geos.push(g);
-      const k = rnd() < 0.25 ? 0.18 : 0.6 + rnd() * 0.4; // (umas apagadas)
-      for (let i = 0; i < 4; i++) cols.push(k, k * 0.72, k * 0.42);
-      // o peitoril da janela (onde o eco de longe fica)
-      B.stone(Math.abs(nz) > 0.5 ? 1.0 : 0.4, 0.1, Math.abs(nx) > 0.5 ? 1.0 : 0.4, M.dressed, x + nx * 0.2, y - 0.65, z + nz * 0.2);
-    }
-    const merged = mergeGeometriesSimples(geos);
-    merged.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
-    const m = new THREE.Mesh(merged, new THREE.MeshBasicMaterial({ vertexColors: true, color: 0xffb070 }));
-    m.userData.noCollide = true;
-    m.userData.noPlan = true;
-    kit.group.add(m);
-  }
+  // (§255) A ARTE DA CIDADE (c4cidadeArte.ts): as fachadas em terraços (as acesas são estas `janelas`, agora portas acesas no fundo dos terraços, e
+  // o eco de longe fica de pé na frente delas), a escada das fachadas, a rua, o cais, as casas de baixo, a mesa de lance, o sino, o lema, o beco,
+  // o arco do rio, o chão gasto e o cristal
+  arteCidade({
+    kit,
+    B,
+    M,
+    boxes,
+    rects,
+    X0,
+    X1,
+    Z0,
+    PR,
+    RU,
+    CA,
+    YC,
+    HP,
+    HR,
+    HC,
+    janelas,
+    pecas: PECAS,
+    espinha: ZA[1] + 0.15,
+    balcao: { x0: ALCOVA.x0, x1: ALCOVA.x1, z0: ZA[0], z1: ZA[1], y: BAL_Y },
+    casas: { H1, H2, H3 },
+    assento: ASSENTO,
+    alt: ALT,
+    pw: PW,
+    esconderijo: { rect: ES.rect, tampa: ES.tampa.p },
+    sino: SALA.sino.p,
+    mesa: SALA.mesa_lance,
+    lema: SALA.lema,
+    elevador: SALA.elevador.rect,
+    arcoRio: { z0: ARCO_RIO.z0, z1: ARCO_RIO.z1, h: ARCO_RIO.h },
+    canal: { CW0, CW1, CN0, CN1 },
+    pontes: { ew: PONTE_EW, ns: PONTE_NS, rua: PONTE_RUA },
+    escCais: ESC_CAIS,
+    pocaX1: POCA_X1,
+    porta11: SALA.mundo.saida.z,
+    contador: SALA.contador.p,
+    placa: SALA.placa_parede.p,
+    longe: [
+      ...Object.values(parede).flatMap((p) => [p.escreve, p.resposta].map((c) => [c.c.x, c.c.y, c.c.z, 1.5] as [number, number, number, number])),
+      ...tampaCasas.map((c) => [c.c.x, c.c.y, c.c.z, 1.5] as [number, number, number, number]),
+      [SALA.lema.muro[1][0] - 1.0, 2.2, SALA.lema.muro[0][1], 2.0],
+      [SALA.contador.p[0], SALA.contador.p[1], SALA.contador.p[2], 2.0],
+    ],
+    planos,
+  });
 
   // ══ OS ECOS ══
   // os de perto (12): os oito das três casas, sentados à mesa da família; os dois de pé em volta da mesa de lance (olham para cima, esperam o lance);
@@ -937,10 +934,46 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
       poeEco(k, a.x, a.z, a.yaw, [[0, sentado], [0.45, escreve], [0.75, sentado]], 8 + (k.charCodeAt(1) % 3), {}, casa);
     }
   const olhaCima: EcoPose = { lean: -0.12, head: -0.55, armR: [0.1, 0.1, 0.2], armL: [0.1, 0.1, 0.2] };
-  poeEco('M1', ML.p[0] - 1.6, ML.p[1] + 0.3, Math.PI / 2, [[0, olhaCima], [0.5, { ...olhaCima, head: -0.4, headYaw: 0.2 }]], 9);
+  // (§255: o CHAMADO: o da mesa de lance ergue o braço para o furo e some no meio do gesto; o laço recomeça)
+  poeEco('M1', ML.p[0] - 1.6, ML.p[1] + 0.3, Math.PI / 2, [[0, olhaCima], [0.35, { ...olhaCima, head: -0.4, headYaw: 0.2 }], [0.62, { ...olhaCima, head: -0.55, armR: [2.3, 0.15, 0.3] }]], 16, { fade: [0.06, 0.66] });
   poeEco('M2', ML.p[0] + 1.6, ML.p[1] - 0.4, -Math.PI / 2, [[0, olhaCima], [0.6, { ...olhaCima, head: -0.6, headYaw: -0.15 }]], 10);
   poeEco('K1', 1.5, -58.0, -Math.PI / 2, [[0, { crouch: 1, lean: 0.4, head: 0.5, armR: [0.8, 0.1, 0.3] }], [0.5, { crouch: 1, lean: 0.5, head: 0.6, armR: [1.0, 0.1, 0.2] }]], 7);
   poeEco('S1', SALA.sino.p[0] - 0.4, SALA.sino.p[1] + 1.2, Math.PI, [[0, { lean: 0.05, head: -0.3, armR: [2.4, 0.1, 0.2] }], [0.5, { lean: 0.05, head: -0.35, armR: [2.6, 0.1, 0.1] }]], 9);
+  // (§255) QUEM ATRAVESSA A PRAÇA: do sino à porta de H2 e de volta, sempre pela PONTE (os ecos contornam a água acesa e nunca pisam nela,
+  // docs/cap4/textos.md §10); para um pouco na porta e no começo
+  {
+    const rota = [V(4.3, 0, -54.6), V(1.2, 0, -52.25), V(-1.9, 0, -52.25), V(-4.2, 0, -51.2)];
+    poeEco('A1', rota[0].x, rota[0].z, -Math.PI / 2, [[0, { lean: 0.05, head: 0.2 }]], 1);
+    const pe = perto[perto.length - 1];
+    const anda = ecoWalker({ step: 0.36 });
+    const L = rota.reduce((a, p, i) => (i ? a + p.distanceTo(rota[i - 1]) : 0), 0);
+    const VEL = 0.7;
+    const PARA = 3.0;
+    const ida = L / VEL;
+    const naRota = (d: number) => {
+      for (let i = 1; i < rota.length; i++) {
+        const l = rota[i].distanceTo(rota[i - 1]);
+        if (d <= l || i === rota.length - 1) return { p: rota[i - 1].clone().lerp(rota[i], Math.min(1, d / l)), yaw: Math.atan2(rota[i].x - rota[i - 1].x, rota[i].z - rota[i - 1].z) };
+        d -= l;
+      }
+      return { p: rota[0].clone(), yaw: 0 };
+    };
+    upd.push((dt, t) => {
+      const q = pe.fig.points.position;
+      if (Math.hypot(ctx.player.pos.x - q.x, ctx.player.pos.z - q.z) > 26) return;
+      const u = t % (2 * (ida + PARA));
+      const volta = u >= ida + PARA;
+      const d = u < ida ? u * VEL : u < ida + PARA ? L : u < 2 * ida + PARA ? L - (u - ida - PARA) * VEL : 0;
+      const parado = (u >= ida && u < ida + PARA) || u >= 2 * ida + PARA;
+      const { p, yaw } = naRota(d);
+      const ry = volta ? yaw + Math.PI : yaw;
+      anda.update(p.x, p.z, ry, dt);
+      const base: EcoPose = parado ? { lean: 0.05, head: 0.3 } : { lean: 0.08, head: 0.12 };
+      pe.fig.gesto([[0, parado ? base : anda.pose(base)]], 1, true);
+      q.set(p.x, 0, p.z);
+      pe.fig.points.rotation.y = ry;
+    });
+  }
   // os de longe (23): nas janelas, parados, num desenho só
   const longe = (() => {
     const posL: number[] = [];
@@ -990,8 +1023,25 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
   kit.torch(-8.6, W1Y + 2.4, ZA[0] + 0.05, 0, 1, 3.3); // (os terraços: o patamar de cima)
   kit.light(8.6, 1.4, -75.0, 0xff9a4a, 5).range = 3; // (o canto escondido: uma brasa num canto)
 
+  // a escada do cais (do lado leste da rua, descendo para o sul até o cais; §255: no mesmo lote do resto, um desenho por material)
+  {
+    const n = ESC_N;
+    const pz = (ESC_CAIS.z1 - ESC_CAIS.z0) / n;
+    for (let k = 0; k < n; k++) {
+      const za = ESC_CAIS.z0 + k * pz;
+      const top = -(k + 1) * (-YC / n);
+      B.stone(ESC_CAIS.x1 - ESC_CAIS.x0, top - YC, pz + 0.02, M.dressed, (ESC_CAIS.x0 + ESC_CAIS.x1) / 2, (top + YC) / 2, za + pz / 2);
+      boxes.push({ min: V(ESC_CAIS.x0, YC, za), max: V(ESC_CAIS.x1, top, za + pz) });
+    }
+    bloco(M.collar, ESC_CAIS.x0 - 0.15, YC, ESC_CAIS.z0, ESC_CAIS.x0, 0.9, ESC_CAIS.z1, false);
+    rects.push([ESC_CAIS.x0 - 0.15, ESC_CAIS.z0, ESC_CAIS.x0, ESC_CAIS.z1]);
+  }
+  juntaAtlas(B, planos);
   B.flush(kit);
   kit.bake();
+  // (§255) a água que corre (a mesma da s5): o canal nos dois trechos, a queda do rio no canal, a queda do canal no cais e o cais
+  const aguas = aguaCidade({ kit, X0, canal: { CW0, CW1, CN0, CN1, y: CANAL_Y }, arcoZ: (CW0 + CW1) / 2, rioY: ARCO_RIO.rio, RU3: RU[3], CA, YC, pocaX1: POCA_X1, chamas: kit.emitters });
+  upd.push(() => aguas.update());
 
   // ══ A CONVERSA PELO GIZ (por casa: cidadeNomes.js) e o mais velho que vai ao canto ══
   interface Conversa {
@@ -1116,7 +1166,7 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
             cv.ft = 0;
             if (!pensouBraco && ctx.here()) {
               pensouBraco = true;
-              ctx.say([{ who: 'thought', text: T('Respondeu com o braço.', 'It answered with its arm.', 'Me contestó con el brazo.') }], { block: false }); // (o roteiro, C4.5)
+              ctx.say([{ who: 'thought', text: T('Responderam com o braço.', 'They answered with their arms.', 'Contestaron con el brazo.') }], { block: false }); // (o roteiro, C4.5, no plural: vem depois de a casa inteira responder; docs/cap4/textos.md §14)
             }
             break;
           }
@@ -1213,7 +1263,7 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
     if (pensouCidade || !ctx.here()) return;
     if (ctx.player.pos.y > BAL_Y + 1 && ctx.player.pos.z > Z0 + 1.2) {
       pensouCidade = true;
-      ctx.say([{ who: 'thought', text: T('Uma cidade inteira, sem um barulho.', 'A whole town, and not a sound.', 'Una ciudad entera, sin un ruido.') }], { block: false });
+      ctx.say([{ who: 'thought', text: T('Uma cidade inteira, e ninguém fala.', "A whole town, and nobody's talking.", 'Una ciudad entera, y nadie habla.') }], { block: false }); // (narrador, docs/cap4/textos.md §14: a água do canal se ouve; a voz, não)
     }
   });
 
@@ -1244,26 +1294,12 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
     }
     return 0;
   };
-  // a escada do cais (do lado leste da rua, descendo para o sul até o cais)
-  {
-    const n = ESC_N;
-    const pz = (ESC_CAIS.z1 - ESC_CAIS.z0) / n;
-    for (let k = 0; k < n; k++) {
-      const za = ESC_CAIS.z0 + k * pz;
-      const top = -(k + 1) * (-YC / n);
-      B.stone(ESC_CAIS.x1 - ESC_CAIS.x0, top - YC, pz + 0.02, M.dressed, (ESC_CAIS.x0 + ESC_CAIS.x1) / 2, (top + YC) / 2, za + pz / 2);
-      boxes.push({ min: V(ESC_CAIS.x0, YC, za), max: V(ESC_CAIS.x1, top, za + pz) });
-    }
-    bloco(M.collar, ESC_CAIS.x0 - 0.15, YC, ESC_CAIS.z0, ESC_CAIS.x0, 0.9, ESC_CAIS.z1, false);
-    rects.push([ESC_CAIS.x0 - 0.15, ESC_CAIS.z0, ESC_CAIS.x0, ESC_CAIS.z1]);
-    B.flush(kit);
-  }
 
   return {
     chapter: 4,
     eco: true, // (sem `troca`: nenhuma casa da Troca na cidade; o dado da face 4 é um dado comum aqui)
     name: 'Os Que Ficaram', // i18n-ok (a chave da sala: a tela traduz com roomTitle)
-    subtitle: T('Ainda moram aqui.', 'They still live here.', 'Todavía viven aquí.'), // (provisória, do construtor: só o lugar; a de verdade é do narrador)
+    subtitle: T('Tem luz nas janelas.', 'There are lights in the windows.', 'Hay luz en las ventanas.'), // (narrador, docs/cap4/textos.md §14: o que se vê do balcão; o som fica para o pensamento)
     theme: 'troca',
     group: kit.group,
     surfaces: kit.surfaces,
@@ -1336,23 +1372,4 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
     bonus: () => gemaAberta || nicho.taken,
     dispose() {},
   };
-}
-
-// (as janelas: as geometrias juntas, sem o utilitário do three, num índice só)
-function mergeGeometriesSimples(geos: THREE.BufferGeometry[]) {
-  const pos: number[] = [];
-  const idx: number[] = [];
-  let base = 0;
-  for (const g of geos) {
-    const p = g.attributes.position as THREE.BufferAttribute;
-    for (let i = 0; i < p.count; i++) pos.push(p.getX(i), p.getY(i), p.getZ(i));
-    const ix = g.index!;
-    for (let i = 0; i < ix.count; i++) idx.push(base + ix.getX(i));
-    base += p.count;
-    g.dispose();
-  }
-  const out = new THREE.BufferGeometry();
-  out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  out.setIndex(idx);
-  return out;
 }

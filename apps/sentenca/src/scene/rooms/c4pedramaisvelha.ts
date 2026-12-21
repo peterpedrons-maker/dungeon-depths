@@ -31,6 +31,7 @@ import { HER_PAGES } from '../../story/herpages';
 import type { Box, Casa, Ctx, Interactable, Painel, PainelAlvo, Rect, Room } from '../types';
 import { T } from '../../i18n';
 import { argolaNaPorta } from '../argola'; // (§245) a porta que julga
+import { artePedra, pedraGasta } from './c4pedraArte'; // (§255) a arte: a ruína da cela, o arco, a rocha
 
 // ── A SALA (o verificador LÊ este bloco: JSON puro entre `const SALA = ` e `; // fim da SALA`; mude os dois juntos) ──
 // Coordenadas LOCAIS (as do projeto, docs/cap4/puzzles.md §9.2): x para o leste, z negativo para o norte, a origem no meio da parede sul; no mundo,
@@ -143,7 +144,7 @@ export function buildC4PedraMaisVelha(ctx: Ctx): Room {
   // o oeste, com o NICHO no fim do vão (atrás da pedra)
   solido(B, M.rock, boxes, rects, X0 - 0.85, 0, Z0, X0, H, NICHO.z0);
   solido(B, M.rock, boxes, rects, X0 - 0.85, 0, NICHO.z1, X0, H, Z1 + 0.6);
-  solido(B, M.rock, boxes, rects, X0 - 0.85, 0, NICHO.z0, X0 - NICHO.prof, H, NICHO.z1);
+  solido(B, M.dressed, boxes, rects, X0 - 0.85, 0, NICHO.z0, X0 - NICHO.prof, H, NICHO.z1); // (§255: o fundo do nicho é lavrado)
   solido(B, M.rock, boxes, [], X0 - NICHO.prof, NICHO.h, NICHO.z0, X0, H, NICHO.z1);
   kit.add(floorPlane(X0 - NICHO.prof, X0, NICHO.z0, NICHO.z1, 0.004, M.slabs, 2 * ST));
   // o leste: o pé da parede, abaixo da entrada (no patamar, passa-se)
@@ -195,8 +196,14 @@ export function buildC4PedraMaisVelha(ctx: Ctx): Room {
   }
 
   // ══ O ARCO SOZINHO (dois pilares e a verga, sem parede: passa-se por ele ou em volta) ══
-  for (const z of [ARCO.z0, ARCO.z1]) solido(B, M.dressed, boxes, rects, ARCO.x - ARCO.w / 2, 0, z - ARCO.w / 2, ARCO.x + ARCO.w / 2, ARCO.h, z + ARCO.w / 2);
-  solido(B, M.dressed, boxes, [], ARCO.x - ARCO.w / 2 - 0.05, ARCO.h, ARCO.z0 - ARCO.w / 2 - 0.2, ARCO.x + ARCO.w / 2 + 0.05, ARCO.h + 0.6, ARCO.z1 + ARCO.w / 2 + 0.2);
+  // (§255: o desenho do arco é da arte, `artePedra`; aqui só a colisão: o fuste de 0,64 m, o plinto de 0,9 m, o cepo e a verga)
+  for (const z of [ARCO.z0, ARCO.z1]) {
+    const hf = 0.33;
+    const hp = 0.45;
+    boxes.push({ min: V(ARCO.x - hf, 0, z - hf), max: V(ARCO.x + hf, ARCO.h, z + hf) }, { min: V(ARCO.x - hp, 0, z - hp), max: V(ARCO.x + hp, 0.32, z + hp) }, { min: V(ARCO.x - 0.42, ARCO.h - 0.4, z - 0.42), max: V(ARCO.x + 0.42, ARCO.h, z + 0.42) });
+    rects.push([ARCO.x - hp, z - hp, ARCO.x + hp, z + hp]);
+  }
+  boxes.push({ min: V(ARCO.x - ARCO.w / 2 - 0.05, ARCO.h, ARCO.z0 - ARCO.w / 2 - 0.2), max: V(ARCO.x + ARCO.w / 2 + 0.05, ARCO.h + 0.6, ARCO.z1 + ARCO.w / 2 + 0.2) });
 
   // ══ A PEDRA MAIS VELHA no estrado (a face para o leste, a pergunta a 1,9 m) ══
   solido(B, M.dressed, boxes, [], EX0, 0, EZ0, EX1, EY, EZ1);
@@ -206,7 +213,7 @@ export function buildC4PedraMaisVelha(ctx: Ctx): Room {
   boxes.push({ min: V(EX1, 0, EZ0), max: V(EX1 + 0.3, EY / 2, EZ1) });
   rects.push([EX1, EZ0, EX1 + 0.3, EZ1, EY / 2]);
   {
-    const m = new THREE.Mesh(blocoGeo(PEDRA.x1 - PEDRA.x0, PEDRA.h, PEDRA.z1 - PEDRA.z0, 9101), M.stone);
+    const m = new THREE.Mesh(pedraGasta(PEDRA.x1 - PEDRA.x0, PEDRA.h, PEDRA.z1 - PEDRA.z0, 9101), M.stone); // (§255: a pedra mais gasta do jogo)
     m.position.set(SALA.pedra.p[0], EY + PEDRA.h / 2, SALA.pedra.p[1]);
     m.castShadow = true;
     B.add(m);
@@ -327,6 +334,31 @@ export function buildC4PedraMaisVelha(ctx: Ctx): Room {
     }
   }
 
+  // (§255) A ARTE: a cela do templo de antes (o chão, o pé das paredes, os blocos caídos), o arco, a rocha das paredes, a cantaria da sul, o nicho, o
+  // desgaste, o furo que pinga e o cristal (c4pedraArte.ts)
+  artePedra({
+    kit,
+    B,
+    M,
+    boxes,
+    rects,
+    caixa: { X0, X1, Z0, Z1 },
+    H,
+    pat: PAT,
+    escX0: ESC.x0,
+    arco: ARCO,
+    estrado: { x0: EX0, z0: EZ0, x1: EX1, z1: EZ1, y: EY },
+    pedra: { x0: PEDRA.x0, x1: PEDRA.x1, z0: PEDRA.z0, z1: PEDRA.z1, h: PEDRA.h },
+    nicho: NICHO,
+    vao: { x0: VX0, z0: VZ0, x1: VX1, z1: VZ1 },
+    furo: { x: FX, z: FZ, r: FURO_R },
+    porta: { x: PORTA_X, vao: SALA.porta.vao as [number, number] },
+    longe: [
+      [PEDRA.x1, SALA.pedra.y_frase, SALA.pedra.p[1], 2.0],
+      [PORTA_X, 2.0, Z1, 3.2],
+      [X0 - NICHO.prof, 1.5, SALA.nicho.p[2], 1.8],
+    ],
+  });
   B.flush(kit);
   kit.bake();
   kit.group.add(malhaTeto(tetoRocha({ x0: X0, x1: X1, z0: Z0, z1: Z1, y: H, seed: 9301, sobe: 1.4, fixos: [[FX, FZ, 1.6], [ARCO.x, (ARCO.z0 + ARCO.z1) / 2, 1.0]], furos: [[FX, FZ, FURO_R]] }), M.rockTeto));
@@ -495,7 +527,7 @@ export function buildC4PedraMaisVelha(ctx: Ctx): Room {
     eco: true,
     troca: true,
     name: 'A Pedra Mais Velha', // i18n-ok (a chave da sala: a tela traduz com roomTitle)
-    subtitle: T('O arco ficou sozinho.', 'The arch was left standing alone.', 'El arco se quedó solo.'), // (provisória, do construtor: só o lugar; a de verdade é do narrador)
+    subtitle: T('A rocha engoliu o resto.', 'The rock swallowed the rest.', 'La roca se tragó el resto.'), // (narrador, docs/cap4/textos.md §14: só o lugar, a ruína que sobrou; nada da pedra, do braseiro nem de quem o acendeu)
     theme: 'troca',
     group: kit.group,
     surfaces: kit.surfaces,
@@ -510,7 +542,7 @@ export function buildC4PedraMaisVelha(ctx: Ctx): Room {
     start: new THREE.Vector3(X1 - 1.0, PAT.y, SALA.mundo.entrada.z),
     startYaw: Math.PI / 2, // (de frente para o oeste: o furo no chão do caminho, o arco sozinho e, dentro dele, a pedra acesa; a porta à esquerda)
     fog: { color: '#060505', near: 14, far: 42 },
-    ambient: { color: 0x4e504c, intensity: 1.5 },
+    ambient: { color: 0x4e504c, intensity: 1.7 }, // (§255: um tico mais: a rocha das paredes e o arco se leem; o foco continua a pedra acesa)
     boxes: [...boxes, entulhoBox, ...kit.boxes],
     interactables,
     ambience: { size: 0.95 },

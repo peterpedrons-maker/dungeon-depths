@@ -1877,7 +1877,7 @@ Coordenadas da sala (a origem no meio da borda sul do conjunto: no mundo, **x = 
   3,2 m, virado para o norte). **O beco** atrás dele (z −47,2 a −44), que se entra pela ponta leste do muro e acaba num canto morto no oeste: a **folha
   p37** no chão, em (−9,0; −45,0). Da praça não se vê.
 - **As três casas da conversa:** **H1** (x −9,5 a −5; z −61 a −55; a porta virada para o leste em z −58), **H2** (x −9,5 a −5; z −54 a −48,5; a porta
-  em z −51), as duas no lado oeste, ao sul do canal; **H3** (x 4 a 9,5; z −74 a −67,5; a porta virada para o oeste em z −71,5), no canto nordeste, ao
+  em z −51), as duas no lado oeste, ao sul do canal; **H3** (x 4 a 9,5; z −74 a −67,5; a porta virada para o oeste em z −68,8, na ponta sul da parede, a única que dá na praça: o resto encosta no patamar leste da escada; 21/12), no canto nordeste, ao
   norte da saída. Cada uma: a mesa no meio, os ecos sentados, a parede da família ao lado da porta (por dentro) com as duas casas de pontos.
 - **A folha p38:** **embaixo da mesa de H1** (a primeira casa da praça para quem desce a escada; «Acho que é o nome.» prepara a conversa), em (−7,5;
   −58).
