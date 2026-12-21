@@ -25,7 +25,6 @@ import { makeGemNiche } from '../firegrid';
 import { makeEco, ecoWalker, type Eco, type EcoOpts, type EcoPose } from '../ecos';
 import { lerPontos } from '../gizPontos';
 import { cidadeNomes } from '../cidadeNomes';
-import { corLiquido } from '../luzfria';
 import { fineDust, lightShaft } from '../fx';
 import { WORDS } from '../../story/lexicon';
 import { diary, diaryStore } from '../../story/diary';
@@ -497,7 +496,6 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
   bloco(M.dressed, ES.rect[0], 2.6, ES.rect[1], ES.rect[2], 3.0, ES.rect[3], false);
 
   // ══ O CANAL: entra pelo arco do rio (parede oeste), corre para o leste, desce a rua colado à parede oeste dela e cai 6 m no cais ══
-  const aguaMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(corLiquido.corpo).multiplyScalar(0.55) });
   // (§255: a água que corre no canal, as quedas e o cais são da arte, `aguaCidade`, depois do lote; aqui fica o leito)
   // as bordas do canal (a pedra lavrada, rente) e a queda no cais
   for (const [x0, z0, x1, z1] of [
@@ -548,13 +546,7 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
     tt.position.set((X0 + ARCO_RIO.x0) / 2, ARCO_RIO.h + 0.15, zc);
     tt.userData.noPlan = true;
     kit.group.add(tt);
-    // (§255: o rio do túnel na largura do canal, que é por onde ele cai)
-    const rio = new THREE.Mesh(new THREE.PlaneGeometry(X0 - ARCO_RIO.x0 - 0.1, CW1 - CW0), aguaMat);
-    rio.rotation.x = -Math.PI / 2;
-    rio.position.set((X0 - 0.1 + ARCO_RIO.x0) / 2, ARCO_RIO.rio, (CW0 + CW1) / 2);
-    rio.userData.noPlan = true;
-    rio.userData.noCollide = true;
-    kit.group.add(rio);
+    // (§257: o rio do túnel é a água que corre, `aguaCidade`: acelera até a quina e cai no canal)
     // (o degrau de rocha de onde o rio cai, embaixo da água de cima)
     const deg = new THREE.Mesh(new THREE.BoxGeometry(X0 - ARCO_RIO.x0, ARCO_RIO.rio + 0.6, ARCO_RIO.z1 - ARCO_RIO.z0), M.rock);
     deg.position.set((X0 - 0.12 + ARCO_RIO.x0) / 2 - 0.01, (ARCO_RIO.rio - 0.6) / 2 - 0.01, zc);
@@ -1040,7 +1032,7 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
   B.flush(kit);
   kit.bake();
   // (§255) a água que corre (a mesma da s5): o canal nos dois trechos, a queda do rio no canal, a queda do canal no cais e o cais
-  const aguas = aguaCidade({ kit, X0, canal: { CW0, CW1, CN0, CN1, y: CANAL_Y }, arcoZ: (CW0 + CW1) / 2, rioY: ARCO_RIO.rio, RU3: RU[3], CA, YC, pocaX1: POCA_X1, chamas: kit.emitters });
+  const aguas = aguaCidade({ kit, X0, arcoX0: ARCO_RIO.x0, canal: { CW0, CW1, CN0, CN1, y: CANAL_Y }, arcoZ: (CW0 + CW1) / 2, rioY: ARCO_RIO.rio, RU3: RU[3], CA, YC, pocaX1: POCA_X1, chamas: kit.emitters });
   upd.push(() => aguas.update());
 
   // ══ A CONVERSA PELO GIZ (por casa: cidadeNomes.js) e o mais velho que vai ao canto ══

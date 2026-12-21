@@ -13385,3 +13385,57 @@ Ponte nas fixas), pelo pavio da Chama Curta (`makeFuse`) e pela árvore de canal
 Ficaram com o desenho próprio, porque se mexem: a ponte de madeira (que cai), as calhas das gangorras (que viram) e as canaletas de parede do Fio
 Pesado. Sem mudança de regra, de colisão (os lábios são `noCollide`) nem de tempo. Conferido: `npm run verificar`, `verify_c4_entulho`, `verify_i18n`,
 capturas da corrida no Entulho e das canaletas no Fio de Fogo.
+
+## 257. A cidade dos ecos, três correções do Pedro: as portas, as escadas e a água (cenógrafo, 21/12; só com `?cap4=1`)
+
+O Pedro andou na s10 no celular: «Isso aí tá estranho nas paredes, além disso tá faltando pedaço das escadarias, e a água está bem abaixo da
+qualidade do cenário». Tudo em `rooms/c4cidadeArte.ts`; na sala, só o rio do túnel saiu (virou a água que corre). Sem mudança de puzzle, casa de
+pontos, eco, texto nem caminho andável (a porta de H3 e a caixa de ELE, do coordenador, ficaram).
+
+**As portas.** Na captura dele havia três coisas. (1) O PANO era um plano com faixas cinza pintadas: agora é a MALHA EM PREGAS (zigue-zague
+faceado: cada prega pega a luz de um lado, mais funda embaixo, onde o pano fica solto; a bainha desigual), pendurada numa VARA de madeira logo
+embaixo da verga; o tecido é outra textura (1 m × 2 m, 64 px por metro: o fio em blocos de 2 a 4 px, nunca o xadrez de 1 px; a barra tecida perto
+da bainha, o encardido que sobe dela, o remendo com o ponto, a bainha puída) em cinco tintas mais vivas (ocre, ferrugem, anil, linho, oliva). A
+porta acesa tem o pano puxado e amarrado de lado (a corda na altura da mão), com a luz pela fresta. (2) Os BLOCOS DE XADREZ em volta da ombreira
+eram duas coisas: o HALO aditivo das portas acesas (o degradê suave vira blocos com a paleta e o pontilhado; saiu, e com ele um desenho) e, de
+perto, o GRÃO EM BAYER da textura da rocha do capítulo (a menos de 1,5 m, cada texel de 2 cm vira um bloco na tela; conferido desligando a
+oclusão e as sombras: ele continua). Por isso as portas que se veem de perto (o chão da praça e da rua, a parede norte da escada e os patamares do
+oeste) ficam agora numa FRENTE DE CANTARIA, o painel da casa em volta delas, com a faixa em cima: a porta lê como casa, não como um buraco na rocha, e
+a rocha crua fica longe do olho. (3) O QUADRADO ROXO não é alvo da Troca (a s10 não tem casas da Troca): é o fantasma do «posicionar» do motor
+(`diehud.ts`, o dado translúcido na cor da face onde ele ficaria), que aparece ao mirar qualquer parede ao alcance; com o pano, ele fica na frente
+dele porque o dado pousa um palmo fora da parede. Ficou como é.
+
+**As escadas.** Andei e olhei a escada das fachadas inteira (L1 a L4, os patamares, o balcão), as escadas de mão e os degraus do cais, de baixo, de
+cima e de lado. Nenhum degrau ou laje tinha face faltando; o que lia como «pedaço faltando», visto da praça e de L3, era a parte de baixo dos
+lances NO AR (L1 e L2): o serrote dos degraus soltos, cada um uma pedra de 0,6 m. Agora cada um tem a LAJE INCLINADA de pedra embaixo (a rampa que
+segura os degraus, de parede a parede da faixa), sem degrau à mostra por baixo. Só o dado bate nela (caixas por degrau); fica 0,35 m embaixo dos
+pisos e longe da cabeça de quem anda embaixo.
+
+**A água**, no nível da s5 e da sala de teste (a mesma `superficie`, a mesma `cachoeira`, o mesmo `borrifo` e `vapor`, as cores do rio da s5 com o
+fundo um tom abaixo, para a onda e a espuma lerem de perto): a correnteza mais forte (1,3 m/s, ondas maiores, espuma solta, a beira branca); seis
+PEDRAS no canal (blocos caídos do templo, um palmo fora d'água: a espuma em volta e a esteira); o RIO DO TÚNEL agora é água que corre e ACELERA até a
+quina antes de cair; as duas QUEDAS com corpo (a lâmina grossa num jorro só, a espuma onde bate; a do cais com a pedra molhada atrás), o
+RESPINGO no pé de cada uma e a NÉVOA que sobe do cais; e a BORDA MOLHADA: nas paredes da vala, do túnel e do cais, a pedra escura de molhada e o
+REFLEXO da água que brilha (manchas claras que correm com a água e tremem, mais altas onde a onda bate), em pixel (32 por metro, a altura em seis
+degraus), num desenho só. O reflexo de verdade (só no PC) fica para depois.
+
+**Desempenho** (`__mdd.perf()`, as vistas do §255, mediana de 8 quadros; «antes» = o commit da arte, medido de novo):
+
+| vista | antes (chamadas · triângulos) | depois |
+|---|---|---|
+| s10 praça olhando ao norte (a pior) | 219 · 59 mil | 220 · 63 mil |
+| s10 do balcão · pé da escada | 156 · 55 mil · 106 · 25 mil | 157 · 59 mil · 106 · 29 mil |
+| s10 rua · cais | 72 · 22 mil · 78 · 22 mil | 74 · 26 mil · 80 · 26 mil |
+| s10 mesa de lance · arco do rio | 93 · 40 mil · 95 · 41 mil | 94 · 44 mil · 96 · 45 mil |
+| s9 patamar · porta | 135 · 34 mil · 125 · 29 mil | 135 · 38 mil · 125 · 33 mil |
+
++0 a +2 chamadas (o túnel, a borda molhada, o respingo e a névoa entraram; o halo saiu) e ~+4 mil triângulos (as pregas, as frentes, as lajes dos
+lances, a água em mais fileiras). Os quadros por segundo no SwiftShader ficam 0 a 8% abaixo (uma 1ª rodada deu 20 a 35% abaixo até em vistas sem
+nada novo; repetida, não se confirmou: é o ruído da máquina).
+
+**Conferido.** `tsc`; `npm run verificar` (sem `--tudo`): tudo certo; `verify_c4_osqueficaram`: OK; `verify_colisao --cap3 --cap4 --sala 71`,
+inicial e `--resolvidas`: nenhum buraco (o chão alcançado subiu para 68.092 casas com a porta de H3 no lugar novo). Capturas PC e celular (844 × 390,
+com toque, a face 4 na mão) em `scratchpad/c4s10fix/` (`F_pc_*`, `F_cel_*`: a porta com pano de perto, a escada vista da praça, a água da praça,
+a queda no cais, o canal da rua). **Não feito:** o reflexo de verdade no PC (depois, como pedido); o grão em Bayer da rocha de perto é da textura
+de todo o capítulo (§248) e continua nas paredes de rocha crua que se tocam (a rua, o beco): se incomodar, é mexer no `rochaEstratos` para o
+capítulo inteiro, com o Pedro olhando.
