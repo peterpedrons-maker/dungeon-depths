@@ -36,7 +36,7 @@ substituir uma antiga.
 | o céu das salas sem teto (o Claustro) e a névoa dos pátios | §153; a neblina que desce pela abertura do Claustro, em ondas, com o vento, e a névoa do ar da sala (pós-processo) §154 | a placa de nuvens do §100 |
 | o capítulo 2 | §120 (projeto), §122 (a passagem; **sem tela preta, o título por cima da imagem e a descida do capítulo 3: §191**), §123, §126 (planta), §127 a §143, §157 e §160 (uma por sala; §160 = a s18, o fim do capítulo), §161 (o altar do Eco, a linha 2 e o fecho 2→3), §135 (a cena do giz), §156 (a C8 nova); **as salas refeitas pela régua: §165 (a s17), §166 (a s15), §167 (a s10), §169 (a s7), §170 (a s8), §171 (a s1)** | §123 (a s1 antiga: o puzzle das duas grades); §138 (a C8 antiga); §136 (a s10 antiga: o puzzle; a arte, §136.1, continua valendo); §132 (a s7 antiga: o puzzle; a arte, §132.1, continua valendo) |
 | o capítulo 3 (uma seção por sala) | a planta `docs/cap3/planta.md`; §191 (a descida), §192 (o motor do Eco, s1 e s2), §194, §195, §198, §199, §201, §204, §205, §206; **§212 (s12 «Cinzas»: o eco do passado, a Casa conta o que vê)**; **§213 (s13 «No Fundo»: os ecos que contam, um mente)**; **§214 (s14 «Sempre Embaixo da Luz»: o 3º respiro, o fundo do poço, o Escrivão na ponte)**; **§216 (s15 «Sozinha»: a máquina de espelhos; o console gira tudo, o peso escolhe, o eco não barra a luz)**; **§215 (s16 «Encharcada»: a cisterna; o fogo do dado se afoga e mede, o do eco não; o segredo do LANÇAR)**; **§217 (s17 «Todos Contra Mim»: o tribunal dos ecos, ver é ver acontecer e o boato; o altar da Troca, a linha 3 e o fecho do capítulo 3)**; **§223 (as duas gemas que faltavam: o ábaco do Contador na s10 e a mesa de luz da Biblioteca, só depois do Eco)** | |
-| **o capítulo 4 (a Troca)** | a planta `docs/cap4/planta.md` (aprovada 20/12); os puzzles `docs/cap4/puzzles.md`; as duas metades do mundo §234 e a viagem §239; **o motor da Troca e as salas 1 e 2 («Pedra Solta», «A Obra Parada», só com `?cap4=1`): §240**; **as salas 3 e 4 («Colunas Deitadas», as casas de palavra e a escada-painel; «A Nave», a balança que lê as casas e o eco): §243**; a arte delas §241, §246, §247; **a luz fria (o líquido que brilha e o cristal), o lampião e a rocha dos tetos: §248** | |
+| **o capítulo 4 (a Troca)** | a planta `docs/cap4/planta.md` (aprovada 20/12); os puzzles `docs/cap4/puzzles.md`; as duas metades do mundo §234 e a viagem §239; **o motor da Troca e as salas 1 e 2 («Pedra Solta», «A Obra Parada», só com `?cap4=1`): §240**; **as salas 3 e 4 («Colunas Deitadas», as casas de palavra e a escada-painel; «A Nave», a balança que lê as casas e o eco): §243**; a arte delas §241, §246, §247; **a luz fria (o líquido que brilha e o cristal), o lampião e a rocha dos tetos: §248**; **a s5 «Onde a Água Cai» (o respiro 1: a ponte sobre o abismo, a cachoeira, o furo 1 da face 6) e os primeiros fios de luz fria na descida: §249** | |
 | próximos passos e ritmo | `ROTEIRO.md`; `HISTORIA.md` F0 | §11, §13 |
 
 ## 1. Pitch
@@ -12802,3 +12802,67 @@ no gancho L1 (s1): a marca cai na casa; a vista do alto da escada da s3 igual à
 máquina é de ±0,5 ms; com a malha do teto mais larga do celular): s1 5,6 → 4,7; s2 5,1 → 4,4; s3 4,7 → 4,3; s4 3,7 → 3,3 ms; as chamadas de
 desenho iguais (+0 a +2); triângulos +6 a +8 mil por sala (o teto; no PC, com a malha fina, +7 a +12 mil). Vale medir num celular de verdade. **Não testado**: as salas resolvidas de ponta a ponta no navegador depois desta
 passada (os verificadores e a colisão passaram; o que mudou é malha, textura e cor); a descida de antes para comparar (só a de depois foi vista).
+
+## 249. A sala 5 do capítulo 4: «Onde a Água Cai», o respiro 1 (cenógrafo, 21/12; só com `?cap4=1`)
+
+O lugar de parar e olhar da 1ª metade, pela planta aprovada (`docs/cap4/planta.md` §4, §5, §6 e §7): **a ponte sobre o abismo**. Sem puzzle,
+sem trava. `src/scene/rooms/c4ondeaaguacai.ts`; link de teste `?cap4=1&ir=ondeaaguacai`.
+
+**A planta.** A sala entrou na ferramenta (`planta_cap4.py`, `JOGO4['5']`): origem (14,75; 2), giro 'N', caixa local x ±6,75 × z 0 a -30, a
+entrada no sul em x 0,75 (a do corredor de 12 m que sai da porta norte da Nave, de propósito comprido) e a porta da s6 na parede leste, em z -24.
+**O 0 da sala é a PONTE (-66)**, não o chão mais fundo dela (o rio, -90): a ferramenta ganhou `YJOGO` para isso (o JSON grava `y` -66). O abismo
+desce 24 m abaixo do 0 e o teto fica 16 m acima (-50). `--checar`: nenhum problema; a caixa, a porta e a entrada batem com a planta.
+
+**O lugar.** O templo atravessava um abismo da caverna por uma ponte em ARCO; o meio caiu, e uma coluna do pórtico de lá tombou e ficou
+atravessada no vão. Da entrada para o norte: o patamar de lajes (a mureta na beirada, a cinta de cantaria do muro de arrimo embaixo dela) → o
+**tabuleiro sul** que sobrou da ponte (o arco quebrado embaixo, o parapeito, os dois marcos de 1,9 m na cabeceira) → a **coluna tombada** (seis
+tambores um pouco desencontrados, 8 m, as pontas afundadas nos dois tabuleiros; o CAPITEL dela quebrou e está lá embaixo, no rio, com a água
+espumando em volta) → o **tabuleiro norte** → o **pórtico de lá**: a coluna que ficou de pé, sem o que segurava, e o TOCO da que caiu, quebrado
+a 1,3 m, com as lascas no chão; o muro do fundo em ruína; a porta da s6 num portal de cantaria embutido na rocha. As paredes são a rocha do
+capítulo em folhas deformadas (`rockSheet` + `M.rock`), o teto é a `tetoRocha` (com o buraco do furo: `tetoRocha({ furos })`, novo).
+**O caminho da água** (planta §6): à esquerda de quem atravessa, a água sai de uma FENDA alta na rocha do oeste (o cacho de cristal na boca,
+onde o borrifo seca), bate no alto partido em degraus de uma PAREDE DO TEMPLO encostada na rocha (mais baixa no meio, onde a água passa; a crosta
+de cristal nas quinas) e cai 25 m até o RIO, que toma o fundo inteiro do abismo e corre para o leste até um ARCO de cantaria na rocha; lá longe,
+no fim do túnel, um resto de luz quente (a cidade, s10, rio abaixo; `views` já pede a praça quando ela existir).
+
+**A luz** (DIRECAO_DE_ARTE §4.2b). Fogo só nos dois portais (uma tocha em cada: o da porta é o fogo que o olho procura do outro lado) e o
+resto quente no fim do túnel do rio. A ÚNICA luz fria de verdade é a da queda (o verde-cobre, junto da água). O FURO 1 (a face 6) é um poço que
+se vê como um tubo de rocha curto com a moeda de céu no fim (o raio de 0,62 m: o maior furo do capítulo; o céu diminui a cada um), inclinado
+como o feixe: o feixe desce na diagonal, passa a um braço do parapeito oeste do tabuleiro norte, atravessa o vapor que sobe da queda (ele
+clareia dentro do feixe) e bate no rio junto do pé dela. A moeda de céu aparece de cima do tabuleiro norte, que passa embaixo do furo. **A
+coincidência** (`docs/cap4/textos.md` §10, B12): a cachoeira brilha no MESMO tom frio do feixe (o claro da água e a cor do feixe são o mesmo
+`FRIO`); o rio, embaixo, é o líquido que junta, verde-cobre e claro. Nada diz isso.
+**A fundura se lê** pela névoa do ar (`haze`, a camada de baixo com escala longa: ela engrossa devagar até o rio e clareia no verde) e pela
+névoa da sala, fria e não preta. O que a sala ensinou (como o §237 já avisava): **24 m abaixo de uma ponte, num abismo de 13,5 m, o rio só se vê
+olhando quase a prumo**, da beira da coluna (por isso o rio é largo e claro: uma faixa verde que brilha lá no fundo); de pé no meio da coluna,
+ela tapa o fundo, e o que se vê é a queda entrando no vapor iluminado.
+
+**A queda no abismo.** As bordas têm mureta (sem pedra faltando) e os tabuleiros, parapeito; nas pontas quebradas, os cantos dos dois lados da
+coluna ficam de fora (`QUINAS`). Cai-se só da coluna (de lado): a queda começa, a Casa escurece (`ctx.blackout` 2 s) e o jogador volta à
+cabeceira da ponte (`ctx.toEntrance`, o `start`), como os poços do capítulo 2. Tudo o que desce abaixo de -8 é `noPlan` (a caixa da sala no
+motor vai só até ali) e quem cai fica numa rede invisível a -8 até o escuro (`REDE`), para não sair da sala antes de voltar; se o escuro não vier,
+volta sozinho em 5 s. O dado cai até o rio e volta à mão.
+
+**O orçamento** (planta §7): o respiro 1; o **furo 1 (E)** da face 6 (`skyHoles`, conferido: (15,50; -17,50) no mundo, o ponto da planta; no
+mapa do caderno, a bolinha dentro da sala); a **folha p35** no caminho (no chão do pórtico, entre a ponte e a porta; aparece quando o narrador a
+puser em `story/herpages.ts`, como as do capítulo 3); o **lugar do achado de MEDO** (`LUGAR_MEDO`: a face sul do marco oeste da cabeceira norte,
+de frente para quem atravessa a coluna, 1,3 a 1,6 m; liso, o narrador decide). O nome na tela é o provisório da planta (`roomnames.ts`, três
+idiomas) e a legenda é provisória («Daqui se ouve a água.»): os dois são do narrador.
+
+**A Nave** (s4): a porta dela agora dá no corredor (`connected` quando a s5 existe na planta). A porta da s5 fica fechada no fim do corredor
+enquanto a s6 não existe (`connected` pela planta).
+
+**A descida da viagem** (`viagemArte.ts`, pendente do §248 e de `textos.md` §10): os PRIMEIROS FIOS do líquido que brilha (o `luzfria.ts` das
+salas) nas juntas do templo, embaixo da cinta: o fio grosso onde a água volta pela cantaria à direita da porta (com um cacho miúdo na junta de
+onde ele sai) e um fio fino em cada quina de lado que a grade mostra. Eles acordam com a luz fria do fundo (o `uK` no `tick`, de quase preto
+de pedra molhada a aceso). Discretos de propósito (são os primeiros).
+
+**Conferido.** `tsc`; `npm run verificar` (sem `--tudo`: tudo certo, o `verify_eco` pediu o `ctx.eco.clear()` no `reset`, posto);
+`verify_colisao --cap3 --cap4` e `--resolvidas`: as cinco salas do capítulo sem buraco; `verify_metades`: OK; a planta `--checar`: OK. No
+navegador: da Nave resolvida, andando (W) pelo corredor de 12 m até a s5 e pela ponte até o pórtico; cair da coluna: o escuro e a volta à
+cabeceira. **Desempenho** (`verify_desempenho`, Pixel 7 emulado, CPU 4×, SwiftShader; na mesma rodada, a Nave para comparar): s5 p50 ~21 ms,
+p95 ~31 ms, 180 chamadas, 55 mil triângulos; a Nave p95 ~35 ms, 205 chamadas, 69 mil. As salas do capítulo 4 inteiras passam do orçamento
+de 25 ms desse verificador nesta máquina (s2 43, s3 35, s4 35-39 ms na mesma régua); a s5 ficou abaixo da Nave depois de cortar, no celular e
+nas qualidades média e baixa, as gotículas do feixe (×0,6) e os tufos de vapor (×0,7). Vale medir num celular de verdade.
+**Não feito / a ver:** o som da queda (que se ouve desde o corredor de 12 m, como pede a planta) e do rio é do `sonoplasta`; o nome, a legenda,
+a p35 e o MEDO são do `narrador`; o achado da praça pelo arco só quando a s10 existir; a s6 (a porta leste) é do `enigmista`.

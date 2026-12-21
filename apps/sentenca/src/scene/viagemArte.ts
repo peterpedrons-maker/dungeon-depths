@@ -39,6 +39,7 @@ import { rochaEstratos, rockField, rockMass, rockMat, rockSheet, rockTexture } f
 import { THEMES, flameFrames, flameGlowTexture, sootTexture } from './textures';
 import { Emitter, type Kit } from './kit';
 import { cachoeira } from './agua';
+import { criaLuzFria } from './luzfria';
 import { BAYER4, fxClock } from './fx';
 import { configStore } from '../story/config';
 
@@ -1018,6 +1019,28 @@ export function criaArteViagem(o: { queda: number }): ViagemArte {
     grupo.add(me);
   }
 
+  // ══ OS PRIMEIROS FIOS DE LUZ FRIA (cenógrafo, §249; docs/cap4/textos.md §10: «nas trincas do poço, quando a luz muda»): o LÍQUIDO que brilha
+  // (luzfria.ts, o mesmo das salas) começa aqui, nas juntas do templo, embaixo da última fiada inteira (a cinta): onde a água volta a escorrer
+  // pela cantaria à direita da porta, um fio grosso até o pilar; nas duas quinas de lado que a grade mostra, um fio fino cada; um cacho miúdo de
+  // cristal na junta de onde o fio da porta sai (cristal em cima, onde seca). Ele acorda junto com a luz fria do fundo (o `uK`, no `tick`) ══
+  const lfMats: THREE.ShaderMaterial[] = [];
+  {
+    const lf = criaLuzFria({ seed: 9811 });
+    const topo = TEMPLO_TOPO - 0.42; // (a junta embaixo da cinta)
+    const n0 = FACE[0].n;
+    // a água que volta pela cantaria, à direita da porta (o pilar dela começa em FUNDO + VAO.h)
+    lf.cacho(FACE[0].to(AGUA2 + 0.06, topo + 0.02, 0.0), n0.clone().add(new THREE.Vector3(0, -0.45, 0)), 0.2, { quantos: 3 });
+    lf.fio(FACE[0].to(AGUA2 + 0.06, topo, 0.0), FACE[0].to(AGUA2 - 0.04, FUNDO + VAO.h + 0.14, 0.0), n0, { w: 0.17 });
+    // as quinas de lado (+X e -X, junto da parede da porta): fios finos, da junta até o pé
+    lf.fio(FACE[1].to(R - 0.32, topo - 0.3, 0.0), FACE[1].to(R - 0.38, FUNDO + 0.08, 0.0), FACE[1].n, { w: 0.12 });
+    lf.fio(FACE[3].to(-(R - 0.3), topo - 0.5, 0.0), FACE[3].to(-(R - 0.24), FUNDO + 0.08, 0.0), FACE[3].n, { w: 0.11 });
+    for (const me of lf.malhas()) {
+      lfMats.push(me.material as THREE.ShaderMaterial);
+      me.frustumCulled = false;
+      grupo.add(me);
+    }
+  }
+
   // ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
   // 4 · A CABINE: a gaiola de ferro da Casa (cantoneiras, rebites, a chapa de baixo, os X dos lados), o piso de tábuas gastas, o teto fechado
   // com a forquilha e a roldana das correntes, a alavanca do freio, e a LANTERNA de verdade
@@ -1340,6 +1363,7 @@ export function criaArteViagem(o: { queda: number }): ViagemArte {
       grupo.localToWorld(luzF.pos.copy(FRIA));
       // o líquen e as janelas acordam junto
       mLiq.uniforms.uK.value = 0.35 + 0.65 * smooth(0.3, 0.9, k);
+      for (const m of lfMats) m.uniforms.uK.value = 0.2 + 0.8 * smooth(0.4, 0.92, k); // (os fios do líquido: pretos de pedra molhada em cima, acesos no fundo)
       for (const m of vistaMats) m.uniforms.uK.value = 0.4 + 0.6 * smooth(0.25, 0.85, k);
       // o pó que caiu no tranco
       if (po.visible) {

@@ -596,6 +596,7 @@ export function tetoRocha(o: {
   fixos?: [number, number, number][]; // x, z, raio: onde ele fica na altura do teto
   quanto?: (x: number, z: number) => number; // 0..1: o quanto ele pode subir ali (a nave: só onde a abóbada caiu)
   cell?: number;
+  furos?: [number, number, number][]; // (§249) x, z, raio: o buraco redondo de um furo (sem os triângulos cujo meio cai nele; ponha também em `fixos`, para a rocha ficar rente ali e o aro cobrir a borda)
 }): TetoRocha {
   const borda = o.borda ?? 1.3;
   // (no celular e nas qualidades média e baixa, a malha mais larga: metade dos triângulos, o mesmo desenho)
@@ -647,7 +648,12 @@ export function tetoRocha(o: {
     }
   const pos: number[] = [];
   const id = (i: number, j: number) => j * (nu + 1) + i;
-  const tri = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3) => pos.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
+  const tri = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3) => {
+    const mx = (a.x + b.x + c.x) / 3;
+    const mz = (a.z + b.z + c.z) / 3;
+    if (o.furos?.some(([fx, fz, fr]) => Math.hypot(mx - fx, mz - fz) < fr)) return;
+    pos.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
+  };
   for (let j = 0; j < nv; j++)
     for (let i = 0; i < nu; i++) {
       const a = P[id(i, j)];

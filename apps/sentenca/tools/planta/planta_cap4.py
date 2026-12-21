@@ -412,7 +412,11 @@ JOGO4 = {  # a sala: (o nome no jogo, o giro, a origem no plano, a caixa local x
     '2': ('A Obra Parada', 'N', (27.0, 94.0), (-8.0, 8.0, -22.0, 0.0), ('B', 0.0), ('R', -2.0)),  # (entra-se pelo leste, no pátio; sai-se pelo norte, no átrio)
     '3': ('Colunas Deitadas', 'N', (22.0, 66.0), (-8.0, 8.0, -22.0, 0.0), ('B', -2.0), ('F', 5.0)),  # (§243: entra-se pelo sul, no patamar a +1; sai-se pela porta norte)
     '4': ('A Nave', 'N', (16.0, 38.0), (-8.0, 8.0, -24.0, 0.0), ('B', -0.5), ('F', 4.0)),  # (§243: entra-se pelo sul, no patamar a +2; sai-se pela porta norte, no chão)
+    # (§249: o respiro do abismo; entra-se pelo sul, na borda de cá, a -66; sai-se pela parede leste, na borda de lá, para a s6. O y 0 da sala é a
+    # PONTE (-66, `YJOGO`), não o rio: o abismo desce 24 m abaixo do 0 e o teto fica 16 m acima)
+    '5': ('Onde a Água Cai', 'N', (14.75, 2.0), (-6.75, 6.75, -30.0, 0.0), ('R', -24.0), ('F', 0.75)),
 }
+YJOGO = {'5': -66.0}  # (a altura do 0 da sala no jogo, quando não é o chão mais baixo dela: o abismo da s5 tem o chão no rio, 24 m abaixo da ponte)
 for k, (nm, d, (ox, oy), (lx0, lx1, lz0, lz1), (es, ea), (ns, na)) in JOGO4.items():
     r = C4[k]
     P = lambda lx, lz: (ox + rot4(d, lx, lz)[0], oy + rot4(d, lx, lz)[1])
@@ -428,7 +432,7 @@ JS4 = os.path.join(HERE, '..', '..', 'src', 'scene', 'planta_cap4.json')
 with open(JS4, 'w') as fh:
     import json
     json.dump({'_': 'gerado por tools/planta/planta_cap4.py (não edite à mão)',
-               'salas': [{'n': nm, 'd': d, 'x': ox, 'z': oy, 'andar': tab_of(C4[k].yin), 'saida': [es, ea], 'entrada': [ns, na], 'y': C4[k].floor}
+               'salas': [{'n': nm, 'd': d, 'x': ox, 'z': oy, 'andar': tab_of(C4[k].yin), 'saida': [es, ea], 'entrada': [ns, na], 'y': YJOGO.get(k, C4[k].floor)}
                          for k, (nm, d, (ox, oy), _b, (es, ea), (ns, na)) in JOGO4.items()]}, fh, ensure_ascii=False, indent=1)
 print('── no jogo (src/scene/planta_cap4.json, só com ?cap4=1) ──')
 print('  ' + ', '.join('s%s %s' % (k, v[0]) for k, v in JOGO4.items()) + (' (caixas, portas e entradas batem com a planta)' if not problems else ''))

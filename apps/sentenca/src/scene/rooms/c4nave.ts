@@ -27,6 +27,7 @@ import { gotejo, type Superficie } from '../agua';
 import type { Box, Casa, Ctx, Interactable, Rect, Room, Socket } from '../types';
 import { T } from '../../i18n';
 import { argolaNaPorta } from '../argola'; // (§245) a porta que julga
+import { planPlace } from '../plan';
 
 // ── A SALA (o verificador LÊ este bloco: JSON puro entre `const SALA = ` e `; // fim da SALA`; mude os dois juntos) ──
 // Coordenadas LOCAIS (as do projeto, docs/cap4/puzzles.md §4.2): x para o leste, z negativo para o norte, a origem no meio da parede sul; no mundo,
@@ -116,7 +117,8 @@ export function buildC4Nave(ctx: Ctx): Room {
   solido(B, M.dressed, boxes, rects, X1, 0, Z0, X1 + 0.6, H, Z1); // o leste
   solido(B, M.dressed, boxes, rects, X0 - 0.6, 0, Z1, X1 + 0.6, PAT.y, Z1 + 0.45, { rect: false }); // (o pé da parede sul, abaixo da entrada)
   const entrance = buildEntrance(kit, { x0: X0, x1: X1, z: Z1, y0: PAT.y, h: H - PAT.y, wallMat: M.dressed, uvScale: ST, thick: 0.45, frame: entryFrame('F', SALA.mundo.entrada.x, X0, X1, Z0, Z1) });
-  const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 2, connected: false, wallMat: M.dressed, uvScale: ST, thick: 0.45, frame: doorFrame('B', SALA.mundo.saida.x, X0, X1, Z0, Z1) });
+  const comS5 = !!planPlace('Onde a Água Cai'); // i18n-ok (chave da planta: com a s5, a porta dá no corredor de 12 m até ela, §249)
+  const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 2, connected: comS5, wallMat: M.dressed, uvScale: ST, thick: 0.45, frame: doorFrame('B', SALA.mundo.saida.x, X0, X1, Z0, Z1) });
   argolaNaPorta(door); // (§245) a argola: esta porta julga («Tentar abrir»)
 
   // O PATAMAR da entrada (+2), a escada que desce à nave e a que sobe à galeria
