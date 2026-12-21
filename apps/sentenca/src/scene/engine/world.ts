@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { makeInscription } from '../inscription';
 import { ROOM_AUTOS } from '../../story/autos';
 import { drip } from '../arch';
-import { puddleTexture } from '../textures';
+import { poca } from '../agua';
 import { CORRIDOR, DW } from '../kit';
 import { Place, QUARTER } from '../place';
 import { setPatinaFloor } from '../patina';
@@ -39,7 +39,6 @@ export function createWorld(cx: WorldCtx) {
   // AS GOTAS QUE SE VEEM (DESIGN.md §100): onde a sala diz que pinga (`ambience.drips`, que até aqui era só som), o motor acha o teto em cima
   // do ponto e põe a gota que cresce, cai e abre um anel numa pocinha. (Sem teto em cima, nada: é céu aberto.)
   const dripUpd: ((t: number) => void)[][] = [];
-  let puddleMat: THREE.MeshBasicMaterial | null = null;
   const makeDrips = (room: Room) => {
     const out: ((t: number) => void)[] = [];
     const list = room.ambience?.drips;
@@ -57,13 +56,8 @@ export function createWorld(cx: WorldCtx) {
       ray.far = 16;
       const hit = ray.intersectObjects(solid, false)[0];
       if (!hit || hit.distance < 1.2) return;
-      puddleMat ??= new THREE.MeshBasicMaterial({ map: puddleTexture(), transparent: true, opacity: 0.55, depthWrite: false, fog: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
-      const pud = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.7), puddleMat);
-      pud.rotation.x = -Math.PI / 2;
-      pud.rotation.z = k * 1.3;
-      pud.position.set(d.x, fy + 0.012, d.z);
-      pud.userData.noPlan = true;
-      room.group.add(pud);
+      const pud = poca({ group: room.group }, () => room.emitters, d.x, fy + 0.012, d.z, 0.34);
+      out.push(() => pud.update());
       out.push(drip(room.group, d.x, hit.point.y - 0.03, d.z, 2.3 + ((k * 0.7 + d.x * 0.13) % 1) * 1.6, fy));
     });
     return out;

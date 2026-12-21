@@ -30,6 +30,7 @@ import { mergeInto, rockSheet } from '../rocha';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { ceilingWithHoles } from '../skyhole';
 import { makeBrazier, type Brazier } from '../brazier';
+import { Sonda, superficie, type Superficie } from '../agua';
 import { makePlate } from '../pesoFisica';
 import { ecoJoints, makeEco, type EcoPose } from '../ecos';
 import { planDoors } from '../plan';
@@ -476,30 +477,33 @@ export function buildC3Encharcada(ctx: Ctx): Room {
 
   // ══ A ÁGUA: um espelho por bacia (e o da escada e da gruta, no nível de A), a LINHA D'ÁGUA nas quatro paredes de cada bacia e as MARCAS talhadas
   // nas paredes (uma a cada 0,5 m: o nível se conta de qualquer lado) ══
-  const ondas = pixTex(32, 32, 1607, (g, rnd) => {
-    g.fillStyle = '#ffffff';
-    g.fillRect(0, 0, 32, 32);
-    for (let i = 0; i < 46; i++) {
-      const x = Math.floor(rnd() * 32);
-      const y = Math.floor(rnd() * 32);
-      const w = 2 + Math.floor(rnd() * 5);
-      g.fillStyle = rnd() < 0.5 ? '#c9d6dc' : '#e8f0f2';
-      g.fillRect(x, y, w, 1);
-    }
-  });
-  ondas.wrapS = ondas.wrapT = THREE.RepeatWrapping;
-  ondas.repeat.set(2, 2);
-  const aguaMat = new THREE.MeshPhongMaterial({ color: 0x3f6f7e, emissive: 0x0a1a20, map: ondas, specular: 0x9fc4d8, shininess: 70, transparent: true, opacity: 0.6, depthWrite: false });
+  // (§260) a água das bacias é a de agua.ts: clara (as marcas, as cestas e o fogo do eco se veem por baixo), espelha o lugar e as chamas, e se agita
+  // enquanto o nível anda
+  const lugar = new Sonda({ at: new THREE.Vector3((BX0 + BX1) / 2, 1.4, (BAC[0].z[0] + BAC[2].z[1]) / 2), box: [BX0 - 1.5, FUNDO, Math.min(...BAC.map((b) => b.z[0])), BX1 + 1.5, 5, Math.max(...BAC.map((b) => b.z[1]))], perto: 16, k: 1.4 });
+  const aguas: Superficie[] = [];
   const linhaMat = new THREE.MeshBasicMaterial({ color: 0x9fc2d0, transparent: true, opacity: 0.55, depthWrite: false, fog: true });
   const marcaMat = lambert(null, 0x101318);
   const plano = (w: number, d: number, x: number, z: number) => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), aguaMat);
-    m.rotation.x = -Math.PI / 2;
-    m.position.set(x, 0, z);
+    const s = superficie(kit, {
+      geo: new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2).translate(x, 0, z),
+      turb: 0.16,
+      scale: 1.1,
+      deep: 0x15323d,
+      lit: 0x3d6c7a,
+      env: 0x2c4048,
+      f0: 0.12,
+      espelha: 1,
+      opacidade: 0.52,
+      fundo: [0.6, 0.2, 1.3],
+      sonda: lugar,
+      flamesPerto: { de: () => kit.emitters, x, z, r: 9 },
+    });
+    aguas.push(s);
+    kit.fxUpd.push(() => s.update());
+    const m = s.mesh;
     m.renderOrder = 3;
     m.userData.noCollide = true;
     m.userData.noShadow = true;
-    kit.group.add(m);
     return m;
   };
   const espelhos = BAC.map((b) => plano(BX1 - BX0, b.z[1] - b.z[0], (BX0 + BX1) / 2, (b.z[0] + b.z[1]) / 2));
@@ -1084,6 +1088,7 @@ export function buildC3Encharcada(ctx: Ctx): Room {
         const y = nivelY(L[i]);
         const m = espelhos[i];
         m.visible = L[i] > 0;
+        aguas[i].mexe(0.16 + Math.min(0.55, Math.abs(y + 0.003 - m.position.y) * 9));
         m.position.y += (y + 0.003 - m.position.y) * Math.min(1, dt * 12);
         linhas[i].visible = m.visible;
         linhas[i].position.y = m.position.y;
@@ -1111,7 +1116,6 @@ export function buildC3Encharcada(ctx: Ctx): Room {
         mk.haste.position.set(BX1 - 0.03, (yb + 0.5) / 2, mk.z);
         mk.haste.scale.y = Math.max(0.05, 0.5 - yb);
       });
-      ondas.offset.set((t * 0.013) % 1, (t * 0.007) % 1);
       // o halo do fogo que arde debaixo da água (mais fundo, mais largo e mais fraco)
       halos.forEach((h, ci) => {
         if (!h) return;

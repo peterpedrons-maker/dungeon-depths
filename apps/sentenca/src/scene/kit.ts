@@ -16,7 +16,6 @@ import {
   FLAME_H,
   FLAME_W,
   floorTexture,
-  puddleTexture,
   rugTexture,
   runeTexture,
   slabTexture,
@@ -28,6 +27,7 @@ import {
 } from './textures';
 import { makeInscription, type InscribeOpts, type Inscription } from './inscription';
 import { patina } from './patina';
+import { poca } from './agua';
 import { wallTorch } from './models';
 import { buildGateSlot, doorSlabTexture, slottedWallGeometry, type DoorKind } from './doorgate';
 import { fineDust, fxClock, fxDim, lightShaft, smokePoints } from './fx';
@@ -592,7 +592,10 @@ export class Kit {
   }
   puddle(x: number, z: number, size = 1.4, rot = 0) {
     this.zone('water', (px, pz) => (px - x) ** 2 + (pz - z) ** 2 < (size * 0.3) ** 2);
-    return this.decal(size, size, 'puddle', () => puddleTexture(), x, 0.014, z, -Math.PI / 2, 0, rot);
+    void rot; // (a beira torta vem do lugar dela)
+    const s = poca(this, () => this.emitters, x, 0.014, z, size * 0.46);
+    this.fxUpd.push(() => s.update());
+    return s.mesh;
   }
   web(x: number, y: number, z: number, nx: number, nz: number, flip = false, size = 0.9) {
     return this.decal(size, size, 'web', () => cobwebTexture(), x + nx * 0.02, y, z + nz * 0.02, 0, Math.atan2(nx, nz), 0, flip);

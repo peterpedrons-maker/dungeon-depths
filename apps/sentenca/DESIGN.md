@@ -13462,3 +13462,17 @@ O defeito: o desenho da água deslizava inteiro, rígido, numa direção só. Em
 - **As quedas:** os fios serpenteiam, cada tamanho no seu passo. `bolo` e `fio` são novos, para as quedas estreitas: a da praça estufava e saía do canal.
 - **As paredes do canal:** o reflexo virou uma rede de fios finos, não mais manchas soltas.
 - **O peso** (SwiftShader, s10): canal 36 → 42 ms, cais 35 → 40, praça 52 → 57. Qualidade baixa: uma fase só e sem o fundo. Sem medida em celular.
+
+## 260. A água clara, no jogo inteiro (decisão do Pedro, 21/12: água normal e transparente, a luz da estrela só em fios)
+
+- **A regra:** água é ÁGUA (clara, transparente, fria); o verde-cobre é só a LUZ DA ESTRELA, em poucos fios finos que descem com ela (`estrela` em
+  `superficie` e `cachoeira`): poucos na cidade (s10), mais no rio do abismo (s5), onde são eles que dizem a fundura. As poças do próprio líquido
+  (s1, s2: `pocaQueBrilha`) continuam verdes. Nada muda na história (HISTORIA.md B12).
+- **A agitação (`agito`):** forte no pé da queda, forte de novo antes da borda onde ela cai, quase um espelho no meio. Pedido do Pedro.
+- **Os reflexos:** `Espelho` (de verdade; só PC em alta) e `Sonda` (a foto do lugar) agora se DIVIDEM entre várias águas: um espelho para o canal
+  inteiro da cidade. A foto sai uma face por quadro (sem engasgo) e aparece aos poucos. `espelha`: o quanto a água clara vive do reflexo.
+- **A água velha trocada pela nova:** a cisterna do cap. 1 (o reflexo do pátio vem SEM chama nenhuma na foto: quais braseiros aparecem na água é o
+  enigma, e quem os mostra são as chaminhas de sempre), o fundo da janela do Escrivão, as bacias e a gruta da Encharcada (cap. 3: transparente, com as
+  marcas e as cestas à vista; agita enquanto o nível anda) e todas as poças do jogo (`poca()`: `kit.puddle` e a pocinha de cada goteira): escurecem a
+  pedra e espelham as chamas de perto.
+- **O peso** (SwiftShader, com o espelho de verdade ligado): canal 44 → 57 ms, praça 60 → 74, cais (sem espelho) igual. No celular o espelho não liga.

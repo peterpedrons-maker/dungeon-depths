@@ -14,6 +14,7 @@ import { buildDoor, buildEntrance, entryFrame, Kit, lambert, T } from '../kit';
 import { planDoors } from '../plan';
 import { floorTexture } from '../textures';
 import { makeBrazier, type Brazier } from '../brazier';
+import { superficie } from '../agua';
 import { makeGemNiche, makeWallBoard } from '../firegrid';
 import { makeScribeRig } from '../scribeRig';
 import { buildScribeGallery } from './galeriaEscrivao';
@@ -383,10 +384,21 @@ export function buildRespiro1(ctx: Ctx): Room {
   rimTop.rotation.x = -Math.PI / 2;
   rimTop.position.set(CIST.x, 0.6, CIST.z);
   kit.add(rimTop);
-  const water = new THREE.Mesh(new THREE.CircleGeometry(CIST.r, 28), new THREE.MeshLambertMaterial({ color: 0x1a2a3a, emissive: 0x0a1420 }));
-  water.rotation.x = -Math.PI / 2;
-  water.position.set(CIST.x, 0.38, CIST.z);
-  kit.group.add(water);
+  // (§260) a água de verdade: quieta, funda, espelhando o pátio (a foto do lugar, sem chama nenhuma: quais aparecem na água é o enigma,
+  // e quem os mostra são os reflexos de baixo). O feixe do buraco redondo cai nela
+  const water = superficie(kit, {
+    geo: new THREE.CircleGeometry(CIST.r, 28).rotateX(-Math.PI / 2).translate(CIST.x, 0.38, CIST.z),
+    turb: 0.07,
+    scale: 1.3,
+    deep: 0x0a1418,
+    lit: 0x26383e,
+    env: 0x28363c,
+    f0: 0.16,
+    espelha: 1,
+    fundo: [0.9, 0.5, 0.7],
+    sonda: { at: new THREE.Vector3(CIST.x, 1.3, CIST.z), box: [COURT.x0, 0.38, COURT.z0, COURT.x1, PH, COURT.z1], perto: 14, k: 1.15, esconde: () => kit.group.children.filter((c) => (c as THREE.Sprite).isSprite) },
+  });
+  kit.fxUpd.push(() => water.update());
   boxes.push(mkBox(CIST.x - CIST.r - 0.35, 0, CIST.z - CIST.r - 0.35, CIST.x + CIST.r + 0.35, 0.6, CIST.z + CIST.r + 0.35));
   rects.push([CIST.x - CIST.r - 0.35, CIST.z - CIST.r - 0.35, CIST.x + CIST.r + 0.35, CIST.z + CIST.r + 0.35]);
   const stoneZ = CIST.z + CIST.r + 0.7;
@@ -449,7 +461,7 @@ export function buildRespiro1(ctx: Ctx): Room {
   kit.aoSides(X0, X1, COURT.z0, COURT.z1, PH);
 
   if (import.meta.env.DEV) {
-    ((globalThis as Record<string, unknown>).__respiro = () => ({ point: point.state(), board: board.grid.points(), boardDone, p1: p1Taken, p2: p2Taken, refl: reflSolved, lit: braz.map((b) => b.lit), bowls: braz.map((b) => b.bowl.toArray()), gem: gemTaken, scribe: +scribeT.toFixed(2), cell: (i: number) => board.cellPos(i).toArray().map((v) => +v.toFixed(2)) }));
+    ((globalThis as Record<string, unknown>).__respiro = (acende?: number[]) => (acende?.forEach((k) => braz[k].light(true, true)), { point: point.state(), board: board.grid.points(), boardDone, p1: p1Taken, p2: p2Taken, refl: reflSolved, lit: braz.map((b) => b.lit), bowls: braz.map((b) => b.bowl.toArray()), gem: gemTaken, scribe: +scribeT.toFixed(2), cell: (i: number) => board.cellPos(i).toArray().map((v) => +v.toFixed(2)) }));
   }
   kit.bake();
 

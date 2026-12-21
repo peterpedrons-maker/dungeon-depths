@@ -21,7 +21,7 @@ import { stoneBox } from '../arch';
 import { tallyTexture } from '../textures';
 import { fxClock } from '../fx';
 import { criaLuzFria } from '../luzfria';
-import { borrifo, cachoeira, superficie, vapor } from '../agua';
+import { borrifo, cachoeira, Espelho, Sonda, superficie, vapor } from '../agua';
 import type { Emitter } from '../kit';
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -985,7 +985,7 @@ function bordaMolhada(faixas: { a: THREE.Vector3; b: THREE.Vector3; y0: number; 
         float hf = floor(vH * 14.0) / 14.0;
         float n1 = sin(sq * 5.2 - uT * 1.5 + sin(hf * 4.0 + uT * 0.9) * 1.1) + sin(sq * 3.1 + hf * 5.0 + uT * 0.8 + sin(sq * 1.7 - uT * 0.5));
         float brilho = smoothstep(0.42, 0.0, abs(n1)) * (1.0 - hf) * (0.45 + 0.55 * onda);
-        vec3 cor = mix(vec3(0.015, 0.03, 0.025), vec3(0.3, 0.6, 0.45), brilho);
+        vec3 cor = mix(vec3(0.015, 0.03, 0.025), vec3(0.42, 0.56, 0.58), brilho);
         vec4 diffuseColor = vec4(cor, max(molhado * 0.55 * (1.0 - hq * 0.6), brilho * 0.6));`,
       );
   };
@@ -1000,28 +1000,33 @@ function bordaMolhada(faixas: { a: THREE.Vector3; b: THREE.Vector3; y0: number; 
 
 export function aguaCidade(o: AguaCidade) {
   const { kit, canal: C } = o;
-  const FRIO = 0xb8d6cc;
+  const FRIO = 0xc4d6d8;
   // (as cores do rio da s5, o fundo um tom abaixo: visto de perto e de lado, o canal raso precisava do contraste para a onda e a espuma lerem)
-  const cores = { deep: 0x174532, lit: 0x7ad0a0, env: 0x14382a, foamColor: FRIO, fundo: [0.55, 0.8, 0.9] as [number, number, number] };
+  const cores = { deep: 0x0b181c, lit: 0x2c444a, env: 0x2c3c40, foamColor: FRIO, fundo: [0.5, 0.5, 0.9] as [number, number, number], opacidade: 0.42, f0: 0.14, espelha: 1 };
   const perto = (x: number, z: number, r: number) => o.chamas.filter((e) => Math.hypot(e.pos.x - x, e.pos.z - z) < r).slice(0, 4);
   const zc = (C.CW0 + C.CW1) / 2;
   // o RIO DO TÚNEL (vem do abismo da s5): corre para a praça e ACELERA até a quina, onde cai no canal
-  const tunel = superficie(kit, { geo: deitado(o.arcoX0, o.X0 - 0.08, C.CW0, C.CW1, o.rioY, 'x', 12), flow: [1.5, 0], turb: 0.9, scale: 0.8, foam: 0.12, edgeFoam: 0.9, width: C.CW1 - C.CW0, ...cores, borda: { x: o.X0 - 0.08, z: zc, len: 1.3, desce: 0.07 } });
-  // o canal: a correnteza com corpo (ondas grandes, espuma solta, a beira branca, as pedras com espuma e esteira), do arco para o leste e pela rua
-  const ew = superficie(kit, { geo: deitado(o.X0 - 0.2, C.CN1, C.CW0, C.CW1, C.y, 'x', 14), flow: [1.35, 0], turb: 0.8, scale: 0.85, foam: 0.16, edgeFoam: 0.9, curva: [C.CN0, C.CN1], width: C.CW1 - C.CW0, ...cores, source: [o.X0 + 0.2, o.arcoZ, 1.0, 1.25], rocks: PEDRAS_CANAL.ew, flames: perto(-4.5, -64, 9) });
-  const ns = superficie(kit, { geo: deitado(C.CN0, C.CN1, C.CW1, o.RU3, C.y, 'z', 70), flow: [0, 1.35], turb: 0.8, scale: 0.85, foam: 0.16, edgeFoam: 0.9, width: C.CN1 - C.CN0, ...cores, rocks: PEDRAS_CANAL.ns, borda: { x: (C.CN0 + C.CN1) / 2, z: o.RU3, len: 2.6, desce: 0.1 }, flames: perto(-0.5, -30, 26) });
   const CA = o.CA;
+  // (§260) os reflexos: no PC em alta, UM espelho de verdade para o canal inteiro; nas outras, a foto do lugar (uma da praça, uma da rua, uma do cais)
+  const espelho = new Espelho(V((C.CN0 + C.CN1) / 2, C.y, C.CW1), 60);
+  const sPraca = new Sonda({ at: V(-4.5, 1.2, zc), box: [o.X0, C.y, -76, -o.X0, 20, -44], perto: 26, k: 1.35 });
+  const sRua = new Sonda({ at: V((C.CN0 + C.CN1) / 2, 1.2, -32), box: [-2.5, C.y, -64, 7.5, 12, -10], perto: 24, k: 1.35 });
+  const sCais = new Sonda({ at: V(0.6, o.YC + 1.6, -5), box: [CA[0], o.YC + 0.3, CA[1], CA[2], 8, CA[3]], perto: 16, k: 1.35 });
+  const tunel = superficie(kit, { geo: deitado(o.arcoX0, o.X0 - 0.08, C.CW0, C.CW1, o.rioY, 'x', 12), flow: [1.5, 0], turb: 0.9, scale: 0.8, foam: 0.12, edgeFoam: 0.9, width: C.CW1 - C.CW0, ...cores, borda: { x: o.X0 - 0.08, z: zc, len: 1.3, desce: 0.07 }, estrela: [1, 0] });
+  // o canal: a correnteza com corpo (ondas grandes, espuma solta, a beira branca, as pedras com espuma e esteira), do arco para o leste e pela rua
+  const ew = superficie(kit, { geo: deitado(o.X0 - 0.2, C.CN1, C.CW0, C.CW1, C.y, 'x', 14), flow: [1.35, 0], turb: 0.8, scale: 0.85, foam: 0.16, edgeFoam: 0.9, curva: [C.CN0, C.CN1], agito: [0.34, 8, 0], estrela: [0.4, 0.8], mirror: espelho, sonda: sPraca, width: C.CW1 - C.CW0, ...cores, source: [o.X0 + 0.2, o.arcoZ, 1.0, 1.25], rocks: PEDRAS_CANAL.ew, flames: perto(-4.5, -64, 9) });
+  const ns = superficie(kit, { geo: deitado(C.CN0, C.CN1, C.CW1, o.RU3, C.y, 'z', 70), flow: [0, 1.35], turb: 0.8, scale: 0.85, foam: 0.16, edgeFoam: 0.9, width: C.CN1 - C.CN0, ...cores, rocks: PEDRAS_CANAL.ns, agito: [0.34, 0, 7], estrela: [0.4, 0], mirror: espelho, sonda: sRua, borda: { x: (C.CN0 + C.CN1) / 2, z: o.RU3, len: 2.6, desce: 0.1 }, flames: perto(-0.5, -30, 26) });
   // o cais: a água que a queda revira (a espuma grande no pé dela) e que sai por baixo do portão
-  const cais = superficie(kit, { geo: deitado(CA[0], o.pocaX1, CA[1], CA[3] + 1.4, o.YC + 0.3, 'z', 10), flow: [0, 0.55], turb: 0.75, scale: 0.8, foam: 0.14, edgeFoam: 0.5, width: o.pocaX1 - CA[0], ...cores, source: [(C.CN0 + C.CN1) / 2, o.RU3 + 0.6, 1.7, 1.4], flames: perto(2, -5, 9) });
+  const cais = superficie(kit, { geo: deitado(CA[0], o.pocaX1, CA[1], CA[3] + 1.4, o.YC + 0.3, 'z', 10), agito: [0.4, 6, 0], estrela: [0.35, 0.8], sonda: sCais, flow: [0, 0.55], turb: 0.75, scale: 0.8, foam: 0.14, edgeFoam: 0.5, width: o.pocaX1 - CA[0], ...cores, source: [(C.CN0 + C.CN1) / 2, o.RU3 + 0.6, 1.7, 1.4], flames: perto(2, -5, 9) });
   for (const s of [tunel, ew, ns, cais]) s.mesh.userData.noPlan = true;
-  const corQueda = { dark: 0x153a2c, mid: 0x4a9a78, foamColor: FRIO };
+  const corQueda = { dark: 0x16262c, mid: 0x587278, foamColor: FRIO, estrela: 0.8 };
   // as QUEDAS com corpo (a lâmina grossa num jorro só, a espuma onde bate): a do rio no canal e a do canal no cais (com a pedra molhada atrás)
   const q1 = cachoeira(kit, { x: o.X0 - 0.08, y: o.rioY - 0.07, z: o.arcoZ, nx: 1, nz: 0, w: 1.36, wBot: 1.3, bolo: 0.12, fio: 2.6, yBot: C.y, v0: 1.3, maxOut: 0.7, seed: 61, jorros: 1, crista: 0.2, espessura: 0.7, parede: false, fios: false, ...corQueda });
   const q2 = cachoeira(kit, { x: (C.CN0 + C.CN1) / 2, y: C.y - 0.1, z: o.RU3, nx: 0, nz: 1, w: 1.45, wBot: 1.9, bolo: 0.45, fio: 1.8, yBot: o.YC + 0.3, v0: 1.4, maxOut: 1.2, seed: 63, jorros: 1, crista: 0.18, espessura: 0.6, ...corQueda });
   // o respingo no pé das duas e a NÉVOA que sobe do cais (poucos tufos, pontilhados)
   const br1 = borrifo(kit, { x: q1.pe.x, y: C.y + 0.02, z: q1.pe.z, r: 0.55, n: 14, up: 1.2 });
   const br = borrifo(kit, { x: q2.pe.x, y: o.YC + 0.32, z: q2.pe.z, r: 0.8, n: 26, up: 2.2 });
-  const vp = vapor(kit, { x: q2.pe.x, y: o.YC + 0.1, z: q2.pe.z + 0.3, r: 1.2, rise: 4.5, n: 7, size: [1.4, 3.0], rate: 0.04, color: 0x6a9488, k: 0.55 });
+  const vp = vapor(kit, { x: q2.pe.x, y: o.YC + 0.1, z: q2.pe.z + 0.3, r: 1.2, rise: 4.5, n: 7, size: [1.4, 3.0], rate: 0.04, color: 0x7a9094, k: 0.55 });
   // a borda molhada e o reflexo frio nas paredes da vala, do túnel e do cais
   const fx: Parameters<typeof bordaMolhada>[0] = [];
   const ya = C.y - 0.02;

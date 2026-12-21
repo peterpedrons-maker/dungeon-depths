@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Emitter, Kit } from '../kit';
+import { superficie } from '../agua';
 import { column, flagstones, floorPlane, groinVault, masonry, reliefMat, ST, stoneBox, transverseArch } from '../arch';
 import { bakeProps, placeProp } from '../props';
 
@@ -220,11 +221,19 @@ export function buildScribeGallery(kit: Kit, wz: number) {
   quad({ axis: 'x', at: XS, a0: ZS, a1: ZN, b0: DEEP, b1: Y0 - 0.2, facing: 1, k: under, rows: 8 });
   quad({ axis: 'y', at: CEIL, a0: XA, a1: XW, b0: ZS, b1: ZN, facing: -1, k: () => 0.1, rows: 1 });
   // a água parada lá embaixo (verde-escura, a cor da cisterna) e o reflexo das duas chamas, de cabeça para baixo e tremendo
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(XW - XS, LEN), new THREE.MeshBasicMaterial({ color: 0x061210, transparent: true, opacity: 0.94, depthWrite: false, fog: true }));
-  water.rotation.x = -Math.PI / 2;
-  water.position.set((XS + XW) / 2, WATER, ZM);
-  water.renderOrder = 1;
-  gal.add(water);
+  const agua = superficie(kit, {
+    geo: new THREE.PlaneGeometry(XW - XS, LEN).rotateX(-Math.PI / 2).translate((XS + XW) / 2, WATER, ZM),
+    turb: 0.1,
+    scale: 1.2,
+    deep: 0x060c0e,
+    lit: 0x142024,
+    env: 0x1c262a,
+    f0: 0.12,
+    espelha: 1,
+    opacidade: 0.9,
+  });
+  kit.fxUpd.push(() => agua.update());
+  gal.add(agua.mesh);
 
   // ── a janela vista de fora: a parede do corredor tem 30 cm; ombreiras, peitoril de fora e verga em pedra lavrada ──
   // (1 cm atrás da face de dentro da parede, que é um plano em x = -7)

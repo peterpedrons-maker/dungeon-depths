@@ -99,7 +99,12 @@ let espelhando = false;
 // ── O ESPELHO DE VERDADE (só PC, qualidade alta): a sala desenhada de novo do ponto de vista espelhado na superfície, numa imagem pequena (a
 // metade da imagem do jogo: o reflexo sai pixelado como o resto), a cada quadro em que a superfície aparece. A conta é a do `Reflector` do
 // three.js (a câmera espelhada e o plano de corte oblíquo), sem a malha dele: a nossa superfície só lê a imagem. ──
-class Espelho {
+export class Espelho {
+  private quadro = -1; // (várias superfícies no mesmo nível dividem UM reflexo por quadro)
+  private malhas: THREE.Mesh[] = [];
+  usa(m: THREE.Mesh) {
+    this.malhas.push(m);
+  }
   rt = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, depthBuffer: true });
   texM = new THREE.Matrix4();
   on = false; // (a superfície lê o reflexo deste quadro?)
@@ -114,7 +119,6 @@ class Espelho {
   private clip = new THREE.Vector4();
   private q = new THREE.Vector4();
   constructor(
-    private mesh: THREE.Mesh,
     private center: THREE.Vector3, // um ponto da superfície (local)
     private alcance: number, // (m) mais longe que isto, o reflexo falso basta
   ) {
@@ -123,10 +127,11 @@ class Espelho {
     this.rt.texture.generateMipmaps = false;
   }
   render(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) {
+    if (this.quadro === renderer.info.render.frame && this.quadro >= 0) return;
     this.on = false;
     const { q, coarse } = aguaQual();
     if (q !== 'alta' || coarse) return;
-    const m = this.mesh;
+    const m = this.malhas[0];
     this.p.copy(this.center).applyMatrix4(m.matrixWorld);
     this.eye.setFromMatrixPosition(camera.matrixWorld);
     if (this.eye.distanceTo(this.p) > this.alcance) return;
@@ -166,7 +171,7 @@ class Espelho {
     P[6] = this.clip.y;
     P[10] = this.clip.z + 1 - 0.003;
     P[14] = this.clip.w;
-    m.visible = false;
+    for (const x of this.malhas) x.visible = false;
     const sh = renderer.shadowMap.autoUpdate;
     renderer.shadowMap.autoUpdate = false;
     renderer.setRenderTarget(this.rt);
@@ -175,11 +180,69 @@ class Espelho {
     renderer.render(scene, cam);
     renderer.shadowMap.autoUpdate = sh;
     renderer.setRenderTarget(cur);
-    m.visible = true;
+    for (const x of this.malhas) x.visible = true;
     this.on = true;
+    this.quadro = renderer.info.render.frame;
   }
   dispose() {
     this.rt.dispose();
+  }
+}
+
+// ── A SONDA: o lugar fotografado UMA vez num cubo de 64 px, uma face por quadro (seis quadros: sem engasgo no celular). Várias águas do mesmo lugar
+// dividem a mesma foto. ──
+export interface SondaOpts {
+  at: THREE.Vector3;
+  box: [number, number, number, number, number, number];
+  perto?: number;
+  k?: number;
+  esconde?: () => THREE.Object3D[]; // o que não pode sair na foto (uma chama que é resposta de enigma)
+}
+export class Sonda {
+  cubo = new THREE.WebGLCubeRenderTarget(64, { type: THREE.HalfFloatType, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+  pronta = false;
+  private cam = new THREE.CubeCamera(0.1, 34, this.cubo);
+  private face = 0;
+  private desde = -1;
+  private quadro = -1;
+  private pw = new THREE.Vector3();
+  private eye = new THREE.Vector3();
+  constructor(public o: SondaOpts) {}
+  foto(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera, mesh: THREE.Mesh) {
+    if (this.pronta || this.quadro === renderer.info.render.frame) return;
+    const pai = mesh.parent ?? mesh; // (o ponto é da SALA: a malha pode subir e descer com o nível)
+    this.pw.copy(this.o.at).applyMatrix4(pai.matrixWorld);
+    this.eye.setFromMatrixPosition(camera.matrixWorld);
+    if (!this.face && this.eye.distanceTo(this.pw) >= (this.o.perto ?? 14)) return;
+    if (this.desde < 0) this.desde = fxClock.value;
+    if (fxClock.value - this.desde <= 0.6) return; // (a sala já está montada há um tempo: as texturas subiram)
+    const cam = this.cam;
+    if (cam.coordinateSystem !== renderer.coordinateSystem) {
+      cam.coordinateSystem = renderer.coordinateSystem;
+      cam.updateCoordinateSystem();
+    }
+    cam.position.copy(this.pw);
+    cam.updateMatrixWorld();
+    const cur = renderer.getRenderTarget();
+    const f = renderer.getActiveCubeFace();
+    const mip = renderer.getActiveMipmapLevel();
+    const vis = mesh.visible;
+    mesh.visible = false;
+    const fora = (this.o.esconde?.() ?? []).filter((x) => x.visible);
+    for (const x of fora) x.visible = false;
+    renderer.setRenderTarget(this.cubo, this.face);
+    renderer.state.buffers.depth.setMask(true);
+    renderer.clear();
+    renderer.render(scene, cam.children[this.face] as THREE.Camera);
+    renderer.setRenderTarget(cur, f, mip);
+    mesh.visible = vis;
+    for (const x of fora) x.visible = true;
+    this.face++;
+    if (this.face >= 6) this.pronta = true;
+    this.quadro = renderer.info.render.frame;
+  }
+  dispose() {
+    this.cubo.dispose();
   }
 }
 
@@ -197,21 +260,30 @@ export interface SuperficieOpts {
   env?: THREE.ColorRepresentation; // o que o reflexo falso espelha (o escuro do teto)
   foamColor?: THREE.ColorRepresentation;
   flames?: Emitter[]; // até 4 chamas que a água espelha (a luz delas treme com a chama)
+  flamesPerto?: { de: () => Emitter[]; x: number; z: number; r: number }; // (§260) ou: as até 4 chamas mais perto do ponto, escolhidas no 1º quadro (a sala já tem todas)
   flameColor?: THREE.ColorRepresentation;
   beam?: { x: number; z: number; r: number; k: number; color?: THREE.ColorRepresentation }; // onde um feixe bate na água
   rocks?: [number, number, number][]; // até 6 pedras (x, z, raio): a espuma em volta e a esteira corrente abaixo
   source?: [number, number, number, number]; // o pé de uma queda (x, z, raio, força): a água branca
-  mirror?: { center: THREE.Vector3; alcance?: number }; // pode ter o reflexo de verdade (PC, qualidade alta)
+  mirror?: { center: THREE.Vector3; alcance?: number } | Espelho; // pode ter o reflexo de verdade (PC, qualidade alta)
   // A SONDA (o reflexo falso de todas as qualidades): o lugar fotografado UMA vez num cubo pequeno (64 px), do ponto `at`, quando o jogador
   // chega a `perto` metros; a água o espelha corrigido pela caixa `box` (x0, y0, z0, x1, y1, z1, local: as paredes em volta), para o reflexo
   // não escorregar quando se anda. As chamas continuam tremendo por cima (o brilho delas é conta, não foto)
-  sonda?: { at: THREE.Vector3; box: [number, number, number, number, number, number]; perto?: number; k?: number };
+  sonda?: SondaOpts | Sonda;
   // A BORDA ONDE ELA CAI (v3, Pedro): o meio da beirada (x, z) e o trecho antes dela em que a água sente a queda (`len`, m; padrão 2,4).
   // Ali a corrente acelera, as faixas esticam e ficam mais rápidas e claras, a lâmina se arqueia para baixo até a quina (a geometria precisa
   // de fileiras ao longo da corrente para isso), encrespa, e logo antes da quina aparecem as ondinhas de pé e a espuma. A queda em si é uma
   // `cachoeira()` com a boca nesta beirada, `y` = o nível da água menos `desce`
   borda?: { x: number; z: number; len?: number; desce?: number };
   f0?: number; // o quanto ela espelha olhando de cima (0,06 = água funda; mais = a lâmina rasa sobre pedra escura, que lê como espelho)
+  // (§260, Pedro: «a água fica muito mais agitada perto da queda, no começo e no fim; já no meio, mais estável») o quanto ela se mexe longe das quedas
+  // (0..1) e até onde a agitação chega: depois do pé de uma queda (`source`, m) e antes da borda onde ela cai (`borda`, m)
+  agito?: [number, number, number];
+  // (§260) os FIOS DA ESTRELA: a luz fria que desce com a água, em fios finos dentro dela: a força, e a força perto da `source`
+  estrela?: [number, number];
+  espelha?: number; // (§260) 0..1: o quanto ela espelha a mais (a água clara, em lugar escuro, vive do reflexo)
+  corEstrela?: THREE.ColorRepresentation;
+  recorte?: [number, number, number]; // (a poça: x, z, raio) a beira torta, como a água que se espalhou no chão
   fundo?: [number, number, number]; // (§259) o fundo visto pela água: a fundura (m), o quanto as pedras dele aparecem e a rede de luz (0..1)
   curva?: [number, number]; // (§259) no fim do trecho a corrente (+x) vira para +z, para o trecho seguinte: o x da quina de dentro e o da parede de fora
   opacidade?: number; // < 1: a lâmina rasa deixa ver a pedra embaixo (uma camada só, misturada)
@@ -219,6 +291,7 @@ export interface SuperficieOpts {
 export interface Superficie {
   mesh: THREE.Mesh;
   anel(x: number, z: number, amp?: number): void;
+  mexe(turb: number): void; // (§260) o quanto ela se agita agora
   update(): void;
   dispose(): void;
 }
@@ -258,7 +331,7 @@ const SURF_FS = `
   uniform float uReal; uniform sampler2D uRefl; uniform float uGlint; uniform float uF0; uniform float uOpac; uniform vec4 uBorda;
   uniform samplerCube uCube; uniform float uHasCube; uniform float uCubeK; uniform vec3 uProbe; uniform vec3 uBox0; uniform vec3 uBox1; uniform mat3 uRotW;
   varying vec3 vL; varying vec3 vE; varying vec4 vR; varying float vFog; varying vec2 vUv;
-  uniform vec4 uCurva; uniform vec3 uFundo; uniform float uBeira;
+  uniform vec4 uCurva; uniform vec3 uFundo; uniform float uBeira; uniform float uEspelha; uniform vec3 uAgito; uniform vec2 uEstrela; uniform vec3 uEstrelaC; uniform vec3 uRecorte; uniform vec3 uOff;
   vec2 nz(vec2 p){ return texture2D(uNoise, p).rg - 0.5; }
   // (§259) A CORRENTE VIVA: a água não é um desenho que desliza inteiro. O grosso dela corre com a corrente (sem emenda, para sempre) e o que cada
   // ponto tem de DIFERENTE (dv, m/s: mais devagar na beira, o desvio em volta da pedra, os redemoinhos) deforma o desenho em duas fases que se
@@ -302,6 +375,14 @@ const SURF_FS = `
   void main(){
     vec2 p = vL.xz;
     float t = uT;
+    float recK = 1.0;
+    if (uRecorte.z > 0.0) {
+      vec2 rd = p - uRecorte.xy;
+      float an0 = atan(rd.y, rd.x);
+      float rr = uRecorte.z * (0.72 + 0.28 * texture2D(uNoise, vec2(cos(an0), sin(an0)) * 0.17 + uRecorte.xy * 0.13).r + 0.07 * sin(an0 * 5.0 + uRecorte.x));
+      recK = (rr - length(rd)) / uRecorte.z;
+      if (recK < 0.0) discard;
+    }
     float s = uScale;
     vec2 f = uFlow;
     float sp0 = length(f);
@@ -363,6 +444,15 @@ const SURF_FS = `
       co = mix(co, c2, kc);
     }
     g *= uTurb * (1.0 + 1.6 * kb);
+    // A AGITAÇÃO: forte no pé da queda, forte de novo antes da borda, quase um espelho no meio
+    float ag = 1.0;
+    if (uAgito.y + uAgito.z > 0.0) {
+      float k1 = 0.0;
+      if (uSrc.w > 0.0 && uAgito.y > 0.0) k1 = pow(clamp(1.0 - max(length(p - uSrc.xy) - uSrc.z * 0.5, 0.0) / uAgito.y, 0.0, 1.0), 1.5);
+      float k2 = uBorda.w > 0.0 && uAgito.z > 0.0 ? pow(clamp(1.0 + eb / uAgito.z, 0.0, 1.0), 1.7) : 0.0;
+      ag = mix(uAgito.x, 1.3, max(k1, k2));
+      g *= ag;
+    }
     // a lâmina se curva para baixo até a quina (a luz muda nela) e, logo antes, as ONDINHAS DE PÉ: cristas paradas de través, tremendo
     float sw = 0.0;
     if (uBorda.w > 0.0) {
@@ -389,25 +479,28 @@ const SURF_FS = `
     vec3 N = normalize(vec3(-g.x, 1.0, -g.y));
     vec3 V = normalize(vE - vL);
     float ndv = clamp(dot(N, V), 0.0, 1.0);
-    float F = uF0 + (1.0 - uF0) * pow(1.0 - ndv, 4.0);
+    // (§260: a água calma espelha mais; olhando de lado, quase tudo)
+    float F = uF0 + (1.0 - uF0) * pow(1.0 - ndv, mix(4.0, 2.4, uEspelha));
     vec3 R = reflect(-V, N);
     // o reflexo: o de verdade (o espelho, PC), a sonda (o lugar fotografado) ou, sem nada, o escuro de cima
     vec3 refl = uEnv * (0.25 + 0.75 * smoothstep(0.75, 0.04, R.y));
     if (uReal > 0.5) refl = texture2D(uRefl, vR.xy / vR.w + g * 0.07).rgb;
-    else if (uHasCube > 0.5) refl = textureCube(uCube, uRotW * naCaixa(vL, R)).rgb * uCubeK;
+    else if (uHasCube > 0.0) refl = mix(refl, textureCube(uCube, uRotW * naCaixa(vL + uOff, R)).rgb * uCubeK, uHasCube);
+    refl *= 1.0 + 0.7 * uEspelha;
     // as CHAMAS na água: o brilho delas pelo raio refletido (a ondulação estica o brilho numa coluna que treme, como na água de verdade)
     vec3 glow = vec3(0.0);
     for (int i = 0; i < 4; i++) {
       vec4 fl = uFl[i];
       if (fl.w <= 0.0) continue;
-      vec3 Ld = fl.xyz - vL;
+      vec3 Ld = fl.xyz - vL - uOff;
       float dist = length(Ld);
       float sp = max(dot(R, Ld / dist), 0.0);
       // (o fio forte da chama e o halo dela; sem sonda, também a parede que ela acende, larga e fraca)
       glow += uFlC * (pow(sp, 160.0) * 2.4 + pow(sp, 22.0) * 0.25 + pow(sp, 3.0) * 0.16 * (1.0 - uHasCube)) * fl.w / (1.0 + dist * dist * 0.03);
     }
     // a ESPUMA: solta na corrente (em fios, esticada no sentido dela), nas pedras (em volta e na esteira), no pé da queda, na beira
-    float fm = uFoam;
+    float calmo = min(ag, 1.0); // (a água calma quase não faz espuma solta; em volta das pedras, sempre)
+    float fm = uFoam * calmo;
     for (int i = 0; i < 6; i++) {
       vec4 rk = uRock[i];
       if (rk.z <= 0.0) continue;
@@ -423,7 +516,7 @@ const SURF_FS = `
       float al = max(dot(d, fd), 0.0);
       fm += uSrc.w * smoothstep(uSrc.z * (1.0 + al * 0.22), uSrc.z * 0.1, length(d - fd * al * 0.6));
     }
-    fm += uEdgeFoam * smoothstep(0.16, 0.0, edv) * (1.0 + 1.5 * kb);
+    fm += uEdgeFoam * smoothstep(0.16, 0.0, edv) * (0.35 + 0.65 * calmo) * (1.0 + 1.5 * kb);
     // a espuma da quina: nas cristas das ondinhas de pé e numa faixa logo antes da beirada
     fm += max(sw, 0.0) * 0.7 + smoothstep(-0.75, -0.08, eb) * 0.32;
     // (a espuma se desfaz em RENDA: cheia onde nasce, só os fios onde está sumindo)
@@ -454,18 +547,49 @@ const SURF_FS = `
       c += uBeamC * bk * smoothstep(0.86, 0.95, sp) * 2.0 * uGlint;
     }
     c += uFoamC * ringL * 0.22;
+    // OS FIOS DA ESTRELA: poucos, finos, compridos, levados pela corrente e tortos com ela; acendem e somem ao longo do caminho
+    float est = 0.0;
+    if (uEstrela.x + uEstrela.y > 0.0) {
+      float ks = uSrc.w > 0.0 ? exp(-max(length(p - uSrc.xy) - uSrc.z * 0.5, 0.0) / 5.0) : 0.0;
+      float forca = uEstrela.x + uEstrela.y * ks;
+      for (int i = 0; i < 2; i++) {
+        float ki = i == 0 ? 1.0 - kc : kc;
+        if (ki <= 0.0) continue;
+        vec2 e = i == 0 ? vec2(al0, dot(p, fs)) : vec2(p.y, -p.x);
+        e.x -= tt * 0.92;
+        e += (co.xy + (rm.rg - 0.5) * 0.9) * 0.45;
+        float n = texture2D(uNoise, vec2(e.x * 0.045, e.y * 0.21 + 0.11)).r;
+        float n2 = texture2D(uNoise, vec2(e.x * 0.06 + 0.4, e.y * 0.33 + 0.63)).g;
+        float vivo = texture2D(uNoise, vec2(e.x * 0.05 + 0.7, e.y * 0.05)).b;
+        float v = smoothstep(0.42, 0.72, vivo);
+        float fio = smoothstep(0.035, 0.0, abs(n - 0.5)) + 0.7 * smoothstep(0.028, 0.0, abs(n2 - 0.52));
+        float halo = smoothstep(0.16, 0.0, abs(n - 0.5)) * 0.16;
+        est += (fio + halo) * v * ki;
+      }
+      est = min(est, 1.2) * forca * (1.0 - 0.7 * clamp(foam, 0.0, 1.0));
+      c += uEstrelaC * est;
+    }
     // perto da queda as faixas ficam mais claras (a água esticada pega mais luz)
     c += uFoamC * kb * kb * smoothstep(0.48, 0.74, fn) * 0.45;
-    c = mix(c, uFoamC * (0.72 + 0.28 * fn), clamp(foam, 0.0, 1.0));
+    c = mix(c, uFoamC * (0.5 + 0.55 * smoothstep(0.2, 0.75, fn)), clamp(foam, 0.0, 1.0));
     c *= uDim;
     // (a lâmina rasa: a pedra aparece por baixo onde a água não espelha; o reflexo, o brilho e o anel ficam inteiros)
-    float a = uOpac < 1.0 ? clamp(uOpac + F * 1.4 + length(glow) * 0.6 + ringL * 0.5, 0.0, 1.0) : 1.0;
+    // (§260) mais clara na beira e mais cheia no meio, onde é funda; a espuma e os fios da estrela, inteiros
+    float a = 1.0;
+    if (uOpac < 1.0) {
+      float meio = uBeira > 0.5 ? mix(0.62, 1.12, smoothstep(0.0, uW * 0.4, edv)) : 1.0;
+      if (uRecorte.z > 0.0) meio = mix(0.45, 1.05, smoothstep(0.0, 0.3, recK));
+      a = clamp(uOpac * meio + F * 1.4 + length(glow) * 0.6 + ringL * 0.5, 0.0, 1.0);
+      a = max(max(a, clamp(foam, 0.0, 1.0) * 0.95), clamp(est, 0.0, 1.0) * 0.9);
+    }
     gl_FragColor = vec4(mix(fogColor, c, vFog), a);
   }`;
 
-export function superficie(kit: Kit, o: SuperficieOpts): Superficie {
-  const flames = (o.flames ?? []).slice(0, 4);
-  const base = flames.map((e) => Math.max(1, e.intensity));
+export function superficie(kit: Pick<Kit, 'group'>, o: SuperficieOpts): Superficie {
+  const so = o.sonda ? (o.sonda instanceof Sonda ? o.sonda : new Sonda(o.sonda)) : null;
+  let flames = (o.flames ?? []).slice(0, 4);
+  let base = flames.map((e) => Math.max(1, e.intensity));
+  let busca = o.flamesPerto;
   const rings = Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, -99, 0));
   let ri = 0;
   const rocks = Array.from({ length: 6 }, (_, i) => {
@@ -504,14 +628,20 @@ export function superficie(kit: Kit, o: SuperficieOpts): Superficie {
         uBorda: { value: o.borda ? new THREE.Vector4(o.borda.x, o.borda.z, o.borda.len ?? 2.4, o.borda.desce ?? 0.09) : new THREE.Vector4(0, 0, 0, 0) },
         uBeira: { value: o.width ? 1 : 0 }, // (só com a largura dada o uv.x diz a beira)
         uFundo: { value: new THREE.Vector3(...(aguaQual().q === 'baixa' ? [0, 0, 0] as const : (o.fundo ?? [0, 0, 0]))) },
+        uEspelha: { value: o.espelha ?? 0 },
+        uAgito: { value: new THREE.Vector3(...(o.agito ?? [1, 0, 0])) },
+        uEstrela: { value: new THREE.Vector2(...(o.estrela ?? [0, 0])) },
+        uEstrelaC: { value: col(o.corEstrela ?? 0x7fe0a8) },
+        uRecorte: { value: new THREE.Vector3(...(o.recorte ?? [0, 0, 0])) },
+        uOff: { value: new THREE.Vector3() },
         uCurva: { value: o.curva ? new THREE.Vector4(...o.curva, 0, 1) : new THREE.Vector4(0, 0, 0, 0) },
         uOpac: { value: o.opacidade ?? 1 },
         uCube: { value: null },
         uHasCube: { value: 0 },
-        uCubeK: { value: o.sonda?.k ?? 1 },
-        uProbe: { value: o.sonda ? o.sonda.at.clone() : new THREE.Vector3() },
-        uBox0: { value: new THREE.Vector3(...(o.sonda?.box.slice(0, 3) ?? [0, 0, 0])) },
-        uBox1: { value: new THREE.Vector3(...(o.sonda?.box.slice(3, 6) ?? [1, 1, 1])) },
+        uCubeK: { value: so?.o.k ?? 1 },
+        uProbe: { value: so ? so.o.at.clone() : new THREE.Vector3() },
+        uBox0: { value: new THREE.Vector3(...(so?.o.box.slice(0, 3) ?? [0, 0, 0])) },
+        uBox1: { value: new THREE.Vector3(...(so?.o.box.slice(3, 6) ?? [1, 1, 1])) },
         uRotW: { value: new THREE.Matrix3() },
       }),
       defines: { FASES: aguaQual().q === 'baixa' ? 1 : 2 },
@@ -520,6 +650,9 @@ export function superficie(kit: Kit, o: SuperficieOpts): Superficie {
       fog: true,
       transparent: (o.opacidade ?? 1) < 1,
       depthWrite: (o.opacidade ?? 1) >= 1,
+      polygonOffset: !!o.recorte, // (a poça: um dedo de água em cima do piso)
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -4,
     }),
   );
   // (o `withFog` copia os valores: as listas e as texturas voltam a ser as nossas, que o `update`, o `anel` e o espelho mexem)
@@ -536,45 +669,21 @@ export function superficie(kit: Kit, o: SuperficieOpts): Superficie {
   kit.group.add(mesh);
   let esp: Espelho | null = null;
   if (o.mirror) {
-    esp = new Espelho(mesh, o.mirror.center, o.mirror.alcance ?? 26);
+    esp = o.mirror instanceof Espelho ? o.mirror : new Espelho(o.mirror.center, o.mirror.alcance ?? 26);
+    esp.usa(mesh);
     mat.uniforms.uRefl.value = esp.rt.texture;
     mat.uniforms.uTexM.value = esp.texM;
   }
-  // a sonda: o cubo é feito na 1ª vez que a câmera chega perto (e a sala já está montada há um tempo: as texturas subiram)
-  let cube: THREE.WebGLCubeRenderTarget | null = null;
-  let cubeCam: THREE.CubeCamera | null = null;
-  let pertoDesde = -1;
-  const pw = new THREE.Vector3();
-  const eye = new THREE.Vector3();
-  const sonda = o.sonda;
-  if (sonda) {
-    cube = new THREE.WebGLCubeRenderTarget(64, { type: THREE.HalfFloatType, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.NearestFilter });
-    cubeCam = new THREE.CubeCamera(0.1, 34, cube);
-    mat.uniforms.uCube.value = cube.texture;
-  }
-  if (esp || sonda)
+  if (so) mat.uniforms.uCube.value = so.cubo.texture;
+  if (esp || so)
     mesh.onBeforeRender = (renderer, scene, camera) => {
       // (dentro do reflexo ou da foto de outra superfície, não: um de cada vez)
       if (espelhando) return;
       espelhando = true;
       try {
-        if (sonda && cube && cubeCam && mat.uniforms.uHasCube.value < 0.5) {
-          pw.copy(sonda.at).applyMatrix4(mesh.matrixWorld);
-          eye.setFromMatrixPosition(camera.matrixWorld);
-          if (eye.distanceTo(pw) < (sonda.perto ?? 14)) {
-            if (pertoDesde < 0) pertoDesde = fxClock.value;
-            else if (fxClock.value - pertoDesde > 0.6) {
-              mesh.visible = false;
-              const cur = renderer.getRenderTarget();
-              cubeCam.position.copy(pw);
-              cubeCam.updateMatrixWorld();
-              cube.clear(renderer, true, true, true);
-              cubeCam.update(renderer, scene);
-              renderer.setRenderTarget(cur);
-              mesh.visible = true;
-              mat.uniforms.uHasCube.value = 1;
-            }
-          }
+        if (so) {
+          so.foto(renderer, scene, camera, mesh);
+          if (so.pronta && mat.uniforms.uHasCube.value < 1) mat.uniforms.uHasCube.value = Math.min(1, mat.uniforms.uHasCube.value + 0.04); // (o reflexo aparece aos poucos)
         }
         if (esp) {
           esp.render(renderer, scene, camera);
@@ -591,22 +700,54 @@ export function superficie(kit: Kit, o: SuperficieOpts): Superficie {
       rings[ri].set(x, z, fxClock.value, amp);
       ri = (ri + 1) % rings.length;
     },
+    mexe(turb) {
+      mat.uniforms.uTurb.value = turb;
+    },
     update() {
       const { reduce } = aguaQual();
       mat.uniforms.uGlint.value = reduce ? 0 : 1;
+      (mat.uniforms.uOff.value as THREE.Vector3).copy(mesh.position);
       (mat.uniforms.uRotW.value as THREE.Matrix3).setFromMatrix4(mesh.matrixWorld);
+      if (busca) {
+        const b = busca;
+        busca = undefined;
+        const quente = (c: number) => ((c >> 16) & 255) > (c & 255) * 1.3;
+        const d = (e: Emitter) => Math.hypot(e.pos.x - b.x, e.pos.z - b.z);
+        flames = b.de().filter((e) => quente(e.color) && d(e) < b.r).sort((x, y) => d(x) - d(y)).slice(0, 4);
+        base = flames.map((e) => Math.max(1, e.intensity));
+      }
       flames.forEach((e, i) => {
-        const k = e.intensity / base[i];
+        const k = Math.min(1.25, e.intensity / base[i]);
         fl[i].set(e.pos.x, e.pos.y + 0.1, e.pos.z, k * (1 - 0.6 * (1 - Math.min(1, e.lit + 0.4))));
       });
       if (!esp) mat.uniforms.uReal.value = 0;
     },
     dispose() {
       esp?.dispose();
-      cube?.dispose();
+      so?.dispose();
     },
   };
 }
+// (§260) A POÇA: um dedo de água clara no chão, de beira torta, que mostra a pedra por baixo e espelha as chamas de perto. É a poça de todas as
+// salas (`kit.puddle` e a pocinha embaixo de cada goteira, engine/world.ts)
+export function poca(alvo: Pick<Kit, 'group'>, chamas: () => Emitter[], x: number, y: number, z: number, r: number): Superficie {
+  const geo = new THREE.PlaneGeometry(r * 2.1, r * 2.1).rotateX(-Math.PI / 2).translate(x, y, z);
+  const s = superficie(alvo, {
+    geo,
+    turb: 0.05,
+    scale: 2,
+    deep: 0x05080a, // (no chão, a água ESCURECE a pedra; o claro nela é só o que ela espelha)
+    lit: 0x0c1315,
+    env: 0x12181b,
+    f0: 0.1,
+    espelha: 1,
+    opacidade: 0.55,
+    recorte: [x, z, r],
+    flamesPerto: { de: chamas, x, z, r: 9 },
+  });
+  return s;
+}
+
 // ── A CACHOEIRA ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 // (v2, pedido do Pedro, 20/12: «parece uma folha só com um desenho de água, sem volume nenhum») A água agora tem CORPO, de qualquer ângulo:
 //  · a SEÇÃO é curva: um arco largo (mais que meio cilindro) em volta do eixo da queda, que engrossa e se abre ao cair; a frente pega a luz e
@@ -642,6 +783,7 @@ export interface CachoeiraOpts {
   espessura?: number; // o quanto ela é grossa (1 = o padrão; uma bica de canal, lâmina rasa que dobra a borda, ~0,45)
   jorros?: number; // em quantos jorros desiguais ela se abre (1 a 3; padrão pela largura: 3 a partir de 1,8 m, 2 a partir de 0,9 m)
   bolo?: number; // (§259) o quanto a seção engrossa e afina ao cair (1 = a cachoeira alta; perto de 0 = a bica curta, que não pode sair do canal)
+  estrela?: number; // (§260) os fios da luz da estrela que descem com a água (0 = nenhum)
   fio?: number; // (§259) quantos fios na largura (1 = a cachoeira larga; 2 ou mais = a queda estreita, vista de perto)
   dark?: THREE.ColorRepresentation;
   mid?: THREE.ColorRepresentation;
@@ -680,7 +822,7 @@ const CACH_VS = `
 const CACH_FS = `
   ${FOG_PARS}
   uniform vec3 fogColor;
-  uniform float uT; uniform sampler2D uNoise; uniform float uSeed; uniform float uDim; uniform float uFio;
+  uniform float uT; uniform sampler2D uNoise; uniform float uSeed; uniform float uDim; uniform float uFio; uniform float uEst; uniform vec3 uEstC;
   uniform vec3 uDark; uniform vec3 uMid; uniform vec3 uFoamC; uniform vec3 uL;
   uniform vec3 uBeamA; uniform vec3 uBeamD; uniform float uBeamR; uniform vec3 uBeamC;
   varying vec2 vUv; varying float vL; varying float vF; varying float vT; varying float vJ; varying vec3 vP; varying vec3 vN; varying vec3 vE; varying float vFog;
@@ -726,6 +868,12 @@ const CACH_FS = `
     float sp = pow(max(dot(reflect(-V, N), uL), 0.0), 9.0);
     float run = texture2D(uNoise, vec2(x * 0.22 + 0.5, y * 0.28)).r;
     c += uFoamC * sp * smoothstep(0.45, 0.72, run) * 0.75;
+    // (§260) os fios da estrela que descem com ela
+    if (uEst > 0.0) {
+      float e1 = texture2D(uNoise, vec2(x * 0.21 + 0.4, y * 0.11)).g;
+      float vivo = texture2D(uNoise, vec2(x * 0.1 + 0.2, y * 0.2)).r;
+      c += uEstC * smoothstep(0.045, 0.0, abs(e1 - 0.5)) * smoothstep(0.4, 0.7, vivo) * uEst * (0.4 + 0.6 * front);
+    }
     // o feixe que a atravessa
     vec3 w = vP - uBeamA;
     float al = dot(w, uBeamD);
@@ -892,6 +1040,8 @@ export function cachoeira(kit: Kit, o: CachoeiraOpts) {
         uSide: { value: side.clone() },
         uBolo: { value: o.bolo ?? 1 },
         uFio: { value: o.fio ?? 1 },
+        uEst: { value: o.estrela ?? 0 },
+        uEstC: { value: col(0x7fe0a8) },
         uDark: { value: col(o.dark ?? 0x1c2e30) },
         uMid: { value: col(o.mid ?? 0x3a5654) },
         uFoamC: { value: col(o.foamColor ?? 0xc4dad4) },

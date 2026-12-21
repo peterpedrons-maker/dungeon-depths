@@ -355,7 +355,7 @@ export function buildC4OndeAAguaCai(ctx: Ctx): Room {
     BF.stone(1.0, 0.3, 1.0, molhado, X0 + 0.4, QUEDA.crista + 2.0 + 3.15, PQ.z1 - 0.5);
   }
   const beam = { from: FURO.clone(), to: IMPACTO.clone(), r: 1.1, color: FRIO };
-  const corQueda = { dark: 0x153a2c, mid: 0x4a9a78, foamColor: FRIO };
+  const corQueda = { dark: 0x16282c, mid: 0x5c7a7c, foamColor: 0xcadcdc, estrela: 1.1 }; // (§260: a água é água, clara; a luz da estrela desce nela em fios)
   // a queda de cima: da fenda até o alto partido (curta, estreita); a grande: do alto partido até o rio
   const alta = cachoeira(kit, { x: X0 + 0.12, y: QUEDA.fendaY, z: QUEDA.z, nx: 1, nz: 0, w: 0.95, wBot: 1.2, yBot: QUEDA.crista + 0.04, v0: 0.55, maxOut: 0.45, seed: 52, ...corQueda });
   const grande = cachoeira(kit, { x: PQ.x1 + 0.04, y: QUEDA.crista, z: QUEDA.z, nx: 1, nz: 0, w: 2.4, wBot: 4.0, yBot: RIO_Y, v0: 1.3, maxOut: 1.6, seed: 55, beam: { ...beam, k: 0.5 }, ...corQueda });
@@ -436,9 +436,13 @@ export function buildC4OndeAAguaCai(ctx: Ctx): Room {
     foam: 0.3,
     edgeFoam: 0.8,
     width: RIO.z1 - RIO.z0,
-    deep: 0x1f5a40, // (o líquido junta embaixo: o rio BRILHA, verde-cobre, mais claro que a poça; é ele que diz a fundura, 24 m abaixo)
-    lit: 0x7ad0a0,
-    env: 0x1e4836,
+    // (§260) o rio é claro, frio, e o que BRILHA nele são os fios da luz da estrela: mais que na cidade, porque são eles que dizem a fundura, 24 m abaixo
+    deep: 0x14282c,
+    lit: 0x4a6a6e,
+    env: 0x2c4448,
+    estrela: [1.5, 1.2],
+    agito: [0.55, 9, 0],
+    fundo: [1.2, 0.5, 0.8],
     foamColor: FRIO,
     beam: { x: IMPACTO.x, z: IMPACTO.z, r: 2.4, k: 0.6, color: FRIO },
     rocks: [[-1.4, -12.2, 0.65], [3.6, -17.1, 0.75], [5.2, -12.4, 0.55], [1.6, -15.4, 0.95], [-0.6, -17.5, 0.5]],
