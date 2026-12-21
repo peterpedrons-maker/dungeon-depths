@@ -327,6 +327,10 @@ jogando e os relatórios de erro do aparelho dele.
 
 ## Ideias e pendências guardadas (não esquecer, não agora)
 
+- **O MURAL VIVO (teste, 22/12, à espera do Pedro):** o prólogo animado, a ideia dele: a moldura fica parada na parede e o «zoom» é outro desenho, maior,
+  dentro dela. Pronta só a cena da estrela, 18 s em seis planos (`ui/conto/estrelaviva.ts`; o pintor e o boneco articulado em `ui/conto/vivo.ts`), sem som
+  e FORA do jogo (nada a chama). Aprovada: as outras três cenas do prólogo, o som, e depois a 1ª história do Contador.
+
 - **ANIMAÇÃO DE VERDADE (Pedro, 21/12; para depois):** o Pedro quer ver uma animação do jogo que não seja gravação de jogo. Dois caminhos
   conversados: (1) um curta em pixel art desenhado quadro a quadro por código, no estilo do jogo (paleta, glifos, Escrivão, dado, Casa), com a
   música e os sons; teste sugerido: 15 a 20 s da noite da estrela (HISTORIA B12); (2) geradores de vídeo com IA grátis (CapCut/Dreamina, Google

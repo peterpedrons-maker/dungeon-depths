@@ -9,10 +9,12 @@ import { T, type Tx } from '../../i18n';
 // (as formas e os tipos do traço moram em scene/muralgiz.ts, DESIGN.md §229: os murais das salas usam as mesmas; aqui só a história)
 import { bird, circle, goat, ground, hop, house, house3d, jar, oven, pebbles, person, pipCount, puff, smallDie, spiral, sprouts, stair, stela, sun, type CItem } from '../../scene/muralgiz';
 export type { CDot, CItem, CStroke } from '../../scene/muralgiz';
+import type { Vivo } from './vivo';
 export interface CFrame {
   items: CItem[];
   line: string[]; // a legenda: as palavras (ids do léxico), na ordem em que o Contador as diz
   draw: number; // segundos para riscar o quadro inteiro
+  vivo?: Vivo; // (teste, 22/12) o quadro ANIMADO: em vez de riscado traço a traço, redesenhado 12 vezes por segundo (ui/conto/vivo.ts); `draw` = a duração
 }
 
 // A MOLDURA (fica na parede de um quadro para o outro): a faixa de dente de serra em cima e embaixo

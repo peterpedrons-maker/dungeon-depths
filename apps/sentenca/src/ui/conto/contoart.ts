@@ -12,6 +12,7 @@ import { wallBase } from '../chalkart';
 import { braseiro } from '../../scene/muralgiz';
 import { FLAME_H, FLAME_W, flameFrames } from '../../scene/textures';
 import type { CFrame, CItem } from './historia1';
+import { pintaVivo, VIVO_FPS } from './vivo';
 
 // a paleta do capítulo 1 (a mesma do motor, scene/engine/post.ts `PALETTE`; copiada aqui porque o protótipo fica fora do motor)
 const PALETTE = [
@@ -82,6 +83,7 @@ interface WordLay {
   cx: number; // o meio da palavra (px)
   t0: number; // quando o Contador a diz
 }
+const VELHO_RGB = [0.44, 0.44, 0.44]; // (o giz velho, apagado: o que está longe, nos quadros animados)
 const HOLD = 4.5; // segundos parado com o quadro inteiro
 const WIPE = 1.0; // a dissolução
 const WORD_T = 0.45; // o tempo de escrever uma palavra da legenda
@@ -130,11 +132,14 @@ export function makeConto(frames: CFrame[], opts: { braseiros?: boolean } = {}) 
   let words: WordLay[] = [];
   let now = 0; // o relógio geral (para o giz fresco)
   let finished = false;
+  let passo = -1; // (o quadro animado) o passo desenhado
+  let luzV = 0; // (idem) o clarão do quadro, 0..1
   let tipX = -1;
   let tipY = -1;
   const motes: { x: number; y: number; vx: number; vy: number; life: number; max: number }[] = [];
   const r = rnd(11);
 
+  const espera = () => (frames[fi]?.vivo ? 0.4 : HOLD);
   const toPx = (x: number, y: number) => [bx + x * sc, by + y * sc];
 
   // um item do desenho vira traços em pixels (com o tremor de mão `J`), na lista `out`
@@ -185,6 +190,13 @@ export function makeConto(frames: CFrame[], opts: { braseiros?: boolean } = {}) 
       acc += lift * 60 * k;
     }
     drawEnd = acc;
+    if (f.vivo) {
+      // (o quadro animado: a moldura já está na parede; o resto vem do `vivo`, a cada passo)
+      for (const p of plans) p.t0 = p.t1 = 0;
+      drawEnd = f.draw;
+      passo = -1;
+    }
+    luzV = 0;
     tone.fill(-2);
     // a legenda: palavra por palavra, espalhadas pelo tempo do desenho (o Contador fala enquanto risca)
     const sp = gs * 0.3;
@@ -364,6 +376,18 @@ export function makeConto(frames: CFrame[], opts: { braseiros?: boolean } = {}) 
       strokeTo(p, p.len * u, p.keep);
     }
     if (!drawing) tipX = -1;
+    const v = frames[fi]?.vivo;
+    if (v) {
+      tipX = -1;
+      const n = Math.floor(ft * VIVO_FPS + 1e-6);
+      if (n !== passo) {
+        passo = n;
+        const c = v(n / VIVO_FPS, n);
+        luzV = c.luz ?? 0;
+        pintaVivo(tone, W, H, c, { bx, by, sc }, n);
+        born.fill(-100);
+      }
+    }
   };
 
   const legendDraw = (wipeK: number) => {
@@ -416,8 +440,8 @@ export function makeConto(frames: CFrame[], opts: { braseiros?: boolean } = {}) 
     if (run && !finished) {
       const t = ft + dt;
       const last = fi >= frames.length - 1;
-      if (t < drawEnd + HOLD) advanceTo(t);
-      else if (!last && t < drawEnd + HOLD + WIPE) {
+      if (t < drawEnd + espera()) advanceTo(t);
+      else if (!last && t < drawEnd + espera() + WIPE) {
         ft = t;
         wipeK = (t - drawEnd - HOLD) / WIPE;
         // o pó do giz esfregado
@@ -432,7 +456,7 @@ export function makeConto(frames: CFrame[], opts: { braseiros?: boolean } = {}) 
         layoutFrame();
       } else {
         ft = t;
-        if (t >= drawEnd + HOLD + 0.6) finished = true;
+        if (t >= drawEnd + espera() + 0.6) finished = true;
       }
     } else if (!run) tipX = -1;
     // a ponta do giz solta pó enquanto risca
@@ -472,12 +496,13 @@ export function makeConto(frames: CFrame[], opts: { braseiros?: boolean } = {}) 
         }
         let lv = light[i];
         let quente = 0;
+        if (luzV > 0) lv += luzV * 0.75;
         if (BRAS) {
           // (a luz dos braseiros, tremendo; sem eles, quase preto)
           const fa = fogoA[i] * fogoK[0] * flA;
           const fb = fogoB[i] * fogoK[1] * flB;
           const c = Math.min(1.2, (fa + fb) * 1.15 + 0.12 * (fogoK[0] + fogoK[1]) * 0.5);
-          lv = 0.025 + c;
+          lv = 0.025 + c + luzV * 0.6;
           quente = Math.min(1, c);
         }
         let rr: number;
@@ -508,7 +533,7 @@ export function makeConto(frames: CFrame[], opts: { braseiros?: boolean } = {}) 
         if (k > -2 && keepTone[i] === -2 && wipeK > 0 && hash(x * 3 + 1, y * 7 + 5) < wipeK) k = -2;
         if (k === -2 && BRAS) k = bgTone[i];
         if (k > -2) {
-          const c = k < 0 ? DUST_RGB : CHALK_RGB[k];
+          const c = k < 0 ? DUST_RGB : k === 4 ? VELHO_RGB : CHALK_RGB[k];
           // (o giz puxado para o frio da pedra: o branco-amarelado caía, na paleta, ora no verde ora no rosa, e o risco virava confete)
           const l = BRAS ? 0.1 + Math.min(1, lv) * 0.9 : 0.45 + lv * 0.58;
           const age = now - born[i];
@@ -658,7 +683,7 @@ export function makeConto(frames: CFrame[], opts: { braseiros?: boolean } = {}) 
     // as palavras da legenda agora: o meio (fração da tela), a linha de baixo dos glifos e se já foram ditas
     words: () => {
       const last = fi >= frames.length - 1;
-      const wiping = !last && ft > drawEnd + HOLD;
+      const wiping = !last && ft > drawEnd + espera();
       // (`span`: o lugar que a anotação tem, até a palavra vizinha, em fração da tela)
       return words.map((w, i) => {
         const nb = [words[i - 1]?.cx, words[i + 1]?.cx].filter((v): v is number => v !== undefined).map((v) => Math.abs(v - w.cx));
@@ -689,7 +714,7 @@ export function makeConto(frames: CFrame[], opts: { braseiros?: boolean } = {}) 
         if (c > 0) legX = W ? w.glyphs[c - 1].x / W : 0.5;
         leg += c;
       }
-      const wipe = fi < frames.length - 1 && ft > drawEnd + HOLD;
+      const wipe = fi < frames.length - 1 && ft > drawEnd + espera();
       return { f: fi, on, x: W && tipX >= 0 ? tipX / W : 0.5, y: H && tipY >= 0 ? tipY / H : 0.5, n, dots, leg, legX, wipe };
     },
     // pular: termina o desenho de agora; se já estava inteiro, vai para o próximo quadro
