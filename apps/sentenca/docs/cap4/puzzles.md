@@ -1,4 +1,10 @@
-# Capítulo 4 · Troca · os puzzles (projeto do `enigmista`): s1 «Pedra Solta», s2 «A Obra Parada», s3 «Colunas Deitadas», s4 «A Nave» e o motor da Troca
+# Capítulo 4 · Troca · os puzzles (projeto do `enigmista`): s1 «Pedra Solta», s2 «A Obra Parada», s3 «Colunas Deitadas», s4 «A Nave», s6 «Por Cima das Casas» e o motor da Troca
+
+> **21/12, por último: PROJETO da sala 6, «Por Cima das Casas» (nada no jogo; seção 6).** Os ecos como peça e o achado de ESCOLHER e ESCOLHA: seis
+> tábuas «EU ...» em ganchos em cima de três ecos que trabalham (quem escolhe, quem conta, quem pega) e de um banco vazio; a Casa abre quando cada
+> tábua diz a verdade de quem está embaixo dela. `tools/verify_c4_porcimadascasas.mjs` (OK): uma leitura aceita em 12.960, o testador que não lê
+> ~36 h (119 ×), o elo fraco ~2 a 3 min, nota 12, faixa 3. O motor: quase nada (§6.10: um `Eco.gesto` para o gesto mudar com as pedras; a laje
+> pelo `Room.views` que já existe). A s5 é respiro (do cenógrafo). Nada muda na planta.
 
 > **20/12, por último: PROJETO das salas 3 e 4 (nada no jogo; seções 3 e 4).** A s3 «Colunas Deitadas» (só língua: a ordem da escada, a pilha
 > lida de cima e o nome sem a marca; `tools/verify_c4_colunasdeitadas.mjs`, faixa 3, nota 11, 1 em 869.040) e a s4 «A Nave» (Troca + Peso + Eco:
@@ -890,6 +896,249 @@ colunata inteira, a mais alta), e a saída leva ao corredor de 12 m com a água 
   "inicio": {"zona": "L", "em": {"HW1": "Ga", "LW1": "Pa", "LE1": "Ga", "A1": "Pa", "Z1": "Pa", "HE1": "Gq", "LE2": "Pq", "Q1": "Pq"}},
   "porta": {"julgamento": "Tentar abrir (no chão, olhando para a porta): as duas balanças se soltam; abre se as duas ficam no meio"},
   "custo": {"toque": 3, "andar": 8, "dado": 3, "tentar": 5, "recusa": 6, "pensar": 18}
+}
+```
+
+---
+
+## 6. s6 · «Por Cima das Casas» · os ecos como peça: a frase muda de dono · `tools/verify_c4_porcimadascasas.mjs`
+
+(A s5 «Onde a Água Cai» é o respiro 1, sem puzzle: é do cenógrafo. Desta ficha ela só dá o corredor de chegada, §6.10.)
+
+> **20/12, PROJETO (nada no jogo).** Os ecos como peça (planta.md §4: «a frase muda de dono») e o achado de ESCOLHER e ESCOLHA (§7). Prova:
+> `node tools/verify_c4_porcimadascasas.mjs` (OK, ~2 s: os 518.400 estados). Nada muda na planta. O tipo não repete as s1 a s4 (espaço,
+> máquina, só língua, balanças): aqui a frase é uma COISA que muda de dono, e os ecos são as peças que dizem o que é verdade.
+
+### 6.1 A ideia
+Por cima das casas da cidade, a oficina onde os Contáveis separavam as pedras das casas e as desciam por uma boca no chão (a **laje partida**:
+embaixo, 25 m, a praça da s10 e as janelas acesas). Três **ecos** trabalham, cada um no seu lugar, e o quarto lugar é um **banco vazio** na beira
+da laje (quem descia as pedras foi chamado). Em cima de cada lugar, num gancho, uma **tábua** com uma frase talhada: «EU ...». No lintel da porta,
+a lei da oficina, «DIZER IGUAL FAZER CONFIRMADO». **A Casa abre a porta quando a tábua de cada lugar diz a verdade de quem está embaixo dela.**
+
+As tábuas são coisas de argola (a frase talhada vai com elas, §M.2); as pedras, coisas quadradas com o nome talhado (UM a CINCO) e um tamanho
+(GRANDE ou PEQUENA). Os ecos não se mexem de lugar e não seguram casa nenhuma: **eles fazem, e o que fazem depende das pedras ao alcance deles.**
+- **Quem pega** estende a mão para o nicho do bloco dele e ergue o que houver: pega o que está **no lugar**.
+- **Quem escolhe** olha as duas pedras da bancada dele (o rótulo ESCOLHA na frente) e pega a **GRANDE**, em vez da pequena: escolhe a **pedra**,
+  não o lado. Duas do mesmo tamanho: olha uma, olha a outra, e não pega nenhuma.
+- **Quem conta** bate uma vez em cada pedra da prateleira dele: quantas batidas, tantas pedras.
+
+A sala pede quatro coisas que nenhuma parede diz:
+1. **A frase muda de dono.** EU é quem está embaixo da tábua: a mesma tábua, noutro gancho, diz outra coisa (de outro). As tábuas começam fora do
+   lugar, menos uma.
+2. **O lugar vazio também diz.** A tábua de lá é lida, e lá EU é ninguém: só serve uma frase sem dono (NINGUÉM, ALGUÉM). E a do cabide, na parede
+   sul, não é lida (é guarda: nenhum lugar embaixo).
+3. **Quem escolhe também pega.** ESCOLHER se escreve PEGAR + EM VEZ DE: «EU PEGAR PEDRA TRÊS» é verdade de quem escolhe a TRÊS. Cai «a tábua de
+   PEGAR é do que pega».
+4. **A tábua que já é verdade tem de sair.** No começo, «EU ESCOLHER PEDRA UM» pende em cima de quem escolhe, e ele escolhe a UM: a demonstração
+   de ESCOLHER. Mas o banco vazio diz «NINGUÉM ESCOLHER PEDRA UM», e só ela cabe lá (a outra sem dono, «ALGUÉM ESCOLHER PEDRA DOIS», nunca é
+   verdade: a DOIS é pequena). Quem cede é quem escolhe: ele tem de escolher **outra** pedra, a TRÊS, **em vez da** UM. A Troca faz exatamente
+   isso, numa troca só: a UM da bancada pela TRÊS do nicho de quem pega.
+
+### 6.2 O lugar e as casas
+Coordenadas da sala (a origem no meio da parede sul; no mundo, x = 36 + x e y = -8 + z). A **entrada** é a da parede oeste em z -14 (vem da s5;
+entra-se a -66, num **patamar** 1 m acima do chão, no canto noroeste, com degraus para o leste); a **saída**, a porta da parede leste em z -8 (a
+argola: é a porta que julga), com o lintel. Teto a 7 m. Sem braseiro nem lamparina (no capítulo 4 seriam casas de fogo); sem furo.
+- **Quem escolhe** (parede norte, x -2,5): a bancada (o rótulo ESCOLHA na frente), os nichos **e1** (x -3,4) e **e2** (x -1,6); o eco atrás dela,
+  de frente para a sala; o gancho **hE** em cima (3 m).
+- **Quem conta** (parede norte, x 4): a prateleira com **k1**, **k2** e **k3** (x 2,8 / 4 / 5,2); o eco atrás; o gancho **hK** em cima.
+- **Quem pega** (parede leste, z -11,5): o bloco com o nicho **p1**; o eco de pé entre o bloco e a parede, virado para a sala; o gancho **hP**.
+- **O banco vazio** (na beira leste da laje, x -1,3; z -5,75): o banco, a corda enrolada, a trave do guincho com o gancho **hO** em cima.
+- **A laje partida** (x -5,5 a -2; z -7,5 a -4): o buraco, com borda de 30 cm e colisão; no mundo, em cima da praça da s10.
+- **O cabide das tábuas** (parede sul): os ganchos **r1** (x -4) e **r2** (x 0), a 2,4 m. Guarda: nenhum lugar embaixo, nenhum banco.
+
+| casa | colar | onde | no começo |
+|---|---|---|---|
+| hE | argola | em cima de quem escolhe | **T1** «EU ESCOLHER PEDRA UM» (verdade: ele escolhe a UM) |
+| hK | argola | em cima de quem conta | **T2** «EU PEGAR PEDRA TRÊS» |
+| hP | argola | em cima de quem pega | **T3** «EU CONTAR DOIS PEDRA» |
+| hO | argola | em cima do banco vazio | **T4** «NINGUÉM ESCOLHER PEDRA UM» |
+| r1 · r2 | argola | o cabide | **T5** «EU PEGAR PEDRA UM» · **T6** «ALGUÉM ESCOLHER PEDRA DOIS» |
+| e1 · e2 | quadrado | a bancada de quem escolhe | DOIS (pequena) · **UM** (grande) |
+| k1 · k2 · k3 | quadrado | a prateleira de quem conta | QUATRO (pequena) · vazio · CINCO (pequena) |
+| p1 | quadrado | o nicho de quem pega | **TRÊS** (grande) |
+
+Seis tábuas em seis ganchos (nenhum gancho fica vazio; as tábuas só trocam entre si), cinco pedras em seis nichos (o vazio anda). **O que não é
+casa:** os ecos (não seguram casa nenhuma: só alcançam), os bancos, a bancada, a prateleira, o bloco, a laje, a trave, o lintel (tem CONFIRMADO:
+quica). **O rótulo ESCOLHA** é casa de palavra (conceito) sem par na sala: quica sempre. As palavras das tábuas e os nomes das pedras são da coisa.
+
+### 6.3 A solução, em passos (pronta para o `PUZZLES.md`)
+1. Veja o que cada eco faz: quem escolhe pega a UM (a grande) em vez da DOIS; quem conta bate duas vezes; quem pega ergue a TRÊS. Leia as tábuas:
+   só a de quem escolhe é verdade.
+2. O banco vazio também é lido, e lá só serve uma frase sem EU: «NINGUÉM ESCOLHER PEDRA UM» ou «ALGUÉM ESCOLHER PEDRA DOIS». A segunda nunca é
+   verdade (quem escolhe pega sempre a grande, e entre duas pequenas não pega nenhuma; a DOIS é pequena). Então fica a primeira, e **quem escolhe
+   não pode escolher a UM**: a tábua dele, verdadeira agora, tem de sair.
+3. O que ele pode dizer: ESCOLHER é PEGAR + EM VEZ DE, ele pega o que escolhe. Quem pega só pega uma pedra; as duas tábuas de PEGAR vão uma para
+   cada um: «EU PEGAR PEDRA TRÊS» para quem escolhe, «EU PEGAR PEDRA UM» para quem pega. Quem conta fica com «EU CONTAR DOIS PEDRA».
+4. Com a face **EM VEZ DE**, toque a **UM** (na bancada de quem escolhe) e a **TRÊS** (no nicho de quem pega): elas trocam. Agora quem escolhe
+   escolhe a TRÊS em vez da DOIS, quem pega ergue a UM, e quem conta continua batendo duas vezes.
+5. As tábuas: toque a de cima de **quem escolhe** e a de cima de **quem conta** (trocam); a de cima de **quem conta** (agora «EU ESCOLHER PEDRA
+   UM») e a de cima de **quem pega**; a de cima de **quem pega** (de novo «EU ESCOLHER PEDRA UM») e «EU PEGAR PEDRA UM», no **cabide**. Fica: quem
+   escolhe, «EU PEGAR PEDRA TRÊS»; quem conta, «EU CONTAR DOIS PEDRA»; quem pega, «EU PEGAR PEDRA UM»; o banco vazio, «NINGUÉM ESCOLHER PEDRA UM».
+6. Diante da porta, **tente abrir**: as quatro dizem a verdade, e a porta abre.
+(São 4 trocas no mínimo, 8 toques, em qualquer ordem. Na bancada, a TRÊS pode ficar de qualquer lado e com qualquer pequena ao lado; na
+prateleira, o vazio pode ir para qualquer nicho, desde que fiquem duas pedras: o que a Casa lê é o mesmo.)
+
+### 6.4 Por que é dedução, e o erro (a recusa)
+- **Resposta única** (o verificador prova): dos **518.400** estados (720 arranjos de tábuas × 720 de pedras), a Casa aceita **uma leitura**
+  (72 estados físicos dão nela: a ordem do cabide, a da prateleira, qual pequena fica ao lado da TRÊS e de que lado). A mais perto do começo, a 4
+  trocas, é uma só.
+- **Cada pista é necessária:** sem o banco vazio ser lido, 13 leituras (o começo com as tábuas de quem conta e de quem pega trocadas já seria uma);
+  sem o critério de quem escolhe (a grande; entre iguais, nenhuma), 5; sem a conta de quem conta, 3 (quem escolhe poderia pegar a TRÊS sozinha,
+  sem escolher). Sem ler ESCOLHER como PEGAR + EM VEZ DE, nenhuma resposta. A borda «uma pedra só na bancada» (ele pega sem escolher), lida de um
+  jeito ou de outro, dá a mesma resposta: a solução não passa por ela.
+- **As armadilhas, cada uma com o porquê no mundo** (nunca na tela):
+  - **o óbvio:** trocar as tábuas de quem conta e de quem pega (uma troca): três lugares certos, e o banco vazio desmente quem escolhe; recusa;
+  - **«a tábua que já é verdade fica»:** com ela em cima de quem escolhe, nenhuma resposta (o banco vazio a desmente sempre);
+  - **«PEGAR é do que pega»:** nenhuma resposta (as duas tábuas de PEGAR não cabem num eco só);
+  - **«o cabide também é lido»:** nenhuma resposta («ALGUÉM ESCOLHER PEDRA DOIS» nunca é verdade);
+  - **mexer só nas tábuas, ou só nas pedras:** nenhuma resposta, das duas maneiras (as duas mãos da Troca são necessárias);
+  - **«quem escolhe pega do lado direito»:** o começo deixa ler assim (a grande está à direita); quem não testa fica com 5 leituras, e a certa
+    entre elas (o elo fraco, abaixo).
+- **A recusa:** «Tentar abrir» a porta (olhando para ela). Errado: nenhuma tábua acende, nenhum eco para (L2); o escuro; as tábuas e as pedras
+  voltam aos lugares do começo, a marca some, o jogador volta ao patamar (`ctx.recusa({ entrada: true })`).
+- **Ninguém fica preso:** as trocas de cada colar geram todos os arranjos (toda troca se desfaz com ela mesma), nenhum eco segura casa, e a recusa
+  volta ao começo. O eco do dado (DE NOVO) num nicho o segura, como em toda sala do capítulo; outro eco em qualquer lugar o solta.
+- **Quem pensa pela metade:** quem não testou o critério de quem escolhe (acha que é o lado, ou que entre iguais ele pega uma) fica com 5 leituras,
+  ~2 a 3 min chutando (**o elo mais fraco**: ele já fez as quatro ideias; pôr duas pequenas na bancada mostra o critério na hora); quem não lê o
+  banco vazio, 13 (~5 min, e a 1ª recusa já é a do óbvio); quem lê ESCOLHER sem o PEGAR dentro, ou acha que o cabide conta, fica sem resposta.
+
+### 6.5 O custo de testar à força (o verificador mede; T pensar estimado ~18 min)
+- **N = 12.960** leituras que a Casa pode julgar (as tábuas dos quatro lugares × o que os ecos fazem): **p1 = 1 em 12.960**; um estado ao acaso
+  passa 1 vez em 7.200.
+- c ~55 s para montar a solução (4 trocas, «Tentar abrir» e o escuro); uma leitura qualquer pede 5 trocas em média (~66 s).
+- T acaso ~237 h; **o testador ideal que não lê** (cada leitura uma vez, da mais barata para a mais cara) ~2.600 tentativas, **~36 h, 119 vezes o
+  pensar**.
+
+### 6.6 Palavras (e o achado de ESCOLHER e ESCOLHA)
+- **Exige** EU, PEGAR, PEDRA, CONTAR, NINGUÉM, ALGUÉM, UM, DOIS, TRÊS (as tábuas), DIZER, IGUAL, FAZER e CONFIRMADO (o lintel): todas ensinadas por
+  um canal forte nos capítulos 1 a 3 (o verificador confere nas listas deles). Os nomes das pedras (UM a CINCO) são rótulos.
+- **ESCOLHER, o achado (demonstração rotulada):** no começo, a única tábua verdadeira da sala é «EU ESCOLHER PEDRA UM», em cima do eco que escolhe,
+  e ele faz, a cada laço, o que ela diz: olha as duas, pega a grande em vez da pequena. O glifo é PEGAR + EM VEZ DE, as duas já lidas («pegar em vez
+  de»). E a sala **cobra** a palavra: «NINGUÉM ESCOLHER PEDRA UM» e «ALGUÉM ESCOLHER PEDRA DOIS» só se julgam sabendo o que é escolher (a grande, e
+  entre iguais nenhuma), e a solução passa por «quem escolhe também pega». Depois da sala, no corredor 6→7, **a pergunta q21** (escolher · pegar,
+  trocar, dar).
+- **ESCOLHA, o achado (objeto rotulado):** o rótulo talhado na frente da bancada de quem escolhe. O glifo é o desenho de PEGAR dentro da moldura de
+  conceito: «o pegar» como coisa pensada. Não é exigida.
+- **Nenhuma palavra de história nova; nenhum LANÇAR; nenhum VOCÊ** (pôr VOCÊ no lugar de alguém é da pedra de origem, s9). As frases são
+  **propostas; o `narrador` revisa** (as tábuas têm de continuar afirmações com o sujeito primeiro, PEDRA + nome para PEGAR e ESCOLHER e
+  quantidade + PEDRA para CONTAR; o lintel tem de dizer o que a Casa pede, não como). **O lintel usa o lema da cidade** (`dizer igual fazer`,
+  planta.md §7, s10): aqui ele aparece pela 1ª vez, como a lei da oficina, e na praça volta como eco. Se o narrador preferir guardar o lema para a
+  praça, o lintel pode ficar sem frase (o objetivo continua dedutível, mas a sala fica mais escura de ler; o enigmista recomenda o lema).
+- Para o `tools/verify_c4_vocabulario.mjs`, quando existir: `{ sala: 's6 Por Cima das Casas', mostra: [...m('demo', 'escolher'), ...m('rotulo',
+  'escolha', 'n1', 'n2', 'n3', 'n4', 'n5'), ...m('frase', 'eu', 'escolher', 'pegar', 'pedra', 'contar', 'ninguem', 'alguem', 'n1', 'n2', 'n3',
+  'dizer', 'igual', 'fazer', 'conf')], exige: ['eu', 'escolher', 'pegar', 'pedra', 'contar', 'ninguem', 'alguem', 'n1', 'n2', 'n3', 'dizer',
+  'igual', 'fazer', 'conf'] }`.
+- **A folha p35** (na s5, logo antes: «Troquei duas palavras de lugar e a frase mudou de dono.») **não ensina esta sala:** fala de palavras trocadas
+  dentro de uma frase (a s3, e adiante a s9); aqui a frase inteira muda de gancho e as palavras não mudam. Ela prepara o tema, só.
+
+### 6.7 O que se vê de onde
+- **Do patamar da entrada (+1 m, canto noroeste):** a sala inteira: à esquerda, na parede norte, a bancada de quem escolhe (o rótulo) e a prateleira
+  de quem conta, os ecos trabalhando e as tábuas em cima; em frente, na parede leste, quem pega e, à direita dele, a porta com a argola e o lintel;
+  no meio do chão, à direita, a laje partida, o banco vazio, a trave e a tábua dele, e a **luz quente da cidade subindo pelo buraco**; na parede
+  sul, o cabide com duas tábuas.
+- **Da beira da laje (o momento de parar e olhar, planta.md §6):** 25 m abaixo, a praça da s10: as janelas acesas, os ecos pequenos indo e vindo, e
+  de lado a mesa de lance no fio de luz do furo F. **Três salas antes de chegar lá.** Nada do puzzle depende do que se vê embaixo.
+- **De perto de cada eco:** o gesto inteiro e as pedras dele (os nomes e os tamanhos). Os ecos se leem melhor a 3 ou 4 m (DIRECAO §10.1).
+
+### 6.8 O orçamento (planta §7)
+- **Os ecos como peça:** três (quem escolhe, quem conta, quem pega) e o lugar de um quarto que foi chamado (o banco vazio). Nenhum fala do Escrivão;
+  nenhum fica perto dele (força 0). A conversa pelo giz, se o motor a tiver aqui: o eco olha a escrita e volta ao trabalho, sem responder (resposta
+  nenhuma pode virar oráculo de qual tábua é dele).
+- **O achado de ESCOLHER e de ESCOLHA** (§6.6); **a pergunta q21, ESCOLHER**, no corredor 6→7 (`story/quiz.ts`; as opções do roteiro: escolher ·
+  pegar, trocar, dar; o texto é do `narrador`).
+- **A vista da praça pela laje** (planta.md §6), três salas antes.
+- Sem gema, furo, folha, segredo, pensamento nem Escrivão. Nada de LANÇAR.
+
+### 6.9 A ficha da régua
+- **Tipo:** sala de puzzle (os ecos como peça; a frase muda de dono).
+- **A ideia (I = 3):** cai «a tábua diz de quem a escreveu» (EU é quem está embaixo dela); cai «PEGAR é do que pega» (ESCOLHER = PEGAR + EM VEZ DE);
+  cai «a tábua que já é verdade fica»; e o uso novo: o que pega age no LUGAR, o que escolhe na PEDRA (a Troca muda o que um eco faz sem tocar nele).
+- **Obviedade (O = 2):** (a) papel: não (as regras dos ecos se veem, não se leem); (b) toda peça como parece: não (a tábua verdadeira sai; a de PEGAR
+  vai para quem escolhe; o banco vazio fala); (c) regra escrita: o lintel diz o quê (DIZER IGUAL FAZER), não como; (d) «qual combinação?»: em parte.
+- **Interação (M = 2)** (a troca de pedras muda o que os ecos fazem; a de tábuas muda quem diz; uma muda a verdade da outra) · **Informação (Inf =
+  2)** (o critério de quem escolhe só aparece mudando as pedras dele; o banco vazio e o cabide, espalhados pela sala).
+- **A sorte (L1):** N = 12.960, p1 = 1 em 12.960, c ~55 s; T acaso ~237 h; T ideal ~36 h (119 ×); o elo mais fraco ~2 a 3 min (quem não testou o
+  critério).
+- **L2:** só «sim» (a porta abre) ou «não» (o escuro); nenhuma tábua acende; os ecos fazem o que fazem. **L3:** «Tentar abrir»; voltam as tábuas e
+  as pedras.
+- **T pensar:** ~18 min · **nota 12** (I 3 · O 2 · M 2 · Inf 2 · F 3) → **faixa 3**.
+
+### 6.10 Para os outros
+- **O motor (o mínimo; quase nada):**
+  1. **Nada novo na Troca.** As tábuas são coisas de argola com a frase talhada dentro do grupo (como os nomes nas pedras da s2: a inscrição anda
+     com a coisa, e o caderno a relê onde ela estiver); as pedras, coisas quadradas com o nome e o tamanho. `Room.segurada` não é usado: **os ecos
+     mudos não seguram casa** (a sala não os declara).
+  2. **O gesto do eco muda com as pedras** (`ecos.ts`): hoje o `Eco` tem um gesto fixo. O mínimo é um `Eco.gesto(keys, period)` que troca as poses no
+     fim do laço em que está (sem isso, a sala recria o eco com a dissolução de sempre: funciona, mas pisca). A cópia em pontos da pedra na mão
+     (do tamanho dela) a sala faz com `keyPose` + `ecoJoints` (já exportados).
+  3. **A laje:** `Room.views` (já existe, §136.1, a grade do Arquivo Alto) com a caixa do buraco e a praça da s10, para a praça acordar e ser
+     desenhada quando o buraco está à vista. Até a s10 existir, um fundo pintado embaixo (cenógrafo).
+  4. **A q21** no corredor 6→7 (`story/quiz.ts`, `when: { room: 'Por Cima das Casas', at: 'after' }`).
+- **A sala (quem constrói):** «Tentar abrir» (olhando a porta, a da argola) lê o gancho dos quatro lugares e o que os ecos fazem (o `faz` e o `diz`
+  do verificador são a regra; vale pô-los num módulo, `src/scene/porcimaLeitura.js`, e o verificador passar a importá-lo, como o `nofundoConta.js`);
+  aceita: a porta abre e fica aberta (a volta livre; mexer nas tábuas depois não a fecha); senão `ctx.recusa({ entrada: true })`. Nada acende antes
+  do «sim». O `estado()`: a tábua de cada gancho e a pedra de cada nicho. O `skip()`: as pedras e as tábuas da solução, a porta aberta. **Os ecos
+  reagem às pedras no laço seguinte** (até ~9 s): quem escolhe (olha, pega a grande, ergue, devolve; iguais: olha uma e outra, baixa as mãos; uma
+  só: pega direto; nenhuma: parado); quem conta (uma batida e um pó de luz por pedra, a mão passa pela casa vazia); quem pega (ergue o que há; vazio:
+  a mão volta vazia). As cópias em pontos não saem dos nichos: as pedras de verdade não se mexem. **O dado e o eco dele não são pedras:** num
+  nicho, seguram a casa (a regra de sempre), mas nenhum eco os pega, escolhe ou conta.
+- **Cenógrafo:** a oficina por cima das casas: os três lugares e o banco vazio iguais entre si (o banco vazio tem de se ler como LUGAR: banco,
+  ferramentas, a corda; o cabide, como GUARDA: dois ganchos numa trave de parede, nada embaixo); GRANDE e PEQUENA bem diferentes (o critério de
+  quem escolhe tem de se ver de longe); os nomes nas pedras e as frases nas tábuas legíveis do chão (a cal); o rótulo ESCOLHA na frente da bancada;
+  os gestos com `limbs` alto (os braços leem); a laje com borda e colisão, a luz quente das janelas subindo pelo buraco (a única luz quente da sala;
+  nada de braseiro nem lamparina: seriam casas de fogo); a luz fria (o líquido e o cristal) nunca acende nada. A prateleira de quem conta é a parte
+  mais junta (1,2 m): se a auto-mira confundir os três nichos no celular, ela vira lousa-painel (§184), como a escada da s3.
+- **Narrador:** as seis tábuas e o lintel (propostas acima), o rótulo, a legenda e o subtítulo da sala (abstratos), os autos, o texto da q21.
+- **Sonoplasta:** as batidas de quem conta, o «escolher» (a pedra erguida em pontos), o murmúrio da cidade subindo pela laje.
+- **Da s5:** só o corredor de chegada (na y -22 do mundo, 6,5 m, entrando a -66 no patamar da parede oeste). Nada da s5 entra no puzzle.
+
+### 6.11 O bloco SALA
+<!-- SALA:c4porcimadascasas -->
+```json
+{
+  "sala": "Por Cima das Casas",
+  "planta": {"nivel": -67, "largura": 16, "comprimento": 16, "teto": 7},
+  "caixa": {"X0": -8, "X1": 8, "Z0": -16, "Z1": 0},
+  "mundo": {"origem": [36.0, -8.0], "nota": "x do mundo = 36 + x; y do mundo = -8 + z (planta_cap4.py: a sala 6 em x 28 a 44, y -24 a -8)", "entrada": {"parede": "W", "z": -14.0, "de": "a s5 (o corredor de 6,5 m na y -22 do mundo); entra-se a -66, 1 m acima do chão: o patamar"}, "saida": {"parede": "E", "z": -8.0, "para": "a s7 (o corredor de 4 m na y -16 do mundo; a pergunta q21, ESCOLHER, no meio)"}},
+  "fisica4": {"speed": 10, "up": 0.1, "g": 14, "e": 0.35, "fr": 3},
+  "mao": 1.34,
+  "alvo_nicho": 0.5,
+  "patamar": {"rect": [-8.0, -15.5, -6.0, -12.5], "y": 1.0, "nota": "os degraus descem para o leste (x -6 a -5)"},
+  "laje": {"rect": [-5.5, -7.5, -2.0, -4.0], "borda": 0.3, "o_que_e": "a laje partida: a boca por onde se desciam as pedras para as casas; embaixo, 25 m, a praça da s10 (as janelas acesas). Borda de 30 cm e colisão: ninguém cai; o dado que cai por ela volta à mão"},
+  "porta": {"z": -8.0, "lintel": ["dizer", "igual", "fazer", "conf"], "julgamento": "Tentar abrir (olhando a porta, a da argola): abre se a tábua de cada um dos quatro lugares diz a verdade de quem está embaixo dela; senão, ctx.recusa({ entrada: true })"},
+  "rotulo": {"palavra": "escolha", "onde": "E", "p": [-2.5, 0.45, -13.95], "o_que_e": "ESCOLHA talhado na frente da bancada de quem escolhe (casa de palavra de conceito sem par na sala: quica sempre)"},
+  "lugares": {
+    "E": {"nome": "quem escolhe", "eco": "o eco que escolhe", "p": [-2.5, -15.2], "yaw": 0, "casas": ["e1", "e2"], "gancho": "hE", "faz": "olha as duas pedras da bancada e pega a GRANDE (em vez da pequena), erguendo uma cópia dela em pontos; duas do mesmo tamanho: olha uma e outra, e não pega nenhuma; uma só: pega-a direto, sem olhar a casa vazia; nenhuma: fica parado"},
+    "K": {"nome": "quem conta", "eco": "o eco que conta", "p": [4.0, -15.2], "yaw": 0, "casas": ["k1", "k2", "k3"], "gancho": "hK", "faz": "bate uma vez em cada pedra da prateleira, da esquerda para a direita (um pó de luz por batida); na casa vazia a mão passa sem bater"},
+    "P": {"nome": "quem pega", "eco": "o eco que pega", "p": [7.1, -11.5], "yaw": -1.5708, "casas": ["p1"], "gancho": "hP", "faz": "estende a mão para o nicho do bloco e ergue o que houver (a cópia em pontos); vazio: a mão volta vazia"},
+    "O": {"nome": "o banco vazio", "eco": null, "p": [-1.3, -5.75], "casas": [], "gancho": "hO", "faz": "ninguém: o banco de quem descia as pedras pela laje, com a corda e a roldana do guincho"}
+  },
+  "cabide": ["r1", "r2"],
+  "casas": [
+    {"id": "hE", "colar": "argola", "p": [-2.5, 3.0, -15.85], "o_que_e": "o gancho em cima de quem escolhe (parede norte)"},
+    {"id": "hK", "colar": "argola", "p": [4.0, 3.0, -15.85], "o_que_e": "o gancho em cima de quem conta (parede norte)"},
+    {"id": "hP", "colar": "argola", "p": [7.85, 3.0, -11.5], "o_que_e": "o gancho em cima de quem pega (parede leste)"},
+    {"id": "hO", "colar": "argola", "p": [-1.0, 3.0, -5.75], "o_que_e": "o gancho na trave do guincho, em cima do banco vazio"},
+    {"id": "r1", "colar": "argola", "p": [-4.0, 2.4, -0.15], "o_que_e": "o cabide das tábuas, na parede sul (guarda: nenhum lugar embaixo)"},
+    {"id": "r2", "colar": "argola", "p": [0.0, 2.4, -0.15], "o_que_e": "o outro gancho do cabide"},
+    {"id": "e1", "colar": "quadrado", "p": [-3.4, 0.9, -14.3], "o_que_e": "o nicho da esquerda (de quem olha) da bancada de quem escolhe"},
+    {"id": "e2", "colar": "quadrado", "p": [-1.6, 0.9, -14.3], "o_que_e": "o nicho da direita da bancada de quem escolhe"},
+    {"id": "k1", "colar": "quadrado", "p": [2.8, 0.9, -14.3], "o_que_e": "o 1º nicho da prateleira de quem conta"},
+    {"id": "k2", "colar": "quadrado", "p": [4.0, 0.9, -14.3], "o_que_e": "o 2º nicho da prateleira"},
+    {"id": "k3", "colar": "quadrado", "p": [5.2, 0.9, -14.3], "o_que_e": "o 3º nicho da prateleira"},
+    {"id": "p1", "colar": "quadrado", "p": [6.0, 0.9, -11.5], "o_que_e": "o nicho no bloco diante de quem pega"}
+  ],
+  "pedras": {"UM": {"nome": "n1", "tamanho": "GRANDE"}, "DOIS": {"nome": "n2", "tamanho": "PEQUENA"}, "TRES": {"nome": "n3", "tamanho": "GRANDE"}, "QUATRO": {"nome": "n4", "tamanho": "PEQUENA"}, "CINCO": {"nome": "n5", "tamanho": "PEQUENA"}},
+  "tabuas": {
+    "T1": {"frase": ["eu", "escolher", "pedra", "n1"]},
+    "T2": {"frase": ["eu", "pegar", "pedra", "n3"]},
+    "T3": {"frase": ["eu", "contar", "n2", "pedra"]},
+    "T4": {"frase": ["ninguem", "escolher", "pedra", "n1"]},
+    "T5": {"frase": ["eu", "pegar", "pedra", "n1"]},
+    "T6": {"frase": ["alguem", "escolher", "pedra", "n2"]}
+  },
+  "inicio": {"zona": "L", "ganchos": {"hE": "T1", "hK": "T2", "hP": "T3", "hO": "T4", "r1": "T5", "r2": "T6"}, "nichos": {"e1": "DOIS", "e2": "UM", "k1": "QUATRO", "k2": null, "k3": "CINCO", "p1": "TRES"}},
+  "custo": {"toque": 3, "andar": 5, "tentar": 5, "recusa": 6, "pensar": 18}
 }
 ```
 

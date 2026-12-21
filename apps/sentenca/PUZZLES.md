@@ -2269,6 +2269,42 @@ num dos três pratos.
   ações, 1 em ~272 bilhões. O elo fraco: quem acerta a balança da porta e chuta a alta, ~45 min (2,5 vezes o pensar).
 - **Palavras:** nenhuma.
 
+### Sala 67 (cap. 4, s6; a sala 66 é Onde a Água Cai, o respiro) — Por Cima das Casas — PROJETO · os ecos como peça · faixa 3 (`tools/verify_c4_porcimadascasas.mjs`; `docs/cap4/puzzles.md` §6; a sala ainda não existe)
+- **A sala:** a oficina, por cima das casas da cidade, onde se separavam as pedras; no meio do chão, uma **laje partida** (por ela se vê a praça da
+  cidade, 25 m abaixo). Três **ecos** trabalham, cada um no seu lugar: **quem escolhe** (parede norte, à esquerda; uma bancada com dois nichos e o
+  rótulo ESCOLHA) olha as duas pedras e pega a **GRANDE** em vez da pequena (duas do mesmo tamanho: não pega nenhuma); **quem conta** (parede norte,
+  à direita; uma prateleira de três nichos) bate uma vez em cada pedra; **quem pega** (parede leste; um nicho num bloco) ergue o que houver no
+  nicho. O quarto lugar, na beira da laje, é um **banco vazio**. Em cima de cada lugar, num gancho, uma **tábua** com uma frase talhada; mais duas
+  num **cabide** na parede sul (guarda: não é lugar). As pedras têm o nome talhado (UM a CINCO) e um tamanho: UM e TRÊS grandes, DOIS, QUATRO e
+  CINCO pequenas. Tábuas e pedras trocam pela face **EM VEZ DE** (tábua com tábua, pedra com pedra; o nicho vazio vale).
+- **No começo:** quem escolhe tem DOIS e UM (escolhe a UM); quem conta tem QUATRO, vazio e CINCO (bate 2); quem pega tem a TRÊS. As tábuas: em cima
+  de quem escolhe, «EU ESCOLHER PEDRA UM» (a única verdadeira); de quem conta, «EU PEGAR PEDRA TRÊS»; de quem pega, «EU CONTAR DOIS PEDRA»; do banco
+  vazio, «NINGUÉM ESCOLHER PEDRA UM»; no cabide, «EU PEGAR PEDRA UM» e «ALGUÉM ESCOLHER PEDRA DOIS». No lintel da porta: «DIZER IGUAL FAZER
+  CONFIRMADO».
+- **O julgamento:** «Tentar abrir» a porta (a da argola). Abre se a tábua de cada um dos quatro lugares diz a verdade de quem está embaixo dela (EU
+  é o eco daquele lugar; no banco vazio, ninguém). Errado: o escuro, as tábuas e as pedras voltam ao começo, e o jogador ao patamar.
+- **Solução:**
+  1. Veja o que cada eco faz e leia as tábuas: só a de quem escolhe é verdade.
+  2. O banco vazio também é lido, e lá só serve uma frase sem EU. «ALGUÉM ESCOLHER PEDRA DOIS» nunca é verdade (a DOIS é pequena); fica «NINGUÉM
+     ESCOLHER PEDRA UM», e **quem escolhe não pode escolher a UM**: a tábua verdadeira dele tem de sair.
+  3. ESCOLHER é PEGAR + EM VEZ DE: quem escolhe também pega. Quem pega só pega uma pedra: «EU PEGAR PEDRA TRÊS» vai para quem escolhe, «EU PEGAR
+     PEDRA UM» para quem pega; quem conta fica com «EU CONTAR DOIS PEDRA».
+  4. Com a face **EM VEZ DE**, toque a **UM** (na bancada de quem escolhe) e a **TRÊS** (no nicho de quem pega): trocam. Agora quem escolhe escolhe
+     a TRÊS em vez da DOIS, quem pega ergue a UM, quem conta bate 2.
+  5. As tábuas: troque a de cima de **quem escolhe** com a de **quem conta**; depois a de **quem conta** com a de **quem pega**; depois a de **quem
+     pega** com «EU PEGAR PEDRA UM», do **cabide**.
+  6. **Tente abrir**: a porta abre.
+  (4 trocas, em qualquer ordem. A TRÊS pode ficar de qualquer lado da bancada, com qualquer pequena; na prateleira, o vazio em qualquer nicho, desde
+  que fiquem duas pedras.)
+- **A ideia:** a frase muda de dono (EU é quem está embaixo da tábua); o lugar vazio também diz (só uma frase sem dono cabe lá); quem escolhe também
+  pega; e a tábua que já é verdade tem de sair: quem escolhe passa a escolher a TRÊS **em vez da** UM, numa troca só. O que pega age no lugar (pega o
+  que puserem lá); o que escolhe age na pedra (a grande, de qualquer lado).
+- **Custo de chutar:** uma leitura aceita entre 12.960 que a Casa pode julgar; o testador que não lê ~36 h (119 vezes o pensar, ~18 min). O elo
+  fraco: quem não testou o critério de quem escolhe (acha que é o lado) fica com 5 leituras, ~2 a 3 min.
+- **Palavras:** exige EU, PEGAR, ESCOLHER, PEDRA, CONTAR, NINGUÉM, ALGUÉM, UM, DOIS, TRÊS, DIZER, IGUAL, FAZER e CONFIRMADO. **É o achado de ESCOLHER**
+  (a tábua verdadeira em cima de quem escolhe, no começo; o glifo é PEGAR + EM VEZ DE) **e de ESCOLHA** (o rótulo da bancada). Depois da sala, no
+  corredor, a pergunta do dado **q21, ESCOLHER** (escolher · pegar, trocar, dar). As frases são propostas (o narrador revisa).
+
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
 | # | Quando | Glifo | Resposta certa (as outras opções) |
