@@ -7,7 +7,7 @@ import { bayer, chaikin, chalkDot, hash, rnd, type Plot } from '../../scene/chal
 
 export const VIVO_FPS = 12;
 export type P2 = [number, number];
-// uma forma cheia: `k` = quanto de giz (0 = só apaga o que está atrás; 1 = cheio); `t` = o tom (0..3 claro, -1 pó, 4 velho)
+// uma forma cheia: `k` = quanto de giz (0 = só apaga o que está atrás; 1 = cheio); `t` = o tom (0..3 claro, -1 pó, 4 velho, 5 meio velho)
 export interface VCheio {
   f: number[][];
   k: number;
@@ -31,6 +31,7 @@ export interface VGrupo {
   i: VItem[];
   ferve?: number; // de quantos em quantos passos o traço treme (1 = a cada passo; 0 = nunca)
   t?: number; // o tom mais claro do grupo (4 = velho, longe)
+  treme?: number; // o tamanho do tremor da mão (unidades; padrão 0,16)
   dx?: number;
   dy?: number;
   esc?: [number, number, number]; // escala em volta de um ponto: [k, x, y]
@@ -54,7 +55,7 @@ export function pintaVivo(tone: Int8Array, W: number, H: number, cena: VCena, q:
     gi++;
     const fv = gr.ferve ?? 1;
     const r = rnd(gi * 7919 + (fv ? Math.floor(passo / fv) % 4 : 0) * 104729 + 17);
-    const J = 0.16;
+    const J = gr.treme ?? 0.16;
     const E = gr.esc;
     const px = (x: number, y: number, j: number): number[] => {
       if (E) {
@@ -65,7 +66,7 @@ export function pintaVivo(tone: Int8Array, W: number, H: number, cena: VCena, q:
     };
     const tom = (k: number, t?: number) => {
       const m = t ?? gr.t;
-      return m === undefined ? k : m === 4 || m === -1 ? m : Math.min(k, m);
+      return m === undefined ? k : m > 3 || m === -1 ? m : Math.min(k, m);
     };
     const poe = (x: number, y: number, v: number) => {
       if (x < X0 || y < Y0 || x >= X1 || y >= Y1) return;
@@ -180,6 +181,7 @@ export interface Roupa {
   crianca?: boolean;
   vento?: number; // para onde o pano e o cabelo voam (−1..1), já com a ondulação
   cheio?: number; // quanto o pano é cheio de giz
+  rosto?: -1 | 0 | 1; // de perto: para onde olha (−1 esquerda, 0 para nós, 1 direita); sem isto, a cabeça cheia (de costas)
 }
 export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {}): VItem[] {
   const di = (a: number, l: number): P2 => [Math.sin(a * G) * l, Math.cos(a * G) * l];
@@ -238,7 +240,17 @@ export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {})
   }
   out.push(braco(oE, p.be), braco(oD, p.bd));
   out.push({ p: [w(gira([0, -tr], inc)), [hx, hy]], e: E });
-  out.push({ f: roda(hx, hy, R * 1.22, 12), k: 0 }, { f: roda(hx, hy, R, 12), k: 1 });
+  out.push({ f: roda(hx, hy, R * 1.22, 12), k: 0 });
+  if (h > 14 && o.rosto !== undefined) {
+    // (de perto: o rosto é só um claro mais fraco, sem traço nenhum; o cabelo, cheio, cai para o lado de onde ele não olha)
+    const l = o.rosto;
+    const a = pe * G;
+    const at = (px: number, py: number): number[] => [hx + (px * Math.cos(a) - py * Math.sin(a)) * R, hy + (px * Math.sin(a) + py * Math.cos(a)) * R];
+    out.push({ f: roda(hx, hy, R, 18), k: 0.4, t: 0 }, { p: roda(hx, hy, R, 18), e: E * 0.4 });
+    const cab = l === 0 ? [[-1.08, 0.35], [-1.1, -0.35], [-0.75, -0.95], [0, -1.18], [0.75, -0.95], [1.1, -0.35], [1.08, 0.35], [0.82, -0.12], [0.3, -0.42], [-0.35, -0.38], [-0.82, -0.12]] : [[0.72 * l, -0.62], [0.25 * l, -1.12], [-0.45 * l, -1.1], [-1.05 * l, -0.5], [-1.12 * l, 0.25], [-0.75 * l, 0.85], [-0.42 * l, 0.55], [-0.3 * l, -0.05], [0.15 * l, -0.42]];
+    out.push({ f: cab.map(([m, n]) => at(m, n)), k: 1 });
+    if (l) out.push({ f: [at(0.92 * l, -0.12), at(1.2 * l, 0.14), at(0.9 * l, 0.26)], k: 0.55, t: 0 });
+  } else out.push({ f: roda(hx, hy, R, 12), k: 1 });
   if (o.cabelo === 'coque') out.push({ f: roda(hx - R * 0.5 * Math.sign(inc + pe || 1), hy - R * 1.05, R * 0.5, 8), k: 1 });
   if (o.cabelo === 'pano') out.push({ p: [[hx - R, hy - R * 0.2], [hx + R, hy - R * 0.2]], e: Math.max(0.28, E * 0.6), apaga: true }, { p: [[hx - R * 0.8 * Math.sign(v || 1), hy], [hx + v * R * 2.4, hy + R * 0.6]], e: E * 0.7 });
   if (o.jarro) {

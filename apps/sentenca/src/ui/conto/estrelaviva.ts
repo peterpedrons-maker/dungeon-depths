@@ -18,7 +18,7 @@ const CEU = (() => {
   const r = rnd(4211);
   return Array.from({ length: 78 }, (_, i) => ({ x: r() * 124, y: 4 + Math.pow(r(), 1.25) * 32, r: 0.16 + r() * 0.2, g: i % 9 === 0, f: r() * TAU, v: 0.6 + r() * 1.4 }));
 })();
-const ceu = (t: number, o: { anda?: number; ate?: number; esc?: number; n?: number } = {}): VItem[] => {
+export const ceu = (t: number, o: { anda?: number; ate?: number; esc?: number; n?: number } = {}): VItem[] => {
   const out: VItem[] = [];
   const e = o.esc ?? 1;
   for (const s of CEU.slice(0, o.n ?? CEU.length)) {
@@ -114,10 +114,10 @@ const cidade = (t: number, bate = -99): { g: VGrupo[]; gente: VGrupo } => {
   return { g, gente: { i, ferve: 2 } };
 };
 // quem se encolhe do clarão: os joelhos dobram, os braços cobrem a cabeça
-const ABAIXA = (l: number): Pose => ({ le: [-44, 38], ld: [44, -34], be: [-150, 128], bd: [150, -128], inc: l * 20, cab: l * 18 });
+export const ABAIXA = (l: number): Pose => ({ le: [-44, 38], ld: [44, -34], be: [-150, 128], bd: [150, -128], inc: l * 20, cab: l * 18 });
 
 // ── A ESTRELA: a cabeça com raios que tremem e o rabo de fios compridos ──
-const estrela = (x: number, y: number, ang: number, r: number, t: number, L: number, n: number): VItem[] => {
+export const estrela = (x: number, y: number, ang: number, r: number, t: number, L: number, n: number): VItem[] => {
   const q = rnd(77);
   const ca = Math.cos(ang);
   const sa = Math.sin(ang);
@@ -213,7 +213,7 @@ const plano1 = (t: number): VCena => {
   });
   return { g: [{ i: ceu(t, { ate: 33 }), ferve: 0 }, ...g, gente, { i: bi }, { i: capim(t, 46.8, [3, 9, 16, 27, 39, 52, 70, 88, 101, 114], 3.4), ferve: 0 }] };
 };
-const plano2 = (t: number): VCena => {
+export const plano2 = (t: number): VCena => {
   // a criança levanta o braço e aponta; o adulto ergue a cabeça; a estrela aparece, pequena, e começa a andar
   const u = salta(t, 0.7, 1.15);
   const v = vento(t, 30, 1.3);
@@ -239,7 +239,7 @@ const plano2 = (t: number): VCena => {
     ],
   };
 };
-const plano3 = (t: number): VCena => {
+export const plano3 = (t: number): VCena => {
   // a estrela enorme: ela quase não anda; o céu é que passa por ela
   const r = rnd(991);
   const risco: VItem[] = Array.from({ length: 34 }, () => {
@@ -264,7 +264,7 @@ const TURMA: { x: number; h: number; r: NonNullable<Parameters<typeof figura>[4]
   { x: 91, h: 17, r: { crianca: true, saia: 0.09, cabelo: 'curto' }, b: 1 },
   { x: 106, h: 28, r: { saia: 0.25, listras: 2, cabelo: 'solto' }, b: 1 },
 ];
-const plano4 = (t: number): VCena => {
+export const plano4 = (t: number): VCena => {
   // ela passa por cima deles: cada cabeça e cada braço a seguem, um depois do outro; o jarro cai
   const ex = -18 + t * 78;
   const i: VItem[] = [];
@@ -352,7 +352,7 @@ const plano5 = (t: number, passo: number): VCena => {
   const clar = b < 0 ? 0 : b < 0.17 ? 1 : 0.95 * Math.exp(-(b - 0.17) * 2.1);
   return { g: [{ i: ceu(t, { ate: 33, n: b > 0 && b < 0.7 ? 0 : 78 }), ferve: 0 }, ...g, gente, ...outros, { i: capim(t, 46.8, [3, 9, 16, 27, 39, 52, 70, 88, 101, 114], 3.4, b > 0 ? -1.2 * Math.exp(-b) : 0.3), ferve: 0 }].map(mexe), luz: clar };
 };
-const plano6 = (t: number): VCena => {
+export const plano6 = (t: number): VCena => {
   // o silêncio: de costas, de perto, os três; a Casa ao fundo, escura, a poeira descendo; um olha para o outro
   const v = 0.1 + 0.08 * Math.sin(t * 1.5);
   const c = { x: 47, s: 24, dx: 11, dy: 7 };
@@ -389,7 +389,7 @@ const lado = (x: number, d: number): CItem[] => {
   for (let k = 0, y = 3.4; y <= 46.7; k++, y += 1.6) p.push([x + d * (k % 2 ? 1.9 : 0.4), y]);
   return [{ p: [[x, 0.4], [x, 49.7]], keep: true }, { p, keep: true, w: 1 }];
 };
-const MOLDURA: CItem[] = [...border(), ...lado(1.5, 1), ...lado(118.5, -1)];
+export const MOLDURA: CItem[] = [...border(), ...lado(1.5, 1), ...lado(118.5, -1)];
 const PLANOS: [number, (t: number, p: number) => VCena][] = [[5, plano1], [2.9, plano2], [1.7, plano3], [1.85, plano4], [3.1, plano5], [3.6, plano6]];
 export const ESTRELA_VIVA: CFrame[] = [
   {

@@ -83,7 +83,7 @@ interface WordLay {
   cx: number; // o meio da palavra (px)
   t0: number; // quando o Contador a diz
 }
-const VELHO_RGB = [0.44, 0.44, 0.44]; // (o giz velho, apagado: o que está longe, nos quadros animados)
+const VELHO_RGB = [[0.45, 0.42, 0.52], [0.62, 0.59, 0.7]]; // (o giz velho, apagado: o que está longe, nos quadros animados)
 const HOLD = 4.5; // segundos parado com o quadro inteiro
 const WIPE = 1.0; // a dissolução
 const WORD_T = 0.45; // o tempo de escrever uma palavra da legenda
@@ -533,7 +533,7 @@ export function makeConto(frames: CFrame[], opts: { braseiros?: boolean } = {}) 
         if (k > -2 && keepTone[i] === -2 && wipeK > 0 && hash(x * 3 + 1, y * 7 + 5) < wipeK) k = -2;
         if (k === -2 && BRAS) k = bgTone[i];
         if (k > -2) {
-          const c = k < 0 ? DUST_RGB : k === 4 ? VELHO_RGB : CHALK_RGB[k];
+          const c = k < 0 ? DUST_RGB : k > 3 ? VELHO_RGB[k - 4] : CHALK_RGB[k];
           // (o giz puxado para o frio da pedra: o branco-amarelado caía, na paleta, ora no verde ora no rosa, e o risco virava confete)
           const l = BRAS ? 0.1 + Math.min(1, lv) * 0.9 : 0.45 + lv * 0.58;
           const age = now - born[i];
