@@ -10,6 +10,7 @@
 // Casas: i = linha*3 + coluna, linha 0 em cima (ou, no chão, do lado da porta), coluna 0 à esquerda de quem olha.
 
 import * as THREE from 'three';
+import { makeTrilha } from './trilha';
 import { wallTorch } from './models';
 import { FLAME_H, FLAME_W } from './textures';
 import { lambert, lightEnv, TORCH_LIGHT_OUT, type Kit } from './kit';
@@ -451,53 +452,11 @@ export function makeWallBoard(kit: Kit, ctx: Ctx, o: WallBoardOpts): WallBoard {
 
 // ── canaleta no chão entre dois braseiros ───────────────────────────────────
 export function makeFloorChannel(kit: Kit, ax: number, az: number, bx: number, bz: number, inset = 0.5): GridEdgeVis {
-  const dx = bx - ax;
-  const dz = bz - az;
-  const L = Math.hypot(dx, dz);
-  const len = L - 2 * inset;
-  const ux = dx / L;
-  const uz = dz / L;
-  const sx = ax + ux * inset;
-  const sz = az + uz * inset;
-  const yaw = Math.atan2(-dz, dx);
-  const mk = (w: number, mat: THREE.Material, y: number) => {
-    const geo = new THREE.PlaneGeometry(len, w);
-    geo.rotateX(-Math.PI / 2);
-    geo.translate(len / 2, 0, 0);
-    const m = new THREE.Mesh(geo, mat);
-    m.position.set(sx, y, sz);
-    m.rotation.y = yaw;
-    kit.group.add(m);
-    return m;
-  };
-  const gt = grooveTexture().clone();
-  gt.needsUpdate = true;
-  gt.repeat.set(len / 0.32, 1);
-  mk(0.3, new THREE.MeshLambertMaterial({ map: gt, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -3 }), 0.008);
-  const bt = burntTexture().clone();
-  bt.needsUpdate = true;
-  bt.repeat.set(len / 0.32, 1);
-  const bm = new THREE.MeshBasicMaterial({ map: bt, fog: false, transparent: true, depthWrite: false });
-  const burn = mk(0.18, bm, 0.014);
-  burn.scale.x = 0.0001;
-  burn.visible = false;
-  const front = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.frames[0], fog: false, alphaTest: 0.5, depthWrite: false }));
-  front.scale.set(0.42, 0.36, 1);
-  front.visible = false;
-  kit.group.add(front);
-  const lamp = kit.light(sx, 0.5, sz, 0xff7a2e, 0);
-  return {
-    set(k, burnt) {
-      burn.visible = k > 0.001;
-      burn.scale.x = Math.max(0.0001, k);
-      bm.color.setScalar(burnt ? 0.7 : 1);
-      front.visible = k > 0.001 && k < 1;
-      front.position.set(sx + ux * len * k, 0.18, sz + uz * len * k);
-      front.material.map = kit.frame(performance.now() / 110);
-      lamp.pos.set(sx + ux * len * k, 0.5, sz + uz * len * k);
-      lamp.intensity = front.visible ? 16 : 0;
-    },
-  };
+  // (§256) o caminho de fogo comum (trilha.ts): o sulco com a borda de pedra, o óleo que queima e fica em brasa, as chamas e as faíscas
+  const L = Math.hypot(bx - ax, bz - az);
+  const ux = (bx - ax) / L;
+  const uz = (bz - az) / L;
+  return makeTrilha(kit, [[ax + ux * inset, 0.002, az + uz * inset], [bx - ux * inset, 0.002, bz - uz * inset]], { sulco: grooveTexture(), ladrilho: 0.32, largura: 0.3 });
 }
 
 // ── casa lisa que copia a lousa ─────────────────────────────────────────────
@@ -823,69 +782,9 @@ export interface Fuse {
   length: number;
 }
 export function makeFuse(kit: Kit, pts: [number, number][], width = 0.2): Fuse {
-  const segs: { ax: number; az: number; len: number; ux: number; uz: number; burn: THREE.Mesh; mat: THREE.MeshBasicMaterial; at: number }[] = [];
-  let total = 0;
-  for (let i = 1; i < pts.length; i++) {
-    const [ax, az] = pts[i - 1];
-    const [bx, bz] = pts[i];
-    const dx = bx - ax;
-    const dz = bz - az;
-    const len = Math.hypot(dx, dz);
-    if (len < 1e-3) continue;
-    const yaw = Math.atan2(-dz, dx);
-    const mk = (w: number, mat: THREE.Material, y: number, ext: number) => {
-      const geo = new THREE.PlaneGeometry(len + ext, w);
-      geo.rotateX(-Math.PI / 2);
-      geo.translate((len + ext) / 2 - ext / 2, 0, 0);
-      const m = new THREE.Mesh(geo, mat);
-      m.position.set(ax, y, az);
-      m.rotation.y = yaw;
-      kit.group.add(m);
-      return m;
-    };
-    const gt = grooveTexture().clone();
-    gt.needsUpdate = true;
-    gt.repeat.set((len + width) / 0.26, 1);
-    mk(width + 0.1, new THREE.MeshLambertMaterial({ color: 0x3a3236, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), 0.006, width + 0.1); // a borda talhada
-    mk(width, new THREE.MeshLambertMaterial({ map: gt, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -3 }), 0.008, width);
-    const bt = burntTexture().clone();
-    bt.needsUpdate = true;
-    bt.repeat.set(len / 0.26, 1);
-    const mat = new THREE.MeshBasicMaterial({ map: bt, fog: false, transparent: true, depthWrite: false });
-    const burn = mk(width * 0.6, mat, 0.012, 0);
-    burn.scale.x = 0.0001;
-    burn.visible = false;
-    segs.push({ ax, az, len, ux: dx / len, uz: dz / len, burn, mat, at: total });
-    total += len;
-  }
-  const front = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.frames[0], fog: false, alphaTest: 0.5, depthWrite: false }));
-  front.scale.set(0.34, 0.3, 1);
-  front.visible = false;
-  kit.group.add(front);
-  const lamp = kit.light(pts[0][0], 0.5, pts[0][1], 0xff7a2e, 0);
-  return {
-    length: total,
-    set(k) {
-      const d = Math.max(0, Math.min(1, k)) * total;
-      let fx = 0;
-      let fz = 0;
-      for (const s of segs) {
-        const u = Math.max(0, Math.min(1, (d - s.at) / s.len));
-        s.burn.visible = u > 0.001;
-        s.burn.scale.x = Math.max(0.0001, u);
-        s.mat.color.setScalar(k >= 1 ? 0.7 : 1);
-        if (u > 0 && u < 1) {
-          fx = s.ax + s.ux * s.len * u;
-          fz = s.az + s.uz * s.len * u;
-        }
-      }
-      front.visible = k > 0.001 && k < 1;
-      front.position.set(fx, 0.16, fz);
-      front.material.map = kit.frame(performance.now() / 110);
-      lamp.pos.set(fx, 0.5, fz);
-      lamp.intensity = front.visible ? 14 : 0;
-    },
-  };
+  // (§256) o pavio é o mesmo caminho de fogo das canaletas (trilha.ts), mais estreito, com chamas mais baixas
+  const tr = makeTrilha(kit, pts.map(([x, z]) => [x, 0.002, z] as [number, number, number]), { sulco: grooveTexture(), ladrilho: 0.26, largura: width + 0.1, chama: 0.34, luz: 14, passo: 0.2 });
+  return { length: tr.length, set: (k) => tr.set(k, k >= 1) };
 }
 // um labirinto em zigue-zague (serpentina) entre dois pontos, ocupando uma faixa: devolve o caminho
 export function serpentine(start: [number, number], end: [number, number], xa: number, xb: number, rows: number[]): [number, number][] {

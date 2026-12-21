@@ -13267,3 +13267,19 @@ covinhas. Capturas em `scratchpad/c4s910/` (`t3_s9_*`, `t5_*`, `f_*`).
 **Falta:** a arte das duas salas (cenógrafo: a ruína e a pedra mais gasta; a cidade, as fachadas, a luz, os ecos finos e o sumiço); a p36, a p37 e
 a p38 em `herpages.ts`, os registros e a verga revistos, os nomes, as legendas e os autos, os outros pensamentos da cidade (narrador); o Contador e a
 história 1, o sino que badala na placa (cenas); a viagem do elevador até a Biblioteca (motor); os sons (sonoplasta); o Pedro andar.
+
+## 256. Os caminhos de fogo, desenho novo (pedido do Pedro, 21/12: «os caminhos de fogo podem melhorar, da sala Capacete por exemplo»)
+
+Antes a canaleta era uma faixa escura pintada no chão e o fogo, uma chaminha só andando sobre uma tira laranja chapada. Agora um desenho só para
+todas (`src/scene/trilha.ts`, `makeTrilha`), usado pelas canaletas entre braseiros (`makeFloorChannel`: Fio de Fogo, As Gangorras, O Fio Pesado, a
+Ponte nas fixas), pelo pavio da Chama Curta (`makeFuse`) e pela árvore de canaletas do Entulho (cap. 4, s8):
+- **o sulco**: dois lábios de pedra lavrada (3 cm, a luz pega em cima) dos dois lados e o fundo de óleo com as setas de sempre (a direção do óleo é
+  informação do puzzle e não mudou). Marcado para o `kit.bake` juntar: as canaletas de uma sala viram dois desenhos (fundo e lábios), menos que antes;
+- **o óleo queimando** acende atrás da frente e esfria com o tempo (branco-amarelo, laranja, vermelho) e fica em BRASA que pulsa, cada ponto no seu
+  tempo; a canaleta queimada continua se lendo de longe, como antes;
+- **as chamas** nascem ao longo do caminho quando a frente passa (com um tanto de sorte no lugar e no tamanho, para não virar uma fila de velas),
+  crescem, tremem e baixam, com faíscas subindo. Todas as chamas e faíscas de uma sala são UM InstancedMesh (`Campo`), de frente para a câmera;
+- **a luz** da frente anda com ela, como antes.
+Ficaram com o desenho próprio, porque se mexem: a ponte de madeira (que cai), as calhas das gangorras (que viram) e as canaletas de parede do Fio
+Pesado. Sem mudança de regra, de colisão (os lábios são `noCollide`) nem de tempo. Conferido: `npm run verificar`, `verify_c4_entulho`, `verify_i18n`,
+capturas da corrida no Entulho e das canaletas no Fio de Fogo.

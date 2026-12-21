@@ -26,9 +26,9 @@ import { Batch } from '../peso';
 import { stairs } from './shell';
 import { blocoGeo, c4Mats, caixaM, entulho, malhaTeto, solido, tetoRocha } from './c4kit';
 import { criaLuzFria } from '../luzfria';
+import { makeTrilha } from '../trilha';
 import { rockMass } from '../rocha';
 import { makeBrazier } from '../brazier';
-import { burntTexture } from '../firegrid';
 import { lanternaMalha } from './c4obraparada';
 import { planPlace } from '../plan';
 import { entulhoFogo, type EntulhoCorrida } from '../entulhoFogo';
@@ -280,51 +280,9 @@ export function buildC4Entulho(ctx: Ctx): Room {
     const fim = REGRA.TIPO[b] === 'travessa' ? 0.05 : 0.28;
     const len = L0 - ini - fim;
     const S = A.clone().addScaledVector(dir, ini);
-    const lado = new THREE.Vector3().crossVectors(dir, V(0, 1, 0)).normalize();
-    const up = new THREE.Vector3().crossVectors(lado, dir).normalize();
-    const base = new THREE.Matrix4().makeBasis(dir, up, new THREE.Vector3().crossVectors(dir, up));
-    const mk = (w: number, mat: THREE.Material, y: number) => {
-      const geo = new THREE.PlaneGeometry(len, w);
-      geo.rotateX(-Math.PI / 2);
-      geo.translate(len / 2, y, 0);
-      const m = new THREE.Mesh(geo, mat);
-      m.position.copy(S);
-      m.quaternion.setFromRotationMatrix(base);
-      m.userData.noCollide = true;
-      kit.group.add(m);
-      return m;
-    };
-    const gt = sulcoTexture().clone(); // (§253: o sulco com a borda clara e as setas a cal, legível do patamar)
-    gt.needsUpdate = true;
-    gt.repeat.set(len / 0.32, 1);
-    mk(0.3, new THREE.MeshLambertMaterial({ map: gt, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -3 }), 0);
-    const bt = burntTexture().clone();
-    bt.needsUpdate = true;
-    bt.repeat.set(len / 0.32, 1);
-    const bm = new THREE.MeshBasicMaterial({ map: bt, fog: false, transparent: true, depthWrite: false });
-    const burn = mk(0.18, bm, 0.006);
-    burn.scale.x = 0.0001;
-    burn.visible = false;
-    const front = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.frames[0], fog: false, alphaTest: 0.5, depthWrite: false }));
-    front.scale.set(0.42, 0.36, 1);
-    front.visible = false;
-    kit.group.add(front);
-    const lamp = kit.light(S.x, S.y + 0.5, S.z, 0xff7a2e, 0);
-    const tmp = V(0, 0, 0);
-    return {
-      set(k, queimado) {
-        burn.visible = k > 0.001;
-        burn.scale.x = Math.max(0.0001, k);
-        bm.color.setScalar(queimado ? 0.55 : 1);
-        bm.opacity = queimado ? 0.6 : 1;
-        front.visible = k > 0.001 && k < 1;
-        tmp.copy(S).addScaledVector(dir, len * k);
-        front.position.set(tmp.x, tmp.y + 0.18, tmp.z);
-        front.material.map = kit.frame(performance.now() / 110);
-        lamp.pos.set(tmp.x, tmp.y + 0.5, tmp.z);
-        lamp.intensity = front.visible ? 16 : 0;
-      },
-    };
+    const E = A.clone().addScaledVector(dir, ini + len);
+    // (§256) o caminho de fogo comum: o sulco com a borda de pedra, o óleo que queima e esfria em brasa, as chamas e as faíscas
+    return makeTrilha(kit, [[S.x, S.y - 0.012, S.z], [E.x, E.y - 0.012, E.z]], { sulco: sulcoTexture(), ladrilho: 0.32, largura: 0.32 });
   };
   for (const [a, b] of SALA.canaletas) canais[`${a}>${b}`] = canal(a, b);
   // as cubas (o pé das escoras, das trancas e da cunha: onde o ramo acaba)
