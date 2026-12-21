@@ -147,5 +147,7 @@ export const AUTOS_CAP4: Record<string, string> = {
   'Colunas Deitadas': 'quebrar', // (não bate: ela viu um dominó; os autos, o que se quebrou; lê-se no cap. 6. ÚLTIMO e PRIMEIRO entregariam a pilha)
   'A Nave': 'contaveis', // (não bate: ela sentiu o pescoço; os autos dizem de quem era o templo. Lê-se desde o cap. 1; GRANDE e IGUAL ajudariam)
   'Por Cima das Casas': 'mundo', // (quase bate com «Cobertura»: o que se vê lá de cima. Lê-se no cap. 5. De fora: LUGAR, VAZIO e OUTRO (as ideias da sala), DAR (opção da q21, logo depois), CASA (a do final secreto); docs/cap4/textos.md §12)
+  'O Pátio Partido': 'chao', // (bate com «Tropeço»: o chão que desceu. Lê-se desde o cap. 1. De fora: ESPELHO, OPOSTO, OUTRO, IGUAL, DENTRO e FORA (entregariam a leitura dos dois lados), DOIS, PEDRA e PORTA (as frases da sala); docs/cap4/textos.md §13)
+  Entulho: 'som', // (bate com a legenda, «Algo range lá em cima.», e faz par com o SILÊNCIO de Sem Resposta. Lê-se desde o cap. 3. De fora: FOGO, ACENDER, QUENTE, FORTE e FRACO (a madeira e a pedra), CAMINHO (o óleo), SEGREDO (o nicho), CASA e ALGUÉM (o mural); docs/cap4/textos.md §13)
 };
 Object.assign(ROOM_AUTOS, AUTOS_CAP4);

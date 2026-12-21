@@ -279,3 +279,44 @@ repete título nenhum do jogo. De fora: LUGAR, VAZIO e OUTRO (diriam as ideias d
 outra pedra), DAR (opção da q21, logo depois), CASA (a do final secreto), DIA (já é de Domingo).
 
 **A conta do capítulo:** nenhum pensamento novo (continua 1, o do eco da s2); nenhuma fala do dado (continua 1, o MEDO da s5).
+
+## 13. A s7 «O Pátio Partido» e a s8 «Entulho»: os nomes, as legendas, os autos e a p39 · 21/12, aplicados
+
+**Os nomes e as legendas.** As chaves continuam as da planta (`O Pátio Partido`, `Entulho`): planta, salvos, gema `patio`, verificadores.
+
+| chave | nome pt | en | es | legenda pt | en | es |
+|---|---|---|---|---|---|---|
+| O Pátio Partido (s7) | **Tropeço** | Stumble | Tropezón | Metade ficou de pé. | Half of it is still standing. | La mitad sigue en pie. |
+| Entulho (s8) | **Capacete** | Hard Hat | Casco | Algo range lá em cima. | Something creaks up above. | Algo cruje allá arriba. |
+
+- **Tropeço:** o pátio desceu um metro de um lado, e ela sentiu no pé. Uma palavra do corpo, como Torcicolo. Nada da leitura dos dois lados, das
+  estelas, do arco, do portão nem da laje. De fora: «Meio a Meio» (aponta a simetria, que é a ideia da sala), «Pela Metade» (já é do cap. 3),
+  «Cuidado com o Degrau» (bom, mas é a 2ª placa seguida depois de Desculpe o Transtorno).
+- **Metade ficou de pé.** A do construtor fica: constata o lugar e conversa com o nome (o que caiu, o que não caiu). Não diz lado, frente nem
+  verso.
+- **Capacete:** a abóbada pela metade em cima da cabeça, lida por ela como obra (o fio de Desculpe o Transtorno); a piada contra o medo. Diz o
+  perigo que a tela já mostra, não o que fazer: nada das vigas, da madeira e da pedra, do óleo, das trancas nem do nicho.
+- **Algo range lá em cima.** O clima pelo ouvido, o que a tela não mostra. A provisória («Ninguém tirou nada daqui.») repetia o «Ninguém varreu.» da
+  s3. «Cheiro de óleo» e «o teto está escorado» ficaram de fora: apontam as peças. **Para o `sonoplasta`:** um rangido de madeira, raro, vindo da
+  abóbada, ajudaria a legenda (não é obrigação; a legenda vale sem ele).
+
+**Os autos** (`src/story/autos.ts`, `AUTOS_CAP4`):
+
+| sala | nome dela | autos | id | bate? | lê-se |
+|---|---|---|---|---|---|
+| s7 O Pátio Partido | Tropeço | CHÃO | `chao` | bate (o chão que desceu) | cap. 1 |
+| s8 Entulho | Capacete | SOM | `som` | bate com a legenda (o rangido); faz par com o SILÊNCIO de Sem Resposta | cap. 3 |
+
+Força 0, nenhum repete título do jogo, nenhum é palavra de final. **De fora na s7:** ESPELHO, OPOSTO, OUTRO, IGUAL, DENTRO e FORA (entregariam a
+leitura dos dois lados; IGUAL é também a gema), DOIS, PEDRA, PORTA e ABRIR (as frases da sala). **Na s8:** FOGO, ACENDER e QUENTE (a mecânica), FORTE
+e FRACO (a pedra e a madeira), CAMINHO (o óleo), SEGREDO (o nicho), CASA e ALGUÉM (o mural e o boato), MORTE (pesada demais sem história). **Para o
+`cenografo`:** na s7 o título a giz fica no alto do arco da entrada, por dentro, acima das palavras dos umbrais; que não pareça uma 3ª palavra da
+frase do arco (giz, mais alto e menor que as palavras talhadas; se encostar, `AUTOS_SIDE` o leva para o lado).
+
+**A p39** (`src/story/herpages.ts`, só com `?cap4=1`; no chão do nicho do mural; a sala já tinha o lugar, `PAGE` em `c4entulho.ts`): o texto do
+roteiro (C4.3), sem mudança. «Um desenho antigo: gente olhando para cima, uma estrela caindo em cima de uma casa. / Acho que foi assim que começou
+o incêndio.» Medida: 12 / 9 / 10 linhas de 16 letras. Erro plantado (ninguém acendeu nada); ela não fala da luz fria nem da água (B12). Força 0.
+O «estrela» dela fica: a regra do §10 vale para os pensamentos e legendas dele; a folha é de quem viu o desenho, e o B12 a aprova como está.
+
+**Pensamentos e falas do dado: nenhum.** O orçamento não pede (s7: a gema; s8: o segredo, força 0) e o B12 proíbe pensamento sobre a estrela.
+**A conta do capítulo:** pensamentos, continua 1 (o eco da s2); falas do dado, continua 1 (o MEDO da s5); folhas no jogo, p35 e p39.

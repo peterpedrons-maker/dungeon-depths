@@ -575,6 +575,26 @@ export const HER_PAGES: HerPage[] = [
         ]
       : [],
   },
+  // (p36 a p38 entram aqui, com as s9 e s10)
+  {
+    id: 'p39',
+    // onde: 'Capacete (a chave «Entulho», cap. 4, s8; C4.3, D3): no chão do nicho do mural da estrela que caiu, atrás do monte do sudeste; o nicho
+    // abre quando a cunha queima numa corrida sem queda (`PAGE` em c4entulho.ts)'
+    // (força 0, E2: é pista da verdade do crime (B9, B12), não de quem escreve. O texto é o de docs/ROTEIRO_CENAS_4-7.md C4.3, sem mudança.
+    // ERRO PLANTADO: ela lê um incêndio; ninguém acendeu nada, e o mural não mostra a casa acesa (a estrela é a lasca de cristal, a única cor). A
+    // folha é o contrapeso do mural: um aponta para o Absolver, a leitura dela para o Cumprir; nenhum empurra. Ela não fala da luz fria nem da
+    // água (B12: ela não liga as duas). Nada do puzzle: nem cunha, nem monte, nem óleo. Medida: 12 / 9 / 10 linhas de 16 letras)
+    body: CAP4
+      ? [
+          T(
+            'Um desenho antigo: gente olhando para cima, uma estrela caindo em cima de uma casa.',
+            'An old drawing: people looking up, a star falling on a house.',
+            'Un dibujo viejo: gente mirando hacia arriba, una estrella cayendo sobre una casa.',
+          ),
+          T('Acho que foi assim que começou o incêndio.', "I think that's how the fire started.", 'Creo que así empezó el incendio.'),
+        ]
+      : [],
+  },
 ];
 
 // as anotações dela no dicionário de símbolos (tinta sépia, desbotada; o jogador não apaga). Uma linha só, sem quebra: no máximo 18 letras.

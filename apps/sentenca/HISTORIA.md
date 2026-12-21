@@ -424,7 +424,7 @@ VELHO (Cinzas) · ESPERANÇA (No Fundo) · NINGUÉM (Sozinha) · ÁGUA (Encharca
 Os do capítulo 3 ficam nas salas e no mapa do caderno, fora do friso da Biblioteca (que continua com os capítulos 1 e 2).
 
 **Os autos do capítulo 4 (as salas 1 a 4; narrador, 20/12; `docs/cap4/textos.md` §9).** PRENDER (Emparedada) · NOVO (Desculpe o Transtorno) ·
-QUEBRAR (Dominó) · OS CONTÁVEIS (Torcicolo) · MUNDO (Cobertura, s6; 21/12, `textos.md` §12). Mesmo critério, todos força 0, fora do friso; os das salas 7 a 17 entram com as salas (os respiros
+QUEBRAR (Dominó) · OS CONTÁVEIS (Torcicolo) · MUNDO (Cobertura, s6; 21/12, `textos.md` §12) · CHÃO (Tropeço, s7) · SOM (Capacete, s8; 21/12, `textos.md` §13). Mesmo critério, todos força 0, fora do friso; os das salas 9 a 17 entram com as salas (os respiros
 s5, s10 e s14 sem título).
 
 ---

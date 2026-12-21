@@ -80,9 +80,8 @@ export const ROOM_NAMES: Record<string, Tx> = {
   'A Nave': T('Torcicolo', 'Stiff Neck', 'Tortícolis'), // (s4: o corpo dela, de tanto olhar para cima na colunata de 10 m; nada das balanças, da galeria nem do eco; docs/cap4/textos.md §6)
   'Onde a Água Cai': T('Corda Bamba', 'Tightrope', 'Cuerda Floja'), // (s5, o respiro 1: ela atravessando a coluna tombada sobre o abismo, como no circo; a piada contra o medo, e a vida dela por um fio. Nada da água acesa nem do furo; docs/cap4/textos.md §11)
   'Por Cima das Casas': T('Cobertura', 'Penthouse', 'Ático'), // (s6: a oficina no alto, por cima da cidade, vista por ela como anúncio de imóvel; o fio da casa (Desculpe o Transtorno). Só o lugar: nada das tábuas, dos ecos, do banco vazio nem da porta; docs/cap4/textos.md §12)
-  // (s7 e s8, §252: por ora, o nome da planta nos três idiomas; o da voz dela é do narrador)
-  'O Pátio Partido': T('O Pátio Partido', 'The Broken Courtyard', 'El Patio Partido'),
-  'Entulho': T('Entulho', 'Rubble', 'Escombros'),
+  'O Pátio Partido': T('Tropeço', 'Stumble', 'Tropezón'), // (s7: o chão que desceu um metro, sentido no corpo dela; uma palavra, como Dominó e Torcicolo. Nada dos dois lados, das estelas, do arco nem do portão; docs/cap4/textos.md §13)
+  'Entulho': T('Capacete', 'Hard Hat', 'Casco'), // (s8: a abóbada pela metade em cima da cabeça, o fio da obra (Desculpe o Transtorno); a piada contra o medo. Nada das vigas, do óleo, das trancas nem do nicho; docs/cap4/textos.md §13)
 };
 const ROOM = T('Sala', 'Room', 'Sala');
 
