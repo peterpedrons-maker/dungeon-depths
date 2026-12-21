@@ -302,6 +302,11 @@ jogando e os relatórios de erro do aparelho dele.
 
 ## Ideias e pendências guardadas (não esquecer, não agora)
 
+- **ANIMAÇÃO DE VERDADE (Pedro, 21/12; para depois):** o Pedro quer ver uma animação do jogo que não seja gravação de jogo. Dois caminhos
+  conversados: (1) um curta em pixel art desenhado quadro a quadro por código, no estilo do jogo (paleta, glifos, Escrivão, dado, Casa), com a
+  música e os sons; teste sugerido: 15 a 20 s da noite da estrela (HISTORIA B12); (2) geradores de vídeo com IA grátis (CapCut/Dreamina, Google
+  AI Studio Veo, Luma, Magic Hour), com o prompt da estrela que já foi passado; clipes curtos, estilo inconsistente, conferir uso comercial.
+
 - **A LEVA DE ANTES DO CAPÍTULO 4 (Pedro, 19/12: «pode fazer tudo que está marcado como para agora e antes do capítulo 4, junto com a grade»),
   nesta ordem:** (1) a câmera lenta em PC fraco (o tempo do jogo desacelerava abaixo de 20 quadros por segundo: `engine/frame.ts`, o `dt`
   preso em 0,05); (2) as pequenas: o jogador reage por pensamento nas cenas do Escrivão dos caps. 1 a 3, o achado de FAZER no cap. 2, os sons
