@@ -18,7 +18,7 @@
 // O GRAYBOX: a arte fina é do `cenografo` (o pátio partido, as lajes quebradas, o entulho, a luz das trincas); as palavras são as propostas do
 // enigmista (o `narrador` revisa), o nome na tela, a legenda e os autos são do narrador.
 import * as THREE from 'three';
-import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
+import { buildDoor, doorFrame, Kit } from '../kit';
 import { floorPlane, ST } from '../arch';
 import { Batch } from '../peso';
 import { makeInscription, trocaPalavras, type Inscription } from '../inscription';
@@ -32,7 +32,7 @@ import { LEX } from '../../story/lexicon';
 import type { Box, Casa, Ctx, Interactable, Painel, PainelAlvo, Rect, Room } from '../types';
 import { T } from '../../i18n';
 import { argola } from '../argola'; // (§245) o portão e o nicho que julgam
-import { artePatio, FALHA_FIXOS } from './c4patioArte'; // (§253) o lugar: a falha, a cornija, a rocha, o chão que caiu, a luz fria
+import { arcoEntrada, artePatio, FALHA_FIXOS } from './c4patioArte'; // (§253) o lugar: a falha, a cornija, a rocha, o chão que caiu, a luz fria
 
 // ── A SALA (o verificador LÊ este bloco: JSON puro entre `const SALA = ` e `; // fim da SALA`; mude os dois juntos) ──
 // Coordenadas LOCAIS (as do projeto, docs/cap4/puzzles.md §7.2): x para o leste, z negativo para o norte, a origem no meio da parede sul; no mundo,
@@ -88,7 +88,10 @@ const LZ = SALA.laje.p[2];
 const LAJE_SOBE = 3.1; // (o pé da laje erguida: passa-se embaixo dela pelos degraus)
 const TRAVE_Y = SALA.laje.corrente[1];
 const POSTE_X = 1.55; // os dois postes da trave da corrente
-const UMB = { x0: -8.48, x1: -7.94, w: 0.36, h: 1.95, letra: 0.24, yLetra: 1.5 }; // o umbral: atravessa a parede (o corredor a oeste, o pátio a leste)
+// o umbral: a ombreira do portal, atravessa a parede (o corredor a oeste, o pátio a leste) e sai dela dos dois lados. (cenógrafo, 21/12) Os dois
+// SÃO as ombreiras do arco: cada um encosta no lado do vão (`vao`: 1,24 m de passagem entre eles; eram 0,84 m), em cima da base dele (`pe`), com a
+// imposta por cima (`imposta`); o z de cada um vem do lado dele no bloco SALA (o do norte, o do sul), a meia largura dele além da beira do vão
+const UMB = { x0: -8.52, x1: -7.88, w: 0.36, vao: 1.24, pe: 0.1, h: 1.52, imposta: 0.14, letra: 0.24, yLetra: 1.3 };
 const PRIMEIRO_SOL = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6']; // (o `skip`: a resposta, f1 a f6)
 
 export function buildC4PatioPartido(ctx: Ctx): Room {
@@ -118,7 +121,8 @@ export function buildC4PatioPartido(ctx: Ctx): Room {
   solido(B, M.dressed, boxes, rects, X0 - 0.45, 0, Z0, X0, PY, Z1, { rect: false }); // (o pé da parede oeste, abaixo da entrada)
   rects.push([X0 - 0.45, Z0, X0, ZB]); // (a parede oeste da metade de baixo)
   // a ENTRADA (oeste, no pátio de cima: o arco que perdeu o portão) e a SAÍDA (norte, no chão de baixo: uma passagem, sempre aberta)
-  const entrance = buildEntrance(kit, { x0: X0, x1: X1, z: Z1, y0: PY, h: H - PY, wallMat: M.dressed, uvScale: ST, thick: 0.45, frame: entryFrame('L', SALA.mundo.entrada.z, X0, X1, Z0, Z1) });
+  // (cenógrafo, 21/12) a parede oeste do pátio de cima e o PORTAL da entrada (as bases, as impostas, o arco, a soleira): `c4patioArte.ts`
+  const entrance = arcoEntrada({ B, M, kit, boxes, X0, Z0, Z1, H, PY, zc: SALA.mundo.entrada.z, u: UMB });
   const comS8 = !!planPlace('Entulho'); // i18n-ok (chave da planta: sem a s8, o corredor da passagem acaba numa luz)
   const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 1, connected: comS8, wallMat: M.dressed, uvScale: ST, thick: 0.45, frame: doorFrame('B', SALA.mundo.saida.x, X0, X1, Z0, Z1) });
   door.setOpen(1);
@@ -206,16 +210,15 @@ export function buildC4PatioPartido(ctx: Ctx): Room {
   // ══ O ARCO DA ENTRADA: os dois umbrais (cada um atravessa a parede com uma palavra de cada lado; colar «umbral») ══
   const obj: Record<string, THREE.Group> = {};
   const insDe: { coisa: string; ins: Inscription; off: THREE.Vector3; n: THREE.Vector3 }[] = [];
-  const ux = (UMB.x0 + UMB.x1) / 2;
   for (const [id, u] of Object.entries(SALA.arco.umbrais)) {
     const g = new THREE.Group();
-    const m = new THREE.Mesh(blocoGeo(UMB.x1 - UMB.x0, UMB.h, UMB.w, 7721 + id.length), M.stone);
+    const m = new THREE.Mesh(blocoGeo(UMB.x1 - UMB.x0, UMB.h, UMB.w, 7721 + id.length * 3), M.stone);
     m.position.y = UMB.h / 2;
     m.castShadow = true;
     g.add(m);
     const hx = (UMB.x1 - UMB.x0) / 2 + 0.006;
     for (const [w, nx, seed] of [[u.oeste, -1, 7731], [u.leste, 1, 7737]] as const) {
-      const off = V(nx * hx, UMB.yLetra, 0);
+      const off = V(nx * hx, UMB.yLetra - UMB.pe, 0); // (o grupo fica em cima da base)
       const ins = makeInscription(g, { words: [w], x: off.x, y: off.y, z: off.z, nx, nz: 0, size: UMB.letra, age: 0.35, seed: seed + (id === 'UN' ? 0 : 3) }, []);
       kit.inscriptions.push(ins);
       insDe.push({ coisa: id, ins, off, n: V(nx, 0, 0) });
@@ -223,13 +226,12 @@ export function buildC4PatioPartido(ctx: Ctx): Room {
     obj[id] = g;
     kit.group.add(g);
   }
-  const ONDE_U: Record<string, number> = Object.fromEntries(Object.entries(SALA.arco.umbrais).map(([id, u]) => [id, u.p[2]]));
+  const ZE = SALA.mundo.entrada.z;
+  const ONDE_U: Record<string, number> = Object.fromEntries(Object.entries(SALA.arco.umbrais).map(([id, u]) => [id, ZE + Math.sign(u.p[2] - ZE) * (UMB.vao / 2 + UMB.w / 2)]));
   for (const z of Object.values(ONDE_U)) {
-    boxes.push({ min: V(UMB.x0, PY, z - UMB.w / 2), max: V(UMB.x1, PY + UMB.h, z + UMB.w / 2) });
-    rects.push([UMB.x0 - 0.2, z - UMB.w / 2, UMB.x1, z + UMB.w / 2]);
+    boxes.push({ min: V(UMB.x0, PY + UMB.pe, z - UMB.w / 2), max: V(UMB.x1, PY + UMB.pe + UMB.h, z + UMB.w / 2) });
+    rects.push([UMB.x0, z - UMB.w / 2, UMB.x1, z + UMB.w / 2]);
   }
-  // a verga do arco sobre os umbrais
-  B.stone(UMB.x1 - UMB.x0 + 0.02, 0.22, 1.9, M.dressed, ux, PY + UMB.h + 0.11, SALA.mundo.entrada.z);
 
   // ══ AS ESTELAS (casas de coisa, colar «estela»): o bloco claro com uma palavra em cada face; os berços (o plinto) na tela e na guarda ══
   const BERCO: Record<string, { x: number; z: number }> = {};
@@ -325,7 +327,7 @@ export function buildC4PatioPartido(ctx: Ctx): Room {
   const aplica = () => {
     for (const [casa, coisa] of Object.entries(em)) {
       const g = obj[coisa];
-      if (casa in ONDE_U) g.position.set(UMB.x0 + (UMB.x1 - UMB.x0) / 2, PY, ONDE_U[casa]);
+      if (casa in ONDE_U) g.position.set(UMB.x0 + (UMB.x1 - UMB.x0) / 2, PY + UMB.pe, ONDE_U[casa]);
       else g.position.set(BERCO[casa].x, PY + EST.plinto, BERCO[casa].z);
       // as palavras vão com a coisa (o caderno as lê onde ela está)
       for (const n of insDe) if (n.coisa === coisa) n.ins.center.copy(tmp.copy(n.off).applyAxisAngle(Y, g.rotation.y).add(g.position));
@@ -372,7 +374,7 @@ export function buildC4PatioPartido(ctx: Ctx): Room {
       especie: 'coisa',
       colar: SALA.arco.colar,
       ponto: V(UMB.x1, PY + UMB.yLetra, z),
-      caixa: [UMB.x0, PY, z - UMB.w / 2 - 0.04, UMB.x1 + 0.32, PY + UMB.h, z + UMB.w / 2 + 0.04],
+      caixa: [UMB.x0 - 0.04, PY, z - UMB.w / 2 - 0.04, UMB.x1 + 0.32, PY + UMB.pe + UMB.h + 0.04, z + UMB.w / 2 + 0.04],
       conteudo: () => em[id] ?? null,
       corpo: () => [obj[em[id]]],
     });

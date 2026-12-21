@@ -15,8 +15,145 @@ import { caixaM, type C4Mats } from './c4kit';
 import { mergeInto, rockSheet } from '../rocha';
 import { crackTexture } from '../textures';
 import type { LuzFria } from '../luzfria';
+import type { Opening } from '../kit';
+import { ST } from '../arch';
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+
+// o UV em metros pela posição NA SALA (como o `stoneBox`: a cantaria do portal continua a da parede, sem costura)
+function uvSala(geo: THREE.BufferGeometry) {
+  const p = geo.attributes.position as THREE.BufferAttribute;
+  const n = geo.attributes.normal as THREE.BufferAttribute;
+  const uv = geo.attributes.uv as THREE.BufferAttribute;
+  for (let i = 0; i < p.count; i++) {
+    const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)];
+    const [ax, ay, az] = [Math.abs(n.getX(i)), Math.abs(n.getY(i)), Math.abs(n.getZ(i))];
+    if (ax >= ay && ax >= az) uv.setXY(i, (n.getX(i) > 0 ? -z : z) / ST, y / ST);
+    else if (ay >= az) uv.setXY(i, x / ST, -z / ST);
+    else uv.setXY(i, (n.getZ(i) > 0 ? x : -x) / ST, y / ST);
+  }
+  uv.needsUpdate = true;
+  return geo;
+}
+
+// O PORTAL DA ENTRADA (cenógrafo, 21/12; DESIGN.md §253): o arco da parede oeste do pátio de cima é UMA peça de templo. Os dois UMBRAIS (as
+// coisas, colar «umbral»: a sala os põe) SÃO as ombreiras: cada um assenta numa base clara (o colar dele) e leva em cima a IMPOSTA de pedra
+// lavrada, de onde nasce o ARCO de aduelas (a chave no meio, mais alta e mais saliente). Tudo atravessa a parede: do corredor se vê o mesmo
+// portal (as aduelas, as impostas, as ombreiras), com a soleira no chão. A parede é cortada no tamanho do portal (o vão de 1,24 m entre os
+// umbrais, a volta inteira por cima); a pedra das aduelas é a mesma da parede (escura: só as coisas são claras). Nada acima da chave: o título dos
+// autos (a giz) fica na parede, logo acima dela.
+// Coordenadas da sala: a parede vai de x0 - 0,45 (o corredor) a x0 (o pátio); `zc` é o meio do vão; tudo a partir do chão `PY`.
+export interface ArcoEntrada {
+  B: Batch;
+  M: C4Mats;
+  kit: Kit;
+  boxes: Box[];
+  X0: number;
+  Z0: number;
+  Z1: number;
+  H: number;
+  PY: number;
+  zc: number;
+  u: { x0: number; x1: number; w: number; vao: number; pe: number; h: number; imposta: number };
+}
+export function arcoEntrada(o: ArcoEntrada): { entry: Opening; rects: () => Rect[] } {
+  const { B, M, kit, boxes, X0, Z0, Z1, H, PY, zc, u } = o;
+  const T = 0.45; // (a espessura da parede)
+  const XW = X0 - T;
+  const ri = u.vao / 2; // o intradorso (o vão entre os umbrais)
+  const ro = ri + u.w; // a face de fora dos umbrais (dentro da parede)
+  const RA = ro + 0.02; // o vão cortado na parede (2 cm de junta escura em volta das ombreiras e das aduelas)
+  const S = u.pe + u.h + u.imposta; // onde o arco nasce (em cima das impostas)
+  // ── a parede com o vão do portal (a forma em (z, y); extrudada em x) ──
+  {
+    const sh = new THREE.Shape();
+    sh.moveTo(Z0, 0);
+    sh.lineTo(zc - RA, 0);
+    sh.lineTo(zc - RA, S);
+    sh.absarc(zc, S, RA, Math.PI, 0, true);
+    sh.lineTo(zc + RA, 0);
+    sh.lineTo(Z1, 0);
+    sh.lineTo(Z1, H - PY);
+    sh.lineTo(Z0, H - PY);
+    sh.closePath();
+    const geo = new THREE.ExtrudeGeometry(sh, { depth: T, bevelEnabled: false, curveSegments: 18 });
+    geo.rotateY(-Math.PI / 2); // (a forma: x → z da sala; a extrusão vai para -x, do pátio para o corredor)
+    geo.translate(X0, PY, 0);
+    const g2 = geo.index ? geo.toNonIndexed() : geo;
+    g2.computeVertexNormals();
+    B.add(new THREE.Mesh(uvSala(g2), M.dressed));
+  }
+  // ── as bases dos umbrais (o colar: a laje clara do pé, um palmo maior que a pedra), as impostas em cima deles e a soleira ──
+  const caixa = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, mat: THREE.Material, solid = true) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), mat);
+    m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+    m.updateMatrix();
+    m.geometry.applyMatrix4(m.matrix);
+    m.position.set(0, 0, 0);
+    uvSala(m.geometry);
+    B.add(m);
+    if (solid) boxes.push({ min: V(x0, y0, z0), max: V(x1, y1, z1) });
+  };
+  const rs: Rect[] = [];
+  for (const s of [-1, 1]) {
+    const [za, zb] = s < 0 ? [zc - ro - 0.05, zc - ri + 0.03] : [zc + ri - 0.03, zc + ro + 0.05];
+    caixa(XW - 0.13, PY, za, X0 + 0.18, PY + u.pe, zb, M.collar); // a base (o colar do umbral)
+    // a imposta: a laje saliente e, embaixo dela, o filete recuado (a moldura em dois degraus)
+    const [ia, ib] = s < 0 ? [zc - RA - 0.06, zc - ri + 0.06] : [zc + ri - 0.06, zc + RA + 0.06];
+    const [fa, fb] = s < 0 ? [zc - RA, zc - ri + 0.03] : [zc + ri - 0.03, zc + RA];
+    caixa(XW - 0.08, PY + S - 0.15, fa, X0 + 0.11, PY + S - 0.09, fb, M.dressed);
+    caixa(XW - 0.12, PY + S - 0.09, ia, X0 + 0.16, PY + S, ib, M.dressed);
+    // (o jogador: a base saliente só para fora; do lado do vão, a linha da ombreira, para a passagem ficar com os 1,24 m)
+    rs.push(s < 0 ? [XW - 0.13, za, X0 + 0.18, zc - ri] : [XW - 0.13, zc + ri, X0 + 0.18, zb]);
+    kit.contact(X0 + 0.28, zc + s * (ri + u.w / 2), 0.75, 0.62, PY);
+  }
+  caixa(XW - 0.04, PY, zc - ri + 0.04, X0 + 0.22, PY + 0.022, zc + ri - 0.04, M.dressed, false); // a soleira (gasta no meio: o `wear`)
+  kit.wear([[XW - 0.3, zc], [X0 + 0.9, zc]], 0.75, PY + 0.022);
+  // ── o arco: nove aduelas em cunha (a chave no meio, mais alta e mais saliente; as outras, uma sim, uma não, um dedo recuadas, para a junta se
+  // ler de longe) ──
+  const NV = 9;
+  const jun = 0.022; // (a junta, no meio da aduela)
+  for (let k = 0; k < NV; k++) {
+    const chave = k === (NV - 1) / 2;
+    const r1 = chave ? RA + 0.08 : RA;
+    const dAng = jun / ((ri + r1) / 2) / 2;
+    const a0 = Math.PI - (k / NV) * Math.PI - (k === 0 ? 0 : dAng);
+    const a1 = Math.PI - ((k + 1) / NV) * Math.PI + (k === NV - 1 ? 0 : dAng);
+    const sh = new THREE.Shape();
+    sh.moveTo(zc + ri * Math.cos(a0), S + ri * Math.sin(a0));
+    sh.lineTo(zc + r1 * Math.cos(a0), S + r1 * Math.sin(a0));
+    sh.lineTo(zc + r1 * Math.cos(a1), S + r1 * Math.sin(a1));
+    sh.lineTo(zc + ri * Math.cos(a1), S + ri * Math.sin(a1));
+    sh.closePath();
+    const xb = X0 + (chave ? 0.19 : k % 2 ? 0.115 : 0.13); // a face do pátio
+    const xa = XW - (chave ? 0.06 : 0.04); // a do corredor
+    const geo = new THREE.ExtrudeGeometry(sh, { depth: xb - xa, bevelEnabled: false, curveSegments: 1 });
+    geo.rotateY(-Math.PI / 2);
+    geo.translate(xb, PY, 0);
+    const g2 = geo.index ? geo.toNonIndexed() : geo;
+    g2.computeVertexNormals();
+    B.add(new THREE.Mesh(uvSala(g2), M.dressed));
+    const ys = [a0, a1].flatMap((a) => [S + ri * Math.sin(a), S + r1 * Math.sin(a)]);
+    const zs = [a0, a1].flatMap((a) => [zc + ri * Math.cos(a), zc + r1 * Math.cos(a)]);
+    // (o dado bate na face saliente do arco; a parte de dentro da parede o `clampDie` já segura)
+    boxes.push({ min: V(X0 - 0.02, PY + Math.min(...ys), Math.min(...zs)), max: V(xb, PY + Math.max(...ys), Math.max(...zs)) });
+  }
+  // a racha da ruína: sai das costas do arco, ao norte, e sobe pela parede (a falha mexeu o templo inteiro; longe do título, que fica em cima
+  // da chave)
+  for (const [y, dz, h, rz] of [[S + 0.95, -1.05, 0.55, 0.35], [S + 1.42, -1.28, 0.5, -0.15]] as const) {
+    const d = kit.decal(0.3, h, 'c4s7falha', crackTexture, X0 + 0.012, PY + y, zc + dz, 0, Math.PI / 2, rz);
+    d.userData.merge = true;
+  }
+  // a LUZ que desenha o portal por dentro: a do corredor (quente) que entra pelo vão e pega de raspão nas ombreiras, no pé das bases, no
+  // intradorso e no chão logo à frente (sem fonte à vista: no capítulo 4, chama é casa de fogo)
+  const luz = kit.light(X0 + 0.7, PY + 2.05, zc, 0xf0c896, 8.5);
+  luz.range = 4.2;
+  const entry: Opening = { x: X0, z: zc, dx: 1, dz: 0 };
+  return {
+    entry,
+    rects: () => [[XW - 0.05, Z0 - 1, X0, zc - RA], [XW - 0.05, zc + RA, X0, Z1 + 1], ...rs],
+  };
+}
 
 export const CORNIJA_PATIO = 5.0; // (a cornija do pátio: 4 m acima das lajes de cima)
 // o CACHO GRANDE (a única luz fria): pende do teto em cima da beira, a oeste do portão (a poça dele cai no chão que caiu, fora dos degraus)
