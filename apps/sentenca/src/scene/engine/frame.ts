@@ -309,6 +309,7 @@ export interface FrameCtx {
   readonly updateWorld: () => void;
   readonly veilTick: (dt: number) => void;
   readonly vertical: (dt: number) => void;
+  readonly eyeOff: (dt: number) => number;
   readonly vy: number;
   wakeHop: number;
   wakeHopV: number;
@@ -333,7 +334,7 @@ export function createFrame(cx: FrameCtx) {
     readyTick, recall, renderer, resetDie, restQ, roomAt, rooms, roomSkippable, rostoP, rt, rtHud, rtSnap, saveGame, scanFireAim, scanInteract, scene,
     setCulled, sfx, shapeLight, SK_IN1, SK_LIFE, SKETCH_SPIN, sketchP, SOAP_ROT, soapBase, soapGroup, soapHolder, solvedTick, spinSnap, startPassage,
     stepDie, STRIDE, talkingNow, targetQ, tilt, tiltNow, titleCam, titlePose, titleTick, tmpAxis, tmpQ, tmpV, toL, toW, updateBurn, updateGrade,
-    updateHot, updateIntro, updateLights, updateMats, updateRostos, updateScribeDrop, updateWorld, veilTick, vertical, wobble, wobbleEuler, worldDie,
+    updateHot, updateIntro, updateLights, updateMats, updateRostos, updateScribeDrop, updateWorld, veilTick, vertical, eyeOff, wobble, wobbleEuler, worldDie,
     worldModel, wtmp, faceFlash,
   } = cx;
   let lastRev = 0;
@@ -618,7 +619,8 @@ export function createFrame(cx: FrameCtx) {
         rooms[sr].onStep?.(kind, lcl.x, lcl.z); // (o pé na água: o respingo e o anel, agua.ts)
       }
     }
-    const bobY = dbg.bob ? Math.sin(cx.bob) * 0.026 * cx.bobAmp - cx.landKick * 0.18 : 0;
+    const olhoY = eyeOff(dt); // (§258: o olho liso na escada, também com o movimento reduzido)
+    const bobY = (dbg.bob ? Math.sin(cx.bob) * 0.026 * cx.bobAmp - cx.landKick * 0.18 : 0) + (cx.mode === 'title' ? 0 : olhoY);
     pos.y = cx.mode === 'title' ? cx.titleY : cx.feetY + EYE; // tela inicial: a câmera fica na altura que titleCam escolheu (baixa, no chão)
     updateIntro(dt);
     updateScribeDrop(dt, cx.t);

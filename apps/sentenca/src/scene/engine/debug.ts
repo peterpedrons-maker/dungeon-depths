@@ -568,6 +568,44 @@ export function installDebugHooks(cx: installDebugHooksCtx) {
         for (const c of cx.connectors) if (c.from === cx.curRoom || c.from === cx.curRoom - 1) c.rects.forEach((q, k) => near(q) && out.push({ corredor: c.from, k, mundo: fmt(q) }));
         return out;
       },
+      // (testes) DE ONDE SE CAI: anda pela sala i com as regras do movimento (o raio do jogador, os retângulos e o `groundY` pelos pés) e devolve cada
+      // beirada em que um passo dá numa queda maior que `alt`, juntas por trecho: [x, z, dos pés, para o chão]
+      quedas: (i: number, alt = 0.7, G = 0.1) => {
+        const r = cx.rooms[i];
+        const y0 = r.entranceY ?? 0;
+        const s0 = r.start;
+        const PR = 0.3;
+        const cache = new Map<number, Rect[]>();
+        const livre = (x: number, z: number, y: number) => {
+          const k = Math.round(y * 4);
+          let rs = cache.get(k);
+          if (!rs) cache.set(k, (rs = r.rects(y)));
+          for (const q of rs) {
+            if (q[4] !== undefined && y >= q[4] - 0.3) continue;
+            if (q[5] !== undefined && y < q[5] - 0.5) continue;
+            if (Math.hypot(x - Math.max(q[0], Math.min(q[2], x)), z - Math.max(q[1], Math.min(q[3], z))) < PR - 1e-6) return false;
+          }
+          return true;
+        };
+        const visto = new Set<string>();
+        const fila: [number, number, number][] = [[Math.round(s0.x / G), Math.round(s0.z / G), y0]];
+        const fora: number[][] = [];
+        while (fila.length && visto.size < 400000) {
+          const [a, b, y] = fila.pop()!;
+          for (const [da, db] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const na = a + da;
+            const nb = b + db;
+            if (!livre(na * G, nb * G, y)) continue;
+            const g = r.groundY(na * G, nb * G, y);
+            if (y - g > alt) fora.push([+(na * G).toFixed(1), +(nb * G).toFixed(1), +y.toFixed(1), +g.toFixed(1)]);
+            const ch = `${na},${nb},${Math.round(g * 4)}`;
+            if (visto.has(ch)) continue;
+            visto.add(ch);
+            fila.push([na, nb, g]);
+          }
+        }
+        return { casas: visto.size, quedas: fora };
+      },
       // (testes) cada ligação em coordenadas do MUNDO: a porta (e para onde ela sai), o caminho do corredor de ligação e a entrada da próxima
       paths: () =>
         cx.rooms.slice(0, -1).map((r, i) => {

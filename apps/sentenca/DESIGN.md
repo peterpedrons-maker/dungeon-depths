@@ -13439,3 +13439,14 @@ com toque, a face 4 na mão) em `scratchpad/c4s10fix/` (`F_pc_*`, `F_cel_*`: a p
 a queda no cais, o canal da rua). **Não feito:** o reflexo de verdade no PC (depois, como pedido); o grão em Bayer da rocha de perto é da textura
 de todo o capítulo (§248) e continua nas paredes de rocha crua que se tocam (a rua, o beco): se incomodar, é mexer no `rochaEstratos` para o
 capítulo inteiro, com o Pedro olhando.
+
+## 258. O parapeito do patamar e o olho liso na escada (pedidos do Pedro, 21/12)
+
+- **Onde se caía (s10):** o lado leste do patamar do meio da escada das fachadas (x 3,5; z −74 a −70; a +9,5) não tinha parapeito: caía-se 9,5 m na
+  fresta até H3. A fresta agora é pedra cheia e leva um parapeito de 1 m, por fora do caminho (o patamar não estreitou). Teste novo:
+  `__mdd.quedas(i)` anda pela sala com as regras do movimento e devolve toda beirada de onde se cai; na s10, nenhuma (fora o vão da porta de
+  entrada, que o corredor fecha).
+- **O olho na escada (motor, `movement.ts`, `eyeOff`):** os pés sobem de degrau em degrau (~28 cm) e a câmera pulava junto. Agora ela guarda a
+  diferença e a desfaz numa mola criticamente amortecida (18/s): a 60 quadros, de 0 ou 28 cm por quadro para 3 a 5 cm. Vale em toda escada de degraus
+  do jogo; os pés e a colisão não mudam. O maior degrau que se desce sem cair passou de 0,30 para 0,34 m (os do cais têm 0,30 exatos: cada um
+  contava como uma queda, com o tranco e o som).

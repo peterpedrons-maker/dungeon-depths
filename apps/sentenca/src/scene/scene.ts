@@ -223,7 +223,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     get updateMats() { return updateMats; }, get updateRostos() { return updateRostos; }, get updateScribeDrop() { return updateScribeDrop; },
     get updateWorld() { return updateWorld; }, get veil() { return veil; }, set veil(v) { veil = v; }, get veilGo() { return veilGo; },
     set veilGo(v) { veilGo = v; }, get veilQuad() { return veilQuad; }, set veilQuad(v) { veilQuad = v; }, get veilTick() { return veilTick; },
-    get vertical() { return vertical; }, get VRAM() { return VRAM; }, get vramRoom() { return vramRoom; }, set vramRoom(v) { vramRoom = v; },
+    get vertical() { return vertical; }, get eyeOff() { return eyeOff; }, get VRAM() { return VRAM; }, get vramRoom() { return vramRoom; }, set vramRoom(v) { vramRoom = v; },
     get vramStats() { return vramStats; }, get vy() { return vy; }, set vy(v) { vy = v; }, get wakeHop() { return wakeHop; },
     set wakeHop(v) { wakeHop = v; }, get wakeHopV() { return wakeHopV; }, set wakeHopV(v) { wakeHopV = v; }, get walkK() { return walkK; },
     set walkK(v) { walkK = v; }, get warmState() { return warmState; }, set warmState(v) { warmState = v; }, get warmT0() { return warmT0; },
@@ -1164,7 +1164,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   const { keys, onKeyDown, onKeyUp, onWheel, locked, onLockError, onLockChange, requestLock, onDown, onMove, onUp, onContext, padDispose } = createInput(cx);
 
   // ── O MOVIMENTO DO JOGADOR (engine/movement.ts) ──
-  const { lcl, MAX_SPEED, STRIDE, move, vertical } = createMovement(cx);
+  const { lcl, MAX_SPEED, STRIDE, move, vertical, eyeOff } = createMovement(cx);
 
   // PULAR A ABERTURA (DESIGN.md §92, pedido do Pedro): de qualquer ponto dela (acordar, a porta trancada, o Escrivão no poço, o dado caído, o dado
   // explicando) até o dado estar na mão. Desmonta a cena que estiver rodando e deixa o jogador de pé no Poço com o dado de Fogo na mão, como se

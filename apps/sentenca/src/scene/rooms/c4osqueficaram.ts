@@ -474,7 +474,11 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
     par(X0, -8.5, W1Y);
     par(X0, -8.5, W3Y);
     for (let x = -8.5; x < 2.5 - 1e-6; x += RUN) par(x, x + RUN, L2.y(x + RUN / 2));
-    par(2.5, ALCOVA.x1, E2Y);
+    par(2.5, H3.rect[0] - PW, E2Y);
+    // (§258, o Pedro caía dali: o lado leste do patamar, a fresta até a parede de H3 fica cheia de pedra e leva o parapeito, fora do caminho)
+    bloco(M.dressed, ALCOVA.x1, 0, ES.rect[3], H3.rect[0] - PW, E2Y, ZB[1], false);
+    bloco(M.collar, ALCOVA.x1 + 0.05, E2Y, ES.rect[3], H3.rect[0] - PW, E2Y + 1.0, ZB[1] + 0.15, false);
+    rects.push([ALCOVA.x1 + 0.05, ES.rect[3], H3.rect[0] - PW, ZB[1] + 0.15, undefined, E2Y]);
     for (let x = -8.5; x < -2.0 - 1e-6; x += RUN) {
       const y = L4.y(x + RUN / 2);
       bloco(M.dressed, x, 0, ZB[1] - 0.15, x + RUN, y + 0.9, ZB[1] + 0.15, false);

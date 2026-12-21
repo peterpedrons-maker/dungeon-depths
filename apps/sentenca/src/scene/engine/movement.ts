@@ -191,6 +191,21 @@ export function createMovement(cx: MovementCtx) {
     return sp > 0.35;
   };
 
+  // (§258) O OLHO NA ESCADA: os pés sobem e descem de degrau em degrau (~28 cm de uma vez); o olho não pula com eles: guarda a diferença e a desfaz
+  // numa mola criticamente amortecida (sem balançar). Só a câmera: a colisão, a queda e os pés não mudam
+  let olho = 0;
+  let olhoV = 0;
+  const MOLA = 18; // (1/s: num lance a passo cheio, o olho atrasa ~25 cm e a subida fica lisa)
+  const DEGRAU = 0.34; // o maior degrau que se desce andando, sem cair (os do cais têm 30 cm)
+  const eyeOff = (dt: number) => {
+    const h = Math.min(dt, 0.1);
+    const k = Math.exp(-MOLA * h);
+    const j = (olhoV + MOLA * olho) * h;
+    olhoV = (olhoV - MOLA * j) * k;
+    olho = (olho + j) * k;
+    if (Math.abs(olho) < 1e-4 && Math.abs(olhoV) < 1e-3) olho = olhoV = 0;
+    return olho;
+  };
   // gravidade: subir rampa gruda no chão; ladeira abaixo acompanha; beirada = queda
   const vertical = (dt: number) => {
     // (§239) dentro da cabine da viagem, o chão é o dela
@@ -206,7 +221,8 @@ export function createMovement(cx: MovementCtx) {
     const py = cx.places[ri].pos.y;
     const gy = cn ? cn.y : cx.rooms[ri].groundY(lcl.x, lcl.z, cx.feetY - py) + py;
     const diff = gy - cx.feetY;
-    if (diff >= 0 || (diff > -0.3 && cx.vy === 0)) {
+    if (diff >= 0 || (diff > -DEGRAU && cx.vy === 0)) {
+      if (Math.abs(diff) < 0.6) olho = cx.clamp(olho - diff, -0.6, 0.6); // (um salto maior é um teletransporte, não um degrau)
       cx.feetY = gy;
       cx.vy = 0;
     } else {
@@ -220,6 +236,6 @@ export function createMovement(cx: MovementCtx) {
       }
     }
   };
-  return { lcl, MAX_SPEED, STRIDE, move, vertical };
+  return { lcl, MAX_SPEED, STRIDE, move, vertical, eyeOff };
 
 }
