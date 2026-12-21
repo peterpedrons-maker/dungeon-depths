@@ -13,6 +13,7 @@
 // Uso: node tools/verify_c4_porcimadascasas.mjs
 import { readFileSync } from 'node:fs';
 import { lerSala, plantaSala, portaLocal } from './troca_modelo.mjs';
+import { porcimaLeitura } from '../src/scene/porcimaLeitura.js'; // (a regra da Casa: a MESMA da sala, rooms/c4porcimadascasas.ts)
 
 let fail = false;
 const check = (c, m) => {
@@ -21,7 +22,8 @@ const check = (c, m) => {
 };
 const note = (m) => console.log(`  ${m}`);
 const { SALA, fonte } = lerSala('c4porcimadascasas', 'c4porcimadascasas.ts');
-console.log(`(o bloco SALA de ${fonte})`);
+console.log(`(o bloco SALA de ${fonte}; a regra de src/scene/porcimaLeitura.js)`);
+const REGRA = porcimaLeitura(SALA);
 const LEX = JSON.parse(readFileSync(new URL('../src/story/lexicon.json', import.meta.url)));
 const W = Object.fromEntries(LEX.map((w) => [w.id, w]));
 const PT = Object.fromEntries(LEX.map((w) => [w.id, w.pt.split(' ')[0].toUpperCase()]));
@@ -31,11 +33,7 @@ const frase = (ws) => ws.map(nome).join(' ');
 const { X0, X1, Z0, Z1 } = SALA.caixa;
 const CASAS = SALA.casas;
 const CI = Object.fromEntries(CASAS.map((c, i) => [c.id, i]));
-const GANCHOS = CASAS.filter((c) => c.colar === 'argola').map((c) => c.id);
-const NICHOS = CASAS.filter((c) => c.colar === 'quadrado').map((c) => c.id);
-const LUGARES = Object.keys(SALA.lugares); // E, K, P, O (os quatro lugares que a Casa lê)
-const PEDRAS = Object.keys(SALA.pedras);
-const TABUAS = Object.keys(SALA.tabuas);
+const { GANCHOS, NICHOS, LUGARES, PEDRAS, TABUAS } = REGRA; // (LUGARES: E, K, P, O, os quatro lugares que a Casa lê)
 const d2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const d3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const pXZ = (c) => [c.p[0], c.p[2]];
@@ -91,7 +89,7 @@ const PY = readFileSync(new URL('./planta/planta_cap4.py', import.meta.url), 'ut
 
 // ══ 2. AS PALAVRAS ══
 console.log('\n2. As palavras');
-const TAB = Object.fromEntries(TABUAS.map((t) => [t, SALA.tabuas[t].frase]));
+const TAB = REGRA.TAB;
 {
   const FORTES = new Set(['efeito', 'demo', 'rotulo', 'figura', 'dado', 'deducao', 'pergunta']);
   const m = (canal, ...ws) => ws.map((w) => ({ w, canal }));
@@ -133,66 +131,19 @@ const TAB = Object.fromEntries(TABUAS.map((t) => [t, SALA.tabuas[t].frase]));
 
 // ══ 3. A SALA COMO JOGO ══
 console.log('\n3. A sala como jogo («Tentar abrir» a porta: a Casa lê a tábua de cada um dos quatro lugares)');
-// as pedras: o nome talhado nela (vai com ela) e o tamanho (GRANDE ou PEQUENA)
-const NOME = PEDRAS.map((p) => SALA.pedras[p].nome);
-const GR = PEDRAS.map((p) => SALA.pedras[p].tamanho === 'GRANDE');
-// um estado: `g` = a tábua em cada gancho (índices de TABUAS, na ordem de GANCHOS); `n` = a pedra em cada nicho (índice de PEDRAS ou -1)
-const NI = Object.fromEntries(NICHOS.map((n, i) => [n, i]));
-const GI = Object.fromEntries(GANCHOS.map((g, i) => [g, i]));
-const LE = SALA.lugares;
-// O QUE CADA ECO FAZ, pelas pedras das casas dele (o modelo `M` muda a regra, para as armadilhas):
+// A REGRA (src/scene/porcimaLeitura.js, a mesma da sala). O QUE CADA ECO FAZ (`faz`), pelas pedras das casas dele (o modelo `M` muda a regra,
+// para as armadilhas):
 //  - o que PEGA: estende a mão para o nicho dele e ergue o que houver (a mão volta vazia se não há nada): pega o que está NO LUGAR;
 //  - o que ESCOLHE: olha as duas pedras da bancada e pega a GRANDE (em vez da pequena); duas do mesmo tamanho: olha uma e outra e não pega
 //    nenhuma; uma só: pega-a direto, sem olhar a casa vazia (pega, não escolhe); nenhuma: nada. Escolhe a PEDRA, não o lado;
 //  - o que CONTA: bate uma vez em cada pedra da prateleira (um pó de luz por batida).
-function faz(n, M = {}) {
-  const [a, b] = LE.E.casas.map((c) => n[NI[c]]);
-  let pegaE = -1;
-  let escolhe = -1;
-  if (a >= 0 && b >= 0) {
-    if (M.lado) escolhe = pegaE = M.lado === 'e2' ? b : a; // o hábito: ele pega sempre do mesmo lado
-    else if (GR[a] !== GR[b]) escolhe = pegaE = GR[a] ? a : b;
-    else if (M.igual) escolhe = pegaE = M.igual === 'e2' ? b : a; // a leitura errada: entre iguais ele pega uma
-  } else if (a >= 0 || b >= 0) {
-    pegaE = a >= 0 ? a : b;
-    if (M.umaEscolhe) escolhe = pegaE; // a leitura da borda: uma pedra só também seria «escolher»
-  }
-  const pegaP = n[NI[LE.P.casas[0]]];
-  const conta = LE.K.casas.filter((c) => n[NI[c]] >= 0).length;
-  return { pegaP, pegaE, escolhe, conta };
-}
-// A TÁBUA DIZ (de quem está embaixo dela): EU = o eco daquele lugar (no lugar vazio, ninguém: EU é falso); ALGUÉM / NINGUÉM = os ecos da sala,
-// de qualquer lugar (a Casa julga a frase, não quem a segura: a regra de Do Lado de Lá). ESCOLHER é PEGAR + EM VEZ DE: quem escolhe também PEGA
-// (M.escolherNaoPega: o hábito de ler ESCOLHER como outra coisa)
-const numDe = (w) => +w.slice(1);
-function diz(t, lugar, f, M = {}) {
-  const [s, v, x, y] = TAB[t];
-  const pedra = v === 'contar' ? null : NOME.indexOf(y);
-  const pegouE = M.escolherNaoPega ? (f.escolhe >= 0 ? -1 : f.pegaE) : f.pegaE;
-  const pegou = (q) => (q === 'P' ? f.pegaP : q === 'E' ? (M.pegarSoDoQuePega ? -1 : pegouE) : -1);
-  if (s === 'eu') {
-    if (lugar === 'O') return false;
-    if (v === 'pegar') return pegou(lugar) === pedra && pedra >= 0;
-    if (v === 'escolher') return lugar === 'E' && f.escolhe === pedra;
-    if (v === 'contar') return lugar === 'K' && f.conta === numDe(x);
-  }
-  if (s === 'ninguem' || s === 'alguem') {
-    const alguem = v === 'pegar' ? f.pegaP === pedra || pegouE === pedra : v === 'escolher' ? f.escolhe === pedra : false;
-    return s === 'alguem' ? alguem : !alguem;
-  }
-  return false;
-}
-// a leitura da Casa (o que ela julga): a tábua de cada lugar e o que cada eco faz. O cabide não é lido (M.cabideLido: o hábito de achar que é)
-const LUG_G = LUGARES.map((k) => GI[LE[k].gancho]);
-function aceita(g, n, M = {}) {
-  const f = faz(n, M);
-  for (let i = 0; i < LUGARES.length; i++) {
-    if (M.semVazio && LUGARES[i] === 'O') continue;
-    if (!diz(TABUAS[g[LUG_G[i]]], LUGARES[i], f, M)) return false;
-  }
-  if (M.cabideLido) for (const c of SALA.cabide) if (!diz(TABUAS[g[GI[c]]], 'O', f, M)) return false;
-  return true;
-}
+// A TÁBUA DIZ (`diz`, de quem está embaixo dela): EU = o eco daquele lugar (no lugar vazio, ninguém: EU é falso); ALGUÉM / NINGUÉM = os ecos da
+// sala, de qualquer lugar (a Casa julga a frase, não quem a segura: a regra de Do Lado de Lá). ESCOLHER é PEGAR + EM VEZ DE: quem escolhe também
+// PEGA (M.escolherNaoPega: o hábito de ler ESCOLHER como outra coisa). A LEITURA DA CASA (`aceita`): a tábua de cada lugar e o que cada eco faz; o
+// cabide não é lido (M.cabideLido: o hábito de achar que é)
+// um estado: `g` = a tábua em cada gancho (índices de TABUAS, na ordem de GANCHOS); `n` = a pedra em cada nicho (índice de PEDRAS ou -1)
+const { NOME, GI, LUG_G, faz, diz, aceita } = REGRA;
+const LE = SALA.lugares;
 // (a leitura de quem pensa com um modelo errado é a do modelo dele: são as tentativas que ELE acha diferentes; quem não lê o lugar vazio não
 // distingue o que pende lá)
 const leitura = (g, n, M = {}) => {

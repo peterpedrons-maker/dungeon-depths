@@ -172,9 +172,9 @@ do Poço, vista do fundo: D5). Têm de parecer **muito fundos**:
 
   | pt | en | es |
   |---|---|---|
-  | Troquei duas palavras de lugar e a frase mudou de dono. / Ninguém aqui tem nome. Nem eu. | I swapped two words and the sentence changed owner. / No one here has a name. Not even me. | Cambié dos palabras de lugar y la frase cambió de dueño. / Aquí nadie tiene nombre. Ni yo. |
+  | Troquei duas palavras de lugar e a frase não era mais a mesma. / Ninguém aqui tem nome. Nem eu. | I swapped two words and the sentence wasn't the same anymore. / No one here has a name. Not even me. | Cambié dos palabras de lugar y la frase ya no era la misma. / Aquí nadie tiene nombre. Ni yo. |
 
-  Medida: 7 / 8 / 7. **Força:** 0. **[ENIGMISTA]** confere que não ensina o puzzle de adiante.
+  Medida: 8 / 9 / 8. **Força:** 0. A 1ª linha refeita em 21/12 (`docs/cap4/textos.md` §11: «mudou de dono» era a ideia da s6). **No jogo.**
 - **Paga:** o fio do nome (p25, p26). **Prepara:** a s9 (a frase que muda de dono) e o tema do capítulo.
 
 ### C4.3 · s8 · o mural da estrela que caiu · segredo (D3)

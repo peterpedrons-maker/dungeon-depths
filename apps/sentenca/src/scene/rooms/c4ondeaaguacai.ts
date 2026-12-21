@@ -9,8 +9,8 @@
 // O CAMINHO DO OLHO: da entrada, a ponte é a linha que leva ao pórtico de lá (o fogo da porta); à esquerda, a queda e o feixe; embaixo, o rio
 // verde; à direita, lá no fundo, o arco com a luz quente.
 // O ORÇAMENTO (planta §7): o respiro 1; o FURO 1 (E) da face 6 (`skyHoles`); a FOLHA p35, no caminho (`PAGE`, ela aparece quando o narrador a
-// escrever em story/herpages.ts); o lugar do achado de MEDO, se o narrador o quiser (`LUGAR_MEDO`: a face do marco oeste da cabeceira norte da
-// ponte, de frente para quem atravessa, a 1,3–1,6 m; nada escrito ainda).
+// escrever em story/herpages.ts); o achado de MEDO (`LUGAR_MEDO`: a palavra talhada na face do marco oeste da cabeceira norte da ponte, de
+// frente para quem atravessa, a 1,3–1,6 m; e o dado diz MEDO no meio da coluna; narrador, docs/cap4/textos.md §11).
 // A QUEDA NO ABISMO: só se cai da coluna (as bordas têm mureta, os tabuleiros têm parapeito); quem cai vê o começo da queda, o ESCURO, e volta à
 // cabeceira da ponte (`ctx.blackout` + `ctx.toEntrance`, como os poços do capítulo 2).
 // A PLANTA DA SALA (o mapa, o «onde estou» do motor): o 0 é a PONTE (-66); o abismo desce 24 m e o teto fica 16 m acima. Tudo o que desce abaixo
@@ -60,7 +60,7 @@ const REDE = -8; // (o chão de quem caiu, até o escuro)
 const PORTICO = { z: -24.8, xToco: -2.6, xPe: 4.1, r: 0.66, alto: 8.4 }; // o pórtico de lá: o toco da coluna que caiu e a que ficou
 const FOLHA = { x: 2.0, z: -22.7 };
 const PAGE = 'p35'; // (a folha no caminho, C4.2: o texto é do narrador; ela só aparece quando existir em story/herpages.ts)
-// (o lugar do achado de MEDO, se o narrador o quiser: a face sul do marco oeste da cabeceira norte; o meio da face, a normal)
+// (o lugar do achado de MEDO: a face sul do marco oeste da cabeceira norte; o meio da face, a normal)
 export const LUGAR_MEDO = { x: DECK.x0 + 0.18, y: 1.45, z: BN + 0.2 + 0.2, n: [0, 0, 1] as const };
 const FRIO = 0xc8ead8; // o tom frio do feixe E da cachoeira (a coincidência)
 const FRIO_LUZ = 0xbcdcd0;
@@ -168,7 +168,7 @@ export function buildC4OndeAAguaCai(ctx: Ctx): Room {
     parapeito(DECK.sEnd + 0.6, BS - 0.4, true);
     parapeito(BN + 0.4, DECK.nEnd - 0.6, false);
     // os MARCOS da cabeceira (as estelas do portão da ponte, 1,9 m): dois de cada lado do abismo. O da cabeceira norte do oeste, de frente para
-    // quem atravessa, é o LUGAR_MEDO (liso: o narrador decide)
+    // quem atravessa, é o LUGAR_MEDO (a palavra MEDO talhada; o achado, mais abaixo)
     for (const z of [BS - 0.2, BN + 0.2])
       for (const x of [DECK.x0 + 0.18, DECK.x1 - 0.18]) {
         const mc = new THREE.Mesh(caixaM(0.4, 1.9, 0.4, x * 3 + z), M.dressed);
@@ -517,6 +517,10 @@ export function buildC4OndeAAguaCai(ctx: Ctx): Room {
     }
   }
 
+  // ══ O ACHADO de MEDO (narrador, 21/12; docs/cap4/textos.md §11): a palavra talhada no marco da cabeceira de lá, de frente para quem atravessa a
+  // coluna, velha como a ponte; e o dado, no meio da coluna, diz MEDO com a cara de medo (`update`). Sem moldura, sem frase: uma palavra só ══
+  kit.inscribe({ words: ['medo'], x: LUGAR_MEDO.x, y: LUGAR_MEDO.y, z: LUGAR_MEDO.z + 0.006, nx: 0, nz: 1, size: 0.24, age: 0.55, seed: 4599 });
+
   B.flush(kit);
   for (const m of BF.flush(kit)) m.userData.noPlan = true;
   kit.bake();
@@ -531,6 +535,7 @@ export function buildC4OndeAAguaCai(ctx: Ctx): Room {
   ];
   let caindo = false;
   let tCaindo = 0;
+  let medoDito = false; // (o dado diz MEDO uma vez só)
   const naColuna = (x: number, z: number) => z <= COL.z0 && z >= COL.z1 && Math.abs(x - BX) < COL.r;
   const noTabuleiro = (x: number, z: number) => x >= DECK.x0 && x <= DECK.x1 && ((z <= BS && z >= DECK.sEnd + 0.15) || (z >= BN && z <= DECK.nEnd - 0.15));
   const chao = (x: number, z: number, rede: boolean) => {
@@ -547,8 +552,8 @@ export function buildC4OndeAAguaCai(ctx: Ctx): Room {
     chapter: 4,
     eco: true,
     name: 'Onde a Água Cai', // i18n-ok (a chave da sala: a tela traduz com roomTitle)
-    // (PROVISÓRIO, do cenógrafo: o narrador escreve a legenda de verdade; só o lugar e o clima)
-    subtitle: T('Daqui se ouve a água.', 'The water can be heard from here.', 'Desde aquí se oye el agua.'),
+    // (narrador, 21/12: o clima, na voz dele; nada da luz da água nem do céu. docs/cap4/textos.md §11)
+    subtitle: T('Até o ar está molhado.', 'Even the air is wet.', 'Hasta el aire está mojado.'),
     theme: 'troca',
     group: kit.group,
     surfaces: kit.surfaces,
@@ -623,6 +628,11 @@ export function buildC4OndeAAguaCai(ctx: Ctx): Room {
         }
       } else if (ctx.here()) {
         const p = ctx.player.pos;
+        // (o achado de MEDO: uma vez, no meio da coluna, o dado diz MEDO; a cara de medo vem da própria palavra, dieexpr.ts FALA)
+        if (!medoDito && naColuna(p.x, p.z) && p.z < -11.8 && ctx.feetY() > -0.6) {
+          medoDito = true;
+          ctx.dieSay(['medo']);
+        }
         if (ctx.feetY() < -2.2 && p.z < BS && p.z > BN) {
           caindo = true;
           tCaindo = 0;

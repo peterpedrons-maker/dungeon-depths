@@ -75,6 +75,11 @@ export const QUIZ: QuizDef[] = [
   // palavras mudando de lugar numa fila e leu sequência em vez de substituição (e faz par com a q22, onde «em vez de» é a errada). «acender» ficou
   // de fora (a q1: fácil de descartar); «trocar»/«swap» também (é o id do glifo: a armadilha seria injusta)
   { id: 'q20', word: 'trocar', right: 'em vez de', wrong: ['igual', 'de novo', 'depois'], when: { room: 'Colunas Deitadas', at: 'after' } },
+  // a 21ª, ESCOLHER, no corredor entre a s6 «Por Cima das Casas» (o achado: a tábua verdadeira em cima de quem escolhe) e a s7 (docs/cap4/planta.md
+  // §7; DESIGN.md §250). As opções do roteiro (docs/ROTEIRO_CENAS_4-7.md), PROVISÓRIAS até o narrador: «pegar» é a metade do glifo (ESCOLHER = PEGAR
+  // + EM VEZ DE), «trocar» a outra metade, «dar» o contrário de pegar. Enquanto a s7 não existe, a porta da s6 não dá em corredor: ela vem como a
+  // pergunta devida, com a sala resolvida e o jogador calmo
+  { id: 'q21', word: 'escolher', right: 'escolher', wrong: ['pegar', 'trocar', 'dar'], when: { room: 'Por Cima das Casas', at: 'after' } },
 ];
 
 export const IDK = 'não sei'; // i18n-ok (chave; a tela mostra MEAN[IDK])
@@ -138,6 +143,10 @@ const MEAN: Record<string, Tx> = {
   ler: T('ler', 'read', 'leer'),
   saber: T('saber', 'know', 'saber'),
   pousar: T('pousar', 'land', 'posarse'), // (o pássaro que pousa; en «land», como no léxico)
+  escolher: T('escolher', 'choose', 'elegir'), // (q21; docs/ROTEIRO_CENAS_4-7.md)
+  pegar: T('pegar', 'take', 'tomar'),
+  trocar: T('trocar', 'swap', 'cambiar'),
+  dar: T('dar', 'give', 'dar'),
 };
 export const optLabel = (k: string) => tx(MEAN[k] ?? k);
 const MAX_TRIES = 3; // depois disso o dado desiste da pergunta

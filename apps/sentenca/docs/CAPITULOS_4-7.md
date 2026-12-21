@@ -83,7 +83,7 @@ fim do capítulo, o mapa do caderno tem as seis faces desenhadas, os 21 pontos. 
 **4.3 Folhas (6): p35 a p40, 2 no caminho e 4 em segredos.**
 | folha | onde | o que tem de carregar | força |
 |---|---|---|---|
-| p35 | s5, caminho | a de F4, já escrita: «Troquei duas palavras de lugar e a frase mudou de dono. / Ninguém aqui tem nome. Nem eu.» (o `enigmista` confere que não ensina puzzle adiante) | 0 |
+| p35 | s5, caminho | a de F4: «Troquei duas palavras de lugar e a frase não era mais a mesma. / Ninguém aqui tem nome. Nem eu.» (a 1ª linha refeita em 21/12: «mudou de dono» era a ideia da s6; `docs/cap4/textos.md` §11). No jogo | 0 |
 | p36 | s9, segredo da lei perdida | a de G4, já escrita: «Numa pedra escondida, um desenho: um risco que sobe e um dado. / Acho que é o dado indo embora.» | 0 |
 | p37 | segredo (perto da s10) | o achado de FAZER: ela copia o lema «DIZER IGUAL FAZER» de uma parede, com o desenho (uma mão escreve, a outra faz) e lê pela metade (K2) | 0 |
 | p38 | s10, segredo da cidade | os pontinhos no braço dos ecos, cada um de um jeito: «acho que é o nome» (certo, MUNDO §4); ela conta os próprios sinais e não dá nome nenhum (o fio do nome, sem tocar no Escrivão) | 0 |

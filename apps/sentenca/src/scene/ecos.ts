@@ -129,6 +129,46 @@ export interface Eco {
   points: THREE.Points;
   update(t: number): void;
   gain(v: number): void;
+  // (DESIGN.md §250, a s6 do capítulo 4: os ecos como peça) O GESTO MUDA: as poses-chave e o laço novos entram no FIM do laço em que ele está
+  // (sem piscar e sem cortar o gesto no meio; chamar de novo antes disso troca o que vai entrar). `ja` = agora (no escuro da recusa, quando a sala
+  // volta ao começo). O laço novo começa do 0
+  gesto(keys: [number, EcoPose][], period: number, ja?: boolean): void;
+  // em que ponto do laço ele está (0..1) e o gesto que está fazendo agora (as mesmas `keys` passadas: quem chama as reconhece), no último `update`
+  fase(): number;
+  keys(): [number, EcoPose][];
+}
+
+// o material dos pontos de um eco (cintila, treme um pixel, dissolve pelo `uFade`, `uGain` = o brilho)
+function ecoMat(color: number, gain: number) {
+  // (`share`: o `withFog` copia os valores, e sem isto o relógio ficava parado e os pontos não cintilavam nem tremiam)
+  return share(new THREE.ShaderMaterial({
+    uniforms: withFog({ uT: fxClock, uDim: fxDim, uColor: { value: new THREE.Color(color) }, uFade: { value: 1 }, uGain: { value: gain } }),
+    vertexShader: `
+      ${FOG_PARS}
+      uniform float uT; uniform float uFade; uniform float uGain;
+      attribute vec2 aSeed;
+      varying float vA;
+      void main(){
+        float k = aSeed.y;
+        vec3 p = position;
+        // treme um pixel (cada ponto no seu tempo)
+        p += vec3(sin(uT * 3.1 + k * 7.0), sin(uT * 2.3 + k * 5.0), cos(uT * 2.7 + k * 3.0)) * 0.006;
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = 1.0;
+        float tw = 0.5 + 0.5 * sin(uT * (0.7 + fract(k * 2.1) * 1.6) + k * 20.0);
+        float on = step(aSeed.x, uFade); // a dissolução pontilhada: cada ponto some no seu limiar
+        tw = tw * tw * tw;
+        vA = on * (0.12 + 0.7 * tw) * uGain * ${fogFade('-mv.z')}; // (quase sempre fraco, de vez em quando aceso: poeira, não corpo)
+      }`,
+    fragmentShader: `
+      uniform vec3 uColor; uniform float uDim;
+      varying float vA;
+      void main(){ if (vA < 0.1) discard; gl_FragColor = vec4(uColor * min(vA, 1.0) * uDim, 1.0); }`,
+    transparent: false,
+    depthWrite: false,
+    fog: true,
+  }));
 }
 
 export function makeEco(o: EcoOpts): Eco {
@@ -164,35 +204,7 @@ export function makeEco(o: EcoOpts): Eco {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   geo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 2));
-  // (`share`: o `withFog` copia os valores, e sem isto o relógio ficava parado e os pontos não cintilavam nem tremiam)
-  const mat = share(new THREE.ShaderMaterial({
-    uniforms: withFog({ uT: fxClock, uDim: fxDim, uColor: { value: new THREE.Color(o.color ?? 0xdcdcc8) }, uFade: { value: 1 }, uGain: { value: o.gain ?? 1 } }),
-    vertexShader: `
-      ${FOG_PARS}
-      uniform float uT; uniform float uFade; uniform float uGain;
-      attribute vec2 aSeed;
-      varying float vA;
-      void main(){
-        float k = aSeed.y;
-        vec3 p = position;
-        // treme um pixel (cada ponto no seu tempo)
-        p += vec3(sin(uT * 3.1 + k * 7.0), sin(uT * 2.3 + k * 5.0), cos(uT * 2.7 + k * 3.0)) * 0.006;
-        vec4 mv = modelViewMatrix * vec4(p, 1.0);
-        gl_Position = projectionMatrix * mv;
-        gl_PointSize = 1.0;
-        float tw = 0.5 + 0.5 * sin(uT * (0.7 + fract(k * 2.1) * 1.6) + k * 20.0);
-        float on = step(aSeed.x, uFade); // a dissolução pontilhada: cada ponto some no seu limiar
-        tw = tw * tw * tw;
-        vA = on * (0.12 + 0.7 * tw) * uGain * ${fogFade('-mv.z')}; // (quase sempre fraco, de vez em quando aceso: poeira, não corpo)
-      }`,
-    fragmentShader: `
-      uniform vec3 uColor; uniform float uDim;
-      varying float vA;
-      void main(){ if (vA < 0.1) discard; gl_FragColor = vec4(uColor * min(vA, 1.0) * uDim, 1.0); }`,
-    transparent: false,
-    depthWrite: false,
-    fog: true,
-  }));
+  const mat = ecoMat(o.color ?? 0xdcdcc8, o.gain ?? 1);
   const points = new THREE.Points(geo, mat);
   points.position.set(o.x, o.y ?? 0, o.z);
   points.rotation.y = o.yaw;
@@ -206,8 +218,14 @@ export function makeEco(o: EcoOpts): Eco {
   const e2 = new THREE.Vector3();
   const fwd = new THREE.Vector3(0, 0, 1);
   const tmp = new THREE.Vector3();
+  // o gesto de agora (o laço começa em `base`, no relógio dele: t + atraso) e o que vai entrar no fim deste laço
+  let K0 = o.keys;
+  let P0 = o.period;
+  let base = 0;
+  let prox: { keys: [number, EcoPose][]; period: number } | null = null;
+  let fAgora = 0;
   const poseAt = (f: number): EcoPose => {
-    const K = o.keys;
+    const K = K0;
     if (K.length === 1) return K[0][1];
     for (let i = 0; i < K.length; i++) {
       const [t0, p0] = K[i];
@@ -223,8 +241,24 @@ export function makeEco(o: EcoOpts): Eco {
     const u = (f + 1 - tl) / Math.max(1e-4, 1 + K[0][0] - tl);
     return lerpPose(pl, K[0][1], u * u * (3 - 2 * u));
   };
+  let tUlt = 0;
   const update = (t: number) => {
-    const f = ((((t + (o.delay ?? 0)) / o.period) % 1) + 1) % 1;
+    const tt = t + (o.delay ?? 0);
+    tUlt = t;
+    if (prox) {
+      // o laço acabou (ou o relógio voltou): o gesto novo começa no começo do laço de agora
+      const n = Math.floor((tt - base) / P0);
+      if (n !== 0) {
+        base = n > 0 ? base + n * P0 : tt;
+        K0 = prox.keys;
+        P0 = prox.period;
+        prox = null;
+      }
+    }
+    const raw = (tt - base) / P0;
+    if (!prox && (raw >= 1 || raw < 0)) base += Math.floor(raw) * P0; // (o laço corre: a base acompanha, para o fim do laço ser achado)
+    const f = ((((tt - base) / P0) % 1) + 1) % 1;
+    fAgora = f;
     const p = poseAt(f);
     joints(p, J);
     if (o.fade) {
@@ -268,7 +302,24 @@ export function makeEco(o: EcoOpts): Eco {
     geo.attributes.position.needsUpdate = true;
   };
   update(0);
-  return { points, update, gain: (v: number) => void (mat.uniforms.uGain.value = v) };
+  return {
+    points,
+    update,
+    gain: (v: number) => void (mat.uniforms.uGain.value = v),
+    gesto(keys, period, ja) {
+      if (ja) {
+        K0 = keys;
+        P0 = period;
+        prox = null;
+        base = tUlt + (o.delay ?? 0);
+        return;
+      }
+      if (keys === K0 && period === P0) prox = null;
+      else prox = { keys, period };
+    },
+    fase: () => fAgora,
+    keys: () => K0,
+  };
 }
 
 // a pose de um laço de poses-chave na fase f (0..1), suave entre uma e outra: a mesma conta do `makeEco` (para quem monta a pose fora dele, como
@@ -405,4 +456,42 @@ export function ecoWalker(o: { step?: number; turnStep?: number; duty?: number }
     },
   };
   return self;
+}
+
+// (DESIGN.md §250) UMA COISA EM PONTOS, como os ecos (o mesmo material: cintila, treme, dissolve): a cópia de uma pedra na mão de um eco, o pó de
+// luz de uma batida. Um bloco `w × h × d` com os pontos na pele (mais nas arestas: o bloco se lê), o meio no 0 do grupo. `fade(v)` (0..1) dissolve
+// pontilhado, `gain(v)` acende
+export function ecoCaixa(w: number, h: number, d: number, o: { n?: number; seed?: number; color?: number; gain?: number } = {}) {
+  const N = o.n ?? 90;
+  let s = ((o.seed ?? 3) * 9301 + 49297) >>> 0 || 7;
+  const rnd = () => ((s = (s * 16807) % 2147483647) & 0xffffff) / 0x1000000;
+  const pos = new Float32Array(N * 3);
+  const seed = new Float32Array(N * 2);
+  for (let i = 0; i < N; i++) {
+    // metade nas arestas (o desenho do bloco), metade nas faces
+    const q = [rnd() - 0.5, rnd() - 0.5, rnd() - 0.5];
+    const eixo = Math.floor(rnd() * 3);
+    q[eixo] = rnd() < 0.5 ? -0.5 : 0.5;
+    if (i % 2 === 0) {
+      const outro = (eixo + 1 + Math.floor(rnd() * 2)) % 3;
+      q[outro] = rnd() < 0.5 ? -0.5 : 0.5;
+    }
+    pos.set([q[0] * w, q[1] * h, q[2] * d], i * 3);
+    seed[i * 2] = rnd();
+    seed[i * 2 + 1] = rnd() * 10;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 2));
+  const mat = ecoMat(o.color ?? 0xdcdcc8, o.gain ?? 1.4);
+  const points = new THREE.Points(geo, mat);
+  points.frustumCulled = false;
+  points.renderOrder = 6;
+  points.userData.noPlan = true;
+  points.userData.noCollide = true;
+  return {
+    points,
+    fade: (v: number) => void (mat.uniforms.uFade.value = v),
+    gain: (v: number) => void (mat.uniforms.uGain.value = v),
+  };
 }

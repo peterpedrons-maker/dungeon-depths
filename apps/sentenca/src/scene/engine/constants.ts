@@ -61,6 +61,7 @@ import { buildC4ObraParada } from '../rooms/c4obraparada';
 import { buildC4ColunasDeitadas } from '../rooms/c4colunasdeitadas';
 import { buildC4Nave } from '../rooms/c4nave';
 import { buildC4OndeAAguaCai } from '../rooms/c4ondeaaguacai';
+import { buildC4PorCimaDasCasas } from '../rooms/c4porcimadascasas';
 import { buildAguaEstilo } from '../rooms/aguaestilo';
 import { ESTILOS_FUNDO } from '../rooms/estilosFundo';
 import { buildJuizSala } from '../rooms/juizsala';
@@ -110,7 +111,7 @@ const METADE_TESTE = import.meta.env.MODE !== 'demo' && !JUIZ && !VITRINE && new
 // O CAPÍTULO 4 (DESIGN.md §240; só com ?cap4=1, a chave de teste: plan.ts): a metade B tem as salas feitas do capítulo, na ordem da planta
 // (docs/cap4/planta.md): a 1ª é a sala de chegada da viagem do fim do capítulo 3 (engine/viagem.ts). Com a chave, a sala de teste do
 // `?metades=teste` sai do lugar
-const CAP4_SALAS: RoomBuilder[] = import.meta.env.MODE !== 'demo' && CAP4 && !JUIZ && !VITRINE && !LAB ? [buildC4PedraSolta, buildC4ObraParada, buildC4ColunasDeitadas, buildC4Nave, buildC4OndeAAguaCai] : [];
+const CAP4_SALAS: RoomBuilder[] = import.meta.env.MODE !== 'demo' && CAP4 && !JUIZ && !VITRINE && !LAB ? [buildC4PedraSolta, buildC4ObraParada, buildC4ColunasDeitadas, buildC4Nave, buildC4OndeAAguaCai, buildC4PorCimaDasCasas] : [];
 export const METADES: RoomBuilder[][] = [BUILDERS, CAP4_SALAS.length ? CAP4_SALAS : METADE_TESTE ? [buildCap4Estilo] : []];
 export const SALAS: RoomBuilder[] = METADES.flat();
 export const metadeDe = (i: number) => (i < METADES[0].length ? 0 : 1);

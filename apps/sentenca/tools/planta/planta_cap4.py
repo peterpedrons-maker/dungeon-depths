@@ -415,6 +415,8 @@ JOGO4 = {  # a sala: (o nome no jogo, o giro, a origem no plano, a caixa local x
     # (§249: o respiro do abismo; entra-se pelo sul, na borda de cá, a -66; sai-se pela parede leste, na borda de lá, para a s6. O y 0 da sala é a
     # PONTE (-66, `YJOGO`), não o rio: o abismo desce 24 m abaixo do 0 e o teto fica 16 m acima)
     '5': ('Onde a Água Cai', 'N', (14.75, 2.0), (-6.75, 6.75, -30.0, 0.0), ('R', -24.0), ('F', 0.75)),
+    # (§250: a oficina por cima das casas; entra-se pelo OESTE, num patamar a +1 (-66), vindo da s5; sai-se pela porta leste, no chão (-67), para a s7)
+    '6': ('Por Cima das Casas', 'N', (36.0, -8.0), (-8.0, 8.0, -16.0, 0.0), ('R', -8.0), ('L', -14.0)),
 }
 YJOGO = {'5': -66.0}  # (a altura do 0 da sala no jogo, quando não é o chão mais baixo dela: o abismo da s5 tem o chão no rio, 24 m abaixo da ponte)
 for k, (nm, d, (ox, oy), (lx0, lx1, lz0, lz1), (es, ea), (ns, na)) in JOGO4.items():

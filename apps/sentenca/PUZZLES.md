@@ -2269,7 +2269,7 @@ num dos três pratos.
   ações, 1 em ~272 bilhões. O elo fraco: quem acerta a balança da porta e chuta a alta, ~45 min (2,5 vezes o pensar).
 - **Palavras:** nenhuma.
 
-### Sala 67 (cap. 4, s6; a sala 66 é Onde a Água Cai, o respiro) — Por Cima das Casas — PROJETO · os ecos como peça · faixa 3 (`tools/verify_c4_porcimadascasas.mjs`; `docs/cap4/puzzles.md` §6; a sala ainda não existe)
+### Sala 67 (cap. 4, s6; a sala 66 é Onde a Água Cai, o respiro) — Por Cima das Casas — os ecos como peça · faixa 3 (`tools/verify_c4_porcimadascasas.mjs`; `rooms/c4porcimadascasas.ts`, a regra em `scene/porcimaLeitura.js`; `docs/cap4/puzzles.md` §6; DESIGN.md §250; só com `?cap4=1`)
 - **A sala:** a oficina, por cima das casas da cidade, onde se separavam as pedras; no meio do chão, uma **laje partida** (por ela se vê a praça da
   cidade, 25 m abaixo). Três **ecos** trabalham, cada um no seu lugar: **quem escolhe** (parede norte, à esquerda; uma bancada com dois nichos e o
   rótulo ESCOLHA) olha as duas pedras e pega a **GRANDE** em vez da pequena (duas do mesmo tamanho: não pega nenhuma); **quem conta** (parede norte,
@@ -2304,6 +2304,8 @@ num dos três pratos.
 - **Palavras:** exige EU, PEGAR, ESCOLHER, PEDRA, CONTAR, NINGUÉM, ALGUÉM, UM, DOIS, TRÊS, DIZER, IGUAL, FAZER e CONFIRMADO. **É o achado de ESCOLHER**
   (a tábua verdadeira em cima de quem escolhe, no começo; o glifo é PEGAR + EM VEZ DE) **e de ESCOLHA** (o rótulo da bancada). Depois da sala, no
   corredor, a pergunta do dado **q21, ESCOLHER** (escolher · pegar, trocar, dar). As frases são propostas (o narrador revisa).
+- **No jogo (21/12, graybox):** resolvida no navegador pela solução acima, com arremessos de verdade (a auto-mira pega cada casa no PC e no celular
+  emulado), e a recusa conferida no erro típico (trocar só as tábuas de quem conta e de quem pega).
 
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).

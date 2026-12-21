@@ -177,3 +177,48 @@ obrigação, nenhum pensamento a mais (a conta continua 1). O que cada sala rece
 **Para o Pedro:** a verdade (B12, itens 1 a 5); a lasca no mural da s8; a C10 como céu refeito, com «a que vaga» (o `enigmista` decide se cabe no
 puzzle; se não couber, o maior cristal fica na s14 do mesmo jeito, fora da figura); o último quadro da história 3; o nome de autor «o sereno»;
 gemas e cristal separados (recomendado); a palavra ESTRELA (ALGUÉM + LUZ) fora do jogo (recomendado).
+
+## 11. A s5 «Onde a Água Cai» (o respiro 1): o nome, a legenda, a p35 e o MEDO · 21/12, aplicados
+
+**O nome e a legenda.** A chave continua `Onde a Água Cai`.
+
+| chave | nome pt | en | es | legenda pt | en | es |
+|---|---|---|---|---|---|---|
+| Onde a Água Cai (s5) | **Corda Bamba** | Tightrope | Cuerda Floja | Até o ar está molhado. | Even the air is wet. | Hasta el aire está mojado. |
+
+- **Corda Bamba:** ela atravessando a coluna tombada de 8 m sobre o abismo como quem anda no arame do circo. É a piada contra o medo (o fio de
+  Desculpe o Transtorno e Dominó) e, nos três idiomas, também quer dizer estar por um fio («estar na corda bamba», «walk a tightrope», «estar en la
+  cuerda floja»). Não repete Vertigem (cap. 3): ali o corpo, aqui o número de circo. Respiro, então não há puzzle a entregar. Não fala da água
+  acesa, do feixe nem do céu (B12). Ficaram de fora: «Não Olhe para Baixo» (repetiria Vertigem e é ordem), «Banho Frio» (repetiria Encharcada).
+- **Até o ar está molhado.** A voz dele: o borrifo e o vapor, o que a tela não mostra. Vale desde a entrada. A provisória («Daqui se ouve a água.»)
+  é do corredor, não da sala. «O ar tem gosto de chuva» ficou de fora: chuva é água que vem do céu, e perto da cachoeira acesa encostaria na
+  origem da luz fria (B12: nenhum texto liga a água ao céu).
+
+**A p35** (`src/story/herpages.ts`, só com `?cap4=1`; no chão do pórtico, no caminho):
+
+| pt | en | es |
+|---|---|---|
+| Troquei duas palavras de lugar e a frase não era mais a mesma. / Ninguém aqui tem nome. Nem eu. | I swapped two words and the sentence wasn't the same anymore. / No one here has a name. Not even me. | Cambié dos palabras de lugar y la frase ya no era la misma. / Aquí nadie tiene nombre. Ni yo. |
+
+- **A 1ª linha mudou** (a de F4 era «a frase mudou de dono»). Desde que a s6 foi projetada (`puzzles.md` §6.1), «a frase muda de dono» é a ideia 1
+  dela, palavra por palavra: a tábua noutro gancho fala de outro eco. A folha fica no caminho, logo antes da porta da s6: plantaria a ideia. «Não
+  era mais a mesma» guarda o que ela viveu nas s1 a s4 (palavras trocadas mudam a frase, o que o jogador já sabe) sem dizer de quem é a frase, sem
+  falar de mudar de ideia nem de escolher (a ideia 4 da s6). Quem pagaria o «muda de dono» é a s9 (VOCÊ no lugar de ALGUÉM), e ela se paga sozinha.
+- **A 2ª linha fica:** o fio do nome (p25, p26), agora perdido de vez, e o tema do capítulo (de quem é a sentença). Força 0.
+- **Medida:** 8 / 9 / 8 linhas de 16 letras (cabe nas 13).
+
+**O achado de MEDO: entra.** Por quê: MEDO já está no jogo sem achado forte (o título dos autos da Vertigem, cap. 3, «lê-se no cap. 4»; o dado que
+queima diz EU TER MEDO desde o cap. 1) e RAIVA (cap. 6) se escreve FOGO + MEDO: sem ler MEDO, a RAIVA não se lê. O respiro da ponte é o lugar
+natural, e não muda puzzle nenhum.
+- **A palavra:** `medo` talhada sozinha na face sul do marco oeste da cabeceira norte (`LUGAR_MEDO`), de frente para quem atravessa, a 1,45 m, gasta
+  como a ponte (`age` 0,55), sem moldura (moldura é rótulo de pedestal ou marca) e sem frase. A luz fria da sala já a deixa legível.
+- **A demonstração:** uma vez, quando o jogador passa do meio da coluna (z < -11,8, de pé nela), o dado diz `medo` (uma palavra, como LIVRO,
+  PLACA e IGUAL nos caps. 1 e 2); a cara de medo (grau 2) vem da própria palavra (`dieexpr.ts`, `FALA`). Logo à frente, o marco diz o mesmo. Canal:
+  `demo` (o dado com medo, em cima do abismo) mais o glifo no lugar. Ninguém traduz; o caderno recebe a palavra quando ela é lida.
+- **Para o `tools/verify_c4_vocabulario.mjs`, quando existir:** `{ sala: 's5 Onde a Água Cai', mostra: [...m('demo', 'medo'), ...m('frase',
+  'medo')], exige: [] }`. O léxico já tem MEDO no capítulo 4 (`tools/lexicon.mjs`): nada muda nele.
+- **A conta de falas do dado no capítulo:** esta é a 1ª (as s1 a s4 não têm). **A conta de pensamentos:** continua 1 (o do eco da s2); a s5 não tem
+  pensamento.
+
+**Os autos da s5: nenhum.** Os respiros não têm título a giz (caps. 1 a 3: A Varanda, Fique à Vontade, Sempre Embaixo da Luz; `autos.ts`,
+`AUTOS_CAP4` já diz que s5, s10 e s14 ficam sem). Nada a pôr.

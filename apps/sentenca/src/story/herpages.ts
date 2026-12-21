@@ -2,7 +2,7 @@
 // Algumas folhas foram ARRANCADAS e estão espalhadas pela Casa; achadas, voltam para o lugar. Na voz dela (às vezes certa, às vezes não), nos três
 // idiomas (src/i18n.ts): o inglês e o espanhol são a voz dela em cada língua, não tradução palavra por palavra.
 import { T, type Tx } from '../i18n';
-import { CAP2, CAP3 } from '../scene/plan';
+import { CAP2, CAP3, CAP4 } from '../scene/plan';
 
 // (cada folha: no máximo 13 linhas de 16 letras na página, NOS TRÊS IDIOMAS; o que passa disso é cortado. Se não couber, enxugar a tradução, nunca o português)
 export interface HerPage {
@@ -551,6 +551,27 @@ export const HER_PAGES: HerPage[] = [
           T('Um deles joga um dado num pocinho. Olha. Joga outra vez.', 'One of them throws a die into a little well. Looks. Throws again.', 'Uno de ellos tira un dado a un pocito. Mira. Vuelve a tirar.'),
           T('Lá fora, moeda no poço era pedido.', 'Out there, a coin in a well was a wish.', 'Allá afuera, una moneda en el pozo era un deseo.'),
           T('Fui ver de perto. Saí encharcada.', 'I went to look closer. Came out soaked.', 'Fui a mirar de cerca. Salí empapada.'),
+        ]
+      : [],
+  },
+  // ── CAPÍTULO 4 (docs/cap4/planta.md §7: 6 folhas, p35 e p40 no caminho; p36 a p39 em segredos). Só existem com `?cap4=1` (`CAP4`), como as do
+  // capítulo 3 com a chave dele.
+  {
+    id: 'p35',
+    // onde: 'Corda Bamba (a chave «Onde a Água Cai», cap. 4, s5, o respiro 1; C4.2): no chão do pórtico de lá, entre a ponte e a porta (`FOLHA` e `PAGE` em c4ondeaaguacai.ts)'
+    // (força 0, E2: não fala do Escrivão. A de F4, com a 1ª linha refeita pelo narrador (21/12, docs/cap4/textos.md §11): «a frase mudou de dono»
+    // era, palavra por palavra, a ideia da sala seguinte (s6, «a frase muda de dono»: a tábua noutro gancho fala de outro) e ficava no caminho,
+    // logo antes dela. «Não era mais a mesma» guarda o que ela viveu nas s1 a s4 (a Troca de palavras) sem dizer de quem é a frase. A 2ª linha
+    // fica: o fio do nome (p25 «só o nome tinha sumido», p26 «Sei que começava com»), agora perdido de vez, e o tema do capítulo, de quem é a
+    // sentença. Nada do abismo, da água acesa nem do furo. Medida: 8 / 9 / 8 linhas de 16 letras)
+    body: CAP4
+      ? [
+          T(
+            'Troquei duas palavras de lugar e a frase não era mais a mesma.',
+            "I swapped two words and the sentence wasn't the same anymore.",
+            'Cambié dos palabras de lugar y la frase ya no era la misma.',
+          ),
+          T('Ninguém aqui tem nome. Nem eu.', 'No one here has a name. Not even me.', 'Aquí nadie tiene nombre. Ni yo.'),
         ]
       : [],
   },

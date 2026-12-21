@@ -36,7 +36,7 @@ substituir uma antiga.
 | o céu das salas sem teto (o Claustro) e a névoa dos pátios | §153; a neblina que desce pela abertura do Claustro, em ondas, com o vento, e a névoa do ar da sala (pós-processo) §154 | a placa de nuvens do §100 |
 | o capítulo 2 | §120 (projeto), §122 (a passagem; **sem tela preta, o título por cima da imagem e a descida do capítulo 3: §191**), §123, §126 (planta), §127 a §143, §157 e §160 (uma por sala; §160 = a s18, o fim do capítulo), §161 (o altar do Eco, a linha 2 e o fecho 2→3), §135 (a cena do giz), §156 (a C8 nova); **as salas refeitas pela régua: §165 (a s17), §166 (a s15), §167 (a s10), §169 (a s7), §170 (a s8), §171 (a s1)** | §123 (a s1 antiga: o puzzle das duas grades); §138 (a C8 antiga); §136 (a s10 antiga: o puzzle; a arte, §136.1, continua valendo); §132 (a s7 antiga: o puzzle; a arte, §132.1, continua valendo) |
 | o capítulo 3 (uma seção por sala) | a planta `docs/cap3/planta.md`; §191 (a descida), §192 (o motor do Eco, s1 e s2), §194, §195, §198, §199, §201, §204, §205, §206; **§212 (s12 «Cinzas»: o eco do passado, a Casa conta o que vê)**; **§213 (s13 «No Fundo»: os ecos que contam, um mente)**; **§214 (s14 «Sempre Embaixo da Luz»: o 3º respiro, o fundo do poço, o Escrivão na ponte)**; **§216 (s15 «Sozinha»: a máquina de espelhos; o console gira tudo, o peso escolhe, o eco não barra a luz)**; **§215 (s16 «Encharcada»: a cisterna; o fogo do dado se afoga e mede, o do eco não; o segredo do LANÇAR)**; **§217 (s17 «Todos Contra Mim»: o tribunal dos ecos, ver é ver acontecer e o boato; o altar da Troca, a linha 3 e o fecho do capítulo 3)**; **§223 (as duas gemas que faltavam: o ábaco do Contador na s10 e a mesa de luz da Biblioteca, só depois do Eco)** | |
-| **o capítulo 4 (a Troca)** | a planta `docs/cap4/planta.md` (aprovada 20/12); os puzzles `docs/cap4/puzzles.md`; as duas metades do mundo §234 e a viagem §239; **o motor da Troca e as salas 1 e 2 («Pedra Solta», «A Obra Parada», só com `?cap4=1`): §240**; **as salas 3 e 4 («Colunas Deitadas», as casas de palavra e a escada-painel; «A Nave», a balança que lê as casas e o eco): §243**; a arte delas §241, §246, §247; **a luz fria (o líquido que brilha e o cristal), o lampião e a rocha dos tetos: §248**; **a s5 «Onde a Água Cai» (o respiro 1: a ponte sobre o abismo, a cachoeira, o furo 1 da face 6) e os primeiros fios de luz fria na descida: §249** | |
+| **o capítulo 4 (a Troca)** | a planta `docs/cap4/planta.md` (aprovada 20/12); os puzzles `docs/cap4/puzzles.md`; as duas metades do mundo §234 e a viagem §239; **o motor da Troca e as salas 1 e 2 («Pedra Solta», «A Obra Parada», só com `?cap4=1`): §240**; **as salas 3 e 4 («Colunas Deitadas», as casas de palavra e a escada-painel; «A Nave», a balança que lê as casas e o eco): §243**; a arte delas §241, §246, §247; **a luz fria (o líquido que brilha e o cristal), o lampião e a rocha dos tetos: §248**; **a s5 «Onde a Água Cai» (o respiro 1: a ponte sobre o abismo, a cachoeira, o furo 1 da face 6) e os primeiros fios de luz fria na descida: §249**; **a s6 «Por Cima das Casas» (os ecos como peça: a frase muda de dono; `Eco.gesto`; a laje partida sobre a praça): §250** | |
 | próximos passos e ritmo | `ROTEIRO.md`; `HISTORIA.md` F0 | §11, §13 |
 
 ## 1. Pitch
@@ -12866,3 +12866,74 @@ de 25 ms desse verificador nesta máquina (s2 43, s3 35, s4 35-39 ms na mesma r�
 nas qualidades média e baixa, as gotículas do feixe (×0,6) e os tufos de vapor (×0,7). Vale medir num celular de verdade.
 **Não feito / a ver:** o som da queda (que se ouve desde o corredor de 12 m, como pede a planta) e do rio é do `sonoplasta`; o nome, a legenda,
 a p35 e o MEDO são do `narrador`; o achado da praça pelo arco só quando a s10 existir; a s6 (a porta leste) é do `enigmista`.
+
+
+## 250. A sala 6 do capítulo 4: «Por Cima das Casas», os ecos como peça (graybox, só com `?cap4=1`, 21/12)
+
+Pedido: construir a s6 exatamente como o `enigmista` projetou (`docs/cap4/puzzles.md` §6: a ficha, o bloco SALA e «o que o construtor precisa»,
+§6.10), com o verificador `tools/verify_c4_porcimadascasas.mjs`, ligada à s5. Graybox funcional; a arte fina é do cenógrafo, as frases e o nome do
+narrador, os sons do sonoplasta. `src/scene/rooms/c4porcimadascasas.ts`; link de teste `?cap4=1&ir=porcimadascasas`; PUZZLES.md Sala 67.
+
+**Na planta.** `planta_cap4.py` (`JOGO4['6']`): origem (36; -8), giro 'N', caixa local x ±8 × z 0 a -16, a entrada na parede oeste em z -14 (o
+corredor de 6,5 m que sai da porta leste da s5, na y -22 do mundo) e a porta na parede leste em z -8; o chão a -67. `--checar`: caixa, porta e
+entrada batem. Com a s6 na planta, a porta da s5 deixa de estar tampada (o `connected` dela já lia a planta; a s5 não mudou). A porta da s6 fica
+tampada (uma luz no fim do corredor) enquanto a s7 não existe.
+
+**A regra num módulo só** (`src/scene/porcimaLeitura.js` + `.d.ts`, como o `nofundoConta.js`): `porcimaLeitura(SALA)` devolve o `faz` (o que cada
+eco faz, pelas pedras ao alcance dele), o `diz` (o que uma tábua diz de quem está embaixo dela) e o `aceita` (a leitura da Casa), com os modelos
+errados do verificador (`M`). A sala e o verificador usam o MESMO arquivo; o verificador mudou só para importá-lo (a saída é a mesma, linha a linha).
+
+**O gesto que muda** (`ecos.ts`): `Eco.gesto(keys, period, ja?)` troca as poses-chave e o laço no FIM do laço em que o eco está (sem piscar e sem
+cortar o gesto no meio; `ja` troca na hora: a sala volta ao começo no escuro da recusa); `Eco.fase()` e `Eco.keys()` dizem o ponto do laço e o gesto
+de agora. O material dos pontos virou `ecoMat` e há `ecoCaixa(w, h, d)`: um bloco em pontos com o mesmo brilho (a cópia da pedra na mão, o pó de luz
+da batida). A sala monta cada gesto pelo que há nas casas do eco (memorizado: o mesmo arranjo dá o mesmo gesto, e um gesto pedido igual ao de agora
+não troca nada) e põe a cópia em pontos com `keyPose` + `ecoJoints`: quem escolhe olha as duas pedras e ergue a cópia da grande (iguais: olha uma e
+outra e baixa os ombros; uma só: pega direto; nenhuma: parado); quem conta passa a mão da esquerda para a direita e bate onde há pedra (um pó de luz
+sobe dela); quem pega ergue a cópia do que há no nicho (vazio: olha as mãos vazias). As pedras de verdade não saem dos nichos.
+
+**A sala.** O patamar (+1) no canto noroeste com os degraus para o leste (na largura do patamar quase toda); na parede norte a bancada de quem
+escolhe (dois nichos com o colar quadrado em cima do tampo, o rótulo ESCOLHA talhado na frente) e a prateleira de quem conta (três nichos); na
+parede leste o bloco de quem pega e, à direita, a porta com a argola e a lei no lintel («DIZER IGUAL FAZER CONFIRMADO», em placa: as palavras são
+casas `nunca`, quicam; o rótulo ESCOLHA também). Atrás de cada bancada, o lugar do eco (o jogador não entra). As TÁBUAS são coisas de argola: a
+madeira com o grampo e a argola, a frase talhada na frente (dentro do grupo da tábua; o centro e a normal da inscrição andam com ela, o caderno a
+relê onde ela estiver), a largura pela frase. As PEDRAS são quadradas, com o nome talhado na frente: GRANDE 0,5 m, PEQUENA 0,26 m (bem diferentes).
+Os seis ganchos são os do capítulo (`ganchoMalha`); o hO pende de uma tira de ferro da trave do guincho, em cima do banco vazio (o banco, a corda
+enrolada, os dois postes a leste da tábua, a trave por cima da boca, a roldana e a corda que desce por ela), e a tábua dele olha para o norte, para
+os lugares de trabalho. O cabide (dois ganchos numa trave de madeira na parede sul) não tem nada embaixo; as tábuas dele pendem a 1,8 m (a cabeça
+bate). Nada de braseiro nem lamparina.
+**A laje partida:** a boca no chão (3,5 × 3,5 m), a borda de 30 cm (o dado bate; o jogador não passa da borda) e a espessura da laje por dentro.
+`Room.views` pede a praça da s10 (`Os Que Ficaram`) pela boca. **Até a s10 existir, um fundo pintado** (provisório, do construtor; o cenógrafo o
+pinta): a cidade vista de cima (as quadras de telhados, as janelas acesas, as poças de luz das portas, a praça clara no meio e a mesa de lance no
+fio de luz do furo F), num plano de 30 × 30 m a **7 m** abaixo da laje, não a 25: a névoa da sala escurece tudo o que passa de ~12 m do olho, e o
+desenho a 25 m (e a 14) sumia. O dado que cai pela boca para nele e volta à mão (com a s10, cai até a praça, -25). A ÚNICA LUZ QUENTE da sala vem
+da boca (uma luz rente à laje e um feixe fraco subindo até o teto); a fria, dos cachos de cristal em cima de cada lugar (`luzfria.ts` e uma luz fria
+fraca em cada um, para as tábuas e os ecos se lerem do chão). Nada pende ou acende além disso.
+**O julgamento:** «Tentar abrir» olhando para a porta (`aim().d.x > 0,35`): lê a tábua de cada um dos quatro lugares e o que os ecos fazem
+(`porcimaLeitura`); aceita: a porta abre e fica aberta (mexer nas tábuas depois não a fecha); senão `ctx.recusa({ entrada: true })` (o escuro, as
+tábuas e as pedras de volta ao começo, os gestos de volta na hora, a marca apagada, o jogador no patamar). Nada acende antes do «sim». `estado()`: a
+tábua de cada gancho e a pedra de cada nicho; `skip()`: a solução e a porta aberta.
+**A q21, ESCOLHER** (`story/quiz.ts`, `when: { room: 'Por Cima das Casas', at: 'after' }`; as opções do roteiro, escolher · pegar, trocar, dar, com
+os três idiomas do roteiro; PROVISÓRIAS até o narrador). Enquanto a s7 não existe, a porta não dá em corredor: a pergunta vem como a «devida», com a
+sala resolvida e o jogador calmo. **Os achados de ESCOLHER e de ESCOLHA** são os de sempre: a tábua verdadeira em cima de quem escolhe no começo
+(a demonstração rotulada) e o rótulo da bancada, inscrições lidas como as outras. O nome na tela (`roomnames.ts`) e a legenda («A luz vem de
+baixo.») são provisórios.
+
+**O que mudou do projeto (o mínimo; o bloco SALA é o do projeto, sem mudança):** (1) o fundo pintado a 7 m, não a 25 (acima); (2) os degraus do
+patamar na largura dele quase toda (z -15,3 a -12,7), ainda para o leste; com 1,6 m, quem entrava dava de frente com a quina da bancada; (3) o hO
+numa tira de ferro da trave, a tábua para o norte, os postes do guincho a leste dela (não a tapam); (4) o alvo de um gancho é a caixa da tábua
+(±0,78 m ao longo da parede); (5) **a prateleira de quem conta NÃO virou lousa-painel**: a auto-mira pegou cada um dos doze alvos, de sete lugares
+do chão, no PC e no celular emulado (toque, 915 × 412), e os arremessos de verdade foram cada um na casa mirada.
+
+**Conferido.** `tsc`; `npm run verificar` (sem `--tudo`: tudo certo, com o `verify_i18n`); os verificadores do capítulo 4 (os seis, o da s6 lendo
+agora o bloco da sala) e o `verify_troca`; `verify_colisao --cap3 --cap4`, inicial e `--resolvidas`: as seis salas sem buraco (a s6 tinha dois, as
+tábuas baixas do cabide e a mureta do patamar, corrigidos); `verify_metades`: OK; a planta `--checar`: OK. **No navegador** (Chromium,
+`--use-gl=angle`): da s5, andando (W) da porta leste pelo corredor até o patamar da s6 e descendo os degraus; o erro típico (só as tábuas de quem
+conta e de quem pega) → «Tentar abrir» → a recusa, tudo de volta, o jogador no patamar; a solução da ficha → a porta abre; dez arremessos de
+verdade (a ação do clique, a auto-mira) nos ganchos da parede, do cabide e da trave e nos nichos da bancada e do bloco, de lugares do chão a 2,5 a
+6 m, cada um na casa mirada (marca e troca); o gesto de quem escolhe trocando no fim do laço (a UM e a QUATRO trocadas: duas pequenas
+na bancada, ele olha uma e outra e não pega). Capturas em `scratchpad/c4s6/`.
+
+**Falta:** a arte (cenógrafo: a oficina, os gestos finos com `limbs`, o fundo pintado de verdade ou a s10, o rótulo e as tábuas legíveis de longe);
+as seis tábuas, o lintel, o rótulo, o nome, a legenda, os autos e o texto da q21 (narrador); as batidas, o «escolher», o murmúrio da cidade pela
+laje (sonoplasta); a conversa pelo giz com os ecos (o motor); o Pedro andar.
+

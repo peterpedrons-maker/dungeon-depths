@@ -741,7 +741,10 @@ folhas muda.
 
   | pt | en | es |
   |---|---|---|
-  | Troquei duas palavras de lugar e a frase mudou de dono. / Ninguém aqui tem nome. Nem eu. | I swapped two words and the sentence changed owner. / No one here has a name. Not even me. | Cambié dos palabras de lugar y la frase cambió de dueño. / Aquí nadie tiene nombre. Ni yo. |
+  | Troquei duas palavras de lugar e a frase não era mais a mesma. / Ninguém aqui tem nome. Nem eu. | I swapped two words and the sentence wasn't the same anymore. / No one here has a name. Not even me. | Cambié dos palabras de lugar y la frase ya no era la misma. / Aquí nadie tiene nombre. Ni yo. |
+
+  (A 1ª linha foi refeita em 21/12: «a frase mudou de dono» era a ideia da s6, logo depois; `docs/cap4/textos.md` §11. No jogo, só com `?cap4=1`. A sala se
+  chama, na tela, «Corda Bamba», e tem o achado de MEDO: a palavra no marco da ponte e o dado que a diz no meio da coluna.)
 - **s6 a s8:** puzzles.
 - **s9, a pedra de origem:** numa ruína isolada na rocha, a pedra mais velha da Casa: `alguem acender casa perg`. A Troca deixa pôr VOCÊ no lugar de
   ALGUÉM: a frase vira a dele. Segredo atrás dela: a lei perdida, `julgar igual lancar conf` («JULGAR IGUAL LANÇAR CONFIRMADO»), a 2ª aparição de

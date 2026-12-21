@@ -908,6 +908,13 @@ colunata inteira, a mais alta), e a saída leva ao corredor de 12 m com a água 
 > **20/12, PROJETO (nada no jogo).** Os ecos como peça (planta.md §4: «a frase muda de dono») e o achado de ESCOLHER e ESCOLHA (§7). Prova:
 > `node tools/verify_c4_porcimadascasas.mjs` (OK, ~2 s: os 518.400 estados). Nada muda na planta. O tipo não repete as s1 a s4 (espaço,
 > máquina, só língua, balanças): aqui a frase é uma COISA que muda de dono, e os ecos são as peças que dizem o que é verdade.
+>
+> **21/12, NO JOGO (graybox, `rooms/c4porcimadascasas.ts`; DESIGN.md §250).** O bloco SALA foi colado na sala sem mudança (o verificador o lê de lá)
+> e a regra (`faz`, `diz`, `aceita`) passou para `src/scene/porcimaLeitura.js`, que a sala e o verificador importam. O que ficou diferente do
+> projeto, o mínimo: (1) até a s10 existir, o fundo pintado da praça fica a 7 m abaixo da laje, não a 25 (a névoa da sala apaga o que passa de
+> ~12 m), e o dado que cai pela boca para nele; (2) os degraus do patamar ocupam a largura dele quase toda (ainda para o leste); (3) a tábua de hO
+> pende de uma tira de ferro da trave do guincho, virada para o norte; (4) o alvo de um gancho é a caixa da tábua (±0,78 m ao longo da parede);
+> (5) a prateleira de quem conta não virou lousa-painel (a auto-mira separou os três nichos no PC e no celular emulado).
 
 ### 6.1 A ideia
 Por cima das casas da cidade, a oficina onde os Contáveis separavam as pedras das casas e as desciam por uma boca no chão (a **laje partida**:
@@ -1028,7 +1035,8 @@ prateleira, o vazio pode ir para qualquer nicho, desde que fiquem duas pedras: o
   'escolha', 'n1', 'n2', 'n3', 'n4', 'n5'), ...m('frase', 'eu', 'escolher', 'pegar', 'pedra', 'contar', 'ninguem', 'alguem', 'n1', 'n2', 'n3',
   'dizer', 'igual', 'fazer', 'conf')], exige: ['eu', 'escolher', 'pegar', 'pedra', 'contar', 'ninguem', 'alguem', 'n1', 'n2', 'n3', 'dizer',
   'igual', 'fazer', 'conf'] }`.
-- **A folha p35** (na s5, logo antes: «Troquei duas palavras de lugar e a frase mudou de dono.») **não ensina esta sala:** fala de palavras trocadas
+- **A folha p35** (na s5, logo antes; 21/12, o narrador trocou a 1ª linha por «Troquei duas palavras de lugar e a frase não era mais a mesma.»,
+  porque «mudou de dono» era a ideia 1 desta sala, `textos.md` §11) **não ensina esta sala:** fala de palavras trocadas
   dentro de uma frase (a s3, e adiante a s9); aqui a frase inteira muda de gancho e as palavras não mudam. Ela prepara o tema, só.
 
 ### 6.7 O que se vê de onde
