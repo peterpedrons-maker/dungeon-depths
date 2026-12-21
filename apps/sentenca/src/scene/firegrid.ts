@@ -790,6 +790,7 @@ export function makeGemNiche(kit: Kit, ctx: Ctx, x: number, y: number, z: number
   };
   return {
     interactable: it,
+    slab, // (§252: a laje que fecha o nicho; a s7 do capítulo 4 prega nela a argola: o nicho que julga)
     open() {
       if (opening) return;
       opening = true;

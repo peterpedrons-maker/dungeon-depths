@@ -55,7 +55,7 @@ s18; em 06/12 as três viraram ideias diferentes: a s15 lê a roda e amarra a co
 ## Capítulo 4 agora (Troca · «QUATRO · O Nome» · só com `?cap4=1`)
 A planta aprovada (`docs/cap4/planta.md`), os puzzles projetados pelo enigmista (`docs/cap4/puzzles.md`). As salas entram na METADE B do mundo
 (§234) e a viagem do fim do capítulo 3 chega na s1. Links: `?cap4=1&ir=pedrasolta`, `?cap4=1&ir=obraparada`, `?cap4=1&ir=colunasdeitadas`, `?cap4=1&ir=nave`,
-`?cap4=1&ir=ondeaaguacai`, `?cap4=1&ir=porcimadascasas`, `?cap4=1&ir=todoscontramim` e `__mdd.viagem()`.
+`?cap4=1&ir=ondeaaguacai`, `?cap4=1&ir=porcimadascasas`, `?cap4=1&ir=opatiopartido`, `?cap4=1&ir=entulho`, `?cap4=1&ir=todoscontramim` e `__mdd.viagem()`.
 
 | sala | chave (na tela, o nome dela: `docs/cap4/textos.md`) | estado |
 |---|---|---|
@@ -70,8 +70,11 @@ A planta aprovada (`docs/cap4/planta.md`), os puzzles projetados pelo enigmista 
 | s5 | Onde a Água Cai · na tela «Corda Bamba» (respiro 1, sem puzzle) | **feita** (cenógrafo, 21/12, §249): a ponte do templo quebrada e a coluna tombada sobre o abismo, a cachoeira por cima da parede partida, o rio 24 m abaixo até o arco, o feixe do furo 1 atravessando o vapor; cair da coluna → o escuro e a volta à cabeceira; colisão sem buraco. O nome, a legenda («Até o ar está molhado.»), a p35 e o achado de MEDO: narrador, 21/12 (`docs/cap4/textos.md` §11). **Falta:** o som da queda e do rio (sonoplasta), o Pedro andar |
 | — | o corredor s5 → s6 (6,5 m) | **no jogo** (21/12, §250): a porta leste da s5 deixou de estar tampada |
 | s6 | Por Cima das Casas · na tela, por ora, o nome da planta (PUZZLES.md Sala 67) | **graybox no jogo** (21/12, §250; `verify_c4_porcimadascasas`, a regra em `scene/porcimaLeitura.js`, a mesma do verificador): os três ecos como peça (o gesto muda com as pedras no fim do laço, `Eco.gesto`; a cópia da pedra em pontos na mão), as seis tábuas de argola com a frase, as pedras GRANDE e PEQUENA com o nome, o banco vazio e o guincho, o cabide, a laje partida com a vista (`views`; um fundo pintado a 7 m até a s10 existir), a porta com a argola; a solução e o erro típico testados, dez arremessos de verdade, a auto-mira no PC e no celular emulado (a prateleira não precisou de lousa-painel); colisão sem buraco. **Falta:** a arte (cenógrafo), as frases, o nome, a legenda e a q21 (narrador), os sons (sonoplasta), o Pedro andar |
-| — | o corredor s6 → s7 | **a pergunta q21, ESCOLHER, no jogo** (`story/quiz.ts`; as opções do roteiro, provisórias até o narrador); enquanto a s7 não existe, a porta da s6 dá numa luz e a pergunta vem como a devida, na sala resolvida |
-| s7 a s17 | | por fazer (de duas em duas, com link de teste, como no capítulo 3) |
+| — | o corredor s6 → s7 | **a pergunta q21, ESCOLHER, no jogo** (`story/quiz.ts`; as opções do roteiro, provisórias até o narrador); desde a §252 a porta da s6 dá no corredor da s7 e a pergunta vem nele |
+| s7 | O Pátio Partido · na tela, por ora, o nome da planta (PUZZLES.md Sala 68) | **graybox no jogo** (21/12, §252; `verify_c4_patiopartido`, a regra em `scene/patioLeitura.js`, a mesma do verificador): as estelas de duas faces (colar «estela»), a tela, o portão com a argola, a laje DOIS/CINCO na corrente, os umbrais do arco; **a gema 4** (`patio`) no nicho com a argola, as quatro frases com lousa-painel; a solução, o erro típico, a gema e a recusa dela testados no navegador; colisão sem buraco. **Falta:** a arte, as palavras, o nome e a legenda (narrador), os sons, o Pedro andar |
+| — | o corredor s7 → s8 | no jogo (nada nele, como diz a planta) |
+| s8 | Entulho · na tela, por ora, o nome da planta (PUZZLES.md Sala 69) | **graybox no jogo** (21/12, §252; `verify_c4_entulho`, o fogo em `scene/entulhoFogo.js`, o mesmo do verificador): as dezessete vigas de madeira ou pedra (colar «viga»), o braseiro aberto e a boca como casas de FOGO, as canaletas com o fogo correndo, a abóbada que cai e a recusa, a Troca que quica na corrida, a lousa-painel da porta, o cimbre refeito a cada entrada (as trancas recolhidas com a porta aberta); **o segredo D3**: o monte que afunda e o nicho com a parede do mural pronta e o lugar da p39; a solução, o erro típico e o segredo testados no navegador; colisão sem buraco. A porta dá no corredor da s9 (uma luz enquanto ela não existe). **Falta:** a arte e o MURAL no traço do Contador (cenógrafo), a p39 em `herpages.ts`, o nome e a legenda (narrador), os sons, o Pedro andar |
+| s9 a s17 | | por fazer (de duas em duas, com link de teste, como no capítulo 3) |
 
 **O motor da Troca** (§240.1): `engine/troca.ts`, a regra do toque em `scene/trocaRegra.js` (conferida contra o modelo por `verify_troca`), a
 auto-mira das casas, o ✕, a troca à vista, `ctx.troca`, `__mdd.troca()`. Os sons e o desenho do ✕ são provisórios.
@@ -94,7 +97,12 @@ auto-mira das casas, o ✕, a troca à vista, `ctx.troca`, `__mdd.troca()`. Os s
   rótulo são as propostas do enigmista, o narrador revisa); a **vista da praça pela laje**: feita com o fundo pintado (a praça de verdade quando a
   s10 existir, `views`); **corredor s6 → s7:** a **q21 (ESCOLHER)**: feita, com as opções provisórias (3 de 3 perguntas do capítulo). Sem gema,
   furo, folha, segredo, pensamento nem Escrivão: cumprido.
-- **O capítulo, até aqui:** gemas 0 de 4; furos 1 de 6 (s5); folhas 1 de 6 no jogo (p35); perguntas 3 de 3 (q19, q20, q21); respiros 1 de 3 (s5); Escrivão 0 de 1; achados de
+- **s7:** a **gema 4** (`patio`, língua: «PEDRA DOIS IGUAL PEDRA CINCO»): feita (1 de 4 do capítulo); sem furo, folha, eco, pergunta nem Escrivão
+  (força 0): cumprido. **Corredor s7 → s8:** nada (a planta não põe nada nele).
+- **s8:** o **segredo D3** (o mural da estrela que caiu, atrás do monte do sudeste): o segredo feito, o nicho e a parede do mural prontos; **FALTA o
+  desenho do mural** (cenógrafo, no traço do Contador) **e a folha p39** (o lugar está pronto: ela aparece quando o narrador a puser em
+  `herpages.ts`; o texto já está no roteiro C4.3); sem gema, furo, eco, pergunta nem Escrivão (força 0).
+- **O capítulo, até aqui:** gemas 1 de 4 (s7); furos 1 de 6 (s5); folhas 1 de 6 no jogo (p35; o lugar da p39 pronto na s8, à espera do texto em `herpages.ts`); segredos de volta: o D3 da s8 (o nicho do mural, sem o desenho); perguntas 3 de 3 (q19, q20, q21); respiros 1 de 3 (s5); Escrivão 0 de 1; achados de
   palavra 3 (MEDO, s5; ESCOLHER e ESCOLHA, s6; faltam LANÇAR e ELE); ecos: a obra parada (s2), os três da oficina (s6, como peça); momentos de história 1 (a ponte da s5, o de parar e olhar); pensamentos 0 de até 9 no jogo (o da s2 escrito, à espera do gancho).
 
 ## Próximos passos (em ordem)

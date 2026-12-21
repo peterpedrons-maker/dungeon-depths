@@ -12999,3 +12999,82 @@ rodada a Nave e a s5): s6 p50 18,9 ms, p95 41 ms, 194 chamadas, 37 mil triângul
 `scratchpad/c4s6arte/` (`v8_pc_*`, `v6_pc_boca*`, `c1_cel_*`, `g3_*` os gestos).
 **Não feito / a ver:** o murmúrio da cidade subindo pela laje e as batidas (sonoplasta); as frases, o nome e a legenda (narrador); a s10 de
 verdade (a garganta vai com ela).
+
+
+
+## 252. As salas 7 e 8 do capítulo 4: «O Pátio Partido» (a gema 4) e «Entulho» (o mural da estrela que caiu) (graybox, só com `?cap4=1`, 21/12)
+
+Pedido: construir a s7 e a s8 exatamente como o `enigmista` projetou (`docs/cap4/puzzles.md` §7 e §8: as fichas, os blocos SALA, os segredos e «o que
+o construtor precisa»), com os verificadores `tools/verify_c4_patiopartido.mjs` e `tools/verify_c4_entulho.mjs`, ligadas à s6 e entre si. Graybox
+funcional; a arte fina é do cenógrafo, os nomes, as legendas e as palavras do narrador, os sons do sonoplasta. `src/scene/rooms/c4patiopartido.ts` e
+`c4entulho.ts`; links de teste `?cap4=1&ir=opatiopartido` e `?cap4=1&ir=entulho`; PUZZLES.md Salas 68 e 69.
+
+**Na planta.** `planta_cap4.py` (`JOGO4['7']` e `['8']`): a s7 com a origem (56; -8), caixa x ±8 × z 0 a -18, a entrada na parede oeste em z -8 (a
+q21 no corredor de 4 m que sai da s6) e a passagem na parede norte em x 0; a s8 com a origem (56; -30), caixa x ±8 × z 0 a -16, a entrada no sul em
+x 0 (num patamar a +2) e a porta no oeste em z -8, para a s9 (que se entra pelo leste: o corredor de 6 m acaba numa luz enquanto ela não existe).
+`--checar`: caixas, portas e entradas batem. Com a s7 na planta, a porta da s6 deixou de dar numa luz (o `connected` dela já lia a planta); a q21
+vem no corredor 6 → 7 (conferido: com ESCOLHER já lida, o dado pergunta parado no corredor).
+
+**As regras num módulo só** (como o `porcimaLeitura.js`): `src/scene/patioLeitura.js` (+ `.d.ts`: a leitura dos dois lados, a ordem da Lacuna, o
+julgamento e a verdade da gema) e `src/scene/entulhoFogo.js` (+ `.d.ts`: o fogo pela árvore das canaletas, o julgamento e a corrida no tempo, para a
+sala mostrar). A sala e o verificador usam o MESMO arquivo; os dois verificadores mudaram só para importá-los, e a saída é a mesma, linha a linha
+(menos a 1ª, que diz de onde vem o bloco: agora, do arquivo da sala). Os blocos SALA são os do projeto, sem mudança.
+
+**A s7.** O pátio de cima (+1, um bloco de 1 m de pedra embaixo das lajes) e a metade que caiu (0). As ESTELAS são coisas do colar «estela» (o
+bloco claro, 0,9 × 2,0 × 0,3 m, a palavra de 0,4 m em cada face, costas com costas: duas inscrições na estela, o centro delas anda com ela e o
+caderno as relê onde ela estiver); os dezoito berços têm o plinto claro (o encaixe à vista); na guarda, caminho em volta de cada uma. A TELA: a
+mureta partida (1,2 m ou mais: ninguém passa, do pátio nem de baixo), os pilares e a verga do portão, a grade com a chapa e a argola (o dado não
+passa). A LAJE de pé logo atrás, ao pé dos três degraus de entulho que descem do portão, com DOIS na face sul e CINCO na norte; a trave nos dois
+postes, a roldana e a corrente. O ARCO da entrada: os dois umbrais (colar «umbral», só um com o outro) atravessam a parede, cada um com a palavra de
+fora e a de dentro à mesma altura; a verga por cima. «Tentar abrir» olhando o portão (`aim().d.z < -0,35`): `patioLeitura.julga` com a tela; aceita,
+a corrente ergue a laje (até 3,1 m: passa-se embaixo dela pelos degraus) e o portão sobe e fica; senão `ctx.recusa({ entrada: true })`.
+**A gema 4** (`gems.ts`, id `patio`, a 1ª do capítulo 4): o nicho da parede norte é o `makeGemNiche` de sempre (a gema ciano, lapidada, que pisca,
+sozinha; a cena da gema e o caderno são os de sempre), agora com a ARGOLA pregada na laje dele (`makeGemNiche` devolve a `slab`); o lintel em
+cima, numa pedra saliente; os três pedaços caídos (o lintel caído, a base partida, o bloco rachado), cada frase na face sul de um bloco. As vinte
+palavras são casas de PALAVRA (`trocaPalavras`), ativas só depois do portão, cada frase com a sua lousa-painel («Tocar a frase»). «Tentar abrir» o
+nicho: `patioLeitura.verdade` com o lintel; verdade, o nicho abre; senão `ctx.recusa()` (as quatro frases de volta; o portão e as estelas ficam).
+Nome na tela e legenda provisórios (a chave em português nos três idiomas; «Metade ficou de pé.»).
+
+**A s8.** O patamar (+2) com o peitoril de 1 m (o lugar de ler a sala) e a escada colada a ele, descendo para o norte. A ABÓBADA: três lajes
+rachadas no alto da metade oeste e, embaixo delas, os três pedaços que pousam nas escoras E1, E2 e E3 (a 4,4 m); o pedaço pendurado do sudeste,
+preso na parede leste por uma ponta, nas escoras E4 e E5 (a 3,4 m). Os MONTES: o do nordeste em quatro massas de rocha, com a BOCA (a lâmpada
+fechada da s2, `lanternaMalha`, maior) num pé de pedra no alto; o do sudeste contra a parede leste, em três massas, segurado pela cunha. As
+CANALETAS: as dezessete da árvore, cada uma um sulco com as setas do capítulo 1 (`grooveTexture`), de nó a nó (a da boca desce a encosta do monte),
+com a faixa acesa e a ponta do fogo correndo (como o `makeFloorChannel`, em 3D); as cubas de pedra no pé de cada escora, tranca e cunha. As VIGAS:
+dezessete casas de coisa do colar «viga», cada encaixe com a sua forma (a travessa deitada de través sobre o ramo que chega, a escora de pé com a
+cabeça sob a abóbada, a tranca atravessada na porta nos suportes de ferro, a cunha baixa) em MADEIRA (escura, fina, o veio) ou em PEDRA (a pedra
+clara das coisas, grossa, as quinas lavradas): a troca muda o material das duas no mesmo quadro. O FOGO: o braseiro aberto F0 (`makeBrazier`; o
+dado de Fogo o acende) e a boca O são casas de FOGO (a regra da Troca já aceitava fogo com fogo); trocar o fogo com a boca apagada é a ignição: a
+corrida (`entulhoFogo.corrida`, a 12 m/s: a rede inteira em ~1,3 s), cada viga de madeira que o fogo alcança pega fogo, encolhe e some em 0,8 s;
+escora queimada, o pedaço em cima dela cai (o tremor, a pedra). Enquanto ela dura, `Room.segurada()` é verdade para todas as casas (a Troca
+quica; conferido). No fim: queda → `ctx.recusa({ entrada: true })` (a Casa desfaz a corrida inteira); a cunha queimada sem queda → o monte afunda no
+vão do chão e abre o NICHO (fica aberto: a recusa não o fecha); as três trancas queimadas → a porta abre e fica; senão, a recusa (depois do monte).
+A lousa-painel da porta tem as três trancas («Tocar a porta»). **A volta:** a cada entrada na sala (o jogador volta a ela vindo de fora), a Casa
+repõe o cimbre do começo (as vigas, o óleo, o fogo apagado); com a porta aberta, as trancas repostas ficam RECOLHIDAS ao longo da parede, ao norte do
+vão (sem isso barrariam a passagem de volta), e continuam casas de pedra: o segredo sai igual depois. **O segredo:** a parede do MURAL pronta no
+fundo do nicho (um plano claro, `muralEstrela`, para o desenho do cenógrafo no traço do Contador: Contáveis olhando para cima, a estrela uma lasca
+de cristal encravada, a casa não acesa), o arco lavrado em degraus cuja ponta aparece por cima do monte, e o lugar da folha p39 no chão do nicho
+(ela aparece quando o narrador a puser em `story/herpages.ts`, como a p35 da s5). Nome e legenda provisórios («Ninguém tirou nada daqui.»).
+
+**O que mudou do projeto (o mínimo; os blocos SALA e as regras são os do projeto):** (1) s8: com a porta aberta, as trancas repostas ficam
+recolhidas ao lado do vão (acima); (2) s8: as travessas e a cunha são obstáculo baixo (não se pisa nelas: o projeto não dizia; a colisão pedia); (3)
+s7: os umbrais (0,36 m) estreitam o arco para 0,84 m; a passagem norte é um vão sempre aberto; (4) s7: a recusa da gema volta só as frases de dentro,
+como diz o projeto; o modo de desenvolvimento avisa que o recomeçar não volta ao estado do começo (as estelas da resposta ficam): é o esperado.
+
+**Conferido.** `tsc`; `npm run verificar` (sem `--tudo`); os verificadores do capítulo 4 (os oito: os da s7 e s8 lendo agora o bloco da sala) e o
+`verify_troca`; `verify_colisao --cap3 --cap4`, inicial e `--resolvidas`: as oito salas sem buraco (a s7 tinha os plintos da tela, as lajes partidas
+encostadas e o lintel do nicho; a s8, as trancas, as travessas, as massas do monte e a lâmpada, as cubas e os suportes: corrigidos); `verify_metades`:
+OK; `verify_gema`: OK; a planta `--checar`: OK. **No navegador** (Chromium, `--use-gl=angle`, `?cap4=1`): da porta da s6, andando (W), pelo corredor
+até o pátio da s7; da passagem norte da s7, andando, até o patamar da s8. s7: o erro típico (a tela do começo) e o par vizinho do arco → a recusa,
+as estelas de volta, o jogador no arco; a solução da ficha (6 trocas) → a laje sobe e o portão abre; descer os degraus por baixo da laje; os
+umbrais trocados não mudam nada; a gema: o erro «PEDRA DOIS ABRIR PEDRA UM» → a recusa, só as frases voltam; a solução → o nicho abre, a cena da
+gema, `patio` no caderno; arremessos de verdade (a auto-mira) numa estela da tela, numa da guarda e nos dois umbrais. s8: acender logo → E1 e E3
+queimam, os pedaços caem, a recusa, tudo de volta, o jogador no patamar; o segredo da ficha → a cunha queima, o monte afunda, o nicho abre, a recusa
+vem e o nicho fica; a solução da ficha → a porta abre; sair pelo sul e voltar → o cimbre refeito, a porta aberta, as trancas recolhidas; a Troca
+quica durante a corrida; o dado de Fogo posicionado no braseiro; a lousa-painel da porta (marca a TN) e arremessos de verdade numa escora e numa
+travessa. Capturas em `scratchpad/c4s78/`.
+
+**Falta:** a arte (cenógrafo: o pátio partido e as lajes quebradas, as estelas e as palavras legíveis a 6 m, o arco; na s8, a madeira e a pedra
+legíveis do patamar, a abóbada rachada, os montes, o MURAL no traço do Contador; a luz das duas salas, ainda escura de graybox); as palavras das
+estelas, do arco e da gema, os nomes, as legendas e a p39 em `herpages.ts` (narrador); o clarão do óleo, a madeira queimando, a abóbada e o monte
+(sonoplasta); o Pedro andar.

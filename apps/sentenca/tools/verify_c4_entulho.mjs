@@ -14,6 +14,7 @@
 // Uso: node tools/verify_c4_entulho.mjs
 import { readFileSync } from 'node:fs';
 import { lerSala, plantaSala, portaLocal } from './troca_modelo.mjs';
+import { entulhoFogo } from '../src/scene/entulhoFogo.js'; // (a regra do fogo: a MESMA da sala, rooms/c4entulho.ts)
 
 let fail = false;
 const check = (c, m) => {
@@ -22,20 +23,13 @@ const check = (c, m) => {
 };
 const note = (m) => console.log(`  ${m}`);
 const { SALA, fonte } = lerSala('c4entulho', 'c4entulho.ts');
-console.log(`(o bloco SALA de ${fonte})`);
+console.log(`(o bloco SALA de ${fonte}; a regra de src/scene/entulhoFogo.js)`);
+const REGRA = entulhoFogo(SALA);
 const { X0, X1, Z0, Z1 } = SALA.caixa;
 const CASAS = SALA.casas;
 const ID = CASAS.map((c) => c.id);
-const TIPO = Object.fromEntries(CASAS.map((c) => [c.id, c.tipo]));
-const ESC = ID.filter((i) => TIPO[i] === 'escora');
-const TRA = ID.filter((i) => TIPO[i] === 'tranca');
-const TRV = ID.filter((i) => TIPO[i] === 'travessa');
-const KUN = ID.filter((i) => TIPO[i] === 'cunha');
+const { TIPO, ESC, TRA, KUN, POS, SAI } = REGRA;
 const XZ = (c) => (c.p.length === 3 ? [c.p[0], c.p[2]] : c.p);
-const POS = Object.fromEntries(CASAS.map((c) => [c.id, c.cuba ?? XZ(c)])); // onde o fogo chega (a tranca: a cuba do pé do suporte)
-POS.O = [SALA.fogo.O.p[0], SALA.fogo.O.p[2]];
-const SAI = {};
-for (const [a, b] of SALA.canaletas) (SAI[a] ??= []).push(b);
 const d2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const dentro = ([x, z]) => x > X0 && x < X1 && z > Z0 && z < Z1;
 const min = (s) => (s >= 5400 ? `${(s / 3600).toFixed(1)} h` : `${Math.round(s / 60)} min`);
@@ -94,29 +88,10 @@ check(!JSON.stringify(SALA).match(/"palavras"|"frase"/), 'a sala não tem frase 
 
 // ══ 3. A SALA COMO JOGO ══
 console.log('\n3. A sala como jogo (o fogo da boca é a tentativa)');
-// o fogo: entra pela boca e corre canaleta abaixo; cada viga de madeira por onde ele passa queima (e some), e ele segue; a de pedra o para
-function fogo(pedra) {
-  const queima = new Set();
-  const pilha = ['O'];
-  while (pilha.length) {
-    const n = pilha.pop();
-    for (const m of SAI[n] ?? []) {
-      if (pedra.has(m) || queima.has(m)) continue;
-      queima.add(m);
-      pilha.push(m);
-    }
-  }
-  return queima;
-}
-// o julgamento, depois do fogo: queimou escora (cai a abóbada: a recusa automática); senão, as três trancas queimadas abrem a porta
-const julga = (pedra) => {
-  const q = fogo(pedra);
-  const caiu = ESC.filter((e) => q.has(e));
-  if (caiu.length) return { ok: false, caiu, q, motivo: `a escora ${caiu.join(', ')} queima e a abóbada cai` };
-  const sobra = TRA.filter((t) => !q.has(t));
-  if (sobra.length) return { ok: false, caiu, q, motivo: `sobra a tranca ${sobra.join(', ')} (${sobra.map((t) => (pedra.has(t) ? 'de pedra' : 'o fogo não chega')).join('; ')})` };
-  return { ok: true, caiu, q };
-};
+// A REGRA (src/scene/entulhoFogo.js, a mesma da sala). O fogo: entra pela boca e corre canaleta abaixo; cada viga de madeira por onde ele passa
+// queima (e some), e ele segue; a de pedra o para. O julgamento, depois do fogo: queimou escora (cai a abóbada: a recusa automática); senão, as três
+// trancas queimadas abrem a porta
+const { fogo, julga } = REGRA;
 function combos(arr, k, s = 0, acc = [], out = []) {
   if (acc.length === k) {
     out.push(acc.slice());

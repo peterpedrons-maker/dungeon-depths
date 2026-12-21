@@ -2307,7 +2307,7 @@ num dos três pratos.
 - **No jogo (21/12, graybox):** resolvida no navegador pela solução acima, com arremessos de verdade (a auto-mira pega cada casa no PC e no celular
   emulado), e a recusa conferida no erro típico (trocar só as tábuas de quem conta e de quem pega).
 
-### Sala 68 (cap. 4, s7) — O Pátio Partido — PROJETO (nada no jogo) · máquina: a fechadura que se lê dos dois lados · faixa 3 (`tools/verify_c4_patiopartido.mjs`; `docs/cap4/puzzles.md` §7; a gema 4 em §7.12)
+### Sala 68 (cap. 4, s7) — O Pátio Partido — máquina: a fechadura que se lê dos dois lados · faixa 3 (`tools/verify_c4_patiopartido.mjs`; `rooms/c4patiopartido.ts`, a regra em `scene/patioLeitura.js`; `docs/cap4/puzzles.md` §7; a gema 4 (`patio`) em §7.12; DESIGN.md §252; só com `?cap4=1`, graybox)
 - **A sala:** um pátio do templo partido ao meio: a metade sul de pé (o pátio de cima, por onde se entra), a norte caída 1 m (lajes partidas,
   entulho, a saída). Na beira, a **tela**: seis estelas de pé numa mureta e, no meio, um **portão** de grade com argola; atrás dele, de pé, a **laje**
   que o tranca (DOIS na face que se vê pela grade). No pátio, mais doze estelas soltas nos seus berços (a **guarda**), com caminho em volta. **Cada
@@ -2341,7 +2341,7 @@ num dos três pratos.
   3. **Tente abrir** o nicho: a gema. (Errado: o escuro, as quatro frases voltam; o portão continua aberto.) Duas verdades em 2.944 frases; ~22 h
      para quem não lê.
 
-### Sala 69 (cap. 4, s8) — Entulho — PROJETO (nada no jogo) · porta-puzzle, Troca + Fogo · faixa 3 (`tools/verify_c4_entulho.mjs`; `docs/cap4/puzzles.md` §8; o segredo em §8.12)
+### Sala 69 (cap. 4, s8) — Entulho — porta-puzzle, Troca + Fogo · faixa 3 (`tools/verify_c4_entulho.mjs`; `rooms/c4entulho.ts`, o fogo em `scene/entulhoFogo.js`; `docs/cap4/puzzles.md` §8; o segredo em §8.12; DESIGN.md §252; só com `?cap4=1`, graybox)
 - **A sala:** a abóbada caiu pela metade: a oeste está em cima, rachada, pousada em **escoras** de madeira; a leste caiu em dois montes, e um pedaço
   dela pende sobre o canto do sudeste, em mais duas escoras. Entra-se por um **patamar** 2 m acima do chão (dele se vê tudo). A **porta** da saída,
   a oeste, está trancada por **três trancas de pedra**. No chão, **canaletas** de óleo (as setas do capítulo 1) descem da **boca do óleo**, uma lâmpada
@@ -2373,6 +2373,8 @@ num dos três pratos.
   2. Acenda o braseiro e troque o fogo com a boca: o óleo vai por a, b e e e queima a cunha; o nicho abre (o mural e a folha p39). As trancas não
      queimaram: a recusa vem, e o nicho fica aberto. (Também: pedra em c, E2, E4 e E5.) Depois da porta aberta, quem volta acha o cimbre refeito e
      faz o mesmo. Duas maneiras em 2.380; ~32 h para quem não pensa.
+- **A volta (no jogo):** com a porta aberta, as trancas que a Casa repõe ficam **recolhidas** ao longo da parede, ao norte do vão (não barram a
+  passagem); continuam casas de pedra, e o segredo sai igual.
 
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).

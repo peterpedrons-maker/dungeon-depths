@@ -417,6 +417,11 @@ JOGO4 = {  # a sala: (o nome no jogo, o giro, a origem no plano, a caixa local x
     '5': ('Onde a Água Cai', 'N', (14.75, 2.0), (-6.75, 6.75, -30.0, 0.0), ('R', -24.0), ('F', 0.75)),
     # (§250: a oficina por cima das casas; entra-se pelo OESTE, num patamar a +1 (-66), vindo da s5; sai-se pela porta leste, no chão (-67), para a s7)
     '6': ('Por Cima das Casas', 'N', (36.0, -8.0), (-8.0, 8.0, -16.0, 0.0), ('R', -8.0), ('L', -14.0)),
+    # (§252: o pátio partido; entra-se pelo OESTE, no pátio de cima a +1 (-67), vindo da s6 (a q21 no corredor); sai-se pela passagem norte, no chão
+    # que caiu (-68), para a s8)
+    '7': ('O Pátio Partido', 'N', (56.0, -8.0), (-8.0, 8.0, -18.0, 0.0), ('B', 0.0), ('L', -8.0)),
+    # (§252: o entulho; entra-se pelo SUL, num patamar a +2 (-68), vindo da s7; sai-se pela porta oeste, no chão (-70), para a s9, que se entra pelo leste)
+    '8': ('Entulho', 'N', (56.0, -30.0), (-8.0, 8.0, -16.0, 0.0), ('L', -8.0), ('F', 0.0)),
 }
 YJOGO = {'5': -66.0}  # (a altura do 0 da sala no jogo, quando não é o chão mais baixo dela: o abismo da s5 tem o chão no rio, 24 m abaixo da ponte)
 for k, (nm, d, (ox, oy), (lx0, lx1, lz0, lz1), (es, ea), (ns, na)) in JOGO4.items():

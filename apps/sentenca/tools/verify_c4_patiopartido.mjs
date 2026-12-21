@@ -15,6 +15,7 @@
 // Uso: node tools/verify_c4_patiopartido.mjs
 import { readFileSync } from 'node:fs';
 import { lerSala, plantaSala, portaLocal } from './troca_modelo.mjs';
+import { patioLeitura } from '../src/scene/patioLeitura.js'; // (a regra da Casa: a MESMA da sala, rooms/c4patiopartido.ts)
 
 let fail = false;
 const check = (c, m) => {
@@ -23,7 +24,7 @@ const check = (c, m) => {
 };
 const note = (m) => console.log(`  ${m}`);
 const { SALA, fonte } = lerSala('c4patiopartido', 'c4patiopartido.ts');
-console.log(`(o bloco SALA de ${fonte})`);
+console.log(`(o bloco SALA de ${fonte}; a regra de src/scene/patioLeitura.js)`);
 const LEX = JSON.parse(readFileSync(new URL('../src/story/lexicon.json', import.meta.url)));
 const FAM = Object.fromEntries(LEX.map((w) => [w.id, w.fam]));
 const PT = Object.fromEntries(LEX.map((w) => [w.id, w.pt.split(' ')[0].toUpperCase()]));
@@ -100,42 +101,13 @@ const FORTES = new Set(['efeito', 'demo', 'rotulo', 'figura', 'dado', 'deducao',
 
 // ══ 3. A SALA COMO JOGO ══
 console.log('\n3. A sala como jogo («Tentar abrir» o portão: a Casa lê a tela dos dois lados)');
-// a leitura: do pátio, olhando o norte, a 1ª palavra é a da estela mais a oeste; de dentro, olhando o sul, é a da estela mais a leste
-const lerFora = (arr) => arr.map((s) => ST[s][0]);
-const lerDentro = (arr) => arr.slice().reverse().map((s) => ST[s][1]);
-// os nomes talhados nas coisas da sala (a laje tem dois: um de cada face); cada nome tem de nomear uma coisa só (a Lacuna)
-const NOMES = {};
-for (const w of [SALA.laje.sul, SALA.laje.norte]) (NOMES[w] ??= []).push('laje');
-// a Casa faz a ordem inteira ou nada: «PEGAR PEDRA n (E PEDRA m)* E ABRIR PORTA»; o portão só abre com a laje erguida
-function faz(w) {
-  let i = 0;
-  const ergue = new Set();
-  if (w[0] === 'pegar') {
-    i = 1;
-    for (;;) {
-      if (w[i] !== 'pedra' || FAM[w[i + 1]] !== 'numero') return 'PEGAR sem «PEDRA nome»';
-      const quem = NOMES[w[i + 1]] ?? [];
-      if (quem.length !== 1) return `PEDRA ${nome(w[i + 1])} nomeia ${quem.length}`;
-      ergue.add(quem[0]);
-      i += 2;
-      if (w[i] !== 'e') return 'falta o E';
-      i++;
-      if (w[i] === 'pedra') continue;
-      break;
-    }
-  }
-  if (w[i] !== 'abrir' || w[i + 1] !== 'porta' || i + 2 !== w.length) return 'não é a ordem «… ABRIR PORTA»';
-  if (!ergue.has('laje')) return 'a laje tranca o portão';
-  return null;
-}
-// o julgamento: recusa (o motivo) ou null (abre). `o.soFrente`: o modelo errado em que a Casa só lê o pátio; `o.semAvesso`: em que ela lê o
-// verso na mesma ordem da frente (sem virar)
-function julga(arr, o = {}) {
-  const fora = lerFora(arr);
-  const dent = o.semAvesso ? arr.map((s) => ST[s][1]) : lerDentro(arr);
-  if (!o.soFrente && fora.join() !== dent.join()) return `de fora «${frase(fora)}», de dentro «${frase(dent)}»: a Casa não sabe qual fazer`;
-  return faz(fora);
-}
+// A REGRA (src/scene/patioLeitura.js, a mesma da sala). A leitura: do pátio, olhando o norte, a 1ª palavra é a da estela mais a oeste; de dentro,
+// olhando o sul, é a da estela mais a leste. Os nomes talhados nas coisas da sala (a laje tem dois: um de cada face); cada nome tem de nomear uma
+// coisa só (a Lacuna). A Casa faz a ordem inteira ou nada: «PEGAR PEDRA n (E PEDRA m)* E ABRIR PORTA»; o portão só abre com a laje erguida. O
+// julgamento: recusa (o motivo) ou null (abre); `o.soFrente`: o modelo errado em que a Casa só lê o pátio; `o.semAvesso`: em que ela lê o verso na
+// mesma ordem da frente (sem virar)
+const REGRA = patioLeitura(SALA, { fam: (w) => FAM[w], nome });
+const { lerFora, lerDentro, faz, julga } = REGRA;
 const ini = LUG.map((l) => SALA.inicio[l]);
 {
   check(IDS.length === BERCOS.length && new Set(Object.values(SALA.inicio)).size === IDS.length && BERCOS.every((b) => SALA.inicio[b]), `${IDS.length} estelas em ${BERCOS.length} berços (seis na tela, doze na guarda): nenhum berço vazio, as estelas só trocam entre si (o colar ${SALA.tela.colar})`);
@@ -270,9 +242,8 @@ for (const [t, x] of Object.entries(GT)) x.palavras.forEach((w, i) => casasG.pus
 const G0 = GT.G.palavras;
 const famG = G0.map((w) => FAM[w]);
 // o que a Casa sabe ser verdade: «COISA n IGUAL COISA m» quando os dois nomes nomeiam (cada um, uma coisa só) a mesma coisa. Nenhuma outra coisa
-// da sala tem nome; nenhum outro verbo diz um fato que ela conheça
-const nomeia = (c, n) => (c === 'pedra' && (NOMES[n] ?? []).length === 1 ? NOMES[n][0] : null);
-const verdade = ([c1, n1, v, c2, n2], nm = nomeia) => v === 'igual' && nm(c1, n1) !== null && nm(c1, n1) === nm(c2, n2);
+// da sala tem nome; nenhum outro verbo diz um fato que ela conheça (patioLeitura.js, `verdade`)
+const { verdade } = REGRA;
 // todas as frases que o lintel pode dizer: cada lugar dele recebe uma palavra da mesma família, de qualquer das quatro frases (multiconjunto)
 const pool = {};
 for (const x of casasG) (pool[x.fam] ??= []).push(x.w);

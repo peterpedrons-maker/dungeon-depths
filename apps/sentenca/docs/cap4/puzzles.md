@@ -1167,6 +1167,11 @@ prateleira, o vazio pode ir para qualquer nicho, desde que fiquem duas pedras: o
 > `node tools/verify_c4_patiopartido.mjs` (OK, ~0,2 s). Nada muda na planta: a caixa, as portas e as alturas são as de `planta_cap4.py`. O tipo não
 > repete as s1 a s6 (espaço, a luz e o peso que vão junto, a ordem da Casa nas palavras, as balanças, os ecos como peça): aqui as palavras são
 > **coisas de duas faces**, e a mesma estela diz uma coisa para quem está de um lado e outra para quem está do outro.
+>
+> **21/12, NO JOGO (graybox, só com `?cap4=1`; DESIGN.md §252):** `rooms/c4patiopartido.ts`, a regra em `scene/patioLeitura.js` (a mesma do
+> verificador, que agora lê o bloco da sala; a saída dele não mudou). O bloco SALA é este, sem mudança. O que o construtor decidiu (detalhe): os
+> umbrais têm 0,36 m de largura e estreitam o arco para 0,84 m (passa-se entre eles); a passagem norte é um vão sempre aberto; a recusa da gema
+> volta só as quatro frases (o portão aberto e as estelas da resposta ficam).
 
 ### 7.1 A ideia
 Um pátio do templo partido ao meio: a metade sul está de pé, lajeada (o pátio de cima); a metade norte caiu 1 m, com as lajes partidas e o
@@ -1378,6 +1383,12 @@ depois do portão, com a laje erguida): «**PEDRA DOIS IGUAL PEDRA CINCO**».
 > caiu e da folha p39 (D3; §7). Prova: `node tools/verify_c4_entulho.mjs` (OK, ~0,1 s). Nada muda na planta. **Sem texto nenhum**: depois de três
 > salas de frase (s3, s6, s7), uma porta que é só fogo, madeira e pedra. O tipo não repete as s1 a s7 nem as do capítulo 1 com canaleta: lá o fogo
 > **escrevia** (acendia o desenho); aqui ele **tira** (queima as trancas), e o que decide por onde ele corre é o material das vigas, que a Troca muda.
+>
+> **21/12, NO JOGO (graybox, só com `?cap4=1`; DESIGN.md §252):** `rooms/c4entulho.ts`, o fogo em `scene/entulhoFogo.js` (o mesmo do verificador,
+> que agora lê o bloco da sala; a saída dele não mudou). O bloco SALA é este, sem mudança. O que o construtor decidiu (detalhe): **com a porta
+> aberta, as três trancas que a Casa repõe a cada entrada ficam recolhidas ao longo da parede, ao norte do vão** (senão barrariam a passagem de
+> volta; continuam casas de pedra e o segredo sai igual); as travessas e a cunha são obstáculo baixo (não se pisa nelas); o patamar tem peitoril
+> de 1 m; o clarão corre a 12 m/s (~1,3 s a rede inteira).
 
 ### 8.1 A ideia
 A abóbada da sala caiu pela metade. A metade oeste ainda está em cima, rachada, pousada em **escoras** de madeira; a leste caiu em dois **montes**
