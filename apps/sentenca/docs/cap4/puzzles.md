@@ -1,4 +1,13 @@
-# Capítulo 4 · Troca · os puzzles (projeto do `enigmista`): s1 «Pedra Solta», s2 «A Obra Parada», s3 «Colunas Deitadas», s4 «A Nave», s6 «Por Cima das Casas», s7 «O Pátio Partido», s8 «Entulho» e o motor da Troca
+# Capítulo 4 · Troca · os puzzles (projeto do `enigmista`): s1 «Pedra Solta», s2 «A Obra Parada», s3 «Colunas Deitadas», s4 «A Nave», s6 «Por Cima das Casas», s7 «O Pátio Partido», s8 «Entulho», s9 «A Pedra Mais Velha», s10 «Os Que Ficaram» e o motor da Troca
+
+> **21/12, por último: PROJETO das salas 9 e 10 (nada no jogo; seções 9 e 10).** A s9 «A Pedra Mais Velha» (a pedra de origem: a porta do balcão abre
+> quando a Casa responde à pergunta, que só se responde com VOCÊ, e quando os quatro registros da porta dizem o que se faz; **a troca é ela mesma um
+> fato que os registros contam** e **a peça é você**: o VOCÊ que se perde é o de «VOCÊ ACENDER BRASEIRO», a pedra vira «VOCÊ ACENDER CASA ?»);
+> `tools/verify_c4_pedramaisvelha.mjs` (OK): uma leitura em 1.554, o testador que não lê ~5,1 h (21 ×), nota 11; o segredo (a lei perdida e a p36)
+> é de achado: o vão atrás da pedra abre com a resposta e o fogo do braseiro, trocado para a lâmpada do nicho, acende a lei. A s10 «Os Que Ficaram»
+> (respiro 2, sem trava): o lugar de cada coisa do orçamento e a **gema 3** (eco e giz: o nome da criança são os pontos comuns dos dois mais velhos;
+> o nome que falta numa família, escrito na parede dela, leva o mais velho ao canto escondido); `tools/verify_c4_osqueficaram.mjs` (OK): 1 em 1.533,
+> ~38 min (5,4 ×), nota 10. O motor: nada novo na s9; na s10, a conversa pelo giz do cap. 3 por casa (§10.8). Nada muda na planta.
 
 > **21/12, por último: PROJETO das salas 7 e 8 (nada no jogo; seções 7 e 8).** A s7 «O Pátio Partido» (máquina: a fechadura de seis estelas de duas
 > faces que a Casa lê dos dois lados; de dentro a frase vem de trás para a frente, e só as pedras que são o avesso uma da outra, nos lugares
@@ -1586,6 +1595,408 @@ volta). Quem vê a cunha e só tira o dique: a E5 queima, a abóbada cai. **A so
 testador que não pensa **~32 h, 317 vezes o pensar** (~6 min). **A régua:** segredo · I 2 (a viga que pode queimar; o canto inteiro em pedra e o norte
 fechado) · O 2 · M 2 · Inf 2 · F 3 · **nota 11 → faixa 3**. **História:** força 0 para o Escrivão; o mural é pista da verdade do crime (B9, B12), e a
 p39 lê errado («o incêndio»): nenhum final empurrado.
+
+
+---
+
+## 9. s9 · «A Pedra Mais Velha» · a pedra de origem: o que se diz de você · `tools/verify_c4_pedramaisvelha.mjs`
+
+> **21/12, PROJETO (nada no jogo).** O momento de história da pedra de origem (`alguem acender casa perg`; `HISTORIA.md` F4 e B0.3; roteiro C4.4)
+> e o puzzle da porta (planta.md §4: «VOCÊ no lugar de ALGUÉM»), mais o segredo da lei perdida e da folha p36 (G4). Prova:
+> `node tools/verify_c4_pedramaisvelha.mjs` (OK). Nada muda na planta: a caixa (23,5 × 16, pé-direito 12), a entrada a leste num patamar 2 m acima
+> do chão e a saída pelo balcão da parede sul são as de `planta_cap4.py`; o 2º furo cai no chão do caminho, entre o patamar e o arco (decisão do
+> Pedro de 20/12), longe da pedra e da porta. **O tipo não repete as s1 a s8** (espaço; o estado que vai junto; a ordem que a Casa cumpre; as
+> balanças; os ecos como peça; as estelas de duas faces; o fogo pelas canaletas): aqui **a troca é ela mesma um acontecimento que outras frases
+> contam**, e **a peça é você** (VOCÊ é verdade onde você fez alguma coisa). É o item 1 de `REGRAS_FACES.md` §2.5 («cada troca muda duas frases, e a
+> que doa também conta»; cai «a troca mexe só nas frases que ela toca») junto do item 5 («achar o VOCÊ que se pode perder»).
+
+### 9.1 A ideia
+A ruína isolada na rocha: o **arco sozinho** no meio do caminho e, depois dele, num estrado baixo, **a pedra mais velha** com a pergunta talhada
+«**ALGUÉM ACENDER CASA ?**», acesa por um **braseiro fechado** que já arde quando o jogador chega. Na parede sul, a **porta do balcão** (a argola), com
+a lei dos Contáveis na verga, «**DIZER IGUAL FAZER CONFIRMADO**» (a lei da oficina da s6, o lema da cidade lá embaixo), e no batente quatro
+**registros**, frases de três palavras sem marca que dizem quem faz o quê ali:
+
+> «VOCÊ ACENDER BRASEIRO» · «NINGUÉM TROCAR PORTA» · «VOCÊ PEGAR PEDRA» · «VOCÊ TROCAR BRASEIRO»
+
+A porta abre quando **a Casa responde à pergunta da pedra** (ela só sabe responder pegando um VOCÊ: B0.3) **e o que a porta diz é o que se faz**
+(dizer igual fazer). Os registros são julgados pelo que **é**, na hora de tentar: o braseiro ardia antes de você chegar (quem o acende é ALGUÉM, não
+VOCÊ); nada ali foi pego (PEGAR: NINGUÉM); o fogo do braseiro está no lugar dele (TROCAR BRASEIRO: NINGUÉM); a pedra e a porta só estão trocadas por
+VOCÊ se as palavras delas não são mais as talhadas. Do começo, só «NINGUÉM TROCAR PORTA» é verdade. A sala pede três coisas que nada diz:
+
+1. **A troca é um fato que as frases contam.** Tocar a pedra faz verdade «VOCÊ TROCAR PEDRA»; tocar **qualquer** palavra da porta faz falsa «NINGUÉM
+   TROCAR PORTA», a única frase verdadeira do começo, que ninguém tocou. Cai «a troca só muda as duas frases que toca», e cai «o registro que já é
+   verdade fica».
+2. **O VOCÊ que se pode perder é o da mentira.** A pedra pede um VOCÊ e devolve ALGUÉM; o único registro que **ganha** com ALGUÉM é «VOCÊ ACENDER
+   BRASEIRO» (não foi você: alguém acende). É a linha 4, «TROCAR ALGUÉM VOCÊ», feita com as mãos: o boato da pedra vira a verdade do braseiro, e a
+   pergunta vira sua.
+3. **Cada palavra tem um lugar só.** VOCÊ só é verdade onde você fez (trocou a pedra, trocou a porta); ALGUÉM onde alguém fez (o braseiro); NINGUÉM
+   onde ninguém fez (pegar). São três VOCÊ para dois lugares de VOCÊ: **o terceiro só cabe na pergunta**, que não é julgada como verdade (é
+   respondida). As palavras que sobram (dois TROCAR e um PEGAR; BRASEIRO, PEDRA e PORTA) só fecham de um jeito: os dois VOCÊ ficam com TROCAR PEDRA e
+   TROCAR PORTA, e o NINGUÉM com PEGAR BRASEIRO.
+
+### 9.2 O lugar e as casas
+Coordenadas da sala (a origem no meio da parede sul; no mundo, x = 30,25 + x e y = −30 + z). Pé-direito 12. A **entrada** é a da parede leste em z
+−8 (vem da s8 pelo corredor de 6 m, a −70), num **patamar** 2 m acima do chão (x 8,75 a 11,75; z −10 a −6) com degraus para o oeste; a **saída** é a
+**porta do balcão**, na parede sul em x 3,75, no chão (a −72; do outro lado, o balcão sobre a praça da s10, 20 m acima dela).
+- **O furo** (o 2º da face 6, o C): a mancha fria de 1 m cai em (−4,25; −8,5), no chão do caminho, entre o patamar e o arco: a 4,9 m da face da pedra
+  e a 11,6 m da porta. Não ilumina nenhuma palavra (e a luz fria não acende nada: B12).
+- **O arco sozinho** (x −6,6; os pilares em z −9,5 e −6,5; a verga a 5,5 m): sem parede, passa-se por ele ou em volta. Do patamar, a pedra aparece
+  dentro dele (o momento de parar e olhar 2 da planta).
+- **A pedra** (x −9,5; z −8; 2,4 de largura, 2,4 de altura, a face para o leste), num estrado de 0,4 m (x −10,4 a −8,4; z −9,8 a −6,2). A pergunta na
+  face, a 1,9 m.
+- **O braseiro** (−8,0; −10,4), fechado (com grelha: o dado de Fogo não o acende), aceso: a luz dele é a que lê a pergunta.
+- **A porta do balcão** (vão x 2,95 a 4,55, 2,6 m de altura, a argola): a lei na verga (y 3,0); os registros R1 e R2 à esquerda (x 1,9; y 2,0 e 1,3),
+  R3 e R4 à direita (x 5,6; y 2,0 e 1,3); uma lanterna fixa e fechada sobre a verga (não é casa) os ilumina.
+- **Atrás da pedra** (o segredo, §9.12): o vão entre o estrado e a parede oeste (x −11,75 a −10,4), fechado por entulho até a Casa responder; no fundo,
+  o **nicho** na parede oeste (z −8) com a **lâmpada fechada** apagada.
+
+**As casas.** De **palavra** (a família é a moldura, `lexicon.json`): as três palavras da pedra (ALGUÉM, ACENDER, CASA; a marca PERGUNTA é `nunca`)
+e as doze dos registros. A verga tem CONFIRMADO (quica inteira). De **fogo**: o braseiro (aceso) e a lâmpada do nicho (apagada), que só se alcança
+depois da resposta. **O que não é casa:** o arco, o estrado, a lanterna da porta, a pedra como coisa (é arquitetura: as palavras dela são casas). As
+palavras se trocam pela **lousa-painel** da pedra («Tocar a pedra», 3 palavras) e da porta («Tocar a porta», 12 palavras juntas): nunca mira fina.
+
+| onde | as palavras no começo | o que a Casa lê nelas |
+|---|---|---|
+| a pedra | ALGUÉM ACENDER CASA (?) | a pergunta: só respondida com VOCÊ, e lida só com o braseiro aceso |
+| R1 | VOCÊ ACENDER BRASEIRO | falso: o braseiro ardia antes (ALGUÉM acende) |
+| R2 | NINGUÉM TROCAR PORTA | verdade, até a primeira troca numa palavra da porta |
+| R3 | VOCÊ PEGAR PEDRA | falso: ninguém pegou nada |
+| R4 | VOCÊ TROCAR BRASEIRO | falso: o fogo está no lugar |
+
+### 9.3 A solução, em passos (pronta para o `PUZZLES.md`)
+1. Leia a pedra, «ALGUÉM ACENDER CASA ?», e a porta: a lei «DIZER IGUAL FAZER CONFIRMADO» e os quatro registros. Do começo, só «NINGUÉM TROCAR PORTA»
+   é verdade.
+2. Com a face **EM VEZ DE**, toque o **ALGUÉM** da pedra (pela lousa-painel dela), vá à porta e toque o **VOCÊ** de «VOCÊ ACENDER BRASEIRO»: a pedra diz
+   «VOCÊ ACENDER CASA ?», e o registro, «ALGUÉM ACENDER BRASEIRO».
+3. Na porta, troque o **NINGUÉM** de «NINGUÉM TROCAR PORTA» pelo **VOCÊ** de «VOCÊ PEGAR PEDRA»: «VOCÊ TROCAR PORTA» e «NINGUÉM PEGAR PEDRA».
+4. Troque a **PEDRA** de «NINGUÉM PEGAR PEDRA» pelo **BRASEIRO** de «VOCÊ TROCAR BRASEIRO»: «NINGUÉM PEGAR BRASEIRO» e «VOCÊ TROCAR PEDRA».
+5. **Tente abrir** a porta: a Casa responde; a porta sobe e fica, e o balcão se abre sobre a cidade. (O pensamento do narrador: «Quase a minha linha.»)
+(3 trocas, 6 toques, em qualquer ordem; a leitura certa da porta é «ALGUÉM ACENDER BRASEIRO · VOCÊ TROCAR PORTA · NINGUÉM PEGAR BRASEIRO · VOCÊ TROCAR
+PEDRA», em qualquer linha do batente.)
+
+### 9.4 Por que é dedução, e o erro (a recusa)
+- **Resposta única** (o verificador prova): das **1.554** leituras que a Troca monta (a pedra e os quatro registros, cada família só com ela mesma),
+  a Casa aceita **uma**. Ela não depende de como se lê ACENDER numa coisa que não é fogo (a luz do braseiro «acende» a pedra?): as três leituras
+  dessa ambiguidade dão a mesma resposta.
+- **A pergunta é forçada pelas palavras, não só pela regra:** mesmo que a Casa não julgasse a pedra, a única leitura em que os quatro registros
+  são verdade deixa na pedra VOCÊ, ACENDER e CASA (sobra um VOCÊ, um ACENDER e uma CASA que nenhum registro aceita). A recusa nunca diz nada sobre a
+  pergunta em si: «NINGUÉM ACENDER CASA ?» é recusado também pelos registros (falta o NINGUÉM em PEGAR), e nenhum registro pode dizer «… ACENDER CASA»
+  (a CASA tem de ficar na pedra): **a Casa nunca julga quem acendeu a Casa** (nenhum final empurrado).
+- **As armadilhas, cada uma com o porquê no mundo** (nunca na tela):
+  - **o óbvio** (só pôr VOCÊ na pedra): com o VOCÊ de R1, a pedra e R1 ficam certas e R2 cai (a porta foi tocada); com o de R3 ou R4, piora;
+  - **«o registro verdadeiro fica»** («NINGUÉM TROCAR PORTA» intocado): nenhuma resposta;
+  - **«trocar é mudar a coisa de lugar»** (a pedra e a porta não saíram do lugar; ninguém trocou nada): nenhuma resposta (os VOCÊ não têm onde
+    ser verdade);
+  - **mexer só nas pessoas** (o talhado das outras palavras como está): nenhuma resposta (a PEDRA e a BRASEIRO de R3 e R4 têm de trocar);
+  - **«fazer o registro verdadeiro»** (acender o braseiro, pegar a pedra): não dá (o braseiro é fechado e já arde; nada se pega); muda-se o que se
+    diz, não o que se faz.
+- **A recusa:** «Tentar abrir» a porta (olhando para ela, a da argola). Errado: nada se mexe (L2); o escuro; as quinze palavras voltam ao talhado, a
+  marca some, o jogador volta ao patamar (`ctx.recusa({ entrada: true })`). Com o braseiro apagado a Casa não lê a pergunta e recusa sempre (só
+  acontece depois da resposta, §9.12).
+- **Ninguém fica preso:** as trocas de cada família geram todos os arranjos (toda troca se desfaz com ela mesma); a recusa volta ao começo. Depois do
+  «sim», a porta fica aberta (trava) e as palavras da pedra e da porta ficam como estão (a Casa respondeu: viram `nunca`).
+- **Quem pensa pela metade:** quem entende a pedra e o braseiro (a troca do VOCÊ de «VOCÊ ACENDER BRASEIRO») e chuta o resto tem 9 leituras, ~4 min (**o elo mais fraco**: ele já fez a ideia principal); quem acha que «NINGUÉM TROCAR PORTA» fica, que trocar é mudar a coisa de lugar, ou mexe só nas pessoas, fica preso (nenhuma resposta) e tem de pensar de novo.
+
+### 9.5 O custo de testar à força (o verificador mede; T pensar estimado ~15 min)
+- **p1 = 1 em 1.554** leituras; a montagem da resposta ~51 s (3 trocas, «Tentar abrir», o escuro e a volta ao patamar). T acaso ~26 h.
+- **O testador que não lê** (cada leitura uma vez, da que pede menos trocas para a que pede mais): **~5,1 h, 21 vezes o pensar**. Leituras por número de trocas desde o talhado: 1 a zero, 20 a uma, 144 a duas, 469 a três (a resposta), 660 a quatro, 260 a cinco.
+
+### 9.6 Palavras
+**Exige** VOCÊ, ALGUÉM, NINGUÉM, ACENDER, TROCAR, PEGAR, BRASEIRO, PEDRA, PORTA e CASA (a pedra e os registros) e DIZER, IGUAL, FAZER e CONFIRMADO (a
+verga): todas ensinadas por um canal forte nos capítulos 1 a 3 (o verificador confere nas listas deles; TROCAR é o efeito do altar da Troca, cap. 3,
+s17, o glifo da face, que o caderno anota «em vez de»; PEGAR, a Lacuna). A marca PERGUNTA se mostra (não se exige). **Nenhuma palavra nova; LANÇAR só no segredo** (a lei perdida, §9.12); nenhuma
+palavra do Escrivão, e nenhum registro diz quem talhou nada (quem escreveu a pergunta nunca se revela, MUNDO §24). As frases são **propostas; o
+`narrador` revisa** (os registros têm de continuar afirmações de três palavras, sujeito, verbo e coisa; a verga, a lei da s6). Para o
+`tools/verify_c4_vocabulario.mjs`, quando existir: `{ sala: 's9 A Pedra Mais Velha', mostra: [...m('frase', 'alguem', 'acender', 'casa', 'perg',
+'voce', 'brasa', 'ninguem', 'trocar', 'porta', 'pegar', 'pedra', 'dizer', 'igual', 'fazer', 'conf'), ...m('frase', 'julgar', 'lancar'), ...m('figura',
+'lancar')], exige: ['voce', 'alguem', 'ninguem', 'acender', 'trocar', 'pegar', 'brasa', 'pedra', 'porta', 'casa', 'dizer', 'igual', 'fazer', 'conf'] }`.
+
+### 9.7 O que se vê de onde
+- **Do patamar da entrada (+2):** o momento de parar e olhar: a sala comprida, o furo caindo no chão do caminho, o arco sozinho e, dentro dele, a
+  pedra acesa pelo braseiro; à esquerda, na parede sul, a porta do balcão com a lanterna e os registros.
+- **Da pedra:** a pergunta de perto (a lousa-painel); a porta lá adiante (15 m), a lanterna.
+- **Da porta:** a verga e os quatro registros (a lousa-painel); pela grade da porta, o escuro do balcão. A pedra, de lado, por trás do arco.
+- **Depois do «sim»:** a porta sobe; do balcão, a cidade inteira 20 m abaixo (o momento 3 da planta). Atrás da pedra, o entulho caiu: o vão escuro.
+
+### 9.8 O orçamento (planta §7)
+- **O momento de história:** a pedra de origem, a pergunta que vira «VOCÊ ACENDER CASA ?» com as mãos do jogador; o pensamento «Quase a minha
+  linha.» (do narrador; roteiro C4.4) **quando a porta aceita, nunca na troca** (seria dica). **Força 0** para o Escrivão: nenhum eco, nenhuma
+  palavra dele, nada sobre quem escreveu.
+- **O furo 2** (C), no chão do caminho.
+- **O segredo:** a lei perdida «JULGAR IGUAL LANÇAR CONFIRMADO» (o achado de LANÇAR, a 2ª das três aparições, G4) e a **folha p36** (§9.12).
+- Sem gema, sem eco, sem pergunta do dado. O corredor 9 → 10 é o balcão (a s10 começa nele).
+
+### 9.9 A ficha da régua
+- **Tipo:** sala de puzzle (só língua; a porta que julga).
+- **A ideia (I = 3):** cai «a troca só muda as frases que toca» (a troca é um fato: «VOCÊ TROCAR PEDRA», «NINGUÉM TROCAR PORTA»); cai «o registro
+  verdadeiro fica»; e o uso novo: a peça é você (VOCÊ é verdade onde você fez), e o VOCÊ que se perde é o da mentira.
+- **Obviedade (O = 2):** (a) papel: não (o que é verdade depende do que você faz na sala, e a troca muda o próprio fato); (b) toda peça como parece:
+  não (o registro verdadeiro sai; a pedra que se quer mudar é a que dá a palavra que falta); (c) regra escrita: a verga diz o quê (dizer igual
+  fazer), não como; (d) «qual combinação?»: em parte.
+- **Interação (M = 2)** (cada troca muda a verdade de uma terceira frase: tocar a porta derruba R2, tocar a pedra levanta «TROCAR PEDRA») ·
+  **Informação (Inf = 1)** (tudo à vista: a pedra, a porta e o braseiro aceso; o que é verdade se deduz).
+- **A sorte (L1):** N = 1.554 leituras, p1 = 1 em 1.554, c ~51 s; T acaso ~26 h; T ideal ~5,1 h (21 ×); o elo mais fraco ~4 min (quem já fez a ideia da pedra e do braseiro).
+- **L2:** só «sim» (a porta sobe) ou «não» (o escuro); nenhum registro acende. **L3:** «Tentar abrir»; voltam as quinze palavras.
+- **T pensar:** ~15 min · **nota 11** (I 3 · O 2 · M 2 · Inf 1 · F 3) → **faixa 3**.
+
+### 9.10 Para os outros
+- **O motor (o mínimo): nada novo.** Casas de palavra (s3, s7) com a lousa-painel na pedra e na porta; casas de fogo (s8) no braseiro e na lâmpada; o
+  `ativa()` da lâmpada só depois da resposta (o vão fechado).
+- **A sala (quem constrói):** a regra num módulo, `src/scene/pedraLeitura.js` (o `fato`, o `aceita` e a leitura do verificador), que a sala e o
+  verificador importam. «Tentar abrir» (olhando a porta, a da argola): se o braseiro está apagado, recusa; senão lê a pedra e os quatro registros
+  **pelo estado** (as palavras da pedra e da porta comparadas com o talhado; o fogo no braseiro ou não) e aceita só a leitura do §9.3. Aceito: a porta
+  sobe e fica (trava), as quinze palavras viram `nunca` (a Casa respondeu; quem volta lê «VOCÊ ACENDER CASA ?»), o entulho atrás da pedra cai
+  (o vão abre; §9.12) e, depois do «sim», o pensamento. Recusa: `ctx.recusa({ entrada: true })`. O `estado()`: as palavras de cada casa, o fogo, o
+  vão. O `skip()`: a leitura certa, a porta aberta, o vão aberto.
+- **Cenógrafo:** a ruína isolada na rocha, o arco **sozinho** (nada de parede ligada a ele); a pedra mais gasta do jogo, a pergunta funda e legível
+  a 6 m; o braseiro fechado (grelha) colado à pedra, a única luz quente que chega na pergunta; a porta do balcão com a lanterna, os quatro registros
+  grandes (a cal), dois de cada lado do vão, e a lei na verga; o furo caindo no chão do caminho (nunca na pedra, nunca na porta); atrás da pedra, o
+  entulho que cai quando a Casa responde, e o nicho escuro. Nenhum eco na sala.
+- **Narrador:** os quatro registros e a verga (propostos acima), a legenda e o subtítulo da sala (abstratos), o pensamento «Quase a minha linha.» (já
+  escrito, C4.4), os autos; a p36 está escrita (G4).
+
+### 9.11 O bloco SALA
+<!-- SALA:c4pedramaisvelha -->
+```json
+{
+  "sala": "A Pedra Mais Velha",
+  "planta": {"nivel": -72, "largura": 23.5, "comprimento": 16, "teto": 12},
+  "caixa": {"X0": -11.75, "X1": 11.75, "Z0": -16, "Z1": 0},
+  "mundo": {"origem": [30.25, -30.0], "nota": "x do mundo = 30,25 + x; y do mundo = -30 + z (planta_cap4.py: a sala 9 em x 18,5 a 42, y -46 a -30)", "entrada": {"parede": "E", "z": -8.0, "de": "a s8 (o corredor de 6 m na y -38 do mundo); entra-se a -70, num patamar 2 m acima do chão"}, "saida": {"parede": "S", "x": 3.75, "para": "o balcão sobre a praça da s10 (a -72): a porta que julga"}},
+  "fisica4": {"speed": 10, "up": 0.1, "g": 14, "e": 0.35, "fr": 3},
+  "mao": 1.34,
+  "patamar": {"rect": [8.75, -10.0, 11.75, -6.0], "y": 2.0, "nota": "os degraus descem para o oeste"},
+  "furo": {"p": [-4.25, -8.5], "mancha": 1.0, "o_que_e": "o 2º furo da face 6 (C, em (26; -38,5) do mundo): a mancha fria cai no chão do caminho, entre o patamar e o arco"},
+  "arco": {"x": -6.6, "pilares": [-9.5, -6.5], "altura": 5.5, "o_que_e": "o arco sozinho: dois pilares e a verga, sem parede; passa-se por ele ou em volta"},
+  "pedra": {"p": [-9.5, -8.0], "face": "E", "largura": 2.4, "altura": 2.4, "estrado": {"rect": [-10.4, -9.8, -8.4, -6.2], "y": 0.4}, "frase": ["alguem", "acender", "casa", "perg"], "y_frase": 1.9, "o_que_e": "a pedra mais velha da Casa: a pergunta do Juiz talhada na face leste; a marca PERGUNTA não troca"},
+  "braseiro": {"id": "B", "p": [-8.0, -10.4], "fechado": true, "aceso": true, "o_que_e": "o braseiro fechado (com grelha) ao lado da pedra, aceso quando se chega: a luz dele lê a pergunta. Casa de fogo; o dado de Fogo não o acende"},
+  "porta": {"x": 3.75, "vao": [2.95, 4.55], "altura": 2.6, "argola": true, "verga": ["dizer", "igual", "fazer", "conf"], "lanterna": "fixa e fechada sobre a verga (não é casa): ilumina os registros",
+    "registros": [
+      {"id": "R1", "p": [1.9, 2.0, -0.1], "frase": ["voce", "acender", "brasa"]},
+      {"id": "R2", "p": [1.9, 1.3, -0.1], "frase": ["ninguem", "trocar", "porta"]},
+      {"id": "R3", "p": [5.6, 2.0, -0.1], "frase": ["voce", "pegar", "pedra"]},
+      {"id": "R4", "p": [5.6, 1.3, -0.1], "frase": ["voce", "trocar", "brasa"]}
+    ]},
+  "fatos": {
+    "o_que_e": "o que a Casa lê nos registros, pelo ESTADO na hora de tentar (V = VOCÊ, A = ALGUÉM, N = NINGUÉM). 'amb': ACENDER numa coisa que não é fogo (a luz do braseiro acende a pedra?): o verificador roda as três leituras",
+    "acender brasa": "A: o braseiro ardia antes de o jogador chegar (o fogo da Casa); VOCÊ não o acendeu e não pode (fechado e aceso); NINGUÉM é falso (ele arde)",
+    "trocar pedra": "V e A: as palavras da pedra não são mais as talhadas (só o jogador troca); N: são as talhadas",
+    "trocar porta": "V e A: alguma palavra dos registros não é mais a talhada; N: todas como talhadas",
+    "trocar brasa": "N: o fogo do braseiro está nele (antes da resposta a lâmpada do nicho não se alcança: o fogo nunca saiu)",
+    "pegar": "N: ninguém pegou o braseiro, a pedra nem a porta (nada ali se pega)",
+    "casa": "nenhum registro fala da Casa: com a CASA fora da pedra, a pergunta não é mais a dela, e a Casa recusa antes de ler"
+  },
+  "nicho": {"vao": {"rect": [-11.75, -10.8, -10.4, -5.2]}, "p": [-11.75, 1.0, -8.0], "lampada": {"id": "L", "p": [-11.35, 1.7, -9.0], "fechada": true, "acesa": false}, "lei": ["julgar", "igual", "lancar", "conf"], "desenho": "um risco que sobe e um dado (LANÇAR = IR + DADO), embaixo da lei", "folha": "p36", "o_que_e": "o segredo: atrás da pedra, fechado por entulho até a Casa responder; no fundo do nicho, a lei perdida e o desenho, no escuro; a folha no chão"},
+  "julgamento": "«Tentar abrir» a porta (olhando para ela, a da argola): com o braseiro apagado, recusa (a Casa não lê a pergunta no escuro); senão a Casa responde à pedra (só com VOCÊ ACENDER CASA) e lê os quatro registros pelo estado (dizer igual fazer); tudo certo: a porta sobe e fica, as palavras viram nunca e o entulho atrás da pedra cai; senão, ctx.recusa({ entrada: true })",
+  "custo": {"toque": 3, "andar": 8, "tentar": 5, "recusa": 6, "volta": 10, "pensar": 15}
+}
+```
+
+### 9.12 O segredo: a lei perdida e a folha p36
+**A ideia.** Quando a Casa responde (a porta aceita), a pedra se assenta um palmo e o **entulho que fechava o vão atrás dela cai**: um corredor estreito
+e escuro entre o estrado e a parede oeste, que acaba num **nicho**. No fundo dele, no escuro, uma **lâmpada fechada** apagada; a lei e o desenho estão
+ali, mas no escuro não aparecem (a escrita só aparece à luz, cap. 1; a luz fria não acende nada, B12). A única luz quente da sala é o braseiro da
+pedra: **a Troca leva o fogo** (casa de fogo com casa de fogo, a s8). Trocado o fogo do braseiro com a lâmpada do nicho, **a pergunta fica no escuro
+e a lei aparece**: «**JULGAR IGUAL LANÇAR CONFIRMADO**», com o desenho de um risco que sobe e um dado, e a **folha p36** no chão do nicho («Numa
+pedra escondida, um desenho: um risco que sobe e um dado. / Acho que é o dado indo embora.»; G4, já escrita).
+
+**A solução, em passos (pronta para o `PUZZLES.md`):**
+1. Depois do «sim», volte da porta e olhe atrás da pedra: o entulho caiu; entre o estrado e a parede, o vão escuro até o nicho.
+2. Com a face **EM VEZ DE**: toque o **braseiro** da pedra e a **lâmpada** do fundo do nicho. O fogo passa para a lâmpada: a pedra apaga, e no nicho
+   aparecem a lei perdida, o desenho e a folha.
+3. (Para a pergunta voltar à luz, a mesma troca de novo. A porta, aberta, não fecha.)
+
+**Por que é assim, e o que se mede.** É um segredo de **achado**, não de chute: não há tentativa julgada (nada a acertar ao acaso), só a vista nova
+(o entulho que cai com a resposta) e a ideia de levar o fogo aonde o dado não chega (`REGRAS_FACES.md` §2.2, Fogo). O verificador confere que o vão
+**só abre depois da resposta** (antes, o braseiro não tem par: o fogo nunca sai e os registros não mudam de sentido) e que **com o fogo no nicho a
+porta recusa sempre** (a pergunta no escuro). **A régua:** segredo de achado · I 1 (o fogo vai aonde o dado não chega) · O 2 · M 2 (Troca + Fogo) ·
+Inf 2 (só depois da resposta, atrás da pedra, no escuro) · F — (não há o que chutar) · **sem nota de puzzle** (como os achados de palavra).
+**História:** força 0; a lei é a 2ª aparição de LANÇAR (G4), separada das gemas (o secreto pede as duas buscas); nenhuma frase empurra um final.
+**[decisão de detalhe, do enigmista]** se o Pedro quiser este segredo também na régua de puzzle (1 em 1000), a variante pensada é a de pôr a folha
+num nicho que só abre com os registros refeitos «na outra luz» (o braseiro apagado muda os fatos); ela pede uma regra a mais de tempo verbal
+(«alguém acende» é o que arde agora?) e não foi escolhida por isso.
+
+---
+
+## 10. s10 · «Os Que Ficaram» · respiro 2, o centro do capítulo: a gema 3 e onde fica cada coisa · `tools/verify_c4_osqueficaram.mjs`
+
+> **21/12, PROJETO (nada no jogo).** O respiro 2 (planta.md §4 e §7): **sem trava no caminho** (do balcão à saída da s11 nada se resolve). Desta
+> ficha são só **o puzzle** (a gema 3, eco e giz) e **o lugar de cada coisa** (para o construtor e o cenógrafo); a cidade, a luz e os ecos são do
+> `cenografo`, os textos do `narrador`, o sino do `sonoplasta`, as histórias do Contador do roteiro (C4.5). Prova: `node tools/verify_c4_osqueficaram.mjs`
+> (OK). Nada muda na planta: a praça, a rua do canal e o cais são os volumes de `planta_cap4.py` (`CID_PRACA`, `CID_RUA`, `CID_CAIS`), o elevador o
+> `ELEV`, a saída do capítulo 5 o `SAIDA_45`, a volta do altar o `VOLTA`.
+
+### 10.1 A gema 3: «o nome que falta» (a ideia)
+A cidade é dos Contáveis chamados que ficaram (D1). **O nome de um Contável é o padrão de pontos do corpo dele** (MUNDO §4), e **o da criança herda
+os pedaços que os dois mais velhos têm** (MUNDO §12): a família se vê no corpo. Na praça, três casas abertas, cada uma com a **mesa da família**, a
+**parede da família** (uma casa de pontos para escrever a giz e, ao lado, a casa onde os ecos respondem em pontos de luz, como em Arrepio, cap. 3)
+e os nomes da família riscados no tampo da mesa, um ao lado do outro (amar é escrever o padrão do outro ao lado do seu).
+- **A conversa pelo giz** (a do capítulo 3: o eco lê só os **pontos**): escrito **NOME** na parede da família, cada eco da casa, um por vez, ergue o
+  braço e os pontos dele acendem (o nome), e ele o escreve em pontos de luz na casa ao lado («Respondeu com o braço.», o pensamento do roteiro).
+  Escrito **o nome de quem está à mesa**, os outros olham para ele e um aponta. Qualquer outra coisa: abaixam a cabeça.
+- **H1 e H2:** os dois mais velhos e uma criança (menor, de poucos pontos) à mesa; três nomes no tampo. Perguntando NOME, vê-se de quem é cada um, e
+  que **o da criança é exatamente os pontos que os dois mais velhos têm em comum**.
+- **H3:** os dois mais velhos e **uma cadeira vazia**. No tampo, os dois nomes deles e, no lugar do terceiro, a pedra raspada (o VOCÊ não leva
+  nomes, B6); ao lado, o glifo **ELE** com a figura de uma mão que aponta para a cadeira vazia (o achado de ELE: roteiro C4.5, MUNDO §12).
+- **O nome que falta:** escrito na parede de H3 o padrão da criança (**os pontos comuns aos dois**), um dos mais velhos se levanta, sai pela porta baixa
+  dos fundos e vai até **o canto escondido** atrás da casa (o lugar de brincar da criança), e fica lá, de joelhos, olhando para uma tampa baixa na
+  rocha. A tampa tem a argola e **duas casas de pontos lado a lado, na altura de uma criança**: escritos ali o nome de quem veio e o da criança, um
+  ao lado do outro (amar é escrever o padrão do outro ao lado do seu), **«Tentar abrir»**: a tampa abre, e a gema 3 está lá dentro.
+
+### 10.2 O lugar (praça, rua, cais) e onde fica cada coisa
+Coordenadas da sala (a origem no meio da borda sul do conjunto: no mundo, **x = 32,5 + x** e **y = 50 + z**; o chão da praça e da rua a −92 é y 0).
+- **A praça** (x −9,5 a 9,5; z −76 a −44; teto a +22). **A rua do canal** (x −2,5 a 7,5; z −44 a −10; teto +12). **O cais** (x −2,5 a 7,5; z −10 a 0;
+  chão −6, a −98; teto +8).
+- **A entrada:** o **balcão** da s9 no alto da parede norte da praça (x 1,5; +20, a −72). **A escada das fachadas** desce pelos terraços colados à
+  parede norte (a faixa z −76 a −70, de x 3,5 para o oeste, em lances que voltam), e chega ao chão da praça em (−1; −69,5). Depois de descida,
+  sobe-se por ela (o atalho da planta).
+- **A mesa de lance:** (−6,5; −67,5), 2,4 × 1,6 m, 0,9 de altura, **embaixo do 3º furo** (o F, em (26; −17,5) do mundo): a mancha fria cai no tampo
+  vazio. Dois ecos de pé em volta, olhando para cima (esperam o lance). **Não é puzzle** (o furo não ilumina puzzle nenhum).
+- **O rio e o canal:** o **arco do rio** na parede oeste da praça (z −64; dele se vê o fundo do abismo da s5); o canal entra por ele, corre para o
+  leste até x −0,5 e desce a rua colado à parede oeste dela até cair no cais (z −10). Pontes baixas atravessam.
+- **O sino grande, mudo** (sem badalo na 1ª visita), numa armação de pedra em (5,5; −57). **A placa de pressão na parede leste** em (9,45; y 1,6;
+  −55), redonda, grande (o alvo do dado de Peso arremessado; ligada ao sino: badala uma vez). **O Contador**, o desenho de giz, no muro claro da casa
+  virada para a praça, na parede leste, em (9,45; y 1,5 a 3; −50,5): a 4,5 m da placa, para ele «entrar na parede» e subir nela (ROTEIRO, as
+  histórias).
+- **A saída para a s11:** a porta da parede leste da praça em z −62 (a −92), entre H3 e o sino. **Sem trava.**
+- **O lema** `dizer igual fazer` com a figura (uma mão escreve, a outra faz): num **muro solto** no sudoeste da praça (de (−9,5; −47,5) a (−4; −47,5),
+  3,2 m, virado para o norte). **O beco** atrás dele (z −47,2 a −44), que se entra pela ponta leste do muro e acaba num canto morto no oeste: a **folha
+  p37** no chão, em (−9,0; −45,0). Da praça não se vê.
+- **As três casas da conversa:** **H1** (x −9,5 a −5; z −61 a −55; a porta virada para o leste em z −58), **H2** (x −9,5 a −5; z −54 a −48,5; a porta
+  em z −51), as duas no lado oeste, ao sul do canal; **H3** (x 4 a 9,5; z −74 a −67,5; a porta virada para o oeste em z −71,5), no canto nordeste, ao
+  norte da saída. Cada uma: a mesa no meio, os ecos sentados, a parede da família ao lado da porta (por dentro) com as duas casas de pontos.
+- **A folha p38:** **embaixo da mesa de H1** (a primeira casa da praça para quem desce a escada; «Acho que é o nome.» prepara a conversa), em (−7,5;
+  −58).
+- **O achado de ELE:** no tampo da mesa de H3, junto da cadeira vazia (§10.1).
+- **O canto escondido (a gema 3):** a faixa entre os fundos de H3 e a parede norte (x 4 a 9,5; z −76 a −74), fechada para a praça pelo pé dos
+  terraços: só se entra pela **porta baixa dos fundos de H3** (em (8,5; −74)). A tampa na rocha da ponta leste, em (9,45; y 0,6; −75).
+- **O elevador para a Biblioteca:** na rua, no lado leste, no poço `ELEV` (x 2,25 a 5,75; z −16,25 a −12,75), a porta virada para o oeste (para a rua).
+  De lá, o cânion inteiro até a praça e o fio de luz (o momento da planta).
+- **A volta do altar** (a porta da s17): na parede oeste da rua, em z −33, com uma ponte sobre o canal.
+- **O cais e o portão do capítulo 5:** o canal cai 6 m no cais (z −10); uma escada desce do lado leste da rua; o **portão** na parede sul do cais em x
+  2,5 (a −98; para o sul, `SAIDA_45`), fechado, sem argola (até o capítulo 5 existir), com a água passando por baixo dele para o escuro.
+
+### 10.3 A solução da gema, em passos (pronta para o `PUZZLES.md`)
+1. Entre em H1. Escreva **NOME** a giz na parede da família: cada um ergue o braço e mostra o nome. A criança é ·●· / ·●· / ·●· (a coluna do meio), os mais velhos ●●· / ●●· / ·●· e ·●● / ·●● / ·●·: os
+   pontos da criança são os que os dois têm.
+2. Em H2, o mesmo: a criança ··● / ·●· / ●·●, os mais velhos ··● / ●●● / ●·● e ●·● / ·●· / ●●● (de novo, só os pontos comuns).
+3. Em H3, a cadeira vazia, o nome raspado e ELE apontando para ela. Escreva NOME: os dois mais velhos são ●●● / ·●· / ●●· e ●·● / ●·● / ●●·. O nome que falta é o que os
+   dois têm em comum: ●·● / ··· / ●●· (os pontos 0, 2, 6 e 7).
+4. Escreva esse nome na parede de H3: um dos mais velhos se levanta e vai pela porta dos fundos até o canto escondido. Siga.
+5. Na tampa baixa da rocha, escreva nas duas casas, lado a lado, o nome de quem veio (●●● / ·●· / ●●·) e o da criança (em qualquer ordem; o do
+   outro mais velho também serve) e **tente abrir**: a gema 3.
+(Os pontos se dão pela grade 3 × 3 da casa: 0 1 2 em cima, 3 4 5 no meio, 6 7 8 embaixo.)
+
+### 10.4 Por que é dedução, e o erro
+- **A regra é a única** (o verificador): das 52 regras simples de herança (as de conjunto e «um pedaço de cada um» por linha, coluna, diagonal,
+  cantos), só «os pontos comuns» serve às duas famílias inteiras; H1 sozinha aceita 9, H2 sozinha 2: **as duas são necessárias**. Quem segue uma
+  regra que só uma família mostra chega a outro padrão (10 diferentes), e o eco abaixa a cabeça.
+- **O nome que falta** (●·● / ··· / ●●·) não é nome de ninguém à vista nem os pontos de palavra nenhuma (ninguém o escreve por acaso escrevendo uma
+  palavra); NOME não é o nome de ninguém (perguntar nunca chama).
+- **Só ele faz alguém se levantar:** das 1.533 coisas que se podem escrever nas três paredes (511 padrões × 3 casas), uma.
+- **A tampa** pede os dois nomes lado a lado: o de um dos mais velhos de H3 e o da criança, em qualquer ordem (amar é escrever o padrão do outro
+  ao lado do seu). **A recusa** (outra coisa na tampa, «Tentar abrir»): o escuro curto, só o giz da tampa sai; nada da cidade volta. A conversa não
+  tem recusa: é de graça, o eco só abaixa a cabeça.
+- **A hipótese que cai:** «o nome está escrito em algum lugar» (os nomes à vista não chamam ninguém); e o uso novo da conversa pelo giz: a pergunta
+  não é «quem é você», é «quem falta», e a resposta é um caminho.
+
+### 10.5 O custo de testar à força
+- **p1 = 1 em 1.533** (um padrão ao acaso numa parede ao acaso); a tampa sozinha, sem ter seguido o mais velho, ~1 em 65 mil.
+- **O testador que não lê** (os 8 nomes à vista nas três paredes; depois, na parede de H3, todos os padrões dos menores para os maiores): **187
+  escritas, ~38 min, 5,4 vezes o pensar** (~7 min). A conversa é de graça (não há escuro): o custo é escrever e esperar o eco (~10 a 15 s cada).
+- **Quem pensa pela metade:** escreve os nomes à vista (nada); acha a regra errada e testa as outras regras simples (minutos: o eco responde de
+  graça; registrado como o elo mais fraco); escreve só o nome da criança na tampa (recusa).
+
+### 10.6 Palavras
+**Exige** NOME (para perguntar; ensinada no cap. 2) e os **pontos** (o jogador escreve padrões, não palavras: a conversa do cap. 3 já ensinou que o eco
+lê só os pontos). Mostra **ELE** (o achado, canal forte: o glifo com a figura que aponta; léxico 3 → 4, lido antes do «EU LEMBRAR ELE» do cap. 5), o
+lema DIZER IGUAL FAZER (eco; FAZER do cap. 2) e os números do Contador. **Nenhuma palavra nova exigida.** Para o
+`tools/verify_c4_vocabulario.mjs`: `{ sala: 's10 Os Que Ficaram', mostra: [...m('figura', 'ele'), ...m('frase', 'dizer', 'igual', 'fazer'),
+...m('figura', 'dizer', 'fazer'), ...m('rotulo', 'n5', 'n1', 'n0')], exige: ['nome'] }` (a gema).
+
+### 10.7 O orçamento (planta §7), sala a sala do que cai aqui
+- **Respiro 2, sem trava:** do balcão à porta da s11, nada se resolve (o verificador confere o caminho livre).
+- **Furo 3** (F) sobre a mesa de lance. **Gema 3** (esta ficha). **Achado de ELE** (H3). **O lema** (eco). **Folhas p37** (o beco) e **p38** (H1).
+- **O Contador** (no muro leste), **o sino mudo e a placa de pressão** (§10.2), **o elevador** e **o portão do cap. 5** (lugares; a cabine e a viagem
+  são do motor).
+- **Ecos: 35** (o Contador conta 35 e, tocando o peito, 36). **Perto, 12** (os que conversam e os da praça): H1 3, H2 3, H3 2, dois na mesa de lance,
+  um no canal, um no sino. **Longe, 23** (janelas dos terraços e das fachadas da rua, o cais). **Some no meio do gesto** (o chamado) só entre os 23 de
+  longe e os 4 da praça; **nunca os oito das três casas** (a gema depende deles).
+- **4 pensamentos** do roteiro (C4.5), nenhum no passo-chave da gema (o «Respondeu com o braço.» vem no 1º NOME, que não é passo-chave).
+
+### 10.8 Para os outros
+- **O motor:** a conversa pelo giz do cap. 3 (`gizPontos.js`, `lerPontos`; o eco que vem, lê e responde em pontos de luz, `c3arrepio.ts`) feita
+  **por casa**: uma parede da família por casa, os ecos da casa leem nela. A resposta a NOME (cada um ergue o braço e escreve o próprio nome, um
+  depois do outro) e ao nome de alguém da casa (olham, um aponta) é nova, mas é o mesmo laço do Arrepio (vem, lê, responde). O eco que se levanta e
+  anda até o canto é um `ecoWalker` com um caminho fixo. A tampa: casa de pontos + argola, julgada em «Tentar abrir» (recusa: só o giz da tampa sai, o
+  escuro curto; nada da cidade volta). O nome e as famílias num módulo, `src/scene/cidadeNomes.js` (o verificador o lê).
+- **Desempenho (proposta; a arte é do cenógrafo):** os 12 de perto como os ecos de hoje (250 pontos, `limbs` nos braços), só animados com o
+  jogador a menos de ~14 m; **os 23 de longe** num único `Points` (40 a 60 pontos cada, uma pose parada ou de duas chaves, o balanço no shader, sem
+  laço por eco no CPU) e as janelas acesas como quads emissivos; o sumiço é o fade de um ponto do buffer. A praça acorda inteira só quando o jogador
+  está nela ou no balcão (`Room.views` da laje da s6 e do balcão da s9); a rua e o cais dormem até ele chegar perto (§227). Medir com `?vitrine=cidade`
+  antes da sala.
+- **Cenógrafo:** a cidade (C4.5): casas com abertura no teto, paredes claras de escrever, a mesa da família no meio de cada casa; os nomes nos tampos
+  **grandes e legíveis** (pontos de 6 cm, a grade visível); as crianças menores que os mais velhos; a cadeira vazia de H3 e o nome raspado; o canto
+  escondido que da praça **não se vê** (o pé dos terraços o tapa); a tampa baixa. A mesa de lance vazia na luz do furo. **Gema não é cristal** (B12).
+- **Narrador:** a legenda e o subtítulo (abstratos), os 4 pensamentos (C4.5), as legendas das histórias do Contador; p37 e p38 estão escritas.
+- **Sonoplasta:** o sino (a badalada única da placa; as muitas do Contador), o murmúrio dos ecos, a água do canal e a queda no cais.
+
+### 10.9 A ficha da régua (a gema 3)
+- **Tipo:** segredo de gema (a 3ª do capítulo; num respiro).
+- **A ideia (I = 2):** o nome é o corpo, e a criança herda o que os dois têm; quem foi chamado perdeu o nome (o VOCÊ não leva nomes) e o nome volta
+  pela família; o uso novo da conversa pelo giz: perguntar quem falta.
+- **Obviedade (O = 2):** (a) papel: não (os nomes só aparecem perguntando); (b) peças como parecem: em parte; (c) regra escrita: não; (d) «qual
+  combinação?»: não.
+- **Interação (M = 1)** (a conversa e a tampa) · **Informação (Inf = 2)** (os nomes só perguntando; o lugar só quando o mais velho vai).
+- **A sorte (L1):** p1 = 1 em 1.533; T ideal ~38 min (5,4 ×); o elo mais fraco, minutos (a regra errada, testada de graça).
+- **L2:** o eco só faz o gesto (o braço, aponta, abaixa, vai); a tampa, sim ou não. **L3:** a tampa recusa e apaga o giz dela.
+- **T pensar:** ~7 min · **nota 10** (I 2 · O 2 · M 1 · Inf 2 · F 3) → **faixa 3**.
+
+### 10.10 O bloco SALA
+<!-- SALA:c4osqueficaram -->
+```json
+{
+  "sala": "Os Que Ficaram",
+  "planta": {"nivel": -92, "teto": -70, "nota": "o chão da praça e da rua (-92) é y 0; o cais fica 6 m abaixo"},
+  "caixa": {"X0": -9.5, "X1": 9.5, "Z0": -76, "Z1": 0},
+  "mundo": {"origem": [32.5, 50.0], "nota": "x do mundo = 32,5 + x; y do mundo = 50 + z (planta_cap4.py: a sala 10 em x 23 a 42, y -26 a 50; a praça CID_PRACA, a rua CID_RUA, o cais CID_CAIS)", "entrada": {"parede": "N", "x": 1.5, "y": 20.0, "de": "o balcão da s9 (a -72), 20 m acima da praça"}, "saida": {"parede": "E", "z": -62.0, "para": "a s11 (a -92): sem trava"}},
+  "partes": {
+    "praca": {"rect": [-9.5, -76.0, 9.5, -44.0], "chao": 0.0, "teto": 22.0},
+    "rua": {"rect": [-2.5, -44.0, 7.5, -10.0], "chao": 0.0, "teto": 12.0},
+    "cais": {"rect": [-2.5, -10.0, 7.5, 0.0], "chao": -6.0, "teto": 8.0}
+  },
+  "escada": {"faixa": [-9.5, -76.0, 3.5, -70.0], "topo": [1.5, -76.0], "pe": [-1.0, -69.5], "o_que_e": "a escada das fachadas: terraços colados à parede norte, em lances que voltam, do balcão (+20) ao chão da praça; o atalho de volta à 1ª metade"},
+  "furo": {"p": [-6.5, -67.5], "o_que_e": "o 3º furo da face 6 (F, em (26; -17,5) do mundo): a mancha fria cai no tampo da mesa de lance"},
+  "mesa_lance": {"p": [-6.5, -67.5], "tamanho": [2.4, 1.6], "altura": 0.9, "o_que_e": "a mesa de lance vazia, embaixo do furo: não é puzzle; dois ecos de pé em volta olham para cima"},
+  "canal": [[-9.5, -64.0], [-0.5, -64.0], [-0.5, -10.0]],
+  "arco_rio": {"z": -64.0, "o_que_e": "o arco do rio na parede oeste da praça: o canal entra por ele (dele se vê o fundo do abismo da s5)"},
+  "sino": {"p": [5.5, -57.0], "mudo": true, "o_que_e": "o sino grande numa armação de pedra, sem badalo na 1ª visita"},
+  "placa_parede": {"p": [9.45, 1.6, -55.0], "o_que_e": "a placa de pressão na parede leste, redonda e grande, ligada ao sino (o dado de Peso arremessado: uma badalada)"},
+  "contador": {"p": [9.45, 2.2, -50.5], "o_que_e": "o Contador, desenho de giz no muro claro da casa virada para a praça; a 4,5 m da placa (ele anda pela parede até ela)"},
+  "lema": {"muro": [[-9.5, -47.5], [-4.0, -47.5]], "altura": 3.2, "frase": ["dizer", "igual", "fazer"], "beco": [-9.5, -47.2, -4.0, -44.0], "p37": [-9.0, -45.0], "o_que_e": "o muro solto do lema, virado para o norte; o beco atrás dele se entra pela ponta leste e acaba num canto morto: a p37"},
+  "casas": {
+    "H1": {"rect": [-9.5, -61.0, -5.0, -55.0], "porta": [-5.0, -58.0], "mesa": [-7.5, -58.0], "parede": [-5.15, 1.5, -56.3], "ecos": ["P1", "Q1", "C1"], "p38": [-7.5, -58.0]},
+    "H2": {"rect": [-9.5, -54.0, -5.0, -48.5], "porta": [-5.0, -51.0], "mesa": [-7.5, -51.2], "parede": [-5.15, 1.5, -49.4], "ecos": ["P2", "Q2", "C2"]},
+    "H3": {"rect": [4.0, -74.0, 9.5, -67.5], "porta": [4.0, -71.5], "mesa": [7.0, -70.8], "parede": [4.15, 1.5, -69.0], "ecos": ["P3", "Q3"], "vazia": "C3", "fundos": [8.5, -74.0], "ele": true}
+  },
+  "nomes": {"P1": [0, 1, 3, 4, 7], "Q1": [1, 2, 4, 5, 7], "C1": [1, 4, 7], "P2": [2, 3, 4, 5, 6, 8], "Q2": [0, 2, 4, 6, 7, 8], "C2": [2, 4, 6, 8], "P3": [0, 1, 2, 4, 6, 7], "Q3": [0, 2, 3, 5, 6, 7], "C3": [0, 2, 6, 7]},
+  "familias": {
+    "H1": {"velhos": ["P1", "Q1"], "crianca": "C1"},
+    "H2": {"velhos": ["P2", "Q2"], "crianca": "C2"},
+    "H3": {"velhos": ["P3", "Q3"], "crianca": "C3", "falta": true}
+  },
+  "conversa": {
+    "pergunta": "nome",
+    "o_que_e": "a conversa pelo giz do cap. 3, por casa: escrita uma coisa na casa de pontos da parede da família (e o giz parado ~1,4 s), os ecos da casa leem só os PONTOS. NOME: cada um, um por vez, ergue o braço (os pontos acendem) e escreve o próprio nome em pontos de luz na casa ao lado. O nome de quem está à mesa: os outros olham para ele, um aponta. O nome de quem falta à mesa: o mais velho de quem_vai se levanta e anda até o canto escondido, e fica lá de joelhos olhando a tampa. Outra coisa: abaixam a cabeça"
+  },
+  "esconderijo": {"rect": [4.0, -76.0, 9.5, -74.0], "coberto": true, "entrada": "a porta baixa dos fundos de H3", "quem_vai": "P3", "tampa": {"p": [9.45, 0.6, -75.0], "argola": true, "casas": 2, "o_que_e": "a tampa baixa na rocha, com duas casas de pontos lado a lado na altura de uma criança: abre («Tentar abrir») com o nome de um dos mais velhos de H3 ao lado do nome da criança, em qualquer ordem (amar é escrever o padrão do outro ao lado do seu); errado: o escuro curto e só o giz da tampa sai"}, "gema": "cidade"},
+  "elevador": {"rect": [2.25, -16.25, 5.75, -12.75], "porta": "W", "o_que_e": "o poço ELEV da planta: a cabine para a Biblioteca (o 2º cruzamento da divisa)"},
+  "volta_altar": {"p": [-2.5, -33.0], "o_que_e": "a porta da s17 na parede oeste da rua, com uma ponte sobre o canal"},
+  "portao_cap5": {"p": [2.5, 0.0], "argola": false, "o_que_e": "o portão do capítulo 5 na parede sul do cais (SAIDA_45), fechado; a água passa por baixo para o escuro"},
+  "ecos": {"total": 35, "perto": 12, "casas": 8, "praca": 4, "longe": 23, "somem": "só os de longe e os 4 da praça, nunca os 8 das três casas"},
+  "custo": {"ponto": 1.5, "parar": 1.4, "eco": 4, "apagar": 2, "tentar": 5, "recusa": 6, "pensar_gema": 7}
+}
+```
 
 
 ---

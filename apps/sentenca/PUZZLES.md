@@ -2376,6 +2376,58 @@ num dos três pratos.
 - **A volta (no jogo):** com a porta aberta, as trancas que a Casa repõe ficam **recolhidas** ao longo da parede, ao norte do vão (não barram a
   passagem); continuam casas de pedra, e o segredo sai igual.
 
+### Sala 70 (cap. 4, s9) — A Pedra Mais Velha — a pedra de origem, só língua · faixa 3 · **PROJETO** (nada no jogo; `tools/verify_c4_pedramaisvelha.mjs`; `docs/cap4/puzzles.md` §9; o segredo em §9.12)
+- **A sala:** entra-se pelo leste, num patamar alto. No caminho, a luz fria do furo cai no chão; depois, o **arco sozinho** e, num estrado, a **pedra
+  mais velha** com a pergunta «**ALGUÉM ACENDER CASA ?**», acesa por um **braseiro fechado** que já arde quando se chega. Na parede sul, a **porta do
+  balcão** (a argola), com a lei na verga, «**DIZER IGUAL FAZER CONFIRMADO**», e no batente quatro **registros**: «VOCÊ ACENDER BRASEIRO», «NINGUÉM
+  TROCAR PORTA», «VOCÊ PEGAR PEDRA», «VOCÊ TROCAR BRASEIRO» (TROCAR é o glifo da face, «em vez de» no caderno). As palavras da pedra (menos a
+  PERGUNTA) e as dos registros trocam pela face **EM VEZ DE** (pelas lousas-painel da pedra e da porta), cada família com ela mesma.
+- **O julgamento:** «Tentar abrir» a porta. A Casa só responde à pergunta pegando um VOCÊ, e só lê a pergunta com o braseiro aceso; e os registros
+  têm de dizer o que **é**, na hora: o braseiro ardia antes de você chegar (ALGUÉM o acende, não VOCÊ); nada ali se pega (PEGAR: NINGUÉM); o fogo do
+  braseiro está no lugar (TROCAR BRASEIRO: NINGUÉM); a pedra e a porta estão trocadas por VOCÊ se as palavras delas não são mais as talhadas.
+  Errado: o escuro, as palavras voltam ao talhado, o jogador ao patamar.
+- **Solução:**
+  1. Do começo só «NINGUÉM TROCAR PORTA» é verdade.
+  2. Com a face **EM VEZ DE**, toque o **ALGUÉM** da pedra, vá à porta e toque o **VOCÊ** de «VOCÊ ACENDER BRASEIRO»: a pedra diz «**VOCÊ ACENDER CASA
+     ?**»; o registro, «ALGUÉM ACENDER BRASEIRO».
+  3. Troque o **NINGUÉM** de «NINGUÉM TROCAR PORTA» pelo **VOCÊ** de «VOCÊ PEGAR PEDRA»: «VOCÊ TROCAR PORTA» e «NINGUÉM PEGAR PEDRA».
+  4. Troque a **PEDRA** de «NINGUÉM PEGAR PEDRA» pelo **BRASEIRO** de «VOCÊ TROCAR BRASEIRO»: «NINGUÉM PEGAR BRASEIRO» e «VOCÊ TROCAR PEDRA».
+  5. **Tente abrir:** a porta sobe e fica; o balcão se abre sobre a cidade («Quase a minha linha.»). As palavras ficam como estão (a Casa respondeu).
+  (3 trocas, em qualquer ordem; a leitura certa: «ALGUÉM ACENDER BRASEIRO · VOCÊ TROCAR PORTA · NINGUÉM PEGAR BRASEIRO · VOCÊ TROCAR PEDRA».)
+- **A ideia:** a troca é ela mesma um fato que as frases contam (tocar a pedra faz «VOCÊ TROCAR PEDRA»; tocar a porta derruba «NINGUÉM TROCAR PORTA»,
+  a única verdade do começo); a peça é você (VOCÊ é verdade onde você fez); e o VOCÊ que se pode perder é o da mentira: a linha 4, «TROCAR ALGUÉM
+  VOCÊ», feita com as mãos. Sobram três VOCÊ para dois lugares de VOCÊ: o terceiro só cabe na pergunta.
+- **Custo de chutar:** uma leitura aceita em 1.554; o testador que não lê ~5,1 h (21 vezes o pensar, ~15 min). Quem já fez a ideia da pedra e do
+  braseiro e chuta o resto tem 9 leituras (~4 min: o elo mais fraco).
+- **Palavras:** exige VOCÊ, ALGUÉM, NINGUÉM, ACENDER, TROCAR, PEGAR, BRASEIRO, PEDRA, PORTA, CASA, DIZER, IGUAL, FAZER e CONFIRMADO (caps. 1 a 3).
+  As frases são propostas (o narrador revisa).
+- **O segredo (a lei perdida e a p36):** quando a Casa responde, o entulho atrás da pedra cai: um vão escuro até um nicho com uma lâmpada fechada,
+  apagada. Com a face **EM VEZ DE**, troque o fogo do **braseiro** com a **lâmpada**: a pergunta apaga e, no nicho, aparecem «**JULGAR IGUAL LANÇAR
+  CONFIRMADO**», o desenho de um risco que sobe e um dado, e a folha **p36**. (A mesma troca devolve a luz à pergunta; a porta, aberta, não fecha.)
+
+### Sala 71 (cap. 4, s10) — Os Que Ficaram — respiro 2, a cidade dos ecos; a gema 3 (eco e giz) · **PROJETO** (nada no jogo; `tools/verify_c4_osqueficaram.mjs`; `docs/cap4/puzzles.md` §10)
+- **A cidade:** desce-se do balcão pela escada das fachadas até a praça: a **mesa de lance** vazia na luz do 3º furo, o **sino mudo**, a **placa
+  de pressão** na parede leste, o **Contador** no muro, o muro do **lema** (no beco atrás dele, a **p37**), o canal, e a rua do canal até o
+  **elevador** para a Biblioteca e o cais, onde fica o **portão do capítulo 5**. **Sem trava:** a saída para a s11 é a porta da parede leste da praça.
+- **A gema 3 («o nome que falta»):** três casas abertas na praça, cada uma com a mesa da família, os nomes da família no tampo (padrões de pontos)
+  e, na parede da família, uma casa de pontos para escrever a giz (os ecos leem só os pontos e respondem em pontos de luz, como em Arrepio). Escrito
+  **NOME**, cada eco da casa ergue o braço e escreve o próprio nome; o nome de quem está à mesa, os outros olham para ele; o nome de quem **falta**,
+  o mais velho se levanta e vai até lá.
+- **Solução** (a grade: 0 1 2 em cima, 3 4 5 no meio, 6 7 8 embaixo):
+  1. Na casa H1 (oeste, a primeira depois da escada; a **p38** embaixo da mesa), escreva **NOME**: os mais velhos são ●●· / ●●· / ·●· e ·●● / ·●● /
+     ·●·; a criança, ·●· / ·●· / ·●·: **os pontos que os dois têm em comum**.
+  2. Em H2 (oeste, ao sul de H1), o mesmo: ··● / ●●● / ●·● e ●·● / ·●· / ●●●; a criança ··● / ·●· / ●·●.
+  3. Em H3 (nordeste), a cadeira vazia, o nome raspado no tampo e **ELE** com a mão apontando para ela. NOME: os mais velhos são ●●● / ·●· / ●●· e
+     ●·● / ●·● / ●●·. O nome que falta: **●·● / ··· / ●●·** (os pontos 0, 2, 6 e 7).
+  4. Escreva esse nome na parede de H3: o mais velho ●●● / ·●· / ●●· se levanta, sai pela porta baixa dos fundos e vai até o canto escondido atrás
+     da casa. Siga.
+  5. Na tampa baixa da rocha, escreva lado a lado o nome dele e o da criança (em qualquer ordem; o do outro mais velho também serve) e **tente
+     abrir**: a gema 3. (Errado: o escuro curto, só o giz da tampa sai.)
+- **A ideia:** o nome de um Contável é o corpo dele, e a criança herda o que os dois têm; quem foi chamado perdeu o nome, e o nome volta pela
+  família. A pergunta não é «quem é você», é «quem falta».
+- **Custo de chutar:** 1 em 1.533 (um padrão numa parede); quem não lê, ~38 min escrevendo padrões (5,4 vezes o pensar, ~7 min).
+- **Palavras:** exige NOME (cap. 2) e os pontos; mostra ELE (o achado), o lema e os números do Contador.
+
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
 | # | Quando | Glifo | Resposta certa (as outras opções) |
