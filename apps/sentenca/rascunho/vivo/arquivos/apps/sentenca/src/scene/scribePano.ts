@@ -1185,10 +1185,14 @@ export class Pano {
             q = k;
           }
         }
-      if (q < 0 || (this.onde.press < 1e8 && cx[q + 1] < this.onde.muro)) continue;
+      if (q < 0) continue;
+      // (encostado num muro, abaixo da borda dele a regra não vale; em rampa pela altura da própria manga: decidida pelo pedaço de saia mais perto,
+      // que mudava, ela batia na manga a cada quarto de segundo)
+      const g = this.onde.press < 1e8 ? lim((py - this.onde.muro) / 0.1, 0, 1) : 1;
+      if (g === 0) continue;
       const h = (px - cx[q]) * B.n[q] + (py - cx[q + 1]) * B.n[q + 1] + (pz - cx[q + 2]) * B.n[q + 2];
       if (h < folga) {
-        const f = folga - h;
+        const f = (folga - h) * g;
         x[i] += B.n[q] * f;
         x[i + 1] += B.n[q + 1] * f;
         x[i + 2] += B.n[q + 2] * f;

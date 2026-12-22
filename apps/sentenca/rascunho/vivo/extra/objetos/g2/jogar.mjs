@@ -15,7 +15,7 @@ if (so.includes('m')) {
   const s = () => ev(() => window.__c2contrapeso()); const f = (s) => JSON.stringify({ pier: s.pier, elev: s.elev, lajeB: s.lajeB, igual: s.igual, placa: s.plate, aberta: s.opened, resolvida: s.solved });
   await face(2); await olha(i, 6.6, 0, -6.5, 8.2, 0.15, -6.5); await put(); await ate(s, (q) => q.pier > -0.01); await recolhe(); console.log('MOINHO 1-2', f(await s()));
   await olha(i, 12, 0, -2.75, 13.9, 0, -2.4); await put(); await ate(s, (q) => q.elev < -2.39); await recolhe(); console.log('MOINHO 3-4', f(await s()));
-  await olha(i, 12.9, -2.4, -1.8, 11.2, -2.4, -0.3); await put(); await ate(s, (q) => q.elev >= -1.45); await recolhe(); let q = await s(); console.log('MOINHO 7 parou em', q.elev);
+  await olha(i, 12.9, -2.4, -1.8, 11.2, -2.4, -0.3); await put(); await ate(s, (q) => q.elev >= -1.8); await recolhe(); let q = await s(); console.log('MOINHO 7 parou em', q.elev);
   await olha(i, 14.15, q.elev, -3, 16.4, -0.21, -3); await put(); await w(2500); console.log('MOINHO 8', f(await s())); await recolhe();
   await poe(i, 13.4, q.elev, -2.4, 0, -1.4); await put(); await ate(s, (q) => q.elev < -2.39); await recolhe();
   await olha(i, 12.9, -2.4, -1.8, 11.2, -2.4, -0.3); await put(); await ate(s, (q) => q.elev > -0.01);
@@ -29,7 +29,7 @@ if (so.includes('d')) {
   for (const [t, [x, z]] of [[0, [1.4, -14]], [2, [7.4, -14]], [6, [1.4, -8]]]) { // arremessos de verdade, do lado do poste do meio
     let ok = false; for (const dp of [0.1, 0.16, 0.04, 0.22]) { await mao(); const X = t === 2 ? 5.2 : 3.6, Z = t === 6 ? -10 : -12; await poe(i, X, F, Z, Math.atan2(-(x - X), -(z + 0.16 - Z)), Math.atan2(2.55 - 1.6, Math.hypot(x - X, z - Z)) + dp); await ev(() => window.__mdd.act()); await w(1500); ok = await ev((t) => window.__c7().lit[t], t); if (ok) break; } if (!ok) { await ev((t) => window.__c7light(t), t); } console.log('  tocha', t, ok ? 'acesa no arremesso' : 'acesa pelo gancho de teste'); }
   await ev(() => window.__c7light(8)); await mao(); await s('2-3 tochas');
-  await face(2); await poe(i, 8.9, F, -6.3, 0, -0.44); await put(); await w(8000); await s('4 vigas'); await recolhe();
+  await mao(); await face(2); await poe(i, 8.9, F, -6.3, 0, -0.44); await put(); await w(3000); console.log('   dado', JSON.stringify(await ev(() => { const s = window.__mdd.state(); return [s.dieState, s.face, s.diePos]; }))); await w(7000); await s('4 vigas'); await recolhe();
   await face(3); await poe(i, 4.4, F, -4, 0, -0.32); await put(); await w(6000); await s('5 braseiro'); await recolhe();
   await poe(i, -1.6, F, -11, Math.PI / 2, -0.15); await w(2500); await page.keyboard.press('e'); await w(5000); await s('6 gema');
 }

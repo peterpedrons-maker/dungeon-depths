@@ -366,6 +366,7 @@ class Oficio extends Passou {
     this.solidoEm(P, a - 0.07, a + 0.07, 0, y, d0, dp);
     this.solidoEm(P, a - 0.18, a + 0.18, 0, 0.14, d1 - 0.18, d1 + 0.18);
     this.solidoEm(P, a - 0.06, a + 0.06, 0, y + 0.1, d1 - 0.06, d1 + 0.06);
+    this.solidoEm(P, a - 0.04, a + 0.04, y - 0.05, y + 0.06, 0, d1 + 0.16, false); // (o varão: o dado bate nele; quem anda passa por baixo)
     this.kit.contact(pe.x, pe.z, 0.7, 0.7, this.y0);
   }
   // A ESCORA: o pau grosso do chão até uma parede, com a sapata e a cunha

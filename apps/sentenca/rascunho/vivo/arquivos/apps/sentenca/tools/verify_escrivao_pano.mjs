@@ -286,6 +286,8 @@ export const PARADAS = {
   sentado: SENTADO, 'sentado, mão estendida': { ...SENTADO, holdAt: [-0.2, 1.22, 0.7], palma: 1, open: 0.25 }, 'sentado, olha o dado': { ...SENTADO, holdAt: [-0.14, 1.24, 0.5], restAt: [0.05, 1.5, 0.52], palma: 1, headPitch: 0.42, headYaw: -0.12 },
   'debruçado na mesa': { lean: 1, rest: 1, press: 0.2, ledgeY: 0.75, write: 1, writeAt: [-0.08, 0.86, 0.62], headPitch: 0.25 }, 'no parapeito': POCO, 'no parapeito, com o dado': { ...POCO, hold: 1, holdAt: [-0.5, 1.4, 1.25], grip: 1 },
   'escreve na parede': { lean: 0.08, headPitch: 0.1, write: 1, writeAt: [-0.1, 1.5, 0.42] }, 'escreve no alto': { lean: 0.08, headPitch: -0.1, write: 1, writeAt: [0.1, 1.68, 0.42] }, 'deixa o giz': { lean: 0.35, reach: 1, headPitch: 0.2 },
+  // (`antes`: três segundos noutra pose, e mais quatro para o pano assentar)
+  'endireitou-se da mesa': { lean: 0, press: 0.2, antes: { lean: 1, rest: 1, press: 0.2, ledgeY: 0.75, write: 1, writeAt: [-0.08, 0.86, 0.62], headPitch: 0.25 } }, 'levantou do banco': { antes: SENTADO },
 };
 export async function tremor(m, { fps = [30, 60, 144], poses = Object.keys(PARADAS), dura = 3 } = {}) {
   const R = [];
@@ -294,8 +296,9 @@ export async function tremor(m, { fps = [30, 60, 144], poses = Object.keys(PARAD
     let mesh = null; sc.group.traverse((o) => { if (o.isSkinnedMesh && o.name !== 'Chave') mesh ??= o; }); const geo = mesh.geometry, N = geo.attributes.position.count, V = new mesh.position.constructor();
     const S = { x: 0, y: 0, z: 0, yaw: 0, pose: {} }; const X = [0, 1, 2].map(() => new Float32Array(N * 3)); const Q = [0, 1, 2].map(() => TREME.map(() => new Int8Array(W * H)));
     const ida = new Float64Array(N), anda = new Float64Array(N), troca = TREME.map(() => new Uint16Array(W * H)); let PT = null, na = 0; const nomeDe = new Map();
-    for (let i = 1; i <= Math.round((3 + dura) * f); i++) {
-      const t = i / f; S.pose = { ...P0 }; if (P0.sit) senta(S, t / 1.5); sc.group.position.set(S.x, S.y, S.z); sc.animate(1 / f, t, S.pose); if (t <= 3) continue;
+    const { antes, ...P1 } = P0, ini = antes ? 7 : 3;
+    for (let i = 1; i <= Math.round((ini + dura) * f); i++) {
+      const t = i / f; S.pose = { ...(antes && t < 3 ? antes : P1) }; if ((antes ?? P1).sit) { const u = antes ? (t < 3 ? t / 1.5 : 1 - (t - 3) / 1.4) : t / 1.5; if (u > 0) senta(S, u); else { S.y = 0; S.pose.sit = 0; } } sc.group.position.set(S.x, S.y, S.z); sc.animate(1 / f, t, S.pose); if (t <= ini) continue;
       sc.group.updateMatrixWorld(true); mesh.skeleton.update(); const x = X[na % 3]; for (let k = 0; k < N; k++) { mesh.getVertexPosition(k, V).applyMatrix4(mesh.matrixWorld); x[k * 3] = V.x; x[k * 3 + 1] = V.y; x[k * 3 + 2] = V.z; }
       if (!PT) { geo.userData.x0 = Array.from({ length: N }, (_, k) => x[k * 3]); geo.userData.z0 = Array.from({ length: N }, (_, k) => x[k * 3 + 2] - S.z); PT = pecas(geo, mesh.skeleton.bones.map((b) => b.name)); for (const [k, tr] of Object.entries(PT)) for (const q of tr) for (const v of q) nomeDe.set(v, k); }
       // (a imagem só a 60: a conta é por quadro)

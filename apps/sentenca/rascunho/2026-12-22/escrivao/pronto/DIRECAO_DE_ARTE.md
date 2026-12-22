@@ -410,6 +410,12 @@ eco, figura ou objeto do cenário tem dois quadrados acesos lado a lado.
     por CIMA do braço, e um ponto que escorregou para baixo dele volta para o lado dele. A prova é `node tools/verify_escrivao_pano.mjs --tudo`, que passa
     por todos os movimentos das cenas a 30, 60 e 144 e conta, na imagem, onde uma peça de dentro aparece na frente da de fora (limite: 5 em 10
     mil pontos; dentro da pedra, zero).
+  - **Parado, o pano para (22/12, o Pedro viu a roupa tremer com ele sentado e apoiado):** eram regras puxando o mesmo ponto para lados opostos, sem
+    fim (a gola para baixo e o braço para cima, na capa; a coxa e o banco, na saia). Por isso: uma regra só TIRA movimento, nunca vira impulso;
+    o ponto que inverte o sentido anda meio passo, até achar o meio; a gola não puxa para dentro de um braço erguido; sentado, a parte de trás
+    da saia fica embaixo dele e não desliza na pedra; com ele quieto, a capa agarra no ombro (em movimento, cai como antes). A prova é o tremor
+    do mesmo verificador (`--tremor`: onze poses paradas): a ida e volta de quadro a quadro, o quanto cada ponto anda com ele quieto (de pé, uns
+    20 mm/s; a capa que escorregava do ombro e voltava, 740) e os pontos da tela que trocam de peça. Pose nova dele entra em `PARADAS`.
 
 **Os ecos mudos.** Um vulto do tamanho de uma pessoa feito de **120 a 250 pontos de um pixel** (como a poeira, `DESIGN.md` §100), mais densos na
 borda (a silhueta é o que lê) e quase vazios no meio. Cor: um **branco-palha frio**, a cor da poeira num feixe, que no azul-escuro do cap. 3 lê como

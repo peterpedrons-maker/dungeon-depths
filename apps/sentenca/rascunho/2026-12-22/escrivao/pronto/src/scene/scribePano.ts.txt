@@ -162,6 +162,9 @@ class Folha {
   // (`presa`, 0..1 por ponto, vezes `quanto`: o pano em que ele se senta; vai pelo caminho do banco, sem cair nem balançar)
   presa?: Float64Array;
   quanto = 0;
+  // o pano que AGARRA no corpo (a capa, no ombro e no braço): sem isto ela escorregava do cotovelo e voltava, sem parar, com ele quieto
+  // (só com ele quieto: 0 com ele em movimento)
+  agarra = 0;
   cai(h: number, mem: number, memY: number, freio: number, ax: number, az: number, firme = 0) {
     const { x, p, v, k, k0, kN } = this;
     const presa = this.quanto > 0 ? this.presa : undefined;
@@ -275,6 +278,21 @@ class Folha {
       if (q >= r * r || q < 1e-12) continue;
       let f = r / Math.sqrt(q) - 1;
       if (modo === 2 && this.presa) f *= 1 - this.presa[i / 3] * this.quanto; // (o pano em que ele se senta está embaixo da coxa)
+      if (this.agarra > 0) {
+        // o que ele escorregou de lado neste passo; menos de um milímetro, o pano fica onde está (acima disso, solta)
+        const { p } = this;
+        let tx = px - p[i];
+        let ty = py - p[i + 1];
+        let tz = pz - p[i + 2];
+        const e = (tx * dx + ty * dy + tz * dz) / q;
+        tx -= dx * e;
+        ty -= dy * e;
+        tz -= dz * e;
+        const g = this.agarra * lim(1.6 - Math.sqrt(tx * tx + ty * ty + tz * tz) / 0.001, 0, 1);
+        x[i] -= tx * g;
+        x[i + 1] -= ty * g;
+        x[i + 2] -= tz * g;
+      }
       x[i] += dx * f;
       x[i + 1] += dy * f;
       x[i + 2] += dz * f;
@@ -317,11 +335,12 @@ class Folha {
   fecha(h: number, corre: number) {
     const { x, p, v, u, g } = this;
     const ih = 1 / h;
+    const volta = 1.06 + 0.06 * lim((corre - 0.08) / 0.1, 0, 1);
     for (let i = this.presas * this.N * 3; i < x.length; i += 3) {
       const sx = x[i] - p[i];
       const sy = x[i + 1] - p[i + 1];
       const sz = x[i + 2] - p[i + 2];
-      const w = (g[i / 3] = sx * u[i] + sy * u[i + 1] + sz * u[i + 2] < 0 ? Math.max(0.04, g[i / 3] * 0.5) : Math.min(1, g[i / 3] * 1.12));
+      const w = (g[i / 3] = sx * u[i] + sy * u[i + 1] + sz * u[i + 2] < 0 ? Math.max(0.04, g[i / 3] * 0.5) : Math.min(1, g[i / 3] * volta));
       x[i] = p[i] + (u[i] = sx * w);
       x[i + 1] = p[i + 1] + (u[i + 1] = sy * w);
       x[i + 2] = p[i + 2] + (u[i + 2] = sz * w);
@@ -381,7 +400,7 @@ class Folha {
         if (this.quanto > 0) {
           // (sentado, dobrada em cima do banco, a direção de cada ponto muda com calma: as camadas e a pedra se guiam por ela, e ela por eles; numa
           // dobra fechada ela virava de lado a cada passo, e a barra do casaco ia junto)
-          const c1 = 0.88 * this.quanto;
+          const c1 = 0.92 * this.quanto;
           nx += (n[c] - nx) * c1;
           ny += (n[c + 1] - ny) * c1;
           nz += (n[c + 2] - nz) * c1;
@@ -1107,7 +1126,13 @@ export class Pano {
           x[i + 1] += Q0.y;
           x[i] += Q0.z * bs;
           x[i + 2] += Q0.z * bc;
-          if (Q0.y > Q0.z) this.atrito(F, i);
+          if (Q0.y > Q0.z) {
+            this.atrito(F, i);
+            // (sentado em cima dele, o pano não desliza na pedra: só se acomoda)
+            const q = F === this.A ? 0.9 * F.quanto : 0;
+            x[i] += (F.p[i] - x[i]) * q;
+            x[i + 2] += (F.p[i + 2] - x[i + 2]) * q;
+          }
         }
       }
       if (press < 1e8 && x[i + 1] < this.onde.muro) {
@@ -1160,10 +1185,14 @@ export class Pano {
             q = k;
           }
         }
-      if (q < 0 || (this.onde.press < 1e8 && cx[q + 1] < this.onde.muro)) continue;
+      if (q < 0) continue;
+      // (encostado num muro, abaixo da borda dele a regra não vale; em rampa pela altura da própria manga: decidida pelo pedaço de saia mais perto,
+      // que mudava, ela batia na manga a cada quarto de segundo)
+      const g = this.onde.press < 1e8 ? lim((py - this.onde.muro) / 0.1, 0, 1) : 1;
+      if (g === 0) continue;
       const h = (px - cx[q]) * B.n[q] + (py - cx[q + 1]) * B.n[q + 1] + (pz - cx[q + 2]) * B.n[q + 2];
       if (h < folga) {
-        const f = folga - h;
+        const f = (folga - h) * g;
         x[i] += B.n[q] * f;
         x[i + 1] += B.n[q + 1] * f;
         x[i + 2] += B.n[q + 2] * f;
@@ -1211,7 +1240,7 @@ export class Pano {
       this.sobra = n < 24 ? Math.max(0, this.sobra + dt - n * PASSO) : 0;
       for (const f of this.folhas) f.adianta();
     }
-    this.escreve(c, is, nasceu ? 1 : 1 - Math.exp(-14 * dt));
+    this.escreve(c, is, nasceu ? 1 : 1 - Math.exp(-6 * dt), nasceu ? 1 : 1 - Math.exp((3 * this.colo - 6) * dt));
   }
   private sobra = 0;
   private conta = 0;
@@ -1229,6 +1258,7 @@ export class Pano {
     let corre = 0;
     if (durou > 0) for (const o of this.todos) corre = Math.max(corre, o.anda1());
     corre = durou > 0 ? (1.5 * corre) / durou : 6;
+    C.agarra = 0.9 * lim((0.3 - corre) / 0.2, 0, 1);
     for (let s = 1; s <= n; s++) {
       const k = durou > 0 ? lim((s * h - sobra) / durou, 0, 1) : 1;
       for (const o of this.todos) o.anda(k);
@@ -1395,6 +1425,23 @@ export class Pano {
   }
   // embaixo da gola a capa não passa do avesso dela (quem levanta com o braço é a beira)
   private avesso: Float32Array;
+  // 0 = encostado num braço erguido; 1 = a 5 cm dele ou mais, ou o braço pende
+  private longeDoBraco(x: Float64Array, i: number) {
+    let g = 1;
+    for (let l = 0; l < 2; l++) {
+      const { a, b, ra, rb } = this.bracoO[l];
+      const ux = b[0] - a[0];
+      const uy = b[1] - a[1];
+      const uz = b[2] - a[2];
+      const L = Math.sqrt(ux * ux + uy * uy + uz * uz) || 1e-9;
+      const erguido = lim((uy / L + 0.9) / 0.3, 0, 1);
+      if (erguido === 0) continue;
+      const u = lim(((x[i] - a[0]) * ux + (x[i + 1] - a[1]) * uy + (x[i + 2] - a[2]) * uz) / (L * L), 0, 1);
+      const d = Math.hypot(x[i] - a[0] - ux * u, x[i + 1] - a[1] - uy * u, x[i + 2] - a[2] - uz * u) - ra - (rb - ra) * u - 0.045;
+      g = Math.min(g, 1 - erguido * (1 - lim(d / 0.05, 0, 1)));
+    }
+    return g;
+  }
   private colarinho() {
     const { x } = this.C;
     for (let i = 48; i < 192; i += 3) {
@@ -1403,7 +1450,9 @@ export class Pano {
       const d = Math.hypot(_a.x, _a.z);
       if (_a.y <= y || d > 0.46) continue;
       // (sem corte: na beira da gola, ou já bem acima dela, em cima de um braço erguido, a regra vai soltando)
-      _a.y += (y - _a.y) * lim((0.46 - d) / 0.06, 0, 1) * lim((0.12 - (_a.y - y)) / 0.08, 0, 1);
+      // (e não puxa para dentro de um braço ERGUIDO o pano que está em cima dele: o braço empurrava de volta, e o ponto dava a volta no ombro sem parar)
+      const g = lim((0.46 - d) / 0.06, 0, 1) * lim((0.12 - (_a.y - y)) / 0.08, 0, 1) * this.longeDoBraco(x, i);
+      _a.y += (y - _a.y) * g;
       _a.applyMatrix4(this.mat.Spine2);
       x[i] = _a.x;
       x[i + 1] = _a.y;
@@ -1441,7 +1490,7 @@ export class Pano {
   // da folha para a malha
   private golaI = new THREE.Matrix4();
   private eixos = [new Float64Array(21), new Float64Array(21)]; // o meio de cada volta das mangas
-  private escreve(c: CorpoDoPano, is: number, manso: number) {
+  private escreve(c: CorpoDoPano, is: number, mansoM: number, mansoS: number) {
     for (let l = 0; l < 2; l++) {
       const { x } = this.S[l];
       const E = this.eixos[l].fill(0);
@@ -1460,6 +1509,7 @@ export class Pano {
     const conta = (H: Moradia) => {
       const { x, t, b, n } = H.folha;
       const { v, q, w, o } = H;
+      const manso = H.folha === this.A ? mansoS : mansoM; // (a túnica dobrada no banco, mais devagar)
       for (let i = 0; i < v.length; i++) {
         const o0 = o[i * 3];
         const o1 = o[i * 3 + 1];

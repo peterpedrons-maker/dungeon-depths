@@ -11,6 +11,7 @@ export async function abre(ir, extra = '') {
   const erros = [];
   page.on('pageerror', (e) => { erros.push(e.message); console.log('ERRO', e.message); });
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') { const t = m.text(); if (/Shader Error|VALIDATE_STATUS/.test(t)) console.log("SHADER", t.slice(0, 1200)); else if (!/GPU stall|WebGL|THREE.WebGLRenderer|Autoplay|AudioContext/.test(t)) console.log('console.' + m.type(), t.slice(0, 300)); } });
+  if (process.env.SEM) await page.route('**/rooms/cap2Props.ts*', (r) => r.fulfill({ contentType: 'application/javascript', body: 'export function propsContrapeso(){} export function propsMaquinas(){} export function propsLacuna(){}' }));
   await page.goto(`http://127.0.0.1:${process.env.PORTA ?? 5317}/?cap4=1&ir=${ir}&splash=0&titulo=0&intro=0&lang=pt${extra}`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__mdd?.state?.(), null, { timeout: 240000 });
   await page.addStyleTag({ content: '.clicktoplay{display:none!important}' });
