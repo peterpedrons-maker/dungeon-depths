@@ -5,7 +5,7 @@ const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', a
 const p = await b.newPage({ viewport: { width: 320, height: 180 } }); const er = [];
 p.on('pageerror', (e) => er.push(e.message)); p.on('response', (r) => r.status() >= 400 && er.push(r.status() + ' ' + r.url()));
 await p.goto(`http://127.0.0.1:5320/?${q}&splash=0&titulo=0&intro=0&lang=pt`);
-await p.waitForFunction(() => window.__mdd?.boot?.().ready && window.__mdd.state().room >= 0, null, { timeout: 100000 });
+await p.waitForFunction(() => window.__mdd?.state?.(), null, { timeout: 60000 }).catch(() => {}); await p.addStyleTag({ content: '.clicktoplay{display:none!important}' }); const t0 = Date.now(); let bt; while (Date.now() - t0 < 100000) { bt = await p.evaluate(() => window.__mdd?.boot?.()); if (bt?.live) break; await p.mouse.click(160, 90); await p.keyboard.press('Shift'); await p.waitForTimeout(2500); } console.log(Math.round((Date.now() - t0) / 1000) + 's', JSON.stringify(bt), er);
 await p.mouse.click(160, 90); await p.keyboard.press('Shift'); await p.waitForTimeout(8000);
 console.log(q, JSON.stringify(await p.evaluate(() => ({ sala: window.__mdd.rooms()[window.__mdd.state().room]?.n, som: window.__mdd.audio?.().state, esc: window.__mdd.music?.().esc }))), er.length ? er : 'sem erro');
 await b.close();
