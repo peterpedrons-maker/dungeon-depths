@@ -4,9 +4,8 @@
 import { rnd } from '../../scene/chalkdraw';
 import { cidade3d, type Extra } from './cidadeviva';
 import { ceu, nuvens } from './estrelaviva';
-import { costas, tubo } from './gente';
-import { DE_LADO, ERGUIDA, MEIA_ARESTA, maoViva, ondeFica, poeEm, vez } from './maoviva';
-import { dado, gz, junta } from './pecasvivas';
+import { costas, deCostas, maoDado } from './gente';
+import { dado, giro, gz, junta } from './pecasvivas';
 import { ERMO, viajante } from './tempoviva';
 import { andando, cl, de, EM_PE, figura, mistura, mix, roda, salta, suave, type Pose, type Roupa, type VBalao, type VCena, type VGrupo, type VItem } from './vivo';
 
@@ -96,87 +95,69 @@ const laje = (y: number): VItem[] => {
   for (let n = 0; n <= 56; n++) z.push([-8 + n * 2.43, y + 13.2 + (n % 2 ? 1.6 : 0)]);
   return [{ f: top, k: 0 }, { f: top, k: 0.3, t: 5 }, { p: [...top, top[0]], e: 0.8 }, { f: [[-8, y + 12], [128, y + 12], [128, y + 34], [-8, y + 34]], k: 0 }, { f: [[-8, y + 12], [128, y + 12], [128, y + 17], [-8, y + 17]], k: 0.12, t: 5 }, { p: z, fino: true }, { p: roda(60, y + 6.4, 17, 24, 3.4), t: 5 }];
 };
-// (a mão que se abre para largar, ou que chega aberta: os dedos esticam para trás, o polegar vem para a frente)
-const solta3 = (a: number[][], k: number, pol = false): number[][] => (pol ? a.map(([x, y, z], n) => [x + 0.1 * k * (n + 1), y - 0.02 * k, z + 0.09 * k * (n + 1)]) : a.map(([p, q, r, s]) => [p - 24 * k, q - 22 * k, r - 12 * k, s * (1 + k)]));
+// ── QUEM JOGA, DE COSTAS ── (§269: o corpo, o braço e a mão são um desenho só, nas mesmas medidas; o dado é o que cabe nos dedos)
+const DADO_M = giro(27, -32);
+const NA_LAJE = [79, 37]; // (onde o dado mora na mesa)
+const S_DADO = 0.0235 * 10.4 * 13.7; // (a meia aresta: a mesma na laje e na mão)
+const olham = (t: number, y: number, k: number, gira: (n: number) => { cab: number; rosto: -1 | 0 | 1 }, tt = t): VItem[] =>
+  ESPERAM.flatMap((p, n) => figura(p.x, y + 0.25 * Math.sin(tt * 1.8 + n), p.h * k, { ...EM_PE, inc: p.x < 60 ? 3 : -3, cab: gira(n).cab }, { ...p.r, rosto: gira(n).rosto, vento: sopro(tt, p.x) * 0.4 }));
+// a mão vai de onde está até o dado na laje: o pulso que põe o meio da pega em cima dele
+const pulsoEm = (alvo: number[], ang: number): number[] => {
+  const h = 10.4 * 13.7;
+  const q = maoDado([0, 0], ang, 1, h, { abre: 0 });
+  return [alvo[0] - q.meio[0], alvo[1] - q.meio[1]];
+};
+const COM = { x: 42, y: 25, R: 10.4 };
+const BAIXO = { cot: [78, 62], pulso: [82, 72], ang: 186 }; // (o braço ao lado do corpo, fora do quadro)
+const POUSA = { cot: [80, 60.5], pulso: pulsoEm(NA_LAJE, 196), ang: 196 };
+const ALTO = { cot: [80, 53], pulso: [86.5, 33.5], ang: 176 };
+const entre = (a: typeof BAIXO, b: typeof BAIXO, u: number): typeof BAIXO => ({ cot: a.cot.map((c, k) => mix(c, b.cot[k], u)), pulso: a.pulso.map((c, k) => mix(c, b.pulso[k], u)), ang: mix(a.ang, b.ang, u) });
 // 4 · alguém, de costas, estende a mão e pega o dado. Do outro lado da mesa, todos esperam
 export const pega = (t: number): VCena => {
   const c = praca(t + 80, 6.5, 3.4, { so: true, yaw: -9 });
-  const vai = suave((t - 0.8) / 1.1);
+  const vai = suave((t - 0.7) / 1.1);
+  const fecha = de(t, 1.75, 2.1);
   const sobe = suave((t - 2.25) / 1.2);
-  const Y = 34;
-  const gente = ESPERAM.flatMap((p, n) => figura(p.x, 64 + 0.25 * Math.sin(t * 1.8 + n), p.h, { ...EM_PE, inc: (p.x < 60 ? 3 : -3), cab: (p.x < 60 ? 1 : -1) * 4 * vai }, { ...p.r, rosto: 0, vento: sopro(t, p.x) * 0.4 }));
-  // o braço direito sai do ombro, passa por cima da mesa, os dedos se fecham no dado, e a mão sobe com ele
-  const fecha = de(t, 1.75, 2.15);
-  const co = [mix(74, mix(85, 80, sobe), vai), mix(66, mix(60, 50, sobe), vai)];
-  const S = 11.6;
-  const dx = mix(60.5, 66, sobe);
-  const dy = mix(36.5, 17.5, sobe);
-  // (a mão gira um pouco para cá ao subir, e o dado gira com ela)
-  const E = gz(-16 * sobe);
-  const M = junta(E, DE_LADO.m);
-  const DADO_M = junta(E, DE_LADO.d);
-  const [mx, my] = poeEm(mix(86, dx, vai), mix(62, dy, vai), S, M, DE_LADO.p);
-  const pos = { x: dx, y: dy, z: vez(M, DE_LADO.p)[2] * S, s: MEIA_ARESTA * S, m: DADO_M };
-  const D = vai > 0.02 ? [] : dado(pos.x, pos.y, pos.s, pos.m);
-  const mm = vai > 0.02 ? maoViva(mx, my, S, { m: M, dedos: solta3(DE_LADO.dedos, 1 - fecha), pol: solta3(DE_LADO.pol, 1 - fecha, true), manga: 0, longe: true, solto: pos }) : [];
-  const pul = ondeFica(mx, my, S, M, [0, -1.12, 0]);
-  const pele = vai > 0.02 ? [tubo([[co[0], co[1], 3.1], [mix(co[0], pul[0], 0.4), mix(co[1], pul[1], 0.4), 2.9], [pul[0], pul[1], 2]])] : [];
-  const pano = vai > 0.02 ? [tubo([[55, 49, 7.2], [mix(58, co[0], 0.55), mix(52, co[1], 0.55), 5.4], [co[0], co[1], 4.6], [mix(co[0], pul[0], 0.22), mix(co[1], pul[1], 0.22), 4.5]])] : [];
-  c.g.push({ i: gente, ferve: 3 }, { i: laje(Y), ferve: 0 }, { i: D, ferve: 4 }, { i: costas(41, 24 + 0.3 * Math.sin(t * 1.7), 9.6, { cab: 7 * vai - 3 * sobe, cabelo: 'curto', bordado: 1, vento: 0.12 + 0.06 * Math.sin(t * 1.6), t, pano, pele }), ferve: 2 }, { i: mm, ferve: 3, treme: 0.05 });
+  const b = entre(entre(BAIXO, POUSA, vai), ALTO, sobe);
+  const naMao = fecha > 0.55;
+  const m = junta(gz(b.ang - 196), DADO_M);
+  const eu = deCostas({ ...COM, y: COM.y + 0.3 * Math.sin(t * 1.7), cab: 7 * vai - 3 * sobe, vento: 0.12 + 0.06 * Math.sin(t * 1.6), t, ...b, cot: b.cot, abre: 1 - fecha, m: naMao ? m : undefined });
+  c.g.push({ i: olham(t, 64, 1, (n) => ({ cab: (ESPERAM[n].x < 60 ? 1 : -1) * 4 * vai, rosto: 0 })), ferve: 3 }, { i: laje(34), ferve: 0 }, { i: naMao ? [] : dado(NA_LAJE[0], NA_LAJE[1], S_DADO, DADO_M), ferve: 4 }, { i: eu.i, ferve: 2 });
   return c;
 };
-// 5 · o punho, de perto. Ele sobe para sacudir o dado… e para. Nada se mexe, nem as estrelas; só a mão, que treme
+// 5 · a mão sobe para sacudir o dado… e para. Nada se mexe, nem as estrelas; só ela, que treme. O desenho cresce devagar em volta da mão
 export const para = (t: number): VCena => {
   const solto = Math.min(t, 1.25); // (o tempo da praça: congela quando a mão para)
-  const c = praca(90 + solto, 6.5, 6.2, { y: 2.6, so: true, yaw: -15 });
+  const c = praca(90 + solto, 6.5, 3.4, { so: true, yaw: -9 });
   c.g[0].i = [...ceu(solto, { ate: 60, esc: 1.2, anda: 0.3 }), ...nuvens(solto + 60)];
-  const vem = de(t, 0, 0.6);
-  const sac = t > 0.6 && t < 1.25 ? Math.sin((t - 0.6) * 19) * (1 - (t - 0.6) / 0.65) : 0;
-  const treme = t > 1.25 ? 0.32 * Math.sin(t * 31) * de(t, 1.4, 2.4) * (1 - de(t, 3.6, 4.2)) : 0;
-  const desce = suave((t - 3.7) / 1.1);
-  const y = mix(68, 27, vem) + sac * 2.2 + desce * 48;
-  const gente = ESPERAM.flatMap((p, n) => figura(p.x, 74 + 0.4 * Math.sin(solto * 2 + n), p.h * 1.16, { ...EM_PE, inc: p.x < 60 ? 4 : -4, cab: (p.x < 60 ? -1 : 1) * 5 }, { ...p.r, rosto: 0, vento: sopro(solto, p.x) * 0.4 }));
-  // (perto: a mão cresce devagar na tela, enquanto o silêncio dura)
-  const k = 1 + 0.16 * suave((t - 1.2) / 2.6);
-  const hx = 60 + sac + treme;
-  const hy = y + treme * 0.4;
-  // (a pega é uma só do começo ao fim; quando a mão para, só um tremor, nela e no dado juntos)
-  const E = gz(-sac * 5 - treme * 2);
-  const i = maoViva(hx - 1, hy + 5, 19, { m: junta(E, ERGUIDA.m), dedos: ERGUIDA.dedos, pol: ERGUIDA.pol, dado: { p: ERGUIDA.p, s: MEIA_ARESTA, m: junta(E, ERGUIDA.d) } });
-  c.g.push({ i: apaga(gente, 5), ferve: t > 1.25 ? 0 : 3 }, { i, ferve: t > 1.25 ? 3 : 2, esc: [k, 60, 34] });
-  if (t > 1.25) for (const g of c.g.slice(1, 4)) g.ferve = 0;
+  const sac = t < 1.25 ? Math.sin(t * 19) * de(t, 0.1, 0.4) * (1 - de(t, 0.75, 1.25)) : 0;
+  const treme = t > 1.25 ? Math.sin(t * 31) * de(t, 1.4, 2.4) * (1 - de(t, 3.6, 4.2)) : 0;
+  const desce = suave((t - 3.8) / 1.0);
+  const b = entre(ALTO, { cot: [80, 57], pulso: [85, 41], ang: 184 }, desce);
+  b.pulso = [b.pulso[0] + 1.4 * sac + 0.22 * treme, b.pulso[1] + 1.3 * sac + 0.1 * treme];
+  b.ang += 8 * sac + 1.6 * treme;
+  const eu = deCostas({ ...COM, y: COM.y + 0.25 * Math.sin(solto * 1.7), cab: -3 + 5 * de(t, 1.3, 2.4), vento: 0.12 + 0.05 * Math.sin(solto * 1.6), t: solto, ...b, abre: 0, m: junta(gz(b.ang - 196), DADO_M) });
+  const esc: [number, number, number] = [1 + 0.42 * suave((t - 0.9) / 2.8), 88, 24];
+  const parado = t > 1.25;
+  c.g.push({ i: olham(solto, 64, 1, (n) => ({ cab: (ESPERAM[n].x < 60 ? 1 : -1) * 4, rosto: 0 })), ferve: parado ? 0 : 3 }, { i: laje(34), ferve: 0 }, { i: eu.i, ferve: parado ? 3 : 2 });
+  for (const g of c.g.slice(-3)) g.esc = esc;
+  if (parado) for (const g of c.g.slice(1, -1)) g.ferve = 0;
   return c;
 };
-// 6 · ela devolve o dado à laje, do jeito que ele estava, e o solta
+// 6 · ela devolve o dado à laje, do jeito que ele estava, e o solta. Os que esperavam olham uns para os outros
 export const devolve = (t: number): VCena => {
-  const X = 60;
-  const Y = 39;
-  const S = 9.6;
+  const c = praca(95 + t, 6.5, 3.4, { so: true, yaw: -9 });
   const bx = suave(t / 1.3);
-  const solta = de(t, 1.55, 2.0);
-  const vai = suave((t - 2.0) / 1.1);
-  const dy = mix(-30, 0, bx);
-  const mesa: VItem[] = [];
-  const top = [[-6, 33], [126, 33], [140, 64], [-20, 64]];
-  mesa.push({ f: top, k: 0 }, { f: top, k: 0.24, t: 5 }, { p: [[-6, 33], [126, 33]], e: 0.9 });
-  const z1: number[][] = [];
-  for (let n = 0; n <= 64; n++) z1.push([-6 + n * 2.06, 34.6 + (n % 2 ? 1.5 : 0)]);
-  mesa.push({ p: z1, fino: true, t: 1 }, { p: [[-7, 37.2], [127, 37.2]], fino: true, t: 1 }, { p: roda(X, 47, 31, 30, 8.5), e: 0.5, t: 5 }, { p: roda(X, 47, 28.5, 30, 7.6), fino: true, t: 5 });
-  mesa.push({ f: roda(X + 3, Y + 10, 13 * (0.5 + 0.5 * bx), 18, 3), k: 0 });
-  // os que esperavam olham uns para os outros
+  const solta = de(t, 1.5, 1.9);
+  const vai = suave((t - 1.95) / 1.1);
+  const b = entre(entre({ cot: [80, 57], pulso: [85, 41], ang: 184 }, POUSA, bx), BAIXO, vai);
+  const naMao = solta < 0.3;
   const olha = (n: number) => de(t, 2.1 + n * 0.12, 2.5 + n * 0.12);
-  const gente = ESPERAM.concat([{ x: 44, h: 44, r: { ...P4 } }]).flatMap((p, n) => figura(p.x, 56, p.h * 1.12, { ...EM_PE, inc: p.x < 60 ? 5 : -5, cab: (n % 2 ? 1 : -1) * 8 * olha(n) }, { ...p.r, rosto: olha(n) > 0.5 ? (n % 2 ? 1 : -1) : 0 }));
-  const c = praca(95, 6.5, 6.4, { y: 2.4, so: true, yaw: -15 });
-  // a mão vem do nosso lado da mesa (quem joga está de costas para nós), de baixo à direita: o dado preso na ponta dos dedos; ela o pousa, os dedos se
-  // abrem, e ela volta
-  const H = S / MEIA_ARESTA;
-  // (ela vem um pouco inclinada, com o dado; endireita ao pousar; e só depois de soltar a mão vira sozinha)
-  const E = gz(-14 * (1 - bx));
-  const M = junta(gz(6 * vai), junta(E, DE_LADO.m));
-  const dx = X + 14 * (1 - bx);
-  const [mx, my] = poeEm(dx + 30 * vai + 2 * solta, Y + dy + 34 * vai + 1 * solta, H, M, DE_LADO.p);
-  const mm = maoViva(mx, my, H, { m: M, dedos: solta3(DE_LADO.dedos, solta), pol: solta3(DE_LADO.pol, solta, true), manga: 1, solto: { x: dx, y: Y + dy, z: vez(M, DE_LADO.p)[2] * H, s: S, m: junta(E, DE_LADO.d) } });
-  c.g.push({ i: apaga(gente, 5), ferve: 3 }, { i: mesa, ferve: 0 }, { i: mm, ferve: 4, treme: 0.05 });
+  const eu = deCostas({ ...COM, y: COM.y + 0.3 * Math.sin(t * 1.7), cab: 6 * bx - 9 * vai, vento: 0.12 + 0.06 * Math.sin(t * 1.6), t, ...b, abre: solta, m: naMao ? junta(gz(b.ang - 196), DADO_M) : undefined });
+  c.g.push(
+    { i: olham(t, 64, 1, (n) => ({ cab: (n % 2 ? 1 : -1) * 8 * olha(n), rosto: olha(n) > 0.5 ? (n % 2 ? 1 : -1) : 0 })), ferve: 3 }, { i: laje(34), ferve: 0 },
+    { i: naMao ? [] : dado(NA_LAJE[0], NA_LAJE[1], S_DADO, DADO_M), ferve: 4 }, { i: eu.i, ferve: 2 },
+  );
   return c;
 };
 // 7 · e levanta a cabeça para a Casa, com o canto partido. Ninguém fala
