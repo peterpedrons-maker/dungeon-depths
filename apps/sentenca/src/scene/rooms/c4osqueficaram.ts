@@ -28,6 +28,7 @@ import { cidadeNomes } from '../cidadeNomes';
 import { fineDust, lightShaft } from '../fx';
 import { WORDS } from '../../story/lexicon';
 import { diary, diaryStore } from '../../story/diary';
+import { planPlace } from '../plan';
 import { HER_PAGES } from '../../story/herpages';
 import type { Box, Ctx, Interactable, Rect, Room } from '../types';
 import { T } from '../../i18n';
@@ -433,8 +434,9 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
 
   // ══ A ENTRADA (o balcão, no alto da parede norte: a parede do fundo) e a SAÍDA (a porta da parede leste da praça, para a s11: sem trava) ══
   const entrance = buildEntrance(kit, { x0: X0, x1: X1, z: Z1, y0: BAL_Y, h: ALCOVA.topo - BAL_Y, wallMat: M.dressed, uvScale: ST, thick: 0.45, frame: entryFrame('B', SALA.mundo.entrada.x, X0, X1, Z0, Z1) });
-  const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: HP, lamps: 1, connected: false, wallMat: M.rock, uvScale: ST, thick: 0.45, frame: doorFrame('R', SALA.mundo.saida.z, X0, X1, Z0, PR[3]) });
-  door.setOpen(1); // (aberta: o corredor acaba numa luz enquanto a s11 não existe)
+  const comS11 = !!planPlace('Portas Iguais'); // i18n-ok (chave da planta: sem a s11, o corredor da porta acaba numa luz)
+  const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: HP, lamps: 1, connected: comS11, wallMat: M.rock, uvScale: ST, thick: 0.45, frame: doorFrame('R', SALA.mundo.saida.z, X0, X1, Z0, PR[3]) });
+  door.setOpen(1); // (aberta: sem trava. O gancho do sino: `ctx.flag('portas')` = a s11 já foi resolvida, docs/cap4/puzzles.md §11.8)
 
   // ══ A ESCADA DAS FACHADAS (os terraços colados à parede norte) ══
   const LAJE = 0.6; // a espessura das lajes no ar

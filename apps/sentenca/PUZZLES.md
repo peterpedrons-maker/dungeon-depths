@@ -2429,6 +2429,46 @@ num dos três pratos.
 - **Custo de chutar:** 1 em 1.533 (um padrão numa parede); quem não lê, ~38 min escrevendo padrões (5,4 vezes o pensar, ~7 min).
 - **Palavras:** exige NOME (cap. 2) e os pontos; mostra ELE (o achado), o lema e os números do Contador.
 
+### Sala 72 (cap. 4, s11) — Portas Iguais — a conversa pelo giz + a Troca · faixa 3 (`tools/verify_c4_portasiguais.mjs`; `rooms/c4portasiguais.ts`, a regra em `scene/portasLeitura.js`; `docs/cap4/puzzles.md` §11; só com `?cap4=1`, graybox)
+- **A sala:** uma rua com quatro casas iguais e, no fim, a porta que julga, com a lei «**PORTA IGUAL NOME CONFIRMADO**». Ao lado de cada porta, uma placa
+  com uma palavra talhada: FOGO (noroeste), LIVRO (nordeste), PEDRA (sudeste, a única aberta, com três pontos de giz velho) e CHÃO (sudoeste). Na rua, o
+  **marco**: a casa de escrever (à direita), onde está talhada PORTA, e a lisa (à esquerda), onde os quatro ecos respondem. Os ecos leem só os pontos: os da
+  pedra e os do giz, juntos. A Troca leva a pedra; o giz fica.
+- **Solução** (a grade: 0 1 2 em cima, 3 4 5 no meio, 6 7 8 embaixo):
+  1. Ao chegar, eles apontam a porta de cada um (o marco diz PORTA): o do lado oeste da rua, a do **nordeste**; o do lado leste, a do **sudoeste**; o do
+     sul, a do **noroeste**; o sentado, a **aberta** (sudeste).
+  2. Com a face **EM VEZ DE**, troque **PORTA** (no marco) e **PEDRA** (na porta aberta). No marco, a giz, só o **ponto do meio** (4): os ecos leem **NOME**
+     e cada um escreve o seu: noroeste ··● / ●●· / ●·●; nordeste ●●· / ●·● / ●·●; sudeste ·●· / ●·● / ●●●; sudoeste ●●● / ··· / ●·●.
+  3. Troque as placas do **noroeste** e do **sudoeste**; depois a do **sudeste** e a do **nordeste**; depois o **marco** e a do **sudeste**. Fica: noroeste CHÃO,
+     nordeste PORTA, sudeste PEDRA, sudoeste FOGO, e LIVRO no marco.
+  4. A giz, o que falta: no **noroeste**, 2, 3 e 4; no **nordeste**, 0; no **sudoeste**, 0 e 2; no sudeste, nada (o giz velho basta).
+  5. **Tente abrir** a porta do fim da rua: os três vão para casa, as luzes acendem, e a porta sobe.
+- **Por que é única:** o giz só acrescenta pontos; das 120 arrumações das cinco pedras, só uma deixa em cada porta pontos que cabem no nome do dono.
+- **As armadilhas:** escrever NOME por cima de PORTA (eles abaixam a cabeça); achar que cada um mora na porta mais perto; deixar CHÃO no sudoeste, onde cabe;
+  deixar PORTA no marco; não querer desmanchar a única porta pronta.
+- **Errado:** o escuro, as palavras voltam, o giz sai, e o jogador volta ao patamar.
+- **Custo de chutar:** 1 em 246.546.432. **Palavras:** PORTA, IGUAL, NOME, CONFIRMADO.
+- **Depois dela** (o gancho, sem a cena): o marco `portas` fica salvo, para o sino tocar na volta à praça.
+
+### Sala 73 (cap. 4, s12) — Sem Nome — só língua, sem o dado · faixa 3 (`tools/verify_c4_semnome.mjs`; `rooms/c4semnome.ts`, a regra em `scene/semnomeLeitura.js`; `docs/cap4/puzzles.md` §12; só com `?cap4=1`, graybox)
+- **A sala:** o Arquivo na rocha. Na parede norte, a estante de noventa nichos: cinco colunas (da esquerda para a direita, 1ª a 5ª). Três fileiras ao alcance da
+  mão, pela lousa-painel («Tocar as tábuas»: tocar uma tábua a levanta, tocar um nicho a guarda, tocar outra tábua troca as duas); as duas seguintes só se leem
+  da **passarela** (a escada na parede leste). Seis tábuas soltas no pé da estante. Cada coluna guarda as tábuas que **dizem o mesmo**, com outras palavras.
+- **Solução:**
+  1. A 1ª coluna é «alguém viu você pegar o livro»; a 2ª, «três pedras, depois o livro».
+  2. Da passarela: a 4ª é «as pedras **UM** e **DOIS** (pelo nome), depois o livro»; a 5ª, «você viu alguém pegar o livro»; a 3ª está vazia até o alto.
+  3. A tábua que já está na 4ª coluna, «VOCÊ PEGAR LIVRO DEPOIS UM PEDRA E DOIS PEDRA», está errada (são três pedras): passe-a para a **2ª**.
+  4. As soltas: «VOCÊ PEGAR LIVRO E ALGUÉM VER VOCÊ» na **1ª**; «VOCÊ PEGAR LIVRO DEPOIS PEDRA DOIS E PEDRA UM» e «VOCÊ PEGAR PEDRA UM E PEDRA DOIS ANTES
+     LIVRO» na **4ª**; «ALGUÉM PEGAR LIVRO E VOCÊ VER» na **5ª**; «VOCÊ PEGAR LIVRO ANTES TRÊS PEDRA» e «VOCÊ PEGAR LIVRO ANTES DOIS PEDRA E UM PEDRA» (o livro
+     primeiro: nenhuma coluna diz isso) na **3ª**, a vazia.
+  5. **Tente abrir** a porta da parede oeste. (A altura dentro da coluna não importa.)
+- **Por que é única:** cinco coisas ditas, cinco colunas, e o que já está escrito em quatro delas não se mexe; provado também por força bruta.
+- **As armadilhas:** juntar as que têm as mesmas palavras; confiar no que já estava guardado; ler «PEDRA UM E PEDRA DOIS» como três pedras; deixar as duas que
+  sobram fora da estante.
+- **Errado:** o escuro e as tábuas voltam ao começo. **Custo de chutar:** 1 em 14.091.000.
+- **Palavras:** VOCÊ, ALGUÉM, VER, PEGAR, LIVRO, PEDRA, UM, DOIS, TRÊS, ANTES, DEPOIS, E. CONDENADO é só avistado, nas tábuas das outras paredes.
+- **A cena do Escrivão** fica na parede leste, perto da entrada, fora do puzzle (o lugar está reservado; a cena não está feita).
+
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
 | # | Quando | Glifo | Resposta certa (as outras opções) |

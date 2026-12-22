@@ -48,7 +48,12 @@ const CAP4 = [
   { sala: 's9 A Pedra Mais Velha', mostra: [...m('frase', 'alguem', 'acender', 'casa', 'perg', 'voce', 'brasa', 'ninguem', 'trocar', 'porta', 'pegar', 'pedra', 'dizer', 'igual', 'fazer', 'conf'), ...m('frase', 'julgar', 'lancar'), ...m('figura', 'lancar')], exige: ['voce', 'alguem', 'ninguem', 'acender', 'trocar', 'pegar', 'brasa', 'pedra', 'porta', 'casa', 'dizer', 'igual', 'fazer', 'conf'] },
   // s10 Os Que Ficaram (§10.6): o achado de ELE, o lema, os números do Contador; a gema pede NOME (e os pontos)
   { sala: 's10 Os Que Ficaram', mostra: [...m('figura', 'ele'), ...m('frase', 'dizer', 'igual', 'fazer'), ...m('figura', 'dizer', 'fazer'), ...m('rotulo', 'n5', 'n1', 'n0')], exige: ['nome'] },
+  // s11 Portas Iguais (§11.6): a lei da verga, as cinco palavras das placas (os ecos leem só os pontos delas; o que dizem não importa); a pergunta NOME a giz
+  { sala: 's11 Portas Iguais', mostra: [...m('frase', 'porta', 'igual', 'nome', 'conf'), ...m('frase', 'pedra', 'fogo', 'livro', 'chao')], exige: ['porta', 'igual', 'nome', 'conf'] },
+  // s12 Sem Nome (§12.6): as tábuas da estante (a ordem, a quantidade e o nome, quem vê e quem faz); CONDENADO só AVISTADO nos vereditos
+  { sala: 's12 Sem Nome', mostra: [...m('frase', 'voce', 'alguem', 'ver', 'pegar', 'livro', 'pedra', 'n1', 'n2', 'n3', 'antes', 'depois', 'e'), ...m('frase', 'condenado', 'conf', 'denovo', 'perg')], exige: ['voce', 'alguem', 'ver', 'pegar', 'livro', 'pedra', 'n1', 'n2', 'n3', 'antes', 'depois', 'e'] },
 ];
+// CONDENADO é da história (o achado é do capítulo 6, docs/CAPITULOS_4-7.md 3.6): avistado na s12, nunca exigido no capítulo 4
 let ok = true;
 const vistos = new Map();
 const passa = (s, imprime) => {
@@ -71,5 +76,9 @@ CAP2.forEach((s) => passa(s, false));
 CAP3.forEach((s) => passa(s, false));
 console.log(`(os capítulos 1 a 3 lidos dos verificadores deles: ${CAP1.length}, ${CAP2.length} e ${CAP3.length} salas)`);
 CAP4.forEach((s) => passa(s, true));
-console.log(ok ? '\nOK: as salas do capítulo 4 (s1 a s10) só exigem palavras já ensinadas por canal forte; os achados novos (MEDO, ESCOLHER, ESCOLHA, ELE, LANÇAR) não são exigidos, ou se ensinam na própria sala.' : '\nFALHOU');
+if (CAP4.some((s) => s.exige.includes('condenado'))) {
+  console.log('✗ CONDENADO é exigido no capítulo 4');
+  ok = false;
+}
+console.log(ok ? '\nOK: as salas do capítulo 4 (s1 a s12) só exigem palavras já ensinadas por canal forte; os achados novos (MEDO, ESCOLHER, ESCOLHA, ELE, LANÇAR) não são exigidos, ou se ensinam na própria sala.' : '\nFALHOU');
 process.exit(ok ? 0 : 1);

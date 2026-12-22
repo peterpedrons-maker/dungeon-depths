@@ -428,6 +428,10 @@ JOGO4 = {  # a sala: (o nome no jogo, o giro, a origem no plano, a caixa local x
     # (§254: a cidade; entra-se pelo BALCÃO, no alto da parede NORTE da praça (a do fundo: 'B'), a +20 (-72), vindo da s9; sai-se pela parede leste
     # da praça, no chão (-92), para a s11. A caixa é a da sala inteira (a praça, a rua do canal e o cais); o 0 é o chão da praça, não o do cais)
     '10': ('Os Que Ficaram', 'N', (32.5, 50.0), (-9.5, 9.5, -76.0, 0.0), ('R', -62.0), ('B', 1.5)),
+    # (portas iguais; entra-se pelo OESTE, num patamar a +1 (-92), vindo da praça da s10; sai-se pela porta norte, no chão da rua (-93), para a s12)
+    '11': ('Portas Iguais', 'N', (53.0, -4.0), (-7.0, 7.0, -18.0, 0.0), ('B', 0.0), ('L', -8.0)),
+    # (sem nome; entra-se pelo SUL, num patamar a +1 (-93), vindo da s11; sai-se pela porta oeste, no chão (-94), para a s13)
+    '12': ('Sem Nome', 'N', (53.0, -28.0), (-9.0, 9.0, -18.0, 0.0), ('L', -13.0), ('F', 0.0)),
 }
 YJOGO = {'5': -66.0, '10': -92.0}  # (a altura do 0 da sala no jogo, quando não é o chão mais baixo dela: o abismo da s5 tem o chão no rio, 24 m abaixo da ponte; a s10, o cais 6 m abaixo da praça)
 for k, (nm, d, (ox, oy), (lx0, lx1, lz0, lz1), (es, ea), (ns, na)) in JOGO4.items():

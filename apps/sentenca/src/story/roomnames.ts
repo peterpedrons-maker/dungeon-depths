@@ -84,6 +84,8 @@ export const ROOM_NAMES: Record<string, Tx> = {
   'Entulho': T('Capacete', 'Hard Hat', 'Casco'), // (s8: a abóbada pela metade em cima da cabeça, o fio da obra (Desculpe o Transtorno); a piada contra o medo. Nada das vigas, do óleo, das trancas nem do nicho; docs/cap4/textos.md §13)
   'A Pedra Mais Velha': T('Arco do Triunfo', 'Arc de Triomphe', 'Arco de Triunfo'), // (s9: o arco sozinho no meio da ruína, lido por ela como monumento de cartão-postal; a piada contra o medo, o fio de Cobertura. Não é peça do puzzle. Nada da pedra, da pergunta, do braseiro, dos registros nem do nicho; docs/cap4/textos.md §14)
   'Os Que Ficaram': T('Vizinhos', 'Neighbors', 'Vecinos'), // (s10, o respiro 2: a cidade vista por ela como vizinhança, o fio da casa e das visitas (Temos Visita, Fique à Vontade). Nada das famílias, dos nomes, do canto nem do Contador; docs/cap4/textos.md §14)
+  'Portas Iguais': T('Condomínio', 'Row Houses', 'Casas Adosadas'), // (s11, PROVISÓRIO do enigmista: as casas iguais em fila vistas como anúncio, o fio de Cobertura e Vizinhos. Nada das placas, dos nomes nem dos ecos; o narrador decide)
+  'Sem Nome': T('Pé-Direito Alto', 'High Ceilings', 'Techos Altos'), // (s12, PROVISÓRIO do enigmista: a altura do Arquivo, outra vez o anúncio de imóvel. Nada das tábuas, das colunas nem de quem está lá; o narrador decide)
 };
 const ROOM = T('Sala', 'Room', 'Sala');
 

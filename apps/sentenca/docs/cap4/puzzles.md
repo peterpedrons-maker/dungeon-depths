@@ -1,4 +1,10 @@
-# Capítulo 4 · Troca · os puzzles (projeto do `enigmista`): s1 «Pedra Solta», s2 «A Obra Parada», s3 «Colunas Deitadas», s4 «A Nave», s6 «Por Cima das Casas», s7 «O Pátio Partido», s8 «Entulho», s9 «A Pedra Mais Velha», s10 «Os Que Ficaram» e o motor da Troca
+# Capítulo 4 · Troca · os puzzles (projeto do `enigmista`): s1 «Pedra Solta», s2 «A Obra Parada», s3 «Colunas Deitadas», s4 «A Nave», s6 «Por Cima das Casas», s7 «O Pátio Partido», s8 «Entulho», s9 «A Pedra Mais Velha», s10 «Os Que Ficaram», s11 «Portas Iguais», s12 «Sem Nome» e o motor da Troca
+
+> **22/12, por último: as salas 11 e 12, projeto e graybox NO JOGO (seções 11 e 12; só com `?cap4=1`).** A s11 «Portas Iguais» (a conversa pelo giz +
+> a Troca: os ecos leem a palavra talhada e o giz juntos; a pedra anda, o giz fica; para perguntar o nome desmancha-se a única porta pronta);
+> `tools/verify_c4_portasiguais.mjs` (OK), uma resposta em 246.546.432, nota 13, entra como faixa 3. A s12 «Sem Nome» (só língua, sem o dado: cada coluna
+> do Arquivo guarda o que diz o mesmo; uma guardada está no lugar errado); `tools/verify_c4_semnome.mjs` (OK), uma em 14.091.000, nota 11, faixa 3. O
+> lugar da cena do Escrivão está reservado (§12.8). Nada muda na planta; o motor não ganhou nada, fora o marco `portas` (o gancho do sino).
 
 > **21/12, por último: PROJETO das salas 9 e 10 (nada no jogo; seções 9 e 10).** A s9 «A Pedra Mais Velha» (a pedra de origem: a porta do balcão abre
 > quando a Casa responde à pergunta, que só se responde com VOCÊ, e quando os quatro registros da porta dizem o que se faz; **a troca é ela mesma um
@@ -2012,6 +2018,314 @@ lema DIZER IGUAL FAZER (eco; FAZER do cap. 2) e os números do Contador. **Nenhu
 }
 ```
 
+
+---
+
+## 11. s11 · «Portas Iguais» · a conversa pelo giz + a Troca: o giz fica, a pedra vai · `tools/verify_c4_portasiguais.mjs`
+
+> **22/12, NO JOGO (graybox jogável, só com `?cap4=1`):** `rooms/c4portasiguais.ts`, a regra em `scene/portasLeitura.js` (a mesma do verificador), a
+> casa de pontos em `rooms/c4casaPontos.ts`. Jogada no navegador: a pergunta a giz, a troca com o dado (posicionado e arremessado), a recusa e a
+> solução. Nada muda na planta. O tipo não repete as s1 a s10: na s6 a frase muda de dono e os ecos fazem; na gema 3 da s10 o nome se deduz da
+> família; aqui **a mesma placa tem duas escritas, a pedra e o giz, e só uma delas anda**.
+
+### 11.1 A ideia
+Na borda da cidade, uma rua curta com **quatro casas iguais** e, no fim, a porta que julga, com a lei na verga: «**PORTA IGUAL NOME CONFIRMADO**».
+Ao lado de cada porta há uma **placa**, uma casa de pontos com uma palavra **talhada** (FOGO, LIVRO, PEDRA, CHÃO). Na rua, o **marco**: a casa de
+escrever, onde está talhada PORTA, e a lisa ao lado, onde os ecos respondem. Os quatro moradores estão ali: três na rua, diante das portas fechadas, e
+**um em casa**, sentado no batente, com a porta aberta e a luz acesa.
+
+Os ecos leem só os **pontos** (caps. 3 e 4). Numa placa, isso são os pontos da pedra **e** os do giz, juntos. A sala pede quatro coisas que nada diz:
+1. **A pedra também é escrita.** O marco diz PORTA sem giz nenhum, e os quatro já apontam, cada um a sua porta. Quem escreve NOME por cima vê os
+   ecos abaixarem a cabeça: eles leram PORTA e NOME misturados. Cai «o giz é a escrita, a pedra é o fundo».
+2. **O giz só acrescenta.** Para perguntar o NOME é preciso, no marco, uma pedra cujos pontos caibam em NOME. Só **PEDRA** cabe, e falta um ponto.
+3. **PEDRA é a da única porta pronta.** A de quem está em casa já diz o nome dele: PEDRA mais três pontos de giz velho. Para perguntar, desmancha-se a
+   que estava certa. A Troca leva a pedra; **o giz fica**.
+4. **A pedra da pergunta também é pedra de porta.** PORTA não fica no marco: é a que cabe no nome de um deles. Quem sobra é LIVRO, que não cabe em
+   nome nenhum.
+
+### 11.2 O lugar e as casas
+Coordenadas da sala (a origem no meio da parede sul; no mundo, x = 53 + x e y = -4 + z). Entra-se pela parede **oeste** (z -8, da praça da s10), num
+**patamar** 1 m acima da rua; sai-se pela **norte** (x 0, para a s12). A rua vai de x -3,4 a 3,4; as casas ficam dos dois lados, com a porta, a janela, a
+placa a 1,5 m do chão e, por dentro, a mesa e o banco vazios.
+
+| placa | onde | talhada no começo | quem mora | o nome |
+|---|---|---|---|---|
+| **marco** | na rua (1,35; -10,6), virado para o sul | PORTA | (não é porta: a Casa não o lê) | |
+| **P1** | noroeste | FOGO | D (na rua, ao sul) | ··● / ●●· / ●·● |
+| **P2** | nordeste | LIVRO | A (na rua, a oeste) | ●●· / ●·● / ●·● |
+| **P3** | sudeste, a porta aberta | PEDRA e giz velho em 1, 6 e 8 | B (em casa, no batente) | ·●· / ●·● / ●●● |
+| **P4** | sudoeste | CHÃO | C (na rua, a leste) | ●●● / ··· / ●·● |
+
+As cinco palavras são casas de palavra da mesma família (as coisas) e trocam entre si. As da verga têm CONFIRMADO: quicam. O giz não é casa. Nenhum dos
+três que estão na rua fica diante da própria porta.
+
+**O que os ecos fazem** (o giz parado ~1,4 s, no marco): **PORTA**, cada um aponta a porta dele; **NOME**, um por vez ergue o braço e escreve o nome
+em pontos de luz na casa lisa, e o laço recomeça; **o nome de um deles**, os outros o apontam; **outra coisa**, abaixam a cabeça. Eles não olham as
+placas das portas.
+
+### 11.3 A solução, em passos (pronta para o `PUZZLES.md`)
+1. Ao chegar, os quatro apontam (o marco diz PORTA): o do lado oeste da rua aponta a porta do **nordeste** (P2); o do lado leste, a do **sudoeste** (P4);
+   o do sul, a do **noroeste** (P1); o que está sentado, a própria (P3, a aberta).
+2. Com a face **EM VEZ DE**, troque **PORTA** (no marco) e **PEDRA** (na placa da porta aberta). No marco, a giz, faça o **ponto do meio**: PEDRA e
+   esse ponto dão **NOME**. Cada um escreve o nome (a tabela).
+3. Veja em que nome cada pedra cabe: CHÃO é a única que cabe no de P1; FOGO, no de P4 (CHÃO já foi usado); PORTA, no de P2; PEDRA volta à P3. Troque as
+   placas **P1 e P4**; depois **P3 e P2**; depois **o marco e P3**. LIVRO sobra no marco.
+4. A giz, o que falta em cada placa (0 1 2 em cima, 3 4 5 no meio, 6 7 8 embaixo): em **P1**, 2, 3 e 4; em **P2**, 0; em **P4**, 0 e 2; em **P3**, nada.
+5. **Tente abrir** a porta do fim da rua: as três portas descem, os três vão para casa, as luzes acendem, e a do fim sobe.
+(4 trocas, 8 toques, e 7 pontos de giz; a ordem das três últimas trocas é livre.)
+
+### 11.4 Por que é dedução, e o erro (a recusa)
+- **Resposta única** (o verificador prova): das 120 arrumações das cinco palavras, só **uma** deixa em cada porta pontos que cabem no nome do dono; e,
+  nela, um ponto de giz a mais ou a menos em qualquer placa é recusado.
+- **Só PEDRA pergunta o NOME**; PORTA, FOGO ou CHÃO refazem a pergunta PORTA (com giz): ninguém perde a informação.
+- **As armadilhas:** NOME escrito por cima de PORTA (os ecos abaixam a cabeça); «cada um mora na porta mais perto» (errado para os três da rua);
+  «CHÃO já serve em P4» (serve, mas é a única de P1); «PORTA é do marco» (nenhuma resposta); «a porta pronta não se mexe» (sem ela não se pergunta).
+- **A recusa:** «Tentar abrir» a porta do fim (olhando para ela, a da argola). Nada se mexe; o escuro; as cinco palavras voltam, o giz do jogador sai
+  das placas, o jogador volta ao patamar (`ctx.recusa({ entrada: true })`). O giz velho do morador fica: não é do jogador.
+- **Nenhum oráculo:** nenhuma porta abre nem acende quando a placa fica certa; os ecos só olham o marco.
+- **Ninguém fica preso:** do começo se chega às 120 arrumações, e o giz se apaga.
+
+### 11.5 O custo de testar à força (o verificador mede; T pensar estimado ~18 min)
+- **p1 = 1 em 246.546.432** (as arrumações com todo giz possível); a montagem inteira ~70 s.
+- **Quem não pergunta** e chuta nomes de 4 a 6 pontos: mais de 1 milhão de vezes o pensar.
+- **O elo mais fraco:** quem leu os quatro nomes e não reparou quem apontava o quê: 6 maneiras, ~4 min (e basta refazer PORTA no marco para ver).
+
+### 11.6 Palavras
+**Exige** PORTA, IGUAL, NOME e CONFIRMADO (caps. 1 e 2). As palavras das placas (PEDRA, FOGO, LIVRO, CHÃO) só se leem pelos pontos: o que dizem não
+importa. **Nenhuma palavra nova.** A frase da verga é proposta; o `narrador` revisa (tem de dizer que a porta é igual ao nome, sem dizer de quem). NOME
+está na verga: quem não falou com os ecos da s10 copia dali.
+
+### 11.7 O que se vê de onde
+- **Do patamar:** a rua de través, os ecos apontando, a única casa acesa à direita (com o dono no batente), o marco à esquerda.
+- **Da rua:** as placas dos dois lados; do sul, a porta do fim ao lado do marco, com a lei acesa por uma lanterna.
+- **Diante do marco:** a casa de escrever no meio da tela e a de resposta à esquerda (à direita, o dado da mão a tapava).
+
+### 11.8 O orçamento (planta §7)
+Ecos como peça (a conversa pelo giz): cumprido. Sem gema, furo, folha nem Escrivão (força 0). **O gancho do sino:** aceita a porta, a sala marca
+`ctx.milestone('portas')` (`story/progress.ts`), que se salva; a s10 lê com `ctx.flag('portas')` para tocar o sino e começar a história 1 do Contador na
+volta à praça. A cena não está feita.
+
+### 11.9 A ficha da régua
+- **Tipo:** sala de puzzle (a conversa pelo giz + a Troca).
+- **A ideia (I = 3):** cai «o giz é a escrita, a pedra é o fundo»; cai «o que está pronto não se mexe»; o uso novo: a Troca move uma das duas escritas.
+- **Obviedade (O = 2):** (a) papel: não (os nomes não estão em parede nenhuma); (b) toda peça como parece: não (a pedra da pergunta é pedra de porta, a
+  pronta se desmancha); (c) regra escrita: diz o quê, não como; (d) «qual combinação?»: em parte.
+- **Interação (M = 3)** (a pedra do marco decide o que o giz pode perguntar, e é a mesma pedra das portas) · **Informação (Inf = 2)** (duas respostas no
+  mesmo lugar, uma de cada vez).
+- **A sorte (L1):** p1 = 1 em 246.546.432; F = 3. **L2:** só «sim» ou «não». **L3:** «Tentar abrir»; voltam as palavras e sai o giz.
+- **T pensar:** ~18 min · **nota 13** (I 3 · O 2 · M 3 · Inf 2 · F 3); entra como **faixa 3**, como a s4.
+
+### 11.10 Para os outros
+- **Cenógrafo:** as quatro portas e a do fim têm de se ler como iguais (hoje as das casas são retas e a do fim é o arco de sempre); a placa tem de
+  parecer da porta; o giz velho em P3 tem de se ler como giz, e não como pedra (é a demonstração); a casa acesa é a única luz quente da rua até o «sim»;
+  os braços dos ecos se leem de longe; as casas por dentro, vazias de verdade.
+- **Narrador:** a verga; o nome na tela (provisório: «Condomínio»), a legenda (provisória: «Uma janela acesa, só.») e os autos a giz.
+- **Sonoplasta:** os três indo para casa e as portas descendo; a escrita dos ecos usa o som da s10.
+
+### 11.11 O bloco SALA
+<!-- SALA:c4portasiguais -->
+```json
+{
+  "sala": "Portas Iguais",
+  "planta": {"nivel": -93, "largura": 14, "comprimento": 18, "teto": 7},
+  "caixa": {"X0": -7, "X1": 7, "Z0": -18, "Z1": 0},
+  "mundo": {"origem": [53.0, -4.0], "nota": "x do mundo = 53 + x; y do mundo = -4 + z (planta_cap4.py: a sala 11 em x 46 a 60, y -22 a -4)", "entrada": {"parede": "W", "z": -8.0, "de": "a praça da s10 (o corredor de 4 m na y -12 do mundo); entra-se a -92, 1 m acima do chão: o patamar"}, "saida": {"parede": "N", "x": 0.0, "para": "a s12 (x 53 do mundo): a porta do fim da rua, a que julga"}},
+  "fisica4": {"speed": 10, "up": 0.1, "g": 14, "e": 0.35, "fr": 3},
+  "mao": 1.34,
+  "patamar": {"rect": [-7.0, -9.4, -5.4, -6.6], "y": 1.0, "nota": "os degraus descem para o leste, até a rua"},
+  "rua": {"x0": -3.4, "x1": 3.4, "nota": "as casas dos dois lados; as fachadas em x -3,4 e 3,4"},
+  "casas": [
+    {"porta": "P1", "rect": [-7.0, -18.0, -3.4, -10.4], "lado": "W"},
+    {"porta": "P2", "rect": [3.4, -18.0, 7.0, -10.4], "lado": "E"},
+    {"porta": "P3", "rect": [3.4, -8.6, 7.0, 0.0], "lado": "E"},
+    {"porta": "P4", "rect": [-7.0, -5.2, -3.4, 0.0], "lado": "W"}
+  ],
+  "portas": [
+    {"id": "P1", "z": -13.6, "placa": [-3.4, 1.5, -12.3], "janela": -16.0, "aberta": false, "giz_velho": []},
+    {"id": "P2", "z": -13.6, "placa": [3.4, 1.5, -12.3], "janela": -16.0, "aberta": false, "giz_velho": []},
+    {"id": "P3", "z": -5.0, "placa": [3.4, 1.5, -3.7], "janela": -7.3, "aberta": true, "giz_velho": [1, 6, 8]},
+    {"id": "P4", "z": -2.9, "placa": [-3.4, 1.5, -4.2], "janela": -1.2, "aberta": false, "giz_velho": []}
+  ],
+  "marco": {"p": [1.35, -10.6], "largura": 1.7, "altura": 2.15, "face": "S", "escreve": [0.36, 1.55], "resposta": [-0.36, 1.55], "o_que_e": "a estela na rua, virada para o sul (um passo a leste do eixo: a porta do fim da rua se vê ao lado dela): à direita, a casa de escrever (com a palavra talhada); à esquerda, a lisa em que os ecos respondem em pontos de luz (à direita, o dado da mão a tapava)"},
+  "moradores": {
+    "A": {"nome": [0, 1, 3, 5, 6, 8], "porta": "P2", "p": [-1.9, -7.4], "o_que_e": "de pé na rua, do lado oeste; a porta dele é a do nordeste"},
+    "B": {"nome": [1, 3, 5, 6, 7, 8], "porta": "P3", "p": [2.95, -6.05], "senta": 0.44, "o_que_e": "em casa: sentado no banco do batente, a porta aberta e a luz acesa; a placa dele já diz o nome dele (PEDRA e três pontos de giz velho)"},
+    "C": {"nome": [0, 1, 2, 6, 8], "porta": "P4", "p": [2.75, -8.1], "o_que_e": "de pé na rua, do lado leste; a porta dele é a do sudoeste"},
+    "D": {"nome": [2, 3, 4, 6, 8], "porta": "P1", "p": [0.2, -5.4], "o_que_e": "de pé no meio da rua, ao sul; a porta dele é a do noroeste"}
+  },
+  "perguntas": {"nome": "nome", "porta": "porta"},
+  "verga": {"frase": ["porta", "igual", "nome", "conf"], "y": 3.35, "o_que_e": "a lei em cima da porta do fim da rua (CONFIRMADO: quica): diz o que a Casa quer, não como"},
+  "inicio": {"marco": "porta", "P1": "fogo", "P2": "livro", "P3": "pedra", "P4": "chao"},
+  "julgamento": "«Tentar abrir» a porta do fim da rua (olhando para ela, a da argola): em cada uma das quatro portas lê-se (os pontos da palavra talhada e os do giz, juntos), exatamente, o nome de quem mora nela; o marco não é lido. Aceita: as três portas fechadas descem, os três que estavam na rua entram em casa, as luzes acendem, a porta do fim sobe e fica; senão, ctx.recusa({ entrada: true })",
+  "custo": {"toque": 3, "ponto": 1.5, "andar": 5, "eco": 11, "tentar": 5, "recusa": 6, "volta": 6, "pensar": 18}
+}
+```
+
+---
+
+## 12. s12 · «Sem Nome» · só língua: o que se diz, não como se diz · `tools/verify_c4_semnome.mjs`
+
+> **22/12, NO JOGO (graybox jogável, só com `?cap4=1`):** `rooms/c4semnome.ts`, a regra em `scene/semnomeLeitura.js` (a mesma do verificador). Jogada
+> no navegador pela lousa-painel, com o mouse: o erro típico, a recusa e a solução. Nada muda na planta. **O dado não é peça** (nenhuma casa da Troca,
+> nenhum eco), sem furo, sem cristal e sem água acesa. O tipo não repete a s3 (trocar palavras de uma ordem), a s7 (a leitura dos dois lados) nem a s9
+> (os fatos): aqui **nenhuma palavra muda; muda-se de lugar a frase inteira, pelo que ela quer dizer**.
+
+### 12.1 A ideia
+O Arquivo na rocha. As paredes de **nichos** sobem 18 m no escuro, cheias de tábuas iguais: «VOCÊ CONDENADO CONFIRMADO». Ninguém tem nome; todas dizem
+VOCÊ. Na parede norte, a **estante** de noventa nichos (cinco colunas de dezoito) guarda outra coisa: o que cada um **fez**. No pé dela, **seis tábuas
+fora do lugar**. A porta (a argola) não tem frase nenhuma. A sala pede quatro coisas que nada diz:
+1. **Juntas estão as que dizem o mesmo.** «VOCÊ PEGAR TRÊS PEDRA ANTES LIVRO» e «VOCÊ PEGAR LIVRO DEPOIS TRÊS PEDRA» estão na mesma coluna; «ALGUÉM VER VOCÊ
+   PEGAR LIVRO» e «VOCÊ PEGAR LIVRO E ALGUÉM VER», noutra. Cai «juntas estão as parecidas». A regra se aprende das que já estão guardadas.
+2. **As mais parecidas dizem coisas diferentes.** «UM PEDRA E DOIS PEDRA» são três pedras; «PEDRA UM E PEDRA DOIS» são duas, pelo nome. As mesmas
+   palavras, outra ordem.
+3. **Uma das guardadas está no lugar errado.** Na 4ª coluna há uma tábua que diz o mesmo que as da 2ª. Cai «o que está guardado está certo». Qual das
+   duas colunas é a dela só se sabe pelas fileiras do alto, que se leem da **passarela**: sobem-se as paredes que o jogador admirou da entrada.
+4. **O que ninguém mais disse pede uma coluna só sua.** Duas das soltas dizem a mesma coisa, e nenhuma coluna a diz: elas abrem a coluna toda vazia.
+
+É o tema do capítulo («de quem é a sentença»), sem uma palavra sobre ele: alguém estava arquivado pelo que não fez.
+
+### 12.2 O lugar
+Coordenadas da sala (a origem no meio da parede sul; no mundo, x = 53 + x e y = -28 + z). Entra-se pelo **sul** (x 0, da s11), num **patamar** 1 m acima
+do chão; a **saída** é a porta da parede **oeste** (z -13, no chão, para a s13).
+- **A estante** (parede norte, x -2,5 a 2,5): cinco colunas, **c1 a c5** da esquerda para a direita. Embaixo, três fileiras ao alcance (1,35, 2,25 e
+  3,15 m); as duas seguintes (4,8 e 5,65 m) só se leem da passarela; as treze de cima ficam no escuro (vereditos).
+- **O pé da estante:** a soleira com as seis soltas encostadas. **A passarela** (3,9 m, com o parapeito cheio) corre na frente da estante; a escada sobe
+  pela parede leste, de z -9,2 a -15,4.
+- **O lugar da cena do Escrivão:** a parede leste, de z -8,6 a -0,9 (§12.8).
+
+| coluna | no alto (da passarela) | embaixo, no começo |
+|---|---|---|
+| **c1** | ALGUÉM VER VOCÊ PEGAR LIVRO | T1 «ALGUÉM VER VOCÊ PEGAR LIVRO» · T2 «VOCÊ PEGAR LIVRO E ALGUÉM VER» |
+| **c2** | VOCÊ PEGAR LIVRO DEPOIS TRÊS PEDRA | T3 «VOCÊ PEGAR TRÊS PEDRA ANTES LIVRO» · T4 «VOCÊ PEGAR LIVRO DEPOIS TRÊS PEDRA» |
+| **c3** | (vazia) | (vazia) |
+| **c4** | VOCÊ PEGAR LIVRO DEPOIS PEDRA UM E PEDRA DOIS · VOCÊ PEGAR PEDRA DOIS E PEDRA UM ANTES LIVRO | **T5** «VOCÊ PEGAR LIVRO DEPOIS UM PEDRA E DOIS PEDRA» (a errada) |
+| **c5** | VOCÊ VER ALGUÉM PEGAR LIVRO · ALGUÉM PEGAR LIVRO E VOCÊ VER ALGUÉM | (vazia) |
+
+**As soltas:** T6 «VOCÊ PEGAR LIVRO ANTES TRÊS PEDRA» · T7 «VOCÊ PEGAR LIVRO ANTES DOIS PEDRA E UM PEDRA» · T8 «VOCÊ PEGAR LIVRO DEPOIS PEDRA DOIS E PEDRA
+UM» · T9 «VOCÊ PEGAR PEDRA UM E PEDRA DOIS ANTES LIVRO» · T10 «VOCÊ PEGAR LIVRO E ALGUÉM VER VOCÊ» · T11 «ALGUÉM PEGAR LIVRO E VOCÊ VER».
+
+**O gesto:** a lousa-painel da estante («Tocar as tábuas»). Tocar uma tábua a levanta (ela vem para o lado direito da estante,
+uma vez e meia maior, ou mais: é assim que se lê no celular); tocar um nicho vazio a guarda; tocar
+outra tábua troca as duas; tocar o nicho de onde ela saiu a devolve. Todas as onze de baixo se movem, as guardadas também.
+
+### 12.3 A solução, em passos (pronta para o `PUZZLES.md`)
+1. Leia as guardadas: em c1 as duas dizem que alguém viu você pegar o livro; em c2, que você pegou três pedras e depois o livro. Cada coluna guarda o que
+   **diz o mesmo**. A de c4, UM e DOIS pedras, são três pedras e depois o livro: o mesmo que c2.
+2. Suba à passarela (a escada da parede leste) e leia as fileiras de cima: c4 é a das pedras **UM** e **DOIS**, pelo nome; c5, a de quem viu **alguém**
+   pegar o livro; c3 está vazia até o alto. Então a errada é a de c4, e ela é de c2.
+3. Na estante: **T5** (de c4) para **c2**; **T10** para **c1**; **T8** e **T9** (as pedras UM e DOIS) para **c4**; **T11** (alguém pegou, você viu) para **c5**.
+4. Sobram T6 e T7, que dizem a mesma coisa: o livro primeiro, as três pedras depois. Nenhuma coluna diz isso: vão para a coluna vazia, **c3**.
+5. **Tente abrir** a porta da parede oeste. (Sete tábuas mudam de lugar; a altura dentro da coluna não importa.)
+
+### 12.4 Por que é dedução, e o erro (a recusa)
+- **Resposta única** (o verificador prova, pela regra e por força bruta em 104.784 arrumações): uma.
+- **A regra não está escrita, mas se aprende:** 6 pares guardados juntos dizem o mesmo com outras palavras, em 4 coisas diferentes. As outras maneiras de
+  arrumar (pela 1ª palavra, pela última, pelo tamanho, pelas mesmas palavras, por ANTES/DEPOIS/E, pela quantidade de pedras escritas) são desmentidas
+  pelas próprias tábuas guardadas.
+- **Ler a língua errado não fecha:** ANTES igual a DEPOIS, o nome lido como quantidade, a quantidade lida como nome, ou tanto faz quem vê e quem faz:
+  nenhuma arrumação serve.
+- **As armadilhas:** mexer só nas soltas (nenhuma resposta); juntar T5 com T8 e T9 (as mesmas palavras); pôr T6 e T7 em c2 (as mesmas palavras, a ordem ao
+  contrário); deixar as duas que sobram no pé da estante.
+- **A recusa:** «Tentar abrir» a porta (a da argola). O escuro, as onze tábuas de volta às vagas do começo (`ctx.recusa()`); nada diz qual coluna errou.
+
+### 12.5 O custo de testar à força (o verificador mede; T pensar estimado ~15 min)
+- **p1 = 1 em 14.091.000** (as onze tábuas nas cinco colunas); a montagem ~51 s.
+- **O testador que não lê** tenta primeiro só as soltas (4.490 arrumações, todas recusadas) e depois uma guardada a mais: ~850 h, **3.402 vezes o pensar**.
+- **O elo mais fraco:** quem entendeu tudo e não subiu à passarela: 6 maneiras, ~3 min.
+
+### 12.6 Palavras
+**Exige** VOCÊ, ALGUÉM, VER, PEGAR, LIVRO, PEDRA, UM, DOIS, TRÊS, ANTES, DEPOIS e E (caps. 1 a 3; `verify_c4_vocabulario.mjs` confere). **CONDENADO** é
+**avistado** nos vereditos das outras paredes, nunca exigido (o achado é do cap. 6). As frases são propostas; o `narrador` revisa, mas não pode mudar o que
+cada uma diz nem a ordem do número (antes conta, depois é nome). **Por que LIVRO e não CHAVE:** no primeiro projeto a coisa era CHAVE; saiu porque só foi
+lida uma vez antes e, sobretudo, porque «ALGUÉM VER VOCÊ PEGAR CHAVE», na sala em que o Escrivão aparece com a chave no cinto, seria uma pista nova perto
+dele (E2: o teto do capítulo já é da cena).
+
+### 12.7 O que se vê de onde
+- **Do patamar** (o momento 5 da planta): a estante inteira subindo no escuro, a passarela, a porta à esquerda, a escada à direita.
+- **Do chão:** as tábuas de baixo e as soltas. As do alto não: o parapeito as tapa de perto, e de longe a escrita tem menos de 7 linhas da tela.
+- **Da passarela:** as duas fileiras do alto, a um metro.
+
+### 12.8 O orçamento (planta §7) e o lugar da cena do Escrivão
+Sem furo, eco, gema nem folha. CONDENADO avistado: feito. **Reservado para a cena C4.6** (força 3; não está montada), no bloco `SALA.cena`, longe da
+estante (12 m) e da porta:
+- **onde ele apaga as marcas:** (8,05; -6,7), virado para a parede leste. As marcas das quatro tábuas da fileira de baixo são malhas soltas
+  (`CENA_MARCAS`, exportada por `rooms/c4semnome.ts`): dá para apagá-las uma a uma;
+- **onde ele senta:** o degrau ao pé dos nichos, (8,33; -4,6), a 0,42 m, virado para o oeste, com a tocha do lado sul (a chave no cinto pega a luz dela: o
+  roteiro fala na luz verde dos cristais, e esta sala não tem cristal);
+- **o dado no degrau:** (8,33; 0,42; -3,7); **a câmera:** (6,1; 1,62; -4,35), olhando para (8,4; 1,05; -4,55); para a 6 m, «Ouvir» a 2 m;
+- **as saídas:** se o jogador entrega, pela porta oeste, que a deixa passar e fecha atrás (o roteiro diz «pelo caminho principal, à frente», e a porta
+  ainda está por resolver: a confirmar na cena); se não, pela **fresta** escura entre os nichos da parede leste (x 9 a 10,2; z -8,6 a -7,6), já aberta.
+- As tábuas com **DE NOVO** e as poucas com **PERGUNTA** no lugar da marca estão nas fileiras altas, como pede o roteiro; nada delas entra no puzzle.
+
+### 12.9 A ficha da régua
+- **Tipo:** sala de puzzle (só língua, sem o dado).
+- **A ideia (I = 3):** cai «juntas estão as parecidas»; cai «o que está guardado está certo»; o uso novo: a língua como sentido, e não como instrução.
+- **Obviedade (O = 2):** (a) papel: em parte (as tábuas, sim; a regra, não); (b) toda peça como parece: não; (c) regra escrita: não; (d) «qual
+  combinação?»: em parte.
+- **Interação (M = 1)** · **Informação (Inf = 2)** (as do alto só da passarela; a regra só nos exemplos).
+- **A sorte (L1):** p1 = 1 em 14.091.000; F = 3. **L2:** só «sim» ou «não». **L3:** «Tentar abrir»; voltam as onze tábuas.
+- **T pensar:** ~15 min · **nota 11** (I 3 · O 2 · M 1 · Inf 2 · F 3) → **faixa 3**.
+
+### 12.10 Para os outros
+- **Cenógrafo:** o tamanho do escuro (as paredes subindo até onde a luz não chega); as tábuas iguais por fora; as do alto não podem ficar legíveis do chão
+  (o parapeito é parte do puzzle); o canto da cena; nada de cristal, água acesa, furo ou eco; **nenhum risco de cinco nem contagem a giz** (P1).
+- **Narrador:** as tábuas; o nome na tela (provisório: «Pé-Direito Alto»), a legenda (provisória: «As paredes não acabam.») e os autos.
+- **Sonoplasta:** a tábua que sai do nicho e a que entra (hoje, um som emprestado); a sala é a maior do capítulo.
+- **A cena:** §12.8. O «dado calado até a sala seguinte» e o pensamento «Apaga só a marca.» são dela.
+
+### 12.11 O bloco SALA
+<!-- SALA:c4semnome -->
+```json
+{
+  "sala": "Sem Nome",
+  "planta": {"nivel": -94, "largura": 18, "comprimento": 18, "teto": 18},
+  "caixa": {"X0": -9, "X1": 9, "Z0": -18, "Z1": 0},
+  "mundo": {"origem": [53.0, -28.0], "nota": "x do mundo = 53 + x; y do mundo = -28 + z (planta_cap4.py: a sala 12 em x 44 a 62, y -46 a -28)", "entrada": {"parede": "S", "x": 0.0, "de": "a s11 (o corredor de 6 m na x 53 do mundo); entra-se a -93, 1 m acima do chão: o patamar"}, "saida": {"parede": "W", "z": -13.0, "para": "a s13 (a -94): a porta que julga"}},
+  "patamar": {"rect": [-2.0, -2.0, 2.0, 0.0], "y": 1.0, "nota": "os degraus descem para o norte"},
+  "estante": {
+    "parede": "N", "x0": -2.5, "passo": 1.0, "linhas": 18, "baixo": [3.15, 2.25, 1.35], "alto": [5.65, 4.8],
+    "nota": "cinco colunas de dezoito nichos (noventa). `baixo`: as três fileiras ao alcance da mão (o jogador guarda e tira); `alto`: as duas que só se leem da passarela (não se tocam); as treze de cima ficam no escuro",
+    "colunas": [
+      {"id": "c1", "alto": [["alguem", "ver", "voce", "pegar", "livro"]]},
+      {"id": "c2", "alto": [["voce", "pegar", "livro", "depois", "n3", "pedra"]]},
+      {"id": "c3", "alto": []},
+      {"id": "c4", "alto": [["voce", "pegar", "livro", "depois", "pedra", "n1", "e", "pedra", "n2"], ["voce", "pegar", "pedra", "n2", "e", "pedra", "n1", "antes", "livro"]]},
+      {"id": "c5", "alto": [["voce", "ver", "alguem", "pegar", "livro"], ["alguem", "pegar", "livro", "e", "voce", "ver", "alguem"]]}
+    ]
+  },
+  "tabuas": {
+    "T1": ["alguem", "ver", "voce", "pegar", "livro"],
+    "T2": ["voce", "pegar", "livro", "e", "alguem", "ver"],
+    "T3": ["voce", "pegar", "n3", "pedra", "antes", "livro"],
+    "T4": ["voce", "pegar", "livro", "depois", "n3", "pedra"],
+    "T5": ["voce", "pegar", "livro", "depois", "n1", "pedra", "e", "n2", "pedra"],
+    "T6": ["voce", "pegar", "livro", "antes", "n3", "pedra"],
+    "T7": ["voce", "pegar", "livro", "antes", "n2", "pedra", "e", "n1", "pedra"],
+    "T8": ["voce", "pegar", "livro", "depois", "pedra", "n2", "e", "pedra", "n1"],
+    "T9": ["voce", "pegar", "pedra", "n1", "e", "pedra", "n2", "antes", "livro"],
+    "T10": ["voce", "pegar", "livro", "e", "alguem", "ver", "voce"],
+    "T11": ["alguem", "pegar", "livro", "e", "voce", "ver"]
+  },
+  "inicio": {"T1": "c1:0", "T2": "c1:1", "T3": "c2:0", "T4": "c2:1", "T5": "c4:0", "T6": "b2", "T7": "b5", "T8": "b1", "T9": "b4", "T10": "b6", "T11": "b3"},
+  "pe": {"vagas": ["b1", "b2", "b3", "b4", "b5", "b6"], "x0": -2.375, "passo": 0.95, "y": 0.48, "z": -17.46, "o_que_e": "o pé da estante: a soleira de pedra em que as tábuas fora do lugar ficam encostadas"},
+  "passarela": {"y": 3.9, "parapeito": 1.3, "rect": [-3.6, -18.0, 7.6, -16.4], "escada": {"rect": [7.6, -15.4, 9.0, -9.2], "degraus": 16, "nota": "sobe para o norte, colada à parede leste"}, "patamar": [7.6, -18.0, 9.0, -15.4], "o_que_e": "a passarela do arquivista: dela se leem as duas fileiras do alto; do chão, o parapeito e a distância as escondem"},
+  "vereditos": {"frase": ["voce", "condenado", "conf"], "outras": [["voce", "condenado", "denovo"], ["voce", "condenado", "perg"]], "o_que_e": "as tábuas de todas as outras paredes (e as treze fileiras do alto da estante): CONDENADO só avistado; nada delas entra no puzzle"},
+  "porta": {"z": -13.0, "julgamento": "«Tentar abrir» (olhando para ela, a da argola): nenhuma tábua fora da estante; em cada coluna, todas as tábuas (as do alto também) dizem o mesmo; nenhuma coisa em duas colunas. Senão, ctx.recusa(): as tábuas voltam ao lugar do começo"},
+  "cena": {
+    "o_que_e": "o lugar RESERVADO da cena do Escrivão (docs/ROTEIRO_CENAS_4-7.md C4.6; força 3), fora do puzzle: a parede leste, perto da entrada. Quem a monta é a cena, depois",
+    "gatilho": {"rect": [-2.0, -4.5, 9.0, 0.0], "nota": "do patamar já se vê ele de lado, a ~8 m"},
+    "apaga": {"p": [8.05, -6.7], "olha": "E", "nota": "de lado para a entrada, passando a manga nas marcas da fileira de baixo (as quatro tábuas de `marcas`), do norte para o sul"},
+    "senta": {"p": [8.33, -4.6], "y": 0.42, "olha": "W", "nota": "no degrau de pedra ao pé dos nichos, de frente para o jogador; a chave no cinto do lado da tocha (o sul)"},
+    "marcas": [[-6.4, 1.35], [-5.4, 1.35], [-4.4, 1.35], [-3.4, 1.35]],
+    "perto": 2.0, "para_a": 6.0,
+    "dado": {"p": [8.33, 0.42, -3.7], "nota": "onde ela põe o dado (no degrau, entre os dois)"},
+    "camera": {"p": [6.1, 1.62, -4.35], "olha": [8.4, 1.05, -4.55]},
+    "sai_entregou": {"caminho": [[7.0, -5.2], [2.5, -9.5], [-6.0, -12.8], [-8.6, -13.0]], "nota": "pelo caminho principal, à frente: a porta oeste a deixa passar e fecha atrás dela (a sala continua por resolver)"},
+    "sai_ficou": {"caminho": [[8.0, -7.4], [8.9, -8.1], [9.9, -8.1]], "nota": "entre os nichos: a fresta escura da parede leste (x 9 a 10,2; z -8,6 a -7,6)"}
+  },
+  "custo": {"mover": 4, "ler": 6, "andar": 12, "tentar": 5, "recusa": 6, "pensar": 15}
+}
+```
 
 ---
 
