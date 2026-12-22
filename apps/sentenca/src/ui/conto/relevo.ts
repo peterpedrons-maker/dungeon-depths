@@ -27,6 +27,7 @@ export interface LuzRelevo {
   l?: number[]; // de onde vem a luz (y para baixo)
   base?: number;
   forca?: number;
+  chapado?: number; // a matéria do corpo das figuras: sem sombra nenhuma; o número é a grossura (unidades) do fio escuro entre as partes (o contorno é `linha`)
 }
 
 export function relevo(cx: [number, number, number, number], r: number, ms: Malha[], L: LuzRelevo = {}, linha = 0.36): { it: VItem; z: (x: number, y: number) => number } {
@@ -141,10 +142,10 @@ export function relevo(cx: [number, number, number, number], r: number, ms: Malh
       if (x + 1 < W) O[q + 1] = s;
       if (y + 1 < H) { O[q + W] = s; if (x + 1 < W) O[q + W + 1] = s; }
     }
-  for (let q = 0; q < n; q++) if (K[q] >= 0) K[q] = Math.max(0, K[q] * (1 - O[q]));
+  for (let q = 0; q < n; q++) if (K[q] >= 0) K[q] = Math.max(0, K[q] * (1 - (L.chapado ? 0 : O[q])));
   // ── os fios: escuro onde algo passa na frente; claro na beira de tudo ──
   const e = Math.max(1, Math.round(linha * r));
-  const es = Math.max(1, Math.round(e * 0.62));
+  const es = Math.max(1, Math.round(L.chapado ? L.chapado * r : e * 0.62));
   const anel = (m: number) => { const o: [number, number, number][] = []; for (let b = -Math.ceil(m); b <= m; b++) for (let a = -Math.ceil(m); a <= m; a++) if ((a || b) && a * a + b * b <= m * m + 0.5) o.push([a, b, b * W + a]); return o; };
   const A1 = anel(es);
   const m = 2 * e + 1;

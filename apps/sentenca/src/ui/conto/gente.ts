@@ -4,7 +4,6 @@
 // O segredo do contorno: cada parte é um conjunto de formas que viram UMA (`uniao`: primeiro todas um pouco maiores, claras, e depois todas por dentro), então
 // não há risco nas juntas. Também moram aqui quem está de costas, de perto (`costas`), e a MÃO em 3D (`mao3`), com os ossos no lugar.
 import { hash, rnd } from '../../scene/chalkdraw';
-import { dado, type M3 } from './pecasvivas';
 import { cl, HORA, mix, roda, type P2, type Pose, type Roupa, type VItem, type VTraco } from './vivo';
 
 const G = Math.PI / 180;
@@ -111,46 +110,6 @@ const alcanca = (o: number[], alvo: number[], l1: number, l2: number, lado: numb
   const j = [o[0] + Math.sin(a1) * l1, o[1] + Math.cos(a1) * l1];
   return [a1 / G, Math.atan2(o[0] + Math.sin(a) * D - j[0], o[1] + Math.cos(a) * D - j[1]) / G];
 };
-
-// ── A MÃO QUE SEGURA O DADO (DESIGN.md §269; Pedro, 22/12: «tem que ficar tudo igual ao corpo do personagem; a mão está maior que a cabeça») ── nas medidas
-// e no traço do corpo: palma, dedos e polegar são os mesmos tubos do resto (a mão tem ~metade da cabeça). Os dedos passam por trás do dado e dobram por
-// cima dele; o polegar o prende pela frente. `abre` 0..1 = solta. No espaço da mão: c para a ponta dos dedos, d para o lado do polegar (centésimos de `h`)
-export interface MaoDado { abre: number; m?: M3; s?: number } // (sem `m`: a mão sem o dado)
-const PRESA = { ind: [[4.0, 1.0], [7.2, 1.6], [8.3, 3.3]], med: [[4.2, 0], [7.8, 0.1], [9.2, 1.7]], ane: [[4.1, -1.0], [6.3, -1.4], [6.6, 0.1]], min: [[3.7, -1.9], [5.3, -2.5], [5.7, -1.2]], pol: [[1.5, 1.5], [2.9, 3.8], [4.5, 4.6]] };
-const m3 = (u: number, a: number[], b: number[]) => a.map((c, k) => mix(c, b[k], u));
-const SOLTA = { ind: [[4.0, 1.0], [6.3, 1.7], [8.1, 2.3]], med: [[4.2, 0], [6.8, 0.3], [8.8, 0.5]], ane: [[4.1, -1.0], [6.6, -1.2], [8.4, -1.4]], min: [[3.7, -1.9], [5.6, -2.6], [7.0, -3.2]], pol: [[1.5, 1.5], [3.1, 3.7], [4.3, 5.0]] };
-export const PEGA_C = 6.1; // (onde fica o meio do dado)
-export const PEGA_D = 2.3;
-// um osso até o cotovelo e outro até o pulso, com a dobra redonda (num ângulo fechado o tubo fazia um bico)
-const dobra = (a: number[], j: number[], b: number[]): number[][] => {
-  const p = (u: number, q: number[]) => q.map((c, k) => mix(j[k], c, u));
-  const A = p(0.26, a);
-  const B = p(0.26, b);
-  return [0, 0.2, 0.4, 0.6, 0.8, 1].map((t) => A.map((c, k) => (1 - t) ** 2 * c + 2 * (1 - t) * t * j[k] + t * t * B[k]));
-};
-export function maoDado(b: number[], ang: number, lado: number, h: number, o: MaoDado): { tras: Forma[]; frente: Forma[]; dep: VItem[]; meio: P2; nos: P2 } {
-  const u: P2 = [Math.sin(ang * G), Math.cos(ang * G)];
-  const n: P2 = [u[1] * lado, -u[0] * lado];
-  const H = h / 100;
-  const at = (c: number, d: number): P2 => [b[0] + (u[0] * c + n[0] * d) * H, b[1] + (u[1] * c + n[1] * d) * H];
-  const dedo = (q: keyof typeof PRESA, r: number) => {
-    const p = PRESA[q].map((a, i) => at(mix(a[0], SOLTA[q][i][0], o.abre), mix(a[1], SOLTA[q][i][1], o.abre)));
-    const c: number[][] = [];
-    // (a quina da junta é uma curva)
-    for (let k = 0; k <= 8; k++) { const t = k / 8; const v = 1 - t; c.push([v * v * p[0][0] + 2 * v * t * (p[1][0] * 1.5 - (p[0][0] + p[2][0]) * 0.25) + t * t * p[2][0], v * v * p[0][1] + 2 * v * t * (p[1][1] * 1.5 - (p[0][1] + p[2][1]) * 0.25) + t * t * p[2][1], r * (1.08 - 0.3 * t) * H]); }
-    return c;
-  };
-  const inteiro = (q: keyof typeof PRESA, r: number) => tubo(dedo(q, r));
-  // (a ponta do dedo que dobra por cima do dado: a mesma linha, só o fim dela)
-  const ponta = (q: keyof typeof PRESA, r: number) => tubo(dedo(q, r).slice(6));
-  const palma = tubo([[...at(-0.6, 0), 1.55 * H], [...at(0.8, 0), 1.75 * H], [...at(2.4, -0.1), 2.35 * H], [...at(4.0, -0.4), 2.1 * H]]);
-  const meio = at(PEGA_C, PEGA_D);
-  const dep: VItem[] = [];
-  const risco = (x0: number, y0: number, x1: number, y1: number): VItem => ({ p: [at(x0, y0), at(x1, y1)], apaga: true, fino: true });
-  dep.push(risco(4.5, 0.5, mix(6.2, 6.4, o.abre), mix(0.8, 1.0, o.abre)), risco(4.4, -0.5, 6.1, mix(-0.6, -0.4, o.abre)), risco(4.1, -1.5, 5.3, mix(-1.9, -1.9, o.abre)));
-  if (o.m) dep.push(...dado(meio[0], meio[1], (o.s ?? 2.35) * H, o.m));
-  return { tras: [palma, inteiro('min', 0.74), inteiro('ane', 0.84), inteiro('med', 0.88), inteiro('ind', 0.86)], frente: o.m ? [inteiro('pol', 0.98), ponta('ind', 0.86), ponta('med', 0.88)] : [inteiro('pol', 0.98)], dep, meio, nos: at(1.7, 1.4) };
-}
 
 export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {}, maos?: number[][]): VItem[] {
   const kid = !!o.crianca;
@@ -269,16 +228,7 @@ export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {},
     } else mao.push(tubo([[...at(0.04, 0), 0.019 * h], [...at(0.066, 0.002), 0.012 * h]]));
     const dd: VItem[] = [];
     if (h > 24) for (const c of [-1, 0, 1]) dd.push({ p: [at(0.047, c * 0.0095), at(0.064, c * 0.0092)], apaga: true, fino: true });
-    const osso = tubo([[...m(0.42, a, j), 0.027 * h], [...m(0.6, a, j), 0.0265 * h], [...j, 0.0225 * h], [...m(0.28, j, b), 0.0245 * h], [...b, 0.0155 * h]]);
-    if (o.dado && lado === -1) {
-      const A = [...a, 0.029 * h];
-      const J = [...j, 0.0235 * h];
-      const osso = tubo([m3(0.42, A, J), ...dobra(A, J, [...b, 0.0155 * h]), m3(0.5, J, [...b, 0.0175 * h]), [...b, 0.0155 * h]]);
-      const q = maoDado(b, ang + (o.dado.gira ?? 0), 1, h, o.dado as MaoDado); // (a palma virada para nós)
-      pele([osso, ...q.tras], longe, q.dep, [[a[0], a[1], 0.07 * h]]);
-      pele(q.frente, longe, undefined, [[...q.nos, 0.02 * h]]);
-      o.dado.meio = q.meio;
-    } else pele([osso, ...mao], longe, dd, [[a[0], a[1], 0.07 * h]]);
+    pele([tubo([[...m(0.42, a, j), 0.027 * h], [...m(0.6, a, j), 0.0265 * h], [...j, 0.0225 * h], [...m(0.28, j, b), 0.0245 * h], [...b, 0.0155 * h]]), ...mao], longe, dd, [[a[0], a[1], 0.07 * h]]);
     // a manga, larga, que balança
     const f = m(manga, a, j);
     const dn = [j[1] - a[1], -(j[0] - a[0])].map((c) => c / l1);
@@ -434,10 +384,7 @@ export interface Costas {
   t: number;
   crianca?: boolean;
   pano?: Forma[]; // um braço que sai do corpo: a manga (é o mesmo pano do manto, sem emenda)
-  pele?: Forma[]; // e o antebraço, com a mão
-  maoDep?: VItem[]; // o que vai por cima deles (o dado, os riscos dos dedos)
-  maoFrente?: Forma[]; // e o polegar, na frente do dado
-  maoNos?: number[][];
+  pele?: Forma[]; // e o antebraço
 }
 export const costas = (x: number, y: number, R: number, o: Costas): VItem[] => {
   const a = (o.cab ?? 0) * G;
@@ -453,8 +400,7 @@ export const costas = (x: number, y: number, R: number, o: Costas): VItem[] => {
   let out: VItem[] = [];
   // os ombros e o manto: do pescoço para os lados, a curva do músculo, o ombro redondo, o braço que desce
   const m = [cp(-0.4, 1.42), cp(-0.75, 1.72), cp(-1.5, 1.98), cp(-2.02, 2.3), cp(-2.3, 2.95), [x + (-2.48 * L + v * 0.1) * R, y + 4.6 * R], [x + (-2.62 * L + v * 0.3) * R, y + 8 * R], [x + (2.52 * L + v * 0.7) * R, y + 8 * R], [x + (2.46 * L + v * 0.2) * R, y + 4.6 * R], cp(2.3, 2.95), cp(2.02, 2.3), cp(1.5, 1.98), cp(0.75, 1.72), cp(0.4, 1.42)];
-  if (o.pele) ps.push({ fs: o.pele, k: 0.86, mudo: true, dep: o.maoDep });
-  if (o.maoFrente) ps.push({ fs: o.maoFrente, k: 0.86, nos: o.maoNos });
+  if (o.pele) ps.push({ fs: o.pele, k: 0.86, mudo: true });
   ps.push({ fs: [chapa(m.map(([p, q]) => [p, q - re * R * 3]), 2), ...(o.pano ?? [])], k: 0.42, dep: out, mudo: true });
   // as costas por baixo do pano: a linha da espinha, as omoplatas, as pregas que caem delas
   out.push({ p: [cp(0, 2.2), cp(0.03, 3.4), cp(0, 5)], c: true, apaga: true, e: 0.05 * R });
@@ -518,18 +464,5 @@ export const costas = (x: number, y: number, R: number, o: Costas): VItem[] => {
     const f = p[p.length - 1];
     out.push({ p: [[f[0] - 0.13 * R, f[1] - 0.06 * R], [f[0] + 0.13 * R, f[1] - 0.06 * R]], e: 0.1 * R }, ...[-1, 0, 1].map((n): VItem => ({ p: [[f[0], f[1]], [f[0] + (n * 0.12 + v * 0.15) * R, f[1] + 0.34 * R]], fino: n !== 0, e: 0.06 * R })));
   }
-  return corpoSo(ps, 0.085 * R, 0.09 * R, !!o.maoFrente);
-};
-
-// ALGUÉM DE COSTAS COM O DADO NA MÃO (a mesa de lance, §269): o corpo de `costas`, o braço direito dele até `pulso`, a mão nas medidas do corpo
-export interface ComDado { x: number; y: number; R: number; cab: number; vento: number; t: number; cot: number[]; pulso: number[]; ang: number; abre: number; m?: M3 }
-export const deCostas = (o: ComDado): { i: VItem[]; meio: P2; h: number } => {
-  const { x, y, R } = o;
-  const h = R * 13.7;
-  const om = [x + 1.92 * R, y + 2.72 * R];
-  const q = maoDado(o.pulso, o.ang, 1, h, o);
-  const m = (a: number[], b: number[], u: number, r: number) => [mix(a[0], b[0], u), mix(a[1], b[1], u), r * R];
-  const osso = tubo([m(om, o.cot, 0.6, 0.36), ...dobra([...om, 0.4 * R], [...o.cot, 0.35 * R], [...o.pulso, 0.22 * R]), m(o.cot, o.pulso, 0.55, 0.29), [...o.pulso, 0.215 * R]]);
-  const pano = [tubo([[om[0] - 0.5 * R, om[1] + 0.3 * R, 0.72 * R], m(om, o.cot, 0.1, 0.66), m(om, o.cot, 0.5, 0.57), ...dobra([...om, 0.6 * R], [...o.cot, 0.53 * R], [...o.pulso, 0.44 * R])])];
-  return { i: costas(x, y, R, { cab: o.cab, cabelo: 'curto', bordado: 1, vento: o.vento, t: o.t, pano, pele: [osso, ...q.tras], maoDep: q.dep, maoFrente: q.frente, maoNos: [[...q.nos, 0.02 * h]] }), meio: q.meio, h };
+  return corpoSo(ps, 0.085 * R, 0.09 * R, false);
 };

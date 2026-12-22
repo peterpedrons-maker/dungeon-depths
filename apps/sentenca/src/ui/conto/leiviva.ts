@@ -4,7 +4,8 @@
 import { rnd } from '../../scene/chalkdraw';
 import { cidade3d } from './cidadeviva';
 import { ceu, nuvens } from './estrelaviva';
-import { cabra, dado, giro, gx, gy, gz, junta } from './pecasvivas';
+import { ABERTA, ERGUIDA, gira, MEIA_ARESTA, maoViva, mistura3, ondeFica, POL_ABERTO, vez } from './maoviva';
+import { cabra, dado, giro, gx, gy, gz, junta, type M3 } from './pecasvivas';
 import { andando, cl, de, EM_PE, figura, mistura, mix, roda, salta, suave, type Pose, type Roupa, type VCena, type VItem } from './vivo';
 
 const TAU = Math.PI * 2;
@@ -72,34 +73,37 @@ const emVolta = (t: number, olha: number, y = 74, k = 1): VItem[] =>
   RODA.flatMap((p, n) => figura(p.x, y + 0.5 * Math.sin(t * 2 + n), p.h * k, { ...EM_PE, inc: (p.x < 60 ? 5 : -5) + 1.5 * Math.sin(t * 1.3 + n), cab: (p.x < 60 ? -1 : 1) * olha }, { ...p.r, vento: sopro(t, p.x) * 0.5 }));
 const longe = (i: VItem[], t = 5): VItem[] => i.map((q) => (q.t === undefined || (q.t < 4 && q.t >= -1) ? { ...q, t } : q));
 
-// 2 · quem joga sacode o dado na mão erguida, e o lança (§269: antes era uma mão sozinha, enorme e com outra luz; agora é a pessoa, e a mão é do corpo dela)
+// 2 · a mão que sacode o dado (§269: do tamanho das cabeças em volta, no traço do corpo)
+const S_MAO = 11;
 export const sacode = (t: number, passo: number): VCena => {
   const c = praca(t + 7, 6.5, 6.2, 2.6, -15);
-  const vai = suave(t / 0.4);
+  const vai = de(t, 0, 0.35);
   const forca = cl((t - 0.35) / 0.5);
-  const sac = t < 1.7 ? Math.sin(t * 19) * forca : 0;
-  const cai = de(t, 1.62, 1.86) * (1 - de(t, 1.88, 1.98)); // (abaixa, para tomar impulso)
-  const sobe = salta(t, 1.88, 2.08);
-  const LARGA = 1.98; // (a mão se abre; no mesmo instante o dado sai dela)
-  const abre = de(t, LARGA - 0.02, LARGA + 0.12);
+  const sac = t < 1.75 ? Math.sin(t * 19) * forca : 0;
+  const cai = de(t, 1.7, 1.9); // (abaixa, para tomar impulso)
+  const sobe = salta(t, 1.9, 2.15);
+  const y = mix(66, 28, vai) + sac * 2.1 + cai * 7 - sobe * 17;
+  const x = 60 + sac * 1.1;
+  const abre = de(t, 1.96, 2.12);
+  // (o dado preso entre o polegar e os dedos; no alto, a mão se abre e ele voa)
+  const E = junta(gz(-sac * 7), gx(cai * 8));
+  const LARGA = 1.96; // (a mão começa a se abrir; no mesmo instante o dado sai dela)
+  const M = junta(E, ERGUIDA.m);
+  const aberta = junta(gz(0), junta(gy(-14), gx(6)));
+  const mao = (q: M3) => (abre > 0 ? gira(q, aberta, abre) : q);
+  const px = x - 1;
+  const py = y + 5;
+  const [ex, ey] = ondeFica(px, py, S_MAO, M, ERGUIDA.p);
   const voo = Math.max(0, t - LARGA);
-  const bd: [number, number] = [mix(mix(mix(34, 66, vai) + 3 * sac, 50, cai), 104, sobe), mix(mix(mix(92, 168, vai) + 9 * sac, 132, cai), 176, sobe)];
-  const M = junta(gz(-9 * sac + 20 * cai), giro(27, -32));
-  const mao = { abre, m: voo > 0 ? undefined : M, s: 2.35, gira: 5 * sac, meio: [0, 0] };
-  const X = 45;
-  const H = 150;
-  const fig = figura(X + 0.5 * sac, 153 - 1.6 * Math.abs(sac) * 0.3 + 5 * cai + 7 * sobe, H, { ...EM_PE, be: [-16, 10], bd, inc: 1.5 + 2 * cai - 3 * sobe, cab: 3 + 2 * sac * 0.4 - 7 * sobe }, { ...A, rosto: 0, vento: sopro(t, X) * 0.5, dado: mao });
-  const [ex, ey] = mao.meio;
-  // os riscos do sacudir, em volta da mão
+  // (o dado, preso ou já saindo, está na mesma cena que os dedos: os de trás ficam atrás dele até ele passar por cima da mão)
+  const sai = { x: ex, y: ey - voo * 190, z: vez(M, ERGUIDA.p)[2] * S_MAO + voo * 40, s: S_MAO * MEIA_ARESTA + voo * 14, m: voo > 0 ? junta(gx(voo * 60), junta(gz(-sac * 7 + voo * 40), junta(ERGUIDA.d, gy(voo * 700)))) : junta(E, ERGUIDA.d) };
+  const i = maoViva(px, py, S_MAO, { m: mao(M), dedos: mistura3(ERGUIDA.dedos, ABERTA, abre), pol: mistura3(ERGUIDA.pol, POL_ABERTO, abre), solto: sai });
+  // os riscos do sacudir
   const r: VItem[] = [];
-  if (forca > 0.5 && t < 1.7) for (const l of [-1, 1]) for (let k = 0; k < 3; k++) r.push({ p: [-0.35, 0, 0.35].map((a) => [ex + l * Math.cos(a) * (9.5 + k * 2.3 + sac), ey + 1 + Math.sin(a) * (9.5 + k * 3)]), c: true, fino: k > 0, e: 0.6, t: 1 });
-  const D: VItem[] = [];
-  if (voo > 0) {
-    for (let k = 0; k < 5; k++) r.push({ p: [[ex - 4 + k * 2, ey - 1 - (k % 3) * 2], [ex - 4 + k * 2, ey - 8 - voo * 60 - (k % 2) * 4]], fino: true, reto: true });
-    D.push(...dado(ex, ey - voo * 190, 3.5 + voo * 9, junta(gx(voo * 60), junta(gz(voo * 40), junta(giro(27, -32), gy(voo * 700))))));
-  }
+  if (forca > 0.5 && t < 1.75) for (const l of [-1, 1]) for (let k = 0; k < 3; k++) r.push({ p: [-0.35, 0, 0.35].map((a) => [x + l * Math.cos(a) * (10.5 + k * 2.6 + sac), y + 3 + Math.sin(a) * (10.5 + k * 3)]), c: true, fino: k > 0, e: 0.6, t: k > 1 ? 5 : 1 });
+  if (voo > 0) for (let k = 0; k < 7; k++) r.push({ p: [[x - 9 + k * 3, y - 14 - k % 3 * 3], [x - 9 + k * 3, y - 22 - voo * 60 - k % 2 * 5]], fino: true, reto: true });
   void passo;
-  c.g.push({ i: longe(emVolta(t, 6 + 16 * sobe)), ferve: 3 }, { i: r }, { i: fig, ferve: 2 }, { i: D, ferve: 2 });
+  c.g.push({ i: longe(emVolta(t, 6 + 16 * sobe, 77, 1.1)), ferve: 3 }, { i: r }, { i, ferve: 2 });
   return c;
 };
 

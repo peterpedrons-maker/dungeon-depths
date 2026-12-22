@@ -399,7 +399,6 @@ export interface Roupa {
   pegaE?: number[]; // a mão esquerda vai até este ponto (unidades do desenho; o 3º número, 1 ou -1, é o lado do cotovelo)
   pegaD?: number[];
   chora?: number; // 0..1: os olhos se fecham
-  dado?: { abre: number; m?: number[][]; s?: number; gira?: number; meio?: number[] }; // a mão direita (do desenho) segura o dado (gente.ts `maoDado`); o desenho escreve em `meio` onde ele ficou
   cochicha?: number; // 0..1: a mão em concha ao lado da boca (de lado, `rosto` 1 ou −1)
   rosto?: -1 | 0 | 1 | 2; // de perto: para onde olha (−1 esquerda, 0 para nós, 1 direita, 2 de costas); sem isto, a cabeça cheia (de longe)
 }

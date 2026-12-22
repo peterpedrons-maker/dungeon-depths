@@ -13589,7 +13589,7 @@ segura o dado «ficou bem estranha». E, durante o trabalho: pode ficar de frent
 - **A mão** (`maoviva.ts`, no lugar da `mao3`): a palma em fatias, os dedos que engrossam nas juntas, a carne do polegar, as unhas no dorso.
 - **O dado é o de sempre, a giz** (`pecasvivas.ts` `dado`; na 1ª versão desta rodada ele virou pedra lisa em 3D, e o Pedro preferiu o de antes: «o dado antes estava mais
   bonito»). Na mão, a forma dele entra no relevo só para a PROFUNDIDADE (`vazado`): o dedo da frente o tapa, o de trás é tapado, e o buraco mostra o dado a giz.
-- *(trocado no §269: a mão que joga agora é a do próprio corpo)* **Uma pega só, calculada** (`DE_LADO`; `tools/prologo_pega.mjs`): o polegar na frente, o indicador e o médio atrás; as três pontas encostam nas faces e nenhum dedo
+- **Uma pega só, calculada** (`DE_LADO`; `tools/prologo_pega.mjs`): o polegar na frente, o indicador e o médio atrás; as três pontas encostam nas faces e nenhum dedo
   entra no dado, na palma ou em outro dedo. É a mesma em pegar, sacudir, parar e devolver; quem gira a mão gira o dado junto. Ao lançar, o dado sai no mesmo instante
   em que a mão se abre, ainda na mesma cena dos dedos.
 - **O peso:** 30 a 65 ms por quadro no PC de teste sem placa de vídeo, a mesma faixa de antes.
@@ -13656,13 +13656,11 @@ Pedro: «pode mexer na luz das salas, e enriquecer as salas se necessário! Alé
 - **O leito** (`leito.ts`): laje, seixos juntos nas beiras e algas deitadas na corrente. No canal da cidade (que não tinha fundo) e na cisterna do capítulo 1.
 - **A boca da cisterna** (`aduelas`, `arch.ts`): era um tubo liso com a pedra esticada; agora são duas fiadas de blocos em cunha.
 
-## 269. O prólogo: a mão que joga o dado é a mão do corpo (pedido do Pedro, 22/12)
+## 269. O prólogo: a mão que joga o dado no traço e na medida do corpo (pedido do Pedro, 22/12)
 
-Pedro: «a mão jogando o dado tá destoando do restante do cenário… o braço e a mão num aspecto diferente do resto do corpo… tem que ficar tudo igual ao corpo do personagem… a mão tá ficando
-maior do que a cabeça.» A mão era um corpo em volume com luz própria (§265), desenhada grande e sozinha; o corpo é uma forma chapada de giz. Eram duas matérias e duas escalas.
-- **A mão é do corpo** (`gente.ts`, `maoDado`): palma, dedos e polegar são os mesmos tubos dos braços, no mesmo tom, com o mesmo contorno, e nas medidas da pessoa (a mão tem cerca de metade da
-  cabeça). Os dedos passam por trás do dado e dobram por cima; o polegar o prende pela frente; `abre` solta. Em `figura`, `o.dado`; de costas, `deCostas`.
-- **Sempre se vê quem joga.** A primeira vez (`sacode`): a pessoa inteira, de frente, com o braço erguido, sacode, abaixa para tomar impulso e lança; a roda atrás dela segue o dado. A segunda
-  (`pega`, `para`, `devolve`): alguém de costas diante da mesa, do começo ao fim no mesmo enquadramento; quando a mão para, o desenho cresce devagar em volta dela. O dado tem o mesmo tamanho na
-  laje e na mão.
-- As mãos pequenas que tocam um ombro ou apontam o céu (`maoviva.ts`) também ficaram chapadas, no tom da pele. O que sobrou da mão grande (a pega calculada, a ferramenta dela) saiu.
+Pedro: «a mão jogando o dado tá destoando do restante do cenário… o braço e a mão num aspecto diferente do resto do corpo… a mão tá ficando maior do que a cabeça.» Uma primeira resposta mudou
+também o enquadramento (a pessoa inteira) e ele não quis: **«eu quero que fique como estava antes, apenas ajustar o que eu tinha pedido»**. Os planos são os de sempre (`sacode`, `pega`, `para`,
+`devolve`); mudaram só estas duas coisas:
+- **A matéria** (`maoviva.ts`, `relevo.ts` `chapado`): a mão deixou de ter luz própria. É chapada, no tom e no grão da pele das figuras, com o contorno grosso delas; do volume ficam a forma e o
+  que tapa o quê (o fio escuro entre os dedos). A manga tem o tom da túnica; o contorno do braço passa para a mão sem falha, e o cotovelo ficou redondo.
+- **O tamanho:** de quem está de costas, a mão ficou menor que a cabeça (a palma foi de 11,6 para 8,2); sozinha, em primeiro plano, de 18–27 para 11–12. O dado encolheu junto (é a mesma pega).
