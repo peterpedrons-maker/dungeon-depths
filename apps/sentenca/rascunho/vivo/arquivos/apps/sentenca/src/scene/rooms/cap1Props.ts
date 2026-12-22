@@ -89,6 +89,7 @@ export function propsGrades(kit: Kit, o: { X0: number; X1: number; H: number; ga
 
   // 2 · À ESQUERDA, a visita que acabou mal: o banquinho caído e a trouxa que ela trazia
   p.banquinho(X0 + 0.44, -0.5, { r: 0.18, h: 0.36, tomba: true });
+  p.solido(X0 + 0.06, 0, -0.96, X0 + 0.68, 0.4, -0.27); // (com as pernas para o ar)
   p.trouxa(X0 + 0.38, 0, -1.45, 0.26, PANO.verde);
 
   // 3 · A REFEIÇÃO QUE PASSAVA PELAS BARRAS: a tábua com duas tigelas deste lado; do outro, a tigela de quem puxava

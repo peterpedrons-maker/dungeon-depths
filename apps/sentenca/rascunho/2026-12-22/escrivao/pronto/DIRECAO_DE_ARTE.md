@@ -401,12 +401,12 @@ eco, figura ou objeto do cenário tem dois quadrados acesos lado a lado.
     cabeça vai na frente do olhar e o tronco segue. A mão que ofereceria vira a palma (`pose.palma`). Quem chama as poses não muda nada.
   - **A roupa é tecido** (`scribePano.ts`): a túnica, o casaco, a capa e as mangas são folhas de pontos com peso, que não esticam (de pé, 5 a 8% no
     pior fio; sentado, muito mais nas dobras do quadril, onde não se vê), caem sobre o corpo, umas sobre as outras, no degrau (`pose.banco`: a altura
-    do assento e a beira dele) e na mureta (`pose.press`). O casaco é ABERTO na frente e cai dos lados da perna quando ele senta. Só o bico do
+    do assento e a beira dele; só de costas para ele, porque a beira gira com quem senta) e na mureta (`pose.press`). O casaco é ABERTO na frente e cai dos lados da perna quando ele senta. Só o bico do
     capuz e a chave continuam ossos com mola (`scribeCloth.ts`).
   - **Regras para quem mexer:** o passo do pano é fixo (1/240 s), com interpolação: 30, 60 e 144 quadros dão a mesma roupa; toda decisão «de que
     lado fica este ponto» é em RAMPA, nunca em corte (o corte vira tremor parado: foi assim que a manga e a mão esquerda tremiam); cada prega da
     saia fica do seu lado de cada perna (ao levantar depressa, a perna atravessava a saia e a barra andava presa entre as duas), menos encostado
-    no parapeito; a manga tem trela (26 cm: lã grossa não voa quando o braço volta); a capa passa
+    no parapeito; a manga tem trela (26 cm: lã grossa não voa nem sobe acima do braço quando ele volta depressa); a capa passa
     por CIMA do braço, e um ponto que escorregou para baixo dele volta para o lado dele. A prova é `node tools/verify_escrivao_pano.mjs --tudo`, que passa
     por todos os movimentos das cenas a 30, 60 e 144 e conta, na imagem, onde uma peça de dentro aparece na frente da de fora (limite: 5 em 10
     mil pontos; dentro da pedra, zero).
