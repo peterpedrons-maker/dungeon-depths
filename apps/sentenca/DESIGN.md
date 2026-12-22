@@ -24,6 +24,7 @@ substituir uma antiga.
 | a planta e o level design | §73 (cap. 1), §125 (a regra), §126 (cap. 2) | §20 |
 | os furos de luz e as gemas | §69, §72, §73; as duas últimas gemas do cap. 3 (o ábaco, a mesa de luz da Biblioteca): §223 | |
 | arte e luz | §43, §44, §61 a §66, §99, §100; a colisão §124; os panos com peso §151; **o z-fighting (faces coplanares ganham dono no carregamento): §211**; **os glifos legíveis de longe (as mipmaps nítidas da escrita): §236** | |
+| **o prólogo (o filme a giz antes do poço)** | §261 (o que é hoje: tela cheia, balões, atos), §238 (o som da parede e do vento), §233 (a 1ª versão); o roteiro: `docs/PROLOGO_MURAL.md` |
 | som e música | §60, §79, §86, §116; o som do fim do capítulo 2 (o 1º eco, a placa subindo, o quarto do salão de 28 m) §162; o capítulo 3: os sinos e a maquinaria §200, e os sons das salas do meio, do alçapão do atalho e da lanterna §230; a música e os sons do prólogo em mural §238; as músicas dos capítulos 3 e 4 §242 | |
 | interface (tela inicial, menus, carregamento, falas) | §45, §46, §80, §82, §83, §87, §88, §105, §110, §112, §115; a troca de face e a página das faces do caderno §147; **a plaquinha da face (a face escolhida sempre à vista, a do dado lá fora ao lado) e a troca mais clara §218**; **o tutorial guiado do Eco na Vertigem (só até o 1º eco) e o recolher que diz «deixa o eco» §219**; **o sistema da interface (duas superfícies do kit, pedra e papel; poucas cores, uma escala de letra, um jeito de entrar; a fala no papel do caderno) §221**; o dado pede o caderno quando o Peso chega §149; o HUD quieto nos momentos de roteiro (sem mira, fantasma nem aviso) §152; **o kit da interface** (a pedra pintada, a estela da tela inicial, as folhas dos espaços, a palavra que acende no sulco) §155 | §28 |
 | **o controle (gamepad)**: o mapa de botões, os contextos, o cursor do caderno, o teclado do controle, os ícones dos botões, a vibração | **§222** | |
@@ -13476,3 +13477,40 @@ O defeito: o desenho da água deslizava inteiro, rígido, numa direção só. Em
   marcas e as cestas à vista; agita enquanto o nível anda) e todas as poças do jogo (`poca()`: `kit.puddle` e a pocinha de cada goteira): escurecem a
   pedra e espelham as chamas de perto.
 - **O peso** (SwiftShader, com o espelho de verdade ligado): canal 44 → 57 ms, praça 60 → 74, cais (sem espelho) igual. No celular o espelho não liga.
+
+## 261. O prólogo é um filme a giz (pedido do Pedro, 22/12)
+
+**O pedido.** Depois do teste do mural vivo: a tela cheia, tudo a giz, sem parede atrás, com balões de glifos no lugar da legenda; os glifos bem
+alinhados; mais detalhe; o dado jogado de perto; a estrela com impacto NA CASA; pode ser longo, porque dá para pular. O peso no celular fica para
+depois. (As histórias do Contador nesse estilo: depois, a pedido dele.)
+
+**A ordem dos planos e os balões:** `docs/PROLOGO_MURAL.md`. **O código** (`src/ui/conto/`):
+- `vivo.ts`: o pintor (formas cheias que cobrem o de trás, traços, o grão do giz calculado uma vez por pixel, o corte do que cai fora da tela), o boneco
+  articulado e `riscando` (o desenho sendo feito, do fundo para a frente);
+- `telaviva.ts`: a tela cheia (120 × 67,5 unidades em volta de y = 25, cortando a sobra): a noite pontilhada, a luz de vela (tom 6) e a luz fria da
+  estrela (tom 7) com halo, o clarão (no pico, o negativo: a noite clara e o risco escuro) e os BALÕES;
+- `pecasvivas.ts`: o dado em 3D, a mão (fechada ↔ aberta) e os dedos que pousam o dado, a cabra, os cacos, as rachaduras;
+- `cidadeviva.ts` (a cidade em 3D e a Casa, com `dano` e `frio`), `leiviva.ts`, `noiteviva.ts`, `boatoviva.ts`: as cenas; `prologovivo.ts`: a lista de
+  planos, com a duração, o ato e os sons de cada um; `PrologoScreen.tsx`: a tela (a parede, o desenho que cresce, o filme, a volta, o vento).
+
+**Os glifos alinhados.** O desalinho vinha de dois lugares: cada glifo era centrado pela grade 3 × 3 (o de poucos pontos ficava subido ou de lado) e o
+passo da grade caía em meio pixel. Agora: o passo é PAR e em pixels inteiros, os traços e os pontos têm largura ímpar, cada glifo é centrado na mesma
+linha pela TINTA dele, e o vão entre dois glifos é o vão entre as tintas, sempre igual (maior entre palavras). Todos os balões têm a mesma altura.
+
+**O golpe.** O canto de cima da Casa se parte (a lasca, com o miolo à vista), as rachaduras descem pelas duas faces, os blocos voam em câmera lenta, a
+roda de choque, e a luz fria da estrela escorre para DENTRO das rachaduras (é a mesma luz do capítulo 4: `HISTORIA.md` B12). A Casa fica quebrada em
+todos os planos seguintes. Nenhum fogo.
+
+**O dado.** Gira em 3D com o UM sempre virado para nós, então a face de baixo (o SEIS) nunca aparece (G3). Ele para com o UM em cima, o DOIS na frente e
+o TRÊS do lado: a mesma imagem da Casa.
+
+**O tempo.** O filme anda no relógio de verdade, a 24 quadros por segundo com o traço refeito a 12; se um quadro passa de 30 ms, desce sozinho para 12.
+No PC de teste (sem placa de vídeo), ~30 ms por quadro de 640 × 360 (era ~75 antes do grão calculado e do corte). Espaço, Enter ou um toque passam
+para o próximo PLANO; Esc pula tudo. Não foi medido num celular de verdade.
+
+**O som.** A música «Antes da Luz» foi refeita em seis atos (`musicPrologo.ts`, `q0` … `q5`; os tempos são os dos planos: quem mudar uma duração acerta
+lá), com o mesmo tema: o único Ré maior é o da lei cumprida; na mão que para, o tema fica sem o fim. Os sons do filme (`audio.ts` `proFx`) são todos de
+gravações que o jogo já tinha, baixos, menos o golpe.
+
+**O caderno.** As quatro folhas de «Antes da Luz» (Conversas) guardam os quatro momentos falados, com gravuras novas; os nomes `pro-1` … `pro-4` são os
+mesmos, então os jogos salvos continuam valendo. O prólogo antigo (`ui/conto/prologo.ts`, `?vitrine=prologo`) saiu.

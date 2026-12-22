@@ -327,13 +327,10 @@ jogando e os relatórios de erro do aparelho dele.
 
 ## Ideias e pendências guardadas (não esquecer, não agora)
 
-- **O MURAL VIVO (teste, 22/12):** o prólogo animado, a ideia do Pedro: a moldura fica parada na parede e o «zoom» é outro desenho, maior, dentro dela.
-  O estilo está APROVADO («ficou muito bom mesmo»), com o pedido de mais riqueza, profundidade e uma cidade. Prontos 31 s em oito planos
-  (`ui/conto/prologovivo.ts`): a cidade de antes em 3D riscado a giz (`cidadeviva.ts`: a MESMA praça da s10 do cap. 4, vista do mesmo balcão, viva: o sino
-  com badalo, a mesa com gente, a criança na cadeira que lá está vazia) e a noite da estrela (`estrelaviva.ts`). FORA do jogo (nada o chama). Falta: o
-  boato e a queda, os sons, medir no celular (~20 ms por passo no PC de teste) e trocar o prólogo. **Decidido (22/12):** o Juiz entra sem nome
-  no boato: a mão que pega o dado, para, e não lança. **Ideia nova do Pedro (22/12), em conversa:** TELA CHEIA, tudo desenhado a giz (sem a parede), com
-  a fala dos personagens em BALÕES de glifo (o papel do balão do dado) no lugar da legenda; prova feita em duas imagens (o pintor já aceita `cheia`).
+- **O PRÓLOGO É UM FILME A GIZ (FEITO em 22/12; `DESIGN.md` §261, `docs/PROLOGO_MURAL.md`):** tela cheia, 24 planos (~1 min 50 com a parede), balões de
+  glifos alinhados, o dado de perto, o golpe na Casa, a mão que para (o Juiz, sem nome), a música em seis atos. **Falta:** o Pedro ver e ouvir; medir
+  num celular de verdade (o pedido dele: isso depois). **Depois, a pedido dele:** as histórias do Contador nesse mesmo estilo (hoje a 1ª é o mural
+  parado, `historia1.ts`), com a cidade e as peças já prontas (`cidadeviva.ts`, `pecasvivas.ts`).
 - **ANIMAÇÃO DE VERDADE (Pedro, 21/12; para depois):** o Pedro quer ver uma animação do jogo que não seja gravação de jogo. Dois caminhos
   conversados: (1) um curta em pixel art desenhado quadro a quadro por código, no estilo do jogo (paleta, glifos, Escrivão, dado, Casa), com a
   música e os sons; teste sugerido: 15 a 20 s da noite da estrela (HISTORIA B12); (2) geradores de vídeo com IA grátis (CapCut/Dreamina, Google

@@ -1,5 +1,5 @@
-// O PRÓLOGO EM MURAL (docs/PROLOGO_MURAL.md; DESIGN.md §233): quatro quadros riscados a giz, mudos, que tocam ANTES da abertura na 1ª vez
-// que um jogo começa (os desenhos: ui/conto/prologo.ts; a tela: ui/conto/PrologoScreen.tsx). Aqui só o combinado entre o motor e a tela: o
+// O PRÓLOGO (docs/PROLOGO_MURAL.md; DESIGN.md §233, §261): o filme a giz, mudo, com balões de glifos, que toca ANTES da abertura na 1ª vez
+// que um jogo começa (os planos: ui/conto/prologovivo.ts; a tela: ui/conto/PrologoScreen.tsx). Aqui só o combinado entre o motor e a tela: o
 // motor pede (`prologo.play`), fica no preto e parado, e segue para a cena de acordar quando a tela avisa que acabou (ou foi pulado).
 //  · Toca uma vez por jogo salvo (o marco `prologo`); pulado ou visto, os quatro trechos vão para a seção «Conversas» do caderno.
 //  · Nos testes (`?titulo=0`, a entrada sem tela inicial que os verificadores e as capturas usam) não toca, a não ser com `?prologo=1`;
@@ -14,6 +14,7 @@ import { createStore } from './store';
 export interface ProSom {
   ev: (e: ProEvento, n?: number) => void;
   cena: (c: ProCena) => void;
+  fx: (nome: string) => void; // (§261) os sons de dentro do filme (o dado, a estrela, os balões)
   // libera o som (o 1º gesto): a tela do prólogo pega as teclas e os toques antes do jogo, então ela mesma avisa
   destrava: () => void;
 }

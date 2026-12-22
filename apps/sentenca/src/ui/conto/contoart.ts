@@ -692,6 +692,8 @@ export function makeConto(frames: CFrame[], opts: { braseiros?: boolean } = {}) 
       });
     },
     frame: () => fi,
+    // (o prólogo vivo) onde o desenho está na tela: a câmera entra nele e volta
+    caixa: () => ({ bx, by, sc }),
     finished: () => finished,
     // (o som do prólogo, DESIGN.md §238; audio.ts `ProGiz`) a ponta do giz agora: riscando um traço (`on`; o levantar curto entre um traço e o
     // seguinte não conta como parar), onde, quantos traços e pontos já começaram, quantos glifos da legenda e onde o último, e a dissolução

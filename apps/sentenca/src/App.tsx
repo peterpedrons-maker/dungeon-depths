@@ -45,7 +45,7 @@ import { DEMO } from './demo';
 import './ui/hud.css';
 
 // (?vitrine=conto: o PROTÓTIPO da tela do conto do Contador, ui/conto/; fora do jogo e da demo, carregado só nessa vitrine)
-const CONTO = import.meta.env.MODE !== 'demo' && ['conto', 'prologo'].includes(new URLSearchParams(location.search).get('vitrine') ?? ''); // (`prologo`: os quadros do prólogo em mural, na mesma tela)
+const CONTO = import.meta.env.MODE !== 'demo' && new URLSearchParams(location.search).get('vitrine') === 'conto'; // (a 1ª história do Contador)
 const ContoScreen = lazy(() => import('./ui/conto/ContoScreen'));
 const PrologoScreen = lazy(() => import('./ui/conto/PrologoScreen')); // (o prólogo em mural, antes da abertura: DESIGN.md §233)
 

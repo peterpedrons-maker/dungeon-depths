@@ -1,20 +1,43 @@
-// O PRÓLOGO VIVO (teste, 22/12, fora do jogo): a cidade de antes (cidadeviva.ts) e a noite da estrela (estrelaviva.ts), na mesma moldura
-import { aMesa, bateNaCidade, doAlto, naPraca } from './cidadeviva';
-import { MOLDURA, plano2, plano3, plano4, plano6 } from './estrelaviva';
-import type { CFrame } from './historia1';
+// O PRÓLOGO VIVO (DESIGN.md §261; pedido do Pedro, 22/12): os planos, na ordem, com a duração de cada um, o ATO a que ele pertence (a música muda
+// a cada ato: scene/musicPrologo.ts) e os sons dele (scene/audio.ts `proFx`). Tela cheia, tudo a giz, poucos balões de glifos. A tela que toca
+// isto: PrologoScreen.tsx.
+import { aMesa, doAlto, naPraca } from './cidadeviva';
+import { boca1, boca2, boca3, boquinha, cerco, devolve, olhaACasa, para, pega, poco } from './boatoviva';
+import { briga, emPaz, naLaje, noAr, sacode } from './leiviva';
+import { cometa, golpe, onda, passa, silencio, vaiBater, vejam } from './noiteviva';
 import type { VCena } from './vivo';
 
-export const PLANOS_VIVOS: [number, (t: number, p: number) => VCena][] = [[8.2, doAlto], [5.2, naPraca], [3.6, aMesa], [2.9, plano2], [1.7, plano3], [1.85, plano4], [3.8, bateNaCidade], [3.6, plano6]];
-export const PROLOGO_VIVO: CFrame[] = [
-  {
-    items: MOLDURA,
-    line: ['todos', 'ver', 'casa', 'mem'],
-    draw: PLANOS_VIVOS.reduce((a, p) => a + p[0], 0),
-    vivo: (t, passo) => {
-      let k = 0;
-      let u = t;
-      while (k < PLANOS_VIVOS.length - 1 && u >= PLANOS_VIVOS[k][0]) u -= PLANOS_VIVOS[k++][0];
-      return PLANOS_VIVOS[k][1](u, passo);
-    },
-  },
+export interface Plano {
+  d: number; // segundos
+  f: (t: number, passo: number) => VCena;
+  ato: number; // 0 a cidade · 1 a lei · 2 a estrela · 3 o boato · 4 a mão · 5 a queda
+  sons?: [number, string][]; // [quando, o som]
+}
+export const PLANOS: Plano[] = [
+  { d: 8.4, f: doAlto, ato: 0, sons: [[4.6, 'sino'], [7.0, 'sino']] },
+  { d: 5.2, f: naPraca, ato: 0, sons: [[0.3, 'sino'], [1.2, 'passos'], [2.7, 'sino']] },
+  { d: 4.4, f: aMesa, ato: 0, sons: [[0.7, 'tigela'], [2.2, 'tigela']] },
+  { d: 4.3, f: briga, ato: 1, sons: [[0.2, 'arrasta'], [0.5, 'balao'], [1.3, 'balao'], [1.9, 'arrasta']] },
+  { d: 2.35, f: sacode, ato: 1, sons: [[0.4, 'sacode'], [1.98, 'joga']] },
+  { d: 2.6, f: noAr, ato: 1, sons: [[0.05, 'gira']] },
+  { d: 3.9, f: naLaje, ato: 1, sons: [[0.42, 'bate1'], [1.12, 'bate2'], [1.56, 'bate3'], [1.82, 'bate4'], [2.55, 'um']] },
+  { d: 4.4, f: emPaz, ato: 1, sons: [[3.0, 'passos']] },
+  { d: 3.5, f: vejam, ato: 2, sons: [[0.6, 'brilho'], [1.35, 'balao']] },
+  { d: 1.8, f: cometa, ato: 2, sons: [[0, 'cometa']] },
+  { d: 1.85, f: passa, ato: 2, sons: [[1.38, 'jarro']] },
+  { d: 0.75, f: vaiBater, ato: 2, sons: [[0, 'cai']] },
+  { d: 4.4, f: golpe, ato: 2, sons: [[0.48, 'golpe'], [1.3, 'racha'], [2.2, 'racha2'], [2.0, 'frio']] },
+  { d: 3.3, f: onda, ato: 2, sons: [[0.1, 'onda'], [0.9, 'sinoSolto']] },
+  { d: 4.4, f: silencio, ato: 2, sons: [[0.5, 'frio']] },
+  { d: 3.1, f: boca1, ato: 3, sons: [[0.8, 'balao']] },
+  { d: 3.2, f: boca2, ato: 3, sons: [[0.6, 'balao'], [1.15, 'balao']] },
+  { d: 5.0, f: boca3, ato: 3, sons: [[0.3, 'cochicho'], [2.5, 'balaoG'], [2.95, 'balao'], [3.3, 'balao']] },
+  { d: 3.8, f: pega, ato: 4, sons: [[1.9, 'pegaDado']] },
+  { d: 4.8, f: para, ato: 4, sons: [[0.6, 'sacode1'], [1.3, 'coracao'], [2.15, 'coracao'], [3.0, 'coracao']] },
+  { d: 3.6, f: devolve, ato: 4, sons: [[1.28, 'poe']] },
+  { d: 3.7, f: olhaACasa, ato: 4, sons: [[0.6, 'vento']] },
+  { d: 5.05, f: cerco, ato: 5, sons: [[0.7, 'balao'], [1.25, 'balao'], [1.7, 'balao'], [2.05, 'balao'], [2.35, 'balao'], [2.55, 'balao'], [2.72, 'balao'], [2.88, 'balaoG'], [3.6, 'racha'], [4.05, 'abre']] },
+  { d: 5.6, f: poco, ato: 5, sons: [[0, 'queda']] },
 ];
+export const PROLOGO_DUR = PLANOS.reduce((a, p) => a + p.d, 0);
+export const FIM_PLANO = boquinha;

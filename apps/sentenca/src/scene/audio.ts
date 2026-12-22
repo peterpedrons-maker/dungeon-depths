@@ -175,7 +175,7 @@ export type MusicScene = 'title' | 'game';
 // O PRÓLOGO EM MURAL (DESIGN.md §238; a tela: ui/conto/PrologoScreen.tsx; o combinado com o motor: story/prologo.ts). Os EVENTOS que a tela
 // dispara, na ordem em que acontecem: 'prepara' (o motor vai mostrar o prólogo: o mundo cala e a música do jogo espera), 'achado' (a tela
 // começou), 'faisca' n (a tentativa n do isqueiro, 0..2), 'pega' n (o braseiro n pegou de vez: 0 = o da esquerda, 1 = o da direita),
-// 'quadro' n (o quadro n começou a ser riscado, 0..3), 'vento' (o vento do fim), 'apaga' n (o fogo n apagou), 'escuro' (o preto), 'pular'
+// 'quadro' n (o ATO n do filme começou, 0..5: §261), 'vento' (o vento do fim), 'apaga' n (o fogo n apagou), 'escuro' (o preto), 'pular'
 // (o jogador pulou: tudo desce rápido) e 'fim' (o prólogo acabou: o poço volta e a música do jogo conta os 22 s dela daqui)
 export type ProEvento = 'prepara' | 'achado' | 'faisca' | 'pega' | 'quadro' | 'vento' | 'apaga' | 'escuro' | 'pular' | 'fim';
 // a ponta do giz no quadro de agora (contoart.ts `pen`): f = o quadro; on = riscando um traço; x, y = onde (fração da tela); n = quantos traços
@@ -2933,7 +2933,7 @@ export class Sfx {
           this.sample('ignite', 0.49, 1, 0, 0.3, fxPan(0), 0, 0, 0, false, true);
           this.sample('ignite', 0.35, 1.06, 0.12, 0.3, fxPan(1), 0, 0, 0, false, true);
         }
-        this.proSec(`q${Math.max(0, Math.min(3, n))}` as ProSecao, 0.8);
+        this.proSec(`q${Math.max(0, Math.min(5, n))}` as ProSecao, 0.8);
         break;
       // o vento: a rajada leve (a chama deita e volta) e a forte, que fica (o laço do vento segue o desenho em `prologoCena`)
       case 'vento':
@@ -2958,6 +2958,51 @@ export class Sfx {
         this.laneTo('pro', 0, 0.25);
         this.proCut(0.5);
         break;
+    }
+  }
+
+  // (DESIGN.md §261) OS SONS DE DENTRO DO FILME, pelo nome (ui/conto/prologovivo.ts, `sons`). Baixos: a música manda (o Pedro, 20/12); só o golpe
+  // da estrela passa por cima dela
+  proFx(nome: string) {
+    if (!this.proOn || !this.ac || this.mode === 2) return;
+    const s = (n: string, vol: number, rate = 1, delay = 0, verb = 0.2, pan = 0, lp = 0, dur = 0, off = 0) => this.sample(n, vol, rate, delay, verb, pan, lp, off, dur, false, true);
+    const r = rand(0.95, 1.06);
+    switch (nome) {
+      case 'sino': s('sino', 0.13, 1, 0, 0.6, -0.4, 3200); break;
+      case 'sinoSolto': [0, 0.42, 0.95, 1.7].forEach((t, i) => s('sino', 0.19 - i * 0.035, 1 + i * 0.004, t, 0.7, -0.35, 4200)); break;
+      case 'passos': for (let i = 0; i < 6; i++) s(i % 2 ? 'step_stone_l' : 'step_stone_r', 0.07, rand(0.95, 1.1), i * 0.36, 0.2, -0.3 + i * 0.1, 3000); break;
+      case 'tigela': s('bounce4', 0.05, 2.1 * r, 0, 0.15, rand(-0.4, 0.4), 5200); break;
+      case 'arrasta': s('step_rubble_l', 0.13, 0.9, 0, 0.15, -0.45); s('step_rubble_r', 0.13, 0.85, 0.5, 0.15, 0.45); s('step_rubble_l', 0.09, 0.95, 1.0, 0.15, -0.45); break;
+      case 'balao': s('put1', 0.15, 1.5 * r, 0, 0.12, 0, 5200); s('chalk1', 0.05, 1.1 * r, 0.05, 0.1, 0, 7000, 0.12, 0.1); break;
+      case 'balaoG': s('put2', 0.24, 1.0, 0, 0.25, 0, 5200); s('put1', 0.14, 1.3, 0.02, 0.15, 0, 6000); break;
+      case 'sacode': for (let i = 0; i < 8; i++) s(i % 2 ? 'bounce3' : 'bounce4', 0.07 + i * 0.012, 1.25 + (i % 3) * 0.1, i * 0.165, 0.12, i % 2 ? 0.08 : -0.08, 5200, 0.12); break;
+      case 'sacode1': for (let i = 0; i < 3; i++) s(i % 2 ? 'bounce3' : 'bounce4', 0.13 - i * 0.03, 1.25, i * 0.17, 0.12, 0, 5200, 0.12); break;
+      case 'joga': s('throw1', 0.34, 0.95, 0, 0.25); break;
+      case 'gira': s('throw2', 0.16, 0.55, 0, 0.5, 0, 2600); s('gust', 0.07, 1.5, 0, 0.4, 0, 1800, 2.4); break;
+      case 'bate1': s('bounce1', 0.55, 0.85, 0, 0.35, -0.1); s('boom', 0.14, 1.5, 0, 0.3, 0, 500); break;
+      case 'bate2': s('bounce2', 0.36, 0.92, 0, 0.3, -0.05); break;
+      case 'bate3': s('bounce3', 0.26, 0.95, 0, 0.3); break;
+      case 'bate4': s('bounce4', 0.18, 1, 0, 0.3); s('roll', 0.14, 1.1, 0.04, 0.2, 0, 4200, 0.5); break;
+      case 'um': s('gem1', 0.07, 0.8, 0, 0.8); break;
+      case 'brilho': s('gem2', 0.05, 1.4, 0, 0.9, -0.5); break;
+      case 'cometa': s('gust', 0.42, 0.8, 0, 0.3, -0.3, 5200, 2.6); s('throw2', 0.18, 0.45, 0, 0.5, 0.2, 1800); break;
+      case 'jarro': s('bounce2', 0.26, 1.7, 0, 0.3, 0.1); s('step_rubble_r', 0.28, 1.4, 0.03, 0.25, 0.15); s('bounce4', 0.12, 2.0, 0.16, 0.2, 0.25); break;
+      case 'cai': s('gust', 0.42, 1.35, 0, 0.3, -0.3, 0, 1.4); s('throw1', 0.2, 0.55, 0.1, 0.4, 0, 2400); break;
+      case 'golpe':
+        s('boom', 0.95, 0.85, 0, 0.6); s('boom', 0.6, 0.55, 0.03, 0.7, 0, 420); s('gong', 0.3, 0.6, 0, 0.8, 0, 2200); s('bounce1', 0.7, 0.4, 0, 0.5);
+        s('stone_fall', 0.6, 0.8, 0.12, 0.5, -0.3); s('stone_fall', 0.42, 1.05, 0.5, 0.5, 0.35); s('gust', 0.3, 0.7, 0.1, 0.4, 0, 3200, 2.6);
+        break;
+      case 'racha': s('settle', 0.46, 1.1, 0, 0.4, -0.2); s('casa_risco', 0.24, 0.8, 0.05, 0.4, 0.2, 3800); break;
+      case 'racha2': s('settle', 0.38, 0.8, 0, 0.45, 0.25); s('stone_fall', 0.3, 0.9, 0.2, 0.4, -0.2, 3600); break;
+      case 'frio': s('gem1', 0.055, 0.55, 0, 0.95, 0.1); s('gem2', 0.035, 0.7, 0.5, 0.95, -0.2); break;
+      case 'onda': s('gust', 0.55, 0.72, 0, 0.35, 0.1, 4200, 3); s('step_rubble_l', 0.18, 0.7, 0.5, 0.3, -0.4); s('stone_fall', 0.2, 0.75, 0.9, 0.5, 0.2, 1500); break;
+      case 'cochicho': for (let i = 0; i < 12; i++) s('erase', rand(0.025, 0.05), rand(1.6, 2.3), i * 0.17 + rand(0, 0.08), 0.35, rand(-0.7, 0.7), 5200, rand(0.07, 0.16), rand(0, 0.4)); break;
+      case 'pegaDado': s('catch', 0.24, 0.9, 0, 0.2, 0.1); break;
+      case 'coracao': s('boom', 0.2, 1.7, 0, 0.15, 0, 170, 0.3); s('boom', 0.14, 1.6, 0.26, 0.15, 0, 150, 0.3); break;
+      case 'poe': s('bounce3', 0.26, 0.75, 0, 0.35); s('put2', 0.12, 0.8, 0.02, 0.2, 0, 3200); break;
+      case 'vento': s('gust', 0.24, 0.85, 0, 0.4, -0.2, 2600, 3); break;
+      case 'abre': s('boom', 0.5, 0.75, 0, 0.5, 0, 900); s('heavy_drag', 0.3, 0.8, 0, 0.35, 0, 2600, 0.9); s('stone_fall', 0.42, 0.85, 0.1, 0.5); break;
+      case 'queda': s('gust', 0.5, 0.62, 0, 0.5, 0, 2400, 4.5); s('stone_fall', 0.2, 0.7, 0.4, 0.8, 0.2, 1800); break;
     }
   }
 
@@ -3373,7 +3418,7 @@ export class Sfx {
     if (this.proFase === 'escuro' || this.proFase === 'pular') return;
     this.echoTime(0.62);
     this.laneTo('pro', PRO_GAIN, 0.3);
-    if (this.proFase === 'quadro' && this.proQ >= 0) this.proSec(`q${Math.min(3, this.proQ)}` as ProSecao, 0.3);
+    if (this.proFase === 'quadro' && this.proQ >= 0) this.proSec(`q${Math.min(5, this.proQ)}` as ProSecao, 0.3);
   }
 
   // ── ambiente: vento, o ar da sala, rajadas, gotas, estalos do fogo e a Casa respirando ──

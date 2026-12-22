@@ -273,7 +273,7 @@ export function createBoot(cx: BootCtx) {
         cx.veilQuad = false;
         cx.startIntro(); // a cena de acordar começa no preto e abre sozinha (toma o plano preto para si)
       };
-      // (DESIGN.md §233) O PRÓLOGO EM MURAL, na 1ª vez: o mundo fica no preto e parado enquanto a tela dele risca os quatro quadros; no fim
+      // (DESIGN.md §233) O PRÓLOGO EM MURAL, na 1ª vez: o mundo fica no preto e parado enquanto a tela dele conta a história (§261); no fim
       // (ou pulado), a cena de acordar começa como sempre
       cx.holds++;
       const tocou = prologo.play(
@@ -282,7 +282,7 @@ export function createBoot(cx: BootCtx) {
           acorda();
         },
         // (§238) o som do prólogo: a música dele e os efeitos do mural; o mundo cala enquanto ele toca
-        { ev: (e, n) => cx.sfx.prologo(e, n), cena: (c) => cx.sfx.prologoCena(c), destrava: () => cx.sfx.unlock() },
+        { ev: (e, n) => cx.sfx.prologo(e, n), cena: (c) => cx.sfx.prologoCena(c), fx: (n) => cx.sfx.proFx(n), destrava: () => cx.sfx.unlock() },
       );
       if (tocou) {
         cx.veil = 1;

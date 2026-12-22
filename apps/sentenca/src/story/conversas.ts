@@ -32,8 +32,8 @@ export interface Conv {
 }
 
 export const CONVERSAS: Conv[] = [
-  // ── antes do jogo: O PRÓLOGO EM MURAL (docs/PROLOGO_MURAL.md; DESIGN.md §233). Quatro quadros riscados a giz, sem fala: a legenda de cada um
-  // é o que fica no caderno. Não se «ouve»: entra inteiro quando o prólogo toca ou é pulado (story/prologo.ts) ──
+  // ── antes do jogo: O PRÓLOGO (docs/PROLOGO_MURAL.md; DESIGN.md §233, §261). O filme a giz: ficam no caderno os quatro momentos em que alguém
+  // fala (os balões). Não se «ouve»: entra inteiro quando o prólogo toca ou é pulado (story/prologo.ts) ──
   {
     id: 'prologo',
     cap: 0,
@@ -41,10 +41,10 @@ export const CONVERSAS: Conv[] = [
     titulo: T('Antes da Luz', 'Before the Light', 'Antes de la Luz'),
     sempre: true,
     parts: [
-      { id: 'pro-1', sala: '—', falas: [['contaveis', 'ler', 'escuro', 'mem']] }, // o céu lido
-      { id: 'pro-2', sala: '—', falas: [['todos', 'ver', 'casa', 'mem']] }, // a luz
-      { id: 'pro-3', sala: '—', falas: [['alguem', 'acender', 'casa', 'boato']] }, // o boato
-      { id: 'pro-4', sala: '—', falas: [['voce', 'agora']] }, // a queda
+      { id: 'pro-1', sala: '—', falas: [['eu'], ['eu']] }, // a cabra, antes do dado
+      { id: 'pro-2', sala: '—', falas: [['ver']] }, // a criança e a estrela
+      { id: 'pro-3', sala: '—', falas: [['casa'], ['acender', 'casa'], ['alguem', 'acender', 'casa']] }, // o boato, de boca em boca
+      { id: 'pro-4', sala: '—', falas: [['voce']] }, // o cerco
     ],
   },
   // ── capítulo 1 ──

@@ -37,6 +37,7 @@ export type RenderOp =
   // (§238) o prólogo em mural: um evento da tela e o estado do mural num quadro (gravados da tela de verdade: `__proLog`)
   | [number, 'pro', ProEvento, number?]
   | [number, 'proCena', ProCena]
+  | [number, 'proFx', string] // (§261) um som de dentro do filme
   // os volumes da aba Áudio (geral, música, efeitos): para gravar só a música ou só os efeitos
   | [number, 'vol', number, number, number]
   // (§239) a viagem entre as metades: um evento do motor ('parte', 'grade', 'tranco', 'desce', 'para', 'segue', 'chega') e o caminho da cabine
@@ -155,6 +156,9 @@ export async function renderAudio(secs: number, ops: RenderOp[], sr = 48000, dry
           break;
         case 'pro':
           s.prologo(o[2], o[3] ?? 0);
+          break;
+        case 'proFx':
+          s.proFx(o[2]);
           break;
         case 'proCena':
           s.prologoCena(o[2]);

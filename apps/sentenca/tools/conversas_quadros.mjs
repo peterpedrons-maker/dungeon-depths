@@ -192,8 +192,9 @@ const RECORTES = {
   'giz-a': [300, 170, 420], 'giz-b': [380, 220, 260], 'museu-a': [300, 130, 420],
   'trib-a': [240, 90, 480], 'eco-a': [260, 130, 440], 'troca-a': [240, 150, 460],
   'sempre-a': [290, 30, 380],
-  // o prólogo em mural: os quadros vêm das capturas da vitrine (`?vitrine=prologo&quadro=N`, 1280×720), pela opção --de
-  'pro-1': [125, 20, 1030], 'pro-2': [125, 20, 1030], 'pro-3': [125, 20, 1030], 'pro-4': [125, 20, 1030],
+  // o prólogo (o filme a giz, §261): quadros de 1280×720 da tela cheia (telaviva.ts em 214×120, sem a cidade atrás: a briga, «vejam», a boca 2 com a
+  // frase inteira, o cerco), pela opção --de
+  'pro-1': [0, 60, 1280], 'pro-2': [0, 60, 1280], 'pro-3': [0, 20, 1280], 'pro-4': [0, 40, 1280],
 };
 async function gravura(page, png, rec) {
   return page.evaluate(

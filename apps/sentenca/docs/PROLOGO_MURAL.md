@@ -1,4 +1,33 @@
-# O prólogo em mural (narrador, 19/12)
+# O prólogo
+
+> **COMO É HOJE (22/12, pedido do Pedro): um FILME a giz, de tela cheia, com balões de glifos.** Os quatro quadros parados e as legendas do roteiro
+> de 19/12 (mais abaixo) deram lugar a ele; o que o roteiro diz da história e das proibições continua valendo, com as três mudanças da tabela
+> «o que mudou». O código: `src/ui/conto/prologovivo.ts` (a lista de planos) e `DESIGN.md` §261.
+
+## Os planos (24, ~93 s; com a parede no começo e no fim, ~1 min 50)
+
+| ato | planos | balões |
+|---|---|---|
+| a parede | os braseiros a giz pegam fogo; o giz risca a cidade no mural; o desenho cresce até tomar a tela | |
+| 0 · a cidade viva | a descida do céu até o «balcão» de onde o jogador a verá no capítulo 4; a praça e o sino; a família à mesa (a estrela pisca na janela) | |
+| 1 · a lei | dois puxam a mesma cabra; a mão sacode o dado; o dado no ar; ele bate na laje, quica e para no UM; quem perdeu entrega a corda, os dois se cumprimentam, cada um vai para o seu lado | EU · EU |
+| 2 · a estrela | a criança aponta; a estrela enorme; todos a seguem; ela vai para a Casa; O GOLPE, de perto e devagar (a lasca, os blocos, as rachaduras); a onda de poeira; o silêncio, com a luz fria escorrendo para dentro das rachaduras | VER |
+| 3 · o boato | de boca em boca, e a cada boca maior; a praça inteira cochicha | CASA · ACENDER CASA · ALGUÉM ACENDER CASA |
+| 4 · a mão que para | alguém, de costas, pega o dado; o punho sobe, sacode e PARA; devolve o dado à laje, no UM; levanta a cabeça para a Casa | (nenhum) |
+| 5 · a queda | uma pessoa só; os balões nascem de todos os lados; o chão se abre; o poço visto de baixo; só a luz redonda, pequena | VOCÊ (oito vezes) |
+| a parede | a luz redonda vira um risco no mural; o vento apaga o fogo; o preto; a cena de acordar | |
+
+**O que mudou do roteiro de 19/12 (decisões do Pedro, 22/12):**
+- o dado é jogado UMA vez, no ato da lei (o lance deixou de ser segredo do prólogo: mostra que a lei funcionava e que todos saíam em paz);
+- há uma mão no dado, no ato 4: é o Juiz, mas **ninguém diz quem é** (nenhum capuz, nenhum sinal; na história ele aparece sem nome);
+- as legendas (com as marcas MEMÓRIA e BOATO) saíram; as palavras agora são de quem fala, em balões, poucas, de uma a três palavras.
+
+**O que continua proibido:** fogo na Casa (só o clarão, a pedra quebrada e a luz fria); capuz em quem quer que seja; o SEIS (o dado nunca mostra a face
+de baixo); porta na Casa; quem empurra na boca do poço; o motivo de aquela pessoa ter sido a escolhida; o Escrivão.
+
+---
+
+# O roteiro dos quatro quadros (narrador, 19/12; histórico)
 
 > **O que é:** o roteiro do prólogo aprovado pelo Pedro em 18/12 (`ROTEIRO.md`, «O PRÓLOGO EM MURAL e OS MURAIS DOS FINAIS»): 30 a 45 s, mudo,
 > só em glifos, no sistema de desenho do Contador (`src/ui/conto/`, formas de `src/scene/muralgiz.ts`), antes do poço, na 1ª vez que o jogo

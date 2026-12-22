@@ -99,7 +99,7 @@ export const QUARTO = DEMO ? 0 : Number(new URLSearchParams(location.search).get
 //  agua.ts; DESIGN.md §237)
 // (?vitrine=escrivao: ELA DESENHADA, cor chapada + traço, &fase=0..4, rooms/escrivaodesenho.ts; DIRECAO_DE_ARTE.md §10.1, proposta em teste;
 //  a vitrine antiga do Escrivão de código ao lado do animado ficou em ?vitrine=escrivao0)
-const ESTILOS_MEIO: Record<string, RoomBuilder> = { cap3: buildCap3Estilo, cap4: buildCap4Estilo, contador: buildContador, conto: buildContador, prologo: buildContador, ecoconversa: buildEcoConversa, escrivao: buildEscrivaoDesenho, trailerfrase: buildTrailerFrase, agua: buildAguaEstilo };
+const ESTILOS_MEIO: Record<string, RoomBuilder> = { cap3: buildCap3Estilo, cap4: buildCap4Estilo, contador: buildContador, conto: buildContador, ecoconversa: buildEcoConversa, escrivao: buildEscrivaoDesenho, trailerfrase: buildTrailerFrase, agua: buildAguaEstilo };
 // (?vitrine=cap2: a SALA-QUADRO DE ESTILO do capítulo 2, rooms/cap2estilo.ts; fora do jogo, só para ver o visual: docs/cap2/arte.md)
 // (?vitrine=cap5, cap6, cap7, casafrase: as dos capítulos fundos, rooms/estilosFundo.ts; docs/cap5/arte.md e seguintes, docs/casa_frase.md)
 // (?ir=juiz: A SALA DO JUIZ, rooms/juizsala.ts; DESIGN.md §210: uma sala só, fora da planta e sem salvar)

@@ -9,10 +9,8 @@ import { useEffect, useRef, useState } from 'react';
 import { T, tx, useLang } from '../../i18n';
 import { FRAMES, NOTES, SABER_NOME, SABER_ORDEM, type Saber } from './historia1';
 import { makeConto } from './contoart';
-import { PROLOGO } from './prologo';
 
-// (`?vitrine=prologo`: os quatro quadros do PRÓLOGO em mural, ui/conto/prologo.ts, na mesma tela; `?vitrine=conto`: a 1ª história do Contador)
-const QUADROS = new URLSearchParams(location.search).get('vitrine') === 'prologo' ? PROLOGO : FRAMES;
+const QUADROS = FRAMES;
 
 const A = {
   ouvir: T('Ouvir', 'Listen', 'Escuchar'),
