@@ -15,8 +15,44 @@ const vezes = (c: Cor, k: number) => c.map((v) => v * k);
 const em = (P: Muro, a: number, y: number, d: number) => (P.eixo === 'z' ? V(P.w + P.n * d, y, a) : V(a, y, P.w + P.n * d));
 const PAU = [0.27, 0.23, 0.17];
 const ATILHO = [0.3, 0.26, 0.18];
+const COURO = [0.15, 0.12, 0.09];
 
 class Viagem extends Passou {
+  // (o veio corre sempre no comprimento da peça: atravessado, um pau virava uma pilha de moedas; a mesma conta do `Oficio` da leva 2)
+  private fio(w: number, h: number, d: number, seed: number) {
+    const g = new THREE.BoxGeometry(w, h, d);
+    const m = [w, h, d];
+    const L = m.indexOf(Math.max(w, h, d));
+    const ps = g.attributes.position as THREE.BufferAttribute;
+    const nr = g.attributes.normal as THREE.BufferAttribute;
+    const uv = g.attributes.uv as THREE.BufferAttribute;
+    const [ou, ov] = [((Math.abs(seed) * 0.618) % 1) * 2.4, Math.floor(((Math.abs(seed) * 0.414) % 1) * 8) * 0.3 + 0.15];
+    for (let i = 0; i < ps.count; i++) {
+      const c = [ps.getX(i), ps.getY(i), ps.getZ(i)];
+      const n = Math.abs(nr.getX(i)) > 0.5 ? 0 : Math.abs(nr.getY(i)) > 0.5 ? 1 : 2;
+      const [e0, e1] = [0, 1, 2].filter((k) => k !== n);
+      const [a, b] = n === L ? [c[e0], c[e1]] : [c[L], c[e0 === L ? e1 : e0]];
+      uv.setXY(i, (a + ou) / 2.4, (b + ov) / 2.4);
+    }
+    return g;
+  }
+  override vara(m: THREE.Material, a: THREE.Vector3, b: THREE.Vector3, w: number, d = w) {
+    const v = b.clone().sub(a);
+    const q = new THREE.Mesh(this.fio(w, v.length(), d, a.x * 3.1 + a.z * 5.7 + a.y), m);
+    q.position.copy(a).add(b).multiplyScalar(0.5);
+    q.position.y += this.y0;
+    q.quaternion.setFromUnitVectors(V(0, 1, 0), v.normalize());
+    this.B.add(q);
+  }
+  // UM PÉ DE SANDÁLIA: a sola escura em forma de pé e a tira clara (o par de caixas da `Passou` lia, em monte, como grade de madeira)
+  pe(x: number, y: number, z: number, ry: number, s = 1, tomba = 0) {
+    const T = this.em(x, y, z, { ry, tomba, s });
+    for (const [dz, rx, rz] of [[0.055, 0.056, 0.085], [-0.065, 0.044, 0.07]]) this.geo(new THREE.CylinderGeometry(1, 1, 1, 8).scale(rx, 0.03, rz).translate(0, 0.015, dz).applyMatrix4(T), vezes(COURO, 0.9 + this.rnd() * 0.35));
+    this.geo(new THREE.BoxGeometry(0.1, 0.038, 0.034).translate(0, 0.045, 0.06).applyMatrix4(T), vezes(COURO, 2.3));
+  }
+  par(x: number, y: number, z: number, ry: number, s = 1) {
+    for (const q of [-1, 1]) this.pe(x + Math.cos(ry) * q * 0.075 * s, y, z - Math.sin(ry) * q * 0.075 * s, ry + q * 0.08, s);
+  }
   // A CANGALHA: a armação de levar carga nas costas, encostada na parede com a carga atada (o rolo da esteira em cima, o fardo embaixo). `vazia` = só a armação
   cangalha(P: Muro, a: number, cor: Cor, o: { vazia?: boolean; torta?: number } = {}) {
     const t = o.torta ?? 0;
@@ -33,9 +69,9 @@ class Viagem extends Passou {
       const N = 10;
       const alarga = new THREE.Matrix4().makeScale(1.12, 1, 0.82);
       const M = T.clone().multiply(alarga);
-      this.roda([[0.16, 0], [0.27, 0.07], [0.29, 0.3], [0.26, 0.48], [0.14, 0.57], [0.001, 0.58]], N, (k, i) => vezes(cor, k > 2 ? 1.05 : 0.72 + ((i * 7 + k * 3) % 5) * 0.09), M);
-      this.roda([[0.302, 0.21], [0.302, 0.25]], N, () => ATILHO, M);
-      for (const s of [-1, 1]) this.fita(V(s * 0.1, 0.02, 0.27).applyMatrix4(T), V(s * 0.1, 0.55, 0.17).applyMatrix4(T), 0.035, ATILHO);
+      this.roda([[0.19, 0], [0.285, 0.05], [0.262, 0.2], [0.3, 0.36], [0.24, 0.5], [0.09, 0.56], [0.001, 0.57]], N, (k, i) => vezes(cor, (i % 2 ? 0.58 : 0.98) * (k > 3 ? 1.12 : k ? 0.95 : 0.7)), M); // (cintado no meio pelo atilho, com as pregas fundas)
+      this.roda([[0.272, 0.17], [0.272, 0.23]], N, () => vezes(ATILHO, 0.62), M);
+      for (const s of [-1, 1]) this.fita(V(s * 0.11, 0.05, 0.25).applyMatrix4(T), V(s * 0.09, 0.53, 0.2).applyMatrix4(T), 0.045, vezes(ATILHO, 0.62));
       // a esteira enrolada, atravessada em cima dele
       const r = em(P, a + t, 0.99, 0.45);
       const R = new THREE.Matrix4().makeTranslation(r.x, r.y, r.z).multiply(new THREE.Matrix4().makeRotationY(P.eixo === 'z' ? Math.PI / 2 : 0)).multiply(new THREE.Matrix4().makeRotationZ(Math.PI / 2 + 0.05)).multiply(new THREE.Matrix4().makeTranslation(0, -0.42, 0));
@@ -116,7 +152,7 @@ class Viagem extends Passou {
       this.vara(this.M.woodV, em(P, a, 0, prof + 0.04), em(P, a + (k ? 0.02 : -0.03), baixo + 0.16, prof), 0.1);
       this.solidoEm(P, a - 0.08, a + 0.08, 0, baixo + 0.12, prof - 0.06, prof + 0.12);
     }
-    this.vara(this.M.woodV, em(P, a0 - 0.1, baixo + 0.02, prof), em(P, a1 + 0.1, baixo + 0.05, prof), 0.075);
+    this.vara(this.M.woodV, em(P, a0 - 0.02, baixo + 0.02, prof), em(P, a1 + 0.02, baixo + 0.05, prof), 0.075);
     // o pano: barrigudo entre a parede e a travessa, e a aba da frente, que o vento mexe
     const N = 9;
     const R = 4;
@@ -163,7 +199,7 @@ class Viagem extends Passou {
     this.cesto(x, z, { r, h });
     const N = 11;
     const T = this.em(x, 0, z, { ry: this.rnd() * 6 });
-    this.roda([[r * 1.16, h - 0.1], [r * 1.1, h + 0.03], [r * 0.72, h + 0.1], [r * 0.3, h + 0.13], [0.001, h + 0.11]], N, (k, i) => vezes(cor, k ? 0.95 + (i % 2) * 0.12 : i % 2 ? 0.62 : 0.95), T);
+    this.roda([[r * 1.13, h - 0.05], [r * 1.07, h + 0.03], [r * 0.66, h + 0.075], [r * 0.2, h + 0.07], [0.001, h + 0.05]], N, (k, i) => vezes(cor, (k ? 0.72 : 0.6) + (i % 2) * 0.22), T);
   }
 }
 
@@ -185,8 +221,8 @@ export function propsVertigem(kit: Kit, o: { X0: number; X1: number; Z0: number;
   p.cajados(N, [[-4.75, 1.72, 0.12], [-4.45, 1.58, 0.05], [-4.2, 1.8, -0.09]]);
 
   // 2 · A CARROÇA que não coube na ponte, virada para ela
-  p.carroca(-9.1, -4.7, 1, PANO.cinza);
-  p.cesto(-10.55, -5.55, { r: 0.27, h: 0.36, cheio: PANO.terra });
+  p.carroca(-7.9, -3.9, 1, vezes(PANO.cru, 0.8));
+  p.cesto(-9.4, -4.75, { r: 0.27, h: 0.36, cheio: PANO.terra });
 
   // 3 · O ABRIGO (o canto do fundo, ao lado da tocha): dois lugares de dormir, um desfeito
   p.abrigo(S, -13.1, -9.7, 2.0, PANO.cru);
@@ -194,7 +230,7 @@ export function propsVertigem(kit: Kit, o: { X0: number; X1: number; Z0: number;
   p.cama(S, -10.5, 1.72, PANO.terra, { dobrada: true });
   p.pote(-11.42, Z0 + 0.32, 0.36, { cor: BARRO.b });
   p.pote(-11.36, Z0 + 0.72, 0.07, { tipo: 'tigela', cor: BARRO.a });
-  p.sandalias(-10.0, 0, Z0 + 1.7, 0.4);
+  p.par(-10.05, 0, Z0 + 1.72, 0.4);
   kit.rects.push([-13.1, Z0, -9.7, Z0 + 1.95, 1.6]); // (as camas: anda-se em volta; o dado entra embaixo da lona e volta)
   p.trouxa(X0 + 0.46, 0, Z0 + 0.6, 0.3, PANO.terra);
 
@@ -207,8 +243,14 @@ export function propsVertigem(kit: Kit, o: { X0: number; X1: number; Z0: number;
     const v = Math.sin((k + 3) * 12.9898) * 43758.5453;
     return v - Math.floor(v);
   };
-  for (let k = 0; k < 13; k++) p.sandalias(8.55 + r(k) * 1.35, k < 8 ? 0 : 0.055, Z1 - 0.24 - r(k + 20) * (k < 8 ? 0.62 : 0.34), r(k + 40) * 6.28, 0.95 + r(k + 60) * 0.25);
-  p.solido(8.4, 0, Z1 - 0.95, 10.05, 0.11, Z1, false);
+  for (let k = 0; k < 34; k++) {
+    // (o monte: mais alto junto da parede; os que rolaram ficam soltos na frente)
+    const d = r(k + 20);
+    const alto = k < 14 ? 0 : k < 26 ? 0.05 : 0.1;
+    p.pe(9.25 + (r(k) - 0.5) * (1.5 - alto * 6), alto, Z1 - 0.2 - d * (0.75 - alto * 4.5), r(k + 40) * 6.28, 0.95 + r(k + 60) * 0.3, alto ? (r(k + 80) - 0.5) * 0.9 : 0);
+  }
+  p.par(10.15, 0, Z1 - 0.62, 2.7);
+  p.solido(8.75, 0, Z1 - 0.55, 9.75, 0.13, Z1, false);
   p.acaba([X0, Z0, X1, Z1]);
 }
 
@@ -224,12 +266,20 @@ export function propsVisita(kit: Kit, o: { X0: number; X1: number; Z0: number; Z
   const F: Muro = { eixo: 'x', w: Z0, n: 1 }; // (o fundo)
 
   // 0 · A CORNIJA: uma fiada de pedra que amarra as paredes altas (o muro e o fundo), acima de tudo o que se lê
-  for (const x of [xa - 0.06, xb + 0.06]) pedra(0.12, 0.16, -0.2 - Z0, x, 4.55, (Z0 - 0.2) / 2);
-  pedra(xa - X0, 0.16, 0.12, (X0 + xa) / 2, 4.55, Z0 + 0.06);
-  pedra(X1 - xb, 0.16, 0.12, (X1 + xb) / 2, 4.55, Z0 + 0.06);
-  p.solidoEm(S, Z0, -0.2, 4.47, 4.63, 0, 0.12, false);
-  p.solidoEm(D, Z0, -0.2, 4.47, 4.63, 0, 0.12, false);
-  p.solidoEm(F, X0, X1, 4.47, 4.63, 0, 0.12, false);
+  const CY = 4.3;
+  for (const x of [xa - 0.1, xb + 0.1]) pedra(0.2, 0.24, -0.3 - Z0, x, CY, (Z0 - 0.3) / 2);
+  pedra(xa - X0, 0.24, 0.2, (X0 + xa) / 2, CY, Z0 + 0.1);
+  pedra(X1 - xb, 0.24, 0.2, (X1 + xb) / 2, CY, Z0 + 0.1);
+  p.solidoEm(S, Z0, -0.3, CY - 0.12, CY + 0.12, 0, 0.2, false);
+  p.solidoEm(D, Z0, -0.3, CY - 0.12, CY + 0.12, 0, 0.2, false);
+  p.solidoEm(F, X0, X1, CY - 0.12, CY + 0.12, 0, 0.2, false);
+  // (e as pilastras do muro: duas delas de cada lado da seteira, a meio passo)
+  for (const z of [-4.62, -7.75, -10.25, -13.5]) {
+    pedra(0.14, CY - 0.12 - 0.26, 0.46, xa - 0.07, 0.26 + (CY - 0.38) / 2, z);
+    pedra(0.2, 0.26, 0.58, xa - 0.1, 0.13, z);
+    p.solidoEm(S, z - 0.23, z + 0.23, 0.26, CY - 0.12, 0, 0.14);
+    p.solidoEm(S, z - 0.29, z + 0.29, 0, 0.26, 0, 0.2);
+  }
 
   // 1 · QUEM CHEGOU: a régua de pregos à esquerda da entrada, três capas, as sandálias embaixo, os cajados no canto
   const t = p.cabide(E, X0 + 0.55, X0 + 2.95, 1.7, 5, 3);
@@ -237,9 +287,9 @@ export function propsVisita(kit: Kit, o: { X0: number; X1: number; Z0: number; Z
   p.capa(E, t[1], 1.72, PANO.terra, { alto: 0.9, larg: 0.46 });
   p.capa(E, t[2] + 0.02, 1.72, PANO.cinza, { alto: 1.06, larg: 0.5 });
   p.pendurado(E, X0 + 0.55, X0 + 2.95, 0.62, 1.8, 0.15);
-  p.tabua(E, X0 + 1.45, 0.06, 0.22, 1.7, 0.05, 0.34);
-  for (const [k, s] of [1, 0.86, 1.04].entries()) p.sandalias(X0 + 0.85 + k * 0.52, 0.087, Z1 - 0.24, Math.PI + (k === 2 ? 0.25 : 0.03), s);
-  p.solidoEm(E, X0 + 0.6, X0 + 2.3, 0, 0.16, 0, 0.4, false);
+  p.esteira(X0 + 1.4, Z1 - 0.24, 1.75, 0.42, 0, vezes(PANO.palha, 0.8), 0.045);
+  for (const [k, s] of [1, 0.86, 1.04].entries()) p.par(X0 + 0.85 + k * 0.52, 0.075, Z1 - 0.24, Math.PI + (k === 2 ? 0.25 : 0.03), s * 1.05);
+  p.solidoEm(E, X0 + 0.6, X0 + 2.2, 0, 0.13, 0, 0.4, false);
   p.cajados(E, [[X0 + 3.25, 1.62, 0.07], [X0 + 3.45, 1.74, -0.06]]);
 
   // 2 · A ÁGUA DAS VISITAS (o muro, à direita): a mesa estreita, o pote com a concha, as tigelas emborcadas, o pano
@@ -251,8 +301,8 @@ export function propsVisita(kit: Kit, o: { X0: number; X1: number; Z0: number; Z
 
   // 3 · OS PRESENTES, ao pé da porta de pedra que não se abriu
   p.cestaCoberta(xa - 0.36, -3.28, 0.25, 0.34, PANO.cru);
-  p.pote(xa - 0.32, -3.86, 0.42, { tipo: 'pote', cor: BARRO.a });
-  p.roda([[0.235, 0.36], [0.225, 0.43], [0.1, 0.47], [0.001, 0.47]], 9, (k, i) => vezes(PANO.terra, k ? 1.2 : i % 2 ? 0.7 : 1.05), p.em(xa - 0.32, 0, -3.86)); // (o pano atado na boca)
+  p.pote(xa - 0.32, -3.84, 0.44, { cor: BARRO.a });
+  p.roda([[0.1, 0.36], [0.115, 0.4], [0.095, 0.45], [0.001, 0.47]], 8, (_k, i) => vezes(PANO.verde, i % 2 ? 1.1 : 1.7), p.em(xa - 0.32, 0, -3.84)); // (o pano atado na boca)
   p.trouxa(xa - 0.9, 0, -3.55, 0.17, PANO.verde);
 
   // 4 · DO LADO DE DENTRO, a mesa posta que ninguém usou: três tigelas, a bilha, os banquinhos; e as camas dos hóspedes, feitas
@@ -302,7 +352,7 @@ export function propsSemResposta(kit: Kit, o: { X0: number; X1: number; Z0: numb
   p.manta(N, 4.75, 5.35, 0.454, 0.08, 0.44, 0.28, PANO.azul);
   p.trouxa(6.15, 0, Z1 - 0.42, 0.24, PANO.terra);
   p.pote(5.55, Z1 - 0.72, 0.07, { tipo: 'tigela', cor: BARRO.a });
-  p.sandalias(5.0, 0, Z1 - 0.66, 0.1);
+  p.par(5.0, 0, Z1 - 0.66, 0.1);
   // do outro lado da escada, no escuro: a régua de pregos, uma capa que não foi buscada
   const t = p.cabide(N, X0 + 0.7, X0 + 2.5, 1.68, 5, 2);
   p.capa(N, t[3], 1.7, PANO.cinza, { alto: 1.0, larg: 0.48 });
