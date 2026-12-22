@@ -487,6 +487,7 @@ export function buildC4PedraSolta(ctx: Ctx): Room {
     lit: 0x143a2a, // (§248: o líquido que brilha desce pelas paredes e se mistura na água parada: ela tem um fundo verde-cobre)
     env: 0x1c3e30,
     f0: 0.3,
+    turva: 3,
   });
   {
     // as lajes caídas (cada uma partida em duas, tortas, meio afundadas), embaixo dos buracos
@@ -717,7 +718,7 @@ export function buildC4PedraSolta(ctx: Ctx): Room {
     start: new THREE.Vector3(BOCA.x, 0, Z1 - 1.4),
     startYaw: 0,
     fog: { color: '#040605', near: 9, far: 30 },
-    ambient: { color: 0x3c4a46, intensity: 1.0 },
+    ambient: { color: 0x6c96ae, intensity: 4.6 }, // (§268)
     boxes: [...boxes, ...Object.values(caixaDe), caixaL, ...kit.boxes],
     ambience: { size: 0.8, drips: [{ x: 6.2, y: 0, z: -6.4 }, { x: -4.0, y: 0, z: -16.5 }] },
     // (a auto-mira de longe: o arremesso da Troca alcança longe, e as casas são alvos grandes; o `raio` do motor, 3,2 m, é o do posicionar)

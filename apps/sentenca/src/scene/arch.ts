@@ -564,3 +564,57 @@ export function beamMotes(parent: THREE.Object3D, from: THREE.Vector3, to: THREE
   fineDust(parent, from, to, 0.24, 0.98, Math.round(n * 4), color, Math.min(1, opacity * 2));
   return (_t: number) => {};
 }
+
+// UM ANEL DE PEDRA em aduelas (DESIGN.md §268): a boca de um poço ou de uma cisterna. Cada fiada (de ys[k] a ys[k + 1]) tem `n` blocos em cunha, com a
+// junta desencontrada da fiada de baixo, o canto de cima chanfrado e uma folga pequena; a textura fica em metros (o arco vira régua)
+export function aduelas(cx: number, cz: number, r0: number, r1: number, ys: number[], n: number, mat: THREE.Material) {
+  const P: number[] = [];
+  const U: number[] = [];
+  const N: number[] = [];
+  const v = (a: number, r: number, y: number) => [cx + Math.cos(a) * r, y, cz + Math.sin(a) * r];
+  const quad = (a: number[], b: number[], c: number[], d: number[], ua: number[], ub: number[], uc: number[], ud: number[]) => {
+    const e = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+    const f = new THREE.Vector3(d[0] - a[0], d[1] - a[1], d[2] - a[2]);
+    const m = e.cross(f).normalize();
+    for (const [p, u] of [[a, ua], [b, ub], [c, uc], [a, ua], [c, uc], [d, ud]]) P.push(...p), U.push(u[0] / 2.4, u[1] / 2.4), N.push(m.x, m.y, m.z);
+  };
+  const SEG = 3;
+  for (let k = 0; k + 1 < ys.length; k++) {
+    const topo = k + 2 === ys.length;
+    for (let i = 0; i < n; i++) {
+      const h = (Math.sin(i * 12.9 + k * 78.2) * 43758.5) % 1;
+      const folga = 0.012 / r1;
+      const a0 = ((i + (k % 2) * 0.5) / n) * Math.PI * 2 + folga;
+      const a1 = ((i + 1 + (k % 2) * 0.5) / n) * Math.PI * 2 - folga;
+      const R1 = r1 + (topo ? 0.02 : 0) + h * 0.012;
+      const y0 = ys[k];
+      const y1 = ys[k + 1] - (topo ? Math.abs(h) * 0.012 : 0.008);
+      const c = 0.028; // (o chanfro)
+      const u0 = i * 1.37 + k * 0.71;
+      for (let s = 0; s < SEG; s++) {
+        const b0 = a0 + ((a1 - a0) * s) / SEG;
+        const b1 = a0 + ((a1 - a0) * (s + 1)) / SEG;
+        const w0 = u0 + (b0 - a0) * R1;
+        const w1 = u0 + (b1 - a0) * R1;
+        const W = R1 - r0;
+        quad(v(b0, R1, y0), v(b0, R1, y1 - c), v(b1, R1, y1 - c), v(b1, R1, y0), [w0, y0], [w0, y1 - c], [w1, y1 - c], [w1, y0]);
+        quad(v(b0, R1, y1 - c), v(b0, R1 - c, y1), v(b1, R1 - c, y1), v(b1, R1, y1 - c), [w0, y1 - c], [w0, y1], [w1, y1], [w1, y1 - c]);
+        quad(v(b0, R1 - c, y1), v(b0, r0 + c, y1), v(b1, r0 + c, y1), v(b1, R1 - c, y1), [w0, y1 + c], [w0, y1 + W], [w1, y1 + W], [w1, y1 + c]);
+        quad(v(b0, r0 + c, y1), v(b0, r0, y1 - c), v(b1, r0, y1 - c), v(b1, r0 + c, y1), [w0, y1 - c], [w0, y1], [w1, y1], [w1, y1 - c]);
+        quad(v(b0, r0, y1 - c), v(b0, r0, y0), v(b1, r0, y0), v(b1, r0, y1 - c), [w0, y1 - c], [w0, y0], [w1, y0], [w1, y1 - c]);
+      }
+      for (const [a, s] of [[a0, 1], [a1, -1]] as const) {
+        const q: [number[], number[]][] = [[v(a, r0, y0), [0, y0]], [v(a, r0, y1 - c), [0, y1]], [v(a, R1, y1 - c), [R1 - r0, y1]], [v(a, R1, y0), [R1 - r0, y0]]];
+        if (s < 0) q.reverse();
+        quad(q[0][0], q[1][0], q[2][0], q[3][0], q[0][1], q[1][1], q[2][1], q[3][1]);
+      }
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+  const m = new THREE.Mesh(g, mat);
+  m.castShadow = m.receiveShadow = true;
+  return m;
+}

@@ -688,7 +688,7 @@ export function buildC4PorCimaDasCasas(ctx: Ctx): Room {
     start: new THREE.Vector3(X0 + 1.0, PATAMAR.y, SALA.mundo.entrada.z),
     startYaw: -Math.PI / 2, // (de frente para o leste: a sala inteira, a bancada e a prateleira à esquerda, a boca à direita)
     fog: { color: '#060505', near: 12, far: 38 },
-    ambient: { color: 0x4e504c, intensity: 1.5 }, // (cenógrafo, §251: o banho frio do capítulo; o quente vem da boca, o frio do cacho do teto)
+    ambient: { color: 0x6c96ae, intensity: 2.53 }, // (§268; antes, cenógrafo, §251: o banho frio do capítulo; o quente vem da boca, o frio do cacho do teto)
     boxes: [...boxes, ...Object.values(caixaDe), ...kit.boxes],
     interactables,
     ambience: { size: 0.8 },

@@ -816,7 +816,7 @@ export function buildC3NoFundo(ctx: Ctx): Room {
     start: new THREE.Vector3(en.at, 0, Z1 - 1.2),
     startYaw: 0,
     fog: { color: '#0c111a', near: 10, far: 46 }, // (cenógrafo: mais longe que o de antes, para as galerias lerem lá do fundo, a 17 m)
-    ambient: { color: 0x3a4a6c, intensity: 0.8 },
+    ambient: { color: 0x7e8eb4, intensity: 2.52 }, // (§268)
     boxes: [...boxes, ...kit.boxes],
     // (o som do lugar, sonoplasta §213: debaixo da fenda o salão é alto, embaixo da abóbada é baixo; o ar sobe da fresta do sul; e o QUARTO de fundo
     // de fenda: o eco do alto, 24 m acima, volta abafado e repete baixo)

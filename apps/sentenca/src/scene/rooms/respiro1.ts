@@ -11,6 +11,8 @@
 
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, entryFrame, Kit, lambert, T } from '../kit';
+import { aduelas } from '../arch';
+import { leito } from '../leito';
 import { planDoors } from '../plan';
 import { floorTexture } from '../textures';
 import { makeBrazier, type Brazier } from '../brazier';
@@ -377,13 +379,8 @@ export function buildRespiro1(ctx: Ctx): Room {
   }
 
   // a CISTERNA: anel de pedra, água parada e, na beira, a pedra com DOIS
-  const rim = new THREE.Mesh(new THREE.CylinderGeometry(CIST.r + 0.3, CIST.r + 0.35, 0.6, 28, 1, true), kit.stone);
-  rim.position.set(CIST.x, 0.3, CIST.z);
-  kit.add(rim);
-  const rimTop = new THREE.Mesh(new THREE.RingGeometry(CIST.r, CIST.r + 0.3, 28), kit.stone);
-  rimTop.rotation.x = -Math.PI / 2;
-  rimTop.position.set(CIST.x, 0.6, CIST.z);
-  kit.add(rimTop);
+  // (§268: o anel era um tubo liso com a pedra esticada; agora são duas fiadas de blocos em cunha, com junta e canto gasto)
+  kit.add(aduelas(CIST.x, CIST.z, CIST.r, CIST.r + 0.33, [0, 0.33, 0.6], 13, kit.stone));
   // (§260) a água de verdade: quieta, funda, espelhando o pátio (a foto do lugar, sem chama nenhuma: quais aparecem na água é o enigma,
   // e quem os mostra são os reflexos de baixo). O feixe do buraco redondo cai nela
   const water = superficie(kit, {
@@ -395,10 +392,14 @@ export function buildRespiro1(ctx: Ctx): Room {
     env: 0x28363c,
     f0: 0.16,
     espelha: 1,
+    semReflexoDaTela: true, // (quais chamas aparecem na água, a sala desenha)
     fundo: [0.9, 0.5, 0.7],
+    turva: 1.3,
     sonda: { at: new THREE.Vector3(CIST.x, 1.3, CIST.z), box: [COURT.x0, 0.38, COURT.z0, COURT.x1, PH, COURT.z1], perto: 14, k: 1.15, esconde: () => kit.group.children.filter((c) => (c as THREE.Sprite).isSprite) },
   });
   kit.fxUpd.push(() => water.update());
+  // (§268) o fundo que a água clara mostra: os seixos juntos e umas algas quietas
+  leito(kit, { trechos: [[CIST.x - CIST.r, CIST.z - CIST.r, CIST.x + CIST.r, CIST.z + CIST.r]], disco: [CIST.x, CIST.z, CIST.r - 0.12], y: 0.012, corre: [0.3, 1], mat: kit.stone, seed: 1201, seixos: 26, algas: 1.6 });
   boxes.push(mkBox(CIST.x - CIST.r - 0.35, 0, CIST.z - CIST.r - 0.35, CIST.x + CIST.r + 0.35, 0.6, CIST.z + CIST.r + 0.35));
   rects.push([CIST.x - CIST.r - 0.35, CIST.z - CIST.r - 0.35, CIST.x + CIST.r + 0.35, CIST.z + CIST.r + 0.35]);
   const stoneZ = CIST.z + CIST.r + 0.7;

@@ -969,7 +969,7 @@ export function buildC3Ninguem(ctx: Ctx): Room {
     start: new THREE.Vector3(en.at, 0, Z1 - 1.2),
     startYaw: 0,
     fog: { color: '#05070c', near: 9, far: 30 },
-    ambient: { color: 0x44587e, intensity: 0.85 },
+    ambient: { color: 0x7e8eb4, intensity: 1.8 }, // (§268)
     boxes: [...boxes, ...kit.boxes],
     sockets: vigs.map((v) => v.b.socket),
     // (sonoplasta, §230: a rua é um salão; dentro da casa, com o teto de madeira a 3,3 m, o som abafa. «Vizinhança tranquila»: nesta sala não

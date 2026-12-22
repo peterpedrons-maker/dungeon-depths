@@ -379,7 +379,7 @@ export function buildC3Visita(ctx: Ctx): Room {
     start: new THREE.Vector3(en.at, 0, Z1 - 1.2),
     startYaw: 0,
     fog: { color: '#05070c', near: 8, far: 30 },
-    ambient: { color: 0x44587e, intensity: 0.9 },
+    ambient: { color: 0x7e8eb4, intensity: 1.8 }, // (§268)
     boxes: [...boxes, slabBox, ...kit.boxes],
     sockets: Object.values(vig).map((v) => v.b.socket),
     interactables,

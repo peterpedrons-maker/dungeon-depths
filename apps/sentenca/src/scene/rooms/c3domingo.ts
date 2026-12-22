@@ -486,7 +486,7 @@ export function buildC3Domingo(ctx: Ctx): Room {
     start: new THREE.Vector3(en.at, GAL, Z1 - 1.2),
     startYaw: 0,
     fog: { color: '#05070c', near: 9, far: 32 },
-    ambient: { color: 0x44587e, intensity: 0.85 },
+    ambient: { color: 0x7e8eb4, intensity: 1.62 }, // (§268)
     boxes: [...boxes, ...kit.boxes],
     interactables,
     dressCorridor: corredor.dress, // (cenógrafo, 13/12: o corredor de 20 m até A Varanda é vestido por esta sala; rooms/c3torre.ts)

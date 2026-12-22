@@ -777,7 +777,7 @@ export function buildC3TodosContraMim(ctx: Ctx): Room {
     start: new THREE.Vector3(en.at, 0, Z1 - 1.2),
     startYaw: 0,
     fog: { color: '#04060a', near: 9, far: 30 },
-    ambient: { color: 0x34446a, intensity: 0.7 },
+    ambient: { color: 0x7e8eb4, intensity: 2.4 }, // (§268)
     boxes: [...boxes, ...kit.boxes],
     sockets: Object.values(vig).map((v) => v.b.socket),
     // (sonoplasta, §217) o quarto do tribunal: alto (a rocha a 9,5 m devolve, ida e volta em ~0,055 s, baixinho), a cauda longa e clara de rocha

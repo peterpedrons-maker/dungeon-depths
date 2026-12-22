@@ -32,6 +32,7 @@ import { HER_PAGES } from '../../story/herpages';
 import type { Box, Ctx, Interactable, Rect, Room } from '../types';
 import { T } from '../../i18n';
 import { argola } from '../argola'; // (§245) a tampa que julga
+import { leito } from '../leito';
 import { aguaCidade, arteCidade, cabineElevador, juntaAtlas } from './c4cidadeArte'; // (§255) a arte da cidade e a água que corre
 
 // ── A SALA (o verificador LÊ este bloco: JSON puro entre `const SALA = ` e `; // fim da SALA`; mude os dois juntos) ──
@@ -1038,6 +1039,9 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
   // (§255) a água que corre (a mesma da s5): o canal nos dois trechos, a queda do rio no canal, a queda do canal no cais e o cais
   const aguas = aguaCidade({ kit, X0, arcoX0: ARCO_RIO.x0, canal: { CW0, CW1, CN0, CN1, y: CANAL_Y }, arcoZ: (CW0 + CW1) / 2, rioY: ARCO_RIO.rio, RU3: RU[3], CA, YC, pocaX1: POCA_X1, chamas: kit.emitters });
   upd.push(() => aguas.update());
+  // (§268) o LEITO do canal, que a água clara mostra: lajes, seixos juntos nas beiras e algas deitadas na corrente
+  leito(kit, { trechos: [[X0, CW0, CN1, CW1]], y: -0.58, corre: [1, 0], mat: M.stone, seed: 1101 });
+  leito(kit, { trechos: [[CN0, CW1, CN1, RU[3]]], y: -0.58, corre: [0, 1], mat: M.stone, seed: 1102 });
 
   // ══ A CONVERSA PELO GIZ (por casa: cidadeNomes.js) e o mais velho que vai ao canto ══
   interface Conversa {
@@ -1315,7 +1319,7 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
     start: new THREE.Vector3(SALA.mundo.entrada.x, BAL_Y, Z0 + 1.2),
     startYaw: Math.PI, // (de frente para o sul: a praça 20 m abaixo, a mesa de lance no fio de luz, o cânion da rua)
     fog: { color: '#070605', near: 22, far: 72 }, // (a cidade é funda: do balcão, a praça fica a ~25 m do olho)
-    ambient: { color: 0x4e504c, intensity: 2.0 }, // (graybox: o banho frio forte para a cidade se ler do balcão; a luz fina é do cenógrafo)
+    ambient: { color: 0x6c96ae, intensity: 3.79 }, // (§268; antes, graybox: o banho frio forte para a cidade se ler do balcão; a luz fina é do cenógrafo)
     boxes: [...boxes, ...kit.boxes],
     interactables,
     ambience: { size: 1.0 },

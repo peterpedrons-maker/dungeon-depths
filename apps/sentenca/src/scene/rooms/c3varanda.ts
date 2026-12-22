@@ -748,7 +748,7 @@ export function buildC3Varanda(ctx: Ctx): Room {
     start: new THREE.Vector3(en.at, 0, Z1 - 1.2),
     startYaw: 0,
     fog: { color: '#0e131d', near: 5, far: 33 }, // (o outro lado já fica no azul do vazio: é longe; o fundo da nave some nele)
-    ambient: { color: 0x44587e, intensity: 1.12 },
+    ambient: { color: 0x7e8eb4, intensity: 1.92 }, // (§268)
     boxes: [...boxes, ...kit.boxes, ...ponte.boxes],
     ambience: {
       size: 1,

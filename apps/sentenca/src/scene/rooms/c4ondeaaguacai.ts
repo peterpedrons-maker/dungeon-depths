@@ -578,7 +578,7 @@ export function buildC4OndeAAguaCai(ctx: Ctx): Room {
     start: new THREE.Vector3(BX, 0, -2.2),
     startYaw: 0,
     fog: { color: '#0a110f', near: 18, far: 50 }, // (o fundo some numa névoa fria, não no preto: a fundura se lê)
-    ambient: { color: 0x3a4642, intensity: 1.15 },
+    ambient: { color: 0x6c96ae, intensity: 2.76 }, // (§268)
     // o VAPOR DO ABISMO (a névoa do ar, no pós-processo, só dentro do abismo): mais densa embaixo, perto da água
     // (a camada «rente ao chão» do pós-processo é medida do 0 da sala, a ponte: com a escala longa, ela engrossa devagar para baixo, até o rio)
     haze: { box: [X0, RIO_Y, BN, X1, TETO, BS], dens: [0.0005, 0, 1, 0.0025, 10], H: TETO, lo: new THREE.Color(0x5a7c70), hi: new THREE.Color(0x1a2422), k: () => 1.0 },

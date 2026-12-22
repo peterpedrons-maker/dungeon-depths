@@ -4,6 +4,8 @@
 // Os subsistemas grandes moram em engine/ (DESIGN.md §145): cada um é uma fábrica que recebe `cx`, o contexto com getters e setters das
 // variáveis daqui; o createScene continua sendo o dono do estado e do laço.
 
+import './luz'; // (primeiro: ajusta os pedaços de shader antes de qualquer material, §268)
+import { aguaCena, sentinelaDaAgua } from './agua';
 import * as THREE from 'three';
 import { makePuffs } from './puffs';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
@@ -260,6 +262,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     type: THREE.HalfFloatType,
     depthTexture: Object.assign(new THREE.DepthTexture(64, 64), { type: THREE.UnsignedIntType }),
   });
+  aguaCena.rt = rt; // (a água lê o que há embaixo e em volta dela nesta imagem, §268)
   const rtHud = new THREE.WebGLRenderTarget(64, 64, {
     minFilter: THREE.NearestFilter,
     magFilter: THREE.NearestFilter,
@@ -285,7 +288,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   const hemi = new THREE.HemisphereLight(0x7a78b8, 0x1e1c2a, 1);
   const sideKey = new THREE.DirectionalLight(0xffffff, 0);
   sideKey.position.set(0.55, 0.35, 0.75); // de cima, à direita, de quem entra (o mesmo em todas as salas)
-  scene.add(ambReal, hemi, sideKey);
+  scene.add(ambReal, hemi, sideKey, sentinelaDaAgua());
   const AMB_K = 0.56;
   const HEMI_K = 0.62;
   const SIDE_K = 0.16;
@@ -784,12 +787,15 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     const k = snap ? 1 : 1 - Math.exp(-dt * 2.2);
     stageK += (progress.stage() - stageK) * (snap ? 1 : Math.min(1, dt * 0.35));
     const sf = stageK / MAX_STAGE;
-    fogC.set(r.fog.color).lerp(WARM_FOG, sf * 0.3);
+    // (§268: o mundo esquenta com o que o jogador resolve, mas isso é dos capítulos 1 e 2; nos fundos, o azul do vazio e o frio da rocha são a cor do
+    // lugar, e o calor os lavava até o marrom)
+    const calor = sf * ((r.chapter ?? 1) >= 3 ? 0.05 : 0.3);
+    fogC.set(r.fog.color).lerp(WARM_FOG, calor);
     const f = scene.fog as THREE.Fog;
     f.color.lerp(fogC, k);
     f.near += (r.fog.near - f.near) * k;
     f.far += (r.fog.far + 3.5 * sf - f.far) * k;
-    ambC.setHex(r.ambient.color).lerp(WARM_AMB, sf * 0.3);
+    ambC.setHex(r.ambient.color).lerp(WARM_AMB, calor);
     ambient.color.lerp(ambC, k);
     ambient.intensity += (r.ambient.intensity * (1 + 0.22 * sf) - ambient.intensity) * k;
     fogColor = '#' + f.color.getHexString();

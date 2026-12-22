@@ -694,7 +694,7 @@ export function buildC3SempreEmbaixo(ctx: Ctx): Room {
     startYaw: 0,
     // (longe: a ponte, 18 m acima, ainda lê; o alto do poço some no azul, e a moeda de céu não tem névoa)
     fog: { color: '#0a0f18', near: 9, far: 46 },
-    ambient: { color: 0x3a4a6c, intensity: 0.78 },
+    ambient: { color: 0x7e8eb4, intensity: 1.92 }, // (§268)
     boxes: [...boxes, ...kit.boxes, box(DECK.xb, DECK.y - 0.62, DECK.z - DECK.hw, DECK.xa, DECK.y + 1.16, DECK.z + DECK.hw)],
     // (o som do lugar, §214: o poço alto devolve tudo do teto, 24 m acima, ida e volta em 0,14 s, e a cauda é a mais longa do capítulo; a pedra
     // seca de cima deixa o eco claro, a água de baixo o abafa um pouco; o ar do poço um fio acima do da fenda; as gotas do furo são da sala

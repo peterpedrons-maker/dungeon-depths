@@ -957,7 +957,7 @@ export function buildC3Pendurada(ctx: Ctx): Room {
     start: new THREE.Vector3(X1 - 0.9, ALTO, en.at),
     startYaw: Math.PI / 2,
     fog: { color: '#0d121b', near: 9, far: 36 },
-    ambient: { color: 0x44587e, intensity: 1.05 },
+    ambient: { color: 0x7e8eb4, intensity: 2.88 }, // (§268)
     boxes: [...boxes, ...kit.boxes],
     ambience: {
       size: 0.85,

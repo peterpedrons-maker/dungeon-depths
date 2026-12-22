@@ -694,7 +694,7 @@ export function buildC3PelaMetade(ctx: Ctx): Room {
     start: new THREE.Vector3(enAt, 0, Z1 - 1.1),
     startYaw: 0,
     fog: { color: '#0e131d', near: 12, far: 40 },
-    ambient: { color: 0x44587e, intensity: 1.0 },
+    ambient: { color: 0x7e8eb4, intensity: 2.4 }, // (§268)
     boxes: [...boxes, ...kit.boxes],
     // (sonoplasta, §230: as gotas que caem na névoa não têm onde bater à vista; o que se ouve é um pingo lá no fundo, de vez em quando, mais
     // vezes que no resto do capítulo e quase sempre longe)

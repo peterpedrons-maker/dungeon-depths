@@ -729,7 +729,7 @@ export function buildC4Nave(ctx: Ctx): Room {
     start: new THREE.Vector3(SALA.mundo.entrada.x, PAT.y, Z1 - 1.0),
     startYaw: 0.25,
     fog: { color: '#050505', near: 11, far: 38 },
-    ambient: { color: 0x343a38, intensity: 1.0 }, // (cenógrafo, §246: um tico acima das outras: a nave é o lugar de olhar, e a arcada tem de se ler no escuro)
+    ambient: { color: 0x6c96ae, intensity: 2.01 }, // (§268; antes, cenógrafo, §246: um tico acima das outras: a nave é o lugar de olhar, e a arcada tem de se ler no escuro)
     boxes: [...boxes, ...baixa.boxes, ...Object.values(caixa), ...kit.boxes],
     sockets,
     interactables,

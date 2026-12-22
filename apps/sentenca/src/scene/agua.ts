@@ -96,6 +96,50 @@ function noiseTex() {
 const col = (c: THREE.ColorRepresentation) => new THREE.Color(c);
 
 let espelhando = false;
+// ── A ÁGUA QUE VÊ (§268, pedido do Pedro, 22/12: «melhorar as águas») ── no PC, fora da qualidade baixa. A água é desenhada depois de tudo o que é opaco:
+// nessa hora ela copia a imagem do jogo já pronta (a cor) e a distância de cada ponto dela (a fundura, no alfa: luz.ts). Com isso:
+//  · o FUNDO aparece de verdade, torto pela onda (a refração), com a rede de luz dançando em cima das pedras dele, e some na cor da água conforme a
+//    espessura que o olho atravessa: rasa e clara na beira, funda e fria no meio;
+//  · a ORLA: onde a água encosta na pedra (qualquer pedra) nasce a linha de espuma que vai e vem;
+//  · o REFLEXO do que está na tela (a parede, a tocha, a coluna) em qualquer água, até na poça: o raio refletido anda pela imagem até bater. Onde ele sai da
+//    tela, vale o de antes (a sonda, o escuro do teto).
+// Custa duas cópias pequenas (a imagem do jogo tem umas 480 × 270) e só quando há água à vista. No celular e na baixa, a água é a de antes.
+export const aguaCena: { rt: THREE.WebGLRenderTarget | null; vista: number } = { rt: null, vista: -9 };
+const temCena = () => {
+  const { q, coarse } = aguaQual();
+  return !coarse && q !== 'baixa';
+};
+let cenaCor: THREE.FramebufferTexture | null = null;
+let cenaFundo: THREE.FramebufferTexture | null = null;
+const copia = (renderer: THREE.WebGLRenderer, t: THREE.FramebufferTexture | null) => {
+  const { width: w, height: h } = aguaCena.rt!;
+  if (!t || t.image.width !== w || t.image.height !== h) {
+    t?.dispose();
+    t = new THREE.FramebufferTexture(w, h);
+    t.type = THREE.HalfFloatType;
+    t.format = THREE.RGBAFormat;
+    t.colorSpace = THREE.NoColorSpace;
+    t.minFilter = t.magFilter = THREE.NearestFilter;
+    t.needsUpdate = true;
+  }
+  renderer.copyFramebufferToTexture(t);
+  return t;
+};
+// a SENTINELA: a primeira coisa transparente da cena (um triângulo de área zero). Na vez dela tudo o que é opaco já está pronto e nada transparente ainda
+// mexeu no alfa: é a hora de guardar a fundura. Só quando uma água apareceu no quadro anterior
+export function sentinelaDaAgua() {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute([0, -999, 0, 0, -999, 0, 0, -999, 0], 3));
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, colorWrite: false }));
+  m.renderOrder = -1000;
+  m.frustumCulled = false;
+  m.userData.noCollide = m.userData.noShadow = m.userData.noPlan = true;
+  m.onBeforeRender = (renderer) => {
+    if (espelhando || renderer.getRenderTarget() !== aguaCena.rt || Math.abs(fxClock.value - aguaCena.vista) > 0.5) return;
+    cenaFundo = copia(renderer, cenaFundo);
+  };
+  return m;
+}
 // ── O ESPELHO DE VERDADE (só PC, qualidade alta): a sala desenhada de novo do ponto de vista espelhado na superfície, numa imagem pequena (a
 // metade da imagem do jogo: o reflexo sai pixelado como o resto), a cada quadro em que a superfície aparece. A conta é a do `Reflector` do
 // three.js (a câmera espelhada e o plano de corte oblíquo), sem a malha dele: a nossa superfície só lê a imagem. ──
@@ -286,6 +330,8 @@ export interface SuperficieOpts {
   recorte?: [number, number, number]; // (a poça: x, z, raio) a beira torta, como a água que se espalhou no chão
   fundo?: [number, number, number]; // (§259) o fundo visto pela água: a fundura (m), o quanto as pedras dele aparecem e a rede de luz (0..1)
   curva?: [number, number]; // (§259) no fim do trecho a corrente (+x) vira para +z, para o trecho seguinte: o x da quina de dentro e o da parede de fora
+  turva?: number; // (§268) quanto a água esconde por metro (1 = rio; 0,4 = clara; 3 = funda e escura); o padrão sai da `opacidade`
+  semReflexoDaTela?: boolean; // (§268) o que ela espelha é resposta de enigma: a sala o desenha, a água não
   opacidade?: number; // < 1: a lâmina rasa deixa ver a pedra embaixo (uma camada só, misturada)
 }
 export interface Superficie {
@@ -299,7 +345,7 @@ export interface Superficie {
 const SURF_VS = `
   ${FOG_PARS}
   uniform mat4 uTexM; uniform vec4 uBorda; uniform vec2 uFlow;
-  varying vec3 vL; varying vec3 vE; varying vec4 vR; varying float vFog; varying vec2 vUv;
+  varying vec3 vL; varying vec3 vE; varying vec4 vR; varying float vFog; varying vec2 vUv; varying vec3 vV;
   void main(){
     vec3 pos = position;
     // (a borda onde ela cai) a lâmina se arqueia para baixo até a quina
@@ -314,6 +360,7 @@ const SURF_VS = `
     vE = (inverse(modelMatrix) * vec4(cameraPosition, 1.0)).xyz;
     vR = uTexM * vec4(pos, 1.0);
     vec4 mv = modelViewMatrix * vec4(pos, 1.0);
+    vV = mv.xyz;
     vFog = ${fogFade('-mv.z')};
     gl_Position = projectionMatrix * mv;
   }`;
@@ -332,6 +379,10 @@ const SURF_FS = `
   uniform samplerCube uCube; uniform float uHasCube; uniform float uCubeK; uniform vec3 uProbe; uniform vec3 uBox0; uniform vec3 uBox1; uniform mat3 uRotW;
   varying vec3 vL; varying vec3 vE; varying vec4 vR; varying float vFog; varying vec2 vUv;
   uniform vec4 uCurva; uniform vec3 uFundo; uniform float uBeira; uniform float uEspelha; uniform vec3 uAgito; uniform vec2 uEstrela; uniform vec3 uEstrelaC; uniform vec3 uRecorte; uniform vec3 uOff;
+  #if CENA
+  varying vec3 vV;
+  uniform float uCena; uniform sampler2D tCor; uniform sampler2D tFun; uniform vec2 uRes; uniform vec2 uPS; uniform vec3 uTurva; uniform float uTela;
+  #endif
   vec2 nz(vec2 p){ return texture2D(uNoise, p).rg - 0.5; }
   // (§259) A CORRENTE VIVA: a água não é um desenho que desliza inteiro. O grosso dela corre com a corrente (sem emenda, para sempre) e o que cada
   // ponto tem de DIFERENTE (dv, m/s: mais devagar na beira, o desvio em volta da pedra, os redemoinhos) deforma o desenho em duas fases que se
@@ -516,6 +567,30 @@ const SURF_FS = `
       float al = max(dot(d, fd), 0.0);
       fm += uSrc.w * smoothstep(uSrc.z * (1.0 + al * 0.22), uSrc.z * 0.1, length(d - fd * al * 0.6));
     }
+    // (§268) O QUE HÁ EMBAIXO: a imagem pronta do jogo, torta pela onda, e a espessura de água que o olho atravessa até lá
+    float esp = 9.0;
+    vec3 cena = vec3(0.0);
+    vec3 pf = vL;
+    #if CENA
+    if (uCena > 0.5) {
+      vec2 suv = gl_FragCoord.xy / uRes;
+      float zw = -vV.z;
+      float L = length(vE - vL);
+      float zb = texture2D(tFun, suv).a;
+      if (zb < zw * 0.985) zb = 1e3; // (nada embaixo: a água passou no teste de fundura, então ali só há o vazio)
+      float e0 = max(zb / zw - 1.0, 0.0) * L;
+      vec3 sv = mat3(viewMatrix) * (uRotW * vec3(-g.x, 0.0, -g.y));
+      vec2 ruv = clamp(suv + sv.xy * uPS * min(e0, 1.4) * 0.34 / zw, 0.002, 0.998);
+      float zr = texture2D(tFun, ruv).a;
+      if (zr < zw) { ruv = suv; zr = zb; } // (o que está na FRENTE da água não aparece dentro dela)
+      esp = max(zr / zw - 1.0, 0.0) * L;
+      pf = vE + (vL - vE) * (max(zr, zw) / zw);
+      cena = min(texture2D(tCor, ruv).rgb, vec3(6.0));
+      // a ORLA: a espuma fina onde a água encosta na pedra, num vaivém lento
+      float vai = 0.045 + 0.03 * sin(t * 0.9 + (p.x + p.y) * 1.7) + 0.05 * (texture2D(uNoise, p * 0.55 + vec2(t * 0.03, 0.0)).r - 0.35);
+      fm += (0.3 + 0.5 * calmo * uFoam + 0.7 * uEdgeFoam) * smoothstep(vai * 2.2, vai * 0.4, e0) * step(uRecorte.z, 0.0);
+    }
+    #endif
     fm += uEdgeFoam * smoothstep(0.16, 0.0, edv) * (0.35 + 0.65 * calmo) * (1.0 + 1.5 * kb);
     // a espuma da quina: nas cristas das ondinhas de pé e numa faixa logo antes da beirada
     fm += max(sw, 0.0) * 0.7 + smoothstep(-0.75, -0.08, eb) * 0.32;
@@ -537,6 +612,44 @@ const SURF_FS = `
       float rede = pow(1.0 - min(1.0, abs(c1 - c2) * 2.6), 5.0);
       body += (uLit + uDeep) * rede * uFundo.z * (0.4 + 0.6 * raso);
     }
+    #if CENA
+    if (uCena > 0.5) {
+      // a REDE DE LUZ no fundo de verdade (forte onde é raso, some no fundo), presa ao lugar dela e não à tela
+      vec2 cq = pf.xz * 0.8 + pf.y * 0.35 + g * 0.22;
+      float k1 = texture2D(uNoise, cq + vec2(t * 0.032, t * 0.019)).r;
+      float k2 = texture2D(uNoise, cq * 1.17 - vec2(t * 0.025, -t * 0.029) + 0.4).g;
+      float rede = pow(1.0 - min(1.0, abs(k1 - k2) * 2.4), 6.0);
+      cena *= 0.92 + rede * (0.5 + 1.3 * uFundo.z) * smoothstep(0.02, 0.2, esp) * exp(-esp * 0.7);
+      vec3 passa = exp(-esp * uTurva);
+      body = cena / max(uDim, 0.08) * passa + (uDeep * 1.1 + uLit * 0.4 * clamp(0.5 + g.x * 1.4 + g.y * 0.6, 0.0, 1.0)) * (1.0 - passa);
+      // o REFLEXO DO QUE ESTÁ NA TELA: o raio anda pela imagem, em passos que crescem, até entrar atrás de alguma coisa
+      if (uTela > 0.5 && uReal < 0.5) {
+        vec3 Rv = normalize(mat3(viewMatrix) * (uRotW * R));
+        float a0 = 0.05;
+        float a1 = 0.16 + 0.1 * texture2D(uNoise, gl_FragCoord.xy * 0.37).a;
+        for (int i = 0; i < 15; i++) {
+          vec3 q = vV + Rv * a1;
+          if (q.z > -0.1) break;
+          vec2 u = q.xy * uPS / -q.z + 0.5;
+          if (u.x < 0.0 || u.x > 1.0 || u.y < 0.0 || u.y > 1.0) break;
+          float dz = -q.z - texture2D(tFun, u).a;
+          if (dz > 0.0 && dz < 0.25 + (a1 - a0) * 1.6) {
+            for (int j = 0; j < 4; j++) {
+              float m = (a0 + a1) * 0.5;
+              q = vV + Rv * m;
+              u = q.xy * uPS / -q.z + 0.5;
+              if (-q.z > texture2D(tFun, u).a) a1 = m; else a0 = m;
+            }
+            vec2 b = smoothstep(vec2(0.0), vec2(0.09), u) * smoothstep(vec2(0.0), vec2(0.09), 1.0 - u);
+            refl = mix(refl, min(texture2D(tCor, u).rgb, vec3(4.0)) / max(uDim, 0.08) * (1.0 + 0.35 * uEspelha), b.x * b.y);
+            break;
+          }
+          a0 = a1;
+          a1 *= 1.42;
+        }
+      }
+    }
+    #endif
     vec3 c = mix(body, refl, F) + glow * (1.0 - 0.55 * uReal);
     // o FEIXE que bate na água: a mancha clara e o cintilar dentro dela
     if (uBeam.w > 0.0 && uBeam.z > 0.0) {
@@ -582,6 +695,13 @@ const SURF_FS = `
       a = clamp(uOpac * meio + F * 1.4 + length(glow) * 0.6 + ringL * 0.5, 0.0, 1.0);
       a = max(max(a, clamp(foam, 0.0, 1.0) * 0.95), clamp(est, 0.0, 1.0) * 0.9);
     }
+    #if CENA
+    if (uCena > 0.5) {
+      // (a poça: a beira do recorte se desfaz na pedra seca)
+      if (uRecorte.z > 0.0) c = mix(cena, c, smoothstep(0.0, 0.1, recK));
+      a = 1.0;
+    }
+    #endif
     gl_FragColor = vec4(mix(fogColor, c, vFog), a);
   }`;
 
@@ -596,6 +716,7 @@ export function superficie(kit: Pick<Kit, 'group'>, o: SuperficieOpts): Superfic
     const r = o.rocks?.[i];
     return r ? new THREE.Vector4(r[0], r[1], r[2], 1) : new THREE.Vector4(0, 0, 0, 0);
   });
+  const CENA = temCena();
   const fl = Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, 0, 0)); // (o w é a força: zero = sem chama)
   const mat = share(
     new THREE.ShaderMaterial({
@@ -643,13 +764,22 @@ export function superficie(kit: Pick<Kit, 'group'>, o: SuperficieOpts): Superfic
         uBox0: { value: new THREE.Vector3(...(so?.o.box.slice(0, 3) ?? [0, 0, 0])) },
         uBox1: { value: new THREE.Vector3(...(so?.o.box.slice(3, 6) ?? [1, 1, 1])) },
         uRotW: { value: new THREE.Matrix3() },
+        uCena: { value: 0 },
+        tCor: { value: null },
+        tFun: { value: null },
+        uRes: { value: new THREE.Vector2(1, 1) },
+        uPS: { value: new THREE.Vector2(1, 1) },
+        uTurva: { value: new THREE.Vector3(1.15, 0.52, 0.46).multiplyScalar(o.turva ?? ((o.opacidade ?? 1) < 1 ? 0.55 : 1.5)) },
+        uTela: { value: o.semReflexoDaTela ? 0 : 1 },
       }),
-      defines: { FASES: aguaQual().q === 'baixa' ? 1 : 2 },
+      defines: { CENA: CENA ? 1 : 0, FASES: aguaQual().q === 'baixa' ? 1 : 2 },
       vertexShader: SURF_VS,
       fragmentShader: SURF_FS,
       fog: true,
-      transparent: (o.opacidade ?? 1) < 1,
-      depthWrite: (o.opacidade ?? 1) >= 1,
+      // (com a cena: depois de tudo o que é opaco, por cima e inteira, e gravando a fundura: o contorno do pós-processo não risca mais o fundo)
+      transparent: CENA || (o.opacidade ?? 1) < 1,
+      depthWrite: CENA || (o.opacidade ?? 1) >= 1,
+      blending: CENA ? THREE.NoBlending : THREE.NormalBlending,
       polygonOffset: !!o.recorte, // (a poça: um dedo de água em cima do piso)
       polygonOffsetFactor: -2,
       polygonOffsetUnits: -4,
@@ -675,10 +805,19 @@ export function superficie(kit: Pick<Kit, 'group'>, o: SuperficieOpts): Superfic
     mat.uniforms.uTexM.value = esp.texM;
   }
   if (so) mat.uniforms.uCube.value = so.cubo.texture;
-  if (esp || so)
+  if (CENA) {
+    mat.uniforms.tCor.value = mat.uniforms.tFun.value = noiseTex();
+  }
+  if (esp || so || CENA)
     mesh.onBeforeRender = (renderer, scene, camera) => {
       // (dentro do reflexo ou da foto de outra superfície, não: um de cada vez)
-      if (espelhando) return;
+      if (espelhando) {
+        if (CENA && mat.uniforms.uCena.value) {
+          mat.uniforms.uCena.value = 0;
+          mat.uniformsNeedUpdate = true;
+        }
+        return;
+      }
       espelhando = true;
       try {
         if (so) {
@@ -688,6 +827,20 @@ export function superficie(kit: Pick<Kit, 'group'>, o: SuperficieOpts): Superfic
         if (esp) {
           esp.render(renderer, scene, camera);
           mat.uniforms.uReal.value = esp.on ? 1 : 0;
+        }
+        if (CENA) {
+          const aqui = renderer.getRenderTarget() === aguaCena.rt && !!aguaCena.rt;
+          aguaCena.vista = fxClock.value;
+          if (aqui) cenaCor = copia(renderer, cenaCor);
+          const pronta = aqui && !!cenaFundo && cenaFundo.image.width === cenaCor!.image.width && cenaFundo.image.height === cenaCor!.image.height;
+          mat.uniforms.uCena.value = pronta ? 1 : 0;
+          if (pronta) {
+            const P = (camera as THREE.PerspectiveCamera).projectionMatrix.elements;
+            mat.uniforms.tCor.value = cenaCor;
+            mat.uniforms.tFun.value = cenaFundo;
+            (mat.uniforms.uRes.value as THREE.Vector2).set(cenaCor!.image.width, cenaCor!.image.height);
+            (mat.uniforms.uPS.value as THREE.Vector2).set(P[0] * 0.5, P[5] * 0.5);
+          }
         }
         mat.uniformsNeedUpdate = true;
       } finally {

@@ -542,7 +542,7 @@ export function buildC4PedraMaisVelha(ctx: Ctx): Room {
     start: new THREE.Vector3(X1 - 1.0, PAT.y, SALA.mundo.entrada.z),
     startYaw: Math.PI / 2, // (de frente para o oeste: o furo no chão do caminho, o arco sozinho e, dentro dele, a pedra acesa; a porta à esquerda)
     fog: { color: '#060505', near: 14, far: 42 },
-    ambient: { color: 0x4e504c, intensity: 1.7 }, // (§255: um tico mais: a rocha das paredes e o arco se leem; o foco continua a pedra acesa)
+    ambient: { color: 0x6c96ae, intensity: 2.99 }, // (§268; antes, §255: um tico mais: a rocha das paredes e o arco se leem; o foco continua a pedra acesa)
     boxes: [...boxes, entulhoBox, ...kit.boxes],
     interactables,
     ambience: { size: 0.95 },

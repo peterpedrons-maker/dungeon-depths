@@ -515,7 +515,7 @@ export function buildC4PatioPartido(ctx: Ctx): Room {
     start: new THREE.Vector3(X0 + 1.0, PY, SALA.mundo.entrada.z),
     startYaw: -Math.PI / 2 + 0.25, // (de frente para o leste, um pouco para o norte: o pátio, a guarda e a tela ao fundo, o portão)
     fog: { color: '#060505', near: 12, far: 38 },
-    ambient: { color: 0x4e504c, intensity: 1.6 }, // (cenógrafo, §253: o banho frio do capítulo; a luz fria é uma só, a do cacho da falha)
+    ambient: { color: 0x6c96ae, intensity: 2.53 }, // (§268; antes, cenógrafo, §253: o banho frio do capítulo; a luz fria é uma só, a do cacho da falha)
     boxes: [...boxes, portaoBox, lajeBox, ...kit.boxes],
     interactables,
     ambience: { size: 0.85 },

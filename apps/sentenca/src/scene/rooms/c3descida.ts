@@ -418,7 +418,7 @@ export function buildC3Descida(ctx: Ctx): Room {
     start: new THREE.Vector3(0.4, 0, ZC),
     startYaw: -Math.PI / 2, // (de frente para a escada)
     fog: { color: '#05070c', near: 6, far: 30 },
-    ambient: { color: 0x44546c, intensity: 1.12 }, // (o azul do vazio onde a chama não chega; os degraus ainda se leem no escuro do meio)
+    ambient: { color: 0x7e8eb4, intensity: 1.92 }, // (§268; antes, o azul do vazio onde a chama não chega; os degraus ainda se leem no escuro do meio)
     boxes: [...boxes, ...kit.boxes],
     ambience: {
       quiet: true,

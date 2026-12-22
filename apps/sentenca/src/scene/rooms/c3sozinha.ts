@@ -1048,7 +1048,7 @@ export function buildC3Sozinha(ctx: Ctx): Room {
     start: new THREE.Vector3(en.at, 0, Z1 - 1.2),
     startYaw: 0,
     fog: { color: '#05070c', near: 9, far: 32 },
-    ambient: { color: 0x44587e, intensity: 0.85 },
+    ambient: { color: 0x7e8eb4, intensity: 1.8 }, // (§268)
     boxes: [...boxes, ...kit.boxes],
     sockets: pilares.map((p) => p.sock),
     // (sonoplasta, §216) o quarto: cantaria fria e alta (8 m), o eco claro e um pouco mais de reflexão de perto (paredes de pedra lavrada) e o

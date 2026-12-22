@@ -33,6 +33,8 @@ export const PALETTE_CAP3 = [
   '#3d3c42', '#5b5960', '#2a180e', '#3a2214', '#4a2c1c', '#6a4028', '#2a221c', '#43362b', '#5e4a3a', '#7d6550', '#9c8264', '#bca484',
   // os ECOS (branco-palha frio), o céu pequeno lá no alto do poço (sem ele o céu caía no roxo dela) e o branco
   '#dcdcc8', '#b4c4dc', '#ffffff',
+  // (§268) o claro frio (o espelho, a água acesa): sem estes três, o azul muito claro caía no verde-limão da cal
+  '#93a7bd', '#cfe4ec', '#a2dbe4',
   // o FOGO, o DOURADO da escrita acesa, o MARFIM das frases apagadas (nunca saem)
   '#5a1a10', '#a8321a', '#ff5a1f', '#ffb02e', '#fff3a8', '#d89a5c', '#f0c890',
   '#6a4a1a', '#a87a28', '#d4ac4e', '#f0d880',

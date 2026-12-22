@@ -9,6 +9,7 @@ import { poca } from '../agua';
 import { CORRIDOR, DW } from '../kit';
 import { Place, QUARTER } from '../place';
 import { vesteMateria } from '../materia';
+import { poeVelas } from '../velas';
 import { poePe } from '../pe';
 import { setPatinaFloor } from '../patina';
 import { fixCoplanar, type CoplanarStats } from '../coplanar';
@@ -203,6 +204,8 @@ export function createWorld(cx: WorldCtx) {
     if (COPLANAR) copStats[i] = fixCoplanar(room.group); // (as faces coplanares ganham dono: sem z-fighting, DESIGN.md §211)
     if (!room.group.userData.ownShadows) applyShadowFlags(room.group);
     poePe(room.group, bare(room.name), room.theme ?? 'crypt'); // (a terra e o cascalho no pé das paredes, §267; depois da conferência das faces: ela já tem dono)
+    const vl = poeVelas(room.group, bare(room.name), room.emitters, [entryOf(room), exitOf(room)]); // (as velas nos cantos escuros, §268)
+    if (vl) dripUpd[i].push(vl);
     cx.scene.add(room.group);
     cx.rooms[i] = room;
     marcaEstado0(i, room); // (L3, DESIGN.md §159) o estado do começo, para conferir o recomeçar depois de uma recusa

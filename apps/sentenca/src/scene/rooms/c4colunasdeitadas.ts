@@ -660,7 +660,7 @@ export function buildC4ColunasDeitadas(ctx: Ctx): Room {
     start: new THREE.Vector3(SALA.mundo.entrada.x, PAT.y, Z1 - 1.0),
     startYaw: 0.35, // (de frente para o norte, um pouco para o oeste: a sala inteira, a escada à direita, o monte ao fundo)
     fog: { color: '#050505', near: 10, far: 34 },
-    ambient: { color: 0x343a38, intensity: 0.9 },
+    ambient: { color: 0x6c96ae, intensity: 2.53 }, // (§268)
     boxes: [...boxes, ...FUSTES.flatMap((f) => fg[f.id].boxes), ...kit.boxes],
     interactables,
     ambience: { size: 0.9 },

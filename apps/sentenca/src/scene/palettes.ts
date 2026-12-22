@@ -35,7 +35,7 @@ export const PALETTE_CAP2 = [
   '#2c4a34', '#7fffb0',
 ];
 
-// CAPÍTULO 4 · TROCA (43 cores; DESIGN.md §239, «A arte da viagem e a luz do capítulo 4»). "Abaixo do meio; cavernas com trechos construídos
+// CAPÍTULO 4 · TROCA (48 cores; DESIGN.md §239, «A arte da viagem e a luz do capítulo 4»). "Abaixo do meio; cavernas com trechos construídos
 // isolados; o templo antigo engolido pela rocha." A base é a do quadro de estilo (`?vitrine=cap4`, docs/cap4/arte.md): a rocha cinza-terra quase
 // sem cor e o VERDE-COBRE, que aqui é também o LÍQUEN de luz fria (a luz que substitui o céu: nasce onde a água passa). Entram, sobre ela: os
 // quatro tons da ÁGUA (cinza-esverdeado frio, do fundo à espuma; aprovados na sala de teste da água, `?vitrine=agua`), que servem também à pedra
@@ -51,6 +51,8 @@ export const PALETTE_CAP4 = [
   '#0e2619', '#17442c', '#2a744d', '#4fb880', '#a6f0c9', // (cenógrafo, §248: um tico para o verde, o verde do cobre velho: não se confunde com o ciano das gemas, HISTORIA.md B12)
   // a ÁGUA e a pedra na luz fria do líquen (do fundo à espuma)
   '#1c2e30', '#3a5654', '#7a9692', '#c4dad4',
+  // (§268) a PEDRA NA PENUMBRA FRIA: sem estes, a rocha longe do fogo só tinha cinza-terra, e a sala inteira era de uma cor só
+  '#161c20', '#252e34', '#38454c', '#53646b', '#74868c',
   // o FOGO, o DOURADO da escrita acesa, o MARFIM das frases apagadas (nunca saem)
   '#5a1a10', '#a8321a', '#ff5a1f', '#ffb02e', '#fff3a8', '#d89a5c', '#f0c890',
   '#6a4a1a', '#a87a28', '#d4ac4e', '#f0d880',

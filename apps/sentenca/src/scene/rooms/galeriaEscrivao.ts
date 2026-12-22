@@ -230,6 +230,7 @@ export function buildScribeGallery(kit: Kit, wz: number) {
     env: 0x1c262a,
     f0: 0.12,
     espelha: 1,
+    semReflexoDaTela: true, // (quais chamas aparecem na água, a sala desenha)
     opacidade: 0.9,
   });
   kit.fxUpd.push(() => agua.update());

@@ -511,7 +511,7 @@ export function buildC3SemResposta(ctx: Ctx): Room {
     start: new THREE.Vector3(en.at, GAL, Z1 - 1.2),
     startYaw: 0,
     fog: { color: '#04060a', near: 7, far: 26 },
-    ambient: { color: 0x2c3a5a, intensity: 0.55 },
+    ambient: { color: 0x7e8eb4, intensity: 2.28 }, // (§268)
     boxes: [...boxes, ...kit.boxes],
     sockets: Object.values(vig).map((v) => v.b.socket),
     ambience: { size: 0.8 },

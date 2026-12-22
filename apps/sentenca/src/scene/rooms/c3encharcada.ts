@@ -956,7 +956,7 @@ export function buildC3Encharcada(ctx: Ctx): Room {
     start: new THREE.Vector3(en.at, 0, Z1 - 1.2),
     startYaw: 0,
     fog: { color: '#06080d', near: 9, far: 30 },
-    ambient: { color: 0x40506e, intensity: 0.95 },
+    ambient: { color: 0x7e8eb4, intensity: 2.34 }, // (§268)
     boxes: [...boxes, ...kit.boxes],
     sockets: cubas.filter((c): c is Cuba => !!c).map((c) => c.b.socket),
     interactables,

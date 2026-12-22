@@ -465,7 +465,7 @@ export function buildC3LadoDeLa(ctx: Ctx): Room {
     start: new THREE.Vector3(en.at, 0, Z1 - 1.2),
     startYaw: 0,
     fog: { color: '#0e131d', near: 7, far: 34 },
-    ambient: { color: 0x3a4a6c, intensity: 0.7 },
+    ambient: { color: 0x7e8eb4, intensity: 2.1 }, // (§268)
     boxes: [...boxes, ...kit.boxes],
     ambience: { size: 0.85, wind: (x) => Math.max(0, Math.min(1, (-x - 4.5) / 3)) * 0.35, drips: [{ x: SALA.furo.x, y: 0, z: SALA.furo.z }] },
     rects: () => {

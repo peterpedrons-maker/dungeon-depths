@@ -526,7 +526,7 @@ export function buildC3Vertigem(ctx: Ctx): Room {
     start: new THREE.Vector3(en.at, 0, Z1 - 1.2),
     startYaw: 0,
     fog: { color: '#0e131d', near: 10, far: 38 }, // (cenógrafo: o longe da fenda vira o azul do vazio, não o preto)
-    ambient: { color: 0x44587e, intensity: 1.0 },
+    ambient: { color: 0x7e8eb4, intensity: 1.74 }, // (§268)
     boxes: [...boxes, ...kit.boxes],
     ambience: { size: 0.9, wind: (x, z) => Math.max(0, Math.min(1, 1 - (z - Z0) / 7)) * 0.6 + (inBoca(x, z) ? 0.25 : 0) },
     rects: () => {

@@ -835,7 +835,7 @@ export function buildC3FiqueAVontade(ctx: Ctx): Room {
     start: new THREE.Vector3(X0 + 1.3, GAL, en.at),
     startYaw: -Math.PI / 2,
     fog: { color: '#0b0e15', near: 7, far: 30 },
-    ambient: { color: 0x4a6090, intensity: 1.6 },
+    ambient: { color: 0x7e8eb4, intensity: 2.1 }, // (§268)
     boxes: [...boxes, ...kit.boxes],
     ambience: { size: 0.75, quiet: true, quarto: { shaft: 0.35, shaftT: 0.25 } },
     // (§209) o ATALHO: o alçapão para o fundo do poço do contrapeso da Volta à Biblioteca (capítulo 2). Esta ponta é a dona; no mapa, só depois de

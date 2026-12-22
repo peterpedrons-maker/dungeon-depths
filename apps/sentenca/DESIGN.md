@@ -24,7 +24,7 @@ substituir uma antiga.
 | a planta e o level design | §73 (cap. 1), §125 (a regra), §126 (cap. 2) | §20 |
 | os furos de luz e as gemas | §69, §72, §73; as duas últimas gemas do cap. 3 (o ábaco, a mesa de luz da Biblioteca): §223 | |
 | arte e luz | §43, §44, §61 a §66, §99, §100; a colisão §124; os panos com peso §151; **o z-fighting (faces coplanares ganham dono no carregamento): §211**; **os glifos legíveis de longe (as mipmaps nítidas da escrita): §236** | |
-| **o prólogo (o filme a giz antes do poço)** | §261 a §265 (o que é hoje: tela cheia, balões, atos, a chuva, o tempo que passa, a gente e as mãos), §238 (o som da parede e do vento), §233 (a 1ª versão); o roteiro: `docs/PROLOGO_MURAL.md` |
+| **o prólogo (o filme a giz antes do poço)** | §261 a §265 e §269 (o que é hoje: tela cheia, balões, atos, a chuva, o tempo que passa, a gente e as mãos), §238 (o som da parede e do vento), §233 (a 1ª versão); o roteiro: `docs/PROLOGO_MURAL.md` |
 | som e música | §60, §79, §86, §116; o som do fim do capítulo 2 (o 1º eco, a placa subindo, o quarto do salão de 28 m) §162; o capítulo 3: os sinos e a maquinaria §200, e os sons das salas do meio, do alçapão do atalho e da lanterna §230; a música e os sons do prólogo em mural §238; as músicas dos capítulos 3 e 4 §242 | |
 | interface (tela inicial, menus, carregamento, falas) | §45, §46, §80, §82, §83, §87, §88, §105, §110, §112, §115; a troca de face e a página das faces do caderno §147; **a plaquinha da face (a face escolhida sempre à vista, a do dado lá fora ao lado) e a troca mais clara §218**; **o tutorial guiado do Eco na Vertigem (só até o 1º eco) e o recolher que diz «deixa o eco» §219**; **o sistema da interface (duas superfícies do kit, pedra e papel; poucas cores, uma escala de letra, um jeito de entrar; a fala no papel do caderno) §221**; o dado pede o caderno quando o Peso chega §149; o HUD quieto nos momentos de roteiro (sem mira, fantasma nem aviso) §152; **o kit da interface** (a pedra pintada, a estela da tela inicial, as folhas dos espaços, a palavra que acende no sulco) §155 | §28 |
 | **o controle (gamepad)**: o mapa de botões, os contextos, o cursor do caderno, o teclado do controle, os ícones dos botões, a vibração | **§222** | |
@@ -38,7 +38,7 @@ substituir uma antiga.
 | o capítulo 2 | §120 (projeto), §122 (a passagem; **sem tela preta, o título por cima da imagem e a descida do capítulo 3: §191**), §123, §126 (planta), §127 a §143, §157 e §160 (uma por sala; §160 = a s18, o fim do capítulo), §161 (o altar do Eco, a linha 2 e o fecho 2→3), §135 (a cena do giz), §156 (a C8 nova); **as salas refeitas pela régua: §165 (a s17), §166 (a s15), §167 (a s10), §169 (a s7), §170 (a s8), §171 (a s1)** | §123 (a s1 antiga: o puzzle das duas grades); §138 (a C8 antiga); §136 (a s10 antiga: o puzzle; a arte, §136.1, continua valendo); §132 (a s7 antiga: o puzzle; a arte, §132.1, continua valendo) |
 | o capítulo 3 (uma seção por sala) | a planta `docs/cap3/planta.md`; §191 (a descida), §192 (o motor do Eco, s1 e s2), §194, §195, §198, §199, §201, §204, §205, §206; **§212 (s12 «Cinzas»: o eco do passado, a Casa conta o que vê)**; **§213 (s13 «No Fundo»: os ecos que contam, um mente)**; **§214 (s14 «Sempre Embaixo da Luz»: o 3º respiro, o fundo do poço, o Escrivão na ponte)**; **§216 (s15 «Sozinha»: a máquina de espelhos; o console gira tudo, o peso escolhe, o eco não barra a luz)**; **§215 (s16 «Encharcada»: a cisterna; o fogo do dado se afoga e mede, o do eco não; o segredo do LANÇAR)**; **§217 (s17 «Todos Contra Mim»: o tribunal dos ecos, ver é ver acontecer e o boato; o altar da Troca, a linha 3 e o fecho do capítulo 3)**; **§223 (as duas gemas que faltavam: o ábaco do Contador na s10 e a mesa de luz da Biblioteca, só depois do Eco)** | |
 | **o capítulo 4 (a Troca)** | a planta `docs/cap4/planta.md` (aprovada 20/12); os puzzles `docs/cap4/puzzles.md`; as duas metades do mundo §234 e a viagem §239; **o motor da Troca e as salas 1 e 2 («Pedra Solta», «A Obra Parada», só com `?cap4=1`): §240**; **as salas 3 e 4 («Colunas Deitadas», as casas de palavra e a escada-painel; «A Nave», a balança que lê as casas e o eco): §243**; a arte delas §241, §246, §247; **a luz fria (o líquido que brilha e o cristal), o lampião e a rocha dos tetos: §248**; **a s5 «Onde a Água Cai» (o respiro 1: a ponte sobre o abismo, a cachoeira, o furo 1 da face 6) e os primeiros fios de luz fria na descida: §249**; **a s6 «Por Cima das Casas» (os ecos como peça: a frase muda de dono; `Eco.gesto`; a laje partida sobre a praça): §250** | |
-| **as texturas e os materiais (o relevo, a pedra, a madeira, o ferro)** | **§266**, §267 (o relevo na sombra, o lustro, a terra no pé das paredes); a pátina §188; a régua `DIRECAO_DE_ARTE.md` §4.3 | |
+| **as texturas e os materiais (o relevo, a pedra, a madeira, o ferro)** | **§266**, §267, §268 (a luz das salas fundas, as velas, a água que vê); §267 (o relevo na sombra, o lustro, a terra no pé das paredes); a pátina §188; a régua `DIRECAO_DE_ARTE.md` §4.3 | |
 | próximos passos e ritmo | `ROTEIRO.md`; `HISTORIA.md` F0 | §11, §13 |
 
 ## 1. Pitch
@@ -13589,7 +13589,7 @@ segura o dado «ficou bem estranha». E, durante o trabalho: pode ficar de frent
 - **A mão** (`maoviva.ts`, no lugar da `mao3`): a palma em fatias, os dedos que engrossam nas juntas, a carne do polegar, as unhas no dorso.
 - **O dado é o de sempre, a giz** (`pecasvivas.ts` `dado`; na 1ª versão desta rodada ele virou pedra lisa em 3D, e o Pedro preferiu o de antes: «o dado antes estava mais
   bonito»). Na mão, a forma dele entra no relevo só para a PROFUNDIDADE (`vazado`): o dedo da frente o tapa, o de trás é tapado, e o buraco mostra o dado a giz.
-- **Uma pega só, calculada** (`DE_LADO`; `tools/prologo_pega.mjs`): o polegar na frente, o indicador e o médio atrás; as três pontas encostam nas faces e nenhum dedo
+- *(trocado no §269: a mão que joga agora é a do próprio corpo)* **Uma pega só, calculada** (`DE_LADO`; `tools/prologo_pega.mjs`): o polegar na frente, o indicador e o médio atrás; as três pontas encostam nas faces e nenhum dedo
   entra no dado, na palma ou em outro dedo. É a mesma em pegar, sacudir, parar e devolver; quem gira a mão gira o dado junto. Ao lançar, o dado sai no mesmo instante
   em que a mão se abre, ainda na mesma cena dos dedos.
 - **O peso:** 30 a 65 ms por quadro no PC de teste sem placa de vídeo, a mesma faixa de antes.
@@ -13634,3 +13634,35 @@ numa linha de régua. De novo no motor, para todas as salas e corredores dos qua
   na frente (placa, trilha de fogo, escrita, degrau, porta, caixote); grava `src/scene/pe.json`. **Mudou a forma de uma sala, ou entrou sala nova? Rode de novo** (`--confere` diz se ficou velho; um
   lugar que não está no arquivo fica só sem terra).
 - **O rodapé** (`kit.skirting`) virou pedra lavrada na régua das paredes; era uma tira de uma cor só.
+
+## 268. A luz das salas fundas, as velas e a água que vê (pedido do Pedro, 22/12)
+
+Pedro: «pode mexer na luz das salas, e enriquecer as salas se necessário! Além disso, melhorar as águas!» Nenhuma medida, colisão ou solução mudou.
+- **A luz que volta da pedra** (`luz.ts`, importado antes de tudo no `scene.ts`): toda lâmpada passou a clarear um pouco também o que está de lado para ela (`VOLTA`, 13%), como a
+  luz que bate na parede em frente e volta. Sai da conta de luz que já existia: custo quase zero, celular incluído.
+- **O ambiente dos capítulos 3 e 4:** medido na foto da entrada, várias salas tinham de 60 a 90% da tela quase preta. O `ambient` de todas subiu, sem acender o que é escuro por enigma: as
+  escritas e as chamas continuam o mais claro do quadro. Uma cor por capítulo: `0x7e8eb4` (o azul do vazio) no 3, `0x6c96ae` (a rocha fria) no 4; por sala muda só a força.
+- **O calor do progresso não desce** (`blendAtmosphere`, `scene.ts`): o mundo esquenta com o que o jogador resolve (até 30% de um bege forte), e nos capítulos fundos isso lavava o azul até o
+  marrom: a cor escrita na sala nunca chegava à tela. Do capítulo 3 em diante são 5%. O frio de longe volta a brigar com o quente da chama.
+- **As paletas:** a do 4 ganhou cinco tons de pedra na penumbra fria (`palettes.ts`; só tinha cinza-terra); a do 3, três tons claros e frios (`cap3estilo.ts`): o espelho e a pedra muito clara
+  caíam no verde-limão da cal.
+- **As velas** (`velas.ts`): grupinhos de vela no chão, com a cera derretida, nos cantos escuros do capítulo 3 e na cidade dos ecos. No resto do capítulo 4, onde o fogo do dado é a única luz
+  quente (§239), brotos miúdos do cristal de luz fria. O lugar sai de uma conta, a partir dos trechos livres do `pe.json`: o ponto mais longe de toda chama da sala (acesa ou por acender, 3 m no
+  mínimo), nunca diante de peça, escrita, trilha ou porta. Quantos por sala: `QUANTAS`. São enfeite: não se tocam nem colidem.
+- **A água que vê** (`agua.ts`, «a água que vê»; só PC, fora da qualidade baixa). Antes da água, o motor guarda a imagem pronta com a FUNDURA no alfa (`luz.ts` escreve; `sentinelaDaAgua`
+  copia). Com isso qualquer água, sem ninguém dizer nada a ela: mostra o fundo de verdade, torto pela onda; escurece e esfria pela espessura (`turva`, por metro); faz a linha de espuma onde encosta na
+  pedra; põe a rede de luz no fundo; e reflete o que está na tela. Na cisterna e na galeria do Escrivão o reflexo da tela fica desligado (`semReflexoDaTela`): quais chamas aparecem ali é
+  o enigma, ou a sala é que desenha. Onde não há nada embaixo da água (o vazio), ela é funda. No celular vale a água de antes.
+- **O leito** (`leito.ts`): laje, seixos juntos nas beiras e algas deitadas na corrente. No canal da cidade (que não tinha fundo) e na cisterna do capítulo 1.
+- **A boca da cisterna** (`aduelas`, `arch.ts`): era um tubo liso com a pedra esticada; agora são duas fiadas de blocos em cunha.
+
+## 269. O prólogo: a mão que joga o dado é a mão do corpo (pedido do Pedro, 22/12)
+
+Pedro: «a mão jogando o dado tá destoando do restante do cenário… o braço e a mão num aspecto diferente do resto do corpo… tem que ficar tudo igual ao corpo do personagem… a mão tá ficando
+maior do que a cabeça.» A mão era um corpo em volume com luz própria (§265), desenhada grande e sozinha; o corpo é uma forma chapada de giz. Eram duas matérias e duas escalas.
+- **A mão é do corpo** (`gente.ts`, `maoDado`): palma, dedos e polegar são os mesmos tubos dos braços, no mesmo tom, com o mesmo contorno, e nas medidas da pessoa (a mão tem cerca de metade da
+  cabeça). Os dedos passam por trás do dado e dobram por cima; o polegar o prende pela frente; `abre` solta. Em `figura`, `o.dado`; de costas, `deCostas`.
+- **Sempre se vê quem joga.** A primeira vez (`sacode`): a pessoa inteira, de frente, com o braço erguido, sacode, abaixa para tomar impulso e lança; a roda atrás dela segue o dado. A segunda
+  (`pega`, `para`, `devolve`): alguém de costas diante da mesa, do começo ao fim no mesmo enquadramento; quando a mão para, o desenho cresce devagar em volta dela. O dado tem o mesmo tamanho na
+  laje e na mão.
+- As mãos pequenas que tocam um ombro ou apontam o céu (`maoviva.ts`) também ficaram chapadas, no tom da pele. O que sobrou da mão grande (a pega calculada, a ferramenta dela) saiu.

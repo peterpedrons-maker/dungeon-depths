@@ -617,7 +617,7 @@ export function buildC3Arrepio(ctx: Ctx): Room {
     start: new THREE.Vector3(en.at, 0, Z1 - 1.2),
     startYaw: 0,
     fog: { color: '#0e131d', near: 7, far: 34 },
-    ambient: { color: 0x3a4a6c, intensity: 0.75 },
+    ambient: { color: 0x7e8eb4, intensity: 2.04 }, // (§268)
     boxes: [...boxes, ...kit.boxes],
     ambience: { size: 0.8, wind: (x) => Math.max(0, Math.min(1, (-x - 4.5) / 3)) * 0.35 },
     rects: () => [...rects, ...kit.rects, ...entrance.rects(), ...door.rects(doorK > 0.85)],

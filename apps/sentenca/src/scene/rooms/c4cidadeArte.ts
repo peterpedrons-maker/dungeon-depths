@@ -1002,7 +1002,7 @@ export function aguaCidade(o: AguaCidade) {
   const { kit, canal: C } = o;
   const FRIO = 0xc4d6d8;
   // (as cores do rio da s5, o fundo um tom abaixo: visto de perto e de lado, o canal raso precisava do contraste para a onda e a espuma lerem)
-  const cores = { deep: 0x0b181c, lit: 0x2c444a, env: 0x2c3c40, foamColor: FRIO, fundo: [0.5, 0.5, 0.9] as [number, number, number], opacidade: 0.42, f0: 0.14, espelha: 1 };
+  const cores = { deep: 0x0b181c, lit: 0x2c444a, env: 0x2c3c40, foamColor: FRIO, fundo: [0.5, 0.5, 0.9] as [number, number, number], opacidade: 0.42, f0: 0.14, espelha: 1, turva: 1.6 };
   const perto = (x: number, z: number, r: number) => o.chamas.filter((e) => Math.hypot(e.pos.x - x, e.pos.z - z) < r).slice(0, 4);
   const zc = (C.CW0 + C.CW1) / 2;
   // o RIO DO TÚNEL (vem do abismo da s5): corre para a praça e ACELERA até a quina, onde cai no canal
@@ -1014,8 +1014,8 @@ export function aguaCidade(o: AguaCidade) {
   const sCais = new Sonda({ at: V(0.6, o.YC + 1.6, -5), box: [CA[0], o.YC + 0.3, CA[1], CA[2], 8, CA[3]], perto: 16, k: 1.35 });
   const tunel = superficie(kit, { geo: deitado(o.arcoX0, o.X0 - 0.08, C.CW0, C.CW1, o.rioY, 'x', 12), flow: [1.5, 0], turb: 0.9, scale: 0.8, foam: 0.12, edgeFoam: 0.9, width: C.CW1 - C.CW0, ...cores, borda: { x: o.X0 - 0.08, z: zc, len: 1.3, desce: 0.07 }, estrela: [1, 0] });
   // o canal: a correnteza com corpo (ondas grandes, espuma solta, a beira branca, as pedras com espuma e esteira), do arco para o leste e pela rua
-  const ew = superficie(kit, { geo: deitado(o.X0 - 0.2, C.CN1, C.CW0, C.CW1, C.y, 'x', 14), flow: [1.35, 0], turb: 0.8, scale: 0.85, foam: 0.16, edgeFoam: 0.9, curva: [C.CN0, C.CN1], agito: [0.34, 8, 0], estrela: [0.4, 0.8], mirror: espelho, sonda: sPraca, width: C.CW1 - C.CW0, ...cores, source: [o.X0 + 0.2, o.arcoZ, 1.0, 1.25], rocks: PEDRAS_CANAL.ew, flames: perto(-4.5, -64, 9) });
-  const ns = superficie(kit, { geo: deitado(C.CN0, C.CN1, C.CW1, o.RU3, C.y, 'z', 70), flow: [0, 1.35], turb: 0.8, scale: 0.85, foam: 0.16, edgeFoam: 0.9, width: C.CN1 - C.CN0, ...cores, rocks: PEDRAS_CANAL.ns, agito: [0.34, 0, 7], estrela: [0.4, 0], mirror: espelho, sonda: sRua, borda: { x: (C.CN0 + C.CN1) / 2, z: o.RU3, len: 2.6, desce: 0.1 }, flames: perto(-0.5, -30, 26) });
+  const ew = superficie(kit, { geo: deitado(o.X0 - 0.2, C.CN1, C.CW0, C.CW1, C.y, 'x', 14), flow: [1.35, 0], turb: 0.8, scale: 0.85, foam: 0.16, edgeFoam: 0.9, curva: [C.CN0, C.CN1], agito: [0.34, 8, 0], estrela: [0.2, 0.45], mirror: espelho, sonda: sPraca, width: C.CW1 - C.CW0, ...cores, source: [o.X0 + 0.2, o.arcoZ, 1.0, 1.25], rocks: PEDRAS_CANAL.ew, flames: perto(-4.5, -64, 9) });
+  const ns = superficie(kit, { geo: deitado(C.CN0, C.CN1, C.CW1, o.RU3, C.y, 'z', 70), flow: [0, 1.35], turb: 0.8, scale: 0.85, foam: 0.16, edgeFoam: 0.9, width: C.CN1 - C.CN0, ...cores, rocks: PEDRAS_CANAL.ns, agito: [0.34, 0, 7], estrela: [0.2, 0], mirror: espelho, sonda: sRua, borda: { x: (C.CN0 + C.CN1) / 2, z: o.RU3, len: 2.6, desce: 0.1 }, flames: perto(-0.5, -30, 26) });
   // o cais: a água que a queda revira (a espuma grande no pé dela) e que sai por baixo do portão
   const cais = superficie(kit, { geo: deitado(CA[0], o.pocaX1, CA[1], CA[3] + 1.4, o.YC + 0.3, 'z', 10), agito: [0.4, 6, 0], estrela: [0.35, 0.8], sonda: sCais, flow: [0, 0.55], turb: 0.75, scale: 0.8, foam: 0.14, edgeFoam: 0.5, width: o.pocaX1 - CA[0], ...cores, source: [(C.CN0 + C.CN1) / 2, o.RU3 + 0.6, 1.7, 1.4], flames: perto(2, -5, 9) });
   for (const s of [tunel, ew, ns, cais]) s.mesh.userData.noPlan = true;

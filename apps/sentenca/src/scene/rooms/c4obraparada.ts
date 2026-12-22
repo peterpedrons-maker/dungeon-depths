@@ -843,7 +843,7 @@ export function buildC4ObraParada(ctx: Ctx): Room {
     start: new THREE.Vector3(X1 - 1.0, PATAMAR.y, SALA.mundo.entrada.z),
     startYaw: Math.PI / 2, // (de frente para o oeste: o pátio, a fachada à direita)
     fog: { color: '#050505', near: 9, far: 32 },
-    ambient: { color: 0x343a38, intensity: 0.85 },
+    ambient: { color: 0x6c96ae, intensity: 3.68 }, // (§268)
     boxes: [...boxes, gradeBox, ...Object.values(caixaDe), ...kit.boxes],
     interactables,
     ambience: { size: 0.85, drips: [{ x: -6.5, y: 0, z: -19.5 }] },

@@ -597,7 +597,7 @@ export function buildC4Entulho(ctx: Ctx): Room {
     start: new THREE.Vector3(SALA.mundo.entrada.x, PAT.y, Z1 - 1.0),
     startYaw: 0, // (de frente para o norte: a sala inteira do alto, a boca no monte à direita, a porta à esquerda)
     fog: { color: '#060505', near: 12, far: 36 },
-    ambient: { color: 0x4e504c, intensity: 2.05 }, // (cenógrafo, §253: o banho frio; a rede inteira se lê do patamar com uma luz fria só)
+    ambient: { color: 0x6c96ae, intensity: 3.1 }, // (§268; antes, cenógrafo, §253: o banho frio; a rede inteira se lê do patamar com uma luz fria só)
     boxes: [...boxes, ...Object.values(vigas).map((v) => v.box), ...pedacos.map((p) => p.box), monteBox, ...kit.boxes],
     sockets: [F0.socket],
     interactables,

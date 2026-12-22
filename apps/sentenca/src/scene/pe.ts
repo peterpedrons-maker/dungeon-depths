@@ -15,6 +15,12 @@ const PE = DADOS as unknown as Record<string, number[]>;
 const MOLHADO = new Set(['umida', 'moss']);
 export const chaveCorredor = (pts: ReadonlyArray<readonly [number, number]>, y: number) => `@${pts.map((p) => p.map((v) => Math.round(v * 10)).join(',')).join(';')}|${Math.round(y * 10)}`;
 
+// (os trechos livres de uma sala, para quem mais quiser encostar alguma coisa na parede: velas.ts)
+export function* trechosPe(chave: string): Generator<Trecho> {
+  const d = PE[chave] ?? [];
+  for (let k = 0; k < d.length; k += 7) yield d.slice(k, k + 7) as Trecho;
+}
+
 const mats = new Map<string, THREE.MeshLambertMaterial>();
 function terra(tema: string) {
   let m = mats.get(tema);

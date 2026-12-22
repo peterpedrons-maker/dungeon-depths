@@ -409,4 +409,5 @@ export const pocaQueBrilha = {
   env: corLiquido.env,
   foamColor: corLiquido.espuma,
   f0: 0.12,
+  turva: 40, // (o líquido tem cor própria: num dedo dele já não se vê o chão)
 };
