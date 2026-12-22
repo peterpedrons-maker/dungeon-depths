@@ -78,7 +78,7 @@ export function createAmbience(cx: AmbienceCtx) {
     }
     rs.forEach((q, n) => {
       if (ms < raroEm[n]) return;
-      if (!calm) {
+      if (!calm || (q.quando && !q.quando())) {
         raroEm[n] = ms + 3000 + Math.random() * 4000;
         return;
       }
@@ -125,15 +125,24 @@ export function createAmbience(cx: AmbienceCtx) {
     // (docs/cap4/som.md) o que soa o tempo todo em volta (águas, cristal): por tipo, o mais forte aqui, o lado e o brilho dele (longe = abafado)
     let fontes: AmbientState['fontes'];
     for (const f of a?.fontes ?? []) {
-      const dist = Math.hypot(f.x - lx, f.y - (lf + EYE), f.z - lz);
+      let [qx, qy, qz] = [f.x, f.y, f.z];
+      if (f.ate) {
+        // (uma linha: o ponto dela mais perto de quem ouve)
+        const [ux, uy, uz] = [f.ate[0] - qx, f.ate[1] - qy, f.ate[2] - qz];
+        const k = Math.max(0, Math.min(1, ((lx - qx) * ux + (lf + EYE - qy) * uy + (lz - qz) * uz) / Math.max(1e-6, ux * ux + uy * uy + uz * uz)));
+        qx += ux * k;
+        qy += uy * k;
+        qz += uz * k;
+      }
+      const dist = Math.hypot(qx - lx, qy - (lf + EYE), qz - lz);
       const near = Math.max(0, 1 - dist / f.r);
       const v = (f.v ?? 1) * Math.pow(near, 1.4);
       if (v < 0.01) continue;
       fontes ??= {};
       const old = fontes[f.som];
       if (old && old.v >= v) continue;
-      const [fx, fz] = pl.xz(f.x, f.z);
-      fontes[f.som] = { v, pan: panOf(fx, fz), lp: f.lp ?? 900 + 6600 * near * near };
+      const [fx, fz] = pl.xz(qx, qz);
+      fontes[f.som] = { v, pan: panOf(fx, fz), lp: f.lp ?? 900 + 6600 * near * near, tom: f.tom };
     }
     // (o QUARTO vem do capítulo da sala, `Room.chapter`; `?quarto=2` põe o do capítulo 2 em qualquer sala, para ouvir; docs/cap2/som.md)
     sfx.ambient({ wind, size: Math.max(0, Math.min(1, sizeOf(i, lx, lz, lf))), drip, dripPan, calm, paused, dark: cx.darkK, fala: falando(), quiet: !!a?.quiet, chapter: QUARTO || r.chapter || 1, quarto: QUARTO ? undefined : a?.quarto, fontes });

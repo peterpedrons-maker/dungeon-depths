@@ -13743,6 +13743,8 @@ do jogador saíam do lugar). Agora:
 - **O Museu dos Nomes, a obra, o Contador e o fogo que corre na canaleta** ganharam som (`docs/cap4/som.md`, 19ª leva). As peças do Museu soam todas iguais: o peso delas é a pergunta.
 - **O portão da Chama Curta** tem ferro só na subida. A descida continua muda: avisaria que o tempo acabou.
 - **Os sons raros das três salas do capítulo 1** estão escritos e desligados (`src/scene/sonsCap1.ts`), à espera dos objetos.
+- **As salas 15, 16 e 17 do capítulo 4 ganharam o som do lugar** (tabela em `docs/cap4/som.md`), sem arquivo novo: a calha no barril, o rego, o pote, a viga que range; as correntes e o pano da
+  torre; a fonte e as tiras. Uma fonte de som agora pode ser uma linha (`ate`), e um som raro pode esperar a sala deixar (`quando`): as tiras se calam enquanto o altar está em cena.
 
 ## 277. A mira grudada tem de acertar (capítulo 4, 22/12)
 

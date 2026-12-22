@@ -290,7 +290,7 @@ export function buildC4EmbaixoDoRio(ctx: Ctx): Room {
     l.range = 9;
     return l;
   });
-  arteRio({
+  const { barril } = arteRio({
     kit, B, M, boxes, rects, caixa: SALA.caixa, H, lugares: SALA.lugares.map((l) => l.p[1]), pinga: PINGA, patamar: { x0: PX0, x1: PX1, z1: PZ1 }, lf, frias,
     som: (k, p, a) => {
       if (ctx.here() && !ctx.paused() && ctx.dark() <= 0) ctx.sfx('lugar4', k, p, Math.max(0, 1 - Math.hypot(ctx.player.pos.x - p.x, ctx.player.pos.z - p.z) / a));
@@ -334,7 +334,10 @@ export function buildC4EmbaixoDoRio(ctx: Ctx): Room {
     boxes: [...boxes, ...Object.values(casaBox), ...kit.boxes],
     interactables,
     // (o rio do abismo corre em cima do teto: o grave dele na galeria inteira, e a queda longe, atrás da pedra)
-    ambience: { size: 0.6, drips: PINGA.map(([x, z]) => ({ x, y: 0, z })), fontes: [{ som: 'rio', x: 0, y: H, z: (Z0 + Z1) / 2, r: 26, v: 1.3, lp: 520 }, { som: 'queda', x: 0, y: H + 4, z: Z0, r: 24, v: 0.3, lp: 380 }] },
+    ambience: { size: 0.6, drips: PINGA.map(([x, z]) => ({ x, y: 0, z })), fontes: [{ som: 'rio', x: 0, y: H, z: (Z0 + Z1) / 2, r: 26, v: 1.3, lp: 520 }, { som: 'queda', x: 0, y: H + 4, z: Z0, r: 24, v: 0.3, lp: 380 },
+      // (docs/cap4/som.md) a calha caindo no barril, e o rego rente à rocha, do norte ao ralo (só para quem chega perto dele)
+      { som: 'bica', x: barril.x, y: barril.y, z: barril.z, r: 8, v: 0.8, lp: 2400, tom: 0.84 }, { som: 'canal', x: X0 + 0.46, y: 0.02, z: Z0, ate: [X0 + 0.46, 0.02, Z1], r: 5.5, v: 0.7, lp: 1700 }],
+      raros: [{ som: 'travessa', cada: [60, 140] }] },
     autoAim: { raio: 12, chega: true }, // (a galeria inteira: com 7 m, quem mirava o último banco de longe pegava o vizinho dele)
     casas: () => casas,
     trocar(a, b) {

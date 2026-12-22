@@ -128,7 +128,7 @@ também o LÍQUEN de luz fria (a luz que substitui o céu). A regra de luz do ca
 - **A mancha fria** (`manchaFria`) entrou também nos furos da s9 e da s10.
 
 **O que soa nas três (22/12).** Ligados: a gota no balde da s15 (`balde`, no instante em que o anel abre na água) e as quatro batidas do eco na bancada da s16 (`bancada`, no gesto dele). O resto
-(a bica, as correntes, a fonte) é pedido ao sonoplasta, sem arquivo ainda.
+(o barril, o rego, o pote, as vigas, as correntes, os panos, a fonte) entrou no mesmo dia: a tabela está em `docs/cap4/som.md`.
 
 ## §s10 «Os Que Ficaram» · o Contador conta a cidade, e os ecos que somem (22/12)
 

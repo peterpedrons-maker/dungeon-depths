@@ -82,7 +82,7 @@ function pousa(M: Mesa, key: string, v: number, p: number): boolean {
 
 // OS SONS À TOA (docs/som_escrivao.md, «os raros do capítulo 1»): coisas velhas que cedem sozinhas. Não tocam nos segundos seguintes a um gesto do jogador
 // nem a um som do puzzle (audio.ts, `gestoEm`): nenhum pode passar por resposta
-export const A_TOA = new Set(['bancoRange', 'cordaRange', 'correnteRange', 'gotaSeca', 'tina', 'balde']);
+export const A_TOA = new Set(['bancoRange', 'cordaRange', 'correnteRange', 'gotaSeca', 'tina', 'balde', 'pote', 'travessa', 'corrente', 'panoAlto', 'tiras']);
 export const A_TOA_ESPERA = 6; // (s)
 
 // AS PEÇAS E AS MÁQUINAS (`cap4`)
@@ -201,6 +201,12 @@ export function cap4(M: Mesa, key: string, v: number, pan: number) {
 let pe = 0; // (o pé do Escrivão: alternam sempre na mesma ordem)
 let graosK = 0;
 let baldeK = 0;
+let poteK = 0;
+let travessaK = 0;
+let correnteK = 0;
+let tirasK = 0;
+// (s16) os elos soltos no fim do `chain_run`: onde cada um bate e quanto dura (s)
+const ELO = [[3.53, 0.17], [3.71, 0.15], [2.83, 0.16], [5.09, 0.12]] as const;
 export function lugar4(M: Mesa, key: string, v: number, pan: number) {
   if (v < 0.02) return;
   const p = Math.max(-1, Math.min(1, pan)) * 0.6;
@@ -286,6 +292,48 @@ export function lugar4(M: Mesa, key: string, v: number, pan: number) {
     case 'balde':
       M.s('c4_balde', 0.19 * v, 1, 0, 0.45, p, 4200, baldeK ? 0.8 : 0, 0.62);
       baldeK ^= 1;
+      return;
+    // ── (s15) a goteira no pote de barro: a mesma gota do balde, numa vasilha menor (mais aguda e mais curta)
+    case 'pote':
+      M.s('c4_balde', 0.13 * v, poteK ? 1.52 : 1.42, 0, 0.5, p, 5200, poteK ? 0.8 : 0, 0.4);
+      poteK ^= 1;
+      return;
+    // ── (s15) uma viga do escoramento range debaixo do rio, sem lugar certo (duas, em rodízio)
+    case 'travessa':
+      travessaK ^= 1;
+      if (travessaK) {
+        M.s('creak', 0.06 * v, 0.62, 0, 0.55, p, 1500, 0.35, 1.5);
+        M.s('conta', 0.03 * v, 0.55, 1.15, 0.6, p, 1800);
+      } else {
+        M.s('porta_casa', 0.025 * v, 0.55, 0, 0.6, p, 1300, 0.25, 0.9);
+        M.s('creak', 0.05 * v, 0.72, 0.5, 0.55, p, 1300, 0.7, 1.1);
+      }
+      return;
+    // ── (s16) uma corrente do teto balança: um elo toca o outro, espera, e mais um, cada vez mais fraco. Elos soltos, nunca uma corrente CORRENDO: esse é o som
+    // da máquina
+    case 'corrente': {
+      const k = correnteK++ % 3;
+      const toques = [[0, 1], [0.21, 0.5], [1.5, 0.6], [2.9, 0.3]];
+      toques.forEach(([t, f], i) => {
+        const [off, dur] = ELO[(i + k) % ELO.length];
+        const r = 0.68 + 0.05 * ((i + 2 * k) % 3);
+        M.s('chain_run', 0.24 * f * v, r, t * (1 + 0.12 * k), 0.6, p, 3400, off, dur / r);
+      });
+      return;
+    }
+    // ── (s16) o pano na ponta da vara da torre: o ar do furo passa e ele bate duas vezes. É a gravação da Kenney, mais aguda e curta que a túnica do Escrivão
+    case 'panoAlto':
+      M.s('gust', 0.08 * v, 0.7, 0, 0.7, p, 700, 0.6, 2.4);
+      M.s('swap2', 0.34 * v, 1.12, 0.55, 0.6, p, 2600);
+      M.s('swap1', 0.24 * v, 1.25, 1.05, 0.6, p, 2400);
+      M.s('swap2', 0.13 * v, 1.35, 1.75, 0.6, p, 2000);
+      return;
+    // ── (s17) as tiras nas cordas: trapos leves, um roçar curto e outro (dois, em rodízio)
+    case 'tiras':
+      tirasK ^= 1;
+      M.s(tirasK ? 'swap1' : 'swap2', 0.27 * v, 1.55, 0, 0.7, p, 3000);
+      M.s(tirasK ? 'swap2' : 'swap1', 0.19 * v, 1.8, tirasK ? 0.42 : 0.3, 0.7, p, 2800);
+      M.s('swap1', 0.095 * v, 1.7, 0.95, 0.7, p, 2400);
       return;
     // ── a bancada: uma batida do gesto do eco que trabalha (a sala chama uma vez por batida)
     case 'bancada':

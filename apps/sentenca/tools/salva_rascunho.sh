@@ -1,7 +1,8 @@
 #!/bin/bash
 # CÓPIA DE SEGURANÇA do trabalho em andamento: copia para rascunho/vivo/ tudo o que mudou e ainda não foi publicado e envia ao GitHub, sem publicar o jogo
 # ([skip ci]). Uso: tools/salva_rascunho.sh           uma vez
-#                   tools/salva_rascunho.sh --sempre  a cada 5 minutos (PASTA_EXTRA = uma pasta de fora cujos scripts e textos também vão)
+#                   tools/salva_rascunho.sh --sempre  a cada 30 minutos (INTERVALO, em segundos; cada envio conta como uma montagem da demo na Vercel,
+#                                                     que aceita 100 por dia no plano grátis: 5 minutos estourava o limite) (PASTA_EXTRA = uma pasta de fora cujos scripts e textos também vão)
 # Para voltar: os arquivos estão em rascunho/vivo/arquivos/ com o caminho de sempre; BASE.txt diz sobre qual commit e o que foi apagado.
 # Quem publica segura a trava antes: flock /tmp/rascunho.lock <comando>, para o último commit do envio ser o do jogo.
 set -u
@@ -38,4 +39,4 @@ Claude-Session: https://claude.ai/code/session_01UAtqhwPNkqQkST7VsZfnuj" -- apps
   fi
   [ -z "$(git log --format=%h '@{u}..HEAD')" ] && echo "$(date -u +%H:%M) salvo $(git rev-parse --short HEAD) ($(find $D -type f | wc -l) arquivos, $(du -sh $D | cut -f1))" || echo "$(date -u +%H:%M) NÃO ENVIADO"
 )
-if [ "${1:-}" = --sempre ]; then while true; do uma; sleep 300; done; else uma; fi
+if [ "${1:-}" = --sempre ]; then while true; do uma; sleep "${INTERVALO:-1800}"; done; else uma; fi

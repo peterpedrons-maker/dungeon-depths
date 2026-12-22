@@ -25,10 +25,13 @@ export interface Ambience {
   // (docs/cap4/som.md) O QUE SOA O TEMPO TODO num ponto da sala: 'queda' (a cachoeira), 'canal' (água correndo), 'rio' (um rio do outro lado da
   // pedra, só o grave) e 'brilho' (os cristais). `v` = o volume em cima dele (1 = o do tipo), que cai até `r` metros; `lp` = abafado por alguma
   // coisa no meio (Hz). Vários do mesmo tipo: vale o mais forte. Um laço por tipo, dividido por todas as salas
-  fontes?: { som: 'queda' | 'canal' | 'rio' | 'brilho'; x: number; y: number; z: number; r: number; v?: number; lp?: number }[];
+  // ('bica': um fio de água caindo numa vasilha; `tom` = a altura dela, 1 = a gravação). `ate` = não é um ponto, é uma linha dali até aqui (um rego): vale o
+  // lugar dela mais perto do jogador
+  fontes?: { som: 'queda' | 'canal' | 'rio' | 'brilho' | 'bica'; x: number; y: number; z: number; ate?: [number, number, number]; r: number; v?: number; lp?: number; tom?: number }[];
   // e O QUE SOA DE VEZ EM QUANDO, só num momento calmo (sem conversa, cena nem escuro): a chave de `lugar4` (audioCap4.ts), de quanto em quanto tempo
   // (s), de onde (sem `x`/`z`: de um lado qualquer) e até onde se ouve
-  raros?: { som: string; cada: [number, number]; x?: number; y?: number; z?: number; r?: number; v?: number }[];
+  // (`quando` = a sala diz se é hora: calado durante um altar, por exemplo)
+  raros?: { som: string; cada: [number, number]; x?: number; y?: number; z?: number; r?: number; v?: number; quando?: () => boolean }[];
 }
 
 export type DieState = 'hand' | 'flying' | 'rest' | 'returning' | 'placing';

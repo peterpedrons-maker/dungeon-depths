@@ -218,13 +218,14 @@ export interface AmbientState {
   chapter?: number; // o capítulo da sala (padrão 1): escolhe o QUARTO, a camada de ambiente (ambience.ts, CHAPTER_ROOM)
   quarto?: Partial<ChapterRoom>; // o que ESTA sala muda no quarto do capítulo (Room.ambience.quarto; o salão de 28 m da Balança Grande)
   // (docs/cap4/som.md) as águas e o cristal por perto (Room.ambience.fontes, já com a distância): o volume, o lado (-1..1) e o brilho (Hz)
-  fontes?: Partial<Record<FonteSom, { v: number; pan: number; lp: number }>>;
+  fontes?: Partial<Record<FonteSom, { v: number; pan: number; lp: number; tom?: number }>>;
 }
-// o que pode soar o tempo todo num ponto da sala: a cachoeira, a água do canal, o rio do outro lado da pedra (só o grave) e o brilho dos cristais
-export type FonteSom = 'queda' | 'canal' | 'rio' | 'brilho';
-const FONTES: FonteSom[] = ['queda', 'canal', 'rio', 'brilho'];
+// o que pode soar o tempo todo num ponto da sala: a cachoeira, a água do canal, o rio do outro lado da pedra (só o grave), o brilho dos cristais e uma
+// bica (um fio de água caindo numa vasilha: a do barril da s15, a fonte da s17)
+export type FonteSom = 'queda' | 'canal' | 'rio' | 'brilho' | 'bica';
+const FONTES: FonteSom[] = ['queda', 'canal', 'rio', 'brilho', 'bica'];
 // o volume de cada um com o jogador em cima dele (medido contra a música do capítulo e o passo; docs/cap4/som.md)
-const FONTE_VOL: Record<FonteSom, number> = { queda: 0.36, canal: 0.2, rio: 0.2, brilho: 0.18 };
+const FONTE_VOL: Record<FonteSom, number> = { queda: 0.36, canal: 0.2, rio: 0.2, brilho: 0.18, bica: 0.36 };
 
 // (a lembrança, `memory`: o atraso, o trecho, o passa-alta e o passa-baixa, e quanto vai para o eco dos efeitos)
 type MemOpts = { delay?: number; off?: number; dur?: number; hp?: number; lp?: number; echo?: number };
@@ -1035,6 +1036,7 @@ export class Sfx {
   private c4On = false;
   private c4Gen = 0;
   private c4L: Record<FonteSom | 'cav', LazyLoop | null> | null = null;
+  private bicaTom = 1; // (a altura da última bica: saindo de perto, ela some sem mudar de altura)
   private c4Tick() {
     const want = !!this.vg || (this.amb.chapter ?? 1) >= 4;
     if (want === this.c4On || !this.real || (want && this.c4Raw.size < C4_FILES.length && this.filesDone < this.filesTotal)) return;
@@ -1080,6 +1082,7 @@ export class Sfx {
       canal: mk('agua_corre', { lp: 2400, pan: true, verb: [this.space, 0.35] }),
       rio: mk('c2_air', { lp: 400, pan: true }),
       brilho: mk('c4_brilho', { lp: 4000, pan: true, verb: [this.verbSend, 0.5] }),
+      bica: mk('c2_trickle', { lp: 2600, pan: true, verb: [this.space, 0.3] }),
       cav: mk('vg_caverna', { lp: 1400, verb: [this.space, 0.15] }),
     };
   }
@@ -1092,7 +1095,9 @@ export class Sfx {
       const q = L[k];
       if (!q) continue;
       const f = this.amb.fontes?.[k];
-      q.set(on && f ? f.v * FONTE_VOL[k] * amb * calmo : 0, now, 0.7, k === 'canal' ? 0.8 : 1);
+      // (a bica passeia devagar em volta da altura dela: quem fica dez minutos ao lado não ouve o laço voltar)
+      const tom = k === 'canal' ? 0.8 : k === 'bica' ? (this.bicaTom = f?.tom ?? this.bicaTom) * (1 + 0.025 * Math.sin(now * 0.19) + 0.015 * Math.sin(now * 0.53)) : 1;
+      q.set(on && f ? f.v * FONTE_VOL[k] * amb * calmo : 0, now, 0.7, tom);
       if (!f || !q.playing) continue;
       q.lp.frequency.setTargetAtTime(f.lp, now, 0.6);
       q.pan?.pan.setTargetAtTime(f.pan * 0.6, now, 0.3);

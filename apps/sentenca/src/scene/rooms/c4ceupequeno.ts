@@ -525,7 +525,10 @@ export function buildC4CeuPequeno(ctx: Ctx): Room {
     boxes: [...boxes, pratoBox, barraBox, ...Object.values(rodaBox), ...kit.boxes],
     sockets: [sockPrato, sockCorda, ...Object.values(sockRoda)],
     interactables: [],
-    ambience: { size: 0.85, fontes: [{ som: 'brilho', x: 1.2, y: H - 1, z: -24.0, r: 13, v: 0.6 }], raros: [{ som: 'furo', cada: [20, 45], x: FX, z: FZ, r: 15 }] },
+    ambience: { size: 0.85, fontes: [{ som: 'brilho', x: 1.2, y: H - 1, z: -24.0, r: 13, v: 0.6 }], raros: [{ som: 'furo', cada: [20, 45], x: FX, z: FZ, r: 15 },
+      // (docs/cap4/som.md) as três correntes em laço do teto e o pano na ponta da vara da torre (c4rodasArte.ts)
+      { som: 'corrente', cada: [70, 170], x: -2.5, y: 3.5, z: -7.9, r: 9 }, { som: 'corrente', cada: [80, 190], x: 0.3, y: 4.2, z: -26, r: 9 }, { som: 'corrente', cada: [90, 200], x: -1.4, y: 5.4, z: -2, r: 9 },
+      { som: 'panoAlto', cada: [45, 110], x: -2, y: 7.6, z: -21, r: 13 }] },
     autoAim: { raio: 8, ang: 9, chega: true }, // (a roda mais alta fica a 4,5 m)
     casas: () => casas,
     trocar(a, b) {

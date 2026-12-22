@@ -9,8 +9,8 @@ som confirma o que se **vê**, nunca o que falta nem se está certo (`DESIGN.md`
   de soar», o que faz o resolvido tocar) e `ctx.sfx('lugar4', chave, onde, volume)` (o lugar e o Escrivão; não conta e não acorda o dado).
 - **O gesto da Troca:** `Sfx.troca(evento, ladoA, ladoB)` em `audio.ts`, chamado por `engine/troca.ts`.
 - **O peso do que chegou:** a sala devolve `som: [emA, emB]` no `trocar` dela (`null` = lugar vazio, ou uma palavra: o gesto basta).
-- **O lugar:** `Room.ambience.fontes` (o que soa o tempo todo num ponto: `queda`, `canal`, `rio`, `brilho`), `Room.ambience.raros` (o que soa de vez em
-  quando, só em momento calmo) e a linha 4 de `CHAPTER_ROOM` (`ambience.ts`). Os três servem para os capítulos 5 a 7.
+- **O lugar:** `Room.ambience.fontes` (o que soa o tempo todo num ponto, ou numa linha com `ate`: `queda`, `canal`, `rio`, `brilho`, `bica`), `Room.ambience.raros` (o que soa de vez em
+  quando, só em momento calmo e quando a sala deixa, `quando`) e a linha 4 de `CHAPTER_ROOM` (`ambience.ts`). Os três servem para os capítulos 5 a 7.
 - **Os arquivos:** treze `c4_*.mp3` (235 KB), `tools/build_audio.py`, 18ª leva. Um pacote novo (os vidros de Vehicle, CC0).
 
 ## Memória e tamanho
@@ -48,9 +48,9 @@ Por cima do gesto, o corpo do que chega: `pedra`, `pedrona`, `pedrinha`, `banco`
 | s12 | a tábua que sai e a que entra; **a cena do Escrivão** | nada: só as tochas, os passos e o poço que os devolve (`QUARTO_MUDO`) |
 | s13 | tambores e fardo; a viga (`viga`), sem lado; os ferros (`ferros`) | a pedra carregada estala, rara; o furo |
 | s14 | o cristal, os riscos (`risco0` a `3`), o céu que se apaga (`ceuApaga`) | o brilho dos cristais, a gota, um tinido, o furo |
-| s15 | o banco com o eco; a frase passando (`passa`) | o rio em cima do teto, a queda atrás da pedra, as gotas |
-| s16 | as rodas de pedra e de madeira; a corda (`corda`), a máquina andando (`rodas`) e travando (`trava`) | o brilho no norte, o furo |
-| s17 | os blocos (`bloco`), o fogo trocado, a porta que desce (`laje`) | no alto, o canal atrás da porta |
+| s15 | o banco com o eco; a frase passando (`passa`) | o rio em cima do teto, a queda atrás da pedra, as gotas; o balde, o pote, a calha no barril, o rego, uma viga que range |
+| s16 | as rodas de pedra e de madeira; a corda (`corda`), a máquina andando (`rodas`) e travando (`trava`) | o brilho no norte, o furo; as correntes do teto, o pano da torre |
+| s17 | os blocos (`bloco`), o fogo trocado, a porta que desce (`laje`) | no alto, o canal atrás da porta; embaixo, a fonte do oeste e as tiras |
 
 - **s15:** `passa` são três toques de giz iguais em todos os lugares: não dizem se uma palavra mudou.
 - **s16:** `c4_rodas.mp3` tem os tempos de `c4ceupequeno.ts` (a barra para em 1,5 s, o prato assenta em 3,4 s). Se a cena mudar de duração, refazer o arquivo.
@@ -75,7 +75,29 @@ Nenhum pacote novo: gravações das levas 1, 2 e 5. Tudo por `lugar4` (não cont
 - **s10, o Contador** (`c4conta.ts`): o fôlego antes de recomeçar (`folego`). É pó de giz que se solta e volta, não um sopro de gente. Os ecos continuam sumindo em silêncio.
 - **O fogo na trilha** (`trilha.ts`, `Sfx.trilha`): o laço de fogo de sempre, mais depressa e sem o grave, só enquanto a frente anda, no lugar dela e até 9 m. Vale em
   toda sala com caminho de fogo, dos quatro capítulos. Não avisa que chegou. Cala por 2,4 s depois do `oleo` da s8, que já traz o fogo dele.
-- **O balde** (`c4_balde.mp3`, chave `balde`) e **a bancada** (chave `bancada`, uma batida por chamada): prontos, sem sala. São das salas em obra (s15 a s17).
+- **O balde** (`c4_balde.mp3`, chave `balde`) e **a bancada** (chave `bancada`, uma batida por chamada): ligados na s15 e na s16.
+
+## O que faltava na s15, na s16 e na s17 (22/12)
+
+Nenhum arquivo novo: `AUDIO_VERSION` não mudou. Tudo é lugar (`fontes`, `raros` e `lugar4`): não conta como resposta da sala.
+
+| sala | o som | onde (local) | até | de quanto em quanto | feito de |
+|---|---|---|---|---|---|
+| s15 | a calha no barril (`bica`) | (−2,5; 0,68; −8,9) | 8 m | sempre | `c2_trickle`, mais grave |
+| s15 | o rego (`canal`) | a linha x −3,24, do norte ao ralo | 5,5 m | sempre | `agua_corre` |
+| s15 | a gota no pote (`pote`) | (−0,92; 0,25; −4,02) | 7 m | 5,7 s, com o anel na água | `c4_balde`, mais agudo |
+| s15 | uma viga range (`travessa`) | sem lugar | a galeria | 60 a 140 s | `creak`, `conta`, `porta_casa` |
+| s16 | as três correntes (`corrente`) | (−2,5; 3,5; −7,9), (0,3; 4,2; −26), (−1,4; 5,4; −2) | 9 m | 70 a 200 s cada | elos soltos de `chain_run` |
+| s16 | o pano da torre (`panoAlto`) | (−2; 7,6; −21) | 13 m | 45 a 110 s | `swap1`, `swap2`, `gust` |
+| s17 | a fonte (`bica`) | (−7,85; −7,38; −19,85) | 10 m | sempre | `c2_trickle`, mais agudo |
+| s17 | as tiras (`tiras`) | (−3,6; −1,5; −19,4) e (4,5; −1,5; −19,4) | 11 m | 60 a 150 s cada | `swap1`, `swap2` |
+
+- **O barril está em z −8,9**, não em −9,8: a arte devolve a posição (`arteRio`) e o som anda com ela.
+- **O laço da bica** muda de altura em até 4 %, devagar: quem fica ao lado não ouve os 16 s voltarem.
+- **Nenhuma dica:** `pote`, `travessa`, `corrente`, `panoAlto` e `tiras` calam por 6 s depois de um gesto ou de um som da sala (`A_TOA`). As correntes são elos soltos: a corrente
+  *correndo* é da máquina.
+- **O altar da s17:** a fonte não chega à porta nem à escada; as tiras calam desde que a porta cede até a face nova falar (`quando`).
+- **O pano não é o do Escrivão:** gravação da Kenney tocada mais aguda e curta; a túnica dele é a mesma família, mais grave (`c4_pano`).
 
 ## O sino do Contador
 

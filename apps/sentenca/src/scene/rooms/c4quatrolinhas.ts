@@ -521,7 +521,11 @@ export function buildC4QuatroLinhas(ctx: Ctx): Room {
     sockets: bras.map((b) => b.socket),
     interactables,
     // (no alto, a porta dá na rua do canal: a água se ouve atrás dela)
-    ambience: { size: 0.95, fontes: [{ som: 'canal', x: X1 + 8, y: 1, z: SALA.mundo.saida.z, r: 17, v: 0.5, lp: 650 }], raros: [{ som: 'graos', cada: [45, 100] }] },
+    ambience: { size: 0.95, fontes: [{ som: 'canal', x: X1 + 8, y: 1, z: SALA.mundo.saida.z, r: 17, v: 0.5, lp: 650 },
+      // (docs/cap4/som.md) a fonte que corre, no arco do oeste: cala antes da porta e da escada; e as tiras nas cordas, que se calam do momento em que a porta cede
+      // até a face nova falar
+      { som: 'bica', x: X0 + 0.45, y: F + 0.62, z: -19.85, r: 10, v: 0.9, lp: 3600, tom: 1.08 }],
+      raros: [{ som: 'graos', cada: [45, 100] }, ...[-3.6, 4.5].map((x) => ({ som: 'tiras', cada: [60, 150] as [number, number], x, y: F + 6.5, z: -19.4, r: 11, quando: () => !solved || (altar.done() && altar.placa()) }))] },
     autoAim: { raio: 7, chega: true }, // (de frente para a porta, os dois braseiros ficam a 6,1 m)
     casas: () => casas,
     trocar(a, b) {

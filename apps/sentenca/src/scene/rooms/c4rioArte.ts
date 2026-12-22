@@ -197,13 +197,15 @@ export function arteRio(o: ArteRio) {
     lf.fio(a.p.addScaledVector(a.n, 0.05), b.p.addScaledVector(b.n, 0.05), V(1, 0, 0), { w });
     lf.cacho(naRocha(y + 0.1, z).p, V(1, -0.2, 0), 0.22 + w, { quantos: 4 });
   }
-  let volta = -1;
+  const volta = [-1, -1, -1];
   kit.fxUpd.push((_dt, t) => {
-    // (a gota do norte bate na água do balde: o som no instante em que o anel abre)
-    const g = segunda[0];
-    const n = Math.floor((t + g.phase + 0.05) / g.period);
-    if (n !== volta && volta >= 0) o.som?.('balde', V(g.x, 0.27, g.z), 9);
-    volta = n;
+    // (a gota do norte bate na água do balde, a do sul na do pote: o som no instante em que o anel abre)
+    for (const i of [0, 2]) {
+      const g = segunda[i];
+      const n = Math.floor((t + g.phase + 0.05) / g.period);
+      if (n !== volta[i] && volta[i] >= 0) o.som?.(i ? 'pote' : 'balde', V(g.x, NO_BALDE[i], g.z), i ? 7 : 9);
+      volta[i] = n;
+    }
     canal.update();
     for (const p of pocas) p.update();
     gotas.update(t);
@@ -289,6 +291,7 @@ export function arteRio(o: ArteRio) {
   const vd = new Vida(kit, B, M, boxes, rects, 15601);
   const ag = aguaMiuda(kit);
   const zv = (k: number) => zs[k]; // (as vigas, do sul para o norte)
+  const barril = V(0, 0, 0); // (onde a calha cai: a sala põe ali o som da bica)
   {
     // a CALHA de tábua, pendurada em duas varas deitadas entre as vigas: pega o que cai no meio da galeria e leva ao barril, que transborda no rego
     const z = (zv(4) + zv(5)) / 2;
@@ -307,6 +310,7 @@ export function arteRio(o: ArteRio) {
     ag.corre(V(1.02, at(1.02) + 0.03, z), V(-2.28, at(-2.28) + 0.03, z), 0.17);
     const [bx, h] = [-2.5, 0.68];
     ag.bica(V(-2.29, b.y + 0.02, z), h - 0.05, { w: 0.1, sai: V(-0.26, 0, 0) });
+    barril.set(bx, h, z);
     vd.tina(bx, z, { r: 0.34, h, barriga: 1.08, nivel: 0.9 });
     ag.flor(bx, h - 0.045, z, 0.285, { ferve: true });
     const beira = (an: number, y: number) => ({ p: V(bx + Math.cos(an) * (y > 0.4 ? 0.36 : 0.35), y, z + Math.sin(an) * (y > 0.4 ? 0.36 : 0.35)), n: V(Math.cos(an), 0, Math.sin(an)) });
@@ -394,4 +398,5 @@ export function arteRio(o: ArteRio) {
   vd.fim();
   ag.fim();
   B.add(folha);
+  return { barril };
 }
