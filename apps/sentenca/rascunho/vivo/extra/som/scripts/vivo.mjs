@@ -59,7 +59,7 @@ semnome: async () => { const i = (await ev(() => window.__mdd.state())).room; aw
   },
   museu: async () => {
     await w(2000); const m0 = await ev(() => window.__museu()); console.log(JSON.stringify(m0).slice(0, 500));
-    const tr = await ev(() => window.__mdd.troca()); const ids = (Array.isArray(tr.casas) ? tr.casas : Object.values(tr.casas ?? tr)).map((c) => c.id ?? c); console.log('casas', JSON.stringify(ids).slice(0, 300));
+    const ids = m0.em.map((_, k) => 'm' + k);
     const i = (await ev(() => window.__mdd.state())).room; await poe(i, m0.pos[0][0] - m0.pos[0][3] * 0, 0, m0.pos[0][2] + 1.4, 0); await w(500);
     const n0 = await ev(() => window.__mdd.audio().logN); const cheio = m0.em.findIndex((x) => x), outro = m0.em.findIndex((x, k) => x && k > cheio);
     console.log('troca', cheio, outro, await ev(([a, b]) => [window.__mdd.trocaToque(a), window.__mdd.trocaToque(b)], [ids[cheio], ids[outro]])); await w(3500);

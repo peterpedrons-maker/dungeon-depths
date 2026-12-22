@@ -284,7 +284,7 @@ export function lugar4(M: Mesa, key: string, v: number, pan: number) {
       return;
     // ── uma goteira num balde de madeira (as duas gotas em rodízio)
     case 'balde':
-      M.s('c4_balde', 0.3 * v, 1, 0, 0.45, p, 4200, baldeK ? 0.8 : 0, 0.62);
+      M.s('c4_balde', 0.19 * v, 1, 0, 0.45, p, 4200, baldeK ? 0.8 : 0, 0.62);
       baldeK ^= 1;
       return;
     // ── a bancada: uma batida do gesto do eco que trabalha (a sala chama uma vez por batida)
@@ -293,10 +293,10 @@ export function lugar4(M: Mesa, key: string, v: number, pan: number) {
       return;
     // ── OS OBJETOS DO CAPÍTULO 1 (os lugares: `sonsCap1.ts`): baixos, raros, só com gravações que o jogo já tem
     case 'bancoRange': // (Na Fila) a tábua do banco comprido cede no calço
-      M.s('creak', 0.14 * v, 1.12, 0, 0.3, p, 2400, 0.35, 0.6);
+      M.s('creak', 0.11 * v, 1.12, 0, 0.3, p, 2400, 0.35, 0.6);
       return;
     case 'cordaRange': // (Na Fila) a corda da fila torce no poste
-      M.s('creak', 0.11 * v, 0.62, 0, 0.3, p, 1300, 0.9, 0.9);
+      M.s('creak', 0.09 * v, 0.62, 0, 0.3, p, 1300, 0.9, 0.9);
       return;
     case 'correnteRange': // (Atrás das Grades) a corrente da tarimba caída assenta um elo
       M.s('scale_settle', 0.26 * v, 0.95, 0, 0.35, p, 4200, 0.62, 0.8);
@@ -306,10 +306,10 @@ export function lugar4(M: Mesa, key: string, v: number, pan: number) {
       M.s('erase', 0.1 * v, 0.7, 0.25, 0.2, p, 2200, 0.1, 0.6);
       return;
     case 'gotaSeca': // (Os Banhos Secos) uma gota na pedra seca do lava-pés: o toque, sem água embaixo
-      M.s('drip', 0.16 * v, 1.2, 0, 0.6, p, 3200, 1.2, 0.3);
+      M.s('drip', 0.14 * v, 1.2, 0, 0.6, p, 3200, 1.2, 0.3);
       return;
     case 'tina': // (Os Banhos Secos) a madeira da tina, a secar, estala uma vez
-      M.s('conta', 0.13 * v, 0.7, 0, 0.35, p, 2600);
+      M.s('conta', 0.1 * v, 0.7, 0, 0.35, p, 2600);
       M.s('creak', 0.06 * v, 1.3, 0.05, 0.35, p, 2200, 0.5, 0.25);
       return;
     case 'escora': // (s8) o teto está escorado: a madeira range sob o peso
