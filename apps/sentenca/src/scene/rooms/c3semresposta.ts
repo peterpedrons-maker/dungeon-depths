@@ -27,6 +27,7 @@ import { makeEco, type EcoPose } from '../ecos';
 import { planDoors } from '../plan';
 import { stairs } from './shell';
 import { c3Mats, vigilBrazier, type Vigil } from './c3kit';
+import { propsSemResposta } from './cap3Props';
 import type { Box, Ctx, Rect, Room } from '../types';
 import { T } from '../../i18n';
 
@@ -458,6 +459,9 @@ export function buildC3SemResposta(ctx: Ctx): Room {
     // a fuligem da tocha da galeria
     kit.soot(X1 - 0.05, GAL + 2.6, 0.6, -1, 0, 0.7, 1.4);
   }
+
+  // (22/12, docs/props_salas.md) quase nada: os bancos de quem assistia, na galeria, e as pilastras das vigas; embaixo, nenhum assento novo
+  propsSemResposta(kit, { X0, X1, Z0, Z1, H, GAL, GZ }, (w, h, d, x, y, z) => B.stone(w, h, d, M.dressed, x, y, z));
 
   B.flush(kit);
   kit.bake();

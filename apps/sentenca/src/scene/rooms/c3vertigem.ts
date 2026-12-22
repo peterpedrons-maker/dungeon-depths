@@ -19,6 +19,7 @@ import { makePlate } from '../pesoFisica';
 import { mergeInto, rockMass, rockSheet } from '../rocha';
 import { planDoors } from '../plan';
 import { c3Mats, counterweightGeometry, runChain, sheave } from './c3kit';
+import { propsVertigem } from './cap3Props';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Box, Ctx, Rect, Room } from '../types';
 import { T } from '../../i18n';
@@ -438,6 +439,9 @@ export function buildC3Vertigem(ctx: Ctx): Room {
   kit.torch(-6.0, 2.3, Z0 + 0.25, 0, 1, 1.7);
   // (luz baixa e morna sobre as placas e o pé das correntes: o que se mexe tem de se ler de longe; o `cenografo` acerta)
   for (const p of SALA.placas) kit.light(p.x, 2.6, p.z, 0xd89a5c, 7);
+
+  // (22/12, docs/props_salas.md) quem esperou a ponte descer: as cargas, a carroça, o abrigo; do outro lado, as sandálias. Longe das placas e da borda
+  propsVertigem(kit, { X0, X1, Z0, Z1 });
 
   B.flush(kit);
   kit.bake();

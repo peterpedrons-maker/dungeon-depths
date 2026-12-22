@@ -13753,15 +13753,16 @@ do jogador saíam do lugar). Agora:
   antes de sair (`trocaLivre`: o arco alto ou outro ponto da mesma peça quando o caminho bate). Nenhuma solução mudou.
 - **Medido:** Debaixo do Templo 40 de 44, O Pátio Partido 77 de 80; as salas 15, 16 e 17 jogadas até o fim sem erro. A tabela e o que falta medir: `docs/AUTOMIRA_PAINEL.md`, seção 8.
 
-## 278. Os objetos de quem passou (seis salas dos capítulos 1 e 2, 22/12)
+## 278. Os objetos de quem passou (nove salas dos capítulos 1 a 3, 22/12)
 
-**O pedido** (Pedro): mais objetos espalhados e mais vida nas salas que pedem. As seis primeiras de doze ganharam os objetos de quem as usava: Na Fila (2), Atrás das Grades (7), Os Banhos Secos (9),
-O Moinho (28), Onde Dormi (29) e O Caracol (37). O que entrou, sala por sala, e o porquê estão em `docs/props_salas.md`; aqui, só as decisões.
+**O pedido** (Pedro): mais objetos espalhados e mais vida nas salas que pedem. As nove primeiras de doze ganharam os objetos de quem as usava: Na Fila (2), Atrás das Grades (7), Os Banhos Secos (9),
+O Moinho (28), Onde Dormi (29), O Caracol (37), Vertigem (45), Temos Visita (46) e Sem Resposta (47). O que entrou, sala por sala, e o porquê estão em `docs/props_salas.md`; aqui, só as decisões.
 - **Uma função por sala.** Cada uma responde a uma pergunta (para que servia, e o que estava acontecendo quando parou), com uma coisa grande que se lê da entrada: a fila, a tarimba e os
   trapos do portão, a fonte seca, o moinho, a cama ao lado da máquina, o andaime.
 - **Nada fala a língua do puzzle.** No capítulo 1, nenhuma tábua com marca, nada que pareça braseiro. No capítulo 2, nada que pareça peso, nenhuma corrente nem pedra solta; no Caracol,
-  nenhuma corda. O caminho e a frente de tudo o que se lê ou se acerta ficam vazios.
-- **Barato:** as coisas de cada sala são três ou quatro desenhos (`rooms/quemPassou.ts`, `cap1Props.ts`, `cap2Props.ts`, sobre o kit de `c4vida.ts`), com caixas de colisão simples.
+  nenhuma corda. No capítulo 3, nenhum eco novo, nenhum assento onde uma testemunha poderia estar, nenhuma lenha. O caminho e a frente de tudo o que se lê ou se acerta ficam vazios.
+- **Quase nada também é resposta:** em Sem Resposta (47) a informação é quem aparece na luz; embaixo só entraram quatro pilastras de pedra, e os objetos ficaram na galeria.
+- **Barato:** as coisas de cada sala são três ou quatro desenhos (`rooms/quemPassou.ts`, `cap1Props.ts`, `cap2Props.ts`, `cap3Props.ts`, sobre o kit de `c4vida.ts`), com caixas de colisão simples.
 - **As sombras de contato param na parede:** elas contavam na planta da sala e a faziam crescer. `acaba([x0, z0, x1, z1])`, sempre com os limites.
 - **O Contrapeso** (28) nunca chamava `kit.bake()`: as tochas dele não tinham fumaça. Têm agora.
 - Nenhum puzzle, tempo, texto ou posição de peça mudou.

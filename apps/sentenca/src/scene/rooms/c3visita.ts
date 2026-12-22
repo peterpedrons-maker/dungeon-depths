@@ -24,6 +24,7 @@ import { fineDust, lightShaft } from '../fx';
 import { makeEco, type EcoOpts } from '../ecos';
 import { planDoors } from '../plan';
 import { c3Mats, counterweightGeometry, runChain, sheave, vigilBrazier, type Vigil } from './c3kit';
+import { propsVisita } from './cap3Props';
 import type { Box, Ctx, Interactable, Rect, Room } from '../types';
 import { diary, diaryStore } from '../../story/diary';
 import { HER_PAGES } from '../../story/herpages';
@@ -307,6 +308,9 @@ export function buildC3Visita(ctx: Ctx): Room {
   kit.torch(-3.0, 2.3, Z0 + 0.25, 0, 1, 1.3);
   kit.torch(X0 + 0.05, 2.3, -4.2, 1, 0, 2.2); // (longe da porta de saída: a escrita dela só aparece na luz de FE)
   kit.torch(X1 - 0.05, 2.3, -12.0, -1, 0, 0.9);
+
+  // (22/12, docs/props_salas.md) as coisas das visitas de um lado do muro, a mesa posta e as camas do outro; e a cornija
+  propsVisita(kit, { X0, X1, Z0, Z1, xa: MU.xa, xb: MU.xb }, (w, h, d, x, y, z) => B.stone(w, h, d, M.dressed, x, y, z));
 
   B.flush(kit);
   kit.bake();

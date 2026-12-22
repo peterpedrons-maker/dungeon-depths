@@ -2,7 +2,8 @@
 
 Pedido do Pedro, 22/12: mais objetos espalhados e mais vida nas salas que pedem. Aqui fica, sala por sala, **o objeto e o motivo** dele. As peças ficam em
 `src/scene/rooms/quemPassou.ts` (a classe `Passou`, que soma à `Vida` do `c4vida.ts` o banco, a trouxa, a capa, a corda da fila, a tarimba, a toalha, a
-tina, as marcas de parede); o lugar de cada uma, em `cap1Props.ts` (leva 1) e `cap2Props.ts` (leva 2).
+tina, as marcas de parede); o lugar de cada uma, em `cap1Props.ts` (leva 1),
+`cap2Props.ts` (leva 2) e `cap3Props.ts` (leva 3).
 
 **Regras de todas:** barro, linho cru e madeira velha, foscos, abaixo da linha das inscrições; nenhuma palavra, ponto, contagem ou moldura; nada redondo
 sobre um pé (é braseiro), nenhum pano vermelho ou bordado (é o que queima), nenhum papel (é folha dela). Tudo encostado em parede ou coluna, 1,2 m livres da
@@ -127,3 +128,46 @@ A tocha do alto fica a mais de 6 m do chão, fora do alcance e longe da frase: n
 
 **Sons que os objetos pedem (nenhum feito):** o varal e as lonas roçando de leve, a madeira do andaime estalando, a tina da graxa. No Contrapeso e na Casa das Máquinas nada pode soar como
 corrente ou roda: é a voz das peças.
+
+## Leva 3 (capítulo 3)
+
+O capítulo é o do ECO: o que importa é uma placa, um braseiro, uma testemunha, e quem está sentado. Por isso nenhum eco novo, nenhum assento onde um eco poderia estar, nenhuma lenha (o
+braseiro de vigília só arde com o dado), nenhuma corrente, corda ou pedra solta, nenhum pano vermelho, nenhum papel nem escrivaninha. As peças novas estão em `rooms/cap3Props.ts`
+(`Viagem`, em cima do `Passou`: a cangalha, os cajados, a carroça, o abrigo de lona, a cama, a cesta coberta, o par de sandálias com sola e tira).
+
+### Sala 45 · Vertigem: quem esperou a ponte descer
+As três placas, as correntes, a boca, o balcão e a frente da porta ficam limpos. A sala grande tinha metade do chão sem nada: foi ali que entrou tudo.
+
+| Onde | O que entrou | Por quê |
+|---|---|---|
+| parede da entrada, à esquerda | três cangalhas com o fardo atado e a esteira enrolada, uma quarta vazia, uma trouxa; três cajados mais perto da porta | cada um encostou a sua carga para esperar; um levou a dele |
+| no meio da metade vazia | a carroça de mão coberta, virada para a ponte, e um cesto | a coisa grande que se lê da entrada: não coube na ponte |
+| canto do fundo, à esquerda | o abrigo de lona; duas camas, uma desfeita; a bilha, a tigela, as sandálias, uma trouxa | a espera durou noites |
+| do outro lado da boca, contra a parede | o banco com a marca das costas, o pote grande, a tigela | a água de quem conseguia passar |
+| ao lado dele | um monte de sandálias gastas | quem atravessou deixou ali o caminho; é o que se descobre depois da ponte |
+
+### Sala 46 · Temos Visita: esperava-se gente
+As visitas de um lado do muro, a casa pronta do outro. Limpos: os cinco braseiros, as duas placas, a linha da seteira até a verga da saída, a escrita dela, o biombo e o banco do fundo.
+
+| Onde | O que entrou | Por quê |
+|---|---|---|
+| parede da entrada, no canto | a régua de pregos com três capas, três pares de sandálias em ordem numa esteira (um pequeno), dois cajados | quem chegou se descalçou; são as visitas que estão nos bancos |
+| o muro, no meio | a mesa estreita com o pote, três tigelas emborcadas e um pano | a água das visitas |
+| ao pé da porta de pedra | a cesta coberta, o pote com o pano atado na boca, uma trouxa pequena | os presentes ficaram do lado de fora |
+| lado de dentro, contra o muro | a mesa posta: três tigelas, a bilha, o pano dobrado, três banquinhos | três visitas; ninguém comeu |
+| lado de dentro, no fundo | duas camas feitas, com a coberta dobrada no pé | iam ficar para dormir |
+| depois da porta de pedra | um banco com a marca das costas, uma capa no prego | quem ia abrir a porta esperava sentado |
+| o muro e o fundo | a cornija a 4,3 m e as pilastras do muro (nenhuma na frente da seteira) | a parede nua mais alta da sala ganha a ordem do resto |
+
+### Sala 47 · Sem Resposta: quase nada, de propósito
+O salão é escuro e a informação é QUEM aparece na luz. Um assento a mais embaixo seria uma testemunha que falta; um pano na parede, uma coisa a acender. Embaixo não entrou nenhum objeto.
+
+| Onde | O que entrou | Por quê |
+|---|---|---|
+| paredes dos lados | quatro pilastras de pedra embaixo das vigas da frente e do fundo | as vigas não pousavam em nada; a do meio ficou sem, porque ali a parede está atrás de duas testemunhas |
+| a galeria, na parede da entrada | dois bancos corridos, vazios, e cinco marcas de encosto | dali se assistia |
+| a ponta da galeria mais longe da porta | a manta, a trouxa, a tigela, as sandálias | alguém ficou até o fim, à espera |
+| a galeria, do outro lado da escada | a régua de pregos com uma capa só, um banquinho tombado | uma capa que não foi buscada |
+
+**Sons que os objetos pedem (nenhum feito):** na Vertigem, a lona do abrigo batendo de leve no vento da fenda e a madeira da carroça estalando; em Temos Visita, um pano roçando e uma
+gota no pote da mesa; em Sem Resposta, nenhum (o silêncio é da sala, e um estalo no escuro soaria como batida de testemunha). Nada pode soar como corrente, laje ou batida.
