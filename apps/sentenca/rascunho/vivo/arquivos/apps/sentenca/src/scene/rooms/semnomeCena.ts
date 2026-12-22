@@ -420,7 +420,8 @@ export function cenaEscrivao(kit: Kit, ctx: Ctx, C: CenaLugar, marcas: THREE.Mes
     L.lerp(LA, 1 - Math.exp(-dt * 3.5));
     pose.holdAt = [H.x, H.y, H.z];
     pose.restAt = [L.x, L.y, L.z];
-    pose.banco = [C.senta.y, s.x - DEGRAU];
+    // (a beira é medida para onde ele olha: só vale de costas para o degrau; ao virar para sair, o degrau ia junto e a saia ficava apoiada no ar)
+    pose.banco = f !== 'limpa' && f !== 'vai' && Math.cos(s.yaw - OESTE) > 0.9 ? [C.senta.y, s.x - DEGRAU] : undefined;
     scribe.group.position.set(s.x, s.y, s.z);
     scribe.group.rotation.y = s.yaw;
     if (s.alpha > 0) scribe.animate(dt, time, pose);

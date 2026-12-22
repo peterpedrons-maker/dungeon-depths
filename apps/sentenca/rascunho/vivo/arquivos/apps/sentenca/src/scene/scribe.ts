@@ -33,7 +33,7 @@ export interface ScribePose {
   restAt?: [number, number, number]; // onde a mão ESQUERDA pousa no `rest` (em vez da borda à frente): o joelho, a face do dado
   grip?: number; // 0..1 os dedos da mão direita se fecham (segurando o dado por cima); `open` os abre
   palma?: number; // 0..1 a palma da mão direita para cima (oferecendo, ou mostrando o dado)
-  banco?: [number, number]; // onde ele senta: a altura do assento acima do chão, e a beira da frente dele, em m à frente do quadril (negativo: atrás)
+  banco?: [number, number]; // onde ele senta: a altura do assento acima do chão, e a beira da frente dele, em m à frente do quadril (negativo: atrás); só de costas para ele: a beira gira com quem senta
 }
 
 export interface Scribe {
