@@ -1154,6 +1154,7 @@ export function buildC2Cestos(ctx: Ctx): Room {
         scribe.setAlpha(Math.max(0, 1 - escT / 0.8));
         if (escT > 0.8) scribeGone();
       }
+      if (here && (escFase as EscFase) !== 'foi' && !(escFase === 'some' && escT > 0.4)) ctx.temaEscrivao?.('sala');
       if ((escFase as EscFase) !== 'foi') {
         const p = scribe.group.position;
         scribeBox.min.set(p.x - 0.35, BO.y, p.z - 0.35);

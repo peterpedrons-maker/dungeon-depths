@@ -937,6 +937,8 @@ export function buildC3Varanda(ctx: Ctx): Room {
           lantLight.intensity = 0;
         }
       }
+      // (o tema dele, docs/som_escrivao.md: do outro lado da fenda, enquanto se vê; baixo, que o giz e o risco repetido na parede de cá são o que a sala diz)
+      if (fase !== 'espera' && (fase as string) !== 'foi' && ctx.player.pos.z < -1.0 && (fase !== 'entra' || ft < 1.0)) ctx.temaEscrivao?.('longe');
       setLantern();
     },
     reset() {

@@ -407,6 +407,8 @@ export function cenaEscrivao(kit: Kit, ctx: Ctx, C: CenaLugar, marcas: THREE.Mes
       }
     } else pisa = 0.6;
 
+    // o tema dele (sonoplasta, docs/som_escrivao.md): quase nada; esta sala é muda. Limpando as tábuas, só de perto e olhando para ele
+    if ((f as Fase) !== 'fim' && s.alpha > 0.4 && (f !== 'limpa' || (perto < 9 && ctx.feetY() < 0.9))) ctx.temaEscrivao?.('mudo');
     H.lerp(HA, 1 - Math.exp(-dt * rH));
     L.lerp(LA, 1 - Math.exp(-dt * 3.5));
     pose.holdAt = [H.x, H.y, H.z];

@@ -417,6 +417,10 @@ export function buildC4ObraParada(ctx: Ctx): Room {
       const at = V(EX, 0.45, ez1);
       ctx.sfx('lugar4', 'assenta', at, Math.max(0, 1 - Math.hypot(ctx.player.pos.x - at.x, ctx.player.pos.z - at.z) / 11));
     };
+    // (o gesto da resposta: ele se ergue, a pedra aparece nas mãos, e no fim se desfaz; docs/cap4/som.md)
+    const somObra = (k: string) => {
+      if (ctx.here() && !ctx.paused()) ctx.sfx('lugar4', k, V(EX, 1.1, EZ), Math.max(0, 1 - Math.hypot(ctx.player.pos.x - EX, ctx.player.pos.z - EZ) / 11));
+    };
     // A CONVERSA PELO GIZ (textos.md §3): qualquer escrita na parede dele (a fachada em cima do muro baixo, e o próprio muro), com o giz parado 1 s.
     // Ele para, ergue-se, lê, vira-se com a pedra nas mãos e a mostra, volta ao muro e a assenta: ela some, e ele recomeça. Sem ponto de luz, sem
     // glifo: a resposta dele é o trabalho. O giz fica na parede; o pensamento, uma vez
@@ -491,6 +495,7 @@ export function buildC4ObraParada(ctx: Ctx): Room {
         pedra.points.rotation.y = eco.points.rotation.y;
         pedra.points.visible = gt > T_VIRA - 0.3 && gt < T_SOME + 0.5;
         pedra.fade(sm(T_VIRA - 0.3, T_VIRA + 0.3, gt) * (1 - sm(T_SOME - 0.2, T_SOME + 0.5, gt)));
+        for (const [q, k] of [[0.05, 'obraErgue'], [T_VIRA - 0.3, 'obraPedra'], [T_SOME - 0.2, 'obraSome']] as const) if (g0 < q && gt >= q) somObra(k);
         if (g0 < T_POE && gt >= T_POE) assenta();
         if (!pensou && g0 < T_SOME + 0.5 && gt >= T_SOME + 0.5 && ctx.here()) {
           pensou = true;

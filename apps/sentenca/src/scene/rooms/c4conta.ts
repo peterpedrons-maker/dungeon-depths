@@ -99,6 +99,9 @@ export function contaMoradores(o: { ctx: Ctx; contador: ContadorConta; p: THREE.
   let pensou = false;
   let longe = 99;
   let olhando = false;
+  const folego = () => {
+    if (ctx.here()) ctx.sfx('lugar4', 'folego', P, Math.max(0, 1 - longe / 16)); // (sonoplasta: o pó dele se solta e volta, antes de recomeçar)
+  };
   const som = (k: string) => {
     if (ctx.here()) ctx.sfx('ecoFala', k, P, 0.3 + 0.7 * Math.max(0, 1 - longe / 18)); // (o giz dele, de «Fique à Vontade»: um toque por ponto)
   };
@@ -140,6 +143,7 @@ export function contaMoradores(o: { ctx: Ctx; contador: ContadorConta; p: THREE.
       yield 0.15 + 0.03 * i;
     }
     C.gesto('calmo', agora);
+    folego();
     yield 0.75;
   }
   function* acerta(k: number): Generator<number> {
@@ -183,6 +187,7 @@ export function contaMoradores(o: { ctx: Ctx; contador: ContadorConta; p: THREE.
     som('po');
     n = 0;
     C.gesto('calmo', agora);
+    folego();
     yield 1.1;
     C.numero([0], agora, true); // (o anel: do zero outra vez)
     som('diz0');

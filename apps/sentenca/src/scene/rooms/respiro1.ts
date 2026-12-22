@@ -607,6 +607,7 @@ export function buildRespiro1(ctx: Ctx): Room {
         const face = Math.max(0, 1 - Math.abs(scribe.group.position.z - cz(4)) / 1.6);
         scribe.animate(dt, t, { walk: 8 / 9, headYaw: Math.sin(scribeT * 6) * 0.2 * (1 - face) - 0.85 * face * face * (3 - 2 * face) }); // (a velocidade de verdade: 8 m em 9 s)
         scribe.setAlpha(Math.min(1, Math.min(scribeT, 1 - scribeT) * 8));
+        if (scribeT < 0.94) ctx.temaEscrivao?.('longe');
         if (scribeT >= 1) {
           scribeT = -1;
           scribe.group.visible = false;

@@ -59,6 +59,9 @@
 # vidros, para o cristal); o resto vem da 1ª, 2ª e 5ª levas. Para refazer só eles:
 #   python3 -I tools/build_audio.py <pasta> public/audio c4_troca c4_pedra c4_tabua c4_viga c4_ferros c4_risco c4_rodas c4_trava c4_pano \
 #     c4_entulho c4_queda c4_brilho
+# 19ª leva (o tema do Escrivão e o Museu, docs/som_escrivao.md e docs/cap4/som.md): nada novo para baixar aqui. O cravo vem do FluidR3_GM, baixado pelo
+# build_audio.py; o Museu (museu) e o balde (c4_balde) saem da 1ª, 2ª e 5ª levas:
+#   python3 -I tools/build_audio.py <pasta> public/audio inst:harpsichord museu c4_balde
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 D=${1:-$(mktemp -d)}; mkdir -p "$D"; cd "$D"

@@ -11,12 +11,12 @@ som confirma o que se **vê**, nunca o que falta nem se está certo (`DESIGN.md`
 - **O peso do que chegou:** a sala devolve `som: [emA, emB]` no `trocar` dela (`null` = lugar vazio, ou uma palavra: o gesto basta).
 - **O lugar:** `Room.ambience.fontes` (o que soa o tempo todo num ponto: `queda`, `canal`, `rio`, `brilho`), `Room.ambience.raros` (o que soa de vez em
   quando, só em momento calmo) e a linha 4 de `CHAPTER_ROOM` (`ambience.ts`). Os três servem para os capítulos 5 a 7.
-- **Os arquivos:** doze `c4_*.mp3` (223 KB), `tools/build_audio.py`, 18ª leva. Um pacote novo (os vidros de Vehicle, CC0).
+- **Os arquivos:** treze `c4_*.mp3` (235 KB), `tools/build_audio.py`, 18ª leva. Um pacote novo (os vidros de Vehicle, CC0).
 
 ## Memória e tamanho
 
-Os doze são baixados com os outros (para o jogo offline), mas só são **decodificados** com o jogador numa sala do capítulo 4 em diante, ou na cabine que
-leva a ela, e saem da memória quando ele volta para cima (`c4Tick`; ~5 MB decodificados). `public/audio` foi de 5,48 para 5,70 MB.
+Os treze são baixados com os outros (para o jogo offline), mas só são **decodificados** com o jogador numa sala do capítulo 4 em diante, ou na cabine que
+leva a ela, e saem da memória quando ele volta para cima (`c4Tick`; ~5 MB decodificados). `public/audio` foi de 5,48 para 5,70 MB, e a 5,81 com a 19ª leva (o cravo, 107 KB).
 
 ## A Troca
 
@@ -62,6 +62,20 @@ Só pano, bota e dado; nem voz nem respiração. A bota é a **mesma** da ponte 
 «Cinzas». O passo segue o ciclo da animação (um a cada 0,742 s a 0,807 m/s). O dado na palma é couro; no degrau, pedra pequena (era o `piece`, que alegrava o dado no
 meio do silêncio dele). **A palavra que escapa:** `write` com a chave `letra0`, `letra1`… (o giz arrasta em curva, um traço por letra, no volume da escrita de sempre) e
 `borra` (a manga no papel).
+
+O **tema** dele (a música que entra quando ele aparece) está em `docs/som_escrivao.md`; na s12 é o modo `mudo`.
+
+## A 19ª leva (22/12): o Museu, a obra, o Contador, o fogo na trilha
+
+Nenhum pacote novo: gravações das levas 1, 2 e 5. Tudo por `lugar4` (não conta como «a sala acabou de soar»), menos a trilha.
+- **O Museu dos Nomes** (`bibMuseu.ts`, `museu.mp3`): a lápide corre nos trilhos (`lapideCorre`) e para (`lapidePara`); a peça trocada pousa (`peca`); a folha sai do vão
+  (`folha`). **A peça soa igual para todas, e a lápide igual nos dois sentidos:** o peso é a pergunta do Museu e o som não a responde. Antes, o prato que chegava
+  tocava `scaleSettle`, o som de balança assentando.
+- **s2, o eco da obra** (`c4obraparada.ts`): na resposta ao giz, ergue-se (`obraErgue`), a pedra aparece nas mãos (`obraPedra`) e se desfaz (`obraSome`).
+- **s10, o Contador** (`c4conta.ts`): o fôlego antes de recomeçar (`folego`). É pó de giz que se solta e volta, não um sopro de gente. Os ecos continuam sumindo em silêncio.
+- **O fogo na trilha** (`trilha.ts`, `Sfx.trilha`): o laço de fogo de sempre, mais depressa e sem o grave, só enquanto a frente anda, no lugar dela e até 9 m. Vale em
+  toda sala com caminho de fogo, dos quatro capítulos. Não avisa que chegou. Cala por 2,4 s depois do `oleo` da s8, que já traz o fogo dele.
+- **O balde** (`c4_balde.mp3`, chave `balde`) e **a bancada** (chave `bancada`, uma batida por chamada): prontos, sem sala. São das salas em obra (s15 a s17).
 
 ## O sino do Contador
 

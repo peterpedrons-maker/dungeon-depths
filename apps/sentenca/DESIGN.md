@@ -25,7 +25,7 @@ substituir uma antiga.
 | os furos de luz e as gemas | §69, §72, §73; as duas últimas gemas do cap. 3 (o ábaco, a mesa de luz da Biblioteca): §223 | |
 | arte e luz | §43, §44, §61 a §66, §99, §100; a colisão §124; os panos com peso §151; **o z-fighting (faces coplanares ganham dono no carregamento): §211**; **os glifos legíveis de longe (as mipmaps nítidas da escrita): §236** | |
 | **o prólogo (o filme a giz antes do poço)** | §261 a §265 e §269 (o que é hoje: tela cheia, balões, atos, a chuva, o tempo que passa, a gente e as mãos), §238 (o som da parede e do vento), §233 (a 1ª versão); o roteiro: `docs/PROLOGO_MURAL.md` |
-| som e música | §60, §79, §86, §116; o som do fim do capítulo 2 (o 1º eco, a placa subindo, o quarto do salão de 28 m) §162; o capítulo 3: os sinos e a maquinaria §200, e os sons das salas do meio, do alçapão do atalho e da lanterna §230; a música e os sons do prólogo em mural §238; as músicas dos capítulos 3 e 4 §242; os sons do capítulo 4 §272 (`docs/cap4/som.md`) | |
+| som e música | §60, §79, §86, §116; o som do fim do capítulo 2 (o 1º eco, a placa subindo, o quarto do salão de 28 m) §162; o capítulo 3: os sinos e a maquinaria §200, e os sons das salas do meio, do alçapão do atalho e da lanterna §230; a música e os sons do prólogo em mural §238; as músicas dos capítulos 3 e 4 §242; os sons do capítulo 4 §272 (`docs/cap4/som.md`); o tema do Escrivão, o Museu e o portão da Chama Curta §276 (`docs/som_escrivao.md`) | |
 | interface (tela inicial, menus, carregamento, falas) | §45, §46, §80, §82, §83, §87, §88, §105, §110, §112, §115; a troca de face e a página das faces do caderno §147; **a plaquinha da face (a face escolhida sempre à vista, a do dado lá fora ao lado) e a troca mais clara §218**; **o tutorial guiado do Eco na Vertigem (só até o 1º eco) e o recolher que diz «deixa o eco» §219**; **o sistema da interface (duas superfícies do kit, pedra e papel; poucas cores, uma escala de letra, um jeito de entrar; a fala no papel do caderno) §221**; o dado pede o caderno quando o Peso chega §149; o HUD quieto nos momentos de roteiro (sem mira, fantasma nem aviso) §152; **o kit da interface** (a pedra pintada, a estela da tela inicial, as folhas dos espaços, a palavra que acende no sulco) §155 | §28 |
 | **o controle (gamepad)**: o mapa de botões, os contextos, o cursor do caderno, o teclado do controle, os ícones dos botões, a vibração | **§222** | |
 | as perguntas do dado | §42, §118, §119; "toda pergunta chega" no `CLAUDE.md` | |
@@ -13735,6 +13735,14 @@ do jogador saíam do lugar). Agora:
   mundo (`story/diary.ts`). Um caderno de antes disso conta como o dos três primeiros capítulos.
   (O capítulo 4 cabe no mesmo retângulo dos três primeiros: hoje a escala não muda. Serve para os próximos.)
 - **Conferido:** na aba de cima, os 21 pontos desenham as seis faces.
+
+## 276. O tema do Escrivão, o Museu com som e o portão que só soa subindo (22/12)
+
+- **O tema do Escrivão** (`docs/som_escrivao.md`): com ele à vista a música da sala recua e entra um cravo que é só dele, quatro notas que não resolvem, sobre um contrabaixo parado. Ele some,
+  a música volta de onde estaria. `ctx.temaEscrivao(modo)`, a cada quadro. A versão que o Pedro aprovou se perdeu com a máquina: esta é nova, do mesmo desenho, e ele a aprovou no mesmo dia.
+- **O Museu dos Nomes, a obra, o Contador e o fogo que corre na canaleta** ganharam som (`docs/cap4/som.md`, 19ª leva). As peças do Museu soam todas iguais: o peso delas é a pergunta.
+- **O portão da Chama Curta** tem ferro só na subida. A descida continua muda: avisaria que o tempo acabou.
+- **Os sons raros das três salas do capítulo 1** estão escritos e desligados (`src/scene/sonsCap1.ts`), à espera dos objetos.
 
 ## 277. A mira grudada tem de acertar (capítulo 4, 22/12)
 

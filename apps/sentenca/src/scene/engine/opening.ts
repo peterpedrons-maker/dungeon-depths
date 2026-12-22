@@ -228,6 +228,8 @@ export function createOpening(cx: OpeningCtx) {
       cx.topScribe.animate(dt, t, { ...S.pose, press: cx.SCRIBE_AT.z - cx.RIM_OUT - 0.01 });
       // o dado: preso por baixo da palma, nos dedos fechados (a âncora `hand` fica em cima da palma)
       if (cx.scribeDie) cx.scribeDie.position.set(0, -0.15, 0.02);
+      // (docs/som_escrivao.md) o tema dele, de quando o capuz começa a surgir até ele sumir atrás da mureta (a queda do dado é dentro disso: ele está lá em cima)
+      if ((S.ph > 4 || S.t > 0.9) && !(S.ph === 9.2 && S.t > 2.2) && S.ph <= 9.2) cx.sfx.escrivao('longe');
     }
     if (S.ph === 8) {
       // A QUEDA (a câmera da abertura antiga, §33, pedido do Pedro na §187): desce POR BAIXO do dado, olhando para ele; o dado em cima,

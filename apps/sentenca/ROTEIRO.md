@@ -333,6 +333,17 @@ leitura e a janela da bandeja (§207, «Riscos»), os sons (sonoplasta), o Pedro
 **Quem joga hoje é só o Pedro (03/12):** não decidir nada pelos números de jogadores do `?admin=1`; o que vale é o que o Pedro sente
 jogando e os relatórios de erro do aparelho dele.
 
+## Agora (22/12, depois de a máquina reiniciar e apagar o que não tinha sido enviado)
+
+1. **A mira do capítulo 4:** publicada (v389; `DESIGN.md` §277). Falta a contagem das salas 1, 2, 4, 6, 8 e 14 (`docs/AUTOMIRA_PAINEL.md` §8).
+2. **O tema do Escrivão e os sons do Museu, da obra, do Contador, da trilha e do portão:** aprovados pelo Pedro e publicados (v390; §276). Falta ouvir a cena do giz com o tema.
+3. **O Escrivão novo, com a roupa de tecido:** em feitura; o Pedro vê o vídeo ANTES de publicar.
+4. **A arte das salas 15 a 17:** em feitura; fotos de antes e depois para o Pedro.
+5. **Os objetos** (`docs/props_salas.md`; quatro grupos de três salas, o Pedro vê cada grupo antes do próximo): os grupos 1 (Na Fila, Atrás das Grades, Os Banhos Secos) e 2 (O Moinho,
+   Onde Dormi, O Caracol) a refazer e testar, com os sons raros de `src/scene/sonsCap1.ts`; depois o 3 (Vertigem, Temos Visita, Sem Resposta) e o 4 (Cinzas, Todos Contra Mim, Arco do Triunfo).
+
+O trabalho em andamento fica em `rascunho/` (cópia automática: `tools/salva_rascunho.sh`).
+
 ## Ordem pedida pelo Pedro (22/12)
 
 1. Publicar a luz, as velas e a água (`DESIGN.md` §268). 2. **O prólogo:** a mão que joga o dado, nas duas vezes, com o mesmo traço do corpo e menor que a cabeça. 3. **Voltar às salas do

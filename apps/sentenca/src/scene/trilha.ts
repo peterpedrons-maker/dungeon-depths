@@ -174,6 +174,10 @@ export interface TrilhaOpts {
   normais?: THREE.Vector3[];
 }
 let donos = 0;
+// (o som, docs/cap4/som.md) as frentes de fogo que andam agora, por sala (o `kit.group` dela): onde está cada uma (local da sala) e quando andou. Quem lê é
+// engine/ambience.ts; uma frente parada há mais de 0,2 s não conta (a sala foi recomeçada, ou o jogador a deixou)
+export const frentes = new Map<THREE.Object3D, Map<number, { p: THREE.Vector3; em: number }>>();
+export const FRENTE_VIVA = 0.2;
 // `pts`: o caminho na sala, [x, y, z] (y = a altura do fundo do sulco; o fogo corre do primeiro ponto para o último)
 export function makeTrilha(kit: Kit, pts: [number, number, number][], o: TrilhaOpts = {}): Trilha {
   const W = o.largura ?? 0.3;
@@ -399,10 +403,19 @@ export function makeTrilha(kit: Kit, pts: [number, number, number][], o: TrilhaO
         if (Math.random() < 0.7)
           cp.poe({ dono, x: q.x, y: q.y + h * 0.5, z: q.z, nasce: t + Math.random() * 0.2, vida: 0.5 + Math.random() * 0.5, h: 0.045, flip: Math.random() * 6, faisca: true, vx: (Math.random() - 0.5) * 0.3, vz: (Math.random() - 0.5) * 0.3 });
       }
+      const d0anda = d0;
       d0 = d;
       ativo = true;
       burn.visible = true;
       const corre = k < 1 && !queimado;
+      if (corre && d > d0anda) {
+        let fs = frentes.get(kit.group);
+        if (!fs) frentes.set(kit.group, (fs = new Map()));
+        const f = fs.get(dono);
+        const p = naSala(pontoEm(d));
+        if (f) (f.p.copy(p), (f.em = t));
+        else fs.set(dono, { p, em: t });
+      } else if (!corre) frentes.get(kit.group)?.delete(dono);
       frente = corre ? d : -1;
       if (lamp) lamp.intensity = corre ? (o.luz ?? 16) : 0;
       if (lamp && corre) {

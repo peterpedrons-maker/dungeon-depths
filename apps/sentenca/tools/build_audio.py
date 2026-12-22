@@ -1266,6 +1266,27 @@ if want('c4_brilho'):
         out[i:i + len(q)] += rmsn(q)
     wr(loop(level(out[:n], 0.8, 0.8), L, X), 'c4_brilho', peak=-8, br='40k')
 
+# ── 19ª leva: O MUSEU DOS NOMES e o balde (docs/cap4/som.md): nada novo para baixar (rubberduck, Kenney, AntumDeluge, bonebrah, ceoxblackj) ──
+# O MUSEU (museu.mp3, três partes). 0: a LÁPIDE do nome corre nos dois trilhos do pedestal (0,56 s: pedra raspando em ferro, seca e pequena); 0,65: ela
+# para (a pedra encosta no trilho e os dois tirantes de ferro dão um tique); 1,25: uma peça pousa num PRATO (a laje fina, a cinta de latão). A peça é
+# a MESMA para todas: o peso delas é o que o Museu pergunta, e o som não responde
+if want('museu'):
+    n = int(0.56 * SR)
+    st = np.resize(level(rd(p('stone_door.ogg'), 0.35, 0.9, rate(1.5, 'highpass=f=260,lowpass=f=4200')), 0.12, 0.7), n)
+    sc = np.resize(level(rd(p('scrape-2.ogg'), 0.2, 0.9, rate(1.2, 'highpass=f=700,lowpass=f=6000')), 0.12, 0.7), n)
+    run_ = mix((rmsn(st), 0, 0), (rmsn(sc), 0, -9))[:n] * np.sin(np.linspace(0, np.pi, n)) ** 0.6
+    kn = fade(atk(rd(C2 + '/sfx100v2_stones_01.ogg', af=rate(0.9, 'highpass=f=140,lowpass=f=3600'))), 0, 0.15)[:int(0.3 * SR)]
+    tk = fade(atk(rd(K + '/metalClick.ogg', af=rate(0.8, 'highpass=f=500,lowpass=f=6000'))), 0, 0.15)[:int(0.3 * SR)]
+    pl = fade(atk(rd(C2 + '/sfx100v2_stones_03.ogg', af=rate(1.05, 'highpass=f=180,lowpass=f=3800'))), 0, 0.15)[:int(0.3 * SR)]
+    la = fade(atk(rd(K + '/metalPot1.ogg', af=rate(1.1, 'highpass=f=500,lowpass=f=5000'))), 0, 0.25)[:int(0.4 * SR)]
+    wr(at([(nrm(run_), 0, -7), (nrm(kn), 0.65, -1), (nrm(tk), 0.665, -13), (nrm(tk), 0.72, -19), (nrm(pl), 1.25, -3), (nrm(la), 1.255, -17)], 1.7), 'museu')
+# A GOTEIRA NO BALDE (c4_balde.mp3, duas gotas, em 0 e 0,8 s): a gota grande na água rasa, e as aduelas de madeira respondendo por baixo
+if want('c4_balde'):
+    DR = p('water drops.mp3')
+    gota = lambda t, r: fade(trim(rd(DR, t - 0.03, 0.62, rate(r, 'highpass=f=300,lowpass=f=5200')), -40), 0.003, 0.3)[:int(0.6 * SR)]
+    oco = lambda f, r: fade(atk(rd(WM + f, af=rate(r, 'highpass=f=90,lowpass=f=900'))), 0.004, 0.15)[:int(0.25 * SR)]
+    wr(at([(nrm(gota(21.78, 0.95)), 0, 0), (nrm(oco('/wood_hit_03.ogg', 0.8)), 0.012, -13), (nrm(gota(28.49, 1.05)), 0.8, -3), (nrm(oco('/wood_hit_05.ogg', 0.85)), 0.812, -16)], 1.5), 'c4_balde')
+
 # instrumentos reais: uma nota a cada 3 semitons, tocada com playbackRate pra cobrir o resto (o nome de cada nota: `name`, na 9ª leva)
 INST = {
     'cello': (36, 66),          # C2..F#4  graves longos (as duas de cima, Mib 4 e Fá# 4: o violoncelo que sobe na troca de lugar do capítulo 4)
@@ -1293,9 +1314,12 @@ INST = {
     # a música do CAPÍTULO 4, «Água na Pedra» (§242): o corne-inglês troca de lugar com o violoncelo; o vibrafone é o frio do líquen
     'english_horn': (54, 78),
     'vibraphone': (55, 79),
+    # O TEMA DO ESCRIVÃO (docs/som_escrivao.md): o cravo, corda pinçada; só o que o tema usa nos quatro tons
+    'harpsichord': (51, 78),
 }
 # (a marimba some em menos de 1 s: as gravações de 3,2 s eram quase só silêncio)
-INST_DUR = {'marimba': 1.4}
+INST_DUR = {'marimba': 1.4, 'harpsichord': 1.7}
+INST_BR = {'harpsichord': '48k'}
 # com nomes: só os sfx pedidos; `inst:<nome>` refaz um instrumento (o manifesto é atualizado, os outros ficam como estão)
 ONLY_INST = {n[5:] for n in ONLY if n.startswith('inst:')}
 if ONLY and not ONLY_INST:
@@ -1318,6 +1342,6 @@ for inst, (lo, hi) in INST.items():
             if r.stdout.strip() != '200':
                 print('sem nota', inst, name(m), r.stdout)
                 continue
-        make(raw, f'{OUT}/inst/{inst}/{m}.mp3', dur=INST_DUR.get(inst), peak=-4.0, br='56k', trim_sil=False)
+        make(raw, f'{OUT}/inst/{inst}/{m}.mp3', dur=INST_DUR.get(inst), peak=-4.0, br=INST_BR.get(inst, '56k'), trim_sil=False)
 json.dump(manifest, open(f'{OUT}/inst/manifest.json', 'w'))
 print('ok')

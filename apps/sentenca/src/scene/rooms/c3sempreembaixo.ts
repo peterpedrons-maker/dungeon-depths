@@ -614,6 +614,7 @@ export function buildC3SempreEmbaixo(ctx: Ctx): Room {
       hand.set(0.34, 0.6, 0.1).applyEuler(g.rotation).add(g.position);
       lantern.position.copy(hand);
       lantern.visible = a > 0.05;
+      if (a > 0.3) ctx.temaEscrivao?.('longe'); // (docs/som_escrivao.md: só na travessia; a voz dele, antes, chega sozinha)
       contra.visible = a > 0.05;
       contra.position.set(x - 0.1, DECK.y + 1.75, ESC.z + 0.38);
       contra.material.opacity = 0.78 * a * (0.94 + 0.06 * Math.sin(t * 7.3));

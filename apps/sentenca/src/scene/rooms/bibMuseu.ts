@@ -166,6 +166,7 @@ export function museuDeVolta(kit: Kit, ctx: Ctx, o: { pecas: Peca[]; boxes: Box[
     use: () => {
       pega = true;
       folha.visible = false;
+      ctx.sfx('lugar4', 'folha', V(LV.x, 0.7, LV.z), 1);
       diary.addPage('p22');
       ctx.sfx('gem');
     },
@@ -294,6 +295,8 @@ export function museuDeVolta(kit: Kit, ctx: Ctx, o: { pecas: Peca[]; boxes: Box[
     conteudo: () => em[i],
     corpo: () => [l.prato, ...(em[i] ? [coisa[em[i]!].g] : [])],
   }));
+  // (o som das lápides, docs/cap4/som.md: pela distância)
+  const volume = (l: Lugar) => Math.max(0.15, 1 - Math.hypot(ctx.player.pos.x - l.x, ctx.player.pos.z - l.z) / 13);
   const qual = (id: string) => casas.findIndex((c) => c.id === id);
 
   // ══ O ECO (planta §7): um dos Contáveis, atrás do pedestal vazio, de cabeça baixa, lê a lápide; as mãos paradas (narrador, 22/12: com
@@ -316,6 +319,7 @@ export function museuDeVolta(kit: Kit, ctx: Ctx, o: { pecas: Peca[]; boxes: Box[
       const j = qual(b);
       [em[i], em[j]] = [em[j], em[i]];
       arruma();
+      ctx.sfx('lugar4', 'peca', V(lugares[em[j] ? j : i].x, 1, lugares[em[j] ? j : i].z), 1); // (a mesma para qualquer peça: o peso é a pergunta do Museu)
       return { a: em[i] ? [coisa[em[i]!].g] : [], b: em[j] ? [coisa[em[j]!].g] : [] };
     },
     // (o Posicionar: o dado vai para o meio do prato VAZIO; sem puxar a mira: é o segredo)
@@ -339,11 +343,14 @@ export function museuDeVolta(kit: Kit, ctx: Ctx, o: { pecas: Peca[]; boxes: Box[
         const quer = comPeso ? R.pende(i, em, e[i] ?? 0) : 0;
         if (l.k === quer) return;
         const antes = l.k;
-        if (pronto && l.lapide && Number.isInteger(antes) && ctx.here()) po.solta(l.x, 0.755, l.z + l.s * 0.27, 0.42);
+        if (pronto && l.lapide && Number.isInteger(antes) && ctx.here()) {
+          po.solta(l.x, 0.755, l.z + l.s * 0.27, 0.42);
+          ctx.sfx('lugar4', 'lapideCorre', V(l.x, 0.5, l.z), volume(l));
+        }
         l.k = pronto ? l.k + Math.sign(quer - l.k) * Math.min(Math.abs(quer - l.k), dt * VEL) : quer;
         // (o dado parado no prato vai com ele)
         if (ctx.die.state === 'rest' && sobre(i, ctx.die.pos)) ctx.die.pos.y -= (l.k - antes) * PRATO.curso;
-        if (pronto && l.k === quer && ctx.here()) ctx.sfx('scaleSettle', undefined, V(l.x, 0.9, l.z));
+        if (pronto && l.k === quer && l.lapide && ctx.here()) ctx.sfx('lugar4', 'lapidePara', V(l.x, 0.5, l.z), volume(l));
       });
       pronto = true;
       if (folha.visible) papel.update(dt, LV.k);

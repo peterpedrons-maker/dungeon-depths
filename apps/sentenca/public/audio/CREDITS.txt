@@ -12,7 +12,8 @@ INSTRUMENTOS (música e sinos/notas dos efeitos)
   tímpano, sinos tubulares e garrafa soprada; e, na música do capítulo 2
   ("O Contrapeso"), fagote, trompa e cordas em pizzicato; na do capítulo 3
   ("De Novo"), clarinete e marimba; na do capítulo 4 ("Água na Pedra"),
-  corne-inglês e vibrafone (e duas notas mais agudas do violoncelo). O contrabaixo, o coro "oohs"
+  corne-inglês e vibrafone (e duas notas mais agudas do violoncelo); no tema do
+  Escrivão, cravo (harpsichord). O contrabaixo, o coro "oohs"
   e a garrafa soprada tocam a música da tela inicial ("O Poço"); o
   contrabaixo também dá o grave do "resolvido" dos puzzles.
 
@@ -278,6 +279,12 @@ EFEITOS SONOROS (todos CC0 / domínio público, via OpenGameArt.org)
   - O canal, o rio do outro lado da pedra, o ar da caverna, o sino da praça, os passos do Escrivão, a escrita longe, as
     letras a giz, os ganchos e a grade são misturas, no motor, de arquivos de antes. As duas notas da Troca são a harpa do
     FluidR3_GM.
+
+  - 19ª leva (22/12), O Museu dos Nomes e o balde: nada novo, só gravações dos pacotes CC0 acima.
+    museu.mp3: a lápide nos trilhos (Stone door, de bonebrah, e Scrapes, de AntumDeluge), as pedras que param e pousam
+    (100 CC0 SFX #2, de rubberduck), o tique e a cinta de metal (RPG Sound Pack, de Kenney).
+    c4_balde.mp3: as gotas grandes (Water drops, de ceoxblackj) e a madeira oca do
+    balde (100 CC0 metal and wood SFX, de rubberduck).
 
 Os arquivos foram recortados, filtrados, sobrepostos, emendados em laço,
 normalizados e convertidos para MP3 mono pelo script tools/build_audio.py
