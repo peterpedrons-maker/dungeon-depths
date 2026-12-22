@@ -162,6 +162,8 @@ export interface Ctx {
   emprestaDado(segue: ((o: { p: THREE.Vector3; q: THREE.Quaternion; s: number }) => void) | null, chega?: () => void): boolean;
   calaDado(secs: number): void; // o dado não puxa conversa por `secs` segundos (e o balão que estiver na tela some)
   faceQ(n: number): THREE.Quaternion; // o giro que vira a face `n` para +z
+  cartao(n: number): void; // o cartão de FECHO do capítulo `n` por cima do jogo (sem travar): a saída da última sala, quando não há passagem
+  viaja?(): boolean; // (§271) entra na cabine desta sala (`cabines[0]`): a viagem para a outra metade. false = agora não dá
   // A ESCOLHA na pedra (story/escolha.ts): duas teclas grandes; solta o mouse. O jogo para até ele escolher
   escolhe(opcoes: Tx[], entao: (i: number) => void): void;
   // uma conversa do dado em várias frases, uma depois da outra (cada uma só começa quando a anterior terminou de ser ESCRITA e foi lida); devolve a duração total (ms)
@@ -365,6 +367,10 @@ export interface Room {
   // (§239) a sala de onde sai a VIAGEM entre as metades do mundo (engine/viagem.ts): a boca do poço fica a `boca` m da porta de saída (no fim
   // do corredor; sem ela, no fim do corredor do motor), com o chão de cima a `y` do chão da sala
   viagem?: { boca?: number; y?: number };
+  // (§271) AS CABINES da divisa que PARAM nesta sala (o elevador da cidade à Biblioteca): o meio do poço e o lado da porta (locais; `y` = o chão),
+  // para onde vai (`alvo`: a chave da sala da outra metade, que tem a cabine de volta), se sobe, e quando já existe (`pronta`). `parada(on)`: a
+  // sala esconde o que tem no lugar da cabine enquanto a de verdade (engine/viagem.ts) está ali
+  cabines?: { x: number; z: number; y: number; dx: number; dz: number; alvo: string; sobe: boolean; pronta(): boolean; parada?(on: boolean): void }[];
   // O CORREDOR VESTIDO (DESIGN.md §126.1): a sala veste o corredor de ligação que sai da porta dela (`pts` e `y` do MUNDO; `toRoom` leva um
   // ponto do mundo para as coordenadas da sala: as luzes e as caixas do dado do corredor ficam com ela). Sem isto, o corredor genérico.
   dressCorridor?(pts: XZ[], y: number, toRoom: (v: THREE.Vector3) => THREE.Vector3): CorridorDress | undefined;

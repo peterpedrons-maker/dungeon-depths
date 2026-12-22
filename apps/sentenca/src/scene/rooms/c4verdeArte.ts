@@ -42,9 +42,16 @@ export const POCA = { x: -2.15, z: -6.75, r: 1.75 };
 
 // A ROCHA DA GRUTA: não a de estratos das outras salas (as juntas em pé liam como parede de blocos): a pedra que a água lavou, em lascas largas e moles,
 // num cinza que puxa para o verde da água, um tom mais claro (a gruta inteira se lê na luz do cristal)
+const TOM = ['#363d38', '#3a413b', '#3e453e', '#434942']; // (tons vizinhos: quem dá a forma é a malha, não o remendo de cor)
 let grutaM: THREE.MeshLambertMaterial | null = null;
-function gruta() {
-  return (grutaM ??= rochaMacro(rockMat(rockTexture({ seed: 4117, size: 256, cells: 11, strata: 0.85, cracks: 2, base: ['#262c29', '#2f3632', '#394039', '#454b44', '#525850', '#62675d'], crack: '#0a0d0c' }), { bump: 6 }), 0.34));
+let grutaT: THREE.MeshLambertMaterial | null = null;
+const grutaTex = () => rockTexture({ seed: 4117, size: 256, cells: 17, strata: 0.6, cracks: 4, base: TOM, crack: '#0d110f' });
+export function gruta() {
+  return (grutaM ??= rochaMacro(rockMat(grutaTex(), { bump: 6 }), 0.42));
+}
+// (a do teto, com a luz pintada na malha: `tetoRocha`)
+export function grutaTeto() {
+  return (grutaT ??= rochaMacro(Object.assign(rockMat({ map: gruta().map as THREE.CanvasTexture, bump: gruta().bumpMap as THREE.CanvasTexture }, { bump: 6 }), { vertexColors: true }), 0.42, 0.55));
 }
 // O MUSGO DE LUZ: um tapete baixo, em três verdes chapados do cobre, de beira roída; um brilho fraco e parado
 let musgoM: THREE.MeshLambertMaterial | null = null;
@@ -96,14 +103,14 @@ export function arteVerde(o: ArteVerde) {
     const z = zW(a);
     const furo = 1 - 0.3 * (1 - ss(0.8, 1.8, Math.abs(z - o.furo.z)));
     return 0.05 + pende(y, 1.35) * furo + 0.16 * (1 - noCeu(z)) * (1 - ss(0.4, 2.4, y));
-  }, (a, y) => pe(y) * (1 - noCeu(zW(a)) * (1 - ss(1.2, 2.6, y)) * 0.85) * Math.min(1, a / 0.5 + 0.2));
+  }, (a, y) => pe(y) * (1 - noCeu(zW(a)) * (1 - ss(1.95, 3.0, y)) * 0.85) * Math.min(1, a / 0.5 + 0.2));
   // o norte
-  const norte = folha(V(X0, 0, Z0), V(1, 0, 0), LX, 14022, (_a, y) => 0.05 + pende(y, 1.25), (a, y) => pe(y) * (1 - (1 - ss(1.2, 2.6, y)) * (X0 + a < o.ceu.x + o.ceu.m + 0.5 ? 0.85 : 0.2)));
+  const norte = folha(V(X0, 0, Z0), V(1, 0, 0), LX, 14022, (_a, y) => 0.05 + pende(y, 1.25), (_a, y) => pe(y) * (1 - (1 - ss(1.95, 3.0, y)) * 0.85));
   // o leste (u: do norte para o sul), com as duas bocas e a escada
   const boca = (z: number, y: number) => {
     // 0 dentro das bocas e onde se anda rente à parede; 1 longe
     const a = Math.max(ss(1.35, 2.3, Math.abs(z - o.entrada.z)), ss(o.entrada.y + 2.95, o.entrada.y + 4.0, y));
-    const b = Math.max(ss(1.3, 2.1, Math.abs(z - o.saida.z)), ss(2.95, 3.9, y));
+    const b = Math.max(z > o.saida.z ? 0 : ss(1.3, 2.1, o.saida.z - z), ss(2.95, 3.9, y));
     const esc = Math.max(z > -8.0 ? 1 : 0, ss(3.3, 4.6, y));
     return a * b * esc;
   };
@@ -260,7 +267,7 @@ export function arteVerde(o: ArteVerde) {
     opacidade: 0.86,
     recorte: [POCA.x, POCA.z, POCA.r],
     beam: { x: o.furo.x, z: o.furo.z, r: 0.5, k: 0.35, color: o.frio },
-    mirror: { center: V(POCA.x, 0.016, POCA.z), alcance: 9 },
+    mirror: { center: V(POCA.x, 0.016, POCA.z), alcance: 6 },
   });
   // a beira: os seixos que a água juntou (a margem se lê de longe)
   for (let k = 0; k < 44; k++) {

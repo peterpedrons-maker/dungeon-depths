@@ -396,6 +396,8 @@ export function makeAltarEco(kit: Kit, ctx: Ctx, o: AltarEcoOpts) {
   let readyAt = 0;
   let pensar = false; // a linha 2 foi revelada AGORA (não num jogo carregado): o «Que crime?» espera a leitura
   let pensou = false;
+  // (a virada do cap. 4, dois pensamentos em seguida) o dado só entra depois deles: quem não olha a linha espera no máximo 12 s
+  let virada = Array.isArray(PENSA) ? -1 : Infinity; // -1 = por dizer; > 0 = desde quando pode
   // a face nova e o caderno (§149): talk · wait · open · idle; e a placa: `plateCall` sobe a placa da sala (a 1ª vez) e o dado a mostra
   let call: 'idle' | 'talk' | 'wait' | 'open' = 'idle';
   let callT = 0;
@@ -470,7 +472,7 @@ export function makeAltarEco(kit: Kit, ctx: Ctx, o: AltarEcoOpts) {
     pos: new THREE.Vector3(XF + 0.3, MY, AZ),
     r: 1.7,
     label: T('Pôr o dado', 'Place the die', 'Poner el dado'),
-    enabled: () => st === 'open' && performance.now() >= readyAt && ctx.die.state === 'hand' && ctx.have().die,
+    enabled: () => st === 'open' && performance.now() >= readyAt && (!pensar || virada === Infinity || (virada >= 0 && performance.now() >= virada) || performance.now() > readyAt + 12000) && ctx.die.state === 'hand' && ctx.have().die,
     use() {
       ctx.altar({
         at: NICHE_AT,
@@ -594,7 +596,7 @@ export function makeAltarEco(kit: Kit, ctx: Ctx, o: AltarEcoOpts) {
     // «Que crime?» (textos.md §5): a linha 2 lida, uma vez, sem travar, fora da cena e depois de o dado terminar de falar
     if (pensar && !pensou && line.read && st !== 'ritual' && !ctx.paused() && performance.now() > readyAt + 400) {
       pensou = true;
-      if (PENSA) ctx.say((Array.isArray(PENSA) ? PENSA : [PENSA]).map((text) => ({ who: 'thought' as const, text })), { block: false });
+      if (PENSA) ctx.say((Array.isArray(PENSA) ? PENSA : [PENSA]).map((text) => ({ who: 'thought' as const, text })), { block: false, onEnd: () => (virada = 0) });
     }
     // o caderno (§149): abriu na face nova → ao guardar, a PLACA; não abriu em ~10 s → a PLACA assim mesmo, uma vez só
     if (call === 'wait') {

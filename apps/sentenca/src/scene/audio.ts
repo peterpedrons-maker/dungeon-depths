@@ -147,7 +147,11 @@ export type SfxName =
   // grave), 'a' + i (a cadeira i para: o baque surdo), 'chama' (uma testemunha ergue a chama de pontos: o MESMO som para quem viu e para quem
   // repetiu, a cascata do boato é o mesmo som de testemunha em testemunha) e 'aceite' (a Casa aceitou: o peso da sala inteira por baixo das sete, e
   // o coro de bocas fechadas quando elas chegam). A porta oeste é o `door` com `key` 'rocha'; o altar da Troca, o `altarGlow` com `key` 'f4'
-  | 'tribunal';
+  | 'tribunal'
+  // O CAPÍTULO 4, A TROCA (sonoplasta, docs/cap4/som.md): as misturas moram em audioCap4.ts. 'cap4' = as peças e as máquinas; 'lugar4' = o lugar e
+  // a cena do Escrivão. O gesto da Troca é o método `troca`; o sino da praça, `sino` 'c' + quantas badaladas
+  | 'cap4'
+  | 'lugar4';
 // OS SONS QUE FALTAVAM NO CAPÍTULO 3 (sonoplasta, DESIGN.md §230): as salas 6 a 11, o alçapão do atalho e a lanterna de «No Fundo». Nenhum nome
 // novo: são CHAVES novas (`key`) nos nomes que as salas já chamavam. Nenhuma diz o que falta fazer nem se está certo: cada uma soa o que se VÊ.
 //  · 'burnout' 'lamparina' (s6): a lamparina de uma testemunha apagada com a mão, um sopro pequeno e o pavio chiando;
@@ -210,7 +214,12 @@ export interface AmbientState {
   quiet?: boolean; // área livre / respiro: menos música (frases curtas, silêncios longos; §79)
   chapter?: number; // o capítulo da sala (padrão 1): escolhe o QUARTO, a camada de ambiente (ambience.ts, CHAPTER_ROOM)
   quarto?: Partial<ChapterRoom>; // o que ESTA sala muda no quarto do capítulo (Room.ambience.quarto; o salão de 28 m da Balança Grande)
+  // (docs/cap4/som.md) as águas e o cristal por perto (Room.ambience.fontes, já com a distância): o volume, o lado (-1..1) e o brilho (Hz)
+  fontes?: Partial<Record<FonteSom, { v: number; pan: number; lp: number }>>;
 }
+// o que pode soar o tempo todo num ponto da sala: a cachoeira, a água do canal, o rio do outro lado da pedra (só o grave) e o brilho dos cristais
+export type FonteSom = 'queda' | 'canal' | 'rio' | 'brilho';
+const FONTES: FonteSom[] = ['queda', 'canal', 'rio', 'brilho'];
 
 // (a lembrança, `memory`: o atraso, o trecho, o passa-alta e o passa-baixa, e quanto vai para o eco dos efeitos)
 type MemOpts = { delay?: number; off?: number; dur?: number; hp?: number; lp?: number; echo?: number };
@@ -224,7 +233,7 @@ const sstep = (a: number, b: number, x: number) => {
 const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
 
 // Muda quando qualquer arquivo de áudio é trocado: força o navegador/PWA a baixar de novo
-const AUDIO_VERSION = 23;
+const AUDIO_VERSION = 24;
 
 const SFX_FILES = [
   'step_stone_l', 'step_stone_r', 'step_stair_l', 'step_stair_r', 'step_rubble_l', 'step_rubble_r', 'step_rug', 'step_plate', 'step_water',

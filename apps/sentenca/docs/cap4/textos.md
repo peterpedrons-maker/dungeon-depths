@@ -513,6 +513,8 @@ para baixo de quem lê) e se lê desde o cap. 1. Os rótulos «Tentar abrir» e 
 
 ### 16.2 A s15, a s16 e a s17: nome, legenda e autos · PROPOSTA (nada ligado)
 
+> **Substituído pelo §17** (as salas existem): valem os nomes, as legendas e os autos de lá.
+
 Escritos só com a planta (§4): os puzzles ainda não existem. **O `enigmista` confere se algum encosta na mecânica antes de ligar.**
 
 | chave | nome pt | en | es | legenda pt | en | es | autos |
@@ -533,3 +535,82 @@ Escritos só com a planta (§4): os puzzles ainda não existem. **O `enigmista` 
 
 **A conta do capítulo:** pensamentos, 11 (s16 e s17 já estavam contados; s13 a s15, nenhum; os do caderno ficam fora, como nos outros capítulos). Falas do
 dado: 1. Folhas no jogo: p35 a p40 (6 de 6).
+
+## 17. A s15, a s16 e a s17 fechadas; o cartão do capítulo; o Contador e a história 1 · 22/12
+
+**As três salas, com os puzzles à vista** (substitui o §16.2):
+
+| chave | nome pt | en | es | legenda pt | en | es | autos |
+|---|---|---|---|---|---|---|---|
+| Embaixo do Rio (s15) | **Goteira** | The Leak | Gotera | O rio passa por cima. | The river runs overhead. | El río pasa por encima. | **ESCURO** (`escuro`, cap. 1) |
+| Céu Pequeno (s16) | **Banho de Sol** | Yard Time | Hora de Patio | Comprida, e sem janela. | Long, and no windows. | Larga, y sin ventanas. | ÚLTIMO (`ultimo`, cap. 7) |
+| Quatro Linhas (s17) | **Sem Fôlego** | Out of Breath | Sin Aliento | Daqui, só para cima. | Nowhere to go but up. | De aquí, solo hacia arriba. | ALTAR (`altar`, cap. 4) |
+
+- **s15:** nome e legenda ficam: falam da água, que está do outro lado da galeria; nada da fila, da frase nem da ordem. O auto OUVIR saiu (os ecos repetem o
+  que ouvem). ESCURO não bate (ela viu a goteira; os autos, a galeria). De fora também: DIZER, SOM, ECO, BOATO, MENTIR, SEGUIR, LEMBRAR e OUTRO (a fila),
+  ANTES, IGUAL e DEPOIS (a verga), QUEM e as pessoas (a frase), ÁGUA (já é de Encharcada).
+- **s15, as frases: nenhuma mudou.** `alguem dizer eu ver voce conf`: o sujeito primeiro, a fala dentro da fala, a marca no fim. A Casa confirma que
+  **alguém disse**, não que viu: prepara o «Só dizem.» da s17, duas salas depois, sem ninguém dizer. A verga (`antes igual depois conf`) é a lei, com a marca.
+- **s16:** nome e auto ficam; a legenda é a reserva (a outra falava do som que volta, e o Eco é peça). Nada das rodas, da corda nem do prato.
+- **s17, o nome:** «Letras Miúdas» apontava as marcas das ombreiras. «Último Andar», o provisório, também não fica: repete o ÚLTIMO dos autos da s16 e a ideia de
+  Cobertura. **Sem Fôlego** é o corpo dela, como Torcicolo e Tropeço, e serve à escada e ao que se lê no alto. Nada de contar, dizer, verdade, linha ou número.
+- **s17, a legenda** mudou: «Subindo, para variar.» aparecia com ele ainda no chão, diante da porta fechada. A nova vale desde a entrada (é o ponto mais fundo
+  do capítulo).
+- **s17, nenhum texto novo perto da porta.** O auto ALTAR fica em cima da entrada, na parede oposta, a 9 m; e ALTAR não está em linha nem em bloco nenhum:
+  a conta não muda.
+
+**O altar da s17, conferido no código:** a linha 4 (`C4_LINHA4`) embaixo das três de `chapters.ts`; a virada (`C4_VIRADA`) como lista; SEGUIR no fundo; a face 5; «Agora
+são cinco.» no caderno. Os textos estão certos. **Um risco, para o motor:** em `c2altareco.ts`, quem põe o dado antes de o pensamento sair o perde (`pensar =
+false`). No altar do Eco era um «Que crime?»; aqui é **a virada do capítulo**. Neste altar, «Pôr o dado» deveria esperar a virada terminar.
+
+**O cartão «QUATRO · O Nome»: pronto**, em `src/story/chapters.ts` (o capítulo 4 de `CHAPTERS`), que é de onde a tela (`ui/ChapterCard.tsx`) e as passagens leem.
+Nada a escrever.
+
+| número | título pt | en | es | a linha a giz (só no fecho) |
+|---|---|---|---|---|
+| `n4` | O Nome | The Name | El Nombre | `trocar alguem voce boato` |
+
+- **Não há subtítulo:** o cartão é o número, o nome e, no fecho, a linha com a anotação do jogador embaixo de cada glifo. Não acrescentar nenhum.
+- **Quando:** `showCard(4, 'close')`, depois de o caderno ser guardado, quando ele sai para o corredor do alto. Nunca por cima da virada nem da fala do dado.
+- **Uma vez só:** o plano antigo (`docs/cap2/cena_entre_capitulos.md`) punha este fecho na passagem 4→5. Saindo na s17, a passagem 4→5 abre só «CINCO · A Ordem».
+
+### 17.1 As histórias do Contador: quais são deste capítulo
+
+**Uma só: a história 1, «a Casa e a lei antiga», e ela é a do julgamento que funcionava.** O sino toca depois da s11.
+- **O que está decidido** (Pedro, 20/12, `planta.md`, «APROVADA»): a da estrela foi para o capítulo 5; no 4 fica «a Casa e a lei antiga».
+- **A confusão vem de duas listas** no `ROTEIRO.md`. Numa, a 1ª é o julgamento. Na outra, a 1ª é a cidade no dia a dia (sem sino) e a 2ª, o julgamento. O
+  protótipo junta as duas em quatro quadros: a cidade, a Casa, o julgamento, a Casa pousando. Não falta uma segunda para escrever.
+- **O lugar depois do altar** (a planta o deixou para o narrador): **fica vazio, sem sino.** A virada precisa do silêncio, e a cidade já responde sozinha: ele
+  volta e o Contador continua contando. As próximas (a estrela e o boato) são do capítulo 5.
+
+**O que existe de texto, em `src/story/c4contador.ts`:**
+
+| quadro (`ui/conto/historia1.ts`) | glifos | lê-se |
+|---|---|---|
+| 1, a cidade | `contaveis fazer pequeno casa mem` | os Contáveis faziam casas pequenas |
+| 2, a Casa | `contaveis fazer n1 grande casa mem` | os Contáveis fizeram uma casa grande |
+| 3, o julgamento | `casa julgar alguem mem` | a Casa julgava alguém |
+| 4, a Casa pousa | `casa dizer verdade conf` | a Casa diz a verdade |
+
+- **Só a 1ª mudou.** Era `viver todos contaveis mem`: começava pelo verbo (seria ordem) e VIVER só se lê no cap. 6 (é o que faz «VOCÊ VIVER ?», do Poço, pagar lá). A
+  nova faz par com a 2ª: a mesma frase, PEQUENO e depois UM GRANDE, e o desenho mostra as duas. O protótipo já lê do módulo.
+- **MEMÓRIA é a única desconhecida:** é a 1ª vez que a marca aparece no jogo. Fecha três frases seguidas, com o passado desenhado, e a 4ª termina em CONFIRMADO: o
+  contraste a ensina. O léxico diz capítulo 3; o achado é aqui. **Pendência:** a história é opcional e o Contador usa a marca no cap. 6 (`eu escrivao mem`); ela
+  precisa de um 2º achado, no caminho, antes disso.
+- **Falta a leitura às cegas** (a regra do Pedro, 16/12) antes de a história entrar no jogo.
+- **No caderno** («Conversas», `conversas.ts`): o lugar é `Os Que Ficaram`; o nome, `HISTORIA1_TITULO`: **O Que Ele Contou** · What He Recounted · Lo Que Contó
+  (contar números e contar histórias).
+
+**A cena da conta (C4.5) e o sino:** os números da cabeça (`CONTA_QUASE` `n5 n5`, `CONTA_CAIU` `n5 n4`, `CONTA_FECHA` `n1 n0 n0`; os ecos da sala são 35) e os pensamentos
+(`CONTADOR_PENSA`), uma vez cada:
+
+| quando | pt | en | es |
+|---|---|---|---|
+| ele toca o próprio peito e fica contente | Esqueceu de contar a si mesmo. | He forgot to count himself. | Se olvidó de contarse. |
+| a 1ª vez que o sino toca, de longe | O sino não tinha badalo. | That bell had no clapper. | La campana no tenía badajo. |
+| de volta à praça, os ecos reunidos | Estão todos aqui. | They're all here. | Están todos aquí. |
+
+- As duas últimas são novas, nos dois momentos em que o Pedro pediu um pensamento (16/12). Os exemplos dele eram «Um sino? Aqui embaixo?» e «Parece que está
+  acontecendo alguma coisa.». Troquei porque ele já ouviu sinos no cap. 3 (Domingo) e já viu este, mudo, na praça: constata o que não bate. Os dele são a reserva.
+- **A conta do capítulo:** 11 até aqui. Com o sino e a volta à praça, **13**, e os dois só existem para quem os vê. **Se for para ficar em 12**, sai «Estão todos
+  aqui.» (os ecos reunidos já dizem).

@@ -90,7 +90,7 @@ export const ROOM_NAMES: Record<string, Tx> = {
   'Verde': T('Estufa', 'Greenhouse', 'Invernadero'), // (s14, o respiro 3: a gruta dos cristais, vista por ela como coisa que cresce. Nada de estrela, de céu nem do chão: seria dica da C10; HISTORIA.md B12; docs/cap4/textos.md §16)
   'Embaixo do Rio': T('Goteira', 'The Leak', 'Gotera'), // (s15: um rio inteiro em cima da cabeça, tratado como defeito da casa. Nada da fila, da frase nem dos ecos; docs/cap4/textos.md §16.2)
   'Céu Pequeno': T('Banho de Sol', 'Yard Time', 'Hora de Patio'), // (s16: a hora de pátio do preso, com uma moeda de luz por sol. Nada das rodas nem da máquina; docs/cap4/textos.md §16.2)
-  'Quatro Linhas': T('Último Andar', 'Top Floor', 'Última Planta'), // (s17: provisório, o `narrador` revisa. O dele, «Letras Miúdas», encostava no puzzle: as palavras das ombreiras, no escuro, entram na conta da porta)
+  'Quatro Linhas': T('Sem Fôlego', 'Out of Breath', 'Sin Aliento'), // (s17: o corpo dela, como Torcicolo e Tropeço, no fim do capítulo. Nada da porta, das linhas, do que se conta nem das ombreiras; docs/cap4/textos.md §17)
 };
 const ROOM = T('Sala', 'Room', 'Sala');
 

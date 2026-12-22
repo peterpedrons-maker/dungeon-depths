@@ -799,6 +799,10 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
     fig.userData.noCollide = true;
     planos.push(fig);
   }
+  const interactables: Interactable[] = [];
+  let eleLote: (() => THREE.Object3D[]) | null = null;
+  let eleMalhas: THREE.Object3D[] = [];
+  let eleLuz: ReturnType<typeof kit.light> | null = null;
   // o POÇO DO ELEVADOR (na rua, lado leste; a porta para o oeste): o poço, a cabine parada e o portão fechado. A viagem é do motor, depois
   {
     const [ex0, ez0, ex1, ez1] = SALA.elevador.rect;
@@ -806,14 +810,23 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
     bloco(M.dressed, ex0, 0, ez1 - 0.3, ex1, HR, ez1, 'cheio');
     bloco(M.dressed, ex1 - 0.3, 0, ez0, ex1, HR, ez1, 'cheio');
     bloco(M.dressed, ex0, 3.0, ez0, ex0 + 0.3, HR, ez1, false);
-    // a cabine (a caixa de madeira e ferro, a lâmpada dentro)
-    const cx = (ex0 + ex1) / 2 + 0.1;
+    // (a cabine parada e a grade ficam num lote à parte: quando o jogador chega perto, a cabine de verdade, do motor, toma o lugar; §271)
+    const cx = (ex0 + ex1) / 2;
     const cz = (ez0 + ez1) / 2;
-    cabineElevador(B, M, cx, cz, HR); // (§255: a gaiola de ferro da Casa, a mesma da viagem 3→4)
-    kit.light(cx, 2.2, cz, 0xffa050, 6).range = 3.5;
-    // o portão de grade (fechado)
-    for (let z = ez0 + 0.4; z < ez1 - 0.35; z += 0.16) B.stone(0.04, 2.9, 0.04, M.iron, ex0 + 0.15, 1.45, z);
-    for (const y of [0.15, 1.5, 2.85]) B.stone(0.05, 0.06, ez1 - ez0 - 0.6, M.iron, ex0 + 0.15, y, (ez0 + ez1) / 2);
+    const BE = new Batch();
+    cabineElevador(BE, M, cx + 0.1, cz, HR); // (§255: a gaiola de ferro da Casa, a mesma da viagem 3→4)
+    eleLuz = kit.light(cx, 2.2, cz, 0xffa050, 6);
+    eleLuz.range = 3.5;
+    for (let z = ez0 + 0.4; z < ez1 - 0.35; z += 0.16) BE.stone(0.04, 2.9, 0.04, M.iron, ex0 + 0.15, 1.45, z);
+    for (const y of [0.15, 1.5, 2.85]) BE.stone(0.05, 0.06, ez1 - ez0 - 0.6, M.iron, ex0 + 0.15, y, (ez0 + ez1) / 2);
+    eleLote = () => BE.flush(kit);
+    interactables.push({
+      pos: V(ex0 - 0.3, 1.2, cz),
+      r: 1.7,
+      label: T('Entrar na cabine', 'Step into the cage', 'Entrar en la cabina'),
+      enabled: () => ctx.aim().d.x > 0.3,
+      use: () => void ctx.viaja?.(),
+    });
     rects.push([ex0, ez0, ex1, ez1]);
     boxes.push({ min: V(ex0, 0, ez0), max: V(ex1, 3.0, ez1) });
   }
@@ -849,7 +862,6 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
     }
   }
   // a FOLHA p38 (embaixo da mesa de H1) e a p37 (no canto morto do beco): aparecem quando o narrador as puser em story/herpages.ts
-  const interactables: Interactable[] = [];
   for (const [id, [fx, fz], ry] of [[PAGE38, H1.p38, 0.6], [PAGE37, SALA.lema.p37, -0.3]] as const) {
     const pg = HER_PAGES.find((p) => p.id === id);
     if (!pg || pg.body.length === 0) continue;
@@ -1068,6 +1080,7 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
   juntaAtlas(B, planos);
   B.flush(kit);
   kit.bake();
+  eleMalhas = eleLote?.() ?? []; // (fora do lote da sala: some quando a cabine de verdade chega)
   // (§255) a água que corre (a mesma da s5): o canal nos dois trechos, a queda do rio no canal, a queda do canal no cais e o cais
   const aguas = aguaCidade({ kit, X0, arcoX0: ARCO_RIO.x0, canal: { CW0, CW1, CN0, CN1, y: CANAL_Y }, arcoZ: (CW0 + CW1) / 2, rioY: ARCO_RIO.rio, RU3: RU[3], CA, YC, pocaX1: POCA_X1, chamas: kit.emitters });
   upd.push(() => aguas.update());
@@ -1329,6 +1342,8 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
 
   return {
     chapter: 4,
+    // (§271) o elevador da cidade à Biblioteca: a cabine do motor para aqui
+    cabines: [{ x: (SALA.elevador.rect[0] + SALA.elevador.rect[2]) / 2, z: (SALA.elevador.rect[1] + SALA.elevador.rect[3]) / 2, y: 0, dx: -1, dz: 0, alvo: 'A Biblioteca', sobe: true, pronta: () => true, parada: (on) => { for (const m of eleMalhas) m.visible = !on; if (eleLuz) eleLuz.intensity = on ? 0 : 6; } }], // i18n-ok
     eco: true, // (sem `troca`: nenhuma casa da Troca na cidade; o dado da face 4 é um dado comum aqui)
     name: 'Os Que Ficaram', // i18n-ok (a chave da sala: a tela traduz com roomTitle)
     subtitle: T('Tem luz nas janelas.', 'There are lights in the windows.', 'Hay luz en las ventanas.'), // (narrador, docs/cap4/textos.md §14: o que se vê do balcão; o som fica para o pensamento)

@@ -87,6 +87,8 @@ export interface RoomCtxCtx {
   readonly spawnIn: (i: number) => void;
   readonly empresta: (room: number, segue: Parameters<Ctx['emprestaDado']>[0], chega?: () => void) => boolean;
   chatCool: number;
+  readonly showCard: (n: number, kind: 'close' | 'open') => void;
+  readonly viagemCabine: (de: number) => boolean;
   readonly faceQ: (n: number) => THREE.Quaternion;
   readonly startAltar: (room: number, o: Parameters<Ctx["altar"]>[0]) => boolean;
   readonly startBurn: (first: boolean) => void;
@@ -209,6 +211,8 @@ export function createRoomCtx(cx: RoomCtxCtx) {
         cx.chatCool = Math.max(cx.chatCool, secs);
       },
       faceQ: (n) => cx.faceQ(n),
+      cartao: (n) => cx.showCard(n, 'close'),
+      viaja: () => cx.viagemCabine(idx),
       escolhe: (opcoes, entao) => {
         if (document.pointerLockElement) document.exitPointerLock();
         escolha.abre(opcoes, entao);

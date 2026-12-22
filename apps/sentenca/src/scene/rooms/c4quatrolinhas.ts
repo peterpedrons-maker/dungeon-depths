@@ -243,7 +243,7 @@ export function buildC4QuatroLinhas(ctx: Ctx): Room {
           Bd.add(p);
         }
         folha.add(g);
-        fBoxes.push({ min: V(x - 0.22, y - 0.22, FZF - 0.13), max: V(x + 0.22, y + 0.22, FZF) });
+        fBoxes.push({ min: V(x - 0.22, y - 0.32, FZF - 0.13), max: V(x + 0.22, y + 0.32, FZF) }); // (com os pinos)
         blocos[cel.id] = { g, faces, passo: 0, k: 0, ang: 0 };
       }
     }
@@ -491,7 +491,7 @@ export function buildC4QuatroLinhas(ctx: Ctx): Room {
     eco: true,
     troca: true,
     name: 'Quatro Linhas', // i18n-ok (a chave da sala: a tela traduz com roomTitle)
-    subtitle: T('Subindo, para variar.', 'Up, for a change.', 'Subiendo, para variar.'), // (narrador, docs/cap4/textos.md §16.2)
+    subtitle: T('Daqui, só para cima.', 'Nowhere to go but up.', 'De aquí, solo hacia arriba.'), // (narrador, docs/cap4/textos.md §17: o fundo do capítulo; nada da porta)
     theme: 'troca',
     group: kit.group,
     surfaces: kit.surfaces,
@@ -562,6 +562,11 @@ export function buildC4QuatroLinhas(ctx: Ctx): Room {
       }
       // o altar racha quando ele chega ao alto (de baixo não se veria)
       altar.update(dt, solved && ctx.here() && ctx.feetY() > -0.6);
+      // (§271) O FECHO DO CAPÍTULO: saindo para a cidade com a face nova, o cartão «QUATRO · O Nome», uma vez, por cima do passo (não há passagem aqui)
+      if (eK > 0.9 && ctx.here() && ctx.player.pos.x > X1 + 0.5 && ctx.feetY() > -0.6 && !ctx.paused() && !ctx.flag('cap4')) {
+        ctx.milestone('cap4');
+        ctx.cartao(4);
+      }
       if (solved && altar.placa() && eK < 1) {
         if (eK === 0 && ctx.here()) ctx.sfx('door', 'rocha', V(X1, 1.2, SALA.mundo.saida.z));
         poeSaida(Math.min(1, eK + dt / 1.6));

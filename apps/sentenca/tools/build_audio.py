@@ -1094,6 +1094,178 @@ if want('vg_maquina'):
 if want('vg_caverna'):
     wr(loop(rd(p('dungeon_ambient_1_0.ogg'), 24.3, 17.2, 'highpass=f=30,lowpass=f=7000'), 15.0, 2.0), 'vg_caverna', peak=-3, br='48k')
 
+# ══ 18ª leva: O CAPÍTULO 4, A TROCA (docs/cap4/som.md) ═══════════════════════════════════════════════════════════════════
+# Um pacote novo: Fantasy Accessory SFX Library (Vehicle, CC0), só os vidros. O resto vem da 1ª, 2ª e 5ª levas. Os arquivos de várias partes têm
+# as partes nos tempos marcados aqui (o motor os toca com `off`/`dur`: audio.ts, C4_AT)
+AC = p('x', 'accessory', 'sfx')
+
+
+def at(parts, L):
+    """as partes nos tempos delas, em L s exatos, sem o que fica abaixo de ~40 Hz (só gasta volume: o alto-falante do celular não o toca)"""
+    x = mix(*parts)
+    x = np.pad(x, (0, max(0, int(L * SR) - len(x))))
+    f = np.fft.rfftfreq(len(x), 1 / SR)
+    return cut(np.fft.irfft(np.fft.rfft(x) * np.clip((f - 25) / 20, 0, 1), len(x)).astype(np.float32), L, 0.01)
+
+
+# A TROCA (c4_troca.mp3, ~1,05 s, duas partes). 0: a pedra CORRENDO de um lugar ao outro (0,46 s: o arrasto de AntumDeluge, o sopro do ar que ela
+# leva, crescendo até o meio e morrendo; o motor a toca duas vezes, uma da esquerda para a direita e a outra de trás para a frente e ao contrário:
+# as duas coisas se cruzam). 0,55: a pedra ASSENTANDO no lugar da outra (seca, com corpo; o motor toca duas, em duas alturas)
+if want('c4_troca'):
+    n = int(0.46 * SR)
+    w = np.sin(np.linspace(0, np.pi, n)) ** 1.3
+    drag = rd(p('scrape-2.ogg'), 0.35, 0.5, 'highpass=f=140,lowpass=f=3200')[:n]
+    fine = rd(p('scrape-6.ogg'), 0.3, 0.5, 'highpass=f=700,lowpass=f=5200')[:n]
+    air = rd(C2 + '/sfx100v2_air_03.ogg', 0, None, rate(0.8, 'highpass=f=250,lowpass=f=4000'))
+    air = np.pad(air, (0, max(0, n - len(air))))[:n]
+    go = nrm(mix((rmsn(drag), 0, 0), (rmsn(fine), 0, -9), (rmsn(air), 0, -5)))[:n] * w
+    knock = fade(atk(rd(C1 + '/slam_04.ogg', af=rate(0.95, 'highpass=f=70,lowpass=f=2600'))), 0, 0.12)[:int(0.3 * SR)]
+    stone = fade(atk(rd(C2 + '/sfx100v2_stones_02.ogg', af=rate(0.72, 'highpass=f=250,lowpass=f=5200'))), 0, 0.15)[:int(0.35 * SR)]
+    body = fade(atk(rd(p('boulder_drop.ogg'), af=rate(1.35, 'lowpass=f=520'))), 0, 0.1)[:int(0.2 * SR)]
+    seat = fade(mix((nrm(knock), 0, 0), (nrm(stone), 0.003, -5), (nrm(body), 0, -5)), 0, 0.12)
+    wr(at([(nrm(go), 0, -6), (nrm(seat), 0.55, 0)], 1.02), 'c4_troca')
+# UMA PEDRA GRANDE ASSENTA (c4_pedra.mp3, ~0,75 s): o último palmo raspando, o baque com todo o peso, uns grãos. Tambores, blocos, bancos e estelas:
+# o mesmo arquivo, mais grave quanto maior a pedra
+if want('c4_pedra'):
+    rub = rd(p('move_boulder.ogg'), 0.25, 0.2, 'highpass=f=60,lowpass=f=1600')
+    rub = fade(rub, 0.08, 0.05)
+    hit = fade(atk(rd(p('boulder_drop.ogg'), af='lowpass=f=1100,highpass=f=35')), 0, 0.3)[:int(0.5 * SR)]
+    slab = fade(atk(rd(C1 + '/slam_02.ogg', af=rate(0.9, 'highpass=f=60,lowpass=f=2200'))), 0, 0.25)
+    grit = fade(trim(rd(f'{BF}/bfh1_rock_falling_08.ogg', af='highpass=f=500,lowpass=f=6000')), 0, 0.15)
+    face = fade(atk(rd(C1 + '/slam_04.ogg', af=rate(0.72, 'highpass=f=250,lowpass=f=3000'))), 0, 0.15)  # (o estalo de pedra em pedra: o que o celular toca)
+    wr(at([(nrm(rub), 0, -7), (nrm(hit), 0.15, -3), (nrm(slab), 0.15, -4), (nrm(face), 0.15, -2), (nrm(grit), 0.2, -16)], 0.75), 'c4_pedra')
+# A TÁBUA DO ARQUIVO (c4_tabua.mp3, duas partes): uma lousa fina de pedra. 0: sai do nicho (raspa a borda, 0,38 s); 0,5: entra e encosta no fundo
+# (o raspar curto e o toque claro de pedra fina, com o oco do nicho atrás)
+if want('c4_tabua'):
+    out = fade(rd(p('scrape-3.ogg'), 0.35, 0.38, 'highpass=f=350,lowpass=f=6500'), 0.05, 0.22)
+    lift = fade(atk(rd(f'{BF}/bfh1_rock_hit_01.ogg', af=rate(0.8, 'highpass=f=300,lowpass=f=5000'))), 0, 0.05)
+    slip = fade(rd(p('scrape-3.ogg'), 0.8, 0.2, 'highpass=f=350,lowpass=f=6000'), 0.03, 0.06)
+    clack = fade(atk(rd(C2 + '/sfx100v2_stones_01.ogg', af=rate(0.85, 'highpass=f=250,lowpass=f=5500'))), 0, 0.12)[:int(0.25 * SR)]
+    hollow = fade(atk(rd(WM + '/wood_hit_05.ogg', af=rate(0.8, 'highpass=f=90,lowpass=f=1100'))), 0, 0.12)[:int(0.25 * SR)]
+    wr(at([(nrm(lift), 0, -9), (nrm(out), 0.01, -5), (nrm(slip), 0.5, -8), (nrm(clack), 0.66, 0), (nrm(hollow), 0.662, -5)], 0.98), 'c4_tabua')
+# A VIGA CEDE (c4_viga.mp3, ~2,3 s): 0 a 0,75 s ela GEME e treme no lugar (os tempos da sala: 0,6 s até o tremor cheio; a pedra dobrando, o arrasto
+# uma oitava abaixo, trepidando), aos 0,8 s o escuro já caiu e ouve-se a QUEDA: 17 m de pedra no chão, a 2ª ponta logo depois, o entulho assentando
+if want('c4_viga'):
+    groan = rd(p('scrape-1.ogg'), 0.1, 1.0, rate(0.5, 'highpass=f=110,lowpass=f=1600'))[:int(0.95 * SR)]
+    groan = fade(tremolo(groan * np.linspace(0.25, 1, len(groan)), 9.7, 0.5), 0.03, 0.12)
+    mass = rd(p('stone_door.ogg'), 0.1, 0.9, rate(0.7, 'highpass=f=35,lowpass=f=420'))[:int(0.95 * SR)]
+    mass = fade(tremolo(mass, 7.5, 0.4, 1.0), 0.08, 0.1)
+    crack = lambda n, r, lp: fade(trim(rd(f'{BF}/bfh1_rock_breaking_0{n}.ogg', af=rate(r, f'highpass=f=150,lowpass=f={lp}'))), 0, 0.2)
+    dust = fade(trim(rd(f'{BF}/bfh1_rock_falling_03.ogg', af='highpass=f=600,lowpass=f=7000')), 0.05, 0.2)
+    fall = fade(atk(rd(p('boulder_drop.ogg'), af=rate(0.62, 'lowpass=f=900,highpass=f=28'))), 0, 0.5)
+    deep = fade(atk(rd(f'{BF}/bfh1_hit_02.ogg', af=rate(0.75, 'lowpass=f=900'))), 0, 0.4)
+    two = fade(atk(rd(C1 + '/slam_02.ogg', af=rate(0.6, 'lowpass=f=1300,highpass=f=35'))), 0, 0.4)
+    rub = fade(trim(rd(f'{BF}/bfh1_rock_falling_01.ogg', af=rate(0.8, 'highpass=f=200,lowpass=f=4500'))), 0, 0.3)
+    wr(at([(nrm(groan), 0, -3), (nrm(mass), 0, -9), (nrm(crack(1, 0.7, 4500)), 0.12, -9), (nrm(dust), 0.2, -14),
+           (nrm(fall), 0.86, 0), (nrm(deep), 0.865, -4), (nrm(crack(2, 0.75, 5000)), 0.88, -5), (nrm(two), 1.07, -5), (nrm(rub), 1.05, -8)], 2.3)
+       * np.interp(np.arange(int(2.3 * SR)) / SR, [0, 1.6, 2.3], [1, 1, 0]).astype(np.float32), 'c4_viga')
+# OS FERROS PRENDEM A VIGA (c4_ferros.mp3, ~1,1 s): os dois ferros correm na pedra (0,35 s, o tempo da sala) e mordem; a viga assenta neles com um tranco
+if want('c4_ferros'):
+    slide = rd(wsh('scrape5'), 0.7, 0.4, rate(0.75, 'highpass=f=150,lowpass=f=4200'))[:int(0.36 * SR)]
+    slide = fade(slide * np.linspace(0.5, 1, len(slide)), 0.02, 0.03)
+    bite = fade(atk(rd(WM + '/metal_slam_01.ogg', af=rate(0.72, 'highpass=f=70,lowpass=f=2600'))), 0, 0.3)
+    pin = fade(atk(rd(MB('clank1'), af=rate(0.7, 'highpass=f=120,lowpass=f=4000'))), 0, 0.2)
+    rest = fade(atk(rd(p('boulder_drop.ogg'), af=rate(0.75, 'lowpass=f=600,highpass=f=30'))), 0, 0.35)
+    wr(at([(nrm(slide), 0, -9), (nrm(bite), 0.34, -2), (nrm(pin), 0.35, -7), (nrm(pin), 0.43, -11), (nrm(rest), 0.4, -1)], 1.1), 'c4_ferros')
+# O RISCO DO CRISTAL (c4_risco.mp3, duas partes). 0: a ponta de vidro riscando a pedra molhada (0,36 s: a rolha torcendo no vidro e o arrasto fino);
+# 0,45: o vidro tocado, um fio que fica (0,75 s: o vidro do rubberduck mais grave)
+if want('c4_risco'):
+    n = int(0.36 * SR)
+    a = rd(AC + '/vial-glass-round-cork-twist-05.wav', 0.05, 0.4, 'highpass=f=1400,lowpass=f=8000')[:n]
+    b = rd(p('scrape-6.ogg'), 0.4, 0.4, 'highpass=f=1200,lowpass=f=7000')[:n]
+    sc = fade(mix((rmsn(a), 0, -3), (rmsn(b), 0, 0))[:n], 0.03, 0.14)
+    g = lambda f, r: fade(atk(rd(f, af=rate(r, 'highpass=f=300,lowpass=f=6000'))), 0.004, 0.5)
+    ring = mix((nrm(g(C2 + '/sfx100v2_glass_05.ogg', 0.62)), 0, 0), (nrm(g(C1 + '/glass_02.ogg', 0.5)), 0.01, -5))
+    wr(at([(nrm(sc), 0, -4), (nrm(fade(ring[:int(0.75 * SR)], 0, 0.5)), 0.45, -3)], 1.2), 'c4_risco')
+# AS RODAS DENTADAS ANDANDO (c4_rodas.mp3, 4,3 s; os tempos da sala, c4ceupequeno.ts, desde a hora em que a corda cede): o cabo pega o peso, os dentes de
+# pedra se mordem um a um, devagar, depressa no meio e devagar de novo (a curva suave de 3,4 s: 1,5 volta de 12 dentes), a barra corre até 1,5 s e
+# para na parede, a porta de pedra sobe daí até o fim, e aos 3,4 s o prato assenta no chão
+if want('c4_rodas'):
+    T = 3.4
+    tooth = [fade(atk(rd(C2 + f'/sfx100v2_stones_0{i}.ogg', af=rate(r, 'highpass=f=120,lowpass=f=3200'))), 0, 0.08)[:int(0.16 * SR)] for i, r in ((1, 0.55), (2, 0.5), (3, 0.6))]
+    wood = fade(atk(rd(WM + '/wood_hit_08.ogg', af=rate(0.7, 'highpass=f=90,lowpass=f=1800'))), 0, 0.1)[:int(0.18 * SR)]
+    parts = []
+    k = np.linspace(0, 1, 4000)
+    e = k * k * (3 - 2 * k)
+    for i in range(1, 18):  # (um dente a cada 1/18 do giro)
+        t = float(np.interp(i / 18, e, k)) * T
+        v = 6 * (t / T) * (1 - t / T) / 1.5
+        parts += [(nrm(tooth[i % 3]), t, -10 + 5 * v), (nrm(wood), t + 0.004, -9 + 4 * v)]
+    n = int(T * SR)
+    vel = np.sin(np.linspace(0, np.pi, n)) ** 0.8
+    grind = np.resize(level(rd(p('stone_door.ogg'), 0.35, 0.95, rate(0.8, 'highpass=f=40,lowpass=f=900')), 0.3, 0.8), n) * vel
+    axle = np.resize(level(rd(wsh('dragging metal'), 0.6, 9, rate(0.6, 'lowpass=f=900,highpass=f=60')), 0.6, 0.8), n) * vel
+    rope = fade(rd(f'{DSET}/qubodup-DoorOpen04.ogg', 0.25, 0.7, rate(0.5, 'highpass=f=70,lowpass=f=1500')), 0.15, 0.5)
+    bar = fade(rd(wsh('scrapes'), 1.0, 1.5, rate(0.8, 'highpass=f=150,lowpass=f=3500'))[:int(1.5 * SR)], 0.1, 0.1)
+    stop = fade(atk(rd(WM + '/metal_slam_01.ogg', af=rate(0.9, 'highpass=f=90,lowpass=f=2400'))), 0, 0.2)
+    door = rd(p('stone_door.ogg'), 0.1, 1.5, rate(0.78, 'highpass=f=50,lowpass=f=2600'))[:int(1.85 * SR)]
+    plate = fade(atk(rd(p('boulder_drop.ogg'), af=rate(0.8, 'lowpass=f=900,highpass=f=35'))), 0, 0.4)
+    chain = fade(trim(rd(wsh('jingle4'), af=rate(0.6, 'lowpass=f=3500,highpass=f=250'))), 0, 0.3)
+    wr(at([*parts, (nrm(grind), 0, -9), (nrm(axle), 0, -15), (nrm(rope), 0, -10), (nrm(bar), 0.05, -17), (nrm(stop), 1.52, -10),
+           (nrm(fade(door, 0.2, 0.3)), 1.53, -7), (nrm(plate), T, -1), (nrm(chain), T + 0.05, -14)], 4.3), 'c4_rodas', br='48k')
+# A MÁQUINA TRAVA (c4_trava.mp3, ~1,5 s): os dentes entram um no outro e param (o golpe), o cabo estica, os eixos gemem trepidando (a sala treme 0,8 s) e
+# nada anda
+if want('c4_trava'):
+    jam = fade(atk(rd(C1 + '/slam_02.ogg', af=rate(0.75, 'highpass=f=50,lowpass=f=2600'))), 0, 0.2)
+    teeth = fade(atk(rd(C2 + '/sfx100v2_stones_03.ogg', af=rate(0.6, 'highpass=f=150,lowpass=f=4000'))), 0, 0.2)
+    iron = fade(atk(rd(WM + '/metal_hit_03.ogg', af=rate(0.6, 'highpass=f=80,lowpass=f=2600'))), 0, 0.3)
+    gr = rd(p('scrape-1.ogg'), 0.1, 0.95, rate(0.6, 'highpass=f=60,lowpass=f=1500'))[:int(1.05 * SR)]
+    gr = fade(tremolo(gr, 11.1, 0.6), 0.1, 0.5)
+    ax = fade(rd(f'{DSET}/qubodup-DoorOpen07.ogg', 0.0, 0.8, rate(0.62, 'highpass=f=80,lowpass=f=2200')), 0.1, 0.5)
+    wr(at([(nrm(jam), 0, 0), (nrm(teeth), 0.02, -7), (nrm(iron), 0.03, -9), (nrm(jam), 0.17, -8), (nrm(gr), 0.12, -6), (nrm(ax), 0.15, -7)], 1.5)
+       * np.interp(np.arange(int(1.5 * SR)) / SR, [0, 0.9, 1.5], [1, 1, 0]).astype(np.float32), 'c4_trava')
+# O PANO DO ESCRIVÃO (c4_pano.mp3, duas partes), só os panos da Kenney e a borracha, sem voz nem respiração. 0: a MANGA passa na pedra (0,85 s, uma passada:
+# o pano pesado e o pó de giz por baixo); 1,0: a túnica quando ele senta ou levanta (0,9 s: o pano dobrando, o cinto)
+if want('c4_pano'):
+    n = int(0.85 * SR)
+    rubx = rd(p('pencil_erase.ogg'), 0.1, 0.95, rate(0.8, 'highpass=f=250,lowpass=f=2600'))[:n]
+    cl = xcat([rmsn(rd(K + '/cloth1.ogg', 0.02, 0.45, rate(0.7, 'highpass=f=120,lowpass=f=2400'))), rmsn(rd(K + '/cloth3.ogg', 0.0, 0.4, rate(0.7, 'highpass=f=120,lowpass=f=2400')))], 0.15)
+    cl = np.pad(cl, (0, max(0, n - len(cl))))[:n]
+    w = np.sin(np.linspace(0, np.pi, n)) ** 0.8
+    pas = nrm(mix((rmsn(rubx), 0, -3), (rmsn(cl), 0, 0))[:n]) * w
+    s1 = fade(rd(K + '/cloth1.ogg', 0, None, rate(0.8, 'highpass=f=70,lowpass=f=3000')), 0.02, 0.2)
+    s2 = fade(rd(K + '/cloth2.ogg', 0, None, rate(0.75, 'highpass=f=70,lowpass=f=3000')), 0.02, 0.2)
+    s3 = fade(rd(K + '/cloth4.ogg', 0, None, rate(0.8, 'highpass=f=100,lowpass=f=4000')), 0.02, 0.15)
+    wr(at([(nrm(pas), 0, -3), (nrm(s1), 1.0, -3), (nrm(s2), 1.3, -4), (nrm(s3), 1.5, -11)], 1.95), 'c4_pano', peak=-4)
+# O ENTULHO ESCORRE (c4_entulho.mp3, ~1,9 s): um monte de pedras que escorrega e assenta (o monte da s8, o entulho atrás da pedra da s9)
+if want('c4_entulho'):
+    fl = lambda n, r, lp=5000: fade(trim(rd(f'{BF}/bfh1_rock_falling_0{n}.ogg', af=rate(r, f'highpass=f=120,lowpass=f={lp}'))), 0.005, 0.2)
+    bed = rd(p('move_boulder.ogg'), 0, None, rate(0.45, 'highpass=f=40,lowpass=f=900'))[:int(1.4 * SR)]
+    step = lambda s: fade(rd(p('scrape-5.ogg'), s, 0.6, rate(0.7, 'highpass=f=200,lowpass=f=3500')), 0.15, 0.3)
+    hit = fade(atk(rd(p('boulder_drop.ogg'), af=rate(0.9, 'lowpass=f=800'))), 0, 0.3)
+    wr(at([(nrm(fade(bed, 0.2, 0.5)), 0, -3), (nrm(step(0.1)), 0.1, -11), (nrm(step(0.6)), 0.6, -11), (nrm(fl(1, 0.8)), 0.05, -8), (nrm(fl(2, 0.7)), 0.4, -6),
+           (nrm(fl(3, 0.85)), 0.55, -9), (nrm(hit), 0.85, -3), (nrm(fl(8, 0.7)), 0.95, -8), (nrm(fl(9, 0.8)), 1.15, -13), (nrm(fl(6, 0.8)), 1.45, -18)], 1.9), 'c4_entulho')
+# A CACHOEIRA (c4_queda.mp3, laço de 9 s): muita água ao mesmo tempo. Não há cachoeira CC0 no OpenGameArt: são os três laços de água do rubberduck em
+# várias velocidades (a cortina, o corpo e o fundo), cada camada noutro ponto da gravação, e o rio Vístula de randommind por baixo
+if want('c4_queda'):
+    L, X = 9.0, 1.5
+    n = int((L + X) * SR)
+    def lay(i, r, f, sh):
+        q = rmsn(rd(C2 + f'/sfx100v2_loop_water_0{i}.ogg', 0, None, rate(r, f)))
+        return np.roll(np.resize(xcat([q, q], 0.4), n), int(sh * SR))
+    sheet = [lay(1, 1.35, 'highpass=f=700,lowpass=f=9000', 0), lay(3, 1.5, 'highpass=f=700,lowpass=f=9000', 2.1), lay(2, 1.6, 'highpass=f=900,lowpass=f=9000', 3.7), lay(1, 1.7, 'highpass=f=700,lowpass=f=9000', 5.2)]
+    corpo = [lay(1, 0.8, 'highpass=f=150,lowpass=f=2500', 1.3), lay(2, 0.75, 'highpass=f=150,lowpass=f=2500', 4.4), lay(3, 0.7, 'highpass=f=120,lowpass=f=2500', 6.0)]
+    fundo = [lay(1, 0.45, 'highpass=f=45,lowpass=f=700', 2.5), lay(3, 0.4, 'highpass=f=45,lowpass=f=700', 0.6)]
+    rio = rmsn(rd(p('VistulaShort_0.mp3'), 60, L + X + 0.5, 'highpass=f=60,lowpass=f=1500'))[:n]
+    x = mix(*[(q, 0, -4) for q in sheet], *[(q, 0, -3) for q in corpo], *[(q, 0, -2) for q in fundo], (rio, 0, -6))[:n]
+    wr(loop(level(x, 0.4, 0.7), L, X), 'c4_queda', peak=-4, br='48k')
+# O BRILHO DO CRISTAL (c4_brilho.mp3, laço de 7 s): o frio dos cristais, quase nada. Só vidro tocado (os vidros do rubberduck e os de Vehicle), sem o golpe,
+# muito mais lentos, de frente e de trás para a frente, uns por cima dos outros: um fio que não tem começo
+if want('c4_brilho'):
+    L, X = 7.0, 1.5
+    n = int((L + X) * SR)
+    src = [(C1 + '/glass_02.ogg', 0.25), (C2 + '/sfx100v2_glass_05.ogg', 0.2), (C2 + '/sfx100v2_glass_03.ogg', 0.25), (AC + '/vial-glass-small-drop-02.wav', 0.5)]
+    out = np.zeros(n + 4 * SR, dtype=np.float32)
+    for j in range(26):
+        f, r = src[j % 4]
+        q = rd(f, 0.02, None, rate(r * (1 if j % 3 else 1.5), 'highpass=f=350,lowpass=f=4200'))
+        q = q[int(0.06 * SR):int(1.9 * SR)]
+        q = q / (np.sqrt(env(q, 0.1)) + 0.02 * np.abs(q).max() ** 0.5)  # (a cauda do vidro sustentada: o golpe some)
+        q = (q[::-1] if j % 2 else q) * np.sin(np.linspace(0, np.pi, len(q))) ** 2
+        i = int(j * (L + X) / 26 * SR)
+        out[i:i + len(q)] += rmsn(q)
+    wr(loop(level(out[:n], 0.8, 0.8), L, X), 'c4_brilho', peak=-8, br='40k')
+
 # instrumentos reais: uma nota a cada 3 semitons, tocada com playbackRate pra cobrir o resto (o nome de cada nota: `name`, na 9ª leva)
 INST = {
     'cello': (36, 66),          # C2..F#4  graves longos (as duas de cima, Mib 4 e Fá# 4: o violoncelo que sobe na troca de lugar do capítulo 4)

@@ -10,6 +10,7 @@ import { T, type Tx } from '../../i18n';
 import { bird, circle, goat, ground, hop, house, house3d, jar, oven, pebbles, person, pipCount, puff, smallDie, spiral, sprouts, stair, stela, sun, type CItem } from '../../scene/muralgiz';
 export type { CDot, CItem, CStroke } from '../../scene/muralgiz';
 import type { Vivo } from './vivo';
+import { HISTORIA1 } from '../../story/c4contador';
 export interface CFrame {
   items: CItem[];
   line: string[]; // a legenda: as palavras (ids do léxico), na ordem em que o Contador as diz
@@ -185,12 +186,12 @@ const Q4: CItem[] = [
   ...pebbles([[44, 45.3], [62, 45.4], [96, 45.2]]),
 ];
 
-// as legendas (o que o Contador diz: números e poucas palavras; ids do léxico). Texto final do narrador
+// as legendas (o que o Contador diz: números e poucas palavras; ids do léxico). O texto mora em story/c4contador.ts (narrador, docs/cap4/textos.md §17)
 export const FRAMES: CFrame[] = [
-  { items: Q1, line: ['viver', 'todos', 'contaveis', 'mem'], draw: 14 }, // VIVER TODOS CONTÁVEIS MEMÓRIA: «todos os Contáveis viviam»
-  { items: Q2, line: ['contaveis', 'fazer', 'n1', 'grande', 'casa', 'mem'], draw: 11 }, // CONTÁVEIS FAZER UM GRANDE CASA MEMÓRIA: «os Contáveis fizeram uma Casa grande»
-  { items: Q3, line: ['casa', 'julgar', 'alguem', 'mem'], draw: 11 }, // CASA JULGAR ALGUÉM MEMÓRIA: «a Casa julgava alguém» (LANÇAR não: é o segredo do cap. 3)
-  { items: Q4, line: ['casa', 'dizer', 'verdade', 'conf'], draw: 10 }, // CASA DIZER VERDADE CONFIRMADO: «a Casa dizia a verdade» (só palavras dos caps. 1 a 3)
+  { items: Q1, line: HISTORIA1[0], draw: 14 }, // CONTÁVEIS FAZER PEQUENO CASA MEMÓRIA: «os Contáveis faziam casas pequenas» (era VIVER, que só se lê no cap. 6)
+  { items: Q2, line: HISTORIA1[1], draw: 11 }, // CONTÁVEIS FAZER UM GRANDE CASA MEMÓRIA: «os Contáveis fizeram uma Casa grande»
+  { items: Q3, line: HISTORIA1[2], draw: 11 }, // CASA JULGAR ALGUÉM MEMÓRIA: «a Casa julgava alguém» (LANÇAR não: é o segredo do cap. 3)
+  { items: Q4, line: HISTORIA1[3], draw: 10 }, // CASA DIZER VERDADE CONFIRMADO: «a Casa dizia a verdade» (só palavras dos caps. 1 a 3)
 ];
 
 // ── O QUE O JOGADOR SABE (simulado; no jogo seriam as anotações DELE no caderno, `diary.notes`, DESIGN.md §101). O jogo nunca traduz: embaixo
@@ -204,7 +205,7 @@ export const SABER_NOME: Record<Saber, Tx> = {
 };
 // as anotações de quem sabe tudo (as palavras certas, como um jogador as escreveria)
 const CERTAS: Record<string, Tx | string> = {
-  viver: T('viver', 'live', 'vivir'),
+  pequeno: T('pequeno', 'small', 'pequeño'),
   todos: T('todos', 'all', 'todos'),
   contaveis: T('Contáveis', 'Countables', 'Contables'),
   mem: T('era (passado)', 'was (past)', 'era (pasado)'),
@@ -220,11 +221,10 @@ const CERTAS: Record<string, Tx | string> = {
   verdade: T('verdade', 'truth', 'verdad'),
   conf: T('confirmado', 'confirmed', 'confirmado'),
 };
-// o jogador no fim do capítulo 3: as palavras do léxico até o capítulo 3 (VIVER é do 6: fica sem nada), uma ou outra com a dúvida dele;
+// o jogador no fim do capítulo 3: as palavras do léxico até o capítulo 3, uma ou outra com a dúvida dele;
 // (LANÇAR, o segredo do capítulo 3, não entra no conto: Pedro, 16/12)
 const CAP3: Record<string, Tx | string> = {
   ...CERTAS,
-  viver: '',
   contaveis: T('eles (o povo?)', 'them (the people?)', 'ellos (¿el pueblo?)'),
   mem: T('antes', 'before', 'antes'),
   julgar: T('julgar? pesar?', 'judge? weigh?', '¿juzgar? ¿pesar?'),
@@ -236,6 +236,7 @@ const POUCO: Record<string, Tx | string> = {
   n2: '2', // i18n-ok
   n3: '3', // i18n-ok
   grande: T('grande', 'big', 'grande'),
+  pequeno: T('pequeno', 'small', 'pequeño'),
   conf: T('certo', 'true', 'cierto'),
   dizer: T('falar?', 'speak?', '¿hablar?'),
   casa: T('sala + muitos?', 'room + many?', '¿sala + muchos?'),

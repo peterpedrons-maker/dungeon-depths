@@ -33,7 +33,8 @@ import type { Box, Ctx, Interactable, Rect, Room } from '../types';
 import { windNear } from '../ambience';
 import { bakeProps, loadPack, placeProp } from '../props';
 import { ceilingWithHoles, holeCeilingMat, skyHole } from '../skyhole';
-import { CAP2, CAP3, ponteThrough } from '../plan';
+import { CAP2, CAP3, CAP4, ponteThrough } from '../plan';
+import { BIB_ELE_Z, bibElevador } from './bibElevador';
 import { COLUNAS, CASAS, COVAS, FUROS, FOGO, PESO, abre, afunda, grade, luz, type NaCama } from '../mesaLuz';
 import { cenaDoGiz } from './bibGiz';
 import { T as Tr } from '../../i18n';
@@ -123,7 +124,7 @@ export function buildBiblioteca(ctx: Ctx): Room {
     // (com o capítulo 2, o último trecho da parede leste, entre a Ala do Museu e a frente, é a parede da porta nova e do vão alto: mais abaixo;
     // e o primeiro, do fundo até a passagem da Sala de Aula, é a parede da porta alta do Arquivo, DESIGN.md §136: também mais abaixo)
     const novaSeg = (k: number) => CAP2 && side > 0 && k === cuts.length - 2;
-    const arqSeg = (k: number) => CAP2 && side > 0 && k === 0;
+    const arqSeg = (k: number) => (CAP2 && side > 0 && k === 0) || (CAP4 && side < 0 && k === 0); // (§271: no lado oeste, a porta do elevador da cidade)
     for (let k = 0; k < cuts.length - 1; k++) {
       if (novaSeg(k) || arqSeg(k)) continue;
       if (k % 2 === 0) wall(side, cuts[k], cuts[k + 1]);
@@ -156,6 +157,7 @@ export function buildBiblioteca(ctx: Ctx): Room {
   // sempre (o aro, a pedra-chave, a gema apagada e a laje com o glifo da porta), FECHADA no capítulo 1: é a promessa que o jogador vê ao passar e
   // a porta por onde ele volta do patamar da s9 (quem a abre é o motor, com o corredor de ligação; `__bibNova` só a abre no teste). O vão alto é
   // um furo em arco na mesma parede, com o chão rente à passarela, um aro de pedra lavrada do lado da passarela e a soleira.
+  const ele = CAP4 ? bibElevador(kit, ctx, { AX, Z0, Z1: (WINGS.papel[0] + WINGS.papel[1]) / 2 - 1, H, WT, T, wallMat: atrioWallM, boxes }) : null; // (§271)
   let nova: ReturnType<typeof buildDoor> | null = null;
   let novaOpen = 0;
   const NOVA_Z0 = (WINGS.museu[0] + WINGS.museu[1]) / 2 + 1; // (-6: o fim da passagem da Ala do Museu)
@@ -275,7 +277,9 @@ export function buildBiblioteca(ctx: Ctx): Room {
   };
   if (import.meta.env.DEV && CAP2) (globalThis as Record<string, unknown>).__bibNova = (v: number) => ((novaWant = v), setNova(v));
   // a escada desabada (entulho num canto do fundo)
-  for (const [x, z, s] of [[-4.8, -24.5, 0.5], [-4.2, -23.8, 0.35], [-5.2, -23.5, 0.3], [-3.8, -24.8, 0.25]] as [number, number, number][]) {
+  // (§271: com o elevador da cidade, a porta dele fica nesse canto: o entulho foi empurrado para o lado)
+  const ENTULHO: [number, number, number][] = CAP4 ? [[-5.25, -22.3, 0.4], [-4.55, -21.9, 0.3], [-5.4, -21.55, 0.25], [-4.2, -22.5, 0.2]] : [[-4.8, -24.5, 0.5], [-4.2, -23.8, 0.35], [-5.2, -23.5, 0.3], [-3.8, -24.8, 0.25]];
+  for (const [x, z, s] of ENTULHO) {
     const m = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), kit.stone);
     m.position.set(x, s * 0.7, z);
     m.rotation.set(x, z, s * 4);
@@ -303,7 +307,7 @@ export function buildBiblioteca(ctx: Ctx): Room {
     torches.push(makeTorch(kit, ctx, x + 0.55, 0.62, z - 0.2, 0, 1, 40, true));
     cells.push(i);
   }
-  torches.push(makeTorch(kit, ctx, -AX + 0.1, 2.0, -1.5, 1, 0), makeTorch(kit, ctx, AX - 0.1, 2.0, -1.5, -1, 0), makeTorch(kit, ctx, -AX + 0.1, 2.0, -23.5, 1, 0), makeTorch(kit, ctx, AX - 0.1, 2.0, -16.5, -1, 0));
+  torches.push(makeTorch(kit, ctx, -AX + 0.1, 2.0, -1.5, 1, 0), makeTorch(kit, ctx, AX - 0.1, 2.0, -1.5, -1, 0), makeTorch(kit, ctx, -AX + 0.1, 2.0, CAP4 ? -20.7 : -23.5, 1, 0), makeTorch(kit, ctx, AX - 0.1, 2.0, -16.5, -1, 0));
   cells.push(null, null, null, null);
   const api = { kit, ctx, boxes } as unknown as FireExtraApi;
   const C = constellation(api, torches, cells, [0, 2, 7], [0, -16.2], [-1.8, 1.25, Z0 + 0.02, 0, 1], 'p14');
@@ -1174,8 +1178,8 @@ export function buildBiblioteca(ctx: Ctx): Room {
   // luz geral do Átrio (velas nas mesas não acendem sozinhas)
   for (const [x, z] of [[-AX + 0.1, -11], [AX - 0.1, -6.5], [-AX + 0.1, -18.6], [AX - 0.1, -22]] as [number, number][]) kit.torch(x, 3.2, z, x < 0 ? 1 : -1, 0, x + z, 0xb8c4f0, 20);
   // (o rodapé para nas passagens das alas: antes ele atravessava o chão delas, uma soleira de 20 cm que ninguém via; §124)
-  kit.skirting(-AX, AX, Z0, Z1, 1.3, { L: [WINGS.pedras, WINGS.papel].map(([a, b]) => (a + b) / 2), R: [...[WINGS.museu, WINGS.aula].map(([a, b]) => (a + b) / 2), ...(CAP2 ? [NOVA_Z] : [])], B: [0], F: [0] });
-  if (CAP2) kit.aoSides(-AX, AX, Z0, Z1, H, 0, { R: [NOVA_Z] }); // (a faixa de sombra do pé da parede leste para na porta nova)
+  kit.skirting(-AX, AX, Z0, Z1, 1.3, { L: [...[WINGS.pedras, WINGS.papel].map(([a, b]) => (a + b) / 2), ...(CAP4 ? [BIB_ELE_Z] : [])], R: [...[WINGS.museu, WINGS.aula].map(([a, b]) => (a + b) / 2), ...(CAP2 ? [NOVA_Z] : [])], B: [0], F: [0] });
+  if (CAP2) kit.aoSides(-AX, AX, Z0, Z1, H, 0, { R: [NOVA_Z], ...(CAP4 ? { L: [BIB_ELE_Z] } : {}) }); // (a faixa de sombra do pé da parede leste para na porta nova)
   else kit.aoSides(-AX, AX, Z0, Z1, H);
   kit.wear([[0, 1.5], [0.4, -10], [0, -24]], 1.4);
   // (cenógrafo) um morcego cruza o alto do Átrio, acima das passarelas (DESIGN.md §100)
@@ -1188,6 +1192,7 @@ export function buildBiblioteca(ctx: Ctx): Room {
 
   // o chão: o térreo, e (com o capítulo 2) a passarela de cima da direita e o chão do vão alto, para quem está lá em cima
   const onPass = (x: number, z: number, feet: number) => CAP2 && feet > PASS_Y - 0.6 && z >= Z0 && z <= Z1 && ((x >= PASS_X0 - 0.05 && x <= AX) || (x > AX && x <= AX + WT + 0.05 && (Math.abs(z - VAO_Z) <= DW || Math.abs(z - ARQ_Z) <= DW)));
+  if (ele) interactables.push(ele.interactable);
   const floorOf = (x = 0, z = 0, feet = 0) => (onPass(x, z, feet) ? PASS_Y : 0);
   return {
     skyHoles: SKY,
@@ -1201,7 +1206,8 @@ export function buildBiblioteca(ctx: Ctx): Room {
     doorZ: Z0,
     entranceZ: Z1,
     // no mapa: o Átrio e as quatro alas
-    mapRects: [[-AX, Z0, AX, Z1], [-WX, WINGS.pedras[0], -AX, WINGS.pedras[1]], [-WX, WINGS.papel[0], -AX, WINGS.papel[1]], [AX, WINGS.museu[0], WX, WINGS.museu[1]], [AX, WINGS.aula[0], WX, WINGS.aula[1]]],
+    mapRects: [[-AX, Z0, AX, Z1], [-WX, WINGS.pedras[0], -AX, WINGS.pedras[1]], [-WX, WINGS.papel[0], -AX, WINGS.papel[1]], [AX, WINGS.museu[0], WX, WINGS.museu[1]], [AX, WINGS.aula[0], WX, WINGS.aula[1]], ...(ele?.mapa ?? [])],
+    ...(ele ? { cabines: [ele.cabine] } : {}),
     start: new THREE.Vector3(0, 0, 1.2),
     startYaw: 0,
     fog: { color: '#0a0a12', near: 7, far: 34 },
@@ -1214,7 +1220,7 @@ export function buildBiblioteca(ctx: Ctx): Room {
       return mesaVisivel() ? mesaSocks : [];
     },
     rects() {
-      return [...rects, ...C.rect(), ...kit.rects, ...entrance.rects(), ...door.rects(true), ...novaRects(), ...(mesaVisivel() ? (ligaMesa(true), mesaRects) : [])];
+      return [...rects, ...C.rect(), ...kit.rects, ...entrance.rects(), ...door.rects(true), ...novaRects(), ...(ele?.rects() ?? []), ...(mesaVisivel() ? (ligaMesa(true), mesaRects) : [])];
     },
     clampDie(p, vel, e, R) {
       const w = inWing(p.x, p.z);
@@ -1240,7 +1246,7 @@ export function buildBiblioteca(ctx: Ctx): Room {
         // a parede do Átrio (menos nas passagens, abaixo da verga)
         const mids = (p.x < 0 ? [WINGS.pedras, WINGS.papel] : [WINGS.museu, WINGS.aula]).map(([a, b]) => (a + b) / 2);
         const inGap = p.y < 2.8 && mids.some((m) => Math.abs(p.z - m) < 1 - R);
-        if (!inGap) {
+        if (!inGap && !ele?.vao(p, R)) {
           p.x = Math.sign(p.x) * (AX - R);
           vel.x = -vel.x * e;
         }
@@ -1273,6 +1279,7 @@ export function buildBiblioteca(ctx: Ctx): Room {
       : {}),
     update(dt, t) {
       kit.tick(dt, t);
+      ele?.update(dt);
       if (giz) {
         giz.update(dt, t);
         deskChalk.visible = !ctx.flag('escrivao');

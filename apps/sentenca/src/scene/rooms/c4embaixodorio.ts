@@ -162,7 +162,7 @@ export function buildC4EmbaixoDoRio(ctx: Ctx): Room {
     B.add(m);
     boxes.push({ min: V(X1 - 0.1, LJ.y - LJ.altura / 2 - 0.08, z - w / 2 - 0.06), max: V(X1, LJ.y + LJ.altura / 2 + 0.08, z + w / 2 + 0.06) });
   };
-  moldura(SALA.pedra.p[2], 2.05);
+  moldura(SALA.pedra.p[2], 2.44);
   kit.inscribe({ words: [...SALA.frase, 'conf'], x: X1 - 0.108, y: LJ.y, z: SALA.pedra.p[2], nx: -1, nz: 0, size: 0.29, age: 0.3, seed: 15101 });
   const quad = new THREE.PlaneGeometry(1, 1).rotateY(-Math.PI / 2);
   const falas = SALA.lugares.map((l) => {

@@ -163,7 +163,7 @@ export function buildC4CeuPequeno(ctx: Ctx): Room {
     mold(yq1, yq1 + 0.18, zq0 - 0.18, zq1 + 0.18);
     mold(yq0, yq1, zq0 - 0.18, zq0);
     mold(yq0, yq1, zq1, zq1 + 0.18);
-    boxes.push({ min: V(X1 - 0.07, yq0, zq0), max: V(X1, yq1, zq1) });
+    boxes.push({ min: V(XR - RD.esp / 2, yq0, zq0), max: V(X1, yq1, zq1) }); // (o dado bate no plano da frente das rodas, haja roda ou não: não entra no quadro)
     rects.push([X1 - 0.62, zq0 - 0.18, X1, zq1 + 0.18]); // (ninguém entra nas rodas)
   }
   const pinoG = new THREE.CylinderGeometry(0.06, 0.06, 0.34, 8).rotateZ(Math.PI / 2);
@@ -469,6 +469,12 @@ export function buildC4CeuPequeno(ctx: Ctx): Room {
     }
     poeGiro();
   };
+  // a barra da porta: 0 = atravessada; -3,1 = corrida para o lado, encostada na parede
+  const poeBarra = (dx: number) => {
+    barra.position.x = DX + dx;
+    barraBox.min.x = DX + dx - 1.5;
+    barraBox.max.x = DX + dx + 1.5;
+  };
   const poeInicio = () => {
     for (const id of REGRA.LIVRES) em[id] = (SALA.inicio as Record<string, string>)[id] ?? null;
     corda = true;
@@ -481,9 +487,7 @@ export function buildC4CeuPequeno(ctx: Ctx): Room {
     door.setOpen(0);
     giro = 0;
     lado = {};
-    barra.position.x = DX;
-    barraBox.min.y = 1.2;
-    barraBox.max.y = 1.5;
+    poeBarra(0);
     poePrato(TY);
     for (const c of chamas) {
       c.t = -1;
@@ -565,7 +569,7 @@ export function buildC4CeuPequeno(ctx: Ctx): Room {
     },
     rects: () => {
       const h = SALA.prato.larg / 2 + 0.05;
-      return [...rects, ...kit.rects, ...door.rects(doorK > 0.85), ...entrance.rects(), [TX - h, TZ - h, TX + h, TZ + h, 1.9], ...(solved ? [] : [[DX - 1.5, Z1 - 0.34, DX + 1.5, Z1] as Rect])];
+      return [...rects, ...kit.rects, ...door.rects(doorK > 0.85), ...entrance.rects(), [TX - h, TZ - h, TX + h, TZ + h, 1.9], [barraBox.min.x, Z1 - 0.34, barraBox.max.x, Z1]];
     },
     clampDie(p, vel, e, Rd) {
       const bb = (axis: 'x' | 'y' | 'z', v: number, sgn: 1 | -1) => {
@@ -648,8 +652,7 @@ export function buildC4CeuPequeno(ctx: Ctx): Room {
           if (k > 0.45) door.setOpen((doorK = (k - 0.45) / 0.55));
           if (k >= 1) {
             solved = true;
-            barraBox.min.y = -50;
-            barraBox.max.y = -49;
+            poeBarra(-3.1);
             ctx.sfx('latchShut', undefined, V(TX, 0.3, TZ));
           }
         } else if (u >= 0) {
@@ -684,9 +687,7 @@ export function buildC4CeuPequeno(ctx: Ctx): Room {
       cordaG.visible = false;
       sockCorda.y = -50;
       poePrato(TY - SALA.prato.desce);
-      barra.position.x = DX - 3.1;
-      barraBox.min.y = -50;
-      barraBox.max.y = -49;
+      poeBarra(-3.1);
       solved = true;
       tAnda = 99;
       doorK = 1;

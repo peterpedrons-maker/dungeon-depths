@@ -34,8 +34,10 @@ const QUANTAS: Record<string, number> = {
   'A Pedra Mais Velha': 4,
   'Os Que Ficaram': 9,
   'Portas Iguais': 4, // (a borda da cidade; «Sem Nome» fica de fora: no Arquivo só há as tochas)
+  'Debaixo do Templo': 3,
+  Verde: 0, // (a gruta já é toda cristal: os cachos dela são postos à mão, longe do céu do chão e do nicho)
 };
-const CRISTAL = new Set(['Pedra Solta', 'A Obra Parada', 'Colunas Deitadas', 'A Nave', 'Por Cima das Casas', 'O Pátio Partido', 'Entulho', 'A Pedra Mais Velha']);
+const CRISTAL = new Set(['Pedra Solta', 'A Obra Parada', 'Colunas Deitadas', 'A Nave', 'Por Cima das Casas', 'O Pátio Partido', 'Entulho', 'A Pedra Mais Velha', 'Debaixo do Templo']);
 const COR = 0xffa04c;
 const FRIA = 0x86c2b4;
 

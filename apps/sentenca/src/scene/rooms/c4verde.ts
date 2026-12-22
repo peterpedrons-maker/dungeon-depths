@@ -13,7 +13,7 @@ import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
 import { floorPlane, ST } from '../arch';
 import { Batch } from '../peso';
 import { c4Mats, malhaTeto, manchaFria, solido, tetoRocha } from './c4kit';
-import { arteVerde } from './c4verdeArte'; // (a arte: a gruta, a água, o musgo)
+import { arteVerde, gruta, grutaTeto } from './c4verdeArte'; // (a arte: a gruta, a água, o musgo)
 import { corLiquido, criaLuzFria } from '../luzfria';
 import { fineDust, lightShaft } from '../fx';
 import { holeRim } from '../skyhole';
@@ -91,16 +91,16 @@ export function buildC4Verde(ctx: Ctx): Room {
     c.visible = false; // (a mira e a colisão continuam neste plano; o que se vê é o teto de rocha, no fim)
     kit.add(c);
   }
-  solido(B, M.rock, boxes, rects, X0 - 0.6, 0, Z0 - 0.6, X0, H, Z1 + 0.6); // o oeste
-  solido(B, M.rock, boxes, rects, X0 - 0.6, 0, Z0 - 0.6, X1 + 0.6, H, Z0); // o norte
+  solido(B, gruta(), boxes, rects, X0 - 0.6, 0, Z0 - 0.6, X0, H, Z1 + 0.6); // o oeste
+  solido(B, gruta(), boxes, rects, X0 - 0.6, 0, Z0 - 0.6, X1 + 0.6, H, Z0); // o norte
   solido(B, M.dressed, boxes, rects, X0 - 0.6, 0, Z1, X1 + 0.6, H, Z1 + 0.6); // o sul (lavrado: o nicho)
   // A ENTRADA (leste, no patamar) e a SAÍDA (leste, no chão), na mesma parede
-  const entrance = buildEntrance(kit, { x0: X0, x1: X1, z: Z1, y0: PY, h: H - PY, wallMat: M.rock, uvScale: ST, thick: 0.45, frame: { ...entryFrame('R', SALA.mundo.entrada.z, X0, X1, Z0, Z1), a: -4.5, b: 4 } });
+  const entrance = buildEntrance(kit, { x0: X0, x1: X1, z: Z1, y0: PY, h: H - PY, wallMat: gruta(), uvScale: ST, thick: 0.45, frame: { ...entryFrame('R', SALA.mundo.entrada.z, X0, X1, Z0, Z1), a: -4.5, b: 4 } });
   const comS15 = !!planPlace('Embaixo do Rio'); // i18n-ok (chave da planta: sem a s15, o corredor da porta acaba numa parede)
-  const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 1, connected: comS15, wallMat: M.rock, uvScale: ST, thick: 0.45, frame: { ...doorFrame('R', SALA.mundo.saida.z, X0, X1, Z0, Z1), a: -4.5, b: 2 } });
+  const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 1, connected: comS15, wallMat: gruta(), uvScale: ST, thick: 0.45, frame: { ...doorFrame('R', SALA.mundo.saida.z, X0, X1, Z0, Z1), a: -4.5, b: 2 } });
   door.setOpen(1); // (respiro: a porta fica aberta)
   // o pé da parede leste debaixo da entrada
-  solido(B, M.rock, boxes, [], X1, 0, Z0 - 0.6, X1 + 0.45, PY, -6.5);
+  solido(B, gruta(), boxes, [], X1, 0, Z0 - 0.6, X1 + 0.45, PY, -6.5);
   rects.push([X1, Z0, X1 + 0.45, -6.5, PY - 0.01]);
 
   // ══ O PATAMAR, a mureta do lado do céu e os degraus rente à parede leste ══
@@ -316,7 +316,7 @@ export function buildC4Verde(ctx: Ctx): Room {
   B.flush(kit);
   kit.bake();
   for (const l of [lf, lfF]) for (const m of l.malhas()) kit.group.add(m);
-  kit.group.add(malhaTeto(tetoRocha({ x0: X0, x1: X1, z0: Z0, z1: Z1, y: H, seed: 14801, sobe: 1.4, fixos: [[FX, FZ, 1.3]], furos: [[FX, FZ, FURO_R]] }), M.rockTeto));
+  kit.group.add(malhaTeto(tetoRocha({ x0: X0, x1: X1, z0: Z0, z1: Z1, y: H, seed: 14801, sobe: 1.4, fixos: [[FX, FZ, 1.3]], furos: [[FX, FZ, FURO_R]] }), grutaTeto()));
 
   const poeInicio = () => {
     apaga();

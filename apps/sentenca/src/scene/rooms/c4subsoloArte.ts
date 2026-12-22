@@ -129,7 +129,7 @@ export function ganchoViga(B: Batch, M: C4Mats, x: number, y0: number, y1: numbe
     for (const dz of [-1, 1]) for (const yy of [y0 + 0.07, y1 - 0.07]) B.add(em(new THREE.BoxGeometry(0.036, 0.036, 0.02), M.chain, cx, yy, z + dz * (larg / 2 + 0.032)));
   }
   B.add(em(new THREE.BoxGeometry(0.32, 0.03, 0.2), M.iron, x, y0 - 0.03, z)); // a chapa entre as duas tiras
-  B.add(em(new THREE.TorusGeometry(0.075, 0.021, 6, 14), M.iron, x, y0 - 0.075, z));
+  B.add(em(new THREE.TorusGeometry(0.07, 0.02, 6, 14), M.iron, x, y0 - 0.06, z));
 }
 const em = (g: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number) => {
   const m = new THREE.Mesh(g, mat);

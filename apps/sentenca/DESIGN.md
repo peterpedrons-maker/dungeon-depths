@@ -13678,3 +13678,15 @@ O roteiro (`docs/ROTEIRO_CENAS_4-7.md` C4.6 e 8.1) montado em `rooms/semnomeCena
 - **Ele senta** (`scribeRig.ts`, `sit`): a túnica se dobra no quadril e no joelho num trecho de shader depois do esqueleto (o pano preso às pernas virava calça, §81); a sala desce o corpo até o
   assento (`SENTA_Y`). A chave do cinto ficaria embaixo do pano: sentado, aparece a mesma chave deitada no colo (`keySit`).
 - **Decisão de detalhe:** a conta de pensamentos do capítulo dava 12 e a planta previa 9; fica o que o roteiro aprovou nesta cena, e sai «O que conta. Aqui também.» (do Contador, ainda não montada).
+
+## 271. O elevador da cidade à Biblioteca e o fecho do capítulo 4 (22/12)
+
+O 2º cruzamento da divisa (`docs/cap4/planta.md` §2, E). É a mesma viagem do §239 (`engine/viagem.ts`), agora também a partir de um poço que já está numa sala, e SUBINDO.
+- **`Room.cabines`** (types.ts): a sala diz onde fica o poço, o lado da porta, a sala `alvo` da outra metade e se a cabine sobe. Com o jogador a 16 m, o motor põe no lugar o poço e a
+  cabine de verdade (`estaciona`) e a sala esconde a dela (`parada`): na partida nada troca à vista. «Entrar na cabine» (`ctx.viaja`) começa a viagem: a grade sobe, ele entra, vira, e a troca
+  das metades roda no meio do poço, com a mesma parada se o aparelho for lento. A cor vai do capítulo 4 para o 1 pela altura (e volta ao descer).
+- **Na cidade** (`c4osqueficaram.ts`): a cabine da rua do canal, livre desde a chegada (a p22 é achável antes do Arquivo). **Na Biblioteca** (`rooms/bibElevador.ts`, só com o capítulo 4): uma
+  porta nova no fundo da parede oeste do Átrio, embaixo da passarela, FECHADA até ele chegar por ela (o marco `elevador`), e 5,5 m de corredor de serviço. O entulho desse canto foi para o lado.
+- **O fecho do capítulo:** ao sair da s17 para a cidade, o cartão «QUATRO · O Nome» aparece por cima do passo, uma vez (o marco `cap4`; `ctx.cartao`). Não há passagem: o jogador segue na cidade.
+- **O altar da s17:** «Pôr o dado» espera os dois pensamentos da virada (no máximo 12 s, se ele não olhar a linha).
+- **Fica para depois:** a volta 4→3 pela cabine da chegada (a sala 1), e a história 1 do Contador em desenho a giz (pedido do Pedro: «fica para depois»), com o sino.
