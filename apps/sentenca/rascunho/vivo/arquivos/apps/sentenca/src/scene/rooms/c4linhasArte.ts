@@ -11,7 +11,7 @@ import type { Kit } from '../kit';
 import type { Batch } from '../peso';
 import type { Box, Rect } from '../types';
 import { arcoAduelas, blocoGeo, entulho, pilastra, uvMetros, type C4Mats } from './c4kit';
-import { aguaMiuda, TOM, Vida } from './c4vida';
+import { aguaMiuda, ecoParado, TOM, Vida } from './c4vida';
 import { makeEco, type EcoPose } from '../ecos';
 import { rockSheet } from '../rocha';
 import type { LuzFria } from '../luzfria';
@@ -264,7 +264,7 @@ function quemVinhaLer(o: ArteLinhas) {
     no(-49, 5.5, (x, z) => vd.pote(x, z, 0.42));
     no(47, 5.35, (x, z) => vd.pote(x, z, 0.32, { cor: TOM.barro2 }));
     no(37, 3.95, (x, z, a) => vd.sandalias(x, 0, z, -a + 0.3));
-    no(18, 5.55, (x, z, a) => vd.esteira(x, z, 0.62, 1.1, -a + 1.4, TOM.ferrugem.map((v) => v * 0.7)));
+    no(18, 5.55, (x, z, a) => vd.esteira(x, z, 0.62, 1.1, -a + 1.4, TOM.linho.map((v) => v * 0.3)));
   }
   { // ── O ADRO: as lajes claras em leque no pé da porta, rentes ao chão (não se tropeça), gastas pelo meio ──
     const gs: THREE.BufferGeometry[] = [];
@@ -320,7 +320,7 @@ function quemVinhaLer(o: ArteLinhas) {
       B.stone(b - a, y1 - y0, z1 - z0, mat, (a + b) / 2, F + (y0 + y1) / 2, (z0 + z1) / 2);
     };
     p(M.stone, 0, 0.7, z - 0.72, 0.1, 2.05, z + 0.72); // o espelho de pedra lisa
-    p(M.collar, 0, 2.05, z - 0.8, 0.2, 2.17, z + 0.8);
+    p(M.dressed, 0, 2.05, z - 0.8, 0.16, 2.17, z + 0.8);
     p(M.collar, 0, 1.5, z - 0.16, 0.34, 1.74, z + 0.16); // a bica
     p(M.dark, 0.335, 1.56, z - 0.055, 0.345, 1.64, z + 0.055);
     p(M.dressed, 0.6, 0, z - 0.78, 0.8, 0.7, z + 0.78); // a bacia: um tanque de quatro paredes
@@ -351,15 +351,14 @@ function quemVinhaLer(o: ArteLinhas) {
     vd.musgo(face + 1.0, z - 0.95, 0.17);
     vd.pote(face + 1.25, z - 1.02, 0.4);
     vd.pote(face + 0.71, z - 0.55, 0.1, { tipo: 'tigela', y: 0.77, solido: false });
-    lf.crosta(V(face + 0.12, F + 2.18, z - 0.7), V(face + 0.12, F + 2.18, z + 0.3), V(0.3, 1, 0), { tam: 0.07, falhas: 0.45 });
+    lf.cacho(V(face + 0.12, F + 4.62, z + 0.1), V(0.9, -0.5, 0.15), 0.55, { quantos: 6 }); // (na chave do arco, de onde a água vem: é a luz da fonte)
   }
   {
     const [face, z] = [X1, -19.85];
     fonte(face, -1, z);
-    lf.cacho(V(face - 0.3, F + 0.4, z - 0.12), V(-0.15, 1, 0.1), 0.52, { quantos: 7, abre: 0.7 });
-    lf.cacho(V(face - 0.36, F + 0.4, z + 0.36), V(-0.1, 1, 0.3), 0.3, { quantos: 5 });
-    lf.crosta(V(face - 0.6, F + 0.775, z - 0.55), V(face - 0.6, F + 0.775, z + 0.6), V(-0.2, 1, 0), { tam: 0.07, falhas: 0.4 });
-    lf.crosta(V(face - 0.36, F + 1.5, z - 0.1), V(face - 0.36, F + 1.5, z + 0.12), V(-0.3, -1, 0), { tam: 0.1, falhas: 0.1 });
+    lf.cacho(V(face - 0.3, F + 0.46, z - 0.14), V(-0.2, 1, 0.1), 0.66, { quantos: 9, abre: 0.75 });
+    lf.cacho(V(face - 0.36, F + 0.5, z + 0.36), V(-0.1, 1, 0.3), 0.46, { quantos: 5 });
+    lf.cacho(V(face - 0.12, F + 4.62, z - 0.1), V(-0.9, -0.5, -0.15), 0.46, { quantos: 6 });
     vd.balde(face - 1.2, z + 0.98, { r: 0.17, h: 0.27, tomba: true, ry: 2.4 });
   }
   { // ── O DEGRAU DAS COISAS DEIXADAS, no arco do oeste mais perto da porta: dois degraus de pedra com a cera de muitas velas; nada aceso ──
@@ -410,6 +409,7 @@ function quemVinhaLer(o: ArteLinhas) {
   {
     const poe = (x: number, y: number, z: number, yaw: number, keys: [number, EcoPose][], period: number, seed: number, delay: number, s = 1) => {
       const e = makeEco({ x, y, z, yaw, keys, period, delay, n: 230, seed, gain: 1.4, limbs: 1.8 });
+      ecoParado(e.points);
       e.points.scale.setScalar(s);
       kit.group.add(e.points);
       kit.fxUpd.push((_dt, t) => e.update(t));
@@ -425,29 +425,28 @@ function quemVinhaLer(o: ArteLinhas) {
   }
 
   // ── EM CIMA: os vasos dos dois lados do altar (os ramos secaram), o banco de quem esperava, o carrinho de água que veio da rua do canal ──
-  const va = new Vida(kit, B, M, boxes, rects, 17901, 0);
+  vd.y0 = 0; // (dali em diante, o chão é o do alto)
   {
     const z = o.altar.z;
     for (const [q, h] of [[-1, 0.62], [1, 0.56]] as const) {
       const [x, zz] = [X0 + 0.5, z + q * 1.42];
-      va.pote(x, zz, h, { cor: q < 0 ? TOM.barro : TOM.barro2 });
-      va.planta(x, h * 0.9, zz, 0.62, 0, V(x, 0, zz + 1));
-      va.planta(x, h * 0.9, zz, 0.5, 0, V(x + 1, 0, zz));
+      vd.pote(x, zz, h, { cor: q < 0 ? TOM.barro : TOM.barro2 });
+      vd.planta(x, h * 0.9, zz, 0.62, 0, V(x, 0, zz + 1));
+      vd.planta(x, h * 0.9, zz, 0.5, 0, V(x + 1, 0, zz));
     }
     const zb = -3.3;
-    va.peca(M.woodV, 0.38, 0.07, 2.1, X1 - 0.3, 0.42, zb);
-    for (const q of [-0.8, 0.8]) va.peca(M.dressed, 0.32, 0.39, 0.26, X1 - 0.3, 0.195, zb + q);
-    va.solido(X1 - 0.56, 0, zb - 1.1, X1, 0.46, zb + 1.1);
+    vd.peca(M.woodV, 0.38, 0.07, 2.1, X1 - 0.3, 0.42, zb);
+    for (const q of [-0.8, 0.8]) vd.peca(M.dressed, 0.32, 0.39, 0.26, X1 - 0.3, 0.195, zb + q);
+    vd.solido(X1 - 0.56, 0, zb - 1.1, X1, 0.46, zb + 1.1);
     kit.contact(X1 - 0.32, zb, 1.0, 2.6);
-    va.dobrado(X1 - 0.3, 0.455, zb + 0.7, TOM.oliva, 0.3, 0.36);
+    vd.dobrado(X1 - 0.3, 0.455, zb + 0.7, TOM.oliva, 0.3, 0.36);
     const [cx, cz] = [X1 - 0.95, -7.75];
-    va.carrinho(cx, cz, 1);
-    va.pote(cx - 0.18, cz - 0.28, 0.6, { y: 0.545 });
-    va.pote(cx + 0.2, cz + 0.2, 0.5, { y: 0.545, cor: TOM.barro2 });
-    va.balde(cx - 0.75, cz - 0.95, { r: 0.17, h: 0.27 });
+    vd.carrinho(cx, cz, 1);
+    vd.pote(cx - 0.18, cz - 0.28, 0.6, { y: 0.545 });
+    vd.pote(cx + 0.2, cz + 0.2, 0.5, { y: 0.545, cor: TOM.barro2 });
+    vd.balde(cx - 0.75, cz - 0.95, { r: 0.17, h: 0.27 });
     boxes.push({ min: V(cx - 0.42, 0.75, cz - 0.55), max: V(cx + 0.42, 1.12, cz + 0.45) });
   }
   vd.fim();
-  va.fim();
   ag.fim();
 }

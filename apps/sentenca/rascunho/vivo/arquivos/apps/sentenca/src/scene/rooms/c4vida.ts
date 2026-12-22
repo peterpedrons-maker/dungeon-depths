@@ -469,6 +469,12 @@ export class Vida {
   }
 }
 
+// UM ECO que não anda, fora da tela, não custa um desenho (a nuvem dele muda a cada quadro, e por isso o motor não sabia o tamanho dela)
+export function ecoParado(p: THREE.Points) {
+  p.geometry.boundingSphere = new THREE.Sphere(V(0, 0.85, 0.1), 1.25);
+  p.frustumCulled = true;
+}
+
 // ══ A RODA QUEBRADA (só sucata): um pedaço de anel dentado de `a0` a `a1` (rad), com a quebra em dente nas duas pontas, a meia-lua de um raio. Bem maior
 // que as do quadro da s16 (raio 0,5), nunca inteira: não encaixa em eixo nenhum. Deitada no plano xy, o meio na origem ══
 export function rodaPartida(r: number, dentes: number, a0: number, a1: number, esp: number, dente = 0.11, miolo = 0.5) {
@@ -602,6 +608,7 @@ export function aguaMiuda(kit: Kit, cores: { fundo: number; corpo: number; claro
   const L: number[] = [];
   const O: number[] = [];
   const I: number[] = [];
+  let peixes = false;
   let sd = 4801;
   const rnd = () => ((sd = (sd * 16807) % 2147483647) & 0xffff) / 0x10000;
   const v = (p: THREE.Vector3, l: readonly number[], o: readonly number[]) => {
@@ -654,6 +661,7 @@ export function aguaMiuda(kit: Kit, cores: { fundo: number; corpo: number; claro
       for (let i = 0; i < N; i++) I.push(m, m + 1 + ((i + 1) % N), m + 1 + i);
     },
     peixe(x, y, za, zb, C) {
+      peixes = true;
       const q = [rnd(), C, za, zb];
       const f = [[0, 0.5], [0.09, 0.3], [0.12, 0.08], [0.05, -0.24], [0.13, -0.5], [0, -0.42], [-0.13, -0.5], [-0.05, -0.24], [-0.12, 0.08], [-0.09, 0.3]];
       const m = v(V(x, y, 0), [0, 0, C, 4], q);
@@ -681,7 +689,7 @@ export function aguaMiuda(kit: Kit, cores: { fundo: number; corpo: number; claro
       mat.uniforms.uT = fxClock;
       mat.uniforms.uDim = fxDim;
       const m = new THREE.Mesh(g, mat);
-      m.frustumCulled = false; // (os peixes andam no shader)
+      m.frustumCulled = !peixes; // (os peixes andam no shader)
       m.userData.noCollide = m.userData.noPlan = m.userData.noShadow = true;
       kit.group.add(m);
       return m;

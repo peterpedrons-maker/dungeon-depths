@@ -18,7 +18,7 @@ import type { Box, Rect } from '../types';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { arcoAduelas, blocoGeo, escadaDeMao, uvMetros, vara, type C4Mats } from './c4kit';
 import { lanternaMalha } from './c4obraparada';
-import { rodaPartida, TOM, Vida } from './c4vida';
+import { ecoParado, rodaPartida, TOM, Vida } from './c4vida';
 import { rockSheet } from '../rocha';
 import { bat } from '../critters';
 import { makeEco, type EcoPose } from '../ecos';
@@ -447,7 +447,9 @@ function casaDeMaquinas(o: ArteRodas) {
     vd.solido(X0, 0, -3.6, x + 0.75, 1.3, -1.1);
     vd.solido(X0, 0, -3.7, x + 1.45, 0.42, -0.95);
     kit.contact(x + 0.6, -2.4, 2.2, 3.0);
-    kit.damp(x + 1.0, 0.012, -2.2, 0, 0, 2.2).rotation.set(-Math.PI / 2, 0, 0.4);
+    const d = kit.damp(x + 1.0, 0.012, -2.2, 0, 0, 2.2);
+    d.rotation.set(-Math.PI / 2, 0, 0.4);
+    d.userData.merge = true;
   }
   { // ── A MADEIRA de quem vinha consertar, entre duas janelas tapadas, ao pé de quem desce: as tábuas, as varas em pé, o rolo de corda, o cesto ──
     const x = X0 + 0.05;
@@ -596,6 +598,7 @@ function casaDeMaquinas(o: ArteRodas) {
   {
     const poe = (x: number, z: number, yaw: number, keys: [number, EcoPose][], period: number, seed: number, delay: number, y = 0) => {
       const e = makeEco({ x, y, z, yaw, keys, period, delay, n: 240, seed, gain: 1.5, limbs: 2.4 });
+      ecoParado(e.points);
       kit.group.add(e.points);
       kit.fxUpd.push((_dt, t) => e.update(t));
     };

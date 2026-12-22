@@ -18,6 +18,7 @@ await ev(() => {
   const t = window.__mdd.three(); const r = t.renderer; const orig = r.render.bind(r); window.__c = { cena: 0, tri: 0 };
   r.render = (s, c) => { if (s !== t.scene && c.isPerspectiveCamera) return; orig(s, c); if (s === t.scene && c.isPerspectiveCamera && r.info.render.calls > 0) { window.__c.cena = Math.max(window.__c.cena, r.info.render.calls); window.__c.tri = Math.max(window.__c.tri, r.info.render.triangles); } };
 });
+await ev(() => window.__mdd.tool?.('chalk')).catch(() => {});
 for (const [n, v] of Object.entries(VISTAS[k])) {
   if (quais && quais !== '-' && !quais.split(',').includes(n)) continue;
   const [x, y, z, tx, ty, tz] = v;
