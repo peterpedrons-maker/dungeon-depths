@@ -154,7 +154,7 @@ export function proPhrase(sec: ProSecao): Note2[] {
       pad('string_ensemble_1', [64, 69], 13.0, 16.3, 0.13, 1.2);
       n(13.4, 'tubular_bells', 57, 0.13, { fadeIn: 0.005, fadeOut: 2.0, verb: 1 });
       break;
-    // ATO 5 · a chuva (18,1 s): a briga de novo, sem a lei 0–5,2 (a corda arrebenta em 2,55); o céu se fecha –9,2; o rosto –18,1 (o 1º pingo em 10,35,
+    // ATO 5 · a chuva (19,3 s): a briga de novo, sem a lei 0–5,2 (a corda arrebenta em 2,55); o céu se fecha –9,2; o rosto –19,3 (o 1º pingo em 10,35,
     // os olhos se fecham 13,3–14,5, VOCÊ em 15,15, a chuva o lava desde 15,9). A mesma discussão do ato 1, mais apertada, cortada pela corda; não vem
     // o Ré maior: vem a chuva (a celesta, gota a gota). O tema, na flauta, sobe com o rosto e para no FÁ, de olhos fechados: a última nota não chega
     case 'q5': {
@@ -176,7 +176,8 @@ export function proPhrase(sec: ProSecao): Note2[] {
       pad('voice_oohs', [48, 53, 57], 13.0, 16.2, 0.28, 0.8);
       flute([[69, 10.4, 0.9], [74, 11.3, 0.9], [76, 12.2, 1.0], [77, 13.2, 2.4]], 0.27);
       n(15.15, 'orchestral_harp', 50, 0.34, { fadeIn: 0.004, fadeOut: 1.6, verb: 0.9, echo: 0.4 });
-      long('contrabass', 33, 15.9, 18.6, 0.4, { fadeIn: 0.4, verb: 0.7 });
+      long('contrabass', 33, 15.9, 19.8, 0.36, { fadeIn: 0.4, verb: 0.7 });
+      cel(81, 18.3, 0.07, -0.3); // (a rua vazia: uma gota só)
       [77, 74, 70, 65, 62, 58, 53].forEach((m, i) => n(16.0 + i * 0.27, 'orchestral_harp', m, 0.22 - i * 0.02, { fadeIn: 0.004, fadeOut: 0.8, verb: 0.9, echo: 0.3, pan: 0.3 - i * 0.1 }));
       break;
     }

@@ -13592,3 +13592,7 @@ segura o dado «ficou bem estranha». E, durante o trabalho: pode ficar de frent
   entra no dado, na palma ou em outro dedo. É a mesma em pegar, sacudir, parar e devolver; quem gira a mão gira o dado junto. Ao lançar, o dado sai no mesmo instante
   em que a mão se abre, ainda na mesma cena dos dedos.
 - **O peso:** 30 a 65 ms por quadro no PC de teste sem placa de vídeo, a mesma faixa de antes.
+- **Como ela some (Pedro, 22/12: «melhore o efeito da personagem que tá na chuva apagando»; o som «meio que raspando» saiu):** antes, colunas inteiras apagavam a tela.
+  Agora só ELA se desfaz (`VGrupo.lava`, `vivo.ts` `escorre`): é pintada à parte e escorre como tinta fresca, em regatos de três larguras, uns antes dos outros;
+  cada linha estica um pouco para baixo (pouco: esticando muito, o rosto virava uma careta), desbota de degrau em degrau e some de cima para baixo. Atrás dela
+  aparece a Casa partida, e fica a rua vazia na chuva por um instante. O som é só água. Quem some primeiro na praça, no plano seguinte, já é outra pessoa.

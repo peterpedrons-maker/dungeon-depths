@@ -43,6 +43,7 @@ export interface VGrupo {
   treme?: number; // o tamanho do tremor da mão (unidades; padrão 0,16)
   dx?: number;
   dy?: number;
+  lava?: number; // > 0: segundos desde que a água começou a levar este desenho (só ele: o que está atrás fica)
   esc?: [number, number, number]; // escala em volta de um ponto: [k, x, y]
 }
 // um balão de papel com glifos (só na tela cheia, telaviva.ts): as palavras, o meio dele, a boca de quem fala (tudo em unidades do desenho)
@@ -89,6 +90,73 @@ const grao = (W: number, H: number) => {
 // os degraus do relevo: [quanto de luz, o tom]
 const DEG: [number, number][] = [[0, -2], [0.24, 4], [0.45, 5], [0.7, 0], [0.82, 1], [0.92, 2], [1.02, 3], [1.14, 9]];
 
+// ── A TINTA QUE ESCORRE ── a água leva o desenho como leva tinta fresca: em regatos de larguras diferentes, uns antes dos outros, cada linha do desenho
+// se estica para baixo (o escuro dos olhos também), clareia, vai virando giz velho e some, de cima para baixo. Nada de colunas apagadas de uma vez.
+const NADA = -9;
+let FOLHA: Int8Array | null = null;
+const onda1 = (x: number, larg: number, s: number) => {
+  const a = Math.floor(x / larg);
+  const u = x / larg - a;
+  const w = u * u * (3 - 2 * u);
+  return hash(a * 13 + s, s * 7 + 1) * (1 - w) + hash((a + 1) * 13 + s, s * 7 + 1) * w;
+};
+const DESBOTA = [-2, 4, 5, 0, 1, 2, 3, 9]; // (do sumido ao branco)
+function escorre(fundo: Int8Array, f: Int8Array, W: number, H: number, u: number) {
+  const { ld } = grao(W, H);
+  const e = H / 360;
+  // (onde o desenho começa, em cada coluna)
+  for (let x = 0; x < W; x++) {
+    let topo = 0;
+    while (topo < H && f[topo * W + x] === NADA) topo++;
+    const X = x / e;
+    const largo = onda1(X, 26, 3);
+    const medio = onda1(X, 9, 11);
+    const fio = onda1(X, 2.6, 29);
+    const m = 0.5 * largo + 0.33 * medio + 0.17 * fio; // (os regatos: os três tamanhos juntos)
+    const b = u - 0.55 * (1 - m) - 0.1 * (1 - medio);
+    // quanto a coluna já esticou, e até onde o de cima já foi levado
+    const est = b <= 0 ? 0 : (0.04 * b + 0.2 * b * b) * (0.62 + 0.7 * m * m);
+    const some = topo + H * (-0.3 + 0.07 * medio + 0.05 * fio + Math.max(0, u - 0.1 - 0.35 * (1 - m)) ** 1.35 * (0.36 + 0.2 * m));
+    const lado = Math.min(5, est * 3.2) * e;
+    for (let y = 0; y < H; y++) {
+      const q = y * W + x;
+      // (de que altura veio o giz que está aqui agora: quanto mais embaixo, mais ele já desceu)
+      const h = (y - topo) / H;
+      const src = topo + (h * H) / (1 + est * (0.35 + 1.1 * Math.max(0, h)));
+      const sx = Math.round(x + lado * Math.sin((y / e) * 0.045 + largo * 9) * (medio - 0.5));
+      if (src < 0 || sx < 0 || sx >= W) continue;
+      const v = f[Math.floor(src) * W + sx];
+      if (v === NADA) continue;
+      // o quanto ele já clareou: a água o leva de cima para baixo, com a beira desfiada pelos regatos
+      const d = (y - some) / (H * (0.34 + 0.16 * fio));
+      const p = Math.min(1, Math.max(0, d)) * (1 - 0.4 * Math.max(0, Math.min(1, (u - 0.3) / 1.8)));
+      if (p >= 0.995) {
+        fundo[q] = v;
+        continue;
+      }
+      // (o escuro também é tinta: some no mesmo passo)
+      if (v === -2) {
+        if (ld[q] < p * 1.05) fundo[q] = -2;
+        continue;
+      }
+      const g = DESBOTA.indexOf(v);
+      const n = (g < 0 ? 3 : g) * p + ld[q] - 0.5;
+      const t = DESBOTA[Math.max(0, Math.min(7, Math.round(n)))];
+      if (t === -2 ? ld[q] < p * 0.8 : true) fundo[q] = t;
+    }
+    // a gota na ponta do regato: a água acumulada, clara, que desce na frente e deixa um fio
+    if (b > 0.12 && b < 2.1 && fio > 0.8 && x % 3 === 0) {
+      const y0 = topo + H * (0.1 + 0.9 * ((b * (0.34 + 0.5 * m) + medio * 0.6) % 1));
+      for (let k = -9; k <= 1; k++) {
+        const y = Math.round(y0 + k * e * 1.6);
+        if (y < 0 || y >= H) continue;
+        const q = y * W + x;
+        if (f[q] !== NADA || k > -4) fundo[q] = k > -2 ? 9 : k > -5 ? 2 : 5;
+      }
+    }
+  }
+}
+
 export function pintaVivo(tone: Int8Array, W: number, H: number, cena: VCena, q: { bx: number; by: number; sc: number; cheia?: boolean }, passo: number) {
   const { bx, by, sc } = q;
   tone.fill(-2);
@@ -100,8 +168,16 @@ export function pintaVivo(tone: Int8Array, W: number, H: number, cena: VCena, q:
   const Y1 = q.cheia ? H : Math.min(H, Math.round(by + 46.7 * sc));
   const { tr, ch, li, ld, po } = grao(W, H);
   let gi = 0;
+  const fundo = tone;
   for (const gr of cena.g) {
     gi++;
+    // (o desenho que se desfaz é pintado à parte, e depois escorre por cima do que já está na tela)
+    const la = (gr.lava ?? 0) > 0;
+    if (la) {
+      if (!FOLHA || FOLHA.length !== W * H) FOLHA = new Int8Array(W * H);
+      FOLHA.fill(NADA);
+    }
+    tone = la ? FOLHA! : fundo;
     const fv = gr.ferve ?? 1;
     const r = rnd(gi * 7919 + (fv ? Math.floor(passo / fv) % 4 : 0) * 104729 + 17);
     const J = gr.treme ?? 0.16;
@@ -241,6 +317,7 @@ export function pintaVivo(tone: Int8Array, W: number, H: number, cena: VCena, q:
         acc += l;
       }
     }
+    if (la) escorre(fundo, FOLHA!, W, H, gr.lava!);
   }
 }
 

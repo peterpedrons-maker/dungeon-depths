@@ -3004,9 +3004,9 @@ export class Sfx {
       // (a chuva é a água que corre das salas, mais aguda e em camadas; o trovão, a pancada de sempre, grave e longe)
       case 'trovao': s('boom', 0.5, 0.42, 0, 0.9, -0.3, 260); s('boom', 0.34, 0.34, 0.55, 0.95, 0.35, 200); break;
       case 'chuva': s('agua_corre', 0.13, 1.7, 0, 0.3, -0.5, 7000, 4.6); s('agua_corre', 0.12, 1.45, 0.5, 0.3, 0.5, 6000, 4.2, 1); for (let i = 0; i < 9; i++) s('drip2', 0.12, rand(1.1, 1.5), 0.1 + i * 0.36, 0.4, rand(-0.8, 0.8), 5200, 0.5, DRIPS2[i % DRIPS2.length]); break;
-      case 'chuvaPerto': s('agua_corre', 0.09, 1.55, 0, 0.35, -0.6, 3600, 8.4); s('agua_corre', 0.09, 1.3, 0, 0.35, 0.6, 3000, 8.4, 1.5); break;
+      case 'chuvaPerto': s('agua_corre', 0.09, 1.55, 0, 0.35, -0.6, 3600, 10); s('agua_corre', 0.09, 1.3, 0, 0.35, 0.6, 3000, 10, 1); break;
       case 'pingo': s('drip2', 0.34, rand(0.95, 1.3), 0, 0.35, rand(-0.35, 0.35), 5200, 0.55, DRIPS2[Math.floor(rand(0, DRIPS2.length - 0.01))]); break;
-      case 'lava': s('agua_corre', 0.3, 1.15, 0, 0.4, 0, 5200, 2.6, 0.5); s('erase', 0.16, 0.6, 0, 0.5, -0.2, 3000, 0.9); s('erase', 0.13, 0.5, 0.5, 0.5, 0.25, 2600, 1.1); break;
+      case 'lava': s('agua_corre', 0.2, 1.2, 0, 0.45, -0.25, 3800, 3.4, 0.5); s('agua_corre', 0.16, 0.95, 0.3, 0.45, 0.3, 3000, 3.2, 3); break;
       case 'chuvaFim': s('agua_corre', 0.1, 1.6, 0, 0.35, 0.2, 5200, 3.6); break;
       case 'some': s('erase', 0.13, 0.75 * r, 0, 0.45, rand(-0.3, 0.3), 3600, 0.7); break;
       case 'desaba': s('stone_fall', 0.24, 0.85 * r, 0, 0.5, rand(-0.6, 0.6), 2600); break;

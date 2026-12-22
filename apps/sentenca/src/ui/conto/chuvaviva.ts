@@ -233,37 +233,13 @@ export const rosto = (t: number): VCena => {
     const y = om ? Y + 24.5 + 0.011 * (Math.abs(x - X) - 9) ** 2 + 3 * q() : r.P(0, -20)[1] - 5 + 0.03 * (x - X) ** 2;
     for (const a of [-0.9, -0.2, 0.7]) bate.push({ p: [[x + a, y], [x + a * 2.2, y - 0.8 - q() * 1.1]], fino: true, reto: true, t: 1 });
   }
-  // ── A CHUVA LAVA O GIZ ── cada coluna do desenho escorre: de cima para baixo ele se apaga, e o giz desce em fios
-  const lv: VItem[] = [];
-  if (t > LAVA) {
-    const u = t - LAVA;
-    const q = rnd(6006);
-    for (let k = 0; k < 74; k++) {
-      const x = -5 + k * 1.77;
-      const t0 = 0.05 + 0.75 * q() + 0.35 * Math.abs(x - 60) / 60;
-      const vv = 34 + 42 * q();
-      const b = u - t0;
-      const y0 = -14;
-      if (b <= 0) continue;
-      const fr = y0 + vv * b + 16 * b * b;
-      const w = 1.15 + 0.5 * q();
-      const ond = (y: number) => 0.6 * Math.sin(y * 0.23 + k);
-      const dir: number[][] = [];
-      const esq: number[][] = [];
-      for (let y = y0; y <= Math.min(66, fr); y += 6) { dir.push([x + w + ond(y), y]); esq.push([x - w + ond(y), y]); }
-      if (dir.length < 2) continue;
-      const g = Math.min(66, fr);
-      lv.push({ f: [...dir, [x + 0.3 + ond(g), g + 1.6], ...esq.reverse()], k: 0 });
-      // (o giz que desce, e o rastro que fica)
-      lv.push({ p: [[x + ond(g), g + 0.5], [x + ond(g + 4), g + 4 + 7 * q()], [x + ond(g + 9), g + 9 + 10 * q()]], c: true, e: 0.75, t: 1 }, { p: [[x + ond(g), g - 1], [x + ond(g - 9), g - 9 - 14 * q()]], fino: true, t: 5 });
-      if (k % 3 === 0) lv.push({ p: [[x + ond(20), Math.max(y0, g - 46)], [x + ond(30), g - 16]], fino: true, t: 4 });
-    }
-  }
+  // ── A CHUVA LAVA O GIZ ── só ela: escorre como tinta fresca (vivo.ts `escorre`), e fica a rua vazia, na chuva
   const g = 1 + 0.022 * t; // (chega perto, devagar)
   const E: [number, number, number] = [g, 58, 22];
   const fg = fundo.g.map((x) => ({ ...x, i: velho(x.i, 5), esc: [1 + 0.008 * t, 58, 22] as [number, number, number] }));
-  const some = 1 - de(t, LAVA + 1.2, LAVA + 2);
-  const c: VCena = { g: [...fg, { i: chuva(t + 3, 1.7 * ch * some, { v: 0.045 }), t: 5 }, { i: r.i, ferve: 4, treme: 0.05, esc: E }, { i: ag, ferve: 0, treme: 0, esc: E }, { i: bate, ferve: 0, esc: E }, { i: chuva(t + 11, 0.6 * ch * some, { v: 0.045 }), ferve: 0 }, { i: lv, ferve: 2, treme: 0.1 }], escuro: 0.3 + 0.65 * de(t, LAVA, LAVA + 1.6) };
+  const u = t - LAVA;
+  const ela: VCena['g'] = u > 0 ? [{ i: [...r.i, ...(u < 0.5 ? ag : [])], ferve: 0, treme: 0.05, esc: E, lava: u }] : [{ i: r.i, ferve: 4, treme: 0.05, esc: E }, { i: ag, ferve: 0, treme: 0, esc: E }, { i: bate, ferve: 0, esc: E }];
+  const c: VCena = { g: [...fg, { i: chuva(t + 3, 1.7 * ch, { v: 0.045 }), t: 5 }, ...ela, { i: chuva(t + 11, (0.6 + 0.5 * de(t, LAVA, LAVA + 1)) * ch, { v: 0.045 }), ferve: 0 }], escuro: 0.3 + 0.1 * de(t, LAVA + 1.5, LAVA + 3) };
   c.b = [{ w: ['voce'], x: 93, y: 5, tx: 97, ty: -14, s: 1.45, k: Math.min(salta(t, 5.95, 6.25), 1 - de(t, LAVA + 0.75, LAVA + 0.95)) }];
   return c;
 };

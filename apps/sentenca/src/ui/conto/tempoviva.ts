@@ -23,7 +23,7 @@ const conversa = (l: number, f: number) => (t: number): Pose => ({ ...EM_PE, inc
 const parado = (f: number) => (t: number): Pose => ({ ...EM_PE, inc: 1.5 * Math.sin(t * 1.3 + f), cab: 6 * Math.sin(t * 0.8 + f) });
 const leva = (f: number) => (t: number): Pose => ({ ...andando(t * 5 + f, 1), bd: [128, 188] });
 const POVO: Morador[] = [
-  { x: -2.7, z: 6.4, h: 1.72, r: { saia: 0.24, listras: 2, cabelo: 'solto' }, p: parado(0), some: 1.5 },
+  { x: -2.7, z: 6.4, h: 1.72, r: { saia: 0.24, listras: 3, cabelo: 'pano' }, p: conversa(1, 0), some: 1.5 },
   { x: -1.1, z: 6.6, h: 1.76, r: { saia: 0.1, listras: 1, cabelo: 'curto' }, p: conversa(-1, 1), some: 3.0 },
   { x: 3.6, z: 7.4, h: 1.7, r: { saia: 0.24, listras: 2, jarro: true }, p: leva(0), some: 4.0 },
   { x: -6.2, z: 9.6, h: 1.1, r: { crianca: true, saia: 0.1, cabelo: 'solto' }, p: parado(2), some: 4.7 },
