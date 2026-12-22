@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { ARCH_TOP, buildDoor, doorFrame, DW, type Kit } from '../kit';
 import { T } from '../../i18n';
 import type { Box, Ctx, Interactable, Rect, Room } from '../types';
+import { corredorServico } from './bibMuseuArte';
 
 export const BIB_ELE_Z = -24.55; // (35,5 no mundo: ELEV da planta)
 const L = 1.2; // a meia largura do corredor
@@ -31,8 +32,14 @@ export function bibElevador(kit: Kit, ctx: Ctx, o: { AX: number; Z0: number; Z1:
   kit.box(len, 0.2, 2 * L + 0.6, kit.slab, cx, HC + 0.1, z, false);
   kit.box(0.24, HC - 2.5, 2 * L, kit.slab, X_POCO + 0.12, 2.5 + (HC - 2.5) / 2, z, false);
   o.boxes.push({ min: V(X_POCO - 0.3, 0, z - L), max: V(X_POCO, HC, z + L) }, { min: V(X_POCO, HC, z - L), max: V(x1, HC + 0.2, z + L) });
-  for (const x of [cx + 1.3, cx - 1.2]) kit.box(0.22, 0.16, 2 * L, kit.slab, x, HC - 0.08, z, false); // (duas costelas no teto)
-  const luz = kit.light(cx, 2.3, z, 0xffb060, 0);
+  // (o dado: a verga da boca do poço, e os dois cantos de pedra por cima do arco da porta, em degrau por dentro da curva)
+  o.boxes.push({ min: V(X_POCO, 2.5, z - L), max: V(X_POCO + 0.24, HC, z + L) });
+  for (const s of [-1, 1])
+    for (const [a, y] of [[0.5, 2.5], [0.6, 2.42], [0.7, 2.32], [0.8, 2.18]]) o.boxes.push({ min: V(x1 - 0.09, y, s < 0 ? z - DW : z + a), max: V(-AX, ARCH_TOP, s < 0 ? z - a : z + DW) });
+  // o escoramento, o lampião (a luz do corredor é a dele), o caixote e os sacos: bibMuseuArte.ts
+  const cargaR: Rect[] = [];
+  const arte = corredorServico(kit, { x0: X_POCO + 0.24, x1, z, L, HC, boxes: o.boxes, rects: cargaR });
+  const luz = kit.light(arte.luz.x, arte.luz.y, arte.luz.z, 0xffa850, 0);
   luz.range = 5;
   // sem a cabine: o escuro do poço e a grade
   const vazio = new THREE.Group();
@@ -76,7 +83,7 @@ export function bibElevador(kit: Kit, ctx: Ctx, o: { AX: number; Z0: number; Z1:
     interactable,
     // no mapa e para o motor: o corredor e o poço
     mapa: [[X_POCO, z - L, -AX, z + L], [X_POCO - 3.5, z - 1.75, X_POCO, z + 1.75]] as Rect[],
-    rects: (): Rect[] => [...door.rects(k > 0.85), [X_POCO - 3.5, z - 1.75, X_POCO, z + 1.75], [X_POCO, z - L - 0.4, x1, z - L], [X_POCO, z + L, x1, z + L + 0.4]],
+    rects: (): Rect[] => [...door.rects(k > 0.85), [X_POCO - 3.5, z - 1.75, X_POCO, z + 1.75], [X_POCO, z - L - 0.4, x1, z - L], [X_POCO, z + L, x1, z + L + 0.4], ...cargaR],
     // (o dado passa pela porta aberta)
     vao: (p: THREE.Vector3, R: number) => k > 0.85 && p.x < 0 && Math.abs(p.z - z) < DW - R && p.y < ARCH_TOP - R,
     update(dt: number) {
@@ -85,8 +92,8 @@ export function bibElevador(kit: Kit, ctx: Ctx, o: { AX: number; Z0: number; Z1:
         k = quer; // (abre enquanto ele ainda está no poço: chega com a porta já aberta)
         door.setOpen(k);
       }
-      luz.intensity = k * 9;
-      void dt;
+      luz.intensity = k * 7;
+      arte.update(k, dt);
     },
   };
 }

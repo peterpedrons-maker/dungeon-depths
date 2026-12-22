@@ -16,12 +16,14 @@ import { argola } from '../argola';
 import { makeEco, type EcoPose } from '../ecos';
 import { makeGemNiche } from '../firegrid';
 import { makeInscription, type Inscription } from '../inscription';
-import { lambert, type Kit } from '../kit';
+import type { Kit } from '../kit';
 import * as R from '../museuNomes';
 import { diary, diaryStore } from '../../story/diary';
 import { HER_PAGES } from '../../story/herpages';
 import { T } from '../../i18n';
+import { Batch } from '../peso';
 import type { Box, Casa, Ctx, Interactable, Rect, Socket } from '../types';
+import * as arte from './bibMuseuArte';
 
 export interface Peca {
   nome: string; // '' = o pedestal vazio da CHAVE
@@ -38,11 +40,12 @@ const VEL = 1.9; // do meio à ponta, por segundo
 const PLINTO = { x: 5.35, z: -4.35 }; // no Átrio, encostado na parede do Museu, ao lado da passagem
 const NICHO_Z = -5.2;
 const CONTA_Z = -8.8; // (a do Museu: do outro lado da tocha da ala)
+const LINHAS = [3.18, 2.75, 2.32]; // as três linhas de uma conta: NOME, COISA, IGUAL
 
 export function museuDeVolta(kit: Kit, ctx: Ctx, o: { pecas: Peca[]; boxes: Box[]; WX: number; Z0: number; cx: number }) {
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
-  const iron = lambert(null, 0x55555e);
-  const fundo = lambert(null, 0x1a1816);
+  const M = arte.matsMuseu(kit);
+  const B = new Batch(); // (tudo o que não se mexe: uma malha por material)
   const interactables: Interactable[] = [];
   const LONGE = V(1e5, 1e5, 1e5);
 
@@ -53,58 +56,34 @@ export function museuDeVolta(kit: Kit, ctx: Ctx, o: { pecas: Peca[]; boxes: Box[
     s: number;
     prato: THREE.Group;
     lapide: THREE.Group | null;
+    estica: ((y: number, teto: number) => void) | null; // os tirantes da lápide, do alto dela à mesa do pedestal
     ins: Inscription | null;
     box: Box;
     k: number; // -1 (o nome desceu) .. 1 (a coisa desceu)
     topo: number;
   }
-  const pratoGeo = new THREE.BoxGeometry(PRATO.w, PRATO.h, PRATO.w);
-  {
-    const uv = pratoGeo.attributes.uv as THREE.BufferAttribute;
-    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 0.53, uv.getY(i) * 0.53);
-  }
-  const hasteGeo = new THREE.CylinderGeometry(0.09, 0.09, 0.3, 8);
   const poePrato = (x: number, z: number, pai: THREE.Object3D) => {
-    const g = new THREE.Group();
+    const { g, p } = arte.prato(kit, M, PRATO.w, PRATO.h);
     g.position.set(x, NIVEL, z);
-    const p = new THREE.Mesh(pratoGeo, kit.slab);
-    p.position.y = -PRATO.h / 2;
-    const h = new THREE.Mesh(hasteGeo, iron);
-    h.position.y = -PRATO.h - 0.15;
-    g.add(p, h);
     pai.add(g);
     kit.surfaces.push(p); // (o Posicionar põe o dado nele)
     return g;
   };
   const lugares: Lugar[] = o.pecas.map((q, i) => {
     const { x, z, s } = q;
-    // o pedestal: a pedra com o vão na frente, onde a lápide do nome corre; dois cravos marcam o meio
-    kit.box(0.6, 0.8, 0.48, kit.slab, x, 0.4, z - s * 0.06);
-    for (const e of [-1, 1]) {
-      kit.box(0.07, 0.8, 0.12, kit.slab, x + e * 0.265, 0.4, z + s * 0.24, false);
-      kit.box(0.045, 0.022, 0.02, iron, x + e * 0.262, LAPIDE.y, z + s * 0.305, false);
-    }
-    kit.box(0.46, 0.08, 0.12, kit.slab, x, 0.04, z + s * 0.24, false);
-    kit.box(0.46, 0.04, 0.12, kit.slab, x, 0.78, z + s * 0.24, false);
-    kit.box(0.46, 0.68, 0.01, fundo, x, 0.42, z + s * 0.184, false);
+    // o pedestal: a pedra com o vão na frente, onde a lápide do nome corre em dois trilhos; dois cravos marcam o meio
+    arte.pedestal(B, M, x, z, s, i);
+    kit.contact(x, z, 1.05);
     const prato = poePrato(x, z, kit.group);
-    const lapide = new THREE.Group();
+    const { g: lapide, estica } = arte.lapide(kit, M, LAPIDE, s, i);
     lapide.position.set(x, LAPIDE.y, z);
-    const pedra = new THREE.Mesh(new THREE.BoxGeometry(LAPIDE.w, LAPIDE.h, 0.05), kit.slab);
-    pedra.position.z = s * 0.272;
-    lapide.add(pedra);
-    for (const e of [-1, 1]) {
-      const c = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.022, 0.012), iron); // (os cravos da lápide: no meio, batem com os da pedra)
-      c.position.set(e * (LAPIDE.w / 2 - 0.012), 0, s * 0.3);
-      lapide.add(c);
-    }
     kit.group.add(lapide);
     const ins = makeInscription(lapide, { words: [q.nome || 'chave'], x: 0, y: 0, z: s * 0.3, nx: 0, nz: s, size: 0.24, age: q.nome ? 0.12 : 0.5, seed: 331 + i, frame: true }, []);
     ins.center.set(x, LAPIDE.y, z + s * 0.305);
     kit.inscriptions.push(ins);
     const box: Box = { min: V(x - 0.3, 0, z - 0.3), max: V(x + 0.3, NIVEL, z + 0.3) };
     o.boxes.push(box);
-    return { x, z, s, prato, lapide, ins, box, k: 0, topo: NIVEL };
+    return { x, z, s, prato, lapide, estica, ins, box, k: 0, topo: NIVEL };
   });
 
   // ══ as coisas: cada peça num grupo que anda com o prato (as malhas de um material só viram uma) ══
@@ -162,13 +141,13 @@ export function museuDeVolta(kit: Kit, ctx: Ctx, o: { pecas: Peca[]; boxes: Box[
     return ins;
   };
   const num = (n: number) => (n >= 6 ? [`n${Math.floor(n / 6)}`] : []).concat(`n${n % 6}`); // (os Contáveis contam de seis em seis)
-  const escura = kit.slab.clone(); // (a tábua escura: a cal dos números, que são só pontos, tem de saltar dela)
-  escura.color.multiplyScalar(0.42);
   const contaTalhada = (pai: THREE.Group, c: R.Conta, z: number, seed: number) => {
-    const tabua = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.42, 1.72), escura);
-    tabua.position.set(o.WX - 0.025, 2.75, z);
-    pai.add(tabua);
-    return (['nome', 'coisa', 'igual'] as const).map((w, i) => talha(pai, [...num(c[w]), w], o.WX - 0.055, 3.18 - i * 0.43, z, -1, 0, 0.31, seed + i));
+    arte.tabuaConta(pai, M, o.WX, z, LINHAS, 0.43);
+    return (['nome', 'coisa', 'igual'] as const).map((w, i) => {
+      const ins = talha(pai, [...num(c[w]), w], o.WX - 0.066, LINHAS[i], z, -1, 0, 0.31, seed + i);
+      arte.alinhaConta(ins, z, 2.2, 0.0, 0.33, 0.39);
+      return ins;
+    });
   };
   const insPeso = [talha(grupoPeso, ['nome', 'igual', 'coisa', 'conf'], o.cx, 2.8, o.Z0 + 0.025, 0, 1, 0.3, 841, true), ...contaTalhada(grupoPeso, R.CONTA_MUSEU, CONTA_Z, 843)];
 
@@ -176,10 +155,8 @@ export function museuDeVolta(kit: Kit, ctx: Ctx, o: { pecas: Peca[]; boxes: Box[
   const pg = HER_PAGES.find((p) => p.id === 'p22');
   let pega = !pg || pg.body.length === 0 || (diaryStore.get().pages ?? []).includes('p22');
   const LV = lugares[R.VAZIO];
-  const folha = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.22, 0.006), lambert(null, 0xd8b880));
-  folha.position.set(LV.x + 0.02, 0.212, LV.z + LV.s * 0.2);
-  folha.rotation.set(0, 0, 0.07);
-  folha.userData.noCollide = true;
+  const papel = arte.folhaNoVao(LV.x + 0.02, 0.155, LV.z + LV.s * 0.205, LV.s);
+  const folha = papel.g;
   kit.group.add(folha);
   interactables.push({
     pos: V(LV.x, 0.7, LV.z + LV.s * 0.45),
@@ -200,16 +177,20 @@ export function museuDeVolta(kit: Kit, ctx: Ctx, o: { pecas: Peca[]; boxes: Box[
   const guarda = (b: Box) => boxesTroca.push({ b, min: b.min.clone(), max: b.max.clone() });
   {
     const { x, z } = PLINTO;
-    for (const [w, h, y] of [[0.6, 0.76, 0.38], [0.7, 0.12, 0.06]] as const) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), kit.slab);
-      m.position.set(x, y, z);
-      grupoTroca.add(m);
+    const P = new Batch();
+    arte.pedestal(P, M, x, z, 1, 8, true); // (o mesmo pedestal, sem vão e sem nome)
+    const n0 = kit.group.children.length;
+    P.flush(kit);
+    kit.contact(x, z, 1.05);
+    for (const c of kit.group.children.slice(n0)) {
+      c.userData.merge = false; // (some com o grupo: não entra nas malhas da sala)
+      grupoTroca.add(c);
     }
     const box: Box = { min: V(x - 0.32, 0, z - 0.32), max: V(x + 0.32, NIVEL, z + 0.32) };
     o.boxes.push(box);
     guarda(box);
     rectsTroca.push([x - 0.35, z - 0.35, x + 0.35, z + 0.35, 1.9]); // (a passarela de cima passa por cima dele)
-    lugares.push({ x, z, s: 1, prato: poePrato(x, z, grupoTroca), lapide: null, ins: null, box, k: 0, topo: NIVEL });
+    lugares.push({ x, z, s: 1, prato: poePrato(x, z, grupoTroca), lapide: null, estica: null, ins: null, box, k: 0, topo: NIVEL });
   }
   const insTroca = contaTalhada(grupoTroca, R.CONTA_NICHO, NICHO_Z, 851);
   const nK = kit.group.children.length;
@@ -241,6 +222,9 @@ export function museuDeVolta(kit: Kit, ctx: Ctx, o: { pecas: Peca[]; boxes: Box[
     },
   });
 
+  for (const m of B.flush(kit)) m.userData.merge = false;
+  const po = arte.poDaFresta(kit.group);
+
   // ══ o estado ══
   let em = [...R.INICIO];
   let comPeso = false;
@@ -266,6 +250,7 @@ export function museuDeVolta(kit: Kit, ctx: Ctx, o: { pecas: Peca[]; boxes: Box[
       if (l.lapide && l.ins) {
         l.lapide.position.y = LAPIDE.y + l.k * LAPIDE.curso;
         l.ins.center.y = l.lapide.position.y;
+        l.estica!(l.lapide.position.y, 0.76);
       }
       if (i !== R.PLINTO || comTroca) l.box.max.y = l.topo;
       const c = em[i] ? coisa[em[i]!] : null;
@@ -318,7 +303,7 @@ export function museuDeVolta(kit: Kit, ctx: Ctx, o: { pecas: Peca[]; boxes: Box[
   kit.group.add(eco.points);
 
   const estado = () => ({ em: [...em] });
-  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__museu = () => ({ em: [...em], conta: R.conta(em, extras()), k: lugares.map((l) => +l.k.toFixed(2)), comPeso, comTroca, aberto, folha: pega, gema: nicho.taken });
+  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__museu = () => ({ em: [...em], conta: R.conta(em, extras()), k: lugares.map((l) => +l.k.toFixed(2)), comPeso, comTroca, aberto, folha: pega, gema: nicho.taken, pos: lugares.map((l) => [l.x, l.topo, l.z, l.s]), nicho: [o.WX, 1.25, NICHO_Z] });
 
   return {
     interactables,
@@ -354,12 +339,15 @@ export function museuDeVolta(kit: Kit, ctx: Ctx, o: { pecas: Peca[]; boxes: Box[
         const quer = comPeso ? R.pende(i, em, e[i] ?? 0) : 0;
         if (l.k === quer) return;
         const antes = l.k;
+        if (pronto && l.lapide && Number.isInteger(antes) && ctx.here()) po.solta(l.x, 0.755, l.z + l.s * 0.27, 0.42);
         l.k = pronto ? l.k + Math.sign(quer - l.k) * Math.min(Math.abs(quer - l.k), dt * VEL) : quer;
         // (o dado parado no prato vai com ele)
         if (ctx.die.state === 'rest' && sobre(i, ctx.die.pos)) ctx.die.pos.y -= (l.k - antes) * PRATO.curso;
         if (pronto && l.k === quer && ctx.here()) ctx.sfx('scaleSettle', undefined, V(l.x, 0.9, l.z));
       });
       pronto = true;
+      if (folha.visible) papel.update(dt, LV.k);
+      po.update(dt);
       arruma();
     },
     // (L3) a recusa: só o Museu volta ao lugar

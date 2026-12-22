@@ -120,3 +120,16 @@ também o LÍQUEN de luz fria (a luz que substitui o céu). A regra de luz do ca
 - **O som:** só o giz dele (`ecoFala`: `bate`, `diz0` a `diz5`, `anel`, `po`). O sumiço não tem som próprio.
 - **Custo:** 2 chamadas de desenho a mais por quadro na praça (281 para 283 na ponte). A janela entra no lote das outras; os ecos de longe continuam um desenho só.
 - **Testes:** `__conta.para = true` segura a cena; `__conta.vai(s)` anda `s` segundos.
+
+## §18 «O Museu dos Nomes» de volta, e o corredor do elevador · a arte (22/12)
+
+`rooms/bibMuseuArte.ts` (só com `?cap4=1`; sem ele a Biblioteca é a publicada, malha por malha). Paleta do capítulo 1.
+- **O pedestal é uma máquina discreta:** base em degraus, dois montantes, dois trilhos de ferro onde a lápide corre, os tirantes que encurtam quando ela sobe, o prato com cinta de latão. O mesmo
+  desenho para os oito. Cada peça sai de **um bloco só** da textura (`deUmBloco`): uma junta no meio de uma peça pequena lia como racha.
+- **O plinto do Átrio** é o mesmo pedestal com a frente fechada: nunca teve nome.
+- **As contas:** três fiadas de pedra escura, uma por linha, com beiral e peitoril. O algarismo ficou 2,2 vezes maior e em coluna; o anel do ZERO tem o miolo aberto e a cal inteira. Lê-se da
+  passagem do Átrio (7 m). **Sem moldura** (é a do CONFIRMADO) e **sem casa em volta do número** (um ponto num quadrado é a palavra COISA).
+- **A lápide que sobe:** solta pó da fresta quando começa a andar (vale para qualquer pedestal); atrás dela a folha, em pé numa soleira do vão, se solta, tomba um pouco para a frente e se aquieta; o papel
+  clareia com a subida. Nenhuma luz nova.
+- **O corredor do elevador:** três quadros de madeira escoram o teto, e a luz é a de um lampião na parede (antes, uma luz sem dono queimava a costela do teto). Um caixote, dois sacos e uma corda do lado
+  de lá; passagem livre de 1,7 m. Nada escrito.
