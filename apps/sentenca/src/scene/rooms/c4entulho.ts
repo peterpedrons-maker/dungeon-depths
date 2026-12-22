@@ -603,7 +603,7 @@ export function buildC4Entulho(ctx: Ctx): Room {
     interactables,
     // (o teto está escorado: a madeira range, rara, sempre no meio delas: não aponta nenhuma; docs/cap4/textos.md)
     ambience: { size: 0.9, raros: [{ som: 'escora', cada: [22, 55], x: 0, y: 3, z: -8, r: 22 }, { som: 'graos', cada: [35, 80] }] },
-    autoAim: { raio: 7 },
+    autoAim: { raio: 7, chega: true }, // (o alcance não conta aqui: tudo se toca do chão; a boca do óleo fica no alto do monte)
     casas: () => casas,
     segurada: () => !!corrida, // (enquanto o fogo corre, a Casa está julgando: a Troca quica)
     trocar(a, b) {

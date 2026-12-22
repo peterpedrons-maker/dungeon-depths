@@ -13735,3 +13735,10 @@ do jogador saíam do lugar). Agora:
   mundo (`story/diary.ts`). Um caderno de antes disso conta como o dos três primeiros capítulos.
   (O capítulo 4 cabe no mesmo retângulo dos três primeiros: hoje a escala não muda. Serve para os próximos.)
 - **Conferido:** na aba de cima, os 21 pontos desenham as seis faces.
+
+## 277. A mira grudada tem de acertar (capítulo 4, 22/12)
+
+- **O defeito:** nas salas da Troca a mira grudava num alvo e o dado não chegava nele (Debaixo do Templo: 18 de 48; a roda da s16, quase nunca). Um puzzle pode ser difícil, a mecânica nunca.
+- **O conserto**, no motor: `Room.autoAim.chega` (a força que falta, só onde o alcance não é parte do puzzle), as outras peças também escondem o alvo, e o voo é simulado
+  antes de sair (`trocaLivre`: o arco alto ou outro ponto da mesma peça quando o caminho bate). Nenhuma solução mudou.
+- **Medido:** Debaixo do Templo 40 de 44, O Pátio Partido 77 de 80; as salas 15, 16 e 17 jogadas até o fim sem erro. A tabela e o que falta medir: `docs/AUTOMIRA_PAINEL.md`, seção 8.

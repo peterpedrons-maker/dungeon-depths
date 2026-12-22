@@ -735,7 +735,22 @@ export function buildC4Nave(ctx: Ctx): Room {
     interactables,
     // (no fim da nave ouve-se a água antes de vê-la: a cachoeira da s5, do outro lado do corredor de 12 m; docs/cap4/planta.md §1)
     ambience: { size: 1.0, fontes: [{ som: 'queda', x: SALA.mundo.saida.x, y: 1.5, z: Z0 - 12, r: 27, v: 0.42, lp: 620 }], raros: [{ som: 'graos', cada: [40, 90] }] },
-    autoAim: { raio: 7 },
+    // (o alcance faz parte da sala: o prato alto e o gancho mais alto, só da galeria; o gancho alto do oeste, só de baixo. O arremesso chega só às casas que
+    // a zona do jogador toca, as `zonas` que o verificador confere; o dado de Peso continua sem subir do chão)
+    autoAim: {
+      raio: 7,
+      chega: (p, face) => {
+        const y = ctx.feetY();
+        const zona = y > 3 ? 'G' : y > 1.9 && ctx.player.pos.z > SALA.zonas.L.rect[1] ? 'L' : 'F';
+        if (face === 2) {
+          // (o dado de Peso: as bandejas que a zona põe, `poe`)
+          const b = SALA.bandejas.find((q) => Math.hypot(q.p[0] - p.x, q.p[2] - p.z) < 0.6 && Math.abs(q.p[1] - p.y) < 1.2);
+          return !!b && (SALA.zonas[zona].poe as string[]).includes(b.id);
+        }
+        const c = casas.find((q) => q.ponto.distanceTo(p) < 0.1);
+        return face === 4 && !!c && (SALA.zonas[zona].toca as string[]).includes(c.id);
+      },
+    },
     casas: () => casas,
     trocar(a, b) {
       const x = em[a] ?? null;

@@ -519,7 +519,7 @@ export function buildC4PatioPartido(ctx: Ctx): Room {
     boxes: [...boxes, portaoBox, lajeBox, ...kit.boxes],
     interactables,
     ambience: { size: 0.85, raros: [{ som: 'graos', cada: [30, 75] }] },
-    autoAim: { raio: 7 },
+    autoAim: { raio: 7, chega: true }, // (o alcance não conta: anda-se até qualquer estela)
     casas: () => casas,
     trocar(a, b) {
       if (a in em && b in em) {

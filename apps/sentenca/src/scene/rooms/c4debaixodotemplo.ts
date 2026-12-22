@@ -247,6 +247,22 @@ export function buildC4DebaixoDoTemplo(ctx: Ctx): Room {
     obj.FD = g;
     maq.add(g);
   }
+  // (a mira pára na pedra: a viga, os tambores e o fardo não eram superfícies, e a mira grudava ATRAVÉS deles numa casa em que o dado não chegava. Só a mira:
+  // o giz continua sem riscar o que muda de lugar)
+  {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(VG.x1 - VG.x0, VG.y1 - VG.y0, VG.larg));
+    m.position.set((VG.x0 + VG.x1) / 2, (VG.y0 + VG.y1) / 2, VG.z);
+    m.visible = false;
+    m.userData.noCollide = m.userData.noPlan = true;
+    maq.add(m);
+    const alvo = (o: THREE.Object3D) => {
+      if (!(o as THREE.Mesh).isMesh) return;
+      o.userData.aimOnly = true;
+      kit.surfaces.push(o as THREE.Mesh);
+    };
+    alvo(m);
+    for (const o of Object.values(obj)) o.traverse(alvo);
+  }
 
   // ══ O ESTADO: o que há em cada casa ══
   const em: Record<string, string | null> = {};
@@ -287,11 +303,11 @@ export function buildC4DebaixoDoTemplo(ctx: Ctx): Room {
       if (c.colar === 'argola') {
         // o gancho: com o fardo, o fardo inteiro; vazio, a argola
         if (t) {
-          poe(0.8, 0.3, VG.y0, 1.0);
+          poe(0.9, 0.1, VG.y0, 1.08); // (um dedo maior que a colisão dele, logo abaixo: o dado batia na pedra e voltava sem tocar)
           obj[t].position.set(x, VG.y0 - 0.13, VG.z);
           caixa[t].min.set(x - 0.82, 0.12, VG.z - 1.0);
           caixa[t].max.set(x + 0.82, VG.y0, VG.z + 1.0);
-        } else poe(0.32, VG.y0 - 0.5, VG.y0, 0.45);
+        } else poe(0.32, VG.y0 - 0.5, VG.y0 + 0.35, VG.larg / 2 + 0.1); // (com a cinta de ferro que abraça a viga: do banco é ela que se vê, e é nela que o dado bate)
       } else if (t) {
         const r = raioDe(t);
         poe(r + 0.06, y, y + HT, r + 0.06);
@@ -431,7 +447,7 @@ export function buildC4DebaixoDoTemplo(ctx: Ctx): Room {
     sockets,
     interactables: [],
     ambience: { size: 0.8, raros: [{ som: 'estalo', cada: [35, 80] }, { som: 'furo', cada: [20, 45], x: FX, z: FZ, r: 9 }] },
-    autoAim: { raio: 8 },
+    autoAim: { raio: 8, chega: true }, // (tudo se alcança do banco: docs/cap4/puzzles.md §13; o que barra é a pedra, nunca a distância)
     casas: () => casas,
     trocar(a, b) {
       const x = em[a] ?? null;
@@ -459,8 +475,9 @@ export function buildC4DebaixoDoTemplo(ctx: Ctx): Room {
       else if (p.x > X1 - Rd) bb('x', X1 - Rd, -1);
       if (p.z < Z0 + Rd) bb('z', Z0 + Rd, 1);
       else if (p.z > Z1 - Rd) bb('z', Z1 - Rd, -1);
-      // (o dorso da viga, fora dos colares, e o alto de um tambor não seguram o dado: ele escorrega para o lado. Em cima da viga, só nos colares)
-      if (Math.abs(p.z - VG.z) < VG.larg / 2 + Rd && p.x > VG.x0 - Rd && p.x < VG.x1 + Rd && p.y > YT && !(p.y < YT + 0.7 && ALTO.some((c) => !em[c.id] && Math.abs(p.x - c.p[0]) < 0.44))) {
+      // (o dorso da viga, fora dos colares, e o alto de um tambor não seguram o dado: ele escorrega para o lado. Em cima da viga, só nos colares.
+      // O dado da Troca ainda no arremesso passa: a regra o jogava para fora antes de ele tocar a pedra a que ia)
+      if (!(ctx.die.face === 4 && vel.lengthSq() > 1) && Math.abs(p.z - VG.z) < VG.larg / 2 + Rd && p.x > VG.x0 - Rd && p.x < VG.x1 + Rd && p.y > YT && !(p.y < YT + 0.7 && ALTO.some((c) => !em[c.id] && Math.abs(p.x - c.p[0]) < 0.44))) {
         const naViga = p.y < YT + Rd + 0.12;
         const noTambor = p.y > YT + HT && p.y < YT + HT + Rd + 0.12 && ALTO.some((c) => em[c.id] && Math.abs(p.x - c.p[0]) < 0.5);
         if (naViga || noTambor) vel.z = (p.z >= VG.z ? 1 : -1) * Math.max(1.3, Math.abs(vel.z));
@@ -472,6 +489,14 @@ export function buildC4DebaixoDoTemplo(ctx: Ctx): Room {
     holdsDie: () => ctx.die.state === 'rest' && ctx.die.face === 2 && !!bercoDe(ctx.die.pos),
     update(dt, t) {
       kit.tick(dt, t);
+      // (o gancho vazio: do chão, mira-se a argola; do banco, a cinta na face da viga)
+      const alto = ctx.feetY() > 1.2;
+      for (const c of casas)
+        if (c.colar === 'argola' && !em[c.id]) {
+          const x = (c.caixa![0] + c.caixa![3]) / 2;
+          if (alto) c.ponto.set(x, VG.y0 + 0.2, VG.z + (ctx.player.pos.z > VG.z ? 1 : -1) * (VG.larg / 2 + 0.06));
+          else c.ponto.set(x, VG.y0 - 0.25, VG.z);
+        }
       if (solved) {
         if (ferroK < 1) {
           ferroK = Math.min(1, ferroK + dt / 0.35);

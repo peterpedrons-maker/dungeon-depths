@@ -1522,7 +1522,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     }
   };
   // a velocidade de lançamento (rapidez `speed`, gravidade `g`) para o dado sair de `a` e passar por `b` (arco baixo); null = não alcança
-  const arcTo = (a: THREE.Vector3, b: THREE.Vector3, speed: number, g: number): THREE.Vector3 | null => {
+  const arcTo = (a: THREE.Vector3, b: THREE.Vector3, speed: number, g: number, alto = false): THREE.Vector3 | null => {
     const dx = b.x - a.x;
     const dz = b.z - a.z;
     const dy = b.y - a.y;
@@ -1531,7 +1531,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     const v2 = speed * speed;
     const disc = v2 * v2 - g * (g * X * X + 2 * dy * v2);
     if (disc < 0) return null;
-    const th = Math.atan((v2 - Math.sqrt(disc)) / (g * X));
+    const th = Math.atan((v2 + (alto ? 1 : -1) * Math.sqrt(disc)) / (g * X)); // (`alto`: o arco por cima, com a mesma força)
     const h = speed * Math.cos(th);
     return new THREE.Vector3((dx / X) * h, speed * Math.sin(th), (dz / X) * h);
   };

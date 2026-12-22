@@ -702,7 +702,7 @@ export function buildC4PorCimaDasCasas(ctx: Ctx): Room {
       fontes: [{ som: 'canal', x: LC.x, y: -4, z: LC.z, r: 15, v: 0.6, lp: 1100 }],
       raros: [{ som: 'escrita', cada: [12, 30], x: LC.x, y: -3, z: LC.z, r: 18, v: 0.8 }],
     },
-    autoAim: { raio: 6.5 },
+    autoAim: { raio: 6.5, chega: true }, // (o alcance não conta: anda-se até embaixo de qualquer tábua; os ganchos ficam a 3 m)
     casas: () => casas,
     trocar(a, b) {
       const x = em[a] ?? null;

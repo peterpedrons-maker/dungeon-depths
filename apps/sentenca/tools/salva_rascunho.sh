@@ -17,7 +17,7 @@ uma() (
   done
   git diff --cached --name-only | grep -v '/rascunho/' | while read -r f; do [ -f "$f" ] && mkdir -p "$N/arquivos/$(dirname "$f")" && cp "$f" "$N/arquivos/$f"; done
   if [ -n "${PASTA_EXTRA:-}" ]; then
-    (cd "$PASTA_EXTRA" && find . -type f \( -name '*.mjs' -o -name '*.py' -o -name '*.sh' -o -name '*.md' -o -name '*.ts' -o -name '*.glb' \) -size -2000k -not -path '*/node_modules/*' -not -path './recuperado/*' -not -path '*/venv/*' -not -path '*/site-packages/*' -print0 | while IFS= read -r -d '' f; do mkdir -p "$N/extra/$(dirname "$f")"; cp "$f" "$N/extra/$f"; done)
+    (cd "$PASTA_EXTRA" && find . -type f \( -name '*.mjs' -o -name '*.py' -o -name '*.sh' -o -name '*.md' -o -name '*.ts' -o -name '*.glb' \) -size -2000k -not -path '*/node_modules/*' -not -path './recuperado/*' -not -path '*/venv/*' -not -path '*/dist/*' -not -path './pub/*' -not -path '*/site-packages/*' -print0 | while IFS= read -r -d '' f; do mkdir -p "$N/extra/$(dirname "$f")"; cp "$f" "$N/extra/$f"; done)
   fi
   git log -1 --format='base: %h, sem contar rascunho/' -- . ':!apps/sentenca/rascunho' > "$N/BASE.txt"; [ -f "$N/fora.txt" ] && cat "$N/fora.txt" >> "$N/BASE.txt" && rm "$N/fora.txt"
   # nada de dado pessoal nem de chave secreta: o repositório é público

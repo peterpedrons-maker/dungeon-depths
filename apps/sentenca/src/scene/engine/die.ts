@@ -15,7 +15,7 @@ import type { Connector } from '../connector';
 import type { Tool } from './api';
 import { PAINEL, type PainelApi } from './painel';
 import { ecoAoRecolher } from './eco';
-import { trocaMira } from './troca';
+import { trocaLivre, trocaMira, trocaPontos } from './troca';
 import { rumble } from '../../input/gamepad';
 import { dieFaceHud, faceKindOf } from '../../story/dieface';
 
@@ -205,7 +205,7 @@ export interface DieThrowCtx {
   animT: number;
   readonly animTo: THREE.Vector3;
   readonly applyFace: (n: number) => void;
-  readonly arcTo: (a: THREE.Vector3, b: THREE.Vector3, speed: number, g: number) => THREE.Vector3 | null;
+  readonly arcTo: (a: THREE.Vector3, b: THREE.Vector3, speed: number, g: number, alto?: boolean) => THREE.Vector3 | null;
   readonly busy: () => boolean;
   readonly camera: THREE.PerspectiveCamera;
   readonly caption: (title: Text, sub: Text, color: string, kind?: 'room' | 'recusa') => void | undefined;
@@ -294,11 +294,38 @@ export function createDieThrow(cx: DieThrowCtx) {
       if (v) dieV.copy(v);
     } else if (mag) {
       // (§184, ?painel=1) AUTO-MIRA: a mira grudou num alvo de perto; o arremesso vai até ele (o arco calculado, como na mira de Fogo)
-      const v = cx.arcTo(dieP, toL(cx.dieRoom, tmpV.copy(mag)), ph.speed, ph.g);
+      toL(cx.dieRoom, tmpV.copy(mag));
+      const antiga = import.meta.env.DEV && (globalThis as Record<string, unknown>).__miraAntiga; // (testes: medir como era)
+      const am = rooms[cx.dieRoom].autoAim;
+      const chega = !antiga && am && (typeof am.chega === 'function' ? am.chega(tmpV, cx.face) : am.chega);
+      // (`Room.autoAim.chega`) se a força da face não alcança: a menor que alcança, com 3% de folga
+      const dy = tmpV.y - dieP.y;
+      const vMin = 1.03 * Math.sqrt(ph.g * (dy + Math.hypot(tmpV.x - dieP.x, dy, tmpV.z - dieP.z)));
+      let v = cx.arcTo(dieP, tmpV, ph.speed, ph.g) ?? (chega ? cx.arcTo(dieP, tmpV, vMin, ph.g) : null);
+      // (docs/cap4/puzzles.md §M.6, caso 9) a Troca: com a mira grudada numa casa, o voo é para ela (engine/troca.ts). Se o arco baixo bate em alguma coisa
+      // no caminho, vai o alto (a mesma força, por cima) ou, onde o alcance não conta, o mais curto dos que passam
+      if (cx.face === 4) {
+        trocaMira(cx.dieRoom, mag);
+        if (v && !antiga && !trocaLivre(cx.dieRoom, dieP, v, ph.g, 0.04)) {
+          // (o meio dela primeiro; se nenhum passa, outro ponto da mesma casa. Com 4 cm de folga; se nenhum tem, sem folga)
+          let livre: THREE.Vector3 | null = null;
+          for (const folga of [0.04, 0])
+            for (const p of livre ? [] : [tmpV, ...trocaPontos(cx.dieRoom, dieP)]) {
+              const dy2 = p.y - dieP.y;
+              const vm = 1.03 * Math.sqrt(ph.g * (dy2 + Math.hypot(p.x - dieP.x, dy2, p.z - dieP.z)));
+              for (const f of chega ? [ph.speed, vm, vm * 1.12, vm * 1.3] : [ph.speed])
+                for (const alto of livre ? [] : [false, true]) {
+                  const q = cx.arcTo(dieP, p, f, ph.g, alto);
+                  if (!livre && q && trocaLivre(cx.dieRoom, dieP, q, ph.g, folga)) livre = q;
+                }
+              if (livre) break;
+            }
+          v = livre ?? v;
+        }
+      }
       if (v) dieV.copy(v);
     }
-    // (docs/cap4/puzzles.md §M.6, caso 9) a Troca: com a mira grudada numa casa, o voo é para ela (engine/troca.ts)
-    if (cx.face === 4) trocaMira(cx.dieRoom, mag);
+    if (cx.face === 4 && !mag) trocaMira(cx.dieRoom, null);
     dieW.set((Math.random() - 0.5) * 14, (Math.random() - 0.5) * 14, (Math.random() - 0.5) * 14);
     toW(cx.dieRoom, dieP, worldDie.position);
     worldModel.scale.setScalar(0.42);

@@ -942,7 +942,7 @@ export function buildC4ObraParada(ctx: Ctx): Room {
     interactables,
     ambience: { size: 0.85, drips: [{ x: -6.5, y: 0, z: -19.5 }], raros: [{ som: 'graos', cada: [40, 90] }] },
     // (a auto-mira de longe: o arremesso da Troca alcança longe, e as casas são alvos grandes; o `raio` do motor, 3,2 m, é o do posicionar)
-    autoAim: { raio: 6.5 },
+    autoAim: { raio: 6.5, chega: true }, // (o que separa o pátio do átrio é a rocha, nunca o alcance: o verificador confere; o gancho da porta fica a 4,4 m)
     casas: () => casas,
     trocar(a, b) {
       const x = em[a] ?? null;

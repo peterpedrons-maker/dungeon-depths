@@ -523,7 +523,7 @@ export function buildC4QuatroLinhas(ctx: Ctx): Room {
     interactables,
     // (no alto, a porta dá na rua do canal: a água se ouve atrás dela)
     ambience: { size: 0.95, fontes: [{ som: 'canal', x: X1 + 8, y: 1, z: SALA.mundo.saida.z, r: 17, v: 0.5, lp: 650 }], raros: [{ som: 'graos', cada: [45, 100] }] },
-    autoAim: { raio: 6 },
+    autoAim: { raio: 7, chega: true }, // (de frente para a porta, os dois braseiros ficam a 6,1 m)
     casas: () => casas,
     trocar(a, b) {
       if (a[0] === 'F') {

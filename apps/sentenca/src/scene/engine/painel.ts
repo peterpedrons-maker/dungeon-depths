@@ -112,6 +112,7 @@ export function createPainel(cx: PainelCtx) {
     face: number; // 2 = Peso, 3 = Fogo
     own: THREE.Object3D[]; // o próprio objeto do alvo (só ele pode estar "na frente" do ponto: a borda da cesta, a laje da placa)
     sock: boolean; // encaixe: o posicionar assenta nele
+    outros?: THREE.Object3D[]; // (a Troca) o que está nas OUTRAS casas da sala: também esconde (essas peças andam, e nem sempre são superfícies)
   }
   const eye = V();
   const look = V();
@@ -126,9 +127,11 @@ export function createPainel(cx: PainelCtx) {
   };
   // a linha do olho até o ponto livre de ponta a ponta: qualquer coisa na frente esconde o alvo (a lona da C8, as barras da janela da s1, o
   // peitoril do vão do Contrapeso), menos o próprio objeto dele
-  const visible = (p: THREE.Vector3, d: number, own: THREE.Object3D[]) => {
+  const visible = (p: THREE.Vector3, d: number, own: THREE.Object3D[], outros?: THREE.Object3D[]) => {
     cx.ray.set(eye, tv.copy(p).sub(eye).normalize());
     cx.ray.far = d;
+    if (outros && !(import.meta.env.DEV && (globalThis as Record<string, unknown>).__miraAntiga))
+      for (const h of cx.ray.intersectObjects(outros, true)) if (h.distance < d - 0.02 && (h.object as THREE.Mesh).isMesh && h.object.visible && !isOwn(h.object, own)) return false;
     for (const h of cx.ray.intersectObjects(cx.nearSurfaces(), false)) {
       if (h.distance > d - 0.02) break;
       if (!isOwn(h.object, own)) return false;
@@ -160,7 +163,11 @@ export function createPainel(cx: PainelCtx) {
     if (face === 3) for (const p of r.alvos?.() ?? []) out.push({ p, face, own: [], sock: false });
     // (docs/cap4/puzzles.md §M.7) A TROCA: com a face 4 na mão, as casas da sala (todas as que têm forma, inclusive as `nunca`) são alvos; o
     // posicionar leva o dado ao meio da casa (o encaixe: o ponto da mira menos o raio do dado; o toque acontece lá: engine/troca.ts)
-    if (face === 4) for (const c of trocaAlvos(ri)) out.push({ p: c.ponto.clone(), face, own: c.corpo?.() ?? [], sock: true });
+    if (face === 4) {
+      const cs = trocaAlvos(ri).map((c) => ({ c, own: c.corpo?.() ?? [] }));
+      const outros = cs.flatMap((x) => x.own);
+      for (const { c, own } of cs) out.push({ p: c.ponto.clone(), face, own, sock: true, outros });
+    }
   };
   const pts: Alvo[] = [];
   const raw = new THREE.Vector2();
@@ -200,7 +207,7 @@ export function createPainel(cx: PainelCtx) {
       const lim = magnetOn && tw.distanceTo(magnet) < 0.05 ? ang * AUTOMIRA.solta : ang;
       if (a > lim || a >= ba) continue;
       if (h0 && h0.distance < d - 0.05 && !isOwn(h0.object, pts[i].own)) continue; // (a mira exata ganha)
-      if (!visible(tw, d, pts[i].own)) continue;
+      if (!visible(tw, d, pts[i].own, pts[i].outros)) continue;
       ba = a;
       best = i;
     }

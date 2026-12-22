@@ -279,8 +279,9 @@ export function trocaVoo(): boolean {
       continue;
     }
     // (nasceu dentro dela, no arremesso: só conta se o dado vai PARA ela, a menos de ~35° do meio dela: quem arremessa na pedra que está na
-    // frente dele a toca; quem passa rente a um berço arremessando para outro lado, não)
-    if (primeiro && cx.dieThrown && cx.dieV.dot(nq.subVectors(c.ponto, cx.dieP)) < 0.82 * cx.dieV.length() * nq.length()) {
+    // frente dele a toca; quem passa rente a um berço arremessando para outro lado, não. Com a mira grudada nela, vai sempre para ela: a um braço
+    // da pedra o dado já nasce encostado, e a colisão o devolvia antes deste teste)
+    if (primeiro && cx.dieThrown && c.id !== fixa && cx.dieV.dot(nq.subVectors(c.ponto, cx.dieP)) < 0.82 * cx.dieV.length() * nq.length()) {
       nasceu!.add(c.id);
       continue;
     }
@@ -316,6 +317,49 @@ export function trocaMira(ri: number, mag: THREE.Vector3 | null) {
   fixa = null;
   if (!cx || !mag || !cx.rooms[ri]?.troca) return;
   for (const c of casasDe(ri)) if (cx.toW(ri, mw.copy(c.ponto)).distanceTo(mag) < 0.05) fixa = c.id;
+}
+
+// (die.ts, logo depois do `trocaMira`) O CAMINHO: com o voo `v` (local) saindo de `p0`, o dado entra na casa em que a mira grudou antes de bater em
+// alguma coisa? (a mira é um raio fino; o dado tem 0,22 m: o arco baixo raspava na quina de uma coluna, na borda de um banco, na coisa do lado)
+const cp = new THREE.Vector3();
+// `folga` = quanto o dado tem de passar longe de tudo (m)
+export function trocaLivre(ri: number, p0: THREE.Vector3, v: THREE.Vector3, g: number, folga: number): boolean {
+  if (!cx || fixa === null) return true;
+  const c = casasDe(ri).find((x) => x.id === fixa);
+  if (!c) return true;
+  const room = cx.rooms[ri];
+  const r0 = cx.R * 0.96;
+  const r2 = (k: number) => (r0 + folga * Math.min(1, k / 12)) ** 2; // (cresce nos primeiros passos: na mão ele pode já estar rente a uma pedra)
+  // (só o que está no corredor do voo, visto de cima; as peças fora do jogo ficam guardadas lá embaixo)
+  const m = meio(c) + 1;
+  const [ax, bx, az, bz] = [Math.min(p0.x, c.ponto.x) - m, Math.max(p0.x, c.ponto.x) + m, Math.min(p0.z, c.ponto.z) - m, Math.max(p0.z, c.ponto.z) + m];
+  const perto = room.boxes.filter((b) => b.max.y > -40 && b.max.x > ax && b.min.x < bx && b.max.z > az && b.min.z < bz);
+  const dt = 1 / 120; // (o passo da física, frame.ts)
+  cp.copy(p0);
+  let vy = v.y;
+  for (let k = 0; k < 400; k++) {
+    vy -= g * dt;
+    cp.x += v.x * dt;
+    cp.y += vy * dt;
+    cp.z += v.z * dt;
+    if (dentro(c, cp, cx.R) >= 0) return true;
+    if (cp.y < room.dieFloor(cp.x, cp.z) + cx.R * 0.9) return false;
+    if (cp.x < ax || cp.x > bx || cp.z < az || cp.z > bz) return false; // (passou dela)
+    for (const b of perto) if ((cp.x - Math.max(b.min.x, Math.min(b.max.x, cp.x))) ** 2 + (cp.y - Math.max(b.min.y, Math.min(b.max.y, cp.y))) ** 2 + (cp.z - Math.max(b.min.z, Math.min(b.max.z, cp.z))) ** 2 < r2(k)) return false;
+  }
+  return false;
+}
+
+// (die.ts) quando nenhum arco para o MEIO da casa passa: outros pontos da mesma casa (mais embaixo, mais em cima, a face do lado de quem arremessa).
+// O meio de um tambor embaixo da viga fica atrás da quina dela; o pé dele, não
+export function trocaPontos(ri: number, p0: THREE.Vector3): THREE.Vector3[] {
+  const c = cx && fixa !== null ? casasDe(ri).find((x) => x.id === fixa) : undefined;
+  if (!c?.caixa) return [];
+  const [x0, y0, z0, x1, y1, z1] = c.caixa;
+  const out: THREE.Vector3[] = [];
+  for (const [x, z] of [[(x0 + x1) / 2, (z0 + z1) / 2], [Math.max(x0, Math.min(x1, p0.x)), Math.max(z0, Math.min(z1, p0.z))]])
+    for (const k of [0.25, 0.8, 0.5, 0.05, 0.95]) out.push(new THREE.Vector3(x, y0 + (y1 - y0) * k, z));
+  return out;
 }
 
 // (a ajuda de mira, como a do Fogo: um arremesso da face 4 que passa a ~0,5 m (0,75 m no celular) de um alvo pequeno (um gancho) se curva até ele)

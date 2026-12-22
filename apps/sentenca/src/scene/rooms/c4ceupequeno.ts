@@ -267,6 +267,12 @@ export function buildC4CeuPequeno(ctx: Ctx): Room {
   }
   const pratoBox: Box = { min: V(0, 0, 0), max: V(0, 0, 0) };
   const sockPrato: Socket = { x: TX, y: TY, z: TZ, r: 0.42, face: 2 };
+  // (mirar em qualquer parte do prato é mirar nele: a mira o atravessava, e o «posicionar» de perto dizia «longe demais»)
+  for (const q of prato.children) {
+    if ((q as THREE.Mesh).material !== M.stone) continue; // (as hastes, não: tapariam a corda, atrás delas)
+    q.userData.socket = sockPrato;
+    kit.surfaces.push(q);
+  }
   let pratoY = TY;
   // (o cabo do prato: do anel dele até a polia; estica e encolhe com ele)
   const caboP = new THREE.Mesh(new THREE.BoxGeometry(0.035, 1, 0.035).translate(0, -0.5, 0), M.iron);
@@ -514,7 +520,7 @@ export function buildC4CeuPequeno(ctx: Ctx): Room {
     sockets: [sockPrato, sockCorda, ...Object.values(sockRoda)],
     interactables: [],
     ambience: { size: 0.85, fontes: [{ som: 'brilho', x: 1.2, y: H - 1, z: -24.0, r: 13, v: 0.6 }], raros: [{ som: 'furo', cada: [20, 45], x: FX, z: FZ, r: 15 }] },
-    autoAim: { raio: 8 },
+    autoAim: { raio: 8, ang: 9, chega: true }, // (a roda mais alta fica a 4,5 m)
     casas: () => casas,
     trocar(a, b) {
       const x = em[a] ?? null;
@@ -538,6 +544,11 @@ export function buildC4CeuPequeno(ctx: Ctx): Room {
       else if (p.x > X1 - Rd) bb('x', X1 - Rd, -1);
       if (p.z < Z0 + Rd) bb('z', Z0 + Rd, 1);
       else if (p.z > Z1 - Rd) bb('z', Z1 - Rd, -1);
+      // (o Peso que cai no prato assenta: vinha de longe e escorregava para fora)
+      if (ctx.die.face === 2 && pratoY < TY + 0.05 && Math.max(Math.abs(p.x - TX), Math.abs(p.z - TZ)) < SALA.prato.larg / 2 && p.y > pratoY && p.y < pratoY + Rd + 0.12) {
+        vel.x *= 0.8;
+        vel.z *= 0.8;
+      }
     },
     groundY: (x, z) => groundY(x, z),
     dieFloor: (x, z) => groundY(x, z),

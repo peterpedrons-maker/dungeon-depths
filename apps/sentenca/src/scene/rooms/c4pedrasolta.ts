@@ -733,7 +733,7 @@ export function buildC4PedraSolta(ctx: Ctx): Room {
     boxes: [...boxes, ...Object.values(caixaDe), caixaL, ...kit.boxes],
     ambience: { size: 0.8, drips: [{ x: 6.2, y: 0, z: -6.4 }, { x: -4.0, y: 0, z: -16.5 }], raros: [{ som: 'graos', cada: [35, 80] }] },
     // (a auto-mira de longe: o arremesso da Troca alcança longe, e as casas são alvos grandes; o `raio` do motor, 3,2 m, é o do posicionar)
-    autoAim: { raio: 6.5 },
+    autoAim: { raio: 6.5, chega: true }, // (o que não se toca daqui é a rocha que esconde, nunca o alcance: o verificador confere; os ganchos das lanternas ficam a 4,4 m)
     casas: () => casas,
     trocar(a, b) {
       // (o ensino: só entre os dois ganchos de argola; o colar não deixa uma casa dele trocar com uma do bloco SALA)

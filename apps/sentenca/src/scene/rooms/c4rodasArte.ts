@@ -257,7 +257,8 @@ export function arteRodas(o: ArteRodas) {
     const c = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.018, 5, 12).rotateY(Math.PI / 2).translate(XR - 0.37, y - 0.09, z), M.iron);
     B.add(c);
     B.stone(0.07, 0.17, 0.16, M.iron, XR - 0.37, y - 0.22, z);
-    boxes.push({ min: V(XR - 0.41, y - 0.7, z - 0.65), max: V(X1, y + 0.7, z + 0.65) });
+    // (justa: a barra com o cadeado, e as mandíbulas; uma caixa só tapava a roda de baixo, e o dado que ia para ela batia no vão)
+    boxes.push({ min: V(XR - 0.41, y - 0.32, z - 0.65), max: V(X1, y + 0.12, z + 0.65) }, { min: V(XR - 0.3, y - 0.7, z - 0.27), max: V(X1, y + 0.7, z + 0.27) });
   }
 
   // ══ 3 · A PAREDE OESTE: as janelas tapadas (a sala não tem nenhuma; já teve onde pôr) ══
