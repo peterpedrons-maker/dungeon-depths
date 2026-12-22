@@ -5,7 +5,10 @@
 //   · o pano através do chão, do banco, das pernas (que não são desenhadas, mas existem por baixo), do dado na mão e da chave no colo;
 //   · quanto o pano estica, quanto ele ferve com ele parado, e se a barra anda igual nas três taxas.
 // Conta as ARESTAS de uma peça que furam os triângulos da outra, e o quanto passam do outro lado. Conta como falha o que passa de `VISIVEL` (3 mm: menos de meio pixel de perto).
-// Uso: node tools/verify_escrivao_pano.mjs [--cena=virar] [--fps=60] [--detalhe]
+// E falha também se uma perna sai de dentro da saia (de pé), ou se o pano TREME com ele parado (mais de 60 mm/s em algum ponto: o olho pega).
+// Uso: node tools/verify_escrivao_pano.mjs [--tudo] [--cena=virar] [--fps=30,60] [--detalhe]
+//   sem nada: todas as cenas a 60 quadros (é o que o `npm run verificar` roda); --tudo: a 30, 60 e 144, e compara as três (uns 5 minutos;
+//   rode ao mexer no pano, no corpo ou nas poses).
 import { rolldown } from 'rolldown';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -66,6 +69,8 @@ export const CENAS = {
   virar180: { dur: 6, f: (S, t, dt) => { if (t > 0.6 && t < 3.2) vira(S, dt, Math.PI - 0.01, 5); if (t >= 3.2) vira(S, dt, 0, 5); } },
   vira_de_uma_vez: { dur: 4, f: (S, t) => { S.yaw = Math.min(1, Math.max(0, t - 0.6) / 0.8) * Math.PI * 0.5; if (t > 0.6 && t < 1.4) S.pose.walk = 0.3; } }, // (A Balança que Fala)
   sentar: { dur: 9, f: (S, t) => { S.sentada = true; const u = t < 5.5 ? (t - 0.6) / 1.5 : 1 - (t - 5.5) / 1.4; senta(S, u); const h = suave(u); S.pose.hold = S.pose.rest = h; S.pose.holdAt = [-0.17, 1.12, 0.4]; S.pose.restAt = [0.17, 1.12, 0.4]; S.pose.headYaw = 0.5 * Math.sin(t); } },
+  // (a s12 inteira: senta, levanta e sai andando; a perna que atravessava a saia ao levantar deixava a barra presa entre as duas)
+  levantar_e_andar: { dur: 8.5, f: (S, t, dt) => { const w = t < 3 ? (t - 0.6) / 1.5 : 1 - (t - 3) / 1.4; if (t < 4.6) { S.sentada = true; senta(S, Math.max(0, w)); const h = suave(w); S.pose.hold = S.pose.rest = h; S.pose.holdAt = [-0.17, 1.12, 0.4]; S.pose.restAt = [0.17, 1.12, 0.4]; } else { S.y = 0; if (t > 4.8) anda(S, dt, t < 6.4 ? 0 : 2, t < 6.4 ? 1.6 : 2.2, 0.85); } } },
   sentado_dado: { dur: 13, dado: (t) => t > 4 && t < 10.2, f: (S, t, dt) => {
     S.sentada = true; senta(S, (t - 0.4) / 1.5); S.pose.hold = S.pose.rest = suave((t - 0.4) / 1.5);
     let H = [-0.17, 1.12, 0.4], L = [0.17, 1.12, 0.4], r = 4;
@@ -218,7 +223,7 @@ export async function mede(m, { raiz, cenas = Object.keys(CENAS), fps = [30, 60,
       // o comprimento das arestas do pano em repouso (o quanto estica)
       const panos = ['tunica', 'casaco', 'estolaF', 'estolaC', 'capa', 'mangaE', 'mangaD'].filter((k) => am[k]);
       const ref = {}; for (const k of panos) ref[k] = am[k].e.map(([a, b]) => esc * Math.hypot(Z[a * 3] - Z[b * 3], Z[a * 3 + 1] - Z[b * 3 + 1], Z[a * 3 + 2] - Z[b * 3 + 2]));
-      const r = { pares: {}, chao: [0, 0], banco: [0, 0], dado: [0, 0], amostras: 0, estica: 0, fervura: 0 };
+      const r = { pares: {}, chao: [0, 0], banco: [0, 0], dado: [0, 0], amostras: 0, estica: 0, fervura: 0, perna: 0 };
       const conta = (k, d) => { if (d > VISIVEL) { const q = (r.pares[k] ??= [0, 0, 0]); q[0]++; if (d > q[1]) (q[1] = d), (q[2] = +t.toFixed(2)); } };
       let t = 0, prox = 0.1; const est = []; const tr = []; let antX = null;
       // (a conta começa em 0,1 s: nos primeiros quadros ele ainda está nascendo, e ninguém o vê)
@@ -242,6 +247,9 @@ export async function mede(m, { raiz, cenas = Object.keys(CENAS), fps = [30, 60,
           const K = geo.attributes._camada?.array, m0 = sc.maoLivre?.() ?? 1;
           for (const cam of CAMS) { if (cena.muro && cam[1] < 1) continue; r.telas = (r.telas ?? 0) + 1; r.pontos = (r.pontos ?? 0) + olha(PT, X, S.x, S.pose.sit > 0.3 ? S.y * S.pose.sit : S.y, S.z, esc, cam, K, m0, (k, d) => { const q = ((r.erros ??= {})[k] ??= [0, 0, 0]); q[0]++; if (d > q[1]) (q[1] = d), (q[2] = +t.toFixed(2)); }); }
         }
+        // a perna dentro da saia: de pé, o meio de cada canela fica dentro da volta do pano na altura dela
+        if (!(S.pose.sit > 0)) { const pn = sc.tecido(), A = pn.folhas[0]; for (const o of pn.canela) { const c = [0, 1, 2].map((q) => (o.aN[q] + o.bN[q]) / 2); let l = 1, m = 9; for (let j = 1; j < A.M; j++) { let y = 0; for (let i = 0; i < A.N; i++) y += A.x[(j * A.N + i) * 3 + 1] / A.N; if (Math.abs(y - c[1]) < m) (m = Math.abs(y - c[1])), (l = j); }
+          let g = 0; for (let i = 0; i < A.N; i++) { const p = (l * A.N + i) * 3, q = (l * A.N + ((i + 1) % A.N)) * 3; const a = Math.atan2(A.x[p] - c[0], A.x[p + 2] - c[2]), b = Math.atan2(A.x[q] - c[0], A.x[q + 2] - c[2]); g += Math.atan2(Math.sin(b - a), Math.cos(b - a)); } if (Math.abs(g) < 3) r.perna++; } }
         for (const k of panos) {
           for (const a of am[k].v) {
             const y = X[a * 3 + 1]; if (y < cy - VISIVEL) { r.chao[0]++; (r.quem ??= {})['chão '+k]=((r.quem['chão '+k])??0)+1; r.chao[1] = Math.max(r.chao[1], cy - y); }
@@ -264,31 +272,31 @@ export async function mede(m, { raiz, cenas = Object.keys(CENAS), fps = [30, 60,
   return R;
 }
 export function tabela(R, detalhe = 6) {
-  const T = { errados: 0, pontos: 0, fundo: 0, onde: '', cruza: 0, cruzaFundo: 0, pedra: 0 }; const linhas = [];
+  const T = { errados: 0, pontos: 0, fundo: 0, onde: '', cruza: 0, cruzaFundo: 0, pedra: 0, ferve: 0, perna: 0 }; const linhas = [];
   for (const [c, F] of Object.entries(R)) {
     const e = {}; let est = [0, 0, 0], dif = 0, ferv = 0, pt = 0, cr = 0, cf = 0, pd = 0, pf = 0; const par = {};
     for (const [f, r] of Object.entries(F)) {
       pt += r.pontos ?? 0; for (const [k, v] of Object.entries(r.erros ?? {})) { const q = (e[k] ??= [0, 0, 0, 0]); q[0] += v[0]; if (v[1] > q[1]) (q[1] = v[1]), (q[2] = v[2]), (q[3] = f); }
       for (const [k, v] of Object.entries(r.pares)) { const q = (par[k] ??= [0, 0, 0, 0]); cr += v[0]; q[0] += v[0]; if (v[1] > q[1]) (q[1] = v[1]), (q[2] = v[2]), (q[3] = f); cf = Math.max(cf, v[1]); }
-      est = est.map((v, i) => Math.max(v, r.estica[i])); dif = Math.max(dif, r.difere60 ?? 0); ferv = Math.max(ferv, r.fervura);
+      est = est.map((v, i) => Math.max(v, r.estica[i])); dif = Math.max(dif, r.difere60 ?? 0); ferv = Math.max(ferv, r.fervura); T.perna += r.perna;
       for (const b of [r.chao, r.banco, r.dado]) { pd += b[0]; pf = Math.max(pf, b[1]); }
     }
     const l = Object.entries(e).sort((a, b) => b[1][0] - a[1][0]); const tot = l.reduce((s, [, v]) => s + v[0], 0), mx = Math.max(0, ...l.map(([, v]) => v[1]));
-    T.errados += tot; T.pontos += pt; T.cruza += cr; T.cruzaFundo = Math.max(T.cruzaFundo, cf); T.pedra += pd; if (mx > T.fundo) (T.fundo = mx), (T.onde = `${c}: ${l.sort((a, b) => b[1][1] - a[1][1])[0][0]}`);
+    T.ferve = Math.max(T.ferve, ferv); T.errados += tot; T.pontos += pt; T.cruza += cr; T.cruzaFundo = Math.max(T.cruzaFundo, cf); T.pedra += pd; if (mx > T.fundo) (T.fundo = mx), (T.onde = `${c}: ${l.sort((a, b) => b[1][1] - a[1][1])[0][0]}`);
     linhas.push(`${c.padEnd(19)} na tela: ${((tot / pt) * 1e4).toFixed(1).padStart(6)} em 10 mil pontos (${tot}), até ${(mx * 1000).toFixed(0).padStart(3)} mm · malha: ${String(cr).padStart(6)} fios cruzados, até ${(cf * 1000).toFixed(0)} mm · chão/banco/dado ${pd} (${(pf * 1000).toFixed(0)} mm) · estica ${est[0]}/${est[1]}% · 30/144 × 60: ${(dif * 1000).toFixed(0)} mm${c === 'parado' ? ` · fervura ${(ferv * 1000).toFixed(1)} mm/s` : ''}` + l.sort((a, b) => b[1][0] - a[1][0]).slice(0, detalhe).map(([k, v]) => `\n      ${k.padEnd(38)} ${String(v[0]).padStart(5)}  ${(v[1] * 1000).toFixed(0)} mm (t ${v[2]} s, ${v[3]} fps)`).join('') + (detalhe > 6 ? Object.entries(par).sort((a, b) => b[1][0] - a[1][0]).slice(0, 12).map(([k, v]) => `\n          ${k.padEnd(26)} ${String(v[0]).padStart(5)}  ${(v[1] * 1000).toFixed(0)} mm (t ${v[2]} s)`).join('') : ''));
   }
   return { ...T, texto: linhas.join('\n') };
 }
-export const resumo = (T) => `na tela, a peça errada na frente: ${T.errados} de ${T.pontos} pontos (${((T.errados / T.pontos) * 1e4).toFixed(2)} em 10 mil), até ${(T.fundo * 1000).toFixed(0)} mm (${T.onde}) · na malha: ${T.cruza} fios cruzados, até ${(T.cruzaFundo * 1000).toFixed(0)} mm · no chão, banco ou dado: ${T.pedra}`;
+export const resumo = (T) => `na tela, a peça errada na frente: ${T.errados} de ${T.pontos} pontos (${((T.errados / T.pontos) * 1e4).toFixed(2)} em 10 mil), até ${(T.fundo * 1000).toFixed(0)} mm (${T.onde}) · na malha: ${T.cruza} fios cruzados, até ${(T.cruzaFundo * 1000).toFixed(0)} mm · no chão, banco ou dado: ${T.pedra} · perna para fora da saia: ${T.perna}`;
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const arg = (n) => process.argv.find((a) => a.startsWith(`--${n}=`))?.split('=')[1];
   const m = await carrega(AQUI);
   const rp = await repouso(m); for (const [k, v] of Object.entries(rp.cruza)) console.log('na pose de ligação:', k, v[0], (v[1] * 1000).toFixed(1), 'mm, y', v[2].toFixed(2));
-  const R = await mede(m, { cenas: arg('cena')?.split(',') ?? Object.keys(CENAS), fps: arg('fps')?.split(',').map(Number) ?? [30, 60, 144] });
+  const R = await mede(m, { cenas: arg('cena')?.split(',') ?? Object.keys(CENAS), fps: arg('fps')?.split(',').map(Number) ?? (process.argv.includes('--tudo') ? [30, 60, 144] : [60]) });
   const r = tabela(R, process.argv.includes('--detalhe') ? 20 : 4); console.log(r.texto); console.log(resumo(r));
   const LIMITE = 5; // (em 10 mil pontos da tela)
-  const ruim = (r.errados / r.pontos) * 1e4 > LIMITE || r.pedra > 0;
+  const ruim = (r.errados / r.pontos) * 1e4 > LIMITE || r.pedra > 0 || r.ferve > 0.06 || r.perna > 0;
   console.log(ruim ? 'FALHOU' : 'ok');
   process.exit(ruim ? 1 : 0);
 }

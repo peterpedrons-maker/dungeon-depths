@@ -24,7 +24,7 @@ await boneco(P, `(() => { const su = (u) => ((u = Math.max(0, Math.min(1, u))), 
   if (fase >= 2 && fase <= 6) { vai(R, HA, rr, dt); vai(L, LA, 3.5, dt); P.holdAt = R.slice(); P.restAt = L.slice(); }
   // a câmera
   const seg = fase <= 1 && t < 7 ? 0 : fase < 7 ? 1 : fase < 9 ? 2 : 3; if (S.seg !== seg) { S.seg = seg; S.cx = S.x; S.cz = S.z; S.t0 = t; } S.cx += (S.x - S.cx) * (1 - Math.exp(-dt * 3)); S.cz += (S.z - S.cz) * (1 - Math.exp(-dt * 3)); const k = t - S.t0;
-  S.cam = seg === 0 ? [S.cx * 0.75 + 0.4, 1.4, -1.9, S.cx, 1.02, FZ, 46] : seg === 1 ? [2.0 - k * 0.05, 1.35, -2.75, 0.9, 0.95 - 0.12 * su((k - 2.5) / 2), -4.95, 46] : seg === 2 ? [S.cx + 1.2, 1.45, 0.1, S.cx, 1.0, S.cz, 46] : [-2.5 + k * 0.05, 1.45, -0.5, -2.05, 0.92, -2.8, 46];
+  S.cam = seg === 0 ? [S.cx * 0.75 + 0.4, 1.4, -1.9, S.cx, 1.02, FZ, 46] : seg === 1 ? [2.0 - k * 0.05, 1.4, -2.55, 0.9, (S.ly = (S.ly ?? 1.14) + (1.14 - 0.3 * (P.sit ?? 0) - (S.ly ?? 1.14)) * (1 - Math.exp(-dt * 2.5))), -4.95, 46] : seg === 2 ? [S.cx + 1.2, 1.45, 0.1, S.cx, 1.0, S.cz, 46] : [-2.6 + k * 0.05, 1.45, -0.05, -2.05, 1.0, -2.8, 46];
   S.fase = fase; }; })()`, { chave: true });
 const T0 = Date.now(); let n = 0; for (let i = 0; i < DUR * FPS; i++) { if (prova) { await passos(P, 45, 1000 / FPS); i += 44; } else await P.ev((ms) => window.__clk.tick(ms), 1000 / FPS); await P.page.screenshot({ path: `${d}/${String(n++).padStart(4, '0')}.jpg`, type: 'jpeg', quality: 95, timeout: 150000 }); if (n % 60 === 0 || prova) console.log(n, await P.ev(() => window.__bon.fase), ((Date.now() - T0) / 1000) | 0); }
 console.log('fim', n, P.erros); await P.browser.close();
