@@ -6,7 +6,7 @@ const LISTA = {
   escritorio: { ix: 1, q: 'x=1', goto: 'A Biblioteca', perto: [0, 2.6], fotos: [[2, J], [0.3, [2.4, 1.5, 1.7]], [0.4, [3.6, 1.5, 1.7]], [0.4, [4.6, 1.4, 1.7]], [0.4, [1.4, 1.4, 1.7]]] },
   galeria: { ix: 3, ir: 'agaleriadoscondenados', poe: [0, 0, -11, 0, 0], fotos: [[2, J], [0.3, [0.7, 1.3, 1.6]], [0.4, [-0.8, 1.3, 1.6]], [0.4, [2.4, 1.4, 1.8]]], depois: { poe: [-1, 0, -15, 0.4, 0], fotos: [[0.2, [2.2, 1.4, 1.9]], [0.2, [2.2, 1.4, 1.9]], [0.2, [2.2, 1.4, 1.9]], [0.2, [2.2, 1.4, 1.9]]] } },
   cestos: { ix: 4, ir: 'abalancaquefala', perto: [0, 5], fotos: [[1, J]], segue: [14, 0.5, 0, 'zoom'] },
-  varanda: { ix: 5, ir: 'avaranda', poe: [0, 0, -3, null, 0], fotos: [[2, 'zoom']], segue: [26, 1, 0, 'zoom'] },
+  varanda: { ix: 5, ir: "avaranda", perto: [13, 0], fotos: [[2, 'zoom']], segue: [26, 1, 0, 'zoom'] },
   sempre: { ix: 6, ir: 'sempreembaixodaluz', antes: () => { window.__sempreVoz = 1; }, perto: [0, -6], fotos: [[8.5, 'zoom']], segue: [16, 1, 0, 'zoom'] },
   giz: { ix: 2, q: 'x=1', goto: 'A Biblioteca', alto: 8.8, perto: [0, 4.6], fotos: [[1, J], [0.3, [1.5, 1.4, 1.7]], [0.3, [-1.5, 1.4, 1.7]]], segue: [40, 2, 0, [1.3, 1.4, 1.9]], fala: true },
   poco: { q: 'intro=1', fotos: [], segue: [46, 1.5, 0, J], fala: false },
