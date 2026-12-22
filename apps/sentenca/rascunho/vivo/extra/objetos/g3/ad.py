@@ -17,6 +17,6 @@ def folha(k,titulo,vs,perto,cel,out):
     s.paste(im(f'antes_{k}{cel}_cel',W,407),(0,y)); s.paste(im(f'depois_{k}{cel}_cel',W,407),(W+12,y))
     s.save(out,quality=90)
 
-folha('m','28 · O Moinho','12345689','ABCDEF','1','antes_depois_28_o_moinho.jpg')
-folha('d','29 · Onde Dormi','124578','ABCDEFG','A','antes_depois_29_onde_dormi.jpg')
-folha('l','37 · O Caracol','123468H','ABCDEFG','4','antes_depois_37_o_caracol.jpg')
+folha('v','45 · Vertigem','1234589','ABCDEF','2','antes_depois_45_vertigem.jpg')
+folha('t','46 · Temos Visita','12349DE','ABC8FG','1','antes_depois_46_temos_visita.jpg')
+folha('s','47 · Sem Resposta','1234568','9ABC','2','antes_depois_47_sem_resposta.jpg')

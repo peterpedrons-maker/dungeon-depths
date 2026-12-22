@@ -186,6 +186,7 @@ class Viagem extends Passou {
       const q = em(P, a + 0.04, 0.035, L - 0.12);
       this.dobrado(q.x, q.y, q.z, cor, 0.46, 0.36, 0.1);
       this.dobrado(q.x, q.y + 0.1, q.z, vezes(cor, 0.85), 0.44, 0.34, 0.06);
+      this.solido(q.x - 0.23, 0, q.z - 0.18, q.x + 0.23, 0.2, q.z + 0.18, false); // (o dado pousa em cima da coberta)
       return;
     }
     // a manta largada: um pano em ondas baixas, jogado para o lado por quem se levantou
