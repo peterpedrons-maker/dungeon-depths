@@ -116,7 +116,7 @@ par pronto, mostrar ao Pedro com um **link de teste** para ele andar nelas (não
 
 Pedido do Pedro (22/12): **nunca perder trabalho.** A máquina reinicia sem avisar e apaga o que não foi enviado (em 22/12 perdeu-se um dia de
 trabalho dos agentes assim). Por isso: (1) no começo de toda sessão que for mexer no jogo, ligar a cópia automática
-(`PASTA_EXTRA=<scratchpad> setsid nohup apps/sentenca/tools/salva_rascunho.sh --sempre >> /tmp/rascunho.log 2>&1 &`): a cada 5 minutos ela manda
+(`PASTA_EXTRA=<scratchpad> setsid nohup apps/sentenca/tools/salva_rascunho.sh --sempre >> /tmp/rascunho.log 2>&1 &`): a cada 30 minutos (decisão do Pedro, 22/12: cada envio conta no limite de 100 montagens por dia da demo na Vercel; `docs/DEMO_VERCEL.md`) ela manda
 o que mudou para `apps/sentenca/rascunho/vivo/` no GitHub, sem publicar o jogo (e recusa dado pessoal ou chave); conferir o `/tmp/rascunho.log`;
 (2) publicar cada parte assim que ela passa nos testes, em vez de juntar várias; (3) quem publica segura a trava (`flock /tmp/rascunho.lock`), para
 o último commit do envio ser o do jogo; (4) depois de um reinício, olhar primeiro `apps/sentenca/rascunho/`.
