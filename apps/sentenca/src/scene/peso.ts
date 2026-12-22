@@ -14,7 +14,8 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { Kit, lambert } from './kit';
 import { flagstones, masonry, reliefMat, ST, stoneBox, type Tex2 } from './arch';
 import { holeRim } from './skyhole';
-import { plateTexture } from './textures';
+import { coisa, plateTexture } from './textures';
+import { pintaFerro } from './coisas';
 import { patina } from './patina';
 import type { Box } from './types';
 
@@ -65,27 +66,8 @@ export interface PesoMats {
 function wet(t: Tex2, bump: number, shininess: number, spec: number, color = 0xffffff) {
   return patina(new THREE.MeshPhongMaterial({ map: t.map, bumpMap: t.bump, bumpScale: bump, specular: spec, shininess, color }), 0.8); // (§188)
 }
-let ironTex: THREE.CanvasTexture | null = null;
 export function ironTexture() {
-  if (ironTex) return ironTex;
-  const r = rng(907);
-  ironTex = canvasTex(
-    64,
-    64,
-    (g) => {
-      for (let y = 0; y < 64; y++)
-        for (let x = 0; x < 64; x++) {
-          const v = r();
-          // o ferro velho: azul-acinzentado com batidas (poros escuros) e a FERRUGEM em manchas que escorrem para baixo
-          const rust = Math.sin(x * 0.31 + Math.sin(y * 0.13) * 2.2) + Math.sin(y * 0.09 + x * 0.05) > 1.62 - (y / 64) * 0.4; // (pouca: o ferro é azul)
-          // (a ferrugem é MARROM, apagada: a vermelha caía nos vermelhos do fogo da paleta e lia como brasa ou sangue no ferro)
-          g.fillStyle = rust ? (v < 0.5 ? '#584034' : v < 0.8 ? '#52443a' : '#6a5040') : v < 0.06 ? '#1c222c' : v < 0.55 ? '#3e4a5c' : v < 0.9 ? '#465468' : '#56667e';
-          g.fillRect(x, y, 1, 1);
-        }
-    },
-    true,
-  );
-  return ironTex;
+  return coisa('ferro', pintaFerro, 1.6, true); // (o ferro batido, coisas.ts, §266)
 }
 export function pesoMats(seed = 600, theme = 'umida'): PesoMats {
   const wallT = masonry({ rows: [18, 28], blocks: [34, 72], seed, theme, streaks: 5, cracks: 0.18 });

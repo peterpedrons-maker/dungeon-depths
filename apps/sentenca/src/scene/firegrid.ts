@@ -12,7 +12,8 @@
 import * as THREE from 'three';
 import { makeTrilha } from './trilha';
 import { wallTorch } from './models';
-import { FLAME_H, FLAME_W } from './textures';
+import { coisa, FLAME_H, FLAME_W } from './textures';
+import { pintaLousa } from './coisas';
 import { lambert, lightEnv, TORCH_LIGHT_OUT, type Kit } from './kit';
 import { makeBrazier, type Brazier } from './brazier';
 import { HangCloth, PANO_FISICA } from './hangcloth';
@@ -177,41 +178,8 @@ export function burntTexture() {
   oilTex = tex(c, true);
   return oilTex;
 }
-// quadro de pedra clara da lousa (moldura talhada e nove cavidades)
-function boardTexture(cells: number[], bronze: boolean, cold: boolean) {
-  const N = 96;
-  const [c, g] = canvas(N, N);
-  g.fillStyle = bronze ? '#3a2a1e' : '#6f6a66';
-  g.fillRect(0, 0, N, N);
-  // textura da pedra
-  let s = 7;
-  for (let i = 0; i < 260; i++) {
-    s = (s * 16807) % 2147483647;
-    const x = s % N;
-    const y = Math.floor(s / N) % N;
-    g.fillStyle = bronze ? (i % 2 ? '#4a3726' : '#2c2018') : i % 2 ? '#7f7a74' : '#5a5450';
-    g.fillRect(x, y, 2, 1);
-  }
-  g.fillStyle = '#15110f';
-  g.fillRect(0, 0, N, 4);
-  g.fillRect(0, N - 4, N, 4);
-  g.fillRect(0, 0, 4, N);
-  g.fillRect(N - 4, 0, 4, N);
-  g.fillStyle = bronze ? '#b0814a' : '#f1ebd9';
-  g.fillRect(6, 6, N - 12, 2);
-  g.fillRect(6, N - 8, N - 12, 2);
-  g.fillRect(6, 6, 2, N - 12);
-  g.fillRect(N - 8, 6, 2, N - 12);
-  for (const i of cells) {
-    const cx = 16 + (i % 3) * 32;
-    const cy = 16 + Math.floor(i / 3) * 32;
-    g.fillStyle = '#0c0a10';
-    g.fillRect(cx - 7, cy - 7, 14, 14);
-    g.fillStyle = cold ? '#2a2733' : '#3a2a20';
-    g.fillRect(cx - 5, cy - 5, 10, 10);
-  }
-  return tex(c);
-}
+// quadro de pedra clara da lousa (moldura talhada e nove cavidades): a pintura esculpida mora em coisas.ts (§266)
+const boardTexture = (cells: number[], bronze: boolean, cold: boolean) => coisa(`lousa|${cells.join()}|${bronze}|${cold}`, () => pintaLousa(cells, bronze, cold), 3);
 
 // ── lousa de parede ───────────────────────────────────────────────────────
 export interface WallBoardOpts {
@@ -266,7 +234,7 @@ export function makeWallBoard(kit: Kit, ctx: Ctx, o: WallBoardOpts): WallBoard {
     edgeMat,
     edgeMat,
     edgeMat,
-    new THREE.MeshLambertMaterial({ map: boardTexture(cells, !!o.bronze, !!o.cold) }),
+    lambert(boardTexture(cells, !!o.bronze, !!o.cold)),
     edgeMat,
   ]);
   plate.position.z = (0.012 - OUT) / 2; // de dentro da parede (-OUT) até 1,2 cm à frente do grupo

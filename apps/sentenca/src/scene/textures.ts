@@ -2,8 +2,10 @@
 // usadas com filtro "nearest" — nenhum arquivo de imagem, o visual granulado
 // vem do próprio código.
 
+import { pintaBarril, pintaCaixote, pintaPlaca } from './coisas';
 import { sketchCanvas, type SketchKind } from './sketch';
 import * as THREE from 'three';
+import { pintaLavrada, pintaParede, pintaPiso, type Pintura } from './pedra';
 import { chalkTexture } from './chalkdraw';
 import { drawGlyph, drawGlyphPart, glyphSamples } from '../book/font';
 import type { GlyphDef } from '../story/lexicon';
@@ -134,66 +136,6 @@ export const THEMES: Record<string, Theme> = {
 };
 
 // ── as texturas de alvenaria (paredes, pisos, pedra lavrada) ─────────────────────────────────────────────────────────────────
-// 64 px por ladrilho de 1,2 m (antes 32): de longe o mipmap as reduz e o visual fica o mesmo; de perto (pilar, mureta, degrau) cada tijolo
-// tem quina iluminada, sombra embaixo, grão, poros, lascas e rachaduras, em vez de um bloco de cor. Desenhadas num buffer de pixels.
-const TS = 64;
-class Pix {
-  d: Uint8ClampedArray;
-  constructor(public w: number, public h: number) {
-    this.d = new Uint8ClampedArray(w * h * 4);
-  }
-  set(x: number, y: number, c: RGB, k = 1) {
-    x = ((x % this.w) + this.w) % this.w;
-    y = ((y % this.h) + this.h) % this.h;
-    const o = (y * this.w + x) * 4;
-    this.d[o] = c[0] * k;
-    this.d[o + 1] = c[1] * k;
-    this.d[o + 2] = c[2] * k;
-    this.d[o + 3] = 255;
-  }
-  mul(x: number, y: number, k: number) {
-    x = ((x % this.w) + this.w) % this.w;
-    y = ((y % this.h) + this.h) % this.h;
-    const o = (y * this.w + x) * 4;
-    this.d[o] *= k;
-    this.d[o + 1] *= k;
-    this.d[o + 2] *= k;
-  }
-  fill(c: RGB) {
-    for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) this.set(x, y, c);
-  }
-  put(ctx: CanvasRenderingContext2D) {
-    ctx.putImageData(new ImageData(this.d as unknown as Uint8ClampedArray<ArrayBuffer>, this.w, this.h), 0, 0);
-  }
-}
-// ruído suave (valor interpolado) para manchas de umidade e desgaste, periódico no ladrilho
-function blotch(r: () => number, n = 8) {
-  const g = Array.from({ length: n * n }, () => r());
-  const at = (i: number, j: number) => g[(((j % n) + n) % n) * n + (((i % n) + n) % n)];
-  return (x: number, y: number) => {
-    const fx = (x / TS) * n;
-    const fy = (y / TS) * n;
-    const i = Math.floor(fx);
-    const j = Math.floor(fy);
-    const u = fx - i;
-    const v = fy - j;
-    const su = u * u * (3 - 2 * u);
-    const sv = v * v * (3 - 2 * v);
-    return (at(i, j) * (1 - su) + at(i + 1, j) * su) * (1 - sv) + (at(i, j + 1) * (1 - su) + at(i + 1, j + 1) * su) * sv;
-  };
-}
-// uma rachadura fina que anda de cima para baixo dentro de um retângulo
-function crack(p: Pix, r: () => number, x0: number, y0: number, len: number, k = 0.45) {
-  let x = x0;
-  let y = y0;
-  for (let i = 0; i < len; i++) {
-    p.mul(x, y, k);
-    if (r() < 0.35) p.mul(x + 1, y, 0.8); // a borda da rachadura pega um pouco de luz
-    y += 1;
-    x += r() < 0.3 ? (r() < 0.5 ? -1 : 1) : 0;
-  }
-}
-
 // ── A CANTARIA PINTADA À MÃO (DESIGN.md §188) ─────────────────────────────────────────────────────────────────────────────────────────
 // Antes: o tijolo de 0,6 × 0,3 m em amarração perfeita, num ladrilho de 1,2 m; a parede inteira era a mesma grade repetida a cada metro (o que
 // mais denunciava «gerado»). Agora o ladrilho tem 4,8 × 4,8 m (256 px: a MESMA densidade de 53 px por metro) e é desenhado do jeito que um
@@ -203,185 +145,54 @@ function crack(p: Pix, r: () => number, x0: number, y0: number, len: number, k =
 // desce em degraus pelas juntas, e a umidade que escorre das juntas (muito mais na pedra molhada). O tom de cada parede (`tint`) vai para a
 // COR do material (`lambert` lê `userData.tint`): a textura é uma só por tema e variante na placa de vídeo (antes, cada parede tinha a sua).
 export const WALL_SPAN = 4; // quantos ladrilhos de 1,2 m (T) cabem num ladrilho destas texturas (o `repeat` que chega é dividido por isto)
-const BS = 256;
 const NV = 3; // variantes por tema (a semente escolhe uma e desloca o ladrilho: duas paredes vizinhas não mostram o mesmo pedaço)
-const BAYER_4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-const bay = (x: number, y: number) => (BAYER_4[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
-const STEP = 0.065; // o degrau de tom: a face do bloco em poucos tons chapados, com o pontilhado ordenado entre um e outro
-const quant = (k: number, x: number, y: number) => Math.max(0, Math.floor(k / STEP + bay(x, y)) * STEP);
 // o quanto cada tema é molhado (escorridos das juntas, salitre, musgo)
 const WET: Record<string, number> = { umida: 1, moss: 0.75, frost: 0.3, crypt: 0.18, ember: 0.08, ruin: 0.14 };
 const strHash = (s: string) => [...s].reduce((h, ch) => (Math.imul(h, 31) + ch.charCodeAt(0)) >>> 0, 7) % 100000;
-const mixRGB = (a: RGB, b: RGB, t: number): RGB => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 
-// beirada torta de pedra cortada à mão: 0 ou 1 px para dentro, mudando de vez em quando ao longo do lado
-function wobble(r: () => number, n: number) {
-  const a = new Uint8Array(Math.max(1, n));
-  let v = r() < 0.25 ? 1 : 0;
-  for (let i = 0; i < n; i++) {
-    if (r() < 0.07) v = v ? 0 : r() < 0.45 ? 1 : 0;
-    a[i] = v;
+const temaDe = (t: Theme) => ({ stone: t.stone, floor: t.floor, mortar: hex(t.mortar), floorGap: hex(t.floorGap) });
+// a altura de cada textura pintada (fora do `userData`: o three copia o `userData` por JSON a cada clone, e gravava a imagem inteira)
+export const ALTURA = new WeakMap<THREE.Texture, THREE.Texture>();
+// (§266) a pintura esculpida (pedra.ts) vira duas texturas: a cor e a altura, que o `ALTURA` leva até o material (`lambert`, kit.ts)
+export function daPintura(p: Pintura): THREE.CanvasTexture {
+  const faz = (d: Uint8ClampedArray) => {
+    const { c, ctx } = canvas(p.w, p.h);
+    ctx.putImageData(new ImageData(d as unknown as Uint8ClampedArray<ArrayBuffer>, p.w, p.h), 0, 0);
+    return toTexture(c, [1, 1]);
+  };
+  const o = new Uint8ClampedArray(p.a.length * 4);
+  for (let i = 0; i < p.a.length; i++) {
+    o[i * 4] = o[i * 4 + 1] = o[i * 4 + 2] = Math.round(p.a[i] * 255);
+    o[i * 4 + 3] = 255;
   }
-  return a;
+  const t = faz(p.d);
+  const a = faz(o);
+  a.colorSpace = THREE.NoColorSpace;
+  ALTURA.set(t, a);
+  return t;
 }
-
-function drawCantaria(seed: number, th: Theme, wet: number, mossy: boolean): Pix {
-  const r = rng(seed);
-  const p = new Pix(BS, BS);
-  const mortar = hex(th.mortar);
-  const avg: RGB = th.stone.reduce((s, c) => [s[0] + c[0] / th.stone.length, s[1] + c[1] / th.stone.length, s[2] + c[2] / th.stone.length], [0, 0, 0] as RGB);
-  // a cal da argamassa (e o SALITRE na pedra molhada): um claro sujo puxado para a pedra
-  const lime: RGB = wet > 0.5 ? mixRGB(avg, [168, 178, 164], 0.55) : mixRGB(avg, [150, 144, 136], 0.35);
-  const mossC: RGB = wet > 0.9 ? [58, 82, 58] : [66, 112, 66];
-  // a argamassa: funda e escura, com grão de areia em três tons
-  for (let y = 0; y < BS; y++)
-    for (let x = 0; x < BS; x++) {
-      const g = r();
-      p.set(x, y, mortar, g < 0.07 ? 1.7 : g < 0.4 ? 1.28 : 1.02);
-    }
-  // AS FIADAS: alturas de 0,26 a 0,41 m (a última fecha o ladrilho e pode ficar mais alta: uma fiada de pedras grandes)
-  const rows: number[] = [];
-  for (let s = 0; s < BS; ) {
-    let h = [14, 15, 16, 16, 17, 17, 18, 19, 20, 22][Math.floor(r() * 10)];
-    if (BS - s - h < 14) h = BS - s;
-    rows.push(h);
-    s += h;
-  }
-  const rowY: number[] = [];
-  rows.reduce((s, h) => (rowY.push(s), s + h), 0);
-  const occ = new Uint8Array(rows.length * BS); // (a pedra alta da fiada de cima ocupa este pedaço)
-  const joints: number[][] = rows.map(() => []);
-  const blocks: { x: number; y: number; w: number; h: number }[] = [];
-  for (let ri = 0; ri < rows.length; ri++) {
-    const start = Math.floor(r() * BS);
-    const above = joints[(ri - 1 + rows.length) % rows.length];
-    // a junta não cai em cima da junta de baixo (o pedreiro desencontra as juntas)
-    const near = (jx: number) => above.some((a) => Math.min(Math.abs(a - jx), BS - Math.abs(a - jx)) < 5);
-    let x = 0;
-    while (x < BS) {
-      const ax = (start + x) % BS;
-      if (occ[ri * BS + ax]) {
-        x++;
-        continue;
-      }
-      let run = 0;
-      while (x + run < BS && !occ[ri * BS + ((start + x + run) % BS)]) run++;
-      const roll = r();
-      let w = roll < 0.12 ? 14 + Math.floor(r() * 8) : roll < 0.8 ? 24 + Math.floor(r() * 18) : 42 + Math.floor(r() * 16);
-      if (w < run && near((ax + w) % BS)) w += 7;
-      if (run - w < 12) w = run;
-      const tall = ri + 1 < rows.length && w < run && w >= 18 && w <= 40 && r() < 0.07;
-      blocks.push({ x: ax, y: rowY[ri], w, h: tall ? rows[ri] + rows[ri + 1] : rows[ri] });
-      if (tall) {
-        for (let k = 0; k < w; k++) occ[(ri + 1) * BS + ((ax + k) % BS)] = 1;
-        joints[ri + 1].push(ax, (ax + w) % BS);
-      }
-      joints[ri].push((ax + w) % BS);
-      x += w;
-    }
-  }
-  for (const b of blocks) {
-    const bw = b.w - 2;
-    const bh = b.h - 2;
-    if (bw < 3 || bh < 3) continue;
-    const base = th.stone[Math.floor(r() * th.stone.length)];
-    // cada pedra veio de um lugar: o tom e um pouco da cor variam por bloco
-    const col: RGB = [base[0] * (1 + (r() - 0.5) * 0.08), base[1] * (1 + (r() - 0.5) * 0.05), base[2] * (1 + (r() - 0.5) * 0.08)];
-    const roll = r();
-    const k0 = roll < 0.1 ? 0.78 : roll > 0.92 ? 1.14 : 0.9 + r() * 0.14;
-    const top = wobble(r, bw);
-    const bot = wobble(r, bw);
-    const lef = wobble(r, bh);
-    const rig = wobble(r, bh);
-    const chip = () => (r() < 0.3 ? 2 + Math.floor(r() * 2) : r() < 0.06 ? 4 + Math.floor(r() * 3) : 0);
-    const cTL = chip();
-    const cTR = chip();
-    const cBL = chip();
-    const cBR = chip();
-    // as MANCHAS de tom da face (2 a 4): o que o pintor faz com dois ou três tons, em vez de ruído em cada pixel
-    const blobs = Array.from({ length: 2 + Math.floor(r() * 3) }, () => ({ cx: r() * bw, cy: r() * bh, rx: 3 + r() * Math.min(13, bw / 2), ry: 2 + r() * Math.min(6, bh / 2), a: (r() - 0.5) * 0.26 }));
-    const x0 = b.x + 1;
-    const y0 = b.y + 1;
-    for (let ly = 0; ly < bh; ly++)
-      for (let lx = 0; lx < bw; lx++) {
-        const eT = ly - top[lx];
-        const eB = bh - 1 - bot[lx] - ly;
-        const eL = lx - lef[ly];
-        const eR = bw - 1 - rig[ly] - lx;
-        if (eT < 0 || eB < 0 || eL < 0 || eR < 0) continue;
-        if (lx + ly < cTL || bw - 1 - lx + ly < cTR || lx + bh - 1 - ly < cBL || bw - 1 - lx + bh - 1 - ly < cBR) continue;
-        let k = k0 + (0.5 - ly / bh) * 0.07; // a luz vem de cima: o alto da face um pouco mais claro
-        for (const o of blobs) {
-          const dx = (lx - o.cx) / o.rx;
-          const dy = (ly - o.cy) / o.ry;
-          const f = 1 - dx * dx - dy * dy;
-          if (f > 0) k += o.a * Math.min(1, f * 2);
-        }
-        k += (r() - 0.5) * 0.045;
-        // o relevo pintado: quina de cima clara, de baixo na sombra; a da esquerda pega um pouco de luz, a da direita não
-        if (eT === 0) k += 0.27;
-        else if (eT === 1) k += 0.08;
-        if (eB === 0) k -= 0.22;
-        else if (eB === 1) k -= 0.08;
-        if (eL === 0) k += 0.06;
-        if (eR === 0) k -= 0.17;
-        const px = x0 + lx;
-        const py = y0 + ly;
-        p.set(px, py, col, quant(k, px, py));
-      }
-    // poros (o furo escuro e a borda de baixo dele, que pega luz)
-    for (let i = Math.floor(r() * 4); i > 0; i--) {
-      const px = x0 + 2 + Math.floor(r() * Math.max(1, bw - 4));
-      const py = y0 + 2 + Math.floor(r() * Math.max(1, bh - 4));
-      p.mul(px, py, 0.62);
-      if (r() < 0.5) p.mul(px + 1, py, 0.8);
-      p.mul(px, py + 1, 1.14);
-    }
-    if (r() < 0.16) crack(p, r, x0 + 3 + Math.floor(r() * Math.max(1, bw - 6)), y0 + Math.floor(r() * 3), 4 + Math.floor(r() * bh), 0.5);
-    // a ÁGUA que desce da junta de cima e mancha a face (mais comprida e mais frequente na pedra molhada)
-    if (r() < 0.05 + wet * 0.32) {
-      let dx = x0 + 2 + Math.floor(r() * Math.max(1, bw - 4));
-      const len = Math.min(bh, 3 + Math.floor(r() * bh * (0.45 + wet * 0.6)));
-      const w0 = r() < 0.4 ? 2 : 1;
-      for (let i = 0; i < len; i++) {
-        const k = 0.74 + (i / len) * 0.2;
-        for (let j = 0; j < w0 + (i < 2 ? 1 : 0); j++) p.mul(dx + j, y0 + i, k);
-        if (wet > 0.5 && r() < 0.3) p.mul(dx + w0, y0 + i, 1.1); // a beirada molhada brilha
-        if (r() < 0.12) dx += r() < 0.5 ? -1 : 1;
-      }
-    }
-    // SALITRE (a cal que a umidade traz para fora) na junta de baixo, e MUSGO em cima das pedras (só onde é úmido)
-    if (r() < wet * 0.3) {
-      // (uma crosta contínua na junta, não pontos soltos: pontos soltos liam como ruído)
-      const a = Math.floor(r() * bw);
-      const n = 4 + Math.floor(r() * Math.min(14, bw));
-      for (let i = 0; i < n; i++) {
-        const x = x0 + ((a + i) % bw);
-        p.set(x, b.y + b.h - 1, lime, 0.78);
-        if (i > 1 && i < n - 2 && r() < 0.35) p.set(x, b.y + b.h - 2, lime, 0.7);
-      }
-    }
-    if ((mossy || wet > 0.9) && r() < (mossy ? 0.4 : 0.1)) {
-      for (let x = 1; x < bw - 1; x++) if (r() < 0.5) p.set(x0 + x, y0 + (r() < 0.65 ? 0 : 1), mossC, 0.75 + r() * 0.4);
-    }
-  }
-  // A RACHADURA da parede: desce em degraus (pelas juntas e pelas pedras), uma por ladrilho, nem sempre
-  if (r() < 0.7) {
-    let x = Math.floor(r() * BS);
-    let y = Math.floor(r() * BS);
-    const side = r() < 0.5 ? -1 : 1;
-    for (let i = 50 + Math.floor(r() * 70); i > 0; i--) {
-      p.mul(x, y, 0.45);
-      if (r() < 0.5) p.mul(x - side, y, 0.8);
-      if (r() < 0.35) p.mul(x + side, y + 1, 1.12); // a beirada de baixo pega luz
-      if (r() < 0.24) x += side;
-      else y += 1;
-      if (r() < 0.05) x -= side;
-    }
-  }
-  return p;
+// a altura de uma textura guardada, com o mesmo pedaço (repeat e offset) do clone da cor
+export function poeAltura(base: THREE.Texture, t: THREE.Texture) {
+  const a = ALTURA.get(base)?.clone();
+  if (!a) return t;
+  a.repeat.copy(t.repeat);
+  a.offset.copy(t.offset);
+  ALTURA.set(t, a);
+  return t;
 }
-
+// (§266) uma coisa pintada por inteiro (não repete): a cor, a altura e a fundura (a escala do relevo), guardada uma vez
+const COISAS = new Map<string, THREE.CanvasTexture>();
+export function coisa(chave: string, pinta: () => Pintura, fundo: number, repete = false) {
+  let t = COISAS.get(chave);
+  if (!t) {
+    t = daPintura(pinta());
+    const a = ALTURA.get(t)!;
+    if (!repete) for (const x of [t, a]) x.wrapS = x.wrapT = THREE.ClampToEdgeWrapping;
+    t.userData.fundo = fundo;
+    COISAS.set(chave, t);
+  }
+  return t;
+}
 const wallCache = new Map<string, THREE.CanvasTexture>();
 // a textura da alvenaria: `repeat` em ladrilhos de 1,2 m (como sempre); `tint` vai para a cor do material; a `seed` escolhe a variante e o
 // pedaço do ladrilho que esta parede mostra
@@ -391,163 +202,38 @@ export function brickTexture(repeat: [number, number], tint = 1, seed = 11, them
   const v = s % NV;
   const key = `${theme}|${v}`;
   let base = wallCache.get(key);
-  if (!base) {
-    const { c, ctx } = canvas(BS);
-    drawCantaria(1013 + v * 7919 + strHash(theme), th, WET[theme] ?? 0.15, theme === 'moss').put(ctx);
-    base = toTexture(c, [1, 1]);
-    wallCache.set(key, base);
-  }
+  if (!base) wallCache.set(key, (base = daPintura(pintaParede(1013 + v * 7919 + strHash(theme), temaDe(th), WET[theme] ?? 0.15, theme === 'moss'))));
   const t = base.clone();
   t.repeat.set(repeat[0] / WALL_SPAN, repeat[1] / WALL_SPAN);
   t.offset.x = (s * 0.618034) % 1; // (só em x: a altura no ladrilho continua a mesma)
-  t.userData = { tint, span: WALL_SPAN, patina: 1, wet: WET[theme] ?? 0.15 };
-  return t;
+  t.userData = { tint, span: WALL_SPAN, patina: 1, wet: WET[theme] ?? 0.15, fundo: 5 };
+  return poeAltura(base, t);
 }
 
 // O PISO: lajes em carreiras (de 0,5 a 0,75 m de largura, cada laje de 0,5 a 1,3 m de comprimento), no mesmo jeito pintado da parede:
 // cada laje com o seu tom em manchas, quinas gastas e lascadas, o meio liso de tanto pisar, uma laje afundada ou trocada aqui e ali,
 // rachaduras e terra nas juntas. 4,8 m por ladrilho, como a parede.
 const floorCache = new Map<string, THREE.CanvasTexture>();
-function drawFloor(seed: number, th: Theme): Pix {
-  const r = rng(seed);
-  const p = new Pix(BS, BS);
-  const gap = hex(th.floorGap);
-  const dirt: RGB = mixRGB(gap, th.floor[0], 0.45);
-  for (let y = 0; y < BS; y++)
-    for (let x = 0; x < BS; x++) {
-      const g = r();
-      p.set(x, y, g < 0.25 ? dirt : gap, g < 0.25 ? 0.8 + r() * 0.3 : 0.85 + r() * 0.3);
-    }
-  const rows: number[] = [];
-  for (let s = 0; s < BS; ) {
-    let h = 26 + Math.floor(r() * 15);
-    if (BS - s - h < 26) h = BS - s;
-    rows.push(h);
-    s += h;
-  }
-  let y0 = 0;
-  let prev: number[] = [];
-  for (const rh of rows) {
-    const start = Math.floor(r() * BS);
-    const cur: number[] = [];
-    let x = 0;
-    while (x < BS) {
-      let w = 28 + Math.floor(r() * 40);
-      const jx = (start + x + w) % BS;
-      if (prev.some((a) => Math.min(Math.abs(a - jx), BS - Math.abs(a - jx)) < 6)) w += 9;
-      if (BS - x - w < 24) w = BS - x;
-      const bx = (start + x) % BS;
-      cur.push((bx + w) % BS);
-      const iw = w - 2;
-      const ih = rh - 2;
-      const base = th.floor[Math.floor(r() * th.floor.length)];
-      const col: RGB = [base[0] * (1 + (r() - 0.5) * 0.06), base[1] * (1 + (r() - 0.5) * 0.05), base[2] * (1 + (r() - 0.5) * 0.06)];
-      const roll = r();
-      const sunk = roll < 0.07; // a laje afundada (ou trocada): mais escura, a borda de cima na sombra
-      const k0 = sunk ? 0.74 : roll > 0.93 ? 1.12 : 0.88 + r() * 0.14;
-      const worn = r() < 0.6;
-      const top = wobble(r, iw);
-      const bot = wobble(r, iw);
-      const lef = wobble(r, ih);
-      const rig = wobble(r, ih);
-      const ch = [0, 0, 0, 0].map(() => (r() < 0.45 ? 2 + Math.floor(r() * 3) : 0));
-      const blobs = Array.from({ length: 2 + Math.floor(r() * 3) }, () => ({ cx: r() * iw, cy: r() * ih, rx: 4 + r() * Math.min(16, iw / 2), ry: 3 + r() * Math.min(12, ih / 2), a: (r() - 0.5) * 0.22 }));
-      for (let ly = 0; ly < ih; ly++)
-        for (let lx = 0; lx < iw; lx++) {
-          const eT = ly - top[lx];
-          const eB = ih - 1 - bot[lx] - ly;
-          const eL = lx - lef[ly];
-          const eR = iw - 1 - rig[ly] - lx;
-          if (eT < 0 || eB < 0 || eL < 0 || eR < 0) continue;
-          if (lx + ly < ch[0] || iw - 1 - lx + ly < ch[1] || lx + ih - 1 - ly < ch[2] || iw - 1 - lx + ih - 1 - ly < ch[3]) continue;
-          let k = k0;
-          // o meio pisado fica mais liso e mais claro (as manchas apagam)
-          let m = 0;
-          if (worn) {
-            const dx = (lx - iw / 2) / (iw / 2);
-            const dy = (ly - ih / 2) / (ih / 2);
-            m = Math.max(0, 1 - dx * dx - dy * dy);
-            k += m * 0.07;
-          }
-          for (const o of blobs) {
-            const dx = (lx - o.cx) / o.rx;
-            const dy = (ly - o.cy) / o.ry;
-            const f = 1 - dx * dx - dy * dy;
-            if (f > 0) k += o.a * Math.min(1, f * 2) * (1 - m * 0.6);
-          }
-          k += (r() - 0.5) * 0.04;
-          if (eT === 0) k += sunk ? -0.12 : 0.15;
-          if (eL === 0) k += 0.07;
-          if (eB === 0) k -= 0.24;
-          else if (eB === 1) k -= 0.07;
-          if (eR === 0) k -= 0.14;
-          const px = bx + 1 + lx;
-          const py = y0 + 1 + ly;
-          p.set(px, py, col, quant(k, px, py));
-        }
-      for (let i = Math.floor(r() * 5); i > 0; i--) {
-        const px = bx + 2 + Math.floor(r() * Math.max(1, iw - 4));
-        const py = y0 + 2 + Math.floor(r() * Math.max(1, ih - 4));
-        p.mul(px, py, 0.66);
-        p.mul(px, py + 1, 1.12);
-      }
-      if (r() < 0.3) crack(p, r, bx + 4 + Math.floor(r() * Math.max(1, iw - 8)), y0 + 2, 6 + Math.floor(r() * ih * 0.8), 0.5);
-      x += w;
-    }
-    prev = cur;
-    y0 += rh;
-  }
-  return p;
-}
 export function floorTexture(repeat: [number, number], theme = 'crypt') {
   const th = THEMES[theme] ?? THEMES.crypt;
   let base = floorCache.get(theme);
-  if (!base) {
-    const { c, ctx } = canvas(BS);
-    drawFloor(5 + strHash(theme), th).put(ctx);
-    base = toTexture(c, [1, 1]);
-    floorCache.set(theme, base);
-  }
+  if (!base) floorCache.set(theme, (base = daPintura(pintaPiso(5 + strHash(theme), temaDe(th), WET[theme] ?? 0.15))));
   const t = base.clone();
   t.repeat.set(repeat[0] / WALL_SPAN, repeat[1] / WALL_SPAN);
-  t.userData = { span: WALL_SPAN, patina: 0.8 };
-  return t;
+  t.userData = { span: WALL_SPAN, patina: 0.8, fundo: 4 };
+  return poeAltura(base, t);
 }
 
 // PEDRA LAVRADA (pisos de degrau, capas de mureta, peitoris): lajes grandes e lisas, mais claras que o tijolo, com veios e poros.
 // Repete em metros (1 ladrilho = 1,2 m): duas fiadas de lajes por ladrilho, juntas finas.
+const slabCache = new Map<string, THREE.CanvasTexture>();
 export function slabTexture(repeat: [number, number], theme = 'crypt') {
-  const { c, ctx } = canvas(TS);
-  const r = rng(29);
-  const th = THEMES[theme];
-  const p = new Pix(TS, TS);
-  p.fill(hex(th.mortar));
-  const cloud = blotch(r, 4);
-  const S = TS / 2;
-  for (let sy = 0; sy < 2; sy++) {
-    const base = th.stone[Math.floor(r() * th.stone.length)];
-    const k0 = 1.2 + r() * 0.12;
-    const off = sy ? 19 : 0;
-    for (let y = 0; y < S - 1; y++) {
-      for (let x = 0; x < TS; x++) {
-        if ((x + off) % TS === TS - 1) continue; // a junta entre lajes
-        let k = k0 * (0.95 + r() * 0.07);
-        if (y === 0) k *= 1.12;
-        if (y === S - 2) k *= 0.8;
-        k *= 0.92 + cloud(x, sy * S + y) * 0.16;
-        if (r() < 0.02) k *= 0.8;
-        p.set(x, sy * S + y, base, k);
-      }
-    }
-    // um veio fino e claro atravessando a laje
-    let vx = Math.floor(r() * TS);
-    for (let y = 3; y < S - 4; y++) {
-      if (r() < 0.7) p.mul(vx, sy * S + y, 1.14);
-      vx += r() < 0.5 ? 1 : 0;
-    }
-  }
-  p.put(ctx);
-  return toTexture(c, repeat);
+  let base = slabCache.get(theme);
+  if (!base) slabCache.set(theme, (base = daPintura(pintaLavrada(29 + strHash(theme), temaDe(THEMES[theme] ?? THEMES.crypt)))));
+  const t = base.clone();
+  t.repeat.set(repeat[0] / WALL_SPAN, repeat[1] / WALL_SPAN);
+  t.userData = { span: WALL_SPAN, fundo: 2.6 };
+  return poeAltura(base, t);
 }
 
 export function woodTexture(repeat: [number, number]) {
@@ -573,26 +259,7 @@ export function woodTexture(repeat: [number, number]) {
 }
 
 export function plateTexture() {
-  const { c, ctx } = canvas(32);
-  const r = rng(7);
-  const base = hex('#6a625e');
-  for (let y = 0; y < 32; y++) {
-    for (let x = 0; x < 32; x++) {
-      let k = 0.92 + r() * 0.14;
-      const edge = Math.min(x, y, 31 - x, 31 - y);
-      if (edge < 2) k *= x + y < 32 ? 1.25 : 0.6;
-      px(ctx, x, y, shade(base, k));
-    }
-  }
-  // anel + ponto entalhados
-  ctx.strokeStyle = '#2a2523';
-  ctx.lineWidth = 2;
-  for (let a = 0; a < 360; a += 6) {
-    const rad = (a * Math.PI) / 180;
-    px(ctx, Math.round(16 + Math.cos(rad) * 9), Math.round(16 + Math.sin(rad) * 9), '#2a2523', 2, 2);
-  }
-  px(ctx, 14, 14, '#2a2523', 4, 4);
-  return toTexture(c, undefined, false, true);
+  return coisa('placa', pintaPlaca, 3.2);
 }
 
 export function crackTexture() {
@@ -1403,41 +1070,11 @@ export function fragmentTexture(piece: SealPiece) {
 // Tudo procedural, 16–48 px, filtro "nearest" (ou suave nos decalques finos).
 
 export function crateTexture() {
-  const { c, ctx } = canvas(32);
-  const r = rng(401);
-  const wood = hex('#7a5030');
-  for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) px(ctx, x, y, shade(wood, 0.9 + r() * 0.14 + (y % 8 === 0 ? -0.18 : 0)));
-  // moldura e travessas em X
-  const dark = hex('#4a2c1a');
-  rect(ctx, 0, 0, 32, 3, shade(dark, 1.1));
-  rect(ctx, 0, 29, 32, 3, shade(dark, 0.8));
-  rect(ctx, 0, 0, 3, 32, shade(dark, 1.0));
-  rect(ctx, 29, 0, 3, 32, shade(dark, 0.85));
-  for (let i = 3; i < 29; i++) {
-    px(ctx, i, i, shade(dark, 0.95), 2, 2);
-    px(ctx, 31 - i, i, shade(dark, 0.95), 2, 2);
-  }
-  for (const [x, y] of [[1, 1], [30, 1], [1, 30], [30, 30]]) px(ctx, x, y, '#9a9ab0');
-  return toTexture(c, undefined, false, true);
+  return coisa('caixote', pintaCaixote, 3.4);
 }
 
 export function barrelTexture() {
-  const { c, ctx } = canvas(32);
-  const r = rng(402);
-  const wood = hex('#6b4527');
-  for (let y = 0; y < 32; y++) {
-    for (let x = 0; x < 32; x++) {
-      let k = 0.92 + r() * 0.1;
-      if (x % 6 === 0) k *= 0.6; // frestas entre as tábuas
-      px(ctx, x, y, shade(wood, k));
-    }
-  }
-  for (const y0 of [4, 14, 24]) {
-    rect(ctx, 0, y0, 32, 1, '#7a7a90');
-    rect(ctx, 0, y0 + 1, 32, 2, '#3a3a48');
-    rect(ctx, 0, y0 + 3, 32, 1, '#1c1c24');
-  }
-  return toTexture(c, [1, 1], true, true);
+  return coisa('barril', pintaBarril, 3);
 }
 
 export function rugTexture(main: string, accent: string) {

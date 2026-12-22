@@ -6,6 +6,111 @@
 // Um programa só para todas as pedras com pátina (lambert; o phong do chão molhado ganha o seu); o custo é de duas amostras de ruído por pixel.
 import * as THREE from 'three';
 
+// ── O RELEVO DE VERDADE (DESIGN.md §266; pedido do Pedro, 22/12: «melhore realmente tudo, todos os tipos de textura») ── a altura desenhada junto com
+// a cor (o `bumpMap` do material) deixa de ser só um truque de luz:
+//  · FUNDURA: perto do jogador, a textura é lida como um degrau de verdade (o raio do olho desce na pedra até bater): as juntas afundam uns 3 cm, e
+//    as quinas dos blocos andam umas na frente das outras quando a cabeça se mexe. Em pixel: a altura é a do pixel da textura, nada borrado;
+//  · LUZ por pixel da textura: a inclinação sai dos quatro vizinhos de cada pixel (não da tela, como no bump comum, que tremia de longe): a quina de
+//    cima pega a tocha de cima, a de baixo fica na sombra, e isso muda com a luz que anda;
+//  · a CAVA escurece (a luz do ambiente não entra na junta).
+// No celular (e com ?relevo=0) a fundura fica desligada: só a luz por pixel. A partir de 8 m ela some sozinha.
+const Q_REL = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('relevo');
+const TOQUE = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
+export const PASSOS_RELEVO = Q_REL === '0' || (TOQUE && Q_REL !== '1') ? 0 : 9;
+export const uMarcha = { value: 1 }; // (a qualidade baixa desliga a fundura sem refazer nenhum material)
+const REL_PARS = /* glsl */ `
+#ifdef USE_BUMPMAP
+uniform float uFundo;
+uniform float uMarcha;
+vec2 relUv;
+vec2 relDx;
+vec2 relDy;
+vec3 relT;
+vec3 relB;
+float relH(vec2 uv) { return textureGrad(bumpMap, uv, relDx, relDy).x; }
+void relevoUv(vec3 P, vec2 uv) {
+  vec3 px = dFdx(P);
+  vec3 py = dFdy(P);
+  relDx = dFdx(uv);
+  relDy = dFdy(uv);
+  relUv = uv;
+  vec3 Ng = cross(px, py);
+  float l = length(Ng);
+  relT = vec3(0.0);
+  relB = vec3(0.0);
+  if (l < 1e-12) return;
+  Ng /= l;
+  vec3 a = cross(py, Ng);
+  vec3 b = cross(Ng, px);
+  float det = dot(px, a);
+  relT = (a * relDx.x + b * relDy.x) / det;
+  relB = (a * relDx.y + b * relDy.y) / det;
+#if PASSOS_RELEVO > 0
+  float dist = length(P);
+  float f = uMarcha * (1.0 - smoothstep(4.5, 8.0, dist));
+  if (f > 0.0) {
+    vec3 V = -P / dist;
+    vec2 anda = -vec2(dot(relT, V), dot(relB, V)) / max(abs(dot(V, Ng)), 0.3) * uFundo * f;
+    float passo = 1.0 / float(PASSOS_RELEVO);
+    float d = 0.0;
+    for (int i = 0; i < PASSOS_RELEVO; i++) {
+      if (1.0 - relH(uv + anda * d) <= d) break;
+      d += passo;
+    }
+    relUv = uv + anda * min(d, 1.0);
+  }
+#endif
+}
+vec3 relevoNormal(vec3 N) {
+  vec2 tam = vec2(textureSize(bumpMap, 0));
+  vec2 t = 1.0 / tam;
+  vec2 c = (floor(relUv * tam) + 0.5) * t;
+  float gx = relH(c + vec2(t.x, 0.0)) - relH(c - vec2(t.x, 0.0));
+  float gy = relH(c + vec2(0.0, t.y)) - relH(c - vec2(0.0, t.y));
+  vec3 g = (gx * tam.x * 0.5 * relT + gy * tam.y * 0.5 * relB) * uFundo * 1.35;
+  float m = length(g);
+  if (m > 1.6) g *= 1.6 / m;
+  return normalize(N - g);
+}
+#endif
+`;
+const REL_MAP = /* glsl */ `
+#ifdef USE_MAP
+  #ifdef USE_BUMPMAP
+    relevoUv(-vViewPosition, vMapUv);
+    vec4 sampledDiffuseColor = textureGrad(map, relUv, relDx, relDy);
+    diffuseColor *= sampledDiffuseColor;
+    diffuseColor.rgb *= mix(0.74, 1.04, smoothstep(0.08, 0.72, relH(relUv)));
+  #else
+    vec4 sampledDiffuseColor = texture2D(map, vMapUv);
+    diffuseColor *= sampledDiffuseColor;
+  #endif
+#endif
+`;
+const REL_NORMAL = /* glsl */ `
+#if defined(USE_BUMPMAP) && defined(USE_MAP)
+  normal = relevoNormal(normal);
+#endif
+`;
+type Sombreado = { uniforms: Record<string, { value: unknown }>; fragmentShader: string };
+// (metros da junta mais funda, a partir da escala de relevo que cada material já tinha)
+const fundo = (mat: THREE.MeshLambertMaterial | THREE.MeshPhongMaterial) => ({ value: Math.min(0.05, 0.0085 * mat.bumpScale) });
+function poeRelevo(sh: Sombreado, u: { value: number }) {
+  sh.uniforms.uFundo = u;
+  sh.uniforms.uMarcha = uMarcha;
+  sh.fragmentShader = sh.fragmentShader
+    .replace('void main() {', `#define PASSOS_RELEVO ${PASSOS_RELEVO}\n${REL_PARS}\nvoid main() {`)
+    .replace('#include <map_fragment>', REL_MAP)
+    .replace('#include <normal_fragment_maps>', REL_NORMAL);
+}
+// o relevo sozinho, sem a pátina (a rocha, a madeira, o ferro): o material tem de ter `map` e `bumpMap` do mesmo tamanho
+export function relevo<M extends THREE.MeshLambertMaterial | THREE.MeshPhongMaterial>(mat: M): M {
+  const u = fundo(mat);
+  mat.onBeforeCompile = (sh) => poeRelevo(sh as unknown as Sombreado, u);
+  mat.customProgramCacheKey = () => 'relevo';
+  return mat;
+}
+
 const GLSL = /* glsl */ `
 varying vec3 vPatW;
 uniform float uPat;
@@ -31,7 +136,11 @@ float patinaK() {
   float n = patN(p * 0.42) * 0.6 + patN(p * vec3(0.95, 0.2, 0.95) + 7.3) * 0.4;
   float m = clamp((n - 0.5) * 3.2, -1.0, 1.0);
 #ifdef USE_MAP
+  #ifdef USE_BUMPMAP
+  vec2 tc = relUv * uPatTex;
+#else
   vec2 tc = vMapUv * uPatTex;
+#endif
 #else
   vec2 tc = gl_FragCoord.xy;
 #endif
@@ -62,6 +171,7 @@ export function patina<M extends THREE.MeshLambertMaterial | THREE.MeshPhongMate
   const wet = (mat.map?.userData as { wet?: number } | undefined)?.wet ?? 0;
   const u = { uPat: { value: 0.19 * amt }, uPatTex: { value: img?.width ?? 64 }, uPatFloor: { value: -1e5 }, uPatWet: { value: wet } };
   mat.userData.patina = u;
+  const uF = fundo(mat);
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uPat = u.uPat;
     sh.uniforms.uPatTex = u.uPatTex;
@@ -70,7 +180,9 @@ export function patina<M extends THREE.MeshLambertMaterial | THREE.MeshPhongMate
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vPatW;')
       .replace('#include <project_vertex>', '#include <project_vertex>\n  vPatW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-    sh.fragmentShader = sh.fragmentShader.replace('void main() {', GLSL + '\nvoid main() {').replace('#include <map_fragment>', '#include <map_fragment>\n  diffuseColor.rgb *= patinaK();');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n  diffuseColor.rgb *= patinaK();');
+    poeRelevo(sh as unknown as Sombreado, uF); // (antes da pátina: ela lê o pixel que a fundura achou)
+    sh.fragmentShader = sh.fragmentShader.replace('void main() {', GLSL + '\nvoid main() {');
   };
   mat.customProgramCacheKey = () => 'patina';
   return mat;

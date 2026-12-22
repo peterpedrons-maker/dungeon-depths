@@ -907,7 +907,7 @@ function walkFrames(tooth: Float32Array, o: { headless?: boolean; hold?: number 
 }
 
 // o relevo da pedra debaixo da folha: as MESMAS texturas da sala (cap3estilo.ts: a cantaria `masonry` 731 na parede, as lajes `flagstones` 733
-// no chão), lidas no mapa de altura, com o mesmo UV em metros. 0 = a junta (o giz não pega), ~0,5 = a quina gasta e a racha, ~0,7 = o poro,
+// no chão), lidas no mapa de altura, com o mesmo UV em metros. 0 = a junta (o giz não pega), ~0,3 = a quina gasta e a racha, ~0,4 = o poro,
 // 1 = a face lisa (o giz fica cheio)
 function stoneTooth(xl: number, zc: number): Float32Array {
   const read = (t: Tex2) => {
@@ -932,7 +932,7 @@ function stoneTooth(xl: number, zc: number): Float32Array {
       const tx = Math.min(T.w - 1, Math.floor(fr(u) * T.w));
       const ty = Math.min(T.h - 1, Math.floor((1 - fr(v)) * T.h));
       const h = T.d[(ty * T.w + tx) * 4] / 255;
-      out[y * WCW + x] = h < 0.3 ? 0 : h < 0.56 ? 0.45 : h < 0.66 ? 0.7 : 1;
+      out[y * WCW + x] = h < 0.24 ? 0 : h < 0.38 ? 0.45 : h < 0.46 ? 0.7 : 1; // (as alturas da pedra esculpida, §266)
     }
   return out;
 }

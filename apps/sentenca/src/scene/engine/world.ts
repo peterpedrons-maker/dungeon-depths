@@ -8,6 +8,7 @@ import { drip } from '../arch';
 import { poca } from '../agua';
 import { CORRIDOR, DW } from '../kit';
 import { Place, QUARTER } from '../place';
+import { vesteMateria } from '../materia';
 import { setPatinaFloor } from '../patina';
 import { fixCoplanar, type CoplanarStats } from '../coplanar';
 import { buildConnector, corridorEnd, route, type Connector, type XZ } from '../connector';
@@ -197,6 +198,7 @@ export function createWorld(cx: WorldCtx) {
     }
     pl.apply(room.group);
     setPatinaFloor(room.group, pl.pos.y); // (o pé das paredes ganha a faixa suja, DESIGN.md §188)
+    vesteMateria(room.group); // (a madeira, o ferro e a pedra das peças de cor lisa, §266)
     if (COPLANAR) copStats[i] = fixCoplanar(room.group); // (as faces coplanares ganham dono: sem z-fighting, DESIGN.md §211)
     if (!room.group.userData.ownShadows) applyShadowFlags(room.group);
     cx.scene.add(room.group);

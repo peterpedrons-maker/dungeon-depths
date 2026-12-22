@@ -3,7 +3,10 @@
 // uma casa na parede), a PEDRA QUADRADA solta, o TAMBOR redondo e os COLARES (o encaixe à vista que diz o que cabe: quadrado, redondo, argola).
 // É o graybox legível das salas 1 e 2 (DESIGN.md §240): o fino é do `cenografo` (o colar se lendo de longe é regra: o colar diz o que cabe).
 import * as THREE from 'three';
-import { THEMES } from '../textures';
+import { relevo } from '../patina';
+import { ALTURA, coisa, THEMES } from '../textures';
+import { pintaBloco, pintaObra } from '../coisas';
+import type { Pintura } from '../pedra';
 import { flagstones, masonry, reliefMat, ST } from '../arch';
 import { facetada, noise3, rochaEstratos, rochaMacro, rockMass, rockMat, rockTexture } from '../rocha';
 import type { Batch } from '../peso';
@@ -407,168 +410,21 @@ export function tambor(M: C4Mats, r: number, h: number) {
 }
 
 // ══ AS TEXTURAS DAS COISAS (cenógrafo, §247) ══
-const rngK = (seed: number) => {
-  let s = seed >>> 0 || 1;
-  return () => ((s = (s * 16807) % 2147483647) & 0xffffff) / 0x1000000;
-};
-const BAY4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
-// um par cor + relevo (128 px = `ST`), desenhado pixel a pixel por `px(x, y) => [r, g, b, altura]`
-function texPar(px: (x: number, y: number) => [number, number, number, number]) {
-  const S = 128;
-  const c = new Uint8ClampedArray(S * S * 4);
-  const hb = new Uint8ClampedArray(S * S * 4);
-  for (let y = 0; y < S; y++)
-    for (let x = 0; x < S; x++) {
-      const [r, g, b, h] = px(x, y);
-      const i = (y * S + x) * 4;
-      c[i] = r;
-      c[i + 1] = g;
-      c[i + 2] = b;
-      c[i + 3] = 255;
-      hb[i] = hb[i + 1] = hb[i + 2] = Math.round(Math.max(0, Math.min(1, h)) * 255);
-      hb[i + 3] = 255;
-    }
-  const mk = (d: Uint8ClampedArray, srgb: boolean) => {
-    const cv = document.createElement('canvas');
-    cv.width = cv.height = S;
-    cv.getContext('2d')!.putImageData(new ImageData(d as unknown as Uint8ClampedArray<ArrayBuffer>, S, S), 0, 0);
-    const t = new THREE.CanvasTexture(cv);
-    t.magFilter = THREE.NearestFilter;
-    t.minFilter = THREE.NearestMipmapNearestFilter;
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-    return t;
-  };
-  return { map: mk(c, true), bump: mk(hb, false) };
-}
-// ruído de valor periódico (128 px), suave
-function ruido(r: () => number, n: number) {
-  const g = Array.from({ length: n * n }, () => r());
-  const at = (i: number, j: number) => g[((j + n) % n) * n + ((i + n) % n)];
-  return (x: number, y: number) => {
-    const fx = (x / 128) * n;
-    const fy = (y / 128) * n;
-    const i = Math.floor(fx);
-    const j = Math.floor(fy);
-    const u = fx - i;
-    const v = fy - j;
-    const su = u * u * (3 - 2 * u);
-    const sv = v * v * (3 - 2 * v);
-    return (at(i, j) * (1 - su) + at(i + 1, j) * su) * (1 - sv) + (at(i, j + 1) * (1 - su) + at(i + 1, j + 1) * su) * sv;
-  };
+// (§266) as pinturas moram em coisas.ts, com a altura de cada pixel; aqui viram material, com o relevo de verdade
+function coisaMat(chave: string, pinta: () => Pintura, fundo: number) {
+  const t = coisa(chave, pinta, fundo, true);
+  return relevo(new THREE.MeshLambertMaterial({ map: t, bumpMap: ALTURA.get(t)!, bumpScale: fundo }));
 }
 // A PEDRA DAS COISAS: a face lavrada e gasta de um bloco claro (o tom das pedras do capítulo, um degrau acima da cantaria). Manchas de tom
 // chapadas com o pontilhado ordenado entre elas (o pintor, não o ruído), as marcas do ponteiro em fileiras tortas, os poros, duas ou três
 // trincas finas e uns veios mais claros. Sem junta nenhuma
 function pedraMat() {
-  const r = rngK(4105);
-  const larga = ruido(r, 4);
-  const media = ruido(r, 9);
-  const base: [number, number, number] = [122, 114, 101];
-  const H = new Float32Array(128 * 128);
-  const K = new Float32Array(128 * 128).fill(1);
-  // as marcas do ponteiro: risquinhos curtos em diagonal, em fileiras
-  for (let row = 0; row < 128; row += 5) {
-    for (let x = (row * 7) % 6; x < 128; x += 4 + Math.floor(r() * 4)) {
-      if (r() < 0.45) continue;
-      const y = row + Math.floor(r() * 3);
-      for (let k = 0; k < 2; k++) {
-        const i = ((y + k) & 127) * 128 + ((x + k) & 127);
-        K[i] *= 0.9;
-        H[i] -= 0.08;
-      }
-    }
-  }
-  // os poros e as lascas pequenas
-  for (let k = 0; k < 140; k++) {
-    const x = Math.floor(r() * 128);
-    const y = Math.floor(r() * 128);
-    const big = r() < 0.15;
-    for (let dy = 0; dy < (big ? 2 : 1); dy++)
-      for (let dx = 0; dx < (big ? 2 : 1); dx++) {
-        const i = ((y + dy) & 127) * 128 + ((x + dx) & 127);
-        K[i] *= 0.74;
-        H[i] -= 0.18;
-      }
-  }
-  // as trincas finas (andam e tremem)
-  for (let k = 0; k < 3; k++) {
-    let x = r() * 128;
-    let y = r() * 128;
-    const a = r() * Math.PI;
-    for (let i = 0; i < 18 + r() * 26; i++) {
-      const j = (Math.round(y) & 127) * 128 + (Math.round(x) & 127);
-      K[j] *= 0.62;
-      H[j] -= 0.3;
-      x += Math.cos(a) + (r() - 0.5) * 0.8;
-      y += Math.sin(a) + (r() - 0.5) * 0.8;
-    }
-  }
-  // os veios claros (a pedra de outra camada)
-  for (let k = 0; k < 2; k++) {
-    let y = r() * 128;
-    for (let x = 0; x < 128; x++) {
-      y += (r() - 0.5) * 0.9 + 0.15;
-      if (r() < 0.25) continue;
-      const j = (Math.round(y) & 127) * 128 + x;
-      K[j] *= 1.12;
-    }
-  }
-  const t = texPar((x, y) => {
-    const i = y * 128 + x;
-    // o tom em degraus: a mancha larga (outra cor da pedra) e a média (o gasto), quantizadas com o pontilhado
-    const m = larga(x, y) * 0.65 + media(x, y) * 0.35;
-    const k0 = 0.84 + m * 0.3;
-    const q = Math.floor(k0 / 0.055 + BAY4[(y & 3) * 4 + (x & 3)]) * 0.055;
-    const k = q * K[i] * (0.98 + r() * 0.04);
-    return [base[0] * k, base[1] * k, base[2] * k * 0.98, 0.7 + (m - 0.5) * 0.25 + H[i]];
-  });
-  const m = new THREE.MeshLambertMaterial({ map: t.map, bumpMap: t.bump, bumpScale: 2.2 });
-  return m;
+  return coisaMat('bloco', pintaBloco, 2.6);
 }
 // A MADEIRA DA OBRA: tábuas velhas de pinho escuro, o veio em fios ondulados, um nó aqui e ali, as bordas das tábuas mais escuras (a terra e a
 // mão), a cal que respingou. `vertical`: o veio ao longo de v (postes)
 function madeiraMat(vertical: boolean) {
-  const r = rngK(vertical ? 4207 : 4206);
-  const tons: [number, number, number][] = [[78, 60, 44], [70, 53, 38], [86, 66, 47], [64, 49, 36]];
-  const larg = 16; // (a tábua: 16 px = 0,3 m)
-  const nos = Array.from({ length: 5 }, () => ({ x: r() * 128, y: r() * 128, r: 1.5 + r() * 2 }));
-  const fase = Array.from({ length: 8 }, () => r() * 6);
-  const t = texPar((x0, y0) => {
-    // (u ao longo do veio, w de través)
-    const [u, w] = vertical ? [y0, x0] : [x0, y0];
-    const tab = Math.floor(w / larg);
-    const ww = w % larg;
-    const c = tons[tab % tons.length];
-    let k = 1;
-    // o veio: fios que ondulam ao longo da tábua
-    const v = Math.sin((ww + 2.2 * Math.sin(u * 0.07 + fase[tab % 8])) * 1.4 + fase[(tab + 3) % 8]);
-    if (v > 0.72) k *= 0.82;
-    else if (v < -0.85) k *= 1.08;
-    // os nós
-    for (const n of nos) {
-      const dx = (vertical ? x0 : x0) - n.x;
-      const dy = y0 - n.y;
-      const d = Math.hypot(dx, dy * 0.6);
-      if (d < n.r) k *= 0.62;
-      else if (d < n.r + 1.2) k *= 0.85;
-    }
-    let h = 0.65 + (v > 0.72 ? -0.06 : 0);
-    // a borda da tábua (a fresta entre uma e outra)
-    if (ww === 0) {
-      k *= 0.45;
-      h = 0.2;
-    } else if (ww === 1 || ww === larg - 1) k *= 0.82;
-    // a ponta da tábua (cada uma termina num lugar)
-    if ((u + tab * 37) % 96 === 0) {
-      k *= 0.5;
-      h = 0.25;
-    }
-    k *= 0.96 + r() * 0.06;
-    const q = Math.floor(k / 0.06 + BAY4[(y0 & 3) * 4 + (x0 & 3)]) * 0.06;
-    return [c[0] * q, c[1] * q, c[2] * q, h];
-  });
-  return new THREE.MeshLambertMaterial({ map: t.map, bumpMap: t.bump, bumpScale: 1.6 });
+  return coisaMat(`obra${vertical}`, () => pintaObra(vertical), 2.4);
 }
 
 // ══ O TETO DE ROCHA (cenógrafo, 20/12, DESIGN.md §248; pedido do Pedro: «os tetos não são mais de tijolo, são ROCHA; o teto da Nave ficou

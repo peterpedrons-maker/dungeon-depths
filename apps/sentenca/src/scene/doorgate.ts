@@ -4,6 +4,8 @@
 // soleira, pintadas à mão em pixel (madeira com cintas de ferro nas salas de tijolo; laje de pedra lavrada com sapata de ferro nas de cantaria).
 // Tudo no quadro da porta de `buildDoor` (kit.ts): origem no meio do vão, no chão; a parede em z = z0; o corredor para -z.
 import * as THREE from 'three';
+import { coisa } from './textures';
+import { pintaPorta } from './coisas';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 // as medidas da porta (as mesmas de kit.ts; repetidas aqui para não criar ciclo de importação)
@@ -87,26 +89,10 @@ class Pix {
   }
 }
 const sc = (c: RGB, k: number): RGB => [c[0] * k, c[1] * k, c[2] * k];
-const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-const dith = (x: number, y: number) => (BAYER4[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
 
 // ── a laje ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-// 96 x 128 px sobre 2,06 x 2,7 m (≈ 2 cm por pixel, a mesma densidade da alvenaria). y = 0 é o ALTO da laje.
+// 192 x 256 px sobre 2,06 x 2,7 m (a mesma densidade da alvenaria). y = 0 é o ALTO da laje.
 export type DoorKind = 'madeira' | 'pedra';
-const TW = 96;
-const TH = 128;
-const yOf = (m: number) => Math.round(TH * (1 - m / 2.7)); // altura em metros -> linha da textura
-const MED = { x: 48, y: yOf(1.43), r: 20 }; // o medalhão de ferro (é nele que a runa brilha)
-
-// um rebite: cabeça clara em cima e à esquerda (a luz vem de lá), sombra embaixo e à direita, e a sombra dele na madeira
-function rivet(P: Pix, x: number, y: number, iron: RGB) {
-  P.set(x, y, sc(iron, 2.5));
-  P.set(x + 1, y, sc(iron, 1.7));
-  P.set(x, y + 1, sc(iron, 1.5));
-  P.set(x + 1, y + 1, sc(iron, 0.7));
-  P.mul(x + 2, y + 1, 0.75);
-  P.mul(x + 1, y + 2, 0.75);
-}
 // a ferrugem escorre de um ferro para baixo (a água desce): 2 a 7 px, cada vez mais fraca
 function rust(P: Pix, x: number, y: number, len: number, r: () => number) {
   let cx = x;
@@ -116,246 +102,9 @@ function rust(P: Pix, x: number, y: number, len: number, r: () => number) {
   }
 }
 
-// o medalhão de ferro, chumbado na laje: aro claro em cima/à esquerda, escuro embaixo/à direita, fundo martelado, quatro cravos
-function medallion(P: Pix, r: () => number, iron: RGB) {
-  const { x: cx, y: cy, r: R } = MED;
-  for (let y = -R - 1; y <= R + 1; y++)
-    for (let x = -R - 1; x <= R + 1; x++) {
-      const d = Math.hypot(x, y * 1.02);
-      if (d > R + 1) continue;
-      if (d > R) {
-        P.mul(cx + x, cy + y, x + y > 0 ? 0.55 : 0.8); // o rebaixo na madeira/pedra em volta
-        continue;
-      }
-      const lit = -(x + y) / (R * 1.41);
-      let c: RGB;
-      if (d > R - 2) c = sc(iron, 1 + 0.75 * lit); // o aro
-      else if (d > R - 3) c = sc(iron, 0.55 - 0.2 * lit); // o degrau do aro para dentro
-      else c = sc(iron, 0.82 + 0.12 * lit + (r() < 0.06 ? 0.35 : 0) - (r() < 0.05 ? 0.2 : 0)); // fundo martelado
-      P.set(cx + x, cy + y, c);
-    }
-  for (const a of [0.8, 2.35, 3.95, 5.5]) rivet(P, cx + Math.round(Math.cos(a) * (R - 1.5)) - 1, cy + Math.round(Math.sin(a) * (R - 1.5)) - 1, iron);
-  rust(P, cx + 6, cy + R + 1, 5, r);
-  rust(P, cx - 9, cy + R, 3, r);
-}
-
-function woodSlab(P: Pix, seed: number, damp: number) {
-  const r = rng(seed);
-  // seis pranchas de larguras desiguais (carpintaria de verdade não sai do esquadro); cada uma com o seu tom
-  const widths = [15, 17, 16, 13, 19, 16];
-  const woods: RGB[] = [
-    [124, 82, 50],
-    [108, 70, 41],
-    [134, 90, 58],
-    [98, 64, 37],
-    [118, 78, 46],
-    [128, 85, 53],
-  ];
-  let x0 = 0;
-  for (let p = 0; p < widths.length; p++) {
-    const w = widths[p];
-    const base = woods[p];
-    // o tom muda devagar ao longo da prancha (uma ponta pegou mais sol na árvore)
-    const tone0 = 0.94 + r() * 0.1;
-    const tone1 = 0.94 + r() * 0.1;
-    for (let y = 0; y < TH; y++)
-      for (let x = x0; x < x0 + w; x++) {
-        const t = y / TH;
-        let k = tone0 + (tone1 - tone0) * t + (r() - 0.5) * 0.04;
-        if (x === x0) k *= 0.42; // a fresta entre as pranchas
-        else if (x === x0 + 1) k *= 1.13; // a quina da prancha pega a luz
-        else if (x === x0 + w - 1) k *= 0.82;
-        P.set(x, y, sc(base, k));
-      }
-    // os VEIOS: três ou quatro linhas que ondulam cada uma do seu jeito, às vezes somem, e contornam o nó
-    const knot = r() < 0.65 ? { x: x0 + 4 + Math.floor(r() * (w - 8)), y: 14 + Math.floor(r() * 100) } : null;
-    const nv = 3 + Math.floor(r() * 2);
-    for (let v = 0; v < nv; v++) {
-      const gx = x0 + 3 + ((v + 0.3 + r() * 0.4) * (w - 5)) / nv;
-      const amp = 0.6 + r() * 1.2;
-      const f = 0.03 + r() * 0.05;
-      const ph = r() * 6.28;
-      let gap = 0;
-      for (let y = 0; y < TH; y++) {
-        if (gap > 0) {
-          gap--;
-          continue;
-        }
-        if (r() < 0.012) gap = 3 + Math.floor(r() * 8);
-        let x = gx + amp * Math.sin(y * f + ph);
-        if (knot) {
-          const dy = (y - knot.y) / 7;
-          x += Math.sign(x - knot.x || 1) * 2.4 * Math.exp(-dy * dy);
-        }
-        P.mul(x, y, 0.78);
-        if (v % 2 === 0) P.mul(x + 1, y, 1.06);
-      }
-    }
-    if (knot) {
-      for (let y = -4; y <= 4; y++)
-        for (let x = -2; x <= 2; x++) {
-          const d = Math.hypot(x / 2.2, y / 3.8);
-          if (d < 0.55) P.mul(knot.x + x, knot.y + y, 0.52);
-          else if (d < 1) P.mul(knot.x + x, knot.y + y, 0.8);
-        }
-      P.mul(knot.x - 1, knot.y - 2, 1.15);
-    }
-    // uma ou outra rachadura curta na ponta da prancha (a madeira secou)
-    if (r() < 0.5) {
-      let cx = x0 + 2 + Math.floor(r() * (w - 4));
-      const top = r() < 0.5;
-      for (let k = 0; k < 6 + r() * 8; k++) {
-        const y = top ? 3 + k : TH - 12 - k;
-        P.mul(cx, y, 0.5);
-        if (r() < 0.25) cx += r() < 0.5 ? -1 : 1;
-      }
-    }
-    x0 += w;
-  }
-  const iron: RGB = [58, 56, 66];
-  // DUAS CINTAS de ferro, cravadas à mão: rebites em espaçamento desigual, um faltando (fica o furo), a ferrugem escorrendo
-  for (const yc of [yOf(2.08), yOf(0.42)]) {
-    for (let x = 0; x < TW; x++) {
-      const bow = x > 30 && x < 70 ? 0 : 0; // (reta)
-      P.set(x, yc + bow, sc(iron, 2.0));
-      P.set(x, yc + 1, sc(iron, 1.05 + (r() < 0.08 ? 0.25 : 0)));
-      P.set(x, yc + 2, sc(iron, 0.95));
-      P.set(x, yc + 3, sc(iron, 0.85 + (r() < 0.08 ? -0.2 : 0)));
-      P.set(x, yc + 4, sc(iron, 0.45));
-      P.mul(x, yc + 5, 0.7); // a sombra da cinta na madeira
-    }
-    let x = 4 + Math.floor(r() * 3);
-    let missing = 2 + Math.floor(r() * 4);
-    while (x < TW - 4) {
-      if (missing-- === 0) {
-        P.set(x, yc + 1, [20, 18, 22]); // o rebite que caiu: só o furo
-        P.set(x + 1, yc + 2, [26, 24, 28]);
-      } else {
-        rivet(P, x, yc + 1, iron);
-        if (r() < 0.45) rust(P, x + Math.floor(r() * 2), yc + 5, 2 + Math.floor(r() * 6), r);
-      }
-      x += 11 + Math.floor(r() * 7);
-    }
-  }
-  medallion(P, r, iron);
-  // as MÃOS: dos dois lados do medalhão, onde os condenados empurraram a porta (a madeira escura e lisa, de gordura)
-  for (const hx of [24, 72])
-    for (let y = yOf(1.5); y < yOf(1.05); y++)
-      for (let x = hx - 6; x <= hx + 6; x++) {
-        const d = Math.hypot((x - hx) / 6, (y - yOf(1.27)) / 9);
-        if (d < 1 && dith(x, y) < (1 - d) * 0.9) P.mul(x, y, 0.84);
-      }
-  // o PÉ: a umidade sobe do chão e a madeira apodrece por baixo; a borda de baixo lascou de tanto bater na soleira
-  const foot = yOf(0.2);
-  let edge = 0;
-  for (let x = 0; x < TW; x++) {
-    edge = Math.max(-3, Math.min(3, edge + (r() < 0.5 ? -1 : 1) * (r() < 0.6 ? 1 : 0)));
-    for (let y = foot + edge; y < TH; y++) {
-      const t = (y - foot - edge) / (TH - foot - edge);
-      P.mul(x, y, 0.92 - 0.25 * t);
-      if (damp > 0) P.mix(x, y, [58, 74, 48], damp * 0.35 * t);
-    }
-    if (r() < 0.12) {
-      const h = 1 + Math.floor(r() * 3);
-      for (let k = 0; k < h; k++) P.set(x, TH - 1 - k, [22, 15, 10]);
-    } else P.mul(x, TH - 1, 0.55);
-  }
-}
-
-function stoneSlab(P: Pix, seed: number, damp: number) {
-  const r = rng(seed);
-  const base: RGB = [124, 116, 104];
-  for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) P.set(x, y, sc(base, 0.97 + (r() - 0.5) * 0.025));
-  // manchas largas de tom (a pedra não é igual de ponta a ponta), de borda pontilhada
-  for (let k = 0; k < 7; k++) {
-    const cx = r() * TW;
-    const cy = r() * TH;
-    const rx = 10 + r() * 22;
-    const ry = 8 + r() * 26;
-    const kk = r() < 0.5 ? 0.92 : 1.07;
-    for (let y = Math.floor(cy - ry); y < cy + ry; y++)
-      for (let x = Math.floor(cx - rx); x < cx + rx; x++) {
-        const d = Math.hypot((x - cx) / rx, (y - cy) / ry);
-        if (d < 1 && dith(x, y) < 1.4 * (1 - d)) P.mul(x, y, kk);
-      }
-  }
-  // o LAVRADO: o pedreiro trabalha em retalhos; em cada um, os golpes do cinzel correm na mesma direção, em fileiras paralelas, e o
-  // retalho vizinho vira para o outro lado (de perto se vê a mão; de longe, só um tom levemente quebrado)
-  const B = 5; // a faixa lisa da borda
-  for (let py = 2; py < TH - 10; py += 9 + Math.floor(r() * 5)) {
-    let px0 = B + 1 + Math.floor(r() * 4);
-    while (px0 < TW - B - 6) {
-      const pw = 9 + Math.floor(r() * 9);
-      const ph = 8 + Math.floor(r() * 6);
-      const dir = r() < 0.5 ? 1 : -1;
-      for (let row = 0; row < ph; row += 3) {
-        for (let x = px0 + (row % 2); x < Math.min(px0 + pw, TW - B - 1); x += 3 + Math.floor(r() * 2)) {
-          if (r() < 0.25) continue;
-          for (let k = 0; k < 2; k++) {
-            P.mul(x + k * dir, py + row + k, 0.9);
-            P.mul(x + k * dir + 1, py + row + k, 1.04);
-          }
-        }
-      }
-      px0 += pw + Math.floor(r() * 3);
-    }
-  }
-  // a faixa da borda, mais lisa, com o chanfro: claro do lado da luz, escuro do outro
-  for (let y = 0; y < TH; y++) {
-    P.mul(B, y, 1.18);
-    P.mul(TW - 1 - B, y, 0.68);
-    P.mul(0, y, 0.6);
-    P.mul(TW - 1, y, 0.6);
-  }
-  // uma rachadura que sobe do canto de baixo (a laje caiu torto uma vez)
-  {
-    let x = 14 + Math.floor(r() * 8);
-    for (let y = TH - 14; y > TH - 14 - 34; y--) {
-      P.mul(x, y, 0.5);
-      P.mul(x + 1, y, 1.12);
-      if (r() < 0.35) x += r() < 0.6 ? 1 : -1;
-      if (r() < 0.08) {
-        // um galho curto
-        let bx = x;
-        for (let k = 0; k < 4; k++) P.mul(--bx, y - k, 0.62);
-      }
-    }
-  }
-  const iron: RGB = [56, 56, 64];
-  medallion(P, r, iron);
-  // as MÃOS: a pedra ficou mais clara e lisa onde muitos empurraram
-  for (const hx of [24, 72])
-    for (let y = yOf(1.5); y < yOf(1.05); y++)
-      for (let x = hx - 6; x <= hx + 6; x++) {
-        const d = Math.hypot((x - hx) / 6, (y - yOf(1.27)) / 9);
-        if (d < 1 && dith(x, y) < (1 - d) * 0.9) P.mul(x, y, 1.09);
-      }
-  // a SAPATA de ferro do pé (a laje assenta nela), com cravos e a ferrugem que mancha a pedra logo acima
-  const shoe = yOf(0.22);
-  for (let x = 0; x < TW; x++) {
-    P.set(x, shoe, sc(iron, 2.1));
-    for (let y = shoe + 1; y < TH - 1; y++) P.set(x, y, sc(iron, 0.95 - 0.25 * ((y - shoe) / (TH - shoe)) + (r() < 0.05 ? 0.3 : 0)));
-    P.set(x, TH - 1, sc(iron, 0.4));
-    if (r() < 0.3) P.mix(x, shoe - 1, [118, 62, 30], 0.4);
-    if (r() < 0.1) rust(P, x, shoe + 2, 3 + Math.floor(r() * 4), r);
-    if (damp > 0 && r() < damp * 0.5) P.mix(x, shoe - 1 - Math.floor(r() * 3), [62, 80, 52], 0.5);
-  }
-  for (let x = 6 + Math.floor(r() * 3); x < TW - 4; x += 12 + Math.floor(r() * 6)) rivet(P, x, shoe + 4, iron);
-}
-
-const slabCache = new Map<string, THREE.CanvasTexture>();
 export function doorSlabTexture(kind: DoorKind, theme = '') {
   const damp = theme === 'umida' ? 1 : theme === 'moss' ? 0.7 : 0;
-  const key = `${kind}|${damp}`;
-  let t = slabCache.get(key);
-  if (!t) {
-    const P = new Pix(TW, TH);
-    if (kind === 'pedra') stoneSlab(P, 911, damp);
-    else woodSlab(P, 77, damp);
-    t = P.texture();
-    slabCache.set(key, t);
-  }
-  return t;
+  return coisa(`slab|${kind}|${damp}`, () => pintaPorta(kind === 'pedra', kind === 'pedra' ? 911 : 77, damp), 3.4); // (a laje, em coisas.ts, §266)
 }
 
 // ── a guia de ferro (as tiras nas ombreiras, dos dois lados da ranhura) ─────────────────────────────────────────────────────────────────

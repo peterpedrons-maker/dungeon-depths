@@ -3,6 +3,7 @@
 // Saiu do scene.ts (DESIGN.md §146); o estado que o resto do motor lê (fovBase, handX, dynStep...) continua no createScene e chega pelo contexto (cx).
 import * as THREE from 'three';
 import { fxView } from '../fx';
+import { uMarcha } from '../patina';
 import { configStore } from '../../story/config';
 import { BUDGET, SHADOWS } from './lights';
 import { dbg } from '../kit';
@@ -125,6 +126,7 @@ export function createQuality(cx: QualityCtx) {
     sfx.setVolumes(c.volMaster / 10, c.volMusic / 10, c.volSfx / 10);
     postMat.uniforms.uBright.value = 1 + c.brightness * 0.07;
     postMat.uniforms.uBloom.value = c.quality === 'baixa' ? 0 : 1;
+    uMarcha.value = c.quality === 'baixa' ? 0 : 1; // (a fundura da pedra, §266)
     postMat.uniforms.uGlowK.value = c.reduceFlash ? 0.08 : 0.16;
     if ((BUDGET[c.quality] ?? BUDGET.alta) !== cx.budget || (SHADOWS[c.shadows] ?? SHADOWS.altas) !== cx.shadowCfg) buildLightPools(c.quality, c.shadows);
     postMat.uniforms.uAO.value = COARSE && c.quality !== 'alta' ? 0 : cx.shadowCfg.ao; // (no celular, a oclusão de ambiente só na qualidade alta, §144)

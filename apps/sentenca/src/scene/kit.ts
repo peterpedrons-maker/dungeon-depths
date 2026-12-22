@@ -3,6 +3,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {
+  ALTURA,
+  poeAltura,
   aoRingTexture,
   aoStripTexture,
   blobShadowTexture,
@@ -26,7 +28,7 @@ import {
   vineTexture,
 } from './textures';
 import { makeInscription, type InscribeOpts, type Inscription } from './inscription';
-import { patina } from './patina';
+import { patina, relevo } from './patina';
 import { poca } from './agua';
 import { wallTorch } from './models';
 import { buildGateSlot, doorSlabTexture, slottedWallGeometry, type DoorKind } from './doorgate';
@@ -62,9 +64,16 @@ export function lambert(map: THREE.Texture | null, color = 0xffffff) {
   const m = new THREE.MeshLambertMaterial({ map, color });
   // (DESIGN.md §188) a alvenaria e o piso pintados à mão: o tom da parede (`tint`) vem na cor do material (a textura é uma só por tema), e a
   // pátina (a variação larga de tom, no lugar do mundo) quebra a repetição
-  const ud = map?.userData as { tint?: number; patina?: number } | undefined;
+  const ud = map?.userData as { tint?: number; patina?: number; fundo?: number } | undefined;
+  // (§266) a altura desenhada junto com a cor: o relevo de verdade (patina.ts)
+  const alt = map ? ALTURA.get(map) : undefined;
+  if (alt) {
+    m.bumpMap = alt;
+    m.bumpScale = ud?.fundo ?? 3;
+  }
   if (ud?.tint !== undefined && color === 0xffffff) m.color.setRGB(ud.tint, ud.tint, ud.tint, THREE.SRGBColorSpace);
   if (ud?.patina) patina(m, ud.patina);
+  else if (alt) relevo(m);
   return m;
 }
 
@@ -1021,9 +1030,12 @@ export function buildDoor(kit: Kit, o0: DoorOpts) {
   // a laje: de madeira com cintas de ferro nas salas de tijolo, de pedra lavrada com sapata de ferro nas de cantaria (as do cap. 2), pintada
   // à mão (doorgate.ts); a textura é uma por tipo, e a repetição cobre a laje inteira (2,06 x 2,7 m)
   const kind: DoorKind = o.wallMat ? 'pedra' : 'madeira';
-  const tex = doorSlabTexture(kind, theme).clone();
+  const base = doorSlabTexture(kind, theme);
+  const tex = base.clone();
   tex.repeat.set(1 / (2 * DW + 0.16), 1 / 2.7);
   tex.offset.set(0.5, 0);
+  tex.userData = { fundo: 3.4 };
+  poeAltura(base, tex); // (a altura com o mesmo pedaço, §266)
   slabG.add(
     new THREE.Mesh(new THREE.ExtrudeGeometry(slab, { depth: 0.09, bevelEnabled: false, curveSegments: 12 }), [
       lambert(tex, 0xe6dcd2),

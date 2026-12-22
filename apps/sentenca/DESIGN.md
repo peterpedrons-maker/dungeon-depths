@@ -38,6 +38,7 @@ substituir uma antiga.
 | o capítulo 2 | §120 (projeto), §122 (a passagem; **sem tela preta, o título por cima da imagem e a descida do capítulo 3: §191**), §123, §126 (planta), §127 a §143, §157 e §160 (uma por sala; §160 = a s18, o fim do capítulo), §161 (o altar do Eco, a linha 2 e o fecho 2→3), §135 (a cena do giz), §156 (a C8 nova); **as salas refeitas pela régua: §165 (a s17), §166 (a s15), §167 (a s10), §169 (a s7), §170 (a s8), §171 (a s1)** | §123 (a s1 antiga: o puzzle das duas grades); §138 (a C8 antiga); §136 (a s10 antiga: o puzzle; a arte, §136.1, continua valendo); §132 (a s7 antiga: o puzzle; a arte, §132.1, continua valendo) |
 | o capítulo 3 (uma seção por sala) | a planta `docs/cap3/planta.md`; §191 (a descida), §192 (o motor do Eco, s1 e s2), §194, §195, §198, §199, §201, §204, §205, §206; **§212 (s12 «Cinzas»: o eco do passado, a Casa conta o que vê)**; **§213 (s13 «No Fundo»: os ecos que contam, um mente)**; **§214 (s14 «Sempre Embaixo da Luz»: o 3º respiro, o fundo do poço, o Escrivão na ponte)**; **§216 (s15 «Sozinha»: a máquina de espelhos; o console gira tudo, o peso escolhe, o eco não barra a luz)**; **§215 (s16 «Encharcada»: a cisterna; o fogo do dado se afoga e mede, o do eco não; o segredo do LANÇAR)**; **§217 (s17 «Todos Contra Mim»: o tribunal dos ecos, ver é ver acontecer e o boato; o altar da Troca, a linha 3 e o fecho do capítulo 3)**; **§223 (as duas gemas que faltavam: o ábaco do Contador na s10 e a mesa de luz da Biblioteca, só depois do Eco)** | |
 | **o capítulo 4 (a Troca)** | a planta `docs/cap4/planta.md` (aprovada 20/12); os puzzles `docs/cap4/puzzles.md`; as duas metades do mundo §234 e a viagem §239; **o motor da Troca e as salas 1 e 2 («Pedra Solta», «A Obra Parada», só com `?cap4=1`): §240**; **as salas 3 e 4 («Colunas Deitadas», as casas de palavra e a escada-painel; «A Nave», a balança que lê as casas e o eco): §243**; a arte delas §241, §246, §247; **a luz fria (o líquido que brilha e o cristal), o lampião e a rocha dos tetos: §248**; **a s5 «Onde a Água Cai» (o respiro 1: a ponte sobre o abismo, a cachoeira, o furo 1 da face 6) e os primeiros fios de luz fria na descida: §249**; **a s6 «Por Cima das Casas» (os ecos como peça: a frase muda de dono; `Eco.gesto`; a laje partida sobre a praça): §250** | |
+| **as texturas e os materiais (o relevo, a pedra, a madeira, o ferro)** | **§266**; a pátina §188; a régua `DIRECAO_DE_ARTE.md` §4.3 | |
 | próximos passos e ritmo | `ROTEIRO.md`; `HISTORIA.md` F0 | §11, §13 |
 
 ## 1. Pitch
@@ -13596,3 +13597,23 @@ segura o dado «ficou bem estranha». E, durante o trabalho: pode ficar de frent
   Agora só ELA se desfaz (`VGrupo.lava`, `vivo.ts` `escorre`): é pintada à parte e escorre como tinta fresca, em regatos de três larguras, uns antes dos outros;
   cada linha estica um pouco para baixo (pouco: esticando muito, o rosto virava uma careta), desbota de degrau em degrau e some de cima para baixo. Atrás dela
   aparece a Casa partida, e fica a rua vazia na chuva por um instante. O som é só água. Quem some primeiro na praça, no plano seguinte, já é outra pessoa.
+
+## 266. A matéria do jogo inteiro: pedra, madeira e ferro esculpidos (pedido do Pedro, 22/12)
+
+Pedro: «antes da gente prosseguir para os próximos capítulos, eu quero que a gente tente melhorar o visual das texturas… textura de parede, de chão, de teto, de porta, de tudo
+que seja possível… das coisas relacionadas ao puzzle». Vale para os capítulos 1 a 4, de uma vez, no motor: nenhuma sala, medida, colisão ou solução mudou.
+- **O relevo de verdade** (`patina.ts`, `relevo`): a altura pintada junto com a cor deixou de ser um truque de luz. De perto a junta AFUNDA (o raio do olho desce na pedra, até uns
+  4 cm; some entre 4,5 e 8 m); a luz sai da inclinação de cada pixel da textura; a cava escurece. No celular, e na qualidade baixa (`uMarcha`), fica só a luz por pixel.
+  `?relevo=0` desliga a fundura, `?relevo=1` força no celular.
+- **A pedra esculpida** (`pedra.ts`): um pintor só para o jogo todo. Cada bloco tem altura, inclinação, quina gasta, lascas e a marca da ferramenta (lisa, ponteiro ou talhadeira);
+  argamassa que falta; lajes partidas que cederam, cascalho na junta. Capítulo 1: `brickTexture`, `floorTexture`, `slabTexture`. Capítulos 2 a 4: `masonry` e `flagstones` (`arch.ts`),
+  que mandam só a DISPOSIÇÃO. A régua é a mesma em tudo: **107 px por metro no PC**, metade no celular.
+- **As coisas** (`coisas.ts`): a porta de madeira e a de pedra, o caixote, o barril, o ferro batido, a placa de pisar, a lousa de fogo, a madeira e o bloco do capítulo 4. O que o jogador
+  LÊ (as casas e a moldura da lousa, o anel da placa, o medalhão da runa) continua no mesmo lugar e na mesma cor.
+- **O que era de uma cor só** (`materia.ts`, `vesteMateria`): vigas, grades, prateleiras, argolas e pés ganharam a matéria no shader, sem textura nova: madeira com o veio no comprimento da
+  peça, ferro martelado com ferrugem marrom, pedra com grão, e a quina gasta das caixas. Sai da cor (`materiaDe`), ou de `material.userData.materia` se a sala quiser outra. O que já tinha
+  textura desenhada, mas sem altura (estantes, tábuas, bronze, telhas), ganhou o relevo a partir da própria pintura. O que BRILHA fica de fora (é sinal de puzzle). `?materia=0` desliga.
+- **A rocha do capítulo 4** também ganhou a fundura e a luz por pixel (`rochaMacro` passou a guardar o relevo do material).
+- **O carregamento:** as pinturas novas custam mais; em troca, cada palavra talhada passou a ser desenhada uma vez e engordada na conta, em vez de 49 vezes (`inscription.ts`; as 348
+  imagens conferidas pixel a pixel, iguais). Cuidado: **a altura de uma textura mora em `ALTURA` (um WeakMap), nunca no `userData`**: o three copia o `userData` por JSON a cada `clone()`, e
+  gravava a imagem inteira (custava 6 s).

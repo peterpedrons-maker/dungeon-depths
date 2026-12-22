@@ -7,6 +7,7 @@
 //    para o mesmo lugar: as quinas de duas faces não se separam), com a normal por face (sem suavizar: a rocha lê como lascas no pixel) e a UV
 //    projetada em metros pela face (nada esticado).
 import * as THREE from 'three';
+import { relevo } from './patina';
 import type { Tex2 } from './arch';
 import { fxDim } from './fx';
 
@@ -237,6 +238,7 @@ export function rockTexture(o: RockTexOpts): RockTex {
 // o material da rocha (relevo forte: a rocha é mais funda que a cantaria); com veios, o brilho mineral
 export function rockMat(t: RockTex, o: { bump?: number; color?: number; glow?: number; glowK?: number } = {}) {
   const m = new THREE.MeshLambertMaterial({ map: t.map, bumpMap: t.bump, bumpScale: o.bump ?? 5, color: o.color ?? 0xffffff });
+  relevo(m); // (§266)
   if (t.glow) {
     m.emissiveMap = t.glow;
     m.emissive = new THREE.Color(o.glow ?? 0xffffff);
@@ -698,7 +700,8 @@ export function rochaEstratos(o: EstratosOpts): RockTex {
 // (`rebate`: a luz que volta do chão e das paredes e chega fraca a um teto alto, somada por cima como brilho próprio, no tom da própria pedra:
 // sem ela, o teto de rocha a 7 ou 10 m ficava preto, e o relevo não se lia; apaga no ESCURO da Casa)
 export function rochaMacro<M extends THREE.MeshLambertMaterial>(m: M, k = 0.3, rebate = 0): M {
-  m.onBeforeCompile = (sh) => {
+  const antes = m.onBeforeCompile; // (o relevo da rocha, §266)
+  m.onBeforeCompile = (sh, r) => {
     sh.uniforms.uRebate = { value: rebate };
     sh.uniforms.uDimR = fxDim;
     sh.vertexShader = sh.vertexShader
@@ -721,6 +724,7 @@ export function rochaMacro<M extends THREE.MeshLambertMaterial>(m: M, k = 0.3, r
           diffuseColor.rgb *= ${(1 - k).toFixed(3)} + ${(2 * k).toFixed(3)} * mm; }`,
       )
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * uRebate * uDimR;');
+    antes.call(m, sh, r);
   };
   m.customProgramCacheKey = () => `rochaMacro${k}|${rebate > 0 ? 1 : 0}`;
   return m;

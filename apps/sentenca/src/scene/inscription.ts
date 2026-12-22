@@ -163,23 +163,47 @@ function chalkCanvas(id: string, seed: number): { c: HTMLCanvasElement; parts: n
   return { c: settled(img), parts };
 }
 
+const rgba = (h: string) => {
+  const n = parseInt(h.slice(1), 16);
+  return (0xff000000 | ((n & 255) << 16) | (n & 0xff00) | (n >> 16)) >>> 0; // (a ordem dos bytes na memória: r, g, b, a)
+};
 function wordCanvas(id: string, age: number, seed: number, frame = false): { c: HTMLCanvasElement; parts: number } {
   const glyphs = glyphsOf(id);
   const parts = Math.max(1, glyphs.length);
   const c = scratch(parts * CELL + PAD * 2, CELL + PAD * 2);
   const ctx = c.getContext('2d', { willReadFrequently: true })!;
-  const size = GLYPH_SIZE;
-  const draw = (dx: number, dy: number, color: string) =>
-    glyphs.forEach((g, i) => drawGlyph(ctx, g, Math.round(PAD + CELL * (i + 0.5) + dx), Math.round(PAD + CELL / 2 + dy), size, color));
-  // sulco: o traço engordado em volta (bem grosso: a escrita precisa aparecer a 5 m, na tela de ~200 linhas)
-  const ring = (rad: number, color: string) => {
-    for (let a = 0; a < 16; a++) draw(Math.round(Math.cos((a / 16) * Math.PI * 2) * rad), Math.round(Math.sin((a / 16) * Math.PI * 2) * rad), color);
+  // (§266) o traço é desenhado UMA vez e engordado na conta (a mesma imagem de antes, pixel a pixel): eram 49 desenhos por palavra, ~3 s no
+  // carregamento
+  glyphs.forEach((g, i) => drawGlyph(ctx, g, Math.round(PAD + CELL * (i + 0.5)), Math.round(PAD + CELL / 2), GLYPH_SIZE, CAL));
+  const W = c.width;
+  const H = c.height;
+  const base = ctx.getImageData(0, 0, W, H);
+  const px = new Uint32Array(base.data.buffer);
+  const cal = rgba(CAL);
+  const sulco = rgba(SULCO);
+  const traco: number[] = [];
+  for (let i = 0; i < px.length; i++) if (px[i]) traco.push(i);
+  px.fill(0);
+  const anel = (rad: number, cor: number) => {
+    const feitos = new Set<number>();
+    for (let a = 0; a < 16; a++) {
+      const dx = Math.round(Math.cos((a / 16) * Math.PI * 2) * rad);
+      const dy = Math.round(Math.sin((a / 16) * Math.PI * 2) * rad);
+      if (feitos.has(dy * 64 + dx)) continue;
+      feitos.add(dy * 64 + dx);
+      for (const i of traco) {
+        const x = (i % W) + dx;
+        const j = i + dy * W + dx;
+        if (x >= 0 && x < W && j >= 0 && j < px.length) px[j] = cor;
+      }
+    }
   };
-  ring(5, SULCO);
-  ring(4, SULCO);
+  anel(5, sulco);
+  anel(4, sulco);
   // cal por dentro
-  ring(2.5, CAL);
-  draw(0, 0, CAL);
+  anel(2.5, cal);
+  for (const i of traco) px[i] = cal;
+  if (frame) ctx.putImageData(base, 0, 0);
   if (frame) {
     // moldura quadrada (rótulo): sulco largo com um fio de cal no meio
     const x0 = PAD + 2;
@@ -198,7 +222,7 @@ function wordCanvas(id: string, age: number, seed: number, frame = false): { c: 
   }
   // desgaste: a cal descascou em pontos, e ficou manchada
   const r = rng(seed);
-  const img = ctx.getImageData(0, 0, c.width, c.height);
+  const img = frame ? ctx.getImageData(0, 0, W, H) : base;
   const d = img.data;
   for (let y = 0; y < c.height; y++) {
     for (let x = 0; x < c.width; x++) {
