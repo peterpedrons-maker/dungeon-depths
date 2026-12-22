@@ -1,6 +1,6 @@
 import { createRequire } from 'node:module';
 const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
-for (const [ir, x, z, chave] of [['embaixodorio', -1, -10.5, 'balde'], ['ceupequeno', -2, -11, 'bancada']]) {
+for (const [ir, x, z, chave] of [['ceupequeno', -2, -11, 'bancada']]) {
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio'] });
   const page = await (await b.newContext({ viewport: { width: 640, height: 360 } })).newPage(); let erros = 0; page.on('pageerror', (e) => { erros++; console.log('ERRO', e.message); });
   await page.goto(`http://127.0.0.1:5317/?cap4=1&ir=${ir}&splash=0&titulo=0&intro=0&lang=pt`, { waitUntil: 'load' });

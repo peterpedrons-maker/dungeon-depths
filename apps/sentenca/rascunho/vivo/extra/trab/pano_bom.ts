@@ -181,6 +181,8 @@ class Folha {
       const R = r * (0.4 + (0.6 * (j - de)) / Math.max(1, M - 1 - de));
       for (let c = j * N * 3; c < (j + 1) * N * 3; c += 3) {
         const dx = x[c] - k[c];
+        // (e pesa: pode ficar para trás, para baixo e para os lados, mas não sobe mais de 5 cm acima do lugar dela)
+        if (x[c + 1] > k[c + 1] + 0.05) x[c + 1] = k[c + 1] + 0.05;
         const dy = x[c + 1] - k[c + 1];
         const dz = x[c + 2] - k[c + 2];
         const q = dx * dx + dy * dy + dz * dz;
