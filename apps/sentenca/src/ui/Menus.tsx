@@ -1090,7 +1090,7 @@ export function Credits({ onBack, snd, roll }: { onBack: () => void; snd: UiSoun
             <b>{tx(M.cInst)}</b>: {tx(M.cInstSrc)}: {tx(M.cInstList)}.
           </p>
           <p>
-            <b>{tx(M.cSfx)}</b> (CC0, via OpenGameArt.org): Kenney (RPG Sound Pack), rubberduck (100 CC0 SFX), Fantozzi ({tx(M.cSteps)}), qubodup ({tx(M.cBall)}),
+            <b>{tx(M.cSfx)}</b> (CC0, via OpenGameArt.org): Kenney (RPG Sound Pack), Vehicle (Fantasy Accessory SFX Library), rubberduck (100 CC0 SFX), Fantozzi ({tx(M.cSteps)}), qubodup ({tx(M.cBall)}),
             Independent.nu ({tx(M.cDrops)}), LEGIT Audio ({tx(M.cFire)}), Tsorthan Grove ({tx(M.cWind)}), NenadSimic ({tx(M.cDrum)}); {tx(M.cRec)}.
           </p>
           <p>

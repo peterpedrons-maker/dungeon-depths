@@ -49,8 +49,8 @@ function pousa(M: Mesa, key: string, v: number, p: number): boolean {
       M.m('erase', 0.07 * v, 0.9, p, { delay: 0.3, off: 0.1, dur: 0.6, hp: 1100, lp: 4800 });
       return true;
     case 'gancho': // pende de uma argola: o ferro estala e a corrente curta balança
-      M.s('latch', 0.26 * v, 0.72, CHEGA, 0.3, p, 4200);
-      M.s('scale_settle', 0.3 * v, 1.1, CHEGA, 0.35, p, 5000, 0.62, 0.8);
+      M.s('latch', 0.42 * v, 0.72, CHEGA, 0.3, p, 4200);
+      M.s('scale_settle', 0.6 * v, 1.1, CHEGA, 0.35, p, 5000, 0.62, 0.8);
       return true;
     case 'fardo': // os três tambores amarrados, no gancho: o ferro, a corda pegando o peso, a pedra batendo na pedra
       M.s('latch', 0.28 * v, 0.62, CHEGA, 0.3, p, 3800);
@@ -58,7 +58,7 @@ function pousa(M: Mesa, key: string, v: number, p: number): boolean {
       pedra(0.42, 0.72, 0.4);
       return true;
     case 'madeira': // a viga ou a roda de madeira
-      M.s('locked', 0.42 * v, 0.72, CHEGA, 0.25, p, 2600);
+      M.s('locked', 0.32 * v, 0.72, CHEGA, 0.25, p, 2600);
       M.s('conta', 0.22 * v, 0.6, CHEGA, 0.25, p, 3000);
       return true;
     case 'roda': // a roda de pedra entra no eixo de ferro
@@ -66,7 +66,7 @@ function pousa(M: Mesa, key: string, v: number, p: number): boolean {
       M.s('maq_tecla', 0.3 * v, 0.8, CHEGA, 0.25, p, 5000);
       return true;
     case 'tabua': // uma tábua no gancho dela
-      M.t('c4_tabua', 0.34 * v, 0.9, CHEGA - 0.16, 0.25, p, 5500, ...C4_AT.entra);
+      M.t('c4_tabua', 0.55 * v, 0.9, CHEGA - 0.16, 0.25, p, 5500, ...C4_AT.entra);
       return true;
     case 'cristal': // o cristal grande no colar: o vidro tocado, frio, e o pé na pedra
       M.s('c4_risco', 0.2 * v, 0.84, CHEGA, 0.7, p, 5200, ...C4_AT.soa);
@@ -126,10 +126,10 @@ export function cap4(M: Mesa, key: string, v: number, pan: number) {
       return;
     // ── s12: a mão tira uma tábua do nicho; e a guarda (as duas, quando troca)
     case 'tabuaSai':
-      M.t('c4_tabua', 0.42 * v, 1, 0, 0.3, p, 6500, ...C4_AT.sai);
+      M.t('c4_tabua', 0.7 * v, 1, 0, 0.3, p, 6500, ...C4_AT.sai);
       return;
     case 'tabuaEntra':
-      M.t('c4_tabua', 0.5 * v, 1, 0, 0.35, p, 6500, ...C4_AT.entra);
+      M.t('c4_tabua', 0.68 * v, 1, 0, 0.35, p, 6500, ...C4_AT.entra);
       return;
     // ── s13: a viga geme, treme e cai no escuro (no meio, sem lado: não se ouve para onde pendeu); presa, os ferros a mordem
     case 'viga':
@@ -206,17 +206,17 @@ export function lugar4(M: Mesa, key: string, v: number, pan: number) {
       pe ^= 1;
       return;
     case 'manga': // uma passada na tábua
-      M.t('c4_pano', 0.42 * v, 1, 0, 0.3, p, 3200, ...C4_AT.manga);
+      M.t('c4_pano', 0.26 * v, 1, 0, 0.3, p, 3200, ...C4_AT.manga);
       return;
     case 'senta':
-      M.s('c4_pano', 0.4 * v, 0.9, 0.35, 0.3, p, 3000, ...C4_AT.tunica);
+      M.s('c4_pano', 0.28 * v, 0.9, 0.35, 0.3, p, 3000, ...C4_AT.tunica);
       M.s('put1', 0.14 * v, 0.6, 1.05, 0.3, p, 900);
       return;
     case 'levanta':
-      M.s('c4_pano', 0.42 * v, 1, 0.1, 0.3, p, 3200, ...C4_AT.tunica);
+      M.s('c4_pano', 0.28 * v, 1, 0.1, 0.3, p, 3200, ...C4_AT.tunica);
       return;
     case 'palma': // o dado pousa na mão dele: a luva, sem pedra
-      M.s('catch', 0.34 * v, 0.82, 0, 0.2, p, 2200);
+      M.s('catch', 0.27 * v, 0.82, 0, 0.2, p, 2200);
       return;
     case 'degrau': // e no degrau: a pedrinha do dado na pedra, posta com cuidado
       M.s('bounce3', 0.26 * v, 0.8, 0, 0.35, p, 3600);
@@ -224,13 +224,13 @@ export function lugar4(M: Mesa, key: string, v: number, pan: number) {
       return;
     // ── O LUGAR
     case 'assenta': // (s2) o eco da obra assenta a pedra que nunca fica: o mesmo som de uma pedra, só que de longe
-      M.m('c4_pedra', 0.5 * v, 0.95, p, { hp: 220, lp: 1700, echo: 0.12 });
+      M.m('c4_pedra', 0.34 * v, 0.95, p, { hp: 220, lp: 1700, echo: 0.12 });
       return;
     case 'conta': // (s6) quem conta bate na pedra com o dedo
-      M.m('c4_troca', 0.36 * v, 1.25, p, { off: 0.55, dur: 0.35, hp: 350, lp: 2600 });
+      M.m('c4_troca', 0.6 * v, 1.25, p, { off: 0.55, dur: 0.35, hp: 350, lp: 2600 });
       return;
     case 'passa': // (s15) a frase chega a mais um eco: três toques de giz, sempre os mesmos, em todos (não diz se alguma palavra mudou)
-      for (let i = 0; i < 3; i++) M.s('chalk1', (0.2 - 0.03 * i) * v, 0.86, i * 0.075, 0.35, p, 4200, 0.3, 0.07);
+      for (let i = 0; i < 3; i++) M.s('chalk1', (0.36 - 0.05 * i) * v, 0.86, i * 0.075, 0.35, p, 4200, 0.3, 0.07);
       return;
     case 'escrita': // (a cidade) alguém escreve numa parede, longe: uma dúzia de toques e um traço
       for (let i = 0; i < 9; i++) M.m(i % 2 ? 'chalk2' : 'chalk1', 0.22 * v * (0.7 + 0.3 * ((i * 7) % 3) / 2), 0.86, p, { delay: 0.17 * i + (i > 4 ? 0.5 : 0), off: 0.12 + ((i * 0.071) % 0.2), dur: 0.1, hp: 500, lp: 2400 });
@@ -244,12 +244,12 @@ export function lugar4(M: Mesa, key: string, v: number, pan: number) {
       return;
     }
     case 'escora': // (s8) o teto está escorado: a madeira range sob o peso
-      M.s('creak', 0.34 * v, 0.82, 0, 0.45, p, 2200);
-      M.s('porta_casa', 0.12 * v, 0.6, 0.35, 0.5, p, 1500, 0.15, 0.7);
+      M.s('creak', 0.15 * v, 0.82, 0, 0.45, p, 2200);
+      M.s('porta_casa', 0.06 * v, 0.6, 0.35, 0.5, p, 1500, 0.15, 0.7);
       return;
     case 'estalo': // (s13) a pedra muito carregada estala, uma vez, lá dentro
       M.s('settle', 0.16 * v, 0.62, 0, 0.8, p, 1100);
-      M.s('c4_viga', 0.1 * v, 0.7, 0, 0.8, p, 420, 0.05, 1.0);
+      M.s('c4_viga', 0.08 * v, 0.7, 0, 0.8, p, 420, 0.05, 1.0);
       return;
     case 'furo': // o vento muito longe, lá em cima, na boca de um poço de 60 a 107 m: quase nada (cada um mais fundo que o outro; ROTEIRO_CENAS 0.7)
       M.s('gust', 0.09 * v, 0.55, 0, 1, p * 0.2, 650, 0, 0, true);

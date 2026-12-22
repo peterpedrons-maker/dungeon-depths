@@ -44,7 +44,9 @@ export type RenderOp =
   // (`s` de s0 a s1 em dur segundos, como engine/viagem.ts: a altura é a curva suave de s e a velocidade sai dela); fora do caminho, a cabine
   // fica parada onde parou, e o som recebe a altura dela a cada passo, como no jogo
   | [number, 'viagem', string]
-  | [number, 'vgRota', number, number, number];
+  | [number, 'vgRota', number, number, number]
+  // (docs/cap4/som.md) o gesto da Troca, com o lado de cada casa
+  | [number, 'troca', 'marca' | 'desfaz' | 'troca' | 'quica', number?, number?];
 
 type Priv = {
   sample(name: string, vol?: number, rate?: number, delay?: number, verb?: number, pan?: number): void;
@@ -104,6 +106,9 @@ export async function renderAudio(secs: number, ops: RenderOp[], sr = 48000, dry
           break;
         case 'steps':
           s.step(o[2]);
+          break;
+        case 'troca':
+          s.troca(o[2], o[3] ?? 0, o[4] ?? 0);
           break;
         case 'ambient':
           amb = { ...amb, ...o[2] };

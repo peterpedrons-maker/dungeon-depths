@@ -720,7 +720,7 @@ export function buildC4PedraSolta(ctx: Ctx): Room {
     fog: { color: '#040605', near: 9, far: 30 },
     ambient: { color: 0x6c96ae, intensity: 4.6 }, // (§268)
     boxes: [...boxes, ...Object.values(caixaDe), caixaL, ...kit.boxes],
-    ambience: { size: 0.8, drips: [{ x: 6.2, y: 0, z: -6.4 }, { x: -4.0, y: 0, z: -16.5 }] },
+    ambience: { size: 0.8, drips: [{ x: 6.2, y: 0, z: -6.4 }, { x: -4.0, y: 0, z: -16.5 }], raros: [{ som: 'graos', cada: [35, 80] }] },
     // (a auto-mira de longe: o arremesso da Troca alcança longe, e as casas são alvos grandes; o `raio` do motor, 3,2 m, é o do posicionar)
     autoAim: { raio: 6.5 },
     casas: () => casas,
@@ -731,13 +731,14 @@ export function buildC4PedraSolta(ctx: Ctx): Room {
         emL[a] = emL[b] ?? null;
         emL[b] = y;
         aplicaL();
-        return { a: emL[a] ? [lanterna] : [], b: emL[b] ? [lanterna] : [] };
+        return { a: emL[a] ? [lanterna] : [], b: emL[b] ? [lanterna] : [], som: [emL[a] ? 'gancho' : null, emL[b] ? 'gancho' : null] };
       }
       const x = em[a] ?? null;
       em[a] = em[b] ?? null;
       em[b] = x;
       aplica();
-      return { a: em[a] ? [obj[em[a]!]] : [], b: em[b] ? [obj[em[b]!]] : [] };
+      const som = (q: string | null | undefined) => (q ? 'pedrona' : null);
+      return { a: em[a] ? [obj[em[a]!]] : [], b: em[b] ? [obj[em[b]!]] : [], som: [som(em[a]), som(em[b])] };
     },
     rects: () => {
       const r: Rect[] = [...rects, ...kit.rects, ...door.rects(true)];

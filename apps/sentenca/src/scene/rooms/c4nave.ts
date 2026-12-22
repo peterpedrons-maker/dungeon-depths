@@ -733,7 +733,8 @@ export function buildC4Nave(ctx: Ctx): Room {
     boxes: [...boxes, ...baixa.boxes, ...Object.values(caixa), ...kit.boxes],
     sockets,
     interactables,
-    ambience: { size: 1.0 },
+    // (no fim da nave ouve-se a água antes de vê-la: a cachoeira da s5, do outro lado do corredor de 12 m; docs/cap4/planta.md §1)
+    ambience: { size: 1.0, fontes: [{ som: 'queda', x: SALA.mundo.saida.x, y: 1.5, z: Z0 - 12, r: 27, v: 0.42, lp: 620 }], raros: [{ som: 'graos', cada: [40, 90] }] },
     autoAim: { raio: 7 },
     casas: () => casas,
     trocar(a, b) {
@@ -741,7 +742,8 @@ export function buildC4Nave(ctx: Ctx): Room {
       em[a] = em[b] ?? null;
       em[b] = x;
       aplica();
-      return { a: em[a] ? [obj[em[a]!]] : [], b: em[b] ? [obj[em[b]!]] : [] };
+      const som = (q: string | null | undefined) => (q ? (q[1] === 'a' ? 'gancho' : q[0] === 'G' ? 'pedrona' : 'pedrinha') : null);
+      return { a: em[a] ? [obj[em[a]!]] : [], b: em[b] ? [obj[em[b]!]] : [], som: [som(em[a]), som(em[b])] };
     },
     rects: () => {
       const r: Rect[] = [...rects, ...kit.rects, ...baixa.rects, ...door.rects(doorK > 0.85), ...entrance.rects()];

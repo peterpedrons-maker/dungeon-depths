@@ -66,7 +66,7 @@ A planta aprovada (`docs/cap4/planta.md`), os puzzles projetados pelo enigmista 
 | s3 | Colunas Deitadas · na tela, por ora, o nome da planta (PUZZLES.md Sala 64) | **graybox no jogo** (20/12, §243; `verify_c4_colunasdeitadas`): as casas de PALAVRA (`trocaPalavras`), a escada (três trechos) e o boato como lousas-painel, a Casa que ergue os fustes na ordem da frase, inteira ou nada; a solução e o erro típico (a ordem talhada) testados andando e arremessando; colisão sem buraco. **Falta:** a arte (o monte, a cruz escondida do chão), o nome, a legenda e as duas frases (narrador), os sons, o Pedro andar |
 | — | o corredor s3 → s4 | **a pergunta q20, EM VEZ DE, no jogo** (`story/quiz.ts`; as opções do roteiro de cenas, provisórias até o narrador) |
 | s4 | A Nave · na tela, por ora, o nome da planta (PUZZLES.md Sala 65) | **graybox no jogo** (20/12, §243; `verify_c4_nave`): a balança da porta é a `makeScale` (agora lê o peso das casas e o eco), a alta é da sala, a galeria; o dado e o eco seguram o berço alto e o dado pousa sobre o eco (conferido); a solução e o erro típico («a alta já está quase») testados; colisão sem buraco. **Falta:** a arte, o nome e a legenda (narrador), os sons, o Pedro andar |
-| — | o corredor s4 → s5 (12 m, de propósito) | **no jogo** (21/12, §249): a porta da Nave dá nele. **Falta:** o som da água que se ouve dele (sonoplasta) |
+| — | o corredor s4 → s5 (12 m, de propósito) | **no jogo** (21/12, §249): a porta da Nave dá nele; a água da s5 se ouve no fim da nave (§272) |
 | s5 | Onde a Água Cai · na tela «Corda Bamba» (respiro 1, sem puzzle) | **feita** (cenógrafo, 21/12, §249): a ponte do templo quebrada e a coluna tombada sobre o abismo, a cachoeira por cima da parede partida, o rio 24 m abaixo até o arco, o feixe do furo 1 atravessando o vapor; cair da coluna → o escuro e a volta à cabeceira; colisão sem buraco. O nome, a legenda («Até o ar está molhado.»), a p35 e o achado de MEDO: narrador, 21/12 (`docs/cap4/textos.md` §11). **Falta:** o som da queda e do rio (sonoplasta), o Pedro andar |
 | — | o corredor s5 → s6 (6,5 m) | **no jogo** (21/12, §250): a porta leste da s5 deixou de estar tampada |
 | s6 | Por Cima das Casas · na tela, por ora, o nome da planta (PUZZLES.md Sala 67) | **graybox no jogo** (21/12, §250; `verify_c4_porcimadascasas`, a regra em `scene/porcimaLeitura.js`, a mesma do verificador): os três ecos como peça (o gesto muda com as pedras no fim do laço, `Eco.gesto`; a cópia da pedra em pontos na mão), as seis tábuas de argola com a frase, as pedras GRANDE e PEQUENA com o nome, o banco vazio e o guincho, o cabide, a laje partida com a vista (`views`; um fundo pintado a 7 m até a s10 existir), a porta com a argola; a solução e o erro típico testados, dez arremessos de verdade, a auto-mira no PC e no celular emulado (a prateleira não precisou de lousa-painel); colisão sem buraco. **Falta:** a arte (cenógrafo), as frases, o nome, a legenda e a q21 (narrador), os sons (sonoplasta), o Pedro andar |
@@ -81,7 +81,7 @@ A planta aprovada (`docs/cap4/planta.md`), os puzzles projetados pelo enigmista 
 | s11 a s17 | | por fazer (de duas em duas, com link de teste, como no capítulo 3) |
 
 **O motor da Troca** (§240.1): `engine/troca.ts`, a regra do toque em `scene/trocaRegra.js` (conferida contra o modelo por `verify_troca`), a
-auto-mira das casas, o ✕, a troca à vista, `ctx.troca`, `__mdd.troca()`. Os sons e o desenho do ✕ são provisórios.
+auto-mira das casas, o ✕, a troca à vista, `ctx.troca`, `__mdd.troca()`. Os sons estão prontos (§272); o desenho do ✕ é provisório.
 
 **A conta do orçamento** (a planta §7, o que as salas feitas já cumprem):
 - **P:** o cartão «QUATRO · O Nome» na descida e a viagem: feitos (§239).
@@ -123,11 +123,11 @@ auto-mira das casas, o ✕, a troca à vista, `ctx.troca`, `__mdd.troca()`. Os s
 - **s13 «Subsolo 2»** (chave «Debaixo do Templo»): puzzle e textos feitos; o **furo 4 (B)**: feito; **FALTA** a arte (em feitura).
 - **s14 «Estufa»** (chave «Verde»), o **respiro 3**: o **furo 5 (A)**, a **gema 1 (C10)** e a **folha p40** (caminho): feitos; **FALTA** a arte (em feitura).
 - **s15, s16, s17:** em feitura (22/12).
-- **O capítulo, até aqui:** gemas 3 de 4 (s7, s10, s14; falta a do Museu, na volta); furos 5 de 6 (s5, s9, s10, s13, s14; falta o da s16); folhas 6 de 6; segredos de volta: o D3 da
-  s8 (faltam o Museu e a p22, pelo elevador da cidade); perguntas 3 de 3; respiros 3 de 3; Escrivão 1 de 1; achados de palavra 5; momentos de história 4 (s5, s9, s10, s12; falta a
+- **O capítulo, até aqui:** gemas 4 de 4 (s7, s10, s14 e a do Museu dos Nomes, na volta: `docs/cap4/puzzles.md` §18); furos 5 de 6 (s5, s9, s10, s13, s14; falta o da s16); folhas 6 de 6; segredos de volta: o D3 da
+  s8, o Museu e a p22 (pelo elevador da cidade, com um eco a mais na Biblioteca; 22/12); perguntas 3 de 3; respiros 3 de 3; Escrivão 1 de 1; achados de palavra 5; momentos de história 4 (s5, s9, s10, s12; falta a
   s17); pensamentos até 11 (decidido em 22/12, §270).
-- **Falta no fim do capítulo:** a cena do Contador na praça e a história 1 (o sino, depois da s11); a viagem do elevador cidade ↔ Biblioteca com a gema do Museu e a p22; os ecos que somem no
-  meio do gesto; os sons do capítulo; a conversa a giz com o eco da s2; a viagem de volta 4→3; os caminhos de fogo da ponte, das gangorras e do Fio Pesado no desenho novo; o mapa com as seis faces.
+- **Falta no fim do capítulo:** a cena do Contador na praça e a história 1 (o sino, depois da s11); os ecos que somem no
+  meio do gesto; o Pedro ouvir os sons do capítulo (§272, `docs/cap4/som.md`); a conversa a giz com o eco da s2; a viagem de volta 4→3; os caminhos de fogo da ponte, das gangorras e do Fio Pesado no desenho novo; o mapa com as seis faces.
 
 ## Próximos passos (em ordem)
 

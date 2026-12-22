@@ -6,13 +6,14 @@
 // A REGRA (src/scene/filaEcos.js, a MESMA do verificador): cada eco repete a frase com UMA mania, em vez de uma palavra diz outra; se a palavra dele não
 // está na frase, ele a repete inteira. Duas palavras que viram a mesma nunca mais se separam. A Troca leva o banco com quem está sentado nele.
 // A SOLUÇÃO (PUZZLES.md Sala 76): a ordem em que a frase sai como entrou, uma só entre 5.040. «Tentar abrir». Errado: a recusa (o escuro, os ecos de volta).
-// Graybox do `enigmista`: a arte é do `cenografo`; a frase, a verga, o nome na tela e a legenda passam pelo `narrador`.
+// A ARTE (cenógrafo): `rooms/c4rioArte.ts` (o lugar e a forma dos bancos); a frase, a verga, o nome na tela e a legenda passam pelo `narrador`.
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
 import { floorPlane, ST } from '../arch';
 import { Batch } from '../peso';
 import { lerpPose, makeEco, type Eco, type EcoPose } from '../ecos';
 import { blocoGeo, c4Mats, colarChao, malhaTeto, solido, tetoRocha } from './c4kit';
+import { arteRio, bancoEco } from './c4rioArte';
 import { lanternaMalha } from './c4obraparada';
 import { criaLuzFria } from '../luzfria';
 import { planPlace } from '../plan';
@@ -198,24 +199,13 @@ export function buildC4EmbaixoDoRio(ctx: Ctx): Room {
     yaw: number;
     fala: number; // (s) até quando está dizendo
   }
-  const pontoGeo = new THREE.CylinderGeometry(0.022, 0.022, 0.02, 8).rotateZ(Math.PI / 2);
   const OUVE: EcoPose = { sit: 1, seat: BANCO.h, lean: 0.1, head: 0.25, armR: [0.5, 0.1, 0.5], armL: [0.5, 0.1, 0.5] };
   const DIZ: EcoPose = { sit: 1, seat: BANCO.h, lean: 0.3, head: -0.05, armR: [1.7, 0.25, 1.5], armL: [0.5, 0.1, 0.5] };
   const FIG: Record<string, Sentado> = {};
   SALA.ecos.forEach((e, i) => {
-    const banco = new THREE.Group();
-    const b = new THREE.Mesh(blocoGeo(BANCO.w, BANCO.h, BANCO.w, 15200 + i), M.stone);
-    b.position.y = BANCO.h / 2;
-    b.castShadow = true;
-    banco.add(b);
-    for (const k of e.nome) {
-      const p = new THREE.Mesh(pontoGeo, M.dark);
-      p.position.set(-BANCO.w / 2, BANCO.h / 2 + (1 - Math.floor(k / 3)) * 0.1, ((k % 3) - 1) * 0.1);
-      p.userData.noCollide = true;
-      banco.add(p);
-    }
+    const banco = bancoEco(M, BANCO.w, BANCO.h, e.nome, 15200 + i);
     kit.group.add(banco);
-    const fig = makeEco({ x: 0, z: 0, yaw: 0, keys: [[0, OUVE]], period: 1, n: 240, seed: 15300 + i * 19, gain: 1.4, limbs: 3.0 });
+    const fig = makeEco({ x: 0, z: 0, yaw: 0, keys: [[0, OUVE]], period: 1, n: 300, seed: 15300 + i * 19, gain: 1.85, limbs: 3.2 });
     kit.group.add(fig.points);
     FIG[e.id] = { id: e.id, banco, fig, pose: OUVE, yaw: -Math.PI / 2, fala: -1 };
   });
@@ -294,15 +284,13 @@ export function buildC4EmbaixoDoRio(ctx: Ctx): Room {
   }
   const lf = criaLuzFria({ seed: 15401, longe: SALA.lugares.map((l) => [X1, LJ.y, l.p[1], 1.3] as [number, number, number, number]) });
   const PINGA: [number, number][] = [[-1.6, -11.4], [-2.4, -7.6], [-1.2, -3.8]];
-  for (const [i, [x, z]] of PINGA.entries()) {
-    lf.cacho(V(x, H + 0.05, z), V(0, -1, 0), 0.55 - i * 0.08, { quantos: 5, abre: 0.6 });
-    lf.poca(x, 0.004, z, 0.4);
-    kit.puddle(x - 0.3, z + 0.4, 1.5, i * 0.7);
-    kit.light(x + 0.9, H - 1.2, z, 0x9ad8bc, 26).range = 8.5;
-  }
-  lf.fio(V(X0, 4.6, -9.4), V(X0, 0.06, -9.2), V(1, 0, 0), { w: 0.16, poca: 0.35, chao: 0.004 });
-  kit.damp(X0, 0.05, -9.2, 1, 0, 1.8);
-  kit.damp(X0, 0.05, -4.4, 1, 0, 1.4);
+  const frias = PINGA.map(([x, z], i) => {
+    lf.cacho(V(x, H + 0.05, z), V(0, -1, 0), 0.55 - i * 0.08, { quantos: 6, abre: 0.6 });
+    const l = kit.light(x + 0.9, H - 1.2, z, 0x9ad8bc, 27);
+    l.range = 9;
+    return l;
+  });
+  arteRio({ kit, B, M, boxes, rects, caixa: SALA.caixa, H, lugares: SALA.lugares.map((l) => l.p[1]), pinga: PINGA, patamar: { x0: PX0, x1: PX1, z1: PZ1 }, lf, frias });
 
   B.flush(kit);
   kit.bake();
@@ -337,10 +325,11 @@ export function buildC4EmbaixoDoRio(ctx: Ctx): Room {
     start: new THREE.Vector3(SALA.mundo.entrada.x, PY, Z0 + 0.9),
     startYaw: Math.PI, // (de frente para o sul: a fila à esquerda, a porta no fim)
     fog: { color: '#050404', near: 10, far: 32 },
-    ambient: { color: 0x6c96ae, intensity: 2.6 },
+    ambient: { color: 0x6c96ae, intensity: 3.0 },
     boxes: [...boxes, ...Object.values(casaBox), ...kit.boxes],
     interactables,
-    ambience: { size: 0.6, drips: PINGA.map(([x, z]) => ({ x, y: 0, z })) },
+    // (o rio do abismo corre em cima do teto: o grave dele na galeria inteira, e a queda longe, atrás da pedra)
+    ambience: { size: 0.6, drips: PINGA.map(([x, z]) => ({ x, y: 0, z })), fontes: [{ som: 'rio', x: 0, y: H, z: (Z0 + Z1) / 2, r: 26, v: 1.3, lp: 520 }, { som: 'queda', x: 0, y: H + 4, z: Z0, r: 24, v: 0.3, lp: 380 }] },
     autoAim: { raio: 7 },
     casas: () => casas,
     trocar(a, b) {
@@ -350,7 +339,7 @@ export function buildC4EmbaixoDoRio(ctx: Ctx): Room {
       onda = Math.min(R.LUGARES.indexOf(a), R.LUGARES.indexOf(b)) - 1;
       tOnda = PASSA * 0.4;
       mudou = true;
-      return { a: [FIG[em[a]].banco], b: [FIG[em[b]].banco] };
+      return { a: [FIG[em[a]].banco], b: [FIG[em[b]].banco], som: ['banco', 'banco'] };
     },
     rects: () => [...rects, ...kit.rects, ...door.rects(doorK > 0.85), ...entrance.rects(), ...SALA.lugares.map((l) => [l.p[0] - 0.5, l.p[1] - 0.42, l.p[0] + 0.42, l.p[1] + 0.42, 1.4] as Rect)],
     clampDie(p, vel, e, Rd) {
@@ -384,7 +373,7 @@ export function buildC4EmbaixoDoRio(ctx: Ctx): Room {
             f.fala = t + PASSA * 2.2;
             if (mudou) mostra(onda, R.vozes(em)[onda]);
             const [x, z] = SALA.lugares[onda].p;
-            if (ctx.here()) ctx.sfx('ecoFala', 'ponto', V(x, 1.2, z), 0.25 + 0.5 * Math.max(0, 1 - Math.hypot(ctx.player.pos.x - x, ctx.player.pos.z - z) / 9));
+            if (ctx.here()) ctx.sfx('lugar4', 'passa', V(x, 1.2, z), 0.25 + 0.5 * Math.max(0, 1 - Math.hypot(ctx.player.pos.x - x, ctx.player.pos.z - z) / 9));
           }
         }
       } else if ((descansa -= dt) <= 0) {

@@ -19,7 +19,7 @@ import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
 import { floorPlane, ST } from '../arch';
 import { Batch } from '../peso';
 import { trocaPalavras, type Inscription } from '../inscription';
-import { blocoGeo, c4Mats, entulho, malhaTeto, solido, tetoRocha } from './c4kit';
+import { blocoGeo, c4Mats, entulho, malhaTeto, solido, tetoRocha, manchaFria } from './c4kit';
 import { makeBrazier } from '../brazier';
 import { lanternaMalha } from './c4obraparada';
 import { planPlace } from '../plan';
@@ -190,7 +190,7 @@ export function buildC4PedraMaisVelha(ctx: Ctx): Room {
     kit.group.add(ceu);
     lightShaft(kit.group, V(FX, H, FZ), V(FX, 0, FZ), FURO_R * 0.8, SALA.furo.mancha / 2, FRIO, 0.06);
     fineDust(kit.group, V(FX, H - 0.5, FZ), V(FX, 0.2, FZ), 0.4, 0.5, 140, 0xe8f4ee);
-    kit.lightPool(FX, FZ, SALA.furo.mancha * 0.75, 0, FRIO);
+    manchaFria(kit.group, FX, 0, FZ, SALA.furo.mancha * 0.75, FRIO);
     // A ÚNICA LUZ FRIA da sala: a do furo (acende o chão do caminho e o pé do arco; não chega na pedra nem na porta)
     kit.light(FX, 1.6, FZ, 0x8fbcae, 9).range = 5;
   }
@@ -545,7 +545,7 @@ export function buildC4PedraMaisVelha(ctx: Ctx): Room {
     ambient: { color: 0x6c96ae, intensity: 2.99 }, // (§268; antes, §255: um tico mais: a rocha das paredes e o arco se leem; o foco continua a pedra acesa)
     boxes: [...boxes, entulhoBox, ...kit.boxes],
     interactables,
-    ambience: { size: 0.95 },
+    ambience: { size: 0.95, raros: [{ som: 'furo', cada: [20, 45], x: FX, z: FZ, r: 15 }, { som: 'graos', cada: [45, 100] }] },
     autoAim: { raio: 7 },
     casas: () => casas,
     trocar(a, b) {
@@ -555,7 +555,8 @@ export function buildC4PedraMaisVelha(ctx: Ctx): Room {
       }
       // o fogo (o braseiro e a lâmpada do nicho): quem está aceso troca
       poeFogo(fogoL, fogoB);
-      return {};
+      const som = (id: string) => ((id === 'B' ? fogoB : fogoL) ? 'fogo' : null);
+      return { som: [som(a), som(b)] };
     },
     rects: () => {
       const r: Rect[] = [...rects, ...kit.rects, ...door.rects(doorK > 0.85), ...entrance.rects()];
@@ -589,7 +590,7 @@ export function buildC4PedraMaisVelha(ctx: Ctx): Room {
           doorK = Math.min(1, doorK + dt / 1.4);
           door.setOpen(doorK);
         }
-        if (t0 < 0.6 && tSim >= 0.6) ctx.sfx('stoneSlide', undefined, V((VX0 + VX1) / 2, 1, (VZ0 + VZ1) / 2));
+        if (t0 < 0.6 && tSim >= 0.6) ctx.sfx('cap4', 'monte', V((VX0 + VX1) / 2, 1, (VZ0 + VZ1) / 2));
         if (tSim >= 0.6 && caiK < 1) {
           caiK = Math.min(1, caiK + dt / 1.3);
           poeEntulho();

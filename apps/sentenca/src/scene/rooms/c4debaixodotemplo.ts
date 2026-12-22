@@ -430,7 +430,7 @@ export function buildC4DebaixoDoTemplo(ctx: Ctx): Room {
     boxes: [...boxes, ...Object.values(caixa), ...kit.boxes],
     sockets,
     interactables: [],
-    ambience: { size: 0.8 },
+    ambience: { size: 0.8, raros: [{ som: 'estalo', cada: [35, 80] }, { som: 'furo', cada: [20, 45], x: FX, z: FZ, r: 9 }] },
     autoAim: { raio: 8 },
     casas: () => casas,
     trocar(a, b) {
@@ -438,7 +438,8 @@ export function buildC4DebaixoDoTemplo(ctx: Ctx): Room {
       em[a] = em[b] ?? null;
       em[b] = x;
       aplica();
-      return { a: em[a] ? [obj[em[a]!]] : [], b: em[b] ? [obj[em[b]!]] : [] };
+      const som = (q: string | null | undefined) => (q ? (q === 'FD' ? 'fardo' : q[0] === 'G' ? 'pedrona' : 'pedra') : null);
+      return { a: em[a] ? [obj[em[a]!]] : [], b: em[b] ? [obj[em[b]!]] : [], som: [som(em[a]), som(em[b])] };
     },
     rects: () => {
       const r: Rect[] = [...rects, ...kit.rects, ...door.rects(true), ...entrance.rects()];
@@ -496,11 +497,11 @@ export function buildC4DebaixoDoTemplo(ctx: Ctx): Room {
         if (!ctx.here()) poeInicio();
         else {
           tQueda = 0;
-          ctx.sfx('bridgeBreak', undefined, V(VG.meio, VG.y0, VG.z));
+          ctx.sfx('cap4', 'viga');
         }
       } else if (bom > 0.7) {
         solved = true;
-        ctx.sfx('latchShut', undefined, V(MU.x1, VG.y0, VG.z));
+        ctx.sfx('cap4', 'ferros', V(MU.x1, VG.y0, VG.z));
       }
     },
     reset() {

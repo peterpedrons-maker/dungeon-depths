@@ -1,4 +1,4 @@
-# Capítulo 4 · Troca · os puzzles (projeto do `enigmista`): s1 «Pedra Solta», s2 «A Obra Parada», s3 «Colunas Deitadas», s4 «A Nave», s6 «Por Cima das Casas», s7 «O Pátio Partido», s8 «Entulho», s9 «A Pedra Mais Velha», s10 «Os Que Ficaram», s11 «Portas Iguais», s12 «Sem Nome», s13 «Debaixo do Templo», s14 «Verde», s15 «Embaixo do Rio», s16 «Céu Pequeno», s17 «Quatro Linhas» e o motor da Troca
+# Capítulo 4 · Troca · os puzzles (projeto do `enigmista`): s1 «Pedra Solta», s2 «A Obra Parada», s3 «Colunas Deitadas», s4 «A Nave», s6 «Por Cima das Casas», s7 «O Pátio Partido», s8 «Entulho», s9 «A Pedra Mais Velha», s10 «Os Que Ficaram», s11 «Portas Iguais», s12 «Sem Nome», s13 «Debaixo do Templo», s14 «Verde», s15 «Embaixo do Rio», s16 «Céu Pequeno», s17 «Quatro Linhas», o segredo de volta «O Museu dos Nomes» (§18) e o motor da Troca
 
 > **22/12, por fim: as salas 15, 16 e 17, projeto e graybox NO JOGO (seções 15 a 17; só com `?cap4=1`): o capítulo 4 tem as 17 salas.** A s15 «Embaixo do Rio» (os ecos
 > como peça: a frase passa de um em um, cada um com uma mania; uma ordem em 5.040; nota 12). A s16 «Céu Pequeno» (máquina com todas as faces: as rodas dentadas; uma
@@ -2928,6 +2928,73 @@ glifo do altar, SEGUIR, estava avistado desde o cap. 1.
   "custo": {"toque": 3, "giro": 1.2, "giz": 6, "fogo": 6, "tentar": 5, "recusa": 6, "volta": 6, "pensar": 30}
 }
 ```
+
+## 18. O segredo de volta · «O Museu dos Nomes» (na Biblioteca) · a folha p22 (Peso) e a gema 2 (Troca) · `tools/verify_c4_museu.mjs`
+
+> **22/12, NO JOGO (só com `?cap4=1`).** `rooms/bibMuseu.ts`, chamado pela Biblioteca só com `CAP4` (sem ele os pedestais são o código de antes); a
+> regra em `scene/museuNomes.js`, a mesma do verificador. Teste: `?cap4=1&ir=museu` (com a Troca) e `?cap4=1&ir=museupeso` (antes dela). Jogado no
+> navegador: a folha, os dois CHAVE quicando, um erro (recusa, só o Museu volta), a solução com arremessos de verdade e a gema.
+
+### 18.1 A ideia
+**Com o Peso (a folha, uma descoberta).** Cada pedestal é uma balança entre a coisa (o prato, em cima) e o nome (a lápide, pendurada num vão da frente).
+O nome pesa o que pesa a coisa dele. Antes do marco `peso`, tudo travado no meio: o Museu de sempre. Com ele, sete ficam no meio e a CHAVE que falta
+**pende para o nome**: o prato sobe, a lápide desce até o pé. O dado de Peso no prato vazio (ele pesa 2, a chave 1) desce o prato, a lápide sobe, e no
+vão que ela tapava está a **p22**. Nem o dado equilibra aquele pedestal: pende para o outro lado (HISTORIA.md B10).
+
+**Com a Troca (a gema): «um nome sem dono desequilibra tudo».** Na parede do leste há duas **contas** talhadas, na gramática da quantidade: a do Museu
+como ele é, «UM NOME · ZERO COISA · SETE IGUAL» (um pende para o nome, nenhum para a coisa, sete iguais; sete = `n1 n1`), e, em cima do nicho da gema,
+outra: «**SETE NOME · ZERO COISA · UM IGUAL**». A primeira ensina a ler a segunda, e a p22 diz o mesmo em palavras. O Museu tem de ficar inteiro como o
+pedestal que ela deixou: só a chave que tem dono continua igual. Duas coisas que nada diz:
+1. **Dentro do Museu a conta não fecha.** Trocar não muda o peso total: se uma coisa vai para um nome mais pesado, outra vai para um mais leve. Alguém sempre
+   pende para a coisa. É preciso **tirar uma** (como ela fez), e o lugar é o **plinto** do Átrio: o mesmo prato, sem nome.
+2. **É uma cadeia.** Só há um jeito: a coisa **mais pesada** sai, e cada nome fica com a **logo mais leve** que a dele; o nome mais leve de todos fica vazio.
+   A ordem dos pesos não está escrita: sai das próprias balanças (e não é a do tamanho: o sino de bronze pesa mais que a mesa).
+**A hipótese que cai:** «balança se equilibra» (o hábito do capítulo 2 inteiro). Aqui o equilíbrio é o começo.
+
+### 18.2 O lugar e as casas
+Ala do Museu, coordenadas da Biblioteca. Pesos: giz 1, livro 2, mesa 3, sino 4, dado de pedra 5, porta 6; chave 1; o dado do jogador (e o eco dele) 2.
+
+| casa | onde | nome | no começo | troca? |
+|---|---|---|---|---|
+| m0, m2, m3 | fileira do norte (z -9,8), x 7,4 · 9,8 · 11,0 | PORTA, LIVRO, MESA | a coisa do nome | sim (colar «prato») |
+| m1 | fileira do norte, x 8,6 | CHAVE | a chave | **nunca** (quica) |
+| m4, m5, m6 | fileira do sul (z -4,2), x 7,4 · 8,6 · 9,8 | SINO, GIZ, DADO | a coisa do nome | sim |
+| m7 | fileira do sul, x 11,0 | CHAVE | vazio, sempre | **nunca** (quica) |
+| plinto | no Átrio, ao lado da passagem do Museu (5,35; -4,35) | nenhum | vazio | sim |
+
+- **Os nomes nunca saem do lugar** (só as coisas se movem). O **nicho** com a argola: parede do leste, z -5,2; a conta dele em cima. A conta do Museu: z -8,8.
+  A lei «NOME IGUAL COISA CONFIRMADO»: parede do norte, sobre a fileira.
+- **O que aparece quando:** com `CAP4` e o marco `peso`, as balanças soltas, a lei, a 1ª conta e a folha; com o marco `troca`, o plinto, o nicho e a 2ª conta.
+- **A volta ao começo:** a recusa, sair da Biblioteca, «Reiniciar a sala» e carregar o jogo põem cada coisa no nome dela. Só a folha e a gema se salvam.
+
+### 18.3 A solução, em passos
+Está no `PUZZLES.md`, Sala 79 (p22: 2 passos; a gema: 6 trocas e «Tentar abrir»).
+
+### 18.4 Por que é dedução, e o erro
+- **Um arranjo só** entre os 5.040 (seis coisas em sete lugares), e com o dado de Peso ou o eco dele em qualquer pedestal também (403.200 casos: nenhum a mais).
+- **Os erros:** arrumar só lá dentro (o melhor é 6 nomes e uma coisa pendendo); tirar outra coisa que não a porta; a ordem pelo tamanho que se vê; «nenhuma coisa
+  no nome dela» (2.119 arranjos, só o certo passa: a conta diz ZERO COISA); só tirar uma, como ela fez (2 · 0 · 6).
+- **A recusa** («Tentar abrir» o nicho): o escuro; **só as coisas do Museu voltam**; o jogador fica onde está; a constelação, os livros e as lousas não mudam.
+- **O que o mundo mostra** é só para onde cada pedestal pende (a resposta física); a conta do nicho não acende nem conta sozinha.
+
+### 18.5 O custo de testar à força (T pensar estimado ~12 min)
+p1 = **1 em 5.040**; a resposta fica a 6 trocas do começo, o mais longe que há. Ao acaso, ~68 h; quem não lê e testa do mais barato ao mais caro, ~62 h (~310
+vezes o pensar). **O elo fraco** é quem já leu a conta e achou o plinto: às cegas, ~171 trocas (~20 min); levando o buraco de nome em nome sem pensar em
+qual, 1 caminho em 32. É quem já entendeu quase tudo; aceito num segredo.
+
+### 18.6 Palavras
+Exige NOME, COISA, IGUAL, ZERO e UM (e o sete de dois algarismos, do Contador). COISA se aprende ali: a lei com os pedestais no meio e a conta que é verdade.
+O `verify_c2_vocabulario` já contava com o rótulo de COISA neste Museu, que só passa a existir agora.
+
+### 18.7 A ficha da régua
+Segredo de volta (língua + Troca sobre o Peso) · **I 2** · **O 2** · **M 2** · **Inf 2** · **F 3** · **nota 11 → faixa 3**. A p22 é descoberta: fora da régua.
+
+### 18.8 O eco a mais (planta §7), e para os outros
+- **Um eco dos Contáveis atrás do pedestal vazio** estende a mão para o prato e a recolhe (11 s), desde o marco `eco`. Sem função no puzzle, sem passo nem colisão;
+  não parece ninguém (força 0).
+- **Narrador:** revisar a lei e as duas contas; um pensamento ao pegar a folha, se quiser. O texto da p22 é o de `HISTORIA.md` F2, sem mudança.
+- **Cenógrafo:** o plinto é liso e simples (tem de dizer «o mesmo prato, sem nome»); as tábuas das contas são lisas; o zero e o um das contas só se distinguem de perto.
+- **Sonoplasta:** cada pedestal que assenta usa `scaleSettle`; numa troca são dois juntos.
 
 ---
 

@@ -585,7 +585,16 @@ export function buildC4OndeAAguaCai(ctx: Ctx): Room {
     boxes: [...boxes, ...kit.boxes],
     sockets: [],
     interactables,
-    ambience: { size: 1.0, quiet: true, drips: [{ x: X0 + 1.25, y: 0, z: Z0 + 0.85 }] },
+    // (o som, docs/cap4/som.md: a cachoeira enche o abismo, mais forte na coluna, diante da fenda; o rio 24 m abaixo é o grave dela)
+    ambience: {
+      size: 1.0,
+      quiet: true,
+      drips: [{ x: X0 + 1.25, y: 0, z: Z0 + 0.85 }],
+      fontes: [
+        { som: 'queda', x: X0 + 0.8, y: 0, z: QUEDA.z, r: 24, v: 1.15 },
+        { som: 'rio', x: BX, y: 0, z: QUEDA.z, r: 20, v: 0.8, lp: 420 },
+      ],
+    },
     rects: () => {
       const r: Rect[] = [...rects, ...kit.rects, ...entrance.rects(), ...door.rects(true)];
       // (as QUINAS da quebra: nos 0,4 m da ponta de cada tabuleiro, a beira fica de fora dos dois lados da coluna; o flanco da coluna, ali,

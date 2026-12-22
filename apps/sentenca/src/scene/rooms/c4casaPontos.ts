@@ -66,6 +66,7 @@ export function casaPontos(kit: Kit, B: Batch, M: C4Mats, boxes: Box[], x: numbe
   mat ??= lambert(casaTexture(), 0xffffff);
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(emX ? lado : 0.03, lado, emX ? 0.03 : lado), mat);
   mesh.position.set(x + nx * 0.006, y, z + nz * 0.006);
+  mesh.userData.noShadow = true; // (rente à parede)
   kit.add(mesh); // (é superfície: o giz risca nela)
   const o = CASA_F + 0.06;
   for (const s of [-1, 1]) {

@@ -466,7 +466,7 @@ export function buildC4PatioPartido(ctx: Ctx): Room {
         if (REGRA.julga(tela()) === null) {
           solved = true;
           tSim = 0;
-          ctx.sfx('chainRun', undefined, V(0, TRAVE_Y, LZ));
+          ctx.sfx('cap4', 'fuste', V(0, TRAVE_Y, LZ));
         } else ctx.recusa({ entrada: true });
       },
     },
@@ -518,14 +518,14 @@ export function buildC4PatioPartido(ctx: Ctx): Room {
     ambient: { color: 0x6c96ae, intensity: 2.53 }, // (§268; antes, cenógrafo, §253: o banho frio do capítulo; a luz fria é uma só, a do cacho da falha)
     boxes: [...boxes, portaoBox, lajeBox, ...kit.boxes],
     interactables,
-    ambience: { size: 0.85 },
+    ambience: { size: 0.85, raros: [{ som: 'graos', cada: [30, 75] }] },
     autoAim: { raio: 7 },
     casas: () => casas,
     trocar(a, b) {
       if (a in em && b in em) {
         [em[a], em[b]] = [em[b], em[a]];
         aplica();
-        return { a: [obj[em[a]]], b: [obj[em[b]]] };
+        return { a: [obj[em[a]]], b: [obj[em[b]]], som: ['pedra', 'pedra'] };
       }
       trocaPalavras(lugar[a].ins, lugar[a].i, lugar[b].ins, lugar[b].i);
       return { a: [lugar[a].ins.panels[lugar[a].i].mesh], b: [lugar[b].ins.panels[lugar[b].i].mesh] };

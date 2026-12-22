@@ -202,7 +202,6 @@ export function buildC4PortasIguais(ctx: Ctx): Room {
     const folha = new THREE.Group();
     const laje = folhaIgual(VAO, 0.12);
     laje.rotation.y = (sx * Math.PI) / 2;
-    laje.castShadow = true;
     folha.add(laje);
     const xf = (wa + wb) / 2;
     folha.position.set(xf, 0, p.z);
@@ -220,6 +219,7 @@ export function buildC4PortasIguais(ctx: Ctx): Room {
     // a luz da casa (uma lanterna fechada na mesa): acesa só na de quem está em casa; nas outras, quando eles voltarem
     const lt = lanternaMalha(M.iron, kit);
     lt.position.set(cx, 0.74 + 0.56, cz);
+    lt.traverse((o) => (o.userData.noShadow = true));
     kit.group.add(lt);
     boxes.push({ min: V(cx - 0.17, 0.74, cz - 0.17), max: V(cx + 0.17, 1.3, cz + 0.17) });
     const luz = kit.light(cx + sx * 0.7, 1.5, cz, 0xffa050, 0);
@@ -581,14 +581,15 @@ export function buildC4PortasIguais(ctx: Ctx): Room {
     ambient: { color: 0x6c96ae, intensity: 3.4 },
     boxes: [...boxes, ...Object.values(portas).map((p) => p.box), ...kit.boxes],
     interactables,
-    ambience: { size: 0.6 },
+    // (a última rua da cidade: a praça ficou atrás, a oeste; daqui ainda se ouve o canal, abafado, e alguém escrevendo numa das ruas de lá)
+    ambience: { size: 0.6, fontes: [{ som: 'canal', x: X0 - 9, y: 1, z: SALA.mundo.entrada.z, r: 20, v: 0.5, lp: 700 }], raros: [{ som: 'escrita', cada: [14, 34], x: X0 - 6, z: SALA.mundo.entrada.z, r: 26, v: 0.7 }] },
     autoAim: { raio: 6.5 },
     casas: () => casas,
     trocar(a, b) {
       if (!(a in pal) || !(b in pal)) return {};
       trocaPalavras(pal[a], 0, pal[b], 0);
       mexeu = agora;
-      return { a: [pal[a].panels[0].mesh], b: [pal[b].panels[0].mesh] };
+      return { a: [pal[a].panels[0].mesh], b: [pal[b].panels[0].mesh], som: ['tabua', 'tabua'] };
     },
     rects: () => [...rects, ...kit.rects, ...door.rects(doorK > 0.85), ...entrance.rects(), ...Object.values(portas).filter((p) => p.k < 0.85).map((p) => p.rect)],
     clampDie(p, vel, e, Rd) {
@@ -609,6 +610,7 @@ export function buildC4PortasIguais(ctx: Ctx): Room {
       kit.tick(dt, t);
       for (const f of upd) f(dt, t);
       if (tSim >= 0) {
+        if (tSim < 0.8 && tSim + dt >= 0.8 && ctx.here()) ctx.sfx('cap4', 'casas');
         tSim += dt;
         if (doorK < 1) {
           doorK = Math.min(1, doorK + dt / 1.4);

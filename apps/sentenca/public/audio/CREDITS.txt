@@ -263,6 +263,21 @@ EFEITOS SONOROS (todos CC0 / domínio público, via OpenGameArt.org)
     do poço, o rio lá embaixo, o ar do poço, as gotas e os rangidos da gaiola são, no motor, os arquivos de antes
     (os laços de água do rubberduck, o rio Vístula de randommind, o vento de Tsorthan Grove, as gotas de
     Independent.nu/qubodup e de ceoxblackj, as dobradiças de qubodup).
+  O capítulo 4, a Troca (docs/cap4/som.md). Um download novo, CC0 (OpenGameArt.org):
+  - Fantasy Accessory SFX Library — Vehicle (CC0, https://opengameart.org/content/fantasy-accessory-sfx-library): os
+    vidros, para o cristal riscando a pedra e soando (c4_risco.mp3) e o brilho dos cristais (c4_brilho.mp3, laço de 7 s),
+    com os vidros do 100 CC0 SFX e do 100 CC0 SFX #2 (rubberduck) e o arrasto fino de AntumDeluge.
+  - O resto vem de pacotes CC0 que já estavam aqui: o gesto da Troca (c4_troca.mp3: os arrastos de AntumDeluge, o ar e as
+    pedras do rubberduck, o pedregulho de themightyglider), uma pedra grande assentando (c4_pedra.mp3: themightyglider,
+    rubberduck), a tábua do Arquivo (c4_tabua.mp3: AntumDeluge, rubberduck), a viga que cede (c4_viga.mp3: AntumDeluge,
+    bonebrah, themightyglider, rubberduck), os ferros que a prendem (c4_ferros.mp3: bart, bmaczero, rubberduck,
+    themightyglider), as rodas dentadas andando e travando (c4_rodas.mp3 e c4_trava.mp3: rubberduck, bonebrah, bart,
+    qubodup, themightyglider, AntumDeluge), a manga e a túnica do Escrivão (c4_pano.mp3: os panos da Kenney, a borracha do
+    Pencil sounds), o entulho escorrendo (c4_entulho.mp3: rubberduck, themightyglider, AntumDeluge) e a cachoeira
+    (c4_queda.mp3, laço de 9 s: os três laços de água do rubberduck em nove camadas e o rio Vístula de randommind).
+  - O canal, o rio do outro lado da pedra, o ar da caverna, o sino da praça, os passos do Escrivão, a escrita longe, as
+    letras a giz, os ganchos e a grade são misturas, no motor, de arquivos de antes. As duas notas da Troca são a harpa do
+    FluidR3_GM.
 
 Os arquivos foram recortados, filtrados, sobrepostos, emendados em laço,
 normalizados e convertidos para MP3 mono pelo script tools/build_audio.py

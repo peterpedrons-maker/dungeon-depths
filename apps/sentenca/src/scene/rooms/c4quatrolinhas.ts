@@ -8,13 +8,14 @@
 // O JULGAMENTO: «Tentar abrir» (a argola). Aceita: a laje desce e a escada fica livre. Errado: a recusa (o escuro, tudo de volta, os braseiros apagados).
 // O ALTAR: o ritual de sempre (`c2altareco.ts`), com as quatro linhas da acusação juntas no tampo, a virada (`story/c4fim.ts`), o glifo SEGUIR e a face 5
 // (o marco `deslizar`). Ele só racha quando o jogador chega ao alto. Depois, a porta leste abre e fica: a volta à cidade.
-// Graybox do `enigmista`: a arte é do `cenografo`.
+// A ARTE (cenógrafo): `rooms/c4linhasArte.ts` (o lugar). Perto da porta nada se acrescenta: cada coisa a mais pode ser lida como dita por ela.
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, CORRIDOR, doorFrame, entryFrame, Kit } from '../kit';
 import { floorPlane, ST } from '../arch';
 import { Batch } from '../peso';
 import { trocaPalavras, type Inscription } from '../inscription';
-import { blocoGeo, c4Mats, caixaM, entulho, malhaTeto, solido, tetoRocha } from './c4kit';
+import { blocoGeo, c4Mats, caixaM, malhaTeto, solido, tetoRocha } from './c4kit';
+import { arteLinhas } from './c4linhasArte';
 import { lanternaMalha } from './c4obraparada';
 import { casaPontos, lerCasa, type CasaPontos } from './c4casaPontos';
 import { makeAltarEco } from './c2altareco';
@@ -172,8 +173,11 @@ export function buildC4QuatroLinhas(ctx: Ctx): Room {
   kit.group.add(folha);
   const fBoxes: Box[] = [];
   const Bd = new Batch();
+  // (a laje é a pedra das coisas, escura: o talhado e os blocos claros se leem nela de longe)
+  const lajeM = M.stone.clone();
+  lajeM.color.setHex(0x9c968c);
   {
-    const l = new THREE.Mesh(blocoGeo(PO.x1 - PO.x0 - 0.04, PO.h - 0.02, 0.4, 17101), M.stone);
+    const l = new THREE.Mesh(blocoGeo(PO.x1 - PO.x0 - 0.04, PO.h - 0.02, 0.4, 17101), lajeM);
     l.position.set((PO.x0 + PO.x1) / 2, F + PO.h / 2, FZF + 0.2);
     l.castShadow = true;
     Bd.add(l);
@@ -188,7 +192,7 @@ export function buildC4QuatroLinhas(ctx: Ctx): Room {
   B.stone(PO.x1 - PO.x0, 0.28, 0.12, M.collar, 0, F + PO.h + 0.14, MU.z0 - 0.06);
   // AS QUATRO LINHAS: «PORTA DIZER» talhado; depois o número e a palavra, cada um do seu jeito
   const pal: Record<string, Inscription> = {}; // as casas da Troca (um número talhado em cada)
-  const rasoM = new THREE.MeshLambertMaterial({ color: 0x5d5950 }); // (o fundo do encaixe de cada número talhado)
+  const rasoM = new THREE.MeshLambertMaterial({ color: 0x34322e }); // (o fundo do encaixe de cada número talhado)
   const casasGiz: Record<string, CasaPontos> = {};
   interface Bloco {
     g: THREE.Group;
@@ -224,6 +228,11 @@ export function buildC4QuatroLinhas(ctx: Ctx): Room {
         // O BLOCO QUE GIRA: um cubo num pino de ferro, saindo um palmo da laje
         const g = new THREE.Group();
         g.position.set(x, y, FZF + 0.1);
+        // (o vão preto atrás dele: ele roda num oco da laje)
+        const oco = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.62).rotateY(Math.PI), M.dark);
+        oco.position.set(x, y, FZF - 0.004);
+        oco.userData.noCollide = true;
+        Bd.add(oco);
         const cubo = new THREE.Mesh(caixaM(0.44, 0.44, 0.44, 17130 + i), M.stone);
         cubo.castShadow = true;
         g.add(cubo);
@@ -329,7 +338,7 @@ export function buildC4QuatroLinhas(ctx: Ctx): Room {
     f.material = talhada(ws[b.k]);
     f.visible = true;
     b.faces[(b.passo + 1) % 4].visible = false;
-    ctx.sfx('latchShut', undefined, celaP[id], 0.5);
+    ctx.sfx('cap4', 'bloco', celaP[id]);
   };
   const poeTroca = (alvo: Record<string, string>) => {
     for (const a of IDS_T) {
@@ -441,7 +450,7 @@ export function buildC4QuatroLinhas(ctx: Ctx): Room {
         leGiz();
         if (REGRA.aceita(agora())) {
           solved = true;
-          ctx.sfx('door', 'rocha', V(0, F + 1.2, FZF));
+          ctx.sfx('cap4', 'laje', V(0, F + 1.2, FZF));
         } else ctx.recusa({ entrada: true });
       },
     },
@@ -465,8 +474,9 @@ export function buildC4QuatroLinhas(ctx: Ctx): Room {
   kit.light(-3.6, F + 5.2, -18.2, 0x9ad8bc, 40).range = 12;
   kit.light(4.4, F + 5.2, -18.6, 0x9ad8bc, 34).range = 12;
   kit.light(5.4, H - 1.8, -5.0, 0x9ad8bc, 26).range = 10;
-  entulho(B, M.dressed, 17301, 6.6, -21.6, 7.9, -20.6, 5, F - 0.06);
-  entulho(B, M.dressed, 17305, -7.9, -21.6, -6.9, -20.8, 4, F - 0.06);
+  arteLinhas({
+    kit, B, M, boxes, rects, caixa: SALA.caixa, F, H, muro: { z0: MU.z0, z1: MU.z1, topo: TOPO }, porta: PO, escada: ES, altar: AL, saidaZ: SALA.mundo.saida.z, entradaX: SALA.mundo.entrada.x, lf,
+  });
 
   B.flush(kit);
   kit.bake();
@@ -507,11 +517,12 @@ export function buildC4QuatroLinhas(ctx: Ctx): Room {
     start: new THREE.Vector3(SALA.mundo.entrada.x, F, Z0 + 1.0),
     startYaw: Math.PI + 0.45, // (de frente para o sul: a porta e as quatro linhas)
     fog: { color: '#050404', near: 12, far: 40 },
-    ambient: { color: 0x6c96ae, intensity: 2.6 },
+    ambient: { color: 0x6c96ae, intensity: 3.1 },
     boxes: [...boxes, ...fBoxes, ...kit.boxes],
     sockets: bras.map((b) => b.socket),
     interactables,
-    ambience: { size: 0.95 },
+    // (no alto, a porta dá na rua do canal: a água se ouve atrás dela)
+    ambience: { size: 0.95, fontes: [{ som: 'canal', x: X1 + 8, y: 1, z: SALA.mundo.saida.z, r: 17, v: 0.5, lp: 650 }], raros: [{ som: 'graos', cada: [45, 100] }] },
     autoAim: { raio: 6 },
     casas: () => casas,
     trocar(a, b) {
@@ -522,7 +533,7 @@ export function buildC4QuatroLinhas(ctx: Ctx): Room {
         bras[j].light(la, true);
         poeMarca(i);
         poeMarca(j);
-        return;
+        return { som: [lb ? 'fogo' : null, la ? 'fogo' : null] };
       }
       trocaPalavras(pal[a], 0, pal[b], 0);
       return { a: [pal[a].panels[0].mesh], b: [pal[b].panels[0].mesh] };

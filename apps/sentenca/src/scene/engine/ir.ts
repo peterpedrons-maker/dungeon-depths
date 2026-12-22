@@ -6,6 +6,8 @@
 //  · ?cap4=1&ir=<sala>  (DESIGN.md §240, §243, §250, §252, §254) uma sala do capítulo 4 (ir=pedrasolta, ir=obraparada, ir=colunasdeitadas, ir=nave, ir=ondeaaguacai, ir=porcimadascasas, ir=opatiopartido, ir=entulho, ir=apedramaisvelha, ir=osqueficaram, ir=portasiguais, ir=semnome, ir=debaixodotemplo, ir=verde, ir=embaixodorio, ir=ceupequeno, ir=quatrolinhas): a sala é da METADE B do mundo (§234), que é
 //                       montada na hora (no carregamento, sem viagem); com o capítulo 3 terminado (a passagem 3→4 já feita) e a TROCA na mão
 //                       (Fogo, Peso, Eco e Troca).
+//  · ?cap4=1&ir=museu   (docs/cap4/puzzles.md §18) a volta à Biblioteca, na entrada do Museu dos Nomes, com a Troca na mão (a gema `museu`); e
+//    ?cap4=1&ir=museupeso, antes da Troca (só a folha p22, com o Peso)
 // É um jogo de teste: NADA vai para o aparelho (o espaço, os marcos, o caderno e as perguntas ficam só na memória, scene.ts), e o salvamento de
 // verdade do jogador fica como estava. Sem ?cap3=1, `IR` é null e nada daqui roda.
 import * as THREE from 'three';
@@ -14,6 +16,7 @@ import { METADES, metadeDe, mundo } from './constants';
 import { diary } from '../../story/diary';
 import { roomTitle } from '../../story/roomnames';
 import type { Text } from '../../i18n';
+import { CAP4 } from '../plan';
 import type { Place } from '../place';
 import type { Room } from '../types';
 
@@ -54,7 +57,8 @@ export function irStart(cx: IrCtx, ir: string | null = new URLSearchParams(locat
   if (!ir) return;
   const key = chaveDe(ir);
   const rocha = key === 'rocha';
-  let idx = rocha ? cx.rooms.findIndex((r) => bare(r.name) === 'A Balança Grande') : cx.rooms.findIndex((r) => chaveDe(r.name) === key); // i18n-ok (a chave da sala)
+  const museu = CAP4 && (key === 'museu' || key === 'museupeso');
+  let idx = museu ? cx.rooms.findIndex((r) => bare(r.name) === 'A Biblioteca') : rocha ? cx.rooms.findIndex((r) => bare(r.name) === 'A Balança Grande') : cx.rooms.findIndex((r) => chaveDe(r.name) === key); // i18n-ok (a chave da sala)
   if (idx < 0 && !rocha) idx = cx.rooms.findIndex((r) => chaveDe(r.name).includes(key));
   // (§240) não está na metade montada: a sala pode ser da outra (as do capítulo 4, com ?cap4=1). Monta-se a metade B e procura-se de novo
   if (idx < 0 && !rocha && mundo.metade === 0 && METADES[1].length) {
@@ -81,10 +85,20 @@ export function irStart(cx: IrCtx, ir: string | null = new URLSearchParams(locat
     cx.yaw = cx.places[idx].yaw;
     cx.pitch = -0.04;
   }
+  if (museu) {
+    // (no Átrio, diante da passagem do Museu, de frente para ele: o leste da sala)
+    const p = new THREE.Vector3(4.6, 0, -7);
+    cx.toW(idx, p, cx.pos);
+    cx.feetY = cx.pos.y;
+    cx.pos.y = cx.feetY + cx.EYE;
+    cx.yaw = cx.places[idx].yaw - Math.PI / 2;
+    cx.pitch = -0.1;
+    if (key === 'museu') for (const f of ['cap3', 'troca', 'passagem3', 'elevador'] as const) progress.set(f);
+  }
   // (§240) numa sala do capítulo 4: o capítulo 3 terminado, a descida 3→4 feita e a Troca na mão (a face do capítulo 4)
   const cap4 = metadeDe(idx) === 1;
   if (cap4) for (const f of ['cap3', 'troca', 'passagem3'] as const) progress.set(f);
-  if (cx.hasDie) cx.applyFace(cap4 ? 4 : 1); // (o Eco na mão: a face do capítulo 3; a Troca no capítulo 4)
+  if (cx.hasDie) cx.applyFace(cap4 || key === 'museu' ? 4 : key === 'museupeso' ? 2 : 1); // (o Eco na mão: a face do capítulo 3; a Troca no capítulo 4)
   for (let i = 0; i < idx; i++) cx.announced.add(i);
   cx.announced.add(idx);
   diary.visitRoom(r.name);

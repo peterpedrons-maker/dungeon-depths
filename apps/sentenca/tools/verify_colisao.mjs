@@ -10,6 +10,8 @@
 //   --eco         com o dado já com o Eco (o marco `eco`): o que só existe depois dele (a mesa de luz da Biblioteca, DESIGN.md §223)
 //   --cap4        (DESIGN.md §240) as salas do capítulo 4 (?cap4=1): monta a METADE B do mundo (§234) e confere só as salas dela (as da metade A
 //                 viram fantasmas); `--sala N` conta da 1ª sala da lista inteira, como sempre (o `__mdd.rooms()` diz o número)
+//   --volta4      (docs/cap4/puzzles.md §18) ?cap4=1 mas na METADE A, com o Peso, o Eco e a Troca: o Museu dos Nomes de volta e a porta do elevador
+//                 (a Biblioteca: --volta4 --sala 11)
 // Sai com erro se alguma sala tiver buraco.
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
@@ -26,6 +28,7 @@ const G = opt('--grao') ? +opt('--grao') : undefined; // (o tamanho do montinho,
 const URL0 = opt('--url') ?? process.env.COLISAO_URL ?? 'http://127.0.0.1:5313/';
 const ECO = args.includes('--eco'); // (§223) o marco `eco`: a mesa de luz da Biblioteca só existe depois dele
 const CAP3 = args.includes('--cap3'); // (§192) com as salas do capítulo 3 (só com ?cap3=1 enquanto não está publicado)
+const VOLTA4 = args.includes('--volta4');
 const CAP4 = args.includes('--cap4'); // (§240) as salas do capítulo 4, na metade B
 let chromium;
 try {
@@ -39,9 +42,9 @@ const page = await (await browser.newContext({ viewport: { width: 640, height: 3
 page.on('pageerror', (e) => console.log('ERRO', e.message));
 await page.addInitScript((ECO_FLAG) => {
   localStorage.clear();
-  localStorage.setItem('mdd-progress-v1', JSON.stringify({ flags: { intro: true, caiu: true, dado: true, caderno: true, fogo: true, passagem1: true, ...(ECO_FLAG ? { peso: true, eco: true } : {}) }, burned: {} }));
-}, ECO);
-await page.goto(`${URL0}?titulo=0&intro=0&splash=0&cap2=1${CAP3 ? '&cap3=1' : ''}${CAP4 ? '&cap4=1' : ''}&lang=pt`, { waitUntil: 'networkidle' });
+  localStorage.setItem('mdd-progress-v1', JSON.stringify({ flags: { intro: true, caiu: true, dado: true, caderno: true, fogo: true, passagem1: true, ...(ECO_FLAG ? { peso: true, eco: true } : {}), ...(ECO_FLAG === 2 ? { troca: true, elevador: true } : {}) }, burned: {} }));
+}, VOLTA4 ? 2 : ECO);
+await page.goto(`${URL0}?titulo=0&intro=0&splash=0&cap2=1${CAP3 ? '&cap3=1' : ''}${CAP4 || VOLTA4 ? '&cap4=1' : ''}&lang=pt`, { waitUntil: 'networkidle' });
 await page.waitForFunction(() => window.__mdd, null, { timeout: 180000 });
 await page.waitForTimeout(6000); // (os modelos 3D chegam depois)
 if (CAP4) {

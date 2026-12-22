@@ -355,7 +355,18 @@ export const HER_PAGES: HerPage[] = [
         ]
       : [],
   },
-  // (a p22, a da chave, entra AQUI quando o Museu do cap. 2 existir: o caderno segue a ordem do caminho)
+  {
+    id: 'p22',
+    // onde: 'A Biblioteca, o Museu dos Nomes (docs/cap4/puzzles.md §18; decisão D2): no vão atrás da lápide do pedestal vazio da CHAVE; com o dado de Peso no prato vazio a lápide sobe e a mostra'
+    // (o texto é o de HISTORIA.md F2, aprovado. Fica AQUI, no lugar dela na ordem do caminho, mas só com o capítulo 4 ligado (`CAP4`): sem ele o
+    // Museu é o de sempre e o caderno não pode contar uma folha que não se acha. Força: é a pista que sai primeiro se adivinharem cedo (E2))
+    body: CAP4
+      ? [
+          T('O museu pesa as coisas com o nome delas. Deu igual em todas.', 'The museum weighs things with their names. All came out equal.', 'El museo pesa las cosas con su nombre. Dio igual en todas.'),
+          T('Menos na chave. A chave está comigo.', 'Except the key. The key is with me.', 'Menos la llave. La llave la tengo yo.'),
+        ]
+      : [],
+  },
   {
     id: 'p23',
     // onde: 'O Arquivo Alto (cap. 2, s10): a ala escura no canto do fundo à esquerda; o dado de Fogo no soquete frio da ponta da estante acende a lamparina e mostra a única vaga vazia entre as tábuas, com a folha nela'

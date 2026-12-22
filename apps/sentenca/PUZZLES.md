@@ -2537,6 +2537,25 @@ num dos três pratos.
 - **As armadilhas:** contar as pedras e os braseiros da sala; esquecer de contar as próprias linhas; «CINCO DIZER» (ao escrevê-lo, são seis).
 - **Errado:** o escuro; os números, os blocos, o giz e os braseiros voltam ao começo. **Custo de testar:** ~94 h.
 
+### Sala 79 (cap. 4, a volta) — O Museu dos Nomes, na Biblioteca — a folha p22 (Peso) e a gema 2 do capítulo (Troca) · faixa 3 (`tools/verify_c4_museu.mjs`; `rooms/bibMuseu.ts`, a regra em `scene/museuNomes.js`; `docs/cap4/puzzles.md` §18; só com `?cap4=1`)
+- **O lugar:** cada pedestal é uma balança entre a coisa (o prato) e o nome (a lápide da frente). Cada coisa pesa igual ao nome dela; a CHAVE que falta pende para o nome.
+- **A folha p22 (basta o Peso; dá para pegar antes do Arquivo):**
+  1. Ponha o dado de **Peso** no prato vazio da CHAVE (fileira do sul, no fundo, onde está o eco). O prato desce e o nome sobe.
+  2. No vão debaixo do nome está a folha: **Pegar a folha**.
+- **A gema (depois da Troca).** Na parede do fundo, a conta da esquerda diz como o Museu está: UM NOME, ZERO COISA, SETE IGUAL. A de cima do nicho diz como ele tem de
+  ficar: **SETE NOME, ZERO COISA, UM IGUAL**: todos pendendo para o nome, menos a chave que tem dono.
+- **Solução:** a coisa mais pesada sai do Museu, e cada nome fica com a logo mais leve que a dele (giz < livro < mesa < sino < dado < porta). Com a **EM VEZ DE**, seis trocas:
+  1. a **porta** com o **plinto** vazio do Átrio (ao lado da passagem do Museu; o ✕ espera enquanto você anda);
+  2. o **dado** de pedra com o pedestal vazio PORTA;
+  3. o **sino** com o pedestal vazio DADO;
+  4. a **mesa** com o pedestal vazio SINO;
+  5. o **livro** com o pedestal vazio MESA;
+  6. o **giz** com o pedestal vazio LIVRO. O GIZ fica vazio.
+  7. No nicho da parede do fundo, **Tentar abrir**: a gema.
+- **Por que é única:** 1 arranjo em 5.040. Trocar só lá dentro não muda o peso total, e alguém sempre pende para a coisa: uma tem de sair, e só a mais pesada serve.
+- **As armadilhas:** o tamanho (o sino pesa mais que a mesa); embaralhar tudo; os dois pedestais CHAVE (não trocam nunca).
+- **Errado:** o escuro; só as coisas do Museu voltam ao lugar. Sair da Biblioteca também as devolve. **Custo de testar:** ~62 h.
+
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
 | # | Quando | Glifo | Resposta certa (as outras opções) |

@@ -611,3 +611,26 @@ export function manchaFria(g: THREE.Object3D, x: number, y: number, z: number, r
   g.add(m);
   return m;
 }
+// UM ARCO DE ADUELAS (de descarga numa parede, ou uma nervura de parede a parede): `n` pedras em volta de (a, y), o raio de dentro `r` (a altura dele é
+// r × `achata`), a grossura `e`; sai `prof` da face, para o lado `dir`. `eixo` = para onde a parede corre. A pedra da chave sai um dedo mais
+export function arcoAduelas(B: Batch, mat: THREE.Material, o: { eixo: 'x' | 'z'; a: number; y: number; face: number; dir: 1 | -1; r: number; e: number; prof: number; n: number; achata?: number; seed?: number }) {
+  const k0 = o.achata ?? 1;
+  for (let k = 0; k < o.n; k++) {
+    const chave = k === (o.n - 1) / 2;
+    const t0 = Math.PI * (1 - k / o.n) - 0.004;
+    const t1 = Math.PI * (1 - (k + 1) / o.n) + 0.004;
+    const e = o.e * (chave ? 1.22 : 1 + (k % 2) * 0.05);
+    const p = (t: number, d: number) => [Math.cos(t) * (o.r + d), Math.sin(t) * (o.r * k0 + d)] as const;
+    const sh = new THREE.Shape();
+    sh.moveTo(...p(t0, 0));
+    sh.lineTo(...p(t0, e));
+    sh.lineTo(...p(t1, e));
+    sh.lineTo(...p(t1, 0));
+    sh.closePath();
+    const g = new THREE.ExtrudeGeometry(sh, { depth: o.prof + (k % 2) * 0.014 + (chave ? 0.05 : 0), bevelEnabled: false });
+    uvMetros(g, (o.seed ?? 0) + k * 7);
+    if (o.eixo === 'x') g.rotateY(o.dir > 0 ? 0 : Math.PI).translate(o.a, o.y, o.face);
+    else g.rotateY((o.dir * Math.PI) / 2).translate(o.face, o.y, o.a);
+    B.add(new THREE.Mesh(g, mat));
+  }
+}

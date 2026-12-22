@@ -663,7 +663,7 @@ export function buildC4ColunasDeitadas(ctx: Ctx): Room {
     ambient: { color: 0x6c96ae, intensity: 2.53 }, // (§268)
     boxes: [...boxes, ...FUSTES.flatMap((f) => fg[f.id].boxes), ...kit.boxes],
     interactables,
-    ambience: { size: 0.9 },
+    ambience: { size: 0.9, raros: [{ som: 'graos', cada: [35, 80] }] },
     casas: () => casas,
     trocar(a, b) {
       trocaPalavras(lugar[a].ins, lugar[a].i, lugar[b].ins, lugar[b].i);
@@ -697,7 +697,7 @@ export function buildC4ColunasDeitadas(ctx: Ctx): Room {
         tSim += dt;
         fila.forEach((id, i) => {
           const u = Math.max(0, Math.min(1, (tSim - 0.4 - i * SOBE_S) / SOBE_S));
-          if (u > 0 && fg[id].k === 0 && ctx.here()) ctx.sfx('chainRun', undefined, fg[id].topos[0]);
+          if (u > 0 && fg[id].k === 0 && ctx.here()) ctx.sfx('cap4', 'fuste', fg[id].topos[0]);
           poeFuste(id, u * u * (3 - 2 * u));
         });
         const tPorta = 0.4 + fila.length * SOBE_S + 0.3;

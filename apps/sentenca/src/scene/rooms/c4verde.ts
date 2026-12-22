@@ -239,6 +239,7 @@ export function buildC4Verde(ctx: Ctx): Room {
 
   // ══ O ESTADO: em que colar ela está ══
   let onde = FORA;
+  let nRisco = 0; // (o som do risco: o n-ésimo do gesto)
   let aberto = false; // (o nicho abriu)
   const LUG: Record<string, [number, number]> = { ...Object.fromEntries(CEU.casas.map((id, i) => [id, cel(i)])), [FORA]: [CEU.fora.p[0], CEU.fora.p[1]] };
   const vagaBox: Box = { min: V(0, 0, 0), max: V(0, 0, 0) };
@@ -355,7 +356,7 @@ export function buildC4Verde(ctx: Ctx): Room {
     ambient: { color: 0x6c96ae, intensity: 3.3 },
     boxes: [...boxes, vagaBox, ...kit.boxes],
     interactables,
-    ambience: { size: 0.7, quiet: true, drips: [{ x: X0 + 0.5, y: 0, z: -7.3 }] },
+    ambience: { size: 0.7, quiet: true, drips: [{ x: X0 + 0.5, y: 0, z: -7.3 }], fontes: [{ som: 'brilho', x: 0.6, y: 1, z: -6.5, r: 15 }], raros: [{ som: 'tinido', cada: [7, 18] }, { som: 'furo', cada: [22, 50], x: FX, z: FZ, r: 12 }] },
     autoAim: { raio: 7 },
     casas: () => casas,
     trocar(a, b) {
@@ -365,14 +366,14 @@ export function buildC4Verde(ctx: Ctx): Room {
       const para = a === onde ? b : a;
       const p = REGRA.passa(de, para);
       if (p === null) {
-        if (riscos.size) ctx.sfx('burnout', undefined, V(CEU.centro[0], 0, CEU.centro[1]), 0.5);
+        if (riscos.size) ctx.sfx('cap4', 'ceuApaga', V(CEU.centro[0], 0, CEU.centro[1]));
         apaga();
       } else {
         let n = 0;
         for (const [x, y] of p) if (poeRisco(x, y, 0.35 + n * 0.3)) n++;
       }
       poe(para);
-      return { a: a === para ? [vaga] : [], b: b === para ? [vaga] : [] };
+      return { a: a === para ? [vaga] : [], b: b === para ? [vaga] : [], som: [a === para ? 'cristal' : null, b === para ? 'cristal' : null] };
     },
     rects: () => {
       const [x, z] = LUG[onde];
@@ -399,6 +400,7 @@ export function buildC4Verde(ctx: Ctx): Room {
       for (const r of riscos.values()) {
         if (r.k >= 1) continue;
         if ((r.espera -= dt) > 0) continue;
+        if (r.k === 0) ctx.sfx('cap4', `risco${nRisco++ % 4}`, r.g.position);
         r.k = Math.min(1, r.k + dt / 0.3);
         r.g.visible = true;
         r.g.scale.x = Math.max(0.001, (r.g.userData.L as number) * r.k);

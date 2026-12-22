@@ -514,7 +514,7 @@ export function buildC4Entulho(ctx: Ctx): Room {
     const r = REGRA.corrida(pedra, VEL);
     const j = REGRA.julga(pedra);
     corrida = { t: 0, r, caiu: j.caiu, acende: new Set(), fimK: 0, fase: 'corre' };
-    ctx.sfx('spread', undefined, V(Op[0], Op[1], Op[2]));
+    ctx.sfx('cap4', 'oleo', V(Op[0], Op[1], Op[2]));
   };
   recomeca();
   poeMonte();
@@ -601,7 +601,8 @@ export function buildC4Entulho(ctx: Ctx): Room {
     boxes: [...boxes, ...Object.values(vigas).map((v) => v.box), ...pedacos.map((p) => p.box), monteBox, ...kit.boxes],
     sockets: [F0.socket],
     interactables,
-    ambience: { size: 0.9 },
+    // (o teto está escorado: a madeira range, rara, sempre no meio delas: não aponta nenhuma; docs/cap4/textos.md)
+    ambience: { size: 0.9, raros: [{ som: 'escora', cada: [22, 55], x: 0, y: 3, z: -8, r: 22 }, { som: 'graos', cada: [35, 80] }] },
     autoAim: { raio: 7 },
     casas: () => casas,
     segurada: () => !!corrida, // (enquanto o fogo corre, a Casa está julgando: a Troca quica)
@@ -615,13 +616,13 @@ export function buildC4Entulho(ctx: Ctx): Room {
         if (pa) pedra.add(b);
         poeViga(a);
         poeViga(b);
-        return { a: [pb ? vigas[a].pedra : vigas[a].madeira], b: [pa ? vigas[b].pedra : vigas[b].madeira] };
+        return { a: [pb ? vigas[a].pedra : vigas[a].madeira], b: [pa ? vigas[b].pedra : vigas[b].madeira], som: [pb ? 'pedra' : 'madeira', pa ? 'pedra' : 'madeira'] };
       }
       // o fogo (F0 e O): quem está aceso troca; a boca acesa é a ignição (a troca primeiro, o julgamento lê o estado novo)
       const novoO = fogoF0;
       poeFogo(fogoO, novoO);
       if (novoO && !corrida) acende();
-      return {};
+      return { som: [a === 'F0' && fogoF0 ? 'fogo' : null, b === 'F0' && fogoF0 ? 'fogo' : null] };
     },
     rects: () => {
       const r: Rect[] = [...rects, ...kit.rects, ...door.rects(doorK > 0.85), ...entrance.rects()];
@@ -674,7 +675,7 @@ export function buildC4Entulho(ctx: Ctx): Room {
           if (!c.acende.has(id)) {
             c.acende.add(id);
             queimaT[id] = c.t;
-            if (ctx.here()) ctx.sfx('spread', undefined, vigas[id].meio);
+            if (ctx.here()) ctx.sfx('cap4', 'queima', vigas[id].meio);
           }
           const v = vigas[id];
           const k = Math.min(1, (c.t - queimaT[id]) / 0.8);
@@ -715,7 +716,7 @@ export function buildC4Entulho(ctx: Ctx): Room {
             const cunha = REGRA.KUN.some((k) => r.q.has(k));
             if (cunha && !nichoAberto) {
               nichoAberto = true;
-              ctx.sfx('stoneSlide', undefined, V(7, 1, -2));
+              ctx.sfx('cap4', 'monte', V(7, 1, -2));
             }
             c.fase = cunha ? 'monte' : 'fim';
             c.fimK = c.t;

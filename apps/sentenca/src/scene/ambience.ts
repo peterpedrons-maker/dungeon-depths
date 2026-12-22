@@ -68,7 +68,7 @@ export const CHAPTER_ROOM: Record<number, ChapterRoom> = {
   // 4 · Troca: AS RUÍNAS embaixo de tudo (docs/cap4/som.md). O templo de antes, engolido por uma caverna: o ar parado e enorme dela em volta, quase sem o
   // vento de fora; nenhuma máquina longe (aqui ninguém trabalha mais); gota rara, grande e quase sempre em outro canto; a pedra seca do templo
   // devolve claro, com a cauda comprida. As águas e os cristais são de cada sala (`Ambience.fontes`)
-  4: { windTone: 0.6, air: 0.03, trickle: 0, trickleNear: 0.06, dripBase: 0.06, dripEvery: [3.0, 9.0], dripFar: 0.65, bigDrips: 0.3, dripRate: [0.8, 1.0], iron: null, verbLP: 5600, sizeK: 1.1, nearK: 0.9, caverna: 0.055 },
+  4: { windTone: 0.6, air: 0.03, trickle: 0, trickleNear: 0.06, dripBase: 0.06, dripEvery: [3.0, 9.0], dripFar: 0.65, bigDrips: 0.3, dripRate: [0.8, 1.0], iron: null, verbLP: 5600, sizeK: 1.1, nearK: 0.9, caverna: 0.05 },
 };
 // AJUDA (docs/cap4/som.md): o quarto de um lugar MUDO, só com o fogo e os passos: nada pinga, nada corre, nem a caverna se ouve
 export const QUARTO_MUDO: Partial<ChapterRoom> = { air: 0, trickle: 0, trickleNear: 0, dripBase: 0, caverna: 0, windTone: 0.35 };

@@ -416,7 +416,17 @@ export function buildC4ObraParada(ctx: Ctx): Room {
       ],
     });
     kit.group.add(eco.points);
-    upd.push((_dt, t) => eco.update(t));
+    // (o som, docs/cap4/som.md: a pedra que ele assenta, uma por volta do gesto, só de perto: a chave 0.35 = a pedra no muro)
+    let fA = 0;
+    upd.push((_dt, t) => {
+      eco.update(t);
+      const f = eco.fase();
+      if (fA < 0.35 && f >= 0.35 && ctx.here() && !ctx.paused()) {
+        const at = V((ex0 + ex1) / 2, 0.45, ez1);
+        ctx.sfx('lugar4', 'assenta', at, Math.max(0, 1 - Math.hypot(ctx.player.pos.x - at.x, ctx.player.pos.z - at.z) / 11));
+      }
+      fA = f;
+    });
   }
 
   // ══ OS GANCHOS (as casas: todos de argola) e as COISAS que pendem neles ══
@@ -846,7 +856,7 @@ export function buildC4ObraParada(ctx: Ctx): Room {
     ambient: { color: 0x6c96ae, intensity: 3.68 }, // (§268)
     boxes: [...boxes, gradeBox, ...Object.values(caixaDe), ...kit.boxes],
     interactables,
-    ambience: { size: 0.85, drips: [{ x: -6.5, y: 0, z: -19.5 }] },
+    ambience: { size: 0.85, drips: [{ x: -6.5, y: 0, z: -19.5 }], raros: [{ som: 'graos', cada: [40, 90] }] },
     // (a auto-mira de longe: o arremesso da Troca alcança longe, e as casas são alvos grandes; o `raio` do motor, 3,2 m, é o do posicionar)
     autoAim: { raio: 6.5 },
     casas: () => casas,
@@ -855,7 +865,8 @@ export function buildC4ObraParada(ctx: Ctx): Room {
       em[a] = em[b] ?? null;
       em[b] = x;
       aplica();
-      return { a: em[a] ? [obj[em[a]!]] : [], b: em[b] ? [obj[em[b]!]] : [] };
+      const som = (q: string | null | undefined) => (q ? 'gancho' : null);
+      return { a: em[a] ? [obj[em[a]!]] : [], b: em[b] ? [obj[em[b]!]] : [], som: [som(em[a]), som(em[b])] };
     },
     rects: () => {
       const r: Rect[] = [...rects, ...kit.rects, ...door.rects(doorK > 0.85)];
@@ -900,13 +911,13 @@ export function buildC4ObraParada(ctx: Ctx): Room {
       // a grade: sobe devagar (~1,2 s) quando o peso grande chega ao contrapeso; cai depressa (~0,35 s) quando ele sai; e, aceito o julgamento,
       // sobe e fica (a volta)
       const gt = aberta() || travada() ? 1 : 0;
-      if (gt !== gk) {
+      if (gt !== gk && dt > 0) { // (parado, na pausa, a sapata soava a cada quadro)
         const k0 = gk;
         setGrade(gt > gk ? Math.min(1, gk + dt / 1.2) : Math.max(0, gk - dt / 0.35));
         const d = Math.sign(gk - k0);
-        if (d !== gDir) ctx.sfx('slab', d > 0 ? 'sobe' : 'desce', GPOS);
+        if (d !== gDir) ctx.sfx('cap4', d > 0 ? 'gradeSobe' : 'gradeCai', GPOS);
         if (gk <= 0 || gk >= 1) {
-          ctx.sfx(gk <= 0 ? 'gateSill' : 'slab', gk <= 0 ? undefined : 'para', GPOS);
+          ctx.sfx('gateSill', undefined, GPOS, gk <= 0 ? 1 : 0.4);
           gDir = 0;
         } else gDir = d;
       }

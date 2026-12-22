@@ -20,7 +20,7 @@ import * as THREE from 'three';
 import { ARCH_TOP, buildDoor, buildEntrance, doorFrame, DW, entryFrame, Kit, lambert } from '../kit';
 import { floorPlane, ST } from '../arch';
 import { Batch } from '../peso';
-import { blocoGeo, c4Mats } from './c4kit';
+import { blocoGeo, c4Mats, manchaFria } from './c4kit';
 import { makeGemNiche } from '../firegrid';
 import { makeEco, ecoWalker, type Eco, type EcoOpts, type EcoPose } from '../ecos';
 import { lerPontos } from '../gizPontos';
@@ -427,7 +427,7 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
     kit.group.add(ceu);
     lightShaft(kit.group, V(FX, HP, FZ), V(FX, ML.altura, FZ), FURO_R * 0.85, 0.55, FRIO, 0.05);
     fineDust(kit.group, V(FX, HP - 1, FZ), V(FX, ML.altura + 0.3, FZ), 0.4, 0.55, 160, 0xe8f4ee);
-    kit.lightPool(FX, FZ, 0.6, ML.altura, FRIO);
+    manchaFria(kit.group, FX, ML.altura, FZ, 0.6, FRIO);
     // A ÚNICA LUZ FRIA DA CIDADE: a do furo, em cima da mesa de lance
     kit.light(FX, ML.altura + 2.2, FZ, 0x8fbcae, 12).range = 7;
   }
@@ -1088,6 +1088,18 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
   leito(kit, { trechos: [[X0, CW0, CN1, CW1]], y: -0.58, corre: [1, 0], mat: M.stone, seed: 1101 });
   leito(kit, { trechos: [[CN0, CW1, CN1, RU[3]]], y: -0.58, corre: [0, 1], mat: M.stone, seed: 1102 });
 
+  // A PLACA DA PAREDE e o SINO (docs/cap4/puzzles.md §10.2; só som, nada depende disto): o dado de PESO arremessado na placa redonda, e o sino da praça
+  // responde com UMA badalada seca. (As muitas do Contador: `ctx.sfx('sino', 'c6', ...)`, quando a cena dele existir)
+  let sinoDescansa = 0;
+  const placaDoSino = (p: THREE.Vector3) => { // (a cada passo da física do dado, `clampDie`)
+    if (sinoDescansa > 0 || ctx.die.state !== 'flying' || !ctx.die.thrown || ctx.die.face !== 2) return;
+    const [px, py, pz] = SALA.placa_parede.p;
+    if (p.x < px - 0.1 - ctx.die.R * 1.3 || Math.hypot(p.y - py, p.z - pz) > 0.6) return;
+    sinoDescansa = 3;
+    ctx.sfx('plateDown', undefined, V(px, py, pz), 0.7);
+    ctx.sfx('sino', 'c1', V(SALA.sino.p[0], 2.6, SALA.sino.p[1]));
+  };
+
   // ══ A CONVERSA PELO GIZ (por casa: cidadeNomes.js) e o mais velho que vai ao canto ══
   interface Conversa {
     casa: string;
@@ -1369,12 +1381,25 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
     ambient: { color: 0x6c96ae, intensity: 3.79 }, // (§268; antes, graybox: o banho frio forte para a cidade se ler do balcão; a luz fina é do cenógrafo)
     boxes: [...boxes, ...kit.boxes],
     interactables,
-    ambience: { size: 1.0 },
+    // (o som, docs/cap4/som.md: a cidade é quase silêncio. A água do canal ao longo dele, a queda no cais, o abismo da s5 longe pelo arco do rio, e
+    // de vez em quando alguém escrevendo numa parede. Nenhuma voz: quem não faz barulho são eles)
+    ambience: {
+      size: 1.0,
+      quarto: { caverna: 0.03, dripBase: 0.03 },
+      fontes: [
+        ...([[-5, -64], [-0.5, -62], [-0.5, -54], [-0.5, -46], [-0.5, -38], [-0.5, -30], [-0.5, -22], [-0.5, -14]] as const).map(([x, z]) => ({ som: 'canal' as const, x, y: 0, z, r: 11, v: 0.8 })),
+        { som: 'canal', x: 0, y: 0, z: -58, r: 34, v: 0.3, lp: 900 },
+        { som: 'queda', x: -0.5, y: -3, z: CA[1], r: 15, v: 0.32, lp: 2600 },
+        { som: 'queda', x: X0 - 7, y: 1, z: -64, r: 22, v: 0.3, lp: 480 },
+      ],
+      raros: [{ som: 'escrita', cada: [9, 24], v: 0.55 }, { som: 'furo', cada: [25, 55], x: FX, z: FZ, r: 13 }],
+    },
     autoAim: { raio: 7 },
     rects: () => [...rects, ...kit.rects, ...door.rects(true), ...entrance.rects(), ...(comS17 && voltaK < 0.7 ? [[RU[0] - 0.6, SALA.volta_altar.p[1] - DW, RU[0] + 0.12, SALA.volta_altar.p[1] + DW] as Rect] : [])],
     // (a volta do altar: o corredor é da s17, a dona da ligação)
     ...(comS17 ? { links: [{ id: 'altar-rua', at: { x: RU[0] - 0.6, z: SALA.volta_altar.p[1], dx: -1, dz: 0 }, y: 0 }] } : {}),
     clampDie(p, vel, e, Rd) {
+      placaDoSino(p);
       const bb = (axis: 'x' | 'y' | 'z', v: number, sgn: 1 | -1) => {
         p[axis] = v;
         if (sgn * vel[axis] < 0) vel[axis] = -vel[axis] * e;
@@ -1403,6 +1428,7 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
     update(dt, t) {
       kit.tick(dt, t);
       nicho.update(dt, t);
+      sinoDescansa = Math.max(0, sinoDescansa - dt);
       for (const f of upd) f(dt, t);
     },
     reset() {

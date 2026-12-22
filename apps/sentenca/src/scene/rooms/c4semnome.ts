@@ -30,6 +30,7 @@ import { semnomeLeitura } from '../semnomeLeitura';
 import { planPlace } from '../plan';
 import type { Box, Ctx, Interactable, Painel, PainelAlvo, Rect, Room } from '../types';
 import { T } from '../../i18n';
+import { QUARTO_MUDO } from '../ambience';
 import { cenaEscrivao } from './semnomeCena';
 import { argolaNaPorta } from '../argola'; // (§245) a porta que julga
 
@@ -473,6 +474,7 @@ export function buildC4SemNome(ctx: Ctx): Room {
     if (solved || ctx.dark() > 0) return;
     const v = VAGAS[i];
     const t = naVaga(v);
+    const guarda = !!sel;
     if (!sel) {
       if (!t) return;
       sel = t;
@@ -483,7 +485,7 @@ export function buildC4SemNome(ctx: Ctx): Room {
       em[sel] = v;
       sel = null;
     }
-    ctx.sfx('latchShut', undefined, V(0, 1.8, FZ), 0.6); // (provisório: a tábua no nicho é do sonoplasta)
+    ctx.sfx('cap4', guarda ? 'tabuaEntra' : 'tabuaSai', nichoDe(v).setZ(FZ));
     aplica();
   };
   {
@@ -572,7 +574,8 @@ export function buildC4SemNome(ctx: Ctx): Room {
     ambient: { color: 0x6c96ae, intensity: 3.2 },
     boxes: [...boxes, ...kit.boxes],
     interactables,
-    ambience: { size: 1.0 },
+    // (o Arquivo: só as tochas, os passos e o poço de 18 m que os devolve; nada pinga, nada corre)
+    ambience: { size: 1.0, quarto: { ...QUARTO_MUDO, shaft: 0.22, shaftT: 0.105 } },
     rects: () => [...rects, ...kit.rects, ...door.rects(doorK > 0.85), ...entrance.rects(), ...cena.rects()],
     clampDie(p, vel, e, Rd) {
       const bb = (axis: 'x' | 'y' | 'z', v: number, sgn: 1 | -1) => {

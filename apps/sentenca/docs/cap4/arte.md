@@ -48,3 +48,27 @@ também o LÍQUEN de luz fria (a luz que substitui o céu). A regra de luz do ca
 - **Regras:** toda tábua desta arte é lisa ou está de bruços; nenhum risco de cinco nem contagem; sem cristal, água, eco nem vela; só tocha (uma a mais, a da bancada; a de baixo da
   passarela desceu 40 cm). O trecho da cena (parede leste, z -8,6 a -0,9), o caminho do Escrivão até a porta e a frente da estante ficaram livres.
 - **Proposta para o narrador:** a tábua da bancada poderia ter só a primeira palavra do veredito (VOCÊ), parada no meio. Hoje é lisa.
+
+## §s13 «Debaixo do Templo» · a arte (22/12)
+
+`rooms/c4subsoloArte.ts`. **O lugar:** o templo inteiro pesa aqui.
+- **As fundações:** quatro pilares que se abrem no pé como raiz; de cada um sai uma viga-mestra de pedra que cruza a sala por cima da cabeça, até a parede sul. Entre eles, arcos
+  cegos tapados com a obra mais antiga (fiadas grossas que acabam em degrau), um deles escorado com madeira. Arcos de descarga na parede sul e em cima da passagem.
+- **A viga é uma pedra só.** Era cantaria com juntas, e junta se confundia com corte da régua. Os cortes estão mais largos, e as cintas dos ganchos (duas tiras) deixam o corte à vista:
+  antes tapavam o das casas -5, -4, +2 e +3. Os lugares são os mesmos.
+- **As peças:** os tambores têm caneluras (são fustes do templo), com o raio e a altura de sempre. O fardo é amarrado com corda que dá a volta inteira, encostada nas pedras, e sobe até
+  a argola; antes eram barras de ferro soltas no ar. A romana ficou com a vara clara e os cortes escuros.
+- **O pó cai de três pontos da viga, juntos, iguais e simétricos em volta do meio:** nenhum lado se entrega.
+- **A água fria** desce pelos arcos cegos e seca em cristal na beira da obra antiga, a mais de 1,5 m das casas.
+
+## §s14 «Verde» · a arte (22/12)
+
+`rooms/c4verdeArte.ts`. **O lugar:** uma bolha na rocha, com obra de gente só no patamar, na laje do céu e na parede do nicho.
+- **A casca:** as paredes se fecham para dentro com a altura; rente ao céu do chão o pé fica no plano de sempre. A rocha é própria (`gruta`): lascas largas, sem as juntas em pé dos
+  estratos, que aqui liam como parede de blocos. Uma coluna natural no leste, pontas no teto.
+- **O cristal segue a água:** uma veia desce a parede oeste até a poça, outra passa por cima do fundo, um lustre no teto. Nenhum é maior que a que vaga, nenhum pisca, nenhum desenha
+  forma; 2,2 m do meio do céu e 2,4 m do nicho.
+- **A laje do céu:** lisa, escura, sem junta nem racha, embaixo da moldura e dos colares; a beira do sul é roída (é por onde se chega).
+- **A poça** (raio 1,75 m) embaixo do furo espelha a gruta; no PC, na qualidade alta, com reflexo de verdade até 6 m. Seixos na beira, três goteiras, musgo baixo e fosco.
+- **A mancha do furo** saía laranja porque a textura de `kit.lightPool` já é da cor da chama. `manchaFria` (`c4kit.ts`) é a versão fria; a s9, a s10 e «Céu Pequeno» ainda usam a antiga.
+- **`velas.ts`:** 3 brotos na s13; nenhum na s14.

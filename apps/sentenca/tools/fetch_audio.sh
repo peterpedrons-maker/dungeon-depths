@@ -55,6 +55,10 @@
 # velho de sinny (old_elevator_door.mp3: a grade da cabine) e o ambiente de caverna de jaggedstone (dungeon_ambient_1_0.ogg: o fundo do poço); o
 # resto vem da 1ª, 2ª, 5ª e 8ª levas (bart, qubodup, rubberduck, bmaczero, themightyglider). Para refazer só eles:
 #   python3 -I tools/build_audio.py <pasta> public/audio vg_grade vg_tranco vg_para vg_chega vg_maquina vg_caverna
+# 18ª leva (o capítulo 4, a Troca, docs/cap4/som.md): um download novo, CC0 (OpenGameArt): a Fantasy Accessory SFX Library, de Vehicle (accessory.zip: os
+# vidros, para o cristal); o resto vem da 1ª, 2ª e 5ª levas. Para refazer só eles:
+#   python3 -I tools/build_audio.py <pasta> public/audio c4_troca c4_pedra c4_tabua c4_viga c4_ferros c4_risco c4_rodas c4_trava c4_pano \
+#     c4_entulho c4_queda c4_brilho
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 D=${1:-$(mktemp -d)}; mkdir -p "$D"; cd "$D"
@@ -93,8 +97,10 @@ get "water%20drops.mp3" "water drops.mp3"
 # 17ª leva, A VIAGEM (§239): a grade da cabine (sinny) e a caverna do fundo (jaggedstone)
 get old_elevator_door.mp3 old_elevator_door.mp3
 get dungeon_ambient_1_0.ogg dungeon_ambient_1_0.ogg
+# 18ª leva, O CAPÍTULO 4 (docs/cap4/som.md): os vidros (Vehicle)
+get accessory.zip accessory.zip
 mkdir -p x; cd x
-for z in RPGsounds_Kenney 100-CC0-SFX_0 sfx_100_v2 steam_hisses sfx_breaking_and_falling fire_staff winch 100-CC0-wood-metal-SFX clangs metal27; do mkdir -p $z; unzip -qo ../$z.zip -d $z; done
+for z in RPGsounds_Kenney 100-CC0-SFX_0 sfx_100_v2 steam_hisses sfx_breaking_and_falling fire_staff winch 100-CC0-wood-metal-SFX clangs metal27 accessory; do mkdir -p $z; unzip -qo ../$z.zip -d $z; done
 python3 -I - <<'PY'
 import py7zr, os
 for a in ['qubodup-bowling-roll', 'Fantozzi-footsteps', 'workshop', 'qubodup-DoorSet', 'cast_iron_clangs']:

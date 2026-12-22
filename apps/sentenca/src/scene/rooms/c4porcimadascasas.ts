@@ -442,6 +442,8 @@ export function buildC4PorCimaDasCasas(ctx: Ctx): Room {
     po[n] = { c, t0: -99 };
   }
   const fK = { last: 0 };
+  const CP3 = (id: string) => tmp3.set(...(CP(id).p as [number, number, number]));
+  const tmp3 = V(0, 0, 0);
   const Y = V(0, 1, 0);
   const tmp = V(0, 0, 0);
   const tmp2 = V(0, 0, 0);
@@ -478,7 +480,10 @@ export function buildC4PorCimaDasCasas(ctx: Ctx): Room {
         // as batidas: o pó de luz sobe da pedra em que ele bateu
         for (const b of info?.batidas ?? []) {
           const passou = fK.last <= f ? fK.last < b.t && f >= b.t : fK.last < b.t || f >= b.t;
-          if (passou) po[b.nicho].t0 = t;
+          if (!passou) continue;
+          po[b.nicho].t0 = t;
+          // (o som, docs/cap4/som.md: a batida que se vê, só de perto)
+          if (ctx.here() && !ctx.paused()) ctx.sfx('lugar4', 'conta', CP3(b.nicho), Math.max(0, 1 - Math.hypot(ctx.player.pos.x - CP3(b.nicho).x, ctx.player.pos.z - CP3(b.nicho).z) / 10));
         }
         fK.last = f;
       }
@@ -691,7 +696,12 @@ export function buildC4PorCimaDasCasas(ctx: Ctx): Room {
     ambient: { color: 0x6c96ae, intensity: 2.53 }, // (§268; antes, cenógrafo, §251: o banho frio do capítulo; o quente vem da boca, o frio do cacho do teto)
     boxes: [...boxes, ...Object.values(caixaDe), ...kit.boxes],
     interactables,
-    ambience: { size: 0.8 },
+    // (pela boca da laje sobe a cidade, 25 m abaixo: a água do canal e, às vezes, alguém escrevendo)
+    ambience: {
+      size: 0.8,
+      fontes: [{ som: 'canal', x: LC.x, y: -4, z: LC.z, r: 15, v: 0.6, lp: 1100 }],
+      raros: [{ som: 'escrita', cada: [12, 30], x: LC.x, y: -3, z: LC.z, r: 18, v: 0.8 }],
+    },
     autoAim: { raio: 6.5 },
     casas: () => casas,
     trocar(a, b) {
@@ -700,7 +710,8 @@ export function buildC4PorCimaDasCasas(ctx: Ctx): Room {
       em[b] = x;
       aplica();
       gestos();
-      return { a: em[a] ? [obj[em[a]!]] : [], b: em[b] ? [obj[em[b]!]] : [] };
+      const som = (id: string) => (!em[id] ? null : id in NORMAL ? 'tabua' : SALA.pedras[em[id] as keyof typeof SALA.pedras]?.tamanho === 'GRANDE' ? 'pedra' : 'pedrinha');
+      return { a: em[a] ? [obj[em[a]!]] : [], b: em[b] ? [obj[em[b]!]] : [], som: [som(a), som(b)] };
     },
     rects: () => {
       const r: Rect[] = [...rects, ...kit.rects, ...door.rects(doorK > 0.85), ...entrance.rects()];

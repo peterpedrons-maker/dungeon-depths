@@ -15,6 +15,8 @@
 //    de costas; quando o jogador chega perto da grade, a lamparina apaga e ele não está mais (3ª aparição).
 //  · (capítulo 3, DESIGN.md §223) A MESA DE LUZ, na Ala das Pedras: a gema da volta (`volta`). Só com o capítulo 3 E depois de o dado ganhar o Eco
 //    (o marco `eco`): antes disso a ala é a de sempre, nada dela existe (nem a mesa, nem as covas, nem o nicho). A regra: ../mesaLuz.js.
+//  · (capítulo 4, docs/cap4/puzzles.md §18) O MUSEU DE VOLTA: a folha p22 com o Peso e a gema `museu` com a Troca, em `bibMuseu.ts`. Só com `CAP4`: sem
+//    ele, os pedestais são os de sempre.
 import * as THREE from 'three';
 import { flameGlowTexture, floorTexture, mesaPlateTextures, mesaSpotTexture, soapSideTexture, soapTipTexture } from '../textures';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -35,6 +37,7 @@ import { bakeProps, loadPack, placeProp } from '../props';
 import { ceilingWithHoles, holeCeilingMat, skyHole } from '../skyhole';
 import { CAP2, CAP3, CAP4, ponteThrough } from '../plan';
 import { BIB_ELE_Z, bibElevador } from './bibElevador';
+import { museuDeVolta, type Peca } from './bibMuseu';
 import { COLUNAS, CASAS, COVAS, FUROS, FOGO, PESO, abre, afunda, grade, luz, type NaCama } from '../mesaLuz';
 import { cenaDoGiz } from './bibGiz';
 import { T as Tr } from '../../i18n';
@@ -158,6 +161,7 @@ export function buildBiblioteca(ctx: Ctx): Room {
   // a porta por onde ele volta do patamar da s9 (quem a abre é o motor, com o corredor de ligação; `__bibNova` só a abre no teste). O vão alto é
   // um furo em arco na mesma parede, com o chão rente à passarela, um aro de pedra lavrada do lado da passarela e a soleira.
   const ele = CAP4 ? bibElevador(kit, ctx, { AX, Z0, Z1: (WINGS.papel[0] + WINGS.papel[1]) / 2 - 1, H, WT, T, wallMat: atrioWallM, boxes }) : null; // (§271)
+  if (CAP4) boxes.push(mkBox(-AX - WT, 0, BIB_ELE_Z + DW + 0.3, -AX, H, (WINGS.papel[0] + WINGS.papel[1]) / 2 - 1)); // (o dado bate na parede entre a porta do elevador e a Ala do Papel)
   let nova: ReturnType<typeof buildDoor> | null = null;
   let novaOpen = 0;
   const NOVA_Z0 = (WINGS.museu[0] + WINGS.museu[1]) / 2 + 1; // (-6: o fim da passagem da Ala do Museu)
@@ -688,6 +692,7 @@ export function buildBiblioteca(ctx: Ctx): Room {
   let lostPage = false;
 
   // ── O MUSEU DOS NOMES ──
+  let museu: ReturnType<typeof museuDeVolta> | null = null; // (só com o capítulo 4: as balanças, a folha p22 e a gema `museu`)
   {
     const W = wing(1, WINGS.museu[0], WINGS.museu[1], 91);
     // (Pedro, 18/12: «não dá para entender o que é»; antes eram caixas e um cone) AS PEÇAS NO TAMANHO DE MUSEU, feitas com o que o jogo já
@@ -823,10 +828,18 @@ export function buildBiblioteca(ctx: Ctx): Room {
       }],
       ['', () => {}], // o pedestal vazio: fica vazio o jogo todo (a outra CHAVE é a dela; HISTORIA.md, o Museu)
     ];
+    const pecas: Peca[] = [];
     objs.forEach(([name, place], k) => {
       const row = k < 4 ? 0 : 1;
       const x = 7.4 + (k % 4) * 1.2;
       const z = row === 0 ? W.z0 + 1.2 : W.z1 - 1.2;
+      if (CAP4) {
+        // (os mesmos pedestais, nos mesmos lugares, com as mesmas peças e nomes: o desenho e as caixas são do bibMuseu.ts)
+        rects.push([x - 0.3, z - 0.3, x + 0.3, z + 0.3]);
+        const s = row === 0 ? 1 : -1;
+        pecas.push({ nome: name, x, z, s, poe: (px, py, pz) => place(px, py, pz, s) });
+        return;
+      }
       kit.box(0.6, 0.9, 0.6, kit.slab, x, 0.45, z);
       boxes.push(mkBox(x - 0.3, 0, z - 0.3, x + 0.3, 0.9, z + 0.3));
       rects.push([x - 0.3, z - 0.3, x + 0.3, z + 0.3]);
@@ -841,6 +854,10 @@ export function buildBiblioteca(ctx: Ctx): Room {
       if (name) kit.inscribe({ words: [label], x, y: 0.5, z: z + (row === 0 ? 0.305 : -0.305), nx: 0, nz: row === 0 ? 1 : -1, size: 0.26, age: 0.12, seed: 331 + k, frame: true });
       else kit.inscribe({ words: ['chave'], x, y: 0.5, z: z - 0.305, nx: 0, nz: -1, size: 0.26, age: 0.5, seed: 339, frame: true }); // só o nome, sem o objeto
     });
+    if (CAP4) {
+      museu = museuDeVolta(kit, ctx, { pecas, boxes, WX, Z0: W.z0, cx: W.cx });
+      interactables.push(...museu.interactables);
+    }
   }
 
   // ── O ACHADO DE VOCÊ (pedido do Pedro, DESIGN.md §113) ──
@@ -1194,6 +1211,7 @@ export function buildBiblioteca(ctx: Ctx): Room {
   const onPass = (x: number, z: number, feet: number) => CAP2 && feet > PASS_Y - 0.6 && z >= Z0 && z <= Z1 && ((x >= PASS_X0 - 0.05 && x <= AX) || (x > AX && x <= AX + WT + 0.05 && (Math.abs(z - VAO_Z) <= DW || Math.abs(z - ARQ_Z) <= DW)));
   if (ele) interactables.push(ele.interactable);
   const floorOf = (x = 0, z = 0, feet = 0) => (onPass(x, z, feet) ? PASS_Y : 0);
+  const mus = museu as ReturnType<typeof museuDeVolta> | null;
   return {
     skyHoles: SKY,
     name: 'A Biblioteca',
@@ -1217,10 +1235,16 @@ export function buildBiblioteca(ctx: Ctx): Room {
     // (§223) com o capítulo 3 a Biblioteca ecoa (o atalho da s10 traz o jogador de volta com o Eco); só a mesa de luz lê o eco
     eco: CAP3,
     get sockets() {
-      return mesaVisivel() ? mesaSocks : [];
+      const m = mesaVisivel() ? mesaSocks : [];
+      return mus ? [...m, ...mus.socks()] : m;
     },
+    // (docs/cap4/puzzles.md §18) o Museu com a Troca: as casas são só dele, e só depois de o dado ganhar a face; a recusa do nicho só devolve o Museu
+    get troca() {
+      return mus?.troca;
+    },
+    ...(mus ? { casas: mus.casas, trocar: mus.trocar, recomecar: mus.recomecar, estado: mus.estado } : {}),
     rects() {
-      return [...rects, ...C.rect(), ...kit.rects, ...entrance.rects(), ...door.rects(true), ...novaRects(), ...(ele?.rects() ?? []), ...(mesaVisivel() ? (ligaMesa(true), mesaRects) : [])];
+      return [...rects, ...C.rect(), ...kit.rects, ...entrance.rects(), ...door.rects(true), ...novaRects(), ...(ele?.rects() ?? []), ...(mesaVisivel() ? (ligaMesa(true), mesaRects) : []), ...(mus?.rects() ?? [])];
     },
     clampDie(p, vel, e, R) {
       const w = inWing(p.x, p.z);
@@ -1265,7 +1289,7 @@ export function buildBiblioteca(ctx: Ctx): Room {
     ambience: { wind: windNear(SKY.map(([x, z]) => ({ x, z, r: 4.5, k: 0.18 }))), quiet: true }, // (área livre: menos música, §79)
     dieFloor: (x, z) => floorOf(x, z, ctx.die.state === 'hand' ? ctx.feetY() : ctx.die.pos.y - ctx.die.R + 0.1),
     // (§223) o dado parado numa casa da mesa de luz fica (é a brasa, ou tapa o furo); fora dela, volta sozinho como sempre
-    holdsDie: () => mesaVisivel() && ctx.die.state === 'rest' && casaDe(ctx.die.pos) >= 0,
+    holdsDie: () => (mesaVisivel() && ctx.die.state === 'rest' && casaDe(ctx.die.pos) >= 0) || (mus?.segura() ?? false),
     ...(CAP2
       ? {
           // (DESIGN.md §135) as passagens para a s9: o corredor da porta nova (térreo) e o vão alto (passarela de cima); (§136) e a porta alta do
@@ -1294,6 +1318,7 @@ export function buildBiblioteca(ctx: Ctx): Room {
       gate.tick();
       C.update(dt, t);
       mesaUpdate(dt, t);
+      mus?.update(dt, t);
       paperNiche.update(dt, t);
       aulaNiche.update(dt, t);
       // ── os livros que mentem ──
@@ -1359,6 +1384,7 @@ export function buildBiblioteca(ctx: Ctx): Room {
         voltaAberta = false;
         ctx.eco.clear();
       }
+      mus?.reset();
       for (const b of books) b.cloth?.restore();
       aula.forEach((a) => {
         a.done = false;

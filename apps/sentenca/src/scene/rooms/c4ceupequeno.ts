@@ -8,12 +8,13 @@
 // prato no alto; o Peso faz o prato descer; o Eco pesa enquanto o dado queima a corda.
 // O JULGAMENTO é queimar a corda: a máquina anda, ou trava (ela geme, o escuro, tudo de volta: `ctx.recusa({ entrada: true })`).
 // A SOLUÇÃO: PUZZLES.md Sala 77. O FURO (o 6º e último da face 6, o D): no oeste, a 5 m do quadro; o lugar do pensamento é `SALA.pensamento`.
-// Graybox do `enigmista`: a arte é do `cenografo`.
+// A ARTE (cenógrafo): `rooms/c4rodasArte.ts` (o lugar e a forma das peças).
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
 import { floorPlane, ST } from '../arch';
 import { Batch } from '../peso';
-import { blocoGeo, c4Mats, entulho, malhaTeto, solido, tetoRocha, vara } from './c4kit';
+import { blocoGeo, c4Mats, malhaTeto, manchaFria, solido, tetoRocha, vara } from './c4kit';
+import { arteRodas, cordaPrato, PRATO_ANEL, pratoArte, poliaArte, rodasArte, setasArte } from './c4rodasArte';
 import { lanternaMalha } from './c4obraparada';
 import { criaLuzFria } from '../luzfria';
 import { fineDust, lightShaft } from '../fx';
@@ -144,7 +145,7 @@ export function buildC4CeuPequeno(ctx: Ctx): Room {
     holeRim(kit, FX, FZ, H, FURO_R);
     lightShaft(kit.group, V(FX, H, FZ), V(FX, 0, FZ), FURO_R * 0.8, SALA.furo.mancha / 2, FRIO, 0.06);
     fineDust(kit.group, V(FX, H - 0.5, FZ), V(FX, 0.2, FZ), 0.26, 0.34, 100, 0xe8f4ee);
-    kit.lightPool(FX, FZ, SALA.furo.mancha * 0.75, 0, FRIO);
+    manchaFria(kit.group, FX, 0, FZ, SALA.furo.mancha * 0.75, FRIO);
     kit.light(FX, 1.6, FZ, 0x8fbcae, 8).range = 3.6;
   }
 
@@ -181,118 +182,43 @@ export function buildC4CeuPequeno(ctx: Ctx): Room {
   }
 
   // ══ AS RODAS ══ (a roda dentada: doze dentes; a de madeira, com a cruz de ferro que segura as tábuas)
-  const forma = (() => {
-    const s = new THREE.Shape();
-    const n = RD.dentes;
-    const ro = RD.r + 0.055;
-    const ri = RD.r - 0.065;
-    for (let k = 0; k < n; k++) {
-      const a = (k / n) * Math.PI * 2;
-      const w = Math.PI / n;
-      const pts: [number, number][] = [[ri, a - w * 0.62], [ro, a - w * 0.34], [ro, a + w * 0.34], [ri, a + w * 0.62]];
-      for (const [i, [r, t]] of pts.entries()) {
-        const x = Math.cos(t) * r;
-        const y = Math.sin(t) * r;
-        if (k === 0 && i === 0) s.moveTo(x, y);
-        else s.lineTo(x, y);
-      }
-    }
-    s.closePath();
-    for (let k = 0; k < 4; k++) {
-      const a = Math.PI / 4 + (k * Math.PI) / 2;
-      const h = new THREE.Path();
-      h.absarc(Math.cos(a) * 0.25, Math.sin(a) * 0.25, 0.085, 0, Math.PI * 2, true);
-      s.holes.push(h);
-    }
-    return s;
-  })();
-  const rodaG = new THREE.ExtrudeGeometry(forma, { depth: RD.esp, bevelEnabled: false, curveSegments: 8 });
-  rodaG.translate(0, 0, -RD.esp / 2);
-  rodaG.rotateY(-Math.PI / 2); // (o eixo em x; quem olha está a oeste)
-  const aroG = new THREE.CylinderGeometry(0.13, 0.13, RD.esp + 0.08, 10).rotateZ(Math.PI / 2);
-  const setaMat = new THREE.MeshLambertMaterial({ color: 0xd8cfb4, emissive: 0x3a362a });
-  const faz = (mat: THREE.Material, o: { seta?: number; cruz?: boolean } = {}) => {
-    const g = new THREE.Group();
-    const m = new THREE.Mesh(rodaG, mat);
-    m.castShadow = true;
-    g.add(m);
-    const a = new THREE.Mesh(aroG, M.iron);
-    g.add(a);
-    if (o.cruz) for (const r of [0, Math.PI / 2]) {
-      const c = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.07, 0.78), M.iron);
-      c.position.x = -RD.esp / 2 - 0.01;
-      c.rotation.x = r;
-      g.add(c);
-    }
-    return g;
-  };
-  // o SENTIDO talhado (a seta em arco, no miolo, em cima da roda; não vira com ela)
-  const seta = (id: string, lado: number) => {
-    const [z, y] = REGRA.pos[id];
-    const g = new THREE.Group();
-    const arco = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.04, 4, 14, Math.PI), setaMat);
-    const pt = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.24, 4), setaMat);
-    // (no plano da roda, visto do oeste: +z é a direita. O arco vai por cima; a ponta fica do lado para onde ela vira)
-    const s = lado > 0 ? 1 : -1;
-    pt.position.set(s * 0.32, -0.08, 0);
-    pt.rotation.z = Math.PI;
-    g.add(arco, pt);
-    g.scale.x = 1;
-    g.rotation.y = -Math.PI / 2; // (o x do desenho vira +z da sala)
-    g.position.set(XR - RD.esp / 2 - 0.05, y, z);
-    g.traverse((o) => (o.userData.noCollide = true));
-    kit.group.add(g);
-  };
+  const RODA = rodasArte(M, RD);
   const obj: Record<string, THREE.Group> = {};
-  const mad = M.wood.clone(); // (a madeira das rodas: mais quente e mais clara que a das vigas; de longe tem de se ler que não é pedra)
-  mad.color.setHex(0xffb878);
   for (const t of Object.values(SALA.inicio)) {
-    obj[t] = faz(madeira(t) ? mad : M.stone, { cruz: madeira(t) });
+    obj[t] = madeira(t) ? RODA.madeira() : RODA.pedra();
     kit.group.add(obj[t]);
   }
   const fixas: Record<string, THREE.Group> = {};
+  const setas: { z: number; y: number; lado: number }[] = []; // (o sentido talhado de cada uma: não vira com ela)
   for (const [q, id] of Object.entries(REGRA.FIXA)) {
-    const g = faz(M.collar);
+    const g = RODA.presa();
     const [z, y] = REGRA.pos[id];
     g.position.set(XR, y, z);
     kit.group.add(g);
     fixas[id] = g;
     boxes.push({ min: V(XR - 0.2, y - 0.46, z - 0.46), max: V(X1, y + 0.46, z + 0.46) });
     if (q !== 'grampo') {
-      seta(id, q === 'prato' ? 1 : SALA.sentido[q as 'porta' | 'tranca']);
+      setas.push({ z, y, lado: q === 'prato' ? 1 : SALA.sentido[q as 'porta' | 'tranca'] });
       // o tambor do cabo, na frente
-      const tb = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.16, 12).rotateZ(Math.PI / 2), M.iron);
-      tb.position.set(XR - RD.esp / 2 - 0.1, y, z);
-      tb.userData.noCollide = true;
-      B.add(tb);
-    } else {
-      // A GARRA de ferro que prende a roda: duas mandíbulas pregadas no quadro e a barra atravessada na frente (lê-se de longe: esta não vira)
-      const claro = new THREE.MeshLambertMaterial({ color: 0x9a9aa2, map: M.iron.map ?? null });
-      for (const s of [-1, 1]) {
-        B.stone(0.42, 0.22, 0.4, claro, XR - 0.04, y + s * 0.56, z);
-        B.stone(0.09, 0.42, 0.2, claro, XR - 0.21, y + s * 0.4, z);
+      for (const [r0, h, dx] of [[0.165, 0.13, 0.1], [0.215, 0.02, 0.03], [0.215, 0.02, 0.17]] as const) {
+        const tb = new THREE.Mesh(new THREE.CylinderGeometry(r0, r0, h, 14).rotateZ(Math.PI / 2), h > 0.1 ? M.wood : M.iron);
+        tb.position.set(XR - RD.esp / 2 - dx, y, z);
+        tb.userData.noCollide = true;
+        B.add(tb);
       }
-      B.stone(0.07, 0.17, 1.2, claro, XR - 0.2, y, z);
-      boxes.push({ min: V(XR - 0.26, y - 0.67, z - 0.6), max: V(X1, y + 0.67, z + 0.6) });
-    }
+    } // (a do grampo: a GARRA de ferro que a prende, em c4rodasArte.ts)
   }
+  setasArte(kit, XR, setas);
 
   // ══ OS CABOS: do prato à roda dele, da roda da porta e da tranca ao teto e dali à porta ══
   const Bc = new Batch();
   const cabo = (...p: THREE.Vector3[]) => {
     for (let i = 0; i + 1 < p.length; i++) vara(Bc, M.iron, p[i], p[i + 1], 0.035);
   };
-  const polia = (x: number, y: number, z: number, eixoX = true) => {
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.1, 12), M.iron);
-    if (eixoX) m.rotation.z = Math.PI / 2;
-    else m.rotation.x = Math.PI / 2;
-    m.position.set(x, y, z);
-    m.userData.noCollide = true;
-    Bc.add(m);
-    vara(Bc, M.iron, V(x, y, z), V(x, H + 0.1, z), 0.07);
-  };
+  const polia = (x: number, y: number, z: number, eixoX = true) => poliaArte(Bc, M, x, y, z, eixoX, H + 0.1);
   const XC = XR - RD.esp / 2 - 0.1;
   const YA = H - 0.9;
+  const XT = X0 + 0.3; // (o cabo da tranca desce no canto do oeste)
   {
     // (a roda do prato vira como o ponteiro do relógio: o cabo sai dela pela esquerda, para cima, vai à polia e desce ao prato)
     const [zd, yd] = REGRA.pos[REGRA.FIXA.prato];
@@ -301,18 +227,28 @@ export function buildC4CeuPequeno(ctx: Ctx): Room {
     polia(TX, YA, TZ + 0.2);
     // a da porta (como o ponteiro): o cabo entra pela direita; a da tranca (ao contrário): pela esquerda
     const [ze, ye] = REGRA.pos[REGRA.FIXA.porta];
-    cabo(V(XC, ye, ze + 0.17), V(XC, YA, ze + 0.17), V(DX + 0.35, YA + 0.2, Z1 - 0.35), V(DX + 0.35, 3.6, Z1 - 0.35));
+    cabo(V(XC, ye, ze + 0.17), V(XC, YA, ze + 0.17), V(DX + 0.35, YA + 0.2, Z1 - 0.55), V(DX + 0.35, 3.62, Z1 - 0.35), V(DX + 0.35, 3.42, Z1 - 0.02));
+    // (a boca de ferro por onde ele entra na parede: a laje da porta sobe por dentro dela)
+    Bc.stone(0.34, 0.44, 0.05, M.iron, DX + 0.35, 3.42, Z1 - 0.025);
+    Bc.stone(0.14, 0.22, 0.06, M.dark, DX + 0.35, 3.44, Z1 - 0.028);
+    for (const s of [-1, 1]) Bc.stone(0.03, 0.12, 0.4, M.iron, DX + 0.35 + s * 0.07, 3.64, Z1 - 0.2);
+    vara(Bc, M.iron, V(DX + 0.26, 3.62, Z1 - 0.37), V(DX + 0.44, 3.62, Z1 - 0.37), 0.05);
     polia(XC, YA, ze + 0.37);
-    polia(DX + 0.35, YA, Z1 - 0.35, false);
+    polia(DX + 0.35 + 0.2, YA, Z1 - 0.55, false);
     const [zs, ys] = REGRA.pos[REGRA.FIXA.tranca];
-    cabo(V(XC, ys, zs - 0.17), V(XC, YA + 0.35, zs - 0.17), V(DX - 1.7, YA + 0.35, Z1 - 0.35), V(DX - 1.7, 1.5, Z1 - 0.35));
+    cabo(V(XC, ys, zs - 0.17), V(XC, YA + 0.35, zs - 0.17), V(XT, YA + 0.55, Z1 - 0.42), V(XT, 1.86, Z1 - 0.42));
+    // (a polia do canto, embaixo: dali o cabo corre deitado até a barra, e a puxa para o lado; o trecho que encurta é `caboBarra`)
+    poliaArte(Bc, M, XT + 0.2, 1.86, Z1 - 0.42, false, 2.45);
+    Bc.stone(0.3, 0.1, 0.62, M.iron, XT + 0.2, 2.45, Z1 - 0.31);
+    boxes.push({ min: V(XT - 0.06, 1.5, Z1 - 0.62), max: V(XT + 0.46, 2.52, Z1) });
+    rects.push([XT - 0.06, Z1 - 0.62, XT + 0.46, Z1]);
     polia(XC, YA + 0.35, zs - 0.37);
-    polia(DX - 1.7, YA + 0.35, Z1 - 0.35, false);
+    polia(XT + 0.2, YA + 0.35, Z1 - 0.42, false);
   }
   {
     const tmp = new Kit('troca');
     for (const m of Bc.flush(tmp, false)) {
-      m.userData.noCollide = true;
+      m.userData.noCollide = m.userData.noShadow = true;
       m.userData.noPlan = true;
       kit.group.add(m);
     }
@@ -321,16 +257,10 @@ export function buildC4CeuPequeno(ctx: Ctx): Room {
   // ══ O PRATO (com o cabo dele) e A CORDA que o amarra; a BARRA da porta ══
   const prato = new THREE.Group();
   {
-    const L = SALA.prato.larg;
-    const m = new THREE.Mesh(blocoGeo(L, 0.14, L, 16101), M.collar);
-    m.position.y = -0.07;
-    m.castShadow = true;
-    prato.add(m);
     const Bp = new Batch();
-    for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) vara(Bp, M.iron, V((a * L) / 2 - a * 0.06, 0, (b * L) / 2 - b * 0.06), V(0, 1.9, 0), 0.03);
-    vara(Bp, M.iron, V(0, 1.9, 0), V(0, 9, 0), 0.035);
+    pratoArte(Bp, M, SALA.prato.larg);
     for (const q of Bp.flush(new Kit('troca'), false)) {
-      q.userData.noCollide = true;
+      if (q.material !== M.stone) q.userData.noCollide = true;
       prato.add(q);
     }
     kit.group.add(prato);
@@ -338,9 +268,15 @@ export function buildC4CeuPequeno(ctx: Ctx): Room {
   const pratoBox: Box = { min: V(0, 0, 0), max: V(0, 0, 0) };
   const sockPrato: Socket = { x: TX, y: TY, z: TZ, r: 0.42, face: 2 };
   let pratoY = TY;
+  // (o cabo do prato: do anel dele até a polia; estica e encolhe com ele)
+  const caboP = new THREE.Mesh(new THREE.BoxGeometry(0.035, 1, 0.035).translate(0, -0.5, 0), M.iron);
+  caboP.position.set(TX, YA, TZ);
+  caboP.userData.noCollide = caboP.userData.noPlan = true;
+  kit.group.add(caboP);
   const poePrato = (y: number) => {
     pratoY = y;
     prato.position.set(TX, y, TZ);
+    caboP.scale.y = YA - (y + PRATO_ANEL);
     const h = SALA.prato.larg / 2;
     pratoBox.min.set(TX - h, y - 0.14, TZ - h);
     pratoBox.max.set(TX + h, y, TZ + h);
@@ -351,25 +287,43 @@ export function buildC4CeuPequeno(ctx: Ctx): Room {
     const a = V(SALA.corda.a[0], SALA.corda.a[1], SALA.corda.a[2]);
     const b = V(SALA.corda.b[0], SALA.corda.b[1], SALA.corda.b[2]);
     const Bk = new Batch();
-    vara(Bk, M.woodV, a, b, 0.075);
-    for (const k of [0.3, 0.62]) {
-      const p = a.clone().lerp(b, k);
-      const n = new THREE.Mesh(new THREE.SphereGeometry(0.085, 6, 5), M.wood);
-      n.position.copy(p);
-      Bk.add(n);
-    }
+    cordaPrato(Bk, a, b);
     for (const q of Bk.flush(new Kit('troca'), false)) {
       q.userData.noCollide = true;
       cordaG.add(q);
     }
     kit.group.add(cordaG);
-    B.stone(0.12, 0.3, 0.3, M.iron, X1 - 0.06, a.y, a.z);
+    B.stone(0.05, 0.34, 0.34, M.iron, X1 - 0.025, a.y, a.z);
+    B.add(new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.026, 6, 14).translate(X1 - 0.1, a.y, a.z), M.iron));
     boxes.push({ min: V(X1 - 0.12, a.y - 0.15, a.z - 0.15), max: V(X1, a.y + 0.15, a.z + 0.15) });
   }
   const barra = new THREE.Mesh(blocoGeo(3.0, 0.26, 0.2, 16102), M.iron);
   barra.position.set(DX, 1.35, Z1 - 0.2);
   barra.castShadow = true;
   kit.group.add(barra);
+  {
+    // (as cintas da barra e o olhal da ponta, onde o cabo da tranca a pega)
+    const f = new Batch();
+    for (const x of [-1.2, 0, 1.2]) f.stone(0.09, 0.3, 0.24, M.chain, x, 0, 0);
+    f.stone(0.05, 0.3, 0.06, M.chain, -1.44, 0.22, -0.13);
+    f.add(new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.016, 5, 10).translate(-1.44, 0.17, -0.22), M.chain));
+    for (const m of f.flush(new Kit('troca'), false)) {
+      m.userData.noCollide = true;
+      barra.add(m);
+    }
+  }
+  const caboB = new THREE.Mesh(new THREE.BoxGeometry(1, 0.035, 0.035).translate(0.5, 0, 0), M.iron);
+  caboB.position.set(XT + 0.2, 1.66, Z1 - 0.42);
+  caboB.userData.noCollide = caboB.userData.noPlan = true;
+  kit.group.add(caboB);
+  kit.fxUpd.push(() => {
+    const L = barra.position.x - 1.5 - caboB.position.x;
+    caboB.visible = L > 0.05;
+    if (caboB.visible) {
+      caboB.scale.x = Math.hypot(L, 0.14);
+      caboB.rotation.z = -Math.atan2(0.14, L);
+    }
+  });
   const barraBox: Box = { min: V(DX - 1.5, 1.2, Z1 - 0.32), max: V(DX + 1.5, 1.5, Z1) };
   for (const s of [-1, 1]) {
     B.stone(0.16, 0.44, 0.34, M.iron, DX + s * 1.62, 1.35, Z1 - 0.17);
@@ -391,14 +345,14 @@ export function buildC4CeuPequeno(ctx: Ctx): Room {
   });
   const fogoLuz = kit.light(XR - 0.8, 2, -14, 0xff8a2a, 0);
   fogoLuz.range = 6;
-  const pegaFogo = (p: THREE.Vector3, tam: number) => {
+  const pegaFogo = (p: THREE.Vector3, tam: number, som: 'queima' | 'corda') => {
     const c = chamas.find((q) => q.t < 0) ?? chamas[0];
     c.t = 0;
     c.s.position.copy(p);
     c.s.scale.set(tam * 0.72, tam, 1);
     c.s.visible = true;
     fogoLuz.pos.copy(p).add(V(-0.7, 0.2, 0));
-    ctx.sfx('spread', undefined, p);
+    ctx.sfx('cap4', som, p);
   };
 
   // ══ O ESTADO: que roda está em cada eixo ══
@@ -516,8 +470,10 @@ export function buildC4CeuPequeno(ctx: Ctx): Room {
   kit.light(1.2, H - 1.4, -24.0, 0x9ad8bc, 36).range = 11;
   kit.light(-1.4, H - 1.4, -12.0, 0x9ad8bc, 40).range = 13;
   kit.light(-2.0, H - 1.6, -3.4, 0x9ad8bc, 22).range = 10;
-  entulho(B, M.dressed, 16501, -4.2, -27.6, -3.0, -26.6, 5, -0.06);
-  entulho(B, M.dressed, 16505, 2.9, -27.6, 4.1, -26.8, 4, -0.06);
+  arteRodas({
+    kit, B, M, boxes, rects, caixa: SALA.caixa, H, XR, quadro: { z0: zq0, z1: zq1, y0: yq0, y1: yq1 }, eixos: REGRA.IDS.map((id) => REGRA.pos[id] as [number, number]),
+    grampo: REGRA.pos[REGRA.FIXA.grampo] as [number, number], patamar: { x0: PX0, z0: PZ0, z1: PZ1 }, furo: { x: FX, z: FZ },
+  });
 
   B.flush(kit);
   kit.bake();
@@ -553,11 +509,11 @@ export function buildC4CeuPequeno(ctx: Ctx): Room {
     start: new THREE.Vector3(X1 - 0.9, PY, SALA.mundo.entrada.z),
     startYaw: Math.PI / 4, // (de frente para o noroeste: a galeria inteira, o furo no fundo)
     fog: { color: '#050404', near: 12, far: 40 },
-    ambient: { color: 0x6c96ae, intensity: 2.6 },
+    ambient: { color: 0x6c96ae, intensity: 3.1 },
     boxes: [...boxes, pratoBox, barraBox, ...Object.values(rodaBox), ...kit.boxes],
     sockets: [sockPrato, sockCorda, ...Object.values(sockRoda)],
     interactables: [],
-    ambience: { size: 0.85 },
+    ambience: { size: 0.85, fontes: [{ som: 'brilho', x: 1.2, y: H - 1, z: -24.0, r: 13, v: 0.6 }], raros: [{ som: 'furo', cada: [20, 45], x: FX, z: FZ, r: 15 }] },
     autoAim: { raio: 8 },
     casas: () => casas,
     trocar(a, b) {
@@ -565,7 +521,8 @@ export function buildC4CeuPequeno(ctx: Ctx): Room {
       em[a] = em[b] ?? null;
       em[b] = x;
       aplica();
-      return { a: em[a] ? [obj[em[a]!]] : [], b: em[b] ? [obj[em[b]!]] : [] };
+      const som = (q: string | null | undefined) => (q ? (madeira(q) ? 'madeira' : 'roda') : null);
+      return { a: em[a] ? [obj[em[a]!]] : [], b: em[b] ? [obj[em[b]!]] : [], som: [som(em[a]), som(em[b])] };
     },
     rects: () => {
       const h = SALA.prato.larg / 2 + 0.05;
@@ -621,7 +578,7 @@ export function buildC4CeuPequeno(ctx: Ctx): Room {
           if (p.x > XR - 0.75 && Math.hypot(p.z - z, p.y - y) < 0.5) {
             em[id] = null;
             aplica();
-            pegaFogo(V(XR - 0.3, y - 0.35, z), 1.2);
+            pegaFogo(V(XR - 0.3, y - 0.35, z), 1.2, 'queima');
             break;
           }
         }
@@ -630,7 +587,7 @@ export function buildC4CeuPequeno(ctx: Ctx): Room {
           corda = false;
           cordaG.visible = false;
           sockCorda.y = -50;
-          pegaFogo(V(ax, ay - 0.35, az), 1.1);
+          pegaFogo(V(ax, ay - 0.35, az), 1.1, 'corda');
           tAnda = 0;
           certa = pesa() && REGRA.anda(em);
           lado = certa ? REGRA.puxa(REGRA.cheio(em)).lado : {};
@@ -642,7 +599,7 @@ export function buildC4CeuPequeno(ctx: Ctx): Room {
         tAnda += dt;
         const u = tAnda - 0.6; // (o fogo come a corda primeiro)
         if (certa) {
-          if (antes < 0.6 && u >= 0) ctx.sfx('door', undefined, V(XR, 2.6, -14));
+          if (antes < 0.6 && u >= 0) ctx.sfx('cap4', 'rodas', V(XR, 2.6, -14));
           const k = Math.max(0, Math.min(1, u / 3.4));
           const e = k * k * (3 - 2 * k);
           giro = e * Math.PI * 1.5;
@@ -653,11 +610,11 @@ export function buildC4CeuPequeno(ctx: Ctx): Room {
           if (k >= 1) {
             solved = true;
             poeBarra(-3.1);
-            ctx.sfx('latchShut', undefined, V(TX, 0.3, TZ));
+            ctx.sfx('latchShut', undefined, V(TX, 0.3, TZ), 0.3); // (o prato preso embaixo; e a sala acabou de soar: o resolvido)
           }
         } else if (u >= 0) {
           // travou (ou o prato subiu vazio): a máquina geme e treme no lugar, sem mostrar onde
-          if (antes < 0.6) ctx.sfx('bridgeBreak', undefined, V(XR, 2.6, -14));
+          if (antes < 0.6) ctx.sfx('cap4', 'trava', V(XR, 2.6, -14));
           if (lado.vazio) poePrato(TY + 1.4 * Math.min(1, u / 0.25));
           const g = Math.min(1, u / 0.3) * 0.02 * Math.sin(tAnda * 70);
           for (const o of [...Object.values(obj), ...Object.values(fixas)]) o.position.x = XR + g;

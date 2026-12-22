@@ -222,7 +222,7 @@ export interface AmbientState {
 export type FonteSom = 'queda' | 'canal' | 'rio' | 'brilho';
 const FONTES: FonteSom[] = ['queda', 'canal', 'rio', 'brilho'];
 // o volume de cada um com o jogador em cima dele (medido contra a música do capítulo e o passo; docs/cap4/som.md)
-const FONTE_VOL: Record<FonteSom, number> = { queda: 0.3, canal: 0.17, rio: 0.3, brilho: 0.1 };
+const FONTE_VOL: Record<FonteSom, number> = { queda: 0.36, canal: 0.2, rio: 0.2, brilho: 0.18 };
 
 // (a lembrança, `memory`: o atraso, o trecho, o passa-alta e o passa-baixa, e quanto vai para o eco dos efeitos)
 type MemOpts = { delay?: number; off?: number; dur?: number; hp?: number; lp?: number; echo?: number };
@@ -624,7 +624,9 @@ export class Sfx {
   }
   // (testes) o ambiente como o motor de som o vê agora
   debug() {
-    return { chapter: this.amb.chapter ?? 1, quarto: !!this.amb.quarto, shaft: this.shaftIn ? +this.shaftIn.gain.value.toFixed(2) : null, verbLP: this.spaceLP ? Math.round(this.spaceLP.frequency.value) : null, air: !!this.qAir?.playing, trickle: !!this.qTrickle?.playing, chain: +this.chainTarget.toFixed(2), chainHeld: this.ac && this.ac.currentTime - this.chainHeldAt < 0.15 ? +this.chainHeld.toFixed(2) : 0, lift: +this.liftTarget.toFixed(2), nextIron: this.ac ? +(this.nextIron - this.ac.currentTime).toFixed(1) : null, wind: +this.windLevel.toFixed(2), size: +this.sizeLevel.toFixed(2), fire: +this.fireLevel.toFixed(2), firePan: +this.firePan.toFixed(2), drip: +this.amb.drip.toFixed(2), calm: this.amb.calm, boost: +this.ambBoost.toFixed(2), nextBreath: this.ac ? +(this.nextBreath - this.ac.currentTime).toFixed(1) : null, nextGust: this.ac ? +(this.nextGust - this.ac.currentTime).toFixed(1) : null, viagem: this.vgInfo() };
+    // (docs/cap4/som.md) as gravações do capítulo 4: quantas decodificadas agora, e o volume de cada laço que toca
+    const c4 = { n: C4_FILES.filter((n) => this.buf.has(n)).length, ...Object.fromEntries(Object.entries(this.c4L ?? {}).filter(([, q]) => q?.playing).map(([k, q]) => [k, +q!.g.gain.value.toFixed(3)])) };
+    return { c4, chapter: this.amb.chapter ?? 1, quarto: !!this.amb.quarto, shaft: this.shaftIn ? +this.shaftIn.gain.value.toFixed(2) : null, verbLP: this.spaceLP ? Math.round(this.spaceLP.frequency.value) : null, air: !!this.qAir?.playing, trickle: !!this.qTrickle?.playing, chain: +this.chainTarget.toFixed(2), chainHeld: this.ac && this.ac.currentTime - this.chainHeldAt < 0.15 ? +this.chainHeld.toFixed(2) : 0, lift: +this.liftTarget.toFixed(2), nextIron: this.ac ? +(this.nextIron - this.ac.currentTime).toFixed(1) : null, wind: +this.windLevel.toFixed(2), size: +this.sizeLevel.toFixed(2), fire: +this.fireLevel.toFixed(2), firePan: +this.firePan.toFixed(2), drip: +this.amb.drip.toFixed(2), calm: this.amb.calm, boost: +this.ambBoost.toFixed(2), nextBreath: this.ac ? +(this.nextBreath - this.ac.currentTime).toFixed(1) : null, nextGust: this.ac ? +(this.nextGust - this.ac.currentTime).toFixed(1) : null, viagem: this.vgInfo() };
   }
   // (testes, §239) a viagem como o som a vê: a fase, a altura, quanto tomou do ambiente e o volume de cada laço
   private vgInfo() {
@@ -2047,7 +2049,7 @@ export class Sfx {
         }
         if (key === 'borra') {
           // (cap. 4) a manga passa na palavra que escapou: o pano no papel, por cima da tinta fresca (0,62 s: Escapa.tsx, ESCAPA_MS.manga)
-          this.trecho('c4_pano', 0.34 * v, C4_AT.manga[1] / 0.64, 0, 0.12, 0, 3000, C4_AT.manga[0], 0.64);
+          this.trecho('c4_pano', 0.17 * v, C4_AT.manga[1] / 0.64, 0, 0.12, 0, 3000, C4_AT.manga[0], 0.64);
           break;
         }
         this.scribble(0.12 * v * (0.6 + 0.7 * Math.random()));
@@ -2176,7 +2178,7 @@ export class Sfx {
       if (n === 1) {
         this.duckUntil = Math.max(this.duckUntil, now + 1.6);
         this.sample('gate_sill', 0.3 * v, 0.7, 0, 0.35, p * 0.6, 2200);
-        this.sample('sino', 0.95 * v, 0.56, 0.02, 0.45, p * 0.6, 3400, 0, 1.5);
+        this.sample('sino', 0.75 * v, 0.56, 0.02, 0.45, p * 0.6, 3400, 0, 1.5);
         this.sample('sino', 0.16 * v, 0.56, 0.06, 1.1, p * 0.3, 1200, 0.05, 2.4, true);
       } else for (let i = 0; i < n; i++) this.sample('sino', 0.42 * v * (1 - 0.03 * i), 0.56, i * 2.6, 1.0, p * 0.4, 1700, 0, 0, true);
       return;
@@ -2286,7 +2288,7 @@ export class Sfx {
     if (ev === 'marca') {
       this.sample('chalk1', 0.42, 1.05, 0, 0.12, lado(pa), 6000, 0.24, 0.1);
       this.sample('chalk2', 0.46, 0.95, 0.12, 0.12, lado(pa), 6000, 0.04, 0.12);
-      poe(0.34, ALTO, 0.1, lado(pa), 4200);
+      poe(0.45, ALTO, 0.1, lado(pa), 4200);
     } else if (ev === 'desfaz') {
       this.sample('erase', 0.3, 1.3, 0, 0.12, 0, 4000, 0.12, 0.26);
       poe(0.24, BAIXO * 0.9, 0.06, 0, 1300);
@@ -2302,10 +2304,10 @@ export class Sfx {
         a = Math.max(-0.7, Math.min(0.7, m - d));
         b = Math.max(-0.7, Math.min(0.7, m + d));
       }
-      this.corre('c4_troca', 0.62, a, b);
-      this.corre('c4_vai_rev', 0.55, b, a);
-      poe(0.5, BAIXO, 0.38, b, 4200);
-      poe(0.42, ALTO, 0.5, a, 4800);
+      this.corre('c4_troca', 0.95, a, b);
+      this.corre('c4_vai_rev', 0.85, b, a);
+      poe(0.78, BAIXO, 0.38, b, 4200);
+      poe(0.68, ALTO, 0.5, a, 4800);
       this.note('orchestral_harp', 52, ac.currentTime + 0.38, 0.05, { fadeIn: 0.004, fadeOut: 0.8, verb: 0.5, pan: b * 0.5, toMusic: false });
       this.note('orchestral_harp', 57, ac.currentTime + 0.5, 0.05, { fadeIn: 0.004, fadeOut: 1.1, verb: 0.5, pan: a * 0.5, toMusic: false });
     } else {
@@ -2364,8 +2366,8 @@ export class Sfx {
     lp.Q.value = 0.5;
     const g = ac.createGain();
     g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(0.2 * v, t + 0.03);
-    g.gain.setValueAtTime(0.2 * v, t + dur * 0.7);
+    g.gain.linearRampToValueAtTime(0.11 * v, t + 0.03);
+    g.gain.setValueAtTime(0.11 * v, t + dur * 0.7);
     g.gain.linearRampToValueAtTime(0, t + dur);
     s.connect(lp).connect(g).connect(this.bus);
     s.start(t, 0.15 + ((i * 0.47) % 2.9), dur + 0.05);

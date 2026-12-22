@@ -139,6 +139,7 @@ export function cenaEscrivao(kit: Kit, ctx: Ctx, C: CenaLugar, marcas: THREE.Mes
                 quando('passa');
                 const ok = ctx.emprestaDado(naPalma, () => {
                   if (g !== gen) return;
+                  som('palma', cabeca());
                   diz([{ who: 'thought', text: C4_PENSA.mao }], () => quando('gira'));
                 });
                 if (!ok) (entregou = false), quando('baixa');
@@ -180,6 +181,13 @@ export function cenaEscrivao(kit: Kit, ctx: Ctx, C: CenaLugar, marcas: THREE.Mes
     pose.headYaw = Math.max(-1.05, Math.min(1.05, Math.atan2(p.x, Math.max(0.05, p.z))));
     pose.headPitch = Math.max(-0.35, Math.min(0.3, (1.62 - p.y) / Math.max(1, Math.hypot(p.x, p.z))));
   };
+  // OS SONS DELE (sonoplasta, docs/cap4/som.md): discretos, e só o pano, a bota (a mesma da ponte do capítulo 3) e o dado. Cada um pela distância
+  const som = (chave: string, at: THREE.Vector3, vol = 1) => {
+    if (ctx.here()) ctx.sfx('lugar4', chave, at, vol * Math.max(0, 1 - Math.hypot(ctx.player.pos.x - at.x, ctx.player.pos.z - at.z) / 15));
+  };
+  let passada = -1; // a passada da manga que já soou
+  let pisa = 0.6; // o passo dele: meia volta do ciclo da animação (1,484 s a 0,807 m/s, scribeRig.ts)
+  let sentou = false;
   const suave = (u: number) => u * u * (3 - 2 * u);
   const senta = (u: number) => {
     const e = suave(Math.max(0, Math.min(1, u)));
@@ -244,6 +252,12 @@ export function cenaEscrivao(kit: Kit, ctx: Ctx, C: CenaLugar, marcas: THREE.Mes
         rH = 9;
         pose.headPitch = 0.12;
         if (w > 0) marca(k, Math.max(0, 1 - Math.max(0, w - 0.5) / 2));
+        // (uma passada = meia volta do vaivém: três)
+        const n = w > 0 ? Math.min(2, Math.floor((w * 3.1) / Math.PI)) : -1;
+        if (n !== passada) {
+          passada = n;
+          if (n >= 0) som('manga', V(s.x, C.marcas[k][1], s.z), 1 - 0.12 * n);
+        }
         if (w > 3.2) {
           if (k < 2) {
             k++;
@@ -270,6 +284,10 @@ export function cenaEscrivao(kit: Kit, ctx: Ctx, C: CenaLugar, marcas: THREE.Mes
     } else if (f === 'senta') {
       vira(dt, OESTE, 6);
       encara();
+      if (!sentou) {
+        sentou = true;
+        som('senta', V(s.x, 1, s.z));
+      }
       senta(t / 1.5);
       pose.hold = pose.rest = Math.min(1, t);
       if (t > 1.7 && !ctx.paused()) {
@@ -317,7 +335,7 @@ export function cenaEscrivao(kit: Kit, ctx: Ctx, C: CenaLugar, marcas: THREE.Mes
           o.q.copy(deitado);
           o.s = 0.42;
         });
-        ctx.sfx('piece', undefined, PEGA, 0.4);
+        som('degrau', PEGA);
         marco();
       }
       if (t > 2.4) {
@@ -348,6 +366,10 @@ export function cenaEscrivao(kit: Kit, ctx: Ctx, C: CenaLugar, marcas: THREE.Mes
     } else if (f === 'fala') sentado();
     else if (f === 'levanta') {
       vira(dt, OESTE, 6);
+      if (sentou) {
+        sentou = false;
+        som('levanta', V(s.x, 1, s.z));
+      }
       senta(1 - t / 1.4);
       if (t < 0.6) encara();
       if (t > 1.5) {
@@ -376,6 +398,14 @@ export function cenaEscrivao(kit: Kit, ctx: Ctx, C: CenaLugar, marcas: THREE.Mes
       rH = 10;
       if (manga > 1.1) manga = -1;
     }
+
+    if ((pose.walk ?? 0) > 0.05 && s.alpha > 0.15) {
+      pisa += (dt * Math.max(0.6, Math.min(1.7, (pose.walk ?? 0) / 0.807))) / 0.742;
+      if (pisa >= 1) {
+        pisa -= 1;
+        som('escPasso', V(s.x, 0, s.z), s.alpha);
+      }
+    } else pisa = 0.6;
 
     H.lerp(HA, 1 - Math.exp(-dt * rH));
     L.lerp(LA, 1 - Math.exp(-dt * 3.5));

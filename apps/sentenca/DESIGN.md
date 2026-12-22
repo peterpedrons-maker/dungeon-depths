@@ -25,7 +25,7 @@ substituir uma antiga.
 | os furos de luz e as gemas | §69, §72, §73; as duas últimas gemas do cap. 3 (o ábaco, a mesa de luz da Biblioteca): §223 | |
 | arte e luz | §43, §44, §61 a §66, §99, §100; a colisão §124; os panos com peso §151; **o z-fighting (faces coplanares ganham dono no carregamento): §211**; **os glifos legíveis de longe (as mipmaps nítidas da escrita): §236** | |
 | **o prólogo (o filme a giz antes do poço)** | §261 a §265 e §269 (o que é hoje: tela cheia, balões, atos, a chuva, o tempo que passa, a gente e as mãos), §238 (o som da parede e do vento), §233 (a 1ª versão); o roteiro: `docs/PROLOGO_MURAL.md` |
-| som e música | §60, §79, §86, §116; o som do fim do capítulo 2 (o 1º eco, a placa subindo, o quarto do salão de 28 m) §162; o capítulo 3: os sinos e a maquinaria §200, e os sons das salas do meio, do alçapão do atalho e da lanterna §230; a música e os sons do prólogo em mural §238; as músicas dos capítulos 3 e 4 §242 | |
+| som e música | §60, §79, §86, §116; o som do fim do capítulo 2 (o 1º eco, a placa subindo, o quarto do salão de 28 m) §162; o capítulo 3: os sinos e a maquinaria §200, e os sons das salas do meio, do alçapão do atalho e da lanterna §230; a música e os sons do prólogo em mural §238; as músicas dos capítulos 3 e 4 §242; os sons do capítulo 4 §272 (`docs/cap4/som.md`) | |
 | interface (tela inicial, menus, carregamento, falas) | §45, §46, §80, §82, §83, §87, §88, §105, §110, §112, §115; a troca de face e a página das faces do caderno §147; **a plaquinha da face (a face escolhida sempre à vista, a do dado lá fora ao lado) e a troca mais clara §218**; **o tutorial guiado do Eco na Vertigem (só até o 1º eco) e o recolher que diz «deixa o eco» §219**; **o sistema da interface (duas superfícies do kit, pedra e papel; poucas cores, uma escala de letra, um jeito de entrar; a fala no papel do caderno) §221**; o dado pede o caderno quando o Peso chega §149; o HUD quieto nos momentos de roteiro (sem mira, fantasma nem aviso) §152; **o kit da interface** (a pedra pintada, a estela da tela inicial, as folhas dos espaços, a palavra que acende no sulco) §155 | §28 |
 | **o controle (gamepad)**: o mapa de botões, os contextos, o cursor do caderno, o teclado do controle, os ícones dos botões, a vibração | **§222** | |
 | as perguntas do dado | §42, §118, §119; "toda pergunta chega" no `CLAUDE.md` | |
@@ -13690,3 +13690,15 @@ O 2º cruzamento da divisa (`docs/cap4/planta.md` §2, E). É a mesma viagem do 
 - **O fecho do capítulo:** ao sair da s17 para a cidade, o cartão «QUATRO · O Nome» aparece por cima do passo, uma vez (o marco `cap4`; `ctx.cartao`). Não há passagem: o jogador segue na cidade.
 - **O altar da s17:** «Pôr o dado» espera os dois pensamentos da virada (no máximo 12 s, se ele não olhar a linha).
 - **Fica para depois:** a volta 4→3 pela cabine da chegada (a sala 1), e a história 1 do Contador em desenho a giz (pedido do Pedro: «fica para depois»), com o sino.
+
+## 272. Os sons do capítulo 4 (sonoplasta, 22/12)
+
+**O pedido:** as 17 salas usavam sons emprestados, a cachoeira era muda e a cena do Escrivão soava como peça de puzzle. O que é hoje, sala por sala, está em
+`docs/cap4/som.md`; aqui, só as decisões.
+- **A Troca é uma pedra em duas alturas.** Marcar toca uma metade; trocar faz as duas se cruzarem (uma delas de trás para a frente) e assentarem. É pedra e giz, não
+  magia, e os lados são os das duas casas na tela. A sala só acrescenta o peso do que chegou (`som`, no retorno do `trocar`).
+- **O lugar ganhou dois campos:** `Ambience.fontes` (águas e cristal, com a distância; um laço por tipo, dividido pelas salas) e `Ambience.raros` (sons raros, só em
+  momento calmo). O quarto do capítulo é o ar da caverna em volta das ruínas, sem máquina nenhuma: o capítulo herdava a maquinaria do 3.
+- **A memória:** as gravações do capítulo só ficam decodificadas na metade de baixo do mundo.
+- **O sino da praça toca** com o dado de Peso na placa da parede (só som, nada depende disso). As badaladas do Contador estão prontas para a cena dele.
+- **O som não ajuda:** a viga cai sem lado, a frase que passa de eco em eco soa igual com ou sem palavra trocada, a escora que range fica no meio da sala.

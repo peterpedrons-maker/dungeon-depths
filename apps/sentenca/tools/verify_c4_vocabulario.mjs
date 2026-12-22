@@ -48,6 +48,9 @@ const CAP4 = [
   { sala: 's9 A Pedra Mais Velha', mostra: [...m('frase', 'alguem', 'acender', 'casa', 'perg', 'voce', 'brasa', 'ninguem', 'trocar', 'porta', 'pegar', 'pedra', 'dizer', 'igual', 'fazer', 'conf'), ...m('frase', 'julgar', 'lancar'), ...m('figura', 'lancar')], exige: ['voce', 'alguem', 'ninguem', 'acender', 'trocar', 'pegar', 'brasa', 'pedra', 'porta', 'casa', 'dizer', 'igual', 'fazer', 'conf'] },
   // s10 Os Que Ficaram (§10.6): o achado de ELE, o lema, os números do Contador; a gema pede NOME (e os pontos)
   { sala: 's10 Os Que Ficaram', mostra: [...m('figura', 'ele'), ...m('frase', 'dizer', 'igual', 'fazer'), ...m('figura', 'dizer', 'fazer'), ...m('rotulo', 'n5', 'n1', 'n0')], exige: ['nome'] },
+  // a volta (§18.6): o Museu dos Nomes, na Biblioteca, pelo elevador da cidade. COISA: a lei com os pedestais em equilíbrio e a conta que é verdade
+  { sala: 'a volta · o Museu dos Nomes com o Peso (a folha p22)', mostra: [...m('demo', 'nome', 'coisa', 'igual'), ...m('frase', 'nome', 'igual', 'coisa', 'conf', 'n0', 'n1')], exige: [] },
+  { sala: 'a volta · a gema 2 (a conta do nicho)', mostra: [], exige: ['nome', 'coisa', 'igual', 'n0', 'n1'] },
   // s11 Portas Iguais (§11.6): a lei da verga, as cinco palavras das placas (os ecos leem só os pontos delas; o que dizem não importa); a pergunta NOME a giz
   { sala: 's11 Portas Iguais', mostra: [...m('frase', 'porta', 'igual', 'nome', 'conf'), ...m('frase', 'pedra', 'fogo', 'livro', 'chao')], exige: ['porta', 'igual', 'nome', 'conf'] },
   // s12 Sem Nome (§12.6): as tábuas da estante (a ordem, a quantidade e o nome, quem vê e quem faz); CONDENADO só AVISTADO nos vereditos

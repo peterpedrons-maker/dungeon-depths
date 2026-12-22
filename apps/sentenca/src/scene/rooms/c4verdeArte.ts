@@ -55,7 +55,7 @@ export function grutaTeto() {
 }
 // O MUSGO DE LUZ: um tapete baixo, em três verdes chapados do cobre, de beira roída; um brilho fraco e parado
 let musgoM: THREE.MeshLambertMaterial | null = null;
-function musgo() {
+export function musgo() {
   if (musgoM) return musgoM;
   const N = 48;
   const c = document.createElement('canvas');

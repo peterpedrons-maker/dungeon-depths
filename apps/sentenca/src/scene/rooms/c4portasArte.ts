@@ -32,7 +32,7 @@ const BARRO2 = [0.55, 0.3, 0.2];
 // ══ A PORTA IGUAL ══ (o arco de meio ponto dentro do vão de sempre: a caixa do vão não muda)
 export const ARCO_Y = (vao: { w: number; h: number }) => vao.h - vao.w / 2; // onde o arco começa
 // a folha: a mesma pintura da porta do fim da rua, na mesma proporção (uma escala só: o medalhão continua redondo)
-let folhaM: THREE.Material[] | null = null;
+let folhaM: THREE.Material | null = null;
 export function folhaIgual(vao: { w: number; h: number }, esp: number) {
   const k = vao.h / 2.65;
   if (!folhaM) {
@@ -42,7 +42,7 @@ export function folhaIgual(vao: { w: number; h: number }, esp: number) {
     tex.offset.set(0.5, 0);
     tex.userData = { fundo: 3 };
     poeAltura(base, tex);
-    folhaM = [lambert(tex, 0xe6dcd2), lambert(null, 0x5a544c)];
+    folhaM = lambert(tex, 0xe6dcd2); // (um material só: a lateral fica dentro da parede)
   }
   const r = vao.w / 2 - 0.004;
   const y0 = ARCO_Y(vao);
@@ -52,7 +52,11 @@ export function folhaIgual(vao: { w: number; h: number }, esp: number) {
   s.absarc(0, y0, r, Math.PI, 0, true);
   s.lineTo(r, 0);
   s.closePath();
-  return new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: esp, bevelEnabled: false, curveSegments: 10 }).translate(0, 0, -esp / 2), folhaM);
+  const g = new THREE.ExtrudeGeometry(s, { depth: esp, bevelEnabled: false, curveSegments: 10 }).translate(0, 0, -esp / 2);
+  g.clearGroups();
+  const m = new THREE.Mesh(g, folhaM);
+  m.userData.noShadow = true; // (dentro da espessura da parede: a sombra dela não se vê)
+  return m;
 }
 // o arco e as ombreiras em volta do vão, numa parede que olha para x (`sx`); `fx` = a face dela, `z` = o meio do vão, `esp` = a espessura dela
 export function arcoIgual(B: Batch, M: C4Mats, boxes: Box[], rects: Rect[], o: { fx: number; sx: number; z: number; vao: { w: number; h: number }; esp: number }) {
@@ -469,7 +473,7 @@ export function artePortas(o: ArtePortas) {
   {
     const xr = -0.42;
     const [za, zb] = [Z0 + 1.2, -1.15];
-    B.stone(0.2, 0.012, zb - za, M.rockFloor, xr, 0.0, (za + zb) / 2);
+    B.stone(0.2, 0.012, zb - za, M.rock, xr, 0.0, (za + zb) / 2);
     for (const q of [-1, 1]) {
       let z = za;
       while (z < zb - 0.2) {
@@ -486,7 +490,7 @@ export function artePortas(o: ArtePortas) {
     peca(M.dressed, xa, 0, zf, xb, alt, zf + 0.14, true);
     peca(M.dressed, xa, 0, zf + 0.14, xa + 0.14, alt, Z1);
     peca(M.dressed, xb - 0.14, 0, zf + 0.14, xb, alt, Z1);
-    B.stone(xb - xa - 0.28, 0.1, 0.58, M.rockFloor, 0, 0.17, zf + 0.43);
+    B.stone(xb - xa - 0.28, 0.1, 0.58, M.rock, 0, 0.17, zf + 0.43);
     boxes.push({ min: V(xa, 0, zf), max: V(xb, 0.25, Z1) });
     rects.push([xa, zf, xb, Z1, alt]);
     for (const [x0, x1, z0, z1] of [[xa - 0.05, xb + 0.05, zf - 0.05, zf + 0.17], [xa - 0.05, xa + 0.16, zf + 0.17, Z1], [xb - 0.16, xb + 0.05, zf + 0.17, Z1]]) peca(M.collar, x0, alt, z0, x1, alt + 0.07, z1);
