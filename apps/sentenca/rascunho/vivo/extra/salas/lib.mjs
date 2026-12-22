@@ -1,7 +1,7 @@
 // JOGAR como gente: teclas de verdade (W, espaço, E, G, 1..6, Tab), a mira com erro, o arremesso com a física. Só o OLHAR é posto (lookIn).
 import { createRequire } from 'node:module';
 const { chromium } = createRequire('/home/user/dungeon-depths/apps/sentenca/package.json')('playwright');
-export const OUT = '/tmp/claude-0/s/744101831698/scratchpad/c4joga';
+export const OUT = '/tmp/claude-0/s/744101831698/scratchpad/salas/jogo';
 let sd = +(process.env.SEED ?? 7);
 export const rnd = () => ((sd = (sd * 16807) % 2147483647) - 1) / 2147483646;
 for (let i = 0; i < 5; i++) rnd();
