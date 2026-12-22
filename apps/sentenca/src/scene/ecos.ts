@@ -129,6 +129,8 @@ export interface Eco {
   points: THREE.Points;
   update(t: number): void;
   gain(v: number): void;
+  // O SUMIÇO (cap. 4, a cidade): 0 = inteiro; de 0 a 1 os pontos se soltam e apagam; 1 = sumiu; de 1 a 2 volta, pontilhado (2 = 0)
+  some(v: number): void;
   // (DESIGN.md §250, a s6 do capítulo 4: os ecos como peça) O GESTO MUDA: as poses-chave e o laço novos entram no FIM do laço em que ele está
   // (sem piscar e sem cortar o gesto no meio; chamar de novo antes disso troca o que vai entrar). `ja` = agora (no escuro da recusa, quando a sala
   // volta ao começo). O laço novo começa do 0
@@ -142,24 +144,41 @@ export interface Eco {
 function ecoMat(color: number, gain: number) {
   // (`share`: o `withFog` copia os valores, e sem isto o relógio ficava parado e os pontos não cintilavam nem tremiam)
   return share(new THREE.ShaderMaterial({
-    uniforms: withFog({ uT: fxClock, uDim: fxDim, uColor: { value: new THREE.Color(color) }, uFade: { value: 1 }, uGain: { value: gain } }),
+    uniforms: withFog({ uT: fxClock, uDim: fxDim, uColor: { value: new THREE.Color(color) }, uFade: { value: 1 }, uGain: { value: gain }, uSome: { value: 0 } }),
     vertexShader: `
       ${FOG_PARS}
       uniform float uT; uniform float uFade; uniform float uGain;
       attribute vec2 aSeed;
+      uniform float uSome;
+      #ifdef SOME_PONTO
+      attribute float aSome;
+      #endif
       varying float vA;
       void main(){
         float k = aSeed.y;
         vec3 p = position;
         // treme um pixel (cada ponto no seu tempo)
         p += vec3(sin(uT * 3.1 + k * 7.0), sin(uT * 2.3 + k * 5.0), cos(uT * 2.7 + k * 3.0)) * 0.006;
+        // O SUMIÇO (Eco.some): de 0 a 1 os pontos se soltam do vulto, um pouco antes ou depois uns dos outros, sobem um palmo e apagam; de 1 a 2
+        // ele volta, pontilhado, no lugar
+        float some = uSome;
+        #ifdef SOME_PONTO
+        some = max(some, aSome);
+        #endif
+        float solta = 1.0;
+        if (some > 1.0) solta = step(aSeed.x, some - 1.0);
+        else if (some > 0.0) {
+          float s = clamp((some - aSeed.x * 0.45) / 0.55, 0.0, 1.0);
+          p += vec3(sin(k * 13.0) * 0.2, 0.3 + fract(k * 3.3) * 0.45, cos(k * 17.0) * 0.2) * s * s;
+          solta = (1.0 + 2.0 * smoothstep(0.0, 0.15, s)) * (1.0 - smoothstep(0.35 + 0.4 * fract(k * 5.7), 1.0, s));
+        }
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         gl_Position = projectionMatrix * mv;
         gl_PointSize = 1.0;
         float tw = 0.5 + 0.5 * sin(uT * (0.7 + fract(k * 2.1) * 1.6) + k * 20.0);
         float on = step(aSeed.x, uFade); // a dissolução pontilhada: cada ponto some no seu limiar
         tw = tw * tw * tw;
-        vA = on * (0.12 + 0.7 * tw) * uGain * ${fogFade('-mv.z')}; // (quase sempre fraco, de vez em quando aceso: poeira, não corpo)
+        vA = on * solta * (0.12 + 0.7 * tw) * uGain * ${fogFade('-mv.z')}; // (quase sempre fraco, de vez em quando aceso: poeira, não corpo)
       }`,
     fragmentShader: `
       uniform vec3 uColor; uniform float uDim;
@@ -306,6 +325,7 @@ export function makeEco(o: EcoOpts): Eco {
     points,
     update,
     gain: (v: number) => void (mat.uniforms.uGain.value = v),
+    some: (v: number) => void (mat.uniforms.uSome.value = v >= 2 ? 0 : v),
     gesto(keys, period, ja) {
       if (ja) {
         K0 = keys;

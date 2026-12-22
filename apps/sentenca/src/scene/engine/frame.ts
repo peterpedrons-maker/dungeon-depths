@@ -16,7 +16,7 @@ import { dialogueStore } from '../../story/dialogue';
 import { chatterStore, chatter } from '../../story/chatter';
 import { dbg } from '../kit';
 import type { StepKind, Sfx } from '../audio';
-import { BENCH } from './constants';
+import { BENCH, METADES } from './constants';
 import { GEMS } from '../../story/gems';
 import { fxEye } from '../fx';
 import { trocaGuia, trocaTick, trocaVoo } from './troca';
@@ -871,7 +871,9 @@ export function createFrame(cx: FrameCtx) {
     // (§191) a sala do FECHO de um capítulo (`fecho`, a Balança Grande) dispara na porta mesmo quando não é a última (com ?cap3=1 a descida do
     // capítulo 3 vem depois dela); uma vez só, se a descida já foi feita (o marco `passagem2`)
     const cr = rooms[cx.curRoom];
-    const fimSala = (cx.curRoom === rooms.length - 1 || (!!cr?.fecho && !progress.has('passagem2'))) && !!cr?.exitReached?.();
+    // (§271) com o capítulo 4 no jogo, a última sala da metade de CIMA também fecha (o capítulo 3), uma vez: até ele ter descido (o marco `passagem3`)
+    const fim3 = METADES[1].length > 0 && cx.curRoom === METADES[0].length - 1;
+    const fimSala = ((fim3 ? !progress.has('passagem3') : cx.curRoom === rooms.length - 1) || (!!cr?.fecho && !progress.has('passagem2'))) && !!cr?.exitReached?.();
     if (!cx.complete && !cx.passage && (fimSala || cr?.demoEnd?.())) {
       cx.complete = true;
       // (com o capítulo 2 no jogo, a última sala é a Balança Grande: o fecho do capítulo 2, DESIGN.md §161; a Biblioteca, `demoEnd`, é só o fim)

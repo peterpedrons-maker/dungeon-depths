@@ -1059,6 +1059,7 @@ export function Credits({ onBack, snd, roll }: { onBack: () => void; snd: UiSoun
             <h3>{tx(M.cSfx)}</h3>
             <p>CC0, via OpenGameArt.org</p>
             <p>Kenney (RPG Sound Pack)</p>
+            <p>Vehicle (Fantasy Accessory SFX Library)</p>
             <p>rubberduck (100 CC0 SFX)</p>
             <p>Fantozzi ({tx(M.cSteps)})</p>
             <p>qubodup ({tx(M.cBall)})</p>

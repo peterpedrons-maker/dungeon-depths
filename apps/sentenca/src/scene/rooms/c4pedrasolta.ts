@@ -222,7 +222,7 @@ export function buildC4PedraSolta(ctx: Ctx): Room {
     face(bx0, bx1, BOCA.h, H);
     rects.push([ROCHA.n.x0, -0.05, bx0, 0.4], [bx1, -0.05, ROCHA.n.x1, 0.4]);
     boxes.push({ min: V(ROCHA.n.x0, 0, -0.012), max: V(bx0, H, 0.4) }, { min: V(bx1, 0, -0.012), max: V(ROCHA.n.x1, H, 0.4) }, { min: V(bx0, BOCA.h, -0.012), max: V(bx1, H, 0.4) });
-    // (a boca da cabine fica fechada para quem anda: a volta pelo poço, do 4 para o 3, ainda não existe, DESIGN.md §239; a chegada anda sozinha)
+    // (a boca da cabine fica fechada para quem anda: entra-se nela pela ação «Entrar na cabine», §271; a chegada anda sozinha)
     rects.push([bx0, -0.05, bx1, 0.4]);
     boxes.push({ min: V(bx0, 0, -0.012), max: V(bx1, BOCA.h, 0.4) });
     // o poço sem a cabine (quem chega por `?ir=` ou por um jogo carregado): um vão de rocha escura atrás da boca, um palmo FORA do poço da viagem
@@ -714,7 +714,18 @@ export function buildC4PedraSolta(ctx: Ctx): Room {
     doorZ: Z0,
     entranceZ: Z1,
     exit: door.exit,
+    interactables: [
+      {
+        pos: V(BOCA.x, 1.2, Z1 - 0.3),
+        r: 1.5,
+        label: T('Entrar na cabine', 'Step into the cage', 'Entrar en la cabina'),
+        enabled: () => ctx.flag('passagem3') && ctx.aim().d.z > 0.3,
+        use: () => void ctx.viaja?.(),
+      },
+    ],
     entry: { x: BOCA.x, z: Z1, dx: 0, dz: -1 },
+    // (§271) a volta do 4 para o 3 pela mesma cabine da chegada
+    cabines: [{ x: BOCA.x, z: Z1 + 1.75, y: 0, dx: 0, dz: -1, alvo: 'Todos Contra Mim', sobe: true, pronta: () => ctx.flag('passagem3') }], // i18n-ok (a chave da sala)
     start: new THREE.Vector3(BOCA.x, 0, Z1 - 1.4),
     startYaw: 0,
     fog: { color: '#040605', near: 9, far: 30 },

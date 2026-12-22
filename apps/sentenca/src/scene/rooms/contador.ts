@@ -1322,6 +1322,296 @@ export function makeContadorVivo(o: { origin: THREE.Vector3; u: THREE.Vector3; n
     ms: () => ms,
   };
 }
+// ══ O CONTADOR QUE CONTA DE PÉ NA PAREDE (a conta dos moradores, s10 do cap. 4; docs/ROTEIRO_CENAS_4-7.md C4.5; docs/cap4/arte.md) ══
+// O mesmo desenho (os mesmos riscos, o mesmo giz, as mesmas cabeças), parado num lugar da parede: quem anda aqui é a CONTA. Três diferenças:
+//  · ele SE REFAZ TRAÇO A TRAÇO: ao mudar de gesto, só os riscos que mudam de lugar se apagam (em pó) e se riscam de novo, um por um; o resto fica;
+//  · a cabeça tem os ALGARISMOS LADO A LADO (o 5 e o 5 de trinta e cinco), cada um um pouco mais alto que o de antes e torto para o outro lado:
+//    contando de um em um, o número inteiro tem de ler de longe, e a fileira torta nunca lê como olhos (DIRECAO_DE_ARTE.md §10.4);
+//  · `esc`: maior que gente, porque se lê do outro lado da praça.
+// Quem conduz é a sala (rooms/c4conta.ts): `gesto`, `numero`, `cai`, `rabisco`, `lembra` marcam o que muda e quando; `paint` só desenha.
+export type GestoConta = 'calmo' | 'aponta0' | 'aponta1' | 'aponta2' | 'raiva0' | 'raiva1' | 'olhaE' | 'olhaD' | 'peito' | 'toca' | 'feliz' | 'pula';
+const GESTOS: Record<GestoConta, Pose> = {
+  calmo: STAND,
+  // (aponta a cidade, uma fileira de seis de cada vez: no alto, em frente, do outro lado)
+  aponta0: { ...STAND, arm: [[0.4, 0.2], [1.95, 2.3]], head: { dx: 0.0, tilt: -0.47 } },
+  aponta1: { ...STAND, arm: [[0.4, 0.2], [1.45, 1.62]], head: { dx: 0.05, tilt: 0.47 } },
+  aponta2: { ...STAND, arm: [[1.95, 2.3], [0.34, 0.12]], head: { dx: -0.02, tilt: 0.47 } },
+  // (a irritação: o corpo torto de um lado e do outro, os punhos no ar)
+  raiva0: { ...STAND, lean: 0.17, arm: [[1.0, 2.5], [1.15, 2.7]], leg: [[0.2, 0.06], [0.04, -0.02]], head: { dx: -0.13, tilt: 0.5 } },
+  raiva1: { ...STAND, lean: -0.15, arm: [[1.15, 2.7], [1.0, 2.5]], leg: [[0.04, -0.02], [0.2, 0.06]], head: { dx: 0.15, tilt: -0.5 } },
+  olhaE: { ...STAND, lean: 0.07, head: { dx: -0.17, tilt: 0.47 } },
+  olhaD: { ...STAND, lean: -0.06, head: { dx: 0.17, tilt: -0.47 } },
+  peito: { ...STAND, head: { dx: 0.0, dy: -0.07, tilt: -0.3 } },
+  toca: { ...STAND, arm: [[0.4, 0.2], [0.62, -1.95]], head: { dx: 0.0, dy: -0.07, tilt: -0.3 } },
+  feliz: { ...COUNT, lean: 0.12, head: { dx: -0.1, tilt: 0.5 } }, // (o contente da parede do cap. 3, o mesmo desenho)
+  pula: { ...COUNT, lean: 0.06, by: 0.07, arm: [[1.2, 2.95], [1.2, 2.95]], leg: [[0.3, -0.1], [0.3, -0.1]], head: { dx: -0.05, dy: 0.02, tilt: 0.5 } },
+};
+const QX0 = -1.02; // o quadro dele (metros do desenho, antes da escala)
+const QX1 = 1.02;
+const QY0 = -0.05;
+const QY1 = 2.35;
+const QW = Math.round((QX1 - QX0) * PPM);
+const QH = Math.round((QY1 - QY0) * PPM);
+const toPxConta = ([x, y]: P2): P2 => [(x - QX0) * PPM, (QY1 - y) * PPM];
+const NUNCA = Infinity;
+export interface ContadorConta {
+  mesh: THREE.Mesh;
+  // o gesto novo: `traco` = os riscos que mudam se fazem um por um; `ja` = de uma vez (a agitação)
+  gesto(g: GestoConta, now: number, modo?: 'traco' | 'ja'): void;
+  // o número: `batido` = ponto a ponto (o que ele DIZ); senão já feito (a conta correndo). `passo` = o intervalo entre os algarismos (s)
+  numero(d: number[], now: number, batido?: boolean, passo?: number): void;
+  cai(now: number): void; // o ponto do meio do último algarismo despenca (o cinco vira quatro)
+  desaba(now: number): void; // todos os pontos da cabeça caem
+  rabisco(now: number): void; // o risco borrado de irritação, ao lado dele
+  lembra(now: number, i?: number): void; // os riscos do peito ficam frescos de novo: todos em fila, ou só o `i`
+  vivo(now: number): boolean; // alguma coisa ainda se mexe (a sala só pinta enquanto isto ou depois de uma mudança)
+  paint(now: number): void;
+  ms(): number;
+}
+export function makeContadorConta(o: { origin: THREE.Vector3; u: THREE.Vector3; n: THREE.Vector3; esc: number; tooth: (a: number, w: number) => number }): ContadorConta {
+  const data = new Uint8Array(QW * QH * 4);
+  const tex = new THREE.DataTexture(data, QW, QH, THREE.RGBAFormat);
+  tex.magFilter = THREE.NearestFilter;
+  tex.minFilter = THREE.NearestFilter;
+  tex.generateMipmaps = false;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const pos: number[] = [];
+  const v = new THREE.Vector3();
+  for (const [x, y] of [[QX0, QY0], [QX1, QY0], [QX1, QY1], [QX0, QY1]]) {
+    v.copy(o.origin).addScaledVector(o.n, 0.012).addScaledVector(o.u, x * o.esc);
+    pos.push(v.x, v.y + Math.max(0.004, y * o.esc), v.z);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  const v0 = 1 + QY0 / (QY1 - QY0); // (o pé do quadro fica rente ao chão)
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute([0, v0, 1, v0, 1, 0, 0, 0], 2));
+  geo.setIndex([0, 1, 2, 0, 2, 3]);
+  geo.computeVertexNormals();
+  const mat = chalkMat(tex);
+  mat.color.set(0xdde0e6); // (mais claro que o do cap. 3: a praça é escura e ele se lê a 14 m; ainda cinza, longe do bloom e do dourado)
+  mat.emissive.set(0x97978f);
+  const mesh = new THREE.Mesh(geo, mat);
+  const tooth = new Float32Array(QW * QH);
+  for (let y = 0; y < QH; y++)
+    for (let x = 0; x < QW; x++) {
+      const h = o.tooth((QX0 + (x + 0.5) / PPM) * o.esc, (QY1 - (y + 0.5) / PPM) * o.esc);
+      tooth[y * QW + x] = h < 0.3 ? 0.3 : h < 0.45 ? 0.6 : 1; // (a junta quebra o risco, mas não o apaga: as fiadas cortavam o peito em dois)
+    }
+
+  // os riscos de cada gesto (montados na 1ª vez que ele o faz): a mesma semente em todos, então o risco que não muda de lugar é o MESMO risco
+  const feitos = new Map<GestoConta, RStroke[]>();
+  const riscos = (g: GestoConta) => {
+    let rs = feitos.get(g);
+    if (!rs) {
+      rs = figure({ ...GESTOS[g], headless: true }, 7).map((s, i) => raster(s, 700 + i, 0.08 + hash(7, i) * 0.12, toPxConta, QW, QH, tooth));
+      feitos.set(g, rs);
+    }
+    return rs;
+  };
+  const igual = (a: RStroke, b: RStroke) => a.s.pts.length === b.s.pts.length && a.s.pts.every((p, i) => Math.abs(p[0] - b.s.pts[i][0]) + Math.abs(p[1] - b.s.pts[i][1]) < 1e-4);
+
+  // o que está na parede: cada risco com a hora em que nasceu e a hora em que se desfaz
+  interface Na {
+    r: RStroke;
+    t0: number; // nasce
+    dur: number;
+    t1: number; // começa a se desfazer
+    dis: number; // em quanto tempo
+    pulso: number; // (a hora em que ficou fresco de novo)
+  }
+  let G: GestoConta = 'calmo';
+  let corpo: Na[] = riscos('calmo').map((r) => ({ r, t0: -99, dur: r.s.dur, t1: NUNCA, dis: 0.4, pulso: -99 }));
+  let indo: Na[] = []; // (os riscos do gesto de antes, desfazendo-se)
+  // a cabeça: um ponto (ou anel) por peça; `dx, dy` = o lugar do algarismo na fileira (px)
+  interface Ponto extends Na {
+    dx: number;
+    dy: number;
+    queda: number; // (a hora em que despenca)
+  }
+  interface Algarismo {
+    n: number;
+    dx: number;
+    dy: number;
+    pts: Ponto[];
+  }
+  let cabeca: Algarismo[] = [];
+  let solto: Ponto[] = []; // (os pontos do número de antes, sumindo ou caindo)
+  let rab: { rs: Na[]; seed: number } | null = null;
+  let rabN = 0;
+  let ate = 0;
+  let hx = 0;
+  let hy = 0;
+  let mudou = 0; // (a cabeça vem um tique atrasada: a hora do último gesto)
+  let hAntes: P2 = [0, 0];
+  const cabecaDe = (g: GestoConta): P2 => {
+    const p = GESTOS[g];
+    return [p.dx + p.head.dx, (p.head.dy ?? 0) + (p.by ?? 0)];
+  };
+  [hx, hy] = cabecaDe('calmo');
+  hAntes = [hx, hy];
+  const dura = (t: number) => (ate = Math.max(ate, t));
+
+  const gesto: ContadorConta['gesto'] = (g, now, modo = 'traco') => {
+    if (g === G) return;
+    const novo = riscos(g);
+    const muda = novo.map((r, i) => !igual(r, corpo[i].r));
+    const quantos = muda.filter(Boolean).length;
+    const passo = modo === 'ja' ? 0 : Math.min(0.06, 0.55 / Math.max(1, quantos));
+    let k = 0;
+    corpo = novo.map((r, i) => {
+      const c = corpo[i];
+      if (!muda[i]) return c;
+      const t0 = now + k++ * passo;
+      indo.push({ ...c, t1: modo === 'ja' ? now : t0, dis: modo === 'ja' ? 0.1 : 0.4 });
+      return { r, t0: modo === 'ja' ? now - 0.5 : t0, dur: modo === 'ja' ? 0.01 : 0.12, t1: NUNCA, dis: 0.4, pulso: -99 };
+    });
+    G = g;
+    hAntes = [hx, hy];
+    [hx, hy] = cabecaDe(g);
+    mudou = now;
+    dura(now + 2.2);
+  };
+
+  const numero: ContadorConta['numero'] = (d, now, batido = false, passo = 0.45) => {
+    // a fileira: 0,4 m de um algarismo ao outro (o anel e o um são estreitos: menos), subindo um palmo da esquerda para a direita
+    const larg = (n: number) => (n >= 2 ? 0.4 : 0.27);
+    const xs: number[] = [];
+    let x = 0;
+    d.forEach((n, i) => {
+      if (i) x += (larg(d[i - 1]) + larg(n)) / 2;
+      xs.push(x);
+    });
+    const nova: Algarismo[] = d.map((n, i) => {
+      const dx = Math.round((xs[i] - x / 2) * PPM);
+      const dy = Math.round((-(i - (d.length - 1) / 2) * 0.09) * PPM);
+      const velho = cabeca[i];
+      if (velho && velho.n === n && velho.dx === dx && velho.dy === dy && !batido) return velho;
+      const pts = headStrokes(n, i % 2 ? -1 : 1, i).map((r, k) => ({
+        r,
+        dx,
+        dy,
+        t0: batido ? now + i * passo + k * (PIP_S * 0.55) : now - 0.45, // (correndo, o ponto já nasce batido)
+        dur: batido ? r.s.dur * 0.7 : 0.01,
+        t1: NUNCA,
+        dis: 0.3,
+        pulso: -99,
+        queda: NUNCA,
+      }));
+      return { n, dx, dy, pts };
+    });
+    const ficam = new Set(nova);
+    for (const a of cabeca) if (!ficam.has(a)) for (const p of a.pts) solto.push({ ...p, t1: now, dis: batido ? 0.25 : 0.07 });
+    cabeca = nova;
+    dura(now + (batido ? d.length * passo + 1.8 : 1.0));
+  };
+  // (o ponto que despenca larga a cabeça: cai de onde estava, a prumo, mesmo que o corpo se agite)
+  const largado = (p: Ponto, t: number): Ponto => {
+    const [bx, by] = toPxConta([hx, HEAD_Y + hy]);
+    return { ...p, dx: p.dx + Math.round(bx) - HEAD_OFF, dy: p.dy + Math.round(by) - HEAD_OFF, queda: t };
+  };
+  const cai: ContadorConta['cai'] = (now) => {
+    const a = cabeca[cabeca.length - 1];
+    if (!a || a.n !== 5) return;
+    solto.push(largado(a.pts[2], now));
+    a.pts.splice(2, 1);
+    a.n = 4;
+    dura(now + 2);
+  };
+  const desaba: ContadorConta['desaba'] = (now) => {
+    let k = 0;
+    for (const a of cabeca) for (const p of a.pts) solto.push(largado(p, now + k++ * 0.06));
+    cabeca = [];
+    dura(now + 2.4);
+  };
+  const rabisco: ContadorConta['rabisco'] = (now) => {
+    // o vaivém de quem risca por cima do que errou: dois riscos em zigue-zague ao lado do quadril, cada vez noutro lado, e o dedo que os borra
+    const lado = rabN % 2 ? -1 : 1;
+    const seed = 40 + rabN++;
+    const r = rngOf(seed);
+    const zig = (x0: number, y0: number, w: number, h: number, n: number): P2[] =>
+      Array.from({ length: n }, (_, i) => [lado * (x0 + (i % 2 ? w : 0) + (r() - 0.5) * 0.07), y0 - (h * i) / (n - 1) + (r() - 0.5) * 0.03] as P2);
+    const st: Stroke[] = [
+      { pts: zig(0.42, 1.16, 0.42, 0.36, 9), kind: 'r', part: 'hand', dur: 0.42 },
+      { pts: zig(0.5, 1.04, 0.3, 0.16, 6), kind: 'r', part: 'hand', dur: 0.26 },
+    ];
+    rab = { seed, rs: st.map((s, i) => ({ r: raster(s, 40 + seed * 3 + i, 0.05, toPxConta, QW, QH, tooth), t0: now + i * 0.42, dur: s.dur, t1: now + 1.7, dis: 1.6, pulso: -99 })) };
+    dura(now + 3.6);
+  };
+  const lembra: ContadorConta['lembra'] = (now, i) => {
+    if (i !== undefined) corpo[i % 14].pulso = now;
+    else for (let k = 0; k < 14; k++) corpo[k].pulso = now + k * 0.05;
+    dura(now + 2);
+  };
+
+  const tone = [0, 0, 0];
+  const set = (x: number, y: number, c: number[], k = 1) => {
+    if (x < 0 || y < 0 || x >= QW || y >= QH) return;
+    const q = (y * QW + x) * 4;
+    data[q] = c[0] * k;
+    data[q + 1] = c[1] * k;
+    data[q + 2] = c[2] * k;
+    data[q + 3] = 255;
+  };
+  const desenha = (q: Na, now: number, ox: number, oy: number, borra = false, velho = 1) => {
+    const prog = (now - q.t0) / q.dur;
+    if (prog <= 0) return;
+    for (const p of q.r.px) {
+      if (p.f > prog) continue;
+      const morre = q.t1 + p.d * q.dis;
+      if (now >= morre) {
+        // (o pó: um em cada quatro cai uns centímetros e apaga; no que some num piscar, não)
+        const dt = now - morre;
+        if (p.dust && dt < 0.7 && q.dis > 0.2) set(ox + p.x + (p.d < 0.5 ? 0 : 1) * Math.round(dt * 2), oy + p.y + Math.round(dt * 13 + dt * dt * 64), DUST, 1 - dt * 0.6);
+        continue;
+      }
+      const age = now - Math.max(q.t0 + p.f * q.dur, now >= q.pulso ? q.pulso : -99);
+      const w = sm(0.05, 1.2, age) * velho;
+      if (p.wear < 0.12 * w) continue;
+      pixTone(p, w, tone);
+      set(ox + p.x, oy + p.y, tone);
+      // o borrão: o dedo passou por cima e arrastou o giz para o lado
+      if (borra) {
+        const k = Math.min(1, Math.max(0, (now - q.t0 - q.dur * 0.6) / 0.5));
+        if (k > 0 && p.d < 0.75) set(ox + p.x + Math.round(k * p.d * 13), oy + p.y + Math.round(k * p.d * 3), p.d < 0.35 ? DUST : DUST_DIM);
+      }
+    }
+  };
+  let ms = 0;
+  const paint = (now: number) => {
+    const ini = performance.now();
+    data.fill(0);
+    indo = indo.filter((q) => now < q.t1 + q.dis + 0.75);
+    solto = solto.filter((q) => (q.queda < NUNCA ? now < q.queda + 1.6 : now < q.t1 + q.dis + 0.75));
+    if (rab) {
+      for (const q of rab.rs) desenha(q, now, 0, 0, true);
+      if (now > rab.rs[0].t1 + 2.4) rab = null;
+    }
+    for (const q of indo) desenha(q, now, 0, 0);
+    for (const q of corpo) desenha(q, now, 0, 0);
+    // a cabeça, um tique atrasada
+    const at = now - mudou;
+    const f = at < 0.09 ? 0.6 : 1;
+    const [bx, by] = toPxConta([hAntes[0] + (hx - hAntes[0]) * f, HEAD_Y + hAntes[1] + (hy - hAntes[1]) * f]);
+    const cx = Math.round(bx) - HEAD_OFF;
+    const cy = Math.round(by) - HEAD_OFF;
+    for (const q of solto) {
+      if (q.queda < NUNCA) {
+        const dt = now - q.queda;
+        const y = Math.round(Math.max(0, dt) ** 2 * 2.4 * PPM);
+        const chao = Math.round(QH + QY0 * PPM - 4 - q.dy - q.r.line[0][1]); // (cai até o pé da parede e se desmancha)
+        if (y < chao) desenha({ ...q, t1: NUNCA }, now, q.dx, q.dy + y);
+        else {
+          const bate = Math.sqrt(chao / (2.4 * PPM));
+          desenha({ ...q, t1: q.queda + bate, dis: 0.35 }, now, q.dx, q.dy + chao);
+        }
+      } else desenha(q, now, cx + q.dx, cy + q.dy);
+    }
+    for (const a of cabeca) for (const p of a.pts) desenha(p, now, cx + a.dx, cy + a.dy, false, 0.3); // (o número é o que ele diz: fica quase fresco)
+    tex.needsUpdate = true;
+    ms += (performance.now() - ini - ms) * 0.1;
+  };
+  return { mesh, gesto, numero, cai, desaba, rabisco, lembra, vivo: (now) => now < ate, paint, ms: () => ms };
+}
 // o relevo da pedra a partir dos MAPAS DE RELEVO da sala (o `bumpMap` dos materiais dela: a mesma pedra em que a folha está colada). `uv(a, w)`
 // diz em que textura e em que ponto dela (em ladrilhos: 1 = a textura inteira) cai cada ponto da folha
 export function toothFromBumps(wall: THREE.Texture, floor: THREE.Texture, uv: (a: number, w: number) => [number, number]): (a: number, w: number) => number {

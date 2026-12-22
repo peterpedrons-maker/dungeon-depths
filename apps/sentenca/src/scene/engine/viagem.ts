@@ -20,7 +20,7 @@ import * as THREE from 'three';
 import { criaArteViagem, type ViagemArte } from '../viagemArte';
 import { CORRIDOR } from '../kit';
 import { METADES, mundo } from './constants';
-import { progress } from '../../story/progress';
+import { progress, type Flag } from '../../story/progress';
 import { ui } from '../../story/ui';
 import type { Opening } from '../kit';
 import type { Place } from '../place';
@@ -93,6 +93,7 @@ export function createViagem(cx: ViagemCtx, dep: ViagemDeps) {
     parou: boolean;
     sobe: boolean;
     alvo: string | null; // (§271) a sala de chegada, pelo nome, com a cabine dela; null = a 1ª sala da metade, pela entrada
+    marco?: Flag;
     pal: [number, number]; // a cor: do capítulo … para o capítulo …
   } = null;
   // a altura da cabine no poço (0 = em cima): onde a viagem começa e onde acaba
@@ -153,7 +154,7 @@ export function createViagem(cx: ViagemCtx, dep: ViagemDeps) {
     const centro = arte.grupo.position.clone();
     const porta = pl.dirToWorld(new THREE.Vector3(c.dx, 0, c.dz)).setY(0).normalize();
     const cap = cx.rooms[de].chapter ?? 1;
-    v = { fase: 'chama', t: 0, tt: 0, s: 0, para, topoY: centro.y, centro, porta, chegada: -1, alinhou: false, trocou: false, cartao: true, saida: centro.clone(), parou: false, sobe: c.sobe, alvo: c.alvo, pal: [cap, c.sobe ? 1 : 4] };
+    v = { fase: 'chama', t: 0, tt: 0, s: 0, para, topoY: centro.y, centro, porta, chegada: -1, alinhou: false, trocou: false, cartao: true, saida: centro.clone(), parou: false, sobe: c.sobe, alvo: c.alvo, marco: c.marco, pal: [cap, c.alvo === 'A Biblioteca' ? 1 : c.sobe ? 3 : 4] }; // i18n-ok
     cx.holds++;
     ui.setBars(true);
     if (cx.hasDie && cx.dieState !== 'hand') cx.recall();
@@ -389,8 +390,8 @@ export function createViagem(cx: ViagemCtx, dep: ViagemDeps) {
       case 'sai':
         if (!cx.autoWalk && v.t > 0.2) {
           // o controle volta: já no capítulo de baixo
-          if (v.alvo) progress.set('elevador'); // (§271: a porta nova da Biblioteca fica aberta)
-          else if (v.para === 1) progress.set('passagem3'); // (passagem3: já desceu do capítulo 3 para o 4 pela cabine, §239)
+          if (v.marco) progress.set(v.marco); // (§271: a porta nova da Biblioteca fica aberta)
+          else if (!v.alvo && v.para === 1) progress.set('passagem3'); // (passagem3: já desceu do capítulo 3 para o 4 pela cabine, §239)
           cx.holds = Math.max(0, cx.holds - 1);
           ui.setBars(false);
           cx.saveIn = 0.25;

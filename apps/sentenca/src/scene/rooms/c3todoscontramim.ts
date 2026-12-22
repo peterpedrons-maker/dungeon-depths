@@ -27,7 +27,7 @@ import { makePlate } from '../pesoFisica';
 import { ecoJoints, lerpPose, makeEco, type Eco, type EcoPose } from '../ecos';
 import { lerPontos } from '../gizPontos';
 import { WORDS } from '../../story/lexicon';
-import { planDoors } from '../plan';
+import { CAP4, planDoors } from '../plan';
 import { c3Mats, vigilBrazier, type Vigil } from './c3kit';
 import { casaPontosTexture, gizPoTexture, gotas, gotasBatem, lanterna } from './c3miudos';
 import { mergeInto, rockMass, rockSheet } from '../rocha';
@@ -508,6 +508,14 @@ export function buildC3TodosContraMim(ctx: Ctx): Room {
     kit.group.add(m);
   }
 
+  const cabine: Interactable = {
+    pos: V(X0 - 2.3, 1.2, PORTA),
+    r: 1.5,
+    label: T('Entrar na cabine', 'Step into the cage', 'Entrar en la cabina'),
+    enabled: () => ctx.flag('passagem3') && ctx.aim().d.x < -0.3,
+    use: () => void ctx.viaja?.(),
+  };
+
   B.flush(kit);
   kit.bake();
 
@@ -784,7 +792,7 @@ export function buildC3TodosContraMim(ctx: Ctx): Room {
     // seca, menos reflexão de perto (sala larga, nada nas paredes), o ar quieto (sem abertura) e gota de fundo rara, quase sempre longe; a gota do
     // canto nordeste é da sala (`gotasBatem`, no update)
     ambience: { size: 0.95, quarto: { verbLP: 6500, sizeK: 1.12, nearK: 0.9, shaft: 0.25, shaftT: 0.055, windTone: 0.9, air: 0.04, dripBase: 0.03, dripFar: 0.75, dripEvery: [3, 9] } },
-    interactables: [tentar, ...altar.interactables],
+    interactables: [tentar, ...altar.interactables, ...(CAP4 ? [cabine] : [])],
     rects: () => [...rects, ...kit.rects, ...entrance.rects(), ...door.rects(eK > 0.85)],
     clampDie(p, vel, e, R) {
       const b = (axis: 'x' | 'z', v: number, sgn: 1 | -1) => {
@@ -807,6 +815,8 @@ export function buildC3TodosContraMim(ctx: Ctx): Room {
     // (o fim do capítulo 3: passando pela porta, o fecho; DESIGN.md §217)
     // (§239) a VIAGEM para o capítulo 4 sai daqui: a boca do poço é a boca de rocha no fim do corredor da porta oeste (a 0,45 + 2,5 m da porta)
     viagem: { boca: 2.95 },
+    // (§271) quem voltou do 4 (ou já desceu uma vez) usa a mesma cabine, no fim do corredor
+    ...(CAP4 ? { cabines: [{ x: X0 - 2.95 - 1.75, z: PORTA, y: 0, dx: 1, dz: 0, alvo: 'Pedra Solta', sobe: false, pronta: () => ctx.flag('passagem3') }] } : {}), // i18n-ok (a chave da sala)
     exitReached: () => solved && eK > 0.9 && ctx.player.pos.x < X0 - 1.0 && Math.abs(ctx.player.pos.z - PORTA) < 1.3,
     fecho: {
       olhar: V(0.6, 1.3, -11.5),

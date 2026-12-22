@@ -614,3 +614,25 @@ Nada a escrever.
   acontecendo alguma coisa.». Troquei porque ele já ouviu sinos no cap. 3 (Domingo) e já viu este, mudo, na praça: constata o que não bate. Os dele são a reserva.
 - **A conta do capítulo:** 11 até aqui. Com o sino e a volta à praça, **13**, e os dois só existem para quem os vê. **Se for para ficar em 12**, sai «Estão todos
   aqui.» (os ecos reunidos já dizem).
+
+## 18. O Museu dos Nomes de volta (na Biblioteca): a lei, as duas contas, a p22 e a gema 2 · 22/12
+
+**Os glifos: nenhum mudou.**
+- **A lei** (`nome igual coisa conf`): a mesma forma de «PENA IGUAL CRIME»; termina na marca. É o que o Museu ensina, e o pedestal vazio a desmente (B10).
+- **As duas contas** (`n1 nome` · `n0 coisa` · `n1 n1 igual`; `n1 n1 nome` · `n0 coisa` · `n1 igual`): o número antes, então quantidade (LINGUA.md); sete em base 6. São
+  inventários, três rótulos cada, e ficam **sem CONFIRMADO**: a 1ª deixa de ser verdade assim que o jogador mexe no Museu, e a 2ª ainda não é.
+- **As palavras, até o jogador ter a Troca:** todas se leem. IGUAL e UM são do cap. 1; ZERO e os números de dois algarismos, do cap. 3. NOME e COISA se aprendem ali: a
+  lei em cima dos pedestais no meio, e a 1ª conta, que só fecha de um jeito (um pende para a lápide, sete no meio).
+
+**A p22** (só com `?cap4=1`, entre a p21 e a p23): o texto de `HISTORIA.md` F2. Uma palavra mudou no inglês: «weighs things **against** their names» (com «with», lia-se «as
+coisas junto com os nomes»). Medida: 8 / 9 / 8. Força 1. **Nenhum pensamento ao pegar a folha:** ela fecha sozinha em «A chave está comigo.».
+
+**Os rótulos** («Pegar a folha», «Tentar abrir») são os de sempre. **A gema `museu`:** o campo `where` é nota de autor, não aparece na tela; está certo. **Os créditos:** «Vehicle»
+faltava na lista do celular; entrou.
+
+**Pendências (não são de texto):**
+1. **NOME é exigido no caminho e só tem achado num lugar opcional.** A s11 pede NOME (na verga e na pergunta a giz), e o único canal forte da palavra é este Museu. Quem
+   não volta à Biblioteca só a viu nos autos da Lacuna. Recomendo uma pergunta do dado entre a s10 e a s11 (**q28**, `nome`; certa **nome** · name · nombre; erradas
+   **palavra, quem, coisa** · word, who, thing · palabra, quién, cosa). Seria a 4ª do capítulo (a planta prevê 3).
+2. **O eco atrás do pedestal vazio** estende a mão para o prato e a recolhe: lê-se como quem pegou a chave, ao lado da folha em que **ela** diz que a pegou. Ligaria a figura
+   dela a um eco antes da hora. Recomendo que ele só leia a lápide, de cabeça baixa, com as mãos paradas (a planta pede um eco que lê).

@@ -311,9 +311,10 @@ export function museuDeVolta(kit: Kit, ctx: Ctx, o: { pecas: Peca[]; boxes: Box[
   }));
   const qual = (id: string) => casas.findIndex((c) => c.id === id);
 
-  // ══ O ECO (planta §7): um dos Contáveis, atrás do pedestal vazio, estende a mão para o prato e a recolhe ══
+  // ══ O ECO (planta §7): um dos Contáveis, atrás do pedestal vazio, de cabeça baixa, lê a lápide; as mãos paradas (narrador, 22/12: com
+  // a mão no prato ele se leria como quem pegou a chave) ══
   const olha: EcoPose = { lean: 0.12, head: 0.5, armR: [0.15, 0.1, 0.3], armL: [0.15, 0.1, 0.3] };
-  const eco = makeEco({ x: LV.x, z: LV.z - LV.s * 0.86, yaw: LV.s > 0 ? 0 : Math.PI, period: 11, n: 220, seed: 1871, gain: 1.4, limbs: 2.4, keys: [[0, olha], [0.4, { ...olha, lean: 0.22, armR: [1.15, 0.05, 0.25] }], [0.62, { ...olha, lean: 0.2, head: 0.55, armR: [1.1, 0.05, 0.3] }], [0.85, olha]] });
+  const eco = makeEco({ x: LV.x, z: LV.z - LV.s * 0.86, yaw: LV.s > 0 ? 0 : Math.PI, period: 11, n: 220, seed: 1871, gain: 1.4, limbs: 2.4, keys: [[0, olha], [0.4, { ...olha, lean: 0.24, head: 0.72 }], [0.62, { ...olha, lean: 0.2, head: 0.62, headYaw: 0.12 }], [0.85, olha]] });
   kit.group.add(eco.points);
 
   const estado = () => ({ em: [...em] });

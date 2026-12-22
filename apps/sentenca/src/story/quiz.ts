@@ -81,6 +81,9 @@ export const QUIZ: QuizDef[] = [
   // e a devolve). «ver» ficou de fora (o glifo já é lido desde o cap. 3: fácil de descartar). Enquanto a s7 não existe, a porta da s6 não dá em corredor: ela vem como a
   // pergunta devida, com a sala resolvida e o jogador calmo
   { id: 'q21', word: 'escolher', right: 'escolher', wrong: ['pegar', 'trocar', 'dar'], when: { room: 'Por Cima das Casas', at: 'after' } },
+  // a 28ª, NOME, entre a cidade (s10) e a s11 «Portas Iguais» (narrador, 22/12; docs/cap4/textos.md §18): a s11 a pede na verga e a giz, e o ensino forte
+  // dela mora no Museu dos Nomes, que é opcional. «palavra» é o erro de quem viu a palavra embaixo de cada peça; «quem» e «coisa», o que ela aponta
+  { id: 'q28', word: 'nome', right: 'nome', wrong: ['palavra', 'quem', 'coisa'], when: { room: 'Os Que Ficaram', at: 'after' } },
 ];
 
 export const IDK = 'não sei'; // i18n-ok (chave; a tela mostra MEAN[IDK])
@@ -136,6 +139,8 @@ const MEAN: Record<string, Tx> = {
   crime: T('crime', 'crime', 'crimen'),
   pena: T('pena', 'penalty', 'pena'),
   nome: T('nome', 'name', 'nombre'),
+  palavra: T('palavra', 'word', 'palabra'),
+  coisa: T('coisa', 'thing', 'cosa'),
   peso: T('peso', 'weight', 'peso'),
   pedra: T('pedra', 'stone', 'piedra'),
   esperar: T('esperar', 'wait', 'esperar'),

@@ -362,7 +362,7 @@ export const HER_PAGES: HerPage[] = [
     // Museu é o de sempre e o caderno não pode contar uma folha que não se acha. Força: é a pista que sai primeiro se adivinharem cedo (E2))
     body: CAP4
       ? [
-          T('O museu pesa as coisas com o nome delas. Deu igual em todas.', 'The museum weighs things with their names. All came out equal.', 'El museo pesa las cosas con su nombre. Dio igual en todas.'),
+          T('O museu pesa as coisas com o nome delas. Deu igual em todas.', 'The museum weighs things against their names. All came out equal.', 'El museo pesa las cosas con su nombre. Dio igual en todas.'),
           T('Menos na chave. A chave está comigo.', 'Except the key. The key is with me.', 'Menos la llave. La llave la tengo yo.'),
         ]
       : [],

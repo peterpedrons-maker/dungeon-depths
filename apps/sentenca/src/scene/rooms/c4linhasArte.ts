@@ -101,6 +101,7 @@ export function arteLinhas(o: ArteLinhas) {
     peca(M.dressed, s < 0 ? X0 : X1 - 0.95, MU.topo, MU.z0, s < 0 ? X0 + 0.95 : X1, 1.5, MU.z1);
     peca(M.collar, s < 0 ? X0 : X1 - 1.1, 1.5, MU.z0 - 0.08, s < 0 ? X0 + 1.1 : X1, 1.75, MU.z1 + 0.08);
   }
+  boxes.push({ min: V(X0, 1.75, MU.z0), max: V(X0 + 1.7, 3.6, MU.z1) }, { min: V(X1 - 1.7, 1.75, MU.z0), max: V(X1, 3.6, MU.z1) });
   arcoAduelas(B, M.dressed, { eixo: 'x', a: 0, y: 1.75, face: zm - 0.3, dir: 1, r: 7.4, e: 0.6, prof: 0.6, n: 25, achata: 0.43, seed: 173 });
 
   // ══ 3 · A ESCADA: os dois arcos que escoram os paredões, a cinta que sobe com os degraus ══
@@ -172,11 +173,11 @@ export function arteLinhas(o: ArteLinhas) {
       pilastra(B, M, x, z, nx, 0, ph, { boxes });
       rects.push([Math.min(x, x + nx * 0.32), z - 0.42, Math.max(x, x + nx * 0.32), z + 0.42, undefined, -1]);
     }
-    const folha = (origin: THREE.Vector3, u: THREE.Vector3, lu: number, y0: number, seed: number) =>
-      B.add(new THREE.Mesh(rockSheet({ origin: origin.setY(y0), u, v: V(0, 1, 0), lu, lv: H - y0 + 0.2, cell: 0.8, amp: 0.3, freq: 0.6, seed, bulge: (_a, t) => 0.08 + 0.1 * t, pin: (a, t) => Math.min(1, a / 0.6, (lu - a) / 0.6, t / 0.6) }), M.rock));
+    const folha = (origin: THREE.Vector3, u: THREE.Vector3, lu: number, y0: number, seed: number, sai = 0.08) =>
+      B.add(new THREE.Mesh(rockSheet({ origin: origin.setY(y0), u, v: V(0, 1, 0), lu, lv: H - y0 + 0.2, cell: 0.8, amp: 0.3, freq: 0.6, seed, bulge: (_a, t) => sai + 0.1 * t, pin: (a, t) => Math.min(1, a / 0.6, (lu - a) / 0.6, t / 0.6) }), M.rock));
     folha(V(X1, 0, Z1), V(-1, 0, 0), X1 - X0, 1.9, 17811);
-    folha(V(X1, 0, -9.3), V(0, 0, 1), 9.3, 3.9, 17812);
-    boxes.push({ min: V(X0, 1.9, Z1 - 0.6), max: V(X1, H, Z1) }, { min: V(X1 - 0.6, 3.9, -9.3), max: V(X1, H, Z1) });
+    folha(V(X1, 0, -9.3), V(0, 0, 1), 9.3, 3.9, 17812, 0.26);
+    boxes.push({ min: V(X0, 1.9, Z1 - 0.6), max: V(X1, H, Z1) }, { min: V(X1 - 0.75, 3.9, -9.3), max: V(X1, H, Z1) });
     // no canto sudeste, a pedra que sobrou da obra
     for (const [w, h, d, x, y, z, r, sd] of [[1.1, 0.55, 0.7, 7.3, 0, -0.55, 0.08, 1781], [0.75, 0.45, 0.6, 7.45, 0.55, -0.5, -0.2, 1783], [0.7, 0.42, 0.55, 6.25, 0, -0.5, 0.3, 1785]] as const) {
       const m = new THREE.Mesh(blocoGeo(w, h, d, sd), M.dressed);

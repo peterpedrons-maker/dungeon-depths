@@ -13689,7 +13689,10 @@ O 2º cruzamento da divisa (`docs/cap4/planta.md` §2, E). É a mesma viagem do 
   porta nova no fundo da parede oeste do Átrio, embaixo da passarela, FECHADA até ele chegar por ela (o marco `elevador`), e 5,5 m de corredor de serviço. O entulho desse canto foi para o lado.
 - **O fecho do capítulo:** ao sair da s17 para a cidade, o cartão «QUATRO · O Nome» aparece por cima do passo, uma vez (o marco `cap4`; `ctx.cartao`). Não há passagem: o jogador segue na cidade.
 - **O altar da s17:** «Pôr o dado» espera os dois pensamentos da virada (no máximo 12 s, se ele não olhar a linha).
-- **Fica para depois:** a volta 4→3 pela cabine da chegada (a sala 1), e a história 1 do Contador em desenho a giz (pedido do Pedro: «fica para depois»), com o sino.
+- **A volta 4→3:** a cabine da chegada (a sala 1) também sobe: «Entrar na cabine» dos dois lados, depois da 1ª descida (`passagem3`).
+- **Correção:** com o capítulo 4 no jogo, a última sala do capítulo 3 deixou de ser a última da lista, e o fecho (e a descida) não disparava para quem chegasse jogando: agora vale a última
+  da metade de cima, até a 1ª descida (`frame.ts`). Conferido do fecho do 3 à chegada no 4 e de volta.
+- **Fica para depois:** a história 1 do Contador em desenho a giz (pedido do Pedro: «fica para depois»), com o sino.
 
 ## 272. Os sons do capítulo 4 (sonoplasta, 22/12)
 

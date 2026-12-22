@@ -234,7 +234,7 @@ export function arteRodas(o: ArteRodas) {
   for (const s of [-1, 1]) {
     const z = s < 0 ? q.z0 - 0.52 : q.z1 + 0.52;
     peca(M.dressed, X1 - 0.3, 0, z - 0.34, X1, 6.05, z + 0.34, true);
-    peca(M.collar, X1 - 0.38, 0, z - 0.42, X1, 0.3, z + 0.42, true);
+    peca(M.collar, X1 - 0.38, 0, z - 0.42, X1, 0.28, z + 0.42, true);
     peca(M.collar, X1 - 0.38, 5.75, z - 0.42, X1, 6.05, z + 0.42);
   }
   peca(M.dressed, X1 - 0.34, 6.05, q.z0 - 0.98, X1, 6.32, q.z1 + 0.98);

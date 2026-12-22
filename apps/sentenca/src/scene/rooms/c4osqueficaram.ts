@@ -14,7 +14,7 @@
 // OS ECOS: 35. Os 12 de perto (as três casas, a mesa de lance, o canal, o sino) são os de sempre (`makeEco`), animados só com o jogador perto; os 23
 // de longe, nas janelas, são UM desenho só (um `Points` com todos), parados. O DESEMPENHO: as paredes, as casas, a escada e o canal num lote por
 // material; as janelas acesas, um desenho; uma luz fria só (a do furo); o quente é o fogo.
-// O GRAYBOX: a arte fina é do `cenografo` (a cidade, as fachadas, os ecos finos, o sumiço no meio do gesto); o Contador e as histórias, o sino que
+// O GRAYBOX: a arte fina é do `cenografo` (a cidade, as fachadas, os ecos finos); a conta do Contador e o sumiço dos ecos moram em c4conta.ts; as histórias dele, o sino que
 // badala, a cabine do elevador e a viagem são cenas e motor, depois; os textos são do `narrador`.
 import * as THREE from 'three';
 import { ARCH_TOP, buildDoor, buildEntrance, doorFrame, DW, entryFrame, Kit, lambert } from '../kit';
@@ -34,6 +34,8 @@ import type { Box, Ctx, Interactable, Rect, Room } from '../types';
 import { T } from '../../i18n';
 import { argola } from '../argola'; // (§245) a tampa que julga
 import { leito } from '../leito';
+import { makeContadorConta, toothFromBumps } from './contador';
+import { contaMoradores, type QuemSome } from './c4conta'; // (a cena do Contador e os ecos que somem)
 import { aguaCidade, arteCidade, cabineElevador, juntaAtlas } from './c4cidadeArte'; // (§255) a arte da cidade e a água que corre
 
 // ── A SALA (o verificador LÊ este bloco: JSON puro entre `const SALA = ` e `; // fim da SALA`; mude os dois juntos) ──
@@ -733,40 +735,12 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
     placa.position.set(pp[0] - 0.01, pp[1], pp[2]);
     B.add(placa);
     boxes.push({ min: V(pp[0] - 0.06, pp[1] - 0.5, pp[2] - 0.5), max: V(X1, pp[1] + 0.5, pp[2] + 0.5) });
-    // o Contador: o muro claro da casa virada para a praça e o desenho dele a giz (o lugar; a cena e as histórias vêm depois)
-    const cp = SALA.contador.p;
-    B.stone(0.06, 3.2, 2.6, M.collar, X1 - 0.03, 1.6, cp[2]);
-    const cont = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.9, 1.4),
-      new THREE.MeshLambertMaterial({
-        map: gizTexture(
-          (c) => {
-            // um vulto de riscos (a cabeça é um número; os grupos de cinco no peito)
-            linha(c, 32, 30, 32, 70);
-            linha(c, 32, 70, 22, 96);
-            linha(c, 32, 70, 42, 96);
-            linha(c, 32, 40, 18, 56);
-            linha(c, 32, 40, 46, 30);
-            c.fillRect(24, 8, 16, 2);
-            c.fillRect(24, 22, 16, 2);
-            c.fillRect(24, 8, 2, 16);
-            c.fillRect(38, 8, 2, 16);
-            for (let k = 0; k < 4; k++) linha(c, 26 + k * 2, 46, 26 + k * 2, 54);
-            linha(c, 24, 52, 34, 46);
-          },
-          64,
-          100,
-        ),
-        transparent: true,
-        alphaTest: 0.5,
-        polygonOffset: true,
-        polygonOffsetFactor: -2,
-      }),
-    );
-    cont.position.set(X1 - 0.07, cp[1], cp[2]);
-    cont.rotation.y = -Math.PI / 2;
-    cont.userData.noCollide = true;
-    planos.push(cont);
+    // o CONTADOR: a frente da casa virada para a praça. O muro em que ele se desenha é de cantaria escura (o giz velho some na pedra clara), numa
+    // moldura de pedra clara, rente à parede (4 e 6 cm: nada em que tropeçar). A cena é de c4conta.ts, mais abaixo
+    const cz = SALA.contador.p[2];
+    B.stone(0.04, 3.55, 3.3, M.dressed, X1 - 0.02, 1.775, cz);
+    for (const s2 of [-1, 1]) B.stone(0.06, 3.55, 0.32, M.collar, X1 - 0.03, 1.775, cz + s2 * 1.81);
+    B.stone(0.08, 0.3, 4.1, M.collar, X1 - 0.04, 3.7, cz);
     // o muro do lema (virado para o norte) e o beco atrás dele
     const [[mx0, mz], [mx1]] = SALA.lema.muro;
     bloco(M.collar, mx0, 0, mz - 0.17, mx1, SALA.lema.altura, mz + 0.17);
@@ -975,8 +949,8 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
       poeEco(k, a.x, a.z, a.yaw, [[0, sentado], [0.45, escreve], [0.75, sentado]], 8 + (k.charCodeAt(1) % 3), {}, casa);
     }
   const olhaCima: EcoPose = { lean: -0.12, head: -0.55, armR: [0.1, 0.1, 0.2], armL: [0.1, 0.1, 0.2] };
-  // (§255: o CHAMADO: o da mesa de lance ergue o braço para o furo e some no meio do gesto; o laço recomeça)
-  poeEco('M1', ML.p[0] - 1.6, ML.p[1] + 0.3, Math.PI / 2, [[0, olhaCima], [0.35, { ...olhaCima, head: -0.4, headYaw: 0.2 }], [0.62, { ...olhaCima, head: -0.55, armR: [2.3, 0.15, 0.3] }]], 16, { fade: [0.06, 0.66] });
+  // (§255: o CHAMADO: o da mesa de lance ergue o braço para o furo e é aí que ele some, quando é a vez dele: c4conta.ts)
+  poeEco('M1', ML.p[0] - 1.6, ML.p[1] + 0.3, Math.PI / 2, [[0, olhaCima], [0.35, { ...olhaCima, head: -0.4, headYaw: 0.2 }], [0.62, { ...olhaCima, head: -0.55, armR: [2.3, 0.15, 0.3] }], [0.74, { ...olhaCima, head: -0.55, armR: [2.3, 0.15, 0.3] }]], 16);
   poeEco('M2', ML.p[0] + 1.6, ML.p[1] - 0.4, -Math.PI / 2, [[0, olhaCima], [0.6, { ...olhaCima, head: -0.6, headYaw: -0.15 }]], 10);
   poeEco('K1', 1.5, -58.0, -Math.PI / 2, [[0, { crouch: 1, lean: 0.4, head: 0.5, armR: [0.8, 0.1, 0.3] }], [0.5, { crouch: 1, lean: 0.5, head: 0.6, armR: [1.0, 0.1, 0.2] }]], 7);
   poeEco('S1', SALA.sino.p[0] - 0.4, SALA.sino.p[1] + 1.2, Math.PI, [[0, { lean: 0.05, head: -0.3, armR: [2.4, 0.1, 0.2] }], [0.5, { lean: 0.05, head: -0.35, armR: [2.6, 0.1, 0.1] }]], 9);
@@ -1015,11 +989,12 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
       pe.fig.points.rotation.y = ry;
     });
   }
-  // os de longe (23): nas janelas, parados, num desenho só
+  // os de longe: nas janelas, parados, num desenho só. São 23 com A1, que é um deles e desceu para a praça: a cidade tem 35, o número que o Contador
+  // diz (8 nas casas, 4 na praça e os 23). `some(i, v)`: o eco `i` se solta e apaga (Eco.some), sem um desenho a mais
   const longe = (() => {
     const posL: number[] = [];
     const seedL: number[] = [];
-    const usadas = janelas.filter((_, i) => i % 2 === 0 || i > janelas.length - 3).slice(0, SALA.ecos.longe);
+    const usadas = janelas.filter((_, i) => i % 2 === 0 || i > janelas.length - 3).slice(0, SALA.ecos.longe - 1);
     let mat: THREE.Material | null = null;
     usadas.forEach(([x, y, z, nx, nz], i) => {
       const pose: EcoPose = { lean: 0.05 * (i % 3), head: 0.2 + 0.15 * (i % 2), headYaw: 0.3 * Math.sin(i), armR: i % 4 === 0 ? [1.1, 0.1, 0.8] : [0.1, 0.1, 0.2], armL: [0.1, 0.1, 0.2] };
@@ -1041,14 +1016,45 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(posL, 3));
     geo.setAttribute('aSeed', new THREE.Float32BufferAttribute(seedL, 2));
+    const aSome = new THREE.Float32BufferAttribute(new Float32Array(posL.length / 3), 1);
+    geo.setAttribute('aSome', aSome);
+    (mat! as THREE.ShaderMaterial).defines = { SOME_PONTO: 1 };
     const pts = new THREE.Points(geo, mat!);
     pts.frustumCulled = false;
     pts.renderOrder = 6;
     pts.userData.noPlan = true;
     pts.userData.noCollide = true;
     kit.group.add(pts);
-    return { n: usadas.length, pontos: posL.length / 3 };
+    const cada = posL.length / 3 / usadas.length;
+    const some = (i: number, val: number) => {
+      (aSome.array as Float32Array).fill(val >= 2 ? 0 : val, i * cada, (i + 1) * cada);
+      aSome.needsUpdate = true;
+    };
+    return { n: usadas.length, pontos: posL.length / 3, some, onde: usadas.map(([x, y, z, nx, nz]) => V(x + nx * 0.25, y + 0.4, z + nz * 0.25)) };
   })();
+
+  // ══ A CONTA DOS MORADORES (c4conta.ts): o Contador no muro dele e quem some. Os oito das casas nunca entram na lista ══
+  const conta = (() => {
+    const ESC = 1.35; // (maior que gente: lê-se do outro lado da praça; a cabeça fica a 2,2 m)
+    const [, cy, cz] = SALA.contador.p;
+    const pedra = M.dressed.bumpMap as THREE.Texture;
+    const contador = makeContadorConta({ origin: V(X1 - 0.04, 0, cz), u: V(0, 0, 1), n: V(-1, 0, 0), esc: ESC, tooth: toothFromBumps(pedra, pedra, (a, w) => [(cz + a) / ST, w / ST]) });
+    contador.mesh.userData.noCollide = true;
+    contador.mesh.userData.noPlan = true;
+    kit.group.add(contador.mesh);
+    const ecos: QuemSome[] = [
+      ...perto.filter((pe) => /^(M1|M2|K1|S1)$/.test(pe.k)).map((pe) => ({
+        k: pe.k,
+        p: () => V(pe.x, pe.k === 'K1' ? 0.7 : 1.1, pe.z),
+        some: (v: number) => pe.fig.some(v),
+        volta: () => pe.fig.gesto(pe.o.keys, pe.o.period, true),
+        gesto: () => pe.k !== 'M1' || (pe.fig.fase() > 0.45 && pe.fig.fase() < 0.74), // (M1: com o braço erguido para o furo)
+      })),
+      ...longe.onde.map((p, i) => ({ k: `L${i}`, p: () => p, some: (v: number) => longe.some(i, v) })),
+    ];
+    return contaMoradores({ ctx, contador, p: V(X1, cy, cz), ecos });
+  })();
+  upd.push((dt) => conta.update(dt));
 
   // ══ A LUZ: o fogo (quente) nas casas, no pé da escada, no sino, na rua e no cais; a fria é uma só (a do furo, acima) ══
   for (const [x, y, z] of [
@@ -1059,6 +1065,7 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
     kit.torch(x, y, z, x < 0 ? 1 : -1, 0, x);
   kit.torch(-1.0, 2.4, ZA[1] + 0.2, 0, 1, 0.7); // (o pé da escada, na parede-espinha, embaixo de L2)
   kit.torch(X1 - 0.05, 2.6, -58.5, -1, 0, 1.3); // (o sino e a saída)
+  kit.torch(X1 - 0.06, 2.95, SALA.contador.p[2] + 2.6, -1, 0, 1.8); // (o muro do Contador, de lado: a mais de 1 m da ponta do quadro dele)
   kit.torch(RU[2] - 0.05, 2.4, -30, -1, 0, 2.1); // (a rua)
   kit.torch(POCA_X1 + 1.0, YC + 2.4, CA[3] - 0.05, 0, -1, 2.9); // (o cais, na parede sul, ao lado do portão)
   kit.torch(-8.6, W1Y + 2.4, ZA[0] + 0.05, 0, 1, 3.3); // (os terraços: o patamar de cima)
@@ -1333,6 +1340,7 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
       CS,
       CF,
       ecos: { perto: perto.length, longe: longe.n, pontosLonge: longe.pontos },
+      conta: conta.estado(),
     });
 
   // ══ O CHÃO: a escada das fachadas (pelos pés: os lances ficam uns em cima dos outros), as pontes e o cais ══
@@ -1355,7 +1363,7 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
   return {
     chapter: 4,
     // (§271) o elevador da cidade à Biblioteca: a cabine do motor para aqui
-    cabines: [{ x: (SALA.elevador.rect[0] + SALA.elevador.rect[2]) / 2, z: (SALA.elevador.rect[1] + SALA.elevador.rect[3]) / 2, y: 0, dx: -1, dz: 0, alvo: 'A Biblioteca', sobe: true, pronta: () => true, parada: (on) => { for (const m of eleMalhas) m.visible = !on; if (eleLuz) eleLuz.intensity = on ? 0 : 6; } }], // i18n-ok
+    cabines: [{ x: (SALA.elevador.rect[0] + SALA.elevador.rect[2]) / 2, z: (SALA.elevador.rect[1] + SALA.elevador.rect[3]) / 2, y: 0, dx: -1, dz: 0, alvo: 'A Biblioteca', sobe: true, marco: 'elevador', pronta: () => true, parada: (on) => { for (const m of eleMalhas) m.visible = !on; if (eleLuz) eleLuz.intensity = on ? 0 : 6; } }], // i18n-ok
     eco: true, // (sem `troca`: nenhuma casa da Troca na cidade; o dado da face 4 é um dado comum aqui)
     name: 'Os Que Ficaram', // i18n-ok (a chave da sala: a tela traduz com roomTitle)
     subtitle: T('Tem luz nas janelas.', 'There are lights in the windows.', 'Hay luz en las ventanas.'), // (narrador, docs/cap4/textos.md §14: o que se vê do balcão; o som fica para o pensamento)

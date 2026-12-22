@@ -379,7 +379,7 @@ export interface Room {
   // (§271) AS CABINES da divisa que PARAM nesta sala (o elevador da cidade à Biblioteca): o meio do poço e o lado da porta (locais; `y` = o chão),
   // para onde vai (`alvo`: a chave da sala da outra metade, que tem a cabine de volta), se sobe, e quando já existe (`pronta`). `parada(on)`: a
   // sala esconde o que tem no lugar da cabine enquanto a de verdade (engine/viagem.ts) está ali
-  cabines?: { x: number; z: number; y: number; dx: number; dz: number; alvo: string; sobe: boolean; pronta(): boolean; parada?(on: boolean): void }[];
+  cabines?: { x: number; z: number; y: number; dx: number; dz: number; alvo: string; sobe: boolean; pronta(): boolean; parada?(on: boolean): void; marco?: Flag }[]; // (`marco`: chegar por esta viagem o marca)
   // O CORREDOR VESTIDO (DESIGN.md §126.1): a sala veste o corredor de ligação que sai da porta dela (`pts` e `y` do MUNDO; `toRoom` leva um
   // ponto do mundo para as coordenadas da sala: as luzes e as caixas do dado do corredor ficam com ela). Sem isto, o corredor genérico.
   dressCorridor?(pts: XZ[], y: number, toRoom: (v: THREE.Vector3) => THREE.Vector3): CorridorDress | undefined;
