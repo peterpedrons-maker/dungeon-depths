@@ -46,10 +46,14 @@ sob `apps/`. Cada jogo é um projeto Vite completo e isolado: seu próprio `pack
   javalis, ursos), nível/XP, atributos, drop no chão, mochila e equipamento. O mapa (320 × 320 m:
   estradas, rio, lago, áreas com nome e zonas de monstros) é definido em `src/sim/data/vale.ts`;
   o chão é pintado em blocos sob demanda (`src/game/world.ts`), o cenário é low-poly
-  (`src/game/props.ts`), a água (rio com correnteza, lago parado, raso pisável) é um shader em `src/game/water.ts` e a colisão usa a grade de `src/sim/collision.ts`. Visual liso (sem pixel art;
-  sombreado em degradê, imagem macia), câmera em 3ª pessoa estilo WoW (gira/inclina/zoom e volta pras
-  costas do personagem ao andar), céu com nuvens e montanhas em volta do vale (`src/game/sky.ts`),
-  minimapa e mapa (M). Save em `localStorage`. Publicado em
+  (`src/game/props.ts`), a vegetação é feita de cartões de folha com um atlas pintado por código (`src/game/flora.ts`), a grama
+  densa em volta da câmera roda toda na GPU (`src/game/grass.ts`), construções e marcos ficam em `src/game/village.ts` (posições em
+  `LANDMARKS` no `vale.ts`, que também define biomas e canteiros de flores), gente em `src/game/npcs.ts` e bichos mansos em
+  `src/game/critters.ts` (os dois só enfeite, sem regra de jogo), a água (rio com correnteza, lago parado, raso pisável) é um shader
+  em `src/game/water.ts` e a colisão usa a grade de `src/sim/collision.ts`. Relevo só visual (`src/sim/terrain.ts`, em TS e GLSL).
+  Texturas de foto CC0 em `src/assets/tex/`. Visual liso (sem pixel art; sombreado em degradê), câmera em 3ª pessoa estilo WoW
+  (gira/inclina/zoom, fica no ângulo que o jogador deixou), qualidade automática se o jogo ficar lento, céu com nuvens e serra em
+  volta do vale (`src/game/sky.ts`), minimapa e mapa (M). Save em `localStorage`. Publicado em
   `/valdera/`.
 
 ## reino-e-masmorras: KIT-DE-ARTE.md

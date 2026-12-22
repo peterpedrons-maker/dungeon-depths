@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { LR, P, capeCloth, panelCloth, restHead, sculptBoth, skin, skinGroups, type CapeStyle, type Geo, type WeaponId } from "./rig";
-import { box, carve, cone, ell, markShiny, mirrorPrim, paint, ring, sculpt, type Prim } from "./sculpt";
+import { box, carve, cone, ell, markShiny, mirrorPrim, paint, ring, sculpt, SCULPT_LOD, type Prim } from "./sculpt";
 
 // =============================================================================
 // Equipamentos: o personagem é um corpo base (aparência: pele, rosto, cabelo, barba,
@@ -881,7 +881,7 @@ export function buildCharacter(a: Appearance, eq: Equipment): Geo {
 
 const partCache = new Map<string, Geo>();
 function cached(kind: string, prims: Prim[], bones: string[], voxel: number, make: () => Geo): Geo {
-  const key = kind + voxel + bones.join() + JSON.stringify(prims, (k, v) => (k === "m" ? undefined : typeof v === "number" ? Math.round(v * 1e5) / 1e5 : v));
+  const key = kind + voxel * SCULPT_LOD.k + bones.join() + JSON.stringify(prims, (k, v) => (k === "m" ? undefined : typeof v === "number" ? Math.round(v * 1e5) / 1e5 : v));
   let g = partCache.get(key);
   if (!g) {
     g = make();
@@ -891,12 +891,17 @@ function cached(kind: string, prims: Prim[], bones: string[], voxel: number, mak
 }
 
 const charCache = new Map<string, Geo>();
-export function characterGeometry(a: Appearance, eq: Equipment): Geo {
+export function characterGeometry(a: Appearance, eq: Equipment, lod = 1): Geo {
   // a arma não muda o corpo
-  const key = JSON.stringify(a) + "|" + SLOTS.filter((s) => s.id !== "weapon" && s.id !== "offhand").map((s) => eq[s.id] ?? "-").join(",");
+  const key = JSON.stringify(a) + "|" + SLOTS.filter((s) => s.id !== "weapon" && s.id !== "offhand").map((s) => eq[s.id] ?? "-").join(",") + "@" + lod;
   let g = charCache.get(key);
   if (!g) {
-    g = buildCharacter(a, eq);
+    SCULPT_LOD.k = lod;
+    try {
+      g = buildCharacter(a, eq);
+    } finally {
+      SCULPT_LOD.k = 1;
+    }
     charCache.set(key, g);
   }
   return g;

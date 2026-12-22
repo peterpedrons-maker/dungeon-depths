@@ -139,6 +139,18 @@ export const CAMP = { x: -112, z: 60 };
 export const STONES = { x: -8, z: -40 };
 export const NORTH_EXIT = { x: roadX(-152), z: -152 };
 
+// marcos do vale (posições fixas; o desenho fica em game/village.ts)
+export const LANDMARKS = {
+  statue: [6.5, 130] as [number, number], // estátua do primeiro rei, na saída da feira
+  oak: [-31, 92] as [number, number], // Carvalho Ancião
+  hut: [91, 50] as [number, number], // cabana do pescador
+  fall: [-149, riverZ(-149)] as [number, number], // cachoeira na nascente do Rio Manso
+  tower: [78, -38] as [number, number], // torre de vigia em ruínas
+  bearCave: [30, -146] as [number, number],
+  wolfDen: [101, -127] as [number, number],
+  pen: [70, 63, 9, 6] as [number, number, number, number], // pasto das ovelhas (x, z, meia-largura, meia-profundidade)
+};
+
 export const plaza = (x: number, z: number) => Math.max(0, 1 - Math.hypot(x * 0.8, (z - WALL_Z) * 1.1) / 9);
 
 // densidade de floresta 0..1 (onde as árvores nascem e o chão escurece)
@@ -159,6 +171,38 @@ export function forest(x: number, z: number): number {
   if (z < WALL_Z - 10) f = Math.max(f, smooth((Math.max(Math.abs(x), -z) - (MAP_HALF - 10)) / 6));
   return f;
 }
+
+// ------------------------------------------------------------------ biomas (só aparência)
+// Cada área tem a sua cara: outono na orla oeste, mata escura nos ursos, colinas douradas com
+// papoulas, beira de lago viçosa, terra seca na toca dos lobos. Pesos 0..1.
+export interface Biome {
+  autumn: number;
+  dark: number;
+  dry: number;
+  lush: number;
+  waste: number;
+}
+export function biome(x: number, z: number): Biome {
+  const wob = (hashNoise(x * 2.3 + 40, z * 2.3 - 20) - 0.5) * 0.35;
+  const blob = (cx: number, cz: number, rx: number, rz: number) => smooth((1.25 + wob - Math.hypot((x - cx) / rx, (z - cz) / rz)) / 0.5);
+  return {
+    autumn: Math.max(blob(-108, 108, 40, 46), blob(12, -130, 34, 26) * 0.9),
+    dark: blob(-48, -84, 52, 40),
+    dry: Math.max(blob(62, -16, 40, 30), blob(38, 128, 14, 12) * 0.4),
+    lush: Math.max(blob(LAKE.x, LAKE.z, 38, 34), blob(-60, 20, 30, 16) * 0.6),
+    waste: blob(90, -114, 28, 24),
+  };
+}
+// canteiros naturais de flores: densidade e espécie (0 margarida, 1 papoula, 2 lavanda, 3 mista)
+export function flowersAt(x: number, z: number): { d: number; kind: number } {
+  const n = hashNoise(x * 3.1 + 11, z * 3.1 - 47) * 0.6 + hashNoise(x * 7.7 - 5, z * 7.7 + 31) * 0.4;
+  const near = (cx: number, cz: number, r: number) => smooth((r - Math.hypot(x - cx, z - cz)) / (r * 0.5));
+  const lav = Math.max(near(-52, 122, 32), near(-8, -58, 20)), pop = Math.max(near(58, -18, 36), near(22, 100, 20)), mix = near(LAKE.x - 12, LAKE.z + 10, 42);
+  const kind = lav > 0.15 && lav >= pop && lav >= mix ? 2 : pop > 0.15 && pop >= mix ? 1 : mix > 0.1 ? 3 : hashNoise(x * 0.9, z * 0.9) > 0.5 ? 0 : 3;
+  const boost = Math.max(lav, pop, mix * 0.6);
+  return { d: smooth((n - 0.62 + boost * 0.2) * 4) * (0.35 + boost * 0.55), kind };
+}
+
 const smooth = (t: number) => {
   const c = Math.max(0, Math.min(1, t));
   return c * c * (3 - 2 * c);
@@ -183,6 +227,9 @@ export const AREAS: Area[] = [
   { name: "Pedras Antigas", x: STONES.x, z: STONES.z, r: 16 },
   { name: "Bosque dos Ursos", x: -45, z: -82, r: 36 },
   { name: "Clareira do Urso-Rei", x: 12, z: -128, r: 26 },
+  { name: "Carvalho Ancião", x: LANDMARKS.oak[0], z: LANDMARKS.oak[1], r: 13 },
+  { name: "Queda do Rio Manso", x: LANDMARKS.fall[0] + 6, z: LANDMARKS.fall[1], r: 18 },
+  { name: "Torre de Vigia", x: LANDMARKS.tower[0], z: LANDMARKS.tower[1], r: 14 },
   { name: "Toca da Alcateia", x: 88, z: -112, r: 28 },
   { name: "Saída para a Estrada Velha", x: NORTH_EXIT.x, z: NORTH_EXIT.z, r: 16 },
 ];

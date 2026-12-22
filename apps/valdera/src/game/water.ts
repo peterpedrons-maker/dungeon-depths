@@ -1,26 +1,30 @@
 import * as THREE from "three";
-import { LOOK } from "./materials";
-import { LAKE, MAP_HALF, SHALLOW, lakeR, riverW, riverZ, waterAt } from "../sim/data/vale";
+import { LAKE, MAP_HALF, SHALLOW, lakeR, riverW, riverZ } from "../sim/data/vale";
 
-// Água pintada no shader, em "pixels" de 1/16 m pra combinar com o chão:
-// - rio: listras e espuma que correm na direção da correnteza (oeste → leste);
-// - lago: água parada, só manchas claras se mexendo devagar e brilhos que piscam;
-// - perto da margem é rasa (turquesa transparente, mostra o fundo) e fica escura no fundo;
-// - uma linha de espuma lambe a margem.
+// Água no shader:
+// - ondinhas (normal por ruído) que correm com a correnteza no rio e respiram devagar no lago;
+// - reflexo do céu e da linha de árvores, mais forte olhando de raspão, e brilho do sol;
+// - transparente no raso (vê o fundo, com luz dançando), escura no fundo;
+// - espuma quebrada lambendo a margem.
 // Atributos por vértice: profundidade (0 na margem → 1 no fundo) e o vetor da correnteza.
 
 const VERT = /* glsl */ `
 attribute float depth;
 attribute vec2 flow;
+attribute vec2 rc;
+varying vec2 vRc;
 varying float vDepth;
 varying vec2 vFlow;
 varying vec2 vW;
+varying vec3 vP;
 #include <fog_pars_vertex>
 void main() {
   vDepth = depth;
   vFlow = flow;
+  vRc = rc;
   vec4 wp = modelMatrix * vec4(position, 1.0);
   vW = wp.xz;
+  vP = wp.xyz;
   vec4 mvPosition = viewMatrix * wp;
   gl_Position = projectionMatrix * mvPosition;
   #include <fog_vertex>
@@ -29,73 +33,88 @@ void main() {
 const FRAG = /* glsl */ `
 uniform float uTime;
 uniform float uShallowD;
-uniform float uGrid;
+uniform vec3 uSunDir;
 varying float vDepth;
 varying vec2 vFlow;
+varying vec2 vRc; // no rio: metros ao longo do leito e distância do meio
 varying vec2 vW;
+varying vec3 vP;
 #include <fog_pars_fragment>
 
-float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float h21(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 37.0); }
 float vn(vec2 p) {
   vec2 i = floor(p), f = fract(p);
   f = f * f * (3.0 - 2.0 * f);
   return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y);
 }
+// altura da superfície: no rio as ondas são esticadas e descem com a corrente
+float surf(vec2 p, vec2 q, float sp) {
+  float river = step(0.01, sp);
+  vec2 a = mix(p * 0.9 + vec2(uTime * 0.16, uTime * 0.1), vec2((q.x - uTime * sp) * 0.75, q.y * 1.15), river);
+  vec2 b = mix(p * 2.3 - vec2(uTime * 0.12, -uTime * 0.2), vec2((q.x - uTime * sp * 1.35) * 1.8, q.y * 2.4 + 3.0), river);
+  vec2 c = mix(p * 5.1 + vec2(-uTime * 0.3, uTime * 0.22), vec2((q.x - uTime * sp * 1.6) * 4.2, q.y * 5.0), river);
+  return vn(a) * 0.55 + vn(b) * 0.28 + vn(c) * 0.09;
+}
 
 void main() {
-  vec2 p = uGrid > 0.5 ? (floor(vW * uGrid) + 0.5) / uGrid : vW; // grade de pixel no mundo (ou liso)
   float sp = length(vFlow);
   vec2 dir = sp > 0.001 ? vFlow / sp : vec2(1.0, 0.0);
-  vec2 q = vec2(dot(p, dir), dot(p, vec2(-dir.y, dir.x))); // ao longo / através da correnteza
   float d = vDepth;
-  float bayer = h21(floor(vW * 16.0)) - 0.5;
+  float e = 0.06;
+  float h0 = surf(vW, vRc, sp);
+  float hx = surf(vW + vec2(e, 0.0), vRc + vec2(dir.x, -dir.y) * e, sp), hz = surf(vW + vec2(0.0, e), vRc + vec2(dir.y, dir.x) * e, sp);
+  vec3 toCam = cameraPosition - vP;
+  float dist = length(toCam);
+  vec3 V = toCam / dist;
+  float calm = 1.0 / (1.0 + dist * dist * 0.0035); // de longe as ondas se misturam
+  float amp = (sp > 0.01 ? 0.42 : 0.26) * calm * smoothstep(0.0, 0.15, d);
+  vec3 N = normalize(vec3(-(hx - h0) / e * amp, 1.0, -(hz - h0) / e * amp));
 
-  // cor base em 4 faixas: raso (vê o fundo) → médio → fundo
-  vec3 shallowC = vec3(0.22, 0.55, 0.62);
-  vec3 midC = vec3(0.12, 0.38, 0.56);
-  vec3 deepC = vec3(0.06, 0.26, 0.5);
-  vec3 abyssC = vec3(0.03, 0.18, 0.42);
-  float dd = d + bayer * 0.08;
-  vec3 col = dd < uShallowD ? shallowC : dd < 0.55 ? midC : dd < 0.85 ? deepC : abyssC;
-  float alpha = dd < uShallowD ? 0.55 : dd < 0.55 ? 0.86 : 0.94;
+  // corpo d'água: verde-claro transparente no raso → azul-petróleo no fundo
+  float dd = clamp(d + (h0 - 0.48) * 0.1, 0.0, 1.0);
+  vec3 col = mix(vec3(0.16, 0.34, 0.28), vec3(0.035, 0.2, 0.23), smoothstep(0.05, 0.5, dd));
+  col = mix(col, vec3(0.012, 0.085, 0.13), smoothstep(0.45, 1.0, dd));
+  float alpha = mix(0.32, 0.95, smoothstep(0.0, 0.6, dd));
+  // luz dançando no fundo raso
+  float ca = abs(vn(vW * 2.6 + uTime * 0.35) - vn(vW * 2.9 - uTime * 0.3 + 9.0));
+  col += vec3(0.5, 0.6, 0.42) * smoothstep(0.09, 0.0, ca) * (1.0 - smoothstep(0.1, 0.5, d)) * 0.3;
 
-  float hi = 0.0; // 0 nada, 1 brilho, 2 espuma
+  // reflexo: céu em cima, linha escura das árvores perto do horizonte
+  float ndv = max(dot(N, V), 0.0);
+  float fres = 0.05 + 0.8 * pow(1.0 - ndv, 3.2);
+  vec3 R = reflect(-V, N);
+  float ry = max(R.y, 0.0);
+  vec3 sky = mix(vec3(0.56, 0.68, 0.76), vec3(0.14, 0.32, 0.62), smoothstep(0.05, 0.6, ry));
+  sky += vec3(0.35) * smoothstep(0.5, 0.75, vn(R.xz / (ry + 0.25) * 2.0 + uTime * 0.01));
+  sky = mix(vec3(0.05, 0.12, 0.08), sky, smoothstep(0.06, 0.2, ry + (vn(R.xz * 14.0) - 0.5) * 0.1));
+  col = mix(col, sky, fres);
+  alpha = max(alpha, fres);
+  // sol batendo na água
+  vec3 H = normalize(V + uSunDir);
+  float g = max(dot(N, H), 0.0);
+  col += vec3(1.0, 0.86, 0.6) * (pow(g, 420.0) * 2.2 + pow(g, 60.0) * 0.16);
+
+  // espuma: na margem (vai e volta) e, no rio, riscos claros na corredeira
+  float lap = 0.05 + 0.03 * sin(uTime * 1.2 + vW.x * 0.7 + vW.y * 0.5);
+  float fo = vn(vW * 5.0 + dir * (-uTime * sp * 2.0)) * 0.6 + vn(vW * 11.0) * 0.4;
+  float foam = smoothstep(lap + 0.05, lap - 0.03, d) * smoothstep(0.32, 0.6, fo);
+  foam += smoothstep(0.02, 0.0, abs(d - lap - 0.07)) * smoothstep(0.45, 0.65, fo) * 0.5;
   if (sp > 0.01) {
-    // rio: listras alongadas que descem com a correnteza (mais rápido no meio)
-    float v = sp * (0.6 + d * 0.8);
-    vec2 u = vec2((q.x - uTime * v) * 0.45, q.y * 2.6);
-    float n = vn(u) * 0.6 + vn(u * 2.3 + 7.0) * 0.4;
-    if (n > 0.76) hi = 1.0;
-    if (n > 0.9) hi = 2.0;
-    // marolas atrás das pedras/rasos: espuma picotada no raso
-    if (d < uShallowD * 0.9) {
-      float m = vn(vec2((q.x - uTime * v * 1.4) * 1.3, q.y * 5.0));
-      if (m > 0.8) hi = 2.0;
-    }
-  } else {
-    // lago: parado — manchas claras que respiram devagar e brilhos que piscam
-    // lago: parado — reflexo do céu em manchas largas que respiram devagar e brilhos que piscam
-    float n = vn(p * 0.35 + vec2(uTime * 0.04, uTime * 0.025)) * 0.65 + vn(p * 1.3 - uTime * 0.03) * 0.35;
-    if (n > 0.7 && d > 0.15) hi = 0.6;
-    if (vn(vec2(p.x * 0.6, p.y * 3.0) + uTime * 0.05) > 0.86 && d > 0.3) hi = 1.0; // marolinha horizontal
-    if (h21(floor(vW * 16.0) + floor(uTime * 1.6)) > 0.998) hi = 2.0;
+    vec2 q = vRc;
+    float st = vn(vec2((q.x - uTime * sp * 1.2) * 0.5, q.y * 2.2)) * 0.65 + vn(vec2((q.x - uTime * sp * 1.5) * 1.6, q.y * 4.5)) * 0.35;
+    foam += smoothstep(0.66, 0.9, st) * 0.4 * calm;
   }
-
-  // espuma lambendo a margem
-  float lap = 0.035 + 0.025 * sin(uTime * 1.8 + p.x * 2.1 + p.y * 1.7) + 0.015 * sin(uTime * 3.1 - p.x * 4.0);
-  if (d < lap) hi = 2.0;
-  else if (d < lap + 0.03) hi = max(hi, 1.0);
-
-  if (hi > 1.5) { col = vec3(0.86, 0.95, 0.97); alpha = 0.95; }
-  else if (hi > 0.8) { col = mix(col, vec3(0.56, 0.82, 0.9), 0.6); alpha = max(alpha, 0.85); }
-  else if (hi > 0.3) { col = mix(col, vec3(0.42, 0.68, 0.82), 0.35); }
+  foam = clamp(foam, 0.0, 1.0);
+  col = mix(col, vec3(0.78, 0.86, 0.86), foam * 0.85);
+  alpha = max(alpha, foam * 0.9);
+  alpha *= smoothstep(0.0, 0.03, d + 0.012); // borda macia contra a areia
 
   gl_FragColor = vec4(col, alpha);
   #include <fog_fragment>
 }`;
 
 export function buildWater(): { mesh: THREE.Mesh; update(t: number): void } {
-  const pos: number[] = [], dep: number[] = [], flo: number[] = [], idx: number[] = [];
+  const pos: number[] = [], rc: number[] = [], dep: number[] = [], flo: number[] = [], idx: number[] = [];
   const RIVER_D = 3.0; // metros até a profundidade máxima
 
   // ---- rio: faixa com 9 vértices através, pra profundidade variar da margem ao meio
@@ -110,8 +129,7 @@ export function buildWater(): { mesh: THREE.Mesh; update(t: number): void } {
       break;
     }
   }
-  void waterAt;
-  let rows = 0;
+  let rows = 0, along = 0;
   for (let x = x0; x <= x1 + 0.01; x += 1.0) {
     const zc = riverZ(x), w = riverW(x) + 0.08;
     const dzdx = (riverZ(x + 0.5) - riverZ(x - 0.5)) / 1.0;
@@ -123,6 +141,7 @@ export function buildWater(): { mesh: THREE.Mesh; update(t: number): void } {
       const t = (k / (ACROSS - 1)) * 2 - 1;
       const z = zc + t * w;
       pos.push(x, -0.02, z);
+      rc.push(along, t * w);
       dep.push(Math.max(0, Math.min(1, (riverW(x) - Math.abs(z - zc)) / RIVER_D)));
       flo.push((1 / L) * speed, (dzdx / L) * speed);
     }
@@ -131,6 +150,7 @@ export function buildWater(): { mesh: THREE.Mesh; update(t: number): void } {
       for (let k = 0; k < ACROSS - 1; k++) idx.push(a + k, a + k + 1, b + k, a + k + 1, b + k + 1, b + k);
     }
     rows++;
+    along += L;
   }
 
   // ---- lago: anéis do centro até a margem irregular
@@ -146,6 +166,7 @@ export function buildWater(): { mesh: THREE.Mesh; update(t: number): void } {
       pos.push(LAKE.x + Math.cos(a) * r, -0.025, LAKE.z + Math.sin(a) * r);
       dep.push(Math.max(0, Math.min(1, (lakeR(a) - r) / RIVER_D)));
       flo.push(0, 0);
+      rc.push(0, 0);
     }
   }
   for (let ri = 0; ri < RINGS; ri++)
@@ -158,6 +179,7 @@ export function buildWater(): { mesh: THREE.Mesh; update(t: number): void } {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   geo.setAttribute("depth", new THREE.Float32BufferAttribute(dep, 1));
+  geo.setAttribute("rc", new THREE.Float32BufferAttribute(rc, 2));
   geo.setAttribute("flow", new THREE.Float32BufferAttribute(flo, 2));
   geo.setAttribute("normal", new THREE.Float32BufferAttribute(new Float32Array(pos.length).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
   geo.setIndex(idx);
@@ -166,12 +188,11 @@ export function buildWater(): { mesh: THREE.Mesh; update(t: number): void } {
   const mat = new THREE.ShaderMaterial({
     vertexShader: VERT,
     fragmentShader: FRAG,
-    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uTime: { value: 0 }, uShallowD: { value: SHALLOW / RIVER_D } }]),
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uTime: { value: 0 }, uShallowD: { value: SHALLOW / RIVER_D }, uSunDir: { value: new THREE.Vector3(16, 13, 7).normalize() } }]),
     transparent: true,
     fog: true,
     side: THREE.DoubleSide,
   });
-  mat.uniforms.uGrid = LOOK.uGrid; // compartilhado: muda junto com o estilo visual
   const mesh = new THREE.Mesh(geo, mat);
   mesh.renderOrder = 1;
   mesh.receiveShadow = false;

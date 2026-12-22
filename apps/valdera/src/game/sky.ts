@@ -55,6 +55,7 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
+const tmpC = new THREE.Color();
 export function buildSky(scene: THREE.Scene): { update(camPos: THREE.Vector3, t: number): void } {
   const mat = new THREE.ShaderMaterial({
     vertexShader: SKY_VERT,
@@ -75,56 +76,75 @@ export function buildSky(scene: THREE.Scene): { update(camPos: THREE.Vector3, t:
   dome.frustumCulled = false;
   scene.add(dome);
 
-  // ---- anel de montanhas em volta do vale (malha polar com altura por ruído)
+  // ---- serra em volta do vale: três cordilheiras de ruído em cristas (mata embaixo, rocha com
+  // veios, neve nas partes altas e planas), cada uma mais "lavada" pela distância que a anterior
   const r = rng(77);
-  const SEG = 160, RINGS = 9;
-  const R0 = MAP_HALF + 70, R1 = MAP_HALF + 330;
-  const peaks = Array.from({ length: 14 }, () => ({ a: r() * Math.PI * 2, h: 50 + r() * 70, w: 0.18 + r() * 0.25 }));
-  const height = (a: number, t: number) => {
-    let h = 18 + Math.sin(a * 5 + 1) * 8 + Math.sin(a * 13) * 5;
-    for (const p of peaks) {
-      let da = Math.abs(a - p.a);
-      da = Math.min(da, Math.PI * 2 - da);
-      h += p.h * Math.max(0, 1 - da / p.w) ** 1.6;
-    }
-    // sobe da beira do vale até a crista e desce um pouco depois
-    return h * Math.sin(Math.min(1, t * 1.25) * Math.PI * 0.5) * (1 - Math.max(0, t - 0.8) * 1.5);
+  const P = Array.from({ length: 256 }, () => r());
+  const vn = (x: number, y: number) => {
+    const i = Math.floor(x), j = Math.floor(y);
+    const h = (a: number, b: number) => P[(((a * 157) ^ (b * 311)) >>> 0) & 255];
+    const sm = (t: number) => t * t * (3 - 2 * t);
+    const u = sm(x - i), v = sm(y - j);
+    return (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - v) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * v;
   };
-  const pos: number[] = [], col: number[] = [], idx: number[] = [];
-  const cGrass = new THREE.Color("#3e6a34"), cRock = new THREE.Color("#6f6a66"), cSnow = new THREE.Color("#eef2f6"), cForest = new THREE.Color("#2a4a2c");
+  const ridge = (x: number, y: number) => {
+    let s = 0, a = 0.55, f = 1, w = 1;
+    for (let o = 0; o < 5; o++) {
+      const q = (1 - Math.abs(vn(x * f + o * 7, y * f - o * 3) * 2 - 1)) ** 2 * w;
+      w = Math.min(1, q * 1.6);
+      s += q * a;
+      a *= 0.5;
+      f *= 2.1;
+    }
+    return s;
+  };
+  const cForest = new THREE.Color("#35552f"), cForest2 = new THREE.Color("#4e7038"), cRock = new THREE.Color("#7a7880"), cRock2 = new THREE.Color("#4a4a5a"), cSnow = new THREE.Color("#f2f5fa");
   const c = new THREE.Color();
-  for (let i = 0; i <= RINGS; i++) {
-    const t = i / RINGS;
-    const rad = R0 + (R1 - R0) * t;
-    for (let s = 0; s < SEG; s++) {
-      const a = (s / SEG) * Math.PI * 2 + (r() - 0.5) * 0.01;
-      const h = height(a, t) + (r() - 0.5) * 6 * t;
-      pos.push(Math.cos(a) * rad, h - 0.5, Math.sin(a) * rad);
-      // cor por altura (mata embaixo, pedra, neve nos picos) e lavada pela distância
-      if (h > 70) c.copy(cSnow);
-      else if (h > 38) c.copy(cRock).lerp(cSnow, Math.max(0, (h - 58) / 12));
-      else if (h > 14) c.copy(cForest).lerp(cRock, (h - 14) / 24);
-      else c.copy(cGrass).lerp(cForest, h / 14);
-      c.multiplyScalar(0.9 + r() * 0.16).lerp(HAZE, 0.35 + t * 0.4);
-      col.push(c.r, c.g, c.b);
-    }
-  }
-  for (let i = 0; i < RINGS; i++)
-    for (let s = 0; s < SEG; s++) {
-      const a = i * SEG + s, b = i * SEG + ((s + 1) % SEG), cc = a + SEG, d = b + SEG;
-      idx.push(a, cc, b, b, cc, d);
-    }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-  geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
-  geo.setIndex(idx);
-  const flat = geo.toNonIndexed(); // faces chapadas (low-poly)
-  flat.computeVertexNormals();
   const mm = animeMaterial({ vertexColors: true });
   mm.fog = false;
-  const mountains = new THREE.Mesh(flat, mm);
-  mountains.frustumCulled = false;
-  scene.add(mountains);
+  const SEG = 220, RINGS = 20;
+  for (const [R0, R1, H, haze, off] of [[MAP_HALF + 60, MAP_HALF + 190, 46, 0.3, 0], [MAP_HALF + 150, MAP_HALF + 310, 112, 0.5, 40]] as const) {
+    const pos: number[] = [], col: number[] = [], idx: number[] = [], hs: number[] = [];
+    const hAt = (x: number, z: number, t: number) => {
+      const big = vn(x * 0.0085 + off, z * 0.0085 - off);
+      const env = Math.sin(Math.min(1, t * 1.3) * Math.PI * 0.5) * (1 - Math.max(0, t - 0.75) * 2.2);
+      return H * env * (0.22 + ridge(x * 0.0125 + off, z * 0.0125) * 1.15) * (0.45 + big * 0.95);
+    };
+    for (let i = 0; i <= RINGS; i++) {
+      const t = i / RINGS, rad = R0 + (R1 - R0) * t;
+      for (let k = 0; k < SEG; k++) {
+        const a = ((k + (i % 2) * 0.5) / SEG) * Math.PI * 2;
+        const x = Math.cos(a) * rad, z = Math.sin(a) * rad, h = hAt(x, z, t);
+        pos.push(x, h - 1, z);
+        hs.push(h);
+      }
+    }
+    for (let i = 0; i < RINGS; i++)
+      for (let k = 0; k < SEG; k++) {
+        const a = i * SEG + k, b = i * SEG + ((k + 1) % SEG), d = a + SEG, e = b + SEG;
+        idx.push(a, b, d, b, e, d);
+      }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    geo.setIndex(idx);
+    geo.computeVertexNormals();
+    const nn = geo.attributes.normal;
+    for (let i = 0; i < hs.length; i++) {
+      const h = hs[i], x = pos[i * 3], z = pos[i * 3 + 2], steep = 1 - nn.getY(i);
+      const v = vn(x * 0.06, z * 0.06);
+      c.copy(cForest).lerp(cForest2, v);
+      const rock = Math.max(0, Math.min(1, (h - 20 - v * 14) / 16 + (steep - 0.35) * 1.8));
+      c.lerp(tmpC.copy(cRock).lerp(cRock2, vn(x * 0.11, h * 0.16)), rock);
+      const snow = Math.max(0, Math.min(1, (h - 44 - v * 22) / 16 - Math.max(0, steep - 0.5) * 1.6));
+      c.lerp(cSnow, snow);
+      c.lerp(HAZE, Math.min(0.96, haze + 0.1 - Math.min(0.2, h * 0.0022) + 0.6 * Math.exp(-Math.max(0, h) / 10)));
+      col.push(c.r, c.g, c.b);
+    }
+    geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+    const m = new THREE.Mesh(geo, mm);
+    m.frustumCulled = false;
+    scene.add(m);
+  }
 
   return {
     update(camPos, t) {

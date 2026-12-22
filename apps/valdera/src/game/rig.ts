@@ -823,7 +823,7 @@ export class Rig {
       this.boneList.push(b);
     }
     this.material =
-      opts.material ?? animeMaterial();
+      opts.material ?? animeMaterial({ char: true });
     this.mesh = new THREE.SkinnedMesh(bodyGeometry(opts.parts), this.material);
     this.mesh.add(this.bones.root);
     this.mesh.updateMatrixWorld(true);
@@ -832,7 +832,7 @@ export class Rig {
     this.mesh.castShadow = true;
     this.group.add(this.mesh);
     this.weaponMaterial =
-      opts.weaponMaterial ?? animeMaterial();
+      opts.weaponMaterial ?? animeMaterial({ char: true });
     if (opts.weapon) this.setWeapon(opts.weapon);
     if (opts.face) this.face = new Face(this.bones.head);
   }

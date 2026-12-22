@@ -3,10 +3,12 @@ import { LOOK, setSmoothLook } from "./materials";
 import { HAZE, buildSky } from "./sky";
 import { terrainH } from "../sim/terrain";
 import { Ambient } from "./ambient";
+import { Critters } from "./critters";
+import { Npcs } from "./npcs";
 import { PixelRenderer } from "./render";
 import { PLAYER_START, SPAWN_ZONES, WORLD_HALF, buildWorld, type Torch, type WorldBuild } from "./world";
 import type { ObstacleGrid } from "../sim/collision";
-import { BRIDGE, LAKE, PIER, areaAt, pushFromDeepWater, waterAt } from "../sim/data/vale";
+import { BRIDGE, LAKE, PIER, WALL_Z, areaAt, pushFromDeepWater, waterAt } from "../sim/data/vale";
 import { VFX, WAVE_SPEED } from "./vfx";
 import { Overlay } from "./overlay";
 import { Input, type Action } from "./input";
@@ -134,6 +136,8 @@ export class Game implements GameCtx {
   private camDistTarget = CAM_DIST.def;
   private sky: { update(camPos: THREE.Vector3, t: number): void };
   private ambient: Ambient;
+  private critters: Critters;
+  private npcs: Npcs;
   private torches: Torch[];
   private grid: ObstacleGrid;
   private world: WorldBuild;
@@ -192,7 +196,7 @@ export class Game implements GameCtx {
     this.scene.background = HAZE.clone();
     this.scene.fog = new THREE.Fog(HAZE.clone(), 70, 240);
     // sol quente e forte + céu frio e fraco: a sombra fica de verdade mais escura e azulada
-    this.hemi = new THREE.HemisphereLight("#d8e4ff", "#5a4630", 1.3);
+    this.hemi = new THREE.HemisphereLight("#d8e4ff", "#7a6648", 1.55);
     this.scene.add(this.hemi);
     this.sun = new THREE.DirectionalLight("#ffeac8", 2.15);
     this.sun.castShadow = true;
@@ -216,7 +220,9 @@ export class Game implements GameCtx {
     this.minimap = w.minimap;
     this.spinners = w.spinners;
     this.vfx = new VFX(this.scene);
-    this.ambient = new Ambient(this.scene, this.vfx);
+    this.ambient = new Ambient(this.scene, w.mist);
+    this.critters = new Critters(this.scene, (x, z, r) => this.grid.free(x, z, r));
+    this.npcs = new Npcs(this.scene, this.overlay);
     this.projectiles = new Projectiles(this.scene);
     this.player = new Player(this.scene);
     // anel de seleção sob o alvo (estilo MMO)
@@ -243,6 +249,12 @@ export class Game implements GameCtx {
     this.ro = new ResizeObserver(() => this.resize());
     this.ro.observe(container);
     this.resize();
+    try {
+      const q = Number(localStorage.getItem("valdera-quality"));
+      if (q > 0 && q <= 3) this.setQuality(Math.floor(q) - 1); // tenta um degrau acima do que ficou
+    } catch {
+      /* idem */
+    }
     this.say(`Bem-vindo a Valdera, ${this.ch.d.name}. Os lobos rondam a orla da floresta a oeste.`, "#ffd47f");
 
     (window as unknown as { __valdera: Game }).__valdera = this;
@@ -754,6 +766,7 @@ export class Game implements GameCtx {
 
   // ------------------------------------------------------------------ loop
   private frame(t: number) {
+    this.watchFps((t - this.last) / 1000);
     const realDt = Math.min(0.05, (t - this.last) / 1000);
     this.last = t;
     let dt = realDt;
@@ -859,18 +872,48 @@ export class Game implements GameCtx {
     this.render(realDt);
   }
 
+  // qualidade automática: se o jogo passa uns segundos abaixo de ~35 quadros/s, desce um degrau
+  // (menos grama, menor alcance, menos resolução). Lembra o degrau pra próxima vez.
+  private quality = 0;
+  private slowAcc = 0;
+  private setQuality(q: number) {
+    this.quality = q;
+    const [grass, draw, px, shadow] = [[1, 1, 1000, 2048], [0.6, 0.8, 860, 1024], [0.35, 0.62, 680, 1024], [0.12, 0.45, 520, 512]][q];
+    this.world.setQuality(grass, draw);
+    this.pr.artPx = px;
+    if (this.sun.shadow.mapSize.x !== shadow) {
+      this.sun.shadow.mapSize.set(shadow, shadow);
+      this.sun.shadow.map?.dispose();
+      this.sun.shadow.map = null;
+    }
+    this.resize();
+    try {
+      localStorage.setItem("valdera-quality", String(q));
+    } catch {
+      /* sem armazenamento: começa sempre no máximo */
+    }
+  }
+  private watchFps(rawDt: number) {
+    if (this.realTime < 5 || rawDt > 0.4 || document.hidden) return; // carregando ou aba parada
+    this.slowAcc = Math.max(0, this.slowAcc + (rawDt > 1 / 35 ? rawDt : -rawDt * 1.5));
+    if (this.slowAcc > 4 && this.quality < 3) {
+      this.slowAcc = 0;
+      this.setQuality(this.quality + 1);
+    }
+  }
+
   private render(realDt: number) {
     this.vfx.update(realDt);
     this.vfx.trail.update(this.now);
     for (const tc of this.torches) {
       const f = 0.75 + 0.25 * Math.sin(this.now * 13 + tc.seed) * Math.sin(this.now * 7.3 + tc.seed * 2);
-      tc.light.intensity = 8 * f;
+      tc.light.intensity = tc.power * f;
       tc.flame.scale.set(1, 1.2 + f * 0.7, 1);
       tc.flame.rotation.y += realDt * 3;
     }
     for (const sp of this.spinners) sp.obj.rotation.z -= realDt * sp.speed;
     // o chão é pintado em volta de um ponto à frente da câmera (onde o jogador está olhando)
-    this.world.update(realDt, this.camTarget.clone().addScaledVector(this.camFwd, Math.min(36, this.camDist * 2.5)), this.camera.position);
+    this.world.update(realDt, this.camTarget.clone().addScaledVector(this.camFwd, Math.min(36, this.camDist * 2.5)), this.camera.position, this.player.pos);
     {
       const tg = this.target && this.targetT > 0 && this.target.alive ? this.target : null;
       this.targetRing.visible = !!tg;
@@ -908,7 +951,10 @@ export class Game implements GameCtx {
     const s = this.shakeAmt * this.shakeAmt * 0.6;
     const look = this.camTarget.clone();
     if (s > 0) look.add(new THREE.Vector3((Math.random() - 0.5) * s, (Math.random() - 0.5) * s, (Math.random() - 0.5) * s));
-    const cpos = look.clone().addScaledVector(CAM_DIR, this.camDist);
+    // não atravessa a muralha de Tresvias: encurta a distância quando ela está atrás da câmera
+    const wallGap = WALL_Z - 1.9 - look.z;
+    const reach = CAM_DIR.z > 1e-3 ? Math.min(this.camDist, Math.max(1.2, wallGap / CAM_DIR.z)) : this.camDist;
+    const cpos = look.clone().addScaledVector(CAM_DIR, reach);
     const groundAtCam = terrainH(cpos.x, cpos.z);
     if (cpos.y < groundAtCam + 0.6) cpos.y = groundAtCam + 0.6; // não entra no chão (nem no morro)
     this.camera.position.copy(cpos);
@@ -917,7 +963,10 @@ export class Game implements GameCtx {
     this.pr.offset = new THREE.Vector2();
     this.sky.update(this.camera.position, this.realTime);
     LOOK.uTime.value = this.realTime;
+    LOOK.uCamD.value = this.camDist;
     this.ambient.update(realDt, this.realTime, this.player.pos);
+    this.critters.update(realDt, this.player.pos);
+    this.npcs.update(realDt, this.player.pos);
     // o sol (e a sombra) acompanham o jogador
     const st = new THREE.Vector3(Math.round(this.camTarget.x), terrainH(this.camTarget.x, this.camTarget.z), Math.round(this.camTarget.z));
     this.sun.position.copy(st).add(SUN_OFFSET);

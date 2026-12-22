@@ -259,7 +259,8 @@ export class PixelRenderer {
     this.renderer.setSize(cssW, cssH, false);
     const dw = Math.round(cssW * dpr);
     const dh = Math.round(cssH * dpr);
-    this.scale = Math.max(1, Math.round(Math.min(dw, dh) / this.artPx));
+    const k = Math.min(dw, dh) / this.artPx;
+    this.scale = Math.max(1, this.smoothUp ? k : Math.round(k)); // liso: qualquer fração serve
     this.lowW = Math.ceil(dw / this.scale) + 1;
     this.lowH = Math.ceil(dh / this.scale) + 1;
     this.colorRT.setSize(this.lowW, this.lowH);

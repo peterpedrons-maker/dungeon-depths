@@ -26,6 +26,7 @@ export const LOOK = {
   uSoft: { value: 0 },
   uGrid: { value: 16 }, // grade de "pixel" da água (0 = sem grade)
   uTime: { value: 0 }, // relógio do vento e das sombras de nuvem
+  uCamD: { value: 8.5 }, // distância da câmera ao personagem (copa no meio do caminho some)
 };
 // texturas pintadas pixel a pixel (chão, pedra, madeira…) que trocam de filtro com o estilo
 export const PIXEL_TEXTURES = new Set<THREE.Texture>();
@@ -134,11 +135,22 @@ vec3 ph(vec2 uv, float i) { return texture(tPhoto, vec3(uv, i)).rgb * 2.0; }
 const SWAY_GLSL = /* glsl */ `
 {
   #ifdef USE_INSTANCING
+    vWY = (instanceMatrix * vec4(position, 1.0)).y;
     vec2 swP = instanceMatrix[3].xz;
   #else
+    vWY = (modelMatrix * vec4(position, 1.0)).y;
     vec2 swP = modelMatrix[3].xz;
   #endif
-  float swK = (abs(tex - 11.0) < 0.5 || abs(tex - 4.0) < 0.5) ? 1.0 : uSwayAll;
+  // cartões de folha: o próprio "tex" é o peso do balanço (0 = preso, 1 = solto)
+  #ifdef LEAF
+    float swK = tex;
+    if (swK > 0.0) {
+      float fl = sin(uTime * 5.3 + position.x * 7.0 + swP.x) * sin(uTime * 3.7 + position.z * 6.0 + swP.y);
+      transformed += normal * fl * 0.012 * swK;
+    }
+  #else
+    float swK = (abs(tex - 11.0) < 0.5 || abs(tex - 4.0) < 0.5) ? 1.0 : uSwayAll;
+  #endif
   if (swK > 0.0 && position.y > 0.05) {
     float y = position.y;
     float a = 0.075 * y / (1.0 + y * 0.6) * swK;
@@ -149,7 +161,7 @@ const SWAY_GLSL = /* glsl */ `
 }
 `;
 
-export function animeMaterial(opts: { vertexColors?: boolean; color?: string; ground?: boolean; detail?: number; sway?: boolean } = {}): THREE.MeshToonMaterial {
+export function animeMaterial(opts: { vertexColors?: boolean; color?: string; ground?: boolean; detail?: number; sway?: boolean; leaf?: boolean; char?: boolean } = {}): THREE.MeshToonMaterial {
   const m = new THREE.MeshToonMaterial({
     vertexColors: opts.vertexColors ?? true,
     color: opts.color ?? "#ffffff",
@@ -157,6 +169,8 @@ export function animeMaterial(opts: { vertexColors?: boolean; color?: string; gr
     emissive: new THREE.Color(0, 0, 0),
     side: THREE.DoubleSide,
   });
+  if (opts.char) m.defines = { ...m.defines, CHAR: "" };
+  if (opts.leaf) m.defines = { ...m.defines, LEAF: "" };
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uSoft = LOOK.uSoft;
     if (!DETAIL_UNIFORMS.tDetail.value) DETAIL_UNIFORMS.tDetail.value = detailTexture();
@@ -165,7 +179,7 @@ export function animeMaterial(opts: { vertexColors?: boolean; color?: string; gr
     sh.uniforms.uTime = LOOK.uTime;
     sh.uniforms.uSwayAll = { value: opts.sway ? 1 : 0 };
     sh.vertexShader =
-      "attribute float tex;\nuniform float uTime;\nuniform float uSwayAll;\nvarying float vTex;\nvarying vec3 vLP;\nvarying vec3 vLN;\nvarying vec2 vWXZ;\n" +
+      "attribute float tex;\nuniform float uTime;\nuniform float uSwayAll;\nvarying float vTex;\nvarying vec3 vLP;\nvarying vec3 vLN;\nvarying vec2 vWXZ;\nvarying float vWY;\n" +
       sh.vertexShader.replace(
         "#include <begin_vertex>",
         "#include <begin_vertex>\n\tvTex = tex;\n\tvLP = position;\n\tvLN = normal;\n\tvWXZ = (modelMatrix * vec4(position, 1.0)).xz;\n" + SWAY_GLSL,
@@ -176,7 +190,8 @@ export function animeMaterial(opts: { vertexColors?: boolean; color?: string; gr
         "#include <beginnormal_vertex>",
         "#include <beginnormal_vertex>\n\tobjectNormal = terrainNormal((modelMatrix * vec4(position, 1.0)).xz);",
       );
-    sh.fragmentShader = "uniform float uTime;\nvarying vec2 vWXZ;\n" + DETAIL_GLSL + sh.fragmentShader.replace(
+    sh.uniforms.uCamD = LOOK.uCamD;
+    sh.fragmentShader = "uniform float uTime;\nuniform float uCamD;\nvarying float vWY;\nvarying vec2 vWXZ;\n" + DETAIL_GLSL + sh.fragmentShader.replace(
       "#include <color_fragment>",
       opts.ground
         ? /* glsl */ `#include <color_fragment>
@@ -213,9 +228,31 @@ export function animeMaterial(opts: { vertexColors?: boolean; color?: string; gr
         : opts.detail
           ? /* glsl */ `#include <color_fragment>
         diffuseColor.rgb *= triDetail(${opts.detail}.0);`
-          : /* glsl */ `#include <color_fragment>
+          : opts.leaf
+            ? "#include <color_fragment>"
+            : /* glsl */ `#include <color_fragment>
         if (vTex > 0.5) diffuseColor.rgb *= triDetail(vTex);`,
     );
+    // folha: a normal é a da copa (não vira no verso do cartão), a borda recortada não some de
+    // longe (alpha compensado pelo mipmap) e a luz atravessa quando se olha contra o sol
+    if (opts.leaf)
+      sh.fragmentShader = sh.fragmentShader
+        .replace("#include <map_fragment>", /* glsl */ `#include <map_fragment>
+        {
+          vec2 tp = vMapUv * 2048.0;
+          float lod = max(0.0, 0.5 * log2(max(dot(dFdx(tp), dFdx(tp)), dot(dFdy(tp), dFdy(tp)))));
+          diffuseColor.a = min(1.0, diffuseColor.a * (1.0 + lod * 0.28));
+          #ifndef GRASS
+            // copa entre a câmera e o personagem fica rala, pra não tapar a visão
+            vec2 sc = vViewPosition.xy / max(vViewPosition.z, 0.1);
+            float hide = (1.0 - smoothstep(0.3, 0.62, length(sc * vec2(0.8, 1.0)))) * (1.0 - smoothstep(uCamD * 0.72, uCamD * 0.95, vViewPosition.z));
+            hide *= smoothstep(1.7, 2.8, vWY); // só o que está no alto (trigo e arbusto continuam)
+            hide = max(hide, 1.0 - smoothstep(1.0, 3.4, vViewPosition.z));
+            float ign = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+            if (hide * 0.9 > ign) discard;
+          #endif
+        }`)
+        .replace("#include <normal_fragment_begin>", "#include <normal_fragment_begin>\n\tnormal = normalize(vNormal);\n\tnonPerturbedNormal = normal;");
     // brilho especular só onde o modelo marcou metal (atributo "shine"; 0 no resto)
     sh.vertexShader = "attribute float shine;\nvarying float vShine;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n\tvShine = shine;");
     sh.fragmentShader = "uniform float uSoft;\nvarying float vShine;\n" + sh.fragmentShader;
@@ -236,6 +273,15 @@ export function animeMaterial(opts: { vertexColors?: boolean; color?: string; gr
         outgoingLight *= mix(vec3(0.76, 0.72, 1.0), vec3(1.05, 1.0, 0.95), lit);
         float rimMask = mix(smoothstep(0.62, 0.68, rim), smoothstep(0.5, 0.85, rim) * 0.45, uSoft) * smoothstep(-0.15, 0.25, ndl);
         outgoingLight += diffuseColor.rgb * vec3(1.0, 0.95, 0.85) * rimMask * 0.55;
+        #ifdef CHAR
+          // personagem e bicho sempre legíveis: luz de preenchimento na sombra
+          outgoingLight += diffuseColor.rgb * vec3(0.34, 0.33, 0.36) * (1.0 - lit * 0.6);
+        #endif
+        #ifdef LEAF
+          outgoingLight += diffuseColor.rgb * vec3(0.16, 0.2, 0.12) * (1.0 - lit);
+          float back = pow(max(dot(-normalize(vViewPosition), ld), 0.0), 3.0);
+          outgoingLight += diffuseColor.rgb * vec3(1.0, 0.95, 0.55) * back * 0.55;
+        #endif
         if (vShine > 0.01) {
           vec3 hv = normalize(ld + normalize(vViewPosition));
           float sp = pow(max(dot(nv, hv), 0.0), 18.0);
@@ -247,6 +293,6 @@ export function animeMaterial(opts: { vertexColors?: boolean; color?: string; gr
       #include <opaque_fragment>`,
     );
   };
-  m.customProgramCacheKey = () => (opts.ground ? "anime-v7-ground" : opts.detail ? `anime-v7-d${opts.detail}` : `anime-v7${opts.sway ? "-sw" : ""}`);
+  m.customProgramCacheKey = () => (opts.ground ? "anime-v8-ground" : opts.leaf ? "anime-v8-leaf" : opts.char ? "anime-v8-char" : opts.detail ? `anime-v8-d${opts.detail}` : `anime-v8${opts.sway ? "-sw" : ""}`);
   return m;
 }

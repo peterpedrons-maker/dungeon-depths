@@ -376,7 +376,7 @@ export class MonsterView {
     const d = (this.def = g.def);
     const [lo, hi] = sim.tpl.levels;
     this.size = 0.92 + ((sim.level - lo) / Math.max(1, hi - lo)) * 0.18;
-    this.mat = animeMaterial({ vertexColors: true });
+    this.mat = animeMaterial({ vertexColors: true, char: true });
     // esqueleto: os mesmos pivôs de antes, agora como ossos de uma malha só
     this.root.position.set(0, d.hipY, d.hipZ);
     this.body.position.set(0, -d.hipY, -d.hipZ);

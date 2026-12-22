@@ -283,41 +283,6 @@ export function detailTexture(): THREE.DataArrayTexture {
   return tex;
 }
 
-// Textura das folhas recortadas das copas (RGBA, fundo transparente): um cacho de folhinhas
-// mais denso no meio, com borda irregular — usada nos "cartões" de folha das árvores.
-let leafTex: THREE.CanvasTexture | null = null;
-export function leafTexture(): THREE.CanvasTexture {
-  if (leafTex) return leafTex;
-  const cv = document.createElement("canvas");
-  cv.width = cv.height = S;
-  const ctx = cv.getContext("2d")!;
-  const r = rng(4242);
-  for (let i = 0; i < 520; i++) {
-    const a = r() * Math.PI * 2;
-    const d = Math.sqrt(r()) * 0.46 * S;
-    const x = S / 2 + Math.cos(a) * d, y = S / 2 + Math.sin(a) * d * 0.9;
-    const l = 7 + r() * 9, rot = r() * Math.PI;
-    const v = Math.round(140 + r() * 115 - (d / (0.46 * S)) * 50);
-    ctx.fillStyle = `rgb(${v},${v},${v})`;
-    ctx.strokeStyle = `rgba(30,30,30,0.6)`;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.ellipse(x, y, l, l * 0.48, rot, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    // nervura
-    ctx.strokeStyle = `rgba(255,255,255,0.25)`;
-    ctx.beginPath();
-    ctx.moveTo(x - Math.cos(rot) * l * 0.8, y - Math.sin(rot) * l * 0.8);
-    ctx.lineTo(x + Math.cos(rot) * l * 0.8, y + Math.sin(rot) * l * 0.8);
-    ctx.stroke();
-  }
-  leafTex = new THREE.CanvasTexture(cv);
-  leafTex.colorSpace = THREE.SRGBColorSpace;
-  leafTex.anisotropy = 4;
-  return leafTex;
-}
-
 // Muralha de pedra em fiadas (512 px, sem emenda): blocos de tamanhos variados, argamassa
 // escura, cada pedra com degradê (luz em cima), lascas e musgo na junta de baixo.
 let blockTex: THREE.CanvasTexture | null = null;

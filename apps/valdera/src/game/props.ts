@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import { PIXEL_TEXTURES, applyTexFilter } from "./materials";
 import { DETAIL } from "./detail";
 import { terrainH } from "../sim/terrain";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -109,252 +108,6 @@ const ico = (r: number, d = 1) => new THREE.IcosahedronGeometry(r, d);
 const cyl = (rt: number, rb: number, h: number, seg = 6) => new THREE.CylinderGeometry(rt, rb, h, seg, 1);
 
 // ------------------------------------------------------------------ árvores
-// Galho entre dois pontos (cilindro afinando de r0 pra r1)
-function limb(a: V3, b: V3, r0: number, r1: number, color: string, seed: number, top?: string) {
-  const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
-  const len = d.length();
-  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
-  const e = new THREE.Euler().setFromQuaternion(q);
-  return piece(cyl(r1, r0, len, 5), color, { p: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], r: [e.x, e.y, e.z], top, jitter: r0 * 0.15, seed, tex: DETAIL.bark });
-}
-
-// Cartão de folha: um quadrado com a textura de folhas recortadas (alpha test), virado pra um
-// lado qualquer dentro da copa. A normal aponta pra fora do centro do cacho (luz de copa redonda).
-function leafCard(cards: THREE.BufferGeometry[], at: V3, center: V3, size: number, r: () => number, dark: THREE.Color, light: THREE.Color, rad: number) {
-  const g = new THREE.PlaneGeometry(size, size);
-  g.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler((r() - 0.5) * 2.4, r() * Math.PI * 2, (r() - 0.5) * 1.2)));
-  g.translate(at[0], at[1], at[2]);
-  const pos = g.attributes.position as THREE.BufferAttribute;
-  const nrm = g.attributes.normal as THREE.BufferAttribute;
-  const col = new Float32Array(pos.count * 3);
-  const c = new THREE.Color(), v = new THREE.Vector3();
-  for (let i = 0; i < pos.count; i++) {
-    v.set(pos.getX(i) - center[0], (pos.getY(i) - center[1]) * 1.2 + rad * 0.25, pos.getZ(i) - center[2]).normalize();
-    nrm.setXYZ(i, v.x, v.y, v.z);
-    const t = Math.max(0, Math.min(1, (pos.getY(i) - center[1]) / rad * 0.6 + 0.55));
-    c.copy(dark).lerp(light, t).multiplyScalar(0.92 + r() * 0.16);
-    col.set([c.r, c.g, c.b], i * 3);
-  }
-  g.setAttribute("color", new THREE.BufferAttribute(col, 3));
-  g.setAttribute("tex", new THREE.BufferAttribute(new Float32Array(pos.count), 1));
-  cards.push(g);
-}
-
-// Cacho de folhas: um miolo e uns montinhos em volta, pra silhueta ficar recortada (e não uma bola).
-// Com `cards`, o miolo fica menor e escuro e a copa vira cartões de folhas recortadas por cima.
-function leafCluster(parts: THREE.BufferGeometry[], c: V3, rad: number, dark: string, light: string, seed: number, cards?: THREE.BufferGeometry[]) {
-  const r = rng(seed);
-  if (cards) {
-    parts.push(piece(ico(rad * 0.72, 1), dark, { p: c, s: [1, 0.78, 1], top: light, jitter: rad * 0.2, seed, vary: 0.14, tex: DETAIL.foliage }));
-    const dk = new THREE.Color(dark), lt = new THREE.Color(light);
-    const n = 9 + Math.floor(r() * 4);
-    for (let i = 0; i < n; i++) {
-      const a = r() * Math.PI * 2, el = (r() - 0.35) * 1.6;
-      const d = rad * (0.45 + r() * 0.35);
-      leafCard(cards, [c[0] + Math.cos(a) * Math.cos(el) * d, c[1] + Math.sin(el) * d * 0.8, c[2] + Math.sin(a) * Math.cos(el) * d], c, rad * (1.25 + r() * 0.45), r, dk, lt, rad);
-    }
-    return;
-  }
-  parts.push(piece(ico(rad, 1), dark, { p: c, s: [1, 0.8, 1], top: light, jitter: rad * 0.28, seed, vary: 0.14 }));
-  const n = 3 + Math.floor(r() * 3);
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * 6.28 + r() * 0.8;
-    const rr = rad * (0.75 + r() * 0.3);
-    const y = (r() - 0.25) * rad * 0.7;
-    const s = rad * (0.42 + r() * 0.2);
-    parts.push(piece(ico(s, 0), dark, { p: [c[0] + Math.cos(a) * rr, c[1] + y, c[2] + Math.sin(a) * rr], top: light, jitter: s * 0.3, seed: seed * 3 + i, vary: 0.16 }));
-  }
-}
-
-export interface TreeGeo {
-  wood: THREE.BufferGeometry; // tronco, galhos e miolo da copa
-  leaves: THREE.BufferGeometry | null; // cartões de folha recortada
-}
-
-export function oakGeo(seed: number): TreeGeo {
-  const r = rng(seed);
-  const cards: THREE.BufferGeometry[] = [];
-  const bark = "#5a3e28", barkT = "#7a5838";
-  const H = 1.5 + r() * 0.3;
-  const parts = [
-    piece(cyl(0.16, 0.26, H, 7), bark, { p: [0, H / 2, 0], top: barkT, jitter: 0.05, seed, tex: DETAIL.bark }),
-  ];
-  // raízes saindo do chão
-  for (let i = 0; i < 4; i++) {
-    const a = (i / 4) * 6.28 + r();
-    parts.push(limb([0, 0.28, 0], [Math.cos(a) * 0.5, -0.02, Math.sin(a) * 0.5], 0.11, 0.04, bark, seed + 20 + i));
-  }
-  // galhos principais, cada um com um cacho na ponta (com vãos entre eles, mostrando o tronco)
-  const nb = 4 + Math.floor(r() * 2);
-  // paleta da copa pela centena da semente: verdes, verde-amarelado, dourado, laranja e
-  // vermelho de outono — é a mistura de cores que dá vida (como nos MMOs da época)
-  const PALS: [string, string][] = [
-    ["#2f5a28", "#7cb24a"],
-    ["#4e6a22", "#b8cc4e"],
-    ["#8a6418", "#eec04a"],
-    ["#8e4418", "#ee8e34"],
-    ["#2c5530", "#6ea848"],
-    ["#7e2c1c", "#dc5e3a"],
-  ];
-  const [dark, light] = PALS[Math.floor(seed / 100) % PALS.length];
-  for (let i = 0; i < nb; i++) {
-    const a = (i / nb) * 6.28 + r() * 0.7;
-    const out = 0.85 + r() * 0.5, up = H + 0.5 + r() * 0.6;
-    const y0 = H - 0.3 + r() * 0.3;
-    const end: V3 = [Math.cos(a) * out, up, Math.sin(a) * out];
-    parts.push(limb([0, y0, 0], end, 0.11, 0.05, bark, seed + 40 + i, barkT));
-    // galhinho lateral
-    const mid: V3 = [end[0] * 0.6, (y0 + up) / 2, end[2] * 0.6];
-    parts.push(limb(mid, [mid[0] + Math.cos(a + 1.2) * 0.4, mid[1] + 0.35, mid[2] + Math.sin(a + 1.2) * 0.4], 0.04, 0.02, bark, seed + 60 + i));
-    leafCluster(parts, [end[0], end[1] + 0.2, end[2]], 0.58 + r() * 0.16, dark, light, seed * 31 + i, cards);
-  }
-  // copa de cima
-  leafCluster(parts, [(r() - 0.5) * 0.2, H + 1.45 + r() * 0.2, (r() - 0.5) * 0.2], 0.72, dark, light, seed * 31 + 9, cards);
-  return { wood: merge(parts), leaves: merge(cards) };
-}
-
-export function pineGeo(seed: number): TreeGeo {
-  const r = rng(seed);
-  const parts = [piece(cyl(0.07, 0.18, 3.6, 6), "#4e3422", { p: [0, 1.8, 0], top: "#634430", seed, tex: DETAIL.bark })];
-  // camadas de galhos caídos: cone baixo e largo com a borda serrilhada e caída, deixando o tronco
-  // aparecer entre uma camada e outra
-  const tiers = 5;
-  for (let i = 0; i < tiers; i++) {
-    const t = i / (tiers - 1);
-    const rad = 1.35 - t * 0.95 + r() * 0.1;
-    const h = 0.95 - t * 0.35;
-    const y = 0.75 + i * 0.6;
-    const cone = new THREE.ConeGeometry(rad, h, 9, 2);
-    // borda: pontas alternadas pra fora e pra baixo (ramos)
-    const ps = cone.attributes.position as THREE.BufferAttribute;
-    for (let v = 0; v < ps.count; v++) {
-      const x = ps.getX(v), z = ps.getZ(v), yy = ps.getY(v);
-      if (yy < -h / 2 + 0.01) {
-        const ang = Math.atan2(z, x);
-        const spike = Math.cos(ang * 9) > 0 ? 1.12 : 0.86;
-        ps.setXYZ(v, x * spike, yy - (spike > 1 ? 0.12 : 0), z * spike);
-      }
-    }
-    parts.push(piece(cone, "#1c4432", { p: [(r() - 0.5) * 0.06, y + h / 2, (r() - 0.5) * 0.06], r: [0, r() * 6.28, 0], top: "#4f8f58", jitter: 0.07, seed: seed * 13 + i, vary: 0.14 }));
-  }
-  parts.push(piece(new THREE.ConeGeometry(0.22, 0.6, 6), "#2e6a48", { p: [0, 4.05, 0], top: "#5a9a60", seed }));
-  return { wood: merge(parts), leaves: null };
-}
-
-export function birchGeo(seed: number): TreeGeo {
-  const r = rng(seed);
-  const cards: THREE.BufferGeometry[] = [];
-  const bark = "#d8d2c4";
-  const parts = [piece(cyl(0.07, 0.13, 2.9, 6), bark, { p: [0, 1.45, 0], top: "#ece8dc", jitter: 0.03, seed, tex: DETAIL.bark })];
-  for (let i = 0; i < 7; i++) {
-    const y = 0.25 + i * 0.36 + r() * 0.1;
-    parts.push(piece(new THREE.BoxGeometry(0.12, 0.035, 0.05), "#3a3430", { p: [Math.cos(i * 2.1) * 0.09, y, Math.sin(i * 2.1) * 0.09], r: [0, i * 2.1, 0], seed: seed + i }));
-  }
-  const [dark, light] = Math.floor(seed / 100) === 2 ? ["#8a7a20", "#f0d860"] : ["#4e8a34", "#c4e070"];
-  for (let i = 0; i < 4; i++) {
-    const a = (i / 4) * 6.28 + r();
-    const y0 = 1.5 + i * 0.3;
-    const end: V3 = [Math.cos(a) * (0.55 + r() * 0.25), y0 + 0.7, Math.sin(a) * (0.55 + r() * 0.25)];
-    parts.push(limb([0, y0, 0], end, 0.05, 0.025, bark, seed + 30 + i));
-    leafCluster(parts, end, 0.4 + r() * 0.1, dark, light, seed * 17 + i, cards);
-  }
-  leafCluster(parts, [0, 3.2, 0], 0.45, dark, light, seed * 17 + 8, cards);
-  return { wood: merge(parts), leaves: merge(cards) };
-}
-
-export function bushGeo(seed: number): THREE.BufferGeometry {
-  const r = rng(seed);
-  const parts: THREE.BufferGeometry[] = [];
-  leafCluster(parts, [0, 0.34, 0], 0.42, "#356a2c", "#7cb84c", seed * 5);
-  leafCluster(parts, [0.42, 0.24, 0.12], 0.28, "#356a2c", "#7cb84c", seed * 5 + 1);
-  const fl = ["#f2f0f0", "#f6c8e0", "#ffd85a"][seed % 3];
-  for (let i = 0; i < 7; i++) {
-    const a = r() * 6.28;
-    const rr = 0.3 + r() * 0.25;
-    parts.push(piece(ico(0.055, 0), fl, { p: [Math.cos(a) * rr, 0.42 + r() * 0.25, Math.sin(a) * rr], seed: i }));
-  }
-  return merge(parts);
-}
-
-// arbusto de frutinhas (vermelhas ou azuis)
-export function berryBushGeo(seed: number): THREE.BufferGeometry {
-  const r = rng(seed);
-  const parts: THREE.BufferGeometry[] = [];
-  leafCluster(parts, [0, 0.36, 0], 0.46, "#2c5a30", "#5e9a44", seed * 7);
-  const c = seed % 2 ? "#c8283a" : "#4a4ab8";
-  for (let i = 0; i < 12; i++) {
-    const a = r() * 6.28, rr = 0.32 + r() * 0.2;
-    parts.push(piece(ico(0.045, 0), c, { p: [Math.cos(a) * rr, 0.25 + r() * 0.4, Math.sin(a) * rr], seed: i }));
-  }
-  return merge(parts);
-}
-
-// samambaia: folhas compridas e arqueadas em roseta
-export function fernGeo(seed: number): THREE.BufferGeometry {
-  const r = rng(seed);
-  const parts: THREE.BufferGeometry[] = [];
-  const n = 7;
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * 6.28 + r() * 0.4;
-    const len = 0.55 + r() * 0.25;
-    // folha: losango achatado inclinado pra fora, com a ponta caindo
-    const leaf = new THREE.OctahedronGeometry(0.5, 0);
-    parts.push(
-      piece(leaf, "#2e6a34", {
-        p: [Math.cos(a) * len * 0.45, 0.2, Math.sin(a) * len * 0.45],
-        r: [0, -a, 0.75],
-        s: [len, 0.05, 0.13],
-        top: "#78b850",
-        seed: seed * 9 + i,
-        vary: 0.16,
-      }),
-    );
-  }
-  return merge(parts);
-}
-
-// pedras: blocos facetados em camadas (estratos), com musgo em cima e lascas em volta
-export function rockGeo(seed: number): THREE.BufferGeometry {
-  const r = rng(seed);
-  const parts: THREE.BufferGeometry[] = [];
-  const base = ["#6c6e7a", "#74706e", "#666a76"][seed % 3], top = ["#a8aab4", "#aca69e", "#9ea4b2"][seed % 3];
-  const kind = seed % 3;
-  if (kind === 0) {
-    // matacão: dois blocos encostados
-    parts.push(piece(new THREE.DodecahedronGeometry(0.6, 0), base, { p: [0, 0.32, 0], s: [1.2, 0.8, 1.0], r: [r(), r() * 6, r() * 0.3], top, jitter: 0.18, seed, moss: "#5e8a3c", vary: 0.16 }));
-    parts.push(piece(new THREE.DodecahedronGeometry(0.38, 0), base, { p: [0.62, 0.2, 0.28], s: [1, 0.8, 1], r: [r(), r() * 6, 0], top, jitter: 0.1, seed: seed + 9, moss: "#5e8a3c", vary: 0.16 }));
-  } else if (kind === 1) {
-    // laje em camadas
-    for (let i = 0; i < 3; i++) {
-      const w = 1.3 - i * 0.3;
-      parts.push(piece(new THREE.BoxGeometry(w, 0.28, w * 0.75, 2, 1, 2), base, { p: [(r() - 0.5) * 0.2, 0.12 + i * 0.26, (r() - 0.5) * 0.2], r: [0, r() * 0.8, (r() - 0.5) * 0.12], top, jitter: 0.12, seed: seed + i, moss: "#5e8a3c", vary: 0.12 }));
-    }
-  } else {
-    // pedra alta e lascada
-    parts.push(piece(new THREE.CylinderGeometry(0.3, 0.55, 1.2, 6, 2), base, { p: [0, 0.55, 0], r: [0.1, r() * 6, -0.12], top, jitter: 0.16, seed, moss: "#5e8a3c", vary: 0.16 }));
-    parts.push(piece(new THREE.DodecahedronGeometry(0.3, 0), base, { p: [-0.5, 0.15, 0.2], top, jitter: 0.08, seed: seed + 5, vary: 0.14 }));
-  }
-  // lascas e seixos em volta
-  for (let i = 0; i < 4; i++) {
-    const a = r() * 6.28, rr = 0.75 + r() * 0.35;
-    parts.push(piece(new THREE.TetrahedronGeometry(0.09 + r() * 0.06, 0), base, { p: [Math.cos(a) * rr, 0.03, Math.sin(a) * rr], r: [r() * 3, r() * 3, 0], top, seed: seed * 7 + i }));
-  }
-  return merge(parts);
-}
-
-// junco/taboa na beira d'água
-export function reedGeo(seed: number): THREE.BufferGeometry {
-  const r = rng(seed);
-  const parts: THREE.BufferGeometry[] = [];
-  for (let i = 0; i < 7; i++) {
-    const x = (r() - 0.5) * 0.45, z = (r() - 0.5) * 0.45, h = 0.7 + r() * 0.5;
-    const lean: V3 = [(r() - 0.5) * 0.25, 0, (r() - 0.5) * 0.25];
-    parts.push(piece(new THREE.ConeGeometry(0.03, h, 3), "#4a6e2e", { p: [x, h / 2, z], r: lean, top: "#a8c464", seed: seed + i }));
-    if (i < 3) parts.push(piece(cyl(0.035, 0.035, 0.18, 5), "#6a4428", { p: [x - lean[2] * h * 0.4, h * 0.82, z + lean[0] * h * 0.4], r: lean, seed: i }));
-  }
-  return merge(parts);
-}
-
 // vitória-régia / nenúfar: folha redonda com um corte, às vezes com flor
 export function lilyGeo(seed: number): THREE.BufferGeometry {
   const r = rng(seed);
@@ -370,48 +123,6 @@ export function lilyGeo(seed: number): THREE.BufferGeometry {
       parts.push(piece(new THREE.OctahedronGeometry(0.06, 0), "#f2c8dc", { p: [0.15 + Math.cos(a) * 0.06, 0.05, 0.1 + Math.sin(a) * 0.06], r: [0, -a, 0.6], s: [1.4, 0.6, 0.8], seed: k }));
     }
     parts.push(piece(ico(0.035, 0), "#ffd85a", { p: [0.15, 0.07, 0.1] }));
-  }
-  return merge(parts);
-}
-
-export function tuftGeo(seed: number): THREE.BufferGeometry {
-  const r = rng(seed);
-  const parts: THREE.BufferGeometry[] = [];
-  for (let i = 0; i < 5; i++) {
-    const a = (i / 5) * 6.28 + r();
-    parts.push(
-      piece(new THREE.ConeGeometry(0.04, 0.32 + r() * 0.18, 3), "#3e6e2e", {
-        p: [Math.cos(a) * 0.07, 0.16, Math.sin(a) * 0.07],
-        r: [Math.sin(a) * 0.45, 0, -Math.cos(a) * 0.45],
-        top: "#9ccc5c",
-        seed: seed + i,
-        vary: 0.1,
-      }),
-    );
-  }
-  return merge(parts);
-}
-
-export function flowerGeo(seed: number): THREE.BufferGeometry {
-  const r = rng(seed);
-  const cols = ["#f4f2ee", "#ffd65a", "#f49ac2", "#9ab8ff", "#ff7a5a"];
-  const parts: THREE.BufferGeometry[] = [];
-  for (let i = 0; i < 4; i++) {
-    const x = (r() - 0.5) * 0.5, z = (r() - 0.5) * 0.5, h = 0.14 + r() * 0.12;
-    parts.push(piece(cyl(0.012, 0.012, h, 3), "#4a7a34", { p: [x, h / 2, z], seed: i }));
-    parts.push(piece(ico(0.055, 0), cols[(seed + i) % cols.length], { p: [x, h + 0.02, z], s: [1, 0.6, 1], seed: i }));
-  }
-  return merge(parts);
-}
-
-export function wheatGeo(seed: number): THREE.BufferGeometry {
-  const r = rng(seed);
-  const parts: THREE.BufferGeometry[] = [];
-  for (let i = 0; i < 5; i++) {
-    const x = (r() - 0.5) * 0.32, z = (r() - 0.5) * 0.32, h = 0.4 + r() * 0.2;
-    const lean: V3 = [(r() - 0.5) * 0.25, 0, (r() - 0.5) * 0.25];
-    parts.push(piece(new THREE.BoxGeometry(0.03, h, 0.03), "#a8843a", { p: [x, h / 2, z], r: lean, top: "#d8b45a", seed: seed + i }));
-    parts.push(piece(new THREE.OctahedronGeometry(0.05, 0), "#e8c868", { p: [x + lean[2] * -h * 0.5, h + 0.06, z + lean[0] * h * 0.5], s: [0.9, 2.4, 0.9], r: lean, seed: i, vary: 0.15 }));
   }
   return merge(parts);
 }
@@ -515,27 +226,6 @@ export function woodpileGeo(seed: number): THREE.BufferGeometry {
   return merge(parts);
 }
 
-export function cartGeo(): THREE.BufferGeometry {
-  const parts: THREE.BufferGeometry[] = [];
-  // caçamba
-  parts.push(piece(box(1.3, 0.1, 2.0), WOOD, { p: [0, 0.75, 0], top: WOOD_T }));
-  for (const x of [-0.65, 0.65]) parts.push(piece(box(0.06, 0.45, 2.0), WOOD, { p: [x, 1.0, 0], top: WOOD_T }));
-  for (const z of [-1, 1]) parts.push(piece(box(1.3, 0.45, 0.06), WOOD, { p: [0, 1.0, z], top: WOOD_T }));
-  // rodas com raios
-  for (const x of [-0.75, 0.75]) {
-    parts.push(piece(new THREE.TorusGeometry(0.45, 0.06, 4, 12), WOOD_D, { p: [x, 0.46, 0.25], r: [0, Math.PI / 2, 0] }));
-    for (let k = 0; k < 4; k++) parts.push(piece(box(0.04, 0.85, 0.05), WOOD_D, { p: [x, 0.46, 0.25], r: [(k / 4) * Math.PI, 0, 0] }));
-  }
-  parts.push(piece(box(1.7, 0.07, 0.07), IRON, { p: [0, 0.46, 0.25] }));
-  // varais
-  for (const x of [-0.4, 0.4]) parts.push(piece(box(0.07, 0.07, 1.6), WOOD_D, { p: [x, 0.62, 1.7], r: [0.25, 0, 0] }));
-  // carga: sacos e feno
-  parts.push(piece(ico(0.32, 1), "#d8c49a", { p: [-0.25, 1.05, -0.4], s: [1, 0.8, 1.2], jitter: 0.05, top: "#ecdcb4" }));
-  parts.push(piece(ico(0.3, 1), "#c8b48a", { p: [0.25, 1.05, -0.6], s: [1, 0.8, 1.2], jitter: 0.05, top: "#e4d4aa" }));
-  parts.push(piece(ico(0.4, 1), "#c8a24a", { p: [0.1, 1.0, 0.45], s: [1.3, 0.6, 1], jitter: 0.08, top: "#e4c46a", vary: 0.16 }));
-  return merge(parts);
-}
-
 // poste de lampião (a chama/luz vem à parte)
 export function lampPostGeo(): THREE.BufferGeometry {
   return merge([
@@ -605,6 +295,8 @@ export interface GroundFns {
   inWheat: (x: number, z: number) => boolean;
   forest: (x: number, z: number) => number; // 0..1
   plaza: (x: number, z: number) => number; // 0..1 (terra batida perto do portão)
+  biome: (x: number, z: number) => { autumn: number; dark: number; dry: number; lush: number; waste: number };
+  ao: (x: number, z: number) => number; // 0..1 (sombra de contato de árvores, casas e pedras)
 }
 
 const PAL = {
@@ -617,7 +309,8 @@ const PAL = {
   wet: ["#5a5e48", "#6a6c52", "#7a7a5c", "#8c8a68"].map(hex),
   pebble: [hex("#8a8690"), hex("#a8a4ae"), hex("#6a6670")],
   flowers: ["#f4f2ee", "#ffd65a", "#f49ac2", "#9ab8ff"].map(hex),
-  leaf: ["#8a5a2a", "#a86e30", "#6e4a26"].map(hex),
+  leaf: ["#b0642a", "#d08a34", "#8e4424", "#c8a03c"].map(hex),
+  waste: ["#5e5648", "#746a58", "#8a7e68", "#a09478"].map(hex),
   rock: ["#5a524c", "#6e655c", "#857a6e", "#9c9184"].map(hex),
 };
 const NOISE = [makeNoise(3), makeNoise(7), makeNoise(11)];
@@ -661,11 +354,31 @@ export function paintGround(d: Uint8ClampedArray, N: number, x0: number, z0: num
     d[i + 2] = c[2] * mul;
     d[i + 3] = 255;
   };
-  const DRY = hex("#b8a452"), LUSH = hex("#3f7a3e"), LITTER = hex("#6e5a36");
+  const DRY = hex("#b8a452"), LUSH = hex("#3f7a3e"), LITTER = hex("#6e5a36"), LUSH2 = hex("#4f9a3c"), MOSS = hex("#3a5a2a"), OLIVE = hex("#8a8238");
   // altura do relevo numa grade de 1 m (barato) — morro mais seco, encosta com pedra
   const GH = Math.ceil(size) + 3;
   const hg = new Float32Array(GH * GH);
   for (let j = 0; j < GH; j++) for (let k = 0; k < GH; k++) hg[j * GH + k] = terrainH(x0 - 1 + k, z0 - 1 + j);
+  // biomas na mesma grade (5 pesos por ponto)
+  const bg = new Float32Array(GH * GH * 5);
+  let anyB = false;
+  for (let j = 0; j < GH; j++)
+    for (let k = 0; k < GH; k++) {
+      const b = f.biome(x0 - 1 + k, z0 - 1 + j), o = (j * GH + k) * 5;
+      bg[o] = b.autumn;
+      bg[o + 1] = b.dark;
+      bg[o + 2] = b.dry;
+      bg[o + 3] = b.lush;
+      bg[o + 4] = b.waste;
+      anyB ||= b.autumn + b.dark + b.dry + b.lush + b.waste > 0;
+    }
+  const B = [0, 0, 0, 0, 0];
+  const biomeAt = (x: number, z: number) => {
+    const fx = x - x0 + 1, fz = z - z0 + 1;
+    const k = Math.min(GH - 2, Math.max(0, Math.floor(fx))), j = Math.min(GH - 2, Math.max(0, Math.floor(fz)));
+    const u = fx - k, v = fz - j, o = (j * GH + k) * 5, o2 = o + GH * 5;
+    for (let q = 0; q < 5; q++) B[q] = (bg[o + q] * (1 - u) + bg[o + 5 + q] * u) * (1 - v) + (bg[o2 + q] * (1 - u) + bg[o2 + 5 + q] * u) * v;
+  };
   const hAt = (x: number, z: number) => {
     const fx = x - x0 + 1, fz = z - z0 + 1;
     const k = Math.min(GH - 2, Math.max(0, Math.floor(fx))), j = Math.min(GH - 2, Math.max(0, Math.floor(fz)));
@@ -701,6 +414,14 @@ export function paintGround(d: Uint8ClampedArray, N: number, x0: number, z0: num
       const dry = sm01((n2(x / 42 + 30, z / 42 - 11) - 0.45) * 3);
       mixTo(C, DRY, dry * 0.32);
       mixTo(C, LUSH, (1 - dry) * sm01((n1(x / 33 - 7, z / 33 + 5) - 0.5) * 3) * 0.25);
+      // bioma: puxa a grama inteira pra cor da área
+      if (anyB) {
+        biomeAt(x, z);
+        mixTo(C, DRY, B[2] * (0.42 + (big - 0.5) * 0.5));
+        mixTo(C, LUSH2, B[3] * 0.45);
+        mixTo(C, MOSS, B[1] * 0.5);
+        mixTo(C, OLIVE, B[0] * 0.4);
+      }
       // chão de mata: mistura gradual, mais escuro, com folhas secas
       const fw = sm01((fe - 0.32) / 0.35);
       if (fw > 0) {
@@ -713,10 +434,23 @@ export function paintGround(d: Uint8ClampedArray, N: number, x0: number, z0: num
         const hh = hAt(x, z);
         const slope = Math.hypot(hAt(x + 0.5, z) - hAt(x - 0.5, z), hAt(x, z + 0.5) - hAt(x, z - 0.5));
         mixTo(C, DRY, sm01((hh - 2.5) / 6) * 0.35 * (1 - fw * 0.6));
-        const rock = sm01((slope - 0.32) / 0.3 + (n3(x / 2, z / 2) - 0.5) * 0.6);
+        const rock = sm01((slope - 0.44) / 0.34 + (n3(x / 2, z / 2) - 0.5) * 0.6);
         if (rock > 0) {
           samp(PAL.rock, 0.45 + (big - 0.5) * 0.8 + grain, T);
           mixTo(C, T, rock * 0.85);
+        }
+      }
+      if (anyB) {
+        // tapete de folhas de outono (folhas inteiras, em grupos de texels)
+        if (B[0] > 0.02) {
+          const lq = th(gx >> 1, gz >> 1);
+          const dens = B[0] * (0.05 + fw * 0.26) * (0.45 + n3(x / 2.4, z / 2.4) * 1.1);
+          if (lq < dens) mixTo(C, PAL.leaf[Math.floor(th(gz >> 1, gx >> 1) * 4)], 0.7);
+        }
+        // terra pisada e cinzenta da toca
+        if (B[4] > 0) {
+          samp(PAL.waste, 0.45 + (big - 0.5) * 0.9 + grain, T);
+          mixTo(C, T, sm01(B[4] * 1.5 + (n2(x / 3, z / 3) - 0.6) * 1.2) * 0.8);
         }
       }
       // clareiras de terra no meio do campo
@@ -754,144 +488,9 @@ export function paintGround(d: Uint8ClampedArray, N: number, x0: number, z0: num
       }
       // florzinhas soltas no campo aberto
       if (fw < 0.3 && roadW < 0.1 && q < 0.004 && n2(x / 3, z / 3) > 0.55) mixTo(C, PAL.flowers[Math.floor(th(gz, gx) * PAL.flowers.length)], 0.85);
-      put(i, C, shade);
+      put(i, C, shade * (1 - f.ao(x, z) * 0.55));
     }
   }
-}
-
-// água: ondinhas claras e brilhos sobre azul (textura que desliza com o tempo)
-export function waterTexture(): THREE.CanvasTexture {
-  return pixelCanvas(
-    48,
-    48,
-    (ctx, r) => {
-      ctx.fillStyle = "#3a7aa0";
-      ctx.fillRect(0, 0, 48, 48);
-      for (let k = 0; k < 90; k++) {
-        ctx.fillStyle = r() < 0.5 ? "#346e92" : "#4288ae";
-        ctx.fillRect(Math.floor(r() * 48), Math.floor(r() * 48), 2 + Math.floor(r() * 4), 1);
-      }
-      for (let k = 0; k < 18; k++) {
-        ctx.fillStyle = "#8ccae6";
-        ctx.fillRect(Math.floor(r() * 46), Math.floor(r() * 48), 2 + Math.floor(r() * 3), 1);
-      }
-      for (let k = 0; k < 5; k++) {
-        ctx.fillStyle = "#e8f8ff";
-        ctx.fillRect(Math.floor(r() * 48), Math.floor(r() * 48), 1, 1);
-      }
-    },
-    21,
-  );
-}
-
-function pixelCanvas(w: number, h: number, draw: (ctx: CanvasRenderingContext2D, r: () => number) => void, seed: number) {
-  const cv = document.createElement("canvas");
-  cv.width = w;
-  cv.height = h;
-  const ctx = cv.getContext("2d")!;
-  draw(ctx, rng(seed));
-  const t = new THREE.CanvasTexture(cv);
-  t.generateMipmaps = false;
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.magFilter = t.minFilter = THREE.NearestFilter;
-  applyTexFilter(t);
-  PIXEL_TEXTURES.add(t);
-  return t;
-}
-
-// pedras de muralha: fiadas desencontradas, argamassa escura, tom por bloco e arranhões
-export function stoneTexture(): THREE.CanvasTexture {
-  return pixelCanvas(
-    64,
-    64,
-    (ctx, r) => {
-      ctx.fillStyle = "#4a4652";
-      ctx.fillRect(0, 0, 64, 64);
-      const tones = ["#8e8a96", "#9a96a2", "#a6a2ae", "#84808e", "#928ea0"];
-      for (let row = 0; row < 4; row++) {
-        const y = row * 16;
-        let x = row % 2 ? -10 : 0;
-        while (x < 64) {
-          const w = 14 + Math.floor(r() * 10);
-          ctx.fillStyle = tones[Math.floor(r() * tones.length)];
-          ctx.fillRect(x + 1, y + 1, w - 1, 14);
-          // luz no topo, sombra embaixo
-          ctx.fillStyle = "rgba(255,255,255,0.18)";
-          ctx.fillRect(x + 1, y + 1, w - 1, 2);
-          ctx.fillStyle = "rgba(20,10,40,0.22)";
-          ctx.fillRect(x + 1, y + 13, w - 1, 2);
-          for (let k = 0; k < 4; k++) {
-            ctx.fillStyle = r() < 0.5 ? "rgba(30,20,50,0.25)" : "rgba(255,255,255,0.12)";
-            ctx.fillRect(x + 2 + Math.floor(r() * (w - 4)), y + 3 + Math.floor(r() * 9), 2, 1);
-          }
-          // wrap horizontal: o bloco que sai pela direita volta na esquerda
-          if (x + w > 64) {
-            ctx.fillStyle = tones[Math.floor(r() * tones.length)];
-            ctx.fillRect(1, y + 1, x + w - 64 - 1, 14);
-          }
-          x += w;
-        }
-      }
-    },
-    5,
-  );
-}
-
-// tábuas verticais com faixas de ferro e rebites
-export function plankTexture(): THREE.CanvasTexture {
-  return pixelCanvas(
-    64,
-    64,
-    (ctx, r) => {
-      const tones = ["#6a4a2e", "#74522f", "#5e4128", "#7a5834"];
-      for (let i = 0; i < 8; i++) {
-        ctx.fillStyle = tones[i % tones.length];
-        ctx.fillRect(i * 8, 0, 8, 64);
-        ctx.fillStyle = "#3a2618";
-        ctx.fillRect(i * 8, 0, 1, 64);
-        for (let k = 0; k < 6; k++) {
-          ctx.fillStyle = "rgba(40,20,10,0.35)";
-          ctx.fillRect(i * 8 + 2 + Math.floor(r() * 4), Math.floor(r() * 60), 1, 4);
-        }
-      }
-      for (const y of [10, 50]) {
-        ctx.fillStyle = "#3e3e48";
-        ctx.fillRect(0, y, 64, 5);
-        ctx.fillStyle = "#6a6a78";
-        ctx.fillRect(0, y, 64, 1);
-        for (let x = 4; x < 64; x += 8) {
-          ctx.fillStyle = "#9a9aa8";
-          ctx.fillRect(x, y + 2, 1, 1);
-        }
-      }
-    },
-    9,
-  );
-}
-
-// reboco claro com manchas (moinho)
-export function plasterTexture(): THREE.CanvasTexture {
-  return pixelCanvas(
-    32,
-    32,
-    (ctx, r) => {
-      ctx.fillStyle = "#e6dcc8";
-      ctx.fillRect(0, 0, 32, 32);
-      for (let k = 0; k < 60; k++) {
-        ctx.fillStyle = r() < 0.5 ? "#d8ccb4" : "#f0e8d8";
-        ctx.fillRect(Math.floor(r() * 32), Math.floor(r() * 32), 1 + Math.floor(r() * 2), 1);
-      }
-      for (let k = 0; k < 3; k++) {
-        ctx.fillStyle = "#a8a0a0";
-        const x = Math.floor(r() * 28), y = Math.floor(r() * 28);
-        ctx.fillRect(x, y, 4, 3);
-        ctx.fillStyle = "#c8c0bc";
-        ctx.fillRect(x, y, 4, 1);
-      }
-    },
-    13,
-  );
 }
 
 // Caixa com UV em metros (a textura repete a cada `tile` metros, contínua entre peças vizinhas)

@@ -195,7 +195,10 @@ export function charTex(hex: string, shine: number): number {
   if (hslT.s < 0.12) return hslT.l < 0.25 ? 6 : 5;
   return 5; // pano
 }
+// multiplica o tamanho do voxel de tudo que for esculpido (figurantes: malha mais leve e rápida)
+export const SCULPT_LOD = { k: 1 };
 export function sculpt(prims: Prim[], voxel = 0.016, aoStrength = 0.32, opts: SculptOpts = {}): THREE.BufferGeometry {
+  voxel *= SCULPT_LOD.k;
   const groups = opts.groups;
   const kx = opts.k ?? 0.025;
   // caixa de cada grupo: um grupo longe do ponto nem é avaliado

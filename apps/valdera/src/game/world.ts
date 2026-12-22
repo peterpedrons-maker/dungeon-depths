@@ -1,16 +1,19 @@
 import * as THREE from "three";
 import { PIXEL_TEXTURES, animeMaterial, applyTexFilter } from "./materials";
 import {
-  barrelGeo, berryBushGeo, birchGeo, boatGeo, bushGeo, cartGeo, crateGeo, fernGeo, flowerGeo, hayGeo, lampPostGeo, lilyGeo,
-  logGeo, merge, mushroomGeo, oakGeo, type TreeGeo, paintGround, piece, pineGeo, reedGeo, rockGeo, rng,
-  scarecrowGeo, shrineGeo, stumpGeo, texturedBox, tuftGeo, wheatGeo, woodpileGeo,
+  type GroundFns, boatGeo, lampPostGeo, lilyGeo, logGeo, merge, mushroomGeo, paintGround,
+  piece, rng, scarecrowGeo, shrineGeo, stumpGeo, texturedBox,
 } from "./props";
+import { CELL, type Plant, birch, boulder, bush, deadTree, floraAtlas, oak, pine, rockCluster, rosette, standing, willow } from "./flora";
+import { MAP_R, buildGrass, grassData } from "./grass";
+import { terrainH } from "../sim/terrain";
 import { ObstacleGrid, type Obstacle } from "../sim/collision";
 import { buildWater } from "./water";
-import { DETAIL, leafTexture, stoneBlockTexture } from "./detail";
+import { buildVillage } from "./village";
+import { DETAIL, stoneBlockTexture } from "./detail";
 import {
-  BRIDGE, CAMP, FARM, MAP_HALF, MILL, NORTH_EXIT, PLAYER_START as START, SPAWN_ZONES, STONES, WALL_Z, WHEAT_FIELDS,
-  PIER, SHALLOW, forest, inWheat, nearestRoad, onPier, onRoad, plaza, roadX, water, waterAt,
+  BRIDGE, CAMP, FARM, LAKE, LANDMARKS, MAP_HALF, MILL, NORTH_EXIT, PLAYER_START as START, SPAWN_ZONES, STONES, WALL_Z, WHEAT_FIELDS,
+  PIER, SHALLOW, biome, forest, lakeR, inWheat, nearestRoad, onPier, onRoad, plaza, roadX, water, waterAt,
 } from "../sim/data/vale";
 
 // Vale do Trigal: 320 × 320 m (traçado em sim/data/vale.ts). Aqui só se constrói o desenho.
@@ -20,12 +23,21 @@ export const WORLD_HALF = MAP_HALF;
 export const PLAYER_START = new THREE.Vector3(START.x, 0, START.z);
 
 export interface Torch {
+  power: number;
   light: THREE.PointLight;
   flame: THREE.Mesh;
   pos: THREE.Vector3;
   seed: number;
 }
 
+const tmpF = new THREE.Vector3();
+// lugares sem árvore (construções e marcos): x, z, raio
+const LM = LANDMARKS;
+const QUIET: [number, number, number][] = [
+  [STONES.x, STONES.z, 14], [STONES.x + 17, STONES.z - 9, 6], [CAMP.x, CAMP.z, 12], [FARM.x, FARM.z, 19], [MILL.x, MILL.z, 8],
+  [LM.pen[0], LM.pen[1], 13], [LM.oak[0], LM.oak[1], 15], [LM.hut[0], LM.hut[1], 9], [LM.fall[0], LM.fall[1], 13], [LM.tower[0], LM.tower[1], 9],
+  [LM.bearCave[0], LM.bearCave[1], 10], [LM.wolfDen[0], LM.wolfDen[1], 8], [LM.statue[0], LM.statue[1], 9], [0, 146, 21],
+];
 // ------------------------------------------------------------------ helpers
 // Instâncias divididas em blocos: cada bloco tem a própria esfera envolvente, então o que está
 // fora da câmera (e da sombra) nem é desenhado.
@@ -34,13 +46,13 @@ const CHUNK = 32;
 // longe, tufo de grama e flor só perto. A neblina esconde o corte.
 const CULL: { mesh: THREE.Object3D; x: number; z: number; r: number }[] = [];
 export const DRAW = { big: 190, mid: 100, small: 55 };
-function instanced(geo: THREE.BufferGeometry, mat: THREE.Material, mats: THREE.Matrix4[], shadow = true, cullR = DRAW.big) {
+function instanced(geo: THREE.BufferGeometry, mat: THREE.Material, mats: THREE.Matrix4[], shadow = true, cullR = DRAW.big, chunk = CHUNK) {
   const group = new THREE.Group();
   const cells = new Map<string, THREE.Matrix4[]>();
   const v = new THREE.Vector3();
   for (const m of mats) {
     v.setFromMatrixPosition(m);
-    const k = `${Math.floor(v.x / CHUNK)},${Math.floor(v.z / CHUNK)}`;
+    const k = `${Math.floor(v.x / chunk)},${Math.floor(v.z / chunk)}`;
     (cells.get(k) ?? cells.set(k, []).get(k)!).push(m);
   }
   for (const list of cells.values()) {
@@ -68,20 +80,21 @@ function variants(make: (seed: number) => THREE.BufferGeometry, seeds: number[])
   };
 }
 
-// árvores: tronco/galhos (material normal) + cartões de folha recortada (material com alpha test),
-// as duas malhas instanciadas com as mesmas matrizes
-function treeVariants(make: (seed: number) => TreeGeo, seeds: number[]) {
-  const geos = seeds.map(make);
-  const lists: THREE.Matrix4[][] = seeds.map(() => []);
-  return {
-    add: (m: THREE.Matrix4, r: number) => lists[Math.floor(r * geos.length) % geos.length].push(m),
-    build: (g: THREE.Group, mat: THREE.Material, leafMat: THREE.Material) =>
-      geos.forEach((geo, i) => {
-        if (!lists[i].length) return;
-        g.add(instanced(geo.wood, mat, lists[i], true, DRAW.big));
-        if (geo.leaves) g.add(instanced(geo.leaves, leafMat, lists[i], true, DRAW.big));
-      }),
-  };
+// plantas: tronco/galhos (material normal) + cartões de folha (alpha test), as duas malhas
+// instanciadas com as mesmas matrizes. Só monta os modelos das espécies que foram usadas.
+class Plants {
+  private lists = new Map<string, THREE.Matrix4[]>();
+  constructor(private make: Record<string, () => Plant>) {}
+  add(kind: string, m: THREE.Matrix4) {
+    (this.lists.get(kind) ?? this.lists.set(kind, []).get(kind)!).push(m);
+  }
+  build(g: THREE.Group, mat: THREE.Material, leafMat: THREE.Material, shadow: boolean, cullR: number, chunk = CHUNK) {
+    for (const [k, list] of this.lists) {
+      const geo = this.make[k]();
+      if (geo.wood) g.add(instanced(geo.wood, mat, list, shadow, cullR, chunk));
+      g.add(instanced(geo.leaves, leafMat, list, shadow, cullR, chunk));
+    }
+  }
 }
 
 const mesh = (geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number, ry = 0, shadow = true) => {
@@ -110,8 +123,7 @@ class GroundChunks {
   private chunks = new Map<string, GroundChunk>();
   // malha subdividida (1 m) pra acompanhar o relevo
   private plane = new THREE.PlaneGeometry(GCH, GCH, 32, 32).rotateX(-Math.PI / 2);
-  private fns = { nearestRoad, water, inWheat, forest, plaza };
-  constructor(private group: THREE.Group) {}
+  constructor(private group: THREE.Group, private fns: GroundFns) {}
 
   private paint(c: GroundChunk, rows: number) {
     const r1 = Math.min(GN, c.row + rows);
@@ -183,8 +195,10 @@ export interface WorldBuild {
   torches: Torch[];
   grid: ObstacleGrid;
   spinners: { obj: THREE.Object3D; speed: number }[];
+  mist: [number, number, number][];
+  setQuality(grassK: number, drawK: number): void;
   minimap: HTMLCanvasElement;
-  update(dt: number, focus: THREE.Vector3, cam: THREE.Vector3): void;
+  update(dt: number, focus: THREE.Vector3, cam: THREE.Vector3, player: THREE.Vector3): void;
 }
 
 export function buildWorld(scene: THREE.Scene): WorldBuild {
@@ -197,14 +211,25 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
   const torches: Torch[] = [];
   const mat = animeMaterial({ vertexColors: true });
 
-  // ---- chão: plano de base (enquanto os blocos pintados não chegam) + blocos
-  const base = new THREE.Mesh(new THREE.PlaneGeometry(MAP_HALF * 2 + 900, MAP_HALF * 2 + 900, 160, 160).rotateX(-Math.PI / 2), animeMaterial({ vertexColors: false, color: "#739c52", ground: true }));
-  base.position.y = -0.45; // bem abaixo dos blocos pintados (a malha grossa não fura o chão nos morros)
-  base.receiveShadow = true;
-  base.frustumCulled = false;
-  g.add(base);
-  const ground = new GroundChunks(g);
-  ground.update(START.x, START.z, 1e9, 12);
+  // ---- mapas auxiliares: sombra de contato (0,5 m) e chão sem grama (1 m)
+  const AN = MAP_R * 4;
+  const aoMap = new Float32Array(AN * AN);
+  const shade = (x: number, z: number, r: number, k: number) => {
+    const i0 = Math.max(0, Math.floor((x - r + MAP_R) * 2)), i1 = Math.min(AN - 1, Math.ceil((x + r + MAP_R) * 2));
+    const j0 = Math.max(0, Math.floor((z - r + MAP_R) * 2)), j1 = Math.min(AN - 1, Math.ceil((z + r + MAP_R) * 2));
+    for (let j = j0; j <= j1; j++)
+      for (let i = i0; i <= i1; i++) {
+        const d = Math.hypot(i / 2 - MAP_R - x, j / 2 - MAP_R - z) / r;
+        if (d < 1) aoMap[j * AN + i] = 1 - (1 - aoMap[j * AN + i]) * (1 - k * (1 - d) * (1 - d * 0.4));
+      }
+  };
+  const ao = (x: number, z: number) => {
+    const fx = Math.max(0, Math.min(AN - 1.001, (x + MAP_R) * 2)), fz = Math.max(0, Math.min(AN - 1.001, (z + MAP_R) * 2));
+    const i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j, o = j * AN + i;
+    return (aoMap[o] * (1 - u) + aoMap[o + 1] * u) * (1 - v) + (aoMap[o + AN] * (1 - u) + aoMap[o + AN + 1] * u) * v;
+  };
+  const bareSpots: [number, number, number][] = [];
+  const bare = (x: number, z: number, r: number) => bareSpots.push([x, z, r]);
 
   // ---- água: rio com correnteza e lago parado (shader próprio). Quem bloqueia a água funda é
   // sim/data/vale.ts (pushFromDeepWater); o raso dá pra pisar.
@@ -245,8 +270,7 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
       for (let x = Math.min(x0, x1) + 0.4; x < Math.max(x0, x1) - 0.3; x += 1.0)
         for (const dz of [-wallD / 2 + 0.2, wallD / 2 - 0.2]) wallParts.push(texturedBox(0.55, 0.55, 0.4, new THREE.Vector3(x, wallH + 0.22, WALL_Z + dz), 2));
     }
-    wallParts.push(texturedBox(6.4, 1.3, wallD + 0.2, new THREE.Vector3(0, 4.25, WALL_Z), 2));
-    for (let x = -2.8; x <= 2.9; x += 1.0) wallParts.push(texturedBox(0.55, 0.55, 0.4, new THREE.Vector3(x, 5.15, WALL_Z - wallD / 2 + 0.1), 2));
+    for (let x = -2.8; x <= 2.9; x += 1.0) wallParts.push(texturedBox(0.55, 0.55, 0.4, new THREE.Vector3(x, wallH + 0.3, WALL_Z - wallD / 2 - 0.1), 2));
     const wallMesh = new THREE.Mesh(merge(wallParts), stoneMat);
     wallMesh.castShadow = true;
     wallMesh.receiveShadow = true;
@@ -279,9 +303,6 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
     const roofMesh = new THREE.Mesh(merge(roofParts), mat);
     roofMesh.castShadow = true;
     wallG.add(roofMesh);
-    const gateMat = animeMaterial({ vertexColors: false, color: "#8a6440", detail: DETAIL.wood });
-    wallG.add(new THREE.Mesh(texturedBox(4.6, 3.7, 0.3, new THREE.Vector3(0, 1.8, WALL_Z + 0.3), 4.6), gateMat));
-
     const flameGeo = new THREE.OctahedronGeometry(0.14, 0);
     const brazier = merge([
       piece(new THREE.CylinderGeometry(0.07, 0.1, 1.5, 6), "#4a3422", { p: [0, 0.75, 0], top: "#6a4a30" }),
@@ -297,7 +318,7 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
       const light = new THREE.PointLight("#ffb860", 8, 7, 1.6);
       light.position.copy(flame.position).add(new THREE.Vector3(0, 0.2, 0));
       g.add(light);
-      torches.push({ light, flame, pos: flame.position.clone(), seed: sx * 3.1 });
+      torches.push({ power: 8, light, flame, pos: flame.position.clone(), seed: sx * 3.1 });
     }
   }
 
@@ -320,52 +341,7 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
   sign(NORTH_EXIT.x + 3, NORTH_EXIT.z + 6, 0.4);
 
   // ---- Sítio do Moleiro: casa, moinho, poço, feno e espantalhos
-  const plaster = animeMaterial({ vertexColors: false, color: "#e6dcc4", detail: DETAIL.plaster });
   {
-    const hx = FARM.x, hz = FARM.z;
-    const W = 7, D = 5, H = 3;
-    const house = new THREE.Group();
-    house.add(mesh(new THREE.BoxGeometry(W, H, D), plaster, 0, H / 2, 0));
-    const gable = new THREE.Shape([new THREE.Vector2(-W / 2, 0), new THREE.Vector2(W / 2, 0), new THREE.Vector2(0, 2.2)]);
-    house.add(mesh(new THREE.ExtrudeGeometry(gable, { depth: D, bevelEnabled: false }), plaster, 0, H, -D / 2));
-    const rp: THREE.BufferGeometry[] = [];
-    const ang = Math.atan2(2.2, W / 2);
-    const roofLen = Math.hypot(W / 2, 2.2) + 0.7;
-    for (const s of [-1, 1]) rp.push(piece(new THREE.BoxGeometry(roofLen, 0.2, D + 1.0), "#8a3a2e", { tex: DETAIL.shingle, p: [s * (W / 4), H + 1.2, 0], r: [0, 0, s * -ang], top: "#b04a36", jitter: 0.02, vary: 0.12 }));
-    // enxaimel: vigas escuras nos cantos, no meio e no alto das paredes
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) rp.push(piece(new THREE.BoxGeometry(0.22, H, 0.22), "#4e3422", { p: [sx * (W / 2 - 0.05), H / 2, sz * (D / 2 - 0.05)] }));
-    for (const sz of [-1, 1]) {
-      rp.push(piece(new THREE.BoxGeometry(W, 0.2, 0.08), "#4e3422", { p: [0, H - 0.1, sz * (D / 2 + 0.02)] }));
-      rp.push(piece(new THREE.BoxGeometry(W, 0.16, 0.08), "#4e3422", { p: [0, 1.2, sz * (D / 2 + 0.02)] }));
-      for (const x of [-1.6, 1.6]) rp.push(piece(new THREE.BoxGeometry(0.16, H, 0.08), "#4e3422", { p: [x, H / 2, sz * (D / 2 + 0.02)] }));
-    }
-    rp.push(piece(new THREE.BoxGeometry(1.1, 2.0, 0.1), "#5e4129", { p: [0, 1.0, D / 2 + 0.06], top: "#6e4c30" }));
-    for (const x of [-2.5, 2.5]) {
-      rp.push(piece(new THREE.BoxGeometry(0.8, 0.7, 0.1), "#ffd88a", { p: [x, 1.9, D / 2 + 0.06] }));
-      rp.push(piece(new THREE.BoxGeometry(0.95, 0.12, 0.2), "#5e4129", { p: [x, 1.5, D / 2 + 0.12] }));
-      rp.push(piece(new THREE.BoxGeometry(0.85, 0.2, 0.25), "#6a8a3a", { p: [x, 1.4, D / 2 + 0.2], top: "#e85a6a", vary: 0.3 }));
-    }
-    rp.push(piece(new THREE.BoxGeometry(0.7, 2.4, 0.7), "#7a7480", { p: [W / 2 - 1.2, H + 1.9, -0.8], top: "#9a96a2", jitter: 0.04 }));
-    house.add(mesh(merge(rp), mat, 0, 0, 0));
-    house.position.set(hx, -0.05, hz);
-    house.rotation.y = 0.15;
-    house.scale.setScalar(1.5);
-    g.add(house);
-    block(hx, hz, 4.2);
-    block(hx - 3.6, hz, 3.9);
-    block(hx + 3.6, hz, 3.9);
-
-    const well = merge([
-      piece(new THREE.CylinderGeometry(0.85, 0.9, 0.8, 10), "#8a8694", { p: [0, 0.4, 0], top: "#a29eac", jitter: 0.04 }),
-      piece(new THREE.CylinderGeometry(0.7, 0.7, 0.05, 10), "#2a4a5a", { p: [0, 0.78, 0] }),
-      piece(new THREE.BoxGeometry(0.12, 1.8, 0.12), "#5e4129", { p: [0.75, 1.3, 0] }),
-      piece(new THREE.BoxGeometry(0.12, 1.8, 0.12), "#5e4129", { p: [-0.75, 1.3, 0] }),
-      piece(new THREE.ConeGeometry(1.25, 0.8, 4), "#8a3a2e", { tex: DETAIL.shingle, p: [0, 2.55, 0], r: [0, Math.PI / 4, 0], top: "#b04a36" }),
-      piece(new THREE.CylinderGeometry(0.08, 0.08, 1.5, 6), "#6a4a2e", { p: [0, 1.75, 0], r: [0, 0, Math.PI / 2] }),
-    ]);
-    g.add(mesh(well, mat, hx - 7, -0.05, hz + 5));
-    block(hx - 7, hz + 5, 1.0);
-
     // moinho
     const mill = new THREE.Group();
     const pm = animeMaterial({ vertexColors: false, color: "#e2d8c2", detail: DETAIL.plaster });
@@ -403,11 +379,6 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
     spinners.push({ obj: blades, speed: 0.5 });
     block(MILL.x, MILL.z, 3.0);
 
-    const hay = hayGeo(4);
-    for (const [dx, dz, ry] of [[-3, 8, 0.3], [-1.6, 8.8, 1.4], [-2.4, 10, 2.2], [9, -4, 0.9], [10.4, -3.2, 2.0], [5, 12, 0.6]] as const) {
-      g.add(mesh(hay, mat, hx + dx, -0.05, hz + dz, ry));
-      block(hx + dx, hz + dz, 0.6);
-    }
     const crow = scarecrowGeo();
     for (const f of WHEAT_FIELDS) {
       const cx = (f.x0 + f.x1) / 2 + 3, cz = (f.z0 + f.z1) / 2;
@@ -443,79 +414,6 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
     g.add(fm);
   }
 
-  // ---- Acampamento do Caçador (oeste): barracas, fogueira, varal de peles
-  {
-    const parts: THREE.BufferGeometry[] = [];
-    const tents: [number, number, number, string][] = [
-      [-4, -2, 0.3, "#b8a47a"],
-      [3.5, -3, -0.4, "#8a9a6a"],
-      [-1, 4.5, 2.6, "#a88a62"],
-    ];
-    for (const [dx, dz, ry, col] of tents) {
-      parts.push(piece(new THREE.ConeGeometry(1.8, 2.3, 4), col, { tex: DETAIL.cloth, p: [dx, 1.12, dz], r: [0, ry + Math.PI / 4, 0], top: "#d8c89a", jitter: 0.05, vary: 0.1 }));
-      parts.push(piece(new THREE.ConeGeometry(0.6, 1.4, 3), "#3a2a20", { p: [dx + Math.sin(ry) * 1.05, 0.68, dz + Math.cos(ry) * 1.05], r: [0, ry, 0], s: [1, 1, 0.3] }));
-      parts.push(piece(new THREE.CylinderGeometry(0.04, 0.04, 2.8, 4), "#5e4129", { p: [dx, 1.4, dz] }));
-      block(CAMP.x + dx, CAMP.z + dz, 1.5);
-    }
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * Math.PI * 2;
-      parts.push(piece(new THREE.IcosahedronGeometry(0.2, 0), "#7a7c86", { p: [Math.cos(a) * 0.6, 0.08, Math.sin(a) * 0.6], top: "#a8aab4", jitter: 0.05, seed: i }));
-    }
-    for (const a of [0.3, 1.9, 3.5]) parts.push(piece(new THREE.CylinderGeometry(0.08, 0.08, 0.9, 6), "#4a3020", { p: [0, 0.18, 0], r: [Math.PI / 2 - 0.35, a, 0] }));
-    for (const [dx, dz, ry] of [[1.8, 1.2, 0.6], [-1.9, 1.0, -0.5]] as const) parts.push(piece(new THREE.CylinderGeometry(0.22, 0.24, 1.6, 7), "#5e4129", { p: [dx, 0.22, dz], r: [0, ry, Math.PI / 2] }));
-    parts.push(piece(new THREE.BoxGeometry(0.1, 1.8, 0.1), "#5e4129", { p: [5, 0.9, 2] }));
-    parts.push(piece(new THREE.BoxGeometry(0.1, 1.8, 0.1), "#5e4129", { p: [5, 0.9, 4.4] }));
-    parts.push(piece(new THREE.BoxGeometry(0.08, 0.08, 2.6), "#6a4a2e", { p: [5, 1.75, 3.2] }));
-    parts.push(piece(new THREE.BoxGeometry(0.05, 1.0, 0.9), "#8a7a6a", { p: [5, 1.2, 2.7], top: "#a89880" }));
-    parts.push(piece(new THREE.BoxGeometry(0.05, 0.9, 0.8), "#6a5a4a", { p: [5, 1.25, 3.8], top: "#8a7a62" }));
-    parts.push(piece(new THREE.BoxGeometry(0.8, 0.6, 0.6), "#7a5634", { p: [-5, 0.3, 2], top: "#94704a" }));
-    g.add(mesh(merge(parts), mat, CAMP.x, -0.05, CAMP.z));
-    block(CAMP.x + 5, CAMP.z + 3.2, 0.9);
-    const flame = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), new THREE.MeshBasicMaterial({ color: "#ffb84a" }));
-    flame.position.set(CAMP.x, 0.45, CAMP.z);
-    g.add(flame);
-    const light = new THREE.PointLight("#ff9a40", 10, 9, 1.6);
-    light.position.set(CAMP.x, 1.1, CAMP.z);
-    g.add(light);
-    torches.push({ light, flame, pos: flame.position.clone(), seed: 7.7 });
-    block(CAMP.x, CAMP.z, 0.8);
-  }
-
-  // ---- Pedras Antigas: círculo de menires com musgo e uma ruína de muro
-  {
-    const parts: THREE.BufferGeometry[] = [];
-    for (let i = 0; i < 9; i++) {
-      const a = (i / 9) * Math.PI * 2 + 0.2;
-      const h = 2.6 + ((i * 7) % 5) * 0.35;
-      const fallen = i === 3 || i === 7;
-      const x = Math.cos(a) * 7.5, z = Math.sin(a) * 7.5;
-      parts.push(
-        piece(new THREE.BoxGeometry(0.9, h, 0.65, 1, 2, 1), "#7a7c88", {
-          p: [x, fallen ? 0.35 : h / 2 - 0.1, z],
-          r: fallen ? [Math.PI / 2, a, 0.2] : [0, -a, (i % 3) * 0.05],
-          top: "#9a9caa",
-          jitter: 0.14,
-          moss: "#6c8c44",
-          seed: i + 40,
-        }),
-      );
-      block(STONES.x + x, STONES.z + z, fallen ? 0.9 : 0.6);
-    }
-    parts.push(piece(new THREE.BoxGeometry(2.2, 0.7, 1.4), "#6c6e7a", { p: [0, 0.3, 0], top: "#8e909c", jitter: 0.08, moss: "#6c8c44", seed: 3 }));
-    g.add(mesh(merge(parts), mat, STONES.x, -0.05, STONES.z));
-    block(STONES.x, STONES.z, 1.2);
-    const ruin: THREE.BufferGeometry[] = [];
-    for (let i = 0; i < 6; i++) {
-      const h = [2.2, 1.4, 2.8, 0.9, 1.8, 1.1][i];
-      ruin.push(texturedBox(1.6, h, 0.8, new THREE.Vector3(STONES.x + 12 + i * 1.6, h / 2 - 0.05, STONES.z - 6 + i * 0.3), 2));
-      block(STONES.x + 12 + i * 1.6, STONES.z - 6 + i * 0.3, 0.8);
-    }
-    const rm = new THREE.Mesh(merge(ruin), stoneMat);
-    rm.castShadow = true;
-    rm.receiveShadow = true;
-    g.add(rm);
-  }
-
   // ---- saída norte: paliçada fechada (a Estrada Velha vem numa próxima etapa)
   {
     const parts: THREE.BufferGeometry[] = [];
@@ -530,36 +428,32 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
     for (let x = -14; x <= 14; x += 2) block(NORTH_EXIT.x + x, NORTH_EXIT.z - 4, 1.1);
   }
 
-  // ---- objetos de vila e estrada (o que faz o lugar parecer habitado, sem lotar)
+  // ---- construções e marcos (village.ts)
+  const leafMat = animeMaterial({ vertexColors: true, leaf: true });
+  leafMat.map = floraAtlas();
+  leafMat.alphaTest = 0.45;
+  leafMat.alphaToCoverage = true;
+  const glow: { mesh: THREE.Mesh; base: number }[] = [];
+  const mist: [number, number, number][] = [];
+  buildVillage({
+    g, mat, leaf: leafMat, block, shade, bare, glow, mist,
+    flame(p, size, power) {
+      const flame = new THREE.Mesh(new THREE.OctahedronGeometry(0.16 * size, 0), new THREE.MeshBasicMaterial({ color: "#ffb84a" }));
+      flame.position.set(...p);
+      g.add(flame);
+      const light = new THREE.PointLight("#ff9a40", power, 10, 1.6);
+      light.position.set(p[0], p[1] + 0.8, p[2]);
+      g.add(light);
+      torches.push({ power, light, flame, pos: flame.position.clone(), seed: p[0] });
+    },
+  });
   {
-    const crate = crateGeo(1), barrel = barrelGeo(2), pile = woodpileGeo(3);
-    const at = (geo: THREE.BufferGeometry, x: number, z: number, ry: number, r: number, y = -0.05) => {
-      g.add(mesh(geo, mat, x, y, z, ry));
-      if (r > 0) block(x, z, r);
-    };
-    // sítio: carroça, lenha, caixotes e barris encostados na casa
-    const hx = FARM.x, hz = FARM.z;
-    // (a casa é 1,5× maior: tudo fica encostado do lado de fora dela)
-    at(cartGeo(), hx + 10, hz + 7, 0.6, 1.2);
-    at(pile, hx - 8.2, hz - 4.6, 0.15, 0.9);
-    at(crate, hx + 6.4, hz + 4.8, 0.2, 0.4);
-    at(crate, hx + 7.1, hz + 4.4, 0.9, 0.4);
-    at(crate, hx + 6.7, hz + 4.6, 0.5, 0, 0.57);
-    at(barrel, hx + 5.6, hz + 5.0, 0, 0.35);
-    at(barrel, hx - 5.8, hz + 4.9, 0, 0.35);
-    at(barrel, MILL.x - 3.9, MILL.z + 2.6, 0, 0.35);
-    at(crate, MILL.x - 3.5, MILL.z + 3.6, 0.4, 0.4);
-    // perto do portão: barracas de mercador fechadas viram caixotes/barris empilhados
-    for (const [x, z, ry, k] of [[-6.5, WALL_Z - 3.2, 0.2, 0], [-7.3, WALL_Z - 2.6, 0.8, 1], [6.8, WALL_Z - 3.0, 0, 1], [7.6, WALL_Z - 3.6, 0.5, 0], [-6.9, WALL_Z - 4.2, 0, 2]] as const)
-      at(k === 0 ? crate : k === 1 ? barrel : pile, x, z, ry, k === 2 ? 0.9 : 0.4);
-    // acampamento: lenha e caixote
-    at(pile, CAMP.x - 6, CAMP.z - 3, 1.2, 0.9);
-    at(crate, CAMP.x + 2.5, CAMP.z + 5.5, 0.3, 0.4);
-    // oratórios na beira da estrada
     const shrine = shrineGeo();
     for (const z of [118, 40, -70, -120]) {
       const x = roadX(z) + (z % 2 ? -3 : 3);
-      at(shrine, x, z, z % 2 ? 1.4 : -1.4, 0.5);
+      g.add(mesh(shrine, mat, x, -0.05, z, z % 2 ? 1.4 : -1.4));
+      block(x, z, 0.5);
+      shade(x, z, 1.4, 0.7);
     }
   }
 
@@ -581,7 +475,7 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
       const light = new THREE.PointLight("#ffc070", 3, 6, 1.6);
       light.position.set(fx, 2.0, fz);
       g.add(light);
-      torches.push({ light, flame, pos: flame.position.clone(), seed: z * 0.37 });
+      torches.push({ power: 2.2, light, flame, pos: flame.position.clone(), seed: z * 0.37 });
     }
   }
 
@@ -598,26 +492,46 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
     block(px + fx * (len + 0.3), pz + fz * (len + 0.3), 0.6);
     g.add(mesh(boatGeo(), mat, px + fx * (len - 1.5) + fz * 2.5, -0.28, pz + fz * (len - 1.5) - fx * 2.5, ry + 0.15));
   }
-  const reeds = variants(reedGeo, [1, 2, 3]);
+  const low = new Plants({
+    reed: () => ({ wood: null, leaves: standing(CELL.cattail, 1.0, 1.5, 3, "#c8c8b8", "#ffffff", 1) }),
+    reed2: () => ({ wood: null, leaves: standing(CELL.cattail, 1.3, 1.15, 3, "#b8c0a8", "#f4ffe8", 2) }),
+    fern: () => ({ wood: null, leaves: rosette(1, CELL.fern, "green", 9, 0.85, 0.52, 1.25) }),
+    fernDark: () => ({ wood: null, leaves: rosette(2, CELL.fern, "deep", 10, 0.95, 0.5, 1.15) }),
+    fernGold: () => ({ wood: null, leaves: rosette(3, CELL.fern, "gold", 8, 0.8, 0.5, 1.4) }),
+    broad: () => ({ wood: null, leaves: rosette(4, CELL.broad, "green", 5, 0.62, 1.0, 1.2) }),
+    broadDark: () => ({ wood: null, leaves: rosette(5, CELL.broad, "deep", 5, 0.7, 1.0, 1.0) }),
+    bush: () => ({ wood: null, leaves: bush(1, "green", null) }),
+    bushWhite: () => ({ wood: null, leaves: bush(2, "green", "#ffffff") }),
+    bushPink: () => ({ wood: null, leaves: bush(3, "deep", "#ff8ac0") }),
+    bushBerry: () => ({ wood: null, leaves: bush(4, "deep", "#e02a2a") }),
+    bushRed: () => ({ wood: null, leaves: bush(5, "orange", null) }),
+    bushLime: () => ({ wood: null, leaves: bush(6, "lime", "#ffe060") }),
+    bushDry: () => ({ wood: null, leaves: bush(7, "dry", null) }),
+    wheat: () => ({ wood: null, leaves: standing(CELL.wheat, 0.92, 1.0, 2, "#a87a2c", "#ffe08c", 1) }),
+    wheat2: () => ({ wood: null, leaves: standing(CELL.wheat, 0.85, 1.12, 2, "#b0842e", "#fff0a8", 2) }),
+    tall: () => ({ wood: null, leaves: standing(CELL.tall, 1.0, 1.05, 3, "#6a7a34", "#d8dc88", 3) }),
+  });
+  const pickOf = (list: string[]) => list[Math.floor(rnd() * list.length) % list.length];
+
   const lilies = variants(lilyGeo, [2, 3, 4]);
-  const wetRocks = variants(rockGeo, [6, 9]);
+  const wetRocks = variants((s) => boulder(s, 2, "#5c6266", "#9aa0a4", "#5a7a3c"), [6, 9]);
   for (let i = 0; i < 9000; i++) {
     const x = -MAP_HALF + rnd() * (MAP_HALF * 2), z = -30 + rnd() * 110;
     const w = waterAt(x, z);
-    if (w.inside < -1.2 || onRoad(x, z, 1.5) || Math.abs(z - BRIDGE.z) < BRIDGE.halfLen + 2 && Math.abs(x - BRIDGE.x) < 4) continue;
+    if (w.inside < -1.2 || onRoad(x, z, 1.5) || (Math.abs(z - BRIDGE.z) < BRIDGE.halfLen + 2 && Math.abs(x - BRIDGE.x) < 4)) continue;
     if (onPier(x, z, 0.5)) continue;
-    if (w.inside < 0.6 && rnd() < 0.35) reeds.add(mtx(x, -0.06, z, 0.8 + rnd() * 0.5, rnd() * 6.28), rnd());
-    else if (w.kind === "lake" && w.inside > 2.5 && rnd() < 0.08) lilies.add(mtx(x, 0.0, z, 0.9 + rnd() * 0.5, rnd() * 6.28), rnd());
-    else if (w.kind === "river" && w.inside > 0.3 && w.inside < SHALLOW && rnd() < 0.02 && grid.free(x, z, 0.3, 0.6)) {
-      wetRocks.add(mtx(x, -0.18, z, 0.45 + rnd() * 0.3, rnd() * 6.28, 0.6), rnd());
+    // taboas em moitas (não uma cerca contínua)
+    if (w.inside < 0.6 && rnd() < 0.4 && Math.sin(x * 0.37) * Math.sin(z * 0.29 + x * 0.11) > 0.05) low.add(rnd() < 0.5 ? "reed" : "reed2", mtx(x, -0.06, z, 0.75 + rnd() * 0.5, rnd() * 6.28));
+    else if (w.kind === "lake" && w.inside > 2.2 && w.inside < 8 && rnd() < 0.09) lilies.add(mtx(x, 0.0, z, 0.9 + rnd() * 0.5, rnd() * 6.28), rnd());
+    else if (w.kind === "river" && w.inside > 0.2 && w.inside < SHALLOW && rnd() < 0.035 && grid.free(x, z, 0.3, 0.6)) {
+      wetRocks.add(mtx(x, -0.08, z, 0.3 + rnd() * 0.35, rnd() * 6.28), rnd());
       block(x, z, 0.3);
     }
   }
-  reeds.build(g, mat, false, DRAW.small);
   lilies.build(g, mat, false, DRAW.mid);
   wetRocks.build(g, mat);
 
-  // ---- vegetação espalhada pelo vale
+  // ---- árvores: a mata fica nas bordas e nos bosques, com espécies e cores de cada bioma
   const clear = (x: number, z: number, pad: number) => {
     if (onRoad(x, z, pad) || inWheat(x, z) || plaza(x, z) > 0) return false;
     const w = water(x, z);
@@ -627,100 +541,188 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
     return true;
   };
   const inClearing = (x: number, z: number) =>
-    SPAWN_ZONES.some((zn) => Math.hypot(x - zn.x, z - zn.z) < zn.radius * 0.75) ||
-    Math.hypot(x - STONES.x, z - STONES.z) < 11 ||
-    Math.hypot(x - CAMP.x, z - CAMP.z) < 10 ||
-    Math.hypot(x - FARM.x, z - FARM.z) < 14 ||
-    Math.hypot(x - MILL.x, z - MILL.z) < 6;
+    SPAWN_ZONES.some((zn) => Math.hypot(x - zn.x, z - zn.z) < zn.radius * 0.75) || QUIET.some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r);
 
-  const pines = treeVariants(pineGeo, [3, 8, 21]);
-  // centena da semente = paleta da copa (0 verde, 1 verde-amarelo, 2 dourado, 3 laranja, 4 verde, 5 vermelho)
-  const oaks = treeVariants(oakGeo, [5, 12, 30, 104, 113, 207, 220, 309, 411, 515]);
-  const birches = treeVariants(birchGeo, [7, 19, 207]);
-  const leafMat = animeMaterial({ vertexColors: true, sway: true });
-  leafMat.map = leafTexture();
-  leafMat.alphaTest = 0.45;
-  for (let i = 0; i < 16000; i++) {
+  const O = (seed: number, pal: string) => () => oak(seed, pal);
+  const Bi = (seed: number, pal: string) => () => birch(seed, pal);
+  const trees = new Plants({
+    oakG1: O(1, "green"), oakG2: O(2, "green"), oakG3: O(3, "green"), oakD1: O(4, "deep"), oakD2: O(5, "deep"), oakL: O(6, "lime"),
+    oakY1: O(7, "gold"), oakY2: O(8, "gold"), oakO1: O(9, "orange"), oakO2: O(10, "orange"), oakR: O(11, "red"),
+    birL1: Bi(1, "lime"), birL2: Bi(2, "lime"), birY: Bi(3, "gold"),
+    pine1: () => pine(1), pine2: () => pine(2), pine3: () => pine(3), pineB: () => pine(4, "pineBlue"),
+    willow1: () => willow(1), willow2: () => willow(2),
+  });
+  const PINES = ["pine1", "pine2", "pine3", "pineB"], GREENS = ["oakG1", "oakG2", "oakG3", "oakD1", "oakL"];
+  const deads: THREE.Matrix4[] = [];
+  const treeAt: { x: number; z: number; s: number; f: number }[] = [];
+  const plant = (kind: string, x: number, z: number, s: number, r: number, sh: number) => {
+    trees.add(kind, mtx(x, -0.05, z, s, rnd() * 6.28, s * (0.92 + rnd() * 0.16)));
+    block(x, z, r);
+    shade(x, z, sh, 0.62);
+    shade(x, z, r * 3.2, 0.7);
+    bare(x, z, r * 1.7);
+  };
+  // salgueiros na beira do lago
+  for (const a of [1.35, 1.75, 2.95, 3.6, 5.1, 5.75]) {
+    const R = lakeR(a) + 2.4, x = LAKE.x + Math.cos(a) * R, z = LAKE.z + Math.sin(a) * R;
+    if (waterAt(x, z).inside > -1.2 || onRoad(x, z, 2) || inWheat(x, z) || !grid.free(x, z, 0.8, 2)) continue;
+    plant(rnd() < 0.5 ? "willow1" : "willow2", x, z, 2.5 + rnd() * 0.6, 0.75, 4.5);
+    treeAt.push({ x, z, s: 2.6, f: 0.2 });
+  }
+  for (let i = 0; i < 17000; i++) {
     const x = (rnd() - 0.5) * (MAP_HALF * 2 + 24), z = -MAP_HALF - 12 + rnd() * (WALL_Z - 6 + MAP_HALF + 12);
     const f = forest(x, z);
     // campo aberto quase sem árvore (uma ou outra solta); a mata fica nas bordas e nos bosques
-    if (rnd() > (f < 0.3 ? 0.0022 : f * 0.6)) continue;
-    if (!clear(x, z, 3.5) || inClearing(x, z)) continue;
-    // escala "oldschool" (Metin/Priston/WoW): árvore bem mais alta que o personagem (8–15 m),
-    // tronco grosso e copa larga, mais espaçadas entre si
+    if (rnd() > (f < 0.3 ? 0.0024 : f * 0.6)) continue;
+    if (!clear(x, z, 3.5) || inClearing(x, z) || waterAt(x, z).inside > -4.2) continue;
+    const b = biome(x, z);
     const q = rnd();
-    const kind = f > 0.55 ? (q < 0.6 ? 0 : q < 0.85 ? 1 : 2) : q < 0.15 ? 0 : q < 0.7 ? 1 : 2;
-    const s = kind === 0 ? 2.6 + rnd() * 1.0 : kind === 1 ? 2.3 + rnd() * 0.8 : 2.2 + rnd() * 0.7;
-    const r = (kind === 1 ? 0.3 : kind === 0 ? 0.24 : 0.18) * s;
-    const pad = (kind === 1 ? 1.6 : kind === 0 ? 1.05 : 0.95) * s;
+    if (b.waste > 0.35 && q < 0.6) {
+      const s = 1.9 + rnd() * 1.0;
+      if (!grid.free(x, z, 0.5, 2.2)) continue;
+      deads.push(mtx(x, -0.05, z, s, rnd() * 6.28));
+      block(x, z, 0.2 * s);
+      shade(x, z, 1.6, 0.5);
+      continue;
+    }
+    // escala "oldschool": árvore bem mais alta que o personagem (8–15 m), espaçadas entre si
+    let kind: string;
+    if (b.dark > 0.4) kind = q < 0.72 ? pickOf(PINES) : pickOf(["oakD1", "oakD2", "oakG3"]);
+    else if (b.autumn > 0.4) kind = q < 0.16 ? pickOf(PINES) : q < 0.34 ? "birY" : q < 0.92 ? pickOf(["oakY1", "oakY2", "oakO1", "oakO2", "oakR", "oakO1"]) : "oakL";
+    else if (b.dry > 0.4) kind = q < 0.45 ? "birY" : pickOf(["oakL", "oakY1", "oakG2"]);
+    else if (b.lush > 0.4) kind = q < 0.35 ? pickOf(["birL1", "birL2"]) : pickOf(["oakG1", "oakG2", "oakL"]);
+    else if (f > 0.55) kind = q < 0.52 ? pickOf(PINES) : q < 0.84 ? pickOf(GREENS) : q < 0.93 ? pickOf(["birL1", "birL2"]) : pickOf(["oakY1", "oakO1"]);
+    else kind = q < 0.14 ? pickOf(PINES) : q < 0.7 ? pickOf(GREENS) : q < 0.86 ? pickOf(["birL1", "birL2"]) : pickOf(["oakY2", "oakO2", "oakR"]);
+    const pn = kind.startsWith("pine"), bi = kind.startsWith("bir");
+    const s = pn ? 2.3 + rnd() * 1.1 : bi ? 2.1 + rnd() * 0.7 : 2.3 + rnd() * 0.9;
+    const r = (pn ? 0.2 : bi ? 0.15 : 0.24) * s;
+    const pad = (pn ? 1.05 : bi ? 0.8 : 1.45) * s;
     if (!grid.free(x, z, r, pad)) continue;
-    (kind === 0 ? pines : kind === 1 ? oaks : birches).add(mtx(x, -0.05, z, s, rnd() * 6.28), rnd());
-    block(x, z, r);
+    plant(kind, x, z, s, r, (pn ? 1.3 : bi ? 1.0 : 1.7) * s);
+    treeAt.push({ x, z, s, f });
   }
-  pines.build(g, mat, leafMat);
-  oaks.build(g, mat, leafMat);
-  birches.build(g, mat, leafMat);
+  trees.build(g, mat, leafMat, true, DRAW.big, 44);
+  g.add(instanced(deadTree(1), mat, deads.filter((_, i) => i % 2 === 0)), instanced(deadTree(2), mat, deads.filter((_, i) => i % 2 === 1)));
 
-  const rocks = variants(rockGeo, [3, 4, 5, 15, 26, 27]);
-  for (let i = 0; i < 170; i++) {
-    const x = (rnd() - 0.5) * MAP_HALF * 1.95, z = (rnd() - 0.5) * MAP_HALF * 1.95;
-    if (!clear(x, z, 1.5)) continue;
-    // pedras de vários tamanhos, com alguns matacões grandes
-    const s = rnd() < 0.12 ? 2.6 + rnd() * 1.6 : 0.8 + rnd() * 1.4;
-    if (!grid.free(x, z, 0.6 * s, 0.8)) continue;
-    rocks.add(mtx(x, -0.05, z, s, rnd() * 6.28), rnd());
-    block(x, z, 0.6 * s);
+  // ---- pedras: grupos soltos, mais na mata e nas encostas, com alguns matacões
+  const rocks = variants(rockCluster, [3, 4, 5, 6, 7, 8]);
+  const slope = (x: number, z: number) => Math.hypot(terrainH(x + 1, z) - terrainH(x - 1, z), terrainH(x, z + 1) - terrainH(x, z - 1)) / 2;
+  for (let i = 0; i < 900; i++) {
+    const x = (rnd() - 0.5) * MAP_HALF * 2.05, z = (rnd() - 0.5) * MAP_HALF * 2.05;
+    const want = 0.13 + slope(x, z) * 1.6 + biome(x, z).waste * 0.6;
+    if (rnd() > want || !clear(x, z, 1.5)) continue;
+    const s = rnd() < 0.14 ? 2.4 + rnd() * 1.8 : 0.7 + rnd() * 1.1;
+    if (!grid.free(x, z, 0.7 * s, 0.8)) continue;
+    rocks.add(mtx(x, -0.08, z, s, rnd() * 6.28), rnd());
+    block(x, z, 0.72 * s);
+    shade(x, z, 1.5 * s, 0.75);
+    bare(x, z, 0.7 * s);
   }
   rocks.build(g, mat);
 
-  const bushes = variants(bushGeo, [1, 2, 3]);
-  const berries = variants(berryBushGeo, [1, 2]);
-  const ferns = variants(fernGeo, [1, 2, 3]);
+  // ---- mata rasteira: nasce em volta das árvores (samambaia, folha larga, arbusto, cogumelo),
+  // e no campo só moitas soltas
   const stumps: THREE.Matrix4[] = [], logs: THREE.Matrix4[] = [], shrooms: THREE.Matrix4[] = [];
-  for (let i = 0; i < 2600; i++) {
-    const x = (rnd() - 0.5) * MAP_HALF * 1.98, z = (rnd() - 0.5) * MAP_HALF * 1.98;
-    if (!clear(x, z, 1.2)) continue;
-    const f = forest(x, z);
-    // no campo aberto sobra pouca coisa: o grosso dos arbustos fica na beira da mata
-    if (f < 0.25 && rnd() < 0.7) continue;
-    const q = rnd();
-    if (q < 0.55) {
-      if (f > 0.35 && rnd() < 0.6) ferns.add(mtx(x, -0.05, z, 1.2 + rnd() * 0.8, rnd() * 6.28), rnd());
-      else if (rnd() < 0.18) berries.add(mtx(x, -0.05, z, 1.1 + rnd() * 0.5, rnd() * 6.28), rnd());
-      else bushes.add(mtx(x, -0.05, z, 1.0 + rnd() * 0.8, rnd() * 6.28), rnd());
+  const under = (x: number, z: number, f: number) => {
+    if (!clear(x, z, 0.9)) return;
+    const b = biome(x, z), q = rnd();
+    const s = 0.85 + rnd() * 0.6, m = mtx(x, -0.05, z, s, rnd() * 6.28);
+    if (b.waste > 0.4) return low.add(q < 0.5 ? "bushDry" : "tall", m);
+    const big = () => {
+      shade(x, z, 1.1 * s, 0.6);
+      bare(x, z, 0.5 * s);
+    };
+    if (b.autumn > 0.4) {
+      if (q < 0.34) low.add("fernGold", m);
+      else if (q < 0.62) big(), low.add("bushRed", m);
+      else if (q < 0.72) shrooms.push(m);
+      else low.add(q < 0.86 ? "fern" : "tall", m);
+    } else if (b.dark > 0.35 || f > 0.6) {
+      if (q < 0.45) low.add("fernDark", m);
+      else if (q < 0.66) low.add("broadDark", m);
+      else if (q < 0.76) shrooms.push(m);
+      else big(), low.add(q < 0.88 ? "bushBerry" : "bush", m);
+    } else if (b.dry > 0.4) low.add(q < 0.55 ? "tall" : q < 0.8 ? "bushLime" : "bushDry", m);
+    else if (q < 0.25) low.add("fern", m);
+    else if (q < 0.42) low.add("broad", m);
+    else if (q < 0.5) low.add("tall", m);
+    else big(), low.add(pickOf(["bush", "bush", "bushWhite", "bushPink", "bushLime"]), m);
+  };
+  for (const t of treeAt) {
+    const n = t.f > 0.4 ? 1 + Math.floor(rnd() * 3) : 1 + Math.floor(rnd() * 2);
+    for (let k = 0; k < n; k++) {
+      const a = rnd() * 6.28, d = 0.45 * t.s + rnd() * 2.4;
+      under(t.x + Math.cos(a) * d, t.z + Math.sin(a) * d, t.f);
     }
-    else if (q < 0.65 && grid.free(x, z, 0.35, 0.5)) {
-      stumps.push(mtx(x, -0.05, z, 0.8 + rnd() * 0.5, rnd() * 6.28));
-      block(x, z, 0.35);
-    } else if (q < 0.72 && grid.free(x, z, 0.5, 0.5)) {
-      logs.push(mtx(x, -0.05, z, 0.8 + rnd() * 0.4, rnd() * 6.28));
-      block(x, z, 0.5);
-    } else if (f > 0.4) shrooms.push(mtx(x, -0.03, z, 0.9 + rnd() * 0.6, rnd() * 6.28));
+    if (t.f > 0.4 && rnd() < 0.09) {
+      const a = rnd() * 6.28, x = t.x + Math.cos(a) * 2.4, z = t.z + Math.sin(a) * 2.4;
+      if (clear(x, z, 1.2) && grid.free(x, z, 0.5, 0.4)) {
+        const st = rnd() < 0.4;
+        (st ? stumps : logs).push(mtx(x, -0.05, z, 0.9 + rnd() * 0.5, rnd() * 6.28));
+        block(x, z, st ? 0.35 : 0.5);
+        shade(x, z, 1.3, 0.6);
+      }
+    }
   }
-  bushes.build(g, mat, false, DRAW.mid);
-  berries.build(g, mat, false, DRAW.mid);
-  ferns.build(g, mat, false, DRAW.mid);
+  for (let i = 0; i < 260; i++) {
+    const x = (rnd() - 0.5) * MAP_HALF * 1.98, z = (rnd() - 0.5) * MAP_HALF * 1.98;
+    if (forest(x, z) < 0.3 && grid.free(x, z, 0.4, 0.4) && !inClearing(x, z)) for (let k = 0; k < 1 + rnd() * 2; k++) under(x + (rnd() - 0.5) * 2.2, z + (rnd() - 0.5) * 2.2, 0);
+  }
   g.add(instanced(stumpGeo(1), mat, stumps, true, DRAW.mid), instanced(logGeo(2), mat, logs, true, DRAW.mid), instanced(mushroomGeo(3), mat, shrooms, false, DRAW.small));
 
-  const tufts = variants(tuftGeo, [1, 2]);
-  const flowers = variants(flowerGeo, [1, 2, 3]);
-  for (let i = 0; i < 9000; i++) {
-    const x = (rnd() - 0.5) * (MAP_HALF * 2 + 16), z = -MAP_HALF - 8 + rnd() * (WALL_Z - 1 + MAP_HALF + 8);
-    if (onRoad(x, z, 0.3) || inWheat(x, z) || plaza(x, z) > 0.2 || water(x, z).depth > 0) continue;
-    if (rnd() < 0.16 && forest(x, z) < 0.5) flowers.add(mtx(x, -0.04, z, 0.9 + rnd() * 0.5, rnd() * 6.28), rnd());
-    else tufts.add(mtx(x, -0.04, z, 0.8 + rnd() * 0.7, rnd() * 6.28), rnd());
-  }
-  tufts.build(g, mat, false, DRAW.small);
-  flowers.build(g, mat, false, DRAW.small);
-
-  const wheat = variants(wheatGeo, [1, 2]);
   for (const f of WHEAT_FIELDS)
-    for (let z = f.z0 + 0.35; z < f.z1; z += 0.7)
-      for (let x = f.x0 + 0.3; x < f.x1; x += 0.5) {
-        if (!inWheat(x, z) || rnd() < 0.08) continue;
-        wheat.add(mtx(x + (rnd() - 0.5) * 0.2, -0.05, z + (rnd() - 0.5) * 0.12, 0.85 + rnd() * 0.35, rnd() * 6.28, 0.8 + rnd() * 0.45), rnd());
+    for (let z = f.z0 + 0.35; z < f.z1; z += 0.62)
+      for (let x = f.x0 + 0.3; x < f.x1; x += 0.6) {
+        if (!inWheat(x, z) || rnd() < 0.05) continue;
+        low.add(rnd() < 0.5 ? "wheat" : "wheat2", mtx(x + (rnd() - 0.5) * 0.3, -0.05, z + (rnd() - 0.5) * 0.2, 0.9 + rnd() * 0.25, rnd() * 6.28, 0.85 + rnd() * 0.3));
       }
-  wheat.build(g, mat, false, DRAW.mid);
+  low.build(g, mat, leafMat, false, DRAW.mid);
+
+  // ---- chão: um mapa pintado do vale inteiro (visto de longe, e que dá a cor da grama) + blocos
+  // detalhados em volta do jogador + a grama
+  for (const [x, z, r] of [[FARM.x - 3, FARM.z, 8], [FARM.x + 3, FARM.z, 8], [MILL.x, MILL.z, 5.5]] as const) shade(x, z, r, 0.8), bare(x, z, r * 0.62);
+  const fns: GroundFns = { nearestRoad, water, inWheat, forest, plaza, biome, ao };
+  const BN = MAP_R * 4;
+  const baseImg = new Uint8ClampedArray(BN * BN * 4);
+  paintGround(baseImg, BN, -MAP_R, -MAP_R, MAP_R * 2, 0, BN, fns);
+  const baseMap = new THREE.DataTexture(new Uint8Array(baseImg.buffer), BN, BN);
+  baseMap.colorSpace = THREE.SRGBColorSpace;
+  baseMap.magFilter = THREE.LinearFilter;
+  baseMap.minFilter = THREE.LinearMipmapLinearFilter;
+  baseMap.generateMipmaps = true;
+  baseMap.anisotropy = 4;
+  baseMap.needsUpdate = true;
+  {
+    const baseMat = animeMaterial({ vertexColors: false, ground: true });
+    baseMat.map = baseMap;
+    const near = new THREE.PlaneGeometry(MAP_R * 2, MAP_R * 2, MAP_R, MAP_R).rotateX(-Math.PI / 2);
+    const uv = near.attributes.uv, ps = near.attributes.position;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, (ps.getX(i) + MAP_R) / (MAP_R * 2), (ps.getZ(i) + MAP_R) / (MAP_R * 2));
+    const base = new THREE.Mesh(near, baseMat);
+    base.position.y = -0.14;
+    base.receiveShadow = true;
+    base.frustumCulled = false;
+    g.add(base);
+    // campo além do mapa, até o pé da serra
+    const far = new THREE.Mesh(new THREE.RingGeometry(MAP_R - 4, MAP_R + 480, 64, 12).rotateX(-Math.PI / 2), animeMaterial({ vertexColors: false, color: "#557a3c", ground: true }));
+    far.position.y = -0.6;
+    far.frustumCulled = false;
+    g.add(far);
+  }
+  const ground = new GroundChunks(g, fns);
+  ground.update(START.x, START.z, 1e9, 12);
+  const bareMap = new Float32Array((MAP_R * 2) ** 2);
+  for (const [x, z, r] of bareSpots)
+    for (let j = Math.floor(z - r); j <= z + r; j++)
+      for (let i = Math.floor(x - r); i <= x + r; i++) {
+        const u = i + MAP_R, v = j + MAP_R;
+        if (u < 0 || v < 0 || u >= MAP_R * 2 || v >= MAP_R * 2) continue;
+        const k = Math.max(0, Math.min(1, (r + 0.35 - Math.hypot(i + 0.5 - x, j + 0.5 - z)) / 0.7));
+        bareMap[v * MAP_R * 2 + u] = Math.max(bareMap[v * MAP_R * 2 + u], k);
+      }
+  const small = typeof window !== "undefined" && window.innerWidth < 900;
+  const grass = buildGrass(grassData((x, z) => bareMap[Math.floor(z + MAP_R) * MAP_R * 2 + Math.floor(x + MAP_R)]), baseMap, small ? 2 : 4.2);
+  g.add(grass.mesh);
 
   // ---- minimapa: 1 pixel por metro, mesmas regras do chão
   const minimap = document.createElement("canvas");
@@ -755,6 +757,22 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
     ctx.fillRect(MILL.x + MAP_HALF - 2, MILL.z + MAP_HALF - 2, 4, 4);
     ctx.fillStyle = "#e8d8a8";
     ctx.fillRect(CAMP.x + MAP_HALF - 3, CAMP.z + MAP_HALF - 3, 6, 6);
+    // marcos: carvalho, cabana, torre, cachoeira, tocas e telhados de Tresvias
+    const dot = (x: number, z: number, r: number, c: string) => {
+      ctx.fillStyle = c;
+      ctx.beginPath();
+      ctx.arc(x + MAP_HALF, z + MAP_HALF, r, 0, Math.PI * 2);
+      ctx.fill();
+    };
+    dot(...LM.oak, 6, "#2e6a2e");
+    dot(...LM.oak, 3.5, "#4e9a44");
+    dot(...LM.tower, 3.6, "#9a96a2");
+    dot(...LM.tower, 1.8, "#5a5662");
+    dot(...LM.hut, 2.6, "#7a5a3a");
+    dot(...LM.fall, 3.4, "#dff2fa");
+    dot(...LM.bearCave, 3, "#3a343c");
+    dot(...LM.wolfDen, 3, "#3a343c");
+    dot(...LM.statue, 1.6, "#e8e4e0");
     ctx.fillStyle = "#c8c8d4";
     ctx.beginPath();
     ctx.arc(STONES.x + MAP_HALF, STONES.z + MAP_HALF, 5, 0, Math.PI * 2);
@@ -763,17 +781,25 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
 
   let t = 0;
   let cullTick = 0;
+  let drawK = 1;
   return {
     torches,
     grid,
     spinners,
+    mist,
     minimap,
-    update(dt, focus, cam) {
+    setQuality(grassK, dk) {
+      grass.setDensity(grassK);
+      drawK = dk;
+    },
+    update(dt, focus, cam, player) {
       // distância de desenho (a cada poucos quadros)
       if ((cullTick = (cullTick + 1) % 6) === 0)
-        for (const c of CULL) c.mesh.visible = Math.hypot(c.x - cam.x, c.z - cam.z) < c.r;
+        for (const c of CULL) c.mesh.visible = Math.hypot(c.x - cam.x, c.z - cam.z) < c.r * drawK;
       t += dt;
       waterMesh.update(t);
+      for (const q of glow) (q.mesh.material as THREE.MeshBasicMaterial).color.setRGB(0.25, 0.8, 1.1).multiplyScalar(q.base * (0.85 + 0.35 * Math.sin(t * 1.4)));
+      grass.update(tmpF.copy(focus).lerp(player, 0.35), player);
       // nos primeiros segundos pinta mais rápido (o chão em volta do início)
       ground.update(focus.x, focus.z, t < 3 ? 40 : 6, 80);
     },
