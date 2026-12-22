@@ -360,7 +360,8 @@ interface Regra {
 }
 // o ponto da folha mais perto de um ponto qualquer
 const S0 = { h: 0, nx: 0, ny: 0, nz: 0, fora: 0, linha: 0 };
-function maisPerto(F: Folha, px: number, py: number, pz: number, col: number, em: number) {
+// (`longe`: além desta distância, ao quadrado, de todos os pontos, nem procura o triângulo)
+function maisPerto(F: Folha, px: number, py: number, pz: number, col: number, em: number, longe = 1e9) {
   const { x, n, N, M } = F;
   let m = 1e9;
   let qi = 0;
@@ -378,6 +379,10 @@ function maisPerto(F: Folha, px: number, py: number, pz: number, col: number, em
         qj = j;
       }
     }
+  if (m > longe) {
+    S0.h = S0.fora = 9;
+    return;
+  }
   m = 1e9;
   let bx = 0;
   let by = 0;
@@ -1142,7 +1147,7 @@ export class Pano {
         this.porFora(F, 0.045);
         this.naManga(F, l);
         F.empurra(this.mao[l], 0.03);
-        if (l === 1) F.empurra(this.dado, 0.02);
+        if (l === 1) F.empurra(this.dado, 0.03);
         if (this.onde.banco > -1e8) this.lugar(F, 0.02, chao, 0.02);
         F.fecha(h);
       }
@@ -1389,7 +1394,7 @@ export class Pano {
         for (const R of H.regras) {
           const g = R.vao[i];
           if (g === 0) continue;
-          maisPerto(R.folha, px, py, pz, (q[i * 4] / 3) % R.folha.N, R.perto);
+          maisPerto(R.folha, px, py, pz, (q[i * 4] / 3) % R.folha.N, R.perto, 0.09);
           if (R.murcha && S0.fora < 0.045 && S0.h > -0.16 && S0.h < 0.16) {
             // (tudo em rampa: um ponto na beira da regra não pode pular de um lado para o outro a cada quadro)
             const u = 0.85 * lim((2.75 - S0.linha) / 1.1, 0, 1) * lim((0.045 - S0.fora) / 0.03, 0, 1) * lim((0.16 - Math.abs(S0.h)) / 0.05, 0, 1);

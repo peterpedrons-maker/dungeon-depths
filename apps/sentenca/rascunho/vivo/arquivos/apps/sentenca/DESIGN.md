@@ -13739,7 +13739,7 @@ do jogador saíam do lugar). Agora:
 ## 276. O tema do Escrivão, o Museu com som e o portão que só soa subindo (22/12)
 
 - **O tema do Escrivão** (`docs/som_escrivao.md`): com ele à vista a música da sala recua e entra um cravo que é só dele, quatro notas que não resolvem, sobre um contrabaixo parado. Ele some,
-  a música volta de onde estaria. `ctx.temaEscrivao(modo)`, a cada quadro. A versão que o Pedro aprovou se perdeu com a máquina: esta é nova, do mesmo desenho, e espera o ouvido dele.
+  a música volta de onde estaria. `ctx.temaEscrivao(modo)`, a cada quadro. A versão que o Pedro aprovou se perdeu com a máquina: esta é nova, do mesmo desenho, e ele a aprovou no mesmo dia.
 - **O Museu dos Nomes, a obra, o Contador e o fogo que corre na canaleta** ganharam som (`docs/cap4/som.md`, 19ª leva). As peças do Museu soam todas iguais: o peso delas é a pergunta.
 - **O portão da Chama Curta** tem ferro só na subida. A descida continua muda: avisaria que o tempo acabou.
 - **Os sons raros das três salas do capítulo 1** estão escritos e desligados (`src/scene/sonsCap1.ts`), à espera dos objetos.

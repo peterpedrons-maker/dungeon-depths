@@ -1,0 +1,11 @@
+import { createRequire } from 'node:module';
+const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
+const q = process.argv[2];
+const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio'] });
+const p = await b.newPage({ viewport: { width: 320, height: 180 } }); const er = [];
+p.on('pageerror', (e) => er.push(e.message)); p.on('response', (r) => r.status() >= 400 && er.push(r.status() + ' ' + r.url()));
+await p.goto(`http://127.0.0.1:5320/?${q}&splash=0&titulo=0&intro=0&lang=pt`);
+await p.waitForFunction(() => window.__mdd?.boot?.().ready && window.__mdd.state().room >= 0, null, { timeout: 100000 });
+await p.mouse.click(160, 90); await p.keyboard.press('Shift'); await p.waitForTimeout(8000);
+console.log(q, JSON.stringify(await p.evaluate(() => ({ sala: window.__mdd.rooms()[window.__mdd.state().room]?.n, som: window.__mdd.audio?.().state, esc: window.__mdd.music?.().esc }))), er.length ? er : 'sem erro');
+await b.close();

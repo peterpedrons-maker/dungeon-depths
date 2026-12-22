@@ -2,7 +2,7 @@
 
 Enquanto o Escrivão está à vista, a música da sala recua e entra o tema dele; ele some, o tema se desfaz e a música volta de onde estaria, sem corte.
 O Pedro aprovou a primeira versão («Ficou otimo assim.»). Ela se perdeu com a máquina antes de ser enviada: **esta é uma versão nova, feita do mesmo
-desenho, e não a mesma gravação.** Vale a aprovação dela só depois de ele ouvir de novo.
+desenho, e não a mesma gravação.** O Pedro ouviu esta também e aprovou (22/12: «Sim, tudo aprovado»).
 
 ## O que se ouve
 

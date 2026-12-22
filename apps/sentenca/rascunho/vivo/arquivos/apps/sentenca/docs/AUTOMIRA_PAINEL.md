@@ -299,9 +299,9 @@ três consertos (em desenvolvimento, `globalThis.__miraAntiga = true` volta a el
 
 | Sala | Antes (certos / tiros) | Depois (certos / tiros) | O que sobra |
 |---|---|---|---|
-| s7 O Pátio Partido | 62 / 80 | **77 / 80** | 1 com a mão encostada numa estela; 2 em que o alvo do teste estava atrás de outra estela (a mira foi, certa, para a da frente) |
+| s7 O Pátio Partido | 62 / 80 | **78 / 80** | nenhum defeito: nas 2 o alvo do teste estava atrás de outra estela, e a mira foi, certa, para a da frente |
 | s13 Debaixo do Templo | 18 / 48 | **42 / 44** | nenhum defeito: 1 quique certo (o jogador embaixo do gancho: é a regra); 1 em que o fardo estava mesmo na frente |
-| s8 Entulho | 66 / 71 | **69 / 71** | 2 a conferir (E5, K) |
+| s8 Entulho | 66 / 71 | **71 / 71** | – |
 | s6 Por Cima das Casas | 41 / 48 | **45 / 48** | nenhum defeito: 2 na tábua vizinha (de lado e de longe, as duas ficam a uns 5 graus); 1 na plaquinha do rótulo, que está na frente e quica |
 | s1 Pedra Solta | 40 / 46 | **44 / 46** | nenhum defeito: 1 em que outra pedra estava na frente; 1 quique certo (o jogador em cima do lugar: é a regra) |
 | s4 A Nave | 35 / 42 | **42 / 43** | Q1 rente a uma quina, a 6,6 m (raro: ali a mira quase nunca gruda) |

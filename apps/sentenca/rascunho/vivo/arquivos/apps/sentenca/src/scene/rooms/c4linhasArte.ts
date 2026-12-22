@@ -235,7 +235,7 @@ function quemVinhaLer(o: ArteLinhas) {
       for (let k = 0; k < n; k++)
         no(g0 + (k + 0.5) * dg, r, (x, z, a) => {
           bloco(L - 0.015, 0.13, 0.46 + (k % 2) * 0.03, x, 0.395 + (((k + sd) % 3) - 1) * 0.008, z, -a, M.dressed, sd * 31 + k);
-          for (let q = 0; q < 3; q++) no(g0 + (k + (q + 0.5) / 3) * dg, r, (u, v) => vd.solido(u - 0.21, 0, v - 0.21, u + 0.21, 0.46, v + 0.21));
+          for (let q = 0; q < 4; q++) no(g0 + (k + (q + 0.5) / 4) * dg, r, (u, v) => vd.solido(u - 0.235, 0, v - 0.235, u + 0.235, 0.475, v + 0.235));
           kit.contact(x, z, L * 1.25, 1.0, F);
         });
       for (let k = 0; k <= n; k++) no(g0 + Math.min(n - 0.18, Math.max(0.18, k)) * dg, r, (x, z, a) => bloco(0.3, 0.34, 0.36, x, 0.165, z, -a, M.stone, sd * 17 + k));
@@ -254,7 +254,7 @@ function quemVinhaLer(o: ArteLinhas) {
     });
     no(30.5, 6.42, (x, z, a) => {
       bloco(0.62, 0.13, 0.44, x, 0.17, z, -a, M.dressed, 1743, 0.42);
-      vd.solido(x - 0.3, 0, z - 0.25, x + 0.3, 0.34, z + 0.25);
+      vd.solido(x - 0.36, 0, z - 0.34, x + 0.36, 0.38, z + 0.34);
       kit.contact(x, z, 0.95, 0.8, F);
     });
     no(-36.6, 4.95, (x, z, a) => bloco(0.24, 0.14, 0.2, x, 0.06, z, a, M.dressed, 1745));
@@ -328,7 +328,7 @@ function quemVinhaLer(o: ArteLinhas) {
     p(M.collar, 0.56, 0.68, z - 0.82, 0.85, 0.77, z + 0.82);
     p(M.stone, 0, 0, z - 0.6, 0.6, 0.4, z + 0.6);
     vd.solido(Math.min(face, face + s * 0.85), 0, z - 0.82, Math.max(face, face + s * 0.85), 0.77, z + 0.82);
-    boxes.push({ min: V(Math.min(face, face + s * 0.36), F + 0.77, z - 0.72), max: V(Math.max(face, face + s * 0.36), F + 2.17, z + 0.72) });
+    boxes.push({ min: V(Math.min(face, face + s * 0.36), F + 0.77, z - 0.8), max: V(Math.max(face, face + s * 0.36), F + 2.17, z + 0.8) });
     kit.contact(face + s * 0.5, z, 1.6, 2.3, F);
   };
   {
