@@ -67,6 +67,10 @@ lista em **Domains**.)
 **O limite (22/12):** o plano grátis aceita 100 montagens por dia, e TODO envio à branch conta, mesmo com `[skip ci]` (isso só vale para o GitHub) e mesmo cancelado. Por isso a
 cópia automática (`tools/salva_rascunho.sh`) envia a cada 30 minutos, não a cada 5. Quem publica roda antes `npm run build:demo` no conjunto exato de arquivos.
 
+**E-mail de erro de OUTRA branch (22/12):** «The specified Root Directory "apps/sentenca" does not exist», numa branch como `claude/arena-guerreiro`, não é
+defeito da «Sentença»: o Vercel tenta montar a demo em toda branch do repositório, e nas de outros jogos esta pasta não existe. A demo no ar não muda. Para
+parar: **Settings → Environments → Preview → Branch Tracking**, desligar (antes, conferir que em **Production** está `claude/criar-algo-9inrfg`).
+
 Não precisa fazer nada: **a cada push na branch `claude/criar-algo-9inrfg`**, o Vercel monta a demo de novo sozinho (com o capítulo 1 como estiver no
 código). Se quiser que ele só monte quando o jogo mudar, em **Settings → Git** ligue a opção de pular quando nada mudou na pasta
 («Ignored Build Step»: escolha **Only build if there are changes in a folder** com `apps/sentenca`).

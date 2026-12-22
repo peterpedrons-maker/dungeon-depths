@@ -35,6 +35,7 @@ import { arcOver, makeRoda, rodaChain, rodaWheel } from '../pesoRoda';
 import { PLANTA_ON, planDoors } from '../plan';
 import { aoStripTexture, sootTexture, wearTexture } from '../textures';
 import type { Box, Ctx, Interactable, Rect, Room } from '../types';
+import { propsContrapeso } from './cap2Props';
 import { T } from '../../i18n';
 import { diary, diaryStore } from '../../story/diary';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -811,7 +812,10 @@ export function buildC2Contrapeso(ctx: Ctx): Room {
     kit.solid(new THREE.Box3(V3(-3.62, 0, Z0), V3(-2.05, 1.9, -7.52)));
     kit.contact(-3.05, -8.1, 1.6, 1.6);
   }
+  // (22/12, docs/props_salas.md) o lugar de trabalho: o moinho parado, os sacos, o varal; longe da borda e das peças
+  propsContrapeso(kit, (w, h, d, x, y, z) => B.stone(w, h, d, M.dressed, x, y, z));
   B.flush(kit);
+  kit.bake(); // (junta as sombras de contato, a fuligem e o gasto; faltava nesta sala, que ficava também sem a fumaça das tochas)
 
   // ══ O ESTADO ══
   let solved = false;

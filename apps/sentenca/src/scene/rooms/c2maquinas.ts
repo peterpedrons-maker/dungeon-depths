@@ -27,6 +27,7 @@ import { makeTorch, type Torch } from '../firegrid';
 import { arcOver, rodaChain, rodaWheel } from '../pesoRoda';
 import { PLANTA_ON, planDoors } from '../plan';
 import type { Box, Ctx, Interactable, Rect, Room } from '../types';
+import { propsMaquinas } from './cap2Props';
 import { T } from '../../i18n';
 import { diary, diaryStore } from '../../story/diary';
 import { HER_PAGES } from '../../story/herpages';
@@ -799,6 +800,7 @@ export function buildC2Maquinas(ctx: Ctx): Room {
   }
   // o chão do salão (as bocas dos poços já estão na lista)
   kit.add(floorShape());
+  propsMaquinas(kit, { X0, X1, Z0, Z1, YL, LOW, PX1, PZ0 }); // (22/12, docs/props_salas.md: quem dormia ao lado da máquina)
 
   B.flush(kit);
   kit.bake();

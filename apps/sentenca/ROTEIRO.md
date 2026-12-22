@@ -339,8 +339,9 @@ jogando e os relatórios de erro do aparelho dele.
 2. **O tema do Escrivão e os sons do Museu, da obra, do Contador, da trilha e do portão:** aprovados pelo Pedro e publicados (v390; §276). Falta ouvir a cena do giz com o tema.
 3. **O Escrivão novo, com a roupa de tecido:** aprovado pelo Pedro no vídeo, menos um tremor da capa ao sentar e ao se debruçar, em conserto; depois publicar. Medir num celular de verdade: o pano custa 2 a 2,5 ms por quadro no PC de teste.
 4. **A arte das salas 15 a 17:** aprovada pelo Pedro nas fotos e publicada (v392; `docs/cap4/arte.md`). Os sons delas (água, gotas, correntes, panos, fonte): aprovados pelo Pedro e publicados (v393; `docs/cap4/som.md`).
-5. **Os objetos** (`docs/props_salas.md`; quatro grupos de três salas, o Pedro vê cada grupo antes do próximo): o grupo 1 (Na Fila, Atrás das Grades, Os Banhos Secos) aprovado e publicado (v394); o 2 (O Moinho,
-   Onde Dormi, O Caracol) em feitura, com os sons raros de `src/scene/sonsCap1.ts`; depois o 3 (Vertigem, Temos Visita, Sem Resposta) e o 4 (Cinzas, Todos Contra Mim, Arco do Triunfo).
+5. **Os objetos** (`docs/props_salas.md`; quatro grupos de três salas, o Pedro vê cada grupo antes do próximo): os grupos 1 (Na Fila, Atrás das Grades, Os Banhos Secos; v394) e
+   2 (O Moinho, Onde Dormi, O Caracol; v395) aprovados e publicados; o 3 (Vertigem, Temos Visita, Sem Resposta) em feitura; depois o 4 (Cinzas, Todos Contra Mim, Arco do Triunfo).
+   Falta o som raro das salas do grupo 2 (o que os objetos pedem está em `docs/props_salas.md`): fazer junto com o dos grupos 3 e 4.
 
 O trabalho em andamento fica em `rascunho/` (cópia automática: `tools/salva_rascunho.sh`).
 
