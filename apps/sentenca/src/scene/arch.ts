@@ -8,7 +8,7 @@
 //  · Fumaça de tocha e gota que pinga (vida, pouca e com motivo).
 // Tudo em metros; as texturas repetem a cada `ST` metros (a mesma densidade de pixel do resto do jogo: 107 px por metro no PC, metade no celular).
 import * as THREE from 'three';
-import { pintaCantaria, pintaLajes, type Pintura } from './pedra';
+import { alturaCanais, pintaCantaria, pintaLajes, type Pintura } from './pedra';
 import { fineDust, lightShaft } from './fx';
 import { THEMES, type Theme } from './textures';
 import { patina } from './patina';
@@ -74,12 +74,7 @@ class Buf {
       t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
       return t;
     };
-    const hb = new Uint8ClampedArray(this.w * this.hh * 4);
-    for (let i = 0; i < this.h.length; i++) {
-      const v = Math.round(this.h[i] * 255);
-      hb[i * 4] = hb[i * 4 + 1] = hb[i * 4 + 2] = v;
-      hb[i * 4 + 3] = 255;
-    }
+    const hb = alturaCanais(this.h, this.w, this.hh);
     return { map: mk(this.c, true), bump: mk(hb, false) };
   }
 }

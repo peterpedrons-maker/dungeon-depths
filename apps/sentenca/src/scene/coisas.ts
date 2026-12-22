@@ -508,3 +508,51 @@ export function pintaBloco(): Pintura {
   }
   return p.fim();
 }
+// A TERRA DO PÉ DAS PAREDES (§267; pe.ts): 2,4 m × 0,5 m, repete no comprimento. Embaixo (v = 0) ela encosta na parede; para fora afina, falha e acaba em
+// grãos soltos (o que não tem terra fica transparente). O tom é neutro: a cor de cada lugar vem do material. `musgo`: as manchas verdes das salas molhadas
+export function pintaTerra(musgo: boolean): Pintura {
+  const p = new Tela(256, 48);
+  const q = rng(musgo ? 88 : 87);
+  const [f1, f2, f3, f4] = campos();
+  for (let y = 0; y < 48; y++)
+    for (let x = 0; x < 256; x++) {
+      const v = 1 - (y + 0.5) / 48; // (a linha de cima da imagem é a ponta de fora)
+      const j = c0(x * 2, y * 2 + 60);
+      const b = 0.5 + (f3[c0(x * 2, 40)] - 0.5) * 0.7 + (f2[j] - 0.5) * 0.34 + (f1[j] - 0.5) * 0.2;
+      const i = p.i(x, y);
+      if (v > b) {
+        p.d[i * 4] = p.d[i * 4 + 1] = p.d[i * 4 + 2] = 110;
+        p.a[i] = 0.1;
+        continue;
+      }
+      const fim = cl((b - v) * 5);
+      const k = 0.8 + (f3[j] - 0.5) * 0.3 + (f2[j] - 0.5) * 0.26 + (f1[j] - 0.5) * 0.2;
+      p.a[i] = cl(0.22 + fim * 0.3 + (f2[j] - 0.5) * 0.24 + (f1[j] - 0.5) * 0.16);
+      p.cor(x, y, [158, 144, 126], k);
+      if (musgo && f4[j] * 0.7 + f2[j] * 0.3 > 0.52) {
+        p.tinge(x, y, [82 + f1[j] * 36, 118 + f1[j] * 40, 70], 0.75);
+        p.a[i] = cl(p.a[i] + 0.12 + f1[j] * 0.14);
+      }
+    }
+  // o cascalho: miúdo em toda parte, graúdo encostado na parede; e os grãos que rolaram para longe
+  for (let n = 0; n < 250; n++) {
+    const v = q() ** 1.4;
+    const R = 0.7 + q() ** 3 * 3.4 * (1 - v * 0.7);
+    const cx = q() * 256;
+    const cy = (1 - v) * 47;
+    const tom = 0.72 + q() * 0.52;
+    for (let b = -5; b <= 5; b++)
+      for (let a = -5; a <= 5; a++) {
+        const y = Math.round(cy + b);
+        if (y < 0 || y > 47) continue;
+        const d = Math.hypot(a, b * 1.2) + (f1[c0(cx + a * 3, cy + b * 3 + n)] - 0.5);
+        if (d > R) {
+          if (d < R + 1.1 && b > 0 && p.d[p.i(Math.round(cx + a), y) * 4 + 3]) p.tom(Math.round(cx + a), y, 0.8);
+          continue;
+        }
+        p.cor(Math.round(cx + a), y, [158, 150, 138], tom * (1.08 - ((a + b) / R) * 0.12));
+        p.a[p.i(Math.round(cx + a), y)] = cl(0.5 + 0.4 * Math.sqrt(Math.max(0, 1 - (d / R) ** 2)));
+      }
+  }
+  return p.fim();
+}

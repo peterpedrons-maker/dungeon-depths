@@ -38,7 +38,7 @@ substituir uma antiga.
 | o capítulo 2 | §120 (projeto), §122 (a passagem; **sem tela preta, o título por cima da imagem e a descida do capítulo 3: §191**), §123, §126 (planta), §127 a §143, §157 e §160 (uma por sala; §160 = a s18, o fim do capítulo), §161 (o altar do Eco, a linha 2 e o fecho 2→3), §135 (a cena do giz), §156 (a C8 nova); **as salas refeitas pela régua: §165 (a s17), §166 (a s15), §167 (a s10), §169 (a s7), §170 (a s8), §171 (a s1)** | §123 (a s1 antiga: o puzzle das duas grades); §138 (a C8 antiga); §136 (a s10 antiga: o puzzle; a arte, §136.1, continua valendo); §132 (a s7 antiga: o puzzle; a arte, §132.1, continua valendo) |
 | o capítulo 3 (uma seção por sala) | a planta `docs/cap3/planta.md`; §191 (a descida), §192 (o motor do Eco, s1 e s2), §194, §195, §198, §199, §201, §204, §205, §206; **§212 (s12 «Cinzas»: o eco do passado, a Casa conta o que vê)**; **§213 (s13 «No Fundo»: os ecos que contam, um mente)**; **§214 (s14 «Sempre Embaixo da Luz»: o 3º respiro, o fundo do poço, o Escrivão na ponte)**; **§216 (s15 «Sozinha»: a máquina de espelhos; o console gira tudo, o peso escolhe, o eco não barra a luz)**; **§215 (s16 «Encharcada»: a cisterna; o fogo do dado se afoga e mede, o do eco não; o segredo do LANÇAR)**; **§217 (s17 «Todos Contra Mim»: o tribunal dos ecos, ver é ver acontecer e o boato; o altar da Troca, a linha 3 e o fecho do capítulo 3)**; **§223 (as duas gemas que faltavam: o ábaco do Contador na s10 e a mesa de luz da Biblioteca, só depois do Eco)** | |
 | **o capítulo 4 (a Troca)** | a planta `docs/cap4/planta.md` (aprovada 20/12); os puzzles `docs/cap4/puzzles.md`; as duas metades do mundo §234 e a viagem §239; **o motor da Troca e as salas 1 e 2 («Pedra Solta», «A Obra Parada», só com `?cap4=1`): §240**; **as salas 3 e 4 («Colunas Deitadas», as casas de palavra e a escada-painel; «A Nave», a balança que lê as casas e o eco): §243**; a arte delas §241, §246, §247; **a luz fria (o líquido que brilha e o cristal), o lampião e a rocha dos tetos: §248**; **a s5 «Onde a Água Cai» (o respiro 1: a ponte sobre o abismo, a cachoeira, o furo 1 da face 6) e os primeiros fios de luz fria na descida: §249**; **a s6 «Por Cima das Casas» (os ecos como peça: a frase muda de dono; `Eco.gesto`; a laje partida sobre a praça): §250** | |
-| **as texturas e os materiais (o relevo, a pedra, a madeira, o ferro)** | **§266**; a pátina §188; a régua `DIRECAO_DE_ARTE.md` §4.3 | |
+| **as texturas e os materiais (o relevo, a pedra, a madeira, o ferro)** | **§266**, §267 (o relevo na sombra, o lustro, a terra no pé das paredes); a pátina §188; a régua `DIRECAO_DE_ARTE.md` §4.3 | |
 | próximos passos e ritmo | `ROTEIRO.md`; `HISTORIA.md` F0 | §11, §13 |
 
 ## 1. Pitch
@@ -13617,3 +13617,20 @@ que seja possível… das coisas relacionadas ao puzzle». Vale para os capítul
 - **O carregamento:** as pinturas novas custam mais; em troca, cada palavra talhada passou a ser desenhada uma vez e engordada na conta, em vez de 49 vezes (`inscription.ts`; as 348
   imagens conferidas pixel a pixel, iguais). Cuidado: **a altura de uma textura mora em `ALTURA` (um WeakMap), nunca no `userData`**: o three copia o `userData` por JSON a cada `clone()`, e
   gravava a imagem inteira (custava 6 s).
+
+## 267. Todos os cenários, 2ª rodada: o relevo na sombra, o lustro e o pé das paredes (pedido do Pedro, 22/12)
+
+Pedro, vendo o §266: «Ficou ótimo! Será que dá pra melhorar ainda mais? Todos cenários.» O que ainda denunciava a caixa: longe da tocha o relevo sumia, e a parede encontrava o chão
+numa linha de régua. De novo no motor, para todas as salas e corredores dos quatro capítulos; nenhuma medida, colisão ou solução mudou.
+- **O relevo na sombra** (`patina.ts`, `REL_MAP`): cada ponto compara a altura dele com a altura borrada em volta; o que sobe clareia, o que afunda escurece, sem tocha nenhuma. A forma dos
+  blocos se lê do outro lado da sala. A altura borrada já vem
+  pintada no canal verde da textura de relevo (`alturaCanais`, `pedra.ts`): nenhuma leitura a mais por pixel (medido: borrar na hora quase dobrava o custo do quadro).
+- **O lustro** (`LUSTRO`, `poeLustro`): a chama que se vê na matéria. Só a pedra molhada (capítulo 2) e o ferro: a conta é feita por luz,
+  até 16 por pixel, e na pedra seca não se via. A luz que anda com a câmera não brilha (fazia um borrão no
+  meio da tela). Só no PC. Um material pode pedir o seu em `userData.lustro` = [força, dureza, quanto da cor da peça].
+- **O pé das paredes** (`pe.ts`, `pintaTerra` em `coisas.ts`): terra e cascalho encostados na parede, mais altos nos cantos, acabando em grãos soltos; pedrinhas; montinhos do que caiu; e, nas salas
+  molhadas, musgo e cogumelos pálidos (nada que brilhe). Até 42 cm da parede e 17 cm de altura, sem colisão.
+- **Onde pode ficar** não se decide no jogo: `node tools/bake_pe.mjs` abre o mundo, corta as paredes de pedra a 6 cm do chão e só aceita o trecho com chão de pedra plano e NADA na faixa de 45 cm
+  na frente (placa, trilha de fogo, escrita, degrau, porta, caixote); grava `src/scene/pe.json`. **Mudou a forma de uma sala, ou entrou sala nova? Rode de novo** (`--confere` diz se ficou velho; um
+  lugar que não está no arquivo fica só sem terra).
+- **O rodapé** (`kit.skirting`) virou pedra lavrada na régua das paredes; era uma tira de uma cor só.

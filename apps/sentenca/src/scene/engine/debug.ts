@@ -27,6 +27,7 @@ import type { AltarPhase, Ctx, DieState, Rect, Room } from '../types';
 import { mundo } from './constants';
 import type { ScribePose } from '../scribe';
 import { makeScribeRig } from '../scribeRig';
+import { chaveCorredor } from '../pe';
 import { makeGemScene } from '../gemscene';
 import { loading } from '../../story/loading';
 import type { PassPhase, Slot, TitleAct } from './kinds';
@@ -624,6 +625,10 @@ export function installDebugHooks(cx: installDebugHooksCtx) {
       // (testes) as caixas do dado da sala i perto de um ponto (local)
       boxesNear: (i: number, x: number, y: number, z: number, r = 0.5) =>
         cx.rooms[i].boxes.filter((b) => x > b.min.x - r && x < b.max.x + r && y > b.min.y - r && y < b.max.y + r && z > b.min.z - r && z < b.max.z + r).map((b) => [...b.min.toArray(), ...b.max.toArray()].map((v) => +v.toFixed(2))),
+      // (tools/bake_pe.mjs) onde a terra do pé das paredes pode ficar (§267): cada sala montada e cada corredor
+      assaPe: async (i: number) => (cx.rooms[i]?.group ? (await import('../pebake')).assaPe(cx.rooms[i].group) : []),
+      assaPeCorredor: async (k: number) => (await import('../pebake')).assaPe(cx.connectors[k].group),
+      chavesPe: () => ({ salas: cx.rooms.map((r) => (r?.name ?? '').replace(/^Sala \d+ · /, '')), corredores: cx.connectors.map((c) => chaveCorredor(c.pts, c.y)) }),
       // (testes) a conferência de colisão da sala i (DESIGN.md §124, src/scene/colcheck.ts; tools/verify_colisao.mjs roda em todas)
       colisao: async (i: number, o?: { G?: number; trace?: [number, number] }) => {
         // (as paredes dos corredores de ligação desta sala, na coordenada dela: o jogador não sai pela passagem)

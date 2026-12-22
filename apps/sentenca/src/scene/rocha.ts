@@ -7,6 +7,7 @@
 //    para o mesmo lugar: as quinas de duas faces não se separam), com a normal por face (sem suavizar: a rocha lê como lascas no pixel) e a UV
 //    projetada em metros pela face (nada esticado).
 import * as THREE from 'three';
+import { alturaCanais } from './pedra';
 import { relevo } from './patina';
 import type { Tex2 } from './arch';
 import { fxDim } from './fx';
@@ -224,14 +225,12 @@ export function rockTexture(o: RockTexOpts): RockTex {
     return t;
   };
   const cb = new Uint8ClampedArray(S * S * 4);
-  const hb = new Uint8ClampedArray(S * S * 4);
+  const hb = alturaCanais(hgt, S, S); // (§267)
   for (let i = 0; i < S * S; i++) {
     cb[i * 4] = col[i * 3];
     cb[i * 4 + 1] = col[i * 3 + 1];
     cb[i * 4 + 2] = col[i * 3 + 2];
     cb[i * 4 + 3] = 255;
-    hb[i * 4] = hb[i * 4 + 1] = hb[i * 4 + 2] = Math.round(Math.max(0, Math.min(1, hgt[i])) * 255);
-    hb[i * 4 + 3] = 255;
   }
   return { map: mk(cb, true), bump: mk(hb, false), glow: glow ? mk(glow, true) : undefined };
 }
@@ -239,6 +238,7 @@ export function rockTexture(o: RockTexOpts): RockTex {
 export function rockMat(t: RockTex, o: { bump?: number; color?: number; glow?: number; glowK?: number } = {}) {
   const m = new THREE.MeshLambertMaterial({ map: t.map, bumpMap: t.bump, bumpScale: o.bump ?? 5, color: o.color ?? 0xffffff });
   relevo(m); // (§266)
+  m.userData.rocha = true;
   if (t.glow) {
     m.emissiveMap = t.glow;
     m.emissive = new THREE.Color(o.glow ?? 0xffffff);
@@ -683,14 +683,12 @@ export function rochaEstratos(o: EstratosOpts): RockTex {
     return t;
   };
   const cb = new Uint8ClampedArray(S * S * 4);
-  const hb = new Uint8ClampedArray(S * S * 4);
+  const hb = alturaCanais(hgt, S, S); // (§267)
   for (let i = 0; i < S * S; i++) {
     cb[i * 4] = col[i * 3] * shade[i];
     cb[i * 4 + 1] = col[i * 3 + 1] * shade[i];
     cb[i * 4 + 2] = col[i * 3 + 2] * shade[i];
     cb[i * 4 + 3] = 255;
-    hb[i * 4] = hb[i * 4 + 1] = hb[i * 4 + 2] = Math.round(Math.max(0, Math.min(1, hgt[i])) * 255);
-    hb[i * 4 + 3] = 255;
   }
   return { map: mk(cb, true), bump: mk(hb, false), glow: glow ? mk(glow, true) : undefined };
 }

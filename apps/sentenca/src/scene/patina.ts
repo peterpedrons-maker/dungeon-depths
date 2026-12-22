@@ -18,6 +18,30 @@ const Q_REL = typeof location === 'undefined' ? null : new URLSearchParams(locat
 const TOQUE = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
 export const PASSOS_RELEVO = Q_REL === '0' || (TOQUE && Q_REL !== '1') ? 0 : 9;
 export const uMarcha = { value: 1 }; // (a qualidade baixa desliga a fundura sem refazer nenhum material)
+// ── O LUSTRO (§267) ── a chama que se vê na pedra: um brilho estreito onde a luz bate e volta para o olho. A pedra seca quase nada, a molhada bem
+// mais, o ferro muito. A luz que anda COM a câmera (a face do dado) não brilha: fazia um borrão no meio da tela (peso.ts).
+export const LUSTRO = /* glsl */ `
+#include <lights_lambert_pars_fragment>
+uniform vec4 uLustro; // (força, dureza, quanto da cor da peça entra no brilho, 0)
+void RE_Direct_Lustro(const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in LambertMaterial material, inout ReflectedLight reflectedLight) {
+  RE_Direct_Lambert(directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight);
+  float nl = dot(geometryNormal, directLight.direction);
+  if (nl > 0.0 && directLight.color.r + directLight.color.g + directLight.color.b > 0.05) { // (as chamas longe não entram na conta)
+    float s = pow(saturate(dot(geometryNormal, normalize(directLight.direction + geometryViewDir))), uLustro.y) * min(1.0, nl * 5.0);
+    s *= 1.0 - smoothstep(0.86, 0.97, dot(directLight.direction, geometryViewDir));
+    reflectedLight.directDiffuse += min(directLight.color, vec3(9.0)) * s * uLustro.x * mix(vec3(0.3), material.diffuseColor * 2.4, uLustro.z);
+  }
+}
+#undef RE_Direct
+#define RE_Direct RE_Direct_Lustro
+`;
+// (a pedra seca não leva a conta: a força pequena não se via, e são até 16 luzes por pixel; `temLustro` entra na chave do programa)
+export const temLustro = (forca: number) => !TOQUE && forca > 0.1;
+export const poeLustro = (sh: Sombreado, forca: number, dureza: number, cor: number) => {
+  if (!temLustro(forca)) return;
+  sh.uniforms.uLustro = { value: new THREE.Vector4(forca, dureza, cor, 0) };
+  sh.fragmentShader = sh.fragmentShader.replace('#include <lights_lambert_pars_fragment>', LUSTRO);
+};
 const REL_PARS = /* glsl */ `
 #ifdef USE_BUMPMAP
 uniform float uFundo;
@@ -80,7 +104,13 @@ const REL_MAP = /* glsl */ `
     relevoUv(-vViewPosition, vMapUv);
     vec4 sampledDiffuseColor = textureGrad(map, relUv, relDx, relDy);
     diffuseColor *= sampledDiffuseColor;
-    diffuseColor.rgb *= mix(0.74, 1.04, smoothstep(0.08, 0.72, relH(relUv)));
+    vec2 relA2 = textureGrad(bumpMap, relUv, relDx, relDy).xy;
+    float relA = relA2.x;
+    diffuseColor.rgb *= mix(0.74, 1.04, smoothstep(0.08, 0.72, relA));
+    // (§267) o relevo NA SOMBRA: o que sobe acima do que está em volta clareia, o que afunda escurece, sem precisar de tocha nenhuma. O «em volta»
+    // (a altura borrada) já vem pintado no canal verde (pedra.ts, alturaCanais): nenhuma leitura a mais por pixel
+    float relV = relA2.y;
+    diffuseColor.rgb *= 1.0 + clamp((relA - relV) * 1.25, -0.34, 0.3);
   #else
     vec4 sampledDiffuseColor = texture2D(map, vMapUv);
     diffuseColor *= sampledDiffuseColor;
@@ -92,7 +122,7 @@ const REL_NORMAL = /* glsl */ `
   normal = relevoNormal(normal);
 #endif
 `;
-type Sombreado = { uniforms: Record<string, { value: unknown }>; fragmentShader: string };
+export type Sombreado = { uniforms: Record<string, { value: unknown }>; fragmentShader: string };
 // (metros da junta mais funda, a partir da escala de relevo que cada material já tinha)
 const fundo = (mat: THREE.MeshLambertMaterial | THREE.MeshPhongMaterial) => ({ value: Math.min(0.05, 0.0085 * mat.bumpScale) });
 function poeRelevo(sh: Sombreado, u: { value: number }) {
@@ -106,8 +136,13 @@ function poeRelevo(sh: Sombreado, u: { value: number }) {
 // o relevo sozinho, sem a pátina (a rocha, a madeira, o ferro): o material tem de ter `map` e `bumpMap` do mesmo tamanho
 export function relevo<M extends THREE.MeshLambertMaterial | THREE.MeshPhongMaterial>(mat: M): M {
   const u = fundo(mat);
-  mat.onBeforeCompile = (sh) => poeRelevo(sh as unknown as Sombreado, u);
-  mat.customProgramCacheKey = () => 'relevo';
+  // (`userData.lustro`: [força, dureza, quanto da cor da peça]; a rocha e a madeira, quase nada)
+  const l = (mat.userData.lustro as number[] | undefined) ?? [0, 1, 0];
+  mat.onBeforeCompile = (sh) => {
+    poeRelevo(sh as unknown as Sombreado, u);
+    poeLustro(sh as unknown as Sombreado, l[0], l[1], l[2]);
+  };
+  mat.customProgramCacheKey = () => `relevo${temLustro(l[0]) ? 'L' : ''}`;
   return mat;
 }
 
@@ -171,6 +206,7 @@ export function patina<M extends THREE.MeshLambertMaterial | THREE.MeshPhongMate
   const wet = (mat.map?.userData as { wet?: number } | undefined)?.wet ?? 0;
   const u = { uPat: { value: 0.19 * amt }, uPatTex: { value: img?.width ?? 64 }, uPatFloor: { value: -1e5 }, uPatWet: { value: wet } };
   mat.userData.patina = u;
+  const FL = wet > 0.5 ? 0.07 + 0.34 * wet : 0; // (só a pedra molhada brilha, §267)
   const uF = fundo(mat);
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uPat = u.uPat;
@@ -181,10 +217,11 @@ export function patina<M extends THREE.MeshLambertMaterial | THREE.MeshPhongMate
       .replace('#include <common>', '#include <common>\nvarying vec3 vPatW;')
       .replace('#include <project_vertex>', '#include <project_vertex>\n  vPatW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n  diffuseColor.rgb *= patinaK();');
+    poeLustro(sh as unknown as Sombreado, FL, 16 + 20 * wet, 0.4);
     poeRelevo(sh as unknown as Sombreado, uF); // (antes da pátina: ela lê o pixel que a fundura achou)
     sh.fragmentShader = sh.fragmentShader.replace('void main() {', GLSL + '\nvoid main() {');
   };
-  mat.customProgramCacheKey = () => 'patina';
+  mat.customProgramCacheKey = () => `patina${temLustro(FL) ? 'L' : ''}`;
   return mat;
 }
 

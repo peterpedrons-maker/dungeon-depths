@@ -328,7 +328,8 @@ jogando e os relatórios de erro do aparelho dele.
 ## Ideias e pendências guardadas (não esquecer, não agora)
 
 - **AS TEXTURAS DO JOGO INTEIRO (FEITO em 22/12; `DESIGN.md` §266):** relevo de verdade, pedra, madeira, ferro, portas, lousas e placas nos capítulos 1 a 4, antes das salas 11 e 12
-  do capítulo 4. **Falta:** o Pedro ver; medir num PC com placa de vídeo e num celular de verdade (a fundura se desliga na qualidade baixa).
+  do capítulo 4. **2ª rodada (§267):** o relevo na sombra, o brilho do ferro e da pedra molhada, terra e cascalho no pé das paredes (`tools/bake_pe.mjs`, rodar a
+  cada sala nova). **Falta:** medir num PC com placa de vídeo e num celular de verdade (a fundura se desliga na qualidade baixa).
 - **O PRÓLOGO É UM FILME A GIZ (FEITO em 22/12; `DESIGN.md` §261, `docs/PROLOGO_MURAL.md`):** tela cheia, 30 planos (~2 min 30 com a parede; a 2ª rodada, §262: a estrela contínua, a onda, as nuvens e o tempo que passa; a 3ª, §263: corpos de gente, a mão em 3D, o sino, o buraco na Casa, o corpo num bloco só; §264: a chuva e o rosto; a 4ª, §265: o rosto e a mão com volume), balões de
   glifos alinhados, o dado de perto, o golpe na Casa, a mão que para (o Juiz, sem nome), a música em oito atos. **Falta:** o Pedro ver e ouvir; medir
   num celular de verdade (o pedido dele: isso depois). **Depois, a pedido dele:** as histórias do Contador nesse mesmo estilo (hoje a 1ª é o mural

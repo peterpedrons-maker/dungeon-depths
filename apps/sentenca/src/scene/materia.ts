@@ -11,12 +11,14 @@
 // Em pixel: tudo no quadradinho de 107 por metro, a mesma régua das paredes; de longe some (não cintila). A matéria sai da cor
 // (`materiaDe`), ou do que a sala disser em `material.userData.materia`.
 import * as THREE from 'three';
-import { relevo } from './patina';
+import { poeLustro, relevo, type Sombreado } from './patina';
 
 export type Materia = 'madeira' | 'ferro' | 'pedra' | 'claro' | 'pintada' | 'nada';
 const TOQUE = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
 const TIPO: Record<Materia, number> = { madeira: 0, ferro: 1, pedra: 2, claro: 3, pintada: 4, nada: -1 };
 
+// (§267) o brilho de cada matéria: força, dureza, quanto da cor da peça (só o ferro: a conta é por luz)
+const LUSTRE: Record<Materia, [number, number, number]> = { madeira: [0, 1, 0], ferro: [0.42, 18, 0.55], pedra: [0, 1, 0], claro: [0, 1, 0], pintada: [0, 1, 0], nada: [0, 1, 0] };
 export function materiaDe(c: THREE.Color): Materia {
   const h = c.getHex(THREE.SRGBColorSpace);
   const r = ((h >> 16) & 255) / 255;
@@ -222,6 +224,8 @@ export function materia(m: THREE.MeshLambertMaterial, tipo: Materia = (m.userDat
       .replace('void main() {', PARS + '\nvoid main() {')
       .replace('#include <color_fragment>', COR)
       .replace('#include <normal_fragment_maps>', NORMAL);
+    const l = LUSTRE[tipo];
+    poeLustro(sh as unknown as Sombreado, l[0], l[1], l[2]);
   };
   m.customProgramCacheKey = () => `materia:${tipo}`;
   m.needsUpdate = true;

@@ -458,9 +458,16 @@ export class Kit {
   // `gap`: a meia largura do vão no meio do fundo e da frente (porta e entrada de sempre); `holes`: vãos em outros lugares (z nos lados, x no
   // fundo e na frente), que substituem os do meio na parede em que aparecem
   skirting(x0: number, x1: number, z0: number, z1: number, gap = 0, holes?: Holes) {
-    const m = this.mat('skirt', () => lambert(null, 0x2a2838));
+    // (§267: o rodapé é de pedra lavrada, na mesma régua das paredes; era uma tira de uma cor só)
+    const m = this.mat('skirt', () => {
+      const k = lambert(slabTexture([1, 1], this.theme), 0x8a8498);
+      k.userData.rodape = true;
+      return k;
+    });
     const mk = (w: number, d: number, x: number, z: number) => {
-      const b = new THREE.Mesh(new THREE.BoxGeometry(w, 0.2, d), m);
+      const geo = new THREE.BoxGeometry(w, 0.2, d);
+      worldBoxUV(geo, x, 0.1, z);
+      const b = new THREE.Mesh(geo, m);
       b.position.set(x, 0.1, z);
       b.userData.merge = true;
       this.group.add(b);

@@ -9,6 +9,7 @@ import { poca } from '../agua';
 import { CORRIDOR, DW } from '../kit';
 import { Place, QUARTER } from '../place';
 import { vesteMateria } from '../materia';
+import { poePe } from '../pe';
 import { setPatinaFloor } from '../patina';
 import { fixCoplanar, type CoplanarStats } from '../coplanar';
 import { buildConnector, corridorEnd, route, type Connector, type XZ } from '../connector';
@@ -201,6 +202,7 @@ export function createWorld(cx: WorldCtx) {
     vesteMateria(room.group); // (a madeira, o ferro e a pedra das peças de cor lisa, §266)
     if (COPLANAR) copStats[i] = fixCoplanar(room.group); // (as faces coplanares ganham dono: sem z-fighting, DESIGN.md §211)
     if (!room.group.userData.ownShadows) applyShadowFlags(room.group);
+    poePe(room.group, bare(room.name), room.theme ?? 'crypt'); // (a terra e o cascalho no pé das paredes, §267; depois da conferência das faces: ela já tem dono)
     cx.scene.add(room.group);
     cx.rooms[i] = room;
     marcaEstado0(i, room); // (L3, DESIGN.md §159) o estado do começo, para conferir o recomeçar depois de uma recusa

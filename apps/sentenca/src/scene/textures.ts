@@ -5,7 +5,7 @@
 import { pintaBarril, pintaCaixote, pintaPlaca } from './coisas';
 import { sketchCanvas, type SketchKind } from './sketch';
 import * as THREE from 'three';
-import { pintaLavrada, pintaParede, pintaPiso, type Pintura } from './pedra';
+import { pintaLavrada, pintaParede, pintaPiso, type Pintura, alturaCanais } from './pedra';
 import { chalkTexture } from './chalkdraw';
 import { drawGlyph, drawGlyphPart, glyphSamples } from '../book/font';
 import type { GlyphDef } from '../story/lexicon';
@@ -160,11 +160,7 @@ export function daPintura(p: Pintura): THREE.CanvasTexture {
     ctx.putImageData(new ImageData(d as unknown as Uint8ClampedArray<ArrayBuffer>, p.w, p.h), 0, 0);
     return toTexture(c, [1, 1]);
   };
-  const o = new Uint8ClampedArray(p.a.length * 4);
-  for (let i = 0; i < p.a.length; i++) {
-    o[i * 4] = o[i * 4 + 1] = o[i * 4 + 2] = Math.round(p.a[i] * 255);
-    o[i * 4 + 3] = 255;
-  }
+  const o = alturaCanais(p.a, p.w, p.h);
   const t = faz(p.d);
   const a = faz(o);
   a.colorSpace = THREE.NoColorSpace;

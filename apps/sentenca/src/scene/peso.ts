@@ -16,7 +16,7 @@ import { flagstones, masonry, reliefMat, ST, stoneBox, type Tex2 } from './arch'
 import { holeRim } from './skyhole';
 import { coisa, plateTexture } from './textures';
 import { pintaFerro } from './coisas';
-import { patina } from './patina';
+import { patina, relevo } from './patina';
 import type { Box } from './types';
 
 const box = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number): Box => ({ min: new THREE.Vector3(x0, y0, z0), max: new THREE.Vector3(x1, y1, z1) });
@@ -69,6 +69,12 @@ function wet(t: Tex2, bump: number, shininess: number, spec: number, color = 0xf
 export function ironTexture() {
   return coisa('ferro', pintaFerro, 1.6, true); // (o ferro batido, coisas.ts, §266)
 }
+// (o ferro brilha na tocha, §267)
+function ferroMat(cor: number) {
+  const m = lambert(ironTexture(), cor);
+  m.userData.lustro = [0.42, 18, 0.5];
+  return relevo(m);
+}
 export function pesoMats(seed = 600, theme = 'umida'): PesoMats {
   const wallT = masonry({ rows: [18, 28], blocks: [34, 72], seed, theme, streaks: 5, cracks: 0.18 });
   const dressedT = masonry({ rows: [24, 32], blocks: [48, 84], seed: seed + 1, theme, tint: 1.12, streaks: 2, cracks: 0.12 });
@@ -86,8 +92,8 @@ export function pesoMats(seed = 600, theme = 'umida'): PesoMats {
     floorT,
     // (o brilho do chão é FRIO, azulado: a chama refletida na água vira um clarão pálido, nunca um borrão vermelho, que leria como sangue)
     floor: wet(floorT, 4.5, 26, 0x22303a),
-    iron: lambert(ironTexture(), 0xd8e0ec),
-    ironDark: lambert(ironTexture(), 0x8a92a0),
+    iron: ferroMat(0xd8e0ec),
+    ironDark: ferroMat(0x8a92a0),
   };
 }
 // o mesmo material com a textura repetida POR METRO (para planos com UV em metros: o teto com furos, `ceilingWithHoles`)

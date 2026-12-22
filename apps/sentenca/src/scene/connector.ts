@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { ARCH_TOP, CORRIDOR, DW, Kit } from './kit';
 import { tallyTexture } from './textures';
 import { vesteMateria } from './materia';
+import { chaveCorredor, poePe } from './pe';
 import { setPatinaFloor } from './patina';
 import { chalkTexture, decalRes } from './chalkdraw';
 import type { Rect } from './types';
@@ -256,6 +257,7 @@ export function buildConnector(from: number, to: number, pts: XZ[], y: number, t
   const group = kit.group;
   group.userData.connector = true;
   setPatinaFloor(group, y); // (o pé das paredes do corredor, §188: o grupo fica na origem do mundo, o chão é `y`)
+  poePe(group, chaveCorredor(pts, y), theme); // (§267)
   vesteMateria(group);
   return {
     from,

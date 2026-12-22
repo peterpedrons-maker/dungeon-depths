@@ -108,6 +108,7 @@ A mudança acontece na descida 3→4 (a cabine do poço) e vale para toda sala d
 - **Densidade constante:** um mesmo número de pixels de textura por metro em tudo: **107 px por metro no PC, metade no celular** (`DESIGN.md` §266). Parede, braseiro, porta, dado e mão, todos na mesma régua. Medir e corrigir o que destoa.
 - **Toda textura nasce com ALTURA** (§266): quem pinta a cor pinta a fundura junto (`pedra.ts`, `coisas.ts`); o relevo e a luz fazem o resto. Nada de sombra forte pintada
   por cima. Peça lisa não existe: a cor sozinha vira madeira, ferro ou pedra no shader (`materia.ts`); se a matéria sair errada, diga em `userData.materia`.
+- **Parede nenhuma encontra o chão numa linha limpa** (§267): sala nova roda `node tools/bake_pe.mjs` depois de pronta, e a terra e o cascalho entram onde não há peça de puzzle.
 - **Pelo menos 3 materiais de pedra por sala**: o bloco da parede, a pedra lisa do chão e a pedra trabalhada (batentes, colunas, molduras da escrita). Nunca o mesmo tijolo em parede, teto e chão.
 - **Teto próprio:** abóbada, vigas ou pedra grossa irregular, mais escuro que a parede.
 - **Variação por bloco:** cada bloco com leve variação de tom e de borda (gasta, lascada). A repetição a cada metro é o que mais denuncia o procedural.
