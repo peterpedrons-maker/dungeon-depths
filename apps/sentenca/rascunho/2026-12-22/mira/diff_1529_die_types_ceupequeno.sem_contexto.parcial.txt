@@ -1,0 +1,62 @@
+--- a/apps/sentenca/src/scene/engine/die.ts
++++ b/apps/sentenca/src/scene/engine/die.ts
+-      const v = cx.arcTo(dieP, toL(cx.dieRoom, tmpV.copy(mag)), ph.speed, ph.g);
++      toL(cx.dieRoom, tmpV.copy(mag));
++      let v = cx.arcTo(dieP, tmpV, ph.speed, ph.g);
++      const am = rooms[cx.dieRoom].autoAim;
++      if (!v && am && am.chega) {
++        // (`Room.autoAim.chega`) a força da face não alcança: a menor que alcança, com 3% de folga
++        const dy = tmpV.y - dieP.y;
++        v = cx.arcTo(dieP, tmpV, 1.03 * Math.sqrt(ph.g * (dy + Math.hypot(tmpV.x - dieP.x, dy, tmpV.z - dieP.z))), ph.g);
++      }
+--- a/apps/sentenca/src/scene/rooms/c4ceupequeno.ts
++++ b/apps/sentenca/src/scene/rooms/c4ceupequeno.ts
++import { noLaco } from '../ambience';
+-    lightShaft(kit.group, V(FX, H, FZ), V(FX, 0, FZ), FURO_R * 0.8, SALA.furo.mancha / 2, FRIO, 0.06);
+-    fineDust(kit.group, V(FX, H - 0.5, FZ), V(FX, 0.2, FZ), 0.26, 0.34, 100, 0xe8f4ee);
+-    manchaFria(kit.group, FX, 0, FZ, SALA.furo.mancha * 0.75, FRIO);
+-    kit.light(FX, 1.6, FZ, 0x8fbcae, 8).range = 3.6;
++    // (o feixe é o acontecimento da sala: o miolo forte, a penumbra larga em volta, a poeira que cai nele)
++    lightShaft(kit.group, V(FX, H, FZ), V(FX, 0, FZ), FURO_R * 0.8, SALA.furo.mancha / 2, FRIO, 0.17);
++    lightShaft(kit.group, V(FX, H, FZ), V(FX, 0, FZ), FURO_R * 1.1, SALA.furo.mancha * 1.05, FRIO, 0.05);
++    fineDust(kit.group, V(FX, H - 0.5, FZ), V(FX, 0.2, FZ), 0.3, 0.5, 260, 0xe8f4ee);
++    manchaFria(kit.group, FX, 0, FZ, SALA.furo.mancha * 0.75, FRIO, 0.6);
++    kit.light(FX + 0.25, 1.9, FZ, 0xc4e2d6, 26).range = 7.5; // (a luz que a laje devolve: a parede, os potes e quem se sentou em volta)
++  // (mirar em qualquer parte do prato é mirar nele: a mira o atravessava, e o «posicionar» de perto dizia «longe demais»)
++  for (const q of prato.children) {
++    if ((q as THREE.Mesh).material !== M.stone) continue; // (as hastes, não: tapariam a corda, atrás delas)
++    q.userData.socket = sockPrato;
++    kit.surfaces.push(q);
++  }
++  const bate = noLaco(7, 1, [0.1, 0.22, 0.34, 0.46]); // (as quatro batidas de `bate`, em c4rodasArte.ts: laço de 7 s, atraso 1)
+-  for (const [x, y, z, sx, sz, i] of [[DX - 2.9, 3.4, Z1 - 0.35, 0, 0.2, 15], [X1 - 0.4, 6.4, Q.z0 + 3.2, 0.2, 0, 44]] as const) {
++  for (const [x, y, z, sx, sz, i] of [[DX - 2.9, 3.4, Z1 - 0.35, 0, 0.2, 25], [X1 - 0.4, 6.4, Q.z0 + 3.2, 0.2, 0, 44]] as const) {
+-  kit.light(1.2, H - 1.4, -24.0, 0x9ad8bc, 36).range = 11;
++  lf.cacho(V(3.1, 5.0, Z0 + 0.75), V(-0.2, -0.2, 1), 0.6, { quantos: 6, abre: 0.7 });
++  kit.light(1.5, 5.6, -24.4, 0x9ad8bc, 44).range = 12;
+-    ambience: { size: 0.85, fontes: [{ som: 'brilho', x: 1.2, y: H - 1, z: -24.0, r: 13, v: 0.6 }], raros: [{ som: 'furo', cada: [20, 45], x: FX, z: FZ, r: 15 }] },
+-    autoAim: { raio: 8 },
++    ambience: { size: 0.85, fontes: [{ som: 'brilho', x: 1.2, y: H - 1, z: -24.0, r: 13, v: 0.6 }], raros: [{ som: 'furo', cada: [20, 45], x: FX, z: FZ, r: 15 }, { som: 'correnteRange', cada: [70, 15
++    autoAim: { raio: 8, ang: 9, chega: true }, // (a roda mais alta fica a 4,5 m)
++      // (o Peso que cai no prato assenta: vinha de longe e escorregava para fora)
++      if (ctx.die.face === 2 && pratoY < TY + 0.05 && Math.max(Math.abs(p.x - TX), Math.abs(p.z - TZ)) < SALA.prato.larg / 2 && p.y > pratoY && p.y < pratoY + Rd + 0.12) {
++        vel.x *= 0.8;
++        vel.z *= 0.8;
++      }
++      // (sonoplasta) o eco da bancada: as quatro batidas do gesto dele (c4rodasArte.ts), só de perto, e nunca com a máquina andando
++      if (bate(t) && ctx.here() && tAnda < 0) {
++        const v = Math.max(0, 1 - Math.hypot(ctx.player.pos.x + 4, ctx.player.pos.z + 12) / 6.5);
++        if (v > 0) ctx.sfx('lugar4', 'bancada', new THREE.Vector3(-4, 1, -12), v);
++      }
+--- a/apps/sentenca/src/scene/types.ts
++++ b/apps/sentenca/src/scene/types.ts
++  // de que capítulo é a MÚSICA neste ponto, se não for a da sala (o 2º andar da Biblioteca é caminho do capítulo 2: docs/som_escrivao.md)
++  musica?(x: number, z: number, feetY: number): number | undefined;
++  // O TEMA DO ESCRIVÃO (docs/som_escrivao.md): chamar a CADA QUADRO em que ele está à vista do jogador; parar de chamar desfaz o tema (e a música do
++  // capítulo volta). 'longe' = atrás de uma janela, no alto; 'sala' = no mesmo lugar, à distância; 'perto' = frente a frente; 'fundo' = ele está ali,
++  // mas quem fala é a Casa; 'mudo' = o quarto sem som da s12. Fora da sala do jogador não faz nada
++  temaEscrivao?(modo: 'longe' | 'sala' | 'perto' | 'fundo' | 'mudo'): void;
+-  autoAim?: false | { raio?: number; ang?: number };
++  // `chega` = o arremesso com a mira grudada CHEGA ao alvo: se a força de sempre da face não dá (alto ou longe demais), o dado sai com a que falta (a s15,
++  // a s16 e a s17: a mira grudava numa roda a 4,5 m de altura e o dado caía no meio do caminho). Só em sala em que o alcance não faz parte do puzzle
++  autoAim?: false | { raio?: number; ang?: number; chega?: boolean };

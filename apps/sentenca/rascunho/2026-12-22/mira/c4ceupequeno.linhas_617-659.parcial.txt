@@ -1,0 +1,43 @@
+          }
+        } else if (u >= 0) {
+          // travou (ou o prato subiu vazio): a máquina geme e treme no lugar, sem mostrar onde
+          if (antes < 0.6) ctx.sfx('cap4', 'trava', V(XR, 2.6, -14));
+          if (lado.vazio) poePrato(TY + 1.4 * Math.min(1, u / 0.25));
+          const g = Math.min(1, u / 0.3) * 0.02 * Math.sin(tAnda * 70);
+          for (const o of [...Object.values(obj), ...Object.values(fixas)]) o.position.x = XR + g;
+          if (antes - 0.6 < 0.8 && u >= 0.8) ctx.recusa({ entrada: true });
+        }
+      }
+    },
+    reset() {
+      poeInicio();
+      ctx.eco.clear();
+      ctx.troca.limpar();
+    },
+    // (L3) a recusa: as rodas nos eixos do começo (as de madeira inteiras), a corda amarrada
+    recomecar() {
+      if (solved) return;
+      poeInicio();
+      for (const g of Object.values(fixas)) g.position.x = XR;
+      ctx.eco.clear();
+      ctx.troca.limpar();
+    },
+    estado,
+    // (salvamento) a sala de trás volta resolvida: as rodas da resposta, o prato embaixo, a barra fora, a porta aberta
+    skip() {
+      for (const id of REGRA.LIVRES) em[id] = RESOLVIDA[id] ?? null;
+      aplica();
+      corda = false;
+      cordaG.visible = false;
+      sockCorda.y = -50;
+      poePrato(TY - SALA.prato.desce);
+      poeBarra(-3.1);
+      solved = true;
+      tAnda = 99;
+      doorK = 1;
+      door.setOpen(1);
+    },
+    isSolved: () => solved,
+    dispose() {},
+  };
+}

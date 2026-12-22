@@ -1,0 +1,19 @@
+--- a/c2lacuna.ts
++++ b/c2lacuna.ts
+@@ -31,6 +31,7 @@
+ import { shotGate, slopedWall, stairs } from './shell';
+ import { PLANTA_ON, planDoors } from '../plan';
+ import type { Box, Ctx, Rect, Room } from '../types';
++import { propsLacuna } from './cap2Props';
+ import { T } from '../../i18n';
+ 
+ const ROPE = 0x9c937a; // (a corda de cânhamo, a da s7 e da s10)
+@@ -801,6 +802,8 @@
+   kit.wear([[3.2, -9.6], [2.8, -10.4], [-1.0, -10.5], [-3.9, -10.4]], 0.9);
+   kit.wear([[3.0, -12.0], [0, -16.6]], 1.1);
+   kit.contact((estela[0] + estela[1]) / 2, FR.z - 0.15, estela[1] - estela[0], 0.9);
++  // (22/12, docs/props_salas.md) a parede do fundo (o friso, as lesenas, o andaime) e as coisas de quem trabalhava e esperava aqui
++  propsLacuna(kit, (w, h, d, x, y, z, fuste) => B.stone(w, h, d, fuste ? M.drum : M.dressed, x, y, z), { X0, X1, Z0, Z1, GAL, GZ, estelaZ: FR.z - 0.3 });
+ 
+   B.flush(kit);
+   kit.bake();

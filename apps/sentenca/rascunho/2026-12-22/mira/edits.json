@@ -1,0 +1,371 @@
+[
+ {
+  "n": 1,
+  "passo": 98,
+  "hora_utc": "2026-12-22T14:15:59.045Z",
+  "arquivo": "src/scene/types.ts",
+  "antes": "  autoAim?: false | { raio?: number; ang?: number };\n",
+  "depois": "  // `chega` = o arremesso com a mira grudada CHEGA ao alvo: se a força de sempre da face não dá (alto ou longe demais), o dado sai com a que falta (a s15,\n  // a s16 e a s17: a mira grudava numa roda a 4,5 m de altura e o dado caía no meio do caminho). Só em sala em que o alcance não faz parte do puzzle\n  autoAim?: false | { raio?: number; ang?: number; chega?: boolean };\n",
+  "ocorrencias_em_f566c16_na_ordem": 1
+ },
+ {
+  "n": 2,
+  "passo": 98,
+  "hora_utc": "2026-12-22T14:15:59.045Z",
+  "arquivo": "src/scene/engine/die.ts",
+  "antes": "      const v = cx.arcTo(dieP, toL(cx.dieRoom, tmpV.copy(mag)), ph.speed, ph.g);\n      if (v) dieV.copy(v);\n",
+  "depois": "      toL(cx.dieRoom, tmpV.copy(mag));\n      let v = cx.arcTo(dieP, tmpV, ph.speed, ph.g);\n      const am = rooms[cx.dieRoom].autoAim;\n      if (!v && am && am.chega) {\n        // (`Room.autoAim.chega`) a força da face não alcança: a menor que alcança, com 3% de folga\n        const dy = tmpV.y - dieP.y;\n        v = cx.arcTo(dieP, tmpV, 1.03 * Math.sqrt(ph.g * (dy + Math.hypot(tmpV.x - dieP.x, dy, tmpV.z - dieP.z))), ph.g);\n      }\n      if (v) dieV.copy(v);\n",
+  "ocorrencias_em_f566c16_na_ordem": 1
+ },
+ {
+  "n": 3,
+  "passo": 98,
+  "hora_utc": "2026-12-22T14:15:59.045Z",
+  "arquivo": "src/scene/rooms/c4embaixodorio.ts",
+  "antes": "autoAim: { raio: 7 },",
+  "depois": "autoAim: { raio: 12, chega: true }, // (a galeria inteira: com 7 m, quem mirava o último banco de longe pegava o vizinho dele)",
+  "ocorrencias_em_f566c16_na_ordem": 1
+ },
+ {
+  "n": 4,
+  "passo": 98,
+  "hora_utc": "2026-12-22T14:15:59.045Z",
+  "arquivo": "src/scene/rooms/c4ceupequeno.ts",
+  "antes": "autoAim: { raio: 8 },",
+  "depois": "autoAim: { raio: 8, chega: true }, // (a roda mais alta fica a 4,5 m)",
+  "ocorrencias_em_f566c16_na_ordem": 1
+ },
+ {
+  "n": 5,
+  "passo": 98,
+  "hora_utc": "2026-12-22T14:15:59.045Z",
+  "arquivo": "src/scene/rooms/c4quatrolinhas.ts",
+  "antes": "autoAim: { raio: 6 },",
+  "depois": "autoAim: { raio: 6, chega: true },",
+  "ocorrencias_em_f566c16_na_ordem": 1
+ },
+ {
+  "n": 6,
+  "passo": 102,
+  "hora_utc": "2026-12-22T14:21:42.654Z",
+  "arquivo": "src/scene/rooms/c4ceupequeno.ts",
+  "antes": "    kit.group.add(prato);\n  }\n  const pratoBox: Box = { min: V(0, 0, 0), max: V(0, 0, 0) };\n  const sockPrato: Socket = { x: TX, y: TY, z: TZ, r: 0.42, face: 2 };\n",
+  "depois": "    kit.group.add(prato);\n  }\n  const pratoBox: Box = { min: V(0, 0, 0), max: V(0, 0, 0) };\n  const sockPrato: Socket = { x: TX, y: TY, z: TZ, r: 0.42, face: 2 };\n  for (const q of prato.children) q.userData.socket = sockPrato; // (mirar em qualquer parte dele é mirar nele: a borda e as hastes escondiam o meio)\n",
+  "ocorrencias_em_f566c16_na_ordem": 1
+ },
+ {
+  "n": 7,
+  "passo": 102,
+  "hora_utc": "2026-12-22T14:21:42.654Z",
+  "arquivo": "src/scene/rooms/c4ceupequeno.ts",
+  "antes": "      else if (p.z > Z1 - Rd) bb('z', Z1 - Rd, -1);\n    },\n",
+  "depois": "      else if (p.z > Z1 - Rd) bb('z', Z1 - Rd, -1);\n      // (o Peso que cai no prato assenta: vinha de longe e escorregava para fora)\n      if (ctx.die.face === 2 && pratoY < TY + 0.05 && Math.max(Math.abs(p.x - TX), Math.abs(p.z - TZ)) < SALA.prato.larg / 2 && p.y > pratoY && p.y < pratoY + Rd + 0.12) {\n        vel.x *= 0.8;\n        vel.z *= 0.8;\n      }\n    },\n",
+  "ocorrencias_em_f566c16_na_ordem": 1
+ },
+ {
+  "n": 8,
+  "passo": 119,
+  "hora_utc": "2026-12-22T14:29:59.634Z",
+  "arquivo": "src/scene/rooms/c4ceupequeno.ts",
+  "antes": "  for (const q of prato.children) q.userData.socket = sockPrato; // (mirar em qualquer parte dele é mirar nele: a borda e as hastes escondiam o meio)\n",
+  "depois": "  // (mirar em qualquer parte do prato é mirar nele: a mira o atravessava, e o «posicionar» de perto dizia «longe demais»)\n  for (const q of prato.children) {\n    q.userData.socket = sockPrato;\n    kit.surfaces.push(q);\n  }\n",
+  "ocorrencias_em_f566c16_na_ordem": 1
+ },
+ {
+  "n": 9,
+  "passo": 119,
+  "hora_utc": "2026-12-22T14:29:59.634Z",
+  "arquivo": "src/scene/rooms/c4ceupequeno.ts",
+  "antes": "autoAim: { raio: 8, chega: true }",
+  "depois": "autoAim: { raio: 8, ang: 9, chega: true }",
+  "ocorrencias_em_f566c16_na_ordem": 1
+ },
+ {
+  "n": 10,
+  "passo": 126,
+  "hora_utc": "2026-12-22T14:39:07.178Z",
+  "arquivo": "src/scene/rooms/c4ceupequeno.ts",
+  "antes": "  for (const q of prato.children) {\n    q.userData.socket = sockPrato;\n",
+  "depois": "  for (const q of prato.children) {\n    if ((q as THREE.Mesh).material !== M.stone) continue; // (as hastes, não: tapariam a corda, atrás delas)\n    q.userData.socket = sockPrato;\n",
+  "ocorrencias_em_f566c16_na_ordem": 1
+ },
+ {
+  "n": 11,
+  "passo": 133,
+  "hora_utc": "2026-12-22T14:44:04.595Z",
+  "arquivo": "src/scene/rooms/c4rodasArte.ts",
+  "antes": "    boxes.push({ min: V(XR - 0.41, y - 0.7, z - 0.65), max: V(X1, y + 0.7, z + 0.65) });\n",
+  "depois": "    // (justa: a barra com o cadeado, e as mandíbulas; uma caixa só tapava a roda de baixo, e o dado que ia para ela batia no vão)\n    boxes.push({ min: V(XR - 0.41, y - 0.32, z - 0.65), max: V(X1, y + 0.12, z + 0.65) }, { min: V(XR - 0.3, y - 0.7, z - 0.27), max: V(X1, y + 0.7, z + 0.27) });\n",
+  "ocorrencias_em_f566c16_na_ordem": 1
+ },
+ {
+  "n": 12,
+  "passo": 171,
+  "hora_utc": "2026-12-22T15:34:26.575Z",
+  "arquivo": "docs/AUTOMIRA_PAINEL.md",
+  "antes": "Raio padrão **3,2 m**, cone **6° (PC) / 9° (celular)**, solta 1,25. Nenhuma sala muda o raio ou o cone.",
+  "depois": "Raio padrão **3,2 m**, cone **6° (PC) / 9° (celular)**, solta 1,25. Nenhuma sala dos capítulos 1 a 3 muda o raio ou o cone; no capítulo 4 as\nsalas da Troca aumentam o raio (`Room.autoAim.raio`). **`chega: true`** (s15, s16, s17): o arremesso com a mira grudada chega ao alvo; se a força\nda face não dá, o dado sai com a que falta. Só onde o alcance não faz parte do puzzle.",
+  "ocorrencias_em_f566c16_na_ordem": 1
+ },
+ {
+  "n": 13,
+  "passo": 207,
+  "hora_utc": "2026-12-22T15:39:30.926Z",
+  "arquivo": "src/scene/types.ts",
+  "antes": "a s16 e a s17: a mira grudava numa roda a 4,5 m de altura e o dado caía no meio do caminho). Só em sala em que o alcance não faz parte do puzzle\n  autoAim?: false | { raio?: number; ang?: number; chega?: boolean };",
+  "depois": "a s16 e a s17: a mira grudava numa roda a 4,5 m de altura e o dado caía no meio do caminho). Só onde o alcance não faz parte do puzzle; se faz parte\n  // para uns alvos e não para outros, uma função diz quais (o ponto LOCAL do alvo, a face na mão)\n  autoAim?: false | { raio?: number; ang?: number; chega?: boolean | ((p: THREE.Vector3, face: number) => boolean) };",
+  "ocorrencias_em_f566c16_na_ordem": 1
+ },
+ {
+  "n": 14,
+  "passo": 207,
+  "hora_utc": "2026-12-22T15:39:30.926Z",
+  "arquivo": "src/scene/engine/die.ts",
+  "antes": "if (!v && am && am.chega) {",
+  "depois": "if (!v && am && (typeof am.chega === 'function' ? am.chega(tmpV, cx.face) : am.chega)) {",
+  "ocorrencias_em_f566c16_na_ordem": 1
+ },
+ {
+  "n": 15,
+  "passo": 219,
+  "hora_utc": "2026-12-22T15:41:36.978Z",
+  "arquivo": "src/scene/rooms/c4nave.ts",
+  "antes": "    autoAim: { raio: 7 },\n",
+  "depois": "    // (o alcance faz parte da sala: o prato alto e o gancho mais alto, só da galeria; o gancho alto do oeste, só de baixo. O arremesso chega só às casas que\n    // a zona do jogador toca, as `zonas` que o verificador confere; o dado de Peso continua sem subir)\n    autoAim: {\n      raio: 7,\n      chega: (p, face) => {\n        if (face !== 4) return false;\n        const y = ctx.feetY();\n        const zona = y > 3 ? 'G' : y > 1.9 && ctx.player.pos.z > SALA.zonas.L.rect[1] ? 'L' : 'F';\n        const c = casas.find((q) => q.ponto.distanceTo(p) < 0.1);\n        return !!c && (SALA.zonas[zona].toca as string[]).includes(c.id);\n      },\n    },\n",
+  "ocorrencias_em_f566c16_na_ordem": 1
+ },
+ {
+  "n": 16,
+  "passo": 259,
+  "hora_utc": "2026-12-22T15:53:40.741Z",
+  "arquivo": "src/scene/engine/die.ts",
+  "antes": "      toL(cx.dieRoom, tmpV.copy(mag));\n      let v = cx.arcTo(dieP, tmpV, ph.speed, ph.g);\n      const am = rooms[cx.dieRoom].autoAim;\n      if (!v && am && (typeof am.chega === 'function' ? am.chega(tmpV, cx.face) : am.chega)) {\n        // (`Room.autoAim.chega`) a força da face não alcança: a menor que alcança, com 3% de folga\n        const dy = tmpV.y - dieP.y;\n        v = cx.arcTo(dieP, tmpV, 1.03 * Math.sqrt(ph.g * (dy + Math.hypot(tmpV.x - dieP.x, dy, tmpV.z - dieP.z))), ph.g);\n      }\n      if (v) dieV.copy(v);\n    }\n    // (docs/cap4/puzzles.md §M.6, caso 9) a Troca: com a mira grudada numa casa, o voo é para ela (engine/troca.ts)\n    if (cx.face === 4) trocaMira(cx.dieRoom, mag);\n",
+  "depois": "      toL(cx.dieRoom, tmpV.copy(mag));\n      const am = rooms[cx.dieRoom].autoAim;\n      const chega = am && (typeof am.chega === 'function' ? am.chega(tmpV, cx.face) : am.chega);\n      // (`Room.autoAim.chega`) se a força da face não alcança: a menor que alcança, com 3% de folga\n      const dy = tmpV.y - dieP.y;\n      const vMin = 1.03 * Math.sqrt(ph.g * (dy + Math.hypot(tmpV.x - dieP.x, dy, tmpV.z - dieP.z)));\n      let v = cx.arcTo(dieP, tmpV, ph.speed, ph.g) ?? (chega ? cx.arcTo(dieP, tmpV, vMin, ph.g) : null);\n      // (docs/cap4/puzzles.md §M.6, caso 9) a Troca: com a mira grudada numa casa, o voo é para ela (engine/troca.ts). Se o arco baixo bate em alguma coisa\n      // no caminho, vai o alto (a mesma força, por cima) ou, onde o alcance não conta, o mais curto dos que passam\n      if (cx.face === 4) {\n        trocaMira(cx.dieRoom, mag);\n        if (v && !trocaLivre(cx.dieRoom, dieP, v, ph.g)) {\n          const outros = [cx.arcTo(dieP, tmpV, ph.speed, ph.g, true)];\n          if (chega) for (const k of [1, 1.12, 1.3]) outros.push(cx.arcTo(dieP, tmpV, vMin * k, ph.g, true), cx.arcTo(dieP, tmpV, vMin * k, ph.g));\n          v = outros.find((q) => q && trocaLivre(cx.dieRoom, dieP, q, ph.g)) ?? v;\n        }\n      }\n      if (v) dieV.copy(v);\n    }\n    if (cx.face === 4 && !mag) trocaMira(cx.dieRoom, null);\n",
+  "ocorrencias_em_f566c16_na_ordem": 1
+ },
+ {
+  "n": 17,
+  "passo": 259,
+  "hora_utc": "2026-12-22T15:53:40.741Z",
+  "arquivo": "src/scene/engine/die.ts",
+  "antes": "readonly arcTo: (a: THREE.Vector3, b: THREE.Vector3, speed: number, g: number) => THREE.Vector3 | null;",
+  "depois": "readonly arcTo: (a: THREE.Vector3, b: THREE.Vector3, speed: number, g: number, alto?: boolean) => THREE.Vector3 | null;",
+  "ocorrencias_em_f566c16_na_ordem": 1
+ },
+ {
+  "n": 18,
+  "passo": 259,
+  "hora_utc": "2026-12-22T15:53:40.741Z",
+  "arquivo": "src/scene/engine/troca.ts",
+  "antes": "// (a ajuda de mira, como a do Fogo: um arremesso da face 4 que passa",
+  "depois": "// (die.ts, logo depois do `trocaMira`) O CAMINHO: com o voo `v` (local) saindo de `p0`, o dado entra na casa em que a mira grudou antes de bater em\n// alguma coisa? (a mira é um raio fino; o dado tem 0,22 m: o arco baixo raspava na quina de uma coluna, na borda de um banco, na coisa do lado)\nconst cp = new THREE.Vector3();\nexport function trocaLivre(ri: number, p0: THREE.Vector3, v: THREE.Vector3, g: number): boolean {\n  if (!cx || fixa === null) return true;\n  const c = casasDe(ri).find((x) => x.id === fixa);\n  if (!c) return true;\n  const room = cx.rooms[ri];\n  const r2 = (cx.R * 0.96) ** 2;\n  const perto = room.boxes.filter((b) => b.max.y > -40); // (as peças fora do jogo ficam guardadas lá embaixo)\n  const dt = 1 / 60;\n  cp.copy(p0);\n  let vy = v.y;\n  for (let k = 0; k < 200; k++) {\n    vy -= g * dt;\n    cp.x += v.x * dt;\n    cp.y += vy * dt;\n    cp.z += v.z * dt;\n    if (dentro(c, cp, cx.R) >= 0) return true;\n    if (cp.y < room.dieFloor(cp.x, cp.z) + cx.R * 0.9) return false;\n    if (k > 1) for (const b of perto) if ((cp.x - Math.max(b.min.x, Math.min(b.max.x, cp.x))) ** 2 + (cp.y - Math.max(b.min.y, Math.min(b.max.y, cp.y))) ** 2 + (cp.z - Math.max(b.min.z, Math.min(b.max.z, cp.z))) ** 2 < r2) return false;\n  }\n  return false;\n}\n\n// (a ajuda de mira, como a do Fogo: um arremesso da face 4 que passa",
+  "ocorrencias_em_f566c16_na_ordem": 1
+ },
+ {
+  "n": 19,
+  "passo": 259,
+  "hora_utc": "2026-12-22T15:53:40.741Z",
+  "arquivo": "src/scene/scene.ts",
+  "antes": "const arcTo = (a: THREE.Vector3, b: THREE.Vector3, speed: number, g: number): THREE.Vector3 | null => {",
+  "depois": "const arcTo = (a: THREE.Vector3, b: THREE.Vector3, speed: number, g: number, alto = false): THREE.Vector3 | null => {",
+  "ocorrencias_em_f566c16_na_ordem": 1
+ },
+ {
+  "n": 20,
+  "passo": 259,
+  "hora_utc": "2026-12-22T15:53:40.741Z",
+  "arquivo": "src/scene/scene.ts",
+  "antes": "    const th = Math.atan((v2 - Math.sqrt(disc)) / (g * X));\n",
+  "depois": "    const th = Math.atan((v2 + (alto ? 1 : -1) * Math.sqrt(disc)) / (g * X)); // (`alto`: o arco por cima, com a mesma força)\n",
+  "ocorrencias_em_f566c16_na_ordem": 1
+ },
+ {
+  "n": 21,
+  "passo": 259,
+  "hora_utc": "2026-12-22T15:53:40.741Z",
+  "arquivo": "src/scene/engine/die.ts",
+  "antes": "trocaMira }",
+  "depois": "trocaLivre, trocaMira }",
+  "ocorrencias_em_f566c16_na_ordem": 1
+ },
+ {
+  "n": 22,
+  "passo": 262,
+  "hora_utc": "2026-12-22T15:53:57.965Z",
+  "arquivo": "src/scene/engine/die.ts",
+  "antes": "        if (v && !trocaLivre(cx.dieRoom, dieP, v, ph.g)) {",
+  "depois": "        const antiga = import.meta.env.DEV && (globalThis as Record<string, unknown>).__miraAntiga; // (testes: medir como era)\n        if (v && !antiga && !trocaLivre(cx.dieRoom, dieP, v, ph.g)) {",
+  "ocorrencias_em_f566c16_na_ordem": 1
+ },
+ {
+  "n": 23,
+  "passo": 268,
+  "hora_utc": "2026-12-22T15:54:34.212Z",
+  "arquivo": "src/scene/rooms/c4debaixodotemplo.ts",
+  "antes": "    obj.FD = g;\n    maq.add(g);\n  }\n",
+  "depois": "    obj.FD = g;\n    maq.add(g);\n  }\n  // (a mira pára na pedra: a viga, os tambores e o fardo não eram superfícies, e a mira grudava ATRAVÉS deles numa casa em que o dado não chegava. Só a mira:\n  // o giz continua sem riscar o que muda de lugar)\n  {\n    const m = new THREE.Mesh(new THREE.BoxGeometry(VG.x1 - VG.x0, VG.y1 - VG.y0, VG.larg));\n    m.position.set((VG.x0 + VG.x1) / 2, (VG.y0 + VG.y1) / 2, VG.z);\n    m.visible = false;\n    m.userData.noCollide = m.userData.noPlan = true;\n    maq.add(m);\n    const alvo = (o: THREE.Object3D) => {\n      if (!(o as THREE.Mesh).isMesh) return;\n      o.userData.aimOnly = true;\n      kit.surfaces.push(o as THREE.Mesh);\n    };\n    alvo(m);\n    for (const o of Object.values(obj)) o.traverse(alvo);\n  }\n",
+  "ocorrencias_em_f566c16_na_ordem": 1
+ },
+ {
+  "n": 24,
+  "passo": 268,
+  "hora_utc": "2026-12-22T15:54:34.212Z",
+  "arquivo": "src/scene/rooms/c4debaixodotemplo.ts",
+  "antes": "        } else poe(0.32, VG.y0 - 0.5, VG.y0, 0.45);\n",
+  "depois": "        } else poe(0.32, VG.y0 - 0.5, VG.y0 + 0.35, VG.larg / 2 + 0.1); // (com a cinta de ferro que abraça a viga: do banco é ela que se vê, e é nela que o dado bate)\n",
+  "ocorrencias_em_f566c16_na_ordem": 1
+ },
+ {
+  "n": 25,
+  "passo": 268,
+  "hora_utc": "2026-12-22T15:54:34.212Z",
+  "arquivo": "src/scene/rooms/c4debaixodotemplo.ts",
+  "antes": "    update(dt, t) {\n      kit.tick(dt, t);\n      if (solved) {\n",
+  "depois": "    update(dt, t) {\n      kit.tick(dt, t);\n      // (o gancho vazio: do chão, mira-se a argola; do banco, a cinta na face da viga)\n      const alto = ctx.feetY() > 1.2;\n      for (const c of casas)\n        if (c.colar === 'argola' && !em[c.id]) {\n          const x = (c.caixa![0] + c.caixa![3]) / 2;\n          if (alto) c.ponto.set(x, VG.y0 + 0.2, VG.z + (ctx.player.pos.z > VG.z ? 1 : -1) * (VG.larg / 2 + 0.06));\n          else c.ponto.set(x, VG.y0 - 0.25, VG.z);\n        }\n      if (solved) {\n",
+  "ocorrencias_em_f566c16_na_ordem": 1
+ },
+ {
+  "n": 26,
+  "passo": 268,
+  "hora_utc": "2026-12-22T15:54:34.212Z",
+  "arquivo": "src/scene/rooms/c4debaixodotemplo.ts",
+  "antes": "    autoAim: { raio: 8 },\n",
+  "depois": "    autoAim: { raio: 8, chega: (_p, face) => face === 4 }, // (do banco e do chão se tocam todas as casas; o Peso continua sendo posto de perto)\n",
+  "ocorrencias_em_f566c16_na_ordem": 1
+ },
+ {
+  "n": 27,
+  "passo": 276,
+  "hora_utc": "2026-12-22T15:56:36.282Z",
+  "arquivo": "src/scene/rooms/c4obraparada.ts",
+  "antes": "    autoAim: { raio: 6.5 },\n",
+  "depois": "    autoAim: { raio: 6.5, chega: true }, // (o que separa o pátio do átrio é a rocha, nunca o alcance: o verificador confere; o gancho da porta fica a 4,4 m)\n",
+  "ocorrencias_em_f566c16_na_ordem": 1
+ },
+ {
+  "n": 28,
+  "passo": 290,
+  "hora_utc": "2026-12-22T16:00:08.357Z",
+  "arquivo": "src/scene/rooms/c4entulho.ts",
+  "antes": "    autoAim: { raio: 7 },\n",
+  "depois": "    autoAim: { raio: 7, chega: true }, // (o alcance não conta aqui: tudo se toca do chão; a boca do óleo fica no alto do monte)\n",
+  "ocorrencias_em_f566c16_na_ordem": 1
+ },
+ {
+  "n": 29,
+  "passo": 293,
+  "hora_utc": "2026-12-22T16:00:26.932Z",
+  "arquivo": "src/scene/engine/painel.ts",
+  "antes": "    sock: boolean; // encaixe: o posicionar assenta nele\n",
+  "depois": "    sock: boolean; // encaixe: o posicionar assenta nele\n    outros?: THREE.Object3D[]; // (a Troca) o que está nas OUTRAS casas da sala: também esconde (essas peças andam, e nem sempre são superfícies)\n",
+  "ocorrencias_em_f566c16_na_ordem": 1
+ },
+ {
+  "n": 30,
+  "passo": 293,
+  "hora_utc": "2026-12-22T16:00:26.932Z",
+  "arquivo": "src/scene/engine/painel.ts",
+  "antes": "  const visible = (p: THREE.Vector3, d: number, own: THREE.Object3D[]) => {\n    cx.ray.set(eye, tv.copy(p).sub(eye).normalize());\n    cx.ray.far = d;\n",
+  "depois": "  const visible = (p: THREE.Vector3, d: number, own: THREE.Object3D[], outros?: THREE.Object3D[]) => {\n    cx.ray.set(eye, tv.copy(p).sub(eye).normalize());\n    cx.ray.far = d;\n    if (outros && !(import.meta.env.DEV && (globalThis as Record<string, unknown>).__miraAntiga))\n      for (const h of cx.ray.intersectObjects(outros, true)) if (h.distance < d - 0.02 && (h.object as THREE.Mesh).isMesh && h.object.visible && !isOwn(h.object, own)) return false;\n",
+  "ocorrencias_em_f566c16_na_ordem": 1
+ },
+ {
+  "n": 31,
+  "passo": 293,
+  "hora_utc": "2026-12-22T16:00:26.932Z",
+  "arquivo": "src/scene/engine/painel.ts",
+  "antes": "    if (face === 4) for (const c of trocaAlvos(ri)) out.push({ p: c.ponto.clone(), face, own: c.corpo?.() ?? [], sock: true });\n",
+  "depois": "    if (face === 4) {\n      const cs = trocaAlvos(ri).map((c) => ({ c, own: c.corpo?.() ?? [] }));\n      const outros = cs.flatMap((x) => x.own);\n      for (const { c, own } of cs) out.push({ p: c.ponto.clone(), face, own, sock: true, outros });\n    }\n",
+  "ocorrencias_em_f566c16_na_ordem": 1
+ },
+ {
+  "n": 32,
+  "passo": 293,
+  "hora_utc": "2026-12-22T16:00:26.932Z",
+  "arquivo": "src/scene/engine/painel.ts",
+  "antes": "      if (!visible(tw, d, pts[i].own)) continue;\n",
+  "depois": "      if (!visible(tw, d, pts[i].own, pts[i].outros)) continue;\n",
+  "ocorrencias_em_f566c16_na_ordem": 1
+ },
+ {
+  "n": 33,
+  "passo": 296,
+  "hora_utc": "2026-12-22T16:00:49.425Z",
+  "arquivo": "src/scene/engine/die.ts",
+  "antes": "        const antiga = import.meta.env.DEV && (globalThis as Record<string, unknown>).__miraAntiga; // (testes: medir como era)\n",
+  "depois": "",
+  "ocorrencias_em_f566c16_na_ordem": 1
+ },
+ {
+  "n": 34,
+  "passo": 296,
+  "hora_utc": "2026-12-22T16:00:49.425Z",
+  "arquivo": "src/scene/engine/die.ts",
+  "antes": "      const am = rooms[cx.dieRoom].autoAim;\n      const chega = am && (",
+  "depois": "      const antiga = import.meta.env.DEV && (globalThis as Record<string, unknown>).__miraAntiga; // (testes: medir como era)\n      const am = rooms[cx.dieRoom].autoAim;\n      const chega = !antiga && am && (",
+  "ocorrencias_em_f566c16_na_ordem": 1
+ },
+ {
+  "n": 35,
+  "passo": 296,
+  "hora_utc": "2026-12-22T16:00:49.425Z",
+  "arquivo": "src/scene/rooms/c4nave.ts",
+  "antes": "        if (face !== 4) return false;\n        const y = ctx.feetY();\n",
+  "depois": "        const y = ctx.feetY();\n",
+  "ocorrencias_em_f566c16_na_ordem": 1
+ },
+ {
+  "n": 36,
+  "passo": 296,
+  "hora_utc": "2026-12-22T16:00:49.425Z",
+  "arquivo": "src/scene/rooms/c4nave.ts",
+  "antes": "        const c = casas.find((q) => q.ponto.distanceTo(p) < 0.1);\n        return !!c && (SALA.zonas[zona].toca as string[]).includes(c.id);\n",
+  "depois": "        if (face === 2) {\n          // (o dado de Peso: as bandejas que a zona põe, `poe`)\n          const b = SALA.bandejas.find((q) => Math.hypot(q.p[0] - p.x, q.p[2] - p.z) < 0.6 && Math.abs(q.p[1] - p.y) < 1.2);\n          return !!b && (SALA.zonas[zona].poe as string[]).includes(b.id);\n        }\n        const c = casas.find((q) => q.ponto.distanceTo(p) < 0.1);\n        return face === 4 && !!c && (SALA.zonas[zona].toca as string[]).includes(c.id);\n",
+  "ocorrencias_em_f566c16_na_ordem": 1
+ },
+ {
+  "n": 37,
+  "passo": 296,
+  "hora_utc": "2026-12-22T16:00:49.425Z",
+  "arquivo": "src/scene/rooms/c4nave.ts",
+  "antes": "; o dado de Peso continua sem subir)",
+  "depois": "; o dado de Peso continua sem subir do chão)",
+  "ocorrencias_em_f566c16_na_ordem": 1
+ },
+ {
+  "n": 38,
+  "passo": 296,
+  "hora_utc": "2026-12-22T16:00:49.425Z",
+  "arquivo": "src/scene/rooms/c4debaixodotemplo.ts",
+  "antes": "    autoAim: { raio: 8, chega: (_p, face) => face === 4 }, // (do banco e do chão se tocam todas as casas; o Peso continua sendo posto de perto)\n",
+  "depois": "    autoAim: { raio: 8, chega: true }, // (tudo se alcança do banco: docs/cap4/puzzles.md §13; o que barra é a pedra, nunca a distância)\n",
+  "ocorrencias_em_f566c16_na_ordem": 1
+ },
+ {
+  "n": 39,
+  "passo": 302,
+  "hora_utc": "2026-12-22T16:01:14.866Z",
+  "arquivo": "src/scene/rooms/c4pedrasolta.ts",
+  "antes": "    autoAim: { raio: 6.5 },\n",
+  "depois": "    autoAim: { raio: 6.5, chega: true }, // (o que não se toca daqui é a rocha que esconde, nunca o alcance: o verificador confere; os ganchos das lanternas ficam a 4,4 m)\n",
+  "ocorrencias_em_f566c16_na_ordem": 1
+ },
+ {
+  "n": 40,
+  "passo": 320,
+  "hora_utc": "2026-12-22T16:03:47.180Z",
+  "arquivo": "src/scene/rooms/c4porcimadascasas.ts",
+  "antes": "    autoAim: { raio: 6.5 },\n",
+  "depois": "    autoAim: { raio: 6.5, chega: true }, // (o alcance não conta: anda-se até embaixo de qualquer tábua; os ganchos ficam a 3 m)\n",
+  "ocorrencias_em_f566c16_na_ordem": 1
+ },
+ {
+  "n": 41,
+  "passo": 349,
+  "hora_utc": "2026-12-22T16:09:51.076Z",
+  "arquivo": "src/scene/rooms/c4patiopartido.ts",
+  "antes": "    autoAim: { raio: 7 },\n",
+  "depois": "    autoAim: { raio: 7, chega: true }, // (o alcance não conta: anda-se até qualquer estela)\n",
+  "ocorrencias_em_f566c16_na_ordem": 1
+ }
+]

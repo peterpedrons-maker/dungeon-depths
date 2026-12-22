@@ -1,0 +1,947 @@
+##### passo 64 2026-12-22T13:50:49.718Z
+S=/tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad; mkdir -p $S/c4joga; cat > $S/c4joga/lib.mjs <<'EOF'
+// JOGAR como gente: teclas de verdade (W, espaço, E, G, 1..6, Tab), a mira com erro, o arremesso com a física. Só o OLHAR é posto (lookIn).
+import { createRequire } from 'node:module';
+const { chromium } = createRequire('/home/user/dungeon-depths/apps/sentenca/package.json')('playwright');
+export const OUT = '/tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad/c4joga';
+let sd = +(process.env.SEED ?? 7);
+export const rnd = () => ((sd = (sd * 16807) % 2147483647) - 1) / 2147483646;
+for (let i = 0; i < 5; i++) rnd();
+export async function abre(ir, o = {}) {
+  const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio'] });
+  const vp = o.cel ? { width: 740, height: 340 } : { width: 800, height: 450 };
+  const context = await browser.newContext({ viewport: vp, deviceScaleFactor: 1, ...(o.cel ? { hasTouch: true, isMobile: true } : {}) });
+  const page = await context.newPage();
+  const erros = [];
+  page.on('pageerror', (e) => { erros.push(e.message); console.log('ERRO', e.message); });
+  page.on('console', (m) => { const t = m.text(); if (/\[recusa\]|\[estado\]|Shader Error/.test(t)) { erros.push(t); console.log('console', t.slice(0, 400)); } });
+  await page.goto(`http://127.0.0.1:5317/?cap4=1&ir=${ir}&splash=0&titulo=0&intro=0&lang=pt`, { waitUntil: 'load' });
+  await page.waitForFunction(() => window.__mdd?.boot?.().ready && window.__mdd.state().room >= 0, null, { timeout: 300000 });
+  await page.addStyleTag({ content: '.clicktoplay{display:none!important}' });
+  await page.waitForTimeout(3000);
+  const w = (ms) => page.waitForTimeout(ms);
+  const ev = (f, a) => page.evaluate(f, a);
+  const R = await ev(() => window.__mdd.state().room);
+  await ev((i) => {
+    const M = { t: 0, passo: 0, die: [], textos: [], n: 0, x: null };
+    window.__J = M;
+    let last = performance.now();
+    const f = (now) => {
+      M.t += Math.min(0.05, (now - last) / 1000); last = now; M.n++;
+      const s = window.__mdd.state();
+      if (M.x) { const d = Math.hypot(s.x - M.x[0], s.z - M.x[1]); if (d < 0.8) M.passo += d; }
+      M.x = [s.x, s.z];
+      if (s.dieState === 'flying') M.die.push(s.die);
+      const txt = document.body.innerText.replace(/\s+/g, ' ');
+      if (M.textos[M.textos.length - 1] !== txt) M.textos.push(txt);
+      if (M.textos.length > 60) M.textos.shift();
+      requestAnimationFrame(f);
+    };
+    requestAnimationFrame(f);
+  }, R);
+  const st = () => ev(() => window.__mdd.state());
+  const W = () => ev((i) => window.__mdd.where(i), R);
+  const T = () => ev(() => window.__mdd.troca());
+  const quadros = async (n) => { const a = await ev(() => window.__J.n); await page.waitForFunction((k) => window.__J.n >= k, a + n, { timeout: 60000 }); };
+  const jogo = async (s) => { const a = await ev(() => window.__J.t); await page.waitForFunction((k) => window.__J.t >= k, a + s, { timeout: 240000 }); };
+  const espera = (f, a, tmax = 60000) => page.waitForFunction(f, a, { timeout: tmax }).then(() => true).catch(() => false);
+  // olha para um ponto local com erro de `e` graus (0 = exato). Devolve o erro posto
+  const olha = async (to, e = 0) => {
+    const ang = rnd() * Math.PI * 2;
+    const er = [Math.cos(ang) * e * Math.PI / 180, Math.sin(ang) * e * Math.PI / 180];
+    await ev(([i, t, er]) => {
+      const w = window.__mdd.where(i), y = window.__mdd.feet() + 1.6;
+      const dx = t[0] - w.x, dz = t[2] - w.z, h = Math.hypot(dx, dz);
+      const p = Math.atan2(t[1] - y, h);
+      window.__mdd.lookIn(i, Math.atan2(-dx, -dz) + er[0] / Math.max(0.3, Math.cos(p)), p + er[1]);
+    }, [R, to, er]);
+    await quadros(3);
+  };
+  const anda = async (x, z, perto = 0.3, tj = 14) => {
+    let w0 = await W();
+    const t0 = await ev(() => window.__J.t);
+    let ult = { t: t0, d: Math.hypot(x - w0.x, z - w0.z) };
+    let ok = false;
+    await page.keyboard.down('w');
+    for (;;) {
+      const r = await ev(([i, x, z]) => { const w = window.__mdd.where(i); window.__mdd.lookIn(i, Math.atan2(-(x - w.x), -(z - w.z)), -0.12); return { d: Math.hypot(x - w.x, z - w.z), t: window.__J.t, x: w.x, z: w.z }; }, [R, x, z]);
+      if (r.d < perto) { ok = true; break; }
+      if (r.d < ult.d - 0.1) ult = { t: r.t, d: r.d };
+      if (r.t - ult.t > 1.2 || r.t - t0 > tj) { console.log(`   !! preso andando para (${x}, ${z}) em (${r.x}, ${r.z})`, JSON.stringify((await ev(([]) => { const s = window.__mdd.state(); return window.__mdd.rectsNear(s.x, s.z, 0.4); }, [])).slice(0, 3))); break; }
+      await w(25);
+    }
+    await page.keyboard.up('w');
+    await quadros(2);
+    return ok;
+  };
+  const rota = async (pts) => { for (const [x, z] of pts) await anda(x, z); return W(); };
+  const face = async (n) => { if ((await st()).face !== n || (await st()).tool !== 'die') { await page.keyboard.press(String(n)); await quadros(3); } };
+  const mao = () => espera(() => window.__mdd.state().dieState === 'hand', null, 60000);
+  // ARREMESSA (espaço) mirando `to` com erro e. Espera o dado voltar (Troca) ou parar (as outras)
+  const joga = async (to, e = 2.5, o = {}) => {
+    await mao();
+    await olha(to, e);
+    await jogo(0.25);
+    const mag = await ev(() => window.__mdd.painel().magnet);
+    const ml = mag ? (await ev(([i, m]) => window.__mdd.worldToLocal(i, m[0], m[1], m[2]), [R, mag])).map((v) => +v.toFixed(2)) : null;
+    const pr = await ev(() => window.__mdd.inv().prompt);
+    await ev(() => { window.__J.die = []; });
+    await page.keyboard.press(' ');
+    await espera(() => window.__mdd.state().dieState !== 'hand', null, 5000);
+    const fim = await espera((q) => { const s = window.__mdd.state().dieState; return s === 'hand' || (s === 'rest'); }, null, 90000);
+    await quadros(2);
+    const s = await st();
+    const die = await ev((i) => { const D = window.__J.die; return D.length ? [D[0], D[Math.floor(D.length / 2)], D[D.length - 1]] : []; }, R);
+    return { mag: ml, estado: s.dieState, die: s.die, fim, prompt: pr, traj: die };
+  };
+  const aviso = () => ev(() => window.__mdd.inv().prompt);
+  const conta = () => ev(() => ({ passo: +window.__J.passo.toFixed(1), t: +window.__J.t.toFixed(1) }));
+  const shot = async (n) => { await page.screenshot({ path: `${OUT}/${n}.png` }); console.log('  [captura]', n); };
+  return { browser, page, ev, w, R, st, W, T, quadros, jogo, espera, olha, anda, rota, face, mao, joga, aviso, conta, shot, erros };
+}
+EOF
+cat > $S/c4joga/s15.mjs <<'EOF'
+import { abre } from './lib.mjs';
+const P = await abre('embaixodorio'); const { page, ev, w, R, st, W, T, olha, anda, rota, face, joga, aviso, conta, shot, jogo, espera, quadros } = P;
+const F = () => ev(() => window.__fila());
+console.log('começo', JSON.stringify(await W()), JSON.stringify(await st()), JSON.stringify(await conta()));
+await shot('s15_0');
+await olha([3, 1.5, -7], 0); await shot('s15_1');
+await rota([[-0.2, -14.6], [-0.2, -12.2]]);
+console.log('no pé da escada', JSON.stringify(await W()));
+await rota([[-0.2, -7.15]]);
+await olha([3.7, 2, -7.15], 0); await shot('s15_2');
+const L = { L1: -12.4, L2: -10.65, L3: -8.9, L4: -7.15, L5: -5.4, L6: -3.65, L7: -1.9 };
+await face(4);
+let tiros = 0, err = 0;
+const toca = async (id, e = 2.5) => {
+  for (let k = 0; k < 5; k++) {
+    const a = await T(); const r = await joga([3, 0.75, L[id]], e); const b = await T(); tiros++;
+    const p = await W(); const d = Math.hypot(3 - p.x, L[id] - p.z).toFixed(1);
+    const ok = a.marca ? b.n > a.n && JSON.stringify(b.casas) !== JSON.stringify(a.casas) && b.casas[id] === a.casas[a.marca.casa] : b.marca?.casa === id;
+    console.log(`  ${ok ? 'ok  ' : 'ERRO'} ${id} a ${d} m; ímã ${JSON.stringify(r.mag)}; marca ${b.marca?.casa ?? '-'}; n ${b.n}; dado ${r.estado} ${r.estado === 'rest' ? JSON.stringify(r.die) : ''} aviso ${r.prompt}`);
+    if (ok) return true;
+    err++;
+    if (r.estado === 'rest') { await page.keyboard.press('e'); await P.mao(); }
+    if (b.marca && b.marca.casa !== id && !a.marca) { await page.keyboard.press('e'); await quadros(3); console.log('   marca errada desfeita:', JSON.stringify((await T()).marca)); }
+  }
+  return false;
+};
+// ── o erro típico: troca dois e tenta abrir ──
+await toca('L1'); await toca('L6');
+await shot('s15_troca');
+console.log('vozes', JSON.stringify((await F()).vozes));
+await rota([[-0.2, -1.3]]);
+await olha([-0.2, 1.3, 0], 2.5); console.log('aviso na porta:', await aviso(), JSON.stringify(await W()));
+const r0 = await ev(() => window.__mdd.recusas());
+await page.keyboard.press('e');
+await espera((n) => window.__mdd.recusas().n > n, r0.n, 60000);
+await jogo(1.0); await shot('s15_recusa'); await jogo(3);
+console.log('recusa', JSON.stringify(await ev(() => window.__mdd.recusas())), JSON.stringify((await F()).em), 'jogador', JSON.stringify(await W()), JSON.stringify((await ev(() => window.__J.textos)).filter((t) => /recus/i.test(t)).slice(-1)));
+await shot('s15_depois');
+// ── a solução, sabendo: do meio da galeria ──
+const c0 = await conta(); tiros = 0; err = 0;
+await rota([[-0.2, -14.6], [-0.2, -12.2], [-0.2, -7.15]]);
+for (const [a, b] of [['L1', 'L6'], ['L2', 'L6'], ['L3', 'L7'], ['L4', 'L5'], ['L5', 'L6'], ['L5', 'L7']]) { await toca(a); await toca(b); console.log(' ', JSON.stringify((await F()).em)); }
+await jogo(3); await shot('s15_pronta');
+await rota([[-0.2, -1.3]]);
+await olha([-0.2, 1.3, 0], 2.5); console.log('aviso', await aviso());
+await page.keyboard.press('e');
+await espera(() => window.__fila().resolvida, null, 20000);
+await jogo(2.2); await shot('s15_aberta');
+const c1 = await conta();
+console.log('RESOLVIDA', (await F()).resolvida, 'tiros', tiros, 'erros', err, 'passos', (c1.passo - c0.passo).toFixed(1), 'm, tempo de jogo', (c1.t - c0.t).toFixed(1), 's');
+await page.keyboard.down('w'); for (let k = 0; k < 200; k++) { await ev((i) => { const q = window.__mdd.where(i); window.__mdd.lookIn(i, Math.atan2(-(-0.2 - q.x), -1), 0); }, R); if ((await st()).room !== R) break; await w(100); } await page.keyboard.up('w');
+console.log('passou a porta: sala', (await st()).room, 'de', R, P.erros);
+await P.browser.close(); console.log('FIM');
+EOF
+cd $S/c4joga; timeout 900 node s15.mjs > s15.log 2>&1; cat s15.log
+
+##### passo 74 2026-12-22T13:55:11.047Z
+cd /tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad/c4joga; cat > lev15.mjs <<'EOF'
+import { abre } from './lib.mjs';
+const P = await abre('embaixodorio'); const { page, ev, w, R, st, W, T, olha, anda, rota, face, joga, aviso, conta, shot, jogo, espera, quadros } = P;
+const L = { L1: -12.4, L2: -10.65, L3: -8.9, L4: -7.15, L5: -5.4, L6: -3.65, L7: -1.9 };
+await rota([[-0.2, -14.6], [-0.2, -12.2]]);
+await face(4);
+const res = {};
+for (const [x, z] of [[-0.6, -11.6], [1.4, -10.0], [-1.7, -8.6], [0.2, -4.3], [-1.6, -2.2], [1.6, -1.5]]) {
+  await anda(x, z); const p = await W(); const linha = [];
+  for (const id of Object.keys(L)) {
+    if (Math.hypot(3 - p.x, L[id] - p.z) > 9.5) continue;
+    const e = 2 + Math.random();
+    const r = await joga([3, 0.75, L[id]], e); const t = await T();
+    linha.push(`${id}(${Math.hypot(3 - p.x, L[id] - p.z).toFixed(1)}m,${r.mag ? 'ímã' : '-'})=${t.marca?.casa === id ? 'ok' : t.marca ? 'VIZINHO ' + t.marca.casa : 'nada'}`);
+    if (r.estado === 'rest') { linha.push('caiu ' + JSON.stringify((await ev(([i, d]) => d, [R, r.die])))); }
+    await page.keyboard.press('e'); await P.mao(); await quadros(2);
+    if ((await T()).marca) { await page.keyboard.press('e'); await quadros(2); }
+  }
+  console.log(JSON.stringify(p), linha.join(' | '));
+}
+// as faces 3 e 2 para o oeste (barril, cavalete, sacos, rego): onde cai e se volta
+for (const f of [2, 3]) for (const to of [[-2.5, 0.6, -9.7], [-2.4, 0.3, -13.4], [-2.2, 0.7, -5.85], [-3.0, 0.1, -2.0], [-1.75, 1, -3.4], [2.7, 0.1, -15.6]]) {
+  await face(f); await anda(0, -8); const r = await joga(to, 0);
+  await jogo(0.5); const s = await st(); await page.keyboard.press('e'); const v = await P.mao();
+  console.log('face', f, 'para', JSON.stringify(to), '→', r.estado, JSON.stringify(s.die), 'voltou', v);
+}
+console.log(P.erros); await P.browser.close(); console.log('FIM');
+EOF
+timeout 1500 node lev15.mjs > lev15.log 2>&1; grep -v proxy lev15.log | head -60
+
+##### passo 83 2026-12-22T14:04:51.686Z
+cd /tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad/c4joga; cat > s16.mjs <<'EOF'
+import { abre } from './lib.mjs';
+import { lerSala } from '/home/user/dungeon-depths/apps/sentenca/tools/troca_modelo.mjs';
+import { rodasRegra } from '/home/user/dungeon-depths/apps/sentenca/src/scene/rodas.js';
+const { SALA } = lerSala('c4ceupequeno', 'c4ceupequeno.ts'); const RG = rodasRegra(SALA);
+const alvo = (id) => [4.02, RG.pos[id][1], RG.pos[id][0]];
+const P = await abre('ceupequeno'); const { page, ev, w, R, st, W, T, olha, anda, rota, face, joga, aviso, conta, shot, jogo, espera, quadros } = P;
+const F = () => ev(() => window.__rodas());
+const S = (o) => Object.entries(o).filter(([, v]) => v).map(([k, v]) => `${k}:${v}`).join(' ');
+console.log('começo', JSON.stringify(await W()), S((await F()).em)); await shot('s16_0');
+let tiros = 0, err = 0; const E = +(process.env.ERRO ?? 2.5);
+const ONDE = [+(process.env.PX ?? 0.2), +(process.env.PZ ?? -13.8)];
+const recolhe = async () => { if ((await st()).dieState === 'rest') { await page.keyboard.press('e'); await P.mao(); } };
+const toca = async (id) => {
+  await face(4);
+  for (let k = 0; k < 5; k++) {
+    const a = await T(); const r = await joga(alvo(id), E); const b = await T(); tiros++;
+    const p = await W(); const d = Math.hypot(4 - p.x, RG.pos[id][0] - p.z).toFixed(1);
+    const ok = a.marca ? b.n > a.n && b.casas[id] === a.casas[a.marca.casa] : b.marca?.casa === id;
+    console.log(`  ${ok ? 'ok  ' : 'ERRO'} ${id} (y ${RG.pos[id][1].toFixed(1)}) a ${d} m; ímã ${JSON.stringify(r.mag)}; marca ${b.marca?.casa ?? '-'}; n ${b.n}; dado ${r.estado}; aviso ${r.prompt}`);
+    if (ok) return true; err++; await recolhe();
+    if (b.marca && !a.marca) { await page.keyboard.press('e'); await quadros(3); }
+  }
+};
+const queima = async (id) => {
+  await face(3);
+  for (let k = 0; k < 4; k++) {
+    const a = await F(); const r = await joga(alvo(id), E); tiros++; await jogo(0.3); const b = await F();
+    const foi = Object.keys(a.em).filter((q) => a.em[q] && !b.em[q]);
+    console.log(`  ${foi.length === 1 && foi[0] === id ? 'ok  ' : 'ERRO'} fogo em ${id}: queimou ${foi}; ímã ${JSON.stringify(r.mag)}; dado ${r.estado} ${JSON.stringify(r.die)}`);
+    await recolhe(); if (foi.includes(id)) return; err++;
+  }
+};
+const peso = async () => {
+  await face(2);
+  for (let k = 0; k < 4; k++) {
+    const r = await joga([2.9, 1.05, -21.4], E); tiros++; await jogo(0.4); const f = await F();
+    console.log(`  ${f.pesa ? 'ok  ' : 'ERRO'} peso no prato: pesa ${f.pesa}; ímã ${JSON.stringify(r.mag)}; dado ${r.estado} ${JSON.stringify(r.die)}`);
+    if (f.pesa) break; err++; await recolhe();
+  }
+  await face(1); await page.keyboard.press('e'); await P.mao(); await jogo(0.3);
+  console.log('  eco', JSON.stringify(await ev(() => window.__eco())), 'pesa', (await F()).pesa);
+};
+const corda = async () => {
+  await face(3);
+  for (let k = 0; k < 4; k++) {
+    const r = await joga([3.85, 2.05, -21.4], E); tiros++; await quadros(2); const f = await F();
+    console.log(`  ${!f.corda ? 'ok  ' : 'ERRO'} fogo na corda; ímã ${JSON.stringify(r.mag)}; dado ${r.estado} ${JSON.stringify(r.die)} t ${f.t} n recusas ${(await ev(() => window.__mdd.recusas())).n}`);
+    if (!f.corda || f.t >= 0 || (await ev(() => window.__mdd.recusas())).n) return; err++; await recolhe();
+  }
+};
+// ── o erro típico: queima só a do meio, põe a ponte direta (13 → 22: três em linha viram a tranca ao contrário), peso, corda ──
+await rota([[1.6, -5], [-1.4, -5], [-1.4, -7.4], ONDE]);
+console.log('na máquina', JSON.stringify(await W())); await olha([4, 2.6, -14], 0); await shot('s16_1');
+if (!process.env.SOSOL) {
+  await queima('22'); await toca('13'); await toca('22'); await shot('s16_troca');
+  await rota([[0.6, -20.3]]); await olha([3.2, 1.6, -21.4], 0); await shot('s16_prato');
+  await peso(); await corda();
+  await espera(() => window.__mdd.recusas().n > 0, null, 60000); await jogo(0.7); await shot('s16_recusa'); await jogo(3.5);
+  const rc = await ev(() => window.__mdd.recusas()); console.log('recusa n', rc.n, 'difere', rc.difere, 'jogador', JSON.stringify(await W()), S((await F()).em), 'corda', (await F()).corda, 'eco', JSON.stringify(await ev(() => window.__eco())), JSON.stringify((await ev(() => window.__J.textos)).filter((t) => /recus/i.test(t)).slice(-1)));
+  await shot('s16_depois');
+}
+// ── a solução ──
+const c0 = await conta(); tiros = 0; err = 0;
+if (!process.env.SOSOL) await rota([[1.6, -5], [-1.4, -5], [-1.4, -7.4], ONDE]);
+await queima('22'); await queima('34');
+for (const [a, b] of [['01', '12'], ['10', '34'], ['13', '35'], ['40', '43']]) { await toca(a); await toca(b); }
+console.log(S((await F()).em), 'anda', (await F()).anda); await shot('s16_pronta');
+await rota([[0.6, -20.3]]); await peso(); await corda();
+await jogo(1.5); await shot('s16_anda');
+await espera(() => window.__rodas().resolvida && window.__rodas().porta > 0.95, null, 60000);
+const c1 = await conta(); console.log('RESOLVIDA', (await F()).resolvida, 'porta', (await F()).porta, 'tiros', tiros, 'erros', err, 'andou', (c1.passo - c0.passo).toFixed(1), 'm; tempo de jogo', (c1.t - c0.t).toFixed(1), 's');
+await rota([[-0.8, -8.0], [-1.4, -2.4], [0.1, -1.2]]); await olha([0.1, 1.6, 0], 0); await shot('s16_porta');
+await page.keyboard.down('w'); for (let k = 0; k < 100; k++) { await ev((i) => { const q = window.__mdd.where(i); window.__mdd.lookIn(i, Math.atan2(-(0.1 - q.x), -1), 0); }, R); if ((await st()).room !== R) break; await w(100); } await page.keyboard.up('w');
+const c2 = await conta(); console.log('passou a porta: sala', (await st()).room, 'de', R, JSON.stringify(await W()), 'total andado', (c2.passo - c0.passo).toFixed(1), P.erros);
+await P.browser.close(); console.log('FIM');
+EOF
+timeout 590 node s16.mjs > s16.log 2>&1; grep -v proxy s16.log
+
+##### passo 87 2026-12-22T14:13:34.075Z
+cd /home/user/dungeon-depths/apps/sentenca; grep -n "steps\|trocaVoo\|trocaGuia\|dieV.y -=\|guideR\|guia" src/scene/engine/frame.ts src/scene/engine/die.ts | head -40; cd /tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad/c4joga; cat > tr16.mjs <<'EOF'
+import { abre } from './lib.mjs';
+const P = await abre('ceupequeno'); const { page, ev, R, st, W, olha, anda, rota, face, joga, T, jogo } = P;
+const traj = async () => (await ev((i) => window.__J.die.filter((_, k) => k < 26).map((d) => d.join(',')).join('  '), R));
+await rota([[1.6, -5], [-1.4, -5], [-1.4, -7.4], [0.2, -13.8]]);
+console.log(JSON.stringify(await W()));
+const tenta = async (f, to) => { await face(f); const r = await joga(to, 0); console.log('face', f, JSON.stringify(to), 'ímã', JSON.stringify(r.mag), r.estado, '\n   ', await traj()); if ((await st()).dieState === 'rest') { await page.keyboard.press('e'); await P.mao(); } if ((await T()).marca) { await page.keyboard.press('e'); await P.quadros(2); } };
+await tenta(3, [4.02, 2.72, -15]); await tenta(4, [4.02, 4.45, -16]); await tenta(4, [4.02, 3.58, -16.5]);
+await rota([[0.6, -20.3]]);
+await tenta(2, [2.9, 1.05, -21.4]);
+await P.browser.close();
+EOF
+timeout 500 node tr16.mjs 2>&1 | grep -v proxy
+
+##### passo 98 2026-12-22T14:15:59.045Z
+cd /home/user/dungeon-depths/apps/sentenca; python3 - <<'EOF'
+import re
+p='src/scene/types.ts'; s=open(p).read()
+a="  autoAim?: false | { raio?: number; ang?: number };\n"
+assert s.count(a)==1
+s=s.replace(a,"""  // `chega` = o arremesso com a mira grudada CHEGA ao alvo: se a força de sempre da face não dá (alto ou longe demais), o dado sai com a que falta (a s15,
+  // a s16 e a s17: a mira grudava numa roda a 4,5 m de altura e o dado caía no meio do caminho). Só em sala em que o alcance não faz parte do puzzle
+  autoAim?: false | { raio?: number; ang?: number; chega?: boolean };
+""")
+open(p,'w').write(s)
+p='src/scene/engine/die.ts'; s=open(p).read()
+a="""      const v = cx.arcTo(dieP, toL(cx.dieRoom, tmpV.copy(mag)), ph.speed, ph.g);
+      if (v) dieV.copy(v);
+"""
+assert s.count(a)==1
+s=s.replace(a,"""      toL(cx.dieRoom, tmpV.copy(mag));
+      let v = cx.arcTo(dieP, tmpV, ph.speed, ph.g);
+      const am = rooms[cx.dieRoom].autoAim;
+      if (!v && am && am.chega) {
+        // (`Room.autoAim.chega`) a força da face não alcança: a menor que alcança, com 3% de folga
+        const dy = tmpV.y - dieP.y;
+        v = cx.arcTo(dieP, tmpV, 1.03 * Math.sqrt(ph.g * (dy + Math.hypot(tmpV.x - dieP.x, dy, tmpV.z - dieP.z))), ph.g);
+      }
+      if (v) dieV.copy(v);
+""")
+open(p,'w').write(s)
+for f,a,b in [('c4embaixodorio','autoAim: { raio: 7 },','autoAim: { raio: 12, chega: true }, // (a galeria inteira: com 7 m, quem mirava o último banco de longe pegava o vizinho dele)'),('c4ceupequeno','autoAim: { raio: 8 },','autoAim: { raio: 8, chega: true }, // (a roda mais alta fica a 4,5 m)'),('c4quatrolinhas','autoAim: { raio: 6 },','autoAim: { raio: 6, chega: true },')]:
+    p=f'src/scene/rooms/{f}.ts'; s=open(p).read(); assert s.count(a)==1; open(p,'w').write(s.replace(a,b))
+EOF
+npx tsc --noEmit -p . | head; cd /tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad/c4joga; timeout 590 node s16.mjs > s16.log 2>&1; grep -v proxy s16.log
+
+##### passo 102 2026-12-22T14:21:42.654Z
+cd /home/user/dungeon-depths/apps/sentenca; python3 - <<'EOF'
+p='src/scene/rooms/c4ceupequeno.ts'; s=open(p).read()
+a="""    kit.group.add(prato);
+  }
+  const pratoBox: Box = { min: V(0, 0, 0), max: V(0, 0, 0) };
+  const sockPrato: Socket = { x: TX, y: TY, z: TZ, r: 0.42, face: 2 };
+"""
+assert s.count(a)==1
+s=s.replace(a,"""    kit.group.add(prato);
+  }
+  const pratoBox: Box = { min: V(0, 0, 0), max: V(0, 0, 0) };
+  const sockPrato: Socket = { x: TX, y: TY, z: TZ, r: 0.42, face: 2 };
+  for (const q of prato.children) q.userData.socket = sockPrato; // (mirar em qualquer parte dele é mirar nele: a borda e as hastes escondiam o meio)
+""")
+a="""      else if (p.z > Z1 - Rd) bb('z', Z1 - Rd, -1);
+    },
+"""
+assert s.count(a)==1
+s=s.replace(a,"""      else if (p.z > Z1 - Rd) bb('z', Z1 - Rd, -1);
+      // (o Peso que cai no prato assenta: vinha de longe e escorregava para fora)
+      if (ctx.die.face === 2 && pratoY < TY + 0.05 && Math.max(Math.abs(p.x - TX), Math.abs(p.z - TZ)) < SALA.prato.larg / 2 && p.y > pratoY && p.y < pratoY + Rd + 0.12) {
+        vel.x *= 0.8;
+        vel.z *= 0.8;
+      }
+    },
+""")
+open(p,'w').write(s)
+EOF
+grep -n "readonly die\b\|die:" src/scene/types.ts src/scene/engine/roomctx.ts | head; npx tsc --noEmit -p . | head
+cd /tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad/c4joga; cat > prato.mjs <<'EOF'
+import { abre } from './lib.mjs';
+const P = await abre('ceupequeno'); const { page, ev, R, st, W, olha, anda, rota, face, joga, jogo } = P;
+const F = () => ev(() => window.__rodas());
+await rota([[1.6, -5], [-1.4, -5], [-1.4, -7.4], [0.2, -13.8]]);
+await face(2);
+for (const [x, z] of [[0.4, -17.5], [0.6, -20.3], [0.2, -22.5], [2.2, -23.0], [2.4, -19.3], [1.6, -21.4]]) {
+  await anda(x, z); const l = [];
+  for (let k = 0; k < 3; k++) { const r = await joga([2.9, 1.05, -21.4], 2.5); await jogo(0.4); const f = await F(); l.push(`${f.pesa ? 'ok' : 'ERRO'} ${r.mag ? 'ímã' : '-'} ${JSON.stringify(r.die)}`); await page.keyboard.press('e'); await P.mao(); }
+  await olha([2.9, 1.05, -21.4], 2.5); await jogo(0.2); await page.keyboard.press('g'); await jogo(1.6); const g = await F(); l.push('G: ' + (g.pesa ? 'ok' : 'nao') + ' ' + (await st()).dieState); if ((await st()).dieState !== 'hand') { await page.keyboard.press('e'); await P.mao(); }
+  console.log(JSON.stringify(await W()), l.join(' | '));
+}
+await P.browser.close();
+EOF
+timeout 500 node prato.mjs 2>&1 | grep -v proxy
+
+##### passo 105 2026-12-22T14:24:55.381Z
+cd /home/user/dungeon-depths/apps/sentenca; grep -rn "posicionar" src/config* src/story/config* src/input src/ui 2>/dev/null | cut -c1-160 | head; cd /tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad/c4joga; cat > g.mjs <<'EOF'
+import { abre } from './lib.mjs';
+const P = await abre('ceupequeno'); const { page, ev, R, st, W, olha, anda, rota, face, joga, jogo } = P;
+await rota([[1.6, -5], [-1.4, -5], [-1.4, -7.4], [0.2, -13.8], [0.6, -20.3], [1.4, -20.9]]);
+await face(2); await olha([2.9, 1.05, -21.4], 0); await jogo(0.3);
+console.log(JSON.stringify(await ev(() => ({ m: window.__mdd.painel().magnet, probe: window.__mdd.aimProbe(), pick: window.__mdd.pick() }))));
+await page.keyboard.press('g');
+for (let k = 0; k < 14; k++) { await jogo(0.15); const s = await st(); console.log(s.dieState, JSON.stringify(s.die), JSON.stringify(await ev(() => window.__rodas().pesa))); }
+console.log(JSON.stringify((await ev(() => window.__J.textos)).slice(-3)));
+await P.browser.close();
+EOF
+timeout 500 node g.mjs 2>&1 | grep -v proxy
+
+##### passo 108 2026-12-22T14:26:23.530Z
+cd /tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad/c4joga; cat > g2.mjs <<'EOF'
+import { abre } from './lib.mjs';
+const P = await abre('ceupequeno'); const { page, ev, R, st, W, olha, anda, rota, face, joga, jogo } = P;
+await rota([[1.6, -5], [-1.4, -5], [-1.4, -7.4], [0.2, -13.8], [0.6, -20.3], [1.4, -20.9]]);
+await face(2);
+for (let q = 0; q < 6; q++) {
+  if (q === 1 || q === 3) { const r = await joga([2.9, 1.05, -21.4], 2.5); console.log('arremesso', r.estado, JSON.stringify(r.die)); await page.keyboard.press('e'); console.log('voltou', await P.mao()); }
+  await olha([2.9, 1.05, -21.4], 2.5); await jogo(0.2);
+  const pr = await ev(() => ({ m: window.__mdd.painel().magnet, probe: window.__mdd.aimProbe(), q: window.__mdd.quiz(), s: window.__mdd.state().dieState }));
+  await page.keyboard.press('g'); const L = [];
+  for (let k = 0; k < 8; k++) { await jogo(0.15); const s = await st(); L.push(s.dieState + (await ev(() => window.__rodas().pesa) ? '*' : '')); }
+  console.log(q, JSON.stringify(pr).slice(0, 330), L.join(' '), JSON.stringify((await ev(() => window.__J.textos)).slice(-2)));
+  await page.keyboard.press('e'); await P.mao();
+}
+await P.browser.close();
+EOF
+timeout 500 node g2.mjs 2>&1 | grep -v proxy
+
+##### passo 111 2026-12-22T14:28:14.808Z
+cd /tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad/c4joga; cat > g3.mjs <<'EOF'
+import { abre } from './lib.mjs';
+const P = await abre('ceupequeno'); const { page, ev, R, st, W, olha, anda, rota, face, joga, jogo } = P;
+await rota([[1.6, -5], [-1.4, -5], [-1.4, -7.4], [0.2, -13.8], [0.6, -20.3], [1.4, -20.9]]);
+await face(2);
+for (const e of [0, 1, 2.5, 2.5, 0, 0]) {
+  await olha([2.9, 1.05, -21.4], e); await jogo(0.4);
+  console.log(e, JSON.stringify(await W()), JSON.stringify(await ev(() => ({ f: window.__mdd.state().face, feet: window.__mdd.feet(), m: window.__mdd.painel().magnet, probe: window.__mdd.aimProbe(), pick: window.__mdd.pick().slice(0, 2).map((h) => [h.p, h.d]) }))));
+}
+await P.shot('prato_mira');
+await P.browser.close();
+EOF
+timeout 500 node g3.mjs 2>&1 | grep -v proxy; grep -n "const nearSurfaces" -A30 /home/user/dungeon-depths/apps/sentenca/src/scene/scene.ts
+
+##### passo 119 2026-12-22T14:29:59.634Z
+cd /home/user/dungeon-depths/apps/sentenca; python3 - <<'EOF'
+p='src/scene/rooms/c4ceupequeno.ts'; s=open(p).read()
+a="  for (const q of prato.children) q.userData.socket = sockPrato; // (mirar em qualquer parte dele é mirar nele: a borda e as hastes escondiam o meio)\n"
+assert s.count(a)==1
+s=s.replace(a,"""  // (mirar em qualquer parte do prato é mirar nele: a mira o atravessava, e o «posicionar» de perto dizia «longe demais»)
+  for (const q of prato.children) {
+    q.userData.socket = sockPrato;
+    kit.surfaces.push(q);
+  }
+""")
+a="autoAim: { raio: 8, chega: true }"
+assert s.count(a)==1
+s=s.replace(a,"autoAim: { raio: 8, ang: 9, chega: true }")
+open(p,'w').write(s)
+EOF
+npx tsc --noEmit -p . | head
+cd /tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad/c4joga; timeout 550 node prato.mjs 2>&1 | grep -v "proxy\|google\|host\|README"
+
+##### passo 122 2026-12-22T14:33:35.692Z
+cd /home/user/dungeon-depths/apps/sentenca; sed -n 612,640p src/scene/engine/debug.ts | cut -c1-600; cd /tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad/c4joga; python3 - <<'EOF'
+s=open('lib.mjs').read()
+a="  const aviso = () =>"
+s=s.replace(a,"""  // anda (tecla W) pelos pontos do MUNDO do corredor da sala R até a próxima
+  const atravessa = async () => {
+    const p = await ev((i) => window.__mdd.paths()[i], R);
+    console.log('  corredor', JSON.stringify(p).slice(0, 300));
+    const pts = p.pts ?? p.path ?? p.way ?? [];
+    await page.keyboard.down('w');
+    for (const q of pts) {
+      const [x, z] = Array.isArray(q) ? (q.length > 2 ? [q[0], q[2]] : q) : [q.x, q.z];
+      const ok = await espera(([x, z]) => { const s = window.__mdd.state(); const dx = x - s.x, dz = z - s.z; window.__mdd.look(Math.atan2(-dx, -dz), -0.05); return Math.hypot(dx, dz) < 0.35; }, [x, z], 25000);
+      if (!ok) { console.log('   !! não chegou a', x, z, JSON.stringify(await st()).slice(0, 200)); break; }
+    }
+    await page.keyboard.up('w'); await quadros(3);
+    return (await st()).room;
+  };
+"""+a,1).replace("aviso, conta, shot, erros };","aviso, conta, shot, erros, atravessa };")
+open('lib.mjs','w').write(s)
+s=open('s16.mjs').read()
+i=s.index("await page.keyboard.down('w'); for"); j=s.index("const c2 =")
+s=s[:i]+"const prox = await P.atravessa(); "+s[j:]
+s=s.replace("'passou a porta: sala', (await st()).room","'passou a porta: sala', prox")
+open('s16.mjs','w').write(s)
+s=open('s15.mjs').read()
+i=s.index("await page.keyboard.down('w'); for"); j=s.index("console.log('passou a porta")
+s=s[:i]+"const prox = await P.atravessa(); "+s[j:]
+open('s15.mjs','w').write(s)
+EOF
+SEED=31 PX=-1.8 PZ=-13 timeout 590 node s16.mjs > s16.log 2>&1; grep -v "proxy\|google\|host\|README" s16.log
+
+##### passo 126 2026-12-22T14:39:07.178Z
+cd /home/user/dungeon-depths/apps/sentenca; python3 - <<'EOF'
+p='src/scene/rooms/c4ceupequeno.ts'; s=open(p).read()
+a="""  for (const q of prato.children) {
+    q.userData.socket = sockPrato;
+"""
+assert s.count(a)==1
+s=s.replace(a,"""  for (const q of prato.children) {
+    if ((q as THREE.Mesh).material !== M.stone) continue; // (as hastes, não: tapariam a corda, atrás delas)
+    q.userData.socket = sockPrato;
+""")
+open(p,'w').write(s)
+s='/tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad/c4joga/s16.mjs'
+t=open(s).read()
+t=t.replace("const corda = async () => {","const corda = async () => {\n  const n0 = (await ev(() => window.__mdd.recusas())).n;").replace("if (!f.corda || f.t >= 0 || (await ev(() => window.__mdd.recusas())).n) return;","if (!f.corda || f.t >= 0 || (await ev(() => window.__mdd.recusas())).n > n0) return;")
+open(s,'w').write(t)
+EOF
+npx tsc --noEmit -p . | head
+cd /tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad/c4joga
+cat > corda.mjs <<'EOF'
+import { abre } from './lib.mjs';
+const P = await abre('ceupequeno'); const { page, ev, R, st, W, olha, anda, rota, face, joga, jogo } = P;
+await rota([[1.6, -5], [-1.4, -5], [-1.4, -7.4], [0.2, -13.8]]); await face(3);
+for (const [x, z] of [[1.5, -17.5], [0.6, -20.3], [0.4, -21.4], [0.2, -23.2], [2.4, -23.4], [1.6, -21.4], [2.6, -19.6]]) {
+  await anda(x, z); const l = [];
+  for (let k = 0; k < 6; k++) { await olha([3.85, 2.05, -21.4], 2.5); await jogo(0.15); l.push((await ev(() => window.__mdd.painel().magnet)) ? 'ímã' : JSON.stringify((await ev(() => window.__mdd.pick()))[0]?.p)); }
+  console.log(JSON.stringify(await W()), l.join(' '));
+}
+await P.browser.close();
+EOF
+timeout 300 node corda.mjs 2>&1 | grep -v "proxy\|google\|host\|README"; cd - >/dev/null; for v in ceupequeno embaixodorio quatrolinhas; do node tools/verify_c4_$v.mjs | tail -1; done
+
+##### passo 133 2026-12-22T14:44:04.595Z
+cd /home/user/dungeon-depths/apps/sentenca; python3 - <<'EOF'
+p='src/scene/rooms/c4rodasArte.ts'; s=open(p).read()
+a="    boxes.push({ min: V(XR - 0.41, y - 0.7, z - 0.65), max: V(X1, y + 0.7, z + 0.65) });\n"
+assert s.count(a)==1
+s=s.replace(a,"""    // (justa: a barra com o cadeado, e as mandíbulas; uma caixa só tapava a roda de baixo, e o dado que ia para ela batia no vão)
+    boxes.push({ min: V(XR - 0.41, y - 0.32, z - 0.65), max: V(X1, y + 0.12, z + 0.65) }, { min: V(XR - 0.3, y - 0.7, z - 0.27), max: V(X1, y + 0.7, z + 0.27) });
+""")
+open(p,'w').write(s)
+s='/tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad/c4joga/lib.mjs'
+t=open(s).read()
+t=t.replace("    const pts = p.pts ?? p.path ?? p.way ?? [];","    const u = p.pts[p.pts.length - 1];\n    const pts = [...p.pts, [u[0] + p.in[0] * 1.6, u[1] + p.in[1] * 1.6]];")
+open(s,'w').write(t)
+EOF
+npx tsc --noEmit -p . | head
+cd /tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad/c4joga
+cat > lev16.mjs <<'EOF'
+import { abre } from './lib.mjs';
+import { lerSala } from '/home/user/dungeon-depths/apps/sentenca/tools/troca_modelo.mjs';
+import { rodasRegra } from '/home/user/dungeon-depths/apps/sentenca/src/scene/rodas.js';
+const { SALA } = lerSala('c4ceupequeno', 'c4ceupequeno.ts'); const RG = rodasRegra(SALA);
+const P = await abre('ceupequeno'); const { page, ev, R, st, W, T, olha, anda, rota, face, joga, jogo, quadros } = P;
+await rota([[1.6, -5], [-1.4, -5], [-1.4, -7.4]]);
+let n = 0, ok = 0, viz = 0, nada = 0;
+for (const [x, z] of [[1.8, -13], [-2.4, -11.0], [0.4, -16.8], [2.6, -15.6]]) {
+  await anda(x, z); const l = []; await face(4); const p = await W();
+  for (const id of RG.LIVRES) {
+    const to = [4.02, RG.pos[id][1], RG.pos[id][0]]; if (Math.hypot(4 - p.x, to[2] - p.z) > 8) continue;
+    const r = await joga(to, 2.5); const m = (await T()).marca?.casa; n++;
+    if (m === id) ok++; else { m ? viz++ : nada++; l.push(`${id}→${m ?? 'nada'} (${r.mag ? 'ímã' : '-'} ${r.estado} ${JSON.stringify(r.traj)})`); }
+    if ((await st()).dieState === 'rest') { await page.keyboard.press('e'); await P.mao(); }
+    if (m) { await page.keyboard.press('e'); await quadros(2); }
+  }
+  console.log(JSON.stringify(p), 'erros:', l.join(' | ') || 'nenhum');
+}
+console.log('face 4:', n, 'ok', ok, 'vizinho', viz, 'nada', nada);
+await P.browser.close();
+EOF
+timeout 590 node lev16.mjs 2>&1 | grep -v "proxy\|google\|host\|README"
+
+##### passo 138 2026-12-22T14:49:40.030Z
+cd /tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad; cat s1112/p17b.mjs | cut -c1-1600 | head -60; sed -n 440,500p /home/user/dungeon-depths/apps/sentenca/src/scene/rooms/c2altareco.ts; cat > c4joga/s17.mjs <<'EOF'
+import { abre } from './lib.mjs';
+const P = await abre('quatrolinhas'); const { page, ev, w, R, st, W, T, olha, anda, rota, face, joga, aviso, conta, shot, jogo, espera, quadros } = P;
+const D = () => ev(() => window.__porta4());
+const FZ = -13.04, F = -8;
+const C = { T1: [0.04, F + 2.95], B1: [-0.58, F + 2.95], G1: [0.04, F + 2.33], T2: [-0.58, F + 2.33], T3: [0.04, F + 1.71], G2: [-0.58, F + 1.71], B2: [0.04, F + 1.09], T4: [-0.58, F + 1.09] };
+const E = +(process.env.ERRO ?? 2.5); let tiros = 0, err = 0;
+const recolhe = async () => { if ((await st()).dieState === 'rest') { await page.keyboard.press('e'); await P.mao(); } };
+console.log('começo', JSON.stringify(await W()), JSON.stringify(await st())); await shot('s17_0');
+const bras = (await ev((i) => window.__mdd.painel().todos(i).filter((q) => q[3] === 3 && q[4]).map((q) => window.__mdd.worldToLocal(i, q[0], q[1], q[2])), R)); console.log('braseiros', JSON.stringify(bras));
+const acende = async (k) => {
+  await face(3);
+  for (let q = 0; q < 4; q++) { const to = bras.find((b) => (k ? b[0] < 0 : b[0] > 0)); const p = await W(); const r = await joga([to[0], to[1] - 0.2, to[2]], E); tiros++; await jogo(0.3); const l = (await D()).luz;
+    console.log(`  ${l[k] ? 'ok  ' : 'ERRO'} braseiro ${k} a ${Math.hypot(to[0] - p.x, to[2] - p.z).toFixed(1)} m; ímã ${JSON.stringify(r.mag)}; ${r.estado} ${JSON.stringify(r.die)}`); await recolhe(); if (l[k]) return; err++; }
+};
+const toca = async (id) => {
+  await face(4);
+  for (let q = 0; q < 5; q++) { const a = await T(); const p = await W(); const r = await joga([C[id][0], C[id][1], FZ], E); const b = await T(); tiros++;
+    const ok = a.marca ? b.n > a.n && b.casas[id] === a.casas[a.marca.casa] : b.marca?.casa === id;
+    console.log(`  ${ok ? 'ok  ' : 'ERRO'} ${id} a ${Math.hypot(C[id][0] - p.x, FZ - p.z).toFixed(1)} m; ímã ${JSON.stringify(r.mag)}; marca ${b.marca?.casa ?? '-'}; n ${b.n}; ${r.estado}; aviso ${r.prompt}`);
+    if (ok) return; err++; await recolhe(); if (b.marca && !a.marca) { await page.keyboard.press('e'); await quadros(3); } }
+};
+const painel = async (idxs, nome) => { // [B1, B2, T1, T2, T3, T4]
+  await olha([-0.2, F + 2.0, FZ], E); await jogo(0.2); console.log('  aviso', await aviso());
+  await page.keyboard.press('e'); const ok = await espera(() => window.__mdd.painel().on && window.__mdd.painel().k >= 1, null, 15000);
+  if (!ok) { console.log('  !! painel não abriu'); return; }
+  if (nome) await shot(nome);
+  for (const i of idxs) { const xy = await ev((i) => window.__mdd.painel().tela(i), i); await page.mouse.click(xy[0] + 6, xy[1] - 5); tiros++; await jogo(0.35); await P.mao(); await quadros(2); }
+  await page.keyboard.press('Escape'); await espera(() => !window.__mdd.painel().room || window.__mdd.painel().room < 0, null, 10000); await jogo(0.2);
+};
+const giz = async (id, pts, e = 0.8) => {
+  if ((await st()).tool !== 'chalk') { await page.keyboard.press('Tab'); await quadros(3); }
+  const c = (await D()).casas[id];
+  for (const i of pts) {
+    const to = [c.c[0] + c.r[0] * ((i % 3) - 1) * 0.13, c.c[1] + (1 - Math.floor(i / 3)) * 0.13, c.c[2]];
+    await olha(to, e); await page.mouse.move(400, 225); await page.mouse.down(); await quadros(3); await page.mouse.up(); await quadros(2);
+  }
+  const g = (await D()).giz[id]; const ok = JSON.stringify([...g].sort()) === JSON.stringify([...pts].sort());
+  console.log(`  ${ok ? 'ok  ' : 'ERRO'} giz ${id}: ${JSON.stringify(g)}`); if (!ok) err++;
+  return ok;
+};
+const tenta = async () => {
+  await anda(1.7, -14.6, 0.25); await olha([1.86, F + 1.3, FZ], E); await jogo(0.2); const a = await aviso(); console.log('  aviso', a, JSON.stringify(await W())); await page.keyboard.press('e');
+};
+const ENT = [[-3.6, -19.6], [-0.2, -17.2]];
+// ── o erro típico: acender os dois, contar as pedras das ombreiras (DOIS PEDRA), CINCO no resto a olho ──
+if (!process.env.SOSOL) {
+  await rota(ENT); await olha([0, F + 2.4, FZ], 0); await shot('s17_1');
+  await acende(0); await acende(1); await shot('s17_luz');
+  await anda(-0.2, -15.2); await painel([0, 0, 0, 0, 0], 's17_painel'); await giz('G1', [0, 8]);
+  console.log(JSON.stringify((await D()).linhas), JSON.stringify((await D()).verdade)); await shot('s17_erro');
+  const n0 = (await ev(() => window.__mdd.recusas())).n;
+  await tenta(); await espera((n) => window.__mdd.recusas().n > n, n0, 60000); await jogo(0.6); await shot('s17_recusa'); await jogo(3.5);
+  const rc = await ev(() => window.__mdd.recusas()); const d = await D(); console.log('recusa n', rc.n, 'difere', rc.difere, 'jogador', JSON.stringify(await W()), JSON.stringify({ t: d.t, gira: d.gira, giz: d.giz, luz: d.luz }), 'marcas de giz', (await st()).marks, JSON.stringify((await ev(() => window.__J.textos)).filter((t) => /recus/i.test(t)).slice(-1)));
+}
+// ── a solução ──
+const c0 = await conta(); tiros = 0; err = 0;
+await rota(ENT); await acende(0); await acende(1);
+if (process.env.POR === 'painel') { await anda(-0.2, -15.2); await face(4); await painel([2, 4, 3, 5, 0, 0, 0, 0, 1, 1, 1, 1], 's17_painel2'); }
+else { for (const [a, b] of [['T1', 'T3'], ['T2', 'T4']]) { await toca(a); await toca(b); } await anda(-0.2, -15.2); await painel([0, 0, 0, 0, 1, 1, 1, 1], 's17_painel2'); }
+let d = await D(); console.log(JSON.stringify(d.t), JSON.stringify(d.gira));
+await anda(-0.2, -14.3, 0.25); await giz('G1', [0, 4, 8]); await giz('G2', [0, 4, 8]); await shot('s17_giz');
+d = await D(); console.log(JSON.stringify(d.linhas), JSON.stringify(d.verdade), JSON.stringify(d.luz));
+await tenta(); await espera(() => window.__porta4().resolvida, null, 15000); await espera(() => window.__porta4().laje >= 1, null, 60000);
+const c1 = await conta(); console.log('RESOLVIDA', (await D()).resolvida, 'laje', (await D()).laje, 'tiros/toques', tiros, 'erros', err, 'andou', (c1.passo - c0.passo).toFixed(1), 'm, tempo de jogo', (c1.t - c0.t).toFixed(1), 's'); await shot('s17_aberta');
+if ((await st()).tool === 'chalk') { await page.keyboard.press('Tab'); await quadros(3); }
+await rota([[0, -14.2], [0, -8], [0, -1.9], [-3, -1.6], [-6.2, -5]]);
+console.log('no alto', JSON.stringify(await W()), 'pés', await ev(() => window.__mdd.feet()), JSON.stringify((await D()).altar));
+for (let k = 0; k < 40; k++) {
+  await olha([-7.9, 1.0, -5], 0); await jogo(1.2);
+  const a = await aviso(); const D1 = await D(); const txt = (await ev(() => window.__J.textos)).slice(-1)[0];
+  console.log('  altar', k, 'aviso', a, JSON.stringify(D1.altar), 'saída', D1.saida, JSON.stringify(txt).slice(0, 160), JSON.stringify(await W()));
+  if (k === 3) await shot('s17_altar');
+  if (a) { await page.keyboard.press('e'); await jogo(1); } else if (txt) { await page.keyboard.press(' '); await jogo(0.5); }
+  if (D1.saida >= 1) break;
+}
+const c2 = await conta(); console.log('do salão ao altar aberto', (c2.t - c1.t).toFixed(0), 's de jogo, andou', (c2.passo - c1.passo).toFixed(1)); await shot('s17_saida');
+await rota([[-4, -1.6], [0, -1.3], [4, -4], [6.8, -11]]);
+await page.keyboard.down('w'); let sala = R; for (let k = 0; k < 60; k++) { await ev((i) => { const q = window.__mdd.where(i); window.__mdd.lookIn(i, Math.atan2(-1, -(-11 - q.z)), 0); }, R); sala = (await st()).room; if (sala !== R) break; await jogo(0.2); } await page.keyboard.up('w'); await jogo(1); await shot('s17_cidade');
+console.log('saiu para a sala', sala, await ev((i) => window.__mdd.rooms()[i].n, sala), JSON.stringify(await ev(() => window.__mdd.flags())).slice(0, 300), JSON.stringify((await ev(() => window.__J.textos)).slice(-2)), P.erros);
+await P.browser.close(); console.log('FIM');
+EOF
+cd c4joga; timeout 590 node s17.mjs > s17.log 2>&1; grep -v "proxy\|google\|host\|README" s17.log
+
+##### passo 148 2026-12-22T14:56:51.901Z
+cd /tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad/c4joga; python3 - <<'EOF'
+s=open('s17.mjs').read()
+s=s.replace("await rota([[-4, -1.6], [0, -1.3], [4, -4], [6.8, -11]]);","""for (let k = 0; k < 30; k++) { const q = await ev(() => window.__mdd.quiz()); const tx = (await ev(() => window.__J.textos)).slice(-1)[0]; if (q.ph === 'idle' && k > 3) break; console.log('  pergunta', q.ph, JSON.stringify(tx)); if (/não sei/.test(tx)) await page.keyboard.press('1'); await jogo(1); }
+await rota([[-4, -1.6], [0, -1.3], [4, -4], [6.8, -11]]);""")
+s=s.replace("async (id, pts, e = 0.8)","async (id, pts, e = +(process.env.EG ?? 0.8))")
+s=s.replace("await giz('G1', [0, 4, 8]); await giz('G2', [0, 4, 8]);","""for (const g of ['G1', 'G2']) for (let k = 0; k < 4 && !(await giz(g, [0, 4, 8])); k++) { await page.keyboard.press('x'); await quadros(3); console.log('   apagou tudo', JSON.stringify((await D()).giz)); if (g === 'G2') await giz('G1', [0, 4, 8]); }""")
+open('s17.mjs','w').write(s)
+EOF
+SOSOL=1 POR=painel ERRO=3 EG=1.8 SEED=5 timeout 590 node s17.mjs > s17b.log 2>&1; grep -v "proxy\|google\|host\|README" s17b.log
+
+##### passo 152 2026-12-22T15:03:54.073Z
+cd /tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad/c4joga; sed -i 's/\[\[-4, -1.6\], \[0, -1.3\], \[4, -4\], \[6.8, -11\]\]/[[-4, -1.6], [0, -1.3], [4, -1.5], [4.6, -6], [6.8, -11]]/' s17.mjs
+SOSOL=1 ERRO=3 SEED=77 timeout 400 node s17.mjs > s17c.log 2>&1; grep "ERRO\|RESOLV\|preso\|saiu\|pergunta" s17c.log
+SEED=12 timeout 400 node s15.mjs > s15b.log 2>&1; grep "ERRO\|RESOLV\|preso\|corredor\|passou\|chegou\|recusa " s15b.log | cut -c1-400
+
+##### passo 153 2026-12-22T15:03:55.754Z
+cd /tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad/c4joga; sed -i 's/> 9.5) continue/> 11.5) continue/; s/\[-1.6, -2.2\]/[-0.9, -2.0]/' lev15.mjs; timeout 590 node lev15.mjs 2>&1 | grep '"yaw"'
+
+##### passo 158 2026-12-22T15:17:32.911Z
+cd /tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad/c4joga; python3 - <<'EOF'
+s=open('lib.mjs').read()
+a="      if (r.t - ult.t > 1.2"
+s=s.replace(a,"""      if (r.t - ult.t > 0.8 && (await ev(() => window.__mdd.quiz().ph)) !== 'idle') { // o dado pergunta no caminho: responde e segue
+        if (await espera(() => /não sei/.test(document.body.innerText), null, 20000)) await page.keyboard.press('1');
+        await espera(() => window.__mdd.quiz().ph === 'idle', null, 60000); console.log('   (respondeu ao dado no caminho)'); ult = { t: await ev(() => window.__J.t), d: r.d }; continue;
+      }
+"""+a,1)
+s=s.replace("r.t - t0 > tj)","r.t - t0 > tj + 20)")
+open('lib.mjs','w').write(s)
+s=open('s17.mjs').read()
+s=s.replace("await rota(ENT); await acende(0); await acende(1);","""await rota(ENT);
+if (process.env.LEV) {
+  await face(4); let n = 0, bom = 0;
+  for (const [x, z] of [[-0.2, -19], [2.4, -18.4], [-3.2, -16.6], [0.2, -16.4], [1.2, -14.5]]) { await anda(x, z); const l = [];
+    for (const id of ['T1', 'T2', 'T3', 'T4']) { const p = await W(); const r = await joga([C[id][0], C[id][1], FZ], 2.5); const m = (await T()).marca?.casa; n++; if (r.prompt) { await page.keyboard.press('Escape'); await jogo(0.8); l.push(id + ' abriu o painel: ' + r.prompt); await recolhe(); continue; } m === id ? bom++ : l.push(`${id}→${m ?? 'nada'} (${r.mag ? 'ímã' : '-'} ${r.estado} ${JSON.stringify(r.die)})`); await recolhe(); if (m) { await page.keyboard.press('e'); await quadros(2); } }
+    console.log(JSON.stringify(await W()), l.join(' | ') || 'todos'); }
+  console.log('números:', bom, 'de', n);
+  for (const f of [2, 3]) for (const to of [[-7.5, -7, -19], [7.5, -7, -19], [-7.8, -7, -16], [4, -7, -21.6], [-2.2, -7.6, -16.5]]) { await face(f); await anda(0, -17.5); const r = await joga(to, 0); await page.keyboard.press('e'); console.log('face', f, JSON.stringify(to), r.estado, JSON.stringify(r.die), 'voltou', await P.mao()); }
+}
+await acende(0); await acende(1);""",1) if s.count("await rota(ENT); await acende(0); await acende(1);")==1 else 1/0
+open('s17.mjs','w').write(s)
+EOF
+LEV=1 SOSOL=1 ERRO=3 SEED=41 timeout 590 node s17.mjs > s17c.log 2>&1; grep -v "altar\|proxy\|google\|host\|README" s17c.log | cut -c1-420
+
+##### passo 162 2026-12-22T15:27:24.528Z
+cd /tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad/c4joga; sed -i "s/abre('ceupequeno')/abre('ceupequeno', { cel: !!process.env.CEL })/" s16.mjs; CEL=1 SOSOL=1 ERRO=4 SEED=8 PX=0 PZ=-14 timeout 400 node s16.mjs 2>&1 | grep "ERRO\|ok  \|RESOLV\|passou\|preso" | cut -c1-200; montage s16_1.png s16_pronta.png -tile 1x -geometry 740x340+4+4 m16cel.png; sed -n 1,40p /home/user/dungeon-depths/apps/sentenca/tools/verify_colisao.mjs | cut -c1-200; sed -n 1,30p /home/user/dungeon-depths/apps/sentenca/tools/verify_automira.mjs | cut -c1-200
+
+##### passo 196 2026-12-22T15:36:32.449Z
+cat > /tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad/c4joga/varre.mjs <<'EOF'
+// VARREDURA: arremessos de verdade (tecla Espaço, mira com erro) em cada casa, de pontos de pé ao acaso a várias distâncias. node varre.mjs <ir> <face> <rótulo> [n por casa]
+import { abre, rnd, OUT } from './lib.mjs';
+import { appendFileSync } from 'node:fs';
+const [, , ir, FACE = '4', rot = 'antes', NP = '4', so = ''] = process.argv;
+const ANDARES = { nave: [0, 4.5], debaixodotemplo: [2, 0], patiopartido: [1, 0], entulho: [0], verde: [0, 1], porcimadascasas: [0, 1], osqueficaram: [0], pedramaisvelha: [0], portasiguais: [0], pedrasolta: [0], obraparada: [0], colunasdeitadas: [0], ceupequeno: [0], embaixodorio: [0] }[ir];
+const RAIO = +(process.env.RAIO ?? 7);
+const P = await abre(ir); const { page, ev, R, st, T, olha, face, quadros, jogo, espera, mao } = P;
+const f = +FACE;
+await face(f);
+// as casas (o ponto, ao vivo) e os encaixes da face
+const alvos = await ev(async ([i, f]) => {
+  if (f === 4) { const { trocaAlvos } = await import('/src/scene/engine/troca.ts'); return trocaAlvos(i).filter((c) => !c.nunca).map((c) => ({ id: c.id, p: c.ponto.toArray(), esp: c.especie })); }
+  return window.__mdd.painel().todos(i).filter((q) => q[3] === f && q[4]).map((q, k) => ({ id: `s${k}`, p: window.__mdd.worldToLocal(i, q[0], q[1], q[2]), esp: 'encaixe' }));
+}, [R, f]);
+const lista = alvos.filter((a) => !so || so.split(',').includes(a.id));
+console.log(ir, 'face', f, rot, 'alvos', lista.length);
+// pontos de pé: grade de 0,5 m nos andares, livres dos retângulos
+const pts = await ev(([i, ys, alvos, RA]) => {
+  const D = window.__mdd, fp = D.footprints()[i], out = [], ini = D.state(); const s0 = [ini.x, ini.z, D.yaw(), ini.y];
+  for (const y of ys) for (let x = fp.x0 + 0.4; x < fp.x1 - 0.3; x += 0.5) for (let z = fp.z0 + 0.4; z < fp.z1 - 0.3; z += 0.5) {
+    if (!alvos.some((a) => Math.hypot(a.p[0] - x, a.p[2] - z) < RA)) continue;
+    D.placeIn(i, x, z, 0, 0, y); D.placeIn(i, x, z, 0, 0); const h = D.feet(); if (Math.abs(h - y) > 0.45) continue;
+    const s = D.state(); if (D.rectsNear(s.x, s.z, 0.32).some((r) => { const q = r.local ? r.local : r.mundo; const top = q[4], base = q[5]; return !(top !== null && top !== undefined && h >= top - 0.3) && !(base !== null && base !== undefined && h < base - 0.5); })) continue;
+    out.push([+x.toFixed(2), +z.toFixed(2), +h.toFixed(2)]);
+  }
+  D.place(s0[0], s0[1], s0[2], 0, s0[3]);
+  return out;
+}, [R, ANDARES, lista, RAIO]);
+console.log('pontos de pé', pts.length);
+const S = { tiros: 0, ok: 0, cai: 0, viz: 0, semima: 0, porCasa: {} };
+const FAIXAS = [[1.2, 3], [3, 4.5], [4.5, 5.8], [5.8, RAIO]];
+for (const a of lista) {
+  const c = (S.porCasa[a.id] = { ok: 0, cai: [], viz: [], sem: 0 });
+  let feitos = 0;
+  for (let k = 0; k < +NP; k++) {
+    const [d0, d1] = FAIXAS[k % 4]; let achou = false;
+    const cand = pts.filter((p) => { const d = Math.hypot(a.p[0] - p[0], a.p[1] - p[2] - 1.6, a.p[2] - p[1]); return d >= d0 && d < d1; });
+    for (let t = 0; t < 7 && cand.length && !achou; t++) {
+      const q = cand.splice(Math.floor(rnd() * cand.length), 1)[0]; if (!q) break;
+      await ev(([i, q]) => window.__mdd.placeIn(i, q[0], q[1], 0, 0, q[2]), [R, q]); await quadros(1);
+      await olha(a.p, 2.5); await jogo(0.12);
+      const m = await ev((i) => { const g = window.__mdd.painel().magnet; return g ? window.__mdd.worldToLocal(i, g[0], g[1], g[2]) : null; }, R);
+      if (!m) continue; // (tapada, ou outra coisa na frente: o jogador não teria a mira)
+      const perto = lista.concat(alvos).reduce((b, x) => { const d = Math.hypot(x.p[0] - m[0], x.p[1] - m[1], x.p[2] - m[2]); return d < b.d ? { d, id: x.id } : b; }, { d: 9, id: '?' });
+      achou = true;
+      const pr = await ev(() => { const l = window.__mdd.inv().prompt; return l ? (l.pt ?? l) : null; });
+      if (pr) { c.sem++; break; } // (o painel ou a argola pegam a tecla)
+      await ev(() => { window.__J.die = []; }); await page.keyboard.press(' ');
+      await espera(() => window.__mdd.state().dieState !== 'hand', null, 4000);
+      await espera(() => ['hand', 'rest'].includes(window.__mdd.state().dieState), null, 40000); await quadros(1);
+      const s = await st(); const mk = (await T())?.marca?.casa ?? null;
+      const dmin = await ev((p) => Math.min(9, ...window.__J.die.map((d) => Math.hypot(d[0] - p[0], d[1] - p[1], d[2] - p[2]))), a.p);
+      S.tiros++; feitos++;
+      const d3 = Math.hypot(a.p[0] - q[0], a.p[1] - q[2] - 1.6, a.p[2] - q[1]).toFixed(1);
+      const bom = f === 4 ? mk === a.id : Math.hypot(s.die[0] - a.p[0], s.die[1] - a.p[1], s.die[2] - a.p[2]) < 0.5 || dmin < 0.45;
+      const info = `(${q}) ${d3}m dmin ${dmin.toFixed(1)}${s.dieState === 'rest' ? ' parou ' + s.die : ''}`;
+      if (bom) { S.ok++; c.ok++; } else if (perto.id !== a.id || (mk && mk !== a.id)) { S.viz++; c.viz.push(`${mk ?? perto.id} ${info}`); } else { S.cai++; c.cai.push(info); }
+      if (s.dieState !== 'hand') { await ev(() => window.__mdd.interact === 0); await page.keyboard.press('e'); if (!(await espera(() => window.__mdd.state().dieState === 'hand', null, 20000))) console.log('  !! dado não voltou'); }
+      if (mk) await ev(() => window.__mdd.trocaRecolher());
+      const rec = await ev(() => window.__mdd.recusas().n); if (rec !== (S.rec ?? 0)) { S.rec = rec; await jogo(3); await face(f); }
+    }
+    if (!achou) c.sem++;
+  }
+  console.log(`  ${a.id} [${a.p.map((v) => v.toFixed(1))}] ok ${c.ok} | cai antes: ${c.cai.join(' ; ') || '-'} | vizinho: ${c.viz.join(' ; ') || '-'} | sem ímã/painel ${c.sem}`);
+}
+const r = `${ir} face ${f} ${rot}: tiros ${S.tiros}, ok ${S.ok}, cai antes ${S.cai}, vizinho ${S.viz}, recusas ${S.rec ?? 0}`;
+console.log('RESUMO', r, P.erros.slice(0, 2)); appendFileSync(`${OUT}/varre.txt`, r + '\n');
+await P.browser.close();
+EOF
+cd /tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad/c4joga; curl -s -o /dev/null -w "%{http_code} " http://127.0.0.1:5317/; uptime; (node varre.mjs nave 4 antes 4 > v_nave.log 2>&1; node varre.mjs entulho 4 antes 4 > v_entulho.log 2>&1; node varre.mjs debaixodotemplo 4 antes 4 > v_debaixo.log 2>&1) & sleep 55; cat v_nave.log
+
+##### passo 207 2026-12-22T15:39:30.926Z
+cd /home/user/dungeon-depths/apps/sentenca; python3 - <<'EOF'
+p='src/scene/types.ts'; s=open(p).read()
+a="a s16 e a s17: a mira grudava numa roda a 4,5 m de altura e o dado caía no meio do caminho). Só em sala em que o alcance não faz parte do puzzle\n  autoAim?: false | { raio?: number; ang?: number; chega?: boolean };"
+assert s.count(a)==1
+s=s.replace(a,"a s16 e a s17: a mira grudava numa roda a 4,5 m de altura e o dado caía no meio do caminho). Só onde o alcance não faz parte do puzzle; se faz parte\n  // para uns alvos e não para outros, uma função diz quais (o ponto LOCAL do alvo, a face na mão)\n  autoAim?: false | { raio?: number; ang?: number; chega?: boolean | ((p: THREE.Vector3, face: number) => boolean) };")
+open(p,'w').write(s)
+p='src/scene/engine/die.ts'; s=open(p).read()
+a="if (!v && am && am.chega) {"
+assert s.count(a)==1
+s=s.replace(a,"if (!v && am && (typeof am.chega === 'function' ? am.chega(tmpV, cx.face) : am.chega)) {")
+open(p,'w').write(s)
+EOF
+grep -n "import.*three" src/scene/types.ts | head -2; timeout 55 npx tsc --noEmit -p . | head; sed -n 1,14p docs/AUTOMIRA_PAINEL.md | cut -c1-200; tail -4 /tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad/c4joga/v_nave.log | cut -c1-500
+
+##### passo 212 2026-12-22T15:39:45.267Z
+cd /tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad/c4joga; python3 - <<'EOF'
+s=open('varre.mjs').read()
+s=s.replace("      const info = `(${q}) ${d3}m dmin","""      const PH = { 2: [6.5, 30], 3: [8.5, 16], 4: [10, 14] }[f]; const hx = Math.hypot(a.p[0] - q[0], a.p[2] - q[1]) - 0.55, hy = a.p[1] - (q[2] + 1.34 + 0.6 * (a.p[1] - q[2] - 1.6) / +d3);
+      const falta = PH[1] * (hy + Math.hypot(hx, hy)) > PH[0] * PH[0]; // (a força da face não chega lá)
+      if (falta) { S.fora = (S.fora ?? 0) + 1; }
+      const info = `${falta ? 'ALCANCE ' : ''}(${q}) ${d3}m dmin""")
+s=s.replace("vizinho ${S.viz}, recusas","vizinho ${S.viz}, tiros além do alcance ${S.fora ?? 0}, recusas")
+open('varre.mjs','w').write(s)
+EOF
+node --check varre.mjs && sleep 45; tail -5 v_nave.log | cut -c1-500
+
+##### passo 219 2026-12-22T15:41:36.978Z
+cd /home/user/dungeon-depths/apps/sentenca; grep -n "feetY" src/scene/rooms/c4nave.ts | head -5; python3 - <<'EOF'
+p='src/scene/rooms/c4nave.ts'; s=open(p).read()
+a="    autoAim: { raio: 7 },\n"
+assert s.count(a)==1
+s=s.replace(a,"""    // (o alcance faz parte da sala: o prato alto e o gancho mais alto, só da galeria; o gancho alto do oeste, só de baixo. O arremesso chega só às casas que
+    // a zona do jogador toca, as `zonas` que o verificador confere; o dado de Peso continua sem subir)
+    autoAim: {
+      raio: 7,
+      chega: (p, face) => {
+        if (face !== 4) return false;
+        const y = ctx.feetY();
+        const zona = y > 3 ? 'G' : y > 1.9 && ctx.player.pos.z > SALA.zonas.L.rect[1] ? 'L' : 'F';
+        const c = casas.find((q) => q.ponto.distanceTo(p) < 0.1);
+        return !!c && (SALA.zonas[zona].toca as string[]).includes(c.id);
+      },
+    },
+""")
+open(p,'w').write(s)
+EOF
+timeout 55 npx tsc --noEmit -p . | head; cat /tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad/c4joga/v_entulho.log | cut -c1-500
+
+##### passo 222 2026-12-22T15:41:53.643Z
+cd /tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad/c4joga; cat > fila1.sh <<'EOF'
+while pgrep -f "node varre.mjs" >/dev/null || pgrep -f "varre.mjs debaixo" >/dev/null; do sleep 2; [ -f v_debaixo.log ] && grep -q RESUMO v_debaixo.log && break; done
+while pgrep -f "node varre.mjs" >/dev/null; do sleep 2; done
+for r in obraparada pedrasolta porcimadascasas patiopartido verde pedramaisvelha portasiguais colunasdeitadas; do node varre.mjs $r 4 antes 4 > v_$r.log 2>&1; done
+node varre.mjs osqueficaram 4 antes 4 > v_osqueficaram.log 2>&1
+node varre.mjs entulho 3 antes 6 > v_entulho_f3.log 2>&1
+node varre.mjs debaixodotemplo 2 antes 4 > v_debaixo_f2.log 2>&1
+echo FIM > fila1.fim
+EOF
+nohup setsid bash fila1.sh >/dev/null 2>&1 & sleep 50; tail -6 /tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad/c4joga/v_entulho.log | cut -c1-500
+
+##### passo 223 2026-12-22T15:41:55.747Z
+cat > /tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad/c4joga/espera.sh <<'EOF'
+# espera até `s` segundos por RESUMO em um log
+for i in $(seq 1 ${2:-56}); do grep -q RESUMO $1 2>/dev/null && break; sleep 1; done; cut -c1-700 $1 | tail -${3:-20}
+EOF
+cd /tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad/c4joga; bash espera.sh v_entulho.log 57
+
+##### passo 231 2026-12-22T15:45:33.610Z
+cd /tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad/c4joga; sed -i 's/entulho: \[0\]/entulho: [2, 0]/; s/nave: \[0, 4.5\]/nave: [0, 4.5, 2]/; s/porcimadascasas: \[0, 1\]/porcimadascasas: [0, 1]/' varre.mjs; bash espera.sh v_entulho.log 58 9
+
+##### passo 262 2026-12-22T15:53:57.965Z
+cd /home/user/dungeon-depths/apps/sentenca; python3 - <<'EOF'
+p='src/scene/engine/die.ts'; s=open(p).read()
+s=s.replace("        if (v && !trocaLivre(cx.dieRoom, dieP, v, ph.g)) {","        const antiga = import.meta.env.DEV && (globalThis as Record<string, unknown>).__miraAntiga; // (testes: medir como era)\n        if (v && !antiga && !trocaLivre(cx.dieRoom, dieP, v, ph.g)) {")
+open(p,'w').write(s)
+S='/tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad/c4joga/varre.mjs'
+t=open(S).read()
+t=t.replace("const f = +FACE;\n","const f = +FACE;\nif (rot === 'antes') await ev(() => { globalThis.__miraAntiga = true; });\n",1)
+open(S,'w').write(t)
+EOF
+timeout 50 npx tsc --noEmit -p . | head -5; cd /tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad/c4joga; pgrep -fa varre.mjs | cut -c1-60; bash espera.sh v_obraparada.log 5 10
+
+##### passo 268 2026-12-22T15:54:34.212Z
+cd /home/user/dungeon-depths/apps/sentenca; python3 - <<'EOF'
+p='src/scene/rooms/c4debaixodotemplo.ts'; s=open(p).read()
+a="    obj.FD = g;\n    maq.add(g);\n  }\n"
+assert s.count(a)==1
+s=s.replace(a,a+"""  // (a mira pára na pedra: a viga, os tambores e o fardo não eram superfícies, e a mira grudava ATRAVÉS deles numa casa em que o dado não chegava. Só a mira:
+  // o giz continua sem riscar o que muda de lugar)
+  {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(VG.x1 - VG.x0, VG.y1 - VG.y0, VG.larg));
+    m.position.set((VG.x0 + VG.x1) / 2, (VG.y0 + VG.y1) / 2, VG.z);
+    m.visible = false;
+    m.userData.noCollide = m.userData.noPlan = true;
+    maq.add(m);
+    const alvo = (o: THREE.Object3D) => {
+      if (!(o as THREE.Mesh).isMesh) return;
+      o.userData.aimOnly = true;
+      kit.surfaces.push(o as THREE.Mesh);
+    };
+    alvo(m);
+    for (const o of Object.values(obj)) o.traverse(alvo);
+  }
+""")
+a="        } else poe(0.32, VG.y0 - 0.5, VG.y0, 0.45);\n"
+assert s.count(a)==1
+s=s.replace(a,"        } else poe(0.32, VG.y0 - 0.5, VG.y0 + 0.35, VG.larg / 2 + 0.1); // (com a cinta de ferro que abraça a viga: do banco é ela que se vê, e é nela que o dado bate)\n")
+a="    update(dt, t) {\n      kit.tick(dt, t);\n      if (solved) {\n"
+assert s.count(a)==1
+s=s.replace(a,"""    update(dt, t) {
+      kit.tick(dt, t);
+      // (o gancho vazio: do chão, mira-se a argola; do banco, a cinta na face da viga)
+      const alto = ctx.feetY() > 1.2;
+      for (const c of casas)
+        if (c.colar === 'argola' && !em[c.id]) {
+          const x = (c.caixa![0] + c.caixa![3]) / 2;
+          if (alto) c.ponto.set(x, VG.y0 + 0.2, VG.z + (ctx.player.pos.z > VG.z ? 1 : -1) * (VG.larg / 2 + 0.06));
+          else c.ponto.set(x, VG.y0 - 0.25, VG.z);
+        }
+      if (solved) {
+""")
+a="    autoAim: { raio: 8 },\n"
+assert s.count(a)==1
+s=s.replace(a,"    autoAim: { raio: 8, chega: (_p, face) => face === 4 }, // (do banco e do chão se tocam todas as casas; o Peso continua sendo posto de perto)\n")
+open(p,'w').write(s)
+EOF
+timeout 50 npx tsc --noEmit -p . | head -5; node tools/verify_c4_debaixodotemplo.mjs | tail -2 | cut -c1-200;  node tools/verify_c4_nave.mjs | tail -1 | cut -c1-200; grep -n "casas\b.*=" src/scene/rooms/c4nave.ts | sed -n 1,5p | cut -c1-140; bash /tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad/c4joga/espera.sh /tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad/c4joga/v_obraparada.log 2 10
+
+##### passo 271 2026-12-22T15:55:12.090Z
+cd /tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad/c4joga; cat > fila2.sh <<'EOF'
+while [ ! -f fila1.fim ]; do sleep 2; done
+for r in debaixodotemplo nave entulho; do SEED=7 node varre.mjs $r 4 depois 4 > w_$r.log 2>&1; done
+echo FIM > fila2.fim
+EOF
+(nohup setsid bash fila2.sh >/dev/null 2>&1 &); sleep 48; bash espera.sh v_obraparada.log 5 5; cat varre.txt | tail -2
+
+##### passo 276 2026-12-22T15:56:36.282Z
+cd /home/user/dungeon-depths/apps/sentenca; python3 - <<'EOF'
+p='src/scene/rooms/c4obraparada.ts'; s=open(p).read()
+a="    autoAim: { raio: 6.5 },\n"
+assert s.count(a)==1
+s=s.replace(a,"    autoAim: { raio: 6.5, chega: true }, // (o que separa o pátio do átrio é a rocha, nunca o alcance: o verificador confere; o gancho da porta fica a 4,4 m)\n")
+open(p,'w').write(s)
+S='/tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad/c4joga/fila2.sh'
+t=open(S).read().replace("debaixodotemplo nave entulho","debaixodotemplo nave entulho obraparada"); open(S,'w').write(t)
+EOF
+timeout 45 npx tsc --noEmit -p . | head -3; sleep 8; pgrep -fa fila2.sh
+
+##### passo 277 2026-12-22T15:56:38.057Z
+cd /tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad/c4joga; cat > passo.sh <<'EOF'
+# passo.sh N: espera até ter N linhas em varre.txt
+for i in $(seq 1 57); do [ $(wc -l < varre.txt) -ge $1 ] && break; sleep 1; done; tail -n 12 varre.txt; pgrep -fa "node varre" | cut -c1-70
+EOF
+bash passo.sh 5
+
+##### passo 288 2026-12-22T16:00:03.948Z
+cd /tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad/c4joga; pkill -f "bash fila2.sh"; cat > fila2.sh <<'EOF'
+while [ ! -f fila1.fim ]; do sleep 2; done
+node varre.mjs nave 2 antes 6 > v_nave_f2.log 2>&1
+echo a > f2antes.fim
+while [ ! -f vai2.fim ]; do sleep 2; done
+for r in debaixodotemplo nave entulho obraparada; do node varre.mjs $r 4 depois 4 > w_$r.log 2>&1; done
+echo FIM > fila2.fim
+EOF
+(nohup setsid bash fila2.sh >/dev/null 2>&1 &); pgrep -fa fila | cut -c1-60
+cd /home/user/dungeon-depths/apps/sentenca; grep -n "sockets" src/scene/rooms/c4nave.ts | cut -c1-200; grep -n "naBandejaAlta\|dieSide" src/scene/rooms/c4nave.ts | head -5; grep -n "caixa: v.caixa" -B12 src/scene/rooms/c4entulho.ts | cut -c1-160
+
+##### passo 293 2026-12-22T16:00:26.932Z
+cd /home/user/dungeon-depths/apps/sentenca; python3 - <<'EOF'
+p='src/scene/engine/painel.ts'; s=open(p).read()
+def r(a,b):
+    global s
+    assert s.count(a)==1,a
+    s=s.replace(a,b)
+r("    sock: boolean; // encaixe: o posicionar assenta nele\n","    sock: boolean; // encaixe: o posicionar assenta nele\n    outros?: THREE.Object3D[]; // (a Troca) o que está nas OUTRAS casas da sala: também esconde (essas peças andam, e nem sempre são superfícies)\n")
+r("""  const visible = (p: THREE.Vector3, d: number, own: THREE.Object3D[]) => {
+    cx.ray.set(eye, tv.copy(p).sub(eye).normalize());
+    cx.ray.far = d;
+""","""  const visible = (p: THREE.Vector3, d: number, own: THREE.Object3D[], outros?: THREE.Object3D[]) => {
+    cx.ray.set(eye, tv.copy(p).sub(eye).normalize());
+    cx.ray.far = d;
+    if (outros && !(import.meta.env.DEV && (globalThis as Record<string, unknown>).__miraAntiga))
+      for (const h of cx.ray.intersectObjects(outros, true)) if (h.distance < d - 0.02 && (h.object as THREE.Mesh).isMesh && h.object.visible && !isOwn(h.object, own)) return false;
+""")
+r("""    if (face === 4) for (const c of trocaAlvos(ri)) out.push({ p: c.ponto.clone(), face, own: c.corpo?.() ?? [], sock: true });
+""","""    if (face === 4) {
+      const cs = trocaAlvos(ri).map((c) => ({ c, own: c.corpo?.() ?? [] }));
+      const outros = cs.flatMap((x) => x.own);
+      for (const { c, own } of cs) out.push({ p: c.ponto.clone(), face, own, sock: true, outros });
+    }
+""")
+r("      if (!visible(tw, d, pts[i].own)) continue;\n","      if (!visible(tw, d, pts[i].own, pts[i].outros)) continue;\n")
+open(p,'w').write(s)
+EOF
+timeout 50 npx tsc --noEmit -p . | head -5; cat /tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad/c4joga/varre.txt | tail -2
+
+##### passo 349 2026-12-22T16:09:51.076Z
+cd /home/user/dungeon-depths/apps/sentenca; python3 - <<'EOF'
+p='src/scene/rooms/c4patiopartido.ts'; s=open(p).read()
+a="    autoAim: { raio: 7 },\n"
+assert s.count(a)==1
+s=s.replace(a,"    autoAim: { raio: 7, chega: true }, // (o alcance não conta: anda-se até qualquer estela)\n")
+open(p,'w').write(s)
+EOF
+sleep 50; date; tail -1 /tmp/claude-0/-home-user-dungeon-depths/18b32634-8cae-52e0-943d-b710a2854822/scratchpad/c4joga/v_patiopartido.log | cut -c1-200
+

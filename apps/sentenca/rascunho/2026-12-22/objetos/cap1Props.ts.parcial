@@ -1,0 +1,163 @@
+>>>>> LINHAS 1 A 70 (a ultima esta cortada no meio)
+// OS OBJETOS DAS SALAS DO CAPÍTULO 1, leva 1 (cenógrafo, 22/12, docs/props_salas.md): o Vestíbulo («Na Fila»), a Chama Curta («Atrás das Grades») e os
+// Banhos Secos. Cada função põe as coisas de UMA sala, em grupos com motivo, encostados nas paredes; as peças são de quemPassou.ts. O que não se toca (o
+// puzzle, as escritas, as folhas, os furos) está dito em cada grupo que passa perto. Coordenadas da sala; `a` = ao longo da parede.
+import * as THREE from 'three';
+import type { Kit } from '../kit';
+import { TOM } from './c4vida';
+import { BARRO, escorridoSeco, linhaDagua, PANO, Passou, raloSeco, type Muro } from './quemPassou';
+
+const MADEIRA = [0.27, 0.22, 0.155];
+const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+const vezes = (c: readonly number[], k: number) => c.map((v) => v * k);
+
+// ══ SALA 2 · O VESTÍBULO: uma FILA. Gente que esperou dias a vez de ser chamada, do lado da parede de frente para a porta. Os bancos estão gastos, a
+// parede guarda as costas de cada um, a corda ainda diz por onde se anda; as coisas ficaram porque os donos entraram. O último tramo (os dois
+// braseiros, a frase, a luz da fresta) fica vazio de propósito: ali é a Casa quem fala ══
+export function propsVestibulo(kit: Kit, X0: number, X1: number, Z1: number) {
+  const p = new Passou(kit, 20222);
+  const O: Muro = { eixo: 'z', w: X0, n: 1 }; // a parede da fila (esquerda de quem entra)
+  const F: Muro = { eixo: 'x', w: Z1, n: -1 }; // a parede da entrada
+
+  // 1 · OS DOIS BANCOS da fila, embaixo da tocha, e as marcas das costas (cada pessoa num lugar, uma mais baixa que as outras)
+  const s1 = p.banco(O, -4.25, -1.75, { calco: -1 });
+  p.banco(O, -1.2, 0.55, { h: 0.41, prof: 0.33 });
+  for (const [a, y, s] of [[-3.85, 1.02, 1], [-3.05, 0.97, 1.04], [-2.2, 1.0, 0.96], [-0.75, 0.94, 1], [0.12, 0.8, 0.82]]) p.encosto(O, a, y, s);
+  // no banco: a trouxa de quem guardava o lugar de alguém, a manta dobrada e a tigela; no chão, as sandálias que esperaram de pé
+  p.trouxa(X0 + 0.27, s1, -3.55, 0.21, PANO.verde);
+  p.dobrado(X0 + 0.25, s1, -2.25, PANO.azul, 0.3, 0.36, 0.1);
+  p.pote(X0 + 0.24, -2.72, 0.075, { tipo: 'tigela', y: s1, cor: BARRO.a });
+  p.sandalias(X0 + 0.62, 0, -2.6, 1.35, 1.2);
+  p.sandalias(X0 + 0.66, 0, 0.1, 1.9, 0.8); // (as pequenas, do lugar da marca baixa)
+
+  // 2 · A CORDA que fazia a fila; a última ponta foi solta e ficou no chão
+  p.fila([[-2.55, -4.15], [-2.62, -2.15], [-2.5, -0.15]], [-2.95, 1.05]);
+
+  // 3 · O CANTO DA ENTRADA: as trouxas que ninguém voltou para buscar e a capa ainda no prego
+  p.trouxa(X0 + 0.46, 0, Z1 - 0.48, 0.42, PANO.cinza);
+  p.trouxa(X0 + 1.2, 0, Z1 - 0.38, 0.31, PANO.azul);
+  p.trouxa(X0 + 0.42, 0, Z1 - 1.22, 0.27, PANO.cru);
+  const T1 = p.cabide(F, -3.2, -1.7, 1.72, 4, 2);
+  p.capa(F, T1[1], 1.74, PANO.azul, { alto: 1.12, larg: 0.56 });
+  p.trouxa(T1[3], 1.42, Z1 - 0.13, 0.11, PANO.cinza, false);
+  p.solidoEm(F, -3.2, -1.7, 1.2, 1.8, 0, 0.27); // (a sacolinha, pendurada pelo nó)
+
+  // 4 · A ÁGUA DA ESPERA (à direita de quem entra, longe da porta da saída): o pote grande num calço de pedra, a concha, as tigelas emborcadas
+  kit.box(0.78, 0.16, 0.7, kit.slab, X1 - 0.5, 0.08, Z1 - 0.46, false);
+  p.pote(X1 - 0.5, Z1 - 0.46, 0.66, { tipo: 'pote', y: 0.16, cor: BARRO.a });
+  p.solido(X1 - 0.89, 0, Z1 - 0.81, X1 - 0.11, 0.82, Z1 - 0.11);
+  kit.contact(X1 - 0.5, Z1 - 0.46, 1.4, 1.3);
+  p.fita(V(X1 - 0.62, 0.72, Z1 - 0.5), V(X1 - 0.86, 1.02, Z1 - 0.62), 0.032, MADEIRA);
+  p.banquinho(X1 - 1.32, Z1 - 0.4, { r: 0.2, h: 0.38 });
+  p.solido(X1 - 1.52, 0.38, Z1 - 0.6, X1 - 1.12, 0.52, Z1 - 0.2, false);
+  p.solido(X1 - 1.0, 0.8, Z1 - 0.72, X1 - 0.55, 1.05, Z1 - 0.4, false); // (o cabo da concha)
+  for (const k of [0, 1, 2]) p.roda([[0.095 - k * 0.004, 0], [0.085, 0.03], [0.045, 0.062]], 8, (_k, i) => vezes(k % 2 ? BARRO.b : BARRO.a, 0.8 + (i % 3) * 0.12), p.em(X1 - 1.32 + k * 0.006, 0.38 + k * 0.036, Z1 - 0.4));
+
+  // 5 · QUEM DORMIU NA FILA (o 2º tramo, à esquerda, antes da pedra que caiu): a esteira, a manta jogada, a bilha; a parede guarda a marca de quem ficou em pé
+  p.esteira(X0 + 0.5, -6.0, 0.74, 1.35, 0.06, PANO.palha);
+  p.dobrado(X0 + 0.42, 0.03, -5.55, PANO.cinza, 0.42, 0.24, 0.3);
+  p.pote(X0 + 0.28, -6.98, 0.34, { cor: BARRO.b });
+  p.encosto(O, -8.55, 1.36, 1.1);
+
+  // 6 · O BANCO DE PEDRA (à direita, embaixo das argolas; já existia): o que o último deixou ao ser chamado
+  p.trouxa(X1 - 0.28, 0.5, -8.02, 0.22, PANO.cru);
+  p.manta({ eixo: 'z', w: X1, n: -1 }, -7.05, -6.45, 0.505, 0.08, 0.52, 0.3, PANO.verde);
+  p.solido(X1 - 0.62, 0.18, -7.1, X1, 0.56, -6.4, false);
+  p.sandalias(X1 - 0.75, 0, -7.55, -1.4, 1.2);
+  p.acaba();
+}
+
+// ══ SALA 7 · A CHAMA CURTA: ATRÁS DAS GRADES. Deste lado do portão, quem vinha ver os seus: o banco da visita, o cesto da comida, os trapos atados nas
+// barras (cada um, uma promessa de voltar). Do outro, quem ficava: as tarimbas de corrente, uma por pessoa, e c
+>>>>> FALTAM 6323 CARACTERES AQUI (cortados pela ferramenta)
+>>>>> LINHAS 167 A 256 (a primeira esta cortada no meio)
+-6.97, 0, -0.75, -4.03, 0.24, -0.31, false);
+  p.tamancos(4.6, 0, -0.35, 0.1);
+  p.tamancos(5.15, 0, -0.27, -0.35, 0.5);
+  p.y0 = HALL;
+
+  // 2 · O VESTIÁRIO (no pé do patamar, à esquerda da escadaria): o banco comprido com a roupa dobrada, os tornos em cima, o cesto
+  const S: Muro = { eixo: 'x', w: -1, n: -1 };
+  const b = p.banco(S, -8.6, -6.35, { prof: 0.4 }) - HALL;
+  const t = p.cabide(S, -8.4, -6.5, 1.35, 6, 3);
+  p.capa(S, t[0], 1.37, PANO.azul, { alto: 0.78, larg: 0.46 });
+  p.toalha(S, t[4], 1.37, 0.34, 0.62, PANO.cru);
+  p.pendurado(S, -8.45, -6.45, 0.5, 1.45);
+  p.dobrado(-7.85, b, -1.28, PANO.terra, 0.34, 0.28, 0.05);
+  p.dobrado(-7.86, b + 0.1, -1.29, PANO.cru, 0.3, 0.26, -0.08);
+  p.dobrado(-7.1, b, -1.27, PANO.azul, 0.32, 0.28, 0.2);
+  p.solido(-8.04, b, -1.45, -6.92, b + 0.23, -1.12, false);
+  p.trouxa(-6.68, b, -1.27, 0.17, PANO.cinza);
+  p.tamancos(-7.4, 0, -1.72, 0.2);
+  p.cesto(-5.35, -1.42, { r: 0.27, h: 0.4, cheio: PANO.cru });
+
+  // 3 · OS CÂNTAROS (à direita da escadaria, longe da porta): a água que se trazia para a última enxaguada; um quebrou e ficou
+  p.pote(8.42, -1.62, 0.92, { cor: BARRO.a });
+  p.pote(7.72, -1.45, 0.72, { cor: BARRO.b });
+  p.pote(8.5, -2.45, 0.6, { tipo: 'pote', cor: BARRO.a });
+  p.pote(7.5, -2.3, 0.46, { cor: BARRO.a, tomba: 1, ry: 2.4 });
+  p.solido(7.05, 0, -2.75, 7.95, 0.34, -1.95);
+  p.balde(6.85, -1.5, { ry: 0.4 });
+
+  // 4 · A PAREDE DO OESTE, ao longo da piscina rasa: as toalhas nos tornos (rentes: a passagem ali é estreita)
+  const W: Muro = { eixo: 'z', w: -9, n: 1 };
+  const tw = p.cabide(W, -10.7, -8.5, 1.5, 5, 1);
+  p.toalha(W, tw[0], 1.52, 0.36, 0.78, PANO.cru, 0.085);
+  p.toalha(W, tw[2], 1.52, 0.32, 0.6, PANO.cinza, 0.085);
+  p.toalha(W, tw[3], 1.52, 0.38, 0.84, vezes(PANO.cru, 0.8), 0.085);
+  p.pendurado(W, -10.75, -8.45, 0.6, 1.62);
+  // dentro da piscina rasa, quem ficou sentado esperando a água voltar: o banquinho, o balde
+  p.y0 = A.y;
+  p.banquinho(-7.05, -9.5, { r: 0.2, h: 0.36 });
+  p.balde(-6.75, -10.15, { ry: 2.4, tomba: true });
+  p.y0 = HALL;
+
+  // 5 · A CÂMARA DO OESTE, a do asseio, arrumada: a bacia e a bilha embaixo da tocha, as toalhas em cima do banco da entrada, a escova. (O banco do fundo
+  // fica vazio: ali está a folha dela)
+  p.pote(-11.55, -15.0, 0.27, { tipo: 'tigela', cor: BARRO.a });
+  p.pote(-10.9, -15.2, 0.46, { cor: BARRO.b });
+  const cw: Muro = { eixo: 'x', w: -11.5, n: -1 };
+  const tc = p.cabide(cw, -11.6, -10.0, 1.62, 4, 1);
+  p.toalha(cw, tc[0], 1.64, 0.34, 0.74, PANO.cru, 0.085);
+  p.toalha(cw, tc[2], 1.64, 0.3, 0.56, PANO.terra, 0.085);
+  p.dobrado(-10.15, 0.5, -11.8, PANO.cru, 0.34, 0.28, 0.1);
+  p.dobrado(-10.15, 0.6, -11.8, PANO.cinza, 0.3, 0.26, -0.06);
+  p.escova(-10.75, 0.5, -11.82, 0.5);
+  p.tamancos(-10.55, 0, -12.42, 0.15);
+
+  // 6 · A CÂMARA DO LESTE, a da pressa: o banco com o pano endurecido de seco, os baldes largados
+  p.manta({ eixo: 'x', w: -19.2, n: -1 }, 10.2, 11.1, 0.5, 0.12, 0.58, 0.34, PANO.cinza, 0);
+  p.balde(9.95, -22.65, { r: 0.18, h: 0.3 });
+  p.balde(10.45, -22.5, { ry: 0.7, tomba: true });
+  p.pote(11.55, -19.5, 0.08, { tipo: 'tigela', y: 0.5 });
+  p.escova(11.2, 0, -21.9, 1.1);
+  p.tamancos(11.4, 0, -20.6, 1.7, 0.8);
+
+  // 7 · O LAVA-PÉS (atrás da fonte, entre as duas tochas do fundo): o cocho de pedra, as três bicas secas e a crosta embaixo de cada uma
+  const ZF = -24;
+  const bruta = kit.brick([1, 1], 0.9, 41); // (material próprio: as peças dele se juntam num desenho só)
+  const cocho = (w: number, h: number, d: number, x: number, y: number, z: number, m: THREE.Material = bruta) => kit.box(w, h, d, m, x, HALL + y, z, false);
+  cocho(3.9, 0.5, 0.16, 0, 0.25, ZF + 0.68);
+  for (const s of [-1, 1]) cocho(0.18, 0.5, 0.62, s * 1.86, 0.25, ZF + 0.31);
+  cocho(4.0, 0.07, 0.22, 0, 0.535, ZF + 0.68, kit.slab);
+  for (const s of [-1, 1]) cocho(0.24, 0.07, 0.62, s * 1.86, 0.535, ZF + 0.29, kit.slab);
+  cocho(3.6, 0.04, 0.62, 0, 0.16, ZF + 0.31, kit.slab);
+  p.solido(-2.0, 0, ZF, 2.0, 0.57, ZF + 0.79);
+  kit.contact(0, ZF + 0.5, 4.8, 1.9, HALL);
+  for (const [k, x] of [-1.22, 0, 1.22].entries()) {
+    cocho(0.26, 0.26, 0.2, x, 1.08, ZF + 0.1, kit.slab);
+    if (k !== 2) p.geo(new THREE.CylinderGeometry(0.036, 0.042, 0.2, 7).rotateX(Math.PI / 2 + 0.35).translate(x, 1.04, ZF + 0.27), vezes(TOM.ferro, 0.9)); // (de uma, a bica se foi)
+    p.solido(x - 0.14, 0.9, ZF, x + 0.14, 1.24, ZF + 0.4, false);
+    escorridoSeco(kit, x, HALL + 0.96, ZF, 0, 1, 0.42, 0.78);
+  }
+  p.pote(1.5, ZF + 0.68, 0.075, { tipo: 'tigela', y: 0.57 });
+  p.escova(-0.62, 0.57, ZF + 0.68, 0.3);
+  p.balde(2.45, ZF + 0.42, { r: 0.2, h: 0.32 });
+  p.banquinho(-2.55, ZF + 0.5, { r: 0.19, h: 0.34 });
+  p.toalha({ eixo: 'x', w: ZF + 0.79, n: 1 }, -1.35, 0.585, 0.4, 0.42, PANO.cru, 0.015, 0.008);
+
+  // 8 · O CANTO DO FUNDO, à esquerda: a tina grande posta a secar contra a parede, a pequena de pé
+  p.tinaVirada(-8.25, ZF + 0.62, 0.62, 0.56, -Math.PI / 2 + 0.35);
+  p.tina(-7.05, ZF + 0.5, { r: 0.34, h: 0.36 });
+  p.acaba();
+}

@@ -1,0 +1,26 @@
+export class Mola3 {
+  x = new THREE.Vector3();
+  v = new THREE.Vector3();
+  passo(alvo: THREE.Vector3, w: number, dt: number) {
+    const k = Math.exp(-w * dt);
+    for (let i = 0; i < 3; i++) {
+      const c = i === 0 ? 'x' : i === 1 ? 'y' : 'z';
+      const e = this.x[c] - alvo[c];
+      const j = this.v[c] + w * e;
+      this.x[c] = alvo[c] + (e + j * dt) * k;
+      this.v[c] = (this.v[c] - w * j * dt) * k;
+    }
+    return this.x;
+  }
+  poe(p: THREE.Vector3) {
+    this.x.copy(p);
+    this.v.set(0, 0, 0);
+  }
+}
+
+export const suave = (u: number) => {
+  const k = u < 0 ? 0 : u > 1 ? 1 : u;
+  return k * k * (3 - 2 * k);
+};
+export const acaso = (n: number) => {
+  const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;

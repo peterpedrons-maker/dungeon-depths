@@ -1,0 +1,94 @@
+10	}
+12	// ══ SALA 7 · A CHAMA CURTA: ATRÁS DAS GRADES. Deste lado do portão, quem vinha ver os seus: o banco da visita, o cesto da comida, os trapos atados nas
+74	... [6323 characters truncated] ...
+122	19:export const TOM = {
+123	45:export class Vida {
+124	53:  constructor(public kit: Kit, public B: Batch, public M: C4Mats, public boxes: Box[], public rects: Rect[], seed: number, public y0 
+125	59:  solido(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, rect = true) {
+126	64:  peca(m: THREE.Material, w: number, h: number, d: number, x: number, y: number, z: number, ry = 0, rx = 0, rz = 0) {
+127	70:  vara(m: THREE.Material, a: THREE.Vector3, b: THREE.Vector3, w: number, d = w) {
+128	75:  tri(a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, cor: Cor, n?: THREE.Vector3, bal: Bal = PARADO, uvs?: number[][]) {
+129	89:  quad(a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, d: THREE.Vector3, cor: Cor, n?: THREE.Vector3, bal: Bal = PARADO, uvs?: 
+130	93:  geo(g0: THREE.BufferGeometry, cor: Cor, bal: Bal = PARADO) {
+131	105:  roda(pf: readonly (readonly [number, number])[], N: number, cor: (k: number, i: number) => Cor, T: THREE.Matrix4, dentro = false) 
+132	126:  em(x: number, y: number, z: number, o: { ry?: number; tomba?: number; s?: number } = {}) {
+133	131:  balde(x: number, z: number, o: { r?: number; h?: number; y?: number; ry?: number; tomba?: boolean; solido?: boolean } = {}) {
+134	161:  tina(x: number, z: number, o: { r?: number; h?: number; barriga?: number; tampo?: boolean; suja?: boolean; nivel?: number; y?: num
+135	185:  cesto(x: number, z: number, o: { r?: number; h?: number; y?: number; cheio?: Cor; solido?: boolean } = {}) {
+136	207:  pote(x: number, z: number, h: number, o: { tipo?: 'bilha' | 'pote' | 'tigela'; cor?: Cor; y?: number; tomba?: number; solido?: boo
+137	226:  saco(x: number, y: number, z: number, ry: number, cor: Cor = TOM.linho, s = 1) {
+138	233:  planta(x: number, y: number, z: number, h: number, viva: number, para: THREE.Vector3) {
+139	256:  fita(a: THREE.Vector3, b: THREE.Vector3, w: number, cor: Cor, bal: Bal = PARADO) {
+140	263:  corda(pts: THREE.Vector3[], w = 0.035, amp = 0, cor: Cor = TOM.corda) {
+141	271:  corrente(x: number, y1: number, y0: number, z: number, o: { abre?: number; amp?: number; emX?: boolean } = {}) {
+142	295:  rolo(x: number, z: number, r = 0.24, n = 3, y = 0) {
+143	306:  tabuas(x: number, z: number, o: { n?: number; L?: number; larg?: number; ry?: number; y?: number; cols?: number; solido?: boolean 
+144	332:  cavalete(x: number, z: number, o: { L?: number; h?: number; ry?: number } = {}) {
+145	344:  hera(x: number, y: number, z: number, n: THREE.Vector3, lado: THREE.Vector3, o: { talos?: number; alto?: number; abre?: number } =
+146	365:  musgo(x: number, z: number, r: number) {
+147	376:  carrinho(x: number, z: number, lado: 1 | -1 = 1) {
+148	392:  banquinho(x: number, z: number, o: { r?: number; h?: number; tomba?: boolean; y?: number } = {}) {
+149	409:  pano(a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, d: THREE.Vector3, n: THREE.Vector3, cor: Cor, o: { pregas?: number; fun
+150	432:  esteira(x: number, z: number, w: number, l: number, ry: number, cor: Cor, y = 0) {
+151	442:  dobrado(x: number, y: number, z: number, cor: Cor, w = 0.34, d = 0.26, ry = 0) {
+152	445:  sandalias(x: number, y: number, z: number, ry: number, s = 1) {
+153	452:  toco(x: number, y: number, z: number, h = 0.05) {
+154	458:  fim() {
+155	475:export function rodaPartida(r: number, dentes: number, a0: number, a1: number, esp: number, dente = 0.11, miolo = 0.5) {
+156	498:export interface AguaMiuda {
+157	506:export function aguaMiuda(kit: Kit, cores: { fundo: number; corpo: number; claro: number } = { fundo: 0x0b1c20, corpo: 0x35626a, cla
+158	  p.balde(1.2, -11.53, { r: 0.13, h: 0.24, y: 0.55, ry: 0.5 });
+159	  p.solido(1.06, 0.55, -11.67, 1.34, 0.86, -11.39, false);
+160	
+161	  // 1 · O PATAMAR: ninguém descia calçado. As sandálias em fila na tábua ao pé do parapeito (uma falha: alguém voltou), os tamancos do outro lado
+162	  p.y0 = EY;
+163	  const G: Muro = { eixo: 'x', w: -0.75, n: 1 };
+164	  p.tabua(G, -5.5, 0.13, 0.24, 2.9, 0.045, 0.36);
+165	  for (const a of [-6.7, -5.5, -4.3]) p.tabua(G, a, 0.055, 0.24, 0.09, 0.11, 0.32);
+166	  for (const [x, r, s] of [[-4.3, 0.05, 1.2], [-4.75, -0.08, 1.1], [-5.65, 0.04, 1.25], [-6.1, 0.3, 0.85], [-6.6, -0.03, 1.2]]) p.sandalias(x, 0.153, -0.51, r, s);
+167	  p.solido(-6.97, 0, -0.75, -4.03, 0.24, -0.31, false);
+168	  p.tamancos(4.6, 0, -0.35, 0.1);
+169	  p.tamancos(5.15, 0, -0.27, -0.35, 0.5);
+170	  p.y0 = HALL;
+171	
+172	  // 2 · O VESTIÁRIO (no pé do patamar, à esquerda da escadaria): o banco comprido com a roupa dobrada, os tornos em cima, o cesto
+173	  const S: Muro = { eixo: 'x', w: -1, n: -1 };
+174	  const b = p.banco(S, -8.6, -6.35, { prof: 0.4 }) - HALL;
+175	  const t = p.cabide(S, -8.4, -6.5, 1.35, 6, 3);
+176	  p.capa(S, t[0], 1.37, PANO.azul, { alto: 0.78, larg: 0.46 });
+177	  p.toalha(S, t[4], 1.37, 0.34, 0.62, PANO.cru);
+178	  p.pendurado(S, -8.45, -6.45, 0.5, 1.45);
+179	  p.dobrado(-7.85, b, -1.28, PANO.terra, 0.34, 0.28, 0.05);
+180	  p.dobrado(-7.86, b + 0.1, -1.29, PANO.cru, 0.3, 0.26, -0.08);
+181	  p.dobrado(-7.1, b, -1.27, PANO.azul, 0.32, 0.28, 0.2);
+182	  p.solido(-8.04, b, -1.45, -6.92, b + 0.23, -1.12, false);
+183	  p.trouxa(-6.68, b, -1.27, 0.17, PANO.cinza);
+184	  p.tamancos(-7.4, 0, -1.72, 0.2);
+185	  p.cesto(-5.35, -1.42, { r: 0.27, h: 0.4, cheio: PANO.cru });
+186	
+187	  // 3 · OS CÂNTAROS (à direita da escadaria, longe da porta): a água que se trazia para a última enxaguada; um quebrou e ficou
+188	  p.pote(8.42, -1.62, 0.92, { cor: BARRO.a });
+189	  p.pote(7.72, -1.45, 0.72, { cor: BARRO.b });
+190	  p.pote(8.5, -2.45, 0.6, { tipo: 'pote', cor: BARRO.a });
+191	  p.pote(7.5, -2.3, 0.46, { cor: BARRO.a, tomba: 1, ry: 2.4 });
+192	  p.solido(7.05, 0, -2.75, 7.95, 0.34, -1.95);
+193	  p.balde(6.85, -1.5, { ry: 0.4 });
+194	
+195	  // 4 · A PAREDE DO OESTE, ao longo da piscina rasa: as toalhas nos tornos (rentes: a passagem ali é estreita)
+196	  const W: Muro = { eixo: 'z', w: -9, n: 1 };
+197	  const tw = p.cabide(W, -10.7, -8.5, 1.5, 5, 1);
+198	  p.toalha(W, tw[0], 1.52, 0.36, 0.78, PANO.cru, 0.085);
+199	  p.toalha(W, tw[2], 1.52, 0.32, 0.6, PANO.cinza, 0.085);
+200	  p.toalha(W, tw[3], 1.52, 0.38, 0.84, vezes(PANO.cru, 0.8), 0.085);
+201	  p.pendurado(W, -10.75, -8.45, 0.6, 1.62);
+202	  // dentro da piscina rasa, quem ficou sentado esperando a água voltar: o banquinho, o balde
+203	  p.y0 = A.y;
+204	  p.banquinho(-7.05, -9.5, { r: 0.2, h: 0.36 });
+205	  p.balde(-6.75, -10.15, { ry: 2.4, tomba: true });
+206	  p.y0 = HALL;
+207	
+208	  // 5 · A CÂMARA DO OESTE, a do asseio, arrumada: a bacia e a bilha embaixo da tocha, as toalhas em cima do banco da entrada, a escova. (O banco do fundo
+209	  // fica vazio: ali está a folha dela)
+210	  p.pote(-11.55, -15.0, 0.27, { tipo: 'tigela', cor: BARRO.a });
+211	  p.pote(-10.9, -15.2, 0.46, { cor: BARRO.b });
+2026	12-22T16:22:57.875Z escrivao_feitura 5763 Exit code 2 42 ok ['c2contrapeso.ts', 'c2lacuna.ts', 'c2maqu
