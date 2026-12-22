@@ -194,6 +194,7 @@ class GroundChunks {
 export interface WorldBuild {
   torches: Torch[];
   grid: ObstacleGrid;
+  solids: Obstacle[]; // construções e marcos grandes (a câmera não entra neles)
   spinners: { obj: THREE.Object3D; speed: number }[];
   mist: [number, number, number][];
   setQuality(grassK: number, drawK: number): void;
@@ -435,8 +436,13 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
   leafMat.alphaToCoverage = true;
   const glow: { mesh: THREE.Mesh; base: number }[] = [];
   const mist: [number, number, number][] = [];
+  const solids: Obstacle[] = [];
   buildVillage({
-    g, mat, leaf: leafMat, block, shade, bare, glow, mist,
+    g, mat, leaf: leafMat, shade, bare, glow, mist,
+    block(x, z, r) {
+      block(x, z, r);
+      if (r >= 0.95) solids.push({ x, z, r });
+    },
     flame(p, size, power) {
       const flame = new THREE.Mesh(new THREE.OctahedronGeometry(0.16 * size, 0), new THREE.MeshBasicMaterial({ color: "#ffb84a" }));
       flame.position.set(...p);
@@ -785,6 +791,7 @@ export function buildWorld(scene: THREE.Scene): WorldBuild {
   return {
     torches,
     grid,
+    solids,
     spinners,
     mist,
     minimap,

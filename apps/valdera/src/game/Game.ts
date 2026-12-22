@@ -134,6 +134,7 @@ export class Game implements GameCtx {
   private camPitchTarget = CAM_PITCH.def;
   private camDist = CAM_DIST.def;
   private camDistTarget = CAM_DIST.def;
+  private camGap = 99;
   private sky: { update(camPos: THREE.Vector3, t: number): void };
   private ambient: Ambient;
   private critters: Critters;
@@ -953,7 +954,25 @@ export class Game implements GameCtx {
     if (s > 0) look.add(new THREE.Vector3((Math.random() - 0.5) * s, (Math.random() - 0.5) * s, (Math.random() - 0.5) * s));
     // não atravessa a muralha de Tresvias: encurta a distância quando ela está atrás da câmera
     const wallGap = WALL_Z - 1.9 - look.z;
-    const reach = CAM_DIR.z > 1e-3 ? Math.min(this.camDist, Math.max(1.2, wallGap / CAM_DIR.z)) : this.camDist;
+    let reach = CAM_DIR.z > 1e-3 ? Math.min(this.camDist, Math.max(1.2, wallGap / CAM_DIR.z)) : this.camDist;
+    // nem entra em construção ou pedestal: para antes do primeiro que cruza a linha até o jogador
+    const flat = Math.hypot(CAM_DIR.x, CAM_DIR.z);
+    if (flat > 0.2) {
+      const ux = CAM_DIR.x / flat, uz = CAM_DIR.z / flat;
+      let gap = reach;
+      for (const o of this.world.solids) {
+        const dx = o.x - look.x, dz = o.z - look.z;
+        const along = dx * ux + dz * uz;
+        if (along < 0 || along > reach * flat + o.r + 0.4) continue;
+        const off2 = dx * dx + dz * dz - along * along, R = o.r + 0.35;
+        if (off2 >= R * R || dx * dx + dz * dz < R * R) continue;
+        const hit = (along - Math.sqrt(R * R - off2)) / flat;
+        // passa por cima do que for baixo (~3 m)
+        if (look.y + CAM_DIR.y * hit < 3.4) gap = Math.min(gap, Math.max(1.4, hit));
+      }
+      this.camGap += (gap - this.camGap) * (1 - Math.exp(-(gap < this.camGap ? 22 : 5) * realDt));
+      reach = Math.min(reach, this.camGap);
+    }
     const cpos = look.clone().addScaledVector(CAM_DIR, reach);
     const groundAtCam = terrainH(cpos.x, cpos.z);
     if (cpos.y < groundAtCam + 0.6) cpos.y = groundAtCam + 0.6; // não entra no chão (nem no morro)
