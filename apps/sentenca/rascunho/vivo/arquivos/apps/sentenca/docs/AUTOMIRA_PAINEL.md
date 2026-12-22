@@ -299,12 +299,12 @@ três consertos (em desenvolvimento, `globalThis.__miraAntiga = true` volta a el
 |---|---|---|---|
 | s7 O Pátio Partido | 62 / 80 | **77 / 80** | 1 com a mão encostada numa estela; 2 em que o alvo do teste estava atrás de outra estela (a mira foi, certa, para a da frente) |
 | s13 Debaixo do Templo | 18 / 48 | **40 / 44** | F1 rente à quina do muro da passagem; B5 ao pé da viga (a mão a 30 cm dela); 1 quique certo (o jogador embaixo do gancho: é a regra); 1 em que o fardo estava mesmo na frente |
-| s8 Entulho | 66 / 71 | por medir | |
+| s8 Entulho | 66 / 71 | **69 / 71** | 2 a conferir (E5, K) |
 | s6 Por Cima das Casas | 41 / 48 | **44 / 48** | 4 a conferir (hO, e1, k2, k3) |
 | s1 Pedra Solta | 40 / 46 | **44 / 46** | 1 em que outra pedra estava na frente; 1 a conferir (a2, a 1,4 m) |
 | s4 A Nave | 35 / 42 | **40 / 43** | 3 a conferir (LW2, Q1, Q3): obstáculos, nenhum por alcance |
 | s2 A Obra Parada | 25 / 28 | **27 / 28** | 1 em que outra pedra estava na frente |
-| s14 Verde | por medir | – (sem conserto) | |
+| s14 Verde (sem `chega`: no chão tudo se alcança) | 32 / 40 | **33 / 40** | 7 no lugar vizinho: as casas são rasas no chão, a 1,1 m uma da outra; de 5 a 7 m, a fila de trás fica a uns 3 graus da da frente, menos que o erro da mão. Não é defeito da mira: de mais perto (até uns 4,5 m) acerta |
 
 **Rejogadas do começo ao fim depois destes consertos** (um erro de propósito, a recusa, a solução; 2,5 graus de erro): s15, 12 arremessos, 0 erros;
 s16, 12, 0 erros; s17, 14 arremessos e toques, 0 erros. Na s17 o raio foi de 6 para 7 m: de frente para a porta, um braseiro fica a 6,1 m e o tiro

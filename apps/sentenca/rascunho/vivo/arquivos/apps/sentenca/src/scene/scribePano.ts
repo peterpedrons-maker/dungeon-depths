@@ -1494,23 +1494,36 @@ export class Pano {
       const px = s < 0 ? this.ante[l].bN[0] : aN[0] + (bN[0] - aN[0]) * s;
       const py = s < 0 ? this.ante[l].bN[1] : aN[1] + (bN[1] - aN[1]) * s;
       const pz = s < 0 ? this.ante[l].bN[2] : aN[2] + (bN[2] - aN[2]) * s;
-      let m = 0.06;
-      let q = -1;
+      // (a média dos pontos do pano em volta, os mais perto pesando mais: com o ponto mais perto sozinho, a mão parada na divisa entre duas pregas
+      // tremia de um para o outro)
+      let w = 0;
+      let nx = 0;
+      let ny = 0;
+      let nz = 0;
+      let h = 0;
       for (let k = 0; k < B.x.length; k += 3) {
-        const d = (B.x[k] - px) ** 2 + (B.x[k + 1] - py) ** 2 + (B.x[k + 2] - pz) ** 2;
-        if (d < m) {
-          m = d;
-          q = k;
-        }
+        const dx = px - B.x[k];
+        const dy = py - B.x[k + 1];
+        const dz = pz - B.x[k + 2];
+        const d = dx * dx + dy * dy + dz * dz;
+        if (d > 0.06) continue;
+        const g = (0.06 - d) ** 4;
+        w += g;
+        nx += B.n[k] * g;
+        ny += B.n[k + 1] * g;
+        nz += B.n[k + 2] * g;
+        h += (dx * B.n[k] + dy * B.n[k + 1] + dz * B.n[k + 2]) * g;
       }
-      if (q < 0) continue;
-      const f = 0.15 - ((px - B.x[q]) * B.n[q] + (py - B.x[q + 1]) * B.n[q + 1] + (pz - B.x[q + 2]) * B.n[q + 2]);
-      if (f > pior) {
-        pior = f;
-        out.set(B.n[q], B.n[q + 1], B.n[q + 2]);
-      }
+      if (w < 1e-12) continue;
+      const f = 0.15 - h / w;
+      pior = Math.max(pior, f);
+      const g = lim(f + 0.05, 0, 1) ** 2 / (Math.hypot(nx, ny, nz) || 1e-9);
+      out.x += nx * g;
+      out.y += ny * g;
+      out.z += nz * g;
     }
-    if (pior < -1e8) return out;
+    if (pior < -1e8 || out.lengthSq() < 1e-12) return out.set(0, 0, 0);
+    out.normalize();
     return out.multiplyScalar(lim(ja.dot(out) + pior, 0, 0.18));
   }
   // (para o teste) as pernas, em metros do mundo
