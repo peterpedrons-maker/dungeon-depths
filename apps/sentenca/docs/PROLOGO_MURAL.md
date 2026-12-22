@@ -4,7 +4,7 @@
 > de 19/12 (mais abaixo) deram lugar a ele; o que o roteiro diz da história e das proibições continua valendo, com as três mudanças da tabela
 > «o que mudou». O código: `src/ui/conto/prologovivo.ts` (a lista de planos) e `DESIGN.md` §261.
 
-## Os planos (27, ~1 min 55; com a parede no começo e no fim, ~2 min 12)
+## Os planos (30, ~2 min 13; com a parede no começo e no fim, ~2 min 30)
 
 | ato | planos | balões |
 |---|---|---|
@@ -14,8 +14,9 @@
 | 2 · a estrela | a criança aponta; a estrela enorme; todos a seguem; ela desce para a Casa, sem nunca passar por ela antes (a Casa fica fora do quadro até lá); O GOLPE, de perto e devagar (a lasca, os blocos, as rachaduras); a onda, um paredão de poeira que engole a cidade e abre as nuvens; o silêncio, com a luz fria escorrendo para dentro das rachaduras | VER |
 | 3 · o boato | de boca em boca, e a cada boca maior; a praça inteira cochicha | CASA · ACENDER CASA · ALGUÉM ACENDER CASA |
 | 4 · a mão que para | alguém, de costas, pega o dado; o punho sobe, sacode e PARA; devolve o dado à laje, no UM; levanta a cabeça para a Casa | (nenhum) |
-| 5 · o tempo passa | a palavra cai sobre os moradores da praça, um por um, e eles se desfazem em giz; o céu gira, as janelas se apagam, as casas caem, o badalo cai, o dado some da mesa; na mesa da família, a criança some primeiro, depois os dois, e a candeia se apaga; a praça em ruínas: a palavra procura, não acha ninguém, e vai embora | VOCÊ (um para cada um) |
-| 6 · a queda | muito depois, longe dali: uma pessoa de fora, de costas, num caminho, a Casa pequena no horizonte; os balões nascem de todos os lados, sem ninguém falando; o chão se abre; o poço visto de baixo; só a luz redonda, pequena | VOCÊ (oito vezes) |
+| 5 · a chuva | a mesma cabra, a mesma mesa, e ninguém joga o dado: a corda arrebenta, os dois caem e vão embora de costas; o céu se fecha e começa a chover; de muito perto, um rosto que olha para cima, fecha os olhos, e a chuva lava o giz | EU · EU · VOCÊ |
+| 6 · o tempo passa | a palavra cai sobre os moradores da praça, um por um, e eles se desfazem em giz; o céu gira, as janelas se apagam, as casas caem, o badalo cai, o dado some da mesa; na mesa da família, a criança some primeiro, depois os dois, e a candeia se apaga; a praça em ruínas: a palavra procura, não acha ninguém, e vai embora | VOCÊ (um para cada um) |
+| 7 · a queda | muito depois, longe dali: uma pessoa de fora, de costas, num caminho, a Casa pequena no horizonte; os balões nascem de todos os lados, sem ninguém falando; o chão se abre; o poço visto de baixo; só a luz redonda, pequena | VOCÊ (oito vezes) |
 | a parede | a luz redonda vira um risco no mural; o vento apaga o fogo; o preto; a cena de acordar | |
 
 **O que mudou do roteiro de 19/12 (decisões do Pedro, 22/12):**

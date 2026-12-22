@@ -109,61 +109,6 @@ export const estrela = (x: number, y: number, ang: number, r: number, t: number,
   return out;
 };
 
-// ── DE COSTAS, DE PERTO: a cabeça, o pescoço, os ombros e o manto bordado (o plano fechado). `R` = o raio da cabeça ──
-interface Costas {
-  cab?: number; // a cabeça tomba (graus)
-  cabelo: 'coque' | 'tranca' | 'curto';
-  bordado: number;
-  vento: number;
-  t: number;
-  crianca?: boolean;
-}
-export const costas = (x: number, y: number, R: number, o: Costas): VItem[] => {
-  const a = ((o.cab ?? 0) * Math.PI) / 180;
-  const hx = x + Math.sin(a) * R * 1.5;
-  const hy = y + (1 - Math.cos(a)) * R;
-  const v = o.vento;
-  const L = o.crianca ? 0.8 : 1;
-  const om = [[-0.45, 1.0], [-0.95, 1.5], [-1.9 * L, 2.0], [-2.35 * L, 3.1], [-2.75 * L + v * 0.3, 8], [2.6 * L + v * 0.8, 8], [2.3 * L, 3.1], [1.9 * L, 2.0], [0.95, 1.5], [0.45, 1.0]].map(([p, q]) => [x + p * R, y + q * R]);
-  const out: VItem[] = [{ f: om, k: 0 }, { f: om, k: 0.42 }];
-  // as pregas do manto, que o vento mexe
-  for (let k = -2; k <= 2; k++) out.push({ p: [[x + k * 0.62 * R * L, y + 3.6 * R], [x + (k * 0.75 + v * 0.25) * R * L, y + 5.4 * R], [x + (k * 0.92 + v * 0.6 + 0.12 * Math.sin(o.t * 3 + k)) * R * L, y + 8 * R]], c: true, apaga: true, e: 0.35 });
-  // o bordado: a barra de dentes entre duas linhas, e os pontos
-  const yb = y + 2.75 * R;
-  const zz: number[][] = [];
-  for (let k = 0; k <= 16; k++) zz.push([x + (-2.05 + (4.1 * k) / 16) * R * L, yb + (k % 2 ? 0.22 : -0.16) * R + Math.abs(k - 8) * 0.018 * R]);
-  out.push({ p: zz, apaga: true, e: 0.12 * R });
-  out.push({ p: [[x - 2.1 * R * L, yb + 0.5 * R], [x, yb + 0.42 * R], [x + 2.1 * R * L, yb + 0.5 * R]], apaga: true, e: 0.09 * R, c: true });
-  if (o.bordado > 1) for (let k = -4; k <= 4; k++) out.push({ f: roda(x + k * 0.45 * R * L, yb + 0.85 * R, 0.1 * R, 7), k: 0 });
-  out.push({ p: om, e: 0.13 * R });
-  // o pescoço e a cabeça
-  out.push({ f: [[x - 0.42 * R, y + 1.35 * R], [hx - 0.4 * R, hy + 0.6 * R], [hx + 0.4 * R, hy + 0.6 * R], [x + 0.42 * R, y + 1.35 * R]], k: 0.8 });
-  out.push({ f: roda(hx, hy, R * 1.14, 20, R * 1.2), k: 0 }, { f: roda(hx, hy, R, 20, R * 1.06), k: 0.2, t: 0 }, { p: roda(hx, hy, R, 20, R * 1.06), e: 0.05 * R, t: 1 });
-  // o cabelo cheio: as orelhas de fora, a risca no meio, dois fios penteados para cada lado
-  // (as orelhas, só a ponta delas para fora do cabelo)
-  for (const l of [-1, 1]) out.push({ f: [[hx + l * 0.94 * R, hy + 0.0 * R], [hx + l * 1.13 * R, hy + 0.02 * R], [hx + l * 1.1 * R, hy + 0.26 * R], [hx + l * 0.95 * R, hy + 0.36 * R]], k: 0.85, t: 1 });
-  // (o cabelo é escuro, penteado em fios claros: do redemoinho para baixo, ou puxado para o coque; as pontas desiguais na nuca)
-  const fio = rnd(Math.round(R * 100));
-  for (let k = 0; k < 17; k++) {
-    const m = -0.96 + k * 0.12 + (fio() - 0.5) * 0.06;
-    const w = Math.sqrt(Math.max(0, 1 - m * m));
-    const y0 = 0.55 + 0.2 * w + (fio() - 0.5) * 0.24;
-    const a = o.cabelo === 'coque' ? [[m * 0.97, w * 0.72], [m * 0.92, w * 0.05 - 0.2], [m * 0.28, -0.98]] : [[0.12 + m * 0.2, -0.86 + 0.1 * Math.abs(m)], [m * 0.98, -0.5 * w - 0.12], [m * 0.97, Math.min(y0, w * 1.02)]];
-    out.push({ p: a.map(([p, q]) => [hx + p * R, hy + q * R]), c: true, fino: k % 4 !== 1, e: 0.055 * R, t: k % 3 === 0 ? 0 : 1 });
-  }
-  if (o.cabelo === 'coque') out.push({ f: roda(hx, hy - 1.18 * R, 0.52 * R, 12), k: 0 }, { f: roda(hx, hy - 1.12 * R, 0.44 * R, 12), k: 0.2, t: 0 }, { p: roda(hx, hy - 1.12 * R, 0.44 * R, 12), e: 0.05 * R }, { p: [[hx - 0.36 * R, hy - 1.0 * R], [hx, hy - 1.3 * R], [hx + 0.36 * R, hy - 1.0 * R]], c: true, fino: true });
-  if (o.cabelo === 'tranca') {
-    const p: number[][] = [];
-    for (let u = 0; u <= 1.01; u += 0.2) p.push([hx + (v * 1.1 * u * u + 0.1 * Math.sin(o.t * 4 - u * 4) * u) * R, hy + (0.85 + 2.3 * u) * R]);
-    out.push({ p, c: true, apaga: true, e: 0.62 * R }, { p, c: true, e: 0.42 * R }, { p, c: true, apaga: true, e: 0.24 * R });
-    for (let k = 1; k < p.length - 1; k++) out.push({ p: [[p[k][0] - 0.2 * R, p[k][1] - 0.1 * R], [p[k][0] + 0.2 * R, p[k][1] + 0.1 * R]], e: 0.07 * R });
-  }
-  if (o.cabelo !== 'tranca') for (let k = 0; k < 4; k++) out.push({ p: [[hx + (0.5 - k * 0.3) * R, hy + 0.8 * R], [hx + (0.6 - k * 0.3 + v * 0.5) * R, hy + 1.15 * R], [hx + (0.6 - k * 0.3 + v * 1.1 + 0.1 * Math.sin(o.t * 5 + k)) * R, hy + 1.3 * R]], c: true, fino: true });
-  return out;
-};
-// (o contorno escuro que separa o braço do corpo começa um pouco adiante do ombro: o braço nasce dele)
-export const bracoGrosso = (ps: number[][], e: number): VItem[] => [{ p: [[mix(ps[0][0], ps[1][0], 0.45), mix(ps[0][1], ps[1][1], 0.45)], ...ps.slice(1)], e: e * 1.6, apaga: true }, { p: ps, e }];
-
 // ══ OS PLANOS ══
 export const plano3 = (t: number): VCena => {
   // a estrela enorme: ela quase não anda; o céu é que passa por ela

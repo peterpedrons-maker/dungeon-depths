@@ -24,7 +24,7 @@ substituir uma antiga.
 | a planta e o level design | §73 (cap. 1), §125 (a regra), §126 (cap. 2) | §20 |
 | os furos de luz e as gemas | §69, §72, §73; as duas últimas gemas do cap. 3 (o ábaco, a mesa de luz da Biblioteca): §223 | |
 | arte e luz | §43, §44, §61 a §66, §99, §100; a colisão §124; os panos com peso §151; **o z-fighting (faces coplanares ganham dono no carregamento): §211**; **os glifos legíveis de longe (as mipmaps nítidas da escrita): §236** | |
-| **o prólogo (o filme a giz antes do poço)** | §261 e §262 (o que é hoje: tela cheia, balões, atos, o tempo que passa), §238 (o som da parede e do vento), §233 (a 1ª versão); o roteiro: `docs/PROLOGO_MURAL.md` |
+| **o prólogo (o filme a giz antes do poço)** | §261 a §264 (o que é hoje: tela cheia, balões, atos, a chuva, o tempo que passa, a gente e as mãos), §238 (o som da parede e do vento), §233 (a 1ª versão); o roteiro: `docs/PROLOGO_MURAL.md` |
 | som e música | §60, §79, §86, §116; o som do fim do capítulo 2 (o 1º eco, a placa subindo, o quarto do salão de 28 m) §162; o capítulo 3: os sinos e a maquinaria §200, e os sons das salas do meio, do alçapão do atalho e da lanterna §230; a música e os sons do prólogo em mural §238; as músicas dos capítulos 3 e 4 §242 | |
 | interface (tela inicial, menus, carregamento, falas) | §45, §46, §80, §82, §83, §87, §88, §105, §110, §112, §115; a troca de face e a página das faces do caderno §147; **a plaquinha da face (a face escolhida sempre à vista, a do dado lá fora ao lado) e a troca mais clara §218**; **o tutorial guiado do Eco na Vertigem (só até o 1º eco) e o recolher que diz «deixa o eco» §219**; **o sistema da interface (duas superfícies do kit, pedra e papel; poucas cores, uma escala de letra, um jeito de entrar; a fala no papel do caderno) §221**; o dado pede o caderno quando o Peso chega §149; o HUD quieto nos momentos de roteiro (sem mira, fantasma nem aviso) §152; **o kit da interface** (a pedra pintada, a estela da tela inicial, as folhas dos espaços, a palavra que acende no sulco) §155 | §28 |
 | **o controle (gamepad)**: o mapa de botões, os contextos, o cursor do caderno, o teclado do controle, os ícones dos botões, a vibração | **§222** | |
@@ -13533,3 +13533,42 @@ mesmos, então os jogos salvos continuam valendo. O prólogo antigo (`ui/conto/p
   apaga as janelas uma a uma, derruba uma casa em cada três, tira a gente, o badalo e o dado, seca o canal e faz o mato crescer; o céu gira em rastros. A
   claridade das noites respira devagar (menos de três vezes por segundo, fraca). E a queda agora é de alguém de fora, longe, muito depois.
 - **A música:** um ato novo (`q5`): o tema dá voltas e perde uma nota a cada volta; a queda virou `q6`.
+
+## 263. O prólogo, 3ª rodada: gente de verdade, as mãos, o sino e o buraco na Casa (pedido do Pedro, 22/12)
+
+- **A gente** (`ui/conto/gente.ts`): o boneco de riscos virou corpo. Medidas de uma pessoa (umas sete cabeças; a criança, cabeça maior e pernas mais curtas),
+  braços e pernas que engrossam e afinam, mãos com dedos, pés, pescoço, ombros, a túnica com cinto, dobras, manga e bordado, e o rosto (de frente, de
+  lado e de costas), com poucos riscos e sem expressão. As POSES são os mesmos ângulos de antes, então todo mundo mudou junto, também os de fundo. O detalhe
+  cai com o tamanho. **O corpo é um bloco só** (Pedro: «você consegue ver onde começa um membro e termina»): `corpoSo` desenha a silhueta inteira de uma vez
+  e enche por dentro; nenhuma linha em volta de cada parte, só um fio escuro onde um braço ou uma perna passa NA FRENTE do corpo, nunca perto da junta.
+- **Ninguém fica parado:** todos respiram, piscam, trocam o peso de perna, o pano e o cabelo balançam (`HORA`, o relógio que corre pelo filme inteiro).
+- **Quem segura, segura:** `pegaE` / `pegaD` levam a mão até um ponto (dois ossos e um cotovelo); usam a corda do sino e o jarro. `cochicha` põe a mão em
+  concha na boca.
+- **O sino:** uma alavanca na viga, a corda na ponta dela, e quem toca está agarrado na corda com as duas mãos, dobrando os joelhos quando puxa. A câmera
+  da praça agora vai até ele.
+- **De costas, de perto** (`costas`): cabeça em ovo, orelhas, nuca, os músculos do pescoço ao ombro, o cabelo em fios curtos (antes eram linhas de cima a
+  baixo, e a cabeça parecia uma abóbora).
+- **A mão em 3D** (`mao3`): pulso, palma, quatro dedos de três ossos e o polegar, girados por uma matriz e desenhados do mais longe para o mais perto; dobras,
+  unhas, as linhas da palma. O dado fica DENTRO da mão, entre os dedos. Usada nos quatro planos do dado (sacudir, pegar, parar, devolver) e na mão da criança
+  que aponta. Quem joga está sempre do nosso lado da mesa: o braço entra por baixo, nunca do lado do público.
+- **O buraco na Casa:** a lasca pequena deixava a silhueta igual. Agora falta o canto inteiro (quase metade de cada aresta): a beira desce em degraus de
+  blocos pelas duas faces, o topo atrás também cedeu, por cima dela se vê o céu, e lá dentro a luz fria. O pedaço que caiu fica ao pé da Casa. Vale em
+  todos os planos depois do golpe, até o do horizonte.
+- **O peso:** 30 a 50 ms por quadro no PC de teste sem placa de vídeo (a tela desce sozinha para 12 por segundo quando passa de 30).
+
+## 264. O prólogo: depois da estrela, tudo começa a dar errado (pedido do Pedro, 22/12)
+
+Pedro: «Mostrar que depois da estrela as coisas começaram a andar errado, antes das pessoas diminuírem; algum close no rosto de um personagem, ele
+olhando pra cima e começando a chover, ele fechando o olho». Um ato novo (o 5, 18 s, `ui/conto/chuvaviva.ts`), entre a mão que para e o tempo que passa:
+1. **Sem a lei** (`semLei`, 5,2 s): o mesmo enquadramento da briga do ato 1, a mesma cabra, a mesma mesa. Os dois param e olham para o dado… ninguém o
+   joga. Voltam a puxar com mais força, a corda arrebenta, os dois caem, a cabra foge, e cada um vai embora de costas para o outro. Rima com o «em paz».
+2. **Começa a chover** (`chove`, 4 s): as nuvens fecham dos dois lados, a praça corre, uma mulher cobre a criança; uma pessoa fica, olhando para cima.
+3. **O rosto** (`rosto`, 8,9 s): ela, de cima, de muito perto (nós somos o céu). O 1º pingo a faz piscar; a testa franzida alisa; os olhos se fecham; a
+   água escorre como lágrima. Só então o balão VOCÊ, e a chuva LAVA o giz: o desenho inteiro escorre. É o modo como as pessoas somem.
+- No plano seguinte a chuva ainda cai, rala, e a 1ª pessoa a sumir na praça é ela.
+- É a única vez que um rosto é visto de perto no jogo. Não diz quem ela é, e ninguém explica a chuva.
+- **O som:** a discussão da harpa do ato 1, mais apertada, cortada pela corda (e sem o Ré maior); a celesta em gotas; a flauta sobe o tema com o rosto e
+  para no FÁ quando os olhos se fecham. A chuva é a água das salas em camadas (`proFx`: `chuva`, `chuvaPerto`, `pingo`, `lava`), o trovão é a pancada
+  grave de sempre, longe. Os atos seguintes passaram a 6 (o tempo) e 7 (a queda): `musicPrologo.ts` `q6` e `q7`.
+- **Mais ação nos planos que estavam duros:** na mesa da família os dois comem de verdade (molham o pão, levam à boca, mastigam) e, quando a criança some,
+  as mãos param no ar e descem devagar; no silêncio depois do golpe, a criança chega para junto da mulher e o braço dela a envolve.

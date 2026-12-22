@@ -4,7 +4,8 @@
 import { rnd } from '../../scene/chalkdraw';
 import { cidade3d } from './cidadeviva';
 import { ceu, nuvens } from './estrelaviva';
-import { cabra, dado, giro, mao } from './pecasvivas';
+import { ABERTA, mao3, mistura3, POL_ABERTO, POL_PUNHO, PUNHO } from './gente';
+import { cabra, dado, giro, gx, gy, gz, junta } from './pecasvivas';
 import { andando, cl, de, EM_PE, figura, mistura, mix, roda, salta, suave, type Pose, type Roupa, type VCena, type VItem } from './vivo';
 
 const TAU = Math.PI * 2;
@@ -17,8 +18,8 @@ const corda = (a: number[], c: number[], b: number): VItem[] => {
   return [{ p, c: true, e: 0.9, apaga: true }, { p, c: true, e: 0.42 }];
 };
 // a praça atrás, com a mesa de lance no meio (a câmera na frente dela)
-const praca = (t: number, x = 6.5, z = 1.2, y = 1.9): VCena => {
-  const c = cidade3d(t, { p: [x, y, z], yaw: 0, pitch: 3, f: 62 }).cena;
+const praca = (t: number, x = 6.5, z = 1.2, y = 1.9, yaw = 0): VCena => {
+  const c = cidade3d(t, { p: [x, y, z], yaw, pitch: 3, f: 62 }).cena;
   c.g[0].i = [...ceu(t, { ate: 60, esc: 1.2, anda: 0.3 }), ...nuvens(t + 24)];
   return c;
 };
@@ -74,7 +75,7 @@ const longe = (i: VItem[], t = 5): VItem[] => i.map((q) => (q.t === undefined ||
 
 // 2 · a mão que sacode o dado
 export const sacode = (t: number, passo: number): VCena => {
-  const c = praca(t + 7, 6.5, 6.2, 2.6);
+  const c = praca(t + 7, 6.5, 6.2, 2.6, -15);
   const vai = de(t, 0, 0.35);
   const forca = cl((t - 0.35) / 0.5);
   const sac = t < 1.75 ? Math.sin(t * 19) * forca : 0;
@@ -82,10 +83,18 @@ export const sacode = (t: number, passo: number): VCena => {
   const sobe = salta(t, 1.9, 2.15);
   const y = mix(66, 28, vai) + sac * 2.1 + cai * 7 - sobe * 17;
   const x = 60 + sac * 1.1;
-  const abre = de(t, 1.98, 2.14);
-  const i = [...mao(x, y, 17, abre, { ang: -4 + sac * 5 })];
+  const abre = de(t, 1.96, 2.12);
+  // (o dado dentro da mão: aparece entre os dedos, e chacoalha)
+  const naMao = t < 2.05 ? dado(x - 0.6 + sac * 0.8, y - 6.4 - Math.abs(sac) * 1.1, 5.2, giro(34, t < 0.4 ? 20 : t * 420, 30 * sac), { e: 0.42 }) : [];
+  const mm = mao3(x, y, 17, {
+    m: junta(gz(-sac * 6 + 3), junta(gy(-14 + sac * 8), gx(-8 + cai * 10 + 14 * abre))),
+    dedos: mistura3(PUNHO.map(([p, q, r, s]) => [p - 12, q - 14 + sac * 3, r - 10, s]), ABERTA, abre) as [number, number, number, number][],
+    pol: mistura3(POL_PUNHO, POL_ABERTO, abre),
+    dentro: { z: 0.5, i: naMao },
+  });
+  const i = [...mm.tras, ...mm.frente];
   const voo = Math.max(0, t - 2.05);
-  const d: VItem[] = voo > 0 ? dado(x + 1, y - 16 - voo * 150, 8.2, giro(35 + voo * 90, voo * 700, 20)) : [];
+  const d: VItem[] = voo > 0 ? dado(x - 0.6, y - 9 - voo * 175, 5.2 + voo * 14, giro(34 + voo * 60, 860 + voo * 700, 20)) : [];
   // os riscos do sacudir
   const r: VItem[] = [];
   if (forca > 0.5 && t < 1.75) for (const l of [-1, 1]) for (let k = 0; k < 3; k++) r.push({ p: [-0.35, 0, 0.35].map((a) => [x + l * Math.cos(a) * (17 + k * 3.4 + sac), y + 4 + Math.sin(a) * (17 + k * 4)]), c: true, fino: k > 0, e: 0.6, t: k > 1 ? 5 : 1 });
@@ -199,9 +208,9 @@ export const naLaje = (t: number, passo: number): VCena => {
   // quem olha: os corpos inclinados sobre a mesa; quando ele para, respiram
   const solta = de(t, 2.7, 3.2);
   const gente = RODA.concat([{ x: 43, h: 44, r: { cabelo: 'pano', listras: 1 } }, { x: 78, h: 45, r: { cabelo: 'curto', listras: 2 } }]).flatMap((p, n) =>
-    figura(p.x, 52 + (n > 3 ? 0 : 6) + 1.4 * solta + 0.3 * Math.sin(t * 2 + n), p.h, { ...EM_PE, be: [24, 34], bd: [-24, -34], inc: (p.x < 60 ? 9 : -9) * (1 - 0.6 * solta), cab: (p.x < 60 ? 13 : -13) * (1 - solta) }, { ...p.r, rosto: 0 }),
+    figura(p.x, 52 + (n > 3 ? 0 : 6) + 1.4 * solta + 0.3 * Math.sin(t * 2 + n), p.h, { ...EM_PE, be: [-16, 12], bd: [16, -12], inc: (p.x < 60 ? 9 : -9) * (1 - 0.6 * solta), cab: (p.x < 60 ? 13 : -13) * (1 - solta) }, { ...p.r, rosto: 0 }),
   );
-  const c = praca(t + 12, 6.5, 6.4, 2.4);
+  const c = praca(t + 12, 6.5, 6.4, 2.4, -15);
   const dx = tr * Math.sin(passo * 2.4);
   const dy = tr * Math.cos(passo * 3.1);
   c.g.push({ i: longe(gente), ferve: 3 }, { i: mesa, ferve: 0 }, { i: po }, { i: bri }, { i: dado(x, y, S, m), ferve: 3, treme: 0.1 });

@@ -5,7 +5,7 @@
 // Medidas em metros: x para a direita, y para cima, z para a frente (na sala: x = −x, z = z + 76).
 import { hash, rnd } from '../../scene/chalkdraw';
 import { ABAIXA, ceu, nuvens } from './estrelaviva';
-import { desfaz, racha } from './pecasvivas';
+import { caco, desfaz, racha } from './pecasvivas';
 import { andando, cl, de, EM_PE, figura, mistura, mix, roda, salta, suave, type Pose, type Roupa, type VCena, type VItem, type VPonto } from './vivo';
 
 type V3 = [number, number, number];
@@ -91,8 +91,7 @@ export class Risco {
     const [cx, cy, cz] = this.c.p;
     const i: VItem[] = [];
     const face = (ps: V3[], k: number, t?: number) => {
-      i.push(...this.f(ps, 0));
-      if (k > 0) i.push(...this.f(ps, k, t));
+      i.push(...this.f(ps, k, t)); // (o cheio já apaga o que está atrás)
       i.push(...this.r([...ps, ps[0]], { e: o.e }));
     };
     const w = x1 - x0;
@@ -256,11 +255,16 @@ export const pontoCasa = (u: number, v: number, y: number): V3 => {
 };
 const RACHAS: [number, number, number][][] = [
   // (em cada face, do canto batido: [o ângulo, o comprimento, a semente]; os ângulos valem com o canto em (0, 1))
-  [[-0.34, 0.8, 5], [-1.18, 1.05, 11]],
-  [[-0.3, 0.75, 31], [-0.8, 1.15, 17], [-1.36, 0.85, 8]],
-  [[-0.8, 0.8, 19]],
+  [[-0.42, 0.75, 5], [-1.2, 0.8, 11]],
+  [[-0.35, 0.8, 31], [-0.85, 0.95, 17], [-1.4, 0.65, 8]],
+  [],
 ];
-const LASCA = [[0, 0.72], [0.045, 0.75], [0.07, 0.83], [0.12, 0.85], [0.15, 0.92], [0.21, 0.94], [0.25, 1]]; // (a borda quebrada, com o canto em (0, 1))
+// O BURACO no canto (Pedro, 22/12: com a lasca pequena, «ainda parecia o formato dela normal lá em cima»). O canto inteiro se foi: a beira quebrada desce
+// por cada face em degraus de blocos, volta por cima, mais atrás, e por cima dela só se vê o céu. Cada beira é uma lista de [a que distância da
+// quina, a que altura (1 = o topo)], em pedaços do lado da Casa
+const BEIRA_A = [[0.44, 1], [0.44, 0.945], [0.385, 0.945], [0.385, 0.9], [0.32, 0.88], [0.32, 0.815], [0.25, 0.8], [0.235, 0.74], [0.165, 0.72], [0.15, 0.655], [0.085, 0.63], [0.07, 0.56], [0, 0.53]];
+const BEIRA_B = [[0, 0.53], [0.06, 0.58], [0.075, 0.655], [0.14, 0.67], [0.155, 0.73], [0.215, 0.74], [0.225, 0.81], [0.29, 0.83], [0.3, 0.885], [0.355, 0.9], [0.36, 0.955], [0.41, 0.965], [0.41, 1]];
+const BEIRA_T = [[0.41, 0, 1], [0.44, 0.07, 0.985], [0.41, 0.11, 0.93], [0.43, 0.2, 0.915], [0.36, 0.24, 0.86], [0.37, 0.31, 0.845], [0.29, 0.34, 0.8], [0.27, 0.42, 0.835], [0.17, 0.41, 0.82], [0.15, 0.47, 0.9], [0.06, 0.46, 0.93], [0.05, 0.48, 0.99], [0, 0.44, 1]]; // (atrás: [ao longo da face B, para dentro, a altura]: o topo também cedeu, e por cima dela só há céu)
 export const casaDado3d = (R: Risco, o: Dano = {}, perto = false): VItem[] => {
   const s = DADO.s;
   const pc = pontoCasa;
@@ -288,17 +292,14 @@ export const casaDado3d = (R: Risco, o: Dano = {}, perto = false): VItem[] => {
     if (dn > 0) {
       const mu = (u: number) => (cx ? 1 - u : u);
       const mv = (v: number) => (cy ? v : 1 - v);
-      const e = Math.min(1, dn * 3);
-      const bo = LASCA.map(([a, b]) => at(mu(a * e), mv(1 - (1 - b) * e)));
       for (const [ang, l, sd] of o.mini ? [] : RACHAS[n]) {
         const fr = o.frio ?? 0;
-        for (const p of racha(0.1, 0.9, ang, l, sd, dn)) {
+        for (const p of racha(0.13, 0.7, ang, l, sd, dn)) {
           const w = p.map(([a, b]) => at(mu(a), mv(b)));
           casa.push(...R.r(w, { e: perto ? 1.5 : 0.75, apaga: true }), ...R.r(w, { e: perto ? 0.4 : undefined, fino: !perto, t: 2 }));
         }
-        if (fr > 0) for (const p of racha(0.1, 0.9, ang, l, sd, dn * fr)) casa.push(...R.r(p.map(([a, b]) => at(mu(a), mv(b))), { e: perto ? 0.8 : 0.42, t: 7 }));
+        if (fr > 0) for (const p of racha(0.13, 0.7, ang, l, sd, dn * fr)) casa.push(...R.r(p.map(([a, b]) => at(mu(a), mv(b))), { e: perto ? 0.8 : 0.42, t: 7 }));
       }
-      casa.push(...R.f([at(cx, cy), ...bo], 0), ...R.r(bo, { e: perto ? 0.8 : 0.5 }));
     }
     for (const [u, v, k] of pips) {
       const c: V3[] = [];
@@ -316,11 +317,40 @@ export const casaDado3d = (R: Risco, o: Dano = {}, perto = false): VItem[] => {
   faceC((u, v) => pc(0, (1 - u) * s, v * s), [[0.25, 0.25], [0.5, 0.5], [0.75, 0.75]], true, 1, 1, 0);
   faceC((u, v) => pc(u * s, 0, v * s), [[0.27, 0.73], [0.73, 0.27]], false, 0, 1, 1);
   if (dn > 0) {
-    // o miolo quebrado: as três quinas da lasca se juntam lá dentro
-    const e = Math.min(1, dn * 3) * s;
-    const fu = pc(0.11 * e, 0.11 * e, s - 0.11 * e);
-    const bor: V3[] = [pc(0, 0, s - 0.28 * e), pc(0.12 * e, 0, s - 0.15 * e), pc(0.25 * e, 0, s), pc(0.13 * e, 0.12 * e, s), pc(0, 0.25 * e, s), pc(0, 0.12 * e, s - 0.15 * e)];
-    for (let k = 0; k < 6; k++) casa.push(...R.f([fu, bor[k], bor[(k + 1) % 6]], [0.5, 0.36, 0.62, 0.7, 0.22, 0.16][k], (o.frio ?? 0) > 0 && k % 2 ? 7 : 0), ...R.r([fu, bor[k]], { fino: !perto, e: perto ? 0.35 : undefined }));
+    const fr = o.frio ?? 0;
+    const pA = BEIRA_A.map(([d, v]) => pc(0, d * s, v * s));
+    const pB = BEIRA_B.map(([d, v]) => pc(d * s, 0, v * s));
+    const pT = BEIRA_T.map(([d, e, v]) => pc(d * s, e * s, v * s));
+    const volta = [...pA, ...pB.slice(1), ...pT.slice(1, -1)]; // (a boca do buraco, fechada)
+    // 1 · o canto deixa de existir: tudo o que ele cobria volta a ser céu (com folga, para levar junto o risco das arestas)
+    const q = R.L.poli([...pA, ...pB.slice(1), pc(0, 0, s)]);
+    // (e o pedaço do topo que cedeu)
+    casa.push(...R.f(BEIRA_T.map(([d, e]) => pc(d * s, e * s, s)).concat([pc(0, 0, s)]), 0));
+    if (q.length > 2) {
+      const ac = R.L.ponto(pc(0, 0, s));
+      casa.push({ f: q, k: 0 });
+      if (ac) for (const [m, n] of [[pc(0, 0.44 * s, s), pc(0, 0, s)], [pc(0, 0, s), pc(0.41 * s, 0, s)], [pc(0, 0, s), pc(0, 0, 0.53 * s)]] as [V3, V3][]) casa.push(...R.r([m, n], { e: perto ? 1.9 : 1.5, apaga: true }));
+    }
+    // 2 · por dentro: o fundo do buraco, em planos de pedra que descem para o miolo; cada um com a sua sombra e as fiadas de blocos
+    const fu: V3 = pc(0.27 * s, 0.29 * s, 0.6 * s);
+    const n = volta.length;
+    for (let k = 0; k < n; k++) {
+      const m = volta[k];
+      const w = volta[(k + 1) % n];
+      const lado = k < pA.length - 1 ? 0 : k < pA.length + pB.length - 2 ? 1 : 2;
+      casa.push(...R.f([m, w, fu], 0), ...R.f([m, w, fu], lado === 2 ? 0.16 + 0.08 * (k % 2) : lado === 0 ? 0.3 + 0.12 * (k % 2) : 0.44 + 0.14 * (k % 2), 0));
+      if (perto || !o.mini) for (const u of perto ? [0.3, 0.55, 0.78] : [0.5]) casa.push(...R.r([[mix(m[0], fu[0], u), mix(m[1], fu[1], u), mix(m[2], fu[2], u)], [mix(w[0], fu[0], u), mix(w[1], fu[1], u), mix(w[2], fu[2], u)]], { fino: true, t: lado === 2 ? 5 : 4 }));
+    }
+    // (a luz fria, no fundo do buraco, escorrendo pela parede de dentro)
+    if (fr > 0) for (let k = 0; k < n; k += 2) {
+      const m = volta[k];
+      const u = 0.34 + 0.42 * hash(k, 5);
+      casa.push(...R.f([fu, [mix(fu[0], m[0], u), mix(fu[1], m[1], u), mix(fu[2], m[2], u)], [mix(fu[0], volta[(k + 1) % n][0], u * 0.7), mix(fu[1], volta[(k + 1) % n][1], u * 0.7), mix(fu[2], volta[(k + 1) % n][2], u * 0.7)]], 0.55 * Math.min(1, fr * 2), 7));
+    }
+    // 3 · a beira: riscada forte, com a grossura da parede (um segundo risco por dentro)
+    casa.push(...R.r([...volta, volta[0]], { e: perto ? 0.85 : 0.55 }));
+    const den = volta.map((m): V3 => [mix(m[0], fu[0], 0.13), mix(m[1], fu[1], 0.13), mix(m[2], fu[2], 0.13)]);
+    casa.push(...R.r([...den, den[0]], { fino: true, t: 1 }));
   }
   return casa;
 };
@@ -347,6 +377,13 @@ export const cidade3d = (t: number, c: Cam, b = -99, o: Dano & { extra?: Extra[]
   fundo.push(...R.r(mo, { t: 4, c: true }));
   const s = DADO.s;
   fundo.push(...casaDado3d(R, o));
+  if ((o.dano ?? 0) >= 1 && !o.mini) {
+    // o canto que caiu: dois pedaços enormes, enterrados na encosta, com uma pinta partida
+    for (const [px, pz, r, sd] of [[5, 112, 7, 71], [-4, 107, 3.6, 72], [16, 108, 2.6, 73]]) {
+      const q = L.ponto([px, r * 0.35, pz]);
+      if (q && q.z > 8) fundo.push(...caco(q.x, q.y, r * q.k, 0.5 + sd, sd));
+    }
+  }
   // ── o chão: as lajes da praça e da rua, o canal com a água que corre ──
   const chao: VItem[] = [];
   chao.push(...R.f([[-90, 0, 113], [90, 0, 113], [90, 0, -3], [-90, 0, -3]], 0));
@@ -450,11 +487,25 @@ export const cidade3d = (t: number, c: Cam, b = -99, o: Dano & { extra?: Extra[]
     if (q) i.push({ dot: [q.x, q.y, 0.14 * q.k] });
     // o som: os arcos que se abrem
     if (Math.abs(a) > 11) for (const l of [-1, 1]) for (const r of [1.7, 2.3]) i.push(...R.r([0.5, 0.2, -0.1, -0.4].map((v): V3 => [x + l * Math.cos(v) * r, 2.6 + Math.sin(v) * r, z]), { fino: true, c: true }));
-    R.bota(R.dist(x, 2, z), i);
-    // quem puxa a corda
-    const px = x - 1.9;
-    if (!mudo) i.push(...R.r([g(-0.1, 0), [px + 0.3, 2.1 + 0.25 * Math.sin(t * 2.6), z - 0.2]], { fino: true }));
-    if (!mudo) gente3d(R, px, 0, z - 0.2, 1.7, b >= 0 ? mistura(EM_PE, ABAIXA(-1), susto) : { ...EM_PE, bd: [150 + 14 * Math.sin(t * 2.6), 168], be: [-20, -30], inc: 7 * Math.sin(t * 2.6 + 1) }, { saia: 0.1, listras: 1, cabelo: 'pano' }, vt(px));
+    R.bota(R.dist(x, 2, z), [...i]);
+    // a ALAVANCA em cima da viga, a CORDA que desce da ponta dela, e quem a puxa: as duas mãos agarradas na corda, o corpo que desce com ela
+    const lv = (d: number): V3 => [x - d * Math.cos(a * 0.8 * G), 4.3 - d * Math.sin(a * 0.8 * G), z];
+    i.length = 0;
+    i.push(...R.r([lv(-0.45), lv(2.15)], { e: 1.3, apaga: true }), ...R.r([lv(-0.45), lv(2.15)], { e: 0.7 }), ...R.r([[x, 4.1, z], [x, 4.3, z]], { e: 0.6 }));
+    const po = lv(2.12);
+    const cx = x - 2.1;
+    const desce = (po[1] - 4.28) * 1.15; // (o quanto a corda está puxada)
+    const pega = (q: number): V3 => [mix(po[0], cx, Math.min(1, (po[1] - q) / 1.6)), q, z - 0.05];
+    if (!mudo) {
+      const my = 1.62 + desce * 0.8;
+      const co: V3[] = [po, pega(my + 1.2), pega(my), pega(my - 0.7), [cx + 0.12 * Math.sin(t * 2.6 + 1), 0.06, z - 0.05]];
+      i.push(...R.r(co, { c: true, e: 1.15, apaga: true }), ...R.r(co, { c: true, e: 0.42, t: 2 }), ...R.r([[cx - 0.14, 0.05, z - 0.1], [cx, 0.1, z - 0.2], [cx + 0.2, 0.05, z - 0.1]], { c: true, fino: true }));
+      const m1 = L.ponto(pega(my + 0.13));
+      const m2 = L.ponto(pega(my - 0.13));
+      const ag = cl(0.5 - desce * 0.7); // (puxando, dobra os joelhos)
+      if (m1 && m2) gente3d(R, cx - 0.34, 0, z - 0.12, 1.72, b >= 0 ? mistura(EM_PE, ABAIXA(-1), susto) : { le: [-10 - 20 * ag, -4 + 14 * ag], ld: [16 + 18 * ag, 4 - 22 * ag], be: [70, 120], bd: [80, 140], inc: 3 + 9 * ag, cab: -14 + 8 * ag }, { saia: 0.1, listras: 1, cabelo: 'pano', rosto: 1, ...(b >= 0 ? {} : { pegaD: [m1.x, m1.y], pegaE: [m2.x, m2.y] }) }, vt(cx));
+    } else i.push(...R.r([po, pega(2.6), [cx + 0.08 * Math.sin(t), 1.5, z]], { c: true, fino: true }));
+    R.bota(R.dist(x, 2, z) - 0.05, i);
   }
   // ── A MESA DE LANCE: a laje e o dado POUSADO, reto, parado; os velhos em volta ──
   {
@@ -539,7 +590,7 @@ export const doAlto = (t: number): VCena => {
 // 2 · na praça, na altura dos olhos: o sino de um lado, o canal do outro, a rua e, no fim dela, a Casa
 export const naPraca = (t: number): VCena => {
   const u = t / 5.2;
-  const c: Cam = { p: [mix(-2.6, -2.2, suave(u)), 1.75 + 0.03 * Math.sin(t * 5), mix(8.8, 14, u)], yaw: mix(8, 5, suave(u)), pitch: 6.5, f: 58 };
+  const c: Cam = { p: [mix(-2.7, -3.1, suave(u)), 1.75 + 0.03 * Math.sin(t * 5), mix(8.8, 13, u)], yaw: mix(6, -7, suave(u)), pitch: mix(6.5, 7.5, u), f: 58 };
   return com(cidade3d(t + 11, c).cena, [...ceu(t + 7, { ate: 40, anda: 0.4, esc: 1.2 }), ...nuvens(t + 20)]);
 };
 // 3 · de perto, à mesa: os dois mais velhos e a criança (no capítulo 4, a cadeira dela está vazia). Pela janela, a estrela pisca
@@ -578,9 +629,23 @@ export const aMesa = (t: number, _passo = 0, o: { falta?: [number, number, numbe
   const vira = o.falta ? 0 : de(t, 2.3, 2.9);
   const cr = figura(60, 53, 38, { ...EM_PE, be: [mix(-34, -30, vira), mix(-14 + 22 * Math.sin(t * 3.4), -10, vira)], bd: [mix(38, 60, vira), mix(12, 172, vira)], inc: 2 * Math.sin(t * 2.2) - 4 * vira, cab: 7 * Math.sin(t * 2.2) - 15 * vira }, { crianca: true, saia: 0.1, listras: 1, vento: v, rosto: vira > 0.5 ? 2 : 0 });
   // os dois, de lado, sentados de frente um para o outro
-  const come = (f: number) => 0.5 + 0.5 * Math.sin(t * 1.9 + f);
-  const e = figura(27, 57, 52, { ...EM_PE, be: [30, 74], bd: [mix(38, 52, come(0)), mix(86, 138, come(0))], inc: 5 + 2 * come(0), cab: 3 + 6 * come(0) }, { saia: 0.12, listras: 2, cabelo: 'coque', vento: v, rosto: 1 });
-  const d = figura(93, 57, 53, { ...EM_PE, be: [mix(-36, -46, come(2.4)), mix(-80, -124, come(2.4))], bd: [-26, -72], inc: -5, cab: -3 - 5 * de(t, 2.6, 3.1) - 3 * come(2.4) }, { saia: 0.12, listras: 1, cabelo: 'curto', vento: v, rosto: -1 });
+  // (comem: molham o pão na tigela, levam à boca, mastigam; quando a criança some, as duas mãos param no ar e descem devagar para a mesa)
+  const susto = de(falta[0], 0.02, 0.2);
+  const cai = de(falta[0], 0.7, 1.9);
+  const come = (f: number) => { const c = (((t + f) / 2.7) % 1 + 1) % 1; return c < 0.24 ? 0 : c < 0.46 ? suave((c - 0.24) / 0.22) : c < 0.66 ? 1 : 1 - suave((c - 0.66) / 0.24); };
+  const parou = Math.min(1, susto);
+  const mE = mix(come(0.5), 0.45, parou);
+  const mD = mix(come(1.9), 0.6, parou);
+  const mast = (m: number, f: number) => (m > 0.8 ? 1.6 * Math.sin((t + f) * 13) : 0) * (1 - parou);
+  const maoE = [mix(mix(41.5, 35, mE), 45, cai), mix(mix(37, 12.6, mE) - 5 * Math.sin(mE * Math.PI), 37.6, cai), -1];
+  const maoD = [mix(mix(78.5, 85, mD), 75, cai), mix(mix(37, 12.2, mD) - 5 * Math.sin(mD * Math.PI), 37.6, cai), 1];
+  const hE: number[][] = [];
+  const hD: number[][] = [];
+  const e = figura(27, 57, 52, { ...EM_PE, be: [28 + 3 * Math.sin(t * 1.3), 72 + 5 * Math.sin(t * 1.3)], bd: [38, 86], inc: 9 - 5 * mE + 4 * cai, cab: 4 + 9 * mE * (1 - parou) + 8 * (1 - mE) * (1 - parou) + mast(mE, 0) + 5 * susto }, { saia: 0.12, listras: 2, cabelo: 'coque', vento: v, rosto: 1, pegaD: maoE }, hE);
+  const d = figura(93, 57, 53, { ...EM_PE, be: [-36, -80], bd: [-28 - 3 * Math.sin(t * 1.1 + 2), -72 - 5 * Math.sin(t * 1.1 + 2)], inc: -9 + 5 * mD - 4 * cai, cab: -3 - 9 * mD * (1 - parou) - 8 * (1 - mD) * (1 - parou) - 5 * de(t, 2.6, 3.1) * (1 - parou) - mast(mD, 1) - 5 * susto }, { saia: 0.12, listras: 1, cabelo: 'curto', vento: v, rosto: -1, pegaE: maoD }, hD);
+  // (o pedaço de pão na mão)
+  const pao = (p: number[], l: number): VItem[] => [{ f: roda(p[0] + l * 1.6, p[1] + 0.6, 1.7, 9, 1.2), k: 0 }, { f: roda(p[0] + l * 1.6, p[1] + 0.6, 1.35, 9, 0.9), k: 0.9, t: 0 }];
+  if (cai < 0.8) { e.push(...pao(hE[1] ?? maoE, mix(1, -1, mE))); d.push(...pao(hD[0] ?? maoD, mix(-1, 1, mD))); }
   if (falta[0] <= 0) i.push(...cr);
   else i.push(...desfaz(60, 53, 38, 5, falta[0], 420));
   // a mesa: a laje, a toalha de dentes, as tigelas, o pão, a candeia; e, talhados, os lugares de cada um (três)

@@ -1,5 +1,5 @@
-// AS PEÇAS DO PRÓLOGO VIVO (DESIGN.md §261): o DADO em 3D que gira no ar, as MÃOS de perto (o punho que sacode e se abre; os dedos que pousam o
-// dado), a CABRA, os CACOS de pedra e as RACHADURAS. Tudo em formas de giz (vivo.ts), em unidades do desenho.
+// AS PEÇAS DO PRÓLOGO VIVO (DESIGN.md §261): o DADO em 3D que gira no ar, a CABRA, os CACOS de pedra, as RACHADURAS, a poeira e as nuvens (a gente e as
+// mãos: gente.ts). Tudo em formas de giz (vivo.ts), em unidades do desenho.
 import { rnd } from '../../scene/chalkdraw';
 import { mix, roda, type VItem } from './vivo';
 
@@ -75,83 +75,6 @@ export function dado(x: number, y: number, s: number, m: M3, o: { fr?: number; e
     }
   }
   return out;
-}
-
-// ── uma cápsula (um dedo, um braço): o vazio em volta, o cheio e o contorno ──
-export const capsula = (x0: number, y0: number, x1: number, y1: number, r: number, k = 0.8, r1 = r, e = r * 0.24): VItem[] => {
-  const a = Math.atan2(y1 - y0, x1 - x0);
-  const p: number[][] = [];
-  for (let i = 0; i <= 7; i++) p.push([x0 + Math.cos(a + Math.PI / 2 + (i / 7) * Math.PI) * r, y0 + Math.sin(a + Math.PI / 2 + (i / 7) * Math.PI) * r]);
-  for (let i = 0; i <= 7; i++) p.push([x1 + Math.cos(a - Math.PI / 2 + (i / 7) * Math.PI) * r1, y1 + Math.sin(a - Math.PI / 2 + (i / 7) * Math.PI) * r1]);
-  return [{ f: p, k: 0 }, { p: [...p, p[0]], e: e * 2.4, apaga: true }, { f: p, k }, { p: [...p, p[0]], e }];
-};
-
-// ── A MÃO DE PERTO, de palma para nós, o braço vindo de baixo ── `abre` 0 = o punho fechado, 1 = a mão aberta; `s` = a largura da palma
-export function mao(x: number, y: number, s: number, abre: number, o: { ang?: number; manga?: number; longe?: boolean } = {}): VItem[] {
-  const c = Math.cos((o.ang ?? 0) * G);
-  const n = Math.sin((o.ang ?? 0) * G);
-  const at = (a: number, b: number): [number, number] => [x + (a * c - b * n) * s, y + (a * n + b * c) * s];
-  const out: VItem[] = [];
-  const pol = (ps: number[][], k: number, e = 0.045) => {
-    const f = ps.map(([a, b]) => at(a, b));
-    out.push({ f, k: 0 }, { f, k }, { p: [...f, f[0]], e: e * s });
-  };
-  const cap = (a0: number, b0: number, a1: number, b1: number, r: number, r1 = r, k = 0.82) => out.push(...capsula(...at(a0, b0), ...at(a1, b1), r * s, k, r1 * s, 0.045 * s));
-  // o antebraço e a manga bordada
-  pol([[-0.36, 0.8], [0.36, 0.8], [0.4, 2.2], [-0.4, 2.2]], 0.7);
-  const m = o.manga ?? 1.45;
-  pol([[-0.56, m], [0.56, m], [0.86, m + 3.4], [-0.86, m + 3.4]], 0.34);
-  const zz: number[][] = [];
-  for (let k = 0; k <= 12; k++) zz.push(at(-0.55 + (1.1 * k) / 12, m + 0.24 + (k % 2 ? 0.11 : -0.07)));
-  out.push({ p: zz, apaga: true, e: 0.05 * s }, { p: [at(-0.6, m + 0.46), at(0.6, m + 0.46)], apaga: true, e: 0.045 * s });
-  for (const k of [-0.3, 0.08, 0.42]) out.push({ p: [at(k, m + 0.7), at(k * 1.25, m + 2), at(k * 1.4, m + 3.4)], c: true, apaga: true, e: 0.04 * s });
-  // a palma
-  const pal = [[-0.5, -0.12], [-0.3, -0.24], [0.3, -0.24], [0.52, -0.1], [0.58, 0.4], [0.42, 0.95], [-0.42, 0.95], [-0.58, 0.42]];
-  pol(pal, 0.62);
-  if (abre > 0.45) {
-    out.push({ p: [at(-0.44, 0.34), at(-0.1, 0.2), at(0.4, 0.08)], c: true, apaga: true, e: 0.04 * s }, { p: [at(-0.36, 0.56), at(0.05, 0.4), at(0.46, 0.32)], c: true, apaga: true, e: 0.035 * s });
-    out.push({ p: [at(-0.2, 0.04), at(-0.26, 0.4), at(-0.1, 0.86)], c: true, apaga: true, e: 0.04 * s });
-  }
-  // os quatro dedos: fechados, dobram por cima da palma; abertos, sobem em leque
-  const u = abre;
-  [-0.42, -0.14, 0.14, 0.42].forEach((a, i) => {
-    const h = [0.86, 1.02, 0.96, 0.74][i];
-    cap(a, mix(-0.3, -0.16, u), mix(a * 0.94, a * 1.5, u), mix(0.27 - Math.abs(a) * 0.12, -0.16 - h, u), 0.15, mix(0.145, 0.11, u));
-    if (u < 0.4) out.push({ p: [at(a - 0.09, 0.04), at(a + 0.09, 0.04)], apaga: true, fino: true });
-    else if (u > 0.7) for (const v of [0.38, 0.7]) out.push({ p: [at(mix(a, a * 1.5, v) - 0.08, -0.16 - h * v), at(mix(a, a * 1.5, v) + 0.08, -0.16 - h * v)], apaga: true, fino: true });
-  });
-  // o polegar: atravessa o punho; aberto, sai de lado
-  cap(mix(-0.5, -0.42, u), mix(0.62, 0.62, u), mix(0.16, -1.02, u), mix(0.42, -0.02, u), 0.17, mix(0.15, 0.12, u));
-  return out;
-}
-
-// ── OS DEDOS QUE POUSAM: a mão que vem de cima, os dedos na frente do dado ── (x, y) = o topo do dado; `s` = a meia aresta dele; `solta` 0..1
-export function pousa(x: number, y: number, s: number, solta: number): { tras: VItem[]; frente: VItem[] } {
-  const at = (a: number, b: number): [number, number] => [x + a * s, y + b * s];
-  const cap = (a0: number, b0: number, a1: number, b1: number, r: number, r1 = r) => capsula(...at(a0, b0), ...at(a1, b1), r * s, 0.82, r1 * s, 0.09 * s);
-  const u = solta;
-  const tras: VItem[] = [];
-  const frente: VItem[] = [];
-  // o polegar, do lado esquerdo, por trás
-  tras.push(...cap(-0.5, -1.5, mix(-1.35, -1.75, u), mix(0.35, -0.5, u), 0.36, 0.28));
-  // o braço que sai para cima, à direita, com a manga
-  const man = [at(0.9, -4.6), at(3.4, -3.0), at(9.5, -10.5), at(5.4, -13.5)];
-  const bra = [at(0.35, -2.6), at(1.75, -1.7), at(3.6, -3.9), at(2.0, -5.2)];
-  frente.push({ f: bra, k: 0 }, { f: bra, k: 0.72 }, { p: [...bra, bra[0]], e: 0.1 * s });
-  frente.push({ f: man, k: 0 }, { f: man, k: 0.34 }, { p: [...man, man[0]], e: 0.11 * s });
-  const zz: number[][] = [];
-  for (let k = 0; k <= 10; k++) zz.push(at(mix(1.15, 3.55, k / 10) + (k % 2 ? 0.3 : 0), mix(-5, -3.45, k / 10) - (k % 2 ? 0.34 : 0)));
-  frente.push({ p: zz, apaga: true, e: 0.12 * s });
-  // o dorso
-  const dor = [at(-0.95, -1.7), at(-0.4, -2.5), at(0.7, -2.75), at(1.7, -1.9), at(1.5, -0.85), at(-0.7, -0.75)];
-  frente.push({ f: dor, k: 0 }, { f: dor, k: 0.78 }, { p: [...dor, dor[0]], e: 0.1 * s });
-  // os dedos, na frente
-  [-0.55, 0.08, 0.7, 1.22].forEach((a, i) => {
-    const l = [0.55, 0.75, 0.6, 0.25][i];
-    frente.push(...cap(a, -1.15, mix(a * 0.95, a * 1.25 + 0.1, u), mix(l, l - 1.05, u), 0.33, 0.27));
-    frente.push({ p: [at(a - 0.2, -0.85), at(a + 0.2, -0.85)], apaga: true, e: 0.08 * s });
-  });
-  return { tras, frente };
 }
 
 // ── A CABRA ── o pé em (x, y), a altura do lombo `h`, para onde olha `d`; `puxa` −1..1 = a corda que a leva; `t` = o tempo; `anda` 0..1

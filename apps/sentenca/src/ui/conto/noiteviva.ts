@@ -3,8 +3,9 @@
 // cidade; e o silêncio, com a luz fria dela escorrendo para dentro das rachaduras. NENHUM fogo na Casa (HISTORIA.md B9, B12): só o clarão.
 import { rnd } from '../../scene/chalkdraw';
 import { casaDado3d, cidade3d, lente, pontoCasa, Risco, type Cam } from './cidadeviva';
-import { bracoGrosso, ceu, costas, estrela, nuvens, plano3, plano4 } from './estrelaviva';
-import { caco, massa, rolo } from './pecasvivas';
+import { ceu, estrela, nuvens, plano3, plano4 } from './estrelaviva';
+import { ABERTA, costas, mao3, PUNHO, tubo } from './gente';
+import { caco, gx, gy, gz, junta, massa, rolo } from './pecasvivas';
 import { cl, de, mix, roda, salta, suave, type VCena, type VGrupo, type VItem } from './vivo';
 
 const TAU = Math.PI * 2;
@@ -28,10 +29,12 @@ export const vejam = (t: number): VCena => {
   for (let k = 0; k < 26; k++) par.push({ p: [[-4 + k * 5.2, 57.4], [-1.4 + k * 5.2, 55.4], [1.2 + k * 5.2, 57.4]], t: 1 });
   c.g.push(
     { i: par, ferve: 0 },
-    { i: costas(42, 28 + 0.25 * Math.sin(t * 2), 8, { cab: mix(2, -9, de(t, 1.0, 1.6)), cabelo: 'tranca', bordado: 2, vento: v, t }), ferve: 2 },
-    { i: costas(76, 37 - 0.6 * u, 5.2, { cab: mix(4, -12, u), cabelo: 'coque', bordado: 1, vento: v, t, crianca: true }), ferve: 2 },
-    { i: [...bracoGrosso([om, co, mao], 1.9), { f: roda(mao[0], mao[1], 1.35, 10), k: 1 }, { p: [mao, [mao[0] - 2.6 * u, mao[1] - 2.4 * u + (1 - u) * 1.5]], e: 0.75 }], ferve: 2 },
-    { i: [...bracoGrosso([[54.5, 42], [61.5, 48.6], [68.4, 47.2]], 2.8), { f: roda(69.2, 46.9, 1.9, 10), k: 1 }, { p: [[69.4, 46.2], [72.4, 46.6]], e: 0.8 }, { p: [[69.4, 47.4], [72.2, 48]], e: 0.8 }], ferve: 2 },
+    // a criança, com o braço no ar (a manga e o corpo são uma coisa só), e a mão que aponta: só o indicador esticado
+    { i: costas(76, 37 - 0.6 * u, 5.2, { cab: mix(4, -12, u), cabelo: 'coque', bordado: 1, vento: v, t, crianca: true, pano: [tubo([[om[0] - 2.4, om[1] + 1.6, 3], [mix(om[0], co[0], 0.5), mix(om[1], co[1], 0.5), 2.5], [...co, 2.2], [mix(co[0], mao[0], 0.2), mix(co[1], mao[1], 0.2), 2.25]])], pele: [tubo([[...co, 1.5], [mix(co[0], mao[0], 0.35), mix(co[1], mao[1], 0.35), 1.55], [...mao, 1]])] }), ferve: 2 },
+    { i: [...(() => { const h = mao3(mao[0] - 1.2 * u, mao[1] - 2.2 * u + (1 - u) * 2.2, 3.1, { m: junta(gz(mix(180, 40, u)), junta(gx(12), gy(180))), dedos: [[6, 6, 4, 0], ...PUNHO.slice(1).map((d) => [d[0], d[1], d[2], d[3]] as [number, number, number, number])], pol: [[0.5, -0.3, 0.36], [0.3, -0.05, 0.6], [0.1, 0, 0.66]], manga: 0 }); return [...h.tras, ...h.frente]; })()], ferve: 3, treme: 0.1 },
+    // o adulto, com o braço por cima dela e a mão no ombro
+    { i: costas(42, 28 + 0.25 * Math.sin(t * 2), 8, { cab: mix(2, -9, de(t, 1.0, 1.6)), cabelo: 'tranca', bordado: 2, vento: v, t, pano: [tubo([[50, 43, 5], [55.5, 46.6, 4.2], [60.5, 48.6, 3.6], [62.6, 48.7, 3.4]])], pele: [tubo([[60.5, 48.6, 2.3], [64.5, 48.4, 2], [67.8, 47.2, 1.5]])] }), ferve: 2 },
+    { i: [...(() => { const h = mao3(70.6, 46.6, 4.1, { m: junta(gz(-82), junta(gx(26), gy(180))), dedos: ABERTA.map(([p, q, r, a], n) => [p + 22, q + 16, r + 8, a * 0.4 + n * 0]), pol: [[0.55, -0.4, 0.16], [0.72, -0.12, 0.26], [0.74, 0.12, 0.36]], manga: 0 }); return [...h.tras, ...h.frente]; })()], ferve: 3, treme: 0.1 },
   );
   c.b = [{ w: ['ver'], x: 97, y: 15, tx: 82, ty: 31, s: 1.35, k: salta(t, 1.35, 1.65) }];
   return c;
@@ -246,11 +249,18 @@ export const silencio = (t: number): VCena => {
   });
   const vira = de(t, 1.9, 2.6);
   const vira2 = de(t, 2.5, 3.2);
+  // (a criança dá um passo para junto dela, e o braço dela a envolve)
+  const ab = de(t, 1.7, 2.8);
+  const kx = 81 + 3.5 * de(t, 1.5, 2.6);
+  const ky = 45 - 2.4 * de(t, 0.9, 1.9);
+  const mo = [mix(90, kx - 1.6, ab), mix(66, ky + 11.6, ab)];
+  const cv = [mix(88, 90.5, ab), mix(58, 53.5, ab)];
   c.g.push(
     { i: po, ferve: 0 },
     { i: costas(17, 33 - 1.6 * de(t, 0.2, 1.4), 8, { cab: mix(8, -4, de(t, 0.2, 1.2)) + 14 * vira, cabelo: 'coque', bordado: 2, vento: v, t }), ferve: 3 },
-    { i: costas(105, 31 - 1.8 * de(t, 0.4, 1.6), 8.6, { cab: mix(-10, 0, de(t, 0.4, 1.4)) - 13 * vira2, cabelo: 'tranca', bordado: 2, vento: v, t }), ferve: 3 },
-    { i: costas(81, 45 - 2.4 * de(t, 0.9, 1.9), 5.2, { cab: mix(16, 0, de(t, 0.9, 1.8)) + 8 * vira2, cabelo: 'curto', bordado: 1, vento: v, t, crianca: true }), ferve: 3 },
+    { i: costas(kx, ky, 5.2, { cab: mix(16, 0, de(t, 0.9, 1.8)) + 12 * ab, cabelo: 'curto', bordado: 1, vento: v, t, crianca: true }), ferve: 3 },
+    { i: costas(105, 31 - 1.8 * de(t, 0.4, 1.6), 8.6, { cab: mix(-10, 0, de(t, 0.4, 1.4)) - 13 * vira2, cabelo: 'tranca', bordado: 2, vento: v, t, pano: ab > 0 ? [tubo([[95.5, 49, 5.2], [mix(95, 91.5, ab), 52.5, 4.4], [...cv, 3.8], [mix(cv[0], mo[0], 0.25), mix(cv[1], mo[1], 0.25), 3.5]])] : undefined, pele: ab > 0 ? [tubo([[mix(cv[0], mo[0], 0.2), mix(cv[1], mo[1], 0.2), 2.3], [mix(cv[0], mo[0], 0.6), mix(cv[1], mo[1], 0.6), 2], [...mo, 1.6]])] : undefined }), ferve: 3 },
+    { i: ab > 0 ? (() => { const h = mao3(mo[0] - 2.6, mo[1] - 0.6, 4.2, { m: junta(gz(-98), junta(gx(26), gy(180))), dedos: ABERTA.map(([p, q, r, z]) => [p + 22, q + 16, r + 8, z * 0.4]), pol: [[0.55, -0.4, 0.16], [0.72, -0.12, 0.26], [0.74, 0.12, 0.36]], manga: 0, esq: true } as Parameters<typeof mao3>[3]); return [...h.tras, ...h.frente]; })() : [], ferve: 3, treme: 0.1 },
   );
   c.luz = 0.06 * (1 - suave(t / 2));
   return c;

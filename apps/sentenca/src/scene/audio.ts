@@ -2933,7 +2933,7 @@ export class Sfx {
           this.sample('ignite', 0.49, 1, 0, 0.3, fxPan(0), 0, 0, 0, false, true);
           this.sample('ignite', 0.35, 1.06, 0.12, 0.3, fxPan(1), 0, 0, 0, false, true);
         }
-        this.proSec(`q${Math.max(0, Math.min(6, n))}` as ProSecao, 0.8);
+        this.proSec(`q${Math.max(0, Math.min(7, n))}` as ProSecao, 0.8);
         break;
       // o vento: a rajada leve (a chama deita e volta) e a forte, que fica (o laço do vento segue o desenho em `prologoCena`)
       case 'vento':
@@ -2997,6 +2997,17 @@ export class Sfx {
       case 'frio': s('gem1', 0.055, 0.55, 0, 0.95, 0.1); s('gem2', 0.035, 0.7, 0.5, 0.95, -0.2); break;
       case 'onda': s('gust', 0.55, 0.72, 0, 0.35, 0.1, 4200, 3); s('step_rubble_l', 0.18, 0.7, 0.5, 0.3, -0.4); s('stone_fall', 0.2, 0.75, 0.9, 0.5, 0.2, 1500); break;
       case 'ondaPassa': s('gust', 0.6, 0.95, 0, 0.3, 0, 7000, 1.8); s('step_rubble_l', 0.2, 1.1, 0.05, 0.2, -0.5); s('step_rubble_r', 0.2, 1.0, 0.18, 0.2, 0.5); s('boom', 0.22, 0.9, 0, 0.3, 0, 300); break;
+      case 'corda': s('rope_snap', 0.75, 1.1, 0, 0.3); s('throw1', 0.16, 1.5, 0.02, 0.2); break;
+      case 'tombo': s('step_rubble_l', 0.3, 0.6, 0, 0.25, -0.45); s('bounce1', 0.22, 0.55, 0, 0.2, -0.45, 900); s('step_rubble_r', 0.3, 0.62, 0.05, 0.25, 0.45); s('bounce1', 0.22, 0.6, 0.05, 0.2, 0.45, 900); break;
+      case 'foge': for (let i = 0; i < 9; i++) s('bounce4', 0.13 - i * 0.012, 0.9 + (i % 2) * 0.12, i * 0.105 + (i % 2) * 0.03, 0.2, 0.1 + i * 0.09, 3400, 0.14); break;
+      case 'corre': for (let i = 0; i < 12; i++) s(i % 2 ? 'step_wet_l' : 'step_wet_r', 0.1, rand(1, 1.2), i * 0.21, 0.25, i % 2 ? 0.55 - i * 0.03 : -0.5 + i * 0.03, 4200); break;
+      // (a chuva é a água que corre das salas, mais aguda e em camadas; o trovão, a pancada de sempre, grave e longe)
+      case 'trovao': s('boom', 0.5, 0.42, 0, 0.9, -0.3, 260); s('boom', 0.34, 0.34, 0.55, 0.95, 0.35, 200); break;
+      case 'chuva': s('agua_corre', 0.13, 1.7, 0, 0.3, -0.5, 7000, 4.6); s('agua_corre', 0.12, 1.45, 0.5, 0.3, 0.5, 6000, 4.2, 1); for (let i = 0; i < 9; i++) s('drip2', 0.12, rand(1.1, 1.5), 0.1 + i * 0.36, 0.4, rand(-0.8, 0.8), 5200, 0.5, DRIPS2[i % DRIPS2.length]); break;
+      case 'chuvaPerto': s('agua_corre', 0.09, 1.55, 0, 0.35, -0.6, 3600, 8.4); s('agua_corre', 0.09, 1.3, 0, 0.35, 0.6, 3000, 8.4, 1.5); break;
+      case 'pingo': s('drip2', 0.34, rand(0.95, 1.3), 0, 0.35, rand(-0.35, 0.35), 5200, 0.55, DRIPS2[Math.floor(rand(0, DRIPS2.length - 0.01))]); break;
+      case 'lava': s('agua_corre', 0.3, 1.15, 0, 0.4, 0, 5200, 2.6, 0.5); s('erase', 0.16, 0.6, 0, 0.5, -0.2, 3000, 0.9); s('erase', 0.13, 0.5, 0.5, 0.5, 0.25, 2600, 1.1); break;
+      case 'chuvaFim': s('agua_corre', 0.1, 1.6, 0, 0.35, 0.2, 5200, 3.6); break;
       case 'some': s('erase', 0.13, 0.75 * r, 0, 0.45, rand(-0.3, 0.3), 3600, 0.7); break;
       case 'desaba': s('stone_fall', 0.24, 0.85 * r, 0, 0.5, rand(-0.6, 0.6), 2600); break;
       case 'badalo': s('sino_preso', 0.22, 0.9, 0, 0.5, -0.3); s('bounce1', 0.2, 1.5, 0.28, 0.4, -0.3); break;
@@ -3424,7 +3435,7 @@ export class Sfx {
     if (this.proFase === 'escuro' || this.proFase === 'pular') return;
     this.echoTime(0.62);
     this.laneTo('pro', PRO_GAIN, 0.3);
-    if (this.proFase === 'quadro' && this.proQ >= 0) this.proSec(`q${Math.min(6, this.proQ)}` as ProSecao, 0.3);
+    if (this.proFase === 'quadro' && this.proQ >= 0) this.proSec(`q${Math.min(7, this.proQ)}` as ProSecao, 0.3);
   }
 
   // ── ambiente: vento, o ar da sala, rajadas, gotas, estalos do fogo e a Casa respirando ──
