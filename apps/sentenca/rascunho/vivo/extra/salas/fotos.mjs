@@ -24,7 +24,7 @@ for (const [n, v] of Object.entries(VISTAS[k])) {
   const [x, y, z, tx, ty, tz] = v;
   await ev(([i, x, y, z, yaw, p]) => { document.activeElement?.blur?.(); const q = window.__mdd.localToWorld(i, x, y, z); window.__mdd.place(q[0], q[2], 0, p, q[1]); window.__mdd.lookIn(i, yaw, p); }, [i, x, y, z, Math.atan2(-(tx - x), -(tz - z)), Math.atan2(ty - (y + 1.6), Math.hypot(tx - x, tz - z))]);
   await w(900); await ev(() => (window.__c = Object.assign(window.__c, { cena: 0, tri: 0 }))); await w(900);
-  await page.screenshot({ path: `bruto/${fase}_${k}${n}${cel ? '_cel' : ''}.png` });
+  await page.screenshot({ path: `bruto/${fase}_${k}${n}${cel ? '_cel' : ''}.png`, timeout: 120000 });
   const c = await ev(() => window.__c);
   console.log(fase, k + n, 'chamadas', c.cena, 'tri', c.tri);
 }

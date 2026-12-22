@@ -247,8 +247,9 @@ export async function mede(m, { raiz, cenas = Object.keys(CENAS), fps = [30, 60,
           const K = geo.attributes._camada?.array, m0 = sc.maoLivre?.() ?? 1;
           for (const cam of CAMS) { if (cena.muro && cam[1] < 1) continue; r.telas = (r.telas ?? 0) + 1; r.pontos = (r.pontos ?? 0) + olha(PT, X, S.x, S.pose.sit > 0.3 ? S.y * S.pose.sit : S.y, S.z, esc, cam, K, m0, (k, d) => { const q = ((r.erros ??= {})[k] ??= [0, 0, 0]); q[0]++; if (d > q[1]) (q[1] = d), (q[2] = +t.toFixed(2)); }); }
         }
-        // a perna dentro da saia: de pé, o meio de cada canela fica dentro da volta do pano na altura dela
-        if (!(S.pose.sit > 0)) { const pn = sc.tecido(), A = pn.folhas[0]; for (const o of pn.canela) { const c = [0, 1, 2].map((q) => (o.aN[q] + o.bN[q]) / 2); let l = 1, m = 9; for (let j = 1; j < A.M; j++) { let y = 0; for (let i = 0; i < A.N; i++) y += A.x[(j * A.N + i) * 3 + 1] / A.N; if (Math.abs(y - c[1]) < m) (m = Math.abs(y - c[1])), (l = j); }
+        // a perna dentro da saia: de pé, o meio de cada canela fica dentro da volta do pano na altura dela (encostado no parapeito não se
+        // conta: o joelho avança contra a pedra, e quem o esconde é ela)
+        if (!(S.pose.sit > 0) && S.pose.press === undefined) { const pn = sc.tecido(), A = pn.folhas[0]; for (const o of pn.canela) { const c = [0, 1, 2].map((q) => (o.aN[q] + o.bN[q]) / 2); let l = 1, m = 9; for (let j = 1; j < A.M; j++) { let y = 0; for (let i = 0; i < A.N; i++) y += A.x[(j * A.N + i) * 3 + 1] / A.N; if (Math.abs(y - c[1]) < m) (m = Math.abs(y - c[1])), (l = j); }
           let g = 0; for (let i = 0; i < A.N; i++) { const p = (l * A.N + i) * 3, q = (l * A.N + ((i + 1) % A.N)) * 3; const a = Math.atan2(A.x[p] - c[0], A.x[p + 2] - c[2]), b = Math.atan2(A.x[q] - c[0], A.x[q + 2] - c[2]); g += Math.atan2(Math.sin(b - a), Math.cos(b - a)); } if (Math.abs(g) < 3) r.perna++; } }
         for (const k of panos) {
           for (const a of am[k].v) {

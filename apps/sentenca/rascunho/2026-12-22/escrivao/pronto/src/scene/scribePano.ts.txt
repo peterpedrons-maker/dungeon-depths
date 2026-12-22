@@ -1187,7 +1187,9 @@ export class Pano {
   }
   // AS PERNAS DENTRO DA SAIA: cada prega fica do SEU lado de cada perna (a da frente na frente das duas, a do lado por fora). `empurra` tira o pano
   // de dentro da perna pelo lado mais perto; quando ele se levanta depressa, a perna passava pela saia, e a barra andava presa entre as duas
+  // (encostado num parapeito, não: o joelho avança contra a pedra, e ali não cabe pano na frente dele)
   private porForaDasPernas(F: Folha, f: number) {
+    if (this.onde.press < 1e8) return;
     for (let l = 0; l < 2; l++) {
       if (this.colo < 0.3) this.ladoDaPerna(F, this.coxa[l], f);
       this.ladoDaPerna(F, this.canela[l], f);

@@ -782,6 +782,8 @@ export class Pano {
     for (const f of this.folhas) f.k0.set(f.kN);
     const S = Math.sin(c.yaw);
     const C = Math.cos(c.yaw);
+    this.rumo.S = S;
+    this.rumo.C = C;
     // a bacia e as pernas: a coxa de 44 cm e a canela de 42, com o joelho para a frente
     this.bacia.poe(this.leva('Hips', 0.03, 0.95, 0, _a), this.leva('Hips', -0.03, 0.95, 0, _b));
     for (let l = 0; l < 2; l++) {
@@ -1131,6 +1133,7 @@ export class Pano {
       // ── a de fora ──
       B.cai(h, 34 * pe + 150 * this.colo, 170 * this.colo, 3.6 + 7 * (1 - pe), w * 0.9, w * 0.55);
       B.fios();
+      this.porForaDasPernas(B, 0.075);
       this.lugar(B, 0.02, chao, 0.025);
       this.camadas();
       for (let l = 0; l < 2; l++) if (this.pende[l]) B.cede(this.mao[l], 0.07);
@@ -1174,6 +1177,7 @@ export class Pano {
   }
   private pernas(F: Folha, f: number) {
     const m = this.sentado > 0.25 ? 2 : 0;
+    this.porForaDasPernas(F, f);
     F.empurra(this.bacia, f, 1);
     for (let l = 0; l < 2; l++) {
       F.empurra(this.coxa[l], f, 1, m);
@@ -1181,6 +1185,56 @@ export class Pano {
       F.empurra(this.pe[l], f + 0.012, 1, 1);
     }
   }
+  // AS PERNAS DENTRO DA SAIA: cada prega fica do SEU lado de cada perna (a da frente na frente das duas, a do lado por fora). `empurra` tira o pano
+  // de dentro da perna pelo lado mais perto; quando ele se levanta depressa, a perna passava pela saia, e a barra andava presa entre as duas
+  // (encostado num parapeito, não: o joelho avança contra a pedra, e ali não cabe pano na frente dele)
+  private porForaDasPernas(F: Folha, f: number) {
+    if (this.onde.press < 1e8) return;
+    for (let l = 0; l < 2; l++) {
+      if (this.colo < 0.3) this.ladoDaPerna(F, this.coxa[l], f);
+      this.ladoDaPerna(F, this.canela[l], f);
+    }
+  }
+  private ladoDaPerna(F: Folha, o: Osso, f: number) {
+    const { x, N } = F;
+    const { a, b } = o;
+    const ux = b[0] - a[0];
+    const uy = b[1] - a[1];
+    const uz = b[2] - a[2];
+    const uu = ux * ux + uy * uy + uz * uz || 1e-9;
+    const { S, C } = this.rumo;
+    for (let i = 0; i < N; i++) {
+      const t = (i / N) * TAU;
+      const sx = Math.sin(t) * C + Math.cos(t) * S;
+      const sz = Math.cos(t) * C - Math.sin(t) * S;
+      const e = (sx * ux + sz * uz) / uu;
+      let dx = sx - ux * e;
+      let dy = -uy * e;
+      let dz = sz - uz * e;
+      const n = Math.hypot(dx, dy, dz);
+      if (n < 0.3) continue;
+      dx /= n;
+      dy /= n;
+      dz /= n;
+      for (let c = (N + i) * 3; c < x.length; c += N * 3) {
+        const u = ((x[c] - a[0]) * ux + (x[c + 1] - a[1]) * uy + (x[c + 2] - a[2]) * uz) / uu;
+        if (u < -0.1 || u > 1.25) continue;
+        const px = x[c] - a[0] - ux * u;
+        const py = x[c + 1] - a[1] - uy * u;
+        const pz = x[c + 2] - a[2] - uz * u;
+        const h = px * dx + py * dy + pz * dz;
+        if (h >= 0) continue;
+        const R = o.ra + (o.rb - o.ra) * lim(u, 0, 1) + f;
+        const l2 = px * px + py * py + pz * pz - h * h;
+        if (l2 >= R * R) continue;
+        const g = Math.sqrt(R * R - l2) - h;
+        x[c] += dx * g;
+        x[c + 1] += dy * g;
+        x[c + 2] += dz * g;
+      }
+    }
+  }
+  private rumo = { S: 0, C: 1 };
   // o braço dentro da manga: cada ponto dela fica do SEU lado do antebraço (o lado em que nasceu), a pelo menos um dedo dele. Só empurrar para
   // fora não bastava: espremida entre a saia e o braço, a parte de dentro da manga pulava para o outro lado dele
   private naManga(F: Folha, l: number) {

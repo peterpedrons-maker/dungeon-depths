@@ -421,6 +421,7 @@ function casaDeMaquinas(o: ArteRodas) {
     // a lanterna de quem trabalhava, num braço cravado na rocha por cima da bancada
     const lt = lanternaMalha(M.iron, kit);
     lt.position.set(X0 + 0.62, 3.04, zc + 0.3);
+    lt.children.filter((c) => (c as THREE.Mesh).isMesh && c.position.y < -0.4).forEach((c) => lt.remove(c)); // (o bico de latão, atrás do vidro, não se vê daqui: um desenho a menos)
     kit.group.add(lt);
     B.stone(0.66, 0.05, 0.05, M.iron, X0 + 0.32, 3.06, zc + 0.3);
     vara(B, M.iron, V(X0 + 0.02, 2.72, zc + 0.3), V(X0 + 0.4, 3.04, zc + 0.3), 0.035);
