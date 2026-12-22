@@ -12,7 +12,7 @@ export const rarosFila = (X0: number): Raros => [
   { som: 'cordaRange', cada: [70, 160], x: -2.62, y: 0.9, z: -2.15, r: 10 },
 ];
 // Sala 7, «Atrás das Grades» (chamaCurta.ts): a corrente que cedeu, na ponta do fundo da tarimba caída (parede da direita). `X1` = essa parede
-export const rarosGrades = (X1: number): Raros => [{ som: 'correnteRange', cada: [70, 160], x: X1 - 0.4, y: 0.9, z: -17.8, r: 13 }];
+export const rarosGrades = (X1: number): Raros => [{ som: 'correnteRange', cada: [70, 160], x: X1 - 0.4, y: 0.9, z: -13.7, r: 13 }];
 // e os trapos atados nas barras, uma vez, quando o portão começa a subir (junto do ferro dele; a descida é muda)
 export const somTrapos = (ctx: Ctx, gateZ: number) => ctx.sfx('lugar4', 'trapos', new THREE.Vector3(0, 1.4, gateZ), 0.9);
 // Sala 9, «Os Banhos Secos» (respiro2.ts): a gota no lava-pés, atrás da fonte, e a tina a secar no canto do fundo. `chao` = a altura do salão (HALL)

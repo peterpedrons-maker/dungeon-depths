@@ -332,9 +332,10 @@ export class Passou extends Vida {
   trapo(x: number, y: number, z: number, h: number, cor: Cor, nz: 1 | -1) {
     const k = 0.03 * nz;
     this.geo(new THREE.BoxGeometry(0.1, 0.075, 0.1).rotateZ(this.rnd() * 0.6 - 0.3).translate(x, y, z), vezes(cor, 0.8));
-    for (const [q, m] of [[-1, 1], [1, 0.72]] as const) {
-      const a = V(x + q * 0.015, y - 0.02, z + k * 1.6);
-      this.pano(a.clone().add(V(-0.05, 0, 0)), a.clone().add(V(0.05, 0, 0)), a.clone().add(V(-0.085 + q * 0.07, -h * m, k * 0.6)), a.clone().add(V(0.08 + q * 0.07, -h * m * 0.88, k * 0.6)), V(0, 0, nz), vezes(cor, q > 0 ? 1.05 : 0.88), { pregas: 2, fundo: 0.01, solta: 0.03, fiadas: 2 });
+    // (tiras estreitas: abertas em leque, de longe liam como uma fileira de sinos)
+    for (const [q, m] of [[-1, 1], [1, 0.68]] as const) {
+      const a = V(x + q * 0.03, y - 0.02, z + k * 1.6);
+      this.pano(a.clone().add(V(-0.03, 0, 0)), a.clone().add(V(0.03, 0, 0)), a.clone().add(V(-0.045 + q * 0.03, -h * m, k * 0.6)), a.clone().add(V(0.04 + q * 0.03, -h * m * 0.9, k * 0.6)), V(0, 0, nz), vezes(cor, q > 0 ? 1.05 : 0.82), { pregas: 2, fundo: 0.01, solta: 0.03, fiadas: 2 });
     }
   }
 

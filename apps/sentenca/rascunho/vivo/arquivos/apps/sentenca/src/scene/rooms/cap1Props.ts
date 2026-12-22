@@ -114,20 +114,21 @@ export function propsGrades(kit: Kit, o: { X0: number; X1: number; H: number; ga
   p.sandalias(X1 - 0.26, 0.105, -8.88, -Math.PI / 2, 1);
   p.solidoEm(D, -9.1, -8.66, 0, 0.18, 0.06, 0.46);
 
-  // 6 · A DE PALHA: o colchão rasgado, a palha que saiu dele, o balde ao pé. Deitada até o fim
-  const y2 = p.tarimba(D, -13.85, -11.95, 'baixa');
-  p.colchao(D, -13.75, -12.35, y2, 0.36, 0.56, vezes(PANO.palha, 0.9));
-  p.solidoEm(D, -13.75, -12.35, y2, y2 + 0.12, 0.05, 0.66, false);
-  // (a palha solta: uns molhos chatos, caindo da beirada para o chão)
-  for (const [a, d, h, q] of [[-12.2, 0.4, y2 + 0.02, 0.3], [-12.28, 0.64, y2 + 0.01, 1.2], [-12.35, 0.76, 0.02, 0.5], [-12.62, 0.74, 0.02, 2.1], [-12.1, 0.66, 0.02, 1.7]]) {
-    for (let k = 0; k < 3; k++) p.geo(new THREE.BoxGeometry(0.26 - k * 0.04, 0.02, 0.05).rotateY(q + k * 0.7).translate(X1 - d, h + k * 0.012, a), vezes(PANO.palha, 0.6 + k * 0.22));
-  }
-  p.balde(X1 - 0.28, -11.6, { r: 0.18, h: 0.3 });
+  // 6 · A QUE A CORRENTE LARGOU: um lado no chão, a manta escorrida para o canto; ninguém mais dormiu ali. (Longe da tocha: a tábua nua, à luz dela, ficava
+  // vermelha como os panos que queimam. O som raro da corrente é desta: sonsCap1.ts)
+  p.tarimba(D, -13.85, -11.95, 'caida');
+  p.esteira(X1 - 0.48, -14.42, 0.5, 0.75, 0.35, PANO.cinza);
+  p.pote(X1 - 0.26, -14.72, 0.32, { cor: BARRO.a, tomba: 1, ry: 2 });
 
-  // 7 · A QUE A CORRENTE LARGOU: um lado no chão, a manta escorrida para o canto; ninguém mais dormiu ali. (O som raro da corrente é desta: sonsCap1.ts)
-  p.tarimba(D, -17.95, -16.05, 'caida');
-  p.esteira(X1 - 0.48, -18.5, 0.5, 0.7, 0.5, PANO.cinza);
-  p.pote(X1 - 0.3, -18.75, 0.32, { cor: BARRO.a, tomba: 1, ry: 2 });
+  // 7 · A DE PALHA, embaixo da tocha do fundo: o colchão rasgado, a palha que saiu dele, o balde ao pé. Deitada até o fim
+  const y2 = p.tarimba(D, -17.95, -16.05, 'baixa');
+  p.colchao(D, -17.85, -16.5, y2, 0.36, 0.56, vezes(PANO.palha, 0.9));
+  p.solidoEm(D, -17.85, -16.5, y2, y2 + 0.12, 0.05, 0.66, false);
+  // (a palha solta: três molhos chatos e largos, um na ponta da tábua e dois no chão, embaixo dela)
+  for (const [a, d, h, q] of [[-16.3, 0.36, y2 + 0.01, 0.4], [-16.62, 0.66, 0.012, 1.1], [-16.15, 0.5, 0.012, 2.2]]) {
+    for (let k = 0; k < 4; k++) p.geo(new THREE.BoxGeometry(0.4 - k * 0.05, 0.022, 0.09).rotateY(q + k * 0.55).translate(X1 - d, h + k * 0.014, a), vezes(PANO.palha, 0.55 + k * 0.15));
+  }
+  p.balde(X1 - 0.28, -18.35, { r: 0.18, h: 0.3 });
 
   // 8 · O TETO: uma viga de pedra sobre cada coluna (elas seguravam um teto liso). Alta, na altura do ábaco: não desce no caminho do dado
   for (const z of o.colunas) {
@@ -136,10 +137,11 @@ export function propsGrades(kit: Kit, o: { X0: number; X1: number; H: number; ga
   }
   p.acaba();
 
-  // 9 · OS TRAPOS atados nas barras: na altura das mãos, uns de cada lado, nenhum em fila nem do mesmo tamanho. Vão no grupo do portão e sobem com ele
+  // 9 · OS TRAPOS atados nas barras: na altura das mãos, em três magotes onde a gente parava (nenhum em fila nem do mesmo tamanho), dois deles do lado de
+  // lá. Vão no grupo do portão e sobem com ele
   const t = new Passou(kit, 7722);
   const barra = (k: number) => X0 + 0.15 + k * 0.28; // (as barras da grade: chamaCurta.ts)
-  for (const [k, y, h, cor, nz] of [[11, 1.33, 0.4, PANO.cru, 1], [13, 1.06, 0.3, PANO.azul, 1], [14, 1.52, 0.46, PANO.cinza, 1], [19, 1.22, 0.34, PANO.terra, 1], [21, 1.55, 0.38, PANO.cru, 1], [24, 0.98, 0.28, PANO.verde, 1], [16, 1.18, 0.36, PANO.cinza, -1], [26, 1.42, 0.42, PANO.azul, -1]] as const) t.trapo(barra(k), y, gateZ, h, cor, nz);
+  for (const [k, y, h, cor, nz] of [[11, 1.26, 0.5, PANO.cru, 1], [12, 1.02, 0.34, PANO.azul, 1], [14, 1.62, 0.62, PANO.cinza, 1], [13, 1.2, 0.42, PANO.terra, -1], [22, 1.56, 0.56, PANO.cru, 1], [23, 1.14, 0.38, PANO.verde, 1], [25, 1.24, 0.5, PANO.azul, -1], [31, 1.08, 0.46, PANO.terra, 1]] as const) t.trapo(barra(k), y, gateZ, h, cor, nz);
   const trapos = t.fim();
   trapos.name = 'props';
   o.portao.add(trapos);
