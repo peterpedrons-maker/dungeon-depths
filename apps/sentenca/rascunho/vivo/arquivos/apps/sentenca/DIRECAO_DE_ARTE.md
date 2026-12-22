@@ -405,7 +405,7 @@ eco, figura ou objeto do cenário tem dois quadrados acesos lado a lado.
     capuz e a chave continuam ossos com mola (`scribeCloth.ts`).
   - **Regras para quem mexer:** o passo do pano é fixo (1/240 s), com interpolação: 30, 60 e 144 quadros dão a mesma roupa; toda decisão «de que
     lado fica este ponto» é em RAMPA, nunca em corte (o corte vira tremor parado: foi assim que a manga e a mão esquerda tremiam); a capa passa
-    por CIMA do braço, e um ponto que escorregou para baixo dele volta para o lado dele. A prova é `node tools/verify_escrivao_pano.mjs`, que passa
+    por CIMA do braço, e um ponto que escorregou para baixo dele volta para o lado dele. A prova é `node tools/verify_escrivao_pano.mjs --tudo`, que passa
     por todos os movimentos das cenas a 30, 60 e 144 e conta, na imagem, onde uma peça de dentro aparece na frente da de fora (limite: 5 em 10
     mil pontos; dentro da pedra, zero).
 

@@ -5,7 +5,10 @@
 //   · o pano através do chão, do banco, das pernas (que não são desenhadas, mas existem por baixo), do dado na mão e da chave no colo;
 //   · quanto o pano estica, quanto ele ferve com ele parado, e se a barra anda igual nas três taxas.
 // Conta as ARESTAS de uma peça que furam os triângulos da outra, e o quanto passam do outro lado. Conta como falha o que passa de `VISIVEL` (3 mm: menos de meio pixel de perto).
-// Uso: node tools/verify_escrivao_pano.mjs [--cena=virar] [--fps=60] [--detalhe]
+// E falha também se o pano TREME com ele parado (mais de 60 mm/s em algum ponto: o olho pega).
+// Uso: node tools/verify_escrivao_pano.mjs [--tudo] [--cena=virar] [--fps=30,60] [--detalhe]
+//   sem nada: todas as cenas a 60 quadros (é o que o `npm run verificar` roda); --tudo: a 30, 60 e 144, e compara as três (uns 5 minutos;
+//   rode ao mexer no pano, no corpo ou nas poses).
 import { rolldown } from 'rolldown';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -264,7 +267,7 @@ export async function mede(m, { raiz, cenas = Object.keys(CENAS), fps = [30, 60,
   return R;
 }
 export function tabela(R, detalhe = 6) {
-  const T = { errados: 0, pontos: 0, fundo: 0, onde: '', cruza: 0, cruzaFundo: 0, pedra: 0 }; const linhas = [];
+  const T = { errados: 0, pontos: 0, fundo: 0, onde: '', cruza: 0, cruzaFundo: 0, pedra: 0, ferve: 0 }; const linhas = [];
   for (const [c, F] of Object.entries(R)) {
     const e = {}; let est = [0, 0, 0], dif = 0, ferv = 0, pt = 0, cr = 0, cf = 0, pd = 0, pf = 0; const par = {};
     for (const [f, r] of Object.entries(F)) {
@@ -274,7 +277,7 @@ export function tabela(R, detalhe = 6) {
       for (const b of [r.chao, r.banco, r.dado]) { pd += b[0]; pf = Math.max(pf, b[1]); }
     }
     const l = Object.entries(e).sort((a, b) => b[1][0] - a[1][0]); const tot = l.reduce((s, [, v]) => s + v[0], 0), mx = Math.max(0, ...l.map(([, v]) => v[1]));
-    T.errados += tot; T.pontos += pt; T.cruza += cr; T.cruzaFundo = Math.max(T.cruzaFundo, cf); T.pedra += pd; if (mx > T.fundo) (T.fundo = mx), (T.onde = `${c}: ${l.sort((a, b) => b[1][1] - a[1][1])[0][0]}`);
+    T.ferve = Math.max(T.ferve, ferv); T.errados += tot; T.pontos += pt; T.cruza += cr; T.cruzaFundo = Math.max(T.cruzaFundo, cf); T.pedra += pd; if (mx > T.fundo) (T.fundo = mx), (T.onde = `${c}: ${l.sort((a, b) => b[1][1] - a[1][1])[0][0]}`);
     linhas.push(`${c.padEnd(19)} na tela: ${((tot / pt) * 1e4).toFixed(1).padStart(6)} em 10 mil pontos (${tot}), até ${(mx * 1000).toFixed(0).padStart(3)} mm · malha: ${String(cr).padStart(6)} fios cruzados, até ${(cf * 1000).toFixed(0)} mm · chão/banco/dado ${pd} (${(pf * 1000).toFixed(0)} mm) · estica ${est[0]}/${est[1]}% · 30/144 × 60: ${(dif * 1000).toFixed(0)} mm${c === 'parado' ? ` · fervura ${(ferv * 1000).toFixed(1)} mm/s` : ''}` + l.sort((a, b) => b[1][0] - a[1][0]).slice(0, detalhe).map(([k, v]) => `\n      ${k.padEnd(38)} ${String(v[0]).padStart(5)}  ${(v[1] * 1000).toFixed(0)} mm (t ${v[2]} s, ${v[3]} fps)`).join('') + (detalhe > 6 ? Object.entries(par).sort((a, b) => b[1][0] - a[1][0]).slice(0, 12).map(([k, v]) => `\n          ${k.padEnd(26)} ${String(v[0]).padStart(5)}  ${(v[1] * 1000).toFixed(0)} mm (t ${v[2]} s)`).join('') : ''));
   }
   return { ...T, texto: linhas.join('\n') };
@@ -285,10 +288,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const arg = (n) => process.argv.find((a) => a.startsWith(`--${n}=`))?.split('=')[1];
   const m = await carrega(AQUI);
   const rp = await repouso(m); for (const [k, v] of Object.entries(rp.cruza)) console.log('na pose de ligação:', k, v[0], (v[1] * 1000).toFixed(1), 'mm, y', v[2].toFixed(2));
-  const R = await mede(m, { cenas: arg('cena')?.split(',') ?? Object.keys(CENAS), fps: arg('fps')?.split(',').map(Number) ?? [30, 60, 144] });
+  const R = await mede(m, { cenas: arg('cena')?.split(',') ?? Object.keys(CENAS), fps: arg('fps')?.split(',').map(Number) ?? (process.argv.includes('--tudo') ? [30, 60, 144] : [60]) });
   const r = tabela(R, process.argv.includes('--detalhe') ? 20 : 4); console.log(r.texto); console.log(resumo(r));
   const LIMITE = 5; // (em 10 mil pontos da tela)
-  const ruim = (r.errados / r.pontos) * 1e4 > LIMITE || r.pedra > 0;
+  const ruim = (r.errados / r.pontos) * 1e4 > LIMITE || r.pedra > 0 || r.ferve > 0.06;
   console.log(ruim ? 'FALHOU' : 'ok');
   process.exit(ruim ? 1 : 0);
 }

@@ -305,10 +305,10 @@ três consertos (em desenvolvimento, `globalThis.__miraAntiga = true` volta a el
 | s6 Por Cima das Casas | 41 / 48 | **45 / 48** | nenhum defeito: 2 na tábua vizinha (de lado e de longe, as duas ficam a uns 5 graus); 1 na plaquinha do rótulo, que está na frente e quica |
 | s1 Pedra Solta | 40 / 46 | **44 / 46** | nenhum defeito: 1 em que outra pedra estava na frente; 1 quique certo (o jogador em cima do lugar: é a regra) |
 | s4 A Nave | 35 / 42 | **42 / 43** | Q1 rente a uma quina, a 6,6 m (raro: ali a mira quase nunca gruda) |
-| s2 A Obra Parada | 25 / 28 | **27 / 28** | 1 em que outra pedra estava na frente |
+| s2 A Obra Parada | 25 / 28 | **27 / 28** | nenhum defeito: 1 em que outra pedra estava na frente |
 | s14 Verde (sem `chega`: no chão tudo se alcança) | 32 / 40 | **33 / 40** | 7 no lugar vizinho: as casas são rasas no chão, a 1,1 m uma da outra; de 5 a 7 m, a fila de trás fica a uns 3 graus da da frente, menos que o erro da mão. Não é defeito da mira: de mais perto (até uns 4,5 m) acerta |
 
-**Rejogadas do começo ao fim depois destes consertos** (um erro de propósito, a recusa, a solução; 2,5 graus de erro): s15, 12 arremessos, 0 erros;
+**Rejogadas do começo ao fim depois destes consertos** (a solução, com 2,5 graus de erro; na s15 também o erro de propósito e a recusa): s15, 12 arremessos, 0 erros;
 s16, 12, 0 erros; s17, 14 arremessos e toques, 0 erros. Na s17 o raio foi de 6 para 7 m: de frente para a porta, um braseiro fica a 6,1 m e o tiro
 saía sem ajuda.
 
