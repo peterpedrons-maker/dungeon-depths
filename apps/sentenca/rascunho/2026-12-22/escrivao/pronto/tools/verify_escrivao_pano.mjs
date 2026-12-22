@@ -8,7 +8,7 @@
 // E falha também se uma perna sai de dentro da saia (de pé), ou se o pano TREME com ele parado (mais de 60 mm/s em algum ponto: o olho pega).
 // O TREMOR (`tremor`, mais abaixo) é medido à parte, em cada pose parada; `--tremor` roda só ele, `--pose=sentado` uma só.
 // Uso: node tools/verify_escrivao_pano.mjs [--tudo] [--cena=virar] [--fps=30,60] [--detalhe]
-//   sem nada: todas as cenas a 60 quadros (é o que o `npm run verificar` roda); --tudo: a 30, 60 e 144, e compara as três (uns 5 minutos;
+//   sem nada: todas as cenas a 60 quadros (é o que o `npm run verificar` roda; do tremor na imagem, só duas poses); --tudo: a 30, 60 e 144, e compara as três (uns 5 minutos;
 //   rode ao mexer no pano, no corpo ou nas poses).
 import { rolldown } from 'rolldown';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -289,7 +289,7 @@ export const PARADAS = {
   // (`antes`: três segundos noutra pose, e mais quatro para o pano assentar)
   'endireitou-se da mesa': { lean: 0, press: 0.2, antes: { lean: 1, rest: 1, press: 0.2, ledgeY: 0.75, write: 1, writeAt: [-0.08, 0.86, 0.62], headPitch: 0.25 } }, 'levantou do banco': { antes: SENTADO },
 };
-export async function tremor(m, { fps = [30, 60, 144], poses = Object.keys(PARADAS), dura = 3 } = {}) {
+export async function tremor(m, { fps = [30, 60, 144], poses = Object.keys(PARADAS), dura = 3, imagem = poses } = {}) {
   const R = [];
   for (const nome of poses) for (const f of fps) {
     const P0 = PARADAS[nome]; const sc = m.makeScribeRig(); if (!(await sc.ready)) throw new Error('o modelo não carregou'); sc.group.scale.setScalar(ESC);
@@ -302,15 +302,15 @@ export async function tremor(m, { fps = [30, 60, 144], poses = Object.keys(PARAD
       sc.group.updateMatrixWorld(true); mesh.skeleton.update(); const x = X[na % 3]; for (let k = 0; k < N; k++) { mesh.getVertexPosition(k, V).applyMatrix4(mesh.matrixWorld); x[k * 3] = V.x; x[k * 3 + 1] = V.y; x[k * 3 + 2] = V.z; }
       if (!PT) { geo.userData.x0 = Array.from({ length: N }, (_, k) => x[k * 3]); geo.userData.z0 = Array.from({ length: N }, (_, k) => x[k * 3 + 2] - S.z); PT = pecas(geo, mesh.skeleton.bones.map((b) => b.name)); for (const [k, tr] of Object.entries(PT)) for (const q of tr) for (const v of q) nomeDe.set(v, k); }
       // (a imagem só a 60: a conta é por quadro)
-      if (f === 60) TREME.forEach((cam, c) => olha(PT, x, S.x, S.pose.sit > 0.3 ? S.y : 0, S.z, ESC, cam, geo.attributes._camada?.array, 1, () => {}, Q[na % 3][c]));
+      const ve = f === 60 && imagem.includes(nome); if (ve) TREME.forEach((cam, c) => olha(PT, x, S.x, S.pose.sit > 0.3 ? S.y : 0, S.z, ESC, cam, geo.attributes._camada?.array, 1, () => {}, Q[na % 3][c]));
       if (++na < 3) continue; const a = X[na % 3], b = X[(na + 1) % 3];
       for (let k = 0; k < N * 3; k += 3) { const ux = b[k] - a[k], uy = b[k + 1] - a[k + 1], uz = b[k + 2] - a[k + 2], vx = x[k] - b[k], vy = x[k + 1] - b[k + 1], vz = x[k + 2] - b[k + 2]; anda[k / 3] += Math.hypot(vx, vy, vz); if (ux * vx + uy * vy + uz * vz < 0) ida[k / 3] += Math.min(Math.hypot(ux, uy, uz), Math.hypot(vx, vy, vz)); }
-      if (f === 60) TREME.forEach((_, c) => { const q = Q[na % 3][c], w = Q[(na + 1) % 3][c], z = Q[(na + 2) % 3][c], s = troca[c]; for (let p = 0; p < W * H; p++) if (q[p] === z[p] && q[p] !== w[p]) s[p]++; });
+      if (ve) TREME.forEach((_, c) => { const q = Q[na % 3][c], w = Q[(na + 1) % 3][c], z = Q[(na + 2) % 3][c], s = troca[c]; for (let p = 0; p < W * H; p++) if (q[p] === z[p] && q[p] !== w[p]) s[p]++; });
     }
     let pior = 0, longe = 0; for (let k = 1; k < N; k++) { if (ida[k] > ida[pior]) pior = k; if (anda[k] > anda[longe]) longe = k; }
     // (o que a MÃO dele faz, escrevendo, a manga acompanha: isso não é tremor)
     let mI = 0, mA = 0; for (const [k, tr] of Object.entries(PT)) if (/^mao/.test(k)) for (const q of tr) for (const v of q) { mI = Math.max(mI, ida[v]); mA = Math.max(mA, anda[v]); }
-    R.push({ nome, f, maoI: (mI / dura) * 1000, maoA: (mA / dura) * 1000, mms: ida.some(Number.isNaN) ? NaN : (ida[pior] / dura) * 1000, onde: nomeDe.get(pior) ?? '', passeio: (anda[longe] / dura) * 1000, passeia: nomeDe.get(longe) ?? '', pontos: ida.reduce((q, v) => q + (v / dura > TREMOR_MM / 1000 ? 1 : 0), 0), tela: Math.max(...troca.map((s) => s.reduce((q, v) => q + (v >= 5 * dura ? 1 : 0), 0))) });
+    R.push({ nome, f, maoI: (mI / dura) * 1000, maoA: (mA / dura) * 1000, mms: ida.some(Number.isNaN) ? NaN : (ida[pior] / dura) * 1000, onde: nomeDe.get(pior) ?? '', passeio: (anda[longe] / dura) * 1000, passeia: nomeDe.get(longe) ?? '', pontos: ida.reduce((q, v) => q + (v / dura > TREMOR_MM / 1000 ? 1 : 0), 0), tela: f !== 60 || !imagem.includes(nome) ? -1 : Math.max(...troca.map((s) => s.reduce((q, v) => q + (v >= 5 * dura ? 1 : 0), 0))) });
   }
   return R;
 }
@@ -347,7 +347,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const r = tabela(R, process.argv.includes('--detalhe') ? 20 : 4); console.log(r.texto); console.log(resumo(r));
   const LIMITE = 5; // (em 10 mil pontos da tela)
   let treme = false;
-  if (!arg('cena')) for (const q of await tremor(m, { fps: arg('fps')?.split(',').map(Number) ?? (process.argv.includes('--tudo') ? [30, 60, 144] : [60]), poses: arg('pose')?.split(';') })) { const mau = treme1(q); treme ||= mau; console.log(`tremor ${q.nome.padEnd(25)} ${String(q.f).padStart(3)} fps: ${q.mms.toFixed(1).padStart(7)} mm/s no pior ponto (${q.onde}), anda ${q.passeio.toFixed(0).padStart(4)} (${q.passeia}), a mão ${q.maoI.toFixed(1)} e ${q.maoA.toFixed(0)}; ${String(q.pontos).padStart(3)} pontos acima de ${TREMOR_MM}${q.f === 60 ? `; ${q.tela} pontos da tela trocando` : ''}${mau ? '  <- TREME' : ''}`); }
+  if (!arg('cena')) for (const q of await tremor(m, { fps: arg('fps')?.split(',').map(Number) ?? (process.argv.includes('--tudo') ? [30, 60, 144] : [60]), poses: arg('pose')?.split(';'), imagem: process.argv.some((a) => /^--(tudo|tremor|pose)/.test(a)) ? undefined : ['sentado, mão estendida', 'debruçado na mesa'] })) { const mau = treme1(q); treme ||= mau; console.log(`tremor ${q.nome.padEnd(25)} ${String(q.f).padStart(3)} fps: ${q.mms.toFixed(1).padStart(7)} mm/s no pior ponto (${q.onde}), anda ${q.passeio.toFixed(0).padStart(4)} (${q.passeia}), a mão ${q.maoI.toFixed(1)} e ${q.maoA.toFixed(0)}; ${String(q.pontos).padStart(3)} pontos acima de ${TREMOR_MM}${q.f === 60 && q.tela >= 0 ? `; ${q.tela} pontos da tela trocando` : ''}${mau ? '  <- TREME' : ''}`); }
   const ruim = treme || (r.errados / (r.pontos || 1)) * 1e4 > LIMITE || r.pedra > 0 || r.ferve > 0.06 || r.perna > 0;
   console.log(ruim ? 'FALHOU' : 'ok');
   process.exit(ruim ? 1 : 0);
