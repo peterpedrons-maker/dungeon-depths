@@ -29,7 +29,7 @@ let madeira: { wood: THREE.MeshLambertMaterial; woodV: THREE.MeshLambertMaterial
 const madeiras = () => {
   if (madeira) return madeira;
   const wood = lambert(coisa('obrafalse', () => pintaObra(false), 2.4, true));
-  wood.color.setRGB(1.62, 1.82, 2.05);
+  wood.color.setRGB(1.34, 1.74, 2.05); // (mais vermelho que isto, a tábua embaixo da tocha ficava da cor dos panos que queimam)
   return (madeira = { wood, woodV: wood });
 };
 
