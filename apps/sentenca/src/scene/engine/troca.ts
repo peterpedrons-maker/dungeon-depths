@@ -17,7 +17,7 @@
 //     face ou arremessando outra face. Uma marca por vez no mundo. Não é salva. A casa marcada que deixa de ser casa (`ativa()` falsa) a perde.
 //  6. NO ESCURO da Casa (a recusa, o escuro pedido) nenhum toque acontece: o dado é um dado comum.
 // O desenho (o ✕ em dois tons do verde-cobre do capítulo, a troca que se desfaz e se refaz, o quique) é um esboço legível: o fino é do
-// cenógrafo; os sons (`sfx.troca`) são provisórios, do sonoplasta.
+// cenógrafo; os sons são de `sfx.troca` (o gesto, sempre o mesmo) e do que a sala diz que chegou (`som` do `trocar`; docs/cap4/som.md).
 import * as THREE from 'three';
 import { fxClock } from '../fx';
 import { regraToque, type CasaRegra, type ToqueR } from '../trocaRegra';
@@ -50,7 +50,8 @@ export interface TrocaInit {
   readonly darkQ: unknown;
   readonly recall: () => void;
   readonly flashFace: (n: number) => void;
-  readonly sfx: { troca?(ev: 'marca' | 'desfaz' | 'troca' | 'quica'): void };
+  readonly sfx: { troca?(ev: 'marca' | 'desfaz' | 'troca' | 'quica', pa?: number, pb?: number): void; play?(name: 'cap4', v?: number, key?: string, pan?: number): void };
+  readonly panOf: (wx: number, wz: number) => number;
   readonly nearSurfaces: () => THREE.Object3D[]; // (o ✕ só aparece se a face da casa está à vista: o raio do olho até ela)
 }
 
@@ -191,6 +192,15 @@ function retrato(ri: number): Record<string, CasaRegra> {
   return out;
 }
 
+// de que lado do jogador está a casa (o som dela)
+const ladoV = new THREE.Vector3();
+function lado(ri: number, id: string) {
+  const c = cx && casasDe(ri).find((x) => x.id === id);
+  if (!cx || !c) return 0;
+  cx.toW(ri, ladoV.copy(c.ponto));
+  return cx.panOf(ladoV.x, ladoV.z);
+}
+
 // O TOQUE na casa `id` da sala `ri` (o voo, o posicionar; os testes, `__mdd.trocaToque`). Devolve o que aconteceu
 export function trocaToque(ri: number, id: string): ToqueR {
   if (!cx) return 'quica';
@@ -200,7 +210,7 @@ export function trocaToque(ri: number, id: string): ToqueR {
   const res = regraToque(marca ? marca.id : null, id, retrato(ri));
   if (res.r === 'marca') {
     marca = { room: ri, id };
-    cx.sfx.troca?.('marca');
+    cx.sfx.troca?.('marca', lado(ri, id));
   } else if (res.r === 'desmarca') {
     limpa(true);
   } else if (res.r === 'troca') {
@@ -213,7 +223,10 @@ export function trocaToque(ri: number, id: string): ToqueR {
     conta.set(ri, c);
     feitas++;
     cx.flashFace(TROCA_FACE); // (o glifo EM VEZ DE do dado da mão acende: o ensino do glifo, como o DE NOVO quando o eco nasce)
-    cx.sfx.troca?.('troca');
+    const [pa, pb] = [lado(ri, res.a!), lado(ri, res.b!)];
+    cx.sfx.troca?.('troca', pa, pb);
+    if (vis?.som?.[0]) cx.sfx.play?.('cap4', 1, vis.som[0], pa);
+    if (vis?.som?.[1]) cx.sfx.play?.('cap4', 1, vis.som[1], pb);
     const casas = casasDe(ri);
     for (const id2 of [res.a!, res.b!]) {
       const cs = casas.find((x) => x.id === id2);
@@ -227,7 +240,7 @@ export function trocaToque(ri: number, id: string): ToqueR {
       else surgem.push({ o, s, t0: fxClock.value });
       o.scale.copy(s).multiplyScalar(0.05);
     }
-  } else cx.sfx.troca?.('quica');
+  } else cx.sfx.troca?.('quica', lado(ri, id));
   return res.r;
 }
 

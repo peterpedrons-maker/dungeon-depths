@@ -7,7 +7,7 @@ import { QUARTO } from './constants';
 import { lightEnv, type Emitter } from '../kit';
 import { MOTH_EACH, MOTH_SLOTS, mothSwarm } from '../fx';
 import { configStore } from '../../story/config';
-import type { Sfx } from '../audio';
+import type { AmbientState, Sfx } from '../audio';
 import type { Place } from '../place';
 import type { Room } from '../types';
 
@@ -61,6 +61,37 @@ export function createAmbience(cx: AmbienceCtx) {
     }
     return roomSize[i];
   };
+  // o que soa de vez em quando na sala do jogador (`Ambience.raros`), só num momento calmo; ao entrar numa sala, a contagem começa de novo
+  let raroSala = -1;
+  const raroEm: number[] = [];
+  const raros = (i: number, calm: boolean, lx: number, lf: number, lz: number) => {
+    const rs = rooms[i].ambience?.raros;
+    if (!rs) {
+      raroSala = -1;
+      return;
+    }
+    const ms = performance.now();
+    if (raroSala !== i) {
+      raroSala = i;
+      rs.forEach((q, n) => (raroEm[n] = ms + (0.3 + 0.7 * Math.random()) * q.cada[0] * 1000));
+    }
+    rs.forEach((q, n) => {
+      if (ms < raroEm[n]) return;
+      if (!calm) {
+        raroEm[n] = ms + 3000 + Math.random() * 4000;
+        return;
+      }
+      raroEm[n] = ms + (q.cada[0] + Math.random() * (q.cada[1] - q.cada[0])) * 1000;
+      let v = q.v ?? 1;
+      let pan = Math.random() * 1.6 - 0.8;
+      if (q.x !== undefined && q.z !== undefined) {
+        v *= Math.pow(Math.max(0, 1 - Math.hypot(q.x - lx, (q.y ?? lf + EYE) - (lf + EYE), q.z - lz) / (q.r ?? 14)), 1.2);
+        const [wx, wz] = places[i].xz(q.x, q.z);
+        pan = panOf(wx, wz);
+      }
+      if (v > 0.03) sfx.play('lugar4', v, q.som, pan);
+    });
+  };
   const ambientSound = (paused: boolean) => {
     const i = cx.curRoom;
     const r = rooms[i];
@@ -84,8 +115,22 @@ export function createAmbience(cx: AmbienceCtx) {
       }
     }
     const calm = cx.mode === 'play' && !paused && !busy() && !cx.cineCam && cx.darkK === 0 && !dialogueStore.get() && !chatterStore.get();
+    // (docs/cap4/som.md) o que soa o tempo todo em volta (águas, cristal): por tipo, o mais forte aqui, o lado e o brilho dele (longe = abafado)
+    let fontes: AmbientState['fontes'];
+    for (const f of a?.fontes ?? []) {
+      const dist = Math.hypot(f.x - lx, f.y - (lf + EYE), f.z - lz);
+      const near = Math.max(0, 1 - dist / f.r);
+      const v = (f.v ?? 1) * Math.pow(near, 1.4);
+      if (v < 0.01) continue;
+      fontes ??= {};
+      const old = fontes[f.som];
+      if (old && old.v >= v) continue;
+      const [fx, fz] = pl.xz(f.x, f.z);
+      fontes[f.som] = { v, pan: panOf(fx, fz), lp: f.lp ?? 900 + 6600 * near * near };
+    }
     // (o QUARTO vem do capítulo da sala, `Room.chapter`; `?quarto=2` põe o do capítulo 2 em qualquer sala, para ouvir; docs/cap2/som.md)
-    sfx.ambient({ wind, size: Math.max(0, Math.min(1, sizeOf(i, lx, lz, lf))), drip, dripPan, calm, paused, dark: cx.darkK, quiet: !!a?.quiet, chapter: QUARTO || r.chapter || 1, quarto: QUARTO ? undefined : a?.quarto });
+    sfx.ambient({ wind, size: Math.max(0, Math.min(1, sizeOf(i, lx, lz, lf))), drip, dripPan, calm, paused, dark: cx.darkK, quiet: !!a?.quiet, chapter: QUARTO || r.chapter || 1, quarto: QUARTO ? undefined : a?.quarto, fontes });
+    raros(i, calm, lx, lf, lz);
   };
   // (o resolvido: ver solvedWas lá em cima) uma sala que acabou de ficar resolvida, perto de um som dela, toca a recompensa; as outras
   // mudanças (carregar um jogo salvo, `skip`) não fazem som nenhum

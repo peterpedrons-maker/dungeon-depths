@@ -22,6 +22,13 @@ export interface Ambience {
   quarto?: Partial<import('./ambience').ChapterRoom>;
   // área livre / respiro: menos música (frases de uma volta só e silêncios mais longos), para o lugar falar sozinho (DESIGN.md §79)
   quiet?: boolean;
+  // (docs/cap4/som.md) O QUE SOA O TEMPO TODO num ponto da sala: 'queda' (a cachoeira), 'canal' (água correndo), 'rio' (um rio do outro lado da
+  // pedra, só o grave) e 'brilho' (os cristais). `v` = o volume em cima dele (1 = o do tipo), que cai até `r` metros; `lp` = abafado por alguma
+  // coisa no meio (Hz). Vários do mesmo tipo: vale o mais forte. Um laço por tipo, dividido por todas as salas
+  fontes?: { som: 'queda' | 'canal' | 'rio' | 'brilho'; x: number; y: number; z: number; r: number; v?: number; lp?: number }[];
+  // e O QUE SOA DE VEZ EM QUANDO, só num momento calmo (sem conversa, cena nem escuro): a chave de `lugar4` (audioCap4.ts), de quanto em quanto tempo
+  // (s), de onde (sem `x`/`z`: de um lado qualquer) e até onde se ouve
+  raros?: { som: string; cada: [number, number]; x?: number; y?: number; z?: number; r?: number; v?: number }[];
 }
 
 export type DieState = 'hand' | 'flying' | 'rest' | 'returning' | 'placing';
@@ -122,7 +129,7 @@ export interface Ctx {
   // 'altarCrack' / 'altarPush' = a pedra do altar do Tribunal racha / é empurrada (DESIGN.md §77)
   // `at` (opcional, local da sala) = de onde vem o som: ele sai do lado dele (os sinos de «Domingo», a ponte, a laje; §200)
   // `vol` (opcional, 1 = o de sempre) = o volume: a sala o dá pela distância nos sons pequenos de ambiente (as gotas, a ronda de «Cinzas»; §212)
-  sfx(name: 'ignite' | 'spread' | 'plate' | 'gem' | 'door' | 'doorClose' | 'piece' | 'error' | 'burnout' | 'rise' | 'altarCrack' | 'altarPush' | 'secret' | 'bridgeRise' | 'bridgeLock' | 'bridgeHold' | 'bridgeBreak' | 'plateDown' | 'plateUp' | 'chainRun' | 'weightDown' | 'weightUp' | 'liftStart' | 'liftStop' | 'heavyDrag' | 'scaleSettle' | 'houseSettle' | 'plateRise' | 'gateSill' | 'panMove' | 'panStop' | 'stoneFall' | 'ropeSnap' | 'latchShut' | 'latchOpen' | 'troughTip' | 'troughStop' | 'stoneSlide' | 'sino' | 'drawbridge' | 'slab' | 'giz' | 'altarGlow' | 'casaRisco' | 'memoria' | 'gota' | 'ecoFala' | 'vento' | 'escrivao' | 'maquina' | 'cisterna' | 'tribunal', key?: string, at?: THREE.Vector3, vol?: number): void;
+  sfx(name: 'ignite' | 'spread' | 'plate' | 'gem' | 'door' | 'doorClose' | 'piece' | 'error' | 'burnout' | 'rise' | 'altarCrack' | 'altarPush' | 'secret' | 'bridgeRise' | 'bridgeLock' | 'bridgeHold' | 'bridgeBreak' | 'plateDown' | 'plateUp' | 'chainRun' | 'weightDown' | 'weightUp' | 'liftStart' | 'liftStop' | 'heavyDrag' | 'scaleSettle' | 'houseSettle' | 'plateRise' | 'gateSill' | 'panMove' | 'panStop' | 'stoneFall' | 'ropeSnap' | 'latchShut' | 'latchOpen' | 'troughTip' | 'troughStop' | 'stoneSlide' | 'sino' | 'drawbridge' | 'slab' | 'giz' | 'altarGlow' | 'casaRisco' | 'memoria' | 'gota' | 'ecoFala' | 'vento' | 'escrivao' | 'maquina' | 'cisterna' | 'tribunal' | 'cap4' | 'lugar4', key?: string, at?: THREE.Vector3, vol?: number): void;
   // (DESIGN.md §180) a corrente de uma RODA correndo (pesoRoda.ts): chamar a cada quadro em que ela anda, com a velocidade (0..1); parar de chamar
   // ao parar. Várias rodas no mesmo quadro: vale a mais depressa (é um laço só)
   chain?(level: number): void;
@@ -296,7 +303,9 @@ export interface Room {
   // comum (as salas dos capítulos 1 a 3)
   troca?: boolean;
   casas?(): Casa[];
-  trocar?(a: string, b: string): { a?: THREE.Object3D[]; b?: THREE.Object3D[] } | void;
+  // (docs/cap4/som.md) `som` = o peso do que chegou em cada casa, a e b (audioCap4.ts, `pousa`: 'pedra', 'gancho', 'madeira'...); null = nada (um lugar
+  // vazio, uma palavra: o som do gesto já basta)
+  trocar?(a: string, b: string): { a?: THREE.Object3D[]; b?: THREE.Object3D[]; som?: [string | null, string | null] } | void;
   segurada?(id: string): boolean;
   // (DESIGN.md §219) a sala do TUTORIAL GUIADO do Eco (a Vertigem): até o 1º eco do jogador (o marco `ecoTut`), o motor mostra o passo de agora
   // (pôr o dado de Peso numa placa, girar até o DE NOVO, recolher), lendo o estado real do dado e o `holdsDie()` da sala

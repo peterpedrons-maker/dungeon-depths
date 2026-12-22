@@ -4,6 +4,7 @@
 // e uma para o jogo, que toca em FRASES com silêncios entre elas (DESIGN.md §79). Créditos em public/audio/CREDITS.txt.
 // O navegador só libera áudio depois de um toque/tecla: unlock() cria tudo nesse momento.
 import { chapterRoom, type ChapterRoom } from './ambience';
+import { C4_AT, C4_FILES, cap4, lugar4, type Mesa } from './audioCap4';
 import { phrase2, type Note2 } from './music2';
 import { phrase3, PROG3 } from './music3';
 import { phrase4, PROG4 } from './music4';
@@ -220,6 +221,8 @@ export interface AmbientState {
 // o que pode soar o tempo todo num ponto da sala: a cachoeira, a água do canal, o rio do outro lado da pedra (só o grave) e o brilho dos cristais
 export type FonteSom = 'queda' | 'canal' | 'rio' | 'brilho';
 const FONTES: FonteSom[] = ['queda', 'canal', 'rio', 'brilho'];
+// o volume de cada um com o jogador em cima dele (medido contra a música do capítulo e o passo; docs/cap4/som.md)
+const FONTE_VOL: Record<FonteSom, number> = { queda: 0.3, canal: 0.17, rio: 0.3, brilho: 0.1 };
 
 // (a lembrança, `memory`: o atraso, o trecho, o passa-alta e o passa-baixa, e quanto vai para o eco dos efeitos)
 type MemOpts = { delay?: number; off?: number; dur?: number; hp?: number; lp?: number; echo?: number };
@@ -694,7 +697,7 @@ export class Sfx {
   private loaded = 0;
   // quantos ARQUIVOS já estão prontos (para a barra da tela de carregamento); os instrumentos só se sabem depois de ler o índice
   private filesDone = 0;
-  private filesTotal = SFX_FILES.length + 81;
+  private filesTotal = SFX_FILES.length + C4_FILES.length + 81;
   private loadP: Promise<void> | null = null;
   get state() {
     return this.ac ? this.ac.state : 'sem-contexto';
@@ -941,14 +944,25 @@ export class Sfx {
   private async loadAll() {
     const base = `${import.meta.env.BASE_URL}audio/`;
     // efeitos primeiro (são pequenos), depois os instrumentos da música
-    await Promise.all(
-      SFX_FILES.map(async (n) => {
+    await Promise.all([
+      ...SFX_FILES.map(async (n) => {
         const b = await this.decode(`${base}sfx/${n}.mp3?v=${AUDIO_VERSION}`);
         if (b) this.buf.set(n, b);
         this.loaded++;
         this.filesDone++;
       }),
-    );
+      // (os do capítulo 4: só os bytes; decodificam quando o jogador chega à metade de baixo do mundo, `c4Tick`)
+      ...C4_FILES.map(async (n) => {
+        try {
+          const q = await fetch(`${base}sfx/${n}.mp3?v=${AUDIO_VERSION}`);
+          if (q.ok) this.c4Raw.set(n, await q.arrayBuffer());
+        } catch {
+          /* sem esta gravação */
+        }
+        this.filesDone++;
+      }),
+    ]);
+    if (!this.real) await this.c4Decode();
     // (o toque do Eco de trás para frente, para o eco do dado nascendo: invertido aqui, uma vez, sem decodificar nada de novo)
     const fe = this.buf.get('face_echo');
     if (fe) {
@@ -959,7 +973,7 @@ export class Sfx {
     this.startLoops();
     try {
       const man = (await (await fetch(`${base}inst/manifest.json?v=${AUDIO_VERSION}`)).json()) as Record<string, number[]>;
-      this.filesTotal = SFX_FILES.length + INSTRUMENTS.reduce((a, n) => a + (man[n]?.length ?? 0), 0);
+      this.filesTotal = SFX_FILES.length + C4_FILES.length + INSTRUMENTS.reduce((a, n) => a + (man[n]?.length ?? 0), 0);
       for (const name of INSTRUMENTS) {
         const notes = man[name] ?? [];
         if (this.real && name in CH_INST) {
@@ -995,6 +1009,77 @@ export class Sfx {
       /* sem instrumentos: só os efeitos tocam */
     }
     this.filesDone = this.filesTotal; // (o que falhou não vai chegar: a barra não fica esperando)
+  }
+
+  // AS GRAVAÇÕES DO CAPÍTULO 4 (docs/cap4/som.md): decodificadas quando o jogador está numa sala do 4 em diante, ou na cabine que leva a elas (a
+  // viagem dura ~11 s: chegam prontas), e soltas quando ele volta para cima. Nunca no quadro de um som: `sample` sem a gravação não toca nada
+  private c4Raw = new Map<string, ArrayBuffer>();
+  private c4On = false;
+  private c4Gen = 0;
+  private c4L: Record<FonteSom | 'cav', LazyLoop | null> | null = null;
+  private c4Tick() {
+    const want = !!this.vg || (this.amb.chapter ?? 1) >= 4;
+    if (want === this.c4On || !this.real || (want && this.c4Raw.size < C4_FILES.length && this.filesDone < this.filesTotal)) return;
+    if (want) void this.c4Decode();
+    else {
+      this.c4On = false;
+      this.c4Gen++;
+      const now = this.ctx!.currentTime;
+      if (this.c4L) for (const L of Object.values(this.c4L)) L?.kill(now, now + 0.6);
+      this.c4L = null;
+      for (const n of [...C4_FILES, 'c4_vai_rev']) this.buf.delete(n);
+    }
+  }
+  private async c4Decode() {
+    this.c4On = true;
+    const gen = ++this.c4Gen;
+    const got = new Map<string, AudioBuffer>();
+    await Promise.all(
+      [...this.c4Raw].map(async ([n, bytes]) => {
+        try {
+          got.set(n, await this.ctx!.decodeAudioData(bytes.slice(0)));
+        } catch {
+          /* sem esta gravação */
+        }
+      }),
+    );
+    if (gen !== this.c4Gen) return;
+    for (const [n, b] of got) this.buf.set(n, b);
+    // (a pedra correndo, de trás para a frente: a que volta, na Troca)
+    const t = got.get('c4_troca');
+    if (t) {
+      const len = Math.floor(C4_AT.vai[1] * t.sampleRate);
+      const rv = this.ctx!.createBuffer(1, len, t.sampleRate);
+      rv.getChannelData(0).set(t.getChannelData(0).slice(0, len).reverse());
+      this.buf.set('c4_vai_rev', rv);
+    }
+    const mk = (name: string, o: ConstructorParameters<typeof LazyLoop>[3]) => {
+      const b = this.buf.get(name);
+      return b ? new LazyLoop(this.ctx!, b, this.bus, o) : null;
+    };
+    this.c4L = {
+      queda: mk('c4_queda', { lp: 3000, pan: true, verb: [this.space, 0.3] }),
+      canal: mk('agua_corre', { lp: 2400, pan: true, verb: [this.space, 0.35] }),
+      rio: mk('c2_air', { lp: 400, pan: true }),
+      brilho: mk('c4_brilho', { lp: 4000, pan: true, verb: [this.verbSend, 0.5] }),
+      cav: mk('vg_caverna', { lp: 1400, verb: [this.space, 0.15] }),
+    };
+  }
+  // (do `ambientTick`, ~10 vezes por segundo) as águas e o cristal por perto, e o ar da caverna em volta das ruínas
+  private c4Fontes(now: number, amb: number, on: boolean) {
+    const L = this.c4L;
+    if (!L) return;
+    const calmo = now < this.duckUntil ? 0.6 : 1;
+    for (const k of FONTES) {
+      const q = L[k];
+      if (!q) continue;
+      const f = this.amb.fontes?.[k];
+      q.set(on && f ? f.v * FONTE_VOL[k] * amb * calmo : 0, now, 0.7, k === 'canal' ? 0.8 : 1);
+      if (!f || !q.playing) continue;
+      q.lp.frequency.setTargetAtTime(f.lp, now, 0.6);
+      q.pan?.pan.setTargetAtTime(f.pan * 0.6, now, 0.3);
+    }
+    L.cav?.set(on ? (this.quartoQ.caverna ?? 0) * (0.6 + 0.4 * this.sizeLevel) * amb * calmo : 0, now, 1.2);
   }
 
   // (§225, §242) os instrumentos de um capítulo (`want`: 2, 3 ou 4; 0 = nenhum): decodificados quando a música dele vai tocar, soltos quando
@@ -1807,6 +1892,12 @@ export class Sfx {
       case 'tribunal':
         this.tribunal(key ?? '', v, pan);
         break;
+      case 'cap4':
+        cap4(this.mesa(), key ?? '', v, pan);
+        break;
+      case 'lugar4':
+        lugar4(this.mesa(), key ?? '', v, pan);
+        break;
       case 'escrivao': {
         const p = Math.max(-1, Math.min(1, pan)) * 0.7;
         if (key === 'passo') {
@@ -1950,6 +2041,15 @@ export class Sfx {
         break;
       // a escrita (letras e símbolos aparecendo): um pedaço curto e suave de uma gravação de giz, a cada vez em outro ponto, volume e altura
       case 'write':
+        if (key?.startsWith('letra')) {
+          this.letra(Number(key.slice(5)) || 0, v);
+          break;
+        }
+        if (key === 'borra') {
+          // (cap. 4) a manga passa na palavra que escapou: o pano no papel, por cima da tinta fresca (0,62 s: Escapa.tsx, ESCAPA_MS.manga)
+          this.trecho('c4_pano', 0.34 * v, C4_AT.manga[1] / 0.64, 0, 0.12, 0, 3000, C4_AT.manga[0], 0.64);
+          break;
+        }
         this.scribble(0.12 * v * (0.6 + 0.7 * Math.random()));
         break;
       // o barulho de algo se mexendo lá em cima, no poço (só gravações, mais graves e com muito eco): um estrondo surdo, duas batidas e o arrastar
@@ -2066,6 +2166,21 @@ export class Sfx {
       this.sample('sino', 0.14 * v, SINETA_RATE, 1.12, 0.6, p * 0.6, 4500);
       return;
     }
+    if (kind === 'c') {
+      // (cap. 4, s10; docs/cap4/som.md) O SINO DA PRAÇA da cidade dos ecos, grande e sem badalo: o mesmo bronze quase uma oitava abaixo (boca de 1,2 m).
+      // 'c1' = a placa da parede: UMA badalada SECA (a marreta do mecanismo num bronze que ninguém deixa cantar: o golpe, meio segundo de corpo e a mão
+      // da pedra o cala; a praça devolve o resto). 'c' + n (2 a 12) = as muitas do CONTADOR, de longe: o bronze inteiro, uma a cada 2,6 s, cada vez
+      // um pouco mais baixa: chama, não assusta
+      const n = Math.max(1, Math.min(12, Number(key.slice(1)) || 1));
+      this.duckMusic(0.5, n === 1 ? 1.4 : n * 2.6, 2.4);
+      if (n === 1) {
+        this.duckUntil = Math.max(this.duckUntil, now + 1.6);
+        this.sample('gate_sill', 0.3 * v, 0.7, 0, 0.35, p * 0.6, 2200);
+        this.sample('sino', 0.95 * v, 0.56, 0.02, 0.45, p * 0.6, 3400, 0, 1.5);
+        this.sample('sino', 0.16 * v, 0.56, 0.06, 1.1, p * 0.3, 1200, 0.05, 2.4, true);
+      } else for (let i = 0; i < n; i++) this.sample('sino', 0.42 * v * (1 - 0.03 * i), 0.56, i * 2.6, 1.0, p * 0.4, 1700, 0, 0, true);
+      return;
+    }
     if (kind === 'r' || kind === 's') {
       const soft = kind === 's';
       if (soft && now - this.crackedAt < 1.2) return;
@@ -2153,17 +2268,123 @@ export class Sfx {
     if (!this.ac || this.mode === 2) return;
     this.sample('face_echo', 0.08, 0.62, 0, 1, 0, 1200, 0, 0, true);
   }
-  // A TROCA (engine/troca.ts; docs/cap4/puzzles.md §M.4). PROVISÓRIO (os sons de verdade, `trocaMarca`, `trocaDesfaz`, `troca`, `trocaQuica`, são
-  // do sonoplasta): feitos das gravações que já existem, só para o gesto não ser mudo. A marca: um toque seco de pedra, agudo; o desfazer: o mesmo,
-  // grave e abafado; a troca: o toque e o mesmo de trás para frente (as duas coisas indo e vindo); o quique: a pedra batendo, curta
-  troca(ev: 'marca' | 'desfaz' | 'troca' | 'quica') {
-    if (!this.ac || this.mode === 2) return;
-    if (ev === 'marca') this.sample('put2', 0.32, rand(1.3, 1.38), 0, 0.15, 0, 4200);
-    else if (ev === 'desfaz') this.sample('put1', 0.22, rand(0.7, 0.76), 0, 0.15, 0, 1800);
-    else if (ev === 'troca') {
-      this.sample('face_echo_rev', 0.16, 1.05, 0, 0.45, 0, 3200);
-      this.sample('put2', 0.3, rand(1.0, 1.06), 0.38, 0.15, 0, 3800);
-    } else this.sample(pick(['bounce1', 'bounce2']), 0.4, rand(1.15, 1.25), 0, 0.12, 0, 3000);
+  // A TROCA (engine/troca.ts; docs/cap4/som.md): O GESTO DO CAPÍTULO. A mesma pedra em DUAS ALTURAS, uma quarta uma da outra (ALTO e BAIXO), do começo
+  // ao fim:
+  //  · a MARCA: os dois riscos de giz do ✕ e a pedra ALTA, sozinha: metade de um som, à espera da outra;
+  //  · a TROCA: a pedra corre de um lugar ao outro duas vezes AO MESMO TEMPO, uma de um lado para o outro e a outra ao contrário (de trás para a
+  //    frente): elas se cruzam no meio; e assentam uma logo depois da outra, a BAIXA e a ALTA: o par fechado. Por baixo, um fio de harpa (as duas
+  //    notas), bem baixo. `pa` e `pb` = de que lado está cada casa. O peso de cada coisa que chega é da sala (`som`, audioCap4.ts `pousa`);
+  //  · DESFAZER: a borracha no ✕ e a pedra BAIXA, abafada: não aconteceu nada;
+  //  · o QUIQUE: o dado bate e volta, e a pedra não anda (um baque morto). Sempre igual: não diz por quê
+  troca(ev: 'marca' | 'desfaz' | 'troca' | 'quica', pa = 0, pb = 0) {
+    const ac = this.ac;
+    if (!ac || this.mode === 2) return;
+    const ALTO = 1.2;
+    const BAIXO = 0.9;
+    const poe = (vol: number, r: number, delay: number, pan: number, lp: number) => this.sample('c4_troca', vol, r, delay, 0.22, pan, lp, C4_AT.poe[0], C4_AT.poe[1] / r);
+    const lado = (x: number) => Math.max(-1, Math.min(1, x)) * 0.7;
+    if (ev === 'marca') {
+      this.sample('chalk1', 0.42, 1.05, 0, 0.12, lado(pa), 6000, 0.24, 0.1);
+      this.sample('chalk2', 0.46, 0.95, 0.12, 0.12, lado(pa), 6000, 0.04, 0.12);
+      poe(0.34, ALTO, 0.1, lado(pa), 4200);
+    } else if (ev === 'desfaz') {
+      this.sample('erase', 0.3, 1.3, 0, 0.12, 0, 4000, 0.12, 0.26);
+      poe(0.24, BAIXO * 0.9, 0.06, 0, 1300);
+    } else if (ev === 'troca') {
+      this.duckMusic(0.65, 0.7, 1.2);
+      this.duckUntil = Math.max(this.duckUntil, ac.currentTime + 0.9);
+      let a = lado(pa);
+      let b = lado(pb);
+      if (Math.abs(a - b) < 0.5) {
+        // (as duas do mesmo lado, ou uma atrás da outra: abre um pouco, para o cruzamento se ouvir)
+        const m = (a + b) / 2;
+        const d = a <= b ? 0.35 : -0.35;
+        a = Math.max(-0.7, Math.min(0.7, m - d));
+        b = Math.max(-0.7, Math.min(0.7, m + d));
+      }
+      this.corre('c4_troca', 0.62, a, b);
+      this.corre('c4_vai_rev', 0.55, b, a);
+      poe(0.5, BAIXO, 0.38, b, 4200);
+      poe(0.42, ALTO, 0.5, a, 4800);
+      this.note('orchestral_harp', 52, ac.currentTime + 0.38, 0.05, { fadeIn: 0.004, fadeOut: 0.8, verb: 0.5, pan: b * 0.5, toMusic: false });
+      this.note('orchestral_harp', 57, ac.currentTime + 0.5, 0.05, { fadeIn: 0.004, fadeOut: 1.1, verb: 0.5, pan: a * 0.5, toMusic: false });
+    } else {
+      this.sample('bounce2', 0.42, 1.1, 0, 0.12, lado(pa), 3400);
+      poe(0.3, 0.7, 0.005, lado(pa), 700);
+    }
+  }
+  // (a Troca) a pedra correndo de um lado (`de`) para o outro (`ate`) em 0,46 s
+  private corre(name: string, vol: number, de: number, ate: number) {
+    const ac = this.ac;
+    const b = this.buf.get(name);
+    if (!ac || !b) return;
+    this.dbg(name);
+    const t = ac.currentTime;
+    const [off, dur] = C4_AT.vai;
+    const s = ac.createBufferSource();
+    s.buffer = b;
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.02);
+    g.gain.setValueAtTime(vol, t + dur - 0.04);
+    g.gain.linearRampToValueAtTime(0, t + dur);
+    s.connect(g);
+    let out: AudioNode = g;
+    if (ac.createStereoPanner) {
+      const pn = ac.createStereoPanner();
+      pn.pan.setValueAtTime(de, t);
+      pn.pan.linearRampToValueAtTime(ate, t + dur);
+      g.connect(pn);
+      out = pn;
+    }
+    out.connect(this.bus);
+    const w = ac.createGain();
+    w.gain.value = 0.35;
+    out.connect(w).connect(this.space);
+    s.start(t, off, dur);
+  }
+
+  // A MÃO ESCREVENDO LETRAS (cap. 4, a palavra que escapa; ROTEIRO_CENAS 8.1): o giz ARRASTA em curva em vez de bater pontos. Um trecho do giz correndo sem
+  // parar na parede (o laço do prólogo), 0,17 s por letra, a mão acelerando no meio da curva e freando no fim. A letra i é sempre o mesmo trecho
+  private letra(i: number, v: number) {
+    const ac = this.ac;
+    const b = this.buf.get('pro_giz');
+    if (!ac || !b) return;
+    this.dbg(`letra${i}`);
+    const t = ac.currentTime;
+    const dur = 0.18 + 0.015 * (i % 3);
+    const s = ac.createBufferSource();
+    s.buffer = b;
+    s.playbackRate.setValueAtTime(0.72, t);
+    s.playbackRate.linearRampToValueAtTime(1.02 + 0.05 * (i % 2), t + dur * 0.5);
+    s.playbackRate.linearRampToValueAtTime(0.74, t + dur);
+    const lp = ac.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 4200;
+    lp.Q.value = 0.5;
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.2 * v, t + 0.03);
+    g.gain.setValueAtTime(0.2 * v, t + dur * 0.7);
+    g.gain.linearRampToValueAtTime(0, t + dur);
+    s.connect(lp).connect(g).connect(this.bus);
+    s.start(t, 0.15 + ((i * 0.47) % 2.9), dur + 0.05);
+  }
+
+  // a mesa do capítulo 4 (audioCap4.ts): o que as misturas de lá podem usar daqui
+  private mesaV: Mesa | null = null;
+  private mesa(): Mesa {
+    const M = (this.mesaV ??= {
+      now: 0,
+      s: (n, vol, rate, delay, verb, pan, lp, off, dur, far) => this.sample(n, vol, rate, delay, verb, pan, lp, off, dur, far),
+      t: (n, vol, rate, delay, verb, pan, lp, off, dur) => this.trecho(n, vol, rate, delay, verb, pan, lp, off, dur),
+      m: (n, vol, rate, pan, o) => this.memory(n, vol, rate, pan, o),
+      n: (inst, midi, delay, vol, o) => void this.note(inst, midi, this.ac!.currentTime + delay, vol, { ...o, toMusic: false }),
+      musica: (d, h, rel) => this.duckMusic(d, h, rel),
+      abre: (secs) => void (this.duckUntil = Math.max(this.duckUntil, this.ac!.currentTime + secs)),
+    });
+    M.now = this.ac!.currentTime;
+    return M;
   }
 
   // A LEMBRANÇA (sonoplasta, §212): uma gravação tocada como MEMÓRIA. Sem o grave e sem o agudo (passa-alta e passa-baixa: como de longe, através
@@ -3510,6 +3731,7 @@ export class Sfx {
       }
       this.mechTick(now);
       this.aguaTick(now);
+      this.c4Fontes(now, amb, on);
       const fl = this.fireLevel;
       if (this.fireG) this.fireG.gain.setTargetAtTime(this.mode === 2 ? 0 : fl * 0.95 * duck * Math.sqrt(boost), now, 0.1);
       if (this.fireLP) this.fireLP.frequency.setTargetAtTime(900 + 6000 * fl * fl, now, 0.15);
@@ -3609,6 +3831,7 @@ export class Sfx {
     if (!ac) return;
     const now = ac.currentTime;
     this.fireLevel += (this.fireTarget - this.fireLevel) * Math.min(1, dt * 3);
+    this.c4Tick();
     this.ambientTick(dt, now);
     if (this.mode !== 0) return;
     this.titleMusic(now);

@@ -82,7 +82,8 @@ export function DialogueBox({ onSound }: { onSound?: (name: 'uiblip' | 'uinew' |
   useEffect(() => {
     if (!escapa || !escrita || escapou === key) return;
     const limpa = line!.escapa!.limpa;
-    const tempos = [...escapa].map((_, i) => window.setTimeout(() => onSound?.('write', 1.1), 350 + i * ESCAPA_MS.letra));
+    const tempos = [...escapa].map((_, i) => window.setTimeout(() => onSound?.('write', 1, `letra${i}`), 350 + i * ESCAPA_MS.letra)); // (o giz arrasta em curva: audio.ts, `letra`)
+    tempos.push(window.setTimeout(() => onSound?.('write', 1, 'borra'), escapaTotal(escapa) - ESCAPA_MS.manga)); // (a manga passa)
     tempos.push(window.setTimeout(() => limpa?.(), escapaTotal(escapa) - ESCAPA_MS.manga - 250)); // (o braço sai um pouco antes)
     tempos.push(window.setTimeout(() => setEscapou(key), escapaTotal(escapa) + 200));
     return () => tempos.forEach((t) => window.clearTimeout(t));
