@@ -4,7 +4,8 @@
 import { rnd } from '../../scene/chalkdraw';
 import { casaDado3d, cidade3d, lente, pontoCasa, Risco, type Cam } from './cidadeviva';
 import { ceu, estrela, nuvens, plano3, plano4 } from './estrelaviva';
-import { ABERTA, costas, mao3, PUNHO, tubo } from './gente';
+import { costas, tubo } from './gente';
+import { ABERTA, maoViva, PUNHO } from './maoviva';
 import { caco, gx, gy, gz, junta, massa, rolo } from './pecasvivas';
 import { cl, de, mix, roda, salta, suave, type VCena, type VGrupo, type VItem } from './vivo';
 
@@ -31,10 +32,10 @@ export const vejam = (t: number): VCena => {
     { i: par, ferve: 0 },
     // a criança, com o braço no ar (a manga e o corpo são uma coisa só), e a mão que aponta: só o indicador esticado
     { i: costas(76, 37 - 0.6 * u, 5.2, { cab: mix(4, -12, u), cabelo: 'coque', bordado: 1, vento: v, t, crianca: true, pano: [tubo([[om[0] - 2.4, om[1] + 1.6, 3], [mix(om[0], co[0], 0.5), mix(om[1], co[1], 0.5), 2.5], [...co, 2.2], [mix(co[0], mao[0], 0.2), mix(co[1], mao[1], 0.2), 2.25]])], pele: [tubo([[...co, 1.5], [mix(co[0], mao[0], 0.35), mix(co[1], mao[1], 0.35), 1.55], [...mao, 1]])] }), ferve: 2 },
-    { i: [...(() => { const h = mao3(mao[0] - 1.2 * u, mao[1] - 2.2 * u + (1 - u) * 2.2, 3.1, { m: junta(gz(mix(180, 40, u)), junta(gx(12), gy(180))), dedos: [[6, 6, 4, 0], ...PUNHO.slice(1).map((d) => [d[0], d[1], d[2], d[3]] as [number, number, number, number])], pol: [[0.5, -0.3, 0.36], [0.3, -0.05, 0.6], [0.1, 0, 0.66]], manga: 0 }); return [...h.tras, ...h.frente]; })()], ferve: 3, treme: 0.1 },
+    { i: maoViva(mao[0] - 1.2 * u, mao[1] - 2.2 * u + (1 - u) * 2.2, 3.1, { m: junta(gz(mix(180, 40, u)), junta(gx(12), gy(180))), dedos: [[6, 6, 4, 0], ...PUNHO.slice(1).map((d) => [d[0], d[1], d[2], d[3]] as [number, number, number, number])], pol: [[0.5, -0.3, 0.36], [0.3, -0.05, 0.6], [0.1, 0, 0.66]], manga: 0, longe: true }), ferve: 3, treme: 0.1 },
     // o adulto, com o braço por cima dela e a mão no ombro
     { i: costas(42, 28 + 0.25 * Math.sin(t * 2), 8, { cab: mix(2, -9, de(t, 1.0, 1.6)), cabelo: 'tranca', bordado: 2, vento: v, t, pano: [tubo([[50, 43, 5], [55.5, 46.6, 4.2], [60.5, 48.6, 3.6], [62.6, 48.7, 3.4]])], pele: [tubo([[60.5, 48.6, 2.3], [64.5, 48.4, 2], [67.8, 47.2, 1.5]])] }), ferve: 2 },
-    { i: [...(() => { const h = mao3(70.6, 46.6, 4.1, { m: junta(gz(-82), junta(gx(26), gy(180))), dedos: ABERTA.map(([p, q, r, a], n) => [p + 22, q + 16, r + 8, a * 0.4 + n * 0]), pol: [[0.55, -0.4, 0.16], [0.72, -0.12, 0.26], [0.74, 0.12, 0.36]], manga: 0 }); return [...h.tras, ...h.frente]; })()], ferve: 3, treme: 0.1 },
+    { i: maoViva(70.6, 46.6, 4.1, { m: junta(gz(-82), junta(gx(26), gy(180))), dedos: ABERTA.map(([p, q, r, a], n) => [p + 22, q + 16, r + 8, a * 0.4 + n * 0]), pol: [[0.55, -0.4, 0.16], [0.72, -0.12, 0.26], [0.74, 0.12, 0.36]], manga: 0, longe: true }), ferve: 3, treme: 0.1 },
   );
   c.b = [{ w: ['ver'], x: 97, y: 15, tx: 82, ty: 31, s: 1.35, k: salta(t, 1.35, 1.65) }];
   return c;
@@ -260,7 +261,7 @@ export const silencio = (t: number): VCena => {
     { i: costas(17, 33 - 1.6 * de(t, 0.2, 1.4), 8, { cab: mix(8, -4, de(t, 0.2, 1.2)) + 14 * vira, cabelo: 'coque', bordado: 2, vento: v, t }), ferve: 3 },
     { i: costas(kx, ky, 5.2, { cab: mix(16, 0, de(t, 0.9, 1.8)) + 12 * ab, cabelo: 'curto', bordado: 1, vento: v, t, crianca: true }), ferve: 3 },
     { i: costas(105, 31 - 1.8 * de(t, 0.4, 1.6), 8.6, { cab: mix(-10, 0, de(t, 0.4, 1.4)) - 13 * vira2, cabelo: 'tranca', bordado: 2, vento: v, t, pano: ab > 0 ? [tubo([[95.5, 49, 5.2], [mix(95, 91.5, ab), 52.5, 4.4], [...cv, 3.8], [mix(cv[0], mo[0], 0.25), mix(cv[1], mo[1], 0.25), 3.5]])] : undefined, pele: ab > 0 ? [tubo([[mix(cv[0], mo[0], 0.2), mix(cv[1], mo[1], 0.2), 2.3], [mix(cv[0], mo[0], 0.6), mix(cv[1], mo[1], 0.6), 2], [...mo, 1.6]])] : undefined }), ferve: 3 },
-    { i: ab > 0 ? (() => { const h = mao3(mo[0] - 2.6, mo[1] - 0.6, 4.2, { m: junta(gz(-98), junta(gx(26), gy(180))), dedos: ABERTA.map(([p, q, r, z]) => [p + 22, q + 16, r + 8, z * 0.4]), pol: [[0.55, -0.4, 0.16], [0.72, -0.12, 0.26], [0.74, 0.12, 0.36]], manga: 0, esq: true } as Parameters<typeof mao3>[3]); return [...h.tras, ...h.frente]; })() : [], ferve: 3, treme: 0.1 },
+    { i: ab > 0 ? maoViva(mo[0] - 2.6, mo[1] - 0.6, 4.2, { m: junta(gz(-98), junta(gx(26), gy(180))), dedos: ABERTA.map(([p, q, r, z]) => [p + 22, q + 16, r + 8, z * 0.4]), pol: [[0.55, -0.4, 0.16], [0.72, -0.12, 0.26], [0.74, 0.12, 0.36]], manga: 0, longe: true }) : [], ferve: 3, treme: 0.1 },
   );
   c.luz = 0.06 * (1 - suave(t / 2));
   return c;

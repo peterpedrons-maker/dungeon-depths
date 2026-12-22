@@ -40,7 +40,7 @@ const LISTA: Plano[] = [
   { d: 3.7, f: olhaACasa, ato: 4, sons: [[0.6, 'vento']] },
   { d: 5.2, f: semLei, ato: 5, sons: [[0.2, 'arrasta'], [0.25, 'balao'], [0.5, 'balao'], [1.5, 'arrasta'], [2.55, 'corda'], [2.95, 'tombo'], [2.75, 'foge'], [4.3, 'passos']] },
   { d: 4.0, f: chove, ato: 5, sons: [[0, 'trovao'], [0.3, 'chuva'], [0.7, 'corre']] },
-  { d: 8.9, f: rosto, ato: 5, sons: [[0, 'chuvaPerto'], [1.15, 'pingo'], [2.0, 'pingo'], [2.65, 'pingo'], [3.1, 'pingo'], [3.45, 'pingo'], [3.8, 'pingo'], [4.1, 'pingo'], [4.4, 'pingo'], [4.7, 'pingo'], [5.0, 'pingo'], [5.25, 'pingo'], [5.5, 'pingo'], [5.8, 'pingo'], [6.1, 'pingo'], [6.0, 'balao'], [6.75, 'lava']] },
+  { d: 8.9, f: rosto, ato: 5, sons: [[0, 'chuvaPerto'], [1.15, 'pingo'], [2.05, 'pingo'], [2.75, 'pingo'], [3.4, 'pingo'], [3.9, 'pingo'], [4.4, 'pingo'], [4.9, 'pingo'], [5.5, 'pingo'], [6.0, 'pingo'], [6.0, 'balao'], [6.75, 'lava']] },
   { d: 10.6, f: esvazia, ato: 6, sons: [[0, 'chuvaFim'], [0.9, 'balao'], [1.5, 'some'], [2.4, 'balao'], [3.0, 'some'], [3.4, 'balao'], [4.0, 'some'], [4.1, 'balao'], [4.6, 'balao'], [4.7, 'some'], [5.0, 'balao'], [5.35, 'balao'], [5.6, 'some'], [5.65, 'balao'], [5.9, 'balao'], [6.15, 'balao'], [6.25, 'some'], [6.4, 'balao'], [6.65, 'balao'], [7.0, 'some'], [7.0, 'desaba'], [6.6, 'badalo'], [8.0, 'desaba'], [8.4, 'vento']] },
   { d: 6.6, f: mesaVazia, ato: 6, sons: [[0.7, 'balao'], [1.4, 'some'], [2.9, 'balao'], [3.5, 'some'], [3.75, 'balao'], [4.35, 'some'], [5.3, 'apagaVela']] },
   { d: 4.3, f: ninguem, ato: 6, sons: [[0.05, 'vento'], [0.12, 'balao'], [3.05, 'vaiEmbora']] },

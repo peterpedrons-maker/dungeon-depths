@@ -4,8 +4,9 @@
 import { rnd } from '../../scene/chalkdraw';
 import { cidade3d, type Extra } from './cidadeviva';
 import { ceu, nuvens } from './estrelaviva';
-import { ABERTA, costas, mao3, POL_PUNHO, PUNHO, tubo } from './gente';
-import { dado, giro, gx, gy, gz, junta } from './pecasvivas';
+import { costas, tubo } from './gente';
+import { dadoVivo, MEIA_ARESTA, maoViva, NA_MAO, ondeFica, poeEm, POL_SEGURA, SEGURA, vez } from './maoviva';
+import { giro, gx, gy, gz, junta } from './pecasvivas';
 import { ERMO, viajante } from './tempoviva';
 import { andando, cl, de, EM_PE, figura, mistura, mix, roda, salta, suave, type Pose, type Roupa, type VBalao, type VCena, type VGrupo, type VItem } from './vivo';
 
@@ -95,6 +96,8 @@ const laje = (y: number): VItem[] => {
   for (let n = 0; n <= 56; n++) z.push([-8 + n * 2.43, y + 13.2 + (n % 2 ? 1.6 : 0)]);
   return [{ f: top, k: 0 }, { f: top, k: 0.3, t: 5 }, { p: [...top, top[0]], e: 0.8 }, { f: [[-8, y + 12], [128, y + 12], [128, y + 34], [-8, y + 34]], k: 0 }, { f: [[-8, y + 12], [128, y + 12], [128, y + 17], [-8, y + 17]], k: 0.12, t: 5 }, { p: z, fino: true }, { p: roda(60, y + 6.4, 17, 24, 3.4), t: 5 }];
 };
+// (a mão que se abre para largar, ou que chega aberta: os dedos esticam para trás, o polegar vem para a frente)
+const solta3 = (a: number[][], k: number, pol = false): number[][] => (pol ? a.map(([x, y, z], n) => [x + 0.1 * k * (n + 1), y - 0.02 * k, z + 0.09 * k * (n + 1)]) : a.map(([p, q, r, s]) => [p - 24 * k, q - 22 * k, r - 12 * k, s * (1 + k)]));
 // 4 · alguém, de costas, estende a mão e pega o dado. Do outro lado da mesa, todos esperam
 export const pega = (t: number): VCena => {
   const c = praca(t + 80, 6.5, 3.4, { so: true, yaw: -9 });
@@ -104,22 +107,19 @@ export const pega = (t: number): VCena => {
   const gente = ESPERAM.flatMap((p, n) => figura(p.x, 64 + 0.25 * Math.sin(t * 1.8 + n), p.h, { ...EM_PE, inc: (p.x < 60 ? 3 : -3), cab: (p.x < 60 ? 1 : -1) * 4 * vai }, { ...p.r, rosto: 0, vento: sopro(t, p.x) * 0.4 }));
   // o braço direito sai do ombro, passa por cima da mesa, os dedos se fecham no dado, e a mão sobe com ele
   const fecha = de(t, 1.75, 2.15);
-  const mx = mix(mix(75, 68.5, vai), 71, sobe);
-  const my = mix(mix(64, 44, vai), 26.5, sobe);
-  const co = [mix(74, 76, vai), mix(62, mix(56, 49, sobe), vai)];
-  const D = dado(mix(60.5, mx - 2.4, sobe), mix(36.5, my - 6.6, sobe), 4.3, giro(27, -32), { e: 0.45 });
-  const mm = mao3(mx, my, 7.4, {
-    m: junta(gz(mix(42, 14, sobe)), junta(gx(mix(38, 10, sobe)), gy(180))),
-    dedos: PUNHO.map(([p, q, r, s2], n) => [mix(ABERTA[n][0] + 14, p - 14, fecha), mix(ABERTA[n][1] + 20, q - 30, fecha), mix(ABERTA[n][2] + 12, r - 18, fecha), s2]),
-    pol: [[0.6, -0.36, 0.3], [0.66, -0.02, 0.52], [mix(0.72, 0.42, fecha), 0.24, 0.66]],
-    braco: [0, -1, -0.1],
-    manga: 0,
-    dentro: { z: 0.55, i: sobe > 0 || fecha > 0 ? D : [] },
-  });
-  const pul = [mx + 7 * Math.sin((mix(42, 14, sobe) * Math.PI) / 180), my + 7 * Math.cos((mix(42, 14, sobe) * Math.PI) / 180)];
+  const co = [mix(74, mix(85, 80, sobe), vai), mix(66, mix(60, 50, sobe), vai)];
+  const S = 11.6;
+  const dx = mix(60.5, 66, sobe);
+  const dy = mix(36.5, 17.5, sobe);
+  const M = junta(gz(mix(46, 12, sobe)), junta(gy(-58), gx(-6)));
+  const [mx, my] = poeEm(mix(86, dx, vai), mix(62, dy, vai), S, M);
+  const DADO_M = giro(27, -32);
+  const D = dadoVivo(60.5, 36.5, 4.2, DADO_M).map((q) => ('rel' in q ? { ...q, gr: true } : q));
+  const mm = vai > 0.02 ? maoViva(mx, my, S, { m: M, dedos: solta3(SEGURA, 1 - fecha), pol: solta3(POL_SEGURA, 1 - fecha, true), manga: 0, longe: true, dado: fecha > 0 ? { p: NA_MAO, s: MEIA_ARESTA, m: DADO_M } : undefined }) : [];
+  const pul = ondeFica(mx, my, S, M, [0, -1.12, 0]);
   const pele = vai > 0.02 ? [tubo([[co[0], co[1], 3.1], [mix(co[0], pul[0], 0.4), mix(co[1], pul[1], 0.4), 2.9], [pul[0], pul[1], 2]])] : [];
   const pano = vai > 0.02 ? [tubo([[55, 49, 7.2], [mix(58, co[0], 0.55), mix(52, co[1], 0.55), 5.4], [co[0], co[1], 4.6], [mix(co[0], pul[0], 0.22), mix(co[1], pul[1], 0.22), 4.5]])] : [];
-  c.g.push({ i: gente, ferve: 3 }, { i: laje(Y), ferve: 0 }, { i: fecha > 0 ? [] : D, ferve: 4 }, { i: costas(41, 24 + 0.3 * Math.sin(t * 1.7), 9.6, { cab: 7 * vai - 3 * sobe, cabelo: 'curto', bordado: 1, vento: 0.12 + 0.06 * Math.sin(t * 1.6), t, pano, pele }), ferve: 2 }, { i: vai > 0.02 ? [...mm.tras, ...mm.frente] : [], ferve: 3, treme: 0.1 });
+  c.g.push({ i: gente, ferve: 3 }, { i: laje(Y), ferve: 0 }, { i: fecha > 0 ? [] : D, ferve: 4 }, { i: costas(41, 24 + 0.3 * Math.sin(t * 1.7), 9.6, { cab: 7 * vai - 3 * sobe, cabelo: 'curto', bordado: 1, vento: 0.12 + 0.06 * Math.sin(t * 1.6), t, pano, pele }), ferve: 2 }, { i: mm, ferve: 3, treme: 0.05 });
   return c;
 };
 // 5 · o punho, de perto. Ele sobe para sacudir o dado… e para. Nada se mexe, nem as estrelas; só a mão, que treme
@@ -139,13 +139,12 @@ export const para = (t: number): VCena => {
   const ap = de(t, 1.2, 1.7);
   const hx = 60 + sac + treme;
   const hy = y + treme * 0.4;
-  const mm = mao3(hx, hy, 18, {
-    m: junta(gz(2 - sac * 5 - treme * 2), junta(gy(-16 + sac * 6), gx(-6))),
-    dedos: PUNHO.map(([p, q, r, s], n) => [p - 13 + 6 * ap, q - 15 + 6 * ap + (t > 1.25 ? 1.2 * Math.sin(t * 27 + n * 2) * de(t, 1.4, 2.4) : 0), r - 10 + 4 * ap, s]),
-    pol: POL_PUNHO,
-    dentro: { z: 0.5, i: dado(hx - 0.6, hy - 6.6 + 0.8 * ap, 5.4, giro(32, t < 1.25 ? t * 300 : 375, 8), { e: 0.42 }) },
+  const i = maoViva(hx + 1.5, hy + 4, 19, {
+    m: junta(gz(-6 - sac * 5 - treme * 2), junta(gy(-56 + sac * 5), gx(-6))),
+    dedos: SEGURA.map(([p, q, r, s], n) => [p - 4 + 4 * ap, q - 4 + 4 * ap + (t > 1.25 ? 1.2 * Math.sin(t * 27 + n * 2) * de(t, 1.4, 2.4) : 0), r - 3 + 4 * ap, s]),
+    pol: POL_SEGURA,
+    dado: { p: NA_MAO, s: MEIA_ARESTA, m: junta(gz(-sac * 5 - treme * 2), giro(24, 30, -6)) },
   });
-  const i = [...mm.tras, ...mm.frente];
   c.g.push({ i: apaga(gente, 5), ferve: t > 1.25 ? 0 : 3 }, { i, ferve: t > 1.25 ? 3 : 2, esc: [k, 60, 34] });
   if (t > 1.25) for (const g of c.g.slice(1, 4)) g.ferve = 0;
   return c;
@@ -172,20 +171,13 @@ export const devolve = (t: number): VCena => {
   const c = praca(95, 6.5, 6.4, { y: 2.4, so: true, yaw: -15 });
   // a mão vem do nosso lado da mesa (quem joga está de costas para nós), de baixo à direita: o dado preso na ponta dos dedos; ela o pousa, os dedos se
   // abrem, e ela volta
-  const H = 16.5;
-  const an = mix(16, 38, bx) + 10 * vai;
-  const ra = (an * Math.PI) / 180;
+  const H = S / MEIA_ARESTA;
+  const M = junta(gz(mix(14, 40, bx) + 8 * vai), junta(gy(-58), gx(-6)));
   const dx = X + 14 * (1 - bx);
-  const mx = dx + (0.32 * Math.cos(ra) + 0.86 * Math.sin(ra)) * H + 24 * vai + 2.5 * solta;
-  const my = Y + dy + (0.86 * Math.cos(ra) - 0.12 * Math.sin(ra)) * H + 30 * vai + 1.5 * solta;
-  const mm = mao3(mx, my, H, {
-    m: junta(gz(an), junta(gx(10), gy(180))),
-    dedos: PUNHO.map(([p, q, r, s2], n) => [mix(p - 14, ABERTA[n][0] + 8, solta), mix(q - 30, ABERTA[n][1] + 12, solta), mix(r - 18, ABERTA[n][2] + 6, solta), s2 * (1 + solta)]),
-    pol: [[0.6 + 0.1 * solta, -0.36, 0.3], [0.66 + 0.22 * solta, -0.02, 0.52 - 0.2 * solta], [0.42 + 0.5 * solta, 0.24, 0.66 - 0.3 * solta]],
-    manga: 1.0,
-    dentro: { z: 0.55, i: dado(dx, Y + dy, S, giro(27, -32)) },
-  });
-  c.g.push({ i: apaga(gente, 5), ferve: 3 }, { i: mesa, ferve: 0 }, { i: [...mm.tras, ...mm.frente], ferve: 4, treme: 0.1 });
+  const [mx, my] = poeEm(dx + 30 * vai + 3 * solta, Y + dy + 34 * vai + 1.5 * solta, H, M);
+  const DM = giro(27, -32);
+  const mm = maoViva(mx, my, H, { m: M, dedos: solta3(SEGURA, solta), pol: solta3(POL_SEGURA, solta, true), manga: 1, ...(solta > 0 ? { solto: { x: X, y: Y, z: vez(M, NA_MAO)[2] * H, s: S, m: DM } } : { dado: { p: NA_MAO, s: MEIA_ARESTA, m: DM } }) });
+  c.g.push({ i: apaga(gente, 5), ferve: 3 }, { i: mesa, ferve: 0 }, { i: mm, ferve: 4, treme: 0.05 });
   return c;
 };
 // 7 · e levanta a cabeça para a Casa, com o canto partido. Ninguém fala
@@ -313,7 +305,7 @@ export const poco = (t: number): VCena => {
     const a = -0.5 + t * 0.95;
     const w = ([px, py]: number[]): number[] => { const m = px; const n = py + h * 0.55; return [x + m * Math.cos(a) - n * Math.sin(a), y + m * Math.sin(a) + n * Math.cos(a)]; };
     for (const it of f) if ('p' in it && !it.apaga && it.e) fig.push({ p: it.p.map(w), e: it.e * 2.1, apaga: true, c: it.c });
-    for (const it of f) fig.push('dot' in it ? { ...it, dot: [...w([it.dot[0], it.dot[1]]), it.dot[2]] as [number, number, number] } : 'f' in it ? { ...it, f: it.f.map(w) } : { ...it, p: it.p.map(w) });
+    for (const it of f) fig.push('dot' in it ? { ...it, dot: [...w([it.dot[0], it.dot[1]]), it.dot[2]] as [number, number, number] } : 'f' in it ? { ...it, f: it.f.map(w) } : 'rel' in it ? it : { ...it, p: it.p.map(w) });
   }
   const some = de(t, 3.2, 4.6); // (as pedras e a terra se apagam; fica a luz)
   const gs: VGrupo[] = [];

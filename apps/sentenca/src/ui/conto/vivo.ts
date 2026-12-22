@@ -3,6 +3,7 @@
 // câmera: o plano seguinte é outro desenho, maior, na mesma moldura (a ideia do Pedro). Aqui moram o pintor (as formas cheias, que cobrem o que está
 // atrás; os traços grossos; o giz mais velho ao longe) e o BONECO articulado (a `figura`), que anda, aponta, corre e se encolhe por ângulos.
 // As cenas são funções do tempo: ui/conto/estrelaviva.ts.
+import type { Relevo } from './relevo';
 import { bayer, chaikin, hash, rnd } from '../../scene/chalkdraw';
 
 export const VIVO_FPS = 12;
@@ -28,7 +29,13 @@ export interface VPonto {
   dot: [number, number, number];
   t?: number;
 }
-export type VItem = VCheio | VTraco | VPonto;
+// um corpo em 3D já iluminado (relevo.ts): o pintor só põe o grão do giz
+export interface VRelevo {
+  rel: Relevo;
+  gr?: boolean; // de longe: o mesmo grão das figuras, em vez dos degraus lisos
+  t?: number;
+}
+export type VItem = VCheio | VTraco | VPonto | VRelevo;
 export interface VGrupo {
   i: VItem[];
   ferve?: number; // de quantos em quantos passos o traço treme (1 = a cada passo; 0 = nunca)
@@ -60,11 +67,11 @@ export interface VCena {
 export type Vivo = (t: number, passo: number) => VCena;
 
 // (o grão do giz de cada pixel, calculado uma vez por tamanho de tela: o tom do traço, −9 = falha; o do cheio; e o limiar do cheio)
-let GRAO: { W: number; H: number; tr: Int8Array; ch: Int8Array; li: Float32Array; po: Uint8Array } | null = null;
+let GRAO: { W: number; H: number; tr: Int8Array; ch: Int8Array; li: Float32Array; ld: Float32Array; po: Uint8Array } | null = null;
 const grao = (W: number, H: number) => {
   if (GRAO && GRAO.W === W && GRAO.H === H) return GRAO;
   const n = W * H;
-  const G = { W, H, tr: new Int8Array(n), ch: new Int8Array(n), li: new Float32Array(n), po: new Uint8Array(n) };
+  const G = { W, H, tr: new Int8Array(n), ch: new Int8Array(n), li: new Float32Array(n), ld: new Float32Array(n), po: new Uint8Array(n) };
   for (let y = 0, i = 0; y < H; y++)
     for (let x = 0; x < W; x++, i++) {
       const h = hash(x * 7 + 3, y * 13 + 1);
@@ -72,11 +79,15 @@ const grao = (W: number, H: number) => {
       const h1 = hash(x * 3 + 1, y * 5 + 2);
       G.ch[i] = h1 < 0.3 ? 0 : h1 < 0.7 ? 1 : 2;
       G.li[i] = bayer(x, y) * 0.6 + h1 * 0.4;
+      G.ld[i] = bayer(x, y) * 0.8 + h1 * 0.2;
       const h2 = hash(x * 31, y * 17);
       G.po[i] = h2 < 0.0125 ? 1 : h2 < 0.05 ? 2 : 0;
     }
   return (GRAO = G);
 };
+
+// os degraus do relevo: [quanto de luz, o tom]
+const DEG: [number, number][] = [[0, -2], [0.24, 4], [0.45, 5], [0.7, 0], [0.82, 1], [0.92, 2], [1.02, 3], [1.14, 9]];
 
 export function pintaVivo(tone: Int8Array, W: number, H: number, cena: VCena, q: { bx: number; by: number; sc: number; cheia?: boolean }, passo: number) {
   const { bx, by, sc } = q;
@@ -87,7 +98,7 @@ export function pintaVivo(tone: Int8Array, W: number, H: number, cena: VCena, q:
   const X1 = q.cheia ? W : Math.min(W, Math.round(bx + 116.2 * sc));
   const Y0 = q.cheia ? 0 : Math.max(0, Math.round(by + 3.3 * sc));
   const Y1 = q.cheia ? H : Math.min(H, Math.round(by + 46.7 * sc));
-  const { tr, ch, li, po } = grao(W, H);
+  const { tr, ch, li, ld, po } = grao(W, H);
   let gi = 0;
   for (const gr of cena.g) {
     gi++;
@@ -139,6 +150,37 @@ export function pintaVivo(tone: Int8Array, W: number, H: number, cena: VCena, q:
               const f = Math.min(X1, Math.round(xs[i + 1]));
               for (let x = Math.max(X0, Math.round(xs[i])), j = y * W + x; x < f; x++, j++) if (it.x) { if (li[j] < it.k) tone[j] = -2; } else if (it.k > 0 && li[j] < it.k) tone[j] = TF[ch[j]]; else if (!it.v) tone[j] = -2;
             }
+        }
+        continue;
+      }
+      if ('rel' in it) {
+        const R = it.rel;
+        const e = E ? E[0] : 1;
+        const [ax, ay] = px(R.x, R.y, 0);
+        const m = R.r / (sc * e);
+        const TF = [tom(0, it.t), tom(1, it.t), tom(2, it.t)];
+        for (let y = Math.max(Y0, Math.floor(ay)); y < Math.min(Y1, ay + R.H / m); y++) {
+          const v = Math.floor((y + 0.5 - ay) * m);
+          if (v < 0 || v >= R.H) continue;
+          for (let x = Math.max(X0, Math.floor(ax)); x < Math.min(X1, ax + R.W / m); x++) {
+            const u = Math.floor((x + 0.5 - ax) * m);
+            if (u < 0 || u >= R.W) continue;
+            const q = v * R.W + u;
+            const k = R.k[q];
+            if (k < 0) continue;
+            const j = y * W + x;
+            if (it.gr) {
+              tone[j] = li[j] < k * 0.97 ? TF[ch[j]] : -2;
+              continue;
+            }
+            // (do escuro ao branco em degraus de giz, cada um misturado com o seguinte: a sombra é lisa, sem buracos pretos no claro)
+            const g = tr[j] === -9 && li[j] > 0.8 ? k - 0.22 : k; // (e umas falhas do giz)
+            let a = 0;
+            while (a < DEG.length - 2 && g > DEG[a + 1][0]) a++;
+            const m2 = (g - DEG[a][0]) / (DEG[a + 1][0] - DEG[a][0]);
+            const v2 = DEG[ld[j] < m2 ? a + 1 : a][1];
+            tone[j] = v2 >= 0 && v2 < 4 && it.t !== undefined ? TF[ch[j]] : v2;
+          }
         }
         continue;
       }

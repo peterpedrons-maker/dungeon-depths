@@ -24,7 +24,7 @@ substituir uma antiga.
 | a planta e o level design | §73 (cap. 1), §125 (a regra), §126 (cap. 2) | §20 |
 | os furos de luz e as gemas | §69, §72, §73; as duas últimas gemas do cap. 3 (o ábaco, a mesa de luz da Biblioteca): §223 | |
 | arte e luz | §43, §44, §61 a §66, §99, §100; a colisão §124; os panos com peso §151; **o z-fighting (faces coplanares ganham dono no carregamento): §211**; **os glifos legíveis de longe (as mipmaps nítidas da escrita): §236** | |
-| **o prólogo (o filme a giz antes do poço)** | §261 a §264 (o que é hoje: tela cheia, balões, atos, a chuva, o tempo que passa, a gente e as mãos), §238 (o som da parede e do vento), §233 (a 1ª versão); o roteiro: `docs/PROLOGO_MURAL.md` |
+| **o prólogo (o filme a giz antes do poço)** | §261 a §265 (o que é hoje: tela cheia, balões, atos, a chuva, o tempo que passa, a gente e as mãos), §238 (o som da parede e do vento), §233 (a 1ª versão); o roteiro: `docs/PROLOGO_MURAL.md` |
 | som e música | §60, §79, §86, §116; o som do fim do capítulo 2 (o 1º eco, a placa subindo, o quarto do salão de 28 m) §162; o capítulo 3: os sinos e a maquinaria §200, e os sons das salas do meio, do alçapão do atalho e da lanterna §230; a música e os sons do prólogo em mural §238; as músicas dos capítulos 3 e 4 §242 | |
 | interface (tela inicial, menus, carregamento, falas) | §45, §46, §80, §82, §83, §87, §88, §105, §110, §112, §115; a troca de face e a página das faces do caderno §147; **a plaquinha da face (a face escolhida sempre à vista, a do dado lá fora ao lado) e a troca mais clara §218**; **o tutorial guiado do Eco na Vertigem (só até o 1º eco) e o recolher que diz «deixa o eco» §219**; **o sistema da interface (duas superfícies do kit, pedra e papel; poucas cores, uma escala de letra, um jeito de entrar; a fala no papel do caderno) §221**; o dado pede o caderno quando o Peso chega §149; o HUD quieto nos momentos de roteiro (sem mira, fantasma nem aviso) §152; **o kit da interface** (a pedra pintada, a estela da tela inicial, as folhas dos espaços, a palavra que acende no sulco) §155 | §28 |
 | **o controle (gamepad)**: o mapa de botões, os contextos, o cursor do caderno, o teclado do controle, os ícones dos botões, a vibração | **§222** | |
@@ -13563,7 +13563,7 @@ olhando pra cima e começando a chover, ele fechando o olho». Um ato novo (o 5,
 1. **Sem a lei** (`semLei`, 5,2 s): o mesmo enquadramento da briga do ato 1, a mesma cabra, a mesma mesa. Os dois param e olham para o dado… ninguém o
    joga. Voltam a puxar com mais força, a corda arrebenta, os dois caem, a cabra foge, e cada um vai embora de costas para o outro. Rima com o «em paz».
 2. **Começa a chover** (`chove`, 4 s): as nuvens fecham dos dois lados, a praça corre, uma mulher cobre a criança; uma pessoa fica, olhando para cima.
-3. **O rosto** (`rosto`, 8,9 s): ela, de cima, de muito perto (nós somos o céu). O 1º pingo a faz piscar; a testa franzida alisa; os olhos se fecham; a
+3. **O rosto** (`rosto`, 8,9 s): ela, de frente, de muito perto, em pé na rua (refeito: §265). O 1º pingo a faz piscar; ela ergue o rosto; os olhos se fecham; a
    água escorre como lágrima. Só então o balão VOCÊ, e a chuva LAVA o giz: o desenho inteiro escorre. É o modo como as pessoas somem.
 - No plano seguinte a chuva ainda cai, rala, e a 1ª pessoa a sumir na praça é ela.
 - É a única vez que um rosto é visto de perto no jogo. Não diz quem ela é, e ninguém explica a chuva.
@@ -13572,3 +13572,20 @@ olhando pra cima e começando a chover, ele fechando o olho». Um ato novo (o 5,
   grave de sempre, longe. Os atos seguintes passaram a 6 (o tempo) e 7 (a queda): `musicPrologo.ts` `q6` e `q7`.
 - **Mais ação nos planos que estavam duros:** na mesa da família os dois comem de verdade (molham o pão, levam à boca, mastigam) e, quando a criança some,
   as mãos param no ar e descem devagar; no silêncio depois do golpe, a criança chega para junto da mulher e o braço dela a envolve.
+
+## 265. O prólogo, 4ª rodada: o rosto e a mão com volume, e a chuva que cai de cima (pedido do Pedro, 22/12)
+
+Pedro: o rosto «tá muito redondo, o cabelo tá meio estranho»; a chuva «tá caindo nela como se ela tivesse deitado no chão, tem que cair verticalmente»; a mão que
+segura o dado «ficou bem estranha». E, durante o trabalho: pode ficar de frente, com a qualidade de detalhe de antes.
+- **O relevo** (`ui/conto/relevo.ts`): o que se vê de muito perto virou corpo em 3D de verdade. Superfícies em grade, uma memória de profundidade, a luz calculada em
+  cada ponto, a sombra mole onde uma coisa encosta na outra, o fio escuro onde uma passa na frente da outra, o contorno claro por fora. O pintor (`vivo.ts`, `rel`)
+  troca isso por giz em oito degraus misturados dois a dois: a sombra é lisa, sem buracos pretos no claro. De longe (`gr`), o grão de sempre, igual ao das figuras.
+- **O rosto** (`rostoviva.ts`): medidas de gente (os olhos no meio da cabeça; testa, nariz e queixo em três partes iguais), o osso do nariz, as órbitas, a maçã, os
+  lábios, o queixo; o cabelo em dois lençóis de fios que nascem na risca e caem nos ombros. Por cima, o que é risco: pálpebras, cílios, íris com raios, sobrancelha
+  fio por fio, sardas, mechas coladas. A sobrancelha sobe por dentro (tristeza), nunca por fora (raiva).
+- **A chuva cai de cima para baixo, sempre.** Ela está em pé na rua, de frente, a Casa partida ao fundo; ergue o rosto uns 12 graus. Os pingos estouram na pele, nos
+  ombros e na cabeça, e a água desce contornando o nariz e a maçã.
+- **A mão** (`maoviva.ts`, no lugar da `mao3`): a palma em fatias, os dedos que engrossam nas juntas, a carne do polegar, as unhas no dorso. O dado é um corpo
+  sólido entre os dedos. **Um gesto só** para segurá-lo (`SEGURA`): o polegar na frente, o indicador e o médio atrás. É o mesmo em pegar, sacudir, parar e devolver.
+- **O dado de perto** (`dadoVivo`) é da mesma pedra em todos os planos: na mão, no ar e na laje.
+- **O peso:** 30 a 65 ms por quadro no PC de teste sem placa de vídeo, a mesma faixa de antes.

@@ -4,11 +4,10 @@
 import { hash, rnd } from '../../scene/chalkdraw';
 import { cidade3d, type Extra } from './cidadeviva';
 import { ceu, nuvens } from './estrelaviva';
-import { chapa } from './gente';
 import { cabra, massa } from './pecasvivas';
+import { rosto3 } from './rostoviva';
 import { andando, cl, de, EM_PE, figura, mistura, mix, roda, salta, suave, type Pose, type Roupa, type VCena, type VItem } from './vivo';
 
-const TAU = Math.PI * 2;
 const DANO = { dano: 1, frio: 1 };
 
 // ── a chuva vista de lado: riscos inclinados, três distâncias; `k` 0..1 = quanto chove
@@ -146,228 +145,93 @@ export const chove = (t: number): VCena => {
   return c;
 };
 
-// ── 3 · O ROSTO ── de cima, de muito perto: ela olha para nós (para o céu). A chuva cai para longe de nós, na direção dela
+// ── 3 · O ROSTO ── de perto, ela em pé na rua, de três quartos: o 1º pingo, ela levanta o rosto para o céu, a chuva desce sobre ela, os olhos se fecham.
+// (Pedro, 22/12: na 1ª versão ela era vista de cima, e a chuva parecia cair em quem está deitado. Agora a chuva cai de cima para baixo, sempre)
 const LAVA = 6.7;
-const lerp = (a: number[][], b: number[][], u: number) => a.map((p, i) => [mix(p[0], b[i][0], u), mix(p[1], b[i][1], u)]);
+const velho = (g: VItem[], t: number): VItem[] => g.map((q) => ('rel' in q ? q : { ...q, t: q.t === 6 ? 6 : q.t === 4 ? 4 : t }));
 export const rosto = (t: number): VCena => {
-  const out: VItem[] = [];
-  const resp = Math.sin(t * 1.5) * 0.25;
-  const X = 60 + 0.5 * Math.sin(t * 0.5);
-  const Y = 25 + resp;
-  const at = (x: number, y: number): number[] => [X + x, Y + y];
-  const L = (ps: number[][], l = 1) => ps.map(([a, b]) => at(a * l, b));
-  // (os pingos que batem nela, e o susto de cada um)
-  const PINGOS: [number, number, number][] = [[1.15, 9.5, 7], [2.0, -4, -13.5], [2.65, -10.5, 5], [3.1, 6, -10], [3.45, 12, -3], [3.8, -7, 12], [4.1, 2, 17], [4.4, -12, -6], [4.7, 8.5, 12.5], [5.0, -2, -17], [5.25, 11, -9], [5.5, -9, 9], [5.8, 1.6, -13], [6.1, -13, 0]];
-  // os olhos: abertos, piscam com o 1º e o 2º pingo, apertam com a chuva, e se fecham devagar
+  // os pingos que batem nela: [quando, onde (x, y do rosto)]
+  const PINGOS: [number, number, number][] = [[1.15, 7.6, 3], [2.05, -2.4, -11], [2.75, 9.8, -1.5], [3.4, -6.5, 4], [3.9, 4.6, -12], [4.4, 9.4, 6.5], [4.9, -4.8, -9.5], [5.5, 2.4, 16], [6.0, -7.2, 7]];
   const pisca = (a: number) => Math.max(0, 1 - Math.abs((t - a) / 0.13));
-  const abre = cl(1 - 0.32 * de(t, 2.6, 3.8) - 0.75 * de(t, 4.1, 5.3) - pisca(1.24) - pisca(2.08) - 0.7 * pisca(3.2), 0, 1);
-  const paz = de(t, 4.3, 5.8); // (o rosto se entrega: a testa alisa, a boca se solta)
-
-  // o chão da praça lá embaixo, molhado: as lajes, os aros dos pingos
-  for (let k = -3; k <= 3; k++) out.push({ p: [[60 + k * 24 + 6, -12], [60 + k * 21 - 4, 62]], fino: true, t: 4 }, { p: [[-6, 25 + k * 15 - 2], [126, 25 + k * 15 + 3]], fino: true, t: 4 });
-  const ch = de(t, 1.4, 4);
-  for (let i = 0; i < 40 * ch; i++) {
-    const g = Math.floor(t * 1.5 + i * 0.31);
-    const c = (t * 1.5 + i * 0.31) % 1;
-    const p = [hash(i, g) * 130 - 5, hash(i + 90, g) * 76 - 12];
-    out.push({ p: roda(p[0], p[1], 0.4 + 3.4 * c, 14), fino: true, reto: true, t: 4 });
-  }
-  // o cabelo, comprido, molhado, espalhado em volta (o vento o mexe)
-  const v = (a: number) => 0.8 * Math.sin(t * 1.3 + a * 3);
-  // (cada fio nasce na risca do meio, contorna a cabeça e desce; nenhum vazio entre a testa e a beira do cabelo: um arco liso lia como capuz)
-  const fio = (l: number, f: number, k: number): number[][] => {
-    const o: number[][] = [[l * (0.3 + 0.5 * (f - 1)), -19.6 - 7.4 * (f - 1)]];
-    for (const [g, m] of [[-68, 1], [-42, 1], [-12, 1], [18, 1.02], [44, 1.06]]) {
-      const r = (g * Math.PI) / 180;
-      o.push([l * Math.cos(r) * 14.6 * f * m + 0.35 * Math.sin(k * 3.1 + g), Math.sin(r) * 21 * (0.94 + 0.3 * (f - 1)) + 0.4 * Math.sin(k * 1.7 + g * 0.1)]);
-    }
-    const x = l * (9.5 + 11 * (f - 1) * 2 + 1.6 * Math.sin(k * 2.3));
-    o.push([x + 1.4 * l * Math.sin(k) + v(k), 25 + 2 * Math.sin(k * 1.3)], [x + 2.6 * Math.sin(k * 0.9 + 1) + v(k + 1) * 1.4, 38]);
-    return o;
-  };
-  for (const l of [-1, 1]) {
-    // (a massa escura por baixo dos fios)
-    const m = [...fio(l, 1.47, 2), ...fio(l, 0.96, 5).reverse()];
-    const cf = chapa(L(m), 1);
-    out.push({ f: cf(0.9), k: 0 }, { f: cf(0), k: 0.2, t: 4 });
-    for (let k = 0; k < 40; k++) {
-      const f = 0.97 + 0.5 * ((k + 0.5) / 40) + 0.012 * Math.sin(k * 5);
-      out.push({ p: L(fio(l, f, k)), c: true, fino: k % 6 !== 2, e: 0.42, t: k % 4 === 0 ? 1 : k % 4 === 2 ? 5 : k % 4 === 1 ? 0 : 5 });
-    }
-  }
-  // o pescoço e os ombros, longe, embaixo do queixo
-  const om = chapa(L([[-7, 17], [-8, 24], [-16, 27], [-30, 32], [-36, 44], [36, 44], [30, 32], [16, 27], [8, 24], [7, 17]]), 2);
-  out.push({ f: om(0.4), k: 0.97 }, { f: om(0), k: 0.42 });
-  out.push({ f: chapa(L([[-7, 15], [-7.6, 23], [-3, 28.5], [3, 28.5], [7.6, 23], [7, 15]]), 2)(0), k: 0.72 }, { f: chapa(L([[-9, 14], [-6.5, 23], [0, 25.6], [6.5, 23], [9, 14]]), 2)(0), k: 0.5, x: true });
-  out.push({ p: Array.from({ length: 19 }, (_, k) => at(-20 + k * 2.22, 31 + Math.abs(k - 9) * 0.35 + (k % 2 ? 0.9 : -0.9))), apaga: true, e: 0.6 });
-
-  // ── o rosto ──
-  const face = [[0, -20.5], [6.5, -19.6], [11.6, -15.8], [14, -9.5], [14.5, -2.5], [13.9, 4], [12.4, 10], [9.4, 15.6], [5.2, 19.6], [0, 21.2], [-5.2, 19.6], [-9.4, 15.6], [-12.4, 10], [-13.9, 4], [-14.5, -2.5], [-14, -9.5], [-11.6, -15.8], [-6.5, -19.6]];
-  const ff = chapa(L(face), 2);
-  for (const l of [-1, 1]) { const o = chapa(L([[13.4, -4], [16.2, -5], [16.8, -1], [15.6, 4.6], [13.2, 5]], l), 2); out.push({ f: o(0.45), k: 0 }, { f: o(0), k: 0.7 }, { p: L([[14.6, -3], [15.8, -1.5], [14.8, 2.6]], l), c: true, apaga: true, e: 0.35 }); }
-  out.push({ f: ff(0.7), k: 0 }, { f: ff(0.25), k: 0.97 }, { f: ff(-0.15), k: 0.93 });
-  // a luz e a sombra: manchas de sombra, uma dentro da outra (a luz vem do céu, de frente)
-  const som = (ps: number[][], k: number, l = 1) => out.push({ f: chapa(L(ps, l), 2)(0), k, x: true });
-  for (const l of [-1, 1]) {
-    som([[10.5, -17], [14.6, -9], [15, 0], [13.8, 8], [10, 15.6], [8, 16.5], [11, 8], [12, -2], [10.6, -10]], 0.3, l); // o lado do rosto
-    som([[12.4, -12], [15, -5], [14.6, 4], [12.4, 9.5], [12.9, 0], [12.6, -6]], 0.45, l);
-    som([[6, 5.4], [11.6, 2.4], [12.6, 5.6], [9.6, 11], [7, 11.4], [7.8, 8]], 0.26, l); // embaixo da maçã
-    som([[2.2, -7.4], [5.2, -8.4], [9.4, -7.2], [10.6, -5], [8.8, -6.2], [5.6, -6.8], [3, -5.6]], 0.26, l); // a órbita
-    som([[3, -1.9], [6, -1.1], [9.6, -2.6], [8.6, -0.8], [6, 0], [3.6, -0.6]], 0.16, l); // debaixo do olho
-    som([[1.6, -7.4], [3, -7], [2.6, -3], [2.1, 1.4], [1.3, 1.8], [1.5, -3]], 0.36, l); // ao lado do nariz
-    som([[1.6, 3.2], [3.3, 2.4], [3.7, 4.2], [2.4, 5.4], [1, 5.4]], 0.3, l); // a asa do nariz
-  }
-  som([[-3.4, 5.4], [0, 6], [3.4, 5.4], [2, 7.9], [0, 8.3], [-2, 7.9]], 0.3); // embaixo do nariz
-  som([[-4, 14.3], [0, 14.9], [4, 14.3], [2.6, 16], [0, 16.5], [-2.6, 16]], 0.36); // embaixo do lábio
-  som([[-9, 15.8], [-4, 19], [0, 20], [4, 19], [9, 15.8], [5, 20.4], [0, 22], [-5, 20.4]], 0.3); // o queixo
-  // os brilhos
-  const br = (x: number, y: number, a: number, b: number, k: number) => { for (const [m, n] of [[1.25, 0.2], [0.9, 0.36], [0.55, 0.62], [0.28, 1]]) out.push({ f: roda(...(at(x, y) as [number, number]), a * m, 16, b * m), k: k * n, t: 9, v: true }); };
-  br(0, -13, 6, 3.4, 0.5);
-  br(0.1, 2.9, 1, 1.3, 0.75);
-  br(0, -3.6, 0.55, 4, 0.55);
-  br(-8.3, 4, 2.6, 1.7, 0.5);
-  br(8.3, 4, 2.6, 1.7, 0.5);
-  br(0, 18.2, 2.2, 1.2, 0.45);
-  // o nariz: as narinas e o contorno da ponta
-  for (const l of [-1, 1]) {
-    out.push({ p: L([[0.7, 5.1], [1.5, 4.7], [2.3, 5.2]], l), c: true, apaga: true, e: 0.75 });
-    out.push({ p: L([[2.5, 5.4], [3.5, 4.6], [3.4, 3], [2.7, 2.2]], l), c: true, apaga: true, e: 0.35 });
-    out.push({ p: L([[1.9, -6.4], [1.5, -3], [1.7, 0.6]], l), c: true, apaga: true, fino: true });
-  }
-  out.push({ p: L([[-0.9, 5.7], [0, 6.1], [0.9, 5.7]]), c: true, apaga: true, e: 0.35 }, { p: L([[-0.6, 6.7], [-0.7, 8.6]]), apaga: true, fino: true }, { p: L([[0.6, 6.7], [0.7, 8.6]]), apaga: true, fino: true });
-  // ── os olhos ──
-  for (const l of [-1, 1]) {
-    const cx = 6.1;
-    const cy = -4.1;
-    const alto = lerp([[2.9, 0.55], [4.2, 0.62], [6.1, 0.9], [8, 0.62], [9.7, 0.1]].map(([a, b]) => [a, cy + b]), [[2.7, 0.6], [4, -1.55], [6.1, -2.5], [8.2, -1.7], [9.7, -0.1]].map(([a, b]) => [a, cy + b]), abre);
-    const baixo = [[2.7, 0.6], [4.2, 1.35], [6.1, 1.75], [8.1, 1.3], [9.7, 0]].map(([a, b]) => [a, cy + b - 0.15 * (1 - abre)]);
-    if (abre > 0.08) {
-      const olho = [...alto, ...[...baixo].reverse()];
-      const of = chapa(L(olho, l), 1)(0);
-      out.push({ f: of, k: 0 }, { f: of, k: 0.97, t: 9 });
-      // a íris: um aro escuro, fios claros, a pupila, o reflexo do céu
-      const corta = (y: number) => Math.max(y, cy - 2.35 * abre + 0.25 * (1 - abre));
-      const ri = 2.05;
-      const olhar = [0.12 * Math.sin(t * 1.1), 0.05];
-      const iris = roda(cx + olhar[0] * l, cy - 0.2 + olhar[1], ri, 22).map(([a, b]) => [a, Math.min(cy + 1.6, corta(b))]);
-      out.push({ f: L(iris, l), k: 0 }, { f: L(iris, l), k: 0.3, t: 5 });
-      for (let k = 0; k < 14; k++) {
-        const g = (k / 14) * TAU;
-        const p0 = [cx + Math.cos(g) * 0.95, cy - 0.2 + Math.sin(g) * 0.95];
-        const p1 = [cx + Math.cos(g) * 1.8, cy - 0.2 + Math.sin(g) * 1.8];
-        if (p1[1] > corta(-99) && p1[1] < cy + 1.3) out.push({ p: L([p0, p1], l), fino: true, reto: true, t: k % 2 ? 1 : 0 });
-      }
-      const pup = roda(cx + olhar[0] * l, cy - 0.2, 0.78, 14).map(([a, b]) => [a, corta(b)]);
-      out.push({ f: L(pup, l), k: 0 });
-      if (abre > 0.45) out.push({ f: roda(...(at(l * cx - 0.55, cy - 0.85) as [number, number]), 0.42, 9), k: 1, t: 9 }, { dot: [...(at(l * cx + 0.5, cy + 0.4) as [number, number]), 0.18], t: 9 });
-      out.push({ f: L([[2.9, cy + 0.5], [3.5, cy + 0.05], [3.6, cy + 0.9]], l), k: 0.5, t: 0 }); // (o canto)
-    } else {
-      // (fechado: a pálpebra inteira, lisa, com a luz da chuva nela)
-      out.push({ f: chapa(L([[2.9, cy + 0.4], [4, cy - 1.4], [6.1, cy - 2.2], [8.2, cy - 1.6], [9.5, cy], [8, cy + 0.9], [6.1, cy + 1.2], [4.2, cy + 0.9]], l), 1)(0), k: 0.9 });
-      br(l * 6.1, cy - 0.8, 1.9, 0.6, 0.6);
-    }
-    // a pálpebra de cima (grossa, com os cílios), a dobra dela, a de baixo
-    out.push({ p: L(alto, l), c: true, apaga: true, e: 0.95 });
-    for (let k = 0; k < 9; k++) {
-      const u = 0.16 + (k / 8) * 0.84;
-      const n = u * 4;
-      const m = Math.min(3, Math.floor(n));
-      const p = [mix(alto[m][0], alto[m + 1][0], n - m), mix(alto[m][1], alto[m + 1][1], n - m)];
-      const c = mix(1.15, -1.0, abre) * (0.7 + 0.5 * u); // (abertos, para cima; fechados, para baixo)
-      out.push({ p: L([p, [p[0] + 0.35 * u + 0.1, p[1] + c * 0.55], [p[0] + 0.95 * u, p[1] + c]], l), c: true, apaga: true, e: 0.3 });
-    }
-    out.push({ p: L([[2.9, cy - 0.7 - 0.6 * abre], [4.3, cy - 2.3 - 0.35 * abre], [6.3, cy - 2.9 - 0.3 * abre], [8.6, cy - 2.2], [10, cy - 0.7]], l), c: true, apaga: true, e: 0.32 });
-    if (abre > 0.08) out.push({ p: L(baixo, l), c: true, apaga: true, e: 0.34 });
-    out.push({ p: L([[3.4, cy + 2.2], [5.4, cy + 3], [7.6, cy + 2.7]], l), c: true, apaga: true, fino: true });
-    // a sobrancelha: fio por fio; franzida no começo, lisa no fim
-    const fr = 1 - paz;
-    for (let k = 0; k < 24; k++) {
-      const u = k / 23;
-      const x = 2.1 + 8.7 * u;
-      const yb = -8.7 - 2.3 * Math.sin(Math.min(1, u * 1.25) * Math.PI * 0.62) + 1.5 * Math.max(0, u - 0.55) + fr * 0.8 * (1 - u) ** 2;
-      const g = mix(-1.2, 0.15, u) + 0.2 * Math.sin(k * 5);
-      const c = 1.5 * (1 - 0.4 * u);
-      for (const d of [0, 0.42]) out.push({ p: L([[x, yb + d], [x + Math.cos(g) * c, yb + d + Math.sin(g) * c * 0.7]], l), apaga: true, e: 0.36 });
-    }
-    if (fr > 0.2) out.push({ p: L([[0.8, -10.4], [1.1, -8.6], [0.8, -7.2]], l), c: true, apaga: true, fino: fr < 0.6, e: 0.3 });
-  }
-  // ── a boca: entreaberta; no fim, solta ──
-  const bo = 0.55 * (1 - paz) + 0.12 + 0.12 * Math.sin(t * 1.5);
-  const sup = [[-5, 11.2], [-2.6, 10.1], [-0.9, 9.5], [0, 9.95], [0.9, 9.5], [2.6, 10.1], [5, 11.2], [2.4, 11.15], [0, 11.35], [-2.4, 11.15]];
-  const inf = [[-5, 11.2], [-2.4, 11.2 + bo], [0, 11.4 + bo], [2.4, 11.2 + bo], [5, 11.2], [3, 13.3 + bo * 0.6], [0, 14 + bo * 0.6], [-3, 13.3 + bo * 0.6]];
-  out.push({ f: chapa(L(sup), 1)(0), k: 0.52, x: true }, { f: chapa(L(inf), 1)(0), k: 0.3, x: true }, { f: L([[-4.6, 11.2], [-2.2, 11.1], [0, 11.3], [2.2, 11.1], [4.6, 11.2], [2.2, 11.25 + bo], [0, 11.45 + bo], [-2.2, 11.25 + bo]]), k: 0 });
-  out.push({ p: L([[-5.2, 11], [-2.4, 11.15], [0, 11.35], [2.4, 11.15], [5.2, 11]]), c: true, apaga: true, e: 0.42 }, { p: L([[-3.2, 13.5 + bo * 0.6], [0, 14.2 + bo * 0.6], [3.2, 13.5 + bo * 0.6]]), c: true, apaga: true, fino: true });
-  br(-0.9, 12.7 + bo, 1.7, 0.5, 0.7);
-  for (const l of [-1, 1]) out.push({ p: L([[5.4, 10.7], [5.9, 11.4]], l), apaga: true, e: 0.35 });
-  // a beira do cabelo por cima da testa (os fios nascem na risca e abrem para os lados: sem isto, a borda lia como a de um capuz)
-  for (const l of [-1, 1]) {
-    const beira = (f: number, k: number, ate: number): number[][] => {
-      const o: number[][] = [[l * 0.25, -20.6 - 6 * (f - 0.9)]];
-      for (let m = 0; m <= ate; m++) {
-        const u = m / 6;
-        const r = ((-74 + 74 * u) * Math.PI) / 180;
-        const g = mix(f, 1.02, u * u);
-        o.push([l * Math.cos(r) * 14.7 * g, Math.sin(r) * 21 * g + 0.25 * Math.sin(k * 2.1 + m)]);
-      }
-      return o;
-    };
-    const cb = chapa(L([...beira(0.86, 1, 6), ...beira(1.12, 2, 6).reverse()]), 1);
-    out.push({ f: cb(0), k: 0 }, { f: cb(0), k: 0.2, t: 4 });
-    for (let k = 0; k < 26; k++) out.push({ p: L(beira(0.82 + 0.34 * (k / 25) + 0.012 * Math.sin(k * 7), k, 3 + (k * 5) % 4)), c: true, fino: k % 5 !== 1, e: 0.4, t: k % 4 === 0 ? 1 : k % 4 === 2 ? 5 : 0 });
-  }
-  // uma mecha colada na testa, e outra no rosto
-  for (const m of [[[2, -21], [5, -15.5], [3.6, -10.6]], [[4, -21], [8.4, -15], [9.5, -9.2], [11.6, -4]], [[-3, -21], [-8.4, -16], [-10.6, -10]], [[-11.5, -13], [-12.6, -3], [-10.2, 6.6], [-11, 12]]]) out.push({ p: L(m), c: true, apaga: true, e: 0.75 }, { p: L(m.map(([a, b]) => [a + 0.18, b])), c: true, fino: true, t: 1 });
-
-  // ── a água no rosto: cada pingo estoura, vira conta, e escorre para o lado (ela está virada para o céu) ──
+  const abre = cl(1 - 0.25 * de(t, 2.6, 3.8) - 0.85 * de(t, 4.1, 5.3) - pisca(1.24) - pisca(2.05) - 0.8 * pisca(3.05), 0, 1);
+  const paz = de(t, 4.2, 5.8);
+  const molha = de(t, 1.6, 4.6);
+  const ergue = 1 + 9 * suave((t - 1.45) / 1.7) + 2 * suave((t - 4.2) / 1.6) + 0.5 * Math.sin(t * 1.5);
+  const X = 60;
+  const Y = 23 + 0.35 * Math.sin(t * 1.5);
+  const r = rosto3({ x: X, y: Y, e: 1.02, vira: -5 + 3 * suave((t - 1.3) / 2.4) + 0.8 * Math.sin(t * 0.7), ergue, rola: 1.5 * suave((t - 4) / 2), abre, paz, boca: 0.35 * de(t, 1.2, 2) * (1 - 0.7 * paz) + 0.12 * Math.sin(t * 1.5), molha, olhar: [mix(-0.35, 0, de(t, 1.3, 1.8)), mix(0.05, -0.55, de(t, 1.35, 1.9))], t });
+  // ── a água na pele: o pingo estoura, vira conta, e desce pelo rosto, contornando o que encontra ──
   const ag: VItem[] = [];
+  const conta = (x: number, y: number, k: number) => {
+    const p = r.P(x, y, 0.25);
+    if (!r.ve(p)) return;
+    ag.push({ f: roda(p[0] + 0.1, p[1] + 0.12, 0.42 * k, 11, 0.6 * k), k: 0 }, { f: roda(p[0], p[1], 0.36 * k, 11, 0.52 * k), k: 0.98, t: 9 });
+  };
+  const fio = (c: number[][], u: number, seca: number, e: number) => {
+    // (o caminho até onde a água chegou; o rastro brilha e seca)
+    let g: number[][] = [];
+    const n = 26;
+    const solta = () => { if (g.length > 1 && seca < 1) ag.push({ p: g.map(([a, b]) => [a + 0.24, b]), c: true, fino: true, t: 5 }, { p: g, c: true, e, fino: e <= 0, t: 9 }); g = []; };
+    let f = c[0];
+    for (let k = Math.floor(seca * u * n); k <= n * u; k++) {
+      const w = (k / n) * (c.length - 1);
+      const m = Math.min(c.length - 2, Math.floor(w));
+      f = [mix(c[m][0], c[m + 1][0], w - m) + 0.16 * Math.sin(k * 1.3 + c[0][0]), mix(c[m][1], c[m + 1][1], w - m)];
+      const p = r.P(f[0], f[1], 0.1);
+      if (r.ve(p)) g.push([p[0], p[1]]);
+      else solta();
+    }
+    solta();
+    return f;
+  };
   for (const [t0, x, y] of PINGOS) {
     const b = t - t0;
-    if (b < -0.22) continue;
+    if (b < -0.12) continue;
+    const p = r.P(x, y, 0.2);
     if (b < 0) {
-      // (o pingo caindo: de perto de nós para longe)
-      const k = -b / 0.22;
-      const p = at(x + (x - 0) * k * 2.4, y + y * k * 2.4);
-      const r = 0.5 + 3.4 * k * k;
-      ag.push({ f: roda(p[0], p[1], r, 16), k: 0 }, { f: roda(p[0], p[1], r, 16), k: 0.25, t: 5 }, { p: roda(p[0], p[1], r, 18), e: 0.35 + 0.3 * k, t: 3 }, { f: roda(p[0] - r * 0.3, p[1] - r * 0.35, r * 0.24, 8), k: 1, t: 9 });
+      const d = -b * 190;
+      ag.push({ p: [[p[0], p[1] - d - 5], [p[0], p[1] - d]], e: 0.4, t: 9, reto: true });
       continue;
     }
-    const p = at(x, y);
-    if (b < 0.34) {
-      // (a coroa)
-      const u = b / 0.34;
-      for (let k = 0; k < 7; k++) { const g = (k / 7) * TAU + x; const r0 = 0.7 + 2.6 * u; ag.push({ p: [[p[0] + Math.cos(g) * r0, p[1] + Math.sin(g) * r0], [p[0] + Math.cos(g) * (r0 + 1.5 * (1 - u)), p[1] + Math.sin(g) * (r0 + 1.1 * (1 - u))]], apaga: true, fino: true }, { f: roda(p[0] + Math.cos(g) * (r0 + 1.8), p[1] + Math.sin(g) * (r0 + 1.8) - 1.2 * Math.sin(u * Math.PI), 0.5 * (1 - 0.6 * u), 8), k: 0 }, { dot: [p[0] + Math.cos(g) * (r0 + 1.8), p[1] + Math.sin(g) * (r0 + 1.8) - 1.2 * Math.sin(u * Math.PI), 0.3 * (1 - u) + 0.1], t: 9 }); }
-      ag.push({ p: roda(p[0], p[1], 0.6 + 2.1 * u, 16, 0.5 + 1.7 * u), apaga: true, e: 0.35 });
+    if (!r.ve(p)) continue;
+    if (b < 0.3) {
+      const u = b / 0.3;
+      for (let k = 0; k < 6; k++) {
+        const g = -Math.PI * (0.12 + (0.76 * k) / 5);
+        const d = 0.8 + 3.4 * u;
+        const q = [p[0] + Math.cos(g) * d, p[1] + Math.sin(g) * d * 0.9 + 3.2 * u * u];
+        ag.push({ p: [q, [q[0] - Math.cos(g) * 0.8, q[1] - Math.sin(g) * 0.8]], fino: true, reto: true, t: 9 });
+      }
     }
-    // escorre: para fora, contornando
     const s = Math.sign(x) || 1;
-    // (desce: contorna o nariz e a maçã do rosto, e pinga do queixo)
-    const cam = [[x, y], [x + s * 0.5, y + 4], [x + s * (Math.abs(x) < 4 ? 2.6 : 0.3), y + 9], [x * 0.94 + s * (Math.abs(x) < 4 ? 3 : 0.2), y + 15], [x * 0.82 + s * 1.5, y + 23]];
-    const an = cl((b - 0.12) / 2.1) ** 1.3;
-    const tr: number[][] = [];
-    for (let k = 0; k <= 20; k++) {
-      const u = (k / 20) * an * 4;
-      const m = Math.min(3, Math.floor(u));
-      const w = u - m;
-      const px = mix(cam[m][0], cam[m + 1][0], w) + 0.28 * Math.sin(k * 1.1 + x);
-      const py = mix(cam[m][1], cam[m + 1][1], w);
-      if (Math.hypot(px / 14.2, (py - 0.5) / 20.4) > 1) break;
-      tr.push(at(px, py));
-    }
-    if (tr.length < 2) continue;
-    const rs = 1 - cl((b - 2.6) / 1.2); // (o rastro seca)
-    if (rs > 0) ag.push({ p: tr.map(([a, c]) => [a + 0.26, c]), c: true, apaga: true, fino: true }, { p: tr, c: true, e: 0.34, t: 9 });
-    const f = tr[tr.length - 1];
-    if (an < 1) ag.push({ f: roda(f[0], f[1], 0.78, 12, 1.05), k: 0 }, { f: roda(f[0], f[1], 0.58, 12, 0.85), k: 0.45, t: 1 }, { dot: [f[0] - 0.18, f[1] - 0.32, 0.22], t: 9 });
+    const a = Math.abs(x);
+    const c = a < 2.6 ? [[x, y], [x + s * 0.6, mix(y, -5, 0.6)], [s * 2.1, -3.4], [s * 2.7, 1], [s * 4.1, 6.5], [s * 5.0, 11], [s * 4.8, 16], [s * 3.2, 20.5]] : a < 6 && y < -4 ? [[x, y], [x + s * 0.4, -7.5], [s * 9.4, -4.4], [s * 10.2, 0], [s * 9.6, 6], [s * 8.2, 12], [s * 6, 17.6]] : [[x, y], [x + s * 0.2, y + 3], [x * 0.95, y + 7], [x * 0.82, Math.min(17, y + 12)], [x * 0.66, Math.min(20, y + 16)]];
+    const u = cl((b - 0.1) / 2) ** 1.25;
+    const f = fio(c, u, cl((b - 1.7) / 1.3), 0);
+    if (u < 1) conta(f[0], f[1], 1);
   }
-  // a lágrima (ou a chuva: não se sabe), do canto do olho fechado para a orelha
-  for (const [l, t0] of [[1, 5.0], [-1, 5.7]]) {
-    const u = cl((t - t0) / 1.6);
+  // a lágrima (ou a chuva: não se sabe), do canto do olho que se fechou
+  for (const [l, t0] of [[1, 5.0], [-1, 5.6]]) {
+    const u = suave((t - t0) / 1.7);
     if (u <= 0) continue;
-    const c = [[7.6, -2.6], [8.1, 1.5], [7.7, 6], [6.6, 11.5], [5.2, 18]];
-    const tr: number[][] = [];
-    for (let k = 0; k <= 14; k++) { const w = (k / 14) * suave(u) * 4; const m = Math.min(3, Math.floor(w)); tr.push(at(l * mix(c[m][0], c[m + 1][0], w - m), mix(c[m][1], c[m + 1][1], w - m))); }
-    const f = tr[tr.length - 1];
-    ag.push({ p: tr.map(([a, b]) => [a + 0.32, b]), c: true, apaga: true, e: 0.36 }, { p: tr, c: true, e: 0.46, t: 9 }, { f: roda(f[0], f[1], 0.95, 12, 1.1), k: 0 }, { f: roda(f[0], f[1], 0.75, 12, 0.9), k: 0.5, t: 1 }, { dot: [f[0] - 0.25, f[1] - 0.3, 0.26], t: 9 });
+    const f = fio([[7.2 * l, 0.6], [7.0 * l, 3.4], [6.4 * l, 7.4], [6.2 * l, 11.5], [5.2 * l, 16], [3.8 * l, 19.8]], u, 0, 0.26);
+    conta(f[0], f[1], 1.2);
+  }
+  // (o queixo pinga)
+  if (t > 3.6) for (let k = 0; k < 2; k++) { const c = ((t * 0.9 + k * 0.5) % 1); const p = r.P(-0.6 + k * 1.6, 21.5); ag.push({ p: [[p[0], p[1] + c * c * 40], [p[0], p[1] + c * c * 40 + 1.2 + 2 * c]], e: 0.34, t: 9, reto: true }); }
+  // ── a rua atrás dela, longe, escura; as nuvens fechadas; a chuva de cima para baixo, atrás e na frente ──
+  const ch = de(t, 0.9, 3.6);
+  const { cena: fundo } = cidade3d(140 + t, { p: [-1.6, 1.7, 9.4], yaw: 24, pitch: 13 + 0.35 * ergue, f: 74 }, -99, { ...DANO, so: true, era: 0.1 });
+  fundo.g[0].i = [...ceu(t, { ate: 40, esc: 1.2 }), ...fecha(t + 9, 1)];
+  const bate: VItem[] = [];
+  // (os pingos que estouram nos ombros e no alto da cabeça)
+  const q = rnd(77 + Math.floor(t * 12));
+  for (let k = 0; k < 16 * ch; k++) {
+    const om = q() < 0.72;
+    const l = q() < 0.5 ? -1 : 1;
+    const x = om ? X + l * (13 + q() * 20) : X + (q() - 0.5) * 22;
+    const y = om ? Y + 24.5 + 0.011 * (Math.abs(x - X) - 9) ** 2 + 3 * q() : r.P(0, -20)[1] - 5 + 0.03 * (x - X) ** 2;
+    for (const a of [-0.9, -0.2, 0.7]) bate.push({ p: [[x + a, y], [x + a * 2.2, y - 0.8 - q() * 1.1]], fino: true, reto: true, t: 1 });
   }
   // ── A CHUVA LAVA O GIZ ── cada coluna do desenho escorre: de cima para baixo ele se apaga, e o giz desce em fios
   const lv: VItem[] = [];
@@ -395,20 +259,11 @@ export const rosto = (t: number): VCena => {
       if (k % 3 === 0) lv.push({ p: [[x + ond(20), Math.max(y0, g - 46)], [x + ond(30), g - 16]], fino: true, t: 4 });
     }
   }
-  // a chuva, de cima: os riscos correm da beira da tela para o meio
-  const cv: VItem[] = [];
-  const q2 = rnd(808);
-  for (let k = 0; k < 130 * ch * (1 - de(t, LAVA + 1.2, LAVA + 2)); k++) {
-    const a = q2() * TAU;
-    const ph = (q2() + t * (1.5 + 0.9 * q2())) % 1;
-    const alvo = 4 + 46 * q2();
-    const r = mix(96, alvo, 1 - (1 - ph) ** 2);
-    const l = mix(9, 0.8, ph);
-    cv.push({ p: [[60 + Math.cos(a) * r, 25 + Math.sin(a) * r * 0.72], [60 + Math.cos(a) * (r + l), 25 + Math.sin(a) * (r + l) * 0.72]], fino: ph > 0.35, e: 0.34, reto: true, t: ph < 0.4 ? 1 : 5 });
-  }
-  const g = 1 + 0.02 * t; // (chega perto, devagar)
-  const E: [number, number, number] = [g, 60, 24];
-  const c: VCena = { g: [{ i: out, ferve: 4, treme: 0.07, esc: E }, { i: ag, ferve: 0, treme: 0, esc: E }, { i: cv, ferve: 0 }, { i: lv, ferve: 2, treme: 0.1 }], escuro: 0.35 + 0.6 * de(t, LAVA, LAVA + 1.6) };
-  c.b = [{ w: ['voce'], x: 60, y: -1, tx: 60, ty: -20, s: 1.3, k: Math.min(salta(t, 5.95, 6.25), 1 - de(t, LAVA + 0.75, LAVA + 0.95)) }];
+  const g = 1 + 0.022 * t; // (chega perto, devagar)
+  const E: [number, number, number] = [g, 58, 22];
+  const fg = fundo.g.map((x) => ({ ...x, i: velho(x.i, 5), esc: [1 + 0.008 * t, 58, 22] as [number, number, number] }));
+  const some = 1 - de(t, LAVA + 1.2, LAVA + 2);
+  const c: VCena = { g: [...fg, { i: chuva(t + 3, 1.7 * ch * some, { v: 0.045 }), t: 5 }, { i: r.i, ferve: 4, treme: 0.05, esc: E }, { i: ag, ferve: 0, treme: 0, esc: E }, { i: bate, ferve: 0, esc: E }, { i: chuva(t + 11, 0.6 * ch * some, { v: 0.045 }), ferve: 0 }, { i: lv, ferve: 2, treme: 0.1 }], escuro: 0.3 + 0.65 * de(t, LAVA, LAVA + 1.6) };
+  c.b = [{ w: ['voce'], x: 93, y: 5, tx: 97, ty: -14, s: 1.45, k: Math.min(salta(t, 5.95, 6.25), 1 - de(t, LAVA + 0.75, LAVA + 0.95)) }];
   return c;
 };

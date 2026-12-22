@@ -4,8 +4,8 @@
 import { rnd } from '../../scene/chalkdraw';
 import { cidade3d } from './cidadeviva';
 import { ceu, nuvens } from './estrelaviva';
-import { ABERTA, mao3, mistura3, POL_ABERTO, POL_PUNHO, PUNHO } from './gente';
-import { cabra, dado, giro, gx, gy, gz, junta } from './pecasvivas';
+import { ABERTA, dadoVivo, MEIA_ARESTA, maoViva, mistura3, NA_MAO, POL_ABERTO, POL_SEGURA, SEGURA } from './maoviva';
+import { cabra, giro, gx, gy, gz, junta } from './pecasvivas';
 import { andando, cl, de, EM_PE, figura, mistura, mix, roda, salta, suave, type Pose, type Roupa, type VCena, type VItem } from './vivo';
 
 const TAU = Math.PI * 2;
@@ -84,17 +84,16 @@ export const sacode = (t: number, passo: number): VCena => {
   const y = mix(66, 28, vai) + sac * 2.1 + cai * 7 - sobe * 17;
   const x = 60 + sac * 1.1;
   const abre = de(t, 1.96, 2.12);
-  // (o dado dentro da mão: aparece entre os dedos, e chacoalha)
-  const naMao = t < 2.05 ? dado(x - 0.6 + sac * 0.8, y - 6.4 - Math.abs(sac) * 1.1, 5.2, giro(34, t < 0.4 ? 20 : t * 420, 30 * sac), { e: 0.42 }) : [];
-  const mm = mao3(x, y, 17, {
-    m: junta(gz(-sac * 6 + 3), junta(gy(-14 + sac * 8), gx(-8 + cai * 10 + 14 * abre))),
-    dedos: mistura3(PUNHO.map(([p, q, r, s]) => [p - 12, q - 14 + sac * 3, r - 10, s]), ABERTA, abre) as [number, number, number, number][],
-    pol: mistura3(POL_PUNHO, POL_ABERTO, abre),
-    dentro: { z: 0.5, i: naMao },
+  // (o dado preso entre o polegar e os dedos; no alto, a mão se abre e ele voa)
+  const M = junta(gz(-6 - sac * 7 + 6 * abre), junta(gy(mix(-56, -14, abre) + sac * 7), gx(-6 + cai * 8 + 10 * abre)));
+  const i = maoViva(x + 1.5, y + 5, 18, {
+    m: M,
+    dedos: mistura3(SEGURA.map(([p, q, r, s]) => [p + 3 * sac, q + 4 * sac, r, s]), ABERTA, abre),
+    pol: mistura3(POL_SEGURA, POL_ABERTO, abre),
+    dado: t < 2.05 ? { p: NA_MAO, s: MEIA_ARESTA, m: junta(gz(-sac * 9), giro(24, 30 + 5 * sac, -6)) } : undefined,
   });
-  const i = [...mm.tras, ...mm.frente];
   const voo = Math.max(0, t - 2.05);
-  const d: VItem[] = voo > 0 ? dado(x - 0.6, y - 9 - voo * 175, 5.2 + voo * 14, giro(34 + voo * 60, 860 + voo * 700, 20)) : [];
+  const d: VItem[] = voo > 0 ? dadoVivo(x - 0.6, y - 9 - voo * 175, 5.2 + voo * 14, giro(34 + voo * 60, 860 + voo * 700, 20)) : [];
   // os riscos do sacudir
   const r: VItem[] = [];
   if (forca > 0.5 && t < 1.75) for (const l of [-1, 1]) for (let k = 0; k < 3; k++) r.push({ p: [-0.35, 0, 0.35].map((a) => [x + l * Math.cos(a) * (17 + k * 3.4 + sac), y + 4 + Math.sin(a) * (17 + k * 4)]), c: true, fino: k > 0, e: 0.6, t: k > 1 ? 5 : 1 });
@@ -138,7 +137,7 @@ export const noAr = (t: number): VCena => {
     const yy = 53 + 2 * Math.sin(k * 2.7) + 5 * h;
     g2.push(...figura(x, yy + 24, 32, { ...EM_PE, inc: (60 - x) * 0.06, cab: (60 - x) * 0.16, be: k % 3 === 0 ? [-150, -168] : [-14, -6], bd: k % 4 === 1 ? [152, 170] : [14, 6] }, { cabelo: (['curto', 'coque', 'pano', 'solto'] as const)[k % 4], listras: 1 }));
   }
-  return { g: [{ i: r, ferve: 0 }, { i: longe(g2, 5), ferve: 3 }, { i: brilho }, { i: dado(60 + 2 * Math.sin(u * 6), y, s, m), ferve: 2, treme: 0.1 }], luz: 0.05 * h };
+  return { g: [{ i: r, ferve: 0 }, { i: longe(g2, 5), ferve: 3 }, { i: brilho }, { i: dadoVivo(60 + 2 * Math.sin(u * 6), y, s, m), ferve: 2, treme: 0.1 }], luz: 0.05 * h };
 };
 
 // 4 · a laje: ele bate, quica duas vezes, gira na quina e para. UM em cima
@@ -213,7 +212,7 @@ export const naLaje = (t: number, passo: number): VCena => {
   const c = praca(t + 12, 6.5, 6.4, 2.4, -15);
   const dx = tr * Math.sin(passo * 2.4);
   const dy = tr * Math.cos(passo * 3.1);
-  c.g.push({ i: longe(gente), ferve: 3 }, { i: mesa, ferve: 0 }, { i: po }, { i: bri }, { i: dado(x, y, S, m), ferve: 3, treme: 0.1 });
+  c.g.push({ i: longe(gente), ferve: 3 }, { i: mesa, ferve: 0 }, { i: po }, { i: bri }, { i: dadoVivo(x, y, S, m), ferve: 3, treme: 0.1 });
   for (const g of c.g) (g.dx = dx), (g.dy = dy);
   c.luz = 0.06 * cer;
   return c;
