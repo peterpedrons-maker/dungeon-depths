@@ -12,6 +12,8 @@ import { Kit, lambert, LAMP_OFF } from '../kit';
 import { makeBrazier, type Brazier } from '../brazier';
 import { makeFuse, serpentine } from '../firegrid';
 import { mkBox, roomShell } from './shell';
+import { propsGrades } from './cap1Props';
+import { rarosGrades, somTrapos } from '../sonsCap1';
 import type { Ctx, Room } from '../types';
 import { T } from '../../i18n';
 
@@ -34,9 +36,8 @@ export function buildChamaCurta(ctx: Ctx): Room {
   const { X0, X1, Z0, Z1, H } = S;
 
   // colunas em zigue-zague na galeria (fora dos labirintos)
-  S.pillar(1.6, zs(12), 0.8);
-  S.pillar(-0.6, zs(19.5), 0.8);
-  S.pillar(2.6, zs(16.5), 0.8);
+  const COLUNAS: [number, number][] = [[1.6, zs(12)], [-0.6, zs(19.5)], [2.6, zs(16.5)]];
+  for (const [x, z] of COLUNAS) S.pillar(x, z, 0.8);
 
   // ── os quatro braseiros da galeria ──
   const keys = ['G', 'M', 'P1', 'P2'] as const;
@@ -95,6 +96,8 @@ export function buildChamaCurta(ctx: Ctx): Room {
   kit.torch(X1 - 0.1, 1.8, zs(20), -1, 0, 2.2);
   kit.torch(X0 + 0.1, 1.8, zs(23), 1, 0, 3.1);
   S.decorate();
+  // (22/12, docs/props_salas.md) quem visitava, deste lado do portão; quem ficava, do outro. Rente às paredes: longe do óleo, dos braseiros e da corrida
+  propsGrades(kit, { X0, X1, Z0, Z1, H, gateZ: GATE_Z, portao: grate, colunas: COLUNAS.map(([, z]) => z) });
 
   let solved = false;
   let doorOpen = 0;
@@ -155,6 +158,7 @@ export function buildChamaCurta(ctx: Ctx): Room {
     clampDie: S.clampDie,
     groundY: () => 0,
     surfaceAt: (x, z) => kit.surfaceAt(x, z),
+    ambience: { raros: rarosGrades(X1) }, // (a corrente da tarimba caída, de longe em longe)
     dieFloor: () => 0,
     holdsDie: () => false,
     update(dt, t) {
@@ -170,7 +174,10 @@ export function buildChamaCurta(ctx: Ctx): Room {
       }
       // (sonoplasta, 22/12) O PORTÃO: ferro só na SUBIDA, uma vez, quando começa a subir (a grade de «Pendurada»); a DESCIDA é muda de propósito: ela avisaria
       // que o tempo acabou, e isso o jogador vê ou não vê
-      if (gateLeft > 0 && !gateSobe && gateK < 0.5 && ctx.here()) ctx.sfx('latchOpen', 'grade', new THREE.Vector3(0, 1.6, GATE_Z), 0.8);
+      if (gateLeft > 0 && !gateSobe && gateK < 0.5 && ctx.here()) {
+        ctx.sfx('latchOpen', 'grade', new THREE.Vector3(0, 1.6, GATE_Z), 0.8);
+        somTrapos(ctx, GATE_Z); // (e os trapos atados nas barras roçam junto)
+      }
       gateSobe = gateLeft > 0;
       if (gateLeft > 0) {
         gateLeft -= run;

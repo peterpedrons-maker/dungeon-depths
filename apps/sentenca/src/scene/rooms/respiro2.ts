@@ -22,6 +22,8 @@ import { ceilingWithHoles, holeCeilingMat, skyHole } from '../skyhole';
 import type { Box, Ctx, Interactable, Rect, Room } from '../types';
 import { T as Tr } from '../../i18n';
 import { muralTex } from '../murais';
+import { propsBanhos } from './cap1Props';
+import { rarosBanhos } from '../sonsCap1';
 
 const HALL = 1.2; // o chão do salão
 const EY = 2.7; // o patamar da entrada
@@ -404,6 +406,7 @@ export function buildRespiro2(ctx: Ctx): Room {
   if (import.meta.env.DEV) {
     ((globalThis as Record<string, unknown>).__banhos = () => ({ lit: braz.map((b) => b.lit), bowls: braz.map((b) => b.bowl.toArray()), solved, gem: gemTaken, cold: +cold.toFixed(1), banner: +banner.k.toFixed(2), bannerAt: banner.center.toArray(), bonusBanner, p4: p4Taken, point: point.state(), die: diePos.toArray() }));
   }
+  propsBanhos(kit, { HALL, EY, pools: POOLS }); // (22/12, docs/props_salas.md: o que os banhistas deixaram; a piscina funda fica limpa)
   kit.bake();
 
   return {
@@ -454,7 +457,7 @@ export function buildRespiro2(ctx: Ctx): Room {
     },
     groundY,
     surfaceAt: (x, z) => kit.surfaceAt(x, z),
-    ambience: { quiet: true }, // o som do lugar: respiro, menos música (DESIGN.md §79)
+    ambience: { quiet: true, raros: rarosBanhos(HALL) }, // o som do lugar: respiro, menos música (DESIGN.md §79)
     dieFloor: groundY,
     holdsDie: () => false,
     update(dt, t) {

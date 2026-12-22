@@ -19,6 +19,8 @@ import type { Box, Ctx, Room } from '../types';
 import { beamMotes, column, drip, flagstones, floorPlane, groinVault, masonry, reliefMat, ST, stoneBox, torchSmoke, transverseArch } from '../arch';
 import { fineDust, lightShaft } from '../fx';
 import { windNear } from '../ambience';
+import { propsVestibulo } from './cap1Props';
+import { rarosFila } from '../sonsCap1';
 import { T as Tr } from '../../i18n';
 import type { Text } from '../../i18n';
 
@@ -873,6 +875,7 @@ export function buildVestibulo(ctx: Ctx, v: VestVariant): Room {
     }
   };
 
+  if (A2) propsVestibulo(kit, X0, X1, Z0, Z1); // (22/12, docs/props_salas.md: a fila de quem esperava a vez; o último tramo fica vazio)
   kit.bake();
   if (A2) {
     kit.group.userData.ownShadows = true;
@@ -955,7 +958,9 @@ export function buildVestibulo(ctx: Ctx, v: VestVariant): Room {
               { x: X0 + 0.2, y: 0.1, z: Z0 + 4.4 },
             ],
           }
-        : undefined,
+        : A2
+          ? { raros: rarosFila(X0) } // (o banco e a corda da fila, de longe em longe)
+          : undefined,
     dieFloor: () => 0,
     holdsDie: () => false,
     update(dt, t) {
