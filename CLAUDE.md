@@ -50,7 +50,10 @@ sob `apps/`. Cada jogo é um projeto Vite completo e isolado: seu próprio `pack
   densa em volta da câmera roda toda na GPU (`src/game/grass.ts`), construções e marcos ficam em `src/game/village.ts` (posições em
   `LANDMARKS` no `vale.ts`, que também define biomas e canteiros de flores), gente em `src/game/npcs.ts` e bichos mansos em
   `src/game/critters.ts` (os dois só enfeite, sem regra de jogo), a água (rio com correnteza, lago parado, raso pisável) é um shader
-  em `src/game/water.ts` e a colisão usa a grade de `src/sim/collision.ts`. Relevo só visual (`src/sim/terrain.ts`, em TS e GLSL).
+  em `src/game/water.ts` e a colisão usa a grade de `src/sim/collision.ts`. Relevo só visual (`src/sim/terrain.ts`, em TS e GLSL). Personagens: corpo e roupas esculpidos em
+  `src/game/gear.ts` (malha com borda nítida entre materiais e braços abertos na escultura, `src/game/sculpt.ts`), rosto pintado
+  projetado na cabeça (`src/game/face.ts`), passada/descanso/esquivas por curvas (`src/game/gait.ts`), arma guardada fora de
+  combate (`Rig.stow` / `Player.updateStow`) e capa por modelo de vento (`CapeWind` em `src/game/jiggle.ts`).
   Texturas de foto CC0 em `src/assets/tex/`. Visual liso (sem pixel art; sombreado em degradê), câmera em 3ª pessoa estilo WoW
   (gira/inclina/zoom, fica no ângulo que o jogador deixou), qualidade automática se o jogo ficar lento, céu com nuvens e serra em
   volta do vale (`src/game/sky.ts`), minimapa e mapa (M). Save em `localStorage`. Publicado em

@@ -97,16 +97,16 @@ const DETAIL_UNIFORMS = {
 // pela cor do pixel: grama onde é verde, terra onde é marrom.
 const DETAIL_GLSL = /* glsl */ `
 uniform highp sampler2DArray tDetail;
-uniform float uDetailScale[13];
-uniform float uDetailAmount[13];
+uniform float uDetailScale[14];
+uniform float uDetailAmount[14];
 uniform highp sampler2DArray tPhoto;
 varying float vTex;
 varying vec3 vLP;
 varying vec3 vLN;
 // camadas que usam textura de foto: índice na tPhoto, escala (repetições por unidade) e força
-const float PH_IDX[13] = float[13](-1.0, 5.0, 4.0, 6.0, -1.0, -1.0, -1.0, -1.0, 8.0, 7.0, -1.0, -1.0, -1.0);
-const float PH_SC[13] = float[13](1.0, 0.55, 0.32, 0.45, 1.0, 1.0, 1.0, 1.0, 0.42, 0.3, 1.0, 1.0, 1.0);
-const float PH_AM[13] = float[13](0.0, 1.0, 1.0, 0.85, 0.0, 0.0, 0.0, 0.0, 0.9, 0.7, 0.0, 0.0, 0.0);
+const float PH_IDX[14] = float[14](-1.0, 5.0, 4.0, 6.0, -1.0, -1.0, -1.0, -1.0, 8.0, 7.0, -1.0, -1.0, -1.0, -1.0);
+const float PH_SC[14] = float[14](1.0, 0.55, 0.32, 0.45, 1.0, 1.0, 1.0, 1.0, 0.42, 0.3, 1.0, 1.0, 1.0, 1.0);
+const float PH_AM[14] = float[14](0.0, 1.0, 1.0, 0.85, 0.0, 0.0, 0.0, 0.0, 0.9, 0.7, 0.0, 0.0, 0.0, 0.0);
 vec3 triDetail(float layer) {
   int li = int(layer + 0.5);
   vec3 w = pow(abs(normalize(vLN)) + 1e-4, vec3(4.0));
@@ -127,6 +127,31 @@ vec3 triDetail(float layer) {
   vec3 d = a * w.x + b * w.y + c * w.z;
   return mix(vec3(1.0), d * 2.0, uDetailAmount[li]);
 }
+#ifdef CHAR
+// relevo da superfície do personagem (altura em metros): dobra no pano, grão e vinco no couro,
+// martelado no metal, fio no cabelo e no pelo
+float triH(vec3 p, vec3 w, float layer) {
+  return texture(tDetail, vec3(p.zy, layer)).r * w.x + texture(tDetail, vec3(p.xz, layer)).r * w.y + texture(tDetail, vec3(p.xy, layer)).r * w.z - 0.5;
+}
+float charH(vec3 p, vec3 w) {
+  int li = int(vTex + 0.5);
+  if (li == 5) return triH(p * 1.7, w, 13.0) * 0.022 + triH(p * 9.0, w, 5.0) * 0.0009;
+  if (li == 6) return triH(p * 2.1 + 0.3, w, 13.0) * 0.011 + triH(p * 4.0, w, 6.0) * 0.0022;
+  if (li == 7) return triH(p * 2.6, w, 7.0) * 0.0006;
+  #ifdef FUR
+  // pelo do bicho: fios ao longo do corpo, em tufos
+  if (li == 12) return triH(p * vec3(3.2, 1.7, 3.2), w, 12.0) * 0.02 + triH(p * vec3(1.5, 0.8, 1.5), w, 13.0) * 0.03;
+  #endif
+  if (li == 12) return triH(p * vec3(5.0, 2.4, 5.0), w, 12.0) * 0.0045;
+  return 0.0;
+}
+// o que um metal polido refletiria no vale: céu em cima, linha do horizonte, campo embaixo
+vec3 envRef(vec3 r) {
+  vec3 sky = mix(vec3(0.95, 0.98, 1.0), vec3(0.42, 0.6, 0.92), smoothstep(0.05, 0.8, r.y));
+  vec3 gnd = mix(vec3(0.24, 0.23, 0.18), vec3(0.2, 0.23, 0.12), smoothstep(0.0, 0.7, -r.y));
+  return mix(gnd, sky, smoothstep(-0.3, 0.16, r.y + sin(r.x * 7.0 + r.z * 5.0) * 0.05));
+}
+#endif
 vec3 ph(vec2 uv, float i) { return texture(tPhoto, vec3(uv, i)).rgb * 2.0; }
 `;
 
@@ -161,7 +186,7 @@ const SWAY_GLSL = /* glsl */ `
 }
 `;
 
-export function animeMaterial(opts: { vertexColors?: boolean; color?: string; ground?: boolean; detail?: number; sway?: boolean; leaf?: boolean; char?: boolean } = {}): THREE.MeshToonMaterial {
+export function animeMaterial(opts: { vertexColors?: boolean; color?: string; ground?: boolean; detail?: number; sway?: boolean; leaf?: boolean; char?: boolean; fur?: boolean } = {}): THREE.MeshToonMaterial {
   const m = new THREE.MeshToonMaterial({
     vertexColors: opts.vertexColors ?? true,
     color: opts.color ?? "#ffffff",
@@ -170,6 +195,7 @@ export function animeMaterial(opts: { vertexColors?: boolean; color?: string; gr
     side: THREE.DoubleSide,
   });
   if (opts.char) m.defines = { ...m.defines, CHAR: "" };
+  if (opts.fur) m.defines = { ...m.defines, FUR: "" };
   if (opts.leaf) m.defines = { ...m.defines, LEAF: "" };
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uSoft = LOOK.uSoft;
@@ -182,7 +208,7 @@ export function animeMaterial(opts: { vertexColors?: boolean; color?: string; gr
       "attribute float tex;\nuniform float uTime;\nuniform float uSwayAll;\nvarying float vTex;\nvarying vec3 vLP;\nvarying vec3 vLN;\nvarying vec2 vWXZ;\nvarying float vWY;\n" +
       sh.vertexShader.replace(
         "#include <begin_vertex>",
-        "#include <begin_vertex>\n\tvTex = tex;\n\tvLP = position;\n\tvLN = normal;\n\tvWXZ = (modelMatrix * vec4(position, 1.0)).xz;\n" + SWAY_GLSL,
+        "#include <begin_vertex>\n\tvTex = tex;\n\tvLP = position;\n\tvLN = normal;\n#ifdef FUR\n\tvLP = position.xzy;\n\tvLN = normal.xzy;\n#endif\n\tvWXZ = (modelMatrix * vec4(position, 1.0)).xz;\n" + SWAY_GLSL,
       );
     // chão: a normal vem da inclinação do relevo (encosta iluminada / na sombra)
     if (opts.ground)
@@ -233,6 +259,20 @@ export function animeMaterial(opts: { vertexColors?: boolean; color?: string; gr
             : /* glsl */ `#include <color_fragment>
         if (vTex > 0.5) diffuseColor.rgb *= triDetail(vTex);`,
     );
+    if (opts.char)
+      sh.fragmentShader = sh.fragmentShader.replace("#include <normal_fragment_maps>", /* glsl */ `#include <normal_fragment_maps>
+        if (vTex > 4.5) {
+          vec3 hw = pow(abs(normalize(vLN)) + 1e-4, vec3(4.0));
+          hw /= (hw.x + hw.y + hw.z);
+          float h0 = charH(vLP, hw);
+          float hx = charH(vLP + dFdx(vLP), hw) - h0, hy = charH(vLP + dFdy(vLP), hw) - h0;
+          vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition);
+          vec3 r1 = cross(py, normal), r2 = cross(normal, px);
+          float dt = dot(px, r1);
+          if (abs(dt) > 1e-10) normal = normalize(abs(dt) * normal - sign(dt) * (hx * r1 + hy * r2));
+          // o vale da dobra também escurece a cor (pintado, não só iluminado)
+          if (vTex < 6.5) diffuseColor.rgb *= 1.0 + clamp(h0 * 18.0, -0.28, 0.16);
+        }`);
     // folha: a normal é a da copa (não vira no verso do cartão), a borda recortada não some de
     // longe (alpha compensado pelo mipmap) e a luz atravessa quando se olha contra o sol
     if (opts.leaf)
@@ -276,6 +316,17 @@ export function animeMaterial(opts: { vertexColors?: boolean; color?: string; gr
         #ifdef CHAR
           // personagem e bicho sempre legíveis: luz de preenchimento na sombra
           outgoingLight += diffuseColor.rgb * vec3(0.34, 0.33, 0.36) * (1.0 - lit * 0.6);
+          if (vTex < 0.5) {
+            // pele: a luz se espalha por baixo e avermelha a passagem pra sombra
+            float sss = smoothstep(-0.5, 0.0, ndl) * (1.0 - smoothstep(0.05, 0.55, ndl));
+            outgoingLight += diffuseColor.rgb * vec3(0.3, 0.07, 0.02) * sss;
+          }
+          if (vShine > 0.01) {
+            vec3 rw = inverseTransformDirection(reflect(-normalize(vViewPosition), nv), viewMatrix);
+            float fr = pow(1.0 - clamp(dot(nv, normalize(vViewPosition)), 0.0, 1.0), 3.0);
+            vec3 env = envRef(rw) * mix(diffuseColor.rgb * 1.25, vec3(1.0), fr * 0.5);
+            outgoingLight = mix(outgoingLight, env * (0.55 + 0.55 * lit), 0.62 * vShine);
+          }
         #endif
         #ifdef LEAF
           outgoingLight += diffuseColor.rgb * vec3(0.16, 0.2, 0.12) * (1.0 - lit);
@@ -293,6 +344,6 @@ export function animeMaterial(opts: { vertexColors?: boolean; color?: string; gr
       #include <opaque_fragment>`,
     );
   };
-  m.customProgramCacheKey = () => (opts.ground ? "anime-v8-ground" : opts.leaf ? "anime-v8-leaf" : opts.char ? "anime-v8-char" : opts.detail ? `anime-v8-d${opts.detail}` : `anime-v8${opts.sway ? "-sw" : ""}`);
+  m.customProgramCacheKey = () => (opts.ground ? "anime-v9-ground" : opts.leaf ? "anime-v9-leaf" : opts.char ? `anime-v9-char${opts.fur ? "-fur" : ""}` : opts.detail ? `anime-v9-d${opts.detail}` : `anime-v9${opts.sway ? "-sw" : ""}`);
   return m;
 }

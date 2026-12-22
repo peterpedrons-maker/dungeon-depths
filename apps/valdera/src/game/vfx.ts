@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { TERRAIN_GLSL } from "../sim/terrain";
 import { LAYER_FX } from "./render";
-import { Rig, DUMMY_PARTS } from "./rig";
+import { Rig, EMPTY_PARTS } from "./rig";
 import { toon } from "./materials";
 
 function fx<T extends THREE.Object3D>(o: T): T {
@@ -460,7 +460,7 @@ export class VFX {
         blending: THREE.AdditiveBlending,
         depthWrite: false,
       });
-      const rig = new Rig({ parts: DUMMY_PARTS, material: ghostMat, weapon: "sword", weaponMaterial: ghostMat });
+      const rig = new Rig({ parts: EMPTY_PARTS, material: ghostMat, weapon: "sword", weaponMaterial: ghostMat });
       rig.mesh.castShadow = false;
       if (rig.weapon) rig.weapon.castShadow = false;
       fx(rig.group);

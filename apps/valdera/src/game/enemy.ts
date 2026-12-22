@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { MonsterView } from "./monster";
-import { isAlive, spawnMonster, type MonsterSim } from "../sim/monsterAI";
+import { aggroed, isAlive, spawnMonster, type MonsterSim } from "../sim/monsterAI";
 import type { Rng } from "../sim/rng";
 
 // O que o combate do jogador precisa saber de um alvo (posição, raio, se está vivo…).
@@ -13,6 +13,7 @@ export interface Enemy {
   readonly airborne: boolean;
   readonly hp: number;
   readonly state: string;
+  readonly hostile: boolean; // está atrás do jogador
   chest(out: THREE.Vector3): THREE.Vector3;
 }
 
@@ -47,6 +48,9 @@ export class Mob implements Enemy {
   }
   get state() {
     return this.sim.state;
+  }
+  get hostile() {
+    return aggroed(this.sim);
   }
   chest(out: THREE.Vector3) {
     return out.copy(this.pos).add(new THREE.Vector3(0, this.sim.state === "down" || this.sim.state === "dead" ? 0.3 : this.view.chestY, 0));

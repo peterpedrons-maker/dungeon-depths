@@ -1,8 +1,8 @@
 import * as THREE from "three";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { mergeGeometries, mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { animeMaterial } from "./materials";
 import { Face } from "./face";
-import { box, cone, ell, mirrorPrim, paint, ring, sculpt, type Prim } from "./sculpt";
+import { box, charTex, cone, ell, markShiny, mirrorPrim, paint, ring, sculpt, shineOf, type Prim, type SculptOpts, type Spread } from "./sculpt";
 
 type V3 = [number, number, number];
 
@@ -129,6 +129,25 @@ function distToSegment(p: THREE.Vector3, a: THREE.Vector3, b: THREE.Vector3) {
 
 // cada vértice é influenciado pelos 2 ossos (da lista permitida) mais próximos, com peso pelo
 // inverso da distância^n — as juntas dobram de forma contínua
+// os ossos mais próximos de um ponto (até `n`), com peso pelo inverso da distância^sharp
+const nearId = [0, 0, 0], nearW = [0, 0, 0];
+function nearest(ids: number[], segs: RestBone[], px: (k: number) => THREE.Vector3, n: number, sharp: number) {
+  nearW[0] = nearW[1] = nearW[2] = 0;
+  for (let k = 0; k < ids.length; k++) {
+    const w = Math.pow(distToSegment(px(k), segs[k].head, segs[k].tail) + 0.015, -sharp);
+    let j = n - 1;
+    if (w <= nearW[j]) continue;
+    for (; j > 0 && nearW[j - 1] < w; j--) {
+      nearW[j] = nearW[j - 1];
+      nearId[j] = nearId[j - 1];
+    }
+    nearW[j] = w;
+    nearId[j] = k;
+  }
+  let sum = 0;
+  for (let j = 0; j < n; j++) sum += nearW[j];
+  for (let j = 0; j < n; j++) nearW[j] /= sum;
+}
 export function skin(g: Geo, bones: string[], color: string | null, sharp = 4): Geo {
   const pos = g.attributes.position;
   const n = pos.count;
@@ -137,16 +156,15 @@ export function skin(g: Geo, bones: string[], color: string | null, sharp = 4): 
   const p = new THREE.Vector3();
   const ids = bones.map((b) => BONE_INDEX.get(b)!);
   const segs = bones.map((b) => REST.get(b)!);
+  const at = () => p;
   for (let i = 0; i < n; i++) {
     p.fromBufferAttribute(pos, i);
-    const ws = segs.map((s, k) => ({ id: ids[k], w: 1 / Math.pow(distToSegment(p, s.head, s.tail) + 0.015, sharp) }));
-    ws.sort((a, b) => b.w - a.w);
-    const top = ws.slice(0, 2);
-    const sum = top.reduce((s, x) => s + x.w, 0);
-    top.forEach((x, k) => {
-      skinIndex[i * 4 + k] = x.id;
-      skinWeight[i * 4 + k] = x.w / sum;
-    });
+    nearest(ids, segs, at, 2, sharp);
+    for (let k = 0; k < 2; k++) {
+      if (nearW[k] === 0) continue;
+      skinIndex[i * 4 + k] = ids[nearId[k]];
+      skinWeight[i * 4 + k] = nearW[k];
+    }
   }
   g.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(skinIndex, 4));
   g.setAttribute("skinWeight", new THREE.Float32BufferAttribute(skinWeight, 4));
@@ -155,7 +173,7 @@ export function skin(g: Geo, bones: string[], color: string | null, sharp = 4): 
   if (!g.attributes.shine) g.setAttribute("shine", new THREE.BufferAttribute(new Float32Array(n), 1));
   if (!g.attributes.tex) g.setAttribute("tex", new THREE.BufferAttribute(new Float32Array(n), 1));
   if (color) {
-    const c = new THREE.Color(color).convertSRGBToLinear();
+    const c = new THREE.Color(color);
     const colors = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) colors.set([c.r, c.g, c.b], i * 3);
     g.setAttribute("color", new THREE.BufferAttribute(colors, 3));
@@ -176,67 +194,136 @@ export interface CapeStyle {
   flare?: number; // quanto abre embaixo
   lift?: number; // afasta do corpo (camada de cima)
 }
-export function capeCloth(top: V3, width: number, length: number, main: string, trim: string, st: CapeStyle = {}): Geo {
-  const wSeg = 16, lSeg = 30;
-  const g = new THREE.PlaneGeometry(width, length, wSeg, lSeg);
+
+// pano paramétrico: `at(u, t)` dá a posição (u −1..1 na largura, t 0..1 na altura) e `tone(u, t)`
+// a cor. As linhas da grade passam exatamente nas divisas de cor (`us`, `ts`), então a barra e
+// o debrum saem com corte seco em vez de degradê.
+function clothGrid(at: (u: number, t: number) => V3, tone: (u: number, t: number) => string, nu: number, nt: number, us: number[], ts: number[], layer: number): Geo {
+  const line = (n: number, a: number, b: number, cuts: number[]) => {
+    const v: number[] = [];
+    for (let i = 0; i <= n; i++) v.push(a + ((b - a) * i) / n);
+    for (const c of cuts) v.push(c - 0.0015, c + 0.0015);
+    return v.filter((x) => x >= a && x <= b).sort((x, y) => x - y);
+  };
+  const U = line(nu, -1, 1, us), T = line(nt, 0, 1, ts);
+  const pos: number[] = [], col: number[] = [], idx: number[] = [];
+  const c = new THREE.Color();
+  T.forEach((t) => U.forEach((u) => {
+    pos.push(...at(u, t));
+    c.set(tone(u, t));
+    col.push(c.r, c.g, c.b);
+  }));
+  const w = U.length;
+  for (let j = 0; j + 1 < T.length; j++) for (let i = 0; i + 1 < w; i++) idx.push(j * w + i, (j + 1) * w + i, j * w + i + 1, j * w + i + 1, (j + 1) * w + i, (j + 1) * w + i + 1);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  g.setAttribute("tex", new THREE.BufferAttribute(new Float32Array(pos.length / 3).fill(layer), 1));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+// brasão aplicado: a forma (x, y em metros a partir do centro) assenta no pano
+function applique(at: (u: number, t: number) => V3, half: number, len: number, u0: number, t0: number, shape: THREE.Shape, col: string, out: number): Geo {
+  const g = new THREE.ShapeGeometry(shape, 10).toNonIndexed();
   g.deleteAttribute("uv");
-  const pos = g.attributes.position;
-  const col = new Float32Array(pos.count * 3);
-  const cm = new THREE.Color(main).convertSRGBToLinear();
-  const ct = new THREE.Color(trim).convertSRGBToLinear();
-  const cd = cm.clone().multiplyScalar(0.72);
-  const ce = st.emblem ? new THREE.Color(st.emblem).convertSRGBToLinear() : null;
-  const cs = st.stars ? new THREE.Color(st.stars).convertSRGBToLinear() : null;
-  const hem = st.hem ?? 0.1;
-  const flare = st.flare ?? 0.35;
-  const lift = st.lift ?? 0;
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i);
-    const t = (length / 2 - pos.getY(i)) / length; // 0 no topo, 1 na barra
-    const u = x / (width / 2);
-    // abre um pouco embaixo, curva em volta das costas, dobras verticais suaves
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const q = at(u0 + p.getX(i) / half, t0 - p.getY(i) / len);
+    p.setXYZ(i, q[0], q[1], q[2] + out);
+  }
+  const m = mergeVertices(g);
+  m.computeVertexNormals();
+  const n = m.attributes.position.count, c = new THREE.Color(col);
+  const arr = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) arr.set([c.r, c.g, c.b], i * 3);
+  m.setAttribute("color", new THREE.BufferAttribute(arr, 3));
+  m.setAttribute("tex", new THREE.BufferAttribute(new Float32Array(n).fill(5), 1));
+  return m;
+}
+// sol de 8 pontas (brasão dos sagrados e do reino)
+function sunShape(r: number) {
+  const s = new THREE.Shape();
+  for (let i = 0; i <= 32; i++) {
+    const a = (i / 32) * Math.PI * 2, k = i % 4 === 0 ? 1 : i % 4 === 2 ? 0.8 : 0.5;
+    const x = Math.sin(a) * r * k, y = Math.cos(a) * r * k;
+    if (i) s.lineTo(x, y);
+    else s.moveTo(x, y);
+  }
+  return s;
+}
+// cruz de pontas alargadas
+function crossShape(r: number) {
+  const s = new THREE.Shape(), a = r * 0.12, b = r * 0.34;
+  const q: [number, number][] = [[a, a], [r * 0.86, b * 0.8], [r, 0], [r * 0.86, -b * 0.8], [a, -a], [b * 0.8, -r * 1.1], [0, -r * 1.3], [-b * 0.8, -r * 1.1], [-a, -a], [-r * 0.86, -b * 0.8], [-r, 0], [-r * 0.86, b * 0.8], [-a, a], [-b * 0.8, r * 0.86], [0, r], [b * 0.8, r * 0.86]];
+  q.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y)));
+  s.closePath();
+  return s;
+}
+const dim = (hex: string, k: number) => "#" + new THREE.Color(hex).multiplyScalar(k).getHexString();
+
+export function capeCloth(top: V3, width: number, length: number, main: string, trim: string, st: CapeStyle = {}): Geo {
+  const hem = st.hem ?? 0.1, flare = st.flare ?? 0.35, lift = st.lift ?? 0;
+  const half = width / 2;
+  const at = (u: number, t: number): V3 => {
+    // abre embaixo, curva em volta das costas, pregas verticais que crescem pra baixo
     const w = 1 + t * flare;
     let y = -t * length;
-    if (st.ragged && t > 0.86) y -= (Math.abs(Math.sin(u * 7)) - 0.5) * 0.09;
-    const fold = Math.sin(u * Math.PI * 2.5) * 0.012 * t;
-    pos.setXYZ(i, top[0] + x * w, top[1] + y, top[2] + u * u * 0.1 * (1 - t * 0.5) - 0.02 * t + fold - lift);
-    let c = hem > 0 && t > 1 - hem ? ct : t < 0.05 ? cd : cm;
-    if (hem > 0 && t > 1 - hem * 2.2 && t < 1 - hem * 1.6) c = ct;
-    if (ce && Math.hypot(u * 0.55 * width / 0.46, (t - 0.36) * length * 2.4) < 0.24) c = ce;
-    if (cs && c === cm) {
-      const hsh = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1;
-      if (hsh < 0.07) c = cs;
+    if (st.ragged && t > 0.86) y -= (Math.abs(Math.sin(u * 7)) - 0.5) * 0.09 * ((t - 0.86) / 0.14);
+    const fold = (Math.cos(u * Math.PI * 3) * 0.016 + Math.cos(u * Math.PI * 5 + 1) * 0.006) * Math.min(1, t * 1.6);
+    return [top[0] + u * half * w, top[1] + y, top[2] + u * u * 0.1 * (1 - t * 0.5) - 0.02 * t + fold - lift];
+  };
+  const seed = (u: number, t: number) => Math.abs(Math.sin(u * 127.1 + t * 311.7) * 43758.5453) % 1;
+  const tone = (u: number, t: number) => {
+    if (hem > 0 && (t > 1 - hem || (t > 1 - hem * 1.65 && t < 1 - hem * 1.4))) return trim;
+    if (hem > 0 && Math.abs(u) > 0.94) return trim;
+    // fundo da prega e alto da capa mais escuros
+    const f = Math.cos(u * Math.PI * 3) * 0.5 + 0.5;
+    const k = (0.8 + 0.2 * f) * (0.82 + 0.18 * Math.min(1, t * 4)) * (0.96 + 0.08 * seed(Math.round(u * 5), 1));
+    return dim(main, k);
+  };
+  const parts = [clothGrid(at, tone, 24, 26, hem > 0 ? [-0.94, 0.94] : [], hem > 0 ? [1 - hem, 1 - hem * 1.4, 1 - hem * 1.65] : [], 5)];
+  if (st.emblem) parts.push(applique(at, half, length, 0, 0.52, sunShape(0.13), st.emblem, -0.012));
+  if (st.stars)
+    for (let i = 0; i < 34; i++) {
+      const u = seed(i, 2) * 1.7 - 0.85, t = 0.1 + seed(i, 5) * 0.72;
+      parts.push(applique(at, half * (1 + t * flare), length, u, t, sunShape(0.008 + seed(i, 9) * 0.014), st.stars, -0.006));
     }
-    col.set([c.r, c.g, c.b], i * 3);
-  }
-  g.computeVertexNormals();
-  g.setAttribute("color", new THREE.BufferAttribute(col, 3));
-  return g;
+  return mergeGeometries(parts)!;
 }
 
 // tabardo/saiote: painel com barra colorida e (opcional) emblema
 export function panelCloth(top: V3, width: number, length: number, dirZ: number, main: string, trim: string, emblem: string | null, taper: number, curve: number, sideTrim = true): Geo {
-  const g = new THREE.PlaneGeometry(width, length, 8, 14);
-  g.deleteAttribute("uv");
-  const pos = g.attributes.position;
-  const col = new Float32Array(pos.count * 3);
-  const cm = new THREE.Color(main).convertSRGBToLinear();
-  const ct = new THREE.Color(trim).convertSRGBToLinear();
-  const ce = emblem ? new THREE.Color(emblem).convertSRGBToLinear() : null;
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i);
-    const t = (length / 2 - pos.getY(i)) / length;
-    const u = x / (width / 2);
+  const half = width / 2;
+  const at = (u: number, t: number): V3 => {
     const w = 1 + (taper - 1) * t;
-    pos.setXYZ(i, top[0] + x * w, top[1] - t * length, top[2] + dirZ * (-curve * u * u * 0.08 + 0.03 * t));
-    let c = cm;
-    if (t > 0.88 || (sideTrim && Math.abs(u) > 0.86)) c = ct;
-    if (ce && Math.hypot(u * 0.9, (t - 0.38) * 2.2) < 0.36) c = ce;
-    col.set([c.r, c.g, c.b], i * 3);
-  }
-  g.computeVertexNormals();
-  g.setAttribute("color", new THREE.BufferAttribute(col, 3));
-  return g;
+    const fold = Math.cos(u * Math.PI * 2) * 0.009 * t;
+    return [top[0] + u * half * w, top[1] - t * length, top[2] + dirZ * (-curve * u * u * 0.08 + 0.03 * t + fold)];
+  };
+  const e = 0.016 / half; // debrum de 1,6 cm
+  const eb = 0.028 / length;
+  const tone = (u: number, t: number) => (t > 1 - eb || (sideTrim && Math.abs(u) > 1 - e) ? trim : dim(main, (0.84 + 0.16 * (Math.cos(u * Math.PI * 2) * 0.5 + 0.5)) * (0.86 + 0.14 * Math.min(1, t * 4))));
+  const parts = [clothGrid(at, tone, 10, 14, sideTrim ? [-1 + e, 1 - e] : [], [1 - eb], 5)];
+  if (emblem) parts.push(applique(at, half, length, 0, 0.45, crossShape(half * 0.52), emblem, dirZ * 0.006));
+  return mergeGeometries(parts)!;
+}
+
+// saiote em abas: gomos de um cone em volta do quadril (ângulos em rad, 0 = frente)
+export function skirtCloth(y0: number, len: number, r: number, flare: number, sz: number, panels: [number, number][], main: string, edge: string, layer: number): Geo {
+  return mergeGeometries(
+    panels.map(([a0, a1], i) => {
+      const at = (u: number, t: number): V3 => {
+        const a = (a0 + a1) / 2 + ((a1 - a0) / 2) * u;
+        // abre logo abaixo do cinto pra passar por cima do quadril e da coxa
+        const R = r + flare * (1 - Math.pow(1 - t, 3)) + (i % 2) * 0.004 - 0.006 * u * u * t;
+        const y = y0 - t * len - 0.012 * t * (1 - u * u); // ponta arredondada
+        return [Math.sin(a) * R, y, Math.cos(a) * R * sz];
+      };
+      const e = 0.012 / (((a1 - a0) / 2) * r), eb = 0.016 / len;
+      const tone = (u: number, t: number) => (t > 1 - eb || Math.abs(u) > 1 - e ? edge : dim(main, 0.8 + 0.2 * Math.min(1, t * 3)));
+      return clothGrid(at, tone, Math.max(4, Math.round((a1 - a0) * 7)), 8, [-1 + e, 1 - e], [1 - eb], layer);
+    }),
+  )!;
 }
 
 export const P = (b: string, dx = 0, dy = 0, dz = 0): V3 => {
@@ -246,25 +333,41 @@ export const P = (b: string, dx = 0, dy = 0, dz = 0): V3 => {
 
 // skinning de uma malha esculpida em grupos (atributo "grp"): cada vértice só considera os
 // ossos do próprio grupo — o braço nunca puxa o tronco e vice-versa, mesmo com a pele contínua
-export function skinGroups(g: Geo, boneLists: string[][], sharp = 4): Geo {
-  const pos = g.attributes.position;
+// `spread`: grupos esculpidos com o braço aberto — depois de pesar, cada vértice volta pra pose
+// de repouso pelo inverso do próprio skinning (a axila sai limpa e a dobra do ombro, contínua)
+export function skinGroups(g: Geo, boneLists: string[][], sharp = 4, spread: (Spread | null)[] = []): Geo {
+  const pos = g.attributes.position, nor = g.attributes.normal;
   const grp = g.attributes.grp;
   const n = pos.count;
   const skinIndex = new Uint16Array(n * 4);
   const skinWeight = new Float32Array(n * 4);
-  const p = new THREE.Vector3();
-  const lists = boneLists.map((bones) => ({ ids: bones.map((b) => BONE_INDEX.get(b)!), segs: bones.map((b) => REST.get(b)!) }));
+  const p = new THREE.Vector3(), q = new THREE.Vector3();
+  const moves = (b: string) => /^(upperArm|foreArm|hand)/.test(b);
+  const lists = boneLists.map((bones) => ({ ids: bones.map((b) => BONE_INDEX.get(b)!), segs: bones.map((b) => REST.get(b)!), mv: bones.map(moves) }));
   for (let i = 0; i < n; i++) {
     p.fromBufferAttribute(pos, i);
-    const L = lists[Math.round(grp.getX(i))] ?? lists[0];
-    const ws = L.segs.map((s2, k) => ({ id: L.ids[k], w: 1 / Math.pow(distToSegment(p, s2.head, s2.tail) + 0.015, sharp) }));
-    ws.sort((a, b) => b.w - a.w);
-    const top = ws.slice(0, 2);
-    const sum = top.reduce((s3, x) => s3 + x.w, 0);
-    top.forEach((x, k) => {
-      skinIndex[i * 4 + k] = x.id;
-      skinWeight[i * 4 + k] = x.w / sum;
-    });
+    const gi = Math.round(grp.getX(i));
+    const L = lists[gi] ?? lists[0], sp = spread[gi];
+    if (sp) {
+      const c = Math.cos(sp.ang), s = Math.sin(sp.ang), dx = p.x - sp.x, dy = p.y - sp.y;
+      q.set(sp.x + dx * c + dy * s, sp.y - dx * s + dy * c, p.z);
+    }
+    nearest(L.ids, L.segs, (k) => (sp && L.mv[k] ? q : p), 3, sharp);
+    let wm = 0;
+    for (let k = 0; k < 3; k++) {
+      if (nearW[k] === 0) continue;
+      skinIndex[i * 4 + k] = L.ids[nearId[k]];
+      skinWeight[i * 4 + k] = nearW[k];
+      if (L.mv[nearId[k]]) wm += nearW[k];
+    }
+    if (sp && wm > 0) {
+      // M = (1-w)·I + w·R(ang): matriz 2×2 [[a,-b],[b,a]], inversa direta
+      const a = 1 - wm + wm * Math.cos(sp.ang), b = wm * Math.sin(sp.ang), det = a * a + b * b;
+      const dx = p.x - sp.x, dy = p.y - sp.y;
+      pos.setXY(i, sp.x + (a * dx + b * dy) / det, sp.y + (-b * dx + a * dy) / det);
+      const nx = nor.getX(i), ny = nor.getY(i), l = Math.sqrt(det);
+      nor.setXY(i, (a * nx + b * ny) / l, (-b * nx + a * ny) / l);
+    }
   }
   g.deleteAttribute("grp");
   g.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(skinIndex, 4));
@@ -275,9 +378,9 @@ export function skinGroups(g: Geo, boneLists: string[][], sharp = 4): Geo {
   return g;
 }
 
-export function sculptBoth(out: Geo[], prims: Prim[], bones: string[], voxel: number, sharp = 4) {
-  out.push(skin(sculpt(prims, voxel), bones, null, sharp));
-  out.push(skin(sculpt(prims.map(mirrorPrim), voxel), bones.map((b) => LR(b, "R")), null, sharp));
+export function sculptBoth(out: Geo[], prims: Prim[], bones: string[], voxel: number, sharp = 4, opts: SculptOpts = {}) {
+  out.push(skin(sculpt(prims, voxel, undefined, opts), bones, null, sharp));
+  out.push(skin(sculpt(prims.map(mirrorPrim), voxel, undefined, opts), bones.map((b) => LR(b, "R")), null, sharp));
 }
 
 const S = {
@@ -357,19 +460,20 @@ export type WeaponId = "sword" | "greatsword" | "axe" | "bow" | "staff";
 function paintGeo(g: Geo, hex: string): Geo {
   if (g.index) g = g.toNonIndexed();
   for (const k of Object.keys(g.attributes)) if (k !== "position" && k !== "normal") g.deleteAttribute(k);
-  const c = new THREE.Color(hex).convertSRGBToLinear();
+  const c = new THREE.Color(hex);
   const n = g.attributes.position.count;
   const arr = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) arr.set([c.r, c.g, c.b], i * 3);
   g.setAttribute("color", new THREE.BufferAttribute(arr, 3));
+  const sh = shineOf(hex);
+  g.setAttribute("shine", new THREE.BufferAttribute(new Float32Array(n).fill(sh), 1));
+  g.setAttribute("tex", new THREE.BufferAttribute(new Float32Array(n).fill(charTex(hex, sh)), 1));
   return g;
 }
 // escultura sem skinning (armas): mesma técnica do corpo, convertida pra não indexada
 function carved(prims: Prim[], voxel: number): Geo {
   const g = sculpt(prims, voxel).toNonIndexed();
-  g.deleteAttribute("mid"); // armas se juntam com peças sem esses atributos
-  g.deleteAttribute("shine");
-  g.deleteAttribute("tex");
+  g.deleteAttribute("mid"); // armas se juntam com peças sem esse atributo
   return g;
 }
 
@@ -380,6 +484,9 @@ function carved(prims: Prim[], voxel: number): Geo {
 const GOLD = "#f2bd3e";
 const IRON = "#7a828e";
 const LEATH = "#4a2d18";
+// metais das armas
+markShiny(1, "#b9c2cc", "#d6e2ee", "#c0ccd8", "#c4ccd6", "#dfe9f3", "#f2ead8", "#cfd9e4", GOLD);
+markShiny(0.7, IRON, "#8e98a4", "#8fa3b8", "#9aa8b8", "#40444f", "#ffd84a");
 
 function ext(s: THREE.Shape, thick: number, bevel = thick, curve = 8): Geo {
   const g = new THREE.ExtrudeGeometry(s, { depth: thick, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 1, curveSegments: curve });
@@ -761,6 +868,38 @@ export const WEAPON_INFO: Record<WeaponId, WeaponInfo> = {
   staff: { hand: "handR", trail: [[0, 0, 0.45], [0, 0, 0.78]], grip: [0, 0, -0.28], tip: [0, 0, 0.74] },
 };
 
+// onde a arma fica guardada fora de combate: osso, posição da empunhadura, direção da lâmina e
+// a normal da face larga (encostada nas costas ou na perna)
+const STOW: Partial<Record<WeaponId, { bone: string; pos: V3; dir: V3; face: V3 }>> = {
+  greatsword: { bone: "chest2", pos: [-0.2, 0.17, -0.185], dir: [0.52, -0.85, -0.03], face: [0, 0, -1] },
+  axe: { bone: "chest2", pos: [0.1, -0.18, -0.19], dir: [-0.45, 0.89, 0], face: [0, 0, -1] },
+  sword: { bone: "hips", pos: [0.196, 0.055, 0.075], dir: [0.1, -0.74, -0.67], face: [1, 0, 0] },
+};
+export const canStow = (id: WeaponId) => !!STOW[id];
+function stowQuat(dir: V3, face: V3) {
+  const z = new THREE.Vector3(...dir).normalize();
+  const y = new THREE.Vector3(...face);
+  y.addScaledVector(z, -y.dot(z)).normalize();
+  return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(y, z), y, z));
+}
+// bainha da espada (na cintura mesmo com a espada na mão)
+const scabbards = new Map<number, Geo>();
+function scabbardGeometry(v: number): Geo {
+  let g = scabbards.get(v);
+  if (g) return g;
+  const len = [0.68, 0.84, 0.97][v] ?? 0.8, w = [0.044, 0.05, 0.068][v] ?? 0.05;
+  const main = ["#5a3a26", "#6b2430", "#e4dcc8"][v] ?? "#5a3a26", metal = v === 0 ? IRON : GOLD;
+  g = carved([
+    box([0, 0, 0.1 + len / 2], [w, 0.0165, len / 2], main, 0.014),
+    box([0, 0, 0.135], [w + 0.005, 0.021, 0.034], metal, 0.012, [0, 0, 0], 0.002),
+    box([0, 0, 0.32], [w + 0.003, 0.0195, 0.013], metal, 0.008, [0, 0, 0], 0.002),
+    cone([0, 0, 0.02 + len], [0, 0, 0.12 + len], w * 0.8, 0.012, metal, 0.004, { sz: 1 }),
+    ring([0, 0.024, 0.16], 0.016, 0.005, metal, 0.002),
+  ], 0.0085);
+  scabbards.set(v, g);
+  return g;
+}
+
 const weaponGeoCache = new Map<string, Geo>();
 export function weaponGeometry(id: WeaponId, variant = 0) {
   const key = id + ":" + variant;
@@ -790,6 +929,10 @@ export function arrowGeometry(): Geo {
   return arrowGeo;
 }
 
+// corpo provisório (um ponto) até o personagem de verdade ser montado
+let emptyGeo: Geo | null = null;
+export const EMPTY_PARTS: BodyDef = () => (emptyGeo ??= skin(paintGeo(new THREE.TetrahedronGeometry(0.001), "#000000"), ["hips"], null));
+
 export interface RigOptions {
   parts: BodyDef;
   material?: THREE.Material;
@@ -812,6 +955,11 @@ export class Rig {
   material: THREE.Material;
   weaponMaterial: THREE.Material;
   face: Face | null = null;
+  // arma e escudo guardados (costas / cintura)
+  stowed = false;
+  // folga extra atrás quando há capa
+  backOff = 0;
+  private scabbard: THREE.Mesh | null = null;
 
   constructor(opts: RigOptions) {
     for (const [name, parent, off] of BONE_DEFS) {
@@ -858,9 +1006,56 @@ export class Rig {
     this.weapon.visible = wasVisible;
     this.weapon.castShadow = true;
     this.weapon.layers.mask = this.mesh.layers.mask;
-    if (info.hand === "handR") this.weapon.position.set(0, -0.06, 0.01);
-    else this.weapon.position.set(0, -0.055, 0.01);
-    this.bones[info.hand].add(this.weapon);
+    this.scabbard?.removeFromParent();
+    this.scabbard = null;
+    if (id === "sword") {
+      const st = STOW.sword!;
+      this.scabbard = new THREE.Mesh(scabbardGeometry(variant), this.weaponMaterial);
+      this.scabbard.castShadow = true;
+      this.scabbard.layers.mask = this.mesh.layers.mask;
+      this.scabbard.position.set(...st.pos);
+      this.scabbard.quaternion.copy(stowQuat(st.dir, st.face));
+      this.bones.hips.add(this.scabbard);
+    }
+    this.place(info);
+  }
+
+  // prende a arma na mão ou no lugar de guardar
+  private place(info = this.weaponId ? WEAPON_INFO[this.weaponId] : null) {
+    if (!this.weapon || !info || !this.weaponId) return;
+    const st = this.stowed ? STOW[this.weaponId] : undefined;
+    this.weapon.removeFromParent();
+    if (st) {
+      this.weapon.position.set(st.pos[0], st.pos[1], st.pos[2] - (st.bone === "chest2" ? this.backOff : 0));
+      // com capa, a lâmina se afasta embaixo pra dar espaço ao pano
+      const dir: V3 = st.bone === "chest2" && this.backOff > 0 ? [st.dir[0], st.dir[1], -0.33] : st.dir;
+      this.weapon.quaternion.copy(stowQuat(dir, st.face));
+      this.bones[st.bone].add(this.weapon);
+    } else {
+      this.weapon.quaternion.identity();
+      this.weapon.position.set(0, info.hand === "handR" ? -0.06 : -0.055, 0.01);
+      this.bones[info.hand].add(this.weapon);
+    }
+    if (this.shield) {
+      this.shield.removeFromParent();
+      if (st) {
+        this.shield.position.set(0, -0.03, -0.185 - this.backOff);
+        this.shield.rotation.set(0, Math.PI / 2, 0);
+        this.bones.chest2.add(this.shield);
+      } else {
+        // centro do escudo no meio do antebraço, por fora; topo do escudo pro lado do cotovelo
+        this.shield.position.set(0.085, -0.02, 0.0);
+        this.shield.rotation.set(0, 0, 0);
+        this.bones.foreArmL2.add(this.shield);
+      }
+    }
+  }
+
+  stow(on: boolean, backOff = this.backOff) {
+    if (this.stowed === on && this.backOff === backOff) return;
+    this.stowed = on;
+    this.backOff = backOff;
+    this.place();
   }
 
   setShield(variant: number | null) {
@@ -872,15 +1067,14 @@ export class Rig {
     this.shield = new THREE.Mesh(shieldGeometry(variant), this.weaponMaterial);
     this.shield.castShadow = true;
     this.shield.layers.mask = this.mesh.layers.mask;
-    // centro do escudo no meio do antebraço, por fora; topo do escudo pro lado do cotovelo
-    this.shield.position.set(0.085, -0.02, 0.0);
-    this.bones.foreArmL2.add(this.shield);
+    this.place();
   }
 
   // copia a pose (ossos + transform + arma) de outro rig — usado pelas pós-imagens
   copyPoseFrom(src: Rig) {
     if (src.weaponId) this.setWeapon(src.weaponId, src.weaponVariant);
     this.setShield(src.shieldVariant);
+    this.stow(src.stowed, src.backOff);
     if (this.mesh.geometry !== src.mesh.geometry) this.mesh.geometry = src.mesh.geometry;
     this.group.position.copy(src.group.position);
     this.group.quaternion.copy(src.group.quaternion);

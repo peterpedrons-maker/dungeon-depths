@@ -1,10 +1,11 @@
 import * as THREE from "three";
 import { Animator, BONE_IDX } from "./anim";
-import { JiggleChain } from "./jiggle";
+import { CapeWind, JiggleChain } from "./jiggle";
+import { GAIT } from "./gait";
 import { CLIPS } from "./clips";
 import { toon } from "./materials";
-import { CLASS_APPEARANCE, CLASS_LOADOUT, ITEMS, characterGeometry, type Appearance, type Equipment, type Slot } from "./gear";
-import { Rig, WEAPON_INFO, CAPE_SEG, TABARD_SEG, HAIR_SEG, LOCK_SEG, ARM_UPPER, ARM_LOWER, type WeaponId } from "./rig";
+import { CLASS_APPEARANCE, CLASS_LOADOUT, ITEMS, characterGeometry, faceLook, type Appearance, type Equipment, type Slot } from "./gear";
+import { Rig, WEAPON_INFO, canStow, EMPTY_PARTS, TABARD_SEG, HAIR_SEG, LOCK_SEG, ARM_UPPER, ARM_LOWER, type WeaponId } from "./rig";
 import { Articulation, HERO_SPRINGS, type HandPose } from "./articulation";
 import type { Expr } from "./face";
 import { Projectiles, type Proj, type ShotKind } from "./projectiles";
@@ -15,6 +16,7 @@ import type { GameCtx, HitDef } from "./ctx";
 
 const G = 32;
 const RUN_SPEED = 6.8;
+const ARMED_TIME = 5; // segundos sem lutar até guardar a arma
 
 type MoveName =
   | "a1" | "a2" | "a3" | "a4" | "launcher" | "air1" | "air2" | "air3"
@@ -246,7 +248,7 @@ const wrapAngle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 export class Player {
   // equipamento de cada classe (salvo no navegador); o corpo é remontado a cada troca
   loadouts: Record<WeaponId, Equipment> = loadLoadouts();
-  rig = new Rig({ parts: () => characterGeometry(CLASS_APPEARANCE.greatsword, this.loadouts.greatsword), weapon: "greatsword", face: true });
+  rig = new Rig({ parts: EMPTY_PARTS, weapon: "greatsword", face: true });
   art = new Articulation(this.rig.bones, { springs: HERO_SPRINGS, fingers: true, pads: true });
   weapon: WeaponId = "greatsword";
   anim = new Animator(this.rig.bones);
@@ -271,13 +273,25 @@ export class Player {
   private spin = 0;
   private ghostT = 0;
   private rollDir = new THREE.Vector3();
+  private rollDur = 0.5;
   private whirlTick = 0;
   private dashHit = new Set<number>();
   private charging = false;
   // camada de locomoção (pernas) misturada por cima dos golpes quando anda atacando
   private loco = new Animator(this.rig.bones, true);
   private moveW = 0;
+  // arma na mão (em combate) ou guardada; `over` toca o gesto de guardar por cima da passada
+  drawn = false;
+  private armedT = 0;
+  private stowT = -1;
+  private over = new Animator(this.rig.bones, true);
+  private aimW = 0;
+  private lead = 0;
+  private loneW = 0;
   private jiggles: JiggleChain[] = [];
+  private cape!: CapeWind;
+  private capeFollow = 0;
+  private turnV = 0;
   private hipsInv = new THREE.Matrix4();
   private kneeL = new THREE.Vector3();
   private kneeR = new THREE.Vector3();
@@ -327,7 +341,7 @@ export class Player {
     this.bottle.position.set(0, -0.07, 0.04);
     this.bottle.visible = false;
     this.rig.bones.handL.add(this.bottle);
-    this.applyLook();
+    // o corpo é montado no setOutfit, com o equipamento do personagem
     this.swordMat = this.rig.weaponMaterial as THREE.MeshToonMaterial;
     this.anim.play(CLIPS.idle, 0);
     this.buildJiggles();
@@ -339,38 +353,10 @@ export class Player {
     const toLocal = (p: THREE.Vector3) => local.copy(p).applyMatrix4(this.hipsInv);
     const fromLocal = (p: THREE.Vector3) => p.copy(local).applyMatrix4(B.hips.matrixWorld);
     const down = new THREE.Vector3(0, -1, 0);
-    // capa: 5 ossos, nunca atravessa as costas
-    this.jiggles.push(
-      new JiggleChain([B.cape1, B.cape2, B.cape3, B.cape4, B.cape5], [CAPE_SEG, CAPE_SEG, CAPE_SEG, CAPE_SEG, CAPE_SEG], {
-        restDir: down,
-        stiffness: 0.05,
-        damping: 0.93,
-        gravity: 9,
-        constrain: (p) => {
-          toLocal(p);
-          if (local.y > -0.42 && local.z > -0.18) {
-            local.z = -0.18;
-            fromLocal(p);
-          }
-        },
-      }),
-    );
-    // borda direita da capa: mesmos parâmetros da esquerda (o pano se move junto)
-    this.jiggles.push(
-      new JiggleChain([B.scarf1, B.scarf2, B.scarf3, B.scarf4, B.scarf5], [CAPE_SEG, CAPE_SEG, CAPE_SEG, CAPE_SEG, CAPE_SEG], {
-        restDir: down,
-        stiffness: 0.05,
-        damping: 0.93,
-        gravity: 9,
-        constrain: (p) => {
-          toLocal(p);
-          if (local.y > -0.42 && local.z > -0.18) {
-            local.z = -0.18;
-            fromLocal(p);
-          }
-        },
-      }),
-    );
+    this.cape = new CapeWind([
+      [B.cape1, B.cape2, B.cape3, B.cape4, B.cape5],
+      [B.scarf1, B.scarf2, B.scarf3, B.scarf4, B.scarf5],
+    ]);
     // cabelo: rabo de cavalo e mechas laterais
     this.jiggles.push(
       new JiggleChain([B.hairB1, B.hairB2, B.hairB3], [HAIR_SEG, HAIR_SEG, HAIR_SEG], {
@@ -394,9 +380,9 @@ export class Player {
     this.jiggles.push(
       new JiggleChain([B.tabardF1, B.tabardF2], [TABARD_SEG, TABARD_SEG], {
         restDir: down,
-        stiffness: 0.14,
-        damping: 0.88,
-        gravity: 8,
+        stiffness: 0.09,
+        damping: 0.955,
+        gravity: 14,
         constrain: (p) => {
           toLocal(p);
           const lim = Math.max(0.13, Math.max(this.kneeL.z, this.kneeR.z) * (local.y < -0.15 ? 1 : 0.5) + 0.08);
@@ -410,9 +396,9 @@ export class Player {
     this.jiggles.push(
       new JiggleChain([B.tabardB1, B.tabardB2], [TABARD_SEG, TABARD_SEG], {
         restDir: down,
-        stiffness: 0.14,
-        damping: 0.88,
-        gravity: 8,
+        stiffness: 0.09,
+        damping: 0.955,
+        gravity: 14,
         constrain: (p) => {
           toLocal(p);
           const lim = Math.min(-0.13, Math.min(this.kneeL.z, this.kneeR.z) * (local.y < -0.15 ? 1 : 0.5) - 0.08);
@@ -433,9 +419,66 @@ export class Player {
     return this.set.skills;
   }
 
-  // corrida própria de cada classe (como carrega a arma)
+  // corrida: braços soltos com a arma guardada; em combate, cada arma tem o seu jeito de levar
   get runClip() {
-    return CLIPS[({ sword: "run", greatsword: "runGs", axe: "runAx", bow: "runBow", staff: "runSt" } as const)[this.weapon]];
+    if (!this.drawn && canStow(this.weapon)) return GAIT.jog;
+    return { sword: GAIT.jogSh, greatsword: GAIT.jogGs, axe: GAIT.jogGs, bow: CLIPS.runBow, staff: CLIPS.runSt }[this.weapon];
+  }
+  get idleClip() {
+    return !this.drawn && canStow(this.weapon) ? GAIT.rest : CLIPS[this.set.idle];
+  }
+
+  // saca a arma na hora (qualquer golpe, skill ou pancada recebida) e renova o tempo de combate
+  private draw() {
+    this.armedT = ARMED_TIME;
+    this.stowT = -1;
+    if (this.drawn) return;
+    this.drawn = true;
+    this.rig.stow(false);
+  }
+  // sem luta por perto há alguns segundos: guarda a arma, parado ou correndo
+  private updateStow(dt: number, ctx: GameCtx) {
+    if (!["ground", "air", "emote", "roll", "dead"].includes(this.state)) this.draw();
+    else if (this.drawn && ctx.enemies.some((e) => e.alive && e.hostile && Math.hypot(e.pos.x - this.pos.x, e.pos.z - this.pos.z) < 14)) this.armedT = ARMED_TIME;
+    else if (this.state === "ground" && !this.drawn && ctx.enemies.some((e) => e.alive && e.hostile && Math.hypot(e.pos.x - this.pos.x, e.pos.z - this.pos.z) < 6)) this.draw();
+    if (this.drawn && canStow(this.weapon)) {
+      this.armedT -= dt;
+      if (this.armedT <= 0 && this.stowT < 0 && this.state === "ground") {
+        this.stowT = 0;
+        this.over.play(this.weapon === "sword" ? GAIT.stowHip : GAIT.stowBack, 0);
+      }
+    }
+    if (this.stowT < 0) return;
+    const was = this.stowT;
+    this.stowT += dt;
+    if (was < 0.33 && this.stowT >= 0.33) {
+      this.drawn = false;
+      this.rig.stow(true);
+      sfx.swing(0.5);
+    }
+    this.over.update(dt);
+    // só braços, peito e cabeça; as pernas continuam andando
+    const w = THREE.MathUtils.smoothstep(this.stowT, 0, 0.14) * (1 - THREE.MathUtils.smoothstep(this.stowT, 0.42, 0.62));
+    for (const b of ["chest", "head", "clavicleR", "upperArmR", "foreArmR", "handR", "clavicleL", "upperArmL", "foreArmL"] as const) this.rig.bones[b].quaternion.slerp(this.over.out[BONE_IDX[b]], w);
+    if (this.stowT > 0.62) this.stowT = -1;
+  }
+
+  // corrida de combate com arma de duas mãos: a lâmina descansa no ombro direito, apontando pra
+  // trás e pra cima — nunca cruza a cabeça
+  private aimBlade(dt: number) {
+    const on = this.drawn && this.stowT < 0 && this.state === "ground" && this.anim.clip === GAIT.jogGs;
+    this.aimW += ((on ? 1 : 0) - this.aimW) * (1 - Math.exp(-13 * dt));
+    if (this.aimW < 0.02) return;
+    const B = this.rig.bones;
+    B.chest2.updateWorldMatrix(true, false);
+    B.foreArmR2.updateWorldMatrix(true, false);
+    const cq = this.rig.group.getWorldQuaternion(new THREE.Quaternion());
+    const z = new THREE.Vector3(-0.1, 0.46, -0.88).normalize().applyQuaternion(cq);
+    const x = new THREE.Vector3(1, 0, 0.1).applyQuaternion(cq);
+    x.addScaledVector(z, -x.dot(z)).normalize();
+    const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, new THREE.Vector3().crossVectors(z, x), z));
+    q.premultiply(B.foreArmR2.getWorldQuaternion(new THREE.Quaternion()).invert());
+    B.handR.quaternion.slerp(q, this.aimW);
   }
 
   // multiplicador de dano dos buffs (Grito de Guerra, Fúria)
@@ -466,7 +509,8 @@ export class Player {
     // escudo só na mão do Paladino (espada de uma mão)
     const sh = id === "sword" && eq.offhand ? ITEMS[eq.offhand]?.shield : undefined;
     this.rig.setShield(sh ?? null);
-    this.rig.face?.setVariant(CLASS_APPEARANCE[id].female ? "fem" : "male");
+    this.rig.stow(!this.drawn && canStow(id), eq.back ? 0.075 : 0);
+    this.rig.face?.setLook(faceLook(CLASS_APPEARANCE[id], eq));
   }
 
   // equipa (ou tira, com null) um item no slot; arma só do tipo da classe atual
@@ -494,11 +538,12 @@ export class Player {
     this.rig.setGeometry(characterGeometry(app, eq));
     this.rig.setWeapon(id, variant);
     this.rig.setShield(id === "sword" ? shield : null);
-    this.rig.face?.setVariant(app.female ? "fem" : "male");
+    this.rig.stow(!this.drawn && canStow(id), eq.back ? 0.075 : 0);
+    this.rig.face?.setLook(faceLook(app, eq));
     if (changed) {
       this.comboStep = 0;
       this.airStep = 0;
-      this.anim.play(CLIPS[this.set.idle], 0.1);
+      this.anim.play(this.idleClip, 0.1);
     }
   }
 
@@ -648,6 +693,11 @@ export class Player {
     this.anim.update(this.state === "attack" && this.furyT > 0 ? dt * 1.3 : dt);
     this.bottle.visible = this.state === "emote" && this.anim.clip === CLIPS.drink && this.anim.time > 0.12 && this.anim.time < 0.9;
     this.layerLegs(dt, dir, hasDir);
+    this.updateStow(dt, ctx);
+    // gesto com a esquerda e arma guardada: o braço direito fica solto ao lado
+    const lone = !this.drawn && this.state === "emote" && [CLIPS.drink, CLIPS.wave, CLIPS.bow].includes(this.anim.clip!);
+    this.loneW += ((lone ? 1 : 0) - this.loneW) * (1 - Math.exp(-12 * dt));
+    if (this.loneW > 0.02) for (const b of ["clavicleR", "upperArmR", "foreArmR", "handR"] as const) this.rig.bones[b].quaternion.slerp(GAIT.rest.keys[0].q[BONE_IDX[b]], this.loneW);
     this.proceduralPolish(dt, ctx);
     this.handPoses();
     this.art.preUpdate(dt);
@@ -657,7 +707,7 @@ export class Player {
     // follow-through: braço, cotovelo, punho e cabeça seguem com atraso amortecido
     this.art.postUpdate(dt);
     this.rig.face?.update(dt, this.mood());
-    ctx.speedLines(this.speedLineAmount());
+    this.aimBlade(dt);
     // armas de duas mãos: a mão esquerda segura o cabo por IK
     this.leftHandIK(dt);
     // física secundária (capa, penacho, tabardo) depois da pose final do quadro
@@ -666,6 +716,11 @@ export class Player {
     this.kneeL.copy(B.shinL.getWorldPosition(this.kneeL)).applyMatrix4(this.hipsInv);
     this.kneeR.copy(B.shinR.getWorldPosition(this.kneeR)).applyMatrix4(this.hipsInv);
     for (const j of this.jiggles) j.update(dt);
+    const f = this.forward;
+    const rolling = this.state === "dead" || (this.state === "roll" && this.weapon !== "sword") || this.sitting;
+    this.capeFollow += ((rolling ? 1 : 0) - this.capeFollow) * (1 - Math.exp(-16 * dt));
+    const rush = this.state === "roll" ? this.rollDir.dot(f) * 8 : this.vel.x * f.x + this.vel.z * f.z;
+    this.cape.update(dt, this.facing + this.spin, rush, this.vel.y, this.turnV, this.capeFollow);
 
     // brilho da arma nas skills (cajado: o cristal pulsa sempre)
     let glow = this.charging ? 0.6 + 0.4 * Math.sin(ctx.now * 30) : this.state === "whirl" ? 0.5 : 0;
@@ -677,7 +732,7 @@ export class Player {
     // rastro da arma
     const info = WEAPON_INFO[this.weapon];
     const wp = this.rig.weapon!;
-    if (info.trail && wp.visible) {
+    if (info.trail && wp.visible && this.drawn) {
       wp.localToWorld(this.tmpA.set(...info.trail[0]));
       wp.localToWorld(this.tmpB.set(...info.trail[1]));
       ctx.vfx.trail.push(this.tmpA, this.tmpB, ctx.now);
@@ -695,7 +750,7 @@ export class Player {
       this.state === "emote";
     // montante: as duas mãos SEMPRE no cabo (menos rolando, apanhando ou no grito de guerra)
     const gsHold = this.weapon === "greatsword" && this.state !== "roll" && this.state !== "hurt" && this.moveName !== "warcry";
-    const want = info.grip && !this.freeLeft && (gsHold || (twoHandState && !(this.move?.air && this.weapon !== "staff"))) ? 1 : 0;
+    const want = info.grip && this.drawn && this.stowT < 0 && !this.freeLeft && (gsHold || (twoHandState && !(this.move?.air && this.weapon !== "staff"))) ? 1 : 0;
     this.ikW += (want - this.ikW) * (1 - Math.exp(-14 * dt));
     if (!info.grip || this.ikW < 0.02) return;
     const B = this.rig.bones;
@@ -909,7 +964,8 @@ export class Player {
     }
 
     const target = this.tmpB.copy(dir).multiplyScalar(RUN_SPEED);
-    const k = 1 - Math.exp(-16 * dt);
+    // arranca rápido, mas com peso: acelera em ~0,2 s e freia um pouco mais firme
+    const k = 1 - Math.exp(-(hasDir ? 11 : 15) * dt);
     this.vel.x += (target.x - this.vel.x) * k;
     this.vel.z += (target.z - this.vel.z) * k;
     this.vel.y = 0;
@@ -917,9 +973,9 @@ export class Player {
     this.pos.z += this.vel.z * dt;
     this.pos.y = 0;
     const speed = Math.hypot(this.vel.x, this.vel.z);
-    if (hasDir) this.facing = turnToward(this.facing, Math.atan2(dir.x, dir.z), 15 * dt);
+    if (hasDir) this.facing = turnToward(this.facing, Math.atan2(dir.x, dir.z), 12 * dt);
     if (speed > 0.8) {
-      this.anim.play(this.runClip, 0.12, Math.max(0.7, speed / RUN_SPEED), false);
+      this.anim.play(this.runClip, 0.16, Math.max(0.65, speed / RUN_SPEED), false);
       this.stepT -= dt;
       if (this.stepT <= 0) {
         this.stepT = 0.14;
@@ -935,16 +991,19 @@ export class Player {
       }
       this.idleT = 0;
     } else {
-      // freada brusca: derrapa antes de parar
+      // parada: planta a perna da frente e recompõe
+      const armed = this.drawn || !canStow(this.weapon);
       if (this.prevSpeed > 5 && !hasDir && this.anim.clip === this.runClip) {
-        this.anim.play(CLIPS.skid, 0.06);
-        ctx.vfx.dustBurst(this.pos, 8, 2);
+        this.anim.play(armed ? CLIPS.skid : GAIT.halt, 0.09);
+        ctx.vfx.dustBurst(this.pos, 4, 1.2);
       }
-      const busy = (this.anim.clip === CLIPS.land || this.anim.clip === CLIPS.skid || this.anim.clip === CLIPS.swap) && !this.anim.finished;
-      if (!busy) this.anim.play(CLIPS[this.set.idle], 0.2, 1, false);
+      const c = this.anim.clip;
+      const busy = (c === CLIPS.land || c === CLIPS.skid || c === GAIT.halt || c === CLIPS.swap) && !this.anim.finished;
+      if (!busy) this.anim.play(this.idleClip, armed ? 0.2 : 0.35, 1, false);
       this.idleT += dt;
-      if (this.idleT > 5 && this.anim.clip === CLIPS[this.set.idle]) {
-        // variações de idle: floreio da espada ou olhar em volta
+      if (this.idleT > (armed ? 5 : 8) && c === this.idleClip && this.stowT < 0) {
+        // variações de parado: floreio da arma, mãos na cintura, solta o ombro
+        if (!armed) return this.startEmote(Math.random() < 0.5 ? GAIT.restHips : GAIT.restRoll, "");
         const look = ({ sword: "idleLook", greatsword: "gsLook", axe: "axLook", bow: "bowLook", staff: "idleLook" } as const)[this.weapon];
         const pick = this.weapon === "sword" && Math.random() < 0.5 ? CLIPS.idleFlourish : CLIPS[look];
         return this.startEmote(pick, "");
@@ -1021,7 +1080,7 @@ export class Player {
     if (interrupt || this.anim.finished) {
       this.state = "ground";
       this.idleT = 0;
-      if (!interrupt) this.anim.play(CLIPS[this.set.idle], 0.25);
+      if (!interrupt) this.anim.play(this.idleClip, 0.25);
       return;
     }
     void dt;
@@ -1158,14 +1217,15 @@ export class Player {
   }
 
   private updateRoll(dt: number, ctx: GameCtx) {
-    const dur = 0.42;
+    const dur = this.rollDur;
     const f = this.stateT / dur;
-    const v = 11.5 * Math.max(0, 1 - f * f);
+    const v = 10.6 * Math.max(0, 1 - f * f * f);
     this.pos.addScaledVector(this.rollDir, v * dt);
+    // poeira levantada pelo corpo no chão
     this.ghostT -= dt;
-    if (this.ghostT <= 0 && f < 0.75) {
-      this.ghostT = 0.05;
-      ctx.vfx.afterimage(this.rig, CLASS_COLOR[this.weapon], 0.25);
+    if (this.ghostT <= 0 && f < 0.85) {
+      this.ghostT = 0.06;
+      ctx.vfx.dustBurst(this.pos, 3, 1.1);
     }
     if (this.stateT > 0.3 && ctx.input.peek("attack")) {
       ctx.input.take("attack");
@@ -1174,7 +1234,7 @@ export class Player {
     }
     if (this.stateT >= dur) {
       this.state = "ground";
-      this.vel.copy(this.rollDir).multiplyScalar(3);
+      this.vel.copy(this.rollDir).multiplyScalar(4);
     }
   }
 
@@ -1323,11 +1383,22 @@ export class Player {
     this.move = null;
     ctx.vfx.trail.active = false;
     this.rollDir.copy(dir).setY(0).normalize();
-    this.facing = Math.atan2(this.rollDir.x, this.rollDir.z);
     this.ghostT = 0;
-    this.anim.play(CLIPS.roll, 0.04);
+    if (this.weapon === "sword") {
+      // Paladino: avança baixo atrás do escudo; se for pra trás, salta mantendo a guarda
+      this.draw();
+      const back = this.rollDir.dot(this.forward) < -0.3;
+      if (!back) this.facing = Math.atan2(this.rollDir.x, this.rollDir.z);
+      else this.facing = Math.atan2(-this.rollDir.x, -this.rollDir.z);
+      this.anim.play(back ? GAIT.shieldHop : GAIT.shieldRush, 0.05);
+      this.rollDur = back ? 0.42 : 0.46;
+    } else {
+      this.facing = Math.atan2(this.rollDir.x, this.rollDir.z);
+      this.anim.play(GAIT.rollShoulder, 0.05);
+      this.rollDur = 0.5;
+    }
     sfx.roll();
-    ctx.vfx.dustBurst(this.pos, 8, 2);
+    ctx.vfx.dustBurst(this.pos, 10, 2.4);
   }
 
   private startPlunge(ctx: GameCtx, dir: THREE.Vector3, hasDir: boolean) {
@@ -1817,7 +1888,7 @@ export class Player {
       sign = -1;
     }
     const spd = Math.hypot(this.vel.x, this.vel.z);
-    this.loco.play(CLIPS.run, 0.12, sign * Math.max(0.55, (spd / RUN_SPEED) * 1.7), false);
+    this.loco.play(GAIT.jog, 0.12, sign * Math.max(0.55, (spd / RUN_SPEED) * 1.7), false);
     this.loco.update(dt);
     const B = this.rig.bones;
     const o = this.loco.out;
@@ -1848,6 +1919,7 @@ export class Player {
       L = act ? "fist" : "grip";
       R = st === "attack" ? "grip" : "relax";
     }
+    if (!this.drawn && canStow(w) && !act) L = R = "relax";
     if (WEAPON_INFO[w].grip && this.ikW > 0.5) L = "grip";
     if (w === "staff" && st === "attack") L = "spread";
     if (st === "hurt") {
@@ -1879,22 +1951,13 @@ export class Player {
     }
   }
 
-  // linhas de velocidade estilo mangá nos movimentos explosivos
-  private speedLineAmount(): number {
-    if (this.state === "dash") return 1;
-    if (this.state === "plunge") return 0.9;
-    if (this.charging) return 0.75;
-    if (this.state === "whirl") return 0.4;
-    if (this.state === "attack" && this.moveName && this.moveT < 0.4 && /aunch|celestial|quake|Meteor|Rain/.test(this.moveName)) return 0.6;
-    return 0;
-  }
-
   // inclinação nas curvas/acelerações e cabeça acompanhando o boneco mais próximo
   private proceduralPolish(dt: number, ctx: GameCtx) {
     const B = this.rig.bones;
     const speed = Math.hypot(this.vel.x, this.vel.z);
     const grounded = this.state === "ground" || (this.state === "attack" && this.pos.y <= 0.001);
     const turn = wrapAngle(this.facing - this.prevFacing) / dt;
+    this.turnV = THREE.MathUtils.clamp(turn, -8, 8);
     const accel = (speed - this.prevSpeed) / dt;
     this.prevFacing = this.facing;
     this.prevSpeed = speed;
@@ -1905,6 +1968,12 @@ export class Player {
     this.pitch += (pitchT - this.pitch) * k;
     B.hips.quaternion.premultiply(this.qa.setFromAxisAngle(new THREE.Vector3(0, 0, 1), this.bank));
     B.spine.quaternion.premultiply(this.qa.setFromAxisAngle(new THREE.Vector3(1, 0, 0), this.pitch));
+
+    // o tronco e a cabeça entram na curva antes do quadril
+    const leadT = grounded ? THREE.MathUtils.clamp(turn * 0.05 * Math.min(1, speed / 4), -0.5, 0.5) : 0;
+    this.lead += (leadT - this.lead) * k;
+    B.chest.quaternion.premultiply(this.qa.setFromAxisAngle(Y_AXIS, this.lead * 0.6));
+    B.neck.quaternion.premultiply(this.qa.setFromAxisAngle(Y_AXIS, this.lead * 0.5));
 
     let want = 0;
     if (this.state === "ground" || this.state === "attack" || this.state === "emote") {

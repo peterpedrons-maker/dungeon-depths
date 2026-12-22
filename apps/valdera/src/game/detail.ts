@@ -19,13 +19,14 @@ export const DETAIL = {
   dirt: 10,
   foliage: 11,
   fur: 12,
+  fold: 13,
 } as const;
-const LAYERS = 13;
+const LAYERS = 14;
 const S = 256;
 
 // escala (repetições por unidade do modelo) e força de cada camada
-export const DETAIL_SCALE = [1, 1.3, 0.9, 1.1, 2.2, 3.5, 2.5, 1.6, 1.4, 0.8, 1.6, 1.8, 3.0];
-export const DETAIL_AMOUNT = [0, 0.95, 0.9, 0.8, 0.7, 0.45, 0.55, 0.6, 0.9, 0.55, 0.8, 0.85, 0.75];
+export const DETAIL_SCALE = [1, 1.3, 0.9, 1.1, 2.2, 3.5, 2.5, 1.6, 1.4, 0.8, 1.6, 1.8, 3.0, 1.5];
+export const DETAIL_AMOUNT = [0, 0.95, 0.9, 0.8, 0.7, 0.45, 0.55, 0.6, 0.9, 0.55, 0.8, 0.85, 0.75, 0.5];
 
 function rng(seed: number) {
   let s = seed >>> 0 || 1;
@@ -254,6 +255,31 @@ const PAINT: Painter[] = [
         ctx.moveTo(x, y);
         ctx.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l);
         ctx.stroke();
+      });
+    }
+  },
+  // 13 dobras de roupa: vincos longos e macios (crista clara, vale escuro), quase verticais
+  (ctx, r) => {
+    blobs(ctx, r, 26, [26, 60], 96, 160, 0.4);
+    ctx.lineCap = "round";
+    for (let i = 0; i < 26; i++) {
+      const x = r() * S, y = r() * S, l = 50 + r() * 110, a = Math.PI / 2 + (r() - 0.5) * 1.1, bend = (r() - 0.5) * 50;
+      const w = 7 + r() * 11, up = r() < 0.5;
+      const x2 = x + Math.cos(a) * l, y2 = y + Math.sin(a) * l, mx = (x + x2) / 2 + bend, my = (y + y2) / 2;
+      wrap(ctx, () => {
+        for (let k = 0; k < 6; k++) {
+          ctx.strokeStyle = gray(up ? 215 : 34, 0.075);
+          ctx.lineWidth = w * (1 - k / 7);
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.quadraticCurveTo(mx, my, x2, y2);
+          ctx.stroke();
+          ctx.strokeStyle = gray(up ? 34 : 215, 0.05);
+          ctx.beginPath();
+          ctx.moveTo(x + w * 0.9, y);
+          ctx.quadraticCurveTo(mx + w * 0.9, my, x2 + w * 0.9, y2);
+          ctx.stroke();
+        }
       });
     }
   },

@@ -42,7 +42,7 @@ interface ModelDef {
 
 // --------------------------------------------------------------- Lobo Cinzento
 function wolf(): ModelDef {
-  const g = "#9a9cac", gl = "#d8dae2", gd = "#62647a", dk = "#25252e", pk = "#d88a8a";
+  const g = "#7d7b76", gl = "#bdb6a6", gd = "#4b4946", dk = "#25231f", pk = "#d88a8a";
   const front = (s: number): LegDef => ({
     hip: [0.1 * s, 0.57, 0.3],
     upper: [cone([0, 0.03, 0], [0, -0.26, 0.02], 0.075, 0.05, g, 0.03)],
@@ -112,7 +112,7 @@ function wolf(): ModelDef {
 
 // --------------------------------------------------------------- Javali Selvagem
 function boar(): ModelDef {
-  const b = "#8e6244", bd = "#56382a", bl = "#b88a62", pk = "#e0a090", iv = "#f4ecdc", hoof = "#2a1e18";
+  const b = "#6b523d", bd = "#3a2b21", bl = "#8f7353", pk = "#e0a090", iv = "#f4ecdc", hoof = "#2a1e18";
   const leg = (s: number, frontLeg: boolean): LegDef =>
     frontLeg
       ? {
@@ -177,7 +177,7 @@ function boar(): ModelDef {
 
 // --------------------------------------------------------------- Urso Pardo
 function bear(): ModelDef {
-  const b = "#8a5a36", bl = "#c09068", bd = "#5a3a22", dk = "#241810", cl = "#efe6d2";
+  const b = "#644733", bl = "#9a7753", bd = "#3f2c20", dk = "#241810", cl = "#efe6d2";
   // pata com 4 garras, centrada em (0, y, z) relativo ao joelho
   const paw = (y: number, z: number): Prim[] => {
     const p: Prim[] = [ell([0, y, z], [0.13, 0.06, 0.15], bd, 0.03)];
@@ -294,9 +294,9 @@ function geometries(kind: string): Geos {
     def.tail.forEach((t, i) => groups.push(t.map((p) => shift(p, bones[2 + def.legs.length * 2 + i].at))));
     // pelo no corpo todo; dente, garra e olho ficam lisos
     const fur = (hex: string) => (new THREE.Color(hex).getHSL(FURHSL).l > 0.82 || FURHSL.s > 0.6 ? 0 : 12);
-    const geo = sculpt(groups.flat(), cfg.voxel, 0.18, { groups, k: cfg.k, texFn: fur });
+    const geo = sculpt(groups.flat(), cfg.voxel, 0.18, { groups, k: cfg.k, texFn: fur, counter: 0.3, tie: 0.004 });
     skinQuadruped(geo, bones, cfg.blend);
-    g = { def, skin: geo, jaw: sculpt(def.jaw, 0.014, 0.18) };
+    g = { def, skin: geo, jaw: sculpt(def.jaw, 0.014, 0.18, {}) };
     geoCache.set(kind, g);
   }
   return g;
@@ -376,7 +376,7 @@ export class MonsterView {
     const d = (this.def = g.def);
     const [lo, hi] = sim.tpl.levels;
     this.size = 0.92 + ((sim.level - lo) / Math.max(1, hi - lo)) * 0.18;
-    this.mat = animeMaterial({ vertexColors: true, char: true });
+    this.mat = animeMaterial({ vertexColors: true, char: true, fur: true });
     // esqueleto: os mesmos pivôs de antes, agora como ossos de uma malha só
     this.root.position.set(0, d.hipY, d.hipZ);
     this.body.position.set(0, -d.hipY, -d.hipZ);
