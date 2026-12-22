@@ -114,6 +114,13 @@ Pedido do Pedro (13/12): **sala nova também não roda a conferência do jogo in
 o verificador dela (o puzzle), a colisão dela, o tsc, o build e os verificadores sem servidor. E **o capítulo 3 vai de duas em duas salas**: a cada
 par pronto, mostrar ao Pedro com um **link de teste** para ele andar nelas (não precisa resolver), antes de seguir para o próximo par.
 
+Pedido do Pedro (22/12): **nunca perder trabalho.** A máquina reinicia sem avisar e apaga o que não foi enviado (em 22/12 perdeu-se um dia de
+trabalho dos agentes assim). Por isso: (1) no começo de toda sessão que for mexer no jogo, ligar a cópia automática
+(`PASTA_EXTRA=<scratchpad> setsid nohup apps/sentenca/tools/salva_rascunho.sh --sempre >> /tmp/rascunho.log 2>&1 &`): a cada 5 minutos ela manda
+o que mudou para `apps/sentenca/rascunho/vivo/` no GitHub, sem publicar o jogo (e recusa dado pessoal ou chave); conferir o `/tmp/rascunho.log`;
+(2) publicar cada parte assim que ela passa nos testes, em vez de juntar várias; (3) quem publica segura a trava (`flock /tmp/rascunho.lock`), para
+o último commit do envio ser o do jogo; (4) depois de um reinício, olhar primeiro `apps/sentenca/rascunho/`.
+
 ## Subagentes do projeto
 
 - **`narrador`** (`.claude/agents/narrador.md`): roteirista/narrador de «Sentença». Use para escrever e revisar pensamentos do jogador,
