@@ -302,11 +302,11 @@ export function lugar4(M: Mesa, key: string, v: number, pan: number) {
     case 'travessa':
       travessaK ^= 1;
       if (travessaK) {
-        M.s('creak', 0.13 * v, 0.62, 0, 0.55, p, 1500, 0.35, 1.5);
-        M.s('conta', 0.05 * v, 0.55, 1.15, 0.6, p, 1800);
+        M.s('creak', 0.06 * v, 0.62, 0, 0.55, p, 1500, 0.35, 1.5);
+        M.s('conta', 0.03 * v, 0.55, 1.15, 0.6, p, 1800);
       } else {
-        M.s('porta_casa', 0.045 * v, 0.55, 0, 0.6, p, 1300, 0.25, 0.9);
-        M.s('creak', 0.1 * v, 0.72, 0.5, 0.55, p, 1300, 0.7, 1.1);
+        M.s('porta_casa', 0.025 * v, 0.55, 0, 0.6, p, 1300, 0.25, 0.9);
+        M.s('creak', 0.05 * v, 0.72, 0.5, 0.55, p, 1300, 0.7, 1.1);
       }
       return;
     // ── (s16) uma corrente do teto balança: um elo toca o outro, espera, e mais um, cada vez mais fraco. Elos soltos, nunca uma corrente CORRENDO: esse é o som
@@ -317,23 +317,23 @@ export function lugar4(M: Mesa, key: string, v: number, pan: number) {
       toques.forEach(([t, f], i) => {
         const [off, dur] = ELO[(i + k) % ELO.length];
         const r = 0.68 + 0.05 * ((i + 2 * k) % 3);
-        M.s('chain_run', 0.17 * f * v, r, t * (1 + 0.12 * k), 0.6, p, 3400, off, dur / r);
+        M.s('chain_run', 0.24 * f * v, r, t * (1 + 0.12 * k), 0.6, p, 3400, off, dur / r);
       });
       return;
     }
     // ── (s16) o pano na ponta da vara da torre: o ar do furo passa e ele bate duas vezes. É a gravação da Kenney, mais aguda e curta que a túnica do Escrivão
     case 'panoAlto':
-      M.s('gust', 0.06 * v, 0.7, 0, 0.7, p, 700, 0.6, 2.4);
-      M.s('swap2', 0.2 * v, 1.12, 0.55, 0.6, p, 2600);
-      M.s('swap1', 0.13 * v, 1.25, 1.05, 0.6, p, 2400);
-      M.s('swap2', 0.07 * v, 1.35, 1.75, 0.6, p, 2000);
+      M.s('gust', 0.08 * v, 0.7, 0, 0.7, p, 700, 0.6, 2.4);
+      M.s('swap2', 0.34 * v, 1.12, 0.55, 0.6, p, 2600);
+      M.s('swap1', 0.24 * v, 1.25, 1.05, 0.6, p, 2400);
+      M.s('swap2', 0.13 * v, 1.35, 1.75, 0.6, p, 2000);
       return;
     // ── (s17) as tiras nas cordas: trapos leves, um roçar curto e outro (dois, em rodízio)
     case 'tiras':
       tirasK ^= 1;
-      M.s(tirasK ? 'swap1' : 'swap2', 0.13 * v, 1.55, 0, 0.7, p, 3000);
-      M.s(tirasK ? 'swap2' : 'swap1', 0.09 * v, 1.8, tirasK ? 0.42 : 0.3, 0.7, p, 2800);
-      M.s('swap1', 0.045 * v, 1.7, 0.95, 0.7, p, 2400);
+      M.s(tirasK ? 'swap1' : 'swap2', 0.27 * v, 1.55, 0, 0.7, p, 3000);
+      M.s(tirasK ? 'swap2' : 'swap1', 0.19 * v, 1.8, tirasK ? 0.42 : 0.3, 0.7, p, 2800);
+      M.s('swap1', 0.095 * v, 1.7, 0.95, 0.7, p, 2400);
       return;
     // ── a bancada: uma batida do gesto do eco que trabalha (a sala chama uma vez por batida)
     case 'bancada':

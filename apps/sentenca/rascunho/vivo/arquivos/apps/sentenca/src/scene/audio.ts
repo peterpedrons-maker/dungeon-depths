@@ -225,7 +225,7 @@ export interface AmbientState {
 export type FonteSom = 'queda' | 'canal' | 'rio' | 'brilho' | 'bica';
 const FONTES: FonteSom[] = ['queda', 'canal', 'rio', 'brilho', 'bica'];
 // o volume de cada um com o jogador em cima dele (medido contra a música do capítulo e o passo; docs/cap4/som.md)
-const FONTE_VOL: Record<FonteSom, number> = { queda: 0.36, canal: 0.2, rio: 0.2, brilho: 0.18, bica: 0.3 };
+const FONTE_VOL: Record<FonteSom, number> = { queda: 0.36, canal: 0.2, rio: 0.2, brilho: 0.18, bica: 0.36 };
 
 // (a lembrança, `memory`: o atraso, o trecho, o passa-alta e o passa-baixa, e quanto vai para o eco dos efeitos)
 type MemOpts = { delay?: number; off?: number; dur?: number; hp?: number; lp?: number; echo?: number };
