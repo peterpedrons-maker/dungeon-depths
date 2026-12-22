@@ -70,5 +70,53 @@ também o LÍQUEN de luz fria (a luz que substitui o céu). A regra de luz do ca
   forma; 2,2 m do meio do céu e 2,4 m do nicho.
 - **A laje do céu:** lisa, escura, sem junta nem racha, embaixo da moldura e dos colares; a beira do sul é roída (é por onde se chega).
 - **A poça** (raio 1,75 m) embaixo do furo espelha a gruta; no PC, na qualidade alta, com reflexo de verdade até 6 m. Seixos na beira, três goteiras, musgo baixo e fosco.
-- **A mancha do furo** saía laranja porque a textura de `kit.lightPool` já é da cor da chama. `manchaFria` (`c4kit.ts`) é a versão fria; a s9, a s10 e «Céu Pequeno» ainda usam a antiga.
+- **A mancha do furo** saía laranja porque a textura de `kit.lightPool` já é da cor da chama. `manchaFria` (`c4kit.ts`) é a versão fria, hoje em todos os furos do capítulo que tinham a antiga.
 - **`velas.ts`:** 3 brotos na s13; nenhum na s14.
+
+## §s15 «Embaixo do Rio» · a arte (22/12)
+
+`rooms/c4rioArte.ts`. **O lugar:** uma galeria de serviço cavada por baixo do rio, que alguém teve de escorar.
+- **O escoramento anda no passo da fila:** uma viga a cada 1,75 m, sempre entre um banco e outro, com poste do lado da rocha e mísula do lado dos ecos. As tábuas faltam onde a água passou.
+- **A água** fica toda do lado oeste e no meio: três goteiras com poça, um rego rente à rocha até o ralo, limo. A luz fria treme no chão e na rocha, nunca nas lajes.
+- **A parede dos ecos** fica reta e limpa entre a cintura e as mísulas (4,3 m): a fila e as lajes se leem de uma ponta à outra. Os ecos têm mais pontos e mais brilho.
+- **O banco** tem a frente inclinada, com o nome numa placa clara de pontos fundos: lê-se de pé. O tamanho é o de antes.
+
+## §s16 «Céu Pequeno» · a arte (22/12)
+
+`rooms/c4rodasArte.ts`. **O lugar:** a última galeria. Na parede oeste, quatro **janelas tapadas** com pedra; a luz do céu é só o furo.
+- **A silhueta diz o que a roda é:** a de pedra é um disco cheio com furos redondos; a de madeira tem quatro raios largos, vãos abertos e a cruz de ferro (é a que queima); as presas têm face
+  de ferro. As setas são chatas e claras; a garra é de ferro claro e frio, com cadeado.
+- **Os dentes** encaixam com folga; numa volta de três eles batem, e isso é do puzzle.
+- **Nada se atravessa:** roda, tambor, seta e cabo têm cada um o seu plano (`PLANO`). O cabo da porta entra na parede por uma boca de ferro. O da tranca desce no canto e puxa a barra **de lado** (antes
+  subia reto do meio da parede); encurta com ela, como o do prato.
+- **A corda do prato** é clara e torcida, para se ver do outro lado da galeria.
+
+## §s17 «Quatro Linhas» · a arte (22/12)
+
+`rooms/c4linhasArte.ts`. **O lugar:** o salão mais alto da obra, a escada num corte entre dois paredões, o altar no alto.
+- **Perto da porta não entrou nada:** nenhum arco, marca, prego ou fileira no muro dela; só base e capitel nas pilastras das pontas, que já existiam. Cada coisa a mais poderia ser contada.
+- **Os três jeitos de escrever** se distinguem pela pedra: a laje escureceu; o talhado mora num encaixe raso; o bloco que gira é claro e tem um vão preto atrás; a casa do giz é a de sempre.
+- **O salão:** pilastras de parede inteira, arcos cegos nas outras três paredes, uma nervura de lado a lado e outra por cima do muro (de baixo se vê que a sala continua).
+- **A escada:** dois arcos escoram os paredões, com 2,5 m livres ou mais, e uma cinta sobe com os degraus.
+- **O altar** fica numa abside de cantaria com a coroa de cristal por cima: a única luz fria do capítulo posta num lugar de propósito.
+- **`velas.ts`:** 2 brotos na s15, 3 na s16, nenhum na s17.
+- **A mancha fria** (`manchaFria`) entrou também nos furos da s9 e da s10.
+
+## §s10 «Os Que Ficaram» · o Contador conta a cidade, e os ecos que somem (22/12)
+
+`rooms/c4conta.ts` (a cena) e `makeContadorConta` em `rooms/contador.ts` (o desenho). As histórias a giz e as badaladas ficam para depois.
+- **O muro:** a frente de uma casa. Ele se desenha em cantaria escura (o giz velho sumia na pedra clara), numa moldura de pedra clara; ao lado, uma janela acesa cuja luz corre rente à pedra.
+- **O desenho é o do capítulo 3**, 1,35 vez maior (a cabeça a 2,2 m): lê-se a 14 m, da porta de H2. Não anda; ao mudar de gesto, só os riscos que mudam se apagam em pó e se riscam de novo.
+- **A cabeça tem os algarismos lado a lado**, em escada. No cap. 3 ele os diz um depois do outro; aqui, contando de um em um, `5 5` e `5 4` em sequência não se liam como queda. Os dois anéis de
+  trinta e seis ficam em alturas bem diferentes: nunca dois olhos.
+- **O laço (~37 s):** conta de 1 a 35, correndo no começo e pisando no fim; um eco some; ele aponta para aquele lado, o ponto do meio do último algarismo **despenca** (o cinco vira quatro), os punhos, um
+  risco borrado. Duas vezes. Na 3ª para, olha em volta, os riscos do peito ficam frescos um a um, toca neles: `1 0 0`, os braços para cima. Um eco some e todos os pontos caem. Descansa 6 s
+  na 1ª volta, 18 s nas outras.
+- **Quando corre:** começa com o jogador a menos de 17 m, olhando para ele; para a mais de 21 m, no balcão, e com o jogo em pausa. A pintura, no máximo 24 por segundo, só com algo se mexendo.
+- **O pensamento** `peito`: uma vez, a menos de 13 m e olhando; senão espera a volta seguinte. Os algarismos entram como avistados (`ctx.seen`).
+- **Quem some** (`Eco.some`, ecos.ts): os 4 da praça e os das janelas, **nunca os 8 das casas**. Os pontos se soltam, sobem um palmo e apagam em 1,7 s; 4,2 s depois ele volta, no começo do gesto. Um de
+  cada vez, o mais perto do meio da tela. Fora da conta, de 45 a 75 s, só à vista e em silêncio. M1 deixou de sumir a cada 16 s: agora espera a vez.
+- **São 35 de verdade:** com A1 (quem atravessa a praça) eram 36 e a conta dele saía errada. A1 é um dos 23 de longe, que desceu: 22 nas janelas.
+- **O som:** só o giz dele (`ecoFala`: `bate`, `diz0` a `diz5`, `anel`, `po`). O sumiço não tem som próprio.
+- **Custo:** 2 chamadas de desenho a mais por quadro na praça (281 para 283 na ponte). A janela entra no lote das outras; os ecos de longe continuam um desenho só.
+- **Testes:** `__conta.para = true` segura a cena; `__conta.vai(s)` anda `s` segundos.

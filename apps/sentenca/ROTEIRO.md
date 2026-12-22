@@ -78,7 +78,7 @@ A planta aprovada (`docs/cap4/planta.md`), os puzzles projetados pelo enigmista 
 | s9 | A Pedra Mais Velha · na tela, por ora, o nome da planta (PUZZLES.md Sala 70) | **no jogo, com a arte** (21/12, §254, §255: a cela do templo de antes; `verify_c4_pedramaisvelha`, a regra em `scene/pedraLeitura.js`, a mesma do verificador): o patamar, o furo 2 no chão do caminho, o arco sozinho, a pedra no estrado com «ALGUÉM ACENDER CASA ?» e o braseiro fechado aceso, a porta do balcão (a argola) com a verga e os quatro registros, as lousas-painel da pedra e da porta; a recusa (o óbvio) e a solução testadas no navegador (o pensamento «Quase a minha linha.» no «sim»); **o segredo**: o entulho que cai, o vão, a lâmpada do nicho, a lei «JULGAR IGUAL LANÇAR CONFIRMADO» que só aparece com o fogo lá (o achado de LANÇAR) e o lugar da p36; colisão sem buraco. **Falta:** a arte (cenógrafo), a p36 em `herpages.ts`, os registros, o nome e a legenda (narrador), os sons, o Pedro andar |
 | — | a porta do balcão → a s10 | **no jogo**: a porta da s9 sai pela parede sul (a da frente: `doorFrame('F')`, novo) e dá no balcão da s10, que se entra pelo alto da parede norte (`entryFrame('B')`, novo) |
 | s10 | Os Que Ficaram · na tela, por ora, o nome da planta (respiro 2; PUZZLES.md Sala 71) | **no jogo, com a arte** (21/12, §254, §255: a cidade nas paredes; a porta de H3 corrigida; `verify_c4_osqueficaram`, a regra da gema em `scene/cidadeNomes.js`, a mesma do verificador): o balcão e a escada das fachadas (os terraços em quatro lances que voltam, andada no navegador do balcão ao chão), a praça, a rua do canal e o cais, o canal do arco do rio à queda no cais, as três casas com a mesa da família e a parede da família (a conversa pelo giz por casa), **a gema 3** (`cidade`) na tampa do canto escondido, a mesa de lance embaixo do furo 3, o sino mudo e a placa, o lugar do Contador, o lema e o beco, os lugares da p37 e da p38, ELE no tampo de H3, o poço do elevador (a cabine parada, o portão fechado), a volta do altar e o portão do cap. 5 (fechados); os 35 ecos (12 perto, 23 longe num desenho só); a gema testada no navegador pela solução (e a recusa da tampa); colisão sem buraco. A saída para a s11 acaba numa luz. **Falta:** a arte da cidade (cenógrafo), o Contador e as histórias, o sino que badala (cenas), a viagem do elevador (motor), a p37 e a p38 em `herpages.ts`, os nomes, a legenda e os outros dois pensamentos (narrador), os sons, o Pedro andar |
-| s11 a s17 | | por fazer (de duas em duas, com link de teste, como no capítulo 3) |
+| s11 a s17 | Rua sem Saída · Arquivo Morto · Subsolo 2 · Estufa · Goteira · Banho de Sol · Sem Fôlego (PUZZLES.md Salas 72 a 78) | **no jogo, com a arte** (22/12, §270 a §273) |
 
 **O motor da Troca** (§240.1): `engine/troca.ts`, a regra do toque em `scene/trocaRegra.js` (conferida contra o modelo por `verify_troca`), a
 auto-mira das casas, o ✕, a troca à vista, `ctx.troca`, `__mdd.troca()`. Os sons estão prontos (§272); o desenho do ✕ é provisório.
@@ -120,14 +120,16 @@ auto-mira das casas, o ✕, a troca à vista, `ctx.troca`, `__mdd.troca()`. Os s
   nem Escrivão: cumprido.
 - **s12 «Arquivo Morto»** (chave «Sem Nome»): pronta (puzzle, arte, textos; 22/12). **A aparição do Escrivão** (força 3, a única do capítulo): feita, as duas versões (`DESIGN.md` §270);
   os pensamentos dela: 4 por versão; CONDENADO avistado: cumprido.
-- **s13 «Subsolo 2»** (chave «Debaixo do Templo»): puzzle e textos feitos; o **furo 4 (B)**: feito; **FALTA** a arte (em feitura).
-- **s14 «Estufa»** (chave «Verde»), o **respiro 3**: o **furo 5 (A)**, a **gema 1 (C10)** e a **folha p40** (caminho): feitos; **FALTA** a arte (em feitura).
-- **s15, s16, s17:** em feitura (22/12).
-- **O capítulo, até aqui:** gemas 4 de 4 (s7, s10, s14 e a do Museu dos Nomes, na volta: `docs/cap4/puzzles.md` §18); furos 5 de 6 (s5, s9, s10, s13, s14; falta o da s16); folhas 6 de 6; segredos de volta: o D3 da
-  s8, o Museu e a p22 (pelo elevador da cidade, com um eco a mais na Biblioteca; 22/12); perguntas 3 de 3; respiros 3 de 3; Escrivão 1 de 1; achados de palavra 5; momentos de história 4 (s5, s9, s10, s12; falta a
-  s17); pensamentos até 11 (decidido em 22/12, §270).
-- **Falta no fim do capítulo:** a cena do Contador na praça e a história 1 (o sino, depois da s11); os ecos que somem no
-  meio do gesto; o Pedro ouvir os sons do capítulo (§272, `docs/cap4/som.md`); a conversa a giz com o eco da s2; a viagem de volta 4→3; os caminhos de fogo da ponte, das gangorras e do Fio Pesado no desenho novo; o mapa com as seis faces.
+- **s13 «Subsolo 2»** (chave «Debaixo do Templo»): pronta; o **furo 4 (B)**: feito.
+- **s14 «Estufa»** (chave «Verde»), o **respiro 3**: pronta; o **furo 5 (A)**, a **gema 1 (C10)** e a **folha p40** (caminho): feitos.
+- **s15 «Goteira»** (chave «Embaixo do Rio»): pronta; os ecos como peça. **s16 «Banho de Sol»** (chave «Céu Pequeno»): pronta; o **furo 6 (D)**: feito.
+- **s17 «Sem Fôlego»** (chave «Quatro Linhas»): pronta; as quatro linhas da sentença, o altar da face 5, a saída para a cidade e o cartão do fecho (`DESIGN.md` §273).
+- **O capítulo, até aqui:** gemas 4 de 4 (s7, s10, s14 e a do Museu dos Nomes, na volta: `docs/cap4/puzzles.md` §18); furos 6 de 6; folhas 6 de 6 (e a p22, no Museu); segredos de volta: o D3 da
+  s8, o Museu e a p22 (pelo elevador da cidade, com um eco a mais na Biblioteca; 22/12); perguntas 4 (com a de NOME); respiros 3 de 3; Escrivão 1 de 1; achados de palavra 5; momentos de história 5 (s5, s9, s10, s12, s17);
+  pensamentos até 11 (decidido em 22/12, §270).
+- **Feito (22/12):** o Contador conta os moradores no muro da praça, com o pensamento do peito, e os ecos somem no meio do gesto (`rooms/c4conta.ts`; `docs/cap4/arte.md`).
+- **Falta no fim do capítulo:** a história 1 do Contador (o sino chama; em desenho a giz: «fica para depois», Pedro); o Pedro ouvir os sons do capítulo (§272, `docs/cap4/som.md`); a conversa a giz com o eco da
+  s2; os caminhos de fogo da ponte, das gangorras e do Fio Pesado no desenho novo; o mapa com as seis faces.
 
 ## Próximos passos (em ordem)
 

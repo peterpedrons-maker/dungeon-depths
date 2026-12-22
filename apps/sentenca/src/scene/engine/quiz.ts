@@ -33,6 +33,7 @@ export interface QuizCtx {
   handPop: number;
   handTalk: number;
   readonly hasDie: boolean;
+  readonly cardLeft: () => number; // (§273: quanto falta para o cartão do capítulo sumir)
   holds: number;
   readonly inExitCorridor: (r: Room, p: THREE.Vector3, d0?: number, d1?: number, w?: number) => boolean;
   readonly lcl: THREE.Vector3;
@@ -84,7 +85,7 @@ export function createQuiz(cx: QuizCtx) {
     if (r.calm?.(lx, lz)) return { room, at: 'arrive' };
     return null;
   };
-  const quizCalm = () => cx.hasDie && progress.has('caderno') && cx.dieState === 'hand' && cx.tool === 'die' && !cx.busy() && !cx.pinned && !cx.autoWalk && !cx.sketchOn && cx.vy === 0 && chatterStore.get() === null && performance.now() > cx.talkUntil + 400;
+  const quizCalm = () => cx.hasDie && cx.cardLeft() <= 0 && progress.has('caderno') && cx.dieState === 'hand' && cx.tool === 'die' && !cx.busy() && !cx.pinned && !cx.autoWalk && !cx.sketchOn && cx.vy === 0 && chatterStore.get() === null && performance.now() > cx.talkUntil + 400;
   const quizTick = (dt: number) => {
     // o corpo do dado na cena: pulo de alegria, cabeça baixa
     cx.cineHopV -= 30 * dt;
@@ -105,6 +106,7 @@ export function createQuiz(cx: QuizCtx) {
         if (quizCool > 0) return;
         quizCool = 0.3;
         if (!quizCalm()) return;
+        if (cx.rooms[cx.curRoom]?.semPergunta?.()) return; // (§273: o altar em cena; a pergunta devida fica para depois)
         // TODA PERGUNTA CHEGA (Pedro, 30/11): fora do corredor e da chegada, numa sala já resolvida (ou área livre) com o jogador calmo há 1,5 s, o
         // dado faz a pergunta que ficou devendo (o corredor foi atravessado com o dado ainda comemorando, ou depressa); nunca dentro de um
         // puzzle por resolver

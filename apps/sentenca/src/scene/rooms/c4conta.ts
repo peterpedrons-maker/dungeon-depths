@@ -124,7 +124,9 @@ export function contaMoradores(o: { ctx: Ctx; contador: ContadorConta; p: THREE.
     yield* conta(k);
     visto(CONTA_QUASE);
     some(true);
-    yield 0.75; // (ele vê)
+    yield 0.3;
+    if (ativo) C.gesto((ativo as { e: QuemSome }).e.p().z > P.z ? 'aponta0' : 'aponta2', agora); // (ele vê, e aponta para o lado de quem sumiu)
+    yield 0.75;
     C.cai(agora); // trinta e quatro
     n = valor(CAIU);
     som('bate');

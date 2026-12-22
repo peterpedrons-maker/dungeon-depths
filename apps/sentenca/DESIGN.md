@@ -13705,3 +13705,10 @@ O 2º cruzamento da divisa (`docs/cap4/planta.md` §2, E). É a mesma viagem do 
 - **A memória:** as gravações do capítulo só ficam decodificadas na metade de baixo do mundo.
 - **O sino da praça toca** com o dado de Peso na placa da parede (só som, nada depende disso). As badaladas do Contador estão prontas para a cena dele.
 - **O som não ajuda:** a viga cai sem lado, a frase que passa de eco em eco soa igual com ou sem palavra trocada, a escora que range fica no meio da sala.
+
+## 273. O altar não divide a tela com perguntas (22/12)
+
+Testando o fim da s17 no navegador: com o altar aberto, o dado cobrou uma pergunta devida (a de EM VEZ DE) por cima do ritual, porque a sala já contava como resolvida e o jogador estava
+calmo. Agora uma sala pode dizer `semPergunta()` (types.ts): nas três salas de altar (Balança Grande, Todos Contra Mim, Sem Fôlego), da sala resolvida até a face nova falar, o dado não
+pergunta nada; a pergunta devida vem depois, no próximo momento calmo (`engine/quiz.ts`). E ela também espera o cartão do capítulo sumir da tela (`cardLeft`): no fecho do 4, que não tem
+passagem, o jogador está livre com o cartão ainda aceso.

@@ -841,6 +841,9 @@ export function arteCidade(o: ArteCidade) {
     for (const m of lf.malhas()) kit.group.add(m);
   }
 
+  // ══ 9 · A JANELA DA CASA DO CONTADOR: ao lado do muro em que ele se desenha, no lado sul. É ela que faz do muro a frente de uma casa, e a luz dela
+  // (a sala põe o ponto de luz) corre rente à pedra e acende o giz. No fim, para não mudar o sorteio do resto ══
+  vao(PE_, o.contador[2] + 2.72, 1.5, 'acesa', 0.62, 0.95, 1.8, false);
 
   // ══ OS DESENHOS (um cada): a luz pintada e os panos (§257: sem halo: o degradê aditivo virava xadrez com a paleta e o pontilhado) ══
   kit.group.add(luz.mesh(MCi.luz));

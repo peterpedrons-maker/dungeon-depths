@@ -78,7 +78,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     get altarTick() { return altarTick; }, get empresta() { return empresta; }, get emprestimo() { return emprestimo; }, get emprestimoTick() { return emprestimoTick; }, get ambient() { return ambient; }, get ambientSound() { return ambientSound; },
     get animFrom() { return animFrom; }, get animT() { return animT; }, set animT(v) { animT = v; }, get animTo() { return animTo; },
     get realWorld() { return realWorld; }, get montaSala() { return montaSala; }, get desmontaSala() { return desmontaSala; }, get ligaTudo() { return ligaTudo; }, get ehFantasma() { return ehFantasma; },
-    get chaoViagem() { return viagem.chao; }, get viagemTick() { return viagem.tick; }, get viagemParte() { return viagem.parte; }, get viagemCabine() { return viagem.parteDaCabine; }, get showCard() { return showCard; }, get viagemEstado() { return viagem.estado; }, get viagemFechada() { return viagem.fechada; }, get luzesViagem() { return viagem.luzes; },
+    get chaoViagem() { return viagem.chao; }, get viagemTick() { return viagem.tick; }, get viagemParte() { return viagem.parte; }, get viagemCabine() { return viagem.parteDaCabine; }, get showCard() { return showCard; }, get cardLeft() { return cardLeft; }, get viagemEstado() { return viagem.estado; }, get viagemFechada() { return viagem.fechada; }, get luzesViagem() { return viagem.luzes; },
     get memNaChegada() { return memNaChegada; }, get filaDaPlaca() { return filaDaPlaca; }, get trocaAgora() { return metades.agora; }, get trocando() { return metades.trocando; }, get trocaPasso() { return metades.passo; }, get viajarTeste() { return viajarTeste; }, get foraDaMetade() { return foraDaMetade; },
     get announced() { return announced; }, get applyActive() { return applyActive; }, get applyFace() { return applyFace; },
     get arcTo() { return arcTo; }, get autoWalk() { return autoWalk; }, set autoWalk(v) { autoWalk = v; }, get begin() { return begin; },
@@ -1001,7 +1001,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   let palMix: PalMix | null = null; // (§191) a cor no caminho, enquanto a passagem manda nela
   let passRoll = 0;
   let lateAnnounce = -1; // (a sala cuja tira do nome ficou para depois da passagem)
-  const { startPassage, passageTick, passageSkippable, skipPassage, dropCard, showCard } = createPassage(cx);
+  const { startPassage, passageTick, passageSkippable, skipPassage, dropCard, showCard, cardLeft } = createPassage(cx);
   // ── A VIAGEM entre as metades do mundo (engine/viagem.ts; DESIGN.md §239): a cabine, a descida, a troca, a chegada ──
   const viagem = createViagem(cx, {
     comeca: metades.comeca,

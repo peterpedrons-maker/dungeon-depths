@@ -1473,7 +1473,8 @@ export function makeContadorConta(o: { origin: THREE.Vector3; u: THREE.Vector3; 
   };
 
   const numero: ContadorConta['numero'] = (d, now, batido = false, passo = 0.45) => {
-    // a fileira: 0,4 m de um algarismo ao outro (o anel e o um são estreitos: menos), subindo um palmo da esquerda para a direita
+    // a fileira: 0,4 m de um algarismo ao outro (o anel e o um são estreitos: menos), subindo da esquerda para a direita (os dois anéis
+    // de trinta e seis, um bem mais alto que o outro: nunca dois olhos)
     const larg = (n: number) => (n >= 2 ? 0.4 : 0.27);
     const xs: number[] = [];
     let x = 0;
@@ -1483,7 +1484,7 @@ export function makeContadorConta(o: { origin: THREE.Vector3; u: THREE.Vector3; 
     });
     const nova: Algarismo[] = d.map((n, i) => {
       const dx = Math.round((xs[i] - x / 2) * PPM);
-      const dy = Math.round((-(i - (d.length - 1) / 2) * 0.09) * PPM);
+      const dy = Math.round((-(i - (d.length - 1) / 2) * (d.length > 2 ? 0.17 : 0.09)) * PPM);
       const velho = cabeca[i];
       if (velho && velho.n === n && velho.dx === dx && velho.dy === dy && !batido) return velho;
       const pts = headStrokes(n, i % 2 ? -1 : 1, i).map((r, k) => ({

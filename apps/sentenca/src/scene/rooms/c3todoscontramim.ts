@@ -857,6 +857,8 @@ export function buildC3TodosContraMim(ctx: Ctx): Room {
       }
     },
     isSolved: () => solved,
+    // (§273) o altar em cena: da sala resolvida até a face nova falar, o dado não faz perguntas
+    semPergunta: () => solved && !(altar.done() && altar.placa()),
     dispose() {},
   };
 }

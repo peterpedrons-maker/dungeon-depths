@@ -394,6 +394,8 @@ export interface Room {
   estado?(): unknown;
   // salvamento: deixar a sala como resolvida (ao carregar um jogo salvo, as salas de trás voltam abertas) e saber se ela está resolvida
   skip?(): void;
+  // (§273) agora o dado NÃO pergunta nada nesta sala (o altar em cena: da pedra rachada até a face nova e a conversa dela)
+  semPergunta?(): boolean;
   isSolved?(): boolean;
   bonus?(): boolean; // achou o segredo da sala?
   dispose(): void;

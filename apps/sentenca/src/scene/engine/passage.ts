@@ -461,5 +461,5 @@ export function createPassage(cx: PassageCtx) {
     cx.sfx.scene('game', { wait: 8 });
     releasePassage();
   };
-  return { startPassage, passageTick, passageSkippable, skipPassage, dropCard, showCard };
+  return { startPassage, passageTick, passageSkippable, skipPassage, dropCard, showCard, cardLeft };
 }

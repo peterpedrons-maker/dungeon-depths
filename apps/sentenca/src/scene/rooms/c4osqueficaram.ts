@@ -1065,7 +1065,7 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
     kit.torch(x, y, z, x < 0 ? 1 : -1, 0, x);
   kit.torch(-1.0, 2.4, ZA[1] + 0.2, 0, 1, 0.7); // (o pé da escada, na parede-espinha, embaixo de L2)
   kit.torch(X1 - 0.05, 2.6, -58.5, -1, 0, 1.3); // (o sino e a saída)
-  kit.torch(X1 - 0.06, 2.95, SALA.contador.p[2] + 2.6, -1, 0, 1.8); // (o muro do Contador, de lado: a mais de 1 m da ponta do quadro dele)
+  kit.light(X1 - 1.15, 2.1, SALA.contador.p[2] + 2.72, 0xff9a3c, 30); // (a janela da casa do Contador: acende o muro dele de lado; nenhum desenho a mais)
   kit.torch(RU[2] - 0.05, 2.4, -30, -1, 0, 2.1); // (a rua)
   kit.torch(POCA_X1 + 1.0, YC + 2.4, CA[3] - 0.05, 0, -1, 2.9); // (o cais, na parede sul, ao lado do portão)
   kit.torch(-8.6, W1Y + 2.4, ZA[0] + 0.05, 0, 1, 3.3); // (os terraços: o patamar de cima)

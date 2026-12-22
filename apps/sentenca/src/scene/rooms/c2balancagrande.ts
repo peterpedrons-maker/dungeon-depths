@@ -1166,6 +1166,8 @@ export function buildC2BalancaGrande(ctx: Ctx): Room {
       door.lampMats.forEach((m) => m.color.setHex(eco ? 0xff7a2e : 0x120f18));
     },
     isSolved: () => solved,
+    // (§273) o altar em cena: da sala resolvida até a face nova falar, o dado não faz perguntas
+    semPergunta: () => solved && !(altar.done() && altar.placa()),
     dispose() {},
   };
 }
