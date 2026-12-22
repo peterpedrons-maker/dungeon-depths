@@ -13743,3 +13743,10 @@ do jogador saíam do lugar). Agora:
 - **O Museu dos Nomes, a obra, o Contador e o fogo que corre na canaleta** ganharam som (`docs/cap4/som.md`, 19ª leva). As peças do Museu soam todas iguais: o peso delas é a pergunta.
 - **O portão da Chama Curta** tem ferro só na subida. A descida continua muda: avisaria que o tempo acabou.
 - **Os sons raros das três salas do capítulo 1** estão escritos e desligados (`src/scene/sonsCap1.ts`), à espera dos objetos.
+
+## 277. A mira grudada tem de acertar (capítulo 4, 22/12)
+
+- **O defeito:** nas salas da Troca a mira grudava num alvo e o dado não chegava nele (Debaixo do Templo: 18 de 48; a roda da s16, quase nunca). Um puzzle pode ser difícil, a mecânica nunca.
+- **O conserto**, no motor: `Room.autoAim.chega` (a força que falta, só onde o alcance não é parte do puzzle), as outras peças também escondem o alvo, e o voo é simulado
+  antes de sair (`trocaLivre`: o arco alto ou outro ponto da mesma peça quando o caminho bate). Nenhuma solução mudou.
+- **Medido:** Debaixo do Templo 40 de 44, O Pátio Partido 77 de 80; as salas 15, 16 e 17 jogadas até o fim sem erro. A tabela e o que falta medir: `docs/AUTOMIRA_PAINEL.md`, seção 8.
