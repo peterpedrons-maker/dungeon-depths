@@ -3,15 +3,10 @@
 // No espaço da mão: x para o lado do polegar, y para a ponta dos dedos, z saindo da palma; a largura da palma é 1.
 import { tubo } from './gente';
 import { cl, mix, type VItem } from './vivo';
-import type { M3 } from './pecasvivas';
+import { dado, giro, gx, gy, gz, junta, type M3 } from './pecasvivas';
 import { liso3, relevo, tubo3, type Malha } from './relevo';
 
 const G = Math.PI / 180;
-// o dado sozinho, de perto, da mesma pedra
-export function dadoVivo(x: number, y: number, s: number, m: M3): VItem[] {
-  if (y + 2.2 * s < -12 || y - 2.2 * s > 62) return [];
-  return [relevo([x - 2.1 * s, Math.max(-12, y - 2.1 * s), x + 2.1 * s, Math.min(62, y + 2.1 * s)], 5.34 * 1.1, cubo([x, y, 0], s, m), { base: 0.2, forca: 0.86 }, 0.36).it];
-}
 export interface MaoViva {
   m: M3;
   dedos: number[][]; // o indicador, o médio, o anelar, o mínimo: [a base, o meio, a ponta, abre para o lado] em graus
@@ -27,57 +22,61 @@ const OSSO = [[0.46, 0.28, 0.2], [0.5, 0.32, 0.21], [0.46, 0.3, 0.21], [0.36, 0.
 const GROSSO = [0.124, 0.128, 0.121, 0.104];
 // a palma, de baixo para cima: [y, o meio, a meia largura, a frente, o dorso]
 const PALMA = [[-1.06, 0, 0.225, 0.15, 0.16], [-0.94, 0, 0.245, 0.175, 0.165], [-0.8, 0.015, 0.31, 0.2, 0.17], [-0.6, 0.02, 0.4, 0.2, 0.175], [-0.38, 0.01, 0.45, 0.175, 0.175], [-0.16, 0, 0.475, 0.155, 0.165], [0.0, 0, 0.475, 0.14, 0.15], [0.08, 0, 0.45, 0.1, 0.11], [0.13, 0, 0.38, 0.03, 0.04]];
-const PINTAS: number[][][] = [[], [[0, 0]], [[-0.46, 0.46], [0.46, -0.46]], [[-0.5, 0.5], [0, 0], [0.5, -0.5]], [[-0.48, 0.48], [0.48, 0.48], [-0.48, -0.48], [0.48, -0.48]], [[-0.5, 0.5], [0.5, 0.5], [0, 0], [-0.5, -0.5], [0.5, -0.5]], []];
-const LADOS: { n: number; o: number[]; u: number[]; v: number[] }[] = [
-  { n: 1, o: [0, 1, 0], u: [1, 0, 0], v: [0, 0, -1] },
-  { n: 6, o: [0, -1, 0], u: [1, 0, 0], v: [0, 0, 1] },
-  { n: 2, o: [0, 0, 1], u: [1, 0, 0], v: [0, 1, 0] },
-  { n: 5, o: [0, 0, -1], u: [-1, 0, 0], v: [0, 1, 0] },
-  { n: 3, o: [1, 0, 0], u: [0, 0, -1], v: [0, 1, 0] },
-  { n: 4, o: [-1, 0, 0], u: [0, 0, 1], v: [0, 1, 0] },
+const LADOS: { o: number[]; u: number[]; v: number[] }[] = [
+  { o: [0, 1, 0], u: [1, 0, 0], v: [0, 0, -1] },
+  { o: [0, -1, 0], u: [1, 0, 0], v: [0, 0, 1] },
+  { o: [0, 0, 1], u: [1, 0, 0], v: [0, 1, 0] },
+  { o: [0, 0, -1], u: [-1, 0, 0], v: [0, 1, 0] },
+  { o: [1, 0, 0], u: [0, 0, -1], v: [0, 1, 0] },
+  { o: [-1, 0, 0], u: [0, 0, 1], v: [0, 1, 0] },
 ];
 export const vez = (m: M3, v: number[]) => [0, 1, 2].map((r) => m[0][r] * v[0] + m[1][r] * v[1] + m[2][r] * v[2]);
-// o dado: seis faces em grade, as quinas gastas, as pintas fundas
+// a forma do dado, só para a profundidade (o desenho dele é o de sempre, a giz: pecasvivas.ts `dado`): um dedo na frente o tapa, um dedo atrás é tapado
 const cubo = (c: number[], s: number, m: M3): Malha[] =>
   LADOS.flatMap((l) => {
     if (vez(m, l.o)[2] < -0.12) return [];
-    const N = 30;
-    const p: number[][][] = [];
-    const cor: number[][] = [];
-    const R = l.n === 1 ? 0.3 : 0.185;
-    for (let j = 0; j <= N; j++) {
-      const a: number[][] = [];
-      const b: number[] = [];
-      for (let i = 0; i <= N; i++) {
-        const u = -1 + (2 * i) / N;
-        const v = -1 + (2 * j) / N;
-        const q = [0, 1, 2].map((k) => l.o[k] + l.u[k] * u + l.v[k] * v);
-        const d = q.map((k) => k - cl(k, -0.86, 0.86));
-        const dl = Math.hypot(d[0], d[1], d[2]) || 1;
-        const f = q.map((k, n) => cl(k, -0.86, 0.86) + (d[n] / dl) * 0.14);
-        const w = vez(m, f);
-        a.push([c[0] + w[0] * s, c[1] - w[1] * s, c[2] + w[2] * s]);
-        const pinta = PINTAS[l.n].reduce((e, [x, y]) => Math.max(e, cl((R - Math.hypot(u - x, v - y)) / 0.05)), 0);
-        const beira = Math.max(Math.abs(u), Math.abs(v)) > 0.88 ? 1.25 : 1;
-        b.push(mix((0.93 + 0.05 * Math.sin(u * 3.1 + l.n) * Math.sin(v * 2.7 + l.n * 2) + 0.03 * Math.sin(u * 17 + 5 * Math.sin(v * 6))) * beira, 0.02, pinta));
-      }
-      p.push(a);
-      cor.push(b);
-    }
-    return [{ p, cor: (i, j) => cor[j][i], id: 10, mole: 0.12 * s }];
+    const N = 12;
+    const S = s + Math.max(0.35, s * 0.085) / 2; // (com a grossura do contorno)
+    const p = Array.from({ length: N + 1 }, (_, j) => Array.from({ length: N + 1 }, (_, i) => {
+      const q = [0, 1, 2].map((k) => l.o[k] + l.u[k] * (-1 + (2 * i) / N) + l.v[k] * (-1 + (2 * j) / N));
+      const d = q.map((k) => k - cl(k, -0.86, 0.86));
+      const dl = Math.hypot(d[0], d[1], d[2]) || 1;
+      const w = vez(m, q.map((k, n) => cl(k, -0.86, 0.86) + (d[n] / dl) * 0.14));
+      const f = 1 / (1 - w[2] * 0.09);
+      return [c[0] + w[0] * S * f, c[1] - w[1] * S * f, c[2] + w[2] * s];
+    }));
+    return [{ p, id: 10, mole: 0.12 * s, vazado: true }];
   });
 
 export const PUNHO: number[][] = [[64, 92, 50, 2], [68, 94, 52, 0], [72, 96, 54, -2], [76, 98, 56, -5]];
 export const ABERTA: number[][] = [[6, 14, 10, 9], [2, 10, 8, 1], [4, 12, 8, -7], [8, 14, 10, -17]];
 export const POL_ABERTO = [[0.62, -0.42, 0.12], [0.88, -0.16, 0.16], [1.08, 0.08, 0.14]];
 export const mistura3 = (a: number[][], b: number[][], u: number): number[][] => a.map((p, i) => p.map((c, j) => mix(c, b[i][j], u)));
-// ── COMO SE SEGURA O DADO ── entre o polegar, na frente, e o indicador e o médio, atrás; os outros dois dobrados. `aberta` 0..1 solta
-export const SEGURA: number[][] = [[38, 46, 26, 1], [42, 48, 28, 0], [66, 72, 40, -2], [74, 84, 46, -4]];
-export const POL_SEGURA = [[0.54, -0.42, 0.4], [0.5, -0.2, 0.82], [0.34, 0.1, 1.02]];
-export const NA_MAO: [number, number, number] = [0.2, 0.38, 0.62]; // o meio do dado, no espaço da mão
+// ── COMO SE SEGURA O DADO ── entre o polegar, na frente, e o indicador e o médio, atrás; os outros dois dobrados. A pega é CALCULADA, não a
+// olho (tools/prologo_pega.mjs): as três pontas encostam nas faces, e nenhum dedo entra no dado, na palma ou em outro dedo. Quem gira a mão
+// gira o dado junto (`E`), senão um dedo o atravessa.
+export interface Pega { m: M3; d: M3; p: [number, number, number]; dedos: number[][]; pol: number[][] }
 export const MEIA_ARESTA = 0.36;
+// a mão que vem de lado para a mesa (pegar, devolver)
+export const DE_LADO: Pega = {
+  m: junta(gz(40), junta(gy(-58), gx(-6))), d: giro(27, -32), p: [0.525, 0.009, 1.01],
+  dedos: [[25.3, 45.6, 26.7, 0.9], [37.2, 49.2, 29.5, 0.3], [65.9, 71, 42.2, -2], [74.1, 82.1, 48.5, -4]],
+  pol: [[0.482, -0.604, 0.508], [0.672, -0.54, 0.891], [0.819, -0.478, 1.195]],
+};
+// a mão erguida (sacudir, parar): a MESMA pega, com o punho em pé
+const EM_PE_M = gz(-30);
+export const ERGUIDA: Pega = { ...DE_LADO, m: junta(EM_PE_M, DE_LADO.m), d: junta(EM_PE_M, DE_LADO.d) };
+// de um giro a outro, aos poucos (os eixos se misturam e voltam a ficar em esquadro)
+export const gira = (a: M3, b: M3, u: number): M3 => {
+  const n = (v: number[]) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return v.map((c) => c / l); };
+  const y = n(a[1].map((c, k) => mix(c, b[1][k], u)));
+  const z0 = a[2].map((c, k) => mix(c, b[2][k], u));
+  const d = z0[0] * y[0] + z0[1] * y[1] + z0[2] * y[2];
+  const z = n(z0.map((c, k) => c - y[k] * d));
+  return [[y[1] * z[2] - y[2] * z[1], y[2] * z[0] - y[0] * z[2], y[0] * z[1] - y[1] * z[0]], y, z];
+};
 // onde pôr a mão para que o ponto `p` dela caia em (x, y)
-export const poeEm = (x: number, y: number, s: number, m: M3, p: number[] = NA_MAO): [number, number] => { const q = vez(m, p); const f = 1 / (1 - q[2] * 0.09); return [x - q[0] * s * f, y + q[1] * s * f]; };
+export const poeEm = (x: number, y: number, s: number, m: M3, p: number[]): [number, number] => { const q = vez(m, p); const f = 1 / (1 - q[2] * 0.09); return [x - q[0] * s * f, y + q[1] * s * f]; };
 export const ondeFica = (x: number, y: number, s: number, m: M3, p: number[]): [number, number] => { const q = vez(m, p); const f = 1 / (1 - q[2] * 0.09); return [x + q[0] * s * f, y - q[1] * s * f]; };
 
 export function maoViva(x: number, y: number, s: number, o: MaoViva): VItem[] {
@@ -182,7 +181,8 @@ export function maoViva(x: number, y: number, s: number, o: MaoViva): VItem[] {
   let [x0, y0, x1, y1] = [1e9, 1e9, -1e9, -1e9];
   for (const q of ms) for (const l of q.p) for (const p of l) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
   const R = relevo([Math.max(-8, x0 - 1.6), Math.max(-12, y0 - 1.6), Math.min(128, x1 + 1.6), Math.min(64, y1 + 1.6)], s > 8 ? 5.34 * 1.15 : 5.34 * 1.3, ms, { base: 0.2, forca: 0.86 }, s > 8 ? 0.36 : 0.28);
-  const out: VItem[] = [o.longe ? { ...R.it, gr: true } : R.it];
+  const D = o.solto ?? (o.dado ? (() => { const p = pr(o.dado!.p); return { x: p[0], y: p[1], s: o.dado!.s * s, m: o.dado!.m }; })() : null);
+  const out: VItem[] = [...(D ? dado(D.x, D.y, D.s, D.m) : []), o.longe ? { ...R.it, gr: true } : R.it];
   if (mg === 0) {
     // (a emenda com o braço de quem chama: cobre o anel do pulso)
     const p = [-1.1, -1.25, -1.4].map((d) => { const q = pr([0, d, 0]); return [q[0], q[1], 0.19 * s]; });

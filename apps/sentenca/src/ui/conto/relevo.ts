@@ -20,6 +20,7 @@ export interface Malha {
   mole?: number; // a que distância de profundidade nasce o fio escuro (padrão 0,9)
   brilho?: number; // 0..1: molhado, liso
   fecha?: boolean; // a última coluna encosta na primeira
+  vazado?: boolean; // só tapa e é tapado: quem o desenha é outro (o dado a giz, por baixo); aqui fica um buraco com a forma dele
   cru?: boolean; // `cor` já é a luz pronta (o cabelo)
 }
 export interface LuzRelevo {
@@ -47,6 +48,7 @@ export function relevo(cx: [number, number, number, number], r: number, ms: Malh
   const hl = Math.hypot(lx, ly, lz + 1);
   const base = L.base ?? 0.2;
   const forca = L.forca ?? 0.86;
+  const oco = new Set(ms.filter((m) => m.vazado).map((m) => m.id));
   for (const m of ms) {
     const nv = m.p.length;
     const nu = m.p[0].length;
@@ -155,7 +157,7 @@ export function relevo(cx: [number, number, number, number], r: number, ms: Malh
       const z = Z[q];
       if (z < -1e8) continue;
       // (na beira: risca para fora)
-      if (Z[q - 1] < -1e8 || Z[q + 1] < -1e8 || Z[q - W] < -1e8 || Z[q + W] < -1e8) {
+      if (!oco.has(I[q]) && (Z[q - 1] < -1e8 || Z[q + 1] < -1e8 || Z[q - W] < -1e8 || Z[q + W] < -1e8)) {
         for (const d of fora) if (Z[q + d] < -1e8) F[q + d] = 2;
         for (const d of vao) if (Z[q + d] < -1e8 && !F[q + d]) F[q + d] = 3;
       }
@@ -172,6 +174,7 @@ export function relevo(cx: [number, number, number, number], r: number, ms: Malh
       }
     }
   for (let q = 0; q < n; q++) if (F[q]) K[q] = F[q] === 2 ? 0.98 : 0;
+    else if (oco.size && oco.has(I[q]) && Z[q] > -1e8) K[q] = -1;
   const rel: Relevo = { x: x0, y: y0, r, W, H, k: K, t: T };
   return { it: { rel }, z: (x, y) => { const a = Math.floor((x - x0) * r); const b = Math.floor((y - y0) * r); return a < 0 || b < 0 || a >= W || b >= H ? -1e9 : Z[b * W + a]; } };
 }

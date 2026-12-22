@@ -13585,7 +13585,10 @@ segura o dado «ficou bem estranha». E, durante o trabalho: pode ficar de frent
   fio por fio, sardas, mechas coladas. A sobrancelha sobe por dentro (tristeza), nunca por fora (raiva).
 - **A chuva cai de cima para baixo, sempre.** Ela está em pé na rua, de frente, a Casa partida ao fundo; ergue o rosto uns 12 graus. Os pingos estouram na pele, nos
   ombros e na cabeça, e a água desce contornando o nariz e a maçã.
-- **A mão** (`maoviva.ts`, no lugar da `mao3`): a palma em fatias, os dedos que engrossam nas juntas, a carne do polegar, as unhas no dorso. O dado é um corpo
-  sólido entre os dedos. **Um gesto só** para segurá-lo (`SEGURA`): o polegar na frente, o indicador e o médio atrás. É o mesmo em pegar, sacudir, parar e devolver.
-- **O dado de perto** (`dadoVivo`) é da mesma pedra em todos os planos: na mão, no ar e na laje.
+- **A mão** (`maoviva.ts`, no lugar da `mao3`): a palma em fatias, os dedos que engrossam nas juntas, a carne do polegar, as unhas no dorso.
+- **O dado é o de sempre, a giz** (`pecasvivas.ts` `dado`; na 1ª versão desta rodada ele virou pedra lisa em 3D, e o Pedro preferiu o de antes: «o dado antes estava mais
+  bonito»). Na mão, a forma dele entra no relevo só para a PROFUNDIDADE (`vazado`): o dedo da frente o tapa, o de trás é tapado, e o buraco mostra o dado a giz.
+- **Uma pega só, calculada** (`DE_LADO`; `tools/prologo_pega.mjs`): o polegar na frente, o indicador e o médio atrás; as três pontas encostam nas faces e nenhum dedo
+  entra no dado, na palma ou em outro dedo. É a mesma em pegar, sacudir, parar e devolver; quem gira a mão gira o dado junto. Ao lançar, o dado sai no mesmo instante
+  em que a mão se abre, ainda na mesma cena dos dedos.
 - **O peso:** 30 a 65 ms por quadro no PC de teste sem placa de vídeo, a mesma faixa de antes.
