@@ -289,6 +289,8 @@ O defeito: a mira grudava num alvo e o dado não chegava nele. Três causas, tr�
    outro ponto da mesma casa (`trocaPontos`: o pé, o alto, a face do lado do jogador).
 
 **A caixa do toque tem de ser maior que a de colisão do corpo.** Na s13 a do fardo era 2 cm menor de lado: o dado batia nele e voltava sem tocar.
+A um braço da pedra, o dado já nasce encostado nela: com a mira grudada, isso conta como toque (`trocaVoo`). E a regra da s13 que não deixa o dado
+parar no dorso da viga só vale, na face 4, para o dado já lento: jogava para fora o que ainda ia para a pedra.
 
 **Como se mede:** arremessos de verdade (Espaço), de pontos de pé ao acaso entre 1,2 e 7 m, com 2,5 graus de erro de mira. «Antes» = o jogo sem os
 três consertos (em desenvolvimento, `globalThis.__miraAntiga = true` volta a ele). Face 4.
@@ -296,10 +298,16 @@ três consertos (em desenvolvimento, `globalThis.__miraAntiga = true` volta a el
 | Sala | Antes (certos / tiros) | Depois (certos / tiros) | O que sobra |
 |---|---|---|---|
 | s7 O Pátio Partido | 62 / 80 | **77 / 80** | 1 com a mão encostada numa estela; 2 em que o alvo do teste estava atrás de outra estela (a mira foi, certa, para a da frente) |
-<!-- s13 -->
+| s13 Debaixo do Templo | 18 / 48 | **40 / 44** | F1 rente à quina do muro da passagem; B5 ao pé da viga (a mão a 30 cm dela); 1 quique certo (o jogador embaixo do gancho: é a regra); 1 em que o fardo estava mesmo na frente |
 | s8 Entulho | 66 / 71 | por medir | |
 | s6 Por Cima das Casas | 41 / 48 | por medir | |
 | s1 Pedra Solta | 40 / 46 | por medir | |
 | s4 A Nave | 35 / 42 | por medir | |
 | s2 A Obra Parada | 25 / 28 | por medir | |
 | s14 Verde | por medir | – (sem conserto) | |
+
+**Rejogadas do começo ao fim depois destes consertos** (um erro de propósito, a recusa, a solução; 2,5 graus de erro): s15, 12 arremessos, 0 erros;
+s16, 12, 0 erros; s17, 14 arremessos e toques, 0 erros. Na s17 o raio foi de 6 para 7 m: de frente para a porta, um braseiro fica a 6,1 m e o tiro
+saía sem ajuda.
+
+**Não medido:** faces 2 e 3 nas salas 1 a 14; s3, s9 e s11 (as palavras se tocam pela lousa-painel); o celular (toque) nestas contagens.
