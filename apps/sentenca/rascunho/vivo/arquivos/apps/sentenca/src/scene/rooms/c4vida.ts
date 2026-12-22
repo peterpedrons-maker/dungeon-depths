@@ -354,7 +354,7 @@ export class Vida {
           const c = a.clone().lerp(b, this.rnd()).addScaledVector(n, 0.02 + this.rnd() * 0.05).addScaledVector(lado, (q ? 1 : -1) * t);
           const u = lado.clone().multiplyScalar(t).add(V(0, t * 0.4, 0));
           const v = V(0, t, 0).addScaledVector(n, t * 0.5);
-          this.quad(c.clone().sub(u), c.clone().sub(v), c.clone().add(u), c.clone().add(v), vezes(this.rnd() < 0.5 ? TOM.folha : TOM.folha2, 0.3 + this.rnd() * 0.35), n);
+          this.quad(c.clone().sub(u), c.clone().sub(v), c.clone().add(u), c.clone().add(v), vezes(this.rnd() < 0.6 ? TOM.folha : TOM.seca, 0.16 + this.rnd() * 0.26), n); // (escura e com folhas secas: clara, à luz fria, virava cristal)
         }
         a = b;
       }
