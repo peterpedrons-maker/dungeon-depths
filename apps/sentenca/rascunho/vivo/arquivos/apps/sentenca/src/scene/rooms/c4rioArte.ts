@@ -82,6 +82,7 @@ export interface ArteRio {
   pinga: [number, number][];
   patamar: { x0: number; x1: number; z1: number };
   lf: LuzFria;
+  som?: (chave: string, onde: THREE.Vector3, alcance: number) => void; // (o que soa aqui: a gota no balde; a sala sabe se é hora)
   frias: Emitter[]; // (as luzes do cristal: tremem devagar, como se a água passasse na frente delas)
 }
 export function arteRio(o: ArteRio) {
@@ -196,7 +197,13 @@ export function arteRio(o: ArteRio) {
     lf.fio(a.p.addScaledVector(a.n, 0.05), b.p.addScaledVector(b.n, 0.05), V(1, 0, 0), { w });
     lf.cacho(naRocha(y + 0.1, z).p, V(1, -0.2, 0), 0.22 + w, { quantos: 4 });
   }
+  let volta = -1;
   kit.fxUpd.push((_dt, t) => {
+    // (a gota do norte bate na água do balde: o som no instante em que o anel abre)
+    const g = segunda[0];
+    const n = Math.floor((t + g.phase + 0.05) / g.period);
+    if (n !== volta && volta >= 0) o.som?.('balde', V(g.x, 0.27, g.z), 9);
+    volta = n;
     canal.update();
     for (const p of pocas) p.update();
     gotas.update(t);

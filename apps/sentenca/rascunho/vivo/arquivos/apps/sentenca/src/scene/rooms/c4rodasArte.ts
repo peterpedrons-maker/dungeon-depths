@@ -214,6 +214,7 @@ export interface ArteRodas {
   grampo: [number, number];
   patamar: { x0: number; z0: number; z1: number };
   furo: { x: number; z: number };
+  som?: (chave: string, onde: THREE.Vector3, alcance: number) => void; // (a batida do eco na bancada; a sala sabe se é hora)
 }
 export function arteRodas(o: ArteRodas) {
   const { kit, B, M, boxes, rects, H, XR } = o;
@@ -612,6 +613,13 @@ function casaDeMaquinas(o: ArteRodas) {
     for (let i = 0; i < 4; i++) k.push([0.05 + i * 0.12, bate], [0.1 + i * 0.12, { ...bate, lean: 0.34, armR: [0.85, 0.05, 0.6] }]);
     k.push([0.6, { ...bate, lean: 0.12, head: 0.3, armR: [0.4, 0.08, 0.6] }], [0.85, { ...bate, lean: 0.42, head: 0.5, armR: [0.8, 0.05, 0.9] }]);
     poe(X0 + 1.2, -11.95, -Math.PI / 2, k, 7, 16841, 1);
+    let bat0 = -1;
+    kit.fxUpd.push((_dt, t) => {
+      const f = ((t + 1) / 7) % 1; // (o mesmo laço dele: quatro batidas, no fim de cada descida do braço)
+      const n = f < 0.1 || f > 0.52 ? -1 : Math.floor((f - 0.1) / 0.12);
+      if (n > bat0) o.som?.('bancada', V(X0 + 0.6, 0.95, -11.95), 9);
+      bat0 = n;
+    });
   }
   kit.fxUpd.push(bat(kit, V(1.2, 7.6, -1.5), V(-0.6, 7.9, -27.0), 75));
   vd.fim();

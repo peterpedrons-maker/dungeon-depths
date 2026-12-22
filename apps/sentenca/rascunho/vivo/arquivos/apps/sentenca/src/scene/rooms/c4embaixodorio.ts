@@ -290,7 +290,12 @@ export function buildC4EmbaixoDoRio(ctx: Ctx): Room {
     l.range = 9;
     return l;
   });
-  arteRio({ kit, B, M, boxes, rects, caixa: SALA.caixa, H, lugares: SALA.lugares.map((l) => l.p[1]), pinga: PINGA, patamar: { x0: PX0, x1: PX1, z1: PZ1 }, lf, frias });
+  arteRio({
+    kit, B, M, boxes, rects, caixa: SALA.caixa, H, lugares: SALA.lugares.map((l) => l.p[1]), pinga: PINGA, patamar: { x0: PX0, x1: PX1, z1: PZ1 }, lf, frias,
+    som: (k, p, a) => {
+      if (ctx.here() && !ctx.paused() && ctx.dark() <= 0) ctx.sfx('lugar4', k, p, Math.max(0, 1 - Math.hypot(ctx.player.pos.x - p.x, ctx.player.pos.z - p.z) / a));
+    },
+  });
 
   B.flush(kit);
   kit.bake();

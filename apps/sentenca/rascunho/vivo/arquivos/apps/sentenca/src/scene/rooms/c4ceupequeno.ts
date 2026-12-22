@@ -482,6 +482,9 @@ export function buildC4CeuPequeno(ctx: Ctx): Room {
   arteRodas({
     kit, B, M, boxes, rects, caixa: SALA.caixa, H, XR, quadro: { z0: zq0, z1: zq1, y0: yq0, y1: yq1 }, eixos: REGRA.IDS.map((id) => REGRA.pos[id] as [number, number]),
     grampo: REGRA.pos[REGRA.FIXA.grampo] as [number, number], patamar: { x0: PX0, z0: PZ0, z1: PZ1 }, furo: { x: FX, z: FZ },
+    som: (k, p, a) => {
+      if (ctx.here() && !ctx.paused() && ctx.dark() <= 0) ctx.sfx('lugar4', k, p, Math.max(0, 1 - Math.hypot(ctx.player.pos.x - p.x, ctx.player.pos.z - p.z) / a));
+    },
   });
 
   B.flush(kit);
