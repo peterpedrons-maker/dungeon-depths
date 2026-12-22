@@ -174,6 +174,24 @@ class Folha {
     }
   }
   durou = 0; // o tempo do quadro (s)
+  // a trela: lã grossa não voa. Da linha `de` para baixo, nenhum ponto vai mais longe do que `r` (na barra; menos em cima) de onde quer estar
+  trela(de: number, r: number) {
+    const { x, k, N, M } = this;
+    for (let j = de; j < M; j++) {
+      const R = r * (0.4 + (0.6 * (j - de)) / Math.max(1, M - 1 - de));
+      for (let c = j * N * 3; c < (j + 1) * N * 3; c += 3) {
+        const dx = x[c] - k[c];
+        const dy = x[c + 1] - k[c + 1];
+        const dz = x[c + 2] - k[c + 2];
+        const q = dx * dx + dy * dy + dz * dz;
+        if (q <= R * R) continue;
+        const f = R / Math.sqrt(q) - 1;
+        x[c] += dx * f;
+        x[c + 1] += dy * f;
+        x[c + 2] += dz * f;
+      }
+    }
+  }
   fios() {
     const { x, ci, cj, cl, cs } = this;
     const pres = this.presas * this.N * 3;
@@ -1143,6 +1161,7 @@ export class Pano {
       for (let l = 0; l < 2; l++) {
         const F = S[l];
         F.cai(h, 55, 8, 4.5, w * 0.5, w * 0.3, 4);
+        F.trela(4, 0.26); // (o braço que volta depressa a jogava para cima, do avesso)
         F.fios();
         F.empurra(this.bracoO[l], 0.02, 4);
         F.empurra(this.tronco, 0.03);

@@ -404,7 +404,9 @@ eco, figura ou objeto do cenário tem dois quadrados acesos lado a lado.
     do assento e a beira dele) e na mureta (`pose.press`). O casaco é ABERTO na frente e cai dos lados da perna quando ele senta. Só o bico do
     capuz e a chave continuam ossos com mola (`scribeCloth.ts`).
   - **Regras para quem mexer:** o passo do pano é fixo (1/240 s), com interpolação: 30, 60 e 144 quadros dão a mesma roupa; toda decisão «de que
-    lado fica este ponto» é em RAMPA, nunca em corte (o corte vira tremor parado: foi assim que a manga e a mão esquerda tremiam); a capa passa
+    lado fica este ponto» é em RAMPA, nunca em corte (o corte vira tremor parado: foi assim que a manga e a mão esquerda tremiam); cada prega da
+    saia fica do seu lado de cada perna (ao levantar depressa, a perna atravessava a saia e a barra andava presa entre as duas), menos encostado
+    no parapeito; a manga tem trela (26 cm: lã grossa não voa quando o braço volta); a capa passa
     por CIMA do braço, e um ponto que escorregou para baixo dele volta para o lado dele. A prova é `node tools/verify_escrivao_pano.mjs --tudo`, que passa
     por todos os movimentos das cenas a 30, 60 e 144 e conta, na imagem, onde uma peça de dentro aparece na frente da de fora (limite: 5 em 10
     mil pontos; dentro da pedra, zero).
