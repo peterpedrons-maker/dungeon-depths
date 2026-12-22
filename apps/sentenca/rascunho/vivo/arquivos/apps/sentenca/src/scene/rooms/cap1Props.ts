@@ -13,7 +13,7 @@ const vezes = (c: readonly number[], k: number) => c.map((v) => v * k);
 // ══ SALA 2 · O VESTÍBULO: uma FILA. Gente que esperou dias a vez de ser chamada, do lado da parede de frente para a porta. Os bancos estão gastos, a
 // parede guarda as costas de cada um, a corda ainda diz por onde se anda; as coisas ficaram porque os donos entraram. O último tramo (os dois
 // braseiros, a frase, a luz da fresta) fica vazio de propósito: ali é a Casa quem fala ══
-export function propsVestibulo(kit: Kit, X0: number, X1: number, Z1: number) {
+export function propsVestibulo(kit: Kit, X0: number, X1: number, Z0: number, Z1: number) {
   const p = new Passou(kit, 20222);
   const O: Muro = { eixo: 'z', w: X0, n: 1 }; // a parede da fila (esquerda de quem entra)
   const F: Muro = { eixo: 'x', w: Z1, n: -1 }; // a parede da entrada
@@ -63,7 +63,7 @@ export function propsVestibulo(kit: Kit, X0: number, X1: number, Z1: number) {
   p.manta({ eixo: 'z', w: X1, n: -1 }, -7.05, -6.45, 0.505, 0.08, 0.52, 0.3, PANO.verde);
   p.solido(X1 - 0.62, 0.18, -7.1, X1, 0.56, -6.4, false);
   p.sandalias(X1 - 0.75, 0, -7.55, -1.4, 1.2);
-  p.acaba();
+  p.acaba([X0, Z0, X1, Z1]);
 }
 
 // ══ SALA 7 · A CHAMA CURTA: ATRÁS DAS GRADES. Deste lado do portão, quem vinha ver os seus: o banco da visita, o cesto da comida, os trapos atados nas
@@ -71,7 +71,7 @@ export function propsVestibulo(kit: Kit, X0: number, X1: number, Z1: number) {
 // O que não se toca: o centro, os dois labirintos de óleo, os braseiros e a corrida do fundo até a entrada (tudo a menos de 80 cm da parede). A parede
 // esquerda do meio para o fundo fica nua: ali corre o labirinto falso. Nenhum risco de contagem em lugar nenhum (a sala pede QUATRO).
 // `portao` = o grupo da grade, que sobe: os trapos vão nele ══
-export function propsGrades(kit: Kit, o: { X0: number; X1: number; H: number; gateZ: number; portao: THREE.Object3D; colunas: number[] }) {
+export function propsGrades(kit: Kit, o: { X0: number; X1: number; Z0: number; Z1: number; H: number; gateZ: number; portao: THREE.Object3D; colunas: number[] }) {
   const { X0, X1, H, gateZ } = o;
   const p = new Passou(kit, 70722);
   const E: Muro = { eixo: 'z', w: X0, n: 1 }; // a parede da esquerda
@@ -136,7 +136,7 @@ export function propsGrades(kit: Kit, o: { X0: number; X1: number; H: number; ga
     kit.box(X1 - X0, 0.3, 0.52, kit.slab, 0, H - 0.15, z, false);
     p.solido(X0, H - 0.3, z - 0.26, X1, H, z + 0.26, false);
   }
-  p.acaba();
+  p.acaba([X0, o.Z0, X1, o.Z1]);
 
   // 9 · OS TRAPOS atados nas barras: na altura das mãos, em três magotes onde a gente parava (nenhum em fila nem do mesmo tamanho), dois deles do lado de
   // lá. Vão no grupo do portão e sobem com ele
@@ -269,5 +269,5 @@ export function propsBanhos(kit: Kit, o: { HALL: number; EY: number; pools: { x0
   // 8 · O CANTO DO FUNDO, à esquerda: a tina grande posta a secar contra a parede, a pequena de pé
   p.tinaVirada(-8.25, ZF + 0.62, 0.62, 0.56, -Math.PI / 2 + 0.35);
   p.tina(-7.05, ZF + 0.5, { r: 0.34, h: 0.36 });
-  p.acaba();
+  p.acaba([-12.5, -24, 12.5, 2]); // (o salão e as duas câmaras)
 }

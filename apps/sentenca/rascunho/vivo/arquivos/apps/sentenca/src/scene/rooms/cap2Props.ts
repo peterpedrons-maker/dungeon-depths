@@ -519,7 +519,7 @@ export function propsContrapeso(kit: Kit, pedra: Pedra) {
   p.engradado(20.95, 1.52, 0.8, 0.52, 0.62, { falta: true });
   p.cesto(20.1, 1.62, { r: 0.24, h: 0.3 });
   p.y0 = 0;
-  p.acaba();
+  p.acaba([-4, -9, 21.5, 2]); // (as paredes da sala, `G` em c2contrapeso.ts: as sombras de contato não passam delas)
 }
 
 // ══ SALA 29 · A CASA DAS MÁQUINAS («ONDE DORMI»): a máquina não podia ficar sozinha, e quem cuidava dela dormia ao pé da porta de carga, no canto mais seco.
@@ -582,7 +582,7 @@ export function propsMaquinas(kit: Kit, o: { X0: number; X1: number; Z0: number;
   p.balde(0.72, PZ0 - 0.36, { ry: 1.1 });
   p.carrinho(X1 - 0.62, -7.2, 1);
   p.y0 = 0;
-  p.acaba();
+  p.acaba([X0, Z0, X1, Z1]);
 }
 
 // ══ SALA 37 · A LACUNA («O CARACOL»): a pedra chegava arrastada, embrulhada em palha, e a Casa ainda se levantava em volta. A parede do fundo ganha a ordem
@@ -704,5 +704,5 @@ export function propsLacuna(kit: Kit, pedra: Pedra, o: { X0: number; X1: number;
   p.banquinho(-5.75, -0.72, { r: 0.19, h: 0.4 });
   p.banquinho(-5.05, -0.62, { r: 0.18, h: 0.38 });
   p.y0 = 0;
-  p.acaba();
+  p.acaba([X0, Z0, X1, Z1]);
 }

@@ -97,7 +97,7 @@ export function buildChamaCurta(ctx: Ctx): Room {
   kit.torch(X0 + 0.1, 1.8, zs(23), 1, 0, 3.1);
   S.decorate();
   // (22/12, docs/props_salas.md) quem visitava, deste lado do portão; quem ficava, do outro. Rente às paredes: longe do óleo, dos braseiros e da corrida
-  propsGrades(kit, { X0, X1, H, gateZ: GATE_Z, portao: grate, colunas: COLUNAS.map(([, z]) => z) });
+  propsGrades(kit, { X0, X1, Z0, Z1, H, gateZ: GATE_Z, portao: grate, colunas: COLUNAS.map(([, z]) => z) });
 
   let solved = false;
   let doorOpen = 0;

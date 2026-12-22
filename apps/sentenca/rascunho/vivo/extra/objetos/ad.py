@@ -1,6 +1,6 @@
 from PIL import Image, ImageDraw, ImageFont
 import os, sys
-F=ImageFont.load_default(size=26)
+F=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',26)
 def folha(k,titulo,vs,perto,cel,out):
     W,H=880,495; linhas=len(vs)+ (len(perto)+1)//2 + 1
     s=Image.new('RGB',(W*2+12,60+len(vs)*(H+8)+40+((len(perto)+1)//2)*(H+8)+40+415),(18,18,18)); d=ImageDraw.Draw(s)

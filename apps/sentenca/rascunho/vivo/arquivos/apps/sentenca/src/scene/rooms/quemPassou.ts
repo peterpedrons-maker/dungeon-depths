@@ -339,8 +339,29 @@ export class Passou extends Vida {
     }
   }
 
-  // a sala chama no fim (antes do `kit.bake`): a madeira, as cores e a mira invisível
-  acaba() {
+  // AS SOMBRAS DE CONTATO de quem está encostado passavam da parede: ninguém via, mas cresciam a planta da sala (o `footprint` do motor, que diz em que sala o
+  // jogador está). Aqui elas são cortadas no limite dela, com o desenho no lugar. `lim` = [x0, z0, x1, z1]
+  private apara(lim: readonly [number, number, number, number]) {
+    for (const o of this.kit.group.children) {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh || !m.userData.merge || m.renderOrder !== 3 || !(m.geometry instanceof THREE.PlaneGeometry) || Math.abs(m.rotation.x + Math.PI / 2) > 1e-3) continue;
+      const { width: w, height: d } = m.geometry.parameters;
+      const [cx, cz] = [m.position.x, m.position.z];
+      if (cx - w / 2 >= lim[0] && cx + w / 2 <= lim[2] && cz - d / 2 >= lim[1] && cz + d / 2 <= lim[3]) continue;
+      const ps = m.geometry.attributes.position as THREE.BufferAttribute;
+      const uv = m.geometry.attributes.uv as THREE.BufferAttribute;
+      for (let i = 0; i < ps.count; i++) {
+        const x = Math.min(lim[2], Math.max(lim[0], cx + ps.getX(i))) - cx; // (deitada: o y da folha é o -z da sala)
+        const y = cz - Math.min(lim[3], Math.max(lim[1], cz - ps.getY(i)));
+        ps.setXY(i, x, y);
+        uv.setXY(i, x / w + 0.5, y / d + 0.5);
+      }
+    }
+  }
+
+  // a sala chama no fim (antes do `kit.bake`): a madeira, as cores e a mira invisível; `lim` = a planta da sala, para as sombras de contato
+  acaba(lim?: readonly [number, number, number, number]) {
+    if (lim) this.apara(lim);
     this.B.flush(this.kit, false).forEach((m) => ((m.userData.noPlan = true), (m.name = 'props')));
     const cores = this.fim();
     cores.name = 'props';

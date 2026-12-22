@@ -54,6 +54,10 @@ class Osso {
   }
 }
 
+// (as 24 pregas da saia em volta dele)
+const VOLTA_S = Float64Array.from({ length: 24 }, (_, i) => Math.sin((i / 24) * TAU));
+const VOLTA_C = Float64Array.from({ length: 24 }, (_, i) => Math.cos((i / 24) * TAU));
+
 // ── UMA FOLHA DE PANO: `N` colunas fechadas em volta × `M` linhas de cima para baixo ──
 class Folha {
   N: number;
@@ -1225,14 +1229,15 @@ export class Pano {
     const uu = ux * ux + uy * uy + uz * uz || 1e-9;
     const { S, C } = this.rumo;
     for (let i = 0; i < N; i++) {
-      const t = (i / N) * TAU;
-      const sx = Math.sin(t) * C + Math.cos(t) * S;
-      const sz = Math.cos(t) * C - Math.sin(t) * S;
+      const si = VOLTA_S[i];
+      const co = VOLTA_C[i];
+      const sx = si * C + co * S;
+      const sz = co * C - si * S;
       const e = (sx * ux + sz * uz) / uu;
       let dx = sx - ux * e;
       let dy = -uy * e;
       let dz = sz - uz * e;
-      const n = Math.hypot(dx, dy, dz);
+      const n = Math.sqrt(dx * dx + dy * dy + dz * dz);
       if (n < 0.3) continue;
       dx /= n;
       dy /= n;

@@ -32,10 +32,10 @@ parede; nada perto do óleo nem dos braseiros). A parede esquerda do meio para o
 |---|---|---|
 | antecâmara, à direita | banco gasto, duas marcas de encosto, manta dobrada, cesto coberto por um pano | quem vinha ver os seus trazia comida e esperava |
 | antecâmara, à esquerda | banquinho caído, trouxa | a visita que acabou mal |
-| no portão | oito trapos desbotados atados nas barras (balançam e sobem com ele) | cada um, a promessa de voltar |
+| no portão | oito trapos desbotados atados nas barras, em três magotes, dois deles do lado de lá (balançam e sobem com ele) | cada um, a promessa de voltar |
 | no pé do portão | a tábua com duas tigelas deste lado, uma tigela do outro | a refeição que passava pelas barras |
 | parede esquerda, embaixo da tocha | tarimba de corrente feita: colchão, manta, trouxa, bilha, sandálias | o último que ficou |
-| parede direita | três tarimbas: a dobrada e arrumada (esteira enrolada, manta e sandálias embaixo), a de palha rasgada com o balde, a que a corrente largou (a manta e a bilha no chão) | uma por pessoa, e cada uma acabou de um jeito |
+| parede direita | três tarimbas: a dobrada e arrumada (esteira enrolada, manta e sandálias embaixo), a que a corrente largou (a manta e a bilha no chão), a de palha rasgada com o balde, embaixo da tocha do fundo | uma por pessoa, e cada uma acabou de um jeito |
 | o teto | três vigas de pedra sobre as três colunas | as colunas seguravam um teto liso; agora seguram alguma coisa, e o corredor ganha ritmo |
 
 ### Sala 9 · Os Banhos Secos: a água foi embora no meio de um dia comum
@@ -66,6 +66,14 @@ Tudo está onde os banhistas deixaram, e a pedra guarda até onde a água ia.
 | Banhos Secos | uma gota na pedra seca do lava-pés (`gotaSeca`); a tina estala (`tina`) | 40 a 95 s; 70 a 160 s |
 
 Os raros só tocam em momento calmo, somem a 10 ou 13 m do objeto, e calam por 6 s depois de um gesto do jogador (`A_TOA`, `audio.ts`): nenhum passa por resposta do puzzle.
+
+**O cuidado com as sombras de contato:** o que se encosta numa parede faz a sombra dele passar para fora dela, e isso crescia a planta da sala (o `footprint` do motor,
+que diz em que sala o jogador está; o `verify_colisao` acusou nos Banhos). `Passou.acaba([x0, z0, x1, z1])` corta essas sombras no limite da sala: passar sempre os limites.
+
+**A madeira:** embaixo da tocha a paleta leva a tábua nua ao vermelho dos panos que queimam. Ela foi puxada para o cinza, e a tarimba nua (a caída) fica longe das tochas.
+
+**Refeito em 22/12:** o trabalho se perdeu num reinício e foi reposto do registro. O Vestíbulo e os Banhos são o texto original; os objetos da Chama Curta (`propsGrades`)
+foram escritos de novo por este quadro.
 
 **O que não entrou:** tábua de senha (qualquer tábua com marca, no começo do jogo, lê como escrita); riscos de contagem na Chama Curta (a sala pede QUATRO);
 bacias sobre pé (leem como braseiro); qualquer coisa na piscina funda.

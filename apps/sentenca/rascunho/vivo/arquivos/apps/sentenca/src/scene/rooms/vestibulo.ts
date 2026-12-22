@@ -875,7 +875,7 @@ export function buildVestibulo(ctx: Ctx, v: VestVariant): Room {
     }
   };
 
-  if (A2) propsVestibulo(kit, X0, X1, Z1); // (22/12, docs/props_salas.md: a fila de quem esperava a vez; o último tramo fica vazio)
+  if (A2) propsVestibulo(kit, X0, X1, Z0, Z1); // (22/12, docs/props_salas.md: a fila de quem esperava a vez; o último tramo fica vazio)
   kit.bake();
   if (A2) {
     kit.group.userData.ownShadows = true;

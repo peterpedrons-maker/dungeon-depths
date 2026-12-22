@@ -1,0 +1,4 @@
+import { abre } from './base.mjs';
+const P = await abre('vestibulo'); const { ev } = P;
+for (const n of ['Vestíbulo', 'Chama Curta', 'Banhos']) console.log(n, JSON.stringify(await ev((n) => { const t = window.__mdd.three(); const r = t.rooms.find((r) => r?.name?.includes(n)); r.group.updateMatrixWorld(true); const inv = r.group.matrixWorld.clone().invert(); const L = []; r.group.traverse((o) => { if (!o.isMesh) return; const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox(); const b = g.boundingBox.clone().applyMatrix4(o.matrixWorld).applyMatrix4(inv); L.push([o.name || o.material?.type, o.material?.userData?.x ?? '', o.renderOrder, ...[b.min.x, b.min.z, b.max.x, b.max.z].map((v) => +v.toFixed(2)), o.userData.aimOnly ? 'alvo' : '']); }); const f = []; for (const [k, s] of [[3, 1], [4, 1], [5, -1], [6, -1]]) f.push(L.slice().sort((a, b) => s * (a[k] - b[k])).slice(0, 4)); return f; }, n)));
+await P.browser.close();
