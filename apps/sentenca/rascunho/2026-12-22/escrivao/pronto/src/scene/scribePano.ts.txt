@@ -898,6 +898,48 @@ export class Pano {
       this.leva('Spine2', x, this.C.r[k + 1], this.C.r[k + 2], _a);
       if (w > 0) _a.lerp(this.leva(x > 0 ? 'LeftArm' : 'RightArm', x, this.C.r[k + 1], this.C.r[k + 2], _b), w);
       this.poeNo(this.C, k, _a);
+      // o lado de fora do braço, para este ponto: na direção em que ele está do braço em repouso, girada com o braço
+      this.foraC[k] = this.foraC[k + 1] = this.foraC[k + 2] = 0;
+      if (i < 32 || Math.abs(x) < 0.12) continue; // (as duas linhas de baixo: a de cima é da gola)
+      const l = this.braco[0].O.x > 0 === x > 0 ? 0 : 1;
+      const { O, D } = this.braco[l];
+      _b.set(x, this.C.r[k + 1], this.C.r[k + 2]).sub(O);
+      _b.addScaledVector(D, -_b.dot(D));
+      if (_b.lengthSq() < 4e-4 || _b.lengthSq() > 0.05) continue;
+      _b.normalize().transformDirection(this.mat[x > 0 ? 'LeftArm' : 'RightArm']);
+      this.foraC[k] = _b.x;
+      this.foraC[k + 1] = _b.y;
+      this.foraC[k + 2] = _b.z;
+    }
+  }
+  private foraC = new Float32Array(192);
+  // A CAPA POR CIMA DO BRAÇO: `empurra` tira o pano de dentro do braço pelo lado mais perto; se a beira já tinha passado para baixo dele (ele se
+  // debruça e volta), ela ficaria presa lá. O ponto que está do lado errado volta para o lado dele, aos poucos
+  private porCima(l: number, o: Osso, folga: number) {
+    const { x } = this.C;
+    const f = this.foraC;
+    const { a, b, ra, rb } = o;
+    const ux = b[0] - a[0];
+    const uy = b[1] - a[1];
+    const uz = b[2] - a[2];
+    const uu = ux * ux + uy * uy + uz * uz || 1e-9;
+    const esq = this.braco[l].O.x > 0;
+    for (let c = 48; c < 192; c += 3) {
+      if (f[c] === 0 && f[c + 1] === 0 && f[c + 2] === 0) continue;
+      if (this.C.r[c] > 0 !== esq) continue;
+      const u = ((x[c] - a[0]) * ux + (x[c + 1] - a[1]) * uy + (x[c + 2] - a[2]) * uz) / uu;
+      if (u < -0.2 || u > 1.3) continue;
+      const px = x[c] - a[0] - ux * u;
+      const py = x[c + 1] - a[1] - uy * u;
+      const pz = x[c + 2] - a[2] - uz * u;
+      const h = px * f[c] + py * f[c + 1] + pz * f[c + 2];
+      const R = ra + (rb - ra) * lim(u, 0, 1) + folga;
+      const lado2 = px * px + py * py + pz * pz - h * h;
+      if (h > 0 || lado2 > R * R) continue;
+      const g = Math.sqrt(R * R - lado2) - h;
+      x[c] += f[c] * g;
+      x[c + 1] += f[c + 1] * g;
+      x[c + 2] += f[c + 2] * g;
     }
   }
 
@@ -1111,6 +1153,8 @@ export class Pano {
       C.empurra(this.tronco, 0.06);
       C.empurra(this.peito, 0.055);
       for (let l = 0; l < 2; l++) {
+        this.porCima(l, this.cotovelo[l], 0.05);
+        this.porCima(l, this.bracoO[l], 0.045);
         C.empurra(this.bracoO[l], 0.045);
         C.empurra(this.cotovelo[l], 0.02);
       }

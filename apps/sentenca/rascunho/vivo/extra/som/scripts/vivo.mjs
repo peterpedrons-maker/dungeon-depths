@@ -6,8 +6,8 @@ const [q, quais, rec] = process.argv.slice(2);
 const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio'] });
 const page = await (await b.newContext({ viewport: { width: 320, height: 180 } })).newPage();
 const erros = []; page.on('framenavigated', (f) => f === page.mainFrame() && console.log('(navegou)')); page.on('pageerror', (e) => erros.push(e.message)); page.on('console', (m) => m.type() === 'error' && !/WebGL|GPU stall/.test(m.text()) && erros.push('console: ' + m.text().slice(0, 160)));
-await page.addInitScript(() => {
-  localStorage.clear();
+await page.addInitScript((abre) => {
+  localStorage.clear(); if (abre) localStorage.setItem = () => {};
   localStorage.setItem('mdd-progress-v1', JSON.stringify({ flags: { intro: true, caiu: true, dado: true, giz: true, caderno: true, fogo: true, dois: true, tres: true, escrivao: true, selo: true, brasas: true, peso: true, gema: true, cap1: true, passagem1: true, corredor1: true } }));
   const c = AudioNode.prototype.connect;
   AudioNode.prototype.connect = function (d, ...r) {
@@ -18,8 +18,8 @@ await page.addInitScript(() => {
     return c.call(this, d, ...r);
   };
   window.__grava = () => { const m = new MediaRecorder(window.__saida.stream, { audioBitsPerSecond: 256000 }); const ps = []; m.ondataavailable = (e) => ps.push(e.data); m.start(); window.__para = () => new Promise((ok) => { m.onstop = async () => { const u = new Uint8Array(await new Blob(ps).arrayBuffer()); let s = ''; for (const x of u) s += String.fromCharCode(x); ok(btoa(s)); }; m.stop(); }); };
-});
-await page.goto('http://127.0.0.1:5317/?intro=0&titulo=0&splash=0&lang=pt&' + q, { waitUntil: 'domcontentloaded', timeout: 90000 });
+}, !!process.env.ABRE);
+await page.goto('http://127.0.0.1:5317/?' + (process.env.ABRE ? '' : 'intro=0&') + 'titulo=0&splash=0&lang=pt&' + q, { waitUntil: 'domcontentloaded', timeout: 90000 });
 await page.waitForFunction(() => window.__mdd?.state?.(), null, { timeout: 240000 });
 await page.addStyleTag({ content: '.clicktoplay{display:none!important}' });
 for (let k = 0; k < 60; k++) { await page.waitForTimeout(3000); const b = await page.evaluate(() => window.__mdd.boot()); if (!b.live) { await page.mouse.click(160, 90); await page.keyboard.press('Shift'); } else if (b.ready && b.audio >= 1) break; }
@@ -61,10 +61,10 @@ semnome: async () => { const i = (await ev(() => window.__mdd.state())).room; aw
     await w(2000); const m0 = await ev(() => window.__museu()); console.log(JSON.stringify(m0).slice(0, 500));
     const ids = m0.em.map((_, k) => 'm' + k);
     const i = (await ev(() => window.__mdd.state())).room; await poe(i, m0.pos[0][0] - m0.pos[0][3] * 0, 0, m0.pos[0][2] + 1.4, 0); await w(500);
-    const n0 = await ev(() => window.__mdd.audio().logN); const cheio = m0.em.findIndex((x) => x), outro = m0.em.findIndex((x, k) => x && k > cheio);
-    console.log('troca', cheio, outro, await ev(([a, b]) => [window.__mdd.trocaToque(a), window.__mdd.trocaToque(b)], [ids[cheio], ids[outro]])); await w(3500);
+    let n0 = 0; fora: for (let a = 0; a < 9; a++) for (let b = a + 1; b < 9; b++) { n0 = await ev(() => window.__mdd.audio().logN); const r = await ev(([a, b]) => { const x = window.__mdd.trocaToque(a); if (x !== 'marca') return [x]; const y = window.__mdd.trocaToque(b); if (y !== 'troca') window.__mdd.trocaRecolher(); return [x, y]; }, [ids[a], ids[b]]); if (r[1] === 'troca') { console.log('trocou', a, b); break fora; } } await w(4500);
     console.log('log', JSON.stringify(await ev((n) => { const a = window.__mdd.audio(); return [a.logN - n, a.log.slice(-Math.min(40, a.logN - n))]; }, n0)), JSON.stringify((await ev(() => window.__museu())).em));
   },
+  abertura: async () => { await segue('abertura', 150); },
   nada: async () => { for (const s of ['Levadiças', 'Encharcada', 'Todos Contra']) { const i = ix(s); if (i < 0) { console.log('sem', s); continue; } await ev((i) => window.__mdd.goto(i), i); await segue(s, 5); } },
 };
 if (rec) await ev(() => window.__grava());

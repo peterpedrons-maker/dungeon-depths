@@ -17,8 +17,10 @@ export async function abre(_q, query, { w = 960, h = 540, touch = false, dpr = 1
     const caf = window.cancelAnimationFrame.bind(window); window.cancelAnimationFrame = (i) => { fila = fila.filter((q) => q[0] !== i); caf(i); };
     window.__clk = { manual() { if (!man) { t = now0(); man = true; } }, solta() { man = false; const q = fila; fila = []; q.forEach(([, f]) => raf0(f)); }, antes, tick(ms) { t += ms; antes.forEach((f) => f(t / 1000, ms / 1000)); const q = fila; fila = []; for (const [, f] of q) f(t); }, get n() { return fila.length; } };
   });
+  await page.addInitScript(() => { console.log('PAGINA NOVA'); window.WebSocket = class { constructor() { this.readyState = 0; } addEventListener() {} removeEventListener() {} send() {} close() {} }; window.addEventListener('webglcontextlost', () => console.log('GL PERDIDO'), true); });
+  page.on('console', (m) => { if (/PAGINA NOVA|GL PERDIDO|vite|reload/.test(m.text())) console.log('>>', m.text().slice(0, 120)); }); page.on('crash', () => console.log('>> CAIU'));
   await page.addInitScript(() => { window.__limpa = () => { const s = document.createElement('style'); s.textContent = 'body *:not(canvas):not(:has(canvas)){visibility:hidden!important}'; document.head.append(s); }; });
-  await page.goto(`http://127.0.0.1:5317/?titulo=0&intro=0&${query}`, { waitUntil: 'load' });
+  await page.goto(`http://127.0.0.1:5317/?titulo=0&${/intro=/.test(query) ? "" : "intro=0&"}${query}`, { waitUntil: 'load' });
   page.on('framenavigated', (f) => f === page.mainFrame() && console.log('NAVEGOU', f.url())); const ev = (f, a) => page.evaluate(f, a);
   await page.waitForFunction(() => window.__mdd && window.__mdd.three, null, { timeout: 60000 });
   await page.waitForTimeout(2500);
