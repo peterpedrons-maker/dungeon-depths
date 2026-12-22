@@ -301,8 +301,8 @@ três consertos (em desenvolvimento, `globalThis.__miraAntiga = true` volta a el
 | s13 Debaixo do Templo | 18 / 48 | **40 / 44** | F1 rente à quina do muro da passagem; B5 ao pé da viga (a mão a 30 cm dela); 1 quique certo (o jogador embaixo do gancho: é a regra); 1 em que o fardo estava mesmo na frente |
 | s8 Entulho | 66 / 71 | por medir | |
 | s6 Por Cima das Casas | 41 / 48 | por medir | |
-| s1 Pedra Solta | 40 / 46 | por medir | |
-| s4 A Nave | 35 / 42 | por medir | |
+| s1 Pedra Solta | 40 / 46 | **44 / 46** | 1 em que outra pedra estava na frente; 1 a conferir (a2, a 1,4 m) |
+| s4 A Nave | 35 / 42 | **40 / 43** | 3 a conferir (LW2, Q1, Q3): obstáculos, nenhum por alcance |
 | s2 A Obra Parada | 25 / 28 | por medir | |
 | s14 Verde | por medir | – (sem conserto) | |
 
