@@ -202,32 +202,161 @@ export function caco(x: number, y: number, r: number, ang: number, seed: number,
   return [{ f: p, k: 0 }, { f: [p[0], p[1], p[2], c], k: 0.8, t }, { f: [c, p[2], p[3], ...p.slice(4), p[0]], k: 0.24, t }, { p: [...p, p[0]], e: r > 1.6 ? 0.3 : undefined, fino: r <= 1.6, t }, { p: [p[0], c, p[2]], fino: true, t }];
 }
 
-// ── uma rachadura: um galho torto de (0,0) para `ang` numa face (u, v em 0..1), que cresce com `k` ── devolve os traços nas coordenadas da face
+// ── uma rachadura: um galho torto de (u0, v0) para `ang` numa face (u, v em 0..1) ── A árvore inteira é sorteada UMA vez (por semente) e
+// guardada; `k` 0..1 só diz até onde ela já chegou. (Sortear enquanto crescia fazia o desenho mudar de um quadro para o outro: 22/12)
+interface Galho {
+  p: number[][];
+  d: number[]; // a que distância do começo está cada ponto
+}
+const ARVORES = new Map<string, Galho[]>();
 export function racha(u0: number, v0: number, ang: number, l: number, seed: number, k: number): number[][][] {
-  const q = rnd(seed * 717 + 3);
-  const out: number[][][] = [];
-  const vai = (u: number, v: number, a: number, L: number, d0: number, prof: number) => {
-    const p: number[][] = [[u, v]];
-    const n = Math.max(3, Math.round(L / 0.05));
-    let d = d0;
-    for (let i = 0; i < n; i++) {
-      a += (q() - 0.5) * 0.95;
+  const ch = `${u0},${v0},${ang},${l},${seed}`;
+  let arv = ARVORES.get(ch);
+  if (!arv) {
+    const q = rnd(seed * 717 + 3);
+    const gs: Galho[] = [];
+    const vai = (u: number, v: number, a: number, L: number, d0: number, prof: number) => {
+      const g: Galho = { p: [[u, v]], d: [d0] };
+      gs.push(g);
+      const n = Math.max(3, Math.round(L / 0.05));
       const s = L / n;
-      const nu = u + Math.cos(a) * s;
-      const nv = v + Math.sin(a) * s;
-      const ramo = q();
-      const ra = a + (q() < 0.5 ? -1 : 1) * (0.5 + q() * 0.6);
-      const rl = L * (0.25 + 0.3 * q());
-      if (d + s > k * l) break;
-      d += s;
-      u = nu;
-      v = nv;
-      p.push([u, v]);
-      a += (ang - a) * 0.3;
-      if (prof < 2 && i > 1 && ramo < (prof ? 0.1 : 0.2)) vai(u, v, ra, rl, d, prof + 1);
+      const alvo = a;
+      for (let i = 0; i < n; i++) {
+        a += (q() - 0.5) * 0.95;
+        u += Math.cos(a) * s;
+        v += Math.sin(a) * s;
+        if (u < 0 || u > 1 || v < 0 || v > 1) break;
+        g.p.push([u, v]);
+        g.d.push(d0 + (i + 1) * s);
+        a += (alvo - a) * 0.3;
+        if (prof < 2 && i > 1 && q() < (prof ? 0.1 : 0.2)) vai(u, v, a + (q() < 0.5 ? -1 : 1) * (0.5 + q() * 0.6), L * (0.25 + 0.3 * q()), d0 + (i + 1) * s, prof + 1);
+      }
+    };
+    vai(u0, v0, ang, l, 0, 0);
+    arv = gs;
+    ARVORES.set(ch, gs);
+  }
+  const ate = Math.max(0, k) * l * 1.6; // (os galhos mais compridos passam do tronco)
+  const out: number[][][] = [];
+  for (const g of arv) {
+    const p: number[][] = [];
+    for (let i = 0; i < g.p.length; i++) {
+      if (g.d[i] <= ate) {
+        p.push(g.p[i]);
+        continue;
+      }
+      if (i && g.d[i - 1] < ate) {
+        const f = (ate - g.d[i - 1]) / (g.d[i] - g.d[i - 1]);
+        p.push([mix(g.p[i - 1][0], g.p[i][0], f), mix(g.p[i - 1][1], g.p[i][1], f)]);
+      }
+      break;
     }
     if (p.length > 1) out.push(p);
-  };
-  vai(u0, v0, ang, l, 0, 0);
-  return out.map((p) => p.filter(([a, b]) => a >= 0 && a <= 1 && b >= 0 && b <= 1)).filter((p) => p.length > 1);
+  }
+  return out;
+}
+
+// ── A POEIRA E AS NUVENS ── uma MASSA de nuvem: muitas bolas que viram uma coisa só (o contorno é riscado apenas onde nenhuma outra bola o cobre),
+// clara em cima e à esquerda, com umas voltas por dentro. `k` 0..1 = quanto dela ainda existe: cheia, cobre o que está atrás; se desmanchando, é só um
+// véu de grãos. `chao` = até onde ela desce (sem ele, é solta no ar)
+export function massa(bs: [number, number, number][], k: number, t: number, o: { tons?: [number, number]; chao?: number; e?: number } = {}): VItem[] {
+  if (k <= 0.03 || !bs.length) return [];
+  const [t0, t1] = o.tons ?? [5, 1];
+  const cheia = k > 0.6;
+  const out: VItem[] = [];
+  const bola = (a: number, b: number, c: number, n = 14) => roda(a, b, c, n, c * 0.88);
+  if (o.chao !== undefined) {
+    const q = [...bs].sort((m, n) => m[0] - n[0]);
+    const f = [[q[0][0] - q[0][2], o.chao], ...q.map(([a, b]) => [a, b]), [q[q.length - 1][0] + q[q.length - 1][2], o.chao]];
+    if (cheia) out.push({ f, k: 0 });
+    out.push({ f, k: 0.34 * k, t: t0, v: true });
+  }
+  if (cheia) for (const [a, b, c] of bs) out.push({ f: bola(a, b, c), k: 0 });
+  for (const [a, b, c] of bs) out.push({ f: bola(a, b, c), k: 0.36 * k, t: t0, v: true });
+  bs.forEach(([a, b, c], n) => {
+    // o lado da luz
+    out.push({ f: bola(a - c * 0.2, b - c * 0.24, c * 0.66, 12), k: 0.42 * k, t: t1, v: true });
+    // o contorno: só os pedaços que ficam por fora
+    let p: number[][] = [];
+    const fecha = () => {
+      if (p.length > 2 && k > 0.25) out.push({ p, c: true, e: o.e ?? 0.45, fino: k < 0.6 || c < 1.4, t: t1 });
+      p = [];
+    };
+    for (let i = 0; i <= 22; i++) {
+      const g = Math.PI * (0.98 + (i / 22) * 1.04);
+      const x = a + Math.cos(g) * c;
+      const y = b + Math.sin(g) * c * 0.88;
+      if (bs.some(([m, w, r], j) => j !== n && ((x - m) / r) ** 2 + ((y - w) / (r * 0.88)) ** 2 < 0.94)) fecha();
+      else p.push([x, y]);
+    }
+    fecha();
+    // uma volta por dentro, que gira devagar
+    if (k > 0.45 && c > 1.6 && n % 2 === 0) {
+      const g0 = t * 1.6 + n * 1.9;
+      out.push({ p: [0, 1, 2, 3, 4, 5].map((i) => [a + Math.cos(g0 + i * 0.55) * c * (0.62 - i * 0.085), b + Math.sin(g0 + i * 0.55) * c * (0.55 - i * 0.075)]), c: true, fino: true, t: t0 });
+    }
+  });
+  return out;
+}
+// um rolo solto (a poeira do golpe, a coluna em cima da Casa)
+export function rolo(x: number, y: number, r: number, seed: number, t: number, k: number, tons: [number, number] = [5, 1]): VItem[] {
+  const q = rnd(seed * 53 + 11);
+  const bs: [number, number, number][] = [];
+  for (let n = 0; n < 7; n++) {
+    const a = (n / 7) * TAU + q() * 0.7;
+    const w = 0.55 + 0.45 * q();
+    bs.push([x + Math.cos(a) * r * 0.72 + 0.1 * r * Math.sin(t * 1.6 + n * 2), y + Math.sin(a) * r * 0.42, r * 0.55 * w + 0.04 * r * Math.sin(t * 2.4 + n)]);
+  }
+  bs.push([x, y, r * 0.6]);
+  return massa(bs, k, t, { tons });
+}
+// uma nuvem do céu: comprida, de base reta, com corcovas em cima; `k` = quanto dela existe
+export function nuvem(x: number, y: number, w: number, seed: number, t: number, k = 1): VItem[] {
+  if (k <= 0.02) return [];
+  const q = rnd(seed * 97 + 7);
+  const n = 6 + Math.floor(q() * 3);
+  const topo: number[][] = [];
+  const arcos: number[][][] = [];
+  for (let i = 0; i < n; i++) {
+    const u = i / (n - 1);
+    const c = x - w / 2 + u * w;
+    const h = w * (0.045 + 0.13 * Math.sin(Math.PI * Math.min(1, Math.max(0, u * 0.94 + 0.03))) * (0.6 + 0.5 * q())) * (1 + 0.05 * Math.sin(t * 0.7 + i));
+    const l = (w / (n - 1)) * 0.66;
+    const arc: number[][] = [];
+    for (let g = 0; g <= 6; g++) arc.push([c - Math.cos((g / 6) * Math.PI) * l, y - Math.sin((g / 6) * Math.PI) * h]);
+    arcos.push(arc);
+    topo.push(...arc);
+  }
+  const f = [...topo, [x + w * 0.62, y], [x - w * 0.62, y]];
+  const o: VItem[] = [];
+  if (k > 0.7) o.push({ f, k: 0 }); // (cobre as estrelas)
+  o.push({ f, k: 0.3 * k, t: 4, v: true });
+  // a claridade nas corcovas, os riscos de sombra embaixo, a barra comprida e as lascas soltas
+  for (const a of arcos) {
+    o.push({ f: [...a.map(([p, r]) => [p - w * 0.008, y - (y - r) * 0.96]), a[0]], k: 0.2 * k, t: 5, v: true });
+    if (k > 0.4) o.push({ p: a.slice(0, 6), c: true, fino: true, t: k > 0.7 ? 5 : 4 });
+  }
+  for (let i = 0; i < 5; i++) {
+    const a = x + (q() - 0.5) * w * 0.8;
+    const l = w * (0.1 + 0.2 * q());
+    o.push({ p: [[a - l, y + 0.5 + i * 0.55], [a, y + 0.35 + i * 0.55], [a + l, y + 0.55 + i * 0.55]], c: true, fino: true, t: 4 });
+  }
+  return o;
+}
+// alguém que some: o giz da pessoa se solta e sobe. `u` 0..1; (x, y) = o pé; `h` = a altura
+export function desfaz(x: number, y: number, h: number, seed: number, u: number, n = 60): VItem[] {
+  if (u <= 0 || u >= 1) return [];
+  const q = rnd(seed * 311 + 9);
+  const o: VItem[] = [];
+  for (let k = 0; k < n; k++) {
+    const a = q();
+    const l = a < 0.2 ? 0.09 : a < 0.75 ? 0.13 : 0.06; // (a cabeça, o corpo, as pernas)
+    const at = q() * 0.35;
+    const v = Math.max(0, (u - at) / (1 - at));
+    if (v >= 1) continue;
+    const px = x + (q() - 0.5) * 2 * l * h + Math.sin(v * 5 + k) * 0.05 * h * v + v * v * h * (q() - 0.2) * 0.5;
+    const py = y - (1 - a) * h - v * v * h * (0.3 + 0.6 * q());
+    o.push({ dot: [px, py, Math.max(0.12, Math.min(0.34, h * 0.013) * (1 - v * 0.6))], t: v > 0.55 ? 5 : v > 0.25 ? 1 : 2 });
+  }
+  return o;
 }

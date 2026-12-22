@@ -11,6 +11,7 @@ export type P2 = [number, number];
 export interface VCheio {
   f: number[][];
   k: number;
+  v?: boolean; // véu: só os grãos, sem apagar o que está atrás (poeira, fumaça, nuvem fina)
   t?: number;
 }
 export interface VTraco {
@@ -47,6 +48,7 @@ export interface VBalao {
   k?: number; // 0..1: nascendo
   n?: number; // quantos glifos já foram ditos
   frio?: boolean; // papel frio (os de longe)
+  livre?: boolean; // pode sair da tela (o que voa); os outros ficam sempre inteiros dentro dela
 }
 export interface VCena {
   g: VGrupo[];
@@ -130,7 +132,7 @@ export function pintaVivo(tone: Int8Array, W: number, H: number, cena: VCena, q:
 {
               // (o giz deitado: cheio de grão, nunca chapado)
               const f = Math.min(X1, Math.round(xs[i + 1]));
-              for (let x = Math.max(X0, Math.round(xs[i])), j = y * W + x; x < f; x++, j++) tone[j] = it.k > 0 && li[j] < it.k ? TF[ch[j]] : -2;
+              for (let x = Math.max(X0, Math.round(xs[i])), j = y * W + x; x < f; x++, j++) if (it.k > 0 && li[j] < it.k) tone[j] = TF[ch[j]]; else if (!it.v) tone[j] = -2;
             }
         }
         continue;

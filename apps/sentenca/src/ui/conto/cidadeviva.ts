@@ -3,9 +3,9 @@
 // (rooms/c4osqueficaram.ts): a mesma praça, o canal que entra pelo arco e dobra para a rua, o sino, a mesa de lance, as três casas, os terraços; e o
 // 1º plano olha do mesmo lugar de onde o jogador a verá, do balcão. Aqui ela está viva: o sino tem badalo, há gente à mesa, há céu, e a Casa no fim.
 // Medidas em metros: x para a direita, y para cima, z para a frente (na sala: x = −x, z = z + 76).
-import { rnd } from '../../scene/chalkdraw';
-import { ABAIXA, ceu, estrela } from './estrelaviva';
-import { caco, racha } from './pecasvivas';
+import { hash, rnd } from '../../scene/chalkdraw';
+import { ABAIXA, ceu, nuvens } from './estrelaviva';
+import { desfaz, racha } from './pecasvivas';
 import { andando, cl, de, EM_PE, figura, mistura, mix, roda, salta, suave, type Pose, type Roupa, type VCena, type VItem, type VPonto } from './vivo';
 
 type V3 = [number, number, number];
@@ -114,6 +114,11 @@ export class Risco {
   }
 }
 
+// A ERA (o tempo passando: tempoviva.ts): 0 = a cidade viva; 1 = a ruína. O quadro inteiro lê daqui: as janelas que se apagam uma a uma, as casas que
+// caem, quem já não está (`cidade3d` a acerta no começo de cada quadro)
+let ERA = 0;
+const sumiu = (n: number) => ERA > 0 && hash(n * 31 + 7, n * 17 + 3) * 0.94 + 0.03 < ERA;
+
 // ── uma casa de pedra: a porta em arco, as janelas acesas, a barra de dentes, as pontas das vigas ──
 const fachada = (R: Risco, seed: number, y0: number, h: number, d: number, porta: boolean) => (_f: string, at: (u: number, y: number) => V3, w: number): VItem[] => {
   const q = rnd(seed * 977 + (_f === 'fr' ? 3 : 71));
@@ -124,7 +129,7 @@ const fachada = (R: Risco, seed: number, y0: number, h: number, d: number, porta
   for (let k = 0; k < n; k++) {
     const u = (k + 0.5) / n;
     const m = 0.42 / w;
-    const acesa = q() < 0.52;
+    const acesa = q() < 0.52 && !sumiu(seed * 11 + k + (_f === 'fr' ? 0 : 500));
     if (k === pd) {
       const a: V3[] = [at(u - m * 1.15, y0), at(u - m * 1.15, y0 + 1.5), at(u - m * 0.7, y0 + 1.95), at(u, y0 + 2.1), at(u + m * 0.7, y0 + 1.95), at(u + m * 1.15, y0 + 1.5), at(u + m * 1.15, y0)];
       if (acesa) i.push(...R.f(a, 0.6, 6));
@@ -149,7 +154,23 @@ const fachada = (R: Risco, seed: number, y0: number, h: number, d: number, porta
       i.push(...R.f([at(u - 0.09 / w, y0 + h - 0.95), at(u - 0.09 / w, y0 + h - 0.78), at(u + 0.09 / w, y0 + h - 0.78), at(u + 0.09 / w, y0 + h - 0.95)], 0.7, 5));
     }
   }
-  if (d < 46) {
+  if (ERA > 0.35 && d < 60) {
+    // (a ruína: rachas que descem da beira, e o reboco que caiu)
+    const q2 = rnd(seed * 71 + 5);
+    for (let k = 0; k < Math.round(w * 0.45); k++) {
+      const quer = q2();
+      let u = q2();
+      const l = 0.5 + q2() * 2.2;
+      const r = q2() < 0.35 ? 0.4 + q2() * 1.4 : 0; // (umas nascem no meio da parede)
+      const p: V3[] = [];
+      for (let m = 0; m <= 5; m++) {
+        p.push(at(cl(u), Math.max(y0, y0 + h - 0.25 - r - (l * m) / 5)));
+        u += ((q2() - 0.5) * 0.75) / w;
+      }
+      if (quer < (ERA - 0.35) * 1.4) i.push(...R.r(p, { fino: true, t: d > 34 ? 4 : 5 }));
+    }
+  }
+  if (d < 46 && !sumiu(seed + 900)) {
     const z: V3[] = [];
     const s = Math.max(6, Math.round(w * 1.6));
     for (let k = 0; k <= s * 2; k++) z.push(at(k / (s * 2), y0 + h - (k % 2 ? 0.62 : 0.3)));
@@ -226,6 +247,7 @@ const vento = (t: number, x: number) => 0.26 + 0.22 * Math.sin(t * 3.1 - x * 0.3
 export interface Dano {
   dano?: number;
   frio?: number;
+  mini?: boolean; // pequena no horizonte: só a forma, as pintas e o canto partido
 }
 export const pontoCasa = (u: number, v: number, y: number): V3 => {
   const a = u - DADO.s / 2;
@@ -257,7 +279,7 @@ export const casaDado3d = (R: Risco, o: Dano = {}, perto = false): VItem[] => {
       }
     }
     if (risca)
-      for (let u0 = -0.4; u0 < 1; u0 += perto ? 0.05 : 0.075) {
+      for (let u0 = -0.4; u0 < 1; u0 += perto ? 0.05 : o.mini ? 0.2 : 0.075) {
         const va = Math.max(0, -u0 / 0.4);
         const vb = Math.min(1, (1 - u0) / 0.4);
         if (vb > va) casa.push(...R.r([at(u0 + 0.4 * va, va), at(u0 + 0.4 * vb, vb)], { fino: true, t: perto ? 5 : 0 }));
@@ -268,7 +290,7 @@ export const casaDado3d = (R: Risco, o: Dano = {}, perto = false): VItem[] => {
       const mv = (v: number) => (cy ? v : 1 - v);
       const e = Math.min(1, dn * 3);
       const bo = LASCA.map(([a, b]) => at(mu(a * e), mv(1 - (1 - b) * e)));
-      for (const [ang, l, sd] of RACHAS[n]) {
+      for (const [ang, l, sd] of o.mini ? [] : RACHAS[n]) {
         const fr = o.frio ?? 0;
         for (const p of racha(0.1, 0.9, ang, l, sd, dn)) {
           const w = p.map(([a, b]) => at(mu(a), mv(b)));
@@ -312,7 +334,8 @@ export interface Extra {
   r: Roupa;
 }
 // UM QUADRO DA CIDADE. `b` = os segundos desde que a estrela bateu na Casa (negativo = a vida de sempre)
-export const cidade3d = (t: number, c: Cam, b = -99, o: Dano & { extra?: Extra[]; so?: boolean } = {}): { cena: VCena; canto: { x: number; y: number }; L: Lente } => {
+export const cidade3d = (t: number, c: Cam, b = -99, o: Dano & { extra?: Extra[]; so?: boolean; era?: number } = {}): { cena: VCena; canto: { x: number; y: number }; L: Lente } => {
+  ERA = o.era ?? 0;
   const R = new Risco(c);
   const L = R.L;
   const susto = b >= 0 ? salta(b, 0.25, 0.6) : 0;
@@ -334,26 +357,30 @@ export const cidade3d = (t: number, c: Cam, b = -99, o: Dano & { extra?: Extra[]
   chao.push(...R.f(agua, 0), ...R.f(agua, 0.2, 4));
   chao.push(...R.r([[9.8, 0.02, CANAL.z - 0.8], [CANAL.x0, 0.02, CANAL.z - 0.8], [CANAL.x0, 0.02, 74]], { t: 1 }), ...R.r([[9.8, 0.02, CANAL.z + 0.8], [CANAL.x1, 0.02, CANAL.z + 0.8], [CANAL.x1, 0.02, 74]], { t: 1 }));
   const w = rnd(311);
-  for (let k = 0; k < 46; k++) {
+  for (let k = 0; k < 46 * Math.max(0, 1 - ERA * 1.25); k++) {
     // (a água corre: do arco para a esquerda, e dobra para a rua)
     const u = (w() * 72 + t * 3.2) % 72;
     const l = w() * 1.2 - 0.6;
     const at = (q: number): V3 => (q < 9 ? [9.6 - q, 0.03, CANAL.z + l] : [0.5 + l, 0.03, CANAL.z + (q - 9)]);
     chao.push(...R.r([at(u), at(u + 0.5 + w() * 0.8)], { fino: true, t: 2 }));
   }
-  for (let k = 0; k < 12; k++) {
+  for (let k = 0; k < 12 * Math.max(0, 1 - ERA * 1.8); k++) {
     // (as janelas acesas na água, partidas pela corrente)
     const z = CANAL.z + 1.4 + k * 2.6;
     const x = CANAL.x0 + 0.2 + ((k * 0.37 + 0.07 * Math.sin(t * 3 + k)) % 1) * 1.1;
     chao.push(...R.r([[x, 0.035, z], [x + 0.12 * Math.sin(t * 5 + k), 0.035, z + 0.7], [x, 0.035, z + 1.3]], { fino: true, t: 6 }));
   }
   // ── as casas ──
-  for (const [x, z, lw, ld, y0, h] of BLOCOS) {
+  for (const [x, z, lw, ld, y0, h0] of BLOCOS) {
+    const seed = Math.round(x * 13 + z * 7);
+    // (com o tempo, uma em cada três desaba: a altura cai de uma vez, e fica a beira quebrada e o entulho no pé)
+    const quando = 0.42 + 0.5 * hash(seed * 5 + 1, seed + 9);
+    const cai = Math.abs(seed) % 3 === 0 ? cl((ERA - quando) / 0.03) : 0;
+    const h = h0 * (1 - cai * (0.35 + 0.35 * hash(seed + 2, seed * 3)));
     const d = R.dist(x + lw / 2, h * 0.5, z + ld / 2);
     if (z + ld < c.p[2] + 0.3) continue;
     const p = L.cam([x + lw / 2, h / 2, z + ld / 2]);
     if (p[2] < -4 || Math.abs(p[0]) > p[2] * 1.05 + 9) continue;
-    const seed = Math.round(x * 13 + z * 7);
     const andares = Math.max(1, Math.round(h / 3.6));
     const i = R.caixa(x, y0, z, x + lw, y0 + h, z + ld, {
       to: 0.24,
@@ -366,11 +393,23 @@ export const cidade3d = (t: number, c: Cam, b = -99, o: Dano & { extra?: Extra[]
         return o;
       },
     });
+    if (cai > 0 && d < 75) {
+      const q = rnd(seed * 19 + 3);
+      const be: V3[] = [];
+      for (let k = 0; k <= 9; k++) be.push([x + (lw * k) / 9, y0 + h + q() * 1.5 * cai, z]);
+      const cb: V3[] = [[x, y0 + h - 0.1, z], ...be, [x + lw, y0 + h - 0.1, z]];
+      i.push(...R.f(cb, 0), ...R.f(cb, 0.16, 5), ...R.r(be));
+      for (let k = 0; k < 7; k++) {
+        const a = x + q() * lw;
+        const l = 0.3 + q() * 0.7;
+        if (y0 < 0.1 && d < 50) i.push(...R.f([[a, 0, z - 0.4 - q()], [a + l * 0.4, l * 0.8, z - 0.5], [a + l, 0, z - 0.4]], 0.5, 5));
+      }
+    }
     // no terraço: uma escada de mão, um jarro, alguém olhando
     const g = (seed * 2654435761) >>> 0;
-    if (d < 62 && g % 5 === 0) for (const k of [0, 0.42]) i.push(...R.r([[x + 0.5 + k, y0 + h, z + 0.4], [x + 0.6 + k, y0 + h + 2, z + 1.6]], { fino: true }));
+    if (d < 62 && g % 5 === 0 && !sumiu(seed + 40)) for (const k of [0, 0.42]) i.push(...R.r([[x + 0.5 + k, y0 + h, z + 0.4], [x + 0.6 + k, y0 + h + 2, z + 1.6]], { fino: true }));
     R.bota(d, i);
-    if (d < 58 && g % 4 === 1 && c.p[1] > 4) gente3d(R, x + lw * 0.5, y0 + h, z + 0.9, 1.6, b >= 0 ? mistura(EM_PE, ABAIXA(-1), susto) : { ...EM_PE, bd: [20 + 60 * de(Math.sin(t * 1.4 + seed), 0, 1), 60 + 90 * de(Math.sin(t * 1.4 + seed), 0, 1)] }, { saia: 0.22, listras: 1 }, vt(x));
+    if (d < 58 && g % 4 === 1 && c.p[1] > 4 && !sumiu(seed + 77)) gente3d(R, x + lw * 0.5, y0 + h, z + 0.9, 1.6, b >= 0 ? mistura(EM_PE, ABAIXA(-1), susto) : { ...EM_PE, bd: [20 + 60 * de(Math.sin(t * 1.4 + seed), 0, 1), 60 + 90 * de(Math.sin(t * 1.4 + seed), 0, 1)] }, { saia: 0.22, listras: 1 }, vt(x));
   }
   // os varais de pano de um lado ao outro da rua, e na praça
   for (const [xa, ya, za, xb, yb, zb] of [[-8.4, 5, 36, 3.6, 5.6, 36.5], [-8.4, 6.4, 47, 3.6, 5.8, 47], [-9.8, 6.8, 20, -9.8, 6.4, 31]]) {
@@ -378,11 +417,13 @@ export const cidade3d = (t: number, c: Cam, b = -99, o: Dano & { extra?: Extra[]
     const at = (u: number): V3 => [mix(xa, xb, u), mix(ya, yb, u) - 1.1 * Math.sin(u * Math.PI), mix(za, zb, u)];
     i.push(...R.r([0, 0.25, 0.5, 0.75, 1].map(at), { fino: true, c: true }));
     for (let k = 0; k < 6; k++) {
+      if (sumiu(k * 13 + Math.round(za))) continue;
       const u0 = 0.1 + k * 0.14;
       const q = at(u0);
       const q2 = at(u0 + 0.09);
+      const ras = ERA * 0.75 * hash(k + 3, Math.round(za)); // (os panos que sobram, rasgados)
       const bl = 0.35 * Math.sin(t * 2.7 + k * 1.3) + (b >= 0.2 ? -1.2 * Math.exp(-(b - 0.2) * 1.6) : 0);
-      const pano: V3[] = [q, q2, [q2[0] + bl * 0.4, q2[1] - 1.25, q2[2] - bl], [q[0] + bl * 0.4, q[1] - 1.1 - (k % 2) * 0.4, q[2] - bl]];
+      const pano: V3[] = [q, q2, [q2[0] + bl * 0.4, q2[1] - 1.25 * (1 - ras), q2[2] - bl], [q[0] + bl * 0.4, q[1] - (1.1 + (k % 2) * 0.4) * (1 - ras * 0.5), q[2] - bl]];
       i.push(...R.f(pano, 0), ...R.f(pano, k % 2 ? 0.5 : 0.25), ...R.r([...pano, pano[0]], { fino: true }));
     }
     R.bota(R.dist((xa + xb) / 2, 5, (za + zb) / 2), i);
@@ -394,7 +435,8 @@ export const cidade3d = (t: number, c: Cam, b = -99, o: Dano & { extra?: Extra[]
   {
     const x = -5.5;
     const z = 19;
-    const a = b >= 0.2 ? 24 * Math.sin((b - 0.2) * 7) * Math.exp(-(b - 0.2) * 0.8) : 17 * Math.sin(t * 2.6);
+    const mudo = ERA > 0.3; // (ninguém mais puxa a corda; depois, o badalo cai, como no capítulo 4)
+    const a = b >= 0.2 ? 24 * Math.sin((b - 0.2) * 7) * Math.exp(-(b - 0.2) * 0.8) : mudo ? 2.5 * Math.sin(t * 1.1) : 17 * Math.sin(t * 2.6);
     const i: VItem[] = [];
     for (const l of [-1.15, 1.15]) i.push(...R.caixa(x + l - 0.22, 0, z - 0.22, x + l + 0.22, 3.7, z + 0.22, { fr: 0.3 }));
     i.push(...R.caixa(x - 1.6, 3.7, z - 0.28, x + 1.6, 4.1, z + 0.28, { fr: 0.3 }));
@@ -402,28 +444,43 @@ export const cidade3d = (t: number, c: Cam, b = -99, o: Dano & { extra?: Extra[]
     const boca = [[-0.18, -0.15], [-0.36, -0.45], [-0.46, -1.1], [-0.7, -1.5], [0.7, -1.5], [0.46, -1.1], [0.36, -0.45], [0.18, -0.15]].map(([m, n]) => g(m, n));
     const ba = -a * 1.5;
     i.push(...R.f(boca, 0), ...R.f(boca, 0.7), ...R.r([...boca, boca[0]]), ...R.r([g(-0.52, -1.22), g(0.52, -1.22)], { apaga: true }));
-    i.push(...R.r([g(0, -1.3), g(Math.sin(ba * G) * 0.5, -1.95)], { e: 0.4 }));
-    const q = L.ponto(g(Math.sin(ba * G) * 0.52, -2));
+    const semBadalo = ERA > 0.62;
+    if (!semBadalo) i.push(...R.r([g(0, -1.3), g(Math.sin(ba * G) * 0.5, -1.95)], { e: 0.4 }));
+    const q = semBadalo ? L.ponto([x + 0.4, 0.12, z - 0.3]) : L.ponto(g(Math.sin(ba * G) * 0.52, -2));
     if (q) i.push({ dot: [q.x, q.y, 0.14 * q.k] });
     // o som: os arcos que se abrem
     if (Math.abs(a) > 11) for (const l of [-1, 1]) for (const r of [1.7, 2.3]) i.push(...R.r([0.5, 0.2, -0.1, -0.4].map((v): V3 => [x + l * Math.cos(v) * r, 2.6 + Math.sin(v) * r, z]), { fino: true, c: true }));
     R.bota(R.dist(x, 2, z), i);
     // quem puxa a corda
     const px = x - 1.9;
-    i.push(...R.r([g(-0.1, 0), [px + 0.3, 2.1 + 0.25 * Math.sin(t * 2.6), z - 0.2]], { fino: true }));
-    gente3d(R, px, 0, z - 0.2, 1.7, b >= 0 ? mistura(EM_PE, ABAIXA(-1), susto) : { ...EM_PE, bd: [150 + 14 * Math.sin(t * 2.6), 168], be: [-20, -30], inc: 7 * Math.sin(t * 2.6 + 1) }, { saia: 0.1, listras: 1, cabelo: 'pano' }, vt(px));
+    if (!mudo) i.push(...R.r([g(-0.1, 0), [px + 0.3, 2.1 + 0.25 * Math.sin(t * 2.6), z - 0.2]], { fino: true }));
+    if (!mudo) gente3d(R, px, 0, z - 0.2, 1.7, b >= 0 ? mistura(EM_PE, ABAIXA(-1), susto) : { ...EM_PE, bd: [150 + 14 * Math.sin(t * 2.6), 168], be: [-20, -30], inc: 7 * Math.sin(t * 2.6 + 1) }, { saia: 0.1, listras: 1, cabelo: 'pano' }, vt(px));
   }
   // ── A MESA DE LANCE: a laje e o dado POUSADO, reto, parado; os velhos em volta ──
   {
-    const i = [...R.caixa(5.4, 0, 8.1, 5.7, 0.8, 8.9), ...R.caixa(7.3, 0, 8.1, 7.6, 0.8, 8.9), ...R.caixa(5.2, 0.8, 7.7, 7.8, 0.98, 9.3, { fr: 0.2, to: 0.5 }), ...R.caixa(6.35, 0.98, 8.35, 6.7, 1.33, 8.7, { fr: 0.9, to: 0.7 })];
+    const i = [...R.caixa(5.4, 0, 8.1, 5.7, 0.8, 8.9), ...R.caixa(7.3, 0, 8.1, 7.6, 0.8, 8.9), ...R.caixa(5.2, 0.8, 7.7, 7.8, 0.98, 9.3, { fr: 0.2, to: 0.5 }), ...(ERA > 0.5 ? [] : R.caixa(6.35, 0.98, 8.35, 6.7, 1.33, 8.7, { fr: 0.9, to: 0.7 }))]; // (a mesa vazia, como no capítulo 4)
     R.bota(R.dist(6.5, 0.8, 8.5), i);
-    for (const [x, z, l] of [[4.7, 8.6, 1], [8.3, 8.4, -1], [6.4, 9.9, 1]]) gente3d(R, x, 0, z, 1.62, b >= 0 ? mistura({ ...EM_PE, inc: 5 * l }, ABAIXA(-1), susto) : { ...EM_PE, inc: 6 * l + 1.5 * Math.sin(t + x), bd: [24 + 18 * Math.sin(t * 1.7 + x), 80], be: [-20, -8], cab: 5 * Math.sin(t * 0.9 + z) }, { saia: 0.25, listras: 2, cabelo: l > 0 ? 'coque' : 'curto' }, vt(x));
+    for (const [x, z, l] of [[4.7, 8.6, 1], [8.3, 8.4, -1], [6.4, 9.9, 1]]) if (!sumiu(x * 10)) gente3d(R, x, 0, z, 1.62, b >= 0 ? mistura({ ...EM_PE, inc: 5 * l }, ABAIXA(-1), susto) : { ...EM_PE, inc: 6 * l + 1.5 * Math.sin(t + x), bd: [24 + 18 * Math.sin(t * 1.7 + x), 80], be: [-20, -8], cab: 5 * Math.sin(t * 0.9 + z) }, { saia: 0.25, listras: 2, cabelo: l > 0 ? 'coque' : 'curto' }, vt(x));
   }
   // a ponte sobre o canal e a cabra que não quer passar
   R.bota(R.dist(0.5, 0.2, 24), R.caixa(-1, 0.02, 23.2, 2, 0.24, 24.6, { fr: 0.4, to: 0.45 }));
+  if (ERA > 0.3) {
+    // o mato seco que toma a praça
+    const q = rnd(616);
+    for (let k = 0; k < 90; k++) {
+      const x = -9.5 + q() * 19;
+      const z = 0 + q() * 34;
+      const h = (0.25 + 0.75 * q()) * cl((ERA - 0.3) * 1.6 - q() * 0.5);
+      if (h < 0.08 || (x > CANAL.x0 - 0.2 && x < CANAL.x1 + 0.2 && z > CANAL.z)) continue;
+      const i: VItem[] = [];
+      for (const a of [-1, 0, 1]) i.push(...R.r([[x + a * 0.06, 0, z], [x + a * 0.16 + vt(x) * h * 0.4, h * 0.6, z], [x + a * 0.3 + (vt(x) + 0.08 * Math.sin(t * 3 + k)) * h, h * (1 - Math.abs(a) * 0.25), z]], { c: true, fino: true, t: 5 }));
+      R.o.push({ d: R.dist(x, 0, z), i });
+    }
+  }
   // ── a gente que passa ──
   for (const e of o.extra ?? []) gente3d(R, e.x, 0, e.z, e.h, e.p, e.r, vt(e.x));
-  for (const g of o.so ? [] : GENTE) {
+  for (const [n, g] of (o.so ? [] : GENTE).entries()) {
+    if (sumiu(n * 19 + 4)) continue;
     const len = Math.hypot(g.b[0] - g.a[0], g.b[1] - g.a[1]);
     const T = Math.min(t, b >= 0 ? t - b : t);
     const u = (g.f + (T * g.v) / len) % 2;
@@ -438,14 +495,23 @@ export const cidade3d = (t: number, c: Cam, b = -99, o: Dano & { extra?: Extra[]
     const m: Pose = { le: [p.le[0] * lado, p.le[1] * lado], ld: [p.ld[0] * lado, p.ld[1] * lado], be: p.be, bd: g.r.jarro ? [128, 188] : p.bd, inc: p.inc };
     gente3d(R, x, 0, z, g.h, b >= 0 ? mistura({ ...m }, ABAIXA(-1), susto) : m, { ...g.r, jarro: g.r.jarro && b < 0.3 }, vt(x));
   }
-  // a fumaça das cozinhas, que o vento leva
-  for (const [x, y, z] of [[-12, 11.5, 14], [13, 11.2, 20], [-15, 9.6, 41], [9, 10.5, 45], [-30, 7, 88], [6, 6.6, 92]] as V3[]) {
+  // a fumaça das cozinhas: uma fita que sobe, se dobra e se abre no vento
+  for (const [n, [x, y, z]] of ([[-12, 11.5, 14], [13, 11.2, 20], [-15, 9.6, 41], [9, 10.5, 45], [-30, 7, 88], [6, 6.6, 92]] as V3[]).entries()) {
+    if (sumiu(n * 23 + 61)) continue;
     const i: VItem[] = [];
-    for (let k = 0; k < 7; k++) {
-      const u = ((k + t * 0.55) % 7) / 7;
-      const p = L.ponto([x + Math.sin(u * 5 + z) * 0.5 + u * u * 4 * (0.4 + vt(x)), y + u * 5.5, z]);
-      if (p && p.z > 6) i.push({ p: [-2, -1, 0, 1, 2].map((a) => [p.x + Math.sin(a * 0.8) * (0.25 + u) * p.k, p.y - Math.cos(a * 0.8) * (0.2 + u * 0.7) * p.k]), c: true, fino: true, t: u > 0.6 ? 4 : 5 });
+    const e: number[][] = [];
+    const f: number[][] = [];
+    for (let k = 0; k <= 12; k++) {
+      const u = k / 12;
+      const m = x + Math.sin(u * 6.5 - t * 1.3 + z) * (0.12 + 0.75 * u) + u * u * 5.5 * (0.35 + vt(x));
+      const p = L.ponto([m, y + u * 6.5, z]);
+      if (!p || p.z < 6) break;
+      const w = (0.14 + 0.85 * u + 0.18 * Math.sin(u * 11 - t * 2 + n)) * p.k;
+      e.push([p.x - w, p.y]);
+      f.push([p.x + w, p.y]);
     }
+    for (let k = 0; k + 1 < e.length; k++) i.push({ f: [e[k], e[k + 1], f[k + 1], f[k]], k: 0.34 * (1 - k / e.length) ** 1.4, t: k > 5 ? 4 : 5, v: true });
+    if (e.length > 3) i.push({ p: e.slice(0, 6), c: true, fino: true, t: 5 }, { p: f.slice(0, 5), c: true, fino: true, t: 4 });
     R.o.push({ d: R.dist(x, y, z), i });
   }
   R.o.sort((m, n) => n.d - m.d);
@@ -468,16 +534,20 @@ const com = (c: VCena, i: VItem[]): VCena => ((c.g[0].i = i), c);
 export const doAlto = (t: number): VCena => {
   const u = suave(t / 7.6) ** 0.8;
   const c: Cam = { p: [mix(-20, -1.2, u), mix(58, 11.5, u), mix(-44, -7.5, u)], yaw: mix(13, 2, u), pitch: mix(-17, -6.5, u), f: mix(56, 60, u) };
-  return com(cidade3d(t, c).cena, ceu(t, { ate: 40, anda: 0.4 }));
+  return com(cidade3d(t, c).cena, [...ceu(t, { ate: 40, anda: 0.4 }), ...nuvens(t, { k: de(u, 0.05, 0.5), sobe: mix(14, 0, u) })]);
 };
 // 2 · na praça, na altura dos olhos: o sino de um lado, o canal do outro, a rua e, no fim dela, a Casa
 export const naPraca = (t: number): VCena => {
   const u = t / 5.2;
   const c: Cam = { p: [mix(-2.6, -2.2, suave(u)), 1.75 + 0.03 * Math.sin(t * 5), mix(8.8, 14, u)], yaw: mix(8, 5, suave(u)), pitch: 6.5, f: 58 };
-  return com(cidade3d(t + 11, c).cena, ceu(t + 7, { ate: 40, anda: 0.4, esc: 1.2 }));
+  return com(cidade3d(t + 11, c).cena, [...ceu(t + 7, { ate: 40, anda: 0.4, esc: 1.2 }), ...nuvens(t + 20)]);
 };
 // 3 · de perto, à mesa: os dois mais velhos e a criança (no capítulo 4, a cadeira dela está vazia). Pela janela, a estrela pisca
-export const aMesa = (t: number): VCena => {
+// (`falta` = quanto cada um já sumiu, 0..1: a criança, quem está à esquerda, quem está à direita; `vela` 1..0; `era` = o abandono: tempoviva.ts)
+export const aMesa = (t: number, _passo = 0, o: { falta?: [number, number, number]; vela?: number; era?: number; ceu?: VItem[] } = {}): VCena => {
+  const falta = o.falta ?? [0, 0, 0];
+  const vela = o.vela ?? 1;
+  const era = o.era ?? 0;
   const i: VItem[] = [];
   const v = 0.05 * Math.sin(t * 2);
   // a parede do fundo, a janela com o céu, a prateleira com as bilhas, o pano
@@ -487,9 +557,10 @@ export const aMesa = (t: number): VCena => {
   for (let k = -5; k < 9; k++) for (let x = -3 + q() * 9; x < 124; x += 9 + q() * 7) par.push({ p: [[x, 6 + k * 5.4], [x, 11.4 + k * 5.4]], fino: true, t: 4 });
   const jan = [[48, 24], [48, 11], [50.5, 7.4], [60, 5.4], [69.5, 7.4], [72, 11], [72, 24]];
   par.push({ f: jan, k: 0 });
-  const cé = ceu(t, { ate: 23, anda: 0.6, esc: 1.3 }).filter((s) => { const x = 'dot' in s ? s.dot[0] : 'p' in s ? s.p[0][0] : 0; const y = 'dot' in s ? s.dot[1] : 'p' in s ? s.p[0][1] : 0; return x > 50 && x < 70 && y > 9; });
-  const br = de(t, 1.9, 2.5);
-  par.push(...cé, { dot: [54 + br * 2.4, 11.5 + br * 0.5, 0.3 + 0.5 * br] } as VPonto);
+  const cé = (o.ceu ?? ceu(t, { ate: 23, anda: 0.6, esc: 1.3 })).filter((s) => { const x = 'dot' in s ? s.dot[0] : 'p' in s ? s.p[0][0] : 0; const y = 'dot' in s ? s.dot[1] : 'p' in s ? s.p[0][1] : 0; return x > 50 && x < 70 && y > 9 && (!('p' in s) || s.p.every(([a, b]) => a > 49 && a < 71 && b > 8 && b < 24)); });
+  const br = o.falta ? 0 : de(t, 1.9, 2.5);
+  par.push(...cé);
+  if (!o.falta) par.push({ dot: [54 + br * 2.4, 11.5 + br * 0.5, 0.3 + 0.5 * br] } as VPonto);
   if (br > 0) for (const a of [0, 1, 2, 3]) par.push({ p: [[54 + br * 2.4, 11.5 + br * 0.5], [54 + br * 2.4 + Math.cos(a * TAU / 4) * br * (2 + Math.sin(t * 20)), 11.5 + br * 0.5 + Math.sin(a * TAU / 4) * br * (2 + Math.sin(t * 20))]], fino: true });
   par.push({ p: jan, e: 0.7 }, { p: [[46, 24], [74, 24]], e: 0.9 });
   par.push({ p: [[84, 15], [110, 15]], e: 0.7 });
@@ -502,15 +573,16 @@ export const aMesa = (t: number): VCena => {
   for (let k = 0; k < 3; k++) par.push({ p: Array.from({ length: 13 }, (_, n) => [12.6 + n * 1.42, 12 + k * 4.2 + (n % 2 ? 1.4 : 0)]), apaga: true, e: 0.45 });
   // a luz da candeia: a poça de claridade
   const lz = 0.24 + 0.03 * Math.sin(t * 9) + 0.02 * Math.sin(t * 23);
-  par.push({ f: roda(60, 31, 34, 24, 13), k: lz * 0.55, t: 4 });
+  if (vela > 0.05) par.push({ f: roda(60, 31, 34, 24, 13), k: lz * 0.55 * vela, t: 4, v: true });
   // a criança, no meio, atrás da mesa: balança a cabeça, molha o pão; depois se vira para a janela
-  const vira = de(t, 2.3, 2.9);
+  const vira = o.falta ? 0 : de(t, 2.3, 2.9);
   const cr = figura(60, 53, 38, { ...EM_PE, be: [mix(-34, -30, vira), mix(-14 + 22 * Math.sin(t * 3.4), -10, vira)], bd: [mix(38, 60, vira), mix(12, 172, vira)], inc: 2 * Math.sin(t * 2.2) - 4 * vira, cab: 7 * Math.sin(t * 2.2) - 15 * vira }, { crianca: true, saia: 0.1, listras: 1, vento: v, rosto: vira > 0.5 ? 2 : 0 });
   // os dois, de lado, sentados de frente um para o outro
   const come = (f: number) => 0.5 + 0.5 * Math.sin(t * 1.9 + f);
   const e = figura(27, 57, 52, { ...EM_PE, be: [30, 74], bd: [mix(38, 52, come(0)), mix(86, 138, come(0))], inc: 5 + 2 * come(0), cab: 3 + 6 * come(0) }, { saia: 0.12, listras: 2, cabelo: 'coque', vento: v, rosto: 1 });
   const d = figura(93, 57, 53, { ...EM_PE, be: [mix(-36, -46, come(2.4)), mix(-80, -124, come(2.4))], bd: [-26, -72], inc: -5, cab: -3 - 5 * de(t, 2.6, 3.1) - 3 * come(2.4) }, { saia: 0.12, listras: 1, cabelo: 'curto', vento: v, rosto: -1 });
-  i.push(...cr);
+  if (falta[0] <= 0) i.push(...cr);
+  else i.push(...desfaz(60, 53, 38, 5, falta[0], 420));
   // a mesa: a laje, a toalha de dentes, as tigelas, o pão, a candeia; e, talhados, os lugares de cada um (três)
   const ta = [[33, 37.5], [87, 37.5], [92, 42.5], [28, 42.5]];
   const mesa: VItem[] = [{ f: ta, k: 0 }, { f: ta, k: 0.5 }, { p: [...ta, ta[0]], e: 0.7 }, { f: [[28, 42.5], [92, 42.5], [92, 45], [28, 45]], k: 0 }, { f: [[28, 42.5], [92, 42.5], [92, 45], [28, 45]], k: 0.16, t: 4 }, { p: [[28, 42.5], [28, 45], [92, 45], [92, 42.5]], e: 0.6 }];
@@ -520,61 +592,30 @@ export const aMesa = (t: number): VCena => {
     mesa.push({ f: roda(x, y + 0.7, 3.4, 14, 0.7), k: 0 }, { f: b, k: 0 }, { f: b, k: 0.9 }, { p: roda(x, y - 1.6, 3.2, 14, 0.75), apaga: true }, { f: roda(x, y - 1.6, 2.7, 12, 0.5), k: 0.2, t: 4 });
   }
   const fl = 1 + 0.18 * Math.sin(t * 17) + 0.1 * Math.sin(t * 29);
-  mesa.push({ f: [[68, 39.8], [73.5, 39.8], [72.6, 38], [68.6, 38]], k: 1 }, { f: [[69.8, 37.8], [70.1 + 0.3 * Math.sin(t * 13), 37.8 - 3.4 * fl], [71.4, 37.8]], k: 1, t: 6 });
+  mesa.push({ f: [[68, 39.8], [73.5, 39.8], [72.6, 38], [68.6, 38]], k: 1 });
+  if (vela > 0.05) mesa.push({ f: [[69.8, 37.8], [70.1 + 0.3 * Math.sin(t * 13), 37.8 - 3.4 * fl * vela], [71.4, 37.8]], k: 1, t: 6 });
+  else mesa.push({ p: [0, 1, 2, 3, 4].map((k) => [70.6 + Math.sin(k * 1.4 - t * 3) * 0.5 * k * 0.5, 37.6 - k * 1.7]), c: true, fino: true, t: 5 });
   mesa.push({ f: roda(50.5, 39.6, 2.6, 12, 1.2), k: 0.75, t: 0 }, { p: [[49, 38.9], [50, 40.2]], apaga: true }, { p: [[51, 38.7], [52, 40]], apaga: true });
   // (a mesa até o chão: os pés e o pano pendurado; e as vigas do teto)
   mesa.unshift({ f: [[29, 44], [91, 44], [89, 62], [31, 62]], k: 0 }, { f: [[29, 44], [91, 44], [89, 62], [31, 62]], k: 0.07, t: 4 });
   for (const x of [31, 86]) mesa.push({ f: [[x, 45], [x + 3, 45], [x + 2.6, 62], [x + 0.4, 62]], k: 0.4, t: 5 }, { p: [[x, 45], [x + 0.4, 62]] }, { p: [[x + 3, 45], [x + 2.6, 62]] });
   for (let k = 0; k < 6; k++) { const x = 6 + k * 22; par.push({ f: roda(x, -1.5, 2.1, 12), k: 0 }, { f: roda(x, -1.5, 2.1, 12), k: 0.3, t: 5 }, { p: roda(x, -1.5, 2.1, 12) }, { p: roda(x, -1.5, 1, 9), fino: true, t: 5 }); }
-  const g: VCena['g'] = [{ i: par, ferve: 0 }, { i, ferve: 2 }, { i: [...e, ...d], ferve: 2 }, { i: mesa, ferve: 4 }];
+  const g: VCena['g'] = [{ i: par, ferve: 0 }, { i, ferve: 2 }, { i: [...(falta[1] <= 0 ? e : desfaz(27, 57, 52, 6, falta[1], 520)), ...(falta[2] <= 0 ? d : desfaz(93, 57, 53, 7, falta[2], 520))], ferve: 2 }, { i: mesa, ferve: 4 }];
+  if (era > 0) {
+    // (o abandono: a racha que desce pela parede, as teias, as pedras que caíram, a areia que entra pela janela)
+    const q2 = rnd(808);
+    const x: VItem[] = [];
+    for (const [a, b, l] of [[44, 3, 26], [82, -4, 34], [104, 15, 20]]) {
+      const p: number[][] = [];
+      for (let k = 0; k <= 8 * cl(era * 1.4); k++) p.push([a + (q2() - 0.5) * 3.6 + k * 0.5, b + (l * k) / 8]);
+      if (p.length > 1) x.push({ p, e: 1, apaga: true }, { p, e: 0.35 });
+    }
+    for (const [a, b, dx] of [[14, -8, 1], [106, -8, -1]]) for (let k = 0; k < 6 * cl(era * 1.3); k++) x.push({ p: [[a, b], [a + dx * (4 + k * 3.4), b + 20 - k * 3]], fino: true, t: 5 }, { p: [[a + dx * (2 + k * 1.4), b + 10 - k * 1.5], [a + dx * (4 + k * 1.9), b + 8.6 - k * 1.3]], fino: true, t: 5 });
+    for (let k = 0; k < 9 * era; k++) x.push({ dot: [30 + q2() * 62, 41.5 - q2() * 1.6, 0.4 + 0.4 * q2()], t: 5 });
+    const h = 5 * cl(era * 1.2 - 0.2);
+    if (h > 0.3) x.push({ f: [[47, 24.2], [52, 24.2 - h * 0.7], [58, 24.2 - h], [66, 24.2 - h * 0.6], [73, 24.2]], k: 0.5, t: 5 }, { p: [[47, 24.2], [52, 24.2 - h * 0.7], [58, 24.2 - h], [66, 24.2 - h * 0.6], [73, 24.2]], c: true, fino: true });
+    g.splice(1, 0, { i: x, ferve: 0 });
+  }
   for (const x of g) x.esc = [1.22 + 0.012 * t, 60, 16];
   return { g, luz: 0.02 + 0.015 * Math.sin(t * 7) };
-};
-// 4 · do alto outra vez: a estrela bate no canto da Casa, e o clarão varre a cidade de longe para perto
-export const BATE = 0.85;
-export const bateNaCidade = (t: number, passo: number): VCena => {
-  const b = t - BATE;
-  const tr = b >= 0 ? 1.7 * Math.exp(-b * 3.6) : 0;
-  const c: Cam = { p: [-3, 15 - 0.4 * t, -12 + (b > 0 ? -1.6 * (1 - Math.exp(-b * 2)) : 0)], yaw: 3 + tr * 0.35 * Math.sin(passo * 2.4), pitch: -4.5 + tr * 0.3 * Math.cos(passo * 3.1), f: 66 };
-  const { cena, canto } = cidade3d(20 + t, c, b, b > 0 ? { dano: cl(0.3 + b * 0.9), frio: cl((b - 1) / 3) } : {});
-  const { x: qx, y: qy } = canto;
-  const i: VItem[] = [];
-  const q = rnd(313);
-  if (b < 0) {
-    const k = cl(t / BATE) ** 2;
-    i.push(...estrela(mix(-8, qx, k), mix(1, qy, k), Math.atan2(qy - 1, qx + 8), mix(2.3, 1.5, k), t, 40, 16));
-  } else {
-    const F = Math.exp(-b * 2.6);
-    for (let k = 0; k < 26; k++) {
-      const a = (k / 26) * TAU + (q() - 0.5) * 0.2;
-      const l1 = mix(3, 18 + 34 * q(), 1 - Math.exp(-b * 9));
-      const l0 = l1 * mix(0.12, 0.93, 1 - Math.exp(-b * 3.2));
-      if (l1 - l0 > 0.7 && F > 0.18) i.push({ p: [[qx + Math.cos(a) * l0, qy + Math.sin(a) * l0 * 0.8], [qx + Math.cos(a) * l1, qy + Math.sin(a) * l1 * 0.8]], e: 0.8 * F, reto: true });
-    }
-    for (let k = 0; k < 54; k++) {
-      const a = q() * TAU;
-      const vv = (12 + 40 * q()) * (1 - Math.exp(-b * 1.7));
-      i.push({ dot: [qx + Math.cos(a) * vv, qy + Math.sin(a) * vv * 0.5 + 8 * b * b * (0.3 + q()), 0.36 * Math.max(0.4, 1 - b * 0.35)], t: b > 1.1 ? 4 : 2 });
-    }
-    if (b < 0.17) i.push({ f: roda(qx, qy, 14 - b * 26, 20), k: 1, t: 9 });
-    // os pedaços da Casa que caem, e o pó que eles levantam ao pé dela
-    for (let k = 0; k < 15; k++) {
-      const vx = (q() - 0.62) * 15;
-      const x = qx + vx * b;
-      const y = qy + 1 + -5 * q() * b + 9.5 * b * b;
-      if (y < 25) i.push(...caco(x, y, 0.5 + 1.1 * q() * q(), b * 5 + k, k));
-    }
-    for (let k = 0; k < 9; k++) i.push({ f: roda(qx - 8 + k * 3.2, 25 - 3.4 * (1 - Math.exp(-b * 1.1)) * (1 + (k % 3) * 0.4), 1.5 + 3 * (1 - Math.exp(-b * 1.4)), 10), k: 0.42 * cl(b * 2) * Math.exp(-b * 0.35), t: 5 });
-    // a onda de poeira que vem da Casa, rente ao chão, por cima dos telhados
-    const L = lente(c);
-    const z = mix(112, -6, 1 - Math.exp(-b * 0.95));
-    for (let n = 0; n < 22; n++) {
-      const x = -52 + n * 5 + 2 * Math.sin(n * 7.7);
-      const p = L.ponto([x, 1 + 2.4 * Math.abs(Math.sin(n * 2.3 + b * 3)), z + 3 * Math.sin(n * 1.9)]);
-      if (p) i.push({ f: roda(p.x, p.y, 2.7 * p.k, 10, 1.9 * p.k), k: 0.42 * Math.exp(-b * 0.45), t: b > 1.2 ? 4 : -1 });
-    }
-  }
-  cena.g.push({ i });
-  cena.luz = b < 0 ? 0.1 * cl(t / BATE) : b < 0.17 ? 1 : 0.95 * Math.exp(-(b - 0.17) * 1.8);
-  return com(cena, ceu(20 + t, { ate: 40, n: b > 0 && b < 0.7 ? 0 : 78 }));
 };

@@ -24,7 +24,7 @@ substituir uma antiga.
 | a planta e o level design | §73 (cap. 1), §125 (a regra), §126 (cap. 2) | §20 |
 | os furos de luz e as gemas | §69, §72, §73; as duas últimas gemas do cap. 3 (o ábaco, a mesa de luz da Biblioteca): §223 | |
 | arte e luz | §43, §44, §61 a §66, §99, §100; a colisão §124; os panos com peso §151; **o z-fighting (faces coplanares ganham dono no carregamento): §211**; **os glifos legíveis de longe (as mipmaps nítidas da escrita): §236** | |
-| **o prólogo (o filme a giz antes do poço)** | §261 (o que é hoje: tela cheia, balões, atos), §238 (o som da parede e do vento), §233 (a 1ª versão); o roteiro: `docs/PROLOGO_MURAL.md` |
+| **o prólogo (o filme a giz antes do poço)** | §261 e §262 (o que é hoje: tela cheia, balões, atos, o tempo que passa), §238 (o som da parede e do vento), §233 (a 1ª versão); o roteiro: `docs/PROLOGO_MURAL.md` |
 | som e música | §60, §79, §86, §116; o som do fim do capítulo 2 (o 1º eco, a placa subindo, o quarto do salão de 28 m) §162; o capítulo 3: os sinos e a maquinaria §200, e os sons das salas do meio, do alçapão do atalho e da lanterna §230; a música e os sons do prólogo em mural §238; as músicas dos capítulos 3 e 4 §242 | |
 | interface (tela inicial, menus, carregamento, falas) | §45, §46, §80, §82, §83, §87, §88, §105, §110, §112, §115; a troca de face e a página das faces do caderno §147; **a plaquinha da face (a face escolhida sempre à vista, a do dado lá fora ao lado) e a troca mais clara §218**; **o tutorial guiado do Eco na Vertigem (só até o 1º eco) e o recolher que diz «deixa o eco» §219**; **o sistema da interface (duas superfícies do kit, pedra e papel; poucas cores, uma escala de letra, um jeito de entrar; a fala no papel do caderno) §221**; o dado pede o caderno quando o Peso chega §149; o HUD quieto nos momentos de roteiro (sem mira, fantasma nem aviso) §152; **o kit da interface** (a pedra pintada, a estela da tela inicial, as folhas dos espaços, a palavra que acende no sulco) §155 | §28 |
 | **o controle (gamepad)**: o mapa de botões, os contextos, o cursor do caderno, o teclado do controle, os ícones dos botões, a vibração | **§222** | |
@@ -13514,3 +13514,22 @@ gravações que o jogo já tinha, baixos, menos o golpe.
 
 **O caderno.** As quatro folhas de «Antes da Luz» (Conversas) guardam os quatro momentos falados, com gravuras novas; os nomes `pro-1` … `pro-4` são os
 mesmos, então os jogos salvos continuam valendo. O prólogo antigo (`ui/conto/prologo.ts`, `?vitrine=prologo`) saiu.
+
+## 262. O prólogo, 2ª rodada: a estrela contínua, a Casa que não pula, a onda, as nuvens e o TEMPO (pedido do Pedro, 22/12)
+
+- **A estrela «voltava e caía de novo».** No plano dos que a seguem, a Casa aparecia atrás e a estrela já passava por cima dela; o plano seguinte
+  recomeçava da esquerda, e o golpe também. Agora a câmera de `passa` olha para o outro lado (a Casa fora do quadro), `vaiBater` é cortado ANTES do
+  toque (80% do caminho) e `golpe` pega a descida dali, na mesma direção. **Regra:** um plano nunca repete o pedaço de caminho que o anterior já mostrou.
+- **A Casa «voltava um quadro».** Dois erros: a rachadura era sorteada de novo a cada passo do crescimento (o desenho mudava), e a onda recomeçava com
+  menos dano do que o golpe tinha deixado. Agora cada árvore de rachaduras é sorteada uma vez e guardada (`pecasvivas.ts` `racha`: crescer é só mostrar
+  até onde), a luz fria corre exatamente por cima delas, a lasca nasce inteira por baixo do clarão, e `dano` e `frio` só aumentam de um plano para o outro.
+  O tremor da câmera também acaba mais cedo.
+- **A onda.** Os «borrões pretos» eram bolas de poeira que apagavam o fundo. Agora é um paredão que rola (`massa`: muitas bolas com um contorno só), cresce
+  ao se aproximar, passa pela câmera (a tela vira grão) e assenta; na frente dela, panos e telhas. O pintor ganhou o cheio em VÉU (`v`: só os grãos, sem
+  apagar).
+- **As nuvens** (`nuvem`, `nuvens`): cinco, em passos diferentes, em todos os planos de céu; o golpe as abre em roda, e elas demoram a voltar. A fumaça das
+  cozinhas virou fita.
+- **O tempo passa** (`tempoviva.ts`, três planos, 21,5 s; a história em `docs/PROLOGO_MURAL.md`): a cidade em 3D ganhou `era` (0 viva … 1 ruína), que
+  apaga as janelas uma a uma, derruba uma casa em cada três, tira a gente, o badalo e o dado, seca o canal e faz o mato crescer; o céu gira em rastros. A
+  claridade das noites respira devagar (menos de três vezes por segundo, fraca). E a queda agora é de alguém de fora, longe, muito depois.
+- **A música:** um ato novo (`q5`): o tema dá voltas e perde uma nota a cada volta; a queda virou `q6`.

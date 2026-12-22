@@ -124,8 +124,8 @@ export function makeTela() {
     const pop = k < 1 ? 0.55 + 0.55 * k : 1; // (nasce pequeno, passa um pouco e assenta)
     const bw = Math.round((w + pad * 2) * pop);
     const bh = Math.round((alt + pad * 2) * pop);
-    const cx = Math.round(Math.max(bw / 2 + 5, Math.min(W - bw / 2 - 5, X(b.x))));
-    const cy = Math.round(Math.max(bh / 2 + 5, Math.min(H - bh / 2 - 5, Y(b.y))));
+    const cx = Math.round(b.livre ? X(b.x) : Math.max(bw / 2 + 5, Math.min(W - bw / 2 - 5, X(b.x))));
+    const cy = Math.round(b.livre ? Y(b.y) : Math.max(bh / 2 + 5, Math.min(H - bh / 2 - 5, Y(b.y))));
     const L = cx - (bw >> 1);
     const T = cy - (bh >> 1);
     const tx = X(b.tx);

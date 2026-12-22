@@ -327,7 +327,7 @@ jogando e os relatórios de erro do aparelho dele.
 
 ## Ideias e pendências guardadas (não esquecer, não agora)
 
-- **O PRÓLOGO É UM FILME A GIZ (FEITO em 22/12; `DESIGN.md` §261, `docs/PROLOGO_MURAL.md`):** tela cheia, 24 planos (~1 min 50 com a parede), balões de
+- **O PRÓLOGO É UM FILME A GIZ (FEITO em 22/12; `DESIGN.md` §261, `docs/PROLOGO_MURAL.md`):** tela cheia, 27 planos (~2 min 12 com a parede; a 2ª rodada, §262: a estrela contínua, a onda, as nuvens e o tempo que passa), balões de
   glifos alinhados, o dado de perto, o golpe na Casa, a mão que para (o Juiz, sem nome), a música em seis atos. **Falta:** o Pedro ver e ouvir; medir
   num celular de verdade (o pedido dele: isso depois). **Depois, a pedido dele:** as histórias do Contador nesse mesmo estilo (hoje a 1ª é o mural
   parado, `historia1.ts`), com a cidade e as peças já prontas (`cidadeviva.ts`, `pecasvivas.ts`).

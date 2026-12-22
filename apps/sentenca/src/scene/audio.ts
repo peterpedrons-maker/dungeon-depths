@@ -175,7 +175,7 @@ export type MusicScene = 'title' | 'game';
 // O PRÓLOGO EM MURAL (DESIGN.md §238; a tela: ui/conto/PrologoScreen.tsx; o combinado com o motor: story/prologo.ts). Os EVENTOS que a tela
 // dispara, na ordem em que acontecem: 'prepara' (o motor vai mostrar o prólogo: o mundo cala e a música do jogo espera), 'achado' (a tela
 // começou), 'faisca' n (a tentativa n do isqueiro, 0..2), 'pega' n (o braseiro n pegou de vez: 0 = o da esquerda, 1 = o da direita),
-// 'quadro' n (o ATO n do filme começou, 0..5: §261), 'vento' (o vento do fim), 'apaga' n (o fogo n apagou), 'escuro' (o preto), 'pular'
+// 'quadro' n (o ATO n do filme começou, 0..6: §261, §262), 'vento' (o vento do fim), 'apaga' n (o fogo n apagou), 'escuro' (o preto), 'pular'
 // (o jogador pulou: tudo desce rápido) e 'fim' (o prólogo acabou: o poço volta e a música do jogo conta os 22 s dela daqui)
 export type ProEvento = 'prepara' | 'achado' | 'faisca' | 'pega' | 'quadro' | 'vento' | 'apaga' | 'escuro' | 'pular' | 'fim';
 // a ponta do giz no quadro de agora (contoart.ts `pen`): f = o quadro; on = riscando um traço; x, y = onde (fração da tela); n = quantos traços
@@ -2933,7 +2933,7 @@ export class Sfx {
           this.sample('ignite', 0.49, 1, 0, 0.3, fxPan(0), 0, 0, 0, false, true);
           this.sample('ignite', 0.35, 1.06, 0.12, 0.3, fxPan(1), 0, 0, 0, false, true);
         }
-        this.proSec(`q${Math.max(0, Math.min(5, n))}` as ProSecao, 0.8);
+        this.proSec(`q${Math.max(0, Math.min(6, n))}` as ProSecao, 0.8);
         break;
       // o vento: a rajada leve (a chama deita e volta) e a forte, que fica (o laço do vento segue o desenho em `prologoCena`)
       case 'vento':
@@ -2996,6 +2996,12 @@ export class Sfx {
       case 'racha2': s('settle', 0.38, 0.8, 0, 0.45, 0.25); s('stone_fall', 0.3, 0.9, 0.2, 0.4, -0.2, 3600); break;
       case 'frio': s('gem1', 0.055, 0.55, 0, 0.95, 0.1); s('gem2', 0.035, 0.7, 0.5, 0.95, -0.2); break;
       case 'onda': s('gust', 0.55, 0.72, 0, 0.35, 0.1, 4200, 3); s('step_rubble_l', 0.18, 0.7, 0.5, 0.3, -0.4); s('stone_fall', 0.2, 0.75, 0.9, 0.5, 0.2, 1500); break;
+      case 'ondaPassa': s('gust', 0.6, 0.95, 0, 0.3, 0, 7000, 1.8); s('step_rubble_l', 0.2, 1.1, 0.05, 0.2, -0.5); s('step_rubble_r', 0.2, 1.0, 0.18, 0.2, 0.5); s('boom', 0.22, 0.9, 0, 0.3, 0, 300); break;
+      case 'some': s('erase', 0.13, 0.75 * r, 0, 0.45, rand(-0.3, 0.3), 3600, 0.7); break;
+      case 'desaba': s('stone_fall', 0.24, 0.85 * r, 0, 0.5, rand(-0.6, 0.6), 2600); break;
+      case 'badalo': s('sino_preso', 0.22, 0.9, 0, 0.5, -0.3); s('bounce1', 0.2, 1.5, 0.28, 0.4, -0.3); break;
+      case 'apagaVela': s('burnout', 0.3, 1.1, 0, 0.3, 0.15); break;
+      case 'vaiEmbora': s('throw1', 0.22, 0.6, 0, 0.5, 0, 3200); s('gust', 0.3, 1.1, 0, 0.5, 0.2, 3000, 2); break;
       case 'cochicho': for (let i = 0; i < 12; i++) s('erase', rand(0.025, 0.05), rand(1.6, 2.3), i * 0.17 + rand(0, 0.08), 0.35, rand(-0.7, 0.7), 5200, rand(0.07, 0.16), rand(0, 0.4)); break;
       case 'pegaDado': s('catch', 0.24, 0.9, 0, 0.2, 0.1); break;
       case 'coracao': s('boom', 0.2, 1.7, 0, 0.15, 0, 170, 0.3); s('boom', 0.14, 1.6, 0.26, 0.15, 0, 150, 0.3); break;
@@ -3418,7 +3424,7 @@ export class Sfx {
     if (this.proFase === 'escuro' || this.proFase === 'pular') return;
     this.echoTime(0.62);
     this.laneTo('pro', PRO_GAIN, 0.3);
-    if (this.proFase === 'quadro' && this.proQ >= 0) this.proSec(`q${Math.min(5, this.proQ)}` as ProSecao, 0.3);
+    if (this.proFase === 'quadro' && this.proQ >= 0) this.proSec(`q${Math.min(6, this.proQ)}` as ProSecao, 0.3);
   }
 
   // ── ambiente: vento, o ar da sala, rajadas, gotas, estalos do fogo e a Casa respirando ──

@@ -8,7 +8,7 @@
 // (o ato 1); na mão que para, o tema fica sem o fim; na queda, sobram só as duas primeiras notas dele.
 import type { Note2 } from './music2';
 
-export type ProSecao = 'pega0' | 'pega1' | 'q0' | 'q1' | 'q2' | 'q3' | 'q4' | 'q5' | 'vento';
+export type ProSecao = 'pega0' | 'pega1' | 'q0' | 'q1' | 'q2' | 'q3' | 'q4' | 'q5' | 'q6' | 'vento';
 
 type O = Note2['o'];
 
@@ -91,7 +91,7 @@ export function proPhrase(sec: ProSecao): Note2[] {
       harp([[62, 13.2], [66, 13.7], [69, 14.2], [67, 15.4], [71, 15.9], [69, 16.8, true]], 0.26, -0.2);
       break;
     }
-    // ATO 2 · a estrela (20 s): a criança aponta 0–3,5, o cometa –5,3, passa –7,15, vai bater –7,9, O GOLPE em 8,4 (até 12,3), a onda –15,6, o
+    // ATO 2 · a estrela (20 s): a criança aponta 0–3,5, o cometa –5,3, passa –7,15, vai bater –8,1, O GOLPE em 8,4 (até 12,3), a onda –15,6, o
     // silêncio –20. A flauta sobe; as cordas abrem; no golpe, o Lá maior rachado; depois a celesta desce, fria
     case 'q2': {
       long('contrabass', 31, 0, 3.6, 0.5, { fadeIn: 0.8, verb: 0.55 });
@@ -154,9 +154,49 @@ export function proPhrase(sec: ProSecao): Note2[] {
       pad('string_ensemble_1', [64, 69], 13.0, 16.3, 0.13, 1.2);
       n(13.4, 'tubular_bells', 57, 0.13, { fadeIn: 0.005, fadeOut: 2.0, verb: 1 });
       break;
-    // ATO 5 · a queda (10,65 s): os balões (0,7 … 2,88) batem um a um, cada vez mais perto; o chão se abre em 4,05; o arpejo despenca (4,4); o chão
-    // vazio; a luz redonda lá em cima; e só as duas primeiras notas do tema (lá, ré): «você, agora»
+    // ATO 5 · o tempo passa (21,5 s: a praça 0–10,6; a mesa –17,2, a criança some em 11,95, os dois em 14,1 e 14,95, a candeia em 15,9; ninguém –21,5).
+    // O tema dá voltas, cada vez mais depressa, e a cada volta PERDE UMA NOTA (cada pessoa que some); na mesa, sobra uma nota de cada vez; no fim, uma só
     case 'q5': {
+      long('contrabass', 38, 0, 5.4, 0.46, { fadeIn: 0.8, verb: 0.55 });
+      long('contrabass', 36, 5.2, 8.2, 0.48, { fadeIn: 0.3, verb: 0.55 });
+      long('contrabass', 34, 8.0, 10.9, 0.5, { fadeIn: 0.3, verb: 0.55 });
+      pad('voice_oohs', [50, 53, 57], 0.2, 5.4, 0.26);
+      pad('voice_oohs', [48, 52, 55], 5.2, 8.2, 0.26, 0.6);
+      pad('voice_oohs', [50, 53, 58], 8.0, 10.9, 0.25, 0.6);
+      const tema = [69, 74, 76, 77, 76, 74];
+      const fica = [[0, 1, 2, 3, 4, 5], [0, 1, 2, 3, 5], [0, 1, 3, 5], [0, 1, 3], [0, 3], [0]];
+      const passo = [0.44, 0.34, 0.26, 0.21, 0.2, 0.3];
+      let at = 0.5;
+      fica.forEach((f, v) => {
+        tema.forEach((m, k) => {
+          if (f.includes(k)) n(at, 'orchestral_harp', m, 0.36 - v * 0.018, { fadeIn: 0.003, fadeOut: 0.9, verb: 0.8, echo: 0.35, pan: -0.25 + k * 0.1 });
+          at += passo[v];
+        });
+        at += 0.1;
+      });
+      // o relógio: um toque grave que aperta e depois afrouxa
+      for (let u = 2.2, d = 0.62; u < 9.6; u += d) {
+        n(u, 'timpani', 38, 0.07, { fadeIn: 0.003, fadeOut: 0.2, verb: 0.35 });
+        d = u < 6.4 ? Math.max(0.2, d * 0.9) : d * 1.14;
+      }
+      // a mesa
+      long('contrabass', 31, 10.7, 14.3, 0.38, { fadeIn: 0.6, verb: 0.6 });
+      long('contrabass', 33, 14.1, 17.4, 0.36, { fadeIn: 0.5, verb: 0.6 });
+      pad('string_ensemble_1', [55, 58, 62], 10.8, 14.2, 0.15, 1.0);
+      pad('string_ensemble_1', [57, 64], 14.0, 17.2, 0.13, 0.8);
+      harp([[77, 11.0], [76, 11.6], [74, 12.4, true]], 0.3, 0);
+      harp([[69, 14.15, true]], 0.28, -0.3);
+      harp([[62, 15.0, true]], 0.26, 0.3);
+      // ninguém
+      long('contrabass', 38, 17.2, 21.9, 0.34, { fadeIn: 0.8, verb: 0.6 });
+      long('voice_oohs', 57, 17.6, 21.6, 0.17, { fadeIn: 1.2, verb: 0.95 });
+      n(18.0, 'blown_bottle', 69, 0.13, { fadeIn: 0.7, hold: 0.8, fadeOut: 0.9, verb: 0.95 });
+      n(20.3, 'celesta', 81, 0.12, { fadeIn: 0.005, fadeOut: 1.2, verb: 0.95, echo: 0.6 });
+      break;
+    }
+    // ATO 6 · a queda (10,65 s): os balões (0,7 … 2,88) batem um a um, cada vez mais perto; o chão se abre em 4,05; o arpejo despenca (4,4); o chão
+    // vazio; a luz redonda lá em cima; e só as duas primeiras notas do tema (lá, ré): «você, agora»
+    case 'q6': {
       long('contrabass', 38, 0, 4.1, 0.46, { fadeIn: 0.6, verb: 0.5 });
       [0.7, 1.25, 1.7, 2.05, 2.35, 2.55, 2.72, 2.88].forEach((t, i) => {
         n(t, 'orchestral_harp', 50 + (i % 2), 0.28 + i * 0.02, { fadeIn: 0.003, fadeOut: 0.45, verb: 0.5, pan: i % 2 ? 0.5 : -0.5 });

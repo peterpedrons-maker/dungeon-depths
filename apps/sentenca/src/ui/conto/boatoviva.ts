@@ -1,11 +1,12 @@
-// O BOATO, A MÃO QUE PARA E A QUEDA (DESIGN.md §261). A frase passa de boca em boca e cresce a cada boca: CASA; ACENDER CASA; ALGUÉM ACENDER CASA.
+// O BOATO, A MÃO QUE PARA E A QUEDA (DESIGN.md §261, §262). A frase passa de boca em boca e cresce a cada boca: CASA; ACENDER CASA; ALGUÉM ACENDER CASA.
 // Depois, na mesa de lance, alguém de costas pega o dado; todos esperam; e a mão não joga: devolve o dado à laje, já virado no UM (é o Juiz, mas
-// NINGUÉM DIZ quem é: decisão do Pedro, 22/12). E, numa noite qualquer, os balões cercam uma pessoa só, e o chão se abre.
+// NINGUÉM DIZ quem é: decisão do Pedro, 22/12). E, muito depois (tempoviva.ts), os balões cercam uma pessoa de fora, sozinha, e o chão se abre.
 import { rnd } from '../../scene/chalkdraw';
 import { cidade3d, type Extra } from './cidadeviva';
-import { bracoGrosso, ceu, costas } from './estrelaviva';
+import { bracoGrosso, ceu, costas, nuvens } from './estrelaviva';
 import { dado, giro, mao, pousa } from './pecasvivas';
-import { cl, de, EM_PE, figura, mistura, mix, roda, salta, suave, type Pose, type Roupa, type VBalao, type VCena, type VGrupo, type VItem } from './vivo';
+import { ERMO, viajante } from './tempoviva';
+import { andando, cl, de, EM_PE, figura, mistura, mix, roda, salta, suave, type Pose, type Roupa, type VBalao, type VCena, type VGrupo, type VItem } from './vivo';
 
 const TAU = Math.PI * 2;
 const DANO = { dano: 1, frio: 1 };
@@ -13,7 +14,7 @@ const sopro = (t: number, x: number) => 0.2 + 0.16 * Math.sin(t * 2.6 - x * 0.1)
 const apaga = (i: VItem[], t = 5): VItem[] => i.map((q) => (q.t === undefined || (q.t < 4 && q.t >= -1) ? { ...q, t } : q));
 const praca = (t: number, x: number, z: number, o: { y?: number; yaw?: number; pitch?: number; f?: number; so?: boolean } = {}): VCena => {
   const c = cidade3d(t, { p: [x, o.y ?? 1.9, z], yaw: o.yaw ?? 0, pitch: o.pitch ?? 5, f: o.f ?? 62 }, -99, { ...DANO, so: o.so }).cena;
-  c.g[0].i = ceu(t, { ate: 60, esc: 1.2, anda: 0.3 });
+  c.g[0].i = [...ceu(t, { ate: 60, esc: 1.2, anda: 0.3 }), ...nuvens(t + 60)];
   return c;
 };
 const chao: VItem[] = [{ f: [[-4, 52], [124, 52], [124, 64], [-4, 64]], k: 0.1, t: 4 }];
@@ -65,7 +66,7 @@ export const boca3 = (t: number): VCena => {
     }
   });
   const { cena: c, L } = cidade3d(70 + t * 0.2, { p: [-0.8, 8.6 + 0.5 * t, -7.5 - 0.5 * t], yaw: 2, pitch: -8.5, f: 62 }, -99, { ...DANO, extra: ex, so: true });
-  c.g[0].i = ceu(t, { ate: 60, esc: 1.2, anda: 0.3 });
+  c.g[0].i = [...ceu(t, { ate: 60, esc: 1.2, anda: 0.3 }), ...nuvens(t + 60)];
   const b: VBalao[] = [];
   RODAS.forEach(([x, z], k) => {
     const p = L.ponto([x, 2.1, z]);
@@ -113,7 +114,7 @@ export const pega = (t: number): VCena => {
 export const para = (t: number): VCena => {
   const solto = Math.min(t, 1.25); // (o tempo da praça: congela quando a mão para)
   const c = praca(90 + solto, 6.5, 6.2, { y: 2.6, so: true });
-  c.g[0].i = ceu(solto, { ate: 60, esc: 1.2, anda: 0.3 });
+  c.g[0].i = [...ceu(solto, { ate: 60, esc: 1.2, anda: 0.3 }), ...nuvens(solto + 60)];
   const vem = de(t, 0, 0.6);
   const sac = t > 0.6 && t < 1.25 ? Math.sin((t - 0.6) * 19) * (1 - (t - 0.6) / 0.65) : 0;
   const treme = t > 1.25 ? 0.32 * Math.sin(t * 31) * de(t, 1.4, 2.4) * (1 - de(t, 3.6, 4.2)) : 0;
@@ -154,7 +155,7 @@ export const devolve = (t: number): VCena => {
 // 7 · e levanta a cabeça para a Casa, com o canto partido. Ninguém fala
 export const olhaACasa = (t: number): VCena => {
   const c = cidade3d(100 + t * 0.2, { p: [3.5, 7, 62 + 0.6 * t], yaw: 8, pitch: 12, f: 78 }, -99, { ...DANO, so: true }).cena;
-  c.g[0].i = ceu(t, { ate: 60, esc: 1.4, anda: 0.4 });
+  c.g[0].i = [...ceu(t, { ate: 60, esc: 1.4, anda: 0.4 }), ...nuvens(t + 64)];
   const v = 0.35 + 0.18 * Math.sin(t * 2.1);
   const u = suave((t - 0.5) / 1.5);
   const g: VGrupo[] = [];
@@ -164,28 +165,29 @@ export const olhaACasa = (t: number): VCena => {
 };
 
 // ── A QUEDA ──
-// 8 · uma pessoa só, no meio da praça; os balões nascem de todos os lados e dizem a mesma palavra
+// 8 · muito depois, longe da cidade (tempoviva.ts `ERMO`): alguém de fora, sozinho num caminho. A palavra vem do horizonte, o alcança, e outras nascem
+// em volta; os rabichos apontam para lugar nenhum: não há mais ninguém falando
 const CERCO: [number, number, number, number, number][] = [
   // [x, y, para onde o rabicho aponta (x, y), quando]
   [22, 2, 4, 18, 0.7], [99, 1, 118, 16, 1.25], [12, 21, -6, 34, 1.7], [109, 20, 128, 34, 2.05], [38, -3, 26, -14, 2.35], [82, -3, 95, -14, 2.55], [24, 36, 8, 52, 2.72], [97, 37, 113, 52, 2.88],
 ];
 export const cerco = (t: number): VCena => {
-  const c = praca(110 + t * 0.5, -2.5, 6, { y: 3.4, pitch: -1, so: true });
+  const er = ERMO(t);
+  const c: VCena = { g: er.g };
   const n = CERCO.filter((b) => t > b[4]).length;
   const abre = suave((t - 4.0) / 0.7);
   const cai = Math.max(0, t - 4.35);
-  // para onde olha: o último balão
+  // para onde a cabeça vira: o último balão
   const ul = CERCO[Math.max(0, n - 1)];
   const l = n === 0 ? 0 : t > 3.2 ? 0 : ul[0] < 60 ? -1 : 1;
   const me = de(t, 2.7, 3.3);
-  const pose = mistura({ ...EM_PE, cab: l * 3, inc: -l * 5 * cl(n / 4) }, { le: [-20, 6], ld: [20, -6], be: [-60, 172], bd: [60, -172], inc: 0, cab: 6 }, me * (1 - de(cai, 0, 0.2)));
+  const chega = de(t, 0, 0.75); // (vinha andando; para)
+  const anda = andando(t * 6.5, 1);
+  const pose = mistura(mistura({ ...anda, le: [anda.le[0] * 0.3, anda.le[1] * 0.3], ld: [anda.ld[0] * 0.3, anda.ld[1] * 0.3] }, { ...EM_PE, cab: l * 9, inc: -l * 5 * cl(n / 4) }, chega), { le: [-20, 6], ld: [20, -6], be: [-60, 172], bd: [60, -172], inc: 0, cab: 6 }, me * (1 - de(cai, 0, 0.2)));
   const po = cai > 0 ? mistura(pose, { le: [-34, -60], ld: [40, 70], be: [-140, -160], bd: [138, 165], inc: 8 }, de(cai, 0, 0.25)) : pose;
   const y = 51;
-  const i: VItem[] = [...chao];
-  // os que cercam, de pé, no escuro: chegam mais perto a cada balão
-  const roda2 = ([[-2, 27, 'curto'], [11, 30, 'pano'], [25, 26, 'coque'], [95, 26, 'solto'], [109, 30, 'curto'], [122, 27, 'coque']] as [number, number, NonNullable<Roupa['cabelo']>][]).flatMap(([x, h, cabelo], m) => figura(x + (x < 60 ? 1 : -1) * 7 * cl(n / 8), y - 1.5 + (m % 2), h, { ...EM_PE, inc: (x < 60 ? 4 : -4) * cl(n / 5), be: x < 60 ? EM_PE.be : [-70, -80], bd: x < 60 ? [70, 80] : EM_PE.bd }, { cabelo, saia: 0.1 + 0.05 * (m % 3), listras: 1 + (m % 3), rosto: x < 60 ? 1 : -1, vento: sopro(t, x) * 0.4 }));
-  const g: VGrupo[] = [{ i, ferve: 0 }, { i: apaga(roda2, 5), ferve: 3 }];
-  // o chão se abre: as lajes racham, a boca escura cresce
+  const g: VGrupo[] = [];
+  // o chão se abre: a terra racha, a boca escura cresce
   const boca: VItem[] = [];
   if (t > 3.6) {
     const q = rnd(99);
@@ -204,15 +206,20 @@ export const cerco = (t: number): VCena => {
     }
   }
   g.push({ i: boca, ferve: 3 });
-  const fig = figura(60, y + 0.6, 37, po, { saia: 0.1, cabelo: 'curto', rosto: (l as -1 | 0 | 1), vento: sopro(t, 60) * 0.5 + (cai > 0 ? 0 : 0) });
+  const fig = viajante(60, y + 0.6, 37, po, 0.35 + 0.2 * Math.sin(t * 2.7));
   const k = Math.max(0.03, 1 - cai * 1.35);
   if (cai < 0.72) g.push({ i: fig, ferve: 2, esc: [k, 60, y + 1.5], dy: cai > 0 ? 4 * cai : 0 });
-  // os que cercam: só as cabeças, embaixo, escuras
-  const fr = [6, 27, 93, 115].flatMap((x, m) => apaga(costas(x, 53 - 2 * de(t, 0.4 + m * 0.3, 1.2 + m * 0.3), 6.4, { cab: (x < 60 ? 6 : -6), cabelo: (['curto', 'coque', 'tranca', 'curto'] as const)[m], bordado: 1, vento: 0.1, t }), 4));
-  g.push({ i: fr, ferve: 3 });
   c.g.push(...g);
   // (quando o chão se abre, os balões tremem e somem)
-  c.b = CERCO.map(([x, yy, tx, ty, t0], m) => ({ w: ['voce'], x: x + (60 - x) * 0.1 * de(t, 2.4, 3.6), y: yy + (25 - yy) * 0.06 * de(t, 2.4, 3.6), tx, ty, s: 1.05 + (m % 3) * 0.14, k: Math.min(salta(t, t0, t0 + 0.25), 1 - de(t, 4.05 + m * 0.03, 4.25 + m * 0.03)) }));
+  c.b = CERCO.map(([x, yy, tx, ty, t0], m) => {
+    const k = Math.min(salta(t, t0, t0 + 0.25), 1 - de(t, 4.05 + m * 0.03, 4.25 + m * 0.03));
+    if (m === 0) {
+      // (a primeira vem voando do horizonte, de onde está a Casa)
+      const u = suave((t - 0.05) / 0.85);
+      return { w: ['voce'], x: mix(er.casa.x, x, u), y: mix(er.casa.y - 2, yy, u) - 9 * Math.sin(u * Math.PI), tx: mix(er.casa.x, tx, u), ty: mix(er.casa.y + 6, ty, u), s: mix(0.42, 1.05, u), k: t > 4 ? k : salta(t, 0, 0.2) };
+    }
+    return { w: ['voce'], x: x + (60 - x) * 0.1 * de(t, 2.4, 3.6), y: yy + (25 - yy) * 0.06 * de(t, 2.4, 3.6), tx, ty, s: 1.05 + (m % 3) * 0.14, k };
+  });
   c.escuro = 0.5 * de(t, 2.4, 4.4);
   return c;
 };
@@ -265,7 +272,7 @@ export const poco = (t: number): VCena => {
   const fig: VItem[] = [];
   if (t < 3.5) {
     const s = Math.sin(t * 5);
-    const f = figura(0, 0, h, { le: [-38 + 8 * s, -74], ld: [44 + 6 * s, 82], be: [-122 - 10 * s, -150], bd: [128 - 8 * s, 158], inc: 0, cab: 8 * s }, { saia: 0.1, cabelo: 'curto', rosto: 2, vento: 0.7 * s });
+    const f = figura(0, 0, h, { le: [-38 + 8 * s, -74], ld: [44 + 6 * s, 82], be: [-122 - 10 * s, -150], bd: [128 - 8 * s, 158], inc: 0, cab: 8 * s }, { saia: 0.17, cabelo: 'curto', rosto: 2, vento: 0.7 * s, cheio: 0.5 });
     // (gira o desenho inteiro em volta da cintura)
     const a = -0.5 + t * 0.95;
     const w = ([px, py]: number[]): number[] => { const m = px; const n = py + h * 0.55; return [x + m * Math.cos(a) - n * Math.sin(a), y + m * Math.sin(a) + n * Math.cos(a)]; };

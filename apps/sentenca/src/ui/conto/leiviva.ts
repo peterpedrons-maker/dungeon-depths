@@ -3,7 +3,7 @@
 // cumprimentam, e cada um vai para o seu lado. É o único lugar do prólogo em que o dado cai: aqui a lei ainda vale, e todos vão em paz.
 import { rnd } from '../../scene/chalkdraw';
 import { cidade3d } from './cidadeviva';
-import { ceu } from './estrelaviva';
+import { ceu, nuvens } from './estrelaviva';
 import { cabra, dado, giro, mao } from './pecasvivas';
 import { andando, cl, de, EM_PE, figura, mistura, mix, roda, salta, suave, type Pose, type Roupa, type VCena, type VItem } from './vivo';
 
@@ -19,7 +19,7 @@ const corda = (a: number[], c: number[], b: number): VItem[] => {
 // a praça atrás, com a mesa de lance no meio (a câmera na frente dela)
 const praca = (t: number, x = 6.5, z = 1.2, y = 1.9): VCena => {
   const c = cidade3d(t, { p: [x, y, z], yaw: 0, pitch: 3, f: 62 }).cena;
-  c.g[0].i = ceu(t, { ate: 60, esc: 1.2, anda: 0.3 });
+  c.g[0].i = [...ceu(t, { ate: 60, esc: 1.2, anda: 0.3 }), ...nuvens(t + 24)];
   return c;
 };
 const chao = (y: number): VItem => ({ f: [[-4, y], [124, y], [124, 62], [-4, 62]], k: 0.12, t: 4 });

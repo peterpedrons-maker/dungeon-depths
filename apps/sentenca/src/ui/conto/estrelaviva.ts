@@ -1,6 +1,7 @@
 // O CÉU, A ESTRELA E AS PESSOAS DE COSTAS do prólogo vivo (DESIGN.md §261): as peças que as cenas usam (cidadeviva, noiteviva, leiviva, boatoviva), e
 // dois planos inteiros: a estrela enorme (`plano3`) e os que a seguem com a cabeça enquanto o jarro cai (`plano4`).
 import { rnd } from '../../scene/chalkdraw';
+import { nuvem } from './pecasvivas';
 import { cl, de, EM_PE, figura, mistura, mix, roda, salta, suave, type Pose, type VCena, type VItem } from './vivo';
 
 const TAU = Math.PI * 2;
@@ -20,6 +21,48 @@ export const ceu = (t: number, o: { anda?: number; ate?: number; esc?: number; n
       const l = (0.55 + 0.6 * b) * e;
       out.push({ p: [[x - l, s.y], [x + l, s.y]], fino: true, reto: true }, { p: [[x, s.y - l * 1.25], [x, s.y + l * 1.25]], fino: true, reto: true }, { dot: [x, s.y, 0.3 * e] });
     } else out.push({ dot: [x, s.y, s.r * e], t: b > 0.35 ? (b > 0.75 ? 2 : 0) : 4 });
+  }
+  return out;
+};
+// as nuvens: cinco, em alturas e passos diferentes, que atravessam devagar. `furo` = a onda do golpe, que as empurra para longe de um ponto: elas se
+// abrem numa roda e demoram a voltar
+const NUVENS: [number, number, number, number][] = [
+  // [x, y, largura, passo]
+  [16, 6.5, 30, 0.55], [58, -2.5, 40, 0.4], [97, 10.5, 25, 0.65], [126, 1, 34, 0.5], [-14, 15.5, 22, 0.75],
+];
+export const nuvens = (t: number, o: { corre?: number; furo?: { x: number; y: number; r: number; k: number }; k?: number; sobe?: number } = {}): VItem[] => {
+  const out: VItem[] = [];
+  NUVENS.forEach(([x0, y0, w, v], n) => {
+    let x = ((((x0 + t * v * (o.corre ?? 1) + 40) % 200) + 200) % 200) - 40;
+    let y = y0 - (o.sobe ?? 0);
+    let k = o.k ?? 1;
+    if (o.furo) {
+      const dx = x - o.furo.x;
+      const dy = (y - o.furo.y) * 1.6;
+      const d = Math.hypot(dx, dy) || 1;
+      const em = o.furo.r * Math.exp(-d / 90) * o.furo.k;
+      x += (dx / d) * em;
+      y += (dy / d) * em * 0.35;
+      k *= 1 - 0.62 * o.furo.k * Math.exp(-d / 60);
+    }
+    out.push(...nuvem(x, y, w, n + 3, t, k));
+  });
+  return out;
+};
+// o céu que GIRA (o tempo passando): cada estrela risca um arco em volta de um ponto no alto; `a` = o ângulo já andado, `v` = o rastro (radianos)
+export const ceuGira = (a: number, v: number): VItem[] => {
+  const out: VItem[] = [];
+  const r = rnd(9090);
+  for (let k = 0; k < 95; k++) {
+    const d = 6 + 92 * Math.sqrt(r());
+    const g = r() * TAU + a;
+    const l = Math.max(0.004, v * (0.7 + 0.6 * r()));
+    const x = 66 + Math.cos(g) * d;
+    const y = -7 + Math.sin(g) * d * 0.8;
+    const t = r() < 0.4 ? 1 : 5;
+    if (x < -8 || x > 128 || y < -14 || y > 40) continue;
+    if (l * d < 0.7) out.push({ dot: [x, y, 0.2 + 0.12 * (t === 1 ? 1 : 0)], t });
+    else out.push({ p: [0, 0.25, 0.5, 0.75, 1].map((u) => [66 + Math.cos(g - l * u) * d, -7 + Math.sin(g - l * u) * d * 0.8]), fino: true, reto: true, t });
   }
   return out;
 };
