@@ -269,12 +269,12 @@ export function createDieThrow(cx: DieThrowCtx) {
     cx.dieRoom = cx.curRoom;
     handWorld(dieP);
     toL(cx.dieRoom, dieP); // a posição (e a velocidade) do dado são locais à sala dele
+    const eyeL = toL(cx.dieRoom, new THREE.Vector3().copy(camera.position));
+    const hit = (p: THREE.Vector3) => rooms[cx.dieRoom].boxes.some((b) => (p.x - clamp(p.x, b.min.x, b.max.x)) ** 2 + (p.y - clamp(p.y, b.min.y, b.max.y)) ** 2 + (p.z - clamp(p.z, b.min.z, b.max.z)) ** 2 < R * R);
     {
       // (enigmista, DESIGN.md §123) a mão fica 0,6 m à frente do olho: colado numa grade ou num muro, o dado nascia DO OUTRO LADO deles.
       // Agora ele sai do último ponto livre entre o olho e a mão (no espaço aberto, nada muda)
-      const eyeL = toL(cx.dieRoom, new THREE.Vector3().copy(camera.position));
       const q = new THREE.Vector3();
-      const hit = (p: THREE.Vector3) => rooms[cx.dieRoom].boxes.some((b) => (p.x - clamp(p.x, b.min.x, b.max.x)) ** 2 + (p.y - clamp(p.y, b.min.y, b.max.y)) ** 2 + (p.z - clamp(p.z, b.min.z, b.max.z)) ** 2 < R * R);
       let free = 0;
       for (let k = 1; k <= 12; k++) {
         q.lerpVectors(eyeL, dieP, k / 12);
@@ -307,19 +307,32 @@ export function createDieThrow(cx: DieThrowCtx) {
       if (cx.face === 4) {
         trocaMira(cx.dieRoom, mag);
         if (v && !antiga && !trocaLivre(cx.dieRoom, dieP, v, ph.g, 0.04)) {
-          // (o meio dela primeiro; se nenhum passa, outro ponto da mesma casa. Com 4 cm de folga; se nenhum tem, sem folga)
+          // (o meio dela primeiro; se nenhum passa, outro ponto da mesma casa)
+          const procura = (de: THREE.Vector3, folga: number): THREE.Vector3 | null => {
+            for (const p of [tmpV, ...trocaPontos(cx.dieRoom, de)]) {
+              const dy2 = p.y - de.y;
+              const vm = 1.03 * Math.sqrt(ph.g * (dy2 + Math.hypot(p.x - de.x, dy2, p.z - de.z)));
+              for (const f of chega ? [ph.speed, vm, vm * 1.12, vm * 1.3] : [ph.speed])
+                for (const alto of [false, true]) {
+                  const q = cx.arcTo(de, p, f, ph.g, alto);
+                  if (q && trocaLivre(cx.dieRoom, de, q, ph.g, folga)) return q;
+                }
+            }
+            return null;
+          };
+          // De onde ele sai: da MÃO, que fica 0,3 m à direita e 0,6 m à frente do olho. Rente a uma coluna, o olho vê a casa e a mão não: se nenhum
+          // arco passa dali, ele sai da linha do olho (à frente dele; ou junto dele, quando a pedra está colada na mão). Com 4 cm de folga; se
+          // nenhum dos três tem, sem folga
+          const saidas = [dieP.clone()];
+          for (const k of [0.5, 0.05]) {
+            const de = tmpV.clone().sub(eyeL).normalize().multiplyScalar(k).add(eyeL);
+            de.y = Math.min(de.y, eyeL.y) - 0.1;
+            if (!hit(de)) saidas.push(de);
+          }
           let livre: THREE.Vector3 | null = null;
           for (const folga of [0.04, 0])
-            for (const p of livre ? [] : [tmpV, ...trocaPontos(cx.dieRoom, dieP)]) {
-              const dy2 = p.y - dieP.y;
-              const vm = 1.03 * Math.sqrt(ph.g * (dy2 + Math.hypot(p.x - dieP.x, dy2, p.z - dieP.z)));
-              for (const f of chega ? [ph.speed, vm, vm * 1.12, vm * 1.3] : [ph.speed])
-                for (const alto of livre ? [] : [false, true]) {
-                  const q = cx.arcTo(dieP, p, f, ph.g, alto);
-                  if (!livre && q && trocaLivre(cx.dieRoom, dieP, q, ph.g, folga)) livre = q;
-                }
-              if (livre) break;
-            }
+            for (const de of livre ? [] : saidas)
+              if (!livre && (livre = procura(de, folga))) dieP.copy(de);
           v = livre ?? v;
         }
       }

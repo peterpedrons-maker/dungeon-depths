@@ -335,10 +335,10 @@ jogando e os relatórios de erro do aparelho dele.
 
 ## Agora (22/12, depois de a máquina reiniciar e apagar o que não tinha sido enviado)
 
-1. **A mira do capítulo 4:** publicada (v389; `DESIGN.md` §277). Falta a contagem das salas 1, 2, 4, 6, 8 e 14 (`docs/AUTOMIRA_PAINEL.md` §8).
+1. **A mira do capítulo 4:** publicada (v389 e v391; `DESIGN.md` §277), com a contagem de antes e depois das oito salas da Troca (`docs/AUTOMIRA_PAINEL.md` §8). Não medido: as faces 2 e 3, e o celular.
 2. **O tema do Escrivão e os sons do Museu, da obra, do Contador, da trilha e do portão:** aprovados pelo Pedro e publicados (v390; §276). Falta ouvir a cena do giz com o tema.
 3. **O Escrivão novo, com a roupa de tecido:** em feitura; o Pedro vê o vídeo ANTES de publicar.
-4. **A arte das salas 15 a 17:** em feitura; fotos de antes e depois para o Pedro.
+4. **A arte das salas 15 a 17:** pronta e aprovada pelo Pedro nas fotos (22/12); publicar depois da última conferência. Faltam os sons novos delas (bica, gotas, correntes, panos, fonte).
 5. **Os objetos** (`docs/props_salas.md`; quatro grupos de três salas, o Pedro vê cada grupo antes do próximo): os grupos 1 (Na Fila, Atrás das Grades, Os Banhos Secos) e 2 (O Moinho,
    Onde Dormi, O Caracol) a refazer e testar, com os sons raros de `src/scene/sonsCap1.ts`; depois o 3 (Vertigem, Temos Visita, Sem Resposta) e o 4 (Cinzas, Todos Contra Mim, Arco do Triunfo).
 

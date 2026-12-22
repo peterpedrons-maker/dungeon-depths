@@ -284,9 +284,11 @@ O defeito: a mira grudava num alvo e o dado não chegava nele. Três causas, tr�
    s1, s2, s6, s7, s8, s13, s15, s16, s17. Na **s4 (A Nave) o alcance é parte da ideia**: `chega` é uma função e só vale para as casas e as bandejas
    que a zona do jogador já toca (`SALA.zonas`, as mesmas que o verificador confere).
 2. **A mira grudava através de uma pedra que não é superfície** (as peças que trocam de lugar) → o corpo das outras casas também esconde
-   (`painel.ts`, `outros`); na s13, a viga, os tambores e o fardo entraram nas superfícies da mira.
+   (`painel.ts`, `outros`); na s13, a viga, os tambores e o fardo entraram nas superfícies da mira; na s8, o monte do sudeste (a mira grudava na cunha K
+   através dele e a denunciava; pela fresta, do oeste, continua).
 3. **O arco raspava numa quina** → `trocaLivre` (`troca.ts`) simula o voo antes; se bate, vai o arco alto; se nenhum para o meio da casa passa, vai para
-   outro ponto da mesma casa (`trocaPontos`: o pé, o alto, a face do lado do jogador).
+   outro ponto da mesma casa (`trocaPontos`: o pé, o alto, a face do lado do jogador, as laterais). E, se nenhum sai da MÃO (0,3 m à direita e 0,6 m à
+   frente do olho: rente a uma coluna o olho vê a casa e a mão não), o dado sai da linha do olho (`die.ts`, `saidas`). No espaço aberto nada muda.
 
 **A caixa do toque tem de ser maior que a de colisão do corpo.** Na s13 a do fardo era 2 cm menor de lado: o dado batia nele e voltava sem tocar.
 A um braço da pedra, o dado já nasce encostado nela: com a mira grudada, isso conta como toque (`trocaVoo`). E a regra da s13 que não deixa o dado
@@ -297,16 +299,16 @@ três consertos (em desenvolvimento, `globalThis.__miraAntiga = true` volta a el
 
 | Sala | Antes (certos / tiros) | Depois (certos / tiros) | O que sobra |
 |---|---|---|---|
-| s7 O Pátio Partido | 62 / 80 | **77 / 80** | 1 com a mão encostada numa estela; 2 em que o alvo do teste estava atrás de outra estela (a mira foi, certa, para a da frente) |
-| s13 Debaixo do Templo | 18 / 48 | **40 / 44** | F1 rente à quina do muro da passagem; B5 ao pé da viga (a mão a 30 cm dela); 1 quique certo (o jogador embaixo do gancho: é a regra); 1 em que o fardo estava mesmo na frente |
-| s8 Entulho | 66 / 71 | **69 / 71** | 2 a conferir (E5, K) |
-| s6 Por Cima das Casas | 41 / 48 | **44 / 48** | 4 a conferir (hO, e1, k2, k3) |
-| s1 Pedra Solta | 40 / 46 | **44 / 46** | 1 em que outra pedra estava na frente; 1 a conferir (a2, a 1,4 m) |
-| s4 A Nave | 35 / 42 | **40 / 43** | 3 a conferir (LW2, Q1, Q3): obstáculos, nenhum por alcance |
-| s2 A Obra Parada | 25 / 28 | **27 / 28** | 1 em que outra pedra estava na frente |
+| s7 O Pátio Partido | 62 / 80 | **78 / 80** | nenhum defeito: nas 2 o alvo do teste estava atrás de outra estela, e a mira foi, certa, para a da frente |
+| s13 Debaixo do Templo | 18 / 48 | **42 / 44** | nenhum defeito: 1 quique certo (o jogador embaixo do gancho: é a regra); 1 em que o fardo estava mesmo na frente |
+| s8 Entulho | 66 / 71 | **71 / 71** | – |
+| s6 Por Cima das Casas | 41 / 48 | **45 / 48** | nenhum defeito: 2 na tábua vizinha (de lado e de longe, as duas ficam a uns 5 graus); 1 na plaquinha do rótulo, que está na frente e quica |
+| s1 Pedra Solta | 40 / 46 | **44 / 46** | nenhum defeito: 1 em que outra pedra estava na frente; 1 quique certo (o jogador em cima do lugar: é a regra) |
+| s4 A Nave | 35 / 42 | **42 / 43** | Q1 rente a uma quina, a 6,6 m (raro: ali a mira quase nunca gruda) |
+| s2 A Obra Parada | 25 / 28 | **27 / 28** | nenhum defeito: 1 em que outra pedra estava na frente |
 | s14 Verde (sem `chega`: no chão tudo se alcança) | 32 / 40 | **33 / 40** | 7 no lugar vizinho: as casas são rasas no chão, a 1,1 m uma da outra; de 5 a 7 m, a fila de trás fica a uns 3 graus da da frente, menos que o erro da mão. Não é defeito da mira: de mais perto (até uns 4,5 m) acerta |
 
-**Rejogadas do começo ao fim depois destes consertos** (um erro de propósito, a recusa, a solução; 2,5 graus de erro): s15, 12 arremessos, 0 erros;
+**Rejogadas do começo ao fim depois destes consertos** (a solução, com 2,5 graus de erro; na s15 também o erro de propósito e a recusa): s15, 12 arremessos, 0 erros;
 s16, 12, 0 erros; s17, 14 arremessos e toques, 0 erros. Na s17 o raio foi de 6 para 7 m: de frente para a porta, um braseiro fica a 6,1 m e o tiro
 saía sem ajuda.
 

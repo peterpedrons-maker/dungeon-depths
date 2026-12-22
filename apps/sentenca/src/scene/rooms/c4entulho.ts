@@ -225,7 +225,17 @@ export function buildC4Entulho(ctx: Ctx): Room {
       [7.4, -0.9, 1.3, 1.8, 1.2, 8305],
     ] as const)
       monte.add(new THREE.Mesh(rockMass({ x, y: h / 2 - 0.25, z, w, h, d, seed: s, amp: 0.1, round: 0.5, cell: 0.4 }), M.rock));
-    void S;
+    // (a mira pára no monte: a auto-mira grudava na cunha ATRAVÉS dele, onde o dado só bate na pedra, e a denunciava. Três faces só de mira, ao norte, ao
+    // sul e em cima; a do oeste fica aberta, a da fresta por onde se toca a cunha. Vão com ele quando ele escorrega)
+    const [cx, cz, lx, lz] = [(S.x0 + S.x1) / 2, (S.z0 + S.z1) / 2, S.x1 - S.x0, S.z1 - S.z0];
+    for (const [x, y, z, w, h, d] of [[cx, 1.15, S.z0, lx, 2.3, 0.04], [cx, 1.15, S.z1, lx, 2.3, 0.04], [cx, 2.3, cz, lx, 0.04, lz]] as const) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d));
+      m.position.set(x, y, z);
+      m.visible = false;
+      m.userData.aimOnly = m.userData.noCollide = m.userData.noPlan = true;
+      monte.add(m);
+      kit.surfaces.push(m);
+    }
   }
   kit.group.add(monte);
   const monteBox: Box = { min: V(MONTE_SE.x0, 0, MONTE_SE.z0), max: V(MONTE_SE.x1, 2.3, MONTE_SE.z1) };

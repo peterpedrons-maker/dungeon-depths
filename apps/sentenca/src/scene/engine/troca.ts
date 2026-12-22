@@ -359,6 +359,8 @@ export function trocaPontos(ri: number, p0: THREE.Vector3): THREE.Vector3[] {
   const out: THREE.Vector3[] = [];
   for (const [x, z] of [[(x0 + x1) / 2, (z0 + z1) / 2], [Math.max(x0, Math.min(x1, p0.x)), Math.max(z0, Math.min(z1, p0.z))]])
     for (const k of [0.25, 0.8, 0.5, 0.05, 0.95]) out.push(new THREE.Vector3(x, y0 + (y1 - y0) * k, z));
+  // (as laterais: rente a um poste ou a uma corda, passa-se pelo outro lado)
+  for (const x of [x0 + 0.05, x1 - 0.05]) for (const z of [z0 + 0.05, z1 - 0.05]) out.push(new THREE.Vector3(x, (y0 + y1) / 2, z));
   return out;
 }
 
