@@ -2694,7 +2694,7 @@ export class Sfx {
     const q = this.qTrilha;
     if (!q) return;
     const on = this.mode !== 2 && !this.amb.paused && now - this.trilhaEm < 0.25 && now - this.oleoEm > 2.4;
-    q.set(on ? 0.42 * this.trilhaV : 0, now, on ? 0.12 : 0.22, 1.35);
+    q.set(on ? 0.8 * this.trilhaV : 0, now, on ? 0.12 : 0.22, 1.35);
     if (q.playing) q.pan?.pan.setTargetAtTime(Math.max(-1, Math.min(1, this.trilhaPan)) * 0.6, now, 0.12);
   }
   private gotaK = 0; // (o rodízio das gotas do furo)

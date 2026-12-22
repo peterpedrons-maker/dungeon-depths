@@ -1,5 +1,5 @@
 diff --git a/apps/sentenca/src/scene/audio.ts b/apps/sentenca/src/scene/audio.ts
-index d1e9907..f4210c3 100644
+index d1e9907..d0dcea2 100644
 --- a/apps/sentenca/src/scene/audio.ts
 +++ b/apps/sentenca/src/scene/audio.ts
 @@ -4,11 +4,12 @@
@@ -160,7 +160,7 @@ index d1e9907..f4210c3 100644
 +    const q = this.qTrilha;
 +    if (!q) return;
 +    const on = this.mode !== 2 && !this.amb.paused && now - this.trilhaEm < 0.25 && now - this.oleoEm > 2.4;
-+    q.set(on ? 0.42 * this.trilhaV : 0, now, on ? 0.12 : 0.22, 1.35);
++    q.set(on ? 0.8 * this.trilhaV : 0, now, on ? 0.12 : 0.22, 1.35);
 +    if (q.playing) q.pan?.pan.setTargetAtTime(Math.max(-1, Math.min(1, this.trilhaPan)) * 0.6, now, 0.12);
 +  }
    private gotaK = 0; // (o rodízio das gotas do furo)

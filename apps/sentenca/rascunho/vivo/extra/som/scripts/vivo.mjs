@@ -64,7 +64,9 @@ semnome: async () => { const i = (await ev(() => window.__mdd.state())).room; aw
     let n0 = 0; fora: for (let a = 0; a < 9; a++) for (let b = a + 1; b < 9; b++) { n0 = await ev(() => window.__mdd.audio().logN); const r = await ev(([a, b]) => { const x = window.__mdd.trocaToque(a); if (x !== 'marca') return [x]; const y = window.__mdd.trocaToque(b); if (y !== 'troca') window.__mdd.trocaRecolher(); return [x, y]; }, [ids[a], ids[b]]); if (r[1] === 'troca') { console.log('trocou', a, b); break fora; } } await w(4500);
     console.log('log', JSON.stringify(await ev((n) => { const a = window.__mdd.audio(); return [a.logN - n, a.log.slice(-Math.min(40, a.logN - n))]; }, n0)), JSON.stringify((await ev(() => window.__museu())).em));
   },
-  abertura: async () => { await segue('abertura', 150); },
+abertura: async () => { await w(2500); const it = (await ev(() => window.__mdd.interactables())); const p = it[0]?.p ?? [0, 1, -8.8]; const i = 0; await poe(i, p[0], 0, p[2] + 1.3, 0); await w(500);
+    for (let k = 0; k < 3; k++) { await ev(() => window.__mdd.interact()); await w(1200); }
+    let c = 0; await segue('abertura', 75, async (t) => { if (t > c * 3) { c++; const d = await ev(() => { const m = window.__mdd; return JSON.stringify([m.state().dieState, m.inv()]); }); if (c % 5 === 0) console.log('  ', t.toFixed(0), d); await page.keyboard.press('Enter'); } }); },
   nada: async () => { for (const s of ['Levadiças', 'Encharcada', 'Todos Contra']) { const i = ix(s); if (i < 0) { console.log('sem', s); continue; } await ev((i) => window.__mdd.goto(i), i); await segue(s, 5); } },
 };
 if (rec) await ev(() => window.__grava());

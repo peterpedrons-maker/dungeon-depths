@@ -1,8 +1,61 @@
 diff --git a/apps/sentenca/src/scene/rooms/semnomeCena.ts b/apps/sentenca/src/scene/rooms/semnomeCena.ts
-index 470acf7..d1d5620 100644
+index 470acf7..61094e7 100644
 --- a/apps/sentenca/src/scene/rooms/semnomeCena.ts
 +++ b/apps/sentenca/src/scene/rooms/semnomeCena.ts
-@@ -407,6 +407,8 @@ export function cenaEscrivao(kit: Kit, ctx: Ctx, C: CenaLugar, marcas: THREE.Mes
+@@ -23,6 +23,7 @@ export interface CenaLugar {
+ type Fase = 'limpa' | 'vira' | 'senta' | 'espera' | 'pede' | 'passa' | 'gira' | 'dedo' | 'antes' | 'pousa' | 'depois' | 'baixa' | 'fala' | 'levanta' | 'vai' | 'fim';
+ const ESC = 0.92;
+ const FRENTE = 7.66; // de pé diante do degrau (x)
++const DEGRAU = 8.0; // a beira da frente do degrau em que ele senta (x): o pano da roupa cai nela
+ const LESTE = Math.PI / 2;
+ const OESTE = -Math.PI / 2;
+ 
+@@ -218,6 +219,7 @@ export function cenaEscrivao(kit: Kit, ctx: Ctx, C: CenaLugar, marcas: THREE.Mes
+     pose.sit = 0;
+     pose.hold = pose.rest = pose.open = pose.grip = 0;
+     pose.lean = 0;
++    pose.palma = 0;
+     pose.headYaw = pose.headPitch = 0;
+     // as mãos sentado: uma em cada joelho
+     HA.set(-0.17, 1.12, 0.4);
+@@ -302,10 +304,12 @@ export function cenaEscrivao(kit: Kit, ctx: Ctx, C: CenaLugar, marcas: THREE.Mes
+       const a = Math.max(-0.9, Math.min(0.7, Math.atan2(q.x, q.z)));
+       HA.set(-0.2 + 0.5 * Math.sin(a), 1.22, 0.14 + 0.56 * Math.cos(a)); // (abaixo dos olhos: vê-se a palma por cima)
+       pose.open = f === 'pede' ? 0.25 : 0;
++      pose.palma = 1;
+     } else if (f === 'gira' || f === 'dedo' || f === 'antes') {
+       sentado();
+       // o dado perto do rosto: as quatro faces com glifo, e para numa lisa; a ponta do dedo nela
+       HA.set(-0.14, 1.24, 0.5);
++      pose.palma = 1;
+       pose.headYaw = -0.12;
+       pose.headPitch = 0.42;
+       if (f === 'gira') {
+@@ -325,6 +329,7 @@ export function cenaEscrivao(kit: Kit, ctx: Ctx, C: CenaLugar, marcas: THREE.Mes
+       sentado();
+       const c = local(PEGA);
+       HA.set(c.x, c.y + 0.16, c.z - 0.02);
++      pose.palma = 0.9;
+       pose.headYaw = -0.6;
+       pose.headPitch = 0.4;
+       rH = 3;
+@@ -345,6 +350,7 @@ export function cenaEscrivao(kit: Kit, ctx: Ctx, C: CenaLugar, marcas: THREE.Mes
+     } else if (f === 'depois') {
+       sentado();
+       HA.set(-0.42, 1.42, 0.55); // (aponta o caminho à frente: a porta do outro lado da sala)
++      pose.palma = 0.7;
+       if (t < 2.4) pose.headYaw = -0.45;
+     } else if (f === 'baixa') {
+       sentado();
+@@ -352,6 +358,7 @@ export function cenaEscrivao(kit: Kit, ctx: Ctx, C: CenaLugar, marcas: THREE.Mes
+       if (t < 1.0) {
+         HA.set(-0.2, 1.22, 0.66);
+         pose.open = 0.25;
++        pose.palma = 1;
+       } else {
+         pose.grip = 1;
+         rH = 2.4;
+@@ -407,10 +414,13 @@ export function cenaEscrivao(kit: Kit, ctx: Ctx, C: CenaLugar, marcas: THREE.Mes
        }
      } else pisa = 0.6;
  
@@ -11,3 +64,8 @@ index 470acf7..d1d5620 100644
      H.lerp(HA, 1 - Math.exp(-dt * rH));
      L.lerp(LA, 1 - Math.exp(-dt * 3.5));
      pose.holdAt = [H.x, H.y, H.z];
+     pose.restAt = [L.x, L.y, L.z];
++    pose.banco = [C.senta.y, s.x - DEGRAU];
+     scribe.group.position.set(s.x, s.y, s.z);
+     scribe.group.rotation.y = s.yaw;
+     if (s.alpha > 0) scribe.animate(dt, time, pose);
