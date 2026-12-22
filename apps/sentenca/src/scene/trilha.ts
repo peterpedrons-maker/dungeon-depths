@@ -166,6 +166,12 @@ export interface TrilhaOpts {
   chama?: number; // a altura das chamas (m)
   luz?: number; // a força da luz da frente
   passo?: number; // de quanto em quanto nasce uma chama (m)
+  // (§274) SÓ O FOGO, numa peça que já tem o sulco dela (as canaletas de parede do Fio Pesado, a calha de madeira da Ponte, as gangorras): sem
+  // fundo, sem lábios e sem luz própria (a da peça continua). `pai`: a peça que se mexe (os pontos são no espaço dela; as chamas nascem onde ela
+  // está agora). `normais`: para onde olha cada trecho (padrão: para cima)
+  soFogo?: boolean;
+  pai?: THREE.Object3D;
+  normais?: THREE.Vector3[];
 }
 let donos = 0;
 // `pts`: o caminho na sala, [x, y, z] (y = a altura do fundo do sulco; o fogo corre do primeiro ponto para o último)
@@ -195,7 +201,7 @@ export function makeTrilha(kit: Kit, pts: [number, number, number][], o: TrilhaO
     const len = dir.length();
     if (len < 1e-3) continue;
     dir.normalize();
-    const lado = V().crossVectors(dir, V(0, 1, 0));
+    const lado = V().crossVectors(dir, o.normais?.[i - 1] ?? V(0, 1, 0));
     if (lado.lengthSq() < 1e-6) lado.set(1, 0, 0);
     lado.normalize();
     const up = V().crossVectors(lado, dir).normalize();
@@ -210,7 +216,7 @@ export function makeTrilha(kit: Kit, pts: [number, number, number][], o: TrilhaO
   });
   const labioMat = kit.slab;
   const basis = new THREE.Matrix4();
-  segs.forEach((sg, i) => {
+  if (!o.soFogo) segs.forEach((sg, i) => {
     basis.makeBasis(sg.dir, sg.up, sg.lado);
     const ext = i < segs.length - 1 ? W / 2 : 0; // a emenda das curvas
     const ext0 = i > 0 ? W / 2 : 0;
@@ -273,7 +279,7 @@ export function makeTrilha(kit: Kit, pts: [number, number, number][], o: TrilhaO
       }
       if (j < n) {
         const a = base + j * 2;
-        idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
+        idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); // (de frente para `up`: antes ele olhava para dentro da pedra e não aparecia, §274)
       }
     }
   });
@@ -289,7 +295,7 @@ export function makeTrilha(kit: Kit, pts: [number, number, number][], o: TrilhaO
   Object.assign(burn.userData, { noCollide: true, noPlan: true, noShadow: true });
   burn.visible = false;
   burn.frustumCulled = false;
-  kit.group.add(burn);
+  (o.pai ?? kit.group).add(burn);
 
   // as chamas: um ponto a cada `passo` m; a luz da frente
   const passo = o.passo ?? 0.22;
@@ -302,7 +308,9 @@ export function makeTrilha(kit: Kit, pts: [number, number, number][], o: TrilhaO
     p.addScaledVector(sg.lado, (Math.random() - 0.5) * fogoW * 0.5);
     slots.push({ s, p, foi: false });
   }
-  const lamp = kit.light(pts[0][0], pts[0][1] + 0.5, pts[0][2], 0xff7a2e, 0);
+  const lamp = o.soFogo ? null : kit.light(pts[0][0], pts[0][1] + 0.5, pts[0][2], 0xff7a2e, 0);
+  // (a peça que se mexe: do espaço dela para o da sala)
+  const naSala = (p: THREE.Vector3) => (o.pai ? kit.group.worldToLocal(o.pai.localToWorld(p.clone())) : p);
   function pontoEm(d: number) {
     for (const sg of segs) if (d <= sg.at + sg.len || sg === segs[segs.length - 1]) return sg.a.clone().addScaledVector(sg.dir, Math.min(sg.len, d - sg.at)).addScaledVector(sg.up, 0.02);
     return V(...pts[0]);
@@ -328,9 +336,10 @@ export function makeTrilha(kit: Kit, pts: [number, number, number][], o: TrilhaO
       r *= p;
       g *= p;
     }
-    out[o4] = r;
-    out[o4 + 1] = g;
-    out[o4 + 2] = b;
+    // (as cores acima são as da tela; o vértice é em luz linear: sem isto a brasa vermelha saía bege)
+    out[o4] = r ** 2.2;
+    out[o4 + 1] = g ** 2.2;
+    out[o4 + 2] = b ** 2.2;
     out[o4 + 3] = al;
   };
   let d0 = 0; // até onde a frente já foi
@@ -352,22 +361,23 @@ export function makeTrilha(kit: Kit, pts: [number, number, number][], o: TrilhaO
   };
   kit.fxUpd.push(() => {
     if (ativo) pinta();
-    if (frente >= 0) {
+    if (lamp && frente >= 0) {
       const p = pontoEm(frente);
       lamp.pos.set(p.x, p.y + 0.5, p.z);
     }
   });
-  return {
+  const trilha: Trilha = {
     length: total,
     set(k, queimado) {
       const d = Math.max(0, Math.min(1, k)) * total;
       if (k <= 0.0001) {
+        if (!ativo && d0 === 0) return; // (já está apagado)
         // a Casa repôs: tudo apagado
         d0 = 0;
         ativo = false;
         frente = -1;
         burn.visible = false;
-        lamp.intensity = 0;
+        if (lamp) lamp.intensity = 0;
         for (const v of vs) v.t = NaN;
         for (const s of slots) s.foi = false;
         cp.mata(dono);
@@ -384,21 +394,24 @@ export function makeTrilha(kit: Kit, pts: [number, number, number][], o: TrilhaO
         if (s.foi || s.s > d) continue;
         s.foi = true;
         const h = altura * (0.65 + Math.random() * 0.75);
-        cp.poe({ dono, x: s.p.x, y: s.p.y, z: s.p.z, nasce: t, vida: 0.7 + Math.random() * 0.9, h, flip: Math.random() < 0.5 ? -1 : 1, faisca: false, vx: 0, vz: 0 });
+        const q = naSala(s.p);
+        cp.poe({ dono, x: q.x, y: q.y, z: q.z, nasce: t, vida: 0.7 + Math.random() * 0.9, h, flip: Math.random() < 0.5 ? -1 : 1, faisca: false, vx: 0, vz: 0 });
         if (Math.random() < 0.7)
-          cp.poe({ dono, x: s.p.x, y: s.p.y + h * 0.5, z: s.p.z, nasce: t + Math.random() * 0.2, vida: 0.5 + Math.random() * 0.5, h: 0.045, flip: Math.random() * 6, faisca: true, vx: (Math.random() - 0.5) * 0.3, vz: (Math.random() - 0.5) * 0.3 });
+          cp.poe({ dono, x: q.x, y: q.y + h * 0.5, z: q.z, nasce: t + Math.random() * 0.2, vida: 0.5 + Math.random() * 0.5, h: 0.045, flip: Math.random() * 6, faisca: true, vx: (Math.random() - 0.5) * 0.3, vz: (Math.random() - 0.5) * 0.3 });
       }
       d0 = d;
       ativo = true;
       burn.visible = true;
       const corre = k < 1 && !queimado;
       frente = corre ? d : -1;
-      lamp.intensity = corre ? (o.luz ?? 16) : 0;
-      if (corre) {
+      if (lamp) lamp.intensity = corre ? (o.luz ?? 16) : 0;
+      if (lamp && corre) {
         const p = pontoEm(d);
         lamp.pos.set(p.x, p.y + 0.5, p.z);
       }
       pinta();
     },
   };
+  if (import.meta.env.DEV) ((globalThis as unknown as { __trilhas?: Trilha[] }).__trilhas ??= []).push(trilha); // (testes: ver o fogo sem resolver a sala)
+  return trilha;
 }

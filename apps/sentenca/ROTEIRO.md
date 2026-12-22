@@ -87,8 +87,8 @@ auto-mira das casas, o ✕, a troca à vista, `ctx.troca`, `__mdd.troca()`. Os s
 - **P:** o cartão «QUATRO · O Nome» na descida e a viagem: feitos (§239).
 - **s1:** nada a cumprir além da chegada (sem gema, furo, folha, eco, pergunta; Escrivão força 0): cumprido.
 - **corredor s1 → s2:** a **q19 (MENTIRA)**: feita (1 de 3 perguntas do capítulo).
-- **s2:** o **eco da obra parada (C4.1)**: no jogo como cenário (o muro baixo e o gesto de assentar; 1º eco do capítulo); **o pensamento «Ainda está
-  construindo.» escrito (`ECO_OBRA_PENSA`); a conversa pelo giz: FALTA o gancho do motor**; sem gema, furo, folha, pergunta; Escrivão força 0: cumprido.
+- **s2:** o **eco da obra parada (C4.1)**: no jogo como cenário (o muro baixo e o gesto de assentar; 1º eco do capítulo); **a conversa pelo giz e o pensamento «Ainda está
+  construindo.»: feitos (22/12)**; sem gema, furo, folha, pergunta; Escrivão força 0: cumprido.
 - **s3:** nada na sala (sem gema, furo, folha, eco nem Escrivão; força 0): cumprido. **Corredor s3 → s4:** a **q20 (EM VEZ DE)**: feita, com as
   opções provisórias (2 de 3 perguntas do capítulo).
 - **s4:** nada (a planta não põe nada nela; é o lugar de parar e olhar da 1ª metade): cumprido.
@@ -127,9 +127,8 @@ auto-mira das casas, o ✕, a troca à vista, `ctx.troca`, `__mdd.troca()`. Os s
 - **O capítulo, até aqui:** gemas 4 de 4 (s7, s10, s14 e a do Museu dos Nomes, na volta: `docs/cap4/puzzles.md` §18); furos 6 de 6; folhas 6 de 6 (e a p22, no Museu); segredos de volta: o D3 da
   s8, o Museu e a p22 (pelo elevador da cidade, com um eco a mais na Biblioteca; 22/12); perguntas 4 (com a de NOME); respiros 3 de 3; Escrivão 1 de 1; achados de palavra 5; momentos de história 5 (s5, s9, s10, s12, s17);
   pensamentos até 11 (decidido em 22/12, §270).
-- **Feito (22/12):** o Contador conta os moradores no muro da praça, com o pensamento do peito, e os ecos somem no meio do gesto (`rooms/c4conta.ts`; `docs/cap4/arte.md`).
-- **Falta no fim do capítulo:** a história 1 do Contador (o sino chama; em desenho a giz: «fica para depois», Pedro); o Pedro ouvir os sons do capítulo (§272, `docs/cap4/som.md`); a conversa a giz com o eco da
-  s2; os caminhos de fogo da ponte, das gangorras e do Fio Pesado no desenho novo; o mapa com as seis faces.
+- **Feito (22/12):** o Contador conta os moradores no muro da praça, com o pensamento do peito, e os ecos somem no meio do gesto (`rooms/c4conta.ts`; `docs/cap4/arte.md`); os caminhos de fogo de todas as salas (§274); o mapa com as duas metades e as seis faces (§275); a conversa a giz com o eco da s2.
+- **Falta no fim do capítulo:** a história 1 do Contador (o sino chama; em desenho a giz: «fica para depois», Pedro); o Pedro ouvir os sons do capítulo (§272, `docs/cap4/som.md`).
 
 ## Próximos passos (em ordem)
 

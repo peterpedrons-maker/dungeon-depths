@@ -13,7 +13,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { lambert, type Kit } from './kit';
-import { burntTexture, type GridEdge } from './firegrid';
+import type { GridEdge } from './firegrid';
+import { makeTrilha } from './trilha';
 import { smokePoints } from './fx';
 import type { Batch, PesoMats } from './peso';
 import type { Ctx, Rect } from './types';
@@ -326,15 +327,8 @@ export function makeGangorra(kit: Kit, ctx: Ctx, M: PesoMats, o: GangorraOpts): 
   oilM.add(ember);
   // a queima: o sulco escurece da ponta alta para a baixa, com a frente de fogo e a luz andando (como `makeFloorChannel`); por cima do óleo e
   // na altura das bordas (do chão, um sulco no fundo da calha não se via)
-  const bt = burntTexture().clone();
-  bt.needsUpdate = true;
-  bt.repeat.set((L - 0.08) / 0.32, 1);
-  const burnMat = new THREE.MeshBasicMaterial({ map: bt, fog: false, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -8 });
-  const burnGeo = new THREE.PlaneGeometry(1, W - 0.2).rotateX(-Math.PI / 2);
-  burnGeo.translate(0.5, 0, 0);
-  const burn = new THREE.Mesh(burnGeo, burnMat);
-  burn.visible = false;
-  GB.add(burn);
+  // (§274) o óleo aceso, as chamas e as faíscas: o mesmo fogo das outras canaletas (`trilha.ts`), preso à calha; um caminho por sentido
+  const fogos = [1, -1].map((sgn) => makeTrilha(kit, [[-sgn * (H - 0.04), BEAM_H + 0.056, 0], [sgn * (H - 0.04), BEAM_H + 0.056, 0]], { largura: W - 0.06, soFogo: true, pai: GB }));
   const front = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.frames[0], fog: false, alphaTest: 0.5, depthWrite: false }));
   front.scale.set(0.42, 0.36, 1);
   front.center.set(0.5, 0);
@@ -396,12 +390,9 @@ export function makeGangorra(kit: Kit, ctx: Ctx, M: PesoMats, o: GangorraOpts): 
       if (k > 0.001 && !runSide) runSide = sideOf(edge.b);
       const sgn = runSide || 1;
       const len = (L - 0.08) * Math.max(0.0001, k);
-      burn.visible = k > 0.001;
-      burn.scale.set(len, 1, 1);
       // (da ponta alta para a baixa: a ponta alta é -sgn·H)
-      burn.position.set(-sgn * (H - 0.04), BEAM_H + 0.054, 0);
-      burn.rotation.y = sgn > 0 ? 0 : Math.PI;
-      burnMat.color.setScalar(burnt ? 0.7 : 1);
+      fogos[sgn > 0 ? 0 : 1].set(k, burnt);
+      fogos[sgn > 0 ? 1 : 0].set(0, false);
       front.visible = k > 0.001 && k < 1;
       const s = -sgn * (H - 0.04) + sgn * len;
       worldAt(s, topAt(s) + 0.02, front.position);

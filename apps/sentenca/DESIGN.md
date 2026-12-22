@@ -13712,3 +13712,26 @@ Testando o fim da s17 no navegador: com o altar aberto, o dado cobrou uma pergun
 calmo. Agora uma sala pode dizer `semPergunta()` (types.ts): nas três salas de altar (Balança Grande, Todos Contra Mim, Sem Fôlego), da sala resolvida até a face nova falar, o dado não
 pergunta nada; a pergunta devida vem depois, no próximo momento calmo (`engine/quiz.ts`). E ela também espera o cartão do capítulo sumir da tela (`cardLeft`): no fecho do 4, que não tem
 passagem, o jogador está livre com o cartão ainda aceso.
+
+## 274. Os caminhos de fogo, de novo: o óleo aceso estava virado para baixo (22/12)
+
+Passando o desenho do §256 para as três peças que tinham ficado de fora, apareceu o defeito: a tira do óleo queimando olhava para dentro da pedra e **nunca foi vista em sala nenhuma**; só as
+chamas apareciam. E as cores dela, escritas como as da tela, saíam lavadas (bege) porque a cor do vértice é em luz linear. As duas coisas estão certas agora em todas as salas de fogo: a frente
+branca-amarela, o laranja, e a brasa vermelha que fica no sulco.
+- **As três que faltavam** usam o mesmo fogo (`makeTrilha` com `soFogo`: sem fundo, sem lábios e sem luz própria): as canaletas de parede do Fio Pesado (`normais`: a tira olha para a sala),
+  a calha de madeira da Ponte e as gangorras (`pai`: a tira anda com a peça, as chamas nascem onde ela está). A frente, o halo e a luz de cada uma ficaram: são o relógio do puzzle.
+- Nada mudou de regra, tempo nem colisão.
+
+## 275. O mapa do caderno mostra o mundo inteiro (22/12)
+
+Com o mundo em duas metades (§234), o mapa só tinha a metade montada: descendo ao capítulo 4, as salas de cima e as cinco primeiras faces sumiam do caderno, e o tamanho do mapa mudava (os riscos
+do jogador saíam do lugar). Agora:
+- **`src/scene/mapa_metades.json`** guarda a caixa, a forma, os andares e os furos de cada sala e o caminho de cada corredor das duas metades, em metros do mundo. O mapa junta a metade montada
+  com a outra, do arquivo: o mesmo tamanho dos dois lados. **`node tools/bake_mapa.mjs`** regrava (sala nova, de lugar ou de tamanho); `--confere` falha se estiver velho ou se os furos não forem 21.
+- **Duas abas novas**, S3 (o templo, até 80 m) e S4 (a cidade): na S2, o capítulo 4 cobria o 3. Os índices velhos não mudaram.
+- **Os furos são desenhados por último**: no mesmo andar, uma sala que passava por cima tapava o furo da outra.
+- O prato do plinto do Museu, guardado a 10 km sem a Troca, esticava a planta da Biblioteca (só com o capítulo 4): `footprint` ignora o que está fora do mundo.
+- **Os riscos e carimbos do jogador andam com o mapa:** o caderno guarda em que tamanho do mapa eles estão (`DiaryState.mapaEm`), e quando o mundo cresce cada ponto vai para o mesmo lugar do
+  mundo (`story/diary.ts`). Um caderno de antes disso conta como o dos três primeiros capítulos.
+  (O capítulo 4 cabe no mesmo retângulo dos três primeiros: hoje a escala não muda. Serve para os próximos.)
+- **Conferido:** na aba de cima, os 21 pontos desenham as seis faces.

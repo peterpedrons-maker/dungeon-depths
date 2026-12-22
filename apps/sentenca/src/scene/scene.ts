@@ -77,7 +77,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     get activeRooms() { return activeRooms; }, get aimPoint() { return aimPoint; }, get altar() { return altar; },
     get altarTick() { return altarTick; }, get empresta() { return empresta; }, get emprestimo() { return emprestimo; }, get emprestimoTick() { return emprestimoTick; }, get ambient() { return ambient; }, get ambientSound() { return ambientSound; },
     get animFrom() { return animFrom; }, get animT() { return animT; }, set animT(v) { animT = v; }, get animTo() { return animTo; },
-    get realWorld() { return realWorld; }, get montaSala() { return montaSala; }, get desmontaSala() { return desmontaSala; }, get ligaTudo() { return ligaTudo; }, get ehFantasma() { return ehFantasma; },
+    get realWorld() { return realWorld; }, get mapaCru() { return mapaCru; }, get montaSala() { return montaSala; }, get desmontaSala() { return desmontaSala; }, get ligaTudo() { return ligaTudo; }, get ehFantasma() { return ehFantasma; },
     get chaoViagem() { return viagem.chao; }, get viagemTick() { return viagem.tick; }, get viagemParte() { return viagem.parte; }, get viagemCabine() { return viagem.parteDaCabine; }, get showCard() { return showCard; }, get cardLeft() { return cardLeft; }, get viagemEstado() { return viagem.estado; }, get viagemFechada() { return viagem.fechada; }, get luzesViagem() { return viagem.luzes; },
     get memNaChegada() { return memNaChegada; }, get filaDaPlaca() { return filaDaPlaca; }, get trocaAgora() { return metades.agora; }, get trocando() { return metades.trocando; }, get trocaPasso() { return metades.passo; }, get viajarTeste() { return viajarTeste; }, get foraDaMetade() { return foraDaMetade; },
     get announced() { return announced; }, get applyActive() { return applyActive; }, get applyFace() { return applyFace; },
@@ -667,7 +667,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
 
   // ── O MUNDO (engine/world.ts) ──
   const {
-    bounds, dripUpd, connectors, portals, connectorAt, buildWorld, realWorld, exitOf, entryOf, inExitCorridor, roomAt, activeRooms, updateWorld,
+    mapaCru, bounds, dripUpd, connectors, portals, connectorAt, buildWorld, realWorld, exitOf, entryOf, inExitCorridor, roomAt, activeRooms, updateWorld,
     culledRooms, setCulled, applyActive, nearSurfaces, montaSala, desmontaSala, ligaTudo, ehFantasma,
   } = createWorld(cx);
   // ── AS DUAS METADES DO MUNDO: a troca em passos (engine/metades.ts; DESIGN.md §234) ──

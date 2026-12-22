@@ -84,7 +84,8 @@ Decisão do Pedro (16/12): para o jogo não pesar mais a cada capítulo, o mundo
    solta e a da frente é montada aos poucos (primeiro as salas perto da chegada), com a imagem lisa; se o aparelho for lento, o elevador
    para no meio (tranco, correntes, máquina) e segue quando estiver pronto. O cartão do capítulo pode vir durante a descida.
 3. **O motor** (antes de a 1ª sala do capítulo 4 entrar no jogo): montar uma metade só; guardar por NOME de sala o que foi resolvido na
-   outra; o mapa do caderno mostra as duas metades sem elas estarem montadas. Dentro de cada metade, as salas longe continuam dormindo no
+   outra; o mapa do caderno mostra as duas metades sem elas estarem montadas (`src/scene/mapa_metades.json`:
+   rode `node tools/bake_mapa.mjs` quando entrar sala nova ou uma mudar de lugar ou de tamanho; `DESIGN.md` §275). Dentro de cada metade, as salas longe continuam dormindo no
    celular (`DESIGN.md` §227).
 
 ## Decisões de detalhe (sentenca)

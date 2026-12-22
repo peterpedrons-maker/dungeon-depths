@@ -30,6 +30,21 @@ export const MAX_STROKES = 220;
 export const MAX_STROKE_POINTS = 5000;
 export const MAX_STAMPS = 120;
 
+// O TAMANHO DO MAPA (§275): o canto e a escala do mundo na página. Um ponto do mundo (u = -z, v = x) cai em (ox + (u - u0)·s, oy + (v - v0)·s)
+export interface MapaEm {
+  u0: number;
+  v0: number;
+  s: number;
+  ox: number;
+  oy: number;
+}
+export const mesmoMapa = (a: MapaEm, b: MapaEm) => Math.abs(a.u0 - b.u0) < 0.05 && Math.abs(a.v0 - b.v0) < 0.05 && Math.abs(a.s / b.s - 1) < 0.001 && a.ox === b.ox && a.oy === b.oy;
+// um ponto da página no mapa `de`, levado para o mapa `para` (o mesmo lugar do mundo)
+export const levaPonto = (x: number, y: number, de: MapaEm, para: MapaEm): [number, number] => [
+  para.ox + ((x - de.ox) / de.s + de.u0 - para.u0) * para.s,
+  para.oy + ((y - de.oy) / de.s + de.v0 - para.v0) * para.s,
+];
+
 export interface DiaryState {
   seen: Record<string, Seen>; // símbolos avistados
   order: string[]; // na ordem em que foram avistados
@@ -45,6 +60,7 @@ export interface DiaryState {
   autos?: string[]; // salas cujo TÍTULO DOS AUTOS (story/autos.ts) o jogador já leu: o mapa mostra o glifo pequeno dentro da sala
   strokes: Stroke[]; // o que o jogador escreveu à mão no mapa
   stamps: Stamp[]; // símbolos já avistados que o jogador carimbou no mapa
+  mapaEm?: MapaEm; // (§275) em que tamanho do mapa os riscos e os carimbos estão (o mapa muda de escala quando o mundo cresce)
   here: string; // sala atual
   unread: number; // símbolos novos desde a última vez que abriu
   last: { id: string; n: number } | null; // o último símbolo avistado (para o aviso na tela)
@@ -83,7 +99,34 @@ diaryStore.subscribe(() => {
   }
 });
 
+// OS RISCOS ANDAM COM O MAPA (§275): quando o mundo cresce, o mapa muda de escala, e o que o jogador riscou e carimbou vai junto. `antes`: o tamanho
+// de um caderno que ainda não guardava o dele (os três primeiros capítulos)
+let mapaAgora: MapaEm | null = null;
+let mapaAntes: MapaEm | null = null;
+const ajustaMapa = () => {
+  const s = diaryStore.get();
+  if (!mapaAgora || (s.mapaEm && mesmoMapa(s.mapaEm, mapaAgora))) return;
+  const para = mapaAgora;
+  const de = s.mapaEm ?? mapaAntes ?? para;
+  const r2 = (v: number) => Math.round(v * 100) / 100;
+  const leva = (x: number, y: number) => levaPonto(x, y, de, para).map(r2) as [number, number];
+  diaryStore.set((d) => ({
+    ...d,
+    mapaEm: para,
+    // (os riscos são em meios-pixels: o dobro da página)
+    strokes: de === para ? d.strokes : d.strokes.map((st) => ({ ...st, p: st.p.flatMap((_, i) => (i % 2 ? [] : leva(st.p[i] / 2, st.p[i + 1] / 2).map((v) => r2(v * 2)))) })),
+    stamps: de === para ? d.stamps : d.stamps.map((st) => ({ ...st, ...(([x, y]) => ({ x, y }))(leva(st.x, st.y)) })),
+  }));
+};
+diaryStore.subscribe(ajustaMapa);
+
 export const diary = {
+  // o mapa do mundo de agora (engine/world.ts, a cada vez que ele é montado)
+  mapaDoMundo(em: MapaEm, antes: MapaEm | null) {
+    mapaAgora = em;
+    mapaAntes = antes;
+    ajustaMapa();
+  },
   markSeen(id: string, room?: string) {
     if (!LEX[id] || diaryStore.get().seen[id]) return;
     diaryStore.set((s) => ({

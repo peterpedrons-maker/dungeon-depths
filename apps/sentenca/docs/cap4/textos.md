@@ -36,7 +36,7 @@ do corpo, uma piada contra o medo), nunca o que a sala pede nem a peça da virad
   Cinco símbolos. Termina na marca (porta depois da sala 8).
 - **O sentido do enigmista não muda.** O CONFIRMADO ainda faz o papel dele: as palavras quicam na Troca (a 1ª vez que o jogador vê isso).
 
-## 3. A conversa pelo giz com o eco da obra (C4.1) · texto pronto, falta o gancho do motor
+## 3. A conversa pelo giz com o eco da obra (C4.1) · no jogo (22/12)
 
 **O pensamento** (`ECO_OBRA_PENSA` em `src/scene/rooms/c4obraparada.ts`):
 

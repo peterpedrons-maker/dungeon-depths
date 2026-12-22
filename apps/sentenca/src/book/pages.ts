@@ -12,7 +12,7 @@ import { chapter } from '../story/chapters';
 // o que o caderno escreve por conta própria (títulos, índice) e a letra DELA nas páginas vazias, nos três idiomas (src/i18n.ts). As páginas são
 // estreitas (16 letras por linha): as traduções foram medidas para caber
 // os andares do mapa: térreo (T) e subsolo (S); em inglês G(round) e B(asement), em espanhol B(aja) e S(ótano)
-const FLOORS: Record<string, ReturnType<typeof T>> = { T: T('T', 'G', 'B'), S: T('S', 'B', 'S'), F: T('S2', 'B2', 'S2'), '2': T('2', '2', '2') };
+const FLOORS: Record<string, ReturnType<typeof T>> = { T: T('T', 'G', 'B'), S: T('S', 'B', 'S'), F: T('S2', 'B2', 'S2'), G: T('S3', 'B3', 'S3'), H: T('S4', 'B4', 'S4'), '2': T('2', '2', '2') };
 const floorLabel = (k: string) => (FLOORS[k] ? tx(FLOORS[k]) : k);
 
 const P = {
@@ -1585,6 +1585,8 @@ function buildMap(view: View, d: DiaryState, lay: Layout): { cvs: HTMLCanvasElem
     }
   }
   for (const r of roomsHere) if (visited(r.key)) drawRoom(cx, r, ox, oy, !!d.here && named(r.key, [d.here]), !!w.px);
+  // (§275) os furos por cima de tudo: no mesmo andar, uma sala que passa por cima de outra tapava o furo dela, e a face ficava com ponto a menos
+  if (w.px) for (const r of roomsHere) if (visited(r.key)) drawHoles(cx, r, ox, oy);
   for (const sh of w.shafts ?? []) if (sh.floors.includes(fl) && visited(sh.key)) drawShaft(cx, ox + sh.x, oy + sh.y);
   // OS TÍTULOS DOS AUTOS já lidos (HISTORIA.md, parte D): o glifo pequeno no meio da sala, em sépia, sem legenda nenhuma
   for (const r of roomsHere) {

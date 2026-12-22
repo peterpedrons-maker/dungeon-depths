@@ -21,7 +21,8 @@ import { ceilingWithHoles } from '../skyhole';
 import { Batch, chainGeometry, corbel, crackTexture, perMeter, pesoMats, seep, stoneBeam, tideLine, wetPatch, type PesoMats } from '../peso';
 import { ceilSoot } from './c2gangorras';
 import { makeBrazier, type Brazier } from '../brazier';
-import { burntTexture, edgeKey, FireGrid, glyphPattern, grooveTexture, makeFloorChannel, makeLivePanel, type GridEdge, type GridEdgeVis } from '../firegrid';
+import { edgeKey, FireGrid, glyphPattern, grooveTexture, makeFloorChannel, makeLivePanel, type GridEdge, type GridEdgeVis } from '../firegrid';
+import { makeTrilha } from '../trilha';
 import { makeGangorra, type Gangorra } from '../pesoGangorra';
 import { C8_GAPS, unitGaps } from '../c8';
 import { shotGate, stairs, stairsX } from './shell';
@@ -184,8 +185,7 @@ function wallChannel(kit: Kit, art: WallArt, pts: number[][], lado: number, X: n
   const segL = P.slice(1).map((q, i) => q.distanceTo(P[i]));
   const total = segL.reduce((a, b) => a + b, 0);
   const onWall = (a: THREE.Vector3, b: THREE.Vector3) => Math.abs(a.x) > X - 0.2 && Math.abs(b.x) > X - 0.2;
-  const burns: THREE.Mesh[] = [];
-  const bms: THREE.MeshBasicMaterial[] = [];
+  const normais: THREE.Vector3[] = [];
   const W = 0.22;
   const nWall = P.slice(1).filter((q, i) => onWall(P[i], q)).length;
   const UP = new THREE.Vector3(0, 1, 0);
@@ -238,20 +238,10 @@ function wallChannel(kit: Kit, art: WallArt, pts: number[][], lado: number, X: n
       bica.userData.merge = true;
       kit.group.add(bica);
     }
-    const bt = burntTexture().clone();
-    bt.needsUpdate = true;
-    bt.repeat.set(L / 0.32, 1);
-    const bm = new THREE.MeshBasicMaterial({ map: bt, fog: false, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -5 });
-    const burn = new THREE.Mesh(new THREE.PlaneGeometry(1, W * 0.62).translate(0.5, 0, 0), bm);
-    burn.quaternion.copy(g.quaternion);
-    burn.position.copy(a).addScaledVector(n2, 0.012);
-    burn.scale.x = 0.0001;
-    burn.visible = false;
-    burn.userData.noCollide = true;
-    kit.group.add(burn);
-    burns.push(burn);
-    bms.push(bm);
+    normais.push(n.clone());
   }
+  // (§274) o óleo aceso, as chamas ao longo do caminho e as faíscas: o mesmo fogo das outras canaletas (`trilha.ts`)
+  const fogo = makeTrilha(kit, pts.map(([x, y, z]) => [x, y, z] as [number, number, number]), { largura: 0.25, soFogo: true, normais, chama: 0.34 });
   const front = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.frames[0], fog: false, alphaTest: 0.5, depthWrite: false }));
   front.scale.set(0.36, 0.32, 1);
   front.center.set(0.5, 0.15);
@@ -268,11 +258,9 @@ function wallChannel(kit: Kit, art: WallArt, pts: number[][], lado: number, X: n
       // (o trecho onde está a frente de fogo e o ponto dela)
       let left = total * Math.max(0, Math.min(1, k));
       let seg = 0;
-      for (let i = 0; i < burns.length; i++) {
+      fogo.set(k, burnt);
+      for (let i = 0; i < segL.length; i++) {
         const f = Math.max(0, Math.min(segL[i], left));
-        burns[i].visible = f > 0.001;
-        burns[i].scale.x = Math.max(0.0001, f);
-        bms[i].color.setScalar(burnt ? 0.7 : 1);
         if (f > 0 || i === 0) {
           seg = i;
           at.copy(P[i]).lerp(P[i + 1], segL[i] ? f / segL[i] : 0);

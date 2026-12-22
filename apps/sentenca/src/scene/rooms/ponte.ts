@@ -14,7 +14,8 @@ import * as THREE from 'three';
 import { buildDoor, buildEntrance, Kit, lambert, LAMP_OFF, T } from '../kit';
 import { floorTexture } from '../textures';
 import { makeBrazier, type Brazier } from '../brazier';
-import { burntTexture, edgeKey, FireGrid, grooveTexture, makeFloorChannel, makeGemNiche, makeRiser, makeTorch, type GridEdge, type GridEdgeVis, type Torch } from '../firegrid';
+import { makeTrilha } from '../trilha';
+import { edgeKey, FireGrid, grooveTexture, makeFloorChannel, makeGemNiche, makeRiser, makeTorch, type GridEdge, type GridEdgeVis, type Torch } from '../firegrid';
 import { mkBox, shotGate, wedge } from './shell';
 import { windNear } from '../ambience';
 import type { Box, Ctx, Rect, Room } from '../types';
@@ -297,13 +298,8 @@ export function buildPonte(ctx: Ctx): Room {
     gt.needsUpdate = true;
     gt.repeat.set(len / 0.32, 1);
     const groove = strip(0.3, new THREE.MeshLambertMaterial({ map: gt }), PY + 0.004);
-    const bt = burntTexture().clone();
-    bt.needsUpdate = true;
-    bt.repeat.set(len / 0.32, 1);
-    const bm = new THREE.MeshBasicMaterial({ map: bt, fog: false, transparent: true, depthWrite: false });
-    const burn = strip(0.18, bm, PY + 0.01);
-    burn.scale.x = 0.0001;
-    burn.visible = false;
+    // (§274) o óleo aceso e as chamas: o mesmo fogo das outras canaletas (`trilha.ts`), preso à calha
+    const fogo = makeTrilha(kit, [[0, PY, 0], [len, PY, 0]], { largura: 0.32, soFogo: true, pai: g });
     const flameMat = () => new THREE.SpriteMaterial({ map: kit.frames[0], fog: false, alphaTest: 0.5, depthWrite: false });
     const front = new THREE.Sprite(flameMat());
     front.scale.set(0.42, 0.36, 1);
@@ -331,9 +327,7 @@ export function buildPonte(ctx: Ctx): Room {
     const vis: GridEdgeVis = {
       set(k, burnt) {
         runK = k;
-        burn.visible = k > 0.001 && st !== 'fallen';
-        burn.scale.x = Math.max(0.0001, k);
-        bm.color.setScalar(burnt ? 0.7 : 1);
+        fogo.set(st === 'fallen' ? 0 : k, burnt);
         front.visible = k > 0.001 && k < 1;
         front.position.set(len * k, PY + 0.18, 0);
       },
@@ -390,7 +384,7 @@ export function buildPonte(ctx: Ctx): Room {
           g.rotation.x = 1.25 * k;
           g.position.y = -0.1 * k;
           groove.visible = false;
-          burn.visible = false;
+          fogo.set(0, false);
           fires.forEach((f) => {
             f.visible = k < 1;
             f.scale.multiplyScalar(0.9);

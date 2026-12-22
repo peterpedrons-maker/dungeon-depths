@@ -14,12 +14,22 @@ import { poePe } from '../pe';
 import { setPatinaFloor } from '../patina';
 import { fixCoplanar, type CoplanarStats } from '../coplanar';
 import { buildConnector, corridorEnd, route, type Connector, type XZ } from '../connector';
-import { PLAN_ORIGIN, PLANTA_ON, PONTES, planPlace } from '../plan';
+import { CAP4, PLAN_ORIGIN, PLANTA_ON, PONTES, planPlace } from '../plan';
 import { shortRoom, type MapLink, type MapRoom, type World } from '../../story/worldmap';
 import { MAP_AREA } from '../../book/pages';
 import type { Ctx, Room } from '../types';
+import MAPA_METADES from '../mapa_metades.json';
+import { diary } from '../../story/diary';
+import { progress } from '../../story/progress';
+
 import { metadeDe, mundo, SALAS } from './constants';
 import { marcaEstado0 } from './roomctx';
+
+// (§275) uma metade do mundo para o mapa do caderno, em metros do mundo
+interface MapaCru {
+  salas: { k: string; y: number[]; r: number[]; parts?: number[][]; holes?: number[][] }[];
+  paths: { a: string; b: string; pts: XZ[]; y: number; se?: Parameters<typeof progress.has>[0] }[];
+}
 
 // o que o trecho usa do createScene (getters e setters lá no scene.ts)
 export interface WorldCtx {
@@ -384,68 +394,32 @@ export function createWorld(cx: WorldCtx) {
   // entrada da próxima). Deitado nas duas páginas: o norte do mundo (-z) fica para a direita e o oeste (-x) em cima. QUATRO andares (a planta
   // do capítulo 2, DESIGN.md §125): o 2º andar (de +5 m para cima), o térreo (com o claustro, 2,5 m acima; o corte desce a -3,5 m para A Placa,
   // a -3,9, sair dele), o subsolo (até -11 m) e o subsolo fundo; o fosso, a escadaria e o Poço de Carga aparecem em mais de um. Só aparecem as
-  // abas que têm sala. Os índices ficam os de antes (T 0, S 1; os novos depois: F 2, 2º 3), porque os riscos do jogador guardam o índice.
+  // abas que têm sala. Os índices ficam os de antes (T 0, S 1; os novos depois: F 2, 2º 3, e no capítulo 4 o templo G 4, até -80 m, e a cidade H 5: §275), porque os riscos do jogador guardam o índice.
   function realWorld(): World {
-    const KEYS = ['T', 'S', 'F', '2'];
-    const HIGH = [3, 0, 1, 2]; // (a ordem das abas, de cima para baixo no prédio)
-    const flOf = (y: number) => (y >= 5 ? 3 : y >= -3.5 ? 0 : y >= -11 ? 1 : 2);
-    // (§234) só as salas MONTADAS entram no mapa: os fantasmas da outra metade ficam de fora
-    const rects = cx.rooms.map((r, i) => {
-      if (ehFantasma(r)) return null;
-      const b = bounds[i];
-      const [ax, az] = cx.places[i].xz(b.min.x, b.min.z);
-      const [bx, bz] = cx.places[i].xz(b.max.x, b.max.z);
-      return [Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz)];
-    });
-    const paths: { a: number; b: number; pts: XZ[]; y: number }[] = [];
-    for (let i = 0; i + 1 < cx.rooms.length; i++) {
-      if (ehFantasma(cx.rooms[i]) || ehFantasma(cx.rooms[i + 1])) continue;
-      if (cx.rooms[i + 1].linkedEntry) continue; // (§136: o caminho até ela é o da ligação, que entra abaixo)
-      const ex = exitOf(cx.rooms[i]);
-      const en = entryOf(cx.rooms[i + 1]);
-      const door = cx.places[i].xz(ex.x, ex.z);
-      const ent = cx.places[i + 1].xz(en.x, en.z);
-      const c = connectors.find((x) => x.from === i);
-      paths.push({ a: i, b: i + 1, pts: c ? [door, ...c.pts] : [door, ent], y: cx.places[i].pos.y + (cx.rooms[i].exitDy ?? 0) });
-    }
-    for (const c of connectors) if (Math.abs(c.to - c.from) !== 1) paths.push({ a: c.from, b: c.to, pts: c.pts, y: c.y }); // (as ligações fora da fila, §135)
-    // (§209) o alçapão: um ponto no andar de cada ponta, depois de aberto
-    for (const v of alcapoes) if (!v.aberta || v.aberta()) for (const [p, y] of [[v.pts[0], v.ya], [v.pts[1], v.yb]] as [XZ, number][]) paths.push({ a: v.a, b: v.b, pts: [p, p], y });
-    let u0 = Infinity;
-    let u1 = -Infinity;
-    let v0 = Infinity;
-    let v1 = -Infinity;
-    for (const rc of rects) {
-      if (!rc) continue;
-      const [x0, z0, x1, z1] = rc;
-      u0 = Math.min(u0, -z1);
-      u1 = Math.max(u1, -z0);
-      v0 = Math.min(v0, x0);
-      v1 = Math.max(v1, x1);
-    }
-    const s = Math.min((MAP_AREA.w - 8) / (u1 - u0), (MAP_AREA.h - 6) / (v1 - v0));
+    const KEYS = ['T', 'S', 'F', '2', 'G', 'H'];
+    const HIGH = [3, 0, 1, 2, 4, 5]; // (a ordem das abas, de cima para baixo no prédio)
+    const flOf = (y: number) => (y >= 5 ? 3 : y >= -3.5 ? 0 : y >= -11 ? 1 : y >= -50 ? 2 : y >= -80 ? 4 : 5);
+    // (§275) a metade montada, mais a OUTRA, gravada em `mapa_metades.json` (`tools/bake_mapa.mjs`): o mapa é sempre o do mundo inteiro, no mesmo
+    // tamanho dos dois lados (os riscos do jogador ficam no lugar deles)
+    const aqui = mapaCru();
+    const tem = new Set(aqui.salas.map((r) => r.k));
+    const fora = cx.rooms.some((r) => ehFantasma(r)) && CAP4 ? (MAPA_METADES as unknown as MapaCru[]) : [];
+    const salas = [...aqui.salas, ...fora.flatMap((m) => m.salas.filter((r) => !tem.has(r.k)))];
+    const paths = [...aqui.paths, ...fora.flatMap((m) => m.paths.filter((p) => !tem.has(p.a) && !tem.has(p.b) && (!p.se || progress.has(p.se))))];
+    const em = tamanhoDoMapa(salas);
+    const { u0, v0, s } = em;
+    diary.mapaDoMundo(em, CAP4 ? tamanhoDoMapa((MAPA_METADES as unknown as MapaCru[])[0].salas) : null);
     const U = (z: number) => (-z - u0) * s;
     const V = (x: number) => (x - v0) * s;
-    const mrooms: MapRoom[] = cx.rooms.flatMap((r, i) => {
-      const rc = rects[i];
-      if (!rc) return [];
-      const [x0, z0, x1, z1] = rc;
-      const y = cx.places[i].pos.y;
-      const fl = [...new Set([y, y + (r.entranceY ?? 0), y + (r.exitDy ?? 0)].map(flOf))].sort();
+    const mrooms: MapRoom[] = salas.map(({ k, y, r: [x0, z0, x1, z1], parts: ps, holes: hs }) => {
+      const fl = [...new Set(y.map(flOf))].sort();
       // a forma de verdade (salas que não são um retângulo): cada retângulo da sala, no mundo e no mapa
-      const parts = r.mapRects?.map((q) => {
-        const [ax, az] = cx.places[i].xz(q[0], q[1]);
-        const [bx, bz] = cx.places[i].xz(q[2], q[3]);
-        return { x: U(Math.max(az, bz)), y: V(Math.min(ax, bx)), w: Math.abs(bz - az) * s, h: Math.abs(bx - ax) * s };
-      });
+      const parts = ps?.map(([ax, az, bx, bz]) => ({ x: U(Math.max(az, bz)), y: V(Math.min(ax, bx)), w: Math.abs(bz - az) * s, h: Math.abs(bx - ax) * s }));
       // os furos de luz do teto (DESIGN.md §73, passo 4): o mapa marca cada um, e os de um grupo de salas formam uma face do dado
-      const holes = r.skyHoles?.map(([hx, hz]) => {
-        const [wx, wz] = cx.places[i].xz(hx, hz);
-        return { x: U(wz), y: V(wx) };
-      });
-      return [{ key: shortRoom(r.name), floor: fl[0], floors: fl.length > 1 ? fl : undefined, x: U(z1), y: V(x0), w: (z1 - z0) * s, h: (x1 - x0) * s, parts, holes }];
+      const holes = hs?.map(([wx, wz]) => ({ x: U(wz), y: V(wx) }));
+      return { key: k, floor: fl[0], floors: fl.length > 1 ? fl : undefined, x: U(z1), y: V(x0), w: (z1 - z0) * s, h: (x1 - x0) * s, parts, holes };
     });
-    const links: MapLink[] = paths.map((p) => ({ a: shortRoom(cx.rooms[p.a].name), b: shortRoom(cx.rooms[p.b].name), path: [], floor: flOf(p.y), pts: p.pts.map(([x, z]) => [U(z), V(x)] as [number, number]) }));
+    const links: MapLink[] = paths.map((p) => ({ a: p.a, b: p.b, path: [], floor: flOf(p.y), pts: p.pts.map(([x, z]) => [U(z), V(x)] as [number, number]) }));
     const used = new Set(mrooms.flatMap((r) => r.floors ?? [r.floor]));
     used.add(0);
     const tabs = HIGH.filter((f) => used.has(f));
@@ -455,7 +429,59 @@ export function createWorld(cx: WorldCtx) {
       const above = tabs.filter((f) => HIGH.indexOf(f) < top);
       return above.length ? (r.holes ?? []).map((h) => ({ key: r.key, x: h.x, y: h.y, floors: above })) : [];
     });
-    return { floors: KEYS.slice(0, Math.max(...tabs) + 1), tabs, shafts, cols: 0, rows: 0, rooms: mrooms, links, px: { pw: Math.ceil((u1 - u0) * s), ph: Math.ceil((v1 - v0) * s) } };
+    return { floors: KEYS.slice(0, Math.max(...tabs) + 1), tabs, shafts, cols: 0, rows: 0, rooms: mrooms, links, px: { pw: em.pw, ph: em.ph } };
+  }
+  // o canto e a escala do mapa que cabe nas duas páginas com estas salas (a origem é a mesma conta de `mapOrigin`, em book/pages.ts)
+  function tamanhoDoMapa(salas: MapaCru['salas']) {
+    let u0 = Infinity;
+    let u1 = -Infinity;
+    let v0 = Infinity;
+    let v1 = -Infinity;
+    for (const { r: [x0, z0, x1, z1] } of salas) {
+      u0 = Math.min(u0, -z1);
+      u1 = Math.max(u1, -z0);
+      v0 = Math.min(v0, x0);
+      v1 = Math.max(v1, x1);
+    }
+    const s = Math.min((MAP_AREA.w - 8) / (u1 - u0), (MAP_AREA.h - 6) / (v1 - v0));
+    const pw = Math.ceil((u1 - u0) * s);
+    const ph = Math.ceil((v1 - v0) * s);
+    return { u0, v0, s, pw, ph, ox: MAP_AREA.x + Math.round((MAP_AREA.w - pw) / 2), oy: MAP_AREA.y + Math.round((MAP_AREA.h - ph) / 2) };
+  }
+  // A METADE MONTADA EM NÚMEROS DO MUNDO (§275): a caixa, os andares, a forma e os furos de cada sala, e o caminho de cada corredor. É o que o mapa
+  // desenha e o que `tools/bake_mapa.mjs` grava para a outra metade
+  function mapaCru(tudo = false): MapaCru {
+    const salas: MapaCru['salas'] = cx.rooms.flatMap((r, i) => {
+      if (ehFantasma(r)) return [];
+      const b = bounds[i];
+      const pl = cx.places[i];
+      const [ax, az] = pl.xz(b.min.x, b.min.z);
+      const [bx, bz] = pl.xz(b.max.x, b.max.z);
+      const y = pl.pos.y;
+      return [{
+        k: shortRoom(r.name),
+        y: [y, y + (r.entranceY ?? 0), y + (r.exitDy ?? 0)],
+        r: [Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz)],
+        parts: r.mapRects?.map((q) => [...pl.xz(q[0], q[1]), ...pl.xz(q[2], q[3])]),
+        holes: r.skyHoles?.map(([hx, hz]) => pl.xz(hx, hz)),
+      }];
+    });
+    const nome = (i: number) => shortRoom(cx.rooms[i].name);
+    const paths: MapaCru['paths'] = [];
+    for (let i = 0; i + 1 < cx.rooms.length; i++) {
+      if (ehFantasma(cx.rooms[i]) || ehFantasma(cx.rooms[i + 1])) continue;
+      if (cx.rooms[i + 1].linkedEntry) continue; // (§136: o caminho até ela é o da ligação, que entra abaixo)
+      const ex = exitOf(cx.rooms[i]);
+      const en = entryOf(cx.rooms[i + 1]);
+      const door = cx.places[i].xz(ex.x, ex.z);
+      const ent = cx.places[i + 1].xz(en.x, en.z);
+      const c = connectors.find((x) => x.from === i);
+      paths.push({ a: nome(i), b: nome(i + 1), pts: c ? [door, ...c.pts] : [door, ent], y: cx.places[i].pos.y + (cx.rooms[i].exitDy ?? 0) });
+    }
+    for (const c of connectors) if (Math.abs(c.to - c.from) !== 1) paths.push({ a: nome(c.from), b: nome(c.to), pts: c.pts, y: c.y }); // (as ligações fora da fila, §135)
+    // (§209) o alçapão: um ponto no andar de cada ponta, depois de aberto
+    for (const v of alcapoes) if (tudo || !v.aberta || v.aberta()) for (const [p, y] of [[v.pts[0], v.ya], [v.pts[1], v.yb]] as [XZ, number][]) paths.push({ a: nome(v.a), b: nome(v.b), pts: [p, p], y, se: v.aberta ? 'alcapao' : undefined });
+    return { salas, paths };
   }
   // a porta e a entrada de uma sala (nas coordenadas dela): as que ela declarou, ou as de sempre (meio do fundo, meio da frente)
   function exitOf(r: Room) {
@@ -484,7 +510,7 @@ export function createWorld(cx: WorldCtx) {
       const c = b.getCenter(cx.wtmp);
       const sx = b.max.x - b.min.x;
       const sz = b.max.z - b.min.z;
-      if (c.y > 14 || c.y < -12 || sx > 60 || sz > 80) return;
+      if (c.y > 14 || c.y < -12 || sx > 60 || sz > 80 || Math.abs(c.x) > 500) return; // (o que uma sala guarda fora do mundo, a quilômetros, não é a planta dela)
       if (c.z < r.doorZ - 0.6 || c.z > r.entranceZ + 0.6) return;
       box.union(b);
     });
@@ -605,6 +631,6 @@ export function createWorld(cx: WorldCtx) {
     connectors.forEach((c) => !(activeRooms.has(c.from) || activeRooms.has(c.to)) && idleGroups.add(c.group));
   };
   const nearSurfaces = () => surfCache;
-  return { bounds, dripUpd, connectors, portals, connectorAt, buildWorld, realWorld, exitOf, entryOf, inExitCorridor, roomAt, activeRooms, updateWorld, culledRooms, setCulled, applyActive, montaSala, desmontaSala, ligaTudo, ehFantasma, nearSurfaces };
+  return { mapaCru, bounds, dripUpd, connectors, portals, connectorAt, buildWorld, realWorld, exitOf, entryOf, inExitCorridor, roomAt, activeRooms, updateWorld, culledRooms, setCulled, applyActive, montaSala, desmontaSala, ligaTudo, ehFantasma, nearSurfaces };
 
 }

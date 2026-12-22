@@ -14,8 +14,7 @@
 // recusa sozinha (o par de «trancado dentro» de Temos Visita). ACEITO o julgamento, a porta abre e, depois dela, a Casa ergue a grade e a trava em
 // cima (`grade.aceita`): a volta ao pátio, à s1 e ao poço da cabine (o mundo é ligado); antes do «sim», nada muda.
 // O GRAYBOX: a arte fina é do `cenografo`; a frase do lintel é a do enigmista, conferida pelo narrador (20/12, docs/cap4/textos.md §2); o eco da
-// obra parada (C4.1) está aqui como cenário. A conversa pelo giz com ele ainda não está ligada: o texto (`ECO_OBRA_PENSA`) e o roteiro do gesto
-// estão prontos (docs/cap4/textos.md §3), falta o gancho do motor.
+// obra parada (C4.1) está aqui como cenário, com a conversa pelo giz (docs/cap4/textos.md §3): quem risca a parede dele o faz parar, ler e mostrar a pedra.
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
 import { floorPlane, ST } from '../arch';
@@ -23,7 +22,7 @@ import { Batch, ironTexture } from '../peso';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { flameFrames, flameGlowTexture, FLAME_H, FLAME_W } from '../textures';
 import { fxDim } from '../fx';
-import { makeEco } from '../ecos';
+import { ecoCaixa, ecoJoints, keyPose, lerpPose, makeEco, type EcoPose } from '../ecos';
 import { makeInscription, type Inscription } from '../inscription';
 import { stairsX } from './shell';
 import { fixedChain, sheave } from './c3kit';
@@ -118,7 +117,7 @@ const NOME: Record<string, string | null> = Object.fromEntries(SALA.coisas.map((
 
 // (narrador, 20/12; docs/ROTEIRO_CENAS_4-7.md C4.1, docs/cap4/textos.md §3) O PENSAMENTO DA CONVERSA PELO GIZ COM O ECO DA OBRA: uma vez, quando o
 // eco, depois de ler o giz, termina o gesto de mostrar e assentar a pedra (e ela some). `ctx.say([{ who: 'thought', text }], { block: false })`, só
-// com `ctx.here()`. AINDA SEM GANCHO: a conversa precisa do motor (o roteiro do gesto em textos.md §3). Fora do puzzle; força 0
+// com `ctx.here()` (o roteiro do gesto em textos.md §3). Fora do puzzle; força 0
 export const ECO_OBRA_PENSA = T('Ainda está construindo.', 'Still building.', 'Sigue construyendo.');
 
 // (enigmista, 20/12) O GANCHO e a LANTERNA da obra, desenhados num lugar só: a s1 usa os mesmos na porta de saída dela (o ENSINO da lanterna em cima
@@ -401,30 +400,115 @@ export function buildC4ObraParada(ctx: Ctx): Room {
     B.stone(ex1 - ex0, 0.03, ez1 - ez0 + 0.01, cal, (ex0 + ex1) / 2, 0.43, (ez0 + ez1) / 2);
     boxes.push({ min: V(ex0, 0, ez0), max: V(ex1, 0.42, ez1) });
     rects.push([ex0, ez0, ex1, ez1, 0.42]);
-    const eco = makeEco({
-      x: (ex0 + ex1) / 2,
-      z: ez1 + 0.55,
-      yaw: Math.PI, // (de frente para o muro, de costas para o pátio)
-      period: 7,
-      n: 200,
-      seed: 401,
-      keys: [
-        [0.0, { crouch: 0.2, lean: 0.2, head: 0.3, armR: [0.4, 0.1, 0.6], armL: [0.4, -0.1, 0.6] }],
-        [0.35, { crouch: 0.85, lean: 0.55, head: 0.5, armR: [1.0, 0.05, 0.3], armL: [1.0, -0.05, 0.3] }], // (põe a pedra)
-        [0.6, { crouch: 0.85, lean: 0.5, head: 0.4, armR: [0.9, 0.05, 0.2], armL: [0.9, -0.05, 0.2] }],
-        [0.85, { crouch: 0.1, lean: 0.1, head: 0.1, armR: [0.2, 0.1, 0.5], armL: [0.2, -0.1, 0.5] }], // (ergue-se, olha: ela some)
-      ],
-    });
+    const LACO: [number, EcoPose][] = [
+      [0.0, { crouch: 0.2, lean: 0.2, head: 0.3, armR: [0.4, 0.1, 0.6], armL: [0.4, -0.1, 0.6] }],
+      [0.35, { crouch: 0.85, lean: 0.55, head: 0.5, armR: [1.0, 0.05, 0.3], armL: [1.0, -0.05, 0.3] }], // (põe a pedra)
+      [0.6, { crouch: 0.85, lean: 0.5, head: 0.4, armR: [0.9, 0.05, 0.2], armL: [0.9, -0.05, 0.2] }],
+      [0.85, { crouch: 0.1, lean: 0.1, head: 0.1, armR: [0.2, 0.1, 0.5], armL: [0.2, -0.1, 0.5] }], // (ergue-se, olha: ela some)
+    ];
+    const EX = (ex0 + ex1) / 2;
+    const EZ = ez1 + 0.55;
+    const eco = makeEco({ x: EX, z: EZ, yaw: Math.PI, period: 7, n: 300, seed: 401, limbs: 1.8, gain: 1.5, keys: LACO }); // (de frente para o muro, de costas para o pátio)
     kit.group.add(eco.points);
     // (o som, docs/cap4/som.md: a pedra que ele assenta, uma por volta do gesto, só de perto: a chave 0.35 = a pedra no muro)
     let fA = 0;
-    upd.push((_dt, t) => {
+    const assenta = () => {
+      if (!ctx.here() || ctx.paused()) return;
+      const at = V(EX, 0.45, ez1);
+      ctx.sfx('lugar4', 'assenta', at, Math.max(0, 1 - Math.hypot(ctx.player.pos.x - at.x, ctx.player.pos.z - at.z) / 11));
+    };
+    // A CONVERSA PELO GIZ (textos.md §3): qualquer escrita na parede dele (a fachada em cima do muro baixo, e o próprio muro), com o giz parado 1 s.
+    // Ele para, ergue-se, lê, vira-se com a pedra nas mãos e a mostra, volta ao muro e a assenta: ela some, e ele recomeça. Sem ponto de luz, sem
+    // glifo: a resposta dele é o trabalho. O giz fica na parede; o pensamento, uma vez
+    const pedra = ecoCaixa(0.36, 0.22, 0.24, { n: 150, seed: 402, gain: 2.4 });
+    pedra.points.visible = false;
+    kit.group.add(pedra.points);
+    const DELE = (d: { x: number; y: number; z: number }) => d.x > ex0 - 1 && d.x < ex1 + 1.5 && d.z > ez0 - 1 && d.z < ez1 + 0.1 && d.y < 2.4;
+    const T_LE = 0.7;
+    const T_VIRA = 2.0;
+    const T_MOSTRA = 2.8;
+    const T_VOLTA = 4.1;
+    const T_POE = 5.0;
+    const T_SOME = 5.6;
+    const T_FIM = 6.6;
+    const DE_PE: EcoPose = { crouch: 0.05, lean: 0.05, head: 0.1, armR: [0.5, 0.08, 0.9], armL: [0.5, -0.08, 0.9] };
+    const MOSTRA: EcoPose = { crouch: 0, lean: 0.03, head: 0.02, armR: [1.05, 0.02, 0.55], armL: [1.05, -0.02, 0.55] };
+    let rev = -1;
+    let qtos = 0; // os pontos de giz na parede dele
+    let onde = V(EX, 1.3, ez0); // onde está a escrita nova
+    let mudou = -9;
+    let novo = false;
+    let gt = -1; // o tempo do gesto (-1 = o laço de sempre)
+    let de: EcoPose = LACO[0][1];
+    let pensou = false;
+    const olhaGiz = (t: number) => {
+      if (ctx.chalk.revision === rev) return;
+      const antes = rev;
+      rev = ctx.chalk.revision;
+      const dots = kit.surfaces.flatMap((o) => ctx.chalk.dotsOn(o)).filter(DELE);
+      if (antes >= 0 && dots.length > qtos) {
+        const u = dots.slice(qtos);
+        onde = V(u.reduce((a, d) => a + d.x, 0) / u.length, u.reduce((a, d) => a + d.y, 0) / u.length, ez0);
+        novo = true;
+        mudou = t;
+      }
+      qtos = dots.length;
+    };
+    const sm = (a: number, b: number, v: number) => {
+      const k = Math.max(0, Math.min(1, (v - a) / (b - a)));
+      return k * k * (3 - 2 * k);
+    };
+    upd.push((dt, t) => {
+      if (ctx.here()) olhaGiz(t);
+      if (gt < 0 && novo && t - mudou > 1 && ctx.here() && !ctx.paused()) {
+        novo = false;
+        gt = 0;
+        de = keyPose(LACO, eco.fase());
+      }
+      if (gt >= 0) {
+        const g0 = gt;
+        gt += dt;
+        const dx = Math.max(-0.9, Math.min(0.9, Math.atan2(onde.x - EX, EZ - ez0))); // (ele olha para −z: a direita dele é o oeste)
+        const LE: EcoPose = { crouch: 0, lean: 0.3, head: Math.max(-0.2, Math.min(0.5, (1.5 - onde.y) * 0.5)), headYaw: -dx + 0.08 * Math.sin(gt * 5), armR: [0.35, 0.08, 0.7], armL: [0.35, -0.08, 0.7] };
+        let p = lerpPose(de, DE_PE, sm(0, T_LE, gt));
+        p = lerpPose(p, LE, sm(T_LE - 0.2, T_LE + 0.4, gt));
+        p = lerpPose(p, MOSTRA, sm(T_VIRA, T_MOSTRA, gt));
+        p = lerpPose(p, DE_PE, sm(T_VOLTA, T_VOLTA + 0.5, gt));
+        p = lerpPose(p, LACO[1][1], sm(T_VOLTA + 0.4, T_POE, gt));
+        p = lerpPose(p, LACO[0][1], sm(T_SOME, T_FIM, gt));
+        // vira-se para o jogador (e volta): pelo lado mais curto
+        let vira = Math.atan2(ctx.player.pos.x - EX, ctx.player.pos.z - EZ) - Math.PI;
+        vira = Math.atan2(Math.sin(vira), Math.cos(vira));
+        const kV = sm(T_VIRA, T_MOSTRA, gt) * (1 - sm(T_VOLTA, T_VOLTA + 0.7, gt));
+        eco.points.rotation.y = Math.PI + vira * kV;
+        eco.gesto([[0, p]], 7, true);
+        eco.gain(1.5 + 1.1 * sm(0, T_LE, gt) * (1 - sm(T_SOME, T_FIM, gt))); // (acordado: um pouco mais aceso, o gesto lê)
+        // a pedra nas duas mãos
+        const J = ecoJoints(p);
+        const h = J[6].clone().add(J[9]).multiplyScalar(0.5).add(V(0, 0.02, 0.06)).applyAxisAngle(V(0, 1, 0), eco.points.rotation.y);
+        if (gt < T_POE) pedra.points.position.copy(eco.points.position).add(h);
+        else pedra.points.position.set(EX, 0.55, (ez0 + ez1) / 2);
+        pedra.points.rotation.y = eco.points.rotation.y;
+        pedra.points.visible = gt > T_VIRA - 0.3 && gt < T_SOME + 0.5;
+        pedra.fade(sm(T_VIRA - 0.3, T_VIRA + 0.3, gt) * (1 - sm(T_SOME - 0.2, T_SOME + 0.5, gt)));
+        if (g0 < T_POE && gt >= T_POE) assenta();
+        if (!pensou && g0 < T_SOME + 0.5 && gt >= T_SOME + 0.5 && ctx.here()) {
+          pensou = true;
+          ctx.say([{ who: 'thought', text: ECO_OBRA_PENSA }], { block: false });
+        }
+        if (gt >= T_FIM) {
+          gt = -1;
+          fA = 0;
+          eco.points.rotation.y = Math.PI;
+          pedra.points.visible = false;
+          eco.gesto(LACO, 7, true);
+        }
+        eco.update(t);
+        return;
+      }
       eco.update(t);
       const f = eco.fase();
-      if (fA < 0.35 && f >= 0.35 && ctx.here() && !ctx.paused()) {
-        const at = V((ex0 + ex1) / 2, 0.45, ez1);
-        ctx.sfx('lugar4', 'assenta', at, Math.max(0, 1 - Math.hypot(ctx.player.pos.x - at.x, ctx.player.pos.z - at.z) / 11));
-      }
+      if (fA < 0.35 && f >= 0.35) assenta();
       fA = f;
     });
   }

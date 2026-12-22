@@ -6,6 +6,7 @@ import { aimNoteStore, lookingStore, readingStore } from '../../story/reading';
 import { FACES } from '../../faces';
 import { dieSketchBlend, dieRostoCanvas, type Expr, type RostoLook } from '../dietex';
 import { Chalk } from '../chalk';
+import { getWorld } from '../../story/worldmap';
 import { Sfx, type StepKind } from '../audio';
 import { dbg, DOOR_PEEK } from '../kit';
 import { Place } from '../place';
@@ -41,6 +42,7 @@ export interface installDebugHooksCtx {
   readonly action: () => void;
   readonly activeRooms: Set<number>;
   readonly ehFantasma: (r: Room | undefined) => boolean;
+  readonly mapaCru: (tudo?: boolean) => unknown;
   readonly trocando: () => boolean;
   readonly memNaChegada: { geo: number; tex: number } | null;
   readonly viajarTeste: (para: number, sala?: string) => boolean;
@@ -544,7 +546,7 @@ export function installDebugHooks(cx: installDebugHooksCtx) {
       },
       // (testes) o mapa do caderno com todas as salas visitadas, como imagem (data URL)
       mapImage: (floor = 0, scale = 4) => {
-        const d = { ...diaryStore.get(), rooms: cx.rooms.map((r) => r.name), here: cx.rooms[cx.curRoom].name };
+        const d = { ...diaryStore.get(), rooms: getWorld().rooms.map((r) => r.key), here: cx.rooms[cx.curRoom].name };
         const src = mapPreview(d, floor);
         const cv = document.createElement('canvas');
         cv.width = src.width * scale;
@@ -628,6 +630,8 @@ export function installDebugHooks(cx: installDebugHooksCtx) {
       // (tools/bake_pe.mjs) onde a terra do pé das paredes pode ficar (§267): cada sala montada e cada corredor
       assaPe: async (i: number) => (cx.rooms[i]?.group ? (await import('../pebake')).assaPe(cx.rooms[i].group) : []),
       assaPeCorredor: async (k: number) => (await import('../pebake')).assaPe(cx.connectors[k].group),
+      mapaCru: () => cx.mapaCru(true), // (tools/bake_mapa.mjs: a metade montada, para o mapa do caderno)
+      mapa: () => getWorld(),
       chavesPe: () => ({ salas: cx.rooms.map((r) => (r?.name ?? '').replace(/^Sala \d+ · /, '')), corredores: cx.connectors.map((c) => chaveCorredor(c.pts, c.y)) }),
       // (testes) a conferência de colisão da sala i (DESIGN.md §124, src/scene/colcheck.ts; tools/verify_colisao.mjs roda em todas)
       colisao: async (i: number, o?: { G?: number; trace?: [number, number] }) => {
