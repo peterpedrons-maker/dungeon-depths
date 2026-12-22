@@ -64,7 +64,9 @@ sob `apps/`. Cada jogo é um projeto Vite completo e isolado: seu próprio `pack
   corpos com saque, renascimento), golpes em `src/sim/data/spells.ts`, moradores/lojas/missões em `src/sim/data/people.ts`.
   `src/game/Game.ts` só desenha e lê a entrada (teleobjetiva quase ortográfica, dia e noite, recorte do que tapa o personagem),
   `src/game/hero.ts` é o personagem, `src/game/icons.ts` fotografa os próprios modelos pra fazer os ícones, e a interface clássica
-  (painéis, atalhos 1–8, conversa) está em `src/App.tsx`. Save próprio em `localStorage`. Publicado em `/valdera-classico/`.
+  (painéis, atalhos 1–8, conversa) está em `src/App.tsx`. **Visual: siga `VISUAL.md`** — texturas próprias pintadas por
+  `tools/texturas.py` (→ `src/assets/surf/`, usadas por `src/game/surface.ts`, com relevo), casas/telhados/muros montados com o kit
+  `src/game/kit.ts`, chão em camadas (`paintGround` + `GROUND_GLSL`) e barrancos (`PLATEAUS` no `vale.ts`, parede em `src/game/cliffs.ts`). Save próprio em `localStorage`. Publicado em `/valdera-classico/`.
 
 ## reino-e-masmorras: KIT-DE-ARTE.md
 
