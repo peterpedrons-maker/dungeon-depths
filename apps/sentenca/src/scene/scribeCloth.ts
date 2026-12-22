@@ -1,19 +1,9 @@
-// A ROUPA DO ESCRIVÃO COM VIDA (DESIGN.md §114). O arquivo do Escrivão animado traz, além do esqueleto do Mixamo, "ossos de pano"
-// (`tools/escrivao_pano.py`): correntes que nascem no corpo e vão até a ponta de cada peça solta — a barra (8 correntes do cinto ao joelho e do
-// joelho à barra), a ponta da estola, a capa curta (8), o capuz (2 ossos até a ponta), as mangas em sino e o pêndulo da chave. Cada corrente
-// termina num osso "_fim", que diz onde fica a ponta em repouso.
+// OS OSSOS QUE BALANÇAM no Escrivão: o bico do capuz (2 ossos até a ponta) e o pêndulo da chave no cinto. O resto da roupa (a saia, a capa, as
+// mangas, a estola) é tecido de verdade, ponto a ponto: `scribePano.ts`.
 //
-// Aqui, a cada quadro, depois da animação e dos braços por código, cada osso de pano é uma MOLA COM PESO (a ponta é um ponto com inércia, puxado
-// de volta para onde a animação a deixaria, com gravidade e atrito do ar), simulada no mundo: quando o Escrivão anda, a barra fica para trás e
-// balança a cada passo; quando ele para, o pano ainda vai um pouco e assenta; quando ele se debruça, a capa e a estola pendem; com o braço
-// erguido, a boca da manga cai. E nada atravessa nada: as pernas, o tronco e os braços são cápsulas que EMPURRAM o pano (a perna que vai à
-// frente leva a barra junto; a manga não entra no casaco), a mureta à frente (`pose.press`) achata a barra em vez de deixá-la atravessar, e o
-// chão a segura. As correntes da mesma roda (as 8 da barra, as 8 da capa) se seguram umas às outras: o pano anda como uma peça só, sem abrir
-// fendas entre elas nem embolar.
-//
-// A MANGA ENCOSTA NO CORPO (`bodyPush`): além disso, cada ponto da manga e da luva é empurrado para fora do volume do corpo (o tronco e o sino
-// da túnica, que pende na vertical) na placa de vídeo, depois do esqueleto (`scribeRig.ts`): com o braço junto do corpo, a manga se achata
-// contra a roupa em vez de entrar nela.
+// A cada quadro, depois da animação e dos braços por código, cada osso é uma MOLA COM PESO: a ponta é um ponto com inércia, puxado de volta para
+// onde a animação a deixaria, com gravidade e atrito do ar, simulada no mundo. O modelo ainda traz as correntes antigas das outras peças
+// (`tools/escrivao_pano.glb`); aqui elas são ignoradas.
 import * as THREE from 'three';
 
 interface Params {
@@ -26,32 +16,16 @@ interface Params {
 }
 // (por família de corrente: o nome do osso é pano_<família><n>_<k>)
 const PARAMS: Record<string, Params> = {
-  // (a barra pende: quando ele se debruça, o quadril inclina mas o pano cai na vertical, em vez de inclinar junto como uma tábua)
-  // (pano pesado: balança devagar e assenta logo, sem tremer)
-  saia: { k: 20, damp: 0.11, grav: 0.55, hang: 0.85, r: 0.035, cols: ['coxaL', 'coxaR', 'canelaL', 'canelaR'] },
-  estola: { k: 18, damp: 0.08, grav: 0.7, hang: 0.95, r: 0.07, cols: ['coxaL', 'coxaR', 'canelaL', 'canelaR'] },
-  capa: { k: 70, damp: 0.12, grav: 0.4, hang: 0.4, r: 0.04, cols: ['bracoL', 'bracoR'] },
   capuz: { k: 38, damp: 0.08, grav: 0.4, hang: 0, r: 0.02, cols: [] },
-  manga: { k: 45, damp: 0.1, grav: 0.7, hang: 0, r: 0.07, cols: ['tronco', 'coxaL', 'coxaR'] },
-  chave: { k: 3, damp: 0.035, grav: 1, hang: 1, r: 0.03, cols: ['coxaR', 'canelaR'] },
+  chave: { k: 6, damp: 0.08, grav: 1, hang: 1, r: 0.03, cols: ['coxaR', 'canelaR'] },
 };
 // as cápsulas: dois pontos (na pose de ligação, coordenadas do modelo: y para cima, frente +z), cada um preso a um osso, e o raio (m)
 const CAPSULES: Record<string, { a: [string, [number, number, number] | null]; b: [string, [number, number, number] | null]; r: number }> = {
-  coxaL: { a: ['LeftUpLeg', null], b: ['LeftLeg', null], r: 0.14 },
   coxaR: { a: ['RightUpLeg', null], b: ['RightLeg', null], r: 0.14 },
-  canelaL: { a: ['LeftLeg', null], b: ['LeftFoot', null], r: 0.12 },
   canelaR: { a: ['RightLeg', null], b: ['RightFoot', null], r: 0.12 },
-  // (o tronco pelo meio do manto: os ossos do Mixamo ficam na frente do corpo, não no meio dele)
-  tronco: { a: ['Hips', [0, 0.95, 0]], b: ['Spine2', [0, 1.32, 0]], r: 0.25 },
-  bracoL: { a: ['LeftArm', null], b: ['LeftForeArm', null], r: 0.11 },
-  bracoR: { a: ['RightArm', null], b: ['RightForeArm', null], r: 0.11 },
 };
-const H = 1 / 60;
+const H = 1 / 120; // o passo fixo; entre um quadro e outro o corpo vai em linha reta, e o que sobra do passo é interpolado (igual em 30, 60 e 144)
 const G = 9.8;
-const RING_STIFF = 0.6; // o quanto as correntes vizinhas se seguram (0 = soltas, 1 = presas)
-// O CORPO para a manga encostar (coordenadas do modelo, na pose de ligação): o tronco do meio da cintura ao peito, e o sino da túnica da cintura
-// para baixo, em pé (ela pende na vertical); raios um pouco menores que a roupa, para a manga encostar nela e não flutuar longe
-export const BODY = { waist: [0, 1.0, 0] as [number, number, number], chest: [0, 1.3, 0] as [number, number, number], rTorso: 0.27, r0: 0.28, slope: 0.19 };
 
 interface Joint {
   bone: THREE.Bone;
@@ -66,9 +40,11 @@ interface Joint {
   len: number;
   cols: Capsule[];
   depth: number;
-  ring: string | null; // a roda de correntes (as 8 da barra no mesmo nível, as 8 da capa), e a posição nela
-  ringIx: number;
-  target: THREE.Vector3; // a ponta de repouso deste quadro
+  target: THREE.Vector3; // a ponta de repouso deste passo
+  h0: THREE.Vector3; // a cabeça e a ponta de repouso: no quadro anterior e neste
+  h1: THREE.Vector3;
+  t0: THREE.Vector3;
+  t1: THREE.Vector3;
 }
 interface Capsule {
   a: THREE.Object3D;
@@ -82,6 +58,7 @@ interface Capsule {
 
 const _q = new THREE.Quaternion();
 const _q2 = new THREE.Quaternion();
+const _q3 = new THREE.Quaternion();
 const _v = new THREE.Vector3();
 const _v2 = new THREE.Vector3();
 const _s = new THREE.Vector3();
@@ -95,11 +72,7 @@ export class ClothSim {
   private lastRoot = new THREE.Vector3();
   private caps: Capsule[] = [];
   private model: THREE.Object3D;
-  private levels: { joints: Joint[]; rings: Joint[][] }[] = [];
-  private waistB: THREE.Bone | null = null;
-  private waistL = new THREE.Vector3();
-  private chestB: THREE.Bone | null = null;
-  private chestL = new THREE.Vector3();
+  private levels: Joint[][] = [];
   wind = 0; // brisa (lugares abertos): 0 a 1
 
   // `bones`: os ossos pelo nome (sem "mixamorig"); chamar com o esqueleto na pose de ligação (antes da primeira animação)
@@ -121,14 +94,6 @@ export class ClothSim {
       capByName[n] = { a: ba, al: local(ba, c.a[1]), b: bb, bl: local(bb, c.b[1]), r: c.r, wa: new THREE.Vector3(), wb: new THREE.Vector3() };
     }
     this.caps = Object.values(capByName);
-    // o corpo para a manga encostar: pontos presos ao quadril e ao peito
-    const toLocal = (bone: THREE.Bone, p: [number, number, number]) => new THREE.Vector3(...p).applyMatrix4(root.matrixWorld).applyMatrix4(inv.copy(bone.matrixWorld).invert());
-    if (bones.Hips && bones.Spine2) {
-      this.waistB = bones.Hips;
-      this.waistL = toLocal(bones.Hips, BODY.waist);
-      this.chestB = bones.Spine2;
-      this.chestL = toLocal(bones.Spine2, BODY.chest);
-    }
     const names = Object.keys(bones).filter((n) => /^pano_.+_\d+$/.test(n));
     const depth = (o: THREE.Object3D) => {
       let d = 0;
@@ -139,9 +104,9 @@ export class ClothSim {
       // pano_<família>[<n> ou L/R/F/C]_<k>
       const m = /^pano_([a-z]+?)([LRCF]|\d+)?_(\d+)$/.exec(n);
       if (!m) continue;
-      const p = PARAMS[m[1]] ?? PARAMS.saia;
+      const p = PARAMS[m[1]];
+      if (!p) continue; // (as correntes antigas da roupa: hoje é o tecido que cuida)
       const k = +m[3];
-      const inRing = (m[1] === 'saia' || m[1] === 'capa') && m[2] !== undefined && /^\d+$/.test(m[2]);
       const pre = n.slice(0, n.lastIndexOf('_'));
       const tailBone = bones[`${pre}_${k + 1}`] ?? bones[`${pre}_fim`];
       const bone = bones[n];
@@ -159,31 +124,20 @@ export class ClothSim {
         len: 0,
         cols: p.cols.map((c) => capByName[c]).filter((c) => c),
         depth: depth(bone),
-        ring: inRing ? `${m[1]}_${k}` : null,
-        ringIx: inRing ? +m[2] : 0,
         target: new THREE.Vector3(),
+        h0: new THREE.Vector3(),
+        h1: new THREE.Vector3(),
+        t0: new THREE.Vector3(),
+        t1: new THREE.Vector3(),
       });
     }
-    // os pais antes dos filhos; cada nível de profundidade anda junto (para as rodas se segurarem)
+    // os pais antes dos filhos
     this.joints.sort((x, y) => x.depth - y.depth);
     for (const j of this.joints) {
-      let L = this.levels[this.levels.length - 1];
-      if (!L || L.joints[0].depth !== j.depth) this.levels.push((L = { joints: [], rings: [] }));
-      L.joints.push(j);
+      const L = this.levels[this.levels.length - 1];
+      if (L && L[0].depth === j.depth) L.push(j);
+      else this.levels.push([j]);
     }
-    for (const L of this.levels) {
-      const by: Record<string, Joint[]> = {};
-      for (const j of L.joints) if (j.ring) (by[j.ring] ??= []).push(j);
-      L.rings = Object.values(by).map((r) => r.sort((a, b) => a.ringIx - b.ringIx));
-    }
-  }
-
-  // o corpo, neste quadro (mundo): a cintura, o peito e os raios, para a manga encostar
-  body(out: { waist: THREE.Vector3; chest: THREE.Vector3 }) {
-    if (!this.waistB || !this.chestB) return false;
-    out.waist.copy(this.waistL).applyMatrix4(this.waistB.matrixWorld);
-    out.chest.copy(this.chestL).applyMatrix4(this.chestB.matrixWorld);
-    return true;
   }
 
   reset() {
@@ -193,12 +147,13 @@ export class ClothSim {
   private inv = new THREE.Matrix4();
   private gm = new THREE.Matrix4();
   private spring = new THREE.Vector3();
+  private modelQ = new THREE.Quaternion();
+  private hang = new THREE.Vector3();
 
   // depois da animação e dos braços; `group` = o Escrivão inteiro (para a mureta, em coordenadas dele); `press` = a mureta a esta distância à frente
   step(dt: number, t: number, group: THREE.Object3D, press?: number) {
     if (!this.joints.length) return;
-    const root = this.joints[0].bone.parent!;
-    root.updateMatrixWorld(true);
+    this.model.updateMatrixWorld(true);
     group.getWorldScale(_s);
     const sc = _s.x;
     // um salto (a cena trocou de lugar, ou o jogo parou um tempo): recomeça do repouso
@@ -209,7 +164,8 @@ export class ClothSim {
       c.wa.copy(c.al).applyMatrix4(c.a.matrixWorld);
       c.wb.copy(c.bl).applyMatrix4(c.b.matrixWorld);
     }
-    this.acc = Math.min(this.acc + dt, 4 * H);
+    const acc0 = this.acc;
+    this.acc = Math.min(this.acc + dt, 30 * H);
     let n = 0;
     while (this.acc >= H) {
       this.acc -= H;
@@ -219,30 +175,37 @@ export class ClothSim {
     this.inv.copy(group.matrixWorld).invert();
     const fresh = this.fresh;
     this.fresh = false;
-    const modelQ = this.model.getWorldQuaternion(new THREE.Quaternion());
-    const hang = new THREE.Vector3();
+    const modelQ = this.model.getWorldQuaternion(this.modelQ);
+    const hang = this.hang;
     for (const L of this.levels) {
-      for (const j of L.joints) {
+      for (const j of L) {
         const parent = j.bone.parent!;
         // a cabeça do osso e a ponta de repouso (onde a animação a deixaria)
         j.bone.quaternion.copy(j.restQ);
         j.bone.updateMatrixWorld(false);
-        j.bone.getWorldPosition(j.head);
+        j.h0.copy(j.h1);
+        j.t0.copy(j.t1);
+        j.bone.getWorldPosition(j.h1);
         parent.getWorldQuaternion(_q).multiply(j.restQ);
         j.len = j.tailLocal.length() * j.bone.getWorldScale(_v2).x;
         j.restDir.copy(j.tailLocal).normalize().applyQuaternion(_q);
         // a ponta de repouso: para onde o corpo a leva, misturado com o pano pendendo de pé (`hang`)
         hang.copy(j.hangDir).applyQuaternion(modelQ).multiplyScalar(j.p.hang).addScaledVector(j.restDir, 1 - j.p.hang).normalize();
-        j.target.copy(j.head).addScaledVector(hang, j.len);
+        j.t1.copy(j.h1).addScaledVector(hang, j.len);
         if (fresh) {
-          j.tail.copy(j.target);
-          j.prev.copy(j.target);
+          j.h0.copy(j.h1);
+          j.t0.copy(j.t1);
+          j.tail.copy(j.t1);
+          j.prev.copy(j.t1);
         }
       }
       for (let i = 0; i < n; i++) {
-        for (const j of L.joints) {
+        const u = Math.min(1, Math.max(0, ((i + 1) * H - acc0) / Math.max(dt, 1e-6)));
+        for (const j of L) {
+          j.head.lerpVectors(j.h0, j.h1, u);
+          j.target.lerpVectors(j.t0, j.t1, u);
           // inércia + mola para o repouso + gravidade (+ brisa)
-          _v2.subVectors(j.tail, j.prev).multiplyScalar(1 - j.p.damp);
+          _v2.subVectors(j.tail, j.prev).multiplyScalar(Math.sqrt(1 - j.p.damp));
           j.prev.copy(j.tail);
           this.spring.subVectors(j.target, j.tail);
           j.tail.add(_v2).addScaledVector(this.spring, j.p.k * H * H).addScaledVector(DOWN, G * j.p.grav * sc * H * H);
@@ -252,31 +215,16 @@ export class ClothSim {
             j.tail.z += w * 0.5;
           }
         }
-        // as vizinhas da mesma roda se seguram (a distância entre as pontas volta para a de repouso)
-        for (const R of L.rings) {
-          for (let it = 0; it < 2; it++)
-            for (let a = 0; a < R.length; a++) {
-              const A = R[a];
-              const B = R[(a + 1) % R.length];
-              const d0 = A.target.distanceTo(B.target);
-              _v2.subVectors(B.tail, A.tail);
-              const d = _v2.length();
-              if (d < 1e-6) continue;
-              const c = ((d - d0) / d) * 0.5 * RING_STIFF;
-              A.tail.addScaledVector(_v2, c);
-              B.tail.addScaledVector(_v2, -c);
-            }
-        }
-        for (const j of L.joints) this.constrain(j, sc, press);
+        for (const j of L) this.constrain(j, sc, press);
       }
-      for (const j of L.joints) {
+      for (const j of L) {
         // o osso aponta para a ponta simulada
         const parent = j.bone.parent!;
-        _v2.subVectors(j.tail, j.head).normalize();
+        _v2.lerpVectors(j.prev, j.tail, this.acc / H).sub(j.h1).normalize();
         _q2.setFromUnitVectors(j.restDir, _v2);
         parent.getWorldQuaternion(_q);
-        const world = _q2.multiply(_q.clone().multiply(j.restQ));
-        j.bone.quaternion.copy(_q.invert().multiply(world));
+        _q2.multiply(_q3.copy(_q).multiply(j.restQ));
+        j.bone.quaternion.copy(_q.invert().multiply(_q2));
         j.bone.updateMatrixWorld(true);
       }
     }

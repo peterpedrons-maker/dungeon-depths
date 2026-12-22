@@ -32,6 +32,8 @@ export interface ScribePose {
   sit?: number; // 0..1 SENTADO (cap. 4, C4.6): a túnica dobra no quadril e no joelho (quem desce o corpo até o assento é a sala: `SENTA_Y`)
   restAt?: [number, number, number]; // onde a mão ESQUERDA pousa no `rest` (em vez da borda à frente): o joelho, a face do dado
   grip?: number; // 0..1 os dedos da mão direita se fecham (segurando o dado por cima); `open` os abre
+  palma?: number; // 0..1 a palma da mão direita para cima (oferecendo, ou mostrando o dado)
+  banco?: [number, number]; // onde ele senta: a altura do assento acima do chão, e a beira da frente dele, em m à frente do quadril (negativo: atrás); só de costas para ele: a beira gira com quem senta
 }
 
 export interface Scribe {

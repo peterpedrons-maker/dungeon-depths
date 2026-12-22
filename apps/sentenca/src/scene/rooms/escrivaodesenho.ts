@@ -64,10 +64,12 @@ function regionOf(r: number, g: number, b: number) {
 // A REGIÃO É DO TRIÂNGULO, não do pixel: a textura tem dobras e sombras pintadas (classificar pixel a pixel dava pintas pretas por todo o
 // manto). Cada triângulo vota com 7 pontos da textura; a malha é desindexada para cada triângulo ter a cor dele (a borda entre regiões cai
 // numa aresta, limpa, e vira traço). A posição e a normal continuam as mesmas nos vértices repetidos: o casco do traço não racha.
-function regionsByTriangle(m: THREE.SkinnedMesh) {
+// (a roupa é tecido: `scribePano.ts` reescreve os pontos da malha original a cada quadro; `segue` leva-os para a malha desindexada)
+function regionsByTriangle(m: THREE.SkinnedMesh): () => void {
   const map = (m.material as THREE.MeshLambertMaterial).map;
   const img = map?.image as (CanvasImageSource & { width: number; height: number }) | undefined;
-  let geo = m.geometry;
+  const de = m.geometry;
+  let geo = de;
   if (geo.index) geo = geo.toNonIndexed();
   const uv = geo.attributes.uv as THREE.BufferAttribute | undefined;
   const n = geo.attributes.position.count;
@@ -105,6 +107,20 @@ function regionsByTriangle(m: THREE.SkinnedMesh) {
   }
   geo.setAttribute('aRegion', new THREE.BufferAttribute(reg, 1));
   m.geometry = geo;
+  const ix = de.index;
+  return () => {
+    if (!ix) return;
+    for (const n of ['position', 'normal']) {
+      const a = de.attributes[n];
+      const b = geo.attributes[n];
+      if (!a || !b) continue;
+      for (let i = 0; i < ix.count; i++) {
+        const k = ix.getX(i);
+        b.setXYZ(i, a.getX(k), a.getY(k), a.getZ(k));
+      }
+      b.needsUpdate = true;
+    }
+  };
 }
 
 type Mats = { fill: THREE.MeshLambertMaterial; hull: THREE.MeshBasicMaterial; pre: THREE.MeshBasicMaterial; u: Record<string, THREE.IUniform> };
@@ -130,10 +146,16 @@ function drawnMats(map: THREE.Texture | null, chain: THREE.Material['onBeforeCom
       .replace('#include <common>', `#include <common>\nvarying vec3 vBind;\nattribute float aRegion;\nvarying float vRegion;`)
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvBind = position;\n\tvRegion = aRegion;');
   };
+  // (do material do rig fica só a parte dos vértices, as camadas do pano: a pintura aqui é outra)
+  const soVertice = (m: THREE.Material, sh: THREE.WebGLProgramParametersWithUniforms, r: THREE.WebGLRenderer) => {
+    const frag = sh.fragmentShader;
+    chain?.call(m, sh, r);
+    sh.fragmentShader = frag;
+  };
   // ─ o preenchimento: cor chapada da região, luz em faixas, a falha de giz ─
   const fill = new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide });
   fill.onBeforeCompile = (sh, r) => {
-    chain?.call(fill, sh, r);
+    soVertice(fill, sh, r);
     Object.assign(sh.uniforms, u);
     vBind(sh);
     sh.fragmentShader = sh.fragmentShader
@@ -194,7 +216,7 @@ int regionOf(vec3 c) {
   // ─ o traço: o casco de trás, empurrado para fora na TELA (largura fixa em pixels), um pouco para trás em profundidade ─
   const hull = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.BackSide });
   hull.onBeforeCompile = (sh, r) => {
-    chain?.call(hull, sh, r);
+    soVertice(hull, sh, r);
     Object.assign(sh.uniforms, u);
     vBind(sh);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nuniform float uPx;\nuniform vec2 uRes;\nuniform float uZb;`).replace(
@@ -218,14 +240,15 @@ int regionOf(vec3 c) {
   // ─ a passagem só de profundidade: onde a cor falha e some, vê-se o que está atrás DELA, nunca o avesso do traço ─
   const pre = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 });
   pre.onBeforeCompile = (sh, r) => {
-    chain?.call(pre, sh, r);
+    soVertice(pre, sh, r);
     Object.assign(sh.uniforms, u);
   };
   pre.customProgramCacheKey = () => 'escrivao-desenho-pre';
   return { fill, hull, pre, u };
 }
 
-function applyDrawn(group: THREE.Group, fase: number) {
+function applyDrawn(group: THREE.Group, fase: number): () => void {
+  const seguem: (() => void)[] = [];
   const meshes: THREE.SkinnedMesh[] = [];
   group.traverse((o) => {
     const m = o as THREE.SkinnedMesh;
@@ -233,7 +256,7 @@ function applyDrawn(group: THREE.Group, fase: number) {
   });
   const vp = new THREE.Vector4();
   for (const m of meshes) {
-    regionsByTriangle(m);
+    seguem.push(regionsByTriangle(m));
     const old = m.material as THREE.MeshLambertMaterial;
     const { fill, hull, pre, u } = drawnMats(old.map, old.onBeforeCompile === THREE.Material.prototype.onBeforeCompile ? null : old.onBeforeCompile, fase);
     m.material = fill;
@@ -253,6 +276,7 @@ function applyDrawn(group: THREE.Group, fase: number) {
     p.castShadow = p.receiveShadow = false;
     m.parent!.add(h, p);
   }
+  return () => seguem.forEach((f) => f());
 }
 
 export function buildEscrivaoDesenho(_ctx: Ctx): Room {
@@ -291,8 +315,9 @@ export function buildEscrivaoDesenho(_ctx: Ctx): Room {
   holder.rotation.y = 0.42; // três quartos (o capuz e a manga leem)
   holder.add(sc.group);
   kit.group.add(holder);
+  let segue: (() => void) | null = null;
   void sc.ready.then((ok) => {
-    if (ok && FASE > 0) applyDrawn(sc.group, FASE);
+    if (ok && FASE > 0) segue = applyDrawn(sc.group, FASE);
     adoptLayers(kit.group, sc.group);
   });
   const W = window as unknown as { __escClock?: number; __escrivaoDesenho?: unknown };
@@ -310,6 +335,7 @@ export function buildEscrivaoDesenho(_ctx: Ctx): Room {
   const step = (dt: number) => {
     myT += dt;
     sc.animate(dt, myT, pose(myT));
+    segue?.();
   };
 
   return {

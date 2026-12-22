@@ -1,65 +1,108 @@
-// O Escrivão ANIMADO (DESIGN.md §70). É o mesmo Escrivão de `scribe.ts`, assado numa malha só (`tools/escrivao_mixamo.ts`), com esqueleto e
+// O Escrivão ANIMADO (DESIGN.md §70; refeito em 22/12, DIRECAO_DE_ARTE.md §10.1). É o mesmo Escrivão de `scribe.ts`, com o esqueleto e as duas
 // animações feitos no Mixamo pelo Pedro: "Start Walking" (andar) e "Standing Torch Inspect Downward" (olhar para baixo). Arquivo:
-// `public/models/escrivao.glb` (gerado por `tools/escrivao_glb.py`).
+// `public/models/escrivao.glb` (a malha e a textura saem de `tools/escrivao_feitura.py`).
 //
-// A interface é a mesma do Escrivão de código (`Scribe`): as cenas não mudam. O que cada parte da pose faz aqui:
-// · walk  → o ciclo de passos recortado de dentro do "Start Walking" (a raiz não anda: quem move o Escrivão é o jogo), na velocidade pedida;
-// · lean  → o "olhar para baixo" do começo até ele estar debruçado (0 = de pé, 1 = debruçado); parado, um vaivém lento no fundo da pose;
-// · rest  → a mão esquerda pousada na borda à frente (a animação original segura uma tocha com essa mão: aqui ela fica sempre por código);
-// · back / raise / reach → a mão direita vai às costas (para dentro do manto), sobe alta à frente ou se estende (dois ossos, por código);
-// · open  → a mão direita se inclina e o que estava nela cai; headYaw / headPitch somam um giro à cabeça.
-// Enquanto o arquivo não chega (ou se falhar), quem aparece é o Escrivão de código; `?escrivao=antigo` usa sempre o de código.
+// A interface é a mesma do Escrivão de código (`Scribe`): as cenas não mudam. O que cada coisa faz aqui:
+// · o CORPO chega depois: quando a cena parte, para ou vira, o peso dele atrasa e assenta (as molas `ex`, `ez`, `gQ`, `gP`, `gC`); virando, a cabeça
+//   vai na frente, o peito segue e o quadril chega por último;
+// · os PÉS pisam no chão e ficam onde pisaram (`Passos`, scribeMotion.ts); o corpo de cima anda no compasso deles;
+// · `walk` = a velocidade da cena (m/s); `lean` = debruçar (o "olhar para baixo" do Mixamo, com um vaivém lento no fundo);
+// · `rest`, `reach`, `back`, `raise`, `write`, `hold` = as mãos vão a um ponto (o braço é dobrado por conta, ombro e cotovelo); `palma` = a palma
+//   para cima; `grip` e `open` = os dedos;
+// · `sit` = sentado, com `banco` dizendo onde está o assento: o pano se dobra sozinho em cima dele;
+// · parado, ele respira, troca o peso de perna e olha um pouco, sem se repetir; os olhos piscam devagar.
+//
+// A ROUPA é pano de verdade (`scribePano.ts`): cai, atrasa, dobra e não atravessa o corpo. A CHAVE do cinto só aparece com `setKey(true)`
+// (o capítulo 4: decisão do Pedro, HISTORIA.md).
+//
+// Se o arquivo não carregar, fica o Escrivão de código (`?escrivao=antigo` também o mostra).
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { makeScribe, type Scribe, type ScribePose } from './scribe';
-import { ClothSim, BODY } from './scribeCloth';
+import { ClothSim } from './scribeCloth';
+import { Pano, type CorpoDoPano } from './scribePano';
+import { doisOssos, Folego, giraMundo, giroMundo, Mola, Mola3, Passos, PE_X, PE_Z, Piscada, poeGiro, ruido, suave, volta } from './scribeMotion';
 
-// A MANGA ENCOSTA NO CORPO (DESIGN.md §114): depois do esqueleto, cada ponto da manga e da luva (`aPush`) que cairia dentro do corpo é
-// empurrado para a superfície dele: o sino da túnica (em pé, da cintura para baixo) e o tronco (da cintura ao peito). Tudo no espaço da malha.
-const PUSH_GLSL = `
-attribute float aPush;
-uniform vec3 uWaist;
-uniform vec3 uChest;
-uniform vec3 uUp;
-uniform vec4 uBody; // raio do tronco, raio do sino na cintura, quanto o sino abre por metro, o quanto está ligado (0 a 1)
-vec3 bodyPush(vec3 p) {
-  vec3 w = p - uWaist;
-  float hy = dot(w, uUp);
-  if (hy < 0.05) {
-    float r = uBody.y + max(-hy, 0.0) * uBody.z;
-    vec3 hor = w - uUp * hy;
-    float l = length(hor);
-    if (l < r && l > 1e-5) p += hor * (r / l - 1.0);
-  }
-  vec3 ab = uChest - uWaist;
-  float t = clamp(dot(p - uWaist, ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0);
-  vec3 c = uWaist + ab * t;
-  vec3 d = p - c;
-  float l2 = length(d);
-  if (l2 < uBody.x && l2 > 1e-5) p = c + d * (uBody.x / l2);
-  return p;
-}
-// SENTADO (cap. 4, C4.6): o que está abaixo do quadril (a túnica, a barra, os sapatos) se dobra para a frente ao longo da coxa e cai do joelho
-uniform vec3 uHip;
-uniform vec3 uFwd;
-uniform vec2 uSit; // o quanto (0 a 1), o comprimento da coxa
-vec3 sitBend(vec3 p) {
-  vec3 w = p - uHip;
-  float d = -dot(w, uUp);
-  if (d < -0.05 * uSit.y) return p;
-  float z = dot(w, uFwd);
-  vec3 side = w + uUp * d - uFwd * z;
-  float L = uSit.y;
-  float a = uSit.x * 1.5708 * smoothstep(-0.05, 0.42, d / L);
-  vec3 T = -uUp * cos(a) + uFwd * sin(a);
-  vec3 N = uFwd * cos(a) + uUp * sin(a);
-  float k = smoothstep(0.78, 1.16, d / L);
-  vec3 coxa = T * min(d, L * 1.05) + N * z;
-  vec3 canela = T * L - uUp * (d - L) + uFwd * z;
-  return uHip + side + mix(coxa, canela, k * uSit.x);
-}
+// O PANO DESENHADO (`tools/escrivao_feitura.py`): no alfa da textura vai a inclinação de cada dobra (0 = buraco da barra puída): a luz pega um lado
+// dela e larga o outro. A LUZ DE RECORTE: um fio frio na beira do pano, mais em cima, para o vulto não se fundir ao escuro (some no preto do
+// capuz, e acompanha o brilho próprio: na boca do poço, em contraluz, quase não há). O AVESSO do pano é quase preto (dentro da manga, por baixo da saia). `uSome`: entrar e sair em PONTILHADO, como o resto do jogo
+// se desfaz, em vez de ficar translúcido (translúcido, viam-se as camadas de dentro da roupa).
+const PANO_PARS = `
+uniform float uSome;
+float esBayer2(vec2 a){ a = floor(a); return fract(a.x / 2.0 + a.y * a.y * 0.75); }
 `;
+const PANO_MAPA = `
+	vec4 esT = texture2D(map, vMapUv);
+	if (esT.a < 0.02) discard;
+	if (uSome < 0.999 && esBayer2(0.5 * gl_FragCoord.xy) * 0.25 + esBayer2(gl_FragCoord.xy) + 0.03 > uSome) discard;
+	diffuseColor.a = 1.0;
+`;
+const PANO_NORMAL = `
+	{
+		vec3 esX = dFdx(-vViewPosition);
+		vec3 esY = dFdy(-vViewPosition);
+		vec2 esU = dFdx(vMapUv);
+		vec2 esV = dFdy(vMapUv);
+		vec3 esTan = (esX * esV.y - esY * esU.y) * sign(esU.x * esV.y - esU.y * esV.x);
+		float esL = dot(esTan, esTan);
+		if (esL > 1e-18) normal = normalize(normal - esTan * inversesqrt(esL) * (esT.a - 0.502) * 2.1);
+	}
+`;
+const PANO_LUZ = `
+	{
+		float esF = 1.0 - abs(dot(normal, normalize(vViewPosition)));
+		float esCima = 0.45 + 0.55 * clamp(dot((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, normal) + 0.35, 0.0, 1.0);
+		float esLum = smoothstep(0.004, 0.03, dot(diffuseColor.rgb, vec3(0.333)));
+		outgoingLight += vec3(0.30, 0.27, 0.56) * emissive.r * smoothstep(0.52, 0.86, esF) * esCima * esLum;
+		if (!gl_FrontFacing) outgoingLight *= 0.12;
+	}
+`;
+// A ORDEM DAS CAMADAS também na tela: cada peça vale uns centímetros a mais que a de dentro na hora de decidir quem aparece (só a profundidade muda, a
+// forma não). O pano já não se atravessa ponto a ponto (scribePano.ts); isto cobre o que sobra ENTRE os pontos, numa dobra fechada, onde duas
+// malhas de triângulos se cortam por um dedo. As mãos (−4) abrem mão disso quando seguram ou mostram o dado, para ele não sumir atrás da palma.
+export const CAMADA = 0.01; // (o atributo vem em centímetros)
+const PARS_CAMADA = `
+#ifdef ESC_CAMADA
+#else
+attribute float _camada;
+#endif
+uniform float uMaoLivre;
+`;
+const VERT_CAMADA = `
+	{
+		#ifdef ESC_CAMADA
+		float esK = ESC_CAMADA;
+		#else
+		float esK = _camada < 0.0 ? -_camada * uMaoLivre : _camada;
+		#endif
+		vec4 esP = projectionMatrix * vec4(mvPosition.xyz * (1.0 - esK * ${CAMADA} / max(0.3, length(mvPosition.xyz))), 1.0);
+		gl_Position.z = esP.z * gl_Position.w / esP.w;
+	}
+`;
+const naCamada = (sh: THREE.WebGLProgramParametersWithUniforms, livre: THREE.IUniform) => {
+  sh.uniforms.uMaoLivre = livre;
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${PARS_CAMADA}`).replace('#include <project_vertex>', `#include <project_vertex>\n${VERT_CAMADA}`);
+};
+// (os olhos somem no MESMO pontilhado do pano: de costas, não aparecem pelos furos do capuz)
+const soSome = (m: THREE.Material, some: THREE.IUniform) => {
+  (m.defines ??= {}).ESC_CAMADA = '7.5'; // (com o capuz)
+  m.onBeforeCompile = (sh) => {
+    naCamada(sh, some);
+    sh.uniforms.uSome = some;
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\n${PANO_PARS}`).replace('#include <map_fragment>', '#include <map_fragment>\n\tif (uSome < 0.999 && esBayer2(0.5 * gl_FragCoord.xy) * 0.25 + esBayer2(gl_FragCoord.xy) + 0.03 > uSome) discard;');
+  };
+  m.customProgramCacheKey = () => 'escrivao-some';
+};
+const pano = (sh: THREE.WebGLProgramParametersWithUniforms, some: THREE.IUniform, livre: THREE.IUniform) => {
+  sh.uniforms.uSome = some;
+  naCamada(sh, livre);
+  sh.fragmentShader = sh.fragmentShader
+    .replace('#include <common>', `#include <common>\n${PANO_PARS}`)
+    .replace('#include <map_fragment>', `#include <map_fragment>\n${PANO_MAPA}`)
+    .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${PANO_NORMAL}`)
+    .replace('#include <opaque_fragment>', `${PANO_LUZ}\n#include <opaque_fragment>`);
+};
 
 export const SCRIBE_RIG = typeof location === 'undefined' || new URLSearchParams(location.search).get('escrivao') !== 'antigo';
 // `?pano=0` desliga a roupa com peso (para comparar: DESIGN.md §114)
@@ -74,13 +117,11 @@ export function preloadScribeRig() {
     rigP = new Promise((res) =>
       new GLTFLoader().load(
         `${base}models/escrivao.glb`,
-        (g) => {
-          robeNotTrousers(g);
-          res(g);
-        },
+        (g) => res(g),
         undefined,
         () => {
           console.warn('Escrivão animado: o arquivo não carregou; fica o de código');
+
           res(null);
         },
       ),
@@ -89,95 +130,18 @@ export function preloadScribeRig() {
   return rigP;
 }
 
-// A TÚNICA NÃO É CALÇA (DESIGN.md §81). O Mixamo prendeu a túnica de baixo, a barra do casaco e a estola aos ossos das PERNAS: a cada passo o
-// pano ia junto com a coxa e o pé, a barra se esticava em cunha para trás, a estola rasgava em tiras e a túnica parecia uma calça (o andar
-// "estranho" que o Pedro viu). Aqui, uma vez no arquivo carregado, o pano que estava nas pernas passa para o QUADRIL e só um pouco dele fica
-// na coxa do mesmo lado (a barra balança de leve com o passo, como o pano do Escrivão de código); só os sapatos (o quase preto da textura,
-// embaixo da barra) continuam nos pés e andam o passo inteiro.
-const ROBE_SWAY = 0.22; // quanto do pano fica na coxa (0 = um sino rígido no quadril)
-function robeNotTrousers(g: GLTF) {
-  g.scene.traverse((o) => {
-    const m = o as THREE.SkinnedMesh;
-    if (!m.isSkinnedMesh) return;
-    const geo = m.geometry;
-    const si = geo.attributes.skinIndex as THREE.BufferAttribute;
-    const sw = geo.attributes.skinWeight as THREE.BufferAttribute;
-    const uv = geo.attributes.uv as THREE.BufferAttribute | undefined;
-    const names = m.skeleton.bones.map((b) => b.name.replace('mixamorig', '').replace(':', ''));
-    const idx = (n: string) => names.indexOf(n);
-    const hips = idx('Hips');
-    const up = { Left: idx('LeftUpLeg'), Right: idx('RightUpLeg') };
-    if (hips < 0 || up.Left < 0 || up.Right < 0) return;
-    const sideOf = names.map((n) => (/^(Left|Right)(UpLeg|Leg|Foot|ToeBase|Toe_End)$/.exec(n)?.[1] as 'Left' | 'Right' | undefined) ?? null);
-    // os sapatos: triângulos cuja cor (no meio do triângulo, na textura) é o quase preto deles (~26, 22, 32); o forro escuro da túnica é roxo
-    const shoe = new Uint8Array(si.count);
-    const img = (m.material as THREE.MeshStandardMaterial).map?.image as CanvasImageSource & { width: number; height: number };
-    if (uv && img?.width) {
-      const cv = document.createElement('canvas');
-      cv.width = img.width;
-      cv.height = img.height;
-      const cx = cv.getContext('2d', { willReadFrequently: true })!;
-      cx.drawImage(img, 0, 0);
-      const px = cx.getImageData(0, 0, img.width, img.height).data;
-      const index = geo.index;
-      const tri = index ? index.count / 3 : si.count / 3;
-      const vi = (k: number) => (index ? index.getX(k) : k);
-      for (let t = 0; t < tri; t++) {
-        const a = vi(t * 3);
-        const b = vi(t * 3 + 1);
-        const c = vi(t * 3 + 2);
-        const u = (uv.getX(a) + uv.getX(b) + uv.getX(c)) / 3;
-        const v = (uv.getY(a) + uv.getY(b) + uv.getY(c)) / 3;
-        const x = Math.min(img.width - 1, Math.max(0, Math.floor(u * img.width)));
-        const y = Math.min(img.height - 1, Math.max(0, Math.floor(v * img.height)));
-        const o4 = (y * img.width + x) * 4;
-        if (px[o4] < 40 && px[o4 + 1] < 36 && px[o4 + 2] < 46) shoe[a] = shoe[b] = shoe[c] = 1;
-      }
-    }
-    const w = new Map<number, number>();
-    for (let i = 0; i < si.count; i++) {
-      if (shoe[i]) continue;
-      w.clear();
-      let moved = 0;
-      for (let k = 0; k < 4; k++) {
-        const bi = si.getComponent(i, k);
-        const wi = sw.getComponent(i, k);
-        if (wi <= 0) continue;
-        const side = sideOf[bi];
-        if (side) {
-          w.set(up[side], (w.get(up[side]) ?? 0) + wi * ROBE_SWAY);
-          moved += wi * (1 - ROBE_SWAY);
-        } else w.set(bi, (w.get(bi) ?? 0) + wi);
-      }
-      if (moved <= 0) continue;
-      w.set(hips, (w.get(hips) ?? 0) + moved);
-      const top = [...w.entries()].sort((p, q) => q[1] - p[1]).slice(0, 4);
-      const sum = top.reduce((s, e) => s + e[1], 0);
-      for (let k = 0; k < 4; k++) {
-        si.setComponent(i, k, top[k]?.[0] ?? 0);
-        sw.setComponent(i, k, top[k] ? top[k][1] / sum : 0);
-      }
-    }
-    si.needsUpdate = true;
-    sw.needsUpdate = true;
-  });
-}
-
 // ── os recortes das animações (medidos no arquivo; ver DESIGN.md §70) ──
 // O ciclo de passos estável: 1,067 s … 2,551 s do "Start Walking". O período do passo é ~1,48 s (achado por busca: é o recorte em que a pose do
 // fim mais se parece com a do começo; o antigo, 1,15 + 1,333 s, era curto demais e as pernas pulavam de fase a cada volta).
 // (os números ficam num objeto para os testes poderem comparar recortes; o jogo usa estes)
-// os dedos da mão direita (o modelo tem uma corrente só, a luva): fecham no `grip` e abrem no `open` (DESIGN.md §187)
-const FINGERS = ['RightHandIndex1', 'RightHandIndex2', 'RightHandIndex3'];
 export const WALK_CUT = { a: 1.067, l: 1.484, seam: 0.35 };
 // no "olhar para baixo", aos 1,78 s ele já está debruçado e quase parado (depois varre de um lado ao outro e levanta); parado debruçado, um
 // vaivém lento dentro deste trecho
 const LOOK_SWAY: [number, number] = [1.78, 2.35];
 const IDLE_T = 0.2; // a pose de pé, do começo do "Start Walking"
-// SENTADO: a coxa (m, sem a escala do grupo) e a altura do quadril menos o pano embaixo dele: `group.y = assento − SENTA_Y × escala`
-const COXA = 0.44;
+// SENTADO: a altura do quadril menos o pano embaixo dele: `group.y = assento − SENTA_Y × escala`
 export const SENTA_Y = 0.78;
-const ARM_HOLD = 0.7; // andando, o quanto os braços vão para junto do corpo (o resto é o balanço da animação)
+const SAPATO_Z = 0.16; // (o meio do sapato na malha, na pose de ligação)
 // os olhos do Escrivão de código (mesmas medidas do modelo assado: mesma origem, pose A)
 const EYES: [number, number, number][] = [
   [-0.077, 1.703, 0.17],
@@ -255,59 +219,37 @@ function stillClip(src: THREE.AnimationClip, t: number, name: string) {
   return new THREE.AnimationClip(name, 1, tracks);
 }
 
-// dois ossos (braço e antebraço) apontados para que a mão chegue em `target` (mundo); `pole` puxa o cotovelo para o lado certo.
-// O resultado é misturado com a pose da animação por `w`.
-const _a = new THREE.Vector3();
-const _b = new THREE.Vector3();
-const _c = new THREE.Vector3();
-const _d = new THREE.Vector3();
-const _e = new THREE.Vector3();
-const _p = new THREE.Vector3();
-const _q = new THREE.Quaternion();
+// a fase do ciclo em que o pé ESQUERDO pisa (para o corpo de cima andar no compasso dos pés): medida uma vez no arquivo
+let pisaEsq = -1;
+
+const _v1 = new THREE.Vector3();
+const _v2 = new THREE.Vector3();
+const _v3 = new THREE.Vector3();
+const _v4 = new THREE.Vector3();
+const _q1 = new THREE.Quaternion();
 const _q2 = new THREE.Quaternion();
 const _q3 = new THREE.Quaternion();
-function aimBone(bone: THREE.Bone, from: THREE.Vector3, to: THREE.Vector3) {
-  // gira o osso (no mundo) para que a direção `from` vire `to`, e devolve isso em coordenadas do pai
-  _q.setFromUnitVectors(from, to);
-  bone.getWorldQuaternion(_q2);
-  _q2.premultiply(_q);
-  bone.parent!.getWorldQuaternion(_q3);
-  bone.quaternion.copy(_q3.invert().multiply(_q2));
-  bone.updateMatrixWorld(true);
+const _m = new THREE.Matrix4();
+const X = new THREE.Vector3();
+const Y = new THREE.Vector3(); // (nos giros do corpo, sempre o alto do mundo)
+const Z = new THREE.Vector3();
+
+// o pé (o osso duro do sapato) e a mão (para onde os dedos e a palma apontam), medidos na pose de ligação
+interface PeOsso {
+  perna: THREE.Bone;
+  pe: THREE.Bone;
+  q0: THREE.Quaternion;
+  d0: THREE.Vector3; // do meio do sapato ao osso
 }
-function twoBoneIK(up: THREE.Bone, low: THREE.Bone, end: THREE.Bone, target: THREE.Vector3, pole: THREE.Vector3, w: number) {
-  if (w <= 0.001) return;
-  const keepU = up.quaternion.clone();
-  const keepL = low.quaternion.clone();
-  up.getWorldPosition(_a);
-  low.getWorldPosition(_b);
-  end.getWorldPosition(_c);
-  const l1 = _a.distanceTo(_b);
-  const l2 = _b.distanceTo(_c);
-  _d.subVectors(target, _a);
-  const dist = THREE.MathUtils.clamp(_d.length(), Math.abs(l1 - l2) + 1e-3, l1 + l2 - 1e-3);
-  _d.normalize();
-  const cosA = (l1 * l1 + dist * dist - l2 * l2) / (2 * l1 * dist);
-  const sinA = Math.sqrt(Math.max(0, 1 - cosA * cosA));
-  _p.subVectors(pole, _a);
-  _p.addScaledVector(_d, -_p.dot(_d));
-  if (_p.lengthSq() < 1e-6) _p.set(0, -1, 0);
-  _p.normalize();
-  const elbow = _e.copy(_a).addScaledVector(_d, l1 * cosA).addScaledVector(_p, l1 * sinA);
-  aimBone(up, _b.sub(_a).normalize(), elbow.clone().sub(_a).normalize());
-  low.getWorldPosition(_b);
-  end.getWorldPosition(_c);
-  const want = _a.copy(_d).multiplyScalar(dist).add(up.getWorldPosition(new THREE.Vector3())).sub(_b).normalize();
-  aimBone(low, _c.sub(_b).normalize(), want);
-  if (w < 0.999) {
-    up.quaternion.copy(keepU.slerp(up.quaternion, w));
-    low.quaternion.copy(keepL.slerp(low.quaternion, w));
-    up.updateMatrixWorld(true);
-  }
+interface MaoOsso {
+  mao: THREE.Bone;
+  cot: THREE.Bone;
+  base: THREE.Quaternion; // (da base dedos/palma ao osso)
+  dedos: { b: THREE.Bone; q: THREE.Quaternion; eixo: THREE.Vector3; k: number }[];
 }
 
 // `wind`: brisa nos lugares abertos (0 a 1), mexe a roupa mesmo parado
-export function makeScribeRig(o: { fog?: boolean; wind?: number } = {}): Scribe & { ready: Promise<boolean> } {
+export function makeScribeRig(o: { fog?: boolean; wind?: number } = {}): Scribe & { ready: Promise<boolean>; pernas?: () => [THREE.Vector3, THREE.Vector3, number][]; tecido?: () => Pano | null; maoLivre?: () => number } {
   const fallback = makeScribe();
   // (personagem: a conferência de colisão não o mede como objeto; cada sala põe a caixa dele onde ele está, DESIGN.md §124)
   fallback.group.userData.noCollide = true;
@@ -321,98 +263,155 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number } = {}): Scribe 
   const head = new THREE.Group();
   fallback.hand.add(hand);
   fallback.head.add(head);
+  // O CORPO, dentro do grupo que a cena move: atrasa e assenta (a inércia); os pés e as mãos que tocam alguma coisa não dependem dele
+  const corpo = new THREE.Group();
   let alpha = 1;
-  const mats: THREE.Material[] = [];
+  const some: THREE.IUniform = { value: 1 };
+  const maoLivre: THREE.IUniform = { value: 1 }; // (0: segurando ou mostrando o dado)
+  let haloM: THREE.MeshBasicMaterial | null = null;
+  let chao: THREE.Mesh | null = null;
+  const olhos: THREE.Mesh[] = [];
+  let olhoY = 1;
   let rig: null | {
     root: THREE.Object3D;
     mixer: THREE.AnimationMixer;
     walk: THREE.AnimationAction;
     idle: THREE.AnimationAction;
     look: THREE.AnimationAction;
-    walkSpeed: number;
     lookDur: number;
     b: Record<string, THREE.Bone>;
     touched: THREE.Bone[];
     restHand: { L: THREE.Quaternion | null; R: THREE.Quaternion | null };
     base: THREE.Quaternion[];
     cloth: ClothSim;
-    push: { mesh: THREE.SkinnedMesh; u: Record<string, THREE.IUniform> } | null;
+    pes: [PeOsso, PeOsso];
+    maos: { L: MaoOsso; R: MaoOsso };
+    pano: Pano | null;
   } = null;
   let lastT = -1;
   let showKey = false;
   let keyMesh: THREE.Object3D | null = null;
   let keySit: THREE.Mesh | null = null;
-  const bodyW = { waist: new THREE.Vector3(), chest: new THREE.Vector3() };
+  let brilho = 1;
+  // (quem mostra ou esconde o grupo é a cena, ou o `setAlpha` dela: antes, quando o arquivo chegava, isto o ACENDIA, e nos Nichos ele aparecia
+  // parado lá longe antes da hora)
   const applyAlpha = () => {
-    group.visible = alpha > 0.01;
-    for (const m of mats) {
-      m.opacity = alpha;
-      m.transparent = alpha < 0.99 || (m as THREE.MeshBasicMaterial).blending === THREE.AdditiveBlending;
-      m.depthWrite = alpha > 0.98 && (m as THREE.MeshBasicMaterial).blending !== THREE.AdditiveBlending;
-    }
+    some.value = alpha > 0.99 ? 1 : alpha;
+    if (chao) (chao.material as THREE.MeshBasicMaterial).opacity = 0.62 * alpha * (1 - 0.8 * cur.sit.x);
   };
+
+  // ── as molas (cada parte da pose chega no alvo sem pular de velocidade: peso de pano e de gente velha). O número é a pressa de cada uma ──
+  const cur = {
+    wW: new Mola(),
+    lean: new Mola(),
+    headYaw: new Mola(),
+    headPitch: new Mola(),
+    peitoYaw: new Mola(),
+    rest: new Mola(),
+    back: new Mola(),
+    raise: new Mola(),
+    reach: new Mola(),
+    open: new Mola(),
+    write: new Mola(),
+    hold: new Mola(),
+    grip: new Mola(),
+    palma: new Mola(),
+    sit: new Mola(),
+    vaivem: new Mola(),
+    lado: new Mola(), // o quadril sobre a perna que segura o peso
+    // a INÉRCIA: o que falta ao corpo para chegar onde a cena o pôs (no mundo), e aos três andares dele no giro (quadril, peito, cabeça)
+    ex: new Mola(),
+    ez: new Mola(),
+    gQ: new Mola(),
+
+    gP: new Mola(),
+    gC: new Mola(),
+  };
+  const M = cur;
+  const foraM = [new Mola3(), new Mola3()]; // o quanto cada mão sai de dentro da roupa
+  const maoD = new Mola3(); // onde o pulso direito está indo (`writeAt`, `holdAt`)
+  const maoE = new Mola3(); // e o esquerdo (`restAt`, a borda)
+  const passos = new Passos();
+  const folego = new Folego();
+  const pisca = new Piscada();
+  const corpoP = { vento: o.wind ?? 0 } as unknown as CorpoDoPano;
+  let chaoY = 0;
+  let nasceSentado = false;
+  let scrib = 0;
+  let voltaT = 0;
+  let chegou = 0; // há quantos quadros ele está aqui (0: acabou de aparecer, ou a cena o trocou de lugar)
+  let gx0 = 0;
+  let gz0 = 0;
+  let gyaw0 = 0;
+  let vx0 = 0;
+  let vz0 = 0;
+  let vyaw0 = 0;
 
   const ready = preloadScribeRig().then((g) => {
     if (!g) return false;
     const root = cloneSkinned(g.scene);
-    let pushMesh: THREE.SkinnedMesh | null = null;
-    let pushU: Record<string, THREE.IUniform> | null = null;
-    const u: Record<string, THREE.IUniform> = { uHip: { value: new THREE.Vector3() }, uFwd: { value: new THREE.Vector3(0, 0, 1) }, uSit: { value: new THREE.Vector2(0, 0.45) }, uWaist: { value: new THREE.Vector3() }, uChest: { value: new THREE.Vector3() }, uUp: { value: new THREE.Vector3(0, 1, 0) }, uBody: { value: new THREE.Vector4() } };
+    let corpoM: THREE.SkinnedMesh | null = null;
     const b: Record<string, THREE.Bone> = {};
-    const dobra = (sh: THREE.WebGLProgramParametersWithUniforms) => {
-      Object.assign(sh.uniforms, u);
-      sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', `#include <common>\n${PUSH_GLSL}`)
-        .replace('#include <skinning_vertex>', '#include <skinning_vertex>\n\tif (aPush * uBody.w > 0.0) transformed = mix(transformed, bodyPush(transformed), aPush * uBody.w);\n\tif (uSit.x > 0.001 && aPush < 0.5) transformed = sitBend(transformed);');
-    };
+    const soPano = (sh: THREE.WebGLProgramParametersWithUniforms) => pano(sh, some, maoLivre);
     root.traverse((x) => {
       if ((x as THREE.Bone).isBone) b[x.name.replace('mixamorig', '')] = x as THREE.Bone;
       const m = x as THREE.SkinnedMesh;
       if (!m.isMesh) return;
       const sm = m.material as THREE.MeshStandardMaterial;
-      if (sm.map) {
+      if (sm.map && sm.map.minFilter !== THREE.NearestMipmapLinearFilter) {
+        // (de longe, os moldes têm mipmaps: a dobra vira um tom só, em vez de cintilar)
         sm.map.magFilter = THREE.NearestFilter;
-        sm.map.minFilter = THREE.NearestFilter;
-        sm.map.generateMipmaps = false;
+        sm.map.minFilter = THREE.NearestMipmapLinearFilter;
+        sm.map.generateMipmaps = true;
         sm.map.needsUpdate = true;
       }
       // (como no Escrivão de código: o pano tem um brilho próprio de ~25% da cor, para a silhueta não sumir no escuro)
       const lm = new THREE.MeshLambertMaterial({ map: sm.map, emissive: 0xffffff, emissiveMap: sm.map, emissiveIntensity: 0.25, side: THREE.DoubleSide, fog: o.fog ?? true });
-      // a manga e a luva encostam no corpo: quem é empurrado é o que vai com o antebraço, a mão e a mola da manga (o braço de cima, pela metade)
-      if (m.isSkinnedMesh && m.name !== 'Chave' && !pushMesh) {
-        const geo = m.geometry;
-        const si = geo.attributes.skinIndex;
-        const sw = geo.attributes.skinWeight;
-        const names = m.skeleton.bones.map((bn) => bn.name.replace('mixamorig', ''));
-        const fac = names.map((n) => (/^(Left|Right)(ForeArm|Hand|HandIndex\d)$/.test(n) || /^pano_manga/.test(n) ? 1 : /^(Left|Right)Arm$/.test(n) ? 0.6 : 0));
-        const push = new Float32Array(si.count);
-        for (let i = 0; i < si.count; i++) {
-          let best = 0;
-          let bw = -1;
-          for (let k = 0; k < 4; k++)
-            if (sw.getComponent(i, k) > bw) {
-              bw = sw.getComponent(i, k);
-              best = si.getComponent(i, k);
-            }
-          push[i] = fac[best] ?? 0;
-        }
-        geo.setAttribute('aPush', new THREE.BufferAttribute(push, 1));
-        pushU = u;
-        lm.onBeforeCompile = dobra;
-        lm.customProgramCacheKey = () => 'escrivao-corpo';
-        pushMesh = m;
-      }
+      if (m.isSkinnedMesh && m.name !== 'Chave') corpoM ??= m;
+      if (m.name === 'Chave') lm.defines = { ESC_CAMADA: '5.0' };
+      lm.onBeforeCompile = soPano;
+      lm.customProgramCacheKey = () => 'escrivao-pano';
       m.material = lm;
-      mats.push(lm);
       m.castShadow = true;
       m.receiveShadow = true;
       m.frustumCulled = false; // (a caixa do esqueleto parado não acompanha a animação)
     });
-    if (!b.Head || !b.RightHand || !b.LeftHand) return false;
+    if (!b.Head || !b.RightHand || !b.LeftHand || !b.LeftFoot || !b.RightFoot) return false;
     root.updateMatrixWorld(true);
-    // a roupa com peso (os ossos de pano; com o esqueleto ainda na pose de ligação)
+    // a roupa (scribePano.ts) e as duas molas que sobraram: o bico do capuz (com o esqueleto ainda na pose de ligação)
     const cloth = new ClothSim(root, b);
     cloth.wind = o.wind ?? 0;
+
+    // os pés e as mãos, medidos na pose de ligação
+    const mede = (perna: THREE.Bone, pe: THREE.Bone, x: number): PeOsso => ({
+      perna,
+      pe,
+      q0: giroMundo(pe, new THREE.Quaternion()),
+      d0: new THREE.Vector3().setFromMatrixPosition(pe.matrixWorld).sub(_v1.set(x, 0, SAPATO_Z)),
+    });
+    const pes: [PeOsso, PeOsso] = [mede(b.LeftLeg, b.LeftFoot, PE_X), mede(b.RightLeg, b.RightFoot, -PE_X)];
+    const medeMao = (l: 'Left' | 'Right'): MaoOsso => {
+      const mao = b[`${l}Hand`];
+      const d1 = b[`${l}HandIndex1`];
+      // (na pose de ligação os dedos seguem o braço e a palma olha para a frente)
+      const dir = _v1.setFromMatrixPosition(d1.matrixWorld).sub(_v2.setFromMatrixPosition(mao.matrixWorld)).normalize();
+      const base = baseMao(dir, _v3.set(0, 0, 1), new THREE.Quaternion()).invert().multiply(giroMundo(mao, _q2));
+      const eixo = _v4.crossVectors(dir, _v3).normalize();
+      return {
+        mao,
+        cot: b[`${l}ForeArm`],
+        base,
+        dedos: ([[`${l}HandIndex1`, 0.85], [`${l}HandIndex2`, 1.05]] as const).map(([n, k]) => ({ b: b[n], q: b[n].quaternion.clone(), eixo: eixo.clone().applyQuaternion(giroMundo(b[n], new THREE.Quaternion()).invert()), k })),
+      };
+    };
+    const maos = { L: medeMao('Left'), R: medeMao('Right') };
+    // os panos (o arquivo diz, em `extras`, o eixo de cada braço)
+    const braco = (corpoM as THREE.SkinnedMesh | null)?.userData.braco as Record<'L' | 'R', number[][]> | undefined;
+    let tecido: Pano | null = null;
+    if (CLOTH && corpoM && braco) {
+      tecido = new Pano(corpoM, b, braco);
+      group.add(tecido.osso);
+    }
     // A CHAVE fica à parte e escondida: ela só aparece no cinto a partir do capítulo 4 (decisão do Pedro, HISTORIA.md); `setKey(true)` a mostra
     keyMesh = root.getObjectByName('Chave') ?? null;
     if (keyMesh) keyMesh.visible = showKey;
@@ -422,24 +421,32 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number } = {}): Scribe 
       const geo = km.geometry.clone();
       geo.deleteAttribute('skinIndex');
       geo.deleteAttribute('skinWeight');
-      const pos = geo.attributes.position as THREE.BufferAttribute;
+      const cru = geo.attributes.position as THREE.BufferAttribute;
+      const pos = new THREE.Float32BufferAttribute(new Float32Array(cru.count * 3), 3);
       const v = new THREE.Vector3();
-      for (let i = 0; i < pos.count; i++) {
+      km.skeleton.update();
+      for (let i = 0; i < cru.count; i++) {
         km.getVertexPosition(i, v).applyMatrix4(km.matrixWorld);
         root.worldToLocal(v).applyMatrix4(root.matrix);
         pos.setXYZ(i, v.x, v.y, v.z);
       }
+      geo.setAttribute('position', pos);
+      geo.deleteAttribute('normal'); // (a do arquivo é de 8 bits: não serve para refazer)
       geo.computeBoundingBox();
       const bb = geo.boundingBox!;
       geo.translate(-(bb.min.x + bb.max.x) / 2, -bb.max.y, -(bb.min.z + bb.max.z) / 2); // (pendurada pela argola)
       geo.computeVertexNormals();
       const sm = km.material as THREE.MeshLambertMaterial;
       const m = new THREE.MeshLambertMaterial({ map: sm.map, emissive: 0xffffff, emissiveMap: sm.map, emissiveIntensity: 0.55, fog: o.fog ?? true });
-      mats.push(m);
+      m.defines = { ESC_CAMADA: '5.0' };
+      m.onBeforeCompile = soPano;
+      m.customProgramCacheKey = () => 'escrivao-pano';
       keySit = new THREE.Mesh(geo, m);
-      keySit.position.set(-0.03, 1.15, 0.31);
-      keySit.rotation.set(-1.2, 0.35, 0, 'YXZ');
+      keySit.position.set(-0.03, 1.2, 0.3);
+      keySit.rotation.set(-1.32, 0.35, 0, 'YXZ');
       keySit.visible = false;
+      keySit.userData.chaveNoColo = true;
+
       group.add(keySit);
     }
     // os olhos quadrados acesos e o halo deles, presos ao osso da cabeça (posições da pose de ligação = as do Escrivão de código)
@@ -459,19 +466,24 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number } = {}): Scribe 
     }
     const haloT = new THREE.CanvasTexture(haloCv);
     haloT.magFilter = haloT.minFilter = THREE.NearestFilter;
-    const haloM = new THREE.MeshBasicMaterial({ map: haloT, transparent: true, opacity: 0.9, depthWrite: false, fog: false, blending: THREE.AdditiveBlending });
-    mats.push(eyeM, haloM);
+    haloM = new THREE.MeshBasicMaterial({ map: haloT, transparent: true, opacity: 0.9, depthWrite: false, fog: false, blending: THREE.AdditiveBlending });
+    soSome(eyeM, some);
+    soSome(haloM, some);
     const hb = b.Head;
     const inv = new THREE.Matrix4().copy(hb.matrixWorld).invert();
     const hs = hb.getWorldScale(new THREE.Vector3());
+    const hq = giroMundo(hb, new THREE.Quaternion()).invert();
+    olhoY = 1 / hs.y;
     for (const [x, y, z] of EYES) {
       const e = new THREE.Mesh(new THREE.BoxGeometry(EYE_S, EYE_S, EYE_S * 0.4), eyeM);
       e.position.set(x, y, z).applyMatrix4(inv);
+      e.quaternion.copy(hq);
       e.scale.set(1 / hs.x, 1 / hs.y, 1 / hs.z);
       hb.add(e);
+      olhos.push(e);
       const h = new THREE.Mesh(new THREE.PlaneGeometry(EYE_S * 3.2, EYE_S * 3.2), haloM);
       h.position.set(x, y, z + 0.012).applyMatrix4(inv);
-      h.quaternion.copy(hb.getWorldQuaternion(new THREE.Quaternion()).invert());
+      h.quaternion.copy(hq);
       h.scale.copy(e.scale);
       hb.add(h);
     }
@@ -479,7 +491,7 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number } = {}): Scribe 
     hb.add(head);
     head.position.set(0, 1.7, 0.1).applyMatrix4(inv);
     head.scale.set(1 / hs.x, 1 / hs.y, 1 / hs.z);
-    head.quaternion.copy(hb.getWorldQuaternion(new THREE.Quaternion()).invert());
+    head.quaternion.copy(hq);
     // a âncora do dado: no grupo, reposta a cada quadro em cima da palma (o dado fica sempre de pé, apoiado nela)
     group.add(hand);
     hand.position.set(0, 1, 0);
@@ -498,35 +510,70 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number } = {}): Scribe 
     for (const a of [walk, idle, look]) {
       a.play();
       a.setEffectiveWeight(0);
+      a.timeScale = 0; // (o tempo de cada uma é posto à mão)
     }
-    look.timeScale = 0; // o tempo dele é posto à mão (pela inclinação)
+    if (pisaEsq < 0) {
+      // (o quadro do ciclo em que o pé esquerdo está mais à frente do direito: é quando ele pousa)
+      walk.setEffectiveWeight(1);
+      let m = -1e9;
+      for (let i = 0; i < 40; i++) {
+        walk.time = (i / 40) * WALK_CUT.l;
+        mixer.update(0);
+        root.updateMatrixWorld(true);
+        const d = b.LeftFoot.matrixWorld.elements[14] - b.RightFoot.matrixWorld.elements[14];
+        if (d > m) {
+          m = d;
+          pisaEsq = i / 40;
+        }
+      }
+      walk.setEffectiveWeight(0);
+    }
     idle.setEffectiveWeight(1);
-    group.add(root);
+    chao = sombraDeContato();
+    group.add(chao);
+    corpo.add(root);
+    group.add(corpo);
     group.remove(fallback.group);
-    // os ossos que o código mexe por cima da animação (cabeça, braços, mão direita)
-    const touched = [b.Head, b.LeftArm, b.LeftForeArm, b.RightArm, b.RightForeArm, b.RightHand, b.LeftHand, ...FINGERS.map((n) => b[n]).filter(Boolean)];
-    // as mãos de pé (andando, os pulsos voltam para elas: no passo, a mão esquerda dobrava de lado, torta)
+    // os ossos que o código mexe por cima da animação (o tronco, a cabeça, os braços, as mãos)
+    const touched = [b.Spine, b.Spine1, b.Spine2, b.Head, b.LeftArm, b.LeftForeArm, b.RightArm, b.RightForeArm, b.RightHand, b.LeftHand].filter(Boolean);
+    // as mãos de pé (no andar e no debruçar do arquivo, os pulsos ficavam tortos)
     const handAt = (n: string) => {
       const tr = andar.tracks.find((x) => x.name.endsWith(`${n}.quaternion`));
       return tr ? new THREE.Quaternion().fromArray(Array.from(interp(tr).evaluate(IDLE_T) as ArrayLike<number>)) : null;
     };
     const restHand = { L: handAt('LeftHand'), R: handAt('RightHand') };
-    rig = { root, mixer, walk, idle, look, walkSpeed: loop.speed, lookDur: olhar.duration, b, touched, base: touched.map((x) => x.quaternion.clone()), restHand, cloth, push: pushMesh && pushU ? { mesh: pushMesh, u: pushU } : null };
+    rig = { root, mixer, walk, idle, look, lookDur: olhar.duration, b, touched, base: touched.map((x) => x.quaternion.clone()), restHand, cloth, pes, maos, pano: tecido };
     applyAlpha();
     return true;
   });
 
-  // ── estado (cada parte da pose chega no alvo com um atraso: peso de pano) ──
-  const cur = { walk: 0, lean: 0, headYaw: 0, headPitch: 0, reach: 0, back: 0, open: 0, rest: 0, raise: 0, wW: 0, write: 0, hold: 0, grip: 0, sit: 0 };
-  const follow = (k: keyof typeof cur, target: number, rate: number, dt: number) => {
-    cur[k] += (target - cur[k]) * (1 - Math.exp(-dt * rate));
+  // para onde a mão aponta (`dedos`) e para onde a palma olha (`palma`), no mundo
+  const viraMao = (H: MaoOsso, dedos: THREE.Vector3, palma: THREE.Vector3, peso: number) => poeGiro(H.mao, baseMao(dedos, palma, _q1).multiply(H.base), peso);
+  // os dedos: 0 = retos, 1 = fechados
+  const fecha = (H: MaoOsso, c: number) => {
+    for (const d of H.dedos) d.b.quaternion.copy(d.q).multiply(_q1.setFromAxisAngle(d.eixo, c * d.k));
   };
-  const tv = new THREE.Vector3();
-  const pole = new THREE.Vector3();
-  const qh = new THREE.Quaternion();
-  const qp = new THREE.Quaternion();
-  const ax = new THREE.Vector3();
-  let sway = 0;
+  const noMundo = (v: THREE.Vector3) => v.applyMatrix4(group.matrixWorld);
+  // a chave se deita na roupa: no cinto, pendurada por cima do casaco; com ele sentado, no colo
+  const chaveNoPano = (p: Pano, sc: number) => {
+    const noColo = !!keySit && cur.sit.x > 0.6;
+    if (keySit) keySit.visible = noColo;
+    if (keyMesh) keyMesh.visible = !noColo;
+    if (noColo && keySit) {
+      p.ponto(-0.55, 1.15, 0.05, _v1, _v2, _v3);
+      _v3.addScaledVector(_v2, -_v3.dot(_v2)).normalize().negate(); // (o alto da chave: contra a queda do pano)
+      _m.makeBasis(X.crossVectors(_v3, _v2).normalize(), _v3, _v2);
+      keySit.quaternion.setFromRotationMatrix(_m).premultiply(giroMundo(group, _q1).invert());
+      group.worldToLocal(keySit.position.copy(_v1).multiplyScalar(sc));
+    } else if (rig?.b.pano_chave_1) {
+      const osso = rig.b.pano_chave_1;
+      const fim = rig.b.pano_chave_fim;
+      p.ponto(-2.35, 2.7, 0.05, _v1, _v2, _v3);
+      _v1.multiplyScalar(sc).sub(_v2.setFromMatrixPosition(osso.matrixWorld)).normalize();
+      _v3.setFromMatrixPosition(fim.matrixWorld).sub(_v2).normalize();
+      poeGiro(osso, giroMundo(osso, _q1).premultiply(_q2.setFromUnitVectors(_v3, _v1)), 1);
+    }
+  };
 
   const animate = (dt: number, t: number, pose: ScribePose) => {
     if (!rig) {
@@ -534,164 +581,288 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number } = {}): Scribe 
       return;
     }
     const { mixer, walk, idle, look, b } = rig;
-    const walking = (pose.walk ?? 0) > 0.05;
-    follow('wW', walking ? 1 : 0, 6, dt);
-    follow('lean', Math.min(1, pose.lean ?? 0), 1.6, dt);
-    follow('headYaw', pose.headYaw ?? 0, 4, dt);
-    follow('headPitch', pose.headPitch ?? 0, 4, dt);
-    follow('rest', pose.rest ?? 0, 3, dt);
-    follow('back', pose.back ?? 0, 4, dt);
-    follow('raise', pose.raise ?? 0, 3, dt);
-    follow('reach', pose.reach ?? 0, 4, dt);
-    follow('open', pose.open ?? 0, 8, dt);
-    follow('write', pose.write ?? 0, 3, dt);
-    follow('hold', pose.hold ?? 0, 1.8, dt); // (devagar: o braço estendido tem peso)
-    follow('grip', pose.grip ?? 0, 6, dt);
-    follow('sit', pose.sit ?? 0, 3.2, dt);
-    if (keySit) {
-      keySit.visible = showKey && cur.sit > 0.8;
-      if (keyMesh) keyMesh.visible = showKey && !keySit.visible;
+    dt = Math.min(dt, 0.1);
+    group.updateWorldMatrix(true, false);
+    const gm = group.matrixWorld.elements;
+    const sc = Math.hypot(gm[0], gm[1], gm[2]) || 1;
+    const gx = gm[12];
+    const gz = gm[14];
+    const gyaw = Math.atan2(gm[8], gm[10]);
+    const S = Math.sin(gyaw);
+    const C = Math.cos(gyaw);
+    // acabou de chegar, ou a cena o trocou de lugar: começa assentado, na pose pedida
+    if (chegou === 0 || Math.hypot(gx - gx0, gz - gz0) > 0.6 * sc) {
+      chegou = 0;
+      for (const m of [M.ex, M.ez, M.gQ, M.gP, M.gC, M.wW, M.lado]) m.poe(0);
+      vx0 = vz0 = vyaw0 = 0;
+      gx0 = gx;
+      gz0 = gz;
+      gyaw0 = gyaw;
+      nasceSentado = (pose.sit ?? 0) > 1e-4;
+      passos.frente = PE_Z + (0.4 - PE_Z) * suave((pose.sit ?? 0) * 1.3);
+      passos.poe(gx, gz, gyaw, sc);
+      rig.cloth.reset();
     }
-    // andar: o passo na velocidade pedida
-    walk.timeScale = THREE.MathUtils.clamp((pose.walk ?? 0) / rig.walkSpeed, 0.6, 1.7);
-    // debruçar: a inclinação escolhe o quadro do "olhar para baixo"; no fundo, um vaivém lento
-    if (cur.lean > 0.97) sway += dt;
-    else sway = 0;
-    look.time = Math.min(rig.lookDur, cur.lean > 0.97 ? LOOK_SWAY[0] + (LOOK_SWAY[1] - LOOK_SWAY[0]) * (0.5 - 0.5 * Math.cos(sway * 0.9)) : LOOK_SWAY[0] * cur.lean);
-    const lw = (1 - cur.wW) * THREE.MathUtils.smoothstep(cur.lean, 0, 0.35);
-    walk.setEffectiveWeight(cur.wW);
+    const vai = (m: Mola, alvo: number, w: number) => (chegou === 0 ? m.poe(alvo) : m.passo(alvo, w, dt));
+    const anda0 = pose.walk ?? 0;
+    const lean = vai(M.lean, Math.min(1, pose.lean ?? 0), 3.2);
+    vai(M.headYaw, pose.headYaw ?? 0, 5.2);
+    vai(M.headPitch, pose.headPitch ?? 0, 5.2);
+    vai(M.peitoYaw, 0.28 * (pose.headYaw ?? 0), 2.9); // (a cabeça vai primeiro; o peito acompanha um pedaço, depois)
+    vai(M.rest, pose.rest ?? 0, 6);
+    vai(M.back, pose.back ?? 0, 7);
+    vai(M.raise, pose.raise ?? 0, 5.5);
+    vai(M.reach, pose.reach ?? 0, 6);
+    vai(M.open, pose.open ?? 0, 14);
+    vai(M.write, pose.write ?? 0, 6);
+    vai(M.hold, pose.hold ?? 0, 3.6); // (devagar: o braço estendido tem peso)
+    vai(M.grip, pose.grip ?? 0, 12);
+    vai(M.palma, pose.palma ?? 0, 6);
+    const sit = Math.max(0, vai(M.sit, pose.sit ?? 0, 14));
+    if (keySit && !showKey) keySit.visible = false;
+    // A INÉRCIA: a cena muda de velocidade de uma vez; o corpo, não. O que ela pulou vira atraso, e a mola o desfaz
+    if (dt > 1e-5 && chegou > 0) {
+      const vx = (gx - gx0) / dt;
+      const vz = (gz - gz0) / dt;
+      const vy = volta(gyaw - gyaw0) / dt;
+      M.ex.v -= vx - vx0;
+      M.ez.v -= vz - vz0;
+      for (const m of [M.gQ, M.gP, M.gC]) m.v -= vy - vyaw0;
+      vx0 = vx;
+      vz0 = vz;
+      vyaw0 = vy;
+    }
+    gx0 = gx;
+    gz0 = gz;
+    gyaw0 = gyaw;
+    chegou++;
+    M.ex.passo(0, 4.4, dt);
+    M.ez.passo(0, 4.4, dt);
+    const gQ = THREE.MathUtils.clamp(M.gQ.passo(0, 3.9, dt), -0.9, 0.9); // o quadril chega por último
+    const gP = THREE.MathUtils.clamp(M.gP.passo(0, 5.4, dt), -0.8, 0.8);
+    const gC = THREE.MathUtils.clamp(M.gC.passo(0, 9, dt), -0.6, 0.6); // a cabeça vai na frente
+    const frente = (M.ex.x * S + M.ez.x * C) / sc; // (< 0: o corpo ficou para trás)
+    const lado = (M.ex.x * C - M.ez.x * S) / sc;
+    // ── os pés ──
+    if (sit < 1e-4) chaoY = group.matrixWorld.elements[13];
+    else if (nasceSentado) chaoY = group.matrixWorld.elements[13] + SENTA_Y * sc - (pose.banco?.[0] ?? 0.5);
+    nasceSentado = nasceSentado && sit >= 1e-4;
+    passos.frente = PE_Z + (0.4 - PE_Z) * suave(sit * 1.3); // (sentado, os pés vêm para baixo dos joelhos)
+    passos.passo(dt, gx, gz, gyaw, sc, anda0);
+    const wW = M.wW.passo(passos.anda ? THREE.MathUtils.clamp(Math.max(anda0, Math.hypot(passos.vx, passos.vz)) / 0.45, 0, 1) : 0, 5.5, dt);
+    const [pL, pR] = passos.pes;
+    const noAr = (pL.u >= 0 ? 1 : 0) - (pR.u >= 0 ? 1 : 0); // +1: o esquerdo no ar (o peso vai para o direito, −x)
+
+    // ── o corpo: respira, troca o peso de perna, vai um pouco para o lado do pé que pisa ──
+    const ar = folego.passo(dt);
+    const quieto = (1 - wW) * (1 - 0.6 * sit);
+    const peso = M.lado.passo(-0.022 * noAr * (1 - sit) + 0.02 * ruido(t * 0.13, 31) * quieto * (1 - lean), 4.2, dt);
+    corpo.position.set(lado + peso, -0.006 * (1 - ar) * quieto, frente);
+    corpo.rotation.set(0, gQ, -0.5 * peso + 0.12 * lado);
+    // andar no compasso dos pés; debruçar pela inclinação (no fundo, um vaivém lento)
+    walk.time = ((pisaEsq + passos.ciclo) % 1) * WALK_CUT.l;
+    const fundo = vai(M.vaivem, (pose.lean ?? 0) > 0.97 && lean > 0.9 ? 1 : 0, 1.6);
+    voltaT = fundo > 0.01 ? voltaT + dt : 0;
+    look.time = Math.min(rig.lookDur, THREE.MathUtils.lerp(LOOK_SWAY[0] * Math.max(0, lean), LOOK_SWAY[0] + (LOOK_SWAY[1] - LOOK_SWAY[0]) * (0.5 - 0.5 * Math.cos(voltaT * 0.9)), fundo));
+    const lw = (1 - wW) * suave(lean / 0.35);
+    walk.setEffectiveWeight(wW);
     look.setEffectiveWeight(lw);
-    idle.setEffectiveWeight(Math.max(0, 1 - cur.wW - lw));
+    idle.setEffectiveWeight(Math.max(0, 1 - wW - lw));
     // (o mixer só reescreve um osso quando o valor da animação MUDA: numa pose parada, o giro somado por código no quadro anterior ficaria e
     // se acumularia. Antes de cada quadro, os ossos mexidos voltam à pose da animação.)
-    rig.touched.forEach((bn, i) => bn.quaternion.copy(rig!.base[i]));
+    for (let i = 0; i < rig.touched.length; i++) rig.touched[i].quaternion.copy(rig.base[i]);
     mixer.update(dt);
-    rig.touched.forEach((bn, i) => rig!.base[i].copy(bn.quaternion));
-    rig.root.updateMatrixWorld(true);
-
-    // a cabeça: soma o giro pedido (no eixo do corpo: de lado = vira, para baixo = inclina)
-    if (Math.abs(cur.headYaw) + Math.abs(cur.headPitch) > 1e-3) {
-      const hd = b.Head;
-      group.getWorldQuaternion(qp);
-      ax.set(1, 0, 0).applyQuaternion(qp);
-      qh.setFromAxisAngle(ax, cur.headPitch * 0.8);
-      ax.set(0, 1, 0).applyQuaternion(qp);
-      qh.premultiply(new THREE.Quaternion().setFromAxisAngle(ax, cur.headYaw));
-      hd.getWorldQuaternion(_q2).premultiply(qh);
-      hd.parent!.getWorldQuaternion(_q3);
-      hd.quaternion.copy(_q3.invert().multiply(_q2));
-      hd.updateMatrixWorld(true);
-    }
-    // OS BRAÇOS ANDANDO (DESIGN.md §81): o "Start Walking" abria os braços para os lados, de pinguim, com a mão esquerda torta à frente da
-    // barriga. Andando, as mãos caem junto do corpo, um pouco à frente, e balançam pouco, cada uma ao contrário do pé do mesmo lado (como no
-    // Escrivão de código); o que sobra da animação (1 − ARM_HOLD) dá o resto do jeito. (O pulso fica a 35 cm do meio do corpo: mais perto, a
-    // mão e a boca da manga entravam no casaco, que ali já abre em sino; DESIGN.md §114.)
-    const hold = cur.wW * ARM_HOLD;
-    let swing = 0;
-    if (hold > 0.001) {
-      b.LeftFoot.getWorldPosition(_a);
-      b.RightFoot.getWorldPosition(_b);
-      group.worldToLocal(_a);
-      group.worldToLocal(_b);
-      swing = THREE.MathUtils.clamp((_b.z - _a.z) / 0.5, -1, 1); // +1: o pé direito à frente → a mão esquerda à frente
-      if (rig.restHand.L) b.LeftHand.quaternion.slerp(rig.restHand.L, hold);
-      if (rig.restHand.R) b.RightHand.quaternion.slerp(rig.restHand.R, hold * (1 - Math.max(cur.back, cur.raise, cur.reach)));
-    }
-    // a mão ESQUERDA: a animação segurava uma tocha; aqui ela fica junto do corpo ou pousada na borda à frente (rest)
+    for (let i = 0; i < rig.touched.length; i++) rig.base[i].copy(rig.touched[i].quaternion);
+    corpo.updateMatrixWorld(true);
+    // o tronco: o giro que falta ao peito, o fôlego, um tico para trás ao partir e para a frente ao parar; ao sentar e ao levantar, o peso vai à frente
     {
-      const side = tv.set(0.3 + 0.05 * cur.wW, 0.86 + 0.02 * cur.wW, 0.08 + (0.04 + 0.07 * swing) * cur.wW);
-      const ledge = new THREE.Vector3(0.22, pose.ledgeY ?? 0.86, (pose.press ?? 0.12) + 0.14);
-      if (pose.restAt) ledge.set(...pose.restAt);
-      side.lerp(ledge, cur.rest);
-      group.localToWorld(side);
-      pole.set(0.7, 0.9, -0.5);
-      group.localToWorld(pole);
-      twoBoneIK(b.LeftArm, b.LeftForeArm, b.LeftHand, side, pole, Math.max(lw, cur.rest, hold));
+      X.set(Math.cos(gyaw + gQ), 0, -Math.sin(gyaw + gQ));
+      Y.set(0, 1, 0);
+      const vira = gP - gQ + M.peitoYaw.x;
+      const dobra = 0.3 * frente + 0.04 * sit + 0.42 * sit * (1 - sit) * 1.6 + 0.012 * ruido(t * 0.21, 41) * quieto - 0.018 * ar;
+      giraMundo(b.Spine, X, 0.4 * dobra);
+      giraMundo(b.Spine1, X, 0.3 * dobra);
+      giraMundo(b.Spine1, Y, 0.4 * vira);
+      giraMundo(b.Spine2, X, 0.3 * dobra - 0.012 * ar);
+      giraMundo(b.Spine2, Y, 0.6 * vira);
+      // a cabeça: no eixo do corpo (de lado = vira, para baixo = inclina); parado, o olhar passeia um pouco
+      const solta = (1 - 0.6 * lean) * (1 - 0.5 * wW);
+      const cy = gC - gP + M.headYaw.x - M.peitoYaw.x + 0.045 * ruido(t * 0.24, 51) * solta;
+      const cp = 0.8 * M.headPitch.x - 0.5 * dobra + 0.03 * ruido(t * 0.31, 53) * solta + 0.02 * ar;
+      X.set(Math.cos(gyaw + gC), 0, -Math.sin(gyaw + gC));
+      giraMundo(b.Head, X, cp);
+      giraMundo(b.Head, Y, cy);
+      Z.set(Math.sin(gyaw + gC), 0, Math.cos(gyaw + gC));
+      giraMundo(b.Head, Z, -0.06 * M.headYaw.x + 0.02 * ruido(t * 0.17, 57) * solta);
     }
-    // a mão DIREITA: às costas (para dentro do manto), estendida à frente, ou erguida alta sobre o que está à frente
+    // os pés: no lugar em que pisaram (o osso do pé vai direto para lá; a perna, ninguém a vê)
+    for (let l = 0; l < 2; l++) {
+      const p = passos.pes[l];
+      const O = rig.pes[l];
+      _q1.setFromAxisAngle(Y.set(0, 1, 0), p.yaw);
+      _q1.multiply(_q2.setFromAxisAngle(_v1.set(1, 0, 0), p.bico));
+      _v2.copy(O.d0).multiplyScalar(sc).applyQuaternion(_q1);
+      _v2.x += p.x;
+      _v2.y += chaoY + p.y * sc;
+      _v2.z += p.z;
+      O.pe.position.copy(_v2).applyMatrix4(_m.copy(O.perna.matrixWorld).invert());
+      poeGiro(O.pe, _q3.copy(_q1).multiply(O.q0), 1);
+    }
+    if (chao) {
+      chao.position.set(corpo.position.x, (chaoY - gm[13]) / sc + 0.012, corpo.position.z + 0.06 + 0.12 * sit);
+    }
+    // os braços balançam ao contrário dos pés: a mão esquerda com o pé direito
+    const vaiPe = THREE.MathUtils.clamp((((pR.x - pL.x) * S + (pR.z - pL.z) * C) / sc / 0.55) * wW, -1, 1);
+    if (rig.restHand.L) b.LeftHand.quaternion.slerp(rig.restHand.L, Math.max(wW, lw));
+    if (rig.restHand.R) b.RightHand.quaternion.slerp(rig.restHand.R, Math.max(wW, lw));
+    // a mão ESQUERDA: junto do corpo, ou pousada na borda à frente, no joelho, no dado (rest)
     {
-      // (andando, sem nada a fazer: junto do corpo, como a esquerda)
-      const hR = hold * (1 - Math.max(cur.back, cur.raise, cur.reach));
-      const wR = Math.max(cur.back, cur.raise, cur.reach, hR);
-      if (wR > 0.001) {
-        const tgt = new THREE.Vector3();
-        const s = cur.back + cur.raise + cur.reach + hR + 1e-6;
-        tgt.addScaledVector(new THREE.Vector3(-0.35, 0.88, 0.12 - 0.07 * swing), hR / s);
-        tgt.addScaledVector(new THREE.Vector3(-0.22, 1.02, -0.2), cur.back / s);
-        // (erguido = estendido à frente, sobre o meio da boca do poço: a 1 m do corpo e 1,5 m do chão; é de lá que o dado cai)
-        tgt.addScaledVector(new THREE.Vector3(-0.1, 1.5, 1.0), cur.raise / s);
-        tgt.addScaledVector(new THREE.Vector3(-0.2, 1.25, 0.55), cur.reach / s);
-        group.localToWorld(tgt);
-        pole.set(-0.9, cur.raise > cur.back ? -0.4 : 0.6, cur.back > cur.raise ? 0.4 : -0.3);
-        group.localToWorld(pole);
-        twoBoneIK(b.RightArm, b.RightForeArm, b.RightHand, tgt, pole, wR);
+      _v1.set(0.31 + 0.075 * wW, 0.81 + 0.03 * wW + 0.012 * ar + 0.02 * Math.abs(vaiPe), 0.03 + 0.07 * wW + 0.1 * vaiPe + 0.012 * ruido(t * 0.19, 61) * quieto).applyMatrix4(corpo.matrixWorld);
+      _v3.set(0.75, 0.9, -0.5).applyMatrix4(corpo.matrixWorld);
+      const w = M.rest.x;
+      if (w > 0.002) {
+        if (pose.restAt) _v2.set(pose.restAt[0], pose.restAt[1], pose.restAt[2]);
+        else _v2.set(0.22, pose.ledgeY ?? 0.86, (pose.press ?? 0.12) + 0.14);
+        if (w < 0.02) maoE.poe(_v2);
+        _v2.copy(maoE.passo(_v2, 11, dt));
+        noMundo(_v2);
+        _v1.lerp(_v2, w);
+        _v3.lerp(noMundo(_v4.set(0.9, 0.6, -0.3)), w);
       }
-      // ESCREVER (DESIGN.md §114): o pulso direito vai a `writeAt` e risca curto (vai e volta, com pausas de vez em quando)
-      if (cur.write > 0.01) {
-        const scrib = 0.55 + 0.45 * Math.sin(t * 0.9);
-        const w = pose.writeAt ?? [-0.2, 1.36, 0.5];
-        tv.set(w[0] + 0.035 * Math.sin(t * 9) * scrib, w[1] + 0.012 * Math.abs(Math.sin(t * 4.5)) * scrib, w[2] + 0.03 * Math.cos(t * 7) * scrib);
-        group.localToWorld(tv);
-        pole.set(-0.9, 0.5, -0.35);
-        group.localToWorld(pole);
-        twoBoneIK(b.RightArm, b.RightForeArm, b.RightHand, tv, pole, cur.write);
+      doisOssos(b.LeftArm, b.LeftForeArm, b.LeftHand, _v1, _v3, 1);
+      if (w > 0.01) {
+        // (pousada: a palma para baixo, os dedos para a frente)
+        _v1.setFromMatrixPosition(rig.maos.L.mao.matrixWorld).sub(_v2.setFromMatrixPosition(rig.maos.L.cot.matrixWorld)).normalize();
+        _v1.y *= 0.35;
+        _v1.y -= 0.12;
+        _v1.normalize();
+        viraMao(rig.maos.L, _v1, _v2.set(0, -1, 0), 0.85 * w);
       }
-      // SEGURAR À FRENTE (a abertura, DESIGN.md §187): o pulso vai a `holdAt`, com o cotovelo para fora e para baixo
-      if (cur.hold > 0.001) {
-        const h = pose.holdAt ?? [-0.15, 1.05, 1.0];
-        tv.set(h[0], h[1], h[2]);
-        group.localToWorld(tv);
-        pole.set(-0.9, 0.2, 0.2);
-        group.localToWorld(pole);
-        twoBoneIK(b.RightArm, b.RightForeArm, b.RightHand, tv, pole, cur.hold);
+    }
+    // a mão DIREITA: junto do corpo; para dentro do manto (back), à frente (reach), erguida (raise); e o que a cena mandar (write, hold)
+    {
+      _v1.set(-0.31 - 0.075 * wW, 0.81 + 0.03 * wW + 0.012 * ar + 0.02 * Math.abs(vaiPe), 0.03 + 0.07 * wW - 0.1 * vaiPe + 0.012 * ruido(t * 0.17, 63) * quieto).applyMatrix4(corpo.matrixWorld);
+      _v3.set(-0.75, 0.9, -0.5).applyMatrix4(corpo.matrixWorld);
+      const s = M.back.x + M.raise.x + M.reach.x;
+      let w = 1;
+      if (s > 0.002) {
+        // (erguida = estendida à frente, sobre o meio da boca do poço: a 1 m do corpo e 1,5 m do chão)
+        _v2.set(-0.22, 1.02, -0.2).multiplyScalar(M.back.x / s);
+        _v2.addScaledVector(_v4.set(-0.1, 1.5, 1.0), M.raise.x / s).addScaledVector(_v4.set(-0.2, 1.25, 0.55), M.reach.x / s);
+        noMundo(_v2);
+        const q = Math.min(1, s);
+        _v1.lerp(_v2, q);
+        _v4.set(-0.9, M.raise.x > M.back.x ? -0.4 : 0.6, M.back.x > M.raise.x ? 0.4 : -0.3);
+        _v3.lerp(noMundo(_v4), q);
       }
-      // os dedos: fecham em volta do que seguram (grip) e se esticam ao abrir
-      {
-        const curl = cur.grip * 0.55 * (1 - cur.open) - cur.open * 0.25;
-        if (Math.abs(curl) > 1e-3)
-          for (const n of FINGERS) {
-            const f = b[n];
-            if (!f) continue;
-            qh.setFromAxisAngle(ax.set(1, 0, 0), curl);
-            f.quaternion.multiply(qh);
-          }
+      // (o que a cena manda: escrever em `writeAt`, segurar em `holdAt`)
+      const wr = M.write.x;
+      const h = M.hold.x;
+      if (wr > 0.002 || h > 0.002) {
+        const k = h / Math.max(1e-6, h + wr * (1 - h)); // (o `hold` manda no `write`)
+        const a = pose.writeAt;
+        const q = pose.holdAt;
+        _v2.set(a ? a[0] : -0.2, a ? a[1] : 1.36, a ? a[2] : 0.5);
+        _v4.set(q ? q[0] : -0.15, q ? q[1] : 1.05, q ? q[2] : 1.0);
+        _v2.lerp(_v4, k);
+        if (Math.max(wr, h) < 0.02) maoD.poe(_v2);
+        _v2.copy(maoD.passo(_v2, 11, dt));
+        // ESCREVER (DESIGN.md §114): risca curto, vai e volta; levanta o giz de vez em quando, respira, e volta a riscar
+        const ritmo = suave(1.35 + 1.6 * Math.sin(t * 0.9) + 0.5 * ruido(t * 0.7, 61));
+        scrib += dt * (0.25 + ritmo);
+        const risca = wr * (1 - k) * (0.2 + 0.8 * ritmo);
+        _v2.x += 0.034 * Math.sin(scrib * 7.6 + 0.8 * Math.sin(scrib * 2.3)) * risca;
+        _v2.y += (0.02 * Math.sin(scrib * 3.1) + 0.012 * Math.abs(Math.sin(scrib * 3.8))) * risca;
+        _v2.z += 0.02 * Math.cos(scrib * 5.9) * risca - 0.035 * (1 - ritmo) * wr * (1 - k);
+        noMundo(_v2);
+        _v4.set(-0.9, 0.5 - 0.3 * k, -0.35 + 0.55 * k);
+        noMundo(_v4);
+        const w2 = Math.max(wr, h);
+        const m = w2 / Math.max(1e-6, w2 + w * (1 - w2));
+        _v1.lerp(_v2, m);
+        _v3.lerp(_v4, m);
+        w = 1 - (1 - w) * (1 - w2);
       }
+      doisOssos(b.RightArm, b.RightForeArm, b.RightHand, _v1, _v3, w);
+    }
+    // AS MÃOS: a palma para cima quando ele oferece ou segura o dado (`palma`; o `reach` sempre a mostra); os dedos descansam meio fechados,
+    // fecham em volta do que seguram (grip) e se abrem ao soltar (open)
+    {
+      const p = Math.min(1, Math.max(M.palma.x, 0.85 * M.reach.x)) * (1 - 0.6 * M.grip.x);
+      if (p > 0.003) {
+        // (os dedos seguem o antebraço, só que deitados; a palma um pouco virada para quem está na frente)
+        _v1.setFromMatrixPosition(rig.maos.R.mao.matrixWorld).sub(_v2.setFromMatrixPosition(rig.maos.R.cot.matrixWorld)).normalize();
+        _v1.y = _v1.y * 0.25 - 0.06;
+        _v1.normalize();
+        _v2.set(0, 1, 0).addScaledVector(_v1, 0.12);
+        viraMao(rig.maos.R, _v1, _v2, p);
+      }
+      const mole = 0.42 + 0.05 * ruido(t * 0.3, 71);
+      const abre = M.open.x;
+      fecha(rig.maos.R, THREE.MathUtils.lerp(THREE.MathUtils.lerp(mole, 0.2, p), 0.95, M.grip.x) * (1 - abre) + abre * (p > 0.5 ? 0.12 : -0.05));
+      fecha(rig.maos.L, THREE.MathUtils.lerp(mole + 0.05 * ruido(t * 0.27, 73), 0.24, M.rest.x));
       // abrir: a palma se inclina para fora
-      if (cur.open > 0.01) {
-        group.getWorldQuaternion(qp);
-        ax.set(0, 0, 1).applyQuaternion(qp);
-        qh.setFromAxisAngle(ax, -cur.open * 0.9);
-        b.RightHand.getWorldQuaternion(_q2).premultiply(qh);
-        b.RightHand.parent!.getWorldQuaternion(_q3);
-        b.RightHand.quaternion.copy(_q3.invert().multiply(_q2));
-        b.RightHand.updateMatrixWorld(true);
+      if (abre > 0.01) {
+        giroMundo(group, _q1);
+        giraMundo(b.RightHand, Z.set(0, 0, 1).applyQuaternion(_q1), -abre * 0.9 * (1 - p));
       }
+      b.RightHand.updateMatrixWorld(true);
+      b.LeftHand.updateMatrixWorld(true);
     }
-    // a roupa: as molas de pano, depois de tudo o que o corpo fez neste quadro
-    if (group.visible && CLOTH) rig.cloth.step(dt, t, group, pose.press);
-    else rig.cloth.reset();
-    // o corpo para a manga encostar, no espaço da malha (desligado quando a mão vai para dentro do manto buscar o dado)
-    if (rig.push && rig.cloth.body(bodyW)) {
-      const { mesh, u } = rig.push;
-      mesh.updateMatrixWorld(true);
-      const ms = mesh.getWorldScale(_e).x || 1;
-      const sc = group.getWorldScale(_d).x;
-      mesh.worldToLocal((u.uWaist.value as THREE.Vector3).copy(bodyW.waist));
-      mesh.worldToLocal((u.uChest.value as THREE.Vector3).copy(bodyW.chest));
-      mesh.getWorldQuaternion(_q3);
-      (u.uUp.value as THREE.Vector3).set(0, 1, 0).applyQuaternion(_q3.invert());
-      b.Hips.getWorldPosition(u.uHip.value as THREE.Vector3);
-      mesh.worldToLocal(u.uHip.value as THREE.Vector3);
-      (u.uFwd.value as THREE.Vector3).set(0, 0, 1).applyQuaternion(group.getWorldQuaternion(_q2)).applyQuaternion(_q3);
-      (u.uSit.value as THREE.Vector2).set(cur.sit < 0.004 ? 0 : cur.sit, (COXA * sc) / ms);
-      (u.uBody.value as THREE.Vector4).set((BODY.rTorso * sc) / ms, (BODY.r0 * sc) / ms, BODY.slope, CLOTH ? 1 - THREE.MathUtils.smoothstep(cur.back, 0.1, 0.5) : 0);
-    }
+    // a mão que cairia dentro da roupa sai para o lado dela (o braço vai junto)
+    if (rig.pano)
+      for (let l = 0; l < 2; l++) {
+        const M3 = foraM[l];
+        // (a mola anda nas coordenadas do corpo: virando depressa, o empurrão vira junto)
+        _v4.copy(M3.x).applyAxisAngle(Y, gyaw);
+        rig.pano.foraDaMao(l, _v4, _v1);
+        _v1.applyAxisAngle(Y, -gyaw);
+        if (chegou < 8) M3.poe(_v1);
+        else M3.passo(_v1, 32, dt);
+        if (M3.x.lengthSq() < 1e-6) continue;
+        _v4.copy(M3.x).applyAxisAngle(Y, gyaw);
+        const [up, low, fim] = l === 0 ? [b.LeftArm, b.LeftForeArm, b.LeftHand] : [b.RightArm, b.RightForeArm, b.RightHand];
+        giroMundo(fim, _q2);
+        _v2.setFromMatrixPosition(fim.matrixWorld).addScaledVector(_v4, sc);
+        _v3.setFromMatrixPosition(low.matrixWorld).addScaledVector(_v4, 2 * sc);
+        doisOssos(up, low, fim, _v2, _v3, 1);
+        poeGiro(fim, _q2, 1);
+        fim.updateMatrixWorld(true);
+      }
     // o dado: em cima da palma (o meio entre o pulso e a base dos dedos, um pouco acima)
-    b.RightHand.getWorldPosition(tv);
-    const fing = (b.RightHandIndex1 ?? b.RightHand).getWorldPosition(new THREE.Vector3());
-    tv.lerp(fing, 0.6);
-    group.worldToLocal(tv);
-    hand.position.copy(tv).add(new THREE.Vector3(0, 0.055, 0));
+    _v1.setFromMatrixPosition(b.RightHand.matrixWorld).lerp(_v2.setFromMatrixPosition(rig.maos.R.dedos[0].b.matrixWorld), 0.6);
+    hand.position.copy(group.worldToLocal(_v1));
+    hand.position.y += 0.055;
+    hand.updateMatrixWorld(true);
+    // A ROUPA: o bico do capuz (uma mola), e os panos, depois de tudo o que o corpo fez neste quadro
+    if (group.visible && CLOTH) {
+      rig.cloth.step(dt, t, group, pose.press);
+      if (rig.pano) {
+        // (a pose cabe num objeto só, reaproveitado)
+        corpoP.bones = b;
+        corpoP.group = group;
+        corpoP.dado = hand;
+        corpoP.yaw = gyaw + gQ;
+        corpoP.sit = sit;
+        corpoP.chaoY = chaoY;
+        corpoP.press = pose.press;
+        corpoP.banco = pose.banco;
+        corpoP.palma = Math.max(M.palma.x, M.reach.x);
+        maoLivre.value = 1 - THREE.MathUtils.clamp(Math.max(M.palma.x, M.reach.x, M.grip.x, M.hold.x), 0, 1);
+        if (chegou < 4) rig.pano.reset(); // (enquanto a pose se ajeita, o pano nasce assentado nela)
+        rig.pano.step(dt, t, corpoP);
+        if (showKey) chaveNoPano(rig.pano, sc);
+      }
+    } else {
+      rig.cloth.reset();
+      rig.pano?.reset();
+    }
+    // os olhos: a piscada lenta, e um brilho vivo, quase nada
+    const olho = pisca.passo(dt);
+    for (const e of olhos) e.scale.y = olhoY * Math.max(0.1, olho);
+    brilho = (0.94 + 0.05 * ruido(t * 1.7, 81) + 0.03 * ruido(t * 5.3, 83)) * (0.35 + 0.65 * olho);
+    if (haloM) haloM.opacity = 0.9 * brilho;
+    if (chao) (chao.material as THREE.MeshBasicMaterial).opacity = 0.62 * alpha * (1 - 0.8 * sit);
   };
 
   return {
@@ -700,6 +871,9 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number } = {}): Scribe 
     head,
     ready,
     animate,
+    tecido: () => rig?.pano ?? null,
+    maoLivre: () => maoLivre.value as number,
+    pernas: () => rig?.pano?.pernasMundo(group.getWorldScale(_v1).x) ?? [], // (tools/verify_escrivao_pano.mjs)
     setAlpha(v) {
       alpha = Math.max(0, Math.min(1, v));
       fallback.setAlpha(alpha);
@@ -719,4 +893,41 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number } = {}): Scribe 
       if (keyMesh) keyMesh.visible = on;
     },
   };
+}
+
+// a sombra de contato (uma textura e um plano para todos): o borrão em degraus de pixel, mais escuro embaixo da barra
+
+let sombraG: THREE.PlaneGeometry | null = null;
+let sombraT: THREE.CanvasTexture | null = null;
+function sombraDeContato() {
+  if (!sombraT) {
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = 32;
+    const g = cv.getContext('2d')!;
+    const img = g.createImageData(32, 32);
+    for (let y = 0; y < 32; y++)
+      for (let x = 0; x < 32; x++) {
+        const d = Math.hypot(x - 15.5, y - 15.5) / 16;
+        const k = Math.max(0, 1 - Math.max(0, d - 0.34) / 0.62) ** 1.6;
+        const passo = Math.floor(k * 6 + ((x + y) % 2) * 0.5) / 6;
+        img.data.set([4, 3, 8, Math.round(255 * Math.min(1, passo))], (y * 32 + x) * 4);
+      }
+    g.putImageData(img, 0, 0);
+    sombraT = new THREE.CanvasTexture(cv);
+    sombraT.magFilter = sombraT.minFilter = THREE.NearestFilter;
+    sombraT.generateMipmaps = false;
+    sombraG = new THREE.PlaneGeometry(1.36, 1.36).rotateX(-Math.PI / 2);
+  }
+  const m = new THREE.Mesh(sombraG!, new THREE.MeshBasicMaterial({ map: sombraT, transparent: true, opacity: 0.62, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+  m.renderOrder = 1;
+  return m;
+}
+// o giro de uma mão com os dedos para `dedos` e a palma para `palma` (os dois no mundo)
+const _x = new THREE.Vector3();
+const _z = new THREE.Vector3();
+const _mb = new THREE.Matrix4();
+function baseMao(dedos: THREE.Vector3, palma: THREE.Vector3, q: THREE.Quaternion) {
+  _z.copy(palma).addScaledVector(dedos, -palma.dot(dedos)).normalize();
+  _x.crossVectors(dedos, _z);
+  return q.setFromRotationMatrix(_mb.makeBasis(_x, dedos, _z));
 }
