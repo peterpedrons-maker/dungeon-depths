@@ -1,0 +1,13 @@
+diff --git a/apps/sentenca/src/scene/rooms/bibGiz.ts b/apps/sentenca/src/scene/rooms/bibGiz.ts
+index 528674d..b70bc47 100644
+--- a/apps/sentenca/src/scene/rooms/bibGiz.ts
++++ b/apps/sentenca/src/scene/rooms/bibGiz.ts
+@@ -315,6 +315,8 @@ export function cenaDoGiz(kit: Kit, ctx: Ctx, o: GizOpts) {
+       lampFlame.visible = sc.alpha > 0.15;
+     }
+     if (shown) animate(dt, time);
++    // (o tema dele, docs/som_escrivao.md: na passarela, de quando se chega perto até ele ir para o escuro; com o friso acendendo, quem fala é a Casa)
++    if (upstairs && shown && (ph > 0 ? sc.alpha > 0.25 : p.x > o.PASS_X0 - 0.5 && p.z < HOME.z + 11)) ctx.temaEscrivao?.(ph === 4 || ph === 5 || ph === 6 ? 'fundo' : ph > 0 ? 'perto' : 'sala');
+     // ── o gatilho: a uns 5 m dele, na passarela ──
+     if (ph === 0 && shown && feet > PASS_Y - 0.4 && p.x > o.PASS_X0 - 0.1 && p.z < HOME.z + 5.3 && p.z > MURETA.z1) {
+       ph = 1;

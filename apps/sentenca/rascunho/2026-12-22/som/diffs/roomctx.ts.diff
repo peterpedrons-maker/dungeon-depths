@@ -1,0 +1,12 @@
+diff --git a/apps/sentenca/src/scene/engine/roomctx.ts b/apps/sentenca/src/scene/engine/roomctx.ts
+index c96c999..499a213 100644
+--- a/apps/sentenca/src/scene/engine/roomctx.ts
++++ b/apps/sentenca/src/scene/engine/roomctx.ts
+@@ -344,6 +344,7 @@ export function createRoomCtx(cx: RoomCtxCtx) {
+       },
+       dark: () => cx.darkK,
+       musica: (on) => cx.sfx.silence(on ? 0 : Infinity), // (§210)
++      temaEscrivao: (modo) => void (ctx.here() && cx.sfx.escrivao(modo)), // (docs/som_escrivao.md)
+       shake: (k, secs = 0.3, hold = 0) => {
+         cx.shakeK = k;
+         cx.shakeT = secs;

@@ -1,0 +1,31 @@
+diff --git a/apps/sentenca/src/scene/rooms/chamaCurta.ts b/apps/sentenca/src/scene/rooms/chamaCurta.ts
+index 9d14541..1fefdf2 100644
+--- a/apps/sentenca/src/scene/rooms/chamaCurta.ts
++++ b/apps/sentenca/src/scene/rooms/chamaCurta.ts
+@@ -66,6 +66,7 @@ export function buildChamaCurta(ctx: Ctx): Room {
+   for (const b of gb) S.boxes.push(...b.boxes);
+   let gateLeft = 0;
+   let gateK = 0;
++  let gateSobe = false; // (o som da subida já tocou)
+   const grate = new THREE.Group();
+   kit.group.add(grate);
+   const iron = lambert(null, 0x2a2a30);
+@@ -115,6 +116,7 @@ export function buildChamaCurta(ctx: Ctx): Room {
+     fake.set(0);
+     gateLeft = 0;
+     gateK = 0;
++    gateSobe = false;
+     solved = false;
+     doorOpen = 0;
+     prevWant = 0;
+@@ -166,6 +168,10 @@ export function buildChamaCurta(ctx: Ctx): Room {
+         }
+         b.update(t);
+       }
++      // (sonoplasta, 22/12) O PORTÃO: ferro só na SUBIDA, uma vez, quando começa a subir (a grade de «Pendurada»); a DESCIDA é muda de propósito: ela avisaria
++      // que o tempo acabou, e isso o jogador vê ou não vê
++      if (gateLeft > 0 && !gateSobe && gateK < 0.5 && ctx.here()) ctx.sfx('latchOpen', 'grade', new THREE.Vector3(0, 1.6, GATE_Z), 0.8);
++      gateSobe = gateLeft > 0;
+       if (gateLeft > 0) {
+         gateLeft -= run;
+         gb.forEach((b) => (b.flameK = b.lit ? Math.max(0.2, Math.min(1, gateLeft / 1.6)) : 1));

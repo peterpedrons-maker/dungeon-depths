@@ -1,0 +1,3 @@
+import { abre, passos, OUT } from './lab.mjs'; import { execFileSync } from 'node:child_process';
+let k = 0; for (const q of process.argv.slice(2)) { const P = await abre('x', q, { w: 640, h: 480 }); await P.ev(() => { window.__mdd.noHud(true); window.__limpa(); window.__clk.manual(); }); await passos(P, 120, 16.7); await P.page.screenshot({ path: `${OUT}/f/v_${k++}.png` }); await passos(P, 50, 16.7); await P.page.screenshot({ path: `${OUT}/f/v_${k++}.png` }); console.log(q, P.erros); await P.browser.close(); }
+execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', `${OUT}/f/v_%d.png`, '-frames:v', '1', '-vf', `tile=4x${Math.ceil(k / 4)}`, `${OUT}/vit.png`]);

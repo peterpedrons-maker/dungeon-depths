@@ -1,0 +1,13 @@
+diff --git a/apps/sentenca/src/scene/rooms/respiro3.ts b/apps/sentenca/src/scene/rooms/respiro3.ts
+index dae3efc..f9233f0 100644
+--- a/apps/sentenca/src/scene/rooms/respiro3.ts
++++ b/apps/sentenca/src/scene/rooms/respiro3.ts
+@@ -506,6 +506,8 @@ export function buildRespiro3(ctx: Ctx): Room {
+         // (debruçado escrevendo; quando o jogador chega perto, ele se endireita e some)
+         const up = Math.min(1, scribeK * 1.6);
+         scribe.animate(dt, t, { walk: 0, lean: 1 - 0.8 * up, rest: 1 - up, press: SB.front, ledgeY: SB.top + 0.25, write: 1 - up, writeAt: [-0.08, SB.top + 0.36, SB.front + 0.42], headPitch: 0.25 * (1 - up) });
++        // (o tema dele: da galeria, olhando para o fundo; e quando ele se endireita, de perto)
++        if (scribeK > 0 ? scribeK < 0.9 : pz < -3 && Math.abs(ctx.player.pos.x) < X1 && ctx.aim().d.z < -0.35) ctx.temaEscrivao?.(near ? 'perto' : 'sala');
+         if (near) scribeK += dt;
+         if (scribeK > 0) {
+           scribe.setAlpha(Math.max(0, 1 - (scribeK - 0.8) / 0.7));

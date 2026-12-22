@@ -1,0 +1,109 @@
+diff --git a/apps/sentenca/src/scene/audioCap4.ts b/apps/sentenca/src/scene/audioCap4.ts
+index 00b0144..d0239a6 100644
+--- a/apps/sentenca/src/scene/audioCap4.ts
++++ b/apps/sentenca/src/scene/audioCap4.ts
+@@ -20,13 +20,14 @@ export interface Mesa {
+ }
+ 
+ // as gravações que só este capítulo usa: baixadas com as outras, DECODIFICADAS só quando o jogador está na metade de baixo do mundo (audio.ts, `c4Tick`)
+-export const C4_FILES = ['c4_troca', 'c4_pedra', 'c4_tabua', 'c4_viga', 'c4_ferros', 'c4_risco', 'c4_rodas', 'c4_trava', 'c4_pano', 'c4_entulho', 'c4_queda', 'c4_brilho'];
++export const C4_FILES = ['c4_troca', 'c4_pedra', 'c4_tabua', 'c4_viga', 'c4_ferros', 'c4_risco', 'c4_rodas', 'c4_trava', 'c4_pano', 'c4_entulho', 'c4_queda', 'c4_brilho', 'c4_balde'];
+ // onde começa cada parte dos arquivos de duas partes (início, duração): os mesmos tempos de tools/build_audio.py
+ export const C4_AT = {
+   vai: [0, 0.46], poe: [0.55, 0.46], // c4_troca: a pedra correndo; a pedra assentando
+   sai: [0, 0.42], entra: [0.5, 0.47], // c4_tabua
+   risca: [0, 0.37], soa: [0.45, 0.74], // c4_risco
+   manga: [0, 0.86], tunica: [1.0, 0.94], // c4_pano
++  corre: [0, 0.56], para: [0.65, 0.5], pousa: [1.25, 0.42], // museu (este é de todos os capítulos: a Biblioteca é do 1)
+ } as const satisfies Record<string, readonly [number, number]>;
+ // o instante (s) em que a coisa trocada chega ao lugar (engine/troca.ts, TROCA_S = 0,5: ela cresce até ali)
+ const CHEGA = 0.4;
+@@ -79,6 +80,11 @@ function pousa(M: Mesa, key: string, v: number, p: number): boolean {
+   return false;
+ }
+ 
++// OS SONS À TOA (docs/som_escrivao.md, «os raros do capítulo 1»): coisas velhas que cedem sozinhas. Não tocam nos segundos seguintes a um gesto do jogador
++// nem a um som do puzzle (audio.ts, `gestoEm`): nenhum pode passar por resposta
++export const A_TOA = new Set(['bancoRange', 'cordaRange', 'correnteRange', 'gotaSeca', 'tina', 'balde']);
++export const A_TOA_ESPERA = 6; // (s)
++
+ // AS PEÇAS E AS MÁQUINAS (`cap4`)
+ export function cap4(M: Mesa, key: string, v: number, pan: number) {
+   const p = Math.max(-1, Math.min(1, pan)) * 0.6;
+@@ -194,6 +200,7 @@ export function cap4(M: Mesa, key: string, v: number, pan: number) {
+ // O LUGAR E A CENA (`lugar4`). `v` = o volume (a sala o dá pela distância)
+ let pe = 0; // (o pé do Escrivão: alternam sempre na mesma ordem)
+ let graosK = 0;
++let baldeK = 0;
+ export function lugar4(M: Mesa, key: string, v: number, pan: number) {
+   if (v < 0.02) return;
+   const p = Math.max(-1, Math.min(1, pan)) * 0.6;
+@@ -243,6 +250,68 @@ export function lugar4(M: Mesa, key: string, v: number, pan: number) {
+       if (k === 2) M.s('c4_entulho', 0.1 * v, 1.1, 0.1, 0.9, p, 1200, 0, 0, true);
+       return;
+     }
++    // ── O MUSEU DOS NOMES (Biblioteca, docs/cap4/som.md): a lápide do nome corre nos trilhos e para; uma peça trocada pousa no prato (a mesma para todas: o
++    // peso delas é o que o Museu pergunta); a folha dela sai do vão
++    case 'lapideCorre':
++      M.t('museu', 0.5 * v, 1, 0, 0.4, p, 5200, ...C4_AT.corre);
++      return;
++    case 'lapidePara':
++      M.s('museu', 0.55 * v, 1, 0, 0.4, p, 5200, ...C4_AT.para);
++      return;
++    case 'peca':
++      M.s('museu', 0.6 * v, 1, CHEGA, 0.4, p, 5200, ...C4_AT.pousa);
++      return;
++    case 'folha':
++      M.s('book_flip2', 0.4 * v, 0.92, 0, 0.3, p, 5500);
++      return;
++    // ── O ECO DA OBRA lê o giz (s2, `rooms/c4obraparada.ts`): ergue-se e os pontos dele se arrumam; a pedra aparece nas mãos; no fim ela se desfaz. (A pedra
++    // posta no muro é o `assenta` de sempre.) Tudo como de longe
++    case 'obraErgue':
++      M.m('erase', 0.13 * v, 0.8, p, { off: 0.1, dur: 0.7, hp: 900, lp: 4200, echo: 0.1 });
++      return;
++    case 'obraPedra':
++      M.m('c4_troca', 0.3 * v, 0.95, p, { off: 0.55, dur: 0.4, hp: 260, lp: 2000, echo: 0.1 });
++      M.m('erase', 0.07 * v, 1.1, p, { off: 0.2, dur: 0.5, hp: 1200, lp: 5000 });
++      return;
++    case 'obraSome':
++      M.m('step_rubble_l', 0.12 * v, 1.5, p, { hp: 900, lp: 4200, echo: 0.15 });
++      M.m('erase', 0.09 * v, 0.65, p, { delay: 0.05, off: 0.1, dur: 0.9, hp: 900, lp: 3600, echo: 0.15 });
++      return;
++    // ── O CONTADOR (s10, `rooms/c4conta.ts`): o FÔLEGO antes de recomeçar. Ele é giz na parede: é o pó que se solta e volta, não um sopro de gente
++    case 'folego':
++      M.m('erase', 0.15 * v, 0.6, p, { off: 0.1, dur: 0.55, hp: 500, lp: 2600 });
++      M.m('erase', 0.1 * v, 0.48, p, { delay: 0.62, off: 0.25, dur: 0.8, hp: 400, lp: 1900 });
++      return;
++    // ── uma goteira num balde de madeira (as duas gotas em rodízio)
++    case 'balde':
++      M.s('c4_balde', 0.3 * v, 1, 0, 0.45, p, 4200, baldeK ? 0.8 : 0, 0.62);
++      baldeK ^= 1;
++      return;
++    // ── a bancada: uma batida do gesto do eco que trabalha (a sala chama uma vez por batida)
++    case 'bancada':
++      M.m('conta', 0.3 * v, 0.62, p, { hp: 240, lp: 1900, echo: 0.1 });
++      return;
++    // ── OS OBJETOS DO CAPÍTULO 1 (os lugares: `sonsCap1.ts`): baixos, raros, só com gravações que o jogo já tem
++    case 'bancoRange': // (Na Fila) a tábua do banco comprido cede no calço
++      M.s('creak', 0.14 * v, 1.12, 0, 0.3, p, 2400, 0.35, 0.6);
++      return;
++    case 'cordaRange': // (Na Fila) a corda da fila torce no poste
++      M.s('creak', 0.11 * v, 0.62, 0, 0.3, p, 1300, 0.9, 0.9);
++      return;
++    case 'correnteRange': // (Atrás das Grades) a corrente da tarimba caída assenta um elo
++      M.s('scale_settle', 0.26 * v, 0.95, 0, 0.35, p, 4200, 0.62, 0.8);
++      return;
++    case 'trapos': // (Atrás das Grades) os trapos atados roçam nas barras enquanto o portão sobe
++      M.s('catch', 0.16 * v, 0.62, 0.08, 0.2, p, 2600);
++      M.s('erase', 0.1 * v, 0.7, 0.25, 0.2, p, 2200, 0.1, 0.6);
++      return;
++    case 'gotaSeca': // (Os Banhos Secos) uma gota na pedra seca do lava-pés: o toque, sem água embaixo
++      M.s('drip', 0.16 * v, 1.2, 0, 0.6, p, 3200, 1.2, 0.3);
++      return;
++    case 'tina': // (Os Banhos Secos) a madeira da tina, a secar, estala uma vez
++      M.s('conta', 0.13 * v, 0.7, 0, 0.35, p, 2600);
++      M.s('creak', 0.06 * v, 1.3, 0.05, 0.35, p, 2200, 0.5, 0.25);
++      return;
+     case 'escora': // (s8) o teto está escorado: a madeira range sob o peso
+       M.s('creak', 0.15 * v, 0.82, 0, 0.45, p, 2200);
+       M.s('porta_casa', 0.06 * v, 0.6, 0.35, 0.5, p, 1500, 0.15, 0.7);

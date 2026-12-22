@@ -1,0 +1,60 @@
+diff --git a/apps/sentenca/src/scene/audioRender.ts b/apps/sentenca/src/scene/audioRender.ts
+index d264acf..ef27b70 100644
+--- a/apps/sentenca/src/scene/audioRender.ts
++++ b/apps/sentenca/src/scene/audioRender.ts
+@@ -1,6 +1,7 @@
+ // (só em desenvolvimento) Grava o motor de som de verdade num OfflineAudioContext, mais rápido que o tempo real, para as FAIXAS DE
+ // DEMONSTRAÇÃO (DESIGN.md §79): a mesma classe Sfx, os mesmos arquivos e a mesma música composta na hora; o tempo anda em passos de ~11 ms
+ // (suspend/resume) e, a cada passo, o motor recebe um tick() como no jogo. Devolve um WAV estéreo em base64.
++import type { ModoEscrivao } from './musicEscrivao';
+ import { Sfx, type AmbientState, type MusicScene, type ProCena, type ProEvento, type SfxName, type StepKind } from './audio';
+ 
+ // [tempo (s), operação, ...argumentos]
+@@ -46,6 +47,9 @@ export type RenderOp =
+   | [number, 'viagem', string]
+   | [number, 'vgRota', number, number, number]
+   // (docs/cap4/som.md) o gesto da Troca, com o lado de cada casa
++  // (docs/som_escrivao.md) o Escrivão à vista por s segundos: a sala chama `escrivao(modo)` a cada passo, como no jogo
++  | [number, 'esc', ModoEscrivao, number]
++  | [number, 'trilha', number, number] // (docs/cap4/som.md) o fogo correndo: nível e lado, até a próxima (0 = parou)
+   | [number, 'troca', 'marca' | 'desfaz' | 'troca' | 'quica', number?, number?];
+ 
+ type Priv = {
+@@ -75,6 +79,8 @@ export async function renderAudio(secs: number, ops: RenderOp[], sr = 48000, dry
+   let k = 0;
+   let hold = { lv: 0, until: -1 };
+   const aguas: { k: 'comporta' | 'ralo'; until: number; pan: number }[] = [];
++  let esc: { modo: ModoEscrivao; until: number } | null = null;
++  let tri = { v: 0, pan: 0 };
+   let vg: { t0: number; s0: number; s1: number; dur: number } | null = null;
+   let vgS = -1; // (-1 = sem viagem)
+   const vgPasso = (t: number) => {
+@@ -90,6 +96,7 @@ export async function renderAudio(secs: number, ops: RenderOp[], sr = 48000, dry
+   };
+   const run = (t: number) => {
+     vgPasso(t);
++    if (tri.v > 0) s.trilha(tri.v, tri.pan);
+     if (t < hold.until) s.chainHold(hold.lv);
+     for (const a of aguas) if (t < a.until) s.aguaHold(a.k, a.pan);
+     while (k < list.length && list[k][0] <= t + 1e-6) {
+@@ -107,6 +114,12 @@ export async function renderAudio(secs: number, ops: RenderOp[], sr = 48000, dry
+         case 'steps':
+           s.step(o[2]);
+           break;
++        case 'esc':
++          esc = { modo: o[2], until: o[0] + o[3] };
++          break;
++        case 'trilha':
++          tri = { v: o[2], pan: o[3] };
++          break;
+         case 'troca':
+           s.troca(o[2], o[3] ?? 0, o[4] ?? 0);
+           break;
+@@ -192,6 +205,7 @@ export async function renderAudio(secs: number, ops: RenderOp[], sr = 48000, dry
+           break;
+       }
+     }
++    if (esc && t < esc.until) s.escrivao(esc.modo);
+     s.ambient(amb);
+   };
+   const STEP = 512; // (múltiplo de 128 amostras: cada suspend cai num quantum; ~11 ms, para os golpes do trailer caírem no corte)

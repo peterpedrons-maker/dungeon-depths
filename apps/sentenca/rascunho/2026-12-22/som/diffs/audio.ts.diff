@@ -1,0 +1,262 @@
+diff --git a/apps/sentenca/src/scene/audio.ts b/apps/sentenca/src/scene/audio.ts
+index d1e9907..f4210c3 100644
+--- a/apps/sentenca/src/scene/audio.ts
++++ b/apps/sentenca/src/scene/audio.ts
+@@ -4,11 +4,12 @@
+ // e uma para o jogo, que toca em FRASES com silêncios entre elas (DESIGN.md §79). Créditos em public/audio/CREDITS.txt.
+ // O navegador só libera áudio depois de um toque/tecla: unlock() cria tudo nesse momento.
+ import { chapterRoom, type ChapterRoom } from './ambience';
+-import { C4_AT, C4_FILES, cap4, lugar4, type Mesa } from './audioCap4';
++import { A_TOA, A_TOA_ESPERA, C4_AT, C4_FILES, cap4, lugar4, type Mesa } from './audioCap4';
+ import { phrase2, type Note2 } from './music2';
+ import { phrase3, PROG3 } from './music3';
+ import { phrase4, PROG4 } from './music4';
+ import { proPhrase, type ProSecao } from './musicPrologo';
++import { ESC_MODO, ESC_TRECHO, trechoEscrivao, type ModoEscrivao } from './musicEscrivao';
+ 
+ export type SfxName =
+   | 'throw'
+@@ -212,6 +213,7 @@ export interface AmbientState {
+   calm: boolean; // sem conversa, sem cena, sem escuro: a Casa pode "respirar"
+   paused: boolean; // menu de pausa: o ambiente baixa
+   dark?: number; // 0..1 o escuro da Casa: a música também recua
++  fala?: boolean; // o dado (ou alguém, em glifos) está falando: o tema do Escrivão abre espaço (docs/som_escrivao.md)
+   quiet?: boolean; // área livre / respiro: menos música (frases curtas, silêncios longos; §79)
+   chapter?: number; // o capítulo da sala (padrão 1): escolhe o QUARTO, a camada de ambiente (ambience.ts, CHAPTER_ROOM)
+   quarto?: Partial<ChapterRoom>; // o que ESTA sala muda no quarto do capítulo (Room.ambience.quarto; o salão de 28 m da Balança Grande)
+@@ -236,7 +238,7 @@ const sstep = (a: number, b: number, x: number) => {
+ const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
+ 
+ // Muda quando qualquer arquivo de áudio é trocado: força o navegador/PWA a baixar de novo
+-const AUDIO_VERSION = 24;
++const AUDIO_VERSION = 25;
+ 
+ const SFX_FILES = [
+   'step_stone_l', 'step_stone_r', 'step_stair_l', 'step_stair_r', 'step_rubble_l', 'step_rubble_r', 'step_rug', 'step_plate', 'step_water',
+@@ -274,6 +276,7 @@ const SFX_FILES = [
+   'pro_risca', 'pro_giz',
+   // a viagem entre as metades (DESIGN.md §239): a grade da cabine, o tranco, a parada, a chegada, a máquina lá em cima (laço) e a caverna do fundo (laço)
+   'vg_grade', 'vg_tranco', 'vg_para', 'vg_chega', 'vg_maquina', 'vg_caverna',
++  'museu', // (o Museu dos Nomes, docs/cap4/som.md)
+ ];
+ // (§239) onde começa a 2ª parte do vg_grade.mp3 (a grade SUBINDO, no fundo) e os pontos do caminho (0..1) em que a gaiola range de leve
+ const VG_ABRE = 2.3;
+@@ -307,7 +310,7 @@ const TRIB_SEAT = 2.6;
+ const CH_INST: Record<string, number> = { bassoon: 2, french_horn: 2, pizzicato_strings: 2, clarinet: 3, marimba: 3, english_horn: 4, vibraphone: 4 };
+ // o capítulo cuja música toca numa sala (do 4 em diante, a do 4 até os outros terem a deles)
+ const musicCh = (ch: number) => Math.min(4, Math.max(1, ch));
+-const INSTRUMENTS = ['orchestral_harp', 'celesta', 'voice_oohs', 'contrabass', 'cello', 'string_ensemble_1', 'choir_aahs', 'tubular_bells', 'glockenspiel', 'flute', 'timpani', 'blown_bottle', 'bassoon', 'french_horn', 'pizzicato_strings', 'clarinet', 'marimba', 'english_horn', 'vibraphone']; // (os sete últimos: as músicas dos capítulos 2, 3 e 4, music2/3/4.ts)
++const INSTRUMENTS = ['orchestral_harp', 'celesta', 'voice_oohs', 'contrabass', 'cello', 'string_ensemble_1', 'choir_aahs', 'tubular_bells', 'glockenspiel', 'flute', 'timpani', 'blown_bottle', 'bassoon', 'french_horn', 'pizzicato_strings', 'clarinet', 'marimba', 'english_horn', 'vibraphone', 'harpsichord']; // (de `bassoon` a `vibraphone`: as músicas dos capítulos 2, 3 e 4, music2/3/4.ts; o cravo: só o tema do Escrivão)
+ 
+ 
+ // ── a música do JOGO: Lá menor → Fá → Ré menor → Mi; cada acorde dura 16 s ──
+@@ -350,6 +353,8 @@ const T_LEN = 12;
+ // seguinte, a peça perdeu ~1,2 dB, e 1,55 devolve parte disso (o compressor da mesa achata: medido, −26,7 LUFS contra −22,7 da música do
+ // jogo, ~4 dB abaixo; antes da revisão, −25,7). DESIGN.md §79)
+ const TITLE_GAIN = 1.55;
++// o volume do TEMA DO ESCRIVÃO (docs/som_escrivao.md: medido contra a música do jogo; o Pedro aprovou o tema DISCRETO)
++const ESC_GAIN = 1;
+ // o tema (nota, tempo em s, nota longa?) na harpa, com a celesta uma oitava acima nas notas longas
+ const MOTIF_A: [number, number, boolean?][] = [[69, 0], [74, 0.9], [76, 1.6], [77, 2.3, true], [76, 4.0], [74, 4.8, true]];
+ const MOTIF_B: [number, number, boolean?][] = [[69, 0], [74, 0.9], [76, 1.6], [77, 2.3], [79, 3.0], [81, 3.7, true], [77, 5.6], [76, 6.4, true]];
+@@ -359,7 +364,7 @@ interface Inst {
+   bufs: Map<number, AudioBuffer>;
+ }
+ // as duas músicas têm cada uma a sua "faixa" (seco, reverberação e eco), com volume próprio: uma some enquanto a outra entra
+-type LaneName = 'game' | 'title' | 'pro'; // ('pro' = o prólogo em mural, §238)
++type LaneName = 'game' | 'title' | 'pro' | 'esc'; // ('pro' = o prólogo em mural, §238; 'esc' = o tema do Escrivão)
+ interface Lane {
+   dry: GainNode;
+   verb: GainNode;
+@@ -469,6 +474,7 @@ export class Sfx {
+   private mDuck!: GainNode; // a música abre espaço (o "resolvido", a porta)
+   private mDuckV!: GainNode;
+   private mDelay!: DelayNode;
++  private escRecuo: GainNode[] = []; // (seco, reverberação e eco) o quanto a música do jogo recua com o Escrivão à vista: 1 = toda, 0 = só o tema dele
+   private lanes!: Record<LaneName, Lane>;
+   private verbSend!: GainNode;
+   private echoSend!: GainNode; // o eco dos EFEITOS (celesta e harpa das falas, da escrita...)
+@@ -662,6 +668,7 @@ export class Sfx {
+       boost: +this.ambBoost.toFixed(2),
+       quiet: !!this.amb.quiet,
+       solvedAgo: +(now - this.solvedAt).toFixed(1),
++      esc: { on: this.escOn, modo: this.escModo, trecho: this.escI, nota: this.escK, vol: lv('esc'), recuo: this.escRecuo[0] ? +this.escRecuo[0].gain.value.toFixed(3) : null }, // (o tema do Escrivão)
+       pro: this.proOn ? { fase: this.proFase, q: this.proQ, notes: this.proNotes.length, lane: lv('pro'), world: this.worldK } : null, // (§238) o prólogo
+     };
+   }
+@@ -699,7 +706,7 @@ export class Sfx {
+   private loaded = 0;
+   // quantos ARQUIVOS já estão prontos (para a barra da tela de carregamento); os instrumentos só se sabem depois de ler o índice
+   private filesDone = 0;
+-  private filesTotal = SFX_FILES.length + C4_FILES.length + 81;
++  private filesTotal = SFX_FILES.length + C4_FILES.length + 91;
+   private loadP: Promise<void> | null = null;
+   get state() {
+     return this.ac ? this.ac.state : 'sem-contexto';
+@@ -846,7 +853,16 @@ export class Sfx {
+       echo.connect(this.mDelay);
+       return { dry, verb, echo };
+     };
+-    this.lanes = { game: lane(), title: lane(), pro: lane() };
++    this.lanes = { game: lane(), title: lane(), pro: lane(), esc: lane() };
++    // (docs/som_escrivao.md) entre a faixa do jogo e a mesa, um volume só do tema do Escrivão: a música recua e volta por aqui, e as frases dela seguem o
++    // relógio delas por baixo, sem saber (o `laneTo` do jogo e este não se atropelam)
++    const { game } = this.lanes;
++    this.escRecuo = ([[game.dry, this.musicBus], [game.verb, this.musicVerb], [game.echo, this.mDelay]] as [GainNode, AudioNode][]).map(([de, para]) => {
++      const g = ac.createGain();
++      de.disconnect();
++      de.connect(g).connect(para);
++      return g;
++    });
+     // (§238) a saída dos efeitos do prólogo: o volume dos efeitos (`proBus`, como o canal do mundo) e a porta dele (`proOut`)
+     this.proBus = ac.createGain();
+     this.proBus.gain.value = 0.85;
+@@ -1184,6 +1200,7 @@ export class Sfx {
+     this.qLift = lazy('lift_run', { lp: 2600, verb: [this.space, 0.4] });
+     // (§215) a água correndo pela comporta e pelo ralo: o mesmo laço, o do ralo mais grave e abafado
+     this.qAgua = lazy('agua_corre', { lp: 4200, pan: true, verb: [this.space, 0.4] });
++    this.qTrilha = lazy('fire', { lp: 3600, pan: true, verb: [this.space, 0.25] });
+     this.qRalo = lazy('agua_corre', { lp: 1400, pan: true, verb: [this.space, 0.45] });
+   }
+ 
+@@ -1448,6 +1465,10 @@ export class Sfx {
+     if (!this.ac || this.mode === 2) return;
+     this.played++;
+     const now = this.ac.currentTime;
++    // (os sons à toa calam por uns segundos depois de qualquer coisa que o jogador fez, ou que a sala respondeu)
++    if (name === 'lugar4' && key && A_TOA.has(key)) {
++      if (now - this.gestoEm < A_TOA_ESPERA) return;
++    } else if (name !== 'gota' && name !== 'memoria' && name !== 'vento' && name !== 'ecoFala' && name !== 'escrivao' && name !== 'lugar4') this.gestoEm = now;
+     if (name === 'door' || name === 'doorClose' || name === 'rise' || name === 'error' || name === 'dark' || name === 'gem' || name === 'gemBreak' || name === 'piece' || name === 'bridgeHold' || name === 'bridgeBreak' || name === 'weightDown' || name === 'weightUp' || name === 'liftStart' || name === 'liftStop' || name === 'heavyDrag' || name === 'houseSettle' || name === 'panStop' || name === 'stoneFall') this.duckUntil = Math.max(this.duckUntil, now + 1.6);
+     switch (name) {
+       case 'throw':
+@@ -1895,6 +1916,7 @@ export class Sfx {
+         this.tribunal(key ?? '', v, pan);
+         break;
+       case 'cap4':
++        if (key === 'oleo') this.oleoEm = now;
+         cap4(this.mesa(), key ?? '', v, pan);
+         break;
+       case 'lugar4':
+@@ -2654,6 +2676,27 @@ export class Sfx {
+       if (q.playing) q.pan?.pan.setTargetAtTime(this.aguaPan[k], now, 0.2);
+     }
+   }
++  // O FOGO CORRENDO NUMA CANALETA (trilha.ts, §256; docs/cap4/som.md): a frente mais perto do jogador, a cada quadro (engine/ambience.ts). O mesmo laço de
++  // fogo dos braseiros, mais depressa e sem o grave, só enquanto a frente anda e só de perto: soa o que se vê, nunca que chegou
++  private trilhaV = 0;
++  private trilhaPan = 0;
++  private trilhaEm = -9;
++  private qTrilha: LazyLoop | null = null;
++  private oleoEm = -9; // (o Entulho tem o clarão dele, já com o fogo correndo: os dois não se somam)
++  private gestoEm = -99;
++  trilha(v: number, pan: number) {
++    if (!this.ac) return;
++    this.trilhaEm = this.ac.currentTime;
++    this.trilhaV = v;
++    this.trilhaPan = pan;
++  }
++  private trilhaTick(now: number) {
++    const q = this.qTrilha;
++    if (!q) return;
++    const on = this.mode !== 2 && !this.amb.paused && now - this.trilhaEm < 0.25 && now - this.oleoEm > 2.4;
++    q.set(on ? 0.42 * this.trilhaV : 0, now, on ? 0.12 : 0.22, 1.35);
++    if (q.playing) q.pan?.pan.setTargetAtTime(Math.max(-1, Math.min(1, this.trilhaPan)) * 0.6, now, 0.12);
++  }
+   private gotaK = 0; // (o rodízio das gotas do furo)
+   private escFoot = 0; // (o pé do Escrivão na ponte, e quando foi o último passo)
+   private escAt = -9;
+@@ -3733,6 +3776,7 @@ export class Sfx {
+       }
+       this.mechTick(now);
+       this.aguaTick(now);
++      this.trilhaTick(now);
+       this.c4Fontes(now, amb, on);
+       const fl = this.fireLevel;
+       if (this.fireG) this.fireG.gain.setTargetAtTime(this.mode === 2 ? 0 : fl * 0.95 * duck * Math.sqrt(boost), now, 0.1);
+@@ -3838,6 +3882,85 @@ export class Sfx {
+     if (this.mode !== 0) return;
+     this.titleMusic(now);
+     this.gameMusic(now);
++    this.escTick(now);
++  }
++
++  // ── O TEMA DO ESCRIVÃO (musicEscrivao.ts; docs/som_escrivao.md) ─────────
++  // A sala chama `escrivao(modo)` a CADA QUADRO em que ele está à vista (ctx.temaEscrivao). A música do jogo recua em ~1,5 s e o tema entra; uns 0,7 s
++  // depois da última chamada ele se desfaz (~1 s, a sala segura a cauda) e a música volta, mais devagar. Com o dado (ou ele) falando, ou um som que a
++  // sala precisa que se ouça (porta, erro: `duckUntil`), o tema fica mais baixo; e os sons do jogo que já abrem espaço na música abrem nele também
++  private escEm = -9; // a última chamada
++  private escModo: ModoEscrivao = 'sala';
++  private escOn = false;
++  private escFim = -99; // quando ele sumiu
++  private escI = 0; // o trecho, e quando começou
++  private escIni = 0;
++  private escNotas: Note2[] = [];
++  private escK = 0;
++  private escCh = 1;
++  private escV = 0; // o volume pedido
++  private escSoa: NoteHandle[] = []; // (as notas agendadas: as que ainda não soaram são tiradas quando ele some)
++  escrivao(modo: ModoEscrivao) {
++    if (!this.ac) return;
++    this.escEm = this.ac.currentTime;
++    this.escModo = modo;
++  }
++  private escRecua(k: number, tc: number, at = 0) {
++    const now = this.ac!.currentTime;
++    for (const g of this.escRecuo) {
++      holdParam(g.gain, now);
++      g.gain.setTargetAtTime(k, Math.max(now, at), tc);
++    }
++  }
++  private escVol(v: number, tc: number) {
++    if (Math.abs(v - this.escV) < 0.005) return;
++    this.escV = v;
++    this.laneTo('esc', v, tc);
++  }
++  private escTick(now: number) {
++    if (this.amb.paused && this.escOn) this.escEm = now; // (com o menu aberto a sala não anda: ele não sumiu)
++    const vista = now - this.escEm < 0.7 && this.musicScene === 'game' && !this.proOn;
++    if (!vista) {
++      if (!this.escOn) return;
++      this.escOn = false;
++      this.escFim = now;
++      this.escVol(0, 0.45);
++      this.escRecua(1, 1.2, now + 0.4);
++      for (const q of this.escSoa) if (q.t > now + 0.05) q.s.stop(q.t); // (o que ia soar já não soa)
++      this.escSoa = [];
++      return;
++    }
++    if (!this.inst.harpsichord || !this.inst.contrabass) return;
++    if (!this.escOn) {
++      this.escOn = true;
++      // (ele sumiu e voltou logo, ou o jogador saiu de vista e voltou: o tema segue do chão, sem dizer a pergunta outra vez)
++      this.escI = now - this.escFim < 25 ? 3 : 0;
++      this.escIni = now + 0.15;
++      this.escCh = musicCh(this.amb.chapter ?? 1);
++      this.escNotas = trechoEscrivao(this.escI, this.escModo, this.escCh);
++      this.escK = 0;
++      this.escRecua(0, 0.5);
++    }
++    const M = ESC_MODO[this.escModo];
++    const abre = now < this.duckUntil ? 0.5 : this.amb.fala ? 0.55 : 1;
++    this.escVol(ESC_GAIN * M.v * abre * (this.amb.paused ? 0.6 : 1), abre < 1 ? 0.12 : 0.6);
++    if (this.escIni + ESC_TRECHO < now - 1) this.escIni = now + 0.2 - ESC_TRECHO; // (a música esteve desligada: segue daqui)
++    // (as notas são agendadas só 0,6 s à frente: quando ele some, quase nada fica por tocar)
++    for (;;) {
++      while (this.escK < this.escNotas.length && this.escIni + this.escNotas[this.escK].t < now + 0.6) {
++        const q = this.escNotas[this.escK++];
++        const t = this.escIni + q.t;
++        if (t < now - 0.3) continue;
++        const h = this.note(q.inst, q.midi, Math.max(now, t), q.vol, { ...q.o, verb: (q.o.verb ?? 0) * M.verb, lane: 'esc' });
++        if (h) this.escSoa.push(h);
++      }
++      if (now + 0.6 < this.escIni + ESC_TRECHO) break;
++      this.escIni += ESC_TRECHO;
++      this.escI++;
++      this.escNotas = trechoEscrivao(this.escI, this.escModo, this.escCh);
++      this.escK = 0;
++      this.escSoa = this.escSoa.filter((h) => h.t > now - 5);
++    }
+   }
+ 
+   // ── a música do jogo, em FRASES (DESIGN.md §79) ─────────────────────────

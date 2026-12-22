@@ -1,0 +1,51 @@
+diff --git a/apps/sentenca/src/scene/engine/ambience.ts b/apps/sentenca/src/scene/engine/ambience.ts
+index a183c41..f69ee3c 100644
+--- a/apps/sentenca/src/scene/engine/ambience.ts
++++ b/apps/sentenca/src/scene/engine/ambience.ts
+@@ -3,6 +3,7 @@
+ import * as THREE from 'three';
+ import { dialogueStore } from '../../story/dialogue';
+ import { chatterStore } from '../../story/chatter';
++import { FRENTE_VIVA, frentes } from '../trilha';
+ import { QUARTO } from './constants';
+ import { lightEnv, type Emitter } from '../kit';
+ import { MOTH_EACH, MOTH_SLOTS, mothSwarm } from '../fx';
+@@ -92,6 +93,12 @@ export function createAmbience(cx: AmbienceCtx) {
+       if (v > 0.03) sfx.play('lugar4', v, q.som, pan);
+     });
+   };
++  // (docs/som_escrivao.md) alguém fala em glifos agora: o dado na conversa, ou uma linha de fala (um pensamento é calado: não conta)
++  const falando = () => {
++    if (chatterStore.get()) return true;
++    const d = dialogueStore.get();
++    return !!d?.lines[d.i]?.glyphs;
++  };
+   const ambientSound = (paused: boolean) => {
+     const i = cx.curRoom;
+     const r = rooms[i];
+@@ -129,8 +136,24 @@ export function createAmbience(cx: AmbienceCtx) {
+       fontes[f.som] = { v, pan: panOf(fx, fz), lp: f.lp ?? 900 + 6600 * near * near };
+     }
+     // (o QUARTO vem do capítulo da sala, `Room.chapter`; `?quarto=2` põe o do capítulo 2 em qualquer sala, para ouvir; docs/cap2/som.md)
+-    sfx.ambient({ wind, size: Math.max(0, Math.min(1, sizeOf(i, lx, lz, lf))), drip, dripPan, calm, paused, dark: cx.darkK, quiet: !!a?.quiet, chapter: QUARTO || r.chapter || 1, quarto: QUARTO ? undefined : a?.quarto, fontes });
++    sfx.ambient({ wind, size: Math.max(0, Math.min(1, sizeOf(i, lx, lz, lf))), drip, dripPan, calm, paused, dark: cx.darkK, fala: falando(), quiet: !!a?.quiet, chapter: QUARTO || r.chapter || 1, quarto: QUARTO ? undefined : a?.quarto, fontes });
+     raros(i, calm, lx, lf, lz);
++    // (docs/cap4/som.md) o fogo correndo numa canaleta desta sala: a frente mais perto, até 9 m
++    const fs = frentes.get(r.group);
++    if (fs?.size) {
++      const agora = performance.now() / 1000;
++      let v = 0;
++      let pan = 0;
++      for (const f of fs.values()) {
++        if (agora - f.em > FRENTE_VIVA) continue;
++        const k = Math.max(0, 1 - Math.hypot(f.p.x - lx, f.p.y - (lf + EYE * 0.6), f.p.z - lz) / 9) ** 1.4;
++        if (k <= v) continue;
++        v = k;
++        const [wx, wz] = pl.xz(f.p.x, f.p.z);
++        pan = panOf(wx, wz);
++      }
++      if (v > 0.01) sfx.trilha(v, pan);
++    }
+   };
+   // (o resolvido: ver solvedWas lá em cima) uma sala que acabou de ficar resolvida, perto de um som dela, toca a recompensa; as outras
+   // mudanças (carregar um jogo salvo, `skip`) não fazem som nenhum

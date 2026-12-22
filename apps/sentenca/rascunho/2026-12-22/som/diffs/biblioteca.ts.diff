@@ -1,0 +1,13 @@
+diff --git a/apps/sentenca/src/scene/rooms/biblioteca.ts b/apps/sentenca/src/scene/rooms/biblioteca.ts
+index 3f85cbd..0548bfb 100644
+--- a/apps/sentenca/src/scene/rooms/biblioteca.ts
++++ b/apps/sentenca/src/scene/rooms/biblioteca.ts
+@@ -1364,6 +1364,8 @@ export function buildBiblioteca(ctx: Ctx): Room {
+       if (!scribeGone) {
+         scribe.animate(dt, t, { walk: 0, lean: 0.3, headPitch: 0.45, write: 1, writeAt: [-0.2, 1.36, 0.5] });
+         lampFlame.material.map = kit.frame(t * 8);
++        // (o tema dele, docs/som_escrivao.md: do térreo, diante da grade e olhando para ela)
++        if (lp.z > OZ1 && lp.z < OZ1 + 9 && lp.x > OX0 - 0.4 && lp.x < OX1 && ctx.feetY() < 2 && ctx.aim().d.z < -0.3) ctx.temaEscrivao?.('sala');
+         if (lp.x > OX0 - 0.6 && lp.z < OZ1 + 1.3 && lp.z > OZ1) {
+           scribeGone = true;
+           scribe.group.visible = false;

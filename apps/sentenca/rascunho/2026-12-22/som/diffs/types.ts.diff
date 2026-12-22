@@ -1,0 +1,27 @@
+diff --git a/apps/sentenca/src/scene/types.ts b/apps/sentenca/src/scene/types.ts
+index df86a54..31041a8 100644
+--- a/apps/sentenca/src/scene/types.ts
++++ b/apps/sentenca/src/scene/types.ts
+@@ -207,6 +207,10 @@ export interface Ctx {
+   // (DESIGN.md §210) A MÚSICA CALA (false) na hora, a frase em curso some em ~0,2 s e o silêncio fica até `musica(true)`, que a deixa voltar no
+   // tempo dela (um silêncio curto e a próxima frase). A sala do Juiz: o tremor antes da revelação
+   musica?(on: boolean): void;
++  // O TEMA DO ESCRIVÃO (docs/som_escrivao.md): chamar a CADA QUADRO em que ele está à vista do jogador; parar de chamar desfaz o tema (e a música do
++  // capítulo volta). 'longe' = atrás de uma janela, no alto; 'sala' = no mesmo lugar, à distância; 'perto' = frente a frente; 'fundo' = ele está ali,
++  // mas quem fala é a Casa; 'mudo' = o quarto sem som da s12. Fora da sala do jogador não faz nada
++  temaEscrivao?(modo: 'longe' | 'sala' | 'perto' | 'fundo' | 'mudo'): void;
+   die: {
+     readonly state: DieState;
+     readonly face: number; // face do dado que está lá fora
+@@ -312,7 +316,10 @@ export interface Room {
+   ecoTut?: boolean;
+   // (DESIGN.md §184, só com ?painel=1) AUTO-MIRA: false = desligada na sala inteira; ou os parâmetros dela aqui (raio em m, ângulo em graus).
+   // Alvos: os `sockets` com r > 0 e sem `autoAim: false`, os objetos com `userData.alvos` (casas de lousa, placas) e estes `alvos()` (locais)
+-  autoAim?: false | { raio?: number; ang?: number };
++  // `chega` = o arremesso com a mira grudada CHEGA ao alvo: se a força de sempre da face não dá (alto ou longe demais), o dado sai com a que falta (a s15,
++  // a s16 e a s17: a mira grudava numa roda a 4,5 m de altura e o dado caía no meio do caminho). Só onde o alcance não faz parte do puzzle; se faz parte
++  // para uns alvos e não para outros, uma função diz quais (o ponto LOCAL do alvo, a face na mão)
++  autoAim?: false | { raio?: number; ang?: number; chega?: boolean | ((p: THREE.Vector3, face: number) => boolean) };
+   alvos?(): THREE.Vector3[];
+   painel?: false; // (§184) false = nenhuma lousa da sala vira painel
+   // MIRA DE FOGO (frases acendíveis): com a face de Fogo na mão, o motor pergunta a cada quadro se a mira (raio em coordenadas da sala) está

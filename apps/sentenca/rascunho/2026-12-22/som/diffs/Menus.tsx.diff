@@ -1,0 +1,13 @@
+diff --git a/apps/sentenca/src/ui/Menus.tsx b/apps/sentenca/src/ui/Menus.tsx
+index bb53ad6..51bb988 100644
+--- a/apps/sentenca/src/ui/Menus.tsx
++++ b/apps/sentenca/src/ui/Menus.tsx
+@@ -436,7 +436,7 @@ const M = {
+   // créditos
+   cInst: T('Instrumentos', 'Instruments', 'Instrumentos'),
+   cInstSrc: T('Amostras reais do soundfont FluidR3_GM, de Frank Wen (CC BY 3.0)', 'Real samples from the FluidR3_GM soundfont, by Frank Wen (CC BY 3.0)', 'Muestras reales del soundfont FluidR3_GM, de Frank Wen (CC BY 3.0)'),
+-  cInstList: T('violoncelo, contrabaixo, cordas, coro, vozes, harpa, celesta, glockenspiel, flauta, garrafa soprada, tímpano e sinos tubulares', 'cello, double bass, strings, choir, voices, harp, celesta, glockenspiel, flute, blown bottle, timpani and tubular bells', 'violonchelo, contrabajo, cuerdas, coro, voces, arpa, celesta, glockenspiel, flauta, botella soplada, timbales y campanas tubulares'),
++  cInstList: T('violoncelo, contrabaixo, cordas, coro, vozes, harpa, celesta, glockenspiel, flauta, garrafa soprada, cravo, tímpano e sinos tubulares', 'cello, double bass, strings, choir, voices, harp, celesta, glockenspiel, flute, blown bottle, harpsichord, timpani and tubular bells', 'violonchelo, contrabajo, cuerdas, coro, voces, arpa, celesta, glockenspiel, flauta, botella soplada, clavecín, timbales y campanas tubulares'),
+   cSfx: T('Efeitos', 'Sound effects', 'Efectos'),
+   cSteps: T('passos', 'footsteps', 'pasos'),
+   cBall: T('bola rolando', 'rolling ball', 'bola rodando'),
