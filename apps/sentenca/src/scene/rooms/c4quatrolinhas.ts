@@ -458,7 +458,7 @@ export function buildC4QuatroLinhas(ctx: Ctx): Room {
   ];
 
   // ══ A LUZ: a lanterna em cima da porta (as linhas e a verga), a do altar, e o cristal nas duas alturas ══
-  for (const [x, y, z, sx, sz, i, r] of [[-1.7, F + 5.6, MU.z0 - 0.7, 0, 0.35, 20, 8], [1.7, F + 5.6, MU.z0 - 0.7, 0, 0.35, 20, 8], [X0 + 0.45, 3.0, AL.z - 1.7, -0.22, 0, 20, 8.5]] as const) {
+  for (const [x, y, z, sx, sz, i, r] of [[-1.7, F + 5.6, MU.z0 - 0.7, 0, 0.35, 29, 9.5], [1.7, F + 5.6, MU.z0 - 0.7, 0, 0.35, 29, 9.5], [X0 + 0.45, 3.0, AL.z - 1.7, -0.22, 0, 20, 8.5]] as const) {
     const lt = lanternaMalha(M.iron, kit);
     lt.position.set(x, y, z);
     kit.group.add(lt);
@@ -468,12 +468,11 @@ export function buildC4QuatroLinhas(ctx: Ctx): Room {
   }
   const lf = criaLuzFria({ seed: 17201, longe: [[0, F + 2, MU.z0, 5.2], [X0, 1, AL.z, 2.4]] });
   for (const [x, z, t, q] of [[0.6, -8.0, 1.0, 7], [-5.4, -17.6, 0.7, 6], [5.6, -18.4, 0.55, 5], [5.8, -4.6, 0.6, 5]] as const) lf.cacho(V(x, H + 0.05, z), V(0, -1, 0), t, { quantos: q, abre: 0.6 });
-  lf.cacho(V(X0, -2.6, -18.6), V(1, 0, 0), 0.6, { quantos: 5 });
-  lf.fio(V(X0, -2.9, -18.6), V(X0, F + 0.05, -18.4), V(1, 0, 0), { w: 0.16, poca: 0.4, chao: F + 0.004 });
   kit.light(0.4, H - 1.6, -7.6, 0x9ad8bc, 46).range = 13;
-  kit.light(-3.6, F + 5.2, -18.2, 0x9ad8bc, 40).range = 12;
-  kit.light(4.4, F + 5.2, -18.6, 0x9ad8bc, 34).range = 12;
-  kit.light(5.4, H - 1.8, -5.0, 0x9ad8bc, 26).range = 10;
+  // (as duas do salão moram nos arcos do norte, na fonte que corre e na que secou: a luz sai de um lugar, não do ar)
+  kit.light(X0 + 2.5, F + 3.1, -19.0, 0x9ad8bc, 36).range = 12;
+  kit.light(X1 - 2.5, F + 3.1, -19.0, 0x9ad8bc, 32).range = 12;
+  kit.light(5.4, H - 1.8, -5.0, 0x9ad8bc, 36).range = 10;
   arteLinhas({
     kit, B, M, boxes, rects, caixa: SALA.caixa, F, H, muro: { z0: MU.z0, z1: MU.z1, topo: TOPO }, porta: PO, escada: ES, altar: AL, saidaZ: SALA.mundo.saida.z, entradaX: SALA.mundo.entrada.x, lf,
   });

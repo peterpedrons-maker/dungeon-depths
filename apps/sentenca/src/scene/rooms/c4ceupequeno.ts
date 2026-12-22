@@ -143,10 +143,12 @@ export function buildC4CeuPequeno(ctx: Ctx): Room {
       kit.group.add(o);
     }
     holeRim(kit, FX, FZ, H, FURO_R);
-    lightShaft(kit.group, V(FX, H, FZ), V(FX, 0, FZ), FURO_R * 0.8, SALA.furo.mancha / 2, FRIO, 0.06);
-    fineDust(kit.group, V(FX, H - 0.5, FZ), V(FX, 0.2, FZ), 0.26, 0.34, 100, 0xe8f4ee);
-    manchaFria(kit.group, FX, 0, FZ, SALA.furo.mancha * 0.75, FRIO);
-    kit.light(FX, 1.6, FZ, 0x8fbcae, 8).range = 3.6;
+    // (o feixe é o acontecimento da sala: o miolo forte, a penumbra larga em volta, a poeira que cai nele)
+    lightShaft(kit.group, V(FX, H, FZ), V(FX, 0, FZ), FURO_R * 0.8, SALA.furo.mancha / 2, FRIO, 0.17);
+    lightShaft(kit.group, V(FX, H, FZ), V(FX, 0, FZ), FURO_R * 1.1, SALA.furo.mancha * 1.05, FRIO, 0.05);
+    fineDust(kit.group, V(FX, H - 0.5, FZ), V(FX, 0.2, FZ), 0.3, 0.5, 260, 0xe8f4ee);
+    manchaFria(kit.group, FX, 0, FZ, SALA.furo.mancha * 0.75, FRIO, 0.6);
+    kit.light(FX + 0.25, 1.9, FZ, 0xc4e2d6, 26).range = 7.5; // (a luz que a laje devolve: a parede, os potes e quem se sentou em volta)
   }
 
   // ══ O QUADRO: a chapa escura, a moldura, os eixos (o pino e o colar redondo) ══
@@ -460,7 +462,7 @@ export function buildC4CeuPequeno(ctx: Ctx): Room {
   const pesa = () => (ctx.die.state === 'rest' && ctx.die.face === 2 && noPrato(ctx.die.pos)) || (ctx.eco.here && ctx.eco.face === 2 && noPrato(ctx.eco.pos));
 
   // ══ A LUZ: a lanterna da porta, a do quadro e o cristal alto, no norte ══
-  for (const [x, y, z, sx, sz, i] of [[DX - 2.9, 3.4, Z1 - 0.35, 0, 0.2, 15], [X1 - 0.4, 6.4, Q.z0 + 3.2, 0.2, 0, 44]] as const) {
+  for (const [x, y, z, sx, sz, i] of [[DX - 2.9, 3.4, Z1 - 0.35, 0, 0.2, 25], [X1 - 0.4, 6.4, Q.z0 + 3.2, 0.2, 0, 44]] as const) {
     const lt = lanternaMalha(M.iron, kit);
     lt.position.set(x, y, z);
     kit.group.add(lt);
@@ -473,12 +475,16 @@ export function buildC4CeuPequeno(ctx: Ctx): Room {
   lf.cacho(V(-1.4, H + 0.05, -11.5), V(0, -1, 0), 0.6, { quantos: 5, abre: 0.6 });
   lf.cacho(V(X0, 5.4, -8.2), V(1, 0, 0), 0.45, { quantos: 4 });
   lf.poca(1.2, 0.004, -24.6, 0.4);
-  kit.light(1.2, H - 1.4, -24.0, 0x9ad8bc, 36).range = 11;
+  lf.cacho(V(3.1, 5.0, Z0 + 0.75), V(-0.2, -0.2, 1), 0.6, { quantos: 6, abre: 0.7 });
+  kit.light(1.5, 5.6, -24.4, 0x9ad8bc, 44).range = 12;
   kit.light(-1.4, H - 1.4, -12.0, 0x9ad8bc, 40).range = 13;
   kit.light(-2.0, H - 1.6, -3.4, 0x9ad8bc, 22).range = 10;
   arteRodas({
     kit, B, M, boxes, rects, caixa: SALA.caixa, H, XR, quadro: { z0: zq0, z1: zq1, y0: yq0, y1: yq1 }, eixos: REGRA.IDS.map((id) => REGRA.pos[id] as [number, number]),
     grampo: REGRA.pos[REGRA.FIXA.grampo] as [number, number], patamar: { x0: PX0, z0: PZ0, z1: PZ1 }, furo: { x: FX, z: FZ },
+    som: (k, p, a) => {
+      if (ctx.here() && !ctx.paused() && ctx.dark() <= 0) ctx.sfx('lugar4', k, p, Math.max(0, 1 - Math.hypot(ctx.player.pos.x - p.x, ctx.player.pos.z - p.z) / a));
+    },
   });
 
   B.flush(kit);
@@ -512,8 +518,8 @@ export function buildC4CeuPequeno(ctx: Ctx): Room {
     exit: door.exit,
     entry: entrance.entry,
     skyHoles: [[FX, FZ]],
-    start: new THREE.Vector3(X1 - 0.9, PY, SALA.mundo.entrada.z),
-    startYaw: Math.PI / 4, // (de frente para o noroeste: a galeria inteira, o furo no fundo)
+    start: new THREE.Vector3(PX0 + 0.45, PY, SALA.mundo.entrada.z),
+    startYaw: 0.08, // (virado para a máquina: as rodas à direita, na altura dos olhos, com os cabos que saem delas; à esquerda, o furo no fundo)
     fog: { color: '#050404', near: 12, far: 40 },
     ambient: { color: 0x6c96ae, intensity: 3.1 },
     boxes: [...boxes, pratoBox, barraBox, ...Object.values(rodaBox), ...kit.boxes],

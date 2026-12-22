@@ -36,8 +36,8 @@ const QUANTAS: Record<string, number> = {
   'Portas Iguais': 4, // (a borda da cidade; «Sem Nome» fica de fora: no Arquivo só há as tochas)
   'Debaixo do Templo': 3,
   Verde: 0, // (a gruta já é toda cristal: os cachos dela são postos à mão, longe do céu do chão e do nicho)
-  'Embaixo do Rio': 2,
-  'Céu Pequeno': 3,
+  'Embaixo do Rio': 0, // (as luzes dela têm dono: a lanterna da porta, a do canto da obra, o cristal do teto)
+  'Céu Pequeno': 0, // (o furo, a bancada e a porta; um broto roubava a vez deles)
   'Quatro Linhas': 0, // (nada a mais perto da porta que conta; o alto tem a coroa de cristal do altar)
 };
 const CRISTAL = new Set(['Pedra Solta', 'A Obra Parada', 'Colunas Deitadas', 'A Nave', 'Por Cima das Casas', 'O Pátio Partido', 'Entulho', 'A Pedra Mais Velha', 'Debaixo do Templo', 'Embaixo do Rio', 'Céu Pequeno']);

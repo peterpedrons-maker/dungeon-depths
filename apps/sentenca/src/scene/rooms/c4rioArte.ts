@@ -8,7 +8,9 @@ import * as THREE from 'three';
 import type { Emitter, Kit } from '../kit';
 import type { Batch } from '../peso';
 import type { Box, Rect } from '../types';
-import { blocoGeo, uvMetros, vara, type C4Mats } from './c4kit';
+import { blocoGeo, escadaDeMao, uvMetros, vara, type C4Mats } from './c4kit';
+import { lanternaMalha } from './c4obraparada';
+import { aguaMiuda, TOM, Vida } from './c4vida';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { rockSheet } from '../rocha';
 import { corLiquido, type LuzFria } from '../luzfria';
@@ -80,6 +82,7 @@ export interface ArteRio {
   pinga: [number, number][];
   patamar: { x0: number; x1: number; z1: number };
   lf: LuzFria;
+  som?: (chave: string, onde: THREE.Vector3, alcance: number) => void; // (o que soa aqui: a gota no balde; a sala sabe se é hora)
   frias: Emitter[]; // (as luzes do cristal: tremem devagar, como se a água passasse na frente delas)
 }
 export function arteRio(o: ArteRio) {
@@ -182,14 +185,25 @@ export function arteRio(o: ArteRio) {
   boxes.push({ min: V(X0, 0, Z1 - 0.12), max: V(xr + 0.12, 0.45, Z1) });
   const pocas = o.pinga.map(([x, z], i) => poca(kit, () => kit.emitters, x, 0.016, z, 0.78 - i * 0.06));
   const anel = { anel: (x: number, z: number, a = 1) => pocas.reduce((m, q, i) => (Math.hypot(o.pinga[i][0] - x, o.pinga[i][1] - z) < 0.8 ? q : m), canal).anel(x, z, a) } as unknown as Parameters<typeof gotejo>[1];
-  const gotas = gotejo(kit, anel, o.pinga.flatMap(([x, z], i) => [{ x, z, yTop: H - 0.45, yBot: 0.02, period: 2.9 + i * 0.7, phase: i * 1.3 }, { x: x + 0.28, z: z - 0.22, yTop: YV + 0.3, yBot: 0.02, period: 4.7 + i * 0.5, phase: 2 + i }]), undefined, corLiquido.gota);
+  // (as gotas de quem pôs um balde embaixo batem na água dele: `NO_BALDE`, a altura da água; na goteira do meio, a pior, chove)
+  const NO_BALDE: Record<number, number> = { 0: 0.27, 2: 0.25 };
+  const segunda = o.pinga.map(([x, z], i) => ({ x: x + 0.28, z: z - 0.22, yTop: YV + 0.3, yBot: NO_BALDE[i] ?? 0.02, period: 4.7 + i * 0.5, phase: 2 + i }));
+  const chuva = Array.from({ length: 11 }, (_, k) => ({ x: o.pinga[1][0] - 0.45 + rnd() * 1.0, z: o.pinga[1][1] - 0.6 + rnd() * 1.2, yTop: YV + (k % 3 ? 0.3 : 0), yBot: 0.02, period: 1.3 + rnd() * 1.5, phase: rnd() * 3 }));
+  const anel2 = { anel: (x: number, z: number, a = 1) => anel.anel(x, z, chuva.some((c) => c.x === x && c.z === z) ? a * 0.2 : a) } as unknown as Parameters<typeof gotejo>[1]; // (a chuva miúda mal arranha a poça)
+  const gotas = gotejo(kit, anel2, [...o.pinga.map(([x, z], i) => ({ x, z, yTop: H - 0.45, yBot: 0.02, period: 2.9 + i * 0.7, phase: i * 1.3 })), ...segunda, ...chuva], undefined, corLiquido.gota);
   for (const [y, z, w] of [[4.3, -9.35, 0.18], [3.7, -5.9, 0.14], [4.1, -13.9, 0.13]] as const) {
     const a = naRocha(y, z);
     const b = naRocha(0.12, z + 0.2);
     lf.fio(a.p.addScaledVector(a.n, 0.05), b.p.addScaledVector(b.n, 0.05), V(1, 0, 0), { w });
     lf.cacho(naRocha(y + 0.1, z).p, V(1, -0.2, 0), 0.22 + w, { quantos: 4 });
   }
+  let volta = -1;
   kit.fxUpd.push((_dt, t) => {
+    // (a gota do norte bate na água do balde: o som no instante em que o anel abre)
+    const g = segunda[0];
+    const n = Math.floor((t + g.phase + 0.05) / g.period);
+    if (n !== volta && volta >= 0) o.som?.('balde', V(g.x, 0.27, g.z), 9);
+    volta = n;
     canal.update();
     for (const p of pocas) p.update();
     gotas.update(t);
@@ -269,5 +283,115 @@ export function arteRio(o: ArteRio) {
     kit.wear([[-0.2, o.patamar.z1 + 1.7], [0.9, -10.6], [1.1, -3.0], [-0.1, Z1 - 0.6]], 1.25);
     for (const c of kit.group.children.slice(n0)) c.userData.merge = true;
   }
+
+  // ══ 6 · QUEM ESCOROU O TETO, e a água que continua entrando ══ (tudo do lado oeste e nos cantos: o caminho e a parede dos ecos ficam livres; nada
+  // passa de 1 m de altura entre quem lê e as lajes)
+  const vd = new Vida(kit, B, M, boxes, rects, 15601);
+  const ag = aguaMiuda(kit);
+  const zv = (k: number) => zs[k]; // (as vigas, do sul para o norte)
+  {
+    // a CALHA de tábua, pendurada em duas varas deitadas entre as vigas: pega o que cai no meio da galeria e leva ao barril, que transborda no rego
+    const z = (zv(4) + zv(5)) / 2;
+    const [a, b] = [V(1.12, 4.3, z), V(-2.28, 3.7, z)];
+    const at = (x: number) => a.y + ((x - a.x) / (b.x - a.x)) * (b.y - a.y);
+    vd.vara(M.wood, a, b, 0.03, 0.22);
+    for (const q of [-1, 1]) vd.vara(M.wood, a.clone().add(V(0, 0.05, q * 0.115)), b.clone().add(V(0, 0.05, q * 0.115)), 0.15, 0.03);
+    for (const x of [0.45, -1.55]) {
+      vd.vara(M.woodV, V(x, YV - 0.045, zv(4) + 0.22), V(x + 0.05, YV - 0.045, zv(5) - 0.22), 0.085);
+      const y = at(x);
+      vd.corda([V(x - 0.02, YV - 0.02, z - 0.13), V(x, y - 0.03, z - 0.15), V(x, y - 0.045, z + 0.15), V(x + 0.03, YV - 0.02, z + 0.13)], 0.036);
+      vd.geo(new THREE.BoxGeometry(0.1, 0.09, 0.12).translate(x, YV - 0.03, z + 0.13), TOM.corda);
+    }
+    for (const [x0, x1] of [[-2.32, -1.2], [-1.2, 0], [0, 1.15]]) boxes.push({ min: V(x0, at(x0) - 0.05, z - 0.14), max: V(x1, at(x1) + 0.14, z + 0.14) });
+    ag.bica(V(0.96, H - 0.35, z), at(0.96) + 0.03, { w: 0.06 });
+    ag.corre(V(1.02, at(1.02) + 0.03, z), V(-2.28, at(-2.28) + 0.03, z), 0.17);
+    const [bx, h] = [-2.5, 0.68];
+    ag.bica(V(-2.29, b.y + 0.02, z), h - 0.05, { w: 0.1, sai: V(-0.26, 0, 0) });
+    vd.tina(bx, z, { r: 0.34, h, barriga: 1.08, nivel: 0.9 });
+    ag.flor(bx, h - 0.045, z, 0.285, { ferve: true });
+    const beira = (an: number, y: number) => ({ p: V(bx + Math.cos(an) * (y > 0.4 ? 0.36 : 0.35), y, z + Math.sin(an) * (y > 0.4 ? 0.36 : 0.35)), n: V(Math.cos(an), 0, Math.sin(an)) });
+    for (const an of [2.5, 3.7]) ag.veio([beira(an, h), beira(an, 0.4), beira(an, 0.015)], 0.17);
+  }
+  // os baldes: quem veio aparar a goteira deixou um embaixo dela, outro caído; na do sul, um pote de barro
+  segunda.forEach((g, i) => {
+    if (!(i in NO_BALDE)) return;
+    if (i === 0) vd.balde(g.x, g.z, { r: 0.2, h: 0.32 });
+    else vd.pote(g.x, g.z, 0.31, { tipo: 'pote', cor: TOM.barro });
+    ag.flor(g.x, NO_BALDE[i], g.z, i === 0 ? 0.178 : 0.118, { periodo: g.period, fase: (g.phase + 0.05) / g.period });
+  });
+  vd.balde(-2.2, -12.25, { tomba: true, ry: 0.7 });
+  vd.pote(-1.42, -4.3, 0.11, { tipo: 'tigela', cor: TOM.barro, solido: false });
+  // a água que desce pela rocha (a do rio, escura; o verde é o outro líquido) e os peixes que ela trouxe, cegos, no rego
+  const saida = (y: number, z: number) => {
+    // (o ponto mais saído da pedra em volta: a lâmina passa por cima das quinas, não por dentro delas)
+    const l = [-0.09, 0, 0.09].flatMap((a) => [-0.12, 0, 0.12].map((b) => naRocha(Math.max(0.02, y + a), z + b)));
+    return { p: V(Math.max(...l.map((h) => h.p.x)) + 0.03, y, z), n: V(1, 0, 0) };
+  };
+  for (const [z0, y0, w, d] of [[-12.5, 4.5, 0.34, 0.25], [-7.05, 4.6, 0.46, -0.2], [-3.75, 4.4, 0.3, 0.15], [-10.6, 4.55, 0.24, 0.1]] as const) {
+    const n = 20;
+    ag.veio(Array.from({ length: n + 1 }, (_, k) => saida(y0 + ((0.05 - y0) * k) / n, z0 + d * Math.sin((k / n) * 4.2))), w);
+  }
+  for (const [za, zb, L] of [[-15.2, -10.4, 0.2], [-11.5, -6.0, 0.24], [-6.8, -1.2, 0.18], [-4.5, -1.0, 0.22]] as const) ag.peixe(X0 + 0.74, 0.036, za, zb, L);
+  // as RAÍZES do que cresce no leito, pelos buracos das tábuas
+  const RAIZ = TOM.raiz.map((v) => v * 0.3); // (escuras: estão a um palmo da luz do cristal)
+  for (const [x, z] of o.pinga)
+    for (let k = 0; k < 7; k++) {
+      const [px, pz, L] = [x - 0.7 + rnd() * 1.4, z - 0.6 + rnd() * 1.2, 0.5 + rnd() * 1.1];
+      const y = H - 0.25;
+      const p1 = V(px + (rnd() - 0.5) * 0.3, y - L * 0.55, pz + (rnd() - 0.5) * 0.3);
+      vd.corda([V(px, y, pz), p1, V(p1.x + (rnd() - 0.5) * 0.25, y - L, p1.z + (rnd() - 0.5) * 0.25)], 0.032, 0.07, RAIZ);
+      vd.corda([p1, V(p1.x + (rnd() - 0.5) * 0.5, y - L * 0.95, p1.z + (rnd() - 0.5) * 0.5)], 0.02, 0.05, RAIZ);
+    }
+  { // a ESCADA na viga do sul, com o buraco por fechar em cima; as cunhas e o malho no pé
+    const z = zv(1);
+    escadaDeMao(B, M, V(-1.75, 0, z + 0.98), V(-1.75, YV + 0.12, z + 0.2), V(1, 0, 0), { larg: 0.5 });
+    rects.push([-2.05, z + 0.1, -1.45, z + 1.02]);
+    for (let k = 0; k < 4; k++) boxes.push({ min: V(-2.05, k * 1.15, z + 0.76 - k * 0.19), max: V(-1.45, (k + 1) * 1.15, z + 1.02 - k * 0.19) });
+    kit.contact(-1.75, z + 0.95, 1.0, 0.7);
+    vd.cesto(-2.35, z + 1.0, { r: 0.23, h: 0.27, cheio: TOM.tabua });
+    vd.peca(M.wood, 0.14, 0.14, 0.27, -1.05, 0.07, z + 1.2, 0.5);
+    vd.vara(M.woodV, V(-1.05, 0.08, z + 1.2), V(-0.86, 0.025, z + 0.72), 0.045);
+  }
+  { // o CAVALETE: a escora nova, serrada até a metade; a serra ficou no corte, a serragem embaixo
+    const [x, z] = [-2.2, -5.85];
+    for (const q of [-0.62, 0.62]) vd.cavalete(x, z + q, { L: 0.42, h: 0.62, ry: Math.PI / 2 });
+    vd.peca(M.woodV, 0.2, 0.2, 1.3, x + 0.02, 0.73, z - 0.42, 0.02);
+    vd.peca(M.woodV, 0.2, 0.2, 0.72, x + 0.02, 0.73, z + 0.63, 0.02);
+    vd.peca(M.woodV, 0.2, 0.1, 0.1, x + 0.02, 0.68, z + 0.25, 0.02);
+    vd.peca(M.chain, 0.86, 0.13, 0.012, x + 0.24, 0.79, z + 0.25, 0, 0, 0.16);
+    vd.peca(M.wood, 0.05, 0.24, 0.05, x + 0.69, 0.85, z + 0.25, 0, 0, 0.16);
+    vd.solido(x - 0.3, 0, z - 1.08, x + 0.3, 0.84, z + 1.0);
+    vd.solido(x + 0.3, 0.6, z + 0.18, x + 0.76, 1.02, z + 0.32); // (a serra, com o cabo para fora)
+    kit.contact(x, z, 1.1, 2.4);
+    vd.roda([[0.34, 0.006], [0.18, 0.03], [0.001, 0.055]], 9, (k, i) => TOM.linho.map((v) => v * (0.36 + ((i + k) % 3) * 0.05)), vd.em(x + 0.3, 0, z + 0.28));
+    for (let k = 0; k < 7; k++) vd.peca(M.wood, 0.05 + rnd() * 0.12, 0.025, 0.04 + rnd() * 0.05, x + 0.15 + rnd() * 0.6, 0.014, z - 0.7 + rnd() * 1.5, rnd() * 3);
+  }
+  vd.tabuas(-2.28, -10.12, { n: 4, L: 1.05, larg: 0.25, ry: 0.05 });
+  { // o canto do norte, atrás do patamar: as escoras de reserva em pé, a corda, os sacos que seguravam a água
+    for (const [x, zp, y, w] of [[-3.2, -15.05, 3.7, 0.15], [-2.98, -15.2, 4.2, 0.13], [-2.74, -14.95, 3.3, 0.17], [-2.52, -15.15, 3.9, 0.12], [-2.36, -15.3, 2.8, 0.14]] as const) vd.vara(M.woodV, V(x, 0.02, zp), V(x + 0.1, y, Z0 + 0.12 + w * 0.6), w);
+    vd.solido(X0 + 0.3, 0, Z0, o.patamar.x0, 2.0, Z0 + 1.15);
+    boxes.push({ min: V(X0 + 0.3, 2.0, Z0), max: V(o.patamar.x0 + 0.06, 4.3, Z0 + 0.6) });
+    vd.rolo(-2.6, -14.45, 0.23, 4);
+    for (const [x, y, z, r] of [[-2.44, 0, -13.72, 0.2], [-2.4, 0, -13.2, -0.15], [-2.46, 0.2, -13.46, 0.1]] as const) vd.saco(x, y, z, r);
+    vd.solido(-2.72, 0, -13.95, -2.14, 0.45, -12.98);
+    kit.contact(-2.42, -13.45, 1.0, 1.5);
+    // a lanterna de quem trabalhava ali, num braço cravado no poste
+    const lt = lanternaMalha(M.iron, kit);
+    const [lx, lz] = [xp + 0.42, zv(7)];
+    lt.position.set(lx, 3.05, lz);
+    kit.group.add(lt);
+    B.stone(0.46, 0.05, 0.05, M.iron, lx - 0.18, 3.07, lz);
+    boxes.push({ min: V(xp, 2.45, lz - 0.18), max: V(lx + 0.18, 3.12, lz + 0.18) });
+    const luz = kit.light(lx + 0.6, 2.7, lz + 0.35, 0xffb070, 15);
+    luz.range = 7;
+    luz.moth = V(lx + 0.3, 2.85, lz);
+    luz.mothN = V(1, 0, 0);
+  }
+  // no canto do leste, embaixo da pedra do começo: o que alguém trouxe para passar o turno
+  vd.pote(3.36, -15.62, 0.44, { cor: TOM.barro });
+  vd.pote(2.98, -15.74, 0.27, { tipo: 'pote', cor: TOM.barro2 });
+  vd.dobrado(2.55, 0.0, -15.72, TOM.anil, 0.36, 0.28, 0.2);
+  vd.fim();
+  ag.fim();
   B.add(folha);
 }

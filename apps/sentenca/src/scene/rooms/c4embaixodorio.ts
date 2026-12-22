@@ -280,7 +280,7 @@ export function buildC4EmbaixoDoRio(ctx: Ctx): Room {
     kit.group.add(lt);
     B.stone(0.05, 0.05, 0.4, M.iron, lx, 3.12, Z1 - 0.2);
     boxes.push({ min: V(lx - 0.18, 2.5, Z1 - 0.55), max: V(lx + 0.18, 3.16, Z1) });
-    kit.light(lx + 0.6, 2.8, Z1 - 1.5, 0xffb070, 16).range = 7;
+    kit.light(lx + 0.6, 2.8, Z1 - 1.7, 0xffb070, 25).range = 8; // (forte: da entrada, ela é quem mostra a saída)
   }
   const lf = criaLuzFria({ seed: 15401, longe: SALA.lugares.map((l) => [X1, LJ.y, l.p[1], 1.3] as [number, number, number, number]) });
   const PINGA: [number, number][] = [[-1.6, -11.4], [-2.4, -7.6], [-1.2, -3.8]];
@@ -290,7 +290,12 @@ export function buildC4EmbaixoDoRio(ctx: Ctx): Room {
     l.range = 9;
     return l;
   });
-  arteRio({ kit, B, M, boxes, rects, caixa: SALA.caixa, H, lugares: SALA.lugares.map((l) => l.p[1]), pinga: PINGA, patamar: { x0: PX0, x1: PX1, z1: PZ1 }, lf, frias });
+  arteRio({
+    kit, B, M, boxes, rects, caixa: SALA.caixa, H, lugares: SALA.lugares.map((l) => l.p[1]), pinga: PINGA, patamar: { x0: PX0, x1: PX1, z1: PZ1 }, lf, frias,
+    som: (k, p, a) => {
+      if (ctx.here() && !ctx.paused() && ctx.dark() <= 0) ctx.sfx('lugar4', k, p, Math.max(0, 1 - Math.hypot(ctx.player.pos.x - p.x, ctx.player.pos.z - p.z) / a));
+    },
+  });
 
   B.flush(kit);
   kit.bake();

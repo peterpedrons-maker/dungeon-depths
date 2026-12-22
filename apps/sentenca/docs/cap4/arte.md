@@ -80,6 +80,12 @@ também o LÍQUEN de luz fria (a luz que substitui o céu). A regra de luz do ca
 - **A água** fica toda do lado oeste e no meio: três goteiras com poça, um rego rente à rocha até o ralo, limo. A luz fria treme no chão e na rocha, nunca nas lajes.
 - **A parede dos ecos** fica reta e limpa entre a cintura e as mísulas (4,3 m): a fila e as lajes se leem de uma ponta à outra. Os ecos têm mais pontos e mais brilho.
 - **O banco** tem a frente inclinada, com o nome numa placa clara de pontos fundos: lê-se de pé. O tamanho é o de antes.
+- **Mais vida (22/12, pedido do Pedro).** As peças novas das três salas vêm de `rooms/c4vida.ts` (uma malha para tudo o que tem cor ou balança, outra para a água miúda). Aqui:
+  - uma **calha** de tábua, pendurada por corda em duas varas entre as vigas, pega o que cai no meio da galeria e o leva a um **barril**, que transborda no rego;
+  - **balde** e pote embaixo das goteiras (a gota bate na água deles), na goteira do meio chove; a **água do rio** desce pela rocha em quatro veios escuros; raízes pelos buracos das tábuas;
+    peixes cegos no rego;
+  - as coisas **de quem escorou o teto**: a escora meio serrada no cavalete, a escada na viga por fechar, as cunhas, as escoras de reserva, os sacos, a lanterna no poste (com mariposas).
+  - Tudo do lado oeste e nos cantos, baixo; a parede dos ecos não mudou, e nenhum eco novo. Os brotos de cristal do pé da parede saíram: roubavam a vez da lanterna da porta.
 
 ## §s16 «Céu Pequeno» · a arte (22/12)
 
@@ -90,6 +96,16 @@ também o LÍQUEN de luz fria (a luz que substitui o céu). A regra de luz do ca
 - **Nada se atravessa:** roda, tambor, seta e cabo têm cada um o seu plano (`PLANO`). O cabo da porta entra na parede por uma boca de ferro. O da tranca desce no canto e puxa a barra **de lado** (antes
   subia reto do meio da parede); encurta com ela, como o do prato.
 - **A corda do prato** é clara e torcida, para se ver do outro lado da galeria.
+- **Mais vida (22/12, pedido do Pedro).** A galeria tem agora três lugares, cada um com a sua luz:
+  - **O furo.** O feixe é três vezes mais forte, com penumbra e mais poeira. Em volta da mancha (o meio fica livre: o jogador entra na luz), potes com broto virado para ela, os de fora secos;
+    hera e musgo só daquele lado da parede; o banco, a esteira e os banquinhos de quem esperava a vez. Dois ecos tomam luz: um sentado, o rosto para cima; outro de joelhos, a mão no feixe.
+  - **A torre** de sobras, ao lado do feixe: alguém quis chegar ao furo e parou a três metros do teto. O pano na ponta da vara balança.
+  - **A bancada**, entre duas janelas tapadas, com lanterna: uma tábua na morsa (nada redondo), o painel das ferramentas, os cavacos; um eco trabalha nela.
+  - **O norte:** a roda de andar (3,9 m), quebrada, que movia a casa antes do prato. **Ao pé de quem desce:** as tábuas e as varas de quem vinha consertar. Junto da máquina, só os barris de
+    graxa e o estrado rente ao chão. Traves e correntes em laço no alto (nada na ponta: não é gancho).
+  - **Nada parece peça de reserva:** o que sobrou de roda é quase o dobro das do quadro, partido, meio coberto por uma lona, no canto do sudoeste, a 8 m do quadro e fora da vista de quem o olha.
+  - **A chegada** (e a volta da recusa) é virada para a máquina: as rodas à direita, na altura dos olhos, com os cabos que saem delas; o furo à esquerda, no fundo. Antes olhava para a parede oeste.
+- **Verde de planta não é verde de cristal:** à luz do furo, os decalques de hera e musgo caíam no verde do cristal; as folhas daqui são de malha e escuras.
 
 ## §s17 «Quatro Linhas» · a arte (22/12)
 
@@ -99,8 +115,20 @@ também o LÍQUEN de luz fria (a luz que substitui o céu). A regra de luz do ca
 - **O salão:** pilastras de parede inteira, arcos cegos nas outras três paredes, uma nervura de lado a lado e outra por cima do muro (de baixo se vê que a sala continua).
 - **A escada:** dois arcos escoram os paredões, com 2,5 m livres ou mais, e uma cinta sobe com os degraus.
 - **O altar** fica numa abside de cantaria com a coroa de cristal por cima: a única luz fria do capítulo posta num lugar de propósito.
-- **`velas.ts`:** 2 brotos na s15, 3 na s16, nenhum na s17.
+- **Mais vida (22/12, pedido do Pedro).** *Aqui se vinha ler a porta.*
+  - **Da entrada vê-se a cena inteira:** os **bancos de pedra** em dois arcos de frente para a porta, partidos num ponto e noutro, com o caminho gasto no meio; o adro de lajes claras no pé dela; os
+    ecos sentados, de costas, ainda lendo (um deles, uma criança).
+    Os vãos entre os bancos têm mais de 2,5 m, e o assento, 46 cm: o arremesso aos braseiros e às palavras passa por cima.
+  - **As tiras** de pano nas cordas entre os capitéis: cada uma, alguém que veio. Trapos desiguais, sem marca, nunca bandeirinha.
+  - **As duas fontes** nos arcos do norte: a do oeste corre (um eco lava as mãos nela), a do leste secou e o cristal cresceu na bacia. As luzes frias do salão moram nelas, no cacho da chave de cada arco.
+  - No arco do oeste, o degrau das **coisas deixadas** (velas gastas, só a cera: o fogo aqui é do puzzle; sandálias, tigelas, os bastões de quem desceu sem eles); no do leste, a cama de quem ficou dias; no do norte, as talhas de água.
+  - Em cima: vasos dos dois lados do altar, um banco, o carrinho de água que veio da rua do canal.
+  - **O muro da porta continua sem nada**, e a menos de 3,5 m da laje só há chão.
+- **`velas.ts`:** nenhum broto nas três (na s15 e na s16 as luzes novas tomaram o lugar deles).
 - **A mancha fria** (`manchaFria`) entrou também nos furos da s9 e da s10.
+
+**O que soa nas três (22/12).** Ligados: a gota no balde da s15 (`balde`, no instante em que o anel abre na água) e as quatro batidas do eco na bancada da s16 (`bancada`, no gesto dele). O resto
+(a bica, as correntes, a fonte) é pedido ao sonoplasta, sem arquivo ainda.
 
 ## §s10 «Os Que Ficaram» · o Contador conta a cidade, e os ecos que somem (22/12)
 

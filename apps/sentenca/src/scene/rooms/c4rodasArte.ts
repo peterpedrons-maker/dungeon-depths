@@ -16,8 +16,12 @@ import type { Kit } from '../kit';
 import type { Batch } from '../peso';
 import type { Box, Rect } from '../types';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { arcoAduelas, blocoGeo, uvMetros, vara, type C4Mats } from './c4kit';
+import { arcoAduelas, blocoGeo, escadaDeMao, uvMetros, vara, type C4Mats } from './c4kit';
+import { lanternaMalha } from './c4obraparada';
+import { ecoParado, rodaPartida, TOM, Vida } from './c4vida';
 import { rockSheet } from '../rocha';
+import { bat } from '../critters';
+import { makeEco, type EcoPose } from '../ecos';
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 // (a corda, clara: a do prato tem de se ver do outro lado da galeria)
@@ -210,6 +214,7 @@ export interface ArteRodas {
   grampo: [number, number];
   patamar: { x0: number; z0: number; z1: number };
   furo: { x: number; z: number };
+  som?: (chave: string, onde: THREE.Vector3, alcance: number) => void; // (a batida do eco na bancada; a sala sabe se é hora)
 }
 export function arteRodas(o: ArteRodas) {
   const { kit, B, M, boxes, rects, H, XR } = o;
@@ -328,4 +333,295 @@ export function arteRodas(o: ArteRodas) {
     for (const c of kit.group.children.slice(n0)) c.userData.merge = true;
     for (const [x, z, nx, nz] of [[X0, -17.2, 1, 0], [X0, -7.7, 1, 0], [0.6, Z0, 0, 1]] as const) kit.damp(x, 0.6, z, nx, nz, 1.6).userData.merge = true;
   }
+
+  casaDeMaquinas(o);
+}
+
+// ══ 7 · A CASA DE MÁQUINAS, e quem vinha tomar LUZ ══ (22/12, o Pedro: «dê mais vida»). A galeria tem três lugares, cada um com a sua luz: a BANCADA de quem
+// cuidava da máquina (a lanterna dele), a máquina, e o FURO: em volta da última luz do céu, os potes virados para ela, o banco, a esteira, e a TORRE que
+// alguém ergueu para chegar mais perto e parou a três metros do teto. Tudo do lado oeste e nas pontas, a mais de 5 m do quadro; na frente dele, só o estrado
+// rente ao chão. O que sobrou de RODA (maior que as do quadro, partida) fica no canto do sudoeste, o mais longe dela
+function casaDeMaquinas(o: ArteRodas) {
+  const { kit, B, M, boxes, rects } = o;
+  const { X0, X1, Z0 } = o.caixa;
+  const vd = new Vida(kit, B, M, boxes, rects, 16701);
+  const rnd = vd.rnd;
+  const roda = (g: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number, r: [number, number, number], seed: number) => {
+    const m = new THREE.Mesh(uvMetros(g, seed), mat);
+    m.position.set(x, y, z);
+    m.rotation.set(...r, 'YXZ');
+    B.add(m);
+  };
+
+  // ── as TRAVES de um lado ao outro, com a mão-francesa: é delas que as polias pendem ──
+  for (const z of [-2.0, -7.9, -18.7, -26.0]) {
+    B.stone(X1 - X0, 0.28, 0.26, M.wood, 0, 8.86, z);
+    boxes.push({ min: V(X0, 8.7, z - 0.14), max: V(X1, 9.02, z + 0.14) });
+    for (const s of [-1, 1]) {
+      const xw = s < 0 ? X0 + 0.25 : X1;
+      vara(B, M.woodV, V(xw, 7.55, z), V(xw - s * 1.15, 8.74, z), 0.17);
+      B.stone(0.34, 0.3, 0.34, M.dressed, xw - s * 0.1, 7.45, z);
+      boxes.push({ min: V(Math.min(xw, xw - s * 0.62), 7.3, z - 0.18), max: V(Math.max(xw, xw - s * 0.62), 8.4, z + 0.18) });
+    }
+  }
+  // as correntes de talha, em laço (nada na ponta): balançam devagar
+  vd.corrente(-2.5, 8.75, 3.5, -7.9, { amp: 0.13 });
+  vd.corrente(0.3, 8.75, 4.2, -26.0, { amp: 0.1, abre: 0.12 });
+  vd.corrente(-1.4, 8.75, 5.4, -2.0, { amp: 0.07, abre: 0.12 });
+
+  { // ── A BANCADA, entre duas janelas tapadas: o tampo grosso, a tábua na morsa, as ferramentas, a lanterna ──
+    const [x0, z0, z1] = [X0 + 0.05, -13.32, -11.24];
+    const x1 = x0 + 0.78;
+    const zc = (z0 + z1) / 2;
+    vd.peca(M.wood, 0.78, 0.1, z1 - z0, (x0 + x1) / 2, 0.83, zc);
+    for (const z of [z0 + 0.2, z1 - 0.2]) {
+      for (const x of [x0 + 0.1, x1 - 0.1]) vd.peca(M.woodV, 0.12, 0.8, 0.12, x, 0.4, z);
+      vd.peca(M.wood, 0.6, 0.08, 0.07, (x0 + x1) / 2, 0.24, z);
+    }
+    vd.peca(M.wood, 0.56, 0.04, z1 - z0 - 0.3, (x0 + x1) / 2, 0.3, zc);
+    vd.solido(x0, 0, z0, x1 + 0.06, 0.88, z1 + 0.18);
+    kit.contact(x1 - 0.2, zc, 1.5, 2.8);
+    // na prateleira de baixo: o cesto dos dentes por cravar, o pote do sebo, as barras
+    vd.cesto(x0 + 0.4, z0 + 0.55, { r: 0.19, h: 0.22, y: 0.32, cheio: TOM.tabua });
+    vd.pote(x0 + 0.42, zc + 0.05, 0.26, { tipo: 'pote', y: 0.32, cor: TOM.barro2 });
+    for (let k = 0; k < 4; k++) vara(B, M.iron, V(x0 + 0.24 + k * 0.09, 0.345, zc + 0.3), V(x0 + 0.26 + k * 0.08, 0.345 + (k % 2) * 0.03, z1 + 0.14), 0.045);
+    // a tábua que ele aplainava, em pé na morsa, com o canto por serrar (nada redondo: não é peça da máquina)
+    const y = 0.88;
+    const dz = zc - 0.42;
+    vd.peca(M.wood, 0.1, 0.52, 0.86, x0 + 0.42, y + 0.27, dz);
+    vd.peca(M.wood, 0.1, 0.16, 0.5, x0 + 0.42, y + 0.6, dz - 0.18);
+    for (const s of [-1, 1]) vd.peca(M.wood, 0.13, 0.22, 0.5, x0 + 0.42 + s * 0.13, y + 0.1, dz);
+    boxes.push({ min: V(x0 + 0.2, y, dz - 0.5), max: V(x0 + 0.64, y + 0.7, dz + 0.5) });
+    // o malho, a tenaz, os formões, o trapo sujo, a tigela da graxa
+    const zf = zc + 0.42;
+    B.add(new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.085, 0.2, 8).rotateX(Math.PI / 2).rotateY(0.5).translate(x0 + 0.56, y + 0.08, zf - 0.1), M.wood));
+    vara(B, M.woodV, V(x0 + 0.52, y + 0.07, zf - 0.16), V(x0 + 0.22, y + 0.03, zf - 0.32), 0.04);
+    for (let k = 0; k < 4; k++) {
+      vara(B, M.iron, V(x0 + 0.18, y + 0.02, zf + 0.06 + k * 0.1), V(x0 + 0.42, y + 0.02, zf + 0.08 + k * 0.105), 0.03, 0.02);
+      vara(B, M.wood, V(x0 + 0.4, y + 0.024, zf + 0.08 + k * 0.105), V(x0 + 0.54 + (k % 2) * 0.04, y + 0.024, zf + 0.09 + k * 0.11), 0.042);
+    }
+    vd.pote(x0 + 0.6, z1 - 0.2, 0.09, { tipo: 'tigela', y, cor: TOM.graxa });
+    vd.pano(V(x1 + 0.012, y + 0.02, z1 - 0.62), V(x1 + 0.012, y + 0.02, z1 - 0.32), V(x1 + 0.03, 0.5, z1 - 0.6), V(x1 + 0.03, 0.46, z1 - 0.36), V(1, 0, 0), TOM.linho.map((v) => v * 0.16), { pregas: 4, solta: 0.012 });
+    // o painel das ferramentas compridas, presas por uma tira de couro
+    const px = X0 + 0.05;
+    for (let k = 0; k < 6; k++) vd.peca(M.woodV, 0.05, 1.18 + (k % 3) * 0.07, 0.28, px, 1.72, z0 + 0.32 + k * 0.29);
+    vd.geo(new THREE.BoxGeometry(0.012, 0.05, 1.66).translate(px + 0.1, 1.86, zc), TOM.couro);
+    vd.geo(new THREE.BoxGeometry(0.012, 0.04, 1.66).translate(px + 0.1, 1.42, zc), TOM.couro);
+    const cabo = (z: number, h: number, ponta: [number, number, number], mt: THREE.Material) => {
+      vara(B, M.woodV, V(px + 0.07, 1.25, z), V(px + 0.07, 1.25 + h, z + 0.02), 0.04);
+      vd.peca(mt, 0.06, ponta[1], ponta[0], px + 0.08, 1.25 + h + ponta[1] / 2 - 0.02, z + ponta[2]);
+    };
+    cabo(z0 + 0.34, 0.8, [0.3, 0.12, 0.02], M.iron); // a marreta
+    cabo(z0 + 0.72, 0.66, [0.16, 0.26, 0.05], M.iron); // a enxó
+    cabo(z0 + 1.0, 0.9, [0.07, 0.1, 0], M.iron);
+    vd.peca(M.iron, 0.02, 0.9, 0.15, px + 0.07, 1.75, z0 + 1.36, 0, 0.05); // a serra
+    vd.peca(M.wood, 0.045, 0.18, 0.2, px + 0.07, 1.27, z0 + 1.33);
+    for (const s of [-1, 1]) vara(B, M.iron, V(px + 0.075, 1.22, z0 + 1.72 + s * 0.05), V(px + 0.075, 2.05, z0 + 1.72 - s * 0.05), 0.028); // a tenaz
+    boxes.push({ min: V(X0, 1.1, z0), max: V(px + 0.16, 2.42, z1) });
+    // a lanterna de quem trabalhava, num braço cravado na rocha por cima da bancada
+    const lt = lanternaMalha(M.iron, kit);
+    lt.position.set(X0 + 0.62, 3.04, zc + 0.3);
+    lt.children.filter((c) => (c as THREE.Mesh).isMesh && c.position.y < -0.4).forEach((c) => lt.remove(c)); // (o bico de latão, atrás do vidro, não se vê daqui: um desenho a menos)
+    kit.group.add(lt);
+    B.stone(0.66, 0.05, 0.05, M.iron, X0 + 0.32, 3.06, zc + 0.3);
+    vara(B, M.iron, V(X0 + 0.02, 2.72, zc + 0.3), V(X0 + 0.4, 3.04, zc + 0.3), 0.035);
+    boxes.push({ min: V(X0, 2.44, zc + 0.12), max: V(X0 + 0.8, 3.1, zc + 0.48) });
+    const luz = kit.light(X0 + 2.1, 2.9, zc + 0.1, 0xffb070, 27);
+    luz.range = 9.5;
+    luz.moth = V(X0 + 0.95, 2.85, zc + 0.3); // (e as mariposas dela)
+    luz.mothN = V(1, 0, 0);
+    // o banquinho, os cavacos embaixo, o tapete de serragem
+    vd.banquinho(x1 + 0.42, zc - 0.5, { h: 0.44 });
+    vd.roda([[0.8, 0.004], [0.42, 0.03], [0.001, 0.06]], 11, (k, i) => TOM.linho.map((v) => v * (0.3 + ((i + k) % 3) * 0.05)), vd.em(x1 + 0.12, 0, zc - 0.3));
+    for (let k = 0; k < 22; k++) vd.peca(M.wood, 0.04 + rnd() * 0.13, 0.02, 0.03 + rnd() * 0.05, x1 - 0.2 + rnd() * 1.3, 0.02 + rnd() * 0.03, zc - 1.1 + rnd() * 2.1, rnd() * 3, 0, rnd() * 0.3);
+  }
+  { // ── A SUCATA, no canto do sudoeste, o mais longe da máquina que a galeria deixa (a 8 m do quadro, atrás de quem desce): as rodas velhas partidas, quase o
+    // dobro das de lá, meio cobertas por uma lona. Ninguém as toma por peça de reserva
+    const x = X0 + 0.05;
+    roda(rodaPartida(0.98, 17, 0.25, 3.3, 0.24, 0.12, 0.42), M.stone, x + 0.3, 0.12, -2.6, [0, Math.PI / 2, -0.2], 21);
+    roda(rodaPartida(0.86, 15, 0.1, 2.2, 0.2, 0.11, 0.42), M.dressed, x + 0.62, 0.16, -2.0, [-0.18, Math.PI / 2 + 0.14, 0.35], 22);
+    for (let k = 0; k < 3; k++) roda(rodaPartida(0.7 + k * 0.1, 13, 0, 0.5 + k * 0.16, 0.18, 0.1, 0.6), k === 1 ? M.wood : M.stone, x + 0.9 + k * 0.12, 0.1, -2.35 + k * 0.42, [-Math.PI / 2, k * 2.1, 0], 24 + k);
+    { // (a lona: deitada em cima da roda de trás, dobra na coroa e cai até o chão)
+      const lona = TOM.linho.map((v) => v * 0.2);
+      vd.pano(V(x + 0.02, 1.34, -3.46), V(x + 0.02, 1.3, -2.42), V(x + 0.56, 1.13, -3.52), V(x + 0.56, 1.08, -2.38), V(0.2, 0.98, 0), lona, { pregas: 9, fundo: 0.03 });
+      vd.pano(V(x + 0.545, 1.14, -3.52), V(x + 0.545, 1.09, -2.38), V(x + 0.86, 0.02, -3.68), V(x + 0.94, 0.3, -2.2), V(0.96, 0.27, 0), lona, { pregas: 9, fundo: 0.055, fiadas: 3 });
+    }
+    vd.solido(X0, 0, -3.6, x + 0.75, 1.3, -1.1);
+    vd.solido(X0, 0, -3.7, x + 1.45, 0.42, -0.95);
+    kit.contact(x + 0.6, -2.4, 2.2, 3.0);
+    const d = kit.damp(x + 1.0, 0.012, -2.2, 0, 0, 2.2);
+    d.rotation.set(-Math.PI / 2, 0, 0.4);
+    d.userData.merge = true;
+  }
+  { // ── A MADEIRA de quem vinha consertar, entre duas janelas tapadas, ao pé de quem desce: as tábuas, as varas em pé, o rolo de corda, o cesto ──
+    const x = X0 + 0.05;
+    vd.tabuas(x + 0.62, -7.75, { n: 5, L: 1.7, larg: 0.27, ry: 0.04 });
+    for (let k = 0; k < 5; k++) {
+      const z = -8.62 + k * 0.19;
+      vara(B, M.woodV, V(x + 0.2 + (k % 2) * 0.08, k < 4 ? 0.0 : 0.38, z), V(x + 0.06, 2.3 + ((k * 7) % 4) * 0.24, z + 0.1), 0.075 + (k % 3) * 0.02);
+    }
+    vd.solido(X0, 0, -8.75, x + 0.36, 1.9, -7.7);
+    boxes.push({ min: V(X0, 1.9, -8.7), max: V(x + 0.2, 3.1, -7.65) });
+    vd.rolo(x + 0.45, -6.42, 0.26, 4);
+    vd.cesto(x + 1.3, -6.75, { r: 0.24, h: 0.3, cheio: TOM.tabua });
+  }
+  { // ── A GRAXA, no vão entre a máquina e o patamar: os barris, a pá, o cocho de untar ──
+    vd.tina(X1 - 0.4, -8.1, { r: 0.33, h: 0.86, barriga: 1.1, suja: true, tampo: true });
+    vd.tina(X1 - 0.42, -7.32, { r: 0.33, h: 0.8, barriga: 1.1, suja: true, nivel: 0.82 });
+    vd.vara(M.woodV, V(X1 - 0.52, 0.5, -7.3), V(X1 - 0.2, 1.5, -7.02), 0.05);
+    boxes.push({ min: V(X1 - 0.52, 0.8, -7.3), max: V(X1, 1.55, -6.95) });
+    vd.balde(X1 - 1.05, -7.62, { r: 0.18, h: 0.28 });
+    const d = kit.damp(X1 - 1.2, 0.012, -7.9, 0, 0, 1.9);
+    d.rotation.set(-Math.PI / 2, 0, 1.2);
+    d.userData.merge = true;
+  }
+  { // ── O ESTRADO de quem tocava a máquina: ripas rentes ao chão ao longo do quadro (não se tropeça), gastas no meio; os pingos da graxa ──
+    for (let z = o.quadro.z0 + 0.35, k = 0; z < o.quadro.z1 - 0.2; z += 0.33, k++) {
+      if (k === 6 || k === 15) continue; // (as que se foram)
+      vd.peca(M.wood, 1.05 + rnd() * 0.12, 0.03, 0.27, X1 - 1.42 + (rnd() - 0.5) * 0.06, 0.03, z, (rnd() - 0.5) * 0.05);
+    }
+    for (const q of [-0.4, 0.4]) vd.peca(M.woodV, 0.09, 0.025, o.quadro.z1 - o.quadro.z0 - 0.5, X1 - 1.42 + q, 0.012, (o.quadro.z0 + o.quadro.z1) / 2);
+    for (const [z, t] of [[-16.0, 1.3], [-13.6, 1.0], [-11.2, 1.2]] as const) {
+      const d = kit.damp(X1 - 1.0, 0.05, z, 0, 0, t);
+      d.rotation.set(-Math.PI / 2, 0, z);
+      d.userData.merge = true;
+    }
+  }
+
+  // ══ O FURO: quem vinha tomar luz ══
+  const F = V(o.furo.x, 0, o.furo.z);
+  { // os POTES em volta da luz, virados para ela: os de dentro vivos, os que ficaram fora, secos (o meio da mancha fica livre: ali se fica de pé)
+    const vivos: [number, number, number][] = [[2.55, 0.62, 0.26], [3.1, 0.7, 0.2], [3.65, 0.6, 0.3], [4.25, 0.72, 0.22], [4.85, 0.66, 0.26], [2.05, 0.78, 0.2]]; // (o ângulo em volta do furo, a distância, a altura)
+    for (const [a, d, h] of vivos) {
+      const [x, z] = [F.x + Math.cos(a) * d, F.z + Math.sin(a) * d];
+      vd.pote(x, z, h, { tipo: 'pote', solido: false });
+      kit.contact(x, z, h * 2.2, h * 2.2);
+      vd.planta(x, h * 0.8, z, 0.3 + rnd() * 0.24, 1, F);
+    }
+    for (const [x, z, h] of [[-4.12, -20.55, 0.26], [-3.78, -20.8, 0.2], [-4.15, -18.0, 0.22]] as const) {
+      vd.pote(x, z, h, { tipo: 'pote', cor: TOM.barro2 });
+      vd.planta(x, h * 0.8, z, 0.3, 0, F);
+    }
+    vd.pote(-3.42, -21.0, 0.24, { tipo: 'pote', tomba: 1, cor: TOM.barro });
+    // o que nasceu sozinho: o musgo em meia-lua no chão, a parede verde do lado da luz
+    for (const [x, z, r] of [[-3.6, -19.9, 0.5], [-3.75, -19.1, 0.42], [-2.95, -20.45, 0.4], [-4.1, -19.6, 0.44], [-2.45, -18.85, 0.26], [-2.15, -19.75, 0.2]] as const) vd.musgo(x, z, r);
+    vd.hera(X0, 0.05, -19.55, V(1, 0, 0), V(0, 0, 1), { talos: 9, alto: 3.4, abre: 1.5 });
+    vd.hera(X0, 0.05, -20.7, V(1, 0, 0), V(0, 0, 1), { talos: 4, alto: 1.7, abre: 0.7 });
+  }
+  { // o BANCO comprido encostado na rocha (de tábua, gasto), a esteira ao norte, a fila de banquinhos ao sul: cada um esperava a sua vez
+    const x = X0 + 0.42;
+    vd.peca(M.woodV, 0.36, 0.07, 1.7, x, 0.42, -17.15);
+    for (const z of [-17.8, -16.5]) vd.peca(M.dressed, 0.3, 0.39, 0.26, x, 0.195, z);
+    vd.solido(X0, 0, -18.02, x + 0.2, 0.46, -16.28);
+    kit.contact(x, -17.15, 0.9, 2.3);
+    vd.dobrado(x, 0.455, -16.6, TOM.ocre.map((v) => v * 0.6), 0.28, 0.34);
+    vd.sandalias(x + 0.5, 0.0, -17.75, 1.4);
+    vd.banquinho(-2.35, -17.55, { h: 0.34 });
+    vd.banquinho(-2.75, -16.75, { h: 0.38 });
+    vd.banquinho(-2.2, -15.9, { tomba: true });
+    vd.esteira(-2.05, -20.55, 0.8, 1.5, 0.75, TOM.ferrugem);
+    vd.pote(-1.35, -20.75, 0.3, { cor: TOM.barro });
+    vd.pote(-1.62, -21.05, 0.12, { tipo: 'tigela', solido: false });
+  }
+  { // A TORRE: três andares de sobras, cada um mais estreito e mais torto; em cima, um banquinho e o pano na ponta da vara
+    const [xa, xb, za, zb] = [X0 + 0.3, X0 + 2.0, -23.7, -21.9];
+    const pes = [V(xa, 7.0, za), V(xb, 6.3, za), V(xb, 7.7, zb), V(xa, 5.5, zb)];
+    for (const [i, p] of pes.entries()) vara(B, M.woodV, V(p.x, 0, p.z), V(p.x + (i % 2 ? 0.05 : -0.04), p.y, p.z + (i < 2 ? 0.06 : -0.05)), 0.13);
+    const andar = (y: number, x0: number, x1: number, z0: number, z1: number, falta: number) => {
+      for (const z of [za, zb]) vara(B, M.wood, V(xa - 0.12, y - 0.1, z), V(xb + 0.15, y - 0.1 + (rnd() - 0.5) * 0.06, z), 0.1);
+      const n = Math.round((x1 - x0) / 0.27);
+      for (let k = 0; k < n; k++) if (k !== falta) vd.peca(M.woodV, 0.25, 0.05, z1 - z0 + 0.25 + rnd() * 0.25, x0 + (k + 0.5) * ((x1 - x0) / n), y - 0.02 + rnd() * 0.02, (z0 + z1) / 2 + (rnd() - 0.5) * 0.12, (rnd() - 0.5) * 0.04);
+    };
+    andar(2.15, xa, xb, za, zb, 4);
+    andar(4.1, xa, xb, za, zb, 1);
+    andar(5.5, xa + 0.5, xb, za, zb, 9);
+    // as amarras em cada nó e as cruzes que a seguram
+    for (const y of [2.05, 4.0, 5.4]) for (const [x, z] of [[xa, za], [xb, za], [xb, zb], [xa, zb]]) vd.geo(new THREE.BoxGeometry(0.19, 0.13, 0.19).translate(x, y, z), TOM.corda.map((v) => v * (0.75 + rnd() * 0.4)));
+    vara(B, M.wood, V(xa, 0.15, zb + 0.08), V(xb, 2.0, zb + 0.08), 0.07);
+    vara(B, M.wood, V(xb + 0.08, 2.2, za), V(xb + 0.08, 4.0, zb), 0.07);
+    vara(B, M.wood, V(xb, 2.25, zb + 0.08), V(xa, 4.0, zb + 0.08), 0.07);
+    vara(B, M.wood, V(xb + 0.08, 0.15, zb), V(xb + 0.08, 2.0, za), 0.07);
+    escadaDeMao(B, M, V(xb - 0.35, 0, zb + 0.55), V(xb - 0.35, 2.75, zb + 0.12), V(1, 0, 0), { larg: 0.44 });
+    escadaDeMao(B, M, V(xa + 0.5, 2.15, zb - 0.55), V(xa + 0.5, 4.7, zb - 0.1), V(1, 0, 0), { larg: 0.4, falta: [3] });
+    // em cima: a vara com o pano, que nem assim chega
+    vara(B, M.woodV, V(xb, 5.4, zb), V(xb + 0.55, 8.1, zb + 0.75), 0.05);
+    const p = V(xb + 0.53, 8.0, zb + 0.72);
+    vd.pano(p, p.clone().add(V(0.05, -0.1, 0.42)), p.clone().add(V(-0.02, -0.95, 0.04)), p.clone().add(V(0.02, -0.75, 0.4)), V(1, 0, 0), TOM.ocre, { pregas: 4, fiadas: 3, solta: 0.16 });
+    vd.banquinho(xb - 0.45, zb - 0.5, { y: 5.5, h: 0.4 });
+    vd.pote(xa + 0.95, za + 0.5, 0.3, { y: 2.18 });
+    vd.rolo(xb - 0.5, za + 0.5, 0.2, 3, 4.13);
+    vd.pano(V(xb + 0.16, 4.06, za + 0.5), V(xb + 0.16, 4.06, zb - 0.3), V(xb + 0.2, 2.9, za + 0.55), V(xb + 0.2, 3.1, zb - 0.35), V(1, 0, 0), TOM.anil.map((v) => v * 0.8), { pregas: 8, solta: 0.05 });
+    vd.corda([V(xb + 0.1, 5.45, za + 0.2), V(xb + 0.22, 3.4, za + 0.22), V(xb + 0.16, 1.3, za + 0.18)], 0.04, 0.09);
+    vd.solido(xa - 0.12, 0, za - 0.12, xb + 0.16, 5.62, zb + 0.14);
+    boxes.push({ min: V(xa - 0.1, 5.6, za - 0.1), max: V(xa + 0.1, 7.0, za + 0.12) }, { min: V(xb - 0.1, 5.6, za - 0.1), max: V(xb + 0.12, 6.3, za + 0.12) }, { min: V(xb - 0.1, 5.6, zb - 0.1), max: V(xb + 0.12, 7.7, zb + 0.1) });
+    vd.solido(xb - 0.6, 0, zb + 0.14, xb - 0.1, 1.6, zb + 0.6);
+    boxes.push({ min: V(xa - 0.14, 1.6, za - 0.38), max: V(xb + 0.18, 5.62, zb + 0.4) });
+    kit.contact((xa + xb) / 2, (za + zb) / 2, 2.8, 3.0);
+  }
+  { // ── O FUNDO DO NORTE: a RODA DE ANDAR (3,9 m), a força da casa antes do prato: quem andava dentro dela erguia as pedras. O aro partido, as tábuas de pisar
+    // que faltam; nos dois cavaletes dela, sem dente nenhum. Grande demais para ser peça de outra coisa. Em volta, o que sobrou da torre ──
+    const [cx, cy, z0, z1, R] = [-0.1, 2.1, Z0 + 0.42, Z0 + 1.02, 1.95];
+    const N = 20;
+    const p = (k: number, r: number, z: number) => V(cx + Math.cos((k / N) * Math.PI * 2 + 0.1) * r, cy + Math.sin((k / N) * Math.PI * 2 + 0.1) * r, z);
+    const some = (k: number) => k === 5 || k === 6; // (o pedaço do aro que caiu)
+    for (const z of [z0, z1])
+      for (let k = 0; k < N; k++) {
+        if (!some(k)) vara(B, M.wood, p(k - 0.06, R, z), p(k + 1.06, R, z), 0.17, 0.09);
+        if (!(k % 5) && k !== 5) vara(B, M.woodV, p(k, 0.12, z), p(k, R - 0.05, z), 0.13, 0.08);
+      }
+    for (let k = 0; k < N; k++) {
+      if (some(k) || k === 11 || k === 14) continue;
+      const a = p(k + 0.5, R - 0.07, z0 - 0.04);
+      vara(B, M.wood, a, p(k + 0.5, R - 0.07, z1 + 0.06), 0.05, 0.24);
+    }
+    vara(B, M.woodV, V(cx, cy, Z0 + 0.1), V(cx, cy, z1 + 0.42), 0.26);
+    for (const z of [z0 - 0.02, z1]) vara(B, M.iron, V(cx, cy, z - 0.05), V(cx, cy, z + 0.05), 0.34);
+    for (const s of [-1, 1]) vara(B, M.woodV, V(cx + s * 1.05, 0, z1 + 0.28), V(cx + s * 0.08, cy + 0.02, z1 + 0.28), 0.17);
+    vara(B, M.wood, V(cx - 0.62, 0.85, z1 + 0.36), V(cx + 0.62, 0.85, z1 + 0.36), 0.11);
+    // o pedaço caído, encostado nela; a corda que ainda dá duas voltas no eixo e pende
+    vara(B, M.wood, V(cx + 1.35, 0.06, z1 + 0.62), V(cx + 1.95, 0.62, z1 + 0.18), 0.17, 0.09);
+    vd.roda([[0.17, 0], [0.185, 0.06], [0.17, 0.12], [0.185, 0.18], [0.17, 0.24]], 9, (k) => TOM.corda.map((v) => v * (k % 2 ? 0.7 : 1)), new THREE.Matrix4().makeTranslation(cx, cy, z1 + 0.13).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2)));
+    vd.corda([V(cx + 0.18, cy, z1 + 0.22), V(cx + 0.2, 1.2, z1 + 0.22), V(cx + 0.16, 0.3, z1 + 0.24)], 0.05, 0.1);
+    vd.solido(cx - R - 0.08, 0, Z0, cx + R + 0.08, cy + R + 0.1, z1 + 0.1);
+    vd.solido(cx - 1.15, 0, z1 + 0.1, cx + 1.15, 1.2, z1 + 0.44);
+    boxes.push({ min: V(cx - 0.7, 1.2, z1 + 0.1), max: V(cx + 0.7, 2.35, z1 + 0.5) });
+    vd.solido(cx + 1.2, 0, z1 + 0.1, cx + 2.05, 0.7, z1 + 0.72);
+    kit.contact(cx, Z0 + 0.9, 4.6, 1.8);
+    vd.tabuas(-3.8, -26.25, { n: 6, L: 1.5, larg: 0.26, cols: 2 });
+    vd.tina(2.45, -25.75, { r: 0.36, h: 0.58 });
+    vd.cesto(1.75, -25.65, { r: 0.26, h: 0.33, cheio: TOM.tabua2 });
+    vd.cavalete(-1.1, -25.3, { L: 0.8, h: 0.6, ry: 1.3 });
+    vd.solido(-1.6, 0, -25.6, -0.6, 0.62, -25.0);
+    kit.contact(-1.1, -25.3, 1.4, 1.0);
+  }
+
+  // ── OS ECOS: três, cada um com a sua vez na luz. Um sentado no banco, o rosto para cima; um de joelhos na esteira, com a mão no feixe; e o que cuidava
+  // da máquina, na bancada. Não falam, não leem, não são peça de nada ──
+  {
+    const poe = (x: number, z: number, yaw: number, keys: [number, EcoPose][], period: number, seed: number, delay: number, y = 0) => {
+      const e = makeEco({ x, y, z, yaw, keys, period, delay, n: 240, seed, gain: 1.5, limbs: 2.4 });
+      ecoParado(e.points);
+      kit.group.add(e.points);
+      kit.fxUpd.push((_dt, t) => e.update(t));
+    };
+    const sol: EcoPose = { sit: 1, seat: 0.46, lean: -0.2, head: -0.55, armR: [0.35, 0.18, 0.3], armL: [0.35, 0.18, 0.3], legR: [-0.25, -0.5], legL: [-0.15, -0.3] };
+    poe(X0 + 0.46, -17.45, 2.3, [[0, sol], [0.4, { ...sol, head: -0.62, headYaw: 0.15 }], [0.7, { ...sol, lean: -0.12, head: -0.35 }]], 11, 16801, 0);
+    const mao: EcoPose = { crouch: 0.95, lean: 0.12, head: -0.35, armR: [1.25, 0.05, 0.15], armL: [0.5, 0.1, 0.8] };
+    const recolhe: EcoPose = { crouch: 0.95, lean: 0.2, head: 0.35, armR: [0.75, 0.05, 1.5], armL: [0.75, 0.05, 1.4] }; // (olha a mão)
+    poe(-2.2, -20.35, Math.atan2(F.x + 2.2, F.z + 20.35), [[0, mao], [0.45, { ...mao, head: -0.45 }], [0.6, recolhe], [0.85, recolhe]], 9, 16821, 2);
+    const bate: EcoPose = { lean: 0.28, head: 0.4, armR: [1.0, 0.05, 1.3], armL: [0.95, 0.12, 0.6] };
+    const k: [number, EcoPose][] = [];
+    for (let i = 0; i < 4; i++) k.push([0.05 + i * 0.12, bate], [0.1 + i * 0.12, { ...bate, lean: 0.34, armR: [0.85, 0.05, 0.6] }]);
+    k.push([0.6, { ...bate, lean: 0.12, head: 0.3, armR: [0.4, 0.08, 0.6] }], [0.85, { ...bate, lean: 0.42, head: 0.5, armR: [0.8, 0.05, 0.9] }]);
+    poe(X0 + 1.2, -11.95, -Math.PI / 2, k, 7, 16841, 1);
+    let bat0 = -1;
+    kit.fxUpd.push((_dt, t) => {
+      const f = ((t + 1) / 7) % 1; // (o mesmo laço dele: quatro batidas, no fim de cada descida do braço)
+      const n = f < 0.1 || f > 0.52 ? -1 : Math.floor((f - 0.1) / 0.12);
+      if (n > bat0) o.som?.('bancada', V(X0 + 0.6, 0.95, -11.95), 9);
+      bat0 = n;
+    });
+  }
+  kit.fxUpd.push(bat(kit, V(1.2, 7.6, -1.5), V(-0.6, 7.9, -27.0), 75));
+  vd.fim();
 }
