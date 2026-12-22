@@ -3,7 +3,7 @@
 Uma página só, para não se perder. **Atualizar a cada commit de sala ou decisão.** O detalhe de cada coisa mora no documento dela
 (mapa abaixo); aqui fica só o estado e o próximo passo.
 
-Última atualização: 20/12.
+Última atualização: 22/12.
 
 ## O jogo em três linhas
 Puzzle de masmorra 3D em primeira pessoa, pixel art. O jogador está condenado por uma sentença escrita numa língua inventada (os Contáveis) e
@@ -116,11 +116,18 @@ auto-mira das casas, o ✕, a troca à vista, `ctx.troca`, `__mdd.troca()`. Os s
   1º NOME): no jogo (2 de 4 da cidade); **o lugar** do Contador, do sino mudo e da placa, do elevador e do portão do cap. 5: feitos; **FALTAM** a cena
   do Contador e a história 1 (o sino), a viagem do elevador, o sumiço no meio do gesto, os outros dois pensamentos (o do Contador), **as folhas
   p37 e p38** (os lugares prontos, à espera de `herpages.ts`; os textos no roteiro C4.5). Escrivão força 0.
-- **O capítulo, até aqui:** gemas 2 de 4 (s7, s10); furos 3 de 6 (s5, s9, s10); folhas 2 de 6 no jogo (p35, p39; os lugares da p36, p37 e p38
-  prontos, à espera de `herpages.ts`); segredos de volta: o D3 da s8; perguntas 3 de 3 (q19, q20, q21); respiros 2 de 3 (s5, s10); Escrivão 0 de 1;
-  achados de palavra 5 (MEDO, s5; ESCOLHER e ESCOLHA, s6; LANÇAR, s9; ELE, s10); ecos: a obra parada (s2), os três da oficina (s6), os 35 da cidade
-  (s10); momentos de história 3 (a ponte da s5, a pedra de origem da s9, a cidade da s10); pensamentos 3 de até 9 no jogo (s9: 1; s10: 2; o da s2
-  escrito, à espera do gancho).
+- **s11 «Rua sem Saída»** (chave «Portas Iguais»): pronta (puzzle, arte, textos; 22/12). O marco `portas` (o sino da cidade lê). Um eco como peça. Sem gema, furo, folha
+  nem Escrivão: cumprido.
+- **s12 «Arquivo Morto»** (chave «Sem Nome»): pronta (puzzle, arte, textos; 22/12). **A aparição do Escrivão** (força 3, a única do capítulo): feita, as duas versões (`DESIGN.md` §270);
+  os pensamentos dela: 4 por versão; CONDENADO avistado: cumprido.
+- **s13 «Subsolo 2»** (chave «Debaixo do Templo»): puzzle e textos feitos; o **furo 4 (B)**: feito; **FALTA** a arte (em feitura).
+- **s14 «Estufa»** (chave «Verde»), o **respiro 3**: o **furo 5 (A)**, a **gema 1 (C10)** e a **folha p40** (caminho): feitos; **FALTA** a arte (em feitura).
+- **s15, s16, s17:** em feitura (22/12).
+- **O capítulo, até aqui:** gemas 3 de 4 (s7, s10, s14; falta a do Museu, na volta); furos 5 de 6 (s5, s9, s10, s13, s14; falta o da s16); folhas 6 de 6; segredos de volta: o D3 da
+  s8 (faltam o Museu e a p22, pelo elevador da cidade); perguntas 3 de 3; respiros 3 de 3; Escrivão 1 de 1; achados de palavra 5; momentos de história 4 (s5, s9, s10, s12; falta a
+  s17); pensamentos até 11 (decidido em 22/12, §270).
+- **Falta no fim do capítulo:** a cena do Contador na praça e a história 1 (o sino, depois da s11); a viagem do elevador cidade ↔ Biblioteca com a gema do Museu e a p22; os ecos que somem no
+  meio do gesto; os sons do capítulo; a conversa a giz com o eco da s2; a viagem de volta 4→3; os caminhos de fogo da ponte, das gangorras e do Fio Pesado no desenho novo; o mapa com as seis faces.
 
 ## Próximos passos (em ordem)
 

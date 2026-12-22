@@ -84,12 +84,12 @@ function panoTexture() {
   panoT.colorSpace = THREE.SRGBColorSpace;
   return panoT;
 }
-interface MatsCidade {
+export interface MatsCidade {
   pano: THREE.MeshLambertMaterial;
   luz: THREE.MeshBasicMaterial;
 }
 let MC: MatsCidade | null = null;
-function matsCidade(): MatsCidade {
+export function matsCidade(): MatsCidade {
   if (MC) return MC;
   // a LUZ PINTADA das casas acesas: cor nos vértices e, no shader, a vela que respira (cada vão no seu tempo, `aFase`)
   const luz = new THREE.MeshBasicMaterial({ vertexColors: true });
@@ -108,7 +108,7 @@ function matsCidade(): MatsCidade {
 }
 
 // ══ UM ACUMULADOR de quadrados (um desenho no fim): posição, normal, uv, cor e a fase da vela ══
-class Acc {
+export class Acc {
   pos: number[] = [];
   nor: number[] = [];
   uv: number[] = [];

@@ -84,8 +84,13 @@ export const ROOM_NAMES: Record<string, Tx> = {
   'Entulho': T('Capacete', 'Hard Hat', 'Casco'), // (s8: a abóbada pela metade em cima da cabeça, o fio da obra (Desculpe o Transtorno); a piada contra o medo. Nada das vigas, do óleo, das trancas nem do nicho; docs/cap4/textos.md §13)
   'A Pedra Mais Velha': T('Arco do Triunfo', 'Arc de Triomphe', 'Arco de Triunfo'), // (s9: o arco sozinho no meio da ruína, lido por ela como monumento de cartão-postal; a piada contra o medo, o fio de Cobertura. Não é peça do puzzle. Nada da pedra, da pergunta, do braseiro, dos registros nem do nicho; docs/cap4/textos.md §14)
   'Os Que Ficaram': T('Vizinhos', 'Neighbors', 'Vecinos'), // (s10, o respiro 2: a cidade vista por ela como vizinhança, o fio da casa e das visitas (Temos Visita, Fique à Vontade). Nada das famílias, dos nomes, do canto nem do Contador; docs/cap4/textos.md §14)
-  'Portas Iguais': T('Condomínio', 'Row Houses', 'Casas Adosadas'), // (s11, PROVISÓRIO do enigmista: as casas iguais em fila vistas como anúncio, o fio de Cobertura e Vizinhos. Nada das placas, dos nomes nem dos ecos; o narrador decide)
-  'Sem Nome': T('Pé-Direito Alto', 'High Ceilings', 'Techos Altos'), // (s12, PROVISÓRIO do enigmista: a altura do Arquivo, outra vez o anúncio de imóvel. Nada das tábuas, das colunas nem de quem está lá; o narrador decide)
+  'Portas Iguais': T('Rua sem Saída', 'Cul-de-Sac', 'Calle sin Salida'), // (s11: a rua curta na borda da cidade, lida por ela como endereço; o fio de Vizinhos, e a piada contra o medo. Nada das casas iguais, das placas, dos nomes nem dos ecos; docs/cap4/textos.md §15)
+  'Sem Nome': T('Arquivo Morto', 'Dead Files', 'Archivo Muerto'), // (s12: o nome que as repartições dão ao que ninguém mais consulta; humor seco em cima dos que cumpriram. Nada das tábuas soltas, das colunas nem de quem está lá; a chave, na tela, encostaria na p35 ao lado do Escrivão; docs/cap4/textos.md §15)
+  'Debaixo do Templo': T('Subsolo 2', 'Sub-Basement', 'Segundo Sótano'), // (s13: o andar de garagem de um prédio, embaixo do Porão do cap. 2 (em inglês e espanhol, o mesmo prédio). Nada da viga, dos pilares nem do peso; docs/cap4/textos.md §16)
+  'Verde': T('Estufa', 'Greenhouse', 'Invernadero'), // (s14, o respiro 3: a gruta dos cristais, vista por ela como coisa que cresce. Nada de estrela, de céu nem do chão: seria dica da C10; HISTORIA.md B12; docs/cap4/textos.md §16)
+  'Embaixo do Rio': T('Goteira', 'The Leak', 'Gotera'), // (s15: um rio inteiro em cima da cabeça, tratado como defeito da casa. Nada da fila, da frase nem dos ecos; docs/cap4/textos.md §16.2)
+  'Céu Pequeno': T('Banho de Sol', 'Yard Time', 'Hora de Patio'), // (s16: a hora de pátio do preso, com uma moeda de luz por sol. Nada das rodas nem da máquina; docs/cap4/textos.md §16.2)
+  'Quatro Linhas': T('Último Andar', 'Top Floor', 'Última Planta'), // (s17: provisório, o `narrador` revisa. O dele, «Letras Miúdas», encostava no puzzle: as palavras das ombreiras, no escuro, entram na conta da porta)
 };
 const ROOM = T('Sala', 'Room', 'Sala');
 

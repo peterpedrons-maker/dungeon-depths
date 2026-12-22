@@ -23,6 +23,8 @@ export const GEMS: { id: string; chapter: number; room: string; where: string }[
   { id: 'patio', chapter: 4, room: 'O Pátio Partido', where: 'o nicho da metade que caiu (cap. 4, s7): a laje que trancava o portão tem um nome de cada lado (DOIS no pátio, CINCO por dentro); o lintel trocado diz PEDRA DOIS IGUAL PEDRA CINCO' },
   // (DESIGN.md §254) a 2ª do capítulo 4 (a «gema 3» da planta): a tampa do canto escondido, em «Os Que Ficaram» (só com ?cap4=1)
   { id: 'cidade', chapter: 4, room: 'Os Que Ficaram', where: 'a tampa do canto escondido atrás de H3 (cap. 4, s10): o nome da criança que falta são os pontos comuns aos dois mais velhos; escrito na parede da família, um deles vai ao canto; na tampa, o nome dele ao lado do da criança' },
+  // (docs/cap4/puzzles.md §14) a 3ª do capítulo 4 (a «gema 1» da planta): a constelação C10, em «Verde» (só com ?cap4=1)
+  { id: 'c10', chapter: 4, room: 'Verde', where: 'o nicho da parede sul (cap. 4, s14), a constelação C10: no chão do fundo, o céu de cristal; a que vaga (o cristal maior) passa pelas quatro fixas e volta aonde começou, e o caminho dela escreve TEMPO na moldura' },
 ];
 
 // quantas faces estão completas com n gemas

@@ -29,6 +29,8 @@ export interface ScribePose {
   ledgeY?: number; // a altura da borda em que a mão esquerda pousa (`rest`; a mureta do poço: 0,86)
   hold?: number; // 0..1 a mão direita vai a `holdAt` devagar, com peso (a abertura: o braço estendido para fora da borda do poço, DESIGN.md §187)
   holdAt?: [number, number, number]; // onde fica o pulso direito no `hold` (m, nas coordenadas dele)
+  sit?: number; // 0..1 SENTADO (cap. 4, C4.6): a túnica dobra no quadril e no joelho (quem desce o corpo até o assento é a sala: `SENTA_Y`)
+  restAt?: [number, number, number]; // onde a mão ESQUERDA pousa no `rest` (em vez da borda à frente): o joelho, a face do dado
   grip?: number; // 0..1 os dedos da mão direita se fecham (segurando o dado por cima); `open` os abre
 }
 

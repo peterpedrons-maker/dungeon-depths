@@ -18,6 +18,8 @@ import { PixelIcon } from './ui/PixelIcon';
 import { BoatoBubble } from './ui/BoatoBubble';
 import { DialogueBox } from './ui/DialogueBox';
 import { QuizPanel } from './ui/QuizPanel';
+import { EscolhaPanel } from './ui/EscolhaPanel';
+import { escolha } from './story/escolha';
 import { quiz } from './story/quiz';
 import { WordGlyph } from './ui/Glyph';
 import { useUiScale } from './ui/scale';
@@ -276,7 +278,7 @@ export default function App() {
   const hasBookRef = useRef(hasBook);
   hasBookRef.current = hasBook;
   const toggleDiary = useCallback(() => {
-    if (dialogue.blocking || quiz.active() || !hasBookRef.current) return;
+    if (dialogue.blocking || quiz.active() || escolha.active() || !hasBookRef.current) return;
     if (!ui.diaryOpen() && ui.bookCall()) {
       // 1ª abertura do caderno: modo guiado (vira até BRASEIRO e pede uma anotação)
       ui.setBookCall(false);
@@ -287,7 +289,7 @@ export default function App() {
   }, []);
 
   // PAUSA (INTERFACE.md §3.2): Esc, o mouse solto no meio do jogo ou o botão do celular. O jogo salva ao pausar.
-  const pausable = () => ui.menu() === null && !ui.diaryOpen() && !uiStore.get().bookOut && !dialogue.blocking && !quiz.active() && !completeRef.current;
+  const pausable = () => ui.menu() === null && !ui.diaryOpen() && !uiStore.get().bookOut && !dialogue.blocking && !quiz.active() && !escolha.active() && !completeRef.current;
   const openPause = useCallback(() => {
     if (!pausable()) return;
     ui.setMenu('pause');
@@ -828,6 +830,7 @@ export default function App() {
       <PadKeyboard />
       <DialogueBox onSound={sound} />
       <QuizPanel onSound={sound} />
+      <EscolhaPanel onSound={sound} />
 
       {uis.menu === 'title' && titleShown && <TitleScreen api={titleApi} snd={sound} calm={!noticeOn} />}
       {uis.menu === 'loading' && <LoadingScreen onGo={() => sceneRef.current?.loadGo()} />}

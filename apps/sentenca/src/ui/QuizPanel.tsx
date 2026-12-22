@@ -99,7 +99,7 @@ function GlyphPlate({ className, children }: { className: string; children: Reac
     </div>
   );
 }
-function QuizKey({ n, className, disabled, onPick, children }: { n: number; className: string; disabled: boolean; onPick: () => void; children: ReactNode }) {
+export function QuizKey({ n, className, disabled, onPick, children }: { n: number; className: string; disabled: boolean; onPick: () => void; children: ReactNode }) {
   const paint = useSlab<HTMLButtonElement>('key', `pergunta-${n}`);
   return (
     <button

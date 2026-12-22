@@ -23,3 +23,28 @@ deixar só as marcas trocadas).
 **Atualização (20/12, `DESIGN.md` §239.2):** a paleta saiu da sala-quadro e foi registrada para o capítulo (`src/scene/palettes.ts`,
 `PALETTE_CAP4`, 43 cores): esta, mais os quatro tons da água (da sala de teste da água) e o claro da pedra gasta do templo. O verde-cobre é
 também o LÍQUEN de luz fria (a luz que substitui o céu). A regra de luz do capítulo 4 em diante está em `DIRECAO_DE_ARTE.md` §4.2b.
+
+## §s11 «Portas Iguais» (a tela: Rua sem Saída) · a arte (22/12)
+
+`rooms/c4portasArte.ts` (chamada antes do `B.flush`); a sala guarda só o que é do puzzle. **O lugar:** a última rua da cidade dos ecos; dali em diante é rocha.
+- **As portas iguais:** as quatro têm o arco de meio ponto, as aduelas, a chave, as impostas e a **folha da porta do fim** (a mesma pintura, na mesma proporção). Só a do
+  fim tem a runa e a **argola** (é a que julga): nas casas, nunca. O vão de colisão é o de antes.
+- **A placa é da porta:** uma moldura só passa por cima das duas e desce na ponta da placa.
+- **O giz velho** é um rabisco de vaivém amarelado, com o pó caído, contra o disco branco e cheio do ponto talhado (`gizVelho`, `c4casaPontos.ts`).
+- **Quem se foi:** o tear parado no meio do pano (P1), a roda do oleiro e as bilhas (P2), o berço e o cavalinho no peitoril (P4), camas feitas; no beco, um carrinho carregado que
+  ninguém puxou; o tanque da rua, seco, com o rego que vinha da pedra do teto; varais acima de 4 m (a lei da verga se lê por baixo). Só P3 tem cama desfeita e mesa posta.
+- **A luz:** a casa de quem ficou é a única acesa; nas vazias a lanterna é só a gaiola (antes o vidro parecia aceso). As velas (4) só no tanque, no beco, no largo e nas pontas
+  da rua: **nunca numa fachada**, onde a luz escolheria uma das quatro placas (`velas.ts`).
+- **As tintas** dos panos são mais carregadas que as da praça: a luz fria come o vermelho e a mesma tinta saía cinza.
+
+## §s12 «Sem Nome» (a tela: Arquivo Morto) · a arte (22/12)
+
+`rooms/c4semnomeArte.ts`. **O lugar:** um poço de 18 m forrado de nichos; a Casa não para de julgar, e o Arquivo não para de crescer.
+- **A altura se mede:** um arco de pedra de parede a parede (sobre mísulas a 8 m) que da entrada emoldura a estante inteira; os nichos agora também na parede sul, dos dois lados
+  da entrada, sobre uma cornija a 4,1 m; a rocha em folhas onde não há nichos.
+- **A obra no alto**, à direita da estante: a cantaria nova pela metade, com o andaime e a escada de mão. **A bancada de talhar** no canto da entrada (o maço, os cinzéis, as lascas,
+  as tábuas lisas esperando). A mesa de triagem, o carrinho, a escada comprida no trilho de ferro (parede oeste), as tábuas partidas no pé dos nichos.
+- **A passarela** virou madeira (o tabuado, as traves, o parapeito de tábuas fechadas) sobre a escada e o patamar de pedra; o parapeito cheio tem o lugar e a altura de sempre.
+- **Regras:** toda tábua desta arte é lisa ou está de bruços; nenhum risco de cinco nem contagem; sem cristal, água, eco nem vela; só tocha (uma a mais, a da bancada; a de baixo da
+  passarela desceu 40 cm). O trecho da cena (parede leste, z -8,6 a -0,9), o caminho do Escrivão até a porta e a frente da estante ficaram livres.
+- **Proposta para o narrador:** a tábua da bancada poderia ter só a primeira palavra do veredito (VOCÊ), parada no meio. Hoje é lisa.

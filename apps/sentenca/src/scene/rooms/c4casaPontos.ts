@@ -112,9 +112,11 @@ export function tufosEco(kit: Kit, c: CasaPontos) {
   };
 }
 
-// O GIZ VELHO de um morador (três ou quatro rabiscos amarelados numa casa, que ficam): só o desenho; a regra os conta como pontos da placa
+// O GIZ VELHO de um morador (três rabiscos amarelados numa casa, que ficam): só o desenho; a regra os conta como pontos da placa.
+// (cenógrafo, 22/12) tem de se ler como GIZ, não como cal no sulco: cada ponto é um RABISCO à mão (o vaivém do bastão, com a pedra aparecendo entre
+// os riscos), num amarelo de giz velho, sem contorno escuro, com o pó que escorreu dele; o ponto talhado é um disco branco e cheio, de beira preta
 export function gizVelho(kit: Kit, c: CasaPontos, pts: readonly number[]) {
-  const N = 64;
+  const N = 96;
   const cv = document.createElement('canvas');
   cv.width = N;
   cv.height = N;
@@ -122,24 +124,45 @@ export function gizVelho(kit: Kit, c: CasaPontos, pts: readonly number[]) {
   let s = 733;
   const rnd = () => ((s = (s * 16807) % 2147483647) & 0xffff) / 0x10000;
   const px = (m: number) => N / 2 + (m / CASA_F) * (N / 2);
+  const GIZ = ['#e2d9b0', '#d2c896', '#b8ac80'];
   for (const i of pts) {
     const x = px(((i % 3) - 1) * CASA_S);
     const y = px((Math.floor(i / 3) - 1) * CASA_S);
-    for (let k = 0; k < 110; k++) {
-      const a = rnd() * 6.28;
-      const r = Math.sqrt(rnd()) * 5.5;
-      g.fillStyle = rnd() < 0.8 ? '#e9e2c6' : '#bdb596';
-      g.fillRect(Math.round(x + Math.cos(a) * r), Math.round(y + Math.sin(a) * r), 2, 1);
+    // o vaivém: cinco riscos inclinados, ligados nas pontas, cada um um pouco torto
+    const R = 9.5;
+    let lx = x - R * 0.7;
+    let ly = y + R * 0.75;
+    const risco = (tx: number, ty: number) => {
+      const n = Math.ceil(Math.hypot(tx - lx, ty - ly));
+      for (let k = 0; k <= n; k++) {
+        if (rnd() < 0.1) continue; // (a pedra áspera não pega o giz)
+        const qx = Math.round(lx + ((tx - lx) * k) / n + (rnd() - 0.5) * 0.8);
+        const qy = Math.round(ly + ((ty - ly) * k) / n + (rnd() - 0.5) * 0.8);
+        g.fillStyle = GIZ[rnd() < 0.6 ? 0 : rnd() < 0.7 ? 1 : 2];
+        g.fillRect(qx, qy, 2, 2);
+      }
+      lx = tx;
+      ly = ty;
+    };
+    for (let k = 0; k < 5; k++) {
+      const u = -1 + (k * 2) / 4;
+      const h = R * Math.sqrt(1 - u * u * 0.72);
+      const e = rnd() * 2 - 1;
+      risco(x + u * R * 0.85 + 2.6 + e, y - h + rnd() * 2);
+      risco(x + (u + 0.24) * R * 0.85 - 2.6 + e, y + h - rnd() * 2);
     }
-    // (esfregado: um rabo de pó para baixo)
-    g.fillStyle = 'rgba(190,184,160,0.5)';
-    for (let k = 0; k < 9; k++) g.fillRect(Math.round(x - 4 + rnd() * 8), Math.round(y + 4 + rnd() * 6), 1, 1);
+    // o pó que caiu e ficou na pedra, embaixo
+    for (let k = 0; k < 16; k++) {
+      g.fillStyle = rnd() < 0.5 ? 'rgba(184,172,128,0.85)' : 'rgba(156,146,108,0.7)';
+      const d = rnd();
+      g.fillRect(Math.round(x + (rnd() - 0.5) * 13), Math.round(y + 9 + d * d * 12), 1, 1 + Math.round(rnd()));
+    }
   }
   const t = new THREE.CanvasTexture(cv);
   t.magFilter = THREE.NearestFilter;
   t.minFilter = THREE.NearestFilter;
   t.colorSpace = THREE.SRGBColorSpace;
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(2 * CASA_F, 2 * CASA_F), new THREE.MeshLambertMaterial({ map: t, transparent: true, alphaTest: 0.3, depthWrite: false, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.22, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -5 }));
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(2 * CASA_F, 2 * CASA_F), new THREE.MeshLambertMaterial({ map: t, transparent: true, alphaTest: 0.3, depthWrite: false, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.14, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -5 }));
   m.position.copy(c.c).addScaledVector(c.n, 0.008);
   m.rotation.y = Math.atan2(c.n.x, c.n.z);
   m.renderOrder = 2;

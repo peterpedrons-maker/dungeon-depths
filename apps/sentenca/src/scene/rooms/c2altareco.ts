@@ -150,10 +150,11 @@ export interface AltarEcoOpts {
   // (DESIGN.md §217) O MESMO RITUAL PARA OUTRA FACE: o altar da Troca, no fim do capítulo 3 («Todos Contra Mim», `c3todoscontramim.ts`), usa este
   // altar com as opções abaixo. Sem elas, é o altar do Eco da Balança Grande, como sempre foi.
   linha?: string[]; // a linha da acusação a giz no tampo (padrão: a linha 2)
+  antes?: string[][]; // (cap. 4, C4.8) as linhas já lidas, em cima dela, na mesma letra: o tampo guarda as quatro juntas (a de `linha` é a última)
   glifo?: string; // o glifo da face nova, talhado no fundo do nicho (padrão: DE NOVO)
   flag?: Flag; // o marco que libera a face (padrão: `eco`)
   face?: number; // a face nova (padrão: 1, o Eco)
-  pensa?: Tx | null; // o pensamento depois de ler a linha (padrão: «Que crime?»; null = nenhum)
+  pensa?: Tx | Tx[] | null; // o pensamento depois de ler a linha (padrão: «Que crime?»; null = nenhum; uma lista = um depois do outro, a virada do cap. 4)
   depois?: string; // o que o dado diz depois do caderno, olhando para `plate` (padrão: PLACA)
   seed?: number; // (as sementes da escrita: outro altar, outra mão)
 }
@@ -239,16 +240,35 @@ export function makeAltarEco(kit: Kit, ctx: Ctx, o: AltarEcoOpts) {
   lineG.position.set(X0 + D / 2 + 0.06, TOP + 0.003, AZ);
   lineG.rotation.set(-Math.PI / 2, Math.PI / 2, 0, 'YXZ');
   kit.group.add(lineG);
-  const line = makeInscription(lineG, { words: LINHA, x: 0, y: 0, z: 0, nx: 0, nz: 1, size: 0.2, age: 0.08, seed: 2771 + SEED, hidden: true, chalk: true }, []);
-  line.center.set(X0 + D / 2 + 0.06, TOP + 0.01, AZ);
+  // (cap. 4: com as linhas de antes, as letras diminuem e as linhas se empilham do lado da parede para o de quem lê)
+  const ANTES = o.antes ?? [];
+  const PASSO_L = 0.215;
+  const meioL = (i: number) => (i - ANTES.length / 2) * PASSO_L; // (0..n: a última é a `linha`)
+  if (ANTES.length) lineG.position.x += meioL(ANTES.length);
+  const deAntes = ANTES.map((words, i) => {
+    const g = new THREE.Group();
+    g.position.set(X0 + D / 2 + 0.06 + meioL(i), TOP + 0.003, AZ);
+    g.rotation.copy(lineG.rotation);
+    kit.group.add(g);
+    const ins = makeInscription(g, { words, x: 0, y: 0, z: 0, nx: 0, nz: 1, size: 0.16, age: 0.08, seed: 2791 + SEED + i * 7, hidden: true, chalk: true }, []);
+    ins.center.set(g.position.x, TOP + 0.01, AZ);
+    ins.normal.set(1, 0, 0);
+    ins.chalk = true;
+    kit.inscriptions.push(ins);
+    return ins;
+  });
+  const line = makeInscription(lineG, { words: LINHA, x: 0, y: 0, z: 0, nx: 0, nz: 1, size: ANTES.length ? 0.16 : 0.2, age: 0.08, seed: 2771 + SEED, hidden: true, chalk: true }, []);
+  line.center.set(lineG.position.x, TOP + 0.01, AZ);
   line.normal.set(1, 0, 0);
   line.chalk = true;
   kit.inscriptions.push(line);
   const showLine = (on: boolean) => {
-    if (on) line.reveal();
-    else {
-      line.hidden = true;
-      line.panels.forEach((_, i) => line.setReveal(i, 0));
+    for (const l of [...deAntes, line]) {
+      if (on) l.reveal();
+      else {
+        l.hidden = true;
+        l.panels.forEach((_, i) => l.setReveal(i, 0));
+      }
     }
   };
   // O DE NOVO talhado no FUNDO do nicho, deitado no chão dele, na metade da frente (escondido até a pedra abrir: atrás dela, a leitura o pegaria pela
@@ -574,7 +594,7 @@ export function makeAltarEco(kit: Kit, ctx: Ctx, o: AltarEcoOpts) {
     // «Que crime?» (textos.md §5): a linha 2 lida, uma vez, sem travar, fora da cena e depois de o dado terminar de falar
     if (pensar && !pensou && line.read && st !== 'ritual' && !ctx.paused() && performance.now() > readyAt + 400) {
       pensou = true;
-      if (PENSA) ctx.say([{ who: 'thought', text: PENSA }], { block: false });
+      if (PENSA) ctx.say((Array.isArray(PENSA) ? PENSA : [PENSA]).map((text) => ({ who: 'thought' as const, text })), { block: false });
     }
     // o caderno (§149): abriu na face nova → ao guardar, a PLACA; não abriu em ~10 s → a PLACA assim mesmo, uma vez só
     if (call === 'wait') {

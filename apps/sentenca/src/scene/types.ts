@@ -1,6 +1,6 @@
 import type * as THREE from 'three';
 import type { Line } from '../story/dialogue';
-import type { Text } from '../i18n';
+import type { Text, Tx } from '../i18n';
 import type { Emitter, Opening } from './kit';
 import type { Inscription } from './inscription';
 import type { Flag } from '../story/progress';
@@ -76,7 +76,8 @@ export interface Painel {
   ativo(): boolean; // false = não se entra agora (a lousa adormecida, escondida)
   // (DESIGN.md §199, a porta-puzzle de «Ninguém em Casa») um painel de LIGAR PONTOS: o toque é da sala (o dado não vai até a casa); `i` = o
   // índice do alvo tocado em `alvos()`. E o aviso para entrar nele (sem ele, «Tocar a lousa»)
-  toque?(i: number): void;
+  // (§17 do cap. 4: a porta que mistura blocos que giram e palavras que se trocam) devolver `false` = este alvo é do dado: ele vai até lá, como sem `toque`
+  toque?(i: number): void | boolean;
   // (§223, o ábaco) a sala escolhe o alvo do clique/toque pelo ponto do plano (LOCAL da sala; -1 = nada), em vez de «o alvo mais perto até `pick`»
   escolhe?(local: THREE.Vector3): number;
   // (§223) o direcional do controle: a sala diz o alvo vizinho de `i` naquela direção (dx, dy na tela: -1/0/1; -1 = fica), em vez de «o mais perto na tela»
@@ -155,6 +156,14 @@ export interface Ctx {
   dieLook(p: THREE.Vector3, secs?: number): void; // o dado da mão se inclina para um ponto (local da sala) por alguns segundos: ele MOSTRA uma coisa
   dieReact(kind: 'joy' | 'shake' | 'sad' | 'perk'): void; // o corpo do dado reage (sem som)
   aim(): { o: THREE.Vector3; d: THREE.Vector3 }; // o raio da mira (origem e direção, locais da sala): para o jogador APONTAR uma coisa
+  // (cap. 4, C4.6) O DADO EMPRESTADO: ele sai da mão em arco e fica onde `segue` disser a cada quadro (`p` e `q` locais da sala; `s` = a
+  // escala do modelo, a do chão é 0,42), sem recolher, sem face para girar. `chega` = pousou. `null` = volta para a mão, do jeito de sempre. Sair da
+  // sala, morrer ou recarregar também o devolve: nunca se perde. Devolve false se o dado não está na mão
+  emprestaDado(segue: ((o: { p: THREE.Vector3; q: THREE.Quaternion; s: number }) => void) | null, chega?: () => void): boolean;
+  calaDado(secs: number): void; // o dado não puxa conversa por `secs` segundos (e o balão que estiver na tela some)
+  faceQ(n: number): THREE.Quaternion; // o giro que vira a face `n` para +z
+  // A ESCOLHA na pedra (story/escolha.ts): duas teclas grandes; solta o mouse. O jogo para até ele escolher
+  escolhe(opcoes: Tx[], entao: (i: number) => void): void;
   // uma conversa do dado em várias frases, uma depois da outra (cada uma só começa quando a anterior terminou de ser ESCRITA e foi lida); devolve a duração total (ms)
   // `quiet`: é uma fala de ROTEIRO sem trava (o jogador segue no controle): o HUD fica quieto até ela acabar (sem mira, fantasma nem aviso;
   // DESIGN.md §152). Com `freeze`/`pin` não precisa (a trava já limpa a tela); nos balões comuns, nunca

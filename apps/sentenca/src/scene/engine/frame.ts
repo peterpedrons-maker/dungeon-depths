@@ -54,6 +54,8 @@ export interface FrameCtx {
     fired: Set<string>;
   };
   readonly altarTick: (dt: number) => void;
+  readonly emprestimo: object | null;
+  readonly emprestimoTick: (dt: number) => void;
   readonly ambient: THREE.AmbientLight;
   readonly ambientSound: (paused: boolean) => void;
   readonly animFrom: THREE.Vector3;
@@ -337,6 +339,7 @@ export function createFrame(cx: FrameCtx) {
     updateHot, updateIntro, updateLights, updateMats, updateRostos, updateScribeDrop, updateWorld, veilTick, vertical, eyeOff, wobble, wobbleEuler, worldDie,
     worldModel, wtmp, faceFlash,
   } = cx;
+  let gizBaixo = 0;
   let lastRev = 0;
   let emittedDie: DieState | null = null;
   let ecoTutStep: EcoTut = null; // (§219) o passo do tutorial guiado do Eco
@@ -666,6 +669,7 @@ export function createFrame(cx: FrameCtx) {
     cx.wakeHop = Math.max(0, cx.wakeHop + cx.wakeHopV * dt);
     if (cx.wakeHop === 0 && cx.wakeHopV < 0) cx.wakeHopV = 0;
     worldModel.position.y = cx.wakeHop * 0.4;
+    if (cx.emprestimo) cx.emprestimoTick(dt); // (cap. 4: o dado na mão do Escrivão)
     if (cx.altar) altarTick(dt); // (a cena do altar move o dado ela mesma; na volta, o recolher de sempre)
     if (cx.dieState === 'flying') {
       const n = Math.max(1, Math.ceil(dt / (1 / 120)));
@@ -718,7 +722,7 @@ export function createFrame(cx: FrameCtx) {
           dieW.multiplyScalar(Math.exp(-dt * 6));
         }
       }
-    } else if (cx.dieState === 'placing' && !cx.altar) {
+    } else if (cx.dieState === 'placing' && !cx.altar && !cx.emprestimo) {
       cx.animT += dt / 0.36;
       const u = Math.min(1, cx.animT);
       const e = u * u * (3 - 2 * u);
@@ -1065,6 +1069,8 @@ export function createFrame(cx: FrameCtx) {
         gemFx.abort();
       }
       const hide = book.update(dt > 0 ? wallDt : 0, cx.t);
+      gizBaixo += ((cx.emprestimo ? 1 : 0) - gizBaixo) * (1 - Math.exp(-dt * 5)); // (cap. 4: com o dado na mão do Escrivão, o giz desce e não cobre a cena)
+      if (gizBaixo > 0.002) soapGroup.position.y -= gizBaixo * 0.95;
       if (hide > 0) {
         dieGroup.position.y -= hide * 0.95; // dado e giz saem da frente enquanto o livro está na mão
         soapGroup.position.y -= hide * 0.95;

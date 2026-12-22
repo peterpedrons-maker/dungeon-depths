@@ -52,6 +52,18 @@ const CAP4 = [
   { sala: 's11 Portas Iguais', mostra: [...m('frase', 'porta', 'igual', 'nome', 'conf'), ...m('frase', 'pedra', 'fogo', 'livro', 'chao')], exige: ['porta', 'igual', 'nome', 'conf'] },
   // s12 Sem Nome (§12.6): as tábuas da estante (a ordem, a quantidade e o nome, quem vê e quem faz); CONDENADO só AVISTADO nos vereditos
   { sala: 's12 Sem Nome', mostra: [...m('frase', 'voce', 'alguem', 'ver', 'pegar', 'livro', 'pedra', 'n1', 'n2', 'n3', 'antes', 'depois', 'e'), ...m('frase', 'condenado', 'conf', 'denovo', 'perg')], exige: ['voce', 'alguem', 'ver', 'pegar', 'livro', 'pedra', 'n1', 'n2', 'n3', 'antes', 'depois', 'e'] },
+  // s13 Debaixo do Templo (§13.6): máquina, sem palavra
+  { sala: 's13 Debaixo do Templo', mostra: [], exige: [] },
+  // s14 Verde (§14.6): o respiro não exige nada; a C10 (o segredo) pede TEMPO, pela moldura dos conceitos e pelas quatro fixas
+  { sala: 's14 Verde', mostra: [], exige: [] },
+  { sala: 's14 · a gema 1 (a constelação C10)', mostra: [], exige: ['tempo'] },
+  // s15 Embaixo do Rio (§15.6): a verga; os quatro seres da frase só se comparam pela forma (o achado de ELE é na s10)
+  { sala: 's15 Embaixo do Rio', mostra: [...m('frase', 'alguem', 'dizer', 'eu', 'ver', 'voce', 'ele'), ...m('frase', 'antes', 'igual', 'depois', 'conf')], exige: ['antes', 'igual', 'depois'] },
+  // s16 Céu Pequeno (§16.6): máquina, sem palavra
+  { sala: 's16 Céu Pequeno', mostra: [], exige: [] },
+  // s17 Quatro Linhas (§17.6): a porta que conta o que diz; no altar, a linha 4 e o glifo SEGUIR (nada exigido dele)
+  { sala: 's17 Quatro Linhas', mostra: [...m('frase', 'porta', 'dizer', 'verdade', 'conf', 'pedra', 'brasa', 'n1', 'n2', 'n3', 'n4', 'n5')], exige: ['porta', 'dizer', 'verdade', 'pedra', 'n1', 'n3', 'n4', 'n5'] },
+  { sala: 's17 · o altar do Deslizar', mostra: [...m('frase', 'trocar', 'alguem', 'voce', 'boato'), ...m('efeito', 'seguir')], exige: ['trocar', 'alguem', 'voce', 'boato'] },
 ];
 // CONDENADO é da história (o achado é do capítulo 6, docs/CAPITULOS_4-7.md 3.6): avistado na s12, nunca exigido no capítulo 4
 let ok = true;
@@ -80,5 +92,5 @@ if (CAP4.some((s) => s.exige.includes('condenado'))) {
   console.log('✗ CONDENADO é exigido no capítulo 4');
   ok = false;
 }
-console.log(ok ? '\nOK: as salas do capítulo 4 (s1 a s12) só exigem palavras já ensinadas por canal forte; os achados novos (MEDO, ESCOLHER, ESCOLHA, ELE, LANÇAR) não são exigidos, ou se ensinam na própria sala.' : '\nFALHOU');
+console.log(ok ? '\nOK: as salas do capítulo 4 (s1 a s17) só exigem palavras já ensinadas por canal forte; os achados novos (MEDO, ESCOLHER, ESCOLHA, ELE, LANÇAR) não são exigidos, ou se ensinam na própria sala.' : '\nFALHOU');
 process.exit(ok ? 0 : 1);

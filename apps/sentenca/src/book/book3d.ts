@@ -482,6 +482,9 @@ export function createDiaryBook(env: BookEnv) {
     // (a Troca, no altar de «Todos Contra Mim», DESIGN.md §217; narrador, 14/12: conta, como as outras; a 2ª linha volta ao lugar da do Eco e só
     // constata que é outro, sem traduzir o EM VEZ DE nem dizer o que a face faz)
     4: [Tr('Agora são quatro.', 'Now there are four.', 'Ahora son cuatro.'), Tr('Outra pedra, outro símbolo.', 'Another stone, another symbol.', 'Otra piedra, otro símbolo.')],
+    // (o Deslizar, no altar da s17 do cap. 4; docs/ROTEIRO_CENAS_4-7.md C4.8, docs/cap4/textos.md §16: o SEGUIR estava avistado desde o cap. 1, nos autos
+    // d'O Fogo que Corre; ele constata, não diz onde. Só aparece quando o dado ganha a face 5)
+    5: [Tr('Agora são cinco.', 'Now there are five.', 'Ahora son cinco.'), Tr('Esse eu já tinha visto.', "I'd seen this one before.", 'Este ya lo había visto.')],
   };
   let faceThink: { n: number; wait: number } | null = null; // abriu na face nova: o pensamento sai ~0,6 s depois de a página assentar
   // fase: idle (sem tutorial) · intro · pick (no índice, esperando o toque na parte) · go (indo até a folha) · say (pensando) · task · back (voltando

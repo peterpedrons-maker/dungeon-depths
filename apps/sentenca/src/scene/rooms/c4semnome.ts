@@ -13,8 +13,8 @@
 // A CENA DO ESCRIVÃO (C4.6, força 3) fica FORA do puzzle: o lugar dela está reservado na parede leste, perto da entrada (`SALA.cena`: onde ele apaga as
 // marcas, o degrau em que senta, a câmera, as duas saídas); quem a monta é a cena, depois. As marcas das quatro tábuas da fileira de baixo são malhas
 // soltas (`CENA_MARCAS`): a manga as apaga.
-// O GRAYBOX: a arte fina é do `cenografo`; as frases das tábuas são as propostas do enigmista (o `narrador` revisa); o nome na tela e a legenda são
-// provisórios.
+// A ARTE (cenógrafo): `rooms/c4semnomeArte.ts`; aqui, só o que é do puzzle. As frases das tábuas, o nome na tela, a legenda e os autos já passaram pelo `narrador`
+// (docs/cap4/textos.md §15); os textos da cena do Escrivão estão em `src/story/c4cena.ts`.
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
 import { floorPlane, ST } from '../arch';
@@ -25,10 +25,12 @@ import { glyphsOf } from '../../story/lexicon';
 import type { Inscription, InscriptionPanel } from '../inscription';
 import { stairs } from './shell';
 import { c4Mats, caixaM, entulho, malhaTeto, tetoRocha } from './c4kit';
+import { arteSemNome } from './c4semnomeArte'; // (a arte: o que é só lugar)
 import { semnomeLeitura } from '../semnomeLeitura';
 import { planPlace } from '../plan';
 import type { Box, Ctx, Interactable, Painel, PainelAlvo, Rect, Room } from '../types';
 import { T } from '../../i18n';
+import { cenaEscrivao } from './semnomeCena';
 import { argolaNaPorta } from '../argola'; // (§245) a porta que julga
 
 // ── A SALA (o verificador LÊ este bloco: JSON puro entre `const SALA = ` e `; // fim da SALA`; mude os dois juntos) ──
@@ -241,7 +243,7 @@ export function buildC4SemNome(ctx: Ctx): Room {
   const rv = () => ((sv = (sv * 16807) % 2147483647) & 0xffff) / 0x10000;
   // uma grade de nichos numa parede: os montantes e as prateleiras de pedra lavrada (a fundura PROF) e uma tábua em cada um (uns vazios)
   // `eixo`: a parede corre em x ('x', a face para +z) ou em z ('z', a face para `dir` em x); `a0..a1` = o trecho; `f` = a parede; `ys` = as prateleiras
-  const grade = (o: { eixo: 'x' | 'z'; f: number; dir: number; a0: number; a1: number; n: number; ys: number[]; enche: (i: number, j: number) => boolean; rect?: boolean }) => {
+  const grade = (o: { eixo: 'x' | 'z'; f: number; dir: number; a0: number; a1: number; n: number; ys: number[]; enche: (i: number, j: number) => boolean; rect?: boolean; alta?: boolean }) => {
     const L = (o.a1 - o.a0) / o.n;
     const y0 = o.ys[0];
     const y1 = o.ys[o.ys.length - 1];
@@ -249,10 +251,10 @@ export function buildC4SemNome(ctx: Ctx): Room {
     const poe = (mat: THREE.Material, a: number, y: number, la: number, h: number, d = PROF, c = cx) => (o.eixo === 'x' ? B.stone(la, h, d, mat, a, y, c) : B.stone(d, h, la, mat, c, y, a));
     for (let i = 0; i <= o.n; i++) poe(M.dressed, o.a0 + L * i, (y0 + y1) / 2, 0.1, y1 - y0);
     for (const y of o.ys) poe(M.dressed, (o.a0 + o.a1) / 2, y, o.a1 - o.a0 + 0.1, 0.09);
-    if (y0 > 0.1) poe(M.dressed, (o.a0 + o.a1) / 2, y0 / 2, o.a1 - o.a0 + 0.1, y0);
+    if (y0 > 0.1 && !o.alta) poe(M.dressed, (o.a0 + o.a1) / 2, y0 / 2, o.a1 - o.a0 + 0.1, y0);
     // (o fundo dos nichos, escuro; a colisão é a estante inteira)
     const [b0, b1] = [Math.min(o.f, o.f + o.dir * PROF), Math.max(o.f, o.f + o.dir * PROF)];
-    boxes.push(o.eixo === 'x' ? { min: V(o.a0 - 0.05, 0, b0), max: V(o.a1 + 0.05, y1 + 0.05, b1) } : { min: V(b0, 0, o.a0 - 0.05), max: V(b1, y1 + 0.05, o.a1 + 0.05) });
+    boxes.push(o.eixo === 'x' ? { min: V(o.a0 - 0.05, o.alta ? y0 : 0, b0), max: V(o.a1 + 0.05, y1 + 0.05, b1) } : { min: V(b0, 0, o.a0 - 0.05), max: V(b1, y1 + 0.05, o.a1 + 0.05) });
     if (o.rect !== false) rects.push(o.eixo === 'x' ? [o.a0 - 0.05, b0, o.a1 + 0.05, b1] : [b0, o.a0 - 0.05, b1, o.a1 + 0.05]);
     for (let i = 0; i < o.n; i++)
       for (let j = 0; j + 1 < o.ys.length; j++) {
@@ -266,7 +268,7 @@ export function buildC4SemNome(ctx: Ctx): Room {
         const v = j < 5 || q < 0.86 ? 0 : q < 0.95 ? 1 : 2; // (as com DE NOVO e as poucas com PERGUNTA só no alto)
         const p = new THREE.Mesh(new THREE.PlaneGeometry(TAB.w * 0.92, h * 0.92), veredito[v]);
         p.position.set(o.eixo === 'x' ? a : c + o.dir * 0.03, y, o.eixo === 'x' ? c + o.dir * 0.03 : a);
-        p.rotation.y = o.eixo === 'x' ? 0 : (o.dir * Math.PI) / 2;
+        p.rotation.y = o.eixo === 'x' ? (o.dir > 0 ? 0 : Math.PI) : (o.dir * Math.PI) / 2;
         BV.add(p);
       }
   };
@@ -276,6 +278,9 @@ export function buildC4SemNome(ctx: Ctx): Room {
   grade({ eixo: 'z', f: X1, dir: -1, a0: -6.9, a1: -0.9, n: 6, ys: PRAT, enche: (_i, j) => (j === 0 ? false : rv() < 0.82) });
   grade({ eixo: 'z', f: X0, dir: 1, a0: -10.6, a1: -0.6, n: 10, ys: PRAT, enche: () => rv() < 0.8 });
   grade({ eixo: 'x', f: Z0, dir: 1, a0: -8.4, a1: -4.4, n: 4, ys: PRAT, enche: () => rv() < 0.8 });
+  // (o sul, dos dois lados da entrada: só do alto, sobre a cornija; quem olha para trás vê que a parede continua)
+  const SUL = Array.from({ length: 14 }, (_, k) => 4.35 + k * 0.95);
+  for (const a0 of [-8.4, 2.5]) grade({ eixo: 'x', f: Z1, dir: -1, a0, a1: a0 + 5.9, n: 6, ys: SUL, enche: () => rv() < 0.78, rect: false, alta: true });
   // o degrau de pedra ao pé dos nichos da parede leste (onde ele senta)
   bloco(M.stone, X1 - PROF - 0.62, 0, -6.6, X1 - PROF, SALA.cena.senta.y, -2.6);
 
@@ -313,10 +318,10 @@ export function buildC4SemNome(ctx: Ctx): Room {
   // ══ A PASSARELA do arquivista (o parapeito cheio esconde as duas fileiras de quem está no chão), a escada na parede leste e o patamar dela ══
   {
     const y = PS.y;
-    bloco(M.dressed, WX0, y - 0.16, Z0, WX1, y, WZ1, false);
-    bloco(M.dressed, WX0 - 0.15, y, WZ1, WX1, y + PS.parapeito, WZ1 + 0.15, false);
+    bloco(M.wood, WX0, y - 0.16, Z0, WX1, y, WZ1, false); // (o tabuado e o parapeito de tábuas; a escada e o patamar são de pedra)
+    bloco(M.woodV, WX0 - 0.15, y, WZ1, WX1, y + PS.parapeito, WZ1 + 0.15, false);
     rects.push([WX0 - 0.15, WZ1, WX1, WZ1 + 0.15, undefined, 3.0]);
-    bloco(M.dressed, WX0 - 0.15, y, Z0, WX0, y + PS.parapeito, WZ1, false);
+    bloco(M.woodV, WX0 - 0.15, y, Z0, WX0, y + PS.parapeito, WZ1, false);
     rects.push([WX0 - 0.15, Z0, WX0, WZ1, undefined, 3.0]);
     // os consolos e os três postes que a seguram
     for (const x of [WX0 + 0.12, 3.4]) bloco(M.woodV, x - 0.1, 0, WZ1 - 0.2, x + 0.1, y - 0.16, WZ1);
@@ -412,10 +417,12 @@ export function buildC4SemNome(ctx: Ctx): Room {
 
   // ══ A LUZ: só o fogo das tochas (sem cristal, sem furo, sem água acesa): a estante, a passarela, a parede da cena e a porta ══
   kit.torch(-4.12, 2.7, Z0 + 0.02, 0, 1, 0.2);
-  kit.torch(4.4, 2.7, Z0 + 0.02, 0, 1, 1.1);
+  kit.torch(4.4, 2.3, Z0 + 0.02, 0, 1, 1.1, 0xff9a3c, 32); // (baixa: por cima dela passa o tabuado da passarela)
   kit.torch(3.6, 5.7, Z0 + 0.02, 0, 1, 2.3);
   kit.torch(X1 - 0.02, 2.5, -0.45, -1, 0, 0.7);
   kit.torch(X0 + 0.02, 2.5, -15.6, 1, 0, 1.9);
+  kit.torch(-5.35, 2.75, Z1 - 0.02, 0, -1, 2.9); // (a da bancada de talhar)
+  arteSemNome({ kit, B, M, boxes, rects, caixa: SALA.caixa, H, prof: PROF, pat: PAT, pass: { x0: WX0, x1: WX1, z1: WZ1, y: PS.y, parapeito: PS.parapeito }, esc: { x0: SX0, z0: SZ0, z1: SZ1 } });
   entulho(B, M.dressed, 12401, -8.6, -17.2, -5.0, -16.6, 5, -0.06);
   entulho(B, M.dressed, 12403, 5.0, -15.8, 7.0, -14.2, 5, -0.06);
 
@@ -492,8 +499,8 @@ export function buildC4SemNome(ctx: Ctx): Room {
       ativo: () => ctx.here() && !solved,
       toque: toca,
       maoFora: true,
-      rotulo: T('Tocar as tábuas', 'Touch the tablets', 'Tocar las tablillas'),
-      dica: { pc: T('Clique numa tábua e num nicho', 'Click a tablet, then a niche', 'Haz clic en una tablilla y en un nicho'), toque: T('Toque numa tábua e num nicho', 'Tap a tablet, then a niche', 'Toca una tablilla y un nicho') },
+      rotulo: T('Tocar as tábuas', 'Touch the tablets', 'Tocar las tablas'),
+      dica: { pc: T('Clique numa tábua e num nicho', 'Click a tablet, then a niche', 'Haz clic en una tabla y en un nicho'), toque: T('Toque numa tábua e num nicho', 'Tap a tablet, then a niche', 'Toca una tabla y un nicho') },
     };
     const hit = new THREE.Mesh(new THREE.PlaneGeometry(5.9, 3.6), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, transparent: true, opacity: 0, depthWrite: false }));
     hit.position.set(0, 1.84, FZ + 0.2);
@@ -525,8 +532,13 @@ export function buildC4SemNome(ctx: Ctx): Room {
     },
   ];
 
+  // ══ A CENA DO ESCRIVÃO (C4.6; semnomeCena.ts): fora do puzzle, uma vez por jogo ══
+  const cena = cenaEscrivao(kit, ctx, SALA.cena, CENA_MARCAS, X0);
+  interactables.push(...cena.interactables);
+  let frestaPorta = 0; // (a porta abre só para ele passar, e fecha atrás)
+
   const estado = () => ({ em: { ...em }, resolvida: solved });
-  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__semnome = () => ({ ...estado(), sel, aceita: aceita(), porta: doorK, vagas: Object.fromEntries(VAGAS.map((v) => [v, nichoDe(v).toArray()])), sent: REGRA.SENT });
+  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__semnome = () => ({ cena, ...estado(), sel, aceita: aceita(), porta: doorK, vagas: Object.fromEntries(VAGAS.map((v) => [v, nichoDe(v).toArray()])), sent: REGRA.SENT });
 
   const run = (SZ1 - SZ0) / SN;
   const groundY = (x: number, z: number, feet = 0) => {
@@ -543,7 +555,7 @@ export function buildC4SemNome(ctx: Ctx): Room {
   return {
     chapter: 4,
     name: 'Sem Nome', // i18n-ok (a chave da sala: a tela traduz com roomTitle)
-    subtitle: T('As paredes não acabam.', 'The walls keep going.', 'Las paredes no se acaban.'), // (provisória, do enigmista: só o que se vê; o narrador revisa)
+    subtitle: T('Dá para ouvir as tochas.', 'You can hear the torches.', 'Se oyen las antorchas.'), // (narrador, docs/cap4/textos.md §15: o silêncio da sala, pelo ouvido; a altura a tela já mostra)
     theme: 'troca',
     group: kit.group,
     surfaces: kit.surfaces,
@@ -557,11 +569,11 @@ export function buildC4SemNome(ctx: Ctx): Room {
     start: new THREE.Vector3(SALA.mundo.entrada.x, PAT.y, Z1 - 1.0),
     startYaw: 0, // (de frente para o norte: a estante de noventa nichos subindo no escuro, a passarela; à direita, a parede da cena)
     fog: { color: '#050404', near: 12, far: 40 },
-    ambient: { color: 0x6c96ae, intensity: 2.4 },
+    ambient: { color: 0x6c96ae, intensity: 3.2 },
     boxes: [...boxes, ...kit.boxes],
     interactables,
     ambience: { size: 1.0 },
-    rects: () => [...rects, ...kit.rects, ...door.rects(doorK > 0.85), ...entrance.rects()],
+    rects: () => [...rects, ...kit.rects, ...door.rects(doorK > 0.85), ...entrance.rects(), ...cena.rects()],
     clampDie(p, vel, e, Rd) {
       const bb = (axis: 'x' | 'y' | 'z', v: number, sgn: 1 | -1) => {
         p[axis] = v;
@@ -584,9 +596,16 @@ export function buildC4SemNome(ctx: Ctx): Room {
         const s = sel === tb.id ? MAIOR : 1;
         tb.g.scale.setScalar(tb.g.scale.x + (s - tb.g.scale.x) * (1 - Math.exp(-dt * 12)));
       }
+      cena.update(dt, t);
       if (solved && doorK < 1) {
         doorK = Math.min(1, doorK + dt / 1.4);
         door.setOpen(doorK);
+      }
+      const quer = !solved && cena.porta() ? 1 : 0;
+      if (!solved && frestaPorta !== quer) {
+        if (frestaPorta === 0 || frestaPorta === 1) ctx.sfx(quer ? 'door' : 'doorClose', undefined, V(X0, 1.2, SALA.porta.z), 0.7);
+        frestaPorta = quer ? Math.min(1, frestaPorta + dt / 1.2) : Math.max(0, frestaPorta - dt / 1.2);
+        door.setOpen(frestaPorta);
       }
     },
     reset() {

@@ -432,8 +432,20 @@ JOGO4 = {  # a sala: (o nome no jogo, o giro, a origem no plano, a caixa local x
     '11': ('Portas Iguais', 'N', (53.0, -4.0), (-7.0, 7.0, -18.0, 0.0), ('B', 0.0), ('L', -8.0)),
     # (sem nome; entra-se pelo SUL, num patamar a +1 (-93), vindo da s11; sai-se pela porta oeste, no chão (-94), para a s13)
     '12': ('Sem Nome', 'N', (53.0, -28.0), (-9.0, 9.0, -18.0, 0.0), ('L', -13.0), ('F', 0.0)),
+    # (debaixo do templo; entra-se pelo LESTE, no banco das fundações a +2 (-94), vindo da s12; sai-se pela porta oeste, no chão do vestíbulo (-96), para a
+    # s14. O furo 4 (B) fica no vestíbulo, atrás do muro)
+    '13': ('Debaixo do Templo', 'N', (25.95, -35.0), (-12.05, 12.05, -11.0, 0.0), ('L', -7.0), ('R', -6.0)),
+    # (verde; entra-se pelo LESTE, num patamar a +1 (-96), vindo da s13; sai-se pela mesma parede, no chão (-97), para a s15. O furo 5 (A) no meio)
+    '14': ('Verde', 'N', (6.9, -31.0), (-3.5, 3.5, -15.0, 0.0), ('R', -2.0), ('R', -11.0)),
+    # (embaixo do rio; entra-se pelo NORTE, num patamar a +1 (-97), vindo da s14; sai-se pelo sul, no chão (-98), para a s16)
+    '15': ('Embaixo do Rio', 'N', (17.7, -10.0), (-3.7, 3.7, -16.0, 0.0), ('F', -0.2), ('B', -0.2)),
+    # (céu pequeno; entra-se pelo LESTE, num patamar a +2 (-98), vindo da s15; sai-se pelo sul, no chão (-100), para a s17. O furo 6 (D), o último)
+    '16': ('Céu Pequeno', 'N', (7.9, 2.0), (-4.5, 4.5, -28.0, 0.0), ('F', 0.1), ('R', -5.0)),
+    # (quatro linhas; entra-se pelo NORTE, no salão de baixo (-100), vindo da s16; sai-se pela porta leste do ALTO (-92), depois do altar, para a rua do
+    # canal da s10 (a volta: `links`, 'altar-rua'). O 0 da sala é o alto da escada, não o salão)
+    '17': ('Quatro Linhas', 'N', (11.7, 28.0), (-8.3, 8.3, -22.0, 0.0), ('R', -11.0), ('B', -3.7)),
 }
-YJOGO = {'5': -66.0, '10': -92.0}  # (a altura do 0 da sala no jogo, quando não é o chão mais baixo dela: o abismo da s5 tem o chão no rio, 24 m abaixo da ponte; a s10, o cais 6 m abaixo da praça)
+YJOGO = {'5': -66.0, '10': -92.0, '17': -92.0}  # (a altura do 0 da sala no jogo, quando não é o chão mais baixo dela: o abismo da s5 tem o chão no rio, 24 m abaixo da ponte; a s10, o cais 6 m abaixo da praça)
 for k, (nm, d, (ox, oy), (lx0, lx1, lz0, lz1), (es, ea), (ns, na)) in JOGO4.items():
     r = C4[k]
     P = lambda lx, lz: (ox + rot4(d, lx, lz)[0], oy + rot4(d, lx, lz)[1])

@@ -251,7 +251,6 @@ do Poço, vista do fundo: D5). Têm de parecer **muito fundos**:
   | quando | pt | en | es |
   |---|---|---|---|
   | a primeira vista, de cima | Uma cidade inteira, e ninguém fala. | A whole town, and nobody's talking. | Una ciudad entera, y nadie habla. |
-  | ao ver o Contador (o reconhece do cap. 3) | O que conta. Aqui também. | The counting one. Here too. | El que cuenta. Aquí también. |
   | quando ele toca o próprio peito e fica contente | Esqueceu de contar a si mesmo. | He forgot to count himself. | Se olvidó de contarse. |
   | quando os ecos de uma casa respondem ao giz mostrando o braço | Responderam com o braço. | They answered with their arms. | Contestaron con el brazo. |
 

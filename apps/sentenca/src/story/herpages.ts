@@ -648,6 +648,20 @@ export const HER_PAGES: HerPage[] = [
         ]
       : [],
   },
+  {
+    id: 'p40',
+    // onde: 'Estufa (a chave «Verde», cap. 4, s14; C4.7): no chão, no caminho da saída (`SALA.folha` em c4verde.ts)'
+    // (força 0, E2: não fala de quem apaga as marcas. O texto de docs/ROTEIRO_CENAS_4-7.md C4.7, sem mudança. «O risquinho com o ponto no meio» é
+    // o CONFIRMADO como ela o descreve na p3. ERRO PLANTADO: muitas confirmações não fazem uma verdade (eram falsificadas, B2, B3). Prepara a virada
+    // da s17, em que as linhas dele terminam noutra marca. Não fala da gruta, do cristal nem do céu (B12). Medida: 12 / 13 / 13 linhas de 16 letras)
+    body: CAP4
+      ? [
+          T('Uma parede de pedras escritas, até onde a luz chega.', 'A wall of written stones, up past the light.', 'Una pared de piedras escritas, hasta arriba.'),
+          T('Todas acabam no risquinho com o ponto no meio.', 'All end in the little line with the dot in the middle.', 'Todas terminan en la rayita con el punto en medio.'),
+          T('Então é verdade. Tantas não podem estar erradas.', "So it's true. That many can't be wrong.", 'Entonces es verdad. Tantas no mienten.'),
+        ]
+      : [],
+  },
 ];
 
 // as anotações dela no dicionário de símbolos (tinta sépia, desbotada; o jogador não apaga). Uma linha só, sem quebra: no máximo 18 letras.

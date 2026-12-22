@@ -13,8 +13,8 @@
 // NOME; ler os quatro nomes; CHÃO na porta 1, PORTA na 2, PEDRA de volta na 3, FOGO na 4 (LIVRO sobra no marco); a giz, em cada placa, os pontos que
 // faltam; «Tentar abrir». Errado: a recusa (o escuro, as palavras de volta, o giz fora, o jogador no patamar).
 // O GANCHO: aceita, o marco `portas` (story/progress.ts) fica guardado: a s10 o lê para o sino tocar na volta à praça (a história 1 do Contador).
-// O GRAYBOX: a arte fina é do `cenografo`; a frase da verga é a proposta do enigmista (o `narrador` revisa); o nome na tela, a legenda e os autos
-// são provisórios.
+// A ARTE (cenógrafo): `rooms/c4portasArte.ts`; aqui, só o que é do puzzle. A frase da verga, o nome na tela, a legenda e os autos já passaram pelo `narrador`
+// (docs/cap4/textos.md §15).
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
 import { floorPlane, ST } from '../arch';
@@ -22,7 +22,8 @@ import { Batch } from '../peso';
 import { ecoWalker, lerpPose, makeEco, type Eco, type EcoPose } from '../ecos';
 import { trocaPalavras, type Inscription } from '../inscription';
 import { stairsX } from './shell';
-import { blocoGeo, c4Mats, caixaM, entulho, malhaTeto, tetoRocha } from './c4kit';
+import { blocoGeo, c4Mats, entulho, malhaTeto, tetoRocha } from './c4kit';
+import { ALTO_CASA, arcoIgual, artePortas, folhaIgual, type CasaArte } from './c4portasArte'; // (a arte: o que é só lugar)
 import { lanternaMalha } from './c4obraparada';
 import { casaPontos, gizVelho, lerCasa, PALAVRA_SIZE, tufosEco, type CasaPontos } from './c4casaPontos';
 import { portasLeitura, type RespPortas } from '../portasLeitura';
@@ -80,6 +81,7 @@ const ESC = { xLow: PX1 + 1.2, xHigh: PX1, z0: PZ0 + 0.2, z1: PZ1 - 0.2, n: 6 };
 const PW = 0.3; // a espessura das paredes das casas
 const HC = 3.7; // a altura do andar de baixo
 const VAO = { w: 1.1, h: 2.15 }; // o vão de cada porta (as quatro iguais)
+const RECUO = 1.3; // o quanto o andar de cima recua
 const JAN = { w: 0.9, y0: 1.15, y1: 2.0 };
 const MZ = SALA.marco.p[1] + 0.175; // a face do marco
 const FAM = (w: string) => LEX[w]?.fam ?? '';
@@ -172,19 +174,12 @@ export function buildC4PortasIguais(ctx: Ctx): Room {
     // a parede do lado que dá para o largo do patamar ou para o beco (as outras são as da sala)
     if (z0 > Z0 + 0.1) bloco(M.dressed, oeste ? x0 : wb, 0, z0, oeste ? wa : x1, HC, z0 + PW);
     if (z1 < Z1 - 0.1) bloco(M.dressed, oeste ? x0 : wb, 0, z1 - PW, oeste ? wa : x1, HC, z1);
-    // o terraço (o teto da casa) e o andar de cima, recuado, com o vão escuro de uma janela
+    // o terraço (o teto da casa) e o andar de cima, recuado (as portas dele, a cornija e a rocha: c4portasArte.ts)
     bloco(M.collar, oeste ? x0 : fx - 0.12, HC, z0, oeste ? fx + 0.12 : x1, HC + 0.18, z1, false);
-    const rx = 1.3;
-    bloco(M.dressed, oeste ? x0 : fx + rx, HC + 0.18, z0, oeste ? fx - rx : x1, H, z1, false);
-    for (const zj of [(z0 + z1) / 2 - 1.2, (z0 + z1) / 2 + 1.2]) {
-      const j = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 1.0), M.dark);
-      j.position.set(fx - sx * (rx - 0.012), HC + 1.1, zj);
-      j.rotation.y = (sx * Math.PI) / 2;
-      j.userData.noPlan = true;
-      j.userData.noCollide = true;
-      kit.group.add(j);
-    }
-    // o aro da porta e o da janela (os mesmos nas quatro)
+    const rx = RECUO;
+    bloco(M.dressed, oeste ? x0 : fx + rx, HC + 0.18, z0, oeste ? fx - rx : x1, ALTO_CASA, z1, false);
+    bloco(M.rock, oeste ? x0 : fx + rx, ALTO_CASA, z0, oeste ? fx - rx : x1, H, z1, false); // (dali para cima, a caverna)
+    // o arco da porta e o aro da janela (os mesmos nas quatro)
     const aro = (a: number, b: number, y0: number, y1: number) => {
       const t = 0.12;
       const xo = fx + sx * 0.04;
@@ -201,24 +196,19 @@ export function buildC4PortasIguais(ctx: Ctx): Room {
         rects.push([Math.min(fx, fx + sx * 0.12), a - t, Math.max(fx, fx + sx * 0.12), b + t]);
       }
     };
-    aro(p.z - VAO.w / 2, p.z + VAO.w / 2, 0, VAO.h);
+    arcoIgual(B, M, boxes, rects, { fx, sx, z: p.z, vao: VAO, esp: PW }); // (a porta: o arco da porta do fim da rua, igual nas quatro)
     aro(p.janela - JAN.w / 2, p.janela + JAN.w / 2, JAN.y0, JAN.y1);
-    // a folha: uma laje lisa, com duas cintas de ferro (desce no chão quando abre)
+    // a folha: a mesma da porta do fim da rua, menor e sem a runa nem a argola (desce no chão quando abre)
     const folha = new THREE.Group();
-    const laje = new THREE.Mesh(caixaM(0.12, VAO.h, VAO.w, 1100 + z0), M.stone);
-    laje.position.y = VAO.h / 2;
+    const laje = folhaIgual(VAO, 0.12);
+    laje.rotation.y = (sx * Math.PI) / 2;
     laje.castShadow = true;
     folha.add(laje);
-    for (const y of [0.45, 1.7]) {
-      const c = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.09, VAO.w - 0.02), M.iron);
-      c.position.y = y;
-      folha.add(c);
-    }
     const xf = (wa + wb) / 2;
     folha.position.set(xf, 0, p.z);
     kit.group.add(folha);
     kit.surfaces.push(laje);
-    // por dentro: a mesa, o banco e a prateleira, vazios
+    // por dentro: a mesa e o banco (o resto do que ficou: c4portasArte.ts)
     const cx = oeste ? x0 + 1.5 : x1 - 1.5;
     const cz = p.z + (p.janela - p.z) * 0.55;
     bloco(M.wood, cx - 0.4, 0.66, cz - 0.7, cx + 0.4, 0.74, cz + 0.7, false);
@@ -233,7 +223,7 @@ export function buildC4PortasIguais(ctx: Ctx): Room {
     kit.group.add(lt);
     boxes.push({ min: V(cx - 0.17, 0.74, cz - 0.17), max: V(cx + 0.17, 1.3, cz + 0.17) });
     const luz = kit.light(cx + sx * 0.7, 1.5, cz, 0xffa050, 0);
-    luz.range = 5.5;
+    luz.range = 8.5;
     portas[p.id] = { id: p.id, folha, box: { min: V(wa, 0, p.z - VAO.w / 2), max: V(wb, VAO.h, p.z + VAO.w / 2) }, rect: [wa, p.z - VAO.w / 2, wb, p.z + VAO.w / 2], aberta0: p.aberta, k: p.aberta ? 1 : 0, sx, x: fx, z: p.z, luz, brasa: lt };
     // a PLACA: a casa de pontos com a palavra talhada (a inscrição, na mesma grade)
     placas[p.id] = casaPontos(kit, B, M, boxes, p.placa[0], p.placa[1], p.placa[2], sx, 0);
@@ -246,9 +236,10 @@ export function buildC4PortasIguais(ctx: Ctx): Room {
     pc.box.min.y = k > 0.6 ? -50 : 0;
     pc.box.max.y = k > 0.6 ? -49 : VAO.h;
     const dentro = pc.aberta0 || k > 0.9;
-    pc.luz.intensity = dentro ? 13 : 0;
+    pc.luz.intensity = dentro ? 28 : 0;
     pc.brasa.traverse((o) => {
-      if ((o as THREE.Sprite).isSprite) o.visible = dentro;
+      // (apagada, a lanterna é só a gaiola: a chama, o brilho e o vidro aceso somem)
+      if ((o as THREE.Sprite).isSprite || ((o as THREE.Mesh).material as THREE.Material)?.transparent) o.visible = dentro;
     });
   };
 
@@ -283,12 +274,22 @@ export function buildC4PortasIguais(ctx: Ctx): Room {
     const [bx, bz] = SALA.moradores.B.p;
     bloco(M.wood, bx - 0.2, 0, bz - 0.4, bx + 0.25, 0.44, bz + 0.4);
     kit.crate(6.2, -9.5, 0.7, 0.2);
-    kit.crate(5.3, -9.7, 0.55, -0.3);
     kit.crate(6.25, -9.55, 0.5, 0.5, 0.7);
-    entulho(B, M.dressed, 11407, 3.8, -10.1, 4.9, -8.9, 4, -0.06);
     entulho(B, M.dressed, 11403, -6.9, -10.2, -3.8, -9.7, 5, -0.06);
     entulho(B, M.dressed, 11411, -6.8, -6.3, -4.2, -5.5, 4, -0.06);
   }
+
+  artePortas({
+    kit, B, M, boxes, rects, caixa: SALA.caixa, H, HC, PW, recuo: RECUO, jan: JAN,
+    casas: SALA.casas.map((h): CasaArte => {
+      const p = SALA.portas.find((q) => q.id === h.porta)!;
+      const oeste = h.lado === 'W';
+      const fx = oeste ? h.rect[2] : h.rect[0];
+      return { id: h.porta, rect: h.rect, sx: oeste ? 1 : -1, fx, z: p.z, zPlaca: p.placa[2], janela: p.janela, mesa: { x: oeste ? h.rect[0] + 1.5 : h.rect[2] - 1.5, z: p.z + (p.janela - p.z) * 0.55 } };
+    }),
+    marco: { x: SALA.marco.p[0], z: SALA.marco.p[1], largura: SALA.marco.largura, altura: SALA.marco.altura },
+    pat: PAT, escX: ESC.xLow,
+  });
 
   // ══ A LUZ: a lanterna fechada em cima da porta do fim da rua (lê a lei), a da casa de quem está em casa, e a fria do cristal no teto da rua ══
   {
@@ -305,7 +306,7 @@ export function buildC4PortasIguais(ctx: Ctx): Room {
   lf.cacho(V(CACHO.x - 0.8, H + 0.02, CACHO.z + 0.5), V(0, -1, 0), 0.3, { quantos: 3 });
   lf.poca(CACHO.x, 0.004, CACHO.z, 0.3);
   kit.light(CACHO.x, H - 1.1, CACHO.z, 0x9ad8bc, 34).range = 12;
-  kit.light(0.6, 4.6, -13.0, 0x9ad8bc, 12).range = 8;
+  kit.light(0.6, 4.6, -13.0, 0x9ad8bc, 22).range = 9;
 
   B.flush(kit);
   kit.bake();
@@ -563,7 +564,7 @@ export function buildC4PortasIguais(ctx: Ctx): Room {
     eco: true,
     troca: true,
     name: 'Portas Iguais', // i18n-ok (a chave da sala: a tela traduz com roomTitle)
-    subtitle: T('Uma janela acesa, só.', 'Just one lit window.', 'Una sola ventana encendida.'), // (provisória, do enigmista: só o que se vê da entrada; o narrador revisa)
+    subtitle: T('Onde a cidade acaba.', 'Where the town runs out.', 'Donde se acaba la ciudad.'), // (narrador, docs/cap4/textos.md §15: só o lugar; a janela acesa apontaria a porta pronta, que é uma peça)
     theme: 'troca',
     group: kit.group,
     surfaces: kit.surfaces,
@@ -577,7 +578,7 @@ export function buildC4PortasIguais(ctx: Ctx): Room {
     start: new THREE.Vector3(X0 + 1.0, PAT.y, SALA.mundo.entrada.z),
     startYaw: -Math.PI / 2, // (de frente para o leste: a rua, os ecos apontando, a casa acesa à direita, o marco à esquerda)
     fog: { color: '#060505', near: 12, far: 38 },
-    ambient: { color: 0x6c96ae, intensity: 2.6 },
+    ambient: { color: 0x6c96ae, intensity: 3.4 },
     boxes: [...boxes, ...Object.values(portas).map((p) => p.box), ...kit.boxes],
     interactables,
     ambience: { size: 0.6 },

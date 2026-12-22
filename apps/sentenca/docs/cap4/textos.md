@@ -381,7 +381,7 @@ A p37 cabe justa (13 linhas em pt e es). As três são força 0. A p37 conta «t
   «Sem um barulho» ia brigar com o som da sala. É também o povo que «fica em silêncio» (MUNDO §23), sem dizer.
 - **Responderam:** no jogo o pensamento vem depois de a casa inteira erguer o braço, um por um; o singular contava um só.
 - **A conta da s10 (4, planta §7):** 2 aqui (o balcão e o braço); **os outros 2 ficam para a tarefa do Contador**, quando a cena dele existir:
-  «O que conta. Aqui também.» (ao vê-lo) e «Esqueceu de contar a si mesmo.» (quando ele toca o peito), os do roteiro C4.5, a revisar com a cena.
+  «O que conta. Aqui também.» (ao vê-lo) e «Esqueceu de contar a si mesmo.» (quando ele toca o peito), os do roteiro C4.5, a revisar com a cena (o primeiro saiu em 22/12: §15).
   Nenhum pensamento quando um eco some, nenhum no passo-chave da gema (seguir o mais velho, a tampa), nenhum sobre ELE, o lema ou as folhas.
 - **A conta do capítulo:** pensamentos, 4 no jogo (o eco da s2, a s9, os 2 da s10) e 2 reservados (o Contador): 6 de até 9 (faltam s12, s16,
   s17). Falas do dado: continua 1 (o MEDO da s5). Folhas no jogo: p35 a p39.
@@ -398,3 +398,138 @@ A p37 cabe justa (13 linhas em pt e es). As três são força 0. A p37 conta «t
   p37 conta «três símbolos». Se um dia ganhar CONFIRMADO, a p37 tem de mudar junto.
 - **s10, ELE** na tabuinha de H3: uma palavra com a figura da mão que aponta (o achado). **Fica.**
 - **Nada que mexa em solução:** não há proposta pendente para o `enigmista`.
+
+## 15. A s11 «Portas Iguais» e a s12 «Sem Nome»: os nomes, as legendas, os autos, as frases e os textos da cena do Escrivão · 22/12
+
+**Os nomes e as legendas.** As chaves continuam as da planta (`Portas Iguais`, `Sem Nome`): planta, salvos, o marco `portas`, verificadores.
+
+| chave | nome pt | en | es | legenda pt | en | es |
+|---|---|---|---|---|---|---|
+| Portas Iguais (s11) | **Rua sem Saída** | Cul-de-Sac | Calle sin Salida | Onde a cidade acaba. | Where the town runs out. | Donde se acaba la ciudad. |
+| Sem Nome (s12) | **Arquivo Morto** | Dead Files | Archivo Muerto | Dá para ouvir as tochas. | You can hear the torches. | Se oyen las antorchas. |
+
+- **Rua sem Saída:** a rua curta na borda da cidade, lida por ela como endereço, logo depois de Vizinhos. Como «Emparedada», lê o obstáculo como
+  obstáculo (a rua tem saída) e não ajuda. Em inglês, «Cul-de-Sac» (a rua de bairro calmo) e não «Dead End», que encostaria no «Dead Files» da sala
+  seguinte. De fora: «Condomínio» (o provisório: aponta as casas iguais, e seria o 3º anúncio de imóvel do capítulo), qualquer coisa com porta,
+  placa ou nome.
+- **Onde a cidade acaba.** Só o lugar. A provisória («Uma janela acesa, só.») apontava a casa de quem está em casa, a única porta pronta, que é a
+  peça da pergunta; e repetia as janelas da legenda da s10.
+- **Arquivo Morto:** o nome que as repartições dão ao que ninguém mais consulta, em cima de centenas de condenados que cumpriram. Humor seco.
+  Nada das seis tábuas soltas, das colunas nem de dizer o mesmo. De fora: a chave, «Sem Nome», na tela (a p35 diz «Ninguém aqui tem nome. Nem eu.»;
+  o título apareceria na sala em que o Escrivão encara o jogador: uma pista a mais na cena que já é o teto), «Pé-Direito Alto» (o provisório:
+  repete Torcicolo e o anúncio de Cobertura), «Achados e Perdidos» (as tábuas fora do lugar).
+- **Dá para ouvir as tochas.** O silêncio da maior sala do capítulo, pelo ouvido. A provisória («As paredes não acabam.») dizia o que a tela mostra
+  e repetia «O teto some no escuro.» (s4). Vale com o crepitar que as tochas já têm; **para o `cenografo`:** a luz da sala continua de tochas.
+
+**Os autos** (`src/story/autos.ts`, `AUTOS_CAP4`):
+
+| sala | nome dela | autos | id | bate? | lê-se |
+|---|---|---|---|---|---|
+| s11 Portas Iguais | Rua sem Saída | CAMINHO | `caminho` | não (ela viu uma rua sem saída; os autos, um caminho) | cap. 5 |
+| s12 Sem Nome | Arquivo Morto | PALAVRA | `palavra` | não (ela viu o arquivo; os autos, o que ele guarda) | cap. 3 |
+
+Força 0, nenhum repete título do jogo, nenhum é palavra de final. PALAVRA não ajuda: reforça a suposição que a sala derruba (juntam-se as tábuas
+pelo que dizem, não pelas palavras). **De fora na s11:** PORTA, IGUAL e NOME (a verga; NOME já é da Lacuna), PEDRA, FOGO, LIVRO e CHÃO (as
+placas), PERTO (a armadilha), OUTRO e VAZIO (as casas). **Na s12:** CONDENADO (só avistado; o achado é do cap. 6), MORTE, CULPA (empurraria o
+Cumprir), SEGREDO, QUEM e ESCOLHA (perto da cena).
+
+**As frases em glifos: revistas, nenhuma mudou.**
+- **s11, a verga** (`porta igual nome conf`): afirmação, a coisa primeiro; IGUAL liga duas coisas, como em «PENA IGUAL CRIME»; diz o que a Casa quer
+  e não de quem é o nome. Quatro símbolos, termina na marca, nenhuma desconhecida.
+- **s12, as onze tábuas e as seis do alto:** afirmações, o sujeito primeiro (VOCÊ, ALGUÉM). Os números seguem a regra (antes da coisa contam, depois
+  dela são nome), e trocar a forma de qualquer uma mudaria o que ela diz ou desfaria um par. Passam dos ~6 símbolos (até nove) porque
+  a frase inteira é a peça, como a lista da s3; nenhuma desconhecida. **Sem marca, de propósito** (a regra do §7): o que muda de lugar não tem marca;
+  quem a tem são os vereditos, que não se mexem.
+- **s12, os vereditos** (`voce condenado conf`, `denovo`, `perg`): da bíblia, não se mexem.
+
+**Os rótulos e avisos.** «Tentar abrir» (as duas) e «Tocar as tábuas» ficam. Em espanhol, «tablillas» virou **«tablas»**, como na p23 e na legenda do
+Arquivo Alto: «Tocar las tablas»; «Haz clic en una tabla y en un nicho» · «Toca una tabla y un nicho».
+
+**A cena do Escrivão (C4.6): os textos prontos em `src/story/c4cena.ts`** (só constantes; a cena ainda não está montada). Tudo palavra por palavra
+como no roteiro: os pensamentos (`C4_PENSA`), a ação e a escolha (`C4_OUVIR`, `C4_ESCOLHA`), as quatro falas (`C4_FALA`), a palavra que escapa
+(`C4_ESCAPA`). A ordem de cada ramo está no comentário do arquivo. **Para quem montar:**
+- **A palavra que escapa** pede um item novo na fala (`story/dialogue.ts`, `Line`: hoje só `glyphs` ou `text`), e não vai para o caderno (8.1, item 6).
+- **O caderno, «Conversas»** (`story/conversas.ts`): a cena entra lá, com os quadros. `eu esperar` já é dito em outros lugares: a parte precisa de `sala`.
+- **O verificador de palavras:** a entrada da cena é `mostra: [...m('demo', 'dar'), ...m('fala', 'voce', 'dado', 'perg', 'eu', 'escrever', 'antes',
+  'esperar', 'depois')], exige: []`. DAR é o achado (o gesto); as outras já se leem.
+- **Dois pontos em que a sala e o roteiro diferem** (o `enigmista` já os anotou, `puzzles.md` §12.8): a chave pega a luz da tocha, não a dos cristais;
+  e ela sai pela porta oeste, ainda por resolver, que se fecha atrás dela. Nenhum texto depende disso.
+
+**A conta do capítulo: 11, e não 9.** Contando um momento como um pensamento:
+
+| onde | quantos | estado |
+|---|---|---|
+| s2 (o eco), s9, s10 (o balcão, o braço) | 4 | no jogo |
+| s10, o Contador | 1 (eram 2) | reservado, a cena não existe |
+| s12, a cena | 4 em cada ramo | escritos |
+| s16, o último furo | 1 | pedido pela planta |
+| s17, a virada (duas linhas, uma fala só) | 1 | aprovado (F4) |
+| **total** | **11** (eram 12) | |
+
+A planta (§7) contou a s12 como 1, e o roteiro aprova quatro. **Decidido (detalhe, 22/12; `DESIGN.md` §270):** saiu o primeiro do Contador («O que
+conta. Aqui também.»: a cabeça dele já diz isso) e a conta do capítulo fica em **11**, porque a regra de 16/12 (roteiro 0.6) quer mais reação nas
+cenas de personagem, e a s12 é a cena do capítulo. Falas do dado: continua 1 (o MEDO da s5).
+
+## 16. A s13 «Debaixo do Templo» e a s14 «Verde», aplicadas; a s15 a s17, propostas · 22/12
+
+**Os nomes e as legendas da s13 e da s14.** As chaves continuam as da planta.
+
+| chave | nome pt | en | es | legenda pt | en | es |
+|---|---|---|---|---|---|---|
+| Debaixo do Templo (s13) | **Subsolo 2** | Sub-Basement | Segundo Sótano | O frio sobe pela sola. | The cold comes up through my soles. | El frío sube por las suelas. |
+| Verde (s14) | **Estufa** | Greenhouse | Invernadero | Tudo verde. Nenhuma planta. | All green. Not one plant. | Todo verde. Ni una planta. |
+
+- **Subsolo 2:** fica o do enigmista. É o andar de garagem de um prédio, embaixo d'O Porão (cap. 2, s1): a Casa como casa, cada vez mais funda. O inglês e o
+  espanhol mudaram para falar do mesmo prédio (The Cellar, El Sótano). Nada da viga, dos pilares nem do peso.
+- **O frio sobe pela sola.** O clima, no corpo. A provisória («As paredes aqui são mais grossas.») só descrevia. De fora: «O templo inteiro, em cima de
+  mim.» (diz peso), «Aqui embaixo, nada de enfeite.» (dizer que nada é enfeite aponta os apoios como peças).
+- **Estufa:** os cachos de cristal vistos como coisa que cresce. Uma palavra, como Dominó e Torcicolo. O provisório («Jardim de Inverno») repetia o
+  Jardim de Pedra do cap. 1.
+- **Tudo verde. Nenhuma planta.** Conversa com o nome e constata o estranho. A provisória («Faz menos frio aqui.») brigava com a luz, que é fria (B12).
+  Nada do chão, da moldura, do cristal grande, do céu nem de estrela.
+
+**Os autos.** s13: **PAREDE** (`parede`), lê-se no cap. 2; não bate (ela viu uma garagem; os autos, a cantaria); força 0; não repete título. De fora:
+PEDRA, IGUAL, FORTE, FRACO, CAIR, LONGE e ÚLTIMO (a viga e a conta dela). **A s14 não tem:** é respiro, como a s5 e a s10.
+
+**A p40** (`src/story/herpages.ts`, só com `?cap4=1`): o texto do roteiro (C4.7), sem mudança; 12 / 13 / 13 linhas. A sala a procura pelo id e a mostra no
+caminho, com a ação «Pegar a folha». Força 0. Com ela, as seis folhas do capítulo estão no jogo (p35 a p40).
+
+**Os glifos: nada a mudar.** A s13 não tem nenhum. A s14 não tem palavra talhada: TEMPO sai dos riscos (a moldura ⊓, a dos conceitos, com a abertura
+para baixo de quem lê) e se lê desde o cap. 1. Os rótulos «Tentar abrir» e «Pegar a folha» são os de sempre. **Nenhum pensamento nas duas salas.**
+
+### 16.1 A s16 e a s17: os textos prontos (`src/story/c4fim.ts`)
+
+| o quê | onde | pt | en | es |
+|---|---|---|---|---|
+| `C4_CEU` | s16, ao olhar o último furo, uma vez, sem travar | O céu, cada vez menor. | The sky, smaller every time. | El cielo, cada vez más pequeño. |
+| `C4_LINHA4` | s17, a giz, embaixo das três já lidas | `trocar alguem voce boato` | | |
+| `C4_VIRADA` | s17, depois de lida a linha 4, na mesma fala | Nenhuma linha minha tem a marca. / Só dizem. | None of my lines has the mark. / They only say it. | Ninguna de mis líneas tiene la marca. / Solo lo dicen. |
+| `FACE_THOUGHT[5]` (`src/book/book3d.ts`, já ligado) | o caderno, ao abrir na face 5 | Agora são cinco. / Esse eu já tinha visto. | Now there are five. / I'd seen this one before. | Ahora son cinco. / Este ya lo había visto. |
+
+- **Para quem montar a s17:** a opção `pensa` de `c2altareco.ts` aceita **um** pensamento; a virada tem **dois**. O altar precisa aceitar uma lista
+  (`ctx.say` já aceita várias linhas).
+- **Os da face 5** só saem quando o dado ganha a face; antes disso, nada muda no jogo.
+- **TROCAR, ALGUÉM, VOCÊ e BOATO** já se leem: a linha 4 não tem desconhecida.
+
+### 16.2 A s15, a s16 e a s17: nome, legenda e autos · PROPOSTA (nada ligado)
+
+Escritos só com a planta (§4): os puzzles ainda não existem. **O `enigmista` confere se algum encosta na mecânica antes de ligar.**
+
+| chave | nome pt | en | es | legenda pt | en | es | autos |
+|---|---|---|---|---|---|---|---|
+| Embaixo do Rio (s15) | **Goteira** | The Leak | Gotera | O rio passa por cima. | The river runs overhead. | El río pasa por encima. | OUVIR (`ouvir`, cap. 3) |
+| Céu Pequeno (s16) | **Banho de Sol** | Yard Time | Hora de Patio | Meus passos demoram a voltar. | My footsteps take a while to come back. | Mis pasos tardan en volver. | ÚLTIMO (`ultimo`, cap. 7) |
+| Quatro Linhas (s17) | **Letras Miúdas** | The Fine Print | Letra Pequeña | Subindo, para variar. | Up, for a change. | Subiendo, para variar. | ALTAR (`altar`, cap. 4) |
+
+- **Goteira:** um rio inteiro em cima da cabeça, tratado como defeito da casa. A legenda é a causa debaixo do efeito. OUVIR: o pingo.
+- **Banho de Sol:** a hora de pátio do preso, com uma moeda de luz por sol. Humor seco, e conversa com o pensamento da sala sem dizê-lo. Fala da luz, como
+  Embaixo da Luz, nunca do furo nem do desenho deles. Reserva: «Prova Final» · Final Exam · Examen Final. A legenda é a galeria de 28 m pelo ouvido; se
+  a sala tiver eco ou som como peça, trocar por «Comprida, e sem janela.» · Long, and no windows. · Larga, y sin ventanas.
+- **ÚLTIMO** faz par com o PRIMEIRO da s9. Se a s16 tiver ordem ou fila, fica de fora (como na s3) e entra ESCURO (`escuro`, cap. 1).
+- **Letras Miúdas:** a parte do contrato que ninguém lê. Prepara a virada (a marca no fim das linhas) sem dizê-la, e não empurra final. De fora: «Nada
+  Consta» (diria que ele é inocente: empurraria o Absolver).
+- **Subindo, para variar.** O capítulo inteiro desce; a s17 sobe 8 m.
+- **ALTAR** já estava guardado para a s17 (§9).
+
+**A conta do capítulo:** pensamentos, 11 (s16 e s17 já estavam contados; s13 a s15, nenhum; os do caderno ficam fora, como nos outros capítulos). Falas do
+dado: 1. Folhas no jogo: p35 a p40 (6 de 6).

@@ -1,4 +1,5 @@
 import { dialogue } from './dialogue';
+import { escolha } from './escolha';
 import { quiz } from './quiz';
 import { createStore } from './store';
 
@@ -20,7 +21,7 @@ export const uiStore = createStore<{ diaryOpen: boolean; bookOut: boolean; bars:
 });
 
 export const ui = {
-  blocked: () => uiStore.get().diaryOpen || dialogue.blocking || quiz.active() || uiStore.get().menu !== null, // (a pergunta do dado, a pausa e a tela inicial também param o jogador)
+  blocked: () => uiStore.get().diaryOpen || dialogue.blocking || quiz.active() || escolha.active() || uiStore.get().menu !== null, // (a pergunta do dado, a pausa e a tela inicial também param o jogador)
   menu: () => uiStore.get().menu,
   setMenu: (m: 'title' | 'pause' | 'loading' | null) => uiStore.set((s) => (s.menu === m ? s : { ...s, menu: m })),
   diaryOpen: () => uiStore.get().diaryOpen,

@@ -10,6 +10,8 @@ export interface Line {
   text?: Text; // pensamentos: nos três idiomas (src/i18n.ts)
   // (o som, DESIGN.md §214) a fala chegando de longe num poço: o giz da escrita soa abafado e com o eco do poço ('longe'), ou é a volta dela ('volta')
   voz?: 'longe' | 'volta';
+  // (cap. 4, C4.6) a palavra que ESCAPA: letras que a mão dele escreve depois do último glifo e a manga apaga (ui/Escapa.tsx). `limpa` = a manga começou
+  escapa?: { palavra: Text; limpa?: () => void };
 }
 
 export interface Conversation {

@@ -75,7 +75,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     get accentK() { return accentK; }, set accentK(v) { accentK = v; }, get accentLight() { return accentLight; },
     get accentNear() { return accentNear; }, set accentNear(v) { accentNear = v; }, get action() { return action; },
     get activeRooms() { return activeRooms; }, get aimPoint() { return aimPoint; }, get altar() { return altar; },
-    get altarTick() { return altarTick; }, get ambient() { return ambient; }, get ambientSound() { return ambientSound; },
+    get altarTick() { return altarTick; }, get empresta() { return empresta; }, get emprestimo() { return emprestimo; }, get emprestimoTick() { return emprestimoTick; }, get ambient() { return ambient; }, get ambientSound() { return ambientSound; },
     get animFrom() { return animFrom; }, get animT() { return animT; }, set animT(v) { animT = v; }, get animTo() { return animTo; },
     get realWorld() { return realWorld; }, get montaSala() { return montaSala; }, get desmontaSala() { return desmontaSala; }, get ligaTudo() { return ligaTudo; }, get ehFantasma() { return ehFantasma; },
     get chaoViagem() { return viagem.chao; }, get viagemTick() { return viagem.tick; }, get viagemParte() { return viagem.parte; }, get viagemEstado() { return viagem.estado; }, get viagemFechada() { return viagem.fechada; }, get luzesViagem() { return viagem.luzes; },
@@ -733,6 +733,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     return true;
   };
   const resetDie = () => {
+    emprestimo = null; // (o dado emprestado volta junto: nunca se perde)
     if (!hasDie && layDie()) return;
     dieState = 'hand';
     worldDie.visible = false;
@@ -813,6 +814,72 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   // a pedra fecha, a luz acende lá dentro (o marco que libera a face nova), a pedra abre e ele sai com a face nova virada para o jogador e volta
   // para a mão. Uma vez só no jogo, sem pular. A SALA anima a pedra pelas fases (`onPhase`); o motor cuida do dado, da câmera e do som. ──
   const AL = { fly: 0.9, turn: 1.8, inEnd: 4.4, shut: 4.6, shutHit: 5.2, glow: 6.1, open: 8.6, out: 9.2, outEnd: 10.0, back: 11.2 };
+  // ── O DADO EMPRESTADO (cap. 4, C4.6): em arco até a palma do Escrivão, e fica com ela até a sala o soltar ──
+  let emprestimo: null | { room: number; segue: NonNullable<Parameters<Ctx['emprestaDado']>[0]>; chega?: () => void; u: number; o: { p: THREE.Vector3; q: THREE.Quaternion; s: number } } = null;
+  const empDe = new THREE.Vector3();
+  const empQ = new THREE.Quaternion();
+  const devolveDado = () => {
+    if (!emprestimo) return;
+    emprestimo = null;
+    dieState = 'rest'; // (o recolher de sempre, de onde ele está)
+    recall();
+  };
+  const empresta = (room: number, segue: Parameters<Ctx['emprestaDado']>[0], chega?: () => void) => {
+    if (!segue) {
+      devolveDado();
+      return true;
+    }
+    if (emprestimo) {
+      emprestimo.segue = segue; // (já emprestado: só muda quem o segura)
+      return true;
+    }
+    if (altar || dieState !== 'hand' || !hasDie) return false;
+    if (tool !== 'die') setTool('die');
+    endSketch();
+    dieRoom = room;
+    dieThrown = false;
+    updateMats();
+    handWorld(empDe);
+    worldDie.position.copy(empDe);
+    worldDie.quaternion.setFromAxisAngle(tmpAxis.set(0, 1, 0), yaw);
+    worldModel.scale.setScalar(0.3);
+    worldDie.visible = true;
+    dieV.set(0, 0, 0);
+    dieW.set(0, 0, 0);
+    dieState = 'placing';
+    sfx.play('throw', 0.35);
+    emprestimo = { room, segue, chega, u: 0, o: { p: new THREE.Vector3(), q: new THREE.Quaternion(), s: 0.42 } };
+    return true;
+  };
+  const emprestimoTick = (dt: number) => {
+    const e = emprestimo!;
+    if (curRoom !== e.room) {
+      devolveDado(); // (o jogador saiu da sala sem o dado: ele vai atrás)
+      return;
+    }
+    e.segue(e.o);
+    toW(e.room, e.o.p, tmpV);
+    empQ.setFromAxisAngle(tmpAxis.set(0, 1, 0), places[e.room].yaw).multiply(e.o.q);
+    if (e.u < 1) {
+      e.u = Math.min(1, e.u + dt / 0.75);
+      const k = e.u * e.u * (3 - 2 * e.u);
+      handWorld(empDe);
+      worldDie.position.lerpVectors(empDe, tmpV, k);
+      worldDie.position.y += Math.sin(Math.PI * e.u) * 0.28;
+      worldModel.scale.setScalar(0.3 + (e.o.s - 0.3) * k);
+      worldDie.quaternion.slerp(empQ, 1 - Math.exp(-dt * 5));
+      if (e.u >= 1) {
+        sfx.play('put', 0.5);
+        e.chega?.();
+      }
+    } else {
+      worldDie.position.copy(tmpV);
+      worldModel.scale.setScalar(e.o.s);
+      worldDie.quaternion.slerp(empQ, 1 - Math.exp(-dt * 14));
+    }
+    toL(e.room, worldDie.position, dieP);
+  };
+
   let altar: null | {
     t: number;
     room: number;

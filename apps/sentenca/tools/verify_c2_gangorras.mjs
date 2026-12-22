@@ -66,7 +66,7 @@ const num = (re, nome) => {
   }
   return +x[1];
 };
-const PLACE_ANIM = num(/dieState === 'placing' && !altar\) \{\s*animT \+= dt \/ ([\d.]+)/, 'a animação do posicionar');
+const PLACE_ANIM = num(/dieState === 'placing' && !altar[^)]*\) \{\s*animT \+= dt \/ ([\d.]+)/, 'a animação do posicionar');
 const REST_T = num(/if \(restTimer > ([\d.]+)\) \{\s*dieState = 'rest'/, 'o tempo de repouso do dado');
 const PLACE_RANGE = num(/const PLACE_RANGE = ([\d.]+)/, 'PLACE_RANGE');
 const R = num(/const R = ([\d.]+);\s*let dieRoll/, 'o raio do dado');

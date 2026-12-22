@@ -17,7 +17,7 @@
 // O GRAYBOX: a arte fina é do `cenografo` (a cidade, as fachadas, os ecos finos, o sumiço no meio do gesto); o Contador e as histórias, o sino que
 // badala, a cabine do elevador e a viagem são cenas e motor, depois; os textos são do `narrador`.
 import * as THREE from 'three';
-import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit, lambert } from '../kit';
+import { ARCH_TOP, buildDoor, buildEntrance, doorFrame, DW, entryFrame, Kit, lambert } from '../kit';
 import { floorPlane, ST } from '../arch';
 import { Batch } from '../peso';
 import { blocoGeo, c4Mats } from './c4kit';
@@ -271,6 +271,8 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
   const boxes: Box[] = [];
   const rects: Rect[] = [];
   const upd: ((dt: number, t: number) => void)[] = [];
+  const comS17 = !!planPlace('Quatro Linhas'); // i18n-ok (chave da planta: sem a s17, a porta da volta do altar é só uma laje na parede)
+  let voltaK = 0; // (a porta da volta do altar: 0 fechada, 1 aberta)
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
   // um bloco sólido (o jogador e o dado batem); `rect` com o alto (só segura quem está abaixo dele) ou sem
   const bloco = (mat: THREE.Material, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, rect: boolean | 'cheio' = true) => {
@@ -307,7 +309,16 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
   bloco(M.rock, RU[2], 0, PR[3], X1 + 0.6, HP, PR[3] + 0.6, 'cheio');
   bloco(M.rock, RU[0], HR, PR[3], RU[2], HP, PR[3] + 0.6, false);
   // a rua e o cais
-  bloco(M.rock, RU[0] - 0.6, YC, RU[1], RU[0], HR, CA[3] + 0.6, 'cheio');
+  {
+    // (a volta do altar, s17: com ela no mundo, o vão na parede oeste da rua; sem ela, a parede inteira)
+    const vz = SALA.volta_altar.p[1];
+    if (comS17) {
+      bloco(M.rock, RU[0] - 0.6, YC, RU[1], RU[0], HR, vz - DW, 'cheio');
+      bloco(M.rock, RU[0] - 0.6, YC, vz + DW, RU[0], HR, CA[3] + 0.6, 'cheio');
+      bloco(M.rock, RU[0] - 0.6, ARCH_TOP, vz - DW, RU[0], HR, vz + DW, false);
+      bloco(M.dressed, RU[0] - 0.6, YC, vz - DW, RU[0], 0, vz + DW, false);
+    } else bloco(M.rock, RU[0] - 0.6, YC, RU[1], RU[0], HR, CA[3] + 0.6, 'cheio');
+  }
   bloco(M.rock, RU[2], YC, RU[1], RU[2] + 0.6, HR, CA[3] + 0.6, 'cheio');
   bloco(M.rock, RU[0], HC, RU[3] - 0.3, RU[2], HR, RU[3], false); // (o degrau do teto: a rua a +12, o cais a +8)
   // a parede de baixo da rua para o cais (de -6 a 0) e o parapeito da rua em cima dela (menos onde a escada desce)
@@ -806,17 +817,36 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
     rects.push([ex0, ez0, ex1, ez1]);
     boxes.push({ min: V(ex0, 0, ez0), max: V(ex1, 3.0, ez1) });
   }
-  // a VOLTA DO ALTAR (a porta da s17 na parede oeste da rua; a ponte sobre o canal leva a ela): fechada
+  // a VOLTA DO ALTAR (a porta da s17 na parede oeste da rua; a ponte sobre o canal leva a ela): fechada até o dado ganhar a face 5 lá em cima (o marco
+  // `deslizar`); depois, aberta para sempre
   {
     const vz = SALA.volta_altar.p[1];
     const x = RU[0];
-    bloco(M.collar, x, 0, vz - 1.0, x + 0.25, 2.9, vz - 0.8);
-    bloco(M.collar, x, 0, vz + 0.8, x + 0.25, 2.9, vz + 1.0);
-    bloco(M.collar, x, 2.9, vz - 1.0, x + 0.25, 3.2, vz + 1.0, false);
-    const laje = new THREE.Mesh(blocoGeo(0.12, 2.9, 1.6, 10501), M.stone);
-    laje.position.set(x + 0.06, 1.45, vz);
-    B.add(laje);
-    boxes.push({ min: V(x, 0, vz - 0.8), max: V(x + 0.25, 2.9, vz + 0.8) });
+    const w = comS17 ? DW : 0.8;
+    const h = comS17 ? ARCH_TOP : 2.9;
+    bloco(M.collar, x, 0, vz - w - 0.2, x + 0.25, h, vz - w);
+    bloco(M.collar, x, 0, vz + w, x + 0.25, h, vz + w + 0.2);
+    bloco(M.collar, x, h, vz - w - 0.2, x + 0.25, h + 0.3, vz + w + 0.2, false);
+    const laje = new THREE.Mesh(blocoGeo(0.12, h, 2 * w, 10501), M.stone);
+    laje.position.set(x + 0.06, h / 2, vz);
+    const lb: Box = { min: V(comS17 ? x - 0.6 : x, 0, vz - w), max: V(x + 0.25, h, vz + w) };
+    boxes.push(lb);
+    if (!comS17) B.add(laje);
+    else {
+      laje.castShadow = true;
+      kit.group.add(laje);
+      const poe = (k: number) => {
+        voltaK = k;
+        laje.position.y = h / 2 - k * (h + 0.1);
+        laje.visible = k < 0.995;
+        lb.min.y = k > 0.7 ? -90 : 0;
+        lb.max.y = k > 0.7 ? -89 : h;
+      };
+      if (ctx.flag('deslizar')) poe(1);
+      upd.push((dt) => {
+        if (voltaK < 1 && ctx.flag('deslizar')) poe(Math.min(1, voltaK + dt / 1.6));
+      });
+    }
   }
   // a FOLHA p38 (embaixo da mesa de H1) e a p37 (no canto morto do beco): aparecem quando o narrador as puser em story/herpages.ts
   const interactables: Interactable[] = [];
@@ -1326,7 +1356,9 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
     interactables,
     ambience: { size: 1.0 },
     autoAim: { raio: 7 },
-    rects: () => [...rects, ...kit.rects, ...door.rects(true), ...entrance.rects()],
+    rects: () => [...rects, ...kit.rects, ...door.rects(true), ...entrance.rects(), ...(comS17 && voltaK < 0.7 ? [[RU[0] - 0.6, SALA.volta_altar.p[1] - DW, RU[0] + 0.12, SALA.volta_altar.p[1] + DW] as Rect] : [])],
+    // (a volta do altar: o corredor é da s17, a dona da ligação)
+    ...(comS17 ? { links: [{ id: 'altar-rua', at: { x: RU[0] - 0.6, z: SALA.volta_altar.p[1], dx: -1, dz: 0 }, y: 0 }] } : {}),
     clampDie(p, vel, e, Rd) {
       const bb = (axis: 'x' | 'y' | 'z', v: number, sgn: 1 | -1) => {
         p[axis] = v;

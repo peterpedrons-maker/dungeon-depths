@@ -552,3 +552,62 @@ export function malhaTeto(t: TetoRocha, mat: THREE.Material) {
   m.receiveShadow = true;
   return m;
 }
+
+// ══ AS COISAS DE QUEM VIVEU ALI (cenógrafo, 22/12, DESIGN.md: a arte das s11 e s12) ══
+// UMA PEÇA reta de `a` a `b`, de seção w × d (uma vara, uma corda, a perna de uma escada), com o UV em metros
+export function vara(B: Batch, mat: THREE.Material, a: THREE.Vector3, b: THREE.Vector3, w: number, d = w) {
+  const v = b.clone().sub(a);
+  const m = new THREE.Mesh(caixaM(w, v.length(), d, a.x * 3.1 + a.z), mat);
+  m.position.copy(a).add(b).multiplyScalar(0.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize());
+  B.add(m);
+}
+// A ESCADA DE MÃO, encostada: do pé (`a`) ao alto (`b`); `lado` = a direção dos degraus (unitária, deitada). A colisão é da sala
+export function escadaDeMao(B: Batch, M: C4Mats, a: THREE.Vector3, b: THREE.Vector3, lado: THREE.Vector3, o: { larg?: number; passo?: number; falta?: number[] } = {}) {
+  const L = (o.larg ?? 0.46) / 2;
+  for (const s of [-L, L]) vara(B, M.woodV, a.clone().addScaledVector(lado, s), b.clone().addScaledVector(lado, s), 0.075);
+  const len = a.distanceTo(b);
+  const n = Math.floor((len - 0.4) / (o.passo ?? 0.36));
+  for (let i = 0; i < n; i++) {
+    if (o.falta?.includes(i)) continue; // (o degrau que caiu)
+    const p = a.clone().lerp(b, (0.3 + i * (o.passo ?? 0.36)) / len);
+    vara(B, M.wood, p.clone().addScaledVector(lado, -L - 0.03), p.clone().addScaledVector(lado, L + 0.03), 0.05);
+  }
+}
+// A BILHA de barro (o perfil torneado): a geometria, com o pé em (x, y, z)
+export function bilhaGeo(x: number, y: number, z: number, h: number, bojo = 0.36) {
+  const pf = [[0.001, 0], [0.24, 0], [bojo, 0.36], [bojo * 0.92, 0.52], [0.17, 0.82], [0.14, 0.9], [0.18, 1], [0.12, 1], [0.1, 0.9], [0.001, 0.86]].map(([r, t]) => new THREE.Vector2(r * h, t * h));
+  return new THREE.LatheGeometry(pf, 8).translate(x, y, z);
+}
+// A MANCHA FRIA do furo no chão (a `lightPool` do kit tem a cor da chama na textura: com uma cor fria por cima, saía laranja). O mesmo desenho em
+// quatro degraus com o pontilhado entre eles, na cor que se pede
+let manchaT: THREE.CanvasTexture | null = null;
+export function manchaFria(g: THREE.Object3D, x: number, y: number, z: number, r: number, cor: number, forca = 0.34) {
+  if (!manchaT) {
+    const N = 48;
+    const c = document.createElement('canvas');
+    c.width = c.height = N;
+    const k = c.getContext('2d')!;
+    const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+    for (let j = 0; j < N; j++)
+      for (let i = 0; i < N; i++) {
+        const d = Math.hypot(i - N / 2 + 0.5, j - N / 2 + 0.5) / (N / 2);
+        const v = Math.floor(Math.max(0, 1 - d) ** 1.1 * 4 + (B4[(j % 4) * 4 + (i % 4)] + 0.5) / 16) / 4;
+        if (d >= 1 || v <= 0) continue;
+        k.fillStyle = `rgba(255,255,255,${Math.min(1, v)})`;
+        k.fillRect(i, j, 1, 1);
+      }
+    manchaT = new THREE.CanvasTexture(c);
+    manchaT.magFilter = manchaT.minFilter = THREE.NearestFilter;
+    manchaT.colorSpace = THREE.SRGBColorSpace;
+  }
+  const m = new THREE.Mesh(
+    new THREE.PlaneGeometry(2 * r, 2 * r).rotateX(-Math.PI / 2),
+    new THREE.MeshBasicMaterial({ map: manchaT, color: cor, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: true, opacity: forca, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
+  );
+  m.position.set(x, y + 0.03, z);
+  m.renderOrder = 4;
+  m.userData.noCollide = m.userData.noPlan = true;
+  g.add(m);
+  return m;
+}

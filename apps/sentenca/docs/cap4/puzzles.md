@@ -1,4 +1,16 @@
-# Capítulo 4 · Troca · os puzzles (projeto do `enigmista`): s1 «Pedra Solta», s2 «A Obra Parada», s3 «Colunas Deitadas», s4 «A Nave», s6 «Por Cima das Casas», s7 «O Pátio Partido», s8 «Entulho», s9 «A Pedra Mais Velha», s10 «Os Que Ficaram», s11 «Portas Iguais», s12 «Sem Nome» e o motor da Troca
+# Capítulo 4 · Troca · os puzzles (projeto do `enigmista`): s1 «Pedra Solta», s2 «A Obra Parada», s3 «Colunas Deitadas», s4 «A Nave», s6 «Por Cima das Casas», s7 «O Pátio Partido», s8 «Entulho», s9 «A Pedra Mais Velha», s10 «Os Que Ficaram», s11 «Portas Iguais», s12 «Sem Nome», s13 «Debaixo do Templo», s14 «Verde», s15 «Embaixo do Rio», s16 «Céu Pequeno», s17 «Quatro Linhas» e o motor da Troca
+
+> **22/12, por fim: as salas 15, 16 e 17, projeto e graybox NO JOGO (seções 15 a 17; só com `?cap4=1`): o capítulo 4 tem as 17 salas.** A s15 «Embaixo do Rio» (os ecos
+> como peça: a frase passa de um em um, cada um com uma mania; uma ordem em 5.040; nota 12). A s16 «Céu Pequeno» (máquina com todas as faces: as rodas dentadas; uma
+> arrumação em 6.370; nota 12), com o 6º e último furo. A s17 «Quatro Linhas» (a porta-puzzle do fim: a porta conta as palavras que ela mesma diz; uma em 43.200; nota
+> 14, faixa 4), com o altar do Deslizar (o marco `deslizar`, a face 5) e a volta à rua do canal da s10. O motor ganhou duas opções: `Painel.toque` pode devolver `false`
+> (o alvo é do dado) e `makeAltarEco` aceita `antes` (as linhas já lidas).
+
+> **22/12, depois: as salas 13 e 14, projeto e graybox NO JOGO (seções 13 e 14; só com `?cap4=1`).** A s13 «Debaixo do Templo» (máquina, Troca + Peso + Eco: a
+> viga num pé só; os apoios e os pesos são as mesmas pedras, e o pilar que tranca a passagem é o último peso da conta), com o 4º furo no vestíbulo;
+> `tools/verify_c4_debaixodotemplo.mjs` (OK), uma resposta em 1.280, nota 13, entra como faixa 3. A s14 «Verde» (respiro 3, sem trava), com o 5º furo, o lugar
+> da p40 e a **gema 1, a constelação C10** (o cristal que vaga escreve com o caminho dele: TEMPO); `tools/verify_c4_verde.mjs` (OK), 1 em 4.608, nota 9. Nada
+> muda na planta nem no motor.
 
 > **22/12, por último: as salas 11 e 12, projeto e graybox NO JOGO (seções 11 e 12; só com `?cap4=1`).** A s11 «Portas Iguais» (a conversa pelo giz +
 > a Troca: os ecos leem a palavra talhada e o giz juntos; a pedra anda, o giz fica; para perguntar o nome desmancha-se a única porta pronta);
@@ -2324,6 +2336,596 @@ estante (12 m) e da porta:
     "sai_ficou": {"caminho": [[8.0, -7.4], [8.9, -8.1], [9.9, -8.1]], "nota": "entre os nichos: a fresta escura da parede leste (x 9 a 10,2; z -8,6 a -7,6)"}
   },
   "custo": {"mover": 4, "ler": 6, "andar": 12, "tentar": 5, "recusa": 6, "pensar": 15}
+}
+```
+
+---
+
+## 13. s13 · «Debaixo do Templo» · máquina: a viga num pé só (Troca + Peso + Eco) · `tools/verify_c4_debaixodotemplo.mjs`
+
+> **22/12, NO JOGO (graybox jogável, só com `?cap4=1`):** `rooms/c4debaixodotemplo.ts`, a regra em `scene/viga.js` (a mesma do verificador). Jogada no
+> navegador: uma queda com a recusa, a solução com o dado de verdade e a passagem a pé. Nada muda na planta. Não repete a s4 (duas balanças
+> travadas, julgadas por uma porta) nem a s7 (as estelas): aqui não há prato nem porta que se peça; **a viga é a balança, e o pé dela é o peso**.
+
+### 13.1 A ideia
+As fundações do templo. Uma viga de pedra de 17 m descansa em dois tambores de coluna: um no **meio**, um na **ponta oeste**, e este está plantado
+dentro da única passagem do muro. Em cima da viga há seis colares redondos, dois ocupados por tambores finos; embaixo, quatro ganchos, num deles um
+**fardo** (três tambores grossos amarrados). Para passar, o tambor da passagem tem de sair, e a viga tem de ficar de pé sem ele. A sala pede, sem dizer:
+1. **O pilar é peso, e o peso é pilar.** São as mesmas pedras, com o mesmo colar. Cai «os apoios são o cenário, os tambores de cima são as peças».
+2. **O que conta é peso vezes distância.** Pôr o mesmo peso dos dois lados não tem como fechar com o que há na sala. A lei está parada num canto do
+   banco: a romana do pedreiro, uma pedrinha grossa a um corte e uma fina a dois, no meio.
+3. **O fardo passa para o outro lado.** No oeste, tudo o que há na sala no leste não o segura. No leste, quem falta é o oeste, e aí serve o eco.
+4. **O pilar que tranca é o último peso da conta.** Ele não vai para lugar nenhum vazio: vai para cima da viga, e fecha a conta no mesmo instante em
+   que deixa de segurá-la. Por isso, também, é a grossa que tem de ficar no meio.
+5. **O dado que troca não pode pesar.** A última troca pede a mão livre; o peso dele tem de ficar no eco.
+
+### 13.2 O lugar e as casas
+Coordenadas da sala (a origem no meio da parede sul; no mundo, x = 25,95 + x e y = -35 + z). Entra-se pela parede **leste** (z -6), 2 m acima do chão,
+no **banco das fundações**, em L: para o sul e depois para o oeste, ao lado da viga, com a mureta baixa. Os degraus (nordeste) descem ao chão. A viga
+corre em z -4,8, de x -7 a 10,1, a 2 m do chão, com um corte fundo na face a cada casa (1,45 m), contado do meio (x 2,3).
+
+| casa | colar | onde | no começo |
+|---|---|---|---|
+| F1 | redondo | a ponta oeste, no meio da passagem do muro | tambor **grosso** (2) |
+| F0 | redondo | o meio da viga | tambor fino (1) |
+| A5, A2, A1 | redondo | em cima, a 5, 2 e 1 casas para o oeste | vazias |
+| B1 | redondo | em cima, a 1 casa para o leste | vazia |
+| B4, B5 | redondo | em cima, a 4 e 5 casas para o leste | um tambor fino em cada |
+| G5, G4 | argola | embaixo, a 5 e 4 casas para o oeste | o **fardo** (6) em G5 |
+| H2, H3 | argola | embaixo, a 2 e 3 casas para o leste | vazias |
+
+O dado de Peso e o eco dele pesam 2 cada, nos colares de cima vazios (fora dos colares, o dado escorrega da viga). Tudo se alcança do banco.
+
+**A regra** (a do mundo, sem exceção): sem o apoio do meio, a viga cai; com os dois apoios, fica enquanto não pender para o leste; só com o do meio,
+fica se os dois lados puxam igual.
+
+### 13.3 A solução, em passos (pronta para o `PUZZLES.md`)
+1. Com **EM VEZ DE**, troque o tambor da **passagem** e o do **meio**: a grossa vai para o meio, a fina para a passagem.
+2. Os dois finos do leste vão para o oeste: um a **2 casas** do meio, o outro a **1 casa**.
+3. O dado de **Peso** no colar mais a oeste (**5 casas**). Vire o dado para **DE NOVO** e recolha: o eco fica pesando ali.
+4. O **fardo** passa do gancho mais a oeste para o gancho a **2 casas** do lado **leste**.
+5. Por último, a fina da **passagem** vai para o colar a **1 casa** do lado **leste**. A viga fica de pé (2×5 + 1×2 + 1×1 = 1×1 + 6×2 = 13), dois ferros
+   saem do muro e a prendem, e a passagem está livre.
+(5 trocas, 10 toques, e o dado posto uma vez. A ordem dos passos 1 a 3 é quase livre; o 4 só depois de o oeste estar carregado; o 5 é sempre o último.)
+
+### 13.4 Por que é dedução, e o erro (a queda)
+- **Resposta única** (o verificador prova): das 1.280 maneiras de deixar a ponta sem apoio, uma fica de pé. No jogo inteiro, 3.017 estados e um fim.
+- **As armadilhas:** o mesmo peso dos dois lados (não existe com o que há na sala); pôr peso no leste contra o fardo (não chega); deixar a fina no meio
+  (nenhuma resposta); o dado no lugar do eco (falta a mão para a última troca); passar o fardo antes de carregar o oeste (cai).
+- **A recusa é a queda:** a viga geme e treme no lugar (não pende: não se vê para que lado), o escuro, tudo volta, o jogador no banco da entrada
+  (`ctx.recusa({ entrada: true })`). Vale para cada troca e para cada vez que o dado ou o eco entra ou sai da viga.
+- **Nenhum oráculo:** com a conta certa a viga ainda pende para o oeste, em cima da ponta, como no começo; nada diz que está pronta.
+- **Ninguém fica preso:** de todo estado de pé se chega ao fim.
+- **Se o jogador sai e o eco se desfaz** com a viga dependendo dele, a sala volta ao começo, sem escuro.
+
+### 13.5 O custo de testar à força (o verificador mede; T pensar estimado ~22 min)
+- **p1 = 1 em 1.280**; montar uma por uma, ~13 h (35 vezes o pensar). Mexer ao acaso: ~4.000 h.
+- **O elo mais fraco:** quem já entendeu que a grossa vai para o meio e o fardo para o leste, e não faz a conta: 160 maneiras, ~1,6 h (4 vezes).
+
+### 13.6 Palavras
+**Nenhuma.** Sala sem texto.
+
+### 13.7 O que se vê de onde
+- **Da entrada:** a viga de ponta, com os dois tambores finos na frente e, no fim dela, a passagem acesa pela lanterna.
+- **Do banco:** a viga de lado, com a régua cortada na face, os colares, o fardo e os dois apoios.
+- **Da passagem, já livre:** o vestíbulo, a mancha do furo e a porta da s14, aberta.
+
+### 13.8 O orçamento (planta §7 e §8)
+**O 4º furo da face 6 (B)**, em (15,5; -38,5) no mundo, (-10,45; -3,5) na sala: o verificador confere contra `planta_cap4.py`. Fica no vestíbulo, atrás do
+muro, a 4,3 m da casa mais perto e a 1,6 m das paredes: não ilumina o puzzle. Raio 0,42 m (o da s10 tem 0,45). Sem gema, folha nem Escrivão (força 0).
+
+### 13.9 A ficha da régua
+- **Tipo:** máquina (Troca + Peso + Eco).
+- **A ideia (I = 3):** apoio e peso são a mesma coisa; o que tranca é o último peso; o fardo muda de lado.
+- **Obviedade (O = 3):** nenhuma frase, nenhum prato, nenhuma porta que se peça; só um pilar no caminho.
+- **Interação (M = 3)** (tirar um apoio muda a conta; o dado que troca não pesa; o eco pesa por ele) · **Informação (Inf = 1)** (tudo à vista; a lei, na
+  romana do banco).
+- **A sorte (L1):** p1 = 1 em 1.280; F = 3. **L2:** a viga só fica ou cai. **L3:** a queda; volta tudo.
+- **T pensar:** ~22 min · **nota 13** (a s12 tem 11); entra como **faixa 3**, como a s4 e a s11.
+
+### 13.10 Para os outros
+- **Cenógrafo:** a viga tem de se ler inteira e solta (é a única pedra clara da sala); os **cortes da régua** contam-se de longe; o tambor grosso e o fino têm
+  a mesma altura e grossuras que não se confundem; o fardo tem de se contar (três grossos, os mesmos do pilar); a romana fica parada e se lê do banco. A
+  queda não pode pender. Nenhuma luz do furo na viga. Falta a terra no pé das paredes (`tools/bake_pe.mjs --metade 1`) e a entrada em `velas.ts`.
+- **Narrador:** o nome na tela (provisório: «Subsolo 2»), a legenda (provisória: «As paredes aqui são mais grossas.») e os autos. Nada de peso, de pilar
+  nem de viga.
+- **Sonoplasta:** a queda usa `bridgeBreak` e os ferros `latchShut`, emprestados; pedem o gemido de uma viga de 17 m e o tranco dela presa.
+
+### 13.11 O bloco SALA
+<!-- SALA:c4debaixodotemplo -->
+```json
+{
+  "sala": "Debaixo do Templo",
+  "planta": {"nivel": -96, "largura": 24.1, "comprimento": 11, "teto": 8},
+  "caixa": {"X0": -12.05, "X1": 12.05, "Z0": -11, "Z1": 0},
+  "mundo": {"origem": [25.95, -35.0], "nota": "x do mundo = 25,95 + x; y do mundo = -35 + z (planta_cap4.py: a sala 13 em x 13,9 a 38, y -46 a -35)", "entrada": {"parede": "E", "z": -6.0, "de": "a s12 (a porta oeste do Arquivo); entra-se a -94, 2 m acima do chão: o banco das fundações"}, "saida": {"parede": "W", "z": -7.0, "para": "a s14 (o vestíbulo do oeste, no chão, -96); sem folha que julgue: o que tranca é a passagem do muro"}},
+  "fisica4": {"speed": 10, "up": 0.1, "g": 14, "e": 0.35, "fr": 3},
+  "mao": 1.34,
+  "furo": {"mundo": [15.5, -38.5], "p": [-10.45, -3.5], "r": 0.42, "mancha": 1.5, "letra": "B"},
+  "banco": {"y": 2.0, "leste": [10.6, -7.3, 12.05, 0.0], "sul": [-6.0, -2.8, 12.05, 0.0], "escada": {"x0": 10.6, "x1": 12.05, "z0": -10.2, "z1": -7.3, "n": 10}, "nota": "o banco das fundações, em L, 2 m acima do chão: da entrada, para o sul e para o oeste, ao lado da viga; os degraus descem para o norte, até o chão"},
+  "muro": {"x0": -6.8, "x1": -6.0, "vao": [-5.5, -4.1], "h": 3.1, "o_que_e": "o muro que separa o vestíbulo do oeste; a única passagem é o vão em que a ponta da viga pousa, e o apoio da ponta está no meio dele"},
+  "viga": {"z": -4.8, "x0": -7.0, "x1": 10.1, "y0": 2.0, "y1": 2.5, "larg": 1.2, "meio": 2.3, "casa": 1.45, "nota": "a régua: um corte na face da viga a cada casa (1,45 m), contado do meio"},
+  "tambores": {"alto": 2.0, "G": 0.42, "P": 0.29, "nota": "a grossa pesa como duas finas; as duas têm a mesma altura (a altura do vão embaixo da viga)"},
+  "pesos": {"G": 2, "P": 1, "dado": 2, "FD": 6},
+  "casas": [
+    {"id": "F1", "colar": "redondo", "apoio": "ponta", "p": [-6.4, 0.0], "o_que_e": "o apoio da ponta oeste, no meio da passagem do muro"},
+    {"id": "F0", "colar": "redondo", "apoio": "meio", "p": [2.3, 0.0], "o_que_e": "o apoio do meio"},
+    {"id": "A5", "colar": "redondo", "d": -5, "p": [-4.95, 2.5], "o_que_e": "em cima da viga"},
+    {"id": "A2", "colar": "redondo", "d": -2, "p": [-0.6, 2.5], "o_que_e": "em cima da viga"},
+    {"id": "A1", "colar": "redondo", "d": -1, "p": [0.85, 2.5], "o_que_e": "em cima da viga"},
+    {"id": "B1", "colar": "redondo", "d": 1, "p": [3.75, 2.5], "o_que_e": "em cima da viga"},
+    {"id": "B4", "colar": "redondo", "d": 4, "p": [8.1, 2.5], "o_que_e": "em cima da viga"},
+    {"id": "B5", "colar": "redondo", "d": 5, "p": [9.55, 2.5], "o_que_e": "em cima da viga"},
+    {"id": "G5", "colar": "argola", "d": -5, "p": [-4.95, 2.0], "o_que_e": "um gancho embaixo da viga"},
+    {"id": "G4", "colar": "argola", "d": -4, "p": [-3.5, 2.0], "o_que_e": "um gancho embaixo da viga"},
+    {"id": "H2", "colar": "argola", "d": 2, "p": [5.2, 2.0], "o_que_e": "um gancho embaixo da viga"},
+    {"id": "H3", "colar": "argola", "d": 3, "p": [6.65, 2.0], "o_que_e": "um gancho embaixo da viga"}
+  ],
+  "inicio": {"F1": "G1", "F0": "P1", "B4": "P2", "B5": "P3", "G5": "FD"},
+  "fardo": {"n": 3, "o_que_e": "três das grossas, deitadas e amarradas num fardo, com uma argola: pesa 6"},
+  "romana": {"p": [9.2, 2.0, -0.55], "o_que_e": "a romana do pedreiro, no banco, encostada à parede: uma vara com cortes iguais num cutelo, uma pedrinha grossa a 1 corte de um lado e uma fina a 2 do outro, parada no meio (a mesma lei, em miniatura; nada se mexe)"},
+  "julgamento": "a cada troca, a cada vez que o dado de Peso ou o eco dele entra ou sai de cima da viga: a viga fica ou cai. Caiu: um gemido, a viga treme (nunca pende para um lado: não se vê qual), ctx.recusa({ entrada: true }). A ponta sem apoio e a viga de pé: dois ferros saem do muro e prendem a viga para sempre; a passagem está livre",
+  "custo": {"toque": 4, "dado": 5, "eco": 4, "andar": 3, "queda": 9, "pensar": 22}
+}
+```
+
+---
+
+## 14. s14 · «Verde» · o respiro 3, e a gema 1: a constelação C10 (a que vaga escreve) · `tools/verify_c4_verde.mjs`
+
+> **22/12, NO JOGO (graybox jogável, só com `?cap4=1`):** `rooms/c4verde.ts`, a regra em `scene/ceuEmbaixo.js` (a mesma do verificador). Jogada no
+> navegador: a troca com o dado, a recusa do nicho e a solução. Nada muda na planta.
+
+### 14.1 A ideia
+O respiro não tem trava: entra-se num patamar, desce-se, sai-se. **O segredo é a constelação C10, o céu embaixo.** Os que ficaram, sem céu, fizeram um com o
+cristal (HISTORIA.md B12). No chão do fundo da gruta há uma **moldura aberta** (a dos conceitos) e **nove colares** em grade. Nos quatro cantos, cristais
+miúdos chumbados na borda do colar: **as fixas**. O cristal maior da sala, **a que vaga**, está num colar igual, fora da moldura.
+1. **A que vaga não tem lugar: tem caminho.** Quem procura o colar certo para ela não acha nenhum. Mas, da segunda troca em diante, fica no chão o
+   **risco** de onde ela veio até onde foi. Ela escreve andando.
+2. **As fixas são os pontos; os riscos são as linhas; a moldura diz que tipo de palavra é.** Quatro pontos nos cantos, na moldura dos conceitos: só **TEMPO**.
+3. **Ela não atravessa sem riscar:** a palavra tem de sair num caminho só, e o de TEMPO acaba onde começou.
+
+### 14.2 O lugar e as casas
+Coordenadas da sala (a origem no meio da parede sul; no mundo, x = 6,9 + x e y = -31 + z). Entra-se pela parede **leste** (z -11), num patamar 1 m acima; os
+degraus descem para o sul; sai-se pela mesma parede (z -2), no chão, com a porta sempre aberta.
+- **O céu:** a grade tem o centro em (-1,55; -13,05) e passo de 1,15 m; o alto do glifo é o norte e a moldura abre para o sul, para quem chega. As casas são
+  E0 a E8 (0 1 2 no norte). As fixas estão em 0, 2, 6 e 8.
+- **A que vaga** começa no colar de fora (0,85; -7,6). Só ela cabe nos colares (colar «cristal»): cada troca é com um colar vazio.
+- **O nicho** da gema, lavrado, na parede **sul**, a 13 m do céu, com a argola: ele julga.
+- **Fora da moldura, o céu se apaga** (levar o cristal de volta ao colar de fora limpa os riscos).
+
+### 14.3 A solução, em passos (pronta para o `PUZZLES.md`)
+1. Com **EM VEZ DE**, troque o cristal grande com o colar do canto **noroeste** da moldura (qualquer canto serve para começar).
+2. Dali, com ele: canto **nordeste**; canto **sudoeste**; canto **sudeste**; e de volta ao **noroeste**. Os riscos fazem uma ampulheta: TEMPO.
+3. **Tente abrir** o nicho da parede sul: a gema.
+(5 trocas, 10 toques. Errou um risco: leve o cristal para fora da moldura e recomece.)
+
+### 14.4 Por que é dedução, e o erro
+- **Palavra única** (o verificador prova): nove palavras têm quatro pontos nos cantos; quatro delas saem num caminho só (DE NOVO, MESA, SALA, TEMPO); na
+  moldura dos conceitos, só TEMPO.
+- **As armadilhas:** o lugar certo do cristal; a volta em roda (SALA); parar no quarto canto (o Z de DE NOVO); o ✕ da face; TEMPO deitado.
+- **A recusa:** «Tentar abrir» o nicho com outra coisa escrita: o escuro, o cristal volta ao colar de fora e o céu se apaga. O jogador fica onde está.
+- **Ninguém fica preso.** Os riscos não dizem se estão certos.
+
+### 14.5 O custo de testar à força (T pensar estimado ~9 min)
+- **p1 = 1 em 4.608** (caminhos de cinco trocas ao acaso), ~96 h. Quem já anda só entre as quatro fixas e chuta: 1 em 41, ~51 min (6 vezes o pensar).
+- **O elo mais fraco:** quem entendeu tudo e não olhou a moldura: 4 palavras, ~3 min.
+
+### 14.6 Palavras
+O respiro não exige nenhuma. A C10 pede **TEMPO** (cap. 1, duas vezes por efeito). Nenhuma palavra talhada na sala.
+
+### 14.7 O que se vê de onde
+- **Do patamar:** o céu inteiro, à direita e embaixo, e a gruta à esquerda, com o feixe do furo.
+- **Do pé dos degraus:** a que vaga, bem perto do caminho; atrás dela, a moldura, em pé para quem olha para o norte.
+- **Do caminho para a saída:** a parede lavrada do sul, com o nicho e a argola.
+
+### 14.8 O orçamento (planta §7 e §8)
+- **O 5º furo (A)**, em (5; -38,5) no mundo, (-1,9; -7,5) na sala, raio 0,38 m, conferido contra `planta_cap4.py`; a mancha fica a 2,1 m do colar mais perto.
+- **A gema 1**, `c10` (`story/gems.ts`). **A constelação do capítulo.** **O respiro 3.**
+- **A folha p40**, no caminho, em (1,2; -5,6): aparece sozinha quando o narrador a puser em `story/herpages.ts`.
+- **Escrivão:** nada (força 0). **O cristal não acende nada** (B12): só risca. A gema fica num nicho lavrado, sem cristal perto.
+- **Nenhum pensamento nesta sala** ligando cristal a estrela, a céu ou ao chão: seria dica.
+
+### 14.9 A ficha da régua
+**Tipo:** segredo de respiro (constelação; Troca + língua) · **I 2** (não é onde ela fica, é por onde ela passa) · **O 2** · **M 1** · **Inf 1** · **F 3** (1 em
+4.608) · **nota 9** · T pensar ~9 min.
+
+### 14.10 Para os outros
+- **Cenógrafo:** a gruta é sua (hoje são paredes retas com cachos); a que vaga é o maior cristal da sala e o único num colar fora da moldura; as fixas são
+  miúdas e estão chumbadas; a moldura tem de ficar aberta para o sul e os colares, rasos e limpos (nenhum entulho, nenhum cristal solto dentro do
+  céu). A gema não divide a parede com cristal nenhum. A mancha do furo está saindo quente no chão, e devia ser fria.
+- **Narrador:** a p40; o nome na tela (provisório: «Jardim de Inverno»), a legenda (provisória: «Faz menos frio aqui.») e os autos.
+- **Sonoplasta:** o risco que corre no chão ainda não tem som; o céu que se apaga usa `burnout`, emprestado.
+
+### 14.11 O bloco SALA
+<!-- SALA:c4verde -->
+```json
+{
+  "sala": "Verde",
+  "planta": {"nivel": -97, "largura": 7, "comprimento": 15, "teto": 8},
+  "caixa": {"X0": -3.5, "X1": 3.5, "Z0": -15, "Z1": 0},
+  "mundo": {"origem": [6.9, -31.0], "nota": "x do mundo = 6,9 + x; y do mundo = -31 + z (planta_cap4.py: a sala 14 em x 3,4 a 10,4, y -46 a -31)", "entrada": {"parede": "E", "z": -11.0, "de": "a s13 (o vestíbulo do oeste); entra-se a -96, 1 m acima do chão: o patamar"}, "saida": {"parede": "E", "z": -2.0, "para": "a s15, no chão (-97); respiro: a porta fica aberta"}},
+  "fisica4": {"speed": 10, "up": 0.1, "g": 14, "e": 0.35, "fr": 3},
+  "mao": 1.34,
+  "furo": {"mundo": [5.0, -38.5], "p": [-1.9, -7.5], "r": 0.38, "mancha": 1.3, "letra": "A"},
+  "patamar": {"rect": [1.9, -12.1, 3.5, -9.9], "y": 1.0, "nota": "os degraus descem para o sul (z -9,9 a -8,1), rente à parede leste; o peitoril do oeste olha para o céu do chão"},
+  "folha": {"id": "p40", "p": [1.2, -5.6], "o_que_e": "a folha p40, no caminho (o texto é do narrador)"},
+  "ceu": {
+    "centro": [-1.55, -13.05],
+    "passo": 1.15,
+    "nota": "nove colares no chão, em grade 3×3, o alto do glifo para o norte: 0 1 2 no norte, 6 7 8 no sul; em volta, talhada no chão, a moldura dos conceitos, aberta para o sul (para quem chega)",
+    "casas": ["E0", "E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8"],
+    "moldura": "N",
+    "fixas": [0, 2, 6, 8],
+    "vaga": "o cristal grande, o maior da sala, num colar igual aos outros mas fora da moldura",
+    "fora": {"id": "FORA", "p": [0.85, -7.6]},
+    "palavra": "tempo"
+  },
+  "nicho": {"p": [-1.8, 1.25, 0.0], "gema": "c10", "o_que_e": "o nicho lavrado da parede sul, com a argola: longe dos cristais e do céu (11 m)"},
+  "julgamento": "«Tentar abrir» o nicho (a argola): os riscos do céu são, exatamente, as linhas da palavra que cabe na moldura e nas quatro estrelas fixas; aceita: o nicho abre; senão, ctx.recusa() (o cristal volta ao colar de fora, o céu se apaga)",
+  "custo": {"toque": 4, "andar": 3, "tentar": 14, "recusa": 6, "pensar": 9}
+}
+```
+
+---
+
+## 15. s15 · «Embaixo do Rio» · os ecos como peça: a fila que passa a frase adiante (Troca) · `tools/verify_c4_embaixodorio.mjs`
+
+> **22/12, NO JOGO (graybox jogável, só com `?cap4=1`):** `rooms/c4embaixodorio.ts`, a regra em `scene/filaEcos.js` (a mesma do verificador). Jogada no
+> navegador: a troca com o dado, a recusa e a solução. Não repete a s6 (lá a frase muda de dono e os ecos fazem coisas) nem a s11 (a conversa pelo giz):
+> aqui **a frase atravessa os ecos, e cada um a estraga do seu jeito**.
+
+### 15.1 A ideia
+Uma galeria baixa por baixo do rio. Sete ecos sentados em bancos, um atrás do outro. Na ponta norte, uma pedra: «**ALGUÉM DIZER EU VER VOCÊ CONFIRMADO**». Cada
+eco repete na laje dele, em pontos de luz, o que ouviu do de antes, com **uma mania**: em vez de uma palavra, diz outra. É um boato andando. Na verga da
+porta: «**ANTES IGUAL DEPOIS CONFIRMADO**»: a frase tem de sair como entrou. A Troca leva o banco com quem está sentado nele. O que a sala pede, sem dizer:
+1. **A frase não é de ninguém: é da fila.** Mudar um muda o que todos os de depois dizem.
+2. **Duas palavras que viram a mesma nunca mais se separam.** Das 5.040 ordens, só em 20 isso não acontece.
+3. **Para trocar duas palavras de lugar é preciso uma terceira.** ELE não está na pedra: alguém o traz, alguém o leva.
+4. **Quem não ouve a palavra dele repete a frase inteira.** Dois ecos trazem ELE e um só o leva: o lugar de um deles é onde ele não tem o que mudar.
+
+### 15.2 O lugar e as casas
+Coordenadas da sala (a origem no meio da parede sul; no mundo, x = 17,7 + x e y = -10 + z). Entra-se pelo **norte** (x -0,2), num patamar 1 m acima, com degraus
+para o sul; sai-se pelo **sul** (x -0,2). A fila fica na parede **leste**, do norte (a pedra) para o sul (a porta): L1 a L7, um banco a cada 1,75 m.
+Para quem a lê, a frase e a fila correm para o mesmo lado.
+
+| eco | em vez de | diz | no começo |
+|---|---|---|---|
+| A | EU | ELE | L6 |
+| B | ALGUÉM | EU | L1 |
+| C | VOCÊ | ALGUÉM | L7 |
+| D | VOCÊ | ELE | L5 |
+| E | ALGUÉM | VOCÊ | L3 |
+| F | EU | ALGUÉM | L4 |
+| G | ELE | EU | L2 |
+
+As letras são só deste documento: no banco de cada um há um **nome em pontos**, diferente em todos, para se saber quem é quem depois de uma troca. Os sete
+bancos (colar quadrado) trocam entre si; não há banco vazio. As frases talhadas têm CONFIRMADO: quicam. As lajes não são casas.
+
+### 15.3 A solução, em passos (pronta para o `PUZZLES.md`)
+1. Compare cada laje com a de antes: a palavra que mudou é a mania daquele eco. No começo, quatro dos sete repetem a frase inteira: troque-os de lugar até
+   ouvirem a palavra deles.
+2. Ponha a fila nesta ordem, da pedra para a porta: **EU vira ELE · ALGUÉM vira EU · VOCÊ vira ALGUÉM · VOCÊ vira ELE** (não acha VOCÊ: repete) **· ALGUÉM vira
+   VOCÊ · EU vira ALGUÉM · ELE vira EU**.
+3. A última laje diz «ALGUÉM DIZER EU VER VOCÊ». **Tente abrir.**
+(6 trocas no mínimo, 12 toques.)
+
+### 15.4 Por que é dedução, e o erro
+- **Resposta única** (o verificador prova): 1 ordem em 5.040. Na resposta, um só eco não muda nada.
+- **As armadilhas:** a frase «quase certa» (as três palavras certas, trocadas entre si); pôr cedo os dois que trazem ELE; deixar duas palavras se juntarem.
+- **O que se vê é o estado da fila, sempre à vista.** Nada diz se está certo: compara-se com a pedra, a 13 m dali.
+- **A recusa:** «Tentar abrir» com outra frase no fim: o escuro, os sete de volta aos lugares, o jogador no patamar.
+- **Ninguém fica preso.**
+
+### 15.5 O custo de testar à força (T pensar estimado ~18 min)
+- **p1 = 1 em 5.040**; uma ordem nova a cada troca, ~8 h (28 vezes o pensar). Quem vai pelo «cada vez mais parecido»: ~4 h (14 vezes).
+
+### 15.6 Palavras
+**Exige** ANTES, IGUAL e DEPOIS (cap. 1), na verga. ALGUÉM, VOCÊ, EU e ELE só se comparam pela forma (o ponto em cima, no meio, embaixo, à direita): o que dizem não
+importa para resolver. **Nenhuma nova.**
+
+### 15.7 O que se vê de onde
+- **Do patamar:** a fila inteira em perspectiva, à esquerda, e a porta com a lei no fim.
+- **Do meio da galeria** (a 4 m da parede): três ou quatro lajes de uma vez, com os ecos embaixo.
+- **Da porta:** a última laje, à esquerda.
+- De tempos em tempos a frase passa sozinha: cada eco se inclina para o seguinte, do norte para o sul (é assim que se vê para que lado a fila corre).
+
+### 15.8 O orçamento
+Ecos como peça: cumprido. Sem gema, furo, folha nem Escrivão (força 0). A frase é a do boato andando (o jogador sabe que VOCÊ é ele); não fala da Casa nem do
+crime.
+
+### 15.9 A ficha da régua
+**Tipo:** os ecos como peça (+ Troca) · **I 3** · **O 2** · **M 2** · **Inf 2** (quatro manias começam escondidas) · **F 3** · **nota 12 → faixa 3** · T pensar ~18 min.
+
+### 15.10 Para os outros
+- **Cenógrafo:** as lajes têm de ficar no mesmo prumo e altura (compara-se uma com a outra); a pedra do começo talhada, as falas em pontos de luz; o nome no
+  banco se lê de pé. A água que pinga fica do outro lado da galeria.
+- **Narrador:** a frase da pedra e a verga são propostas (mudá-las é possível, mas ALGUÉM, EU e VOCÊ têm de estar na frase, uma vez cada, e ELE não). O nome e a
+  legenda são os dele (textos.md §16.2). **OUVIR nos autos encosta no puzzle** (os ecos repetem o que ouvem): não liguei.
+- **Sonoplasta:** a frase passando usa `ecoFala`, um toque por eco.
+
+### 15.11 O bloco SALA
+<!-- SALA:c4embaixodorio -->
+```json
+{
+  "sala": "Embaixo do Rio",
+  "planta": {"nivel": -98, "largura": 7.4, "comprimento": 16, "teto": 5.5},
+  "caixa": {"X0": -3.7, "X1": 3.7, "Z0": -16, "Z1": 0},
+  "mundo": {"origem": [17.7, -10.0], "nota": "x do mundo = 17,7 + x; y do mundo = -10 + z (planta_cap4.py: a sala 15 em x 14 a 21,4, y -26 a -10)", "entrada": {"parede": "N", "x": -0.2, "de": "a s14; entra-se a -97, 1 m acima do chão: o patamar"}, "saida": {"parede": "S", "x": -0.2, "para": "a s16, no chão (-98): a porta que julga"}},
+  "fisica4": {"speed": 10, "up": 0.1, "g": 14, "e": 0.35, "fr": 3},
+  "mao": 1.34,
+  "patamar": {"rect": [-2.2, -16.0, 1.8, -14.3], "y": 1.0, "degraus": {"z1": -12.8, "n": 6}, "nota": "os degraus descem para o sul"},
+  "frase": ["alguem", "dizer", "eu", "ver", "voce"],
+  "pedra": {"p": [3.7, 2.15, -14.65], "o_que_e": "a pedra do começo, na parede leste: a frase talhada, com o CONFIRMADO (quica)"},
+  "lugares": [
+    {"id": "L1", "p": [3.0, -12.4]},
+    {"id": "L2", "p": [3.0, -10.65]},
+    {"id": "L3", "p": [3.0, -8.9]},
+    {"id": "L4", "p": [3.0, -7.15]},
+    {"id": "L5", "p": [3.0, -5.4]},
+    {"id": "L6", "p": [3.0, -3.65]},
+    {"id": "L7", "p": [3.0, -1.9]}
+  ],
+  "laje": {"y": 2.15, "largura": 1.62, "altura": 0.46, "passo": 0.31, "o_que_e": "a laje lisa em cima de cada lugar, onde o eco diz a frase em pontos de luz"},
+  "ecos": [
+    {"id": "A", "mania": ["eu", "ele"], "nome": [0, 1, 3, 7]},
+    {"id": "B", "mania": ["alguem", "eu"], "nome": [2, 4, 5, 6]},
+    {"id": "C", "mania": ["voce", "alguem"], "nome": [1, 5, 6, 8]},
+    {"id": "D", "mania": ["voce", "ele"], "nome": [0, 2, 7]},
+    {"id": "E", "mania": ["alguem", "voce"], "nome": [3, 4, 8]},
+    {"id": "F", "mania": ["eu", "alguem"], "nome": [0, 5, 7, 8]},
+    {"id": "G", "mania": ["ele", "eu"], "nome": [1, 2, 3, 6]}
+  ],
+  "inicio": {"L1": "B", "L2": "G", "L3": "E", "L4": "F", "L5": "D", "L6": "A", "L7": "C"},
+  "verga": {"frase": ["antes", "igual", "depois", "conf"], "y": 3.55},
+  "julgamento": "«Tentar abrir» a porta da parede sul (olhando para ela, a da argola): o que o último eco diz é, palavra por palavra, o que a pedra do começo diz; aceita: a porta sobe e fica; senão, ctx.recusa({ entrada: true }) e os ecos voltam aos lugares",
+  "custo": {"toque": 4, "andar": 4, "tentar": 6, "recusa": 6, "pensar": 18}
+}
+```
+
+---
+
+## 16. s16 · «Céu Pequeno» · máquina com todas as faces: as rodas dentadas · `tools/verify_c4_ceupequeno.mjs`
+
+> **22/12, NO JOGO (graybox jogável, só com `?cap4=1`):** `rooms/c4ceupequeno.ts`, a regra em `scene/rodas.js` (a mesma do verificador). Jogada no navegador: a
+> corda queimada com o prato vazio (a recusa) e a solução inteira com o dado (Fogo, Peso, Eco); a porta aberta e a pé até o corredor.
+
+### 16.1 A ideia
+A última galeria. Na parede leste, um quadro de eixos de ferro com rodas dentadas do mesmo tamanho. Quatro são presas: a do **prato** (um prato de peso pendurado
+num cabo), a da **porta** (o cabo que a ergue), a da **tranca** (o cabo que tira a barra dela) e a do **grampo** (presa por uma garra). Onze são soltas: oito de
+pedra e três de madeira. Uma **corda** segura o prato no alto. A sala pede quatro coisas que nada diz:
+1. **Três em roda travam.** Rodas vizinhas viram ao contrário uma da outra; numa volta de três não há como. Ligar por mais lados não ajuda.
+2. **O sentido importa.** A tranca só corre para um lado (a seta talhada na roda dela), e a roda que já está entre a do prato e a dela a vira para o outro.
+3. **Sobram rodas, e não há onde guardá-las.** Todo eixo vago encosta em alguma coisa que não pode ser encostada. O Fogo aqui não acende: **gasta peças**.
+4. **O prato pesa sem o dado.** Quem solta o prato é o Fogo, na corda; o peso, então, tem de ser o do eco.
+
+### 16.2 O lugar e as casas
+Coordenadas da sala (a origem no meio da parede sul; no mundo, x = 7,9 + x e y = 2 + z). Entra-se pelo **leste** (z -5), num patamar 2 m acima; os degraus descem
+para o oeste. A **saída** (sul, x 0,1) fica logo ali, com a barra atravessada: a galeria corre para o norte e volta. O **quadro** vai de z -17,8 a -9,8 e de 0,3 a
+5,2 m de altura; o **prato**, em (2,9; -21,4), mais ao norte, a corda ao lado dele.
+
+As fileiras vão de 0 (em cima) a 4; as colunas, da esquerda (o norte) para a direita; as fileiras ímpares, meio passo para a direita.
+
+```
+fileira 0:  [G]  01   .   .   .   .   .
+fileira 1:    10   11   12   13   .   .   .
+fileira 2:   .  [P]  22  [T]   .   .  [S]
+fileira 3:    30   .    .    .   34   35   .
+fileira 4:   40   41   42   43   44   .   .
+```
+G = o grampo (00) · P = o prato (21) · T = a tranca (23) · S = a porta (26). No começo há roda em 01, 10, 11, 13, 30, 40, 42, 44 (pedra) e em 22, 34, 41 (madeira);
+vagos: 12, 35, 43. Todas têm o mesmo colar redondo e trocam entre si e com os eixos vagos. O dado de Fogo queima a de madeira que tocar: o eixo fica vago.
+
+### 16.3 A solução, em passos (pronta para o `PUZZLES.md`)
+1. **Fogo:** queime a roda de madeira **entre a do prato e a da tranca** (22) e mais **uma** das outras duas (34 ou 41). A terceira fica.
+2. **EM VEZ DE:** deixe rodas só nestes nove eixos: **11 e 12** (a ponte por cima, do prato à tranca) e **30, 41, 42, 43, 44, 34, 35** (a volta por baixo, do prato
+   à porta). Do começo: 01 para 12; 13 para 35; 40 para 43; 10 para o eixo que o fogo abriu embaixo.
+3. **Peso** no prato; vire para **DE NOVO** e recolha: o eco fica pesando.
+4. **Fogo** na **corda**: o prato desce, a barra corre, a porta sobe e fica.
+
+### 16.4 Por que é dedução, e o erro
+- **Resposta única** (o verificador prova): das 6.370 maneiras de as rodas ficarem nos eixos (com zero a três queimadas), uma serve. Tirar uma roda dela, ou pôr
+  uma a mais em qualquer eixo, estraga.
+- **As armadilhas:** o caminho mais curto até a tranca; queimar as três de madeira (faltam rodas); guardar a que sobra num canto; ligar tudo; queimar a corda
+  com o prato vazio.
+- **O julgamento é queimar a corda.** Se algo está errado, a máquina geme e treme inteira, sem mostrar onde; o escuro; as rodas (também as queimadas) e a corda
+  voltam, o eco se desfaz, o jogador no patamar.
+- **Nenhum oráculo:** nada vira antes da corda. O que se vê é que, numa volta de três, os dentes não casam.
+- **Ninguém fica preso:** a corda sempre pode ser queimada, e recomeça a sala.
+
+### 16.5 O custo de testar à força (T pensar estimado ~20 min)
+- **p1 = 1 em 6.370**; montar uma por uma, ~76 h (228 vezes o pensar).
+- **O elo mais fraco:** quem ligou as três sem travar e não olhou as setas: 5 arrumações, ~4 min.
+
+### 16.6 Palavras
+**Nenhuma.** O sentido das rodas é uma seta talhada.
+
+### 16.7 O que se vê de onde
+- **Da entrada:** a galeria inteira, a luz do furo no fundo, a porta barrada logo embaixo.
+- **Do lado oeste da galeria** (a 8 m): o quadro inteiro, os cabos que sobem e vão à porta.
+- **Do norte:** o prato, a corda e a mancha do furo.
+
+### 16.8 O orçamento (planta §7 e §8)
+- **O 6º furo da face 6 (D), o último**, em (5; -17,5) no mundo, (-2,9; -19,5) na sala, conferido contra `planta_cap4.py`. **O menor dos seis**: raio 0,33 m (s13 0,42;
+  s14 0,38). A mancha fica a 5,6 m do prato e do quadro.
+- **O pensamento «O céu, cada vez menor.»** (`C4_CEU`, `story/c4fim.ts`): ligado; uma vez, sem travar, para quem chega a menos de 6 m do furo e olha para a luz dele.
+- Sem gema, folha, eco morador nem Escrivão (força 0).
+
+### 16.9 A ficha da régua
+**Tipo:** máquina com todas as faces · **I 3** · **O 2** · **M 3** · **Inf 1** · **F 3** · **nota 12 → faixa 3** · T pensar ~20 min.
+
+### 16.10 Para os outros
+- **Cenógrafo:** as rodas de madeira não podem se confundir com as de pedra; as três **setas** e a **garra** se leem do outro lado da galeria; os cabos dizem
+  qual roda puxa o quê; os eixos vagos têm de se ver no fundo escuro. As rodas estão no tamanho e no passo da regra (0,5 m de raio, 1 m entre eixos).
+- **Narrador:** o nome é o dele («Banho de Sol»); usei a **legenda reserva** («Comprida, e sem janela.»), porque o Eco é peça aqui. ÚLTIMO nos autos não encosta.
+- **Sonoplasta:** a máquina andando usa `door`, a trava `bridgeBreak`, o prato preso `latchShut`, emprestados.
+
+### 16.11 O bloco SALA
+<!-- SALA:c4ceupequeno -->
+```json
+{
+  "sala": "Céu Pequeno",
+  "planta": {"nivel": -100, "largura": 9, "comprimento": 28, "teto": 9},
+  "caixa": {"X0": -4.5, "X1": 4.5, "Z0": -28, "Z1": 0},
+  "mundo": {"origem": [7.9, 2.0], "nota": "x do mundo = 7,9 + x; y do mundo = 2 + z (planta_cap4.py: a sala 16 em x 3,4 a 12,4, y -26 a 2)", "entrada": {"parede": "E", "z": -5.0, "de": "a s15; entra-se a -98, 2 m acima do chão: o patamar"}, "saida": {"parede": "S", "x": 0.1, "para": "a s17, no chão (-100): a porta que a máquina ergue"}},
+  "fisica4": {"speed": 10, "up": 0.1, "g": 14, "e": 0.35, "fr": 3},
+  "mao": 1.34,
+  "furo": {"mundo": [5.0, -17.5], "p": [-2.9, -19.5], "r": 0.33, "mancha": 1.1, "letra": "D"},
+  "pensamento": {"p": [-2.9, -19.5], "r": 2.0, "o_que_e": "o lugar do pensamento «O céu, cada vez menor.» (story/c4fim.ts, C4_CEU): uma vez, sem travar, para quem chega perto e olha a luz do furo"},
+  "patamar": {"rect": [2.4, -6.4, 4.5, -3.6], "y": 2.0, "degraus": {"x0": -0.8, "n": 10}, "nota": "os degraus descem para o oeste"},
+  "quadro": {"x": 4.5, "z0": -17.0, "y0": 4.45, "passo": 1.0, "nota": "na parede leste; fileiras de cima (0) para baixo (4), colunas do norte (0) para o sul (7); as ímpares, meio passo para o sul"},
+  "roda": {"r": 0.5, "dentes": 12, "esp": 0.22},
+  "eixos": [
+    {"id": "21", "f": 2, "c": 1, "fixa": "prato"},
+    {"id": "26", "f": 2, "c": 6, "fixa": "porta"},
+    {"id": "23", "f": 2, "c": 3, "fixa": "tranca"},
+    {"id": "00", "f": 0, "c": 0, "fixa": "grampo"},
+    {"id": "01", "f": 0, "c": 1},
+    {"id": "10", "f": 1, "c": 0},
+    {"id": "11", "f": 1, "c": 1},
+    {"id": "12", "f": 1, "c": 2},
+    {"id": "13", "f": 1, "c": 3},
+    {"id": "22", "f": 2, "c": 2},
+    {"id": "30", "f": 3, "c": 0},
+    {"id": "34", "f": 3, "c": 4},
+    {"id": "35", "f": 3, "c": 5},
+    {"id": "40", "f": 4, "c": 0},
+    {"id": "41", "f": 4, "c": 1},
+    {"id": "42", "f": 4, "c": 2},
+    {"id": "43", "f": 4, "c": 3},
+    {"id": "44", "f": 4, "c": 4}
+  ],
+  "sentido": {"porta": 1, "tranca": -1, "nota": "1 = como a roda do prato; -1 = ao contrário. Cada uma das três tem o sentido talhado no miolo (a seta)"},
+  "inicio": {"01": "P1", "10": "P2", "11": "P3", "13": "P4", "22": "M1", "30": "P5", "34": "M2", "40": "P6", "41": "M3", "42": "P7", "44": "P8"},
+  "prato": {"p": [2.9, 1.0, -21.4], "larg": 1.1, "desce": 0.8, "o_que_e": "o prato de peso, pendurado num cabo que sobe à polia e vai à roda dele"},
+  "corda": {"a": [4.4, 3.3, -21.4], "b": [3.4, 1.05, -21.4], "alvo": [3.85, 2.05, -21.4], "o_que_e": "a corda que amarra o prato à parede: queimada, ele fica solto"},
+  "julgamento": "queimar a corda do prato (o dado de Fogo): sem peso nele, o prato vazio sobe de um tranco (a porta pesa mais): recusa. Com peso (o eco do Peso): se a máquina anda (a porta e a tranca puxadas para o lado delas, nada travando), a barra corre, a porta sobe e o prato fica preso embaixo; senão ela geme e trava, sem mostrar onde: ctx.recusa({ entrada: true }). Voltam as rodas (também as queimadas) e a corda",
+  "custo": {"toque": 4, "andar": 3, "fogo": 5, "peso": 8, "corda": 6, "recusa": 6, "volta": 12, "pensar": 20}
+}
+```
+
+---
+
+## 17. s17 · «Quatro Linhas» · a porta-puzzle do fim do capítulo: a porta que conta o que diz; o altar do Deslizar · `tools/verify_c4_quatrolinhas.mjs`
+
+> **22/12, NO JOGO (graybox jogável, só com `?cap4=1`):** `rooms/c4quatrolinhas.ts`, a regra em `scene/portaConta.js` (a mesma do verificador). Jogada no navegador:
+> a recusa, a solução, a escada, o altar e a volta a pé até a rua da s10. É a «frase de várias mecânicas» do Pedro (`docs/IDEIAS_PUZZLES.md`, 18/12): uma frase
+> que se mexe com a Troca, com blocos que giram e com o giz, julgada de uma vez.
+
+### 17.1 A ideia
+Uma laje de pedra tapa a escada. Nela, quatro linhas, todas começando igual: «**PORTA DIZER** _ _». Em cima, a verga: «**PORTA DIZER VERDADE CONFIRMADO**». Nas
+ombreiras, no escuro, duas marcas de pedreiro. A sala pede três coisas que nada diz:
+1. **A porta não fala da sala: fala do que ela diz.** «PORTA DIZER TRÊS PEDRA» é verdade se a palavra PEDRA está escrita três vezes na porta.
+2. **Contar muda a conta.** As próprias linhas são coisas que a porta diz: escrever um TRÊS para contar os QUATROS põe mais um TRÊS na porta. As quatro só
+   fecham juntas.
+3. **O que está no escuro também é dito, mas só à luz.** As marcas das ombreiras entram na conta quando o braseiro daquele lado as acende (a lei do cap. 1). Sem as
+   duas, nenhuma porta diz quatro verdades.
+
+### 17.2 O lugar e as casas
+Coordenadas da sala (a origem no meio da parede sul; no mundo, x = 11,7 + x e y = 28 + z). **O y 0 da sala é o alto da escada** (-92); o salão fica a -8. Entra-se
+pelo **norte** (x -3,7), embaixo. O muro com a porta fica em z -13; atrás dele, a escada de 24 degraus sobe para o sul. No alto, o **altar** (parede oeste, z -5)
+e a **saída** (parede leste, z -11), que dá na rua do canal da s10 por 10 m de corredor.
+
+| linha | o número | a palavra |
+|---|---|---|
+| 1ª | **T1**, talhado (QUATRO no começo) | **B1**, bloco que gira: BRASEIRO, DIZER, PORTA, CINCO, PEDRA, DOIS |
+| 2ª | **G1**, casa lisa (o giz) | **T2**, talhado (CINCO) |
+| 3ª | **T3**, talhado (TRÊS) | **G2**, casa lisa (o giz) |
+| 4ª | **B2**, bloco que gira: DOIS, CINCO, VERDADE, UM, PEDRA, QUATRO (começa em QUATRO) | **T4**, talhado (QUATRO) |
+
+- **Os talhados** trocam entre si (a mesma família). **Os blocos** giram com um toque na **lousa-painel** («Tocar a porta»); os números também se tocam dali.
+  **As lisas** são a casa de pontos da s10 e da s11.
+- **As ombreiras:** «PORTA PEDRA QUATRO CONFIRMADO» (leste) e «PORTA PEDRA TRÊS CONFIRMADO» (oeste). A verga e elas têm CONFIRMADO: quicam.
+- **Os braseiros**, um de cada lado: casas de fogo; o dado de Fogo os acende.
+- As linhas não têm marca nenhuma. Só dizem.
+
+### 17.3 A solução, em passos (pronta para o `PUZZLES.md`)
+1. **Fogo** nos dois braseiros: aparecem as marcas das ombreiras.
+2. **1ª linha: TRÊS PEDRA** (as duas marcas e ela mesma). **2ª: TRÊS QUATRO. 3ª: QUATRO TRÊS. 4ª: UM CINCO.**
+   - **EM VEZ DE:** o talhado da 1ª linha e o da 3ª trocam; o da 2ª e o da 4ª trocam.
+   - **Os blocos:** gire o da 1ª até PEDRA e o da 4ª até UM.
+   - **O giz:** TRÊS (três pontos na diagonal) na lisa da 2ª e na lisa da 3ª.
+3. **Tente abrir** (a argola, à esquerda das linhas). A laje desce.
+4. Suba. A pedra do **altar** racha; empurre-a, leia, **ponha o dado**: ele volta com a face **ENTÃO**. A porta do outro lado do alto abre: a rua da cidade.
+(A conta: TRÊS está escrito 4 vezes, QUATRO 3, PEDRA 3, CINCO 1.)
+
+### 17.4 Por que é dedução, e o erro
+- **Resposta única** (o verificador prova): das 43.200 portas possíveis, uma diz quatro verdades, com os dois braseiros acesos. Sem julgar qualquer uma das linhas,
+  sobram de 11 a 37.
+- **As armadilhas:** contar as coisas da sala; contar sem as próprias linhas; só as linhas, sem a verga e as marcas; «CINCO DIZER» (há cinco, e ao escrevê-lo a linha
+  diz o sexto); resolver a conta no escuro.
+- **A recusa:** «Tentar abrir» com qualquer mentira: o escuro, os números e os blocos de volta, o giz apagado, os braseiros apagados, o jogador na entrada. A Casa
+  não diz quantas linhas eram verdade.
+- **Ninguém fica preso.**
+
+### 17.5 O custo de testar à força (T pensar estimado ~30 min)
+- **p1 = 1 em 43.200**; com os braseiros já acesos, uma por uma, ~94 h (188 vezes o pensar; o fim de capítulo pede 8 e mais de 3 h).
+- Quem entendeu a regra e chuta metade, contando o resto: 360 portas, ~3 h.
+
+### 17.6 Palavras
+**Exige** PORTA, DIZER, VERDADE, PEDRA e os números de UM a CINCO (caps. 1 e 2). BRASEIRO é isca. **Nenhuma nova.** As da linha 4 (EM VEZ DE, ALGUÉM, VOCÊ, BOATO) já se leem; o
+glifo do altar, SEGUIR, estava avistado desde o cap. 1.
+
+### 17.7 O que se vê de onde
+- **Da entrada:** a porta de frente, as quatro linhas e a verga à luz; os dois braseiros apagados dos lados.
+- **Da porta:** tudo ao alcance da mão, de 1,1 a 3 m do chão.
+- **Do alto:** o salão lá embaixo, por cima do muro; o altar de um lado do vão da escada, a saída do outro.
+
+### 17.8 O altar, a virada e a volta (planta §7; roteiro C4.8)
+- **O ritual é o de sempre** (`c2altareco.ts`), com uma opção nova, `antes`: as linhas 1, 2 e 3 (de `story/chapters.ts`), a giz, em cima da 4ª, `trocar alguem voce
+  boato`. A **virada** (`C4_VIRADA`) vem depois de lida a linha 4. O altar só racha quando o jogador chega ao alto.
+- **O marco `deslizar`** (`story/progress.ts`) libera a face 5 (`FACES[4]`), com o glifo SEGUIR (`story/faceglyph.ts`). O caderno diz «Agora são cinco.»
+  (`book3d.ts`). **A face 5 ainda não faz nada:** arremessada, é um dado comum, até o motor do Deslizar (cap. 5).
+- **A volta:** a porta do alto abre depois que o dado diz PORTA; o corredor (`links`, `altar-rua`) dá na parede oeste da rua do canal. Na s10, a laje dessa porta fica
+  fechada até o marco, e depois aberta para sempre.
+- **Não feito:** o cartão «QUATRO · O Nome». Os cartões de fecho saem hoje das passagens entre capítulos (`engine/passage.ts`), e aqui o jogador segue para a cidade.
+
+### 17.9 A ficha da régua
+**Tipo:** porta-puzzle, fim de capítulo (língua + giz + Troca + Fogo) · **I 3** · **O 3** · **M 3** (um laço) · **Inf 2** · **F 3** · **nota 14 → faixa 4** · T pensar ~30 min.
+
+### 17.10 Para os outros
+- **Cenógrafo:** a laje é uma peça só e desce inteira; os três jeitos de escrever (talhado, bloco, giz) têm de se distinguir de longe; as marcas das ombreiras somem
+  no escuro (não podem ser denunciadas por moldura); nada mais de escrito na porta nem em volta dela: **cada palavra a mais muda a conta**.
+- **Narrador:** o nome. **«Letras Miúdas» encosta no puzzle** (as palavras das ombreiras são as letras miúdas); pus, provisório, «Último Andar». A legenda é a dele. ALTAR
+  nos autos não encosta. As frases da porta não podem mudar.
+- **Sonoplasta:** o bloco que gira usa `latchShut` baixinho.
+
+### 17.11 O bloco SALA
+<!-- SALA:c4quatrolinhas -->
+```json
+{
+  "sala": "Quatro Linhas",
+  "planta": {"nivel": -100, "largura": 16.6, "comprimento": 22, "teto": 14},
+  "caixa": {"X0": -8.3, "X1": 8.3, "Z0": -22, "Z1": 0},
+  "mundo": {"origem": [11.7, 28.0], "alto": -92, "nota": "x do mundo = 11,7 + x; y do mundo = 28 + z (planta_cap4.py: a sala 17 em x 3,4 a 20, y 6 a 28); o y 0 da sala é o alto da escada (-92)", "entrada": {"parede": "N", "x": -3.7, "de": "a s16, no salão de baixo (-100)"}, "saida": {"parede": "E", "z": -11.0, "para": "a rua do canal da s10 (z -33 dela), no alto (-92)"}},
+  "chao": -8,
+  "fisica4": {"speed": 10, "up": 0.1, "g": 14, "e": 0.35, "fr": 3},
+  "mao": 1.34,
+  "muro": {"z0": -13.0, "z1": -12.4, "o_que_e": "o muro que separa o salão da escada; o vão dele é a porta"},
+  "porta": {"x0": -2.2, "x1": 2.2, "h": 3.6, "argola": [1.86, 1.2]},
+  "escada": {"x0": -2.2, "x1": 2.2, "z0": -12.4, "z1": -2.6, "n": 24},
+  "altar": {"z": -5.0, "w": 1.6, "d": 0.95, "h": 0.95},
+  "pontos": {"n1": [4], "n2": [0, 8], "n3": [0, 4, 8], "n4": [0, 2, 6, 8], "n5": [0, 2, 4, 6, 8]},
+  "verga": ["porta", "dizer", "verdade", "conf"],
+  "comeco": ["porta", "dizer"],
+  "linhas": [
+    {"y": 2.95, "n": {"tipo": "troca", "id": "T1"}, "x": {"tipo": "gira", "id": "B1"}},
+    {"y": 2.33, "n": {"tipo": "giz", "id": "G1"}, "x": {"tipo": "troca", "id": "T2"}},
+    {"y": 1.71, "n": {"tipo": "troca", "id": "T3"}, "x": {"tipo": "giz", "id": "G2"}},
+    {"y": 1.09, "n": {"tipo": "gira", "id": "B2"}, "x": {"tipo": "troca", "id": "T4"}}
+  ],
+  "colunas": {"x": 0.35, "passo": 0.62, "nota": "quem lê olha para o sul: a 1ª palavra é a do leste"},
+  "blocos": {
+    "B1": ["brasa", "dizer", "porta", "n5", "pedra", "n2"],
+    "B2": ["n2", "n5", "verdade", "n1", "pedra", "n4"]
+  },
+  "ombreiras": [
+    {"lado": "E", "x": 3.5, "y": 1.95, "frase": ["porta", "pedra", "n4", "conf"], "braseiro": [4.6, -14.3]},
+    {"lado": "W", "x": -3.5, "y": 1.95, "frase": ["porta", "pedra", "n3", "conf"], "braseiro": [-4.6, -14.3]}
+  ],
+  "inicio": {"t": {"T1": "n4", "T2": "n5", "T3": "n3", "T4": "n4"}, "gira": {"B1": 0, "B2": 5}, "luz": [false, false]},
+  "julgamento": "«Tentar abrir» a porta (a argola): as quatro linhas são verdade ao mesmo tempo sobre tudo o que a porta diz e se lê; aceita: a laje desce no chão e fica; senão, ctx.recusa({ entrada: true }): os números, os blocos, o giz e os braseiros voltam ao começo",
+  "custo": {"toque": 3, "giro": 1.2, "giz": 6, "fogo": 6, "tentar": 5, "recusa": 6, "volta": 6, "pensar": 30}
 }
 ```
 

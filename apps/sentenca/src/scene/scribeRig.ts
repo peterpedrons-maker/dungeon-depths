@@ -40,6 +40,25 @@ vec3 bodyPush(vec3 p) {
   if (l2 < uBody.x && l2 > 1e-5) p = c + d * (uBody.x / l2);
   return p;
 }
+// SENTADO (cap. 4, C4.6): o que está abaixo do quadril (a túnica, a barra, os sapatos) se dobra para a frente ao longo da coxa e cai do joelho
+uniform vec3 uHip;
+uniform vec3 uFwd;
+uniform vec2 uSit; // o quanto (0 a 1), o comprimento da coxa
+vec3 sitBend(vec3 p) {
+  vec3 w = p - uHip;
+  float d = -dot(w, uUp);
+  if (d < -0.05 * uSit.y) return p;
+  float z = dot(w, uFwd);
+  vec3 side = w + uUp * d - uFwd * z;
+  float L = uSit.y;
+  float a = uSit.x * 1.5708 * smoothstep(-0.05, 0.42, d / L);
+  vec3 T = -uUp * cos(a) + uFwd * sin(a);
+  vec3 N = uFwd * cos(a) + uUp * sin(a);
+  float k = smoothstep(0.78, 1.16, d / L);
+  vec3 coxa = T * min(d, L * 1.05) + N * z;
+  vec3 canela = T * L - uUp * (d - L) + uFwd * z;
+  return uHip + side + mix(coxa, canela, k * uSit.x);
+}
 `;
 
 export const SCRIBE_RIG = typeof location === 'undefined' || new URLSearchParams(location.search).get('escrivao') !== 'antigo';
@@ -155,6 +174,9 @@ export const WALK_CUT = { a: 1.067, l: 1.484, seam: 0.35 };
 // vaivém lento dentro deste trecho
 const LOOK_SWAY: [number, number] = [1.78, 2.35];
 const IDLE_T = 0.2; // a pose de pé, do começo do "Start Walking"
+// SENTADO: a coxa (m, sem a escala do grupo) e a altura do quadril menos o pano embaixo dele: `group.y = assento − SENTA_Y × escala`
+const COXA = 0.44;
+export const SENTA_Y = 0.78;
 const ARM_HOLD = 0.7; // andando, o quanto os braços vão para junto do corpo (o resto é o balanço da animação)
 // os olhos do Escrivão de código (mesmas medidas do modelo assado: mesma origem, pose A)
 const EYES: [number, number, number][] = [
@@ -319,6 +341,7 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number } = {}): Scribe 
   let lastT = -1;
   let showKey = false;
   let keyMesh: THREE.Object3D | null = null;
+  let keySit: THREE.Mesh | null = null;
   const bodyW = { waist: new THREE.Vector3(), chest: new THREE.Vector3() };
   const applyAlpha = () => {
     group.visible = alpha > 0.01;
@@ -334,7 +357,14 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number } = {}): Scribe 
     const root = cloneSkinned(g.scene);
     let pushMesh: THREE.SkinnedMesh | null = null;
     let pushU: Record<string, THREE.IUniform> | null = null;
+    const u: Record<string, THREE.IUniform> = { uHip: { value: new THREE.Vector3() }, uFwd: { value: new THREE.Vector3(0, 0, 1) }, uSit: { value: new THREE.Vector2(0, 0.45) }, uWaist: { value: new THREE.Vector3() }, uChest: { value: new THREE.Vector3() }, uUp: { value: new THREE.Vector3(0, 1, 0) }, uBody: { value: new THREE.Vector4() } };
     const b: Record<string, THREE.Bone> = {};
+    const dobra = (sh: THREE.WebGLProgramParametersWithUniforms) => {
+      Object.assign(sh.uniforms, u);
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', `#include <common>\n${PUSH_GLSL}`)
+        .replace('#include <skinning_vertex>', '#include <skinning_vertex>\n\tif (aPush * uBody.w > 0.0) transformed = mix(transformed, bodyPush(transformed), aPush * uBody.w);\n\tif (uSit.x > 0.001 && aPush < 0.5) transformed = sitBend(transformed);');
+    };
     root.traverse((x) => {
       if ((x as THREE.Bone).isBone) b[x.name.replace('mixamorig', '')] = x as THREE.Bone;
       const m = x as THREE.SkinnedMesh;
@@ -367,14 +397,8 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number } = {}): Scribe 
           push[i] = fac[best] ?? 0;
         }
         geo.setAttribute('aPush', new THREE.BufferAttribute(push, 1));
-        const u: Record<string, THREE.IUniform> = { uWaist: { value: new THREE.Vector3() }, uChest: { value: new THREE.Vector3() }, uUp: { value: new THREE.Vector3(0, 1, 0) }, uBody: { value: new THREE.Vector4() } };
         pushU = u;
-        lm.onBeforeCompile = (sh) => {
-          Object.assign(sh.uniforms, u);
-          sh.vertexShader = sh.vertexShader
-            .replace('#include <common>', `#include <common>\n${PUSH_GLSL}`)
-            .replace('#include <skinning_vertex>', '#include <skinning_vertex>\n\tif (aPush * uBody.w > 0.0) transformed = mix(transformed, bodyPush(transformed), aPush * uBody.w);');
-        };
+        lm.onBeforeCompile = dobra;
         lm.customProgramCacheKey = () => 'escrivao-corpo';
         pushMesh = m;
       }
@@ -392,6 +416,32 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number } = {}): Scribe 
     // A CHAVE fica à parte e escondida: ela só aparece no cinto a partir do capítulo 4 (decisão do Pedro, HISTORIA.md); `setKey(true)` a mostra
     keyMesh = root.getObjectByName('Chave') ?? null;
     if (keyMesh) keyMesh.visible = showKey;
+    // A CHAVE COM ELE SENTADO (cap. 4, C4.6): a do cinto ficaria embaixo do pano dobrado; esta é a mesma, deitada no colo, à vista
+    if (keyMesh && (keyMesh as THREE.SkinnedMesh).isSkinnedMesh) {
+      const km = keyMesh as THREE.SkinnedMesh;
+      const geo = km.geometry.clone();
+      geo.deleteAttribute('skinIndex');
+      geo.deleteAttribute('skinWeight');
+      const pos = geo.attributes.position as THREE.BufferAttribute;
+      const v = new THREE.Vector3();
+      for (let i = 0; i < pos.count; i++) {
+        km.getVertexPosition(i, v).applyMatrix4(km.matrixWorld);
+        root.worldToLocal(v).applyMatrix4(root.matrix);
+        pos.setXYZ(i, v.x, v.y, v.z);
+      }
+      geo.computeBoundingBox();
+      const bb = geo.boundingBox!;
+      geo.translate(-(bb.min.x + bb.max.x) / 2, -bb.max.y, -(bb.min.z + bb.max.z) / 2); // (pendurada pela argola)
+      geo.computeVertexNormals();
+      const sm = km.material as THREE.MeshLambertMaterial;
+      const m = new THREE.MeshLambertMaterial({ map: sm.map, emissive: 0xffffff, emissiveMap: sm.map, emissiveIntensity: 0.55, fog: o.fog ?? true });
+      mats.push(m);
+      keySit = new THREE.Mesh(geo, m);
+      keySit.position.set(-0.03, 1.15, 0.31);
+      keySit.rotation.set(-1.2, 0.35, 0, 'YXZ');
+      keySit.visible = false;
+      group.add(keySit);
+    }
     // os olhos quadrados acesos e o halo deles, presos ao osso da cabeça (posições da pose de ligação = as do Escrivão de código)
     const eyeM = new THREE.MeshBasicMaterial({ color: 0xfff2cc, fog: false });
     const haloCv = document.createElement('canvas');
@@ -467,7 +517,7 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number } = {}): Scribe 
   });
 
   // ── estado (cada parte da pose chega no alvo com um atraso: peso de pano) ──
-  const cur = { walk: 0, lean: 0, headYaw: 0, headPitch: 0, reach: 0, back: 0, open: 0, rest: 0, raise: 0, wW: 0, write: 0, hold: 0, grip: 0 };
+  const cur = { walk: 0, lean: 0, headYaw: 0, headPitch: 0, reach: 0, back: 0, open: 0, rest: 0, raise: 0, wW: 0, write: 0, hold: 0, grip: 0, sit: 0 };
   const follow = (k: keyof typeof cur, target: number, rate: number, dt: number) => {
     cur[k] += (target - cur[k]) * (1 - Math.exp(-dt * rate));
   };
@@ -497,6 +547,11 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number } = {}): Scribe 
     follow('write', pose.write ?? 0, 3, dt);
     follow('hold', pose.hold ?? 0, 1.8, dt); // (devagar: o braço estendido tem peso)
     follow('grip', pose.grip ?? 0, 6, dt);
+    follow('sit', pose.sit ?? 0, 3.2, dt);
+    if (keySit) {
+      keySit.visible = showKey && cur.sit > 0.8;
+      if (keyMesh) keyMesh.visible = showKey && !keySit.visible;
+    }
     // andar: o passo na velocidade pedida
     walk.timeScale = THREE.MathUtils.clamp((pose.walk ?? 0) / rig.walkSpeed, 0.6, 1.7);
     // debruçar: a inclinação escolhe o quadro do "olhar para baixo"; no fundo, um vaivém lento
@@ -546,6 +601,7 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number } = {}): Scribe 
     {
       const side = tv.set(0.3 + 0.05 * cur.wW, 0.86 + 0.02 * cur.wW, 0.08 + (0.04 + 0.07 * swing) * cur.wW);
       const ledge = new THREE.Vector3(0.22, pose.ledgeY ?? 0.86, (pose.press ?? 0.12) + 0.14);
+      if (pose.restAt) ledge.set(...pose.restAt);
       side.lerp(ledge, cur.rest);
       group.localToWorld(side);
       pole.set(0.7, 0.9, -0.5);
@@ -624,6 +680,10 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number } = {}): Scribe 
       mesh.worldToLocal((u.uChest.value as THREE.Vector3).copy(bodyW.chest));
       mesh.getWorldQuaternion(_q3);
       (u.uUp.value as THREE.Vector3).set(0, 1, 0).applyQuaternion(_q3.invert());
+      b.Hips.getWorldPosition(u.uHip.value as THREE.Vector3);
+      mesh.worldToLocal(u.uHip.value as THREE.Vector3);
+      (u.uFwd.value as THREE.Vector3).set(0, 0, 1).applyQuaternion(group.getWorldQuaternion(_q2)).applyQuaternion(_q3);
+      (u.uSit.value as THREE.Vector2).set(cur.sit < 0.004 ? 0 : cur.sit, (COXA * sc) / ms);
       (u.uBody.value as THREE.Vector4).set((BODY.rTorso * sc) / ms, (BODY.r0 * sc) / ms, BODY.slope, CLOTH ? 1 - THREE.MathUtils.smoothstep(cur.back, 0.1, 0.5) : 0);
     }
     // o dado: em cima da palma (o meio entre o pulso e a base dos dedos, um pouco acima)

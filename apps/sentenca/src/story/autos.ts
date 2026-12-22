@@ -150,5 +150,10 @@ export const AUTOS_CAP4: Record<string, string> = {
   'O Pátio Partido': 'chao', // (bate com «Tropeço»: o chão que desceu. Lê-se desde o cap. 1. De fora: ESPELHO, OPOSTO, OUTRO, IGUAL, DENTRO e FORA (entregariam a leitura dos dois lados), DOIS, PEDRA e PORTA (as frases da sala); docs/cap4/textos.md §13)
   Entulho: 'som', // (bate com a legenda, «Algo range lá em cima.», e faz par com o SILÊNCIO de Sem Resposta. Lê-se desde o cap. 3. De fora: FOGO, ACENDER, QUENTE, FORTE e FRACO (a madeira e a pedra), CAMINHO (o óleo), SEGREDO (o nicho), CASA e ALGUÉM (o mural); docs/cap4/textos.md §13)
   'A Pedra Mais Velha': 'primeiro', // (quase bate: a pedra de antes de todas; o «Arco do Triunfo» dela é o monumento. Lê-se desde o cap. 2. De fora: DÚVIDA (a PERGUNTA dentro da moldura: a marca proibida), ACASO e JULGAR (o segredo, a lei perdida), CULPA (empurraria o Cumprir), QUEM (já é de Temos Visita), ALGUÉM, VOCÊ e NINGUÉM (as pessoas dos registros), FOGO e ACENDER (o braseiro); docs/cap4/textos.md §14)
+  'Portas Iguais': 'caminho', // (não bate: ela viu uma rua sem saída; os autos, um caminho. Lê-se no cap. 5. De fora: PORTA, IGUAL e NOME (a verga; NOME já é da Lacuna), PEDRA, FOGO, LIVRO e CHÃO (as placas), PERTO (a armadilha), OUTRO e VAZIO (as casas); docs/cap4/textos.md §15)
+  'Sem Nome': 'palavra', // (não bate: ela viu um arquivo; os autos, o que ele guarda. Lê-se desde o cap. 3; não ajuda: a sala junta pelo que se diz, não pelas palavras. De fora: CONDENADO (só avistado aqui), MORTE, CULPA (empurraria o Cumprir), SEGREDO, QUEM e ESCOLHA (perto da cena); docs/cap4/textos.md §15)
+  'Debaixo do Templo': 'parede', // (não bate: ela viu uma garagem; os autos, a cantaria. Lê-se desde o cap. 2. De fora: PEDRA, IGUAL, FORTE, FRACO, CAIR, LONGE e ÚLTIMO (a viga e a conta dela), ABAIXO (já é d'A Placa); docs/cap4/textos.md §16)
+  'Céu Pequeno': 'ultimo', // (narrador, docs/cap4/textos.md §16.2; conferido pelo enigmista: a sala não tem ordem nem fila)
+  'Quatro Linhas': 'altar', // (idem: nada da porta nem das linhas. A s15 fica sem por ora: OUVIR encosta nos ecos que repetem o que ouvem)
 };
 Object.assign(ROOM_AUTOS, AUTOS_CAP4);

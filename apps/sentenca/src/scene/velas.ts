@@ -33,6 +33,7 @@ const QUANTAS: Record<string, number> = {
   Entulho: 3,
   'A Pedra Mais Velha': 4,
   'Os Que Ficaram': 9,
+  'Portas Iguais': 4, // (a borda da cidade; «Sem Nome» fica de fora: no Arquivo só há as tochas)
 };
 const CRISTAL = new Set(['Pedra Solta', 'A Obra Parada', 'Colunas Deitadas', 'A Nave', 'Por Cima das Casas', 'O Pátio Partido', 'Entulho', 'A Pedra Mais Velha']);
 const COR = 0xffa04c;
@@ -120,6 +121,8 @@ export interface Vela {
   nx: number;
   nz: number;
 }
+// (na rua da s11, só nas pontas, no largo e no beco: nunca numa fachada, onde a luz escolheria uma das quatro placas, nem numa casa vazia)
+const naRua = (x: number, z: number) => (Math.abs(x) < 3.2 && (z > -0.6 || z < -17.6)) || (x < -3.8 && z > -10.1 && z < -5.4) || (x > 3.8 && z > -10.2 && z < -8.8);
 // ONDE: nos trechos livres do pé das paredes, o ponto mais longe de toda chama da sala e das velas já postas (com um gosto pelos cantos)
 export function ondeVelas(nome: string, fogos: Emitter[], evita: { x: number; z: number }[]): Vela[] {
   const n = QUANTAS[nome] ?? 0;
@@ -132,6 +135,7 @@ export function ondeVelas(nome: string, fogos: Emitter[], evita: { x: number; z:
     const tx = (x1 - x0) / len;
     const tz = (z1 - z0) / len;
     for (let s = 0.42; s <= len - 0.42; s += 0.35) {
+      if (nome === 'Portas Iguais' && !naRua(x0 + tx * s, z0 + tz * s)) continue;
       const canto = (c0 && s < 0.8) || (c1 && len - s < 0.8);
       cand.push({ x: x0 + tx * s + tz * 0.2, y: L, z: z0 + tz * s - tx * 0.2, nx: tz, nz: -tx, k: canto ? 1.4 : 0 });
     }

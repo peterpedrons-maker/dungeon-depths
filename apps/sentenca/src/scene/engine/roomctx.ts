@@ -11,6 +11,8 @@ import { diary } from '../../story/diary';
 import { dialogue } from '../../story/dialogue';
 import { ui } from '../../story/ui';
 import { progress, type Flag } from '../../story/progress';
+import { chatter } from '../../story/chatter';
+import { escolha } from '../../story/escolha';
 import { DieLife } from '../dielife';
 import { configStore } from '../../story/config';
 import type { Ctx, DieState, Room } from '../types';
@@ -83,6 +85,9 @@ export interface RoomCtxCtx {
   shakeT: number;
   soapKick: number;
   readonly spawnIn: (i: number) => void;
+  readonly empresta: (room: number, segue: Parameters<Ctx['emprestaDado']>[0], chega?: () => void) => boolean;
+  chatCool: number;
+  readonly faceQ: (n: number) => THREE.Quaternion;
   readonly startAltar: (room: number, o: Parameters<Ctx["altar"]>[0]) => boolean;
   readonly startBurn: (first: boolean) => void;
   readonly startScribeDrop: (done: () => void) => void;
@@ -198,6 +203,16 @@ export function createRoomCtx(cx: RoomCtxCtx) {
         });
       },
       altar: (o) => cx.startAltar(idx, o),
+      emprestaDado: (segue, chega) => cx.empresta(idx, segue, chega),
+      calaDado: (secs) => {
+        if (cx.chatCool < secs - 5) chatter.clear();
+        cx.chatCool = Math.max(cx.chatCool, secs);
+      },
+      faceQ: (n) => cx.faceQ(n),
+      escolhe: (opcoes, entao) => {
+        if (document.pointerLockElement) document.exitPointerLock();
+        escolha.abre(opcoes, entao);
+      },
       say: (lines, o) => dialogue.say(lines, o),
       seen: (id) => diary.markSeen(id, cx.rooms[idx]?.name),
       milestone: (f) => {

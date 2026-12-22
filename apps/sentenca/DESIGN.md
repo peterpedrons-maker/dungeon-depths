@@ -13664,3 +13664,17 @@ também o enquadramento (a pessoa inteira) e ele não quis: **«eu quero que fiq
 - **A matéria** (`maoviva.ts`, `relevo.ts` `chapado`): a mão deixou de ter luz própria. É chapada, no tom e no grão da pele das figuras, com o contorno grosso delas; do volume ficam a forma e o
   que tapa o quê (o fio escuro entre os dedos). A manga tem o tom da túnica; o contorno do braço passa para a mão sem falha, e o cotovelo ficou redondo.
 - **O tamanho:** de quem está de costas, a mão ficou menor que a cabeça (a palma foi de 11,6 para 8,2); sozinha, em primeiro plano, de 18–27 para 11–12. O dado encolheu junto (é a mesma pega).
+
+## 270. O Escrivão pede o dado: a cena do capítulo 4 (s12, C4.6; 22/12)
+
+O roteiro (`docs/ROTEIRO_CENAS_4-7.md` C4.6 e 8.1) montado em `rooms/semnomeCena.ts`, com os textos de `story/c4cena.ts`. Fora do puzzle da sala: não trava nem ensina nada dela.
+- **O que acontece:** ele passa a manga nas tábuas da fileira de baixo (a marca some, o resto fica); com o jogador a 6 m, senta no degrau e o encara, a chave no colo; «Ouvir» (a 2 m, com o
+  dado na mão) faz ele estender a mão e pedir o dado. **Entregar:** o dado vai em arco para a palma, ele gira as quatro faces e lê a lisa com a ponta do dedo, põe o dado no degrau e sai pela
+  porta oeste, que abre só para ele e fecha atrás (a sala continua por resolver; o corpo fechado nunca deixa o jogador passar junto). **Ficar com ele:** baixa a mão e some entre os nichos.
+- **Uma vez por jogo:** o marco `c4_dado` (e `c4_entregou`). Só se grava quando o dado já está no degrau ou a fala acabou: se o jogo fechar antes, a cena recomeça e o dado está na mão. Sair da
+  sala sem pegar o dado também o devolve. Pula-se depois da escolha.
+- **O motor ganhou:** `ctx.emprestaDado` (o dado fora da mão, seguindo um ponto da sala: a palma, o degrau), `ctx.escolhe` (`story/escolha.ts`, `ui/EscolhaPanel.tsx`: duas teclas de pedra, mouse,
+  toque, 1/2 e controle), `escapa` numa fala (`ui/Escapa.tsx`: a palavra que a mão escreve em letras depois do último glifo e a manga borra; não passa antes de se ver inteira, não vai ao caderno).
+- **Ele senta** (`scribeRig.ts`, `sit`): a túnica se dobra no quadril e no joelho num trecho de shader depois do esqueleto (o pano preso às pernas virava calça, §81); a sala desce o corpo até o
+  assento (`SENTA_Y`). A chave do cinto ficaria embaixo do pano: sentado, aparece a mesma chave deitada no colo (`keySit`).
+- **Decisão de detalhe:** a conta de pensamentos do capítulo dava 12 e a planta previa 9; fica o que o roteiro aprovou nesta cena, e sai «O que conta. Aqui também.» (do Contador, ainda não montada).

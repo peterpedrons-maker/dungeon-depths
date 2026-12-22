@@ -2429,7 +2429,7 @@ num dos três pratos.
 - **Custo de chutar:** 1 em 1.533 (um padrão numa parede); quem não lê, ~38 min escrevendo padrões (5,4 vezes o pensar, ~7 min).
 - **Palavras:** exige NOME (cap. 2) e os pontos; mostra ELE (o achado), o lema e os números do Contador.
 
-### Sala 72 (cap. 4, s11) — Portas Iguais — a conversa pelo giz + a Troca · faixa 3 (`tools/verify_c4_portasiguais.mjs`; `rooms/c4portasiguais.ts`, a regra em `scene/portasLeitura.js`; `docs/cap4/puzzles.md` §11; só com `?cap4=1`, graybox)
+### Sala 72 (cap. 4, s11) — Portas Iguais — a conversa pelo giz + a Troca · faixa 3 (`tools/verify_c4_portasiguais.mjs`; `rooms/c4portasiguais.ts`, a regra em `scene/portasLeitura.js`; `docs/cap4/puzzles.md` §11; só com `?cap4=1`)
 - **A sala:** uma rua com quatro casas iguais e, no fim, a porta que julga, com a lei «**PORTA IGUAL NOME CONFIRMADO**». Ao lado de cada porta, uma placa
   com uma palavra talhada: FOGO (noroeste), LIVRO (nordeste), PEDRA (sudeste, a única aberta, com três pontos de giz velho) e CHÃO (sudoeste). Na rua, o
   **marco**: a casa de escrever (à direita), onde está talhada PORTA, e a lisa (à esquerda), onde os quatro ecos respondem. Os ecos leem só os pontos: os da
@@ -2450,7 +2450,7 @@ num dos três pratos.
 - **Custo de chutar:** 1 em 246.546.432. **Palavras:** PORTA, IGUAL, NOME, CONFIRMADO.
 - **Depois dela** (o gancho, sem a cena): o marco `portas` fica salvo, para o sino tocar na volta à praça.
 
-### Sala 73 (cap. 4, s12) — Sem Nome — só língua, sem o dado · faixa 3 (`tools/verify_c4_semnome.mjs`; `rooms/c4semnome.ts`, a regra em `scene/semnomeLeitura.js`; `docs/cap4/puzzles.md` §12; só com `?cap4=1`, graybox)
+### Sala 73 (cap. 4, s12) — Sem Nome — só língua, sem o dado · faixa 3 (`tools/verify_c4_semnome.mjs`; `rooms/c4semnome.ts`, a regra em `scene/semnomeLeitura.js`; `docs/cap4/puzzles.md` §12; só com `?cap4=1`)
 - **A sala:** o Arquivo na rocha. Na parede norte, a estante de noventa nichos: cinco colunas (da esquerda para a direita, 1ª a 5ª). Três fileiras ao alcance da
   mão, pela lousa-painel («Tocar as tábuas»: tocar uma tábua a levanta, tocar um nicho a guarda, tocar outra tábua troca as duas); as duas seguintes só se leem
   da **passarela** (a escada na parede leste). Seis tábuas soltas no pé da estante. Cada coluna guarda as tábuas que **dizem o mesmo**, com outras palavras.
@@ -2467,7 +2467,75 @@ num dos três pratos.
   sobram fora da estante.
 - **Errado:** o escuro e as tábuas voltam ao começo. **Custo de chutar:** 1 em 14.091.000.
 - **Palavras:** VOCÊ, ALGUÉM, VER, PEGAR, LIVRO, PEDRA, UM, DOIS, TRÊS, ANTES, DEPOIS, E. CONDENADO é só avistado, nas tábuas das outras paredes.
-- **A cena do Escrivão** fica na parede leste, perto da entrada, fora do puzzle (o lugar está reservado; a cena não está feita).
+- **A cena do Escrivão** fica na parede leste, perto da entrada, fora do puzzle: feita em 22/12 (`rooms/semnomeCena.ts`, `DESIGN.md` §270).
+
+### Sala 74 (cap. 4, s13) — Debaixo do Templo — máquina: Troca + Peso + Eco · faixa 3 (`tools/verify_c4_debaixodotemplo.mjs`; `rooms/c4debaixodotemplo.ts`, a regra em `scene/viga.js`; `docs/cap4/puzzles.md` §13; só com `?cap4=1`, graybox)
+- **A sala:** as fundações. Uma viga de pedra de 17 m em cima de dois tambores: um no meio, um na ponta oeste, plantado dentro da única passagem do muro. Em
+  cima dela, seis colares redondos (a 5, 2 e 1 casas do meio para o oeste; a 1, 4 e 5 para o leste); embaixo, quatro ganchos (5 e 4 para o oeste; 2 e 3 para o
+  leste). Os cortes na face da viga contam as casas. Tambor grosso pesa 2, fino pesa 1, o dado de Peso e o eco dele pesam 2, o fardo (três grossos) pesa 6.
+- **A regra:** peso vezes distância até o meio. Com os dois apoios, a viga fica enquanto não pender para o leste; só com o do meio, se os dois lados puxam
+  igual. (A mesma lei, parada, na romana do pedreiro, no banco.)
+- **Solução:**
+  1. **EM VEZ DE:** o tambor da **passagem** e o do **meio** trocam de lugar (a grossa fica no meio, a fina na passagem).
+  2. Os dois finos do leste (a 4 e 5 casas) vão para o oeste: um a **2 casas**, o outro a **1 casa**.
+  3. O dado de **Peso** no colar a **5 casas** para o oeste; vire para **DE NOVO** e recolha: o eco fica.
+  4. O **fardo** vai do gancho a 5 para o oeste para o gancho a **2 para o leste**.
+  5. Por último, a fina da **passagem** vai para o colar a **1 para o leste**. 2×5 + 1×2 + 1×1 = 1×1 + 6×2. Dois ferros prendem a viga; passe pelo vão.
+- **Por que é única:** das 1.280 maneiras de deixar a ponta sem apoio, só uma fica de pé.
+- **As armadilhas:** o mesmo peso dos dois lados, sem a distância (não fecha); peso no leste contra o fardo (não chega); o fardo passar antes de o oeste
+  estar carregado (cai); o próprio dado no lugar do eco (ele tem de fazer a última troca).
+- **Errado:** a viga cai: treme, o escuro, tudo de volta, o jogador na entrada. **Custo de testar:** ~13 h.
+- **Palavras:** nenhuma. **O 4º furo da face 6** fica no vestíbulo, atrás do muro.
+
+### Sala 75 (cap. 4, s14) — Verde — respiro 3; a gema 1, a constelação C10 (Troca + língua) (`tools/verify_c4_verde.mjs`; `rooms/c4verde.ts`, a regra em `scene/ceuEmbaixo.js`; `docs/cap4/puzzles.md` §14; a gema `c10`; só com `?cap4=1`, graybox)
+- **O respiro:** nada tranca. A folha p40 fica no caminho (quando existir); o 5º furo da face 6, no meio da gruta.
+- **A gema (a constelação C10):** no chão do fundo, uma moldura aberta e nove colares em grade; nos quatro cantos, cristais miúdos chumbados. O cristal grande,
+  num colar fora da moldura, é o único que se move. De um colar da moldura a outro, ele deixa um risco. As quatro fixas são os pontos, os riscos são as
+  linhas, e na moldura dos conceitos a palavra com quatro pontos nos cantos é **TEMPO**.
+  1. **EM VEZ DE:** o cristal grande e o colar do canto **noroeste** (ou qualquer canto).
+  2. Dali: **nordeste**, **sudoeste**, **sudeste**, e de volta ao **noroeste**: a ampulheta.
+  3. **Tente abrir** o nicho da parede sul: a gema.
+- **Riscou errado:** leve o cristal para o colar de fora: o céu se apaga. **Nicho errado:** o escuro, e tudo volta ao começo.
+- **Por que é única:** só TEMPO tem essa moldura e esses pontos; as outras leituras (SALA, MESA, DE NOVO, o ✕) têm outra moldura ou não saem num caminho
+  só. **Custo de chutar:** 1 em 4.608.
+
+### Sala 76 (cap. 4, s15) — Embaixo do Rio — os ecos como peça (Troca) · faixa 3 (`tools/verify_c4_embaixodorio.mjs`; `rooms/c4embaixodorio.ts`, a regra em `scene/filaEcos.js`; `docs/cap4/puzzles.md` §15; só com `?cap4=1`, graybox)
+- **A sala:** sete ecos em fila, sentados em bancos. A pedra do começo diz «ALGUÉM DIZER EU VER VOCÊ CONFIRMADO»; cada eco repete na laje dele o que o de antes disse, com
+  uma mania: em vez de uma palavra, diz outra. Se a palavra dele não está na frase, ele a repete inteira. A verga: «ANTES IGUAL DEPOIS CONFIRMADO»: o último tem de dizer
+  o que a pedra diz. A **EM VEZ DE** troca dois bancos de lugar, com quem está neles.
+- **Solução:** comparando cada laje com a de antes, descubra a mania de cada um (troque de lugar os que parecem não mudar nada) e ponha, da pedra para a porta:
+  1. quem diz ELE em vez de EU; 2. quem diz EU em vez de ALGUÉM; 3. quem diz ALGUÉM em vez de VOCÊ; 4. quem diz ELE em vez de VOCÊ (não acha VOCÊ: repete);
+  5. quem diz VOCÊ em vez de ALGUÉM; 6. quem diz ALGUÉM em vez de EU; 7. quem diz EU em vez de ELE. Depois, **tente abrir**.
+- **Por que é única:** 1 ordem em 5.040. Duas palavras que viram a mesma nunca mais se separam (acontece em 5.020 ordens); ELE entra uma vez e sai uma vez, e por isso o outro
+  que traz ELE tem de falar quando não há VOCÊ.
+- **Errado:** o escuro, os sete voltam aos lugares, o jogador na entrada. **Custo de testar:** ~8 h.
+
+### Sala 77 (cap. 4, s16) — Céu Pequeno — máquina com todas as faces · faixa 3 (`tools/verify_c4_ceupequeno.mjs`; `rooms/c4ceupequeno.ts`, a regra em `scene/rodas.js`; `docs/cap4/puzzles.md` §16; só com `?cap4=1`, graybox)
+- **A sala:** um quadro de rodas dentadas. Presas: a do prato, a da tranca (à direita dela, na mesma fileira), a da porta (mais à direita) e a do grampo (no canto de cima, à
+  esquerda), que não vira. Soltas: oito de pedra, três de madeira. Vizinhas viram ao contrário; três em roda travam. As setas talhadas dizem para que lado a tranca e a porta
+  têm de virar.
+- **Solução:**
+  1. **Fogo:** queime a roda de madeira que está **entre a do prato e a da tranca** e **uma** das outras duas de madeira.
+  2. **EM VEZ DE:** do prato à tranca, uma ponte de **duas** rodas **por cima** (as duas da fileira logo acima, encostadas nas duas presas). Do prato à porta, a volta **por
+     baixo**, sete rodas: a que encosta no prato, embaixo à esquerda; as quatro seguidas da fileira do chão, da segunda à quinta; e as duas que sobem até a porta. Nenhuma outra.
+  3. **Peso** no prato; **DE NOVO** e recolha: o eco fica.
+  4. **Fogo** na **corda** do prato: a barra corre e a porta sobe.
+- **Por que é única:** 1 arrumação em 6.370; sobram duas rodas, e qualquer eixo em que se guardem trava a máquina ou puxa a do grampo.
+- **Errado** (queimar a corda com algo fora do lugar, ou com o prato vazio): a máquina treme, o escuro, tudo volta, também as rodas queimadas. **Custo de testar:** ~76 h.
+- **O 6º furo da face 6**, o último e o menor, fica no norte da galeria, longe da máquina.
+
+### Sala 78 (cap. 4, s17) — Quatro Linhas — a porta-puzzle do FIM DO CAPÍTULO 4, faixa 4, e o altar do Deslizar (`tools/verify_c4_quatrolinhas.mjs`; `rooms/c4quatrolinhas.ts`, a regra em `scene/portaConta.js`; `docs/cap4/puzzles.md` §17; só com `?cap4=1`, graybox)
+- **A sala:** a porta tem quatro linhas, «PORTA DIZER _ _»: um número e uma palavra. Cada uma é verdade se a palavra está escrita, na porta inteira, aquele número de vezes. Contam a
+  verga, as próprias linhas e as marcas das ombreiras, que só se leem à luz dos braseiros.
+- **Solução:**
+  1. **Fogo** nos dois braseiros.
+  2. As linhas: **TRÊS PEDRA · TRÊS QUATRO · QUATRO TRÊS · UM CINCO**. Com a **EM VEZ DE**, troque o número talhado da 1ª com o da 3ª e o da 2ª com o da 4ª; em «Tocar a
+     porta», gire o bloco da 1ª até PEDRA e o da 4ª até UM; a **giz**, TRÊS (os três pontos da diagonal) nas duas casas lisas.
+  3. **Tente abrir** (a argola, à esquerda das linhas). A laje desce.
+  4. No alto da escada, empurre a pedra do **altar**, leia as quatro linhas, **ponha o dado**: a face ENTÃO. A porta do outro lado abre para a rua da cidade.
+- **Por que é única:** 1 porta em 43.200; nenhuma serve sem as duas ombreiras à luz.
+- **As armadilhas:** contar as pedras e os braseiros da sala; esquecer de contar as próprias linhas; «CINCO DIZER» (ao escrevê-lo, são seis).
+- **Errado:** o escuro; os números, os blocos, o giz e os braseiros voltam ao começo. **Custo de testar:** ~94 h.
 
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).

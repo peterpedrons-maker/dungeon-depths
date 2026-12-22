@@ -9,6 +9,7 @@ import { PART_MS, scribbleFor, wordMs } from '../story/writing';
 import { configStore } from '../story/config';
 import { readTalk, shortNote } from '../story/reading';
 import { useSlab } from './uikit';
+import { Escapa, ESCAPA_MS, escapaTotal } from './Escapa';
 import './story.css';
 
 // (DESIGN.md §112, §221) a fala é uma tira de PAPEL do caderno (a mesma folha pintada dos espaços de jogo): os glifos em tinta, e o nome de
@@ -74,7 +75,19 @@ export function DialogueBox({ onSound }: { onSound?: (name: 'uiblip' | 'uinew' |
     line.glyphs?.slice(0, shown).forEach((id) => diary.markSeen(id, here));
   }, [line, shown]);
 
-  const done = shown >= total;
+  // a palavra que ESCAPA: só depois do último glifo; a fala não passa antes de a manga apagá-la
+  const escapa = line?.escapa ? tx(line.escapa.palavra, lang) : '';
+  const [escapou, setEscapou] = useState('');
+  const escrita = shown >= total;
+  useEffect(() => {
+    if (!escapa || !escrita || escapou === key) return;
+    const limpa = line!.escapa!.limpa;
+    const tempos = [...escapa].map((_, i) => window.setTimeout(() => onSound?.('write', 1.1), 350 + i * ESCAPA_MS.letra));
+    tempos.push(window.setTimeout(() => limpa?.(), escapaTotal(escapa) - ESCAPA_MS.manga - 250)); // (o braço sai um pouco antes)
+    tempos.push(window.setTimeout(() => setEscapou(key), escapaTotal(escapa) + 200));
+    return () => tempos.forEach((t) => window.clearTimeout(t));
+  }, [escapa, escrita, escapou, key, line, onSound]);
+  const done = escrita && (!escapa || escapou === key);
   const block = !!c?.block;
   // a fala inteira escrita vai para a LEITURA: abrir o caderno logo depois copia a conversa (DESIGN.md §101)
   useEffect(() => {
@@ -108,12 +121,13 @@ export function DialogueBox({ onSound }: { onSound?: (name: 'uiblip' | 'uinew' |
     return () => window.removeEventListener('mousemove', mv);
   }, [c, block, done, line]);
   const advance = useCallback(() => {
+    if (escrita && !done) return; // (a palavra que escapa se vê inteira)
     if (!done) {
       setShown(total);
       setSkipped(true);
     }
     else dialogue.next();
-  }, [done, total]);
+  }, [done, escrita, total]);
 
   // enquanto bloqueia o jogo: Espaço/Enter/E ou um toque/clique avançam
   useEffect(() => {
@@ -172,6 +186,7 @@ export function DialogueBox({ onSound }: { onSound?: (name: 'uiblip' | 'uinew' |
                 </span>
               );
             })}
+            {escapa && <Escapa palavra={escapa} tinta={INK} altura={Math.round(50 * k)} mostrar={escrita} />}
           </div>
         ) : (
           <p data-done={done ? '' : undefined}>

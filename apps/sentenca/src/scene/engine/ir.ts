@@ -3,7 +3,7 @@
 //                       porta leste: um passo pela porta e vem a passagem 2→3 (o fecho por cima da imagem e a descida «Até a Rocha»);
 //  · ?cap3=1&ir=<sala>  começa direto numa sala pela chave dela (o nome, sem acento, maiúscula nem espaço: ir=vertigem, ir=atearocha), com as
 //                       faces dos capítulos 1 a 3 e a passagem 2→3 já vista.
-//  · ?cap4=1&ir=<sala>  (DESIGN.md §240, §243, §250, §252, §254) uma sala do capítulo 4 (ir=pedrasolta, ir=obraparada, ir=colunasdeitadas, ir=nave, ir=ondeaaguacai, ir=porcimadascasas, ir=opatiopartido, ir=entulho, ir=apedramaisvelha, ir=osqueficaram, ir=portasiguais, ir=semnome): a sala é da METADE B do mundo (§234), que é
+//  · ?cap4=1&ir=<sala>  (DESIGN.md §240, §243, §250, §252, §254) uma sala do capítulo 4 (ir=pedrasolta, ir=obraparada, ir=colunasdeitadas, ir=nave, ir=ondeaaguacai, ir=porcimadascasas, ir=opatiopartido, ir=entulho, ir=apedramaisvelha, ir=osqueficaram, ir=portasiguais, ir=semnome, ir=debaixodotemplo, ir=verde, ir=embaixodorio, ir=ceupequeno, ir=quatrolinhas): a sala é da METADE B do mundo (§234), que é
 //                       montada na hora (no carregamento, sem viagem); com o capítulo 3 terminado (a passagem 3→4 já feita) e a TROCA na mão
 //                       (Fogo, Peso, Eco e Troca).
 // É um jogo de teste: NADA vai para o aparelho (o espaço, os marcos, o caderno e as perguntas ficam só na memória, scene.ts), e o salvamento de

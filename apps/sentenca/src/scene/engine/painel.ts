@@ -379,10 +379,7 @@ export function createPainel(cx: PainelCtx) {
       return;
     }
     const a = cur.p.alvos()[padFocus];
-    if (cur.p.toque) {
-      cur.p.toque(padFocus);
-      return;
-    }
+    if (cur.p.toque && cur.p.toque(padFocus) !== false) return;
     cur.pend = a;
     cur.handFrames = 0;
   };
@@ -501,10 +498,8 @@ export function createPainel(cx: PainelCtx) {
     const a = pick(x, y);
     if (!a || !cur) return;
     // (§199) o painel de ligar pontos: a sala cuida do toque (o traço anda de ponto em ponto; o dado fica onde está)
-    if (cur.p.toque) {
-      cur.p.toque(cur.p.alvos().indexOf(a));
-      return;
-    }
+    // (docs/cap4/puzzles.md §17: `false` = este alvo não é da sala, é do dado, como nos outros painéis)
+    if (cur.p.toque && cur.p.toque(cur.p.alvos().indexOf(a)) !== false) return;
     cur.pend = a;
     cur.handFrames = 0;
   };
