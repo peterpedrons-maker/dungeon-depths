@@ -58,6 +58,13 @@ sob `apps/`. Cada jogo é um projeto Vite completo e isolado: seu próprio `pack
   (gira/inclina/zoom, fica no ângulo que o jogador deixou), qualidade automática se o jogo ficar lento, céu com nuvens e serra em
   volta do vale (`src/game/sky.ts`), minimapa e mapa (M). Save em `localStorage`. Publicado em
   `/valdera/`.
+- `apps/valdera-classico/` — protótipo do Valdera no estilo dos MMOs clássicos em quadrados (câmera fixa de cima, tudo anda de
+  quadrado em quadrado). Nasceu de uma cópia do `apps/valdera` (mesmo mapa, modelos, itens e fórmulas), mas é um app separado.
+  As regras ficam em `src/sim/tiles.ts` (TypeScript puro, sem Three.js: ocupação de quadrados, A*, alvo e golpe automático, IA,
+  corpos com saque, renascimento), golpes em `src/sim/data/spells.ts`, moradores/lojas/missões em `src/sim/data/people.ts`.
+  `src/game/Game.ts` só desenha e lê a entrada (teleobjetiva quase ortográfica, dia e noite, recorte do que tapa o personagem),
+  `src/game/hero.ts` é o personagem, `src/game/icons.ts` fotografa os próprios modelos pra fazer os ícones, e a interface clássica
+  (painéis, atalhos 1–8, conversa) está em `src/App.tsx`. Save próprio em `localStorage`. Publicado em `/valdera-classico/`.
 
 ## reino-e-masmorras: KIT-DE-ARTE.md
 
