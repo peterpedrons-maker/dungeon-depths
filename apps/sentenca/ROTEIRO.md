@@ -128,7 +128,7 @@ auto-mira das casas, o ✕, a troca à vista, `ctx.troca`, `__mdd.troca()`. Os s
   s8, o Museu e a p22 (pelo elevador da cidade, com um eco a mais na Biblioteca; 22/12); perguntas 4 (com a de NOME); respiros 3 de 3; Escrivão 1 de 1; achados de palavra 5; momentos de história 5 (s5, s9, s10, s12, s17);
   pensamentos até 11 (decidido em 22/12, §270).
 - **Feito (22/12):** o Contador conta os moradores no muro da praça, com o pensamento do peito, e os ecos somem no meio do gesto (`rooms/c4conta.ts`; `docs/cap4/arte.md`); os caminhos de fogo de todas as salas (§274); o mapa com as duas metades e as seis faces (§275); a conversa a giz com o eco da s2.
-- **Falta no fim do capítulo:** a história 1 do Contador (o sino chama; em desenho a giz: «fica para depois», Pedro); o Pedro ouvir os sons do capítulo (§272, `docs/cap4/som.md`).
+- **Falta no fim do capítulo:** as histórias 1 (depois da s11) e 2 (depois do altar) do Contador na praça, com o sino que chama (em desenho a giz: «fica para depois», Pedro); o Pedro ouvir os sons do capítulo (§272, `docs/cap4/som.md`).
 
 ## Próximos passos (em ordem)
 
