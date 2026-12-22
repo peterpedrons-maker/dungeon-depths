@@ -290,13 +290,13 @@ class Oficio extends Passou {
     this.kit.contact(x, z, w * 1.6, d * 1.6, this.y0);
   }
   // fiapos de palha em volta de um ponto
-  fiapos(x: number, y: number, z: number, r: number, n: number) {
+  fiapos(x: number, y: number, z: number, r: number, n: number, monte = 0) {
     for (let k = 0; k < n; k++) {
       const a = this.rnd() * 6.28;
       const q = Math.sqrt(this.rnd()) * r;
       const b = this.rnd() * 6.28;
       const l = 0.09 + this.rnd() * 0.12;
-      const p = V(x + Math.cos(a) * q, y + 0.015 + this.rnd() * 0.03, z + Math.sin(a) * q);
+      const p = V(x + Math.cos(a) * q, y + monte * (1 - (q / r) ** 2) + 0.015 + this.rnd() * 0.03, z + Math.sin(a) * q); // (`monte`: por cima do monte, seguindo a curva dele)
       this.fita(p, p.clone().add(V(Math.cos(b) * l, (this.rnd() - 0.4) * 0.05, Math.sin(b) * l)), 0.024, vezes(PANO.palha, 0.6 + this.rnd() * 0.5));
     }
   }
@@ -304,8 +304,8 @@ class Oficio extends Passou {
   palha(x: number, z: number, r: number, h: number) {
     for (const [dx, dz, q] of [[0, 0, 1], [0.55, 0.3, 0.6], [-0.35, 0.5, 0.55]]) {
       const T = this.em(x + dx * r, 0, z + dz * r, { ry: this.rnd() * 6 });
-      this.fofo([[r * q, 0.004], [r * q * 0.74, h * q * 0.6], [r * q * 0.4, h * q * 0.95], [0.001, h * q]], (k, i) => vezes(PANO.palha, 0.34 + ((i * 5 + k * 3) % 5) * 0.08), T, dx * 9);
-      this.fiapos(x + dx * r, h * q * 0.7, z + dz * r, r * q * 0.75, 26);
+      this.fofo([[r * q, 0.004], [r * q * 0.74, h * q * 0.6], [r * q * 0.4, h * q * 0.95], [0.001, h * q]], () => vezes(PANO.palha, 0.3 + this.rnd() * 0.42), T, dx * 9);
+      this.fiapos(x + dx * r, h * q * 0.12, z + dz * r, r * q, q === 1 ? 46 : 20, h * q);
     }
     this.fiapos(x, 0, z, r * 1.7, 34);
   }
