@@ -470,8 +470,8 @@ export function buildC4QuatroLinhas(ctx: Ctx): Room {
   for (const [x, z, t, q] of [[0.6, -8.0, 1.0, 7], [-5.4, -17.6, 0.7, 6], [5.6, -18.4, 0.55, 5], [5.8, -4.6, 0.6, 5]] as const) lf.cacho(V(x, H + 0.05, z), V(0, -1, 0), t, { quantos: q, abre: 0.6 });
   kit.light(0.4, H - 1.6, -7.6, 0x9ad8bc, 46).range = 13;
   // (as duas do salão moram nos arcos do norte, na fonte que corre e na que secou: a luz sai de um lugar, não do ar)
-  kit.light(X0 + 1.9, F + 4.1, -19.3, 0x9ad8bc, 42).range = 12;
-  kit.light(X1 - 1.9, F + 4.1, -19.3, 0x9ad8bc, 36).range = 12;
+  kit.light(X0 + 2.5, F + 3.1, -19.0, 0x9ad8bc, 36).range = 12;
+  kit.light(X1 - 2.5, F + 3.1, -19.0, 0x9ad8bc, 32).range = 12;
   kit.light(5.4, H - 1.8, -5.0, 0x9ad8bc, 36).range = 10;
   arteLinhas({
     kit, B, M, boxes, rects, caixa: SALA.caixa, F, H, muro: { z0: MU.z0, z1: MU.z1, topo: TOPO }, porta: PO, escada: ES, altar: AL, saidaZ: SALA.mundo.saida.z, entradaX: SALA.mundo.entrada.x, lf,
