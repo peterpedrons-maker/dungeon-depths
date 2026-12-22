@@ -73,7 +73,7 @@ class Risco {
   }
   bota(d: number, i: VItem[], livre = false) {
     const t = livre ? undefined : tomDe(d);
-    if (t !== undefined) for (const q of i) if (q.t === undefined || (q.t < 4 && t === 4)) q.t = t;
+    if (t !== undefined) for (const q of i) if (q.t === undefined || (q.t < 4 && t === 4)) q.t = t; // (a luz das janelas fica: 6)
     this.o.push({ d, i });
   }
   // um risco no espaço
@@ -126,11 +126,11 @@ const fachada = (R: Risco, seed: number, y0: number, h: number, d: number, porta
     const acesa = q() < 0.52;
     if (k === pd) {
       const a: V3[] = [at(u - m * 1.15, y0), at(u - m * 1.15, y0 + 1.5), at(u - m * 0.7, y0 + 1.95), at(u, y0 + 2.1), at(u + m * 0.7, y0 + 1.95), at(u + m * 1.15, y0 + 1.5), at(u + m * 1.15, y0)];
-      if (acesa) i.push(...R.f(a, 0.55, d > 58 ? 0 : 2));
+      if (acesa) i.push(...R.f(a, 0.6, 6));
       i.push(...R.r(a, { fino: d > 24 }));
     } else {
       const a: V3[] = [at(u - m * 0.8, y0 + 1.35), at(u - m * 0.8, y0 + 2.15), at(u + m * 0.8, y0 + 2.15), at(u + m * 0.8, y0 + 1.35)];
-      if (acesa) i.push(...R.f(a, 1, d > 58 ? 0 : 3));
+      if (acesa) i.push(...R.f(a, 1, 6));
       else if (d < 48) i.push(...R.r([...a, a[0]], { fino: true }));
     }
   }
@@ -423,7 +423,7 @@ export const aMesa = (t: number): VCena => {
     mesa.push({ f: roda(x, y + 0.7, 3.4, 14, 0.7), k: 0 }, { f: b, k: 0 }, { f: b, k: 0.9 }, { p: roda(x, y - 1.6, 3.2, 14, 0.75), apaga: true }, { f: roda(x, y - 1.6, 2.7, 12, 0.5), k: 0.2, t: 4 });
   }
   const fl = 1 + 0.18 * Math.sin(t * 17) + 0.1 * Math.sin(t * 29);
-  mesa.push({ f: [[68, 39.8], [73.5, 39.8], [72.6, 38], [68.6, 38]], k: 1 }, { f: [[69.8, 37.8], [70.1 + 0.3 * Math.sin(t * 13), 37.8 - 3.4 * fl], [71.4, 37.8]], k: 1, t: 3 });
+  mesa.push({ f: [[68, 39.8], [73.5, 39.8], [72.6, 38], [68.6, 38]], k: 1 }, { f: [[69.8, 37.8], [70.1 + 0.3 * Math.sin(t * 13), 37.8 - 3.4 * fl], [71.4, 37.8]], k: 1, t: 6 });
   mesa.push({ f: roda(50.5, 39.6, 2.6, 12, 1.2), k: 0.75, t: 0 }, { p: [[49, 38.9], [50, 40.2]], apaga: true }, { p: [[51, 38.7], [52, 40]], apaga: true });
   return { g: [{ i: par, ferve: 0 }, { i, ferve: 2 }, { i: [...e, ...d], ferve: 2 }, { i: mesa, ferve: 4 }], luz: 0.03 + 0.02 * Math.sin(t * 11) };
 };

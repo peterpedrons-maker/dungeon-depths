@@ -83,7 +83,7 @@ interface WordLay {
   cx: number; // o meio da palavra (px)
   t0: number; // quando o Contador a diz
 }
-const VELHO_RGB = [[0.45, 0.42, 0.52], [0.62, 0.59, 0.7]]; // (o giz velho, apagado: o que está longe, nos quadros animados)
+const VELHO_RGB = [[0.45, 0.42, 0.52], [0.62, 0.59, 0.7], [1, 0.74, 0.36]]; // (o giz velho, apagado: o que está longe, nos quadros animados)
 const HOLD = 4.5; // segundos parado com o quadro inteiro
 const WIPE = 1.0; // a dissolução
 const WORD_T = 0.45; // o tempo de escrever uma palavra da legenda

@@ -7,7 +7,7 @@ import { bayer, chaikin, chalkDot, hash, rnd, type Plot } from '../../scene/chal
 
 export const VIVO_FPS = 12;
 export type P2 = [number, number];
-// uma forma cheia: `k` = quanto de giz (0 = só apaga o que está atrás; 1 = cheio); `t` = o tom (0..3 claro, -1 pó, 4 velho, 5 meio velho)
+// uma forma cheia: `k` = quanto de giz (0 = só apaga o que está atrás; 1 = cheio); `t` = o tom (0..3 claro, -1 pó, 4 velho, 5 meio velho, 6 luz de vela)
 export interface VCheio {
   f: number[][];
   k: number;
@@ -42,14 +42,15 @@ export interface VCena {
 }
 export type Vivo = (t: number, passo: number) => VCena;
 
-export function pintaVivo(tone: Int8Array, W: number, H: number, cena: VCena, q: { bx: number; by: number; sc: number }, passo: number) {
+export function pintaVivo(tone: Int8Array, W: number, H: number, cena: VCena, q: { bx: number; by: number; sc: number; cheia?: boolean }, passo: number) {
   const { bx, by, sc } = q;
   tone.fill(-2);
   // (o desenho não passa por cima da moldura)
-  const X0 = Math.max(0, Math.round(bx + 3.8 * sc));
-  const X1 = Math.min(W, Math.round(bx + 116.2 * sc));
-  const Y0 = Math.max(0, Math.round(by + 3.3 * sc));
-  const Y1 = Math.min(H, Math.round(by + 46.7 * sc));
+  // (`cheia`: sem moldura, a tela inteira)
+  const X0 = q.cheia ? 0 : Math.max(0, Math.round(bx + 3.8 * sc));
+  const X1 = q.cheia ? W : Math.min(W, Math.round(bx + 116.2 * sc));
+  const Y0 = q.cheia ? 0 : Math.max(0, Math.round(by + 3.3 * sc));
+  const Y1 = q.cheia ? H : Math.min(H, Math.round(by + 46.7 * sc));
   let gi = 0;
   for (const gr of cena.g) {
     gi++;
