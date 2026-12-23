@@ -28,6 +28,7 @@ export interface InscribeOpts {
   frame?: boolean; // moldura talhada em volta de cada símbolo (rótulo de pedestal)
   plaque?: boolean; // moldura talhada em volta da FRASE inteira (tablete confirmado)
   chalk?: boolean; // escrita A GIZ, à mão (os títulos dos autos, a acusação do altar): sem sulco, sem cal e sem brilho; branco frio e falhado
+  longe?: number; // a grossura do traço (2 a 4; o comum é 2,5): (com `chalk`, cap. 5) giz para se ler a 30 m: o traço firme (as passadas quase no mesmo lugar, para os pontos e os anéis não se fecharem) e quase sem falhas
   lead?: boolean; // ornamento de ABERTURA: um losango talhado antes da 1ª palavra (marca onde a frase começa; não é palavra)
   raso?: boolean; // (cenógrafo, §246) TALHADO RASO, à mão, sem cal: o risco de quem não era pedreiro (o boato riscado na pedra). Sulco fino, o traço na cor da pedra raspada, falhado
 }
@@ -131,19 +132,20 @@ function tex(c: HTMLCanvasElement, crisp = false, rimA = 255): THREE.CanvasTextu
 // tremido (cada passada sai um tico fora do lugar) e falhado (o giz pula na pedra áspera). Sem sulco escuro, sem cal, sem moldura: quem vê
 // a diferença entre talhado (é da Casa) e riscado (alguém escreveu) não confunde o título com uma frase confirmada.
 const CHALK = '#dfe8f2';
-function chalkCanvas(id: string, seed: number): { c: HTMLCanvasElement; parts: number } {
+function chalkCanvas(id: string, seed: number, longe = 0): { c: HTMLCanvasElement; parts: number } {
   const glyphs = glyphsOf(id);
   const parts = Math.max(1, glyphs.length);
   const c = scratch(parts * CELL + PAD * 2, CELL + PAD * 2);
   const ctx = c.getContext('2d', { willReadFrequently: true })!;
   const r = rng(seed);
+  const raio = longe || 2.5;
   // (o traço engordado como a cal das talhadas, para ler a 5 m, mas sem o sulco: cada passada um pouco fora do lugar)
   for (let pass = 0; pass < 4; pass++) {
-    const jx = (r() - 0.5) * 4;
-    const jy = (r() - 0.5) * 4;
+    const jx = (r() - 0.5) * (longe ? 1.5 : 4);
+    const jy = (r() - 0.5) * (longe ? 1.5 : 4);
     for (let a = 0; a < 8; a++) {
-      const dx = Math.round(jx + Math.cos((a / 8) * Math.PI * 2) * 2.5);
-      const dy = Math.round(jy + Math.sin((a / 8) * Math.PI * 2) * 2.5);
+      const dx = Math.round(jx + Math.cos((a / 8) * Math.PI * 2) * raio);
+      const dy = Math.round(jy + Math.sin((a / 8) * Math.PI * 2) * raio);
       glyphs.forEach((g, i) => drawGlyph(ctx, g, Math.round(PAD + CELL * (i + 0.5) + dx), Math.round(PAD + CELL / 2 + dy), GLYPH_SIZE, CHALK));
     }
   }
@@ -156,7 +158,7 @@ function chalkCanvas(id: string, seed: number): { c: HTMLCanvasElement; parts: n
       const rr = r();
       // o giz pula: falhas em riscos inclinados (a direção da mão) e grãos soltos
       const streak = Math.sin((x + y * 0.6) * 0.9 + seed) > 0.72;
-      if ((streak && rr < 0.55) || rr < 0.12) d[o + 3] = 0;
+      if (longe ? streak && rr < 0.3 : (streak && rr < 0.55) || rr < 0.12) d[o + 3] = 0;
       else if (rr < 0.4) d[o + 3] = 150;
     }
   }
@@ -332,7 +334,7 @@ export function makeInscription(group: THREE.Group, o: InscribeOpts, surfaces: T
     c: HTMLCanvasElement;
   }
   const leadW = o.lead ? size * 0.85 : 0;
-  const items: Item[] = o.words.map((w, i) => (w ? { id: w, c: o.chalk ? chalkCanvas(w, seed + i * 31).c : o.raso ? rasoCanvas(w, age, seed + i * 31).c : wordCanvas(w, age, seed + i * 31, !!o.frame).c } : { id: null, c: gapCanvas() }));
+  const items: Item[] = o.words.map((w, i) => (w ? { id: w, c: o.chalk ? chalkCanvas(w, seed + i * 31, o.longe).c : o.raso ? rasoCanvas(w, age, seed + i * 31).c : wordCanvas(w, age, seed + i * 31, !!o.frame).c } : { id: null, c: gapCanvas() }));
   const widths = items.map((it) => it.c.width * pxm);
   const total = widths.reduce((a, b) => a + b, 0) + GAP * (items.length - 1) + (o.lead ? leadW + GAP : 0);
   const h = (CELL + PAD * 2) * pxm;

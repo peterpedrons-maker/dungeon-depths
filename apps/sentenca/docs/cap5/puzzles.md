@@ -219,7 +219,60 @@ Os mesmos **ecos que escorregam em ordem** (por fazer, fora das faixas). Nem gem
 }
 ```
 
-## 12. A pista da s12 (projeto)
+## 12. A pista da s12, vista da beira (s4) · para o `cenografo` · `tools/verify_c5_pista12.mjs`
+
+> 23/12. Só a pista (as calhas e os braseiros do abismo). A sala 12 em si se projeta depois. O desenho desenrolado das duas paredes: `docs/cap5/pista12.png`.
+> Os números que valem são os do bloco CALHAS, no fim: o verificador os lê. `node tools/verify_c5_pista12.mjs --tabela` já os dá em `V(x, y, z)` do `abismo.ts`.
+
+### 12.1 A ideia
+**A parede que não se vê do parapeito é a do próprio parapeito.** O dado sai da s12 por uma fresta e corre para o oeste, colado na parede do sul, dobra o canto e
+desce a parede do oeste até o tobogã. Do parapeito se veem o oeste e os quatro braseiros. O sul, onde as calhas mais se embaralham, só se vê **de frente**: da beira, oito salas antes.
+- **O que ele faz na s12** (o esboço que a pista serve): escreve a descida antes de soltar o dado, uma palavra por bifurcação, **ACIMA** ou **ABAIXO** (ensinadas no painel da s5).
+  São 11. As quatro últimas ele lê dali; as sete primeiras ele viu e não sabia que eram uma pergunta.
+- **Por que ACIMA e ABAIXO, e não esquerda e direita:** a parede vista de frente e vista de dentro são espelhadas; o alto e o baixo não mudam.
+
+### 12.2 O que existe nas paredes
+- **Uma fresta** na parede do sul, à direita da janela para quem olha da beira (o ponto L), 6 m acima do chão do parapeito: por dentro, um **púlpito** a que se sobe pela galeria (os pés a -111,4; a calha a 35 cm deles). É de
+  lá que o dado sai. A fresta tem 50 cm e faz um cotovelo: por ela não se olha.
+- **Parede do sul e canto:** sete bifurcações (F1 a F7) e três pontas **partidas** (Q1, Q2, Q3), onde a calha acaba no ar.
+- **Parede do oeste:** quatro bifurcações (G1 a G4) e os **quatro braseiros**, nesta ordem de descida: **A** (z -3,6), **B** (z -6,9), **C** (z -18), **D** (z -10,9, na volta). Todos
+  apagados, em nichos pequenos (1,3 × 1,05 m), com a calha passando no pé.
+- **O fim:** a calha do dado cai no tobogã no **DESVIO** (41,5; 91; -124,6), e os dois acabam juntos no lago. Quem escorregar na s13 vê ali a calha por onde só o dado passou: subir por ela é
+  o caminho da gema 2.
+- **Os quatro braseiros mudam de lugar:** os NICHOS de hoje (dois no leste, dois no oeste) saem. O tobogã fica aceso pelo clarão; se o leste ou o norte ficarem escuros demais, é o clarão que sobe.
+
+### 12.3 O que engana
+- **No sul, quem erra não cai logo.** Toda saída errada entra numa de duas calhas compridas e lisas, a de cima ou a de baixo, que correm junto da certa até quase o canto e acabam no ar.
+  A queda se ouve sempre entre 4,0 e 4,4 s: nem o som nem o tempo dizem **onde** foi o erro.
+- **No oeste, nada está partido:** toda saída chega ao lago. A errada só passa longe de um braseiro.
+
+### 12.4 A resposta
+**ACIMA ABAIXO ACIMA ACIMA ABAIXO ACIMA ABAIXO** (o sul) **ABAIXO ACIMA ABAIXO ACIMA** (o oeste). O dado passa por A, B, C e D: 49 m, 20 s.
+
+### 12.5 O que se vê de onde (medido)
+
+| de onde | o que se vê | no PC | no celular |
+|---|---|---|---|
+| **a beira** (s4), de qualquer lugar da borda | a parede do sul inteira, a 28 m; o melhor lugar é do meio para o oeste (x -6,5) | calha 4 px, saídas 7,6 px, passo 9,8 px | 2,9 · 5,4 · 7,0 px |
+| **a varanda 5→6** | só F1, F2 e F3, a 20 m, da ponta norte; o resto fica embaixo do peitoril | | saídas 7,3 px, passo 9,1 px |
+| **o parapeito** (s12) | do sul, nada depois da primeira bifurcação (544 lugares, até pulando), nem o dado caindo; do oeste, tudo, e os quatro braseiros | calha 4,7 px, saídas 12 px | 3,3 · 8,6 px |
+
+«Saídas»: quanto as duas pontas de uma bifurcação se separam na tela; «passo»: de uma bifurcação à outra. **O celular, da beira, está no limite:** a calha não pode ser mais fina nem mais escura.
+
+### 12.6 Como se volta para olhar
+Pelas salas já abertas: até a varanda ~160 m, ~45 s; até a beira ~190 m, ~55 s. Nada pode se desfazer no caminho: **o que ele escreveu na s12 fica escrito** quando ele sai.
+
+### 12.7 A sorte
+Ao acaso, 1 em 2.048. Quem lê o oeste e adivinha o sul: 128 combinações, ~65 tentativas de ~53 s, ~57 min, contra ~10 min de pensar e voltar (5,7 vezes).
+
+### 12.8 O que a arte não pode mudar
+1. **As posições** do bloco CALHAS (30 cm para fora do plano da rocha) e a largura de 60 cm. No sul, nada delas sai mais de 50 cm da parede: mais que isso aparece do parapeito.
+2. **A calha se lê a 30 m, no escuro, com tudo apagado:** borda clara e contínua, mais clara que os sulcos da rosca; nenhum sulco da rocha imita uma calha nessas duas paredes. A névoa da s4 já come metade do contraste a 29 m.
+3. **As pontas partidas se leem partidas:** 50 cm de pedra lisa ou mais em volta de cada uma; nada embaixo que pareça a continuação.
+4. **Nenhuma marca** diz qual é a certa: nem desgaste, nem cor, nem brilho, nem eco escorregando por elas.
+5. **A boca do tobogã (s13) fica fechada**, com a pedra rente à face de dentro da galeria, até a s12 se resolver: de pé dentro dela se veria o sul. O peitoril da janela não se sobe, e ninguém chega a menos de 85 cm da face da rocha.
+6. **Os títulos ficam onde estão** (as calhas já desviam deles, das bocas e do tobogã). A galeria do parapeito precisa de teto mais alto na ponta oeste, para o púlpito (hoje 16,6 em `abismolab.ts`; precisa de 19,2 ali).
+7. Os braseiros continuam quatro (o shader do abismo tem quatro) e se veem apagados, os quatro, da beira.
 
 <!-- CALHAS:s12 -->
 ```json
@@ -231,54 +284,53 @@ Os mesmos **ecos que escorregam em ordem** (por fazer, fora das faixas). Nem gem
   "janela":{"x":[1.05,9.35],"zMin":0.85,"parede":0.5},
   "custo":{"escrever":1,"lancar":14,"recusa":8,"pensar":10},
   "pontos": [
-    {"id":"L","p":[51.65,105.7,-111.35],"sul":true},
-    {"id":"F1","p":[50.8,105.7,-111.45],"sul":true,"fork":true},
-    {"id":"F2","p":[49.4,105.7,-111.55],"sul":true,"fork":true},
-    {"id":"F3","p":[48,105.7,-112.65],"sul":true,"fork":true},
-    {"id":"F4","p":[46.6,105.7,-112.75],"sul":true,"fork":true},
-    {"id":"F5","p":[45.2,105.7,-112.85],"sul":true,"fork":true},
-    {"id":"F6","p":[43.82,105.7,-113.95],"sul":true,"fork":true},
-    {"id":"F7","p":[42.56,105.41,-114.05],"sul":true,"fork":true},
-    {"id":"b1","p":[49.4,105.7,-112.8],"sul":true},
-    {"id":"b2","p":[48,105.7,-113.75],"sul":true},
-    {"id":"b3","p":[46.6,105.7,-113.9],"sul":true},
-    {"id":"b4","p":[45.2,105.7,-114.05],"sul":true},
-    {"id":"b5","p":[43.82,105.7,-115.05],"sul":true},
-    {"id":"b6","p":[42.56,105.41,-115.2],"sul":true},
-    {"id":"Q1","p":[42.23,105.25,-115.23],"sul":true,"quebrada":true},
-    {"id":"a1","p":[45.2,105.7,-111.8],"sul":true},
-    {"id":"a2","p":[43.82,105.7,-112.92],"sul":true},
-    {"id":"Q2","p":[41.91,105.05,-113.05],"sul":true,"quebrada":true},
-    {"id":"Q3","p":[41.91,105.05,-114.1],"sul":true,"quebrada":true},
-    {"id":"A","p":[40.79,103.84,-115.45],"braseiro":true},
-    {"id":"G1","p":[40.32,102.37,-115.6],"fork":true},
-    {"id":"B","p":[40.3,100,-117],"braseiro":true},
-    {"id":"G2","p":[40.3,98.2,-117.12],"fork":true},
-    {"id":"c1","p":[40.3,96.4,-116]},
-    {"id":"c2","p":[40.3,94.6,-117.3]},
+    {"id":"L","p":[51.65,105.7,-111.05],"sul":true},
+    {"id":"F1","p":[50.8,105.7,-111.15],"sul":true,"fork":true},
+    {"id":"F2","p":[49.4,105.7,-111.25],"sul":true,"fork":true},
+    {"id":"F3","p":[48,105.7,-112.4],"sul":true,"fork":true},
+    {"id":"F4","p":[46.6,105.7,-112.5],"sul":true,"fork":true},
+    {"id":"F5","p":[45.2,105.7,-112.6],"sul":true,"fork":true},
+    {"id":"F6","p":[43.82,105.7,-113.75],"sul":true,"fork":true},
+    {"id":"F7","p":[42.56,105.41,-113.85],"sul":true,"fork":true},
+    {"id":"b1","p":[49.4,105.7,-112.7],"sul":true},
+    {"id":"b2","p":[48,105.7,-113.7],"sul":true},
+    {"id":"b3","p":[46.6,105.7,-113.85],"sul":true},
+    {"id":"b4","p":[45.2,105.7,-114.1],"sul":true},
+    {"id":"Q1","p":[42.95,105.55,-115.2],"sul":true,"quebrada":true},
+    {"id":"a1","p":[44.85,105.7,-111.58],"sul":true},
+    {"id":"a2","p":[43.31,105.64,-112.7],"sul":true},
+    {"id":"Q2","p":[41.76,104.95,-112.8],"sul":true,"quebrada":true},
+    {"id":"Q3","p":[41.69,104.89,-113.92],"sul":true,"quebrada":true},
+    {"id":"e1","p":[41.69,104.89,-115.1]},
+    {"id":"A","p":[40.36,102.67,-115.35],"braseiro":true},
+    {"id":"G1","p":[40.3,101.3,-115.48],"fork":true},
+    {"id":"B","p":[40.3,99.1,-117],"braseiro":true},
+    {"id":"G2","p":[40.3,97.6,-117.12],"fork":true},
+    {"id":"c1","p":[40.3,95.9,-115.8]},
+    {"id":"c2","p":[40.3,94.2,-117.3]},
     {"id":"G3","p":[40.3,91.8,-117.45],"fork":true},
-    {"id":"C","p":[40.3,88,-118.95],"braseiro":true},
+    {"id":"C","p":[40.3,88,-119.02],"braseiro":true},
     {"id":"c3","p":[40.3,86.2,-117.7]},
-    {"id":"c4","p":[40.3,85,-119.15]},
-    {"id":"c5","p":[40.3,85.7,-119.95]},
-    {"id":"c6","p":[40.3,91,-120.3]},
-    {"id":"G4","p":[40.3,93,-120.7],"fork":true},
+    {"id":"c4","p":[40.3,84.8,-119.2]},
+    {"id":"c5","p":[40.3,86,-120.15]},
+    {"id":"c6","p":[40.3,91,-120.4]},
+    {"id":"G4","p":[40.3,93,-120.8],"fork":true},
     {"id":"D","p":[40.3,95.1,-121.4],"braseiro":true},
     {"id":"c7","p":[40.3,94.1,-122.5]},
     {"id":"c8","p":[40.3,92.1,-123.3]},
-    {"id":"d1","p":[40.3,96.1,-118.5]},
-    {"id":"d2","p":[40.3,93.2,-119.7]},
+    {"id":"d1","p":[40.3,95.9,-118.5]},
+    {"id":"d2","p":[40.3,93.2,-119.65]},
     {"id":"FIM","p":[41.5,91,-124.6],"solto":true}
   ],
   "calhas": [
     ["L","F1"], ["F1","F2","acima"], ["F1","b1","abaixo"], ["F2","a1","acima"], ["F2","F3","abaixo"], ["F3","F4","acima"], 
     ["F3","b3","abaixo"], ["F4","F5","acima"], ["F4","b4","abaixo"], ["F5","a2","acima"], ["F5","F6","abaixo"], ["F6","F7","acima"], 
-    ["F6","b6","abaixo"], ["F7","Q3","acima"], ["F7","A","abaixo"], ["b1","b2"], ["b2","b3"], ["b3","b4"], 
-    ["b4","b5"], ["b5","b6"], ["b6","Q1"], ["a1","a2"], ["a2","Q2"], ["A","G1"], 
-    ["G1","c1","acima"], ["G1","B","abaixo"], ["B","G2"], ["G2","c2","acima"], ["G2","d1","abaixo"], ["c1","c2"], 
-    ["c2","G3"], ["G3","c3","acima"], ["G3","C","abaixo"], ["c3","c4"], ["C","c4"], ["c4","c5"], 
-    ["c5","c6"], ["d1","d2"], ["d2","c6"], ["c6","G4"], ["G4","D","acima"], ["G4","c8","abaixo"], 
-    ["D","c7"], ["c7","c8"], ["c8","FIM"]
+    ["F6","Q1","abaixo"], ["F7","Q3","acima"], ["F7","e1","abaixo"], ["e1","A"], ["b1","b2"], ["b2","b3"], 
+    ["b3","b4"], ["b4","Q1"], ["a1","a2"], ["a2","Q2"], ["A","G1"], ["G1","c1","acima"], 
+    ["G1","B","abaixo"], ["B","G2"], ["G2","c2","acima"], ["G2","d1","abaixo"], ["c1","c2"], ["c2","G3"], 
+    ["G3","c3","acima"], ["G3","C","abaixo"], ["c3","c4"], ["C","c4"], ["c4","c5"], ["c5","c6"], 
+    ["d1","d2"], ["d2","c6"], ["c6","G4"], ["G4","D","acima"], ["G4","c8","abaixo"], ["D","c7"], 
+    ["c7","c8"], ["c8","FIM"]
   ]
 }
 ```

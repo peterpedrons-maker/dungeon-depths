@@ -81,6 +81,7 @@ export function buildC5PedraMolhada(ctx: Ctx): Room {
   const U = luz5({ agua: SALA.sulco });
   const ROCHA = rocha5(U, { lavra: [-13.5, -7] }); // (em blocos perto da cidade; gasta e lisa do outro lado da grade)
   const PRANCHA = [0x8a7058, 0x74604e].map((color) => new THREE.MeshLambertMaterial({ color, emissive: 0x14110f }));
+  const TRAVE = new THREE.MeshLambertMaterial({ color: 0x4a3a34, emissive: 0x0a0809 });
   const LISA = rocha5(U, { claro: 1.5, brilho: 1.5, sulcos: 0 });
   const ESCURA = rocha5(U, { claro: 0.62, brilho: 0.6, sulcos: 0 }); // (o fundo da frase e dos números: a cal se lê nela mesmo com a tocha ao lado)
   const FERRO = new THREE.MeshLambertMaterial({ color: 0x4c4856, emissive: 0x07060a });
@@ -168,11 +169,30 @@ export function buildC5PedraMolhada(ctx: Ctx): Room {
     }
     // (a testa da tampa no lado da soleira: fecha a altura da gola, e sobe com ela)
     poe(0.1, T0 - 0.02, fz1 - fz0, PRANCHA[0], px0 + 0.07, T0 / 2, (fz0 + fz1) / 2);
+    // POR BAIXO (quem vem da beira só vê este lado): as duas travessas e a escora que prendem as pranchas, na madeira escura de quem nunca viu fogo
+    const zz = [fz0 + 0.22, fz1 - 0.2];
+    for (const z of zz) poe(fx1 - fx0 - 0.06, 0.09, 0.15, TRAVE, (fx0 + fx1) / 2, T1 - 0.135, z);
+    for (let f = 0; f < 4; f++) poe(0.13, 0.06, zz[1] - zz[0], TRAVE, fx0 + (f + 0.5) * L, T1 - 0.12, (fz0 + fz1) / 2);
+    for (let f = 0; f < 4; f++) for (const z of zz) poe(0.07, 0.03, 0.07, FERRO, fx0 + (f + 0.5) * L, T1 - 0.19, z);
     for (const m of L0.flush(new Kit(TEMA5), false)) {
       m.userData.noShadow = true;
       tampa.add(m);
       kit.surfaces.push(m);
     }
+  }
+  // (as frestas: a luz das tochas da sala, vista de baixo entre as folhas da tampa. Só com ela fechada: há um lugar aceso do outro lado)
+  const frestas = new THREE.Group();
+  {
+    const m = new THREE.MeshBasicMaterial({ color: 0xb87434 });
+    const [a, b] = [px0 + 0.02, px1 - 0.22];
+    const gs = [1, 2, 3].map((f) => new THREE.BoxGeometry(0.028, 0.012, Z1 - pz0 - 0.3).translate(a + (f * (b - a)) / 4, T1 - 0.092, (pz0 + 0.22 + Z1) / 2));
+    gs.push(new THREE.BoxGeometry(b - a, 0.012, 0.022).translate((a + b) / 2, T1 - 0.092, Z1 - 0.03));
+    for (const g of gs) {
+      const q = new THREE.Mesh(g, m);
+      q.userData.noShadow = q.userData.noCollide = q.userData.noPlan = true;
+      frestas.add(q);
+    }
+    kit.group.add(frestas);
   }
   // (k: 0 = fechada, 1 = levantada contra a gola do norte, onde fica de guarda-corpo)
   let tampaK = ctx.flag('atalho5') ? 1 : 0;
@@ -180,6 +200,7 @@ export function buildC5PedraMolhada(ctx: Ctx): Room {
   const poeTampa = () => {
     const e = tampaK * tampaK * (3 - 2 * tampaK);
     tampa.rotation.x = -e * 1.72;
+    frestas.visible = tampaK < 0.02;
     if (tampaK < 0.5) caixaTampa.min.set(px0, 0.24, pz0), caixaTampa.max.set(px1, T1 + 0.2, Z1);
     else caixaTampa.min.set(px0, T0, pz0 - 0.15), caixaTampa.max.set(px1, T0 + 1.3, pz0 + 0.2);
   };

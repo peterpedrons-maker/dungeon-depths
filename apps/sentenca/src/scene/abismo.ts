@@ -64,20 +64,34 @@ export const BOCAS: Record<BocaId, Boca> = {
   s12: { c: V(3.7, 11.5, 0), n: [0, -1], w: 4.6, h: 4.3, prof: 0.5, janela: true, reto: 0.55 },
   s13: { c: V(8, 11, 0), n: [0, -1], w: 2.5, h: 3.1, prof: 0.5 },
   s14: { c: V(12, 0, -12), n: [-1, 0], w: 2.3, h: 3.1, prof: 2.6 },
-  portao6: { c: V(-12, -1.2, -6), n: [1, 0], w: 4, h: 6, prof: 2.6, aro: 0.75, reto: 0.2 },
+  portao6: { c: V(-12, -1.2, -6), n: [1, 0], w: 4, h: 6, prof: 2.6, aro: 0.75, reto: 0.2, fundo: 3.4 }, // (o fundo claro: a luz fria da água que sai por ele; as barras se desenham contra ela, e o portão se lê lá de cima)
   boca6: { c: V(-7, 7, 0), n: [0, -1], w: 2.6, h: 3.2, prof: 2.6 },
 };
 // ONDE VÃO OS TÍTULOS A GIZ (planta §1 e §5; o texto é do narrador): o meio do lugar, para onde olha e o tamanho livre (largura × altura, m).
-// A pedra ali é lisa e está VAZIA de propósito
+// A pedra ali é lisa, mais escura e está VAZIA de propósito. O TAMANHO sai da borda da s4: a 28 m, na tela pequena do jogo (180 linhas), um símbolo
+// precisa de ~3 m para dar 14 pixels, que é quando o desenho se reconhece (docs/cap5/arte.md). Dois ficam AO LADO da boca, e não em cima: o da s14
+// porque, em cima, a calha da parede leste o esconde de quase toda a borda; o da boca6 porque ali passam as calhas do dado (s12; docs/cap5/puzzles.md)
 export const TITULOS: Record<BocaId, { p: THREE.Vector3; n: [number, number]; w: number; h: number }> = {
-  s6: { p: V(-12, 26, -6), n: [1, 0], w: 5, h: 1.5 },
-  s8: { p: V(-6.5, 23.2, 0), n: [0, -1], w: 5, h: 1.5 },
-  s12: { p: V(2.6, 17.3, 0), n: [0, -1], w: 5, h: 1.5 },
-  s13: { p: V(8, 15.2, 0), n: [0, -1], w: 3.6, h: 1.4 },
-  s14: { p: V(12, 4.5, -12), n: [-1, 0], w: 5, h: 1.5 },
-  portao6: { p: V(-12, 6.6, -6), n: [1, 0], w: 5, h: 1.5 },
-  boca6: { p: V(-7, 11.6, 0), n: [0, -1], w: 5, h: 1.5 },
+  s6: { p: V(-12, 26.9, -6.6), n: [1, 0], w: 5.4, h: 2.6 }, // (FICAR é deitado: três pontos e um traço)
+  s8: { p: V(-6, 24.1, 0), n: [0, -1], w: 7.4, h: 3.7 },
+  s12: { p: V(3.4, 18.2, 0), n: [0, -1], w: 3.2, h: 3.2 },
+  s13: { p: V(8, 16.5, 0), n: [0, -1], w: 3.2, h: 3.2 },
+  s14: { p: V(12, 2.5, -6.9), n: [-1, 0], w: 6.8, h: 3.4 },
+  portao6: { p: V(-12, 7.4, -6), n: [1, 0], w: 3.4, h: 3.4 },
+  boca6: { p: V(-3.6, 8.8, 0), n: [0, -1], w: 3.2, h: 3.2 },
 };
+// quanto a parede do sul se adianta em `x` (os cantos dela são redondos): o giz de um título largo acompanha a pedra
+export const curvaDoSul = (x: number) => (Math.abs(x) > 8 ? 4 - Math.sqrt(Math.max(0, 16 - (Math.abs(x) - 8) ** 2)) : 0);
+// onde a pedra dos títulos foi alisada (0 a 1): mais escura, para o giz saltar
+function lousa(x: number, y: number, z: number, nx: number, nz: number) {
+  let k = 0;
+  for (const t of Object.values(TITULOS)) {
+    if (nx * t.n[0] + nz * t.n[1] < 0.8) continue;
+    const a = Math.max(0, Math.abs(t.n[0] ? z - t.p.z : x - t.p.x) - t.w / 2);
+    k = Math.max(k, 1 - ss(0.1, 1.5, Math.hypot(a, Math.max(0, Math.abs(y - t.p.y) - t.h / 2))));
+  }
+  return k;
+}
 // OS QUATRO BRASEIROS, na ordem da descida: em nichos na parede, do lado de fora da calha (y e z da planta: o desenho «o que se vê da beira»)
 const NICHOS: { z: number; lado: 1 | -1 }[] = [{ z: -6, lado: 1 }, { z: -16, lado: 1 }, { z: -20, lado: -1 }, { z: -15, lado: -1 }];
 
@@ -356,12 +370,12 @@ function paredesGeo() {
       const [x, z, nx, nz] = contorno(u, ss(20, 23.6, y));
       let D = recuo(i === nu ? 0 : u, x, y, z, nx, nz);
       // (debaixo da beira a parede para um palmo antes do piso dela: recuada até ali, aparecia riscada por cima dele)
-      const sob = nz > 0.8 && Math.abs(y - AB.BEIRA) < 0.3;
+      const sob = (nz > 0.8 || z < -25.9) && Math.abs(y - AB.BEIRA) < 0.3; // (nas quinas a normal é torta: vale o lugar)
       if (nz > 0.8 && y > 21.8 && y < 24.3) D = Math.min(D, 0.1);
       base.push([x, y, z, nx, nz]);
       pos.push(x - nx * D, sob ? 23.2 : y, z - nz * D);
       // (o fundo dos sulcos mais escuro, o lábio polido mais claro)
-      const k = 1.0 - 0.36 * ss(0.3, 1.5, D) + 0.4 * ss(0.1, -0.35, D);
+      const k = (1.0 - 0.36 * ss(0.3, 1.5, D) + 0.4 * ss(0.1, -0.35, D)) * (1 - 0.5 * lousa(x, y, z, nx, nz));
       cor.push(k, k, k);
       uv.push(u / (VOLTA / 24), (y + (PASSO / VOLTA) * u) / 4); // (as camadas da pedra seguem a rosca)
     }
@@ -583,9 +597,9 @@ function gradeGeo() {
   for (let i = -2; i <= 2; i++) {
     const z = b.c.z + i * 0.68;
     const h = b.c.y + (meiaLargura(b, b.h * (1 - 0.07 * i * i)) > 0 ? b.h : b.h - 0.3) + 0.1;
-    gs.push(bloco(-12.95, -12.67, b.c.y - 0.6, h, z - 0.13, z + 0.13, 0.95, 3));
+    gs.push(bloco(-12.95, -12.67, b.c.y - 0.6, h, z - 0.13, z + 0.13, 0.3, 3));
   }
-  for (const y of [1.6, 3.4]) gs.push(bloco(-13.0, -12.62, y, y + 0.24, b.c.z - 1.95, b.c.z + 1.95, 1.05, 3));
+  for (const y of [1.6, 3.4]) gs.push(bloco(-13.0, -12.62, y, y + 0.24, b.c.z - 1.95, b.c.z + 1.95, 0.35, 3));
   return gs;
 }
 
@@ -601,7 +615,7 @@ interface LuzDoAbismo {
 const CLARAO = 8; // (o clarão, em vezes a luz do braseiro)
 const QUEDA0 = V(0, -0.3, -21.4); // o pé da queda
 const QUEDA1 = V(0, 21, -25.4);
-function rochaDoAbismo(tex: THREE.Texture, U: LuzDoAbismo, brilho: number, o: { spec?: number; forca?: number } = {}) {
+function rochaDoAbismo(tex: THREE.Texture, U: LuzDoAbismo, brilho: number, o: { spec?: number; forca?: number; cinza?: number } = {}) {
   const { q, reduce } = aguaQual();
   const polida = q !== 'baixa';
   // (qualidade baixa: a pedra sem brilho, e sem a rede da água)
@@ -633,6 +647,7 @@ function rochaDoAbismo(tex: THREE.Texture, U: LuzDoAbismo, brilho: number, o: { 
       .replace(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
+        ${o.cinza ? `diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15))) * vec3(0.98, 0.94, 1.22), 0.8) * 1.2;` : ''}
         {
           vec3 nA = normalize(vAbN);
           vec3 olho = normalize(vAbE - vAb);
@@ -649,7 +664,7 @@ function rochaDoAbismo(tex: THREE.Texture, U: LuzDoAbismo, brilho: number, o: { 
           #if POLIDA
           if (vAb.y < 9.0 && vAb.y > -0.4) r = min(1.6, pow(redeAb(mod((abs(nA.x) > abs(nA.z) ? vAb.zy : vAb.xy) * vec2(0.8, 0.55), 6.2832) - 25.0, uT * 0.45), 1.3)) * exp(-baixo / 3.4) * (1.0 - abs(nA.y));
           #endif
-          vec3 luzA = uFrio * (frio * 2.3 + lago * 0.7 + r * 0.55);
+          vec3 luzA = uFrio * (frio * 2.3 + lago * 1.0 + r * 0.55) * ${(o.cinza ?? 1).toFixed(2)};
           vec3 fogoA = vec3(0.0);
           // O CLARÃO DOS BRASEIROS: macio perto (ali quem manda é a luz de verdade), comprido longe
           for (int i = 0; i < 4; i++) {
@@ -663,7 +678,7 @@ function rochaDoAbismo(tex: THREE.Texture, U: LuzDoAbismo, brilho: number, o: { 
           float cinza = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15));
           totalEmissiveRadiance += (diffuseColor.rgb * luzA + mix(diffuseColor.rgb, vec3(cinza) * vec3(1.0, 0.98, 0.8), 0.8) * fogoA) * uDimA;
           // A MARCA DA ÁGUA: a linha clara que o lago deixou na pedra em volta (de cima, é ela que desenha o lago)
-          totalEmissiveRadiance += diffuseColor.rgb * uFrio * uDimA * 0.9 * smoothstep(0.24, 0.08, abs(vAb.y + 0.32 + 0.05 * sin(vAb.x * 1.9 + vAb.z * 1.3)));
+          totalEmissiveRadiance += diffuseColor.rgb * uFrio * uDimA * 1.8 * smoothstep(0.24, 0.08, abs(vAb.y + 0.32 + 0.05 * sin(vAb.x * 1.9 + vAb.z * 1.3)));
           #if POLIDA
           // o BRILHO COMPRIDO da queda na pedra lisa: o ponto da linha que o olho veria espelhado
           vec3 R = reflect(-olho, nA);
@@ -671,13 +686,20 @@ function rochaDoAbismo(tex: THREE.Texture, U: LuzDoAbismo, brilho: number, o: { 
           float b = dot(R, qd); float dq = dot(qd, qd); float e = dot(R, w0); float f = dot(qd, w0);
           float den = dq - b * b;
           vec3 Ls = qa + qd * clamp((f - b * e) / max(den, 0.01), 0.0, 1.0) - vAb;
-          float sp = pow(max(dot(R, normalize(Ls)), 0.0), 42.0);
+          float sp = pow(max(dot(R, normalize(Ls)), 0.0), 42.0) * (1.0 - step(21.5, vAb.y) * step(0.6, nA.y)); // (o chão da beira fica acima da queda: não a espelha)
           totalEmissiveRadiance += uFrio * diffuseColor.rgb * sp * ${(o.forca ?? 1).toFixed(2)} * 2.2 / (1.0 + dot(Ls, Ls) * 0.006) * uDimA;
           #endif
         }`,
-      );
+      )
+      // (a pedra acesa de perto passava do laranja para o rosa e o vermelho, que na paleta são só DELA: o quente fica entre a terracota e o ouro)
+      .replace('#include <opaque_fragment>', `{
+        float q = smoothstep(1.08, 1.4, outgoingLight.r / max(outgoingLight.b, 0.001));
+        outgoingLight.g = max(outgoingLight.g, outgoingLight.r * 0.47 * q);
+        outgoingLight.b = mix(outgoingLight.b, min(outgoingLight.b, outgoingLight.g * 0.55), q);
+      }
+      #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `abismo|${polida ? 1 : 0}|${reduce ? 1 : 0}|${o.forca ?? 1}`;
+  m.customProgramCacheKey = () => `abismo|${polida ? 1 : 0}|${reduce ? 1 : 0}|${o.forca ?? 1}|${o.cinza ?? 0}`;
   return m;
 }
 
@@ -713,22 +735,29 @@ const PEDRAS = new Map<string, THREE.Material>(); // (por qualidade: ela muda o 
 export function pedraDoAbismo() {
   const k = aguaQual().q;
   let m = PEDRAS.get(k);
-  if (!m) PEDRAS.set(k, (m = rochaDoAbismo(strataTexture(57, [104, 97, 124], { px: 128, bands: 5, veins: 1, speck: 0.012 }), U, 48)));
+  if (!m) PEDRAS.set(k, (m = rochaDoAbismo(strataTexture(57, [104, 97, 124], { px: 128, bands: 5, veins: 0, speck: 0.012 }), U, 48)));
   return m;
+}
+
+// (a borda da boca d'água passava por cima do chão da beira: um remendo liso no meio dele)
+function sobOPiso(g: THREE.BufferGeometry) {
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) if (p.getZ(i) < -26) p.setY(i, Math.min(p.getY(i), AB.BEIRA - 0.25));
+  return g;
 }
 
 export function makeAbismo(kit: Kit, ctx: Ctx, o: AbismoOpts = {}): Abismo {
   U.uFogo.value.forEach((f) => f.set(0, 0, 0, 0));
   const texC = slideTexture(53);
   const ROCHA = pedraDoAbismo();
-  const CALHA = rochaDoAbismo(texC, U, 90, { spec: 0x6a6090, forca: 1.6 });
+  const CALHA = rochaDoAbismo(texC, U, 90, { spec: 0x6a6678, forca: 1.6, cinza: 1.7 }); // (o polido é claro e quase cinza: no violeta cheio o brilho dele caía no roxo da paleta, que é só DELA)
 
   // ── a rocha inteira num desenho só ──
   const cal = calhaGeo();
   const abertas = new Set(o.abertas ?? []);
   const pedras: THREE.BufferGeometry[] = [
     paredesGeo(),
-    pinta(deitada(-12.6, 12.6, -26.6, 0.6, 0.7, fundoY, true), (_x, y) => mix(0.5, 1.25, ss(-1.2, 0, y))),
+    pinta(deitada(-12.6, 12.6, -26.6, 0.6, 0.7, fundoY, true), (_x, y) => mix(0.45, 1.6, ss(-1.0, -0.1, y))),
     pinta(deitada(-12.5, 12.5, -26.5, 0.5, 1.6, (x, z) => 34.6 + 1.5 * (1 - (x / 12.5) ** 2) * (1 - ((z + 13) / 13.5) ** 2) + noise3(x * 0.2, 1, z * 0.2, 29) * 0.5, false), 0.7),
     cal.fora,
     ...degrausGeo(),
@@ -742,7 +771,7 @@ export function makeAbismo(kit: Kit, ctx: Ctx, o: AbismoOpts = {}): Abismo {
       return b.n[0] ? bloco(lo, hi, b.c.y - 0.34, b.c.y - 0.005, b.c.z - L, b.c.z + L, 1.7, 0.9) : bloco(b.c.x - L, b.c.x + L, b.c.y - 0.34, b.c.y - 0.005, lo, hi, 1.7, 0.9);
     }),
     ...NICHOS.map((_, i) => bocaGeo(nicho(i))),
-    bocaGeo(BOCA_DAGUA),
+    sobOPiso(bocaGeo(BOCA_DAGUA)),
     ...varandaGeo(),
     ...gradeGeo(),
   ];
@@ -793,13 +822,20 @@ export function makeAbismo(kit: Kit, ctx: Ctx, o: AbismoOpts = {}): Abismo {
   const nBraz = NICHOS.map((_, i) => nicho(i).c);
   const braseiros: Brazier[] = [];
   const luzes: Emitter[] = [];
+  const brasas: THREE.MeshLambertMaterial[] = [];
+  const BRASA = new THREE.Color();
   nBraz.forEach((c, i) => {
+    const antes = kit.group.children.length;
     const b = makeBrazier(kit, ctx, c.x + NICHOS[i].lado * 0.62, c.z, false, 1.15, c.y, 1.2, 0.6);
     const e = kit.emitters[kit.emitters.length - 1];
     e.pos.set(c.x - NICHOS[i].lado * 0.75, c.y + 2.05, c.z); // (a luz na boca do nicho: a chama não fica presa atrás da borda dele)
     e.range = 10;
     e.shadow = false; // (a rocha não faz sombra: um mapa de 12 m aqui só gastaria)
     braseiros.push(b);
+    // (as brasas apagadas têm um resto de vermelho próprio: a 25 m, no violeta, ele caía no vermelho e no rosa DELA na paleta. Frias, não brilham)
+    const brasa = kit.group.children.slice(antes).find((m) => m instanceof THREE.Mesh && m.geometry instanceof THREE.DodecahedronGeometry) as THREE.Mesh;
+    brasas.push(brasa.material as THREE.MeshLambertMaterial);
+    BRASA.copy(brasas[i].emissive);
     luzes.push(e);
   });
   const geo = new THREE.PlaneGeometry(25, 27);
@@ -811,10 +847,10 @@ export function makeAbismo(kit: Kit, ctx: Ctx, o: AbismoOpts = {}): Abismo {
     turb: 0.09,
     scale: 0.8,
     foam: 0,
-    deep: 0x0b0a16,
-    lit: 0x3a3560,
-    env: 0x3a3458,
-    beam: { x: pe.x, z: pe.z, r: 7.5, k: 0.55, color: 0x8f88b8 }, // (a água em volta da queda guarda a luz dela: é assim que o lago se lê lá de cima)
+    deep: 0x1f1c38,
+    lit: 0x6f689a,
+    env: 0x7a74a4,
+    beam: { x: pe.x, z: pe.z, r: 26, k: 0.62, color: 0x9a94c0 }, // (a água em volta da queda guarda a luz dela: é assim que o lago se lê lá de cima)
     foamColor: cores.foamColor,
     f0: 0.1,
     espelha: 0.7,
@@ -851,7 +887,11 @@ export function makeAbismo(kit: Kit, ctx: Ctx, o: AbismoOpts = {}): Abismo {
     molhado: (x, z, pes) => pes < AB.AGUA + 0.05 && fundoY(x, z) < AB.AGUA,
     anel: (x, z) => lago.anel(x, z, 0.9),
     update(_dt, t) {
-      for (const b of braseiros) b.update(t);
+      braseiros.forEach((b, i) => {
+        b.update(t);
+        if (b.lit) brasas[i].emissive.copy(BRASA);
+        else brasas[i].emissive.setScalar(0);
+      });
       luzes.forEach((e, i) => U.uFogo.value[i].set(e.pos.x + e.jit.x, e.pos.y + e.jit.y, e.pos.z + e.jit.z, e.intensity * CLARAO * lightEnv.scale));
       queda.update();
       lago.update();

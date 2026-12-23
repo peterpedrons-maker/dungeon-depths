@@ -13869,3 +13869,12 @@ onde se olha. `&de=beira|parapeito|fundo` escolhe onde se começa; `&aceso=1` ac
 - **Os ecos que escorregam** (`calhaDosEcos`): uma calha alta na parede do sul atravessa as duas salas; três vultos, sempre os mesmos e na mesma ordem, a cada 15 s. Longe das faixas e sem som de peça.
 - **Os cantos são redondos** e têm colisão em degraus (`curvas`). `tools/verify_colisao.mjs` ganhou `--cap5`.
 - **Medido** (emulado): no máximo 261 chamadas na s1 (olhando para trás, com a cidade à vista) e 244 na s2; o limite é 900. Nenhum aparelho de verdade foi medido.
+
+## 284. A beira do abismo (capítulo 5, sala 4, 23/12; atrás de `?cap5=1`)
+
+- **O abismo é uma sala só dele** (`rooms/c5abismo.ts`, a s13, nome de chave «O Abismo»), e a beira (`rooms/c5beira.ts`) a **vê** por `views`. Assim a s13 não será refeita quando chegar a vez dela: entra-se nela, e o que se via de cima é o mesmo lugar. Por ora não se entra.
+- **A rocha e a luz do abismo são uma só** (`pedraDoAbismo()`, `abismo.ts`): o chão e o teto da beira usam a mesma pedra, com a geometria nas coordenadas do abismo (y − 24, z + 26 para a beira).
+- **Não se cai:** o jogador para a 0,4 m da borda, sem mureta. **O dado cai:** depois da borda, quem decide onde ele bate é o abismo (`dadoNoAbismo`).
+- **Os sete títulos** (`AUTOS_ABISMO`) estão na parede do abismo, uma palavra por boca (narrador, `docs/cap5/textos.md` §2). O mesmo título fica em cima da entrada da sala, quando ela existir (`AUTOS_CAP5`). Fora do friso da Biblioteca.
+- **«Já está escrito.»** sai com um título no meio da tela por 1,5 s (ou depois de 8 s na borda). **O sino** (três badaladas) toca depois da fala, uma vez, do lado do vão do atalho: ele se vira e vê a escada. O filme da estrela, que ele anuncia, ainda não existe.
+- **O atalho:** a escada da beira sobe para um vão e dá no poço da s1, debaixo da tampa. A tampa só se levanta por baixo (marco `atalho5`) e fica aberta. O aviso «Empurrar a tampa» fica à frente de quem sobe, e ele para antes de encostar o rosto na madeira.

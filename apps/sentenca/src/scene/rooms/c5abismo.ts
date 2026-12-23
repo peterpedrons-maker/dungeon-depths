@@ -4,7 +4,7 @@
 // tobogã, o Escrivão, a gema e o Contador vêm com a s13 de verdade.
 // OS SETE TÍTULOS A GIZ («já está escrito») moram aqui, na parede, em cima de cada boca: `AUTOS_ABISMO`, nos lugares de `TITULOS`.
 import * as THREE from 'three';
-import { AB, calhaPerto, fundoY, makeAbismo, TITULOS, type BocaId } from '../abismo';
+import { AB, calhaPerto, curvaDoSul, fundoY, makeAbismo, TITULOS, type BocaId } from '../abismo';
 import { makeEco, type EcoPose } from '../ecos';
 import { usePalette } from '../fundo';
 import { makeInscription } from '../inscription';
@@ -14,6 +14,11 @@ import { T } from '../../i18n';
 
 // (narrador, docs/cap5/textos.md §2: um símbolo ou dois por boca, e cada um é verdade quando se chega lá)
 const AUTOS_ABISMO: Record<BocaId, string> = { s6: 'ficar', s8: 'esperar', s12: 'alguem', s13: 'vir', s14: 'pousar', portao6: 'pequeno', boca6: 'dentro' };
+
+// (o traço: onde o desenho tem peças juntas, o anel de FICAR e a ponta de VIR, mais fino, para não se fecharem de longe)
+const TRACO: Partial<Record<BocaId, number>> = { s6: 1.8, s8: 2, s14: 2.6 };
+// (o tamanho do símbolo, quando não é a altura do lugar: FICAR só risca o terço do meio da célula)
+const CELULA: Partial<Record<BocaId, number>> = { s6: 6.6 };
 
 // onde o dado bate, para quem o atira da beira (nas coordenadas do abismo): as quatro paredes, o teto e o meio-tubo da calha
 export function dadoNoAbismo(p: THREE.Vector3, v: THREE.Vector3, e: number, R: number) {
@@ -42,19 +47,31 @@ export function buildC5Abismo(ctx: Ctx): Room {
   const ab = makeAbismo(kit, ctx, {});
   for (const [id, palavra] of Object.entries(AUTOS_ABISMO) as [BocaId, string][]) {
     const { p, n, h } = TITULOS[id];
-    const ins = makeInscription(kit.group, { words: [palavra], x: p.x + n[0] * 0.04, y: p.y, z: p.z + n[1] * 0.04, nx: n[0], nz: n[1], size: Math.min(1.25, h - 0.2), age: 0.15, seed: 5400 + id.length * 7, chalk: true }, []);
+    const ins = makeInscription(kit.group, { words: [palavra], x: p.x + n[0] * 0.07, y: p.y, z: p.z + n[1] * 0.07, nx: n[0], nz: n[1], size: CELULA[id] ?? h * 0.95, age: 0.15, seed: 5400 + id.length * 7, chalk: true, longe: TRACO[id] ?? 3.3 }, []);
     ins.chalk = true;
+    for (const { mesh, mat } of ins.panels) {
+      // (o giz se lê a 30 m, com a pedra em volta quase no escuro: mais claro que o das paredes de perto, e a névoa não o come)
+      mat.emissive.set(0xb8b6cc);
+      mat.fog = false;
+      if (n[1]) {
+        const { width, height } = (mesh.geometry as THREE.PlaneGeometry).parameters;
+        mesh.geometry.dispose();
+        const g = new THREE.PlaneGeometry(width, height, 10, 1);
+        const q = g.attributes.position;
+        for (let i = 0; i < q.count; i++) q.setZ(i, curvaDoSul(mesh.position.x - q.getX(i))); // (a parede do sul olha para -z: o x da placa corre ao contrário)
+        mesh.geometry = g;
+      }
+    }
     kit.inscriptions.push(ins);
   }
-  // OS ECOS JUNTO DO LAGO: quatro, parados, de frente para a água (vistos da beira, pequenos lá embaixo). Cada um fica no último palmo de pedra seca:
-  // da parede para o meio, até a água
+  // OS ECOS JUNTO DO LAGO: quatro, parados, de frente para a água (vistos da beira, pequenos lá embaixo). A pedra seca só existe a leste e no monte onde a
+  // calha acaba: três na margem, dois deles lado a lado, e um sentado na ponta do monte, de frente para a queda
   const olha: EcoPose = { lean: 0.08, head: 0.4, armR: [0.06, 0.05, 0.12], armL: [0.06, 0.05, 0.12] };
   const agacha: EcoPose = { sit: 0.9, seat: 0.3, lean: 0.35, head: 0.5, armR: [0.8, 0.1, 0.4], armL: [0.8, 0.1, 0.4] };
-  const ecos = ([[-10.4, -6, 1, 0.12, 0], [-10.2, -13.5, 1, -0.05, 1], [10.3, -15.5, -1, 0.1, 0], [10.5, -14, -1, 0, 0]] as const).map(([x0, z0, dx, dz, senta], i) => {
-    let [x, z] = [x0 as number, z0 as number];
-    for (let k = 0; k < 40 && fundoY(x + dx * 0.45, z + dz * 0.45) > AB.AGUA + 0.1; k++) (x += dx * 0.15), (z += dz * 0.15);
+  const ecos = ([[5.4, -15.6, -1, -0.15, 0], [5.9, -14.3, -1, 0.1, 0], [0.4, -13.0, 0.1, -1, 1], [4.7, -6.6, -1, 0.35, 0]] as const).map(([x, z, dx, dz, senta], i) => {
     const p = senta ? agacha : olha;
-    const fig = makeEco({ x, y: Math.max(AB.AGUA, fundoY(x, z)), z, yaw: Math.atan2(dx, dz), keys: [[0, p], [0.55, { ...p, head: (p.head ?? 0) - 0.12, headYaw: 0.18 * (i % 2 ? 1 : -1) }]], period: 9 + i, delay: i * 2.3, n: 260, seed: 5500 + i * 13, gain: 2.2, limbs: 1.5 });
+    const fig = makeEco({ x, y: fundoY(x, z), z, yaw: Math.atan2(dx, dz), keys: [[0, p], [0.55, { ...p, head: (p.head ?? 0) - 0.12, headYaw: 0.18 * (i % 2 ? 1 : -1) }]], period: 9 + i, delay: i * 2.3, n: 600, seed: 5500 + i * 13, gain: 5, limbs: 1.2, color: 0xd8d4ec });
+    fig.points.scale.setScalar(1.25); // (vistos de 30 m: um quarto maiores que gente, para a silhueta não se desfazer. A s13, de perto, decide)
     kit.group.add(fig.points);
     return fig;
   });
@@ -79,7 +96,7 @@ export function buildC5Abismo(ctx: Ctx): Room {
     start: V(8.2, 0, -9),
     startYaw: Math.PI / 2,
     // (a câmera corta em 40 m: a névoa fecha antes, e o corte nunca se vê)
-    fog: { color: '#0a0814', near: 19, far: 38.5 },
+    fog: { color: '#0a0814', near: 27, far: 39.2 },
     ambient: { color: 0x6e6890, intensity: 1.0 },
     boxes: [...kit.boxes],
     rects: () => [],
