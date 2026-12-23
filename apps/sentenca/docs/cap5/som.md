@@ -187,7 +187,7 @@ Silêncio manda. Só há música enquanto ele lê, parado (o tema dele, no modo 
 
 > Os quatro arquivos novos (`c5_ferro`, `c5_bola`, `c5_rola`, `c5_folha`; 94 KB) são a 26ª leva, sem download novo. `AUDIO_VERSION` subiu para 31; **o cache de `public/sw.js` ainda precisa subir**.
 
-## A varanda 5→6 (23/12; ligada; à espera do ouvido do Pedro)
+## A varanda 5→6 (23/12; ligada; APROVADA pelo Pedro em 23/12)
 
 O ar do abismo e a queda longe, com as gravações da beira (`sopro` e `queda`), sem arquivo novo. Está em `somDaVaranda` (`rooms/c5varanda.ts`), e a s5 o usa no `ambience` dela.
 
