@@ -182,8 +182,8 @@ Não sabe: o que a marca ▪ quer dizer; o que foi a luz; por que ele; quem tran
 - **capítulo 4:** a marca MEMÓRIA (a 1ª história do Contador): as duas primeiras frases eram passado. O mural da estrela e a folha p39
   (segredo): o quadro 2 de novo, parado, com ela lendo «incêndio». A pedra de origem, «ALGUÉM ACENDER CASA ?»: a frase do quadro 3 com **outra
   marca**; alguém trocou o boato por uma pergunta. A linha 4 («em vez de alguém, você»): o «VOCÊ AGORA» do quadro 4;
-- **capítulo 5:** o Juiz que perguntou em vez de lançar (a história do Contador): o dado parado na mesa do quadro 3 e a cabeceira vazia eram
-  o assunto. A linha 5 («a sentença, então o fogo»): o clarão do quadro 2 não era incêndio;
+- **capítulo 6** (era o 5; Pedro, 23/12): o Juiz que perguntou em vez de lançar (a história do Contador): o dado parado na mesa do quadro 3 e a cabeceira vazia eram
+  o assunto. (No capítulo 5 fica a linha 5, «a sentença, então o fogo»): o clarão do quadro 2 não era incêndio;
 - **capítulo 7:** a parede lisa, «VOCÊ CONDENADO ▢»: o «VOCÊ AGORA» sem marca era a mesma falta. E, para quem tem as gemas e a palavra, a
   Casa do quadro 2 é um dado com o UM para cima, e a queda do quadro 4 é um lance que ninguém fez.
 

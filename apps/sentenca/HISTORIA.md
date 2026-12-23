@@ -886,7 +886,7 @@ o jogador fez, custa achar tudo, e os três da gramática continuam completos se
 
 ### G3. O final secreto «LANÇAR CASA» (absorve o antigo epílogo das 21 gemas)
 - **O que pede:** as **21 gemas** (o dado do fundo do caderno inteiro) **e** a palavra **LANÇAR** (achada nos segredos; G4). CASA o jogador já sabe:
-  está no caminho principal. E a ideia, que ninguém dá: a Casa é um dado (os furos, as faces no mapa, as gemas).
+  está no caminho principal. E a ideia, que ninguém **diz**: a Casa é um dado e pode ser lançada. Que ela é um dado, os desenhos mostram (a abertura, os filmes do cap. 4, os furos, as faces no mapa, as gemas); que falta lançá-la, ninguém dá.
 - **Sem as gemas:** ele escreve «LANÇAR CASA», a Casa não responde, o giz desbota (é boato) e a parede volta a esperar. Nada trava: ele ainda pode
   escrever uma das três.
 - **Com as gemas e sem a palavra:** ele vê um dos três finais (pedido do Pedro).
@@ -1077,6 +1077,10 @@ A história nunca trava um puzzle.
 - **O Contador em cada capítulo, com uma pequena história:** conta os moradores da cidade (4), conta os passos dela, atrás dela (5), conta os
   Escrivães até UM ZERO (6), para de contar (7).
 - **Os quatro finais (G) ficam como estão.**
+- **O ritmo de «a Casa é um dado, e eu estou dentro dele» (Pedro, 23/12: «está bom nesse ritmo»).** Não é a virada do jogo: vem aos poucos, só em desenho, nunca em palavra. A abertura
+  já desenha a Casa como dado, mas não diz que o jogador está dentro (ele cai longe dela); os caps. 1 a 3 só dão pistas; a 1ª história do cap. 4 diz por que fizeram o dado; a 2ª, no
+  fim do 4, mostra gente posta ali dentro. O que se guarda para depois é outra coisa: quem é o Escrivão (cap. 5), o erro do Juiz e o ciclo (**cap. 6**) e o LANÇAR CASA (final secreto).
+  **A história do Juiz (perguntou em vez de lançar) fica no cap. 6, não no 5:** depois de ver a Casa rolar, ela quase entrega o final secreto. Nada no cap. 5 deve adiantá-la.
 - **Os furos do cap. 4 parecem muito fundos:** tubos longos, um disco de céu pequeno, luz fina e fria; a despedida do céu.
 - **O jogador reage por pensamento nas cenas com personagens** (o jogo não tem vozes; a reação cria conexão): o Escrivão, o Contador, os ecos que
   conversam e o dado diante dela. Um a três pensamentos curtos por cena de personagem; os de enchimento (lugar, clima) diminuem, e fora dessas cenas

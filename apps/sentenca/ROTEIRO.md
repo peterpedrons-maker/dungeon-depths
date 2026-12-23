@@ -132,6 +132,8 @@ auto-mira das casas, o ✕, a troca à vista, `ctx.troca`, `__mdd.troca()`. Os s
   Claro» (depois do altar da s17; «Ficou perfeito. Parabéns.»). Roteiro, leituras às cegas e regras: `docs/cap4/historias_contador.md`; técnica: `DESIGN.md` §279. A tela é
   `ui/conto/FilmeScreen.tsx`, a praça e o sino `rooms/c4historia.ts`, as gravuras em «Conversas», os desenhos do muro `src/scene/muralHistorias.ts`. Para ver: `?vitrine=conto&h=1` ou `2`.
   **Não mexer mais nos planos delas.** Falta: medir num celular de verdade; a 3ª história (a estrela) fica para o capítulo 5, no mesmo estilo.
+- **O ritmo das revelações (análise pedida pelo Pedro, 23/12; ele: «eu também acho que está bom nesse ritmo»; `HISTORIA.md` K4):** os dois filmes ficam como estão. **A história do
+  Juiz sai do capítulo 5 e vai para o 6.** No capítulo 5 fica só a da estrela, que tem de contar algo que a abertura e o mural da s8 ainda não mostraram (a planta do 5 propõe o quê).
   Ver um filme direto: `?vitrine=conto&h=1` (ou `h=2`); quadros: `node tools/conto_quadros.mjs`.
 - **PUBLICADO (23/12, pedido do Pedro):** a conta do capítulo inteira (`node tools/verify_orcamento.mjs`) e os salvos de antes conferidos (quem parou na tela de fim do capítulo 3 abre
   o jogo nela, sai pela porta e desce; `DESIGN.md` §280).
@@ -499,7 +501,7 @@ capítulo 4**, uma por uma, da 11 até a 17 (o fim do capítulo), «da melhor fo
   1 (cap. 4, meio) a Casa e a lei antiga: um julgamento que funcionava (lançado, atravessa, o dado pousa);
   2 (cap. 4, fim) a noite da estrela que caiu: a luz no céu, o fogo na Casa (a cena do meteoro);
   3 (cap. 5, antes da nota) o boato: a praça reunida em volta do dado, «ALGUÉM ACENDER CASA» passando de boca em boca;
-  4 (cap. 5, depois da nota) o Juiz pergunta em vez de lançar; a Casa pega um VOCÊ (a pista do final secreto para quem assiste tudo);
+  4 (**cap. 6**, decisão do Pedro de 23/12; era o 5) o Juiz pergunta em vez de lançar; a Casa pega um VOCÊ (a pista do final secreto para quem assiste tudo);
   5 (cap. 6) o ciclo: os Escrivães um depois do outro, cada um virando eco, até a sexta (junto da confirmação do Contador no cap. 6);
   6 (cap. 7, no alto da descida, a última) o Juiz e o Contador: quem o Contador foi; ele termina de contar e para.
   Cada história vira um desenho no caderno, no estilo dos murais da tela de carregamento.
@@ -537,7 +539,7 @@ capítulo 4**, uma por uma, da 11 até a 17 (o fim do capítulo), «da melhor fo
   1. cap. 4, 1ª chegada (sem sino): a cidade no dia a dia, cada eco no seu ofício — como era a vida dos Contáveis;
   2. cap. 4, 1º sino: a praça reunida em volta de um dado: um julgamento antigo, o dado LANÇADO e pousando (a lei de antes);
   3. cap. 5, 2º sino (antes da nota): a estrela que cai sobre a Casa e a incendeia; o povo acha o fogo e nasce o boato «ALGUÉM ACENDER CASA»;
-  4. cap. 5, 3º sino (depois da nota): o Juiz diante da Casa PERGUNTA em vez de lançar; a Casa troca ALGUÉM por VOCÊ;
+  4. **cap. 6** (Pedro, 23/12; era o 5, depois da nota), antes da do ciclo: o Juiz diante da Casa PERGUNTA em vez de lançar; a Casa troca ALGUÉM por VOCÊ;
   5. cap. 6, 4º sino: o ciclo — quem pergunta vira Escrivão, o anterior vira eco; a fila de Escrivães contada até CINCO (para antes do seis, que
      é a cena da s8 com ela);
   6. cap. 7, 1ª sala, no alto da descida, uma ou duas salas antes do Juiz (sem sino: ele está ali): a última — o Juiz e o próprio Contador
