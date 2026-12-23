@@ -1,1 +1,0 @@
-for h in p 1 2; do k=0; [ $h = p ] && k=8; n=99; while [ $k -lt $n ]; do o=$(timeout 100 node igual.mjs $h $k 99); echo "$o"; k2=$(echo "$o" | sed 's/.*"ate":\([0-9]*\).*/\1/'); n=$(echo "$o" | sed 's/.*"planos":\[\([0-9]*\).*/\1/'); [ -z "$o" ] && break; [ "$k2" = "$k" ] && break; k=$k2; done; done; echo FIM
