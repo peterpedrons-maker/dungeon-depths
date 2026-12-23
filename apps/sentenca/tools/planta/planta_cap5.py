@@ -272,7 +272,7 @@ ORC = {
     'folhas dela': [('5', 'p41'), ('9', 'p42, só depois da nota'), ('12', 'p43'), ('14', 'p44')],
     'a nota': [('6', 'A NOTA, no caminho')],
     'Escrivão': [('6', 'a nota'), ('8', 'espera na porta'), ('10', 'a conversa a giz'), ('13', 'vai na frente')],
-    'perguntas do dado': [('3', 'ENTÃO (corredor 3→4)'), ('7', 'IR'), ('8', 'LEMBRAR (corredor 8→9)')],
+    'perguntas do dado': [('3', 'ENTÃO (corredor 3→4)'), ('7', 'IR'), ('9', 'LEMBRAR (corredor 9→10)')],
     'achados de palavra': [('7', 'IR'), ('11', 'VIR'), ('14', 'FOGO'), ('9', 'MEMÓRIA'), ('5', 'ACIMA e ABAIXO')],
     'respiros': [('4', ''), ('10', '')],
     'momentos do Contador': [('8', 'conta os passos dela'), ('13', 'escorregar não tem passo'), ('10 do cap. 4', 'o filme da estrela')],
@@ -329,6 +329,11 @@ JOGO5 = {  # a sala: (o nome no jogo, o giro, a origem no plano, a caixa local x
     '5': ('Ferrugem', 'N', (28.0, 94.0), (-8.0, 8.0, -18.0, 0.0), ('R', -4.0), ('R', -16.25)),
     # (água parada; entra-se pelo LESTE, numa sacada a +3 (-106), vindo da varanda; sai-se pela parede do sul, na margem a +1 (-108), para a s7)
     '6': ('Água Parada', 'S', (26.0, 98.0), (-10.0, 10.0, -18.0, 0.0), ('B', 2.0), ('L', -3.0)),
+    # (boca seca; entra-se pelo NORTE, num patamar a +2 (-108), vindo da s6; sai-se pela porta leste, no chão (-110), para a s8)
+    '7': ('Boca Seca', 'N', (26.0, 138.0), (-8.0, 8.0, -18.0, 0.0), ('R', -16.0), ('B', -2.0)),
+    # (com licença; entra-se pelo OESTE, num patamar a +1 (-110), vindo da s7; sai-se pela parede do sul, no chão (-111), para a s9. A janela alta da
+    # parede norte dá para o abismo, com o título ESPERAR)
+    '8': ('Com Licença', 'N', (45.5, 124.0), (-7.5, 7.5, -14.0, 0.0), ('F', 0.5), ('L', -2.0)),
     # (o abismo, a s13: já existe porque a beira o VÊ; ainda não se entra nele. As coordenadas dele são as de src/scene/abismo.ts)
     '13': ('O Abismo', 'N', (52.0, 106.0), (-12.0, 12.0, -26.0, 0.0), ('R', -12.0), ('F', 8.0)),
 }

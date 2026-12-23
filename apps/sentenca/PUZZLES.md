@@ -2623,6 +2623,41 @@ A torre é a única entre 5.040 ordens (há outras maneiras de dizê-la em quatr
 
 **O segredo (folha p41):** com os quatro dentes gastos, a portinhola do vão baixo na parede do sul, a oeste da máquina, está aberta. (A folha aparece quando o texto dela existir.)
 
+### Cap. 5, s7 — Boca Seca (as pedras são as frases; faixa 3; `tools/verify_c5_bocaseca.mjs`)
+
+Seis pedras penduradas em fila à direita da porta. Cada uma tem um nome e diz «PEGAR PEDRA _ / ENTÃO IR _». Bater na porta solta a lamparina, que está diante da ZERO: a pedra é lida, a pedra dita sobe **com a
+frase dela**, e a luz vai aonde a frase manda. DEPOIS é a próxima pedra **que ainda está na fila**. A verga pede **cinco** pedras no alto quando a luz chegar à porta.
+
+Da porta para o fundo: TRÊS, UM, CINCO, ZERO, DOIS, QUATRO. Escreva com o giz:
+1. na **ZERO**: PEGAR PEDRA **UM**, ENTÃO IR **QUATRO**;
+2. na **QUATRO** (já diz PEGAR PEDRA ZERO): ENTÃO IR **CINCO**;
+3. na **CINCO** (já diz ENTÃO IR DEPOIS): PEGAR PEDRA **QUATRO**;
+4. na **DOIS**: PEGAR PEDRA **DOIS** (ela mesma), ENTÃO IR **TRÊS**;
+5. na **TRÊS** (já diz PEGAR PEDRA CINCO): ENTÃO IR **PORTA**;
+6. **Tentar abrir** a porta. A pedra UM fica como está: ela sobe antes de ser lida.
+
+A luz faz ZERO, QUATRO, CINCO, DOIS, TRÊS, porta. É a única resposta entre 503. A luz que morre, ou que chega com outro número de pedras: a Casa recusa, as pedras voltam e o giz some.
+
+**O achado de IR:** no patamar da entrada, a placa «IR _» e a lamparina que vai até UM, DOIS ou TRÊS. Não faz parte da resposta e não se erra.
+
+### Cap. 5, s8 — Com Licença (a porta é uma pedra; faixa 3; `tools/verify_c5_comlicenca.mjs`)
+
+Pedras claras num chão polido. Empurrada, a pedra escorrega até bater; se bate noutra, para, e **a outra segue**. As baixas saem com a mão; as grandes e a da porta, só com um baque. A da porta só corre **de lado**, para o leste.
+
+De quem olha para a porta (o sul), as duas baixas estão no fundo, à esquerda (**A** no fundo, **B** na frente dela), e as duas grandes no fundo, à direita (**G** no fundo, **H** na frente). Norte = para longe da porta.
+1. **A** para o oeste (a grande G sai do caminho);
+2. **B** para o norte;
+3. **A** para o leste (B anda uma laje);
+4. **A** para o sul;
+5. **B** para o oeste;
+6. **B** para o sul: ela fica, e a grande H desce até a parede da porta;
+7. **B** para o sul, de novo: para encostada em H;
+8. **B** para o leste (tira A da frente);
+9. **B** para o sul: encosta na pedra da porta;
+10. **B** para o leste: a pedra da porta corre, e o vão fica livre.
+
+Errou, ou travou: **Tentar abrir** a porta (a Casa recusa e as pedras voltam). É a única solução em dez empurrões, e não há mais curta.
+
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
 | # | Quando | Glifo | Resposta certa (as outras opções) |

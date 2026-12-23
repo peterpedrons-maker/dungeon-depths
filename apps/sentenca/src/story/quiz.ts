@@ -89,6 +89,8 @@ export const QUIZ: QuizDef[] = [
   // forte, e justa: DEPOIS tem glifo próprio (a q6); «e» é o que lê quem viu as peças acenderem e não a ordem (está na frase da s2); «em vez de», a face
   // de antes. «antes», a do roteiro, saiu: quem viu a luz correr uma vez a descarta. «seguir» fica de fora (é o id e a outra leitura do glifo)
   { id: 'q22', word: 'seguir', right: 'então', wrong: ['depois', 'e', 'em vez de'], when: { room: 'Frio nos Pés', at: 'after' } }, // i18n-ok (chaves)
+  // IR (cap. 5, s7), no corredor 7→8 (narrador, docs/cap5/textos.md §10.1): os quatro glifos são a mesma seta virada para um lado cada um
+  { id: 'q23', word: 'ir', right: 'ir', wrong: ['vir', 'voltar', 'então'], when: { room: 'Boca Seca', at: 'after' } }, // i18n-ok (chaves)
 ];
 
 export const IDK = 'não sei'; // i18n-ok (chave; a tela mostra MEAN[IDK])
@@ -119,6 +121,9 @@ const MEAN: Record<string, Tx> = {
   'em vez de': T('em vez de', 'instead of', 'en vez de'), // (q20, a face da Troca)
   'de novo': T('de novo', 'again', 'otra vez'), // (q20: a face do Eco)
   'então': T('então', 'then', 'entonces'), // (q22, a face do Deslizar)
+  ir: T('ir', 'go', 'ir'), // (q23)
+  vir: T('vir', 'come', 'venir'),
+  voltar: T('voltar', 'return', 'volver'),
   e: T('e', 'and', 'y'), // (q22: a ligação)
   mentir: T('mentir', 'lie', 'mentir'), // (o verbo; nunca aparece junto da «mentira» nas opções)
   dizer: T('dizer', 'say', 'decir'),

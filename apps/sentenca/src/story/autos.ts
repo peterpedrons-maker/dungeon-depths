@@ -167,6 +167,8 @@ export const AUTOS_CAP5: Record<string, string> = {
   Escorregão: 'trilho',
   'Frio nos Pés': 'sentir',
   'Água Parada': 'ficar',
+  'Boca Seca': 'ouvir', // (narrador, docs/cap5/textos.md §9; conferido pelo enigmista: OUVIR não é palavra da sala, e nenhuma pista dela é um som)
+  'Com Licença': 'esperar', // (§2.1; conferido pelo enigmista: a solução não é esperar, e a palavra não está na sala)
   Ferrugem: 'forte', // (FORTE não está no painel da máquina; de fora: ACIMA, ABAIXO e tudo o que ela pede)
 };
 Object.assign(ROOM_AUTOS, AUTOS_CAP5);

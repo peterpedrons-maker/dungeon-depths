@@ -117,6 +117,7 @@ export function cenaLicenca(kit: Kit, ctx: Ctx, C: LicencaLugar) {
   let pensa = false; // (um pensamento desta cena está na tela: não para a cena)
   let some = -1;
   let olha = 0;
+  let visto = 0; // (a hora do último quadro: a sala dorme quando o jogador vai longe)
   let relogio = 0; // (o tempo da cena: não corre com o caderno ou uma conversa)
   const pose: ScribePose = {};
   const tmp = V(0, 0, 0);
@@ -207,7 +208,9 @@ export function cenaLicenca(kit: Kit, ctx: Ctx, C: LicencaLugar) {
     aqui = ctx.here() ? aqui + passa : 0;
     abertaT = C.aberta() ? abertaT + passa : 0;
     // atravessou correndo, já com o balão dito: ele foi
-    if (!ctx.here() && ctx.flag('licenca5dado') && (f === 'anda' || f === 'fecha')) return acabou();
+    const dormiu = time - visto > 1.5;
+    visto = time;
+    if ((!ctx.here() || dormiu) && ctx.flag('licenca5dado') && (f === 'anda' || f === 'fecha')) return acabou();
     pose.walk = 0;
     pose.headYaw = pose.headPitch = 0;
     const dist = Math.hypot(p.x - s.x, p.z - s.z);

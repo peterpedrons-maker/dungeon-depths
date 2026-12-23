@@ -80,7 +80,7 @@ tem(4, 'publicado (o padrão, sem ?cap4=1; a demo continua só com o capítulo 1
 // planta; null = fora do capítulo), a coisa, e a prova: o arquivo da sala e o que se procura nele, ou uma função. Sala nova: preencher a prova dela.
 const CAP5_ABERTO = !/export const CAP5 = [^\n]*Q\.get\('cap5'\) === '1'/.test(le('scene/plan.ts'));
 const salas5 = JSON.parse(le('scene/planta_cap5.json')).salas.map((s) => s.n);
-const TODAS5 = ['Pedra Molhada', 'Escorregão', 'Frio nos Pés', 'A Beira', 'Ferrugem', 'Água Parada', 's7', 's8', 's9', 's10', 's11', 's12', 's13', 's14', 's15', 's16']; // (o nome entra quando a sala entra)
+const TODAS5 = ['Pedra Molhada', 'Escorregão', 'Frio nos Pés', 'A Beira', 'Ferrugem', 'Água Parada', 'Boca Seca', 'Com Licença', 's9', 's10', 's11', 's12', 's13', 's14', 's15', 's16']; // (o nome entra quando a sala entra)
 const O5 = [
   ['Pedra Molhada', 'o cartão «CINCO · A Ordem» (s1)', 'c5pedramolhada', /cartao\(5, 'open'\)/],
   ['Pedra Molhada', 'os ecos que escorregam em ordem (s1)', 'c5pedramolhada', /calhaDosEcos\(/],
@@ -98,7 +98,7 @@ const O5 = [
   ['Ferrugem', 'achados ACIMA e ABAIXO, nas teclas (s5)', 'c5ferrovelho', /"teclas": \[[^\]]*"acima", "abaixo"/],
   ['Água Parada', 'A NOTA (s6)', 'notaCena', /diary\.addPage\('nota'\)/], ['Água Parada', 'a folha «Autos» (s6)', 'notaCena', /diary\.folhaAutos\(\)/],
   ['Água Parada', 'o Escrivão, 1ª vez (s6)', 'notaCena', /makeScribeRig\(\)/],
-  ['s7', 'achado e pergunta IR (s7)'],
+  ['Boca Seca', 'achado IR, a placa e a lamparina que se afasta (s7)', 'c5bocaseca', /"achado"/], ['Boca Seca', 'pergunta IR (s7 → s8)', 'quiz', /room: 'Boca Seca'/],
   ['s8', 'o Escrivão, 2ª vez; o Contador conta os passos (s8)'],
   ['s9', 'folha p42 (s9)'], ['s9', 'achado de MEMÓRIA (s9)'], ['s9', 'ecos parados no polido (s9)'], ['s9', 'pergunta LEMBRAR (s9 → s10)'],
   ['s10', 'respiro: o Escrivão, 3ª vez, a conversa a giz (s10)'],

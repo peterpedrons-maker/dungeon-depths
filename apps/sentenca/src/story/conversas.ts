@@ -14,6 +14,7 @@
 import { T, type Tx } from '../i18n';
 import { HISTORIA1, HISTORIA1_TITULO, HISTORIA2, HISTORIA2_TITULO } from './c4contador';
 import { HISTORIA3, HISTORIA3_BALAO1, HISTORIA3_BALAO2, HISTORIA3_TITULO } from './c5contador';
+import { C5_LICENCA } from './c5textos';
 
 export interface ConvPart {
   id: string; // (salvo no aparelho: não mudar) também o nome do arquivo do quadro
@@ -160,6 +161,8 @@ export const CONVERSAS: Conv[] = [
       { id: 'conto3-d', sala: '—', falas: [HISTORIA3_BALAO2] },
     ],
   },
+  // o dado diz que o conhece, uma vez no jogo inteiro (docs/cap5/textos.md §8; rooms/licencaCena.ts)
+  { id: 'licenca', cap: 5, lugar: 'Com Licença', depois: false, parts: [{ id: 'licenca-a', falas: [C5_LICENCA.dado] }] },
 ];
 
 // «Sala 4 · O Fio de Fogo» → «O Fio de Fogo»

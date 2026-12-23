@@ -379,6 +379,182 @@ A caixa da planta: 16 × 18 m, 8 de alto, chão a -106. Entra-se pelo leste, num
 da p41 (`narrador`), a arte (`cenografo`) e os sons próprios (`sonoplasta`): tecla de ferro, manivela, calha que anda, bola na chapa, bola na grade, bola na taça, bola na sucata, dente do contrapeso,
 tranca, portinhola.
 
+## 7. s7 · «Boca Seca» · as pedras são as frases (só giz) · faixa 3 · o achado de IR · `tools/verify_c5_bocaseca.mjs`
+
+> 23/12. A sala: `src/scene/rooms/c5bocaseca.ts` (o bloco SALA que vale), em forma simples. A regra: `src/scene/bocaRegra.js`, a mesma no jogo e no verificador.
+
+### 7.1 O que se vê
+Do patamar da entrada, 2 m acima do chão, a parede do leste inteira: a **porta** à esquerda e, à direita dela, **seis pedras** penduradas em fila. Cada uma tem um nome no alto (a ordem não é a da conta:
+**TRÊS, UM, CINCO, ZERO, DOIS, QUATRO**) e duas linhas: **«PEGAR PEDRA _ / ENTÃO IR _»**. Umas partes estão talhadas, as outras são casas de giz. Na frente delas corre um trilho com uma **lamparina**,
+parada diante da ZERO. A verga da porta: **«PORTA IGUAL CINCO PEDRA CONFIRMADO»**.
+
+| pedra | PEGAR PEDRA | ENTÃO IR |
+|---|---|---|
+| TRÊS (ao lado da porta) | CINCO | casa |
+| UM | casa | DOIS |
+| CINCO | casa | DEPOIS |
+| ZERO (a lamparina) | casa | casa |
+| DOIS | casa | casa |
+| QUATRO (no fundo) | ZERO | casa |
+
+### 7.2 As regras da sala (todas se veem acontecer)
+- **Bater na porta** (a argola) solta a lamparina. A pedra diante dela é lida palavra por palavra, e só então a Casa cumpre.
+- **PEGAR:** a pedra com aquele nome sobe e sai da fila. **A frase dela sobe junto: deixa de existir.** Pode ser a própria pedra que acabou de ser lida.
+- **IR:** a lamparina vai até a pedra com aquele nome; **ANTES** e **DEPOIS** são a vizinha **que ficou** daquele lado; **PORTA** é a porta (também se chega a ela por ANTES, da primeira pedra).
+- Se a pedra ou o lugar não existe, a luz morre ali. Uma pedra lida duas vezes morre sempre: a que ela manda pegar já subiu. Por isso não há volta sem fim (essa é da s9).
+- **A porta** pesa cinco pedras: com a luz diante dela e cinco no alto, abre.
+- **O aro de uma casa** acende fraco quando a Casa lê ali **uma palavra qualquer**. Diz que o risco se lê, nunca se serve.
+- **O julgamento:** a luz que morre, ou que chega à porta sem o peso certo. A Casa recusa, as pedras voltam e o giz some.
+
+### 7.3 A ideia, e as hipóteses que caem
+- **Cai «cada frase vale sozinha»:** cumprir uma frase apaga outra e muda o que DEPOIS quer dizer nas que sobram.
+- **Cai «as pedras são coisas, as frases são texto»:** as pedras a pegar são as próprias frases.
+- **Cai «uma frase não mexe em si mesma»:** a que já foi lida pode subir.
+- **Cai «tudo o que está escrito será lido»:** uma das seis nunca é.
+- **O que se pensa:** cinco pedras no alto são cinco frases lidas, cada uma antes de subir. Quem pode ir embora, e quando? É um caminho com prazo em cada parada.
+
+### 7.4 A solução
+
+| ordem | pedra | PEGAR PEDRA | ENTÃO IR | o que se vê |
+|---|---|---|---|---|
+| 1 | ZERO | **UM** | **QUATRO** | sobe a que nunca será lida |
+| 2 | QUATRO | ZERO | **CINCO** | |
+| 3 | CINCO | **QUATRO** | DEPOIS | a ZERO já não está: DEPOIS é a DOIS |
+| 4 | DOIS | **DOIS** | **TRÊS** | ela pega a si mesma |
+| 5 | TRÊS | CINCO | **PORTA** | sobe a quinta |
+
+Em negrito, o que se escreve: **sete casas**. A da pedra UM pode ficar em branco. Na última, ANTES também serve.
+
+### 7.5 Como se aprende IR
+No patamar, à direita da escada, uma placa diz **«IR _»**. Ao lado dela, à mão de quem lê, uma lamparina pequena num trilho que **se afasta** para o fundo da sala, com três placas penduradas: **UM, DOIS,
+TRÊS**, a 5, 8 e 12 m. Quem escreve um número vê a luz ir embora até ele e se apagar lá; a chama nova acende no lugar dela (**nunca se vê a luz voltar**: VIR e VOLTAR continuam erradas na pergunta). Não se
+erra ali, e pode-se repetir. **Ninguém sai da sala sem IR:** a solução pede completar quatro frases com ele.
+
+### 7.6 Os erros prováveis, e o que cada um mostra
+
+| o que ele faz | o que vê | o que aprende |
+|---|---|---|
+| bate na porta sem escrever | a luz lê duas palavras e morre na casa vazia | quem começa é a ZERO |
+| manda a luz direto para a porta | uma pedra no alto, a luz diante da porta, a recusa | a verga conta as pedras que sobem |
+| manda pegar uma pedra e depois ir a ela | a luz morre: o lugar está vazio | a frase vai embora com a pedra |
+| lê DEPOIS como «a do lado» na CINCO | a luz passa pelo vazio e para na DOIS | DEPOIS é a que ficou |
+| nunca deixa uma pedra pegar a si mesma | falta sempre uma pedra (no papel, nenhuma resposta) | a frase já lida também é uma pedra |
+| tenta usar as seis | nenhuma resposta | alguma não será lida |
+
+### 7.7 A sorte (medida)
+- **503** histórias diferentes se podem escrever; **uma** abre a porta. 268 chegam a ela com o peso errado, 90 delas com quatro pedras.
+- Quem conhece a regra inteira e escreve ao acaso só o que não apaga a luz: 1 em **3.870**. Quem só escreve ao acaso: 1 em ~700 mil.
+- Testar as 503 uma por uma: **~3,6 h** em média, contra ~20 min de pensar.
+- **Quem pensa pela metade** (conta as cinco, mas lê cada frase com a fila inteira de pé) acha 336 respostas que «fecham», e só uma abre: ~2,4 h de tentativas.
+- Cada parte talhada é necessária: sem uma delas, 31 a 60 respostas. As leituras erradas (a que não se pega, o DEPOIS vazio, o DEPOIS da conta, ler todas) não têm nenhuma.
+- **A régua:** I 3 · O 2 · M 1 · Inf 2 · F 3 = **11**, faixa 3. Os tempos de pensar e de cada tentativa são estimados.
+
+### 7.8 As palavras
+PEGAR, PEDRA, PORTA, IGUAL, ZERO a CINCO, ANTES, DEPOIS e CONFIRMADO já foram ensinadas; ENTÃO é a face 5. IR é daqui. OUVIR (o título dos autos) não aparece, e nenhuma pista é um som.
+
+### 7.9 O que a arte não pode mudar
+1. A ordem das pedras, os nomes e o que está talhado; a porta como a primeira da fila, na mesma parede.
+2. **ZERO é um anel:** com o buraco fechado, lê-se UM. O desta sala é maior que o do léxico (`anelLargo`), e a lamparina fica alta para não o tapar.
+3. As seis pedras, a lamparina e a verga no mesmo olhar, do meio da sala; a pedra que sobe **continua à vista**, com o giz dela.
+4. Os lugares vazios se veem vazios (a parede atrás é lisa e escura).
+5. As casas a 1,22 e 1,94 m, com 1,5 m livre na frente.
+6. No achado, a luz só se afasta, e as três placas se leem do patamar.
+7. Nada que mostre qual pedra não será lida.
+
+### 7.10 O lugar e o orçamento (mundo: x = 26 + x, y = 138 + z)
+A caixa da planta: 16 × 18 m, 8 de alto, chão a -110. Entra-se pelo norte, num patamar a +2, vindo da s6; sai-se pelo leste, no chão, para a s8. **Feitos:** o achado de IR, a pergunta q23 e o título dos autos
+(OUVIR). Nada mais do orçamento mora aqui. **Falta:** a arte (`cenografo`) e os sons próprios (`sonoplasta`): lamparina que solta, roda no trilho, palavra que acende, pedra que sobe na corrente, luz que morre.
+
+## 8. s8 · «Com Licença» · a porta é uma pedra (sem dado, sem giz) · faixa 3 · `tools/verify_c5_comlicenca.mjs`
+
+> 23/12. A sala: `src/scene/rooms/c5comlicenca.ts` (o bloco SALA que vale), em forma simples. A regra: `src/scene/licencaRegra.js`, a mesma no jogo e no verificador.
+
+### 8.1 O que se vê
+Um chão polido de 7 × 8 lajes, com um caminho de pedra em volta. No chão, pedras **claras** soltas: duas baixas (A e B) e duas grandes (G e H); e seis **pilares** escuros, da rocha da parede. No vão da saída, em
+vez de porta, uma pedra clara e alta com a argola. A verga: **«PORTA IGUAL PEDRA CONFIRMADO»**.
+
+```
+            norte (a janela)
+fileira 7   . G . . . A .
+        6   . H . . . B .
+        5   . . . . . . .
+        4   . . . . . # .
+        3   . . . # . . .
+        2   | . # . . . .      | = o patamar tapa a beira
+        1   | . . . . . #
+        0   # . . . P . #      P = a pedra da porta, no vão
+coluna      0 1 2 3 4 5 6      (leste à direita; o sul embaixo)
+```
+
+### 8.2 As regras da sala (todas se veem acontecer)
+- **Empurrar** (encostado num lado da pedra): ela escorrega em linha até bater, ou até a beira do chão polido.
+- **O baque passa:** se bate noutra pedra, ela para e **a outra segue**, no mesmo sentido. Duas encostadas: empurra-se a primeira, sai a segunda.
+- **A grande não sai com a mão.** Treme e fica. Só um baque a move. A da porta também.
+- **A porta** só tem para onde ir **de lado**: batida pelo oeste, corre uma laje para o leste e deixa o vão livre.
+- **O julgamento:** «Tentar abrir», na argola. Com a pedra no vão, a Casa recusa e tudo volta ao lugar. É também o jeito de recomeçar, e nunca fica tapado.
+
+### 8.3 A ideia, e as hipóteses que caem
+«A, ENTÃO B» deixa de ser frase e vira matéria.
+- **Cai «anda o que eu empurro»:** na metade dos empurrões, quem anda (também) é a outra pedra.
+- **Cai «a porta se abre»:** ela se empurra, como as outras, e só por um lado.
+- **Cai «a grande está ali para atrapalhar»:** sem mover as duas, não há saída: uma sai da linha, a outra vira o batente que faz B parar na laje certa.
+- **O que se pensa:** de trás para a frente. Para bater na porta de lado, uma pedra tem de parar encostada nela, na fileira da parede; o que a faz parar ali? E o que faz parar a que a faz parar?
+
+### 8.4 A solução: dez empurrões
+
+| nº | empurra-se | o que se vê |
+|---|---|---|
+| 1 | A para o oeste | A para ao bater na grande G, e G segue até a parede do oeste do chão |
+| 2 | B para o norte | sobe para a fileira do fundo |
+| 3 | A para o leste | A para, e B anda uma laje |
+| 4 | A para o sul | desce até parar diante da porta |
+| 5 | B para o oeste | atravessa a fileira do fundo e para junto de G, atrás da grande H |
+| 6 | B para o sul | B não sai do lugar: H desce até a parede da porta |
+| 7 | B para o sul | desce até parar em H |
+| 8 | B para o leste | bate em A, que sai da frente; B fica no lugar certo |
+| 9 | B para o sul | encosta na porta, pelo oeste |
+| 10 | B para o leste | B não sai do lugar: a pedra da porta corre, e o vão fica livre |
+
+### 8.5 Os erros prováveis, e o que cada um mostra
+
+| o que ele faz | o que vê | o que aprende |
+|---|---|---|
+| puxa a argola | a recusa | a porta não abre: ela é pedra (a verga) |
+| empurra a grande | treme | a mão não basta |
+| joga uma pedra na porta de frente | bate e para | ela está encostada na parede; falta o lado |
+| manda uma pedra pela fileira da parede sem batente | ela passa do lugar, ou nem chega lá | o que importa é onde ela para |
+| empurra a primeira de duas encostadas | ela fica, a segunda sai | o baque passa |
+
+### 8.6 A sorte (medida)
+- **4.025** posições a que se chega empurrando. A solução mais curta tem **10** empurrões e é **uma só**; toda solução, mesmo a mais comprida, chega à porta com as pedras nos mesmos lugares.
+- Dez empurrões ao acaso: 1 em **1,5 milhão**. O andarilho cego acerta uma vez a cada ~545 mil empurrões (centenas de horas).
+- Quem nunca repete uma posição, com um caderno perfeito: **~2,8 h**, contra ~20 min de pensar.
+- Só 89 das 4.025 posições ainda se resolvem. Das outras, bate-se na porta e recomeça-se: em todas ela se alcança.
+- Sem qualquer uma das quatro pedras, ou se o baque não passasse, não há saída. Correr na frente de uma pedra em movimento não dá atalho.
+- **A régua:** I 3 · O 2 · M 1 · Inf 1 · F 3 = **10**, faixa 3. Os 20 min de pensar e os 5 s por empurrão são estimados.
+
+### 8.7 As palavras
+PORTA, IGUAL, PEDRA e CONFIRMADO, todas já ensinadas. A sala não ensina palavra. ESPERAR (o título dos autos) não aparece, a solução não é esperar, e não há 14, 22 nem DOIS DOIS.
+
+### 8.8 O lugar do Escrivão (`SALA.escrivao`; a cena: `docs/cap5/textos.md` §8)
+Coordenadas da sala: x para o leste, z negativo para o norte; a porta em (0,5; 0).
+- **Ele espera em (4,95; -1,0)**, a leste da porta, a 3,5 m do batente. O texto pedia uns 2,5: a pedra da porta, ao abrir, chega a 2,1 m dele, e mais perto feriria os 2 m.
+- **A parede do Contador** é a do leste (x 7,5), livre de z -0,6 a -7,9.
+- **A laje por onde ele sai** é nessa parede, em z **-8,6**, com 1,1 m: a 11 m da porta. Ainda não está desenhada.
+- **O caminho:** (4,95; -1,0), (6,2; -2,0), (6,2; -8,6), (7,0; -8,6). Nenhuma pedra, em posição nenhuma, chega a menos de 2,05 m dele.
+- **O puzzle não sabe que ele existe**, e resolve-se antes, durante ou depois. A recusa só mexe nas pedras.
+
+### 8.9 O que a arte não pode mudar
+1. Os lugares das pedras e dos pilares, e as lajes de 1,5 m, com as **juntas à vista**: é por elas que se conta onde a pedra para.
+2. **O que anda é claro, a porta também; o que não anda é da cor da parede.** A grande se distingue pela altura (1,5 m contra 0,86).
+3. Os pilares baixos (1,05 m): do caminho em volta vê-se o chão inteiro.
+4. A pedra da porta à vista da entrada, com a verga e a argola.
+5. Nada no chão que mostre por onde empurrar: o gasto do chão que a cena pede fica **fora** das lajes, a leste.
+
+### 8.10 O lugar e o orçamento (mundo: x = 45,5 + x, y = 124 + z)
+A caixa da planta: 15 × 14 m, 8 de alto, chão a -111. Entra-se pelo oeste, num patamar a +1, vindo da s7; sai-se pelo sul para a s9 (por ora, uma luz). **Feito:** o título dos autos (ESPERAR) e o lugar da cena.
+**Falta:** a cena (o Escrivão pela segunda vez, o Contador), a arte, a janela do norte (hoje um retângulo) e os sons próprios. Sem gema, sem folha e sem pergunta: LEMBRAR é do corredor 9→10.
+
 ## 12. A pista da s12, vista da beira (s4) · para o `cenografo` · `tools/verify_c5_pista12.mjs`
 
 > 23/12. Só a pista (as calhas e os braseiros do abismo). A sala 12 em si se projeta depois. O desenho desenrolado das duas paredes: `docs/cap5/pista12.png`.
