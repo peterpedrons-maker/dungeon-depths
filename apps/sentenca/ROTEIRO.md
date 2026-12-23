@@ -138,7 +138,8 @@ auto-mira das casas, o ✕, a troca à vista, `ctx.troca`, `__mdd.troca()`. Os s
 - **PUBLICADO (23/12, pedido do Pedro):** a conta do capítulo inteira (`node tools/verify_orcamento.mjs`) e os salvos de antes conferidos (quem parou na tela de fim do capítulo 3 abre
   o jogo nela, sai pela porta e desce; `DESIGN.md` §280).
 - **Ficou para depois:** o Pedro jogar do começo ao fim e ouvir os sons do capítulo (§272, `docs/cap4/som.md`); medir num celular e com um controle de verdade; MEMÓRIA precisa de mais um
-  achado no caminho obrigatório antes do capítulo 6. **O próximo:** a PLANTA do capítulo 5 (o mapa antes de qualquer sala).
+  achado no caminho obrigatório antes do capítulo 6. **O próximo:** a PLANTA do capítulo 5: **PROPOSTA em 23/12, à espera da aprovação do Pedro** (`docs/cap5/planta.md`,
+  `docs/cap5/planta_cap5.png`; um abismo no meio, visto quatro vezes; a história da estrela vira «a manhã dos baldes»). Nenhuma sala antes do «pode» dele.
 
 ## Próximos passos (em ordem)
 
