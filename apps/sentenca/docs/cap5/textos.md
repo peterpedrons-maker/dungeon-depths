@@ -353,3 +353,233 @@ palavra, pôs um sinal no lugar, a Casa aceitou, e agora a mão escreve sozinha 
 - **O marco** da cena (para salvar) entra só no passo 9. Antes disso vale o que está no caderno: com a `nota` e sem o marco, a cena recomeça no passo 7.
 - **O som** (`sonoplasta`): silêncio de propósito. O papel na pedra, o giz dele, um pingo quase inaudível no anel, a porta ao longe. A música cala ao entrar e volta na s7.
 - **Os tempos** são de papel; ninguém os viu correr.
+
+---
+
+## 8. A sala 8, «Com Licença»: ele espera · em definitivo · 23/12
+
+**O que a cena tem de deixar:** ele não foge mais, e o dado o conhece. Ninguém diz de onde.
+**O tom:** uma visita que não se sabe receber. O jogador nunca perde o controle: sem faixas, sem câmera, sem trava. Por isso não há o que pular.
+
+**Mudou do roteiro (C5.5): ele não sai pela porta da sala.** Ela é o puzzle. Se saísse por ali, ou a abria para o jogador, ou só podia ir embora depois da solução. Ele sai por uma
+passagem dele, e a cena não precisa da porta para nada.
+
+### 8.1 O lugar (o que a cena pede; o desenho é do `cenografo`)
+- **Onde ele espera:** de pé, do lado da porta mais longe da entrada, a uns 2,5 m do batente. De quem entra, a porta e ele cabem na mesma tela. Olha para a entrada.
+- **A parede do Contador:** polida, uns 6 m livres, a três ou quatro passos dele. Pela planta, a do leste, do canto do sul para o norte.
+- **A passagem dele:** no fim dessa parede, da largura dele. **Fechada, é uma laje igual às outras**, com uma junta fina: sem moldura, título, frase nem aviso de ação.
+- **O gasto do chão** é mais fundo entre onde ele espera e a passagem: alguém andou ali muito tempo, de um lado para o outro. É a legenda da sala, e ninguém aponta.
+- **O pó:** um pouco de giz no chão, onde ele estava parado. Fica depois que ele vai.
+- **Ele só existe na sala depois do marco `nota5`.** Da beira e da varanda, a janela da s8 continua escura.
+
+**O que a cena pede do puzzle (para o `enigmista`)**
+1. Nenhuma peça nem superfície de escrever a menos de 2 m dele, no caminho dele ou na parede do Contador.
+2. Nenhuma resposta com 14, com 22 ou com DOIS DOIS: é o último número que o Contador diz.
+3. A sala não pede para esperar (já estava na §2.1, por causa do título).
+
+### 8.2 A cena, passo a passo
+Na coluna do jogador, tudo é «livre».
+
+| nº | s | o que se vê e o que se ouve | o jogador |
+|---|---|---|---|
+| 0 | | Ele espera, sem prazo, virado para a entrada. Só o capuz se mexe: segue o jogador, **e nunca olha para a porta nem para peça nenhuma**. O dado olha para ele. Legenda: «Pedra gasta de tanto passo.» | anda, olha, mexe na porta |
+| 1 | 0,6 | **O gatilho:** o jogador a 1,8 m dele, sem legenda, balão, painel nem caderno na tela. Nada acontece. É a primeira vez que nada acontece | |
+| 2 | 2,9 | **«Desta vez não sumiu.»** | |
+| 3 | 0,8 | Silêncio. O dado recua um pouco na mão, sem tirar os olhos dele | |
+| 4 | 7,9 | O balão do dado, **uma vez no jogo inteiro**: `eu` `lembrar` `ele` (4,3 para escrever, 3,6 à vista). No último símbolo, o capuz desce do rosto do jogador para o dado, e fica | |
+| 5 | 1,2 | O balão some. Ele ainda olha para o dado. Nenhuma resposta | |
+| 6 | 0,8 | Vira-se para a parede. No canto dela, o Contador se risca, **ainda sem cabeça** | |
+| 7 | 9,9 | Ele anda **catorze passos** (0,7 cada). A cada pé no chão, um toque de giz, e a cabeça do Contador diz o número. Do quarto em diante, o Contador anda atrás dele, pela parede. **No quarto: «Agora conta outros passos.»** | |
+| 8 | 3,2 | A laje, que se abriu no décimo segundo passo, fecha atrás dele: trinco, pedra | |
+| 9 | 4,0 + 1,2 | (desde o último passo) A parede acaba. O Contador para com `n2 n2`, virado para onde ele foi. Depois se desfaz em pó | |
+
+- **A conta:** `n1` · `n2` · `n3` · `n4` · `n5` · `n1 n0` · `n1 n1` · `n1 n2` · `n1 n3` · `n1 n4` · `n1 n5` · `n2 n0` · `n2 n1` · `n2 n2`. **O sexto passa como os outros**: ele já vem andando, sem pausa nem gesto. `n1 n0` é do capítulo 6.
+- **Sem cabeça no passo 6** porque o zero sozinho é a graça da s13.
+- **O Contador se desfaz** porque um número parado na parede de um puzzle vira pista. A sala fica limpa.
+- **Uns 30 s ao todo.** Os tempos do balão mudam com a velocidade do texto: os passos esperam o fim de cada fala, não o relógio.
+- **O dado** fica calado até sair da sala: sem balão, sem cochilo, sem cara nova. As faces e o arremesso funcionam como sempre.
+- **O capuz que desce para o dado** é a única resposta dele. Nenhuma mão estendida: repetiria o pedido do capítulo 4.
+- **Autores** (nunca na tela): Eu me lembro dele. · I remember him. · Lo recuerdo.
+
+### 8.3 Os dois pensamentos (nº 4 e 5 da conta de 9)
+
+| pt | en | es | o gatilho exato |
+|---|---|---|---|
+| Desta vez não sumiu. | No vanishing, this time. | Esta vez no desapareció. | 0,6 s depois do gatilho (passo 1) |
+| Agora conta outros passos. | Now he counts other steps. | Ahora cuenta otros pasos. | o Contador bate `n4`, **com ele na tela**; se não estiver, no primeiro número em que estiver, até o `n2 n2` se desfazer. Se nunca o vê, não vem |
+
+Sem travar, um de cada vez. O segundo não volta depois: sem o Contador à vista, não quer dizer nada.
+
+### 8.4 Quem anda para longe, volta depois ou resolve antes
+
+| o jogador faz | acontece |
+|---|---|
+| não chega perto | ele espera. A cena não começa sozinha com a porta fechada |
+| vai mexer na porta com ele ali | nada muda. Ele acompanha o jogador com o capuz, e só |
+| **resolve a porta antes** | ele não reage e continua à espera. Com a porta aberta, a cena começa quando o jogador chega a 1,8 m dele **ou pisa na soleira**, 2 s depois do som da porta |
+| erra, e a Casa recusa | a sala volta; ele, o Contador e a conta não. No escuro, tudo para onde está |
+| abre o caderno, a pausa ou um painel | tudo espera, e segue de onde parou |
+| está sem o dado na mão, ou com o giz | os passos 1 e 2 vêm; o 3 espera o dado voltar |
+| se afasta entre os passos 2 e 6 | ele fica onde está. Só se vira para ir quando o jogador está na sala e o tem na tela |
+| **fica na frente dele** | ele para a um passo e espera; o Contador também, com o número que tinha. Ninguém empurra ninguém |
+| vai atrás até a passagem | vê-o entrar e a laje fechar. Ele enche o vão: não dá para passar junto |
+| joga o dado nele | quica, como em qualquer coisa |
+| sai da sala no passo 7 | a cena se conclui sem ele |
+| volta depois de tudo | o pó no chão, a laje fechada, a parede limpa. Nada se repete |
+
+**Os marcos (para salvar)**
+
+| marco | quando entra | ao recarregar |
+|---|---|---|
+| nenhum | | ele espera; a cena começa do começo |
+| `licenca5dado` | o balão do dado aparece | ele espera no mesmo lugar. Com o jogador a 1,8 m, segue do passo 5: nem o pensamento nem o dado se repetem |
+| `licenca5` | o 14º passo | não há ninguém |
+
+**Quem atravessa correndo.** Ao entrar na s9 com `licenca5dado`, entra também `licenca5`: ele já foi. Sem `licenca5dado`, ele continua à espera na s8. Se nem assim o jogador voltar, a cena se fecha
+quando ele entra na s10, onde ele já está sentado; e `eu lembrar ele` passa para lá, na primeira vez em que os dois ficam perto.
+
+### 8.5 A leitura às cegas
+Fiz eu, sem ler LEMBRAR. **Falta a de alguém de fora.**
+
+**O que ele entende:** o de capuz, que sempre some, ficou. O dado disse alguma coisa com EU e com ELE, olhando para o capuz, e se calou. O capuz olhou para o dado. Aí foi embora sem pressa, e o homem
+de giz, que contava os meus passos, agora conta os dele.
+
+| o engano possível | o que faço com ele |
+|---|---|
+| «claro que o dado o conhece: foi ele que o jogou no poço» | fica. É a explicação fácil, e é verdade. A s11 («Ele estava lá.») a alarga |
+| ELE seria o Contador | o dado fala antes de o Contador aparecer |
+| «a porta que ele usou é a saída» | a laje não tem frase nem aviso, e a cena mostra que é dele. **É o que mais quero ver testado** |
+| «catorze é a resposta da porta» | o número se desfaz, e o puzzle não usa nem 14 nem 22 |
+| «tenho de esperar, está escrito ESPERAR» | nada na sala muda com o tempo |
+| «ele está guardando a porta» | ele sai do caminho antes ou depois da solução, tanto faz |
+
+### 8.6 Para quem monta
+- **Os textos**, para `src/story/c5textos.ts`:
+  ```ts
+  export const C5_LICENCA = {
+    legenda: T('Pedra gasta de tanto passo.', 'Stone worn down by footsteps.', 'Piedra gastada de tanto paso.'),
+    naoSumiu: T('Desta vez não sumiu.', 'No vanishing, this time.', 'Esta vez no desapareció.'),
+    dado: ['eu', 'lembrar', 'ele'], // uma vez no jogo; não se traduz na tela
+    outros: T('Agora conta outros passos.', 'Now he counts other steps.', 'Ahora cuenta otros pasos.'),
+    conta: [['n1'], ['n2'], ['n3'], ['n4'], ['n5'], ['n1', 'n0'], ['n1', 'n1'], ['n1', 'n2'], ['n1', 'n3'], ['n1', 'n4'], ['n1', 'n5'], ['n2', 'n0'], ['n2', 'n1'], ['n2', 'n2']],
+  };
+  ```
+- **O nome** em `roomnames.ts`: `'Com Licença': T('Com Licença', 'Excuse Me', 'Con Permiso')`.
+- **Já existe:** o Escrivão que anda, encara e espera, e o passo de 0,7 s (`notaCena.ts`); o som da porta de pedra (`c5porta`); `ctx.dieLook`, `ctx.dieTalk`, `ctx.calaDado`.
+- **Não existe:**
+  1. **o Contador que anda ao lado de alguém dizendo números de dois algarismos.** O que anda (`makeContadorVivo`) segue um laço e mostra um algarismo; o de dois (`makeContadorConta`) não anda;
+  2. o recuo pequeno do dado na mão (hoje só o do fogo, com susto);
+  3. um corpo em que o jogador esbarra, e que para quando ele está na frente;
+  4. a laje que abre e fecha.
+- **`semPergunta` da sala** tem de valer enquanto ele estiver ali. Sem isso, com a porta resolvida e o jogador parado, o motor faz a pergunta do dado no meio da cena.
+- **O balão** é fala, não pedido: entra em «Conversas» (`{ id: 'licenca', cap: 5, lugar: 'Com Licença', depois: false, parts: [{ id: 'licenca-a', falas: [['eu', 'lembrar', 'ele']] }] }`). O quadro: ele, visto por cima do dado.
+- **O som** (`sonoplasta`): nenhuma música enquanto os passos contam. O pé e o giz caem juntos.
+- **Os tempos** são de papel; ninguém os viu correr.
+
+---
+
+## 9. O título da sala 7 · 23/12
+Os outros dois já existem: **FICAR** (s6, já em `autos.ts`) e **ESPERAR** (s8, §2.1). Faltava o da s7.
+
+| sala | nome | título (id) | bate? | lê-se | por quê |
+|---|---|---|---|---|---|
+| s7 | Boca Seca | OUVIR (`ouvir`, PEGAR + SOM) | não: ela sentiu a boca; os autos, o ouvido | deduz: PEGAR (cap. 1) e SOM (cap. 3) | é a sala em que a água deixa de se ouvir. Dois símbolos, nenhuma outra sala o usa |
+
+- **De fora:** IR (é a palavra da sala, e já é o título da s1); DIZER, ESCREVER, SEGUIR e SILÊNCIO (já são títulos; o último é também o tema do capítulo 6); PENSAR (DIZER + DENTRO: o que não se
+  diz é do capítulo 6); SABER (tem o CONFIRMADO dentro).
+- **Condição, para o `enigmista`:** OUVIR não é palavra da sala, e nenhuma pista dela é um som. Se for, a reserva é **QUENTE** (`quente`).
+- **Para ligar,** em `AUTOS_CAP5`: `'Boca Seca': 'ouvir'` e `'Com Licença': 'esperar'`.
+
+---
+
+## 10. As perguntas IR e LEMBRAR · prontas para `src/story/quiz.ts`
+Quatro significados embaralhados e «não sei», como sempre.
+
+### 10.1 IR (q23), no corredor 7→8
+
+| | pt | en | es | quem escolhe |
+|---|---|---|---|---|
+| certa | ir | go | ir | |
+| errada | vir | come | venir | viu que alguma coisa se move, e não de quem se afasta |
+| errada | voltar | return | volver | viu a sala voltar ao começo, depois de um erro |
+| errada | então | then | entonces | lembra da sala (uma frase dispara a outra), e não da palavra |
+| | não sei | I don't know | no sé | |
+
+- **Os quatro glifos são o mesmo desenho virado:** uma seta com os mesmos quatro pontos. IR aponta para cima, VIR para baixo, VOLTAR para a esquerda, ENTÃO para a direita. As armadilhas são quem olhou a seta e
+  não o lado.
+- **ENTÃO** é a mais forte e é justa: foi a pergunta anterior, e o glifo está na face do dado.
+- **Mudou do roteiro:** saiu «cair», que ninguém escolhe para uma seta que sobe.
+
+**Já pode ter sido entendida? Só se a s7 obrigar.** O motor pergunta a quem já *viu* o glifo, e IR está visto desde o título da s1, onde ainda não se lê. **Condição para o `enigmista`:** ninguém sai da s7
+sem ter usado IR, e no achado a coisa se **afasta** de quem lê. Se ela também puder chegar, «vir» deixa de ser erro.
+
+### 10.2 LEMBRAR (q24)
+
+| | pt | en | es | quem escolhe |
+|---|---|---|---|---|
+| certa | lembrar | remember | recordar | |
+| errada | ver | see | ver | leu só a primeira metade, que conhece desde o capítulo 3. E o dado olhava mesmo para ele |
+| errada | saber | know | saber | leu «eu o conheço». SABER é VER com a outra marca, e está na tela na mesma hora: «VOCÊ SABER ?» |
+| errada | esquecer | forget | olvidar | entendeu que é sobre o passado, e virou o sentido |
+| | não sei | I don't know | no sé | |
+
+- As quatro são as do roteiro. ESQUECER reaparece na s10, na resposta dele.
+- **Só vem para quem ouviu o dado:** nenhuma outra cena, porta ou parede do caminho usa LEMBRAR.
+- **O glifo está na capa do caderno,** em ouro, desde o começo (`src/book/bookart.ts`). Para o motor não conta como visto. Quem o reconhecer na boca do dado ganha isso sozinho; ninguém aponta.
+
+**Já pode ter sido entendida? No corredor 8→9, só em parte.** LEMBRAR é VER + MEMÓRIA. VER é do capítulo 3. **MEMÓRIA não está ensinada no caminho:** hoje só aparece nas histórias do Contador, que são
+opcionais, e o achado dela é na **s9**, uma sala depois da pergunta. Sem as histórias, chega-se lá por exclusão.
+
+**Recomendo passar a pergunta para o corredor 9→10.** Muda um campo. A palavra foi ouvida uma sala antes, a metade que faltava acaba de ser ensinada, e na s10 ele responde `eu esquecer`, que é LEMBRAR com o
+contrário. Também deixa de haver pergunta em dois corredores seguidos. Enquanto ninguém decidir, vale o lugar da planta (8→9); as opções são as mesmas nos dois.
+
+### 10.3 Para colar
+```ts
+{ id: 'q23', word: 'ir', right: 'ir', wrong: ['vir', 'voltar', 'então'], when: { room: 'Boca Seca', at: 'after' } }, // i18n-ok (chaves)
+{ id: 'q24', word: 'lembrar', right: 'lembrar', wrong: ['ver', 'saber', 'esquecer'], when: { room: 'Com Licença', at: 'after' } }, // i18n-ok (chaves). Recomendado: 'Bem Encerado' (textos.md §10.2)
+```
+No `MEAN` entram cinco; `ver`, `saber` e `então` já estão lá:
+```ts
+ir: T('ir', 'go', 'ir'),
+vir: T('vir', 'come', 'venir'),
+voltar: T('voltar', 'return', 'volver'),
+lembrar: T('lembrar', 'remember', 'recordar'),
+esquecer: T('esquecer', 'forget', 'olvidar'),
+```
+
+---
+
+## 11. A prova de coerência das salas 7 e 8
+
+### 11.1 O que cada pista entrega
+
+| pista | entrega | não entrega | força (`HISTORIA.md` E2) |
+|---|---|---|---|
+| ele não some | mudou alguma coisa depois da folha | o quê | depois da nota |
+| `eu lembrar ele` | o dado já o conhecia | de quando; que o dado foi dele | 4, só depois da nota |
+| o capuz desce para o dado | ele entendeu, ou reconheceu | qual dos dois | depois da nota |
+| o Contador atrás dele | alguém conta os passos dele, como os do jogador | quem é o Contador; o número dele | 0 |
+| o pó e o gasto do chão | esperou muito, e se desfaz | por quem | 4 (o pó), só depois da nota |
+| OUVIR | a água que se calou | | 0 |
+| ESPERAR | há alguém à espera | | 0 (a frase com ALGUÉM e VIR já está contada: 1) |
+| as perguntas IR e LEMBRAR | o sentido de uma palavra | | 0 · depois da nota |
+
+**Antes da nota, nada:** a s6 não deixa passar sem ela, e ele não aparece na janela.
+
+### 11.2 O que não se antecipa
+- **LANÇAR** (IR + DADO): nenhuma opção é «lançar» ou «jogar», e a pergunta IR não fala do dado. O glifo aparece perto dele na tela, como em toda pergunta; não se aponta.
+- **O Juiz:** nada.
+- **O capítulo 6:** o Contador não para em `n1 n0`, não conta nos dedos, não toca o peito e não aponta. Ninguém diz `eu escrivao mem`. Nenhum título fala de silêncio nem de dentro.
+- **A s10 e a s13:** ele não escreve, não murmura, e nada escapa da mão dele. O Contador não mostra o zero sozinho.
+- **Nenhum final:** nem NÃO, nem CONFIRMADO, nem DE NOVO.
+
+### 11.3 Conferido
+- Três idiomas em tudo o que se lê; nenhuma opção repete outra em nenhum dos três.
+- Todos os glifos existem. O balão tem uma palavra nova só (LEMBRAR); ELE é da cidade (cap. 4).
+- Os pensamentos do capítulo continuam nove.
+
+### 11.4 O que ainda pede alguém de fora
+1. **A laje dele:** alguém tenta abri-la, achando que é a saída?
+2. **`eu lembrar ele`:** sem ler LEMBRAR, dá para sentir que o dado falou **dele**?
+3. **O Contador:** percebe-se que ele conta os passos, e de quem, antes do pensamento dizer?
+4. **A pergunta IR,** quando a s7 existir: quem erra com «então» acha o erro justo?
