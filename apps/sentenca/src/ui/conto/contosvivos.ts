@@ -6,6 +6,9 @@ import { HISTORIA3 } from '../../story/c5contador';
 import type { FilmeN } from '../../story/conto';
 import { aLuzDesce, naoHaFogo } from './baldes';
 import { aFilaNoMuro, oReflexo } from './baldes2';
+import { aPalavraVem, oClarao } from './baldes3';
+import { aFila, aFilaVolta, aSubidaDosBaldes, enchem } from './baldes4';
+import { aMaoNaLuz, aPedraFria, naPraca11, oBaldeCheio } from './baldes5';
 import { celeiro, consertam, jarroCai, naQuina, partida, pequenoDemais, ruaDeDia, ultimoTijolo } from './casafeita';
 import { aSombra, cacoAoPe, cidadeComCasa, luzEntra, mesmaCorda, osAnos, tamanhoDoMorro } from './casafeita2';
 import { aSubida, aTabua, doisNos } from './noitefeita';
@@ -70,12 +73,21 @@ const LISTA2: PlanoConto[] = [
   { d: 3.5, f: oPreto, ato: 4, sons: [[0, 'c2longe'], [1.7, 'c2preto']] }, // 16
 ];
 
-// ══ 3 · A ESTRELA («Balde de Água Fria», cap. 5; docs/cap5/historia_estrela.md) ══ por enquanto, só três planos de teste (6, 9 e 13), sem som; a história
-// ainda não entra na praça nem no jogo (`?vitrine=conto&h=3`)
+// ══ 3 · A ESTRELA («Balde de Água Fria», cap. 5; docs/cap5/historia_estrela.md) ══ os treze planos, ainda sem som; a história ainda não entra na praça nem no jogo (`?vitrine=conto&h=3`)
 const LISTA3: PlanoConto[] = [
-  { nr: 6, d: 6.5, f: naoHaFogo, ato: 2 }, // chegam prontos para jogar a água; não há fogo
-  { nr: 9, d: 5.5, f: aLuzDesce, ato: 3 }, // a luz desce pela rocha com a água
-  { nr: 13, d: 7.5, f: oReflexo, ato: 5 }, // a palavra refletida no canal: a água a quebra, e ela se refaz
+  { nr: 1, d: 5.0, f: oClarao, ato: 0 }, // 1 o clarão na janela
+  { nr: 2, d: 5.5, f: aPalavraVem, ato: 0 }, // 2 a palavra vem sozinha pela rua
+  { nr: 3, d: 4.5, f: enchem, ato: 1 }, // 3 enchem os baldes no canal
+  { nr: 4, d: 6.0, f: aFila, ato: 1, leg: [0, 1.5] }, // 4 a fila, de mão em mão
+  { nr: 5, d: 4.5, f: aSubidaDosBaldes, ato: 1 }, // 5 a subida
+  { nr: 6, d: 6.5, f: naoHaFogo, ato: 2 }, // 6 chegam prontos para jogar a água; não há fogo
+  { nr: 7, d: 5.5, f: aPedraFria, ato: 2 }, // 7 a pedra fria, o ninho
+  { nr: 8, d: 6.5, f: aMaoNaLuz, ato: 3 }, // 8 a criança põe a mão na luz
+  { nr: 9, d: 7.0, f: aLuzDesce, ato: 3 }, // 9 a luz desce pela rocha com a água
+  { nr: 10, d: 5.0, f: aFilaVolta, ato: 4, leg: [1, 1.2] }, // 10 a fila, voltando
+  { nr: 11, d: 6.0, f: naPraca11, ato: 4 }, // 11 a palavra já está na praça
+  { nr: 12, d: 5.0, f: oBaldeCheio, ato: 4 }, // 12 o balde cheio, e ninguém olha
+  { nr: 13, d: 7.5, f: oReflexo, ato: 5 }, // 13 a palavra refletida no canal: a água a quebra, e ela se refaz
 ];
 
 export const CONTOS: Record<FilmeN, Filme> = {

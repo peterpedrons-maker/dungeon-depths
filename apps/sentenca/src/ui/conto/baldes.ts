@@ -3,6 +3,7 @@
 import { hash, rnd } from '../../scene/chalkdraw';
 import { type Cam, casaDado3d, DADO, pontoCasa, Risco } from './cidadeviva';
 import { ALTO, cacoBarro, MEIO, POVO, sopro } from './diaviva';
+import { po } from './baldes3';
 import { nuvens } from './estrelaviva';
 import { chapa, tubo } from './gente';
 import { covaPerto, emVolta, linha } from './noitefeita2';
@@ -220,24 +221,27 @@ const jogador = (q: Quem6, t: number): VItem[] => {
   if (corre > 0.3) cai.push(...pinga(bx + 0.62 * s, by - s * 0.45, y, h, t, 0.05 + 0.1 * n, 5, 0.13, 0.42, n * 5));
   return cai;
 };
-// O PÓ do plano 6: deitado, em camadas, que ASSENTA (desce e se abre para os lados). Nada sobe, nada se enrola: não é fumaça
-const po6 = (t: number, hy: number): VNevoa => {
+// O PÓ do plano 6: nuvens irregulares, em camadas, cada uma com a velocidade dela; ASSENTA (desce e abre-se para os lados). Nada sobe, nada se enrola: não é fumaça.
+// `n` = 0: a de trás, que fecha tudo; 1: a de diante, rala
+const po6 = (t: number, hy: number, n: 0 | 1): VNevoa => {
   const op = de(t, 1.45, 2.95);
   const fim = de(t, 2.4, 6);
   const CX = 62;
-  return {
-    t: 5,
-    nev: (x, y) => {
-      const m = mancha(x / 52 - t * 0.09, (y - t * 1.3) / 5, 3);
-      const d = Math.abs(x - CX) / (14 + 62 * op);
-      const abre = op * 2.3 * Math.exp(-d * d);
-      // (o que fica: baixo, na cova e longe)
-      const baixo = 0.5 * Math.exp(-(((y - 41) / 5) ** 2)) + 0.32 * Math.exp(-(((y - hy) / 4) ** 2));
-      const perto = 1 - 0.8 * suave((y - 43) / 13); // (o chão aos pés deles se vê)
-      const c = mix(1.75 * perto, baixo * mix(1.15, 0.75, fim), op) - (op < 1 ? abre * (1 - op) : 0) + (m - 0.5) * mix(0.9, 0.7, op);
-      return [cl(c), 0.34 + 0.24 * suave((m - 0.25) / 0.5) + 0.1 * Math.exp(-(((y - 22) / 16) ** 2))];
-    },
-  };
+  const abre = (x: number) => op * 1.9 * Math.exp(-(((x - CX) / (12 + 66 * op)) ** 2));
+  const perto = (y: number) => 1 - 0.85 * suave((y - 42) / 12); // (o chão aos pés deles se vê)
+  const baixo = (y: number) => 0.8 * Math.exp(-(((y - 41) / 5) ** 2)) + 0.5 * Math.exp(-(((y - hy) / 4) ** 2));
+  const q = (y: number, x: number, f: number) => mix(f * perto(y), baixo(y) * mix(1, 0.5, fim), op) - abre(x) * (1 - op);
+  const vai = 1 + 1.6 * op; // (quando se abre, corre)
+  return n === 0
+    ? po(t, [
+      { l: 190, v: [1.5, 0.8], g: 0.26, s: 3, lisa: true, d: (x, y) => q(y, x, 1.12) },
+      { l: 128, v: [3.2, 1.4], g: 0.34, s: 8, a: 1.7, d: (x, y) => q(y, x, 0.62) },
+      { l: 74, v: [6.5, 2.2], g: 0.46, s: 5, a: 1.8, d: (x, y) => q(y, x, 0.36) },
+    ])
+    : po(t, [
+      { l: 104, v: [-8 * vai, 2.6], g: 0.42, s: 14, a: 1.9, d: (x, y) => q(y, x, 0.34) * (0.6 + 0.8 * Math.abs(x - CX) / 60) },
+      { l: 56, v: [-15, 3.6], g: 0.54, s: 17, a: 2, d: (_x, y) => (0.1 + 0.3 * cl((y - 20) / 20)) * perto(y) * (1 - op) },
+    ]);
 };
 export const naoHaFogo = (t: number): VCena => {
   const R = new Risco(emTorno(LADO6, 97, 48, -14, 73));
@@ -259,10 +263,8 @@ export const naoHaFogo = (t: number): VCena => {
     const f = [...figura(q.x, q.y, h, mistura({ ...EM_PE, le: [-28, -12], ld: [32, 0], inc: -6 }, EM_PE, ds), { ...RS[k % 4], rosto: 1, pegaE: [bx, by - (ds > 0.5 ? 0.12 * h : 0), 1], ...(ds < 0.5 ? { pegaD: [bx + 0.08 * h, by, -1] as number[] } : {}) }), ...baldeM(bx, by, 0.24 * h, mix(52, 0, ds), { agua: 1, t })];
     lo.push(...(l < 0 ? espelha(f, q.x) : f).map((v) => (v.t === undefined || v.t < 4 ? { ...v, t: 5 } : v)));
   }
-  // ── o pó ── (até ele se abrir, eles estão atrás; depois, na frente do que ficou, rente ao chão)
-  if (t < 2.45) g.push({ i: lo, ferve: 2 });
-  g.push({ i: [], nev: [po6(t, hy)] });
-  if (t >= 2.45) g.push({ i: lo, ferve: 2 });
+  // ── o pó ── por trás dos que estão longe, fechado; por diante deles, mais ralo e mais depressa
+  g.push({ i: [], nev: [po6(t, hy, 0)] }, { i: lo, ferve: 2 }, { i: [], nev: [po6(t, hy, 1)] });
   // ── o pássaro: atravessa o pó, da esquerda; dá a volta; pousa no canto partido ──
   const po = R.L.ponto(pontoCasa(0, 0.44 * DADO.s, DADO.s));
   if (po && t > 0.8) {
@@ -300,6 +302,7 @@ const CAM9: number[][] = (() => {
 const OCO9: [number, number, number, number] = [0, 118, 21, 11]; // (a gruta miúda por onde ele passa: x pelo caminho, y, meia largura, meia altura)
 const noCaminho = (d: number): number[] => { for (let k = 1; k < CAM9.length; k++) { const l = Math.hypot(CAM9[k][0] - CAM9[k - 1][0], CAM9[k][1] - CAM9[k - 1][1]); if (d <= l) return [mix(CAM9[k - 1][0], CAM9[k][0], d / l), mix(CAM9[k - 1][1], CAM9[k][1], d / l)]; d -= l; } return CAM9[CAM9.length - 1]; };
 const xTrinca = (y: number): number => { for (let k = 17; k < CAM9.length; k++) if (CAM9[k][1] >= y) { const a = CAM9[k - 1]; const b = CAM9[k]; return mix(a[0], b[0], cl((y - a[1]) / (b[1] - a[1]))); } return CAM9[CAM9.length - 1][0]; };
+const CHAO9 = CAM9.slice(0, 11).reduce((a, p, k) => a + (k ? Math.hypot(p[0] - CAM9[k - 1][0], p[1] - CAM9[k - 1][1]) : 0), 0); // (da parede ao chão)
 const ATE9 = CAM9.slice(0, 17).reduce((a, p, k) => a + (k ? Math.hypot(p[0] - CAM9[k - 1][0], p[1] - CAM9[k - 1][1]) : 0), 0); // (da parede à trinca)
 // a rocha, em camadas: [onde começa, quanto de giz, o tom, o que tem dentro]
 const CAMADAS: [number, number, number, number][] = (() => { const o: [number, number, number, number][] = []; let y = CH9; const q = rnd(616); for (let k = 0; y < 232; k++) { o.push([y, k === 0 ? 0.3 : [0.13, 0.26, 0.07, 0.2][k % 4], k < 6 ? 5 : 4, k]); y += k === 0 ? 7 : 8 + 9 * q(); } return o; })();
@@ -372,16 +375,16 @@ const trinca9 = (cam: number): VItem[] => {
 const RODA9: { x: number; y: number; h: number; l: 1 | -1; r: Roupa; t0: number; b?: number; rem?: boolean; m?: 'junta' | 'ombro' }[] = [
   { x: 53, y: 33.6, h: 24, l: 1, r: POVO[1], t0: 0.55, b: -0.3, m: 'junta' },
   { x: 73.5, y: 33.6, h: 23.5, l: -1, r: POVO[2], t0: 0.7, b: -0.32 },
-  { x: 40.5, y: 36, h: 26.5, l: 1, r: POVO[3], t0: 0.4, b: -0.32 },
+  { x: 40.5, y: 36, h: 26.5, l: 1, r: POVO[3], t0: 0.4 },
   { x: 87.5, y: 36, h: 26, l: -1, r: { ...POVO[1], listras: 3 }, t0: 0.62, b: -0.34, m: 'junta' },
-  { x: 28, y: 38.6, h: 29, l: 1, r: DA_MANTA, t0: 0.3, m: 'junta' },
-  { x: 107.5, y: 38.6, h: 28.5, l: -1, r: DA_TRANCA, t0: 0.45, b: -0.36, rem: true, m: 'ombro' },
+  { x: 28, y: 38.6, h: 28.5, l: 1, r: DA_TRANCA, t0: 0.3, b: 0.67, rem: true, m: 'ombro' },
+  { x: 107.5, y: 38.6, h: 29, l: -1, r: DA_MANTA, t0: 0.6, m: 'junta' },
 ];
 export const aLuzDesce = (t: number): VCena => {
   // ── o fio ── a cabeça dele: no começo já está no chão; some lá embaixo
-  const cab = ATE9 + linha(t, [[0, -20], [0.75, -1.5]]) + (t < 0.75 ? 0 : 1.5 + 196 * cl((t - 0.75) / 4.35) ** 1.5);
+  const cab = t < 1 ? CHAO9 - 24 * (1 - t) : t < 2.3 ? mix(CHAO9, ATE9, (t - 1) / 1.3) : ATE9 + 34 * (t - 2.3) * (1 - cl((t - 2.3) / 0.6)) + 197.5 * cl((t - 2.3) / 4.3) ** 1.5;
   const [hx, hy] = noCaminho(cab);
-  const cam = Math.max(0, hy - mix(41, 27, de(t, 0.8, 2.6))) * de(t, 0.75, 1.7);
+  const cam = Math.max(0, hy - mix(41, 27, de(t, 2.7, 4.3))) * de(t, 2.65, 3.6);
   const fundo = cl((hy - 120) / 90);
   const g: VGrupo[] = [];
   if (cam < 60) {
@@ -414,7 +417,7 @@ export const aLuzDesce = (t: number): VCena => {
     for (const [n, q] of RODA9.entries()) {
       const { x, y, h, l } = q;
       if (q.m === 'ombro') antes = ge.length;
-      const b = de(t, q.t0, q.t0 + 0.7);
+      const b = de(t, q.t0 + 0.35, q.t0 + 1.15);
       const o: VItem[] = [{ f: roda(x + 0.08 * h, y, 0.19 * h, 12, 0.028 * h), k: 0.8, x: true }];
       if (q.b) o.push(...poca(x + q.b * h, y + 0.3, 0.15 * h, 1, t), ...baldeM(x + q.b * h, y - 0.115 * h, 0.235 * h, 0, { remendo: q.rem, agua: 1, t }));
       const jun = q.m === 'junta';
@@ -423,7 +426,7 @@ export const aLuzDesce = (t: number): VCena => {
       ge.push(...(l < 0 ? espelha(o, x) : o));
     }
     // (a criança, na frente dela, a mão da mulher no ombro)
-    { const b = de(t, 0.15, 0.7); const x = 101.9; const y = 39.8; const h = 19.4; const c = figura(x, y, h, { ...EM_PE, inc: 3 + 6 * b, cab: 4 + 22 * b, be: [-10, 14], bd: [20, 40] }, { ...A_CRIANCA, cabeca: 1.12, rosto: 1, vento: 0.5 * sopro(t, x) }); ge.splice(antes, 0, ...espelha(c, x)); }
+    { const b = de(t, 0.1, 0.8); const x = 33.6; const y = 39.8; const h = 19.4; const c = figura(x, y, h, { ...EM_PE, inc: 3 + 6 * b, cab: 4 + 22 * b, be: [-10, 14], bd: [20, 40] }, { ...A_CRIANCA, cabeca: 1.12, rosto: 1, vento: 0.5 * sopro(t, x) }); ge.splice(antes, 0, ...c); }
     g.push({ i: ge, ferve: 3, dy: -cam });
   }
   // ── a rocha, a trinca ──
@@ -436,7 +439,7 @@ export const aLuzDesce = (t: number): VCena => {
   const [, gy0, , ry] = OCO9;
   const teto = gy0 - ry + 1;
   const poc = gy0 + ry * 0.66;
-  const ate = mix(hy + 4, 196, de(t, 3.9, 4.5));
+  const ate = mix(hy + 4, 196, de(t, 5.4, 6.0));
   for (let y = Math.max(CH9 - 0.4, cam - 12); y < Math.min(ate, cam + 62); y += 2.1) { if (y > teto && y < poc) continue; des.push([xTrinca(Math.max(CH9 + 0.1, y)) + 0.3 * Math.sin(y * 0.9 + t * 9), y]); }
   // (antes e depois da gruta, em pedaços; mais fina para o fundo)
   for (let k = 1; k < des.length; k++) if (des[k][1] - des[k - 1][1] < 3) { const z = some9(des[k][1]); ag.push({ p: [des[k - 1], des[k]], fino: true, t: hash(k, Math.floor(t * 12)) > 0.72 ? 3 : z > 0.55 ? 1 : z > 0.2 ? 5 : 4 }); }
@@ -448,16 +451,18 @@ export const aLuzDesce = (t: number): VCena => {
   g.push({ i: ag, dy: -cam });
   // ── a luz ── pontinhos, um atrás do outro; lá embaixo são cada vez menos; o último diminui, e some
   const lz: VItem[] = [];
-  const N = Math.round(linha(t, [[0, 40], [2.6, 34], [3.9, 9], [4.7, 1], [9, 1]]));
+  const N = Math.round(linha(t, [[0, 40], [4.1, 34], [5.4, 9], [6.2, 1], [9, 1]]));
   for (let k = 0; k < N; k++) {
     const p = noCaminho(cab - k * 3.7 - 0.6 * Math.sin(k * 2.7));
     if (p[1] < cam - 12) continue;
     const naGruta = p[1] > teto && p[1] < poc;
-    const r = (k === 0 ? 0.8 : 0.46 + 0.22 * hash(k, 3)) * (0.88 + 0.12 * Math.sin(t * 8 + k * 2)) * (k === 0 ? 1 - 0.72 * de(t, 4.3, 5.1) : 1);
-    if (t > 5.12) break;
+    const r = (k === 0 ? 0.8 : 0.46 + 0.22 * hash(k, 3)) * (0.88 + 0.12 * Math.sin(t * 8 + k * 2)) * (k === 0 ? 1 - 0.72 * de(t, 5.8, 6.6) : 1);
+    if (t > 6.62) break;
     lz.push({ dot: [naGruta ? xTrinca(teto) : p[0], p[1], r], t: 7 });
   }
   void hx;
   g.push({ i: lz, dy: -cam });
+  // (no filme a Casa está à direita: o quadro inteiro, no espelho)
+  for (const x of g) x.i = espelha(x.i, 60);
   return { g, dia: 0.9 * (1 - fundo), escuro: 0.85 * fundo };
 };

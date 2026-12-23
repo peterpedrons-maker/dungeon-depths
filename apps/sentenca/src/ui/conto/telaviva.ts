@@ -200,10 +200,21 @@ export function makeTela() {
       }
     };
     const O = Math.max(1, Math.round(H / 200));
+    if (b.some) { const p0 = put; const so = b.some; put = (x, y, c) => { if (bayer(x, y) >= so((x - q.bx) / q.sc, (y - q.by) / q.sc)) p0(x, y, c); }; }
+    if (b.fio) {
+      const ps = b.fio.map(([x, y]) => [X(x), Y(y)]);
+      const l = ps.slice(1).map((p, i) => Math.hypot(p[0] - ps[i][0], p[1] - ps[i][1]));
+      const tot = l.reduce((a, v) => a + v, 0) || 1;
+      const tira = (o: number, c: RGB) => { let ac = 0; l.forEach((d, i) => { for (let s = 0; s <= d; s += 0.7) { const f = (ac + s) / tot; const m = Math.max(0.5, u * 0.62 * (1 - f) ** 0.8) + o; const x0 = ps[i][0] + ((ps[i + 1][0] - ps[i][0]) * s) / (d || 1); const y0 = ps[i][1] + ((ps[i + 1][1] - ps[i][1]) * s) / (d || 1); for (let y = Math.round(y0 - m); y <= Math.round(y0 + m); y++) { const w = Math.sqrt(Math.max(0, m * m - (y - y0) ** 2)); for (let x = Math.round(x0 - w); x <= Math.round(x0 + w); x++) put(x, y, c); } } ac += d; }); };
+      caixa(O, () => borda);
+      tira(O, borda);
+      tira(0, papel);
+    } else {
     caixa(O, () => borda);
     rabo(O, borda);
+    }
     caixa(0, (x, y) => (y > T + bh - 1 - Math.round(u * 0.35) || hash(x, y) < 0.05 ? sombra : papel));
-    rabo(0, papel);
+    if (!b.fio) rabo(0, papel);
     if (k < 0.7) return;
     const x0 = cx - Math.floor(w / 2);
     const n = b.n ?? 99; // (quantos glifos já foram ditos)

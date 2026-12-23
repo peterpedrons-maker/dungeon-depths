@@ -389,6 +389,7 @@ export interface Cidade {
   sinoQuieto?: boolean;
   semMesa?: boolean; // a mesa de lance é de quem chama (e os que ficam em volta dela)
   semVaral?: boolean;
+  semFumaca?: boolean; // (a 3ª história do Contador: nenhuma fumaça, nem a das cozinhas)
   naSombra?: [number, number, number, number]; // [até que z, da esquerda, até a direita, a altura em que se vê a frente dela (os telhados, de longe; o chão, de perto)]
 }
 export const SOL_DIA: [number, number] = [0.85, -0.5]; // (a sombra de 1 m de altura, no chão: para a direita e para nós)
@@ -599,7 +600,7 @@ export const cidade3d = (t: number, c: Cam, b = -99, o: Dano & Cidade & { extra?
     gente3d(R, x, 0, z, g.h, b >= 0 ? mistura({ ...m }, ABAIXA(-1), susto) : m, { ...g.r, jarro: g.r.jarro && b < 0.3, ...(dia && g.r.cabelo === 'coque' ? { cabelo: 'pano' as const } : {}) }, vt(x));
   }
   // a fumaça das cozinhas: uma fita que sobe, se dobra e se abre no vento
-  for (const [n, [x, y, z]] of ([[-12, 11.5, 14], [13, 11.2, 20], [-15, 9.6, 41], [9, 10.5, 45], [-30, 7, 88], [6, 6.6, 92]] as V3[]).entries()) {
+  if (!o.semFumaca) for (const [n, [x, y, z]] of ([[-12, 11.5, 14], [13, 11.2, 20], [-15, 9.6, 41], [9, 10.5, 45], [-30, 7, 88], [6, 6.6, 92]] as V3[]).entries()) {
     if (sumiu(n * 23 + 61)) continue;
     const i: VItem[] = [];
     const e: number[][] = [];

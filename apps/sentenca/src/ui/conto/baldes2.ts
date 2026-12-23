@@ -3,6 +3,8 @@
 import { hash, rnd } from '../../scene/chalkdraw';
 import { HISTORIA3_BALAO2 } from '../../story/c5contador';
 import { baldeM, casaNoSol, DA_MANTA, DA_TRANCA, dedos, emTorno, noBalde } from './baldes';
+import { comBalde } from './baldes3';
+import { FILA } from './baldes4';
 import { fachada, Risco } from './cidadeviva';
 import { passaros, POVO, sol, sopro } from './diaviva';
 import { nuvens } from './estrelaviva';
@@ -17,8 +19,8 @@ const NADA = -9;
 // vira o balde: a água cai em cima dele, os glifos se partem e se espalham. O balde fica vazio. A água se acalma, e os glifos se juntam outra vez, inteiros
 const VIRA13 = 1.6;
 const REFAZ13 = 5.8;
-const YW = 23.2; // (a linha da água do outro lado: o espelho)
-const BAL = { x: 67, y: 4.9, s: 1.5, tx: 62, ty: 16.4 }; // (o balão: inteiro também na tela larga do celular, que corta o quadro em cima e embaixo)
+const YW = 25.4; // (a linha da água do outro lado: o espelho)
+const BAL = { x: 67, y: 4.4, s: 1.42, tx: 63, ty: 14.2 }; // (o balão: inteiro também na tela larga do celular, que corta o quadro em cima e embaixo)
 const IX = 50; // (onde a água do balde bate)
 const IY = 44.8;
 let folha13: { H: number; f: Folha } | null = null;
@@ -75,21 +77,25 @@ const reflexo = (t: number, q: number, frente: number, cx: number, cy: number, z
   return hash(X * 3, Y * 7) < 0.1 ? 5 : 10;
 };
 // as rodas do outro lado: [x, z, quantos]
-const RODAS: [number, number, number][] = [[-8.2, 12.4, 4], [-1.2, 11.2, 5], [4.3, 13.6, 4], [9.8, 11.6, 5], [14.6, 14.2, 3]];
+const RODAS: [number, number, number][] = [[-6.6, 11.8, 5], [-0.6, 10.6, 5], [3.6, 10.9, 5], [8, 10.5, 5], [12.4, 12.4, 4]];
 const praca13 = (t: number): { fundo: VItem[]; gente: VItem[] } => {
-  const R = new Risco({ p: [1.5, 1.9, -14], yaw: 0, pitch: -6, f: 95 });
+  const R = new Risco({ p: [1.5, 1.9, -9], yaw: 0, pitch: -6.14, f: 95 });
   R.dia = true;
   const fundo: VItem[] = [];
   // o cais de lá: a parede de pedra e a laje
   const q = rnd(1313);
   for (let x = -26; x < 32; x += 5.4 + q()) {
+    // (no meio, por trás da palavra, não há casas: só o muro baixo da praça, e a serra)
+    if (x > -9 && x < 14) { q(); q(); q(); continue; }
     const h = 2.7 + q() * 2.3;
     const z = 21 + 3 * q();
     const d = R.dist(x + 2.5, 2, z);
     R.bota(d + 4, R.caixa(x + 1.5, 0.8, z + 6, x + 6, 0.8 + h + 2.2 + q(), z + 10, { na: fachada(R, Math.round(x * 5) + 7, 0.8 + h, 2.2, d + 6, false) }));
     R.bota(d, R.caixa(x, 0.8, z, x + 5, 0.8 + h, z + 5, { na: fachada(R, Math.round(x * 3) + 2, 0.8, h, d, true) }));
   }
+  R.bota(60, R.caixa(-9, 0.8, 24, 18.6, 1.9, 24.6, { fr: 0.2 }));
   R.o.sort((a, b) => b.d - a.d);
+  { const s2 = Array.from({ length: 30 }, (_, k) => [-8 + k * 4.7, 12.6 + 1.3 * Math.sin(k * 0.8 + 1) + 0.8 * Math.sin(k * 1.9)]); fundo.push({ f: [...s2, [130, 24], [-8, 24]], k: 0 }, { f: [...s2, [130, 24], [-8, 24]], k: 0.12, t: 4 }, { p: s2, c: true, fino: true, t: 5 }); }
   fundo.push(...R.o.flatMap((o) => o.i));
   fundo.push(...R.f([[-40, 0.8, 8], [-40, 0.8, 21], [40, 0.8, 21], [40, 0.8, 8]], 0), ...R.f([[-40, 0.8, 8], [-40, 0.8, 21], [40, 0.8, 21], [40, 0.8, 8]], 0.3, 5));
   const pa: [number, number, number][] = [[-40, 0, 8], [-40, 0.8, 8], [40, 0.8, 8], [40, 0, 8]];
@@ -100,15 +106,15 @@ const praca13 = (t: number): { fundo: VItem[]; gente: VItem[] } => {
   RODAS.forEach(([x, z, n], m) => {
     for (let k = 0; k < n; k++) {
       const g = (k / n) * Math.PI * 2 + m;
-      const px = x + Math.cos(g) * 1.25;
+      const px = x + Math.cos(g) * 1.15;
       const pz = z + Math.sin(g) * 0.9;
       const p = R.L.ponto([px, 0.8, pz]);
       if (!p) continue;
       const h = (1.62 + 0.16 * hash(k, m)) * p.k;
       const l: 1 | -1 = px < x ? 1 : -1;
-      const costas2 = Math.sin(g) < -0.35;
+      const costas2 = Math.sin(g) < 0.05; // (os de cá, de costas: para nós, para a palavra e para ela)
       const fala = Math.max(0, Math.sin(t * 1.7 + m * 2 + k * 2.4)) ** 2;
-      const br: [number, number] = [l * mix(12, 46, fala), l * mix(6, 100 + 12 * Math.sin(t * 7 + k), fala)];
+      const br: [number, number] = [l * mix(12, 46, fala), l * mix(6, (costas2 ? 60 : 100) + 12 * Math.sin(t * 7 + k), fala)];
       const po: Pose = { ...EM_PE, inc: l * 2, cab: l * (3 + 5 * Math.sin(t * 2.1 + k + m)), ...(l > 0 ? { bd: br } : { be: br }) };
       const r: Roupa = m === 1 && k === 0 ? DA_MANTA : POVO[(k * 3 + m) % 4];
       ge.push({ z: pz, i: figura(p.x, p.y, h, po, { ...r, rosto: costas2 ? 2 : l, vento: 0.5 * sopro(t, p.x) }) });
@@ -229,12 +235,15 @@ export const oReflexo = (t: number): VCena => {
   return { g, dia: 1, escuro: 0, b: sobe[1] > -30 ? [{ w: HISTORIA3_BALAO2, x: sobe[0], y: sobe[1] + 0.12 * Math.sin(t * 1.4), tx: sobe[0] + BAL.tx - BAL.x, ty: sobe[1] + BAL.ty - BAL.y, s: BAL.s, livre: true }] : [] };
 };
 
-// ══ O QUE FICA NO MURO ══ a Casa com o canto partido e, ao pé dela, uma fila de gente com baldes
+// ══ O QUE FICA NO MURO ══ a Casa com o canto partido; e, longe dela, à esquerda, a cidade, e a fila de gente que volta com os baldes: ninguém passa por cima dela
 export const aFilaNoMuro = (): VCena => {
-  const R = new Risco(emTorno(1, 118, 50, -13, 76));
+  const R = new Risco({ ...emTorno(-16, 138, 50, -11, 78), yaw: -1 });
   R.dia = true;
   const fi: VItem[] = [];
-  for (let k = 0; k < 9; k++) { const x = 8 + k * 13; const r = k === 3 ? DA_MANTA : k === 5 ? DA_TRANCA : POVO[k % 4]; const h = 17; const m = [x - 0.2 * h, 55 - 0.33 * h]; fi.push(...figura(x, 55, h, andando(k * 1.3, -1), { ...r, rosto: -1, pegaE: [m[0], m[1], -1] }), ...baldeM(m[0], m[1] + 3, 4, 0, { agua: 1, alca: 1, remendo: k === 5 })); }
+  for (let k = 0; k < 8; k++) {
+    const h = 21 - k * 1.62;
+    const x = 9 + k * 7.4 - k * k * 0.16;
+    fi.push(...comBalde(x, 55.6 - k * 1.55, h, k * 1.3, -1, FILA[[4, 6, 3, 0, 5, 1, 7, 2][k]], { rem: k === 3, cab: 8 }));
+  }
   return { g: [{ i: nuvens(40), ferve: 0, t: 0 }, ...casaNoSol(R), { i: fi, ferve: 0 }], dia: 0.8 };
 };
-

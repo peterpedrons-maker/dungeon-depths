@@ -39,7 +39,7 @@ await Promise.all(partes.map(async (ks, n) => {
   }), dt);
   let k = 0;
   const poe = (r) => fs.writeFileSync(`${pasta}/${n}_${String(k++).padStart(5, '0')}.png`, Buffer.from(r.u, 'base64'));
-  if (um >= 0) { await p.evaluate((k) => window.__contoPlano(k, 0), um); await passo(0.0001); }
+  if (um >= 0) { await p.evaluate((k) => window.__contoPlano(k, 0), um); poe(await passo(0.0001)); }
   else if (n > 0) { await p.evaluate((k) => window.__contoPlano(k, 0), ks[0]); await passo(0.0001); }
   const fim = n < N - 1 ? partes[n + 1][0] : -1;
   for (let g = 0; g < (um >= 0 ? Math.round(ds[um] * F) - 1 : 4000); g++) {

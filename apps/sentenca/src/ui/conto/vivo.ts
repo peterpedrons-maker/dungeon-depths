@@ -68,6 +68,8 @@ export interface VBalao {
   n?: number; // quantos glifos já foram ditos
   frio?: boolean; // papel frio (os de longe)
   livre?: boolean; // pode sair da tela (o que voa); os outros ficam sempre inteiros dentro dela
+  fio?: number[][]; // (a 3ª história do Contador) o rabicho é uma tira que segue estes pontos, da beira do balão à ponta (solta, ou na boca de alguém)
+  some?: (x: number, y: number) => number; // (idem) 0..1: quanto dele o pó esconde neste ponto do desenho
 }
 export interface VCena {
   g: VGrupo[];
