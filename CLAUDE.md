@@ -63,11 +63,12 @@ sob `apps/`. Cada jogo é um projeto Vite completo e isolado: seu próprio `pack
   As regras ficam em `src/sim/tiles.ts` (TypeScript puro, sem Three.js: ocupação de quadrados, A*, alvo e golpe automático, IA,
   corpos com saque, renascimento), golpes em `src/sim/data/spells.ts`, moradores/lojas/missões em `src/sim/data/people.ts`.
   `src/game/Game.ts` só desenha e lê a entrada (teleobjetiva quase ortográfica, dia e noite, recorte do que tapa o personagem),
-  `src/game/hero.ts` é o personagem, `src/game/icons.ts` fotografa os próprios modelos pra fazer os ícones, e a interface clássica
-  (painéis, atalhos 1–8, conversa) está em `src/App.tsx`. **Visual: siga `VISUAL.md`** — texturas próprias pintadas por
+  `src/game/hero.ts` é o personagem e `src/game/doll.ts` o mesmo personagem fora do mundo (retrato e janela de equipamento). Interface em
+  `src/ui/` (`kit.tsx` peças, `Hud.tsx` o que fica na tela, `Windows.tsx` janelas) montada em `src/App.tsx`: molduras esculpidas por
+  `tools/interface.py`, ícones fotografados dos modelos por `tools/icones.mjs` (rodar de novo ao criar item, monstro ou morador). **Visual: siga `VISUAL.md`** — texturas próprias pintadas por
   `tools/texturas.py` (→ `src/assets/surf/`, usadas por `src/game/surface.ts`, com relevo), casas/telhados/muros montados com o kit
-  `src/game/kit.ts`, chão em camadas (`paintGround` + `GROUND_GLSL`) e barrancos (`PLATEAUS` no `vale.ts`, parede em `src/game/cliffs.ts`). Personagens com perspectiva fixa e 4 direções
-  (`src/game/stance.ts`). Cavernas com andares: mapas, escadas, zonas e chefes em `src/sim/data/caves.ts` (mesma malha, x ≥ 400), desenho em
+  `src/game/kit.ts`, chão em camadas (`paintGround` + `GROUND_GLSL`) e barrancos (`PLATEAUS` no `vale.ts`, parede em `src/game/cliffs.ts`). Personagens com perspectiva fixa (corpo inclinado pra
+  câmera, giro livre ao andar; `src/game/stance.ts`). Cavernas com andares: mapas, escadas, zonas e chefes em `src/sim/data/caves.ts` (mesma malha, x ≥ 400), desenho em
   `src/game/cave.ts`, bichos novos em `src/game/creature.ts`. Tela de início em `src/Start.tsx`; estúdio de modelos em `tools/estudio.html`. Save próprio em `localStorage`. Publicado em `/valdera-classico/`.
 
 ## reino-e-masmorras: KIT-DE-ARTE.md
