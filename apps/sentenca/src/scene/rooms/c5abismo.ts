@@ -44,7 +44,7 @@ export function buildC5Abismo(ctx: Ctx): Room {
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
   const kit = new Kit('crypt');
   kit.lively = true;
-  const ab = makeAbismo(kit, ctx, {});
+  const ab = makeAbismo(kit, ctx, { abertas: ['s6'] }); // (a porta no fim da varanda dá mesmo na s6)
   for (const [id, palavra] of Object.entries(AUTOS_ABISMO) as [BocaId, string][]) {
     const { p, n, h } = TITULOS[id];
     const ins = makeInscription(kit.group, { words: [palavra], x: p.x + n[0] * 0.07, y: p.y, z: p.z + n[1] * 0.07, nx: n[0], nz: n[1], size: CELULA[id] ?? h * 0.95, age: 0.15, seed: 5400 + id.length * 7, chalk: true, longe: TRACO[id] ?? 3.3 }, []);

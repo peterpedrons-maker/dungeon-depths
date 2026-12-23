@@ -59,7 +59,7 @@ export interface Boca {
   reto?: number; // 0 = arco redondo; perto de 1 = quase retangular
 }
 export const BOCAS: Record<BocaId, Boca> = {
-  s6: { c: V(-15.04, 22, -5), n: [1, 0], w: 1.9, h: 2.3, prof: 1.2, aro: 0.28 }, // (no fundo da varanda, não na face do abismo)
+  s6: { c: V(-15.04, 22, -5), n: [1, 0], w: 1.9, h: 2.3, prof: 0.8, aro: 0.28 }, // (no fundo da varanda, não na face do abismo)
   s8: { c: V(-6.5, 19.2, 0), n: [0, -1], w: 2.2, h: 2.5, prof: 2.6, janela: true },
   s12: { c: V(3.7, 11.5, 0), n: [0, -1], w: 4.6, h: 4.3, prof: 0.5, janela: true, reto: 0.55 },
   s13: { c: V(8, 11, 0), n: [0, -1], w: 2.5, h: 3.1, prof: 0.5, fundo: 0.5 }, // (FECHADA com a pedra rente à face de dentro, até a s12 se resolver)
@@ -711,7 +711,9 @@ function varandaGeo() {
   const gs = [
     bloco(x0 - 0.2, x1, V0 - 0.5, V0, z0 - 0.4, z1 + 0.4, (x) => luz(x), 1),
     bloco(x0 - 0.2, x1 + 0.1, T1, T1 + 0.5, z0 - 0.4, z1 + 0.4, (x) => luz(x) * 0.6, 1),
-    bloco(x0 - 0.5, x0, V0, T1, z0 - 0.4, z1 + 0.4, 0.62, 1),
+    // (a parede do fundo, com os vãos das duas portas)
+    ...[[z0 - 0.4, -17], [-15, -6], [-4, z1 + 0.4]].map(([a, b]) => bloco(x0 - 0.5, x0, V0, V0 + 2.44, a, b, 0.62, 1)),
+    bloco(x0 - 0.5, x0, V0 + 2.44, T1, z0 - 0.4, z1 + 0.4, 0.62, 1),
     bloco(x0, x1, V0, T1, z0 - 0.5, z0, 0.4),
     bloco(x0, x1, V0, T1, z1, z1 + 0.5, 0.4),
   ];
@@ -731,7 +733,7 @@ function varandaGeo() {
     gs.push(pinta(g, (_x, y) => 1.05 + 0.4 * (1 - Math.abs(y - V0 - 1.35) / 1.35)));
   }
   // a porta de cá (a que vem da s5): igual à da s6, na outra ponta
-  gs.push(bocaGeo({ ...BOCAS.s6, c: V(x0 + 0.01, V0, -16) }));
+  gs.push(bocaGeo({ ...BOCAS.s6, c: V(x0 + 0.01, V0, -16) }, true));
   return gs;
 }
 // O PORTÃO DO CAPÍTULO 6: dentro da boca, uma grade de pedra que a rocha foi engolindo; a água passa entre as barras

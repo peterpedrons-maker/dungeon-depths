@@ -923,6 +923,7 @@ export interface DoorOpts {
   lamps: number; // 1 a 5 gemas
   theme?: string;
   connected?: boolean; // true: o corredor desemboca na próxima sala (sem parede nem luz no fim)
+  curto?: number; // o corredor da porta acaba antes (m): dali em diante o caminho é outra coisa (a varanda 5→6 do cap. 5)
   wallMat?: THREE.Material; // material da parede (UV em metros ÷ uvScale)
   uvScale?: number;
   thick?: number; // espessura da parede (para trás); a laje da porta sobe para DENTRO dela e some
@@ -1059,10 +1060,11 @@ export function buildDoor(kit: Kit, o0: DoorOpts) {
   // com parede grossa (`thick`), o corredor começa onde a ombreira termina: os dois planos no mesmo lugar piscavam (§67); e nunca antes do fim
   // da garganta da ranhura (§189: as paredes e o teto do corredor tampavam a fresta)
   const t0 = throat;
-  const CL = CORRIDOR - t0;
+  const CORR = o.curto ?? CORRIDOR;
+  const CL = CORR - t0;
   const cm = lambert(brickTexture([CL / T, ARCH_TOP / T], 0.85, 71, theme));
   const ceilM = lambert(brickTexture([(2 * DW) / T, CL / T], 0.7, 72, theme));
-  const floorM = lambert(floorTexture([(2 * DW) / T, CORRIDOR / T], theme)); // (o chão vai até a soleira)
+  const floorM = lambert(floorTexture([(2 * DW) / T, CORR / T], theme)); // (o chão vai até a soleira)
   const zc = o.z0 - t0 - CL / 2;
   const mk = (w: number, h: number, mat: THREE.Material, x: number, y: number, z: number, rx: number, ry: number) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
@@ -1071,16 +1073,19 @@ export function buildDoor(kit: Kit, o0: DoorOpts) {
     m.userData.corridor = true; // (não conta na planta da sala)
     g.add(m);
   };
-  mk(CL, ARCH_TOP, cm, -DW, ARCH_TOP / 2, zc, 0, Math.PI / 2);
-  mk(CL, ARCH_TOP, cm, DW, ARCH_TOP / 2, zc, 0, -Math.PI / 2);
-  mk(2 * DW, CL, ceilM, 0, ARCH_TOP, zc, Math.PI / 2, 0);
-  mk(2 * DW, CORRIDOR, floorM, 0, 0.003, o.z0 - CORRIDOR / 2, -Math.PI / 2, 0);
+  if (!o.curto) {
+    // (curto: as paredes e o teto são de quem veste o caminho)
+    mk(CL, ARCH_TOP, cm, -DW, ARCH_TOP / 2, zc, 0, Math.PI / 2);
+    mk(CL, ARCH_TOP, cm, DW, ARCH_TOP / 2, zc, 0, -Math.PI / 2);
+    mk(2 * DW, CL, ceilM, 0, ARCH_TOP, zc, Math.PI / 2, 0);
+  }
+  mk(2 * DW, CORR, floorM, 0, 0.003, o.z0 - CORR / 2, -Math.PI / 2, 0);
   if (!o.connected) {
     const exitGlow = new THREE.Mesh(new THREE.PlaneGeometry(2 * DW, ARCH_TOP), new THREE.MeshBasicMaterial({ color: 0xfff0c8, fog: false }));
-    exitGlow.position.set(0, ARCH_TOP / 2, o.z0 - CORRIDOR);
+    exitGlow.position.set(0, ARCH_TOP / 2, o.z0 - CORR);
     g.add(exitGlow);
   }
-  const [clx, clz] = frameDir(q, 0, o.z0 - 1.4);
+  const [clx, clz] = frameDir(q, 0, o.z0 - Math.min(1.4, CORR * 0.6));
   const corridorLight = kit.light(FX + clx, y0 + 1.9, FZ + clz, 0xffe2b0, 0);
 
   // gemas-lâmpada no aro
@@ -1106,7 +1111,7 @@ export function buildDoor(kit: Kit, o0: DoorOpts) {
     const r = frameRect(q, FX, FZ, [-0.2, o.z0 + 0.02, 0.2, o.z0 + 0.36]);
     kit.boxes.push({ min: new THREE.Vector3(r[0], y0 + ARCH_TOP - 0.04, r[1]), max: new THREE.Vector3(r[2], y0 + ARCH_TOP + 0.34, r[3]) });
   }
-  const zEnd = o.z0 - CORRIDOR;
+  const zEnd = o.z0 - CORR;
   const [odx, odz] = frameDir(q, 0, -1);
   const exit: Opening = { x: fr ? FX : 0, z: fr ? FZ : o.z0, dx: Math.round(odx), dz: Math.round(odz) };
   return {
@@ -1124,7 +1129,7 @@ export function buildDoor(kit: Kit, o0: DoorOpts) {
       // ela (5,5 m) ela aparecia por cima, "dentro" da parede (varredura do cenógrafo, DESIGN.md §67)
       slabG.visible = v < 0.98;
       rune.visible = v < 0.5;
-      corridorLight.intensity = v * 28;
+      corridorLight.intensity = v * (o.curto ? 4 : 28); // (num corredor curto ela fica colada na pedra)
     },
     // paredes ao lado da abertura, aro e (fechada) a própria porta
     rects(open: boolean): Rect[] {

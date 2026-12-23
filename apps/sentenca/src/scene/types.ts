@@ -396,8 +396,10 @@ export interface Room {
   ritmo?(x: number, z: number, feet: number): number;
   // (DESIGN.md §136.1) UMA SALA VISTA DE OUTRA por uma abertura que não é passagem (a grade no chão do Arquivo Alto, por onde se vê a Balança do
   // capítulo 1 lá embaixo): `room` = o nome da outra (sem «Sala N ·»), `box` = a caixa da abertura (local: x0, y0, z0, x1, y1, z1). O motor
-  // desenha a outra sala só quando essa caixa está à vista, como as vizinhas
-  views?: { room: string; box: [number, number, number, number, number, number] }[];
+  // desenha a outra sala só quando essa caixa está à vista, como as vizinhas (e `quando` diz que sim: a porta aberta, o jogador na varanda)
+  views?: { room: string; box: [number, number, number, number, number, number]; quando?: () => boolean }[];
+  // (cap. 5, a varanda 5→6) a sala seguinte só se vê desta, e esta dela, quando isto diz que sim (uma galeria que dobra duas vezes entre as duas portas)
+  vistaSeguinte?: () => boolean;
   // (DESIGN.md §136) a entrada desta sala NÃO vem da porta da sala anterior na lista: vem por uma das `links` (o Arquivo Alto, que se entra pela
   // porta alta da Biblioteca, depois da s9). O motor não faz o corredor da fila entre as duas, nem a passagem, nem o caminho no mapa
   linkedEntry?: boolean;

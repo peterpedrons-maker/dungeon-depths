@@ -78,7 +78,7 @@ export function createWorld(cx: WorldCtx) {
   const connectors: Connector[] = [];
   // AS PASSAGENS ENTRE SALAS VIZINHAS (DESIGN.md §106): a porta de saída de uma sala, o corredor e a entrada da seguinte, numa caixa. A sala
   // vizinha só se vê por ela; se a caixa está fora do campo de visão (ou além da névoa), a sala vizinha não é desenhada naquele quadro
-  const portals: { a: number; b: number; box: THREE.Box3 }[] = [];
+  const portals: { a: number; b: number; box: THREE.Box3; quando?: () => boolean }[] = [];
   // (§209) as ligações por alçapão (sem corredor): para o mapa
   const alcapoes: { a: number; b: number; pts: XZ[]; ya: number; yb: number; aberta?: () => boolean }[] = [];
   // o corredor de ligação em que está um ponto (`y` = a altura dele: pés, ou o ponto da mira)
@@ -283,7 +283,7 @@ export function createWorld(cx: WorldCtx) {
           new THREE.Vector3(Math.min(door[0], ent[0]) - 1.6, Math.min(y0, yb) - 0.5, Math.min(door[1], ent[1]) - 1.6),
           new THREE.Vector3(Math.max(door[0], ent[0]) + 1.6, Math.max(y0, yb) + 4.2, Math.max(door[1], ent[1]) + 1.6),
         );
-        portals.push({ a: i, b: i + 1, box });
+        portals.push({ a: i, b: i + 1, box, quando: a.vistaSeguinte });
       }
       // uma PONTE (plan.ts): o caminho passa pelos pontos dela (pela passarela da Biblioteca) antes de seguir até a entrada
       const pn = PONTES.find((p) => p.de === bare(a.name));
@@ -372,7 +372,7 @@ export function createWorld(cx: WorldCtx) {
           const [wx, wz] = cx.places[i].xz(x, z);
           box.expandByPoint(new THREE.Vector3(wx, cx.places[i].pos.y + y0, wz)).expandByPoint(new THREE.Vector3(wx, cx.places[i].pos.y + y1, wz));
         }
-        portals.push({ a: i, b: j, box });
+        portals.push({ a: i, b: j, box, quando: v.quando });
       }
     });
   };

@@ -100,6 +100,7 @@ export interface CorridorDress {
   holes?: [number, number, number, number][];
   plain?: boolean;
   bare?: boolean;
+  pts?: XZ[]; // (cap. 5, a varanda) o caminho é o da sala, e não o que o motor traçou: os pontos, no mundo
   build(c: { kit: Kit; pts: XZ[]; y: number; w: number; h: number; rects: Rect[] }): void;
 }
 
@@ -107,6 +108,7 @@ const MATS = new Map<string, { wallM: THREE.Material; ceilM: THREE.Material; flo
 
 // `pts` = o caminho (mundo), `y` = o chão, `theme` = a pedra da sala da porta
 export function buildConnector(from: number, to: number, pts: XZ[], y: number, theme: string, o: ConnectorOpts = {}): Connector {
+  if (o.dress?.pts) pts = o.dress.pts;
   const kit = new Kit(theme);
   const w = 2 * DW;
   const h = ARCH_TOP;

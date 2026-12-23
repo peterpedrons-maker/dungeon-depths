@@ -178,3 +178,47 @@ Os tempos são de um navegador sem placa de vídeo, com a máquina ocupada: serv
 - A parede do norte e a do leste são simples. É de propósito, para a máquina ser o que se vê.
 - No celular, a placa da calha DOIS e a da sem nome quase se tocam na imagem mais grossa. Já era assim.
 - Nenhum aparelho de verdade foi medido.
+
+---
+
+# A sala 6 («Água Parada») e a varanda 5→6 · 23/12
+
+**A intenção.** A água encheu esta sala muitas vezes e parou aqui. Quem chega vê, do alto, uma luz só, a fenda escura embaixo dela e ele em pé na frente, duas vezes: em cima e na água.
+A forma, a pedra e a luz estão em `rooms/c5aguaparadaArte.ts`; o que se pisa, as caixas e a cena, em `rooms/c5aguaparada.ts` e `rooms/notaCena.ts`. Posições, tempos e fases da cena não mudaram.
+
+- **A pedra:** a volta da sala é uma malha só, de cantos redondos, cavada no nível da água e fechada em abóbada, com duas colunas gastas do lado norte. Seis linhas claras dão a volta: são as águas antigas.
+- **A luz:** uma racha no alto do oeste. Ela cai na laje, volta da água para o teto e deixa o canto da entrada na penumbra. A única luz de verdade é curta, sem sombra, e serve para ele. Uma tocha só, na sacada.
+- **O roxo vivo é só dele.** O claro da pedra é quase sem cor e para no lavanda: acima disso a paleta só tem o creme do fogo.
+- **A fenda** é escura logo depois da boca, e mais larga no desenho do que na colisão: é ela que recorta a figura dele no celular.
+- **O chão** tem um caminho mais claro, da escada à porta, que passa por onde a folha para.
+- **Quem passou:** uma argola com um resto de corda, na coluna, no nível de uma água antiga; na beira, um côncavo de joelhos e uma cuia. Mais nada.
+- **O reflexo** de verdade agora existe também no celular, só nesta sala (`Espelho`, 3º parâmetro, em `agua.ts`); na qualidade baixa, não.
+- **A sala é girada no mundo:** o desenho da pedra passa por `uGiro` para as coordenadas dela. Sem isso, a luz e o caminho caem no lado errado.
+
+## A varanda 5→6
+Coube na planta sem mudar porta, caixa nem andar. A pedra já existia no abismo (`varandaGeo`); faltava o jogador andar nela. Está em `rooms/c5varanda.ts`:
+- o corredor da porta da s5 acaba em 0,96 m (`curto`, em `kit.ts`) e o caminho passa a ser o da galeria (`pts`, em `connector.ts`);
+- o abismo só se desenha com a porta aberta ou de dentro dela (`quando`, nas `views`); a s5 e a s6 só se veem uma da outra de dentro dela (`vistaSeguinte`);
+- o dado que passa por cima do peitoril cai no abismo e volta para a mão. Ninguém cai;
+- dali se leem títulos a giz já aprovados (ESPERAR, POUSAR) e o começo das calhas, como o `verify_c5_pista12` já contava.
+
+## O que se mediu (emulado, PC, com o reflexo; desenhos / triângulos)
+
+| vista | antes | depois |
+|---|---|---|
+| quem chega | 183 / 76 mil | 121 / 30 mil |
+| da sacada | 127 / 13 mil | 119 / 29 mil |
+| da margem, para ele | 51 / 11 mil | 44 / 27 mil |
+| da margem, para a entrada | 312 / 107 mil | 124 / 110 mil |
+| a varanda, da ponta sul para o norte (a pior) | não havia | 344 / 225 mil |
+
+O celular emulado, com o reflexo ligado, dá os mesmos números; antes ele não foi medido. O tempo por quadro não foi medido.
+
+## Os sons que faltam (para o `sonoplasta`)
+- **A varanda:** o ar aberto e a queda d'água do abismo quando o jogador está nela (`VARANDA.dentro(x)`, x da s5). Hoje ela soa como a s5, com a queda abafada.
+- Os passos na galeria: pedra gasta, sem as chapas da s5.
+
+## O que falta
+- Da entrada, no celular, ele tem uns 13 pontos de altura: lê-se a figura, não o gesto. O gesto se lê da margem, onde a cena acontece.
+- Os cantos do sul são quase retos por causa das portas, e a parede do leste é a mais simples.
+- Nenhum aparelho de verdade foi medido.

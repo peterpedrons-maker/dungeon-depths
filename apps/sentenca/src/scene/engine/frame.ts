@@ -206,7 +206,7 @@ export interface FrameCtx {
   pickup: (() => void) | null;
   pitch: number;
   playTime: number;
-  readonly portals: { a: number; b: number; box: THREE.Box3; }[];
+  readonly portals: { a: number; b: number; box: THREE.Box3; quando?: () => boolean }[];
   readonly pos: THREE.Vector3;
   readonly postCam: THREE.OrthographicCamera;
   readonly postMat: THREE.ShaderMaterial;
@@ -461,6 +461,7 @@ export function createFrame(cx: FrameCtx) {
       for (const pt of portals) {
         if (!((pt.a === cx.curRoom && pt.b === i) || (pt.b === cx.curRoom && pt.a === i))) continue;
         linked = true;
+        if (pt.quando && !pt.quando()) continue;
         if (pt.box.containsPoint(camera.position) || (cullFrustum.intersectsBox(pt.box) && pt.box.distanceToPoint(camera.position) < far)) vis = true;
       }
       setCulled(i, linked ? !vis : false);

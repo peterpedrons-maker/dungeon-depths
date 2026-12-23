@@ -165,6 +165,7 @@ export class Espelho {
   constructor(
     private center: THREE.Vector3, // um ponto da superfície (local)
     private alcance: number, // (m) mais longe que isto, o reflexo falso basta
+    private celular = false, // (o reflexo é o assunto da sala: também no celular e na média, na sala leve que o pedir)
   ) {
     this.rt.texture.magFilter = THREE.NearestFilter;
     this.rt.texture.minFilter = THREE.NearestFilter;
@@ -174,7 +175,7 @@ export class Espelho {
     if (this.quadro === renderer.info.render.frame && this.quadro >= 0) return;
     this.on = false;
     const { q, coarse } = aguaQual();
-    if (q !== 'alta' || coarse) return;
+    if (this.celular ? q === 'baixa' : q !== 'alta' || coarse) return;
     const m = this.malhas[0];
     this.p.copy(this.center).applyMatrix4(m.matrixWorld);
     this.eye.setFromMatrixPosition(camera.matrixWorld);

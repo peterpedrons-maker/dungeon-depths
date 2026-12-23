@@ -13890,18 +13890,20 @@ onde se olha. `&de=beira|parapeito|fundo` escolhe onde se começa; `&aceso=1` ac
   para o som não dizer mais do que se vê. A pergunta ENTÃO (q22) vem no corredor para a s4.
 - **Fraco, sabido:** os números dos pinos só se leem de 4 a 5 m; a parede do oeste é vazia; o prato que encosta e a recusa quase se fundem no ouvido.
 
-## 286. Cap. 5, s6 «Água Parada»: a cena da nota (23/12; em forma simples, com `?cap5=1`)
+## 286. Cap. 5, s6 «Água Parada»: a cena da nota (23/12; com `?cap5=1`)
 
 - **O que é** (`docs/cap5/textos.md` §7; `HISTORIA.md` E5): sala sem puzzle. O Escrivão, numa laje fora do alcance, tenta ler a folha dela, não consegue e a
   solta; ela escorrega por uma língua de pedra polida até a margem do jogador. Pegar abre o caderno no relato, e a folha entra no lugar de onde foi arrancada.
   Ele pergunta «voce ler?», espera dois segundos e vai embora pela fenda. Os dois pensamentos só vêm com ele fora de vista; depois a porta abre longe.
 - **O lugar** (`src/scene/rooms/c5aguaparada.ts`): entra-se 3 m acima da água, para ver o lago e a laje de uma vez; a margem é funda do sul, com a porta. O lago
-  espelha a sala (espelho de verdade só no PC). Nada parece parede lisa de escrever: a nota fala de uma, e ela é do capítulo 7.
+  espelha a sala. Nada parece parede lisa de escrever: a nota fala de uma, e ela é do capítulo 7.
 - **A cena** (`src/scene/rooms/notaCena.ts`) é uma máquina de fases com três marcos no salvamento: `nota5caiu` (a folha está na margem), a página `nota` no
   caderno (pegou) e `nota5` (acabou). Fechar o jogo entre dois marcos volta na fase certa. Pular a queda deixa a folha na margem: pegar nunca é pulado.
 - **Peças novas do motor, que servem a outras cenas:** o caderno que recebe uma folha (`book/pages.ts` `notaDela`, `book/book3d.ts`), a folha «Autos»
   (`diary.folhaAutos`, os nomes das salas na ordem do caminho, `plan.ts` `CAMINHO`) e a fala com `resta` (`story/dialogue.ts`: só o último glifo fica).
-- **Falta:** a arte (e o corredor da s5, que na planta é uma varanda aberta para o abismo), e a leitura às cegas da nota.
+- **A arte** (23/12, `rooms/c5aguaparadaArte.ts`; `docs/cap5/arte.md`): a sala gasta pela água, com uma luz só. O corredor da s5 virou a varanda da planta, aberta
+  para o abismo (`rooms/c5varanda.ts`), e o espelho do lago agora existe também no celular.
+- **Falta:** a leitura às cegas da nota.
 - **Os sons** (23/12, `docs/cap5/som.md`): papel, o giz dele em toques, a porta longe e uma gota só depois que ele vai embora. Do instante em que ele solta a folha
   até sumir não há música nenhuma (`temaEscrivao('calado')`).
 

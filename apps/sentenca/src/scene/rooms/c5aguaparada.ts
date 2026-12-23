@@ -6,9 +6,11 @@
 import * as THREE from 'three';
 import { superficie, Espelho } from '../agua';
 import { ST } from '../arch';
+import { arteAguaParada, POCA_DE_LUZ, rocha6, yBeira, type Medidas6 } from './c5aguaparadaArte';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
 import { planPlace } from '../plan';
-import { AGUA5, andaLuz5, comeca5, curvas, luz5, rocha5, TEMA5 } from './c5arte';
+import { AGUA5, andaLuz5, comeca5, curvas, luz5, TEMA5 } from './c5arte';
+import { vistaDoAbismo } from './c5varanda';
 import { cenaNota } from './notaCena';
 import type { Box, Ctx, Rect, Room } from '../types';
 import { C5_NOTA } from '../../story/c5textos';
@@ -22,15 +24,18 @@ const ESC = { x1: -7.8, zLow: -11.2, n: 10 }; // a escada, junto da parede do le
 const LAJE = { x0: 8.1, z0: -8.4, z1: -4.6, y: 3.9 };
 const FENDA = { z0: -7.3, z1: -5.7, h: 2.7, fundo: 13 };
 const LINGUA = { a: [8.3, 3.9, -7.7], b: [6.3, 1, -13.7], w: 1.1 }; // do alto (na laje) ao pé (na margem)
+const PARA: [number, number, number] = [1.4, MARG.y + 0.02, -15.6]; // onde a folha para
 const ENT = -3;
 const SAI = 2;
 
 export function buildC5AguaParada(ctx: Ctx): Room {
   comeca5();
   const kit = new Kit(TEMA5);
-  const U = luz5({ frio: 1.7, agua: [[X0 + 2, MARG.z1, X1, Z1]] });
-  const ROCHA = rocha5(U, { brilho: 1.5, sulcos: 0.6 });
-  const POLIDA = rocha5(U, { claro: 1.5, brilho: 2.2, sulcos: 0 });
+  const U = luz5({ frio: 1.5, agua: [[X0 + 2, MARG.z1, X1, Z1]] });
+  // (a forma da rocha, a luz e os objetos: c5aguaparadaArte.ts. Aqui, o que se pisa, o que segura o jogador e o dado, e a água)
+  const M: Medidas6 = { sala: [X0, X1, Z0, Z1, H], agua: AG, marg: MARG, sac: SAC, esc: ESC, laje: LAJE, lingua: LINGUA, para: PARA, porta: SAI };
+  const ROCHA = rocha6(U, M, { brilho: 1.2, sulcos: 0.14 });
+  const POLIDA = rocha6(U, M, { claro: 1.9, brilho: 1.8, sulcos: 0, lisa: true });
   const boxes: Box[] = [];
   const rects: Rect[] = [];
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -41,28 +46,33 @@ export function buildC5AguaParada(ctx: Ctx): Room {
     if (colide) boxes.push({ min: V(x0, y0, z0), max: V(x1, y1, z1) });
     return m;
   };
+  // (só segura, e recebe a mira do dado: quem se vê é a arte, que tem triângulos demais para a mira)
+  const nada = new THREE.MeshBasicMaterial();
+  const caixa = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0).translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), nada);
+    m.visible = false;
+    m.userData.noShadow = m.userData.noCollide = true;
+    kit.group.add(m);
+    kit.surfaces.push(m);
+    boxes.push({ min: V(x0, y0, z0), max: V(x1, y1, z1) });
+  };
 
   // ══ A CASCA ══
-  bloco(X0 - 0.6, -1, Z1, X1 + 0.6, H, Z1 + 0.6); // o norte
+  caixa(X0 - 0.6, -1, Z1, X1 + 0.6, H, Z1 + 0.6); // o norte
   rects.push([X0 - 0.6, Z1, X1 + 0.6, Z1 + 0.6]);
-  bloco(X0 - 0.6, H, Z0 - 0.6, X1 + 0.6, H + 0.4, Z1 + 0.6); // o teto
+  caixa(X0 - 0.6, H, Z0 - 0.6, X1 + 0.6, H + 0.4, Z1 + 0.6); // o teto
   bloco(X0 - 0.45, -1, Z0, X0, SAC.y, Z1); // o pé da parede da entrada
   rects.push([X0 - 0.45, Z0, X0, ENT - 0.9, 3], [X0 - 0.45, ENT + 0.9, X0, Z1, 3]);
   bloco(X0 - 0.6, -1, Z0 - 0.45, X1 + 0.6, MARG.y, Z0); // o pé da parede da porta
   // o oeste, com a fenda por onde ele sai
   const yf = LAJE.y + FENDA.h;
-  bloco(X1, -1, Z0 - 0.6, X1 + 0.6, H, FENDA.z0);
-  bloco(X1, -1, FENDA.z1, X1 + 0.6, H, Z1 + 0.6);
-  bloco(X1, -1, FENDA.z0, X1 + 0.6, LAJE.y, FENDA.z1);
-  bloco(X1, yf, FENDA.z0, X1 + 0.6, H, FENDA.z1);
+  caixa(X1, -1, Z0 - 0.6, X1 + 0.6, H, FENDA.z0);
+  caixa(X1, -1, FENDA.z1, X1 + 0.6, H, Z1 + 0.6);
+  caixa(X1, -1, FENDA.z0, X1 + 0.6, LAJE.y, FENDA.z1);
+  caixa(X1, yf, FENDA.z0, X1 + 0.6, H, FENDA.z1);
+  bloco(X1 - 0.3, LAJE.y - 0.3, FENDA.z0 - 0.35, X1 + 2.2, LAJE.y - 0.004, FENDA.z1 + 0.35, POLIDA, false).userData.noCollide = true; // (o chão da fenda)
   rects.push([X1, Z0 - 0.6, X1 + 0.6, Z1 + 0.6]);
-  {
-    const breu = new THREE.MeshBasicMaterial({ color: 0x05040a, side: THREE.BackSide });
-    const m = new THREE.Mesh(new THREE.BoxGeometry(FENDA.fundo - X1, FENDA.h, FENDA.z1 - FENDA.z0).translate((FENDA.fundo + X1) / 2 + 0.3, LAJE.y + FENDA.h / 2, (FENDA.z0 + FENDA.z1) / 2), breu);
-    m.userData.noCollide = m.userData.noShadow = m.userData.noPlan = true;
-    kit.group.add(m);
-  }
-  kit.add(new THREE.Mesh(curvas(X0, X1, Z0, Z1, H, boxes, rects, { r: 1, alto: 2.6 }), ROCHA));
+  curvas(X0, X1, Z0, Z1, H, boxes, rects, { r: 1 }).dispose(); // (os cantos que seguram)
   const entrance = buildEntrance(kit, { x0: X0, x1: X1, z: Z1, y0: SAC.y, h: H - SAC.y, wallMat: ROCHA, uvScale: ST, thick: 0.45, frame: entryFrame('L', ENT, X0, X1, Z0, Z1) });
   const comS7 = !!planPlace('Boca Seca'); // i18n-ok (chave da planta: sem a s7, o corredor da porta acaba numa luz)
   const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, y0: MARG.y, h: H - MARG.y, lamps: 0, connected: comS7, wallMat: ROCHA, uvScale: ST, thick: 0.45, frame: doorFrame('B', SAI, X0, X1, Z0, Z1) });
@@ -72,19 +82,21 @@ export function buildC5AguaParada(ctx: Ctx): Room {
   const dz = (SAC.z0 - ESC.zLow) / ESC.n;
   const sobe = (SAC.y - MARG.y) / ESC.n;
   for (let k = 0; k < ESC.n; k++) bloco(X0, -1, ESC.zLow + k * dz, ESC.x1, MARG.y + (k + 1) * sobe, ESC.zLow + (k + 1) * dz);
-  bloco(X0, -1, MARG.z1, ESC.x1, MARG.y, ESC.zLow, POLIDA);
-  bloco(X0, -1, Z0, X1, MARG.y, MARG.z1, POLIDA);
+  caixa(X0, -1, MARG.z1, ESC.x1, MARG.y, ESC.zLow);
+  caixa(X0, -1, Z0, X1, MARG.y, MARG.z1);
   // (a mureta baixa da sacada e a da escada)
-  const mureta = (x0: number, y0: number, z0: number, x1: number, z1: number, alto = 0.62) => {
-    bloco(x0, y0, z0, x1, y0 + alto, z1);
+  const mureta = (x0: number, y0: number, z0: number, x1: number, z1: number, alto = 0.36) => {
+    caixa(x0, y0, z0, x1, y0 + alto, z1);
     rects.push([x0, z0, x1, z1]);
   };
   mureta(SAC.x1 - 0.2, SAC.y, SAC.z0, SAC.x1, Z1);
   mureta(ESC.x1, SAC.y, SAC.z0, SAC.x1 - 0.2, SAC.z0 + 0.2);
   // ══ O LAGO: não se entra nele ══
   rects.push([ESC.x1, MARG.z1, X1, SAC.z0], [SAC.x1, SAC.z0, X1, Z1]);
-  bloco(ESC.x1 - 0.1, -1.1, MARG.z1 - 0.1, X1, -0.9, Z1); // (o fundo)
-  const geo = new THREE.PlaneGeometry(X1 - ESC.x1, Z1 - MARG.z1, 1, 1).rotateX(-Math.PI / 2).translate((X1 + ESC.x1) / 2, AG, (Z1 + MARG.z1) / 2);
+  bloco(ESC.x1 - 0.1, -1.1, MARG.z1 - 0.1, X1 + 0.6, -0.9, Z1 + 0.6); // (o fundo)
+  // (a lâmina passa um pouco das bordas: a rocha em volta é cavada)
+  const [BX, BZ] = [X1 + 0.6 - (ESC.x1 - 0.1), Z1 + 0.6 - (MARG.z1 - 0.3)];
+  const geo = new THREE.PlaneGeometry(BX, BZ, 1, 1).rotateX(-Math.PI / 2).translate(ESC.x1 - 0.1 + BX / 2, AG, MARG.z1 - 0.3 + BZ / 2);
   {
     const P = geo.attributes.position;
     const uv = geo.attributes.uv as THREE.BufferAttribute;
@@ -95,31 +107,23 @@ export function buildC5AguaParada(ctx: Ctx): Room {
     flow: [0, 0],
     turb: 0.012,
     scale: 0.5,
-    foam: 0,
+    foam: -0.6, // (nem um floco: a água não se mexe)
     edgeFoam: 0,
     width: X1 - ESC.x1,
     espelha: 1,
     f0: 0.42,
     turva: 2.6,
     ...AGUA5,
-    mirror: new Espelho(V(1, AG, -6.5), 34),
-    sonda: { at: V(1, AG + 1.4, -7), box: [X0, -1, Z0, X1, H, Z1], perto: 30 },
+    beam: { ...POCA_DE_LUZ, r: 3.4, k: 0.16, color: 0x9a94c0 }, // (onde a luz da racha cai)
+    mirror: new Espelho(V(1, AG, -6.5), 34, true), // (no celular também: o reflexo é a sala)
+    sonda: { at: V(1, AG + 1.4, -7), box: [X0, -1, Z0, X1, H, Z1], perto: 30, esconde: () => gente }, // (sem ele: a foto é uma só, e ele vai embora)
   });
 
   // ══ A LAJE DELE E A LÍNGUA ══
-  bloco(LAJE.x0, LAJE.y - 0.5, LAJE.z0, X1, LAJE.y, LAJE.z1, POLIDA);
+  caixa(LAJE.x0, LAJE.y - 0.5, LAJE.z0, X1, LAJE.y, LAJE.z1);
   {
     const [a, b] = [V(LINGUA.a[0], LINGUA.a[1], LINGUA.a[2]), V(LINGUA.b[0], LINGUA.b[1], LINGUA.b[2])];
-    const d = b.clone().sub(a);
-    const L = d.length();
-    const g = new THREE.BoxGeometry(LINGUA.w, 0.3, L + 0.3, 1, 1, 6);
-    const m = new THREE.Mesh(g, POLIDA);
-    m.position.copy(a).add(b).multiplyScalar(0.5);
-    m.quaternion.setFromUnitVectors(V(0, 0, 1), d.clone().normalize());
-    m.position.y -= 0.16;
-    m.receiveShadow = true;
-    m.userData.noCollide = true;
-    kit.add(m);
+    const L = a.distanceTo(b);
     // (para o dado: degraus baixos no lugar da rampa; para o jogador: não se sobe nela)
     const N = 12;
     for (let i = 0; i < N; i++) {
@@ -129,19 +133,22 @@ export function buildC5AguaParada(ctx: Ctx): Room {
     rects.push([b.x - LINGUA.w / 2, b.z + 0.2, b.x + LINGUA.w / 2, MARG.z1]);
   }
 
-  // (dois fogos só, longe da água: na sacada e em cima da porta. O oeste fica na luz fria)
-  kit.torch(X0 + 0.06, SAC.y + 2.3, -1.2, 1, 0, 0.7, 0xff9a3c, 20);
-  kit.torch(SAI - 2, MARG.y + 2.5, Z0 + 0.06, 0, 1, 0.7, 0xff9a3c, 20);
+  // (um fogo só, às costas de quem chega: o resto é da luz da racha)
+  kit.torch(X0 + 0.06, SAC.y + 2.3, -1.2, 1, 0, 0.7, 0xff9a3c, 16);
+  const arte = arteAguaParada(kit, M, ROCHA, POLIDA);
+  boxes.push(...arte.boxes);
 
+  const antes = kit.group.children.length;
   const cena = cenaNota(kit, ctx, {
     laje: { x: 8.95, y: LAJE.y, z: -6.6 },
     fenda: [[9.4, -6.5], [11.6, -6.5]],
     some: 10.2,
     lingua: [[LINGUA.a[0], LINGUA.a[1] + 0.03, LINGUA.a[2]], [7.3, 2.48, -10.7], [LINGUA.b[0], LINGUA.b[1] + 0.05, LINGUA.b[2]]],
-    para: [1.4, MARG.y + 0.02, -15.6],
+    para: PARA,
     margem: (x, z, pes) => z < MARG.z1 + 1 && x > X0 + 0.4 && pes < MARG.y + 0.3,
     anel: () => agua.anel(7.7, -6.6, 1),
   });
+  const gente = kit.group.children.slice(antes); // (ele, a folha e o pó)
   kit.bake();
 
   const naAgua = (x: number, z: number) => (z > SAC.z0 ? x > SAC.x1 : z > MARG.z1 && x > ESC.x1);
@@ -171,8 +178,9 @@ export function buildC5AguaParada(ctx: Ctx): Room {
     entry: entrance.entry,
     start: V(X0 + 1.1, SAC.y, ENT),
     startYaw: -Math.PI * 0.6, // (da entrada: o lago, e a laje do outro lado)
+    views: [vistaDoAbismo([X0 - 2.2, SAC.y, ENT - 1, X0, SAC.y + 2.7, ENT + 1])], // (a entrada dá na varanda aberta: c5varanda.ts)
     fog: { color: '#0a0814', near: 18, far: 40 },
-    ambient: { color: 0x7a74a4, intensity: 1.9 },
+    ambient: { color: 0x7a74a4, intensity: 1.15 },
     boxes: [...boxes, ...kit.boxes],
     // (docs/cap5/som.md) nem um som de água até ele ir embora: só a pedra enorme em volta. Depois, uma gota rara, funda, do outro lado da parede do norte
     ambience: {
@@ -200,11 +208,12 @@ export function buildC5AguaParada(ctx: Ctx): Room {
       }
     },
     groundY,
-    dieFloor: (x, z) => (naAgua(x, z) ? -0.9 : groundY(x, z)),
+    dieFloor: (x, z) => (naAgua(x, z) ? (z < SAC.z0 ? Math.max(-0.9, MARG.y + yBeira(MARG.z1 - z)) : -0.9) : groundY(x, z)),
     holdsDie: () => false,
     update(dt, t) {
       kit.tick(dt, t);
       andaLuz5(U, kit, t);
+      arte.anda();
       agua.update();
       cena.update(dt, t);
       if (!cena.porta()) fechada = true;
