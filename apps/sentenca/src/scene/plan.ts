@@ -51,6 +51,8 @@ interface Entry {
 // (a planta do capítulo 2 foi aprovada pelo Pedro, DESIGN.md §125; fora só com ?cap2=0, o jogo antigo para teste)
 // (na demo, §224, as plantas dos capítulos 2 e 3 nem entram no pacote: a condição por extenso, que o Vite troca por `false` neste arquivo)
 const SALAS = [...(PLANTA as { salas: Entry[] }).salas, ...(import.meta.env.MODE !== 'demo' && CAP2 ? (PLANTA2 as { salas: Entry[] }).salas : []), ...(import.meta.env.MODE !== 'demo' && CAP3 ? (PLANTA3 as { salas: Entry[] }).salas : []), ...(import.meta.env.MODE !== 'demo' && CAP4 ? (PLANTA4 as { salas: Entry[] }).salas : []), ...(import.meta.env.MODE !== 'demo' && CAP5 ? (PLANTA5 as { salas: Entry[] }).salas : [])];
+// (a folha «Autos» do caderno, docs/cap5/textos.md §7.5) as salas na ordem do caminho, um grupo por capítulo
+export const CAMINHO: string[][] = import.meta.env.MODE === 'demo' ? [] : [PLANTA, PLANTA2, PLANTA3, PLANTA4, PLANTA5].map((p) => (p as { salas: { n: string }[] }).salas.map((s) => s.n));
 // PONTES: caminhos especiais entre duas salas, que passam por dentro de uma terceira (a Escadaria sai na passarela alta da Biblioteca e uma
 // ponte leva às salas do claustro). `via` = pontos do caminho depois da porta (plano); `aberto` = trechos [i, i+1] que são de outra sala (a
 // passarela: sem paredes, com parapeito); `ver` = as salas que ficam desenhadas enquanto o jogador está no caminho; `largura` do trecho aberto.

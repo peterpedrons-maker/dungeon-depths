@@ -58,6 +58,7 @@ export interface DiaryState {
   newFace?: number | null; // a face que o dado acabou de ganhar num altar (2 = o Peso): o botão do caderno pulsa e ele abre na página das faces (§149)
   rooms: string[]; // salas visitadas (para o mapa)
   autos?: string[]; // salas cujo TÍTULO DOS AUTOS (story/autos.ts) o jogador já leu: o mapa mostra o glifo pequeno dentro da sala
+  folhaAutos?: 1 | 2; // a folha «Autos» (cap. 5, s6): 1 = já está no caderno e ele ainda não a viu (o caderno abre nela); 2 = vista
   strokes: Stroke[]; // o que o jogador escreveu à mão no mapa
   stamps: Stamp[]; // símbolos já avistados que o jogador carimbou no mapa
   mapaEm?: MapaEm; // (§275) em que tamanho do mapa os riscos e os carimbos estão (o mapa muda de escala quando o mundo cresce)
@@ -191,6 +192,11 @@ export const diary = {
   markAutos(room: string) {
     if ((diaryStore.get().autos ?? []).includes(room)) return;
     diaryStore.set((s) => ({ ...s, autos: [...(s.autos ?? []), room] }));
+  },
+  // a folha «Autos» (docs/cap5/textos.md §7.5) aparece antes do mapa, sem aviso nenhum; `vista`: o caderno já abriu nela
+  folhaAutos(vista = false) {
+    const f = diaryStore.get().folhaAutos;
+    if (vista ? f === 1 : !f) diaryStore.set((s) => ({ ...s, folhaAutos: vista ? 2 : 1 }));
   },
   // leu o relato: a partir daqui o caderno é "dela"
   knowHer() {

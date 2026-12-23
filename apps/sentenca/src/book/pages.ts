@@ -4,7 +4,7 @@ import { TEXTS } from '../story/texts';
 import { ADV, drawCentered, drawGlyph, drawStrokes, drawText, drawWord, INK_TIP, LINE, plot, textWidth, wrap, type InkPlan } from './font';
 import { CELL_H, CELL_W, getWorld, onFloor, shortRoom, type MapRoom } from '../story/worldmap';
 import { T, tx } from '../i18n';
-import { roomTitle } from '../story/roomnames';
+import { ROOM_NAMES, roomTitle } from '../story/roomnames';
 import { faceWord } from '../story/faceglyph';
 import { heardParts, quadro, type Conv } from '../story/conversas';
 import { chapter } from '../story/chapters';
@@ -58,6 +58,7 @@ const P = {
 import { glyphsOf, LEX } from '../story/lexicon';
 import { HER_NOTES, HER_PAGES as HER_ALL, HER_RELATO } from '../story/herpages';
 import { ROOM_AUTOS } from '../story/autos';
+import { CAMINHO } from '../scene/plan';
 // (só as folhas que já existem no jogo: as que ainda não foram escritas não aparecem como buracos nem contam no índice)
 const HER_PAGES = HER_ALL.filter((p) => p.body.length > 0);
 
@@ -73,6 +74,7 @@ const HILITE = '#f6d9a0';
 const SKY = '#eef1ea'; // o céu visto por um furo do teto (no mapa)
 const SEPIA = '#8a5a34'; // a tinta DELA (a que veio antes): sépia desbotada
 const PENCIL = 'rgba(70,58,48,0.2)';
+const LAPIS = '#4f4a48'; // o lápis DELE (o grafite, na folha «Autos»)
 const PER_PAGE = 12;
 export const NOTE_MAX = 58;
 // canetas do mapa (escrita livre); a última é a borracha
@@ -163,7 +165,47 @@ export interface Layout {
   copyAt: number; // a CÓPIA (a última frase copiada, DESIGN.md §101), logo depois do índice; -1 = ainda nenhuma
   convAt: number; // as CONVERSAS (§232), depois dos textos: a lista dos lugares (`convListN` folhas) e uma folha por trecho de fala; -1 = nenhuma ouvida
   convListN: number;
+  autosAt: number; // a folha «Autos» (cap. 5, s6), logo antes do mapa; -1 = ainda não veio
+  autosN: number;
   convN: number; // quantas folhas a seção ocupa (a lista + os trechos)
+}
+
+// A FOLHA «AUTOS» (docs/cap5/textos.md §7.5): à esquerda os nomes DELA, em sépia; à direita, na mesma linha, o título que ele copiou da porta, a
+// lápis. Só as salas visitadas, na ordem do caminho; o título só se ele o olhou (a regra do mapa). Uma linha em branco separa os capítulos
+const AUTOS_L = 10; // linhas por folha
+const AUTOS_H = 13;
+function autosRows(d: DiaryState): ({ txt: string; word?: string } | null)[] {
+  const nu = (n: string) => n.replace(/^Sala \d+ · /, ''); // i18n-ok (a chave da sala)
+  const foi = new Set(d.rooms.map(nu));
+  const lidos = new Set((d.autos ?? []).map(nu));
+  const out: ({ txt: string; word?: string } | null)[] = [];
+  for (const cap of CAMINHO) {
+    const aqui = cap.filter((n) => foi.has(n) && ROOM_NAMES[n]);
+    if (!aqui.length) continue;
+    // (a linha em branco não abre folha: no alto de uma folha nova, o corte já separa)
+    if (out.length % AUTOS_L) out.push(null);
+    for (const nome of aqui) {
+      // (um nome comprido toma duas linhas, sem se partir entre duas folhas)
+      const ls = wrap(shortRoom(tx(ROOM_NAMES[nome])), CH - 1);
+      while ((out.length % AUTOS_L) + ls.length > AUTOS_L) out.push(null);
+      ls.forEach((l, i) => out.push({ txt: i ? ` ${l}` : l, word: !i && lidos.has(nome) ? ROOM_AUTOS[nome] : undefined }));
+    }
+  }
+  return out;
+}
+function renderAutos(ctx: CanvasRenderingContext2D, side: 'L' | 'R', x0: number, pg: number, d: DiaryState) {
+  ruled(ctx, x0, 18, AUTOS_L, AUTOS_H);
+  autosRows(d)
+    .slice(pg * AUTOS_L, (pg + 1) * AUTOS_L)
+    .forEach((r, i) => {
+      if (!r) return;
+      const y = 18 + i * AUTOS_H;
+      if (side === 'L') drawText(ctx, r.txt, x0, y, SEPIA);
+      else if (r.word && LEX[r.word]) {
+        const b = stampBox(r.word);
+        drawWord(ctx, r.word, x0 + 4, y - 2, b.w, b.h, LAPIS);
+      }
+    });
 }
 
 export function layout(d: DiaryState): Layout {
@@ -182,10 +224,12 @@ export function layout(d: DiaryState): Layout {
   const convListN = nParts ? Math.max(1, Math.ceil(convRows(d).length / (CONV_LIST_L + CONV_LIST_R))) : 0;
   const convN = nParts ? convListN + nParts : 0;
   const convAt = nParts ? textsAt + textsN : -1;
-  const mapAt = textsAt + textsN + convN;
+  const autosN = d.folhaAutos ? Math.max(1, Math.ceil(autosRows(d).length / AUTOS_L)) : 0;
+  const autosAt = autosN ? textsAt + textsN + convN : -1;
+  const mapAt = textsAt + textsN + convN + autosN;
   const notesAt = mapAt + 1;
   const gemsAt = notesAt + 1;
-  return { total: gemsAt + 1, dictN, dictAt, facesAt, textsAt, textsN, herAt, herN, mapAt, notesAt, gemsAt, copyAt, convAt, convListN, convN };
+  return { total: gemsAt + 1, dictN, dictAt, facesAt, textsAt, textsN, herAt, herN, mapAt, notesAt, gemsAt, copyAt, convAt, convListN, convN, autosAt, autosN };
 }
 // em que folha (spread) do dicionário fica um símbolo
 export function symbolSpread(id: string, d: DiaryState): number {
@@ -462,9 +506,9 @@ function rule(ctx: CanvasRenderingContext2D, cx: number, y: number, half: number
 // as pautas do caderno (as folhas onde se escreve corrido: o relato dela, os textos, as notas): um fio azul-acinzentado desbotado embaixo de
 // cada linha, fraco, para o texto continuar sendo a coisa mais escura da folha
 const RULING = 'rgba(96,108,128,0.2)';
-function ruled(ctx: CanvasRenderingContext2D, x0: number, y0: number, n: number) {
+function ruled(ctx: CanvasRenderingContext2D, x0: number, y0: number, n: number, passo = LINE) {
   ctx.fillStyle = RULING;
-  for (let i = 0; i < n; i++) ctx.fillRect(x0 - 2, y0 + i * LINE + 9, CW + 2, 1);
+  for (let i = 0; i < n; i++) ctx.fillRect(x0 - 2, y0 + i * passo + 9, CW + 2, 1);
 }
 
 function chrome(ctx: CanvasRenderingContext2D, side: 'L' | 'R', spread: number, lay: Layout, out: Region[], torn = false) {
@@ -1198,6 +1242,8 @@ export function renderPage(ctx: CanvasRenderingContext2D, side: 'L' | 'R', view:
     renderCopy(ctx, side, x0, d, view, regions);
   } else if (lay.convAt > 0 && s >= lay.convAt && s < lay.convAt + lay.convN) {
     renderConv(ctx, side, x0, d, view, lay, regions);
+  } else if (lay.autosAt > 0 && s >= lay.autosAt && s < lay.autosAt + lay.autosN) {
+    renderAutos(ctx, side, x0, s - lay.autosAt, d);
   } else if (s === lay.facesAt) {
     // as faces (DESIGN.md §147), sem número nem nome: todas começam numa interrogação; a face que o dado ganhou (e cuja palavra ele já viu)
     // vira o GLIFO dela, a tinta, e ao lado vai o que ELE anotou para essa palavra no dicionário (a última linha: as respostas às perguntas

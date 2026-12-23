@@ -1173,14 +1173,25 @@ export function createDiaryBook(env: BookEnv) {
         // com a frase copiada e as anotações embaixo de cada símbolo
         const rd = readingStore.get();
         const age = rd ? performance.now() - rd.t : Infinity;
+        let copiou = false;
         if (want && rd && !np && !faceOpen && !ui.guided() && !presenting && (rd.from === 'parede' ? age < 800 : age < TALK_COPY_MS)) {
           diary.setCopy({ lines: rd.lines.map((l) => [...l]), from: rd.from, room: rd.room, chalk: rd.chalk });
           if (rd.from === 'conversa') readingStore.set(null); // (a conversa vira cópia uma vez só)
           stopEdit();
           flip = null;
           leaves.forEach((lf) => (lf.group.visible = false));
+          copiou = true;
           view.copySel = null;
           view.spread = target = layout(dState()).copyAt;
+          refresh();
+        }
+        // a folha «Autos» (cap. 5, s6): na 1ª vez o caderno abre nela; folha, face e cópia passam na frente e ela espera a próxima
+        if (want && dState().folhaAutos === 1 && !np && !faceOpen && !ui.guided() && !presenting && !copiou) {
+          stopEdit();
+          flip = null;
+          leaves.forEach((lf) => (lf.group.visible = false));
+          diary.folhaAutos(true);
+          view.spread = target = layout(dState()).autosAt;
           refresh();
         }
         if (want && ui.guided() && !presenting) {
