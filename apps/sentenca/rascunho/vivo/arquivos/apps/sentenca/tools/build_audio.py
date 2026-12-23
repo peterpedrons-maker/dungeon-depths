@@ -1345,6 +1345,35 @@ if want('conto_cinzel'):
     mc = lambda r: nrm(fade(atk(rd(WM + '/wood_hammer_02.ogg', af=rate(r, 'lowpass=f=1500'))), 0, 0.1))
     wr(at([(cz(0.03), 0, 0), (mc(0.9), 0, -6), (cz(0.88), 0.5, -1), (mc(0.98), 0.5, -7)], 1.0), 'conto_cinzel')
 
+# ── 21ª leva: A 2ª HISTÓRIA DO CONTADOR («Noite em Claro», docs/cap4/som.md): os mesmos pacotes ──
+# A FESTA (conto_festa.mp3, 10 s; morre sozinha desde 7,6 s): a mesma gente da rua, mais perto e contente, a louça na mesa e uma ou outra risada
+if want('conto_festa'):
+    L = 10.0
+    g = rmsn(multidao(2.0, L, 0.94, 'highpass=f=240,lowpass=f=1500'))
+    lou = lambda n, r: fade(atk(rd(C1 + f'/dishes_0{n}.ogg', af=rate(r, 'highpass=f=500,lowpass=f=5200'))), 0, 0.12)[:int(0.35 * SR)]
+    h = nrm(fade(rd(p('ogalaughter.ogg'), 2.68, 1.35, 'highpass=f=160,lowpass=f=2600'), 0.02, 0.5))
+    m = nrm(fade(rd(p('group_giggling.ogg'), 0.55, 1.6, rate(0.88, 'highpass=f=220,lowpass=f=2600')), 0.05, 0.7))
+    mesa = [(nrm(lou(1 + i % 4, 0.95 + 0.07 * (i % 3))), t, -19 - (i * 5) % 7) for i, t in enumerate((0.35, 1.02, 1.7, 2.15, 3.3, 3.95, 4.9, 5.4, 6.6, 7.3, 8.2))]
+    x = at([(g, 0, -20), (h, 1.15, -19), (m, 3.5, -21), (h, 5.9, -23)] + mesa, L)
+    wr(fade(x, 0.5, 2.4), 'conto_festa', br='48k')
+# OS PÁSSAROS DA MANHÃ (conto_passaros.mp3, 5 s)
+if want('conto_passaros'):
+    x = level(rd(p('birds-isaiah658.ogg'), 12.0, 5.1, 'highpass=f=1700,lowpass=f=7500'), 0.6, 0.5)
+    wr(fade(x, 0.25, 1.8), 'conto_passaros', br='48k')
+# A CASA ROLANDO, ouvida de dentro (conto_casa.mp3, 7 s): quatro tombos (0,1; 1,5; 2,9; 4,3 s), cada um mais manso. Uma bola de boliche na pista e as pedras
+# do rubberduck, muito mais lentas: só o grave, liso, sem nada que raspe
+if want('conto_casa'):
+    L = 7.0
+    bola = rmsn(level(loop(rd(SFX['roll'][0], af=rate(0.42, 'highpass=f=38,lowpass=f=420,lowpass=f=600')), L + 0.2, 0.6), 0.5, 0.6))[:int(L * SR)]
+    t = np.arange(len(bola)) / SR
+    onda = sum(a * np.exp(-((t - c) / 0.42) ** 2) for a, c in ((0.9, 0.95), (0.8, 2.35), (0.62, 3.75), (0.35, 5.0))) + 0.12 * np.exp(-t / 4)
+    ped = lambda n, r, lp: fade(atk(rd(C2 + f'/sfx100v2_stones_0{n}.ogg', af=rate(r, f'highpass=f=35,lowpass=f={lp}'))), 0, 0.3)
+    bate = []
+    for i, c in enumerate((0.1, 1.5, 2.9, 4.3)):
+        bate += [(nrm(ped(1, 0.3, 420)), c, -2 - 3 * i), (nrm(ped(2, 0.42, 1100)), c + 0.03, -5 - 3 * i)]
+    x = at([((bola * onda).astype(np.float32), 0, -10)] + bate, L)
+    wr(fade(x, 0.02, 1.4), 'conto_casa')
+
 # instrumentos reais: uma nota a cada 3 semitons, tocada com playbackRate pra cobrir o resto (o nome de cada nota: `name`, na 9ª leva)
 INST = {
     'cello': (36, 66),          # C2..F#4  graves longos (as duas de cima, Mib 4 e Fá# 4: o violoncelo que sobe na troca de lugar do capítulo 4)

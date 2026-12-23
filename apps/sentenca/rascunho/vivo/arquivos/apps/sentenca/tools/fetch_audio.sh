@@ -66,6 +66,9 @@
 # Yaroslav_Novikov, os risos de AuraVoice (Nocturnal_Vanguard) e de Supergeek, os pássaros de isaiah658, o riacho do parque de Thimras e o cinzel de
 # themightyglider; o resto vem da 1ª, 2ª e 5ª levas. Para refazer só eles:
 #   python3 -I tools/build_audio.py <pasta> public/audio conto_rua conto_murmurio conto_criancas conto_riso conto_caco conto_cinzel
+# 21ª leva (a 2ª história do Contador, docs/cap4/som.md): nada novo para baixar; sai da 1ª, 2ª e 20ª levas (a gente, os risos, os pássaros, a louça e as
+# pedras do rubberduck, a bola de boliche de qubodup):
+#   python3 -I tools/build_audio.py <pasta> public/audio conto_festa conto_passaros conto_casa
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 D=${1:-$(mktemp -d)}; mkdir -p "$D"; cd "$D"

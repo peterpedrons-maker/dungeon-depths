@@ -421,6 +421,9 @@ export interface Roupa {
   semMaoE?: boolean; // o braço para no pulso (a mão é desenhada por quem chama)
   ri?: number; // 0..1: ri (a boca aberta, os olhos apertados)
   pisca1?: -1 | 1; // de frente: só este olho fechado
+  aberta?: boolean; // de perto: as mãos espalmadas, os dedos separados
+  barba?: boolean; // a barba curta, escura (o vizinho, na 2ª história do Contador)
+  serio?: boolean; // de frente: a boca reta e apertada, as sobrancelhas baixas (concentrado, preocupado)
   rosto?: -1 | 0 | 1 | 2; // de perto: para onde olha (−1 esquerda, 0 para nós, 1 direita, 2 de costas); sem isto, a cabeça cheia (de longe)
 }
 // (o desenho do corpo mora em gente.ts)

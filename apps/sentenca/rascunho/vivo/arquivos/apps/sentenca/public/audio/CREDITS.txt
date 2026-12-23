@@ -302,6 +302,12 @@ EFEITOS SONOROS (todos CC0 / domínio público, via OpenGameArt.org)
     O tear (conto_rua.mp3) e o caco de pote (conto_caco.mp3: a louça e as pedras do rubberduck, o raspar de AntumDeluge) são de
     pacotes que já estavam aqui; os outros sons do filme são misturas, no motor, de arquivos de antes. A música do filme e o sino que
     chama: os instrumentos do FluidR3_GM e o sino de «Domingo».
+  - 21ª leva (23/12), a 2ª história do Contador, «Noite em Claro»: nada novo para baixar, só gravações dos pacotes CC0 acima.
+    conto_festa.mp3: a gente (Crowd Shouting/Speaking Ambience, de StarNinjas), os risos (Do you remember laughter?, de Supergeek, e
+    Group giggling, de Nocturnal_Vanguard / AuraVoice) e a louça (100 CC0 SFX, de rubberduck).
+    conto_passaros.mp3: Ambient Bird Sounds, de isaiah658.
+    conto_casa.mp3 (a Casa rolando, ouvida de dentro): uma bola de boliche (Bowling ball rolling, de qubodup) e pedras (100 CC0 SFX #2, de
+    rubberduck), bem mais lentas. Os outros sons do filme são misturas, no motor, de arquivos de antes.
 
 Os arquivos foram recortados, filtrados, sobrepostos, emendados em laço,
 normalizados e convertidos para MP3 mono pelo script tools/build_audio.py

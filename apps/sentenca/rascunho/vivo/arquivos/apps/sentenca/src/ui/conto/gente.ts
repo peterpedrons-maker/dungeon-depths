@@ -230,13 +230,17 @@ export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {},
       if (h > 24) mao.push(tubo([[...at(0.01, 0.015), 0.0078 * h], [...at(0.032, 0.0215), 0.0068 * h], [...at(0.047, 0.012), 0.006 * h]]));
       const g = h > 24 ? 0.0084 : 0.0098;
       mao.push(tubo([[...at(0.034, 0.0125), g * 1.12 * h], [...at(0.064, 0.0145), g * h], [...at(0.092, 0.012), g * 0.8 * h]]));
+    } else if (h > 24 && o.aberta) {
+      // (a palma aberta: os dedos esticados e separados)
+      for (const [i, l] of [[-1.5, 0.036], [-0.5, 0.044], [0.5, 0.042], [1.5, 0.034]]) mao.push(tubo([[...at(0.038, i * 0.0098), 0.0066 * h], [...at(0.038 + l * 0.6, i * 0.0165), 0.0058 * h], [...at(0.038 + l, i * 0.021), 0.005 * h]]));
+      mao.push(tubo([[...at(0.012, 0.016), 0.0075 * h], [...at(0.028, 0.035), 0.0062 * h], [...at(0.038, 0.047), 0.005 * h]]));
     } else if (h > 24) {
       // (os dedos, juntos e um pouco dobrados; o polegar solto)
       for (const [i, l] of [[-1.5, 0.03], [-0.5, 0.036], [0.5, 0.034], [1.5, 0.026]]) mao.push(tubo([[...at(0.04, i * 0.0092), 0.0066 * h], [...at(0.04 + l * 0.6, i * 0.0094 + 0.001), 0.006 * h], [...at(0.04 + l, i * 0.0086 + 0.004), 0.0046 * h]]));
       mao.push(tubo([[...at(0.012, 0.016), 0.0075 * h], [...at(0.032, 0.03), 0.0062 * h], [...at(0.047, 0.031), 0.0048 * h]]));
     } else mao.push(tubo([[...at(0.04, 0), 0.019 * h], [...at(0.066, 0.002), 0.012 * h]]));
     const dd: VItem[] = [];
-    if (h > 24 && !ap && !(lado > 0 && o.semMaoE)) for (const c of [-1, 0, 1]) dd.push({ p: [at(0.047, c * 0.0095), at(0.064, c * 0.0092)], apaga: true, fino: true });
+    if (h > 24 && !ap && !o.aberta && !(lado > 0 && o.semMaoE)) for (const c of [-1, 0, 1]) dd.push({ p: [at(0.047, c * 0.0095), at(0.064, c * 0.0092)], apaga: true, fino: true });
     if (h > 24 && ap) for (const c of [-0.0118, -0.0022]) dd.push({ p: [at(0.036, c), at(0.055, c)], apaga: true, fino: h < 60, e: 0.004 * h });
     const bra = ap ? [0.0285, 0.0265, 0.0215, 0.0205, 0.0125] : [0.027, 0.0265, 0.0225, 0.0245, 0.0155]; // (o que aponta afina do ombro ao pulso)
     pele([tubo([[...m(0.42, a, j), bra[0] * h], [...m(0.6, a, j), bra[1] * h], [...j, bra[2] * h], [...m(0.28, j, b), bra[3] * h], [...b, bra[4] * h]]), ...mao], longe, dd, [[a[0], a[1], 0.07 * h]]);
@@ -321,6 +325,8 @@ export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {},
   const cabelo = (q: number[][], l = 1) => ps.push({ fs: [chapa(P(q, l), 1)], k: 0.14, t: 0, mudo: true, dep: (fios = []) });
   let fios: VItem[] = [];
   const fio = (q: number[][], l = 1, t = 1): VItem => ({ p: P(q, l), c: true, fino: true, t });
+  // (a barba: escura como o cabelo, com a boca clara no meio)
+  const barba = (q: number[][], l: number, boca: number[][]) => ro.push({ f: chapa(P(q, l), 1)(0), k: 0 }, { f: chapa(P(q, l), 1)(0), k: 0.14, t: 0 }, ...(h > 24 ? [{ p: P(boca, l), c: true, e: 0.06 * HR } as VItem] : []));
   if (h < 7) {
     ps.push({ fs: [chapa(P([[0, -1.1], [0.7, -0.8], [0.8, 0], [0.5, 0.8], [0, 1.05], [-0.5, 0.8], [-0.8, 0], [-0.7, -0.8]]), 0)], k: 0.97, mudo: true });
   } else {
@@ -341,10 +347,12 @@ export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {},
           const br = pisca ? 0.1 : 0; // (piscando, a pálpebra desce)
           // o olho, a sobrancelha
           ro.push({ p: P([[0.17, 0.02 + br * 0.6], [0.3, -0.04 + br * 1.4], [0.43, 0.03 + br * 0.4]], l), c: true, apaga: true, e: Math.max(0.26, 0.085 * HR) });
-          if (h > 34) ro.push({ f: roda(...(at(l * 0.3, 0.03) as [number, number]), HR * (pisca ? 0.01 : 0.065), 8), k: 0 }, { p: P([[0.13, -0.17], [0.3, -0.24], [0.48, -0.16]], l), c: true, apaga: true, e: 0.05 * HR });
+          if (h > 34) ro.push({ f: roda(...(at(l * 0.3, 0.03) as [number, number]), HR * (pisca ? 0.01 : 0.065), 8), k: 0 }, { p: P(o.serio ? [[0.11, -0.135], [0.29, -0.2], [0.48, -0.155]] : [[0.13, -0.17], [0.3, -0.24], [0.48, -0.16]], l), c: true, apaga: true, e: (o.serio ? 0.065 : 0.05) * HR });
         }
+        if (o.barba) barba([[-0.82, 0.02], [-0.76, 0.52], [-0.46, 0.98], [0, 1.17], [0.46, 0.98], [0.76, 0.52], [0.82, 0.02], [0.66, 0.2], [0.5, 0.42], [0.22, 0.4], [0, 0.45], [-0.22, 0.4], [-0.5, 0.42], [-0.66, 0.2]], 1, [[-0.18, 0.62], [0, 0.6], [0.18, 0.62]]);
         if (h > 34) ro.push({ p: P([[0.03, 0.08], [0.09, 0.3], [-0.03, 0.34]]), c: true, apaga: true, fino: h < 60, e: 0.035 * HR });
         if (h > 20 && ri > 0.2) ro.push({ f: chapa(P([[-0.32, 0.5], [0, 0.56], [0.32, 0.5], [0.2, 0.5 + 0.26 * ri], [-0.2, 0.5 + 0.26 * ri]]), 1)(0), k: 0 });
+        else if (h > 34 && o.serio) ro.push({ p: P([[-0.17, 0.6], [0, 0.575], [0.17, 0.6]]), c: true, apaga: true, e: 0.06 * HR });
         else if (h > 34) ro.push({ p: P([[-0.18, 0.58], [0, 0.61], [0.18, 0.57]]), c: true, apaga: true, e: 0.05 * HR }, { p: P([[-0.08, 0.72], [0.08, 0.72]]), apaga: true, fino: true });
       }
     } else {
@@ -357,6 +365,7 @@ export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {},
         for (const f of [[[0.46, -0.76], [-0.2, -0.86], [-0.82, -0.3], [-0.72, 0.36]], [[0.36, -0.62], [-0.2, -0.6], [-0.62, -0.05], [-0.5, 0.5]], [[0.1, -0.98], [-0.55, -0.84], [-0.94, -0.2]]]) fios.push(fio(f, l));
         fios.push({ f: chapa(P([[-0.2, -0.12], [-0.02, -0.14], [0.02, 0.06], [-0.08, 0.26], [-0.18, 0.16]], l), 1)(0), k: 0.84 }, { p: P([[-0.14, -0.04], [-0.05, 0.0], [-0.09, 0.14]], l), c: true, apaga: true, fino: true });
       }
+      if (o.barba) barba([[-0.3, 0.02], [-0.22, 0.5], [0.08, 0.96], [0.5, 1.2], [0.82, 1.0], [0.84, 0.66], [0.8, 0.44], [0.56, 0.38], [0.36, 0.5], [0.12, 0.34], [-0.06, 0.02]], l, [[0.58, 0.6], [0.68, 0.61], [0.8, 0.58]]);
       const br = pisca ? 0.1 : 0;
       if (h > 20) ro.push({ p: P([[0.4, 0.0 + br * 0.6], [0.52, -0.06 + br * 1.4], [0.64, 0.02 + br * 0.4]], l), c: true, apaga: true, e: Math.max(0.26, 0.085 * HR) });
       if (h > 34) ro.push({ f: roda(...(at(l * 0.55, 0.01) as [number, number]), HR * (pisca ? 0.01 : 0.06), 8), k: 0 }, { p: P([[0.36, -0.18], [0.54, -0.25], [0.68, -0.17]], l), c: true, apaga: true, e: 0.05 * HR }, ...(ri > 0.2 ? [] : [{ p: P([[0.56, 0.52], [0.66, 0.53], [0.78, 0.5]], l), c: true, apaga: true, e: 0.045 * HR } as VItem]), { p: P([[0.74, 0.32], [0.68, 0.27], [0.72, 0.2]], l), c: true, apaga: true, fino: true });

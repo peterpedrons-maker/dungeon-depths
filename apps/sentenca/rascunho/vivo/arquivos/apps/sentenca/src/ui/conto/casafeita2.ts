@@ -450,7 +450,7 @@ const umOlho = (t: number): VCena => {
   const dy = mix(38, 15.5, ergue) + 0.25 * Math.sin(t * 5);
   const [mx, my] = poeEm(dx, dy, S, M, DE_LADO.p);
   const pu = ondeFica(mx, my, S, M, [0, -1.25, 0]);
-  const f = figura(74, 106, 98, { ...EM_PE, bd: [14, 6], inc: -1.5, cab: -7 * de(s, 0.45, 0.7) }, { ...MENINO, rosto: 0, vento: sopro(t, 54), semMaoE: true, pegaE: [pu[0] - 2.6, pu[1] - 1.6, 1], ...(fe ? { pisca1: 1 as const } : {}) });
+  const f = figura(74, 106, 98, { ...EM_PE, bd: [14, 6], inc: -1.5, cab: -7 * de(s, 0.45, 0.7) }, { ...MENINO, rosto: 0, serio: true, vento: sopro(t, 54), semMaoE: true, pegaE: [pu[0] - 2.6, pu[1] - 1.6, 1], ...(fe ? { pisca1: 1 as const } : {}) });
   const m = maoViva(mx, my, S, { m: M, dedos: DE_LADO.dedos, pol: DE_LADO.pol, manga: 0 });
   // (o dado por cima: ele se apoia na mão, que vem por baixo e pelo lado)
   const D = dado(dx, dy - 0.3, 2.5, junta(E, giro(22, -48)), { e: 0.42 });
@@ -460,16 +460,18 @@ const umOlho = (t: number): VCena => {
 // por cima do ombro dele: a cabeça com a faixa e o ombro bem perto de nós, o braço esticado para a frente, a mão PEQUENA com o dado nas pontas dos dedos, e o
 // morro lá longe, no fim da rua. (Regra do Pedro: a mão inteira tem no máximo 3/4 da altura da cabeça, e o dono dela está sempre no quadro)
 const CAB9 = 15; // (a meia altura da cabeça)
-const MAO_S = 7.4; // (a escala da mão)
-const D9 = 4.9; // (a meia aresta do dado)
-const MX = 82; // (o meio do morro)
-const MY = 19.4;
+const MAO_S = 8.8; // (a escala da mão)
+const D9 = 6; // (a meia aresta do dado)
+const MX = 80; // (o meio do morro)
+const MY = 21.4;
 const morroLonge = (): VItem[] => {
   // pequeno, redondo, do tamanho do dado erguido: o mesmo morro liso, com as linhas da encosta
-  const at = (a: number, b: number) => [MX + a * 6, MY + 5.6 - b * 10.6];
-  const per = [[-1.3, -0.4], [-1.04, 0.06], [-0.84, 0.32], [-0.6, 0.6], [-0.36, 0.84], [-0.06, 0.985], [0.2, 0.93], [0.38, 0.86], [0.62, 0.6], [0.8, 0.36], [1.02, 0.1], [1.3, -0.4]].map(([a, b]) => at(a, b));
-  const o: VItem[] = [{ f: per, k: 0 }, { f: per, k: 0.3, t: 5 }, { f: [[-1.3, -0.4], [-1.04, 0.06], [-0.84, 0.32], [-0.6, 0.6], [-0.36, 0.84], [-0.06, 0.985], [-0.16, 0.6], [-0.36, 0.3], [-0.4, 0]].map(([a, b]) => at(a, b)), k: 0.34, t: 0 }];
-  for (const u of [-0.7, -0.36, -0.04, 0.3, 0.62]) o.push({ p: [0, 1, 2, 3, 4].map((k) => { const b = 0.9 - k * 0.19 - 0.1 * Math.abs(u); return at(u * (0.45 + 0.17 * k) + 0.03 * Math.sin(k * 2 + u * 9), b); }), c: true, fino: true, t: 5 });
+  // (largo e baixo como nos planos 1 a 5; o pé dele é o chão do fim da rua, e o dado cobre tudo, do pé ao topo)
+  const at = (a: number, b: number) => [MX + a * 7.9, MY + 5.9 - b * 11.9];
+  const P9 = [[-1, -0.1], [-0.99, 0.1], [-0.92, 0.32], [-0.79, 0.55], [-0.6, 0.76], [-0.37, 0.92], [-0.1, 0.995], [0.12, 0.97], [0.3, 0.94], [0.52, 0.78], [0.74, 0.57], [0.9, 0.3], [0.98, 0.1], [1, -0.1]];
+  const per = P9.map(([a, b]) => at(a, b));
+  const o: VItem[] = [{ f: per, k: 0 }, { f: per, k: 0.3, t: 5 }, { f: [...P9.slice(0, 7), [-0.2, 0.6], [-0.4, 0.3], [-0.45, 0]].map(([a, b]) => at(a, b)), k: 0.34, t: 0 }];
+  for (const u of [-0.7, -0.36, -0.04, 0.3, 0.62]) o.push({ p: [0, 1, 2, 3, 4].map((k) => { const b = 0.9 - k * 0.19 - 0.1 * Math.abs(u); return at(u * (0.62 + 0.11 * k) + 0.03 * Math.sin(k * 2 + u * 9), b); }), c: true, fino: true, t: 5 });
   o.push({ p: per, c: true, e: 0.5 });
   return o;
 };

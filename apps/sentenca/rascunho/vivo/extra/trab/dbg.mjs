@@ -1,3 +1,0 @@
-import { abre, passos } from './lab.mjs'; const P = await abre('x', process.argv[2], { w: 480, h: 270 }); const { ev, page } = P;
-for (let k = 0; k < 6; k++) { console.log(k, await ev(() => { const T = window.__mdd.three(); const L = []; let n = 0, sk = 0; T.scene.traverse((o) => { n++; if (o.isSkinnedMesh) sk++; if (o.isBone && /Hips/.test(o.name)) { const e = o.matrixWorld.elements; let v = 1; for (let p = o; p; p = p.parent) if (!p.visible) v = 0; L.push([+e[12].toFixed(1), +e[13].toFixed(1), +e[14].toFixed(1), v]); } }); const s = window.__mdd.state(); return JSON.stringify([s.room, n, sk, L]); })); if (k === 1) await ev((i) => window.__mdd.goto(+i), process.argv[3] ?? 14); await page.waitForTimeout(3000); }
-console.log(P.erros); await P.browser.close();

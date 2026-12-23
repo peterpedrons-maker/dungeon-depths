@@ -241,7 +241,7 @@ const sstep = (a: number, b: number, x: number) => {
 const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
 
 // Muda quando qualquer arquivo de áudio é trocado: força o navegador/PWA a baixar de novo
-const AUDIO_VERSION = 26;
+const AUDIO_VERSION = 27;
 
 const SFX_FILES = [
   'step_stone_l', 'step_stone_r', 'step_stair_l', 'step_stair_r', 'step_rubble_l', 'step_rubble_r', 'step_rug', 'step_plate', 'step_water',
@@ -294,7 +294,9 @@ const PRO_INST = ['contrabass', 'voice_oohs', 'orchestral_harp', 'celesta', 'flu
 // de dentro do filme, quais deixas os deixam continuar (qualquer outra os solta: um plano pulado não arrasta o som do anterior)
 const CONTO_GAIN = 1.36;
 const CACO: [number, number][] = [[0, 0.5], [0.6, 1.3], [2.0, 0.8]];
-const CONTO_VIVE: Record<string, string[]> = { c1rua: ['c1tijolo'], c1murmurio: ['balao'], c1arrasta: ['c1corda', 'c1arrasta', 'c1martelos'], c1corda: ['c1arrasta'], c1criancas: ['q4'], vento: ['c1criancas'], c1riso: ['q1'], c1porta: [], c1rola: [], c1martelos: [], c1traco: ['q3'] };
+// (e as deixas em que os sons compridos não somem: AFASTAM-SE, abafando, nesta constante de tempo)
+const CONTO_LONGE: Record<string, number> = { c1sombra: 0.6, c2longe: 0.8, c2seca: 0.2 };
+const CONTO_VIVE: Record<string, string[]> = { c1rua: ['c1tijolo'], c1murmurio: ['balao'], c1arrasta: ['c1corda', 'c1arrasta', 'c1martelos'], c1corda: ['c1arrasta'], c1criancas: ['q4'], vento: ['c1criancas'], c1riso: ['q1'], c2canal: ['c2pes', 'c2comporta'], c2dentro: ['c2boca'], c2passaros: ['q4', 'c2cabecas'], c2volta: ['q4', 'c2festa'], c2festa: ['c2colher'], c2abre: [], c1porta: [], c1rola: [], c1martelos: [], c1traco: ['q3'] };
 // (§230) os arquivos de duas partes: onde começa a 2ª (s) — a portinha fechando, a língua parando, a tampa do alçapão batendo em pé
 const ARM_CLOSE = 0.9;
 const LINGUA_STOP = 1.2;
@@ -3283,11 +3285,11 @@ export class Sfx {
     const now = ac.currentTime;
     if (!denovo) {
       const cala = nome === 'c1cala';
-      const longe = nome === 'c1sombra';
+      const longe = CONTO_LONGE[nome] ?? 0;
       this.contoV = this.contoV.filter((q) => {
         const vive = CONTO_VIVE[q.nome];
         if (!cala && !longe && (!vive || vive.includes(nome))) return true;
-        this.contoTira(q, now, cala ? 0.03 : longe ? 0.6 : 0.12, longe);
+        this.contoTira(q, now, cala ? 0.03 : longe || 0.12, longe > 0);
         return false;
       });
       if (cala) this.contoSeca(0.7);
@@ -3325,7 +3327,7 @@ export class Sfx {
   // Baixos, como lá: a música manda
   private contoFx(nome: string): boolean {
     this.contoDeixa(nome);
-    if (!nome.startsWith('c1')) return false; // (os da história 2 entram aqui, com `c2`)
+    if (nome[0] !== 'c' || (nome[1] !== '1' && nome[1] !== '2')) return false; // (`c1…`, `c2…`)
     const s = (n: string, vol: number, rate = 1, delay = 0, verb = 0.2, pan = 0, lp = 0, dur = 0, off = 0) => {
       const h = this.sample(n, vol, rate, delay, verb, pan, lp, off, dur, false, true);
       if (h) this.contoV.push({ nome, ...h, t: this.ac!.currentTime + delay });
@@ -3333,6 +3335,14 @@ export class Sfx {
     };
     const r = rand(0.96, 1.04);
     const caco = (k: number, vol: number, rate: number, verb: number, pan = 0) => s('conto_caco', vol, rate, 0, verb, pan, 0, CACO[k][1] / rate, CACO[k][0]);
+    // (um som comprido que chega aos poucos)
+    const surge = (h: { g: GainNode } | null, secs: number) => {
+      if (!h) return;
+      const t = this.ac!.currentTime;
+      const v = h.g.gain.value;
+      h.g.gain.setValueAtTime(0, t);
+      h.g.gain.linearRampToValueAtTime(v, t + secs);
+    };
     switch (nome) {
       case 'c1rua': s('conto_rua', 0.075, 1, 0, 0.12); break; // (morre sozinha desde 8,2 s)
       case 'c1tijolo': s('bounce3', 0.17, 1.15 * r, 0, 0.2, 0.1, 3600); s('put2', 0.13, 0.9, 0.03, 0.15, 0.1, 3200); break;
@@ -3364,6 +3374,40 @@ export class Sfx {
       case 'c1criancas': if (this.proQ === 4) s('conto_criancas', 0.13, 1, 0, 0.3, -0.25, 2600); else s('conto_criancas', 0.15, 1.04, 0, 0.8, 0.1, 3200, 3.6, 2.6); break;
       case 'c1caco': caco(2, 0.25, 1, 0.3, -0.05); break;
       // (c1sombra: só o último acorde, `contoDeixa`; as crianças se afastam)
+      // ── a 2ª história («Noite em Claro») ──
+      case 'c2abre': surge(s('agua_corre', 0.05, 1.3, 0, 0.35, 0.15, 2600, 0, 0.5), 1.4); break;
+      case 'c2canal': surge(s('agua_corre', 0.11, 1.25, 0, 0.2, -0.15, 4200, 0, 2), 0.4); surge(s('c2_trickle', 0.07, 1.2, 0, 0.2, 0.3, 4200), 0.6); break;
+      case 'c2comporta': s('put2', 0.17, 0.72, 0, 0.3, 0.1, 2200); s('bounce3', 0.09, 0.8, 0.05, 0.25, 0.1, 1800); break;
+      case 'c2pes': for (let i = 0; i < 4; i++) s('drip2', 0.13 - i * 0.015, 0.85 + (i % 2) * 0.12, i * 0.27, 0.25, 0.2 + (i % 2) * 0.12, 4200, 0.45, DRIPS2[i]); break;
+      case 'c2passos': [0, 0.38, 0.8, 1.26, 1.78].forEach((t, i) => { s(i % 2 ? 'step_rubble_l' : 'step_rubble_r', 0.1, 0.86 + i * 0.02, t, 0.25, -0.5 + i * 0.2, 2800); if (i < 4) s(i % 2 ? 'step_stone_r' : 'step_stone_l', 0.07, 0.9, t + 0.13, 0.3, 0.4 - i * 0.2, 2200); }); break;
+      case 'c2pilar': s('put2', 0.19, 0.66, 0, 0.3, 0.1, 2600); s('bounce3', 0.12, 0.7, 0.02, 0.3, 0.1, 1800); s('put1', 0.1, 0.8, 0.16, 0.25, 0.1, 2600); break;
+      case 'c2eu': case 'c2ele': s('put1', 0.13, nome === 'c2eu' ? 1.35 : 1.5, 0, 0.15, nome === 'c2eu' ? 0 : 0.3, 4800); break;
+      case 'c2eles': s('put1', 0.12, 1.45, 0, 0.15, -0.4, 4800); s('put1', 0.12, 1.6, 0.2, 0.15, 0.1, 4800); break;
+      case 'c2racha': s('settle', 0.17, 1.4, 0, 0.35, 0, 3200); s('erase', 0.07, 0.8, 0.25, 0.5, 0, 2800, 0.8); break;
+      case 'c2sobem': for (let i = 0; i < 12; i++) for (const k of [0, 1]) s((i + k) % 2 ? 'step_rubble_l' : 'step_stone_r', 0.05, 0.78 + ((i * 7 + k * 3) % 5) * 0.03, i * 0.325 + k * 0.07, 0.6, -0.45 + i * 0.05 + k * 0.3, 1500); break;
+      case 'c2pano': s('swap1', 0.13, 0.95, 0.05, 0.12, -0.05, 3600); break;
+      case 'c2no': s('swap2', 0.15, 1.1, 0, 0.12, 0.05, 3800); break;
+      case 'c2tabua': s('put2', 0.16, 0.6, 0.05, 0.4, 0.1, 1900); s('bounce3', 0.09, 0.62, 0.4, 0.4, 0.15, 1500); break;
+      case 'c2puxam': [0, 1].forEach((i) => { s('step_rubble_l', 0.12, 0.78, i, 0.3, -0.4, 2600); s('step_stone_r', 0.1, 0.8, i + 0.05, 0.3, -0.1, 2200); s('rope_snap', 0.1, 0.55, i + 0.5, 0.3, 0.15, 1700); s('step_rubble_r', 0.09, 0.74, i + 0.53, 0.3, -0.3, 2400); }); break;
+      case 'c2trava': s('bounce1', 0.3, 0.6, 0, 0.45, 0.25, 1900); s('c4_pedra', 0.14, 0.75, 0.04, 0.4, 0.25, 1700); break;
+      case 'c2quina': s('bounce4', 0.03, 0.9, 0.02, 0.6, 0, 1600, 0.12); break;
+      case 'c2cai': s('boom', 0.42, 0.75, 0, 0.55, 0, 700); s('bounce1', 0.3, 0.42, 0, 0.5, 0, 1300); s('stone_fall', 0.14, 0.75, 0.15, 0.6, 0.3, 1500); break;
+      case 'c2dentro': s('conto_casa', 0.34, 1, 0, 0.35, 0, 1300); break;
+      case 'c2espera': surge(s('conto_casa', 0.13, 0.86, 0, 0.8, 0.1, 340), 0.5); s('crackle', 0.03, 1.1, 0.6, 0.2, -0.4, 3200, 0.4, 1); s('crackle', 0.025, 1.2, 2.7, 0.2, 0.4, 3200, 0.35, 2.6); break;
+      case 'c2assenta': s('boom', 0.34, 0.85, 0, 0.5, 0, 700); s('bounce1', 0.28, 0.5, 0, 0.45, 0, 1500); s('bounce2', 0.1, 0.55, 0.42, 0.45, 0, 1300); break;
+      case 'c2passaros': s('conto_passaros', 0.1, 1, 0, 0.35, 0.2, 6000); break;
+      case 'c2desce': [0, 0.34, 0.62, 0.98].forEach((t, i) => s(i % 2 ? 'put1' : 'put2', 0.13 - i * 0.015, 0.8 + i * 0.06, t, 0.6, 0.12 - (i % 2) * 0.2, 1900)); break;
+      case 'c2encaixa': s('put2', 0.2, 0.72, 0, 0.25, 0, 2600); s('bounce3', 0.13, 0.78, 0.03, 0.25, 0, 2200); break;
+      case 'c2volta': surge(s('agua_corre', 0.12, 1.2, 0, 0.25, 0, 4200, 0, 3), 0.35); s('step_wet_l', 0.1, 0.8, 0.02, 0.3, 0.1, 3000); break;
+      case 'c2festa': s('conto_festa', 0.08, 1, 0, 0.15); break; // (morre sozinha desde 7,6 s)
+      // a colher cobre a Casa: a festa não para; ele é que está longe
+      case 'c2colher':
+        for (const q of this.contoV) if (q.nome === 'c2festa') {
+          const now = this.ac!.currentTime;
+          holdParam(q.g.gain, now);
+          q.g.gain.setTargetAtTime(0.034, now, 0.7);
+        }
+        break;
     }
     return true;
   }
@@ -3795,6 +3839,7 @@ export class Sfx {
       else if (this.contoGizAt && this.proQ < 0 && now - this.contoGizAt > 0.2) {
         this.contoGizAt = 0;
         this.contoDeixa('abre');
+        if (this.contoN === 2) this.contoFx('c2abre'); // (o que ele riscou é água, e ela corre)
       }
     }
     // (os volumes e filtros do fogo e do vento mudam ~20 vezes por segundo, não a cada quadro: menos trabalho para o celular)

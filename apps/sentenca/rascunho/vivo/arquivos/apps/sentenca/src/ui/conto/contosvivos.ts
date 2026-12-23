@@ -6,6 +6,8 @@ import type { ContoN } from '../../story/conto';
 import { celeiro, consertam, jarroCai, naQuina, partida, pequenoDemais, ruaDeDia, ultimoTijolo } from './casafeita';
 import { aSombra, cacoAoPe, cidadeComCasa, luzEntra, mesmaCorda, osAnos, tamanhoDoMorro } from './casafeita2';
 import { doAlto, naPraca } from './cidadeviva';
+import { aTabua } from './noitefeita';
+import { aTrava, oQuadroGira } from './noitefeita2';
 import type { Plano } from './prologovivo';
 import { HORA, type VCena } from './vivo';
 
@@ -46,7 +48,12 @@ const LISTA1: PlanoConto[] = [
   { d: 6.0, f: aSombra, ato: 4, sons: [[0.2, 'c1criancas'], [4.6, 'c1sombra']] }, // 14 a sombra
 ];
 // ══ 2 · O JULGAMENTO («Noite em Claro») ══
-const LISTA2: PlanoConto[] = [{ d: 4, f: RASCUNHO, ato: 0, leg: [0, 0.5] }];
+const LISTA2: PlanoConto[] = [
+  { d: 5.5, f: aTabua, ato: 1, leg: [1, 0.3, 3.1] }, // 8 a tábua: os quatro acenam (3,3), levantam as mãos (3,8), ele cai
+  { d: 5.5, f: aTrava, ato: 1 }, // 9 a trava
+  { d: 5.5, f: oQuadroGira, ato: 2 }, // 10 dentro
+  { d: 4, f: RASCUNHO, ato: 0, leg: [0, 0.5] },
+];
 
 export const CONTOS: Record<ContoN, Filme> = {
   1: monta(HISTORIA1, LISTA1, cidadeComCasa),
