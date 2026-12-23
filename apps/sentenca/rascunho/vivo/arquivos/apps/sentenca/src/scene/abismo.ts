@@ -6,7 +6,7 @@
 //  · A LUZ, apagado: nenhuma luz de verdade. A água é a única coisa fria e clara (a mesma água do capítulo 4, DIRECAO_DE_ARTE.md §4.2b): a queda é uma
 //    linha de luz em pé, o lago devolve um resto de baixo para cima, e a rede da água dança no pé das paredes. É conta no shader da rocha: não gasta o
 //    rodízio de luzes do motor e chega às paredes a 30 m.
-//  · A LUZ, aceso: quatro braseiros, um por trecho da calha, em nichos na parede. O CLARÃO de cada um (o que chega longe) também é conta no shader da rocha:
+//  · A LUZ, aceso: quatro braseiros, em nichos na parede do oeste, no pé dos quais passam as calhas do dado (a pista da s12). O CLARÃO de cada um (o que chega longe) também é conta no shader da rocha:
 //    vale de qualquer sala, tenha ou não luz de verdade sobrando. O `Emitter` comum deles, curto, só faz o perto (o nicho, a calha ao lado, quem passa).
 //  · COORDENADAS: as da s13 («O Abismo»), que entra pelo meio da parede sul olhando para o norte: x -12..12, z -26..0, y 0 = a linha do lago (-128).
 //    `daPlanta(x, y, altura)` converte da planta. Outra sala monta o grupo inteiro deslocado (ou, melhor, só a s13 o monta e as outras a veem).
@@ -62,14 +62,14 @@ export const BOCAS: Record<BocaId, Boca> = {
   s6: { c: V(-15.04, 22, -5), n: [1, 0], w: 1.9, h: 2.3, prof: 1.2, aro: 0.28 }, // (no fundo da varanda, não na face do abismo)
   s8: { c: V(-6.5, 19.2, 0), n: [0, -1], w: 2.2, h: 2.5, prof: 2.6, janela: true },
   s12: { c: V(3.7, 11.5, 0), n: [0, -1], w: 4.6, h: 4.3, prof: 0.5, janela: true, reto: 0.55 },
-  s13: { c: V(8, 11, 0), n: [0, -1], w: 2.5, h: 3.1, prof: 0.5 },
+  s13: { c: V(8, 11, 0), n: [0, -1], w: 2.5, h: 3.1, prof: 0.5, fundo: 0.5 }, // (FECHADA com a pedra rente à face de dentro, até a s12 se resolver)
   s14: { c: V(12, 0, -12), n: [-1, 0], w: 2.3, h: 3.1, prof: 2.6 },
   portao6: { c: V(-12, -1.2, -6), n: [1, 0], w: 4, h: 6, prof: 2.6, aro: 0.75, reto: 0.2, fundo: 3.4 }, // (o fundo claro: a luz fria da água que sai por ele; as barras se desenham contra ela, e o portão se lê lá de cima)
   boca6: { c: V(-7, 7, 0), n: [0, -1], w: 2.6, h: 3.2, prof: 2.6 },
 };
 // ONDE VÃO OS TÍTULOS A GIZ (planta §1 e §5; o texto é do narrador): o meio do lugar, para onde olha e o tamanho livre (largura × altura, m).
 // A pedra ali é lisa, mais escura e está VAZIA de propósito. O TAMANHO sai da borda da s4: a 28 m, na tela pequena do jogo (180 linhas), um símbolo
-// precisa de ~3 m para dar 14 pixels, que é quando o desenho se reconhece (DESIGN.md §286). Dois ficam AO LADO da boca, e não em cima: o da s14
+// precisa de ~3 m para dar 14 pixels, que é quando o desenho se reconhece (docs/cap5/arte.md). Dois ficam AO LADO da boca, e não em cima: o da s14
 // porque, em cima, a calha da parede leste o esconde de quase toda a borda; o da boca6 porque ali passam as calhas do dado (s12; docs/cap5/puzzles.md)
 export const TITULOS: Record<BocaId, { p: THREE.Vector3; n: [number, number]; w: number; h: number }> = {
   s6: { p: V(-12, 26.9, -6.6), n: [1, 0], w: 5.4, h: 2.6 }, // (FICAR é deitado: três pontos e um traço)
@@ -92,8 +92,53 @@ function lousa(x: number, y: number, z: number, nx: number, nz: number) {
   }
   return k;
 }
-// OS QUATRO BRASEIROS, na ordem da descida: em nichos na parede, do lado de fora da calha (y e z da planta: o desenho «o que se vê da beira»)
-const NICHOS: { z: number; lado: 1 | -1 }[] = [{ z: -6, lado: 1 }, { z: -16, lado: 1 }, { z: -20, lado: -1 }, { z: -15, lado: -1 }];
+// OS QUATRO BRASEIROS (abaixo, em `NICHOS`) E AS CALHAS DO DADO: a pista da s12 (docs/cap5/puzzles.md §12, bloco CALHAS; `tools/verify_c5_pista12.mjs`). Os
+// pontos são os da ficha, em coordenadas da planta [x, y, altura]: mudam lá primeiro. Nada aqui diz qual é o caminho certo, e nada pode dizer: as calhas têm
+// todas a mesma pedra, a mesma largura e o mesmo desgaste
+const NOS: Record<string, [number, number, number]> = {
+  L: [51.65, 105.7, -111.05], F1: [50.8, 105.7, -111.15], F2: [49.4, 105.7, -111.25], F3: [48, 105.7, -112.4], F4: [46.6, 105.7, -112.5], F5: [45.2,
+  105.7, -112.6], F6: [43.82, 105.7, -113.75], F7: [42.56, 105.41, -113.85], b1: [49.4, 105.7, -112.7], b2: [48, 105.7, -113.7], b3: [46.6, 105.7,
+  -113.85], b4: [45.2, 105.7, -114.1], Q1: [42.95, 105.55, -115.2], a1: [44.85, 105.7, -111.58], a2: [43.31, 105.64, -112.7], Q2: [41.76, 104.95,
+  -112.8], Q3: [41.69, 104.89, -113.92], e1: [41.69, 104.89, -115.1], A: [40.36, 102.67, -115.35], G1: [40.3, 101.3, -115.48], B: [40.3, 99.1, -117],
+  G2: [40.3, 97.6, -117.12], c1: [40.3, 95.9, -115.8], c2: [40.3, 94.2, -117.3], G3: [40.3, 91.8, -117.45], C: [40.3, 88, -119.02], c3: [40.3, 86.2,
+  -117.7], c4: [40.3, 84.8, -119.2], c5: [40.3, 86, -120.15], c6: [40.3, 91, -120.4], G4: [40.3, 93, -120.8], D: [40.3, 95.1, -121.4], c7: [40.3, 94.1,
+  -122.5], c8: [40.3, 92.1, -123.3], d1: [40.3, 95.9, -118.5], d2: [40.3, 93.2, -119.65], FIM: [41.5, 91, -124.6],
+};
+const CALHAS = [
+  'L>F1 F1>F2 F1>b1 F2>a1 F2>F3 F3>F4 F3>b3 F4>F5 F4>b4 F5>a2 F5>F6 F6>F7 F6>Q1 F7>Q3',
+  'F7>e1 e1>A b1>b2 b2>b3 b3>b4 b4>Q1 a1>a2 a2>Q2 A>G1 G1>c1 G1>B B>G2 G2>c2 G2>d1',
+  'c1>c2 c2>G3 G3>c3 G3>C c3>c4 C>c4 c4>c5 c5>c6 d1>d2 d2>c6 c6>G4 G4>D G4>c8 D>c7',
+  'c7>c8 c8>FIM',
+].join(' ').split(' ').map((c) => c.split('>') as [string, string]);
+const PARTIDAS = ['Q1', 'Q2', 'Q3']; // (onde a calha acaba no ar)
+const SALIENTE = 0.3; // (os pontos ficam a 30 cm do plano da rocha)
+// as duas paredes desenroladas: `u` = metros andados do meio da parede do sul para o oeste, dobrando o canto. `d` = para fora da rocha
+const CANTO_U = 8 + Math.PI * 2;
+const noU = (p: THREE.Vector3) => (p.x > -8 ? -p.x : p.z < -4 ? CANTO_U - 4 - p.z : 8 + 4 * Math.atan2(-(p.x + 8), p.z + 4));
+function doU(u: number, y: number, d: number) {
+  if (u <= 8) return V(-u, y, -d);
+  if (u >= CANTO_U) return V(-12 + d, y, -4 - (u - CANTO_U));
+  const t = (u - 8) / 4;
+  return V(-8 - (4 - d) * Math.sin(t), y, -4 + (4 - d) * Math.cos(t));
+}
+const PISTA = CALHAS.map(([a, b]) => {
+  const [p, q] = [daPlanta(...NOS[a]), daPlanta(...NOS[b])];
+  return { a, b, p, q, ua: noU(p), ub: noU(q), solta: b === 'FIM' };
+});
+// a que distância da calha mais perto está um lugar destas duas paredes (99 = longe, ou outra parede)
+function daPista(x: number, y: number, z: number) {
+  if (y < 2 || y > 20 || x > 2.5 || (x > -7.9 && z < -2) || z < -24) return 99;
+  const u = noU(V(x, y, z));
+  let m = 99;
+  for (const t of PISTA) {
+    if (t.solta) continue;
+    const [du, dy] = [t.ub - t.ua, t.q.y - t.p.y];
+    const k = Math.max(0, Math.min(1, ((u - t.ua) * du + (y - t.p.y) * dy) / (du * du + dy * dy)));
+    m = Math.min(m, Math.hypot(u - t.ua - du * k, y - t.p.y - dy * k));
+  }
+  return m;
+}
+const NICHOS = ['A', 'B', 'C', 'D'].map((id) => daPlanta(...NOS[id]));
 
 // ══ A CALHA ══
 const R = 1.05; // o raio do meio-tubo
@@ -300,7 +345,6 @@ function contorno(u: number, quina: number) {
 const naBeira = (z: number, y: number) => z < -25.9 && y > AB.BEIRA && y < 31.2;
 const VAR = { z0: -17.3, z1: -3.6, y0: 22.4, y1: 24.8 }; // o vão comprido da varanda na parede oeste
 // quanto a rocha pode se mexer aqui (0 = lisa e no plano: em volta das bocas, dos nichos, da varanda e dos lugares dos títulos)
-let nichos: Boca[] | null = null;
 function solto(x: number, y: number, z: number, nx: number, nz: number) {
   let k = 1;
   const lisa = (cx: number, cz: number, n: [number, number], w: number, y0: number, y1: number, m0: number, m1: number) => {
@@ -315,7 +359,7 @@ function solto(x: number, y: number, z: number, nx: number, nz: number) {
     const t = TITULOS[id];
     lisa(t.p.x, t.p.z, t.n, t.w, t.p.y - t.h / 2, t.p.y + t.h / 2, 0, 1.6);
   }
-  for (const b of (nichos ??= NICHOS.map((_, i) => nicho(i)))) lisa(b.c.x, b.c.z, b.n, b.w, b.c.y, b.c.y + b.h, 1.4, 2.7);
+  k = Math.min(k, ss(0.7, 2, daPista(x, y, z))); // (nenhum sulco da rosca corre junto das calhas do dado: nada se parece com elas)
   lisa(0, -26, [0, 1], 2.6, 21.2, 22.8, 0.6, 2.2); // (a boca da água)
   lisa(-12, -10.5, [1, 0], 9, -1, 6.4, 0, 1.6); // (do portão ao nicho: um pano só, liso)
   lisa(-12, (VAR.z0 + VAR.z1) / 2, [1, 0], VAR.z1 - VAR.z0, 21.4, 25.6, 0.2, 1.6);
@@ -353,7 +397,7 @@ function paredesGeo() {
   const idx: number[] = [];
   const cut: { b: Boca; plano: number }[] = (Object.keys(BOCAS) as BocaId[]).filter((k) => k !== 's6').map((k) => ({ b: BOCAS[k], plano: 0 }));
   NICHOS.forEach((_, i) => cut.push({ b: nicho(i), plano: 0 }));
-  cut.push({ b: BOCA_DAGUA, plano: 0 });
+  cut.push({ b: BOCA_DAGUA, plano: 0 }, { b: FRESTA, plano: 0 });
   const vazio = (x: number, y: number, z: number) => naBeira(z, y) || (x < -11.5 && z > VAR.z0 && z < VAR.z1 && y > VAR.y0 && y < VAR.y1);
   // (basta uma quina do quadro cair dentro da boca: a saia da borda polida tapa o recorte)
   const fura = (x: number, y: number, z: number, nx: number, nz: number) =>
@@ -362,6 +406,10 @@ function paredesGeo() {
       const ao = Math.abs(b.n[0] ? z - b.c.z : x - b.c.x);
       return y > b.c.y - 0.05 && y < b.c.y + b.h + 0.05 && dentroDaBoca(b, ao, y - b.c.y);
     });
+  const toca = (q: Boca, a0: number, a1: number, y0: number, y1: number) => {
+    const m = q.n[0] ? q.c.z : q.c.x;
+    return Math.max(a0, a1) > m - q.w / 2 && Math.min(a0, a1) < m + q.w / 2 && y1 > q.c.y && y0 < q.c.y + q.h;
+  };
   const base: [number, number, number, number, number][] = [];
   for (let j = 0; j <= nv; j++) {
     const y = Y0 + j * 0.8;
@@ -375,7 +423,7 @@ function paredesGeo() {
       base.push([x, y, z, nx, nz]);
       pos.push(x - nx * D, sob ? 23.2 : y, z - nz * D);
       // (o fundo dos sulcos mais escuro, o lábio polido mais claro)
-      const k = (1.0 - 0.36 * ss(0.3, 1.5, D) + 0.4 * ss(0.1, -0.35, D)) * (1 - 0.5 * lousa(x, y, z, nx, nz));
+      const k = (1.0 - 0.36 * ss(0.3, 1.5, D) + 0.4 * ss(0.1, -0.35, D)) * (1 - Math.max(0.5 * lousa(x, y, z, nx, nz), 0.42 * (1 - ss(0.6, 2, daPista(x, y, z)))));
       cor.push(k, k, k);
       uv.push(u / (VOLTA / 24), (y + (PASSO / VOLTA) * u) / 4); // (as camadas da pedra seguem a rosca)
     }
@@ -388,6 +436,8 @@ function paredesGeo() {
       const [nx, nz] = [(A[3] + C[3]) / 2, (A[4] + C[4]) / 2];
       if (vazio((A[0] + C[0]) / 2, (A[1] + C[1]) / 2, (A[2] + C[2]) / 2)) continue;
       if ([a, b, c, d].some((v) => fura(base[v][0], base[v][1], base[v][2], nx, nz)) || fura((A[0] + C[0]) / 2, (A[1] + C[1]) / 2, (A[2] + C[2]) / 2, nx, nz)) continue;
+      // (os vãos menores que um quadro da malha: basta tocar)
+      if (cut.some(({ b: q }) => q.w < 1.6 && nx * q.n[0] + nz * q.n[1] > 0.8 && toca(q, q.n[0] ? A[2] : A[0], q.n[0] ? C[2] : C[0], A[1], C[1]))) continue;
       idx.push(a, c, b, a, d, c);
     }
   const g = new THREE.BufferGeometry();
@@ -417,11 +467,83 @@ function deitada(x0: number, x1: number, z0: number, z1: number, cell: number, a
 }
 
 // ══ UMA BOCA: a borda polida (um lábio grosso, claro, gasto por dentro), o túnel curto que escurece e o fundo ══
+const CLARA = 2.6; // (a borda das calhas do dado: mais clara que qualquer pedra dali, menos que o giz)
 const BOCA_DAGUA: Boca = { c: V(0, 21.3, -26), n: [0, 1], w: 2.7, h: 1.5, prof: 2.4, janela: true, aro: 0.4, reto: 0.4 };
 function nicho(i: number): Boca {
-  const q = NICHOS[i];
-  const c = calhaPerto(q.lado * 10.5, q.z);
-  return { c: V(q.lado * 12, c.y + LABIO - 0.02, q.z), n: [-q.lado, 0], w: 2.5, h: 2.3, prof: 1.5, fundo: 0.75, aro: 0.3, tom: 0.12, reto: 0.35 };
+  const p = NICHOS[i];
+  return { c: V(-12, p.y + 0.12, p.z), n: [1, 0], w: 1.3, h: 1.05, prof: 0.9, fundo: 0.3, aro: 0.16, tom: 0.45, reto: 0.35, janela: true };
+}
+// A FRESTA por onde o dado sai (o começo de todas as calhas): 50 cm, com o cotovelo no escuro
+const FRESTA: Boca = { c: V(-0.12, 16.68, 0), n: [0, -1], w: 0.5, h: 0.62, prof: 0.5, aro: 0.16, tom: 0.45, reto: 0.5, janela: true };
+// UMA CALHA DO DADO: o rego escuro contra a parede e, por fora, a borda grossa e clara, que é o que se lê a 30 m. Todas iguais; a ponta partida acaba em dentes
+function calhasDoDado() {
+  // o corte: (para fora da rocha, para cima no sentido da parede, o tom). Entre +22 e -34 cm do ponto da ficha, e nunca a mais de 36 cm da rocha
+  const PF: [number, number, number][] = [[-0.08, 0.03, 0.35], [0.04, -0.09, 0.3], [0.16, -0.11, 0.3], [0.2, 0.12, 1.2], [0.25, 0.22, CLARA], [0.34, 0.19, CLARA * 1.08], [0.36, 0.02, CLARA], [0.32, -0.16, CLARA * 0.8], [0.17, -0.29, 1.2], [-0.08, -0.36, 0.6]];
+  const DENTES = [0.1, 0.02, 0.2, 0.34, 0.12, 0.3, 0.05, 0.26, 0.4, 0.16];
+  const pos: number[] = [];
+  const cor: number[] = [];
+  const idx: number[] = [];
+  const W = PF.length;
+  for (const t of PISTA) {
+    const L = Math.hypot(t.ub - t.ua, t.q.y - t.p.y);
+    const partida = PARTIDAS.includes(t.b);
+    // (um palmo a mais em cada ponta: as duas calhas de uma dobra se encaixam)
+    const [s0, s1] = [t.a === 'L' ? -0.15 : -0.13, partida ? L : L + 0.13];
+    const n = Math.max(2, Math.round((s1 - s0) / 0.4));
+    const [cu, cy] = [(t.ub - t.ua) / L, (t.q.y - t.p.y) / L];
+    const [hu, hy] = cu >= 0 ? [-cy, cu] : [cy, -cu]; // (o «para cima» do corte: de través na parede)
+    const o = pos.length / 3;
+    const reto = t.q.clone().sub(t.p);
+    const lado = V(-reto.z, 0, reto.x).normalize();
+    if (lado.x < 0) lado.negate();
+    for (let i = 0; i <= n; i++)
+      PF.forEach(([d, h, k], j) => {
+        let m = s0 + ((s1 - s0) * i) / n;
+        if (partida && i === n) m -= DENTES[j];
+        const w = noise3(t.ua + m * 0.9, t.p.y + j * 0.4, d * 3, 83) * 0.02;
+        const v = t.solta
+          ? t.p.clone().addScaledVector(reto, m / reto.length()).addScaledVector(lado, d - SALIENTE).add(V(0, h, 0))
+          : doU(t.ua + cu * m + hu * (h + w), t.p.y + cy * m + hy * (h + w), d);
+        pos.push(v.x, v.y, v.z);
+        cor.push(k, k * 0.98, k * 0.86); // (menos violeta que a rocha)
+        if (i < n && j < W - 1) {
+          const q = o + i * W + j;
+          idx.push(q, q + 1, q + W, q + 1, q + W + 1, q + W);
+        }
+      });
+    // as duas pontas tapadas: a pedra partida é escura por dentro
+    for (const [i, vira] of [[0, false], [n, true]] as const) {
+      const c = pos.length / 3;
+      const b0 = o + i * W;
+      for (let j = 0; j < W; j++) {
+        pos.push(...pos.slice((b0 + j) * 3, (b0 + j) * 3 + 3));
+        const k = partida && i === n ? 0.3 : CLARA * 0.5;
+        cor.push(k, k, k * 0.9);
+      }
+      for (let j = 1; j < W - 1; j++) idx.push(c, vira ? c + j + 1 : c + j, vira ? c + j : c + j + 1);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  // (a face certa, calha por calha: a que anda ao contrário na parede sai virada. A borda olha para fora da rocha)
+  const nn = g.attributes.normal as THREE.BufferAttribute;
+  const fora = (i: number) => (pos[i * 3] > -8 ? V(0, 0, -1) : pos[i * 3 + 2] < -4 ? V(1, 0, 0) : V(-8 - pos[i * 3], 0, -4 - pos[i * 3 + 2]).normalize());
+  let o = 0;
+  for (const t of PISTA) {
+    const L = Math.hypot(t.ub - t.ua, t.q.y - t.p.y);
+    const n = Math.max(2, Math.round(((PARTIDAS.includes(t.b) ? L : L + 0.13) + (t.a === 'L' ? 0.15 : 0.13)) / 0.4));
+    const [v0, v1] = [o, o + (n + 1) * W + 2 * W];
+    const m = o + Math.floor(n / 2) * W + 6;
+    if (V(nn.getX(m), nn.getY(m), nn.getZ(m)).dot(fora(m)) < 0) for (let i = 0; i < idx.length; i += 3) if (idx[i] >= v0 && idx[i] < v1) [idx[i + 1], idx[i + 2]] = [idx[i + 2], idx[i + 1]];
+    o = v1;
+  }
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  pinta(g, 1);
+  g.setAttribute('color', new THREE.Float32BufferAttribute(cor, 3));
+  return g;
 }
 // o contorno de uma boca: meia largura na altura v (0..h)
 function meiaLargura(b: Boca, v: number) {
@@ -771,6 +893,8 @@ export function makeAbismo(kit: Kit, ctx: Ctx, o: AbismoOpts = {}): Abismo {
       return b.n[0] ? bloco(lo, hi, b.c.y - 0.34, b.c.y - 0.005, b.c.z - L, b.c.z + L, 1.7, 0.9) : bloco(b.c.x - L, b.c.x + L, b.c.y - 0.34, b.c.y - 0.005, lo, hi, 1.7, 0.9);
     }),
     ...NICHOS.map((_, i) => bocaGeo(nicho(i))),
+    bocaGeo(FRESTA),
+    calhasDoDado(),
     sobOPiso(bocaGeo(BOCA_DAGUA)),
     ...varandaGeo(),
     ...gradeGeo(),
@@ -824,18 +948,18 @@ export function makeAbismo(kit: Kit, ctx: Ctx, o: AbismoOpts = {}): Abismo {
   const luzes: Emitter[] = [];
   const brasas: THREE.MeshLambertMaterial[] = [];
   const BRASA = new THREE.Color();
-  nBraz.forEach((c, i) => {
+  nBraz.forEach((c) => {
     const antes = kit.group.children.length;
-    const b = makeBrazier(kit, ctx, c.x + NICHOS[i].lado * 0.62, c.z, false, 1.15, c.y, 1.2, 0.6);
+    const b = makeBrazier(kit, ctx, c.x - 0.28, c.z, false, 0.6, c.y, 1.2, 0.6);
     const e = kit.emitters[kit.emitters.length - 1];
-    e.pos.set(c.x - NICHOS[i].lado * 0.75, c.y + 2.05, c.z); // (a luz na boca do nicho: a chama não fica presa atrás da borda dele)
+    e.pos.set(c.x + 0.75, c.y + 1.05, c.z); // (a luz na boca do nicho: a chama não fica presa atrás da borda dele)
     e.range = 10;
     e.shadow = false; // (a rocha não faz sombra: um mapa de 12 m aqui só gastaria)
     braseiros.push(b);
     // (as brasas apagadas têm um resto de vermelho próprio: a 25 m, no violeta, ele caía no vermelho e no rosa DELA na paleta. Frias, não brilham)
     const brasa = kit.group.children.slice(antes).find((m) => m instanceof THREE.Mesh && m.geometry instanceof THREE.DodecahedronGeometry) as THREE.Mesh;
     brasas.push(brasa.material as THREE.MeshLambertMaterial);
-    BRASA.copy(brasas[i].emissive);
+    BRASA.copy(brasas[brasas.length - 1].emissive);
     luzes.push(e);
   });
   const geo = new THREE.PlaneGeometry(25, 27);
