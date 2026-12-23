@@ -16,6 +16,7 @@ import './story.css';
 // quem fala numa orelha do mesmo papel, cada um com a sua tinta (o detalhe pequeno que diz quem fala): ela em vermelho (a rubrica), o dado em
 // ouro velho (o filete dele), os ecos em cinza-azulado. O pensamento não tem orelha: é a letra do jogador.
 const INK = '#2e1c10';
+const RESTA = { respiro: 600, juntos: 1400, apaga: 700, so: 1200 }; // ms (a fala em que só o último glifo fica: `resta`)
 const NAME_INK: Record<'boato' | 'escrivao' | 'eco', string> = { escrivao: '#9a2c18', boato: '#7a5418', eco: '#3f4c5c' };
 
 // Janela de conversa estilo RPG clássico, no rodapé. O mundo fala em glifos (aparecem um a um);
@@ -62,7 +63,7 @@ export function DialogueBox({ onSound }: { onSound?: (name: 'uiblip' | 'uinew' |
         if (line.glyphs) scribbleFor(wordMs(line.glyphs[shown]), line.voz ? (_n, v) => onSound?.('voz', v, line.voz) : onSound);
         else if (shown % 3 === 0 && /\S/.test(text?.[shown] ?? '')) onSound?.('write', 1); // letras: um risquinho a cada poucas letras, sem espaços
       },
-      line.glyphs ? (shown === 0 ? 200 : wordMs(line.glyphs[shown - 1])) : 32, // cada símbolo só começa quando o anterior terminou de ser escrito
+      line.glyphs ? (shown === 0 ? 200 : wordMs(line.glyphs[shown - 1]) + (line.resta && shown === total - 1 ? RESTA.respiro : 0)) : 32, // cada símbolo só começa quando o anterior terminou de ser escrito
     );
     return () => window.clearTimeout(t);
   }, [line, text, shown, total, onSound]);
@@ -89,6 +90,18 @@ export function DialogueBox({ onSound }: { onSound?: (name: 'uiblip' | 'uinew' |
     return () => tempos.forEach((t) => window.clearTimeout(t));
   }, [escapa, escrita, escapou, key, line, onSound]);
   const done = escrita && (!escapa || escapou === key);
+  // só o ÚLTIMO glifo fica (`resta`): escrito tudo, os outros se apagam, e a fala passa sozinha
+  const [soUltimo, setSoUltimo] = useState('');
+  useEffect(() => {
+    if (!line?.resta || !line.glyphs || !escrita) return;
+    const t0 = (skipped ? 0 : wordMs(line.glyphs[total - 1])) + RESTA.juntos;
+    const a = window.setTimeout(() => setSoUltimo(key), t0);
+    const b = window.setTimeout(() => dialogue.next(), t0 + RESTA.apaga + RESTA.so);
+    return () => {
+      window.clearTimeout(a);
+      window.clearTimeout(b);
+    };
+  }, [line, escrita, skipped, total, key]);
   const block = !!c?.block;
   // a fala inteira escrita vai para a LEITURA: abrir o caderno logo depois copia a conversa (DESIGN.md §101)
   useEffect(() => {
@@ -181,7 +194,7 @@ export function DialogueBox({ onSound }: { onSound?: (name: 'uiblip' | 'uinew' |
             {line.glyphs.slice(0, shown).map((id, i) => {
               const n = notesOn || peek === i ? shortNote(id, peek === i ? 18 : 11) : '';
               return (
-                <span className={`dlg-tile${hov === i ? ' hov' : ''}`} key={`${key}-${i}`} data-i={i}>
+                <span className={`dlg-tile${hov === i ? ' hov' : ''}`} key={`${key}-${i}`} data-i={i} style={line.resta ? { transition: `opacity ${RESTA.apaga}ms`, opacity: soUltimo === key && i < total - 1 ? 0 : 1 } : undefined}>
                   <WordGlyph id={id} size={Math.round(50 * k)} color={INK} draw={skipped ? 0 : PART_MS - 100} />
                   {n && (peek === i ? <span className="gtag">{n}</span> : <span className="gnote">{n}</span>)}
                 </span>
@@ -197,7 +210,7 @@ export function DialogueBox({ onSound }: { onSound?: (name: 'uiblip' | 'uinew' |
           </p>
         )}
       </div>
-      {block && done && <span className="dlg-next" aria-hidden="true" />}
+      {block && done && !line.resta && <span className="dlg-next" aria-hidden="true" />}
     </Strip>
   );
 }

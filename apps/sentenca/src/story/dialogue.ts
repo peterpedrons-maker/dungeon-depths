@@ -12,6 +12,9 @@ export interface Line {
   voz?: 'longe' | 'volta';
   // (cap. 4, C4.6) a palavra que ESCAPA: letras que a mão dele escreve depois do último glifo e a manga apaga (ui/Escapa.tsx). `limpa` = a manga começou
   escapa?: { palavra: Text; limpa?: () => void };
+  // (cap. 5, a nota; docs/cap5/textos.md §7.2, passo 7) um respiro antes do último glifo; todos ficam um pouco, os outros se apagam e o ÚLTIMO fica
+  // sozinho; a fala passa sem toque (um toque passa antes)
+  resta?: boolean;
 }
 
 export interface Conversation {
