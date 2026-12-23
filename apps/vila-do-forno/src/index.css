@@ -1,0 +1,23 @@
+:root{color-scheme:dark;--bg:#0c3c46;--deep:#082a33;--ink:#fdf1d6;--soft:#a9d4cf;--gold:#f8c848}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1000px;margin:auto;padding:16px max(16px,3vw) 32px}
+header{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+h1{font:700 34px/1.05 "Pixelify Sans",monospace;margin:0}
+p{margin:0;color:var(--soft);max-width:62ch}
+#palco{position:relative;background:var(--deep);touch-action:none}
+canvas{display:block;image-rendering:pixelated}
+#tela{width:100%;aspect-ratio:4/3;cursor:pointer}
+#gente{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px;margin-top:12px}
+#gente button{font:500 16px/1.2 "Pixelify Sans",monospace;color:var(--ink);background:var(--deep);border:2px solid transparent;padding:4px 2px 10px;cursor:pointer;min-height:44px}
+#gente button:hover{border-color:var(--soft)}
+#gente button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+#gente button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#gente canvas{width:100%;aspect-ratio:1;pointer-events:none}
+#linha{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:12px;min-height:3em}
+#linha button{font:700 18px/1 "Pixelify Sans",monospace;color:#3a1c08;background:var(--gold);border:0;padding:0 20px;min-height:44px;cursor:pointer}
+#linha #poder{background:#5cd4c4}#linha #poder:hover{background:#90f0e0}
+#linha button:hover{background:#ffe27a}#linha button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#gente span{display:block}
+#erro{padding:24px}
+@media(max-width:640px){#gente{grid-template-columns:repeat(3,minmax(0,1fr))}h1{font-size:30px}}

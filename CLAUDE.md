@@ -41,6 +41,10 @@ sob `apps/`. Cada jogo é um projeto Vite completo e isolado: seu próprio `pack
   do mockup isométrico (imagem de 240 px, paleta fixa por LUT, contorno, pontilhado, câmera isométrica, sol baixo e noite, céu com chapadas,
   texturas, água, fogo, partículas, pássaros) em `src/estilo/` e uma praça de demonstração em `src/cena/` com um viajante provisório feito em
   código. Ainda sem regras de jogo. O guia do estilo: `apps/projeto-iso/ESTILO.md`; `npm run build:pagina` gera um `dist/` com caminhos relativos.
+- `apps/vila-do-forno/` — (nome provisório) demonstração jogável de outro jogo, em pixel art isométrica: uma vila de ceramistas original,
+  doze personagens próprios (três pessoas, seis bichos e três evoluções) em 8 direções, cada um com um poder visual. Ainda sem inimigos nem
+  batalha, e só em português. O motor é `src/vila.js`; a arte se refaz pelos scripts de `tools/` (personagens em Python, cenário no Blender);
+  como, no `README.md` da pasta.
 
 ## Onde estamos (sentenca)
 
