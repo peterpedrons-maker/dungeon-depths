@@ -144,7 +144,7 @@ export function buildC5Beira(ctx: Ctx): Room {
   const [vx0, vx1] = [VAO.x - VAO.w / 2, VAO.x + VAO.w / 2];
   const yv = ESC.y + VAO.h;
   for (const [x0, y0, x1, y1] of [[X0 - 0.6, 0, X1 + 0.6, ESC.y], [X0 - 0.6, ESC.y, vx0, yv], [vx1, ESC.y, X1 + 0.6, yv], [X0 - 0.6, yv, X1 + 0.6, H]]) boxes.push({ min: V(x0, y0, Z0 - 0.6), max: V(x1, y1, Z0) });
-  rects.push([X0 - 0.6, Z0 - 0.6, vx0, Z0], [vx1, Z0 - 0.6, X1 + 0.6, Z0], [vx0, Z0 - 0.6, vx1, Z0, ESC.y]);
+  rects.push([X0 - 0.6, Z0 - 0.78, vx0, Z0], [vx1, Z0 - 0.78, X1 + 0.6, Z0], [vx0, Z0 - 0.6, vx1, Z0, ESC.y]); // (0,78: a rocha da boca do atalho tem 0,75 de fundo)
   {
     const boca: Boca = { c: V(VAO.x, ESC.y + PY, Z0 + PZ), n: [0, 1], w: VAO.w, h: VAO.h, prof: 0.75, aro: 0.3, reto: 0.45, tom: 0.35 };
     pedras.push(

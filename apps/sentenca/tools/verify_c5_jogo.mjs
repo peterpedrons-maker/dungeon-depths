@@ -1,6 +1,6 @@
 // AS SALAS DO CAPÍTULO 5 NO JOGO (?cap5=1): a solução de cada uma posta com o motor de verdade (engine/entao.ts) e a porta que abre; um erro que a
 // Casa recusa. PEDE SERVIDOR: npx vite --config vite.nohmr.config.ts --port 5321 --strictPort
-// Uso: node tools/verify_c5_jogo.mjs [--url http://127.0.0.1:5321/] [--fotos <pasta>] [--sala pedramolhada|escorregao|frionospes]. A prova de solução única é dos tools/verify_c5_<sala>.mjs.
+// Uso: node tools/verify_c5_jogo.mjs [--url http://127.0.0.1:5321/] [--fotos <pasta>] [--sala pedramolhada|escorregao|frionospes|ferrugem]. A prova de solução única é dos tools/verify_c5_<sala>.mjs.
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 const args = process.argv.slice(2);
@@ -8,7 +8,7 @@ const opt = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] : undefined);
 const URL0 = opt('--url') ?? 'http://127.0.0.1:5321/';
 const FOTOS = opt('--fotos');
 const SO = opt('--sala');
-const NOME = { pedramolhada: 'Pedra Molhada', escorregao: 'Escorregão', frionospes: 'Frio nos Pés' };
+const NOME = { pedramolhada: 'Pedra Molhada', escorregao: 'Escorregão', frionospes: 'Frio nos Pés', ferrugem: 'Ferrugem' };
 let chromium;
 try {
   ({ chromium } = createRequire(import.meta.url)('playwright'));
@@ -219,11 +219,99 @@ async function s3() {
   ok(await ate(() => window.__mdd.inv().prompt === 'Pegar a gema', null, 15000), 's3: nivelada sem o dado, o nicho abre');
   await foto('nicho');
 }
-const FAZ = { pedramolhada: s1, escorregao: s2, frionospes: s3 };
+// a s5: soltar as bolas na torre do começo (a recusa); as quatro frases pelas teclas; a porta; a portinhola; a máquina depois de resolvida; a chegada da s4
+async function s5() {
+  const { page, i, ate, vai, foto } = await abre('ferrugem');
+  const S = await page.evaluate(() => window.__c5ferro().SALA);
+  const E = () => page.evaluate(() => { const { SALA, ...r } = window.__c5ferro(); return r; });
+  const [lx, lz] = S.alavanca;
+  const naBancada = async () => {
+    await vai(0, S.bancada.z0 - 0.7, 0, 1.0, S.bancada.z0 + 0.4);
+    ok(await ate(() => window.__mdd.inv().prompt === 'Tocar o painel', null, 25000), 's5: diante da bancada, a ação é tocar o painel');
+    await page.keyboard.press('e');
+    await ate(() => window.__mdd.painel().k >= 1, null, 25000);
+  };
+  const toca = async (id) => {
+    const [x, y] = await page.evaluate((k) => window.__mdd.painel().tela(k), S.bancada.teclas.indexOf(id));
+    await page.mouse.click(x, y);
+  };
+  const n = (id) => S.calhas.find((c) => c.id === id).n;
+  const diz = async (s, p, r) => {
+    const q = [n(s), p, n(r)];
+    for (let k = 0; k < 3; k++) {
+      await toca(q[k]);
+      await ate(([k, w]) => window.__c5ferro().frase[k] === w, [k, q[k]], 20000);
+    }
+    const antes = (await E()).ordem;
+    await toca('manivela');
+    const foi = await ate((o) => window.__c5ferro().ordem !== o, antes, 20000);
+    await ate(() => !window.__c5ferro().movendo, null, 20000);
+    return foi;
+  };
+  const solta = async () => {
+    await vai(lx, lz - 1.1, lx, 0.8, lz);
+    ok(await ate(() => window.__mdd.inv().prompt === 'Puxar a alavanca', null, 25000), 's5: perto da alavanca, a ação é puxar');
+    await page.keyboard.press('e');
+    ok(await ate(() => window.__c5ferro().puxada, null, 20000), 's5: E puxa');
+  };
+  const sai = async () => {
+    await page.keyboard.press('e');
+    await ate(() => !window.__mdd.painel().on && window.__mdd.painel().k === 0 && window.__mdd.painel().room === -1, null, 25000); // (a câmera de volta: antes disso, ela ainda manda no olhar)
+  };
+  const comeco = S.comeco.join('');
+  await foto('entrada');
+  // o erro: uma frase e a alavanca
+  await naBancada();
+  ok(await diz(...S.solucao[0]), 's5: TRÊS ACIMA ZERO põe a calha TRÊS logo acima da ZERO');
+  ok((await E()).ordem === 'bcfgdae' && (await E()).gasto === 1, 's5: e o contrapeso desce um dente');
+  await foto('frase');
+  await sai();
+  const antes = await page.evaluate(() => window.__mdd.recusas().n);
+  await solta();
+  ok(await ate((n) => window.__mdd.recusas().n > n, antes, 40000), 's5: as bolas fora das taças: a Casa recusa');
+  ok(await ate((c) => window.__c5ferro().ordem === c && window.__c5ferro().gasto === 0 && !window.__c5ferro().puxada, comeco, 20000), 's5: a torre, os dentes e a alavanca voltam ao começo');
+  await page.waitForTimeout(2500);
+  // a certa
+  await naBancada();
+  for (const f of S.solucao) await diz(...f);
+  ok((await E()).ordem === 'abcdefg' && (await E()).gasto === S.dentes, 's5: as quatro frases da solução, pelas teclas');
+  // sem dentes, a manivela não gira mais
+  for (const id of ['n0', 'acima', 'n5', 'manivela']) await toca(id), await page.waitForTimeout(250);
+  ok((await E()).ordem === 'abcdefg', 's5: com o contrapeso no chão, a quinta frase não anda');
+  await foto('certa');
+  await sai();
+  ok(await ate(() => window.__c5ferro().portinhola > 0.99, null, 25000), 's5: a portinhola do segredo está em cima');
+  await vai(S.portinhola.x, -2.2, S.portinhola.x, 0.3, 0.3);
+  await page.waitForTimeout(700);
+  await foto('portinhola');
+  await solta();
+  await vai(0, -9, 0, 3.6, 0);
+  await page.waitForTimeout(2500);
+  await foto('bolas');
+  ok(await ate(() => window.__c5ferro().resolvida && window.__c5ferro().porta >= 1, null, 60000), 's5: as três bolas nas taças, e a porta abre');
+  await vai(3, S.mundo.saida.z - 1, S.caixa.X1, 1.4, S.mundo.saida.z);
+  await page.waitForTimeout(700);
+  await foto('aberta');
+  // a volta: a máquina ainda obedece, sem gastar dentes, e a porta não fecha
+  await naBancada();
+  ok(await diz('c', 'abaixo', 'e'), 's5: resolvida, ela ainda cumpre uma frase');
+  ok((await E()).resolvida && (await E()).porta === 1 && (await E()).gasto === S.dentes, 's5: e nada mais muda: a porta aberta, os dentes como estavam');
+  await sai();
+  // da beira até aqui, a pé: pela porta do oeste da s4, pelo corredor, até o patamar
+  await page.evaluate(([b]) => window.__mdd.placeIn(b, -9.5, -2.25, Math.PI / 2, 0), [i - 1]);
+  await page.waitForTimeout(800);
+  await page.keyboard.down('w');
+  const veio = await ate((i) => window.__mdd.state().room === i, i, 40000);
+  await page.keyboard.up('w');
+  ok(veio, 's5: da beira, andando em frente pela porta do oeste, chega-se ao patamar');
+  await foto('chegada');
+}
+const FAZ = { pedramolhada: s1, escorregao: s2, frionospes: s3, ferrugem: s5 };
 if (SO) await FAZ[SO]();
 else {
   await Promise.all([s1(), s2()]);
   await s3();
+  await s5();
 }
 ok(erros.length === 0, `sem erros no navegador ${erros.slice(0, 2).join(' | ')}`);
 await browser.close();

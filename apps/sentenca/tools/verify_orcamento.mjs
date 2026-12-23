@@ -80,7 +80,7 @@ tem(4, 'publicado (o padrão, sem ?cap4=1; a demo continua só com o capítulo 1
 // planta; null = fora do capítulo), a coisa, e a prova: o arquivo da sala e o que se procura nele, ou uma função. Sala nova: preencher a prova dela.
 const CAP5_ABERTO = !/export const CAP5 = [^\n]*Q\.get\('cap5'\) === '1'/.test(le('scene/plan.ts'));
 const salas5 = JSON.parse(le('scene/planta_cap5.json')).salas.map((s) => s.n);
-const TODAS5 = ['Pedra Molhada', 'Escorregão', 'Frio nos Pés', 'A Beira', 's5', 's6', 's7', 's8', 's9', 's10', 's11', 's12', 's13', 's14', 's15', 's16']; // (o nome entra quando a sala entra)
+const TODAS5 = ['Pedra Molhada', 'Escorregão', 'Frio nos Pés', 'A Beira', 'Ferrugem', 's6', 's7', 's8', 's9', 's10', 's11', 's12', 's13', 's14', 's15', 's16']; // (o nome entra quando a sala entra)
 const O5 = [
   ['Pedra Molhada', 'o cartão «CINCO · A Ordem» (s1)', 'c5pedramolhada', /cartao\(5, 'open'\)/],
   ['Pedra Molhada', 'os ecos que escorregam em ordem (s1)', 'c5pedramolhada', /calhaDosEcos\(/],
@@ -93,7 +93,8 @@ const O5 = [
   ['A Beira', 'ecos parados junto do lago (s4)', 'c5abismo', /makeEco\(/],
   ['A Beira', 'o atalho s4 → s1 (a tampa por baixo)', 'c5pedramolhada', /milestone\('atalho5'\)/],
   ['A Beira', 'o sino da cidade toca (s4)', 'c5beira', /sfx\('sino', 'a3'/],
-  ['s5', 'folha p41 (s5)'], ['s5', 'achados ACIMA e ABAIXO (s5)'],
+  ['Ferrugem', 'folha p41, o esconderijo (s5)', 'c5ferrovelho', /"folha": "p41"/],
+  ['Ferrugem', 'achados ACIMA e ABAIXO, nas teclas (s5)', 'c5ferrovelho', /"teclas": \[[^\]]*"acima", "abaixo"/],
   ['s6', 'A NOTA e a folha «Autos» (s6)'], ['s6', 'o Escrivão, 1ª vez (s6)'],
   ['s7', 'achado e pergunta IR (s7)'],
   ['s8', 'o Escrivão, 2ª vez; o Contador conta os passos (s8)'], ['s8', 'pergunta LEMBRAR (s8 → s9)'],

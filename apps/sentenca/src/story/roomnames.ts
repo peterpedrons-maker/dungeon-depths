@@ -8,6 +8,7 @@ export const ROOM_NAMES: Record<string, Tx> = {
   'Escorregão': T('Joelho Ralado', 'Skinned Knee', 'Rodilla Raspada'),
   'Frio nos Pés': T('Frio nos Pés', 'Cold Feet', 'Pies Fríos'),
   'A Beira': T('Fim do Mundo', "World's End", 'Fin del Mundo'),
+  'Ferrugem': T('Ferro-Velho', 'Scrapyard', 'Chatarra'),
   'O Abismo': T('Frio na Barriga', 'Butterflies', 'Vacío en el Estómago'), // (a s13: por ora só se vê da beira)
   'Teste do Abismo': T('Teste do Abismo', 'Abyss Test', 'Prueba del Abismo'), // (?vitrine=abismo, fora do jogo)
   // OS NOMES NA VOZ DELA (aprovados pelo Pedro em 12/12; docs/NOMES_SALAS.md, DESIGN.md §186). Quem deu o nome foi ela, presa, escrevendo no

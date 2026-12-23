@@ -2606,6 +2606,23 @@ A ordem das quedas é única (6.169 histórias possíveis, contando o momento do
 
 (Também serve no lugar do passo 2 da sala, em vez do peso.)
 
+### Cap. 5, s5 — Ferro-Velho (a máquina que obedece a frases; faixa 3; `tools/verify_c5_ferrovelho.mjs`)
+
+Uma torre de sete calhas, três bolas em cima, três taças embaixo. Na bancada escreve-se uma frase, «número ACIMA número» ou «número ABAIXO número», e a manivela a cumpre: a **primeira** calha sai do lugar e
+entra logo acima (ou logo abaixo) da outra. São **quatro** frases, uma por dente do contrapeso. A chapa leva todas as bolas; a grade estreita deixa cair a pequena; a larga, a pequena e a média.
+
+A torre certa, de cima para baixo: **QUATRO, TRÊS, ZERO, a sem nome, CINCO, UM, DOIS**.
+1. Na bancada, **Tocar o painel**.
+2. **TRÊS, ACIMA, ZERO**, manivela.
+3. **QUATRO, ACIMA, TRÊS**, manivela.
+4. **DOIS, ABAIXO, CINCO**, manivela.
+5. **UM, ABAIXO, CINCO**, manivela.
+6. Saia do painel e **puxe a alavanca**, ao lado da bancada. As três bolas caem nas taças e a porta abre.
+
+A torre é a única entre 5.040 ordens (há outras maneiras de dizê-la em quatro frases). Bola fora da taça: a Casa recusa, e a torre volta à ordem do começo.
+
+**O segredo (folha p41):** com os quatro dentes gastos, a portinhola do vão baixo na parede do sul, a oeste da máquina, está aberta. (A folha aparece quando o texto dela existir.)
+
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
 | # | Quando | Glifo | Resposta certa (as outras opções) |

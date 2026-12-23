@@ -325,6 +325,8 @@ JOGO5 = {  # a sala: (o nome no jogo, o giro, a origem no plano, a caixa local x
     # (a beira; entra-se pelo LESTE e sai-se pelo OESTE, no mesmo chão (-104); o lado sul (z 0) é o vazio do abismo; o atalho para a s1 sai da parede
     # norte, em x -9 (43 do mundo). As coordenadas do abismo (src/scene/abismo.ts) são as desta sala com y + 24 e z - 26)
     '4': ('A Beira', 'N', (52.0, 80.0), (-12.0, 12.0, -4.5, 0.0), ('L', -2.25), ('R', -2.25)),
+    # (ferrugem; entra-se pelo LESTE, num patamar a +2 (-104), vindo da beira; sai-se pela mesma parede, no chão (-106), para a varanda da s6)
+    '5': ('Ferrugem', 'N', (28.0, 94.0), (-8.0, 8.0, -18.0, 0.0), ('R', -4.0), ('R', -16.25)),
     # (o abismo, a s13: já existe porque a beira o VÊ; ainda não se entra nele. As coordenadas dele são as de src/scene/abismo.ts)
     '13': ('O Abismo', 'N', (52.0, 106.0), (-12.0, 12.0, -26.0, 0.0), ('R', -12.0), ('F', 8.0)),
 }
