@@ -106,7 +106,7 @@ function glifo(id: string) {
     for (let i = 0; i < 64; i++)
       for (const l of [0, 1, 2, 3]) {
         const d = Math.floor(1 + 2.6 * r() * (0.5 + 0.5 * Math.sin(i * 0.23 + l * 2)));
-        g.fillStyle = r() < 0.6 ? '#4a2c26' : '#6b4030';
+        g.fillStyle = r() < 0.6 ? '#2c1a1a' : '#4a2c26';
         const [x, y, w, h] = [[i, 0, 1, d], [i, 64 - d, 1, d], [0, i, d, 1], [64 - d, i, d, 1]][l];
         g.fillRect(x, y, w, h);
       }
@@ -131,7 +131,7 @@ function anelDaTecla() {
     };
     roda(13, '#15110f');
     roda(11, '#f1ebd9');
-    roda(7, '#060507');
+    roda(8, '#060507');
     t = emTextura(c);
     TEX.set('anel', t);
   }
@@ -148,7 +148,6 @@ export function buildC5FerroVelho(ctx: Ctx): Room {
   const LISA = rocha5(U, { claro: 1.5, brilho: 1.4, sulcos: 0 });
   const FV = ferroVelho(U); // (o ferro, a ferrugem e a madeira: um material só)
   const M = new Monte(1); // (tudo o que é da máquina e não se mexe: uma malha só)
-  const A = new Monte(3); // (a sucata em volta: outra, que não faz sombra)
   const S = new Monte(2); // (as manchas no chão e na rocha: outra)
   const ESCURO = new THREE.MeshLambertMaterial({ color: 0x1c1822, emissive: 0x050408 });
   const B = new Batch();
@@ -172,6 +171,7 @@ export function buildC5FerroVelho(ctx: Ctx): Room {
     solido(B, FUNDO, boxes, [], a, PH.h, Z1, b, H, Z1 + 0.8);
     solido(B, ESCURO, boxes, rects, a, 0, Z1 + PH.fundo, b, PH.h, Z1 + 0.8);
     rects.push([a, Z1, b, Z1 + 0.8]);
+    B.stone(PH.w, 0.02, PH.fundo, ESCURO, PH.x, -0.008, Z1 + PH.fundo / 2); // (o chão do vão: sem ele, via-se uma faixa clara por baixo da chapa)
   }
   solido(B, ROCHA, boxes, [], X1, 0, Z0, X1 + 0.45, PAT.y, PARTE); // (o pé da parede da entrada)
   rects.push([X1, PAT.z1, X1 + 0.45, PARTE, PAT.y]);
@@ -193,10 +193,10 @@ export function buildC5FerroVelho(ctx: Ctx): Room {
   const m0 = TR.meia;
   const RD = { r: 0.425, z: TR.z - 0.105, y0: 0.87, y1: 6.62, x: 4.26 }; // (as rodas: a corrente da frente passa em z - r, a de trás em z + r, onde as travessas moram)
   for (const s of [-1, 1]) {
-    M.caixa(0.15, 6.9, 0.5, s * 4.385, 3.55, -0.45, MADEIRA, 1);
+    M.caixa(0.15, 6.9, 0.5, s * 4.385, 3.55, -0.45, MADEIRA, 0.6);
     M.caixa(0.17, 0.3, 0.56, s * 4.375, 0.15, -0.45, FERRO, 1);
     for (const y of [1.35, 2.75, 4.2, 5.55, 6.7]) {
-      M.caixa(0.17, 0.12, 0.54, s * 4.375, y, -0.45, FERRO, 1.05);
+      M.caixa(0.17, 0.12, 0.54, s * 4.375, y, -0.45, FERRO, 0.65);
       for (const z of [-0.6, -0.3]) M.caixa(0.022, 0.045, 0.045, s * 4.298, y, z, POLIDO, 0.6);
     }
     for (const y of [RD.y0, RD.y1]) {
@@ -206,8 +206,8 @@ export function buildC5FerroVelho(ctx: Ctx): Room {
       M.geo(new THREE.CylinderGeometry(0.05, 0.05, 0.22, 8).rotateZ(Math.PI / 2).translate(s * 4.34, y, RD.z), POLIDO, 0.7);
     }
   }
-  M.caixa(2 * m0 + 0.22, 0.26, 0.46, 0, 7.19, -0.45, MADEIRA, 0.95);
-  for (const x of [-4.36, -2.6, 0, 2.6, 4.36]) M.caixa(0.14, 0.29, 0.5, x, 7.19, -0.45, FERRO, 1.05);
+  M.caixa(2 * m0 + 0.22, 0.26, 0.46, 0, 7.19, -0.45, MADEIRA, 0.6);
+  for (const x of [-4.36, -2.6, 0, 2.6, 4.36]) M.caixa(0.14, 0.29, 0.5, x, 7.19, -0.45, FERRO, 0.65);
   for (const x of [-3.4, 3.4]) M.barra(V(x, 7.3, -0.4), V(x + Math.sign(x) * 0.02, 7.3, 0), 0.1, 0.1, FERRO, 1); // (chumbada na rocha)
   for (let k = 0; k <= 6; k++) {
     // (o prumo: por onde a bola cai)
@@ -263,7 +263,7 @@ export function buildC5FerroVelho(ctx: Ctx): Room {
     }
     // a taça: um aro do tamanho dela, com uma saia vazada (o que é menor passa direto), no braço que vai à parede
     const [R, h] = [b.r + 0.022, 0.16];
-    M.geo(new THREE.TorusGeometry(R, 0.03, 6, 18).rotateX(Math.PI / 2).translate(tx, TR.taca, TR.z), POLIDO, 1.05);
+    M.geo(new THREE.TorusGeometry(R, 0.03, 6, 18).rotateX(Math.PI / 2).translate(tx, TR.taca, TR.z), POLIDO, 1.6);
     M.geo(new THREE.TorusGeometry(R, 0.016, 4, 14).rotateX(Math.PI / 2).translate(tx, TR.taca - h, TR.z), FERRUGEM, 1.2);
     for (let k = 0; k < 4; k++) {
       const a = Math.PI / 4 + (k * Math.PI) / 2;
@@ -326,11 +326,11 @@ export function buildC5FerroVelho(ctx: Ctx): Room {
     const g = new THREE.Group();
     if (c.n) {
       C.caixa(0.67, 0.67, 0.05, px, -0.1, -0.12, FERRO, 0.9);
-      const q = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 0.64).rotateY(Math.PI), new THREE.MeshLambertMaterial({ map: glifo(c.n), emissiveMap: glifo(c.n), color: 0xc8c4c0, emissive: 0xb0aca8 }));
+      const q = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 0.64).rotateY(Math.PI), new THREE.MeshLambertMaterial({ map: glifo(c.n), emissiveMap: glifo(c.n), emissive: 0xffffff }));
       q.position.set(px, -0.1, -0.15);
       q.userData.semMateria = true;
       g.add(q);
-    } else C.geo(placaComida(0.67, 0.67).translate(px, -0.1, -0.145), FERRUGEM, 0.95); // (a ferrugem comeu a placa: buracos e beiradas roídas no lugar do nome)
+    } else C.geo(placaComida(0.67, 0.67).translate(px, -0.1, -0.145), FERRUGEM, 0.7); // (a ferrugem comeu a placa: buracos e beiradas roídas no lugar do nome)
     const corpo = C.malha(FV);
     g.add(corpo);
     g.position.z = TR.z;
@@ -375,14 +375,14 @@ export function buildC5FerroVelho(ctx: Ctx): Room {
   // ══ O CONTRAPESO e A PORTINHOLA ══ um bloco que desce um dente por frase; a corrente dele passa no alto e levanta a chapa do vão do oeste
   // o peso: três lingotes numa haste, com a argola; o trilho dele, com os quatro dentes; no alto, um eixo com dois tambores, o grande (a corrente dele) e o pequeno
   const PS = new Monte(90);
-  for (const [k, w] of [0.62, 0.58, 0.62].entries()) PS.bisel(w, 0.215, w * 0.8, 0.035, 0, -0.237 + k * 0.237, 0, FERRO, 1.15 - 0.1 * k, FERRUGEM, 1.25);
+  for (const [k, w] of [0.62, 0.58, 0.62].entries()) PS.bisel(w, 0.215, w * 0.8, 0.035, 0, -0.237 + k * 0.237, 0, FERRUGEM, 1.35 - 0.1 * k, POLIDO, 0.9);
   PS.vara(V(0, -0.35, 0), V(0, 0.42, 0), 0.035, 6, POLIDO, 0.7);
   PS.geo(new THREE.TorusGeometry(0.075, 0.022, 5, 10).translate(0, 0.46, 0), POLIDO, 0.8);
   PS.caixa(0.07, 0.07, 0.1, -0.345, 0, 0.28, POLIDO, 0.9); // (a unha que corre no trilho)
   const peso = PS.malha(FV);
   kit.group.add(peso);
   for (let k = 0; k <= SALA.dentes; k++) {
-    M.caixa(0.34, 0.05, 0.14, CP.x - 0.5, CP.alto - k * CP.dente, -0.2, POLIDO, 1);
+    M.caixa(0.34, 0.05, 0.14, CP.x - 0.5, CP.alto - k * CP.dente, -0.2, POLIDO, 1.5);
     M.caixa(0.26, 0.06, 0.11, CP.x - 0.5, CP.alto - k * CP.dente - 0.055, -0.19, FERRUGEM, 0.9);
   }
   M.caixa(0.09, 7.3, 0.12, CP.x - 0.5, 3.65, -0.1, FERRO, 1);
@@ -511,7 +511,10 @@ export function buildC5FerroVelho(ctx: Ctx): Room {
     g.add(m);
     const ins = kit.inscribe({ words: [id], x: 0, y: 0, z: 0, nx: 0, nz: 1, size: id === 'n0' ? 1.5 : 0.52, age: 0, seed: 5520 + i });
     const q = ins.panels[0].mesh;
-    if (id === 'n0') ins.panels[0].mat.map = ins.panels[0].mat.emissiveMap = anelDaTecla();
+    if (id === 'n0') {
+      ins.panels[0].mat.map = ins.panels[0].mat.emissiveMap = anelDaTecla();
+      ins.burnable = true; // (quem cuida do brilho dele é a sala, `anel`: a luz que corre nos sulcos das outras tapava o buraco)
+    }
     ins.panels[0].mat.color.setHex(0xb4aea4); // (a cal da tecla, logo embaixo da luz, estourava)
     g.add(q);
     q.position.set(0, 0, 0.126);
@@ -522,6 +525,15 @@ export function buildC5FerroVelho(ctx: Ctx): Room {
     return { id, g, ins };
   });
   const manivela = teclas.at(-1)!.g;
+  // o ZERO aceso: o anel inteiro passa a ouro, com a claridade das outras teclas e sem halo
+  let ouro = 0;
+  const anel = (dt: number) => {
+    const p = teclas[0].ins!.panels[0];
+    ouro += ((p.fire ?? 0) - ouro) * Math.min(1, dt * 9);
+    p.mat.color.setRGB(0.46 + 0.3 * ouro, 0.42 + 0.06 * ouro, 0.37 - 0.27 * ouro);
+    p.mat.emissive.setRGB(1, 1 - 0.3 * ouro, 1 - 0.75 * ouro);
+    p.mat.emissiveIntensity = teclas[1].ins!.panels[0].mat.emissiveIntensity + 0.12 * ouro;
+  };
   // os três vãos da frase, num cocho de ferro quase deitado logo atrás das teclas (em pé, ele tapava o pé da torre para quem está no chão)
   const tabua = new THREE.Group();
   tabua.position.set(0, 0.075, 0.03);
@@ -537,7 +549,7 @@ export function buildC5FerroVelho(ctx: Ctx): Room {
   }
   mesa.add(E.malha(FV));
   const vaos = [-1, 0, 1].map((k) => {
-    const m = new THREE.MeshLambertMaterial({ map: glifo('n0'), emissiveMap: glifo('n0'), color: 0xc8c4c0, emissive: 0xb0aca8 });
+    const m = new THREE.MeshLambertMaterial({ map: glifo('n0'), emissiveMap: glifo('n0'), emissive: 0xffffff });
     const q = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.6), m);
     q.position.set(k * 0.773, 0.33, 0.012);
     q.visible = false;
@@ -552,14 +564,14 @@ export function buildC5FerroVelho(ctx: Ctx): Room {
   const lev = alavanca(kit, boxes, rects, SALA.alavanca[0], SALA.alavanca[1], -1);
 
   // ══ EM VOLTA ══ a sucata, o caminho gasto no chão, a talha do teto
-  const volta = arredores(A, S, FV, { X0, X1, Z0, Z1, H }, boxes, rects);
-  kit.group.add(volta.talha);
+  const volta = arredores(S, FV, { X0, X1, Z0, Z1, H }, boxes, rects);
+  kit.group.add(...volta.malhas);
   B.add(new THREE.Mesh(curvas(X0, X1, Z0, Z1, H, boxes, rects, { r: 0.5, alto: 1.4, altoS: 0.4 }), ROCHA));
   const poeira = po(U);
   kit.group.add(poeira.m);
 
   // ══ A LUZ ══ as tochas ficam nas paredes dos lados, adiante da máquina: a luz a pega de lado, e cada calha faz sombra na de trás
-  kit.torch(X0 + 0.02, 4.3, -4.0, 1, 0, 0.4, 0xff9a3c, 27);
+  kit.torch(X0 + 0.02, 4.5, -6.7, 1, 0, 0.4, 0xff9a3c, 27);
   kit.torch(X1 - 0.02, 4.5, -6.9, -1, 0, 1.7, 0xff9a3c, 27);
   kit.torch(X0 + 0.02, 3.3, -13.0, 1, 0, 2.6, 0xff9a3c, 15);
   kit.light(2.8, 4.8, -4.7, 0xe4d2d0, 56);
@@ -600,9 +612,7 @@ export function buildC5FerroVelho(ctx: Ctx): Room {
     m.userData.noPlan = true;
     const n = S.malha(manchas(U), false);
     n.userData.noPlan = n.userData.noShadow = true;
-    const a = A.malha(FV, false);
-    a.userData.noPlan = a.userData.noShadow = true;
-    kit.group.add(m, a, n);
+    kit.group.add(m, n);
   }
   kit.bake();
 
@@ -835,7 +845,7 @@ export function buildC5FerroVelho(ctx: Ctx): Room {
   };
   const estado = () => ({ ordem: ordem.join(''), gasto, puxada, frase: [frase.s, frase.p, frase.r], movendo: !!mov, resolvida: solved });
   if (import.meta.env.DEV)
-    (globalThis as Record<string, unknown>).__c5ferro = () => ({ ...estado(), porta: doorK, portinhola: pesoK / SALA.dentes, julgou, bolas: bolas.map((b) => b.m.position.toArray().map((v) => +v.toFixed(2))), SALA, toca, solta: soltar, tris: (() => { const o: Record<string, number> = {}; kit.group.traverse((q) => { const m = q as THREE.InstancedMesh; if (!m.isMesh) return; const g = m.geometry; const n = ((g.index ? g.index.count : g.attributes.position.count) / 3) * (m.isInstancedMesh ? m.count : 1); const k = (m.isInstancedMesh ? 'inst' : '') + (m.castShadow ? 'S' : '-') + Math.round(n); if (n > 300) o[k] = (o[k] ?? 0) + 1; }); return o; })() });
+    (globalThis as Record<string, unknown>).__c5ferro = () => ({ ...estado(), porta: doorK, portinhola: pesoK / SALA.dentes, julgou, bolas: bolas.map((b) => b.m.position.toArray().map((v) => +v.toFixed(2))), SALA, toca, solta: soltar });
 
   interactables.push({
     pos: V(SALA.alavanca[0], 0.9, SALA.alavanca[1]),
@@ -919,6 +929,7 @@ export function buildC5FerroVelho(ctx: Ctx): Room {
       if (treme && !mov) poeCalhas();
       poeira.anda(dt);
       volta.anda(t);
+      anel(dt);
       emperra += dt;
       manivela.rotation.z = mov ? -Math.PI * 4 * suave(mov.t / ANDA) : emperra < 0.4 ? -0.2 * Math.sin((emperra / 0.4) * Math.PI) : 0;
       if (pesoK !== gasto) {

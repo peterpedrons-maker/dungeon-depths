@@ -10,7 +10,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { aguaQual } from '../agua';
 import { rng } from '../fundo';
 import { BAYER4 } from '../fx';
-import { catenary, chainGeometry } from '../peso';
+import { catenary } from '../peso';
 import type { Box, Rect } from '../types';
 import type { Luz5 } from './c5arte';
 
@@ -42,13 +42,13 @@ const RUIDO = /* glsl */ `
   // a rampa da ferrugem (e da madeira) e a do ferro frio, pela luz que chega: só tons que são da paleta do capítulo
   vec3 fvCor(vec3 c, float quente){
     float l = dot(c, vec3(0.3, 0.55, 0.15));
-    vec3 fe = l * vec3(0.96, 0.87, 1.5);
+    vec3 fe = l * mix(vec3(0.96, 0.87, 1.5), vec3(1.02, 0.96, 1.2), smoothstep(0.16, 0.4, l)); // (claro, ele perde o violeta: aquele e so dela)
     vec3 ru = l * mix(vec3(1.72, 0.7, 0.52), vec3(1.6, 0.85, 0.4), smoothstep(0.05, 0.36, l));
     float teto = l > 0.42 ? (0.42 + (l - 0.42) * 0.3) / l : 1.0;
     return mix(c, mix(fe, ru, quente), 0.88) * teto;
   }`;
 const COR = /* glsl */ `
-  float fvQuente = 0.0; float fvLustro = 0.1;
+  float fvQuente = 0.0;
   {
     float tipo = floor(vM.x + 0.5);
     vec3 P = floor(vO * 48.0 + 0.01) / 48.0 + vM.z * vec3(7.3, 3.1, 5.7);
@@ -77,23 +77,23 @@ const COR = /* glsl */ `
     vec3 escura = vec3(0.115, 0.045, 0.032); vec3 media = vec3(0.27, 0.108, 0.058); vec3 clara = vec3(0.46, 0.225, 0.11);
     // (as calhas, vM.y acima de 1,1: menos cavas e quase nada escorrido, senao a chapa deitada parecia uma fila de tabuas)
     float calha = step(1.1, vM.y);
-    float viva = calha * 0.12;
+    float viva = calha * 0.12 + step(1.4, vM.y) * 0.22; // (e as grades, finas, de um tom so: manchadas, os dentes se perdiam)
     float nr = n + (esc - 0.5) * mix(0.52, 0.14, calha) + viva;
     vec3 rust = nr > 0.6 ? clara : nr > 0.4 ? media : escura;
     rust *= 0.88 + 0.24 * grao;
     vec3 claro = vec3(0.42, 0.39, 0.5) * (0.85 + 0.3 * grao);
     if (tipo < 0.5) {
       // FERRO: frio, com ferrugem onde juntou água e onde ela correu
-      float r = step(0.62 + 0.05 * (1.0 - perto), n * 0.62 + esc * 0.38);
+      float r = step(0.62 + 0.05 * (1.0 - perto), n * 0.62 + esc * 0.38) * step(0.66, vM.y); // (o tom baixo e ferro limpo: atras de uma palavra, uma mancha clara se lia como traco)
       c = mix(ferro, rust * 0.8, r); fvQuente = r;
-      if (quina > 0.5 && n < 0.66) { c = claro * 0.62; fvQuente = 0.0; fvLustro = 0.7; }
+      if (quina > 0.5 && n < 0.66) { c = claro * 0.62; fvQuente = 0.0; }
     } else if (tipo < 1.5) {
       // CHAPA ENFERRUJADA: três tons, com cavas escuras e a borda viva onde se pegou nela
       c = rust; fvQuente = 1.0;
       if (n + viva < 0.27) c = escura * 0.6;
       if (quina > 0.5) c = mix(clara, claro, 0.35) * 1.25;
     } else if (tipo < 2.5) {
-      c = claro; fvLustro = 1.0; fvQuente = step(0.74, n);
+      c = claro; fvQuente = step(0.74, n);
       c = mix(c, media, fvQuente);
     } else if (tipo < 3.5) {
       // MADEIRA: o veio corre no comprimento da peça
@@ -102,9 +102,9 @@ const COR = /* glsl */ `
       c = mix(vec3(0.05, 0.03, 0.03), vec3(0.2, 0.115, 0.085), smoothstep(0.25, 0.75, veio)) * (0.8 + 0.4 * n);
       c = mix(c, vec3(0.03, 0.02, 0.025), step(0.62, esc) * 0.55);
       if (quina > 0.5) c = vec3(0.3, 0.2, 0.15);
-      fvQuente = 0.7; fvLustro = 0.0;
-    } else if (tipo < 4.5) { c = vec3(0.012, 0.01, 0.017); fvLustro = 0.0; }
-    else { c = vec3(0.21, 0.13, 0.17) * (0.75 + 0.5 * step(0.5, fract((vQ.x + vQ.y) * 12.0))) * (0.7 + 0.6 * n); fvQuente = 0.45; fvLustro = 0.0; }
+      fvQuente = 0.7;
+    } else if (tipo < 4.5) { c = vec3(0.012, 0.01, 0.017); }
+    else { c = mix(vec3(0.13, 0.085, 0.12), vec3(0.24, 0.19, 0.22), step(0.72, fract(vQ.x * 7.0))) * (0.75 + 0.5 * n); if (quina > 0.5) c *= 0.55; fvQuente = 0.4; }
     diffuseColor.rgb = c * vM.y;
   }`;
 let tudo: THREE.Material | null = null;
@@ -112,21 +112,20 @@ let tudoU: Luz5 | null = null;
 export function ferroVelho(U: Luz5) {
   if (tudo && tudoU === U) return tudo;
   const { q, coarse } = aguaQual();
-  const baixa = q === 'baixa';
-  const leve = baixa || coarse ? '#define LEVE\n' : '';
-  const m = baixa ? new THREE.MeshLambertMaterial() : new THREE.MeshPhongMaterial({ shininess: 26, specular: 0x6a6678 });
+  const leve = q === 'baixa' || coarse ? '#define LEVE\n' : '';
+  // (sem brilho de conta: com ele, `MeshPhong`, a máquina custava quatro vezes mais por quadro. O lustro das quinas é cor)
+  const m = new THREE.MeshLambertMaterial();
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, { uFrio: U.uFrio, uDimA: U.uDimA });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', VERT).replace('#include <project_vertex>', VERT2);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `${leve}#include <common>\n${RUIDO}`)
       .replace('#include <map_fragment>', COR)
-      .replace('#include <specularmap_fragment>', 'float specularStrength = fvLustro;')
       // (o frio que vem de lugar nenhum, o mesmo da rocha: mais no que olha para cima, quase nada no que olha para baixo)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * uFrio * (0.17 + 0.17 * normalize(vN5).y) * uDimA;')
       .replace('#include <opaque_fragment>', 'outgoingLight = fvCor(outgoingLight, fvQuente);\n#include <opaque_fragment>');
   };
-  m.customProgramCacheKey = () => `sucata5|${baixa ? 0 : 1}|${leve ? 1 : 0}`;
+  m.customProgramCacheKey = () => `sucata5|${leve ? 1 : 0}`;
   tudo = m;
   tudoU = U;
   return m;
@@ -157,7 +156,7 @@ export function manchas(U: Luz5) {
             a = (1.0 - length(k)) * 1.5 + (n - 0.62) * 1.3; c = n > 0.55 ? vec3(0.17, 0.07, 0.042) : vec3(0.085, 0.036, 0.028); quente5 = 1.0;
           } else if (vM.x < 2.5) {
             a = (1.0 - abs(k.y)) * (1.0 - pow(abs(k.x), 6.0)) * 0.95 + (n - 0.75) * 0.9; c = vec3(0.082, 0.075, 0.108); quente5 = 0.0;
-          } else { a = (1.0 - max(abs(k.x), abs(k.y))) * 2.2; a = min(a, 0.86) + (n - 0.5) * 0.15; c = vec3(0.016, 0.013, 0.022); quente5 = 0.0; }
+          } else { a = (1.0 - pow(pow(abs(k.x), 3.5) + pow(abs(k.y), 3.5), 0.2857)) * 2.2; a = min(a, 0.86) + (n - 0.5) * 0.15; c = vec3(0.016, 0.013, 0.022); quente5 = 0.0; }
           if (a * vM.y <= bayer4(t) * 0.92 + 0.06) discard;
           diffuseColor.rgb = c;
         }`,
@@ -340,6 +339,24 @@ export class Corrente {
     this.m.instanceMatrix.needsUpdate = true;
   }
 }
+// uma corrente parada, por estes pontos (o elo leve das que correm: muitas passam pela vista ao mesmo tempo)
+function elos(pts: THREE.Vector3[], elo: number, fio: number) {
+  const gs: THREE.BufferGeometry[] = [];
+  let k = 0;
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const d = pts[i + 1].clone().sub(pts[i]);
+    const n = Math.max(1, Math.round(d.length() / (elo * 0.8)));
+    const q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.clone().normalize());
+    for (let j = 0; j < n; j++, k++) {
+      const g = new THREE.TorusGeometry(elo * 0.32, fio * 1.1, 3, 5).rotateZ(Math.PI / 2).scale(0.9, 1.6, 1);
+      if (k % 2) g.rotateY(Math.PI / 2);
+      gs.push(g.applyQuaternion(q).translate(...pts[i].clone().addScaledVector(d, (j + 0.5) / n).toArray()));
+    }
+  }
+  const g = mergeGeometries(gs)!;
+  gs.forEach((x) => x.dispose());
+  return g;
+}
 // o caminho da volta em duas rodas (no plano yz): sobe pela frente (z0 - r), passa por cima, desce por trás
 export function voltaEntreRodas(x: number, z0: number, y0: number, y1: number, r: number) {
   const H = y1 - y0;
@@ -506,9 +523,11 @@ export function po(U: Luz5) {
 }
 
 // ══ EM VOLTA DA MÁQUINA ══ o que veio parar aqui: as calhas gastas da Casa, as engrenagens, as correntes. Tudo partido ou guardado, nada no caminho, e nada mais
-// claro que a máquina. Devolve o que balança (a talha, no trilho do teto)
-export function arredores(M: Monte, S: Monte, FV: THREE.Material, C: { X0: number; X1: number; Z0: number; Z1: number; H: number }, boxes: Box[], rects: Rect[]) {
+// claro que a máquina. Devolve as malhas e o balanço da talha
+export function arredores(S: Monte, FV: THREE.Material, C: { X0: number; X1: number; Z0: number; Z1: number; H: number }, boxes: Box[], rects: Rect[]) {
   const { X0, X1, Z0, H } = C;
+  const [oeste, norte, resto] = [new Monte(131), new Monte(132), new Monte(133)]; // (três malhas, por lugar: quem olha para a máquina não desenha o norte)
+  let M = oeste;
   const r = rng(5531);
   const segura = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, rect = true) => {
     boxes.push({ min: V(x0, y0, z0), max: V(x1, y1, z1) });
@@ -529,11 +548,12 @@ export function arredores(M: Monte, S: Monte, FV: THREE.Material, C: { X0: numbe
   // a roda grande, partida, encostada: já moveu alguma coisa muito maior que isto
   {
     const G = new Monte(141);
-    roda(G, 1.4, 0.15, 18, 0, 0, 0, FERRO, 0.95, 0.28);
+    roda(G, 1.4, 0.15, 18, 0, 0, 0, FERRUGEM, 0.8, 0.28);
     M.poe(G, (g) => g.rotateX(0.9).rotateZ(0.2).translate(X0 + 0.52, 1.3, -10.4));
     segura(X0, 0, -11.6, X0 + 0.85, 1.5, -9.2);
     for (const [z, k] of [[-9.3, 0.4], [-11.5, 0.5]]) M.poe(caco(r, k, 143 + k * 10), (g) => g.rotateY(z).translate(X0 + 0.55, 0.12, z));
   }
+  M = norte;
   // o monte do canto: calhas velhas em pé, tortas, e cacos até meia altura
   {
     const [cx, cz] = [X0 + 1.25, Z0 + 1.3];
@@ -552,7 +572,7 @@ export function arredores(M: Monte, S: Monte, FV: THREE.Material, C: { X0: numbe
     mancha(S, 3, 4.6, 4.6, cx, 0.011, cz, 'C', 0.95);
     mancha(S, 1, 3.4, 2.4, cx + 1.5, 0.013, cz + 1.2, 'C', 1, 0.6);
   }
-  // o cavalete da parede do norte: calhas inteiras, guardadas deitadas; a de cima caiu de um lado
+  // o cavalete da parede do norte: calhas inteiras, guardadas deitadas, e uma que ficou encostada nele, com o pé no chão
   {
     const [xa, xb] = [-3.4, 0.9];
     for (const x of [xa, xb]) {
@@ -563,15 +583,17 @@ export function arredores(M: Monte, S: Monte, FV: THREE.Material, C: { X0: numbe
       }
       mancha(S, 0, 0.5, 1.2, x, 0.6, Z0 + 0.012, 'N');
     }
-    for (const [x, y, L, tipo, a] of [[-1.3, 1.36, 5.6, 0, 0], [-0.9, 2.18, 5.1, 1, 0], [-0.62, 2.2, 5.0, 0, 0.27]] as const) {
+    for (const [x, y, L, tipo, a, z] of [[-1.3, 1.36, 5.6, 0, 0, 0.33], [-0.9, 2.18, 5.1, 1, 0, 0.33], [-0.55, 1.62, 4.7, 0, 0.7, 0.95]] as const) {
       const K = new Monte(210 + y * 10);
-      corpoDaCalha(K, L, tipo, 0.2, 0.66, 77 + Math.round(y * 10));
-      M.poe(K, (g) => g.rotateZ(a).translate(x, a ? y + 0.32 : y, Z0 + 0.33));
+      corpoDaCalha(K, L, tipo, 0.2, 0.7, 77 + Math.round(y * 10));
+      M.poe(K, (g) => g.rotateZ(a).translate(x, y, Z0 + z));
     }
     segura(-4.2, 1.1, Z0, 2.0, 3.1, Z0 + 0.66, false);
-    rects.push([-4.2, Z0, 2.0, Z0 + 0.66]);
-    for (const [x, k] of [[-2.2, 0.62], [-1.5, 0.5], [0.2, 0.6]]) M.poe(caco(r, k, 230 + k * 9), (g) => g.rotateY(x * 2).translate(x, 0.1, Z0 + 0.42));
+    segura(-2.6, 0, Z0 + 0.66, 1.4, 1.2, Z0 + 1.24, false);
+    rects.push([-4.2, Z0, 2.0, Z0 + 1.24]);
+    for (const [x, k] of [[-3.6, 0.55], [0.7, 0.5], [1.5, 0.6]]) M.poe(caco(r, k, 230 + k * 9), (g) => g.rotateY(x * 2).translate(x, 0.1, Z0 + 0.42));
   }
+  M = resto;
   // os lingotes que sobraram do contrapeso, empilhados no leste
   {
     const z0 = -8.25;
@@ -581,7 +603,8 @@ export function arredores(M: Monte, S: Monte, FV: THREE.Material, C: { X0: numbe
     mancha(S, 1, 1.0, 1.3, X1 - 1.2, 0.013, z0 + 0.5, 'C', 0.9);
   }
   // a corrente a secar em três ganchos, no oeste
-  for (const [za, zb, b] of [[-5.9, -7.6, 0.9], [-7.6, -8.7, 0.6]]) M.geo(chainGeometry(catenary(V(X0 + 0.1, 3.5, za), V(X0 + 0.1, 3.5, zb), b, 9), 0.17, 0.022), FERRO, 1.3);
+  M = oeste;
+  for (const [za, zb, b] of [[-5.9, -7.6, 0.9], [-7.6, -8.7, 0.6]]) M.geo(elos(catenary(V(X0 + 0.1, 3.5, za), V(X0 + 0.1, 3.5, zb), b, 9), 0.17, 0.022), FERRO, 1.3);
   for (const z of [-5.9, -7.6, -8.7]) {
     M.caixa(0.16, 0.05, 0.05, X0 + 0.08, 3.54, z, FERRO, 1.3);
     mancha(S, 0, 0.36, 1.5, X0 + 0.012, 2.75, z, 'O');
@@ -590,11 +613,12 @@ export function arredores(M: Monte, S: Monte, FV: THREE.Material, C: { X0: numbe
   {
     const [x, z] = [-3.1, -8.7];
     M.bisel(0.62, 0.2, 0.46, 0.03, x, 0.1, z, FERRO, 0.8, POLIDO, 0.6).bisel(0.56, 0.2, 0.42, 0.03, x + 0.02, 0.3, z, FERRO, 0.9, POLIDO, 0.7, (g) => g.rotateY(0.1));
-    for (const [k, h] of [0.05, 0.045, 0.04].entries()) M.caixa(0.5 - 0.03 * k, h, 0.36 - 0.02 * k, x + 0.01, 0.425 + 0.044 * k, z + 0.01 * k, PANO, 1.1 - 0.06 * k, (g) => g.rotateY(0.1 + 0.05 * k));
+    for (const [k, [w, h, d]] of [[0.7, 0.05, 0.5], [0.66, 0.05, 0.46], [0.6, 0.045, 0.4]].entries()) M.bisel(w, h, d, 0.018, x + 0.02 * k, 0.427 + 0.05 * k, z + 0.012 * k, PANO, 1.15 - 0.1 * k, PANO, 0.8, (g) => g.rotateY(0.08 + 0.06 * k));
+    M.caixa(0.62, 0.24, 0.028, x + 0.0, 0.325, z + 0.262, PANO, 1.05, (g) => g.rotateX(-0.06).rotateY(0.08)); // (a ponta que caiu para a frente)
     segura(x - 0.33, 0, z - 0.27, x + 0.33, 0.55, z + 0.27);
     M.geo(new THREE.LatheGeometry([[0.05, 0], [0.1, 0.01], [0.13, 0.06], [0.115, 0.06], [0.07, 0.02], [0, 0.02]].map(([a, b]) => new THREE.Vector2(a, b)), 9).translate(x - 0.56, 0, z + 0.2), FERRUGEM, 1.1);
     M.geo(new THREE.CylinderGeometry(0.03, 0.045, 0.05, 6).translate(x - 0.56, 0.04, z + 0.2), PANO, 2.2);
-    mancha(S, 3, 1.3, 1.1, x, 0.012, z, 'C', 0.9);
+    mancha(S, 3, 1.2, 1.0, x, 0.012, z, 'C', 0.75);
     mancha(S, 2, 0.9, 0.7, x, 0.013, z + 0.62, 'C', 1.1);
   }
   // O CAMINHO que os pés gastaram: do pé da escada à bancada, dela à alavanca e à porta
@@ -606,6 +630,7 @@ export function arredores(M: Monte, S: Monte, FV: THREE.Material, C: { X0: numbe
   passa([4.6, -8.6], [1.9, -6.1], 1.3);
   passa([3.6, -5.75], [6.2, -5.4], 1.0);
   passa([5.9, -5.5], [7.7, -4.1], 1.1);
+  M = resto;
   // A TALHA: o trilho que atravessa o teto, o carrinho parado nele, e o que ficou pendurado
   const [tz, ty, tx] = [Z0 + 5.4, H - 0.85, -4.7];
   M.caixa(X1 - X0, 0.05, 0.2, 0, ty - 0.12, tz, FERRO, 1.1).caixa(X1 - X0, 0.22, 0.05, 0, ty, tz, FERRO, 0.9).caixa(X1 - X0, 0.05, 0.2, 0, ty + 0.12, tz, FERRO, 1);
@@ -617,9 +642,9 @@ export function arredores(M: Monte, S: Monte, FV: THREE.Material, C: { X0: numbe
   M.caixa(0.05, 0.05, 0.3, tx, ty - 0.25, tz, FERRO, 1.3);
   const T = new Monte(250);
   const desce = 2.9;
-  T.geo(chainGeometry([V(0, -0.02, 0), V(0, -desce, 0)], 0.17, 0.022), FERRO, 1.25);
+  T.geo(elos([V(0, -0.02, 0), V(0, -desce, 0)], 0.17, 0.022), FERRO, 1.25);
   T.geo(new THREE.TorusGeometry(0.09, 0.025, 5, 9).translate(0, -desce - 0.07, 0), POLIDO, 0.7);
-  for (const s of [-1, 1]) T.geo(chainGeometry([V(s * 0.05, -desce - 0.14, 0), V(s * 0.78, -desce - 0.68, 0)], 0.13, 0.017), FERRO, 1.2);
+  for (const s of [-1, 1]) T.geo(elos([V(s * 0.05, -desce - 0.14, 0), V(s * 0.78, -desce - 0.68, 0)], 0.13, 0.017), FERRO, 1.2);
   {
     const K = new Monte(251);
     corpoDaCalha(K, 2.1, 0, 0.2, 0.75, 911);
@@ -633,8 +658,13 @@ export function arredores(M: Monte, S: Monte, FV: THREE.Material, C: { X0: numbe
   talha.position.set(tx, ty - 0.27, tz);
   talha.rotation.y = 0.35;
   boxes.push({ min: V(tx - 1, ty - 4.35, tz - 0.6), max: V(tx + 1, ty - 4.0, tz + 0.6) });
+  const malhas = [oeste, norte, resto].map((q) => {
+    const m = q.malha(FV, false);
+    m.userData.noPlan = m.userData.noShadow = true;
+    return m;
+  });
   return {
-    talha,
+    malhas: [...malhas, talha],
     // (o ar que sobe do abismo mal a mexe)
     anda(t: number) {
       talha.rotation.x = 0.018 * Math.sin(t * 0.93) + 0.006 * Math.sin(t * 2.1);

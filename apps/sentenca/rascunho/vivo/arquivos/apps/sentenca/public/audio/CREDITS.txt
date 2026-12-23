@@ -341,6 +341,11 @@ EFEITOS SONOROS (todos CC0 / domínio público, via OpenGameArt.org)
     (RPG Sounds, da Kenney, e madeira do rubberduck). baldes_agua.mp3: a madeira e a pedra do rubberduck e as gotas de ceoxblackj (Water
     drops). baldes_praca.mp3: a gente (StarNinjas). baldes_sobem.mp3: os passos de Fantozzi. baldes_riso.mp3: a criança (Group giggling, de
     Nocturnal_Vanguard / AuraVoice, mais agudo). A música: os instrumentos do FluidR3_GM.
+  - 26ª leva (23/12), «Ferro-Velho» e «Água Parada» (capítulo 5, salas 5 e 6; docs/cap5/som.md): nada novo para baixar, só gravações dos
+    pacotes CC0 acima (100 CC0 SFX, 100 CC0 SFX #2, 100 CC0 metal and wood SFX e o pacote de coisas quebrando e caindo, de rubberduck; o
+    guincho de corrente de bart; Mechanical Sounds, de bmaczero; 27 Metal Audio Samples, de blacklodgegames; a bola de qubodup; RPG
+    Sounds, da Kenney).
+    c5_ferro.mp3 (a tecla, a manivela, a calha), c5_bola.mp3 (a bola batendo), c5_rola.mp3 (a bola rolando), c5_folha.mp3 (a folha no ar).
 
 Os arquivos foram recortados, filtrados, sobrepostos, emendados em laço,
 normalizados e convertidos para MP3 mono pelo script tools/build_audio.py
