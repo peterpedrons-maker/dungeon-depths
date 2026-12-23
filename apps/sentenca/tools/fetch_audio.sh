@@ -69,6 +69,9 @@
 # 21ª leva (a 2ª história do Contador, docs/cap4/som.md): nada novo para baixar; sai da 1ª, 2ª e 20ª levas (a gente, os risos, os pássaros, a louça e as
 # pedras do rubberduck, a bola de boliche de qubodup):
 #   python3 -I tools/build_audio.py <pasta> public/audio conto_festa conto_passaros conto_casa
+# 22ª leva (o capítulo 5, o Deslizar, docs/cap5/som.md): nada novo para baixar; sai da 1ª, 2ª, 5ª e 8ª levas (rubberduck, qubodup, bart, bmaczero,
+# themightyglider, ceoxblackj):
+#   python3 -I tools/build_audio.py <pasta> public/audio c5_desliza c5_dado c5_chega c5_apaga c5_alavanca c5_pedra
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 D=${1:-$(mktemp -d)}; mkdir -p "$D"; cd "$D"

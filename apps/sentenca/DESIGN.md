@@ -13836,7 +13836,7 @@ acontece, um pulso corre o rastro e a outra acontece também.
 - **Dois pulsos que chegam à mesma peça no mesmo instante são um só.** Visto no teste: um rastro que volta sobre si (A, B, A, B) dobrava os pulsos a cada volta (30 baques em 10 s em vez de 4).
 - **O Eco segura o rastro inteiro** (recolher com o DE NOVO na mão): no máximo dois rastros, o do dado e o do eco. A recusa e o recomeçar apagam os dois.
 - **O portão do cais** (`c4osqueficaram.ts`): com `?cap5=1` e o ENTÃO no dado, sobe quando o jogador chega às três lajes por cima da água; sem a chave, fica como estava e a tela «continua» vale.
-- **Testado** no navegador, com o teclado (`tools/verify_entao_jogo.mjs`, a sala `?vitrine=entao`): vinte conferências, em PC. Não testado: toque, controle e celular de verdade. Os sons são provisórios.
+- **Testado** no navegador, com o teclado (`tools/verify_entao_jogo.mjs`, a sala `?vitrine=entao`): vinte conferências, em PC. Não testado: toque, controle e celular de verdade. Os sons: `docs/cap5/som.md`.
 - **`npm run verificar` corre três conferências ao mesmo tempo** (`--fila` volta a uma por vez): são as mesmas, e nenhuma depende da outra.
 
 ## 282. A sala de teste do ABISMO (capítulo 5, 23/12; `?vitrine=abismo`, fora do jogo)

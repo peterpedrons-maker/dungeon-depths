@@ -5,17 +5,21 @@
 // A SOLUÇÃO: do pé da alavanca, empurrar o dado: L, N, B3, m2, m6, m5, m3, B5, m1, B1; puxar a alavanca; «Tentar abrir» o portão.
 // O JULGAMENTO: a história que a luz contou (os braseiros que acenderam desde a alavanca) tem de ser 3, 5, 1, nesta ordem e só eles. Senão, a recusa.
 // O FOGO NÃO SERVE AQUI: os braseiros não têm encaixe para o dado, e a grade recebe a mira de quem o posiciona: só a luz da alavanca os acende.
-// GRAYBOX: a arte fina é do `cenografo`; o subtítulo é o do `narrador` (docs/cap5/textos.md).
+// A ARTE (c5arte.ts, DESIGN.md §283): o vestíbulo molhado. A água da cidade entra junto, por um sulco; perto da entrada a pedra ainda tem blocos, e do outro
+// lado da grade já é rocha gasta. O subtítulo é o do `narrador` (docs/cap5/textos.md).
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
-import { floorPlane, ST } from '../arch';
+import { ST } from '../arch';
+import { gotejo, superficie } from '../agua';
 import { Batch } from '../peso';
 import { makeBrazier, type Brazier } from '../brazier';
 import { planPlace } from '../plan';
 import { argolaNaPorta } from '../argola';
 import { c4Mats, solido } from './c4kit';
-import { stairs, stairsX } from './shell';
-import { alavanca, chaoPolido, historia, olhaPara, polidoDe } from './c5kit';
+import { stairs } from './shell';
+import { Vida, TOM } from './c4vida';
+import { AGUA5, andaLuz5, calhaDosEcos, chao5, comeca5, curvas, luz5, pisoCom, rocha5, TEMA5 } from './c5arte';
+import { alavanca, historia, olhaPara, polidoDe } from './c5kit';
 import type { Box, Ctx, Parada, Rect, Room } from '../types';
 import { T } from '../../i18n';
 
@@ -72,7 +76,14 @@ const PARADAS = SALA.paradas as PS[];
 
 export function buildC5PedraMolhada(ctx: Ctx): Room {
   const M = c4Mats();
-  const kit = new Kit('umida');
+  comeca5();
+  const kit = new Kit(TEMA5);
+  const U = luz5({ agua: SALA.sulco });
+  const ROCHA = rocha5(U, { lavra: [-13.5, -7] }); // (em blocos perto da cidade; gasta e lisa do outro lado da grade)
+  const PRANCHA = [0x8a7058, 0x74604e].map((color) => new THREE.MeshLambertMaterial({ color, emissive: 0x14110f }));
+  const LISA = rocha5(U, { claro: 1.5, brilho: 1.5, sulcos: 0 });
+  const ESCURA = rocha5(U, { claro: 0.62, brilho: 0.6, sulcos: 0 }); // (o fundo da frase: a cal se lê nela mesmo com a tocha ao lado)
+  const FERRO = new THREE.MeshLambertMaterial({ color: 0x4c4856, emissive: 0x07060a });
   const B = new Batch();
   const boxes: Box[] = [];
   const rects: Rect[] = [];
@@ -81,25 +92,23 @@ export function buildC5PedraMolhada(ctx: Ctx): Room {
   // ══ O CHÃO (com a boca da escada do atalho), O TETO E AS PAREDES ══
   const [px0, pz0, px1] = SALA.poco.rect;
   const PY = SALA.poco.y;
-  kit.add(floorPlane(X0, X1, Z0, pz0, 0, M.rockFloor, ST));
-  kit.add(floorPlane(X0, px0, pz0, Z1, 0, M.rockFloor, ST));
-  kit.add(floorPlane(px1, X1, pz0, Z1, 0, M.rockFloor, ST));
+  kit.add(pisoCom(SALA.caixa, [...SALA.sulco, SALA.poco.rect], chao5(U, SALA.caixa, { paradas: PARADAS, faixas: SALA.faixas, larg: SALA.larg, lajeado: [-15, -7.5], molhado: SALA.sulco, seed: 5101 })));
   {
-    const c = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0 + 1.2, Z1 - Z0 + 1.2), M.rock);
+    const c = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0 + 1.2, Z1 - Z0 + 1.2), ROCHA);
     c.rotation.x = Math.PI / 2;
     c.position.set((X0 + X1) / 2, H, (Z0 + Z1) / 2);
     kit.add(c);
   }
-  solido(B, M.rock, boxes, rects, X0 - 0.6, 0, Z0 - 0.6, X0, H, Z1 + 0.6); // o oeste
-  solido(B, M.rock, boxes, rects, X0, PY, Z1, X1, H, Z1 + 0.6); // o sul
-  solido(B, M.rock, boxes, [], X0, 0, Z0 - 0.45, X1, PAT.y, Z0); // o pé da parede da entrada
+  solido(B, ROCHA, boxes, rects, X0 - 0.6, 0, Z0 - 0.6, X0, H, Z1 + 0.6); // o oeste
+  solido(B, ROCHA, boxes, rects, X0, PY, Z1, X1, H, Z1 + 0.6); // o sul
+  solido(B, ROCHA, boxes, [], X0, 0, Z0 - 0.45, X1, PAT.y, Z0); // o pé da parede da entrada
   rects.push([X0, Z0 - 0.45, PAT.x0, Z0, PAT.y], [PAT.x1, Z0 - 0.45, X1, Z0, PAT.y]);
-  const entrance = buildEntrance(kit, { x0: X0, x1: X1, z: Z0, y0: PAT.y, h: H - PAT.y, wallMat: M.rock, uvScale: ST, thick: 0.45, frame: entryFrame('B', SALA.mundo.entrada.x, X0, X1, Z0, Z1) });
+  const entrance = buildEntrance(kit, { x0: X0, x1: X1, z: Z0, y0: PAT.y, h: H - PAT.y, wallMat: ROCHA, uvScale: ST, thick: 0.45, frame: entryFrame('B', SALA.mundo.entrada.x, X0, X1, Z0, Z1) });
   const comS2 = !!planPlace('Escorregão'); // i18n-ok (chave da planta: sem a s2, o corredor da porta acaba numa luz)
-  const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 1, connected: comS2, wallMat: M.rock, uvScale: ST, thick: 0.45, frame: doorFrame('R', SALA.mundo.saida.z, X0, X1, Z0, Z1) });
+  const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 1, connected: comS2, wallMat: ROCHA, uvScale: ST, thick: 0.45, frame: doorFrame('R', SALA.mundo.saida.z, X0, X1, Z0, Z1) });
 
   // ══ O PATAMAR e os degraus (para o sul) ══
-  solido(B, M.dressed, boxes, rects, PAT.x0, 0, PAT.z0, PAT.x1, PAT.y, PAT.z1);
+  solido(B, kit.slab, boxes, rects, PAT.x0, 0, PAT.z0, PAT.x1, PAT.y, PAT.z1);
   boxes.push(...stairs(kit, { x0: PAT.x0, x1: PAT.x1, zLow: DEG.zLow, zHigh: PAT.z1, yHigh: PAT.y, n: DEG.n }));
   const dp = (DEG.zLow - PAT.z1) / DEG.n;
   for (let k = 0; k < DEG.n; k++) {
@@ -108,42 +117,118 @@ export function buildC5PedraMolhada(ctx: Ctx): Room {
     rects.push([PAT.x0, zb - dp, PAT.x0 + 0.08, zb, top], [PAT.x1 - 0.08, zb - dp, PAT.x1, zb, top]);
   }
 
-  // ══ A ESCADA DO ATALHO (da beira, s4): os degraus embaixo de uma tampa de ferro, com um parapeito em volta, até a s4 existir ══
+  // ══ A ESCADA DO ATALHO (da beira, s4): por ora, debaixo de uma TAMPA. Quando a s4 existir, a escada (SALA.poco.degraus) entra no lugar dela ══
   {
-    const d = SALA.poco.degraus;
-    boxes.push(...stairsX(kit, { z0: pz0, z1: Z1, xLow: d.xLow, xHigh: d.xHigh, yLow: PY, yHigh: 0, n: d.n }));
-    kit.add(floorPlane(d.xLow, px1, pz0, Z1, PY, M.rockFloor, ST));
-    solido(B, M.rock, boxes, [], px0, PY, pz0 - 0.12, px1, -0.002, pz0); // os lados do poço
-    solido(B, M.rock, boxes, [], px1, PY, pz0, px1 + 0.12, -0.002, Z1);
-    for (let x = px0 + 0.1; x < px1; x += 0.24) B.stone(0.05, 0.05, Z1 - pz0, M.iron, x, -0.03, (pz0 + Z1) / 2);
-    boxes.push({ min: V(px0, -0.06, pz0), max: V(px1, 0, Z1) });
-    solido(B, M.dressed, boxes, [], px0, 0, pz0, px1, 0.85, pz0 + 0.14);
-    solido(B, M.dressed, boxes, [], px0, 0, pz0 + 0.14, px0 + 0.14, 0.85, Z1);
-    solido(B, M.dressed, boxes, [], px1 - 0.14, 0, pz0 + 0.14, px1, 0.85, Z1);
+    // a gola de pedra gasta, as quatro folhas de prancha com as cintas de ferro, e a tranca atravessada por cima, presa em seis grampos
+    const [T0, T1] = [0.3, 0.38];
+    solido(B, LISA, boxes, [], px0, 0, pz0, px1, T0, pz0 + 0.2);
+    solido(B, LISA, boxes, [], px0, 0, pz0 + 0.2, px0 + 0.2, T0, Z1);
+    solido(B, LISA, boxes, [], px1 - 0.2, 0, pz0 + 0.2, px1, T0, Z1);
+    boxes.push({ min: V(px0, PY, pz0), max: V(px1, T1, Z1) });
     rects.push([px0, pz0, px1, Z1]);
-  }
-  // ══ O SULCO D'ÁGUA (no oeste e no sul): por ora só o desenho, raso ══
-  {
-    const agua = new THREE.MeshPhongMaterial({ color: 0x24384a, shininess: 120, specular: 0x8fb4cc });
-    for (const [x0, z0, x1, z1] of SALA.sulco) {
-      const m = floorPlane(x0, x1, z0, z1, 0.005, agua, ST);
-      m.userData.noCollide = true;
-      kit.group.add(m);
+    const [fx0, fx1, fz0, fz1] = [px0 + 0.12, px1 - 0.12, pz0 + 0.12, Z1];
+    const L = (fx1 - fx0) / 4;
+    for (let f = 0; f < 4; f++) {
+      const a = fx0 + f * L + 0.02;
+      const n = 6;
+      const w = (L - 0.04) / n;
+      for (let k = 0; k < n; k++) B.stone(w - 0.018, 0.07, fz1 - fz0 - 0.01 * ((k * 7 + f) % 3), PRANCHA[(k + f) % 2], a + (k + 0.5) * w, T1 - 0.035 - 0.006 * ((k * 5 + f * 3) % 3), (fz0 + fz1) / 2);
+      for (const z of [fz0 + 0.24, fz1 - 0.3]) {
+        B.stone(L - 0.1, 0.025, 0.09, FERRO, a + L / 2 - 0.02, T1 + 0.008, z);
+        for (let k = 0; k < 4; k++) B.stone(0.05, 0.03, 0.05, FERRO, a + 0.12 + (k * (L - 0.28)) / 3, T1 + 0.025, z);
+      }
+    }
+    const zt = (fz0 + fz1) / 2;
+    B.stone(fx1 - fx0 + 0.3, 0.1, 0.1, FERRO, (fx0 + fx1) / 2, T1 + 0.09, zt);
+    for (let k = 0; k < 6; k++) {
+      const x = fx0 + 0.25 + (k * (fx1 - fx0 - 0.5)) / 5;
+      for (const d of [-0.085, 0.085]) B.stone(0.06, 0.18, 0.04, FERRO, x, T1 + 0.09, zt + d);
+      B.stone(0.06, 0.04, 0.21, FERRO, x, T1 + 0.18, zt);
     }
   }
+  // ══ O SULCO D'ÁGUA: entra pela parede da cidade, corre rente às paredes e some por um ralo, para baixo ══
+  const AG = -0.07; // o nível da água
+  const FUNDO = -0.12; // onde se pisa nela (o fundo que se vê é mais baixo)
+  const [S1, S2] = SALA.sulco;
+  const aguas = [
+    { r: [S1[0], S1[1], S1[2], S2[1]], flow: [0, 0.55] as [number, number] },
+    { r: [S2[0], S2[1], S2[2], S2[3]], flow: [0.55, 0] as [number, number] },
+  ].map(({ r: [x0, z0, x1, z1], flow }) => {
+    const emX = flow[0] > 0;
+    const geo = new THREE.PlaneGeometry(x1 - x0, z1 - z0, emX ? 12 : 1, emX ? 1 : 24).rotateX(-Math.PI / 2).translate((x0 + x1) / 2, AG, (z0 + z1) / 2);
+    const P = geo.attributes.position;
+    const uv = geo.attributes.uv as THREE.BufferAttribute;
+    for (let i = 0; i < P.count; i++) emX ? uv.setXY(i, P.getZ(i) - z0, P.getX(i) - x0) : uv.setXY(i, P.getX(i) - x0, P.getZ(i) - z0);
+    return superficie(kit, { geo, flow, turb: 0.42, scale: 1.1, foam: 0.12, edgeFoam: 0.35, width: 0.5, espelha: 0.35, turva: 2, ...AGUA5 });
+  });
+  {
+    const leito = rocha5(U, { claro: 0.7, sulcos: 0 });
+    const chapa = (w: number, h: number, x: number, y: number, z: number, rx: number, ry: number) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h).rotateX(rx).rotateY(ry), leito);
+      m.position.set(x, y, z);
+      m.userData.noCollide = true;
+      B.add(m);
+    };
+    const F = -0.34;
+    for (const [x0, z0, x1, z1] of SALA.sulco) chapa(x1 - x0, z1 - z0, (x0 + x1) / 2, F, (z0 + z1) / 2, -Math.PI / 2, 0);
+    chapa(S1[3] - S1[1], -F, S1[0], F / 2, (S1[1] + S1[3]) / 2, 0, Math.PI / 2); // o oeste
+    chapa(S2[1] - S1[1], -F, S1[2], F / 2, (S1[1] + S2[1]) / 2, 0, -Math.PI / 2); // o leste
+    chapa(S2[2] - S1[2], -F, (S1[2] + S2[2]) / 2, F / 2, S2[1], 0, 0);
+    chapa(S2[2] - S2[0], -F, (S2[0] + S2[2]) / 2, F / 2, S2[3], 0, Math.PI);
+    chapa(S2[3] - S2[1], -F, S2[2], F / 2, (S2[1] + S2[3]) / 2, 0, -Math.PI / 2);
+    // a boca por onde ela entra (a mesma água do cais) e o ralo por onde some
+    const xb = (S1[0] + S1[2]) / 2;
+    const zr = (S2[1] + S2[3]) / 2;
+    B.stone(0.46, 0.62, 0.04, M.dark as unknown as THREE.Material, xb, 0.0, Z0 + 0.03);
+    for (const d of [-0.31, 0.31]) B.stone(0.16, 0.62, 0.2, LISA, xb + d, 0.2, Z0 + 0.1);
+    B.stone(0.86, 0.2, 0.24, LISA, xb, 0.42, Z0 + 0.12);
+    for (const d of [-0.12, 0, 0.12]) B.stone(0.03, 0.62, 0.03, FERRO, xb + d, 0, Z0 + 0.08);
+    B.stone(0.66, 0.02, 0.48, M.dark as unknown as THREE.Material, S2[2] - 0.34, AG + 0.012, zr);
+    for (let k = 0; k < 5; k++) B.stone(0.05, 0.04, 0.56, FERRO, S2[2] - 0.6 + k * 0.13, -0.01, zr);
+    B.stone(0.7, 0.04, 0.05, FERRO, S2[2] - 0.34, -0.005, S2[1] - 0.01);
+    B.stone(0.7, 0.04, 0.05, FERRO, S2[2] - 0.34, -0.005, S2[3] + 0.01);
+  }
+  const pingos = gotejo(
+    kit,
+    aguas[0],
+    [
+      { x: -7.02, z: -11.6, yTop: 5.6, yBot: AG, period: 3.7 },
+      { x: -7.08, z: -6.3, yTop: 5.8, yBot: AG, period: 5.1, phase: 1.4 },
+      { x: -6.98, z: -3.4, yTop: 5.7, yBot: AG, period: 4.3, phase: 2.9 },
+    ],
+    undefined,
+    AGUA5.foamColor,
+  );
 
-  // ══ O CHÃO QUE ESCORREGA ══
-  chaoPolido(kit, PARADAS, SALA.faixas, SALA.larg);
+  // ══ A ROCHA SEM QUINA, e a calha alta por onde os ecos passam (do outro lado da grade, longe das faixas) ══
+  B.add(new THREE.Mesh(curvas(X0, X1, Z0, Z1, H), ROCHA));
+  const calha = calhaDosEcos(kit, U, boxes, { x0: X0, x1: X1, z: Z1, y0: 2.95, y1: 2.05 });
 
   // ══ A GRADE, com a fresta embaixo, o PORTÃO no oeste, e a rocha em cima com a frase ══
-  solido(B, M.dressed, boxes, [], X0, G.alto, G.z - 0.3, X1, H, G.z + 0.3);
+  solido(B, ROCHA, boxes, [], X0, G.alto, G.z - 0.3, X1, H, G.z + 0.3);
+  {
+    // (a quina de baixo, redonda de tão gasta, e a faixa lisa onde a frase foi escrita)
+    const q = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, X1 - X0, 12, 1, true, -Math.PI / 2, Math.PI).rotateZ(Math.PI / 2).rotateY(0), LISA);
+    q.position.set((X0 + X1) / 2, G.alto + 0.02, G.z);
+    q.userData.noCollide = true;
+    B.add(q);
+    B.stone(6.9, 0.86, 0.02, ESCURA, -3.3, G.alto + 0.62, G.z - 0.294);
+  }
   // as barras não tapam a mira do empurrão (`noCollide`; a colisão são as caixas), mas a grade recebe a mira de quem POSICIONA o dado (um plano
   // invisível): por entre as barras não se põe o dado nem se acende nada
   const barras = (g: THREE.Object3D, x0: number, x1: number, dx: number) => {
     const L = new Batch();
-    const n = Math.max(1, Math.round((x1 - x0) / 0.24));
-    for (let i = 0; i <= n; i++) L.stone(0.045, G.alto - G.fresta, 0.045, M.iron, x0 + ((x1 - x0) * i) / n - dx, (G.alto + G.fresta) / 2, 0);
-    for (const y of [G.fresta + 0.05, G.alto - 0.5]) L.stone(x1 - x0, 0.09, 0.08, M.iron, (x0 + x1) / 2 - dx, y, 0);
+    const n = Math.max(1, Math.round((x1 - x0) / 0.42)); // (finas e espaçadas: a sala se lê através dela)
+    for (let i = 0; i <= n; i++) {
+      const x = x0 + ((x1 - x0) * i) / n - dx;
+      const b = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, G.alto - G.fresta - 0.1, 5), FERRO);
+      b.position.set(x, (G.alto + G.fresta) / 2 + 0.05, 0);
+      L.add(b);
+      const p = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.14, 5).rotateX(Math.PI), FERRO); // (a ponta, gasta)
+      p.position.set(x, G.fresta + 0.07, 0);
+      L.add(p);
+    }
+    for (const y of [G.fresta + 0.19, G.alto - 0.42]) L.stone(x1 - x0, 0.045, 0.05, FERRO, (x0 + x1) / 2 - dx, y, 0);
     for (const m of L.flush(kit, false)) {
       m.userData.noCollide = true;
       g.add(m);
@@ -192,7 +277,7 @@ export function buildC5PedraMolhada(ctx: Ctx): Room {
     boxes.push(...b.boxes);
     rects.push(b.rect);
     if (p.n) {
-      solido(B, M.stone, boxes, rects, bx - 0.24, 0, bz - 0.38, bx + 0.24, 0.62, bz - 0.3);
+      solido(B, LISA, boxes, rects, bx - 0.24, 0, bz - 0.38, bx + 0.24, 0.62, bz - 0.3);
       kit.inscribe({ words: [p.n], x: bx, y: 0.33, z: bz - 0.386, nx: 0, nz: -1, size: 0.44, age: 0.15, seed: 5110 + bras.size });
     }
   }
@@ -208,8 +293,9 @@ export function buildC5PedraMolhada(ctx: Ctx): Room {
   const acende = (id: string) => {
     const b = bras.get(id)!;
     if (b.lit) return;
-    b.light(true, true); // (quieto, e o som do fogo que se ESPALHA: com o `ignite` o motor queima o dado e o devolve para a mão, e o rastro se apagava)
-    ctx.sfx('spread');
+    b.light(true, true); // (quieto, e o som próprio: com o `ignite` o motor queima o dado e o devolve para a mão, e o rastro se apagava)
+    const at = PARADAS.find((p) => p.id === id)!.braseiro!;
+    ctx.sfx('cap5', 'brasa', V(at[0], 0.8, at[1])); // (docs/cap5/som.md)
     hist.conta(id, relogio);
   };
   const PARS: Parada[] = PARADAS.map((p) => {
@@ -220,11 +306,24 @@ export function buildC5PedraMolhada(ctx: Ctx): Room {
   });
 
   // ══ A LUZ ══
-  kit.torch(-4.9, 2.9, Z0 + 0.02, 0, 1, 0.4);
-  kit.torch(2.6, 2.6, Z0 + 0.02, 0, 1, 1.7);
-  kit.torch(X0 + 0.02, 2.9, -11.2, 1, 0, 2.3);
-  kit.torch(X1 - 0.02, 2.9, -12, -1, 0, 0.9);
-  kit.torch(X0 + 0.02, 3.4, -4.4, 1, 0, 3.1, 0xff9a3c, 30); // (alta: não se confunde com um braseiro)
+  kit.torch(-4.9, 2.9, Z0 + 0.02, 0, 1, 0.4, 0xff9a3c, 30);
+  kit.torch(2.6, 2.6, Z0 + 0.02, 0, 1, 1.7, 0xff9a3c, 30);
+  kit.torch(X0 + 0.02, 2.9, -12.6, 1, 0, 2.3, 0xff9a3c, 26);
+  kit.torch(X1 - 0.02, 2.9, -12.4, -1, 0, 0.9, 0xff9a3c, 26);
+  kit.torch(X0 + 0.02, 3.4, -4.4, 1, 0, 3.1, 0xff9a3c, 20); // (alta: não se confunde com um braseiro)
+
+  // ══ QUEM PASSOU ══ do lado da cidade, o que a água trouxe e o que alguém deixou; do outro lado, quase nada (longe das faixas e dos braseiros)
+  const vida = new Vida(kit, B, M, boxes, rects, 5141);
+  vida.tina(5.9, -14.9, { r: 0.42, h: 0.62, suja: true });
+  vida.balde(5.0, -15.2, { ry: 0.6 });
+  vida.balde(-5.7, -13.4, { tomba: true, ry: 2.2 });
+  vida.pote(6.7, -14.0, 0.62, { tipo: 'bilha' });
+  vida.tabuas(6.75, -11.6, { n: 5, L: 1.9, larg: 0.22 });
+  vida.rolo(5.1, -14.2, 0.26, 3);
+  vida.sandalias(-0.55, 0, -14.9, 0.4);
+  vida.dobrado(-0.5, 0, -15.5, TOM.anil);
+  vida.pote(6.9, -7.6, 0.5, { tipo: 'pote', tomba: 1.4 });
+  vida.fim();
 
   B.flush(kit);
   kit.bake();
@@ -241,7 +340,9 @@ export function buildC5PedraMolhada(ctx: Ctx): Room {
     caixaPortao.max.y = G.alto + SOBE * doorK;
     door.setOpen(doorK);
   };
+  const naAgua = (x: number, z: number) => SALA.sulco.some((q) => x > q[0] && x < q[2] && z > q[1] && z < q[3]);
   const groundY = (x: number, z: number) => {
+    if (naAgua(x, z)) return FUNDO;
     if (x < PAT.x0 || x > PAT.x1) return 0;
     if (z <= PAT.z1) return PAT.y;
     return z < DEG.zLow ? Math.min(PAT.y, (Math.ceil((DEG.zLow - z) / dp - 1e-6) * PAT.y) / DEG.n) : 0;
@@ -253,7 +354,7 @@ export function buildC5PedraMolhada(ctx: Ctx): Room {
     chapter: 5,
     name: 'Pedra Molhada', // i18n-ok (a chave da sala: a tela traduz com roomTitle)
     subtitle: T('A água veio comigo.', 'The water came with me.', 'El agua vino conmigo.'), // (narrador, docs/cap5/textos.md)
-    theme: 'umida',
+    theme: TEMA5,
     group: kit.group,
     surfaces: kit.surfaces,
     emitters: kit.emitters,
@@ -268,9 +369,19 @@ export function buildC5PedraMolhada(ctx: Ctx): Room {
     links: [{ id: 'cais-cap5', at: { x: entrance.entry.x, z: entrance.entry.z, dx: 0, dz: -1 }, y: PAT.y }],
     start: V(SALA.mundo.entrada.x, PAT.y, Z0 + 0.9),
     startYaw: Math.PI, // (de frente para o sul: a grade, os braseiros e as faixas do outro lado)
-    fog: { color: '#06070a', near: 14, far: 42 },
-    ambient: { color: 0x6c96ae, intensity: 4.4 },
+    fog: { color: '#0a0814', near: 16, far: 40 },
+    ambient: { color: 0x7a74a4, intensity: 2.2 },
     boxes: [...boxes, ...kit.boxes],
+    // (docs/cap5/som.md) a água da cidade nos dois sulcos, e a queda do abismo longe, atrás da rocha do sul
+    ambience: {
+      size: 0.6,
+      fontes: [
+        { som: 'canal', x: -7.05, y: 0, z: Z0, ate: [-7.05, 0, -1.05], r: 8, v: 1, lp: 4000 },
+        { som: 'canal', x: -7.05, y: 0, z: -1.05, ate: [-1, 0, -1.05], r: 8, v: 1, lp: 4000 },
+        { som: 'queda', x: 14.5, y: -8, z: 10, r: 44, v: 0.35, lp: 340 },
+      ],
+    },
+    surfaceAt: (x, z) => (groundY(x, z) > 0.01 ? 'stone' : 'wet'), // (nos degraus, o motor troca a pedra pelo degrau)
     eco: true,
     entao: true,
     paradas: () => PARS,
@@ -284,7 +395,7 @@ export function buildC5PedraMolhada(ctx: Ctx): Room {
         use: () => {
           if (puxada || solved || ctx.dark() > 0) return;
           puxada = true;
-          ctx.sfx('plateDown', undefined, V(SALA.alavanca[0], 0.6, SALA.alavanca[1]));
+          ctx.sfx('cap5', 'alavanca', V(SALA.alavanca[0], 0.6, SALA.alavanca[1]));
         },
       },
       {
@@ -296,6 +407,7 @@ export function buildC5PedraMolhada(ctx: Ctx): Room {
           if (solved || ctx.dark() > 0) return;
           if (hist.aceita()) {
             solved = true;
+            ctx.sfx('cap5', 'portao', V(GXM, 1.5, G.z));
             ctx.sfx('door');
           } else ctx.recusa();
         },
@@ -319,6 +431,10 @@ export function buildC5PedraMolhada(ctx: Ctx): Room {
     update(dt, t) {
       relogio += dt;
       kit.tick(dt, t);
+      andaLuz5(U, kit, t);
+      for (const a of aguas) a.update();
+      pingos.update(t);
+      calha.anda(t, true);
       // o cartão «CINCO · A Ordem», uma vez, já dentro da sala
       if (!ctx.flag('cap5abre') && ctx.here() && !ctx.paused() && ctx.player.pos.z > Z0 + 0.3 && (entrou += dt) > 6) {
         ctx.milestone('cap5abre');

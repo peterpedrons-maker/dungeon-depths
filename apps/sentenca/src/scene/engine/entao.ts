@@ -11,10 +11,11 @@
 //     (eco.ts chama `entaoEcoNasce`): no máximo dois rastros, o do dado e o do eco. A recusa e o recomeçar da sala apagam os dois.
 //  5. O dado de ENTÃO não pesa nem acende: para a sala é um dado parado com a face 5 (as peças perguntam pela face 2 ou 3).
 // O tempo é o do jogo (`T`, somado a cada quadro: a pausa o para). O desenho (a fita de luz no chão, o pulso, os anéis) é um esboço legível: o fino é
-// do cenógrafo (ENTAO_COR); os sons, do sonoplasta (`sfx.entao`).
+// do cenógrafo (ENTAO_COR); os sons (`sfx.entao`, `entaoCorre`, `entaoLuz`): docs/cap5/som.md.
 import * as THREE from 'three';
 import { FOG_PARS, fogFade, fxClock, fxDim, share, withFog } from '../fx';
 import { MAX_RASTRO, VEL, acontece, chega, empurrao, mesmaChegada, type Pulso, type Rastro } from '../entaoRegra';
+import type { EntaoSom } from '../audioCap5';
 import type { DieState, Parada, Room } from '../types';
 
 export const ENTAO_FACE = 5;
@@ -22,7 +23,6 @@ export const ENTAO_COR = { dado: '#b9a4ff', eco: '#cfcfb8', pulso: '#ffffff' };
 const RAIO = 0.45;
 const ALCANCE = 16; // de quão longe se mira uma parada para empurrar (m)
 
-export type EntaoSom = 'pousa' | 'sai' | 'para' | 'nao' | 'pulso' | 'dispara' | 'apaga';
 export interface EntaoInit {
   readonly scene: THREE.Scene;
   readonly camera: THREE.PerspectiveCamera;
@@ -40,7 +40,7 @@ export interface EntaoInit {
   readonly coarse: boolean;
   readonly nearSurfaces: () => THREE.Object3D[];
   readonly panOf: (wx: number, wz: number) => number;
-  readonly sfx: { entao?(ev: EntaoSom, pan?: number): void };
+  readonly sfx: { entao?(ev: EntaoSom, pan?: number, rastro?: number): void; entaoCorre?(k: number, pan?: number): void; entaoLuz?(k: number, pan?: number): void };
 }
 
 interface Vivo extends Rastro {
@@ -218,6 +218,11 @@ const pan = (ri: number, p: THREE.Vector3) => {
   return cx!.panOf(PV.x, PV.z);
 };
 
+// (docs/cap5/som.md) a cadeia só soa na sala em que o jogador está: o eco segura um rastro na sala de trás, e um laço de placas bateria para sempre
+const soa = (ev: EntaoSom, ri: number, p: THREE.Vector3, r: number) => {
+  if (cx && ri === cx.curRoom) cx.sfx.entao?.(ev, pan(ri, p), r);
+};
+
 // ── APAGAR ──
 function apaga(i: 0 | 1, som = true) {
   const v = vivos[i];
@@ -231,9 +236,13 @@ function apaga(i: 0 | 1, som = true) {
     fitas[i + 2] = f;
     fitas[i].m.visible = false;
     f.some = T;
-    if (som) cx?.sfx.entao?.('apaga');
+    const ponta = som ? acha(v.room, v.ids[v.ids.length - 1]) : undefined;
+    if (ponta) soa('apaga', v.room, ponta.ponto, i);
   }
-  if (i === 0) desliza = null;
+  if (i === 0) {
+    if (desliza) cx?.sfx.entaoCorre?.(0);
+    desliza = null;
+  }
 }
 // a sala `idx` recomeçou (a recusa, o recomeçar): os dois rastros dela se apagam e a conta zera. Sem `idx`, tudo (o jogo novo)
 export function entaoLimpar(idx?: number) {
@@ -378,14 +387,15 @@ export function entaoEmpurra(id: string | null = mira): boolean {
 
 // ── A CADEIA ──
 const soma = (ri: number) => disparos.set(ri, (disparos.get(ri) ?? 0) + 1);
-function nasce(ri: number, id: string, t: number) {
+function nasce(ri: number, id: string, t: number, som = true) {
   const rs = vivos.map((v) => (v && v.room === ri ? v : null));
   const novos = acontece(rs, id, t);
   if (!novos.length) return;
   if (pulsos.length + novos.length > 200) return; // (uma trava: nenhuma sala chega perto)
   pulsos.push(...novos);
-  const p = acha(ri, id);
-  if (p) cx?.sfx.entao?.('pulso', pan(ri, p.ponto));
+  // (só a peça que aconteceu por outra causa soa aqui: a que a luz disparou já soou ao ser tocada, em `corre`)
+  const p = som ? acha(ri, id) : undefined;
+  if (p) soa('parte', ri, p.ponto, novos[0].r);
 }
 // uma peça de instante aconteceu por outra causa (o pé na placa, a mão no sino)
 export function entaoAconteceu(ri: number, id: string) {
@@ -415,16 +425,16 @@ function corre() {
     if (ch === 'para') continue;
     if (pa.tipo !== 'marco') {
       soma(v.room);
-      cx!.sfx.entao?.('dispara', pan(v.room, pa.ponto));
+      soa('chega', v.room, pa.ponto, p.r);
       mudo = id;
       pa.disparar?.();
       mudo = null;
-    }
-    if (ch === 'baque') nasce(v.room, id, p.t);
+    } else soa('passa', v.room, pa.ponto, p.r);
+    if (ch === 'baque') nasce(v.room, id, p.t, false);
     else if (pa.ativa?.()) {
       // (ligou na hora: aconteceu no instante exato da chegada; se ela demora a ligar, a vigia de baixo vê a borda)
       antes.get(v.room)?.set(id, true);
-      nasce(v.room, id, p.t);
+      nasce(v.room, id, p.t, false);
     }
   }
 }
@@ -444,6 +454,25 @@ function vigia() {
       m.set(p.id, on);
     }
   }
+}
+
+// (docs/cap5/som.md) o fio da luz correndo: um só para todos os pulsos desta sala, do lado em que eles estão (no meio, se são dois, um de cada lado)
+const PL = new THREE.Vector3();
+let luzOn = false;
+function luzSoa() {
+  let n = 0;
+  let lado = 0;
+  for (const p of pulsos) {
+    const v = vivos[p.r];
+    if (!v || v.room !== cx!.curRoom) continue;
+    const [a, b] = [acha(v.room, v.ids[p.k]), acha(v.room, v.ids[p.k + 1])];
+    if (!a || !b) continue;
+    PL.lerpVectors(a.ponto, b.ponto, Math.min(1, ((T - p.t0) * VEL) / (v.ds[p.k] || 1)));
+    lado += pan(v.room, PL);
+    n++;
+  }
+  if (n || luzOn) cx!.sfx.entaoLuz?.(n ? 1 : 0, n ? lado / n : 0);
+  luzOn = n > 0;
 }
 
 // ── O QUADRO ── (o laço, depois da física do dado)
@@ -472,8 +501,9 @@ export function entaoTick(dt: number) {
       v.ds.push(desliza.m);
       desliza = null;
       redesenha(0);
+      cx.sfx.entaoCorre?.(0, pan(v.room, cx.dieP));
       cx.sfx.entao?.('para', pan(v.room, cx.dieP));
-    }
+    } else if (dt > 0) cx.sfx.entaoCorre?.(1, pan(v.room, cx.dieP));
   } else if (v && treme > 0) {
     treme = Math.max(0, treme - dt);
     const p = acha(v.room, v.ids[v.ids.length - 1]);
@@ -481,6 +511,7 @@ export function entaoTick(dt: number) {
   }
   vigia();
   corre();
+  if (dt > 0) luzSoa();
   // o que se vê
   if ((miraT -= dt) <= 0) {
     miraT = 0.05;

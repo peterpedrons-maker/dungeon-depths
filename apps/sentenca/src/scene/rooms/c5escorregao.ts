@@ -5,18 +5,20 @@
 // A SOLUÇÃO: «PEGAR PEDRA E ABRIR PORTA». Um rastro L a1 a2 PEGAR a5 a6 E (o eco o segura, com DE NOVO) e outro L b1 b2 b3 PEDRA b4 b5 b6 ABRIR PORTA;
 // puxar a alavanca; «Tentar abrir» a porta.
 // O JULGAMENTO: as palavras que acenderam desde a alavanca têm de ser essas cinco, nessa ordem e só elas (duas juntas não contam). Senão, a recusa.
-// GRAYBOX: a arte fina é do `cenografo`; o subtítulo é o do `narrador` (docs/cap5/textos.md).
+// A ARTE (c5arte.ts, DESIGN.md §283): a mesma rocha da s1, já sem bloco nenhum: gasta até ficar lisa. O corrimão que havia foi arrancado. O subtítulo é o do
+// `narrador` (docs/cap5/textos.md).
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
-import { floorPlane, ST } from '../arch';
+import { ST } from '../arch';
 import { Batch } from '../peso';
 import { planPlace } from '../plan';
 import { argolaNaPorta } from '../argola';
 import type { Inscription } from '../inscription';
 import { c4Mats, solido } from './c4kit';
-import { fixedChain } from './c3kit';
 import { stairs } from './shell';
-import { alavanca, chaoPolido, historia, JUNTAS, olhaPara, polidoDe } from './c5kit';
+import { Vida } from './c4vida';
+import { andaLuz5, calhaDosEcos, chao5, comeca5, curvas, luz5, pedraPendurada, pisoCom, rocha5, TEMA5 } from './c5arte';
+import { alavanca, historia, JUNTAS, olhaPara, polidoDe } from './c5kit';
 import type { Box, Ctx, Parada, Rect, Room } from '../types';
 import { T } from '../../i18n';
 
@@ -75,31 +77,42 @@ const PARADAS = SALA.paradas as PS[];
 
 export function buildC5Escorregao(ctx: Ctx): Room {
   const M = c4Mats();
-  const kit = new Kit('umida');
+  comeca5();
+  const kit = new Kit(TEMA5);
+  const U = luz5({ frio: 1.55 });
+  const ROCHA = rocha5(U, { brilho: 1.5 });
+  const LISA = rocha5(U, { claro: 1.6, brilho: 1.6, sulcos: 0 });
+  const VERGA5 = rocha5(U, { claro: 0.5, brilho: 0.8, sulcos: 0 }); // (escura e lisa, numa moldura clara: vazia, já é o lugar de uma frase)
+  const FERRO = new THREE.MeshLambertMaterial({ color: 0x57525f, emissive: 0x09080c });
   const B = new Batch();
   const boxes: Box[] = [];
   const rects: Rect[] = [];
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
   // ══ O CHÃO, O TETO E AS PAREDES ══
-  kit.add(floorPlane(X0, X1, Z0, Z1, 0, M.rockFloor, ST));
+  // (a palavra fica ao lado da parada: o dado nela não a tapa)
+  const lugar = (p: PS): [number, number] => {
+    const n = p.p[1] < SALA.alavanca[1];
+    return [p.p[0] + (n ? 0.76 : -0.76), p.p[1] + (n ? -0.76 : 0.76)];
+  };
+  kit.add(pisoCom(SALA.caixa, [], chao5(U, SALA.caixa, { paradas: PARADAS, faixas: SALA.faixas, larg: SALA.larg, placas: PARADAS.filter((p) => p.palavra).map(lugar), seed: 5201 })));
   {
-    const c = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0 + 1.2, Z1 - Z0 + 1.2), M.rock);
+    const c = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0 + 1.2, Z1 - Z0 + 1.2), ROCHA);
     c.rotation.x = Math.PI / 2;
     c.position.set((X0 + X1) / 2, H, (Z0 + Z1) / 2);
     kit.add(c);
   }
-  solido(B, M.rock, boxes, rects, X0 - 0.6, 0, Z0 - 0.6, X1 + 0.6, H, Z0); // o norte
-  solido(B, M.rock, boxes, rects, X0 - 0.6, 0, Z1, X1 + 0.6, H, Z1 + 0.6); // o sul
-  solido(B, M.rock, boxes, [], X0 - 0.45, 0, Z0, X0, PAT.y, Z1); // o pé da parede da entrada
+  solido(B, ROCHA, boxes, rects, X0 - 0.6, 0, Z0 - 0.6, X1 + 0.6, H, Z0); // o norte
+  solido(B, ROCHA, boxes, rects, X0 - 0.6, 0, Z1, X1 + 0.6, H, Z1 + 0.6); // o sul
+  solido(B, ROCHA, boxes, [], X0 - 0.45, 0, Z0, X0, PAT.y, Z1); // o pé da parede da entrada
   rects.push([X0 - 0.45, Z0, X0, PAT.z0, PAT.y], [X0 - 0.45, PAT.z1, X0, Z1, PAT.y]);
-  const entrance = buildEntrance(kit, { x0: X0, x1: X1, z: Z1, y0: PAT.y, h: H - PAT.y, wallMat: M.rock, uvScale: ST, thick: 0.45, frame: entryFrame('L', SALA.mundo.entrada.z, X0, X1, Z0, Z1) });
+  const entrance = buildEntrance(kit, { x0: X0, x1: X1, z: Z1, y0: PAT.y, h: H - PAT.y, wallMat: ROCHA, uvScale: ST, thick: 0.45, frame: entryFrame('L', SALA.mundo.entrada.z, X0, X1, Z0, Z1) });
   const comS3 = !!planPlace('Frio nos Pés'); // i18n-ok (chave da planta: sem a s3, o corredor da porta acaba numa luz)
-  const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 1, connected: comS3, wallMat: M.rock, uvScale: ST, thick: 0.45, frame: doorFrame('R', SALA.mundo.saida.z, X0, X1, Z0, Z1) });
+  const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 1, connected: comS3, wallMat: ROCHA, uvScale: ST, thick: 0.45, frame: doorFrame('R', SALA.mundo.saida.z, X0, X1, Z0, Z1) });
   argolaNaPorta(door);
 
   // ══ O PATAMAR (dali se vê o desenho inteiro) e os degraus para o norte ══
-  solido(B, M.dressed, boxes, rects, PAT.x0, 0, PAT.z0, PAT.x1, PAT.y, PAT.z1);
+  solido(B, kit.slab, boxes, rects, PAT.x0, 0, PAT.z0, PAT.x1, PAT.y, PAT.z1);
   boxes.push(...stairs(kit, { x0: PAT.x0, x1: PAT.x1, zLow: DEG.zLow, zHigh: PAT.z0, yHigh: PAT.y, n: DEG.n }));
   const dp = (PAT.z0 - DEG.zLow) / DEG.n;
   for (let k = 0; k < DEG.n; k++) {
@@ -107,24 +120,17 @@ export function buildC5Escorregao(ctx: Ctx): Room {
     rects.push([PAT.x1 - 0.08, za, PAT.x1, za + dp, ((k + 1) * PAT.y) / DEG.n]);
   }
   for (const [x0, z0, x1, z1] of [[PAT.x1 - 0.14, PAT.z0, PAT.x1, PAT.z1], [PAT.x0, PAT.z1 - 0.14, PAT.x1 - 0.14, PAT.z1]]) {
-    B.stone(x1 - x0, 0.7, z1 - z0, M.dressed, (x0 + x1) / 2, PAT.y + 0.35, (z0 + z1) / 2);
+    B.stone(x1 - x0, 0.7, z1 - z0, LISA, (x0 + x1) / 2, PAT.y + 0.35, (z0 + z1) / 2);
     boxes.push({ min: V(x0, PAT.y, z0), max: V(x1, PAT.y + 0.7, z1) });
     rects.push([x0, z0, x1, z1]);
   }
 
   // ══ O CHÃO QUE ESCORREGA e as LAJES: a palavra fica ao lado da parada (o dado nela não a tapa), e se lê de quem vem da alavanca ══
-  chaoPolido(kit, PARADAS, SALA.faixas, SALA.larg);
   const lajes = new Map<string, { ins: Inscription; verga: Inscription; acesa: boolean }>();
-  const laje = new THREE.MeshLambertMaterial({ color: 0x4d4860 });
   for (const p of PARADAS) {
     if (!p.palavra) continue;
     const norte = p.p[1] < SALA.alavanca[1];
-    const [x, z] = [p.p[0] + (norte ? 0.76 : -0.76), p.p[1] + (norte ? -0.76 : 0.76)];
-    const base = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.62), laje);
-    base.rotation.x = -Math.PI / 2;
-    base.position.set(x, 0.006, z);
-    base.userData.noCollide = true;
-    kit.group.add(base);
+    const [x, z] = lugar(p);
     const ins = kit.inscribe({ words: [p.palavra], x, y: 0.014, z, nx: 0, nz: 1, size: 0.46, age: 0.1, seed: 5200 + lajes.size });
     const m = ins.panels[0].mesh;
     m.position.set(x, 0.014, z);
@@ -134,26 +140,25 @@ export function buildC5Escorregao(ctx: Ctx): Room {
     const verga = kit.inscribe({ words: [p.palavra], x: X1 - 0.062, y: VERGA.y, z: VERGA.z0, nx: -1, nz: 0, size: VERGA.size, age: 0.1, seed: 5230 + lajes.size, hidden: true });
     lajes.set(p.id, { ins, verga, acesa: false });
   }
-  // a verga: a faixa lisa em cima da porta
-  B.stone(0.06, 0.8, 7.2, M.dressed, X1 - 0.035 + 0.02, VERGA.y, VERGA.z0 + 3.35);
+  // a verga: a faixa lisa em cima da porta, com um filete em cima e outro embaixo (vazia, ela já é o lugar de uma frase)
+  B.stone(0.06, 0.8, 7.2, VERGA5, X1 - 0.035 + 0.02, VERGA.y, VERGA.z0 + 3.35);
+  for (const d of [-0.46, 0.46]) B.stone(0.16, 0.12, 7.44, LISA, X1 - 0.05, VERGA.y + d, VERGA.z0 + 3.35);
 
-  // ══ A PEDRA na frente da porta, pendurada numa corrente ══
+  // ══ A PEDRA na frente da porta, pendurada numa corrente: a única coisa bruta da sala ══
   const [RXM, RZM] = [(RX0 + RX1) / 2, (RZ0 + RZ1) / 2];
-  const pedra = new THREE.Group();
+  const { grupo: pedra, corpo: pedraCorpo } = pedraPendurada(U, FERRO, RX1 - RX0, RH, RZ1 - RZ0, H);
   pedra.position.set(RXM, 0, RZM);
-  {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(RX1 - RX0, RH, RZ1 - RZ0), M.stone);
-    m.position.y = RH / 2;
-    m.castShadow = true;
-    pedra.add(m);
-    kit.surfaces.push(m);
-    const argola = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.035, 6, 14), M.iron);
-    argola.position.y = RH + 0.1;
-    argola.userData.noCollide = true;
-    pedra.add(argola);
-  }
+  kit.surfaces.push(pedraCorpo);
   kit.group.add(pedra);
-  fixedChain(kit, M.iron, [V(RXM, RH + 0.2, RZM), V(RXM, H, RZM)]);
+  {
+    // (o anel do teto por onde a corrente passa)
+    const anel = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.07, 6, 14).rotateX(Math.PI / 2), FERRO);
+    anel.position.set(RXM, H - 0.06, RZM);
+    B.add(anel);
+  }
+  // ══ A ROCHA SEM QUINA, e a calha alta dos ecos: a mesma da s1, mais embaixo ══
+  B.add(new THREE.Mesh(curvas(X0, X1, Z0, Z1, H, { r: 1, alto: 2.2 }), ROCHA));
+  const calha = calhaDosEcos(kit, U, boxes, { x0: X0, x1: X1, z: Z1, y0: 3.7, y1: 2.85 });
   const caixaPedra: Box = { min: V(RX0, 0, RZ0), max: V(RX1, RH, RZ1) };
   boxes.push(caixaPedra);
   const rectPedra: Rect = [RX0, RZ0, RX1, RZ1];
@@ -204,19 +209,36 @@ export function buildC5Escorregao(ctx: Ctx): Room {
       disparar: () => {
         escreve(p.id, relogio);
         hist.conta(p.id, relogio);
-        ctx.sfx('spread', undefined, ponto);
+        ctx.sfx('cap5', 'palavra', ponto); // (docs/cap5/som.md)
       },
     };
   });
 
   // ══ A LUZ ══
-  kit.torch(X0 + 0.02, 4.6, -3.2, 1, 0, 0.3);
-  kit.torch(X0 + 0.02, 2.8, -14, 1, 0, 1.3);
-  kit.torch(-2.6, 2.8, Z0 + 0.02, 0, 1, 2.1);
-  kit.torch(3.4, 2.8, Z0 + 0.02, 0, 1, 0.8);
-  kit.torch(X1 - 0.02, 2.8, -8, -1, 0, 2.7);
-  kit.torch(-2.4, 2.8, Z1 - 0.02, 0, -1, 1.6);
-  kit.torch(3.4, 2.8, Z1 - 0.02, 0, -1, 3.3);
+  // (poucas e baixas de força: quem manda aqui é o frio da pedra lisa. Nenhuma perto da verga nem da calha)
+  kit.torch(X0 + 0.02, 4.2, -2.9, 1, 0, 0.3, 0xff9a3c, 22);
+  kit.torch(X0 + 0.02, 3.0, -15.2, 1, 0, 1.3, 0xff9a3c, 22);
+  kit.torch(1.2, 3.0, Z0 + 0.02, 0, 1, 2.1, 0xff9a3c, 24);
+  kit.torch(X1 - 0.02, 2.9, -5.6, -1, 0, 2.7, 0xff9a3c, 24);
+
+  // ══ QUEM PASSOU ══ «nada onde segurar»: o corrimão da parede do oeste foi arrancado. Ficaram os furos dos pinos, dois tocos e a barra no chão
+  {
+    for (let k = 0; k < 5; k++) {
+      const z = -11.2 - k * 1.25;
+      B.stone(0.03, 0.12, 0.12, M.dark as unknown as THREE.Material, X0 + 0.02, 1.02 + 0.02 * (k % 2), z);
+      if (k === 1 || k === 4) B.stone(0.16, 0.05, 0.05, FERRO, X0 + 0.08, 1.02, z);
+    }
+    const barra = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 3.1, 6).rotateX(Math.PI / 2), FERRO);
+    barra.position.set(X0 + 0.55, 0.035, -13.6);
+    barra.rotation.y = 0.1;
+    barra.userData.noCollide = true;
+    B.add(barra);
+  }
+  const vida = new Vida(kit, B, M, boxes, rects, 5241);
+  vida.sandalias(X0 + 1.2, 0, -10.75, 2.4);
+  vida.pote(6.3, -9.2, 0.55, { tipo: 'bilha', tomba: 1.35 });
+  vida.balde(6.2, -10.4, { tomba: true, ry: 0.7 });
+  vida.fim();
 
   B.flush(kit);
   kit.bake();
@@ -246,7 +268,7 @@ export function buildC5Escorregao(ctx: Ctx): Room {
     chapter: 5,
     name: 'Escorregão', // i18n-ok (a chave da sala: a tela traduz com roomTitle)
     subtitle: T('Nada onde segurar.', 'Nothing to hold on to.', 'Nada de donde agarrarse.'), // (narrador, docs/cap5/textos.md)
-    theme: 'umida',
+    theme: TEMA5,
     group: kit.group,
     surfaces: kit.surfaces,
     emitters: kit.emitters,
@@ -258,9 +280,12 @@ export function buildC5Escorregao(ctx: Ctx): Room {
     entry: entrance.entry,
     start: V(X0 + 0.8, PAT.y, SALA.mundo.entrada.z),
     startYaw: -Math.PI / 2, // (de frente para o leste: o desenho inteiro do chão, a pedra e a porta)
-    fog: { color: '#06070a', near: 14, far: 44 },
-    ambient: { color: 0x6c96ae, intensity: 4.4 },
+    fog: { color: '#0a0814', near: 16, far: 42 },
+    ambient: { color: 0x7a74a4, intensity: 2.2 },
     boxes: [...boxes, ...kit.boxes],
+    // (docs/cap5/som.md) nenhuma água dentro da sala: a queda do abismo, do outro lado da rocha do sul
+    ambience: { size: 0.68, fontes: [{ som: 'queda', x: -4, y: -8, z: 10, r: 34, v: 0.42, lp: 420 }] },
+    surfaceAt: (x, z) => (groundY(x, z) > 0.01 ? 'stone' : 'wet'), // (nos degraus, o motor troca a pedra pelo degrau)
     eco: true,
     entao: true,
     paradas: () => PARS,
@@ -274,7 +299,7 @@ export function buildC5Escorregao(ctx: Ctx): Room {
         use: () => {
           if (puxada || solved || ctx.dark() > 0) return;
           puxada = true;
-          ctx.sfx('plateDown', undefined, V(SALA.alavanca[0], 0.6, SALA.alavanca[1]));
+          ctx.sfx('cap5', 'alavanca', V(SALA.alavanca[0], 0.6, SALA.alavanca[1]));
         },
       },
       {
@@ -286,8 +311,7 @@ export function buildC5Escorregao(ctx: Ctx): Room {
           if (solved || ctx.dark() > 0) return;
           if (hist.aceita()) {
             solved = true;
-            ctx.sfx('weightUp', undefined, V(RXM, 1, RZM));
-            ctx.sfx('door');
+            ctx.sfx('cap5', 'pedra', V(RXM, 1, RZM)); // (a porta soa quando começa a abrir: `update`)
           } else ctx.recusa();
         },
       },
@@ -310,9 +334,13 @@ export function buildC5Escorregao(ctx: Ctx): Room {
     update(dt, t) {
       relogio += dt;
       kit.tick(dt, t);
+      andaLuz5(U, kit, t);
+      calha.anda(t, true);
       lev.anda(puxada, dt);
       if (solved && doorK < 1) {
+        const antes = doorK;
         doorK = Math.min(1, doorK + dt / 3.2);
+        if (antes < 0.5 && doorK >= 0.5) ctx.sfx('door'); // (a pedra já está em cima)
         poePorta();
       }
     },

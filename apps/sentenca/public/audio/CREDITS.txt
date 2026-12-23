@@ -308,6 +308,17 @@ EFEITOS SONOROS (todos CC0 / domínio público, via OpenGameArt.org)
     conto_passaros.mp3: Ambient Bird Sounds, de isaiah658.
     conto_casa.mp3 (a Casa rolando, ouvida de dentro): uma bola de boliche (Bowling ball rolling, de qubodup) e pedras (100 CC0 SFX #2, de
     rubberduck), bem mais lentas. Os outros sons do filme são misturas, no motor, de arquivos de antes.
+  - 22ª leva (23/12), o capítulo 5, o Deslizar (docs/cap5/som.md): nada novo para baixar, só gravações dos pacotes CC0 acima.
+    c5_desliza.mp3 (o dado deslizando, laço de 5 s): os três laços de água (100 CC0 SFX #2, de rubberduck) e a bola de boliche na
+    pista (Bowling ball rolling, de qubodup).
+    c5_dado.mp3 (assenta, para, não sai): pedras, uma batida e passos molhados (100 CC0 SFX e 100 CC0 SFX #2, de rubberduck).
+    c5_chega.mp3 (a luz chega a uma peça; passa por um marco): o vidro e a pedra (rubberduck) e uma gota (Water drops, de ceoxblackj).
+    c5_apaga.mp3 (o rastro se apaga): água e vidro (rubberduck).
+    c5_alavanca.mp3 (a alavanca de ferro): Mechanical Sounds, de bmaczero; a porta de ferro e o pedregulho de themightyglider.
+    c5_pedra.mp3 (a pedra pendurada sobe): o guincho de corrente de bart, o ferro, a água e o metal do rubberduck e de bmaczero, a bola de
+    qubodup, o pedregulho de themightyglider e as gotas de ceoxblackj.
+    As notas da luz são a celesta e a harpa do FluidR3_GM. O fio da luz, o braseiro, a palavra, o portão, o sulco, a queda do abismo e o ar
+    dele são misturas, no motor, de arquivos de antes.
 
 Os arquivos foram recortados, filtrados, sobrepostos, emendados em laço,
 normalizados e convertidos para MP3 mono pelo script tools/build_audio.py

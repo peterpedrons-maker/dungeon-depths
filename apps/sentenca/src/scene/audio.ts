@@ -5,6 +5,7 @@
 // O navegador só libera áudio depois de um toque/tecla: unlock() cria tudo nesse momento.
 import { chapterRoom, type ChapterRoom } from './ambience';
 import { A_TOA, A_TOA_ESPERA, C4_AT, C4_FILES, cap4, lugar4, type Mesa } from './audioCap4';
+import { cap5, deslizar, type EntaoSom } from './audioCap5';
 import { phrase2, type Note2 } from './music2';
 import { phrase3, PROG3 } from './music3';
 import { phrase4, PROG4 } from './music4';
@@ -154,7 +155,8 @@ export type SfxName =
   // O CAPÍTULO 4, A TROCA (sonoplasta, docs/cap4/som.md): as misturas moram em audioCap4.ts. 'cap4' = as peças e as máquinas; 'lugar4' = o lugar e
   // a cena do Escrivão. O gesto da Troca é o método `troca`; o sino da praça, `sino` 'c' + quantas badaladas
   | 'cap4'
-  | 'lugar4';
+  | 'lugar4'
+  | 'cap5'; // (o capítulo 5, docs/cap5/som.md: audioCap5.ts)
 // OS SONS QUE FALTAVAM NO CAPÍTULO 3 (sonoplasta, DESIGN.md §230): as salas 6 a 11, o alçapão do atalho e a lanterna de «No Fundo». Nenhum nome
 // novo: são CHAVES novas (`key`) nos nomes que as salas já chamavam. Nenhuma diz o que falta fazer nem se está certo: cada uma soa o que se VÊ.
 //  · 'burnout' 'lamparina' (s6): a lamparina de uma testemunha apagada com a mão, um sopro pequeno e o pavio chiando;
@@ -241,7 +243,7 @@ const sstep = (a: number, b: number, x: number) => {
 const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
 
 // Muda quando qualquer arquivo de áudio é trocado: força o navegador/PWA a baixar de novo
-const AUDIO_VERSION = 27;
+const AUDIO_VERSION = 28;
 
 const SFX_FILES = [
   'step_stone_l', 'step_stone_r', 'step_stair_l', 'step_stair_r', 'step_rubble_l', 'step_rubble_r', 'step_rug', 'step_plate', 'step_water',
@@ -1056,7 +1058,7 @@ export class Sfx {
   private c4Raw = new Map<string, ArrayBuffer>();
   private c4On = false;
   private c4Gen = 0;
-  private c4L: Record<FonteSom | 'cav', LazyLoop | null> | null = null;
+  private c4L: Record<FonteSom | 'cav' | 'desliza' | 'luz', LazyLoop | null> | null = null;
   private bicaTom = 1; // (a altura da última bica: saindo de perto, ela some sem mudar de altura)
   private c4Tick() {
     const want = !!this.vg || this.contoN > 0 || (this.amb.chapter ?? 1) >= 4;
@@ -1105,6 +1107,9 @@ export class Sfx {
       brilho: mk('c4_brilho', { lp: 4000, pan: true, verb: [this.verbSend, 0.5] }),
       bica: mk('c2_trickle', { lp: 2600, pan: true, verb: [this.space, 0.3] }),
       cav: mk('vg_caverna', { lp: 1400, verb: [this.space, 0.15] }),
+      // (o Deslizar, docs/cap5/som.md)
+      desliza: mk('c5_desliza', { pan: true, verb: [this.space, 0.2] }),
+      luz: mk('c4_brilho', { lp: 5200, pan: true, verb: [this.space, 0.35] }),
     };
   }
   // (do `ambientTick`, ~10 vezes por segundo) as águas e o cristal por perto, e o ar da caverna em volta das ruínas
@@ -1946,6 +1951,9 @@ export class Sfx {
         if (key === 'oleo') this.oleoEm = now;
         cap4(this.mesa(), key ?? '', v, pan);
         break;
+      case 'cap5':
+        cap5(this.mesa(), key ?? '', v, pan);
+        break;
       case 'lugar4':
         lugar4(this.mesa(), key ?? '', v, pan);
         break;
@@ -2375,17 +2383,35 @@ export class Sfx {
       poe(0.3, 0.7, 0.005, lado(pa), 700);
     }
   }
-  // O DESLIZAR (engine/entao.ts). PROVISÓRIO, para as salas de teste do capítulo 5 (o de verdade é do sonoplasta)
-  entao(ev: 'pousa' | 'sai' | 'para' | 'nao' | 'pulso' | 'dispara' | 'apaga', pan = 0) {
+  // O DESLIZAR (engine/entao.ts; docs/cap5/som.md): os eventos do gesto e da cadeia (as misturas: audioCap5.ts). `r` = 0 o rastro do dado, 1 o do eco
+  entao(ev: EntaoSom, pan = 0, r = 0) {
     if (!this.ac || this.mode === 2) return;
-    const p = Math.max(-1, Math.min(1, pan)) * 0.7;
-    if (ev === 'pousa') this.sample('bounce2', 0.25, 1.4, 0, 0.12, p, 3800);
-    else if (ev === 'sai') this.corre('c4_troca', 0.6, p, p);
-    else if (ev === 'para') this.sample('c4_troca', 0.42, 1.2, 0, 0.22, p, 4200, C4_AT.poe[0], C4_AT.poe[1] / 1.2);
-    else if (ev === 'nao') this.sample('bounce2', 0.4, 0.8, 0, 0.1, p, 900);
-    else if (ev === 'pulso') this.note('celesta', 81, this.ac.currentTime, 0.07, { fadeIn: 0.004, fadeOut: 0.5, verb: 0.4, pan: p, toMusic: false });
-    else if (ev === 'dispara') this.note('celesta', 88, this.ac.currentTime, 0.08, { fadeIn: 0.004, fadeOut: 0.6, verb: 0.4, pan: p, toMusic: false });
-    else this.sample('face_echo', 0.05, 0.8, 0, 1, p, 1200);
+    this.gestoEm = this.ac.currentTime;
+    deslizar(this.mesa(), ev, pan, r);
+  }
+  // e os dois LAÇOS dele, chamados a cada quadro enquanto a coisa anda (0 = parou; sem chamada por 0,25 s, calam: o jogo pausado, a sala trocada):
+  // o dado correndo no polido, e a luz correndo no rastro (um fio de vidro, quase nada)
+  private entaoV = { corre: 0, correPan: 0, correEm: -9, luz: 0, luzPan: 0, luzEm: -9 };
+  entaoCorre(k: number, pan = 0) {
+    if (!this.ac) return;
+    Object.assign(this.entaoV, { corre: k, correPan: pan, correEm: this.ac.currentTime });
+    this.entaoTick(this.ac.currentTime); // (para no mesmo quadro em que o dado para)
+  }
+  entaoLuz(k: number, pan = 0) {
+    if (!this.ac) return;
+    Object.assign(this.entaoV, { luz: k, luzPan: pan, luzEm: this.ac.currentTime });
+  }
+  private entaoTick(now: number) {
+    const L = this.c4L;
+    if (!L) return;
+    const e = this.entaoV;
+    const on = this.mode !== 2 && !this.amb.paused;
+    const c = on && now - e.correEm < 0.25 ? e.corre : 0;
+    L.desliza?.set(0.32 * c, now, c > 0 ? 0.05 : 0.035, c > 0 ? 0.94 + 0.08 * c : 0);
+    if (L.desliza?.playing) L.desliza.pan?.pan.setTargetAtTime(Math.max(-1, Math.min(1, e.correPan)) * 0.7, now, 0.08);
+    const l = on && now - e.luzEm < 0.25 ? e.luz : 0;
+    L.luz?.set(0.11 * l, now, l > 0 ? 0.12 : 0.16, 1.5);
+    if (L.luz?.playing) L.luz.pan?.pan.setTargetAtTime(Math.max(-1, Math.min(1, e.luzPan)) * 0.7, now, 0.12);
   }
   // (a Troca) a pedra correndo de um lado (`de`) para o outro (`ate`) em 0,46 s
   private corre(name: string, vol: number, de: number, ate: number) {
@@ -4097,6 +4123,7 @@ export class Sfx {
       this.mechTick(now);
       this.aguaTick(now);
       this.trilhaTick(now);
+      this.entaoTick(now);
       this.c4Fontes(now, amb, on);
       const fl = this.fireLevel;
       if (this.fireG) this.fireG.gain.setTargetAtTime(this.mode === 2 ? 0 : fl * 0.95 * duck * Math.sqrt(boost), now, 0.1);

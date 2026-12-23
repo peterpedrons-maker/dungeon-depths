@@ -1,8 +1,8 @@
-// O QUE É IGUAL NAS SALAS DO DESLIZAR (capítulo 5; docs/cap5/puzzles.md §0): as faixas polidas com um sulco por metro, a pedra de parada, a alavanca
-// de uma vez só, a HISTÓRIA que a luz contou e a leitura do bloco SALA. É GRAYBOX: a arte fina é do cenógrafo; as posições vêm do bloco SALA.
+// O QUE É IGUAL NAS SALAS DO DESLIZAR (capítulo 5; docs/cap5/puzzles.md §0): as faixas polidas (o contrato do motor), a alavanca de uma vez
+// só, a HISTÓRIA que a luz contou e a leitura do bloco SALA. O desenho do chão e da rocha é o de `c5arte.ts`; as posições vêm do bloco SALA.
 import * as THREE from 'three';
 import type { Kit } from '../kit';
-import { Batch } from '../peso';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Box, Ctx, Rect } from '../types';
 
 export interface ParadaSala {
@@ -10,12 +10,6 @@ export interface ParadaSala {
   tipo: string;
   p: number[];
 }
-const pondo = (o: THREE.Object3D) => {
-  o.userData.noCollide = true;
-  o.userData.noPlan = true;
-  return o;
-};
-
 // as faixas (retas, no eixo) do bloco SALA → os retângulos polidos do contrato (`Room.polido`)
 export function polidoDe(paradas: ParadaSala[], faixas: string[][], larg: number): [number, number, number, number, number][] {
   const P = new Map(paradas.map((p) => [p.id, p.p]));
@@ -26,52 +20,44 @@ export function polidoDe(paradas: ParadaSala[], faixas: string[][], larg: number
   });
 }
 
-// O DESENHO DO CHÃO: a faixa lisa e molhada, um sulco atravessado por metro (entre as paradas) e, em cada parada, o disco gasto onde o dado descansa
-export function chaoPolido(kit: Kit, paradas: ParadaSala[], faixas: string[][], larg: number) {
-  const liso = new THREE.MeshPhongMaterial({ color: 0x77718f, shininess: 90, specular: 0x9a92b8 });
-  const sulco = new THREE.MeshLambertMaterial({ color: 0x2a2734 });
-  const disco = new THREE.MeshPhongMaterial({ color: 0x9d97b4, shininess: 90, specular: 0xb4acd0 });
-  const B = new Batch();
-  const P = new Map(paradas.map((p) => [p.id, p.p]));
-  const deita = (geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number) => {
-    geo.rotateX(-Math.PI / 2);
-    const m = new THREE.Mesh(geo, mat);
-    m.position.set(x, y, z);
-    B.add(m);
-  };
-  for (const [x0, z0, x1, z1] of polidoDe(paradas, faixas, larg)) deita(new THREE.PlaneGeometry(x1 - x0, z1 - z0), liso, (x0 + x1) / 2, 0.006, (z0 + z1) / 2);
-  for (const [a, b] of faixas) {
-    const [p, q] = [P.get(a)!, P.get(b)!];
-    const m = Math.round(Math.hypot(q[0] - p[0], q[1] - p[1]));
-    const emX = p[1] === q[1];
-    for (let k = 1; k < m; k++) deita(new THREE.PlaneGeometry(emX ? 0.05 : larg * 0.8, emX ? larg * 0.8 : 0.05), sulco, p[0] + ((q[0] - p[0]) * k) / m, 0.01, p[1] + ((q[1] - p[1]) * k) / m);
-  }
-  for (const p of paradas) deita(new THREE.CircleGeometry(0.27, 20), disco, p.p[0], 0.012, p.p[1]);
-  for (const m of B.flush(kit, false)) {
-    pondo(m);
-    m.receiveShadow = true;
-  }
-}
-
 // A ALAVANCA de uma vez só: desce e trava, até a sala recomeçar. `lado` = para onde ela tomba (em x)
 export function alavanca(kit: Kit, boxes: Box[], rects: Rect[], x: number, z: number, lado: 1 | -1) {
-  const ferro = new THREE.MeshLambertMaterial({ color: 0x5a5148 });
-  const punho = new THREE.MeshLambertMaterial({ color: 0xa8763c });
+  // (cenógrafo) forjada: a sapata pregada na pedra, as duas bochechas com o pino, o arco com os dois batentes (em cima e embaixo: vê-se até onde ela
+  // desce), a haste que afina e o punho de madeira polido pela mão, com o botão de latão
+  const ferro = new THREE.MeshLambertMaterial({ color: 0x6b6672, emissive: 0x0c0b10 });
+  const punho = new THREE.MeshLambertMaterial({ color: 0xb07a44, emissive: 0x1c1006 });
+  const latao = new THREE.MeshLambertMaterial({ color: 0xc8a050, emissive: 0x20160a });
+  const junta = (gs: THREE.BufferGeometry[], m: THREE.Material) => {
+    const a = new THREE.Mesh(mergeGeometries(gs.map((q) => (q.index ? q.toNonIndexed() : q)))!, m);
+    a.castShadow = true;
+    return a;
+  };
+  const cx = (w: number, h: number, d: number, px: number, py: number, pz: number) => new THREE.BoxGeometry(w, h, d).translate(px, py, pz);
   const g = new THREE.Group();
   g.position.set(x, 0, z);
-  const base = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.3, 0.36), ferro);
-  base.position.y = 0.15;
+  const base = junta(
+    [
+      cx(0.4, 0.06, 0.4, 0, 0.03, 0),
+      ...[-1, 1].flatMap((a) => [-1, 1].map((b) => new THREE.CylinderGeometry(0.028, 0.034, 0.03, 6).translate(a * 0.15, 0.07, b * 0.15))),
+      ...[-1, 1].flatMap((b) => [cx(0.24, 0.2, 0.045, 0, 0.16, b * 0.085), cx(0.13, 0.12, 0.045, 0, 0.3, b * 0.085)]),
+      new THREE.CylinderGeometry(0.04, 0.04, 0.26, 8).rotateX(Math.PI / 2).translate(0, 0.28, 0),
+      // o arco e os batentes
+      new THREE.TorusGeometry(0.44, 0.018, 4, 16, 1.5).rotateZ(Math.PI / 2 - 0.75 - lado * 0.05).translate(0, 0.28, 0.115),
+      ...[-0.5, 0.6].map((a) => cx(0.05, 0.12, 0.06, 0, 0.44, 0).rotateZ(-lado * (a + Math.sign(a) * 0.13)).translate(0, 0.28, 0.115)),
+    ],
+    ferro,
+  );
   const braco = new THREE.Group();
   braco.position.y = 0.28;
-  const haste = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.86, 0.07), ferro);
-  haste.position.y = 0.43;
-  const mao = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.24, 0.11), punho);
-  mao.position.y = 0.84;
-  braco.add(haste, mao);
+  const haste = junta([new THREE.CylinderGeometry(0.026, 0.045, 0.74, 6).translate(0, 0.36, 0), new THREE.CylinderGeometry(0.07, 0.07, 0.1, 10).rotateX(Math.PI / 2), new THREE.CylinderGeometry(0.052, 0.052, 0.03, 8).translate(0, 0.7, 0)], ferro);
+  const mao = junta([new THREE.CylinderGeometry(0.044, 0.05, 0.11, 8).translate(0, 0.77, 0), new THREE.CylinderGeometry(0.05, 0.044, 0.11, 8).translate(0, 0.88, 0)], punho);
+  const bola = junta([new THREE.SphereGeometry(0.055, 8, 6).translate(0, 0.96, 0)], latao);
+  braco.add(haste, mao, bola);
   g.add(base, braco);
   kit.group.add(g);
+  kit.contact(x, z, 0.8, 0.8);
   for (const m of [base, haste, mao]) kit.surfaces.push(m);
-  haste.userData.noCollide = mao.userData.noCollide = true; // (o braço se mexe: a caixa da base segura o jogador e o dado)
+  haste.userData.noCollide = mao.userData.noCollide = bola.userData.noCollide = true; // (o braço se mexe: a caixa da base segura o jogador e o dado)
   boxes.push({ min: new THREE.Vector3(x - 0.2, 0, z - 0.2), max: new THREE.Vector3(x + 0.2, 1.1, z + 0.2) });
   rects.push([x - 0.2, z - 0.2, x + 0.2, z + 0.2]);
   let k = 0;

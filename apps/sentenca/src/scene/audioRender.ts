@@ -2,6 +2,7 @@
 // DEMONSTRAÇÃO (DESIGN.md §79): a mesma classe Sfx, os mesmos arquivos e a mesma música composta na hora; o tempo anda em passos de ~11 ms
 // (suspend/resume) e, a cada passo, o motor recebe um tick() como no jogo. Devolve um WAV estéreo em base64.
 import type { ModoEscrivao } from './musicEscrivao';
+import type { EntaoSom } from './audioCap5';
 import { Sfx, type AmbientState, type MusicScene, type ProCena, type ProEvento, type SfxName, type StepKind } from './audio';
 
 // [tempo (s), operação, ...argumentos]
@@ -51,7 +52,10 @@ export type RenderOp =
   // (docs/som_escrivao.md) o Escrivão à vista por s segundos: a sala chama `escrivao(modo)` a cada passo, como no jogo
   | [number, 'esc', ModoEscrivao, number]
   | [number, 'trilha', number, number] // (docs/cap4/som.md) o fogo correndo: nível e lado, até a próxima (0 = parou)
-  | [number, 'troca', 'marca' | 'desfaz' | 'troca' | 'quica', number?, number?];
+  | [number, 'troca', 'marca' | 'desfaz' | 'troca' | 'quica', number?, number?]
+  // (docs/cap5/som.md) um evento do Deslizar (lado, rastro); o dado correndo por s segundos, de um lado a outro; a luz correndo, idem
+  | [number, 'entao', EntaoSom, number?, number?]
+  | [number, 'corre' | 'luz', number, number, number];
 
 type Priv = {
   sample(name: string, vol?: number, rate?: number, delay?: number, verb?: number, pan?: number): void;
@@ -95,8 +99,16 @@ export async function renderAudio(secs: number, ops: RenderOp[], sr = 48000, dry
     }
     s.viagemCena(vgS * vgS * (3 - 2 * vgS), vel);
   };
+  const anda = { corre: null as null | [number, number, number, number], luz: null as null | [number, number, number, number] };
   const run = (t: number) => {
     vgPasso(t);
+    for (const q of ['corre', 'luz'] as const) {
+      const a = anda[q];
+      if (!a) continue;
+      const u = (t - a[0]) / a[1];
+      s[q === 'corre' ? 'entaoCorre' : 'entaoLuz'](u < 1 ? 1 : 0, a[2] + (a[3] - a[2]) * Math.min(1, u));
+      if (u >= 1) anda[q] = null;
+    }
     if (tri.v > 0) s.trilha(tri.v, tri.pan);
     if (t < hold.until) s.chainHold(hold.lv);
     for (const a of aguas) if (t < a.until) s.aguaHold(a.k, a.pan);
@@ -123,6 +135,13 @@ export async function renderAudio(secs: number, ops: RenderOp[], sr = 48000, dry
           break;
         case 'troca':
           s.troca(o[2], o[3] ?? 0, o[4] ?? 0);
+          break;
+        case 'entao':
+          s.entao(o[2], o[3] ?? 0, o[4] ?? 0);
+          break;
+        case 'corre':
+        case 'luz':
+          anda[o[1]] = [o[0], o[2], o[3], o[4]];
           break;
         case 'ambient':
           amb = { ...amb, ...o[2] };

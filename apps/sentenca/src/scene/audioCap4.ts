@@ -14,7 +14,7 @@ export interface Mesa {
   // como de longe, através de alguma coisa (a lembrança: `memory`); com `sala`, é aqui mesmo: só o filtro, e a reverberação da sala
   m(name: string, vol: number, rate: number, pan: number, o?: { delay?: number; off?: number; dur?: number; hp?: number; lp?: number; echo?: number; sala?: number }): void;
   // um instrumento gravado
-  n(inst: string, midi: number, delay: number, vol: number, o: { fadeIn?: number; hold?: number; fadeOut?: number; verb?: number }): void;
+  n(inst: string, midi: number, delay: number, vol: number, o: { fadeIn?: number; hold?: number; fadeOut?: number; verb?: number; pan?: number }): void;
   musica(depth: number, hold: number, release: number): void; // a música abre espaço
   abre(secs: number): void; // o ambiente baixa por uns segundos
 }
@@ -24,7 +24,9 @@ export const C4_FILES = ['c4_troca', 'c4_pedra', 'c4_tabua', 'c4_viga', 'c4_ferr
   // (as da 1ª história do Contador, musicConto.ts e audio.ts `contoFx`)
   'conto_rua', 'conto_murmurio', 'conto_criancas', 'conto_riso', 'conto_caco', 'conto_cinzel',
   // (e as da 2ª)
-  'conto_festa', 'conto_passaros', 'conto_casa'];
+  'conto_festa', 'conto_passaros', 'conto_casa',
+  // (e as do capítulo 5, na mesma metade do mundo: audioCap5.ts)
+  'c5_desliza', 'c5_dado', 'c5_chega', 'c5_apaga', 'c5_alavanca', 'c5_pedra'];
 // onde começa cada parte dos arquivos de duas partes (início, duração): os mesmos tempos de tools/build_audio.py
 export const C4_AT = {
   vai: [0, 0.46], poe: [0.55, 0.46], // c4_troca: a pedra correndo; a pedra assentando

@@ -69,6 +69,10 @@ export const CHAPTER_ROOM: Record<number, ChapterRoom> = {
   // vento de fora; nenhuma máquina longe (aqui ninguém trabalha mais); gota rara, grande e quase sempre em outro canto; a pedra seca do templo
   // devolve claro, com a cauda comprida. As águas e os cristais são de cada sala (`Ambience.fontes`)
   4: { windTone: 0.6, air: 0.03, trickle: 0, trickleNear: 0.06, dripBase: 0.06, dripEvery: [3.0, 9.0], dripFar: 0.65, bigDrips: 0.3, dripRate: [0.8, 1.0], iron: null, verbLP: 5600, sizeK: 1.1, nearK: 0.9, caverna: 0.05 },
+  // 5 · Deslizar: O ABISMO POLIDO (docs/cap5/som.md). Pedra lisa e molhada em volta de um buraco de 36 m: a água da cidade entrou junto e escorre por toda
+  // parte, um fio; pinga mais que nas ruínas, gota pequena e perto, ou grande e longe, lá embaixo; o liso devolve claro e de perto; por trás de tudo, o
+  // vazio (o ar da caverna, um pouco mais que no 4) e nenhuma máquina. O sulco e a queda do abismo são de cada sala (`Ambience.fontes`)
+  5: { windTone: 0.75, air: 0.02, trickle: 0.014, trickleNear: 0.08, dripBase: 0.16, dripEvery: [2.4, 7.5], dripFar: 0.5, bigDrips: 0.35, dripRate: [0.85, 1.1], iron: null, verbLP: 6800, sizeK: 1.1, nearK: 1.15, caverna: 0.065 },
 };
 // AJUDA (docs/cap4/som.md): o quarto de um lugar MUDO, só com o fogo e os passos: nada pinga, nada corre, nem a caverna se ouve
 export const QUARTO_MUDO: Partial<ChapterRoom> = { air: 0, trickle: 0, trickleNear: 0, dripBase: 0, caverna: 0, windTone: 0.35 };
