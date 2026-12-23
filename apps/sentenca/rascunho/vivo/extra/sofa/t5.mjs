@@ -1,0 +1,11 @@
+import { createRequire } from 'node:module'; const { chromium } = createRequire(import.meta.url)('playwright');
+const U='http://127.0.0.1:5330/?cap5=1&titulo=0&intro=0&splash=0&lang=pt'; const b=await chromium.launch(); const p=await b.newPage({viewport:{width:640,height:360}}); p.on('pageerror',e=>console.log('ERRO',e.message));
+const pronto=()=>p.waitForFunction(()=>window.__mdd?.boot?.().mode==='play',null,{timeout:50000});
+await p.goto(U+'&ir=encosta'); await pronto();
+const ini=await p.evaluate(()=>({f:window.__mdd.flags(),s:window.__mdd.state(),k:Object.keys(window.__mdd.state())})); console.log(JSON.stringify(ini.s).slice(0,400));
+const g={}; for(const k in ini.f) if(ini.f[k]) g[k]=true; for(const k of ['prologo','intro','caderno','fogo','sofa5','sofa5palavra','sofa5fim','licenca5','licenca5dado']) g[k]=true;
+const sala=ini.s.room??ini.s.i??ini.s.active;
+await p.evaluate(({g,sala})=>{localStorage.setItem('mdd-slot1-progress',JSON.stringify({flags:g,burned:{}}));localStorage.setItem('mdd-slot1-meta',JSON.stringify({room:sala,roomName:'Encosta',x:0,z:0,feet:0,yaw:0,solvedHere:true,bonus:[],metade:1,fora:[],time:9,chapter:5,duro:true,done:[],at:Date.now()}));},{g,sala});
+await p.goto(U); await pronto(); await p.waitForTimeout(1000);
+const r=await p.evaluate(()=>({fl:Object.keys(window.__mdd.flags()).filter(k=>/sofa/.test(k)&&window.__mdd.flags()[k]),s:!!window.__c5sofa,st:JSON.stringify(window.__mdd.state()).slice(0,200),e:window.__c5sofa?(({casas,...e})=>e)(window.__c5sofa()):null}));
+console.log(JSON.stringify(r).slice(0,900)); await b.close();

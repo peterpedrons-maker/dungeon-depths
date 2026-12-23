@@ -80,7 +80,7 @@ tem(4, 'publicado (o padrão, sem ?cap4=1; a demo continua só com o capítulo 1
 // planta; null = fora do capítulo), a coisa, e a prova: o arquivo da sala e o que se procura nele, ou uma função. Sala nova: preencher a prova dela.
 const CAP5_ABERTO = !/export const CAP5 = [^\n]*Q\.get\('cap5'\) === '1'/.test(le('scene/plan.ts'));
 const salas5 = JSON.parse(le('scene/planta_cap5.json')).salas.map((s) => s.n);
-const TODAS5 = ['Pedra Molhada', 'Escorregão', 'Frio nos Pés', 'A Beira', 'Ferrugem', 'Água Parada', 'Boca Seca', 'Com Licença', 'Bem Encerado', 'Encosta', 's11', 's12', 's13', 's14', 's15', 's16']; // (o nome entra quando a sala entra)
+const TODAS5 = ['Pedra Molhada', 'Escorregão', 'Frio nos Pés', 'A Beira', 'Ferrugem', 'Água Parada', 'Boca Seca', 'Com Licença', 'Bem Encerado', 'Encosta', 'Quem Vem Lá', 's12', 's13', 's14', 's15', 's16']; // (o nome entra quando a sala entra)
 const O5 = [
   ['Pedra Molhada', 'o cartão «CINCO · A Ordem» (s1)', 'c5pedramolhada', /cartao\(5, 'open'\)/],
   ['Pedra Molhada', 'os ecos que escorregam em ordem (s1)', 'c5pedramolhada', /calhaDosEcos\(/],
@@ -104,7 +104,8 @@ const O5 = [
   ['Bem Encerado', 'achado de MEMÓRIA: os dois relevos (s9)', 'c5bemencerado', /'esteve' : 'esta'/], ['Bem Encerado', 'FORTE e FRACO, as duas correntes (s9)', 'c5bemencerado', /"palavra": "forte"/],
   ['Bem Encerado', 'ecos parados no polido (s9)', 'c5bemencerado', /makeEco\(/], ['Bem Encerado', 'pergunta LEMBRAR (s9 → s10)', 'quiz', /room: 'Bem Encerado'/],
   ['Encosta', 'respiro: o Escrivão, 3ª vez, a conversa a giz (s10)', 'sofaCena', /entende\(/],
-  ['s11', 'ecos como peça; o eco dela com o dado (s11)'], ['s11', 'achado de VIR (s11)'],
+  ['Quem Vem Lá', 'ecos como peça: a gente que anda (s11)', 'c5quemvemla', /casacheiaRegra/], ['Quem Vem Lá', 'o eco dela com o dado, ao fundo, nunca peça (s11)', 'c5quemvemla', /dadoDela/],
+  ['Quem Vem Lá', 'achado de VIR: o biombo diante da escada (s11)', 'c5quemvemla', /\(\['vir', 'ir'\] as const\)/],
   ['s12', 'folha p43 (s12)'],
   ['s13', 'o Escrivão, 4ª vez; o Contador (s13)'], ['s13', 'gema 2, o desvio da calha (s13)'],
   ['s14', 'achado de FOGO (s14)'], ['s14', 'folha p44 (s14)'],

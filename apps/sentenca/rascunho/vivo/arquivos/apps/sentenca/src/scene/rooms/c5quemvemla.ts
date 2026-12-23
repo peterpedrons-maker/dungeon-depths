@@ -32,6 +32,8 @@ const SALA = {
   "mundo": {"origem": [89.0, 130.0], "nota": "x do mundo = 89 + x; y do mundo = 130 + z", "entrada": {"parede": "W", "z": -2.0, "de": "a s10; entra-se a -114, num patamar 2 m acima do chão"}, "saida": {"parede": "W", "z": -18.0, "para": "a s12"}},
   "larg": 0.9,
   "R": 0.22,
+  "mao": 1.34,
+  "fisica4": {"speed": 10, "up": 0.1, "g": 14, "e": 0.35, "fr": 3},
   "patamar": {"rect": [-9.0, -3.2, -7.2, 0.0], "y": 2.0, "n": 7, "passo": 0.34},
   "biombo": {"x": -2.9, "z0": -3.1, "z1": -0.1, "h": 2.7},
   "alavanca": [-0.95, -8.75],

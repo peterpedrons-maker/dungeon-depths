@@ -483,7 +483,10 @@ export function buildC5BemEncerado(ctx: Ctx): Room {
         const v = volta >= 0 ? 5.5 : 7 * pressa(tempo);
         const de = Math.floor(q.ang);
         q.ang = Math.min(q.giro, q.ang + v * dt);
-        if (volta >= 0 && Math.floor(q.ang) > de) soa(`${Math.floor(q.ang) % DENTES ? 'dente' : 'cai'}${tambores.indexOf(q)}`, q.p, 0.4);
+        if (volta >= 0 && Math.floor(q.ang) > de) {
+          soa(`${Math.floor(q.ang) % DENTES ? 'dente' : 'cai'}${tambores.indexOf(q)}`, q.p, 0.4);
+          if (!(Math.floor(q.ang) % DENTES)) q.bate();
+        }
         poeRoda(q);
       }
       if (puxada) {

@@ -147,8 +147,10 @@ auto-mira das casas, o ✕, a troca à vista, `ctx.troca`, `__mdd.troca()`. Os s
   `?cap5=1&ir=pedramolhada` ; ele pediu a 3 e a 4 em 23/12 («Pode.»). A conta do capítulo sai em `node tools/verify_orcamento.mjs` (atualizada a cada sala); de duas em duas, com link de teste para o Pedro.
   **Salas 3 a 6** no ar (`DESIGN.md` §284 a §288). **Salas 7 «Boca Seca» e 8 «Com Licença»** (23/12, `DESIGN.md` §289): puzzle, arte, sons (aprovados pelo Pedro) e textos no ar na v407,
   por `?cap5=1&ir=bocaseca` e `?cap5=1&ir=comlicenca`. Orçamento: a s7 cumpre o achado e a pergunta IR e o título OUVIR; a s8, o título ESPERAR, a 2ª aparição do Escrivão e o
-  dado que conta os passos. **Em feitura (pedido do Pedro, 23/12): as salas 9 «Bem Encerado» e 10 «Encosta»** (na tela «Sofá»; textos em `docs/cap5/textos.md` §12 e §13):
-  as duas funcionam na forma simples; arte e sons em feitura. Decisão do Pedro (23/12): a «VOCÊ NOME ?» o Escrivão **não responde**. As salas 11 e 12: puzzle em projeto.
+  dado que conta os passos. **Salas 9 «Bem Encerado» e 10 «Encosta»** (na tela «Sofá»; `DESIGN.md` §290) no ar na v408, por
+  `?cap5=1&ir=bemencerado` e `?cap5=1&ir=encosta` (falta o ouvido do Pedro para os sons). Orçamento: a s9 cumpre a folha p42, o achado de MEMÓRIA, FORTE e FRACO, dois ecos, a
+  pergunta LEMBRAR e o título BOM; a s10, o respiro 2, a 3ª aparição do Escrivão e a conversa a giz (à «VOCÊ NOME ?» ele **não responde**: decisão do Pedro, 23/12).
+  **Em feitura: as salas 11 «Quem Vem Lá» e 12 «Parapeito»** (o puzzle).
 
 ## Próximos passos (em ordem)
 

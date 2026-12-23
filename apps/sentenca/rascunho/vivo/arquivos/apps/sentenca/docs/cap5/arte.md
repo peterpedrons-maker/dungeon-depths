@@ -1,0 +1,329 @@
+# Capítulo 5 · Deslizar · a arte (quadro de estilo, proposta do `cenografo`)
+
+> Só para ver: `?vitrine=cap5` (`src/scene/rooms/cap5estilo.ts`; peças comuns em `src/scene/fundo.ts`). Fora do jogo, sem puzzle, nada salvo.
+> Captura: `capitulos/cap5.png` na pasta de rascunho da sessão (1600×900, a vista `meio`).
+
+**«O abismo polido».** Perto do centro a Casa já não foi construída nem escavada: foi **gasta**. Algo escorregou ali por tanto tempo que a rocha
+ficou lisa como espelho. O quadro mostra, do alto da borda de uma calha natural polida (com os **dois sulcos** de quem desceu por ela mil vezes:
+os trilhos da face, como relevo e não como peça de puzzle), a descida em curva até um **lago parado que espelha de verdade** (`Reflector` do
+Three.js: o braseiro, a laje e ela aparecem de cabeça para baixo na água); na ponta da calha, a pedra redonda que desceu e parou. Do outro lado,
+numa laje lisa, o braseiro aceso e **o Escrivão de pé** (o modelo de hoje, inteiro: o manto só se desfaz depois da nota), a coisa de mais cor do
+quadro sem fazer nada; atrás dela, a fenda por onde se segue, com o **título a giz** em cima (os autos já escritos, F5 s4; as palavras postas
+são só para ver o lugar, o texto é do narrador). Lâminas de rocha polida sobem do lago e somem no escuro; uma tocha numa delas, a meia descida.
+**Paleta** (`PALETTE_CAP5`, 32 cores = 15 de pedra + as 17 que nunca saem): violeta frio do preto ao claro do polimento, e a pedra acesa pela
+chama passa por um malva e três terracotas apagadas (sem elas a pedra violeta acesa caía no vermelho do fogo e fazia um anel vermelho em volta
+de cada chama; ainda sobra um pouco, no fundo, atrás do braseiro). A direção pedia ~25: com as 17 da gramática (fogo, dourado, marfim, ela, cal)
+não cabe; sobra pedra para 15. **Luz:** só fogo (braseiro e uma tocha), mais um preenchimento frio e fraco de cima, para o polido pegar o
+violeta; nenhum furo (do 5 em diante não há). **Não testado:** desempenho do espelho no celular (o `Reflector` desenha a sala duas vezes; numa
+sala de verdade, um espelho por sala, pequeno, e a opção de desligá-lo na qualidade baixa). [DECIDIR] o espelho de verdade (mais bonito, mais
+caro) ou o reflexo falso da Cisterna do capítulo 1 (barato).
+
+---
+
+# A sala 4 («Fim do Mundo») e o abismo visto dela · 23/12
+
+**A intenção.** Um lugar de parar. Quem entra pelo leste vê primeiro o vazio à esquerda, com o giz brilhando do outro lado; a pedra gasta leva até a borda. O frio sobe do abismo; o único fogo da
+sala está no fim, em cima da escada do atalho.
+
+## Os sete títulos
+Na tela pequena do jogo (180 linhas numa janela de 960 × 540), um metro a 28 m dá uns 5 pixels. Com 1,25 m, o símbolo tinha 6. Agora os símbolos têm de 3 a 3,7 m (o de FICAR, 6,6 m, porque só risca o
+terço do meio da célula), o traço quase não falha (`longe`, em `inscription.ts`), o giz não perde a cor na névoa e a pedra atrás é lisa e mais escura (`lousa`, em `abismo.ts`).
+
+| boca | título | tamanho na tela, em pixels do jogo (largura × altura da célula) | de onde se lê |
+|---|---|---|---|
+| s6 | FICAR | 16 × 24 a 12 × 30 | da ponta leste até x -5; no extremo oeste fica de lado |
+| s8 | ESPERAR | 15 × 17 a 21 × 21 | da borda inteira; o anel de FICAR fecha-se em 960 × 540 |
+| s12 | ALGUÉM | 13 × 15 a 17 × 16 | da borda inteira |
+| s13 | VIR | 11 × 13 a 17 × 16 | da borda inteira |
+| s14 | POUSAR | uns 12 × 11 | **só da metade oeste** (x < 0): a leste, a própria calha tapa a porta e o título |
+| portão do 6 | PEQUENO | 11 × 12 a 12 × 14 | da borda inteira; melhor do leste |
+| boca do 6 | DENTRO | 12 × 12 a 15 × 13 | da borda inteira |
+
+- **Dois ficam ao lado da boca, e não em cima.** O da s14, porque em cima a calha o escondia de quase toda a borda. O da boca do 6, porque ali passam as calhas do dado da s12
+  (`tools/verify_c5_pista12.mjs` lê `TITULOS` e confere).
+- As posições e os tamanhos moram em `TITULOS`; o traço e a célula, em `TRACO` e `CELULA` (`rooms/c5abismo.ts`).
+
+## O fundo
+- A névoa começa a 27 m e fecha a 39,2 (eram 19 e 38,5): o fundo está a 28.
+- O lago é a mancha mais clara lá embaixo, com a linha da água desenhada na pedra; a calha é clara e quase cinza (no violeta cheio, o brilho caía no roxo que é só dela); o portão do 6 tem o fundo claro e as
+  barras escuras contra ele. Só luz fria: os quatro braseiros continuam apagados.
+- **Os pontos cor-de-rosa** eram duas coisas: as brasas apagadas, que têm um vermelho próprio, e a pedra acesa de perto, que passava do laranja. As brasas ficam sem brilho enquanto o fogo não
+  acende, e o quente da rocha para entre a terracota e o ouro.
+- **Os ecos:** três de pé na margem do leste e um sentado na ponta do monte, em pedra seca, de frente para a água. A oeste não há pedra seca. São um quarto maiores que gente; a s13, de perto, decide.
+
+## A beira
+- **O chão** tem a faixa gasta de porta a porta, que se abre até a borda, e três lugares onde mais se parou. **O fio d'água** brota do pé da parede, corre num rego e cai da borda, desfazendo-se.
+- **Quem passou:** um banco de rocha com dois assentos gastos e uma manta enrolada; e uma pilha de quatro pedras na beira. Mais nada.
+- **O atalho:** degraus claros no meio, a boca redonda como as do abismo e, por ela, a cantaria do corredor da cidade. A tampa da s1, por baixo, tem travessas, e a luz da sala passa pelas frestas enquanto está fechada.
+- Os dois cantos têm um pilar de rocha, que fecha a junta com a parede do abismo.
+
+## O que falta
+- A porta do oeste acaba numa luz amarela chapada enquanto a s5 não existe: é o ponto mais claro da sala.
+- As calhas do lado de lá da parede do oeste ficam atrás da queda para quem olha do leste da beira; do meio (x 0) para o oeste se veem inteiras.
+
+## As calhas do dado (a pista da s12, em `abismo.ts`)
+- **O traçado é o da ficha** (`docs/cap5/puzzles.md` §12, bloco CALHAS), copiado em `NOS` e `CALHAS`: se mudar lá, muda aqui. 60 cm de largura, a 30 cm da rocha, nunca a mais de 36 cm dela.
+- **O que se lê a 30 m é a borda**, grossa e clara; o rego é escuro. Todas têm a mesma pedra, a mesma largura e o mesmo desgaste: nada diz qual é a certa. No sul e no canto, onde a luz da queda quase
+  não chega, a pedra é mais clara por igual. É mais clara que a rocha e menos que o giz dos títulos.
+- **A rocha em volta** é alisada e escurecida (`daPista`): nenhum sulco da rosca corre junto delas.
+- **As três pontas partidas** acabam em dentes meio metro antes, com o último caco solto, meio caído. As três iguais.
+- **A fresta** é um vão de 50 cm com o fundo preto. O cotovelo dela não se vê: é da sala do parapeito.
+- **Os quatro braseiros** ficam em nichos de 1,3 × 1,05 m, no pé dos quais a calha passa. São tigelas de pedra clara: a coluna de ferro das outras salas, escura, sumia no vão. Apagados, não brilham.
+- **A boca do tobogã** está fechada com pedra na face de dentro; na vitrine (`?vitrine=abismo`) continua aberta, para se andar nela.
+- Nenhum aparelho de verdade foi medido.
+
+---
+
+# A sala 3 («Frio nos Pés») · 23/12
+
+**A intenção.** A sala de pesar. A rocha é a mesma das duas primeiras, mais fria e com menos fogo; no fundo dela, uma balança do tamanho da parede. Quem entra vê primeiro a balança e as pedras; o
+chão liso as espelha. As formas estão em `rooms/c5balanca.ts`; a sala, o puzzle e a física, em `rooms/c5frionospes.ts`.
+
+## A balança
+- **É uma coisa só com a porta:** um espigão de rocha desce até o arco e segura o eixo; o travessão de ferro é fundo no meio e fino nas pontas; em cada ponta, uma corrente, um quadro de ferro e o prato.
+- **A palavra está no quadro**, com 0,98 m, e anda com o prato (eram 0,4 m, embaixo dele, no vão que o jogador precisa ver).
+- **O nível se vê por coisas paradas:** a banqueta de pedra atrás de cada prato (no nível, a borda do prato e a dela são uma linha só) e o veio reto do espigão (no nível, o fiel de bronze o
+  cobre; os dois estão quase encostados, para se cobrirem também de quem olha de lado, do patamar). Com um de
+  diferença, os quadros ficam 0,62 m desencontrados. Nenhuma marca diz até onde se pode pender.
+
+## As pedras
+- **São o que há de bruto:** lascadas, cinzentas, todas do mesmo tamanho, enfiadas numa corrente. São a coisa mais clara da parede, e a rocha atrás delas é mais escura (`FUNDO`).
+- **De uma à outra são 0,52 m** (eram 0,43): o vão de 14 cm é o que as separa a 16 m. A pedra de baixo de cada cacho está onde estava; o tempo de queda é o mesmo. São mais altas que largas, para
+  sobrar parede entre um cacho e outro.
+- **O sétimo cacho** está no mesmo lugar, um pouco mais escuro que os outros e sem luz. A curva do alto da parede do sul ficou menor (`altoS`), porque a rocha engolia a segunda pedra dele.
+
+## O chão
+- **Espelha a balança** (`espelho`, em `chao5`): o raio devolvido até o plano dos cachos, numa conta do shader, sem desenhar a sala outra vez. As pedras que caem caem também no reflexo. Na qualidade
+  baixa não há espelho.
+- **Os marcos dos pinos:** o nome de cada cacho está numa pedra baixa e inclinada, no mesmo lugar de antes. No graybox o número ficara de pé, meio enterrado no chão.
+- **O pino** afunda na gola quando a luz chega, e a corrente do cacho, sem peso, foge para o teto.
+
+## O frio e quem passou
+- Duas tochas (eram quatro), nenhuma perto da balança; a luz da pedra é mais azul. O bafo do jogador sai a cada cinco segundos, pequeno e embaixo na vista.
+- No canto do nordeste, um fogo morto na pedra nua, com uma manta e um pano dobrado. Um pano dos pés está posto a secar no parapeito da entrada.
+- **Os ecos** descem pela calha da parede do leste, do norte para o sul, para o lado do abismo. A peça é a mesma da s1 e da s2, posta num grupo girado e espelhado.
+
+## O que se mediu
+- **Contar as pedras:** do patamar e do pé da corrente contam-se os seis cachos em 844 × 390, com 195 linhas de imagem; com 130 (a imagem mais grossa, quando o aparelho é lento) também, mas CRIME UM e DOIS
+  quase se tocam vistos do patamar.
+- **CRIME e PENA** leem-se dos dois lugares. **Os números dos marcos, não:** são pontos, e só se leem de uns 4 a 5 m. Quem está longe reconhece a palavra e tem de andar até o marco.
+- **Desenhos por quadro:** no máximo 244 nas vistas medidas; o limite é 900.
+
+## O que falta
+- Os sons: feitos (`docs/cap5/som.md`). O bafo não soa.
+- Nenhum aparelho de verdade foi medido.
+
+---
+
+# A sala 5 («Ferro-Velho», chave «Ferrugem») · 23/12
+
+**A intenção.** O depósito das calhas gastas da Casa. Alguém montou uma máquina com o que sobrou, e ela ainda obedece. Quem entra vê do patamar a máquina inteira, acesa; o resto da sala fica na penumbra.
+As formas e a matéria estão em `rooms/c5sucata.ts`; o puzzle, as posições e o movimento, em `rooms/c5ferrovelho.ts`. O bloco SALA não mudou.
+
+## A matéria
+- **Um material só para tudo** (`ferroVelho`): cada peça diz do que é feita (ferro, ferrugem, polido, madeira, preto, pano). Dali saem a quina lustrada, a ferrugem que escorre e o veio da madeira.
+- **A cor separa as funções:** o que se mexe e leva bola é ferrugem, quente; o que segura é ferro frio e escuro; o que a mão, a corrente e a bola gastam é claro.
+- **A cor volta sempre para duas rampas da paleta.** Solta, a ferrugem caía no laranja do fogo e no dourado da escrita, e o ferro claro no roxo que é só dela.
+- **Sem `MeshPhong`:** com ele, a máquina custava quatro vezes mais por quadro no celular emulado. O lustro é cor.
+
+## A máquina
+- **As calhas moram em duas correntes sem fim**, uma de cada lado, entre rodas dentadas. A que a frase manda avança até a corrente da frente e anda com ela; as outras vão pela de trás, para o lado contrário.
+- **O movimento** dura o mesmo de antes (1,9 s): ela se solta com um tranco, avança, anda, recua e assenta, com duas quicadas; cai pó de ferrugem das pontas da travessa. As correntes correm elo por elo; nenhuma estica.
+- **As bolas** ficam em garras que se abrem um instante antes da queda. A que erra e é maior que a taça bate no aro e pula para os cacos; a menor passa direto.
+- **As grades** têm travessas em U, para nenhuma bola as atravessar. Os vãos (0,20 e 0,35 m) são os mesmos; as travessas são 1 cm (estreita) e 1,5 cm (larga) mais grossas, porque no celular sumiam.
+- **A manivela** gira enquanto a frase acontece; quando se recusa, dá um tranco curto e volta.
+- **As trancas** ficavam dentro da pedra do arco e não se viam. Agora são três ferrolhos em cima da porta, cada um com o cabo que vem da taça dele.
+- **O contrapeso** são três lingotes; a corrente dele enrola num tambor grande, e a da portinhola num pequeno, no mesmo eixo.
+
+## O que estava fraco e foi consertado
+- **A tecla ZERO:** o anel é mais fino, com o buraco preto, e aceso fica dourado sem o halo das outras (`anelDaTecla`, `anel`). Em 844 × 390 o buraco se vê aceso e apagado.
+- **A tábua da frase** agora fica quase deitada, logo atrás das teclas. Do chão, veem-se a calha de baixo inteira e o pé da torre. As taças, a 1,12 m, continuam atrás da bancada para quem está no chão; no painel se veem.
+- **A caixa de colisão atrás da bancada** saiu com a tábua: a passagem entre a bancada e a máquina ficou mais larga.
+- **A portinhola** deixou de ter uma faixa clara de parede em volta e, embaixo dela, uma fresta clara. Há mais duas chapas parecidas encostadas ali perto.
+
+## Em volta
+- No oeste, chapas encostadas, uma roda partida e correntes em ganchos; no canto, o monte de cacos; no norte, um cavalete com calhas guardadas; no leste, lingotes; no teto, uma talha que mal balança.
+- **Quem passou:** um lingote virado, com uma manta dobrada e uma vela gasta, de frente para a máquina; e o caminho gasto no chão, da escada à bancada, à alavanca e à porta.
+- **A luz:** as duas tochas da parede da máquina foram para as paredes dos lados, fora do quadro do painel. Nenhuma luz nova com sombra.
+
+## O que se mediu (emulado, a mesma máquina, antes e depois)
+
+| vista | desenhos antes → depois | triângulos antes → depois | tempo por quadro, PC | celular |
+|---|---|---|---|---|
+| entrada | 387 → 382 | 37 mil → 108 mil | 99 → 100 ms | 48 → 38 ms |
+| de frente | 275 → 272 | 30 mil → 80 mil | 106 → 91 ms | 37 → 29 ms |
+| de perto | 172 → 165 | 26 mil → 66 mil | 104 → 80 ms | 26 → 26 ms |
+
+Os tempos são de um navegador sem placa de vídeo, com a máquina ocupada: servem para comparar, não como medida do jogo.
+
+## Os sons que faltam (para o `sonoplasta`)
+
+| momento | onde (x, y, z) | o que é |
+|---|---|---|
+| a tecla afunda, a tecla volta | a tecla, (0, 1, -4,3) | ferro no soquete, curto |
+| a manivela gira (1,9 s) | (-3,4, 1,1, -4,5) | catraca pesada, junto da frase |
+| a manivela se recusa | o mesmo lugar | um tranco seco; hoje é o de uma tranca |
+| a calha se solta (0 a 0,2 s) | (0, altura dela, -1) | o gancho que larga |
+| as duas correntes correm (0,4 a 1,5 s) | (±4,26, 4, -1) | elos na roda; hoje é `chainRun` |
+| a calha assenta (1,86 s) | (0, altura dela, -1) | peso no encaixe, e o pó que cai |
+| o contrapeso chega ao dente (1,2 s por dente) | (-5, 4,6 menos 0,95 por dente, -0,55) | corrente curta e a pancada |
+| a garra abre | em cima da bola, y 6,6 | um estalo, 0,14 s antes da queda |
+| a bola rola | anda com ela | na chapa, contínuo; na grade, um toque por travessa |
+| a bola bate no aro e pula | a taça, y 1,1 | o aro que soa |
+| a bola cai nos cacos | (coluna, 0,4, -1,8) | chapa solta |
+| a tranca sobe | (7,9, 3,9, -4) | ferrolho longo |
+| a talha balança | (-4,7, 7, -12,6) | um rangido raro, quase nada |
+
+## O que falta
+- A parede do norte e a do leste são simples. É de propósito, para a máquina ser o que se vê.
+- No celular, a placa da calha DOIS e a da sem nome quase se tocam na imagem mais grossa. Já era assim.
+- Nenhum aparelho de verdade foi medido.
+
+---
+
+# A sala 6 («Água Parada») e a varanda 5→6 · 23/12
+
+**A intenção.** A água encheu esta sala muitas vezes e parou aqui. Quem chega vê, do alto, uma luz só, a fenda escura embaixo dela e ele em pé na frente, duas vezes: em cima e na água.
+A forma, a pedra e a luz estão em `rooms/c5aguaparadaArte.ts`; o que se pisa, as caixas e a cena, em `rooms/c5aguaparada.ts` e `rooms/notaCena.ts`. Posições, tempos e fases da cena não mudaram.
+
+- **A pedra:** a volta da sala é uma malha só, de cantos redondos, cavada no nível da água e fechada em abóbada, com duas colunas gastas do lado norte. Seis linhas claras dão a volta: são as águas antigas.
+- **A luz:** uma racha no alto do oeste. Ela cai na laje, volta da água para o teto e deixa o canto da entrada na penumbra. A única luz de verdade é curta, sem sombra, e serve para ele. Uma tocha só, na sacada.
+- **O roxo vivo é só dele.** O claro da pedra é quase sem cor e para no lavanda: acima disso a paleta só tem o creme do fogo.
+- **A fenda** é escura logo depois da boca, e mais larga no desenho do que na colisão: é ela que recorta a figura dele no celular.
+- **O chão** tem um caminho mais claro, da escada à porta, que passa por onde a folha para.
+- **Quem passou:** uma argola com um resto de corda, na coluna, no nível de uma água antiga; na beira, um côncavo de joelhos e uma cuia. Mais nada.
+- **O reflexo** de verdade agora existe também no celular, só nesta sala (`Espelho`, 3º parâmetro, em `agua.ts`); na qualidade baixa, não.
+- **A sala é girada no mundo:** o desenho da pedra passa por `uGiro` para as coordenadas dela. Sem isso, a luz e o caminho caem no lado errado.
+
+## A varanda 5→6
+Coube na planta sem mudar porta, caixa nem andar. A pedra já existia no abismo (`varandaGeo`); faltava o jogador andar nela. Está em `rooms/c5varanda.ts`:
+- o corredor da porta da s5 acaba em 0,96 m (`curto`, em `kit.ts`) e o caminho passa a ser o da galeria (`pts`, em `connector.ts`);
+- o abismo só se desenha com a porta aberta ou de dentro dela (`quando`, nas `views`); a s5 e a s6 só se veem uma da outra de dentro dela (`vistaSeguinte`);
+- o dado que passa por cima do peitoril cai no abismo e volta para a mão. Ninguém cai;
+- dali se leem títulos a giz já aprovados (ESPERAR, POUSAR) e o começo das calhas, como o `verify_c5_pista12` já contava.
+
+## O que se mediu (emulado, PC, com o reflexo; desenhos / triângulos)
+
+| vista | antes | depois |
+|---|---|---|
+| quem chega | 183 / 76 mil | 121 / 30 mil |
+| da sacada | 127 / 13 mil | 119 / 29 mil |
+| da margem, para ele | 51 / 11 mil | 44 / 27 mil |
+| da margem, para a entrada | 312 / 107 mil | 124 / 110 mil |
+| a varanda, da ponta sul para o norte (a pior) | não havia | 344 / 225 mil |
+
+O celular emulado, com o reflexo ligado, dá os mesmos números; antes ele não foi medido. O tempo por quadro não foi medido.
+
+## Os sons que faltam (para o `sonoplasta`)
+- **A varanda:** o ar aberto e a queda d'água do abismo quando o jogador está nela (`VARANDA.dentro(x)`, x da s5). Hoje ela soa como a s5, com a queda abafada.
+- Os passos na galeria: pedra gasta, sem as chapas da s5.
+
+## O que falta
+- Da entrada, no celular, ele tem uns 13 pontos de altura: lê-se a figura, não o gesto. O gesto se lê da margem, onde a cena acontece.
+- Os cantos do sul são quase retos por causa das portas, e a parede do leste é a mais simples.
+- Nenhum aparelho de verdade foi medido.
+
+# A sala 7 («Boca Seca») · 23/12
+**Para que servia:** a bica da Casa. A água saía de uma boca redonda no alto da parede do sul, caía numa bacia, corria por uma calha e sumia num ralo ao pé
+do patamar. Ali se enchiam cântaros. Parou, e ninguém mexeu em nada. O puzzle e as colisões ficam em `rooms/c5bocaseca.ts`; a arte, em `rooms/c5bocasecaArte.ts`.
+
+- **A boca** (o ponto focal): um túnel preto com aro de pedra clara, dentes de calcário e uma língua de calcário até o chão, onde a água descia. O único
+  movimento é um fio de pó que cai dela. O nome da sala se lê da entrada, sem texto.
+- **O seco:** a mesma pedra do capítulo, sem brilho e com menos violeta; cinco riscos de sal nas paredes (os níveis da água, cada um mais baixo);
+  na bacia e na calha, lama partida e sal nas beiras. A bacia afunda 34 cm e a calha 17: anda-se por dentro, e o dado também.
+- **A parede das pedras:** lisa, escura, sem sal (os riscos somem antes dela). Com a pedra no alto, o lugar dela é só preto.
+- **As seis pedras:** lascadas nas beiras, cintas e duas correntes cada, que sobem com ela. O corpo é mais escuro que o das outras placas: é o que mantém
+  aberto o miolo do ZERO, que se lê anel de perto e do meio da sala.
+- **Fogo:** a lamparina do trilho e duas tochas. A do sul foi para x -2,9, longe das pedras.
+
+# A sala 8 («Com Licença») · 23/12
+**Para que servia:** uma antessala, onde se esperava a vez. Por isso o chão polido, a parede lisa do leste e a faixa gasta ao lado dela. Num canto, tocos de
+vela de quem esperou. A arte fica em `rooms/c5comlicencaArte.ts`; a cena (`licencaCena.ts`) não mudou em lógica, fases nem tempos.
+
+- **O chão** é uma malha só. As juntas são conta no material: 3 cm, e nunca menos de um pixel, para se contar casa a casa de longe. O polido devolve as pedras, os
+  tocos, a pedra da porta e a janela (conta no material, sem desenhar a sala outra vez; na qualidade baixa, não há esse reflexo).
+- **O que anda é claro e de quina reta; o que não anda** é toco de rocha da cor da parede.
+- **A janela do norte** mostra o abismo por conta no vidro (a parede de lá e o fogo da sala 4, no lugar certo): nenhuma sala a mais se desenha. De fora ela já
+  existia, com o ESPERAR; conferida da beira.
+- **A parede do leste** é de lajes de 1,1 m, lisas, sem relevo. A que se abre tem o tamanho, o tom e a junta das vizinhas. Três coisas a denunciavam e saíram: a
+  fresta em volta (o contorno do desenho a riscava de preto), a sombra na junta e a luz direta. Por isso **essa parede não recebe luz direta**: só a da janela.
+- **Por dentro da laje:** um vão escuro com arco e três degraus que sobem. Só se desenha com ela aberta.
+- **O rego gasto** vai de onde ele espera para o norte, fora do tabuleiro, e se desfaz aos poucos, sem ponta que mostre a laje.
+
+## O que se mediu nas duas (emulado, PC; desenhos / triângulos)
+
+| vista | antes | depois |
+|---|---|---|
+| s7, quem chega | 136 / 16 mil | 129 / 56 mil |
+| s7, as seis pedras | 213 / 12 mil | 193 / 56 mil |
+| s7, de perto | 137 / 9 mil | 121 / 49 mil |
+| s7, de volta para a entrada | 199 / 27 mil | 197 / 59 mil |
+| s8, quem chega | 80 / 9 mil | 69 / 12 mil |
+| s8, ele | 47 / 6 mil | 35 / 8 mil |
+| s8, a janela | 45 / 9 mil | 30 / 12 mil |
+| s8, a porta | 139 / 11 mil | 127 / 52 mil |
+| s8, para o oeste (a pior) | 228 / 17 mil | 211 / 63 mil |
+
+As duas últimas da s8 incluem a sala 7, à vista pela porta. O tempo por quadro não foi medido.
+
+## O que falta
+- Nenhum aparelho de verdade foi medido. O reflexo da s8 é conta por pixel: se pesar no celular, é o primeiro a desligar.
+- Os triângulos da s7 triplicaram ou mais (as pedras lascadas, as correntes e o chão com relevo). Dá para cortar nas correntes.
+- s7, da entrada: as pedras ficam de lado e só se leem quando se entra.
+- s8: da entrada ele aparece pequeno, meio tapado pela pedra da porta. Do meio da sala, os tocos do canto o tapam da cintura para baixo até ele andar.
+
+---
+
+# A sala 9 («Bem Encerado») · 23/12
+**Para que servia:** é o relógio da Casa. Alguém parece cuidar dele: nada tem pó, o latão brilha, o fogo de cima está aceso. Não há pano, escova nem pegada: a legenda («Alguém cuida
+disto.») é um palpite errado. A arte fica em `rooms/c5bemenceradoArte.ts`; o puzzle e as colisões, em `rooms/c5bemencerado.ts`.
+
+- **Os tambores** (o ponto focal): a carcaça de ferro fecha tudo menos uma face, um mostrador claro com o número escuro. O claro é igual nos quatro, sempre, e se lê em qualquer luz; no escuro da
+  Casa apaga-se com o resto. O ZERO é um anel com 31 cm de vão. Os números cresceram 15% (de 0,52 para 0,60 m) e os pontos ficaram mais separados. Antes, por trás e de cima, viam-se as outras faces.
+- **A roda de seis dentes**, de latão, do lado de fora de cada um, gira com ele.
+- **O martelo:** quando um tambor cai de CINCO em ZERO, um martelinho de latão em cima dele bate uma vez (também quando os tambores rodam sozinhos, na chegada e depois da recusa). É a mesma coisa que o som já dizia, no mesmo instante, para quem joga sem som. **Para o `enigmista` conferir.**
+- **O chão:** lajes escuras de junta fina, enceradas. Devolve os tambores, a estela, as paredes e as chamas (conta no material; na qualidade baixa, só as chamas). As faixas são o mais claro dele.
+- **A parede** é polida até 2,35 m, numa linha reta demais para uma mão. Dali para cima é a rocha das outras salas.
+- **O parapeito do patamar** é vazado (era uma mureta cheia, que tapava a máquina de quem entrava). As caixas que seguram o jogador e o dado são as mesmas.
+- **A luz:** uma coroa de latão com três chamas em cima da máquina, e uma tocha a mais, ao lado da porta. Os relevos passaram para a pedra escura, para o traço se ler.
+- **As duas correntes** seguram (ou seguravam) a mesma pedra bruta da s2.
+- **A frase da laje do nicho**, com seis símbolos, passava da quina do patamar mesmo com 0,25: ficou com 0,24 e 20 cm mais para o leste.
+
+# A sala 10 («Sofá», chave «Encosta») · 23/12
+**Para que servia:** para sentar. É o único lugar do capítulo em que o fogo aquece a pedra. A arte fica em `rooms/c5encostaArte.ts`.
+
+- **O quente:** em volta do sofá a pedra é terracota; a uns 7 m volta ao violeta (conta no material). Nas outras salas do capítulo o fogo não faz isso: aqui faz de propósito.
+- **O fogo de chão**, na frente da ponta do sul, no lugar da tocha que ficava em cima dele. Ilumina o sofá inteiro, de lado; a fila não tem luz própria nem fica mais clara que o resto. Fica fora do caminho da
+  entrada à saída. Está aceso desde sempre: não é peça de puzzle.
+- **O sofá:** uma folha só de pedra, com dez lugares gastos, nenhum igual ao outro (um é de criança). No chão, a faixa dos pés de quem se sentou.
+- **A laje dele** é escura, sem moldura, de beira gasta, com a mancha do giz que a manga já apagou. É ela que faz a letra ler.
+- **O teto** desce em curva de 3,3 m; a sala continua do mesmo tamanho.
+- **Quem passou:** duas cuias no chão, perto do fogo, e uma manta no braço do norte. Mais nada.
+- **As casas de pontos** são as mesmas da s7, sem mudança.
+- **Em `sofaCena.ts`, só a aparência do giz dele:** o traço dos símbolos é mais grosso e quase sem falha (`longe: 3.4`), a palavra gasta vai de 5 para 7 de grossura, e os dois são mais brancos e menos laranja
+  (`branco`). Tamanho, lugar, tempos e lógica: os mesmos.
+- **Corrigido de passagem:** do lado do sul do patamar, o corpo do jogador entrava na pedra ao descer pelo degrau. Os lados do patamar e dos degraus agora seguram.
+
+## O que se mediu nas duas (emulado, PC, 960 × 540; desenhos / triângulos)
+
+| vista | antes | depois |
+|---|---|---|
+| s9, quem chega | 192 / 17 mil | 118 / 27 mil |
+| s9, do patamar | 152 / 14 mil | 76 / 23 mil |
+| s9, da alavanca | 217 / 14 mil | 180 / 33 mil |
+| s9, os relevos | 157 / 14 mil | 157 / 22 mil |
+| s9, de volta para a entrada (a pior; inclui a s8 pela porta) | 322 / 32 mil | 286 / 54 mil |
+| s10, quem chega | 85 / 9 mil | 91 / 17 mil |
+| s10, o sofá | 55 / 8 mil | 53 / 13 mil |
+| s10, de perto | 39 / 6 mil | 35 / 10 mil |
+| s10, de volta para a entrada (a pior) | 226 / 17 mil | 149 / 37 mil |
+
+As da s10 são de antes de a s11 existir. Com ela atrás da porta aberta, quem chega vê 176 / 26 mil. O tempo por quadro não foi medido.
+
+## O que falta
+- O som do fogo de chão da s10 (o martelo da s9 bate junto com o som da queda, que o `sonoplasta` já fez).
+- s9: a vista de volta para a entrada passa dos 200 desenhos (já passava).
+- s9: de perto e de frente, a corrente que segura a pedra passa na frente de FORTE; do patamar e de lado, lê-se.
+- s10: da entrada, no celular, o sofá é pequeno: lê-se o lugar quente e o fogo, não o gesto dele.
+- s10: enquanto ele desliza, a chave do cinto às vezes fica esticada de lado. É do pano dele (`scribeRig.ts`), não da sala.
+- Nenhum aparelho de verdade foi medido.

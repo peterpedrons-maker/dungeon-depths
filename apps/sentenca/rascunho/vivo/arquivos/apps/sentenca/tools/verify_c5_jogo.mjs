@@ -1,6 +1,6 @@
 // AS SALAS DO CAPÍTULO 5 NO JOGO (?cap5=1): a solução de cada uma posta com o motor de verdade (engine/entao.ts) e a porta que abre; um erro que a
 // Casa recusa. PEDE SERVIDOR: npx vite --config vite.nohmr.config.ts --port 5321 --strictPort
-// Uso: node tools/verify_c5_jogo.mjs [--url http://127.0.0.1:5321/] [--fotos <pasta>] [--sala pedramolhada|escorregao|frionospes|ferrugem|aguaparada|bocaseca|comlicenca|bemencerado]. A prova de solução única é dos tools/verify_c5_<sala>.mjs.
+// Uso: node tools/verify_c5_jogo.mjs [--url http://127.0.0.1:5321/] [--fotos <pasta>] [--sala pedramolhada|escorregao|frionospes|ferrugem|aguaparada|bocaseca|comlicenca|bemencerado|quemvemla]. A prova de solução única é dos tools/verify_c5_<sala>.mjs.
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -11,7 +11,7 @@ const opt = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] : undefined);
 const URL0 = opt('--url') ?? 'http://127.0.0.1:5321/';
 const FOTOS = opt('--fotos');
 const SO = opt('--sala');
-const NOME = { pedramolhada: 'Pedra Molhada', escorregao: 'Escorregão', frionospes: 'Frio nos Pés', ferrugem: 'Ferrugem', aguaparada: 'Água Parada', bocaseca: 'Boca Seca', comlicenca: 'Com Licença', bemencerado: 'Bem Encerado' };
+const NOME = { pedramolhada: 'Pedra Molhada', escorregao: 'Escorregão', frionospes: 'Frio nos Pés', ferrugem: 'Ferrugem', aguaparada: 'Água Parada', bocaseca: 'Boca Seca', comlicenca: 'Com Licença', bemencerado: 'Bem Encerado', quemvemla: 'Quem Vem Lá' };
 let chromium;
 try {
   ({ chromium } = createRequire(import.meta.url)('playwright'));
@@ -599,7 +599,94 @@ async function s9() {
   await page.keyboard.up('w');
   ok(foi, 's9: do patamar, andando para o norte, chega-se à Com Licença');
 }
-const FAZ = { pedramolhada: s1, escorregao: s2, frionospes: s3, ferrugem: s5, aguaparada: s6, bocaseca: s7, comlicenca: s8, bemencerado: s9 };
+async function s11() {
+  const { page, i, ate, vai, foto, rastro } = await abre('quemvemla', true);
+  const S = await page.evaluate(() => window.__c5quem().SALA);
+  const P = (id) => S.paradas.find((p) => p.id === id).p;
+  const quem = () => page.evaluate(() => { const { SALA, ...r } = window.__c5quem(); return r; });
+  await vai(-8.1, -1.6, -2.9, 1.5, -1.6, 2);
+  await page.waitForTimeout(3200);
+  await foto('achado');
+  await vai(-8.1, -2.4, 1, 0.6, -10, 2);
+  await page.waitForTimeout(500);
+  await foto('entrada');
+  const puxa = async () => {
+    await vai(-1.9, -9.5, -0.95, 0.9, -8.75);
+    if (!(await ate(() => window.__mdd.inv().prompt === 'Baixar a alavanca', null, 25000))) return false;
+    await page.keyboard.press('e');
+    return ate(() => window.__c5quem().puxada, null, 8000);
+  };
+  // uma troca de verdade: o dado da face 4 numa palavra e noutra, pela lousa-painel (E de frente para a pedra, um clique na palavra)
+  const toca = async (l, k) => {
+    const [x, z, nx, nz] = S.lugares[l].pedra;
+    // (a pedra de antes fica aberta depois do toque: sai-se dela como o jogador)
+    if (await page.evaluate(() => window.__mdd.painel().on)) await page.keyboard.press('e');
+    await ate(() => window.__mdd.quiz().why.dieState === 'hand' && window.__mdd.painel().k === 0, null, 15000);
+    await vai(x + nx * 1.7, z + nz * 1.7, x, 1.0, z);
+    if (!(await ate(() => window.__mdd.inv().prompt === 'Tocar a pedra', null, 15000))) return false;
+    await page.keyboard.press('e');
+    if (!(await ate(() => window.__mdd.painel().on && window.__mdd.painel().k >= 1, null, 15000))) return false;
+    const [cx, cy] = await page.evaluate((k) => window.__mdd.painel().tela(k), k);
+    await page.mouse.click(cx, cy);
+    return true;
+  };
+  const maos = async (a, b, k, quer) => {
+    await page.evaluate(() => window.__mdd.face(4));
+    if (!(await toca(a, k)) || !(await ate(() => !!window.__mdd.troca().marca, null, 12000))) return false;
+    return (await toca(b, k)) && ate((q) => window.__c5quem().pedras[q[0]][q[1]] === q[2], [a, k, quer], 12000);
+  };
+  // o erro: as palavras do começo, um rastro curto
+  ok(await rastro(['L', 'P', 'L', 'R', 'A'], P, [-1.6, -9.6]), 's11: um rastro curto fica posto');
+  let n = await page.evaluate(() => window.__mdd.recusas().n);
+  ok(await puxa(), 's11: a alavanca desce');
+  await page.evaluate(() => window.__mdd.entaoEmpurra('O'));
+  await page.waitForTimeout(400);
+  ok((await page.evaluate(() => window.__mdd.entao().dado?.ids.join(' '))) === 'L P L R A', 's11: e o dado fica preso');
+  ok(await ate((n) => window.__mdd.recusas().n > n, n, 90000), 's11: nada mais se move: a Casa recusa');
+  ok(await ate((q) => { const e = window.__c5quem(); return !e.puxada && JSON.stringify(e.onde) === q && e.lidas.length === 0; }, JSON.stringify(S.gente), 40000), 's11: e cada um volta ao seu lugar');
+  await ate(() => window.__mdd.quiz().why.dieState === 'hand');
+  await page.waitForTimeout(1500);
+  // a resposta
+  const R = S.solucao.pedras;
+  ok(await maos('4', '2', 1, 'n1'), 's11: com a face 4, o número da pedra 4 troca com o da 2 (4 VIR 1 · 2 IR 5)');
+  ok(await maos('2', '5', 1, 'n4'), 's11: o da 2 com o da 5 (2 IR 4 · 5 VIR 5)');
+  ok(await maos('5', '1', 1, 'n3'), 's11: o da 5 com o da 1 (5 VIR 3 · 1 VIR 5)');
+  ok(await maos('5', '2', 0, 'ir'), 's11: o verbo da 5 com o da 2');
+  const agora = (await quem()).pedras;
+  ok(Object.entries(R).every(([l, d]) => agora[l].join() === d.join()), `s11: as pedras dizem a resposta (${Object.entries(R).map(([l, d]) => `${l} ${d.join(' ')}`).join(' · ')})`);
+  await foto('pedra');
+  await ate(() => window.__mdd.quiz().why.dieState === 'hand');
+  ok(await rastro(S.solucao.rastro, P, [-1.6, -9.6]), 's11: o rastro da resposta');
+  ok(await puxa(), 's11: a alavanca');
+  n = await page.evaluate(() => window.__mdd.recusas().n);
+  await vai(-3, -11, 3, 1.0, -11);
+  await ate(() => window.__c5quem().lidas.length >= 2, null, 60000);
+  await foto('anda');
+  await vai(-2.4, -15.4, -7, 1.6, -18.4);
+  ok(await ate(() => window.__c5quem().resolvida, null, 150000), 's11: os cinco diante da porta');
+  await foto('todos');
+  ok((await page.evaluate(() => window.__mdd.recusas().n)) === n, 's11: sem recusa');
+  ok(await ate(() => window.__c5quem().porta >= 1, null, 30000), 's11: a porta abre');
+  await vai(-6.6, -18, -9, 1.4, -18);
+  await page.keyboard.down('w');
+  const x = await ate((i) => window.__mdd.state().x < window.__mdd.w(i, -9.6, 0, 0)[0], i, 25000);
+  await page.keyboard.up('w');
+  ok(x, 's11: e passa-se por ela, a pé');
+  // ela, ao fundo (só depois da nota)
+  await page.evaluate(() => window.__mdd.setFlag('nota5'));
+  await vai(4.2, -19.6, S.dela.p[0], 1.1, S.dela.p[1]);
+  await page.waitForTimeout(2600);
+  await foto('dela');
+  await vai(0, -10, -6, 1, -10);
+  ok(await ate(() => window.__c5quem().dela.saiu, null, 8000), 's11: depois da nota ela está lá, e o marco do pensamento conta quando sai da vista');
+  await vai(-7.2 - 0.9, -2, -9, 3.4, -2, 2);
+  await page.waitForTimeout(500);
+  await page.keyboard.down('w');
+  const foi = await ate((i) => window.__mdd.state().room === i - 1, i, 30000);
+  await page.keyboard.up('w');
+  ok(foi, 's11: do patamar, andando para o oeste, chega-se ao Sofá');
+}
+const FAZ = { pedramolhada: s1, escorregao: s2, frionospes: s3, ferrugem: s5, aguaparada: s6, bocaseca: s7, comlicenca: s8, bemencerado: s9, quemvemla: s11 };
 if (SO) await FAZ[SO]();
 else {
   await Promise.all([s1(), s2()]);
@@ -608,6 +695,7 @@ else {
   await s7();
   await s8();
   await s9();
+  await s11();
 }
 ok(erros.length === 0, `sem erros no navegador ${erros.slice(0, 2).join(' | ')}`);
 await browser.close();

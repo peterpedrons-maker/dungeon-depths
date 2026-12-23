@@ -5,6 +5,7 @@
 // Uso: node tools/verify_c5_quemvemla.mjs
 import { MAX_RASTRO, VEL, acontece, chega as chegaEm, empurrao, mesmaChegada } from '../src/scene/entaoRegra.js';
 import { PASSO, chegam, comeca, le, metros, todos } from '../src/scene/casacheiaRegra.js';
+import { alcance } from './troca_modelo.mjs';
 import { chega, confereChao, dados, lerSala, plantaJogo, salaDe, vocabulario } from './entao_modelo.mjs';
 
 let fail = false;
@@ -57,6 +58,7 @@ const G = confereChao(SALA, S, check, empurrao);
   check(duros.every(livre), 'nenhuma pedra em cima das faixas polidas');
   check(IDS.filter((l) => !LUG[l].luz).every((l) => S.polido.every(([a, b, c, d]) => ONDE[l][0] < a || ONDE[l][0] > c || ONDE[l][1] < b || ONDE[l][1] > d) && SALA.paradas.every((p) => Math.hypot(p.p[0] - ONDE[l][0], p.p[1] - ONDE[l][1]) > 1.5)), 'os lugares 1, 3 e o da porta ficam fora do chão polido, a mais de 1,5 m de qualquer parada: lê-se no chão que a luz não chega');
   check(IDS.filter((l) => LUG[l].luz).every((l) => metros(SALA.paradas.find((p) => p.id === LUG[l].luz).p, ONDE[l]) < 1.4), 'e o 2, o 4 e o 5 a menos de 1,4 m da parada deles');
+  check(alcance(SALA.fisica4, 1.0 - SALA.mao) > 6, `a face 4 alcança as palavras das pedras (a 1 m do chão) de ${alcance(SALA.fisica4, 1.0 - SALA.mao).toFixed(1)} m`);
   // a gente anda em linha reta: nenhum caminho da resposta atravessa uma pedra
   const cruza = (a, b, r) => {
     for (let k = 0; k <= 200; k++) {

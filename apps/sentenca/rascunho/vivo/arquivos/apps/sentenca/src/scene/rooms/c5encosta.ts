@@ -61,6 +61,9 @@ export function buildC5Encosta(ctx: Ctx): Room {
   bloco(X0, 0, PAT.z0, PAT.x1, PAT.y, PAT.z1, LISA);
   const sobe = PAT.y / DEG.n;
   for (let k = 1; k < DEG.n; k++) bloco(PAT.x1 + (k - 1) * DEG.passo, 0, PAT.z0, PAT.x1 + k * DEG.passo, PAT.y - k * sobe, PAT.z1, LISA);
+  // (os dois lados do patamar e dos degraus: do chão, ninguém entra na pedra; de cima, desce-se por onde se quiser)
+  for (const z of [PAT.z0, PAT.z1 - 0.08])
+    for (let k = 0; k < DEG.n; k++) rects.push([k ? PAT.x1 + (k - 1) * DEG.passo : X0, z, PAT.x1 + k * DEG.passo, z + 0.08, PAT.y - k * sobe]);
   const groundY = (x: number, z: number) => {
     if (z < PAT.z0 || z > PAT.z1) return 0;
     if (x <= PAT.x1) return PAT.y;

@@ -2673,6 +2673,24 @@ Qualquer outra chegada, a luz que se apaga ou «Tentar abrir»: a Casa recusa e 
 
 **A folha p42 (segredo, depois da nota):** a laje no pé do patamar, «TODOS IGUAL QUATRO ENTÃO ABRIR CONFIRMADO». Rastro: **alavanca, a, nicho, a, b, D, b, B, A, B, b, a**, e a alavanca. Quando a luz chega ao nicho com os quatro em QUATRO, a laje desce.
 
+### Cap. 5, s11 — Quem Vem Lá, «Casa Cheia» (a gente que anda; faixa 4; `tools/verify_c5_quemvemla.mjs`)
+
+Cada lugar tem um número (o disco) e uma pedra: **IR n** manda quem está ali para o n; **VIR n** chama quem está no n. A pedra se lê uma vez só, quando a luz chega ao lugar ou quando alguém chega a ele. A gente anda na metade do
+passo da luz. A porta quer os cinco diante dela. O biombo da escada ensina VIR: a figura chega à palavra; em IR, sai dela.
+
+1. **As palavras** (face Trocar, quatro trocas; o dado toca uma palavra e depois a outra):
+   - o número da pedra **4** com o da pedra **2**;
+   - o número da pedra **2** com o da pedra **5**;
+   - o número da pedra **5** com o da pedra **1**;
+   - o verbo da pedra **5** com o da pedra **2**.
+   Ficam: **1 VIR 5 · 2 VIR 4 · 4 VIR 1 · 5 IR 3**.
+2. **O rastro** (face Deslizar), 11 empurrões. Ponha o dado na parada da **alavanca** e empurre: a do **4** (ao sul), volta à **alavanca**, o anel do **oeste**, o anel do **noroeste**, o do **meio do norte**, o seguinte para o
+   **leste**, dois anéis para o **sul**, a do **2** (a leste), o canto do **nordeste**, a do **5** (a oeste).
+3. **Baixe a alavanca** e espere (uns 40 s).
+
+O 4 chama o 1; o 2 chama os dois; o 5 vai ao 3, e o 3 manda os dois à porta; a porta chama os três que esperavam no 2. É a única resposta: pelo caminho curto, o 2 chama antes de o 1 chegar ao 4, e fica um para trás.
+Se tudo para e falta alguém, a Casa recusa: cada um volta ao seu lugar, e as palavras, ao começo.
+
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
 | # | Quando | Glifo | Resposta certa (as outras opções) |
