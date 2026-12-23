@@ -76,7 +76,7 @@ export class Risco {
   sombra?: number; // (a sombra da Casa: do fundo até este z, tudo é giz velho)
   // `em` = [x, z]: onde a coisa está (só para a sombra da Casa)
   naSombra(em?: [number, number]) {
-    return this.sombra !== undefined && !!em && em[1] > this.sombra && em[0] > -13;
+    return this.sombra !== undefined && !!em && em[1] > this.sombra && em[0] > -40;
   }
   bota(d: number, i: VItem[], livre = false, em?: [number, number]) {
     if (this.naSombra(em)) i = i.map((q) => ('f' in q ? { ...q, k: q.k * 0.3, t: 4 } : 'p' in q && q.apaga ? q : { ...q, t: 'p' in q && !q.fino ? 5 : 4 }));
@@ -442,10 +442,10 @@ export const cidade3d = (t: number, c: Cam, b = -99, o: Dano & Cidade & { extra?
   if (o.naSombra !== undefined && o.naSombra < 110) {
     // (a sombra da Casa, quadrada, que vem pela rua: o pó claro some, e ficam os riscos na direção da luz)
     const zf = o.naSombra;
-    const f: V3[] = [[-13, 0.02, zf], [34, 0.02, zf], [34, 0.02, 112], [-13, 0.02, 112]];
+    const f: V3[] = [[-40, 0.02, zf], [40, 0.02, zf], [40, 0.02, 112], [-40, 0.02, 112]];
     chao.push(...R.f(f, 0.86).map((q) => ({ ...q, x: true })), ...R.f([[-34, 0.02, -20], [40, 0.02, -20], [40, 0.02, zf], [-34, 0.02, zf]], 0.34, 0));
     for (let x = -13; x < 12; x += 1.1) chao.push(...R.r([[x, 0.03, zf], [x + 0.12 * (74 - zf), 0.03, Math.max(zf, 74)]], { fino: true, t: 4 }));
-    chao.push(...R.r([[-13, 0.03, zf], [34, 0.03, zf]], { t: 5 }));
+    chao.push(...R.r([[-40, 0.03, zf], [40, 0.03, zf]], { t: 5 }));
   }
   // ── as casas ──
   for (const [x, z, lw, ld, y0, h0] of BLOCOS) {

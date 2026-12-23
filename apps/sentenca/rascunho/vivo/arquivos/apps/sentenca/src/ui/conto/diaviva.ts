@@ -263,7 +263,6 @@ export interface Obra {
   perto?: boolean;
   tras?: number;
   t?: number;
-  sx?: boolean; // sem o UM (visto de baixo não aparece mesmo)
 }
 export const casaNova = (R: Risco, o: Obra = {}): VItem[] => {
   const s = DADO.s;
@@ -415,7 +414,7 @@ export const cacoGrande = (cx: number, cy: number, s: number): VItem[] => {
   const curva = (x: number) => -2.6 * (1 - ((x - 60) / 52) ** 2); // (encosta nas pontas; o meio, erguido: é curvo)
   const baixo = Array.from({ length: 12 }, (_, k) => { const x = 111 - (k * 102) / 11; return P(x, curva(x) + (k % 2 ? 0.7 : -0.6)); });
   const f = [...borda.map(([x, y]) => P(x, y)), ...baixo];
-  if (s < 0.09) return [{ f, k: 0 }, { f, k: 0.95, t: 2 }, { p: [...f, f[0]] }];
+  if (s < 0.09) { const g = f.map(([x, y]) => [cx + (x - cx) * 1.22, cy + 0.3 + (y - cy) * 1.35]); return [{ f: g, k: 0 }, { f, k: 1, t: 3 }]; }
   const miudo = s < 0.3;
   K.push({ f: [P(16, 1), P(104, 1), P(100, 3.6), P(22, 3.6)], k: 0 }, { f, k: 0 }, { f, k: 0.42, t: 0 });
   K.push({ f: [[9, 1], [12, -7], [17, -10], [19, -17], [27, -19.5], [31, -24.5], [40, -23.2], [33, -12], [30, -1]].map(([x, y]) => P(x, y)), k: 0.5, t: 1, v: true });

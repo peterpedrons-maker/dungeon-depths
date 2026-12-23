@@ -379,7 +379,10 @@ export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {},
       const no = at(lc ? lc * 0.96 : F === 2 ? 0 : 0.8, lc ? -0.1 : F === 2 ? -0.26 : -0.34);
       const dl = lc || (F === 2 ? 0.25 : 0.8);
       const pt = (k: number): number[][] => { const b = Math.sin(T0 * 3.1 + k * 1.7) * 0.12; const f2 = F === 2 ? (k - 0.5) * 0.5 : 0; return [[no[0], no[1], HR * 0.1], [no[0] + (dl * (0.2 + k * 0.2) + v * 0.2 + b * 0.4 + f2) * HR, no[1] + (0.5 - k * 0.12) * HR, HR * 0.085], [no[0] + (dl * (0.24 + k * 0.42) + v * 0.7 + b + f2 * 1.8) * HR, no[1] + (1.12 - k * 0.2) * HR, HR * 0.1]]; };
-      const pontas = { fs: [tubo(pt(0)), tubo(pt(1))], k: 0.95 };
+      // (de perto, o pano se vê pano: mais fino, com a dobra no meio e dois riscos na ponta)
+      const de1 = h > 60 ? 0.72 : 1;
+      const pp = [0, 1].map((k) => pt(k).map(([a, b, c]) => [a, b, c * de1]));
+      const pontas = { fs: pp.map((q) => tubo(q)), k: h > 60 ? 0.7 : 0.95, ...(h > 60 ? { dep: pp.flatMap((q): VItem[] => [{ p: q.map(([a, b]) => [a, b]), c: true, apaga: true, e: 0.035 * HR }, ...[0.72, 0.86].map((u): VItem => { const x = mix(q[1][0], q[2][0], u); const y = mix(q[1][1], q[2][1], u); return { p: [[x - HR * 0.09, y + HR * 0.02], [x + HR * 0.09, y - HR * 0.02]], apaga: true, e: 0.04 * HR }; })]) } : {}) };
       if (F === 0) ps.splice(Math.max(0, ps.length - 3), 0, pontas);
       const f = lc ? [[0.76, -0.68], [0.1, -0.68], [-0.55, -0.52], [-1.02, -0.32], [-1.02, 0.04], [-0.55, -0.14], [0.1, -0.3], [0.76, -0.34]] : F === 2 ? [[-0.9, -0.44], [0, -0.5], [0.9, -0.44], [0.9, -0.08], [0, -0.13], [-0.9, -0.08]] : [[-0.88, -0.6], [0, -0.74], [0.88, -0.6], [0.86, -0.24], [0, -0.36], [-0.86, -0.24]];
       const l1 = lc ? -lc : 1;
@@ -484,7 +487,8 @@ export const costas = (x: number, y: number, R: number, o: Costas): VItem[] => {
     out.push({ p: Array.from({ length: 15 }, (_, k) => { const u = -0.86 + (k / 14) * 1.72; return at(u, -0.13 - 0.07 * u * u + (k % 2 ? 0.1 : -0.1)); }), apaga: true, e: 0.08 * R });
     const no = at(0.04, -0.12);
     const pt = (k: number): number[][] => { const b = 0.14 * Math.sin(o.t * 3.3 + k * 1.6); return [[no[0], no[1], 0.12 * R], [no[0] + ((k - 0.4) * 0.55 + v * 0.3 + b * 0.4) * R, no[1] + 0.6 * R, 0.13 * R], [no[0] + ((k - 0.4) * 0.85 + v * 1.1 + b) * R, no[1] + (1.35 + 0.25 * k) * R, 0.15 * R]]; };
-    ps.push({ fs: [tubo(pt(0)), tubo(pt(1)), (d) => roda(no[0], no[1], 0.17 * R + d, 10)], k: 0.9 });
+    const pp = [0, 1].map((k) => pt(k).map(([a, b, c]) => [a, b, c * 0.8]));
+    ps.push({ fs: [...pp.map((q) => tubo(q)), (d) => roda(no[0], no[1], 0.17 * R + d, 10)], k: 0.72, dep: pp.flatMap((q): VItem[] => [{ p: q.map(([a, b]) => [a, b]), c: true, apaga: true, e: 0.045 * R }, ...[0.66, 0.84].map((u): VItem => { const a = mix(q[1][0], q[2][0], u); const b = mix(q[1][1], q[2][1], u); return { p: [[a - 0.12 * R, b + 0.03 * R], [a + 0.12 * R, b - 0.03 * R]], apaga: true, e: 0.05 * R }; })]) });
   }
   if (o.cabelo === 'coque') {
     const c = at(0, -0.86);
