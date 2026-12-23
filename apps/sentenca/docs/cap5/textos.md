@@ -247,8 +247,8 @@ Na última coluna, «dele» é do jogador.
 | nº | s | o que se vê e o que se ouve | o jogador | a câmera |
 |---|---|---|---|---|
 | 0 | | Ele está de pé na laje, imóvel, uma folha na mão. Nem um som de água. Legenda: «Nem uma onda.» O dado olha para ele, como no capítulo 4 | anda e olha à vontade; nada tem hora | dele |
-| 1 | 2,4 | O jogador chega à margem do sul, com a legenda já fora da tela. O Escrivão aproxima a folha do rosto, **vira-a de cabeça para baixo e a desvira**, e baixa a mão | anda | dele |
-| 2 | 5,0 | Olha para o jogador e **abre os dedos** (0,6). A folha cai na língua (0,8), escorrega, dá uma volta e meia, perde força e para na margem (3,6). Só papel na pedra | parado | **da cena**: segue a folha da mão até o chão, com as faixas |
+| 1 | 3,2 | O jogador chega à margem do sul, com a legenda já fora da tela. A câmera vira até ele e se fecha nele (0,8). O Escrivão aproxima a folha do rosto, **vira-a de cabeça para baixo e a desvira**, e baixa a mão | parado | **da cena** (23/12; era dele, e de longe não se via que era um papel: 7.7), com as faixas |
+| 2 | 5,0 | Olha para o jogador e **abre os dedos** (0,6). A folha cai na língua (0,8), escorrega, dá uma volta e meia, perde força e para na margem (3,6). Só papel na pedra | parado | **da cena**: segue a folha da mão até o chão; a lente abre conforme ela chega perto |
 | 3 | | A folha no chão. O Escrivão continua lá, olhando | livre; **«Pegar a folha»** | dele |
 | 4 | 0,6 | A folha some do chão | parado | dele |
 | 5 | 5,4 | O caderno abre sozinho **no relato**, nas duas páginas do começo, e fica (0,9 + 2,5). A última linha é «não acredite em tudo o que eu». **A página vira** (0,6). Do outro lado, o buraco de sempre; a folha entra nele e a fita a prende (1,4), já com o texto inteiro | assiste | **o caderno** |
@@ -258,7 +258,7 @@ Na última coluna, «dele» é do jogador.
 | 9 | 4,5 | Vira-se e sai andando pela fenda; no lago, o reflexo vai junto. Da barra do manto cai um pouco de pó branco, o primeiro do jogo, e a água faz **um anel só**, que se abre e some | livre | dele |
 | 10 | 1,2 + uns 6 + 0,8 | Com ele fora de vista: «A letra dela.» Um respiro de 0,8. «Estava com ele.» Depois, longe, a porta do sul abre: foi aberta pelo outro lado | livre | dele |
 
-- **A conta:** cerca de 34 s correm sozinhos; a câmera sai da mão dele por uns 10,5 s (os passos 2 e 5), mais 0,8 se ele estiver olhando para o outro lado. A leitura não tem relógio.
+- **A conta:** cerca de 34 s correm sozinhos; a câmera sai da mão dele por uns 14 s (os passos 1, 2 e 5), mais 0,8 se ele estiver olhando para o outro lado. A leitura não tem relógio.
 - **O gesto do passo 2 não se explica.** Ele olha para o jogador ao abrir os dedos: foi de propósito. Se era dar, devolver ou confessar, não se diz.
 - **O passo 7 na tela é só glifo.** Os autores: Você leu? · Did you read it? · ¿Lo leíste?
 - **O dado:** olha para ele até o passo 2. Depois, quieto até a sala seguinte: sem balão, sem cochilo, sem cara nova. `eu lembrar ele` é da s8.
@@ -317,7 +317,12 @@ Um de cada vez, sem travar, só com ele fora de vista. Nenhum outro na sala.
 Não é puzzle: ele sai, e a porta se abre pelo lado de lá.
 
 ### 7.7 A leitura às cegas
-Fiz eu, fingindo não ler nenhum glifo nem lembrar do começo do jogo. **Falta a de alguém de fora**, e é a cena que mais precisa.
+Fiz eu, fingindo não ler nenhum glifo nem lembrar do começo do jogo; depois (23/12), duas vezes, um agente que não conhece a história, só com as imagens (gente de verdade ainda não leu).
+
+**A de fora, 1ª vez:** entendeu a folha, a mão que escreve sozinha e que o jogador vai pelo mesmo caminho. Não entendeu que a coisa clara na mão dele era um papel, nem viu a folha sair
+da mão («poderia ter caído»). **O que mudou:** a câmera da cena vira até ele e se fecha já no passo 1; a folha ficou mais clara e não some mais na pedra durante a descida; a lente a segue até o chão.
+
+**A de fora, 2ª vez:** «ela olha para mim, estende o papel e solta. Para mim foi de propósito.» Desconfiou que ele fosse a mulher do caderno e desistiu sozinha com «Estava com ele.» Está certo assim.
 
 **O que ele entende:** o de capuz esperava por mim com uma folha. Tentou ler, não conseguiu, e a soltou na minha direção. É a folha que faltava no caderno dela. Ela se esqueceu de uma
 palavra, pôs um sinal no lugar, a Casa aceitou, e agora a mão escreve sozinha e as letras vão embora. Ele me mostra um sinal igual ao que ela descreveu, espera, e vai.

@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { AB, fundoY } from '../abismo';
 import { dadoNoAbismo } from './c5abismo';
 import type { CorridorDress, XZ } from '../connector';
-import type { Box, Rect, Room } from '../types';
+import type { Ambience, Box, Rect, Room } from '../types';
 
 const D = { x: -24, y: AB.VARANDA, z: -12 };
 const MEIO = 10.2; // o meio do caminho (x)
@@ -57,5 +57,26 @@ export const VARANDA = {
     };
   },
 };
+// O SOM DA VARANDA (docs/cap5/som.md): o ar do abismo e a queda longe, as mesmas gravações da beira (s4). Quanto o abismo se ouve (0..1) sai do lugar em que
+// se está: nada até a porta da s5, tudo no meio da galeria, e de novo nada antes da porta da s6 (as fontes levam ~0,7 s para calar, e a nota pede silêncio)
+export function somDaVaranda() {
+  const SM = THREE.MathUtils.smoothstep;
+  const queda = { som: 'queda' as const, x: 24, y: -21, z: -11, r: 60, v: 0, lp: 380 };
+  const sopro = { som: 'sopro' as const, x: 12, y: 1.6, z: Z0, ate: [12, 1.6, Z1] as [number, number, number], r: 5.5, v: 0 };
+  // (quem se debruça no peitoril do norte ainda o ouve um pouco)
+  const fica = (x: number, z: number) => (x < 8 ? 1 : 1 - SM(z, 1.8, 5.8) * (1 - 0.45 * SM(x, 10.5, 11.2)));
+  const k = (x: number, z: number) => SM(x, 8, 10.4) * (0.55 + 0.45 * SM(z, ZP, -0.5)) * fica(x, z);
+  return {
+    k,
+    fica,
+    fontes: [queda, sopro] as NonNullable<Ambience['fontes']>,
+    ouve(x: number, z: number) {
+      const q = k(x, z);
+      sopro.v = q;
+      queda.v = 0.62 * q;
+      queda.lp = 380 + 900 * q * q;
+    },
+  };
+}
 // a galeria vista de uma sala: a passagem para o desenho (`Room.views`)
 export const vistaDoAbismo = (box: [number, number, number, number, number, number], quando?: () => boolean): NonNullable<Room['views']>[number] => ({ room: 'O Abismo', box, quando }); // i18n-ok (chave da planta)

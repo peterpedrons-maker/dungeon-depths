@@ -557,7 +557,7 @@ export function createFrame(cx: FrameCtx) {
         // (§191: e a descida «Até a Rocha» do 2→3, que se atravessa com a passagem em curso: o nome espera o título do capítulo 3 sumir)
         if (CAP2 && rooms[ri].passage && (cx.passage !== null || !progress.has('passagem1'))) cx.lateAnnounce = ri;
         else {
-          sfx.play('room');
+          if (!rooms[ri].quieta) sfx.play('room');
           caption(roomTitle(rooms[ri].name), rooms[ri].subtitle, '#ffd36b', 'room');
         }
       }

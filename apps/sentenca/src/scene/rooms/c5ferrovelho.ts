@@ -16,7 +16,7 @@ import { HER_PAGES } from '../../story/herpages';
 import { glyphsOf } from '../../story/lexicon';
 import { ST } from '../arch';
 import { rng } from '../fundo';
-import { VARANDA, vistaDoAbismo } from './c5varanda';
+import { somDaVaranda, VARANDA, vistaDoAbismo } from './c5varanda';
 import { ARCH_TOP, buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
 import { Batch } from '../peso';
 import { planPlace } from '../plan';
@@ -863,6 +863,9 @@ export function buildC5FerroVelho(ctx: Ctx): Room {
   // (na varanda, a névoa é a do abismo: o fundo está a 28 m)
   const naVaranda = () => ctx.here() && VARANDA.dentro(ctx.player.pos.x);
   const nevoa = { color: '#0a0812', near: 18, far: 42 };
+  // (e o som também: docs/cap5/som.md. Dentro da sala, nada disto muda o dela)
+  const varanda = somDaVaranda();
+  const quedaDaqui = { som: 'queda' as const, x: 14, y: -8, z: -6, r: 30, v: 0.25, lp: 340 }; // (o abismo, atrás da rocha do leste)
   return {
     chapter: 5,
     name: 'Ferrugem', // i18n-ok (a chave da sala: a tela traduz com roomTitle)
@@ -887,11 +890,12 @@ export function buildC5FerroVelho(ctx: Ctx): Room {
     vistaSeguinte: naVaranda,
     views: [vistaDoAbismo(VARANDA.porta, () => doorK > 0), vistaDoAbismo(VARANDA.tudo, naVaranda)],
     ambience: {
-      size: 0.7,
+      size: (x, z) => 0.7 + 0.3 * varanda.k(x, z),
+      wind: (x, z) => 0.2 * varanda.k(x, z),
       quarto: { trickle: 0, trickleNear: 0, dripBase: 0.05, dripEvery: [9, 24], dripFar: 0.8, windTone: 0.6, verbLP: 6000, nearK: 1.1 },
-      fontes: [{ som: 'queda', x: 14, y: -8, z: -6, r: 30, v: 0.25, lp: 340 }],
-      raros: [{ som: 'c5ferro', cada: [40, 95], x: X0 + 1.4, y: 1, z: Z0 + 1.4, r: 40, v: 1.4, quando: () => !mov && (!puxada || solved) }], // (o monte do canto da entrada: o mais longe da portinhola)
-    }, // (o abismo, atrás da rocha do leste)
+      fontes: [quedaDaqui, ...varanda.fontes],
+      raros: [{ som: 'c5ferro', cada: [40, 95], x: X0 + 1.4, y: 1, z: Z0 + 1.4, r: 40, v: 1.4, quando: () => !mov && (!puxada || solved) && !naVaranda() }], // (o monte do canto da entrada: o mais longe da portinhola)
+    },
     surfaceAt: () => 'stone',
     eco: true,
     interactables,
@@ -915,6 +919,11 @@ export function buildC5FerroVelho(ctx: Ctx): Room {
     update(dt, t) {
       kit.tick(dt, t);
       [nevoa.near, nevoa.far] = naVaranda() ? [27, 39.2] : [18, 42];
+      if (ctx.here()) {
+        const { x, z } = ctx.player.pos;
+        varanda.ouve(x, z);
+        quedaDaqui.v = 0.25 * varanda.fica(x, z);
+      }
       andaLuz5(U, kit, t);
       lev.anda(puxada, dt);
       if (mov) {

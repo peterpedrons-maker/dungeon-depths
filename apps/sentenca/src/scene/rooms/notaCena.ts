@@ -35,21 +35,21 @@ function folha() {
   c.width = 22;
   c.height = 30;
   const g = c.getContext('2d')!;
-  g.fillStyle = '#d9bf8a';
+  g.fillStyle = '#f7efd9'; // (clara: mais escura que isto, a luz fria e a paleta a deixam laranja, e ela parece uma tábua)
   g.fillRect(0, 0, 22, 30);
   for (let y = 0; y < 30; y++) g.clearRect(0, y, 1 + ((y * 7) % 3 === 0 ? 1 : 0), 1); // (o lado que foi arrancado)
-  g.fillStyle = '#8a5a34';
+  g.fillStyle = '#6b4a38';
   [2, 5, 7, 9, 11, 13, 17, 19].forEach((y, i) => g.fillRect(4, y + 1, [5, 14, 12, 15, 13, 6, 14, 11][i], 1));
-  g.fillStyle = 'rgba(138,90,52,0.55)';
+  g.fillStyle = 'rgba(107,74,56,0.55)';
   g.fillRect(4, 22, 13, 1);
-  g.fillStyle = 'rgba(138,90,52,0.35)';
+  g.fillStyle = 'rgba(107,74,56,0.35)';
   g.fillRect(4, 24, 9, 1);
   const t = new THREE.CanvasTexture(c);
   t.magFilter = t.minFilter = THREE.NearestFilter;
   t.colorSpace = THREE.SRGBColorSpace;
   const m = new THREE.Mesh(
     new THREE.PlaneGeometry(0.24, 0.33, 2, 3),
-    new THREE.MeshLambertMaterial({ map: t, side: THREE.DoubleSide, alphaTest: 0.5, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.22 }),
+    new THREE.MeshLambertMaterial({ map: t, side: THREE.DoubleSide, alphaTest: 0.5, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.5 }),
   );
   m.userData.noCollide = m.userData.noPlan = true;
   return m;
@@ -109,11 +109,18 @@ export function cenaNota(kit: Kit, ctx: Ctx, C: NotaLugar) {
     if (on !== preso) ctx.freeze(on);
     preso = on;
     ui.setBars(on);
+    if (!on) ctx.zoom?.(0);
   };
   const som = (chave: string, at: THREE.Vector3, vol = 1) => ctx.here() && ctx.sfx('cap5', chave, at, vol);
 
   // ── a folha ──
+  const luz = (cor: number, brilho: number) => {
+    const m = papel.material as THREE.MeshLambertMaterial;
+    m.color.setScalar(cor);
+    m.emissiveIntensity = brilho;
+  };
   const naMao = (vira: number) => {
+    luz(0.3, 0.3); // (a racha de luz bate em cheio nele: sem isto a folha estoura em branco e as linhas somem)
     scribe.hand.getWorldPosition(papel.position);
     kit.group.worldToLocal(papel.position);
     papel.position.y += 0.1;
@@ -122,6 +129,7 @@ export function cenaNota(kit: Kit, ctx: Ctx, C: NotaLugar) {
     papel.rotateZ(vira * Math.PI);
   };
   const noChao = () => {
+    luz(1, 0.5);
     papel.position.copy(PARA);
     papel.rotation.set(-Math.PI / 2, 0, 0.5, 'YXZ');
     papel.visible = true;
@@ -130,6 +138,7 @@ export function cenaNota(kit: Kit, ctx: Ctx, C: NotaLugar) {
   const trilho = new THREE.CatmullRomCurve3([...C.lingua, C.para].map((p) => V(...p)), false, 'centripetal');
   const deOnde = V(0, 0, 0);
   const desce = (u: number) => {
+    luz(0.3 + 0.7 * suave((u - 0.9) / 0.8), 0.3 + 0.2 * suave((u - 0.9) / 0.8)); // (só depois de sair do clarão da laje)
     if (u < 0.8) {
       const k = u / 0.8;
       const a = trilho.getPointAt(0);
@@ -140,6 +149,7 @@ export function cenaNota(kit: Kit, ctx: Ctx, C: NotaLugar) {
     const k = Math.min(1, (u - 0.8) / 3.6);
     const e = 1 - (1 - k) ** 2.4;
     trilho.getPointAt(e, papel.position);
+    papel.position.y = Math.max(papel.position.y, PARA.y); // (a curva passava por baixo do chão, no pé da língua)
     const d = trilho.getTangentAt(Math.min(0.999, e), tmp);
     const incl = Math.atan2(-d.y, Math.hypot(d.x, d.z));
     qm.setFromAxisAngle(V(-d.z, 0, d.x).normalize(), -incl);
@@ -227,18 +237,22 @@ export function cenaNota(kit: Kit, ctx: Ctx, C: NotaLugar) {
         ctx.dieLook(cabeca(), 2.6);
       }
       // (a legenda da sala já saiu da tela)
-      if (aqui > 5 && !ctx.paused() && C.margem(p.x, p.z, ctx.feetY())) quando('tenta');
+      if (aqui > 5 && !ctx.paused() && C.margem(p.x, p.z, ctx.feetY())) {
+        // a câmera da cena já desde aqui: de longe, com o jogador olhando para outro lado, não se via que era um papel (a leitura às cegas, textos.md §7.7)
+        segura(true);
+        ctx.cutscene?.(caiu);
+        ctx.lookAt(cabeca().add(V(0, -0.4, 0)), 0.9);
+        ctx.zoom?.(19);
+        quando('tenta');
+      }
     } else if (f === 'tenta') {
       // aproxima a folha do rosto, vira-a de cabeça para baixo e a desvira, e baixa a mão
-      const perto = suave(t / 0.6) - suave((t - 1.9) / 0.5);
+      const perto = suave((t - 0.8) / 0.6) - suave((t - 2.7) / 0.5); // (0,8 s: a câmera chega primeiro)
       HA.set(-0.12 + 0.05 * perto, 1.12 + 0.3 * perto, 0.42 - 0.04 * perto);
       r = 7;
       pose.headPitch = 0.3 - 0.12 * perto;
-      naMao(suave((t - 0.55) / 0.45) - suave((t - 1.35) / 0.45));
-      if (t > 2.4 && !ctx.paused() && ctx.here()) {
-        segura(true);
-        ctx.cutscene?.(caiu);
-        ctx.lookAt(cabeca().add(V(0, -0.35, 0)), 0.7);
+      naMao(suave((t - 1.35) / 0.45) - suave((t - 2.15) / 0.45));
+      if (t > 3.2) {
         falou = false;
         quando('solta');
       }
@@ -258,8 +272,13 @@ export function cenaNota(kit: Kit, ctx: Ctx, C: NotaLugar) {
         desce(t - 1.1);
         // (a câmera da cena segue a folha até o chão)
         if ((olha -= dt) < 0) {
-          olha = 0.12;
-          ctx.lookAt(papel.position.clone(), 0.35);
+          olha = 0.1;
+          // (a câmera mira onde a folha vai estar, senão chega sempre atrasada)
+          const la = Math.min(1, Math.max(0, (t - 1.1 - 0.8 + 0.3) / 3.6));
+          ctx.lookAt(t < 1.9 ? papel.position.clone() : trilho.getPointAt(1 - (1 - la) ** 2.4), 0.22);
+          // (o papel do mesmo tamanho na tela a descida toda: a lente abre conforme ele chega perto)
+          const longe = ctx.player.pos.distanceTo(papel.position);
+          ctx.zoom?.(Math.min(60, 2 * THREE.MathUtils.radToDeg(Math.atan(1.9 / Math.max(1, longe)))));
         }
         if (t > 5.6) caiu();
       }

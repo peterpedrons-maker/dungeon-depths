@@ -187,6 +187,23 @@ Silêncio manda. Só há música enquanto ele lê, parado (o tema dele, no modo 
 
 > Os quatro arquivos novos (`c5_ferro`, `c5_bola`, `c5_rola`, `c5_folha`; 94 KB) são a 26ª leva, sem download novo. `AUDIO_VERSION` subiu para 31; **o cache de `public/sw.js` ainda precisa subir**.
 
+## A varanda 5→6 (23/12; ligada; à espera do ouvido do Pedro)
+
+O ar do abismo e a queda longe, com as gravações da beira (`sopro` e `queda`), sem arquivo novo. Está em `somDaVaranda` (`rooms/c5varanda.ts`), e a s5 o usa no `ambience` dela.
+
+- **O lugar manda.** Da porta da s5 para dentro, nada mudou. Dali o abismo cresce até o meio da galeria; do segundo pilar para o norte ele se fecha, e na porta da s6 o pedido já é zero.
+- **Some antes da porta de propósito:** as fontes levam uns 0,7 s para calar, e a galeria se atravessa em 3 s. Quem se debruça no peitoril do norte ainda o ouve um pouco.
+- **Nenhuma rajada nem gole:** podiam cair em cima da entrada da s6. O ferro velho da s5 (`c5ferro`) também não soa com o jogador na varanda.
+- **Os passos** já eram os de pedra. Nada a trocar.
+- **Medido** (momentâneo, LUFS, só o ambiente, andando no jogo): s5 −35 a −39; parado no peitoril −28 a −32; sem parar, pico de −32; ao entrar na s6 −39, e o dela é −38 a −42. Na entrada
+  o resto do sopro está uns 6 dB abaixo do ar da s6; um segundo depois, 18.
+
+**O que ficou fraco**
+- **Sem parar, o abismo dura uns 2 s.** Ele se mostra a quem para e olha.
+- **A queda fica 2 a 8 dB abaixo do ar:** ouve-se mais quando o sopro esvazia. No celular é o contrário: some o grave do sopro e fica ela.
+- **O dado que cai do peitoril** ainda não tem o som de quem cai longe, que a beira tem (`dadoFundo`).
+- **O gongo de sala nova não toca na s6** (`quieta` na sala, 23/12): soava a −14 LUFS, uns 3 s, em cima do silêncio que ela pede. Nas outras salas, igual.
+
 ## A 3ª história do Contador, «Balde de Água Fria» (23/12; à espera do ouvido do Pedro)
 
 Da família das duas primeiras (`docs/cap4/som.md`, «Os filmes do Contador»): mesma orquestra gravada, mesma sala, nenhum relógio próprio (cada som de plano é uma deixa). A música está em

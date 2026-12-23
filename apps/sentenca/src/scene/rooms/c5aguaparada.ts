@@ -143,7 +143,7 @@ export function buildC5AguaParada(ctx: Ctx): Room {
     laje: { x: 8.95, y: LAJE.y, z: -6.6 },
     fenda: [[9.4, -6.5], [11.6, -6.5]],
     some: 10.2,
-    lingua: [[LINGUA.a[0], LINGUA.a[1] + 0.03, LINGUA.a[2]], [7.3, 2.48, -10.7], [LINGUA.b[0], LINGUA.b[1] + 0.05, LINGUA.b[2]]],
+    lingua: [[LINGUA.a[0], LINGUA.a[1] + 0.03, LINGUA.a[2]], [7.3, 2.48, -10.7], [6.84, 1.53, -12.79], [6.5, 1.18, -13.46], [5.7, 1.04, -14.15]],
     para: PARA,
     margem: (x, z, pes) => z < MARG.z1 + 1 && x > X0 + 0.4 && pes < MARG.y + 0.3,
     anel: () => agua.anel(7.7, -6.6, 1),
@@ -165,6 +165,7 @@ export function buildC5AguaParada(ctx: Ctx): Room {
     chapter: 5,
     name: 'Água Parada', // i18n-ok (a chave da sala: a tela traduz com roomTitle)
     subtitle: C5_NOTA.legenda,
+    quieta: true,
     theme: TEMA5,
     group: kit.group,
     surfaces: kit.surfaces,

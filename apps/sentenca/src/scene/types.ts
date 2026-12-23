@@ -211,6 +211,7 @@ export interface Ctx {
   freeze(on: boolean): void; // segura o jogador parado durante uma cena (chame com false pra soltar)
   // (DESIGN.md §135) uma CENA DA SALA que se pode pular como a abertura (a plaquinha «Segure para pular»): `skip` deixa o estado final da cena;
   // null = a cena acabou (a plaquinha some). Pular também limpa a conversa em curso
+  zoom?(fov: number): void; // o campo de visão da cena (graus); 0 devolve o do jogador
   cutscene?(skip: (() => void) | null): void;
   // O ESCURO (PUZZLES_PROPOSTAS §4, Ficha 1): a Casa apaga tudo por `secs` segundos (ambiente e luzes a ~8%; cai em 0,15 s, volta em 0,6 s).
   // Se há uma conversa ou o balão do dado na tela, ele espera. `onDark` é chamado quando já está escuro (a porta da R5 abre nele).
@@ -289,6 +290,7 @@ export interface Interactable {
 export interface Room {
   name: string;
   subtitle: Text; // (os três idiomas)
+  quieta?: boolean; // entra-se sem o som de sala nova (a cena dela pede silêncio)
   hint?: string;
   // o CAPÍTULO da sala (padrão 1): escolhe a paleta (a LUT, palettes.ts) e o banho de cor do pós-processo (DIRECAO_DE_ARTE.md §4.1)
   chapter?: number;

@@ -58,6 +58,7 @@ export interface RoomCtxCtx {
   readonly exitOf: (r: Room) => Opening;
   readonly fallQ: { t: number; at: THREE.Vector3; n: number; spread: number; floor: number }[];
   readonly FAR: THREE.Vector3;
+  fovCine: number;
   readonly feetY: number;
   forcedLook: { p: THREE.Vector3; until: number } | null;
   readonly gemFx: ReturnType<typeof makeGemScene>;
@@ -304,6 +305,9 @@ export function createRoomCtx(cx: RoomCtxCtx) {
         if (cx.curRoom === idx) cx.spawnIn(idx);
       },
       here: () => cx.curRoom === idx,
+      zoom: (fov) => {
+        cx.fovCine = fov;
+      },
       cutscene: (f) => {
         cx.roomSkip = f ? { room: idx, f } : null; // (DESIGN.md §135: a cena da sala que se pula como a abertura)
       },
