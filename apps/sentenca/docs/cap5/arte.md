@@ -59,5 +59,45 @@ terço do meio da célula), o traço quase não falha (`longe`, em `inscription.
 
 ## O que falta
 - A porta do oeste acaba numa luz amarela chapada enquanto a s5 não existe: é o ponto mais claro da sala.
-- As calhas do dado e o lugar exato dos braseiros vêm do `enigmista`; com elas a parede do sul e a do oeste ficam mais cheias, e a leitura dos títulos tem de ser vista outra vez.
+- As calhas do lado de lá da parede do oeste ficam atrás da queda para quem olha do leste da beira; do meio (x 0) para o oeste se veem inteiras.
+
+## As calhas do dado (a pista da s12, em `abismo.ts`)
+- **O traçado é o da ficha** (`docs/cap5/puzzles.md` §12, bloco CALHAS), copiado em `NOS` e `CALHAS`: se mudar lá, muda aqui. 60 cm de largura, a 30 cm da rocha, nunca a mais de 36 cm dela.
+- **O que se lê a 30 m é a borda**, grossa e clara; o rego é escuro. Todas têm a mesma pedra, a mesma largura e o mesmo desgaste: nada diz qual é a certa. No sul e no canto, onde a luz da queda quase
+  não chega, a pedra é mais clara por igual. É mais clara que a rocha e menos que o giz dos títulos.
+- **A rocha em volta** é alisada e escurecida (`daPista`): nenhum sulco da rosca corre junto delas.
+- **As três pontas partidas** acabam em dentes meio metro antes, com o último caco solto, meio caído. As três iguais.
+- **A fresta** é um vão de 50 cm com o fundo preto. O cotovelo dela não se vê: é da sala do parapeito.
+- **Os quatro braseiros** ficam em nichos de 1,3 × 1,05 m, no pé dos quais a calha passa. São tigelas de pedra clara: a coluna de ferro das outras salas, escura, sumia no vão. Apagados, não brilham.
+- **A boca do tobogã** está fechada com pedra na face de dentro; na vitrine (`?vitrine=abismo`) continua aberta, para se andar nela.
 - Nenhum aparelho de verdade foi medido.
+
+---
+
+# A sala 3 («Frio nos Pés») · 23/12
+
+**A intenção.** A sala de pesar. A rocha é a mesma das duas primeiras, mais fria e com menos fogo; no fundo dela, uma balança do tamanho da parede. Quem entra vê primeiro a balança e as pedras; o
+chão liso as espelha. As formas estão em `rooms/c5balanca.ts`; a sala, o puzzle e a física, em `rooms/c5frionospes.ts`.
+
+## A balança
+- **É uma coisa só com a porta:** um espigão de rocha desce até o arco e segura o eixo; o travessão de ferro é fundo no meio e fino nas pontas; em cada ponta, uma corrente, um quadro de ferro e o prato.
+- **A palavra está no quadro**, com 0,98 m, e anda com o prato (eram 0,4 m, embaixo dele, no vão que o jogador precisa ver).
+- **O nível se vê por coisas paradas:** a banqueta de pedra atrás de cada prato (no nível, a borda do prato e a dela são uma linha só) e o veio reto do espigão (no nível, o fiel o cobre). Com um de
+  diferença, os quadros ficam 0,62 m desencontrados. Nenhuma marca diz até onde se pode pender.
+
+## As pedras
+- **São o que há de bruto:** lascadas, cinzentas, todas do mesmo tamanho, enfiadas numa corrente. São a coisa mais clara da parede, e a rocha atrás delas é mais escura (`FUNDO`).
+- **De uma à outra são 0,52 m** (eram 0,43): o vão de 14 cm é o que as separa a 16 m. A pedra de baixo de cada cacho está onde estava; o tempo de queda é o mesmo. São mais altas que largas, para
+  sobrar parede entre um cacho e outro.
+- **O sétimo cacho** está no mesmo lugar, um pouco mais escuro que os outros e sem luz. A curva do alto da parede do sul ficou menor (`altoS`), porque a rocha engolia a segunda pedra dele.
+
+## O chão
+- **Espelha a balança** (`espelho`, em `chao5`): o raio devolvido até o plano dos cachos, numa conta do shader, sem desenhar a sala outra vez. As pedras que caem caem também no reflexo. Na qualidade
+  baixa não há espelho.
+- **Os marcos dos pinos:** o nome de cada cacho está numa pedra baixa e inclinada, no mesmo lugar de antes. No graybox o número ficara de pé, meio enterrado no chão.
+- **O pino** afunda na gola quando a luz chega, e a corrente do cacho, sem peso, foge para o teto.
+
+## O frio e quem passou
+- Duas tochas (eram quatro), nenhuma perto da balança; a luz da pedra é mais azul. O bafo do jogador sai a cada cinco segundos, pequeno e embaixo na vista.
+- No canto do nordeste, um fogo morto na pedra nua, com uma manta e um pano dobrado. Um pano dos pés está posto a secar no parapeito da entrada.
+- **Os ecos** descem pela calha da parede do leste, do norte para o sul, para o lado do abismo. A peça é a mesma da s1 e da s2, posta num grupo girado e espelhado.
