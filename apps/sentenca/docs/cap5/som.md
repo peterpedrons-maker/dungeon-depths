@@ -82,7 +82,7 @@ A sala mais aberta do capítulo até aqui, e um respiro: o lugar fala sozinho.
 - **O controle ainda vibra e o dado ainda é leve na mão** quando ele bate lá embaixo: isso é do motor do dado.
 - (A tampa tinha perdido o que vinha junto com o som de porta. Devolvido em 23/12: o controle treme e o dado reage, em `engine/roomctx.ts`; o salvamento, em `scene.ts`.)
 
-## Frio nos Pés, s3 (23/12; o Pedro ainda não ouviu)
+## Frio nos Pés, s3 (23/12; APROVADA pelo Pedro em 23/12: «Sons aprovados»; não mexer sem pedido dele)
 
 A sala não tinha som próprio: usava a placa, o contrapeso e a alavanca de outras salas. Agora soa o que se vê mexer: ferro e pedra. **Nenhum som diz se a conta fechou.**
 
