@@ -487,7 +487,7 @@ cap. 2, p26, Varanda, p30, p33), o capítulo 4 não soma nenhuma força 1 nova p
 | 4 (10) | a cidade (não é o Escrivão; o Contador, pela decisão de 16/12) | o Contador conta os moradores; um eco é chamado e ele recomeça; conta a si mesmo e fecha a conta. Nada dela | (cabeça) `n5 n5` · `n1 n0 n0` | 0 |
 | 4 (12) | o Arquivo na rocha: **o encontro** (16/12; `docs/ROTEIRO_CENAS_4-7.md` C4.6) | de perto, de lado, **apaga com a manga** o CONFIRMADO das tábuas antigas; senta e **encara** o jogador; a chave à vista; o dado olha muito tempo e fica quieto. «Ouvir»: ela estende a mão e pede o dado. **Entregou:** segura o dado, olha uma face lisa, o põe no degrau (não na mão dele), vai à frente pelo caminho. **Não entregou:** baixa a mão, some entre os nichos. Nas duas, escapa «cuidado» no idioma do jogador, e ela apaga. Pensamentos de reação, força 0 («O que será que ele quer?», «A mesma mão que soltou o dado, lá no poço.», «Essa eu li. Ou achei que li.») | `voce dar dado perg` · (entregou) `eu escrever antes` · `eu esperar voce depois` + «cuidado» · (não) `eu esperar` + «cuidado» | **3** (o teto; nenhuma outra pista perto dela no capítulo) |
 | 5 (4) | A Beira (não é o Escrivão; está aqui pela regra de toda pista nova) | os sete títulos a giz já escritos nas bocas do abismo (`docs/cap5/textos.md` §2). Três deles, de cima para baixo: ESPERAR · ALGUÉM · VIR. VIR só se lê na s11; relidos depois da nota, ao lado da p32 («alguém vem me buscar») | | 1 |
-| 5 (6) | a laje sobre a pedra polida | **a nota** escorrega até o jogador; ele espera a leitura | `voce ler perg` | **5** |
+| 5 (6) | a laje sobre o lago que espelha | antes da nota, na mesma cena: com a folha na mão (3), ele a vira de cabeça para baixo e a desvira, sem conseguir ler (2). Solta-a olhando para o jogador: **a nota** escorrega até ele. Ele espera a leitura; no balão, a marca PERGUNTA fica por último, sozinha. Ao sair, o primeiro pó de giz cai na água. A cena inteira: `docs/cap5/textos.md` §7 | `voce ler perg` | **5** |
 | 5 (8) | numa porta | espera; não some quando ele chega perto. O dado: `eu lembrar ele`. Ela vai; o Contador conta os passos dela pela parede (para em `n2 n2`, nunca em `n1 n0`) | | depois da nota |
 | 5 (10) | respiro | primeira conversa a giz (F5); «Eu conheço essa voz.»; a mão escreve «cuidad» e ela não reconhece | | depois da nota |
 | 5 (11) | uma sala de puzzle | o eco dela com um dado na mão; «Ele estava lá.» | | depois da nota |
@@ -517,6 +517,9 @@ depois Escrivão. Cedo no capítulo, para que sobrem ~10 salas do cap. 5 e as 15
    acredite em tudo o que eu" continua.
 3. Ele lê e fecha o caderno. O Escrivão ainda está lá. Escreve `voce ler perg`. Vai embora.
 4. Dois pensamentos.
+
+(23/12, detalhe do narrador, `docs/cap5/textos.md` §7: o caderno abre no relato e **vira a página** até o buraco; no último parágrafo falta **uma letra só**, o «t» de «letra» /
+«letter» / «letra»; a porta da sala fica fechada até ele sair, para ninguém seguir sem a nota.)
 
 **A nota** (sépia; o último parágrafo desbota e falta letra, efeito de desenho). Cabe nos três idiomas (13 linhas de 16):
 

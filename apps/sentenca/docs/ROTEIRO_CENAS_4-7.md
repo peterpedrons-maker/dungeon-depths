@@ -476,7 +476,10 @@ Varanda (P1); a p22 (E2); a face lisa da 3A (ela gira o dado e devolve sem parar
 
 Medida: 11 / 12 / 11. **Erro plantado:** ninguém passou: foi escrito antes. Força 0 (não fala de quem escreve).
 
+**(Refeita em 23/12, e é a que está no jogo: `docs/cap5/textos.md` §6. «Em cima» e «de baixo» diziam o que as teclas ACIMA e ABAIXO ensinam na sala.)**
+
 ### C5.3 · s6 · A NOTA · caminho (E5, sem mudança)
+**(A cena em definitivo, com os tempos: `docs/cap5/textos.md` §7.)**
 - **Vê-se:** o Escrivão numa laje alta sobre o lago que espelha; o jogador numa rampa lisa embaixo. Antes da leitura, o dado olha como no cap. 4.
   Ela larga alguma coisa; um papel escorrega pela pedra polida até ele (a face do capítulo fazendo a cena).
 - **O jogador:** «Pegar a folha». O caderno abre sozinho e a folha entra no buraco logo depois do relato: «não acredite em tudo o que eu / escrevi.»

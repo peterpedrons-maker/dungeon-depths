@@ -2,7 +2,7 @@
 // Algumas folhas foram ARRANCADAS e estão espalhadas pela Casa; achadas, voltam para o lugar. Na voz dela (às vezes certa, às vezes não), nos três
 // idiomas (src/i18n.ts): o inglês e o espanhol são a voz dela em cada língua, não tradução palavra por palavra.
 import { T, type Tx } from '../i18n';
-import { CAP2, CAP3, CAP4 } from '../scene/plan';
+import { CAP2, CAP3, CAP4, CAP5 } from '../scene/plan';
 
 // (cada folha: no máximo 13 linhas de 16 letras na página, NOS TRÊS IDIOMAS; o que passa disso é cortado. Se não couber, enxugar a tradução, nunca o português)
 export interface HerPage {
@@ -670,6 +670,26 @@ export const HER_PAGES: HerPage[] = [
           T('Uma parede de pedras escritas, até onde a luz chega.', 'A wall of written stones, up past the light.', 'Una pared de piedras escritas, hasta arriba.'),
           T('Todas acabam no risquinho com o ponto no meio.', 'All end in the little line with the dot in the middle.', 'Todas terminan en la rayita con el punto en medio.'),
           T('Então é verdade. Tantas não podem estar erradas.', "So it's true. That many can't be wrong.", 'Entonces es verdad. Tantas no mienten.'),
+        ]
+      : [],
+  },
+  // ── CAPÍTULO 5 (docs/cap5/planta.md §7: p41 a p44, todas em segredos; a nota, no caminho, é a 1ª desta lista). Só com `?cap5=1` (`CAP5`).
+  {
+    id: 'p41',
+    // onde: 'Ferro-Velho (a chave «Ferrugem», cap. 5, s5): no vão da portinhola que o contrapeso levanta, na parede do sul (`SALA.folha` em c5ferrovelho.ts)'
+    // (força 0, E2: não fala de quem escreve os títulos. docs/cap5/textos.md §6. ERRO PLANTADO: ninguém passou para escrever aquilo; foi escrito
+    // ANTES (o «Já está escrito.» dele, na beira, lido ao contrário). A última linha é nova (23/12) e faz a pergunta que a sala seguinte responde:
+    // quem passou antes saiu? «Alguém»/«they»/«Alguien» sem gênero. Nada do puzzle: a frase do roteiro dizia «em cima das portas lá de baixo», que
+    // é, em português, o que as teclas ACIMA e ABAIXO ensinam aqui; saiu. Medida: 12 / 13 / 13 linhas de 16 letras)
+    body: CAP5
+      ? [
+          T(
+            'Vi umas portas de longe. Já têm coisa escrita a giz.',
+            "I saw some doors from a distance. There's chalk writing on them already.",
+            'Vi unas puertas de lejos. Ya tienen algo escrito con tiza.',
+          ),
+          T('Ainda nem cheguei lá.', "I'm not even there yet.", 'Todavía no llegué.'),
+          T('Alguém passou antes de mim. Espero que tenha saído.', 'Someone went before me. I hope they got out.', 'Alguien pasó antes que yo. Ojalá haya salido.'),
         ]
       : [],
   },
