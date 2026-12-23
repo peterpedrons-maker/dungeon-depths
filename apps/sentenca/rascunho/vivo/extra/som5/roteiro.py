@@ -17,7 +17,7 @@ def fontes(F,o,ey=1.6):
         if v<.01 or out.get(f['s'],{'v':0})['v']>=v: continue
         out[f['s']]={'v':round(v,4),'pan':pan(q[0],q[2],o),'lp':f['lp']}
     return out
-F1=[dict(s='canal',p=(-7.05,0,-16),ate=(-7.05,0,-1.05),r=8,v=.8,lp=2600),dict(s='canal',p=(-7.05,0,-1.05),ate=(-1,0,-1.05),r=8,v=.8,lp=2600),dict(s='queda',p=(14.5,-8,10),r=44,v=.35,lp=340)]
+F1=[dict(s='canal',p=(-7.05,0,-16),ate=(-7.05,0,-1.05),r=8,v=1,lp=4000),dict(s='canal',p=(-7.05,0,-1.05),ate=(-1,0,-1.05),r=8,v=1,lp=4000),dict(s='queda',p=(14.5,-8,10),r=44,v=.35,lp=340)]
 F2=[dict(s='queda',p=(-4,-8,10),r=34,v=.42,lp=420)]
 def amb(t,F,o,size,ch=5): return [t,'ambient',{'wind':0,'size':size,'drip':0,'dripPan':0,'calm':False,'paused':False,'chapter':ch,'fontes':fontes(F,o)}]
 def P(S,i): return next(p for p in S['paradas'] if p['id']==i)

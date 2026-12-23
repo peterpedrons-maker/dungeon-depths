@@ -16,7 +16,7 @@ import { fxDim } from '../fx';
 import type { Kit } from '../kit';
 import { chainGeometry } from '../peso';
 import { THEMES } from '../textures';
-import type { Box } from '../types';
+import type { Box, Rect } from '../types';
 import type { ParadaSala } from './c5kit';
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -96,20 +96,25 @@ const FRIO = /* glsl */ `
       f = max(f, (0.45 + 0.55 * max(dot(n, q) / sqrt(d2 + 0.01), 0.0)) / (1.0 + d2 * 0.45));
     }
     return f;
+  }
+  // a luz do fogo só esquenta a pedra PERTO dele: mais longe, o que sobra dela volta ao violeta (senão a paleta leva a sala inteira para o marrom)
+  vec3 frio5(vec3 c, float k){
+    float l = dot(c, vec3(0.3, 0.55, 0.15));
+    return mix(c, l * vec3(0.94, 0.88, 1.72), k * (1.0 - smoothstep(0.06, 0.4, l)));
   }`;
 
 let strata: THREE.Texture | null = null;
 let corte: THREE.Texture | null = null;
 let riscos: THREE.Texture | null = null;
 // A ROCHA. `claro` = o tom; `brilho` = quanto é polida (0 = fosca); `sulcos` = o relevo comprido (0 numa peça lisa)
-export function rocha5(U: Luz5, o: { lavra?: [number, number]; claro?: number; brilho?: number; sulcos?: number } = {}) {
+export function rocha5(U: Luz5, o: { lavra?: [number, number]; claro?: number; brilho?: number; sulcos?: number; neutra?: boolean } = {}) {
   const baixa = aguaQual().q === 'baixa';
-  strata ??= strataTexture(57, [104, 97, 124], { px: 128, bands: 5, veins: 1, speck: 0.012 });
+  strata ??= strataTexture(57, [104, 97, 124], { px: 128, bands: 5, veins: 0, speck: 0.012 }) /* (sem veio: um risco claro na parede se confunde com a escrita) */;
   corte ??= masonry({ rows: [20, 30], blocks: [34, 66], seed: 5103, theme: TEMA5, tint: 1, cracks: 0.3 }).map;
   const cor = new THREE.Color().setScalar(o.claro ?? 1);
   const m = baixa
     ? new THREE.MeshLambertMaterial({ color: cor })
-    : new THREE.MeshPhongMaterial({ color: cor, shininess: 46, specular: new THREE.Color(0x4a4260).multiplyScalar(o.brilho ?? 1) });
+    : new THREE.MeshPhongMaterial({ color: cor, shininess: 46, specular: new THREE.Color(0x2c2740).multiplyScalar(o.brilho ?? 1) });
   const [a, b] = o.lavra ?? [-9999, -9998];
   const u = { uStrata: { value: strata }, uCorte: { value: corte }, uLavra: { value: new THREE.Vector2(a, b) }, uSulcos: { value: o.sulcos ?? 1 } };
   m.onBeforeCompile = (sh) => {
@@ -128,7 +133,8 @@ export function rocha5(U: Luz5, o: { lavra?: [number, number]; claro?: number; b
         float w5 = (q5.y + onda) / 1.35;
         float suco = 0.5 + 0.5 * sin(w5 * 6.2832);
         suco = g5.y > 0.7 ? 0.7 : suco;
-        liso *= mix(1.0, 0.74 + 0.42 * suco, uSulcos);
+        liso = mix(liso, vec3(dot(liso, vec3(0.34))) * vec3(1.08, 1.0, 0.98), ${o.neutra ? '0.85' : '0.0'});
+        liso *= mix(1.0, 0.8 + 0.32 * suco, uSulcos);
         vec3 lav = texture2D(uCorte, q5 / ${ST.toFixed(2)}).rgb;
         // onde ainda é lavrada: some para o sul, e antes embaixo do que em cima
         float l5 = 1.0 - smoothstep(uLavra.x, uLavra.y, vP5.z + (1.0 - smoothstep(0.0, 3.4, vP5.y)) * 3.0 + sin(vP5.y * 2.1 + q5.x * 1.3) * 0.5);
@@ -148,12 +154,13 @@ export function rocha5(U: Luz5, o: { lavra?: [number, number]; claro?: number; b
           float f = daAgua(vP5, n);
           float r = ${baixa ? '0.0' : 'f > 0.12 && vP5.y < 3.0 ? min(1.5, pow(rede5(mod(q5 * vec2(0.9, 0.6), 6.2832) - 25.0, uT * 0.4), 1.3)) * f * 1.3 : 0.0'};
           // e o frio que vem de lugar nenhum: de cima para baixo, mais no liso
-          float c = (0.3 + 0.16 * n.y) * exp(-max(vP5.y - 1.0, 0.0) / 5.5);
+          float c = (0.24 + 0.14 * n.y) * exp(-max(vP5.y - 1.0, 0.0) / 5.5);
           totalEmissiveRadiance += diffuseColor.rgb * uFrio * (c + f * 1.1 + r) * uDimA;
         }`,
-      );
+      )
+      .replace('#include <opaque_fragment>', `outgoingLight = frio5(outgoingLight, ${(o.neutra ? 0.35 : 1).toFixed(2)});\n#include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `rocha5|${baixa ? 0 : 1}`;
+  m.customProgramCacheKey = () => `rocha5|${baixa ? 0 : 1}|${o.neutra ? 1 : 0}`;
   return m;
 }
 
@@ -211,14 +218,14 @@ export function chao5(
   }
   for (let i = 0; i < 34; i++) {
     let [x, y, a] = [r() * W, r() * H, r() * 7];
-    for (let k = 0; k < 14 + r() * 26; k++) {
+    for (let k = 0; k < 34 + r() * 50; k++) { // (traço cheio: pontilhada, a rachadura se confundiria com um rastro)
       g.fillStyle = '#17131f';
       g.fillRect(Math.round(x), Math.round(y), 2, 2);
       g.fillStyle = 'rgba(140,130,170,0.35)';
       g.fillRect(Math.round(x) + 1, Math.round(y) + 2, 2, 1);
-      a += (r() - 0.5) * 1.1;
-      x += Math.cos(a) * 3;
-      y += Math.sin(a) * 3;
+      a += (r() - 0.5) * 0.7;
+      x += Math.cos(a) * 1.4;
+      y += Math.sin(a) * 1.4;
     }
   }
   // as LAJES da cidade, que se perdem na rocha
@@ -270,12 +277,15 @@ export function chao5(
   for (const f of F) reto(g, f, 0.015, 2);
   g.fillStyle = '#1c1828';
   for (const f of F) reto(g, f, 0, -1);
-  g.fillStyle = '#6a628a';
+  g.fillStyle = '#5c5479';
   for (const f of F) reto(g, f, -0.05);
-  g.fillStyle = '#7d749e';
+  g.fillStyle = '#6d6590';
   for (const f of F) reto(g, f, -0.11);
-  g.fillStyle = '#8d84ae';
+  g.fillStyle = '#7a719c';
   for (const f of F) reto(g, f, -0.2);
+  // (o miolo, mais fundo e mais escuro: é por ele que o rastro violeta corre, e tem de saltar)
+  g.fillStyle = '#4a4366';
+  for (const f of F) reto(g, f, -(h - 0.17));
   // (riscos compridos de quem escorregou, ao longo de cada faixa)
   for (const f of F) {
     const L = (f.emX ? f.x1 - f.x0 : f.z1 - f.z0) * PXM;
@@ -347,7 +357,7 @@ export function chao5(
         `#include <emissivemap_fragment>
         {
           float f = daAgua(vP5, vec3(0.0, 1.0, 0.0));
-          totalEmissiveRadiance += diffuseColor.rgb * uFrio * (0.42 + f * 0.8 + liso5 * 0.55) * uDimA;
+          totalEmissiveRadiance += diffuseColor.rgb * uFrio * (0.36 + f * 0.8 + liso5 * 0.36) * uDimA;
           // O BRILHO COMPRIDO: cada chama espelhada na pedra lisa, esticada na direção do olho
           vec3 R = normalize(vP5 - vE5); R.y = -R.y;
           vec2 Rh = normalize(R.xz);
@@ -366,14 +376,16 @@ export function chao5(
           // e o frio de cima, no raso
           totalEmissiveRadiance += uFrio * liso5 * pow(1.0 - max(R.y, 0.0), 4.0) * 0.16 * uDimA;
         }`,
-      );
+      )
+      .replace('#include <opaque_fragment>', 'outgoingLight = frio5(outgoingLight, 0.9);\n#include <opaque_fragment>');
   };
   m.customProgramCacheKey = () => `chao5|${baixa ? 0 : 1}`;
   return m;
 }
 
-// ══ O QUE TIRA A CARA DE CAIXA ══ os cantos de cima a baixo e a curva do alto das paredes: a rocha gasta não tem quina. (Fora do alcance de quem anda.)
-export function curvas(X0: number, X1: number, Z0: number, Z1: number, H: number, o: { r?: number; alto?: number; cantos?: [number, number][] } = {}) {
+// ══ O QUE TIRA A CARA DE CAIXA ══ os cantos de cima a baixo e a curva do alto das paredes: a rocha gasta não tem quina. Os cantos seguram o jogador e o dado,
+// em degraus que seguem a curva.
+export function curvas(X0: number, X1: number, Z0: number, Z1: number, H: number, boxes: Box[], rects: Rect[], o: { r?: number; alto?: number; cantos?: [number, number][] } = {}) {
   const gs: THREE.BufferGeometry[] = [];
   const R = o.r ?? 0.85;
   const A = o.alto ?? 1.7;
@@ -403,6 +415,17 @@ export function curvas(X0: number, X1: number, Z0: number, Z1: number, H: number
   const meio = V((X0 + X1) / 2, H / 2, (Z0 + Z1) / 2);
   for (const [sx, sz] of o.cantos ?? [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
     const [cx, cz] = [(sx < 0 ? X0 : X1) - sx * R, (sz < 0 ? Z0 : Z1) - sz * R];
+    const N = 6;
+    for (let i = 0; i < N; i++) {
+      // (a fatia i, contada da parede: até onde a curva come o canto nela)
+      const [d0, d1] = [(i / N) * R * 0.8, ((i + 1) / N) * R * 0.8];
+      const f = R - Math.sqrt(R * R - (R - d0) ** 2);
+      if (f < 0.02) continue;
+      const [xa, xb] = [cx + sx * (R - d0), cx + sx * (R - d1)];
+      const [za, zb] = [cz + sz * R, cz + sz * (R - f)];
+      boxes.push({ min: V(Math.min(xa, xb), -0.4, Math.min(za, zb)), max: V(Math.max(xa, xb), H, Math.max(za, zb)) });
+      rects.push([Math.min(xa, xb), Math.min(za, zb), Math.max(xa, xb), Math.max(za, zb)]);
+    }
     folha((u, v) => {
       const a = (u * Math.PI) / 2;
       const k = R * (1 + 0.05 * fbm(cx, v * H * 0.5, cz + u, 5, 2)) + 0.01;
@@ -442,8 +465,8 @@ export function calhaDosEcos(kit: Kit, U: Luz5, boxes: Box[], o: { x0: number; x
     return o.y0 + (o.y1 - o.y0) * (u * 0.75 + 0.25 * u * u) + Math.sin(u * 9) * 0.03;
   };
   // o perfil: (para fora da parede, altura): por dentro da parede à beirada, e por baixo de volta
-  const dentro: [number, number][] = [[0, 0.62], [0.03, 0.34], [0.12, 0.13], [0.28, 0.02], [0.48, 0], [0.68, 0.05], [0.84, 0.17], [0.93, 0.32]];
-  const fora: [number, number][] = [[0.93, 0.32], [1.0, 0.37], [1.08, 0.32], [1.1, 0.16], [1.02, -0.06], [0.8, -0.26], [0.45, -0.42], [0, -0.62]];
+  const dentro: [number, number][] = [[0, 0.62], [0.03, 0.34], [0.12, 0.13], [0.28, 0.02], [0.48, 0], [0.68, 0.05], [0.84, 0.12], [0.93, 0.2]];
+  const fora: [number, number][] = [[0.93, 0.2], [1.0, 0.24], [1.08, 0.2], [1.1, 0.08], [1.02, -0.06], [0.8, -0.26], [0.45, -0.42], [0, -0.62]];
   const varre = (pf: [number, number][]) => {
     const n = Math.round(L / 0.6);
     const pos: number[] = [];
@@ -471,7 +494,7 @@ export function calhaDosEcos(kit: Kit, U: Luz5, boxes: Box[], o: { x0: number; x
     return g;
   };
   riscos ??= slideTexture(53);
-  const poli = polished(riscos, 0xffffff, 90, 0x6a6090);
+  const poli = polished(riscos, 0x9c94d4, 90, 0x4a4470);
   poli.side = THREE.DoubleSide;
   const tudo = [new THREE.Mesh(varre(dentro), poli), new THREE.Mesh(varre(fora), rocha5(U, { claro: 1.15, brilho: 1.4 }))];
   for (const m of tudo) {
@@ -499,8 +522,8 @@ export function calhaDosEcos(kit: Kit, U: Luz5, boxes: Box[], o: { x0: number; x
     boxes.push({ min: V(a, fundo(b) - 0.5, o.z - 1.08), max: V(b, fundo(a) + 0.3, o.z) });
   }
   const ecos = PASSAM.map((p, i) => {
-    const e = makeEco({ x: 0, z: o.z - 0.48, yaw: Math.PI / 2, keys: [[0, p.pose]], period: 9, n: 190, seed: 5301 + i, gain: 1.5 });
-    e.points.scale.setScalar(p.esc);
+    const e = makeEco({ x: 0, z: o.z - 0.48, yaw: Math.PI / 2, keys: [[0, p.pose]], period: 9, n: 330, seed: 5301 + i, gain: 2.6 });
+    e.points.scale.setScalar(p.esc * 1.12);
     e.points.visible = false;
     kit.group.add(e.points);
     return e;
@@ -515,7 +538,7 @@ export function calhaDosEcos(kit: Kit, U: Luz5, boxes: Box[], o: { x0: number; x
         const on = perto && x < o.x1 + 0.9;
         e.points.visible = on;
         if (!on) return;
-        e.points.position.set(x, fundo(THREE.MathUtils.clamp(x, o.x0, o.x1)) - 0.02, o.z - 0.48);
+        e.points.position.set(x, fundo(THREE.MathUtils.clamp(x, o.x0, o.x1)) + 0.1, o.z - 0.56);
         e.points.rotation.z = Math.sin(f * 2.1 + i) * 0.03;
         e.update(t);
       });
@@ -527,31 +550,43 @@ export function calhaDosEcos(kit: Kit, U: Luz5, boxes: Box[], o: { x0: number; x
 // Cabe na caixa w × h × d, com o pé no chão; a corrente é dele: sobe junto e some no teto
 export function pedraPendurada(U: Luz5, ferro: THREE.Material, w: number, h: number, d: number, teto: number) {
   const G = new THREE.Group();
-  const geo = new THREE.BoxGeometry(w, h, d, 5, 6, 6);
+  // um ponto da casca, pela direção (de -1 a 1 nos três eixos): da caixa para o ovo, com as quinas comidas; o ruído, sempre para dentro
+  const casca = (x: number, y: number, z: number, fora = 0) => {
+    const e = Math.pow(Math.abs(x) ** 3.4 + Math.abs(y) ** 3.4 + Math.abs(z) ** 3.4, 1 / 3.4) || 1;
+    const [a, b, c] = [x / e, y / e, z / e];
+    const k = 0.985 - 0.2 * Math.max(0, Math.min(1, 0.5 + 0.9 * fbm(a * 1.5, b * 1.5, c * 1.5, 77, 2)));
+    return V(a * k * (w / 2) + Math.sign(a) * fora * Math.abs(a), Math.max(0, b * k * (h / 2) + h / 2) + (b > 0 ? fora * b : 0), c * k * (d / 2) + Math.sign(c) * fora * Math.abs(c));
+  };
+  const geo = new THREE.BoxGeometry(2, 2, 2, 5, 6, 6);
   const p = geo.attributes.position as THREE.BufferAttribute;
-  for (let i = 0; i < p.count; i++) {
-    const v = V(p.getX(i) / (w / 2), p.getY(i) / (h / 2), p.getZ(i) / (d / 2));
-    // da caixa para o ovo: as quinas comidas; e o ruído, sempre para dentro
-    const e = Math.pow(Math.pow(Math.abs(v.x), 5) + Math.pow(Math.abs(v.y), 5) + Math.pow(Math.abs(v.z), 5), 1 / 5);
-    const k = (1 / Math.max(1, e)) * (0.965 - 0.09 * (0.5 + 0.5 * fbm(v.x * 1.3, v.y * 1.3, v.z * 1.3, 77, 2)));
-    p.setXYZ(i, v.x * k * (w / 2), Math.max(-h / 2, v.y * k * (h / 2) - (v.y < -0.9 ? 0.05 : 0)) + h / 2, v.z * k * (d / 2));
-  }
+  for (let i = 0; i < p.count; i++) p.setXYZ(i, ...casca(p.getX(i), p.getY(i), p.getZ(i)).toArray());
   const g = geo.toNonIndexed(); // (facetas: a pedra lascada)
   g.computeVertexNormals();
-  const corpo = new THREE.Mesh(g, rocha5(U, { claro: 1.75, brilho: 0, sulcos: 0 }));
+  const corpo = new THREE.Mesh(g, rocha5(U, { claro: 1.9, brilho: 0, sulcos: 0, neutra: true }));
   corpo.castShadow = corpo.receiveShadow = true;
   const F: THREE.BufferGeometry[] = [];
   const barra = (a: number, b: number, c: number, x: number, y: number, z: number) => F.push(new THREE.BoxGeometry(a, b, c).translate(x, y, z).toNonIndexed());
-  // as cintas em cruz, por cima e pelos lados
-  barra(w * 0.98, 0.05, 0.13, 0, h * 0.975, 0);
-  barra(0.13, 0.05, d * 0.98, 0, h * 0.975, 0);
-  for (const s of [-1, 1]) {
-    barra(0.05, h * 0.98, 0.13, s * w * 0.485, h * 0.49, 0);
-    barra(0.13, h * 0.98, 0.05, 0, h * 0.49, s * d * 0.485);
+  // as duas cintas em cruz, coladas na casca, do chão ao alto e de volta
+  for (const emX of [true, false]) {
+    const q: THREE.Vector3[] = [];
+    const L = 0.075;
+    for (let i = 0; i <= 22; i++) {
+      const a = -0.5 + (i / 22) * (Math.PI + 1); // (de um pé ao outro, por cima)
+      const [u, y] = [Math.cos(a), Math.sin(a)];
+      const c = casca(emX ? u : 0, y, emX ? 0 : u, 0.035);
+      for (const s of [-L, L]) q.push(emX ? V(c.x, c.y, s) : V(s, c.y, c.z));
+    }
+    const pos: number[] = [];
+    for (let i = 0; i < 22; i++) for (const k of [0, 1, 2, 1, 3, 2, 0, 2, 1, 1, 2, 3]) pos.push(...q[i * 2 + k].toArray());
+    const f = new THREE.BufferGeometry();
+    f.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    f.computeVertexNormals();
+    F.push(f);
   }
-  barra(0.34, 0.1, 0.34, 0, h + 0.02, 0);
-  F.push(new THREE.TorusGeometry(0.19, 0.05, 6, 14).translate(0, h + 0.24, 0).toNonIndexed());
-  F.push(chainGeometry([V(0, h + 0.36, 0), V(0, teto + 0.3, 0)], 0.24, 0.05).toNonIndexed());
+  const alto = casca(0, 1, 0).y;
+  barra(0.34, 0.12, 0.34, 0, alto + 0.03, 0);
+  F.push(new THREE.TorusGeometry(0.19, 0.05, 6, 14).translate(0, alto + 0.24, 0).toNonIndexed());
+  F.push(chainGeometry([V(0, alto + 0.36, 0), V(0, teto + 0.3, 0)], 0.17, 0.032).toNonIndexed());
   for (const x of F) for (const k of Object.keys(x.attributes)) if (!['position', 'normal'].includes(k)) x.deleteAttribute(k);
   const fe = new THREE.Mesh(mergeGeometries(F)!, ferro);
   fe.userData.noCollide = true;

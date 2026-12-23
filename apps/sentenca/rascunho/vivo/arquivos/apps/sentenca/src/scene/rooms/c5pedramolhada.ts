@@ -10,7 +10,7 @@
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
 import { ST } from '../arch';
-import { gotejo, superficie } from '../agua';
+import { aguaQual, gotejo, superficie } from '../agua';
 import { Batch } from '../peso';
 import { makeBrazier, type Brazier } from '../brazier';
 import { planPlace } from '../plan';
@@ -80,7 +80,9 @@ export function buildC5PedraMolhada(ctx: Ctx): Room {
   const kit = new Kit(TEMA5);
   const U = luz5({ agua: SALA.sulco });
   const ROCHA = rocha5(U, { lavra: [-13.5, -7] }); // (em blocos perto da cidade; gasta e lisa do outro lado da grade)
+  const PRANCHA = [0x8a7058, 0x74604e].map((color) => new THREE.MeshLambertMaterial({ color, emissive: 0x14110f }));
   const LISA = rocha5(U, { claro: 1.5, brilho: 1.5, sulcos: 0 });
+  const ESCURA = rocha5(U, { claro: 0.62, brilho: 0.6, sulcos: 0 }); // (o fundo da frase e dos números: a cal se lê nela mesmo com a tocha ao lado)
   const FERRO = new THREE.MeshLambertMaterial({ color: 0x4c4856, emissive: 0x07060a });
   const B = new Batch();
   const boxes: Box[] = [];
@@ -123,6 +125,7 @@ export function buildC5PedraMolhada(ctx: Ctx): Room {
     solido(B, LISA, boxes, [], px0, 0, pz0 + 0.2, px0 + 0.2, T0, Z1);
     solido(B, LISA, boxes, [], px1 - 0.2, 0, pz0 + 0.2, px1, T0, Z1);
     boxes.push({ min: V(px0, PY, pz0), max: V(px1, T1, Z1) });
+    boxes.push({ min: V(px0 + 0.12, T1, (pz0 + 0.12 + Z1) / 2 - 0.11), max: V(px1 - 0.12, T1 + 0.2, (pz0 + 0.12 + Z1) / 2 + 0.11) }); // (a tranca)
     rects.push([px0, pz0, px1, Z1]);
     const [fx0, fx1, fz0, fz1] = [px0 + 0.12, px1 - 0.12, pz0 + 0.12, Z1];
     const L = (fx1 - fx0) / 4;
@@ -130,14 +133,14 @@ export function buildC5PedraMolhada(ctx: Ctx): Room {
       const a = fx0 + f * L + 0.02;
       const n = 6;
       const w = (L - 0.04) / n;
-      for (let k = 0; k < n; k++) B.stone(w - 0.018, 0.07, fz1 - fz0 - 0.01 * ((k * 7 + f) % 3), M.woodV, a + (k + 0.5) * w, T1 - 0.035 - 0.006 * ((k * 5 + f * 3) % 3), (fz0 + fz1) / 2);
+      for (let k = 0; k < n; k++) B.stone(w - 0.018, 0.07, fz1 - fz0 - 0.01 * ((k * 7 + f) % 3), PRANCHA[(k + f) % 2], a + (k + 0.5) * w, T1 - 0.035 - 0.006 * ((k * 5 + f * 3) % 3), (fz0 + fz1) / 2);
       for (const z of [fz0 + 0.24, fz1 - 0.3]) {
         B.stone(L - 0.1, 0.025, 0.09, FERRO, a + L / 2 - 0.02, T1 + 0.008, z);
         for (let k = 0; k < 4; k++) B.stone(0.05, 0.03, 0.05, FERRO, a + 0.12 + (k * (L - 0.28)) / 3, T1 + 0.025, z);
       }
     }
     const zt = (fz0 + fz1) / 2;
-    B.stone(fx1 - fx0 + 0.3, 0.1, 0.1, FERRO, (fx0 + fx1) / 2, T1 + 0.09, zt);
+    B.stone(fx1 - fx0 - 0.04, 0.1, 0.1, FERRO, (fx0 + fx1) / 2, T1 + 0.09, zt);
     for (let k = 0; k < 6; k++) {
       const x = fx0 + 0.25 + (k * (fx1 - fx0 - 0.5)) / 5;
       for (const d of [-0.085, 0.085]) B.stone(0.06, 0.18, 0.04, FERRO, x, T1 + 0.09, zt + d);
@@ -180,6 +183,8 @@ export function buildC5PedraMolhada(ctx: Ctx): Room {
     B.stone(0.46, 0.62, 0.04, M.dark as unknown as THREE.Material, xb, 0.0, Z0 + 0.03);
     for (const d of [-0.31, 0.31]) B.stone(0.16, 0.62, 0.2, LISA, xb + d, 0.2, Z0 + 0.1);
     B.stone(0.86, 0.2, 0.24, LISA, xb, 0.42, Z0 + 0.12);
+    boxes.push({ min: V(X0, -0.4, Z0), max: V(xb + 0.45, 0.53, Z0 + 0.25) });
+    rects.push([X0, Z0, xb + 0.45, Z0 + 0.25]);
     for (const d of [-0.12, 0, 0.12]) B.stone(0.03, 0.62, 0.03, FERRO, xb + d, 0, Z0 + 0.08);
     B.stone(0.66, 0.02, 0.48, M.dark as unknown as THREE.Material, S2[2] - 0.34, AG + 0.012, zr);
     for (let k = 0; k < 5; k++) B.stone(0.05, 0.04, 0.56, FERRO, S2[2] - 0.6 + k * 0.13, -0.01, zr);
@@ -199,9 +204,10 @@ export function buildC5PedraMolhada(ctx: Ctx): Room {
   );
 
   // ══ A ROCHA SEM QUINA, e a calha alta por onde os ecos passam (do outro lado da grade, longe das faixas) ══
-  B.add(new THREE.Mesh(curvas(X0, X1, Z0, Z1, H), ROCHA));
+  B.add(new THREE.Mesh(curvas(X0, X1, Z0, Z1, H, boxes, rects), ROCHA));
   const calha = calhaDosEcos(kit, U, boxes, { x0: X0, x1: X1, z: Z1, y0: 2.95, y1: 2.05 });
 
+  const RB = aguaQual().coarse ? 0.026 : 0.018; // (na tela pequena, a barra mais fina que um pixel vira tracinhos)
   // ══ A GRADE, com a fresta embaixo, o PORTÃO no oeste, e a rocha em cima com a frase ══
   solido(B, ROCHA, boxes, [], X0, G.alto, G.z - 0.3, X1, H, G.z + 0.3);
   {
@@ -210,7 +216,7 @@ export function buildC5PedraMolhada(ctx: Ctx): Room {
     q.position.set((X0 + X1) / 2, G.alto + 0.02, G.z);
     q.userData.noCollide = true;
     B.add(q);
-    B.stone(6.9, 0.86, 0.02, LISA, -3.3, G.alto + 0.62, G.z - 0.294);
+    B.stone(6.9, 0.86, 0.02, ESCURA, -3.3, G.alto + 0.62, G.z - 0.294);
   }
   // as barras não tapam a mira do empurrão (`noCollide`; a colisão são as caixas), mas a grade recebe a mira de quem POSICIONA o dado (um plano
   // invisível): por entre as barras não se põe o dado nem se acende nada
@@ -219,7 +225,7 @@ export function buildC5PedraMolhada(ctx: Ctx): Room {
     const n = Math.max(1, Math.round((x1 - x0) / 0.42)); // (finas e espaçadas: a sala se lê através dela)
     for (let i = 0; i <= n; i++) {
       const x = x0 + ((x1 - x0) * i) / n - dx;
-      const b = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, G.alto - G.fresta - 0.1, 5), FERRO);
+      const b = new THREE.Mesh(new THREE.CylinderGeometry(RB, RB, G.alto - G.fresta - 0.1, 5), FERRO);
       b.position.set(x, (G.alto + G.fresta) / 2 + 0.05, 0);
       L.add(b);
       const p = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.14, 5).rotateX(Math.PI), FERRO); // (a ponta, gasta)
@@ -275,7 +281,7 @@ export function buildC5PedraMolhada(ctx: Ctx): Room {
     boxes.push(...b.boxes);
     rects.push(b.rect);
     if (p.n) {
-      solido(B, LISA, boxes, rects, bx - 0.24, 0, bz - 0.38, bx + 0.24, 0.62, bz - 0.3);
+      solido(B, ESCURA, boxes, rects, bx - 0.24, 0, bz - 0.38, bx + 0.24, 0.62, bz - 0.3);
       kit.inscribe({ words: [p.n], x: bx, y: 0.33, z: bz - 0.386, nx: 0, nz: -1, size: 0.44, age: 0.15, seed: 5110 + bras.size });
     }
   }
@@ -304,11 +310,11 @@ export function buildC5PedraMolhada(ctx: Ctx): Room {
   });
 
   // ══ A LUZ ══
-  kit.torch(-4.9, 2.9, Z0 + 0.02, 0, 1, 0.4);
-  kit.torch(2.6, 2.6, Z0 + 0.02, 0, 1, 1.7);
-  kit.torch(X0 + 0.02, 2.9, -11.2, 1, 0, 2.3);
-  kit.torch(X1 - 0.02, 2.9, -12, -1, 0, 0.9);
-  kit.torch(X0 + 0.02, 3.4, -4.4, 1, 0, 3.1, 0xff9a3c, 30); // (alta: não se confunde com um braseiro)
+  kit.torch(-4.9, 2.9, Z0 + 0.02, 0, 1, 0.4, 0xff9a3c, 30);
+  kit.torch(2.6, 2.6, Z0 + 0.02, 0, 1, 1.7, 0xff9a3c, 30);
+  kit.torch(X0 + 0.02, 2.9, -12.6, 1, 0, 2.3, 0xff9a3c, 26);
+  kit.torch(X1 - 0.02, 2.9, -12.4, -1, 0, 0.9, 0xff9a3c, 26);
+  kit.torch(X0 + 0.02, 3.4, -4.4, 1, 0, 3.1, 0xff9a3c, 20); // (alta: não se confunde com um braseiro)
 
   // ══ QUEM PASSOU ══ do lado da cidade, o que a água trouxe e o que alguém deixou; do outro lado, quase nada (longe das faixas e dos braseiros)
   const vida = new Vida(kit, B, M, boxes, rects, 5141);
@@ -374,8 +380,8 @@ export function buildC5PedraMolhada(ctx: Ctx): Room {
     ambience: {
       size: 0.6,
       fontes: [
-        { som: 'canal', x: -7.05, y: 0, z: Z0, ate: [-7.05, 0, -1.05], r: 8, v: 0.8, lp: 2600 },
-        { som: 'canal', x: -7.05, y: 0, z: -1.05, ate: [-1, 0, -1.05], r: 8, v: 0.8, lp: 2600 },
+        { som: 'canal', x: -7.05, y: 0, z: Z0, ate: [-7.05, 0, -1.05], r: 8, v: 1, lp: 4000 },
+        { som: 'canal', x: -7.05, y: 0, z: -1.05, ate: [-1, 0, -1.05], r: 8, v: 1, lp: 4000 },
         { som: 'queda', x: 14.5, y: -8, z: 10, r: 44, v: 0.35, lp: 340 },
       ],
     },
@@ -431,7 +437,7 @@ export function buildC5PedraMolhada(ctx: Ctx): Room {
       kit.tick(dt, t);
       andaLuz5(U, kit, t);
       for (const a of aguas) a.update();
-      pingos.update();
+      pingos.update(t);
       calha.anda(t, true);
       // o cartão «CINCO · A Ordem», uma vez, já dentro da sala
       if (!ctx.flag('cap5abre') && ctx.here() && !ctx.paused() && ctx.player.pos.z > Z0 + 0.3 && (entrou += dt) > 6) {

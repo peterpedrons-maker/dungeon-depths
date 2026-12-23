@@ -41,6 +41,11 @@ export function alavanca(kit: Kit, boxes: Box[], rects: Rect[], x: number, z: nu
       ...[-1, 1].flatMap((a) => [-1, 1].map((b) => new THREE.CylinderGeometry(0.028, 0.034, 0.03, 6).translate(a * 0.15, 0.07, b * 0.15))),
       ...[-1, 1].flatMap((b) => [cx(0.24, 0.2, 0.045, 0, 0.16, b * 0.085), cx(0.13, 0.12, 0.045, 0, 0.3, b * 0.085)]),
       new THREE.CylinderGeometry(0.04, 0.04, 0.26, 8).rotateX(Math.PI / 2).translate(0, 0.28, 0),
+    ],
+    ferro,
+  );
+  const arco = junta(
+    [
       // o arco e os batentes
       new THREE.TorusGeometry(0.44, 0.018, 4, 16, 1.5).rotateZ(Math.PI / 2 - 0.75 - lado * 0.05).translate(0, 0.28, 0.115),
       ...[-0.5, 0.6].map((a) => cx(0.05, 0.12, 0.06, 0, 0.44, 0).rotateZ(-lado * (a + Math.sign(a) * 0.13)).translate(0, 0.28, 0.115)),
@@ -53,11 +58,11 @@ export function alavanca(kit: Kit, boxes: Box[], rects: Rect[], x: number, z: nu
   const mao = junta([new THREE.CylinderGeometry(0.044, 0.05, 0.11, 8).translate(0, 0.77, 0), new THREE.CylinderGeometry(0.05, 0.044, 0.11, 8).translate(0, 0.88, 0)], punho);
   const bola = junta([new THREE.SphereGeometry(0.055, 8, 6).translate(0, 0.96, 0)], latao);
   braco.add(haste, mao, bola);
-  g.add(base, braco);
+  g.add(base, arco, braco);
   kit.group.add(g);
   kit.contact(x, z, 0.8, 0.8);
   for (const m of [base, haste, mao]) kit.surfaces.push(m);
-  haste.userData.noCollide = mao.userData.noCollide = bola.userData.noCollide = true; // (o braço se mexe: a caixa da base segura o jogador e o dado)
+  arco.userData.noCollide = haste.userData.noCollide = mao.userData.noCollide = bola.userData.noCollide = true; // (o braço se mexe: a caixa da base segura o jogador e o dado)
   boxes.push({ min: new THREE.Vector3(x - 0.2, 0, z - 0.2), max: new THREE.Vector3(x + 0.2, 1.1, z + 0.2) });
   rects.push([x - 0.2, z - 0.2, x + 0.2, z + 0.2]);
   let k = 0;
