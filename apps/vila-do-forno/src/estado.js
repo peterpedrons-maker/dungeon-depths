@@ -1,8 +1,8 @@
-// O que fica guardado no aparelho: o time, o que já foi vencido e quem foi consertado
-import { novoFeito } from './regras.js';
-const CHAVE = 'vila-do-forno-v1';
-const novo = () => ({ time: ['telhinho', 'cobalto', 'vitral'].map((i) => novoFeito(i, 5)), feitos: {} }); // feitos: { emaranho: 'consertou' | 'quebrou' }
+// O que fica guardado no aparelho: o time, a mochila e onde a Lia está
+import { PARCEIROS } from './regras.js';
+const CHAVE = 'vila-do-forno-v3';
+const novo = () => ({ heroi: { fig: 0, nome: 'Lia', pele: 'skinD', cabelo: 'hairS', roupa: 'teal' }, time: [], itens: { fruta: 2, cha: 1, mel: 1 }, moedas: 0, lugar: 'vila', pos: null, vitorias: 0, tempo: 0 });
 export const estado = novo();
-try { const d = JSON.parse(localStorage.getItem(CHAVE) ?? 'null'); if (d?.time?.length === 3 && d.feitos) Object.assign(estado, d); } catch { /* sem memória: começa do zero */ }
+export const carrega = () => { try { const d = JSON.parse(localStorage.getItem(CHAVE) ?? 'null'); if (d && d.heroi && Array.isArray(d.time) && d.time.length === 3 && d.time.every((f) => PARCEIROS[f.id])) { Object.assign(estado, novo(), d); return true; } } catch { /* sem memória */ } return false; };
 export const guarda = () => { try { localStorage.setItem(CHAVE, JSON.stringify(estado)); } catch { /* segue sem guardar */ } };
-export const recomeca = () => { Object.assign(estado, novo()); guarda(); };
+export const recomeca = () => { for (const k of Object.keys(estado)) delete estado[k]; Object.assign(estado, novo()); try { localStorage.removeItem(CHAVE); } catch { /* sem memória */ } };

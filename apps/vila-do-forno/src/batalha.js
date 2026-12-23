@@ -1,137 +1,118 @@
-// A TELA DA BATALHA: conta, um por um, os acontecimentos que saem de regras.js, e oferece as escolhas
+// A LUTA NO PRÓPRIO CENÁRIO: conta, um por um, os acontecimentos que saem de regras.js. Quem pinta os bichos é o mundo.js;
+// aqui ficam os golpes, as partículas, as fichas, a fila das vezes e as escolhas
 import * as R from './regras.js';
-const C = 152, CHAO = 132, AW = 400, AH = 300;
-const CORES = { barro: ['#ffd8a8', '#e08a54', '#b8583a', '#7c2c2c'], madeira: ['#ecc490', '#a46a44', '#7c4834', '#542c28'], luz: ['#fffbd0', '#ffe060', '#ffa82c', '#f25a18'], vidro: ['#ffffff', '#90f4e4', '#40a0f0', '#f05c80'], la: ['#ffffff', '#ccb8fc', '#f894a4', '#7c68cc'], ferro: ['#ffffff', '#b8b8c8', '#ffb440', '#646074'] };
-const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+import { el, diz, limpa, escolhe, botoes, segue } from './ui.js';
+export const CORES = { terra: ['#ffe0b0', '#e09a5c', '#b8683a', '#7c3c2c'], folha: ['#f0ffb0', '#a8e060', '#54a044', '#2c6038'], luz: ['#ffffff', '#fff4b0', '#ffd860', '#c89cff'], fogo: ['#fffbd0', '#ffe060', '#ffa02c', '#f0501c'], agua: ['#ffffff', '#a8f0ff', '#48a8f0', '#2c5cc8'], ceu: ['#ffffff', '#fffbc0', '#a8d0ff', '#6080e0'] };
 
-export function criaBatalha(raiz, { luta: folha, praca }) {
-  // a transparência da folha, para as rachaduras só aparecerem em cima do corpo
-  const k = document.createElement('canvas'); k.width = folha.width; k.height = folha.height; const kg = k.getContext('2d', { willReadFrequently: true }); kg.drawImage(folha, 0, 0); const PX = kg.getImageData(0, 0, k.width, k.height).data;
-  const cheio = (lin, q, x, y) => x >= 0 && y >= 0 && x < C && y < C && PX[((lin * C + y) * k.width + q * C + x) * 4 + 3] > 128;
-  const brancos = {}; // cada quadro em silhueta clara (clarão, evolução)
-  const branco = (lin, q) => { const h = lin * 8 + q; if (!brancos[h]) { const c = document.createElement('canvas'); c.width = c.height = C; const x = c.getContext('2d'); x.drawImage(folha, q * C, lin * C, C, C, 0, 0, C, C); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#fff8d8'; x.fillRect(0, 0, C, C); brancos[h] = c; } return brancos[h]; };
-  const racho = {}; // o caminho de cada rachadura: anda de cima para baixo pelo corpo
-  const caminho = (lin, n) => { const h = lin * 10 + n; if (racho[h]) return racho[h]; let s = h * 7919 + 13; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280; const p = []; for (let t = 0; t < 400; t++) { let x = Math.floor(35 + r() * 82), y = Math.floor(48 + r() * 50); if (!cheio(lin, 0, x, y) || !cheio(lin, 0, x, y + 14)) continue; for (let i = 0; i < 26; i++) { p.push([x, y]); if (r() < .7) y++; x += r() < .5 ? -1 : 1; if (i % 9 === 8) p.push([x + 1, y], [x + 2, y - 1]); } break; } return (racho[h] = p); };
-
-  const arena = el('div', 'arena'), cv = el('canvas'); cv.width = AW; cv.height = AH; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
-  const ficha = (cl) => { const f = el('div', 'ficha ' + cl), nome = el('b'), mat = el('i'), nv = el('span'), bar = el('div', 'vida'), en = el('div'), num = el('small'), cal = el('div', 'calor'); bar.append(en); const t = el('div', 'topo'); t.append(nome, nv); f.append(t, mat, bar, num); if (cl === 'nossa') { cal.append(el('em', '', 'Calor')); for (let i = 0; i < R.CALOR_MAX; i++) cal.append(el('u')); f.append(cal); } return { f, nome, mat, nv, en, num, cal, bar }; };
-  const fn = ficha('nossa'), fd = ficha('dele'), filaEl = el('div', 'fila'); arena.append(cv, fn.f, fd.f, filaEl);
-  const msg = el('p', 'msg'); msg.setAttribute('aria-live', 'polite'); const menu = el('div', 'menu'); raiz.replaceChildren(arena, msg, menu);
-
-  let L = null, aoFim = null, vel = 1, ligada = false, T = 0, ult = 0, treme = 0, clarao = 0, nums = [], pts = [];
-  const novoAtor = (lado) => ({ lado, x: lado === 'nosso' ? 104 : 296, y: lado === 'nosso' ? 274 : 262, dx: lado === 'nosso' ? -200 : 200, alvo: 0, q: 0, branco: 0, some: 1, linha: 0, visto: 0, vida: 0 });
-  let A = { nosso: novoAtor('nosso'), dele: novoAtor('dele') };
-  let apressa = false; arena.onclick = () => { apressa = true; };
-  const dorme = (ms) => new Promise((ok) => setTimeout(ok, (apressa ? ms * .3 : ms) / vel));
-  const un = (l) => (l === 'nosso' ? R.nosso(L) : L.ini);
-
-  // ── desenho ──
-  const pinta = () => {
-    const tx = treme > 0 ? Math.round((Math.random() * 2 - 1) * treme * 14) : 0, ty = treme > 0 ? Math.round((Math.random() * 2 - 1) * treme * 9) : 0;
-    g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(praca, 0, 0); g.setTransform(1, 0, 0, 1, tx, ty); g.drawImage(praca, 0, 0);
-    for (const a of [A.dele, A.nosso]) {
-      const u = L && un(a.lado), px = Math.round(a.x + a.dx), q = a.q === 0 ? (Math.floor(T * 1.1 + (a.lado === 'dele' ? 1.4 : 0)) % 4 === 3 && T % 1 < .14 ? 4 : Math.floor(T * 4) % 4) : a.q;
-      g.globalAlpha = .55 * a.some; g.fillStyle = '#221e30'; g.beginPath(); g.ellipse(px, a.y - 2, a.linha === 8 || a.linha === 11 || a.linha === 1 ? 40 : 30, 9, 0, 0, 7); g.fill(); g.globalAlpha = a.some;
-      if (a.branco > 0 && (a.branco > .9 || Math.floor(T * 22) % 2)) g.drawImage(branco(a.linha, q), px - C / 2, a.y - CHAO);
-      else {
-        g.drawImage(folha, q * C, a.linha * C, C, C, px - C / 2, a.y - CHAO, C, C);
-        if (u && a.lado === 'nosso') { const de = u.linha, tot = u.ref.rachas + u.ref.emendas; for (let n = 0; n < tot; n++) for (const [x, y] of caminho(de, n)) if (cheio(de, q, x, y)) { g.fillStyle = n < u.ref.emendas ? '#ffd84c' : '#1c1024'; g.fillRect(px - C / 2 + x, a.y - CHAO + y, 2, 1); } }
-      }
-      g.globalAlpha = 1;
-      if (u && u.queima && Math.random() < .5) pts.push({ x: px + (Math.random() - .5) * 70, y: a.y - Math.random() * 60, vx: 0, vy: -50, g: 0, t: 0, v: .6, r: 2, c: CORES.luz });
-      if (u && u.fervendo && Math.random() < .7) pts.push({ x: px - 40 + Math.random() * 60, y: a.y - 85, vx: (Math.random() - .5) * 40, vy: -70, g: 0, t: 0, v: .8, r: 3.4, c: ['#fff', '#f0e8e0', '#d0c8d0', '#a8a0b0'] });
-    }
-    for (const p of pts) { if (p.t < 0) continue; const k2 = p.t / p.v; g.fillStyle = p.c[Math.min(p.c.length - 1, Math.floor(k2 * p.c.length))]; const r = Math.max(1, Math.round(p.r * (1 - k2 * .5))); g.fillRect(Math.round(p.x - r / 2), Math.round(p.y - r / 2), r + (p.lon ?? 0), r); }
-    if (clarao > 0) { g.globalAlpha = Math.min(.7, clarao); g.fillStyle = '#fff6d8'; g.fillRect(-20, -20, AW + 40, AH + 40); g.globalAlpha = 1; }
-    g.textAlign = 'center'; g.lineJoin = 'round';
-    for (const n of nums) { const s = n.t < .12 ? 1.5 : 1, y = n.y - Math.min(1, n.t * 3) * 26; g.font = `400 ${Math.round(n.tam * 1.35 * s)}px "Jersey 15",monospace`; g.lineWidth = 5; g.strokeStyle = '#1c1024'; g.strokeText(n.s, n.x, y); g.fillStyle = n.cor; g.fillText(n.s, n.x, y); }
-    g.setTransform(1, 0, 0, 1, 0, 0);
-  };
-  const laco = (t) => {
-    if (!ligada) return; const dt = Math.min(.05, (t - ult) / 1000 || 0) * vel; ult = t; T += dt; treme = Math.max(0, treme - dt * 2.2); clarao = Math.max(0, clarao - dt * 2);
-    for (const a of [A.nosso, A.dele]) { a.dx += (a.alvo - a.dx) * Math.min(1, dt * 13); a.branco = Math.max(0, a.branco - dt); }
+export function criaBatalha(arena, tela) {
+  const ladoN = el('div', 'fichas nossa'), ladoD = el('div', 'fichas dele'), filaEl = el('div', 'fila'); arena.replaceChildren(ladoN, ladoD, filaEl);
+  let L = null, vel = 1, T = 0, treme = 0, clarao = 0, nums = [], pts = [], A = [], fichas = [], apressa = false, mira = null, ativo = -1;
+  const dorme = (ms) => new Promise((ok) => setTimeout(ok, (apressa ? ms * 0.3 : ms) / vel));
+  // cada ator é um bicho do mundo.js com: q quadro forçado · branco clarão · some 0..1 · ox, oy deslocamento na tela · tx, ty para onde vai · x, y na tela
+  const alto = (a) => (a.fig % 2 && a.fig < 24 ? 56 : 41);
+  const seta = (g, x, y, cor) => { const b = Math.round(Math.sin(T * 6) * 2); for (const [c, r] of [['#1c1024', 7], [cor, 4]]) { g.fillStyle = c; g.beginPath(); g.moveTo(x - r, y + b - r * 0.7); g.lineTo(x + r, y + b - r * 0.7); g.lineTo(x, y + b + r * 0.8); g.fill(); } };
+  const passo = (dt) => {
+    dt *= vel; T += dt; treme = Math.max(0, treme - dt * 2.2); clarao = Math.max(0, clarao - dt * 2);
+    for (const a of A) { a.ox += (a.tx - a.ox) * Math.min(1, dt * 13); a.oy += (a.ty - a.oy) * Math.min(1, dt * 13); a.branco = Math.max(0, a.branco - dt); a.pulo = a.salta ? Math.round(Math.abs(Math.sin(T * 5 + a.fig)) * 6) : 0; }
     for (let i = pts.length; i--;) { const p = pts[i]; p.t += dt; if (p.t < 0) continue; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.t > p.v) pts.splice(i, 1); }
     for (let i = nums.length; i--;) if ((nums[i].t += dt) > 1.1) nums.splice(i, 1);
-    pinta(); requestAnimationFrame(laco);
   };
-  const numero = (l, s, cor = '#fff', tam = 24) => nums.push({ x: A[l].x + (Math.random() * 16 - 8), y: A[l].y - 74, s: String(s), cor, tam, t: 0 });
-  const estoura = (l, mat, n = 34) => { const a = A[l]; for (let i = 0; i < n; i++) { const k2 = Math.random() * 6.283, v = 50 + Math.random() * 150; pts.push({ x: a.x, y: a.y - 42, vx: Math.cos(k2) * v, vy: Math.sin(k2) * v - 40, g: 260, t: 0, v: .35 + Math.random() * .4, r: 3 + Math.random() * 4, c: CORES[mat] }); } };
-  // cada material viaja do seu jeito até o alvo
-  const lanca = (de, para, mat, forte) => { const a = A[de], b = A[para], s = Math.sign(b.x - a.x), n = forte ? 90 : 44; for (let i = 0; i < n; i++) { const t0 = i / n * .34, d = .34, x = a.x + s * 38, y = a.y - 46, X = b.x - s * 8 + (Math.random() - .5) * 26, Y = b.y - 44 + (Math.random() - .5) * 34;
-    if (mat === 'vidro') { pts.push({ x: b.x + (i / n - .5) * 100, y: b.y + 2, vx: 0, vy: -130 - Math.random() * 190, g: 500, t: -t0, v: .5, r: 5 + Math.random() * 4, c: CORES.vidro }); continue; }
-    const arco = mat === 'barro' ? 420 : mat === 'madeira' ? 260 : 0; pts.push({ x, y, vx: (X - x) / d, vy: (Y - y) / d - arco * d / 2, g: arco, t: -t0, v: d, r: (mat === 'luz' ? 5 + i / n * 8 : 4 + Math.random() * 3) * (forte ? 1.25 : 1), lon: mat === 'la' || mat === 'ferro' ? 6 : 0, c: CORES[mat] }); } };
+  const porCima = (g, AW, AH) => { // depois que o mundo pintou o cenário e os bichos
+    g.textAlign = 'center'; g.lineJoin = 'round';
+    for (const a of A) {
+      const u = L?.u[a.k]; if (!u) continue;
+      if (a.vida <= 0 && u.nosso) { g.font = '16px "Jersey 15",monospace'; g.fillStyle = '#fff8d8'; g.strokeStyle = '#1c1024'; g.lineWidth = 3; const z = (T * 0.7 + a.k * 0.3) % 1; g.strokeText('z', a.x + 12 + z * 6, a.y - 30 - z * 14); g.fillText('z', a.x + 12 + z * 6, a.y - 30 - z * 14); continue; } if (a.vida <= 0) continue;
+      if ((u.ef.escudo || u.ef.defende || u.ef.provoca || u.ef.espelho) && !a.q) { g.strokeStyle = u.ef.espelho ? '#d8b0ff' : u.ef.provoca ? '#ffd84c' : '#a8f0ff'; g.lineWidth = 2; g.globalAlpha = 0.6 + 0.3 * Math.sin(T * 4); g.beginPath(); g.ellipse(a.x, a.y - alto(a) * 0.4, alto(a) * 0.5, alto(a) * 0.55, 0, 0, 7); g.stroke(); g.globalAlpha = 1; }
+      if (a.k === ativo) seta(g, a.x, a.y - alto(a) - 4, '#ffd84c'); else if (mira?.includes(a.k)) seta(g, a.x, a.y - alto(a) - 4, u.nosso ? '#8cf09c' : '#ff7860');
+    }
+    for (const p of pts) { if (p.t < 0) continue; const k = p.t / p.v, r = Math.max(1, Math.round(p.r * (1 - k * 0.5))); g.fillStyle = p.c[Math.min(p.c.length - 1, Math.floor(k * p.c.length))]; if (p.raio) { let x = p.x, s = p.raio; for (let y = p.y; y > -4; y -= 6) { s = (s * 9301 + 49297) % 233280; x += (s / 233280 - 0.5) * 10; g.fillRect(Math.round(x) - 1, Math.round(y) - 6, k < 0.4 ? 3 : 1, 7); } continue; } g.fillRect(Math.round(p.x - r / 2), Math.round(p.y - r / 2), r, r); }
+    if (clarao > 0) { g.globalAlpha = Math.min(0.7, clarao); g.fillStyle = '#fff6d8'; g.fillRect(0, 0, AW, AH); g.globalAlpha = 1; }
+    for (const n of nums) { const y = n.y - Math.min(1, n.t * 3) * 18; g.font = `${Math.round(n.tam * (n.t < 0.12 ? 1.4 : 1))}px "Jersey 15",monospace`; g.lineWidth = 4; g.strokeStyle = '#1c1024'; g.strokeText(n.s, n.x, y); g.fillStyle = n.cor; g.fillText(n.s, n.x, y); }
+  };
+  const numero = (a, s, cor = '#fff', tam = 24) => nums.push({ x: a.x + Math.random() * 8 - 4, y: a.y - 40, s: String(s), cor, tam, t: 0 });
+  const estoura = (a, e, n = 22) => { for (let i = 0; i < n; i++) { const k = Math.random() * 6.283, v = 30 + Math.random() * 90; pts.push({ x: a.x, y: a.y - 20, vx: Math.cos(k) * v, vy: Math.sin(k) * v - 30, g: 200, t: 0, v: 0.35 + Math.random() * 0.35, r: 2 + Math.random() * 3, c: CORES[e] }); } };
+  const brilha = (a, e, n = 22) => { for (let i = 0; i < n; i++) pts.push({ x: a.x + (Math.random() - 0.5) * 38, y: a.y - Math.random() * 14, vx: 0, vy: -30 - Math.random() * 45, g: 0, t: -Math.random() * 0.3, v: 0.7, r: 2 + Math.random() * 2, c: CORES[e] }); };
+  // cada elemento chega do seu jeito
+  const lanca = (a, b, e, forte) => {
+    const n = forte ? 60 : 30, l = Math.hypot(b.x - a.x, b.y - a.y) || 1, sx = (b.x - a.x) / l, sy = (b.y - a.y) / l;
+    if (e === 'ceu') { for (let i = 0; i < (forte ? 5 : 3); i++) pts.push({ raio: 1 + Math.random() * 9999, x: b.x + (Math.random() - 0.5) * 24, y: b.y - 4, vx: 0, vy: 0, g: 0, t: -0.1 - i * 0.08, v: 0.22, r: 2, c: CORES.ceu }); return; }
+    for (let i = 0; i < n; i++) {
+      const t0 = (i / n) * 0.3, d = 0.32, x = a.x + sx * 18, y = a.y - 22 + sy * 10, X = b.x + (Math.random() - 0.5) * 18, Y = b.y - 20 + (Math.random() - 0.5) * 20;
+      if (e === 'agua') { pts.push({ x: b.x + (i / n - 0.5) * 52, y: b.y + 2, vx: (Math.random() - 0.5) * 20, vy: -80 - Math.random() * 120, g: 360, t: -t0, v: 0.5, r: 3 + Math.random() * 3, c: CORES.agua }); continue; }
+      const arco = e === 'terra' ? 340 : e === 'folha' ? 200 : 0; pts.push({ x, y, vx: (X - x) / d, vy: (Y - y) / d - (arco * d) / 2, g: arco, t: -t0, v: d, r: (e === 'fogo' ? 3 + (i / n) * 5 : 2 + Math.random() * 3) * (forte ? 1.2 : 1), c: CORES[e] });
+    }
+  };
 
-  // ── fichas e fila ──
+  // ── fichas e a fila das vezes ──
+  const montaFichas = () => { fichas = L.u.map((u) => { const f = el('div', 'ficha'), nome = el('b'), nv = el('span'), barra = el('span', 'vida'), en = el('span'), num = el('small'), pe = el('div', 'pe'); f.dataset.e = u.el; barra.append(en); const t = el('div', 'topo'); t.append(nome, nv); f.append(t, barra, pe); if (u.nosso) f.append(num); (u.nosso ? ladoN : ladoD).append(f); return { f, nome, nv, en, num, pe }; }); };
   const mostra = () => {
-    for (const [f, u, a] of [[fn, R.nosso(L), A.nosso], [fd, L.ini, A.dele]]) { f.nome.textContent = u.nome; f.nv.textContent = 'Nv ' + u.nivel; f.mat.textContent = R.MATERIAIS[u.mat].nome; f.mat.dataset.m = u.mat; const p = a.vida / u.max; f.en.style.width = Math.max(0, p * 100) + '%'; f.en.style.background = p > .5 ? '#5ad46c' : p > .22 ? '#f8c848' : '#f0523c'; f.num.textContent = `${a.vida} / ${u.max}`; }
-    const u = R.nosso(L); [...fn.cal.querySelectorAll('u')].forEach((c, i) => { c.className = u.queima ? 'q' : i < u.calor ? 'c' : ''; });
-    filaEl.replaceChildren(...R.fila(L).map((q, i) => { const s = el('span', q + (i ? '' : ' ja'), q === 'nosso' ? u.nome.slice(0, 3) : L.ini.nome.slice(0, 3)); return s; }));
+    L.u.forEach((u, i) => { const f = fichas[i], a = A[i], p = Math.max(0, a.vida / u.max); f.nome.textContent = u.nome; f.nv.textContent = 'Nv ' + u.nivel; f.en.style.width = p * 100 + '%'; f.en.dataset.n = p > 0.5 ? 'a' : p > 0.22 ? 'b' : 'c'; f.num.textContent = `${a.vida}/${u.max}`; f.f.classList.toggle('fora', a.vida <= 0); f.f.classList.toggle('ja', i === ativo);
+      if (u.nosso) f.pe.replaceChildren(...Array.from({ length: R.FOLEGO_MAX }, (_, k) => el('u', k < u.folego ? 'c' : ''))); else { const x = R.GOLPES[u.plano.id], b = u.plano.alvo === null ? null : L.u[u.plano.alvo], casco = L.u.find((o) => o.nosso && o.ef.provoca); f.pe.textContent = a.vida <= 0 ? 'foi descansar' : `${x.nome} → ${x.alvo === 'todos' ? 'os três' : x.alvo === 'um' && casco ? casco.nome : b?.nome ?? ''}`; f.pe.classList.toggle('forte', !!x.forte && a.vida > 0); } });
+    filaEl.replaceChildren(el('em', '', 'Vez'), ...(L.fim ? [] : R.fila(L)).map((u, i) => el('span', (u.nosso ? 'nosso' : 'dele') + (i ? '' : ' ja'), u.nome.replace(/^(\S{3})\S*( \d)?$/, '$1$2'))));
   };
   const conta = async (ev) => {
-    for (const e of ev) {
-      const a = e.alvo && A[e.alvo];
-      if (e.tipo === 'golpe') { const eu = A[e.quem], ou = e.quem === 'nosso' ? 'dele' : 'nosso', s = e.quem === 'nosso' ? 1 : -1; msg.textContent = `${e.nome} usa ${e.golpe}!`; eu.q = 5; eu.alvo = -10 * s; await dorme(380); eu.q = 6; const gg = R.GOLPES[e.id]; if (e.apoio) { eu.alvo = 0; eu.branco = .35; await dorme(420); } else if (gg.calor || gg.poder > 40) { eu.alvo = 14 * s; lanca(e.quem, ou, e.mat, gg.poder > 38); if (gg.poder > 38) treme = .5; await dorme(480); } else { eu.alvo = 128 * s; await dorme(230); } }
-      if (e.tipo === 'dano') { const m = ev.filter((x) => x.tipo === 'golpe').pop(); a.vida = e.vida; a.q = 7; a.branco = .16; treme = e.forte ? .55 : .25; estoura(e.alvo, m?.mat ?? 'barro', e.forte ? 60 : 30); numero(e.alvo, e.n, e.forte ? '#ffe060' : e.fraco ? '#b8b8c8' : '#fff', e.forte ? 32 : 25); mostra(); if (e.forte) msg.textContent = 'Material forte! O golpe pegou em cheio.'; if (e.fraco) msg.textContent = 'O material resiste a esse golpe.'; if (e.guarda) msg.textContent = 'A casca segurou metade do golpe.'; await dorme(560); A.nosso.alvo = A.dele.alvo = 0; A.nosso.q = A.dele.q = 0; await dorme(180); }
-      if (e.tipo === 'cura') { a.vida = e.vida; numero(e.alvo, '+' + e.n, '#8cf09c'); mostra(); await dorme(420); }
-      if (e.tipo === 'calor') { mostra(); await dorme(140); }
-      if (e.tipo === 'texto' || e.tipo === 'item') { A.nosso.q = A.dele.q = 0; A.nosso.alvo = A.dele.alvo = 0; msg.textContent = e.t; await dorme(820); }
-      if (e.tipo === 'pista') { msg.textContent = `Pista ${e.k} de 3 · ${e.t}`; A.dele.branco = .3; await dorme(1900); if (e.k === 3) { msg.textContent = 'Lia acha que sabe quem ele era. Dá para tentar consertar!'; await dorme(1300); } }
-      if (e.tipo === 'racha') { treme = .6; clarao = .5; msg.textContent = e.fora ? `${e.nome} rachou e saiu da luta.` : `Calor demais! ${e.nome} ganhou uma rachadura.`; numero('nosso', 'crac!', '#ff9c74', 26); if (e.fora) { A.nosso.q = 7; for (let i = 0; i < 12; i++) { A.nosso.some = 1 - i / 12; await dorme(45); } A.nosso.some = 0; } await dorme(900); }
-      if (e.tipo === 'troca') { A.nosso.alvo = -220; if (A.nosso.some) await dorme(260); const u = R.nosso(L); Object.assign(A.nosso, { linha: u.linha, vida: u.vida, dx: -220, alvo: 0, some: 1, q: 0 }); msg.textContent = `Vai, ${e.nome}!`; mostra(); await dorme(520); }
-      if (e.tipo === 'queima') { msg.textContent = `${e.de} volta ao fogo...`; const de = A.nosso.linha, para = R.nosso(L).linha; for (let i = 0; i < 16; i++) { A.nosso.linha = i % 2 ? para : de; A.nosso.branco = 1; for (let j = 0; j < 7; j++) { const an = Math.random() * 6.283; pts.push({ x: A.nosso.x + Math.cos(an) * 80, y: A.nosso.y - 40 + Math.sin(an) * 60, vx: -Math.cos(an) * 190, vy: -Math.sin(an) * 140, g: 0, t: 0, v: .4, r: 4, c: CORES.luz }); } await dorme(150 - i * 6); } A.nosso.linha = para; A.nosso.branco = 0; A.nosso.vida = e.vida; clarao = 1; treme = .6; estoura('nosso', 'luz', 90); msg.textContent = `Segunda Queima! Agora é ${e.nome}!`; mostra(); await dorme(1100); }
-      if (e.tipo === 'apaga') { A.nosso.branco = .5; await dorme(250); A.nosso.linha = R.nosso(L).linha; msg.textContent = `O fogo baixou. ${e.nome} voltou, bem frio.`; mostra(); await dorme(900); }
-      if (e.tipo === 'fim') await acaba(e.como);
+    for (let i = 0; i < ev.length; i++) {
+      const e = ev[i], a = A[e.k];
+      if (e.tipo === 'golpe') {
+        const x = R.GOLPES[e.id]; diz(`${e.nome} usa ${x.nome}!`); const b0 = A[e.alvos[0]], dl = Math.hypot(b0.x - a.x, b0.y - a.y) || 1, sx = b0 === a ? 0 : (b0.x - a.x) / dl, sy = b0 === a ? 0 : (b0.y - a.y) / dl; a.q = 13; a.tx = -6 * sx; a.ty = -6 * sy; await dorme(330); a.q = 14;
+        if (!x.poder) { a.tx = a.ty = 0; for (const k of e.alvos) brilha(A[k], x.cura ? 'folha' : x.el); await dorme(420); } else if (x.custo || x.forte || x.alvo === 'todos') { a.tx = 9 * sx; a.ty = 9 * sy; const f = x.poder >= 28; for (const k of e.alvos) lanca(a, A[k], x.el, f); if (f) treme = 0.4; await dorme(430); } else { a.tx = b0.x - a.x - 24 * sx; a.ty = b0.y - a.y - 24 * sy; await dorme(240); }
+      }
+      if (e.tipo === 'dano') {
+        a.vida = e.vida; a.q = 13; a.branco = 0.16; a.ox += a.nosso ? -7 : 7; treme = Math.max(treme, e.forte ? 0.45 : 0.2); estoura(a, e.el, e.forte ? 40 : 20); numero(a, e.n, e.forte ? '#ffe060' : e.resiste ? '#c8c8d8' : '#fff', e.forte ? 32 : 24); mostra();
+        if (e.forte) diz('Acertou em cheio! O elemento ajudou.'); else if (e.meio) diz('A proteção segurou metade.'); else if (e.resiste) diz('O elemento resistiu.');
+        const junto = ev.slice(i + 1).find((o) => o.tipo === 'dano' || o.tipo === 'texto'); if (junto?.tipo === 'dano') { await dorme(130); continue; }
+        await dorme(500); for (const o of A) { if (!o.foi) o.tx = o.ty = 0; if (o.vida > 0) o.q = 0; } await dorme(170);
+      }
+      if (e.tipo === 'cansou') { if (L.u[e.k].nosso) { a.q = 12; a.sentou = true; diz(`${e.nome} cansou e sentou.`); } else { a.foi = true; a.q = 0; a.tx = 60; const some = async () => { for (let k = 0; k < 10; k++) { a.some = 1 - k / 10; await dorme(50); } a.some = 0; }; void some(); diz(`${e.nome} foi descansar no mato.`); } mostra(); await dorme(620); }
+      if (e.tipo === 'cura') { a.vida = e.vida; if (e.n) { numero(a, '+' + e.n, '#8cf09c'); brilha(a, 'folha', 14); } mostra(); await dorme(260); }
+      if (e.tipo === 'efeito') { numero(a, e.t, e.bom ? '#a8f0ff' : '#d8b0ff', 18); mostra(); await dorme(200); }
+      if (e.tipo === 'acorda') { a.sentou = false; a.q = 0; a.branco = 0.3; }
+      if (e.tipo === 'texto') { diz(e.t); await dorme(700); }
     }
-    if (L) { A.nosso.vida = R.nosso(L).vida; mostra(); }
+    L.u.forEach((u, i) => { A[i].vida = u.vida; if (u.vida > 0) A[i].q = 0; if (!A[i].foi) A[i].tx = A[i].ty = 0; }); mostra(); await dorme(160);
   };
 
-  // ── escolhas ──
-  const escolhe = (ops, cl = '') => new Promise((ok) => { menu.className = 'menu ' + cl; menu.replaceChildren(...ops.map((o, i) => { const b = el('button', o.cl ?? ''); b.type = 'button'; b.append(el('strong', '', o.t)); if (o.s) b.append(el('small', '', o.s)); if (o.m) { b.dataset.m = o.m; } b.disabled = !!o.nao; b.onclick = () => { menu.replaceChildren(); apressa = false; ok(o.v); }; b.dataset.k = i + 1; return b; })); });
-  const tecla = (e) => { if (!ligada || e.ctrlKey || e.metaKey || e.altKey) return; const n = Number(e.key); if (n) { const b = menu.querySelector(`button[data-k="${n}"]`); if (b && !b.disabled) { e.preventDefault(); b.click(); } } };
-  addEventListener('keydown', tecla);
-  const minhaVez = async () => {
+  // ── as escolhas ──
+  let clicado = null; tela.addEventListener('click', (ev) => { if (!L) return; apressa = true; if (!clicado) return; const r = tela.getBoundingClientRect(), x = ((ev.clientX - r.left) * tela.width) / r.width, y = ((ev.clientY - r.top) * tela.height) / r.height; let m = null; for (const a of A) { if (!clicado.ks.includes(a.k)) continue; const d = Math.hypot(a.x - x, a.y - 22 - y); if (d < 34 && (!m || d < m[0])) m = [d, a.k]; } if (m) clicado.f(m[1]); });
+  const aponta = (lista, sobre, titulo) => new Promise((ok) => {
+    mira = lista.map((u) => u.k); diz(titulo); const fim = (k) => { mira = null; clicado = null; limpa(); ok(k); }; clicado = { ks: mira, f: fim };
+    botoes([...lista.map((u) => ({ t: u.nome, s: sobre(u), el: u.el, barra: u.vida / u.max, foto: u.fig, v: u.k })), { t: 'Voltar', cl: 'aux', v: null }], fim, 'tres');
+  });
+  const minhaVez = async (u) => {
     for (;;) {
-      const u = R.nosso(L); mostra(); msg.textContent = `O que ${u.nome} faz?`;
-      const dica = (id) => { const x = R.GOLPES[id]; if (!x.poder) return x.diz; const e = R.encaixe(x.mat, L.ini.mat), v = R.vaiRachar(L, id); return `${R.MATERIAIS[x.mat].nome} · força ${x.poder}${x.calor && !u.queima ? ` · calor +${x.calor}` : ''}${e > 1 ? ' · forte!' : e < 1 ? ' · fraco' : ''}${v ? ' · VAI RACHAR' : ''}`; };
-      const ops = R.golpesDe(L).map((id) => ({ t: R.GOLPES[id].nome, s: dica(id), m: R.GOLPES[id].mat, cl: R.vaiRachar(L, id) ? 'risco' : '', v: { tipo: 'golpe', id } }));
-      if (R.podeQueimar(L)) ops.unshift({ t: 'Segunda Queima!', s: `Vira ${R.FEITOS[u.id].queima.nome} por 3 turnos e ainda golpeia`, cl: 'fogo', v: { tipo: 'queimar' } });
-      ops.push({ t: 'Trocar', s: 'Gasta a vez; no banco esfria', cl: 'aux', v: 'trocar', nao: L.lado.filter((o) => !o.fora).length < 2 }, { t: 'Mão da Lia', s: `${L.itens.agua + L.itens.unguento} itens`, cl: 'aux', v: 'item', nao: !(L.itens.agua + L.itens.unguento) }, { t: 'Consertar', s: R.podeConsertar(L) ? 'Dizer quem ele era' : `Pistas: ${L.ini.pistas} de 3`, cl: 'aux' + (R.podeConsertar(L) ? ' brilha' : ''), v: 'consertar', nao: !R.podeConsertar(L) }, { t: 'Fugir', s: 'Volta para a vila', cl: 'aux', v: 'fugir' });
-      let v = await escolhe(ops);
-      if (v === 'fugir') { L.fim = 'fugiu'; return; }
-      if (v === 'trocar') { v = await troca(true); if (!v) continue; }
-      if (v === 'item') { v = await escolhe([...Object.entries(R.ITENS).map(([id, x]) => ({ t: `${x.nome} ×${L.itens[id]}`, s: x.diz, nao: !L.itens[id] || (id === 'agua' ? !u.calor || !!u.queima : u.vida >= u.max), v: { tipo: 'item', id } })), { t: 'Voltar', cl: 'aux', v: null }]); if (!v) continue; }
-      if (v === 'consertar') { const D = R.DESFEITOS[L.ini.id]; msg.replaceChildren(el('strong', '', 'Quem era ele?'), ...D.pistas.map((p) => el('span', 'pista', p))); const op = [D.era, ...D.erradas].map((t) => ({ t: t[0].toUpperCase() + t.slice(1), v: { tipo: 'consertar', certo: t === D.era }, o: Math.random() })).sort((a, b) => a.o - b.o); v = await escolhe([...op, { t: 'Ainda não sei', cl: 'aux', v: null }]); if (!v) continue; }
-      await conta(R.age(L, v)); if (v.tipo === 'queimar') continue; return;
+      mostra(); diz(`O que ${u.nome} faz?`);
+      const ops = u.golpes.map((id) => { const x = R.GOLPES[id]; return { t: x.nome, s: (x.poder ? `${R.ELEMENTOS[x.el].nome} ${x.poder}${x.alvo === 'todos' ? ' nos três' : ''}. ` : '') + x.diz, el: x.el, custo: x.custo, nao: !R.podeUsar(u, id), v: { tipo: 'golpe', id } }; });
+      const tem = Object.values(L.itens).reduce((a, b) => a + b, 0);
+      ops.push({ t: 'Proteger', s: 'Metade do dano até a próxima vez.', custo: 0, cl: 'aux', v: { tipo: 'defender' } }, { t: 'Mochila', s: `${tem} ${tem === 1 ? 'item' : 'itens'}`, cl: 'aux', nao: !tem, v: 'item' }, { t: 'Sair da luta', s: 'Volta para a estrada.', cl: 'aux', v: { tipo: 'fugir' } });
+      let v = await escolhe(ops, 'golpes'); apressa = false;
+      if (v === 'item') { diz('O que usar?'); const id = await escolhe([...Object.entries(R.ITENS).map(([k, x]) => ({ t: `${x.nome} ×${L.itens[k] ?? 0}`, s: x.diz, nao: !L.itens[k] || !R.alvosItem(L, k).length, v: k })), { t: 'Voltar', cl: 'aux', v: null }], 'tres'); if (!id) continue; const k = await aponta(R.alvosItem(L, id), (o) => `${o.vida}/${o.max} · fôlego ${o.folego}`, 'Em quem?'); if (k === null) continue; v = { tipo: 'item', id, alvo: k }; }
+      if (v.tipo === 'golpe') { const lista = R.alvosDe(L, u, v.id), x = R.GOLPES[v.id]; if (lista) { let k = lista[0].k; if (lista.length > 1) k = await aponta(lista, (o) => (x.alvo === 'aliado' ? `${o.vida}/${o.max} de vida` : `${R.ELEMENTOS[o.el].nome}${{ 1.5: ' · forte contra ele!', 0.67: ' · ele resiste' }[R.encaixe(x.el, o.el)] ?? ''}`), `${x.nome}: em quem?`); if (k === null) continue; v.alvo = k; } }
+      ativo = -1; await conta(R.age(L, v)); return;
     }
   };
-  const troca = (volta) => { msg.textContent = 'Quem entra?'; return escolhe([...L.lado.map((o, i) => ({ t: o.nome, s: o.fora ? 'rachado' : `${o.vida}/${o.max} de vida · calor ${o.calor} · ${R.MATERIAIS[o.mat].nome}`, m: o.mat, nao: o.fora || i === L.ativo, v: { tipo: 'trocar', i } })), ...(volta ? [{ t: 'Voltar', cl: 'aux', v: null }] : [])]); };
-  const acaba = async (como) => {
-    const D = R.DESFEITOS[L.ini.id];
-    if (como === 'quebrou') { A.dele.q = 7; estoura('dele', L.ini.mat, 80); msg.textContent = `${D.nome} se desfez em pedaços.`; for (let i = 0; i < 14; i++) { A.dele.some = 1 - i / 14; await dorme(50); } A.dele.some = 0; await dorme(700); }
-    if (como === 'consertou') { msg.textContent = `Lia segura firme e diz: "Você era ${D.era}."`; for (let i = 0; i < 18; i++) { A.dele.branco = 1; A.dele.linha = D.linha + (i % 2 ? 3 : 0); if (i % 3 === 0) estoura('dele', 'luz', 14); await dorme(100); } A.dele.linha = D.linha + 3; A.dele.branco = 0; clarao = 1; L.ini.nome = D.volta; mostra(); msg.textContent = `${D.volta}: "${D.fala}"`; await dorme(2600); }
-    if (como === 'perdeu') { msg.textContent = 'O time inteiro rachou. Lia volta para a vila com os três no colo.'; await dorme(1800); }
+  const evolucao = async (a, f, antes) => { // para sempre: quem evoluiu fica evoluído
+    diz(`${antes} está brilhando...`); const de = a.fig, para = R.figDe(f); a.q = 0; a.tx = a.ty = 0;
+    for (let i = 0; i < 20; i++) { a.fig = i % 2 ? para : de; a.branco = 9; for (let j = 0; j < 7; j++) { const k = Math.random() * 6.283; pts.push({ x: a.x + Math.cos(k) * 56, y: a.y - 24 + Math.sin(k) * 42, vx: -Math.cos(k) * 130, vy: -Math.sin(k) * 100, g: 0, t: 0, v: 0.4, r: 3, c: CORES.luz }); } await dorme(180 - i * 6); }
+    a.fig = para; a.branco = 0; clarao = 1; treme = 0.5; estoura(a, 'luz', 90); a.salta = true; diz(`${antes} evoluiu! Agora é ${R.nomeDe(f)}!`); await segue('Que lindo!'); a.salta = false;
   };
-  const premio = async (time) => {
-    const D = R.DESFEITOS[L.ini.id], xp = Math.round(D.xp * (L.fim === 'consertou' ? 1.25 : 1));
-    for (const f of time) {
-      const d = R.FEITOS[f.id], r = R.ganha(f, xp); if (!r.niveis.length) continue;
-      msg.textContent = `${d.nome} chegou ao nível ${f.nivel}!`; await escolhe([{ t: 'Continuar', s: r.aprendeu.map((i) => 'Aprendeu ' + R.GOLPES[i].nome).join(' · ') || 'Mais vida, força e defesa', v: 1 }], 'um');
-      for (const novo of r.escolher) { const x = R.GOLPES[novo]; msg.textContent = `${d.nome} quer aprender ${x.nome} (${R.MATERIAIS[x.mat].nome}, força ${x.poder}, calor +${x.calor}). Só cabem quatro. Qual sai?`; const v = await escolhe([...f.golpes.map((i) => ({ t: R.GOLPES[i].nome, s: R.GOLPES[i].poder ? `${R.MATERIAIS[R.GOLPES[i].mat].nome} · força ${R.GOLPES[i].poder}` : R.GOLPES[i].diz, m: R.GOLPES[i].mat, v: i })), { t: 'Não aprender', cl: 'aux', v: null }]); if (v) f.golpes[f.golpes.indexOf(v)] = novo; }
-      if (r.queima) { msg.textContent = `${d.nome} já aguenta a Segunda Queima! Com o Calor cheio, ele vira ${d.queima.nome} no meio da luta.`; await escolhe([{ t: 'Continuar', v: 1 }], 'um'); }
+  const colhe = async () => {
+    const p = R.premio(L), ns = L.u.filter((u) => u.nosso); R.guardaVida(L); for (const u of ns) { const a = A[u.k]; if (!u.vida) u.ref.vida = Math.round(u.max * 0.2); a.vida = R.vidaDe(u.ref); a.sentou = false; a.q = 0; a.salta = true; } ativo = -1; mostra(); // quem cansou levanta com um pouco de vida
+    diz('Vocês venceram!'); await segue('Continuar', `+${p.xp} de experiência para cada um · +${p.moedas} moedas`); for (const a of A) a.salta = false;
+    for (const u of ns) {
+      const antes = u.nome, v0 = R.numeros(u.ref).map(Math.round), r = R.ganha(u.ref, p.xp); if (!r.niveis) continue; const a = A[u.k], v1 = R.numeros(u.ref).map(Math.round); a.salta = true; brilha(a, 'luz', 40); u.nivel = u.ref.nivel; u.max = R.vidaMax(u.ref); a.vida = R.vidaDe(u.ref); mostra();
+      const novos = r.aprendeu.filter((id) => !(r.evoluiu && id === R.PARCEIROS[u.ref.id].evolui.golpe)); diz(`${antes} chegou ao nível ${u.ref.nivel}!`, '', R.STATUS.map((n, i) => `${n} ${v0[i]} → ${v1[i]}`).join(' · ')); await segue('Continuar', novos.length ? 'Aprendeu ' + novos.map((id) => R.GOLPES[id].nome).join(' e ') : undefined); a.salta = false;
+      if (r.evoluiu) { await evolucao(a, u.ref, antes); u.nome = R.nomeDe(u.ref); u.fig = R.figDe(u.ref); mostra(); const x = R.GOLPES[R.PARCEIROS[u.ref.id].evolui.golpe]; diz(`${u.nome} aprendeu ${x.nome}!`); await segue('Continuar', x.diz); }
     }
-    return xp;
+    return p;
   };
-  const roda = async (time) => {
-    const D = R.DESFEITOS[L.ini.id]; msg.textContent = `${D.nome} apareceu! Ele esqueceu quem era.`; menu.replaceChildren(); mostra(); await dorme(1300);
-    while (!L.fim) {
-      if (L.precisaTrocar) { const v = await troca(false); await conta(R.age(L, v)); continue; }
-      if (R.vezDe(L) === 'dele') await conta(R.ageInimigo(L)); else await minhaVez();
-    }
-    const como = L.fim; if (como === 'quebrou' || como === 'consertou') { await premio(time); msg.textContent = como === 'consertou' ? `${D.volta} vai morar na vila.` : 'Vocês venceram. Os cacos ficaram no chão.'; await escolhe([{ t: 'Voltar para a vila', v: 1 }], 'um'); }
-    ligada = false; const f = aoFim; aoFim = null; f(como);
+  const luta = async (time, mato, itens, campo, heroi) => { // campo.monta() some com todo mundo e devolve os seis atores já no lugar
+    L = R.criaLuta(time, mato, itens); nums = []; pts = []; mira = null; ativo = -1; apressa = false; limpa();
+    const ns = [...new Set(mato.map((m) => R.MATO[m.id].nome))]; diz(`${ns.length > 1 ? ns.slice(0, -1).join(', ') + ' e ' + ns.at(-1) + ' querem' : `Três ${ns[0]}s querem`} brincar de luta!`);
+    A = await campo.monta(L.u); A.forEach((a, k) => Object.assign(a, { k, nosso: k < 3, vida: L.u[k].vida, sentou: L.u[k].vida <= 0, q: L.u[k].vida > 0 ? 0 : 12, ox: 0, oy: 0, tx: 0, ty: 0, branco: 0, some: 1, salta: false, foi: false }));
+    arena.hidden = false; ladoN.replaceChildren(); ladoD.replaceChildren(); montaFichas(); mostra(); for (const a of A) estoura(a, 'luz', 8); await dorme(900); diz(`${R.vez(L).nome} é mais rápido e começa.`); await dorme(700);
+    while (!L.fim) { const u = R.vez(L); ativo = u.k; mostra(); if (u.nosso) await minhaVez(u); else { await dorme(260); ativo = -1; await conta(R.ageMato(L)); } }
+    const como = L.fim; let p = null; if (como === 'venceu') p = await colhe(); else { R.guardaVida(L); if (como === 'perdeu') { diz(`Os três cansaram. ${heroi} leva todo mundo no colo para o Brás.`); await segue(); } }
+    arena.hidden = true; L = null; A = []; return { como, moedas: p?.moedas ?? 0 };
   };
-  return {
-    abre(id, time, fim) { L = R.criaLuta(time, id); aoFim = fim; A = { nosso: novoAtor('nosso'), dele: novoAtor('dele') }; A.nosso.linha = R.nosso(L).linha; A.nosso.vida = R.nosso(L).vida; A.dele.linha = L.ini.linha; A.dele.vida = L.ini.vida; nums = []; pts = []; apressa = false; ligada = true; ult = performance.now(); requestAnimationFrame(laco); void roda(time); },
-    get luta() { return L; }, set vel(v) { vel = v; }, get aberta() { return ligada; },
-  };
+  return { luta, passo, porCima, dorme, estoura, brilha, get L() { return L; }, get treme() { return treme; }, set vel(v) { vel = v; } };
 }

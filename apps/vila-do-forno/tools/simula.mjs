@@ -1,24 +1,25 @@
 // Lutas simuladas para medir o equilíbrio: node tools/simula.mjs
 import * as R from '../src/regras.js';
-const joga = (nv, ini, modo) => {
-  const time = ['telhinho', 'cobalto', 'vitral'].map((i) => R.novoFeito(i, nv)), L = R.criaLuta(time, ini); let t = 0, q = 0, ferv = 0, r;
-  while (!L.fim && t++ < 300) {
-    if (L.precisaTrocar) { R.age(L, { tipo: 'trocar', i: L.lado.findIndex((o) => !o.fora) }); continue; }
-    if (R.vezDe(L) === 'dele') { R.ageInimigo(L); continue; }
-    if (modo === 'bem' && R.podeConsertar(L)) { R.age(L, { tipo: 'consertar', certo: true }); continue; }
-    if (modo !== 'acaso' && R.podeQueimar(L)) { R.age(L, { tipo: 'queimar' }); q++; }
-    const u = R.nosso(L), gs = R.golpesDe(L);
-    if (modo === 'acaso') { R.age(L, { tipo: 'golpe', id: gs[Math.floor(Math.random() * gs.length)] }); continue; }
-    if (modo === 'bem' && u.vida < u.max * .3 && L.itens.unguento) { R.age(L, { tipo: 'item', id: 'unguento' }); continue; }
-    const guarda = gs.find((g) => ['guarda', 'reflexo'].includes(R.GOLPES[g].efeito)); if (modo === 'bem' && L.ini.fervendo && guarda) { R.age(L, { tipo: 'golpe', id: guarda }); ferv++; continue; }
-    const melhor = (x) => Math.max(...x.golpes.map((g) => R.GOLPES[g].poder * R.encaixe(R.GOLPES[g].mat, L.ini.mat)));
-    if (modo === 'bem' && t < 3) { const b = L.lado.reduce((m, o, i) => (melhor(o) > melhor(L.lado[m]) ? i : m), L.ativo); if (b !== L.ativo) { R.age(L, { tipo: 'trocar', i: b }); continue; } }
-    const ok = gs.filter((g) => R.GOLPES[g].poder && !R.vaiRachar(L, g)); const id = ok.sort((a, b) => R.GOLPES[b].poder * R.encaixe(R.GOLPES[b].mat, L.ini.mat) - R.GOLPES[a].poder * R.encaixe(R.GOLPES[a].mat, L.ini.mat))[0];
-    R.age(L, { tipo: 'golpe', id: modo === 'simples' ? gs[0] : id });
+const TIMES = Object.values(R.TIMES).map((t) => t.ids), M = Object.keys(R.MATO), um = (a) => a[Math.floor(Math.random() * a.length)];
+function escolhe(L, u, modo) {
+  const gs = u.golpes.filter((g) => R.podeUsar(u, g)), dele = R.vivos(L, false), meus = R.vivos(L, true);
+  if (modo === 'simples') return { tipo: 'golpe', id: u.golpes[0], alvo: dele[0].k };
+  if (modo === 'acaso') { const id = um(gs), a = R.alvosDe(L, u, id); return { tipo: 'golpe', id, alvo: a && um(a).k }; }
+  let m = null; const poe = (v, a) => { if (!m || v > m[0]) m = [v, a]; };
+  for (const id of gs) {
+    const x = R.GOLPES[id], c = 1 + x.custo * 0.11;
+    if (x.poder) { const vale = (b) => { const d = R.previsto(u, b, id); return Math.min(d, b.vida) * (d >= b.vida ? 1.5 : 1) / x.peso; }; if (x.alvo === 'todos') poe(dele.reduce((s, b) => s + vale(b), 0) / c + (x.efeito ? 4 : 0), { tipo: 'golpe', id }); else for (const b of dele) poe(vale(b) / c + (1 - b.vida / b.max) * 3, { tipo: 'golpe', id, alvo: b.k }); }
+    else if (x.cura) { const f = x.alvo === 'time' ? meus : x.alvo === 'si' ? [u] : meus; const v = (b) => Math.min(b.max - b.vida, b.max * x.cura) * (b.vida < b.max * 0.4 ? 1.5 : 0.8); if (x.alvo === 'time') poe(f.reduce((s, b) => s + v(b), 0) / c, { tipo: 'golpe', id }); else for (const b of f) poe(v(b) / c, { tipo: 'golpe', id, alvo: b.k }); }
   }
-  return { ganhou: L.fim && L.fim !== 'perdeu', t, q, fora: L.lado.filter((o) => o.fora).length, preso: !L.fim, rachas: time.reduce((s, f) => s + f.rachas, 0) };
-};
-for (const [nv, ini] of [[5, 'emaranho'], [6, 'toco'], [7, 'chaleirao']]) for (const modo of ['bem', 'forte', 'simples', 'acaso']) {
-  const n = 2000, r = Array.from({ length: n }, () => joga(nv, ini, modo)), m = (f) => (r.reduce((s, x) => s + f(x), 0) / n).toFixed(2);
-  console.log(`nv${nv} ${ini.padEnd(9)} ${modo.padEnd(7)} vence ${(100 * m((x) => (x.ganhou ? 1 : 0))).toFixed(0).padStart(3)}% · turnos ${m((x) => x.t)} · caídos ${m((x) => x.fora)} · queimas ${m((x) => x.q)} · rachas ${m((x) => x.rachas)} · presas ${m((x) => (x.preso ? 1 : 0))}`);
+  return m[1];
 }
+export const joga = (time, grupo, modo) => { const L = R.criaLuta(time, grupo); let n = 0; while (!L.fim && n++ < 400) { const u = R.vez(L); if (u.nosso) R.age(L, escolhe(L, u, modo)); else R.ageMato(L); } return { L, n, fim: L.fim }; };
+const N = 1500; let ruim = 0;
+for (const [nv, ini] of [[1, 1], [2, 2], [4, 4], [6, 6], [8, 8], [4, 6], [1, 4]]) for (const modo of ['bem', 'acaso', 'simples']) {
+  let v = 0, t = 0, vida = 0, cai = 0, preso = 0;
+  for (let i = 0; i < N; i++) { const time = TIMES[i % TIMES.length].map((id) => R.novoParceiro(id, nv)), r = joga(time, [0, 1, 2].map(() => ({ id: um(M), nivel: ini })), modo); if (r.fim === 'venceu') v++; if (!r.fim) { preso++; if (preso === 1) console.log('PRESA', modo, r.L.u.map((u) => `${u.nome} ${u.vida}/${u.max} f${u.folego}`).join(' · ')); } t += r.n; const ns = r.L.u.slice(0, 3); vida += ns.reduce((s, u) => s + u.vida / u.max, 0) / 3; cai += ns.filter((u) => u.vida <= 0).length; }
+  ruim += preso; console.log(`time nv ${nv} × mato nv ${ini} · ${modo.padEnd(7)} vence ${((100 * v) / N).toFixed(0).padStart(3)}% · vezes ${(t / N).toFixed(1)} · vida que sobra ${((100 * vida) / N).toFixed(0)}% · cansados ${(cai / N).toFixed(2)}`);
+}
+for (const [t, d] of Object.entries(R.TIMES)) console.log(t.padEnd(12), [1, 3, 5, 7, 9].map((nv) => { let v = 0, vida = 0, n = 0, ac = 0; for (let i = 0; i < 700; i++) { const g = () => [0, 1, 2].map(() => ({ id: um(M), nivel: nv })), T = () => d.ids.map((k) => R.novoParceiro(k, nv)), r = joga(T(), g(), 'bem'); v += r.fim === 'venceu'; n += r.n; vida += r.L.u.slice(0, 3).reduce((s, u) => s + u.vida / u.max, 0) / 3; ac += joga(T(), g(), 'acaso').fim === 'venceu'; } return `nv${nv} ${(v / 7).toFixed(0)}% (sobra ${(vida / 7).toFixed(0)}%, ${(n / 700).toFixed(0)} vezes; ao acaso ${(ac / 7).toFixed(0)}%)`; }).join(' · '));
+{ const f = R.novoParceiro('telhinho', 1); let n = 0; const p = []; while (f.nivel < 8) { const nv = f.nivel, L = { u: [0, 1, 2].map(() => ({ nivel: nv })) }; R.ganha(f, R.premio(L).xp); n++; if (f.nivel !== nv) p.push(`${f.nivel}: ${n}`); } console.log('lutas até cada nível →', p.join(' · ')); }
+if (ruim) { console.error('lutas que não acabam:', ruim); process.exit(1); }

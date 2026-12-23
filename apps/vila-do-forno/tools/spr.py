@@ -9,7 +9,7 @@ LV=np.array([-.50,.56,.66]); LV/=np.linalg.norm(LV)
 hx=lambda h:np.array([int(h[i:i+2],16) for i in(0,2,4)],float)
 RAMP={k:np.array([hx(x) for x in v.split()]) for k,v in dict(
  skinD='4a2230 7a3a34 a85a40 cf8152 eaa56c ffcf96', skinL='6a3040 a4564c d08462 f0ae84 ffd0a8 fff0d4',
- hairS='3c3460 5e5490 8a80bc b4aede dcd8f4 ffffff', hairK='17142c 27244a 3a3c6c 545c92 8088ba c0c8ea',
+ skinE='28141c 4c2424 74402e 965a3a b87a50 dca878', hairS='3c3460 5e5490 8a80bc b4aede dcd8f4 ffffff', hairK='17142c 27244a 3a3c6c 545c92 8088ba c0c8ea',
  hairR='40141e 74222a a83a2c d45c30 f28a40 ffc070', must='5a2a1c 8e4a1a c07420 e49e2c f8c848 fff0a0',
  teal='0c2c40 10505c 188078 28ac98 5cd4b4 b8f8dc', red='480c28 801a30 b82c34 e04a3c f87c5c ffc0a0',
  boot='2a1620 482628 6e3c30 96583e bc8058 e4b488', cream='6a5060 9a7c80 c8a898 e8d0b0 f8ecd0 ffffff',

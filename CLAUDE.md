@@ -41,11 +41,10 @@ sob `apps/`. Cada jogo é um projeto Vite completo e isolado: seu próprio `pack
   do mockup isométrico (imagem de 240 px, paleta fixa por LUT, contorno, pontilhado, câmera isométrica, sol baixo e noite, céu com chapadas,
   texturas, água, fogo, partículas, pássaros) em `src/estilo/` e uma praça de demonstração em `src/cena/` com um viajante provisório feito em
   código. Ainda sem regras de jogo. O guia do estilo: `apps/projeto-iso/ESTILO.md`; `npm run build:pagina` gera um `dist/` com caminhos relativos.
-- `apps/vila-do-forno/` — (nome provisório) demonstração jogável de outro jogo, em pixel art isométrica: uma vila de ceramistas original,
-  doze personagens próprios (três pessoas, seis bichos e três evoluções) em 8 direções, e a primeira batalha por turno
-  (três inimigos). Só em português e sem som. O motor é `src/vila.js`, a luta é `src/batalha.js` e as regras e os números, `src/regras.js`; a arte se refaz pelos scripts de `tools/` (personagens em Python, cenário no Blender);
-  como, no `README.md` da pasta. O universo (os **Feitos**, coisas feitas à mão que acordaram) e a história: `HISTORIA.md`
-  da pasta; vai ser um **RPG de batalhas por turno** com parceiros (pedido do Pedro), com regras próprias: `SISTEMA.md`.
+- `apps/vila-do-forno/` — (nome provisório) RPG de bichinhos por turno, original, em pixel art isométrica: criação do personagem, cena de
+  abertura, três times para escolher (nove parceiros, cada um com evolução permanente), a vila, uma estrada e lutas de três contra três no próprio
+  cenário. Só em português e sem som. Onde está cada coisa e como refazer a arte: `README.md` da pasta; as regras e **o que o Pedro já decidiu**:
+  `SISTEMA.md`; o universo e a história: `HISTORIA.md`.
 
 ## Onde estamos (sentenca)
 

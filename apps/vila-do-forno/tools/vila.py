@@ -406,11 +406,11 @@ sun=bpy.data.lights.new('s','SUN'); sun.energy=4.6; sun.color=(1,.86,.66); sun.a
 from mathutils import Vector
 o.rotation_euler=Vector((-.42,-.8,.95)).to_track_quat('Z','Y').to_euler()
 w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(.42,.58,1,1); w.node_tree.nodes['Background'].inputs[1].default_value=.85
-CY=120/PPM   # deslocamento vertical (m na tela)
+CY=globals().get('CY0',120/PPM)   # deslocamento vertical (m na tela)
 cam=bpy.data.cameras.new('c'); cam.type='ORTHO'; cam.ortho_scale=W/PPM; cam.clip_end=300; co=bpy.data.objects.new('c',cam); sc.collection.objects.link(co); sc.camera=co
 d=Vector((cos(pi/6)/sqrt(2),-cos(pi/6)/sqrt(2),.5)); co.rotation_euler=d.to_track_quat('Z','Y').to_euler(); up=Vector((-.5/sqrt(2),.5/sqrt(2),cos(pi/6))); co.location=d*100+up*CY
 if LUTA:
-    W,H=400,300; cam.type='PERSP'; cam.lens=30; cam.clip_start=.1; p0,p1=Vector((5.2,-11.5,4.3)),Vector((-2.6,5.0,1.7)); co.location=p0; co.rotation_euler=(p0-p1).to_track_quat('Z','Y').to_euler()
+    W,H=480,300; cam.type='PERSP'; cam.lens=30; cam.clip_start=.1; p0,p1=map(Vector,globals().get('MIRA',((5.2,-11.5,4.3),(-2.6,5.0,1.7)))); co.location=p0; co.rotation_euler=(p0-p1).to_track_quat('Z','Y').to_euler()
 r=sc.render; r.engine='CYCLES'; c=sc.cycles; c.samples=SPP; c.use_denoising=False; c.max_bounces=5; c.sample_clamp_indirect=3; c.caustics_reflective=False; c.caustics_refractive=False; c.pixel_filter_type='BOX'; c.filter_width=1.0
 r.threads_mode='AUTO'; r.resolution_x=W*SS; r.resolution_y=H*SS; sc.view_settings.view_transform='Standard'
 sc.view_layers[0].use_pass_z=True; sc.view_layers[0].use_pass_object_index=True; sc.view_layers[0].use_pass_normal=True

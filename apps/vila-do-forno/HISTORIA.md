@@ -2,6 +2,10 @@
 
 Cheio de segredos do enredo: é para quem faz o jogo. Aprovado pelo Pedro até aqui: a base dos **Feitos** (§1). O resto é proposta.
 
+**Mudanças pedidas depois pelo Pedro, que valem mais que o texto abaixo** (a bíblia ainda não foi reescrita com elas): os Feitos são **bichinhos**, não
+objetos; o jogador cria o próprio personagem (Lia é só o nome sugerido da menina); o time inicial é um de três trios. No jogo, por enquanto: o forno de
+Nogueiral apagou, e o jogador leva uma brasa até lá.
+
 ## 0. Em uma frase
 
 Lia, aprendiz de oleira, atravessa seis vilas para reacender os fornos do mundo antes que o seu companheiro de barro se desfaça, e descobre que

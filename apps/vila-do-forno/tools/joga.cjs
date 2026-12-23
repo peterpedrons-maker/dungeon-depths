@@ -1,34 +1,67 @@
-// Joga as três lutas clicando nos botões (com `npm run dev` no ar): node tools/joga.cjs
+// Joga pelos botões (com `npm run dev` no ar): node tools/joga.cjs [url] [parte: comeco | lutas | celular]
 const { chromium } = require('playwright');
-(async () => {
-  const b = await chromium.launch(), er = [], URL = 'http://127.0.0.1:5198/';
-  const abre = async (o) => { const p = await (await b.newContext(o)).newPage(); p.on('pageerror', (e) => er.push(e.message)); p.on('console', (m) => m.type() === 'error' && er.push(m.text())); await p.goto(URL); await p.waitForFunction('window.vila?.estado', null, { timeout: 20000 }); return p; };
-  const p = await abre({ viewport: { width: 1040, height: 1080 } }); await p.waitForTimeout(500); await p.screenshot({ path: '/tmp/j0.png' });
-  // 1) anda com o teclado até encostar no Emaranho
-  await p.locator('#tela').focus(); for (let i = 0; i < 60 && !(await p.evaluate(() => vila.luta.aberta)); i++) { const k = await p.evaluate(() => { const a = vila.todos[0], e = vila.extras()[0], dx = e.x - a.x, dy = e.y - a.y, u = dx + dy, v = dy - dx; return [Math.abs(u) > .3 ? (u > 0 ? 'ArrowRight' : 'ArrowLeft') : null, Math.abs(v) > .3 ? (v > 0 ? 'ArrowUp' : 'ArrowDown') : null].filter(Boolean); }); for (const q of k) await p.keyboard.down(q); await p.waitForTimeout(120); for (const q of k) await p.keyboard.up(q); }
-  console.log('encostou andando:', await p.evaluate(() => vila.luta.aberta));
-  await p.locator('.menu button').first().waitFor(); await p.screenshot({ path: '/tmp/j1.png' });
-  const vistos = {}; let foto = 2;
-  const joga = async (nome, erra) => { let errou = false, n = 0; await p.evaluate(() => { vila.luta.vel = 14; });
-    while (n++ < 260) { if (!(await p.evaluate(() => vila.luta.aberta))) break; const bs = p.locator('.menu button:not(:disabled)'); if (!(await bs.count())) { await p.waitForTimeout(15); continue; }
-      const t = await bs.locator('strong').allTextContents(), m = await p.locator('.msg').textContent(); let k = 0;
-      if (m.startsWith('Quem era ele')) { if (!vistos.conserto) { vistos.conserto = 1; await p.screenshot({ path: '/tmp/j_conserto.png' }); } const certo = await p.evaluate(() => ({ emaranho: 'A manta', toco: 'A cadeira', chaleirao: 'A chaleira' })[vila.luta.luta.ini.id]); k = erra && !errou ? t.findIndex((x) => !x.startsWith(certo) && !x.startsWith('Ainda')) : t.findIndex((x) => x.startsWith(certo)); if (erra && !errou) { errou = true; vistos.errou = 1; } }
-      else if (m.includes('Qual sai')) { vistos.trocaGolpe = (vistos.trocaGolpe ?? 0) + 1; if (vistos.trocaGolpe === 1) await p.screenshot({ path: '/tmp/j_aprende.png' }); k = 0; }
-      else if (m.startsWith('Quem entra')) k = 0;
-      else if (t.includes('Consertar')) k = t.indexOf('Consertar');
-      else if (t.includes('Segunda Queima!')) { k = 0; vistos.queima = (vistos.queima ?? 0) + 1; }
-      else if (t.includes('Fugir')) { const s = await bs.locator('small').allTextContents(); const v = s.map((x) => (x.includes('VAI RACHAR') || !x.includes('força') ? 0 : Number(x.match(/força (\d+)/)[1]) * (x.includes('forte!') ? 1.5 : x.includes('fraco') ? .67 : 1))); k = v.indexOf(Math.max(...v)); }
-      await bs.nth(k).click().catch(() => {}); if (vistos.queima === 1 && !vistos.fq) { vistos.fq = 1; await p.evaluate(() => { vila.luta.vel = 1; }); await p.waitForTimeout(3900); await p.screenshot({ path: '/tmp/j_queima.png' }); await p.evaluate(() => { vila.luta.vel = 14; }); } }
-    await p.waitForTimeout(120); console.log(nome, await p.evaluate(() => JSON.stringify([vila.estado.feitos, vila.estado.time.map((f) => [f.id, f.nivel, f.golpes.length, f.rachas])])), 'passos', n); };
-  await joga('Emaranho', true); await p.screenshot({ path: '/tmp/j2.png' });
-  await p.evaluate(() => vila.comeca(vila.extras().find((e) => e.mau === 'toco'))); await joga('Toco');
-  // golpe forte fotografado no meio, e uma rachadura de propósito
-  await p.evaluate(() => vila.comeca(vila.extras().find((e) => e.mau === 'chaleirao'))); await joga('Chaleirão');
-  console.log('aconteceu:', JSON.stringify(vistos));
-  await p.reload(); await p.waitForFunction('window.vila?.estado'); console.log('guardou:', await p.evaluate(() => JSON.stringify([vila.estado.feitos, vila.estado.time[0].nivel])), '·', await p.locator('#meta').textContent());
-  // Brás cola as rachaduras; Recomeçar apaga
-  await p.evaluate(() => { vila.estado.time[0].rachas = 2; const a = vila.todos[0], q = vila.todos[2]; a.x = q.x + 1; a.y = q.y; a.z = q.z; }); await p.locator('#bras').click({ timeout: 4000 }); console.log('Brás:', await p.evaluate(() => [vila.estado.time[0].rachas, vila.estado.time[0].emendas])); await p.locator('#zera').click(); await p.locator('#zera').click(); console.log('recomeçou:', await p.evaluate(() => JSON.stringify([vila.estado.feitos, vila.estado.time[0].nivel, vila.extras().length])));
-  // celular
-  const m = await abre({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); await m.evaluate(() => vila.comeca(vila.extras()[1])); await m.locator('.menu button').first().waitFor({ timeout: 9000 }); await m.screenshot({ path: '/tmp/jm.png' }); console.log('celular largura', await m.evaluate(() => document.documentElement.scrollWidth)); await m.locator('.menu button').nth(1).tap(); await m.waitForTimeout(700); await m.screenshot({ path: '/tmp/jm2.png' });
-  console.log('erros', er); await b.close();
-})();
+const URL = process.argv[2]?.startsWith('http') ? process.argv[2] : 'http://127.0.0.1:5198/', PARTE = process.argv.find((a) => ['comeco', 'lutas', 'celular'].includes(a)) ?? 'comeco', F = '/tmp/v_';
+const main = async () => {
+  const b = await chromium.launch(), er = [];
+  const abre = async (o) => { const p = await (await b.newContext(o)).newPage(); globalThis.tudo = { p, er }; p.setDefaultTimeout(9000); p.on('pageerror', (e) => er.push(e.message)); p.on('console', (m) => m.type() === 'error' && er.push(m.text())); p.on('response', (r) => r.status() >= 400 && er.push(r.status() + ' ' + r.url())); await p.goto(URL); await p.waitForFunction('window.vila?.eu', null, { timeout: 25000 }); return p; };
+  const bot = (p, t) => p.locator('#menu button', { hasText: t }).first();
+  const novo = async (p, time, foto, menino) => { // do menu até sair com o time
+    await bot(p, 'Novo jogo').click(); if (menino) { await p.locator('#janela button', { hasText: 'Menino' }).click(); await p.locator('[aria-label="Cabelo ruivo"]').click(); await p.locator('[aria-label="Roupa azul"]').click(); await p.locator('[aria-label="Pele 1"]').click(); await p.locator('#nome').fill('Pedro'); } if (foto) { await p.waitForTimeout(500); await p.screenshot({ path: F + 'criar.png' }); }
+    await p.locator('#janela button', { hasText: 'Começar' }).click();
+    if (foto) { for (let i = 0; i < 8; i++) { await p.locator('#menu.times button, #menu.cena button').first().waitFor({ timeout: 14000 }); if (await p.locator('#menu.times').count()) break; await bot(p, 'Continuar').click(); if ([0, 1, 4].includes(i)) { await p.waitForTimeout(1500); await p.screenshot({ path: F + `cena${i}.png` }); } } } else await bot(p, 'Pular').click({ timeout: 25000 });
+    await p.locator('#menu.times button').first().waitFor({ timeout: 25000 }); await bot(p, time).click(); await p.waitForTimeout(foto ? 900 : 50); if (foto) await p.screenshot({ path: F + 'times.png' }); await bot(p, 'Levar').click(); await bot(p, 'Pular').click({ timeout: 25000 }); await p.waitForFunction('vila.livre');
+  };
+  const embarca = async (p) => { await p.evaluate(() => vila.poe(15.4, -5.4)); await bot(p, 'Pegar o barco').click(); await bot(p, 'Embarcar').click(); await p.waitForFunction('vila.livre'); };
+  const luta = async (p, modo, foto) => { // clica até a luta acabar; modo: bem | fraco | foge
+    let n = 0, evo = 0; const fim = Date.now() + 50000; await p.locator('#menu button').first().waitFor();
+    while (Date.now() < fim && (await p.evaluate(() => vila.modo === 'luta'))) {
+      const cl = await p.evaluate(({ modo }) => { // escolhe como quem lê a tela
+        const bs = [...document.querySelectorAll('#menu button')], ok = bs.filter((x) => !x.disabled), t = (x) => x.querySelector('strong').firstChild.textContent; if (!ok.length) return null; const m = document.getElementById('menu').className, nome = document.getElementById('msg').textContent; let x;
+        if (modo === 'foge' && (x = ok.find((q) => t(q) === 'Sair da luta'))) { x.click(); return 'fugiu'; }
+        if (m === 'golpes') { const at = ok.filter((q) => /\d/.test(q.querySelector('small').textContent) && q.dataset.e); x = modo === 'fraco' ? ok.find((q) => t(q) === 'Proteger') : at.sort((a, b) => Number(b.querySelector('small').textContent.match(/\d+/)[0]) * (/três/.test(b.textContent) ? 2 : 1) - Number(a.querySelector('small').textContent.match(/\d+/)[0]) * (/três/.test(a.textContent) ? 2 : 1))[0]; }
+        else if (m === 'tres') x = ok.find((q) => /forte contra/.test(q.textContent)) ?? ok[0]; else x = ok[0];
+        x.click(); return m + '|' + nome + '|' + t(x);
+      }, { modo });
+      if (!cl) { await p.waitForTimeout(12); continue; } n++; if (/evoluiu/.test(cl)) evo++;
+      if (foto && n === 3) { await p.evaluate(() => { vila.vel = 1; }); await p.waitForTimeout(900); await p.screenshot({ path: F + foto + '_golpe.png' }); await p.evaluate(() => { vila.vel = 14; }); }
+    }
+    await p.waitForFunction('vila.livre', null, { timeout: 9000 }); return [n, evo];
+  };
+  const vai = async (p, i) => { await p.evaluate((k) => { const g = vila.grupos[k], a = g.m[0]; vila.folga = 0; vila.poe(a.x, a.y); }, i); await p.waitForFunction("vila.modo === 'luta'"); }, olha = (p) => p.evaluate(() => JSON.stringify([vila.estado.lugar, vila.estado.moedas, vila.grupos.length, vila.estado.time.map((f) => [f.id, f.nivel, f.vida, f.evoluido])]));
+
+  if (PARTE === 'comeco') {
+    const p = await abre({ viewport: { width: 1280, height: 800 } }); await p.waitForTimeout(700); await p.screenshot({ path: F + 'menu.png' });
+    await novo(p, 'Defensivo', true); console.log('time:', await olha(p));
+    // anda de verdade com o teclado
+    const de = await p.evaluate(() => [vila.eu.x, vila.eu.y]); await p.keyboard.down('ArrowDown'); await p.waitForTimeout(900); await p.keyboard.up('ArrowDown'); console.log('andou', await p.evaluate((d) => Math.hypot(vila.eu.x - d[0], vila.eu.y - d[1]).toFixed(1), de)); await p.waitForTimeout(400); await p.screenshot({ path: F + 'time.png' });
+    await embarca(p); await p.waitForTimeout(700); await p.screenshot({ path: F + 'estrada.png' });
+    // dá para chegar a pé a cada grupo e à placa?
+    console.log('a pé:', await p.evaluate(() => { const L = vila.LUGARES.estrada, q = 0.25, a = { x: vila.eu.x, y: vila.eu.y, z: vila.eu.z, r: 0.34 }, v = new Map([['0,0', a]]), f = [[0, 0]]; while (f.length) { const [i, j] = f.pop(), o = v.get(i + ',' + j); for (const [s, t] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = i + s + ',' + (j + t); if (v.has(k)) continue; const x = a.x + (i + s) * q, y = a.y + (j + t) * q, z = vila.pode(o, x, y); if (z === null) continue; v.set(k, { x, y, z, r: 0.34 }); f.push([i + s, j + t]); } } const P = [...v.values()], perto = (x, y) => Math.min(...P.map((o) => Math.hypot(o.x - x, o.y - y))); return JSON.stringify({ pontos: P.length, longe: L.trechos.flatMap((t) => t.onde.map((o) => [t.fundo, ...o, +perto(...vila.xy(...o)).toFixed(1)])).filter((o) => o[3] > 0.6), placa: +perto(...L.tronco).toFixed(1), lampiao: +perto(...L.lampiao).toFixed(1), barco: +perto(...L.barco).toFixed(1) }); }));
+    console.log('postos da luta:', await p.evaluate(() => vila.grupos.map((g) => { const a = vila.arena3x3(...g.casa); return `${g.trecho} ruins ${a.ruins} longe ${Math.hypot(a.c[0] - g.casa[0], a.c[1] - g.casa[1]).toFixed(1)} tapados ${a.ps.reduce((s, x) => s + vila.tapado(...x), 0)}`; }).join(' · ')));
+    await p.evaluate(() => { const g = vila.grupos[0].m[0]; vila.folga = 9; vila.poe(g.x + 2.6, g.y - 2.2); }); await p.waitForTimeout(900); await p.screenshot({ path: F + 'grupo.png' });
+    await vai(p, 0); await p.locator('#menu.golpes').waitFor(); await p.waitForTimeout(300); await p.screenshot({ path: F + 'luta.png' }); await p.locator('#menu button:not(:disabled) .custo:not(.mais)').first().waitFor(); await p.evaluate(() => { const b = [...document.querySelectorAll('#menu button:not(:disabled)')].find((x) => /\d\. /.test(x.textContent) && !/três/.test(x.textContent)); b.click(); }); await p.locator('#menu.tres').waitFor(); await p.waitForTimeout(250); await p.screenshot({ path: F + 'alvo.png' });
+    await p.evaluate(() => { vila.vel = 14; }); console.log('luta', await luta(p, 'bem'), await olha(p));
+    await p.reload(); await p.waitForFunction('window.vila?.eu'); await bot(p, 'Continuar').click(); await p.waitForFunction('vila.livre'); console.log('guardou:', await olha(p));
+  }
+  if (PARTE === 'lutas') {
+    const p = await abre({ viewport: { width: 1280, height: 800 } }); await novo(p, 'Ofensivo', false, true); await embarca(p); await p.evaluate(() => { vila.vel = 14; });
+    await vai(p, 1); console.log('fugir', await luta(p, 'foge'), await olha(p));
+    await p.evaluate(() => { for (const f of vila.estado.time) f.vida = 1; }); await vai(p, 6); console.log('perder', await luta(p, 'fraco'), await olha(p));
+    await p.evaluate(() => { vila.estado.moedas = 40; }); await p.evaluate(() => vila.poe(-0.6, -4.1)); await bot(p, 'Falar com Tomé').click(); await bot(p, 'Fruta').click(); await bot(p, 'Até logo').click(); await p.waitForFunction('vila.livre'); console.log('loja', await p.evaluate(() => JSON.stringify([vila.estado.moedas, vila.estado.itens])));
+    await embarca(p); // no barreiro e na mata, com o time mais forte, até evoluir
+    await p.evaluate(() => { const R = vila.estado.time; for (const f of R) { f.nivel = 5; f.vida = null; f.golpes = { cobalto: ['arranhao', 'respingo', 'passo', 'presa', 'chuva'], trisco: ['tapa', 'estalo', 'careta', 'corrente', 'salto'], vitral: ['bicada', 'leque', 'espelho', 'pena', 'roda'] }[f.id]; } });
+    await vai(p, 5); console.log('barreiro', await luta(p, 'bem', 'barreiro'), await olha(p));
+    await p.evaluate(() => { for (const f of vila.estado.time) { f.nivel = 7; f.xp = 295; f.vida = null; } }); const i = await p.evaluate(() => vila.grupos.findIndex((g) => g.trecho === 'mata')); await vai(p, i); console.log('mata', await luta(p, 'bem', 'mata'), await olha(p));
+    if (await p.evaluate(() => vila.estado.lugar === 'estrada')) { await p.waitForTimeout(600); await p.screenshot({ path: F + 'evoluidos.png' }); await vai(p, i); console.log('mata 2', await luta(p, 'bem', 'evoluidos'), await olha(p)); }
+    if (await p.evaluate(() => vila.estado.lugar === 'estrada')) { await p.evaluate(() => vila.poe(...vila.xy(-15.6, -16.6))); await bot(p, 'Descansar').click(); await bot(p, 'Descansar').click(); await p.waitForFunction('vila.livre'); console.log('descansou', await olha(p)); await p.keyboard.press('m'); await p.waitForTimeout(150); await p.screenshot({ path: F + 'menu_time.png' }); for (const a of ['Mochila', 'Personagem', 'Elementos']) { await p.locator('#janela nav button', { hasText: a }).click(); await p.screenshot({ path: F + `menu_${a}.png` }); } await p.keyboard.press('Escape'); await p.waitForFunction('vila.livre'); }
+  }
+  if (PARTE === 'celular') {
+    for (const [n, w, h] of [['em pé', 390, 844], ['deitado', 844, 390]]) {
+      const p = await abre({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }), k = n === 'deitado' ? 'cd_' : 'cp_'; await p.waitForTimeout(500); await p.screenshot({ path: F + k + 'menu.png' }); await novo(p, 'Equilibrado');
+      const c = await p.locator('#tela').boundingBox(), de = await p.evaluate(() => [vila.eu.x, vila.eu.y]), cdp = await p.context().newCDPSession(p), toque = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] }); await toque('touchStart', c.x + c.width * 0.8, c.y + c.height * 0.8); await p.waitForTimeout(700); await toque('touchEnd'); console.log(n, 'quadros por segundo', await p.evaluate(() => new Promise((ok) => { let k = 0; const t0 = performance.now(), f = () => { k++; if (performance.now() - t0 > 1500) ok(Math.round((k * 1000) / (performance.now() - t0))); else requestAnimationFrame(f); }; f(); }))); console.log(n, 'andou no toque', await p.evaluate((d) => Math.hypot(vila.eu.x - d[0], vila.eu.y - d[1]).toFixed(1), de)); await p.screenshot({ path: F + k + 'vila.png' });
+      await embarca(p); await vai(p, 0); await p.locator('#menu.golpes').waitFor(); await p.waitForTimeout(400); await p.screenshot({ path: F + k + 'luta.png' }); await p.evaluate(() => { vila.vel = 14; }); console.log(n, 'luta', await luta(p, 'bem'), await olha(p), 'largura', await p.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight]));
+    }
+  }
+  console.log('erros', er); await b.close(); if (er.length) process.exit(1);
+};
+main().catch(async (e) => { console.error('erros da página:', globalThis.tudo?.er); await globalThis.tudo?.p.screenshot({ path: '/tmp/v_parou.png' }).catch(() => {}); console.error('na tela:', await globalThis.tudo?.p.evaluate(() => document.getElementById('msg').textContent + ' | ' + document.getElementById('menu').innerText + ' | ' + vila?.modo).catch(() => '')); console.error('PAROU:', e.message.split('\n').slice(0, 4).join(' ')); process.exit(1); });
