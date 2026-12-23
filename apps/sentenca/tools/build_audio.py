@@ -1774,6 +1774,115 @@ if want('c5_baque'):
     ar = shape(nrm(ar), [(0, 0), (0.25, 0.4), (0.55, 1), (1.3, 0)])
     B5 = [(nrm(B2), 1.7, -3), (nrm(preso(0.6)), 1.7, -6), (nrm(dente), 1.94, -11), (nrm(dente), 2.08, -9), (nrm(ferro), 2.2, -8), (nrm(ar), 1.95, -13)]
     wr(at([(cut(nrm(B1), 0.36, 0.12), 0, -1), (cut(nrm(B2), 0.42, 0.14), 0.5, -2), (cut(nrm(B3), 0.28, 0.06), 1.05, -4), (cut(nrm(B4), 0.2, 0.06), 1.4, -7)] + B5, 3.3), 'c5_baque')
+# ══ 28ª leva: AS SALAS 9 E 10 DO CAPÍTULO 5, «Bem Encerado» e «Sofá» (docs/cap5/som.md) ═══════════════════════════════════════════════
+# O RELÓGIO (c5_relogio.mp3, cinco partes). 0 e 0,22: O DENTE, duas tomadas (o motor alterna, sempre na mesma ordem): pedra polida num encaixe de ferro, seco,
+# redondo, 0,15 s, quase nada acima de 4 kHz: toca até três vezes por segundo. 0,45: A QUEDA de CINCO em ZERO: o trinco solta, leve, e 90 ms depois o tambor inteiro
+# cai no fundo, uma oitava abaixo do dente, e ainda balança duas vezes: ouve-se pelo RITMO (dois tempos) e pela altura, também num celular. 1,1: a trava que a
+# alavanca solta. 1,6: A LAJE DO NICHO (desce 1,4 m em 1,6 s, lisa, sem água e sem corrente, e assenta no fundo do rego)
+if want('c5_relogio'):
+    q = lambda src, r, hp, lp, L, fo: fade(atk(rd(src, af=rate(r, f'highpass=f={hp},lowpass=f={lp}'))), 0, fo)[:int(L * SR)]
+    W2 = lambda n: WM + f'/wood_hit_0{n}.ogg'
+    d1 = mix((nrm(q(C1 + '/switch_01.ogg', 0.94, 200, 3600, 0.1, 0.07)), 0, 0), (nrm(q(W2(5), 1.12, 160, 1800, 0.13, 0.09)), 0.001, -5), (nrm(q(C1 + '/pot_01.ogg', 1.05, 200, 2000, 0.12, 0.08)), 0.002, -9))
+    d2 = mix((nrm(q(C1 + '/switch_02.ogg', 1.06, 200, 3400, 0.1, 0.07)), 0, -1), (nrm(q(W2(5), 1.04, 160, 1800, 0.13, 0.09)), 0.002, -5), (nrm(q(C1 + '/plop_02.ogg', 0.8, 200, 2000, 0.12, 0.08)), 0.001, -8))
+    trinco = q(C1 + '/switch_01.ogg', 1.3, 300, 3800, 0.05, 0.035)
+    fundo = np.tanh(1.5 * nrm(mix((nrm(q(f'{BF}/bfh1_wood_hit_01.ogg', 0.78, 90, 1600, 0.26, 0.18)), 0, 0), (nrm(q(W2(5), 0.62, 120, 1400, 0.22, 0.14)), 0.002, -3),
+                                (nrm(q(C1 + '/slam_04.ogg', 0.8, 60, 700, 0.26, 0.18)), 0, -5), (nrm(q(C1 + '/pot_01.ogg', 0.72, 180, 1800, 0.2, 0.14)), 0.003, -2), (nrm(q(C1 + '/switch_02.ogg', 0.7, 250, 2200, 0.1, 0.07)), 0, -6))))
+    volta = lambda r: q(W2(5), r, 120, 1200, 0.1, 0.07)
+    queda = mix((nrm(trinco), 0, -4), (nrm(fundo), 0.09, 0), (nrm(volta(0.78)), 0.235, -14), (nrm(volta(0.74)), 0.33, -20))
+    trava = mix((nrm(q(MB('lightclunk2'), 0.8, 150, 3200, 0.18, 0.1)), 0, 0), (nrm(d1), 0.13, -7), (nrm(d2), 0.2, -11), (nrm(d1), 0.25, -15))
+    corre = level(rd(SFX['roll'][0], 0.4, 2.2, rate(0.9, 'highpass=f=70,lowpass=f=620')), 0.08, 0.95)[:int(1.62 * SR)]
+    pele = level(rd(p('pencil_erase.ogg'), 0.1, 1.0, rate(0.55, 'highpass=f=250,lowpass=f=1100')), 0.05, 0.95)[:int(1.62 * SR)]
+    w = [(0, 0), (0.12, 0.7), (0.5, 1), (1.45, 0.9), (1.6, 0)]
+    senta = np.tanh(1.4 * nrm(mix((nrm(q(p('boulder_drop.ogg'), 1.0, 60, 800, 0.34, 0.22)), 0, 0), (nrm(q(W2(5), 0.55, 110, 1200, 0.2, 0.13)), 0, -4), (nrm(q(C1 + '/slam_02.ogg', 1.05, 70, 900, 0.3, 0.2)), 0, -5))))
+    wr(at([(cut(nrm(d1), 0.16, 0.06), 0, -4), (cut(nrm(d2), 0.16, 0.06), 0.22, -4), (cut(nrm(queda), 0.5, 0.12), 0.45, -1), (cut(nrm(trava), 0.4, 0.1), 1.1, -7),
+           (nrm(q(MB('lightclunk1'), 0.6, 140, 2000, 0.16, 0.1)), 1.6, -10), (shape(nrm(corre), w), 1.62, -8), (shape(nrm(pele), w), 1.62, -17), (nrm(senta), 3.2, -3)], 3.62), 'c5_relogio')
+# AS DUAS CORRENTES do canto (c5_correntes.mp3, duas partes), que não são da máquina. 0: a que SEGURA: esticada, com a pedra toda pendurada: o ferro geme devagar, grave,
+# preso, e um elo se acomoda. 1,8: a PARTIDA: elos soltos no chão, leves, sem peso nenhum
+if want('c5_correntes'):
+    q = lambda src, r, hp, lp, L, fo: fade(atk(rd(src, af=rate(r, f'highpass=f={hp},lowpass=f={lp}'))), 0, fo)[:int(L * SR)]
+    geme = level(rd(f'{DSET}/qubodup-DoorOpen07.ogg', 0.0, 1.1, rate(0.5, 'highpass=f=90,lowpass=f=1100')), 0.15, 0.6)[:int(1.5 * SR)]
+    geme = shape(nrm(geme), [(0, 0), (0.5, 0.5), (0.95, 1), (1.1, 0.35), (1.5, 0)])
+    elo = q(ML('dull_metal_collision_07'), 0.62, 160, 2200, 0.3, 0.22)
+    peso = q(p('boulder_drop.ogg'), 1.2, 70, 600, 0.24, 0.16)
+    leve = lambda r: q(ML('dull_metal_collision_09'), r, 400, 3800, 0.12, 0.09)
+    corr = fade(nrm(active(rd(win(7), 0, None, rate(1.25, 'highpass=f=400,lowpass=f=4200'))))[:int(0.45 * SR)], 0.03, 0.25)
+    wr(at([(geme, 0, -3), (nrm(elo), 1.02, -8), (nrm(peso), 1.02, -9), (corr, 1.82, -9), (nrm(leve(1.5)), 1.8, -5), (nrm(leve(1.7)), 1.95, -8), (nrm(leve(1.42)), 2.16, -11), (nrm(leve(1.6)), 2.42, -17)], 2.75), 'c5_correntes', br='48k')
+# A VOZ DELE (c5_murmurio.mp3, 18 pedaços de 0,45 s, um por símbolo lido: tocados em seguida são uma leitura só). De BOCA FECHADA, sem palavra nenhuma, e sem dizer se é homem
+# ou mulher: uma pessoa cantarolando de boca fechada (Ghostly Humming, de AuraVoice), só os trechos graves e parados, com a melodia tirada (a altura fica perto de 150 Hz, onde
+# cabem os dois, e cai um pouco no fim de cada três símbolos, como quem lê). A CADÊNCIA é a de alguém que lia de verdade um texto comprido, sussurrando (Voices of Madness, de
+# eugeneloza): dela vêm só as sílabas, o abrir e fechar, e um fio de ar muito baixo. É A VOZ QUE O CAPÍTULO 7 COBRA: não refazer nem trocar os trechos (`HUM`, `LE`)
+if want('c5_murmurio'):
+    HUM = [(28.75, 168), (44.25, 161), (59.55, 166), (45.55, 158), (11.0, 165), (29.85, 160)]  # (onde começa no cantarolar, a altura em que a frase começa)
+    U, NU = 0.45, 18
+    n = int(U * NU * SR)
+    t = np.arange(n) / SR
+
+    def altura(x, h=0.01, w=0.05):
+        """a altura da voz a cada h s (autocorrelação, só entre 100 e 260 Hz: o cantarolar não sai daí)"""
+        W, win = int(w * SR), np.hanning(int(w * SR))
+        aw = np.fft.irfft(np.abs(np.fft.rfft(win, 8192)) ** 2)
+        out = []
+        for i in range(0, len(x) - W, int(h * SR)):
+            a = np.fft.irfft(np.abs(np.fft.rfft(x[i:i + W] * win, 8192)) ** 2)[:W // 2] / aw[:W // 2]
+            lo, hi = SR // 260, SR // 100
+            out.append(SR / (lo + int(np.argmax(a[lo:hi]))))
+        q = np.array(out)
+        return np.array([np.median(q[max(0, i - 5):i + 6]) for i in range(len(q))])
+
+    # a cadência: o volume do sussurro, com os vales das sílabas puxados para as juntas dos pedaços
+    LE, dev = 57.5, 0.84
+    le = rd(p('x', 'voices-of-madness', 'b1-menacing.ogg'), LE, U * NU * dev + 1)
+    ev = env(level(rd(p('x', 'voices-of-madness', 'b1-menacing.ogg'), LE, U * NU * dev + 1, 'highpass=f=250,lowpass=f=3000'), 0.3, 0.95), 0.045)
+    dbs = 20 * np.log10(ev / np.percentile(ev, 88) + 1e-3)
+    src, dst = [0.0], [0.0]
+    for k in range(1, NU + 1):
+        a, b = int((k * U * dev - 0.1) * SR), int((k * U * dev + 0.1) * SR)
+        src.append((a + int(np.argmin(dbs[a:b]))) / SR)
+        dst.append(k * U)
+    pos = np.interp(t, dst, src) * SR
+    v = np.clip(np.interp(pos, np.arange(len(dbs)), dbs), -14, 0) * 0.8
+    junta = np.abs((t + U / 2) % U - U / 2)
+    v = v - 7 * np.clip(1 - junta / 0.035, 0, 1)
+    k_ = np.hanning(int(0.03 * SR))
+    v = np.convolve(v, k_ / k_.sum(), 'same')
+    # o cantarolar, frase por frase, na altura pedida
+    y = np.zeros(n, dtype=np.float32)
+    for i, (de, hz) in enumerate(HUM):
+        h = rd(p('ghostly_humming.ogg'), de, 2.0, 'highpass=f=80')
+        f = altura(h)
+        a, b = int(i * 3 * U * SR), int((i + 1) * 3 * U * SR)
+        u = np.arange(b - a) / (b - a)
+        alvo = hz * (1 - 0.08 * u - 0.05 * np.clip((u - 0.75) / 0.25, 0, 1)) * (1 + 0.03 * (v[a:b] + 5) / 5)
+        ps, q = 0.0, np.zeros(b - a)
+        for c in range(0, b - a, 64):
+            r = alvo[c] / f[min(len(f) - 1, int(ps / (0.01 * SR)))]
+            q[c:c + 64] = ps + r * np.arange(len(q[c:c + 64]))
+            ps += 64 * r
+        y[a:b] = fade(rmsn(level(np.interp(q, np.arange(len(h)), h).astype(np.float32), 0.12, 0.85)), 0.02, 0.02)
+    fr = np.fft.rfftfreq(n, 1 / SR)
+    Y = np.fft.rfft(y)
+    boca = np.fft.irfft(Y * np.clip(0.45 + 0.55 * (fr - 150) / 150, 0.45, 1) / np.sqrt(1 + (fr / 480) ** 6), n)
+    nariz = np.fft.irfft(Y * np.clip((fr - 300) / 200, 0, 1) / np.sqrt(1 + (fr / 1200) ** 10), n) * db(15)
+    nariz = level(nariz.astype(np.float32), 0.08, 0.6)  # (nenhum harmônico salta: seria uma nota cantada)
+    voz = boca * db(v) + nariz * db(v * 1.5)
+    ar = np.interp(pos, np.arange(len(le)), le).astype(np.float32)
+    A = np.fft.rfft(ar)
+    ar = rmsn(np.fft.irfft(A * np.clip((fr - 350) / 200, 0, 1) / np.sqrt(1 + (fr / 1100) ** 8), n).astype(np.float32))
+    voz = rmsn(voz.astype(np.float32)) + ar * db(-21)
+    wr(np.concatenate([fade(voz, 0.01, 0.03), np.zeros(int(0.05 * SR), dtype=np.float32)]), 'c5_murmurio', peak=-3)
+# O PANO NO ASSENTO (c5_assento.mp3, laço de 2,6 s): ele desliza sentado, sem se levantar. A túnica na pedra lisa: os panos da Kenney sem os estalos, nivelados até só sobrar o
+# roçar, e um corpo surdo por baixo (a borracha, bem lenta). O motor o segue pela velocidade dele: começa, corre e para com ele
+if want('c5_assento'):
+    L, X = 2.6, 0.4
+    n = int((L + X) * SR)
+    f = 'highpass=f=140,lowpass=f=2200'
+    ps = [level(active(rd(K + f'/cloth{i}.ogg', 0, None, rate(r, f)), -26), 0.03, 0.92) for i, r in ((1, 0.62), (3, 0.6), (2, 0.66), (4, 0.64))]
+    c = xcat([rmsn(q) for q in ps + [q[::-1].copy() for q in ps]], 0.08)
+    c = np.resize(c, 2 * n)
+    a = rmsn(c[:n]) + rmsn(c[n:][::-1].copy()) * 0.8
+    b = level(rd(p('pencil_erase.ogg'), 0.1, 1.0, rate(0.42, 'highpass=f=110,lowpass=f=700')), 0.06, 0.95)
+    b = np.resize(xcat([rmsn(b), rmsn(b[::-1].copy())], 0.2), n)
+    wr(loop(level(mix((rmsn(a), 0, 0), (rmsn(b), 0, -5))[:n].astype(np.float32), 0.08, 0.85), L, X), 'c5_assento', peak=-5, br='48k')
 # instrumentos reais: uma nota a cada 3 semitons, tocada com playbackRate pra cobrir o resto (o nome de cada nota: `name`, na 9ª leva)
 INST = {
     'cello': (36, 66),          # C2..F#4  graves longos (as duas de cima, Mib 4 e Fá# 4: o violoncelo que sobe na troca de lugar do capítulo 4)

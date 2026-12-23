@@ -42,7 +42,7 @@ W('menos', 'menos', 'less', 'numero', 1, { p: [3, 4, 5] });
 // ── marcas do dado (fecham a frase) ────────────────────────────────────
 W('conf', 'confirmado', 'confirmed', 'marca', 1, { p: [4], big: [4], l: [[3, 5]] });
 W('boato', 'boato', 'rumor', 'marca', 1, { p: [1], big: [1], l: [[3, 5]] });
-W('mem', 'memória (marca)', 'was true, no longer', 'marca', 3, { p: [7], big: [7], l: [[3, 5]] });
+W('mem', 'memória (marca)', 'was true, no longer', 'marca', 5, { p: [7], big: [7], l: [[3, 5]] });
 W('perg', 'pergunta', 'question', 'marca', 1, { p: [0, 2], big: [0, 2], l: [[3, 5]] });
 
 // ── modificadores (formam palavras novas a partir de outras) ───────────
@@ -78,8 +78,8 @@ W('querer', 'querer', 'want', 'verbo', 7, { l: [[6, 4], [4, 5]] });
 // ── verbos compostos ───────────────────────────────────────────────────
 C('ler', 'ler', 'read', 'verbo', 1, ['escrever', 'oposto']);
 C('saber', 'saber', 'know', 'verbo', 3, ['ver', 'conf']);
-C('lembrar', 'lembrar', 'remember', 'verbo', 3, ['ver', 'mem']);
-C('esquecer', 'esquecer', 'forget', 'verbo', 3, ['lembrar', 'oposto']);
+C('lembrar', 'lembrar', 'remember', 'verbo', 5, ['ver', 'mem']);
+C('esquecer', 'esquecer', 'forget', 'verbo', 5, ['lembrar', 'oposto']);
 C('mentir', 'mentir', 'lie', 'verbo', 1, ['dizer', 'boato']); // cap. 1: figura nos Banhos Secos (Pedro, 30/11)
 C('escolher', 'escolher', 'choose', 'verbo', 4, ['pegar', 'trocar']);
 C('libertar', 'libertar', 'free', 'verbo', 7, ['prender', 'oposto']);
@@ -127,7 +127,7 @@ const N = 'N';
 W('verdade', 'verdade', 'truth', 'conceito', 1, { F: N, p: [4], big: [4], l: [[3, 5]] });
 W('mentira', 'mentira', 'falsehood', 'conceito', 3, { F: N, p: [1], big: [1], l: [[3, 5]] });
 W('duvida', 'dúvida', 'doubt', 'conceito', 3, { F: N, p: [0, 2], big: [0, 2], l: [[3, 5]] });
-W('memoria', 'memória', 'memory', 'conceito', 3, { F: N, p: [7], big: [7], l: [[3, 5]] });
+W('memoria', 'memória', 'memory', 'conceito', 5, { F: N, p: [7], big: [7], l: [[3, 5]] });
 W('acaso', 'acaso', 'chance', 'conceito', 3, { F: N, p: [0, 5, 7] });
 W('ordem', 'ordem', 'order', 'conceito', 1, { F: N, l: [[0, 2]], p: [1] });
 W('escolha', 'escolha', 'choice', 'conceito', 4, { F: N, l: [[7, 0], [7, 2]] });
@@ -225,8 +225,8 @@ LOTE = 3;
 // ══ terceira leva: palavras que o roteiro vai pedir de qualquer jeito ═══
 W('quente', 'quente', 'hot', 'qualidade', 2, { F: V, l: [[6, 1], [1, 8]] });
 C('frio', 'frio', 'cold', 'qualidade', 2, ['quente', 'oposto']);
-W('forte', 'forte', 'strong', 'qualidade', 4, { F: V, l: [[1, 7], [3, 5]] });
-C('fraco', 'fraco', 'weak', 'qualidade', 4, ['forte', 'oposto']);
+W('forte', 'forte', 'strong', 'qualidade', 5, { F: V, l: [[1, 7], [3, 5]] });
+C('fraco', 'fraco', 'weak', 'qualidade', 5, ['forte', 'oposto']);
 C('escuro', 'escuro', 'dark', 'qualidade', 1, ['luz', 'oposto']);
 W('som', 'som', 'sound', 'conceito', 3, { F: N, l: [[4, 2], [4, 5], [4, 8]] });
 C('silencio', 'silêncio', 'silence', 'conceito', 3, ['som', 'oposto']);

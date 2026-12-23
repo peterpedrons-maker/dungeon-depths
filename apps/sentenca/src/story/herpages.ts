@@ -693,6 +693,17 @@ export const HER_PAGES: HerPage[] = [
         ]
       : [],
   },
+  {
+    id: 'p42',
+    // onde: 'Bem Encerado (cap. 5, s9)': segredo; o nicho no pé do patamar (`SALA.nicho` em c5bemencerado.ts; docs/cap5/textos.md §12.4: quem a pega
+    // fica de frente para a pedra polida). (SÓ DEPOIS DA NOTA: antes seria fantasma. Nenhum vulto no reflexo, nunca. Medida: 5 / 6 / 7 linhas de 16 letras)
+    body: CAP5
+      ? [
+          T('Na pedra lisa vi alguém de capuz atrás de mim.', 'In the smooth stone I saw someone hooded behind me.', 'En la piedra lisa vi a alguien con capucha detrás de mí.'),
+          T('Virei. Era só eu.', 'I turned. It was only me.', 'Me di vuelta. Era solo yo.'),
+        ]
+      : [],
+  },
 ];
 
 // as anotações dela no dicionário de símbolos (tinta sépia, desbotada; o jogador não apaga). Uma linha só, sem quebra: no máximo 18 letras.

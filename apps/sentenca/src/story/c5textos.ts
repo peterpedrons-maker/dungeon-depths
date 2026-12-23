@@ -19,3 +19,22 @@ export const C5_LICENCA = {
   dado: ['eu', 'lembrar', 'ele'], // (uma vez no jogo inteiro; os glifos não se traduzem na tela)
   outros: T('Agora conta outros passos.', 'Now he counts other steps.', 'Ahora cuenta otros pasos.'),
 };
+
+// s9, «Bem Encerado» (§12)
+export const C5_ENCERADO = {
+  legenda: T('Alguém cuida disto.', 'Someone takes care of this place.', 'Alguien cuida esto.'),
+  relevos: [['alguem', 'conf'], ['alguem', 'mem']], // o achado de MEMÓRIA; os glifos não se traduzem
+  correntes: [['forte'], ['fraco']],
+};
+
+// s10, «Sofá» (chave «Encosta»): a conversa a giz (§13). As respostas ficam na parede, sem balão
+export const C5_SOFA = {
+  legenda: T('Ninguém com pressa.', 'Nobody in a hurry.', 'Nadie con prisa.'),
+  escrevia: ['eu', 'escrever', 'sentenca'], // o que ele apaga ao chegar o jogador (os glifos não se traduzem na tela)
+  desvia: ['voce', 'ler'], // a ESCRIVÃO e a QUEM
+  esquece: ['eu', 'esquecer'], // a LEMBRAR; a mão para 1,2 s antes do último símbolo (`oposto`)
+  gasta: T('cuidad', 'carefu', 'cuidad'), // a de C4_ESCAPA sem a última letra; o texto está certo assim
+  voz: T('Eu conheço essa voz.', 'I know that voice.', 'Conozco esa voz.'),
+  letras: T('Não sabe ler o que eu escrevo.', "Can't read what I write.", 'No sabe leer lo que escribo.'),
+  faltou: T('Faltou uma letra.', "A letter's missing.", 'Le falta una letra.'),
+};

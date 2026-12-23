@@ -352,6 +352,14 @@ EFEITOS SONOROS (todos CC0 / domínio público, via OpenGameArt.org)
     LEGIT Audio; o pedregulho de themightyglider; RPG Sounds, da Kenney).
     c5_lamparina.mp3 (a argola, a trava, a palavra que acende, a luz que morre), c5_trilho.mp3 (a lamparina no trilho), c5_laje.mp3 (a pedra
     que sobe, seca), c5_polida.mp3 (a pedra que escorrega), c5_baque.mp3 (o baque que passa, a que para, a que treme, o vão livre).
+  - 28ª leva (23/12), «Bem Encerado» e «Sofá» (capítulo 5, salas 9 e 10; docs/cap5/som.md). Dois downloads novos, os dois CC0 (OpenGameArt.org):
+    Ghostly Humming, de AuraVoice (publicado por Nocturnal_Vanguard; https://opengameart.org/content/ghostly-humming): a voz do Escrivão lendo
+    de boca fechada (c5_murmurio.mp3), sem a melodia.
+    Voices of Madness, de eugeneloza (https://opengameart.org/content/voices-of-madness): a cadência dessa leitura e um fio de ar, no mesmo arquivo.
+    c5_relogio.mp3 (o dente do tambor, a queda, a trava, a laje do nicho): 100 CC0 SFX, 100 CC0 SFX #2 e 100 CC0 metal and wood SFX, de rubberduck,
+    Mechanical Sounds, de bmaczero, madeiras e pedras dos pacotes acima.
+    c5_correntes.mp3 (a corrente que segura e a partida): a porta de qubodup, o metal do rubberduck, o guincho de corrente de bart.
+    c5_assento.mp3 (a túnica no banco de pedra, laço de 2,6 s): os panos da Kenney e a borracha dos pacotes acima.
 
 Os arquivos foram recortados, filtrados, sobrepostos, emendados em laço,
 normalizados e convertidos para MP3 mono pelo script tools/build_audio.py

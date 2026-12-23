@@ -194,6 +194,8 @@ const RECORTES = {
   'giz-a': [300, 170, 420], 'giz-b': [380, 220, 260], 'museu-a': [300, 130, 420],
   'trib-a': [240, 90, 480], 'eco-a': [260, 130, 440], 'troca-a': [240, 150, 460],
   'sempre-a': [290, 30, 380], 'licenca-a': [500, 270, 440],
+  // a conversa a giz do sofá (cap. 5, s10): capturas de 1280×720 com a resposta na parede, pela opção --de
+  'sofa-a': [640, 90, 560], 'sofa-b': [450, 290, 580],
   // o prólogo (o filme a giz, §261): quadros de 1280×720 da tela cheia (telaviva.ts em 214×120, sem a cidade atrás: a briga, «vejam», a boca 2 com a
   // frase inteira, o cerco), pela opção --de
   'conto1-a': [0, 0, 1240], 'conto1-b': [230, 60, 1040], 'conto1-c': [200, 40, 1000], 'conto1-d': [0, 0, 1240], 'conto1-e': [140, 0, 1100],

@@ -89,10 +89,11 @@ function juntar(prims) {
   return out.sort();
 }
 const FR = { 'B,L,R,T': 'full', 'B,L,R': 'U', 'L,R,T': 'N', 'B,L,T': 'R', 'B,R,T': 'L', 'L,R': 'V', '': '' };
-// a assinatura de um glifo do léxico (moldura | pontos | linhas juntadas); null se ele tem o que a casa não lê (anel, símbolo pequeno)
-export function assinatura(g) {
-  if (!g || (g.ring && g.ring.length) || g.s) return null;
-  const p = [...new Set([...g.p, ...(g.l || []).flat()])].sort((a, b) => a - b);
+// a assinatura de um glifo do léxico (moldura | pontos | linhas juntadas); null se ele tem o que a casa não lê (anel, símbolo pequeno).
+// `tudo` (cap. 5, s10: ali se escreve qualquer coisa): o símbolo pequeno também se lê, sozinho na casa, e o anel conta como ponto
+export function assinatura(g, tudo = false) {
+  if (!g || (!tudo && ((g.ring && g.ring.length) || g.s))) return null;
+  const p = [...new Set([...g.p, ...(tudo ? g.ring || [] : []), ...(g.l || []).flat()])].sort((a, b) => a - b);
   return `${g.F || ''}|${p.join(',')}|${juntar(primitivas(g.l || [])).join(' ')}`;
 }
 
@@ -104,8 +105,9 @@ const distSeg = (px, py, ax, ay, bx, by) => {
   return Math.hypot(px - ax - t * dx, py - ay - t * dy);
 };
 
-// LÊ a casa: { linhas, pontos, moldura, id } (id = a palavra do léxico com essa forma, ou null). `lex`: a lista de palavras (lexicon.json)
-export function lerPontos(pts, S, F, lex) {
+// LÊ a casa: { linhas, pontos, moldura, id } (id = a palavra do léxico com essa forma, ou null). `lex`: a lista de palavras (lexicon.json).
+// `tudo`: ver `assinatura`; com ele, duas palavras podem ter a mesma forma (ECO e VOCÊ): vale a que não tem anel nem é pequena
+export function lerPontos(pts, S, F, lex, tudo = false) {
   // (uma grade de 2,5 cm para achar o giz perto de um ponto sem olhar todos)
   const G = PONTOS.COBRE;
   const grade = new Map();
@@ -170,6 +172,7 @@ export function lerPontos(pts, S, F, lex) {
     id = w.id;
     break;
   }
+  if (tudo && !id && pontos.size && moldura !== '?') id = lex.find((w) => w.g && assinatura(w.g, true) === sig)?.id ?? null;
   return { linhas, pontos: [...pontos].sort((a, b) => a - b), moldura, id, sig };
 }
 

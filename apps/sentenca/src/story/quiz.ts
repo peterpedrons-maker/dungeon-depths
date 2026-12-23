@@ -91,6 +91,7 @@ export const QUIZ: QuizDef[] = [
   { id: 'q22', word: 'seguir', right: 'então', wrong: ['depois', 'e', 'em vez de'], when: { room: 'Frio nos Pés', at: 'after' } }, // i18n-ok (chaves)
   // IR (cap. 5, s7), no corredor 7→8 (narrador, docs/cap5/textos.md §10.1): os quatro glifos são a mesma seta virada para um lado cada um
   { id: 'q23', word: 'ir', right: 'ir', wrong: ['vir', 'voltar', 'então'], when: { room: 'Boca Seca', at: 'after' } }, // i18n-ok (chaves)
+  { id: 'q24', word: 'lembrar', right: 'lembrar', wrong: ['ver', 'saber', 'esquecer'], when: { room: 'Bem Encerado', at: 'after' } }, // i18n-ok (chaves)
 ];
 
 export const IDK = 'não sei'; // i18n-ok (chave; a tela mostra MEAN[IDK])
@@ -121,6 +122,8 @@ const MEAN: Record<string, Tx> = {
   'em vez de': T('em vez de', 'instead of', 'en vez de'), // (q20, a face da Troca)
   'de novo': T('de novo', 'again', 'otra vez'), // (q20: a face do Eco)
   'então': T('então', 'then', 'entonces'), // (q22, a face do Deslizar)
+  lembrar: T('lembrar', 'remember', 'recordar'), // (q24)
+  esquecer: T('esquecer', 'forget', 'olvidar'),
   ir: T('ir', 'go', 'ir'), // (q23)
   vir: T('vir', 'come', 'venir'),
   voltar: T('voltar', 'return', 'volver'),

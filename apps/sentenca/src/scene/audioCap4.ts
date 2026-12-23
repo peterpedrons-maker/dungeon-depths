@@ -27,7 +27,7 @@ export const C4_FILES = ['c4_troca', 'c4_pedra', 'c4_tabua', 'c4_viga', 'c4_ferr
   'conto_festa', 'conto_passaros', 'conto_casa',
   // (e as do capítulo 5, na mesma metade do mundo: audioCap5.ts)
   'c5_desliza', 'c5_dado', 'c5_chega', 'c5_apaga', 'c5_alavanca', 'c5_pedra', 'c5_tampa', 'c5_longe', 'c5_cacho', 'c5_balanca', 'c5_ferro', 'c5_bola', 'c5_rola', 'c5_folha',
-  'c5_lamparina', 'c5_trilho', 'c5_laje', 'c5_polida', 'c5_baque',
+  'c5_lamparina', 'c5_trilho', 'c5_laje', 'c5_polida', 'c5_baque', 'c5_relogio', 'c5_correntes', 'c5_murmurio', 'c5_assento',
   // (e as da 3ª história do Contador)
   'baldes_quarto', 'baldes_agua', 'baldes_praca', 'baldes_sobem', 'baldes_riso'];
 // onde começa cada parte dos arquivos de duas partes (início, duração): os mesmos tempos de tools/build_audio.py
@@ -92,7 +92,7 @@ function pousa(M: Mesa, key: string, v: number, p: number): boolean {
 // OS SONS À TOA (docs/som_escrivao.md, «os raros do capítulo 1»): coisas velhas que cedem sozinhas. Não tocam nos segundos seguintes a um gesto do jogador
 // nem a um som do puzzle (audio.ts, `gestoEm`): nenhum pode passar por resposta
 export const A_TOA = new Set(['bancoRange', 'cordaRange', 'correnteRange', 'gotaSeca', 'tina', 'balde', 'pote', 'travessa', 'corrente', 'panoAlto', 'tiras',
-  'varal', 'cortina', 'graxa', 'lonaObra', 'andaime', 'lonaAbrigo', 'carroca', 'capas', 'gotaPote', 'cinza', 'avental', 'poteGrande', 'c5ferro', 'c5seco']);
+  'varal', 'cortina', 'graxa', 'lonaObra', 'andaime', 'lonaAbrigo', 'carroca', 'capas', 'gotaPote', 'cinza', 'avental', 'poteGrande', 'c5ferro', 'c5seco', 'c5forte', 'c5fraco', 'c5lustra']);
 export const A_TOA_ESPERA = 6; // (s)
 
 // AS PEÇAS E AS MÁQUINAS (`cap4`)

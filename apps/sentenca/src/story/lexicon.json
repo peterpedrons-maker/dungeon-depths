@@ -255,7 +255,7 @@
   "pt": "memória (marca)",
   "en": "was true, no longer",
   "fam": "marca",
-  "cap": 3,
+  "cap": 5,
   "lote": 1,
   "g": {
    "F": "",
@@ -1137,7 +1137,7 @@
   "pt": "lembrar",
   "en": "remember",
   "fam": "verbo",
-  "cap": 3,
+  "cap": 5,
   "lote": 1,
   "c": [
    "ver",
@@ -1150,7 +1150,7 @@
   "pt": "esquecer",
   "en": "forget",
   "fam": "verbo",
-  "cap": 3,
+  "cap": 5,
   "lote": 1,
   "c": [
    "lembrar",
@@ -2139,7 +2139,7 @@
   "pt": "memória",
   "en": "memory",
   "fam": "conceito",
-  "cap": 3,
+  "cap": 5,
   "lote": 1,
   "g": {
    "F": "N",
@@ -3795,7 +3795,7 @@
   "pt": "forte",
   "en": "strong",
   "fam": "qualidade",
-  "cap": 4,
+  "cap": 5,
   "lote": 3,
   "g": {
    "F": "V",
@@ -3826,7 +3826,7 @@
   "pt": "fraco",
   "en": "weak",
   "fam": "qualidade",
-  "cap": 4,
+  "cap": 5,
   "lote": 3,
   "c": [
    "forte",

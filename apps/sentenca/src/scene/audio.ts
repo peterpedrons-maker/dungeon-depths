@@ -243,7 +243,7 @@ const sstep = (a: number, b: number, x: number) => {
 const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
 
 // Muda quando qualquer arquivo de áudio é trocado: força o navegador/PWA a baixar de novo
-const AUDIO_VERSION = 32;
+const AUDIO_VERSION = 33;
 
 const SFX_FILES = [
   'step_stone_l', 'step_stone_r', 'step_stair_l', 'step_stair_r', 'step_rubble_l', 'step_rubble_r', 'step_rug', 'step_plate', 'step_water',
@@ -1061,7 +1061,7 @@ export class Sfx {
   private c4Raw = new Map<string, ArrayBuffer>();
   private c4On = false;
   private c4Gen = 0;
-  private c4L: Record<FonteSom | 'cav' | 'desliza' | 'luz' | 'bola0' | 'bola1' | 'bola2' | 'trilho' | 'polida', LazyLoop | null> | null = null;
+  private c4L: Record<FonteSom | 'cav' | 'desliza' | 'luz' | 'bola0' | 'bola1' | 'bola2' | 'trilho' | 'polida' | 'assento', LazyLoop | null> | null = null;
   private bicaTom = 1; // (a altura da última bica: saindo de perto, ela some sem mudar de altura)
   private c4Tick() {
     const want = !!this.vg || this.contoN > 0 || (this.amb.chapter ?? 1) >= 4;
@@ -1122,6 +1122,7 @@ export class Sfx {
       // (a lamparina no trilho, s7; a pedra no chão polido, s8)
       trilho: mk('c5_trilho', { lp: 4200, pan: true, verb: [this.space, 0.3] }),
       polida: mk('c5_polida', { lp: 2400, pan: true, verb: [this.space, 0.25] }),
+      assento: mk('c5_assento', { lp: 2400, pan: true, verb: [this.space, 0.12] }), // (s10: a túnica no banco)
     };
   }
   // (do `ambientTick`, ~10 vezes por segundo) as águas e o cristal por perto, e o ar da caverna em volta das ruínas
@@ -1986,6 +1987,10 @@ export class Sfx {
         cap5(this.mesa(), key ?? '', v, pan);
         break;
       case 'lugar4':
+        if (key && CORRE5[key]) {
+          this.corrida(key, v, pan); // (s10 do cap. 5: ele desliza no assento)
+          break;
+        }
         (key?.startsWith('c5') ? lugar5 : lugar4)(this.mesa(), key ?? '', v, pan);
         break;
       case 'escrivao': {
@@ -2449,7 +2454,7 @@ export class Sfx {
   // A LAMPARINA NO TRILHO (s7) e A PEDRA NO CHÃO POLIDO (s8, docs/cap5/som.md), chamadas a cada quadro enquanto correm (`CORRE5`, audioCap5.ts): um laço de cada,
   // e se duas coisas o pedem ao mesmo tempo (a lamparina grande e a pequena) vale a mais forte. Sem chamada por 0,15 s, calam;
   // e na hora, se ela bateu ou chegou (`cap5`, PARA5)
-  private corridaV = { trilho: { em: -9, v: 0, pan: 0, r: 1, lp: 4000 }, polida: { em: -9, v: 0, pan: 0, r: 1, lp: 2000 } };
+  private corridaV = { trilho: { em: -9, v: 0, pan: 0, r: 1, lp: 4000 }, polida: { em: -9, v: 0, pan: 0, r: 1, lp: 2000 }, assento: { em: -9, v: 0, pan: 0, r: 1, lp: 2000 } };
   private corrida(key: string, v: number, pan: number) {
     if (!this.ac) return;
     const now = this.ac.currentTime;
@@ -2463,7 +2468,7 @@ export class Sfx {
   private entaoTick(now: number) {
     const L = this.c4L;
     if (!L) return;
-    for (const k of ['trilho', 'polida'] as const) {
+    for (const k of ['trilho', 'polida', 'assento'] as const) {
       const q = L[k];
       const c = this.corridaV[k];
       const on = this.mode !== 2 && !this.amb.paused && now - c.em < 0.15;

@@ -1,30 +1,17 @@
 import { useEffect, useMemo, useRef } from 'react';
+import { largura, tracaPalavra } from './escapaTraco';
 
 // A PALAVRA QUE ESCAPA (docs/ROTEIRO_CENAS_4-7.md 8.1.6): depois do último glifo, a mão dele continua e escreve umas letras de forma, meio tortas,
 // na mesma tinta dos glifos. Fica um instante; a manga passa e ela vira um borrão. Não é glifo: não vai para o caderno, não se anota.
 export const ESCAPA_MS = { letra: 190, fica: 1300, manga: 620 };
 export const escapaTotal = (s: string) => 350 + s.length * ESCAPA_MS.letra + ESCAPA_MS.fica + ESCAPA_MS.manga;
 
-// cada letra numa grade de 5 × 8 (a linha de base em y = 6), em traços retos: só as letras que a palavra usa nos três idiomas
-const TRACOS: Record<string, number[][]> = {
-  a: [[4, 2.2, 1.3, 2, 0, 3.6, 0.4, 5.6, 2.2, 6, 3.8, 4.8], [4, 2, 4, 5.2, 4.7, 6]],
-  c: [[3.8, 2.7, 2.2, 1.9, 0.5, 3, 0.3, 4.8, 1.7, 6, 3.8, 5.4]],
-  d: [[3.8, 2.6, 1.6, 2.1, 0.2, 3.8, 0.8, 5.7, 2.4, 6, 3.8, 5], [4, -0.8, 3.9, 6]],
-  e: [[0.4, 4, 3.8, 3.7, 3.2, 2.2, 1.5, 2, 0.3, 3.6, 0.6, 5.4, 2.2, 6, 3.9, 5.3]],
-  f: [[4, -0.2, 2.5, -0.7, 1.6, 0.6, 1.5, 6], [0.2, 2.3, 3.4, 2.1]],
-  i: [[1.8, 2.1, 1.9, 6], [1.7, 0.1, 1.9, 0.4]],
-  l: [[1.6, -0.8, 1.7, 5.4, 2.7, 6]],
-  o: [[2.2, 2, 0.4, 3.2, 0.6, 5.3, 2.3, 6, 3.9, 4.9, 3.7, 2.8, 2, 1.9]],
-  r: [[0.8, 2.1, 0.9, 6], [0.9, 3.7, 2.2, 2.2, 3.7, 2.4]],
-  u: [[0.5, 2.1, 0.4, 4.9, 1.7, 6, 3.7, 5], [3.8, 2, 3.9, 6]],
-};
-const LARG: Record<string, number> = { i: 3.2, l: 3.6, f: 4.4 };
 const Z = 5; // pontos por casa da grade
 const TOPO = 2;
 
 export function Escapa({ palavra, tinta, altura, mostrar }: { palavra: string; tinta: string; altura: number; mostrar: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const W = useMemo(() => Math.ceil(([...palavra].reduce((a, c) => a + (LARG[c] ?? 5.6), 0) + 2) * Z), [palavra]);
+  const W = useMemo(() => Math.ceil(largura(palavra) * Z), [palavra]);
   const Hc = 10 * Z;
   useEffect(() => {
     const cv = ref.current;
@@ -39,39 +26,10 @@ export function Escapa({ palavra, tinta, altura, mostrar }: { palavra: string; t
     base.height = Hc;
     const escreve = (c: CanvasRenderingContext2D, ms: number) => {
       c.clearRect(0, 0, W, Hc);
-      c.strokeStyle = tinta;
-      c.lineWidth = 3.2;
-      c.lineCap = c.lineJoin = 'round';
-      let x = 1;
-      [...palavra].forEach((ch, i) => {
-        const tr = TRACOS[ch];
-        const u = Math.max(0, Math.min(1, (ms - 350 - i * ESCAPA_MS.letra) / (ESCAPA_MS.letra * 0.88)));
-        if (tr && u > 0) {
-          // (a mão não tem o costume destas curvas: cada letra um pouco fora da linha e inclinada)
-          const dy = [0.2, -0.35, 0.3, -0.1, 0.4, -0.3, 0.15][i % 7];
-          const inc = [0.02, -0.06, 0.05, 0.09, -0.04, 0.06, -0.02][i % 7];
-          const P = (px: number, py: number): [number, number] => [(x + px + (6 - py) * inc) * Z, (TOPO + py + dy) * Z];
-          const comp = tr.map((s) => {
-            let L = 0;
-            for (let k = 2; k < s.length; k += 2) L += Math.hypot(s[k] - s[k - 2], s[k + 1] - s[k - 1]);
-            return L;
-          });
-          let resta = comp.reduce((a, b) => a + b, 0) * u;
-          tr.forEach((s) => {
-            if (resta <= 0) return;
-            c.beginPath();
-            c.moveTo(...P(s[0], s[1]));
-            for (let k = 2; k < s.length && resta > 0; k += 2) {
-              const L = Math.hypot(s[k] - s[k - 2], s[k + 1] - s[k - 1]);
-              const f = Math.min(1, resta / L);
-              c.lineTo(...P(s[k - 2] + (s[k] - s[k - 2]) * f, s[k - 1] + (s[k + 1] - s[k - 1]) * f));
-              resta -= L;
-            }
-            c.stroke();
-          });
-        }
-        x += LARG[ch] ?? 5.6;
-      });
+      // (cada letra leva ESCAPA_MS.letra, e a mão descansa 12% dele entre uma e outra)
+      const k = Math.max(0, (ms - 350) / ESCAPA_MS.letra);
+      const i = Math.floor(k);
+      tracaPalavra(c, palavra, ms < 350 ? 0 : i + Math.min(1, (k - i) / 0.88), { Z, topo: TOPO, tinta, grosso: 3.2 });
     };
     escreve(base.getContext('2d')!, 1e9);
     const quadro = () => {

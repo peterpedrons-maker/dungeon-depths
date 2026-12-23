@@ -24,7 +24,7 @@ Capítulo = quando a palavra começa a aparecer (provisório).
 |---|---|---|---|---|---|
 | conf | confirmado | confirmed | 1 | puzzle | símbolo próprio |
 | boato | boato | rumor | 1 | puzzle | símbolo próprio |
-| mem | memória (marca) | was true, no longer | 3 | puzzle | símbolo próprio |
+| mem | memória (marca) | was true, no longer | 5 | puzzle | símbolo próprio |
 | perg | pergunta | question | 1 | puzzle | símbolo próprio |
 
 ## Modificadores
@@ -64,8 +64,8 @@ Capítulo = quando a palavra começa a aparecer (provisório).
 | querer | querer | want | 7 | história | símbolo próprio |
 | ler | ler | read | 1 | puzzle | escrever + oposto |
 | saber | saber | know | 3 | história | ver + conf |
-| lembrar | lembrar | remember | 3 | história | ver + mem |
-| esquecer | esquecer | forget | 3 | história | lembrar + oposto |
+| lembrar | lembrar | remember | 5 | história | ver + mem |
+| esquecer | esquecer | forget | 5 | história | lembrar + oposto |
 | mentir | mentir | lie | 1 | história | dizer + boato |
 | escolher | escolher | choose | 4 | puzzle | pegar + trocar |
 | libertar | libertar | free | 7 | história | prender + oposto |
@@ -151,7 +151,7 @@ Capítulo = quando a palavra começa a aparecer (provisório).
 | verdade | verdade | truth | 1 | história | símbolo próprio |
 | mentira | mentira | falsehood | 3 | história | símbolo próprio |
 | duvida | dúvida | doubt | 3 | história | símbolo próprio |
-| memoria | memória | memory | 3 | história | símbolo próprio |
+| memoria | memória | memory | 5 | história | símbolo próprio |
 | acaso | acaso | chance | 3 | história | símbolo próprio |
 | ordem | ordem | order | 1 | puzzle | símbolo próprio |
 | escolha | escolha | choice | 4 | puzzle | símbolo próprio |
@@ -193,8 +193,8 @@ Capítulo = quando a palavra começa a aparecer (provisório).
 | vazio | vazio | empty | 2 | puzzle | símbolo próprio |
 | quente | quente | hot | 2 | puzzle | símbolo próprio |
 | frio | frio | cold | 2 | puzzle | quente + oposto |
-| forte | forte | strong | 4 | história | símbolo próprio |
-| fraco | fraco | weak | 4 | história | forte + oposto |
+| forte | forte | strong | 5 | história | símbolo próprio |
+| fraco | fraco | weak | 5 | história | forte + oposto |
 | escuro | escuro | dark | 1 | puzzle | luz + oposto |
 
 ## Ligações

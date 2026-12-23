@@ -325,6 +325,58 @@ A única sala seca do capítulo: ferro, corrente, brasa e pó. Nada diz se uma f
 
 > Os cinco arquivos novos (`c5_lamparina`, `c5_trilho`, `c5_laje`, `c5_polida`, `c5_baque`; 106 KB) são a 27ª leva, sem download novo. `AUDIO_VERSION` 32.
 
+## Bem Encerado, s9 (23/12; ligada; falta o ouvido do Pedro)
+
+Um lugar cuidado: seco, claro, de perto. **Todo dente soa igual e toda queda também:** nada diz se um número está certo, nem no fecho nem no nicho.
+
+| chave de `cap5` | o que é |
+|---|---|
+| `dente0` a `dente3` | o tambor vira um dente (A, B, C, D): pedra polida num encaixe de ferro, 0,15 s, sem agudo. Duas tomadas, sempre alternadas. Cada tambor tem a altura dele: A e D, que se alternam na volta, fazem um tique e um toque |
+| `cai0` a `cai3` | de CINCO em ZERO: o trinco solta e, 90 ms depois, o tambor cai no fundo, grave, e balança. Ouve-se pelo ritmo (dois tempos) e pela altura |
+| `alavancaRelogio`, `alavancaSobe` | a alavanca de sempre mais a trava que ela solta; e ela subindo sozinha quando a luz morre sem recusa |
+| `lajeNicho` | a laje desce lisa (1,6 s) e assenta. Sem corrente e sem água |
+| `c5forte`, `c5fraco` (em `lugar4`, raros) | a corrente que segura geme, esticada; a partida mexe uns elos leves no chão. Calam com o relógio andando |
+| `c5lustra` (em `lugar4`, raro) | do outro lado da pedra, alguma coisa macia passa no chão, reta, e vai embora. Nenhum vaivém de mão: não aponta ninguém |
+
+- **Com o relógio andando, quem conta é o dente.** A luz chega até sete vezes por segundo: a nota dela desce até 10 dB, só nesta sala. O dente desce até 4 dB depois de muitos; a queda nunca desce.
+- **Os tambores rolando** (a memória que se perde) usam os mesmos sons, mais baixos, e o que passa por ZERO cai.
+- **Junto do nicho, nada solto soa** (`textos.md` §12.4): quem pega a folha não ouve nada atrás de si.
+- **Se mudar, refazer:** a laje do nicho (1,6 s). O resto segue o jogo.
+- **Medido** (momentâneo, LUFS): dente −30, queda −23, alavanca −24, laje −21, FORTE −29, FRACO −33, a volta embalada −25. O lugar, −43.
+
+## Sofá, s10 (23/12; ligada; falta o ouvido do Pedro)
+
+O quarto mais quieto e mais seco do capítulo (medido: −45, contra −41 a −44 da s7). Nenhum tempo da cena mudou.
+
+| chave de `lugar4` | o que é |
+|---|---|
+| `c5murmura` | um símbolo lido (0,45 s). A leitura é uma gravação só, de 18 pedaços, tocada em ordem: cai um pouco a cada três. Boca fechada, perto de 150 Hz, onde cabem homem e mulher |
+| `c5murmuraEscreve` | a mesma voz, 4 dB mais baixa, junto do giz enquanto ele escreve |
+| `c5gizPonto` | o giz da s6, de perto: só bate; a cada três, um toque mais cheio |
+| `c5gizCurva` | **a palavra que a mão escreve sozinha:** o mesmo giz, sem bater nenhuma vez, corre de letra em letra (0,55 s cada). Escuro: 2 % acima de 3 kHz, para não arranhar |
+| `c5maoNoGiz` | a mão encosta no que está riscado e desce um palmo: pele e pó |
+| `c5manga`, `c5mangaLonga` | uma passada da manga; duas, quando ele apaga a frase dele na chegada (1,45 s) |
+| `c5pano`, `c5assento` | ele solta o peso do banco; e a túnica correndo na pedra, chamada a cada quadro, na velocidade dele |
+| `c5gizPousa` | o giz posto no banco: encosta, tomba, fica. Mais baixo quando ele o pega de volta |
+
+- **É a voz que o capítulo 7 cobra** («Era isto que a voz lia.»): não trocar `c5_murmurio.mp3` nem o ritmo de 0,45 s.
+- **De onde vem:** uma pessoa cantarolando de boca fechada, sem a melodia, na cadência de alguém que lia de verdade um texto comprido. Do leitor só entra o ritmo das sílabas e um fio de ar.
+- **O tema dele** toca no modo `mudo`, como na s6, e cala (`calado`) da leitura até ele voltar ao lugar, e na palavra inteira.
+- **Com ele ali, nada solto soa,** nem a Casa respira.
+- **Acrescentado à cena, só som:** o murmúrio ao escrever, o laço do assento, a manga longa da chegada, o giz pego de volta.
+- **Se mudar, refazer:** 0,45 s por símbolo (a voz), 0,55 s por letra (o giz corrido), 1,45 s (a manga longa).
+- **Medido** (momentâneo, LUFS): murmúrio −31, lendo; giz −33; giz corrido −34; manga −29; assento −30; mão no giz −37; giz pousado −35.
+
+**O que ficou fraco (s9 e s10)**
+- **Ninguém ouviu ainda.** O que está aqui foi medido.
+- **O murmúrio** é o mais arriscado: em seis frases, a altura e o ritmo estão certos, mas pode soar mais cantado do que lido. Se incomodar, o caminho é mais ar e menos voz.
+- **Uma pergunta comprida repete a gravação** depois de 18 símbolos (três ou quatro leituras).
+- **O segredo da s9 roda até alguém recolher o dado:** são uns sete toques por segundo sem parar. Os volumes descem, mas é o ponto a ouvir com calma.
+- **`c5lustra`** é quase toda grave: num celular some.
+- **A mão no giz** é quase nada, de propósito; no celular pode não se ouvir.
+
+> Os quatro arquivos novos (`c5_relogio`, `c5_correntes`, `c5_murmurio`, `c5_assento`; 128 KB) são a 28ª leva, com dois downloads novos, os dois CC0. `AUDIO_VERSION` 33.
+
 ## Para depois
 
 - **Os ecos que escorregam na calha:** calados, como os outros ecos. Se passarem por cima do jogador, cabe o mesmo laço, abafado.

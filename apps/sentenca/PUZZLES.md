@@ -2658,6 +2658,30 @@ De quem olha para a porta (o sul), as duas baixas estão no fundo, à esquerda (
 
 Errou, ou travou: **Tentar abrir** a porta (a Casa recusa e as pedras voltam). É a única solução em dez empurrões, e não há mais curta.
 
+### Cap. 5, s9 — Bem Encerado (o relógio; faixa 3; `tools/verify_c5_bemencerado.mjs`)
+
+Quatro tambores de seis dentes, de ZERO a CINCO. A luz que chega a um tambor o vira um dente e para ali; só quando ele cai de CINCO em ZERO a luz segue. Os anéis passam a luz toda vez. A porta quer os quatro tambores como na pedra
+MEMÓRIA (o desenho da máquina) no instante em que a luz chega ao fecho.
+
+Vista do patamar, a alavanca está à direita e o fecho longe, à esquerda. Os anéis: **a** (junto da alavanca) e **b** (o outro da mesma fileira). Os tambores, na fileira de trás: **A** (atrás de a), **B** (atrás de b), **C** (à esquerda de B); e **D**, à esquerda de b.
+1. Ponha o dado na parada da **alavanca**, com a face Deslizar.
+2. Empurre: **a**, **A**, **B**, **b**, **a**, **b**, **D**, **C**, **fecho** (nove empurrões).
+3. Puxe a alavanca e espere (uns 14 s).
+
+A luz vai e volta entre os dois anéis e dá um dente a A e a D em cada volta. A bate duas vezes e deixa B em CINCO; D bate duas vezes, e na segunda C cai em ZERO e solta a luz para o fecho. Ficam A TRÊS, B CINCO, C ZERO, D ZERO. É a única resposta.
+Qualquer outra chegada, a luz que se apaga ou «Tentar abrir»: a Casa recusa e tudo volta. Se a luz roda sem fim, recolha o dado.
+
+**A folha p42 (segredo, depois da nota):** a laje no pé do patamar, «TODOS IGUAL QUATRO ENTÃO ABRIR CONFIRMADO». Rastro: **alavanca, a, nicho, a, b, D, b, B, A, B, b, a**, e a alavanca. Quando a luz chega ao nicho com os quatro em QUATRO, a laje desce.
+
+### Cap. 5, s10 — Encosta, «Sofá» (respiro, sem puzzle; `tools/verify_c5_sofa.mjs`; `rooms/sofaCena.ts`)
+
+Não há o que resolver, e a saída está sempre aberta. O Escrivão escreve sentado; quando o jogador chega, ele apaga, corre para a ponta e deixa seis casas vazias. **Com o giz na mão**,
+o jogador escreve nelas e espera uns segundos: ele lê e responde na laje dele.
+
+- «VOCÊ QUEM ?» ou «VOCÊ ESCRIVÃO ?» → «VOCÊ LER». «VOCÊ LEMBRAR ?» → «EU ESQUECER».
+- «VOCÊ NOME ?» → nada (decisão do Pedro, 23/12). Letras do nosso alfabeto: ele olha e não lê.
+- Quem se afasta depois vê a mão dele escrever sozinha «cuidad». Quem sai da sala e volta acha o sofá vazio, com a palavra na parede.
+
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
 | # | Quando | Glifo | Resposta certa (as outras opções) |
@@ -2825,4 +2849,3 @@ traço do Contador: um braseiro aceso no meio, um vulto de cada lado; o da esque
 talhados sem marca nem moldura: `dizer` · `igual` · `fazer`. O jogador já lê DIZER e IGUAL; a palavra que sobra fica embaixo de quem usa a
 mão. O dado pergunta por ela no corredor depois de «A Lousa de Giz» (q27: fazer / dizer / acender / escrever). Não muda nenhuma solução: a
 porta da s6 continua pedindo DIZER, e o segredo do Fio (cap. 1) continua pedindo o soquete frio e a ignição única (o relevo só dá o lema).
-

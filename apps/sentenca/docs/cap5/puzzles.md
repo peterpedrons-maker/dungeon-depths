@@ -555,6 +555,175 @@ Coordenadas da sala: x para o leste, z negativo para o norte; a porta em (0,5; 0
 A caixa da planta: 15 × 14 m, 8 de alto, chão a -111. Entra-se pelo oeste, num patamar a +1, vindo da s7; sai-se pelo sul para a s9 (por ora, uma luz). **Feito:** o título dos autos (ESPERAR) e o lugar da cena.
 **Falta:** a cena (o Escrivão pela segunda vez, o Contador), a arte, a janela do norte (hoje um retângulo) e os sons próprios. Sem gema, sem folha e sem pergunta: LEMBRAR é do corredor 9→10.
 
+## 9. s9 · «Bem Encerado» · o relógio · faixa 3 · folha p42 · o achado de MEMÓRIA · `tools/verify_c5_bemencerado.mjs`
+
+> 23/12. A sala: `src/scene/rooms/c5bemencerado.ts` (o bloco SALA que vale), em forma simples. A regra dos tambores: `src/scene/relogioRegra.js`; a da luz: `src/scene/entaoRegra.js`. As duas são as do jogo.
+
+### 9.1 O que se vê
+Do patamar, vê-se a máquina de cima: um chão polido com faixas, uma alavanca (L), três anéis (a, b, c), quatro **tambores** de seis dentes (A, B, C, D), cada um com um número talhado na face da frente, e o fecho (S).
+Atrás dela, uma pedra alta com o título **MEMÓRIA** e o desenho da máquina, com um número em cada tambor. A verga da porta: **«TODOS IGUAL MEMÓRIA ENTÃO ABRIR CONFIRMADO»**.
+
+```
+        N               norte (o patamar, com o nicho no pé)
+        |
+    L - a ------- b - D
+        |         |   |
+        A ------- B - C
+                  |   |
+                  c - S        1 traço = 2 m = 0,8 s de luz; a-b e A-B têm 4 m
+```
+
+| tambor | A | B | C | D |
+|---|---|---|---|---|
+| mostra no começo | CINCO | TRÊS | QUATRO | TRÊS |
+| a estela pede | TRÊS | CINCO | ZERO | ZERO |
+
+### 9.2 As regras da sala (todas se veem acontecer)
+- **A luz corre por onde o dado correu**, no mesmo sentido, como sempre no Deslizar.
+- **O anel** passa a luz toda vez que ela chega.
+- **O tambor** vira um dente a cada luz que chega, e **a segura**. Só quando cai de CINCO em ZERO ele bate, e a luz segue.
+- **Uma luz que volta a um anel sai dele outra vez.** Um rastro que volta sobre si roda para sempre.
+- **Com a alavanca puxada, o dado está preso:** recolhe-se, mas não se empurra.
+- **O julgamento:** a luz chega ao fecho, ou se apaga, ou «Tentar abrir». Se os tambores não estão como a estela, a Casa recusa e tudo volta.
+- **O que a estela é:** ao entrar, e a cada recusa, os tambores mostram o que ela guarda, e rolam até o começo.
+
+### 9.3 A ideia, e as hipóteses que caem
+- **Cai «cada coisa acontece uma vez»:** sem volta, a luz nem chega ao fecho. O tambor A vira dez dentes; D, nove.
+- **Cai «o dado passa por onde a luz vai passar»:** para ligar os dois anéis e os dois lados da máquina num rastro só, o dado passa pelo tambor B e sai por um trecho que a luz nunca vai usar, porque B não chega a bater.
+- **O que se pensa:** quantos dentes cada tambor tem de virar (A, 4 ou 10; B, 2 ou 8; C, 2 ou 8; D, 3 ou 9), quem alimenta quem, e que volta conta para todos ao mesmo tempo.
+
+### 9.4 A solução: nove empurrões
+O rastro **L, a, A, B, b, a, b, D, C, S**, e a alavanca. (Também serve a mesma volta ligada noutra ordem.)
+
+| a luz | o que acontece |
+|---|---|
+| entre os anéis a e b | vai e volta, sem parar: a cada volta, um dente em A e um em D |
+| A | vira 10 vezes, bate 2; cada batida manda uma luz a B |
+| B | vira 2 vezes e para em CINCO; não bate |
+| D | vira 9 vezes, bate 2; cada batida manda uma luz a C |
+| C | vira 2 vezes: na segunda cai em ZERO, bate, e a luz vai ao fecho |
+| no fecho | A TRÊS, B CINCO, C ZERO, D ZERO: a porta abre |
+
+São 31 s de luz no passo normal, uns 14 s na sala: depois de 7 s o relógio se apressa.
+
+### 9.5 Os erros prováveis, e o que cada um mostra
+
+| o que ele faz | o que vê | o que aprende |
+|---|---|---|
+| liga o caminho curto ao fecho | a luz para no primeiro tambor e se apaga | o tambor segura a luz |
+| liga uma volta sem saída | os tambores rodam sem fim | a luz que volta não acaba; é preciso uma saída |
+| chega ao fecho cedo ou tarde | os números não são os da estela; a recusa | quando ela chega depende de quem a segura |
+| conta o CINCO como a batida | erra por um | a batida é a queda em ZERO |
+
+### 9.6 A sorte (medida)
+- **8.045** relógios diferentes se podem montar: em 3.792 a luz chega ao fecho, em 4.227 roda sem fim, em 26 se apaga. **Um só** serve, esperando o tempo que for, e sem empate.
+- Empurrar ao acaso e puxar: 1 em **15 mil**. Escolher ao acaso entre os que chegam ao fecho: 1 em **2.421**.
+- Testar só esses, um por um e sem repetir: **~22 h**, contra ~25 min de pensar.
+- A estela diz mais do que o necessário: sem o número de A ou o de C a resposta ainda seria uma só; sem o de D serviriam 4 relógios; sem o de B, 83.
+- **A régua:** I 3 · O 3 · M 1 · Inf 2 · F 3 = **12**, faixa 3. Os 25 min, os 3,5 s por empurrão e os 66 s por tentativa são estimados.
+
+### 9.7 O segredo: a folha p42
+No pé do patamar, um anel e uma laje polida: **«TODOS IGUAL QUATRO ENTÃO ABRIR CONFIRMADO»**. A laje desce se a luz chega ao nicho com os quatro tambores em QUATRO. São 32 em 14.997 relógios (1 em 469). O mais rápido:
+**L, a, N, a, b, D, b, B, A, B, b, a** (11 empurrões, 56 s de luz, bem menos com a pressa). Dentro está a folha, que só aparece depois da nota (`nota5`). Se a laje abriu, o fim dessa volta não é recusa. Também se faz com a porta já aberta.
+
+### 9.8 As palavras
+TODOS, IGUAL, QUATRO, ABRIR e PORTA já ensinadas; ENTÃO é a face 5. **MEMÓRIA se ensina aqui**, por dois relevos (o vulto no banco, «ALGUÉM» confirmado; o banco vazio com o vulto em pontos, «ALGUÉM» com a marca da memória) e
+pelos tambores, que mostram e perdem o que a estela guarda. Os relevos ficam na parede entre a escada e a porta: ninguém sai sem passar por eles.
+BOM (o título dos autos), FORTE e FRACO (as correntes) **não** são da máquina nem da resposta. O seis não se escreve em lugar nenhum: de CINCO se cai em ZERO. Não há número de dois algarismos.
+
+### 9.9 O que a arte não pode mudar
+1. Os lugares das paradas, das faixas (0,9 m) e dos corpos dos tambores; nada sobre as faixas.
+2. **Cada tambor mostra uma face só**, com o número grande, legível do patamar e da alavanca. O ZERO é um anel aberto: pequeno, se lê UM.
+3. A estela à vista do patamar, com o desenho **visto de quem olha para ela** (o leste à esquerda). O nicho não está no desenho.
+4. O tambor vira um dente de cada vez, e a queda em ZERO se distingue (hoje, por outro som). Nenhuma luz ou cor diz se um número está certo.
+5. Os dois relevos lado a lado, à altura dos olhos, entre a escada e a porta, sem número, seta nem relógio.
+6. As correntes longe da máquina. Nenhum eco e nenhum reflexo de vulto junto do nicho.
+
+### 9.10 O lugar e o orçamento (mundo: x = 46 + x, y = 145 + z)
+A caixa da planta: 16 × 17 m, 8 de alto, chão a -113. Entra-se pelo norte, a -111, vindo da s8; sai-se pelo leste, em z -8, para a s10.
+**Feito:** a folha p42, o achado de MEMÓRIA, as correntes FORTE e FRACO, dois ecos parados, a pergunta LEMBRAR (no corredor 9→10) e o título dos autos (BOM). Sem gema. **Falta:** a arte e os sons próprios.
+
+## 11. s11 · «Quem Vem Lá» (na tela, «Casa Cheia») · a gente que anda · faixa 4 · o achado de VIR · `tools/verify_c5_quemvemla.mjs`
+
+> 23/12. Forma simples, atrás de `?cap5=1`. A sala: `src/scene/rooms/c5quemvemla.ts` (o bloco SALA é o que vale). A regra: `src/scene/casacheiaRegra.js`, a mesma no jogo e no verificador.
+
+### 11.1 O que se vê
+- **Cinco ecos, cada um no seu lugar e com o seu gesto.** Cada lugar tem uma pedra: em cima, um disco com o nome (UM a CINCO); embaixo, duas palavras, **IR n** ou **VIR n**.
+- **O chão polido** passa ao lado dos lugares **2, 4 e 5**. O **1**, o **3** e o da **porta** ficam na pedra bruta: ali a luz não chega.
+- **Duas pedras têm CONFIRMADO** e não trocam: a da porta, «VIR DOIS», e a do 3, «IR PORTA». Diante da porta não há ninguém.
+- **A verga:** «TODOS VIR ENTÃO ABRIR CONFIRMADO».
+
+### 11.2 As regras da sala (todas se veem acontecer)
+- **Uma pedra se lê uma vez só**, quando a luz chega ao lugar **ou quando alguém chega a ele a pé**. Lida, acende uma chama pequena.
+- **IR n:** quem está neste lugar vai para o n. **VIR n:** quem está no n vem para cá. Quem está a caminho não está em lugar nenhum.
+- A gente anda em linha reta, por qualquer chão, a 1,25 m/s: **metade do passo da luz**.
+- **Com a face Trocar**, as palavras das pedras sem CONFIRMADO trocam entre si: verbo com verbo, número com número. São quatro pedras, com três VIR e um IR.
+- **O julgamento:** a alavanca desceu e nada mais se move (nem luz, nem gente). Os cinco diante da porta: ela sobe. Senão a Casa recusa, cada um volta ao seu lugar e as palavras voltam ao começo.
+- Com a alavanca embaixo, nem o dado nem as palavras se mexem.
+
+### 11.3 A ideia, e as hipóteses que caem
+- **Cai «a luz só vai aonde o dado passou».** A gente leva a leitura aonde ele não chega: é um eco que acende a pedra do 3, e outro a da porta.
+- **Cai «quem está aceso é quem anda».** Quem chama fica. Quem chamou alguém ainda precisa que alguém o chame.
+- **Cai «acender logo é melhor».** Uma pedra lida cedo leva só quem já chegou, e não se lê de novo.
+- **O que se pensa:** a porta só chama o 2, e só fala quando alguém chega a ela. Só o 3 manda gente à porta. Então há dois grupos: um espera inteiro no 2; o outro passa pelo 3, e vai tarde.
+
+### 11.4 A solução
+As pedras: **1 VIR 5 · 2 VIR 4 · 4 VIR 1 · 5 IR 3**. O rastro: **L P L M U N T S R A O Q** (L a alavanca; P, A e Q as paradas do 4, do 2 e do 5).
+
+| quando | o que acontece |
+|---|---|
+| 0,8 s | a luz chega ao 4, que chama o 1 |
+| 9 s | o 1 chega ao 4 |
+| 11,2 s | a luz chega ao 2, que chama os dois do 4: **os três esperam ali** |
+| 16 s | a luz chega ao 5, que vai para o 3 |
+| 20 s | ele chega: a pedra do 3 se lê, e os dois vão para a porta |
+| 24,6 s | eles chegam: a pedra da porta se lê e chama os três do 2 |
+| 39 s | os cinco estão ali: ela abre |
+
+**As palavras do começo** (1 VIR 3 · 2 IR 1 · 4 VIR 5 · 5 VIR 4) pedem quatro trocas.
+
+### 11.5 Como se aprende VIR
+Na frente da escada, um **biombo** com duas casas fundas. Em cada uma, uma palavra talhada e um vulto pequeno de poeira, que anda sem parar: na de cima (**VIR**) ele **chega** à palavra; na de baixo (**IR**, que ele já
+sabe) ele **sai** dela. As duas setas são a mesma, virada. Vê-se do patamar, e quem desce tem de dar a volta no biombo. É uma figura, não uma sexta pessoa: não tem lugar nem número.
+
+### 11.6 Os erros prováveis, e o que cada um mostra
+
+| o que ele faz | o que vê | o que aprende |
+|---|---|---|
+| só desenha, sem trocar palavra | ninguém chega à porta | as palavras têm de mudar |
+| manda todos IR | só há um IR | quem não anda tem de ser chamado |
+| palavras certas, caminho curto (sem a volta por M, U, N) | o 1 ainda anda quando o 2 chama: fica um para trás | a gente é mais lenta que a luz |
+| o 5 antes do 2 | os dois do 3 chegam cedo à porta, e ela chama um lugar que ainda não encheu | a porta fala uma vez |
+| a frase-espelho (1 VIR 4 · 2 VIR 5 · 4 IR 3 · 5 VIR 1), que no papel também junta os cinco | no máximo quatro na porta, por qualquer traço | os metros contam |
+
+### 11.7 A sorte (medida)
+- **96** maneiras de pôr as palavras × todos os conjuntos de trechos: **134.508** corridas, 1.080 finais diferentes. **Uma** maneira e **um** conjunto de trechos abrem.
+- Ao acaso (as palavras e 3 a 16 empurrões): 1 em **~2,6 milhões**.
+- Testar os 1.080 finais um por um, a ~104 s cada: **~15 h** em média, contra ~20 min de pensar.
+- **Quem já achou as palavras** e só erra o tempo tem 15 finais diferentes: ~13 min. É o ponto mais barato da sala.
+- As duas esperas têm folga: o 1 chega 2,2 s antes; os três do 2 estão juntos 6,6 s antes. Com cada lugar deslocado até 30 cm, a resposta é a mesma (24 de 24 sorteios).
+- **A régua:** I 3 · O 3 · M 3 · Inf 1 · F 3 = **13**, faixa 4. Os tempos de pensar e de cada tentativa são estimados.
+
+### 11.8 As palavras
+TODOS, ABRIR, PORTA, UM a CINCO e CONFIRMADO já foram ensinadas; IR é da s7; ENTÃO é a face 5. VIR é daqui. Não aparecem ZERO (de longe lê-se UM), ALGUÉM (o título da s12) nem nada da Casa, do dado ou do Juiz.
+
+### 11.9 O que a arte não pode mudar
+1. **As posições** dos lugares, das paradas e das faixas: o tempo é a distância.
+2. O chão do 1, do 3 e da porta **se vê bruto**, sem brilho nenhum até a faixa polida mais perto.
+3. **O nome separado das duas palavras** (o disco em cima): juntos, leem-se «DOIS VIR QUATRO».
+4. As palavras a 1 m do chão, com 1,7 m livre na frente; a chama que diz «já se leu», à vista de longe.
+5. A gente à vista do meio da sala, de pé ou sentada, parada ou andando; quem fica, fica à espera, sem cair nem sumir. **Os ecos são gente.**
+6. O biombo: só a figura e a palavra em cada casa, à altura de quem está no patamar.
+7. **Nada diz quem falta**, nem que pedra está errada.
+
+### 11.10 Ela, ao fundo
+No canto do nordeste, atrás de um muro baixo, a 4,7 m da peça mais perto: o eco dela, com o caderno e o dado na mão. **Nunca é peça:** nenhuma pedra a nomeia, nenhum rastro chega ali, e ela não vem quando a porta abre. Só
+existe depois da nota. O código deixa o marco pronto (`dela.saiu`: foi vista de perto e saiu da vista) para o pensamento nº 9, que é do narrador.
+
+### 11.11 O lugar e o orçamento (mundo: x = 89 + x, y = 130 + z)
+A caixa da planta: 18 × 22 m, 9 de alto, chão a -116. Entra-se pelo oeste, no sul, num patamar a +2, vindo da s10; sai-se pela mesma parede, no norte, no chão, para a s12. **Feitos:** os ecos como peça, o eco dela com o dado, o
+achado de VIR. **Falta:** o pensamento e o título dos autos (`narrador`), a arte (`cenografo`), os sons próprios (`sonoplasta`).
+
 ## 12. A pista da s12, vista da beira (s4) · para o `cenografo` · `tools/verify_c5_pista12.mjs`
 
 > 23/12. Só a pista (as calhas e os braseiros do abismo). A sala 12 em si se projeta depois. O desenho desenrolado das duas paredes: `docs/cap5/pista12.png`.

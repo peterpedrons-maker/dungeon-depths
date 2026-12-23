@@ -11,7 +11,7 @@ import * as THREE from 'three';
 import { drawGlyph } from '../book/font';
 import { glyphsOf } from '../story/lexicon';
 import type { Kit } from './kit';
-import { braseiro, fala, ground, hatch, muralCanvas, person, tabua, type CItem } from './muralgiz';
+import { braseiro, circle, fala, ground, hatch, muralCanvas, person, tabua, type CItem } from './muralgiz';
 import type { Batch, PesoMats } from './peso';
 import type { Box } from './types';
 
@@ -65,7 +65,7 @@ function crimeScene(cx: number, foot: number, h: number, spread: number): { item
 // uma figura miúda: tudo no traço fino (no traço comum, um vulto de 12 unidades vira borrão)
 const fino = (items: CItem[]): CItem[] => items.map((it) => ('p' in it ? { ...it, w: 1 as const } : it));
 
-export type AchadoKind = 'crime' | 'pena' | 'julgar' | 'e' | 'fazer';
+export type AchadoKind = 'crime' | 'pena' | 'julgar' | 'e' | 'fazer' | 'esta' | 'esteve';
 const AW = 160;
 const AH = 100;
 const cache = new Map<string, THREE.CanvasTexture>();
@@ -139,6 +139,22 @@ export function achadoTexture(kind: AchadoKind) {
       ...fala(15.6, 15, 1, 1.25),
       ...person(52, 37.6, 25, { lean: -6, la: [70, 86], ra: [14, 6] }),
     ];
+  } else if (kind === 'esta' || kind === 'esteve') {
+    // MEMÓRIA (cap. 5, s9; docs/cap5/textos.md §12.2): o mesmo banco duas vezes. Num, o vulto sentado, inteiro; no outro, o banco vazio, e o vulto só em
+    // pontos fundos, sem traço, no mesmo lugar. (A sala talha a frase embaixo de cada um: muda uma coisa no desenho e uma na frase)
+    const banco: CItem[] = [{ p: [[19, 27], [45, 27]], w: 3 }, { p: [[22, 27], [22, 37]], w: 3 }, { p: [[42, 27], [42, 37]], w: 3 }];
+    const vulto: number[][][] = [circle(30, 8.4, 2.6, 2.9, 9), [[30, 11.4], [30, 13.4]], [[25.8, 13.4], [34.2, 13.4], [30, 20], [25.8, 13.4]], [[30, 20], [26.8, 25.4], [33.2, 25.4], [30, 20]], [[34.2, 13.4], [36.4, 18.6], [39, 23.4]], [[25.8, 13.4], [25, 19], [29, 23.4]], [[32.6, 25.4], [39.4, 25.6], [39.8, 37], [42, 37]], [[30.4, 25.4], [36, 25.8], [36.2, 37], [38.2, 37]]];
+    const pontos = vulto.flatMap((l): CItem[] => {
+      const o: CItem[] = [];
+      let falta = 0;
+      for (let i = 0; i + 1 < l.length; i++) {
+        const d = Math.hypot(l[i + 1][0] - l[i][0], l[i + 1][1] - l[i][1]);
+        for (; falta <= d; falta += 2.3) o.push({ dot: [l[i][0] + ((l[i + 1][0] - l[i][0]) * falta) / d, l[i][1] + ((l[i + 1][1] - l[i][1]) * falta) / d, 0.45] });
+        falta -= d;
+      }
+      return o;
+    });
+    items = [...ground(8, 56, 37.2), ...banco, ...(kind === 'esta' ? vulto.map((p): CItem => ({ p, w: 2 })) : pontos)];
   } else {
     // JULGAR (s18): a balança cujo poste e travessão SÃO o glifo (a cruz com um ponto em cada ponta). Num prato, um vulto de pé; no outro,
     // uma tábua de sentença (riscos de escrita). Atrás, um Contável feito de pontos, com a mão no poste

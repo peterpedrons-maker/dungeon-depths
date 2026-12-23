@@ -13934,3 +13934,17 @@ onde se olha. `&de=beira|parapeito|fundo` escolhe onde se começa; `&aceso=1` ac
   triângulos: num aparelho fraco, cortar primeiro as correntes. O reflexo do chão da s8 desliga na qualidade baixa.
 - **O teste no jogo** (`tools/verify_c5_jogo.mjs`) agora espera a imagem firmar antes de começar: sem placa de vídeo, a sala leva até 20 s montando os materiais e os prazos estouravam.
 - **Falta:** o celular de verdade e o controle.
+
+## 290. Cap. 5, s9 «Bem Encerado» e s10 «Sofá» (23/12; com `?cap5=1`)
+
+- **s9, o puzzle** (`PUZZLES.md`; `scene/relogioRegra.js`, `tools/verify_c5_bemencerado.mjs`): o relógio da Casa. Quatro tambores no chão polido, e o dado corre pelos trilhos empurrando um
+  dente de cada vez. A alavanca põe tudo a rodar, e a porta julga os quatro números no fim da volta. O dente e a queda soam sempre iguais: o som não diz se está certo.
+- **s9, o segredo:** a laje no pé do patamar, com a folha p42 (só depois da nota). O achado de MEMÓRIA são dois relevos: alguém no banco, e o banco vazio.
+- **s10, a conversa a giz** (chave «Encosta»; `rooms/sofaCena.ts`, `scene/sofaRegra.js`, `tools/verify_c5_sofa.mjs`): o Escrivão escreve sentado e corre para o canto quando o jogador
+  chega. Há seis casas vazias ao lado dele. Ele lê o que o jogador escrever e responde na parede só a três perguntas; à «VOCÊ NOME ?», nada (decisão do Pedro, 23/12).
+  Quando o jogador se afasta, a mão dele escreve sozinha «cuidad», a mesma palavra do capítulo 4 sem a última letra. Marcos `sofa5*`; quem volta acha o sofá vazio e a palavra.
+- **A letra de forma** saiu de `ui/Escapa.tsx` para `ui/escapaTraco.ts`, para servir à tela e à parede. A do capítulo 4 foi comparada ponto a ponto com a de antes: idêntica.
+- **A arte** (`rooms/c5bemenceradoArte.ts`, `rooms/c5encostaArte.ts`; `docs/cap5/arte.md`): o relógio limpo demais; e o único lugar do capítulo em que o fogo aquece a pedra, com o sofá
+  gasto na forma de quem sentou. A pior vista da s9 (de volta para a entrada, com a s8 pela porta) ainda passa dos 200 desenhos.
+- **Os sons** (`docs/cap5/som.md`; `AUDIO_VERSION` 33): o murmúrio do Escrivão, sem melodia e sem palavras, é a voz que volta no capítulo 7.
+- **Falta:** o celular de verdade, o toque e o controle; o ouvido do Pedro para os sons.

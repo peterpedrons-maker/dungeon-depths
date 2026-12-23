@@ -271,3 +271,59 @@ As duas últimas da s8 incluem a sala 7, à vista pela porta. O tempo por quadro
 - Os triângulos da s7 triplicaram ou mais (as pedras lascadas, as correntes e o chão com relevo). Dá para cortar nas correntes.
 - s7, da entrada: as pedras ficam de lado e só se leem quando se entra.
 - s8: da entrada ele aparece pequeno, meio tapado pela pedra da porta. Do meio da sala, os tocos do canto o tapam da cintura para baixo até ele andar.
+
+---
+
+# A sala 9 («Bem Encerado») · 23/12
+**Para que servia:** é o relógio da Casa. Alguém parece cuidar dele: nada tem pó, o latão brilha, o fogo de cima está aceso. Não há pano, escova nem pegada: a legenda («Alguém cuida
+disto.») é um palpite errado. A arte fica em `rooms/c5bemenceradoArte.ts`; o puzzle e as colisões, em `rooms/c5bemencerado.ts`.
+
+- **Os tambores** (o ponto focal): a carcaça de ferro fecha tudo menos uma face, um mostrador claro com o número escuro. O claro é igual nos quatro, sempre, e se lê em qualquer luz; no escuro da
+  Casa apaga-se com o resto. O ZERO é um anel com 31 cm de vão. Os números cresceram 15% (de 0,52 para 0,60 m) e os pontos ficaram mais separados. Antes, por trás e de cima, viam-se as outras faces.
+- **A roda de seis dentes**, de latão, do lado de fora de cada um, gira com ele.
+- **O martelo:** quando um tambor cai de CINCO em ZERO, um martelinho de latão em cima dele bate uma vez (também quando os tambores rodam sozinhos, na chegada e depois da recusa). É a mesma coisa que o som já dizia, no mesmo instante, para quem joga sem som. **Para o `enigmista` conferir.**
+- **O chão:** lajes escuras de junta fina, enceradas. Devolve os tambores, a estela, as paredes e as chamas (conta no material; na qualidade baixa, só as chamas). As faixas são o mais claro dele.
+- **A parede** é polida até 2,35 m, numa linha reta demais para uma mão. Dali para cima é a rocha das outras salas.
+- **O parapeito do patamar** é vazado (era uma mureta cheia, que tapava a máquina de quem entrava). As caixas que seguram o jogador e o dado são as mesmas.
+- **A luz:** uma coroa de latão com três chamas em cima da máquina, e uma tocha a mais, ao lado da porta. Os relevos passaram para a pedra escura, para o traço se ler.
+- **As duas correntes** seguram (ou seguravam) a mesma pedra bruta da s2.
+- **A frase da laje do nicho**, com seis símbolos, passava da quina do patamar mesmo com 0,25: ficou com 0,24 e 20 cm mais para o leste.
+
+# A sala 10 («Sofá», chave «Encosta») · 23/12
+**Para que servia:** para sentar. É o único lugar do capítulo em que o fogo aquece a pedra. A arte fica em `rooms/c5encostaArte.ts`.
+
+- **O quente:** em volta do sofá a pedra é terracota; a uns 7 m volta ao violeta (conta no material). Nas outras salas do capítulo o fogo não faz isso: aqui faz de propósito.
+- **O fogo de chão**, na frente da ponta do sul, no lugar da tocha que ficava em cima dele. Ilumina o sofá inteiro, de lado; a fila não tem luz própria nem fica mais clara que o resto. Fica fora do caminho da
+  entrada à saída. Está aceso desde sempre: não é peça de puzzle.
+- **O sofá:** uma folha só de pedra, com dez lugares gastos, nenhum igual ao outro (um é de criança). No chão, a faixa dos pés de quem se sentou.
+- **A laje dele** é escura, sem moldura, de beira gasta, com a mancha do giz que a manga já apagou. É ela que faz a letra ler.
+- **O teto** desce em curva de 3,3 m; a sala continua do mesmo tamanho.
+- **Quem passou:** duas cuias no chão, perto do fogo, e uma manta no braço do norte. Mais nada.
+- **As casas de pontos** são as mesmas da s7, sem mudança.
+- **Em `sofaCena.ts`, só a aparência do giz dele:** o traço dos símbolos é mais grosso e quase sem falha (`longe: 3.4`), a palavra gasta vai de 5 para 7 de grossura, e os dois são mais brancos e menos laranja
+  (`branco`). Tamanho, lugar, tempos e lógica: os mesmos.
+- **Corrigido de passagem:** do lado do sul do patamar, o corpo do jogador entrava na pedra ao descer pelo degrau. Os lados do patamar e dos degraus agora seguram.
+
+## O que se mediu nas duas (emulado, PC, 960 × 540; desenhos / triângulos)
+
+| vista | antes | depois |
+|---|---|---|
+| s9, quem chega | 192 / 17 mil | 118 / 27 mil |
+| s9, do patamar | 152 / 14 mil | 76 / 23 mil |
+| s9, da alavanca | 217 / 14 mil | 180 / 33 mil |
+| s9, os relevos | 157 / 14 mil | 157 / 22 mil |
+| s9, de volta para a entrada (a pior; inclui a s8 pela porta) | 322 / 32 mil | 286 / 54 mil |
+| s10, quem chega | 85 / 9 mil | 91 / 17 mil |
+| s10, o sofá | 55 / 8 mil | 53 / 13 mil |
+| s10, de perto | 39 / 6 mil | 35 / 10 mil |
+| s10, de volta para a entrada (a pior) | 226 / 17 mil | 149 / 37 mil |
+
+As da s10 são de antes de a s11 existir. Com ela atrás da porta aberta, quem chega vê 176 / 26 mil. O tempo por quadro não foi medido.
+
+## O que falta
+- O som do fogo de chão da s10 (o martelo da s9 bate junto com o som da queda, que o `sonoplasta` já fez).
+- s9: a vista de volta para a entrada passa dos 200 desenhos (já passava).
+- s9: de perto e de frente, a corrente que segura a pedra passa na frente de FORTE; do patamar e de lado, lê-se.
+- s10: da entrada, no celular, o sofá é pequeno: lê-se o lugar quente e o fogo, não o gesto dele.
+- s10: enquanto ele desliza, a chave do cinto às vezes fica esticada de lado. É do pano dele (`scribeRig.ts`), não da sala.
+- Nenhum aparelho de verdade foi medido.

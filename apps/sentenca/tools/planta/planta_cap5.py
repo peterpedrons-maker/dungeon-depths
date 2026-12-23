@@ -334,6 +334,10 @@ JOGO5 = {  # a sala: (o nome no jogo, o giro, a origem no plano, a caixa local x
     # (com licença; entra-se pelo OESTE, num patamar a +1 (-110), vindo da s7; sai-se pela parede do sul, no chão (-111), para a s9. A janela alta da
     # parede norte dá para o abismo, com o título ESPERAR)
     '8': ('Com Licença', 'N', (45.5, 124.0), (-7.5, 7.5, -14.0, 0.0), ('F', 0.5), ('L', -2.0)),
+    # (bem encerado; entra-se pelo NORTE, num patamar a +2 (-111), vindo da s8; sai-se pela porta leste, no chão (-113), para a s10)
+    '9': ('Bem Encerado', 'N', (46.0, 145.0), (-8.0, 8.0, -17.0, 0.0), ('R', -8.0), ('B', 0.0)),
+    # (encosta; entra-se pelo OESTE, num patamar a +1 (-113), vindo da s9; sai-se pela parede do leste, no chão (-114), para a s11)
+    '10': ('Encosta', 'N', (67.0, 144.0), (-9.0, 9.0, -18.0, 0.0), ('R', -16.0), ('L', -7.0)),
     # (o abismo, a s13: já existe porque a beira o VÊ; ainda não se entra nele. As coordenadas dele são as de src/scene/abismo.ts)
     '13': ('O Abismo', 'N', (52.0, 106.0), (-12.0, 12.0, -26.0, 0.0), ('R', -12.0), ('F', 8.0)),
 }
