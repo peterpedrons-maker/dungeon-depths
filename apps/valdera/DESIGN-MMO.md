@@ -874,6 +874,9 @@ Mosteiro do Silêncio (+3/+4) e assim por diante. O jogador sabe onde farmar cad
 
 ## 15. Life skills e produção
 
+> ⚠️ **Substituída** por [`../valdera-classico/OFICIOS.md`](../valdera-classico/OFICIOS.md): equipamento não se fabrica, só cai; a coleta vira
+> material de reforço e runas. O texto abaixo fica só como histórico.
+
 Estilo oldschool: **a produção passa por NPCs e materiais**, não por um sistema de crafting livre.
 
 | Life skill | Como funciona | Produz |
