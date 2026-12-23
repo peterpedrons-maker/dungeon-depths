@@ -4,7 +4,7 @@ import { type Cam, DADO, Risco } from './cidadeviva';
 import { ALTO, BEIRA, cacoBarro, MEIO, noQuadril, passaros, POVO, sol, sopro } from './diaviva';
 import { ceu, nuvens } from './estrelaviva';
 import { massa } from './pecasvivas';
-import { comFaixaNoPulso, FILHA, poeira, SEM_FAIXA, vira, VIZINHO } from './noitefeita';
+import { comFaixaNoPulso, corda, FILHA, poeira, SEM_FAIXA, vira, VIZINHO } from './noitefeita';
 import { cl, de, EM_PE, figura, mistura, mix, roda, suave, type Pose, type Roupa, type VCena, type VItem } from './vivo';
 
 const TAU = Math.PI * 2;
@@ -175,7 +175,7 @@ export const aTrava = (t: number): VCena => {
   const ult = cordaP[N - 1];
   const c2: number[][] = [[ix, iy], ...cordaP, [ult[0] - 7, ult[1] + 5], [ult[0] - 20, ult[1] + 18]];
   if (cai9 > 0) for (let k = 1; k < c2.length; k++) c2[k][1] += cai9 * (0.8 + (k % 2) * 0.8);
-  const corda = (p: number[][], e: number): VItem[] => [{ p, c: true, e: e * 2.2, apaga: true }, { p, c: true, e }];
+  const fio = (p: number[][], a: number, b: number, solta = false): VItem[] => { const r: number[][] = []; for (let k = 1; k < p.length; k++) for (let n = k > 1 ? 1 : 0; n <= 5; n++) { const u = n / 5; r.push([mix(p[k - 1][0], p[k][0], u), mix(p[k - 1][1], p[k][1], u), mix(a, b, (k - 1 + u) / (p.length - 1))]); } return corda(r, solta, 0.1); };
   // o marco
   const mk: VItem[] = [];
   { const q = pc(PO); const w = 0.55 * q[2]; const h = 3 * q[2]; const f = [[q[0] - w, q[1]], [q[0] - w * 0.8, q[1] - h], [q[0] + w * 0.8, q[1] - h], [q[0] + w, q[1]]]; mk.push({ f, k: 0 }, { f, k: 0.75, t: 1 }, { p: [...f, f[0]], e: 0.45 }); }
@@ -202,11 +202,11 @@ export const aTrava = (t: number): VCena => {
   // (a escada, tirada, deitada na laje da beira; quem não puxa, olha)
   const lado: VItem[] = [];
   { const a = noAnel(59, ALTO, 11); const b = noAnel(55, ALTO, 38); const w = 0.085; const P = (u: number, v: number): V3 => [mix(a[0], b[0], u) + v * (b[2] - a[2]) * w, ALTO + 0.2, mix(a[2], b[2], u) - v * (b[0] - a[0]) * w]; for (const v of [-0.5, 0.5]) lado.push(...R.r([P(0, v), P(1, v)], { e: 1.2, apaga: true }), ...R.r([P(0, v), P(1, v)], { e: 0.6 })); for (let k = 0; k < 13; k++) lado.push(...R.r([P((k + 0.5) / 13, -0.5), P((k + 0.5) / 13, 0.5)], { e: 0.35 })); }
-  { const p = [101, 56.5]; const h = 25; const su = de(t, CAI9 + 0.5, CAI9 + 0.75); lado.push(...comFaixaNoPulso(p[0], p[1], h, { ...EM_PE, be: [mix(-10, -60, su), mix(20, -150, su)], bd: [14, 8], inc: -5 * su, cab: -5 }, { ...FILHA, rosto: 2, vento: sopro(t, 80) * 1.3 + 0.8 * su }, t)); }
+  { const p = [101, 56.8]; const h = 22; const su = de(t, CAI9 + 0.5, CAI9 + 0.75); lado.push(...comFaixaNoPulso(p[0], p[1], h, { ...EM_PE, be: [mix(-10, -60, su), mix(20, -150, su)], bd: [14, 8], inc: -5 * su, cab: -5 }, { ...FILHA, cabeca: 1.32, rosto: 2, vento: sopro(t, 80) * 0.6 + 0.5 * su }, t)); }
   const treme = bate > 0 && bate < 0.5 ? 0.9 * Math.exp(-bate * 7) * Math.sin(bate * 60) : t > SAI9 && t < QUINA9 ? 0.1 * Math.sin(t * 47) : 0;
   const g = [
     { i: [...sol(15, 12, 5.2, t), ...nuvens(t * 1.6 + 8), ...passaros(t, t > CAI9 + 0.5 ? 20 + 26 * (t - CAI9 - 0.5) : 84, 8, 7, 1.3, 3)], ferve: 3, t: 0 }, { i: emVolta(R), ferve: 0 }, { i: covaPerto(R, 1), ferve: 0 }, { i: sm, ferve: 0 },
-    { i: bate > 0.42 ? [] : casa, ferve: s1 > 0 ? 2 : 0 }, { i: [...corda(c1, 0.42), ...bl], ferve: 3 }, { i: po }, { i: en, ferve: 2 }, { i: [...lado, ...mk], ferve: 0 }, { i: c2.slice(1).flatMap((q, k) => corda([c2[k], q], 0.26 + 0.03 * k)), ferve: 3 }, { i: gente, ferve: 2 }, { i: o },
+    { i: bate > 0.42 ? [] : casa, ferve: s1 > 0 ? 2 : 0 }, { i: [...fio(c1, 0.32, 0.34), ...bl], ferve: 3 }, { i: po }, { i: en, ferve: 2 }, { i: [...lado, ...mk], ferve: 0 }, { i: fio(c2, 0.3, 0.75), ferve: 3 }, { i: gente, ferve: 2 }, { i: o },
   ];
   if (treme) for (const x of g) (x as { dy?: number }).dy = treme;
   return { g, dia: 0.5 };
@@ -292,7 +292,10 @@ export const oQuadroGira = (T: number): VCena => {
   const DESLIZA: Pose = { le: [86, 98], ld: [104, 66], be: [-96, -132], bd: [118, 150], inc: -38, cab: 20 };
   const ENCOLHE: Pose = { le: [126, -12], ld: [112, 4], be: [-146, -248], bd: [146, 244], inc: 16, cab: 14 };
   const BEIRADA: Pose = { le: [-86, -92], ld: [-70, -104], be: [24, 40], bd: [100, 74], inc: 52, cab: -34 };
-  const KP: [number, Pose, number][] = [[0, SENTA, 0], [0.6, SENTA, 0], [0.95, AGARRA, 14], [1.12, DESLIZA, 38], [1.45, DESLIZA, 40], [1.6, ENCOLHE, 6], [1.85, ENCOLHE, 0], [2.02, DESLIZA, -34], [2.2, ENCOLHE, 0], [2.42, AGARRA, 0], [2.58, DESLIZA, 34], [2.82, DESLIZA, 38], [2.96, ENCOLHE, 4], [3.1, DESLIZA, -20], [3.3, BEIRADA, 0], [3.68, BEIRADA, 0], [3.86, ENCOLHE, -8], [4.05, DESLIZA, 26], [4.2, ENCOLHE, 0], [4.36, AGARRA, 0], [4.6, DESLIZA, 40], [4.8, ENCOLHE, 0], [5.4, ENCOLHE, 0], [5.9, SENTA, 0], [9, SENTA, 0]];
+  // (cada baque de um jeito: de costas contra a parede, com as pernas no ar; na beira da boca; de quatro, a cabeça baixa)
+  const DEITA: Pose = { le: [128, 96], ld: [104, 62], be: [-104, -84], bd: [74, 116], inc: -62, cab: 26 };
+  const QUATRO: Pose = { le: [-6, -96], ld: [16, -84], be: [14, -4], bd: [30, 10], inc: 68, cab: 26 };
+  const KP: [number, Pose, number][] = [[0, SENTA, 0], [0.6, SENTA, 0], [0.95, AGARRA, 14], [1.12, DESLIZA, 38], [1.45, DESLIZA, 40], [1.6, ENCOLHE, 6], [1.85, ENCOLHE, 0], [2.02, DESLIZA, -34], [2.17, DEITA, 0], [2.36, DEITA, 0], [2.46, AGARRA, 0], [2.58, DESLIZA, 34], [2.82, DESLIZA, 38], [2.96, ENCOLHE, 4], [3.1, DESLIZA, -20], [3.3, BEIRADA, 0], [3.68, BEIRADA, 0], [3.86, ENCOLHE, -8], [4.05, DESLIZA, 26], [4.2, ENCOLHE, 0], [4.36, AGARRA, 0], [4.6, DESLIZA, 40], [4.92, DESLIZA, 20], [5.07, QUATRO, 0], [5.7, QUATRO, 0], [6.2, SENTA, 0], [9, SENTA, 0]];
   let po = SENTA;
   let ga = 0;
   for (let k = 1; k < KP.length; k++) if (t < KP[k][0]) { const u = suave((t - KP[k - 1][0]) / (KP[k][0] - KP[k - 1][0])); po = mistura(KP[k - 1][1], KP[k][1], u); ga = mix(KP[k - 1][2], KP[k][2], u); break; }

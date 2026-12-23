@@ -118,7 +118,7 @@ export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {},
   const c2 = 0.225 * h * k;
   const l1 = 0.168 * h * (kid ? 0.92 : 1);
   const l2 = 0.15 * h * (kid ? 0.92 : 1);
-  const HR = (kid ? 0.092 : 0.073) * h; // (a meia altura da cabeça)
+  const HR = (kid ? 0.092 : 0.073) * h * (o.cabeca ?? 1); // (a meia altura da cabeça)
   const E = h > 30 ? 0.0105 * h : h > 14 ? 0.36 : 0.26; // (o contorno)
   const perto = h > 13; // (com detalhe)
   // a VIDA de quem está parado: respira, muda o peso de perna, mexe a cabeça, balança os braços, pisca (cada um no seu ritmo)
@@ -213,18 +213,22 @@ export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {},
     const j = so(o0, di(q[0], l1));
     return [o0, j, so(j, di(q[1], l2))].map(w);
   };
-  const pE = bracoP(oE, be);
-  const pD = bracoP(oD, bd);
+  const livre = (o0: number[], c: number[], m: number[]): [P2[], [number, number]] => { const a = w(o0); return [[a, [c[0], c[1]], [m[0], m[1]]], [Math.atan2(c[0] - a[0], c[1] - a[1]) / G, Math.atan2(m[0] - c[0], m[1] - c[1]) / G]]; };
+  let pE = bracoP(oE, be);
+  let pD = bracoP(oD, bd);
+  if (o.cotE && o.pegaE) [pE, be] = livre(oE, o.cotE, o.pegaE);
+  if (o.cotD && o.pegaD) [pD, bd] = livre(oD, o.cotD, o.pegaD);
   const manga = 0.6;
   const braco = (q: number[][], ang: number, lado: number, longe: boolean) => {
     const ap = lado > 0 ? o.dedoE : o.dedoD; // (aponta)
     const [a, j, b] = q;
+    const sua = lado > 0 ? o.maoE : o.maoD;
     const m = (u: number, c: number[], d: number[]) => [mix(c[0], d[0], u), mix(c[1], d[1], u)];
     const u: P2 = [Math.sin(ang * G), Math.cos(ang * G)]; // (para onde a mão aponta)
     const n: P2 = [u[1] * lado, -u[0] * lado]; // (o lado do polegar)
     const at = (c: number, d: number): number[] => [b[0] + (u[0] * c + n[0] * d) * h, b[1] + (u[1] * c + n[1] * d) * h];
-    const mao: Forma[] = lado > 0 && o.semMaoE ? [] : [ap ? tubo([[...b, 0.0135 * h], [...at(0.018, 0), 0.02 * h], [...at(0.034, -0.003), 0.0205 * h]]) : tubo([[...b, 0.0175 * h], [...at(0.022, 0), 0.0225 * h], [...at(0.042, -0.002), 0.02 * h]])];
-    if (lado > 0 && o.semMaoE) { /* (só o braço) */ } else if (ap) {
+    const mao: Forma[] = sua ? [...sua] : lado > 0 && o.semMaoE ? [] : [ap ? tubo([[...b, 0.0135 * h], [...at(0.018, 0), 0.02 * h], [...at(0.034, -0.003), 0.0205 * h]]) : tubo([[...b, 0.0175 * h], [...at(0.022, 0), 0.0225 * h], [...at(0.042, -0.002), 0.02 * h]])];
+    if (sua || (lado > 0 && o.semMaoE)) { /* (só o braço) */ } else if (ap) {
       // (só o indicador esticado; os outros dobrados na palma, o polegar por cima deles)
       if (h > 24) for (const i of [-0.0165, -0.007, 0.0025]) mao.push(tubo([[...at(0.036, i), 0.0088 * h], [...at(0.048, i + 0.001), 0.0076 * h]]));
       if (h > 24) mao.push(tubo([[...at(0.01, 0.015), 0.0078 * h], [...at(0.032, 0.0215), 0.0068 * h], [...at(0.047, 0.012), 0.006 * h]]));
@@ -240,13 +244,13 @@ export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {},
       mao.push(tubo([[...at(0.012, 0.016), 0.0075 * h], [...at(0.032, 0.03), 0.0062 * h], [...at(0.047, 0.031), 0.0048 * h]]));
     } else mao.push(tubo([[...at(0.04, 0), 0.019 * h], [...at(0.066, 0.002), 0.012 * h]]));
     const dd: VItem[] = [];
-    if (h > 24 && !ap && !o.aberta && !(lado > 0 && o.semMaoE)) for (const c of [-1, 0, 1]) dd.push({ p: [at(0.047, c * 0.0095), at(0.064, c * 0.0092)], apaga: true, fino: true });
+    if (h > 24 && !sua && !ap && !o.aberta && !(lado > 0 && o.semMaoE)) for (const c of [-1, 0, 1]) dd.push({ p: [at(0.047, c * 0.0095), at(0.064, c * 0.0092)], apaga: true, fino: true });
     if (h > 24 && ap) for (const c of [-0.0118, -0.0022]) dd.push({ p: [at(0.036, c), at(0.055, c)], apaga: true, fino: h < 60, e: 0.004 * h });
     const bra = ap ? [0.0285, 0.0265, 0.0215, 0.0205, 0.0125] : [0.027, 0.0265, 0.0225, 0.0245, 0.0155]; // (o que aponta afina do ombro ao pulso)
     pele([tubo([[...m(0.42, a, j), bra[0] * h], [...m(0.6, a, j), bra[1] * h], [...j, bra[2] * h], [...m(0.28, j, b), bra[3] * h], [...b, bra[4] * h]]), ...mao], longe, dd, [[a[0], a[1], 0.07 * h]]);
     // a manga, larga, que balança
     const f = m(manga, a, j);
-    const dn = [j[1] - a[1], -(j[0] - a[0])].map((c) => c / l1);
+    const dn = [j[1] - a[1], -(j[0] - a[0])].map((c) => c / ((lado > 0 ? o.cotE : o.cotD) ? Math.hypot(j[0] - a[0], j[1] - a[1]) || 1 : l1));
     const lg = 0.039 * h;
     const mg = [[a[0] + dn[0] * 0.031 * h, a[1] + dn[1] * 0.031 * h], [a[0] - (j[0] - a[0]) * 0.05, a[1] - (j[1] - a[1]) * 0.05], [a[0] - dn[0] * 0.031 * h, a[1] - dn[1] * 0.031 * h], [f[0] - dn[0] * lg + v * 0.01 * h, f[1] - dn[1] * lg], [f[0] + v * 0.014 * h, f[1] + 0.012 * h], [f[0] + dn[0] * lg + v * 0.01 * h, f[1] + dn[1] * lg]];
     // (o pano do ombro É o da túnica: mesma cor, e nenhum fio perto do ombro)

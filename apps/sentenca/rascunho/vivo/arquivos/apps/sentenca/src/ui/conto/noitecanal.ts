@@ -121,6 +121,18 @@ const pilares = (R: Risco, o: { toco?: boolean } = {}): void => {
 // a comporta fechada, ou erguida `s` metros
 const comporta = (R: Risco, s: number): void => R.bota(R.dist(0, 0.5, CZ) - 0.1, tabua(reta(R, -CW + 0.3, CW - 0.3, -FU + s, -0.02 + s, CZ - 0.1), 0.6, { n: 4 }), true);
 
+// a água branca, onde ela bate: a gota que salta em arco (um risco e a ponta), e a crista desfeita na superfície
+const respingo = (x: number, y: number, k: number, t: number, n: number, f: number): VItem[] => {
+  if (f < 0.1) return [];
+  const u = (t * (1.7 + 0.8 * hash(n, 11)) + hash(n, 12)) % 1;
+  const vx = (hash(n, 13) - 0.5) * 1.1;
+  const at = (v: number): number[] => [x + vx * v * k, y - (0.3 + 0.35 * hash(n, 14)) * 4 * v * (1 - v) * k * f];
+  const o: VItem[] = [{ p: [at(Math.max(0, u - 0.2)), at(Math.max(0.02, u - 0.08)), at(u)], c: true, e: n % 3 ? 0.3 : 0.45, t: 3 }];
+  if (n % 2) o.push({ dot: [...(at(Math.min(1, u + 0.1)) as [number, number]), 0.26], t: 3 });
+  const w = (0.16 + 0.2 * hash(n, 15)) * k;
+  o.push({ p: [-1, -0.5, 0, 0.5, 1].map((a, i) => [x + a * w, y + 0.05 * k * Math.sin(t * 11 + i * 2.1 + n * 1.7)]), c: true, e: 0.45, t: 3 });
+  return o;
+};
 // ══ A VIDA NA BEIRA ══
 const pato = (x: number, y: number, k: number, t: number, d: number, seco: boolean): VItem[] => {
   const s = 0.2 * k;
@@ -215,7 +227,7 @@ export const aAgua = (t: number): VCena => {
       naComporta(R, t, s, ab);
       comporta(R, s);
       naBeirada(R, t, 1);
-      if (ab > 0) R.bota(R.dist(0, 0, CZ) - 0.6, Array.from({ length: 26 }, (_, k): VItem[] => { const q = R.L.ponto([(hash(k, 1) * 2 - 1) * 1.3, NIVEL + 0.02 + 0.2 * Math.abs(Math.sin(t * 9 + k * 2)) * ab, CZ - 0.2 - 0.5 * hash(k, 3)]); return q ? [{ f: roda(q.x, q.y, (0.07 + 0.08 * hash(k, 4)) * q.k, 8), k: 0.8 * ab, t: 2 }] : []; }).flat(), true);
+      if (ab > 0) R.bota(R.dist(0, 0, CZ) - 0.6, Array.from({ length: 26 }, (_, k): VItem[] => { const q = R.L.ponto([(hash(k, 1) * 2 - 1) * 1.3, NIVEL + 0.02, CZ - 0.2 - 0.5 * hash(k, 3)]); return q ? respingo(q.x, q.y, q.k, t, k, ab) : []; }).flat(), true);
     },
   });
   return { g, dia: 1 };
@@ -229,10 +241,10 @@ export const seco = (t: number): VCena => {
 // alguém de pé, sem a sombra comprida (na beira ela cairia dentro da vala)
 const pessoa = (R: Risco, x: number, y: number, z: number, h: number, p: Pose, r: Roupa, v: number): void => { const q = R.L.ponto([x, y, z]); if (!q || q.z < 2 || q.x < -14 || q.x > 134) return; const a = h * q.k; R.bota(R.dist(x, 0.8, z), [{ f: roda(q.x + 0.1 * a, q.y, 0.2 * a, 12, 0.03 * a), k: 0 }, ...figura(q.x, q.y, a, p, { ...r, vento: v })], true); };
 // ══ A FILA ══ quem para na beira da esquerda: [onde, quando chega, a roupa, a altura]
-const FILA: [number, number, Roupa, number][] = [[23.1, 0.2, POVO[1], 1.72], [22.3, 0.58, POVO[2], 1.62], [21.5, 0.4, VIZINHO, 1.78], [20.7, 1.0, POVO[0], 1.6], [19.95, 1.26, POVO[3], 1.74], [19.2, 0.8, { crianca: true, saia: 0.1, listras: 1, cabelo: 'pano' }, 1.15], [18.5, 1.46, { ...POVO[2], listras: 3 }, 1.64], [17.8, 1.98, POVO[1], 1.7]];
+const FILA: [number, number, Roupa, number][] = [[23.1, 0.3, POVO[1], 1.72], [22.3, 0.66, POVO[2], 1.62], [21.5, 1.0, POVO[3], 1.74], [20.7, 1.3, POVO[0], 1.6], [19.85, 1.46, { crianca: true, saia: 0.1, listras: 1, cabelo: 'pano' }, 1.15], [18.75, 0.15, VIZINHO, 1.84]];
 const aFila = (R: Risco, t: number, cab: number): void => FILA.forEach(([z, t0, r, h], n) => {
   const u = cl((t - t0 + 0.9) / 1.0);
-  const x = mix(-6.4, -2.02 - 0.22 * (n % 3), 1 - (1 - u) ** 1.7);
+  const x = mix(-6.4, r === VIZINHO ? -1.95 : -2.1 - 0.3 * (n % 3), 1 - (1 - u) ** 1.7);
   pessoa(R, x, 0, z, h, u < 1 ? andando(t * 8 + n, 1, 0.2) : { ...EM_PE, be: [-10, -4], bd: [n % 3 ? 10 : 30, n % 3 ? 4 : -20], inc: 3, cab }, { ...r, rosto: 1 }, sopro(t, n * 9) * 0.6);
 });
 // ══ 3 · DENTRO DO CANAL ══ a comporta arrebentada, e ele lá embaixo, com metade da tábua nas mãos. No alto da beira, a cidade chega e para
@@ -280,7 +292,7 @@ export const elaPartiu = (t: number): VCena => {
       pessoa(R, 2.35, 0, 21.9, 1.16, { ...EM_PE, be: [-12, 30], bd: [14, -30], cab: -13, inc: -3 }, { ...FILHA, rosto: -1 }, sopro(t, 70));
       const leva = suave((t - 1.35) / 0.65); // (até o toco: encosta aos 2,0)
       const larga = suave((t - 2.25) / 0.5);
-      const X = mix(-0.5, -1.32, leva);
+      const X = mix(-0.5, -1.32, suave(leva / 0.6));
       const q = R.L.ponto([X, -FU, 22.6]);
       const e = R.L.ponto([0.02, -FU + 0.93, CZ - 0.5]);
       if (!q || !e) return;
@@ -288,17 +300,20 @@ export const elaPartiu = (t: number): VCena => {
       const er = suave(t / 0.55) * (1 - leva);
       const w = 1.45 * q.k;
       const hh = mix(0.62 * q.k, 0.62 * q.k, leva);
-      const bx = mix(q.x + 0.3, e.x, leva);
-      const by = mix(mix(q.y - 0.42 * h, q.y - 1.2 * h, er), e.y, leva) + (t < 1.35 ? 0.4 * Math.sin(t * 5) : 0);
+      // (primeiro para o lado, por cima dele; só depois desce: nunca passa na frente da cabeça)
+      const lado = suave(leva / 0.6);
+      const desce = suave((leva - 0.45) / 0.55);
+      const bx = mix(q.x + 0.3, e.x, lado);
+      const by = mix(mix(q.y - 1.16 * h, q.y - 1.27 * h, er), e.y, desce) + (t < 1.35 ? 0.4 * Math.sin(t * 5) : 0);
       // (encostada, fica em pé, no lugar dela, com a parte partida contra a parte partida)
-      const at = naMao(bx, by, w, mix(hh, 1.05 * q.k, leva), mix(-4 + 3 * Math.sin(t * 3), 0, leva));
+      const at = naMao(bx, by, w, mix(hh, 1.05 * q.k, desce), mix(-4 + 3 * Math.sin(t * 3), 0, leva));
       const mE = at(0.12, 0.04);
       const mD = at(0.86, 0.04);
       const pose: Pose = { ...EM_PE, le: [-12, -4], ld: [14, 4], be: [-58 - 4 * Math.sin(t * 3), -112], bd: [58 + 4 * Math.sin(t * 3 + 1), 112], inc: mix(4 * leva, -2, larga), cab: -4 + 3 * Math.sin(t * 2.4) * larga };
       const mos: number[][] = [];
       const el = figura(q.x, q.y, h, pose, { ...HOMEM, aberta: larga > 0.4, rosto: leva > 0.3 && larga < 0.3 ? 1 : -1, vento: sopro(t, 60), ...(larga < 0.35 ? { pegaE: [mE[0], mE[1], 1], pegaD: [mix(mD[0], at(0.5, 0.1)[0], leva), mix(mD[1], at(0.5, 0.1)[1], leva), leva > 0.5 ? 1 : -1] } : {}) }, mos);
       const tb = tabua(at, 0.55, { jD: true, n: leva > 0.5 ? 3 : 2 });
-      R.bota(R.dist(X, 0, 22.6) - 1.4, [{ f: roda(q.x, q.y + 0.4, 0.2 * h, 14, 0.04 * h), k: 0 }, ...(larga < 0.35 ? figuraComTabua(el, tb, mE, leva > 0.4 ? mE : mD, h) : [...tb, ...el])], true);
+      R.bota(R.dist(X, 0, 22.6) - 1.4, [{ f: roda(q.x, q.y + 0.4, 0.2 * h, 14, 0.04 * h), k: 0 }, ...(leva < 0.3 ? figuraComTabua(el, tb, mE, mD, h) : [...tb, ...el])], true);
       bal = [q.x, q.y - h * 0.93];
     },
   });
@@ -340,13 +355,15 @@ export const osDedos = (t: number): VCena => {
     const tr = 1.4 * Math.sin(t * 6 + n) * cl(a);
     const viz = n === 2;
     const baixa = viz ? de(t, 0.05, 0.4) * (1 - 0.35 * de(t, 0.7, 1.1)) : 0;
-    const br: [number, number] = [l * ((viz ? 40 : 40 + 3 * (n % 3)) * a + (1 - a) * 10) + tr, l * ((viz ? 50 : 54 + 4 * (n % 2)) * a + (1 - a) * 4) + tr];
+    // (cada um a seu modo: alto, baixo, esticado, dobrado)
+    const [a1, a2] = [[34, 44], [70, 82], [52, 60], [84, 66], [40, 62], [58, 50]][n];
+    const br: [number, number] = [l * (a1 * a + (1 - a) * 10) + tr, l * (a2 * a + (1 - a) * 4) + tr];
     const po: Pose = { ...EM_PE, be: l > 0 ? [-14, -8] : br, bd: l > 0 ? br : [14, 8], inc: l * (1 + 3 * cl(a)), cab: l * (11 + 12 * baixa) };
     (viz ? fr : fi).push(...figura(x, TOPO + 0.6, h, po, { ...r, rosto: l as 1 | -1, vento: 0.6 * sopro(t, x), ...(a > 0.25 ? (l > 0 ? { dedoD: true } : { dedoE: true }) : {}) }));
   });
   g.push({ i: fi, ferve: 2 }, { i: fr, ferve: 2 }, { i: pa, ferve: 0 });
   // ele, embaixo, de costas: só a cabeça com a faixa
-  g.push({ i: costas(60, 56 + 0.2 * Math.sin(t * 1.6) + 1.2 * de(t, 2.2, 3), 7.6, { cab: 3 * Math.sin(t * 0.9) - 6 * de(t, 2.3, 3), cabelo: 'curto', bordado: 1, vento: 0.14 + 0.08 * Math.sin(t * 2), t, faixa: true }), ferve: 2 });
+  g.push({ i: costas(60, 48.6 + 0.2 * Math.sin(t * 1.6) + 1 * de(t, 2.2, 3), 4.7, { cab: 3 * Math.sin(t * 0.9) - 6 * de(t, 2.3, 3), cabelo: 'curto', bordado: 1, vento: 0.14 + 0.08 * Math.sin(t * 2), t, faixa: true }), ferve: 2 });
   // o balão EU: as rachas, os cacos, o pó
   const s = t - RACHA5;
   const ex = 82;
@@ -362,7 +379,7 @@ export const osDedos = (t: number): VCena => {
   return {
     g, dia: 1,
     b: [
-      { w: ['eu'], x: ex, y: ey, tx: 68, ty: 55, s: 1.2 * (1 + 0.04 * (s > -0.3 && s < 0.1 ? Math.sin(t * 60) : 0)), k: s < 0.12 ? 1 : 0 },
+      { w: ['eu'], x: ex, y: ey, tx: 66, ty: 50.5, s: 1.2 * (1 + 0.04 * (s > -0.3 && s < 0.1 ? Math.sin(t * 60) : 0)), k: s < 0.12 ? 1 : 0 },
       { w: ['ele'], x: 33, y: 0, tx: 42, ty: 11.5, s: 1.3, k: kb(0.6) },
       { w: ['ele'], x: 13.5, y: 2, tx: 22, ty: 14, s: 1, k: kb(1.4) },
       { w: ['ele'], x: 88, y: 1, tx: 79, ty: 13, s: 1.05, k: kb(1.6) },
@@ -383,12 +400,12 @@ export const aguaVolta = (t: number): VCena => {
     mais: (R) => {
       const ri = de(t, 1.6, 2.0);
       // a gente na beira: agora se mexe, ri, ergue os braços
-      FILA.filter((q, n) => n !== 2 && q[0] > 19).forEach(([z, , r, h], n) => { const p = Math.max(0, Math.sin(t * 7 + n * 1.3)) * ri; pessoa(R, -2.05 - 0.25 * (n % 3), 0.1 * p, z, h, { ...EM_PE, be: [mix(-10, n % 2 ? -140 : -30, ri), mix(-4, n % 2 ? -165 : -70, ri)], bd: [mix(12, n % 3 ? 60 : 146, ri), mix(4, n % 3 ? 120 : 168, ri)], inc: 4, cab: 8 - 6 * ri }, { ...r, rosto: 1, ri }, sopro(t, n * 9)); });
+      FILA.filter(([z, , r]) => r !== VIZINHO && z !== 20.7).forEach(([z, , r, h], n) => { const p = Math.max(0, Math.sin(t * 7 + n * 1.3)) * ri; pessoa(R, -2.05 - 0.25 * (n % 3), 0.1 * p, z, h, { ...EM_PE, be: [mix(-10, n % 2 ? -158 : -12, ri), mix(-4, n % 2 ? -176 : -6, ri)], bd: [mix(12, n % 2 ? 14 : 158, ri), mix(4, n % 2 ? 6 : 176, ri)], inc: 4, cab: 8 - 6 * ri }, { ...r, rosto: 1, ri }, sopro(t, n * 9)); });
       pilares(R);
       const y0 = -FU + 0.55 * cai;
       R.bota(R.dist(0, 0.5, CZ) - 0.1, [...tabua(reta(R, -CW + 0.3, CW - 0.3, y0, y0 + 1.75, CZ - 0.1), 0.6, { n: 5, k: 0.4 })], true);
       // a água que entra por baixo dela, e vem
-      if (s > -0.1 && nv !== undefined) R.bota(R.dist(0, 0, CZ) - 0.7, Array.from({ length: 34 }, (_, k): VItem[] => { const q2 = R.L.ponto([(hash(k, 1) * 2 - 1) * 1.35, nv + 0.03 + 0.3 * Math.abs(Math.sin(t * 9 + k * 2)) * Math.exp(-s * 0.7), CZ - 0.3 - 1.2 * hash(k, 3)]); return q2 ? [{ f: roda(q2.x, q2.y, (0.08 + 0.1 * hash(k, 4)) * q2.k, 8), k: 0.75 * cl(s * 4 + 0.4), t: 2 }] : []; }).flat(), true);
+      if (s > -0.1 && nv !== undefined) R.bota(R.dist(0, 0, CZ) - 0.7, Array.from({ length: 34 }, (_, k): VItem[] => { const q2 = R.L.ponto([(hash(k, 1) * 2 - 1) * 1.35, nv + 0.03, CZ - 0.3 - 1.2 * hash(k, 3)]); return q2 ? respingo(q2.x, q2.y, q2.k * 1.25, t, k, cl(s * 4 + 0.4)) : []; }).flat(), true);
       // os dois, dentro da vala, um de cada lado da tábua
       const f = de(t, 1.55, 2.2); // (largam a tábua, chegam-se; ele põe a mão no ombro do outro)
       const eles = ([[-1, HOMEM, 1], [1, VIZINHO, -1]] as [number, Roupa, 1 | -1][]).map(([d, r, l]) => ({ d, r, l, q: R.L.ponto([d * mix(1.02, 0.46, f), -FU, CZ - 0.95])!, m: R.L.ponto([d * 0.84, y0 + 0.98, CZ - 0.12])! }));
@@ -408,6 +425,9 @@ export const aguaVolta = (t: number): VCena => {
       pessoa(R, 2.3, pu, 21.4, 1.16, { ...EM_PE, be: [mix(-12, -150, ri), mix(-6, -170, ri)], bd: [mix(12, 150, ri), mix(6, 172, ri)], cab: -8 }, { ...FILHA, rosto: -1, ri }, sopro(t, 70));
     },
   });
+  // (o desenho cresce em volta dos dois: ele e o vizinho, de perfil, um com a mão no ombro do outro)
+  const zo = 1 + 0.42 * suave((t - 0.95) / 1.3);
+  if (zo > 1.001) for (const x of g) x.esc = [zo, 63, -6];
   if (bat) for (const x of g) x.dy = 0.6 * bat;
   return { g, dia: 1 };
 };

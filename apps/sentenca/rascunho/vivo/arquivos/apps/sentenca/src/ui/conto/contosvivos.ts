@@ -61,7 +61,7 @@ const LISTA2: PlanoConto[] = [
   { d: 5.5, f: oQuadroGira, ato: 3, sons: [[0, 'c2dentro'], [0.8, 'c2boca'], [2.2, 'c2boca'], [3.6, 'c2boca']] }, // 10 dentro
   { d: 5.5, f: aEspera, ato: 3, leg: [2, 0.8, 5.0], sons: [[0, 'c2espera']] }, // 11
   { d: 5.5, f: aManha, ato: 3, leg: [3, 2.8], sons: [[0, 'c2aurora'], [0.6, 'c2quina'], [2.3, 'c2assenta'], [3.0, 'c2passaros']] }, // 12
-  { d: 5.5, f: asCabecas, ato: 4, leg: [3, 0, 1.4], sons: [[1.8, 'c2cabecas'], [3.6, 'c2desce']] }, // 13
+  { d: 6.5, f: asCabecas, ato: 4, leg: [3, 0, 1.4], sons: [[1.8, 'c2cabecas'], [3.6, 'c2desce']] }, // 13
   { d: 4.0, f: aguaVolta, ato: 4, sons: [[0.6, 'c2encaixa'], [1.4, 'c2volta']] }, // 14 a tábua nova; a água volta
   { d: 6.0, f: aColher, ato: 4, sons: [[0, 'c2festa'], [2.6, 'c2colher']] }, // 15
   { d: 3.5, f: oPreto, ato: 4, sons: [[0, 'c2longe'], [1.7, 'c2preto']] }, // 16

@@ -419,6 +419,11 @@ export interface Roupa {
   dedoE?: boolean; // esta mão APONTA: o indicador esticado, os outros dobrados
   dedoD?: boolean;
   semMaoE?: boolean; // o braço para no pulso (a mão é desenhada por quem chama)
+  cabeca?: number; // a cabeça maior (1 = a de sempre): a criança vista de perto
+  cotE?: number[]; // (com `pegaE`) o cotovelo fica exatamente aqui: o braço encurtado, visto de frente
+  cotD?: number[];
+  maoE?: ((d: number) => number[][])[]; // a mão feita por quem chama, na mesma massa do braço ([] = sem mão: está atrás de alguma coisa)
+  maoD?: ((d: number) => number[][])[];
   ri?: number; // 0..1: ri (a boca aberta, os olhos apertados)
   pisca1?: -1 | 1; // de frente: só este olho fechado
   aberta?: boolean; // de perto: as mãos espalmadas, os dedos separados

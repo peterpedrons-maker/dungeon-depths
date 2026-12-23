@@ -13792,14 +13792,20 @@ O filme inteiro (14 planos, 74 s) no estilo do prólogo, conforme `docs/cap4/his
 - **Tempo:** só o plano 9 mudou (7 para 8 s), com os sons dele em 4,3 e 5,9 s. O desenho que fica no muro é a cidade de dia com a Casa atrás (`cidadeComCasa`).
 - Opções novas nas pessoas (`vivo.ts`, `gente.ts`): a faixa do menino, o dedo que aponta, o riso, um olho só fechado.
 
-### A 2ª história, «Noite em Claro» (16 planos, 75 s)
+### A 2ª história, «Noite em Claro» (16 planos, 76 s)
 Os planos: `noitecanal.ts` (1 a 5 e 14, o canal e a comporta), `noitefeita.ts` (6, 7 e 8), `noitefeita2.ts` (9 e 10) e `noitefeita3.ts` (11 a 13, 15, 16 e o desenho que fica no muro).
 - **Quem é quem, sem texto:** o homem é o menino da 1ª história, com a faixa e a túnica mais clara que a de todos; a filha, o cabelo solto e, do plano 7 ao 12, a faixa no pulso; o vizinho, a
   barba e a túnica escura (é ele quem aponta primeiro e quem encaixa a tábua nova com o homem).
 - **O canal da comporta é um lugar próprio**, mais fundo que o da praça do prólogo. O plano 2 repete a câmera do 1, com os mesmos lugares secos e parados.
 - **A Casa que rola** (`casaTomba`) é a mesma nos planos 9, 11, 12 e 16: gira em volta da aresta de baixo, e a face do SEIS nunca se desenha.
 - **Dentro dela (10), a sala gira na tela** e ele escorrega sempre para o mais baixo, com os baques em 1,5, 2,9 e 4,3 s; a boca mostra estrelas, as luzinhas de quem espera, estrelas.
-- **A boca cheia de cabeças (13):** começa pequena, tapada pela mão dele; quando a mão desce, o desenho cresce, e oito pessoas se debruçam em roda, contra a luz, com a filha embaixo, a rir.
-- **A colher (15)** tem o tamanho exato da Casa no fim da rua: é o gesto do dado e do morro (plano 9 da 1ª história), por cima do mesmo ombro.
-- Opções novas nas pessoas, todas desligadas por padrão: barba, boca séria, mãos espalmadas (`Roupa`) e a túnica mais cheia de giz em `costas`. O prólogo e a 1ª história saíram idênticos na
+- **A boca cheia de cabeças (13), o coração do filme:** começa pequena, tapada pela mão dele; quando a mão desce, o desenho cresce, e a gente se debruça em roda, contra a luz, com a filha
+  embaixo, a rir, e um braço que acena. O vizinho, com a barba, é o rosto maior, e são dele as mãos que soltam a corda. O plano ganhou 1 s (6,5 s) para a corda chegar e ele a pegar.
+- **O vizinho atravessa o filme:** à frente da fila (3), o primeiro a apontar (5), a segurar a escada (7), na ponta da tábua (8), a corda (13), e a tábua nova com ele (14), onde o desenho cresce em volta
+  dos dois.
+- **A corda é uma peça só** (`corda`): grossa, clara, com os gomos da trança em diagonal e a ponta desfeita; escura com riscos claros no contraluz do 6.
+- **Os braços dele, de perto, são uma forma só** do ombro à ponta dos dedos (`palma`, `punho`, com `tubo` e `uniao`), e a mão nunca passa de metade da cabeça. A mão em volume (`maoViva`) colada
+  num braço chapado parecia um bloco solto.
+- **A colher (15)** tem o tamanho exato da Casa no fim da rua, e se vê que é colher porque antes ele come com ela (a tigela, o pingo): é o gesto do dado e do morro (plano 9 da 1ª história), por cima do mesmo ombro.
+- Opções novas nas pessoas, todas desligadas por padrão: barba, boca séria, mãos espalmadas, cabeça maior, o cotovelo e a mão dados por quem chama (`Roupa`) e a túnica mais cheia de giz em `costas`. O prólogo e a 1ª história saíram idênticos na
   comparação de quadros.
