@@ -1,0 +1,25 @@
+import { createRequire } from 'node:module';
+const { chromium } = createRequire('/home/user/dungeon-depths/apps/sentenca/')('playwright');
+const S='/tmp/claude-0/s/744101831698/scratchpad';
+const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
+const p=await b.newPage({viewport:{width:960,height:540}});p.on('pageerror',e=>console.log('ERRO',e.message));
+await p.goto('http://127.0.0.1:5321/?cap5=1&ir=osqueficaram&titulo=0&intro=0&splash=0&lang=pt');
+await p.waitForFunction(()=>window.__mdd?.boot?.().mode==='play',null,{timeout:90000});
+await p.addStyleTag({content:'.clicktoplay{display:none!important}'});
+const est=()=>p.evaluate(()=>({h:window.__historia?.estado(),pr:window.__mdd.inv().prompt,f:window.__mdd.flags?.()}));
+const i=await p.evaluate(()=>{for(const f of ['portas','deslizar','conto1','conto2','cap4','fim4','sino5'])window.__mdd.setFlag(f);return window.__mdd.state().room});
+console.log(i,JSON.stringify((await est()).h));
+const C=await p.evaluate(()=>{const o=[];window.__mdd.three().scene.traverse(m=>{if(/^riscoHistoria/.test(m.name)){m.parent.updateWorldMatrix(true,false);o.push([m.name,m.visible,m.position.toArray().map(v=>+v.toFixed(2))])}});return o});console.log(JSON.stringify(C));
+const [,,pos]=C[0];const cz=pos[2]+.82,x1=pos[0];
+await p.evaluate(([i,x,z])=>window.__mdd.placeIn(i,x-11,z,-Math.PI/2,0),[i,x1,cz]);
+for(let k=0;k<40;k++){await p.waitForTimeout(500);const e=await est();if(e.pr==='Ouvir'||e.h.f==='livre')break;}
+console.log(JSON.stringify(await est()).slice(0,300));
+await p.evaluate(([i,x,z])=>window.__mdd.placeIn(i,x-3.2,z,-Math.PI/2,0.1),[i,x1,cz]);
+await p.waitForTimeout(1500);console.log((await est()).pr);await p.screenshot({path:S+'/p_ouvir.png'});
+await p.keyboard.press('e');await p.waitForTimeout(3500);console.log(JSON.stringify((await est()).h),await p.evaluate(()=>JSON.stringify(window.__conto)));await p.screenshot({path:S+'/p_filme.png'});
+await p.keyboard.press('Escape');await p.waitForTimeout(3500);
+const e=await est();console.log(JSON.stringify(e.h),JSON.stringify(e.f).includes('conto3'));
+await p.waitForFunction(()=>window.__historia.estado().f==='nada',null,{timeout:60000}).catch(()=>console.log('nao dispersou'));
+await p.evaluate(([i,x,z])=>window.__mdd.placeIn(i,x-4.6,z,-Math.PI/2,0.32),[i,x1,cz]);await p.waitForTimeout(1200);await p.screenshot({path:S+'/p_muro.png'});
+console.log(await p.evaluate(async()=>{const d=await import('/src/story/diary.ts');return JSON.stringify(d.diaryStore.get().convs?.filter(x=>/conto/.test(x)))}));
+await b.close();

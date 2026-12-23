@@ -189,7 +189,7 @@ export interface Ctx {
   emprestaDado(segue: ((o: { p: THREE.Vector3; q: THREE.Quaternion; s: number }) => void) | null, chega?: () => void): boolean;
   calaDado(secs: number): void; // o dado não puxa conversa por `secs` segundos (e o balão que estiver na tela some)
   faceQ(n: number): THREE.Quaternion; // o giro que vira a face `n` para +z
-  conto?(n: 1 | 2, done: () => void): void; // a história `n` do Contador, em filme a giz por cima do jogo (story/conto.ts); `done` = acabou ou foi pulada
+  conto?(n: 1 | 2 | 3, done: () => void): void; // a história `n` do Contador, em filme a giz por cima do jogo (story/conto.ts); `done` = acabou ou foi pulada
   cartao(n: number, qual?: 'open' | 'close'): void; // o cartão de FECHO do capítulo `n` por cima do jogo (sem travar): a saída da última sala, quando não há passagem
   fimPorAgora?(n: number): void; // (§280) o capítulo `n` é o último que existe: a tela «continua», com «Continuar explorando» (o jogo segue de onde parou)
   viaja?(): boolean; // (§271) entra na cabine desta sala (`cabines[0]`): a viagem para a outra metade. false = agora não dá
@@ -396,8 +396,10 @@ export interface Room {
   ritmo?(x: number, z: number, feet: number): number;
   // (DESIGN.md §136.1) UMA SALA VISTA DE OUTRA por uma abertura que não é passagem (a grade no chão do Arquivo Alto, por onde se vê a Balança do
   // capítulo 1 lá embaixo): `room` = o nome da outra (sem «Sala N ·»), `box` = a caixa da abertura (local: x0, y0, z0, x1, y1, z1). O motor
-  // desenha a outra sala só quando essa caixa está à vista, como as vizinhas
-  views?: { room: string; box: [number, number, number, number, number, number] }[];
+  // desenha a outra sala só quando essa caixa está à vista, como as vizinhas (e `quando` diz que sim: a porta aberta, o jogador na varanda)
+  views?: { room: string; box: [number, number, number, number, number, number]; quando?: () => boolean }[];
+  // (cap. 5, a varanda 5→6) a sala seguinte só se vê desta, e esta dela, quando isto diz que sim (uma galeria que dobra duas vezes entre as duas portas)
+  vistaSeguinte?: () => boolean;
   // (DESIGN.md §136) a entrada desta sala NÃO vem da porta da sala anterior na lista: vem por uma das `links` (o Arquivo Alto, que se entra pela
   // porta alta da Biblioteca, depois da s9). O motor não faz o corredor da fila entre as duas, nem a passagem, nem o caminho no mapa
   linkedEntry?: boolean;

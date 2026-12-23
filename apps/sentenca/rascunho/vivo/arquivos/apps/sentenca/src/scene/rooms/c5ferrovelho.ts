@@ -16,6 +16,7 @@ import { HER_PAGES } from '../../story/herpages';
 import { glyphsOf } from '../../story/lexicon';
 import { ST } from '../arch';
 import { rng } from '../fundo';
+import { VARANDA, vistaDoAbismo } from './c5varanda';
 import { ARCH_TOP, buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
 import { Batch } from '../peso';
 import { planPlace } from '../plan';
@@ -177,7 +178,7 @@ export function buildC5FerroVelho(ctx: Ctx): Room {
   rects.push([X1, PAT.z1, X1 + 0.45, PARTE, PAT.y]);
   const entrance = buildEntrance(kit, { x0: X0, x1: X1, z: Z1, y0: PAT.y, h: H - PAT.y, wallMat: ROCHA, uvScale: ST, thick: 0.45, frame: entryFrame('R', SALA.mundo.entrada.z, X0, X1, Z0, PARTE) });
   const comS6 = !!planPlace('Água Parada'); // i18n-ok (chave da planta: sem a s6, o corredor da porta acaba numa luz)
-  const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 1, connected: comS6, wallMat: ROCHA, uvScale: ST, thick: 0.45, frame: doorFrame('R', SALA.mundo.saida.z, X0, X1, PARTE, Z1) });
+  const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 1, connected: comS6, curto: VARANDA.curto, wallMat: ROCHA, uvScale: ST, thick: 0.45, frame: doorFrame('R', SALA.mundo.saida.z, X0, X1, PARTE, Z1) });
 
   // ══ O PATAMAR (dali se vê a máquina inteira) e os degraus para o sul ══
   solido(B, kit.slab, boxes, [], PAT.x0, 0, PAT.z0, PAT.x1, PAT.y, PAT.z1);
@@ -594,7 +595,7 @@ export function buildC5FerroVelho(ctx: Ctx): Room {
       kit.group.add(leaf);
       interactables.push({
         pos: leaf.position.clone(),
-        r: 1.6,
+        r: 2.3,
         label: T('Pegar a folha', 'Take the page', 'Tomar la hoja'),
         enabled: () => pesoK > SALA.dentes - 0.3 && !taken,
         use: () => {
@@ -736,6 +737,7 @@ export function buildC5FerroVelho(ctx: Ctx): Room {
       else if (q.cai) b.m.position.y = q.a.y + (q.b.y - q.a.y) * u * u;
       else if (i > 0 && v.trechos[i - 1].cai) b.m.position.y += 0.05 * Math.abs(Math.sin(Math.min(1, (quedaT - q.t0) / 0.24) * Math.PI)); // (quica uma vez na calha que a pegou)
       b.m.rotation.set(0.5, b.m.rotation.y, b.m.position.x / b.r);
+      if (i > 0 && i % 3 === 1 && !q.cai && ctx.here()) ctx.sfx('cap5', `rola${b.tam}${'cgl'[CALHAS.find((c) => c.id === v.por[(i - 1) / 3])!.vao]}`, b.m.position);
       // (o som de cada batida: na chapa, na taça, na sucata)
       const feitos = i < 0 ? v.trechos.length : i;
       while (v.tocou < feitos - 1) {
@@ -750,7 +752,8 @@ export function buildC5FerroVelho(ctx: Ctx): Room {
         } else if (w.pulo) poeira.solta(w.b.clone().add(V(-0.2, 0, 0)), w.b.clone().add(V(0.2, 0, 0)));
         if (!ctx.here()) continue;
         const ultimo = v.tocou === v.trechos.length - 1;
-        ctx.sfx(ultimo ? (v.certa ? 'panStop' : 'stoneFall') : 'maquina', ultimo ? undefined : 'tecla', w.b, 0.5 + 0.25 * b.tam);
+        const onde = em ? (CALHAS.find((c) => c.id === em)!.vao ? 'grade' : 'chapa') : ultimo ? (v.certa ? 'taca' : 'sucata') : w.b.y > 0.9 ? 'aro' : 'sucata';
+        ctx.sfx('cap5', onde + b.tam, w.b, w.pulo ? 0.55 : 1);
       }
     });
   };
@@ -785,7 +788,7 @@ export function buildC5FerroVelho(ctx: Ctx): Room {
   let emperra = 9; // (há quanto tempo a manivela se recusou a girar)
   const nega = () => {
     emperra = 0;
-    ctx.sfx('latchShut', undefined, V(0, 1, -4.3), 0.6);
+    ctx.sfx('cap5', 'emperra', V(cxTecla('manivela'), 1, -4.3));
   };
   const cumpre = () => {
     const { s, p, r } = frase;
@@ -796,12 +799,14 @@ export function buildC5FerroVelho(ctx: Ctx): Room {
     mov = { s: idDe(s), t: 0, de: new Map(calhas.map((c) => [c.id, c.y])), teclas: [s, p, r] };
     ordem = nova;
     if (!solved) gasto++;
-    ctx.sfx('chainRun', undefined, V(0, 4, -1), 0.8);
+    ctx.sfx('cap5', 'calhaAnda', V(0, 4, TR.z));
+    if (!solved) ctx.sfx('cap5', 'portinhola', V(PH.x, 0.5, 0));
   };
+  const cxTecla = (id: string) => (BC.teclas.indexOf(id) - 4) * -BC.passo; // (de que lado soa)
   const toca = (id: string) => {
     if (mov || (puxada && !solved) || ctx.dark() > 0) return;
     if (id === 'manivela') return cumpre();
-    ctx.sfx('maquina', 'tecla', V(0, 1, -4.3));
+    ctx.sfx('cap5', frase.s === id || frase.p === id || frase.r === id ? 'teclaSobe' : 'tecla', V(cxTecla(id), 1, -4.3));
     if (id === 'acima' || id === 'abaixo') frase.p = frase.p === id ? null : id;
     else if (frase.s === id) frase.s = null;
     else if (frase.r === id) frase.r = null;
@@ -855,6 +860,9 @@ export function buildC5FerroVelho(ctx: Ctx): Room {
     use: soltar,
   });
 
+  // (na varanda, a névoa é a do abismo: o fundo está a 28 m)
+  const naVaranda = () => ctx.here() && VARANDA.dentro(ctx.player.pos.x);
+  const nevoa = { color: '#0a0812', near: 18, far: 42 };
   return {
     chapter: 5,
     name: 'Ferrugem', // i18n-ok (a chave da sala: a tela traduz com roomTitle)
@@ -871,15 +879,25 @@ export function buildC5FerroVelho(ctx: Ctx): Room {
     entry: entrance.entry,
     start: V(X1 - 0.8, PAT.y, SALA.mundo.entrada.z),
     startYaw: 2.5, // (de frente para a máquina, na parede do sul)
-    fog: { color: '#0a0812', near: 18, far: 42 },
+    fog: nevoa,
     ambient: { color: 0x746c96, intensity: 1.55 },
-    boxes: [...boxes, ...kit.boxes],
-    ambience: { size: 0.7, fontes: [{ som: 'queda', x: 14, y: -8, z: -6, r: 30, v: 0.25, lp: 340 }] }, // (o abismo, atrás da rocha do leste)
+    boxes: [...boxes, ...kit.boxes, ...VARANDA.boxes()],
+    // A VARANDA até a s6 (c5varanda.ts): o abismo só se desenha com a porta aberta à vista, ou de dentro dela
+    dressCorridor: VARANDA.veste,
+    vistaSeguinte: naVaranda,
+    views: [vistaDoAbismo(VARANDA.porta, () => doorK > 0), vistaDoAbismo(VARANDA.tudo, naVaranda)],
+    ambience: {
+      size: 0.7,
+      quarto: { trickle: 0, trickleNear: 0, dripBase: 0.05, dripEvery: [9, 24], dripFar: 0.8, windTone: 0.6, verbLP: 6000, nearK: 1.1 },
+      fontes: [{ som: 'queda', x: 14, y: -8, z: -6, r: 30, v: 0.25, lp: 340 }],
+      raros: [{ som: 'c5ferro', cada: [40, 95], x: X0 + 1.4, y: 1, z: Z0 + 1.4, r: 40, v: 1.4, quando: () => !mov && (!puxada || solved) }], // (o monte do canto da entrada: o mais longe da portinhola)
+    }, // (o abismo, atrás da rocha do leste)
     surfaceAt: () => 'stone',
     eco: true,
     interactables,
     rects: () => [...rects, ...kit.rects, ...door.rects(doorK > 0.9), ...entrance.rects()],
     clampDie(p, vel, e, R) {
+      if (p.x > X1 + 0.6) return VARANDA.clampDie(p, vel, e, R);
       const bb = (axis: 'x' | 'y' | 'z', v: number, sgn: 1 | -1) => {
         p[axis] = v;
         if (sgn * vel[axis] < 0) vel[axis] = -vel[axis] * e;
@@ -892,10 +910,11 @@ export function buildC5FerroVelho(ctx: Ctx): Room {
       else if (p.z > Z1 + PH.fundo - R) bb('z', Z1 + PH.fundo - R, -1);
     },
     groundY: (x, z) => groundY(x, z),
-    dieFloor: (x, z) => groundY(x, z),
+    dieFloor: (x, z) => (x > X1 + 0.6 ? VARANDA.dieFloor(x, z) : groundY(x, z)),
     holdsDie: () => false,
     update(dt, t) {
       kit.tick(dt, t);
+      [nevoa.near, nevoa.far] = naVaranda() ? [27, 39.2] : [18, 42];
       andaLuz5(U, kit, t);
       lev.anda(puxada, dt);
       if (mov) {
@@ -910,11 +929,12 @@ export function buildC5FerroVelho(ctx: Ctx): Room {
           poeira.solta(V(-m0 + 0.1, y, TR.z + 0.25), V(m0 - 0.1, y, TR.z + 0.25));
         }
         poeCalhas();
-        if (passou(0.95)) ctx.sfx('latchShut', undefined, V(0, 4, -1), 0.8);
+        if (passou(0.98) && ctx.here()) ctx.sfx('cap5', 'calhaAssenta', V(0, 4, TR.z));
         if (mov.t >= ANDA + 0.5) {
           for (const q of teclas) if (q.ins) q.ins.panels[0].fire = 0;
           mov = null;
           frase.s = frase.p = frase.r = null; // (a frase fica nos vãos enquanto acontece)
+          if (ctx.here()) ctx.sfx('cap5', 'teclaSobe', V(0, 1, -4.3));
           poeFrase();
           poeCalhas();
         }
@@ -933,7 +953,9 @@ export function buildC5FerroVelho(ctx: Ctx): Room {
       emperra += dt;
       manivela.rotation.z = mov ? -Math.PI * 4 * suave(mov.t / ANDA) : emperra < 0.4 ? -0.2 * Math.sin((emperra / 0.4) * Math.PI) : 0;
       if (pesoK !== gasto) {
+        const antes = pesoK;
         pesoK = pesoK < gasto ? Math.min(gasto, pesoK + dt / 1.2) : gasto;
+        if (Math.floor(antes + 0.2) < Math.floor(pesoK + 0.2) && ctx.here()) ctx.sfx('cap5', 'dente', V(CP.x, 2, CP.z));
         poePeso();
       }
       for (const q of teclas) {
@@ -941,11 +963,14 @@ export function buildC5FerroVelho(ctx: Ctx): Room {
         q.g.position.z += ((baixa ? -0.07 : 0) - q.g.position.z) * Math.min(1, dt * 14);
       }
       if (puxada && voos.length && quedaT < fim) {
+        const antes = quedaT;
         quedaT += dt;
+        if (ctx.here()) bolas.forEach((b, k) => { const g = voos[k].trechos[0].t0 - 0.14; if (antes < g && quedaT >= g) ctx.sfx('cap5', 'garra', b.casa); });
         bolas.forEach((b, k) => (b.abre = suave((quedaT - voos[k].trechos[0].t0 + 0.14) / 0.2)));
         poeGarras();
         poeBolas();
         voos.forEach((v, k) => {
+          if (v.certa && quedaT > v.trechos.at(-1)!.t1 && trancas[k].k === 0 && ctx.here()) ctx.sfx('cap5', 'tranca', V(TZ.x, TZ.y, trancas[k].z));
           if (v.certa && quedaT > v.trechos.at(-1)!.t1) trancas[k].k = Math.min(1, trancas[k].k + dt / 0.5);
         });
         poeTrancas();
