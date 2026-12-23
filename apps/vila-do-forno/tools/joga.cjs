@@ -22,12 +22,12 @@ const main = async () => {
         else if (m === 'tres') x = ok.find((q) => /forte contra/.test(q.textContent)) ?? ok[0]; else x = ok[0];
         x.click(); return m + '|' + nome + '|' + t(x);
       }, { modo });
-      if (!cl) { await p.waitForTimeout(12); continue; } n++; if (/evoluiu/.test(cl)) evo++;
+      if (!cl) { await p.waitForTimeout(12); continue; } if (/treinar|pronto para evoluir/.test(cl) && !globalThis['f' + cl.slice(0, 9)]) globalThis['f' + cl.slice(0, 9)] = 1; n++; if (/evoluiu/.test(cl)) evo++;
       if (foto && n === 3) { await p.evaluate(() => { vila.vel = 1; }); await p.waitForTimeout(900); await p.screenshot({ path: F + foto + '_golpe.png' }); await p.evaluate(() => { vila.vel = 14; }); }
     }
     await p.waitForFunction('vila.livre', null, { timeout: 9000 }); return [n, evo];
   };
-  const vai = async (p, i) => { await p.evaluate((k) => { const g = vila.grupos[k], a = g.m[0]; vila.folga = 0; vila.poe(a.x, a.y); }, i); await p.waitForFunction("vila.modo === 'luta'"); }, olha = (p) => p.evaluate(() => JSON.stringify([vila.estado.lugar, vila.estado.moedas, vila.grupos.length, vila.estado.time.map((f) => [f.id, f.nivel, f.vida, f.evoluido])]));
+  const vai = async (p, i) => { await p.evaluate((k) => { const g = vila.grupos[k], a = g.m[0]; vila.folga = 0; vila.poe(a.x, a.y); }, i); await p.waitForFunction("vila.modo === 'luta'"); }, olha = (p) => p.evaluate(() => JSON.stringify([vila.estado.lugar, vila.estado.moedas, vila.grupos.length, vila.estado.time.map((f) => [f.id, f.nivel, f.vida, f.forma])]));
 
   if (PARTE === 'comeco') {
     const p = await abre({ viewport: { width: 1280, height: 800 } }); await p.waitForTimeout(700); await p.screenshot({ path: F + 'menu.png' });
@@ -49,11 +49,11 @@ const main = async () => {
     await p.evaluate(() => { for (const f of vila.estado.time) f.vida = 1; }); await vai(p, 6); console.log('perder', await luta(p, 'fraco'), await olha(p));
     await p.evaluate(() => { vila.estado.moedas = 40; }); await p.evaluate(() => vila.poe(-0.6, -4.1)); await bot(p, 'Falar com Tomé').click(); await bot(p, 'Fruta').click(); await bot(p, 'Até logo').click(); await p.waitForFunction('vila.livre'); console.log('loja', await p.evaluate(() => JSON.stringify([vila.estado.moedas, vila.estado.itens])));
     await embarca(p); // no barreiro e na mata, com o time mais forte, até evoluir
-    await p.evaluate(() => { const R = vila.estado.time; for (const f of R) { f.nivel = 5; f.vida = null; f.golpes = { cobalto: ['arranhao', 'respingo', 'passo', 'presa', 'chuva'], trisco: ['tapa', 'estalo', 'careta', 'corrente', 'salto'], vitral: ['bicada', 'leque', 'espelho', 'pena', 'roda'] }[f.id]; } });
+    await p.evaluate(() => { const R = vila.estado.time; for (const f of R) { f.nivel = 5; f.vida = null; f.treino = [1, 1, 0, 1, 1]; f.golpes = { cobalto: ['arranhao', 'respingo', 'passo', 'presa', 'chuva'], trisco: ['tapa', 'estalo', 'careta', 'corrente', 'salto'], vitral: ['bicada', 'leque', 'espelho', 'pena', 'roda'] }[f.id]; } });
     await vai(p, 5); console.log('barreiro', await luta(p, 'bem', 'barreiro'), await olha(p));
-    await p.evaluate(() => { for (const f of vila.estado.time) { f.nivel = 7; f.xp = 295; f.vida = null; } }); const i = await p.evaluate(() => vila.grupos.findIndex((g) => g.trecho === 'mata')); await vai(p, i); console.log('mata', await luta(p, 'bem', 'mata'), await olha(p));
+    await p.evaluate(() => { for (const f of vila.estado.time) { f.nivel = 7; f.xp = 295; f.vida = null; f.treino = { vitral: [1, 0, 0, 1, 4], cobalto: [0, 0, 0, 4, 2], trisco: [0, 1, 0, 4, 1] }[f.id]; f.pontos = 0; f.lutas = 14; f.laco = 45; f.cansou = 2; } }); await p.waitForFunction('vila.livre'); await p.keyboard.press('m'); await p.locator('#janela nav button', { hasText: 'Caminhos' }).click(); await p.locator('.trio-abas button').nth(1).click(); await p.screenshot({ path: F + 'caminhos.png' }); await p.keyboard.press('Escape'); await p.waitForFunction('vila.livre'); const i = await p.evaluate(() => vila.grupos.findIndex((g) => g.trecho === 'mata')); await vai(p, i); console.log('mata', await luta(p, 'bem', 'mata'), await olha(p));
     if (await p.evaluate(() => vila.estado.lugar === 'estrada')) { await p.waitForTimeout(600); await p.screenshot({ path: F + 'evoluidos.png' }); await vai(p, i); console.log('mata 2', await luta(p, 'bem', 'evoluidos'), await olha(p)); }
-    if (await p.evaluate(() => vila.estado.lugar === 'estrada')) { await p.evaluate(() => vila.poe(...vila.xy(-15.6, -16.6))); await bot(p, 'Descansar').click(); await bot(p, 'Descansar').click(); await p.waitForFunction('vila.livre'); console.log('descansou', await olha(p)); await p.keyboard.press('m'); await p.waitForTimeout(150); await p.screenshot({ path: F + 'menu_time.png' }); for (const a of ['Mochila', 'Personagem', 'Elementos']) { await p.locator('#janela nav button', { hasText: a }).click(); await p.screenshot({ path: F + `menu_${a}.png` }); } await p.keyboard.press('Escape'); await p.waitForFunction('vila.livre'); }
+    if (await p.evaluate(() => vila.estado.lugar === 'estrada')) { await p.evaluate(() => vila.poe(...vila.xy(-15.6, -16.6))); await bot(p, 'Descansar').click(); await bot(p, 'Descansar').click(); await p.waitForFunction('vila.livre'); console.log('descansou', await olha(p)); await p.keyboard.press('m'); await p.waitForTimeout(150); await p.screenshot({ path: F + 'menu_time.png' }); for (const a of ['Caminhos', 'Mochila', 'Personagem', 'Elementos']) { await p.locator('#janela nav button', { hasText: a }).click(); await p.screenshot({ path: F + `menu_${a}.png` }); } await p.keyboard.press('Escape'); await p.waitForFunction('vila.livre'); }
   }
   if (PARTE === 'celular') {
     for (const [n, w, h] of [['em pé', 390, 844], ['deitado', 844, 390]]) {

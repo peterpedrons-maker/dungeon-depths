@@ -31,7 +31,7 @@ export const menuJogo = ({ estado, boneco, lugar, i = 0, guarda }) => abreJanela
       const f = estado.time[quem], ul = el('ul', 'golpes caminhos'), v = f.forma ?? R.viraria(f), sabe = (c) => c.obvio || c.id === f.forma;
       for (const c of R.caminhos(f)) {
         const x = R.FORMAS[c.id], li = el('li', c.id === v ? 'hoje' : ''), im = foto(x.fig), t = el('div'), mostraTudo = c.obvio || c.nota >= 0.5; if (!sabe(c)) im.classList.add('sombra'); else li.dataset.e = x.el;
-        t.append(el('b', '', sabe(c) ? x.nome : '???'), el('i', '', `${Math.round(c.nota * 100)}%`), barra(c.nota, 1, 'xp'), el('small', '', x.dica)); if (mostraTudo) t.append(el('small', 'pede', c.pedidos.map((p) => `${R.PEDIDO[p.k]} ${p.k === 'cansou' ? `${p.pede} (cansou ${p.tem})` : `${Math.min(p.tem, 99)}/${p.pede}`}`).join(' · '))); li.append(im, t); ul.append(li);
+        t.append(el('b', '', sabe(c) ? x.nome : '???'), el('i', '', `${Math.round(c.nota * 100)}%`), barra(c.nota, 1, 'xp'), el('small', '', x.dica)); if (mostraTudo) t.append(el('small', 'pede', c.pedidos.map((p) => `${R.PEDIDO[p.k]} ${p.k === 'cansou' ? `${p.pede} (cansou ${p.tem})` : `${Math.min(p.tem, p.pede)}/${p.pede}`}`).join(' · '))); li.append(im, t); ul.append(li);
       }
       corpo.replaceChildren(lista, el('p', '', f.forma ? `${R.PARCEIROS[f.id].nome} já escolheu o seu caminho.` : 'A cada nível, um treino. A nota é a média do que já foi cumprido: vence a maior, a partir do nível ' + R.NV_EVOLUI + '. Se fosse hoje, seria o caminho marcado.'), ul);
     },
