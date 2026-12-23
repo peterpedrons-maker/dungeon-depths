@@ -1,4 +1,4 @@
-// CAPÍTULO 5 · SALA 7 · BOCA SECA (docs/cap5/puzzles.md §7; docs/cap5/planta.md; PUZZLES.md; `tools/verify_c5_bocaseca.mjs`). Em forma simples: só com ?cap5=1.
+// CAPÍTULO 5 · SALA 7 · BOCA SECA (docs/cap5/puzzles.md §7; docs/cap5/planta.md; PUZZLES.md; `tools/verify_c5_bocaseca.mjs`). Só com ?cap5=1. O que se vê: c5bocasecaArte.ts.
 // SÓ LÍNGUA: as pedras são as frases. Cai a hipotese «cada frase vale sozinha».
 // O LUGAR: na parede do leste, a porta e, à direita dela, seis pedras penduradas em fila. Cada uma tem um nome (um número) e diz «PEGAR PEDRA _ / ENTÃO IR _»;
 // uma parte está talhada, a outra são casas de giz. Na frente delas corre um trilho com uma lamparina, parada diante da pedra ZERO.
@@ -15,7 +15,8 @@ import { planPlace } from '../plan';
 import { argolaNaPorta } from '../argola';
 import { c4Mats, solido } from './c4kit';
 import { stairs } from './shell';
-import { andaLuz5, chao5, comeca5, curvas, luz5, pisoCom, rocha5, TEMA5 } from './c5arte';
+import { andaLuz5, chao5, comeca5, curvas, luz5, pisoCom, TEMA5 } from './c5arte';
+import { arteBocaSeca, chaoGeo7, ferragem7, ferro7, FOLHA7, fundo7, lamparinaGeo7, pedraFraseGeo, pinta7, rocha7, trilhoGeo7 } from './c5bocasecaArte';
 import { CASA_F, CASA_S, casaPontos, type CasaPontos } from './c4casaPontos';
 import { olhaPara } from './c5kit';
 import { abre, corre, palavraNaCasa, type Frase } from '../bocaRegra';
@@ -92,10 +93,12 @@ export function buildC5BocaSeca(ctx: Ctx): Room {
   comeca5();
   const kit = new Kit(TEMA5);
   const U = luz5({ frio: 1.1 });
-  const ROCHA = rocha5(U, { brilho: 1.1 });
-  const LISA = rocha5(U, { claro: 1.5, brilho: 1.2, sulcos: 0 });
-  const LAJE = rocha5(U, { claro: 0.8, brilho: 0.6, sulcos: 0 });
-  const FERRO = new THREE.MeshLambertMaterial({ color: 0x4c4856, emissive: 0x07060a });
+  const ROCHA = rocha7(U, { claro: 0.8, sal: true });
+  const LISA = rocha7(U, { claro: 1.35, sulcos: 0 });
+  const LAJE = rocha7(U, { claro: 0.8, sulcos: 0, local: true, seca: 0.6 }); // (as pedras-frase e as placas do achado)
+  const LESTE = rocha7(U, { claro: 0.34, sulcos: 0, brilho: 0 }); // (atrás das pedras: lisa e escura)
+  const FERRO = ferro7();
+  const PRETO = new THREE.MeshLambertMaterial({ color: 0x24212c }); // (o ferro das lamparinas, com a chama encostada)
   const M = c4Mats();
   const B = new Batch();
   const boxes: Box[] = [];
@@ -103,17 +106,27 @@ export function buildC5BocaSeca(ctx: Ctx): Room {
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
   // ══ O CHÃO, O TETO E AS PAREDES ══
-  kit.add(pisoCom(SALA.caixa, [], chao5(U, SALA.caixa, { paradas: [], faixas: [], larg: 0.9, lajeado: [Z0, Z1], seed: 5701 })));
+  const CHAO = chao5(U, SALA.caixa, { paradas: [], faixas: [], larg: 0.9, lajeado: [Z0, Z1], seed: 5701, pinta: pinta7 });
+  kit.add(pisoCom(SALA.caixa, [FOLHA7], CHAO));
+  const relevo = new THREE.Mesh(chaoGeo7(), CHAO); // (a bacia e a calha secas)
+  relevo.receiveShadow = true;
+  relevo.userData.noShadow = true;
+  kit.add(relevo);
   const ceu = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0 + 1.2, Z1 - Z0 + 1.2).rotateX(Math.PI / 2), ROCHA);
   ceu.position.set(0, H, (Z0 + Z1) / 2);
   kit.add(ceu);
   solido(B, ROCHA, boxes, rects, X0 - 0.6, 0, Z0 - 0.6, X0, H, Z1 + 0.6); // o oeste
-  solido(B, ROCHA, boxes, rects, X0 - 0.6, 0, Z1, X1 + 0.6, H, Z1 + 0.6); // o sul
+  boxes.push({ min: V(X0 - 0.6, -0.5, Z1), max: V(X1 + 0.6, H, Z1 + 0.6) }); // o sul: a parede, com a boca, é da arte
+  rects.push([X0 - 0.6, Z1, X1 + 0.6, Z1 + 0.6, H]);
+  for (const [x0, y0, z0, x1, y1, z1] of arteBocaSeca(kit, U, B, ROCHA, { X0, X1, H, patZ: PAT.z1 }).solidos) {
+    boxes.push({ min: V(x0, y0, z0), max: V(x1, y1, z1) });
+    rects.push([x0, z0, x1, z1]);
+  }
   solido(B, ROCHA, boxes, [], X0, 0, Z0 - 0.45, X1, PAT.y, Z0); // o pé da parede da entrada
   rects.push([X0, Z0 - 0.45, PAT.x0, Z0, PAT.y], [PAT.x1, Z0 - 0.45, X1, Z0, PAT.y]);
   const entrance = buildEntrance(kit, { x0: X0, x1: X1, z: Z0, y0: PAT.y, h: H - PAT.y, wallMat: ROCHA, uvScale: ST, thick: 0.45, frame: entryFrame('B', SALA.mundo.entrada.x, X0, X1, Z0, Z1) });
   const comS8 = !!planPlace('Com Licença'); // i18n-ok (chave da planta: sem a s8, o corredor da porta acaba numa luz)
-  const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 1, connected: comS8, wallMat: ROCHA, uvScale: ST, thick: 0.45, frame: doorFrame('R', SALA.mundo.saida.z, X0, X1, Z0, Z1) });
+  const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 1, connected: comS8, wallMat: LESTE, uvScale: ST, thick: 0.45, frame: doorFrame('R', SALA.mundo.saida.z, X0, X1, Z0, Z1) });
   argolaNaPorta(door);
   kit.inscribe({ words: SALA.verga, x: X1 - 0.02, y: 4.2, z: SALA.mundo.saida.z + 0.1, nx: -1, nz: 0, size: 0.46, plaque: true, age: 0.15, seed: 5702 });
 
@@ -134,7 +147,7 @@ export function buildC5BocaSeca(ctx: Ctx): Room {
   }
 
   // uma LAMPARINA: o gancho, a caixa de ferro e a chama (`k` 0..1 = quanto arde)
-  const lamparina = (s: number, forca: number) => {
+  const lamparina = (s: number, forca: number, rodas: number) => {
     const g = new THREE.Group();
     const p = (geo: THREE.BufferGeometry, m: THREE.Material, y: number) => {
       const q = new THREE.Mesh(geo, m);
@@ -143,9 +156,7 @@ export function buildC5BocaSeca(ctx: Ctx): Room {
       g.add(q);
       return q;
     };
-    p(new THREE.BoxGeometry(0.05 * s, 0.24 * s, 0.05 * s), FERRO, 0.24);
-    p(new THREE.CylinderGeometry(0.06 * s, 0.15 * s, 0.08 * s, 6), FERRO, 0.13);
-    p(new THREE.CylinderGeometry(0.14 * s, 0.11 * s, 0.05 * s, 6), FERRO, -0.15);
+    p(lamparinaGeo7(s, rodas), PRETO, 0);
     const fogo = p(new THREE.OctahedronGeometry(0.1 * s, 0), new THREE.MeshBasicMaterial({ color: 0xffc25a }), -0.02);
     kit.group.add(g);
     const luz: Emitter = kit.light(0, 0, 0, 0xffa84c, forca);
@@ -186,9 +197,17 @@ export function buildC5BocaSeca(ctx: Ctx): Room {
       .filter((d) => d.nx * c.n.x + d.nz * c.n.z > 0.7)
       .map((d) => [(d.x - c.c.x) * c.r.x + (d.z - c.c.z) * c.r.z, d.y - c.c.y]);
 
-  // ══ AS SEIS PEDRAS ══ cada uma inteira num grupo que sobe (a laje, as palavras, as casas); as correntes encurtam
+  const viga = (w: number, h: number, d: number, x: number, y: number, z: number, m: THREE.Material = FERRO) => {
+    const q = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+    q.position.set(x, y, z);
+    q.userData.noCollide = q.userData.noPlan = true;
+    kit.group.add(q);
+    return q;
+  };
+  // ══ AS SEIS PEDRAS ══ cada uma inteira num grupo que sobe (a laje, as palavras, as casas e as correntes dela, que somem no teto)
   // (o peitoril embaixo delas: ninguém fica debaixo de uma pedra)
   solido(B, LISA, boxes, rects, 7.5, 0, -14.1, X1, 0.5, -0.9);
+  viga(0.3, 0.012, 12.9, 7.78, 0.502, -7.5, new THREE.MeshLambertMaterial({ color: 0x14111c })); // (o rego dele, vazio)
   const zDe = (i: number, col: number) => SALA.pedras[i].z + (col - 1) * LJ.passo; // (quem lê olha para o leste: a direita é o sul)
   const zeros: Inscription[] = [];
   const pedras = SALA.pedras.map((p, i) => {
@@ -196,7 +215,7 @@ export function buildC5BocaSeca(ctx: Ctx): Room {
     kit.group.add(g);
     const suas: Box[] = [];
     const Bl = new Batch();
-    Bl.stone(LJ.fundo - LJ.face, LJ.y1 - LJ.y0, LJ.w, LAJE, (LJ.face + LJ.fundo) / 2, (LJ.y0 + LJ.y1) / 2, p.z);
+    Bl.add(new THREE.Mesh(pedraFraseGeo(LJ, p.z, 5720 + i), LAJE));
     suas.push({ min: V(LJ.face, LJ.y0, p.z - LJ.w / 2), max: V(LJ.fundo, LJ.y1, p.z + LJ.w / 2) });
     const inscreve = (w: string, y: number, z: number, size: number, k: number, frame = false) => {
       const ins = kit.inscribe({ words: [w], x: LJ.face - 0.012, y, z, nx: -1, nz: 0, size, age: 0.12, frame, seed: 5710 + i * 8 + k });
@@ -224,15 +243,9 @@ export function buildC5BocaSeca(ctx: Ctx): Room {
       kit.surfaces.push(m);
     }
     boxes.push(...suas);
-    const correntes = [-0.7, 0.7].map((d) => {
-      const q = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1, 5).translate(0, 0.5, 0), FERRO);
-      q.position.set((LJ.face + LJ.fundo) / 2, LJ.y1, p.z + d);
-      q.userData.noCollide = q.userData.noPlan = true;
-      kit.group.add(q);
-      return q;
-    });
+    ferragem7(LJ, p.z, H, FERRO, g); // (as correntes somem no teto)
     const centros = [nome, ...frase].filter((x): x is Inscription => 'panels' in x).map((ins) => ({ ins, y: ins.center.y }));
-    return { i, z: p.z, nome: p.nome, g, titulo: nome, frase, a, b, suas: suas.map((c) => ({ c, y0: c.min.y, y1: c.max.y })), correntes, centros, casas: [a, b].filter((x): x is CasaAro => 'aro' in x), sobe: false, k: 0, po: null as THREE.Points | null };
+    return { i, z: p.z, nome: p.nome, g, titulo: nome, frase, a, b, suas: suas.map((c) => ({ c, y0: c.min.y, y1: c.max.y })), centros, casas: [a, b].filter((x): x is CasaAro => 'aro' in x), sobe: false, k: 0, po: null as THREE.Points | null };
   });
   const pedra = (n: string) => pedras.find((p) => p.nome === n)!;
   const poePedra = (p: (typeof pedras)[number]) => {
@@ -241,10 +254,6 @@ export function buildC5BocaSeca(ctx: Ctx): Room {
     p.g.position.y = dy;
     for (const s of p.suas) (s.c.min.y = s.y0 + dy), (s.c.max.y = s.y1 + dy);
     for (const c of p.centros) c.ins.center.y = c.y + dy;
-    for (const c of p.correntes) {
-      c.position.y = LJ.y1 + dy;
-      c.scale.y = H - LJ.y1 - dy;
-    }
   };
   // (o giz sobe com a pedra: o desenho do motor fica onde foi riscado, então ele passa para a pedra na hora em que ela sai)
   const levaGiz = (p: (typeof pedras)[number]) => {
@@ -265,22 +274,16 @@ export function buildC5BocaSeca(ctx: Ctx): Room {
     p.po = null;
   };
   // ══ O TRILHO e a lamparina que anda nele ══
-  const viga = (w: number, h: number, d: number, x: number, y: number, z: number) => {
-    const q = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), FERRO);
-    q.position.set(x, y, z);
-    q.userData.noCollide = q.userData.noPlan = true;
-    kit.group.add(q);
-    return q;
-  };
-  viga(0.07, 0.1, 16.2, TR.x, TR.y, -8.8);
-  for (const z of [-16.8, -11.9, -7.5, -3.1, -0.8]) viga(X1 - TR.x, 0.07, 0.07, (X1 + TR.x) / 2, TR.y + 0.08, z);
-  const luzinha = lamparina(1, 17);
+  B.add(new THREE.Mesh(trilhoGeo7(TR.x, TR.y, -16.9, -0.7, X1, [-16.8, -11.9, -7.5, -3.1, -0.8]), FERRO));
+  const luzinha = lamparina(1, 17, TR.y - TR.lamparina);
   const zPorta = SALA.mundo.saida.z;
   const lugar = (n: string) => (n === 'porta' ? zPorta : pedra(n).z);
 
   // ══ O ACHADO DE IR ══ a estela no parapeito («IR _»), o trilho que se afasta de quem lê e as três placas penduradas nele
   const [ex, ey] = AC.estela;
-  solido(B, LAJE, boxes, rects, ex - 0.75, PAT.y, AC.face, ex + 0.75, ey + 0.5, AC.face + 0.2);
+  const lascada = (w: number, y0: number, y1: number, d: number, x: number, z: number, seed: number) => B.add(new THREE.Mesh(pedraFraseGeo({ w, y0, y1, face: 0, fundo: d }, 0, seed).rotateY(-Math.PI / 2).translate(x, 0, z), LAJE)); // (a face em z)
+  lascada(1.5, PAT.y, ey + 0.5, 0.2, ex, AC.face, 5760);
+  boxes.push({ min: V(ex - 0.75, PAT.y, AC.face), max: V(ex + 0.75, ey + 0.5, AC.face + 0.2) });
   const dizIr = kit.inscribe({ words: ['ir'], x: ex + 0.31, y: ey, z: AC.face - 0.012, nx: 0, nz: -1, size: 0.5, age: 0.1, seed: 5770 });
   const casaIr = comAro(casaPontos(kit, B, M, boxes, ex - 0.31, ey, AC.face, 0, -1));
   const yTrilho = (z: number) => AC.y0 + (z - AC.z0) * AC.sobe;
@@ -292,21 +295,21 @@ export function buildC5BocaSeca(ctx: Ctx): Room {
   }
   const placas = AC.placas.map((p, i) => {
     const y = yTrilho(p.z) - 1.05;
-    B.stone(0.86, 0.86, 0.1, LAJE, AC.x, y, p.z);
+    lascada(0.86, y - 0.43, y + 0.43, 0.1, AC.x, p.z - 0.05, 5765 + i);
     boxes.push({ min: V(AC.x - 0.43, y - 0.43, p.z - 0.05), max: V(AC.x + 0.43, y + 0.43, p.z + 0.05) });
     for (const s of [-0.34, 0.34]) viga(0.04, 0.98, 0.04, AC.x + s, y + 0.92, p.z);
     viga(0.72, 0.05, 0.05, AC.x, yTrilho(p.z) + 0.36, p.z);
     const ins = kit.inscribe({ words: [p.n], x: AC.x, y, z: p.z - 0.062, nx: 0, nz: -1, size: 0.7, age: 0.05, seed: 5771 + i });
     return { ...p, ins };
   });
-  const pequena = lamparina(0.85, 14);
+  const pequena = lamparina(0.85, 14, 0.36);
   let irRev = -1;
   let irQuieto = 0;
   const ir = { alvo: null as (typeof placas)[number] | null, z: AC.z0, t: 0, k: 1, usou: 0, feito: null as string | null };
 
   // ══ A LUZ ══
   kit.torch(X0 + 0.02, 3.0, -9.5, 1, 0, 0.3, 0xff9a3c, 16);
-  kit.torch(-1.5, 3.2, Z1 - 0.02, 0, -1, 2.1, 0xff9a3c, 16);
+  kit.torch(-2.9, 3.2, Z1 - 0.02, 0, -1, 2.1, 0xff9a3c, 16);
   kit.torch(3.4, 4.6, Z0 + 0.02, 0, 1, 1.2, 0xff9a3c, 16);
   kit.light(4.2, 5.6, -10.8, 0xb8b4cc, 24);
   kit.light(4.2, 5.6, -4.2, 0xb8b4cc, 24);
@@ -323,6 +326,7 @@ export function buildC5BocaSeca(ctx: Ctx): Room {
   let kL = 1;
   let tocou = 0; // (as palavras já soadas da pedra que a luz lê)
   const soa = (key: string, at: THREE.Vector3, vol = 1) => void (ctx.here() && ctx.sfx('cap5', key, at, vol));
+  const longe = () => 1 / (1 + (Math.max(0, pequena.g.position.distanceTo(ctx.player.pos) - 1.5) / 4) ** 1.3); // (a lamparina do achado se afasta: some aos poucos)
   const le = () => {
     for (const p of pedras) if (!p.sobe) for (const c of p.casas) c.palavra = palavraNaCasa(pontosDe(c), CASA_S, CASA_F, LEXICO);
     casaIr.palavra = palavraNaCasa(pontosDe(casaIr), CASA_S, CASA_F, LEXICO);
@@ -362,7 +366,8 @@ export function buildC5BocaSeca(ctx: Ctx): Room {
     le();
     corrida = { r: corre(ORDEM, frases(), SALA.partida), i: 0, fase: 'le', t: 0 };
     tocou = 0;
-    soa('dente', V(TR.x, TR.y, zL));
+    soa('argola', V(X1, 1.3, zPorta));
+    soa('solta', V(TR.x, TR.y, zL));
   };
   const estado = () => ({ erguidas: pedras.filter((p) => p.sobe).map((p) => p.nome), luz: corrida ? corrida.fase : 'parada', giz: pedras.flatMap((p) => p.casas.map((c) => c.palavra)), resolvida: solved }); // i18n-ok
   if (import.meta.env.DEV)
@@ -382,7 +387,7 @@ export function buildC5BocaSeca(ctx: Ctx): Room {
 
   const groundY = (x: number, z: number) => {
     if (z <= PAT.z1 && x <= PAT.x1) return PAT.y;
-    if (x < ESC.x0 || x > ESC.x1 || z >= ESC.zLow || z <= PAT.z1) return 0;
+    if (x < ESC.x0 || x > ESC.x1 || z >= ESC.zLow || z <= PAT.z1) return fundo7(x, z);
     return Math.min(PAT.y, (Math.ceil((ESC.zLow - z) / dp - 1e-6) * PAT.y) / ESC.n);
   };
 
@@ -405,7 +410,12 @@ export function buildC5BocaSeca(ctx: Ctx): Room {
     fog: { color: '#0a0812', near: 18, far: 44 },
     ambient: { color: 0x78708e, intensity: 1.9 },
     boxes: [...boxes, ...kit.boxes],
-    ambience: { size: 0.6, quarto: { trickle: 0, trickleNear: 0, dripBase: 0, dripEvery: [60, 120], dripFar: 1, windTone: 0.4, verbLP: 5200, nearK: 1 } }, // (seca: nenhuma gota)
+    // (seca, a única do capítulo: nenhuma gota, nenhum fio, quase nada do vazio; o pó come o claro do eco e a cauda é curta. De vez em quando ela cede: docs/cap5/som.md)
+    ambience: {
+      size: 0.48,
+      quarto: { air: 0, trickle: 0, trickleNear: 0, dripBase: 0, dripEvery: [60, 120], dripFar: 1, windTone: 0.5, verbLP: 3000, sizeK: 0.7, nearK: 1.25, caverna: 0.02 },
+      raros: [{ som: 'c5seco', cada: [35, 85], quando: () => !corrida && !ir.alvo }],
+    },
     surfaceAt: () => 'stone',
     eco: true,
     interactables: [
@@ -447,13 +457,13 @@ export function buildC5BocaSeca(ctx: Ctx): Room {
         const s = c.r.passos[c.i];
         const p = pedra(s.em);
         c.t += dt;
-        const morre = () => ((c.fase = 'morre'), (c.t = 0), soa('emperra', V(TR.x, TR.lamparina, zL), 0.8)); // i18n-ok
+        const morre = () => ((c.fase = 'morre'), (c.t = 0), soa('morre', V(TR.x, TR.lamparina, zL))); // i18n-ok
         if (c.fase === 'le') {
           lendo = s.em;
           lidas = Math.min(6, Math.floor(c.t / TP.palavra) + 1);
           if (lidas > tocou && c.t < 6 * TP.palavra) {
             tocou = lidas;
-            soa('palavra', V(LJ.face, 1.6, p.z), 0.6);
+            soa(lidas % 3 === 1 ? 'letra0' : 'letra1', V(LJ.face, 1.6, p.z)); // (a primeira de cada linha, um pouco mais forte)
           }
           if (!s.pega && c.t > 3 * TP.palavra) morre();
           else if (c.t > 6 * TP.palavra) {
@@ -463,7 +473,7 @@ export function buildC5BocaSeca(ctx: Ctx): Room {
               const q = pedra(s.pega);
               q.sobe = true;
               levaGiz(q);
-              soa('portinhola', V(X1, 3, q.z));
+              soa('laje', V(X1, 3, q.z));
             }
           }
         } else if (c.fase === 'cumpre') {
@@ -477,8 +487,11 @@ export function buildC5BocaSeca(ctx: Ctx): Room {
           const alvo = lugar(s.vai!);
           const d = alvo - zL;
           const passo = TP.vel * dt;
-          if (Math.abs(d) > passo) zL += Math.sign(d) * passo;
-          else {
+          if (Math.abs(d) > passo) {
+            zL += Math.sign(d) * passo;
+            soa('trilho', luzinha.g.position);
+          } else {
+            if (d) soa('chega', luzinha.g.position);
             zL = alvo;
             if (s.vai !== 'porta') {
               c.i++;
@@ -524,12 +537,16 @@ export function buildC5BocaSeca(ctx: Ctx): Room {
         ir.feito = casaIr.palavra;
         ir.alvo = placas.find((p) => p.n === casaIr.palavra) ?? null;
         ir.t = 0;
-        if (ir.alvo) soa('palavra', V(ex, ey, AC.face), 0.6);
+        if (ir.alvo) soa('letra0', V(ex, ey, AC.face));
       }
       if (ir.alvo) {
         ir.t += dt;
+        const anda = ir.z < ir.alvo.z - 0.26;
         if (ir.t > 0.7) ir.z = Math.min(ir.alvo.z - 0.25, ir.z + dt * 2.4);
+        if (ir.t > 0.7 && ir.t - dt <= 0.7) soa('solta', pequena.g.position, 0.6);
+        if (ir.t > 0.7 && anda) soa(ir.z < ir.alvo.z - 0.26 ? 'trilhoP' : 'chega', pequena.g.position, longe());
         if (ir.z >= ir.alvo.z - 0.26) {
+          if (ir.k >= 1 && ir.t - Math.max(ir.usou, 0) > 2.6 && ir.usou) soa('pequena', pequena.g.position, longe());
           if (ir.usou !== -1) ir.usou = ir.usou > 0 ? ir.usou : ir.t;
           const passou = ir.t - ir.usou;
           if (passou > 2.6) ir.k = Math.max(0, ir.k - dt / 0.8);
@@ -537,6 +554,7 @@ export function buildC5BocaSeca(ctx: Ctx): Room {
             ir.alvo = null;
             ir.z = AC.z0;
             ir.usou = 0;
+            soa('pega', V(AC.x, yTrilho(AC.z0), AC.z0));
           }
         }
       } else if (ir.k < 1) ir.k = Math.min(1, ir.k + dt / 0.8);

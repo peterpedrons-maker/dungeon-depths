@@ -5,7 +5,7 @@
 // O navegador só libera áudio depois de um toque/tecla: unlock() cria tudo nesse momento.
 import { chapterRoom, type ChapterRoom } from './ambience';
 import { A_TOA, A_TOA_ESPERA, C4_AT, C4_FILES, cap4, lugar4, type Mesa } from './audioCap4';
-import { barra5, cap5, deslizar, longe5, lugar5, type EntaoSom } from './audioCap5';
+import { barra5, cap5, CORRE5, deslizar, longe5, lugar5, PARA5, type EntaoSom } from './audioCap5';
 import { phrase2, type Note2 } from './music2';
 import { phrase3, PROG3 } from './music3';
 import { phrase4, PROG4 } from './music4';
@@ -243,7 +243,7 @@ const sstep = (a: number, b: number, x: number) => {
 const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
 
 // Muda quando qualquer arquivo de áudio é trocado: força o navegador/PWA a baixar de novo
-const AUDIO_VERSION = 31;
+const AUDIO_VERSION = 32;
 
 const SFX_FILES = [
   'step_stone_l', 'step_stone_r', 'step_stair_l', 'step_stair_r', 'step_rubble_l', 'step_rubble_r', 'step_rug', 'step_plate', 'step_water',
@@ -1061,7 +1061,7 @@ export class Sfx {
   private c4Raw = new Map<string, ArrayBuffer>();
   private c4On = false;
   private c4Gen = 0;
-  private c4L: Record<FonteSom | 'cav' | 'desliza' | 'luz' | 'bola0' | 'bola1' | 'bola2', LazyLoop | null> | null = null;
+  private c4L: Record<FonteSom | 'cav' | 'desliza' | 'luz' | 'bola0' | 'bola1' | 'bola2' | 'trilho' | 'polida', LazyLoop | null> | null = null;
   private bicaTom = 1; // (a altura da última bica: saindo de perto, ela some sem mudar de altura)
   private c4Tick() {
     const want = !!this.vg || this.contoN > 0 || (this.amb.chapter ?? 1) >= 4;
@@ -1119,6 +1119,9 @@ export class Sfx {
       bola0: mk('c5_rola', { lp: 5000, pan: true, verb: [this.space, 0.25] }),
       bola1: mk('c5_rola', { lp: 3600, pan: true, verb: [this.space, 0.25] }),
       bola2: mk('c5_rola', { lp: 2600, pan: true, verb: [this.space, 0.25] }),
+      // (a lamparina no trilho, s7; a pedra no chão polido, s8)
+      trilho: mk('c5_trilho', { lp: 4200, pan: true, verb: [this.space, 0.3] }),
+      polida: mk('c5_polida', { lp: 2400, pan: true, verb: [this.space, 0.25] }),
     };
   }
   // (do `ambientTick`, ~10 vezes por segundo) as águas e o cristal por perto, e o ar da caverna em volta das ruínas
@@ -1968,9 +1971,17 @@ export class Sfx {
           this.fundo = { em: now, k: v, pan }; // (a cada passo do voo: só diz onde ele está)
           break;
         }
+        if (key && CORRE5[key]) {
+          this.corrida(key, v, pan);
+          break;
+        }
         if (key?.startsWith('rola')) {
           this.rola(+key[4], key[5], v, pan);
           break;
+        }
+        if (key && PARA5.test(key)) {
+          for (const c of Object.values(this.corridaV)) c.em = -9;
+          this.entaoTick(now);
         }
         cap5(this.mesa(), key ?? '', v, pan);
         break;
@@ -2435,9 +2446,33 @@ export class Sfx {
     if (piso === 'c') return;
     for (; b.barra < now + 0.05; b.barra += piso === 'g' ? 0.114 : 0.186) barra5(this.mesa(), tam, v, pan, Math.max(0, b.barra - now));
   }
+  // A LAMPARINA NO TRILHO (s7) e A PEDRA NO CHÃO POLIDO (s8, docs/cap5/som.md), chamadas a cada quadro enquanto correm (`CORRE5`, audioCap5.ts): um laço de cada,
+  // e se duas coisas o pedem ao mesmo tempo (a lamparina grande e a pequena) vale a mais forte. Sem chamada por 0,15 s, calam;
+  // e na hora, se ela bateu ou chegou (`cap5`, PARA5)
+  private corridaV = { trilho: { em: -9, v: 0, pan: 0, r: 1, lp: 4000 }, polida: { em: -9, v: 0, pan: 0, r: 1, lp: 2000 } };
+  private corrida(key: string, v: number, pan: number) {
+    if (!this.ac) return;
+    const now = this.ac.currentTime;
+    const [qual, vol, r, lp] = CORRE5[key];
+    const c = this.corridaV[qual];
+    if (now - c.em < 0.05 && c.r !== r && c.v > vol * v) return;
+    // (v < 1 = mais longe: também mais abafada)
+    Object.assign(c, { em: now, v: vol * v, pan, r, lp: lp * Math.max(0.3, Math.min(1, v)) });
+    this.entaoTick(now);
+  }
   private entaoTick(now: number) {
     const L = this.c4L;
     if (!L) return;
+    for (const k of ['trilho', 'polida'] as const) {
+      const q = L[k];
+      const c = this.corridaV[k];
+      const on = this.mode !== 2 && !this.amb.paused && now - c.em < 0.15;
+      if (!q || (!on && !q.playing)) continue;
+      q.set(on ? c.v : 0, now, on ? 0.035 : 0.02, c.r);
+      if (!on) continue;
+      q.lp.frequency.setTargetAtTime(c.lp, now, 0.1);
+      q.pan?.pan.setTargetAtTime(Math.max(-1, Math.min(1, c.pan)) * 0.75, now, 0.06);
+    }
     this.bolaV.forEach((b, i) => {
       const q = L[`bola${i}` as 'bola0'];
       const on = this.mode !== 2 && !this.amb.paused && now - b.em < 0.1;

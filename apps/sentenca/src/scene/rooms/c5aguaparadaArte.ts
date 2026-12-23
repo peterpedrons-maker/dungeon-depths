@@ -160,7 +160,7 @@ export function rocha6(U: Luz5, M: Medidas6, o: { claro?: number; brilho?: numbe
 // ══ AS FORMAS ══
 type P3 = [number, number, number];
 // uma folha (nu × nv) de um ponto (i, j); `pula` = as casas vazias. A frente é o lado de `olha`
-function folha(nu: number, nv: number, P: (i: number, j: number) => P3, olha: (c: THREE.Vector3) => THREE.Vector3, pula?: (i: number, j: number) => boolean) {
+export function folha(nu: number, nv: number, P: (i: number, j: number) => P3, olha: (c: THREE.Vector3) => THREE.Vector3, pula?: (i: number, j: number) => boolean) {
   const pos: number[] = [];
   const idx: number[] = [];
   for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) pos.push(...P(i, j));

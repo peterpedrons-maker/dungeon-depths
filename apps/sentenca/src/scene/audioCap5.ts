@@ -1,5 +1,5 @@
 // OS SONS DO CAPÍTULO 5, O DESLIZAR (sonoplasta; docs/cap5/som.md): as misturas, no motor de som (audio.ts), das gravações do capítulo (c5_*.mp3;
-// tools/build_audio.py, 22ª a 24ª e 26ª levas; créditos em public/audio/CREDITS.txt) com as que o jogo já tinha.
+// tools/build_audio.py, 22ª a 24ª, 26ª e 27ª levas; créditos em public/audio/CREDITS.txt) com as que o jogo já tinha.
 //  · `deslizar` = o gesto e a cadeia (engine/entao.ts chama `sfx.entao`); os dois laços (o dado correndo, a luz correndo) moram em audio.ts, `entaoTick`;
 //  · `cap5` = o que as salas fazem: ctx.sfx('cap5', chave, onde).
 // Pedra lisa e molhada: nada aqui raspa. E o som diz QUANDO e DE QUE LADO uma peça aconteceu, nunca se era a hora dela.
@@ -15,6 +15,8 @@ const AT = {
   tecla: [0, 0.28], sobe: [0.3, 0.2], anda: [0.55, 1.9], calha: [2.5, 0.7], // c5_ferro
   chapa: [0, 0.5], grade: [0.55, 0.42], barra: [1.0, 0.09], taca: [1.1, 0.72], aro: [1.85, 0.33], sucata: [2.2, 0.8], // c5_bola
   corre: [0, 4.42], para: [4.45, 0.34], // c5_folha (`para` do dado, acima, é `paraDado`)
+  argola: [0, 0.36], solta: [0.4, 0.4], chega: [0.85, 0.45], letra: [1.35, 0.19], morre: [1.6, 1.12], pequena: [2.8, 0.7], // c5_lamparina
+  passa: [0, 0.36], bate: [0.5, 0.42], treme: [1.05, 0.28], sai: [1.4, 0.2], vao: [1.7, 1.55], // c5_baque
 } as const satisfies Record<string, readonly [number, number]>;
 
 // 'pousa' = o dado assenta numa peça (o começo do rastro); 'sai' = o empurrão pega; 'para' = ele chega; 'nao' = o empurrão não sai; 'apaga' = o rastro
@@ -85,6 +87,20 @@ const CACHO = { cacho1: ['um', 0.52, 1], cacho2: ['dois', 0.42, 1], cacho3: ['do
 const BOLA = { r: [1.5, 1.14, 0.86], v: [0.26, 0.36, 0.48] } as const;
 // (a barra da grade que passa por baixo dela: audio.ts, `rola`, no ritmo do vão)
 export const barra5 = (M: Mesa, tam: number, v: number, pan: number, delay: number) => M.t('c5_bola', 0.3 * BOLA.v[tam] * v, BOLA.r[tam], delay, 0.15, lado(pan, 0.7), 0, ...AT.barra);
+// (s7) as palavras que a luz lê: até trinta numa corrida. Depois da primeira pedra elas vão para o fundo
+const lidas = new WeakMap<Mesa, number[]>();
+// (s8) as pedras do chão polido: a leve, a grande, a da porta. A mesma gravação, mais grave e mais forte com o tamanho
+const PEDRA = { r: [1.12, 0.84, 0.72], v: [0.5, 0.64, 0.72] } as const;
+// OS LAÇOS DAS SALAS 7 E 8, chamados a cada quadro enquanto a coisa corre (audio.ts, `corrida`): [laço, volume, altura, até quantos Hz]
+export const CORRE5: Record<string, readonly ['trilho' | 'polida', number, number, number]> = {
+  trilho: ['trilho', 0.17, 1, 4200], // (s7) a lamparina
+  trilhoP: ['trilho', 0.1, 1.28, 3600], // a pequena, do achado de IR
+  polida0: ['polida', 0.42, 1.15, 2600], // (s8) a pedra leve
+  polida1: ['polida', 0.55, 0.86, 1900], // a grande
+  polida2: ['polida', 0.6, 0.74, 1700], // a da porta
+};
+// os sons que param os laços na hora: a que bateu tem de calar antes de a outra sair
+export const PARA5 = /^(passa|para|chega|vao)/;
 // (s6) a folha correndo, para calar se a cena é pulada
 const folhas = new WeakMap<Mesa, ReturnType<Mesa['t']>>();
 
@@ -235,6 +251,69 @@ export function cap5(M: Mesa, key: string, v: number, pan: number) {
       M.s('c5_longe', 0.32 * v, 1, 0.07, 0.9, p, 0, ...AT.agua, true);
       return;
   }
+  // ── (s7, «Boca Seca») A LAMPARINA E AS PEDRAS QUE SÃO FRASES. Seco: ferro, corrente, brasa e pó; nenhuma água. Nada diz se a frase serve nem por que a luz morreu ──
+  switch (key) {
+    case 'argola': // quem bate na porta (aqui a argola solta a lamparina; na s8, a pedra da porta treme com ela)
+      M.t('c5_lamparina', 0.5 * v, 1, 0, 0.4, p, 0, ...AT.argola);
+      return;
+    case 'solta': // a trava do trilho solta o gancho, um nada depois da argola
+      M.t('c5_lamparina', 0.42 * v, 1, 0.16, 0.3, p, 0, ...AT.solta);
+      return;
+    case 'chega': // a roda no batente, e a alça que ainda balança
+      M.t('c5_lamparina', 0.5 * v, 1, 0, 0.3, p, 0, ...AT.chega);
+      return;
+    case 'letra0': // uma palavra lida: a mesma brasa para todas; só a primeira de cada linha é um pouco mais forte (PEGAR, ENTÃO): ouve-se ler
+    case 'letra1': {
+      let L = lidas.get(M);
+      if (!L) lidas.set(M, (L = []));
+      while (L.length && M.now - L[0] > 14) L.shift();
+      const g = (key === 'letra0' ? 1 : 0.66) * (1 - 0.35 * Math.min(1, Math.max(0, L.length - 6) / 6));
+      L.push(M.now);
+      M.t('c5_lamparina', 0.4 * v * g, 1, 0, 0.18, p, 0, ...AT.letra);
+      return;
+    }
+    case 'laje': // a pedra sobe na corrente (1,2 s) e para no alto
+      M.musica(0.7, 1.4, 1.4);
+      M.abre(2);
+      M.s('c5_laje', 0.62 * v, 1, 0, 0.35, p);
+      return;
+    case 'morre': // a luz morre (0,9 s, o tempo do desenho): sempre a mesma, por qualquer razão
+      M.musica(0.6, 1.2, 1.6);
+      M.abre(1.4);
+      M.t('c5_lamparina', 0.62 * v, 1, 0, 0.35, p, 0, ...AT.morre);
+      return;
+    case 'pequena': // (o achado) a luz de lá se apaga, sem ferro: não é um erro; e a chama nova pega no lugar dela
+      M.t('c5_lamparina', 0.4 * v, 1.1, 0, 0.35, p, 0, ...AT.pequena);
+      return;
+    case 'pega':
+      M.s('ignite_small', 0.15 * v, 1.5, 0, 0.3, p, 4600, 0, 0.5);
+      return;
+    // ── (s8, «Com Licença») AS PEDRAS NO CHÃO POLIDO. Escorregam (o laço, `CORRE5`), nunca raspam. O baque que passa e o que para são sons diferentes ──
+    case 'vao': // a pedra da porta assenta uma casa para o leste, a soleira sobe, o ar do corredor entra; e o violoncelo de toda porta que a Casa abre
+      M.musica(0.65, 1.6, 1.6);
+      M.abre(2);
+      M.t('c5_baque', 0.95 * v, 1, 0, 0.4, p, 0, ...AT.vao);
+      M.n('cello', 36, 0.1, 0.42, { verb: 0.8 });
+      return;
+  }
+  // (o último algarismo é o tamanho: 0 a leve, 1 a grande, 2 a da porta)
+  const q = /^(sai|treme|para|passa)([012])([012])?$/.exec(key);
+  if (q) {
+    const a = +q[2];
+    if (q[1] === 'sai') M.t('c5_baque', 0.6 * v, PEDRA.r[a], 0, 0.2, p, 0, ...AT.sai);
+    else if (q[1] === 'treme') M.t('c5_baque', (a ? 0.7 : 0.5) * v, [1.15, 0.92, 0.84][a], 0, 0.2, p, 0, ...AT.treme);
+    else if (q[1] === 'para') {
+      M.abre(0.8);
+      M.t('c5_baque', PEDRA.v[a] * v, PEDRA.r[a], 0, 0.35, p, 0, AT.bate[0], AT.bate[1] / PEDRA.r[a]);
+    } else {
+      // O BAQUE QUE PASSA, a mecânica da sala: a que chega bate (claro, na altura dela) e, 70 ms depois, responde a que sai, na altura DELA
+      const b = +(q[3] ?? 0);
+      M.abre(0.8);
+      M.t('c5_baque', PEDRA.v[a] * 0.95 * v, PEDRA.r[a], 0, 0.3, p, 0, AT.passa[0], AT.passa[1] / PEDRA.r[a]);
+      M.t('c5_baque', PEDRA.v[b] * 0.6 * v, PEDRA.r[b] * 0.8, 0.07, 0.3, p, 1800, AT.passa[0], AT.passa[1] / (PEDRA.r[b] * 0.8));
+    }
+    return;
+  }
   // (s5) a bola: na chapa, na grade, na taça dela, no aro da de outra, na sucata. A chave diz o tamanho (0 a 2): 'taca1'
   const b = /^(chapa|grade|taca|aro|sucata)([012])$/.exec(key);
   if (!b) return;
@@ -258,6 +337,7 @@ export function longe5(M: Mesa, impacto: number, k: number, pan: number) {
 let goles = 0;
 let ferros = 0;
 let gotas = 0;
+let secos = 0;
 export function lugar5(M: Mesa, key: string, v: number, pan: number) {
   const p = lado(pan, 0.7);
   if (key === 'c5gole') {
@@ -274,6 +354,31 @@ export function lugar5(M: Mesa, key: string, v: number, pan: number) {
     if (k === 0) M.s('c5_balanca', 0.13 * v, 0.62, 0, 0.9, p, 1300, ...AT.range);
     else if (k === 1) for (const [t, g, r] of [[0, 1, 0.8], [0.42, 0.5, 0.7]]) M.s('c5_bola', 0.13 * g * v, r, t, 0.9, p, 2600, AT.barra[0], 0.11);
     else M.s('scale_settle', 0.2 * v, 0.78, 0, 0.9, p, 1900, 0.62, 0.9);
+    return;
+  }
+  if (key === 'c5seco') {
+    // (s7) a sala seca cede: um fio de pó que escorre da rocha; uma corrente parada que estala; a pedra que assenta, longe. Em rodízio, só com a luz parada
+    const k = secos++ % 3;
+    if (k === 0) M.s('step_rubble_l', 0.1 * v, 1.9, 0, 0.6, p, 4200), M.s('step_rubble_r', 0.06 * v, 2.2, 0.35, 0.6, p, 4200);
+    else if (k === 1) M.s('scale_settle', 0.2 * v, 0.92, 0, 0.7, p, 2400, 0.62, 0.8);
+    else M.s('settle', 0.14 * v, 0.85, 0, 0.8, p, 1400);
+    return;
+  }
+  if (key === 'c5lajeAbre') {
+    // (s8) A PASSAGEM DELE: a laje recua um palmo (0,3 s) e corre para dentro da parede (até 1,1 s). Só o grave da pedra: o 13º passo cai no meio, e tem de se contar
+    M.s('latch_open', 0.2 * v, 0.6, 0.02, 0.7, p, 1300);
+    M.s('c4_pedra', 0.2 * v, 0.8, 0.12, 0.6, p, 800);
+    M.t('roll', 0.26 * v, 0.72, 0.28, 0.5, p, 420, 0.4, 0.84);
+    M.s('c4_pedra', 0.14 * v, 0.7, 0.92, 0.7, p, 600);
+    return;
+  }
+  if (key === 'c5lajeFecha') {
+    // e se fecha atrás dele (1,2 s): corre de volta, sai rente à parede, encosta; e o trinco, do lado de lá
+    M.abre(2.4);
+    M.t('roll', 0.32 * v, 0.72, 0, 0.6, p, 560, 0.4, 0.95);
+    M.s('c4_pedra', 0.42 * v, 0.66, 1.0, 0.8, p, 1300);
+    M.s('boom', 0.07 * v, 0.85, 1.18, 0.8, p, 320);
+    M.s('latch_shut', 0.24 * v, 0.6, 1.5, 0.8, p, 1300);
     return;
   }
   if (key === 'c5gota') {

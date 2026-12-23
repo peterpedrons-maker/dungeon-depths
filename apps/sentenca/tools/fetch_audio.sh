@@ -133,6 +133,7 @@ get splash2_0.wav balde_splash2.wav
 get water-splash-slime-sfx.zip water-splash-slime-sfx.zip
 get "breathing%20tired.wav" breathing_tired.wav
 # 26ª leva, AS SALAS 5 E 6 DO CAPÍTULO 5 (docs/cap5/som.md): nada novo para baixar. Só ela: build_audio.py <pasta> public/audio c5_ferro c5_bola c5_rola c5_folha
+# 27ª leva, AS SALAS 7 E 8 DO CAPÍTULO 5 (docs/cap5/som.md): nada novo para baixar. Só ela: build_audio.py <pasta> public/audio c5_lamparina c5_trilho c5_laje c5_polida c5_baque
 mkdir -p x; cd x
 for z in RPGsounds_Kenney 100-CC0-SFX_0 sfx_100_v2 steam_hisses sfx_breaking_and_falling fire_staff winch 100-CC0-wood-metal-SFX clangs metal27 accessory water-splash-slime-sfx; do mkdir -p $z; unzip -qo ../$z.zip -d $z; done
 python3 -I - <<'PY'

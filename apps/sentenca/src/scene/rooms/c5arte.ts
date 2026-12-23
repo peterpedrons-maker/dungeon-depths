@@ -175,11 +175,20 @@ export interface Espelho5 {
 }
 export const NESPELHO = 9;
 const PXM = 48;
+// (para a sala que pinta o próprio chão: a cor, o LISO (0 = áspero; as duas telas nas mesmas medidas), metros → pixels e o acaso dela)
+export interface Telas5 {
+  g: CanvasRenderingContext2D;
+  mg: CanvasRenderingContext2D;
+  px: (x: number) => number;
+  pz: (z: number) => number;
+  m: number;
+  r: () => number;
+}
 const hexa = (r: number, g: number, b: number, a = 1) => `rgba(${Math.round(r)},${Math.round(g)},${Math.round(b)},${a})`;
 export function chao5(
   U: Luz5,
   C: { X0: number; X1: number; Z0: number; Z1: number },
-  o: { paradas: ParadaSala[]; faixas: string[][]; larg: number; lajeado?: [number, number]; placas?: [number, number][]; molhado?: number[][]; seed: number; espelho?: Espelho5 },
+  o: { paradas: ParadaSala[]; faixas: string[][]; larg: number; lajeado?: [number, number]; placas?: [number, number][]; molhado?: number[][]; seed: number; espelho?: Espelho5; pinta?: (t: Telas5) => void },
 ) {
   const W = Math.round((C.X1 - C.X0) * PXM);
   const H = Math.round((C.Z1 - C.Z0) * PXM);
@@ -258,6 +267,7 @@ export function chao5(
   mg.scale(0.5, 0.5);
   mg.fillStyle = '#000';
   mg.fillRect(0, 0, W, H);
+  o.pinta?.({ g, mg, px, pz, m: PXM, r }); // (o que só esta sala tem no chão: por cima das lajes, por baixo das faixas)
   // a beira molhada do sulco d'água
   for (const [x0, z0, x1, z1] of o.molhado ?? [])
     for (let k = 6; k > 0; k--) {

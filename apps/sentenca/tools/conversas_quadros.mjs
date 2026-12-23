@@ -174,6 +174,8 @@ const SALAS = {
   'trib-a': sala('otribunaldosrumores', [3.73, -12.7, 0, -0.22]),
   'eco-a': sala('abalancagrande', [-6.5, -7.8, Math.PI / 2, -0.22], { pes: 0 }),
   'troca-a': sala('todoscontramim', [-3.5, -20.6, Math.PI / 2, -0.22]),
+  // (cap. 5) o dado, na mão, diz que conhece o Escrivão, que está diante da porta
+  'licenca-a': sala('comlicenca&cap5=1', [1.2, -4.2, -2.28, -0.08], { dado: true, fala: ['eu', 'lembrar', 'ele'] }),
   // ele lá em cima, na ponte, com o lampião (`__sempreX` o põe parado num ponto do tabuleiro)
   'sempre-a': sala('sempreembaixodaluz', [1.2, -6, Math.PI, 1.15], {
     antes: () => {
@@ -191,7 +193,7 @@ const RECORTES = {
   'vest-a': [500, 270, 440], 'vest-b': [500, 270, 440], 'cinzas-a': [500, 270, 440], 'giz-c': [520, 250, 420],
   'giz-a': [300, 170, 420], 'giz-b': [380, 220, 260], 'museu-a': [300, 130, 420],
   'trib-a': [240, 90, 480], 'eco-a': [260, 130, 440], 'troca-a': [240, 150, 460],
-  'sempre-a': [290, 30, 380],
+  'sempre-a': [290, 30, 380], 'licenca-a': [500, 270, 440],
   // o prólogo (o filme a giz, §261): quadros de 1280×720 da tela cheia (telaviva.ts em 214×120, sem a cidade atrás: a briga, «vejam», a boca 2 com a
   // frase inteira, o cerco), pela opção --de
   'conto1-a': [0, 0, 1240], 'conto1-b': [230, 60, 1040], 'conto1-c': [200, 40, 1000], 'conto1-d': [0, 0, 1240], 'conto1-e': [140, 0, 1100],

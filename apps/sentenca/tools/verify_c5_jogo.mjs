@@ -37,7 +37,19 @@ async function abre(ir, semPerguntas) {
     });
   await page.goto(`${URL0}?cap5=1&ir=${ir}&titulo=0&intro=0&splash=0&lang=pt`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.__mdd?.entao && window.__mdd.boot().mode === 'play', null, { timeout: 90000 });
-  await page.waitForTimeout(1500);
+  // (sem placa de vídeo, a sala leva até 20 s montando os materiais: só começa com a imagem firme, senão os prazos abaixo estouram sozinhos)
+  await page.evaluate(() => new Promise((pronto) => {
+    const t0 = performance.now();
+    let ant = t0, bons = 0;
+    const f = () => {
+      const t = performance.now();
+      bons = t - ant < 350 ? bons + 1 : 0;
+      ant = t;
+      if (bons >= 12 || t - t0 > 45000) pronto();
+      else requestAnimationFrame(f);
+    };
+    requestAnimationFrame(f);
+  }));
   const i = await page.evaluate((n) => window.__mdd.rooms().findIndex((r) => JSON.stringify(r).includes(n)), NOME[ir]);
   const ate = (f, arg, ms = 40000) => page.waitForFunction(f, arg, { timeout: ms, polling: 30 }).then(() => true, () => false);
   const vai = (x, z, a, b, c, feet) =>

@@ -222,3 +222,52 @@ O celular emulado, com o reflexo ligado, dá os mesmos números; antes ele não 
 - Da entrada, no celular, ele tem uns 13 pontos de altura: lê-se a figura, não o gesto. O gesto se lê da margem, onde a cena acontece.
 - Os cantos do sul são quase retos por causa das portas, e a parede do leste é a mais simples.
 - Nenhum aparelho de verdade foi medido.
+
+# A sala 7 («Boca Seca») · 23/12
+**Para que servia:** a bica da Casa. A água saía de uma boca redonda no alto da parede do sul, caía numa bacia, corria por uma calha e sumia num ralo ao pé
+do patamar. Ali se enchiam cântaros. Parou, e ninguém mexeu em nada. O puzzle e as colisões ficam em `rooms/c5bocaseca.ts`; a arte, em `rooms/c5bocasecaArte.ts`.
+
+- **A boca** (o ponto focal): um túnel preto com aro de pedra clara, dentes de calcário e uma língua de calcário até o chão, onde a água descia. O único
+  movimento é um fio de pó que cai dela. O nome da sala se lê da entrada, sem texto.
+- **O seco:** a mesma pedra do capítulo, sem brilho e com menos violeta; cinco riscos de sal nas paredes (os níveis da água, cada um mais baixo);
+  na bacia e na calha, lama partida e sal nas beiras. A bacia afunda 34 cm e a calha 17: anda-se por dentro, e o dado também.
+- **A parede das pedras:** lisa, escura, sem sal (os riscos somem antes dela). Com a pedra no alto, o lugar dela é só preto.
+- **As seis pedras:** lascadas nas beiras, cintas e duas correntes cada, que sobem com ela. O corpo é mais escuro que o das outras placas: é o que mantém
+  aberto o miolo do ZERO, que se lê anel de perto e do meio da sala.
+- **Fogo:** a lamparina do trilho e duas tochas. A do sul foi para x -2,9, longe das pedras.
+
+# A sala 8 («Com Licença») · 23/12
+**Para que servia:** uma antessala, onde se esperava a vez. Por isso o chão polido, a parede lisa do leste e a faixa gasta ao lado dela. Num canto, tocos de
+vela de quem esperou. A arte fica em `rooms/c5comlicencaArte.ts`; a cena (`licencaCena.ts`) não mudou em lógica, fases nem tempos.
+
+- **O chão** é uma malha só. As juntas são conta no material: 3 cm, e nunca menos de um pixel, para se contar casa a casa de longe. O polido devolve as pedras, os
+  tocos, a pedra da porta e a janela (conta no material, sem desenhar a sala outra vez; na qualidade baixa, não há esse reflexo).
+- **O que anda é claro e de quina reta; o que não anda** é toco de rocha da cor da parede.
+- **A janela do norte** mostra o abismo por conta no vidro (a parede de lá e o fogo da sala 4, no lugar certo): nenhuma sala a mais se desenha. De fora ela já
+  existia, com o ESPERAR; conferida da beira.
+- **A parede do leste** é de lajes de 1,1 m, lisas, sem relevo. A que se abre tem o tamanho, o tom e a junta das vizinhas. Três coisas a denunciavam e saíram: a
+  fresta em volta (o contorno do desenho a riscava de preto), a sombra na junta e a luz direta. Por isso **essa parede não recebe luz direta**: só a da janela.
+- **Por dentro da laje:** um vão escuro com arco e três degraus que sobem. Só se desenha com ela aberta.
+- **O rego gasto** vai de onde ele espera para o norte, fora do tabuleiro, e se desfaz aos poucos, sem ponta que mostre a laje.
+
+## O que se mediu nas duas (emulado, PC; desenhos / triângulos)
+
+| vista | antes | depois |
+|---|---|---|
+| s7, quem chega | 136 / 16 mil | 129 / 56 mil |
+| s7, as seis pedras | 213 / 12 mil | 193 / 56 mil |
+| s7, de perto | 137 / 9 mil | 121 / 49 mil |
+| s7, de volta para a entrada | 199 / 27 mil | 197 / 59 mil |
+| s8, quem chega | 80 / 9 mil | 69 / 12 mil |
+| s8, ele | 47 / 6 mil | 35 / 8 mil |
+| s8, a janela | 45 / 9 mil | 30 / 12 mil |
+| s8, a porta | 139 / 11 mil | 127 / 52 mil |
+| s8, para o oeste (a pior) | 228 / 17 mil | 211 / 63 mil |
+
+As duas últimas da s8 incluem a sala 7, à vista pela porta. O tempo por quadro não foi medido.
+
+## O que falta
+- Nenhum aparelho de verdade foi medido. O reflexo da s8 é conta por pixel: se pesar no celular, é o primeiro a desligar.
+- Os triângulos da s7 triplicaram ou mais (as pedras lascadas, as correntes e o chão com relevo). Dá para cortar nas correntes.
+- s7, da entrada: as pedras ficam de lado e só se leem quando se entra.
+- s8: da entrada ele aparece pequeno, meio tapado pela pedra da porta. Do meio da sala, os tocos do canto o tapam da cintura para baixo até ele andar.

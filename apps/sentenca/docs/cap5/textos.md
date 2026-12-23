@@ -588,3 +588,327 @@ esquecer: T('esquecer', 'forget', 'olvidar'),
 2. **`eu lembrar ele`:** sem ler LEMBRAR, dá para sentir que o dado falou **dele**?
 3. **O Contador:** percebe-se que ele conta os passos, e de quem, antes do pensamento dizer?
 4. **A pergunta IR,** quando a s7 existir: quem erra com «então» acha o erro justo?
+
+---
+
+## 12. A sala 9, «Bem Encerado»: o que não depende do puzzle · em definitivo · 23/12
+O puzzle (a máquina que se repete) é do `enigmista` e está em projeto. Nenhum pensamento nesta sala.
+
+### 12.1 O nome, a legenda e o título
+
+| | pt | en | es |
+|---|---|---|---|
+| nome (fica) | Bem Encerado | Freshly Waxed | Recién Encerado |
+| **legenda (vale esta, no lugar da §1)** | Alguém cuida disto. | Someone takes care of this place. | Alguien cuida esto. |
+| título dos autos | BOM (`bom`) | | |
+
+- **Por que a legenda muda:** «Nem a poeira fica.» repete a forma da s6 («Nem uma onda.»), que está na lista das gastas. A nova é um palpite errado dele: ninguém cuida, é a máquina que passa e lustra. Se o Pedro
+  preferir a antiga, ela continua valendo.
+- **O título:** quase bate: ela gostou do chão; os autos anotam que está BOM. Um símbolo só, nenhuma outra sala o usa e ele não se lê ainda (não tem achado). **Força 0.**
+- **De fora:** TEMPO, SEMPRE, VOLTAR e CONTAR (já são títulos); QUANDO (tem a PERGUNTA dentro); DE NOVO (final); TODOS, OUTRO, AGORA, ANTES e DEPOIS (diriam a volta); MEMÓRIA (é o achado da sala);
+  ESPELHO (guardado para a s15); PERDER («Perco uma letra por», logo antes da s10, seria apontar).
+- **Condição para o `enigmista`:** BOM não é palavra da máquina, e nada nela se mede em bom ou mau. A reserva é **ACHAR** (`achar`).
+
+### 12.2 O achado de MEMÓRIA: dois relevos iguais, menos um
+A série dos relevos da Casa (`src/scene/achados.ts`): a mesma tábua de pedra, o mesmo vulto. **Um par, lado a lado, na altura dos olhos, no caminho da saída:**
+
+| | o desenho | embaixo |
+|---|---|---|
+| à esquerda | um vulto sentado num banco, talhado inteiro | `alguem` `conf` |
+| à direita | o mesmo banco, vazio. O vulto só em pontos fundos, sem traço | `alguem` `mem` |
+
+- **Como se aprende:** muda uma coisa no desenho e uma na frase. Aqui há alguém; aqui **houve** alguém. ALGUÉM e CONFIRMADO já se leem.
+- **É a marca** (`mem`), e não a palavra dentro da moldura (`memoria`): é ela que está em LEMBRAR, em ESQUECER e na frase do Contador no capítulo 6 (`eu escrivao mem`, «fui»). As duas têm o mesmo desenho.
+- **O par também separa duas palavras vizinhas:** SABER é VER + CONFIRMADO; LEMBRAR é VER + MEMÓRIA.
+- **Dois enganos que o jogador descarta sozinho:** ANTES e NINGUÉM têm glifo próprio, já ensinado.
+- **O que os relevos não podem ter:** número, seta, volta, relógio, nem luz da máquina por cima. Não são pista, e ninguém deve procurar ali a ordem de nada.
+
+### 12.3 O par FORTE e FRACO: cabe
+A ideia é do `enigmista` (`puzzles.md` §5.9): duas correntes iguais no teto. Uma segura uma pedra, com `forte`; a outra partiu, a pedra está no chão, com `fraco`.
+- **Por que aqui:** FRACO é FORTE com a marca do contrário. ESQUECER, que ele lê na sala seguinte, é LEMBRAR com a mesma marca. A s9 ensina as duas metades da resposta da s10.
+- **Paga** o título da s5, «Ferro-Velho», que é FORTE.
+- **Condição:** as correntes não são da máquina, e nenhuma frase dela usa as duas palavras. Se não houver espaço, o par vai para o corredor 8→9.
+
+### 12.4 A folha p42 (segredo, só depois da nota) · conferida, sem mudança
+
+| pt | en | es |
+|---|---|---|
+| Na pedra lisa vi alguém de capuz atrás de mim. / Virei. Era só eu. | In the smooth stone I saw someone hooded behind me. / I turned. It was only me. | En la piedra lisa vi a alguien con capucha detrás de mí. / Me di vuelta. Era solo yo. |
+
+Medida: 5 / 6 / 7 linhas de 16 letras. É a mais curta do capítulo, e fica curta.
+
+**O lugar que ela pede**
+- Quem se abaixa para pegar a folha fica **de frente para a pedra polida, de costas para a sala**. É a posição de quem a escreveu.
+- No reflexo, só a sala vazia. **Nunca um vulto, uma sombra ou um som atrás dele**, nem uma vez. Quem se vira não encontra ninguém, e é essa a folha.
+- Nenhum eco parado nesse pedaço do polido. Longe dos relevos e das correntes.
+- **Só existe com a nota no caderno.** O caminho já garante (a porta da s6); a condição é para os links de teste.
+- **«Pedra lisa»** é o chão e as paredes daqui. A «parede lisa» da nota é outra, a do capítulo 7: nada de casa de giz perto da folha.
+- **Sem pensamento.** Antes da nota seria fantasma; depois, é ele quem junta.
+
+### 12.5 A pergunta LEMBRAR (q24): justa
+**Sim, com o relevo no caminho.** Na s8 ele ouviu a palavra; aqui aprende a metade que faltava; a pergunta vem no corredor 9→10. Nenhuma opção muda (§10.2).
+
+| opção errada | o que a sala lhe dá para a descartar |
+|---|---|
+| ver | falta a segunda marca, que ele acabou de aprender |
+| saber | termina na outra marca do par |
+| esquecer | não há a marca do contrário, que o par das correntes mostra |
+
+- **Condição:** ninguém sai da s9 sem passar pelos dois relevos.
+- **Quem não ouviu o dado na s8** não recebe a pergunta (§10.2). Se `eu lembrar ele` acontecer na s10 (§13.5), ela fica para depois, no primeiro corredor livre.
+
+### 12.6 Para colar
+Em `src/story/herpages.ts`, depois da `p41`:
+```ts
+{
+  id: 'p42',
+  // onde: 'Bem Encerado (cap. 5, s9)': segredo; o lugar: docs/cap5/textos.md §12.4 (quem a pega fica de frente para a pedra polida)
+  // (SÓ DEPOIS DA NOTA: antes seria fantasma. Nenhum vulto no reflexo, nunca. Medida: 5 / 6 / 7 linhas de 16 letras)
+  body: CAP5
+    ? [
+        T('Na pedra lisa vi alguém de capuz atrás de mim.', 'In the smooth stone I saw someone hooded behind me.', 'En la piedra lisa vi a alguien con capucha detrás de mí.'),
+        T('Virei. Era só eu.', 'I turned. It was only me.', 'Me di vuelta. Era solo yo.'),
+      ]
+    : [],
+},
+```
+Em `src/story/c5textos.ts`:
+```ts
+// s9, «Bem Encerado» (§12)
+export const C5_ENCERADO = {
+  legenda: T('Alguém cuida disto.', 'Someone takes care of this place.', 'Alguien cuida esto.'),
+  relevos: [['alguem', 'conf'], ['alguem', 'mem']], // o achado de MEMÓRIA; os glifos não se traduzem
+  correntes: [['forte'], ['fraco']],
+};
+```
+E: `'Bem Encerado': T('Bem Encerado', 'Freshly Waxed', 'Recién Encerado')` em `roomnames.ts`; `'Bem Encerado': 'bom'` em `AUTOS_CAP5`; a q24 da §10.3 em `quiz.ts`.
+**No léxico,** passam para o capítulo 5, o do achado: `mem`, `memoria`, `lembrar`, `esquecer`, `forte` e `fraco`.
+
+---
+
+## 13. A sala 10, «Sofá»: a conversa a giz · em definitivo · 23/12
+
+**O que a cena tem de deixar:** dá para escrever para ele, e ele lê. O que ele já não lê é a minha língua, nem a palavra que a própria mão escreve.
+**O tom:** duas visitas num sofá, sem assunto. O modelo é a cena do giz da Biblioteca, virada: lá ele escrevia e o jogador lia. Aqui é o jogador quem escreve.
+**O jogador nunca perde o controle:** sem faixas, sem câmera, sem trava, sem balão. As respostas ficam na parede. Nada se pula, e a sala inteira pode ser atravessada sem parar.
+
+**Nenhuma dica de mecânica.** Ele descobre que pode escrever ali por três coisas que já conhece: a fila de casas de pontos, onde escreveu em Arrepio, na cidade e em Boca Seca; o giz, que está com ele desde o
+capítulo 2; e um gesto: o de capuz **apaga o que escrevia, chega para o lado e olha para a parede vazia**. Dá lugar na parede como se dá lugar no sofá. Nenhum pensamento, aviso ou fala diz isso.
+
+### 13.1 O lugar (o que a cena pede; o desenho é do `cenografo`)
+- **O sofá:** um banco de pedra comprido, encostado numa parede, com o encosto gasto e largo, na forma de muita gente. Sugestão: a parede do leste, de frente para a entrada. A saída fica à esquerda dele, a uns 5 m.
+- **A fila:** por cima do encosto, **seis casas de pontos** iguais às da s7, uma ao lado da outra (uns 3,2 m), na altura dos olhos. O banco não atrapalha o braço: de pé diante dele, alcançam-se todas.
+- **A parede dele:** à direita da fila, 1,5 m de pedra lisa, sem casas. Só ele escreve ali; o giz do jogador não pega nela.
+- **Sentado, o capuz não tapa** nenhuma casa nem as respostas, para quem está de pé a 1,5 m.
+- **Ele desliza pelo assento, sem se levantar.** Senta-se no meio, e depois na ponta da direita, embaixo da parede dele.
+- **O pó:** onde ele se senta e por onde desliza fica giz no assento. É o que sobra depois.
+- **Nada aponta a fila:** nem luz própria, nem aro aceso com ela vazia. Nenhum eco na sala e nenhum outro lugar de escrever.
+
+### 13.2 A chegada
+Na coluna do jogador, tudo é «livre».
+
+| nº | s | o que se vê e o que se ouve |
+|---|---|---|
+| 0 | | Ele está sentado no meio do sofá, de lado para a parede, e risca nas casas do meio `eu` `escrever` `sentenca`: a primeira frase que escreveu diante do jogador, na Biblioteca. O último símbolo sai com o jogador já na sala. Não levanta a cabeça. Legenda: «Ninguém com pressa.» |
+| 1 | 0,8 | **O gatilho:** o jogador a 3 m do sofá, sem legenda, balão, painel nem caderno na tela. A mão para. O capuz se vira para ele. O dado recua um pouco na mão e não tira os olhos dele |
+| 2 | 1,8 | Passa a manga nas três casas. A frase vira pó, e o pó cai no assento |
+| 3 | 2,4 | Desliza até a ponta. Sobra sofá |
+| 4 | 1,6 | O capuz olha a fila vazia; depois, o jogador. As mãos no colo, com o giz. **Espera, sem prazo** |
+
+- **6,6 s ao todo.** Dali em diante, a cada 12 s mais ou menos, o capuz vai do jogador à fila e volta. Nada mais insiste.
+- **O dado** fica quieto enquanto ele estiver ali: sem balão, sem pergunta, sem cochilo, sem cara nova.
+
+### 13.3 A conversa
+
+**Enquanto o jogador escreve,** o capuz segue a ponta do giz. O aro de cada casa acende fraco quando ali se lê uma palavra, como na s7.
+**A vez dele** começa quando há giz na fila, ninguém risca há 1,2 s e o jogador **olha para ele**, dá um passo para trás ou guarda o giz. Se nada disso acontecer, 5 s depois do último risco.
+**Ele lê** da esquerda para a direita, 0,45 s por símbolo, e murmura junto. Casas vazias não contam.
+
+| o que ele escreve | o que o de capuz faz | s |
+|---|---|---|
+| `voce escrivao perg` | Lê. Um silêncio (0,9). Escreve na parede dele, sem parar: **`voce` `ler`** | 1,8 + 0,9 + 3,2 |
+| `voce lembrar perg` | Lê. Um silêncio mais comprido (1,6). Escreve `eu` e as duas partes de LEMBRAR. **A mão para (1,2).** Põe no fim o risquinho do contrário: **`eu` `esquecer`** | 1,8 + 1,6 + 4,6 |
+| `voce condenado perg` | Lê. Um silêncio (1,2). Desliza até a primeira casa e volta apagando com a manga, do VOCÊ até a PERGUNTA. **Antes da PERGUNTA a manga para (0,6).** Apaga-a também. Não escreve nada | 2,3 + 1,2 + 6,0 |
+| `eu ajudar voce` | Lê. Põe o giz no assento, ao lado. Fica de mãos vazias, com o capuz na frase, 6 s. Não responde e não a apaga. Só pega o giz outra vez se o jogador escrever outra coisa | 1,8 + 7,0 |
+| **letras ou desenho** (nenhuma casa se lê) | O capuz vai ao começo do risco e não anda. Volta ao começo. Olha muito tempo (5,0). Desliza até ele e **encosta a mão no giz** (2,2). Olha os dedos brancos (1,0). Volta para a ponta. Sem murmúrio: não há o que ler | 8,2 + o caminho |
+| qualquer outra coisa em glifos, com sentido ou sem | Lê até o fim, murmurando. Olha para o jogador (1,5). As mãos continuam no colo. Não escreve | 0,45 por símbolo + 1,5 |
+| glifos com uma casa que não se lê | Lê até ela e para. O capuz se inclina para a casa e fica. Consertada, a leitura recomeça | |
+
+- **Antes de cada resposta** ele apaga a anterior com a manga (0,8). Se a resposta é a que já está na parede, só vira o capuz para ela.
+- **A frase do jogador fica** até ele apagar ou escrever por cima (menos a de CONDENADO). Assim se troca uma palavra só e se pergunta outra vez.
+- **Ele nunca acena, nega, aponta nem abre a mão.** Qualquer gesto desses, diante de uma pergunta livre, seria um sim ou um não: a «VOCÊ CONDENADO ?», a «LANÇAR CASA», a «VOCÊ ELE ?».
+- **Ler sem responder e não saber ler têm de parecer diferentes:** num caso o capuz corre a frase e há murmúrio; no outro, ele não sai do primeiro risco e tudo é silêncio.
+
+**As frases que valem como as da tabela** (senão, só acertaria quem adivinhasse a forma). Na dúvida, manda a de cima:
+
+| grupo | vale também |
+|---|---|
+| CONDENADO | qualquer frase em que CONDENADO ou CONDENAR apareça, com qualquer marca, de qualquer pessoa |
+| LEMBRAR | qualquer frase com VOCÊ e LEMBRAR, ou VOCÊ e ESQUECER |
+| ESCRIVÃO | VOCÊ e ESCRIVÃO; VOCÊ e QUEM, em qualquer ordem, com ou sem a marca |
+| AJUDAR | EU … VOCÊ, com AJUDAR ou só com COM |
+
+**O que as respostas dizem** (só para os autores; na tela, só glifos):
+
+| glifos | pt | en | es |
+|---|---|---|---|
+| `voce ler` | Você sabe ler. | You can read. | Tú sabes leer. |
+| `eu esquecer` | Eu esqueço. | I forget. | Olvido. |
+
+- **`voce ler`** é a terceira frase do Poço, agora como desvio. ESCRIVÃO e LER começam pelo mesmo ESCREVER: entre a pergunta e a resposta muda um sinal pequeno.
+- **`eu esquecer`** ensina-se sozinha: até a pausa, está escrito EU LEMBRAR. O último risco vira a frase.
+- **Duas palavras da tabela já estão no caderno do jogador,** em «Conversas»: `voce condenado boato` e `eu ajudar voce` é o que o dado disse no Vestíbulo. Quem folhear tem de onde copiar.
+
+### 13.4 O fim: a palavra, e quem vai embora
+**O gatilho:** a chegada já aconteceu (passo 4), ele não está lendo nem escrevendo, e o jogador está a mais de 4,5 m do sofá. Vale também para quem não escreveu nada. Uma vez no jogo.
+
+| nº | s | o que se vê e o que se ouve |
+|---|---|---|
+| 5 | 0,8 | Vira-se para a parede dele e ergue o giz |
+| 6 | 3,3 | **O giz arrasta em curva**, em vez de bater pontos: é o som que faz quem saía se virar. Embaixo do lugar das respostas: **«cuidad» · «carefu» · «cuidad»** |
+| 7 | 1,2 | A mão fica no ar, no lugar da letra seguinte. Desce sem a escrever |
+| 8 | 2,0 | O capuz vai ao começo da palavra e não anda |
+| 9 | 1,6 | **Encosta a mão no giz**, igual ao que fez com as letras do jogador. As mãos voltam ao colo. Não apaga |
+
+- **8,9 s.** Se o jogador voltar para perto no meio, a palavra se conclui, e a conversa continua como antes. A palavra não se repete nem sai do lugar.
+- **O desenho da palavra:** o mesmo traço da que escapou no capítulo 4. **Nunca** a letra sépia do caderno, a dos pensamentos nem a das anotações do jogador. Depois da última letra, o espaço de uma, vazio.
+- **Desta vez, quem vai embora é o jogador.** Enquanto ele estiver na sala, o de capuz fica sentado. Ninguém comenta.
+- **Onde ele fica depois:** com o jogador fora da sala, ele já não está. No sofá, o pó; na parede, a palavra, para sempre (e a última resposta, até o jogo ser recarregado). Quando o jogador o vê outra vez, está no alto do tobogã (s13).
+- **«Fica um pouco mais», ao pé da letra:** se a última frase foi `eu ajudar voce`, quem volta à s10 ainda o encontra sentado, de mãos vazias, com o capuz na frase. É o único caso. Vai na saída seguinte, ou quando o
+  jogador entra na s12.
+
+### 13.5 Os três pensamentos (nº 6, 7 e 8 da conta de 9)
+
+| nº | pt | en | es | o gatilho exato |
+|---|---|---|---|---|
+| 6 | Eu conheço essa voz. | I know that voice. | Conozco esa voz. | uma vez, 0,6 s depois da **primeira vez em que ele murmura**: no fim da resposta; se não houver resposta, no fim da leitura |
+| 7 | Não sabe ler o que eu escrevo. | Can't read what I write. | No sabe leer lo que escribo. | uma vez, 0,6 s depois de ele olhar os dedos |
+| 8 | Faltou uma letra. | A letter's missing. | Le falta una letra. | uma vez: depois do passo 9, com a palavra no meio da tela por 0,8 s, a menos de 7 m. Quem não olhou então, quando olhar |
+
+- Sem travar, um de cada vez. Nenhum outro na sala: nem sobre as respostas, nem sobre a manga, nem sobre ele continuar ali.
+- **O nº 6 mudou um pouco:** o murmúrio acompanha também a leitura, e não só a resposta. A lembrança do jogador é de alguém que **leu** algo comprido. E assim quem só escreve frases fora da tabela também a ouve.
+
+**A conta de 9, conferida:** s4 1 · s6 2 · s8 2 · s10 3 · s11 1 = **9**. A s9 e a s13 têm zero. Os dois cortes que a planta pedia já estavam feitos (§3); não há outro a fazer. No jogo estão cinco (s4, s6, s8); com
+estes três, oito. Falta o da s11, «Ele estava lá.». Quem não escreve nada vê só o nº 8.
+
+### 13.6 Quem passa direto, volta depois ou faz outra coisa
+
+| o jogador faz | acontece |
+|---|---|
+| não chega perto | ele não levanta a cabeça. Espera até o jogador entrar na s12; depois, o sofá está vazio, só com o pó |
+| chega perto e não escreve | ele espera. Ao se afastar, a palavra |
+| escreve antes de ele acabar de chegar para o lado | ele termina de deslizar e então lê |
+| escreve no chão ou noutra parede | nada; ele só lê a fila |
+| para no meio de uma palavra | a leitura para na casa torta; nada se perde, e ele recomeça quando houver risco novo |
+| apaga tudo | ele olha a fila vazia. Espera |
+| tenta apagar o que ele escreveu | o giz dele não sai com a mão do jogador |
+| repete a mesma frase | ele lê outra vez, sem pressa. A resposta é a mesma |
+| abre o caderno ou a pausa | tudo espera, e segue de onde parou |
+| joga o dado nele | quica, como em qualquer coisa |
+| tenta sentar | não há ação de sentar; com ele ali, não se sobe no banco |
+| sai da sala no meio dos passos 5 a 9 | a cena se conclui sem ele: a palavra fica, e o nº 8 vem quando ele voltar e olhar |
+| volta depois de tudo | o sofá vazio, o pó, a palavra. As casas ainda aceitam giz; ninguém lê |
+
+**Quem deixou a s8 pela metade** (sem `licenca5dado`, §8.4): entre os passos 3 e 4, com o dado na mão, o balão `eu lembrar ele`, uma vez. O capuz desce para o dado, como lá, e volta. Entra o marco `licenca5dado`.
+
+**Os marcos (para salvar)**
+
+| marco | quando entra | ao recarregar |
+|---|---|---|
+| nenhum | | ele escreve no meio do sofá; tudo do começo |
+| `sofa5` | o passo 4 | ele está na ponta, a fila vazia ou com o giz do jogador, à espera |
+| `sofa5voz`, `sofa5letras`, `sofa5faltou` | cada pensamento | não se repete |
+| `sofa5ajuda` | a última frase foi a de AJUDAR (sai se o jogador escrever outra que se leia) | |
+| `sofa5palavra` | a última letra | a palavra está na parede. Ele também, se faltar o próximo |
+| `sofa5fim` | ele se foi (13.4) | não há ninguém |
+
+A última resposta não precisa ser salva: sem ela, a parede volta só com a palavra. Se o idioma mudar, a palavra muda com ele.
+
+### 13.7 A leitura às cegas
+Fiz eu, fingindo não ler LEMBRAR nem ESQUECER e não lembrar da nota. **Falta a de alguém de fora**, e nesta sala ela vale mais do que nas outras: o que se testa é se alguém escreve.
+
+**O que ele entende:** o de capuz estava sentado, escrevendo. Quando cheguei, apagou, chegou para o lado e ficou olhando para a parede e para mim. Escrevi. Ele leu em voz baixa, e eu já tinha ouvido aquilo. Respondeu
+pouco. As minhas letras ele não lê. Quando fui saindo, escreveu uma palavra na minha língua, pela metade, e olhou para ela do jeito que olhou para as minhas.
+**O que não entende, e está certo:** de onde ele sabe aquela palavra, e por que foge da pergunta.
+
+| o engano possível | o que faço com ele |
+|---|---|
+| «ele quer que eu me sente» | fica. Quem vai se sentar chega à fila |
+| não perceber que é para escrever | três sinais, e mais nenhum. **É o que mais quero ver testado.** Se falhar com gente de fora, o conserto é do lugar (a fila mais à vista), não de uma frase |
+| «ele não respondeu, então escrevi errado» | o aro acende, e o capuz corre a frase inteira com o murmúrio. Na primeira versão isso não existia, e ler e não ler pareciam a mesma coisa |
+| «apagou a minha frase porque a resposta é não» | a manga leva tudo, da primeira à última palavra, e hesita na PERGUNTA. Na primeira versão ele apagava de trás para a frente, e «VOCÊ CONDENADO» ficava sozinha na parede por dois segundos: parecia um veredito. Virei o sentido |
+| «cuidad» é um defeito do jogo | a mão parada no lugar da letra que falta, e o nº 8 |
+| em espanhol, «cuidad» existe (a ordem «cuidad», na Espanha) ou parece «ciudad» | o espaço vazio e «Le falta una letra.» |
+| «ele fala a minha língua» | ele faz com a própria palavra o que fez com as letras do jogador. Quem não escreveu letras vê só metade disso, e basta |
+| «há uma frase certa que abre alguma coisa» | a saída está aberta desde o começo, e nenhuma resposta muda nada na sala |
+
+### 13.8 A prova de coerência
+
+| o que se vê | entrega | não entrega | força (`HISTORIA.md` E2) |
+|---|---|---|---|
+| apaga `eu escrever sentenca` e dá lugar | quem escrevia agora lê | por quê | depois da nota |
+| `voce ler` | ele se esquiva | de quê | 0 |
+| `eu esquecer` | falta-lhe memória | o que esqueceu | depois da nota |
+| a manga em `voce condenado perg` | essa pergunta ele não quer ali | que foi a dele; o que se deve responder | depois da nota |
+| fica com `eu ajudar voce` | aceitou alguma coisa | o quê; como se ajuda | depois da nota |
+| não lê letras; não lê a própria palavra | «Perco uma letra por», acontecendo | de quem era a língua: ninguém diz | depois da nota |
+| «Eu conheço essa voz.» | foi essa a voz que leu para ele | quem é | depois da nota |
+
+**O que não se antecipa**
+- **Nenhum final.** Não há resposta para CONFIRMADO, NÃO, DE NOVO nem LANÇAR: são «qualquer outra coisa». Quem escrever LANÇAR CASA é lido e olhado como quem escreveu PEDRA; nem o dado reage.
+- **A pergunta proibida** (capítulo 7) continua inteira: aqui a manga apaga depois; ele não segura a mão nem o giz do jogador, e ninguém toca em ninguém.
+- **O Juiz, e que a Casa é um dado:** nada.
+- **O capítulo 6:** a mão não faz curva que vira ponto, ele não olha nos olhos nem pergunta nada, e o Contador não está.
+- **A mesa dele** (cap. 6, s11): aqui ele não tenta «escrevi».
+- **Nenhum pronome** para ele nos três pensamentos, em nenhuma das línguas.
+- **As palavras:** ESQUECER é a única nova. O jogador só *precisa* das que já viu; ESCRIVÃO, AJUDAR e CONDENADO estão no caderno desde o capítulo 1.
+
+### 13.9 Para quem monta
+- **Os textos**, para `src/story/c5textos.ts`:
+  ```ts
+  // s10, «Sofá» (chave «Encosta»): a conversa a giz (§13). As respostas ficam na parede, sem balão
+  export const C5_SOFA = {
+    legenda: T('Ninguém com pressa.', 'Nobody in a hurry.', 'Nadie con prisa.'),
+    escrevia: ['eu', 'escrever', 'sentenca'], // o que ele apaga ao chegar o jogador
+    desvia: ['voce', 'ler'], // a ESCRIVÃO e a QUEM
+    esquece: ['eu', 'esquecer'], // a LEMBRAR; a mão para 1,2 s antes do último símbolo (`oposto`)
+    gasta: T('cuidad', 'carefu', 'cuidad'), // a de C4_ESCAPA sem a última letra; o texto está certo assim
+    voz: T('Eu conheço essa voz.', 'I know that voice.', 'Conozco esa voz.'),
+    letras: T('Não sabe ler o que eu escrevo.', "Can't read what I write.", 'No sabe leer lo que escribo.'),
+    faltou: T('Faltou uma letra.', "A letter's missing.", 'Le falta una letra.'),
+  };
+  ```
+- **A regra da leitura, em ordem** (serve também para o capítulo 6, s8). `s` = os símbolos lidos, sem as casas vazias; `tem(x)` = os símbolos de `x`, seguidos, estão em `s`:
+  ```ts
+  // nenhuma casa se lê → 'letras' · alguma não se lê → 'torta' (para nela)
+  // tem('condenar') → 'apaga' (condenado = condenar + resultado)
+  // tem('voce') && tem('lembrar') → 'esquece' (esquecer = lembrar + oposto)
+  // tem('voce') && (tem('escrivao') || tem('alguem') && tem('perg')) → 'desvia' (quem = alguem + perg)
+  // tem('eu') antes de tem('voce') && tem('com') → 'fica' (ajudar = dar + com)
+  // o resto → 'le'
+  ```
+- **O nome** em `roomnames.ts`: `Encosta: T('Sofá', 'The Couch', 'El Sofá')`. Sem título dos autos: é respiro.
+- **«Conversas»:** dois trechos, cada um só se ele o disse: `{ id: 'sofa', cap: 5, lugar: 'Encosta', depois: false, parts: [{ id: 'sofa-a', sala: 'Encosta', falas: [['voce', 'ler']] }, { id: 'sofa-b', falas: [['eu', 'esquecer']] }] }`. Como não há balão, a cena
+  chama o registro. A palavra e o que o jogador escreveu não entram. O `sala` do primeiro é preciso: `voce ler` também é do Poço.
+- **Já existe:** as casas de pontos com aro (`c5bocaseca.ts`), a leitura delas (`gizPontos.js`), o Escrivão sentado, a manga, o traço da palavra que escapa (`Escapa.tsx`, no balão) e o som do giz em letras (`letra0`…).
+- **Não existe:**
+  1. **ler os sinais pequenos.** `lerPontos` recusa AGENTE, O CONTRÁRIO e FEITO, sem os quais não há ESCRIVÃO nem CONDENADO. Cada um numa casa, sem moldura: conferi por programa, e nenhum se confunde com outra palavra;
+  2. **ler os anéis.** ECO, FICAR, DENTRO, VAZIO, POÇO e ZERO têm anel e hoje não se leem: `eu esperar voce` daria «torta». Contar o anel como ponto. Aí cada um fica igual a outra palavra (ECO e VOCÊ, FICAR e CONFIRMADO); no empate vale a
+     outra, e nenhuma resposta muda por isso;
+  3. ele deslizar sentado, e o murmúrio que acompanha símbolo a símbolo;
+  4. o giz dele numa parede do mundo, símbolo a símbolo e em letras, no idioma da hora;
+  5. a mão que encosta num ponto da parede escolhido na hora.
+- **`semPergunta` da sala** enquanto ele estiver ali.
+- **Os tempos** são de papel; ninguém os viu correr.
+
+### 13.10 O som (`sonoplasta`)
+- **O murmúrio é o som mais importante do capítulo:** baixo, de boca fechada, sem nenhuma palavra que se adivinhe, junto do raspar do giz e nunca sozinho (`LINGUA.md`). Sem idade e **sem dizer se é homem ou mulher**. É a mesma voz que o capítulo 7
+  cobra («Era isto que a voz lia.»): guardar a gravação e o ritmo.
+- **Dois giz:** nos glifos ele bate pontos e puxa retas; na palavra, arrasta em curva, como no capítulo 4.
+- **Pequenos, de perto:** a manga na pedra, o pano que desliza no assento, o giz pousado no banco (`eu ajudar voce`), a mão no giz, o pó que cai.
+- **A música:** o tema dele, baixo, enquanto espera. Cala quando ele começa a ler e volta uns 2 s depois da resposta. Do passo 5 ao 9, nada.
+- **O quarto:** o mais quieto e mais seco até aqui. Dali para a frente o abismo volta.
+
+### 13.11 Uma ideia que ficou de fora
+**`voce nome perg`** («qual é o teu nome?») é o que muita gente vai escrever, e hoje cai em «qualquer outra coisa»: ele lê e não responde. A resposta `eu esquecer` serviria, e encosta na p26 («Sei que começava com»). Mas aproxima as duas pessoas
+mais do que tudo o que está decidido. Não entrou; é do Pedro.

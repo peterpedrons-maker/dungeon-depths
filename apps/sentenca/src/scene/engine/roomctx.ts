@@ -155,10 +155,11 @@ export function createRoomCtx(cx: RoomCtxCtx) {
           if (cx.dieRoom === idx && cx.dieState !== 'hand') relance(cx.toW(idx, cx.dieP, new THREE.Vector3()));
           cx.life.mood('placa');
           cx.chatFn('plate');
-        } else if (n === 'door' || n === 'rise') {
+        } else if (n === 'door' || n === 'rise' || (n === 'cap5' && key === 'vao')) {
+          // (`vao`, s8 do cap. 5: a pedra da porta correu de lado; o som é outro, mas é a porta que abre: docs/cap5/som.md)
           rumble('door'); // (§222: a porta que abre, no controle)
           // a porta que abre solta o pó da verga (DESIGN.md §100)
-          if (n === 'door' && cx.rooms[idx]) {
+          if (n !== 'rise' && cx.rooms[idx]) {
             const e = cx.exitOf(cx.rooms[idx]);
             const dy = cx.rooms[idx].exitDy ?? 0;
             const at = cx.toW(idx, new THREE.Vector3(e.x, dy + 2.3, e.z));
@@ -177,7 +178,7 @@ export function createRoomCtx(cx: RoomCtxCtx) {
           if (at) relance(pl.toWorld(at, new THREE.Vector3()));
           cx.life.mood('porta');
           cx.chatFn('door');
-        } else if (n === 'lugar4' && key === 'c5porta') {
+        } else if (n === 'lugar4' && (key === 'c5porta' || key === 'c5lajeFecha')) {
           cx.saveIn = Math.min(cx.saveIn, 3); // (s6 do cap. 5: a porta aberta por fora. Não é a Casa que aceita: o dado e o controle ficam quietos, mas o jogo salva, como em toda porta)
         } else if (n === 'error') {
           cx.life.react('shake');
@@ -458,6 +459,9 @@ export function createRoomCtx(cx: RoomCtxCtx) {
         },
         get disparos() {
           return entaoEm(idx).disparos;
+        },
+        get luzes() {
+          return entaoEm(idx).luzes;
         },
         aconteceu: (id) => entaoAconteceu(idx, id),
         limpar: () => entaoLimpar(idx),

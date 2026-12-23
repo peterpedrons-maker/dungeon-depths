@@ -144,7 +144,10 @@ auto-mira das casas, o ✕, a troca à vista, `ctx.troca`, `__mdd.troca()`. Os s
   (`docs/cap5/historia_estrela.md`), escritos. Os sons do Deslizar e das salas 1 e 2 (`docs/cap5/som.md`):
   **aprovados pelo Pedro em 23/12**. A sala de teste do abismo (`?vitrine=abismo`, `DESIGN.md` §282) está feita: medir de novo com a máquina livre. As **salas 1 e 2** estão feitas
   (puzzle, arte `DESIGN.md` §283, sons, textos; `tools/verify_c5_jogo.mjs` as resolve no jogo), atrás de `?cap5=1`, no ar desde a v402: **o Pedro anda nelas** pelo link
-  `?cap5=1&ir=pedramolhada` ; ele pediu a 3 e a 4 em 23/12 («Pode.»). A conta do capítulo sai em `node tools/verify_orcamento.mjs` (atualizada a cada sala); de duas em duas, com link de teste para o Pedro. Depois, a sala de teste do abismo, antes da s4.
+  `?cap5=1&ir=pedramolhada` ; ele pediu a 3 e a 4 em 23/12 («Pode.»). A conta do capítulo sai em `node tools/verify_orcamento.mjs` (atualizada a cada sala); de duas em duas, com link de teste para o Pedro.
+  **Salas 3 a 6** no ar (`DESIGN.md` §284 a §288). **Salas 7 «Boca Seca» e 8 «Com Licença»** (23/12, `DESIGN.md` §289): puzzle, arte, sons (aprovados pelo Pedro) e textos no ar na v407,
+  por `?cap5=1&ir=bocaseca` e `?cap5=1&ir=comlicenca`. Orçamento: a s7 cumpre o achado e a pergunta IR e o título OUVIR; a s8, o título ESPERAR, a 2ª aparição do Escrivão e o
+  dado que conta os passos. **Em feitura (pedido do Pedro, 23/12): as salas 9 «Bem Encerado» e 10 «Encosta»** (na tela «Sofá»; textos em `docs/cap5/textos.md` §12 e §13).
 
 ## Próximos passos (em ordem)
 

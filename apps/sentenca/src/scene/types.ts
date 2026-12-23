@@ -20,6 +20,8 @@ export interface Ambience {
   // o que ESTA sala muda no quarto do capítulo (ambience.ts, ChapterRoom: a cauda da reverberação, o eco do poço, as gotas...), só os campos
   // que quiser; o salão de 28 m da Balança Grande (rooms/c2salaoSom.ts)
   quarto?: Partial<import('./ambience').ChapterRoom>;
+  // (docs/cap5/som.md) uma cena que se acompanha de ouvido: enquanto for verdade, nada solto soa (a Casa não respira, nenhum `raros`)
+  silencio?(): boolean;
   // área livre / respiro: menos música (frases de uma volta só e silêncios mais longos), para o lugar falar sozinho (DESIGN.md §79)
   quiet?: boolean;
   // (docs/cap4/som.md) O QUE SOA O TEMPO TODO num ponto da sala: 'queda' (a cachoeira), 'canal' (água correndo), 'rio' (um rio do outro lado da
@@ -267,6 +269,7 @@ export interface Ctx {
     readonly rastro: readonly string[] | null;
     readonly rastroEco: readonly string[] | null;
     readonly disparos: number;
+    readonly luzes: number; // quantos pulsos correm agora nos rastros desta sala (0 = a cadeia acabou)
     aconteceu(id: string): void;
     limpar(): void;
   };
@@ -350,6 +353,7 @@ export interface Room {
   entao?: boolean;
   paradas?(): Parada[];
   polido?: [number, number, number, number, number][];
+  pressaDaLuz?(): number; // (só com o jogador na sala) quantas vezes mais depressa o tempo da cadeia corre agora (1 = o passo do dado)
   // (DESIGN.md §219) a sala do TUTORIAL GUIADO do Eco (a Vertigem): até o 1º eco do jogador (o marco `ecoTut`), o motor mostra o passo de agora
   // (pôr o dado de Peso numa placa, girar até o DE NOVO, recolher), lendo o estado real do dado e o `holdsDie()` da sala
   ecoTut?: boolean;

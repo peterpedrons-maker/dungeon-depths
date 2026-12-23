@@ -121,7 +121,7 @@ export function createAmbience(cx: AmbienceCtx) {
         dripPan = panOf(dx, dz);
       }
     }
-    const calm = cx.mode === 'play' && !paused && !busy() && !cx.cineCam && cx.darkK === 0 && !dialogueStore.get() && !chatterStore.get();
+    const calm = cx.mode === 'play' && !paused && !busy() && !cx.cineCam && cx.darkK === 0 && !dialogueStore.get() && !chatterStore.get() && !a?.silencio?.();
     // (docs/cap4/som.md) o que soa o tempo todo em volta (águas, cristal): por tipo, o mais forte aqui, o lado e o brilho dele (longe = abafado)
     let fontes: AmbientState['fontes'];
     for (const f of a?.fontes ?? []) {

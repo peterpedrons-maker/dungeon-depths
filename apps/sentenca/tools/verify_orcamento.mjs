@@ -99,7 +99,7 @@ const O5 = [
   ['Água Parada', 'A NOTA (s6)', 'notaCena', /diary\.addPage\('nota'\)/], ['Água Parada', 'a folha «Autos» (s6)', 'notaCena', /diary\.folhaAutos\(\)/],
   ['Água Parada', 'o Escrivão, 1ª vez (s6)', 'notaCena', /makeScribeRig\(\)/],
   ['Boca Seca', 'achado IR, a placa e a lamparina que se afasta (s7)', 'c5bocaseca', /"achado"/], ['Boca Seca', 'pergunta IR (s7 → s8)', 'quiz', /room: 'Boca Seca'/],
-  ['s8', 'o Escrivão, 2ª vez; o Contador conta os passos (s8)'],
+  ['Com Licença', 'o Escrivão, 2ª vez; o Contador conta os passos (s8)', 'licencaCena', /licenca5dado/],
   ['s9', 'folha p42 (s9)'], ['s9', 'achado de MEMÓRIA (s9)'], ['s9', 'ecos parados no polido (s9)'], ['s9', 'pergunta LEMBRAR (s9 → s10)'],
   ['s10', 'respiro: o Escrivão, 3ª vez, a conversa a giz (s10)'],
   ['s11', 'ecos como peça; o eco dela com o dado (s11)'], ['s11', 'achado de VIR (s11)'],

@@ -478,7 +478,7 @@ function luzSoa() {
 // ── O QUADRO ── (o laço, depois da física do dado)
 export function entaoTick(dt: number) {
   if (!cx) return;
-  T += dt;
+  T += dt * (cx.rooms[cx.curRoom]?.pressaDaLuz?.() ?? 1); // (só a s9 do capítulo 5 tem pressa: o relógio que embala)
   const aqui = cx.dieState === 'rest' && cx.hasDie && cx.thrownFace === ENTAO_FACE;
   if (vivos[0] && (!aqui || vivos[0].room !== cx.dieRoom)) apaga(0);
   if (aqui && !vivos[0]) {
@@ -554,6 +554,7 @@ export const entaoEm = (idx: number) => ({
   rastro: vivos[0]?.room === idx ? vivos[0].ids : null,
   rastroEco: vivos[1]?.room === idx ? vivos[1].ids : null,
   disparos: disparos.get(idx) ?? 0,
+  luzes: pulsos.reduce((n, p) => n + (vivos[p.r]?.room === idx ? 1 : 0), 0),
 });
 
 // (testes: __mdd.entao())

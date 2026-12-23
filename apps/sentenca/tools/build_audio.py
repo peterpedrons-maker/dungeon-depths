@@ -1665,6 +1665,115 @@ if want('c5_folha'):
     F = [(nrm(canto(1, 0.7)), 4.45, -8), (nrm(deita(1.35, 1900)), 4.47, -13)]
     wr(at(Q + F, 4.8), 'c5_folha', br='48k')
 
+# ── 27ª leva: «BOCA SECA» E «COM LICENÇA» (capítulo 5, salas 7 e 8; docs/cap5/som.md): nada novo para baixar (rubberduck, qubodup, bart, bmaczero, blacklodgegames,
+# LEGIT Audio, themightyglider, Kenney) ──
+# A LAMPARINA (c5_lamparina.mp3, seis partes). 0: a ARGOLA bate na porta; 0,4: a trava do trilho SOLTA o gancho, e a alça balança; 0,85: ela PARA (a roda no batente, a alça
+# que ainda balança duas vezes); 1,35: UMA PALAVRA acende (a brasa no talho seco: um sopro e um grão, quase nada: são trinta numa corrida); 1,6: a LUZ MORRE (0,9 s: a
+# chama se encolhe, treme e some; o ferro que esfria estala uma vez); 2,8: a chama PEQUENA se apaga, sem ferro
+if want('c5_lamparina'):
+    q = lambda src, r, hp, lp, L, fo: fade(atk(rd(src, af=rate(r, f'highpass=f={hp},lowpass=f={lp}'))), 0, fo)[:int(L * SR)]
+    argola = q(ML('dull_metal_collision_05'), 0.8, 180, 3800, 0.34, 0.22)
+    porta = q(C1 + '/slam_04.ogg', 0.85, 80, 900, 0.26, 0.15)
+    trava = q(MB('lightclunk1'), 1.0, 300, 5200, 0.14, 0.08)
+    alca = lambda r: q(K + '/metalPot1.ogg', r, 700, 5200, 0.16, 0.12)
+    A1 = [(nrm(argola), 0, -3), (nrm(porta), 0, -5), (nrm(argola)[:int(0.16 * SR)], 0.1, -14),
+          (nrm(trava), 0.4, -6), (nrm(alca(1.35)), 0.47, -14), (nrm(alca(1.25)), 0.64, -20)]
+    roda = q(ML('dull_metal_collision_09'), 1.2, 400, 4200, 0.12, 0.07)
+    A2 = [(nrm(roda), 0.85, -7), (nrm(trava)[:int(0.08 * SR)], 0.855, -12), (nrm(alca(1.3)), 0.9, -13), (nrm(alca(1.2)), 1.1, -19)]
+    brasa = shape(nrm(trim(rd(fst(11), 0.0, 0.4, rate(1.7, 'highpass=f=520,highpass=f=400,lowpass=f=4600')), -14))[:int(0.17 * SR)], [(0, 0), (0.012, 1), (0.05, 0.5), (0.17, 0)])
+    grao = q(C2 + '/sfx100v2_stones_01.ogg', 0.9, 600, 4600, 0.05, 0.035)
+    A3 = [(nrm(brasa), 1.35, -9), (nrm(grao), 1.35, -13)]
+    m = int(0.9 * SR)
+    k = np.linspace(0, 1, m)
+    ch = lambda f: rmsn(level(rd(fst(25), 0.5, 1.4, rate(1.35, f)), 0.1, 0.8))[:m]
+    treme = 1 - 0.55 * k * (0.5 + 0.5 * np.sin(2 * np.pi * (7 * k + 5 * k * k)))
+    chama = (ch('highpass=f=160,lowpass=f=900') * (1 - k) ** 1.1 + 1.3 * ch('highpass=f=900,lowpass=f=4200') * (1 - k) ** 2) * treme
+    some = shape(nrm(rd(C2 + '/sfx100v2_air_03.ogg', 0, None, rate(0.6, 'highpass=f=500,lowpass=f=3200'))), [(0, 0), (0.08, 1), (0.2, 0.4), (0.42, 0)])
+    frio = q(ML('dull_metal_collision_09'), 1.6, 900, 5200, 0.05, 0.035)
+    A4 = [(fade(nrm(chama), 0.02, 0.1), 1.6, -4), (nrm(some), 1.6 + 0.6, -13), (nrm(frio), 1.6 + 1.02, -17)]
+    n = int(0.7 * SR)
+    j = np.linspace(0, 1, n)
+    A5 = [(fade(nrm(ch('highpass=f=260,lowpass=f=2600')[:n] * (1 - j) ** 1.6), 0.03, 0.1), 2.8, -9)]
+    wr(at([(fade(x, 0, 0.02), t, g) for x, t, g in A1 + A2 + A3 + A4 + A5], 3.55), 'c5_lamparina')
+# A LAMPARINA NO TRILHO (c5_trilho.mp3, laço de 2,4 s): uma roda pequena de ferro que corre num trilho, leve. A bola de qubodup, bem mais depressa e sem o grave, ouvida
+# pelo corpo de um ferro fino (convolução, como o c5_rola); a cada 0,2 s uma junta do trilho; e a alça da lamparina tremendo. Roda, não raspa
+if want('c5_trilho'):
+    b = level(rd(SFX['roll'][0], 0.3, 6.4, rate(2.1, 'highpass=f=200,lowpass=f=4200')), 0.08, 0.9)
+    cx = mix(*[(nrm(rd(WM + f'/metal_hit_0{i}.ogg', 0, 0.2, rate(r, 'highpass=f=300,lowpass=f=4200'))), t, 0) for i, r, t in ((1, 0.9, 0), (3, 1.2, 0.004), (5, 0.6, 0.009))])
+    n = len(b) + len(cx)
+    Y = np.fft.rfft(b, n) * np.fft.rfft(cx, n)
+    g = np.fft.rfftfreq(n, 1 / SR)
+    M_ = np.abs(Y)
+    Y = Y / (np.convolve(M_, np.ones(301) / 301, 'same') + 0.02 * M_.max()) ** 0.85 * np.clip((g - 220) / 160, 0, 1) / np.sqrt(1 + (g / 1500) ** 4)
+    y = rmsn(level(np.fft.irfft(Y, n).astype(np.float32)[int(0.1 * SR):len(b)], 0.08, 0.85))
+    y = loop(y, 2.4, 0.4)
+    ju = nrm(fade(atk(rd(ML('dull_metal_collision_09'), af=rate(1.35, 'highpass=f=500,lowpass=f=4200'))), 0, 0.05)[:int(0.07 * SR)])
+    jv = nrm(fade(atk(rd(MB('lightclunk1'), af=rate(1.5, 'highpass=f=700,lowpass=f=4600'))), 0, 0.04)[:int(0.05 * SR)])
+    for i in range(12):
+        s = ju if i % 2 == 0 else jv
+        a = int((0.02 + 0.2 * i) * SR)
+        y[a:a + len(s)] += s * (2.6 if i % 2 == 0 else 1.5) * (1, 0.85, 0.94)[i % 3]
+    al = nrm(np.resize(level(active(rd(MB('rattle1'), af=rate(1.35, 'highpass=f=900,lowpass=f=5200'))), 0.05, 0.8), int(2.9 * SR)))
+    y = y + loop(al, 2.4, 0.4)[:len(y)] * 0.9
+    wr(y, 'c5_trilho', peak=-4, br='48k')
+# A PEDRA SOBE, SECA (c5_laje.mp3, ~2,1 s; a sala a ergue em 1,2 s, devagar, depressa, devagar): as duas correntes pegam o peso, uma depois da outra; o pó seco cai dela;
+# elas correm; aos 1,2 s mordem, a pedra dá um tranco no ar e os elos ainda batem duas vezes. Nenhuma água (a da s2, c5_pedra, pinga)
+if want('c5_laje'):
+    q = lambda src, r, hp, lp, L, fo: fade(atk(rd(src, af=rate(r, f'highpass=f={hp},lowpass=f={lp}'))), 0, fo)[:int(L * SR)]
+    pega = q(WM + '/metal_slam_01.ogg', 0.72, 100, 3000, 0.34, 0.2)
+    pega2 = q(C1 + '/metal_01.ogg', 0.8, 120, 3000, 0.3, 0.2)
+    elos = level(rmsn(active(rd(win(7), 0, None, 'highpass=f=180,lowpass=f=5000'))), 0.12, 0.7)
+    corre = vary(np.concatenate([elos, elos[::-1]]), 0.7, 1.7)[:int(0.62 * SR)]
+    freia = vary(elos, 1.7, 0.7)[:int(0.62 * SR)]
+    c = shape(nrm(xcat([rmsn(corre), rmsn(freia)], 0.05)), [(0, 0.15), (0.3, 0.8), (0.6, 1), (0.9, 0.7), (1.12, 0.2), (1.17, 0)])
+    peso = shape(level(rd(SFX['roll'][0], 0.4, 1.6, rate(1.0, 'highpass=f=60,lowpass=f=360')), 0.15, 0.8)[:int(1.2 * SR)], [(0, 0), (0.2, 0.6), (0.6, 1), (1.1, 0.3), (1.2, 0)])
+    po = fade(trim(rd(f'{BF}/bfh1_rock_falling_01.ogg', af=rate(1.25, 'highpass=f=900,lowpass=f=5000'))), 0.01, 0.3)[:int(0.7 * SR)]
+    morde = q(MB('clank1'), 0.72, 160, 3600, 0.4, 0.28)
+    baque = q(p('boulder_drop.ogg'), 1.1, 60, 800, 0.32, 0.18)
+    elo = lambda r: q(ML('dull_metal_collision_07'), r, 300, 3800, 0.14, 0.1)
+    wr(at([(nrm(pega), 0, -6), (nrm(pega2), 0.035, -9), (nrm(c), 0.04, -7), (nrm(peso), 0, -9), (nrm(po), 0.09, -13), (nrm(morde), 1.2, -4), (nrm(pega2), 1.225, -10), (nrm(baque), 1.2, -5),
+           (nrm(elo(1.0)), 1.47, -15), (nrm(elo(0.9)), 1.74, -20)], 2.05), 'c5_laje')
+# A PEDRA NO CHÃO POLIDO (c5_polida.mp3, laço de 3 s): um bloco pesado e liso que escorrega, como as pedras do curling no gelo. NADA RASPA: nenhum arrasto entra; o corpo é
+# a bola de boliche na pista encerada, nivelada até só sobrar um zunido grave, e por cima um filme d'água quase seco, sem borbulho. O motor muda a altura com o tamanho
+if want('c5_polida'):
+    L, X = 3.0, 0.5
+    n = int((L + X) * SR)
+    b = level(rd(SFX['roll'][0], 0.3, 4.4, rate(1.0, 'highpass=f=70,lowpass=f=1100')), 0.07, 0.95)
+    b = np.resize(xcat([rmsn(b), rmsn(b[::-1])], 0.3), n)
+    g = np.fft.rfftfreq(n, 1 / SR)
+    Y = np.fft.rfft(b)
+    M_ = np.abs(Y)
+    Y = Y / (np.convolve(M_, np.ones(601) / 601, 'same') + 0.02 * M_.max()) ** 0.6
+    corpo = np.fft.irfft(Y * np.clip((g - 60) / 60, 0, 1) / np.sqrt(1 + (g / 420) ** 4), n).astype(np.float32)
+    f = np.zeros(n, dtype=np.float32)
+    for i, r, sh in ((2, 1.0, 0), (1, 1.15, 1.1), (3, 1.3, 2.0)):
+        a = level(rmsn(rd(C2 + f'/sfx100v2_loop_water_0{i}.ogg', 0, None, rate(r, 'highpass=f=500,lowpass=f=1900,lowpass=f=2400'))), 0.06, 0.95)
+        f += np.roll(np.resize(xcat([a, a], 0.4), n), int(sh * SR))
+    wr(loop(level(mix((rmsn(corpo), 0, 0), (rmsn(f), 0, -5))[:n], 0.1, 0.85), L, X), 'c5_polida', peak=-5, br='48k')
+# O BAQUE (c5_baque.mp3, cinco partes). 0: O BAQUE QUE PASSA: duas pedras lisas que se encontram, claro e curto, com o oco delas; 0,5: a pedra que PARA na rocha ou no
+# meio-fio, surda, sem o claro; 1,05: a que TREME e não sai (a mão, e três voltas presas, em 0,16 s); 1,4: a mão que a SOLTA; 1,7: O VÃO LIVRE (a pedra da porta assenta no
+# lugar novo, a soleira de ferro sobe em dois dentes e o ar do corredor entra)
+if want('c5_baque'):
+    q = lambda src, r, hp, lp, L, fo: fade(atk(rd(src, af=rate(r, f'highpass=f={hp},lowpass=f={lp}'))), 0, fo)[:int(L * SR)]
+    claro = q(f'{BF}/bfh1_hit_01.ogg', 0.72, 260, 3600, 0.3, 0.22)
+    toque = q(C2 + '/sfx100v2_stones_02.ogg', 0.42, 300, 3000, 0.1, 0.07)
+    oco = q(C1 + '/slam_04.ogg', 1.15, 90, 1200, 0.2, 0.12)
+    ped = q(p('boulder_drop.ogg'), 1.35, 70, 700, 0.24, 0.14)
+    B1 = np.tanh(1.7 * nrm(mix((nrm(claro), 0, -1), (nrm(toque), 0, -5), (nrm(oco), 0, -5), (nrm(ped), 0, -9))))
+    surdo = q(C1 + '/slam_02.ogg', 1.0, 60, 900, 0.34, 0.2)
+    grao = fade(trim(rd(f'{BF}/bfh1_rock_falling_08.ogg', af=rate(0.9, 'highpass=f=700,lowpass=f=3200'))), 0.01, 0.2)[:int(0.35 * SR)]
+    toco = q(f'{BF}/bfh1_hit_03.ogg', 0.6, 380, 1300, 0.16, 0.12)  # (o meio dele: sem isto, no celular ele sumia)
+    B2 = np.tanh(1.5 * nrm(mix((nrm(surdo), 0, -3), (nrm(ped), 0, -6), (nrm(oco), 0, -7), (nrm(toco), 0, -5), (nrm(grao), 0.03, -20))))
+    preso = lambda r: q(C1 + '/slam_04.ogg', r, 70, 620, 0.14, 0.08)
+    mao = q(K + '/bookPlace3.ogg', 0.8, 150, 1800, 0.12, 0.08)
+    B3 = mix((nrm(mao), 0, -3), (nrm(toco)[:int(0.08 * SR)], 0, -6), (nrm(toco)[:int(0.06 * SR)], 0.065, -13), (nrm(preso(0.75)), 0, -4), (nrm(preso(0.7)), 0.065, -9), (nrm(preso(0.66)), 0.13, -15))
+    B4 = mix((nrm(mao), 0, -5), (nrm(preso(1.05)), 0.01, -7), (nrm(toque)[:int(0.05 * SR)], 0.03, -20))
+    dente = q(MB('lightclunk2'), 0.7, 150, 3200, 0.18, 0.1)
+    ferro = q(MB('clank1'), 0.55, 140, 2600, 0.36, 0.26)
+    ar = level(rd(C2 + '/sfx100v2_air_01.ogg', 0, None, rate(0.32, 'highpass=f=110,lowpass=f=900')), 0.2, 0.8)[:int(1.3 * SR)]
+    ar = shape(nrm(ar), [(0, 0), (0.25, 0.4), (0.55, 1), (1.3, 0)])
+    B5 = [(nrm(B2), 1.7, -3), (nrm(preso(0.6)), 1.7, -6), (nrm(dente), 1.94, -11), (nrm(dente), 2.08, -9), (nrm(ferro), 2.2, -8), (nrm(ar), 1.95, -13)]
+    wr(at([(cut(nrm(B1), 0.36, 0.12), 0, -1), (cut(nrm(B2), 0.42, 0.14), 0.5, -2), (cut(nrm(B3), 0.28, 0.06), 1.05, -4), (cut(nrm(B4), 0.2, 0.06), 1.4, -7)] + B5, 3.3), 'c5_baque')
 # instrumentos reais: uma nota a cada 3 semitons, tocada com playbackRate pra cobrir o resto (o nome de cada nota: `name`, na 9ª leva)
 INST = {
     'cello': (36, 66),          # C2..F#4  graves longos (as duas de cima, Mib 4 e Fá# 4: o violoncelo que sobe na troca de lugar do capítulo 4)

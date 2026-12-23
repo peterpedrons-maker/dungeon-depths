@@ -13922,3 +13922,15 @@ onde se olha. `&de=beira|parapeito|fundo` escolhe onde se começa; `&aceso=1` ac
   agora conhece três histórias e conta sempre em ordem: quem não ouviu a 1ª ou a 2ª as ouve antes, um «Ouvir» para cada. Sem o sino da s4 (logo, sem `?cap5=1`) nada muda.
 - **O que fica:** o marco `conto3`, quatro folhas nas Conversas do caderno (a palavra, a fila, a volta, a palavra maior) e, no muro dele, à esquerda da moldura, a Casa
   partida com três pessoas levando os baldes embora (`muralHistorias.ts`, `muralBaldes`). Na 3ª vez, «Estão todos aqui.» não se repete.
+
+## 289. Cap. 5, s7 «Boca Seca» e s8 «Com Licença» (23/12; com `?cap5=1`)
+
+- **s7, o puzzle** (`PUZZLES.md`; `scene/bocaRegra.js`, `tools/verify_c5_bocaseca.mjs`): seis pedras penduradas, cada uma uma frase com buracos (PEGAR quem, IR para onde). O jogador
+  escreve os números com o giz, a luz segue as frases de pedra em pedra, e a pedra que ela pega sobe. A porta só abre com o peso certo no alto. O erro apaga o giz e devolve as pedras.
+- **s8, o puzzle** (`tools/verify_c5_comlicenca.mjs`): a porta é uma pedra do tabuleiro. Empurram-se as outras no chão polido até a última correr contra ela e abrir o vão (dez empurrões).
+- **s8, a cena** (`rooms/licencaCena.ts`, marcos `licenca5dado` e `licenca5`): o Escrivão espera diante da porta, dá passagem, anda até uma laje da parede e some por ela. O dado diz,
+  uma vez no jogo inteiro, que o conhece, e o jogador vê que ele agora conta os passos dela. Nada solto soa durante a cena (`ambience.silencio`).
+- **A arte** (`rooms/c5bocasecaArte.ts`, `rooms/c5comlicencaArte.ts`; `docs/cap5/arte.md`): a bica que secou, e a antessala de chão polido. A s7 passou de uns 12 mil para 56 mil
+  triângulos: num aparelho fraco, cortar primeiro as correntes. O reflexo do chão da s8 desliga na qualidade baixa.
+- **O teste no jogo** (`tools/verify_c5_jogo.mjs`) agora espera a imagem firmar antes de começar: sem placa de vídeo, a sala leva até 20 s montando os materiais e os prazos estouravam.
+- **Falta:** o celular de verdade e o controle.
