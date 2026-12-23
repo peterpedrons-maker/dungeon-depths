@@ -204,7 +204,7 @@ console.log('4. As leituras erradas');
 {
   // «cada coisa acontece uma vez»: os relógios em que a luz nunca volta a um lugar
   const reto = fecho.filter((r) => Object.values(r.hit).every((n) => n <= 1));
-  check(!reto.some((r) => confere(r.d, QUER)), `«cada coisa acontece uma vez»: os ${reto.length} caminhos sem volta não abrem`);
+  check(!reto.length, '«cada coisa acontece uma vez»: sem volta, a luz nem chega ao fecho');
   // «o tambor passa sempre»: quem não viu que ele segura a luz
   const err = [];
   percorre((r) => r.como === 'fecho' && confere(r.d, QUER) && err.push(diz(r.out)), { dente: (n) => ({ n: vira(n).n, bate: true }), teto: 400 });

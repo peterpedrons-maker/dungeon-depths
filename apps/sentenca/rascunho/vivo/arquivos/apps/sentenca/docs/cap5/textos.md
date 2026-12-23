@@ -684,6 +684,20 @@ export const C5_ENCERADO = {
 E: `'Bem Encerado': T('Bem Encerado', 'Freshly Waxed', 'Recién Encerado')` em `roomnames.ts`; `'Bem Encerado': 'bom'` em `AUTOS_CAP5`; a q24 da §10.3 em `quiz.ts`.
 **No léxico,** passam para o capítulo 5, o do achado: `mem`, `memoria`, `lembrar`, `esquecer`, `forte` e `fraco`.
 
+### 12.7 As duas frases da máquina: falta a marca do fim · 23/12
+Revisão pedida depois de a sala ficar pronta (`puzzles.md` §9). **Pede-se o mesmo; muda só o fim de cada uma.** Ainda não está no arquivo da sala.
+
+| onde | estava | fica | símbolos |
+|---|---|---|---|
+| a verga da porta | `todos` `igual` `memoria` `seguir` `abrir` `porta` | `todos` `igual` `memoria` `seguir` `abrir` **`conf`** | 6, como antes |
+| a laje do segredo | `todos` `igual` `n4` `seguir` `abrir` | `todos` `igual` `n4` `seguir` `abrir` **`conf`** | 6 (eram 5) |
+
+- **Por quê:** depois da sala 8 do capítulo 1, toda frase de porta termina numa marca (`LINGUA.md`), e a verga da s7 («PORTA IGUAL CINCO PEDRA CONFIRMADO») e a da s8 já o fazem. Sem ela, a frase parece cortada.
+- **PORTA sai da verga** para não passar de seis símbolos. A frase está em cima da porta, como a outra está em cima da laje: cada uma diz ABRIR do que tem embaixo. E as duas ficam iguais, menos uma palavra.
+- **O resto está certo:** TODOS antes de IGUAL (é o que se afirma, não uma ordem); ENTÃO sem SE, como na s1 e na s7; `memoria` com a moldura, e não a marca `mem`, porque é o nome da estela.
+- **As palavras:** todas ensinadas antes, menos MEMÓRIA, uma só. A estela tem-na por título, com os números embaixo, e os relevos dão-lhe o sentido.
+- **Um engano possível no segredo:** «TODOS IGUAL QUATRO» lido como «ao todo são quatro», que é o número de tambores. Fica: não manda fazer nada errado, e a verga, na mesma forma, mostra que TODOS são os números dos tambores.
+
 ---
 
 ## 13. A sala 10, «Sofá»: a conversa a giz · em definitivo · 23/12

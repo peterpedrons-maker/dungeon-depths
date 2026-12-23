@@ -2,10 +2,10 @@
 // Em forma simples: só com ?cap5=1. O RELÓGIO. Cai «cada coisa acontece uma vez»: a luz que volta a um anel sai dele outra vez, e nunca mais para.
 // AS PEÇAS (a regra dos tambores: src/scene/relogioRegra.js, a MESMA do verificador; quem leva a luz é a do Deslizar): a alavanca (L), três anéis, quatro
 // TAMBORES de seis dentes e o fecho (S). A luz que chega a um tambor o vira um dente; só quando ele cai de CINCO em ZERO ela segue adiante.
-// O QUE SE PEDE: «TODOS IGUAL MEMÓRIA ENTÃO ABRIR PORTA». A estela MEMÓRIA guarda o que os tambores mostravam quando o jogador chegou; eles rodam e perdem.
+// O QUE SE PEDE: «TODOS IGUAL MEMÓRIA ENTÃO ABRIR CONFIRMADO». A estela MEMÓRIA guarda o que os tambores mostravam quando o jogador chegou; eles rodam e perdem.
 // O JULGAMENTO: a luz chega ao fecho (os quatro têm de estar como a estela), ou se apaga com a alavanca puxada, ou «Tentar abrir». A Casa recusa e tudo
 // volta. Enquanto o relógio anda, o dado está preso: não se empurra (só se recolhe, e a luz morre).
-// O SEGREDO (a folha p42, só depois da nota): no pé do patamar, um anel e uma laje polida, «TODOS IGUAL QUATRO ENTÃO ABRIR».
+// O SEGREDO (a folha p42, só depois da nota): no pé do patamar, um anel e uma laje polida, «TODOS IGUAL QUATRO ENTÃO ABRIR CONFIRMADO».
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
 import { ST } from '../arch';
@@ -51,8 +51,8 @@ const SALA = {
   "faixas": [["L", "a"], ["a", "b"], ["a", "A"], ["A", "B"], ["B", "b"], ["B", "C"], ["b", "D"], ["D", "C"], ["C", "S"], ["B", "c"], ["c", "S"], ["a", "N"]],
   "solidos": [[-2.52, 0, -7.5, -1.48, 1.6, -6.4], [2.48, 0, -7.5, 3.52, 1.6, -6.4], [4.58, 0, -8.22, 5.82, 1.6, -6.98], [4.58, 0, -10.82, 5.82, 1.6, -9.58]],
   "estela": {"x0": -3.8, "x1": 1.3, "z": -5.3, "alto": 4.95},
-  "verga": ["todos", "igual", "memoria", "seguir", "abrir", "porta"],
-  "nicho": {"x": -2, "meia": 0.5, "alto": 1.35, "fundo": 0.55, "quer": 4, "verga": ["todos", "igual", "n4", "seguir", "abrir"], "folha": "p42"},
+  "verga": ["todos", "igual", "memoria", "seguir", "abrir", "conf"],
+  "nicho": {"x": -2, "meia": 0.5, "alto": 1.35, "fundo": 0.55, "quer": 4, "verga": ["todos", "igual", "n4", "seguir", "abrir", "conf"], "folha": "p42"},
   "relevos": [-11.45, -10.0],
   "correntes": [{"z": -6.4, "palavra": "forte"}, {"z": -4.4, "palavra": "fraco"}],
   "ecos": [[-4.6, -2.0, 1.2], [1.6, -1.7, 2.6]],
@@ -107,7 +107,6 @@ export function buildC5BemEncerado(ctx: Ctx): Room {
   const LISA = rocha5(U, { claro: 1.6, brilho: 1.8, sulcos: 0 });
   const ESTELA = rocha5(U, { claro: 0.7, brilho: 1.2, sulcos: 0 });
   const FERRO = new THREE.MeshLambertMaterial({ color: 0x5a5666, emissive: 0x0b0a10 });
-  const TRACO = new THREE.MeshBasicMaterial({ color: 0x0e0c16 });
   const M = c4Mats();
   const B = new Batch();
   const boxes: Box[] = [];
@@ -132,7 +131,7 @@ export function buildC5BemEncerado(ctx: Ctx): Room {
   solido(B, ROCHA, boxes, [], X0, 0, Z0 - 0.45, X1, PAT.y, Z0); // o pé da parede da entrada
   rects.push([X0, Z0 - 0.45, PAT.x0, Z0, PAT.y]);
   const entrance = buildEntrance(kit, { x0: X0, x1: X1, z: Z0, y0: PAT.y, h: H - PAT.y, wallMat: ROCHA, uvScale: ST, thick: 0.45, frame: entryFrame('B', SALA.mundo.entrada.x, X0, X1, Z0, Z1) });
-  const comS10 = !!planPlace('Sofá'); // i18n-ok (chave da planta: sem a s10, o corredor da porta acaba numa luz)
+  const comS10 = !!planPlace('Encosta'); // i18n-ok (chave da planta: sem a s10, o corredor da porta acaba numa luz)
   const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 1, connected: comS10, wallMat: ROCHA, uvScale: ST, thick: 0.45, frame: doorFrame('R', SALA.mundo.saida.z, X0, X1, Z0, Z1) });
   argolaNaPorta(door);
   kit.inscribe({ words: SALA.verga, x: X1 - 0.02, y: 3.6, z: SALA.mundo.saida.z, nx: -1, nz: 0, size: 0.46, plaque: true, age: 0.15, seed: 5902 });
@@ -166,7 +165,7 @@ export function buildC5BemEncerado(ctx: Ctx): Room {
   const lajeBox: Box = { min: V(n0, 0, PAT.z1 - 0.12), max: V(n1, NI.alto, PAT.z1 - 0.02) };
   boxes.push(lajeBox);
   solido(B, LISA, boxes, [], n0, 0, nf, n1, 0.4, PAT.z1 - 0.13);
-  kit.inscribe({ words: NI.verga, x: NI.x, y: 1.68, z: PAT.z1 + 0.012, nx: 0, nz: 1, size: 0.34, age: 0.3, seed: 5903 });
+  kit.inscribe({ words: NI.verga, x: NI.x, y: 1.68, z: PAT.z1 + 0.012, nx: 0, nz: 1, size: 0.27, age: 0.3, seed: 5903 });
   const temNota = () => ctx.flag('nota5');
   const pg = HER_PAGES.find((p) => p.id === NI.folha);
   let tomada = (diaryStore.get().pages ?? []).includes(NI.folha);
@@ -218,22 +217,42 @@ export function buildC5BemEncerado(ctx: Ctx): Room {
   const ey = (z: number) => 1.55 + (z + 10) * 0.41;
   const face = ES.z - 0.012;
   kit.inscribe({ words: ['memoria'], x: ex(-1.2), y: 4.35, z: face, nx: 0, nz: -1, size: 0.8, age: 0.1, seed: 5904 });
-  for (const [i, j] of SALA.faixas) {
-    if (i === 'N' || j === 'N') continue; // (o anel do nicho não está no desenho)
-    const [p, q] = [i, j].map((id) => PARADAS.find((x) => x.id === id)!.p);
-    const [ax, ay, bx, by] = [ex(p[0]), ey(p[1]), ex(q[0]), ey(q[1])];
-    solto(kit.group, new THREE.PlaneGeometry(Math.max(0.05, Math.abs(ax - bx)), Math.max(0.05, Math.abs(ay - by))), TRACO, (ax + bx) / 2, (ay + by) / 2, face + 0.004).rotation.y = Math.PI;
-  }
-  for (const p of PARADAS) {
-    if (p.id === 'N') continue;
-    const [x, y] = [ex(p.p[0]), ey(p.p[1])];
-    solto(kit.group, new THREE.CircleGeometry(p.corpo ? 0.34 : 0.13, 20), TRACO, x, y, face).rotation.y = Math.PI;
-    if (p.memoria === undefined) continue;
-    const a = algarismo(p.memoria, 0.46, 0xd8d2ff);
-    a.position.set(x, y, face - 0.008);
-    a.rotation.y = Math.PI;
-    a.userData.noCollide = a.userData.noPlan = true;
-    kit.group.add(a);
+  // (o desenho inteiro numa textura só: riscos, anéis e números. Quem o olha está virado para o sul: o leste fica à esquerda)
+  {
+    const PX = 32; // pontos por metro
+    const larg = ES.x1 - ES.x0;
+    const cv = document.createElement('canvas');
+    cv.width = Math.round(larg * PX);
+    cv.height = Math.round(ES.alto * PX);
+    const g = cv.getContext('2d')!;
+    const u = (x: number) => Math.round((ES.x1 - ex(x)) * PX);
+    const w = (z: number) => Math.round((ES.alto - ey(z)) * PX);
+    g.imageSmoothingEnabled = false;
+    g.strokeStyle = g.fillStyle = '#8d86bb';
+    g.lineWidth = 3;
+    for (const [i, j] of SALA.faixas) {
+      if (i === 'N' || j === 'N') continue; // (o anel do nicho não está no desenho)
+      const [p, q] = [i, j].map((id) => PARADAS.find((k) => k.id === id)!.p);
+      g.beginPath();
+      g.moveTo(u(p[0]) + 0.5, w(p[1]) + 0.5);
+      g.lineTo(u(q[0]) + 0.5, w(q[1]) + 0.5);
+      g.stroke();
+    }
+    for (const p of PARADAS) {
+      if (p.id === 'N') continue;
+      const [cx, cy] = [u(p.p[0]), w(p.p[1])];
+      g.fillStyle = p.corpo ? '#100d1a' : '#8d86bb';
+      g.beginPath();
+      g.arc(cx, cy, p.corpo ? 11 : 4.5, 0, 7);
+      g.fill();
+      if (p.memoria === undefined) continue;
+      g.drawImage(numero(p.memoria).image as HTMLCanvasElement, cx - 9, cy - 9, 18, 18);
+    }
+    const tex = new THREE.CanvasTexture(cv);
+    tex.magFilter = THREE.NearestFilter;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const des = solto(kit.group, new THREE.PlaneGeometry(larg, ES.alto), new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.35 }), (ES.x0 + ES.x1) / 2, ES.alto / 2, face);
+    des.rotation.y = Math.PI;
   }
 
   // ══ OS RELEVOS (o achado de MEMÓRIA), na parede do leste, entre a escada e a porta ══

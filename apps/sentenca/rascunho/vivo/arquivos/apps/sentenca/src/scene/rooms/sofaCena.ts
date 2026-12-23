@@ -59,7 +59,7 @@ export function cenaSofa(kit: Kit, ctx: Ctx, C: SofaLugar) {
   const poe = (words: string[], z: number, y: number, size: number, seed: number) =>
     kit.inscribe({ words, x: FACE - 0.045, y, z, nx: -1, nz: 0, size, age: 0.1, seed, hidden: true, chalk: true });
   const escrevia = C5_SOFA.escrevia.map((w, i) => kit.inscribe({ words: [w], x: C.casas[i + 1].c.x - 0.012, y: C.casas[i + 1].c.y, z: C.casas[i + 1].c.z, nx: -1, nz: 0, size: PALAVRA_SIZE, age: 0.1, seed: 5601 + i, hidden: true, chalk: true }));
-  const resp = { desvia: poe(C5_SOFA.desvia, C.parede.z, C.parede.y, 0.2, 5611), esquece: poe(C5_SOFA.esquece, C.parede.z, C.parede.y, 0.2, 5617) };
+  const resp = { desvia: poe(C5_SOFA.desvia, C.parede.z, C.parede.y, 0.27, 5611), esquece: poe(C5_SOFA.esquece, C.parede.z, C.parede.y, 0.27, 5617) };
   type Resp = keyof typeof resp;
   const some = (ins: Inscription) => {
     ins.panels.forEach((_, i) => ins.setReveal(i, 0));
