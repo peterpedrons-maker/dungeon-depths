@@ -139,8 +139,9 @@ auto-mira das casas, o ✕, a troca à vista, `ctx.troca`, `__mdd.troca()`. Os s
   o jogo nela, sai pela porta e desce; `DESIGN.md` §280).
 - **Ficou para depois:** o Pedro jogar do começo ao fim e ouvir os sons do capítulo (§272, `docs/cap4/som.md`); medir num celular e com um controle de verdade; MEMÓRIA precisa de mais um
   achado no caminho obrigatório antes do capítulo 6. **O próximo:** a PLANTA do capítulo 5: **APROVADA pelo Pedro em 23/12** (`docs/cap5/planta.md`,
-  `docs/cap5/planta_cap5.png`; um abismo no meio, visto quatro vezes; a história da estrela vira «a manhã dos baldes»). **Agora:** o motor do
-  Deslizar (`engine/entao.ts`) com as salas 1 e 2, atrás de `?cap5=1`; de duas em duas, com link de teste para o Pedro.
+  `docs/cap5/planta_cap5.png`; um abismo no meio, visto quatro vezes; a história da estrela vira «a manhã dos baldes»). **O motor do
+  Deslizar** (`engine/entao.ts`, `DESIGN.md` §281) está feito e testado; os nomes das 16 salas (`docs/cap5/textos.md`) e o roteiro do filme da estrela, «Balde de Água Fria»
+  (`docs/cap5/historia_estrela.md`), escritos. **Agora:** as salas 1 e 2, atrás de `?cap5=1`; de duas em duas, com link de teste para o Pedro. Depois, a sala de teste do abismo, antes da s4.
 
 ## Próximos passos (em ordem)
 

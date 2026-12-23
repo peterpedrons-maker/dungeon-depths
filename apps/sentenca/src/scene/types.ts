@@ -123,6 +123,23 @@ export interface Casa {
   corpo?(): THREE.Object3D[]; // o que é desta casa (o encaixe, a coisa nela): a auto-mira não conta como obstáculo entre o olho e o alvo
 }
 
+// (docs/REGRAS_FACES.md §3) O DESLIZAR (a face 5, ENTÃO; engine/entao.ts): uma PARADA é um lugar do chão polido em que o dado para. A sala declara
+// as paradas (`Room.paradas`) e é a dona do estado; o motor desliza o dado, desenha o rastro e leva o acontecimento de uma à outra (a regra é a de
+// `entaoRegra.js`). Pontos LOCAIS da sala.
+//  'estado' (o braseiro, a laje, a alavanca, a frase): acontece quando `ativa()` passa de false a true; disparada, liga. Ligada, segura o pulso.
+//  'instante' (a placa, o sino, o eco mudo): acontece toda vez que a sala diz (`ctx.entao.aconteceu(id)`) ou que `ativa()` liga (o peso na placa);
+//     disparada, dá o baque e acontece. Com `ativa()` true (a placa com peso), segura o pulso.
+//  'marco' (o anel talhado): só passa adiante
+export interface Parada {
+  id: string;
+  tipo: 'estado' | 'instante' | 'marco';
+  ponto: THREE.Vector3; // o chão onde o dado para
+  raio?: number; // de quão perto o dado arremessado ou posto se encaixa nela (m; padrão 0,45)
+  ativa?(): boolean; // está ligada agora
+  disparar?(): void; // o pulso chegou: a peça faz o verbo dela
+  corpo?(): THREE.Object3D[]; // o que é desta parada: não é obstáculo entre o olho e ela
+}
+
 // O que o motor oferece a cada sala.
 export interface Ctx {
   caption(title: Text, sub: Text, color: string): void; // (os três idiomas: src/i18n.ts)
@@ -242,6 +259,16 @@ export interface Ctx {
     ultima(): { a: string; b: string; t: number } | null;
     limpar(): void;
   };
+  // (docs/REGRAS_FACES.md §3) O DESLIZAR, visto desta sala (engine/entao.ts): as paradas do rastro que o dado segura e as do que o eco segura (null =
+  // não há); quantas vezes o pulso disparou alguma coisa desde que a sala começou; `aconteceu(id)`: uma peça de instante aconteceu por outra causa (o
+  // pé na placa, a mão no sino); `limpar()`: a sala recomeçou (a recusa já limpa)
+  entao: {
+    readonly rastro: readonly string[] | null;
+    readonly rastroEco: readonly string[] | null;
+    readonly disparos: number;
+    aconteceu(id: string): void;
+    limpar(): void;
+  };
   chalk: {
     dotsOn(surface: THREE.Object3D): ChalkDot[];
     clear(surface: THREE.Object3D): number; // (DESIGN.md §139) a Casa apaga o giz desta superfície (devolve quantos pontinhos saíram)
@@ -316,6 +343,11 @@ export interface Room {
   // vazio, uma palavra: o som do gesto já basta)
   trocar?(a: string, b: string): { a?: THREE.Object3D[]; b?: THREE.Object3D[]; som?: [string | null, string | null] } | void;
   segurada?(id: string): boolean;
+  // (docs/REGRAS_FACES.md §3) esta sala foi feita para o DESLIZAR (a face 5; engine/entao.ts): `paradas()` = as peças e os marcos (a lista é fixa; o
+  // estado, não); `polido` = o chão que escorrega: retângulos x0, z0, x1, z1, y (o y do chão). Sem `entao`, o dado da face 5 é um dado comum
+  entao?: boolean;
+  paradas?(): Parada[];
+  polido?: [number, number, number, number, number][];
   // (DESIGN.md §219) a sala do TUTORIAL GUIADO do Eco (a Vertigem): até o 1º eco do jogador (o marco `ecoTut`), o motor mostra o passo de agora
   // (pôr o dado de Peso numa placa, girar até o DE NOVO, recolher), lendo o estado real do dado e o `holdsDie()` da sala
   ecoTut?: boolean;

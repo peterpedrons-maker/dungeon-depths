@@ -98,7 +98,10 @@ export function irStart(cx: IrCtx, ir: string | null = new URLSearchParams(locat
   // (§240) numa sala do capítulo 4: o capítulo 3 terminado, a descida 3→4 feita e a Troca na mão (a face do capítulo 4)
   const cap4 = metadeDe(idx) === 1;
   if (cap4) for (const f of ['cap3', 'troca', 'passagem3'] as const) progress.set(f);
-  if (cx.hasDie) cx.applyFace(cap4 || key === 'museu' ? 4 : key === 'museupeso' ? 2 : 1); // (o Eco na mão: a face do capítulo 3; a Troca no capítulo 4)
+  // (?cap5=1&ir=<sala>) numa sala do capítulo 5: o 4 terminado e o Deslizar na mão (a face do capítulo 5)
+  const cap5 = cx.rooms[idx].chapter === 5;
+  if (cap5) for (const f of ['cap4', 'fim4', 'deslizar'] as const) progress.set(f);
+  if (cx.hasDie) cx.applyFace(cap5 ? 5 : cap4 || key === 'museu' ? 4 : key === 'museupeso' ? 2 : 1); // (o Eco na mão: a face do capítulo 3; a Troca no capítulo 4)
   for (let i = 0; i < idx; i++) cx.announced.add(i);
   cx.announced.add(idx);
   diary.visitRoom(r.name);

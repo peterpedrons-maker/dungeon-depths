@@ -7,7 +7,8 @@
 // O verify_desempenho fica de fora (é uma medição, não um passa/falha; rode à mão quando mexer no laço ou na qualidade).
 // Sai com código 1 se qualquer conferência falhar e mostra a saída das que falharam.
 import { readdirSync } from 'node:fs';
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
+import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -15,25 +16,40 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const TUDO = args.includes('--tudo');
 const RAPIDO = args.includes('--rapido');
-const SERVIDOR = new Set(['verify_colisao.mjs', 'verify_gema.mjs', 'verify_desempenho.mjs', 'verify_relatorios.mjs', 'verify_recusa.mjs', 'verify_automira.mjs', 'verify_metades.mjs']);
+const SERVIDOR = new Set(['verify_colisao.mjs', 'verify_gema.mjs', 'verify_desempenho.mjs', 'verify_relatorios.mjs', 'verify_recusa.mjs', 'verify_automira.mjs', 'verify_metades.mjs', 'verify_entao_jogo.mjs']);
 const PORTA = 5317;
 
 const falhas = [];
-function roda(nome, cmd, cmdArgs) {
+async function roda(nome, cmd, cmdArgs) {
   const t0 = Date.now();
-  const r = spawnSync(cmd, cmdArgs, { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-  const ok = r.status === 0;
+  let saida = '';
+  const codigo = await new Promise((fim) => {
+    const p = spawn(cmd, cmdArgs, { cwd: ROOT });
+    p.stdout.on('data', (d) => (saida += d));
+    p.stderr.on('data', (d) => (saida += d));
+    p.on('error', (e) => ((saida += e.message), fim(1)));
+    p.on('close', (c) => fim(c ?? 1));
+  });
+  const ok = codigo === 0;
   const s = ((Date.now() - t0) / 1000).toFixed(1);
   console.log(`${ok ? 'ok   ' : 'FALHOU'} ${nome} (${s} s)`);
-  if (!ok) falhas.push({ nome, saida: `${r.stdout ?? ''}${r.stderr ?? ''}`.trim().split('\n').slice(-30).join('\n') });
+  if (!ok) falhas.push({ nome, saida: saida.trim().split('\n').slice(-30).join('\n') });
   return ok;
 }
+// (os que não pedem servidor não dependem uns dos outros: correm alguns ao mesmo tempo, deixando um processador livre; --fila volta a um por vez)
+const JUNTOS = args.includes('--fila') ? 1 : Math.max(1, Math.min(4, availableParallelism() - 1));
+async function todos(lista) {
+  const fila = [...lista];
+  await Promise.all(Array.from({ length: JUNTOS }, async () => {
+    for (let t = fila.shift(); t; t = fila.shift()) await roda(...t);
+  }));
+}
 
-if (!RAPIDO) roda('tsc', 'npx', ['tsc', '--noEmit', '-p', '.']);
-if (TUDO) roda('build', 'npm', ['run', 'build']);
+if (!RAPIDO) await roda('tsc', 'npx', ['tsc', '--noEmit', '-p', '.']);
+if (TUDO) await roda('build', 'npm', ['run', 'build']);
 
 const verificadores = readdirSync(join(ROOT, 'tools')).filter((f) => /^verify_.*\.mjs$/.test(f) && !SERVIDOR.has(f)).sort();
-for (const f of verificadores) roda(f, 'node', [join('tools', f)]);
+await todos(verificadores.map((f) => [f, 'node', [join('tools', f)]]));
 
 if (TUDO) {
   const vite = spawn('npx', ['vite', '--config', 'vite.nohmr.config.ts', '--host', '127.0.0.1', '--port', String(PORTA), '--strictPort'], {
@@ -47,12 +63,14 @@ if (TUDO) {
   }
   if (!pronto) falhas.push({ nome: 'servidor vite', saida: `não subiu na porta ${PORTA}` });
   else {
-    roda('verify_colisao.mjs', 'node', ['tools/verify_colisao.mjs', '--url', url]);
-    roda('verify_gema.mjs', 'node', ['tools/verify_gema.mjs', '--url', url]);
-    roda('verify_relatorios.mjs', 'node', ['tools/verify_relatorios.mjs', '--url', url]);
-    roda('verify_recusa.mjs', 'node', ['tools/verify_recusa.mjs', '--url', url]); // (a lei L3: a recusa da Casa em toda sala de puzzle; DESIGN.md §159)
-    roda('verify_automira.mjs', 'node', ['tools/verify_automira.mjs', '--url', url]); // (?painel=1: a auto-mira e as lousas-painel; DESIGN.md §184)
-    roda('verify_metades.mjs', 'node', ['tools/verify_metades.mjs', '--url', url]); // (as duas metades do mundo: a troca nos dois sentidos; DESIGN.md §234)
+    await roda('verify_colisao.mjs', 'node', ['tools/verify_colisao.mjs', '--url', url]);
+    await roda('verify_gema.mjs', 'node', ['tools/verify_gema.mjs', '--url', url]);
+    await roda('verify_relatorios.mjs', 'node', ['tools/verify_relatorios.mjs', '--url', url]);
+    await roda('verify_recusa.mjs', 'node', ['tools/verify_recusa.mjs', '--url', url]); // (a lei L3: a recusa da Casa em toda sala de puzzle; DESIGN.md §159)
+    await roda('verify_automira.mjs', 'node', ['tools/verify_automira.mjs', '--url', url]); // (?painel=1: a auto-mira e as lousas-painel; DESIGN.md §184)
+    await roda('verify_metades.mjs', 'node', ['tools/verify_metades.mjs', '--url', url]);
+    await roda('verify_entao_jogo.mjs', 'node', ['tools/verify_entao_jogo.mjs', '--url', url]); // (o Deslizar no jogo, na sala de teste)
+    // (as duas metades do mundo: a troca nos dois sentidos; DESIGN.md §234)
   }
   try { process.kill(-vite.pid); } catch { /* já saiu */ }
 }

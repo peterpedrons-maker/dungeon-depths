@@ -54,6 +54,7 @@ import { createOpening } from './engine/opening';
 import { createRoomCtx } from './engine/roomctx';
 import { initEco } from './engine/eco';
 import { initTroca } from './engine/troca';
+import { entaoEmpurra, entaoMira, initEntao } from './engine/entao';
 import { createWorld } from './engine/world';
 import { createReading } from './engine/reading';
 import { BUDGET, SHADOWS, createLights } from './engine/lights';
@@ -539,6 +540,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     2: { speed: 6.5, up: 0.1, g: 30, e: 0.12, fr: 7 }, // Peso: cai e fica
     3: { speed: 8.5, up: 0.12, g: 16, e: 0.5, fr: 2.5 }, // Fogo: meio-termo
     4: { speed: 10, up: 0.1, g: 14, e: 0.35, fr: 3 }, // Troca (docs/cap4/puzzles.md §M.3, `fisica4` dos blocos SALA): leve e direto, alcança um gancho a 3 m de altura a ~5 m
+    5: { speed: 8, up: 0.1, g: 22, e: 0.12, fr: 6 }, // Deslizar (docs/REGRAS_FACES.md §3.6): cai e fica, leve; quem desliza é o empurrão (engine/entao.ts)
   };
   const R = 0.22;
   let dieRoll = 0;
@@ -809,6 +811,8 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   const { puffWarm, stepDie, handWorld, animFrom, animTo, recall, lookAtWorld } = createDie(cx);
   initEco(cx); // (§192) O ECO (engine/eco.ts): nasce quando o jogador recolhe o dado parado com a face DE NOVO na mão
   initTroca(cx); // (docs/cap4/puzzles.md §M) A TROCA (engine/troca.ts): o dado da face EM VEZ DE toca as casas das salas feitas para ela
+
+  initEntao(cx); // (docs/REGRAS_FACES.md §3) O DESLIZAR (engine/entao.ts): o dado da face ENTÃO corre de parada em parada e deixa o rastro
 
   // ── O ALTAR (DESIGN.md §77): o dado sai da mão, para na boca de um nicho da parede, vira para o jogador a face ainda selada e entra DEVAGAR;
   // a pedra fecha, a luz acende lá dentro (o marco que libera a face nova), a pedra abre e ele sai com a face nova virada para o jogador e volta
@@ -1455,6 +1459,8 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     },
     go: null,
   };
+  // (docs/REGRAS_FACES.md §3.4) «Empurrar»: o dado de ENTÃO parado numa parada, o ENTÃO na mão e a mira noutra
+  const empurraIt: Interactable = { pos: new THREE.Vector3(), r: 0, label: T('Empurrar', 'Push', 'Empujar'), enabled: () => true, use: () => void entaoEmpurra() };
   const scanInteract = () => {
     let best: Interactable | null = null;
     let bd = Infinity;
@@ -1481,6 +1487,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
         best = painelIt;
       }
     }
+    if (!best && !busy() && !hudQuiet() && tool === 'die' && entaoMira() !== null) best = empurraIt;
     nearest = best;
     // (§152) no momento de roteiro o aviso some; na cena travada que espera uma ação (`pin`) ele fica: é a ação que ela espera. O que a tecla faz
     // não muda (só o que se vê)

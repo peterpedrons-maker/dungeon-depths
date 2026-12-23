@@ -13824,3 +13824,17 @@ Pedido do Pedro: fazer a conta final do capítulo, as verificações pequenas qu
   (`ctx.fimPorAgora`, `onComplete.segue`): o jogo segue de onde estava, com as gemas e os segredos por achar. Quando o capítulo 5 existir, ela sai daqui.
 - **Miudezas:** a tela de espaços dizia «Capítulo 2» para quem estava no 3 ou no 4 (`save.ts`); o dadinho de «Salvando» ficava por cima da tela de fim; o `vite.nohmr.config.ts`, que os testes com
   servidor usam, nunca tinha ido para o repositório; os testes da metade de cima pedem `cap4=0`.
+
+## 281. O motor do Deslizar: ENTÃO (capítulo 5, 23/12; atrás de `?cap5=1`)
+
+A regra escrita é `docs/REGRAS_FACES.md` §3 (aprovada pelo Pedro com a planta, 23/12). Em uma frase: o dado posto numa peça e empurrado até outra deixa um rastro no chão; quando a primeira
+acontece, um pulso corre o rastro e a outra acontece também.
+- **Onde está:** a regra pura em `src/scene/entaoRegra.js` (o empurrão, os pulsos, a chegada; a mesma que os verificadores usam); o motor em `src/scene/engine/entao.ts`; a sala diz as
+  peças dela em `Room.paradas()` e o chão liso em `Room.polido`, e avisa `ctx.entao.aconteceu(id)` quando o jogador ou o fogo mexe numa delas.
+- **O gesto:** com o ENTÃO na mão, Colocar o dado numa peça o assenta nela (sem o recolher automático). Mirando outra peça, a ação é «Empurrar» (E, toque, A); sem mira numa peça, a mesma tecla recolhe.
+  A mira cola na peça até 16 m, se algum ponto dela está à vista (seis pontos: através de uma grade vale).
+- **Dois pulsos que chegam à mesma peça no mesmo instante são um só.** Visto no teste: um rastro que volta sobre si (A, B, A, B) dobrava os pulsos a cada volta (30 baques em 10 s em vez de 4).
+- **O Eco segura o rastro inteiro** (recolher com o DE NOVO na mão): no máximo dois rastros, o do dado e o do eco. A recusa e o recomeçar apagam os dois.
+- **O portão do cais** (`c4osqueficaram.ts`): com `?cap5=1` e o ENTÃO no dado, sobe quando o jogador chega às três lajes por cima da água; sem a chave, fica como estava e a tela «continua» vale.
+- **Testado** no navegador, com o teclado (`tools/verify_entao_jogo.mjs`, a sala `?vitrine=entao`): vinte conferências, em PC. Não testado: toque, controle e celular de verdade. Os sons são provisórios.
+- **`npm run verificar` corre três conferências ao mesmo tempo** (`--fila` volta a uma por vez): são as mesmas, e nenhuma depende da outra.

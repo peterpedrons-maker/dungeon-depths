@@ -24,6 +24,7 @@ import { RECUSA_COR, RECUSA_SUB, RECUSA_TITULO } from '../../story/recusa';
 import { rumble } from '../../input/gamepad';
 import { ecoEm, ecoLimpar } from './eco';
 import { trocaEm, trocaLimpar } from './troca';
+import { entaoAconteceu, entaoEm, entaoLimpar } from './entao';
 
 // (L3, DESIGN.md §159) o ESTADO DO COMEÇO de cada sala que declara `estado()` (gravado por world.ts logo depois de montá-la) e a conta das
 // recusas (testes: `__mdd.recusas()`); `difere` = a última recusa NÃO levou a sala ao estado do começo (o recomeçar esqueceu alguma coisa)
@@ -338,6 +339,7 @@ export function createRoomCtx(cx: RoomCtxCtx) {
           o.onDark?.();
           ecoLimpar(idx); // (§192: o eco é parte do que o jogador montou: vai junto, antes de a sala recomeçar)
           trocaLimpar(idx); // (docs/cap4/puzzles.md §M.5: e a marca da Troca, com a conta das trocas)
+          entaoLimpar(idx); // (docs/REGRAS_FACES.md §3.3: e os dois rastros)
           const antes = import.meta.env.DEV ? ESTADO0[idx] : undefined;
           if (r.recomecar) r.recomecar();
           else r.reset();
@@ -432,6 +434,20 @@ export function createRoomCtx(cx: RoomCtxCtx) {
         },
         ultima: () => trocaEm(idx).ultima,
         limpar: () => trocaLimpar(idx),
+      },
+      // (docs/REGRAS_FACES.md §3) o Deslizar, visto desta sala (engine/entao.ts)
+      entao: {
+        get rastro() {
+          return entaoEm(idx).rastro;
+        },
+        get rastroEco() {
+          return entaoEm(idx).rastroEco;
+        },
+        get disparos() {
+          return entaoEm(idx).disparos;
+        },
+        aconteceu: (id) => entaoAconteceu(idx, id),
+        limpar: () => entaoLimpar(idx),
       },
       chalk: {
         dotsOn: (o) =>

@@ -6,7 +6,7 @@
 //      DE NOVO não pesa nem acende;
 //   3. um por vez: o eco novo desfaz o velho, sempre (no mundo inteiro);
 //   4. a recusa da Casa e o recomeçar da sala levam o eco junto; o eco não é salvo;
-//   5. só as salas do capítulo 3 em diante ecoam (`eco: true`: c3*, c4*...), e toda sala que ecoa limpa o eco no `reset()`;
+//   5. só as salas do capítulo 3 em diante (e a sala de teste do Deslizar) ecoam (`eco: true`: c3*, c4*...), e toda sala que ecoa limpa o eco no `reset()`;
 // e roda o modelo das regras (a mesma conta do motor, em JS puro) numa bateria de seqüências, conferindo o que a sala vê.
 import { readdirSync, readFileSync } from 'node:fs';
 
@@ -70,7 +70,7 @@ check(!/setTimeout|setInterval|dur\b|duração/.test(birth), 'o eco não tem tem
 
 console.log('\n5. Onde se ecoa');
 const ecoRooms = ROOMS.filter((f) => /\beco: true,/.test(src(`rooms/${f}`)));
-check(ecoRooms.length >= 2 && ecoRooms.every((f) => /^c[3-7]/.test(f)), `só as salas do capítulo 3 em diante ecoam (as dos capítulos 1 e 2 não foram feitas para o eco): ${ecoRooms.join(', ')}`);
+check(ecoRooms.length >= 2 && ecoRooms.every((f) => /^c[3-7]/.test(f) || f === 'entaolab.ts'), `só as salas do capítulo 3 em diante (e a sala de teste do Deslizar) ecoam (as dos capítulos 1 e 2 não foram feitas para o eco): ${ecoRooms.join(', ')}`);
 for (const f of ecoRooms) check(/reset\(\) \{[^}]*ctx\.eco\.clear\(\);/.test(src(`rooms/${f}`)), `${f}: o recomeçar da sala (a tecla R, o jogo novo) leva o eco junto`);
 
 console.log('\n6. O modelo das regras (a conta do motor, em JS puro)');

@@ -218,6 +218,8 @@ grade, e trocar os **nomes** (UM e DOIS, números) faz do braseiro alcançável 
 - **Deslizar uma ordem que inclui o eco:** o eco não entra na ordem (não é parada; o dado passa por ele). Se o eco segura uma peça ligada (Peso numa
   placa, Fogo numa vigília), a cadeia para ali.
 - Dois rastros que se cruzam no chão: nada acontece no cruzamento (só as paradas contam).
+- **Dois pulsos que chegam à mesma peça no mesmo instante são um só** (ela acontece uma vez): sem isto, um rastro que volta sobre si dobraria os
+  pulsos a cada volta. (23/12, visto no motor.)
 - Duas causas no mesmo quadro: os pulsos andam pelo tempo; empate no mesmo quadro se resolve pela ordem do rastro (o verificador fixa).
 - O jogador sai da sala: o dado volta sozinho e o rastro dele apaga; o do eco fica até o próximo eco.
 - A recusa: os dois rastros apagam, o dado volta, o eco se desfaz (C7).

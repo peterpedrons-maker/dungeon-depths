@@ -2375,6 +2375,18 @@ export class Sfx {
       poe(0.3, 0.7, 0.005, lado(pa), 700);
     }
   }
+  // O DESLIZAR (engine/entao.ts). PROVISÓRIO, para as salas de teste do capítulo 5 (o de verdade é do sonoplasta)
+  entao(ev: 'pousa' | 'sai' | 'para' | 'nao' | 'pulso' | 'dispara' | 'apaga', pan = 0) {
+    if (!this.ac || this.mode === 2) return;
+    const p = Math.max(-1, Math.min(1, pan)) * 0.7;
+    if (ev === 'pousa') this.sample('bounce2', 0.25, 1.4, 0, 0.12, p, 3800);
+    else if (ev === 'sai') this.corre('c4_troca', 0.6, p, p);
+    else if (ev === 'para') this.sample('c4_troca', 0.42, 1.2, 0, 0.22, p, 4200, C4_AT.poe[0], C4_AT.poe[1] / 1.2);
+    else if (ev === 'nao') this.sample('bounce2', 0.4, 0.8, 0, 0.1, p, 900);
+    else if (ev === 'pulso') this.note('celesta', 81, this.ac.currentTime, 0.07, { fadeIn: 0.004, fadeOut: 0.5, verb: 0.4, pan: p, toMusic: false });
+    else if (ev === 'dispara') this.note('celesta', 88, this.ac.currentTime, 0.08, { fadeIn: 0.004, fadeOut: 0.6, verb: 0.4, pan: p, toMusic: false });
+    else this.sample('face_echo', 0.05, 0.8, 0, 1, p, 1200);
+  }
   // (a Troca) a pedra correndo de um lado (`de`) para o outro (`ate`) em 0,46 s
   private corre(name: string, vol: number, de: number, ate: number) {
     const ac = this.ac;

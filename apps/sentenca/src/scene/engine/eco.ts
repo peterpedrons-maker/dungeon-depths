@@ -16,6 +16,7 @@
 // capítulos 1 e 2 não foram feitas para ele). O que ele vale em cada máquina, a sala lê em `ctx.eco` (as placas de `pesoFisica.ts` já leem).
 import * as THREE from 'three';
 import { FOG_PARS, fogFade, fxClock, fxDim, share, withFog } from '../fx';
+import { ENTAO_FACE, entaoDeslizando, entaoEcoNasce, entaoEcoSumiu } from './entao';
 import type { DieState, Room } from '../types';
 
 export interface EcoInit {
@@ -178,6 +179,7 @@ function desfaz() {
   old.mat.uniforms.uGone.value = t;
   oldHide = t + 0.8;
   now = null;
+  entaoEcoSumiu(); // (docs/REGRAS_FACES.md §3.1, regra 4: o rastro que ele segurava se apaga com ele)
   cx?.sfx.echoGone?.(); // (o som dele se desfazendo, §200)
 }
 
@@ -186,11 +188,12 @@ export function ecoAoRecolher(): boolean {
   if (!cx || !cur || !old) return false;
   if (!cx.hasDie || cx.dieState !== 'rest' || cx.face !== ECO_FACE) return false;
   const room = cx.rooms[cx.dieRoom];
-  if (!room?.eco) return false;
+  if (!room?.eco || entaoDeslizando()) return false; // (o dado no meio do deslize não está parado)
   desfaz();
   const t = fxClock.value;
   now = { room: cx.dieRoom, face: cx.thrownFace, pos: cx.dieP.clone(), born: t };
   nasceram++;
+  if (now.face === ENTAO_FACE) entaoEcoNasce(); // (o eco do ENTÃO lembra o rastro inteiro)
   cur.pts.position.copy(cx.toW(cx.dieRoom, now.pos.clone()));
   // (só o giro em volta do eixo de cima: o número fica sempre na face de cima, como o dado o mostrava)
   ECO_E.setFromQuaternion(cx.worldDie.quaternion, 'YXZ');

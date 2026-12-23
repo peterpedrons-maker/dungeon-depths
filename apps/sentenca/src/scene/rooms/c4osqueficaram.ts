@@ -28,7 +28,7 @@ import { cidadeNomes } from '../cidadeNomes';
 import { fineDust, lightShaft } from '../fx';
 import { WORDS } from '../../story/lexicon';
 import { diary, diaryStore } from '../../story/diary';
-import { planPlace } from '../plan';
+import { CAP5, planPlace } from '../plan';
 import { HER_PAGES } from '../../story/herpages';
 import type { Box, Ctx, Interactable, Rect, Room } from '../types';
 import { T } from '../../i18n';
@@ -277,6 +277,7 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
   const boxes: Box[] = [];
   const rects: Rect[] = [];
   const upd: ((dt: number, t: number) => void)[] = [];
+  let portao5 = () => 0; // (o quanto o portão do capítulo 5 já subiu)
   const comS17 = !!planPlace('Quatro Linhas'); // i18n-ok (chave da planta: sem a s17, a porta da volta do altar é só uma laje na parede)
   let voltaK = 0; // (a porta da volta do altar: 0 fechada, 1 aberta)
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -341,12 +342,38 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
     bloco(M.rock, CA[0], YC, CA[3], PC[0] - w / 2, HC, CA[3] + 0.6, 'cheio');
     bloco(M.rock, PC[0] + w / 2, YC, CA[3], CA[2], HC, CA[3] + 0.6, 'cheio');
     bloco(M.rock, PC[0] - w / 2, YC + h, CA[3], PC[0] + w / 2, HC, CA[3] + 0.6, false);
-    for (let x = PC[0] - w / 2 + 0.1; x < PC[0] + w / 2 - 0.05; x += 0.17) B.stone(0.04, h - 0.5, 0.04, M.iron, x, YC + 0.5 + (h - 0.5) / 2, CA[3] - 0.05);
-    for (const y of [YC + 0.55, YC + h / 2 + 0.3, YC + h - 0.1]) B.stone(w, 0.06, 0.05, M.iron, PC[0], y, CA[3] - 0.05);
-    boxes.push({ min: V(PC[0] - w / 2, YC, CA[3] - 0.1), max: V(PC[0] + w / 2, YC + h, CA[3]) });
-    rects.push([PC[0] - w / 2, CA[3] - 0.1, PC[0] + w / 2, CA[3]]);
+    const grade = new Batch(); // (?cap5=1: ela sobe; sem o capítulo 5, fica no lote da sala, parada)
+    const G = CAP5 ? grade : B;
+    for (let x = PC[0] - w / 2 + 0.1; x < PC[0] + w / 2 - 0.05; x += 0.17) G.stone(0.04, h - 0.5, 0.04, M.iron, x, YC + 0.5 + (h - 0.5) / 2, CA[3] - 0.05);
+    for (const y of [YC + 0.55, YC + h / 2 + 0.3, YC + h - 0.1]) G.stone(w, 0.06, 0.05, M.iron, PC[0], y, CA[3] - 0.05);
+    const caixa: Box = { min: V(PC[0] - w / 2, YC, CA[3] - 0.1), max: V(PC[0] + w / 2, YC + h, CA[3]) };
+    boxes.push(caixa);
+    if (!CAP5) rects.push([PC[0] - w / 2, CA[3] - 0.1, PC[0] + w / 2, CA[3]]);
+    else {
+      // O PORTÃO QUE ABRE (o capítulo 5): com o ENTÃO no dado (o altar da s17), sobe quando o jogador chega à passarela; e fica em cima
+      const g = new THREE.Group();
+      kit.group.add(g);
+      g.userData.portaoCap5 = true;
+      for (const m of grade.flush(new Kit('troca'), false)) g.add(m);
+      let k = 0;
+      let subindo = false;
+      portao5 = () => k;
+      upd.push((dt) => {
+        if (!subindo && ctx.flag('deslizar') && ctx.here() && ctx.feetY() < YC + 1 && Math.hypot(ctx.player.pos.x - PC[0], ctx.player.pos.z - CA[3]) < 4.5) {
+          subindo = true;
+          ctx.sfx('door');
+        }
+        if (subindo && k < 1) k = Math.min(1, k + dt / 2.2);
+        g.position.y = (h - 0.3) * k * k * (3 - 2 * k);
+        caixa.min.y = YC + g.position.y;
+        caixa.max.y = YC + h + g.position.y;
+      });
+      // A PASSARELA: três lajes por cima da água, do caminho do cais ao portão (a água passa por baixo delas)
+      for (const [i, z0] of [-2.3, -1.52, -0.74].entries()) B.stone(2.66, 0.14, 0.72, M.collar, PC[0] + 0.02 * (i - 1), YC - 0.05, z0 + 0.36);
+    }
     // (o escuro para onde a água vai)
     const fundo = new THREE.Mesh(new THREE.PlaneGeometry(w, h), M.dark);
+    fundo.visible = !CAP5; // (com o capítulo 5, ali começa o corredor)
     fundo.position.set(PC[0], YC + h / 2, CA[3] + 1.2);
     fundo.rotation.y = Math.PI;
     fundo.userData.noPlan = true;
@@ -555,7 +582,8 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
   // o canal segura o jogador (menos nas pontes); a água do cais também
   rects.push([X0, CW0, PONTE_EW.x0, CW1], [PONTE_EW.x1, CW0, CN1, CW1]);
   rects.push([CN0, CW1, CN1, PONTE_NS.z0], [CN0, PONTE_NS.z1, CN1, PONTE_RUA.z0], [CN0, PONTE_RUA.z1, CN1, RU[3]]);
-  rects.push([CA[0], CA[1], POCA_X1 + 0.1, CA[3], YC + 1.0]);
+  if (!CAP5) rects.push([CA[0], CA[1], POCA_X1 + 0.1, CA[3], YC + 1.0]);
+  else rects.push([CA[0], CA[1], POCA_X1 + 0.1, -2.3, YC + 1.0], [CA[0], -2.3, SALA.portao_cap5.p[0] - 1.2, CA[3], YC + 1.0]); // (menos a passarela do portão)
   // o ARCO DO RIO: o túnel de 1,5 m até o arco da s5 (dele se vê o fundo do abismo: a s5 se desenha por ele, `views` dela) e o rio que cai do
   // fundo do abismo (+2) no canal
   {
@@ -1085,7 +1113,7 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
   // quando ele chega ao portão do capítulo 5, no cais. Dali o jogo segue
   let fimT = 0;
   upd.push((dt) => {
-    if (!ctx.flag('cap4') || ctx.flag('fim4') || !ctx.here() || ctx.paused()) return;
+    if (CAP5 || !ctx.flag('cap4') || ctx.flag('fim4') || !ctx.here() || ctx.paused()) return;
     const q = ctx.player.pos;
     const portao = ctx.feetY() < YC + 1 && q.z > -3.2 && Math.abs(q.x - SALA.portao_cap5.p[0]) < 4;
     if (!portao && !(ctx.flag('conto2') && !conta.historia.calado())) return void (fimT = 0);
@@ -1441,9 +1469,12 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
       raros: [{ som: 'escrita', cada: [9, 24], v: 0.55 }, { som: 'furo', cada: [25, 55], x: FX, z: FZ, r: 13 }],
     },
     autoAim: { raio: 7 },
-    rects: () => [...rects, ...kit.rects, ...door.rects(true), ...entrance.rects(), ...(comS17 && voltaK < 0.7 ? [[RU[0] - 0.6, SALA.volta_altar.p[1] - DW, RU[0] + 0.12, SALA.volta_altar.p[1] + DW] as Rect] : [])],
+    rects: () => [...rects, ...kit.rects, ...door.rects(true), ...entrance.rects(), ...(CAP5 && portao5() < 0.75 ? [[SALA.portao_cap5.p[0] - 1.2, CA[3] - 0.1, SALA.portao_cap5.p[0] + 1.2, CA[3]] as Rect] : []), ...(comS17 && voltaK < 0.7 ? [[RU[0] - 0.6, SALA.volta_altar.p[1] - DW, RU[0] + 0.12, SALA.volta_altar.p[1] + DW] as Rect] : [])],
     // (a volta do altar: o corredor é da s17, a dona da ligação)
-    ...(comS17 ? { links: [{ id: 'altar-rua', at: { x: RU[0] - 0.6, z: SALA.volta_altar.p[1], dx: -1, dz: 0 }, y: 0 }] } : {}),
+    links: [
+      ...(comS17 ? [{ id: 'altar-rua', at: { x: RU[0] - 0.6, z: SALA.volta_altar.p[1], dx: -1, dz: 0 }, y: 0 }] : []),
+      ...(CAP5 ? [{ id: 'cais-cap5', at: { x: SALA.portao_cap5.p[0], z: CA[3] + 0.6, dx: 0, dz: 1 }, y: YC, own: true }] : []), // (o portão do capítulo 5: rooms/c5pedramolhada.ts)
+    ],
     clampDie(p, vel, e, Rd) {
       placaDoSino(p);
       const bb = (axis: 'x' | 'y' | 'z', v: number, sgn: 1 | -1) => {
