@@ -50,18 +50,10 @@ time de graça.
 **Equilíbrio** (`tools/simula.mjs`): no mesmo nível, quem escolhe bem vence quase sempre com os três times; quem aperta ao acaso cai de ~90% no
 nível 1 para ~60 a 70% no nível 7. Entrar num trecho dois níveis acima costuma dar derrota.
 
-## Proposta: evolução em ramos (pedido do Pedro, falta ele aprovar o formato)
+## Quantos Feitos existem e a evolução por mistura de atributos
 
-Cada parceiro teria **três formas possíveis**, conforme o jeito de treinar; a escolha é para sempre. Nada disto está no jogo ainda.
-
-- **Treino:** a cada nível, o jogador dá um ponto a Força, Defesa ou Rapidez.
-- **No nível 8**, o atributo mais treinado decide a forma: a **Brava** (Força), a **Guardiã** (Defesa) ou a **Ligeira** (Rapidez). Cada forma tem visual,
-  golpe e papel próprios, e pode mudar de elemento.
-- **Uma forma secreta** por parceiro, com condição especial (nunca ter cansado, um item raro, a amizade alta).
-- **No menu**, a árvore mostra as formas como sombras, e a dica de cada uma.
-- **Mais tarde (nível 20)**, uma segunda evolução em cima da primeira.
-
-Arte: hoje há 9 evoluções, uma por parceiro. Três por parceiro pedem mais 18.
+Em **`BICHOS.md`** (proposta, falta o Pedro aprovar os números): 100 Feitos, quatro caminhos por broto, a nota de cada forma pela média dos pedidos,
+as sete regiões, os 21 chefes e os segredos.
 
 ## Ideias guardadas (nada disto está no jogo)
 

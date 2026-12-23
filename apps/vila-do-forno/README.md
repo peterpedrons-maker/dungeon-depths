@@ -4,7 +4,8 @@ RPG de bichinhos em pixel art isométrica, original (personagens, mundo, regras 
 (menina ou menino, nome, pele, cabelo, roupa), cena de abertura com os personagens andando sozinhos, três times para escolher, a vila, a Estrada
 do Barreiro e lutas por turno de **três contra três no próprio cenário**. Textos só em português e sem som por enquanto.
 
-A história e o universo: `HISTORIA.md` (com os segredos do enredo). As regras: `SISTEMA.md`.
+A história e o universo: `HISTORIA.md` (com os segredos do enredo). As regras: `SISTEMA.md`. Quantos bichos vão existir e como
+evoluem: `BICHOS.md` (proposta).
 
 ## Rodar
 
@@ -12,7 +13,7 @@ A história e o universo: `HISTORIA.md` (com os segredos do enredo). As regras: 
     npm run dev      # http://localhost:5198
     npm run build    # para uma página avulsa: npx vite build --base=./
 
-Setas, WASD ou o dedo na tela andam · Espaço ou o botão dourado conversa · M abre o menu · na luta, clique ou use os números. O jogo se guarda
+Setas, WASD ou o dedo na tela andam · Shift (ou o dedo longe do personagem) corre · Espaço ou o botão dourado conversa · M abre o menu · na luta, clique ou use os números. O jogo se guarda
 sozinho no aparelho.
 
 ## Onde está cada coisa
@@ -24,7 +25,7 @@ sozinho no aparelho.
 - `src/janelas.js`: a criação do personagem e o menu (Time, Mochila, Personagem, Elementos). `src/ui.js`: o painel de botões. `src/estado.js`: o
   que fica guardado. `src/inicio.js`: carrega as imagens.
 - `public/`: `vila` e `estrada` (`.png` o cenário, `_fundo.png` a profundidade, `.json` os obstáculos, `_chao.png` onde dá para andar), as folhas de
-  sprites (`gente`, `feitos1` a `3`, `mato`: andar e respirar em 8 direções; `acoes`: as poses da luta, uma linha por Feito), `retratos.png` e `tintas.json` (as cores da personalização).
+  sprites (`gente`, `feitos1` a `3`, `mato`: andar, correr e respirar em 8 direções; `acoes`: as poses da luta, uma linha por Feito), `retratos.png` e `tintas.json` (as cores da personalização).
 
 ## Refazer a arte (dentro de `tools/`)
 

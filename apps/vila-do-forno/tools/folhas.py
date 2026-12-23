@@ -1,8 +1,8 @@
 # python3 folhas.py            → todas as folhas de sprites (96×96 por quadro) e as tintas (../public/tintas.json)
 # python3 folhas.py feitos1 …  → só essas (acoes = as poses da luta) · ESC=2 python3 folhas.py retratos → os retratos grandes (152×152)
-# colunas: 0-7 passo · 8-11 parado · 12 piscando · linhas: 6 personagens × 8 direções
+# colunas: 0-7 passo · 8-11 parado · 12 piscando · 13-20 corrida · linhas: 6 personagens × 8 direções
 from folha import *; import json
-def jobs(f,y): return [(f,2*pi*k/8,1,0,y) for k in range(8)]+[(f,0,0,2*pi*k/4,y) for k in range(4)]+[(f,0,0,0,y,None,1)]
+def jobs(f,y): return [(f,2*pi*k/8,1,0,y) for k in range(8)]+[(f,0,0,2*pi*k/4,y) for k in range(4)]+[(f,0,0,0,y,None,1)]+[(f,2*pi*k/8,1.5,0,y) for k in range(8)]
 # as poses da luta, uma linha por Feito, já virado para o adversário: (passo, anda?, respiro, pose, olhos)
 def acoes():
     r=[]; A=lambda ph,w,t,rx=0,ry=0,rz=0,y=0,z=0,ex=1,ey=1,ez=1,o=0: r.append((ph,w,t,((rx,ry,rz),(0,y,z),(ex,ey,ez)),o))
@@ -26,5 +26,5 @@ if __name__=='__main__':
     q=sys.argv[1:] or [*FOLHAS,'acoes']
     if ESC==2: cola([(f,0,0,2*pi*k/4,.62 if f in(lumari,luzerna) else .9) if k<4 else (f,0,0,0,.62 if f in(lumari,luzerna) else .9,None,1) for f in BICHOS for k in range(5)],5,len(BICHOS),'retratos'); sys.exit()
     if 'acoes' in q: q.remove('acoes'); cola([(f,ph,w,t,1 if f not in FOLHAS['mato'] else 7,p,o) for f in BICHOS for ph,w,t,p,o in acoes()],36,len(BICHOS),'acoes')
-    for n in q: cola([j for f in FOLHAS[n] for y in range(8) for j in jobs(f,y)],13,8*len(FOLHAS[n]),n)
+    for n in q: cola([j for f in FOLHAS[n] for y in range(8) for j in jobs(f,y)],21,8*len(FOLHAS[n]),n)
     json.dump({k:[[int(v) for v in c] for c in RAMP[k]] for k in('skinD','skinL','skinE','hairS','hairK','hairR','brown','straw','pink','teal','red','blue','green','plum','gold')},open('../public/tintas.json','w'))

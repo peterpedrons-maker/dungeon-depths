@@ -153,7 +153,7 @@ export function criaBatalha(arena, tela) {
     L = R.criaLuta(time, mato, itens); nums = []; pts = []; impactos = []; escuro = escuroQuer = congela = 0; mira = null; ativo = -1; apressa = false; limpa();
     const ns = [...new Set(mato.map((m) => R.MATO[m.id].nome))]; diz(`${ns.length > 1 ? ns.slice(0, -1).join(', ') + ' e ' + ns.at(-1) + ' querem' : `Três ${ns[0]}s querem`} brincar de luta!`);
     A = await campo.monta(L.u); A.forEach((a, k) => Object.assign(a, { k, nosso: k < 3, vida: L.u[k].vida, anim: L.u[k].vida > 0 ? 'parado' : 'cansado', t0: T - k * 0.21, quadro: 0, ox: 0, oy: 0, tx: 0, ty: 0, pressa: 13, branco: 0, some: 1, foi: false }));
-    arena.hidden = false; ladoN.replaceChildren(); ladoD.replaceChildren(); montaFichas(); mostra(); for (const a of A) estoura(a, 'luz', 8); await dorme(900); diz(`${R.vez(L).nome} é mais rápido e começa.`); await dorme(700);
+    arena.hidden = false; ladoN.replaceChildren(); ladoD.replaceChildren(); montaFichas(); mostra(); for (const a of A) { estoura(a, 'luz', 8); if (a.vida > 0) toca(a, 'pulinho'); } await dorme(900); diz(`${R.vez(L).nome} é mais rápido e começa.`); await dorme(700);
     while (!L.fim) { const u = R.vez(L); ativo = u.k; mostra(); if (u.nosso) await minhaVez(u); else { await dorme(260); ativo = -1; await conta(R.ageMato(L)); } }
     const como = L.fim; let p = null; if (como === 'venceu') p = await colhe(); else { R.guardaVida(L); if (como === 'perdeu') { diz(`Os três cansaram. ${heroi} leva todo mundo no colo para o Brás.`); await segue(); } }
     arena.hidden = true; L = null; A = []; return { como, moedas: p?.moedas ?? 0 };
