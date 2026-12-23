@@ -29,6 +29,7 @@ import { ecoJoints, ecoWalker, makeEco, type EcoOpts, type EcoPose } from '../ec
 import { planDoors } from '../plan';
 import { c3Mats, vigilBrazier, type Vigil } from './c3kit';
 import { gotas, gotasBatem, pixTex } from './c3miudos';
+import { propsCinzas } from './cap4Props';
 import { mergeInto, rockMass, rockSheet } from '../rocha';
 import type { Box, Ctx, Interactable, Rect, Room } from '../types';
 import { T } from '../../i18n';
@@ -536,6 +537,8 @@ export function buildC3Cinzas(ctx: Ctx): Room {
       for (const m of novos) m.material = gm;
     }
   }
+  // (23/12, docs/props_salas.md) quem cuidava destes fogos: a cinza varrida, as ferramentas, os dois turnos. Tudo no pé da rocha
+  propsCinzas(kit, { X0, X1, Z0, Z1, rocha: FAIXA });
   B.flush(kit);
   kit.bake();
 

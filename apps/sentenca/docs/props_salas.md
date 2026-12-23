@@ -3,7 +3,7 @@
 Pedido do Pedro, 22/12: mais objetos espalhados e mais vida nas salas que pedem. Aqui fica, sala por sala, **o objeto e o motivo** dele. As peças ficam em
 `src/scene/rooms/quemPassou.ts` (a classe `Passou`, que soma à `Vida` do `c4vida.ts` o banco, a trouxa, a capa, a corda da fila, a tarimba, a toalha, a
 tina, as marcas de parede); o lugar de cada uma, em `cap1Props.ts` (leva 1),
-`cap2Props.ts` (leva 2) e `cap3Props.ts` (leva 3).
+`cap2Props.ts` (leva 2), `cap3Props.ts` (leva 3) e `cap4Props.ts` (leva 4: as duas últimas do capítulo 3 e a do 4).
 
 **Regras de todas:** barro, linho cru e madeira velha, foscos, abaixo da linha das inscrições; nenhuma palavra, ponto, contagem ou moldura; nada redondo
 sobre um pé (é braseiro), nenhum pano vermelho ou bordado (é o que queima), nenhum papel (é folha dela). Tudo encostado em parede ou coluna, 1,2 m livres da
@@ -171,3 +171,58 @@ O salão é escuro e a informação é QUEM aparece na luz. Um assento a mais em
 
 **Sons que os objetos pedem (nenhum feito):** na Vertigem, a lona do abrigo batendo de leve no vento da fenda e a madeira da carroça estalando; em Temos Visita, um pano roçando e uma
 gota no pote da mesa; em Sem Resposta, nenhum (o silêncio é da sala, e um estalo no escuro soaria como batida de testemunha). Nada pode soar como corrente, laje ou batida.
+
+## Leva 4 (capítulos 3 e 4)
+
+As peças novas estão em `rooms/cap4Props.ts` (`Rastro`, em cima do `Passou`: o monte de cinza, a pá, o balde cheio de cinza, a armação das ferramentas). Em Cinzas, nada queimado, nenhum
+ferro nem ripa no chão (é o lampião que caiu, e ele é a pista) e nada que alimente fogo. No tribunal, do lado de dentro da barra, nenhum assento livre, capa ou vulto: ali quem está sentado
+é testemunha. Na Pedra Mais Velha, nada que pareça casa de Troca (nenhum gancho, encaixe, pedra solta, luz ou fogo) e nada na vista do patamar até a pedra.
+
+### Sala 56 · Cinzas: quem cuidava dos seis fogos
+Limpos: os seis braseiros, o caminho da ronda, o alpendre e os restos do lampião. Tudo ficou no pé da rocha.
+
+| Onde | O que entrou | Por quê |
+|---|---|---|
+| canto do fundo, à direita do alpendre | o monte de cinza com a pá fincada, o carrinho vazio, dois baldes (um cheio, um tombado) | a cinza de anos, varrida para o mesmo canto; é a coisa grande que se lê da entrada e o nome da sala |
+| parede da esquerda, entre dois braseiros | a armação com a tenaz comprida, o rodo de puxar cinza, o avental e as luvas; um balde | as ferramentas de quem cuidava do fogo, no lugar certo |
+| à esquerda da entrada | duas camas (uma feita, uma largada), as sandálias, a bilha, a tigela, uma trouxa | dois turnos: um dormia enquanto o outro velava |
+| à direita da entrada | o banco com um pano dobrado, os tamancos, três baldes cheios de cinza | a cinza ia embora por ali; os últimos baldes ninguém levou |
+
+### Sala 61 · Todos Contra Mim: os que foram julgados antes
+Limpos: as testemunhas, as placas, os braseiros, a frase e a casa dela, a porta, o altar e a cadeira do juiz.
+
+| Onde | O que entrou | Por quê |
+|---|---|---|
+| as duas paredes compridas | sete pilastras de pedra, do rodapé à cornija (nenhuma perto da frase, da porta nem do altar) | a cornija não pousava em nada, e a parede maior do capítulo era lisa |
+| atrás da barra, à esquerda | dois bancos, cinco marcas de encosto (uma pequena), a trouxa, a manta, dois pares de sandálias, a tigela | ali se esperava ser chamado |
+| atrás da barra, à direita | a régua de pregos com cinco capas e dois pregos vazios, dois cajados | as capas de quem entrou e não voltou |
+| parede da direita, no fundo | dois tablados baixos com as trouxas, outras no chão, um cesto, seis pares de sandálias em fila | o que tiravam de quem era julgado; só coisas baixas, para nada parecer uma testemunha |
+
+### Sala 70 · A Pedra Mais Velha («Arco do Triunfo»): quase nada, de propósito
+A sala é de um arco, uma pedra e um fogo. Faltava só uma coisa: a parede da porta era lisa de ponta a ponta.
+
+| Onde | O que entrou | Por quê |
+|---|---|---|
+| a parede da porta | a arcada cega (quatro arcos de aduelas tapados), as pilastras até a cornija, o banco corrido de pedra embaixo, quebrado onde caiu o bloco | é a fachada do lugar que vem depois, mais velha que o resto da Casa |
+| no banco corrido | três marcas de encosto, uma manta dobrada, uma bilha; uma trouxa no canto | alguém esperou ali, muito depois de a pedra ser posta |
+| a beira do chão da cela, dos dois lados do arco | sete pares de sandálias em fila | ninguém pisava ali calçado; o caminho por dentro do arco fica limpo |
+| no pé do patamar | um banco com três tigelas emborcadas e o pote grande | a água de quem subia |
+
+## Os sons que os objetos pedem (levas 2, 3 e 4), para o sonoplasta
+
+Nenhum foi feito. As coordenadas são as da sala (x, z; a altura quando importa). Todos raros e baixos, sempre atrás dos sons do puzzle.
+
+| Sala | Som | Lugar |
+|---|---|---|
+| 28 · O Contrapeso («O Moinho») | os sacos lavados roçando no varal | parede do fundo (0,5, −8,8; altura 1,5) |
+| 29 · A Casa das Máquinas («Onde Dormi») | a cortina de lona roçando; uma gota grossa na tina da graxa | cortina, no fundo do salão de baixo (16,4, −17; altura 1,2 acima do chão de −7,6); tina, na face do patamar (0, −3,5) |
+| 37 · A Lacuna («O Caracol») | as lonas do andaime roçando; a madeira do andaime estalando | lona grande (−3,3, −16,9; altura 7,4); madeira do andaime (−1,3, −17,5; altura 5,4) |
+| 45 · Vertigem | a lona do abrigo batendo de leve no vento da fenda; a madeira da carroça estalando | lona (−11,4, −11); carroça (−7,9, −3,9) |
+| 46 · Temos Visita | um pano roçando na régua de pregos; uma gota no pote da mesa | régua (−6, 1,9); pote (1,7, −6,5) |
+| 47 · Sem Resposta | nenhum: um estalo no escuro soaria como batida de testemunha | |
+| 56 · Cinzas | a cinza escorrendo do monte, um fio; o avental roçando na armação | monte (4,45, −12,15); armação (−8,1, −6,2; altura 1,2) |
+| 61 · Todos Contra Mim | as capas roçando na régua, atrás da barra; mais nada (do lado de dentro, um som a mais pareceria testemunha ou placa) | régua (4,5, 1,9; altura 1,4) |
+| 70 · A Pedra Mais Velha | uma gota no pote grande (a água já escorre pela parede do patamar, logo ao lado) | pote (10,85, −5,65) |
+
+**O que nenhum deles pode parecer:** corrente, roda ou contrapeso (28 e 29), laje, batida ou placa (45, 46, 47 e 61), chama que acende ou apaga e passo (56: ela faz a ronda, e o fogo é a pista),
+pedra que se mexe ou o toque da Troca (70).

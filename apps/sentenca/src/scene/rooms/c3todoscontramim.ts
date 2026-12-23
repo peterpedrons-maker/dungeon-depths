@@ -32,6 +32,7 @@ import { c3Mats, vigilBrazier, type Vigil } from './c3kit';
 import { casaPontosTexture, gizPoTexture, gotas, gotasBatem, lanterna } from './c3miudos';
 import { mergeInto, rockMass, rockSheet } from '../rocha';
 import { makeAltarEco } from './c2altareco';
+import { propsTribunal } from './cap4Props';
 import type { Box, Ctx, Interactable, Rect, Room } from '../types';
 import { T } from '../../i18n';
 
@@ -515,6 +516,9 @@ export function buildC3TodosContraMim(ctx: Ctx): Room {
     enabled: () => ctx.flag('passagem3') && ctx.aim().d.x < -0.3,
     use: () => void ctx.viaja?.(),
   };
+
+  // (23/12, docs/props_salas.md) quem esperava ser chamado, atrás da barra; o que ficou dos julgados, contra a parede da direita; as pilastras da cornija
+  propsTribunal(kit, { X0, X1, Z0, Z1 }, (w, h, d, x, y, z) => B.stone(w, h, d, M.dressed, x, y, z));
 
   B.flush(kit);
   kit.bake();

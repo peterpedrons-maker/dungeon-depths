@@ -32,6 +32,7 @@ import type { Box, Casa, Ctx, Interactable, Painel, PainelAlvo, Rect, Room } fro
 import { T } from '../../i18n';
 import { argolaNaPorta } from '../argola'; // (§245) a porta que julga
 import { artePedra, pedraGasta } from './c4pedraArte'; // (§255) a arte: a ruína da cela, o arco, a rocha
+import { propsPedra } from './cap4Props';
 
 // ── A SALA (o verificador LÊ este bloco: JSON puro entre `const SALA = ` e `; // fim da SALA`; mude os dois juntos) ──
 // Coordenadas LOCAIS (as do projeto, docs/cap4/puzzles.md §9.2): x para o leste, z negativo para o norte, a origem no meio da parede sul; no mundo,
@@ -358,6 +359,15 @@ export function buildC4PedraMaisVelha(ctx: Ctx): Room {
       [PORTA_X, 2.0, Z1, 3.2],
       [X0 - NICHO.prof, 1.5, SALA.nicho.p[2], 1.8],
     ],
+  });
+  // (23/12, docs/props_salas.md) a arcada cega da parede sul, as sandálias na beira da cela, a água de quem subia. Nada disso é casa
+  propsPedra(kit, { X0, X1, Z0, Z1, arcoX: ARCO.x, pat: PAT }, (w, h, d, x, y, z, rz = 0) => {
+    if (!rz) return void B.stone(w, h, d, M.dressed, x, y, z);
+    // (sementes sem quina lascada: com elas as aduelas liam como um arco quebrado)
+    const m = new THREE.Mesh(blocoGeo(w, h, d, [9602, 9603, 9609, 9611, 9615, 9616][Math.abs(Math.round(x * 10)) % 6]), M.dressed);
+    m.position.set(x, y, z);
+    m.rotation.z = rz;
+    B.add(m);
   });
   B.flush(kit);
   kit.bake();
