@@ -57,7 +57,7 @@ arrasto de pedra entrou). O som diz **quando** e **de que lado** uma peça acont
 - **Passos:** pedra molhada no chão, pedra e degrau no patamar.
 - **Volume:** o ambiente fica entre −34 e −37 LUFS, 7 dB ou mais abaixo de um passo.
 
-## A beira, s4 (23/12; o Pedro ainda não ouviu)
+## A beira, s4 (23/12; APROVADA pelo Pedro em 23/12: «Estao todos bons»; não mexer sem pedido dele)
 
 A sala mais aberta do capítulo até aqui, e um respiro: o lugar fala sozinho.
 
