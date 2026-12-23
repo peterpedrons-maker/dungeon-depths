@@ -12,7 +12,7 @@ import { shortNote } from '../../story/reading';
 import { useStore } from '../../story/store';
 import { makeConto } from './contoart';
 import { CONTOS } from './contosvivos';
-import { border, type CFrame } from './historia1';
+import { border, type CFrame } from './moldura';
 import { glifoPx, makeTela, tintaDe } from './telaviva';
 import { riscando } from './vivo';
 

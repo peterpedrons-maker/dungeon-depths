@@ -124,11 +124,11 @@ export const CONVERSAS: Conv[] = [
     titulo: HISTORIA1_TITULO,
     depois: false,
     parts: [
-      { id: 'conto1-a', falas: [HISTORIA1[0]] },
-      { id: 'conto1-b', falas: [HISTORIA1[1]] },
-      { id: 'conto1-c', falas: [['ele'], ['ele']] },
-      { id: 'conto1-d', falas: [HISTORIA1[2]] },
-      { id: 'conto1-e', falas: [HISTORIA1[3]] },
+      { id: 'conto1-a', sala: '—', falas: [HISTORIA1[0]] },
+      { id: 'conto1-b', sala: '—', falas: [HISTORIA1[1]] },
+      { id: 'conto1-c', sala: '—', falas: [['ele'], ['ele']] },
+      { id: 'conto1-d', sala: '—', falas: [HISTORIA1[2]] },
+      { id: 'conto1-e', sala: '—', falas: [HISTORIA1[3]] },
     ],
   },
   {
@@ -138,11 +138,11 @@ export const CONVERSAS: Conv[] = [
     titulo: HISTORIA2_TITULO,
     depois: false,
     parts: [
-      { id: 'conto2-a', falas: [HISTORIA2[0]] },
-      { id: 'conto2-b', falas: [['eu'], ['ele'], ['ele'], ['ele']] },
-      { id: 'conto2-c', falas: [HISTORIA2[1]] },
-      { id: 'conto2-d', falas: [HISTORIA2[2]] },
-      { id: 'conto2-e', falas: [HISTORIA2[3]] },
+      { id: 'conto2-a', sala: '—', falas: [HISTORIA2[0]] },
+      { id: 'conto2-b', sala: '—', falas: [['eu'], ['ele'], ['ele'], ['ele']] },
+      { id: 'conto2-c', sala: '—', falas: [HISTORIA2[1]] },
+      { id: 'conto2-d', sala: '—', falas: [HISTORIA2[2]] },
+      { id: 'conto2-e', sala: '—', falas: [HISTORIA2[3]] },
     ],
   },
 ];

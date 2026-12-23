@@ -261,7 +261,7 @@ no assunto. Ele ficou olhando para ela.»
 **Falta:**
 - a leitura às cegas por alguém de fora (seção 6);
 - desenhos novos: a faixa, o dia, o celeiro, a comporta e o canal seco, a corda com o bloco, a Casa em construção, o interior redondo, a Casa tombando;
-- o protótipo `historia1.ts` lê `HISTORIA1` por posição: os quadros antigos 2 e 3 mostram agora linhas que não são deles. Só aparece em `?vitrine=conto` e sai com o filme novo;
+- (feito) o protótipo antigo (`historia1.ts`) saiu: `?vitrine=conto&h=1` ou `h=2` abre o filme novo direto;
 - MEMÓRIA só se ensina aqui, e as histórias são opcionais: precisa de outro achado, no caminho, antes de `eu escrivao mem` (cap. 6). Já estava pendente.
 
 **Para quem está montando o motor** (visto no código em andamento, 23/12; não mexi):
