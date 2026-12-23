@@ -1,0 +1,13 @@
+import { createRequire } from 'node:module';
+const { chromium } = createRequire('/home/user/dungeon-depths/apps/sentenca/')('playwright');
+const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
+const p=await b.newPage({viewport:{width:320,height:180}});p.on('pageerror',e=>console.log('ERRO',e.message));
+await p.goto('http://127.0.0.1:5321/?cap5=1&ir=aguaparada&titulo=0&intro=0&splash=0&lang=pt');
+await p.waitForFunction(()=>window.__mdd?.boot?.().mode==='play',null,{timeout:90000});
+const poe=(yaw,pit)=>p.evaluate(([y,q])=>{const i=window.__mdd.rooms().findIndex(r=>JSON.stringify(r).includes('Água Parada'));window.__mdd.placeIn(i,0.2,-15.2,y,q,1)},[yaw,pit]);
+const v=async n=>{await p.waitForTimeout(1500);console.log(n,await p.evaluate(()=>JSON.stringify({f:window.__c5agua().f,pr:window.__mdd.inv().prompt,st:window.__mdd.state(),int:(window.__mdd.interactables?.()??[]).slice(0,6)}).slice(0,700)));};
+await p.evaluate(()=>{window.__mdd.setFlag('nota5caiu',true);window.__c5agua().recarrega();});
+await poe(-Math.PI*0.68,0.05);await v('olhar A');
+await poe(Math.atan2(-(8.9-0.2),-(-6.6+15.2)),Math.atan2(5-1.6-1,Math.hypot(8.7,8.6)));await v('olhar B (o do teste)');
+await poe(Math.atan2(-(1.4-0.2),-(-15.6+15.2)),-0.7);await v('olhar C (para a folha)');
+await b.close();

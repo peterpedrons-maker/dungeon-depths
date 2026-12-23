@@ -8,6 +8,7 @@ export const ROOM_NAMES: Record<string, Tx> = {
   'Escorregão': T('Joelho Ralado', 'Skinned Knee', 'Rodilla Raspada'),
   'Frio nos Pés': T('Frio nos Pés', 'Cold Feet', 'Pies Fríos'),
   'A Beira': T('Fim do Mundo', "World's End", 'Fin del Mundo'),
+  'Água Parada': T('Água Parada', 'Still Waters', 'Aguas Mansas'),
   'Ferrugem': T('Ferro-Velho', 'Scrapyard', 'Chatarra'),
   'O Abismo': T('Frio na Barriga', 'Butterflies', 'Vacío en el Estómago'), // (a s13: por ora só se vê da beira)
   'Teste do Abismo': T('Teste do Abismo', 'Abyss Test', 'Prueba del Abismo'), // (?vitrine=abismo, fora do jogo)

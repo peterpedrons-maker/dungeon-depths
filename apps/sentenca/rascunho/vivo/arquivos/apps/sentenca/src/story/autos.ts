@@ -166,6 +166,7 @@ export const AUTOS_CAP5: Record<string, string> = {
   'Pedra Molhada': 'ir',
   Escorregão: 'trilho',
   'Frio nos Pés': 'sentir',
+  'Água Parada': 'ficar',
   Ferrugem: 'forte', // (FORTE não está no painel da máquina; de fora: ACIMA, ABAIXO e tudo o que ela pede)
 };
 Object.assign(ROOM_AUTOS, AUTOS_CAP5);
