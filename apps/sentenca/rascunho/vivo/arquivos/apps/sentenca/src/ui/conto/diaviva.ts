@@ -338,6 +338,8 @@ export const silhuetaCasa = (R: Risco): number[][] => {
   const s = DADO.s;
   return volta([0, s].flatMap((y) => [[0, 0], [s, 0], [s, s], [0, s]].map(([a, b]) => { const p = R.L.ponto(pontoCasa(a, b, y)); return p ? [p.x, p.y] : [60, 25]; })));
 };
+// e as três arestas da quina da frente, por dentro dela
+export const quinaCasa = (R: Risco): number[][][] => { const s = DADO.s; const at = (a: number, b: number, y: number) => { const p = R.L.ponto(pontoCasa(a, b, y)); return p ? [p.x, p.y] : [60, 25]; }; return [[0, 0, 0], [s, 0, s], [0, s, s]].map(([a, b, y]) => [at(0, 0, s), at(a, b, y)]); };
 // uma linha em tracinhos; `u` 0..1 = até onde ela já foi feita
 export const pontilhado = (p: number[][], u = 1, passo = 2.1, e = 0.5, t?: number): VItem[] => {
   const o: VItem[] = [];

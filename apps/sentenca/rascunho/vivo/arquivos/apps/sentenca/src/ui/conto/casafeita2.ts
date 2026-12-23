@@ -2,11 +2,11 @@
 // corda; os anos; a luz que entra; o caco ao pé dela; a sombra.
 import { hash, rnd } from '../../scene/chalkdraw';
 import { type Cam, cidade3d, DADO, gente3d } from './cidadeviva';
-import { ALTO, arvore, BEIRA, cacoBarro, cacoGrande, casaNova, ceuDia, chaoDia, cidadeDia, cova, longe, MEIO, MENINO, mira, morro, morroCortado, obraNoFim, PAI, passaros, pontilhado, POVO, silhuetaCasa, sol, sombraNoChao, sopro, UM_A, UM_B, VELHA, volta } from './diaviva';
+import { ALTO, arvore, BEIRA, cacoBarro, cacoGrande, casaNova, ceuDia, chaoDia, cidadeDia, cova, longe, MEIO, MENINO, mira, morro, morroCortado, obraNoFim, PAI, passaros, pontilhado, POVO, quinaCasa, silhuetaCasa, sol, sombraNoChao, sopro, UM_A, UM_B, VELHA, volta } from './diaviva';
 import { ceu, nuvens } from './estrelaviva';
-import { costas, tubo, uniao } from './gente';
+import { costas, tubo } from './gente';
 import { DE_LADO, maoViva, MEIA_ARESTA, ondeFica, poeEm, vez } from './maoviva';
-import { dado, giro, gz, junta } from './pecasvivas';
+import { dado, giro, gx, gy, gz, junta, type M3 } from './pecasvivas';
 import { andando, cl, de, EM_PE, figura, mistura, mix, roda, suave, type Pose, type Roupa, type VCena, type VGrupo, type VItem } from './vivo';
 
 const TAU = Math.PI * 2;
@@ -118,9 +118,10 @@ export const osAnos = (t: number): VCena => {
   const volta2 = p1 > 0.5 && p1 < 1 ? mix(-60, 58, (p1 - 0.5) * 2) : p2 > 0.5 && p2 < 1 ? mix(-60, 58, (p2 - 0.5) * 2) : sx;
   const solY = -1.5 + 6 * Math.abs((volta2 - 58) / 80);
   let sil: number[][] = [];
-  const c = cidadeDia(T, LONGE_, { so: true, semMesa: false, casa: (R) => { sil = silhuetaCasa(R); return obraNoFim({ alt, t })(R); }, ceu: [...(noite > 0.45 ? ceu(T, { ate: 22, esc: 1.2 }) : sol(volta2, solY, 3.4, t)), ...nuvens(T * 2 + 62), ...passaros(t, 20, 4, 5, 1.2, 4)] }).cena;
+  let ips: number[][][] = [];
+  const c = cidadeDia(T, LONGE_, { so: true, semMesa: false, casa: (R) => { sil = silhuetaCasa(R); ips = quinaCasa(R); return obraNoFim({ alt, t })(R); }, ceu: [...(noite > 0.45 ? ceu(T, { ate: 22, esc: 1.2 }) : sol(volta2, solY, 3.4, t)), ...nuvens(T * 2 + 62), ...passaros(t, 20, 4, 5, 1.2, 4)] }).cena;
   const i: VItem[] = [];
-  i.push(...pontilhado([...sil, sil[0]], 1, 2.2, 0.5, alt > 0.9 ? 5 : 2));
+  if (alt < 0.99) i.push(...[[...sil, sil[0]], ...ips].flatMap((l) => pontilhado(l, 1, 2.2, 0.5, 2)));
   // (na base, enquanto não há parede: gente que marca o lugar, com estacas)
   // o alto de onde ele olha: um barranco de capim
   const ch = [[-6, 45.5], [8, 46], [26, 46.8], [40, 49], [52, 54], [60, 64], [-6, 64]];
@@ -305,10 +306,14 @@ export const aSombra = (t: number): VCena => {
   const p: [number, number, number] = [mix(1.2, 5.2, u), mix(16, 2.9, u), mix(-13, 4.6, u)];
   const cam: Cam = { p, yaw: mix(4.5, 9, u), pitch: mix(-13.5, -17, u), f: 60 };
   // (a frente da sombra: chega ao dado no instante COBRE)
-  const zf = t < COBRE ? mix(112, 8.5, cl((t - 0.2) / (COBRE - 0.2)) ** 0.62) : mix(8.5, -14, cl((t - COBRE) / 0.9));
+  const zf = t < COBRE ? mix(112, 8.5, cl((t - 0.35) / (COBRE - 0.35)) ** 0.52) : mix(8.5, -14, cl((t - COBRE) / 0.9));
   const fim = de(t, COBRE, COBRE + 0.7);
+  // (quadrada e mais estreita que a cidade enquanto se vê de cima; depois enche tudo)
+  const enche = suave((46 - zf) / 26);
+  const cx = mix(6.5, 19, cl((zf - 8.5) / 103));
+  const w0 = mix(17, 60, enche);
   const q = cidade3d(t + 90, cam, -99, {
-    dia: true, so: true, sinoQuieto: true, semMesa: true, naSombra: zf,
+    dia: true, so: true, sinoQuieto: true, semMesa: true, naSombra: [zf, cx - w0, cx + w0, 6.5 * (1 - suave((62 - zf) / 22))],
     casa: (R) => {
       const s = R.L.ponto([DADO.x + 7, mix(72, 16, suave(t / 3.4)), 230]);
       const o: VItem[] = [];
@@ -358,8 +363,13 @@ const VE = 1.35; // (corte: de frente para ele)
 const OLHO = 2.6; // (corte: o que ele vê)
 const CASOU = 4.3; // (o dado cobre o morro: tudo se cala)
 const BAIXA = 5.8; // (a mão desce: o traço fica)
-const VISTO: Cam = { p: [-4.6, 1.5, 53], yaw: 14.5, pitch: 9, f: 60 };
+const VISTO: Cam = { p: [-4.6, 1.5, 53], yaw: 14.5, pitch: 7.6, f: 69 };
 const M9 = giro(17, -48); // (UM em cima, DOIS à esquerda, TRÊS à direita: como a Casa vai ser)
+const inversa = (m: M3): M3 => [[m[0][0], m[1][0], m[2][0]], [m[0][1], m[1][1], m[2][1]], [m[0][2], m[1][2], m[2][2]]];
+const MAO9 = junta(junta(M9, inversa(gy(90))), junta(junta(gx(-24), junta(gy(-10), gz(10))), junta(inversa(DE_LADO.d), DE_LADO.m)));
+const UNHA9 = [[-1.68, 0.12], [-1.79, -0.06], [-1.8, -0.26], [-1.7, -0.4], [-1.58, -0.38], [-1.52, -0.22], [-1.53, -0.02]];
+// as três arestas de dentro, da quina da frente: com elas, a silhueta se lê cubo, e não seis lados soltos
+const ipsilon9 = (x: number, y: number, s: number): number[][][] => { const at = (v: number[]) => { const q = vez(M9, v); const f = 1 / (1 - q[2] * 0.09); return [x + q[0] * s * f, y - q[1] * s * f]; }; return [[-1, 1, 1], [1, -1, 1], [1, 1, -1]].map((v) => [at([1, 1, 1]), at(v)]); };
 const quina9 = (x: number, y: number, s: number): number[][] => volta([-1, 1].flatMap((a) => [-1, 1].flatMap((b) => [-1, 1].map((c) => { const q = vez(M9, [a, b, c]); const f = 1 / (1 - q[2] * 0.09); return [x + q[0] * s * f, y - q[1] * s * f]; }))));
 const estendido = (t: number): VCena => {
   const c = cidadeDia(t + 26, { p: [6.5, 2.1, 5.2], yaw: 3, pitch: 3, f: 58 }, { so: true, semMesa: true }).cena;
@@ -419,22 +429,19 @@ const oQueEleVe = (t: number): VCena => {
   const s = s0 * mix(1.16, 1, aj);
   const tre = t > CASOU && t < BAIXA ? 0.1 * Math.sin(t * 23) : 0;
   const E = (1 - aj) * 7 * Math.sin(t * 5 + 1);
-  const D = dado(sx, sy + tre, s, junta(gz(E), M9));
-  // os dedos: o polegar de um lado, dois do outro, a palma embaixo, fora do quadro
-  const Q = (x: number, y: number): number[] => [sx + x * s, sy + tre + y * s];
-  const r = 0.27 * s;
-  const pol = tubo([[...Q(-0.55, 3.6), r * 1.5], [...Q(-1.35, 2.5), r * 1.3], [...Q(-1.42, 1.55), r * 1.12], [...Q(-1.16, 0.86), r * 0.86]]);
-  const ind = tubo([[...Q(1.1, 3.6), r * 1.3], [...Q(1.75, 2.4), r * 1.05], [...Q(1.74, 1.6), r], [...Q(1.2, 0.98), r * 0.8]]);
-  const med = tubo([[...Q(0.5, 3.6), r * 1.3], [...Q(1.05, 2.6), r * 1.1], [...Q(1.0, 2.0), r], [...Q(0.66, 1.42), r * 0.82]]);
-  const palma = tubo([[...Q(0.2, 4.8), r * 5], [...Q(0.2, 3.7), r * 4.6]]);
-  const tras = uniao([med], { k: 0.8, e: 0.6 });
-  const maos = uniao([palma, pol, ind], { k: 0.9, e: 0.75 });
-  // (as unhas e as dobras)
-  const unha = (x: number, y: number, a: number): VItem[] => { const o = Array.from({ length: 13 }, (_, n) => { const g = (n / 12) * TAU; const u = Math.cos(g) * r * 0.52; const v = Math.sin(g) * r * 0.4; const q = Q(x, y); return [q[0] + u * Math.cos(a) - v * Math.sin(a), q[1] + u * Math.sin(a) + v * Math.cos(a)]; }); return [{ f: o, k: 0.5, t: 3 }, { p: o, apaga: true, fino: true }]; };
-  maos.push(...unha(-1.2, 0.9, -1.1), ...unha(1.27, 1.04, -2.2), { p: [Q(-1.68, 1.75), Q(-1.42, 1.7), Q(-1.2, 1.78)], c: true, apaga: true }, { p: [Q(1.5, 1.62), Q(1.72, 1.52), Q(1.95, 1.56)], c: true, apaga: true });
+  // UMA mão, a direita dele, esticada para a frente: a pega do prólogo (`DE_LADO`), girada em volta do dado até vir de baixo. O polegar deste lado; o indicador e
+  // o médio do outro, por trás da quina; a palma fecha o «V» embaixo do dado e sai pela beira do quadro
+  const G9 = gz(E);
+  const M = junta(G9, MAO9);
+  const S = s / MEIA_ARESTA;
+  const [mx, my] = poeEm(sx, sy + tre, S, M, DE_LADO.p);
+  const mao = sy < 100 ? maoViva(mx, my, S, { m: M, dedos: DE_LADO.dedos, pol: DE_LADO.pol, manga: 0.7, solto: { x: sx, y: sy + tre, z: vez(M, DE_LADO.p)[2] * S, s, m: junta(G9, M9) } }) : [];
+  // (a unha do polegar, no lado de fora da ponta)
+  if (mao.length) { const c0 = Math.cos((E * Math.PI) / 180); const s1 = Math.sin((E * Math.PI) / 180); mao.push({ p: UNHA9.map(([x, y]) => [sx + (x * c0 + y * s1) * s, sy + tre + (y * c0 - x * s1) * s]), c: true, apaga: true, e: 0.3 }); }
   // o contorno que fica no lugar do morro
   const v9 = quina9(al.x, al.y, s0);
-  const traco = t > CASOU ? pontilhado([...v9, v9[0]], 1, 2.6, mix(0.6, 1.05, de(t, BAIXA, BAIXA + 0.5)), 1) : [];
+  const eT = mix(0.6, 1.05, de(t, BAIXA, BAIXA + 0.5));
+  const traco = t > CASOU ? [...pontilhado([...v9, v9[0]], 1, 2.6, eT, 1), ...ipsilon9(al.x, al.y, s0).flatMap((l) => pontilhado(l, 1, 2.6, eT * 0.85, 1))] : [];
   // dos dois lados, bem perto: os que apontavam um para o outro. Os braços baixam; as cabeças se viram para lá
   const la: VItem[] = [];
   for (const [n, [x, l, r2, t0]] of ([[4, 1, UM_A, 4.45], [116, -1, UM_B, 4.75]] as [number, 1 | -1, Roupa, number][]).entries()) {
@@ -443,7 +450,7 @@ const oQueEleVe = (t: number): VCena => {
     const g = mix(84, 12, ba) + (1 - ba) * 3 * Math.sin(T * 6 + n);
     la.push(...figura(x, 92, 74, { ...EM_PE, ...(l > 0 ? { bd: [g, mix(90, 8, ba)] } : { be: [-g, -mix(90, 8, ba)] }), inc: l * 4 * (1 - ba), cab: vira ? l * 5 : -l * 2 }, { ...r2, rosto: vira ? 2 : l, vento: sopro(T, x), ...(ba < 0.4 ? (l > 0 ? { dedoD: 1 } : { dedoE: 1 }) : {}) } as Roupa));
   }
-  c.g.push({ i: traco, ferve: 3 }, { i: longe(la, 4), ferve: t > CASOU && t < BAIXA ? 0 : 3 }, { i: sy < 140 ? [...tras, ...D, ...maos] : [], ferve: 4 });
+  c.g.push({ i: traco, ferve: 3 }, { i: longe(la, 4), ferve: t > CASOU && t < BAIXA ? 0 : 3 }, { i: mao, ferve: 4 });
   return c;
 };
 export const tamanhoDoMorro = (t: number): VCena => (t < VE ? estendido(t) : t < OLHO ? umOlho(t) : oQueEleVe(t));

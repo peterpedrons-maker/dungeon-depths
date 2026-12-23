@@ -73,10 +73,10 @@ export class Risco {
   dist(x: number, y: number, z: number) {
     return Math.hypot(x - this.c.p[0], (y - this.c.p[1]) * 0.6, z - this.c.p[2]);
   }
-  sombra?: number; // (a sombra da Casa: do fundo até este z, tudo é giz velho)
+  sombra?: [number, number, number, number]; // // (a sombra da Casa: do fundo até este z, tudo é giz velho)
   // `em` = [x, z]: onde a coisa está (só para a sombra da Casa)
   naSombra(em?: [number, number]) {
-    return this.sombra !== undefined && !!em && em[1] > this.sombra && em[0] > -40;
+    return !!this.sombra && !!em && em[1] > this.sombra[0] && em[0] > this.sombra[1] && em[0] < this.sombra[2];
   }
   bota(d: number, i: VItem[], livre = false, em?: [number, number]) {
     if (this.naSombra(em)) i = i.map((q) => ('f' in q ? { ...q, k: q.k * 0.3, t: 4 } : 'p' in q && q.apaga ? q : { ...q, t: 'p' in q && !q.fino ? 5 : 4 }));
@@ -384,7 +384,7 @@ export interface Cidade {
   mais?: (R: Risco) => void;
   sinoQuieto?: boolean;
   semMesa?: boolean; // a mesa de lance é de quem chama (e os que ficam em volta dela)
-  naSombra?: number;
+  naSombra?: [number, number, number, number]; // [até que z, da esquerda, até a direita, a altura em que se vê a frente dela (os telhados, de longe; o chão, de perto)]
 }
 export const SOL_DIA: [number, number] = [0.85, -0.5]; // (a sombra de 1 m de altura, no chão: para a direita e para nós)
 // UM QUADRO DA CIDADE. `b` = os segundos desde que a estrela bateu na Casa (negativo = a vida de sempre)
@@ -439,13 +439,18 @@ export const cidade3d = (t: number, c: Cam, b = -99, o: Dano & Cidade & { extra?
     const x = CANAL.x0 + 0.2 + ((k * 0.37 + 0.07 * Math.sin(t * 3 + k)) % 1) * 1.1;
     chao.push(...R.r([[x, 0.035, z], [x + 0.12 * Math.sin(t * 5 + k), 0.035, z + 0.7], [x, 0.035, z + 1.3]], { fino: true, t: 6 }));
   }
-  if (o.naSombra !== undefined && o.naSombra < 110) {
-    // (a sombra da Casa, quadrada, que vem pela rua: o pó claro some, e ficam os riscos na direção da luz)
-    const zf = o.naSombra;
-    const f: V3[] = [[-40, 0.02, zf], [40, 0.02, zf], [40, 0.02, 112], [-40, 0.02, 112]];
-    chao.push(...R.f(f, 0.86).map((q) => ({ ...q, x: true })), ...R.f([[-34, 0.02, -20], [40, 0.02, -20], [40, 0.02, zf], [-34, 0.02, zf]], 0.34, 0));
-    for (let x = -13; x < 12; x += 1.1) chao.push(...R.r([[x, 0.03, zf], [x + 0.12 * (74 - zf), 0.03, Math.max(zf, 74)]], { fino: true, t: 4 }));
-    chao.push(...R.r([[-40, 0.03, zf], [40, 0.03, zf]], { t: 5 }));
+  if (o.naSombra) {
+    // (a sombra da Casa, quadrada, que nasce no pé dela e vem pela rua: o pó claro some, e ficam os riscos na direção da luz)
+    const [zf, xa, xb, y] = o.naSombra;
+    chao.push(...R.f([[-34, 0.02, -20], [40, 0.02, -20], [40, 0.02, 112], [-34, 0.02, 112]], 0.34, 0));
+    if (zf < 111) {
+      const f = (h: number): V3[] => [[xa, h, zf], [xb, h, zf], [Math.max(xb, 44), h, 114], [Math.min(xa, -4), h, 114]];
+      chao.push(...R.f(f(0.02), 0.9).map((q) => ({ ...q, x: true })));
+      for (let x = Math.max(-13, xa); x < Math.min(12, xb); x += 1.1) chao.push(...R.r([[x, 0.03, zf], [x + 0.12 * (74 - zf), 0.03, Math.max(zf, 74)]], { fino: true, t: 4 }));
+      // (e por cima dos telhados que ela já cobriu: a beira de dois cantos, vista de cima)
+      if (y > 0.1) { const q = f(y); R.bota(R.dist((xa + xb) / 2, y, zf) - 1, [...R.f(q, 0.5).map((v) => ({ ...v, x: true })), ...R.r([q[3], q[0], q[1], q[2]], { e: 0.55, t: 2 })], true); }
+      else chao.push(...R.r([f(0.03)[3], f(0.03)[0], f(0.03)[1], f(0.03)[2]], { t: 5 }));
+    }
   }
   // ── as casas ──
   for (const [x, z, lw, ld, y0, h0] of BLOCOS) {

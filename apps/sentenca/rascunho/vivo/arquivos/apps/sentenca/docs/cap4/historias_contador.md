@@ -247,6 +247,12 @@ pé; 2.13 as cabeças e a corda.
 
 ---
 
+### A 2ª leitura, com os quadros de verdade (23/12, história 1)
+Um leitor de fora viu só os quadros (três por plano) e as palavras ensinadas. **Passa:** «um dado do tamanho do crime»; a Casa «deixa de ser templo ou túmulo e vira tribunal»; «estou dentro
+dele»; sentiu «melancolia e um frio na barriga». **Não passou, e mudou no desenho:** o caco gigante parecia um corpo coberto por um pano (agora é o gargalo de um pote, com boca, asa e o grão
+escorrendo); os braços que apontam pareciam tábuas; o menino sumia depois da corda (agora a faixa se vê nas três idades e ele está entre os que põem o gargalo ao pé da Casa).
+**Para a história 2:** testar com quadros de verdade ANTES de dar os planos por prontos.
+
 ## 7. Decisões e o que falta
 
 **Decidido aqui (detalhe):**
