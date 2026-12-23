@@ -2,7 +2,9 @@
 import numpy as np, math
 from math import sin,cos,pi
 from PIL import Image
-CELL=80; SS=5; PH=math.radians(24); GY=68      # linha do chão na célula
+import os
+ESC=int(os.environ.get('ESC','1'))   # 1 = tamanho do mapa; 2 = tamanho da batalha
+CELL=80*ESC if ESC==1 else 152; SS=5 if ESC==1 else 4; PH=math.radians(24); GY=68 if ESC==1 else 132      # linha do chão na célula
 LV=np.array([-.50,.56,.66]); LV/=np.linalg.norm(LV)
 hx=lambda h:np.array([int(h[i:i+2],16) for i in(0,2,4)],float)
 RAMP={k:np.array([hx(x) for x in v.split()]) for k,v in dict(
@@ -17,6 +19,7 @@ RAMP={k:np.array([hx(x) for x in v.split()]) for k,v in dict(
  brown='301820 542c28 7c4834 a46a44 c89260 ecc490', navy='10122c 1c2048 2e3468 484e8c 6c76b0 a8b4dc',
  wool='4c5c94 7088bc 9cb4dc c4d8f0 e8f4ff ffffff', gold='5c2c10 985414 d08820 f4b834 ffe068 fffcc8',
  glow='e0601c f88828 ffb440 ffd868 fff0a0 ffffff', clay='4c1824 7c2c2c ac4a34 d06c44 ec9864 ffd0a0',  porc='3c4878 7484b4 b4c4e0 dce6f4 f4f8ff ffffff', cob='0c1454 142488 2040c0 3c70e8 70a8f8 c0e0ff', basalt='14121e 28242e 443c46 645a62 8c8086 c4b8b8', lava='901808 d83c10 f87820 ffb030 ffe060 fffcd0', coral='5c1830 94283c cc4440 ec6c50 fc9c74 ffd4b0', rose='500c34 90184c d02c60 f05c80 fc98a8 ffd8dc', cyan='0c3858 106888 18a0b4 40d0d0 90f4e4 e4fffa',
+ cinza='1c1a28 34323e 504c58 706c76 94909a bcb8c0', ferrugem='20141c 40242a 643c34 8a5840 a87c5c c8a88c',
  pink='702448 a83c60 dc6484 f894a4 ffc4c8 ffeef0',
  leaf='143828 206038 3c9040 6cbc48 a8e060 e8ffa0').items()}
 MATS=list(RAMP)
@@ -26,7 +29,7 @@ def R3(ax,ay,az):
 POSE=[(0,0,0),(0,0,0),1]   # inclinação, deslocamento e achatamento do corpo inteiro (usado no golpe)
 class Rig:
     # local: x = lado, y = frente, z = cima
-    def __init__(s,sc=1): s.p=[]; s.eyes=[]; s.st=[(R3(*POSE[0])*sc@np.diag((1,1,POSE[2])),np.array(POSE[1],float))]; s.part=0; s.lift=0
+    def __init__(s,sc=1): s.p=[]; s.eyes=[]; s.st=[(R3(*POSE[0])*sc*ESC@np.diag((1,1,POSE[2])),np.array(POSE[1],float)*ESC)]; s.part=0; s.lift=0
     def push(s,c=(0,0,0),r=(0,0,0)): A,t=s.st[-1]; s.st.append((A@R3(*r),A@np.array(c,float)+t)); return s
     def pop(s): s.st.pop()
     def new(s): s.part+=1
@@ -86,13 +89,17 @@ def render(rig,yaw,pisca=False):
         p=V@c; q=V@nn; fx=q[2]; X0=p[0]+CELL/2; Y0=GY-p[1]; 
         if fx<.12: continue
         x,y=int(math.floor(X0)),int(math.floor(Y0))
-        if not(0<=x<C and 0<=y<C) or not a[y,x] or zz[y,x]-p[2]>2.2: continue
+        if not(0<=x<C and 0<=y<C) or not a[y,x] or zz[y,x]-p[2]>2.2*ESC: continue
         T=EYES[kind][0 if fx>.62 else 1]; w=len(T[0]); hgt=len(T); mir=q[0]<0 if fx<=.62 else c_*0>1; ox=x-(w//2 if w>1 else 0); oy=y-hgt//2
         if w==2: ox=int(round(X0-1))
         if pisca and hgt>=3: T=['n'*w]; hgt=1; oy=y
         for j,row in enumerate(T):
             for i,ch in enumerate(row[::-1] if mir else row):
-                if ch!='.' and 0<=oy+j<C and 0<=ox+i<C and a[oy+j,ox+i]: out[oy+j,ox+i,:3]=hx(EC[ch])
+                if ch=='.': continue
+                for dj in range(ESC):
+                    for di in range(ESC):
+                        Y1,X1=y+(oy-y+j)*ESC+dj,x+(ox-x+i)*ESC+di
+                        if 0<=Y1<C and 0<=X1<C and a[Y1,X1]: out[Y1,X1,:3]=hx(EC[ch])
     # contorno externo, tingido pela cor vizinha
     o2=out.copy()
     for y in range(C):
@@ -110,6 +117,7 @@ EYES=dict( # [de frente, de lado]
  kid=[['kk','wb','bb'],['k','w','b']], man=[['kk','ka'],['k','k']], boy=[['kk','wg','gg'],['k','w','g']],
  big=[['kkk','kwa','kaa','aay'],['kk','wa','ay']], moth=[['kkk','kwp','kpp','.pc'],['kk','wp','pc']], dot=[['kw','kk'],['w','k']], sheep=[['yyy','ywk','ykk'],['yy','wk','kk']],
  feraG=[['kkk.','ayka','.aaa'],['kkk','ayk','.aa']], geloG=[['kkk.','cwkc','.ccc'],['kkk','cwk','.cc']], brasaG=[['kkk.','ywky','.yyy'],['kkk','ywk','.yy']],
+ vazio=[['.c.','cwc','.c.'],['.c','cw','.c']], botao=[['kkk','kwk','kkk'],['kk','wk','kk']],
  blush=[['hh'],['h']], nose=[['nn'],['n']], mouth=[['mm'],['m']], smile=[['m.m','.m.'],['m']])
 # ── texturas (em coordenadas do volume) ──
 def strands(f=7,a=.9): return lambda u:a*np.sin(np.arctan2(u[...,0],u[...,1])*f+2*u[...,2])

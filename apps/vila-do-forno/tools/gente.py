@@ -170,4 +170,48 @@ def fornalho(ph=0,w=1,t=0):   # a evolução do Telhinho: couraça de basalto e 
     for s in(-1,1):
         r.C('gold',(s*5.6,-1.0,4.6),(s*10.4,2.0,11.0),2.5,.6,8); r.E('cream',(s*3.0,8.8,-4.6),(1.0,1.0,1.9)); r.E('lava',(s*7.2,1.4,-1.6),(1.2,2.4,1.0),b=.6); n=np.array([s*.56,.80,.10]); r.eye(n*np.array([7.8,7.2,6.8]),n,'brasaG')
     r.pop(); r.pop(); return r
+# ── OS DESFEITOS (e, com viva=True, como ficam depois de consertados) ──
+def emaranho(ph=0,w=1,t=0,viva=False):   # novelo embolado com duas agulhas: era uma manta de bebê
+    r=Rig(1.05); b=abs(sin(ph))*1.6*w+(sin(t)*.5 if not w else 0); A,B,F=('rose','cream','cyan') if viva else ('cinza','lav','cinza'); olho='botao' if viva else 'vazio'
+    fio=lambda q:(lambda u:1.1*np.sin(q*np.arctan2(u[...,2]+.3*u[...,0],u[...,1])+9*u[...,0]))
+    for s in(-1,1):
+        q=sin(ph+(0 if s>0 else pi))*.6*w; r.C(A,(s*5,0,8+b),(s*6,q*6+1,1.8),2.6,2.2,6,tex=fio(3)); r.E(B,(s*6.2,q*6+2.4,1.6),(3.0,3.8,1.7))
+    r.push((0,0,b)); r.E(A,(0,0,14.5),(11.6,10.8,11),tex=fio(7)); r.E(B,(0,.6,15),(11.9,9.4,6.0),(.5,.5,0),tex=fio(9)); r.E(F,(0,-.6,14),(6.2,11.2,11.2),(0,-.7,.3),tex=fio(8))
+    for k in range(9):
+        a=k*2.4; v=sin(t+k)*.6; x,z=sin(a),cos(a); r.C((A,B,F)[k%3],(x*10,-3+k%4*2.2,14.5+z*9),(x*(14.5+k%3*1.5)+v,-4+k%4*2.4,13.0+z*13),1.3,.7,6)
+    for s in(-1,1): r.C('straw' if viva else 'ferrugem',(s*2,-4,18),(s*12,-7,34),1.0,.8,14); r.E('gold' if viva else 'cinza',(s*12.4,-7.1,34.8),1.9)
+    for s in(-1,1): n=np.array([s*.40,.90,.16]); r.eye(np.array([0,0,14.5])+n*np.array([11.7,10.9,11]),n,olho)
+    if viva: r.eye((0,10.8,12),(0,1,-.1),'smile')
+    else: r.E('cinza',(0,9.2,10.4),(4.6,2.4,1.5),b=-2.5)
+    r.pop(); return r
+def toco(ph=0,w=1,t=0,viva=False):   # cadeira de balanço de pé: era da avó de alguém
+    r=Rig(1.05); q=sin(ph)*.12*w+sin(t)*.05; M,E,P=('brown','straw','rose') if viva else ('cinza','ferrugem','cinza'); g=lambda f=9:(lambda u:.7*np.sin(u[...,2]*f+u[...,0]*3))
+    r.push((0,0,1.5+abs(sin(ph))*1.2*w),(q,0,0))
+    for s in(-1,1):
+        for k in range(12): a=-1+k/11*2; r.E(M,(s*7,a*11,1.2+a*a*3.4),(1.6,1.6,1.5),same=k>0)
+        r.C(M,(s*7,6,2),(s*6.6,5.6,11),1.6,1.5,8,tex=g()); r.C(M,(s*7,-6,2),(s*6.6,-5.6,11),1.6,1.5,8,tex=g())
+        r.C(E,(s*7.4,-5,17),(s*8.6,8.2,17.6+(1.6*sin(t+s) if not viva else 0)),1.8,2.2,9,tex=g(7)); r.C(M,(s*7.4,6,11),(s*8,6.6,17),1.3,1.3,6)
+        r.C(M,(s*6.6,-6,11),(s*7.0,-9.2,36),1.7,1.5,18,tex=g(6)); r.E(E,(s*7.0,-9.4,37.4),2.3)
+    for k in range(5): r.C(M,(-7,-5+k*2.7,11.6),(7,-5+k*2.7,11.6),1.6,1.6,9,tex=g(5))
+    if viva: r.E(P,(0,.6,13.4),(6.4,6.0,1.9),tex=folds(8,.6))
+    for z,rr in((33.6,2.3),(29.8,2.1),(26,2.1),(22,1.9)): 
+        if not viva and z==26: r.C(M,(-7,-8.4,z),(-1.5,-7.6,z-1.6),1.8,1.2,5); continue
+        r.C(E if z>33 else M,(-6.8,-8.9+(36-z)*.13,z),(6.8,-8.9+(36-z)*.13,z),rr,rr,9,tex=g(5))
+    for s in(-1,1): r.eye((s*3.2,-5.6,29.8),(0,1,.05),'botao' if viva else 'vazio')
+    if viva: r.eye((0,-5.8,25.4),(0,1,0),'smile')
+    r.pop(); return r
+def chaleirao(ph=0,w=1,t=0,viva=False):   # chaleira de ferro enorme: servia chá para seis
+    r=Rig(1.12); b=abs(sin(ph))*1.4*w+(sin(t)*.4 if not w else 0); M,D=('coral','gold') if viva else ('ferrugem','cinza')
+    man=lambda u:-1.3*(np.sin(u[...,0]*6+np.sin(u[...,2]*7)*1.4)*np.sin(u[...,1]*7+u[...,2]*4)>.38)*(not viva)+.5*np.sin(u[...,2]*7)
+    for k in range(3):
+        a=(k-1)*2.1; q=sin(ph+k*2.1)*w; x,y=sin(a)*9,cos(a)*8; r.C(D,(x*.8,y*.8,9+b),(x*1.15,y*1.1+q*3.4,2+max(0,q)*1.5),3.0,2.3,6); r.E(D,(x*1.18,y*1.15+q*3.4,1.7),(3.2,3.6,1.8))
+    r.push((0,0,b)); r.E(M,(0,0,17),(15.4,14.6,11.6),tex=man); r.E(D,(0,0,12.4),(15.2,14.4,2.0),tex=bands(9,.6)); r.E(M,(0,-.4,26.4),(10.2,9.8,4.4),(-.10-.05*sin(t),0,0),tex=man); r.E(D,(0,0,24.6),(11.2,10.8,1.7)); r.E(D,(0,-.8,31.6),(2.6,2.6,2.5))
+    r.C(M,(0,12,14),(0,20.5,18.4),4.6,3.0,8,tex=man); r.C(M,(0,20.5,18.4),(0,24.6,25.4),3.0,2.2,7,tex=man); r.E(D,(0,24.9,26.4),(3.1,3.1,1.4),(.5,0,0)); r.E('basalt',(0,25.2,27.2),(2.0,2.0,.9),(.5,0,0),b=-2)
+    for s in(-1,1):
+        for k in range(13): a=k/12*1.57; r.E(D,(s*13.4*cos(a),-1.6,24+17*sin(a)),(1.7,2.0,1.7),same=k>0)
+        n=np.array([s*.62,.74,.24]); r.eye(np.array([0,0,17])+n*np.array([15.5,14.7,11.6]),n,'botao' if viva else 'vazio')
+        if viva: n=np.array([s*.74,.62,-.06]); r.eye(np.array([0,0,17])+n*np.array([15.5,14.7,11.6]),n,'blush')
+    r.E('straw' if viva else 'basalt',(0,-1.6,41),(5.4,2.3,2.2)); r.pop(); return r
+viva=lambda f:(lambda ph=0,w=1,t=0:f(ph,w,t,True))
+FEITOS=[emaranho,toco,chaleirao,viva(emaranho),viva(toco),viva(chaleirao)]
 CAST=[lia,tome,bras,telhinho,fornalho,cobalto,lazuli,vitral,rosacea,lumari,bolota,nuvelo]

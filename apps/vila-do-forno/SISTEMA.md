@@ -1,7 +1,8 @@
 # O sistema de jogo (1ª versão, para o Pedro aprovar)
 
 **Decidido pelo Pedro:** é um **RPG de batalhas por turno** com parceiros: explorar as vilas em vista isométrica, montar um time, lutar, evoluir.
-O resto desta página é proposta. As regras são nossas e nascem do universo (`HISTORIA.md`).
+Cada personagem
+tem as próprias habilidades, ganha novas com o tempo e **evolui ao chegar a certo nível**. O resto desta página é proposta. As regras são nossas e nascem do universo (`HISTORIA.md`).
 
 ## O ciclo
 
@@ -62,10 +63,18 @@ para a vila. Errou, ele se enfurece e ganha Calor.
   encolhe sozinho, e a luta é aguentar.
 - **Alva**, no fim: a cada máscara perdida, o comando Golpe perde força e surge um novo, **Contar**. A luta por turnos vira conversa.
 
-## A primeira fatia para testar
+## O que já está no jogo
 
-Uma luta só: Telhinho, Cobalto e Vitral contra um Desfeito de cacos na praça. Com Calor, troca, Segunda Queima, rachadura e Consertar. Se essa luta
-for divertida, o resto do jogo se constrói em volta.
+Telhinho, Cobalto e Vitral (nível 5) contra três Desfeitos soltos na vila: **Emaranho** (Lã), **Toco** (Madeira) e o chefe **Chaleirão** (Ferro).
+Os números moram em `src/regras.js`.
+
+- Golpes novos nos níveis 6 e 8; cabem quatro, e o jogador escolhe qual esquecer.
+- A Segunda Queima abre no **nível 7**: com o Calor cheio, o Feito evolui por 3 turnos, sem gastar a vez. (O Laço, acima, fica para depois.)
+- Consertar pede as três pistas, que saem com a vida do Desfeito em 80%, 60% e 42%. Errar cura 15% dele e o enfurece. Consertado, ele mora na
+  vila e dá um pouco mais de experiência; ainda não entra no time.
+- A emenda de ouro dá +5% de força. As habilidades ligadas a como ele rachou, os esmaltes e os mestres ainda não existem.
+- Balanço (`tools/simula.mjs`): quem escolhe bem vence sempre; quem aperta ao acaso perde do Chaleirão mais da metade das vezes; quem só repete
+  o golpe simples não passa do Toco.
 
 ## Em aberto
 

@@ -3,7 +3,7 @@ import bpy, math, random, sys, json
 from math import sin, cos, pi, sqrt, atan2
 import numpy as np
 A=sys.argv[sys.argv.index('--')+1:]
-SS=int(A[0]); SPP=int(A[1]); OUT=A[2]
+SS=int(A[0]); SPP=int(A[1]); OUT=A[2]; LUTA=len(A)>3 and A[3]=='luta'   # 'luta' = o fundo da batalha: câmera baixa dentro da praça, sem as barracas
 W,H,PPM=720,680,24
 R=random.Random(7)
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -201,8 +201,11 @@ def pot(x,y,z,s=.4,c='#b8583a',band=None,obst=True):
 GC=['#1f8f8f','#d98a2b','#6b4a9a','#b8583a','#e8dcc0','#2c66a8']
 def pots(x,y,z,cnt=6,sp=.8):
     for _ in range(cnt): c=R.choice(GC); pot(x+R.uniform(-sp,sp),y+R.uniform(-sp,sp),z,R.uniform(.22,.42),c,R.choice(GC+['#f0e0b0']))
-def crate(x,y,z,s=.7,a=0): box(x,y,z,s,s,s,'#a87444','wood',a,.03); box(x,y,z+s*.0,s*1.06,s*1.06,s*.12,'#6e4628',a=a,bev=.01); box(x,y,z+s*.88,s*1.06,s*1.06,s*.12,'#6e4628',a=a,bev=.01); OBST.append((x,y,s*.6,z))
+def crate(x,y,z,s=.7,a=0):
+    if LUTA and y<-5: return
+    box(x,y,z,s,s,s,'#a87444','wood',a,.03); box(x,y,z+s*.0,s*1.06,s*1.06,s*.12,'#6e4628',a=a,bev=.01); box(x,y,z+s*.88,s*1.06,s*1.06,s*.12,'#6e4628',a=a,bev=.01); OBST.append((x,y,s*.6,z))
 def lamp(x,y,z):
+    if LUTA and z==0 and y<0: return
     lathe(x,y,z,[(.22,0),(.22,.18),(.09,.25),(.065,2.1),(.16,2.2),(.05,2.3)],'#3c4a5a','plain',12); ball((x,y,z+2.5),.23,'#ffc060','glow'); lathe(x,y,z+2.62,[(.32,0),(.18,.12),(.03,.28)],'#1f8f8f','glaze',12); OBST.append((x,y,.28,z))
     L=bpy.data.lights.new('l','POINT'); L.energy=38; L.color=(1,.62,.28); L.shadow_soft_size=.25; o=bpy.data.objects.new('l',L); o.location=(x,y,z+2.5); sc.collection.objects.link(o)
 def bench(x,y,z,a=0):
@@ -210,6 +213,7 @@ def bench(x,y,z,a=0):
     for s in(-.6,.6): u,v=rot(s,0,a); box(x+u,y+v,z,.18,.44,.38,'#8a8494',a=a,bev=.03)
     for s in(-.5,0,.5): u,v=rot(s,0,a); OBST.append((x+u,y+v,.4,z))
 def rail(x0,y0,x1,y1,z,c='#d8c8a8',sp=1.1):
+    if LUTA and z==0: return
     L=math.hypot(x1-x0,y1-y0); k=max(1,round(L/sp)); a=atan2(y1-y0,x1-x0)
     for i in range(k+1): t=i/k; X,Y=x0+(x1-x0)*t,y0+(y1-y0)*t; box(X,Y,z,.26,.26,.72,c,a=a,bev=.04); ball((X,Y,z+.82),.15,'#1f8f8f','glaze')
     box((x0+x1)/2,(y0+y1)/2,z+.42,L,.14,.14,c,a=a,bev=.03)
@@ -336,6 +340,7 @@ OBST.append((kx+3.6,ky-3.6,.8,Z2)); pots(-12.4,10.6,Z2,8,.9)
 
 # ══ MERCADO, CAIS, OBJETOS ══
 def stall(x,y,z,a,c1,c2,goods):
+    if LUTA: return
     w,d=3.0,1.7
     for s in(-1,1):
         for t in(-1,1): u,v=rot(s*w/2,t*d/2,a); box(x+u,y+v,z,.12,.12,2.1 if t>0 else 1.75,'#8a5a38',bev=.02)
@@ -392,7 +397,7 @@ def bunting(p,q,sag=.6):
     for i in range(n):
         a,b=P[i],P[i+1]; mb.q([a,b,(b[0],b[1],b[2]-.04),(a[0],a[1],a[2]-.04)],lin('#5a4030')); m=[(a[k]+b[k])/2 for k in range(3)]; mb.q([[a[k]+(b[k]-a[k])*.15 for k in range(3)],[a[k]+(b[k]-a[k])*.85 for k in range(3)],(m[0],m[1],m[2]-.42)],lin(cs[i%5]))
     mb.build('cloth')
-bunting((-8.4,-4.6,Z2+2.9),(-3.0,-2.6,2.7)); bunting((-3.0,-2.6,2.7),(5.2,-3.4,2.7),.5); bunting((4.7,2.0,2.7),(1.6,10.7,Z2+2.7),.6)
+if not LUTA: bunting((-8.4,-4.6,Z2+2.9),(-3.0,-2.6,2.7)); bunting((-3.0,-2.6,2.7),(5.2,-3.4,2.7),.5); bunting((4.7,2.0,2.7),(1.6,10.7,Z2+2.7),.6)
 
 flushballs()
 import time; print('MONTADO',time.process_time())
@@ -404,6 +409,8 @@ w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; w.node_tree.nodes['Bac
 CY=120/PPM   # deslocamento vertical (m na tela)
 cam=bpy.data.cameras.new('c'); cam.type='ORTHO'; cam.ortho_scale=W/PPM; cam.clip_end=300; co=bpy.data.objects.new('c',cam); sc.collection.objects.link(co); sc.camera=co
 d=Vector((cos(pi/6)/sqrt(2),-cos(pi/6)/sqrt(2),.5)); co.rotation_euler=d.to_track_quat('Z','Y').to_euler(); up=Vector((-.5/sqrt(2),.5/sqrt(2),cos(pi/6))); co.location=d*100+up*CY
+if LUTA:
+    W,H=400,300; cam.type='PERSP'; cam.lens=30; cam.clip_start=.1; p0,p1=Vector((5.2,-11.5,4.3)),Vector((-2.6,5.0,1.7)); co.location=p0; co.rotation_euler=(p0-p1).to_track_quat('Z','Y').to_euler()
 r=sc.render; r.engine='CYCLES'; c=sc.cycles; c.samples=SPP; c.use_denoising=False; c.max_bounces=5; c.sample_clamp_indirect=3; c.caustics_reflective=False; c.caustics_refractive=False; c.pixel_filter_type='BOX'; c.filter_width=1.0
 r.threads_mode='AUTO'; r.resolution_x=W*SS; r.resolution_y=H*SS; sc.view_settings.view_transform='Standard'
 sc.view_layers[0].use_pass_z=True; sc.view_layers[0].use_pass_object_index=True; sc.view_layers[0].use_pass_normal=True

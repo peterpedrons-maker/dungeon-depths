@@ -9,15 +9,44 @@ p{margin:0;color:var(--soft);max-width:62ch}
 canvas{display:block;image-rendering:pixelated}
 #tela{width:100%;aspect-ratio:4/3;cursor:pointer}
 #gente{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px;margin-top:12px}
-#gente button{font:500 16px/1.2 "Pixelify Sans",monospace;color:var(--ink);background:var(--deep);border:2px solid transparent;padding:4px 2px 10px;cursor:pointer;min-height:44px}
+#gente button{font:400 21px/1.1 "Jersey 15",monospace;color:var(--ink);background:var(--deep);border:2px solid transparent;padding:4px 2px 10px;cursor:pointer;min-height:44px}
 #gente button:hover{border-color:var(--soft)}
 #gente button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
 #gente button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #gente canvas{width:100%;aspect-ratio:1;pointer-events:none}
 #linha{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:12px;min-height:3em}
-#linha button{font:700 18px/1 "Pixelify Sans",monospace;color:#3a1c08;background:var(--gold);border:0;padding:0 20px;min-height:44px;cursor:pointer}
+#linha button{font:400 24px/1 "Jersey 15",monospace;color:#3a1c08;background:var(--gold);border:0;padding:0 20px;min-height:44px;cursor:pointer}
 #linha #poder{background:#5cd4c4}#linha #poder:hover{background:#90f0e0}
 #linha button:hover{background:#ffe27a}#linha button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #gente span{display:block}
 #erro{padding:24px}
 @media(max-width:640px){#gente{grid-template-columns:repeat(3,minmax(0,1fr))}h1{font-size:30px}}
+
+[hidden]{display:none!important}
+#meta{color:var(--gold);font:400 22px/1.15 "Jersey 15",monospace;margin-bottom:8px;max-width:none}
+#zera{margin-top:18px;background:none;border:0;color:var(--soft);font:400 20px "Jersey 15",monospace;min-height:44px;padding:0;text-decoration:underline;cursor:pointer}
+#zera:focus-visible{outline:3px solid var(--ink)}
+.arena{position:relative;background:var(--deep);container-type:inline-size}
+.arena canvas{width:100%;aspect-ratio:4/3}
+.ficha{position:absolute;top:2cqw;width:38cqw;max-width:300px;background:#082a33e6;border:3px solid #fdf1d6;padding:6px 9px 7px;font:400 clamp(16px,2.7cqw,25px)/1.1 "Jersey 15",monospace}
+.ficha.nossa{left:2cqw}.ficha.dele{right:2cqw}
+.topo{display:flex;justify-content:space-between;gap:8px}.ficha b{font-weight:400}
+.ficha i{font-style:normal;color:#1c1024;background:var(--m,#ccc);padding:0 6px;display:inline-block;margin:2px 0 4px;font-size:.85em}
+.vida{height:9px;background:#1c1024;border:1px solid #fdf1d6}.vida div{height:100%;transition:width .35s}
+.ficha small{display:block;text-align:right;font-size:.9em;margin-top:2px}
+.calor{display:grid;grid-template-columns:auto repeat(6,1fr);gap:3px;margin-top:3px;align-items:center;line-height:1}.calor em{font-style:normal;margin-right:4px;color:#ffc88c}
+.calor u{height:7px;background:#1c1024;border:1px solid #a9d4cf66}.calor u.c{background:#ff8a2c}.calor u.q{background:#ffe060}
+.fila{position:absolute;bottom:2cqw;left:50%;transform:translateX(-50%);display:flex;gap:3px;font:400 clamp(15px,2.2cqw,20px)/1 "Jersey 15",monospace}
+.fila span{padding:4px 5px;background:#5cd4c4;color:#08222a}.fila .dele{background:#f0745c}.fila .ja{outline:2px solid #fdf1d6}
+[data-m=barro]{--m:#e89a68}[data-m=madeira]{--m:#c89260}[data-m=luz]{--m:#ffd84c}[data-m=vidro]{--m:#7ce0e4}[data-m=la]{--m:#dcb8f0}[data-m=ferro]{--m:#b8b8c8}
+.msg{color:var(--ink);font:400 25px/1.2 "Jersey 15",monospace;margin:12px 0;min-height:2.7em;max-width:none}
+.msg .pista{display:block;font:400 16px/1.45 "Nunito Sans",sans-serif;color:var(--soft)}
+.menu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;min-height:132px;align-content:start}
+.menu button{min-height:62px;text-align:left;padding:8px 10px;background:var(--deep);color:var(--ink);border:2px solid #2c6470;border-left:8px solid var(--m,#2c6470);cursor:pointer;font:400 23px/1.05 "Jersey 15",monospace}
+.menu strong,.menu small{display:block}.menu strong{font-weight:400}.menu small{font:400 14px/1.3 "Nunito Sans",sans-serif;color:var(--soft);margin-top:3px}
+.menu button:hover:not(:disabled){border-color:var(--ink)}.menu button:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
+.menu button:disabled{opacity:.45;cursor:default}.menu .aux{min-height:50px;background:#0a333d}
+.menu .risco{border-color:#f0523c}.menu .risco small{color:#ff9c84}
+.menu .fogo{grid-column:1/-1;background:#f8a02c;color:#2c0c08;border-color:#ffe060}.menu .fogo small{color:#4c1808}
+.menu .brilha{background:#f8c848;color:#2c1808}.menu .brilha small{color:#4c2c08}.menu.um button{grid-column:1/-1}
+@media(max-width:640px){.menu{grid-template-columns:repeat(2,minmax(0,1fr))}.ficha{width:44cqw;padding:4px 6px;border-width:2px}}
