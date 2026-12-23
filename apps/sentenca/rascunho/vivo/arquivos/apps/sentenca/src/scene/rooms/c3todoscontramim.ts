@@ -33,6 +33,7 @@ import { casaPontosTexture, gizPoTexture, gotas, gotasBatem, lanterna } from './
 import { mergeInto, rockMass, rockSheet } from '../rocha';
 import { makeAltarEco } from './c2altareco';
 import { propsTribunal } from './cap4Props';
+import { RAROS_TRIBUNAL } from '../sonsObjetos';
 import type { Box, Ctx, Interactable, Rect, Room } from '../types';
 import { T } from '../../i18n';
 
@@ -795,7 +796,7 @@ export function buildC3TodosContraMim(ctx: Ctx): Room {
     // (sonoplasta, §217) o quarto do tribunal: alto (a rocha a 9,5 m devolve, ida e volta em ~0,055 s, baixinho), a cauda longa e clara de rocha
     // seca, menos reflexão de perto (sala larga, nada nas paredes), o ar quieto (sem abertura) e gota de fundo rara, quase sempre longe; a gota do
     // canto nordeste é da sala (`gotasBatem`, no update)
-    ambience: { size: 0.95, quarto: { verbLP: 6500, sizeK: 1.12, nearK: 0.9, shaft: 0.25, shaftT: 0.055, windTone: 0.9, air: 0.04, dripBase: 0.03, dripFar: 0.75, dripEvery: [3, 9] } },
+    ambience: { size: 0.95, raros: RAROS_TRIBUNAL, quarto: { verbLP: 6500, sizeK: 1.12, nearK: 0.9, shaft: 0.25, shaftT: 0.055, windTone: 0.9, air: 0.04, dripBase: 0.03, dripFar: 0.75, dripEvery: [3, 9] } },
     interactables: [tentar, ...altar.interactables, ...(CAP4 ? [cabine] : [])],
     rects: () => [...rects, ...kit.rects, ...entrance.rects(), ...door.rects(eK > 0.85)],
     clampDie(p, vel, e, R) {

@@ -30,6 +30,7 @@ import { planDoors } from '../plan';
 import { c3Mats, vigilBrazier, type Vigil } from './c3kit';
 import { gotas, gotasBatem, pixTex } from './c3miudos';
 import { propsCinzas } from './cap4Props';
+import { RAROS_CINZAS } from '../sonsObjetos';
 import { mergeInto, rockMass, rockSheet } from '../rocha';
 import type { Box, Ctx, Interactable, Rect, Room } from '../types';
 import { T } from '../../i18n';
@@ -753,7 +754,7 @@ export function buildC3Cinzas(ctx: Ctx): Room {
     boxes: [...boxes, ...kit.boxes],
     sockets: Object.values(vig).map((v) => v.b.socket),
     interactables,
-    ambience: { size: 0.8 },
+    ambience: { size: 0.8, raros: RAROS_CINZAS },
     rects: () => [...rects, ...kit.rects, ...entrance.rects(), ...door.rects(doorK > 0.85)],
     clampDie(p, vel, e, R) {
       const b = (axis: 'x' | 'y' | 'z', v: number, sgn: 1 | -1) => {
