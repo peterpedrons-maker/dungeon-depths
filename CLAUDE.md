@@ -67,8 +67,10 @@ sob `apps/`. Cada jogo é um projeto Vite completo e isolado: seu próprio `pack
   `src/ui/` (`kit.tsx` peças, `Hud.tsx` o que fica na tela, `Windows.tsx` janelas) montada em `src/App.tsx`: molduras esculpidas por
   `tools/interface.py`, ícones fotografados dos modelos por `tools/icones.mjs` (rodar de novo ao criar item, monstro ou morador). **Visual: siga `VISUAL.md`** — texturas próprias pintadas por
   `tools/texturas.py` (→ `src/assets/surf/`, usadas por `src/game/surface.ts`, com relevo), casas/telhados/muros montados com o kit
-  `src/game/kit.ts`, chão em camadas (`paintGround` + `GROUND_GLSL`) e barrancos (`PLATEAUS` no `vale.ts`, parede em `src/game/cliffs.ts`). Personagens com perspectiva fixa (corpo inclinado pra
-  câmera, giro livre ao andar; `src/game/stance.ts`). Cavernas com andares: mapas, escadas, zonas e chefes em `src/sim/data/caves.ts` (mesma malha, x ≥ 400), desenho em
+  `src/game/kit.ts`, chão em camadas (`paintGround` + `GROUND_GLSL`) e barrancos (`PLATEAUS` no `vale.ts`, parede em `src/game/cliffs.ts`). Personagens de desenho animado elegante
+  (cabeça ≈ 1/4,5 da altura, formas grandes e limpas, cor quase chapada): um corpo base e um esqueleto só, e cada peça de `src/game/gear.ts`
+  esculpida por cima, com desenho próprio por faixa (aventureiro, bronze, ferro); perspectiva fixa, com o corpo inclinado pra câmera e giro
+  livre ao andar (`src/game/stance.ts`). Heróis da tela de início fotografados por `tools/capa.mjs`. Cavernas com andares: mapas, escadas, zonas e chefes em `src/sim/data/caves.ts` (mesma malha, x ≥ 400), desenho em
   `src/game/cave.ts`, bichos novos em `src/game/creature.ts`. Tela de início em `src/Start.tsx`; estúdio de modelos em `tools/estudio.html`. Save próprio em `localStorage`. Publicado em `/valdera-classico/`.
 
 ## reino-e-masmorras: KIT-DE-ARTE.md
