@@ -75,5 +75,44 @@ for (const [nome, sala, prova] of PROVAS) tem(4, nome, prova.test(SALAS[sala] ??
 // ── publicado: sem chave na URL (e fora da demo) ──
 tem(4, 'publicado (o padrão, sem ?cap4=1; a demo continua só com o capítulo 1)', /export const CAP4 = DEMO \? false : CAP3 && Q\.get\('cap4'\) !== '0'/.test(le('scene/plan.ts')));
 
-console.log(falhou ? `\n${falhou} coisa(s) do orçamento faltando` : '\nO orçamento está inteiro.');
+// ── o capítulo 5 (docs/cap5/planta.md §7), ainda atrás de `?cap5=1`: a sala que já está na planta tem de trazer a parte dela (senão falha); o que é de sala
+// ainda não feita sai como «falta fazer». Quando ele for publicado (`CAP5` sem chave), tudo aqui passa a ser obrigatório. Cada linha: a sala dona (pelo nome da
+// planta; null = fora do capítulo), a coisa, e a prova: o arquivo da sala e o que se procura nele, ou uma função. Sala nova: preencher a prova dela.
+const CAP5_ABERTO = !/export const CAP5 = [^\n]*Q\.get\('cap5'\) === '1'/.test(le('scene/plan.ts'));
+const salas5 = JSON.parse(le('scene/planta_cap5.json')).salas.map((s) => s.n);
+const TODAS5 = ['Pedra Molhada', 'Escorregão', 's3', 's4', 's5', 's6', 's7', 's8', 's9', 's10', 's11', 's12', 's13', 's14', 's15', 's16']; // (o nome entra quando a sala entra)
+const O5 = [
+  ['Pedra Molhada', 'o cartão «CINCO · A Ordem» (s1)', 'c5pedramolhada', /cartao\(5, 'open'\)/],
+  ['Pedra Molhada', 'os ecos que escorregam em ordem (s1)', 'c5pedramolhada', /calhaDosEcos\(/],
+  ['Escorregão', 'os mesmos ecos (s2)', 'c5escorregao', /calhaDosEcos\(/],
+  ['s3', 'os mesmos ecos (s3)'], ['s3', 'gema 1, de sala (s3)'], ['s3', 'pergunta ENTÃO (s3 → s4)'],
+  ['s4', 'os sete títulos já escritos e «Já está escrito.» (s4)'], ['s4', 'ecos parados junto do lago (s4)'], ['s4', 'o atalho s4 → s1'], ['s4', 'o sino da cidade toca (s4)'],
+  ['s5', 'folha p41 (s5)'], ['s5', 'achados ACIMA e ABAIXO (s5)'],
+  ['s6', 'A NOTA e a folha «Autos» (s6)'], ['s6', 'o Escrivão, 1ª vez (s6)'],
+  ['s7', 'achado e pergunta IR (s7)'],
+  ['s8', 'o Escrivão, 2ª vez; o Contador conta os passos (s8)'], ['s8', 'pergunta LEMBRAR (s8 → s9)'],
+  ['s9', 'folha p42 (s9)'], ['s9', 'achado de MEMÓRIA (s9)'], ['s9', 'ecos parados no polido (s9)'],
+  ['s10', 'respiro: o Escrivão, 3ª vez, a conversa a giz (s10)'],
+  ['s11', 'ecos como peça; o eco dela com o dado (s11)'], ['s11', 'achado de VIR (s11)'],
+  ['s12', 'folha p43 (s12)'],
+  ['s13', 'o Escrivão, 4ª vez; o Contador (s13)'], ['s13', 'gema 2, o desvio da calha (s13)'],
+  ['s14', 'achado de FOGO (s14)'], ['s14', 'folha p44 (s14)'],
+  ['s15', 'gema 3, a constelação C11, só no reflexo (s15)'],
+  ['s16', 'o altar do Atravessar, o cartão de fecho e o elevador de pedra (s16)'],
+  [null, 'gema 4, o segredo de volta (O Fogo que Corre, cap. 1)'],
+  [null, 'a 3ª história do Contador, a estrela (a cidade)'],
+];
+let falta5 = 0;
+for (const [sala, nome, arq, prova] of O5) {
+  if (CAP5_ABERTO || (sala && salas5.includes(sala))) tem(5, nome, !!prova && prova.test(SALAS[arq] ?? ''));
+  else { falta5++; console.log(`· cap. 5 · falta fazer: ${nome}`); }
+}
+const semNome5 = salas5.filter((n) => !nomes.includes(`'${n}'`));
+tem(5, `nomes das salas em três idiomas${semNome5.length ? ` (faltam: ${semNome5.join(', ')})` : ''}`, semNome5.length === 0);
+const estranhas = salas5.filter((n) => !TODAS5.includes(n));
+tem(5, `toda sala da planta tem linha nesta conta${estranhas.length ? ` (sem linha: ${estranhas.join(', ')})` : ''}`, estranhas.length === 0);
+if (CAP5_ABERTO) conta(5, 'salas na planta', salas5.length, 16);
+else console.log(`  (capítulo 5 em feitura, atrás de ?cap5=1: ${salas5.length} de 16 salas; ${falta5} coisas do orçamento por fazer)`);
+
+console.log(falhou ? `\n${falhou} coisa(s) do orçamento faltando` : '\nO orçamento dos capítulos publicados está inteiro.');
 process.exit(falhou ? 1 : 0);

@@ -142,8 +142,9 @@ auto-mira das casas, o ✕, a troca à vista, `ctx.troca`, `__mdd.troca()`. Os s
   `docs/cap5/planta_cap5.png`; um abismo no meio, visto quatro vezes; a história da estrela vira «a manhã dos baldes»). **O motor do
   Deslizar** (`engine/entao.ts`, `DESIGN.md` §281) está feito e testado; os nomes das 16 salas (`docs/cap5/textos.md`) e o roteiro do filme da estrela, «Balde de Água Fria»
   (`docs/cap5/historia_estrela.md`), escritos. Os sons do Deslizar e das salas 1 e 2 (`docs/cap5/som.md`):
-  **aprovados pelo Pedro em 23/12**. A sala de teste do abismo (`?vitrine=abismo`, `DESIGN.md` §282) está feita: medir de novo com a máquina livre. **Agora:** a arte das salas 1 e 2 (os puzzles
-  já se resolvem no jogo, `tools/verify_c5_jogo.mjs`), atrás de `?cap5=1`; de duas em duas, com link de teste para o Pedro. Depois, a sala de teste do abismo, antes da s4.
+  **aprovados pelo Pedro em 23/12**. A sala de teste do abismo (`?vitrine=abismo`, `DESIGN.md` §282) está feita: medir de novo com a máquina livre. As **salas 1 e 2** estão feitas
+  (puzzle, arte `DESIGN.md` §283, sons, textos; `tools/verify_c5_jogo.mjs` as resolve no jogo), atrás de `?cap5=1`: **o Pedro anda nelas** pelo link
+  `?cap5=1&ir=pedramolhada` e só depois vêm a 3 e a 4. A conta do capítulo sai em `node tools/verify_orcamento.mjs` (2 de 16 salas, 29 coisas por fazer); de duas em duas, com link de teste para o Pedro. Depois, a sala de teste do abismo, antes da s4.
 
 ## Próximos passos (em ordem)
 
