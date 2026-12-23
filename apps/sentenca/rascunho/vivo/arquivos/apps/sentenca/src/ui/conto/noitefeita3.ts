@@ -69,7 +69,7 @@ export const aManha = (t: number): VCena => {
   const RS: Roupa[] = [POVO[1], POVO[2], VIZINHO, POVO[0], POVO[3], POVO[2], POVO[1], POVO[2], POVO[0], POVO[3], POVO[2], POVO[1], POVO[0], POVO[3]];
   lugar12.forEach((g, n) => {
     const p = pc(noAnel(48 + 2.5 * hash(n, 4), ALTO, g * 0.82));
-    const h = 4 * p[2] * 1.25;
+    const h = 4.7 * p[2] * 1.25;
     const u = suave((t - 2.5 - 0.5 * hash(n, 6)) / 0.4);
     const fe = u * (n % 3 === 0 ? 1 : 0);
     const pose: Pose = { ...EM_PE, be: [mix(-18, -150, fe), mix(-6, -168 + 8 * Math.sin(t * 9), fe)], bd: [mix(18, n % 2 ? 24 : 60, u), mix(6, n % 2 ? 10 : 150, u)], cab: 3 * Math.sin(t * 1.2 + n) };
@@ -115,8 +115,8 @@ const QUEM: { g: number; t0: number; r: Roupa; h?: number; d?: number; be: [numb
 export const asCabecas = (t: number): VCena => {
   const z = suave((t - 1.45) / 1.25);
   const CX = mix(62, 61, z);
-  const CY = mix(14, 16.5, z);
-  const RB = mix(7.6, 19.5, z);
+  const CY = mix(14, 19, z);
+  const RB = mix(7.6, 18.4, z);
   const TE = RB * 2.05; // (meio lado do teto)
   const bo: VItem[] = [];
   const nR = (r: number, n = 40) => roda(CX, CY, r, n);
@@ -344,7 +344,8 @@ export const oPreto = (t: number): VCena => {
   const m = (a: V3, b: V3): V3 => [mix(a[0], b[0], w), mix(a[1], b[1], w), mix(a[2], b[2], w)];
   const cam = mira(m(K[k - 1][1], K[k][1]), m(K[k - 1][2], K[k][2]), 62);
   const c = cidadeDia(t + 40, cam, { so: true, semMesa: true, semVaral: true, casa: (R) => [...covaPerto(R, 1), ...casaTomba(R, 0)], ceu: ceuDia(t + 70, { sol: [104, 1, 3.2] }) }).cena;
-  c.escuro = de(t, 2.9, 3.2);
+  c.escuro = de(t, 2.7, 3.1);
+  c.dia = (c.dia ?? 1) * (1 - de(t, 1.7, 2.8)); // (o papel do dia escurece com a boca: no fim é preto)
   return c;
 };
 void rnd;

@@ -129,6 +129,7 @@ auto-mira das casas, o ✕, a troca à vista, `ctx.troca`, `__mdd.troca()`. Os s
   pensamentos até 11 (decidido em 22/12, §270).
 - **Feito (22/12):** o Contador conta os moradores no muro da praça, com o pensamento do peito, e os ecos somem no meio do gesto (`rooms/c4conta.ts`; `docs/cap4/arte.md`); os caminhos de fogo de todas as salas (§274); o mapa com as duas metades e as seis faces (§275); a conversa a giz com o eco da s2.
 - **Em feitura (23/12, pedido do Pedro: «pode fazer as histórias do contador no mesmo estilo que a abertura»):** as histórias 1 (depois da s11) e 2 (depois do altar)
+  **História 1 aprovada pelo Pedro (23/12: «ficou perfeita»)**: filme, música com fim que ressoa, gravuras das «Conversas», desenho que fica no muro da praça (`src/scene/muralHistorias.ts`); colisão da praça ok. Falta a história 2 (música pronta, desenho em feitura) e publicar as duas juntas.
   do Contador, em filme a giz. O roteiro, com a leitura às cegas: `docs/cap4/historias_contador.md`. PRONTO: a tela (`ui/conto/FilmeScreen.tsx`), a praça reunida e o sino que chama
   (`rooms/c4historia.ts`), o lugar nas Conversas do caderno. FALTA: os desenhos e o som da 1 → vídeo para o Pedro aprovar → a 2 → as gravuras do caderno → o desenho que fica no muro.
   Ver um filme direto: `?vitrine=conto&h=1` (ou `h=2`); quadros: `node tools/conto_quadros.mjs`.

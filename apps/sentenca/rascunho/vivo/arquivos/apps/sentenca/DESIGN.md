@@ -13791,3 +13791,15 @@ O filme inteiro (14 planos, 74 s) no estilo do prólogo, conforme `docs/cap4/his
 - **A sombra** (plano 14) nasce ao pé da Casa aos 0,4 s, quadrada, com dois cantos por cima dos telhados e mais estreita que a cidade; perto da praça, enche tudo (`naSombra`).
 - **Tempo:** só o plano 9 mudou (7 para 8 s), com os sons dele em 4,3 e 5,9 s. O desenho que fica no muro é a cidade de dia com a Casa atrás (`cidadeComCasa`).
 - Opções novas nas pessoas (`vivo.ts`, `gente.ts`): a faixa do menino, o dedo que aponta, o riso, um olho só fechado.
+
+### A 2ª história, «Noite em Claro» (16 planos, 75 s)
+Os planos: `noitecanal.ts` (1 a 5 e 14, o canal e a comporta), `noitefeita.ts` (6, 7 e 8), `noitefeita2.ts` (9 e 10) e `noitefeita3.ts` (11 a 13, 15, 16 e o desenho que fica no muro).
+- **Quem é quem, sem texto:** o homem é o menino da 1ª história, com a faixa e a túnica mais clara que a de todos; a filha, o cabelo solto e, do plano 7 ao 12, a faixa no pulso; o vizinho, a
+  barba e a túnica escura (é ele quem aponta primeiro e quem encaixa a tábua nova com o homem).
+- **O canal da comporta é um lugar próprio**, mais fundo que o da praça do prólogo. O plano 2 repete a câmera do 1, com os mesmos lugares secos e parados.
+- **A Casa que rola** (`casaTomba`) é a mesma nos planos 9, 11, 12 e 16: gira em volta da aresta de baixo, e a face do SEIS nunca se desenha.
+- **Dentro dela (10), a sala gira na tela** e ele escorrega sempre para o mais baixo, com os baques em 1,5, 2,9 e 4,3 s; a boca mostra estrelas, as luzinhas de quem espera, estrelas.
+- **A boca cheia de cabeças (13):** começa pequena, tapada pela mão dele; quando a mão desce, o desenho cresce, e oito pessoas se debruçam em roda, contra a luz, com a filha embaixo, a rir.
+- **A colher (15)** tem o tamanho exato da Casa no fim da rua: é o gesto do dado e do morro (plano 9 da 1ª história), por cima do mesmo ombro.
+- Opções novas nas pessoas, todas desligadas por padrão: barba, boca séria, mãos espalmadas (`Roupa`) e a túnica mais cheia de giz em `costas`. O prólogo e a 1ª história saíram idênticos na
+  comparação de quadros.
