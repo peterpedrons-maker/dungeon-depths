@@ -9,7 +9,7 @@
 |---|---|---|
 | assunto | a Casa sendo feita, e por quê | uma pessoa entregue à Casa |
 | quando | o sino toca depois da s11 | o sino toca depois do altar da s17 |
-| duração | 74 s em 14 planos, mais 6 s de parede | 75 s em 16 planos, mais 5 s de parede |
+| duração | 74 s em 14 planos, mais 6 s de parede | 76 s em 16 planos, mais 5 s de parede |
 | nome no caderno | O Que Ele Contou | Noite em Claro |
 | sentimento que fica | orgulho, e uma sombra | alívio, e um incômodo |
 
@@ -147,7 +147,7 @@ O primeiro desenho ainda está no muro. O Contador anda um passo na parede e ris
 | 15 | 6,0 | **o enquadramento do menino (1.9)**: por cima do ombro dele, a faixa com as duas pontas; depois, o olho dele · **âncora D** | Uma mesa comprida na rua. Em volta, todos comem e conversam, **virados uns para os outros**. Só ele olha para o fim da rua. Fecha um olho e **ergue a colher até ela cobrir a Casa**. Segura (1,5 s). Abaixa a colher. A Casa continua lá | | a festa; quando a colher cobre a Casa, ela fica longe |
 | 16 | 3,5 | do lugar da colher, em frente, até a Casa | A câmera vai pela rua, passa por cima dos telhados e da beira da cova, e chega ao alto. A boca do UM: aberta, redonda, preta. Chega perto até o preto ser a tela | | as vozes somem |
 
-**Total:** 75 s.
+**Total:** 76 s.
 
 ### A parede, fechando · 2,5 s
 O preto encolhe e vira a boca do UM na Casa riscada no muro, ao lado do primeiro desenho. O Contador fica com a mão encostada nela um instante. Os ecos ficam parados um
