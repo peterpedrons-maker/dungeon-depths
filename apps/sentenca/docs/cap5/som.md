@@ -1,5 +1,7 @@
 # O som do capítulo 5, o Deslizar (sonoplasta, 23/12)
 
+> **Aprovados pelo Pedro em 23/12:** os sons das salas 5 («Ferro-Velho») e 6 («Água Parada»). Não mexer sem pedido dele.
+
 > **APROVADO pelo Pedro em 23/12** (a faixa de 48 s: o gesto, a cadeia, as salas 1 e 2). Não mexer sem pedido dele.
 
 Regras de sempre: **gravações reais** (CC0 do OpenGameArt e os instrumentos do FluidR3_GM), som de coisa física. Aqui a pedra é lisa e molhada: **nada raspa** (nenhum
