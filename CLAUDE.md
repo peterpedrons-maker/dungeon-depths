@@ -61,10 +61,10 @@ sob `apps/`. Cada jogo é um projeto Vite completo e isolado: seu próprio `pack
 - `apps/valdera-classico/` — protótipo do Valdera no estilo dos MMOs clássicos em quadrados (câmera fixa de cima, tudo anda de
   quadrado em quadrado). Nasceu de uma cópia do `apps/valdera` (mesmo mapa, modelos, itens e fórmulas), mas é um app separado.
   As regras ficam em `src/sim/tiles.ts` (TypeScript puro, sem Three.js: ocupação de quadrados, A*, alvo e golpe automático, IA,
-  corpos com saque, renascimento), golpes em `src/sim/data/spells.ts`, moradores/lojas/missões em `src/sim/data/people.ts`.
+  corpos com saque, renascimento), habilidades, caminhos e treino em `src/sim/data/skills.ts`, moradores/lojas/missões em `src/sim/data/people.ts`.
   `src/game/Game.ts` só desenha e lê a entrada (teleobjetiva quase ortográfica, dia e noite, recorte do que tapa o personagem),
   `src/game/hero.ts` é o personagem e `src/game/doll.ts` o mesmo personagem fora do mundo (retrato e janela de equipamento). Interface em
-  `src/ui/` (`kit.tsx` peças, `Hud.tsx` o que fica na tela, `Windows.tsx` janelas) montada em `src/App.tsx`: molduras esculpidas por
+  `src/ui/` (`kit.tsx` peças, `Hud.tsx` o que fica na tela, `Windows.tsx` janelas, `Skills.tsx` a de habilidades) montada em `src/App.tsx`: molduras esculpidas por
   `tools/interface.py`, ícones fotografados dos modelos por `tools/icones.mjs` (rodar de novo ao criar item, monstro ou morador). **Regras do personagem (atributos, treino, habilidades, ritmo, números): siga `REGRAS.md`**. **Visual: siga `VISUAL.md`** — texturas próprias pintadas por
   `tools/texturas.py` (→ `src/assets/surf/`, usadas por `src/game/surface.ts`, com relevo), casas/telhados/muros montados com o kit
   `src/game/kit.ts`, chão em camadas (`paintGround` + `GROUND_GLSL`) e barrancos (`PLATEAUS` no `vale.ts`, parede em `src/game/cliffs.ts`). Personagens de desenho animado elegante
