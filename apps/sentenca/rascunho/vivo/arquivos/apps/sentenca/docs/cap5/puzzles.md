@@ -1,0 +1,582 @@
+# Capítulo 5 · Deslizar · os puzzles (projeto do `enigmista`): s1 «Pedra Molhada», s2 «Escorregão», s3 «Frio nos Pés», s5 «Ferro-Velho» (e a pista da s12)
+
+> 23/12. As duas primeiras salas da face 5 (ENTÃO). A regra: `docs/REGRAS_FACES.md` §3; a planta: `docs/cap5/planta.md` §3, §4 e §7; a régua:
+> `docs/DIFICULDADE.md`. As provas: `node tools/verify_entao.mjs` (a regra), `verify_c5_pedramolhada.mjs`, `verify_c5_escorregao.mjs`.
+> O bloco SALA que vale é o da sala (`src/scene/rooms/c5pedramolhada.ts`, `c5escorregao.ts`): os verificadores leem de lá. A cópia daqui é a do projeto.
+
+## 0. O que é igual nas duas primeiras
+
+- **Uma alavanca, uma vez só.** Ela desce e trava. É a única causa da sala: quem quer duas coisas em ordem tem de pôr a ordem no CHÃO, não nas mãos.
+- **Metros inteiros.** Toda parada fica a um número inteiro de metros da outra, e a luz corre a 2,5 m/s (o passo do dado). Quem quer saber quem chega
+  antes conta metros; os sulcos atravessados nas faixas, um por metro, são a régua (a mesma pedra em toda parte: não são dica, são o chão).
+- **A luz reparte.** Um marco (ou a alavanca) que aparece duas vezes no rastro solta luz pelos dois lados ao mesmo tempo. É regra do motor, não da sala.
+- **O julgamento é um gesto:** «Tentar abrir», no portão ou na porta. Se a história que a luz contou não é a que a Casa pede, a recusa de sempre
+  (escuro, tudo volta ao começo, a alavanca sobe). Nunca diz por quê.
+- **O que conta é a história toda:** as peças que acenderam, na ordem, e só elas. Uma a mais, ou duas juntas (menos de 0,15 s), não serve. As duas
+  soluções têm folga de 0,8 s ou mais: nenhum empate decide nada.
+- **Mão fácil:** paradas a 2 m ou mais, nenhum tempo de reação. A luz corre sozinha; o jogador só olha.
+
+## 1. s1 · «Pedra Molhada» · 1ª introdução do Deslizar · faixa 2 · `tools/verify_c5_pedramolhada.mjs`
+
+### 1.1 O que se vê
+Entra-se pelo norte, num patamar 1 m acima do chão. Uma **grade** corta a sala de parede a parede; deixa **60 cm de fresta** embaixo: o dado passa, a
+pessoa não. Do lado de cá, só a alavanca. Do lado de lá, faixas de pedra polida e molhada entre braseiros com número (UM a CINCO, ZERO) e **um que já
+arde, sem nome**. No portão: **BRASA TRÊS ENTÃO BRASA CINCO ENTÃO BRASA UM, CONFIRMADO**.
+
+### 1.2 A ideia, e a hipótese que cai
+- **Cai:** «acendo eu, na ordem» (não se chega lá) e «o caminho mais curto serve». O rastro não é um fio que liga coisas: é um **caminho com
+  tempo**, e o que está nele **manda**.
+- **A descoberta:** o dado anda aonde o jogador não anda, e o que ele desenhou acontece depois, sozinho.
+- **O que se pensa:** por onde passar do TRÊS ao CINCO sem pisar no que já arde (a luz morre nele) nem no UM; e por onde ir do CINCO ao UM sem
+  passar de novo pelo mesmo cruzamento (a luz se repartiria nele, e os dois acenderiam juntos).
+
+### 1.3 A solução
+Os nomes são os do bloco SALA; «cruzamento» = um marco (parada sem nada).
+1. Com **ENTÃO** na mão, ponha o dado no pé da **alavanca** (L).
+2. Empurre-o, sempre mirando a parada seguinte: o canto leste, ainda do lado de cá (N); por baixo da grade até o **TRÊS** (B3).
+3. Do TRÊS, **não** siga em frente (é o que já arde): vá para o oeste até o cruzamento do meio (m2), ao sul (m6), ao oeste (m5), ao norte (m3) e ao
+   oeste, ao **CINCO** (B5).
+4. Do CINCO, ao norte (m1) e ao leste, ao **UM** (B1). São 9 empurrões e 24 m.
+5. Deixe o dado ali (ele segura o rastro) e **puxe a alavanca**. A luz acende TRÊS (3,2 s), CINCO (8,0 s) e UM (9,6 s).
+6. **Tente abrir** o portão. A saída é a porta do leste.
+
+### 1.4 Os erros prováveis, e o que cada um mostra (olhando a luz correr, antes de tentar abrir)
+
+| o que ele faz | o que vê | o que aprende |
+|---|---|---|
+| L → UM, em frente | o UM acende primeiro | o mais perto é o último da frase |
+| L, N, TRÊS, o que já arde, m3, CINCO... | a luz para no que já arde | o que já aconteceu não acontece de novo |
+| volta pelo mesmo cruzamento (CINCO, m3, UM) | CINCO e UM acendem juntos | o cruzamento manda para os dois lados |
+| TRÊS, m2, UM, m1, CINCO | tudo acende, fora da ordem | a ordem é a dos metros |
+| recolhe o dado antes de puxar | nada corre | o rastro vive enquanto há dado na ponta |
+
+### 1.5 A sorte (medida)
+- respostas **diferentes** que a Casa pode ver: **112**; p1 = 1 em 112 (a introdução pede 1 em 100). Empurrando ao acaso: 1 em 7.776;
+- o melhor testador que não lê: ~56 tentativas, **~43 min**, 6 vezes o pensar (~7 min; a introdução pede 3);
+- quem lê a frase e não entende a luz: 32 rastros curtos passam por TRÊS, CINCO e UM nesta ordem e **um** serve: ~14 min, 2 vezes o pensar.
+- **A régua:** I 2 · O 2 · M 1 · Inf 1 · F 2 = **8**, faixa 2.
+
+### 1.6 As palavras
+BRASA, UM, TRÊS, CINCO e CONFIRMADO: ensinadas nos capítulos 1 a 4. **ENTÃO** (`seguir`) foi visto no altar da s17 do capítulo 4, sem ser exigido, e
+está na face do dado; aqui a 1ª luz que corre o ensina pelo efeito. Quem não o souber lê três nomes em ordem: a frase não o prende.
+
+### 1.7 O lugar (x para o leste, z negativo para o norte; mundo: x = 37,5 + x, y = 70 + z)
+A caixa: 15 × 16 m, 7 de alto, chão a -99. Patamar da entrada a +1 com 4 degraus. Grade em z -9; o portão no oeste (x -6,45 a -4,85). A saída no
+leste, z -4. A escada do **atalho da beira** (s4), no sul (x 0,6 a 6,8), desce 2,5 m e fica fechada até a s4 existir. O sulco d'água, no oeste e no sul.
+
+### 1.8 O que a arte não pode mudar
+As posições das paradas e das faixas; a fresta de 60 cm e a grade que se atravessa **com os olhos** do lado norte; todas as paradas e os seis números
+visíveis dali; o que já arde aceso desde a entrada; faixa polida e pedra áspera distinguíveis de relance; um sulco por metro nas faixas; nenhuma peça a menos de
+45 cm do meio das faixas; nenhuma outra chama no nível dos braseiros.
+
+### 1.9 O orçamento (planta §7)
+O cartão «CINCO · A Ordem» (motor) e os **ecos que escorregam em ordem** (do outro lado da grade, fora das faixas: ainda por fazer). Nem gema, nem folha.
+
+<!-- SALA:c5pedramolhada -->
+```json
+{
+  "sala": "Pedra Molhada",
+  "planta": {"nivel": -99, "largura": 15, "comprimento": 16, "teto": 7},
+  "caixa": {"X0": -7.5, "X1": 7.5, "Z0": -16, "Z1": 0},
+  "mundo": {"origem": [37.5, 70.0], "nota": "x do mundo = 37,5 + x; y do mundo = 70 + z (planta_cap5.py: a sala 1 em x 30 a 45, y 54 a 70)", "entrada": {"parede": "N", "x": -2.5, "de": "o cais da cidade; entra-se a -98, num patamar 1 m acima do chão"}, "saida": {"parede": "E", "z": -4.0, "para": "a s2 (a -99)"}, "atalho": {"parede": "S", "x": 5.5, "y": -2.5, "de": "a beira, s4 (a -101,5): reservado, fechado até a s4 existir"}},
+  "larg": 0.9,
+  "R": 0.22,
+  "grade": {"z": -9.0, "fresta": 0.6, "alto": 3.1, "portao": [-6.45, -4.85]},
+  "patamar": {"rect": [-4.0, -16.0, -1.0, -14.5], "y": 1.0, "degraus": {"zLow": -13.3, "n": 4}},
+  "sulco": [[-7.3, -16.0, -6.8, -0.8], [-7.3, -1.3, -1.0, -0.8]],
+  "poco": {"rect": [0.6, -1.5, 6.8, 0.0], "y": -2.5, "degraus": {"xLow": 4.1, "xHigh": 0.6, "n": 9}, "nota": "a escada do atalho, para o leste; fechada em volta até a s4 existir"},
+  "fonte": "L",
+  "alavanca": [-2.85, -11.0],
+  "acesas": ["X"],
+  "ordem": ["B3", "B5", "B1"],
+  "frase": ["brasa", "n3", "seguir", "brasa", "n5", "seguir", "brasa", "n1", "conf"],
+  "paradas": [
+    {"id": "L", "tipo": "estado", "p": [-2, -11], "o_que_e": "o pé da alavanca (uma vez só: ela desce e trava)"},
+    {"id": "N", "tipo": "marco", "p": [2, -11]},
+    {"id": "B1", "tipo": "estado", "p": [-2, -7], "n": "n1", "braseiro": [-1.2, -7.8]},
+    {"id": "B3", "tipo": "estado", "p": [2, -7], "n": "n3", "braseiro": [2.8, -7.8]},
+    {"id": "X", "tipo": "estado", "p": [2, -5], "braseiro": [2.8, -5.8], "o_que_e": "o braseiro que já arde (sem nome)"},
+    {"id": "B5", "tipo": "estado", "p": [-4, -5], "n": "n5", "braseiro": [-3.2, -5.8]},
+    {"id": "B4", "tipo": "estado", "p": [-4, -3], "n": "n4", "braseiro": [-3.2, -2.2]},
+    {"id": "B2", "tipo": "estado", "p": [2, -3], "n": "n2", "braseiro": [2.8, -2.2]},
+    {"id": "m1", "tipo": "marco", "p": [-4, -7]},
+    {"id": "m2", "tipo": "marco", "p": [0, -7]},
+    {"id": "m3", "tipo": "marco", "p": [-2, -5]},
+    {"id": "m4", "tipo": "marco", "p": [4, -5]},
+    {"id": "m5", "tipo": "marco", "p": [-2, -3]},
+    {"id": "m6", "tipo": "marco", "p": [0, -3]},
+    {"id": "B0", "tipo": "estado", "p": [4, -3], "n": "n0", "braseiro": [4.8, -2.2]}
+  ],
+  "faixas": [["L", "N"], ["L", "B1"], ["N", "B3"], ["m1", "B1"], ["m1", "B5"], ["B1", "m3"], ["B5", "m3"], ["m3", "X"], ["m3", "m5"], ["B4", "m5"], ["m5", "m6"], ["m2", "B3"], ["m2", "m6"], ["B3", "X"], ["X", "m4"], ["m4", "B0"], ["B2", "B0"], ["m6", "B2"], ["m2", "B1"], ["B5", "B4"]],
+  "solidos": [[-7.5, 0.6, -9.08, 7.5, 7, -8.92], [-3.05, 0, -11.2, -2.65, 1.2, -10.8]],
+  "solucao": [["L", "N", "B3", "m2", "m6", "m5", "m3", "B5", "m1", "B1"]],
+  "custo": {"empurrao": 3.5, "montar": 10, "julgar": 12, "pensar": 7}
+}
+```
+
+## 2. s2 · «Escorregão» · a corrida · faixa 3 · `tools/verify_c5_escorregao.mjs`
+
+### 2.1 O que se vê
+Entra-se pelo oeste, 2 m acima do chão: dali se vê o desenho todo. A alavanca no meio e dois **braços** de faixa polida, um para o norte, outro para
+o sul, que **só se tocam na alavanca**. Nas paradas, lajes com uma palavra: ao norte **PEGAR, E, DOIS, LIVRO**; ao sul **PEDRA, ABRIR, PORTA, SINO**. A
+porta fica no leste, com uma **pedra** na frente. A verga em cima dela está lisa.
+
+### 2.2 A ideia, e a hipótese que cai
+- **Cai:** «um rastro, uma ordem» (o que a s1 ensinou). A frase tem palavras nos dois braços, e nenhuma linha passa pelos dois sem voltar à alavanca.
+- **O que se escreve não está escrito em lugar nenhum:** é o que a Casa precisa fazer para a porta abrir. Há uma pedra na frente dela.
+- **A descoberta:** a mesma alavanca solta a luz pelos dois braços, e a frase se escreve **entre** eles. O caminho comprido deixa de ser defeito: é o
+  jeito de uma palavra **esperar** a outra.
+
+### 2.3 A solução
+A frase: **PEGAR PEDRA E ABRIR PORTA**.
+1. O braço do norte: dado no pé da **alavanca** (L); norte (a1), oeste (a2), norte ao **PEGAR**. Dali o E está a 2 m, mas cedo demais: vá ao norte
+   (a5), ao leste (a6) e ao sul, ao **E**. São 13 m.
+2. Recolha o dado com **DE NOVO** na mão: o **eco** fica e segura esse rastro.
+3. O braço do sul, com ENTÃO outra vez na mão: do pé da alavanca ao sul (b1), leste (b2), sul (b3), oeste à **PEDRA**. Dali a volta comprida: oeste (b4), oeste (b5), sul (b6), leste ao
+   **ABRIR** e leste à **PORTA**. São 19 m.
+4. **Puxe a alavanca.** As palavras acendem PEGAR (7 m), PEDRA (9), E (13), ABRIR (17), PORTA (19), e a verga as escreve nessa ordem.
+5. **Tente abrir** a porta: a pedra sobe na corrente e a porta abre.
+
+São 15 empurrões. Também serve começar pelo sul. E serve **sem eco**: levar o dado do E de volta à alavanca pelas mesmas paradas e descer pelo outro braço
+(21 empurrões; cabe no rastro). É a mesma ideia, dois braços e um tempo, e o verificador prova que a luz só tem um caminho certo.
+
+### 2.4 Os erros prováveis, e o que cada um mostra
+
+| o que ele faz | o que a verga mostra | o que aprende |
+|---|---|---|
+| ABRIR PORTA, só | as duas palavras; a Casa recusa | a pedra está na frente: falta mandá-la sair |
+| os dois braços pelos caminhos curtos | PEGAR, depois PEDRA e E **uma por cima da outra** | os braços correm ao mesmo tempo |
+| demora só o E | E e ABRIR uma por cima da outra | demorar um empurra o outro |
+| PORTA antes de ABRIR (o caminho curto) | ...PORTA ABRIR | a volta do sul não é enfeite |
+
+**Duas palavras que chegam juntas se escrevem uma por cima da outra** (`JUNTAS`, 0,15 s). Sem isso, quem demora só o E veria na verga a frase certa, e a
+Casa a recusaria: seria um erro que parece injustiça.
+
+### 2.5 A sorte (medida)
+- respostas **diferentes** que a Casa pode ver: **1.718**; uma serve: p1 = 1 em 1.718 (a régua pede 1 em 1000);
+- o melhor testador que não lê: ~859 tentativas, ~16 h, contra ~12 min de pensar;
+- **onde ela é macia:** quem já achou a frase e a ordem dentro de cada braço fica com **4** combinações de demora, uma certa (~3 min). A dificuldade
+  está em achar a frase e em perceber que os braços correm juntos; acertar o tempo é ver a luz correr e contar metros.
+- **A régua:** I 3 · O 2 · M 2 · Inf 2 · F 3 = **12**, faixa 3.
+
+### 2.6 As palavras
+PEGAR, PEDRA, E, ABRIR, PORTA, DOIS, SINO, LIVRO: todas ensinadas. A construção «PEGAR PEDRA ... E ABRIR PORTA» já foi lida no capítulo 4 (s3 e s7):
+por isso o E é exigido. **Um detalhe da regra:** ENTÃO não liga palavras soltas (`REGRAS_FACES.md` §3.1). Aqui cada laje é uma **peça inteira**, que
+acende e se escreve na verga; o rastro liga peças, não monta frase no chão.
+
+### 2.7 O lugar (mundo: x = 56 + x, y = 72 + z)
+A caixa: 14 × 18 m, 8 de alto, chão a -101. Patamar a +2 no oeste (z -4,6 a -7,4), com 7 degraus para o norte. A porta no leste, z -14; a pedra (1,1 × 2 ×
+1,5 m) na frente dela.
+
+### 2.8 O que a arte não pode mudar
+As posições das paradas e das faixas; os dois braços só se tocarem na alavanca; as oito palavras legíveis de pé, junto delas, e contáveis do patamar; um
+sulco por metro; a pedra lida como **pedra**, na frente da porta, e pendurada numa corrente que se vê; a verga visível da alavanca; nenhuma face acende as lajes.
+
+### 2.9 O orçamento (planta §7)
+Os mesmos **ecos que escorregam em ordem** (por fazer, fora das faixas). Nem gema, nem folha.
+
+<!-- SALA:c5escorregao -->
+```json
+{
+  "sala": "Escorregão",
+  "planta": {"nivel": -101, "largura": 14, "comprimento": 18, "teto": 8},
+  "caixa": {"X0": -7, "X1": 7, "Z0": -18, "Z1": 0},
+  "mundo": {"origem": [56.0, 72.0], "nota": "x do mundo = 56 + x; y do mundo = 72 + z (planta_cap5.py: a sala 2 em x 49 a 63, y 54 a 72)", "entrada": {"parede": "W", "z": -6.0, "de": "a s1; entra-se a -99, num patamar 2 m acima do chão"}, "saida": {"parede": "E", "z": -14.0, "para": "a s3 (a -101)"}},
+  "larg": 0.9,
+  "R": 0.22,
+  "patamar": {"rect": [-7.0, -7.4, -5.4, -4.6], "y": 2.0, "degraus": {"zLow": -10.2, "n": 7}},
+  "fonte": "L",
+  "alavanca": [0.85, -9.0],
+  "acesas": [],
+  "ordem": ["PEGAR", "PEDRA", "E", "ABRIR", "PORTA"],
+  "pedra": [5.35, -15.0, 6.45, -13.0, 1.5],
+  "paradas": [
+    {"id": "L", "tipo": "estado", "p": [0, -9], "o_que_e": "o pé da alavanca (uma vez só: ela desce e trava)"},
+    {"id": "PEGAR", "tipo": "estado", "p": [-2, -14], "palavra": "pegar"},
+    {"id": "E", "tipo": "estado", "p": [0, -14], "palavra": "e"},
+    {"id": "DOIS", "tipo": "estado", "p": [4, -14], "palavra": "n2"},
+    {"id": "PEDRA", "tipo": "estado", "p": [0, -4], "palavra": "pedra"},
+    {"id": "ABRIR", "tipo": "estado", "p": [-2, -2], "palavra": "abrir"},
+    {"id": "PORTA", "tipo": "estado", "p": [0, -2], "palavra": "porta"},
+    {"id": "SINO", "tipo": "estado", "p": [2, -2], "palavra": "sino"},
+    {"id": "a1", "tipo": "marco", "p": [0, -12]},
+    {"id": "a2", "tipo": "marco", "p": [-2, -12]},
+    {"id": "LIVRO", "tipo": "estado", "p": [2, -12], "palavra": "livro"},
+    {"id": "a4", "tipo": "marco", "p": [2, -14]},
+    {"id": "a5", "tipo": "marco", "p": [-2, -16]},
+    {"id": "a6", "tipo": "marco", "p": [0, -16]},
+    {"id": "b1", "tipo": "marco", "p": [0, -6]},
+    {"id": "b2", "tipo": "marco", "p": [2, -6]},
+    {"id": "b3", "tipo": "marco", "p": [2, -4]},
+    {"id": "b4", "tipo": "marco", "p": [-2, -4]},
+    {"id": "b5", "tipo": "marco", "p": [-4, -4]},
+    {"id": "b6", "tipo": "marco", "p": [-4, -2]}
+  ],
+  "faixas": [["L", "a1"], ["a1", "a2"], ["a1", "LIVRO"], ["a1", "E"], ["a2", "PEGAR"], ["PEGAR", "E"], ["PEGAR", "a5"], ["a5", "a6"], ["a6", "E"], ["LIVRO", "a4"], ["E", "a4"], ["a4", "DOIS"], ["L", "b1"], ["b1", "b2"], ["b2", "b3"], ["b3", "PEDRA"], ["b3", "SINO"], ["PEDRA", "b4"], ["PEDRA", "PORTA"], ["SINO", "PORTA"], ["PORTA", "ABRIR"], ["ABRIR", "b4"], ["ABRIR", "b6"], ["b4", "b5"], ["b5", "b6"]],
+  "solidos": [[0.65, 0, -9.2, 1.05, 1.2, -8.8]],
+  "solucao": [["L", "a1", "a2", "PEGAR", "a5", "a6", "E"], ["L", "b1", "b2", "b3", "PEDRA", "b4", "b5", "b6", "ABRIR", "PORTA"]],
+  "custo": {"empurrao": 3.5, "montar": 14, "julgar": 12, "pensar": 12}
+}
+```
+
+## 3. s3 · «Frio nos Pés» · duas coisas ao mesmo tempo · faixa 3 · gema 1 · `tools/verify_c5_frionospes.mjs`
+
+> 23/12. O bloco SALA é o da sala (`src/scene/rooms/c5frionospes.ts`): o verificador lê de lá, e aqui não há cópia. Graybox jogável: `?cap5=1&ir=frionospes`.
+
+### 3.1 O que se vê
+Entra-se pelo oeste, 3 m acima do chão. No fundo, em cima da porta do sul, uma **balança grande**, um prato de cada lado: **CRIME** (leste) e **PENA** (oeste).
+Sobre os pratos pendem seis **cachos** de pedras iguais, em rosário, que se contam: CRIME 5, 2, 1; PENA 3, 2, 1. No chão, a faixa polida com os anéis e seis **pinos**, cada um
+com o nome do cacho dele deitado na pedra (CRIME CINCO, PENA TRÊS...). No meio, uma **corrente** com argola. Não há frase nenhuma.
+
+### 3.2 As regras da sala (todas se veem acontecer)
+- A luz chega no pino, o pino afunda, o cacho cai. **Pino que caiu não passa luz** (o que já aconteceu não acontece de novo).
+- Diferença de 1: o prato pende. **De 2: ele encosta no chão, e a Casa recusa.** Esse é o julgamento, junto com o «Tentar abrir» da porta (as seis embaixo e a balança nivelada).
+- O dado de Peso, ou o eco dele, pesa **2** no prato (capítulo 2). Outra face não pesa.
+- A corrente se puxa quantas vezes for preciso; fica embaixo enquanto durar o rastro que ela acendeu, e sobe quando o dado (ou o eco) sai de lá.
+
+### 3.3 A ideia, e a hipótese que cai
+- **Cai:** «o peso ajuda sempre». A PENA tem 2 a menos, e o dado pesa 2: a primeira coisa que se faz é pô-lo lá, e o prato encosta. Ele só cabe **num** momento.
+- **Cai também:** «uma coisa de cada vez». A janela inteira vai de -1 a +1, e CRIME CINCO é um salto de 5. Nenhum contrapeso muda o tamanho de um salto: a única saída é que outras pedras caiam
+  **no mesmo instante**. A luz leva o mesmo tempo em caminhos do mesmo comprimento: é para isso que serve agora o metro contado das duas primeiras salas.
+- **O chão manda na conta:** a PENA TRÊS só se alcança por cima do pino da PENA DOIS. Quem derruba o DOIS numa corrida perde o TRÊS para sempre.
+- **Por que troquei a ideia da planta** («o peso segura a cadeia», uma placa que trava a luz): pôr o peso para parar a luz era um interruptor, e se descobria tentando. Aqui o peso continua sendo
+  o que atrapalha, mas por uma conta que se faz de cabeça, e «dois lugares ao mesmo tempo» virou a única resposta possível. A placa que o peso faz acontecer ficou para o segredo.
+- **Por que não repete a s1 e a s2:** lá a ordem estava escrita (ou era uma frase) e o trabalho era o caminho. Aqui ninguém dá ordem: ela sai da balança, e o que se procura são **empates**.
+
+### 3.4 A solução
+1. **CRIME UM sozinho.** ENTÃO no pé da corrente; leste, sul, sul, oeste, ao pino. Puxe. A balança pende 1 para o CRIME.
+2. **Agora o peso cabe.** Recolha o dado e ponha-o, com o PESO, no prato da **PENA**: a balança passa a pender 1 para lá. Recolha-o com **DE NOVO** na mão: o eco fica pesando.
+3. **Um traço só, para as cinco que faltam.** Do pé da corrente: oeste, norte ao **CRIME CINCO**; volte (sul, leste) ao pé da corrente; leste, sul; leste à **PENA DOIS**; sul à **PENA TRÊS**;
+   volte (norte, oeste); sul; leste à **PENA UM**; sul; oeste ao **CRIME DOIS**. São 14 empurrões, e cabe no rastro.
+4. **Puxe.** Aos 8 m caem juntas CRIME CINCO, PENA DOIS e PENA UM (de -1 a +1); aos 12 m, CRIME DOIS e PENA TRÊS (de +1 a 0).
+5. **Tente abrir** a porta.
+
+Serve também fazer o traço comprido antes, deixá-lo com o eco e pôr o dado de Peso no prato. A ordem das quedas é a mesma, e é a única.
+
+### 3.5 Os erros prováveis, e o que cada um mostra
+
+| o que ele faz | o que vê | o que aprende |
+|---|---|---|
+| o peso na PENA, logo de cara | o prato encosta | 2 é demais: a janela é estreita |
+| CRIME CINCO sozinho | cinco pedras e o prato no chão | uma pedra grande não cai sozinha |
+| CINCO contra DOIS e TRÊS (a soma dá certo) | o DOIS cai com o CINCO, o TRÊS 1,6 s depois, tarde | a luz passa pelo DOIS antes de chegar ao TRÊS |
+| derruba a PENA DOIS cedo | depois a luz morre nela | o pino caído fecha o caminho |
+
+### 3.6 A sorte (medida)
+- **593** histórias de quedas diferentes que o chão permite; com o momento e o prato do peso, **6.169**; uma serve: p1 = 1 em 6.169 (a régua pede 1 em 1000);
+- empurrando ao acaso, com o número certo de empurrões, a corrida das cinco sai 4 vezes em 100.000, e só com o peso já no lugar;
+- quem testa sem fazer a conta, guardando o que não encostou: 191 maus fins, ~96 tentativas, **~2,8 h**, contra ~15 min de pensar (11 vezes);
+- **onde ela é macia:** a recusa vem na hora, então cada passo certo se confirma. Só a conta, esquecendo o chão, deixa 72 ordens; o chão deixa uma.
+- **A régua:** I 3 · O 2 · M 2 · Inf 2 · F 3 = **12**, faixa 3.
+- O verificador prova mais do que o jogador pode fazer: qualquer conjunto de trechos, quantos rastros forem, e o peso posto ou tirado entre duas quedas quaisquer.
+
+### 3.7 O segredo: a gema 1 (`contrapeso`)
+- **O que o lugar diz:** são seis pinos e **sete** cachos. O sétimo, de duas pedras, está no escuro do teto, em cima da PENA. Pesa o que o dado pesou: aquele lugar era dele.
+- **Onde:** atrás do patamar da entrada, no canto que ninguém cruza, há um pedaço de faixa polida que não se liga ao resto: uma **placa** e, num vão de 60 cm no pé do patamar, um **pino**. Só se vê
+  de lá (de 90 dos 3.441 lugares do chão medidos). Não há corrente ali.
+- **O que falta pensar:** o que faz uma coisa acontecer sem corrente? A placa, quando afunda. ENTÃO na placa, empurrado para dentro do vão; recolhido com **DE NOVO** (o eco segura o rastro); o dado
+  de **Peso** na placa. Ela afunda, a luz corre, o sétimo cacho cai.
+- **Quando:** com as sete embaixo e a balança nivelada **sem dado nem eco** nos pratos, abre o **nicho** da parede do oeste, ao lado do prato da PENA. Dá para fazer depois de abrir a porta (tirando
+  o dado do prato) ou no lugar do passo 2, em vez do peso. Solto primeiro, ele encosta o prato: é recusa.
+- **Por acaso não sai:** nenhum rastro da sala chega lá, e a placa sozinha não faz nada. A sala se resolve sem ele.
+
+### 3.8 As palavras
+CRIME, PENA e os números de UM a CINCO: ensinadas nos capítulos 1 e 2. Servem de rótulo; o puzzle se resolve contando pedras. Nenhuma frase, nada para o `narrador` além da legenda que já existe.
+
+### 3.9 O lugar (mundo: x = 75 + x, y = 72 + z)
+A caixa da planta: 16 × 18 m, 9 de alto, chão a -104. Patamar a +3 no oeste, com 11 degraus para o sul. A porta no sul, x -1, embaixo do eixo da balança. Pratos em x -5,2 (PENA) e 3,2 (CRIME).
+
+### 3.10 O que a arte não pode mudar
+1. As posições das paradas, das faixas e dos rótulos; um sulco por metro; faixa e pedra áspera distinguíveis de relance.
+2. **As pedras se contam** da entrada (15 m) e do pé da corrente: iguais, separadas, claras; os cachos de um prato não se sobrepõem. O **vão embaixo de cada prato** se vê: é ele que diz quanto falta.
+3. O travessão, os pratos e a porta leem como **uma coisa só**. As duas palavras andam com os pratos. Meio prato, o da frente, livre para o dado.
+4. O sétimo cacho **se acha olhando para cima**, sem luz própria e sem nada que aponte para ele. O canto atrás do patamar não chama; o vão continua com 60 cm e aberto para o norte.
+5. Uma queda vista da corrente: o olho tem de poder perceber que três caíram **juntas**. Os cachos levam o mesmo tempo (0,45 s) para cair.
+6. Nenhuma marca de qual é a janela, nenhuma cor de «certo».
+
+### 3.11 O orçamento (planta §7)
+A **gema 1**, feita. Os **ecos que escorregam em ordem**: feitos (`calhaDosEcos`, na parede do leste). A pergunta ENTÃO, no corredor 3→4, é do motor.
+Os sons são os que já existiam: pino, queda, argola e prato encostando pedem os seus (`sonoplasta`).
+
+## 5. s5 · «Ferro-Velho» (chave «Ferrugem») · a máquina que obedece a frases · faixa 3 · folha p41 · `tools/verify_c5_ferrovelho.mjs`
+
+> 23/12. A sala: `src/scene/rooms/c5ferrovelho.ts` (o bloco SALA que vale). A regra da máquina: `src/scene/torreRegra.js`, a mesma no jogo e no verificador.
+
+### 5.1 O que se vê
+Do patamar da entrada, 2 m acima do chão, a máquina inteira: uma torre com **sete calhas** penduradas uma embaixo da outra. No alto, três bolas de ferro (**pequena, média, grande**); embaixo, três
+**taças vazadas**, cada uma do tamanho de uma bola, presas às trancas da porta. Na frente, a bancada: teclas de **ZERO a CINCO**, **ACIMA**, **ABAIXO** e uma manivela, com três vãos para a frase. À
+direita da torre, um **contrapeso** com quatro dentes embaixo dele. Ao lado da bancada, uma alavanca.
+
+### 5.2 As regras da máquina (todas se veem acontecer)
+- **A frase:** número, palavra, número. «TRÊS ACIMA ZERO» tira a calha TRÊS do lugar e a põe **logo acima** da ZERO; as outras se ajeitam. A frase fica acesa enquanto acontece.
+- **Quem anda é a primeira palavra.** «UM ACIMA DOIS» e «DOIS ABAIXO UM» dizem a mesma coisa e mexem calhas diferentes.
+- **Quatro dentes:** cada frase cumprida baixa um. Com o contrapeso no chão, a manivela não gira. Uma frase que não mudaria nada não gasta.
+- **A calha sem nome** (a ferrugem comeu a placa) não tem tecla. Só muda de lugar porque as outras andam em volta.
+- **As calhas:** a **chapa** leva qualquer bola até a ponta baixa; a **grade estreita** deixa cair a pequena; a **larga**, a pequena e a média. A bola só entra numa calha se cair em cima dela; na coluna
+  da ponta baixa, já é queda.
+
+### 5.3 A ideia, e as hipóteses que caem
+- **Cai «está arrumada, então está certa»:** a torre começa de ZERO a CINCO.
+- **Cai «é uma máquina, um caminho»:** são três máquinas no mesmo ferro, uma para cada tamanho de bola, e uma ordem só tem de servir às três.
+- **Cai «o caminho mais curto»:** nenhuma bola vai por ele (1, 1 e 2 calhas; os certos têm 3, 4 e 4).
+- **Cai «no que não tem nome não se mexe»:** a sem nome se põe no lugar arrumando as vizinhas.
+- **O que se pensa:** para cada bola, que calhas a levam da coluna dela à taça, e o que não pode estar no meio. Cada bola dá um pedaço da ordem; as três juntas dão a torre. Depois, **como dizer** essa
+  torre em quatro frases.
+
+### 5.4 A solução
+As colunas contam da esquerda, de 0 a 6. De cima para baixo: **QUATRO, TRÊS, ZERO, (sem nome), CINCO, UM, DOIS**. Quatro frases que chegam lá:
+1. **TRÊS ACIMA ZERO** 2. **QUATRO ACIMA TRÊS** 3. **DOIS ABAIXO CINCO** 4. **UM ABAIXO CINCO** 5. a alavanca.
+
+| bola | cai na coluna | caminho | taça |
+|---|---|---|---|
+| pequena | 2 | QUATRO → 3; passa pelas grades; CINCO → 2; DOIS → 5 | 5 |
+| média | 4 | TRÊS → 6; ZERO → 5; CINCO → 2; UM → 0 | 0 |
+| grande | 1 | QUATRO → 3; TRÊS → 6; ZERO → 5; a sem nome → 6 | 6 |
+
+A torre final é uma só; há 54 maneiras de dizê-la em quatro frases.
+
+### 5.5 Como se aprendem ACIMA e ABAIXO
+Pelo efeito, sem risco: uma frase custa só um dente, e a alavanca (o julgamento) é outro gesto. As duas têm a mesma moldura, com o ponto no alto ou embaixo. Das 60 frases, 52 mexem a torre do começo, e em
+44 a palavra trocada daria outra torre. **As duas são obrigatórias:** só com ACIMA são 5 frases, só com ABAIXO também 5, e há 4 dentes. Quem as troca vê a calha ir para o outro lado. Resolvida a sala, a
+máquina continua obedecendo sem gastar dentes: quem voltar da s12 sem lembrar das palavras as vê acontecer de novo.
+
+### 5.6 Os erros prováveis, e o que cada um mostra
+
+| o que ele faz | o que vê | o que aprende |
+|---|---|---|
+| puxa a alavanca sem mexer | uma bola acerta, duas caem na sucata | a ordem arrumada não serve; o que cada calha faz com cada bola |
+| trata toda calha igual | no papel, nenhuma ordem serve | as grades não são enfeite |
+| resolve uma bola de cada vez, na máquina | consertar uma estraga a outra | as três têm de ser pensadas juntas |
+| gasta frases indo aos poucos | o contrapeso no chão antes da hora | primeiro a torre, depois as frases |
+
+### 5.7 A sorte (medida)
+- **5.040** ordens, uma serve; quatro frases ao acaso acertam 1 vez em **135 mil**;
+- com até 4 frases alcançam-se 4.116 ordens; cada tentativa custa ~47 s; testar uma por uma: **~27 h**, contra ~20 min de pensar;
+- quem se guia pelo número de bolas certas, sem repetir torre: mediana de **1.265** tentativas (~16 h). É macia na ponta: os 5% com mais sorte levam 112 (~1,5 h);
+- quase tudo parece perto: 1.730 ordens acertam duas bolas ou mais;
+- **quem resolve no papel só a média e a grande** fica com 51 ordens (~20 min de testes). Já é a maior parte da dedução;
+- **sem palpite:** a ordem inteira sai no papel. A grade da TRÊS não muda a resposta, mas é a pista que evita o palpite (sem ela a dedução para em 3 das 21 relações).
+- **A régua:** I 2 · O 2 · M 2 · Inf 1 · F 3 = **10**, faixa 3. Os tempos de pensar e de cada tentativa são estimados.
+
+### 5.8 O segredo: a folha p41
+O contrapeso, ao descer, puxa pela corrente a **portinhola** de um vão baixo na parede do sul, a oeste da máquina. Com os quatro dentes gastos (certos ou errados), ela está aberta e a folha se pega. A recusa a fecha;
+depois de resolvida, fica aberta. Nada aponta para ela. A folha só aparece quando o texto existir em `src/story/herpages.ts`.
+
+### 5.9 As palavras, e FORTE
+ZERO a CINCO já foram ensinadas. ACIMA e ABAIXO são daqui. **FORTE fica fora do painel:** é o título dos autos, em cima da entrada, e a máquina não tem o que ele diga. Lugar sugerido para ensiná-la: a s9
+(«Bem Encerado»), com um par rotulado FORTE / FRACO (uma corrente que aguenta, uma que partiu).
+
+### 5.10 O que a arte não pode mudar
+1. As colunas, a ordem e a inclinação das calhas; para que lado cada uma desce; a cabeceira fechada na ponta alta.
+2. **Chapa, grade estreita e grade larga** distinguíveis de relance, no celular, no painel; os vãos (0,20 e 0,35 m) contra as bolas (0,15, 0,28 e 0,40 m).
+3. As placas lidas do painel. **ZERO é um anel:** com o buraco fechado, lê-se UM. A placa da sem nome claramente comida, não apagada.
+4. Os prumos das colunas, as bocas e as taças (uma de cada tamanho) à vista; nada na frente da torre.
+5. As teclas a 0,85 m, os três vãos da frase, o contrapeso e os dentes no mesmo quadro do painel.
+6. Nada que mostre qual ordem é a certa, nem que aponte para a portinhola.
+
+### 5.11 O lugar e o orçamento (mundo: x = 28 + x, y = 94 + z)
+A caixa da planta: 16 × 18 m, 8 de alto, chão a -106. Entra-se pelo leste, num patamar a +2, vindo da beira; sai-se pelo leste, no chão. **Feitos:** os achados ACIMA e ABAIXO e o esconderijo da p41. **Falta:** o texto
+da p41 (`narrador`), a arte (`cenografo`) e os sons próprios (`sonoplasta`): tecla de ferro, manivela, calha que anda, bola na chapa, bola na grade, bola na taça, bola na sucata, dente do contrapeso,
+tranca, portinhola.
+
+## 7. s7 · «Boca Seca» · as pedras são as frases (só giz) · faixa 3 · o achado de IR · `tools/verify_c5_bocaseca.mjs`
+
+> 23/12. A sala: `src/scene/rooms/c5bocaseca.ts` (o bloco SALA que vale), em forma simples. A regra: `src/scene/bocaRegra.js`, a mesma no jogo e no verificador.
+
+### 7.1 O que se vê
+Do patamar da entrada, 2 m acima do chão, a parede do leste inteira: a **porta** à esquerda e, à direita dela, **seis pedras** penduradas em fila. Cada uma tem um nome no alto (a ordem não é a da conta:
+**TRÊS, UM, CINCO, ZERO, DOIS, QUATRO**) e duas linhas: **«PEGAR PEDRA _ / ENTÃO IR _»**. Umas partes estão talhadas, as outras são casas de giz. Na frente delas corre um trilho com uma **lamparina**,
+parada diante da ZERO. A verga da porta: **«PORTA IGUAL CINCO PEDRA CONFIRMADO»**.
+
+| pedra | PEGAR PEDRA | ENTÃO IR |
+|---|---|---|
+| TRÊS (ao lado da porta) | CINCO | casa |
+| UM | casa | DOIS |
+| CINCO | casa | DEPOIS |
+| ZERO (a lamparina) | casa | casa |
+| DOIS | casa | casa |
+| QUATRO (no fundo) | ZERO | casa |
+
+### 7.2 As regras da sala (todas se veem acontecer)
+- **Bater na porta** (a argola) solta a lamparina. A pedra diante dela é lida palavra por palavra, e só então a Casa cumpre.
+- **PEGAR:** a pedra com aquele nome sobe e sai da fila. **A frase dela sobe junto: deixa de existir.** Pode ser a própria pedra que acabou de ser lida.
+- **IR:** a lamparina vai até a pedra com aquele nome; **ANTES** e **DEPOIS** são a vizinha **que ficou** daquele lado; **PORTA** é a porta (também se chega a ela por ANTES, da primeira pedra).
+- Se a pedra ou o lugar não existe, a luz morre ali. Uma pedra lida duas vezes morre sempre: a que ela manda pegar já subiu. Por isso não há volta sem fim (essa é da s9).
+- **A porta** pesa cinco pedras: com a luz diante dela e cinco no alto, abre.
+- **O aro de uma casa** acende fraco quando a Casa lê ali **uma palavra qualquer**. Diz que o risco se lê, nunca se serve.
+- **O julgamento:** a luz que morre, ou que chega à porta sem o peso certo. A Casa recusa, as pedras voltam e o giz some.
+
+### 7.3 A ideia, e as hipóteses que caem
+- **Cai «cada frase vale sozinha»:** cumprir uma frase apaga outra e muda o que DEPOIS quer dizer nas que sobram.
+- **Cai «as pedras são coisas, as frases são texto»:** as pedras a pegar são as próprias frases.
+- **Cai «uma frase não mexe em si mesma»:** a que já foi lida pode subir.
+- **Cai «tudo o que está escrito será lido»:** uma das seis nunca é.
+- **O que se pensa:** cinco pedras no alto são cinco frases lidas, cada uma antes de subir. Quem pode ir embora, e quando? É um caminho com prazo em cada parada.
+
+### 7.4 A solução
+
+| ordem | pedra | PEGAR PEDRA | ENTÃO IR | o que se vê |
+|---|---|---|---|---|
+| 1 | ZERO | **UM** | **QUATRO** | sobe a que nunca será lida |
+| 2 | QUATRO | ZERO | **CINCO** | |
+| 3 | CINCO | **QUATRO** | DEPOIS | a ZERO já não está: DEPOIS é a DOIS |
+| 4 | DOIS | **DOIS** | **TRÊS** | ela pega a si mesma |
+| 5 | TRÊS | CINCO | **PORTA** | sobe a quinta |
+
+Em negrito, o que se escreve: **sete casas**. A da pedra UM pode ficar em branco. Na última, ANTES também serve.
+
+### 7.5 Como se aprende IR
+No patamar, à direita da escada, uma placa diz **«IR _»**. Ao lado dela, à mão de quem lê, uma lamparina pequena num trilho que **se afasta** para o fundo da sala, com três placas penduradas: **UM, DOIS,
+TRÊS**, a 5, 8 e 12 m. Quem escreve um número vê a luz ir embora até ele e se apagar lá; a chama nova acende no lugar dela (**nunca se vê a luz voltar**: VIR e VOLTAR continuam erradas na pergunta). Não se
+erra ali, e pode-se repetir. **Ninguém sai da sala sem IR:** a solução pede completar quatro frases com ele.
+
+### 7.6 Os erros prováveis, e o que cada um mostra
+
+| o que ele faz | o que vê | o que aprende |
+|---|---|---|
+| bate na porta sem escrever | a luz lê duas palavras e morre na casa vazia | quem começa é a ZERO |
+| manda a luz direto para a porta | uma pedra no alto, a luz diante da porta, a recusa | a verga conta as pedras que sobem |
+| manda pegar uma pedra e depois ir a ela | a luz morre: o lugar está vazio | a frase vai embora com a pedra |
+| lê DEPOIS como «a do lado» na CINCO | a luz passa pelo vazio e para na DOIS | DEPOIS é a que ficou |
+| nunca deixa uma pedra pegar a si mesma | falta sempre uma pedra (no papel, nenhuma resposta) | a frase já lida também é uma pedra |
+| tenta usar as seis | nenhuma resposta | alguma não será lida |
+
+### 7.7 A sorte (medida)
+- **503** histórias diferentes se podem escrever; **uma** abre a porta. 268 chegam a ela com o peso errado, 90 delas com quatro pedras.
+- Quem conhece a regra inteira e escreve ao acaso só o que não apaga a luz: 1 em **3.870**. Quem só escreve ao acaso: 1 em ~700 mil.
+- Testar as 503 uma por uma: **~3,6 h** em média, contra ~20 min de pensar.
+- **Quem pensa pela metade** (conta as cinco, mas lê cada frase com a fila inteira de pé) acha 336 respostas que «fecham», e só uma abre: ~2,4 h de tentativas.
+- Cada parte talhada é necessária: sem uma delas, 31 a 60 respostas. As leituras erradas (a que não se pega, o DEPOIS vazio, o DEPOIS da conta, ler todas) não têm nenhuma.
+- **A régua:** I 3 · O 2 · M 1 · Inf 2 · F 3 = **11**, faixa 3. Os tempos de pensar e de cada tentativa são estimados.
+
+### 7.8 As palavras
+PEGAR, PEDRA, PORTA, IGUAL, ZERO a CINCO, ANTES, DEPOIS e CONFIRMADO já foram ensinadas; ENTÃO é a face 5. IR é daqui. OUVIR (o título dos autos) não aparece, e nenhuma pista é um som.
+
+### 7.9 O que a arte não pode mudar
+1. A ordem das pedras, os nomes e o que está talhado; a porta como a primeira da fila, na mesma parede.
+2. **ZERO é um anel:** com o buraco fechado, lê-se UM. O desta sala é maior que o do léxico (`anelLargo`), e a lamparina fica alta para não o tapar.
+3. As seis pedras, a lamparina e a verga no mesmo olhar, do meio da sala; a pedra que sobe **continua à vista**, com o giz dela.
+4. Os lugares vazios se veem vazios (a parede atrás é lisa e escura).
+5. As casas a 1,22 e 1,94 m, com 1,5 m livre na frente.
+6. No achado, a luz só se afasta, e as três placas se leem do patamar.
+7. Nada que mostre qual pedra não será lida.
+
+### 7.10 O lugar e o orçamento (mundo: x = 26 + x, y = 138 + z)
+A caixa da planta: 16 × 18 m, 8 de alto, chão a -110. Entra-se pelo norte, num patamar a +2, vindo da s6; sai-se pelo leste, no chão, para a s8. **Feitos:** o achado de IR, a pergunta q23 e o título dos autos
+(OUVIR). Nada mais do orçamento mora aqui. **Falta:** a arte (`cenografo`) e os sons próprios (`sonoplasta`): lamparina que solta, roda no trilho, palavra que acende, pedra que sobe na corrente, luz que morre.
+
+## 12. A pista da s12, vista da beira (s4) · para o `cenografo` · `tools/verify_c5_pista12.mjs`
+
+> 23/12. Só a pista (as calhas e os braseiros do abismo). A sala 12 em si se projeta depois. O desenho desenrolado das duas paredes: `docs/cap5/pista12.png`.
+> Os números que valem são os do bloco CALHAS, no fim: o verificador os lê. `node tools/verify_c5_pista12.mjs --tabela` já os dá em `V(x, y, z)` do `abismo.ts`.
+
+### 12.1 A ideia
+**A parede que não se vê do parapeito é a do próprio parapeito.** O dado sai da s12 por uma fresta e corre para o oeste, colado na parede do sul, dobra o canto e
+desce a parede do oeste até o tobogã. Do parapeito se veem o oeste e os quatro braseiros. O sul, onde as calhas mais se embaralham, só se vê **de frente**: da beira, oito salas antes.
+- **O que ele faz na s12** (o esboço que a pista serve): escreve a descida antes de soltar o dado, uma palavra por bifurcação, **ACIMA** ou **ABAIXO** (ensinadas no painel da s5).
+  São 11. As quatro últimas ele lê dali; as sete primeiras ele viu e não sabia que eram uma pergunta.
+- **Por que ACIMA e ABAIXO, e não esquerda e direita:** a parede vista de frente e vista de dentro são espelhadas; o alto e o baixo não mudam.
+
+### 12.2 O que existe nas paredes
+- **Uma fresta** na parede do sul, à direita da janela para quem olha da beira (o ponto L), 6 m acima do chão do parapeito: por dentro, um **púlpito** a que se sobe pela galeria (os pés a -111,4; a calha a 35 cm deles). É de
+  lá que o dado sai. A fresta tem 50 cm e faz um cotovelo: por ela não se olha.
+- **Parede do sul e canto:** sete bifurcações (F1 a F7) e três pontas **partidas** (Q1, Q2, Q3), onde a calha acaba no ar.
+- **Parede do oeste:** quatro bifurcações (G1 a G4) e os **quatro braseiros**, nesta ordem de descida: **A** (z -3,6), **B** (z -6,9), **C** (z -18), **D** (z -10,9, na volta). Todos
+  apagados, em nichos pequenos (1,3 × 1,05 m), com a calha passando no pé.
+- **O fim:** a calha do dado cai no tobogã no **DESVIO** (41,5; 91; -124,6), e os dois acabam juntos no lago. Quem escorregar na s13 vê ali a calha por onde só o dado passou: subir por ela é
+  o caminho da gema 2.
+- **Os quatro braseiros mudam de lugar:** os NICHOS de hoje (dois no leste, dois no oeste) saem. O tobogã fica aceso pelo clarão; se o leste ou o norte ficarem escuros demais, é o clarão que sobe.
+
+### 12.3 O que engana
+- **No sul, quem erra não cai logo.** Toda saída errada entra numa de duas calhas compridas e lisas, a de cima ou a de baixo, que correm junto da certa até quase o canto e acabam no ar.
+  A queda se ouve sempre entre 4,0 e 4,4 s: nem o som nem o tempo dizem **onde** foi o erro.
+- **No oeste, nada está partido:** toda saída chega ao lago. A errada só passa longe de um braseiro.
+
+### 12.4 A resposta
+**ACIMA ABAIXO ACIMA ACIMA ABAIXO ACIMA ABAIXO** (o sul) **ABAIXO ACIMA ABAIXO ACIMA** (o oeste). O dado passa por A, B, C e D: 49 m, 20 s.
+
+### 12.5 O que se vê de onde (medido)
+
+| de onde | o que se vê | no PC | no celular |
+|---|---|---|---|
+| **a beira** (s4), de qualquer lugar da borda | a parede do sul inteira, a 28 m; o melhor lugar é do meio para o oeste (x -6,5) | calha 4 px, saídas 7,6 px, passo 9,8 px | 2,9 · 5,4 · 7,0 px |
+| **a varanda 5→6** | só F1, F2 e F3, a 20 m, da ponta norte; o resto fica embaixo do peitoril | | saídas 7,3 px, passo 9,1 px |
+| **o parapeito** (s12) | do sul, nada depois da primeira bifurcação (544 lugares, até pulando), nem o dado caindo; do oeste, tudo, e os quatro braseiros | calha 4,7 px, saídas 12 px | 3,3 · 8,6 px |
+
+«Saídas»: quanto as duas pontas de uma bifurcação se separam na tela; «passo»: de uma bifurcação à outra. **O celular, da beira, está no limite:** a calha não pode ser mais fina nem mais escura.
+
+### 12.6 Como se volta para olhar
+Pelas salas já abertas: até a varanda ~160 m, ~45 s; até a beira ~190 m, ~55 s. Nada pode se desfazer no caminho: **o que ele escreveu na s12 fica escrito** quando ele sai.
+
+### 12.7 A sorte
+Ao acaso, 1 em 2.048. Quem lê o oeste e adivinha o sul: 128 combinações, ~65 tentativas de ~53 s, ~57 min, contra ~10 min de pensar e voltar (5,7 vezes).
+
+### 12.8 O que a arte não pode mudar
+1. **As posições** do bloco CALHAS (30 cm para fora do plano da rocha) e a largura de 60 cm. No sul, nada delas sai mais de 50 cm da parede: mais que isso aparece do parapeito.
+2. **A calha se lê a 30 m, no escuro, com tudo apagado:** borda clara e contínua, mais clara que os sulcos da rosca; nenhum sulco da rocha imita uma calha nessas duas paredes. A névoa da s4 já come metade do contraste a 29 m.
+3. **As pontas partidas se leem partidas:** 50 cm de pedra lisa ou mais em volta de cada uma; nada embaixo que pareça a continuação.
+4. **Nenhuma marca** diz qual é a certa: nem desgaste, nem cor, nem brilho, nem eco escorregando por elas.
+5. **A boca do tobogã (s13) fica fechada**, com a pedra rente à face de dentro da galeria, até a s12 se resolver: de pé dentro dela se veria o sul. O peitoril da janela não se sobe, e ninguém chega a menos de 85 cm da face da rocha.
+6. **Os títulos ficam onde estão** (as calhas já desviam deles, das bocas e do tobogã). A galeria do parapeito precisa de teto mais alto na ponta oeste, para o púlpito (hoje 16,6 em `abismolab.ts`; precisa de 19,2 ali).
+7. Os braseiros continuam quatro (o shader do abismo tem quatro) e se veem apagados, os quatro, da beira.
+
+<!-- CALHAS:s12 -->
+```json
+{
+  "_":"pontos = [x, y, altura] da planta, na BORDA da calha; abismo.ts: daPlanta(x, y, altura)",
+  "larg":0.6,"saliente":0.3,"nicho":[1.3,1.05],
+  "comeco":"L","ordem":["A","B","C","D"],
+  "resposta":["acima","abaixo","acima","acima","abaixo","acima","abaixo","abaixo","acima","abaixo","acima"],
+  "janela":{"x":[1.05,9.35],"zMin":0.85,"parede":0.5},
+  "custo":{"escrever":1,"lancar":14,"recusa":8,"pensar":10},
+  "pontos": [
+    {"id":"L","p":[51.65,105.7,-111.05],"sul":true},
+    {"id":"F1","p":[50.8,105.7,-111.15],"sul":true,"fork":true},
+    {"id":"F2","p":[49.4,105.7,-111.25],"sul":true,"fork":true},
+    {"id":"F3","p":[48,105.7,-112.4],"sul":true,"fork":true},
+    {"id":"F4","p":[46.6,105.7,-112.5],"sul":true,"fork":true},
+    {"id":"F5","p":[45.2,105.7,-112.6],"sul":true,"fork":true},
+    {"id":"F6","p":[43.82,105.7,-113.75],"sul":true,"fork":true},
+    {"id":"F7","p":[42.56,105.41,-113.85],"sul":true,"fork":true},
+    {"id":"b1","p":[49.4,105.7,-112.7],"sul":true},
+    {"id":"b2","p":[48,105.7,-113.7],"sul":true},
+    {"id":"b3","p":[46.6,105.7,-113.85],"sul":true},
+    {"id":"b4","p":[45.2,105.7,-114.1],"sul":true},
+    {"id":"Q1","p":[42.95,105.55,-115.2],"sul":true,"quebrada":true},
+    {"id":"a1","p":[44.85,105.7,-111.58],"sul":true},
+    {"id":"a2","p":[43.31,105.64,-112.7],"sul":true},
+    {"id":"Q2","p":[41.76,104.95,-112.8],"sul":true,"quebrada":true},
+    {"id":"Q3","p":[41.69,104.89,-113.92],"sul":true,"quebrada":true},
+    {"id":"e1","p":[41.69,104.89,-115.1]},
+    {"id":"A","p":[40.36,102.67,-115.35],"braseiro":true},
+    {"id":"G1","p":[40.3,101.3,-115.48],"fork":true},
+    {"id":"B","p":[40.3,99.1,-117],"braseiro":true},
+    {"id":"G2","p":[40.3,97.6,-117.12],"fork":true},
+    {"id":"c1","p":[40.3,95.9,-115.8]},
+    {"id":"c2","p":[40.3,94.2,-117.3]},
+    {"id":"G3","p":[40.3,91.8,-117.45],"fork":true},
+    {"id":"C","p":[40.3,88,-119.02],"braseiro":true},
+    {"id":"c3","p":[40.3,86.2,-117.7]},
+    {"id":"c4","p":[40.3,84.8,-119.2]},
+    {"id":"c5","p":[40.3,86,-120.15]},
+    {"id":"c6","p":[40.3,91,-120.4]},
+    {"id":"G4","p":[40.3,93,-120.8],"fork":true},
+    {"id":"D","p":[40.3,95.1,-121.4],"braseiro":true},
+    {"id":"c7","p":[40.3,94.1,-122.5]},
+    {"id":"c8","p":[40.3,92.1,-123.3]},
+    {"id":"d1","p":[40.3,95.9,-118.5]},
+    {"id":"d2","p":[40.3,93.2,-119.65]},
+    {"id":"FIM","p":[41.5,91,-124.6],"solto":true}
+  ],
+  "calhas": [
+    ["L","F1"], ["F1","F2","acima"], ["F1","b1","abaixo"], ["F2","a1","acima"], ["F2","F3","abaixo"], ["F3","F4","acima"], 
+    ["F3","b3","abaixo"], ["F4","F5","acima"], ["F4","b4","abaixo"], ["F5","a2","acima"], ["F5","F6","abaixo"], ["F6","F7","acima"], 
+    ["F6","Q1","abaixo"], ["F7","Q3","acima"], ["F7","e1","abaixo"], ["e1","A"], ["b1","b2"], ["b2","b3"], 
+    ["b3","b4"], ["b4","Q1"], ["a1","a2"], ["a2","Q2"], ["A","G1"], ["G1","c1","acima"], 
+    ["G1","B","abaixo"], ["B","G2"], ["G2","c2","acima"], ["G2","d1","abaixo"], ["c1","c2"], ["c2","G3"], 
+    ["G3","c3","acima"], ["G3","C","abaixo"], ["c3","c4"], ["C","c4"], ["c4","c5"], ["c5","c6"], 
+    ["d1","d2"], ["d2","c6"], ["c6","G4"], ["G4","D","acima"], ["G4","c8","abaixo"], ["D","c7"], 
+    ["c7","c8"], ["c8","FIM"]
+  ]
+}
+```
