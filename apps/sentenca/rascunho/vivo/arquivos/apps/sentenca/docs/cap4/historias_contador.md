@@ -258,6 +258,14 @@ escorrendo); os braços que apontam pareciam tábuas; o menino sumia depois da c
 uma forma bem estranha». **Regra para todo filme a giz, daqui em diante:** a mão inteira mede no máximo 3/4 da altura da cabeça do dono, e o dono aparece no quadro; a música sempre
 acaba num fim musical que ressoa, nunca num corte.
 
+### A história 1 fechada (23/12)
+Depois dos dois consertos, o Pedro: «Agora a história ficou perfeita, o vídeo. Muito bom mesmo.» Não mexer mais nela.
+
+### A leitura às cegas da história 2, com os quadros de verdade (23/12)
+**Passa:** a cidade seca, a acusação («o plano mais claro»), a despedida, «a execução é coletiva», a vigília, o resgate, a água de volta; «alívio e, logo depois, frio na barriga». Com a frase
+2.4: «dá arrepio, porque foi só sorte e eles chamam de verdade». **Não passou, e mudou no desenho:** o vizinho some do plano 9 ao 13 (agora é o rosto dele na boca e são dele as mãos na corda);
+a corda não se via; a colher parecia um espelho; a filha parecia adulta nos planos 9 e 12. **Fica de propósito:** ninguém sabe quem quebrou a comporta, nem o que seria o resultado ruim.
+
 ## 7. Decisões e o que falta
 
 **Decidido aqui (detalhe):**

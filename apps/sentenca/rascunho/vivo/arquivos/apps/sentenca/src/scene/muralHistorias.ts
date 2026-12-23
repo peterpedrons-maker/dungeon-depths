@@ -1,5 +1,5 @@
 // O QUE FICA NO MURO DA PRAÇA depois de cada história do Contador (docs/cap4/historias_contador.md, «A parede, fechando»): na 1ª, a cidade com a Casa
-// atrás; na 2ª, ao lado, a boca do UM, preta, e a corda que desce. Riscados pelo mesmo pincel dos murais (muralgiz.ts), e ficam para sempre.
+// atrás; na 2ª, ao lado, a Casa de volta à cova, vista de cima, com a boca do UM. Riscados pelo mesmo pincel dos murais (muralgiz.ts), e ficam para sempre.
 import { circle, sun, type CItem } from './muralgiz';
 
 export const MURAL_W = 60;
@@ -7,8 +7,8 @@ export const MURAL_H = 36;
 type P = [number, number];
 
 // a Casa vista de quina, como no filme: o UM em cima, o DOIS à esquerda, o TRÊS à direita
-function casa(cx: number, gy: number, l: number, h: number): CItem[] {
-  const q = l * 0.34;
+function casa(cx: number, gy: number, l: number, h: number, alto = 0.34): CItem[] {
+  const q = l * alto; // (quanto se vê do topo)
   const A: P = [cx - l, gy - q];
   const B: P = [cx, gy];
   const C: P = [cx + l, gy - q];
@@ -20,7 +20,7 @@ function casa(cx: number, gy: number, l: number, h: number): CItem[] {
     { p: [up(A), A, B, C, up(C)] },
     { p: [up(A), up(B), up(C), D, up(A)] },
     { p: [up(B), B] },
-    { p: circle(cx, gy - h - q, l * 0.24, q * 0.3, 10), c: true },
+    { p: circle(cx, gy - h - q, l * 0.26, q * 0.34, 12), c: true, w: alto > 0.4 ? 3 : 2 },
     furo(face(A, B, 0.28, 0.27)),
     furo(face(A, B, 0.72, 0.73)),
     ...[0.24, 0.5, 0.76].map((k) => furo(face(B, C, k, k))),
@@ -43,23 +43,18 @@ export function muralCidade(): CItem[] {
     { p: [[36, 34], [33.6, 26]] },
   ];
 }
-// de cima: a boca do UM, e a corda da cidade entrando nela, nas mãos de quem espera em volta
+// de cima: a Casa assentada na cova, e a boca no alto dela
 export function muralBoca(): CItem[] {
-  const out: CItem[] = [];
   const cx = 30;
-  const cy = 20;
-  out.push({ p: circle(cx, cy, 15, 8.5, 22), c: true, w: 3 });
-  // as cabeças, em toda a volta (nenhuma igual), menos onde a corda passa
-  for (let i = 0; i < 11; i++) {
-    const a = (i / 11) * Math.PI * 2 + 0.2;
-    if (Math.abs(a - Math.PI * 1.5) < 0.2) continue;
-    const x = cx + Math.cos(a) * 18.6;
-    const y = cy + Math.sin(a) * 11.4;
-    const r = 1.6 + ((i * 7) % 4) * 0.2;
-    out.push({ dot: [x, y, r] });
-  }
-  // a corda
-  const corda: number[][] = [[cx + 1, 1.5], [cx - 0.4, 7], [cx + 0.6, 12], [cx - 0.5, 17], [cx + 0.7, 22], [cx, 25.4]];
-  out.push({ p: corda, c: true, w: 3 }, { p: circle(cx, 26.3, 1.1, 0.9, 7), c: true });
-  return out;
+  // a beira da cova, interrompida onde a Casa passa na frente
+  const beira = (rx: number, ry: number, a0: number, a1: number): number[][] => Array.from({ length: 15 }, (_, i) => {
+    const a = a0 + ((a1 - a0) * i) / 14;
+    return [cx + Math.cos(a) * rx, 23.5 + Math.sin(a) * ry];
+  });
+  return [
+    ...casa(cx, 31, 14, 11, 0.52),
+    { p: beira(25, 10.5, -0.42, Math.PI + 0.42), c: true, w: 3 },
+    { p: beira(21.5, 8.6, 0.05, 1.05), c: true },
+    { p: beira(21.5, 8.6, Math.PI - 1.05, Math.PI - 0.05), c: true },
+  ];
 }
