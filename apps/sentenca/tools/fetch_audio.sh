@@ -74,6 +74,8 @@
 #   python3 -I tools/build_audio.py <pasta> public/audio c5_desliza c5_dado c5_chega c5_apaga c5_alavanca c5_pedra
 # 23ª leva (a beira do abismo, docs/cap5/som.md): nada novo para baixar; sai da 1ª, 2ª, 5ª, 8ª e 9ª levas (rubberduck, bmaczero, qubodup,
 # themightyglider, ceoxblackj):  python3 -I tools/build_audio.py <pasta> public/audio c5_tampa c5_longe
+# 24ª leva («Frio nos Pés», docs/cap5/som.md): nada novo para baixar; sai da 1ª, 2ª, 5ª, 8ª e 9ª levas (rubberduck, bmaczero, bart, themightyglider,
+# blacklodgegames):  python3 -I tools/build_audio.py <pasta> public/audio c5_cacho c5_balanca
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 D=${1:-$(mktemp -d)}; mkdir -p "$D"; cd "$D"

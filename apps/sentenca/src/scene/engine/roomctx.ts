@@ -169,6 +169,13 @@ export function createRoomCtx(cx: RoomCtxCtx) {
           cx.life.mood('porta');
           cx.chatFn('door');
           cx.saveIn = Math.min(cx.saveIn, 1.4); // puzzle resolvido: salva quando a porta terminar de abrir
+        } else if (n === 'cap5' && key === 'tampa') {
+          // (a tampa do atalho tem som próprio, mas é uma passagem que se abre: o controle treme e o dado reage como numa porta; docs/cap5/som.md)
+          rumble('door');
+          cx.life.react('perk');
+          if (at) relance(pl.toWorld(at, new THREE.Vector3()));
+          cx.life.mood('porta');
+          cx.chatFn('door');
         } else if (n === 'error') {
           cx.life.react('shake');
           relance(aFrente());

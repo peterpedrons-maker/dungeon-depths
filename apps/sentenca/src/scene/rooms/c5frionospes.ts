@@ -285,6 +285,12 @@ export function buildC5FrioNosPes(ctx: Ctx): Room {
   let nivel = 0;
   let solved = false;
   let doorK = 0;
+  // (docs/cap5/som.md) os sons da sala, só com o jogador nela; e o que o travessão fazia no quadro de antes
+  const soa = (key: string, at: THREE.Vector3, vol = 1) => void (ctx.here() && ctx.sfx('cap5', key, at, vol));
+  const eixo = V(BAL.meio, EIXO, ZT);
+  let alvoAntes = 0;
+  let quieto = true;
+  let chao = false; // (um prato está no chão)
   const vivos = () => [ctx.entao.rastro, ctx.entao.rastroEco].filter((r): r is readonly string[] => !!r);
   const noPrato = (p: THREE.Vector3) => pratos.find((q) => Math.abs(p.x - q.x) < BAL.meiaX + 0.05 && Math.abs(p.z - BAL.z) < BAL.meiaZ + 0.05 && p.y > 0.3 && p.y < 2.6) ?? null;
   const pesoDe = (lado: string) => {
@@ -345,7 +351,8 @@ export function buildC5FrioNosPes(ctx: Ctx): Room {
         if (q.solto) return;
         q.solto = true;
         q.t = 0;
-        ctx.sfx('cap5', 'pedra', ponto); // (som provisório: o do pino é do sonoplasta)
+        soa('pino', ponto);
+        soa('foge', q.cubos[0].de);
       },
       corpo: () => [q.pino],
     };
@@ -421,7 +428,9 @@ export function buildC5FrioNosPes(ctx: Ctx): Room {
       q.solto = q.pousou = false;
       q.t = 0;
     }
-    k = vel = fora = nivel = 0;
+    k = vel = fora = nivel = alvoAntes = 0;
+    quieto = true;
+    chao = false;
     tocou = false;
     placa.reset();
     nicho.reset();
@@ -436,7 +445,7 @@ export function buildC5FrioNosPes(ctx: Ctx): Room {
         q.solto = q.pousou = true;
         q.t = QUEDA;
       }
-    k = alvoK(diferenca());
+    k = alvoAntes = alvoK(diferenca());
     poeBalanca();
     cachos.forEach(poeCacho);
   };
@@ -454,7 +463,7 @@ export function buildC5FrioNosPes(ctx: Ctx): Room {
     puxada = true;
     presa = vivos();
     solta = relogio + 0.7;
-    ctx.sfx('cap5', 'alavanca', V(SALA.corrente[0], 1.2, SALA.corrente[1]));
+    soa('corrente', V(SALA.corrente[0], 1.2, SALA.corrente[1]));
   };
 
   return {
@@ -476,6 +485,13 @@ export function buildC5FrioNosPes(ctx: Ctx): Room {
     fog: { color: '#080916', near: 18, far: 44 },
     ambient: { color: 0x666ea6, intensity: 1.9 },
     boxes: [...boxes, ...kit.boxes, ...placa.boxes],
+    // (docs/cap5/som.md) o ar do capítulo, mais seco e parado: nenhuma água na sala, a gota é rara, a pedra lisa devolve claro. Do abismo, atrás da rocha do
+    // sul, só um resto, perto da porta
+    ambience: {
+      size: 0.74,
+      quarto: { trickle: 0, trickleNear: 0, dripBase: 0.05, dripEvery: [8, 20], dripFar: 0.8, windTone: 0.55, verbLP: 7600, nearK: 1 },
+      fontes: [{ som: 'queda', x: -12, y: -12, z: 9, r: 34, v: 0.22, lp: 320 }],
+    },
     surfaceAt: (x, z) => (groundY(x, z) > 0.01 ? 'stone' : 'wet'),
     eco: true,
     entao: true,
@@ -536,6 +552,7 @@ export function buildC5FrioNosPes(ctx: Ctx): Room {
           puxada = false;
           presa = [];
           acesos.clear();
+          soa('correnteVolta', V(SALA.corrente[0], 1.2, SALA.corrente[1]));
         }
       }
       argK += ((puxada ? 1 : 0) - argK) * Math.min(1, dt * 8);
@@ -546,7 +563,7 @@ export function buildC5FrioNosPes(ctx: Ctx): Room {
         q.t += dt;
         if (q.t >= QUEDA) {
           q.pousou = true;
-          ctx.sfx('weightDown');
+          soa(`cacho${q.n}`, q.prato.g.position);
         }
       }
       // a balança
@@ -559,6 +576,20 @@ export function buildC5FrioNosPes(ctx: Ctx): Room {
         k = Math.sign(k);
         vel = 0;
       }
+      // (o som dela: range quando sai, assenta quando para, nivelada ou não; e o prato que chega ao chão, um nada antes da recusa)
+      if (Math.abs(alvo - alvoAntes) > 0.2) {
+        soa('pende', eixo, Math.min(1, 0.4 + 0.6 * Math.abs(alvo - k)));
+        quieto = false;
+      }
+      alvoAntes = alvo;
+      if (!chao && Math.abs(alvo) === 1 && k * alvo > 0.93) {
+        chao = quieto = true;
+        soa('encosta', pratos[k > 0 ? 1 : 0].g.position);
+      } else if (chao && Math.abs(k) < 0.8) chao = false;
+      if (!quieto && Math.abs(vel) < 0.06 && Math.abs(alvo - k) < 0.02) {
+        quieto = true;
+        soa('assenta', eixo);
+      }
       const lado = ctx.die.state === 'rest' ? noPrato(ctx.die.pos)?.lado : undefined;
       if (lado) ctx.die.pos.y -= (lado === 'crime' ? 1 : -1) * BAL.curso * (k - antes);
       poeBalanca();
@@ -567,7 +598,6 @@ export function buildC5FrioNosPes(ctx: Ctx): Room {
       fora = Math.abs(d) > BAL.janela ? fora + dt : 0;
       if (!solved && !tocou && fora > JUNTAS && (Math.abs(k) > 0.97 || fora > 1)) {
         tocou = true;
-        ctx.sfx('plateDown');
         ctx.recusa();
       }
       // o segredo: as sete embaixo e a balança nivelada sem o dado (nem o eco) em prato nenhum

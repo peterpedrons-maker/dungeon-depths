@@ -13879,3 +13879,13 @@ onde se olha. `&de=beira|parapeito|fundo` escolhe onde se começa; `&aceso=1` ac
 - **«Já está escrito.»** sai com um título no meio da tela por 1,5 s (ou depois de 8 s na borda). **O sino** (três badaladas) toca depois da fala, uma vez, do lado do vão do atalho: ele se vira e vê a escada. O filme da estrela, que ele anuncia, ainda não existe.
 - **O atalho:** a escada da beira sobe para um vão e dá no poço da s1, debaixo da tampa. A tampa só se levanta por baixo (marco `atalho5`) e fica aberta. O aviso «Empurrar a tampa» fica à frente de quem sobe, e ele para antes de encostar o rosto na madeira.
 - **O som** (`docs/cap5/som.md`, «A beira»): o ar sobe pela borda e some junto da parede; o fio d'água passa pela quina e só bate no lago 2,2 s depois (é a legenda da sala); o dado que cai soa de lá, não da mão. A tampa tem som de tampa, não de porta.
+
+## 285. Cap. 5, s3 «Frio nos Pés»: a balança que não aceita dois (23/12)
+
+- **O puzzle** (`docs/cap5/puzzles.md` §3, `tools/verify_c5_frionospes.mjs`): uma balança grande por cima da porta; seis cachos de pedras caem quando a luz do
+  ENTÃO chega ao pino de cada um. Diferença de 1 pende; de 2, o prato encosta e a Casa recusa. O que cai: «o peso do dado sempre ajuda» (se entrar
+  primeiro, derruba) e «uma coisa de cada vez» (as cinco pedras só cabem se caírem junto com outras).
+- **A gema 1 do capítulo** (`contrapeso`): um sétimo cacho no escuro do teto pesa o que o dado pesava.
+- **A arte** (`src/scene/rooms/c5balanca.ts`, `docs/cap5/arte.md`) e **os sons** (`docs/cap5/som.md`): o assentar do travessão é o mesmo nivelado ou pendido,
+  para o som não dizer mais do que se vê. A pergunta ENTÃO (q22) vem no corredor para a s4.
+- **Fraco, sabido:** os números dos pinos só se leem de 4 a 5 m; a parede do oeste é vazia; o prato que encosta e a recusa quase se fundem no ouvido.

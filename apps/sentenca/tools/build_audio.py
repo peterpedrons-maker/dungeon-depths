@@ -1469,6 +1469,50 @@ if want('c5_longe'):
         C.append((nrm(pingo(t, r)), 2.3 + q, g))
     wr(at(A + [(nrm(gole), 1.4, -7)] + C, 3.9), 'c5_longe')
 
+# ── 24ª leva: «FRIO NOS PÉS» (capítulo 5, sala 3; docs/cap5/som.md): nada novo para baixar (rubberduck, blacklodgegames, bart, bmaczero, themightyglider) ──
+# O CACHO NO PRATO DE FERRO (c5_cacho.mp3, três partes): pedra bruta em chapa grossa. 0: UMA pedra, um toque só; 0,65: DUAS ou TRÊS, dois toques colados e a
+# chapa mais funda; 1,5: CINCO, cinco toques em 0,17 s, o peso do pedregulho, e os ferros do quadro que estremecem. As pedras em cima abafam a chapa: não canta
+if want('c5_cacho'):
+    chapa = lambda f, r, lp, L, fo: fade(atk(rd(f, af=rate(r, f'highpass=f=90,lowpass=f={lp}'))), 0, fo)[:int(L * SR)]
+    pedra = lambda r, L=0.12: fade(atk(rd(f'{BF}/bfh1_hit_08.ogg', af=rate(r, 'highpass=f=130,lowpass=f=5200'))), 0, 0.05)[:int(L * SR)]
+    lasca = lambda r: fade(atk(rd(f'{BF}/bfh1_rock_hit_01.ogg', af=rate(r, 'highpass=f=500,lowpass=f=6000'))), 0, 0.04)
+    peso = lambda r, lp, L: fade(atk(rd(p('boulder_drop.ogg'), af=rate(r, f'highpass=f=60,lowpass=f={lp}'))), 0, 0.12)[:int(L * SR)]
+    treme = lambda r, L: fade(trim(rd(MB('rattle1'), af=rate(r, 'highpass=f=250,lowpass=f=4200')), -26), 0.01, 0.25)[:int(L * SR)]
+    M7, M8, M9 = (C1 + f'/metal_0{i}.ogg' for i in (7, 8, 9))
+    MH = C2 + '/sfx100v2_metal_hit_01.ogg'
+    A = [(nrm(chapa(M9, 1.2, 3600, 0.55, 0.3)), 0, 0), (nrm(pedra(1.15)), 0, -5), (nrm(lasca(0.9)), 0, -10), (nrm(peso(1.5, 900, 0.2)), 0, -11)]
+    Bb = [(nrm(chapa(M7, 1.06, 3400, 0.7, 0.4)), 0, 0), (nrm(chapa(M9, 1.0, 3200, 0.5, 0.3)), 0.05, -4), (nrm(pedra(0.95)), 0, -5), (nrm(pedra(1.08)), 0.05, -7),
+          (nrm(lasca(0.8)), 0, -9), (nrm(lasca(0.95)), 0.05, -11), (nrm(peso(1.2, 800, 0.28)), 0, -9), (nrm(treme(0.85, 0.5)), 0.08, -19)]
+    Cc = [(nrm(chapa(M8, 0.85, 3000, 1.0, 0.6)), 0, -1), (nrm(chapa(MH, 0.78, 3200, 0.95, 0.6)), 0, -1), (nrm(peso(0.95, 800, 0.5)), 0, -5), (nrm(chapa(M7, 0.9, 3000, 0.6, 0.35)), 0.075, -4)]
+    for i, (t, r, g) in enumerate(((0, 0.8, -3), (0.034, 0.98, -6), (0.075, 0.87, -5), (0.118, 1.05, -8), (0.168, 0.92, -9))):
+        Cc += [(nrm(pedra(r)), t, g), (nrm(lasca(r * 0.9)), t, g - 5)]
+    Cc.append((nrm(treme(0.7, 0.8)), 0.1, -18))
+    X = [np.tanh(2.4 * nrm(at(q, L))).astype(np.float32) for q, L in ((A, 0.6), (Bb, 0.8), (Cc, 1.2))]  # (o pico do golpe arredondado: três juntos cabem na mesa)
+    wr(at([(fade(nrm(X[0]), 0, 0.12), 0, -3), (fade(nrm(X[1]), 0, 0.15), 0.65, -1.5), (fade(nrm(X[2]), 0, 0.3), 1.5, 0)], 2.7), 'c5_cacho')
+# A BALANÇA (c5_balanca.mp3, cinco partes). 0: o PINO de bronze afunda na gola (0,11 s) e assenta na pedra; 0,35: a CORRENTE sem peso FOGE para o teto, cada vez
+# mais depressa (0,45 s, o tempo da queda); 0,95: o TRAVESSÃO range no eixo (ferro grosso, grave); 1,75: ele ASSENTA (ferro parando, sem nota); 2,25: o PRATO
+# ENCOSTA no chão: chapa em pedra, seco, sem cauda
+if want('c5_balanca'):
+    corre = fade(atk(rd(MB('lightclunk1'), af=rate(0.7, 'highpass=f=250,lowpass=f=3600'))), 0, 0.06)[:int(0.12 * SR)]
+    gola = fade(atk(rd(C1 + '/slam_04.ogg', af=rate(1.25, 'highpass=f=110,lowpass=f=1800'))), 0, 0.08)[:int(0.17 * SR)]
+    bronze = fade(atk(rd(MB('clank1'), af=rate(0.62, 'highpass=f=300,lowpass=f=2600'))), 0, 0.1)[:int(0.18 * SR)]
+    P1 = [(nrm(corre), 0, -8), (nrm(gola), 0.1, -3), (nrm(bronze), 0.1, -9)]
+    elos = level(vary(active(rd(win(7), 0, None, 'highpass=f=220,lowpass=f=6000')), 0.75, 2.1), 0.12, 0.7)
+    foge = shape(elos[len(elos) - int(0.5 * SR):], [(0, 0.12), (0.12, 0.35), (0.38, 1), (0.44, 0.75), (0.5, 0)])
+    geme = rd(p('iron_door_0.ogg'), 0.12, 0.62, rate(0.72, 'highpass=f=110,lowpass=f=1500'))
+    chia = fade(trim(rd(MB('squeakyclick2'), af=rate(0.42, 'highpass=f=180,lowpass=f=1500')), -24), 0.05, 0.3)
+    R = [(shape(nrm(geme)[:int(0.72 * SR)], [(0, 0), (0.07, 0.8), (0.25, 1), (0.5, 0.45), (0.72, 0)]), 0.95, -3), (nrm(chia)[:int(0.6 * SR)], 1.0, -10)]
+    para = fade(atk(rd(WM + '/metal_hit_03.ogg', af=rate(0.5, 'highpass=f=100,lowpass=f=1300'))), 0, 0.2)[:int(0.35 * SR)]
+    fundo = fade(atk(rd(C1 + '/metal_03.ogg', af=rate(0.72, 'highpass=f=80,lowpass=f=1100'))), 0, 0.15)[:int(0.3 * SR)]
+    elo = fade(trim(rd(MB('rattle1'), af=rate(0.75, 'highpass=f=300,lowpass=f=3200')), -26), 0.01, 0.2)[:int(0.38 * SR)]
+    S = [(nrm(para), 1.75, -6), (nrm(fundo), 1.75, -4), (nrm(elo), 1.78, -15)]
+    seca = fade(atk(rd(p('x', 'metal27', '27-Metal-Audio-Samples-blacklodgegames.com', 'dull_metal_collision_06_44k_32bit_stereo.wav'), af=rate(0.72, 'highpass=f=110,lowpass=f=2800'))), 0, 0.12)[:int(0.24 * SR)]
+    laje = fade(atk(rd(C1 + '/slam_04.ogg', af=rate(0.8, 'highpass=f=80,lowpass=f=2400'))), 0, 0.1)[:int(0.28 * SR)]
+    massa = fade(atk(rd(p('boulder_drop.ogg'), af=rate(1.05, 'highpass=f=60,lowpass=f=650'))), 0, 0.1)[:int(0.26 * SR)]
+    grao = fade(atk(rd(f'{BF}/bfh1_rock_hit_01.ogg', af=rate(0.7, 'highpass=f=500,lowpass=f=4500'))), 0, 0.04)
+    E = [(nrm(seca), 2.25, -3), (nrm(laje), 2.25, -3), (nrm(massa), 2.25, -4), (nrm(grao), 2.25, -9)]
+    wr(at([*P1, (nrm(foge), 0.35, -5), *R, *S, *E], 2.6), 'c5_balanca')
+
 # instrumentos reais: uma nota a cada 3 semitons, tocada com playbackRate pra cobrir o resto (o nome de cada nota: `name`, na 9ª leva)
 INST = {
     'cello': (36, 66),          # C2..F#4  graves longos (as duas de cima, Mib 4 e Fá# 4: o violoncelo que sobe na troca de lugar do capítulo 4)

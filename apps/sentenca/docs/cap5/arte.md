@@ -110,6 +110,5 @@ chão liso as espelha. As formas estão em `rooms/c5balanca.ts`; a sala, o puzzl
 - **Desenhos por quadro:** no máximo 244 nas vistas medidas; o limite é 900.
 
 ## O que falta
-- Os sons (`sonoplasta`): o pino que afunda; a corrente que foge para o teto; o cacho no ar e a batida no ferro (uma, duas, cinco pedras; várias juntas soam juntas); o ranger do travessão; o prato que
-  encosta no chão; os elos da corrente do meio, na descida e na subida; o bafo, se couber.
+- Os sons: feitos (`docs/cap5/som.md`). O bafo não soa.
 - Nenhum aparelho de verdade foi medido.

@@ -1,5 +1,5 @@
 // OS SONS DO CAPÍTULO 5, O DESLIZAR (sonoplasta; docs/cap5/som.md): as misturas, no motor de som (audio.ts), das gravações do capítulo (c5_*.mp3;
-// tools/build_audio.py, 22ª e 23ª levas; créditos em public/audio/CREDITS.txt) com as que o jogo já tinha.
+// tools/build_audio.py, 22ª a 24ª levas; créditos em public/audio/CREDITS.txt) com as que o jogo já tinha.
 //  · `deslizar` = o gesto e a cadeia (engine/entao.ts chama `sfx.entao`); os dois laços (o dado correndo, a luz correndo) moram em audio.ts, `entaoTick`;
 //  · `cap5` = o que as salas fazem: ctx.sfx('cap5', chave, onde).
 // Pedra lisa e molhada: nada aqui raspa. E o som diz QUANDO e DE QUE LADO uma peça aconteceu, nunca se era a hora dela.
@@ -10,13 +10,15 @@ const AT = {
   pousa: [0, 0.4], para: [0.5, 0.36], nao: [1.0, 0.36], // c5_dado
   peca: [0, 0.4], marco: [0.5, 0.26], // c5_chega
   agua: [0, 1.3], gole: [1.4, 0.82], lago: [2.28, 1.6], // c5_longe
+  um: [0, 0.6], dois: [0.65, 0.8], cinco: [1.5, 1.2], // c5_cacho
+  pino: [0, 0.31], foge: [0.35, 0.5], range: [0.95, 0.76], assenta: [1.75, 0.42], encosta: [2.25, 0.33], // c5_balanca
 } as const satisfies Record<string, readonly [number, number]>;
 
 // 'pousa' = o dado assenta numa peça (o começo do rastro); 'sai' = o empurrão pega; 'para' = ele chega; 'nao' = o empurrão não sai; 'apaga' = o rastro
 // some. A cadeia: 'parte' = uma peça aconteceu e a luz sai dela; 'passa' = a luz passa por um marco; 'chega' = a luz chega a uma peça e ela acontece
 export type EntaoSom = 'pousa' | 'sai' | 'para' | 'nao' | 'parte' | 'passa' | 'chega' | 'apaga';
 
-const recentes: number[] = []; // (quando a luz chegou, nas últimas chegadas)
+const chegadas = new WeakMap<Mesa, number[]>(); // (quando a luz chegou, nas últimas chegadas; por mesa: a gravação das faixas de demonstração abre uma por trecho)
 const lado = (pan: number, k: number) => Math.max(-1, Math.min(1, pan)) * k;
 
 // `r` = que rastro: 0 = o do dado, 1 = o que o eco segura. Cada um tem a nota dele (Lá e Mi, uma quarta abaixo), sempre a mesma: dois que correm juntos se
@@ -47,9 +49,13 @@ export function deslizar(M: Mesa, ev: EntaoSom, pan: number, r: number) {
       return;
     case 'chega': {
       const q = lado(pan, 0.85);
+      let recentes = chegadas.get(M);
+      if (!recentes) chegadas.set(M, (recentes = []));
       // (um laço de peças bate sem parar: depois de meia dúzia de chegadas em 12 s, elas vão para o fundo)
-      while (recentes.length && (M.now - recentes[0] > 12 || recentes[0] > M.now)) recentes.shift();
-      const g = 1 - 0.45 * Math.max(0, Math.min(1, (recentes.length - 6) / 8));
+      while (recentes.length && M.now - recentes[0] > 12) recentes.shift();
+      // (três no mesmo instante, os cachos da s3: do terceiro em diante, só um resto; os picos somavam 6 dB e a luz soava mais forte que as pedras)
+      const tres = recentes.length > 1 && M.now - recentes[recentes.length - 2] < 0.04 ? 0.3 : 1;
+      const g = tres * (1 - 0.45 * Math.max(0, Math.min(1, (recentes.length - 6) / 8)));
       recentes.push(M.now);
       M.t('c5_chega', 0.5 * g, r ? 0.749 : 1, 0, 0.2, q, 0, ...AT.peca);
       M.n('celesta', r ? 76 : 81, 0, 0.15 * g, { fadeIn: 0.003, fadeOut: 0.32, verb: 0.2, pan: q });
@@ -58,6 +64,19 @@ export function deslizar(M: Mesa, ev: EntaoSom, pan: number, r: number) {
     }
   }
 }
+
+// (s3) os cachos que se soltam ou batem no mesmo instante: o segundo e o terceiro entram um nada depois e mais baixos. Assim os golpes não somam os picos (nada
+// estoura) e ouve-se um conjunto só, largo, um prato de cada lado
+const juntos = new WeakMap<Mesa, Record<string, { em: number; n: number }>>(); 
+function junta(M: Mesa, que: string): readonly [ganho: number, atraso: number, qual: number] {
+  let J = juntos.get(M);
+  if (!J) juntos.set(M, (J = {}));
+  const j = (J[que] ??= { em: -9, n: 0 });
+  if (M.now - j.em > 0.08) (j.em = M.now), (j.n = 0);
+  const i = Math.min(3, j.n++);
+  return [[1, 0.82, 0.74, 0.6][i], [0, 0.012, 0.027, 0.04][i], i];
+}
+const CACHO = { cacho1: ['um', 0.52, 1], cacho2: ['dois', 0.42, 1], cacho3: ['dois', 0.46, 0.9], cacho5: ['cinco', 0.48, 1] } as const;
 
 export function cap5(M: Mesa, key: string, v: number, pan: number) {
   const p = lado(pan, 0.6);
@@ -92,6 +111,56 @@ export function cap5(M: Mesa, key: string, v: number, pan: number) {
       M.musica(0.65, 1.8, 1.6);
       M.abre(2);
       M.s('c5_tampa', 0.9 * v, 1, 0, 0.35, p);
+      return;
+    // ── (s3, «Frio nos Pés») A BALANÇA. O som conta o ferro e a pedra que se veem mexer, nunca se a conta fechou ──
+    // o pino de bronze afunda na gola, do lado dele; e a corrente do cacho, sem peso, foge para o teto em cima do prato (0,45 s, com a queda)
+    case 'pino': {
+      const [g, d] = junta(M, 'pino');
+      M.t('c5_balanca', 0.55 * v * g, 1, d, 0.25, lado(pan, 0.8), 0, ...AT.pino);
+      return;
+    }
+    case 'foge': {
+      const [g, d] = junta(M, 'foge');
+      M.t('c5_balanca', 0.5 * v * g, 1 - d * 3, 0, 0.35, p, 0, ...AT.foge);
+      return;
+    }
+    // o cacho bate no prato: uma pedra, duas ou três, cinco (`junta`: três cachos no mesmo instante soam como um golpe só)
+    case 'cacho1':
+    case 'cacho2':
+    case 'cacho3':
+    case 'cacho5': {
+      const [parte, vol, r] = CACHO[key];
+      const [de, dura] = AT[parte];
+      const [g, d, i] = junta(M, 'cacho');
+      M.musica(0.6, 1, 1.4);
+      M.abre(1.6);
+      M.t('c5_cacho', vol * v * g, r, d, 0.3, lado(pan, 0.85), 0, de, dura);
+      // (e o segundo e o terceiro acordam a balança inteira: a chapa grande outra vez, mais funda e mais longa, no meio)
+      if (i === 1 || i === 2) M.t('c5_cacho', [0, 0.22, 0.18][i], [0, 0.8, 0.72][i], 0.02 + d, 0.45, 0, 1500, ...AT.cinco);
+      return;
+    }
+    // o travessão pende (`v` = quanto ele vai andar) e assenta: ferro parando, o mesmo som nivelado ou pendido
+    case 'pende':
+      if (junta(M, 'pende')[2]) return; // (três cachos em dois quadros: um ranger só)
+      M.t('c5_balanca', 0.34 * v, 1.08 - 0.12 * v, 0.03, 0.35, p, 0, ...AT.range);
+      return;
+    case 'assenta':
+      M.t('c5_balanca', 0.2 * v, 1, 0, 0.25, p, 0, ...AT.assenta);
+      return;
+    // o prato encosta no chão: seco (a recusa, que vem logo, tem o som dela)
+    case 'encosta':
+      M.abre(1);
+      M.t('c5_balanca', 0.9 * v, 1, 0, 0.12, p, 0, ...AT.encosta);
+      return;
+    // a corrente do meio, puxada: os elos correm (0,3 s) e ela estica, presa em cima; e volta sozinha, leve, até a argola parar de balançar
+    case 'corrente':
+      M.t('chain_run', 0.5 * v, 0.95, 0, 0.35, p, 4600, 2.8, 0.34);
+      M.s('latch_open', 0.36 * v, 0.72, 0.27, 0.35, p, 3000);
+      M.s('gate_sill', 0.16 * v, 1.25, 0.28, 0.4, p, 2600);
+      return;
+    case 'correnteVolta':
+      M.t('chain_run', 0.26 * v, 1.12, 0, 0.4, p, 4200, 4.2, 0.42);
+      M.s('chain_run', 0.12 * v, 0.9, 0.42, 0.4, p, 3000, 1.4, 0.4);
       return;
     // (s4) o dado entra no lago, 24 m abaixo (o som leva 0,07 s para subir; quem o atrasa é a queda dele). `v` = a força da batida
     case 'dadoAgua':

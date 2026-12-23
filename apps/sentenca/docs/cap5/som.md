@@ -11,7 +11,7 @@ arrasto de pedra entrou). O som diz **quando** e **de que lado** uma peça acont
 - **Quem chama o gesto:** `src/scene/engine/entao.ts`: `sfx.entao(evento, lado, rastro)`, e a cada quadro `sfx.entaoCorre` (o dado correndo) e `sfx.entaoLuz` (a luz correndo). Uma sala nova do
   Deslizar já soa sem escrever nada; ela só dá o som do que as peças dela fazem.
 - **O lugar:** a linha 5 de `CHAPTER_ROOM` (`ambience.ts`) e `Room.ambience` de cada sala.
-- **Os arquivos:** seis `c5_*.mp3` (84 KB), 22ª leva de `tools/build_audio.py`, sem download novo; a beira trouxe mais dois (50 KB), 23ª leva. Decodificam com os do capítulo 4, só na metade de baixo do mundo.
+- **Os arquivos:** seis `c5_*.mp3` (84 KB), 22ª leva de `tools/build_audio.py`, sem download novo; a beira trouxe mais dois (50 KB), 23ª leva; a s3, mais dois (43 KB), 24ª leva. Decodificam com os do capítulo 4, só na metade de baixo do mundo.
 
 ## O gesto
 
@@ -80,7 +80,32 @@ A sala mais aberta do capítulo até aqui, e um respiro: o lugar fala sozinho.
 - **O gole não se vê:** o fio desenhado corre sempre igual. Se incomodar, ou o desenho engrossa junto, ou o gole sai.
 - **O dado na pedra é o mais abafado dos sons novos:** perto de uma rajada, pode sumir.
 - **O controle ainda vibra e o dado ainda é leve na mão** quando ele bate lá embaixo: isso é do motor do dado.
-- **A tampa perdeu o que vinha junto com o som de porta:** a vibração do controle, a reação do dado e o salvamento 1,4 s depois. O marco `atalho5` espera o próximo salvamento (trocar de sala ou fechar o jogo).
+- (A tampa tinha perdido o que vinha junto com o som de porta. Devolvido em 23/12: o controle treme e o dado reage, em `engine/roomctx.ts`; o salvamento, em `scene.ts`.)
+
+## Frio nos Pés, s3 (23/12; o Pedro ainda não ouviu)
+
+A sala não tinha som próprio: usava a placa, o contrapeso e a alavanca de outras salas. Agora soa o que se vê mexer: ferro e pedra. **Nenhum som diz se a conta fechou.**
+
+| chave de `cap5` | o que é |
+|---|---|
+| `pino` e `foge` | o pino afunda na gola, do lado dele; a corrente sem peso foge para o teto em cima do prato, cada vez mais depressa (0,45 s, o tempo da queda) |
+| `cacho1`, `cacho2`, `cacho3`, `cacho5` | as pedras no prato de ferro: uma é um toque só; duas e três, dois toques colados (o de três, mais grave); cinco, cinco toques em 0,17 s e o quadro que estremece |
+| `pende` e `assenta` | o travessão range quando sai do lugar e assenta quando para. **É o mesmo assentar nivelado ou pendido**, 8 dB abaixo do ranger |
+| `encosta` | o prato no chão: chapa em pedra, seco, 0,03 a 0,05 s antes da recusa |
+| `corrente` e `correnteVolta` | a do meio: os elos correm e ela estica, presa em cima; e volta sozinha, 10 dB mais baixa |
+
+- **Vários cachos no mesmo instante** (`junta`): o segundo e o terceiro entram 12 e 27 ms depois e mais baixos, e a chapa grande soa mais uma vez, mais funda, por baixo. CRIME e PENA vêm um de cada lado.
+- **Três luzes que chegam juntas:** a terceira soa bem mais baixa. As três somavam 6 dB, e a luz ficava mais forte que as pedras. Só muda com três no mesmo instante, o que não há nas soluções da s1 e da s2.
+- **O sétimo cacho** não faz nada antes de a luz chegar ao pino dele; daí em diante soa como os outros.
+- **O quarto:** o ar do capítulo sem a água (nenhum fio, gota rara e quase sempre longe) e a pedra devolvendo claro. Do abismo só um resto, perto da porta. Uns 2 dB mais quieto que a s1 e a s2.
+- **Se a queda (0,45 s) mudar, refazer `foge`.** Os sons só tocam com o jogador na sala. Recomeçar a sala não soa: a recusa já tem o som dela.
+- **Medido** (pico momentâneo, LUFS): uma pedra −22, duas −19, três −18, cinco −15; CINCO, DOIS e UM juntas −14, com o pico em −2,7 dB (sem corte). A porta dá −10.
+
+**O que ficou fraco**
+- **O prato no chão e a recusa quase se fundem:** são 2 ou 3 quadros entre os dois. Separá-los pede atrasar a recusa, que é tempo da sala.
+- **O grave das cinco pedras some no celular:** 40% do golpe está abaixo de 150 Hz. Ali o tamanho se conta pelos cinco toques.
+- **Duas e três pedras são a mesma gravação**, em duas alturas.
+- **O som não baixa com a distância:** só muda de lado. Um cacho a 10 m soa como um a 3 m.
 
 ## Para depois
 
