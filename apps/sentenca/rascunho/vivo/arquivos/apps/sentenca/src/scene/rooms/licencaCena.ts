@@ -166,12 +166,12 @@ export function cenaLicenca(kit: Kit, ctx: Ctx, C: LicencaLugar) {
     if (n >= 4) giz.passo(C.parede.passo, C.parede.dir, relogio);
     if (ctx.here()) {
       const q = V(C.parede.origin.x, C.y + 1.5, C.parede.origin.z + C.parede.u.z * giz.a);
-      ctx.sfx('lugar4', 'escPasso', V(s.x, C.y, s.z), 0.75);
-      ctx.sfx('ecoFala', 'ponto', q, 0.35 + 0.65 * perto(q.x, q.z)); // (o pé e o giz caem juntos)
+      ctx.sfx('lugar4', 'escPasso', V(s.x, C.y, s.z), 1.25);
+      ctx.sfx('ecoFala', 'ponto', q, 0.4 + 0.3 * perto(q.x, q.z)); // (o pé e o giz caem juntos, e o giz fica uns 4 dB abaixo: conta-se pelo pé)
     }
     if (n === 12) {
       lajeQuer = 1;
-      if (ctx.here()) ctx.sfx('lugar4', 'c5porta', V(L.x, C.y + 1, L.z), 0.6);
+      if (ctx.here()) ctx.sfx('lugar4', 'c5lajeAbre', V(L.x, C.y + 1, L.z), 0.55);
     }
     if (n === TOTAL) {
       ctx.milestone('licenca5');
@@ -214,8 +214,8 @@ export function cenaLicenca(kit: Kit, ctx: Ctx, C: LicencaLugar) {
     pose.walk = 0;
     pose.headYaw = pose.headPitch = 0;
     const dist = Math.hypot(p.x - s.x, p.z - s.z);
-    if (f !== 'anda' && f !== 'fecha') ctx.temaEscrivao?.(dist < 4 ? 'perto' : 'sala');
-    else ctx.temaEscrivao?.('calado'); // (nenhuma música enquanto os passos contam)
+    if (f !== 'vira' && f !== 'anda' && f !== 'fecha') ctx.temaEscrivao?.(dist < 4 ? 'perto' : 'sala');
+    else ctx.temaEscrivao?.('calado'); // (nenhuma música enquanto os passos contam: ela se desfaz enquanto ele se vira, e no 1º passo já não há nada)
     if (ctx.here() && f !== 'espera') ctx.calaDado(3);
 
     if (f === 'espera') {
@@ -256,7 +256,7 @@ export function cenaLicenca(kit: Kit, ctx: Ctx, C: LicencaLugar) {
       // só se vira para ir com o jogador na sala e com ele na tela
       if (t > 1.2 && ctx.here() && naTela(cabeca(), 0.6)) {
         giz.risca(relogio);
-        if (ctx.here()) ctx.sfx('ecoFala', 'anel', C.parede.origin, 0.8 * perto(C.parede.origin.x, C.parede.origin.z));
+        if (ctx.here()) ctx.sfx('ecoFala', 'anel', C.parede.origin, 0.6 * perto(C.parede.origin.x, C.parede.origin.z));
         quando('vira');
       }
     } else if (f === 'vira') {
@@ -306,13 +306,13 @@ export function cenaLicenca(kit: Kit, ctx: Ctx, C: LicencaLugar) {
       if (f === 'anda' && s.x > L.x + 0.55) {
         while (n < TOTAL) conta(); // (quem ficou na frente dele pode ter mudado um passo: a conta fecha com a laje)
         lajeQuer = 0;
-        if (ctx.here()) ctx.sfx('lugar4', 'c5porta', V(L.x, C.y + 1, L.z), 0.7);
+        if (ctx.here()) ctx.sfx('lugar4', 'c5lajeFecha', V(L.x, C.y + 1, L.z), 0.7);
         quando('fecha');
       }
       if (some > 0 && relogio > some) {
         some = -1;
         giz.some(relogio);
-        if (ctx.here()) ctx.sfx('ecoFala', 'po', V(C.parede.origin.x, C.y + 1, C.parede.origin.z + C.parede.u.z * giz.a), 0.9);
+        if (ctx.here()) ctx.sfx('ecoFala', 'po', V(C.parede.origin.x, C.y + 1, C.parede.origin.z + C.parede.u.z * giz.a), 2.2);
       }
       if (f === 'fecha' && some < 0 && lajeK <= 0 && t > 4.5) return acabou();
     }
@@ -334,6 +334,7 @@ export function cenaLicenca(kit: Kit, ctx: Ctx, C: LicencaLugar) {
     update,
     rects: (): Rect[] => (f !== 'fim' && s.alpha > 0.3 ? [[s.x - 0.28, s.z - 0.28, s.x + 0.28, s.z + 0.28]] : []),
     presente: () => f !== 'fim',
+    conta: () => f === 'vira' || f === 'anda' || f === 'fecha', // (os passos contam: o lugar cala, docs/cap5/som.md)
     acaba: acabou, // (o link de teste que deixa a sala vista)
     estado: () => ({ f, t, n, x: s.x, z: s.z, a: giz.a, laje: lajeK, alpha: s.alpha, foi }),
   };

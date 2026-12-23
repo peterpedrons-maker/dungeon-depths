@@ -1,4 +1,4 @@
-// CAPÍTULO 5 · SALA 8 · COM LICENÇA (docs/cap5/puzzles.md §8; docs/cap5/planta.md; PUZZLES.md; `tools/verify_c5_comlicenca.mjs`). Em forma simples: só com ?cap5=1.
+// CAPÍTULO 5 · SALA 8 · COM LICENÇA (docs/cap5/puzzles.md §8; docs/cap5/planta.md; PUZZLES.md; `tools/verify_c5_comlicenca.mjs`). Só com ?cap5=1. O que se vê: c5comlicencaArte.ts.
 // A PORTA COMO PUZZLE: ela é mais uma pedra do chão. Caem «quem anda é o que eu empurro» e «a porta se abre».
 // O LUGAR: um chão polido de 7 × 8 casas, com um caminho de pedra em volta. Nele, duas pedras baixas, duas grandes e seis pilares; no vão da saída, no sul, uma
 // pedra alta com a argola. A verga: «PORTA IGUAL PEDRA CONFIRMADO».
@@ -12,10 +12,13 @@ import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
 import { ST } from '../arch';
 import { Batch } from '../peso';
 import { planPlace } from '../plan';
+import { cenaLicenca } from './licencaCena';
+import { C5_LICENCA } from '../../story/c5textos';
 import { argola } from '../argola';
 import { solido } from './c4kit';
 import { stairs } from './shell';
-import { andaLuz5, chao5, comeca5, curvas, luz5, pisoCom, rocha5, TEMA5 } from './c5arte';
+import { andaLuz5, comeca5, curvas, luz5, TEMA5 } from './c5arte';
+import { arteComLicenca, pedraQueAnda, rocha8, type Medidas8 } from './c5comlicencaArte';
 import { olhaPara } from './c5kit';
 import { abriu, atras, DIRS, empurra, type Dir, type PedraRegra } from '../licencaRegra';
 import type { Box, Ctx, Interactable, Rect, Room } from '../types';
@@ -41,7 +44,7 @@ const SALA = {
   ],
   "medidas": {"leve": 0.6, "grande": 0.65, "porta": 0.85, "altoLeve": 0.86, "altoGrande": 1.5, "altoPorta": 2.72, "altoPilar": 1.05},
   "verga": ["porta", "igual", "pedra", "conf"],
-  "escrivao": {"espera": [4.95, -1.0], "caminho": [[4.95, -1.0], [6.2, -2.0], [6.2, -8.6], [7.0, -8.6]], "laje": [7.5, -8.6], "larguraDaLaje": 1.1, "contador": {"parede": "E", "de": -0.6, "ate": -7.9}},
+  "escrivao": {"espera": [4.95, -1.0], "caminho": [[4.95, -1.0], [6.35, -3.0], [6.5, -7.5], [7.5, -8.6], [8.9, -8.6]], "laje": [7.5, -8.6], "larguraDaLaje": 1.1, "altoDaLaje": 2.4, "contador": {"parede": "E", "de": -1.25, "ate": -7.4}},
   "vel": 6.5,
   "solucao": ["AO", "BN", "AL", "AS", "BO", "BS", "BS", "BL", "BS", "BL"],
   "custo": {"empurrao": 5, "recusa": 6, "volta": 6, "pensar": 1200}
@@ -65,36 +68,44 @@ const MEIA = { leve: MD.leve, grande: MD.grande, porta: MD.porta };
 const FUNDO = { leve: MD.leve, grande: MD.grande, porta: 0.5 }; // (a meia grossura, em z)
 const ALTO = { leve: MD.altoLeve, grande: MD.altoGrande, porta: MD.altoPorta };
 
+// o quarto da sala: a mais polida do capítulo, devolve claro e de perto; gota rara e longe (docs/cap5/som.md)
+const QUARTO8 = { trickle: 0, trickleNear: 0, dripBase: 0.04, dripEvery: [14, 30] as [number, number], dripFar: 0.9, windTone: 0.5, verbLP: 8200, nearK: 1.3 };
+const QUARTO_CONTA = { ...QUARTO8, dripBase: 0 };
+
 export function buildC5ComLicenca(ctx: Ctx): Room {
   comeca5();
   const kit = new Kit(TEMA5);
   const U = luz5({ frio: 1.2 });
-  const ROCHA = rocha5(U, { brilho: 1.2 });
-  const LISA = rocha5(U, { claro: 2.5, brilho: 1.6, sulcos: 0, neutra: true }); // (o que anda, a porta também, é da mesma pedra clara; o que não anda é a rocha da parede)
-  const BRUTA = rocha5(U, { claro: 0.72, brilho: 0.4 });
+  const LJ = SALA.escrivao;
+  const MED: Medidas8 = {
+    caixa: SALA.caixa, H, cam: CAM, tab: [BX0, BZ0, BX1, Z1, TB.casa], porta: SALA.mundo.saida.x,
+    pilares: TB.pilares.map(([c, r]) => [X(c), Z(r)]), pilar: [0.74, MD.altoPilar],
+    laje: { z: LJ.laje[1], larg: LJ.larguraDaLaje, alto: LJ.altoDaLaje },
+  };
+  const ROCHA = rocha8(U, { claro: 0.8, brilho: 0.8 });
+  const LESTE = rocha8(U, { claro: 0.8, brilho: 0, sulcos: 0, neutra: true, volta: 1.6, leste: MED }); // (polida: é a que mais devolve a luz do chão)
+  const lisa = (i: number) => rocha8(U, { claro: 2.5, brilho: 1.4, sulcos: 0, neutra: true, local: V(i * 1.7, i * 0.9, i * 2.3) }); // (o que anda, a porta também, é da mesma pedra clara; o que não anda é a rocha da parede)
+  const BRUTA = rocha8(U, { claro: 0.72, brilho: 0.3 });
   const B = new Batch();
   const boxes: Box[] = [];
   const rects: Rect[] = [];
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
-  // ══ O CHÃO POLIDO, o caminho em volta (um dedo mais alto), O TETO E AS PAREDES ══
-  kit.add(pisoCom(SALA.caixa, [], chao5(U, SALA.caixa, { paradas: [], faixas: [], larg: 0.9, seed: 5801 })));
-  for (const [x0, z0, x1, z1] of [[X0, Z0, BX0, pz0], [BX0, Z0, BX1, BZ0], [BX1, Z0, X1, Z1]]) solido(B, kit.slab, boxes, [], x0, 0, z0, x1, CAM, z1);
-  // as juntas do chão, uma laje por casa: é o que deixa contar de longe onde cada pedra vai parar
-  const JUNTA = new THREE.MeshBasicMaterial({ color: 0x0e0c16 });
-  const junta = (x0: number, z0: number, x1: number, z1: number) => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(Math.max(0.035, x1 - x0), Math.max(0.035, z1 - z0)).rotateX(-Math.PI / 2), JUNTA);
-    m.position.set((x0 + x1) / 2, 0.006, (z0 + z1) / 2);
-    m.userData.noCollide = m.userData.noPlan = true;
-    kit.group.add(m);
-  };
-  for (let c = 0; c <= TB.W; c++) junta(X(c) - TB.casa / 2, BZ0, X(c) - TB.casa / 2, Z1);
-  for (let r = 0; r <= TB.H; r++) junta(BX0, Z(r) + TB.casa / 2, BX1, Z(r) + TB.casa / 2);
+  // ══ O CHÃO POLIDO, o caminho em volta (um dedo mais alto), O TETO E AS PAREDES ══ (o que se vê do chão, da janela e do leste é da arte)
+  const arte = arteComLicenca(kit, U, B, MED, { rocha: ROCHA, leste: LESTE, bruta: BRUTA });
+  for (const [x0, z0, x1, z1] of [[X0, Z0, BX0, pz0], [BX0, Z0, BX1, BZ0], [BX1, Z0, X1, Z1]]) {
+    B.stone(x1 - x0, CAM - 0.004, z1 - z0, BRUTA, (x0 + x1) / 2, (CAM - 0.004) / 2, (z0 + z1) / 2);
+    boxes.push({ min: V(x0, 0, z0), max: V(x1, CAM, z1) });
+  }
   const ceu = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0 + 1.2, Z1 - Z0 + 1.2).rotateX(Math.PI / 2), ROCHA);
   ceu.position.set(0, H, (Z0 + Z1) / 2);
   kit.add(ceu);
-  solido(B, ROCHA, boxes, rects, X0 - 0.6, 0, Z0 - 0.6, X1 + 0.6, H, Z0); // o norte
-  solido(B, ROCHA, boxes, rects, X1, 0, Z0, X1 + 0.6, H, Z1 + 0.6); // o leste
+  boxes.push({ min: V(X0 - 0.6, 0, Z0 - 0.6), max: V(X1 + 0.6, H, Z0) }); // o norte
+  rects.push([X0 - 0.6, Z0 - 0.6, X1 + 0.6, Z0, H]);
+  // o leste, com a passagem do Escrivão: uma laje igual às outras (a cena, licencaCena.ts, é quem a abre; o jogador não passa por ela)
+  const ES = SALA.escrivao;
+  boxes.push({ min: V(X1, 0, Z0), max: V(X1 + 0.6, H, Z1 + 0.6) });
+  rects.push([X1, Z0, X1 + 0.6, Z1 + 0.6, H]);
   solido(B, ROCHA, boxes, [], X0 - 0.45, 0, Z0, X0, PY, Z1); // o pé da parede da entrada
   rects.push([X0 - 0.45, Z0, X0, pz0, PY], [X0 - 0.45, pz1, X0, Z1, PY]);
   const entrance = buildEntrance(kit, { x0: X0, x1: X1, z: Z1, y0: PY, h: H - PY, wallMat: ROCHA, uvScale: ST, thick: 0.45, frame: entryFrame('L', SALA.mundo.entrada.z, X0, X1, Z0, Z1) });
@@ -114,14 +125,17 @@ export function buildC5ComLicenca(ctx: Ctx): Room {
   const dp = (pz0 - ESC.zLow) / ESC.n;
 
   // ══ OS PILARES: a rocha que ninguém cortou ══
-  for (const [c, r] of TB.pilares) solido(B, BRUTA, boxes, rects, X(c) - 0.74, 0, Z(r) - 0.74, X(c) + 0.74, MD.altoPilar, Math.min(Z1, Z(r) + 0.74));
+  for (const [c, r] of TB.pilares) {
+    const q = [X(c) - 0.74, Z(r) - 0.74, X(c) + 0.74, Math.min(Z1, Z(r) + 0.74)];
+    boxes.push({ min: V(q[0], 0, q[1]), max: V(q[2], MD.altoPilar, q[3]) });
+    rects.push([q[0], q[1], q[2], q[3], MD.altoPilar]);
+  }
 
   // ══ AS PEDRAS ══
   const pedras = PEDRAS.map((p, i) => {
     const g = new THREE.Group();
     const [a, f, h] = [MEIA[p.tipo], FUNDO[p.tipo], ALTO[p.tipo]];
-    const b = new THREE.Mesh(new THREE.BoxGeometry(2 * a, h, 2 * f), LISA);
-    b.position.y = h / 2;
+    const b = new THREE.Mesh(pedraQueAnda(a, h, f), lisa(i));
     b.castShadow = b.receiveShadow = true;
     g.add(b);
     kit.group.add(g);
@@ -136,17 +150,11 @@ export function buildC5ComLicenca(ctx: Ctx): Room {
   soleira.position.set(X(TB.porta[0]), -0.1, Z(0) - 0.62);
   soleira.userData.noCollide = soleira.userData.noPlan = true;
   kit.group.add(soleira);
-  // ══ A JANELA alta do norte (dá para o abismo; o desenho é do cenógrafo) ══
-  const janela = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.4), new THREE.MeshBasicMaterial({ color: 0x2c3054 }));
-  janela.position.set(0, 3.5 + 1.2, Z0 + 0.02);
-  janela.userData.noCollide = janela.userData.noPlan = true;
-  kit.group.add(janela);
-
   // ══ A LUZ ══
   kit.torch(X0 + 0.02, 3.4, -9.0, 1, 0, 0.3, 0xff9a3c, 18);
-  kit.torch(3.6, 3.0, Z0 + 0.02, 0, 1, 1.4, 0xff9a3c, 16);
-  kit.light(0.5, 5.6, -3.4, 0xb8b4d4, 52);
-  kit.light(-0.6, 6.0, -9.4, 0xa8b0dc, 56);
+  kit.torch(-2.5, 3.3, Z1 - 0.02, 0, -1, 1.4, 0xff9a3c, 16);
+  kit.light(2.6, 3.6, -3.6, 0xd4d0ea, 62); // (fria, da janela e do chão: a que chega nele, na espera e no caminho)
+  kit.light(3.0, 3.8, -8.4, 0xd4d0ea, 50);
   B.add(new THREE.Mesh(curvas(X0, X1, Z0, Z1, H, boxes, rects, { r: 0.8, alto: 1.2, altoS: 0.8 }), ROCHA));
   B.flush(kit);
   kit.bake();
@@ -159,6 +167,7 @@ export function buildC5ComLicenca(ctx: Ctx): Room {
   let doorK = 0;
   let solK = 0;
   const soa = (key: string, at: THREE.Vector3, vol = 1) => void (ctx.here() && ctx.sfx('cap5', key, at, vol));
+  const som = (k: number) => ['leve', 'grande', 'porta'].indexOf(pedras[k].tipo); // (o tamanho dela, para o som)
   // com o vão aberto, ele é como um pilar para as pedras (a soleira)
   const regra = () => (solved ? { ...TB, pilares: [...TB.pilares, TB.porta] } : TB);
   const poe = (k: number) => {
@@ -168,6 +177,7 @@ export function buildC5ComLicenca(ctx: Ctx): Room {
     p.caixa.min.set(p.x - p.a, 0, p.z - p.f);
     p.caixa.max.set(p.x + p.a, p.h, p.z + p.f);
     p.pos.set(p.x, 0.8, p.z);
+    arte.peca(k, p.g.position.x, p.g.position.z, p.a, p.f, p.h);
   };
   const poeTudo = () => {
     pedras.forEach((p, k) => {
@@ -204,9 +214,8 @@ export function buildC5ComLicenca(ctx: Ctx): Room {
     if (!mov.length || mov[0].i !== k) {
       // (a mão bate, a pedra não sai: ou é pesada, ou o baque passou para a do lado)
       pedras[k].tranco = 0.001;
-      soa(mov.length ? 'pedra' : 'emperra', pedras[k].pos, 0.6);
-    }
-    if (mov.length) soa('calhaAnda', pedras[mov[0].i].pos, 0.7);
+      soa(mov.length ? 'passa' + som(k) + som(mov[0].i) : 'treme' + som(k), pedras[k].pos);
+    } else soa('sai' + som(k), pedras[k].pos);
     fila = mov;
     anda = 0;
   };
@@ -223,6 +232,20 @@ export function buildC5ComLicenca(ctx: Ctx): Room {
   if (import.meta.env.DEV)
     (globalThis as Record<string, unknown>).__c5licenca = () => ({ ...estado(), porta: doorK, SALA, onde: Object.fromEntries(pedras.map((p) => [p.id, [p.x, p.z]])), lados: pedras.map((p, k) => p.id + (lado(k) ?? '')) });
 
+  // ══ ELE (docs/cap5/textos.md §8; licencaCena.ts): a espera, o que o dado diz, os catorze passos e o Contador na parede do leste ══
+  const cena = cenaLicenca(kit, ctx, {
+    espera: ES.espera as [number, number],
+    olha: [X0, SALA.mundo.entrada.z],
+    caminho: ES.caminho.slice(1) as [number, number][],
+    y: CAM,
+    parede: { origin: V(X1, CAM, ES.contador.de), u: V(0, 0, 1), n: V(-1, 0, 0), passo: (ES.contador.de - ES.contador.ate) / 11, dir: -1 },
+    laje: { x: X1, z: ES.laje[1], larg: ES.larguraDaLaje, alto: ES.altoDaLaje, mat: rocha8(U, { claro: 0.8, brilho: 0, sulcos: 0, neutra: true, volta: 1.6, leste: MED, local: V(X1 + 0.08, CAM + ES.altoDaLaje / 2, ES.laje[1]) }) },
+    soleira: (x, z) => solved && Math.abs(x - SALA.mundo.saida.x) < 0.9 && z > Z1 - 0.9,
+    aberta: () => solved,
+  });
+  boxes.push(cena.corpo);
+  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__c5cena8 = () => cena.estado();
+
   const groundY = (x: number, z: number) => {
     if (x <= px1 && z >= pz0) return PY;
     if (x <= ESC.x1 && x >= ESC.x0 && z > ESC.zLow) return Math.min(PY, CAM + (Math.ceil((z - ESC.zLow) / dp - 1e-6) * (PY - CAM)) / ESC.n);
@@ -236,7 +259,7 @@ export function buildC5ComLicenca(ctx: Ctx): Room {
   return {
     chapter: 5,
     name: 'Com Licença', // i18n-ok (a chave da sala: a tela traduz com roomTitle)
-    subtitle: T('Pedra gasta de tanto passo.', 'Stone worn down by footsteps.', 'Piedra gastada de tanto paso.'), // (narrador, docs/cap5/textos.md)
+    subtitle: C5_LICENCA.legenda, // (narrador, docs/cap5/textos.md §8)
     theme: TEMA5,
     group: kit.group,
     surfaces: kit.surfaces,
@@ -245,17 +268,22 @@ export function buildC5ComLicenca(ctx: Ctx): Room {
     doorZ: Z0,
     entranceZ: Z1,
     entranceY: PY,
+    quieta: true, // (ele está ali, de pé: a sala nova chega sem gongo, como a da nota)
     exit: door.exit,
     entry: entrance.entry,
     start: V(X0 + 0.6, PY, SALA.mundo.entrada.z),
     startYaw: -Math.PI / 2,
     fog: { color: '#090815', near: 18, far: 44 },
-    ambient: { color: 0x70709c, intensity: 1.9 },
+    ambient: { color: 0x70709c, intensity: 1.15 },
     boxes: [...boxes, ...kit.boxes],
     ambience: {
       size: 0.66,
-      quarto: { trickle: 0, trickleNear: 0, dripBase: 0.04, dripEvery: [14, 30], dripFar: 0.9, windTone: 0.5, verbLP: 6800, nearK: 1 },
-      fontes: [{ som: 'queda', x: 0, y: 4, z: -16, r: 30, v: 0.2, lp: 360 }], // (o abismo, pela janela)
+      get quarto() {
+        return cena.conta() ? QUARTO_CONTA : QUARTO8;
+      },
+      silencio: () => cena.conta(), // (enquanto os passos contam, nenhuma gota nem respiro da Casa entra no meio da conta)
+      // (o abismo, pela janela do norte: a queda, e perto dela o ar que sobe)
+      fontes: [{ som: 'queda', x: 0, y: 4, z: -16, r: 30, v: 0.22, lp: 420 }, { som: 'sopro', x: 0, y: 4.6, z: -14.5, r: 13, v: 0.5 }],
     },
     surfaceAt: () => 'stone',
     eco: true,
@@ -270,11 +298,13 @@ export function buildC5ComLicenca(ctx: Ctx): Room {
           if (ctx.dark() > 0.02) return;
           porta.dir = [0, -1];
           porta.tranco = 0.001;
+          soa('argola', porta.pos);
+          soa('treme2', porta.pos);
           ctx.recusa();
         },
       },
     ],
-    rects: () => [...rects, ...kit.rects, ...door.rects(true), ...entrance.rects(), ...pedras.map((p) => [p.x - p.a, p.z - p.f, p.x + p.a, p.z + p.f] as Rect)],
+    rects: () => [...rects, ...kit.rects, ...door.rects(true), ...entrance.rects(), ...pedras.map((p) => [p.x - p.a, p.z - p.f, p.x + p.a, p.z + p.f] as Rect), ...cena.rects()],
     clampDie(p, v, e, R) {
       const bb = (axis: 'x' | 'y' | 'z', w: number, sgn: 1 | -1) => {
         p[axis] = w;
@@ -292,6 +322,8 @@ export function buildC5ComLicenca(ctx: Ctx): Room {
     update(dt, t) {
       kit.tick(dt, t);
       andaLuz5(U, kit, t);
+      cena.update(dt, t);
+      arte.passagem(cena.estado().laje);
       pedras.forEach((p, k) => {
         if (!p.tranco) return;
         p.tranco = p.tranco + dt / 0.16;
@@ -319,14 +351,17 @@ export function buildC5ComLicenca(ctx: Ctx): Room {
           p.x = nx;
           p.z = nz;
           poe(f.i);
-          if (anda >= L) {
+          if (anda < L) soa('polida' + som(f.i), p.pos);
+          else {
             fila = fila.slice(1);
             anda = 0;
-            soa(p.tipo === 'leve' ? 'calhaAssenta' : 'pedra', p.pos);
+            // (passou o baque a outra, ou parou de vez: dois sons. Quando é a porta que dá passagem, quem soa é o vão)
+            if (fila.length) soa('passa' + som(f.i) + som(fila[0].i), p.pos);
+            else if (solved || !abriu(TB, E)) soa('para' + som(f.i), p.pos);
             if (p.tipo !== 'leve') ctx.shake(0.25, 0.25);
             if (!fila.length && !solved && abriu(TB, E)) {
               solved = true;
-              ctx.sfx('door');
+              ctx.sfx('cap5', 'vao', p.pos);
             }
           }
         }
@@ -356,6 +391,7 @@ export function buildC5ComLicenca(ctx: Ctx): Room {
       doorK = 1;
       door.setOpen(1);
     },
+    semPergunta: () => cena.presente(), // (com ele ali, o dado não pergunta nada)
     isSolved: () => solved,
     dispose() {},
   };
