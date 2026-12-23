@@ -16,7 +16,7 @@ const acha = (n) => p.evaluate((n) => window.__mdd.rooms().findIndex((x) => JSON
 const [beira, molhada] = [0, 0];
 // olhar de (x,z) para um ponto do abismo (coordenadas do abismo): beira = abismo - (0,24,-26)
 const mira = (x, z, tx, ty, tz, h = 1.6) => { const d = [tx - x, ty - 24 - h, tz + 26 - z]; return [Math.atan2(-d[0], -d[2]), Math.atan2(d[1], Math.hypot(d[0], d[2]))]; };
-const VS = { l1:[0,0,-26.7,Math.PI,-0.6,24], l2:[0,-6,-26.7,Math.PI*0.8,-0.75,24], l3:[0,7,-26.7,Math.PI*1.2,-0.75,24], l4:[0,4,-26.7,Math.PI*1.1,-0.4,24],
+const VS = { p1:[0,4.6,1.4,Math.PI/2-0.12,-0.08,11], p2:[0,4.6,1.4,Math.PI/2-0.75,-0.25,11], p3:[0,-7,-26.6,Math.PI*0.75,-0.55,24], b2:[0,2,-26.7,Math.PI*0.88,-0.55,24],
   ent: [beira, 11.2, -2.25, Math.PI * 0.62, -0.12, 0],
   ent0: [beira, 11.2, -2.25, Math.PI / 2, 0, 0],
   bC: [beira, 0, -0.45, ...mira(0, -0.45, 0, 8, -4), 0],
@@ -31,6 +31,19 @@ const VS = { l1:[0,0,-26.7,Math.PI,-0.6,24], l2:[0,-6,-26.7,Math.PI*0.8,-0.75,24
   oeste: [beira, -5, -1.8, Math.PI / 2, 0, 0],
   leste: [beira, -10.8, -2.2, -Math.PI / 2, 0, 0],
   pat: [beira, -8.4, -3.8, Math.PI / 2 - 0.9, 0.05, 2.5],
+  t_s6: [beira, 5, -0.45, ...mira(5, -0.45, -12, 26, -6), 0],
+  t_s8: [beira, 0, -0.45, ...mira(0, -0.45, -6, 22.5, 0), 0],
+  t_s12: [beira, 0, -0.45, ...mira(0, -0.45, 3.5, 15.5, 0), 0],
+  t_s13: [beira, 0, -0.45, ...mira(0, -0.45, 8, 14, 0), 0],
+  t_s14: [beira, -6, -0.45, ...mira(-6, -0.45, 12, 2, -9.5), 0],
+  t_portao6: [beira, 5, -0.45, ...mira(5, -0.45, -12, 5, -6), 0],
+  t_boca6: [beira, 0, -0.45, ...mira(0, -0.45, -5, 8.8, 0), 0],
+  borda: [beira, 1.5, -0.45, ...mira(1.5, -0.45, -1.5, 9, -3), 0],
+  sul: [beira, -6.5, -0.45, ...mira(-6.5, -0.45, -5.5, 14.8, 0), 0],
+  oes: [beira, 3, -0.45, ...mira(3, -0.45, -12, 10, -11), 0],
+  oes2: [beira, 8, -0.45, ...mira(8, -0.45, -12, 9, -13), 0],
+  perto: [beira, -11, -0.45, ...mira(-11, -0.45, -12, 11, -8), 0],
+  A: [beira, -3, -0.45, ...mira(-3, -0.45, -12, 12.8, -3.5), 0],
   banco: [beira, 9.9, -1.6, Math.PI / 2 + 0.55, -0.3, 0],
   fio: [beira, 1.6, -1.6, -1.25, -0.6, 0],
   fio2: [beira, 5.2, -0.45, Math.PI * 0.62, -0.75, 0],

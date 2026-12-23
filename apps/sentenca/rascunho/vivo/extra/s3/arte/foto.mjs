@@ -13,12 +13,25 @@ if (E.QUAL) await c.addInitScript((q) => localStorage.setItem('mdd-config-v1', J
 const p = await c.newPage();
 p.on('pageerror', (e) => console.log('ERRO', e.message));
 p.on('console', (m) => { const t = m.text(); if (/Shader Error|VALIDATE_STATUS|ERROR: /.test(t)) console.log('SHADER', t.slice(0, 1500)); });
-await p.goto('http://127.0.0.1:5321/?ir=frionospes&cap5=1&titulo=0&intro=0&splash=0&lang=pt', { waitUntil: 'domcontentloaded' });
+await p.goto('http://127.0.0.1:5321/?ir=frionospes&cap5=1&titulo=0&intro=0&splash=0&lang=pt' + (E.BENCH ? '&bench=1' : ''), { waitUntil: 'domcontentloaded' });
 await p.waitForFunction(() => window.__mdd?.entao && window.__mdd.boot().mode === 'play' && window.__c5frio, null, { timeout: 50000 });
 if (!E.HUD) { await p.addStyleTag({ content: 'body *:not(canvas):not(:has(canvas)){visibility:hidden!important}' }); await p.evaluate(() => window.__mdd.noHud?.(true)); }
 await p.waitForTimeout(+(E.W0 ?? 2500));
 const i = await p.evaluate(() => window.__mdd.rooms().findIndex((r) => JSON.stringify(r).includes('Frio nos')));
 if (E.JS) console.log(JSON.stringify(await p.evaluate(E.JS)));
+if (E.RASTRO) {
+  // a 2ª corrida da solução (C1 já caído, o eco faz de peso): dado posto, empurrado, e a corrente puxada
+  const S = await p.evaluate(() => window.__c5frio().SALA);
+  const ids = S.solucao[E.RASTRO];
+  const vai = (x, z, a, h, d) => p.evaluate((q) => window.__mdd.placeIn(...q), [i, x, z, Math.atan2(-(a - x), -(d - z)), Math.atan2(h - 1.6, Math.hypot(a - x, d - z)), 0]);
+  await vai(1, -11.4, 0, 0, -10);
+  await p.waitForTimeout(400);
+  await p.keyboard.press('5'); await p.keyboard.press('g');
+  const ate = (a) => p.waitForFunction((s) => window.__mdd.entao().dado?.ids.join() === s, a, { timeout: 12000 }).catch(() => console.log('NAO', a));
+  await ate(ids[0]);
+  for (let k = 1; k < ids.length; k++) { await p.evaluate((id) => window.__mdd.entaoEmpurra(id), ids[k]); await ate(ids.slice(0, k + 1).join()); }
+}
+if (E.PUXA) await p.evaluate(() => { window.__c5frio().puxa(); });
 if (E.W) await p.waitForTimeout(+E.W);
 for (const n of quais.split(',')) {
   const [x, z, f, a, h, d] = VS[n];
