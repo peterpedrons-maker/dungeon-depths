@@ -1,6 +1,6 @@
-# Capítulo 5 · Deslizar · a planta (PROPOSTA para o Pedro aprovar)
+# Capítulo 5 · Deslizar · a planta (APROVADA pelo Pedro, 23/12)
 
-> **Ainda não aprovada (23/12).** Nada do jogo mudou: nenhuma sala, nenhum `planta_cap5.json`, nada em `src/`. A planta é desenhada e conferida
+> **Aprovada em 23/12** (a seção do fim). Ao ser aprovada, nada do jogo tinha mudado: nenhuma sala, nenhum `planta_cap5.json`, nada em `src/`. A planta é desenhada e conferida
 > por `tools/planta/planta_cap5.py`, que lê as dos capítulos 1 a 4 como estão, sem regravar nada:
 > - `python3 tools/planta/planta_cap5.py --checar`: as conferências e o orçamento;
 > - `python3 tools/planta/planta_cap5.py docs/cap5/planta_cap5.png`: o desenho (precisa do Pillow).
@@ -199,3 +199,9 @@ Só o que muda a história ou o rumo. O resto está decidido e registrado acima.
 2. **O filme da estrela:** «a manhã dos baldes» (seção 8). Aprova?
 3. **O Deslizar segue as regras de `docs/REGRAS_FACES.md` §3**, com o ponto que estava guardado para você: **o Eco segura o rastro** quando o jogador
    recolhe o dado, e por isso podem existir dois rastros ao mesmo tempo. Três salas da planta (2, 3 e 9) contam com isso.
+
+## APROVADA pelo Pedro (23/12)
+
+- **A forma do capítulo:** aprovada (um abismo no meio, visto quatro vezes).
+- **O filme da estrela:** aprovado («a manhã dos baldes», seção 8).
+- **A regra do Deslizar:** aprovada: o Eco segura o rastro; no máximo dois rastros vivos (`docs/REGRAS_FACES.md` §3.1, regra 4; era o [PEDRO 5]).

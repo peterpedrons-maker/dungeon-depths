@@ -195,7 +195,7 @@ grade, e trocar os **nomes** (UM e DOIS, números) faz do braseiro alcançável 
 4. **Dura enquanto o dado está na ponta.** O rastro vive enquanto o dado está parado na última parada; recolhido, apaga em ~0,7 s (um pulso no meio do
    caminho some sem disparar). **O eco do ENTÃO:** recolher na ponta com o DE NOVO na mão deixa o eco ali, e ele segura o rastro inteiro (o eco lembra o
    rastro, não só o ponto); o dado fica livre. No máximo dois rastros vivos: o do dado e o do eco. Um eco novo em outro lugar apaga o rastro do velho.
-   **[PEDRO 5]**
+   **Decidido pelo Pedro (23/12): vale assim.**
 5. **Não faz:** não dispara a porta nem o gesto de julgamento (a Casa julga quando o jogador pede: 8.3); não leva nada do dado (o dado de ENTÃO é leve e
    não acende: numa placa, não pesa; num braseiro, não acende; só desenha a ordem); não desliza em pedra áspera, não sobe degrau, não pula peça; não
    atravessa salas; não liga palavras (uma frase é uma parada inteira); a peça riscada pelo NÃO nem recebe nem passa.

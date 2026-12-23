@@ -1,4 +1,4 @@
-# A PLANTA DO CAPÍTULO 5 · Deslizar · «A Ordem» (PROPOSTA para o Pedro aprovar; docs/cap5/planta.md).
+# A PLANTA DO CAPÍTULO 5 · Deslizar · «A Ordem» (APROVADA pelo Pedro, 23/12; docs/cap5/planta.md).
 # (Os nomes das salas são PROVISÓRIOS e abstratos: só o lugar e o clima. Os de verdade são do `narrador`.)
 # Lê as plantas dos capítulos 1 a 4 como estão (tools/planta/planta_cap4.py, que lê as outras; nada é regravado: nenhum json do jogo), põe as 16
 # salas do capítulo 5 em volta de UM ABISMO, ao sul da cidade e abaixo dela (de -98 a -132 m), e confere tudo em 3D: o que se cruza, o que se vê
@@ -365,7 +365,7 @@ def bola(x, y, t, cor, r=17, tinta=INK, f=F_S):
     g.text((x, y), t, fill=tinta, font=f, anchor='mm')
 
 
-g.text((40, 26), 'SENTENÇA · a planta do capítulo 5 · Deslizar · «A Ordem» (PROPOSTA)', fill=INK, font=F_T)
+g.text((40, 26), 'SENTENÇA · a planta do capítulo 5 · Deslizar · «A Ordem»', fill=INK, font=F_T)
 g.text((40, 86), 'Um abismo no meio de tudo. O jogador chega à beira dele, vê onde ainda vai chegar, dá a volta por fora e desce por dentro. Nomes provisórios.', fill=INK, font=F_L)
 
 # ── 1. a planta (o norte para cima) ──
