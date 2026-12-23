@@ -1,5 +1,5 @@
 // CAPÍTULO 4 · SALA 3 · COLUNAS DEITADAS (docs/cap4/puzzles.md §3; docs/cap4/planta.md §4; PUZZLES.md Sala 64; `tools/verify_c4_colunasdeitadas.mjs`).
-// SÓ LÍNGUA: a 1ª sala com CASAS DE PALAVRA (a Troca troca duas palavras talhadas). Só com `?cap4=1`. DESIGN.md §243.
+// SÓ LÍNGUA: a 1ª sala com CASAS DE PALAVRA (a Troca troca duas palavras talhadas). Publicada em 23/12. DESIGN.md §243.
 // O LUGAR: a fileira oeste da colunata caiu. Os quatro fustes ficaram uns sobre os outros num MONTE junto da porta (Q sobre U, U sobre T, T sobre
 // K), e o de baixo, K, atravessa o vão da porta à altura do peito. Cada PLINTO tem o nome da coluna talhado (um número, com CONFIRMADO; o de K é um
 // remendo de pedra crua e o nome dele não tem a marca). A coluna S, da fileira leste, caiu para baixo do lance alto da ESCADARIA e a escora; a

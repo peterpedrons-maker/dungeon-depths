@@ -1,5 +1,5 @@
 // CAPÍTULO 4 · SALA 9 · A PEDRA MAIS VELHA (docs/cap4/puzzles.md §9; docs/cap4/planta.md §4 e §7; PUZZLES.md Sala 70; DESIGN.md §254;
-// `tools/verify_c4_pedramaisvelha.mjs`). A PEDRA DE ORIGEM: O QUE SE DIZ DE VOCÊ. Só com `?cap4=1`.
+// `tools/verify_c4_pedramaisvelha.mjs`). A PEDRA DE ORIGEM: O QUE SE DIZ DE VOCÊ. Publicada em 23/12.
 // O LUGAR: a ruína isolada na rocha. Entra-se pelo leste, num patamar 2 m acima do chão; o 2º furo da face 6 cai no chão do caminho; adiante, o
 // ARCO SOZINHO e, depois dele, num estrado, a PEDRA MAIS VELHA com a pergunta talhada «ALGUÉM ACENDER CASA ?», lida pela luz de um BRASEIRO FECHADO
 // que já arde. Na parede sul, a PORTA DO BALCÃO (a argola), com a lei na verga, «DIZER IGUAL FAZER CONFIRMADO», e quatro REGISTROS no batente.

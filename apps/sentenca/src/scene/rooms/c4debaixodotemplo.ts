@@ -1,5 +1,5 @@
 // CAPÍTULO 4 · SALA 13 · DEBAIXO DO TEMPLO (docs/cap4/puzzles.md §13; docs/cap4/planta.md §4, §7 e §8; PUZZLES.md Sala 74;
-// `tools/verify_c4_debaixodotemplo.mjs`). MÁQUINA (TROCA + PESO + ECO): A VIGA NUM PÉ SÓ. Só com `?cap4=1`.
+// `tools/verify_c4_debaixodotemplo.mjs`). MÁQUINA (TROCA + PESO + ECO): A VIGA NUM PÉ SÓ. Publicada em 23/12.
 // O LUGAR: as fundações do templo. Entra-se 2 m acima do chão, num banco de cantaria em L que corre ao lado de uma VIGA de pedra de 17 m, pousada em
 // dois tambores de coluna: um no meio, outro na ponta oeste, e este está dentro da única passagem do muro que leva ao vestíbulo e à saída. Em cima
 // da viga, seis colares redondos (dois ocupados por tambores finos); embaixo, quatro ganchos, e num deles um FARDO: três tambores grossos amarrados.

@@ -37,7 +37,7 @@ async function open(q) {
     localStorage.clear();
     localStorage.setItem('mdd-progress-v1', JSON.stringify({ flags: { intro: true, caiu: true, dado: true, caderno: true, fogo: true, dois: true, peso: true, giz: true, passagem1: true }, burned: {} }));
   });
-  await page.goto(`${URL0}?intro=0&titulo=0&splash=0&lang=pt${q}`, { waitUntil: 'load' });
+  await page.goto(`${URL0}?intro=0&titulo=0&splash=0&lang=pt&cap4=0${q}`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__mdd?.state?.(), null, { timeout: 240000 });
   await page.waitForTimeout(3000);
   // o vigia: a mensagem visível na tela (não só no texto da página) e o escuro

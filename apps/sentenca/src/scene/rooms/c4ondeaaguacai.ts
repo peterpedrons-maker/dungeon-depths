@@ -1,4 +1,4 @@
-// CAPÍTULO 4 · SALA 5 · ONDE A ÁGUA CAI (o RESPIRO 1 do capítulo, sem puzzle; docs/cap4/planta.md §4, §5, §6 e §7; DESIGN.md §249). Só com `?cap4=1`.
+// CAPÍTULO 4 · SALA 5 · ONDE A ÁGUA CAI (o RESPIRO 1 do capítulo, sem puzzle; docs/cap4/planta.md §4, §5, §6 e §7; DESIGN.md §249). Publicada em 23/12.
 // O LUGAR DE PARAR E OLHAR. O templo atravessava aqui um ABISMO da caverna por uma ponte em arco; o meio da ponte caiu, e uma coluna do pórtico
 // de lá tombou e ficou atravessada no vão: é por ela que se passa. Do outro lado, o pórtico (uma coluna de pé, o toco da que caiu) e a porta para
 // a s6. À esquerda de quem atravessa, a ÁGUA sai de uma FENDA alta na rocha, bate no alto partido de uma parede do templo e cai 25 m até o RIO,

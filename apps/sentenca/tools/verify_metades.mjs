@@ -26,7 +26,7 @@ const browser = await chromium.launch({ args: ['--use-gl=angle', '--enable-unsaf
 const page = await browser.newPage({ viewport: { width: 640, height: 360 } });
 const erros = [];
 page.on('pageerror', (e) => erros.push(String(e).slice(0, 300)));
-await page.goto(`${URL0}?metades=teste&ir=todoscontramim&splash=0&titulo=0&intro=0&lang=pt`, { waitUntil: 'load' });
+await page.goto(`${URL0}?metades=teste&cap4=0&ir=todoscontramim&splash=0&titulo=0&intro=0&lang=pt`, { waitUntil: 'load' });
 await page.waitForFunction(() => globalThis.__mdd?.boot?.().mode === 'play', null, { timeout: 240000 });
 await page.waitForTimeout(2500);
 const estado = () =>

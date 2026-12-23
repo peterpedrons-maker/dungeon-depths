@@ -1,5 +1,5 @@
 // CAPÍTULO 4 · SALA 12 · SEM NOME (docs/cap4/puzzles.md §12; docs/cap4/planta.md §4 e §7; PUZZLES.md Sala 73; `tools/verify_c4_semnome.mjs`).
-// SÓ LÍNGUA: O QUE SE DIZ, NÃO COMO SE DIZ. O dado não é peça (nenhuma casa da Troca, nenhum eco). Só com `?cap4=1`.
+// SÓ LÍNGUA: O QUE SE DIZ, NÃO COMO SE DIZ. O dado não é peça (nenhuma casa da Troca, nenhum eco). Publicada em 23/12.
 // O LUGAR: o Arquivo na rocha. Entra-se pelo sul, num patamar 1 m acima do chão; as paredes de NICHOS sobem 18 m no escuro, cheias de tábuas iguais
 // (os vereditos, «VOCÊ CONDENADO CONFIRMADO»; umas poucas com DE NOVO ou PERGUNTA no lugar da marca), alguns vazios. Ninguém tem nome: todas dizem
 // VOCÊ. Na parede norte, a ESTANTE de noventa nichos (cinco colunas de dezoito): embaixo, os quinze ao alcance da mão, onde as tábuas não dizem o

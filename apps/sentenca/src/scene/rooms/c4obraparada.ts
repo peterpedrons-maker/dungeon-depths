@@ -1,5 +1,5 @@
 // CAPÍTULO 4 · SALA 2 · A OBRA PARADA (docs/cap4/puzzles.md §2; docs/cap4/planta.md §4; PUZZLES.md Sala 63; `tools/verify_c4_obraparada.mjs`).
-// A 2ª introdução da TROCA: O ESTADO VAI JUNTO (a coisa leva o peso, a luz e o nome talhado nela) e O LADO DA TROCA DECIDE. Só com `?cap4=1`.
+// A 2ª introdução da TROCA: O ESTADO VAI JUNTO (a coisa leva o peso, a luz e o nome talhado nela) e O LADO DA TROCA DECIDE. Publicada em 23/12.
 // O LUGAR: o PÁTIO de uma obra que parou, diante da FACHADA do templo. No vão da fachada, uma GRADE de ferro fica em cima enquanto o GANCHO DO
 // CONTRAPESO (K, no pátio) segura uma pedra GRANDE (a corrente sobe à roldana e desce à grade); a pedra que está lá tem DOIS talhado. Atrás, o
 // ÁTRIO e a porta de saída, com a frase do lintel que no escuro não se lê, e um gancho vazio em cima dela (H). A única luz é a LANTERNA da obra,

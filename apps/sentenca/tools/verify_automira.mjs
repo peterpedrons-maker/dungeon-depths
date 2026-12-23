@@ -41,7 +41,7 @@ await page.addInitScript(() => {
   localStorage.clear();
   localStorage.setItem('mdd-progress-v1', JSON.stringify({ flags: { intro: true, caiu: true, dado: true, caderno: true, fogo: true, dois: true, peso: true, giz: true, passagem1: true }, burned: {} }));
 });
-await page.goto(`${URL0}?intro=0&titulo=0&splash=0&lang=pt&painel=1`, { waitUntil: 'load' });
+await page.goto(`${URL0}?intro=0&titulo=0&splash=0&lang=pt&painel=1&cap4=0`, { waitUntil: 'load' });
 await page.waitForFunction(() => window.__mdd?.state?.(), null, { timeout: 240000 });
 await page.waitForTimeout(5000);
 const ev = (f, a) => page.evaluate(f, a);
@@ -112,7 +112,7 @@ if (SWEEP) check(onStuck > 0, `(sanidade) ${onStuck} de ${onN} alvos ligados gru
 
 // (a varredura passa pela saída das salas do fim e pode fechar o capítulo, o fim da demonstração: a página recomeça do zero)
 if (SWEEP) {
-  await page.goto(`${URL0}?intro=0&titulo=0&splash=0&lang=pt&painel=1`, { waitUntil: 'load' });
+  await page.goto(`${URL0}?intro=0&titulo=0&splash=0&lang=pt&painel=1&cap4=0`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__mdd?.state?.(), null, { timeout: 240000 });
   await page.waitForTimeout(5000);
 }

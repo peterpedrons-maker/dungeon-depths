@@ -1,5 +1,5 @@
 // CAPÍTULO 4 · SALA 14 · VERDE (docs/cap4/puzzles.md §14; docs/cap4/planta.md §4, §7 e §8; PUZZLES.md Sala 75; `tools/verify_c4_verde.mjs`).
-// O RESPIRO 3: a gruta dos cristais. Entra-se num patamar, desce-se, sai-se: nada tranca. Só com `?cap4=1`.
+// O RESPIRO 3: a gruta dos cristais. Entra-se num patamar, desce-se, sai-se: nada tranca. Publicada em 23/12.
 // O FURO (o 5º da face 6, o A) no meio da gruta e a FOLHA p40 no caminho (`PAGE`: ela aparece quando o narrador a puser em story/herpages.ts).
 // O SEGREDO (a GEMA 1 do capítulo, `c10`; a constelação C10): O CÉU EMBAIXO. No chão do fundo, uma moldura aberta (a dos conceitos) e nove colares em
 // grade; nos quatro cantos, cristais miúdos chumbados em volta do colar (as fixas). O cristal maior da sala, a que vaga, está num colar igual, fora da

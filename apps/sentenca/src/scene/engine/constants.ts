@@ -119,7 +119,7 @@ export const BUILDERS: RoomBuilder[] = import.meta.env.MODE === 'demo' ? MAIN_BU
 // que está montada. A metade B ainda não tem sala (o capítulo 4 começa pela planta); `?metades=teste` põe nela a sala de estilo do capítulo 4,
 // só para exercitar a troca (tools/verify_metades.mjs).
 const METADE_TESTE = import.meta.env.MODE !== 'demo' && !JUIZ && !VITRINE && new URLSearchParams(location.search).get('metades') === 'teste';
-// O CAPÍTULO 4 (DESIGN.md §240; só com ?cap4=1, a chave de teste: plan.ts): a metade B tem as salas feitas do capítulo, na ordem da planta
+// O CAPÍTULO 4 (DESIGN.md §240; publicado desde 23/12: plan.ts): a metade B tem as salas feitas do capítulo, na ordem da planta
 // (docs/cap4/planta.md): a 1ª é a sala de chegada da viagem do fim do capítulo 3 (engine/viagem.ts). Com a chave, a sala de teste do
 // `?metades=teste` sai do lugar
 const CAP4_SALAS: RoomBuilder[] = import.meta.env.MODE !== 'demo' && CAP4 && !JUIZ && !VITRINE && !LAB ? [buildC4PedraSolta, buildC4ObraParada, buildC4ColunasDeitadas, buildC4Nave, buildC4OndeAAguaCai, buildC4PorCimaDasCasas, buildC4PatioPartido, buildC4Entulho, buildC4PedraMaisVelha, buildC4OsQueFicaram, buildC4PortasIguais, buildC4SemNome, buildC4DebaixoDoTemplo, buildC4Verde, buildC4EmbaixoDoRio, buildC4CeuPequeno, buildC4QuatroLinhas] : [];

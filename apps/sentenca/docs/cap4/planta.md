@@ -133,6 +133,8 @@ os poços vizinhos ficam a 10,5 m.
 
 ## 7. O orçamento inteiro, sala por sala
 
+**CUMPRIDO e publicado em 23/12** (a prova: `node tools/verify_orcamento.mjs`; `DESIGN.md` §280).
+
 Fonte: `docs/CAPITULOS_4-7.md` §1 e §5 e `docs/ROTEIRO_CENAS_4-7.md` §0 e §1. **Dono** = quem faz quando a sala for feita.
 
 | sala | o que cai nela | dono |

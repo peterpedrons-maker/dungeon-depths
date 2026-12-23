@@ -1,5 +1,5 @@
 // CAPÍTULO 4 · SALA 11 · PORTAS IGUAIS (docs/cap4/puzzles.md §11; docs/cap4/planta.md §4 e §7; PUZZLES.md Sala 72;
-// `tools/verify_c4_portasiguais.mjs`). A CONVERSA PELO GIZ + A TROCA: O GIZ FICA, A PEDRA VAI. Só com `?cap4=1`.
+// `tools/verify_c4_portasiguais.mjs`). A CONVERSA PELO GIZ + A TROCA: O GIZ FICA, A PEDRA VAI. Publicada em 23/12.
 // O LUGAR: a borda da cidade, uma rua curta com quatro casas iguais, vazias, e a porta do fim da rua (a argola: ela julga), com a lei na verga,
 // «PORTA IGUAL NOME CONFIRMADO». Ao lado de cada porta, uma PLACA (a casa de pontos do cap. 3 e da s10) com uma palavra TALHADA. No meio da rua, o
 // MARCO, com duas casas: a de escrever (também com uma palavra talhada, PORTA) e, ao lado, a lisa em que os ecos respondem em pontos de luz.

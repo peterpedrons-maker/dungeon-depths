@@ -565,7 +565,7 @@ export const HER_PAGES: HerPage[] = [
         ]
       : [],
   },
-  // ── CAPÍTULO 4 (docs/cap4/planta.md §7: 6 folhas, p35 e p40 no caminho; p36 a p39 em segredos). Só existem com `?cap4=1` (`CAP4`), como as do
+  // ── CAPÍTULO 4 (docs/cap4/planta.md §7: 6 folhas, p35 e p40 no caminho; p36 a p39 em segredos). Fora só com `?cap4=0` (`CAP4`), como as do
   // capítulo 3 com a chave dele.
   {
     id: 'p35',

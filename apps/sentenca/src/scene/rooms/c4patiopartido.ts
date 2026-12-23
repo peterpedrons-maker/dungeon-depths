@@ -1,5 +1,5 @@
 // CAPÍTULO 4 · SALA 7 · O PÁTIO PARTIDO (docs/cap4/puzzles.md §7; docs/cap4/planta.md §4 e §7; PUZZLES.md Sala 68; DESIGN.md §252;
-// `tools/verify_c4_patiopartido.mjs`). MÁQUINA: A FECHADURA QUE SE LÊ DOS DOIS LADOS. Só com `?cap4=1`.
+// `tools/verify_c4_patiopartido.mjs`). MÁQUINA: A FECHADURA QUE SE LÊ DOS DOIS LADOS. Publicada em 23/12.
 // O LUGAR: um pátio do templo partido ao meio. A metade sul está de pé, lajeada (o pátio de cima, +1); a metade norte caiu 1 m, com as lajes
 // partidas e o entulho. Na beira, a TELA: seis ESTELAS de pé numa mureta partida e, no meio delas, um PORTÃO de grade com a argola. Atrás do portão,
 // de pé, a LAJE que o tranca (DOIS na face do pátio, CINCO na de dentro); a corrente da Casa pende da trave em cima dela. No pátio, doze estelas

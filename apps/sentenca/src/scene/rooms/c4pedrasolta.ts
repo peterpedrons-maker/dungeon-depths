@@ -1,5 +1,5 @@
 // CAPÍTULO 4 · SALA 1 · PEDRA SOLTA (docs/cap4/puzzles.md §1; docs/cap4/planta.md §4; PUZZLES.md Sala 62; `tools/verify_c4_pedrasolta.mjs`).
-// A 1ª introdução da TROCA (a face 4, EM VEZ DE; o motor: engine/troca.ts). Só com `?cap4=1` (a metade B do mundo, DESIGN.md §234 e §240).
+// A 1ª introdução da TROCA (a face 4, EM VEZ DE; o motor: engine/troca.ts). Publicada em 23/12 (a metade B do mundo, DESIGN.md §234 e §240).
 // O LUGAR: a cabine da viagem 3→4 abre num NICHO DE ROCHA (a chegada) fechado por uma pedra solta caída no encaixe da única FENDA que sai dali; ao
 // lado, dois BERÇOS vazios com o mesmo colar quadrado. Do outro lado da fenda (o PENEDO corta a vista reta), o CHÃO DE ROCHA acaba num FOSSO; a
 // PASSARELA perdeu as duas lajes (dois BURACOS de colar quadrado); além, o TABLADO do templo e a porta de saída (oeste).

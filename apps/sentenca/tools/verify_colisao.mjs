@@ -29,7 +29,7 @@ const URL0 = opt('--url') ?? process.env.COLISAO_URL ?? 'http://127.0.0.1:5313/'
 const ECO = args.includes('--eco'); // (§223) o marco `eco`: a mesa de luz da Biblioteca só existe depois dele
 const CAP3 = args.includes('--cap3'); // (§192) com as salas do capítulo 3 (só com ?cap3=1 enquanto não está publicado)
 const VOLTA4 = args.includes('--volta4');
-const CAP4 = args.includes('--cap4'); // (§240) as salas do capítulo 4, na metade B
+const CAP4 = args.includes('--cap4'); // (§240) as salas do capítulo 4, na metade B (sem esta opção, só as da metade A: &cap4=0; o capítulo 4 é o padrão do jogo desde §280)
 let chromium;
 try {
   ({ chromium } = createRequire(import.meta.url)('playwright'));
@@ -44,7 +44,7 @@ await page.addInitScript((ECO_FLAG) => {
   localStorage.clear();
   localStorage.setItem('mdd-progress-v1', JSON.stringify({ flags: { intro: true, caiu: true, dado: true, caderno: true, fogo: true, passagem1: true, ...(ECO_FLAG ? { peso: true, eco: true } : {}), ...(ECO_FLAG === 2 ? { troca: true, elevador: true } : {}) }, burned: {} }));
 }, VOLTA4 ? 2 : ECO);
-await page.goto(`${URL0}?titulo=0&intro=0&splash=0&cap2=1${CAP3 ? '&cap3=1' : ''}${CAP4 || VOLTA4 ? '&cap4=1' : ''}&lang=pt`, { waitUntil: 'networkidle' });
+await page.goto(`${URL0}?titulo=0&intro=0&splash=0&cap2=1${CAP3 ? '&cap3=1' : ''}${CAP4 || VOLTA4 ? '&cap4=1' : '&cap4=0'}&lang=pt`, { waitUntil: 'networkidle' });
 await page.waitForFunction(() => window.__mdd, null, { timeout: 180000 });
 await page.waitForTimeout(6000); // (os modelos 3D chegam depois)
 if (CAP4) {

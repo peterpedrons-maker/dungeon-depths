@@ -99,6 +99,8 @@ const A = {
   clickHelp: T('WASD anda · Shift corre · mouse olha · Esc solta o mouse', 'WASD moves · Shift runs · mouse looks · Esc frees the mouse', 'WASD mueve · Shift corre · ratón mira · Esc suelta el ratón'),
   demoEnd: T('Fim da demonstração', 'End of the demo', 'Fin de la demostración'),
   demoThanks: T('Obrigado por jogar a demo de SENTENÇA', 'Thank you for playing the SENTENÇA demo', 'Gracias por jugar la demo de SENTENÇA'), // (a VERSÃO DEMO, DESIGN.md §224; o nome do jogo não se traduz)
+  contTitle: T('Continua no capítulo cinco', 'To be continued in chapter five', 'Continúa en el capítulo cinco'), // (o último capítulo que existe; DESIGN.md §280)
+  contKeep: T('Continuar explorando', 'Keep exploring', 'Seguir explorando'),
   gemFound: T('Você achou todas as gemas escondidas.', 'You found every hidden gem.', 'Encontraste todas las gemas escondidas.'), // (só quando achou todas as do capítulo; narrador, DESIGN.md §161)
   gemsLeft: T('Ainda havia gemas escondidas pelo caminho.', 'There were still gems hidden along the way.', 'Aún quedaban gemas escondidas por el camino.'),
   credits: T('Créditos', 'Credits', 'Créditos'),
@@ -221,7 +223,7 @@ export default function App() {
   const stickRef = useRef<HTMLDivElement>(null);
   const thumbRef = useRef<HTMLDivElement>(null);
   const [caption, setCaption] = useState<Caption | null>(null);
-  const [complete, setComplete] = useState<{ gem: boolean } | null>(null);
+  const [complete, setComplete] = useState<{ gem: boolean; segue?: () => void } | null>(null);
   const [hint, setHint] = useState(true);
   const [dieOut, setDieOut] = useState(false);
   // o que o jogador já tem nas mãos (começa sem nada) e o que está ao alcance pra interagir
@@ -410,7 +412,7 @@ export default function App() {
       },
       onComplete: (c) => {
         if (!completeRef.current) {
-          stats.event(c.cap === 3 ? 'fim-capitulo-3' : c.cap === 2 ? 'fim-capitulo-2' : 'fim-capitulo-1');
+          stats.event(c.cap === 4 ? 'fim-capitulo-4' : c.cap === 3 ? 'fim-capitulo-3' : c.cap === 2 ? 'fim-capitulo-2' : 'fim-capitulo-1');
           players.done();
         }
         completeRef.current = true;
@@ -858,19 +860,31 @@ export default function App() {
           snd={sound}
         />
       )}
-      <SaveIndicator hidden={uis.menu === 'title' || uis.menu === 'loading'} />
+      <SaveIndicator hidden={uis.menu === 'title' || uis.menu === 'loading' || !!complete} />
 
       {chCard && <ChapterCard key={`${chCard.n}${chCard.kind}`} n={chCard.n} kind={chCard.kind} out={chCard.out} stay={chCard.stay} onSound={sound} />}
       {complete && (
         <div className={chCard ? 'done over-card' : 'done'}>
           {/* a tábua de pedra do kit (DESIGN.md §155) */}
           <DemoEnd
-            title={tx(DEMO ? A.demoThanks : A.demoEnd)}
+            title={tx(DEMO ? A.demoThanks : complete.segue ? A.contTitle : A.demoEnd)}
             text={complete.gem ? tx(A.gemFound) : tx(A.gemsLeft)}
             credits={tx(A.credits)}
             toTitle={tx(A.toTitle)}
             onCredits={() => setCredits(true)}
             onTitle={() => sceneRef.current?.toTitle()}
+            keep={
+              complete.segue && {
+                label: tx(A.contKeep),
+                go: () => {
+                  const segue = complete.segue;
+                  completeRef.current = false;
+                  setComplete(null);
+                  segue?.();
+                  sceneRef.current?.lock(); // (no PC, captura o mouse de novo: estamos dentro do clique)
+                },
+              }
+            }
             active={!credits}
             snd={sound}
           />

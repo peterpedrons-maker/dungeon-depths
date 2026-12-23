@@ -1,5 +1,5 @@
 // CAPÍTULO 4 · SALA 6 · POR CIMA DAS CASAS (docs/cap4/puzzles.md §6; docs/cap4/planta.md §4 e §7; PUZZLES.md Sala 67; DESIGN.md §250;
-// `tools/verify_c4_porcimadascasas.mjs`). OS ECOS COMO PEÇA: A FRASE MUDA DE DONO. Só com `?cap4=1`.
+// `tools/verify_c4_porcimadascasas.mjs`). OS ECOS COMO PEÇA: A FRASE MUDA DE DONO. Publicada em 23/12.
 // O LUGAR: por cima das casas da cidade, a oficina onde os Contáveis separavam as pedras das casas e as desciam por uma boca no chão (a LAJE
 // PARTIDA: embaixo, 25 m, a praça da s10 e as janelas acesas). Três ECOS trabalham, cada um no seu lugar (quem ESCOLHE, na bancada da parede norte,
 // com o rótulo ESCOLHA na frente; quem CONTA, na prateleira ao lado; quem PEGA, no bloco da parede leste), e o quarto lugar é o BANCO VAZIO na beira

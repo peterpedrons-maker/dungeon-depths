@@ -1,5 +1,5 @@
 // CAPÍTULO 4 · SALA 10 · OS QUE FICARAM (docs/cap4/puzzles.md §10; docs/cap4/planta.md §4, §6 e §7; PUZZLES.md Sala 71; DESIGN.md §254;
-// `tools/verify_c4_osqueficaram.mjs`). O RESPIRO 2, A CIDADE DOS ECOS, O CENTRO DO CAPÍTULO: SEM TRAVA no caminho. Só com `?cap4=1`.
+// `tools/verify_c4_osqueficaram.mjs`). O RESPIRO 2, A CIDADE DOS ECOS, O CENTRO DO CAPÍTULO: SEM TRAVA no caminho. Publicada em 23/12.
 // O LUGAR: a cidade dos Contáveis chamados que ficaram, refeita na caverna. Entra-se pelo BALCÃO da s9, 20 m acima da PRAÇA, e desce-se pela ESCADA
 // DAS FACHADAS (os terraços colados à parede norte, em lances que voltam). Na praça: a MESA DE LANCE vazia embaixo do 3º furo, o SINO mudo e a PLACA
 // de pressão na parede leste, o lugar do CONTADOR no muro claro, o LEMA num muro solto (e o beco atrás dele, com a p37), três CASAS abertas com a
@@ -1080,6 +1080,18 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
     conta.historia.update(dt, t);
     conta.riscos.forEach((m, i) => (m.visible = ctx.flag(i ? 'conto2' : 'conto1')));
     conta.update(dt);
+  });
+  // (§280) O FIM, POR ENQUANTO: com o capítulo fechado (o altar), a tela «continua» vem uma vez, 3 s depois de os ecos da 2ª história irem embora, ou
+  // quando ele chega ao portão do capítulo 5, no cais. Dali o jogo segue
+  let fimT = 0;
+  upd.push((dt) => {
+    if (!ctx.flag('cap4') || ctx.flag('fim4') || !ctx.here() || ctx.paused()) return;
+    const q = ctx.player.pos;
+    const portao = ctx.feetY() < YC + 1 && q.z > -3.2 && Math.abs(q.x - SALA.portao_cap5.p[0]) < 4;
+    if (!portao && !(ctx.flag('conto2') && !conta.historia.calado())) return void (fimT = 0);
+    if ((fimT += dt) < (portao ? 1 : 3)) return;
+    ctx.milestone('fim4');
+    ctx.fimPorAgora?.(4);
   });
 
   // ══ A LUZ: o fogo (quente) nas casas, no pé da escada, no sino, na rua e no cais; a fria é uma só (a do furo, acima) ══

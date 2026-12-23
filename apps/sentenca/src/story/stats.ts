@@ -64,7 +64,8 @@ const EVENTS = {
   continuou: 'Continuou um jogo salvo',
   'fim-capitulo-1': 'Terminou o capítulo 1',
   'fim-capitulo-2': 'Terminou o capítulo 2',
-  'fim-capitulo-3': 'Terminou o capítulo 3', // (só com ?cap3=1 por enquanto; DESIGN.md §217)
+  'fim-capitulo-3': 'Terminou o capítulo 3', // (só com ?cap4=0: com o capítulo 4 no jogo, o fecho do 3 é a viagem; DESIGN.md §217)
+  'fim-capitulo-4': 'Terminou o capítulo 4', // (a tela «continua», na cidade; DESIGN.md §280)
   'idioma-pt': 'Escolheu português',
   'idioma-en': 'Escolheu inglês',
   'idioma-es': 'Escolheu espanhol',

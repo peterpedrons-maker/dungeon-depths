@@ -1,5 +1,5 @@
 // CAPÍTULO 4 · SALA 16 · CÉU PEQUENO (docs/cap4/puzzles.md §16; docs/cap4/planta.md §4, §7 e §8; PUZZLES.md Sala 77; `tools/verify_c4_ceupequeno.mjs`).
-// MÁQUINA COM TODAS AS FACES (TROCA + FOGO + PESO + ECO): AS RODAS DENTADAS. Só com `?cap4=1`.
+// MÁQUINA COM TODAS AS FACES (TROCA + FOGO + PESO + ECO): AS RODAS DENTADAS. Publicada em 23/12.
 // O LUGAR: a última galeria, comprida. Entra-se 2 m acima do chão, ao lado da porta de saída; a máquina ocupa a parede leste, para o norte. Num QUADRO de
 // eixos de ferro, onze rodas dentadas soltas (oito de pedra, três de madeira) e quatro presas: a do PRATO (um prato de peso pendurado num cabo), a da
 // PORTA (o cabo que ergue a porta), a da TRANCA (o cabo que tira a barra dela) e a do GRAMPO (presa por uma garra de ferro: não vira).

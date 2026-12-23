@@ -2150,7 +2150,7 @@ num dos três pratos.
   «PORTA»: a porta abre. Passando por ela, o fecho do capítulo 3 («TRÊS · As Testemunhas», com a linha 3) e a tela de fim (o capítulo 4 ainda não
   existe).
 
-## CAPÍTULO 4 · TROCA (em construção; só com `?cap4=1`; o projeto em `docs/cap4/puzzles.md`, a planta em `docs/cap4/planta.md`; o motor e as salas 1 e 2: DESIGN.md §240)
+## CAPÍTULO 4 · TROCA (publicado em 23/12; o projeto em `docs/cap4/puzzles.md`, a planta em `docs/cap4/planta.md`; o motor e as salas 1 e 2: DESIGN.md §240)
 
 ### A Troca (a face 4, o glifo EM VEZ DE): as regras (o motor: `src/scene/engine/troca.ts`, a regra do toque em `src/scene/trocaRegra.js`, `tools/verify_troca.mjs`; a especificação em `docs/cap4/puzzles.md` §M; `docs/REGRAS_FACES.md` §2; o modelo em `tools/troca_modelo.mjs`)
 - **Dois toques:** com a face EM VEZ DE em cima, arremesse (ou posicione) numa **casa** (um encaixe com colar, um gancho de argola, um buraco de
@@ -2218,7 +2218,7 @@ num dos três pratos.
   lanterna no pátio). O ensino só diz ONDE a lanterna vai; o resto da sala (a DOIS é o contrapeso, o peso vai com ela, o lado da troca, a luz
   primeiro) continua sendo daqui. A solução e o custo de chutar não mudam.
 
-### Sala 64 (cap. 4, s3) — Colunas Deitadas — só língua · faixa 3 (`tools/verify_c4_colunasdeitadas.mjs`; `rooms/c4colunasdeitadas.ts`; `docs/cap4/puzzles.md` §3; DESIGN.md §243; só com `?cap4=1`)
+### Sala 64 (cap. 4, s3) — Colunas Deitadas — só língua · faixa 3 (`tools/verify_c4_colunasdeitadas.mjs`; `rooms/c4colunasdeitadas.ts`; `docs/cap4/puzzles.md` §3; DESIGN.md §243)
 - **A sala:** a fileira oeste da colunata caiu: os quatro fustes ficaram uns sobre os outros num monte junto da porta de saída, e o de baixo, **K**,
   atravessa o vão dela. Cada plinto, no lugar, tem o nome talhado: UM, QUATRO e TRÊS com CONFIRMADO; o de K, um remendo de pedra crua, só «DOIS», sem
   a marca. A coluna da fileira leste, **S** («DOIS CONFIRMADO»), caiu para baixo da escada e a escora. A **escada** sobe pela parede leste e acaba na
@@ -2245,7 +2245,7 @@ num dos três pratos.
 - **Palavras:** exige PEGAR (a Lacuna), PEDRA, E, ABRIR, PORTA, UM a CINCO e CONFIRMADO. As frases são propostas (o narrador revisa). Depois dela, no
   corredor, a pergunta q20 (EM VEZ DE).
 
-### Sala 65 (cap. 4, s4) — A Nave — Troca + Peso + Eco · faixa 3 (`tools/verify_c4_nave.mjs`; `rooms/c4nave.ts`; `docs/cap4/puzzles.md` §4; DESIGN.md §243; só com `?cap4=1`)
+### Sala 65 (cap. 4, s4) — A Nave — Troca + Peso + Eco · faixa 3 (`tools/verify_c4_nave.mjs`; `rooms/c4nave.ts`; `docs/cap4/puzzles.md` §4; DESIGN.md §243)
 - **A sala:** a nave do templo, com duas fileiras de colunas de 10 m e uma galeria por cima da nave lateral do leste. Duas balanças **travadas**:
   a **alta**, pendurada da abóbada (o prato oeste, a 4,4 m, com duas GRANDES presas e um gancho que só se toca de baixo; o prato leste, rente ao
   parapeito da galeria, pequeno, com um berço só; o gancho do prato oeste fica embaixo dele) e a **da porta**, no chão (cada prato com um gancho
@@ -2269,7 +2269,7 @@ num dos três pratos.
   ações, 1 em ~272 bilhões. O elo fraco: quem acerta a balança da porta e chuta a alta, ~45 min (2,5 vezes o pensar).
 - **Palavras:** nenhuma.
 
-### Sala 67 (cap. 4, s6; a sala 66 é Onde a Água Cai, o respiro) — Por Cima das Casas — os ecos como peça · faixa 3 (`tools/verify_c4_porcimadascasas.mjs`; `rooms/c4porcimadascasas.ts`, a regra em `scene/porcimaLeitura.js`; `docs/cap4/puzzles.md` §6; DESIGN.md §250; só com `?cap4=1`)
+### Sala 67 (cap. 4, s6; a sala 66 é Onde a Água Cai, o respiro) — Por Cima das Casas — os ecos como peça · faixa 3 (`tools/verify_c4_porcimadascasas.mjs`; `rooms/c4porcimadascasas.ts`, a regra em `scene/porcimaLeitura.js`; `docs/cap4/puzzles.md` §6; DESIGN.md §250)
 - **A sala:** a oficina, por cima das casas da cidade, onde se separavam as pedras; no meio do chão, uma **laje partida** (por ela se vê a praça da
   cidade, 25 m abaixo). Três **ecos** trabalham, cada um no seu lugar: **quem escolhe** (parede norte, à esquerda; uma bancada com dois nichos e o
   rótulo ESCOLHA) olha as duas pedras e pega a **GRANDE** em vez da pequena (duas do mesmo tamanho: não pega nenhuma); **quem conta** (parede norte,
@@ -2307,7 +2307,7 @@ num dos três pratos.
 - **No jogo (21/12, graybox):** resolvida no navegador pela solução acima, com arremessos de verdade (a auto-mira pega cada casa no PC e no celular
   emulado), e a recusa conferida no erro típico (trocar só as tábuas de quem conta e de quem pega).
 
-### Sala 68 (cap. 4, s7) — O Pátio Partido — máquina: a fechadura que se lê dos dois lados · faixa 3 (`tools/verify_c4_patiopartido.mjs`; `rooms/c4patiopartido.ts`, a regra em `scene/patioLeitura.js`; `docs/cap4/puzzles.md` §7; a gema 4 (`patio`) em §7.12; DESIGN.md §252; só com `?cap4=1`, graybox)
+### Sala 68 (cap. 4, s7) — O Pátio Partido — máquina: a fechadura que se lê dos dois lados · faixa 3 (`tools/verify_c4_patiopartido.mjs`; `rooms/c4patiopartido.ts`, a regra em `scene/patioLeitura.js`; `docs/cap4/puzzles.md` §7; a gema 4 (`patio`) em §7.12; DESIGN.md §252; publicado em 23/12, graybox)
 - **A sala:** um pátio do templo partido ao meio: a metade sul de pé (o pátio de cima, por onde se entra), a norte caída 1 m (lajes partidas,
   entulho, a saída). Na beira, a **tela**: seis estelas de pé numa mureta e, no meio, um **portão** de grade com argola; atrás dele, de pé, a **laje**
   que o tranca (DOIS na face que se vê pela grade). No pátio, mais doze estelas soltas nos seus berços (a **guarda**), com caminho em volta. **Cada
@@ -2341,7 +2341,7 @@ num dos três pratos.
   3. **Tente abrir** o nicho: a gema. (Errado: o escuro, as quatro frases voltam; o portão continua aberto.) Duas verdades em 2.944 frases; ~22 h
      para quem não lê.
 
-### Sala 69 (cap. 4, s8) — Entulho — porta-puzzle, Troca + Fogo · faixa 3 (`tools/verify_c4_entulho.mjs`; `rooms/c4entulho.ts`, o fogo em `scene/entulhoFogo.js`; `docs/cap4/puzzles.md` §8; o segredo em §8.12; DESIGN.md §252; só com `?cap4=1`, graybox)
+### Sala 69 (cap. 4, s8) — Entulho — porta-puzzle, Troca + Fogo · faixa 3 (`tools/verify_c4_entulho.mjs`; `rooms/c4entulho.ts`, o fogo em `scene/entulhoFogo.js`; `docs/cap4/puzzles.md` §8; o segredo em §8.12; DESIGN.md §252; publicado em 23/12, graybox)
 - **A sala:** a abóbada caiu pela metade: a oeste está em cima, rachada, pousada em **escoras** de madeira; a leste caiu em dois montes, e um pedaço
   dela pende sobre o canto do sudeste, em mais duas escoras. Entra-se por um **patamar** 2 m acima do chão (dele se vê tudo). A **porta** da saída,
   a oeste, está trancada por **três trancas de pedra**. No chão, **canaletas** de óleo (as setas do capítulo 1) descem da **boca do óleo**, uma lâmpada
@@ -2376,7 +2376,7 @@ num dos três pratos.
 - **A volta (no jogo):** com a porta aberta, as trancas que a Casa repõe ficam **recolhidas** ao longo da parede, ao norte do vão (não barram a
   passagem); continuam casas de pedra, e o segredo sai igual.
 
-### Sala 70 (cap. 4, s9) — A Pedra Mais Velha — a pedra de origem, só língua · faixa 3 (`tools/verify_c4_pedramaisvelha.mjs`; `rooms/c4pedramaisvelha.ts`, a regra em `scene/pedraLeitura.js`; `docs/cap4/puzzles.md` §9; o segredo em §9.12; DESIGN.md §254; só com `?cap4=1`, graybox)
+### Sala 70 (cap. 4, s9) — A Pedra Mais Velha — a pedra de origem, só língua · faixa 3 (`tools/verify_c4_pedramaisvelha.mjs`; `rooms/c4pedramaisvelha.ts`, a regra em `scene/pedraLeitura.js`; `docs/cap4/puzzles.md` §9; o segredo em §9.12; DESIGN.md §254; publicado em 23/12, graybox)
 - **A sala:** entra-se pelo leste, num patamar alto. No caminho, a luz fria do furo cai no chão; depois, o **arco sozinho** e, num estrado, a **pedra
   mais velha** com a pergunta «**ALGUÉM ACENDER CASA ?**», acesa por um **braseiro fechado** que já arde quando se chega. Na parede sul, a **porta do
   balcão** (a argola), com a lei na verga, «**DIZER IGUAL FAZER CONFIRMADO**», e no batente quatro **registros**: «VOCÊ ACENDER BRASEIRO», «NINGUÉM
@@ -2405,7 +2405,7 @@ num dos três pratos.
   apagada. Com a face **EM VEZ DE**, troque o fogo do **braseiro** com a **lâmpada**: a pergunta apaga e, no nicho, aparecem «**JULGAR IGUAL LANÇAR
   CONFIRMADO**», o desenho de um risco que sobe e um dado, e a folha **p36**. (A mesma troca devolve a luz à pergunta; a porta, aberta, não fecha.)
 
-### Sala 71 (cap. 4, s10) — Os Que Ficaram — respiro 2, a cidade dos ecos; a gema 3 (eco e giz) (`tools/verify_c4_osqueficaram.mjs`; `rooms/c4osqueficaram.ts`, a regra da gema em `scene/cidadeNomes.js`; `docs/cap4/puzzles.md` §10; a gema `cidade`; DESIGN.md §254; só com `?cap4=1`, graybox)
+### Sala 71 (cap. 4, s10) — Os Que Ficaram — respiro 2, a cidade dos ecos; a gema 3 (eco e giz) (`tools/verify_c4_osqueficaram.mjs`; `rooms/c4osqueficaram.ts`, a regra da gema em `scene/cidadeNomes.js`; `docs/cap4/puzzles.md` §10; a gema `cidade`; DESIGN.md §254; publicado em 23/12, graybox)
 - **A cidade:** desce-se do balcão pela escada das fachadas até a praça: a **mesa de lance** vazia na luz do 3º furo, o **sino mudo**, a **placa
   de pressão** na parede leste, o **Contador** no muro, o muro do **lema** (no beco atrás dele, a **p37**), o canal, e a rua do canal até o
   **elevador** para a Biblioteca e o cais, onde fica o **portão do capítulo 5**. **Sem trava:** a saída para a s11 é a porta da parede leste da praça.
@@ -2429,7 +2429,7 @@ num dos três pratos.
 - **Custo de chutar:** 1 em 1.533 (um padrão numa parede); quem não lê, ~38 min escrevendo padrões (5,4 vezes o pensar, ~7 min).
 - **Palavras:** exige NOME (cap. 2) e os pontos; mostra ELE (o achado), o lema e os números do Contador.
 
-### Sala 72 (cap. 4, s11) — Portas Iguais — a conversa pelo giz + a Troca · faixa 3 (`tools/verify_c4_portasiguais.mjs`; `rooms/c4portasiguais.ts`, a regra em `scene/portasLeitura.js`; `docs/cap4/puzzles.md` §11; só com `?cap4=1`)
+### Sala 72 (cap. 4, s11) — Portas Iguais — a conversa pelo giz + a Troca · faixa 3 (`tools/verify_c4_portasiguais.mjs`; `rooms/c4portasiguais.ts`, a regra em `scene/portasLeitura.js`; `docs/cap4/puzzles.md` §11)
 - **A sala:** uma rua com quatro casas iguais e, no fim, a porta que julga, com a lei «**PORTA IGUAL NOME CONFIRMADO**». Ao lado de cada porta, uma placa
   com uma palavra talhada: FOGO (noroeste), LIVRO (nordeste), PEDRA (sudeste, a única aberta, com três pontos de giz velho) e CHÃO (sudoeste). Na rua, o
   **marco**: a casa de escrever (à direita), onde está talhada PORTA, e a lisa (à esquerda), onde os quatro ecos respondem. Os ecos leem só os pontos: os da
@@ -2450,7 +2450,7 @@ num dos três pratos.
 - **Custo de chutar:** 1 em 246.546.432. **Palavras:** PORTA, IGUAL, NOME, CONFIRMADO.
 - **Depois dela** (o gancho, sem a cena): o marco `portas` fica salvo, para o sino tocar na volta à praça.
 
-### Sala 73 (cap. 4, s12) — Sem Nome — só língua, sem o dado · faixa 3 (`tools/verify_c4_semnome.mjs`; `rooms/c4semnome.ts`, a regra em `scene/semnomeLeitura.js`; `docs/cap4/puzzles.md` §12; só com `?cap4=1`)
+### Sala 73 (cap. 4, s12) — Sem Nome — só língua, sem o dado · faixa 3 (`tools/verify_c4_semnome.mjs`; `rooms/c4semnome.ts`, a regra em `scene/semnomeLeitura.js`; `docs/cap4/puzzles.md` §12)
 - **A sala:** o Arquivo na rocha. Na parede norte, a estante de noventa nichos: cinco colunas (da esquerda para a direita, 1ª a 5ª). Três fileiras ao alcance da
   mão, pela lousa-painel («Tocar as tábuas»: tocar uma tábua a levanta, tocar um nicho a guarda, tocar outra tábua troca as duas); as duas seguintes só se leem
   da **passarela** (a escada na parede leste). Seis tábuas soltas no pé da estante. Cada coluna guarda as tábuas que **dizem o mesmo**, com outras palavras.
@@ -2469,7 +2469,7 @@ num dos três pratos.
 - **Palavras:** VOCÊ, ALGUÉM, VER, PEGAR, LIVRO, PEDRA, UM, DOIS, TRÊS, ANTES, DEPOIS, E. CONDENADO é só avistado, nas tábuas das outras paredes.
 - **A cena do Escrivão** fica na parede leste, perto da entrada, fora do puzzle: feita em 22/12 (`rooms/semnomeCena.ts`, `DESIGN.md` §270).
 
-### Sala 74 (cap. 4, s13) — Debaixo do Templo — máquina: Troca + Peso + Eco · faixa 3 (`tools/verify_c4_debaixodotemplo.mjs`; `rooms/c4debaixodotemplo.ts`, a regra em `scene/viga.js`; `docs/cap4/puzzles.md` §13; só com `?cap4=1`, graybox)
+### Sala 74 (cap. 4, s13) — Debaixo do Templo — máquina: Troca + Peso + Eco · faixa 3 (`tools/verify_c4_debaixodotemplo.mjs`; `rooms/c4debaixodotemplo.ts`, a regra em `scene/viga.js`; `docs/cap4/puzzles.md` §13; publicado em 23/12, graybox)
 - **A sala:** as fundações. Uma viga de pedra de 17 m em cima de dois tambores: um no meio, um na ponta oeste, plantado dentro da única passagem do muro. Em
   cima dela, seis colares redondos (a 5, 2 e 1 casas do meio para o oeste; a 1, 4 e 5 para o leste); embaixo, quatro ganchos (5 e 4 para o oeste; 2 e 3 para o
   leste). Os cortes na face da viga contam as casas. Tambor grosso pesa 2, fino pesa 1, o dado de Peso e o eco dele pesam 2, o fardo (três grossos) pesa 6.
@@ -2487,7 +2487,7 @@ num dos três pratos.
 - **Errado:** a viga cai: treme, o escuro, tudo de volta, o jogador na entrada. **Custo de testar:** ~13 h.
 - **Palavras:** nenhuma. **O 4º furo da face 6** fica no vestíbulo, atrás do muro.
 
-### Sala 75 (cap. 4, s14) — Verde — respiro 3; a gema 1, a constelação C10 (Troca + língua) (`tools/verify_c4_verde.mjs`; `rooms/c4verde.ts`, a regra em `scene/ceuEmbaixo.js`; `docs/cap4/puzzles.md` §14; a gema `c10`; só com `?cap4=1`, graybox)
+### Sala 75 (cap. 4, s14) — Verde — respiro 3; a gema 1, a constelação C10 (Troca + língua) (`tools/verify_c4_verde.mjs`; `rooms/c4verde.ts`, a regra em `scene/ceuEmbaixo.js`; `docs/cap4/puzzles.md` §14; a gema `c10`; publicado em 23/12, graybox)
 - **O respiro:** nada tranca. A folha p40 fica no caminho (quando existir); o 5º furo da face 6, no meio da gruta.
 - **A gema (a constelação C10):** no chão do fundo, uma moldura aberta e nove colares em grade; nos quatro cantos, cristais miúdos chumbados. O cristal grande,
   num colar fora da moldura, é o único que se move. De um colar da moldura a outro, ele deixa um risco. As quatro fixas são os pontos, os riscos são as
@@ -2499,7 +2499,7 @@ num dos três pratos.
 - **Por que é única:** só TEMPO tem essa moldura e esses pontos; as outras leituras (SALA, MESA, DE NOVO, o ✕) têm outra moldura ou não saem num caminho
   só. **Custo de chutar:** 1 em 4.608.
 
-### Sala 76 (cap. 4, s15) — Embaixo do Rio — os ecos como peça (Troca) · faixa 3 (`tools/verify_c4_embaixodorio.mjs`; `rooms/c4embaixodorio.ts`, a regra em `scene/filaEcos.js`; `docs/cap4/puzzles.md` §15; só com `?cap4=1`, graybox)
+### Sala 76 (cap. 4, s15) — Embaixo do Rio — os ecos como peça (Troca) · faixa 3 (`tools/verify_c4_embaixodorio.mjs`; `rooms/c4embaixodorio.ts`, a regra em `scene/filaEcos.js`; `docs/cap4/puzzles.md` §15; publicado em 23/12, graybox)
 - **A sala:** sete ecos em fila, sentados em bancos. A pedra do começo diz «ALGUÉM DIZER EU VER VOCÊ CONFIRMADO»; cada eco repete na laje dele o que o de antes disse, com
   uma mania: em vez de uma palavra, diz outra. Se a palavra dele não está na frase, ele a repete inteira. A verga: «ANTES IGUAL DEPOIS CONFIRMADO»: o último tem de dizer
   o que a pedra diz. A **EM VEZ DE** troca dois bancos de lugar, com quem está neles.
@@ -2510,7 +2510,7 @@ num dos três pratos.
   que traz ELE tem de falar quando não há VOCÊ.
 - **Errado:** o escuro, os sete voltam aos lugares, o jogador na entrada. **Custo de testar:** ~8 h.
 
-### Sala 77 (cap. 4, s16) — Céu Pequeno — máquina com todas as faces · faixa 3 (`tools/verify_c4_ceupequeno.mjs`; `rooms/c4ceupequeno.ts`, a regra em `scene/rodas.js`; `docs/cap4/puzzles.md` §16; só com `?cap4=1`, graybox)
+### Sala 77 (cap. 4, s16) — Céu Pequeno — máquina com todas as faces · faixa 3 (`tools/verify_c4_ceupequeno.mjs`; `rooms/c4ceupequeno.ts`, a regra em `scene/rodas.js`; `docs/cap4/puzzles.md` §16; publicado em 23/12, graybox)
 - **A sala:** um quadro de rodas dentadas. Presas: a do prato, a da tranca (à direita dela, na mesma fileira), a da porta (mais à direita) e a do grampo (no canto de cima, à
   esquerda), que não vira. Soltas: oito de pedra, três de madeira. Vizinhas viram ao contrário; três em roda travam. As setas talhadas dizem para que lado a tranca e a porta
   têm de virar.
@@ -2524,7 +2524,7 @@ num dos três pratos.
 - **Errado** (queimar a corda com algo fora do lugar, ou com o prato vazio): a máquina treme, o escuro, tudo volta, também as rodas queimadas. **Custo de testar:** ~76 h.
 - **O 6º furo da face 6**, o último e o menor, fica no norte da galeria, longe da máquina.
 
-### Sala 78 (cap. 4, s17) — Quatro Linhas — a porta-puzzle do FIM DO CAPÍTULO 4, faixa 4, e o altar do Deslizar (`tools/verify_c4_quatrolinhas.mjs`; `rooms/c4quatrolinhas.ts`, a regra em `scene/portaConta.js`; `docs/cap4/puzzles.md` §17; só com `?cap4=1`, graybox)
+### Sala 78 (cap. 4, s17) — Quatro Linhas — a porta-puzzle do FIM DO CAPÍTULO 4, faixa 4, e o altar do Deslizar (`tools/verify_c4_quatrolinhas.mjs`; `rooms/c4quatrolinhas.ts`, a regra em `scene/portaConta.js`; `docs/cap4/puzzles.md` §17; publicado em 23/12, graybox)
 - **A sala:** a porta tem quatro linhas, «PORTA DIZER _ _»: um número e uma palavra. Cada uma é verdade se a palavra está escrita, na porta inteira, aquele número de vezes. Contam a
   verga, as próprias linhas e as marcas das ombreiras, que só se leem à luz dos braseiros.
 - **Solução:**
@@ -2537,7 +2537,7 @@ num dos três pratos.
 - **As armadilhas:** contar as pedras e os braseiros da sala; esquecer de contar as próprias linhas; «CINCO DIZER» (ao escrevê-lo, são seis).
 - **Errado:** o escuro; os números, os blocos, o giz e os braseiros voltam ao começo. **Custo de testar:** ~94 h.
 
-### Sala 79 (cap. 4, a volta) — O Museu dos Nomes, na Biblioteca — a folha p22 (Peso) e a gema 2 do capítulo (Troca) · faixa 3 (`tools/verify_c4_museu.mjs`; `rooms/bibMuseu.ts`, a regra em `scene/museuNomes.js`; `docs/cap4/puzzles.md` §18; só com `?cap4=1`)
+### Sala 79 (cap. 4, a volta) — O Museu dos Nomes, na Biblioteca — a folha p22 (Peso) e a gema 2 do capítulo (Troca) · faixa 3 (`tools/verify_c4_museu.mjs`; `rooms/bibMuseu.ts`, a regra em `scene/museuNomes.js`; `docs/cap4/puzzles.md` §18)
 - **O lugar:** cada pedestal é uma balança entre a coisa (o prato) e o nome (a lápide da frente). Cada coisa pesa igual ao nome dela; a CHAVE que falta pende para o nome.
 - **A folha p22 (basta o Peso; dá para pegar antes do Arquivo):**
   1. Ponha o dado de **Peso** no prato vazio da CHAVE (fileira do sul, no fundo, onde está o eco). O prato desce e o nome sobe.

@@ -8,6 +8,7 @@ import { Chalk } from '../chalk';
 import { Sfx } from '../audio';
 import { Place } from '../place';
 import { diary } from '../../story/diary';
+import { GEMS } from '../../story/gems';
 import { dialogue } from '../../story/dialogue';
 import { ui } from '../../story/ui';
 import { progress, type Flag } from '../../story/progress';
@@ -41,6 +42,7 @@ export interface RoomCtxCtx {
   readonly caption: (title: Text, sub: Text, color: string, kind?: 'room' | 'recusa') => void | undefined;
   readonly chalk: Chalk;
   readonly chatFn: (key: string) => void;
+  complete: boolean; // (a tela de fim está na frente)
   readonly clamp: (v: number, a: number, b: number) => number;
   readonly curRoom: number;
   readonly darkK: number;
@@ -224,6 +226,21 @@ export function createRoomCtx(cx: RoomCtxCtx) {
         );
       },
       cartao: (n) => cx.showCard(n, 'close'),
+      fimPorAgora: (n) => {
+        if (cx.complete) return;
+        cx.complete = true;
+        cx.holds++;
+        cx.saveIn = Math.min(cx.saveIn, 0.5);
+        if (document.pointerLockElement) document.exitPointerLock();
+        cx.opts.onComplete?.({
+          gem: GEMS.filter((g) => g.chapter === n).every((g) => diary.hasGem(g.id)),
+          cap: n,
+          segue: () => {
+            cx.complete = false;
+            cx.holds = Math.max(0, cx.holds - 1);
+          },
+        });
+      },
       viaja: () => cx.viagemCabine(idx),
       escolhe: (opcoes, entao) => {
         if (document.pointerLockElement) document.exitPointerLock();

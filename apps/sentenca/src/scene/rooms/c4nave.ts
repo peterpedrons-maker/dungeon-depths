@@ -1,5 +1,5 @@
 // CAPÍTULO 4 · SALA 4 · A NAVE (docs/cap4/puzzles.md §4; docs/cap4/planta.md §4; PUZZLES.md Sala 65; `tools/verify_c4_nave.mjs`).
-// TROCA + PESO + ECO: as duas balanças. Só com `?cap4=1`. DESIGN.md §243.
+// TROCA + PESO + ECO: as duas balanças. Publicada em 23/12. DESIGN.md §243.
 // O LUGAR: a nave do templo, com pé-direito de 10 m, as colunas e, por cima da nave lateral do leste, uma GALERIA. Duas balanças TRAVADAS (o
 // ferrolho do cap. 2) até alguém tentar a porta: a BALANÇA ALTA, pendurada da abóbada (o prato oeste, a 4,4 m, com duas GRANDES presas e um
 // gancho; o leste, pequeno, rente ao parapeito da galeria, um berço só), e a BALANÇA DA PORTA, no chão, diante da saída (cada prato com um gancho

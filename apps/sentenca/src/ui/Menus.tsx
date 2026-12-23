@@ -1249,14 +1249,22 @@ export function LanguagePick({ onPick, snd }: { onPick: (l: Lang) => void; snd: 
 
 // ── O FIM DA DEMONSTRAÇÃO (DESIGN.md §155): a mesma tábua de pedra do kit, com o título, a frase das gemas e duas teclas. `active` = esta tela
 // é a de cima (com os créditos abertos por cima, as setas e o Esc são deles) ──
-export function DemoEnd({ title, text, credits, toTitle, onCredits, onTitle, active, snd }: { title: string; text: string; credits: string; toTitle: string; onCredits: () => void; onTitle: () => void; active: boolean; snd: UiSound }) {
+// (§280) `keep` = o jogo pode seguir depois dela (o fim do último capítulo que existe): a primeira tecla, e o Esc
+export function DemoEnd({ title, text, credits, toTitle, onCredits, onTitle, keep, active, snd }: { title: string; text: string; credits: string; toTitle: string; onCredits: () => void; onTitle: () => void; keep?: { label: string; go: () => void }; active: boolean; snd: UiSound }) {
   const ref = useRef<HTMLDivElement>(null);
   const board = useBoard('board', 'fim-demo', ref);
-  useMenuKeys(active, ref, null, snd);
+  useMenuKeys(active, ref, keep?.go ?? null, snd);
   return (
     <div ref={board} className="board board-s board-q-b done-b">
       <Heading name="fim-demo">{title}</Heading>
       <p className="board-sub">{text}</p>
+      {keep && (
+        <div className="row-btns">
+          <Plaque onClick={keep.go} snd={snd} k="fim-segue">
+            {keep.label}
+          </Plaque>
+        </div>
+      )}
       <div className="row-btns">
         <Plaque onClick={onCredits} snd={snd} k="fim-creditos">
           {credits}

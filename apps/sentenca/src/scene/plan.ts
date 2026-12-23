@@ -22,10 +22,10 @@ export const DURO = DEMO ? true : CAP2 || Q.has('duro');
 // com ?cap3=1, que continua valendo e não muda nada). A porta da Balança Grande leva à descida «Até a Rocha» e às salas do capítulo. Só para teste,
 // ?cap3=0 volta ao jogo de antes: o capítulo 2 acabando na tela de fim da demonstração.
 export const CAP3 = DEMO ? false : CAP2 && Q.get('cap3') !== '0';
-// O CAPÍTULO 4 (DESIGN.md §240; a planta aprovada em docs/cap4/planta.md): SÓ COM ?cap4=1, a chave de teste (como foi a ?cap3=1). Com ela, a
-// METADE B do mundo (DESIGN.md §234, engine/constants.ts) tem as salas feitas do capítulo 4 (a s1 «Pedra Solta» e a s2 «A Obra Parada»), e a
-// viagem do fim do capítulo 3 chega na s1. Sem a chave, nada muda no jogo publicado (a metade B fica vazia e o fecho do 3 é a tela de fim)
-export const CAP4 = DEMO ? false : CAP3 && Q.get('cap4') === '1';
+// O CAPÍTULO 4 (DESIGN.md §240; a planta aprovada em docs/cap4/planta.md): PUBLICADO desde 23/12 (pedido do Pedro; DESIGN.md §280): é o padrão, sem
+// chave na URL (antes só com ?cap4=1, que continua valendo e não muda nada). A METADE B do mundo (§234, engine/constants.ts) tem as 17 salas dele, e
+// a viagem do fim do capítulo 3 chega na s1. Só para teste, ?cap4=0 volta ao jogo de antes: o capítulo 3 acabando na tela de fim.
+export const CAP4 = DEMO ? false : CAP3 && Q.get('cap4') !== '0';
 // (o LINK DE TESTE do capítulo 3, engine/ir.ts: ?cap3=1&ir=rocha começa na Balança Grande resolvida, diante da porta; ?cap3=1&ir=<a sala> começa
 // numa sala. Um jogo de teste que não grava nada no aparelho)
 // (DESIGN.md §210) A SALA DO JUIZ (?ir=juiz, rooms/juizsala.ts): o corredor que se desfaz, o branco, o escuro e a revelação do Juiz, numa sala só,

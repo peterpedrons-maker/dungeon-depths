@@ -68,7 +68,7 @@ export function createSave(cx: SaveCtx) {
       bonus: [...bonusSet].sort((a, b) => a - b),
       gems: (diaryStore.get().gems ?? []).length,
       time: Math.round(cx.playTime),
-      chapter: progress.has('passagem1') ? 2 : 1, // (o capítulo em que o jogador está, para a tela de espaços: depois da passagem 1→2, o 2)
+      chapter: progress.has('passagem3') ? 4 : progress.has('passagem2') ? 3 : progress.has('passagem1') ? 2 : 1, // (o capítulo até onde ele chegou, para a tela de espaços; o 3 e o 4 desde §280)
       duro: DURO, // (DESIGN.md §182: o salvo sabe com que versão do fim do capítulo 1 foi feito)
       done: doneAhead(),
       metade: mundo.metade, // (§234)

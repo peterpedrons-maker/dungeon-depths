@@ -1,5 +1,5 @@
 // CAPÍTULO 4 · SALA 15 · EMBAIXO DO RIO (docs/cap4/puzzles.md §15; docs/cap4/planta.md §4; PUZZLES.md Sala 76; `tools/verify_c4_embaixodorio.mjs`).
-// OS ECOS COMO PEÇA (TROCA): A FILA QUE PASSA A FRASE ADIANTE. Só com `?cap4=1`.
+// OS ECOS COMO PEÇA (TROCA): A FILA QUE PASSA A FRASE ADIANTE. Publicada em 23/12.
 // O LUGAR: uma galeria baixa por baixo do rio do abismo; a água pinga do teto. Ao longo da parede leste, sete ECOS sentados em bancos de pedra, um atrás do
 // outro. Na ponta norte, uma PEDRA com a frase talhada, «ALGUÉM DIZER EU VER VOCÊ CONFIRMADO». Em cima de cada eco, a laje lisa em que ele diz, em
 // pontos de luz, o que ouviu do de antes. Na ponta sul, a porta (a argola), com a lei na verga: «ANTES IGUAL DEPOIS CONFIRMADO».

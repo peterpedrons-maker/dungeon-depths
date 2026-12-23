@@ -16,7 +16,7 @@ export type ChalkMode = 'draw' | 'erase';
 export interface SceneOptions {
   onStick?: (s: StickState) => void;
   onCaption?: (title: string, sub: string, color: string, kind?: 'room' | 'recusa') => void; // ('room': o nome da sala, na letra dela)
-  onComplete?: (info: { gem: boolean; cap: number }) => void; // gem: achou TODAS as gemas do capítulo que fechou (cap)
+  onComplete?: (info: { gem: boolean; cap: number; segue?: () => void }) => void; // gem: achou TODAS as gemas do capítulo que fechou (cap)
   // o cartão de capítulo da passagem (DESIGN.md §122), por cima da imagem desde §191; `stay`: fica (a tela de fim vem por cima dele); `out`: o
   // motor mandou sumir (devagar)
   onChapterCard?: (c: { n: number; kind: 'close' | 'open'; stay?: boolean; out?: boolean } | null) => void;

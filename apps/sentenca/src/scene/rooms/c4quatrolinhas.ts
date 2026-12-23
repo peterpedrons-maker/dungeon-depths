@@ -1,5 +1,5 @@
 // CAPÍTULO 4 · SALA 17 · QUATRO LINHAS (docs/cap4/puzzles.md §17; docs/cap4/planta.md §4 e §7; docs/ROTEIRO_CENAS_4-7.md C4.8; PUZZLES.md Sala 78;
-// `tools/verify_c4_quatrolinhas.mjs`). A PORTA-PUZZLE DO FIM DO CAPÍTULO E O ALTAR DO DESLIZAR. Só com `?cap4=1`.
+// `tools/verify_c4_quatrolinhas.mjs`). A PORTA-PUZZLE DO FIM DO CAPÍTULO E O ALTAR DO DESLIZAR. Publicada em 23/12.
 // O LUGAR: embaixo, um salão; na parede do sul, a PORTA (uma laje de pedra que ocupa o vão da escada) com quatro linhas. Atrás dela, a escada sobe 8 m até o
 // alto: na parede oeste, o ALTAR; na leste, a porta que dá na rua do canal da cidade (a s10), a 20 m do elevador.
 // A REGRA (src/scene/portaConta.js, a MESMA do verificador): cada linha diz «PORTA DIZER n X», e é verdade se X está escrita n vezes em TUDO o que a porta

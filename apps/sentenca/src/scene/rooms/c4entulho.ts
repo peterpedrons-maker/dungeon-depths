@@ -1,5 +1,5 @@
 // CAPÍTULO 4 · SALA 8 · ENTULHO (docs/cap4/puzzles.md §8; docs/cap4/planta.md §4 e §7; PUZZLES.md Sala 69; DESIGN.md §252;
-// `tools/verify_c4_entulho.mjs`). PORTA-PUZZLE (Troca + Fogo): AS TRANCAS DE PEDRA E O FOGO PELO CHÃO. Só com `?cap4=1`. Sem texto nenhum.
+// `tools/verify_c4_entulho.mjs`). PORTA-PUZZLE (Troca + Fogo): AS TRANCAS DE PEDRA E O FOGO PELO CHÃO. Publicada em 23/12. Sem texto nenhum.
 // O LUGAR: a abóbada caiu pela metade. A metade oeste ainda está em cima, rachada, pousada em ESCORAS de madeira (E1, E2, E3); a leste caiu em dois
 // MONTES (o do nordeste, com a BOCA do óleo no alto, e o do sudeste, contra a parede leste, segurado pela CUNHA K), e um pedaço dela PENDE sobre
 // o canto do sudeste, pousado em mais duas escoras (E4, E5). A PORTA da saída (parede oeste) está trancada por TRÊS TRANCAS de pedra (TN, TM, TS).
