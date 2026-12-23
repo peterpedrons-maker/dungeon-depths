@@ -1,0 +1,13 @@
+import { abre } from './abre.mjs';
+const { b, p, er } = await abre('cap4=1&ir=osqueficaram', { width: 960, height: 540 });
+const ev = (f, a) => p.evaluate(f, a);
+const est = () => ev(() => ({ h: window.__historia?.estado().f, f1: window.__mdd.flags().conto1, ls: Object.entries(localStorage).filter(([, v]) => /conto1/.test(v)).map(([k, v]) => [k, (v.match(/conto1[-a-e]*/g) || []).join(' ')]) }));
+await ev(() => window.__mdd.setFlag('portas')); await p.waitForTimeout(1500);
+const i = await ev(() => window.__mdd.state().room);
+console.log('sala', await ev(() => window.__mdd.rooms().findIndex((r) => /Ficaram/.test(JSON.stringify(r))) + 1));
+await ev((i) => window.__mdd.placeIn(i, 6.6, -50.5, -Math.PI / 2, 0, 0), i); await p.waitForTimeout(3500);
+console.log('antes', JSON.stringify(await est()));
+await p.keyboard.press('e'); await p.waitForTimeout(3000); await p.keyboard.press('Escape'); await p.waitForTimeout(3500);
+console.log('depois', JSON.stringify(await est())); await p.screenshot({ path: 'c_depois.png' });
+await p.keyboard.press('j'); await p.waitForTimeout(3000); await p.mouse.click(630, 292); await p.waitForTimeout(2500); await p.screenshot({ path: 'c_l1.png' }); await p.mouse.click(640, 230); await p.waitForTimeout(2500); await p.screenshot({ path: 'c_l2.png' }); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(2200); await p.screenshot({ path: 'c_l3.png' });
+console.log(er); await b.close();

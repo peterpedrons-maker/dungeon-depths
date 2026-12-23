@@ -4,7 +4,7 @@ import { hash, rnd } from '../../scene/chalkdraw';
 import { MENINO, passaros, POVO, sol, sopro } from './diaviva';
 import { nuvens } from './estrelaviva';
 import { chapa, uniao } from './gente';
-import { cl, de, EM_PE, figura, mistura, mix, roda, type Pose, type Roupa, type VCena, type VItem } from './vivo';
+import { cl, de, EM_PE, figura, mistura, mix, roda, suave, andando, type Pose, type Roupa, type VCena, type VGrupo, type VItem } from './vivo';
 
 const TAU = Math.PI * 2;
 
@@ -183,4 +183,144 @@ export const aTabua = (t: number): VCena => {
     ],
     dia: 0.62,
   };
+};
+
+// ══ 6 · A SUBIDA ══ de muito longe, em silhueta, contra o céu da tarde: a Casa ocupa meio quadro. Ele na frente, solto, de mão dada com a filha. Atrás, a cidade
+// inteira, com uma escada comprida e uma corda comprida nos ombros
+// (só a forma, preta: o contorno e os detalhes viram sombra)
+const negro = (i: VItem[]): VItem[] => i.flatMap((q): VItem[] => ('f' in q ? (q.k > 0 && !q.x ? [{ f: q.f, k: 0 }] : []) : 'p' in q && !q.apaga && q.e ? [{ ...q, apaga: true }] : []));
+export const aSubida = (t: number): VCena => {
+  const ce: VItem[] = [];
+  // o céu aceso perto do chão, e mais escuro para cima
+  for (const [y0, k, m] of [[-10, 0.1, 5], [3, 0.2, 5], [12, 0.34, 5], [20, 0.36, 1], [27, 0.5, 1], [34, 0.64, 0]] as const) { const f = [[-6, y0], ...Array.from({ length: 12 }, (_, n) => [n * 12 - 6, y0 + 0.9 * Math.sin(n * 2.3 + y0)]), [126, 60], [-6, 60]]; ce.push({ f, k: 0 }, { f, k, t: m }); }
+  ce.push(...nuvens(t * 1.2 + 24).map((q) => ({ ...q })));
+  // (o sol, já no chão, ao lado da Casa)
+  const sx = 47;
+  const sy = 34;
+  for (let k = 0; k < 22; k++) { const a = Math.PI + (k / 21) * Math.PI; const l0 = 10 + (k % 2) * 1.5; const l1 = l0 + 5 + 5 * hash(k, 3) + Math.sin(t * 2 + k); ce.push({ p: [[sx + Math.cos(a) * l0, sy + Math.sin(a) * l0], [sx + Math.cos(a) * l1, sy + Math.sin(a) * l1]], e: k % 2 ? 0.35 : 0.6, t: 2 }); }
+  ce.push({ f: roda(sx, sy, 9.4, 30), k: 0 }, { f: roda(sx, sy, 8, 30), k: 1, t: 3 });
+  ce.push(...passaros(t, 12, 5, 6, 1.4, 4));
+  // a Casa: enorme, preta, com a beira do lado do sol acesa. (O DOIS à esquerda, o TRÊS à direita; de baixo não se vê o topo)
+  const ca: VItem[] = [];
+  const A = [[68, 3.5], [67.6, 45]];
+  const B = [[92, 0.5], [91.6, 48]];
+  const C = [[131, 5], [131, 46]];
+  const f1 = [A[0], B[0], B[1], A[1]];
+  const f2 = [B[0], C[0], C[1], B[1]];
+  ca.push({ f: f1, k: 0 }, { f: f2, k: 0 }, { f: f1, k: 0.07, t: 5 });
+  const em = (f: number[][], u: number, v: number): number[] => { const a = [mix(f[0][0], f[1][0], u), mix(f[0][1], f[1][1], u)]; const b = [mix(f[3][0], f[2][0], u), mix(f[3][1], f[2][1], u)]; return [mix(b[0], a[0], v), mix(b[1], a[1], v)]; };
+  for (const f of [f1, f2]) { for (let n = 1; n < 12; n++) ca.push({ p: [em(f, 0, n / 12), em(f, 1, n / 12)], fino: true, t: 4 }); for (let n = 0; n < 12; n++) for (let m = 0; m < 6; m++) { const u = (m + (n % 2) * 0.5 + 0.2) / 6.2; if (u < 0.98) ca.push({ p: [em(f, u, n / 12), em(f, u, (n + 1) / 12)], fino: true, t: 4 }); } }
+  const pip = (f: number[][], u: number, v: number) => { const c = Array.from({ length: 23 }, (_, k) => em(f, u + Math.cos((k / 22) * TAU) * 0.1, v + Math.sin((k / 22) * TAU) * 0.065)); ca.push({ f: c, k: 0 }, { p: c, e: 0.5, t: 1 }); };
+  for (const [u, v] of [[0.27, 0.78], [0.72, 0.34]]) pip(f1, u, v);
+  for (const [u, v] of [[0.24, 0.8], [0.5, 0.55], [0.76, 0.3]]) pip(f2, u, v);
+  ca.push({ p: [A[0], B[0], C[0]], e: 0.6, t: 1 }, { p: [A[0], A[1]], e: 1.1, t: 3 }, { p: [B[0], B[1]], e: 0.7, t: 1 }, { p: [A[1], B[1], C[1]], e: 0.5, t: 5 });
+  // o chão que sobe: o adro e a beira da cova; e a cidade, pequena, lá embaixo à esquerda
+  const chao = (x: number) => 56.5 - 9.5 * cl((x + 6) / 78) ** 1.2;
+  const te: VItem[] = [];
+  const lin = Array.from({ length: 23 }, (_, k) => { const x = -6 + k * 6; return [x, chao(x)]; });
+  te.push({ f: [...lin, [126, 64], [-6, 64]], k: 0 }, { f: [...lin, [126, 64], [-6, 64]], k: 0.07, t: 5 }, { p: lin, c: true, e: 0.55, t: 1 });
+  for (let k = 0; k < 38; k++) { const x = hash(k, 8) * 126 - 3; const y = chao(x) + 2 + 14 * hash(k, 9); te.push({ p: [[x - 0.7, y - 1.1], [x, y], [x + 0.5, y - 1.4]], c: true, fino: true, t: 5 }); }
+  const an = 2.1 * t;
+  // ── quem sobe ──
+  const G: VItem[] = [];
+  const anda = (x: number, h: number, r: Roupa, f: number, o: Roupa = {}, m?: number[][]): VItem[] => { const p = andando(x * 1.15 + f, 1); return negro(figura(x, chao(x) + 0.25, h, { ...p, inc: 6 }, { ...r, rosto: 1, vento: -0.35 + 0.12 * Math.sin(t * 5 + f), ...o }, m)); };
+  // (ele e a filha, na frente de todos, sozinhos)
+  const hx = 58.5 + an;
+  const hy = chao(hx);
+  const da = [hx - 4.4, hy - 6.8];
+  G.push(...anda(hx - 8, 11.2, FILHA, 1.4, { pegaD: [da[0], da[1], 1] }), ...anda(hx, 17.4, HOMEM, 0.2, { pegaE: [da[0], da[1], -1] }));
+  // (a faixa: o único claro nele)
+  const fx = hx + 0.9;
+  const fy = hy - 15.7;
+  G.push({ p: [[fx - 1.1, fy - 0.1], [fx + 1.0, fy - 0.35]], e: 0.75, t: 3 }, ...[0, 1].map((n): VItem => ({ p: [[fx - 1.1, fy - 0.1], [fx - 2.4, fy + 0.2 + n * 0.7 + 0.3 * Math.sin(t * 6 + n)], [fx - 3.9, fy + 0.5 + n * 1.2 + 0.5 * Math.sin(t * 6 - 1 + n)]], c: true, e: 0.45, t: 3 })));
+  // (a escada: nos ombros de quatro)
+  const X = (n: number) => 40 + an - n * 5.6;
+  const H = [16.4, 16, 16.6, 15.8, 16.2, 15.6, 16.5, 16, 16.3, 15.7, 16.4];
+  const RS: Roupa[] = [VIZINHO, POVO[2], POVO[1], POVO[0], POVO[3]];
+  const esc = [[X(-0.6), chao(X(-0.6)) - 14.6], [X(3.4), chao(X(3.4)) - 14]];
+  const ex = (u: number, v: number): number[] => [mix(esc[0][0], esc[1][0], u) + 0.3 * v, mix(esc[0][1], esc[1][1], u) - 3 * v];
+  for (let n = 0; n < 11; n++) { const x = X(n); if (x < -10) continue; const y = chao(x); G.push(...anda(x, H[n], RS[n % 5], n * 2.3, n < 4 ? { pegaD: [x + 0.8, y - H[n] * 0.86, 1], pegaE: [x - 0.7, y - H[n] * 0.86, -1] } : { pegaD: [x + 0.9, y - H[n] * 0.8, 1] })); }
+  for (const v of [0, 1]) G.push({ p: [ex(0, v), ex(1, v)], e: 0.85, apaga: true });
+  for (let k = 0; k < 15; k++) G.push({ p: [ex((k + 0.5) / 15, 0), ex((k + 0.5) / 15, 1)], e: 0.6, apaga: true });
+  // (a corda: de ombro em ombro, com a barriga entre um e outro, e o fim que se arrasta)
+  const co: number[][] = [];
+  for (let n = 4; n < 11; n++) { const x = X(n); const y = chao(x) - H[n] * 0.83; co.push([x + 0.4, y - 0.5], [x - 0.5, y - 0.4]); if (n < 10) co.push([x - 2.3, y + 2.6 + 0.4 * Math.sin(t * 5 + n)]); }
+  G.push({ p: [[co[0][0] + 1.8, co[0][1] + 4.6], [co[0][0] + 0.9, co[0][1] + 1], ...co], c: true, e: 2, apaga: true }, { p: [[co[0][0] + 1.8, co[0][1] + 4.6], [co[0][0] + 0.9, co[0][1] + 1], ...co], c: true, e: 0.75, t: 3 });
+  return { g: [{ i: ce, ferve: 4 }, { i: ca, ferve: 0 }, { i: te, ferve: 0 }, { i: G, ferve: 2, treme: 0.06 }], dia: 0.8 };
+};
+
+// ══ 7 · OS DOIS NÓS ══ ao pé da escada, pai e filha. Ele desamarra a faixa da testa e a amarra no pulso dela. Ela segura um dedo dele. O dedo escorrega
+export const doisNos = (t: number): VCena => {
+  const Y = 59;
+  const g: VGrupo[] = [];
+  // a parede da Casa, enorme, de blocos; a escada encostada nela; o chão
+  const pa: VItem[] = [{ f: [[-6, -12], [126, -12], [126, 50], [-6, 50]], k: 0.1, t: 5 }];
+  for (let r = 0; r < 7; r++) { const y = -12 + r * 9; pa.push({ p: [[-6, y], [126, y]], fino: true, t: 5 }); for (let k = -1; k < 6; k++) { const x = k * 25 + (r % 2) * 12.5; pa.push({ p: [[x, y], [x, y + 9]], fino: true, t: 5 }); } }
+  // (uma pinta da Casa, cortada pelo quadro: é ao pé dela que eles estão)
+  pa.push({ f: roda(14, -4, 17, 34), k: 0 }, { p: roda(14, -4, 17, 34), e: 0.7, t: 1 }, { p: roda(14, -4, 15.4, 34).slice(18, 33), fino: true, t: 5 });
+  pa.push({ f: [[-6, 50], [126, 50], [126, 64], [-6, 64]], k: 0 }, { f: [[-6, 50], [126, 50], [126, 64], [-6, 64]], k: 0.3, t: 5 }, { p: [[-6, 50], [126, 50]], e: 0.6 });
+  const es: VItem[] = [];
+  const E = (u: number, v: number): number[] => [mix(100, 108, u) + v * 9, mix(58, -14, u)];
+  for (const v of [0, 1]) es.push({ p: [E(0, v), E(1, v)], e: 2.6, apaga: true }, { p: [E(0, v), E(1, v)], e: 1.4, t: 1 });
+  for (let k = 0; k < 11; k++) es.push({ p: [E((k + 0.4) / 11, 0), E((k + 0.4) / 11, 1)], e: 1.8, apaga: true }, { p: [E((k + 0.4) / 11, 0), E((k + 0.4) / 11, 1)], e: 0.9, t: 1 });
+  // quem espera, atrás: parados; o vizinho segura a escada
+  const tr: VItem[] = [...figura(8, 56, 47, { ...EM_PE, cab: 7, inc: 2 }, { ...POVO[2], rosto: 1, vento: sopro(t, 4) }), ...figura(22, 55, 45, { ...EM_PE, cab: 8 }, { ...POVO[1], rosto: 1, vento: sopro(t, 22) }), ...figura(92, 56, 47, { ...EM_PE, cab: -9, inc: -2 }, { ...VIZINHO, rosto: -1, vento: sopro(t, 90), pegaD: [102, 27, 1] })];
+  g.push({ i: pa, ferve: 0 }, { i: es, ferve: 0 }, { i: tr.map((q) => (q.t === undefined || q.t < 4 ? { ...q, t: 5 } : q)), ferve: 3 });
+  // ── o tempo ── desata (0,4–1,0), leva a faixa ao pulso (1,0–1,55), dá um nó (1,7) e outro (2,6); ela pega o dedo dele; ele escorrega (3,1)
+  const solta = t > 1.0;
+  const ca = de(t, 1.0, 1.5);
+  const no1 = Math.sin(cl((t - 1.55) / 0.42) * Math.PI);
+  const no2 = Math.sin(cl((t - 2.38) / 0.4) * Math.PI);
+  const pux = Math.max(no1, no2);
+  const vai = suave((t - 3.0) / 0.55); // (o dedo escorrega; a mão se afasta)
+  const KX = 44;
+  const H = 66;
+  const FX = 78.5;
+  const FH = 45;
+  // o pulso dela
+  const W = [64.6 + 0.4 * vai, 31 + 0.3 * Math.sin(t * 2.2) + 1.2 * vai];
+  const baixa = 7 * de(t, 1.2, 1.6) + 5 * vai;
+  // as mãos dele
+  const nuca = [42 + 0.7 * Math.sin(t * 13) * (t > 0.35 ? 1 : 0.2), 7.2];
+  let mE: number[];
+  let mD: number[];
+  if (!solta) { const u = suave(t / 0.38); mE = [mix(40, nuca[0] - 0.8, u), mix(40, nuca[1] + 1.4, u), -1]; mD = [mix(52, nuca[0] + 1.3, u), mix(40, nuca[1] - 0.6, u), 1]; }
+  else {
+    mE = [mix(nuca[0], W[0] - 2.6 - 4.2 * pux, ca), mix(9, W[1] + 1.4 + 1.2 * pux, ca), 1];
+    mD = [mix(nuca[0] + 5, W[0] - 1.2 + 4.6 * pux, ca), mix(8, W[1] - 2.8 - 1.9 * pux, ca), -1];
+    const ab = 4.5 * Math.sin(cl((t - 1.0) / 0.55) * Math.PI) ** 0.6; // (as mãos se abrem: vê-se a tira inteira)
+    mE = [mE[0] - ab, mE[1] + 0.4 * ab, mE[2]];
+    mD = [mD[0] + ab, mD[1] - 0.3 * ab, -1];
+    const p = de(t, 2.72, 2.95); // (o dedo, estendido para a mão dela)
+    mD = [mix(mD[0], W[0] - 6.4 - 6 * vai, p), mix(mD[1], W[1] + 0.6 + 1 * vai, p), -1];
+    mE = [mix(mE[0], 47, p), mix(mE[1], 40, p), 1];
+  }
+  const aponta = t > 2.8;
+  const ele = figura(KX, Y, H, { le: [14, -82], ld: [40, -4], be: [30, 60], bd: [40, 70], inc: mix(3, 13, de(t, 0.9, 1.4)) - 3 * vai, cab: 4 + baixa }, { ...(solta ? SEM_FAIXA : HOMEM), rosto: 1, vento: 0.5 * sopro(t, 40), pegaE: mE, pegaD: mD, ...(aponta ? { dedoD: true } : {}) });
+  const cabF = -7 + 9 * de(t, 3.0, 3.4); // (ela olha o pulso; depois, para ele)
+  const ela = figura(FX, Y, FH, { ...EM_PE, le: [-6, -3], ld: [7, 3], bd: [10, 4], inc: -3 - 3 * vai, cab: cabF }, { ...FILHA, rosto: -1, vento: sopro(t, 78), pegaE: [W[0] - 1.4, W[1] + 0.3, 1] });
+  // ── a faixa ── nas mãos dele; em volta do pulso; as pontas puxadas; e as duas pontas soltas
+  const fa: VItem[] = [];
+  const pano = (p: number[][], w: number): VItem[] => [{ p, c: true, e: w + 1, apaga: true }, { p, c: true, e: w, t: 3 }];
+  const dentes = (a: number[], b: number[]) => ({ p: Array.from({ length: 7 }, (_, k) => [mix(a[0], b[0], k / 6), mix(a[1], b[1], k / 6) + (k % 2 ? 0.35 : -0.35)]), apaga: true, fino: true }) as VItem;
+  if (solta && t < 1.55) {
+    // (a tira inteira, entre as duas mãos, com a barriga e as pontas)
+    const m = [(mE[0] + mD[0]) / 2, (mE[1] + mD[1]) / 2 + 3.4 * (1 - 0.3 * ca)];
+    fa.push(...pano([[mE[0] - 2.4, mE[1] + 3 + 0.4 * Math.sin(t * 9)], [mE[0], mE[1]], m, [mD[0], mD[1]], [mD[0] + 3, mD[1] + 2.6 + 0.5 * Math.sin(t * 9)]], 1.35), dentes([mE[0], mE[1] + 1.6], m));
+  } else if (t >= 1.55) {
+    const A = [W[0] + 1.9, W[1] - 1.7];
+    const B = [W[0] + 2.5, W[1] + 1.7];
+    fa.push(...pano([A, [W[0] + 1.6, W[1]], B], 2.1));
+    fa.push({ p: [[A[0] - 0.3, A[1] + 0.6], [A[0] + 0.8, A[1] + 1.3], [A[0] - 0.4, A[1] + 2], [A[0] + 0.8, A[1] + 2.7]], apaga: true, fino: true });
+    if (pux > 0.05) fa.push(...pano([[W[0] + 1.4, W[1] - 1.2], [mE[0], mE[1]]], 0.95), ...pano([[W[0] + 1.6, W[1] - 1.2], [mD[0], mD[1]]], 0.95));
+    else for (const n of [0, 1]) { const b = Math.sin(t * 5 + n * 1.8); fa.push(...pano([[W[0] + 1.8, W[1] + 1.4], [W[0] + 1.5 + n * 2 + 0.3 * b, W[1] + 4.2], [W[0] + 1.4 + n * 3.2 + 0.9 * b, W[1] + 7.2 - n]], 1.05)); }
+    // (o nó: um, depois dois)
+    for (let n = 0; n < (t > 2.6 ? 2 : t > 1.75 ? 1 : 0); n++) fa.push({ f: roda(W[0] + 1.5 + n * 1.0, W[1] - 1.5 + n * 0.3, 1.15, 10), k: 0 }, { f: roda(W[0] + 1.5 + n * 1.0, W[1] - 1.5 + n * 0.3, 0.8, 10), k: 1, t: 3 });
+  }
+  const sm: VItem[] = [{ f: roda(KX + 6, Y + 0.6, 17, 18, 2), k: 0 }, { f: roda(FX + 3, Y + 0.6, 9, 16, 1.4), k: 0 }];
+  g.push({ i: sm, ferve: 0 }, { i: ele, ferve: 2 }, { i: ela, ferve: 2 }, { i: fa, ferve: 3 });
+  // (os dedos dela, fechados em volta do dedo dele)
+  if (t > 2.85 && vai < 0.45) g.push({ i: [0, 1, 2].map((k): VItem => ({ p: [[W[0] - 3.9 + k * 0.85 + 2 * vai, W[1] - 0.5], [W[0] - 4.1 + k * 0.85 + 2 * vai, W[1] + 1.6]], e: 0.85, t: 3 })), ferve: 3 });
+  g.push({ i: passaros(t, 30, 2, 0, 1, 1) });
+  return { g, dia: 0.6 };
 };

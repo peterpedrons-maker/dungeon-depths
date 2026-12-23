@@ -128,7 +128,7 @@ let ERA = 0;
 const sumiu = (n: number) => ERA > 0 && hash(n * 31 + 7, n * 17 + 3) * 0.94 + 0.03 < ERA;
 
 // ── uma casa de pedra: a porta em arco, as janelas acesas, a barra de dentes, as pontas das vigas ──
-const fachada = (R: Risco, seed: number, y0: number, h: number, d: number, porta: boolean) => (_f: string, at: (u: number, y: number) => V3, w: number): VItem[] => {
+export const fachada = (R: Risco, seed: number, y0: number, h: number, d: number, porta: boolean) => (_f: string, at: (u: number, y: number) => V3, w: number): VItem[] => {
   const q = rnd(seed * 977 + (_f === 'fr' ? 3 : 71));
   const i: VItem[] = [];
   if (d > 110) return i;

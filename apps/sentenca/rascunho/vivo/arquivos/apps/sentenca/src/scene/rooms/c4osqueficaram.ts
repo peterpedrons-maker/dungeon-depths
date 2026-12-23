@@ -36,6 +36,9 @@ import { argola } from '../argola'; // (§245) a tampa que julga
 import { leito } from '../leito';
 import { makeContadorConta, toothFromBumps } from './contador';
 import { contadorConta } from './c4historia';
+import { CONTO_FLAG } from '../../story/conto';
+import { muralTexture } from '../muralgiz';
+import { MURAL_H, MURAL_W, muralBoca, muralCidade } from '../muralHistorias';
 import { contaMoradores, type QuemSome } from './c4conta'; // (a cena do Contador e os ecos que somem)
 import { aguaCidade, arteCidade, cabineElevador, juntaAtlas } from './c4cidadeArte'; // (§255) a arte da cidade e a água que corre
 
@@ -1055,12 +1058,27 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
     ];
     // (quem desce para ouvir: os cinco da praça e cinco das janelas)
     const descem = [...perto.filter((pe) => /^(M1|M2|K1|S1|A1)$/.test(pe.k)).map((pe) => (v: number) => pe.fig.some(v)), ...[0, 4, 8, 12, 16].map((i) => (v: number) => longe.some(i, v))];
+    // o que ele deixou riscado: um desenho por história contada, no alto do muro dele, um de cada lado
+    const LM = 1.58;
+    const riscos = ([1, 2] as const).map((n) => {
+      const tex = muralTexture(n === 1 ? muralCidade() : muralBoca(), { w: MURAL_W, h: MURAL_H, ppu: 1.7, seed: 1700 + n, fundo: 'nada', tone: 0.95, traco: 2 });
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(LM, (LM * MURAL_H) / MURAL_W), new THREE.MeshLambertMaterial({ map: tex, transparent: true, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -2 }));
+      m.position.set(X1 - 0.045, 2.98, cz + (n === 1 ? -0.82 : 0.82));
+      m.rotation.y = -Math.PI / 2;
+      m.userData.noCollide = true;
+      m.userData.noPlan = true;
+      m.name = `riscoHistoria${n}`;
+      m.visible = ctx.flag(CONTO_FLAG[n]);
+      kit.group.add(m);
+      return m;
+    });
     const historia = contadorConta({ ctx, pai: kit.group, p: V(X1, cy, cz), sino: V(SALA.sino.p[0], 2.6, SALA.sino.p[1]), longe: descem });
-    return { ...contaMoradores({ ctx, contador, p: V(X1, cy, cz), ecos, calado: historia.calado }), historia };
+    return { ...contaMoradores({ ctx, contador, p: V(X1, cy, cz), ecos, calado: historia.calado }), historia, riscos };
   })();
   interactables.push(...conta.historia.interactables);
   upd.push((dt, t) => {
     conta.historia.update(dt, t);
+    conta.riscos.forEach((m, i) => (m.visible = ctx.flag(i ? 'conto2' : 'conto1')));
     conta.update(dt);
   });
 

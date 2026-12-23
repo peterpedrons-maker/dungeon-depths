@@ -5,9 +5,10 @@ import { HISTORIA1, HISTORIA2 } from '../../story/c4contador';
 import type { ContoN } from '../../story/conto';
 import { celeiro, consertam, jarroCai, naQuina, partida, pequenoDemais, ruaDeDia, ultimoTijolo } from './casafeita';
 import { aSombra, cacoAoPe, cidadeComCasa, luzEntra, mesmaCorda, osAnos, tamanhoDoMorro } from './casafeita2';
-import { doAlto, naPraca } from './cidadeviva';
-import { aTabua } from './noitefeita';
+import { aSubida, aTabua, doisNos } from './noitefeita';
 import { aTrava, oQuadroGira } from './noitefeita2';
+import { aAgua, aguaVolta, elaPartiu, osDedos, quebrada, seco } from './noitecanal';
+import { aColher, aEspera, aManha, asCabecas, casaNaCova, oPreto } from './noitefeita3';
 import type { Plano } from './prologovivo';
 import { HORA, type VCena } from './vivo';
 
@@ -30,7 +31,6 @@ const monta = (linhas: string[][], lista: PlanoConto[], fim: () => VCena): Filme
 
 // ══ 1 · A CASA («O Que Ele Contou»): os atos da música: 0 a cidade · 1 o celeiro, a cidade partida · 2 a ideia do menino · 3 a obra · 4 a Casa pronta
 // (os sons que começam por `c1` são só desta história: scene/audio.ts)
-const RASCUNHO = (t: number) => naPraca(t); // (provisório: um plano ainda sem desenho)
 const LISTA1: PlanoConto[] = [
   { d: 5.5, f: ruaDeDia, ato: 0, leg: [0, 1.2], sons: [[0, 'c1rua']] }, // 1 a rua, de dia; o morro liso
   { d: 4.0, f: ultimoTijolo, ato: 0, leg: [0, 0, 2.2], sons: [[1.9, 'c1tijolo']] }, // 2 o último tijolo
@@ -49,13 +49,25 @@ const LISTA1: PlanoConto[] = [
 ];
 // ══ 2 · O JULGAMENTO («Noite em Claro») ══
 const LISTA2: PlanoConto[] = [
-  { d: 5.5, f: aTabua, ato: 1, leg: [1, 0.3, 3.1] }, // 8 a tábua: os quatro acenam (3,3), levantam as mãos (3,8), ele cai
-  { d: 5.5, f: aTrava, ato: 1 }, // 9 a trava
-  { d: 5.5, f: oQuadroGira, ato: 2 }, // 10 dentro
-  { d: 4, f: RASCUNHO, ato: 0, leg: [0, 0.5] },
+  { d: 4.5, f: aAgua, ato: 0, sons: [[0, 'c2canal'], [2.8, 'c2comporta'], [3.4, 'c2pes']] }, // 1 a água, até a comporta
+  { d: 4.0, f: seco, ato: 0, sons: [[0, 'c2seca']] }, // 2 o mesmo caminho, seco
+  { d: 4.5, f: quebrada, ato: 1, leg: [0, 0.5], sons: [[0.2, 'c2passos']] }, // 3 ele, dentro do canal, com metade da tábua
+  { d: 4.0, f: elaPartiu, ato: 1, sons: [[0.8, 'c2eu'], [2.0, 'c2pilar']] }, // 4 ele quer explicar
+  { d: 4.0, f: osDedos, ato: 1, sons: [[0.6, 'c2ele'], [1.4, 'c2eles'], [2.2, 'c2racha']] }, // 5 os dedos
+  { d: 3.5, f: aSubida, ato: 2, sons: [[0, 'c2sobem']] }, // 6 a cidade sobe
+  { d: 4.0, f: doisNos, ato: 2, sons: [[0.4, 'c2pano'], [1.7, 'c2no'], [3.1, 'c2dedo']] }, // 7 os dois nós
+  { d: 5.5, f: aTabua, ato: 2, leg: [1, 0.3, 3.1], sons: [[0, 'c2tabua'], [3.3, 'c2aceno'], [3.8, 'c2maos']] }, // 8 a tábua
+  { d: 5.5, f: aTrava, ato: 3, sons: [[0.1, 'c2puxam'], [2.1, 'c2trava'], [3.0, 'c2quina'], [4.0, 'c2cai']] }, // 9 a trava
+  { d: 5.5, f: oQuadroGira, ato: 3, sons: [[0, 'c2dentro'], [0.8, 'c2boca'], [2.2, 'c2boca'], [3.6, 'c2boca']] }, // 10 dentro
+  { d: 5.5, f: aEspera, ato: 3, leg: [2, 0.8, 5.0], sons: [[0, 'c2espera']] }, // 11
+  { d: 5.5, f: aManha, ato: 3, leg: [3, 2.8], sons: [[0, 'c2aurora'], [0.6, 'c2quina'], [2.3, 'c2assenta'], [3.0, 'c2passaros']] }, // 12
+  { d: 5.5, f: asCabecas, ato: 4, leg: [3, 0, 1.4], sons: [[1.8, 'c2cabecas'], [3.6, 'c2desce']] }, // 13
+  { d: 4.0, f: aguaVolta, ato: 4, sons: [[0.6, 'c2encaixa'], [1.4, 'c2volta']] }, // 14 a tábua nova; a água volta
+  { d: 6.0, f: aColher, ato: 4, sons: [[0, 'c2festa'], [2.6, 'c2colher']] }, // 15
+  { d: 3.5, f: oPreto, ato: 4, sons: [[0, 'c2longe'], [1.7, 'c2preto']] }, // 16
 ];
 
 export const CONTOS: Record<ContoN, Filme> = {
   1: monta(HISTORIA1, LISTA1, cidadeComCasa),
-  2: monta(HISTORIA2, LISTA2, () => doAlto(0)),
+  2: monta(HISTORIA2, LISTA2, casaNaCova),
 };

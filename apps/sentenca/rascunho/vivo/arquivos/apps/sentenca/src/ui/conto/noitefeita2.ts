@@ -12,7 +12,7 @@ const G = Math.PI / 180;
 type V3 = [number, number, number];
 const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 // uma linha do tempo: [segundo, valor], com passagem suave
-const linha = (t: number, ks: [number, number][]): number => { for (let k = 1; k < ks.length; k++) if (t < ks[k][0]) return mix(ks[k - 1][1], ks[k][1], suave((t - ks[k - 1][0]) / (ks[k][0] - ks[k - 1][0]))); return ks[ks.length - 1][1]; };
+export const linha = (t: number, ks: [number, number][]): number => { for (let k = 1; k < ks.length; k++) if (t < ks[k][0]) return mix(ks[k - 1][1], ks[k][1], suave((t - ks[k - 1][0]) / (ks[k][0] - ks[k - 1][0]))); return ks[ks.length - 1][1]; };
 
 // ══ A CASA TOMBADA ══ a mesma Casa, girada `psi` graus para a direita em volta da aresta de baixo da face do TRÊS (é onde ela fica na quina); `anda` = quanto a
 // aresta escorregou na tigela. As faces que a câmera vê: o DOIS sempre de frente; o TRÊS, o UM e o QUATRO conforme ela vira. A do SEIS nunca se desenha
@@ -64,10 +64,10 @@ export const casaTomba = (R: Risco, psi: number, anda = 0, o: { luz?: number } =
 
 // ══ A COVA, DE PERTO ══ vista da beira; o ângulo 0 é o lado da câmera. A laje da beira tem a mesma barra de dentes da mesa de lance: a cova é a mesa grande
 const LADO9 = -19; // (graus: de onde se olha, contado da cidade)
-const noAnel = (r: number, y: number, g: number): V3 => { const a = (g + LADO9) * G; return [MEIO[0] + Math.sin(a) * r, y, MEIO[1] - Math.cos(a) * r]; };
+export const noAnel = (r: number, y: number, g: number): V3 => { const a = (g + LADO9) * G; return [MEIO[0] + Math.sin(a) * r, y, MEIO[1] - Math.cos(a) * r]; };
 const anel = (r: number, y: number, a = -180, b = 180, n = 72): V3[] => Array.from({ length: n + 1 }, (_, k) => noAnel(r, y, mix(a, b, k / n)));
 const FUNDO = 29;
-const covaPerto = (R: Risco, luz: number): VItem[] => {
+export const covaPerto = (R: Risco, luz: number): VItem[] => {
   const o: VItem[] = [];
   const chao = anel(BEIRA + 60, ALTO - 1.5);
   void chao;
@@ -89,7 +89,7 @@ const covaPerto = (R: Risco, luz: number): VItem[] => {
   return o;
 };
 // o chão em volta, os montes, o céu baixo
-const emVolta = (R: Risco): VItem[] => {
+export const emVolta = (R: Risco): VItem[] => {
   const o: VItem[] = [];
   const h0 = R.L.ponto([MEIO[0] + Math.sin((180 + LADO9) * G) * 900, 0, MEIO[1] - Math.cos((180 + LADO9) * G) * 900]);
   const y = h0 ? h0.y : 25;
@@ -106,11 +106,11 @@ const emVolta = (R: Risco): VItem[] => {
 
 // ══ 9 · A TRAVA ══ a cova inteira, a Casa no meio. De um lado só, a cidade em fila, com a corda. Dois puxões no mesmo compasso; a trava sai; ela se inclina,
 // PARA na quina, e cai
-const SAI9 = 1.95;
+const SAI9 = 2.05;
 const QUINA9 = 3.0;
 const CAI9 = 4.0;
 const CAM9: Cam = { p: [0, 0, 0], yaw: 0, pitch: -13, f: 47 };
-const daBeira = (D: number, alto: number, lado: number, pitch: number, f: number): Cam => { const a = LADO9 * G; const p: V3 = [MEIO[0] + Math.sin(a) * D + Math.cos(a) * lado, alto, MEIO[1] - Math.cos(a) * D + Math.sin(a) * lado]; return { ...CAM9, p, yaw: -a / G, pitch, f }; };
+export const daBeira = (D: number, alto: number, lado: number, pitch: number, f: number): Cam => { const a = LADO9 * G; const p: V3 = [MEIO[0] + Math.sin(a) * D + Math.cos(a) * lado, alto, MEIO[1] - Math.cos(a) * D + Math.sin(a) * lado]; return { ...CAM9, p, yaw: -a / G, pitch, f }; };
 const LISTA9: [number, Roupa][] = [[0, VIZINHO], [1, POVO[2]], [2, POVO[1]], [3, POVO[0]], [4, POVO[3]], [5, { ...POVO[2], listras: 1, cabelo: 'coque' }], [6, POVO[1]], [7, POVO[0]], [8, POVO[3]]];
 export const aTrava = (t: number): VCena => {
   const R = new Risco(daBeira(94, 27, -2, -10, 49));
@@ -185,16 +185,16 @@ export const aTrava = (t: number): VCena => {
   po.push(...poeira(nx0, ny0 + 1, 5, t - SAI9 + 0.1, { n: 12, r: 2, vida: 1.1, sobe: 5 }), ...poeira(bx, by, 0.24 * bk * 20, t - SAI9 - 0.35, { n: 12, r: 2, vida: 1.3, sobe: 4, sd: 2 }));
   const en: VItem[] = [];
   if (bate > -0.12) {
-    const u = cl((bate + 0.12) / 1.0);
+    const u = cl((bate + 0.12) / 0.6);
     const v = 1 - (1 - u) ** 2.4;
     const q = rnd(5);
     const bs: [number, number, number][] = [];
-    for (let k = 0; k < 34; k++) {
+    for (let k = 0; k < 40; k++) {
       const a = q() * TAU;
       const d = Math.sqrt(q()) * mix(16, 36, v);
-      const p = R.L.ponto([MEIO[0] + Math.sin(a) * d, 2 + (2 + 46 * (1 - (d / 40) ** 2) * q()) * v, MEIO[1] - Math.cos(a) * d]);
+      const p = R.L.ponto([MEIO[0] + Math.sin(a) * d, 2 + (2 + 56 * (1 - (d / 42) ** 2) * q()) * v, MEIO[1] - Math.cos(a) * d]);
       const w = 0.6 + 0.6 * q();
-      if (p) bs.push([p.x + 0.4 * Math.sin(t * 2 + k), p.y, (2 + 9.5 * v) * p.k * w]);
+      if (p) bs.push([p.x + 0.4 * Math.sin(t * 2 + k), p.y, (2 + 13 * v) * p.k * w]);
     }
     const p0 = pc([MEIO[0], 2, MEIO[1]]);
     en.push(...massa(bs, cl(v * 2.2), t, { chao: p0[1] + 2.5, e: 0.5 }));
@@ -202,11 +202,11 @@ export const aTrava = (t: number): VCena => {
   // (a escada, tirada, deitada na laje da beira; quem não puxa, olha)
   const lado: VItem[] = [];
   { const a = noAnel(59, ALTO, 11); const b = noAnel(55, ALTO, 38); const w = 0.085; const P = (u: number, v: number): V3 => [mix(a[0], b[0], u) + v * (b[2] - a[2]) * w, ALTO + 0.2, mix(a[2], b[2], u) - v * (b[0] - a[0]) * w]; for (const v of [-0.5, 0.5]) lado.push(...R.r([P(0, v), P(1, v)], { e: 1.2, apaga: true }), ...R.r([P(0, v), P(1, v)], { e: 0.6 })); for (let k = 0; k < 13; k++) lado.push(...R.r([P((k + 0.5) / 13, -0.5), P((k + 0.5) / 13, 0.5)], { e: 0.35 })); }
-  { const p = pc(noAnel(69.5, ALTO, 13)); const h = 3 * p[2]; const su = de(t, CAI9 + 0.5, CAI9 + 0.75); lado.push(...comFaixaNoPulso(p[0], p[1], h, { ...EM_PE, be: [mix(-10, -60, su), mix(20, -150, su)], bd: [14, 8], inc: -5 * su, cab: -5 }, { ...FILHA, rosto: 2, vento: sopro(t, 80) * 1.3 + 0.8 * su }, t)); }
+  { const p = [101, 56.5]; const h = 25; const su = de(t, CAI9 + 0.5, CAI9 + 0.75); lado.push(...comFaixaNoPulso(p[0], p[1], h, { ...EM_PE, be: [mix(-10, -60, su), mix(20, -150, su)], bd: [14, 8], inc: -5 * su, cab: -5 }, { ...FILHA, rosto: 2, vento: sopro(t, 80) * 1.3 + 0.8 * su }, t)); }
   const treme = bate > 0 && bate < 0.5 ? 0.9 * Math.exp(-bate * 7) * Math.sin(bate * 60) : t > SAI9 && t < QUINA9 ? 0.1 * Math.sin(t * 47) : 0;
   const g = [
     { i: [...sol(15, 12, 5.2, t), ...nuvens(t * 1.6 + 8), ...passaros(t, t > CAI9 + 0.5 ? 20 + 26 * (t - CAI9 - 0.5) : 84, 8, 7, 1.3, 3)], ferve: 3, t: 0 }, { i: emVolta(R), ferve: 0 }, { i: covaPerto(R, 1), ferve: 0 }, { i: sm, ferve: 0 },
-    { i: casa, ferve: s1 > 0 ? 2 : 0 }, { i: [...corda(c1, 0.42), ...bl], ferve: 3 }, { i: po }, { i: en, ferve: 2 }, { i: [...lado, ...mk], ferve: 0 }, { i: c2.slice(1).flatMap((q, k) => corda([c2[k], q], 0.26 + 0.03 * k)), ferve: 3 }, { i: gente, ferve: 2 }, { i: o },
+    { i: bate > 0.42 ? [] : casa, ferve: s1 > 0 ? 2 : 0 }, { i: [...corda(c1, 0.42), ...bl], ferve: 3 }, { i: po }, { i: en, ferve: 2 }, { i: [...lado, ...mk], ferve: 0 }, { i: c2.slice(1).flatMap((q, k) => corda([c2[k], q], 0.26 + 0.03 * k)), ferve: 3 }, { i: gente, ferve: 2 }, { i: o },
   ];
   if (treme) for (const x of g) (x as { dy?: number }).dy = treme;
   return { g, dia: 0.5 };
@@ -214,7 +214,11 @@ export const aTrava = (t: number): VCena => {
 
 // ══ 10 · DENTRO ══ a sala gira em volta de nós: o chão vira parede, a parede vira teto. Ele escorrega sempre para o mais baixo. A boca passa por ele: estrelas; a cova
 // lá embaixo, com as luzinhas de quem espera; estrelas outra vez. No fim, preto
-export const oQuadroGira = (t: number): VCena => {
+// (o tempo do desenho, acertado com os baques do som: 1,5 · 2,9 · 4,3; a boca: estrelas 0,8 · luzinhas 2,2 · estrelas 3,6)
+const T10: [number, number][] = [[0, 0], [0.8, 1.2], [1.5, 2.15], [2.2, 2.92], [2.9, 3.25], [3.1, 3.72], [3.6, 4.72], [4.3, 5.05], [9, 9.75]];
+export const oQuadroGira = (T: number): VCena => {
+  let t = 0;
+  for (let k = 1; k < T10.length; k++) if (T <= T10[k][0]) { t = mix(T10[k - 1][1], T10[k][1], (T - T10[k - 1][0]) / (T10[k][0] - T10[k - 1][0])); break; }
   const H = 21.5;
   const CX = 60;
   const CY = 26.5;
@@ -287,8 +291,8 @@ export const oQuadroGira = (t: number): VCena => {
   const AGARRA: Pose = { le: [92, 60], ld: [106, 76], be: [-52, -34], bd: [-70, -52], inc: -22, cab: 10 };
   const DESLIZA: Pose = { le: [86, 98], ld: [104, 66], be: [-96, -132], bd: [118, 150], inc: -38, cab: 20 };
   const ENCOLHE: Pose = { le: [126, -12], ld: [112, 4], be: [-146, -248], bd: [146, 244], inc: 16, cab: 14 };
-  const BEIRADA: Pose = { le: [-86, -92], ld: [-70, -104], be: [26, 92], bd: [58, 104], inc: 60, cab: 24 };
-  const KP: [number, Pose, number][] = [[0, SENTA, 0], [0.6, SENTA, 0], [0.95, AGARRA, 14], [1.12, DESLIZA, 38], [1.45, DESLIZA, 40], [1.6, ENCOLHE, 6], [1.85, ENCOLHE, 0], [2.02, DESLIZA, -34], [2.2, ENCOLHE, 0], [2.42, AGARRA, 0], [2.58, DESLIZA, 34], [2.82, DESLIZA, 38], [2.96, ENCOLHE, 4], [3.1, DESLIZA, -20], [3.3, BEIRADA, 0], [3.68, BEIRADA, 0], [3.86, ENCOLHE, -8], [4.05, DESLIZA, 26], [4.2, ENCOLHE, 0], [4.36, AGARRA, 0], [4.6, DESLIZA, 40], [4.8, ENCOLHE, 0], [9, ENCOLHE, 0]];
+  const BEIRADA: Pose = { le: [-86, -92], ld: [-70, -104], be: [24, 40], bd: [100, 74], inc: 52, cab: -34 };
+  const KP: [number, Pose, number][] = [[0, SENTA, 0], [0.6, SENTA, 0], [0.95, AGARRA, 14], [1.12, DESLIZA, 38], [1.45, DESLIZA, 40], [1.6, ENCOLHE, 6], [1.85, ENCOLHE, 0], [2.02, DESLIZA, -34], [2.2, ENCOLHE, 0], [2.42, AGARRA, 0], [2.58, DESLIZA, 34], [2.82, DESLIZA, 38], [2.96, ENCOLHE, 4], [3.1, DESLIZA, -20], [3.3, BEIRADA, 0], [3.68, BEIRADA, 0], [3.86, ENCOLHE, -8], [4.05, DESLIZA, 26], [4.2, ENCOLHE, 0], [4.36, AGARRA, 0], [4.6, DESLIZA, 40], [4.8, ENCOLHE, 0], [5.4, ENCOLHE, 0], [5.9, SENTA, 0], [9, SENTA, 0]];
   let po = SENTA;
   let ga = 0;
   for (let k = 1; k < KP.length; k++) if (t < KP[k][0]) { const u = suave((t - KP[k - 1][0]) / (KP[k][0] - KP[k - 1][0])); po = mistura(KP[k - 1][1], KP[k][1], u); ga = mix(KP[k - 1][2], KP[k][2], u); break; }
@@ -299,20 +303,20 @@ export const oQuadroGira = (t: number): VCena => {
   const som: VItem[] = [{ f: vira([{ f: roda(ex, ey + 0.9, 6.4, 14, 1.3), k: 0 }], ga * 0.9, ex, ey).flatMap((x) => ('f' in x ? x.f : [])), k: 0.55, x: true }];
   // ── o pó e as pedrinhas: caem para o mais baixo, isto é, na sala, «para cima» ──
   const pd: VItem[] = [];
-  const mexe = cl(Math.abs(vel) / 120 + 0.15 + Math.max(...[2.15, 3.25, 4.2].map((b) => (t > b ? Math.exp(-(t - b) * 3) : 0))));
+  const mexe = cl(Math.abs(vel) / 120 + 0.15 + Math.max(...[2.15, 3.25, 5.05].map((b) => (t > b ? Math.exp(-(t - b) * 3) : 0))));
   for (let k = 0; k < 90; k++) { const v = 14 + 26 * hash(k, 3); const x = 8 + hash(k, 1) * 104 + 1.5 * Math.sin(t * 2 + k); const y = ((hash(k, 2) * 80 + t * v) % 80) - 14; if (hash(k, 7) < mexe + 0.12) pd.push(mexe > 0.4 ? { p: [[x, y - v * 0.05], [x, y]], fino: true, t: k % 3 ? 1 : 2 } : { dot: [x, y, 0.18], t: 1 }); }
   // três cacos de pedra que rolam com ele
   const cp: VItem[] = [];
   for (const [k, at0, r] of [[0, 0.14, 1.5], [1, 0.22, 1.1], [2, 0.3, 1.8]]) { const u = linha(t - at0 * 0.5, S) + [-0.42, 0.24, -0.62][k] * (1 - 0.5 * cl(Math.abs(vel) / 80)); const [x0, y0] = cam(Math.max(-0.7, u)); const [x, y] = P(u < 0 ? u : x0, y0 * 1.04, 0.94); cp.push(...cacoBarro(x, y - r * 0.4, r, a * 0.09 + k * 2 + sp * 3, k + 60)); }
-  for (const b of [2.15, 3.25, 4.2]) pd.push(...poeira(60, 47.5, 30, t - b, { n: 18, r: 3, vida: 0.7, sobe: 9, sd: b * 10 }));
+  for (const b of [2.15, 3.25, 5.05]) pd.push(...poeira(60, 47.5, 30, t - b, { n: 18, r: 3, vida: 0.7, sobe: 9, sd: b * 10 }));
   // (o giro: riscos em arco)
   const gr: VItem[] = [];
   const vv = cl((Math.abs(vel) - 60) / 160);
   if (vv > 0) for (let k = 0; k < 16; k++) { const r = 26 + hash(k, 5) * 42; const g0 = hash(k, 6) * TAU + a * G; const w = 0.25 * vv + 0.12; gr.push({ p: [0, 1, 2, 3, 4].map((m) => [CX + Math.cos(g0 + (w * m) / 4) * r, CY + Math.sin(g0 + (w * m) / 4) * r]), c: true, t: k % 2 ? 1 : 5, e: 0.4 }); }
-  const im = [2.15, 3.25, 4.2, 5.05].reduce((n, b) => n + (t > b ? 1.3 * Math.exp(-(t - b) * 9) * Math.sin((t - b) * 62) : 0), 0);
+  const im = [2.15, 3.25, 5.05].reduce((n, b) => n + (t > b ? 1.3 * Math.exp(-(t - b) * 9) * Math.sin((t - b) * 62) : 0), 0);
   const g = [{ i: sala, ferve: 0 }, { i: bo, ferve: 3 }, { i: lz, ferve: 3 }, { i: gr }, { i: [...som, ...cp], ferve: 3 }, { i: el, ferve: 2 }, { i: pd }];
   if (Math.abs(im) > 0.02) for (const x of g) (x as { dy?: number }).dy = im;
-  const fim = de(t, 5.0, 5.42);
+  const fim = de(T, 4.95, 5.42);
   return { g, dia: 0.12, escuro: cl(0.3 - 0.1 * luz + fim) };
 };
 void ceu;

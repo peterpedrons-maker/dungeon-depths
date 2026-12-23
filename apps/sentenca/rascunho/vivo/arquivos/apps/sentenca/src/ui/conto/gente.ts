@@ -430,6 +430,7 @@ export interface Costas {
   faixa?: boolean; // a faixa do menino: na nuca, o nó e as duas pontas
   pano?: Forma[]; // um braço que sai do corpo: a manga (é o mesmo pano do manto, sem emenda)
   pele?: Forma[]; // e o antebraço
+  cheio?: number; // quanto o pano é cheio de giz (a túnica clara do homem da faixa)
 }
 export const costas = (x: number, y: number, R: number, o: Costas): VItem[] => {
   const a = (o.cab ?? 0) * G;
@@ -446,7 +447,7 @@ export const costas = (x: number, y: number, R: number, o: Costas): VItem[] => {
   // os ombros e o manto: do pescoço para os lados, a curva do músculo, o ombro redondo, o braço que desce
   const m = [cp(-0.4, 1.42), cp(-0.75, 1.72), cp(-1.5, 1.98), cp(-2.02, 2.3), cp(-2.3, 2.95), [x + (-2.48 * L + v * 0.1) * R, y + 4.6 * R], [x + (-2.62 * L + v * 0.3) * R, y + 8 * R], [x + (2.52 * L + v * 0.7) * R, y + 8 * R], [x + (2.46 * L + v * 0.2) * R, y + 4.6 * R], cp(2.3, 2.95), cp(2.02, 2.3), cp(1.5, 1.98), cp(0.75, 1.72), cp(0.4, 1.42)];
   if (o.pele) ps.push({ fs: o.pele, k: 0.86, mudo: true });
-  ps.push({ fs: [chapa(m.map(([p, q]) => [p, q - re * R * 3]), 2), ...(o.pano ?? [])], k: 0.42, dep: out, mudo: true });
+  ps.push({ fs: [chapa(m.map(([p, q]) => [p, q - re * R * 3]), 2), ...(o.pano ?? [])], k: o.cheio ?? 0.42, dep: out, mudo: true });
   // as costas por baixo do pano: a linha da espinha, as omoplatas, as pregas que caem delas
   out.push({ p: [cp(0, 2.2), cp(0.03, 3.4), cp(0, 5)], c: true, apaga: true, e: 0.05 * R });
   for (const l of [-1, 1]) {
