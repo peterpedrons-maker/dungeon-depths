@@ -28,6 +28,7 @@ import { crispGlyphMips } from '../glyphtex';
 import { glyphsOf, LEX } from '../../story/lexicon';
 import { chapter } from '../../story/chapters';
 import { C4_LINHA4, C4_VIRADA } from '../../story/c4fim';
+import { sinoChama } from './c4historia';
 import type { Box, Casa, Ctx, Interactable, Painel, PainelAlvo, Rect, Room } from '../types';
 import { T } from '../../i18n';
 import { argola } from '../argola'; // (§245) a porta que julga
@@ -300,6 +301,7 @@ export function buildC4QuatroLinhas(ctx: Ctx): Room {
     seed: 400,
   });
   altar.begin(false);
+  const sino = sinoChama(ctx, 2, V(X1 + 14, 1, SALA.mundo.saida.z), 9, true); // (a história 2 do Contador: o sino da praça, pela rua do canal)
   boxes.push(...altar.boxes);
   rects.push(...altar.rects.map((r) => [r[0], r[1], r[2], r[3], undefined, -1] as Rect));
 
@@ -581,6 +583,8 @@ export function buildC4QuatroLinhas(ctx: Ctx): Room {
         ctx.milestone('cap4');
         ctx.cartao(4);
       }
+      // (o 2º sino da praça: só depois do cartão do capítulo, já no corredor do alto, com uns segundos de silêncio)
+      if (ctx.flag('cap4')) sino(dt);
       if (solved && altar.placa() && eK < 1) {
         if (eK === 0 && ctx.here()) ctx.sfx('door', 'rocha', V(X1, 1.2, SALA.mundo.saida.z));
         poeSaida(Math.min(1, eK + dt / 1.6));

@@ -25,6 +25,7 @@ substituir uma antiga.
 | os furos de luz e as gemas | §69, §72, §73; as duas últimas gemas do cap. 3 (o ábaco, a mesa de luz da Biblioteca): §223 | |
 | arte e luz | §43, §44, §61 a §66, §99, §100; a colisão §124; os panos com peso §151; **o z-fighting (faces coplanares ganham dono no carregamento): §211**; **os glifos legíveis de longe (as mipmaps nítidas da escrita): §236** | |
 | **o prólogo (o filme a giz antes do poço)** | §261 a §265 e §269 (o que é hoje: tela cheia, balões, atos, a chuva, o tempo que passa, a gente e as mãos), §238 (o som da parede e do vento), §233 (a 1ª versão); o roteiro: `docs/PROLOGO_MURAL.md` |
+| **os filmes a giz (o prólogo e as duas histórias do Contador)** | **§279**; o roteiro `docs/cap4/historias_contador.md`; a mão nunca maior que 3/4 da cabeça e a música sempre com fim de verdade |
 | som e música | §60, §79, §86, §116; o som do fim do capítulo 2 (o 1º eco, a placa subindo, o quarto do salão de 28 m) §162; o capítulo 3: os sinos e a maquinaria §200, e os sons das salas do meio, do alçapão do atalho e da lanterna §230; a música e os sons do prólogo em mural §238; as músicas dos capítulos 3 e 4 §242; os sons do capítulo 4 §272 (`docs/cap4/som.md`); o tema do Escrivão, o Museu e o portão da Chama Curta §276 (`docs/som_escrivao.md`) | |
 | interface (tela inicial, menus, carregamento, falas) | §45, §46, §80, §82, §83, §87, §88, §105, §110, §112, §115; a troca de face e a página das faces do caderno §147; **a plaquinha da face (a face escolhida sempre à vista, a do dado lá fora ao lado) e a troca mais clara §218**; **o tutorial guiado do Eco na Vertigem (só até o 1º eco) e o recolher que diz «deixa o eco» §219**; **o sistema da interface (duas superfícies do kit, pedra e papel; poucas cores, uma escala de letra, um jeito de entrar; a fala no papel do caderno) §221**; o dado pede o caderno quando o Peso chega §149; o HUD quieto nos momentos de roteiro (sem mira, fantasma nem aviso) §152; **o kit da interface** (a pedra pintada, a estela da tela inicial, as folhas dos espaços, a palavra que acende no sulco) §155 | §28 |
 | **o controle (gamepad)**: o mapa de botões, os contextos, o cursor do caderno, o teclado do controle, os ícones dos botões, a vibração | **§222** | |
@@ -13769,3 +13770,43 @@ O Moinho (28), Onde Dormi (29), O Caracol (37), Vertigem (45), Temos Visita (46)
 - **O Contrapeso** (28) nunca chamava `kit.bake()`: as tochas dele não tinham fumaça. Têm agora.
 - Os sons que os objetos pedem estão numa lista só, no fim de `docs/props_salas.md` (nenhum feito).
 - Nenhum puzzle, tempo, texto ou posição de peça mudou.
+
+## 279. As duas histórias do Contador em filme a giz (capítulo 4, 23/12; aprovadas)
+
+O filme inteiro (14 planos, 74 s) no estilo do prólogo, conforme `docs/cap4/historias_contador.md`. As peças novas ficam em `src/ui/conto/diaviva.ts`; os planos, em `casafeita.ts`
+(1 a 8) e `casafeita2.ts` (9 a 14); a lista com os tempos, em `contosvivos.ts`.
+- **O dia** é uma opção (`cidade3d(..., { dia: true })` e `VCena.dia`, de 0 a 1): sem estrelas, sol riscado, papel um tom mais claro e quente, janelas e portas como buracos escuros, sombras em
+  riscos paralelos, sempre para a direita e para nós. Sem a opção, tudo sai como antes: o prólogo foi comparado em 210 quadros (30 planos, 7 instantes) e está idêntico.
+- **O morro no lugar da Casa:** `cidadeDia` põe ali o morro liso; depois o morro cortado em degraus, a base com a cova (`cova`) e a Casa que sobe por partes (`casaNova`, `alt` de 0 a 1).
+- **As pintas da Casa são as do dado na mão** (UM em cima, DOIS à esquerda, TRÊS à direita), como o roteiro pede no plano 9. No prólogo, o TRÊS está à esquerda e o prólogo não muda.
+- **O mesmo contorno nos planos 9 e 11:** o pontilhado que fica quando o menino abaixa o dado é a silhueta que a Casa enche no fim dos anos. No 9, ele olha da rua, e não da mesa: de lá as casas
+  tapavam o morro.
+- **O contorno tem as três arestas de dentro** (o «Y» da quina da frente), nos planos 9 e 11: só a silhueta parecia um hexágono.
+- **O caco do celeiro é um gargalo** (`gargalo`): a boca redonda, uma asa inteira, a barra de dentes e a parte de baixo quebrada em pontas, com grão escorrendo. Visto de fora, o pedaço de parede
+  deitado de antes parecia um corpo coberto por um pano. No plano 6, o pote da frente está sem ele, e ele está caído ao pé. No 8, é maior que a mesa; no 13, posto ao pé da Casa (pela velha e pelo
+  homem da faixa, entre outros), a câmera recua até ele ser um ponto.
+- **A mão nunca é grande** (o Pedro, pela terceira vez): do punho à ponta dos dedos, no máximo 3/4 da altura da cabeça do dono, e o dono sempre no quadro; nada de mão sozinha em primeiro plano.
+  No plano 9, a ideia se vê por cima do ombro do menino: a cabeça perto (30 unidades), a mão com o dado lá na frente (13), e o morro pequeno, longe, do tamanho exato do dado. Quando a mão desce,
+  o desenho cresce em volta do morro, e o contorno fica grande.
+- **Quem aponta** (`dedoE`, `dedoD`) tem o cotovelo dobrado, o braço que afina, o punho fechado e o indicador esticado.
+- **A sombra** (plano 14) nasce ao pé da Casa aos 0,4 s, quadrada, com dois cantos por cima dos telhados e mais estreita que a cidade; perto da praça, enche tudo (`naSombra`).
+- **Tempo:** só o plano 9 mudou (7 para 8 s), com os sons dele em 4,3 e 5,9 s. O desenho que fica no muro é a cidade de dia com a Casa atrás (`cidadeComCasa`).
+- Opções novas nas pessoas (`vivo.ts`, `gente.ts`): a faixa do menino, o dedo que aponta, o riso, um olho só fechado.
+
+### A 2ª história, «Noite em Claro» (16 planos, 76 s)
+Os planos: `noitecanal.ts` (1 a 5 e 14, o canal e a comporta), `noitefeita.ts` (6, 7 e 8), `noitefeita2.ts` (9 e 10) e `noitefeita3.ts` (11 a 13, 15, 16 e o desenho que fica no muro).
+- **Quem é quem, sem texto:** o homem é o menino da 1ª história, com a faixa e a túnica mais clara que a de todos; a filha, o cabelo solto e, do plano 7 ao 12, a faixa no pulso; o vizinho, a
+  barba e a túnica escura (é ele quem aponta primeiro e quem encaixa a tábua nova com o homem).
+- **O canal da comporta é um lugar próprio**, mais fundo que o da praça do prólogo. O plano 2 repete a câmera do 1, com os mesmos lugares secos e parados.
+- **A Casa que rola** (`casaTomba`) é a mesma nos planos 9, 11, 12 e 16: gira em volta da aresta de baixo, e a face do SEIS nunca se desenha.
+- **Dentro dela (10), a sala gira na tela** e ele escorrega sempre para o mais baixo, com os baques em 1,5, 2,9 e 4,3 s; a boca mostra estrelas, as luzinhas de quem espera, estrelas.
+- **A boca cheia de cabeças (13), o coração do filme:** começa pequena, tapada pela mão dele; quando a mão desce, o desenho cresce, e a gente se debruça em roda, contra a luz, com a filha
+  embaixo, a rir, e um braço que acena. O vizinho, com a barba, é o rosto maior, e são dele as mãos que soltam a corda. O plano ganhou 1 s (6,5 s) para a corda chegar e ele a pegar.
+- **O vizinho atravessa o filme:** à frente da fila (3), o primeiro a apontar (5), a segurar a escada (7), na ponta da tábua (8), a corda (13), e a tábua nova com ele (14), onde o desenho cresce em volta
+  dos dois.
+- **A corda é uma peça só** (`corda`): grossa, clara, com os gomos da trança em diagonal e a ponta desfeita; escura com riscos claros no contraluz do 6.
+- **Os braços dele, de perto, são uma forma só** do ombro à ponta dos dedos (`palma`, `punho`, com `tubo` e `uniao`), e a mão nunca passa de metade da cabeça. A mão em volume (`maoViva`) colada
+  num braço chapado parecia um bloco solto.
+- **A colher (15)** tem o tamanho exato da Casa no fim da rua, e se vê que é colher porque antes ele come com ela (a tigela, o pingo): é o gesto do dado e do morro (plano 9 da 1ª história), por cima do mesmo ombro.
+- Opções novas nas pessoas, todas desligadas por padrão: barba, boca séria, mãos espalmadas, cabeça maior, o cotovelo e a mão dados por quem chama (`Roupa`) e a túnica mais cheia de giz em `costas`. O prólogo e a 1ª história saíram idênticos na
+  comparação de quadros.

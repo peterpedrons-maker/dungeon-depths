@@ -62,6 +62,13 @@
 # 19ª leva (o tema do Escrivão e o Museu, docs/som_escrivao.md e docs/cap4/som.md): nada novo para baixar aqui. O cravo vem do FluidR3_GM, baixado pelo
 # build_audio.py; o Museu (museu) e o balde (c4_balde) saem da 1ª, 2ª e 5ª levas:
 #   python3 -I tools/build_audio.py <pasta> public/audio inst:harpsichord museu c4_balde
+# 20ª leva (a 1ª história do Contador, docs/cap4/som.md): sete downloads novos, CC0 (OpenGameArt): a multidão de StarNinjas, o pátio de crianças de
+# Yaroslav_Novikov, os risos de AuraVoice (Nocturnal_Vanguard) e de Supergeek, os pássaros de isaiah658, o riacho do parque de Thimras e o cinzel de
+# themightyglider; o resto vem da 1ª, 2ª e 5ª levas. Para refazer só eles:
+#   python3 -I tools/build_audio.py <pasta> public/audio conto_rua conto_murmurio conto_criancas conto_riso conto_caco conto_cinzel
+# 21ª leva (a 2ª história do Contador, docs/cap4/som.md): nada novo para baixar; sai da 1ª, 2ª e 20ª levas (a gente, os risos, os pássaros, a louça e as
+# pedras do rubberduck, a bola de boliche de qubodup):
+#   python3 -I tools/build_audio.py <pasta> public/audio conto_festa conto_passaros conto_casa
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 D=${1:-$(mktemp -d)}; mkdir -p "$D"; cd "$D"
@@ -102,6 +109,14 @@ get old_elevator_door.mp3 old_elevator_door.mp3
 get dungeon_ambient_1_0.ogg dungeon_ambient_1_0.ogg
 # 18ª leva, O CAPÍTULO 4 (docs/cap4/som.md): os vidros (Vehicle)
 get accessory.zip accessory.zip
+# 20ª leva, A 1ª HISTÓRIA DO CONTADOR (docs/cap4/som.md)
+get crowd_shouting_0.ogg crowd_shouting.ogg
+get children.wav children.wav
+get group_giggling.ogg group_giggling.ogg
+get ogalaughter_2.ogg ogalaughter.ogg
+get birds-isaiah658_0.ogg birds-isaiah658.ogg
+get park_ambience_river.wav park_ambience_river.wav
+get stonecutter_0.ogg stonecutter.ogg
 mkdir -p x; cd x
 for z in RPGsounds_Kenney 100-CC0-SFX_0 sfx_100_v2 steam_hisses sfx_breaking_and_falling fire_staff winch 100-CC0-wood-metal-SFX clangs metal27 accessory; do mkdir -p $z; unzip -qo ../$z.zip -d $z; done
 python3 -I - <<'PY'

@@ -574,32 +574,32 @@ Nada a escrever.
 - **Quando:** `showCard(4, 'close')`, depois de o caderno ser guardado, quando ele sai para o corredor do alto. Nunca por cima da virada nem da fala do dado.
 - **Uma vez só:** o plano antigo (`docs/cap2/cena_entre_capitulos.md`) punha este fecho na passagem 4→5. Saindo na s17, a passagem 4→5 abre só «CINCO · A Ordem».
 
-### 17.1 As histórias do Contador: quais são deste capítulo
+### 17.1 As histórias do Contador: são duas (23/12; substitui a decisão de 22/12)
 
-**Uma só: a história 1, «a Casa e a lei antiga», e ela é a do julgamento que funcionava.** O sino toca depois da s11.
-- **O que está decidido** (Pedro, 20/12, `planta.md`, «APROVADA»): a da estrela foi para o capítulo 5; no 4 fica «a Casa e a lei antiga».
-- **A confusão vem de duas listas** no `ROTEIRO.md`. Numa, a 1ª é o julgamento. Na outra, a 1ª é a cidade no dia a dia (sem sino) e a 2ª, o julgamento. O
-  protótipo junta as duas em quatro quadros: a cidade, a Casa, o julgamento, a Casa pousando. Não falta uma segunda para escrever.
-- **O lugar depois do altar** (a planta o deixou para o narrador): **fica vazio, sem sino.** A virada precisa do silêncio, e a cidade já responde sozinha: ele
-  volta e o Contador continua contando. As próximas (a estrela e o boato) são do capítulo 5.
+**O Pedro aprovou duas**, no estilo da abertura (um filme a giz, em tela cheia). O roteiro inteiro, plano a plano: **`docs/cap4/historias_contador.md`**. Antes, esta
+seção tinha fundido as duas numa só e deixado vazio o lugar depois do altar; isso não vale mais. A da estrela continua no capítulo 5 (Pedro, 20/12).
 
-**O que existe de texto, em `src/story/c4contador.ts`:**
+| | quando o sino toca | assunto | nome no caderno |
+|---|---|---|---|
+| 1 | depois da s11 | a Casa sendo feita, e por quê | **O Que Ele Contou** · What He Recounted · Lo Que Contó |
+| 2 | depois do altar da s17 | uma pessoa entregue à Casa | **Noite em Claro** · Up All Night · Noche en Vela |
 
-| quadro (`ui/conto/historia1.ts`) | glifos | lê-se |
+| linha | glifos (`src/story/c4contador.ts`) | lê-se |
 |---|---|---|
-| 1, a cidade | `contaveis fazer pequeno casa mem` | os Contáveis faziam casas pequenas |
-| 2, a Casa | `contaveis fazer n1 grande casa mem` | os Contáveis fizeram uma casa grande |
-| 3, o julgamento | `casa julgar alguem mem` | a Casa julgava alguém |
-| 4, a Casa pousa | `casa dizer verdade conf` | a Casa diz a verdade |
+| 1.1 | `contaveis fazer pequeno casa mem` | os Contáveis faziam casas pequenas |
+| 1.2 | `dado julgar pequeno crime mem` | o dado julgava os crimes pequenos |
+| 1.3 | `contaveis fazer n1 grande casa mem` | os Contáveis fizeram uma casa grande |
+| 1.4 | `casa julgar grande crime mem` | a Casa julgava os crimes grandes |
+| 2.1 | `alguem fazer grande crime mem` | alguém fez um crime grande |
+| 2.2 | `casa julgar ele mem` | a Casa o julgou |
+| 2.3 | `todos esperar ele mem` | todos esperaram por ele |
+| 2.4 | `casa dizer verdade conf` | a Casa diz a verdade |
 
-- **Só a 1ª mudou.** Era `viver todos contaveis mem`: começava pelo verbo (seria ordem) e VIVER só se lê no cap. 6 (é o que faz «VOCÊ VIVER ?», do Poço, pagar lá). A
-  nova faz par com a 2ª: a mesma frase, PEQUENO e depois UM GRANDE, e o desenho mostra as duas. O protótipo já lê do módulo.
-- **MEMÓRIA é a única desconhecida:** é a 1ª vez que a marca aparece no jogo. Fecha três frases seguidas, com o passado desenhado, e a 4ª termina em CONFIRMADO: o
-  contraste a ensina. O léxico diz capítulo 3; o achado é aqui. **Pendência:** a história é opcional e o Contador usa a marca no cap. 6 (`eu escrivao mem`); ela
-  precisa de um 2º achado, no caminho, antes disso.
-- **Falta a leitura às cegas** (a regra do Pedro, 16/12) antes de a história entrar no jogo.
-- **No caderno** («Conversas», `conversas.ts`): o lugar é `Os Que Ficaram`; o nome, `HISTORIA1_TITULO`: **O Que Ele Contou** · What He Recounted · Lo Que Contó
-  (contar números e contar histórias).
+- **O que mudou nas linhas:** saiu `casa julgar alguem mem`; `casa dizer verdade conf` passou para o fim da história 2; as outras cinco são novas.
+- **O silêncio da virada fica protegido:** o 2º sino só toca depois do altar, do caderno e do cartão do capítulo, já no corredor do alto.
+- **MEMÓRIA** é a única desconhecida de verdade (é a 1ª vez que a marca aparece). **Pendência:** as histórias são opcionais e o Contador usa a marca no cap. 6
+  (`eu escrivao mem`); ela precisa de um 2º achado, no caminho, antes disso.
+- **Nenhum pensamento novo.** A leitura às cegas foi simulada pelo narrador (seção 6 do roteiro); falta a de um leitor de fora, antes de desenhar.
 
 **A cena da conta (C4.5) e o sino:** os números da cabeça (`CONTA_QUASE` `n5 n5`, `CONTA_CAIU` `n5 n4`, `CONTA_FECHA` `n1 n0 n0`; os ecos da sala são 35) e os pensamentos
 (`CONTADOR_PENSA`), uma vez cada:

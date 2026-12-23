@@ -12,6 +12,7 @@
 //    interface, não conversa; e os murmúrios soltos. As histórias do Contador (cap. 4 em diante) entram aqui, com os desenhos dele.
 
 import { T, type Tx } from '../i18n';
+import { HISTORIA1, HISTORIA1_TITULO, HISTORIA2, HISTORIA2_TITULO } from './c4contador';
 
 export interface ConvPart {
   id: string; // (salvo no aparelho: não mudar) também o nome do arquivo do quadro
@@ -113,6 +114,36 @@ export const CONVERSAS: Conv[] = [
     lugar: 'Todos Contra Mim',
     depois: false, // (o fim do capítulo 3: ainda não há sala depois dela)
     parts: [{ id: 'troca-a', sala: 'Todos Contra Mim', falas: [['eu', 'dentro'], ['voce', 'esperar'], ['trocar']] }],
+  },
+  // ── capítulo 4: AS HISTÓRIAS DO CONTADOR (docs/cap4/historias_contador.md): uma folha por linha dele, e uma para os balões do desenho. Entram
+  // inteiras quando o filme acaba ou é pulado (story/conto.ts) ──
+  {
+    id: 'conto1',
+    cap: 4,
+    lugar: 'Os Que Ficaram',
+    titulo: HISTORIA1_TITULO,
+    depois: false,
+    parts: [
+      { id: 'conto1-a', sala: '—', falas: [HISTORIA1[0]] },
+      { id: 'conto1-b', sala: '—', falas: [HISTORIA1[1]] },
+      { id: 'conto1-c', sala: '—', falas: [['ele'], ['ele']] },
+      { id: 'conto1-d', sala: '—', falas: [HISTORIA1[2]] },
+      { id: 'conto1-e', sala: '—', falas: [HISTORIA1[3]] },
+    ],
+  },
+  {
+    id: 'conto2',
+    cap: 4,
+    lugar: 'Os Que Ficaram',
+    titulo: HISTORIA2_TITULO,
+    depois: false,
+    parts: [
+      { id: 'conto2-a', sala: '—', falas: [HISTORIA2[0]] },
+      { id: 'conto2-b', sala: '—', falas: [['eu'], ['ele'], ['ele'], ['ele']] },
+      { id: 'conto2-c', sala: '—', falas: [HISTORIA2[1]] },
+      { id: 'conto2-d', sala: '—', falas: [HISTORIA2[2]] },
+      { id: 'conto2-e', sala: '—', falas: [HISTORIA2[3]] },
+    ],
   },
 ];
 

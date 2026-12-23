@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { FACES } from '../../faces';
 import type { DieState, AltarPhase, Room } from '../types';
 import { T, tx, type Text } from '../../i18n';
+import { conto } from '../../story/conto';
 import { ui } from '../../story/ui';
 import { players } from '../../story/players';
 import { reports } from '../../story/relatorios';
@@ -1118,7 +1119,7 @@ export function createFrame(cx: FrameCtx) {
     // redesenhado em quadros alternados
     // (pedido do Pedro, §144) com o caderno TODO aberto o mundo NÃO é redesenhado: o canvas do jogo mostra o último quadro (só se a tela mudou
     // de tamanho, quando o canvas se apaga, ele desenha de novo)
-    const bookCovers = book.opened() >= 0.99 && cx.mode === 'play';
+    const bookCovers = (book.opened() >= 0.99 && cx.mode === 'play') || conto.tapado(); // (ou o filme do Contador, story/conto.ts)
     const worldEvery = gemFx.active() && COARSE ? 2 : 1;
     cx.bookSkip = worldEvery > 1 ? (cx.bookSkip + 1) % worldEvery : 0;
     const sizeNow = canvas.width * 65536 + canvas.height;

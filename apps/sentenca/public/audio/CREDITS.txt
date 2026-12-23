@@ -289,6 +289,25 @@ EFEITOS SONOROS (todos CC0 / domínio público, via OpenGameArt.org)
     (rubberduck); o rego, o agua_corre.mp3 (rubberduck); o pote de barro, o c4_balde.mp3 (ceoxblackj, rubberduck); a viga que range,
     o creak.mp3 (AntumDeluge), o conta.mp3 e o porta_casa.mp3; as correntes do teto, elos do chain_run.mp3 (bart); o pano da torre e
     as tiras, o swap1.mp3 e o swap2.mp3 (Kenney), com o gust.mp3.
+  - 20ª leva (23/12), a 1ª história do Contador, o filme a giz (docs/cap4/som.md). Sete downloads novos, todos CC0 (OpenGameArt.org):
+    * Crowd Shouting/Speaking Ambience — StarNinjas (https://opengameart.org/content/crowd-shoutingspeaking-ambience): a gente ao
+      longe na rua (conto_rua.mp3) e o murmúrio das duas metades (conto_murmurio.mp3);
+    * Children voices — Yaroslav_Novikov (https://opengameart.org/content/children-voices): as crianças (conto_criancas.mp3);
+    * Group giggling — Nocturnal_Vanguard / AuraVoice (https://opengameart.org/content/group-giggling) e Do you remember laughter? —
+      Supergeek (https://opengameart.org/content/do-you-remember-laughter): o riso dos dois (conto_riso.mp3);
+    * Ambient Bird Sounds — isaiah658 (https://opengameart.org/content/ambient-bird-sounds) e Park ambiences — Thimras
+      (https://opengameart.org/content/park-ambiences): os pássaros e a água do canal (conto_rua.mp3);
+    * Stonecutter SFX — themightyglider (https://opengameart.org/content/stonecutter-sfx): o cinzel (conto_cinzel.mp3), com o maço
+      do 100 CC0 metal and wood SFX (rubberduck).
+    O tear (conto_rua.mp3) e o caco de pote (conto_caco.mp3: a louça e as pedras do rubberduck, o raspar de AntumDeluge) são de
+    pacotes que já estavam aqui; os outros sons do filme são misturas, no motor, de arquivos de antes. A música do filme e o sino que
+    chama: os instrumentos do FluidR3_GM e o sino de «Domingo».
+  - 21ª leva (23/12), a 2ª história do Contador, «Noite em Claro»: nada novo para baixar, só gravações dos pacotes CC0 acima.
+    conto_festa.mp3: a gente (Crowd Shouting/Speaking Ambience, de StarNinjas), os risos (Do you remember laughter?, de Supergeek, e
+    Group giggling, de Nocturnal_Vanguard / AuraVoice) e a louça (100 CC0 SFX, de rubberduck).
+    conto_passaros.mp3: Ambient Bird Sounds, de isaiah658.
+    conto_casa.mp3 (a Casa rolando, ouvida de dentro): uma bola de boliche (Bowling ball rolling, de qubodup) e pedras (100 CC0 SFX #2, de
+    rubberduck), bem mais lentas. Os outros sons do filme são misturas, no motor, de arquivos de antes.
 
 Os arquivos foram recortados, filtrados, sobrepostos, emendados em laço,
 normalizados e convertidos para MP3 mono pelo script tools/build_audio.py

@@ -20,7 +20,11 @@ export interface Mesa {
 }
 
 // as gravações que só este capítulo usa: baixadas com as outras, DECODIFICADAS só quando o jogador está na metade de baixo do mundo (audio.ts, `c4Tick`)
-export const C4_FILES = ['c4_troca', 'c4_pedra', 'c4_tabua', 'c4_viga', 'c4_ferros', 'c4_risco', 'c4_rodas', 'c4_trava', 'c4_pano', 'c4_entulho', 'c4_queda', 'c4_brilho', 'c4_balde'];
+export const C4_FILES = ['c4_troca', 'c4_pedra', 'c4_tabua', 'c4_viga', 'c4_ferros', 'c4_risco', 'c4_rodas', 'c4_trava', 'c4_pano', 'c4_entulho', 'c4_queda', 'c4_brilho', 'c4_balde',
+  // (as da 1ª história do Contador, musicConto.ts e audio.ts `contoFx`)
+  'conto_rua', 'conto_murmurio', 'conto_criancas', 'conto_riso', 'conto_caco', 'conto_cinzel',
+  // (e as da 2ª)
+  'conto_festa', 'conto_passaros', 'conto_casa'];
 // onde começa cada parte dos arquivos de duas partes (início, duração): os mesmos tempos de tools/build_audio.py
 export const C4_AT = {
   vai: [0, 0.46], poe: [0.55, 0.46], // c4_troca: a pedra correndo; a pedra assentando

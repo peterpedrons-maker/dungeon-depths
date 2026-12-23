@@ -9,6 +9,7 @@ import { phrase2, type Note2 } from './music2';
 import { phrase3, PROG3 } from './music3';
 import { phrase4, PROG4 } from './music4';
 import { proPhrase, type ProSecao } from './musicPrologo';
+import { CONTO_INST, deixaConto } from './musicConto';
 import { ESC_MODO, ESC_TRECHO, trechoEscrivao, type ModoEscrivao } from './musicEscrivao';
 
 export type SfxName =
@@ -159,6 +160,7 @@ export type SfxName =
 //  · 'burnout' 'lamparina' (s6): a lamparina de uma testemunha apagada com a mão, um sopro pequeno e o pavio chiando;
 //  · 'ecoFala' 'armAbre' e 'armFecha' (s8): a portinha do armário de um vizinho; 'bate' (s10): o Contador bate um ponto na cabeça (um passo
 //    contado); 'diz' + n (s10): ele DIZ o algarismo n, ponto a ponto (0 = o anel);
+//  · 'sino' 'a1'/'a2' (s10): o sino da praça chama para a história 1 ou 2 do Contador (badaladas inteiras; o volume diz se é de perto);
 //  · 'sino' 'p' (s8): o sino da porta da casa, puxado pelo visitante (o bronze de «Domingo» num sino pequeno, duas batidas do balanço);
 //  · 'maquina' 'linha' e 'linhaVolta' (s8): a linha de giz na porta estica e encolhe; 'portaCasa' (s8): a folha de madeira abre; 'linguaSai',
 //    'linguaVolta' e 'linguaPara' (s9): a barra de ferro na boca do pilar; 'conta' + i (s10): uma conta do ábaco, na vareta i;
@@ -239,7 +241,7 @@ const sstep = (a: number, b: number, x: number) => {
 const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
 
 // Muda quando qualquer arquivo de áudio é trocado: força o navegador/PWA a baixar de novo
-const AUDIO_VERSION = 25;
+const AUDIO_VERSION = 27;
 
 const SFX_FILES = [
   'step_stone_l', 'step_stone_r', 'step_stair_l', 'step_stair_r', 'step_rubble_l', 'step_rubble_r', 'step_rug', 'step_plate', 'step_water',
@@ -288,6 +290,13 @@ const PRO_RISCA: [number, number][] = [[0, 0.4], [0.5, 0.45], [1.1, 0.62]];
 const PRO_GAIN = 1.25;
 // (§238) os instrumentos da música do prólogo (uma seção só entra com todos eles prontos)
 const PRO_INST = ['contrabass', 'voice_oohs', 'orchestral_harp', 'celesta', 'flute', 'string_ensemble_1', 'tubular_bells', 'timpani', 'cello', 'blown_bottle'];
+// (docs/cap4/som.md, «Os filmes do Contador») o volume da faixa da música deles; as três partes do conto_caco.mp3 (início, duração); e, dos sons compridos
+// de dentro do filme, quais deixas os deixam continuar (qualquer outra os solta: um plano pulado não arrasta o som do anterior)
+const CONTO_GAIN = 1.36;
+const CACO: [number, number][] = [[0, 0.5], [0.6, 1.3], [2.0, 0.8]];
+// (e as deixas em que os sons compridos não somem: AFASTAM-SE, abafando, nesta constante de tempo)
+const CONTO_LONGE: Record<string, number> = { c1sombra: 0.6, c2longe: 0.8, c2seca: 0.2 };
+const CONTO_VIVE: Record<string, string[]> = { c1rua: ['c1tijolo'], c1murmurio: ['balao'], c1arrasta: ['c1corda', 'c1arrasta', 'c1martelos'], c1corda: ['c1arrasta'], c1criancas: ['q4'], vento: ['c1criancas'], c1riso: ['q1'], c2canal: ['c2pes', 'c2comporta'], c2dentro: ['c2boca'], c2passaros: ['q4', 'c2cabecas'], c2volta: ['q4', 'c2festa'], c2festa: ['c2colher'], c2abre: [], c1porta: [], c1rola: [], c1martelos: [], c1traco: ['q3'] };
 // (§230) os arquivos de duas partes: onde começa a 2ª (s) — a portinha fechando, a língua parando, a tampa do alçapão batendo em pé
 const ARM_CLOSE = 0.9;
 const LINGUA_STOP = 1.2;
@@ -471,6 +480,7 @@ export class Sfx {
   private master!: GainNode;
   private bus!: GainNode;
   private musicBus!: GainNode;
+  private verbRet!: GainNode; // o que volta da reverberação longa
   private musicVerb!: GainNode; // a reverberação da música (segue o volume de música, como o som seco)
   private mDuck!: GainNode; // a música abre espaço (o "resolvido", a porta)
   private mDuckV!: GainNode;
@@ -609,6 +619,17 @@ export class Sfx {
   private proParamAt = 0;
   private proGizParAt = 0;
   private proCrk = [0, 0];
+  // (as histórias do Contador) qual está tocando (0 = nenhuma); o trecho de agora (cada um tem a saída dele, que se fecha quando o próximo entra), a batida
+  // dele, quantas vezes cada deixa já veio neste ato, a deixa que espera os instrumentos, e os sons compridos que ainda soam
+  private contoN: 0 | 1 | 2 = 0;
+  private contoTrecho: { out: Lane; notas: NoteHandle[]; fecho?: boolean }[] = [];
+  private contoT0 = 0;
+  private contoPulso = 0;
+  private contoVez = new Map<string, number>();
+  private contoPend: string | null = null;
+  private contoV: { nome: string; g: GainNode; s: AudioBufferSourceNode; t: number; f?: BiquadFilterNode }[] = [];
+  private contoFecho = false; // (o último acorde do filme já tocou: daí em diante ninguém o solta, só o «pular»)
+  private contoGizAt = 0; // (quando o giz da parede riscou pela última vez: parou = o desenho está crescendo)
   // música da tela inicial
   private titleOn = false;
   private tAt = 0;
@@ -670,7 +691,7 @@ export class Sfx {
       quiet: !!this.amb.quiet,
       solvedAgo: +(now - this.solvedAt).toFixed(1),
       esc: { on: this.escOn, modo: this.escModo, trecho: this.escI, nota: this.escK, vol: lv('esc'), recuo: this.escRecuo[0] ? +this.escRecuo[0].gain.value.toFixed(3) : null }, // (o tema do Escrivão)
-      pro: this.proOn ? { fase: this.proFase, q: this.proQ, notes: this.proNotes.length, lane: lv('pro'), world: this.worldK } : null, // (§238) o prólogo
+      pro: this.proOn ? { fase: this.proFase, q: this.proQ, notes: this.proNotes.length + this.contoTrecho.reduce((a, q) => a + q.notas.length, 0), lane: lv('pro'), world: this.worldK, conto: this.contoN } : null, // (§238) o prólogo
     };
   }
   // (testes) encurta as frases (`chords` acordes antes do fim) e os silêncios (`rest` s); `end` termina a frase já
@@ -812,7 +833,7 @@ export class Sfx {
     conv.buffer = ir;
     this.verbSend = ac.createGain();
     this.verbSend.gain.value = 1;
-    const verbRet = ac.createGain();
+    const verbRet = (this.verbRet = ac.createGain());
     verbRet.gain.value = 0.55;
     this.verbSend.connect(conv).connect(verbRet).connect(this.master);
     // eco dos efeitos (celesta e harpa): sai pelo canal dos efeitos (antes saía pelo da música e sumia com ela)
@@ -1038,7 +1059,7 @@ export class Sfx {
   private c4L: Record<FonteSom | 'cav', LazyLoop | null> | null = null;
   private bicaTom = 1; // (a altura da última bica: saindo de perto, ela some sem mudar de altura)
   private c4Tick() {
-    const want = !!this.vg || (this.amb.chapter ?? 1) >= 4;
+    const want = !!this.vg || this.contoN > 0 || (this.amb.chapter ?? 1) >= 4;
     if (want === this.c4On || !this.real || (want && this.c4Raw.size < C4_FILES.length && this.filesDone < this.filesTotal)) return;
     if (want) void this.c4Decode();
     else {
@@ -1113,7 +1134,7 @@ export class Sfx {
     const gen = ++this.ch2Gen;
     for (const name of this.rawInst.keys()) {
       if (CH_INST[name] === want) void this.ch2Decode(name, gen);
-      else delete this.inst[name]; // (as notas que ainda soam seguram o som delas até o fim)
+      else if (!this.contoN || !CONTO_INST.includes(name)) delete this.inst[name]; // (as notas que ainda soam seguram o som delas até o fim; o filme do Contador segura os dele)
     }
   }
   private async ch2Decode(name: string, gen: number) {
@@ -1213,7 +1234,7 @@ export class Sfx {
   // `verb` vai para a reverberação do MUNDO (curta ou longa conforme a sala; `far` = sempre a longa, para o que soa lá longe, como o poço
   // da abertura); `lp` = abafar (Hz); `off`/`dur` = tocar só um trecho; `pro` = um som do prólogo em mural (sai pela saída dele, §238, e a
   // reverberação é a longa: o mundo está calado)
-  private sample(name: string, vol = 1, rate = 1, delay = 0, verb = 0, pan = 0, lp = 0, off = 0, dur = 0, far = false, pro = false): { s: AudioBufferSourceNode; g: GainNode } | null {
+  private sample(name: string, vol = 1, rate = 1, delay = 0, verb = 0, pan = 0, lp = 0, off = 0, dur = 0, far = false, pro = false): { s: AudioBufferSourceNode; g: GainNode; f?: BiquadFilterNode } | null {
     const ac = this.ac;
     const b = this.buf.get(name);
     if (!ac || !b) return null;
@@ -1224,8 +1245,9 @@ export class Sfx {
     const g = ac.createGain();
     const t = ac.currentTime + delay;
     let node: AudioNode = s;
+    let f: BiquadFilterNode | undefined;
     if (lp > 0) {
-      const f = ac.createBiquadFilter();
+      f = ac.createBiquadFilter();
       f.type = 'lowpass';
       f.frequency.value = lp;
       f.Q.value = 0.5;
@@ -1250,11 +1272,11 @@ export class Sfx {
     if (verb > 0) {
       const v = ac.createGain();
       v.gain.value = verb;
-      node.connect(v).connect(pro && this.proVerb ? this.proVerb : far ? this.verbSend : this.space);
+      node.connect(v).connect(pro && this.proVerb ? this.proVerb : far && this.worldK > 0 ? this.verbSend : this.space); // (o mundo calado: nem o que soa lá longe)
     }
     if (dur > 0) s.start(t, off, dur * rate + 0.02);
     else s.start(t);
-    return { s, g };
+    return { s, g, f };
   }
   // (§230) um TRECHO INTEIRO de um arquivo de várias partes: como `sample` com `off`/`dur`, mas o som fica cheio até o fim e só some nos últimos
   // 60 ms (o `dur` de `sample` some nos últimos 40 %: bom para um golpe que morre, ruim para um arrasto ou uma dobradiça que vão até o fim)
@@ -1272,7 +1294,7 @@ export class Sfx {
 
   // uma nota de instrumento real: usa a gravação mais próxima e ajusta a altura (rate). `lane` = a faixa da música (jogo ou tela inicial);
   // `toMusic: false` = é um EFEITO (canal dos efeitos)
-  private note(instName: string, midi: number, t: number, vol: number, opts: { fadeIn?: number; hold?: number; fadeOut?: number; verb?: number; echo?: number; pan?: number; toMusic?: boolean; lane?: LaneName } = {}): NoteHandle | null {
+  private note(instName: string, midi: number, t: number, vol: number, opts: { fadeIn?: number; hold?: number; fadeOut?: number; verb?: number; echo?: number; pan?: number; toMusic?: boolean; lane?: LaneName; out?: Lane } = {}): NoteHandle | null {
     const ac = this.ac;
     const inst = this.inst[instName];
     if (!ac || !inst || inst.bufs.size === 0) return null;
@@ -1311,7 +1333,7 @@ export class Sfx {
       g.connect(p);
       node = p;
     }
-    const L = opts.toMusic === false ? null : this.lanes[opts.lane ?? 'game'];
+    const L = opts.toMusic === false ? null : (opts.out ?? this.lanes[opts.lane ?? 'game']);
     node.connect(L ? L.dry : this.bus);
     if (opts.verb) {
       const v = ac.createGain();
@@ -2208,6 +2230,17 @@ export class Sfx {
         this.sample('sino', 0.75 * v, 0.56, 0.02, 0.45, p * 0.6, 3400, 0, 1.5);
         this.sample('sino', 0.16 * v, 0.56, 0.06, 1.1, p * 0.3, 1200, 0.05, 2.4, true);
       } else for (let i = 0; i < n; i++) this.sample('sino', 0.42 * v * (1 - 0.03 * i), 0.56, i * 2.6, 1.0, p * 0.4, 1700, 0, 0, true);
+      return;
+    }
+    if (kind === 'a') {
+      // (docs/cap4/som.md) 'a' + n = o mesmo sino CHAMANDO para a história n do Contador (c4historia.ts): n badaladas INTEIRAS, com a cauda das 'c' + n.
+      // `v` diz também de onde: 0,55 = de outra sala (só o corpo do bronze e a caverna em volta); 0,9 = já dentro da cidade (o golpe do badalo aparece, e
+      // vem mais dele que da caverna). A 2ª badalada, um pouco mais baixa
+      const n = Math.max(1, Math.min(12, Number(key.slice(1)) || 1));
+      const k = Math.max(0, Math.min(1, (v - 0.5) / 0.4)); // (0 = longe, 1 = na cidade)
+      this.duckMusic(0.5, n * 2.6, 2.4);
+      this.duckUntil = Math.max(this.duckUntil, now + 1.6);
+      for (let i = 0; i < n; i++) this.sample('sino', 0.62 * v * (1 - 0.08 * i), 0.56, i * 2.6, 1.05 - 0.4 * k, p * (0.4 + 0.2 * k), 1500 + 1900 * k, 0, 0, true);
       return;
     }
     if (kind === 'r' || kind === 's') {
@@ -3145,6 +3178,250 @@ export class Sfx {
   // prólogo, a música entra na seção de agora (`proLate`).
   // (Pedro, 20/12: «a música ficou muito boa»; os efeitos mais baixos, sobretudo o giz, para não atrapalhar a música: o giz a ~38%, o fogo,
   // o isqueiro e o vento a ~70%)
+  // ── AS HISTÓRIAS DO CONTADOR (story/conto.ts; docs/cap4/som.md, «Os filmes do Contador») ──
+  // As portas são as do prólogo (o mundo calado, a faixa 'pro', a saída `proOut`, o giz e o fogo da parede em `prologoCena`); a música é de cada uma
+  // (musicConto.ts), chamada por DEIXAS: o ato ('quadro') e os sons de dentro dos planos, que entram por `proFx`. Nada aqui tem relógio próprio
+  conto(n: 1 | 2, ev: ProEvento, k = 0) {
+    if (ev === 'prepara' || ev === 'achado') {
+      if (this.contoN !== n) {
+        this.contoN = n;
+        this.contoVez.clear();
+        this.contoTrecho = [];
+        this.contoV = [];
+        this.contoPulso = 0;
+        this.contoPend = null;
+        this.contoGizAt = 0;
+        this.contoFecho = false;
+        this.contoInst(true);
+      }
+      this.prologo(ev, k);
+      if (this.ac) this.laneTo('pro', CONTO_GAIN, 0.05);
+      return;
+    }
+    if (!this.contoN || !this.proOn) return;
+    if (ev === 'quadro') {
+      this.dbg(`conto:q${k}`);
+      this.proFase = 'quadro';
+      this.proQ = k;
+      this.contoVez.clear();
+      this.contoDeixa(`q${k}`);
+      return;
+    }
+    this.prologo(ev, k);
+    if (ev === 'pular') this.contoSolta(0.5, 0, true);
+    if (ev === 'fim') {
+      this.contoSolta(0.6); // (o último acorde não: ele acaba de soar sozinho, já com a cidade de volta)
+      this.contoN = 0;
+      this.contoInst(false);
+    }
+  }
+  // os instrumentos dos capítulos (pizzicato, clarinete, trompa, corne-inglês): os bytes já estão aqui; decodificam no véu e na parede (~5 s antes da 1ª nota)
+  private contoInst(on: boolean) {
+    if (!this.real) return;
+    for (const nome of CONTO_INST) {
+      const raw = this.rawInst.get(nome);
+      if (!raw) continue;
+      if (!on) {
+        if (CH_INST[nome] !== this.ch2Want) delete this.inst[nome];
+      } else if (!this.inst[nome]) {
+        const inst: Inst = { notes: [...raw.keys()].sort((a, b) => a - b), bufs: new Map() };
+        void Promise.all(
+          [...raw].map(async ([m, bytes]) => {
+            try {
+              inst.bufs.set(m, await this.ctx!.decodeAudioData(bytes.slice(0)));
+            } catch {
+              /* sem esta nota */
+            }
+          }),
+        ).then(() => {
+          if (this.contoN) this.inst[nome] = inst;
+        });
+      }
+    }
+  }
+  // solta o trecho que toca a partir de `at`: a saída dele se fecha em `rel` s e o que ele ainda ia tocar não toca
+  // (o último acorde só se solta com `tudo`, o jogador que pulou)
+  private contoSolta(rel: number, at = 0, tudo = false) {
+    const ac = this.ac;
+    const fica = tudo ? [] : this.contoTrecho.filter((q) => q.fecho);
+    if (ac) {
+      const t = Math.max(ac.currentTime, at);
+      for (const q of this.contoTrecho) {
+        if (fica.includes(q)) continue;
+        for (const g of [q.out.dry, q.out.verb, q.out.echo]) {
+          g.gain.setValueAtTime(1, t);
+          g.gain.setTargetAtTime(0, t, Math.max(0.01, rel / 3));
+        }
+        for (const h of q.notas) if (h.t >= t - 0.005) h.s.stop(h.t);
+      }
+    }
+    this.contoTrecho = fica;
+    this.contoPend = null;
+  }
+  // TUDO CALA: a cauda da reverberação também (o mundo já está calado; só o filme soa nela), e ela volta a valer `secs` depois
+  private contoSeca(secs: number) {
+    const now = this.ac!.currentTime;
+    const p = this.verbRet.gain;
+    holdParam(p, now);
+    p.setTargetAtTime(0, now, 0.09);
+    p.setTargetAtTime(0.55, now + secs, 0.12);
+  }
+  // tira um som do filme: o que ainda não começou não começa; o que soa some
+  // (`longe` = afastando-se: abafa enquanto some)
+  private contoTira(q: { g: GainNode; s: AudioBufferSourceNode; t: number; f?: BiquadFilterNode }, now: number, tc: number, longe = false) {
+    if (q.t > now + 0.005) q.s.stop(q.t);
+    else {
+      if (longe) q.f?.frequency.setTargetAtTime(500, now, tc * 1.5);
+      holdParam(q.g.gain, now);
+      q.g.gain.setTargetAtTime(0, now, tc);
+    }
+  }
+  // uma deixa chegou: os sons compridos do plano anterior saem, e o trecho dela (se tiver) entra, na batida quando ele pede
+  private contoDeixa(nome: string, denovo = false) {
+    const ac = this.ac;
+    const vez = (this.contoVez.get(nome) ?? 0) + (denovo ? 0 : 1);
+    this.contoVez.set(nome, vez);
+    if (!ac || !this.contoN || this.mode === 2) return;
+    const now = ac.currentTime;
+    if (!denovo) {
+      const cala = nome === 'c1cala';
+      const longe = CONTO_LONGE[nome] ?? 0;
+      this.contoV = this.contoV.filter((q) => {
+        const vive = CONTO_VIVE[q.nome];
+        if (!cala && !longe && (!vive || vive.includes(nome))) return true;
+        this.contoTira(q, now, cala ? 0.03 : longe || 0.12, longe > 0);
+        return false;
+      });
+      if (cala) this.contoSeca(0.7);
+    }
+    const d = deixaConto(this.contoN, this.proQ, nome, Math.max(1, vez));
+    if (!d) return;
+    if (!CONTO_INST.every((i) => this.inst[i])) {
+      if (!d.soma) this.contoPend = nome; // (os instrumentos ainda chegando: entra assim que estiverem prontos, `prologoCena`)
+      return;
+    }
+    this.contoPend = null;
+    let t0 = now + 0.03;
+    if (d.espera && this.contoPulso) t0 = Math.max(t0, this.contoT0 + Math.ceil((t0 - this.contoT0) / this.contoPulso - 0.08) * this.contoPulso);
+    if (!d.soma) {
+      this.contoSolta(d.solta ?? 0.5, t0);
+      this.contoPulso = d.pulso ?? 0;
+      this.contoT0 = t0;
+    }
+    if (!d.notas.length) return;
+    const saida = (para: GainNode) => {
+      const g = ac.createGain();
+      g.connect(para);
+      return g;
+    };
+    const L = this.lanes.pro;
+    const q = { out: { dry: saida(L.dry), verb: saida(L.verb), echo: saida(L.echo) }, notas: [] as NoteHandle[], fecho: d.fecho };
+    if (d.fecho) this.contoFecho = true;
+    for (const x of d.notas) {
+      const h = this.note(x.inst, x.midi, t0 + x.t, x.vol, { ...x.o, out: q.out });
+      if (h) q.notas.push(h);
+    }
+    this.contoTrecho.push(q);
+  }
+  // OS SONS DE DENTRO DOS FILMES (contosvivos.ts, `sons`): os `c1` são da 1ª história; os outros nomes (jarro, balao, vento) são os do prólogo (`proFx`).
+  // Baixos, como lá: a música manda
+  private contoFx(nome: string): boolean {
+    this.contoDeixa(nome);
+    if (nome[0] !== 'c' || (nome[1] !== '1' && nome[1] !== '2')) return false; // (`c1…`, `c2…`)
+    const s = (n: string, vol: number, rate = 1, delay = 0, verb = 0.2, pan = 0, lp = 0, dur = 0, off = 0) => {
+      const h = this.sample(n, vol, rate, delay, verb, pan, lp, off, dur, false, true);
+      if (h) this.contoV.push({ nome, ...h, t: this.ac!.currentTime + delay });
+      return h;
+    };
+    const r = rand(0.96, 1.04);
+    const caco = (k: number, vol: number, rate: number, verb: number, pan = 0) => s('conto_caco', vol, rate, 0, verb, pan, 0, CACO[k][1] / rate, CACO[k][0]);
+    // (um som comprido que chega aos poucos)
+    const surge = (h: { g: GainNode } | null, secs: number) => {
+      if (!h) return;
+      const t = this.ac!.currentTime;
+      const v = h.g.gain.value;
+      h.g.gain.setValueAtTime(0, t);
+      h.g.gain.linearRampToValueAtTime(v, t + secs);
+    };
+    switch (nome) {
+      case 'c1rua': s('conto_rua', 0.075, 1, 0, 0.12); break; // (morre sozinha desde 8,2 s)
+      case 'c1tijolo': s('bounce3', 0.17, 1.15 * r, 0, 0.2, 0.1, 3600); s('put2', 0.13, 0.9, 0.03, 0.15, 0.1, 3200); break;
+      case 'c1rola': s('roll', 0.17, 1.2, 0, 0.15, 0.25, 4600, 1.0); [0.05, 0.2, 0.42, 0.72].forEach((t, i) => s('bounce4', 0.1 - i * 0.018, 1.2 - i * 0.06, t, 0.15, 0.35 - i * 0.1, 4600, 0.15)); break;
+      case 'c1quina': s('bounce4', 0.035, 1.7, 0.02, 0.3, 0, 3000, 0.1); break;
+      case 'c1para': s('bounce3', 0.26, 0.9, 0, 0.3, 0, 5000); s('put2', 0.12, 0.8, 0.02, 0.2, 0, 3200); s('bounce4', 0.07, 1.3, 0.11, 0.2, 0, 4000, 0.12); break;
+      case 'c1encaixa': caco(0, 0.42, 1.05, 0.2); break;
+      case 'c1riso': s('conto_riso', 0.13, 1, 0, 0.3, -0.1, 2600); break;
+      case 'c1porta': s('porta_casa', 0.21, 0.68, 0, 0.55, 0.1, 2400); s('door_open', 0.13, 0.8, 0.1, 0.5, 0, 1500); s('boom', 0.08, 1.1, 0.02, 0.6, 0, 300); break;
+      case 'c1murmurio': s('conto_murmurio', 0.17, 1, 0, 0.15); break;
+      case 'c1cacoGrande': caco(1, 0.36, 1, 0.35); s('boom', 0.09, 1.2, 0, 0.3, 0, 400); break;
+      case 'c1dadoMiudo': s('bounce4', 0.3, 2.0, 0, 0.25, 0.15, 6500, 0.12); s('bounce4', 0.17, 2.2, 0.13, 0.25, 0.17, 6500, 0.1); s('bounce4', 0.09, 2.3, 0.21, 0.25, 0.18, 6500, 0.07); break;
+      case 'c1traco': for (let i = 0; i < 12; i++) s(i % 2 ? 'chalk1' : 'chalk2', 0.14, rand(0.95, 1.12), i * 0.11, 0.2, -0.25 + i * 0.045, 6500, 0.05, 0.08 + 0.03 * (i % 4)); break; // (pontilhado: ponto a ponto)
+      case 'c1corda': s('rope_snap', 0.17, 0.62, 0, 0.25, -0.2, 2600); s('creak', 0.12, 0.72, 0.02, 0.25, 0.1, 1800, 1.0, 0.35); break;
+      case 'c1arrasta': s('heavy_drag', 0.19, 0.92, 0, 0.25, 0, 1600, 1.35, 0.3); s('step_rubble_l', 0.09, 0.8, 0.05, 0.2, -0.45, 3000); s('step_rubble_r', 0.09, 0.76, 0.7, 0.2, 0.35, 3000); break;
+      // o cinzel na batida da música: duas a cada compasso, e a resposta; cada vez mais longe
+      case 'c1martelos': {
+        const p = this.contoPulso || 0.65;
+        const t = Math.max(0, this.contoPulso ? this.contoT0 - this.ac!.currentTime : 0);
+        for (let i = 0; i < 10; i++) {
+          const k = i / 9;
+          for (const [at, v] of i % 2 ? [[0, 1]] : [[0, 0.7], [0.5, 0.45]]) s('conto_cinzel', 0.42 * v * (1 - 0.78 * k), i % 2 ? 1 : 0.94, t + (i + at) * p, 0.25 + 0.75 * k, (i % 2 ? 0.45 : -0.4) * (1 - 0.6 * k), 5200 - 3700 * k, 0.42, i % 2 ? 0.5 : 0);
+        }
+        break;
+      }
+      case 'c1batida': s('bounce1', 0.34, 0.62, 0, 0.7, 0, 1500); s('boom', 0.2, 1.3, 0, 0.5, 0, 600); s('step_rubble_r', 0.1, 1.1, 0.12, 0.5, 0.2, 3000); break;
+      case 'c1pedraCai': s('stone_fall', 0.36, 0.95, 0, 0.6, 0.1, 3400); s('step_rubble_l', 0.16, 0.85, 0.2, 0.5, -0.3, 3400); break;
+      case 'c1luz': s('gem1', 0.05, 1.2, 0, 0.9, 0.1); s('gust', 0.06, 1.3, 0, 0.4, 0, 2600, 1.8); break;
+      case 'c1criancas': if (this.proQ === 4) s('conto_criancas', 0.13, 1, 0, 0.3, -0.25, 2600); else s('conto_criancas', 0.15, 1.04, 0, 0.8, 0.1, 3200, 3.6, 2.6); break;
+      case 'c1caco': caco(2, 0.25, 1, 0.3, -0.05); break;
+      // (c1sombra: só o último acorde, `contoDeixa`; as crianças se afastam)
+      // ── a 2ª história («Noite em Claro») ──
+      case 'c2abre': surge(s('agua_corre', 0.05, 1.3, 0, 0.35, 0.15, 2600, 0, 0.5), 1.4); break;
+      case 'c2canal': surge(s('agua_corre', 0.11, 1.25, 0, 0.2, -0.15, 4200, 0, 2), 0.4); surge(s('c2_trickle', 0.07, 1.2, 0, 0.2, 0.3, 4200), 0.6); break;
+      case 'c2comporta': s('put2', 0.17, 0.72, 0, 0.3, 0.1, 2200); s('bounce3', 0.09, 0.8, 0.05, 0.25, 0.1, 1800); break;
+      case 'c2pes': for (let i = 0; i < 4; i++) s('drip2', 0.13 - i * 0.015, 0.85 + (i % 2) * 0.12, i * 0.27, 0.25, 0.2 + (i % 2) * 0.12, 4200, 0.45, DRIPS2[i]); break;
+      case 'c2passos': [0, 0.38, 0.8, 1.26, 1.78].forEach((t, i) => { s(i % 2 ? 'step_rubble_l' : 'step_rubble_r', 0.1, 0.86 + i * 0.02, t, 0.25, -0.5 + i * 0.2, 2800); if (i < 4) s(i % 2 ? 'step_stone_r' : 'step_stone_l', 0.07, 0.9, t + 0.13, 0.3, 0.4 - i * 0.2, 2200); }); break;
+      case 'c2pilar': s('put2', 0.19, 0.66, 0, 0.3, 0.1, 2600); s('bounce3', 0.12, 0.7, 0.02, 0.3, 0.1, 1800); s('put1', 0.1, 0.8, 0.16, 0.25, 0.1, 2600); break;
+      case 'c2eu': case 'c2ele': s('put1', 0.13, nome === 'c2eu' ? 1.35 : 1.5, 0, 0.15, nome === 'c2eu' ? 0 : 0.3, 4800); break;
+      case 'c2eles': s('put1', 0.12, 1.45, 0, 0.15, -0.4, 4800); s('put1', 0.12, 1.6, 0.2, 0.15, 0.1, 4800); break;
+      case 'c2racha': s('settle', 0.17, 1.4, 0, 0.35, 0, 3200); s('erase', 0.07, 0.8, 0.25, 0.5, 0, 2800, 0.8); break;
+      case 'c2sobem': for (let i = 0; i < 12; i++) for (const k of [0, 1]) s((i + k) % 2 ? 'step_rubble_l' : 'step_stone_r', 0.05, 0.78 + ((i * 7 + k * 3) % 5) * 0.03, i * 0.325 + k * 0.07, 0.6, -0.45 + i * 0.05 + k * 0.3, 1500); break;
+      case 'c2pano': s('swap1', 0.13, 0.95, 0.05, 0.12, -0.05, 3600); break;
+      case 'c2no': s('swap2', 0.15, 1.1, 0, 0.12, 0.05, 3800); break;
+      case 'c2tabua': s('put2', 0.16, 0.6, 0.05, 0.4, 0.1, 1900); s('bounce3', 0.09, 0.62, 0.4, 0.4, 0.15, 1500); break;
+      case 'c2puxam': [0, 1].forEach((i) => { s('step_rubble_l', 0.12, 0.78, i, 0.3, -0.4, 2600); s('step_stone_r', 0.1, 0.8, i + 0.05, 0.3, -0.1, 2200); s('rope_snap', 0.1, 0.55, i + 0.5, 0.3, 0.15, 1700); s('step_rubble_r', 0.09, 0.74, i + 0.53, 0.3, -0.3, 2400); }); break;
+      case 'c2trava': s('bounce1', 0.3, 0.6, 0, 0.45, 0.25, 1900); s('c4_pedra', 0.14, 0.75, 0.04, 0.4, 0.25, 1700); break;
+      case 'c2quina': s('bounce4', 0.03, 0.9, 0.02, 0.6, 0, 1600, 0.12); break;
+      case 'c2cai': s('boom', 0.42, 0.75, 0, 0.55, 0, 700); s('bounce1', 0.3, 0.42, 0, 0.5, 0, 1300); s('stone_fall', 0.14, 0.75, 0.15, 0.6, 0.3, 1500); break;
+      case 'c2dentro': s('conto_casa', 0.34, 1, 0, 0.35, 0, 1300); break;
+      case 'c2espera': surge(s('conto_casa', 0.13, 0.86, 0, 0.8, 0.1, 340), 0.5); s('crackle', 0.03, 1.1, 0.6, 0.2, -0.4, 3200, 0.4, 1); s('crackle', 0.025, 1.2, 2.7, 0.2, 0.4, 3200, 0.35, 2.6); break;
+      case 'c2assenta': s('boom', 0.34, 0.85, 0, 0.5, 0, 700); s('bounce1', 0.28, 0.5, 0, 0.45, 0, 1500); s('bounce2', 0.1, 0.55, 0.42, 0.45, 0, 1300); break;
+      case 'c2passaros': s('conto_passaros', 0.1, 1, 0, 0.35, 0.2, 6000); break;
+      case 'c2desce': [0, 0.34, 0.62, 0.98].forEach((t, i) => s(i % 2 ? 'put1' : 'put2', 0.13 - i * 0.015, 0.8 + i * 0.06, t, 0.6, 0.12 - (i % 2) * 0.2, 1900)); break;
+      case 'c2encaixa': s('put2', 0.2, 0.72, 0, 0.25, 0, 2600); s('bounce3', 0.13, 0.78, 0.03, 0.25, 0, 2200); break;
+      case 'c2volta': surge(s('agua_corre', 0.12, 1.2, 0, 0.25, 0, 4200, 0, 3), 0.35); s('step_wet_l', 0.1, 0.8, 0.02, 0.3, 0.1, 3000); break;
+      case 'c2festa': s('conto_festa', 0.08, 1, 0, 0.15); break; // (morre sozinha desde 7,6 s)
+      // a colher cobre a Casa: a festa não para; ele é que está longe
+      case 'c2colher':
+        for (const q of this.contoV) if (q.nome === 'c2festa') {
+          const now = this.ac!.currentTime;
+          holdParam(q.g.gain, now);
+          q.g.gain.setTargetAtTime(0.034, now, 0.7);
+        }
+        break;
+    }
+    return true;
+  }
+  // o filme acabou (a tela volta para a parede): o que ainda soar se desfaz, e o fogo dos braseiros volta devagar. O ÚLTIMO ACORDE fica (o Pedro, 23/12: a
+  // música «abaixa de uma forma meio estranha» no fim; era um corte): ressoa até sumir na cidade. Se ele não veio (o último plano pulado), toca aqui
+  private contoVolta() {
+    this.proFase = 'vento'; // (não é mais um quadro: o som que ligar tarde não chama a música de volta)
+    if (!this.contoFecho) this.contoDeixa('fecho');
+    this.contoSolta(1.2);
+    const now = this.ac!.currentTime;
+    for (const q of this.contoV) this.contoTira(q, now, 0.6, true);
+    this.contoV = [];
+    this.proGate(1, 0.6);
+  }
   prologo(ev: ProEvento, n = 0) {
     this.dbg(`pro:${ev}${ev === 'quadro' || ev === 'faisca' || ev === 'pega' || ev === 'apaga' ? n : ''}`);
     const ac = this.ac;
@@ -3172,8 +3449,8 @@ export class Sfx {
       this.proPend = null;
       if (ac) {
         const now = ac.currentTime;
-        this.proGate(0, 0.12);
-        this.laneTo('pro', 0, 0.3);
+        this.proGate(0, this.contoN ? 0.5 : 0.12);
+        if (!this.contoN) this.laneTo('pro', 0, 0.3); // (o filme do Contador: o último acorde ainda soa; quem pulou já a fechou)
         this.proCut(0.4);
         for (const L of [...this.proFire, this.proWind, this.proGiz]) L?.kill(now, now + 0.6);
         this.proFire = [];
@@ -3182,7 +3459,7 @@ export class Sfx {
         this.proGizLast = null;
       }
       // o poço volta (o vento, as gotas, o ar) em ~1,5 s; a música do jogo entra 22 s depois daqui, como entrava depois de a pessoa acordar
-      this.worldTo(1, 0.5);
+      this.worldTo(1, this.contoN ? 1.1 : 0.5);
       if (this.gm.st === 'rest' && this.gm.until === Infinity) this.gm.until = (ac ? ac.currentTime : 0) + 22;
       return;
     }
@@ -3251,7 +3528,11 @@ export class Sfx {
   // da estrela passa por cima dela
   proFx(nome: string) {
     if (!this.proOn || !this.ac || this.mode === 2) return;
-    const s = (n: string, vol: number, rate = 1, delay = 0, verb = 0.2, pan = 0, lp = 0, dur = 0, off = 0) => this.sample(n, vol, rate, delay, verb, pan, lp, off, dur, false, true);
+    if (this.contoN && this.contoFx(nome)) return;
+    const s = (n: string, vol: number, rate = 1, delay = 0, verb = 0.2, pan = 0, lp = 0, dur = 0, off = 0) => {
+      const h = this.sample(n, vol, rate, delay, verb, pan, lp, off, dur, false, true);
+      if (h && this.contoN) this.contoV.push({ nome, ...h, t: this.ac!.currentTime + delay });
+    };
     const r = rand(0.95, 1.06);
     switch (nome) {
       case 'sino': s('sino', 0.13, 1, 0, 0.6, -0.4, 3200); break;
@@ -3550,6 +3831,17 @@ export class Sfx {
     const now = ac.currentTime;
     this.proLoops();
     if (this.proPend && PRO_INST.every((n) => this.inst[n])) this.proSec(this.proPend, 0.3, true);
+    if (this.contoN) {
+      if (this.contoPend && CONTO_INST.every((n) => this.inst[n])) this.contoDeixa(this.contoPend, true);
+      if (this.proFase === 'quadro' && c.fogo[0] > 0) this.contoVolta();
+      // o giz da parede parou: o desenho está crescendo, e o dia chega
+      if (c.giz?.on) this.contoGizAt = now;
+      else if (this.contoGizAt && this.proQ < 0 && now - this.contoGizAt > 0.2) {
+        this.contoGizAt = 0;
+        this.contoDeixa('abre');
+        if (this.contoN === 2) this.contoFx('c2abre'); // (o que ele riscou é água, e ela corre)
+      }
+    }
     // (os volumes e filtros do fogo e do vento mudam ~20 vezes por segundo, não a cada quadro: menos trabalho para o celular)
     const par = now >= this.proParamAt;
     if (par) this.proParamAt = now + 0.05;
@@ -3558,7 +3850,7 @@ export class Sfx {
       const L = this.proFire[k];
       // (baixo: o crepitar fica atrás do giz e da música; no susto do «pega», acima de 1, ruge um instante)
       if (L && par) {
-        L.set(0.27 * Math.pow(Math.min(1.4, lv), 1.3), now, 0.05);
+        L.set((this.contoN ? 0.16 : 0.27) * Math.pow(Math.min(1.4, lv), 1.3), now, this.contoN ? 0.5 : 0.05); // (no conto, mais baixo, e vem e vai devagar)
         L.lp.frequency.setTargetAtTime(900 + 3200 * Math.min(1, lv), now, 0.08);
       }
       if (lv > 0.15 && now >= this.proCrk[k]) {
@@ -3720,7 +4012,12 @@ export class Sfx {
     this.proGate(this.proFase === 'escuro' || this.proFase === 'pular' ? 0 : 1, 0.02);
     if (this.proFase === 'escuro' || this.proFase === 'pular') return;
     this.echoTime(0.62);
-    this.laneTo('pro', PRO_GAIN, 0.3);
+    this.laneTo('pro', this.contoN ? CONTO_GAIN : PRO_GAIN, 0.3);
+    if (this.contoN) {
+      this.contoInst(true);
+      if (this.proFase === 'quadro') this.contoDeixa(`q${this.proQ}`, true);
+      return;
+    }
     if (this.proFase === 'quadro' && this.proQ >= 0) this.proSec(`q${Math.min(7, this.proQ)}` as ProSecao, 0.3);
   }
 

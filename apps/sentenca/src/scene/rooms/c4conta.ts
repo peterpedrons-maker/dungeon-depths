@@ -34,7 +34,7 @@ export interface QuemSome {
   gesto?: () => boolean; // está no meio do gesto (senão, qualquer hora serve)
 }
 
-export function contaMoradores(o: { ctx: Ctx; contador: ContadorConta; p: THREE.Vector3; ecos: QuemSome[] }) {
+export function contaMoradores(o: { ctx: Ctx; contador: ContadorConta; p: THREE.Vector3; ecos: QuemSome[]; calado?: () => boolean }) {
   const { ctx, contador: C, p: P } = o;
   // ── o sumiço ──
   let ativo: { e: QuemSome; t: number; voltou: boolean } | null = null;
@@ -214,6 +214,7 @@ export function contaMoradores(o: { ctx: Ctx; contador: ContadorConta; p: THREE.
     update(dt: number) {
       if (dt <= 0) return;
       anda(dt);
+      if (o.calado?.()) return; // (há uma história para contar: c4historia.ts)
       if (!ctx.here() || ctx.paused()) return;
       const q = ctx.player.pos;
       longe = Math.hypot(q.x - P.x, q.z - P.z);

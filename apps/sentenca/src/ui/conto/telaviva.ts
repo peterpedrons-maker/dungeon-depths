@@ -13,6 +13,10 @@ type RGB = [number, number, number];
 const COR: Record<number, RGB> = { [-1]: [138, 138, 158], 0: [186, 184, 198], 1: [212, 209, 214], 2: [234, 230, 224], 3: [252, 249, 242], 4: [66, 70, 104], 5: [112, 115, 154], 6: [255, 180, 88], 7: [150, 236, 216], 8: [226, 110, 52], 9: [255, 253, 248] };
 // a noite, de cima para baixo
 const NOITE: RGB[] = [[8, 9, 20], [12, 14, 30], [18, 20, 42], [26, 28, 56], [36, 36, 66]];
+// O DIA (os filmes do Contador): o mesmo papel, um pouco mais claro e mais quente, sem o azul da noite; o giz velho e o meio velho ficam cor de poeira
+const DIA: RGB[] = [[45, 44, 58], [51, 48, 61], [58, 53, 63], [65, 58, 64], [71, 63, 66]];
+const COR_DIA: Record<number, RGB> = { [-1]: [160, 150, 148], 4: [113, 104, 110], 5: [160, 149, 146], 0: [201, 194, 190], 1: [219, 213, 207] };
+const meio = (a: RGB, b: RGB, u: number): RGB => [Math.round(a[0] + (b[0] - a[0]) * u), Math.round(a[1] + (b[1] - a[1]) * u), Math.round(a[2] + (b[2] - a[2]) * u)];
 const RAMPA: RGB[] = [...NOITE, [60, 62, 100], [112, 114, 152], [176, 178, 202], [232, 230, 236]]; // (e, com o clarão, até o branco)
 
 // ── um glifo em pixels inteiros ── `u` = o passo da grade (par); (cx, cy) = o meio da TINTA dele
@@ -180,18 +184,31 @@ export function makeTela() {
       const luz = Math.max(0, Math.min(1, cena.luz ?? 0));
       const neg = luz > 0.86; // (o instante do clarão: a noite vira dia e o risco fica escuro)
       const esc = cena.escuro ?? 0;
+      const dia = cena.dia ?? 0;
+      const RA = dia > 0 ? RAMPA.map((c, k) => (k < 5 ? meio(c, DIA[k], dia) : c)) : RAMPA;
+      const CO = dia > 0 ? { ...COR, ...Object.fromEntries(Object.entries(COR_DIA).map(([k, c]) => [k, meio(COR[+k], c, dia)])) } : COR;
+      // (as cores já prontas em 32 bits; e os halos só se procuram se há luz de vela ou luz fria no quadro)
+      const d32 = new Uint32Array(d.buffer);
+      const p32 = (c: RGB) => (255 << 24) | (c[2] << 16) | (c[1] << 8) | c[0];
+      const RA32 = RA.map(p32);
+      const CO32: number[] = [];
+      for (let t = -1; t <= 9; t++) CO32[t + 1] = p32(neg && t !== 7 && t !== 9 ? NOITE[t === 4 || t === 5 ? 4 : 1] : CO[t]);
+      const VEU = p32([5, 4, 10]);
+      const VELA = p32([92, 56, 48]);
+      const FRIA = p32([44, 88, 96]);
+      let halo = false;
+      for (let i = 0, n = W * H; i < n && !halo; i++) halo = tone[i] === 6 || tone[i] === 7;
+      const mais = -esc * 4 + luz * 8;
       for (let i = 0, y = 0; y < H; y++)
         for (let x = 0; x < W; x++, i++) {
-          const o = i * 4;
-          let c: RGB;
           const t = tone[i];
-          if (veu > 0 && bayer(x, y) < veu) c = [5, 4, 10];
-          else if (t > -2) c = neg && t !== 7 && t !== 9 ? NOITE[t === 4 || t === 5 ? 4 : 1] : COR[t];
+          if (veu > 0 && bayer(x, y) < veu) d32[i] = VEU;
+          else if (t > -2) d32[i] = CO32[t + 1];
           else {
             const f = fundo[i];
-            c = RAMPA[Math.max(0, Math.min(8, Math.floor(Math.max(0, Math.min(4.9, f)) - esc * 4 + luz * 8)))];
+            let c = RA32[Math.max(0, Math.min(8, Math.floor((f < 0 ? 0 : f > 4.9 ? 4.9 : f) + mais)))];
             // o halo da luz de vela e o da luz fria: o ar em volta delas
-            if (x > 4 && y > 4 && x < W - 4 && y < H - 4) {
+            if (halo && x > 4 && y > 4 && x < W - 4 && y < H - 4) {
               let v = 0;
               let e = 0;
               for (const j of [i + 2, i - 2, i + 2 * W, i - 2 * W, i + 4 + W, i - 4 - W, i + 1 + 4 * W, i - 1 - 4 * W]) {
@@ -199,14 +216,11 @@ export function makeTela() {
                 if (s === 6) v++;
                 else if (s === 7) e++;
               }
-              if (v && bayer(x, y) < v * 0.15) c = [92, 56, 48];
-              else if (e && bayer(x, y) < e * 0.17) c = [44, 88, 96];
+              if (v && bayer(x, y) < v * 0.15) c = VELA;
+              else if (e && bayer(x, y) < e * 0.17) c = FRIA;
             }
+            d32[i] = c;
           }
-          d[o] = c[0];
-          d[o + 1] = c[1];
-          d[o + 2] = c[2];
-          d[o + 3] = 255;
         }
       const put = (x: number, y: number, c: RGB) => {
         if (x < 0 || y < 0 || x >= W || y >= H || (veu > 0 && bayer(x, y) < veu)) return;

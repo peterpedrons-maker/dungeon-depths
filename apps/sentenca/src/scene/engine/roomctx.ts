@@ -13,6 +13,7 @@ import { ui } from '../../story/ui';
 import { progress, type Flag } from '../../story/progress';
 import { chatter } from '../../story/chatter';
 import { escolha } from '../../story/escolha';
+import { conto } from '../../story/conto';
 import { DieLife } from '../dielife';
 import { configStore } from '../../story/config';
 import type { Ctx, DieState, Room } from '../types';
@@ -211,6 +212,17 @@ export function createRoomCtx(cx: RoomCtxCtx) {
         cx.chatCool = Math.max(cx.chatCool, secs);
       },
       faceQ: (n) => cx.faceQ(n),
+      conto: (n, done) => {
+        cx.holds++;
+        conto.play(
+          n,
+          () => {
+            cx.holds = Math.max(0, cx.holds - 1);
+            done();
+          },
+          { ev: (e, k) => cx.sfx.conto(n, e, k), cena: (c) => cx.sfx.prologoCena(c), fx: (k) => cx.sfx.proFx(k), destrava: () => cx.sfx.unlock() },
+        );
+      },
       cartao: (n) => cx.showCard(n, 'close'),
       viaja: () => cx.viagemCabine(idx),
       escolhe: (opcoes, entao) => {

@@ -1,7 +1,7 @@
 // O MURAL A GIZ (DESIGN.md §229): o traço e as formas dos murais das salas, os mesmos da 1ª história do Contador (`ui/conto/`, o protótipo
 // `?vitrine=conto`) e dos desenhos da tela de carregamento (`chalkdraw.ts`): os quadradinhos de giz, o tremor de mão, a ponta que afina, o traço
 // repassado, o pó em volta; os bonecos de ampulheta com pose, as casas de adobe, o cubo em perspectiva cavaleira com o lado riscado, a faixa de
-// dente de serra. As FORMAS vieram de `ui/conto/historia1.ts` (que agora as importa daqui: o conto não mudou); as novas (o braseiro, o
+// dente de serra. As FORMAS vieram do antigo protótipo do conto do Contador; as novas (o braseiro, o
 // Escrivão, a porta, o livro, a chave, o sino, a balança, a tábua) são as dos murais das salas.
 // O PINTOR daqui é parado (o do conto, `contoart.ts`, risca traço a traço): pinta o desenho inteiro num canvas, de fundo transparente (o giz na
 // própria parede) ou numa LAJE lisa (a pedra do painel, como a da praça do conto), com ou sem o SULCO (a sombra de um pixel embaixo e à direita

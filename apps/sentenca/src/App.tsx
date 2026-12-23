@@ -13,6 +13,7 @@ import { dialogue, dialogueStore } from './story/dialogue';
 import { chatterStore } from './story/chatter';
 import { useStore } from './story/store';
 import { prologoStore } from './story/prologo';
+import { contoStore } from './story/conto';
 import { ui, uiStore } from './story/ui';
 import { PixelIcon } from './ui/PixelIcon';
 import { BoatoBubble } from './ui/BoatoBubble';
@@ -46,9 +47,10 @@ import { DEMO } from './demo';
 // (DESIGN.md §221) o sistema da interface: os tokens e as duas superfícies (pedra e papel); vem DEPOIS do CSS dos componentes, para valer sobre eles
 import './ui/hud.css';
 
-// (?vitrine=conto: o PROTÓTIPO da tela do conto do Contador, ui/conto/; fora do jogo e da demo, carregado só nessa vitrine)
-const CONTO = import.meta.env.MODE !== 'demo' && new URLSearchParams(location.search).get('vitrine') === 'conto'; // (a 1ª história do Contador)
-const ContoScreen = lazy(() => import('./ui/conto/ContoScreen'));
+// (?vitrine=conto&h=1|2: as histórias do Contador direto na tela, sem jogar até a praça; mudo, fora da demo)
+const CONTO = import.meta.env.MODE !== 'demo' && new URLSearchParams(location.search).get('vitrine') === 'conto';
+if (CONTO) contoStore.set({ n: new URLSearchParams(location.search).get('h') === '2' ? 2 : 1, done: () => {} });
+const FilmeScreen = lazy(() => import('./ui/conto/FilmeScreen')); // (as histórias do Contador, cap. 4)
 const PrologoScreen = lazy(() => import('./ui/conto/PrologoScreen')); // (o prólogo em mural, antes da abertura: DESIGN.md §233)
 
 // o ícone de cada aviso de ação (pelo verbo do texto)
@@ -253,7 +255,8 @@ export default function App() {
   const openPauseRef = useRef<() => void>(() => {});
   const dry = useStore(diaryStore);
   const talking = useStore(dialogueStore) !== null;
-  const prologoOn = useStore(prologoStore) !== null; // (o prólogo em mural está tocando: §233)
+  const filme = useStore(contoStore); // (uma história do Contador está tocando: story/conto.ts)
+  const prologoOn = useStore(prologoStore) !== null || filme !== null; // (o prólogo em mural está tocando: §233)
   const dieTalking = useStore(chatterStore) !== null; // o balão do dado
   const uis = useStore(uiStore);
   const prog = useStore(progressStore);
@@ -537,15 +540,8 @@ export default function App() {
         </div>
       )}
       <div className="vignette" />
-      {CONTO && (
-        <Suspense fallback={null}>
-          <ContoScreen />
-        </Suspense>
-      )}
       {prologoOn && (
-        <Suspense fallback={null}>
-          <PrologoScreen />
-        </Suspense>
+        <Suspense fallback={null}>{filme ? <FilmeScreen /> : <PrologoScreen />}</Suspense>
       )}
       <div className={`bars${uis.bars ? ' on' : ''}`} aria-hidden="true">
         <i />

@@ -5,7 +5,7 @@
 // Medidas em metros: x para a direita, y para cima, z para a frente (na sala: x = −x, z = z + 76).
 import { hash, rnd } from '../../scene/chalkdraw';
 import { ABAIXA, ceu, nuvens } from './estrelaviva';
-import { caco, desfaz, racha } from './pecasvivas';
+import { caco, dado, desfaz, giro, racha } from './pecasvivas';
 import { andando, cl, de, EM_PE, figura, mistura, mix, roda, salta, suave, type Pose, type Roupa, type VCena, type VItem, type VPonto } from './vivo';
 
 type V3 = [number, number, number];
@@ -66,13 +66,20 @@ const tomDe = (d: number): number | undefined => (d > 92 ? 4 : d > 56 ? 5 : d > 
 export class Risco {
   o: Obj[] = [];
   L: Lente;
+  dia = false; // (de dia, as faces viradas para o sol, à esquerda, são claras; as outras ficam na sombra)
   constructor(public c: Cam) {
     this.L = lente(c);
   }
   dist(x: number, y: number, z: number) {
     return Math.hypot(x - this.c.p[0], (y - this.c.p[1]) * 0.6, z - this.c.p[2]);
   }
-  bota(d: number, i: VItem[], livre = false) {
+  sombra?: [number, number, number, number]; // // (a sombra da Casa: do fundo até este z, tudo é giz velho)
+  // `em` = [x, z]: onde a coisa está (só para a sombra da Casa)
+  naSombra(em?: [number, number]) {
+    return !!this.sombra && !!em && em[1] > this.sombra[0] && em[0] > this.sombra[1] && em[0] < this.sombra[2];
+  }
+  bota(d: number, i: VItem[], livre = false, em?: [number, number]) {
+    if (this.naSombra(em)) i = i.map((q) => ('f' in q ? { ...q, k: q.k * 0.3, t: 4 } : 'p' in q && q.apaga ? q : { ...q, t: 'p' in q && !q.fino ? 5 : 4 }));
     const t = livre ? undefined : tomDe(d);
     if (t !== undefined) for (const q of i) if (q.t === undefined || (q.t < 4 && t === 4)) q.t = t; // (a luz das janelas fica: 6)
     this.o.push({ d, i });
@@ -91,22 +98,24 @@ export class Risco {
     const [cx, cy, cz] = this.c.p;
     const i: VItem[] = [];
     const face = (ps: V3[], k: number, t?: number) => {
+      if (this.dia && t === 4) t = 5;
       i.push(...this.f(ps, k, t)); // (o cheio já apaga o que está atrás)
       i.push(...this.r([...ps, ps[0]], { e: o.e }));
     };
     const w = x1 - x0;
     const d = z1 - z0;
-    if (cy > y1) face([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], o.to ?? 0.2, 4);
+    const D = this.dia;
+    if (cy > y1) face([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], D ? 0.52 : o.to ?? 0.2, 4);
     if (cx < x0) {
-      face([[x0, y0, z0], [x0, y1, z0], [x0, y1, z1], [x0, y0, z1]], o.la ?? 0.14, 4);
+      face([[x0, y0, z0], [x0, y1, z0], [x0, y1, z1], [x0, y0, z1]], D ? 0.42 : o.la ?? 0.14, 4);
       if (o.na) i.push(...o.na('esq', (u, y) => [x0, y, z0 + u * d], d));
     }
     if (cx > x1) {
-      face([[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], o.la ?? 0.14, 4);
+      face([[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], D ? 0.03 : o.la ?? 0.14, 4);
       if (o.na) i.push(...o.na('dir', (u, y) => [x1, y, z0 + u * d], d));
     }
     if (cz < z0) {
-      face([[x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [x1, y0, z0]], o.fr ?? 0);
+      face([[x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [x1, y0, z0]], D ? Math.max(o.fr ?? 0, 0.2) : o.fr ?? 0, D ? 4 : undefined);
       if (o.na) i.push(...o.na('fr', (u, y) => [x0 + u * w, y, z0], w));
     }
     return i;
@@ -119,7 +128,7 @@ let ERA = 0;
 const sumiu = (n: number) => ERA > 0 && hash(n * 31 + 7, n * 17 + 3) * 0.94 + 0.03 < ERA;
 
 // ── uma casa de pedra: a porta em arco, as janelas acesas, a barra de dentes, as pontas das vigas ──
-const fachada = (R: Risco, seed: number, y0: number, h: number, d: number, porta: boolean) => (_f: string, at: (u: number, y: number) => V3, w: number): VItem[] => {
+export const fachada = (R: Risco, seed: number, y0: number, h: number, d: number, porta: boolean) => (_f: string, at: (u: number, y: number) => V3, w: number): VItem[] => {
   const q = rnd(seed * 977 + (_f === 'fr' ? 3 : 71));
   const i: VItem[] = [];
   if (d > 110) return i;
@@ -131,11 +140,14 @@ const fachada = (R: Risco, seed: number, y0: number, h: number, d: number, porta
     const acesa = q() < 0.52 && !sumiu(seed * 11 + k + (_f === 'fr' ? 0 : 500));
     if (k === pd) {
       const a: V3[] = [at(u - m * 1.15, y0), at(u - m * 1.15, y0 + 1.5), at(u - m * 0.7, y0 + 1.95), at(u, y0 + 2.1), at(u + m * 0.7, y0 + 1.95), at(u + m * 1.15, y0 + 1.5), at(u + m * 1.15, y0)];
-      if (acesa) i.push(...R.f(a, 0.6, 6));
+      if (R.dia) i.push(...R.f(a, 0));
+      else if (acesa) i.push(...R.f(a, 0.6, 6));
       i.push(...R.r(a, { fino: d > 24 }));
     } else {
       const a: V3[] = [at(u - m * 0.8, y0 + 1.35), at(u - m * 0.8, y0 + 2.15), at(u + m * 0.8, y0 + 2.15), at(u + m * 0.8, y0 + 1.35)];
-      if (acesa) i.push(...R.f(a, 1, 6));
+      // (de dia, a janela é um buraco escuro)
+      if (R.dia) i.push(...R.f(a, 0), ...(d < 40 ? R.r([...a, a[0]], { fino: true }) : []));
+      else if (acesa) i.push(...R.f(a, 1, 6));
       else if (d < 48) i.push(...R.r([...a, a[0]], { fino: true }));
     }
   }
@@ -212,7 +224,7 @@ const BLOCOS: Bloco[] = (() => {
   }
   return b;
 })();
-const DADO = { x: 19, z: 142, s: 40, y: 1, a: 32 }; // (o meio do pé dela, o lado, a altura do morro e o giro: uma quina virada para a cidade)
+export const DADO = { x: 19, z: 142, s: 40, y: 1, a: 32 }; // (o meio do pé dela, o lado, a altura do morro e o giro: uma quina virada para a cidade)
 const CANAL = { x0: -0.3, x1: 1.3, z: 12 };
 
 // quem anda pela cidade: de onde a onde, a altura, a roupa, a velocidade (m/s)
@@ -363,10 +375,25 @@ export interface Extra {
   p: Pose;
   r: Roupa;
 }
+// O QUE MUDA A CIDADE nos filmes do Contador (sem isto, é a do prólogo, igual): `dia`; `casa` = o que há no fim da rua em vez da Casa (o morro, a obra);
+// `mais` = peças a mais no espaço, na ordem certa; `sinoQuieto` = ninguém o toca; `semCoque` = o coque é só da velha; `naSombra` = até que z a sombra
+// da Casa já veio (o fim da tarde)
+export interface Cidade {
+  dia?: boolean;
+  casa?: (R: Risco) => VItem[];
+  mais?: (R: Risco) => void;
+  sinoQuieto?: boolean;
+  semMesa?: boolean; // a mesa de lance é de quem chama (e os que ficam em volta dela)
+  semVaral?: boolean;
+  naSombra?: [number, number, number, number]; // [até que z, da esquerda, até a direita, a altura em que se vê a frente dela (os telhados, de longe; o chão, de perto)]
+}
+export const SOL_DIA: [number, number] = [0.85, -0.5]; // (a sombra de 1 m de altura, no chão: para a direita e para nós)
 // UM QUADRO DA CIDADE. `b` = os segundos desde que a estrela bateu na Casa (negativo = a vida de sempre)
-export const cidade3d = (t: number, c: Cam, b = -99, o: Dano & { extra?: Extra[]; so?: boolean; era?: number } = {}): { cena: VCena; canto: { x: number; y: number }; L: Lente } => {
+export const cidade3d = (t: number, c: Cam, b = -99, o: Dano & Cidade & { extra?: Extra[]; so?: boolean; era?: number } = {}): { cena: VCena; canto: { x: number; y: number }; L: Lente } => {
   ERA = o.era ?? 0;
   const R = new Risco(c);
+  const dia = (R.dia = !!o.dia);
+  R.sombra = o.naSombra;
   const L = R.L;
   const susto = b >= 0 ? salta(b, 0.25, 0.6) : 0;
   const vt = (x: number) => (b >= 0.2 ? -1.1 * Math.exp(-(b - 0.2) * 1.5) + 0.15 : vento(t, x));
@@ -376,7 +403,7 @@ export const cidade3d = (t: number, c: Cam, b = -99, o: Dano & { extra?: Extra[]
   for (let k = 0; k <= 24; k++) mo.push([-190 + k * 16, 9 + 9 * Math.sin(k * 0.9) + 5 * Math.sin(k * 2.1), 260]);
   fundo.push(...R.r(mo, { t: 4, c: true }));
   const s = DADO.s;
-  fundo.push(...casaDado3d(R, o));
+  fundo.push(...(o.casa ? o.casa(R) : casaDado3d(R, o)));
   if ((o.dano ?? 0) >= 1 && !o.mini) {
     // o canto que caiu: dois pedaços enormes, enterrados na encosta, com uma pinta partida
     for (const [px, pz, r, sd] of [[5, 112, 7, 71], [-4, 107, 3.6, 72], [16, 108, 2.6, 73]]) {
@@ -387,6 +414,12 @@ export const cidade3d = (t: number, c: Cam, b = -99, o: Dano & { extra?: Extra[]
   // ── o chão: as lajes da praça e da rua, o canal com a água que corre ──
   const chao: VItem[] = [];
   chao.push(...R.f([[-90, 0, 113], [90, 0, 113], [90, 0, -3], [-90, 0, -3]], 0));
+  if (dia) {
+    // o chão ao sol, com o pó claro; e a sombra das casas da esquerda, em riscos paralelos
+    chao.push(...R.f([[-90, 0, 113], [90, 0, 113], [90, 0, -3], [-90, 0, -3]], 0.2, 4), ...R.f([[-9.8, 0, 32], [9.8, 0, 32], [9.8, 0, -3], [-9.8, 0, -3]], 0.2, 5));
+    chao.push(...sombra3d(R, [[-9.8, 33], [-6.6, 31.2], [-6.6, 20], [-5.9, 19.6], [-5.9, 12], [-6.8, 11.6], [-6.8, 8.7], [-3.6, 8.5], [-1.9, 7], [-1.9, 0.2], [-4, -2.5], [-9.8, -2.5]]));
+    chao.push(...sombra3d(R, [[-8.4, 74], [-5.4, 72], [-5.4, 33.5], [-8.4, 33.5]]));
+  }
   for (let z = -2; z <= 32; z += 3.4) chao.push(...R.r([[-9.6, 0, z], [9.6, 0, z]], { fino: true, t: 4 }));
   for (let x = -9.6; x <= 9.7; x += 3.2) chao.push(...R.r([[x, 0, -2], [x, 0, 32]], { fino: true, t: 4 }));
   for (let z = 36; z <= 72; z += 4) chao.push(...R.r([[-8.2, 0, z], [3.4, 0, z]], { fino: true, t: 4 }));
@@ -401,11 +434,24 @@ export const cidade3d = (t: number, c: Cam, b = -99, o: Dano & { extra?: Extra[]
     const at = (q: number): V3 => (q < 9 ? [9.6 - q, 0.03, CANAL.z + l] : [0.5 + l, 0.03, CANAL.z + (q - 9)]);
     chao.push(...R.r([at(u), at(u + 0.5 + w() * 0.8)], { fino: true, t: 2 }));
   }
-  for (let k = 0; k < 12 * Math.max(0, 1 - ERA * 1.8); k++) {
+  if (!dia) for (let k = 0; k < 12 * Math.max(0, 1 - ERA * 1.8); k++) {
     // (as janelas acesas na água, partidas pela corrente)
     const z = CANAL.z + 1.4 + k * 2.6;
     const x = CANAL.x0 + 0.2 + ((k * 0.37 + 0.07 * Math.sin(t * 3 + k)) % 1) * 1.1;
     chao.push(...R.r([[x, 0.035, z], [x + 0.12 * Math.sin(t * 5 + k), 0.035, z + 0.7], [x, 0.035, z + 1.3]], { fino: true, t: 6 }));
+  }
+  if (o.naSombra) {
+    // (a sombra da Casa, quadrada, que nasce no pé dela e vem pela rua: o pó claro some, e ficam os riscos na direção da luz)
+    const [zf, xa, xb, y] = o.naSombra;
+    chao.push(...R.f([[-34, 0.02, -20], [40, 0.02, -20], [40, 0.02, 112], [-34, 0.02, 112]], 0.34, 0));
+    if (zf < 111) {
+      const f = (h: number): V3[] => [[xa, h, zf], [xb, h, zf], [Math.max(xb, 44), h, 114], [Math.min(xa, -4), h, 114]];
+      chao.push(...R.f(f(0.02), 0.9).map((q) => ({ ...q, x: true })));
+      for (let x = Math.max(-13, xa); x < Math.min(12, xb); x += 1.1) chao.push(...R.r([[x, 0.03, zf], [x + 0.12 * (74 - zf), 0.03, Math.max(zf, 74)]], { fino: true, t: 4 }));
+      // (e por cima dos telhados que ela já cobriu: a beira de dois cantos, vista de cima)
+      if (y > 0.1) { const q = f(y); R.bota(R.dist((xa + xb) / 2, y, zf) - 16, [...R.f(q, 0.78).map((v) => ({ ...v, x: true })), ...R.r([q[3], q[0], q[1], q[2]], { e: 0.8 })], true); }
+      else chao.push(...R.r([f(0.03)[3], f(0.03)[0], f(0.03)[1], f(0.03)[2]], { t: 5 }));
+    }
   }
   // ── as casas ──
   for (const [x, z, lw, ld, y0, h0] of BLOCOS) {
@@ -445,11 +491,11 @@ export const cidade3d = (t: number, c: Cam, b = -99, o: Dano & { extra?: Extra[]
     // no terraço: uma escada de mão, um jarro, alguém olhando
     const g = (seed * 2654435761) >>> 0;
     if (d < 62 && g % 5 === 0 && !sumiu(seed + 40)) for (const k of [0, 0.42]) i.push(...R.r([[x + 0.5 + k, y0 + h, z + 0.4], [x + 0.6 + k, y0 + h + 2, z + 1.6]], { fino: true }));
-    R.bota(d, i);
+    R.bota(d, i, false, [x, z + ld / 2]);
     if (d < 58 && g % 4 === 1 && c.p[1] > 4 && !sumiu(seed + 77)) gente3d(R, x + lw * 0.5, y0 + h, z + 0.9, 1.6, b >= 0 ? mistura(EM_PE, ABAIXA(-1), susto) : { ...EM_PE, bd: [20 + 60 * de(Math.sin(t * 1.4 + seed), 0, 1), 60 + 90 * de(Math.sin(t * 1.4 + seed), 0, 1)] }, { saia: 0.22, listras: 1 }, vt(x));
   }
   // os varais de pano de um lado ao outro da rua, e na praça
-  for (const [xa, ya, za, xb, yb, zb] of [[-8.4, 5, 36, 3.6, 5.6, 36.5], [-8.4, 6.4, 47, 3.6, 5.8, 47], [-9.8, 6.8, 20, -9.8, 6.4, 31]]) {
+  if (!o.semVaral) for (const [xa, ya, za, xb, yb, zb] of [[-8.4, 5, 36, 3.6, 5.6, 36.5], [-8.4, 6.4, 47, 3.6, 5.8, 47], [-9.8, 6.8, 20, -9.8, 6.4, 31]]) {
     const i: VItem[] = [];
     const at = (u: number): V3 => [mix(xa, xb, u), mix(ya, yb, u) - 1.1 * Math.sin(u * Math.PI), mix(za, zb, u)];
     i.push(...R.r([0, 0.25, 0.5, 0.75, 1].map(at), { fino: true, c: true }));
@@ -463,16 +509,16 @@ export const cidade3d = (t: number, c: Cam, b = -99, o: Dano & { extra?: Extra[]
       const pano: V3[] = [q, q2, [q2[0] + bl * 0.4, q2[1] - 1.25 * (1 - ras), q2[2] - bl], [q[0] + bl * 0.4, q[1] - (1.1 + (k % 2) * 0.4) * (1 - ras * 0.5), q[2] - bl]];
       i.push(...R.f(pano, 0), ...R.f(pano, k % 2 ? 0.5 : 0.25), ...R.r([...pano, pano[0]], { fino: true }));
     }
-    R.bota(R.dist((xa + xb) / 2, 5, (za + zb) / 2), i);
+    R.bota(R.dist((xa + xb) / 2, 5, (za + zb) / 2), i, false, [0, (za + zb) / 2]);
   }
   // ── as três casas baixas da praça (as da conversa, no capítulo 4) ──
   for (const [x, z, lw, ld, k] of [[5, 15, 4.5, 6, 1], [5, 22, 4.5, 5.5, 2], [-9.5, 2, 5.5, 6.5, 3]])
-    for (const p of [0, 1]) R.bota(R.dist(x + lw / 2, 1.2, z + ld * (0.25 + p * 0.5)), R.caixa(x, 0, z + (p * ld) / 2, x + lw, 2.7, z + ((p + 1) * ld) / 2, { na: fachada(R, k * 31 + p, 0, 2.7, R.dist(x, 1, z), true) }));
+    for (const p of [0, 1]) R.bota(R.dist(x + lw / 2, 1.2, z + ld * (0.25 + p * 0.5)), R.caixa(x, 0, z + (p * ld) / 2, x + lw, 2.7, z + ((p + 1) * ld) / 2, { na: fachada(R, k * 31 + p, 0, 2.7, R.dist(x, 1, z), true) }), false, [x, z + ld * (0.25 + p * 0.5)]);
   // ── O SINO, com o badalo (na caverna ele não tem mais) ──
   {
     const x = -5.5;
     const z = 19;
-    const mudo = ERA > 0.3; // (ninguém mais puxa a corda; depois, o badalo cai, como no capítulo 4)
+    const mudo = ERA > 0.3 || !!o.sinoQuieto; // (ninguém mais puxa a corda; depois, o badalo cai, como no capítulo 4)
     const a = b >= 0.2 ? 24 * Math.sin((b - 0.2) * 7) * Math.exp(-(b - 0.2) * 0.8) : mudo ? 2.5 * Math.sin(t * 1.1) : 17 * Math.sin(t * 2.6);
     const i: VItem[] = [];
     for (const l of [-1.15, 1.15]) i.push(...R.caixa(x + l - 0.22, 0, z - 0.22, x + l + 0.22, 3.7, z + 0.22, { fr: 0.3 }));
@@ -487,7 +533,7 @@ export const cidade3d = (t: number, c: Cam, b = -99, o: Dano & { extra?: Extra[]
     if (q) i.push({ dot: [q.x, q.y, 0.14 * q.k] });
     // o som: os arcos que se abrem
     if (Math.abs(a) > 11) for (const l of [-1, 1]) for (const r of [1.7, 2.3]) i.push(...R.r([0.5, 0.2, -0.1, -0.4].map((v): V3 => [x + l * Math.cos(v) * r, 2.6 + Math.sin(v) * r, z]), { fino: true, c: true }));
-    R.bota(R.dist(x, 2, z), [...i]);
+    R.bota(R.dist(x, 2, z), [...i], false, [x, z]);
     // a ALAVANCA em cima da viga, a CORDA que desce da ponta dela, e quem a puxa: as duas mãos agarradas na corda, o corpo que desce com ela
     const lv = (d: number): V3 => [x - d * Math.cos(a * 0.8 * G), 4.3 - d * Math.sin(a * 0.8 * G), z];
     i.length = 0;
@@ -505,16 +551,18 @@ export const cidade3d = (t: number, c: Cam, b = -99, o: Dano & { extra?: Extra[]
       const ag = cl(0.5 - desce * 0.7); // (puxando, dobra os joelhos)
       if (m1 && m2) gente3d(R, cx - 0.34, 0, z - 0.12, 1.72, b >= 0 ? mistura(EM_PE, ABAIXA(-1), susto) : { le: [-10 - 20 * ag, -4 + 14 * ag], ld: [16 + 18 * ag, 4 - 22 * ag], be: [70, 120], bd: [80, 140], inc: 3 + 9 * ag, cab: -14 + 8 * ag }, { saia: 0.1, listras: 1, cabelo: 'pano', rosto: 1, ...(b >= 0 ? {} : { pegaD: [m1.x, m1.y], pegaE: [m2.x, m2.y] }) }, vt(cx));
     } else i.push(...R.r([po, pega(2.6), [cx + 0.08 * Math.sin(t), 1.5, z]], { c: true, fino: true }));
-    R.bota(R.dist(x, 2, z) - 0.05, i);
+    R.bota(R.dist(x, 2, z) - 0.05, i, false, [x, z]);
   }
   // ── A MESA DE LANCE: a laje e o dado POUSADO, reto, parado; os velhos em volta ──
-  {
-    const i = [...R.caixa(5.4, 0, 8.1, 5.7, 0.8, 8.9), ...R.caixa(7.3, 0, 8.1, 7.6, 0.8, 8.9), ...R.caixa(5.2, 0.8, 7.7, 7.8, 0.98, 9.3, { fr: 0.2, to: 0.5 }), ...(ERA > 0.5 ? [] : R.caixa(6.35, 0.98, 8.35, 6.7, 1.33, 8.7, { fr: 0.9, to: 0.7 }))]; // (a mesa vazia, como no capítulo 4)
+  if (!o.semMesa) {
+    const i = [...R.caixa(5.4, 0, 8.1, 5.7, 0.8, 8.9), ...R.caixa(7.3, 0, 8.1, 7.6, 0.8, 8.9), ...R.caixa(5.2, 0.8, 7.7, 7.8, 0.98, 9.3, { fr: 0.2, to: 0.5 }), ...(ERA > 0.5 || dia ? [] : R.caixa(6.35, 0.98, 8.35, 6.7, 1.33, 8.7, { fr: 0.9, to: 0.7 }))]; // (a mesa vazia, como no capítulo 4)
+    const pd = dia ? L.ponto([6.52, 1.16, 8.5]) : null;
+    if (pd) i.push(...dado(pd.x, pd.y, 0.19 * pd.k, giro(-c.pitch + 6, -28))); // (de dia, com as pintas)
     R.bota(R.dist(6.5, 0.8, 8.5), i);
-    for (const [x, z, l] of [[4.7, 8.6, 1], [8.3, 8.4, -1], [6.4, 9.9, 1]]) if (!sumiu(x * 10)) gente3d(R, x, 0, z, 1.62, b >= 0 ? mistura({ ...EM_PE, inc: 5 * l }, ABAIXA(-1), susto) : { ...EM_PE, inc: 6 * l + 1.5 * Math.sin(t + x), bd: [24 + 18 * Math.sin(t * 1.7 + x), 80], be: [-20, -8], cab: 5 * Math.sin(t * 0.9 + z) }, { saia: 0.25, listras: 2, cabelo: l > 0 ? 'coque' : 'curto' }, vt(x));
+    for (const [x, z, l] of [[4.7, 8.6, 1], [8.3, 8.4, -1], [6.4, 9.9, 1]]) if (!sumiu(x * 10)) gente3d(R, x, 0, z, 1.62, b >= 0 ? mistura({ ...EM_PE, inc: 5 * l }, ABAIXA(-1), susto) : { ...EM_PE, inc: 6 * l + 1.5 * Math.sin(t + x), bd: [24 + 18 * Math.sin(t * 1.7 + x), 80], be: [-20, -8], cab: 5 * Math.sin(t * 0.9 + z) }, { saia: 0.25, listras: 2, cabelo: l > 0 ? (dia ? 'solto' : 'coque') : 'curto' }, vt(x));
   }
   // a ponte sobre o canal e a cabra que não quer passar
-  R.bota(R.dist(0.5, 0.2, 24), R.caixa(-1, 0.02, 23.2, 2, 0.24, 24.6, { fr: 0.4, to: 0.45 }));
+  R.bota(R.dist(0.5, 0.2, 24), R.caixa(-1, 0.02, 23.2, 2, 0.24, 24.6, { fr: 0.4, to: 0.45 }), false, [0, 24]);
   if (ERA > 0.3) {
     // o mato seco que toma a praça
     const q = rnd(616);
@@ -544,7 +592,7 @@ export const cidade3d = (t: number, c: Cam, b = -99, o: Dano & { extra?: Extra[]
     const lado = cl(Math.abs(sx) / len + 0.35);
     const p = andando(((T * g.v) / (g.h * 0.42)) * Math.PI * 0.62 + g.f * 9, dir, g.corre ?? 0);
     const m: Pose = { le: [p.le[0] * lado, p.le[1] * lado], ld: [p.ld[0] * lado, p.ld[1] * lado], be: p.be, bd: g.r.jarro ? [128, 188] : p.bd, inc: p.inc };
-    gente3d(R, x, 0, z, g.h, b >= 0 ? mistura({ ...m }, ABAIXA(-1), susto) : m, { ...g.r, jarro: g.r.jarro && b < 0.3 }, vt(x));
+    gente3d(R, x, 0, z, g.h, b >= 0 ? mistura({ ...m }, ABAIXA(-1), susto) : m, { ...g.r, jarro: g.r.jarro && b < 0.3, ...(dia && g.r.cabelo === 'coque' ? { cabelo: 'pano' as const } : {}) }, vt(x));
   }
   // a fumaça das cozinhas: uma fita que sobe, se dobra e se abre no vento
   for (const [n, [x, y, z]] of ([[-12, 11.5, 14], [13, 11.2, 20], [-15, 9.6, 41], [9, 10.5, 45], [-30, 7, 88], [6, 6.6, 92]] as V3[]).entries()) {
@@ -565,17 +613,49 @@ export const cidade3d = (t: number, c: Cam, b = -99, o: Dano & { extra?: Extra[]
     if (e.length > 3) i.push({ p: e.slice(0, 6), c: true, fino: true, t: 5 }, { p: f.slice(0, 5), c: true, fino: true, t: 4 });
     R.o.push({ d: R.dist(x, y, z), i });
   }
+  o.mais?.(R);
   R.o.sort((m, n) => n.d - m.d);
   const pt = L.ponto(pontoCasa(0, 0, s)) ?? { x: 60, y: 10 };
-  return { cena: { g: [{ i: [], ferve: 0 }, { i: fundo, ferve: 3, treme: 0.08 }, { i: chao, ferve: 0, treme: 0 }, { i: R.o.flatMap((q) => q.i), ferve: 2, treme: 0.07 }] }, canto: { x: pt.x, y: pt.y }, L };
+  return { cena: { ...(dia ? { dia: 1 } : {}), g: [{ i: [], ferve: 0 }, { i: fundo, ferve: 3, treme: 0.08 }, { i: chao, ferve: 0, treme: 0 }, { i: R.o.flatMap((q) => q.i), ferve: 2, treme: 0.07 }] }, canto: { x: pt.x, y: pt.y }, L };
+};
+// ── A SOMBRA DO DIA ── o pó claro some e ficam riscos paralelos, sempre para o mesmo lado. Um polígono no chão ([x, z]), e a de uma coisa em pé
+export const sombra3d = (R: Risco, p: [number, number][], y = 0.01, passo = 0.62): VItem[] => {
+  const i: VItem[] = R.f(p.map(([x, z]): V3 => [x, y, z]), 0);
+  // (os riscos: retas na direção da luz, cortadas pelo polígono)
+  const [ux, uz] = SOL_DIA;
+  const n = Math.hypot(ux, uz);
+  const at = ([x, z]: [number, number]) => [(x * uz - z * ux) / n, (x * ux + z * uz) / n]; // [de lado, ao longo]
+  const q = p.map(at);
+  const lo = Math.min(...q.map((m) => m[0]));
+  const hi = Math.max(...q.map((m) => m[0]));
+  for (let a = Math.ceil(lo / passo) * passo; a < hi; a += passo) {
+    const c: number[] = [];
+    for (let k = 0, j = q.length - 1; k < q.length; j = k++) if (q[k][0] > a !== q[j][0] > a) c.push(q[k][1] + ((a - q[k][0]) / (q[j][0] - q[k][0])) * (q[j][1] - q[k][1]));
+    c.sort((m, w) => m - w);
+    for (let k = 0; k + 1 < c.length; k += 2) i.push(...R.r([c[k], c[k + 1]].map((b): V3 => [(a * uz + b * ux) / n, y, (-a * ux + b * uz) / n]), { fino: true, t: 4 }));
+  }
+  return i;
+};
+const sombraDe = (R: Risco, x: number, y: number, z: number, h: number, l: number): VItem[] => {
+  const [ux, uz] = SOL_DIA;
+  const i: VItem[] = [];
+  const p: V3[] = [[x - l * 0.6, y, z], [x + l * 0.6, y, z - l * 0.5], [x + ux * h * 0.8 + l * 0.7, y, z + uz * h * 0.8], [x + ux * h, y, z + uz * h], [x + ux * h * 0.8 - l * 0.7, y, z + uz * h * 0.8]];
+  i.push(...R.f(p, 0));
+  for (const k of [-0.55, 0, 0.55]) i.push(...R.r([[x + k * l, y, z - k * l * 0.4], [x + ux * h * 0.9 + k * l, y, z + uz * h * 0.9]], { fino: true, t: 4 }));
+  return i;
 };
 // uma pessoa de pé no espaço (de longe, só um risco com a cabeça)
-function gente3d(R: Risco, x: number, y: number, z: number, h: number, p: Pose, r: Roupa, v: number) {
+export function gente3d(R: Risco, x: number, y: number, z: number, h: number, p: Pose, r: Roupa, v: number) {
   const q = R.L.ponto([x, y, z]);
   if (!q || q.z < 4 || Math.abs(q.x - 60) > 75) return;
   const d = R.dist(x, y + 0.8, z);
   const a = h * q.k;
-  if (a < 1.5) return R.bota(d, [{ p: [[q.x, q.y], [q.x, q.y - a * 0.75]] }, { dot: [q.x, q.y - a * 0.9, 0.2] }]);
+  if (a < 1.5) return R.bota(d, [{ p: [[q.x, q.y], [q.x, q.y - a * 0.75]] }, { dot: [q.x, q.y - a * 0.9, 0.2] }], false, [x, z]);
+  if (R.dia) {
+    // (a sombra no chão, para a direita e para nós, em riscos paralelos)
+    const s = sombraDe(R, x, y, z, h, h * 0.13);
+    return R.bota(d, [...(R.naSombra([x, z]) ? [] : s), ...figura(q.x, q.y, a, p, { ...r, vento: v })], false, [x, z]);
+  }
   R.bota(d, [{ f: [[q.x - a * 0.16, q.y], [q.x + a * 0.16, q.y], [q.x + a * 0.34, q.y + a * 0.07], [q.x - a * 0.05, q.y + a * 0.07]], k: 0.35, t: 4 }, ...figura(q.x, q.y, a, p, { ...r, vento: v })]);
 }
 

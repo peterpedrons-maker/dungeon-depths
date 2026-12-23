@@ -118,7 +118,7 @@ export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {},
   const c2 = 0.225 * h * k;
   const l1 = 0.168 * h * (kid ? 0.92 : 1);
   const l2 = 0.15 * h * (kid ? 0.92 : 1);
-  const HR = (kid ? 0.092 : 0.073) * h; // (a meia altura da cabeça)
+  const HR = (kid ? 0.092 : 0.073) * h * (o.cabeca ?? 1); // (a meia altura da cabeça)
   const E = h > 30 ? 0.0105 * h : h > 14 ? 0.36 : 0.26; // (o contorno)
   const perto = h > 13; // (com detalhe)
   // a VIDA de quem está parado: respira, muda o peso de perna, mexe a cabeça, balança os braços, pisca (cada um no seu ritmo)
@@ -128,7 +128,9 @@ export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {},
   const resp = Math.sin(T0 * 1.7) * viv;
   const peso = Math.sin(T0 * 0.62) * viv;
   p = { ...p, be: [p.be[0] + 1.8 * Math.sin(T0 * 1.1) * viv, p.be[1] + 3.2 * Math.sin(T0 * 1.1 - 0.7) * viv], bd: [p.bd[0] - 1.8 * Math.sin(T0 * 1.05 + 1) * viv, p.bd[1] - 3.2 * Math.sin(T0 * 1.05 + 0.3) * viv], inc: (p.inc ?? 0) + 0.9 * peso, cab: (p.cab ?? 0) + (2.2 * Math.sin(T0 * 0.83 + 2) + 1.2 * Math.sin(T0 * 1.9)) * viv };
-  const pisca = cl(o.chora ?? 0) > 0.6 || T0 % 3.9 < 0.13 || (sd > 20 && T0 % 3.9 > 0.3 && T0 % 3.9 < 0.42);
+  const ri = o.ri ?? 0;
+  const pisca = ri > 0.45 || cl(o.chora ?? 0) > 0.6 || T0 % 3.9 < 0.13 || (sd > 20 && T0 % 3.9 > 0.3 && T0 % 3.9 < 0.42);
+  const piscaT = pisca;
   const v = (o.vento ?? 0) + 0.035 * Math.sin(T0 * 2.3);
   const s = o.saia ?? 0.06;
   const face = o.rosto;
@@ -211,27 +213,44 @@ export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {},
     const j = so(o0, di(q[0], l1));
     return [o0, j, so(j, di(q[1], l2))].map(w);
   };
-  const pE = bracoP(oE, be);
-  const pD = bracoP(oD, bd);
+  const livre = (o0: number[], c: number[], m: number[]): [P2[], [number, number]] => { const a = w(o0); return [[a, [c[0], c[1]], [m[0], m[1]]], [Math.atan2(c[0] - a[0], c[1] - a[1]) / G, Math.atan2(m[0] - c[0], m[1] - c[1]) / G]]; };
+  let pE = bracoP(oE, be);
+  let pD = bracoP(oD, bd);
+  if (o.cotE && o.pegaE) [pE, be] = livre(oE, o.cotE, o.pegaE);
+  if (o.cotD && o.pegaD) [pD, bd] = livre(oD, o.cotD, o.pegaD);
   const manga = 0.6;
   const braco = (q: number[][], ang: number, lado: number, longe: boolean) => {
+    const ap = lado > 0 ? o.dedoE : o.dedoD; // (aponta)
     const [a, j, b] = q;
+    const sua = lado > 0 ? o.maoE : o.maoD;
     const m = (u: number, c: number[], d: number[]) => [mix(c[0], d[0], u), mix(c[1], d[1], u)];
     const u: P2 = [Math.sin(ang * G), Math.cos(ang * G)]; // (para onde a mão aponta)
     const n: P2 = [u[1] * lado, -u[0] * lado]; // (o lado do polegar)
     const at = (c: number, d: number): number[] => [b[0] + (u[0] * c + n[0] * d) * h, b[1] + (u[1] * c + n[1] * d) * h];
-    const mao: Forma[] = [tubo([[...b, 0.0175 * h], [...at(0.022, 0), 0.0225 * h], [...at(0.042, -0.002), 0.02 * h]])];
-    if (h > 24) {
+    const mao: Forma[] = sua ? [...sua] : lado > 0 && o.semMaoE ? [] : [ap ? tubo([[...b, 0.0135 * h], [...at(0.018, 0), 0.02 * h], [...at(0.034, -0.003), 0.0205 * h]]) : tubo([[...b, 0.0175 * h], [...at(0.022, 0), 0.0225 * h], [...at(0.042, -0.002), 0.02 * h]])];
+    if (sua || (lado > 0 && o.semMaoE)) { /* (só o braço) */ } else if (ap) {
+      // (só o indicador esticado; os outros dobrados na palma, o polegar por cima deles)
+      if (h > 24) for (const i of [-0.0165, -0.007, 0.0025]) mao.push(tubo([[...at(0.036, i), 0.0088 * h], [...at(0.048, i + 0.001), 0.0076 * h]]));
+      if (h > 24) mao.push(tubo([[...at(0.01, 0.015), 0.0078 * h], [...at(0.032, 0.0215), 0.0068 * h], [...at(0.047, 0.012), 0.006 * h]]));
+      const g = h > 24 ? 0.0084 : 0.0098;
+      mao.push(tubo([[...at(0.034, 0.0125), g * 1.12 * h], [...at(0.064, 0.0145), g * h], [...at(0.092, 0.012), g * 0.8 * h]]));
+    } else if (h > 24 && o.aberta) {
+      // (a palma aberta: os dedos esticados e separados)
+      for (const [i, l] of [[-1.5, 0.036], [-0.5, 0.044], [0.5, 0.042], [1.5, 0.034]]) mao.push(tubo([[...at(0.038, i * 0.0098), 0.0066 * h], [...at(0.038 + l * 0.6, i * 0.0165), 0.0058 * h], [...at(0.038 + l, i * 0.021), 0.005 * h]]));
+      mao.push(tubo([[...at(0.012, 0.016), 0.0075 * h], [...at(0.028, 0.035), 0.0062 * h], [...at(0.038, 0.047), 0.005 * h]]));
+    } else if (h > 24) {
       // (os dedos, juntos e um pouco dobrados; o polegar solto)
       for (const [i, l] of [[-1.5, 0.03], [-0.5, 0.036], [0.5, 0.034], [1.5, 0.026]]) mao.push(tubo([[...at(0.04, i * 0.0092), 0.0066 * h], [...at(0.04 + l * 0.6, i * 0.0094 + 0.001), 0.006 * h], [...at(0.04 + l, i * 0.0086 + 0.004), 0.0046 * h]]));
       mao.push(tubo([[...at(0.012, 0.016), 0.0075 * h], [...at(0.032, 0.03), 0.0062 * h], [...at(0.047, 0.031), 0.0048 * h]]));
     } else mao.push(tubo([[...at(0.04, 0), 0.019 * h], [...at(0.066, 0.002), 0.012 * h]]));
     const dd: VItem[] = [];
-    if (h > 24) for (const c of [-1, 0, 1]) dd.push({ p: [at(0.047, c * 0.0095), at(0.064, c * 0.0092)], apaga: true, fino: true });
-    pele([tubo([[...m(0.42, a, j), 0.027 * h], [...m(0.6, a, j), 0.0265 * h], [...j, 0.0225 * h], [...m(0.28, j, b), 0.0245 * h], [...b, 0.0155 * h]]), ...mao], longe, dd, [[a[0], a[1], 0.07 * h]]);
+    if (h > 24 && !sua && !ap && !o.aberta && !(lado > 0 && o.semMaoE)) for (const c of [-1, 0, 1]) dd.push({ p: [at(0.047, c * 0.0095), at(0.064, c * 0.0092)], apaga: true, fino: true });
+    if (h > 24 && ap) for (const c of [-0.0118, -0.0022]) dd.push({ p: [at(0.036, c), at(0.055, c)], apaga: true, fino: h < 60, e: 0.004 * h });
+    const bra = ap ? [0.0285, 0.0265, 0.0215, 0.0205, 0.0125] : [0.027, 0.0265, 0.0225, 0.0245, 0.0155]; // (o que aponta afina do ombro ao pulso)
+    pele([tubo([[...m(0.42, a, j), bra[0] * h], [...m(0.6, a, j), bra[1] * h], [...j, bra[2] * h], [...m(0.28, j, b), bra[3] * h], [...b, bra[4] * h]]), ...mao], longe, dd, [[a[0], a[1], 0.07 * h]]);
     // a manga, larga, que balança
     const f = m(manga, a, j);
-    const dn = [j[1] - a[1], -(j[0] - a[0])].map((c) => c / l1);
+    const dn = [j[1] - a[1], -(j[0] - a[0])].map((c) => c / ((lado > 0 ? o.cotE : o.cotD) ? Math.hypot(j[0] - a[0], j[1] - a[1]) || 1 : l1));
     const lg = 0.039 * h;
     const mg = [[a[0] + dn[0] * 0.031 * h, a[1] + dn[1] * 0.031 * h], [a[0] - (j[0] - a[0]) * 0.05, a[1] - (j[1] - a[1]) * 0.05], [a[0] - dn[0] * 0.031 * h, a[1] - dn[1] * 0.031 * h], [f[0] - dn[0] * lg + v * 0.01 * h, f[1] - dn[1] * lg], [f[0] + v * 0.014 * h, f[1] + 0.012 * h], [f[0] + dn[0] * lg + v * 0.01 * h, f[1] + dn[1] * lg]];
     // (o pano do ombro É o da túnica: mesma cor, e nenhum fio perto do ombro)
@@ -310,6 +329,8 @@ export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {},
   const cabelo = (q: number[][], l = 1) => ps.push({ fs: [chapa(P(q, l), 1)], k: 0.14, t: 0, mudo: true, dep: (fios = []) });
   let fios: VItem[] = [];
   const fio = (q: number[][], l = 1, t = 1): VItem => ({ p: P(q, l), c: true, fino: true, t });
+  // (a barba: escura como o cabelo, com a boca clara no meio)
+  const barba = (q: number[][], l: number, boca: number[][]) => ro.push({ f: chapa(P(q, l), 1)(0), k: 0 }, { f: chapa(P(q, l), 1)(0), k: 0.14, t: 0 }, ...(h > 24 ? [{ p: P(boca, l), c: true, e: 0.06 * HR } as VItem] : []));
   if (h < 7) {
     ps.push({ fs: [chapa(P([[0, -1.1], [0.7, -0.8], [0.8, 0], [0.5, 0.8], [0, 1.05], [-0.5, 0.8], [-0.8, 0], [-0.7, -0.8]]), 0)], k: 0.97, mudo: true });
   } else {
@@ -325,13 +346,18 @@ export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {},
       } else {
         cabelo([[0, -1.12], [0.56, -1.0], [0.88, -0.5], [0.87, 0.12], [0.74, 0.1], [0.66, -0.3], [0.34, -0.56], [0.02, -0.46], [-0.36, -0.58], [-0.68, -0.28], [-0.74, 0.1], [-0.87, 0.12], [-0.88, -0.5], [-0.56, -1.0]]);
         if (perto) for (const f of [[[0.05, -1.05], [0.45, -0.85], [0.78, -0.3]], [[0.05, -1.05], [0.25, -0.8], [0.52, -0.52]], [[0, -1.05], [-0.4, -0.86], [-0.78, -0.3]], [[0, -1.05], [-0.22, -0.8], [-0.5, -0.55]]]) fios.push(fio(f));
-        const br = pisca ? 0.1 : 0; // (piscando, a pálpebra desce)
         if (h > 20) for (const l of [-1, 1]) {
+          const pisca = o.pisca1 ? o.pisca1 === l : piscaT;
+          const br = pisca ? 0.1 : 0; // (piscando, a pálpebra desce)
           // o olho, a sobrancelha
           ro.push({ p: P([[0.17, 0.02 + br * 0.6], [0.3, -0.04 + br * 1.4], [0.43, 0.03 + br * 0.4]], l), c: true, apaga: true, e: Math.max(0.26, 0.085 * HR) });
-          if (h > 34) ro.push({ f: roda(...(at(l * 0.3, 0.03) as [number, number]), HR * (pisca ? 0.01 : 0.065), 8), k: 0 }, { p: P([[0.13, -0.17], [0.3, -0.24], [0.48, -0.16]], l), c: true, apaga: true, e: 0.05 * HR });
+          if (h > 34) ro.push({ f: roda(...(at(l * 0.3, 0.03) as [number, number]), HR * (pisca ? 0.01 : 0.065), 8), k: 0 }, { p: P(o.serio ? [[0.11, -0.135], [0.29, -0.2], [0.48, -0.155]] : [[0.13, -0.17], [0.3, -0.24], [0.48, -0.16]], l), c: true, apaga: true, e: (o.serio ? 0.065 : 0.05) * HR });
         }
-        if (h > 34) ro.push({ p: P([[0.03, 0.08], [0.09, 0.3], [-0.03, 0.34]]), c: true, apaga: true, fino: h < 60, e: 0.035 * HR }, { p: P([[-0.18, 0.58], [0, 0.61], [0.18, 0.57]]), c: true, apaga: true, e: 0.05 * HR }, { p: P([[-0.08, 0.72], [0.08, 0.72]]), apaga: true, fino: true });
+        if (o.barba) barba([[-0.82, 0.02], [-0.76, 0.52], [-0.46, 0.98], [0, 1.17], [0.46, 0.98], [0.76, 0.52], [0.82, 0.02], [0.66, 0.2], [0.5, 0.42], [0.22, 0.4], [0, 0.45], [-0.22, 0.4], [-0.5, 0.42], [-0.66, 0.2]], 1, [[-0.18, 0.62], [0, 0.6], [0.18, 0.62]]);
+        if (h > 34) ro.push({ p: P([[0.03, 0.08], [0.09, 0.3], [-0.03, 0.34]]), c: true, apaga: true, fino: h < 60, e: 0.035 * HR });
+        if (h > 20 && ri > 0.2) ro.push({ f: chapa(P([[-0.32, 0.5], [0, 0.56], [0.32, 0.5], [0.2, 0.5 + 0.26 * ri], [-0.2, 0.5 + 0.26 * ri]]), 1)(0), k: 0 });
+        else if (h > 34 && o.serio) ro.push({ p: P([[-0.17, 0.6], [0, 0.575], [0.17, 0.6]]), c: true, apaga: true, e: 0.06 * HR });
+        else if (h > 34) ro.push({ p: P([[-0.18, 0.58], [0, 0.61], [0.18, 0.57]]), c: true, apaga: true, e: 0.05 * HR }, { p: P([[-0.08, 0.72], [0.08, 0.72]]), apaga: true, fino: true });
       }
     } else {
       // de lado (três quartos): a testa, o nariz, a boca, o queixo, a orelha
@@ -343,9 +369,11 @@ export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {},
         for (const f of [[[0.46, -0.76], [-0.2, -0.86], [-0.82, -0.3], [-0.72, 0.36]], [[0.36, -0.62], [-0.2, -0.6], [-0.62, -0.05], [-0.5, 0.5]], [[0.1, -0.98], [-0.55, -0.84], [-0.94, -0.2]]]) fios.push(fio(f, l));
         fios.push({ f: chapa(P([[-0.2, -0.12], [-0.02, -0.14], [0.02, 0.06], [-0.08, 0.26], [-0.18, 0.16]], l), 1)(0), k: 0.84 }, { p: P([[-0.14, -0.04], [-0.05, 0.0], [-0.09, 0.14]], l), c: true, apaga: true, fino: true });
       }
+      if (o.barba) barba([[-0.3, 0.02], [-0.22, 0.5], [0.08, 0.96], [0.5, 1.2], [0.82, 1.0], [0.84, 0.66], [0.8, 0.44], [0.56, 0.38], [0.36, 0.5], [0.12, 0.34], [-0.06, 0.02]], l, [[0.58, 0.6], [0.68, 0.61], [0.8, 0.58]]);
       const br = pisca ? 0.1 : 0;
       if (h > 20) ro.push({ p: P([[0.4, 0.0 + br * 0.6], [0.52, -0.06 + br * 1.4], [0.64, 0.02 + br * 0.4]], l), c: true, apaga: true, e: Math.max(0.26, 0.085 * HR) });
-      if (h > 34) ro.push({ f: roda(...(at(l * 0.55, 0.01) as [number, number]), HR * (pisca ? 0.01 : 0.06), 8), k: 0 }, { p: P([[0.36, -0.18], [0.54, -0.25], [0.68, -0.17]], l), c: true, apaga: true, e: 0.05 * HR }, { p: P([[0.56, 0.52], [0.66, 0.53], [0.78, 0.5]], l), c: true, apaga: true, e: 0.045 * HR }, { p: P([[0.74, 0.32], [0.68, 0.27], [0.72, 0.2]], l), c: true, apaga: true, fino: true });
+      if (h > 34) ro.push({ f: roda(...(at(l * 0.55, 0.01) as [number, number]), HR * (pisca ? 0.01 : 0.06), 8), k: 0 }, { p: P([[0.36, -0.18], [0.54, -0.25], [0.68, -0.17]], l), c: true, apaga: true, e: 0.05 * HR }, ...(ri > 0.2 ? [] : [{ p: P([[0.56, 0.52], [0.66, 0.53], [0.78, 0.5]], l), c: true, apaga: true, e: 0.045 * HR } as VItem]), { p: P([[0.74, 0.32], [0.68, 0.27], [0.72, 0.2]], l), c: true, apaga: true, fino: true });
+      if (h > 20 && ri > 0.2) ro.push({ f: chapa(P([[0.4, 0.44], [0.62, 0.49], [0.84, 0.44], [0.78, 0.5 + 0.2 * ri], [0.56, 0.5 + 0.22 * ri]], l), 1)(0), k: 0 });
     }
     if (F === 2) longo();
     // os penteados
@@ -360,6 +388,26 @@ export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {},
       const f = lc ? [[0.68, -0.62], [0.2, -0.72], [-0.5, -0.42], [-0.98, -0.02], [-0.98, -0.3], [-0.54, -0.72], [0.2, -1.0], [0.6, -0.84]] : [[-0.82, -0.42], [0, -0.62], [0.82, -0.42], [0.8, -0.68], [0, -0.92], [-0.8, -0.68]];
       ps.push({ fs: [chapa(P(f, lc ? -lc : 1), 1)], k: 0.72, dep: (fios = []) });
       if (perto) { const a = at(lc ? lc * 0.95 : 0.7, -0.15); fios.push({ p: [a, [a[0] + (lc || 1) * HR * 0.35 + v * HR * 0.5, a[1] + HR * 0.4], [a[0] + (lc || 1) * HR * 0.45 + v * HR * 1.4, a[1] + HR * 0.85]], c: true, e: HR * 0.16 }); }
+    }
+    if (o.faixa) {
+      // a faixa do menino: na testa, com a barra de dentes, e as duas pontas soltas do nó, que balançam
+      const no = at(lc ? lc * 0.96 : F === 2 ? 0 : 0.8, lc ? -0.1 : F === 2 ? -0.26 : -0.34);
+      const dl = lc || (F === 2 ? 0.25 : 0.8);
+      const pt = (k: number): number[][] => { const b = Math.sin(T0 * 3.1 + k * 1.7) * 0.12; const f2 = F === 2 ? (k - 0.5) * 0.5 : 0; return [[no[0], no[1], HR * 0.1], [no[0] + (dl * (0.2 + k * 0.2) + v * 0.2 + b * 0.4 + f2) * HR, no[1] + (0.5 - k * 0.12) * HR, HR * 0.085], [no[0] + (dl * (0.24 + k * 0.42) + v * 0.7 + b + f2 * 1.8) * HR, no[1] + (1.12 - k * 0.2) * HR, HR * 0.1]]; };
+      // (de perto, o pano se vê pano: mais fino, com a dobra no meio e dois riscos na ponta)
+      const de1 = h > 60 ? 0.72 : 1;
+      const pp = [0, 1].map((k) => pt(k).map(([a, b, c]) => [a, b, c * de1]));
+      const pontas = { fs: pp.map((q) => tubo(q)), k: h > 60 ? 0.7 : 0.95, ...(h > 60 ? { dep: pp.flatMap((q): VItem[] => [{ p: q.map(([a, b]) => [a, b]), c: true, apaga: true, e: 0.035 * HR }, ...[0.72, 0.86].map((u): VItem => { const x = mix(q[1][0], q[2][0], u); const y = mix(q[1][1], q[2][1], u); return { p: [[x - HR * 0.09, y + HR * 0.02], [x + HR * 0.09, y - HR * 0.02]], apaga: true, e: 0.04 * HR }; })]) } : {}) };
+      if (F === 0) ps.splice(Math.max(0, ps.length - 3), 0, pontas);
+      const f = lc ? [[0.76, -0.68], [0.1, -0.68], [-0.55, -0.52], [-1.02, -0.32], [-1.02, 0.04], [-0.55, -0.14], [0.1, -0.3], [0.76, -0.34]] : F === 2 ? [[-0.9, -0.44], [0, -0.5], [0.9, -0.44], [0.9, -0.08], [0, -0.13], [-0.9, -0.08]] : [[-0.88, -0.6], [0, -0.74], [0.88, -0.6], [0.86, -0.24], [0, -0.36], [-0.86, -0.24]];
+      const l1 = lc ? -lc : 1;
+      ps.push({ fs: [chapa(P(f, l1), 0)], k: 0.97, dep: (fios = []) });
+      if (perto) {
+        const n = lc ? 10 : 12;
+        const y0 = (u: number) => (lc ? (u > 0.1 ? -0.49 : -0.49 + (0.1 - u) * 0.32) : F === 2 ? -0.29 : -0.44 - 0.1 * (1 - (u / 0.88) ** 2));
+        fios.push({ p: Array.from({ length: n + 1 }, (_, k) => { const u = (lc ? -0.92 + (1.6 * k) / n : -0.8 + (1.6 * k) / n); return at(u * l1, y0(u) + (k % 2 ? 0.085 : -0.085)); }), apaga: true, fino: h < 40, e: 0.075 * HR });
+      }
+      if (F !== 0) ps.push(pontas);
     }
   }
   if (!trE) braco(pE, be[1], 1, false);
@@ -383,8 +431,10 @@ export interface Costas {
   vento: number;
   t: number;
   crianca?: boolean;
+  faixa?: boolean; // a faixa do menino: na nuca, o nó e as duas pontas
   pano?: Forma[]; // um braço que sai do corpo: a manga (é o mesmo pano do manto, sem emenda)
   pele?: Forma[]; // e o antebraço
+  cheio?: number; // quanto o pano é cheio de giz (a túnica clara do homem da faixa)
 }
 export const costas = (x: number, y: number, R: number, o: Costas): VItem[] => {
   const a = (o.cab ?? 0) * G;
@@ -401,7 +451,7 @@ export const costas = (x: number, y: number, R: number, o: Costas): VItem[] => {
   // os ombros e o manto: do pescoço para os lados, a curva do músculo, o ombro redondo, o braço que desce
   const m = [cp(-0.4, 1.42), cp(-0.75, 1.72), cp(-1.5, 1.98), cp(-2.02, 2.3), cp(-2.3, 2.95), [x + (-2.48 * L + v * 0.1) * R, y + 4.6 * R], [x + (-2.62 * L + v * 0.3) * R, y + 8 * R], [x + (2.52 * L + v * 0.7) * R, y + 8 * R], [x + (2.46 * L + v * 0.2) * R, y + 4.6 * R], cp(2.3, 2.95), cp(2.02, 2.3), cp(1.5, 1.98), cp(0.75, 1.72), cp(0.4, 1.42)];
   if (o.pele) ps.push({ fs: o.pele, k: 0.86, mudo: true });
-  ps.push({ fs: [chapa(m.map(([p, q]) => [p, q - re * R * 3]), 2), ...(o.pano ?? [])], k: 0.42, dep: out, mudo: true });
+  ps.push({ fs: [chapa(m.map(([p, q]) => [p, q - re * R * 3]), 2), ...(o.pano ?? [])], k: o.cheio ?? 0.42, dep: out, mudo: true });
   // as costas por baixo do pano: a linha da espinha, as omoplatas, as pregas que caem delas
   out.push({ p: [cp(0, 2.2), cp(0.03, 3.4), cp(0, 5)], c: true, apaga: true, e: 0.05 * R });
   for (const l of [-1, 1]) {
@@ -446,6 +496,15 @@ export const costas = (x: number, y: number, R: number, o: Costas): VItem[] => {
     const qy = py + uy * l;
     if (Math.hypot(qx / 0.84, (qy + 0.1) / 0.96) > 0.98) continue;
     out.push({ p: [at(px, py), at((px + qx) / 2 + uy * 0.03, (py + qy) / 2 - ux * 0.03), at(qx, qy)], c: true, fino: k % 4 !== 0, e: 0.045 * R, t: k % 3 ? 1 : 0 });
+  }
+  if (o.faixa) {
+    const bt = [[-0.93, -0.42], [-0.5, -0.36], [0, -0.33], [0.5, -0.36], [0.93, -0.42], [0.92, -0.02], [0.5, 0.05], [0, 0.08], [-0.5, 0.05], [-0.92, -0.02]].map(([p, q]) => at(p, q));
+    ps.push({ fs: [chapa(bt, 0)], k: 0.95, dep: (out = []) });
+    out.push({ p: Array.from({ length: 15 }, (_, k) => { const u = -0.86 + (k / 14) * 1.72; return at(u, -0.13 - 0.07 * u * u + (k % 2 ? 0.1 : -0.1)); }), apaga: true, e: 0.08 * R });
+    const no = at(0.04, -0.12);
+    const pt = (k: number): number[][] => { const b = 0.14 * Math.sin(o.t * 3.3 + k * 1.6); return [[no[0], no[1], 0.12 * R], [no[0] + ((k - 0.4) * 0.55 + v * 0.3 + b * 0.4) * R, no[1] + 0.6 * R, 0.13 * R], [no[0] + ((k - 0.4) * 0.85 + v * 1.1 + b) * R, no[1] + (1.35 + 0.25 * k) * R, 0.15 * R]]; };
+    const pp = [0, 1].map((k) => pt(k).map(([a, b, c]) => [a, b, c * 0.8]));
+    ps.push({ fs: [...pp.map((q) => tubo(q)), (d) => roda(no[0], no[1], 0.17 * R + d, 10)], k: 0.72, dep: pp.flatMap((q): VItem[] => [{ p: q.map(([a, b]) => [a, b]), c: true, apaga: true, e: 0.045 * R }, ...[0.66, 0.84].map((u): VItem => { const a = mix(q[1][0], q[2][0], u); const b = mix(q[1][1], q[2][1], u); return { p: [[a - 0.12 * R, b + 0.03 * R], [a + 0.12 * R, b - 0.03 * R]], apaga: true, e: 0.05 * R }; })]) });
   }
   if (o.cabelo === 'coque') {
     const c = at(0, -0.86);

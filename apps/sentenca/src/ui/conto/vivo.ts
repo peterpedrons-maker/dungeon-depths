@@ -63,6 +63,7 @@ export interface VCena {
   g: VGrupo[];
   luz?: number; // o clarão no painel, 0..1
   escuro?: number; // 0..1: a noite some no preto (a queda)
+  dia?: number; // 0..1: o mesmo papel, de dia: um pouco mais claro e mais quente (os filmes do Contador: telaviva.ts)
   b?: VBalao[];
 }
 export type Vivo = (t: number, passo: number) => VCena;
@@ -220,12 +221,19 @@ export function pintaVivo(tone: Int8Array, W: number, H: number, cena: VCena, q:
             if (yi > yy !== yj > yy) xs.push(xi + ((yy - yi) / (yj - yi)) * (xj - xi));
           }
           xs.sort((m, n) => m - n);
-          for (let i = 0; i + 1 < xs.length; i += 2)
-{
-              // (o giz deitado: cheio de grão, nunca chapado)
-              const f = Math.min(X1, Math.round(xs[i + 1]));
-              for (let x = Math.max(X0, Math.round(xs[i])), j = y * W + x; x < f; x++, j++) if (it.x) { if (li[j] < it.k) tone[j] = -2; } else if (it.k > 0 && li[j] < it.k) tone[j] = TF[ch[j]]; else if (!it.v) tone[j] = -2;
-            }
+          for (let i = 0; i + 1 < xs.length; i += 2) {
+            // (o giz deitado: cheio de grão, nunca chapado)
+            const x0 = Math.max(X0, Math.round(xs[i]));
+            const f = Math.min(X1, Math.round(xs[i + 1])) + y * W;
+            const k = it.k;
+            let j = y * W + x0;
+            if (it.x) {
+              for (; j < f; j++) if (li[j] < k) tone[j] = -2;
+            } else if (it.v) {
+              if (k > 0) for (; j < f; j++) if (li[j] < k) tone[j] = TF[ch[j]];
+            } else if (k > 0) for (; j < f; j++) tone[j] = li[j] < k ? TF[ch[j]] : -2;
+            else if (f > j) tone.fill(-2, j, f);
+          }
         }
         continue;
       }
@@ -278,6 +286,9 @@ export function pintaVivo(tone: Int8Array, W: number, H: number, cena: VCena, q:
       for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
       let acc = 0;
       const st = size > 4 ? 1 : 0.5;
+      let ax = -1e9;
+      let ay = 0;
+      let as = 0;
       for (let i = 1; i < pts.length; i++) {
         const [x0, y0] = pts[i - 1];
         const [x1, y1] = pts[i];
@@ -305,6 +316,10 @@ export function pintaVivo(tone: Int8Array, W: number, H: number, cena: VCena, q:
           const s = size > 1 && size < 4 && (f < 0.05 || f > 0.95) ? size - 1 : size;
           const xa = Math.round(x0 + (x1 - x0) * u - s / 2);
           const ya = Math.round(y0 + (y1 - y0) * u - s / 2);
+          if (xa === ax && ya === ay && s === as) continue; // (o mesmo ponto do passo anterior: já está pintado)
+          ax = xa;
+          ay = ya;
+          as = s;
           for (let yy = Math.max(Y0, ya); yy < ya + s && yy < Y1; yy++)
             for (let xx = Math.max(X0, xa); xx < xa + s && xx < X1; xx++) {
               const j = yy * W + xx;
@@ -400,6 +415,20 @@ export interface Roupa {
   pegaD?: number[];
   chora?: number; // 0..1: os olhos se fecham
   cochicha?: number; // 0..1: a mão em concha ao lado da boca (de lado, `rosto` 1 ou −1)
+  faixa?: boolean; // uma faixa de pano na testa, com dentes, e duas pontas soltas atrás (só o menino dos filmes do Contador)
+  dedoE?: boolean; // esta mão APONTA: o indicador esticado, os outros dobrados
+  dedoD?: boolean;
+  semMaoE?: boolean; // o braço para no pulso (a mão é desenhada por quem chama)
+  cabeca?: number; // a cabeça maior (1 = a de sempre): a criança vista de perto
+  cotE?: number[]; // (com `pegaE`) o cotovelo fica exatamente aqui: o braço encurtado, visto de frente
+  cotD?: number[];
+  maoE?: ((d: number) => number[][])[]; // a mão feita por quem chama, na mesma massa do braço ([] = sem mão: está atrás de alguma coisa)
+  maoD?: ((d: number) => number[][])[];
+  ri?: number; // 0..1: ri (a boca aberta, os olhos apertados)
+  pisca1?: -1 | 1; // de frente: só este olho fechado
+  aberta?: boolean; // de perto: as mãos espalmadas, os dedos separados
+  barba?: boolean; // a barba curta, escura (o vizinho, na 2ª história do Contador)
+  serio?: boolean; // de frente: a boca reta e apertada, as sobrancelhas baixas (concentrado, preocupado)
   rosto?: -1 | 0 | 1 | 2; // de perto: para onde olha (−1 esquerda, 0 para nós, 1 direita, 2 de costas); sem isto, a cabeça cheia (de longe)
 }
 // (o desenho do corpo mora em gente.ts)

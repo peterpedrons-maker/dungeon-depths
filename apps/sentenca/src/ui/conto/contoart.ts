@@ -11,7 +11,7 @@ import { bayer, chaikin, chalkDot, CHALK_RGB, DUST_RGB, hash, rnd, type Plot } f
 import { wallBase } from '../chalkart';
 import { braseiro } from '../../scene/muralgiz';
 import { FLAME_H, FLAME_W, flameFrames } from '../../scene/textures';
-import type { CFrame, CItem } from './historia1';
+import type { CFrame, CItem } from './moldura';
 import { pintaVivo, VIVO_FPS } from './vivo';
 
 // a paleta do capítulo 1 (a mesma do motor, scene/engine/post.ts `PALETTE`; copiada aqui porque o protótipo fica fora do motor)

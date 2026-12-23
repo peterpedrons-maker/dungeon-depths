@@ -1117,6 +1117,13 @@ A história nunca trava um puzzle.
   de luz atravessa a grade até a sala do Juiz. Feita já agora, ela vira um prenúncio desde o primeiro minuto. **Aguarda o «pode» do Pedro** (muda a
   sala de abertura, a tela inicial e a cena do dado caindo).
 
+**As duas histórias do Contador no capítulo 4 (23/12; Pedro: «no mesmo estilo que a abertura»; o roteiro: `docs/cap4/historias_contador.md`):**
+- **1, a Casa:** os crimes pequenos cabiam no dado; um grande partiu a cidade ao meio, e eles fizeram a Casa. **2, um homem entregue à Casa:** ela rola uma noite, pousa, e a
+  cidade o tira com uma corda. Nunca se mostra se foi ele nem o que a Casa respondeu.
+- **Detalhe novo, do narrador:** a ideia da Casa vem de um menino que segura o dado contra o morro; é o mesmo homem da história 2 (a faixa na testa). O jogo não diz.
+- **A boca do poço tem três versões:** um vulto (a abertura), a cidade inteira (a história 2), ninguém (o final secreto, G3).
+- Força 0 (E2): nada do Escrivão, do Juiz, da estrela nem do boato. LANÇAR não se lê; o gesto se vê.
+
 ## Parte L. Decisões em aberto
 1. **Os ecos mudos e o Juiz na escada das formas.** Os mudos (2º a 4º) são mais novos que o Juiz e já não falam; o Juiz, mais antigo, ainda tem as duas
    marcas. Proposta para os autores: as marcas ficaram com ele porque foram as primeiras palavras do povo dele e a mentira que ele talhou (B2); a

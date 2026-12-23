@@ -101,7 +101,76 @@ Nenhum arquivo novo: `AUDIO_VERSION` não mudou. Tudo é lugar (`fontes`, `raros
 
 ## O sino do Contador
 
-A cena não existe ainda. O som está pronto: `ctx.sfx('sino', 'c6', onde)` = seis badaladas de longe, uma a cada 2,6 s (`c2` a `c12`).
+- `ctx.sfx('sino', 'a1' | 'a2', onde, v)`: o que **chama** para a história 1 ou 2 (`c4historia.ts`): uma ou duas badaladas inteiras. O volume diz também de onde: `0,55` = de
+  outra sala (só o corpo do bronze, mais caverna que sino); `0,9` = já na cidade (o golpe do badalo aparece).
+- `'c2'` a `'c12'`: tantas badaladas de longe, uma a cada 2,6 s. `'c1'` é outra coisa: a badalada seca da placa da parede.
+
+## Os filmes do Contador (23/12)
+
+**A história 1** tem música própria (`src/scene/musicConto.ts`) e efeitos próprios (`audio.ts`, `contoFx`). As portas são as do prólogo: o mundo calado, a faixa `pro`, o giz e o
+fogo da parede. A tela manda os eventos por `ctx.conto` → `Sfx.conto(n, ev, k)`, e os sons dos planos por `proFx`.
+
+**A música.** Fá maior, o relativo do Ré menor do prólogo: é dia. Clarinete, pizzicato, trompa e corne-inglês são só daqui; o resto da orquestra é a do prólogo.
+- **O tema do menino** (`TEMA`): lá, dó, ré; dó, lá, sol. Seis notas, e a última não fecha a frase. Ato 2: a flauta sozinha, depois do silêncio. Ato 3: o canto de quem puxa a
+  corda, no grave, um compasso por puxão; depois trompa, cordas e coro, um a um. Na luz, corre depressa. Ato 4: a cidade inteira.
+- **A sombra** muda uma nota só, o lá vira lá bemol (`TEMA_SOMBRA`), e, quando cobre o dado, a frase enfim acaba: sol, fá, em Fá menor (o último acorde, abaixo).
+- Ato 1: o mesmo começo da cantiga da rua dos dois lados, em Fá e em Si, cada vez mais perto; param sem resolver.
+- Não usa o tema do jogo, o do Escrivão nem o cravo.
+
+**Não há relógio.** A partitura é uma lista de **deixas** (`deixaConto`): cada mudança de ato e quase todo som de plano chama o seu trecho, que sabe segurar mais uns segundos. Os
+trechos com `espera` entram na batida seguinte (0,65 s). Conferido com os planos 30 % mais longos, 25 % mais curtos, com planos pulados e com Esc.
+- **As deixas são os NOMES da lista.** Trocar o segundo de um som não estraga nada. Tirar um destes nomes tira um trecho da música: `jarro`, `c1rola`, `c1quina`, `c1para`, `balao` (o 1º do
+  ato 1), `c1cacoGrande`, `c1cala`, `c1corda`, `c1martelos`, `c1batida`, `c1luz`, `c1criancas` (no ato 4) e `c1sombra`.
+- `c1corda` a cada 2,6 s cai no compasso da música. É o tempo de hoje; se mudar, a corda e o canto se desencontram.
+- `c1cala` corta também a cauda da reverberação: é silêncio mesmo.
+- Os sons compridos (a rua, o murmúrio, os martelos, as crianças) saem quando a deixa seguinte chega (`CONTO_VIVE`).
+
+**Os volumes** (LUFS, medidos no motor, contra o prólogo aprovado):
+
+| | música | efeitos | juntos |
+|---|---|---|---|
+| prólogo | −26,7 | −30,6 (com o golpe da estrela) | |
+| história 1 | −26,9 | −35,9 | −26,6 |
+
+**No celular:** as seis gravações novas (180 KB) estão com as do capítulo 4, decodificadas só na metade de baixo. Os quatro instrumentos de capítulo decodificam no véu e na parede, ~5 s antes
+da primeira nota, e são soltos no fim.
+
+**O fim de um filme é um ÚLTIMO ACORDE, nunca um corte** (o Pedro, 23/12: no fim, a música «perde o volume de uma forma bem estranha»; `c1sombra` fechava a música, os efeitos e a
+reverberação em 0,07 s). A deixa com `fecho: true` (`c1sombra`, `c2preto`) toca um ataque só, que ressoa ~7 s (harpa, sino, tímpano e a sala; cordas, vozes e flauta morrendo sozinhas,
+`ressoa`) por cima da volta ao muro, e some já com a cidade de volta. Nada o solta, nem `contoVolta` nem `fim`; só quem pula com Esc. Se o último plano for passado antes da deixa,
+ele toca na volta à parede. Os sons compridos afastam-se abafando (`CONTO_LONGE`). Medido em janelas de 0,25 s: a maior queda depois do último ataque é de 3,0 dB na história 1 (era 23) e 2,6 na 2.
+
+**A história 2, «Noite em Claro»** (`historia2`; efeitos `c2…` em `contoFx`). O mesmo tema, que quase nunca chega ao fim: a seca o interrompe; o homem o pergunta no corne-inglês e
+ninguém responde; a rua o leva em Fá menor até a Casa; na faixa, a harpa e a flauta dizem a outra metade, sem sombra; na vigília, a cidade o canta de boca fechada; a Casa assenta e ele
+sobe claro. A festa é a cantiga da rua da história 1. Na colher ele volta com o lá bemol, e o preto da boca o acaba num Fá sem terça; o lá bemol vem depois, sozinho, no alto.
+
+| plano | s | ato | sons (segundo do plano) |
+|---|---|---|---|
+| 1 a água | 4,5 | 0 | 0 `c2canal` · 2,8 `c2comporta` · 3,4 `c2pes` |
+| 2 a seca | 4,0 | 0 | 0 `c2seca` |
+| 3 a comporta arrebentada | 4,5 | 1 | 0,2 `c2passos` (o último passo, 1,8 s depois) |
+| 4 ele mostra a tábua | 4,0 | 1 | 0,8 `c2eu` (o balão) · 2,0 `c2pilar` (a tábua encosta) |
+| 5 eles apontam | 4,0 | 1 | 0,6 `c2ele` · 1,4 `c2eles` · 2,2 `c2racha` |
+| 6 a subida | 3,5 | 2 | 0 `c2sobem` |
+| 7 a faixa | 4,0 | 2 | 0,4 `c2pano` · 1,7 `c2no` · 3,1 `c2dedo` |
+| 8 a tábua na boca | 5,5 | 2 | 0 `c2tabua` · 3,3 `c2aceno` · 3,8 `c2maos` (nenhum som) |
+| 9 a corda, a quina | 5,5 | 3 | 0,1 `c2puxam` (os puxões, 0,5 e 1,5 s depois) · 2,1 `c2trava` · 3,0 `c2quina` · 4,0 `c2cai` |
+| 10 dentro | 5,5 | 3 | 0 `c2dentro` (os tombos em 0,1, 1,5, 2,9 e 4,3) · 0,8, 2,2 e 3,6 `c2boca` (estrelas, chão, estrelas) |
+| 11 a vigília | 5,5 | 3 | 0 `c2espera` |
+| 12 assenta | 5,5 | 3 | 0 `c2aurora` · 0,6 `c2quina` · 2,3 `c2assenta` · 3,0 `c2passaros` |
+| 13 a boca, a corda | 5,5 | 4 | 1,8 `c2cabecas` · 3,6 `c2desce` |
+| 14 a água de volta | 4,0 | 4 | 0,6 `c2encaixa` · 1,4 `c2volta` |
+| 15 a festa, a colher | 6,0 | 4 | 0 `c2festa` · 2,6 `c2colher` |
+| 16 até o preto | 3,5 | 4 | 0 `c2longe` · 1,7 `c2preto` |
+
+- `c2canal`, `c2comporta`, `c2pes`, `c2sobem`, `c2no`, `c2passaros` e `c2longe` são só efeito (ou a saída dele); os outros carregam um trecho da partitura: não tirar.
+- `c2festa` entra 2,6 s depois de `c2volta` e `c2colher` 2,6 s depois de `c2festa` (quatro batidas); fora disso esperam a batida seguinte. `c2preto` também espera a batida.
+- Conferido com os planos 18 % mais longos, 15 % mais curtos, com o último plano pulado e com Esc. Volumes: música −27,1 LUFS, juntos −27,0; os efeitos ficam abaixo da música
+  (acima de 150 Hz), menos nos tombos por dentro e na água que volta, onde chegam perto dela.
+- Três gravações novas (150 KB, dos pacotes que já havia): `conto_festa`, `conto_passaros`, `conto_casa`. A casa rolando é uma bola de boliche e pedras bem mais lentas, só o grave: nada raspa.
+
+**As faixas** se refazem com `node tools/conto_audio.mjs` (os tempos são os que a LISTA1 tiver; com `HISTORIA=2`, os da LISTA2 ou, enquanto ela for rascunho,
+os da tabela acima).
 
 ## Um defeito achado
 

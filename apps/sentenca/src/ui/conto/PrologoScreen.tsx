@@ -8,7 +8,7 @@ import { T, tx, useLang } from '../../i18n';
 import { prologo } from '../../story/prologo';
 import { makeConto } from './contoart';
 import { doAlto } from './cidadeviva';
-import { border, type CFrame } from './historia1';
+import { border, type CFrame } from './moldura';
 import { FIM_PLANO, PLANOS } from './prologovivo';
 import { makeTela } from './telaviva';
 import { riscando } from './vivo';

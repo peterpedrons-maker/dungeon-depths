@@ -1287,6 +1287,93 @@ if want('c4_balde'):
     oco = lambda f, r: fade(atk(rd(WM + f, af=rate(r, 'highpass=f=90,lowpass=f=900'))), 0.004, 0.15)[:int(0.25 * SR)]
     wr(at([(nrm(gota(21.78, 0.95)), 0, 0), (nrm(oco('/wood_hit_03.ogg', 0.8)), 0.012, -13), (nrm(gota(28.49, 1.05)), 0.8, -3), (nrm(oco('/wood_hit_05.ogg', 0.85)), 0.812, -16)], 1.5), 'c4_balde')
 
+# ── 20ª leva: A 1ª HISTÓRIA DO CONTADOR (docs/cap4/som.md, «Os filmes do Contador»): gente de verdade, de longe (StarNinjas, Yaroslav_Novikov, AuraVoice,
+# Supergeek), os pássaros (isaiah658), o rio do parque (Thimras) e o cinzel (themightyglider); o resto, da 1ª, 2ª e 5ª levas ──
+GENTE = p('crowd_shouting.ogg')
+
+
+def multidao(t, L, r, f):
+    """gente ao longe: três trechos da mesma gravação, em alturas um pouco diferentes, para nenhuma voz ser reconhecível"""
+    q = [rmsn(level(rd(GENTE, t + d, L / rr + 0.6, rate(rr, f)), 0.4, 0.6))[:int(L * SR)] for d, rr in ((0, r), (6.3, r * 0.93), (12.1, r * 1.06))]
+    return sum(q)
+
+
+# A RUA DE DIA (conto_rua.mp3, 11 s; morre sozinha desde 8,2 s): a gente longe, o rio do canal, um tear (duas batidas de madeira a cada 1,3 s: duas
+# batidas da música, que começa junto) e pássaros
+if want('conto_rua'):
+    L = 11.0
+    g = multidao(1.5, L, 0.95, 'highpass=f=220,lowpass=f=900')
+    a = rmsn(level(rd(p('park_ambience_river.wav'), 20, L, 'highpass=f=350,lowpass=f=5200'), 0.8, 0.8))
+    b = rd(p('birds-isaiah658.ogg'), 3.0, L, 'highpass=f=1800,lowpass=f=7500')
+    tear = lambda n, r: fade(atk(rd(f'{WM}/{n}.ogg', af=rate(r, 'highpass=f=160,lowpass=f=2600'))), 0, 0.1)[:int(0.3 * SR)]
+    t1, t2 = nrm(tear('wood_misc_05', 0.7)), nrm(tear('wood_hit_03', 1.1))
+    bate = []
+    for i in range(8):
+        bate += [(t1, 0.65 + 1.3 * i, 3 - (i % 3)), (t2, 0.65 + 1.3 * i + 0.325, -1 - (i % 2))]
+    x = at([(rmsn(g), 0, -20), (a, 0, -21), (rmsn(b), 0, -27)] + [(q, t, v - 17) for q, t, v in bate], L)
+    wr(fade(x, 0.8, 2.8), 'conto_rua', br='48k')
+# O MURMÚRIO DAS DUAS METADES (conto_murmurio.mp3, 3,3 s): a mesma gente chega mais perto, cada vez mais clara, e PARA de uma vez
+if want('conto_murmurio'):
+    L = 3.3
+    ab, cl = rmsn(multidao(3.0, L, 0.9, 'highpass=f=150,lowpass=f=700')), rmsn(multidao(4.0, L, 1.0, 'highpass=f=250,lowpass=f=2600'))
+    n = min(len(ab), len(cl))
+    k = np.linspace(0, 1, n)
+    x = (ab[:n] * (0.1 + 0.6 * k) + cl[:n] * k ** 2.2) * np.minimum(1, k * 8)
+    wr(fade(x, 0.02, 0.05), 'conto_murmurio')
+# AS CRIANÇAS (conto_criancas.mp3, 6,6 s): um pátio de verdade, longe; o grito do começo da gravação fica de fora
+if want('conto_criancas'):
+    x = level(rd(p('children.wav'), 1.15, 6.7, 'highpass=f=420,lowpass=f=3400'), 0.25, 0.75)
+    wr(fade(x, 0.5, 1.2), 'conto_criancas', br='48k')
+# O RISO DOS DOIS (conto_riso.mp3, 1,5 s): uma risada curta de homem e, por cima, a ponta de outra, abaixada
+if want('conto_riso'):
+    h = fade(rd(p('ogalaughter.ogg'), 2.68, 1.35, 'highpass=f=130,lowpass=f=3000'), 0.01, 0.45)
+    m = fade(rd(p('group_giggling.ogg'), 0.55, 1.0, rate(0.86, 'highpass=f=200,lowpass=f=2800')), 0.03, 0.5)
+    wr(at([(nrm(h), 0, 0), (nrm(m), 0.42, -5)], 1.6), 'conto_riso')
+# O CACO (conto_caco.mp3, três partes). 0: o caco pequeno ENCAIXA no jarro (raspa e entra); 0,6: o caco do tamanho de uma porta na laje da mesa (a louça bem
+# mais lenta, e a pedra por baixo); 2,0: o mesmo caco no chão, ao pé da Casa
+if want('conto_caco'):
+    lou = lambda n, r, lp: atk(rd(C1 + f'/dishes_0{n}.ogg', af=rate(r, f'highpass=f=120,lowpass=f={lp}')))
+    raspa = fade(rd(p('scrape-2.ogg'), 0.25, 0.16, 'highpass=f=1200,lowpass=f=6000'), 0.05, 0.05)
+    ped = lambda r, lp: fade(atk(rd(C2 + '/sfx100v2_stones_01.ogg', af=rate(r, f'highpass=f=60,lowpass=f={lp}'))), 0, 0.2)
+    p1 = [(nrm(raspa), 0, -15), (nrm(lou(4, 0.85, 5000))[:int(0.32 * SR)], 0.14, -7), (nrm(ped(1.5, 2600))[:int(0.2 * SR)], 0.142, -10)]
+    p2 = [(nrm(fade(lou(1, 0.42, 2600), 0, 0.5)), 0.6, -4), (nrm(ped(0.55, 1200)), 0.6, -1), (nrm(fade(lou(3, 0.36, 1800), 0, 0.4))[:int(1.0 * SR)], 0.68, -12)]
+    p3 = [(nrm(fade(lou(4, 0.45, 2200), 0, 0.4))[:int(0.7 * SR)], 2.0, -7), (nrm(ped(0.7, 1400)), 2.0, -2)]
+    wr(at(p1 + p2 + p3, 2.9), 'conto_caco')
+# O CINZEL (conto_cinzel.mp3, duas batidas, em 0 e 0,5 s): ferro e pedra, a madeira do maço por baixo
+if want('conto_cinzel'):
+    cz = lambda t: nrm(fade(atk(rd(p('stonecutter.ogg'), t, 0.4, 'highpass=f=250,lowpass=f=6500')), 0, 0.2))
+    mc = lambda r: nrm(fade(atk(rd(WM + '/wood_hammer_02.ogg', af=rate(r, 'lowpass=f=1500'))), 0, 0.1))
+    wr(at([(cz(0.03), 0, 0), (mc(0.9), 0, -6), (cz(0.88), 0.5, -1), (mc(0.98), 0.5, -7)], 1.0), 'conto_cinzel')
+
+# ── 21ª leva: A 2ª HISTÓRIA DO CONTADOR («Noite em Claro», docs/cap4/som.md): os mesmos pacotes ──
+# A FESTA (conto_festa.mp3, 10 s; morre sozinha desde 7,6 s): a mesma gente da rua, mais perto e contente, a louça na mesa e uma ou outra risada
+if want('conto_festa'):
+    L = 10.0
+    g = rmsn(multidao(2.0, L, 0.94, 'highpass=f=240,lowpass=f=1500'))
+    lou = lambda n, r: fade(atk(rd(C1 + f'/dishes_0{n}.ogg', af=rate(r, 'highpass=f=500,lowpass=f=5200'))), 0, 0.12)[:int(0.35 * SR)]
+    h = nrm(fade(rd(p('ogalaughter.ogg'), 2.68, 1.35, 'highpass=f=160,lowpass=f=2600'), 0.02, 0.5))
+    m = nrm(fade(rd(p('group_giggling.ogg'), 0.55, 1.6, rate(0.88, 'highpass=f=220,lowpass=f=2600')), 0.05, 0.7))
+    mesa = [(nrm(lou(1 + i % 4, 0.95 + 0.07 * (i % 3))), t, -19 - (i * 5) % 7) for i, t in enumerate((0.35, 1.02, 1.7, 2.15, 3.3, 3.95, 4.9, 5.4, 6.6, 7.3, 8.2))]
+    x = at([(g, 0, -20), (h, 1.15, -19), (m, 3.5, -21), (h, 5.9, -23)] + mesa, L)
+    wr(fade(x, 0.5, 2.4), 'conto_festa', br='48k')
+# OS PÁSSAROS DA MANHÃ (conto_passaros.mp3, 5 s)
+if want('conto_passaros'):
+    x = level(rd(p('birds-isaiah658.ogg'), 12.0, 5.1, 'highpass=f=1700,lowpass=f=7500'), 0.6, 0.5)
+    wr(fade(x, 0.25, 1.8), 'conto_passaros', br='48k')
+# A CASA ROLANDO, ouvida de dentro (conto_casa.mp3, 7 s): quatro tombos (0,1; 1,5; 2,9; 4,3 s), cada um mais manso. Uma bola de boliche na pista e as pedras
+# do rubberduck, muito mais lentas: só o grave, liso, sem nada que raspe
+if want('conto_casa'):
+    L = 7.0
+    bola = rmsn(level(loop(rd(SFX['roll'][0], af=rate(0.42, 'highpass=f=38,lowpass=f=420,lowpass=f=600')), L + 0.2, 0.6), 0.5, 0.6))[:int(L * SR)]
+    t = np.arange(len(bola)) / SR
+    onda = sum(a * np.exp(-((t - c) / 0.42) ** 2) for a, c in ((0.9, 0.95), (0.8, 2.35), (0.62, 3.75), (0.35, 5.0))) + 0.12 * np.exp(-t / 4)
+    ped = lambda n, r, lp: fade(atk(rd(C2 + f'/sfx100v2_stones_0{n}.ogg', af=rate(r, f'highpass=f=35,lowpass=f={lp}'))), 0, 0.3)
+    bate = []
+    for i, c in enumerate((0.1, 1.5, 2.9, 4.3)):
+        bate += [(nrm(ped(1, 0.3, 420)), c, -2 - 3 * i), (nrm(ped(2, 0.42, 1100)), c + 0.03, -5 - 3 * i)]
+    x = at([((bola * onda).astype(np.float32), 0, -10)] + bate, L)
+    wr(fade(x, 0.02, 1.4), 'conto_casa')
+
 # instrumentos reais: uma nota a cada 3 semitons, tocada com playbackRate pra cobrir o resto (o nome de cada nota: `name`, na 9ª leva)
 INST = {
     'cello': (36, 66),          # C2..F#4  graves longos (as duas de cima, Mib 4 e Fá# 4: o violoncelo que sobe na troca de lugar do capítulo 4)

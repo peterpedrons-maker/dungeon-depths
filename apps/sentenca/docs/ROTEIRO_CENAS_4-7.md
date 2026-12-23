@@ -246,8 +246,8 @@ do Poço, vista do fundo: D5). Têm de parecer **muito fundos**:
   | (toca o peito) `n1 n0 n0` | trinta e seis | thirty-six | treinta y seis |
 
   A piada é a do cap. 3 (a conta redonda) e a de quem esquece de contar a si mesmo. **Verdade de autor:** ele também ficou. Força 0; nada dela.
-- **A história 1** (22/12; `docs/cap4/textos.md` §17.1): o sino toca depois da s11 e o Contador conta «a Casa e a lei antiga», o julgamento que funcionava. É a única
-  história do capítulo: depois do altar não há sino. As legendas, os números da conta e os pensamentos do sino estão em `src/story/c4contador.ts`.
+- **As duas histórias do Contador** (23/12; o roteiro: `docs/cap4/historias_contador.md`): a 1, a Casa sendo feita e por quê (o sino toca depois da s11); a 2, uma
+  pessoa entregue à Casa (o sino toca depois do altar da s17). As linhas em glifos, os números da conta e os pensamentos do sino estão em `src/story/c4contador.ts`.
 - **Pensamentos:**
 
   | quando | pt | en | es |

@@ -30,6 +30,7 @@ import { portasLeitura, type RespPortas } from '../portasLeitura';
 import { criaLuzFria } from '../luzfria';
 import { planPlace } from '../plan';
 import { LEX, WORDS } from '../../story/lexicon';
+import { sinoChama } from './c4historia';
 import type { Box, Casa, Ctx, Interactable, Rect, Room } from '../types';
 import { T } from '../../i18n';
 import { argolaNaPorta } from '../argola'; // (§245) a porta que julga
@@ -538,6 +539,7 @@ export function buildC4PortasIguais(ctx: Ctx): Room {
   ];
 
   const estado = () => ({ palavras: palavras(), resolvida: solved });
+  const sino = sinoChama(ctx, 1, V(X0 - 12, 3, SALA.mundo.entrada.z)); // (a história 1 do Contador: o sino da praça, a oeste)
   if (import.meta.env.DEV)
     (globalThis as Record<string, unknown>).__portas = () => {
       leGiz();
@@ -609,6 +611,7 @@ export function buildC4PortasIguais(ctx: Ctx): Room {
     update(dt, t) {
       kit.tick(dt, t);
       for (const f of upd) f(dt, t);
+      if (solved) sino(dt);
       if (tSim >= 0) {
         if (tSim < 0.8 && tSim + dt >= 0.8 && ctx.here()) ctx.sfx('cap4', 'casas');
         tSim += dt;

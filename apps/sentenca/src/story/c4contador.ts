@@ -1,5 +1,5 @@
 // OS TEXTOS DO CONTADOR NO CAPÍTULO 4 (s10 «Os Que Ficaram»; docs/ROTEIRO_CENAS_4-7.md C4.5; docs/cap4/textos.md §17). SÓ TEXTO: a cena da conta, o
-// sino e a história 1 («a Casa e a lei antiga», o desenho em `ui/conto/historia1.ts`) leem daqui. Tudo força 0: nada do Escrivão, do Juiz, da estrela
+// sino e as duas histórias (docs/cap4/historias_contador.md) leem daqui. Tudo força 0: nada do Escrivão, do Juiz, da estrela
 // nem do boato (são das histórias seguintes, caps. 5 a 7).
 import { T, type Tx } from '../i18n';
 
@@ -17,13 +17,23 @@ export const CONTADOR_PENSA = {
   reunidos: T('Estão todos aqui.', "They're all here.", 'Están todos aquí.'), // de volta à praça depois do sino, os ecos reunidos
 } satisfies Record<string, Tx>;
 
-// ── A HISTÓRIA 1 (a ação é «Ouvir», `C4_OUVIR` em c4cena.ts). As legendas, uma por quadro; o jogo nunca as traduz (embaixo de cada glifo, só a
-// anotação do jogador). Afirmações: o sujeito primeiro. As duas primeiras são um par: a mesma frase, PEQUENO e depois UM GRANDE
+// ── AS DUAS HISTÓRIAS (a ação é «Ouvir», `C4_OUVIR` em c4cena.ts). O roteiro, plano a plano, com os balões: docs/cap4/historias_contador.md. Aqui, só a
+// narração do Contador: uma linha por vez, embaixo; o jogo nunca a traduz (embaixo de cada glifo, só a anotação do jogador). Afirmações: o sujeito
+// primeiro. LANÇAR não aparece (é o segredo), e nenhuma linha diz que a Casa é um dado: isso só o desenho mostra
+// 1 · a Casa sendo feita, e por quê (o sino toca depois da s11). Dois pares: casa pequena, crime pequeno; casa grande, crime grande
 export const HISTORIA1: string[][] = [
-  ['contaveis', 'fazer', 'pequeno', 'casa', 'mem'], // a cidade: os Contáveis faziam casas pequenas
-  ['contaveis', 'fazer', 'n1', 'grande', 'casa', 'mem'], // a Casa: fizeram uma casa grande
-  ['casa', 'julgar', 'alguem', 'mem'], // o julgamento: a Casa julgava alguém (LANÇAR não: é o segredo)
-  ['casa', 'dizer', 'verdade', 'conf'], // a Casa pousa: a Casa diz a verdade, confirmado
+  ['contaveis', 'fazer', 'pequeno', 'casa', 'mem'], // planos 1 e 2: os Contáveis faziam casas pequenas
+  ['dado', 'julgar', 'pequeno', 'crime', 'mem'], // planos 4 e 5: o dado julgava os crimes pequenos
+  ['contaveis', 'fazer', 'n1', 'grande', 'casa', 'mem'], // plano 11: os Contáveis fizeram uma casa grande
+  ['casa', 'julgar', 'grande', 'crime', 'mem'], // plano 13: a Casa julgava os crimes grandes
 ];
-// o nome dela na lista das Conversas do caderno (contar números e contar histórias; em inglês, «recount»)
+// 2 · uma pessoa entregue à Casa (o sino toca depois do altar da s17). ALGUÉM vira ELE da 1ª para a 2ª linha: é de propósito
+export const HISTORIA2: string[][] = [
+  ['alguem', 'fazer', 'grande', 'crime', 'mem'], // plano 3: alguém fez um crime grande
+  ['casa', 'julgar', 'ele', 'mem'], // plano 8: a Casa o julgou
+  ['todos', 'esperar', 'ele', 'mem'], // plano 11: todos esperaram por ele
+  ['casa', 'dizer', 'verdade', 'conf'], // planos 12 e 13: a Casa diz a verdade
+];
+// os nomes delas na lista das Conversas do caderno (o 1º: contar números e contar histórias; em inglês, «recount»)
 export const HISTORIA1_TITULO: Tx = T('O Que Ele Contou', 'What He Recounted', 'Lo Que Contó');
+export const HISTORIA2_TITULO: Tx = T('Noite em Claro', 'Up All Night', 'Noche en Vela');

@@ -128,7 +128,12 @@ auto-mira das casas, o ✕, a troca à vista, `ctx.troca`, `__mdd.troca()`. Os s
   s8, o Museu e a p22 (pelo elevador da cidade, com um eco a mais na Biblioteca; 22/12); perguntas 4 (com a de NOME); respiros 3 de 3; Escrivão 1 de 1; achados de palavra 5; momentos de história 5 (s5, s9, s10, s12, s17);
   pensamentos até 11 (decidido em 22/12, §270).
 - **Feito (22/12):** o Contador conta os moradores no muro da praça, com o pensamento do peito, e os ecos somem no meio do gesto (`rooms/c4conta.ts`; `docs/cap4/arte.md`); os caminhos de fogo de todas as salas (§274); o mapa com as duas metades e as seis faces (§275); a conversa a giz com o eco da s2.
-- **Falta no fim do capítulo:** as histórias 1 (depois da s11) e 2 (depois do altar) do Contador na praça, com o sino que chama (em desenho a giz: «fica para depois», Pedro); o Pedro ouvir os sons do capítulo (§272, `docs/cap4/som.md`).
+- **As duas histórias do Contador em filme a giz (23/12, pedido do Pedro), APROVADAS e publicadas (v400):** «O Que Ele Contou» (o sino depois da s11; «ficou perfeita») e «Noite em
+  Claro» (depois do altar da s17; «Ficou perfeito. Parabéns.»). Roteiro, leituras às cegas e regras: `docs/cap4/historias_contador.md`; técnica: `DESIGN.md` §279. A tela é
+  `ui/conto/FilmeScreen.tsx`, a praça e o sino `rooms/c4historia.ts`, as gravuras em «Conversas», os desenhos do muro `src/scene/muralHistorias.ts`. Para ver: `?vitrine=conto&h=1` ou `2`.
+  **Não mexer mais nos planos delas.** Falta: medir num celular de verdade; a 3ª história (a estrela) fica para o capítulo 5, no mesmo estilo.
+  Ver um filme direto: `?vitrine=conto&h=1` (ou `h=2`); quadros: `node tools/conto_quadros.mjs`.
+- **Falta no fim do capítulo:** o Pedro ouvir os sons do capítulo (§272, `docs/cap4/som.md`).
 
 ## Próximos passos (em ordem)
 
@@ -358,8 +363,7 @@ capítulo 4**, uma por uma, da 11 até a 17 (o fim do capítulo), «da melhor fo
   fundo, reflexo e espuma de verdade. **Falta:** medir num PC com placa de vídeo e num celular de verdade (a fundura se desliga na qualidade baixa).
 - **O PRÓLOGO É UM FILME A GIZ (FEITO em 22/12; `DESIGN.md` §261, `docs/PROLOGO_MURAL.md`):** tela cheia, 30 planos (~2 min 30 com a parede; a 2ª rodada, §262: a estrela contínua, a onda, as nuvens e o tempo que passa; a 3ª, §263: corpos de gente, a mão em 3D, o sino, o buraco na Casa, o corpo num bloco só; §264: a chuva e o rosto; a 4ª, §265: o rosto e a mão com volume), balões de
   glifos alinhados, o dado de perto, o golpe na Casa, a mão que para (o Juiz, sem nome), a música em oito atos. **Falta:** o Pedro ver e ouvir; medir
-  num celular de verdade (o pedido dele: isso depois). **Depois, a pedido dele:** as histórias do Contador nesse mesmo estilo (hoje a 1ª é o mural
-  parado, `historia1.ts`), com a cidade e as peças já prontas (`cidadeviva.ts`, `pecasvivas.ts`).
+  num celular de verdade (o pedido dele: isso depois). As histórias do Contador nesse mesmo estilo: feitas (23/12, acima).
 - **ANIMAÇÃO DE VERDADE (Pedro, 21/12; para depois):** o Pedro quer ver uma animação do jogo que não seja gravação de jogo. Dois caminhos
   conversados: (1) um curta em pixel art desenhado quadro a quadro por código, no estilo do jogo (paleta, glifos, Escrivão, dado, Casa), com a
   música e os sons; teste sugerido: 15 a 20 s da noite da estrela (HISTORIA B12); (2) geradores de vídeo com IA grátis (CapCut/Dreamina, Google
