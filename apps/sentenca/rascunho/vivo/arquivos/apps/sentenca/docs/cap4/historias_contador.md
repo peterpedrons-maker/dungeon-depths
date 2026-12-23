@@ -253,6 +253,11 @@ dele»; sentiu «melancolia e um frio na barriga». **Não passou, e mudou no de
 escorrendo); os braços que apontam pareciam tábuas; o menino sumia depois da corda (agora a faixa se vê nas três idades e ele está entre os que põem o gargalo ao pé da Casa).
 **Para a história 2:** testar com quadros de verdade ANTES de dar os planos por prontos.
 
+### O Pedro viu a história 1 (23/12)
+**Aprovada:** «a história ficou muito boa mesmo … toda a ideia e a história tá muito legal». Dois consertos: a mão com o dado (plano 9) grande demais; a música, no fim, «perde o volume de
+uma forma bem estranha». **Regra para todo filme a giz, daqui em diante:** a mão inteira mede no máximo 3/4 da altura da cabeça do dono, e o dono aparece no quadro; a música sempre
+acaba num fim musical que ressoa, nunca num corte.
+
 ## 7. Decisões e o que falta
 
 **Decidido aqui (detalhe):**
