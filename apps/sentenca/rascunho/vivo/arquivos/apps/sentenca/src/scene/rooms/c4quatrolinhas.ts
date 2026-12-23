@@ -301,7 +301,7 @@ export function buildC4QuatroLinhas(ctx: Ctx): Room {
     seed: 400,
   });
   altar.begin(false);
-  const sino = sinoChama(ctx, 2, V(X1 + 14, 1, SALA.mundo.saida.z)); // (a história 2 do Contador: o sino da praça, pela rua do canal)
+  const sino = sinoChama(ctx, 2, V(X1 + 14, 1, SALA.mundo.saida.z), 9, true); // (a história 2 do Contador: o sino da praça, pela rua do canal)
   boxes.push(...altar.boxes);
   rects.push(...altar.rects.map((r) => [r[0], r[1], r[2], r[3], undefined, -1] as Rect));
 
@@ -578,12 +578,13 @@ export function buildC4QuatroLinhas(ctx: Ctx): Room {
       }
       // o altar racha quando ele chega ao alto (de baixo não se veria)
       altar.update(dt, solved && ctx.here() && ctx.feetY() > -0.6);
-      if (altar.done() && altar.placa()) sino(dt);
       // (§271) O FECHO DO CAPÍTULO: saindo para a cidade com a face nova, o cartão «QUATRO · O Nome», uma vez, por cima do passo (não há passagem aqui)
       if (eK > 0.9 && ctx.here() && ctx.player.pos.x > X1 + 0.5 && ctx.feetY() > -0.6 && !ctx.paused() && !ctx.flag('cap4')) {
         ctx.milestone('cap4');
         ctx.cartao(4);
       }
+      // (o 2º sino da praça: só depois do cartão do capítulo, já no corredor do alto, com uns segundos de silêncio)
+      if (ctx.flag('cap4')) sino(dt);
       if (solved && altar.placa() && eK < 1) {
         if (eK === 0 && ctx.here()) ctx.sfx('door', 'rocha', V(X1, 1.2, SALA.mundo.saida.z));
         poeSaida(Math.min(1, eK + dt / 1.6));

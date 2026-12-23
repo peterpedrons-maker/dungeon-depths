@@ -15,13 +15,14 @@ import { makeEco, type Eco, type EcoPose } from '../ecos';
 
 // o sino, ouvido da sala onde ele chama. Uma vez por visita (e de novo num jogo recarregado antes da história: é o lembrete)
 let pensouSino = false;
-export function sinoChama(ctx: Ctx, n: ContoN, de: THREE.Vector3, espera = 4) {
+export function sinoChama(ctx: Ctx, n: ContoN, de: THREE.Vector3, espera = 4, fora = false) {
+  const perto = () => fora || ctx.here(); // (`fora`: o jogador já saiu da sala, pelo corredor)
   let t = 0;
   let tocou = false;
   let pensa = -1;
   return (dt: number) => {
-    if (pensa > 0 && ctx.here() && !ctx.paused() && (pensa -= dt) <= 0) ctx.say([{ who: 'thought', text: CONTADOR_PENSA.sino }], { block: false });
-    if (tocou || !ctx.here() || ctx.paused() || conto.pendente() !== n) return;
+    if (pensa > 0 && perto() && !ctx.paused() && (pensa -= dt) <= 0) ctx.say([{ who: 'thought', text: CONTADOR_PENSA.sino }], { block: false });
+    if (tocou || !perto() || ctx.paused() || conto.pendente() !== n) return;
     if ((t += dt) < espera) return;
     tocou = true;
     ctx.sfx('sino', `c${n}`, de, 0.55);

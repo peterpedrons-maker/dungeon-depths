@@ -221,7 +221,7 @@ export default function FilmeScreen() {
         const P = F.planos[pl];
         if (P.ato !== ato) som?.ev('quadro', (ato = P.ato));
         for (const [a, nome] of P.sons ?? []) if ((de < a && pt >= a) || (de === 0 && a === 0)) som?.fx(nome);
-        const l = P.leg ?? -1;
+        const l = P.leg && pt >= (P.leg[1] ?? 0) && pt < (P.leg[2] ?? 99) ? P.leg[0] : -1;
         if (l !== linha) {
           linha = l;
           linhaT = 0;

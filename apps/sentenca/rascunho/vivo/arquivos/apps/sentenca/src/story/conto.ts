@@ -17,7 +17,7 @@ export const contoStore = createStore<ContoPedido | null>(null);
 export const CONTO_FLAG: Record<ContoN, Flag> = { 1: 'conto1', 2: 'conto2' };
 // o que faz o sino chamar para cada uma: a porta do fim da rua (s11) e a face nova no altar (s17)
 const CHAMA: Record<ContoN, Flag> = { 1: 'portas', 2: 'deslizar' };
-export const CONTO_PARTS: Record<ContoN, string[]> = { 1: ['conto1-a', 'conto1-b'], 2: ['conto2-a', 'conto2-b'] };
+export const CONTO_PARTS: Record<ContoN, string[]> = { 1: ['a', 'b', 'c', 'd', 'e'].map((k) => `conto1-${k}`), 2: ['a', 'b', 'c', 'd', 'e'].map((k) => `conto2-${k}`) };
 
 let cobre = false; // o filme cobre a tela inteira: o mundo não precisa ser desenhado
 
