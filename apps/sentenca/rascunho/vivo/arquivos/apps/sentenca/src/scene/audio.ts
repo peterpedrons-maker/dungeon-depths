@@ -3145,6 +3145,10 @@ export class Sfx {
   // prólogo, a música entra na seção de agora (`proLate`).
   // (Pedro, 20/12: «a música ficou muito boa»; os efeitos mais baixos, sobretudo o giz, para não atrapalhar a música: o giz a ~38%, o fogo,
   // o isqueiro e o vento a ~70%)
+  // (AS HISTÓRIAS DO CONTADOR, story/conto.ts; por ora, as portas e a cama do prólogo; a música de cada uma é da sonoplastia)
+  conto(_n: 1 | 2, ev: ProEvento, k = 0) {
+    this.prologo(ev, k);
+  }
   prologo(ev: ProEvento, n = 0) {
     this.dbg(`pro:${ev}${ev === 'quadro' || ev === 'faisca' || ev === 'pega' || ev === 'apaga' ? n : ''}`);
     const ac = this.ac;
