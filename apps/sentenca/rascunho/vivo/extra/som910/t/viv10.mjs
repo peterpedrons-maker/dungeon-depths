@@ -1,0 +1,13 @@
+import {abre} from './viv.mjs';
+setTimeout(()=>{console.log('TEMPO');process.exit(1)},280000).unref();
+const o=await abre('encosta',['nota5','licenca5dado','licenca5']); const {p,vai,ate,espera,fase,escreve,risca}=o;
+const livre=()=>ate(()=>{const e=window.__c5sofa();return e.pronto&&!e.ocupado&&!e.pend},45000);
+fase('0 entrada, ele escreve'); await vai(3,-8.5,9,-9.2,-.08); await espera(6000);
+fase('1 chega perto: a manga e o pano'); await vai(6.6,-9.4,9,-9.4,-.05); console.log('pronto',await ate(()=>window.__c5sofa().pronto,40000)); await espera(1500);
+const pede=async(nome,frase)=>{fase(nome); await vai(6.6,-9.4,9,-9.4,-.05); await p.waitForTimeout(400); await escreve(frase); await p.waitForTimeout(300); await vai(6.0,-8,9,-6.2,-.05); const a=await ate(()=>window.__c5sofa().ocupado,15000); const b=await livre(); console.log(nome,a,b);};
+const limpa=()=>p.evaluate(()=>window.__mdd.clearChalk?.());
+await pede('2 voce lembrar perg','voce lembrar perg');
+await pede('3 voce condenado perg','voce condenado perg');
+await pede('4 eu ajudar voce','eu ajudar voce');
+fase('5 vai embora: a palavra'); await vai(2.5,-9,9,-7,-.03); console.log('palavra',await ate(()=>window.__c5sofa().escreveu&&!window.__c5sofa().ocupado,40000)); await espera(1500);
+o.diz(); console.log('amb',JSON.stringify((await p.evaluate(()=>window.__mdd.audio())).amb).slice(0,300)); console.log('ERROS',o.erros.length,o.erros.slice(0,3)); await o.b.close(); process.exit(0);

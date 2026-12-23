@@ -1,0 +1,30 @@
+p='src/scene/rooms/c5bemencerado.ts'
+s=open(p).read()
+def r(a,b,n=1):
+    global s
+    assert s.count(a)==n,(s.count(a),a[:70])
+    s=s.replace(a,b)
+r("import { andaLuz5, chao5, comeca5, curvas, luz5, pisoCom, rocha5, TEMA5 } from './c5arte';","import { andaLuz5, comeca5, curvas, luz5, pisoCom, rocha5, TEMA5 } from './c5arte';\nimport { arteBemEncerado, piso9, rocha9, segura, tambores9 } from './c5bemenceradoArte';")
+r("    g.lineWidth = 6;\n    g.beginPath();\n    g.arc(24, 24, 12, 0, 7);","    g.lineWidth = 6.5;\n    g.beginPath();\n    g.arc(24, 24, 15.5, 0, 7);")
+r("g.arc(9 + (k % 3) * 15, 9 + Math.floor(k / 3) * 15, 5.5, 0, 7);","g.arc(8 + (k % 3) * 16, 8 + Math.floor(k / 3) * 16, 5.5, 0, 7);")
+r("const ROCHA = rocha5(U, { brilho: 1.4 });","const ROCHA = rocha9(U);")
+r("const LISA = rocha5(U, { claro: 1.6, brilho: 1.8, sulcos: 0 });","const LISA = segura(rocha5(U, { claro: 1.6, brilho: 1.8, sulcos: 0 }), 0.42);")
+r("chao5(U, SALA.caixa, { paradas: PARADAS, faixas: SALA.faixas, larg: SALA.larg, seed: 5901 })","piso9(U, SALA.caixa, TAMBORES.map(({ corpo: [x, z, graus] }) => ({ x, z, graus })), SALA.estela, { paradas: PARADAS, faixas: SALA.faixas, larg: SALA.larg, seed: 5901 })")
+r("  const algarismo = (n: number, tam: number, cor: number) => new THREE.Mesh(new THREE.PlaneGeometry(tam, tam), new THREE.MeshBasicMaterial({ map: numero(n), color: cor, transparent: true, alphaTest: 0.4 }));\n","")
+r("    B.stone(x1 - x0, 0.6, z1 - z0, LISA, (x0 + x1) / 2, PAT.y + 0.3, (z0 + z1) / 2);\n","")
+a=s.index("    const roda = new THREE.Group();\n"); b=s.index("    const c = Math.abs(Math.cos(g.rotation.y))")
+s=s[:a]+"    const { roda, bate, anda } = faz(g); // (a carcaça só deixa ver a face da frente)\n"+s[b:]
+r("  const tambores = TAMBORES.map((p) => {","  const faz = tambores9({ ALT, AP, CY, dentes: DENTES, numero: (n) => numero(n).image as HTMLCanvasElement });\n  const tambores = TAMBORES.map((p) => {")
+r("roda, g, bateu: false, p: V(x, CY, z) };","roda, bate, anda, g, bateu: false, p: V(x, CY, z) };")
+r("          t.bateu = r.bate;\n","          t.bateu = r.bate;\n          if (r.bate) t.bate();\n")
+r("  solido(B, ESTELA, boxes, rects, ES.x0, 0, ES.z, ES.x1, ES.alto, ES.z + 0.4);\n","  boxes.push({ min: V(ES.x0, 0, ES.z), max: V(ES.x1, ES.alto, ES.z + 0.4) });\n  rects.push([ES.x0, ES.z, ES.x1, ES.z + 0.4, ES.alto]);\n")
+r("achadoRelief(kit, B, { dressed: M.dressed } as unknown as PesoMats,","achadoRelief(kit, B, { dressed: LISA } as unknown as PesoMats,")
+r("  const M = c4Mats();\n",""); r("import { c4Mats, solido } from './c4kit';","import { solido } from './c4kit';")
+a=s.index("    const x = -7.1;\n"); b=s.index("    kit.inscribe({ words: [c.palavra]")
+s=s[:a]+"    const [x, y0] = [-7.1, inteira ? 1.1 : 0];\n    correntes.push({ x, z: c.z, y0, presa: inteira });\n    boxes.push({ min: V(x - 0.42, y0, c.z - 0.42), max: V(x + 0.42, y0 + 0.8, c.z + 0.42) });\n    rects.push([x - 0.42, c.z - 0.42, x + 0.42, c.z + 0.42, y0 + 0.8]);\n"+s[b:]
+r("  for (const c of SALA.correntes) {\n","  const correntes: { x: number; z: number; y0: number; presa: boolean }[] = [];\n  for (const c of SALA.correntes) {\n")
+r("  kit.light(-0.5, 5.8, -9.6, 0xb8b4d8, 50);\n","")
+r("  B.flush(kit);\n","  const arte = arteBemEncerado(kit, U, B, { caixa: SALA.caixa, H, pat: PAT, escX0: ESC.x0, estela: ES, correntes }, { estela: ESTELA, ferro: FERRO });\n  B.flush(kit);\n")
+r("      alav.anda(puxada, dt);\n","      alav.anda(puxada, dt);\n      arte.anda(t);\n      for (const q of tambores) q.anda(dt);\n")
+r("// Em forma simples: só com ?cap5=1.","// Só com ?cap5=1. O que se vê: c5bemenceradoArte.ts.")
+open(p,'w').write(s)

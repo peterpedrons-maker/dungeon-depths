@@ -1,0 +1,10 @@
+import {abre} from './base.mjs';
+const o=await abre({w:1280,h:720}); const {p,est,vai,ate}=o;
+const custo=async n=>{const f=await p.evaluate(()=>window.__mdd.perf());console.log(n,f.calls,Math.round(f.tris/1000)+'k')};
+await vai(-7.6,-7,7.6,-9.2,.02); await p.evaluate(i=>window.__mdd.placeIn(i,-7.6,-7,Math.atan2(-(7.6+7.6),-(-9.2+7)),-.06,1),o.i); await p.waitForTimeout(1500); await p.screenshot({path:'s10_1_entrada.png'}); await custo('entrada');
+await vai(6.4,-8.6,9,-8.2,-.05); console.log('pronto',await ate(e=>e.pronto,40000));
+await vai(7.1,-9.6,9,-9.6,-.02); await p.evaluate(()=>window.__mdd.tool('chalk')); await p.waitForTimeout(400); await o.escreve('voce escrivao perg'); await vai(5.4,-8.4,9,-7.6,-.06);
+console.log('resp',await ate(e=>e.naParede&&!e.ocupado,60000), await est()); await p.waitForTimeout(1500); await vai(5.75,-7.4,9,-7.3,-.08); await p.waitForTimeout(800); await p.screenshot({path:'s10_2_resposta.png'}); await custo('resposta');
+await vai(5.6,-11.2,8.8,-9.6,-.3); await p.waitForTimeout(800); await p.screenshot({path:'s10_3_banco.png'}); await custo('banco');
+await vai(6.5,-14,-9,-5,0); await p.waitForTimeout(800); await p.screenshot({path:'t/x_volta.png'}); await custo('volta');
+await o.b.close();

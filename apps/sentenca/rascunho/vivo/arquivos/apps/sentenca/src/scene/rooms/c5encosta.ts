@@ -1,7 +1,7 @@
 // CAPÍTULO 5 · SALA 10 · ENCOSTA, na tela «Sofá» (docs/cap5/planta.md; docs/cap5/textos.md §13). RESPIRO 2, sem puzzle: a conversa a giz com o Escrivão.
 // O LUGAR: um banco de pedra comprido, encostado na parede do leste, de frente para quem entra, com o encosto gasto na forma de muita gente. Por cima do encosto,
 // seis casas de pontos numa fila; à direita delas, 1,5 m de pedra lisa em que só ele escreve. A saída fica à esquerda, aberta desde o começo.
-// Nada aponta a fila (nem luz própria, nem aro aceso com ela vazia), e nenhum outro lugar da sala se parece com um lugar de escrever.
+// O que se vê: c5encostaArte.ts. Nada aponta a fila (nem luz própria, nem aro aceso com ela vazia), e nenhum outro lugar da sala se parece com um lugar de escrever.
 import * as THREE from 'three';
 import { ST } from '../arch';
 import { Batch } from '../peso';
@@ -9,7 +9,8 @@ import { c4Mats } from './c4kit';
 import { CASA_F, casaPontos, type CasaPontos } from './c4casaPontos';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
 import { planPlace } from '../plan';
-import { andaLuz5, comeca5, curvas, luz5, rocha5, TEMA5 } from './c5arte';
+import { andaLuz5, comeca5, curvas, luz5, TEMA5 } from './c5arte';
+import { arteEncosta, rocha10 } from './c5encostaArte';
 import { cenaSofa, type CasaAro } from './sofaCena';
 import { C5_SOFA } from '../../story/c5textos';
 import type { Box, Ctx, Rect, Room } from '../types';
@@ -30,8 +31,8 @@ export function buildC5Encosta(ctx: Ctx): Room {
   const M = c4Mats();
   const B = new Batch();
   const U = luz5({ frio: 1.2 });
-  const ROCHA = rocha5(U, { claro: 0.95 });
-  const LISA = rocha5(U, { claro: 1.4, sulcos: 0 });
+  const ROCHA = rocha10(U);
+  const LISA = rocha10(U, { claro: 1.3, sulcos: 0 });
   const boxes: Box[] = [];
   const rects: Rect[] = [];
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -44,14 +45,14 @@ export function buildC5Encosta(ctx: Ctx): Room {
   };
 
   // ══ A CASCA ══
-  bloco(X0 - 0.6, -0.5, Z0 - 0.6, X1 + 0.6, 0, Z1 + 0.6, LISA); // o chão
+  boxes.push({ min: V(X0 - 0.6, -0.5, Z0 - 0.6), max: V(X1 + 0.6, 0, Z1 + 0.6) }); // o chão (o desenho: a arte)
   bloco(X0 - 0.6, H, Z0 - 0.6, X1 + 0.6, H + 0.4, Z1 + 0.6);
   bloco(X0 - 0.6, 0, Z1, X1 + 0.6, H, Z1 + 0.5);
   bloco(X0 - 0.6, 0, Z0 - 0.5, X1 + 0.6, H, Z0);
   rects.push([X0 - 0.6, Z1, X1 + 0.6, Z1 + 0.5], [X0 - 0.6, Z0 - 0.5, X1 + 0.6, Z0]);
   bloco(X0 - 0.45, 0, Z0, X0, PAT.y, Z1); // o pé da parede da entrada
   rects.push([X0 - 0.45, Z0, X0, ENT - 0.9, 1], [X0 - 0.45, ENT + 0.9, X0, Z1, 1]);
-  curvas(X0, X1, Z0, Z1, H, boxes, rects, { r: 1 }).dispose();
+  kit.add(new THREE.Mesh(curvas(X0, X1, Z0, Z1, H, boxes, rects, { r: 1, alto: 3.3 }), ROCHA));
   const entrance = buildEntrance(kit, { x0: X0, x1: X1, z: Z1, y0: PAT.y, h: H - PAT.y, wallMat: ROCHA, uvScale: ST, thick: 0.45, frame: entryFrame('L', ENT, X0, X1, Z0, Z1) });
   const comS11 = !!planPlace('Quem Vem Lá'); // i18n-ok (chave da planta: sem a s11, o corredor da saída acaba numa luz)
   const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, y0: 0, h: H, lamps: 0, connected: comS11, wallMat: ROCHA, uvScale: ST, thick: 0.45, frame: doorFrame('R', SAI, X0, X1, Z0, Z1) });
@@ -68,9 +69,10 @@ export function buildC5Encosta(ctx: Ctx): Room {
   };
 
   // ══ O SOFÁ ══ o assento, o encosto (só um palmo para fora da parede) e os dois braços
-  bloco(SOFA.x0, 0, SOFA.z0, X1, SOFA.y, SOFA.z1, LISA);
-  bloco(X1 - 0.12, SOFA.y, SOFA.z0, X1, SOFA.encosto, SOFA.z1, LISA);
-  for (const z of [SOFA.z0 - 0.28, SOFA.z1]) bloco(SOFA.x0 - 0.04, 0, z, X1, SOFA.y + 0.24, z + 0.28, LISA);
+  const caixa = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) => boxes.push({ min: V(x0, y0, z0), max: V(x1, y1, z1) });
+  caixa(SOFA.x0, 0, SOFA.z0, X1, SOFA.y, SOFA.z1);
+  caixa(X1 - 0.12, SOFA.y, SOFA.z0, X1, SOFA.encosto, SOFA.z1);
+  for (const z of [SOFA.z0 - 0.28, SOFA.z1]) caixa(SOFA.x0 - 0.04, 0, z, X1, SOFA.y + 0.24, z + 0.28);
   rects.push([SOFA.x0 - 0.04, SOFA.z0 - 0.28, X1, SOFA.z1 + 0.28]);
 
   // ══ A FILA ══ seis casas de pontos, e o aro que acende fraco onde se lê um símbolo
@@ -89,17 +91,11 @@ export function buildC5Encosta(ctx: Ctx): Room {
   };
   const casas = Array.from({ length: 6 }, (_, i) => comAro(casaPontos(kit, B, M, boxes, X1, FILA.y, FILA.z + (i - 2.5) * FILA.passo, -1, 0)));
 
-  // ══ A PAREDE DELE ══ uma laje lisa, embutida. Não é superfície: o giz do jogador não pega nela
-  {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(0.06, DELE.y1 - DELE.y0, DELE.z1 - DELE.z0), LISA);
-    m.position.set(X1 - 0.01, (DELE.y0 + DELE.y1) / 2, (DELE.z0 + DELE.z1) / 2);
-    m.userData.noCollide = m.userData.noPlan = true;
-    kit.group.add(m);
-  }
+  // ══ A PAREDE DELE ══ uma laje lisa e escura. Não é superfície: o giz do jogador não pega nela. E o resto do que se vê
+  const arte = arteEncosta(kit, U, { caixa: { X0, X1, Z0, Z1 }, sofa: SOFA, dele: DELE }, boxes, rects);
 
   kit.torch(X0 + 0.06, PAT.y + 2.2, -3.6, 1, 0, 0.8, 0xff9a3c, 20);
   kit.torch(X1 - 0.06, 2.7, -13.6, -1, 0, 0.8, 0xff9a3c, 20);
-  kit.torch(X1 - 0.06, 2.7, -3.9, -1, 0, 0.8, 0xff9a3c, 20);
   B.flush(kit);
   kit.bake();
 
@@ -135,7 +131,8 @@ export function buildC5Encosta(ctx: Ctx): Room {
     ambient: { color: 0x7c7496, intensity: 1.7 },
     boxes: [...boxes, ...kit.boxes],
     // o mais quieto e mais seco do capítulo até aqui; dali para a frente o abismo volta (docs/cap5/textos.md §13.10)
-    ambience: { size: 0.5, quiet: true, quarto: { air: 0.006, trickle: 0, trickleNear: 0, dripBase: 0, windTone: 0.4, verbLP: 3200, caverna: 0.02 } },
+    // (enquanto ele está ali, nada solto soa: nem a Casa respira)
+    ambience: { size: 0.34, quiet: true, quarto: { air: 0, trickle: 0, trickleNear: 0, dripBase: 0, windTone: 0.35, verbLP: 2400, sizeK: 0.5, nearK: 0.85, caverna: 0.01 }, silencio: () => cena.presente() },
     surfaceAt: () => 'stone',
     interactables: [],
     rects: () => [...rects, ...kit.rects, ...door.rects(true), ...entrance.rects()],
@@ -157,6 +154,7 @@ export function buildC5Encosta(ctx: Ctx): Room {
     update(dt, t) {
       kit.tick(dt, t);
       andaLuz5(U, kit, t);
+      arte.anda(t);
       cena.update(dt, t);
     },
     reset() {},

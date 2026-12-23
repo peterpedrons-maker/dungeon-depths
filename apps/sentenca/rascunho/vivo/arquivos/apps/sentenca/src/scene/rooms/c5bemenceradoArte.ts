@@ -16,6 +16,7 @@ import { FLAME_H, FLAME_W } from '../textures';
 import { chao5, pedraPendurada, rocha5, type Luz5, type Telas5 } from './c5arte';
 import type { ParadaSala } from './c5kit';
 
+const FORCA = 125; // (a luz da coroa)
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const f1 = (v: number) => v.toFixed(3);
 type Sh = Parameters<THREE.Material['onBeforeCompile']>[0];
@@ -35,7 +36,7 @@ export function segura<M extends THREE.Material>(m: M, max: number): M {
 
 // ══ A PEDRA ══ a «rocha5», polida embaixo
 export function rocha9(U: Luz5) {
-  const m = rocha5(U, { brilho: 1.6 });
+  const m = rocha5(U, { brilho: 1.6, sulcos: 0.6, claro: 1.12 });
   const antes = m.onBeforeCompile;
   m.onBeforeCompile = (sh: Sh, r) => {
     antes.call(m, sh, r);
@@ -45,7 +46,7 @@ export function rocha9(U: Luz5) {
         `diffuseColor.rgb *= mix(liso, lav, l5);
         float w9 = 0.012 + 0.6 * fwidth(vP5.y);
         float en9 = (1.0 - smoothstep(-w9, w9, vP5.y - ${f1(POLIDA)})) * step(g5.y, 0.7);
-        diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * vec3(0.13, 0.12, 0.178) * (0.9 + 0.16 * smoothstep(0.0, ${f1(POLIDA)}, vP5.y)), 0.8 * en9);
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * vec3(0.148, 0.137, 0.2) * (0.9 + 0.16 * smoothstep(0.0, ${f1(POLIDA)}, vP5.y)), 0.8 * en9);
         // (o beiço da linha: um fio claro embaixo, a sombra da rocha em cima)
         diffuseColor.rgb *= 1.0 + 0.75 * (1.0 - smoothstep(w9, 2.2 * w9 + 0.02, abs(vP5.y - ${f1(POLIDA - 0.03)}))) * en9;
         diffuseColor.rgb *= 1.0 - 0.3 * smoothstep(0.5, 0.0, vP5.y - ${f1(POLIDA)}) * (1.0 - en9) * step(g5.y, 0.7);`,
@@ -55,7 +56,7 @@ export function rocha9(U: Luz5) {
   };
   const chave = `rocha9|${m.customProgramCacheKey()}`;
   m.customProgramCacheKey = () => chave;
-  return m;
+  return segura(m, 0.3); // (o teto, em cima da coroa, não vira um clarão)
 }
 
 // ══ O CHÃO ══
@@ -102,7 +103,8 @@ export function piso9(U: Luz5, C: Caixa, corpos: Corpo9[], es: Estela9, o: { par
     Object.assign(sh.uniforms, { uOnde: { value: onde }, uTam: { value: tam } });
     sh.fragmentShader = sh.fragmentShader.replace('void main() {', `uniform vec4 uOnde[${N}]; uniform vec3 uTam[${N}];\nvoid main() {`).replace(
       'outgoingLight = frio5(outgoingLight, 0.9);',
-      `outgoingLight = frio5(outgoingLight, 0.9);
+      `outgoingLight = frio5(outgoingLight, 1.0);
+      { float l9 = dot(outgoingLight, vec3(0.3, 0.55, 0.15)); outgoingLight = mix(outgoingLight, l9 * vec3(0.86, 0.86, 1.8), 1.0 - smoothstep(0.14, 0.34, l9)); }
       {
         // O ESPELHO: o raio devolvido até a parede (a linha do polido se vê nela) ou até a primeira peça da máquina
         vec3 R9 = normalize(vP5 - vE5); R9.y = -R9.y;
@@ -126,7 +128,7 @@ export function piso9(U: Luz5, C: Caixa, corpos: Corpo9[], es: Estela9, o: { par
           vec2 q9 = vec2(p9.x + v9.x * ta, R9.y * ta);
           bool frente = lo.y > lo.x && v9.y < 0.0;
           e9 = i == ${N - 1} ? vec3(0.09, 0.083, 0.135) : vec3(0.035, 0.032, 0.05);
-          if (i < ${N - 1} && frente && abs(q9.x) < 0.39 && q9.y > 0.67 && q9.y < 1.29) e9 = vec3(0.42, 0.4, 0.56);
+          if (i < ${N - 1} && frente && abs(q9.x) < 0.39 && q9.y > 0.67 && q9.y < 1.29) e9 = vec3(0.2, 0.19, 0.28);
         }
         outgoingLight += e9 * liso5 * (0.22 + 0.95 * pow(1.0 - max(normalize(R9).y, 0.0), 2.2)) * uDimA;
       }`,
@@ -236,7 +238,7 @@ export function tambores9(o: { ALT: number; AP: number; CY: number; dentes: numb
   // (o apoio do martelo, no alto)
   cg.push(cor(cx(0.1, 0.09, 0.1, -0.2, CY + RC + 0.02, 0.02), FE), cor(new THREE.CylinderGeometry(0.075, 0.09, 0.07, 8).translate(0.17, CY + RC + 0.01, 0.02), LATAO));
   const casca = mergeGeometries(cg)!;
-  const mCasca = segura(new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 40, specular: 0x34304a, emissive: 0x07060a }), 0.42);
+  const mCasca = segura(new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 40, specular: 0x2a263c, emissive: 0x07060a }), 0.24);
   const martelo = mergeGeometries([cx(0.37, 0.035, 0.035, 0.185, 0, 0), new THREE.CylinderGeometry(0.055, 0.055, 0.12, 8).translate(0.37, 0, 0)].map((q) => cor(q, LATAO)))!;
   const peca = (geo: THREE.BufferGeometry, m: THREE.Material, pai: THREE.Object3D) => {
     const q = new THREE.Mesh(geo, m);
@@ -326,18 +328,30 @@ export function arteBemEncerado(kit: Kit, U: Luz5, B: Batch, M: Medidas9, R: { e
     B.add(new THREE.Mesh(mergeGeometries(lt)!, latao));
   }
   // ── AS DUAS CORRENTES ── a mesma pedra bruta, duas vezes: uma no ar; a outra no chão, com o que lhe sobrou da corrente
+  // (o ferro delas não segura o dado, como as correntes das outras salas: quem segura são as caixas das pedras)
+  const elos: THREE.BufferGeometry[] = [];
+  const elo = (g: THREE.BufferGeometry) => {
+    const q = g.index ? g.toNonIndexed() : g;
+    for (const k of Object.keys(q.attributes)) if (!['position', 'normal'].includes(k)) q.deleteAttribute(k);
+    elos.push(q);
+  };
   for (const c of M.correntes) {
-    const teto = c.presa ? M.H - c.y0 : 1.25;
+    const teto = c.presa ? M.H - c.y0 : 0.9;
     const p = pedraPendurada(U, R.ferro, 0.8, 0.8, 0.8, teto);
     p.grupo.position.set(c.x, c.y0, c.z);
     if (!c.presa) p.grupo.rotation.set(0, 0.5, 0);
-    p.grupo.traverse((q) => void (q.userData.noCollide = q.userData.noPlan = true));
+    p.grupo.updateMatrixWorld(true);
+    for (const q of [...p.grupo.children] as THREE.Mesh[]) {
+      if (q !== p.corpo) elo(q.geometry.clone().applyMatrix4(q.matrixWorld));
+    }
+    p.grupo.remove(...p.grupo.children.filter((q) => q !== p.corpo));
     B.addGroup(p.grupo);
     if (c.presa) continue;
     // (a que partiu: um resto no teto, com o último elo torto; e o resto dela caído por cima da pedra e pelo chão)
-    B.add(new THREE.Mesh(chainGeometry([V(c.x, M.H - 0.02, c.z), V(c.x, 5.05, c.z)], 0.17, 0.032), R.ferro));
-    B.add(new THREE.Mesh(chainGeometry([V(c.x + 0.42, 0.5, c.z + 0.25), V(c.x + 0.52, 0.05, c.z + 0.36), V(c.x + 0.95, 0.04, c.z + 0.5), V(c.x + 1.2, 0.04, c.z + 0.2), V(c.x + 1.05, 0.04, c.z - 0.15)], 0.17, 0.032), R.ferro));
+    elo(chainGeometry([V(c.x, M.H - 0.02, c.z), V(c.x, 5.05, c.z)], 0.17, 0.032));
+    elo(chainGeometry([V(c.x + 0.42, 0.5, c.z + 0.25), V(c.x + 0.52, 0.05, c.z + 0.36), V(c.x + 0.95, 0.04, c.z + 0.5), V(c.x + 1.2, 0.04, c.z + 0.2), V(c.x + 1.05, 0.04, c.z - 0.15)], 0.17, 0.032));
   }
+  solta(mergeGeometries(elos)!, R.ferro).castShadow = true;
   // ── A COROA ── em cima da máquina, acima da linha que vai do patamar ao alto da estela
   const [lx, ly, lz] = [0.9, 6.05, -9.5];
   const fogo = new THREE.SpriteMaterial({ map: kit.tallFrames[0], fog: false, alphaTest: 0.5, depthWrite: false });
@@ -351,7 +365,7 @@ export function arteBemEncerado(kit: Kit, U: Luz5, B: Batch, M: Medidas9, R: { e
       lt.push(new THREE.CylinderGeometry(0.13, 0.05, 0.12, 8).translate(x, ly + 0.05, z).toNonIndexed());
       fe.push(chainGeometry([V(x, ly + 0.02, z), V(lx, M.H - 0.45, lz)], 0.2, 0.024));
       const s = new THREE.Sprite(fogo);
-      s.scale.set(0.24, (0.24 * FLAME_H) / FLAME_W, 1);
+      s.scale.set(0.34, (0.34 * FLAME_H) / FLAME_W, 1);
       s.center.set(0.5, 0);
       s.position.set(x, ly + 0.09, z);
       kit.group.add(s);
@@ -363,14 +377,14 @@ export function arteBemEncerado(kit: Kit, U: Luz5, B: Batch, M: Medidas9, R: { e
     solta(mergeGeometries(fe)!, R.ferro).userData.noShadow = true;
   }
   const brilho = kit.flameGlow(lx, ly + 0.25, lz, 2.6);
-  const luz = kit.light(lx, ly - 0.35, lz, 0xffb468, 62);
+  const luz = kit.light(lx, ly - 0.35, lz, 0xffbe7c, FORCA);
   luz.shadow = true;
   return {
     anda(t: number) {
       const k = 1 + 0.05 * Math.sin(t * 4.3) + 0.03 * Math.sin(t * 10.7 + 1);
-      luz.intensity = 62 * k;
+      luz.intensity = FORCA * k;
       fogo.map = kit.frame(t * 9, true);
-      chamas.forEach((s, i) => (s.scale.y = ((0.24 * FLAME_H) / FLAME_W) * (0.95 + 0.07 * Math.sin(t * (8 + i) + i * 2))));
+      chamas.forEach((s, i) => (s.scale.y = ((0.34 * FLAME_H) / FLAME_W) * (0.95 + 0.07 * Math.sin(t * (8 + i) + i * 2))));
       brilho.material.opacity = 0.2 * k * fxDim.value + 0.02 * noise3(t, 0, 0, 1);
     },
   };

@@ -57,9 +57,12 @@ export function cenaSofa(kit: Kit, ctx: Ctx, C: SofaLugar) {
 
   // ══ O QUE ELE ESCREVE ══ a giz, símbolo a símbolo (nada aqui acende, e o giz do jogador não os apaga)
   const poe = (words: string[], z: number, y: number, size: number, seed: number) =>
-    kit.inscribe({ words, x: FACE - 0.045, y, z, nx: -1, nz: 0, size, age: 0.1, seed, hidden: true, chalk: true });
+    kit.inscribe({ words, x: FACE - 0.045, y, z, nx: -1, nz: 0, size, age: 0.1, seed, hidden: true, chalk: true, longe: 3.4 });
   const escrevia = C5_SOFA.escrevia.map((w, i) => kit.inscribe({ words: [w], x: C.casas[i + 1].c.x - 0.012, y: C.casas[i + 1].c.y, z: C.casas[i + 1].c.z, nx: -1, nz: 0, size: PALAVRA_SIZE, age: 0.1, seed: 5601 + i, hidden: true, chalk: true }));
   const resp = { desvia: poe(C5_SOFA.desvia, C.parede.z, C.parede.y, 0.27, 5611), esquece: poe(C5_SOFA.esquece, C.parede.z, C.parede.y, 0.27, 5617) };
+  // (o giz dele, ao lado do fogo: mais branco e menos laranja que o comum, para se ler a 3 m; não brilha: some com a luz da sala como o resto)
+  const branco = (m: THREE.MeshLambertMaterial) => (m.color.setRGB(0.62, 0.66, 0.74), m.emissive.set(0x7c8694));
+  for (const ins of Object.values(resp)) ins.panels.forEach((p) => branco(p.mat));
   type Resp = keyof typeof resp;
   const some = (ins: Inscription) => {
     ins.panels.forEach((_, i) => ins.setReveal(i, 0));
@@ -83,6 +86,7 @@ export function cenaSofa(kit: Kit, ctx: Ctx, C: SofaLugar) {
     new THREE.PlaneGeometry(GL, GA).rotateY(-Math.PI / 2),
     new THREE.MeshLambertMaterial({ map: tex, transparent: true, alphaTest: 0.35, emissive: 0x48505a, emissiveMap: tex, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }),
   );
+  branco(gasta.material);
   gasta.position.set(FACE - 0.046, C.parede.gasta, C.parede.z);
   gasta.userData.noCollide = gasta.userData.noPlan = true;
   gasta.visible = false;
@@ -90,7 +94,7 @@ export function cenaSofa(kit: Kit, ctx: Ctx, C: SofaLugar) {
   let gastaEm = '';
   const letras = (ate: number) => {
     g2.clearRect(0, 0, cv.width, cv.height);
-    const p = tracaPalavra(g2, PALAVRA(), ate, { Z, topo: 2, tinta: '#dfe2ea', grosso: 5 });
+    const p = tracaPalavra(g2, PALAVRA(), ate, { Z, topo: 2, tinta: '#eceef4', grosso: 7 });
     // (o giz falha na pedra: buracos no traço, sempre os mesmos)
     let s = 4421;
     g2.globalCompositeOperation = 'destination-out';
@@ -255,6 +259,7 @@ export function cenaSofa(kit: Kit, ctx: Ctx, C: SofaLugar) {
       if (q !== k) {
         k = q;
         som('c5gizPonto', mao, 0.8);
+        if (q % 3 === 0 && (ate - v) * n > 0.4) som('c5murmuraEscreve', cabeca(), 1); // (escrevendo, murmura junto do giz)
       }
     });
     risca = 0;
@@ -300,6 +305,7 @@ export function cenaSofa(kit: Kit, ctx: Ctx, C: SofaLugar) {
     const { faz, ate } = entende(lidas, LEX);
     const minha = chave;
     const cheias = lidas.map((id, i) => (id === null ? -1 : i)).filter((i) => i >= 0);
+    if (toco.visible) som('c5gizPousa', toco.position, 0.5); // (pega o giz outra vez)
     toco.visible = false;
     ajuda = faz === 'fica';
     if (faz === 'letras') {
@@ -455,7 +461,7 @@ export function cenaSofa(kit: Kit, ctx: Ctx, C: SofaLugar) {
     olho = naCasa(2);
     zAlvo = limZ(casa(0) + 0.45);
     yield* dura(0.35);
-    som('c5manga', naCasa(2), 1);
+    som('c5mangaLonga', naCasa(2), 1);
     yield* dura(1.45, (u) => {
       const zq = casa(0) - 0.25 + (casa(2) - casa(0) + 0.5) * u;
       mao = V(FACE - 0.05, C.casas[0].c.y + 0.1 * Math.sin(u * 16), zq);
@@ -622,13 +628,14 @@ export function cenaSofa(kit: Kit, ctx: Ctx, C: SofaLugar) {
         olhaD = 2;
         ctx.dieLook(cabeca(), 2.6);
       }
-      ctx.temaEscrivao?.(ocupado ? 'calado' : pronto || perto() < 4 ? 'perto' : 'sala'); // (cala quando ele lê; volta depois da resposta)
+      ctx.temaEscrivao?.(ocupado ? 'calado' : 'mudo'); // (baixo, como na s6; cala quando ele lê; volta depois da resposta)
     }
 
     // ══ O CORPO ══ sentado de três quartos; desliza com peso; a mão vai aonde o roteiro diz
     const quer = Math.max(-VEL, Math.min(VEL, (zAlvo - z) * 2.6));
     vz += (quer - vz) * (1 - Math.exp(-passa * 5));
     z += vz * passa;
+    if (passa > 0 && Math.abs(vz) > 0.1) som('c5assento', V(HX, C.assento.y, z), Math.abs(vz) / VEL); // (a túnica no banco, enquanto ele desliza)
     if (Math.abs(zAlvo - z) < 0.02 && Math.abs(vz) < 0.05) z = zAlvo;
     yaw += (yawQ - yaw) * (1 - Math.exp(-passa * 2.6));
     scribe.group.position.set(HX, C.assento.y - SENTA_Y * ESC, z);

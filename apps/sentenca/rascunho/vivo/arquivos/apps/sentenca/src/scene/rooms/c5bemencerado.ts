@@ -1,5 +1,5 @@
 // CAPÍTULO 5 · SALA 9 · BEM ENCERADO (docs/cap5/puzzles.md §9; docs/cap5/textos.md §12; docs/cap5/planta.md; PUZZLES.md; `tools/verify_c5_bemencerado.mjs`).
-// Em forma simples: só com ?cap5=1. O RELÓGIO. Cai «cada coisa acontece uma vez»: a luz que volta a um anel sai dele outra vez, e nunca mais para.
+// Só com ?cap5=1. O que se vê: c5bemenceradoArte.ts. O RELÓGIO. Cai «cada coisa acontece uma vez»: a luz que volta a um anel sai dele outra vez, e nunca mais para.
 // AS PEÇAS (a regra dos tambores: src/scene/relogioRegra.js, a MESMA do verificador; quem leva a luz é a do Deslizar): a alavanca (L), três anéis, quatro
 // TAMBORES de seis dentes e o fecho (S). A luz que chega a um tambor o vira um dente; só quando ele cai de CINCO em ZERO ela segue adiante.
 // O QUE SE PEDE: «TODOS IGUAL MEMÓRIA ENTÃO ABRIR CONFIRMADO». A estela MEMÓRIA guarda o que os tambores mostravam quando o jogador chegou; eles rodam e perdem.
@@ -14,9 +14,10 @@ import { planPlace } from '../plan';
 import { argolaNaPorta } from '../argola';
 import { achadoRelief } from '../achados';
 import { makeEco } from '../ecos';
-import { c4Mats, solido } from './c4kit';
+import { solido } from './c4kit';
 import { stairs } from './shell';
-import { andaLuz5, chao5, comeca5, curvas, luz5, pisoCom, rocha5, TEMA5 } from './c5arte';
+import { andaLuz5, comeca5, curvas, luz5, pisoCom, rocha5, TEMA5 } from './c5arte';
+import { arteBemEncerado, piso9, rocha9, segura, tambores9 } from './c5bemenceradoArte';
 import { alavanca, olhaPara, polidoDe } from './c5kit';
 import { confere, DENTES, pressa, vira } from '../relogioRegra';
 import { diary, diaryStore } from '../../story/diary';
@@ -82,14 +83,14 @@ function numero(n: number) {
   const g = c.getContext('2d')!;
   g.strokeStyle = g.fillStyle = '#fff';
   if (n === 0) {
-    g.lineWidth = 6;
+    g.lineWidth = 6.5;
     g.beginPath();
-    g.arc(24, 24, 12, 0, 7);
+    g.arc(24, 24, 15.5, 0, 7);
     g.stroke();
   }
   for (const k of PONTOS[n]) {
     g.beginPath();
-    g.arc(9 + (k % 3) * 15, 9 + Math.floor(k / 3) * 15, 5.5, 0, 7);
+    g.arc(8 + (k % 3) * 16, 8 + Math.floor(k / 3) * 16, 5.5, 0, 7);
     g.fill();
   }
   const t = new THREE.CanvasTexture(c);
@@ -103,11 +104,10 @@ export function buildC5BemEncerado(ctx: Ctx): Room {
   comeca5();
   const kit = new Kit(TEMA5);
   const U = luz5({ frio: 1.2 });
-  const ROCHA = rocha5(U, { brilho: 1.4 });
-  const LISA = rocha5(U, { claro: 1.6, brilho: 1.8, sulcos: 0 });
-  const ESTELA = rocha5(U, { claro: 0.7, brilho: 1.2, sulcos: 0 });
-  const FERRO = new THREE.MeshLambertMaterial({ color: 0x5a5666, emissive: 0x0b0a10 });
-  const M = c4Mats();
+  const ROCHA = rocha9(U);
+  const LISA = segura(rocha5(U, { claro: 1.6, brilho: 1.8, sulcos: 0 }), 0.42);
+  const ESTELA = segura(rocha5(U, { claro: 0.55, brilho: 1.2, sulcos: 0 }), 0.3);
+  const FERRO = new THREE.MeshLambertMaterial({ color: 0x4e4e7c, emissive: 0x0a0a12 });
   const B = new Batch();
   const boxes: Box[] = [];
   const rects: Rect[] = [];
@@ -119,10 +119,9 @@ export function buildC5BemEncerado(ctx: Ctx): Room {
     g.add(q);
     return q;
   };
-  const algarismo = (n: number, tam: number, cor: number) => new THREE.Mesh(new THREE.PlaneGeometry(tam, tam), new THREE.MeshBasicMaterial({ map: numero(n), color: cor, transparent: true, alphaTest: 0.4 }));
 
   // ══ O CHÃO, O TETO E AS PAREDES ══
-  kit.add(pisoCom(SALA.caixa, [], chao5(U, SALA.caixa, { paradas: PARADAS, faixas: SALA.faixas, larg: SALA.larg, seed: 5901 })));
+  kit.add(pisoCom(SALA.caixa, [], piso9(U, SALA.caixa, TAMBORES.map(({ corpo: [x, z, graus] }) => ({ x, z, graus })), SALA.estela, { paradas: PARADAS, faixas: SALA.faixas, larg: SALA.larg, seed: 5901 })));
   const ceu = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0 + 1.2, Z1 - Z0 + 1.2).rotateX(Math.PI / 2), ROCHA);
   ceu.position.set(0, H, (Z0 + Z1) / 2);
   kit.add(ceu);
@@ -154,18 +153,18 @@ export function buildC5BemEncerado(ctx: Ctx): Room {
   }
   solido(B, kit.slab, boxes, rects, ESC.x1, 0, PAT.z1, X1, PAT.y, ESC.zLow); // (entre a escada e a parede)
   for (const [x0, z0, x1, z1] of [[PAT.x0, Z0, PAT.x0 + 0.14, PAT.z1], [PAT.x0, PAT.z1 - 0.14, ESC.x0, PAT.z1]]) {
-    B.stone(x1 - x0, 0.6, z1 - z0, LISA, (x0 + x1) / 2, PAT.y + 0.3, (z0 + z1) / 2);
     boxes.push({ min: V(x0, PAT.y, z0), max: V(x1, PAT.y + 0.6, z1) });
     rects.push([x0, z0, x1, z1]);
   }
   // o nicho: a laje polida que o fecha, a frase em cima e, dentro, a folha
-  const laje = new THREE.Mesh(new THREE.BoxGeometry(2 * NI.meia, NI.alto, 0.1), LISA);
+  const laje = new THREE.Mesh(new THREE.BoxGeometry(2 * NI.meia - 0.04, NI.alto - 0.02, 0.1), LISA);
   kit.group.add(laje);
   kit.surfaces.push(laje);
   const lajeBox: Box = { min: V(n0, 0, PAT.z1 - 0.12), max: V(n1, NI.alto, PAT.z1 - 0.02) };
   boxes.push(lajeBox);
   solido(B, LISA, boxes, [], n0, 0, nf, n1, 0.4, PAT.z1 - 0.13);
-  kit.inscribe({ words: NI.verga, x: NI.x, y: 1.68, z: PAT.z1 + 0.012, nx: 0, nz: 1, size: 0.27, age: 0.3, seed: 5903 });
+  // (seis símbolos: um pouco para o leste, para o primeiro não encostar na quina do patamar)
+  kit.inscribe({ words: NI.verga, x: NI.x + 0.2, y: 1.68, z: PAT.z1 + 0.012, nx: 0, nz: 1, size: 0.24, age: 0.3, seed: 5903 });
   const temNota = () => ctx.flag('nota5');
   const pg = HER_PAGES.find((p) => p.id === NI.folha);
   let tomada = (diaryStore.get().pages ?? []).includes(NI.folha);
@@ -177,42 +176,26 @@ export function buildC5BemEncerado(ctx: Ctx): Room {
   const ALT = 0.62; // a altura de cada face
   const AP = ALT / 2 / Math.tan(Math.PI / DENTES); // (o tambor é um prisma de seis faces)
   const CY = 0.98;
+  const faz = tambores9({ ALT, AP, CY, dentes: DENTES, numero: (n) => numero(n).image as HTMLCanvasElement });
   const tambores = TAMBORES.map((p) => {
     const [x, z, graus] = p.corpo;
     const g = new THREE.Group();
     g.position.set(x, 0, z);
     g.rotation.y = (graus * Math.PI) / 180;
     kit.group.add(g);
-    const roda = new THREE.Group();
-    roda.position.y = CY;
-    g.add(roda);
-    solto(roda, new THREE.CylinderGeometry(ALT / Math.sqrt(3) / Math.sin(Math.PI / 3) , ALT / Math.sqrt(3) / Math.sin(Math.PI / 3), 0.78, DENTES).rotateZ(Math.PI / 2), LISA).visible = false;
-    for (let n = 0; n < DENTES; n++) {
-      const face = new THREE.Group();
-      face.rotation.x = (n * 2 * Math.PI) / DENTES;
-      const f = solto(face, new THREE.BoxGeometry(0.78, ALT, 0.06), LISA, 0, 0, AP - 0.03);
-      f.castShadow = true;
-      const a = algarismo(n, 0.52, 0x15101c);
-      a.position.z = AP + 0.006;
-      a.userData.noCollide = a.userData.noPlan = true;
-      face.add(a);
-      roda.add(face);
-    }
-    // os dois montantes de ferro e as duas tampas: só a face da frente se vê
-    for (const s of [-1, 1]) solto(g, new THREE.BoxGeometry(0.1, 1.5, 0.7), FERRO, s * 0.47, 0.75, 0);
-    solto(g, new THREE.BoxGeometry(1.04, 0.3, 0.34), FERRO, 0, CY + 0.47, AP - 0.12);
-    solto(g, new THREE.BoxGeometry(1.04, 0.62, 0.34), FERRO, 0, CY - 0.63, AP - 0.12);
+    const { roda, bate, anda } = faz(g); // (a carcaça só deixa ver a face da frente)
     const c = Math.abs(Math.cos(g.rotation.y)) > 0.9 ? [0.52, 0.55] : [0.62, 0.62];
     boxes.push({ min: V(x - c[0], 0, z - c[1]), max: V(x + c[0], 1.6, z + c[1]) });
     rects.push([x - c[0], z - c[1], x + c[0], z + c[1]]);
-    return { id: p.id, comeco: p.mostra, memoria: p.memoria, n: p.memoria, giro: p.memoria, ang: p.memoria, roda, g, bateu: false, p: V(x, CY, z) };
+    return { id: p.id, comeco: p.mostra, memoria: p.memoria, n: p.memoria, giro: p.memoria, ang: p.memoria, roda, bate, anda, g, bateu: false, p: V(x, CY, z) };
   });
   // (`giro` = quantos dentes já virou, sem voltar atrás; `ang` = onde a roda está, correndo atrás dele)
   const poeRoda = (t: (typeof tambores)[number]) => (t.roda.rotation.x = -(t.ang * 2 * Math.PI) / DENTES);
 
   // ══ A ESTELA «MEMÓRIA»: a máquina vista de cima, com o que cada tambor dizia ══
   const ES = SALA.estela;
-  solido(B, ESTELA, boxes, rects, ES.x0, 0, ES.z, ES.x1, ES.alto, ES.z + 0.4);
+  boxes.push({ min: V(ES.x0, 0, ES.z), max: V(ES.x1, ES.alto, ES.z + 0.4) });
+  rects.push([ES.x0, ES.z, ES.x1, ES.z + 0.4, ES.alto]);
   const ex = (x: number) => (ES.x0 + ES.x1) / 2 + x * 0.55;
   const ey = (z: number) => 1.55 + (z + 10) * 0.41;
   const face = ES.z - 0.012;
@@ -228,7 +211,7 @@ export function buildC5BemEncerado(ctx: Ctx): Room {
     const u = (x: number) => Math.round((ES.x1 - ex(x)) * PX);
     const w = (z: number) => Math.round((ES.alto - ey(z)) * PX);
     g.imageSmoothingEnabled = false;
-    g.strokeStyle = g.fillStyle = '#8d86bb';
+    g.strokeStyle = g.fillStyle = '#a098c8';
     g.lineWidth = 3;
     for (const [i, j] of SALA.faixas) {
       if (i === 'N' || j === 'N') continue; // (o anel do nicho não está no desenho)
@@ -241,7 +224,7 @@ export function buildC5BemEncerado(ctx: Ctx): Room {
     for (const p of PARADAS) {
       if (p.id === 'N') continue;
       const [cx, cy] = [u(p.p[0]), w(p.p[1])];
-      g.fillStyle = p.corpo ? '#100d1a' : '#8d86bb';
+      g.fillStyle = p.corpo ? '#100d1a' : '#a098c8';
       g.beginPath();
       g.arc(cx, cy, p.corpo ? 11 : 4.5, 0, 7);
       g.fill();
@@ -257,17 +240,18 @@ export function buildC5BemEncerado(ctx: Ctx): Room {
 
   // ══ OS RELEVOS (o achado de MEMÓRIA), na parede do leste, entre a escada e a porta ══
   SALA.relevos.forEach((z, i) => {
-    const r = achadoRelief(kit, B, { dressed: M.dressed } as unknown as PesoMats, i ? 'esteve' : 'esta', { x: X1, y: 1.85, z, nx: -1, nz: 0, w: 1.05, words: C5_ENCERADO.relevos[i], wordSize: 0.3, seed: 5905 + i });
+    const r = achadoRelief(kit, B, { dressed: ESTELA } as unknown as PesoMats, i ? 'esteve' : 'esta', { x: X1, y: 1.85, z, nx: -1, nz: 0, w: 1.05, words: C5_ENCERADO.relevos[i], wordSize: 0.3, seed: 5905 + i });
     boxes.push(r.box);
     rects.push(r.rect);
   });
   // ══ AS DUAS CORRENTES (FORTE e FRACO), na parede do oeste: não são da máquina ══
+  const correntes: { x: number; z: number; y0: number; presa: boolean }[] = [];
   for (const c of SALA.correntes) {
     const inteira = c.palavra === 'forte';
-    const x = -7.1;
-    for (let y = H - 0.12, k = 0; y > (inteira ? 2.0 : 5.0); y -= 0.2, k++) solto(kit.group, new THREE.TorusGeometry(0.1, 0.03, 5, 8).rotateY(k % 2 ? Math.PI / 2 : 0), FERRO, x, y, c.z);
-    if (!inteira) for (let k = 0; k < 5; k++) solto(kit.group, new THREE.TorusGeometry(0.1, 0.03, 5, 8).rotateX(Math.PI / 2 - 0.3 * (k % 2)), FERRO, x + 0.55 + k * 0.13, 0.04, c.z + 0.3 + 0.1 * Math.sin(k * 2));
-    solido(B, LISA, boxes, rects, x - 0.42, inteira ? 1.1 : 0, c.z - 0.42, x + 0.42, inteira ? 1.9 : 0.8, c.z + 0.42);
+    const [x, y0] = [-7.1, inteira ? 1.1 : 0];
+    correntes.push({ x, z: c.z, y0, presa: inteira });
+    boxes.push({ min: V(x - 0.42, y0, c.z - 0.42), max: V(x + 0.42, y0 + 0.8, c.z + 0.42) });
+    rects.push([x - 0.42, c.z - 0.42, x + 0.42, c.z + 0.42, y0 + 0.8]);
     kit.inscribe({ words: [c.palavra], x: X0 + 0.02, y: 2.6, z: c.z, nx: 1, nz: 0, size: 0.42, age: 0.3, seed: inteira ? 5907 : 5908 });
   }
   const ecos = SALA.ecos.map(([x, z, yaw], i) => {
@@ -280,10 +264,11 @@ export function buildC5BemEncerado(ctx: Ctx): Room {
   // ══ A LUZ ══
   kit.torch(-3.0, 4.3, Z0 + 0.02, 0, 1, 0.3, 0xff9a3c, 16);
   kit.torch(X0 + 0.02, 3.2, -10.5, 1, 0, 1.3, 0xff9a3c, 18);
-  kit.light(-0.5, 5.8, -9.6, 0xb8b4d8, 50);
+  kit.torch(X1 - 0.02, 4.1, -4.3, -1, 0, 2.1, 0xff9a3c, 16);
   kit.light(3.8, 5.6, -11.2, 0xb8b4d8, 34);
   kit.light(-1.0, 5.2, -2.2, 0x9aa2d4, 26);
   B.add(new THREE.Mesh(curvas(X0, X1, Z0, Z1, H, boxes, rects, { r: 0.8, alto: 1.2, altoS: 0.8 }), ROCHA));
+  const arte = arteBemEncerado(kit, U, B, { caixa: SALA.caixa, H, pat: PAT, escX0: ESC.x0, estela: ES, correntes }, { estela: ESTELA, ferro: FERRO });
   B.flush(kit);
   kit.bake();
 
@@ -349,7 +334,8 @@ export function buildC5BemEncerado(ctx: Ctx): Room {
           t.n = r.n;
           t.giro++;
           t.bateu = r.bate;
-          soa(r.bate ? 'tranca' : 'dente', t.p, r.bate ? 1 : 0.7);
+          if (r.bate) t.bate();
+          soa(`${r.bate ? 'cai' : 'dente'}${tambores.indexOf(t)}`, t.p); // (docs/cap5/som.md: o dente e a queda; nunca se o número está certo)
         },
         corpo: () => [t.g],
       };
@@ -363,7 +349,7 @@ export function buildC5BemEncerado(ctx: Ctx): Room {
         disparar: () => {
           if (nichoOn || !confere(mostra(), QUATRO)) return;
           nichoOn = nestaVolta = true;
-          soa('pedra', laje.position);
+          soa('lajeNicho', laje.position);
         },
       };
     return { id: p.id, tipo: p.tipo, ponto };
@@ -375,7 +361,7 @@ export function buildC5BemEncerado(ctx: Ctx): Room {
     puxada = true;
     tempo = morta = 0;
     nestaVolta = false;
-    soa('alavanca', V(SALA.alavanca[0], 1, SALA.alavanca[1]));
+    soa('alavancaRelogio', V(SALA.alavanca[0], 1, SALA.alavanca[1]));
   };
   const polido = polidoDe(PARADAS, SALA.faixas, SALA.larg);
 
@@ -406,7 +392,15 @@ export function buildC5BemEncerado(ctx: Ctx): Room {
     boxes: [...boxes, ...kit.boxes],
     ambience: {
       size: 0.7,
-      quarto: { trickle: 0, trickleNear: 0, dripBase: 0.02, dripEvery: [20, 40], dripFar: 0.9, windTone: 0.5, verbLP: 7000, nearK: 1 },
+      // (docs/cap5/som.md) seco e cuidado: nenhuma gota; a pedra encerada devolve claro e de perto
+      quarto: { air: 0.01, trickle: 0, trickleNear: 0, dripBase: 0, windTone: 0.45, verbLP: 9000, nearK: 1.35, sizeK: 0.85, caverna: 0.03 },
+      // (junto do nicho, nada solto soa: quem pega a folha não pode ouvir coisa nenhuma atrás de si)
+      silencio: () => Math.hypot(ctx.player.pos.x - NI.x, ctx.player.pos.z - PAT.z1) < 4,
+      raros: [
+        { som: 'c5lustra', cada: [45, 100], x: X0 - 1, y: 0.5, z: Z1 + 1, r: 34, v: 1.3, quando: () => !puxada },
+        { som: 'c5forte', cada: [30, 75], x: -7.1, y: 3, z: SALA.correntes[0].z, r: 13, v: 1.2, quando: () => !puxada },
+        { som: 'c5fraco', cada: [26, 70], x: -6.4, y: 0.1, z: SALA.correntes[1].z, r: 11, v: 1.2, quando: () => !puxada },
+      ],
     },
     surfaceAt: () => 'stone',
     eco: true,
@@ -468,6 +462,8 @@ export function buildC5BemEncerado(ctx: Ctx): Room {
       andaLuz5(U, kit, t);
       for (const e of ecos) e.update(t);
       alav.anda(puxada, dt);
+      arte.anda(t);
+      for (const q of tambores) q.anda(dt);
       // os tambores perdem o que mostravam: a 1ª vez espera o jogador estar ali, sem nada na tela; depois, a luz voltar
       if (volta >= 0 && ctx.here() && !ctx.paused() && ctx.dark() <= 0.02) {
         const antes = volta;
@@ -487,7 +483,7 @@ export function buildC5BemEncerado(ctx: Ctx): Room {
         const v = volta >= 0 ? 5.5 : 7 * pressa(tempo);
         const de = Math.floor(q.ang);
         q.ang = Math.min(q.giro, q.ang + v * dt);
-        if (volta >= 0 && Math.floor(q.ang) > de) soa('dente', q.p, 0.5);
+        if (volta >= 0 && Math.floor(q.ang) > de) soa(`${Math.floor(q.ang) % DENTES ? 'dente' : 'cai'}${tambores.indexOf(q)}`, q.p, 0.4);
         poeRoda(q);
       }
       if (puxada) {
@@ -506,7 +502,10 @@ export function buildC5BemEncerado(ctx: Ctx): Room {
         if (morta > 0.7 && !tocou) {
           if (solved || nestaVolta) {
             // (nada a recusar: o relógio para, espera e volta ao começo)
-            if (morta > 3) poeInicio(true);
+            if (morta > 3) {
+              soa('alavancaSobe', V(SALA.alavanca[0], 1, SALA.alavanca[1]));
+              poeInicio(true);
+            }
           } else {
             tocou = true;
             ctx.recusa();

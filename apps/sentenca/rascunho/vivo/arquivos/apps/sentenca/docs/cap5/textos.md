@@ -924,5 +924,7 @@ pouco. As minhas letras ele não lê. Quando fui saindo, escreveu uma palavra na
 - **O quarto:** o mais quieto e mais seco até aqui. Dali para a frente o abismo volta.
 
 ### 13.11 Uma ideia que ficou de fora
+**DECIDIDO pelo Pedro (23/12): fica SEM resposta.** Ele lê e não responde, como hoje.
+
 **`voce nome perg`** («qual é o teu nome?») é o que muita gente vai escrever, e hoje cai em «qualquer outra coisa»: ele lê e não responde. A resposta `eu esquecer` serviria, e encosta na p26 («Sei que começava com»). Mas aproxima as duas pessoas
 mais do que tudo o que está decidido. Não entrou; é do Pedro.
