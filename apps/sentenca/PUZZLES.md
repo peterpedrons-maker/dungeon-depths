@@ -2584,6 +2584,28 @@ braços do chão que só se tocam na alavanca; ela solta a luz pelos dois ao mes
 São 15 empurrões. Serve começar pelo sul, e serve sem eco (o dado volta do E à alavanca pelas mesmas paradas e desce pelo outro braço: 21 empurrões).
 Duas palavras que chegam juntas se escrevem uma por cima da outra, e não valem. A sorte: 1 em 1.718 respostas diferentes.
 
+### Sala 82 (cap. 5, s3) — Frio nos Pés (duas coisas ao mesmo tempo; faixa 3; `tools/verify_c5_frionospes.mjs`)
+
+Uma balança em cima da porta, **CRIME** de um lado, **PENA** do outro, e seis cachos de pedras pendurados (CRIME 5, 2, 1; PENA 3, 2, 1). A luz chega no pino de um cacho, ele cai. Com 1 de diferença
+o prato pende; com 2 ele encosta no chão, e a Casa recusa. O cacho de cinco não cabe sozinho em momento nenhum: tem de cair **junto** com outros. Falta 2 na PENA, que é o peso do dado.
+
+1. **CRIME UM.** Com **ENTÃO**, do pé da corrente: **leste**, **sul**, **sul**, **oeste**, ao pino. **Puxe a corrente.** (CRIME 1 a mais.)
+2. **O peso.** Ponha o dado, com a face do **PESO**, no prato da **PENA** (PENA 1 a mais), e recolha-o com **DE NOVO** na mão: o eco fica pesando.
+3. **Um traço só** (ENTÃO, do pé da corrente): **oeste**, **norte** (CRIME CINCO), **sul**, **leste** (de volta ao pé da corrente), **leste**, **sul**, **leste** (PENA DOIS), **sul** (PENA TRÊS),
+   **norte**, **oeste**, **sul**, **leste** (PENA UM), **sul**, **oeste** (CRIME DOIS). São 14 empurrões.
+4. **Puxe a corrente:** CRIME CINCO, PENA DOIS e PENA UM caem juntas (8 m cada caminho); depois, juntas, CRIME DOIS e PENA TRÊS (12 m). A balança nivela.
+5. **Tente abrir** a porta.
+
+A ordem das quedas é única (6.169 histórias possíveis, contando o momento do peso). O peso posto antes de tudo encosta o prato.
+
+**O segredo (gema `contrapeso`):** há um **sétimo** cacho, de duas pedras, no escuro do teto em cima da PENA. Depois de resolvida a sala:
+1. Tire o dado (ou o eco) do prato da PENA, e vá para **trás do patamar** da entrada (o canto noroeste): uma placa e, num vão no pé do patamar, um pino.
+2. Ponha o dado com **ENTÃO** na placa e empurre-o para o pino do vão. Recolha com **DE NOVO**: o eco segura o rastro.
+3. Ponha o dado com o **PESO** na placa: ela afunda, a luz corre, o sétimo cacho cai, e a balança nivela sem o dado.
+4. O **nicho** da parede do oeste, ao lado do prato da PENA, abre: a gema.
+
+(Também serve no lugar do passo 2 da sala, em vez do peso.)
+
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
 | # | Quando | Glifo | Resposta certa (as outras opções) |

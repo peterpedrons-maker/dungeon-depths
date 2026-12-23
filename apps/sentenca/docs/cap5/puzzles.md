@@ -1,10 +1,10 @@
-# Capítulo 5 · Deslizar · os puzzles (projeto do `enigmista`): s1 «Pedra Molhada», s2 «Escorregão»
+# Capítulo 5 · Deslizar · os puzzles (projeto do `enigmista`): s1 «Pedra Molhada», s2 «Escorregão», s3 «Frio nos Pés» (e a pista da s12)
 
 > 23/12. As duas primeiras salas da face 5 (ENTÃO). A regra: `docs/REGRAS_FACES.md` §3; a planta: `docs/cap5/planta.md` §3, §4 e §7; a régua:
 > `docs/DIFICULDADE.md`. As provas: `node tools/verify_entao.mjs` (a regra), `verify_c5_pedramolhada.mjs`, `verify_c5_escorregao.mjs`.
 > O bloco SALA que vale é o da sala (`src/scene/rooms/c5pedramolhada.ts`, `c5escorregao.ts`): os verificadores leem de lá. A cópia daqui é a do projeto.
 
-## 0. O que é igual nas duas
+## 0. O que é igual nas duas primeiras
 
 - **Uma alavanca, uma vez só.** Ela desce e trava. É a única causa da sala: quem quer duas coisas em ordem tem de pôr a ordem no CHÃO, não nas mãos.
 - **Metros inteiros.** Toda parada fica a um número inteiro de metros da outra, e a luz corre a 2,5 m/s (o passo do dado). Quem quer saber quem chega
@@ -218,6 +218,85 @@ Os mesmos **ecos que escorregam em ordem** (por fazer, fora das faixas). Nem gem
   "custo": {"empurrao": 3.5, "montar": 14, "julgar": 12, "pensar": 12}
 }
 ```
+
+## 3. s3 · «Frio nos Pés» · duas coisas ao mesmo tempo · faixa 3 · gema 1 · `tools/verify_c5_frionospes.mjs`
+
+> 23/12. O bloco SALA é o da sala (`src/scene/rooms/c5frionospes.ts`): o verificador lê de lá, e aqui não há cópia. Graybox jogável: `?cap5=1&ir=frionospes`.
+
+### 3.1 O que se vê
+Entra-se pelo oeste, 3 m acima do chão. No fundo, em cima da porta do sul, uma **balança grande**, um prato de cada lado: **CRIME** (leste) e **PENA** (oeste).
+Sobre os pratos pendem seis **cachos** de pedras iguais, em rosário, que se contam: CRIME 5, 2, 1; PENA 3, 2, 1. No chão, a faixa polida com os anéis e seis **pinos**, cada um
+com o nome do cacho dele deitado na pedra (CRIME CINCO, PENA TRÊS...). No meio, uma **corrente** com argola. Não há frase nenhuma.
+
+### 3.2 As regras da sala (todas se veem acontecer)
+- A luz chega no pino, o pino afunda, o cacho cai. **Pino que caiu não passa luz** (o que já aconteceu não acontece de novo).
+- Diferença de 1: o prato pende. **De 2: ele encosta no chão, e a Casa recusa.** Esse é o julgamento, junto com o «Tentar abrir» da porta (as seis embaixo e a balança nivelada).
+- O dado de Peso, ou o eco dele, pesa **2** no prato (capítulo 2). Outra face não pesa.
+- A corrente se puxa quantas vezes for preciso; fica embaixo enquanto durar o rastro que ela acendeu, e sobe quando o dado (ou o eco) sai de lá.
+
+### 3.3 A ideia, e a hipótese que cai
+- **Cai:** «o peso ajuda sempre». A PENA tem 2 a menos, e o dado pesa 2: a primeira coisa que se faz é pô-lo lá, e o prato encosta. Ele só cabe **num** momento.
+- **Cai também:** «uma coisa de cada vez». A janela inteira vai de -1 a +1, e CRIME CINCO é um salto de 5. Nenhum contrapeso muda o tamanho de um salto: a única saída é que outras pedras caiam
+  **no mesmo instante**. A luz leva o mesmo tempo em caminhos do mesmo comprimento: é para isso que serve agora o metro contado das duas primeiras salas.
+- **O chão manda na conta:** a PENA TRÊS só se alcança por cima do pino da PENA DOIS. Quem derruba o DOIS numa corrida perde o TRÊS para sempre.
+- **Por que troquei a ideia da planta** («o peso segura a cadeia», uma placa que trava a luz): pôr o peso para parar a luz era um interruptor, e se descobria tentando. Aqui o peso continua sendo
+  o que atrapalha, mas por uma conta que se faz de cabeça, e «dois lugares ao mesmo tempo» virou a única resposta possível. A placa que o peso faz acontecer ficou para o segredo.
+- **Por que não repete a s1 e a s2:** lá a ordem estava escrita (ou era uma frase) e o trabalho era o caminho. Aqui ninguém dá ordem: ela sai da balança, e o que se procura são **empates**.
+
+### 3.4 A solução
+1. **CRIME UM sozinho.** ENTÃO no pé da corrente; leste, sul, sul, oeste, ao pino. Puxe. A balança pende 1 para o CRIME.
+2. **Agora o peso cabe.** Recolha o dado e ponha-o, com o PESO, no prato da **PENA**: a balança passa a pender 1 para lá. Recolha-o com **DE NOVO** na mão: o eco fica pesando.
+3. **Um traço só, para as cinco que faltam.** Do pé da corrente: oeste, norte ao **CRIME CINCO**; volte (sul, leste) ao pé da corrente; leste, sul; leste à **PENA DOIS**; sul à **PENA TRÊS**;
+   volte (norte, oeste); sul; leste à **PENA UM**; sul; oeste ao **CRIME DOIS**. São 14 empurrões, e cabe no rastro.
+4. **Puxe.** Aos 8 m caem juntas CRIME CINCO, PENA DOIS e PENA UM (de -1 a +1); aos 12 m, CRIME DOIS e PENA TRÊS (de +1 a 0).
+5. **Tente abrir** a porta.
+
+Serve também fazer o traço comprido antes, deixá-lo com o eco e pôr o dado de Peso no prato. A ordem das quedas é a mesma, e é a única.
+
+### 3.5 Os erros prováveis, e o que cada um mostra
+
+| o que ele faz | o que vê | o que aprende |
+|---|---|---|
+| o peso na PENA, logo de cara | o prato encosta | 2 é demais: a janela é estreita |
+| CRIME CINCO sozinho | cinco pedras e o prato no chão | uma pedra grande não cai sozinha |
+| CINCO contra DOIS e TRÊS (a soma dá certo) | o DOIS cai com o CINCO, o TRÊS 1,6 s depois, tarde | a luz passa pelo DOIS antes de chegar ao TRÊS |
+| derruba a PENA DOIS cedo | depois a luz morre nela | o pino caído fecha o caminho |
+
+### 3.6 A sorte (medida)
+- **593** histórias de quedas diferentes que o chão permite; com o momento e o prato do peso, **6.169**; uma serve: p1 = 1 em 6.169 (a régua pede 1 em 1000);
+- empurrando ao acaso, com o número certo de empurrões, a corrida das cinco sai 4 vezes em 100.000, e só com o peso já no lugar;
+- quem testa sem fazer a conta, guardando o que não encostou: 191 maus fins, ~96 tentativas, **~2,8 h**, contra ~15 min de pensar (11 vezes);
+- **onde ela é macia:** a recusa vem na hora, então cada passo certo se confirma. Só a conta, esquecendo o chão, deixa 72 ordens; o chão deixa uma.
+- **A régua:** I 3 · O 2 · M 2 · Inf 2 · F 3 = **12**, faixa 3.
+- O verificador prova mais do que o jogador pode fazer: qualquer conjunto de trechos, quantos rastros forem, e o peso posto ou tirado entre duas quedas quaisquer.
+
+### 3.7 O segredo: a gema 1 (`contrapeso`)
+- **O que o lugar diz:** são seis pinos e **sete** cachos. O sétimo, de duas pedras, está no escuro do teto, em cima da PENA. Pesa o que o dado pesou: aquele lugar era dele.
+- **Onde:** atrás do patamar da entrada, no canto que ninguém cruza, há um pedaço de faixa polida que não se liga ao resto: uma **placa** e, num vão de 60 cm no pé do patamar, um **pino**. Só se vê
+  de lá (de 90 dos 3.441 lugares do chão medidos). Não há corrente ali.
+- **O que falta pensar:** o que faz uma coisa acontecer sem corrente? A placa, quando afunda. ENTÃO na placa, empurrado para dentro do vão; recolhido com **DE NOVO** (o eco segura o rastro); o dado
+  de **Peso** na placa. Ela afunda, a luz corre, o sétimo cacho cai.
+- **Quando:** com as sete embaixo e a balança nivelada **sem dado nem eco** nos pratos, abre o **nicho** da parede do oeste, ao lado do prato da PENA. Dá para fazer depois de abrir a porta (tirando
+  o dado do prato) ou no lugar do passo 2, em vez do peso. Solto primeiro, ele encosta o prato: é recusa.
+- **Por acaso não sai:** nenhum rastro da sala chega lá, e a placa sozinha não faz nada. A sala se resolve sem ele.
+
+### 3.8 As palavras
+CRIME, PENA e os números de UM a CINCO: ensinadas nos capítulos 1 e 2. Servem de rótulo; o puzzle se resolve contando pedras. Nenhuma frase, nada para o `narrador` além da legenda que já existe.
+
+### 3.9 O lugar (mundo: x = 75 + x, y = 72 + z)
+A caixa da planta: 16 × 18 m, 9 de alto, chão a -104. Patamar a +3 no oeste, com 11 degraus para o sul. A porta no sul, x -1, embaixo do eixo da balança. Pratos em x -5,2 (PENA) e 3,2 (CRIME).
+
+### 3.10 O que a arte não pode mudar
+1. As posições das paradas, das faixas e dos rótulos; um sulco por metro; faixa e pedra áspera distinguíveis de relance.
+2. **As pedras se contam** da entrada (15 m) e do pé da corrente: iguais, separadas, claras; os cachos de um prato não se sobrepõem. O **vão embaixo de cada prato** se vê: é ele que diz quanto falta.
+3. O travessão, os pratos e a porta leem como **uma coisa só**. As duas palavras andam com os pratos. Meio prato, o da frente, livre para o dado.
+4. O sétimo cacho **se acha olhando para cima**, sem luz própria e sem nada que aponte para ele. O canto atrás do patamar não chama; o vão continua com 60 cm e aberto para o norte.
+5. Uma queda vista da corrente: o olho tem de poder perceber que três caíram **juntas**. Os cachos levam o mesmo tempo (0,45 s) para cair.
+6. Nenhuma marca de qual é a janela, nenhuma cor de «certo».
+
+### 3.11 O orçamento (planta §7)
+A **gema 1**, feita. Os **ecos que escorregam em ordem**: por fazer (`calhaDosEcos`, do `cenografo`; longe da balança, a parede do leste ou a do norte). A pergunta ENTÃO, no corredor 3→4, é do motor.
+Os sons são os que já existiam: pino, queda, argola e prato encostando pedem os seus (`sonoplasta`).
 
 ## 12. A pista da s12, vista da beira (s4) · para o `cenografo` · `tools/verify_c5_pista12.mjs`
 

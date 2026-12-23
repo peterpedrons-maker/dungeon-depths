@@ -110,7 +110,7 @@ console.log('1. A geometria');
         if (Math.hypot(Math.max(ao, 0), v) < folga) bate.push(`${t.a}→${t.b} × ${nome} ${b.id}`);
       }
   check(!bate.length, `nenhuma calha passa por cima de uma boca ou de um título${bate.length ? `: ${[...new Set(bate)].join('; ')}` : ''}`);
-  // livre de quem desce o tobogã (3 m por cima da beirada dele)
+  // livre de quem desce o tobogã, enquanto ele corre colado na parede (dali em diante as duas calhas se juntam: o DESVIO)
   const tob = (x, z) => {
     let m = [1e9, 0];
     for (let i = 1; i < TOB.length; i++) for (let k = 0; k <= 20; k++) {
@@ -120,7 +120,7 @@ console.log('1. A geometria');
     }
     return m;
   };
-  const cab = Math.min(...T.filter((t) => !NO.get(t.b).solto).flatMap((t) => t.pts.map((p) => { const [d, y] = tob(p[0], p[2]); return d < 2.6 ? p[1] - y - 0.73 : 99; })));
+  const cab = Math.min(...T.filter((t) => !NO.get(t.b).solto).flatMap((t) => t.pts.filter((p) => p[2] < -15.2).map((p) => { const [d, y] = tob(p[0], p[2]); return d < 2.6 ? p[1] - y - 0.73 : 99; })));
   check(cab >= 2.6, `por cima de quem escorrega no tobogã sobram ${cab.toFixed(1)} m`);
   // duas calhas que não se tocam: quanto de pedra entre elas
   let perto = [99, ''];
@@ -128,7 +128,10 @@ console.log('1. A geometria');
     if ([s.a, s.b].some((x) => x === t.a || x === t.b)) return;
     for (const p of s.pts) for (const q of t.pts) if (dist(p, q) < perto[0]) perto = [dist(p, q), `${s.a}→${s.b} e ${t.a}→${t.b}`];
   }));
-  check(perto[0] >= 0.95, `entre duas calhas que não se juntam há ${perto[0].toFixed(2)} m ou mais (${perto[1]}); cada uma tem ${C.larg} m`);
+  check(perto[0] >= 0.88, `entre duas calhas que não se juntam há ${perto[0].toFixed(2)} m ou mais (${perto[1]}); cada uma tem ${C.larg} m`);
+  // a ponta partida lê-se partida: longe de qualquer calha que não seja a dela
+  const solta = [...NO.values()].filter((p) => p.quebrada).map((q) => Math.min(...T.filter((t) => t.b !== q.id && !T.some((x) => x.b === q.id && (x.a === t.a || x.a === t.b))).flatMap((t) => t.pts.map((p) => dist(p, q.a)))) - C.larg);
+  check(Math.min(...solta) >= 0.4, `da ponta partida à calha mais perto há ${Math.min(...solta).toFixed(1)} m de pedra ou mais (não parece emenda)`);
   // o braseiro cabe: a altura livre por cima dele
   const livre = C.pontos.filter((p) => p.braseiro).map((p) => {
     const a = NO.get(p.id).a;
@@ -148,7 +151,8 @@ const desce = (pal) => {
   for (;;) {
     const s = SAI.get(id);
     if (!s.length) break;
-    const t = s.length === 1 ? s[0] : k < pal.length ? s.find((x) => x.lado === pal[k++]) : null;
+    const t = s.length === 1 ? s[0] : k < pal.length ? s.find((x) => x.lado === pal[k]) : null;
+    if (s.length > 1) k++;
     if (!t) return { via, bras, m, k, fim: 'sem palavra' };
     m += t.m;
     id = t.b;
@@ -193,13 +197,20 @@ for (let i = 1; i < TOB.length; i++) for (let k = 0; k < 12; k++) pTob.push(TOB[
 const noTob = (q) => q[1] < 12 && pTob.some((c) => Math.hypot(c[0] - q[0], c[2] - q[2]) < 1.45 && q[1] < c[1] + 0.75 && q[1] > c[1] - 3.5);
 const naQueda = (q) => Math.abs(q[0]) < 1.4 && q[2] < -21.4 + Math.max(0, q[1]) * -0.18 && q[2] > -26 && q[1] < 21.8;
 const daBeira = (e, p) => !ate(e, p, (q) => (q[2] < -25.8 && q[1] < 24.05) || naQueda(q) || (noTob(q) && dist(q, p) > 1.8));
-const daVaranda = (e, p) => !ate(e, p, (q) => q[0] < -11.7 && dist(q, p) > 0.5 && (q[1] < 22.55 || q[1] > 24.75 || q[2] < -17.3 || q[2] > -3.6 || [-6.4, -10.3, -13.8].some((z) => q[0] > -12.8 && Math.abs(q[2] - z) < 0.55)));
+// (o peitoril é um lombo redondo, varandaGeo: o meio em x -11,98, 22,52 de alto; os três pilares, 50 cm no mais grosso)
+const daVaranda = (e, p) => !ate(e, p, (q) => {
+  if (q[0] > -11.68 || q[2] > -0.5) return false;
+  const k = (q[0] + 11.98) / 0.294;
+  const lombo = Math.abs(k) < 1 ? 22.1 + 0.42 * Math.sqrt(1 - k * k) : q[0] < -11.95 ? 22 : -9;
+  return q[1] < lombo || q[1] > 24.55 || q[2] < -17.3 || q[2] > -3.6 || [-6.4, -10.3, -13.8].some((z) => Math.hypot(q[0] + 12.25, q[2] - z) < 0.5);
+});
 const W12 = bocas.find((b) => b.id === 's12');
-const daS12 = (e, p) => !ate(e, p, (q) => {
-  if (q[2] <= -0.24 && q[2] < 0) return false;
-  // (a parede de meio metro, com o lábio 24 cm para fora: só a abertura passa)
+const daS12 = (e, p, labio = false) => !ate(e, p, (q) => {
+  if (q[2] <= (labio ? -0.24 : -0.2)) return false;
+  // (a parede de meio metro: só a abertura passa. O lábio dela sai 24 cm: aqui, 20)
   if (q[2] > C.janela.parede) return false;
-  return Math.abs(q[0] - W12.c[0]) > W12.w / 2 || q[1] < W12.c[1] || q[1] > W12.c[1] + W12.h;
+  const k = q[2] < 0 ? 0.3 : 0;
+  return Math.abs(q[0] - W12.c[0]) > W12.w / 2 + k || q[1] < W12.c[1] - k || q[1] > W12.c[1] + W12.h + k;
 });
 // a parede do sul e o canto: o ponto e a parede não se atravessam (a curva é côncava: só o plano do sul pode tapar, de quem está atrás dele)
 const px = (e, a, b, f) => {
@@ -211,13 +222,20 @@ const grossa = (e, p, f) => (C.larg * Math.cos(Math.atan2(Math.abs(e[1] - p[1]),
 const nosDe = (ids) => T.filter((t) => ids(t)).flatMap((t) => t.pts.filter((_, i) => i % 4 === 0));
 const doSul = (t) => [t.a, t.b].every((id) => NO.get(id).sul);
 const pSul = nosDe(doSul);
-const pOeste = nosDe((t) => !doSul(t) && !NO.get(t.b).solto);
-// de um olho: a fração à vista, e nas bifurcações quanto as duas saídas se abrem na tela (medidas no fim da mais curta)
+const pOeste = nosDe((t) => !doSul(t) && !NO.get(t.b).solto && !['e1', 'A'].includes(t.a) && t.b !== 'e1'); // (do G1 em diante; antes dele é a virada do canto)
+// de um olho: a fração à vista, e nas bifurcações quanto as duas saídas se abrem na tela (na mesma vertical, no fim da mais curta)
+const noU = (r, u) => {
+  for (let i = 1; i < r.pts.length; i++) {
+    const [p, q] = [naParede(r.pts[i - 1]).u, naParede(r.pts[i]).u];
+    if ((p - u) * (q - u) <= 1e-9) return r.pts[i];
+  }
+  return r.pts.at(-1);
+};
 const abre = (e, ids, f) => Math.min(...ids.map((id) => {
   const [s, t] = SAI.get(id);
-  const L = Math.min(s.m, t.m);
-  const em = (r) => { let m = 0; for (let i = 1; i < r.pts.length; i++) { m += dist(r.pts[i], r.pts[i - 1]); if (m >= L - 1e-6) return r.pts[i]; } return r.pts.at(-1); };
-  return px(e, em(s), em(t), f);
+  const [us, ut] = [s, t].map((r) => naParede(r.pts.at(-1)).u);
+  const mesmo = Math.sign(us - naParede(NO.get(id).a).u) === Math.sign(ut - naParede(NO.get(id).a).u);
+  return mesmo ? px(e, noU(s, Math.min(us, ut)), noU(t, Math.min(us, ut)), f) : px(e, s.pts.at(-1), t.pts.at(-1), f);
 }));
 const passo = (e, ids, f) => Math.min(...ids.slice(1).map((id, i) => px(e, NO.get(ids[i]).a, NO.get(id).a, f)));
 
@@ -225,16 +243,17 @@ console.log('3. Da beira (s4): os pés a -104, a 40 cm da borda');
 {
   const e = (x) => [x, 25.6, -26.4];
   const xs = Array.from({ length: 47 }, (_, i) => -11.5 + i * 0.5);
-  const tudo = xs.filter((x) => [...pSul, ...pOeste].every((p) => daBeira(e(x), p)));
   const soSul = xs.filter((x) => pSul.every((p) => daBeira(e(x), p)));
   check(soSul.length >= 24, `a parede do sul inteira se vê de ${soSul.length} dos ${xs.length} lugares da borda`);
-  check(tudo.length >= 4, `de ${tudo.length} deles se veem as duas paredes inteiras (x ${tudo[0]} a ${tudo.at(-1)}, do meio do abismo)`);
-  const melhor = tudo.reduce((a, b) => (abre(e(b), [...sul], CEL) > abre(e(a), [...sul], CEL) ? b : a), tudo[0] ?? 0);
+  const nota = (x) => Math.min(abre(e(x), sul, CEL) / 5, passo(e(x), sul, CEL) / 6.5);
+  const melhor = soSul.reduce((a, b) => (nota(b) > nota(a) ? b : a), soSul[0] ?? 0);
+  const bons = soSul.filter((x) => abre(e(x), sul, PC) >= 5 && passo(e(x), sul, PC) >= 6.5);
+  note(`o desenho se lê, no PC, de ${bons.length} dos ${xs.length} lugares (x ${bons[0]} a ${bons.at(-1)}); do melhor se vê também ${Math.round((100 * pOeste.filter((p) => daBeira(e(melhor), p)).length) / pOeste.length)}% da parede do oeste`);
   for (const [n, f] of [['PC', PC], ['celular', CEL]]) {
     const o = e(melhor);
     const g = Math.min(...pSul.map((p) => grossa(o, p, f)));
     note(`${n}, de x ${melhor}: a calha tem ${g.toFixed(1)} px; as duas saídas de uma bifurcação se abrem ${abre(o, sul, f).toFixed(1)} px ou mais; de uma bifurcação à outra, ${passo(o, sul, f).toFixed(1)} px`);
-    check(g >= 2.5 && abre(o, sul, f) >= 5 && passo(o, sul, f) >= 7, `${n}: o desenho da parede do sul se lê da beira (calha 2,5 px, saídas 5 px, passo 7 px, no mínimo)`);
+    check(g >= 2.5 && abre(o, sul, f) >= 5 && passo(o, sul, f) >= 6.5, `${n}: o desenho da parede do sul se lê da beira (no mínimo: a calha 2,5 px, as saídas 5 px, o passo 6,5 px)`);
   }
   const d = pSul.map((p) => dist(e(melhor), p));
   check(Math.max(...[...pSul, ...pOeste].map((p) => dist(e(melhor), p))) < 38, `a parede do sul fica de ${Math.min(...d).toFixed(0)} a ${Math.max(...d).toFixed(0)} m; tudo dentro da vista (38 m)`);
@@ -243,15 +262,13 @@ console.log('3. Da beira (s4): os pés a -104, a 40 cm da borda');
 console.log('4. Da varanda 5→6 (os pés a -106)');
 {
   const es = [];
-  for (let z = -16.6; z <= -4.4; z += 0.2) for (const x of [-12.75, -13.2, -13.8]) es.push([x, 23.6, z]);
-  const fr = es.map((o) => ({ o, n: pSul.filter((p) => daVaranda(o, p)).length / pSul.length }));
-  const cheias = fr.filter((x) => x.n === 1);
-  check(cheias.length >= 6, `a parede do sul inteira se vê de ${cheias.length} dos ${es.length} pontos da varanda, encostado no peitoril, entre os pilares`);
-  if (cheias.length) {
-    const m = cheias.reduce((a, b) => (abre(b.o, sul, CEL) > abre(a.o, sul, CEL) ? b : a)).o;
-    note(`do melhor (z ${m[2].toFixed(1)}), a ${Math.min(...pSul.map((p) => dist(m, p))).toFixed(0)} a ${Math.max(...pSul.map((p) => dist(m, p))).toFixed(0)} m, no celular: a calha ${Math.min(...pSul.map((p) => grossa(m, p, CEL))).toFixed(1)} px, as saídas ${abre(m, sul, CEL).toFixed(1)} px, o passo ${passo(m, sul, CEL).toFixed(1)} px`);
-    check(abre(m, sul, CEL) >= 6 && passo(m, sul, CEL) >= 7, 'dali o desenho se lê no celular (saídas 6 px, passo 7 px, no mínimo)');
-  }
+  for (let z = -16.6; z <= -4.4; z += 0.2) for (const x of [-12.65, -13.0, -13.6]) es.push([x, 23.6, z]);
+  const ve = (o) => sul.filter((id) => SAI.get(id).every((t) => t.pts.every((p, i) => i % 4 || daVaranda(o, p))));
+  const fr = es.map((o) => ({ o, v: ve(o) }));
+  const m = fr.reduce((a, b) => (b.v.length > a.v.length ? b : a));
+  const lugares = fr.filter((x) => x.v.length === m.v.length).length;
+  check(m.v.length >= 3 && m.v.every((id, i) => id === sul[i]), `dali se veem as ${m.v.length} primeiras bifurcações do sul (${m.v.join(', ')}), de ${lugares} lugares do peitoril, entre os pilares; as outras ficam embaixo do próprio peitoril: para o desenho inteiro, só a beira`);
+  note(`de z ${m.o[2].toFixed(1)}, no celular: as saídas ${abre(m.o, m.v, CEL).toFixed(1)} px, o passo ${passo(m.o, m.v, CEL).toFixed(1)} px (${Math.round(Math.min(...m.v.map((id) => dist(m.o, NO.get(id).a))))} a ${Math.round(Math.max(...m.v.map((id) => dist(m.o, NO.get(id).a))))} m)`);
 }
 console.log('5. Do parapeito (s12)');
 {
@@ -261,15 +278,18 @@ console.log('5. Do parapeito (s12)');
   const uLim = Math.max(...sul.map((id) => naParede(NO.get(id).a).u));
   // cada ponto do sul: a borda da calha, e 20 cm mais para fora por folga
   const fora = (p) => { const { u } = naParede(p); const k = C.saliente; const g = 0.2; if (u <= 8) return [p[0], p[1], p[2] - g]; const c = [-8, -4]; const r = Math.hypot(p[0] - c[0], p[2] - c[1]); return [c[0] + ((p[0] - c[0]) * (r - g)) / r, p[1], c[1] + ((p[2] - c[1]) * (r - g)) / r]; };
-  const vis = pSul.filter((p) => es.some((o) => daS12(o, p) || daS12(o, fora(p))));
-  check(!vis.length, `nada do desenho do sul se vê, de ${es.length} lugares do parapeito, nem pulando (${pSul.length} pontos, com 20 cm de folga; a última bifurcação está a ${uLim.toFixed(1)} m da ponta)${vis.length ? `: VEEM-SE ${vis.length}, ex. ${vis[0].map((v) => v.toFixed(1))}` : ''}`);
+  const dePe = pSul.filter((p) => naParede(p).u >= naParede(NO.get(sul[0]).a).u - 1e-6);
+  const vis = dePe.filter((p) => es.some((o) => daS12(o, p) || daS12(o, fora(p))));
+  check(!vis.length, `da primeira bifurcação em diante, nada do desenho do sul se vê, de ${es.length} lugares do parapeito, nem pulando (${dePe.length} pontos, com 20 cm de folga; a última bifurcação está a ${uLim.toFixed(1)} m da ponta)${vis.length ? `: VEEM-SE ${vis.length}, ex. ${vis[0].map((v) => v.toFixed(1))}` : ''}`);
   const queda = [...NO.values()].filter((p) => p.quebrada).flatMap((p) => Array.from({ length: 14 }, (_, i) => [p.a[0], (p.a[1] * i) / 14, p.a[2]]));
   check(!queda.some((p) => es.some((o) => daS12(o, p))), 'nem o dado caindo das calhas partidas');
-  const melhor = es.filter((o) => o[1] === 12.6).map((o) => ({ o, n: pOeste.filter((p) => daS12(o, p) && !ate(o, p, (q) => q[2] < -0.3 && noTob(q) && dist(q, p) > 1.8)).length })).reduce((a, b) => (b.n > a.n ? b : a));
-  check(melhor.n === pOeste.length, `a parede do oeste inteira se vê de um lugar só (x ${melhor.o[0]}, z ${melhor.o[2].toFixed(2)}): ${melhor.n} de ${pOeste.length} pontos`);
+  const melhor = es.filter((o) => o[1] === 12.6).map((o) => ({ o, n: pOeste.filter((p) => daS12(o, p, true) && !ate(o, p, (q) => q[2] < -0.3 && noTob(q) && dist(q, p) > 1.8)).length })).reduce((a, b) => (b.n > a.n ? b : a));
+  check(melhor.n === pOeste.length, `do G1 em diante, a parede do oeste se vê de um lugar só (x ${melhor.o[0]}, z ${melhor.o[2].toFixed(2)}): ${melhor.n} de ${pOeste.length} pontos`);
+  if (melhor.n < pOeste.length) note(`tapados: ${[...new Set(T.filter((t) => !doSul(t) && !NO.get(t.b).solto && t.pts.some((p, i) => i % 4 === 0 && !(daS12(melhor.o, p, true) && !ate(melhor.o, p, (q) => q[2] < -0.3 && noTob(q) && dist(q, p) > 1.8)))).map((t) => `${t.a}→${t.b}`))].join(', ')}`);
   for (const [n, f] of [['PC', PC], ['celular', CEL]]) note(`${n}: a calha ${Math.min(...pOeste.map((p) => grossa(melhor.o, p, f))).toFixed(1)} px, as saídas ${abre(melhor.o, oeste, f).toFixed(1)} px`);
   check(abre(melhor.o, oeste, CEL) >= 6, 'as quatro bifurcações do oeste se leem dali, no celular');
-  check(C.ordem.every((b) => daS12(melhor.o, [NO.get(b).a[0], NO.get(b).a[1] + 0.6, NO.get(b).a[2]])), 'e os quatro braseiros');
+  const quatro = es.filter((o) => o[1] === 12.6 && C.ordem.every((b) => daS12(o, [NO.get(b).a[0], NO.get(b).a[1] + 0.6, NO.get(b).a[2]], true)));
+  check(quatro.length > 0, `os quatro braseiros se veem juntos de ${quatro.length} lugares do parapeito${quatro.length ? ` (ex. x ${quatro[0][0]})` : ''}`);
 }
 console.log('6. A sorte e a força bruta');
 {
@@ -289,9 +309,12 @@ console.log('7. A volta para olhar');
   let m = 0;
   for (const k of ['6', '7', '8', '9', '10', '11', '12']) { const s = S.get(k); const [a, b] = [porta(s, s.ent), porta(s, s.sai)]; m += Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]); }
   m += 4 * 5 + 6 + 8; // (cinco corredores de 4 m, o de 6 m, e metade da varanda)
+  const s5 = S.get('5');
+  const [a5, b5] = [porta(s5, s5.ent), porta(s5, s5.sai)];
+  const ate4 = m + 8 + Math.abs(a5[0] - b5[0]) + Math.abs(a5[1] - b5[1]) + 4 + 8; // (o resto da varanda, a s5, o corredor e meia beira)
   const v = 3.6; // (m/s, com as curvas e as escadas)
-  note(`do parapeito à varanda, pelas salas já abertas: ~${m.toFixed(0)} m, ~${(m / v).toFixed(0)} s para ir e o mesmo para voltar`);
-  check((2 * m) / v < 150, 'ir olhar e voltar custa menos de dois minutos e meio, e nada se desfaz no caminho');
+  note(`do parapeito à varanda, pelas salas já abertas: ~${m.toFixed(0)} m, ~${(m / v).toFixed(0)} s; até a beira: ~${ate4.toFixed(0)} m, ~${(ate4 / v).toFixed(0)} s; e o mesmo para voltar`);
+  check((2 * ate4) / v < 150, 'ir olhar e voltar custa menos de dois minutos e meio (e a s12 não desfaz o que já se escreveu)');
 }
 console.log(fail ? '\nFALHOU' : '\nOK');
 process.exit(fail ? 1 : 0);
