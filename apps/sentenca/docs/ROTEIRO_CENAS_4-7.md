@@ -531,7 +531,7 @@ Medida: 11 / 12 / 11. **Erro plantado:** ninguém passou: foi escrito antes. For
   |---|---|---|
   | Agora conta outros passos. | Now he counts other steps. | Ahora cuenta otros pasos. |
 
-  («he» é o Contador, um homem, B5.) **Pergunta do dado:** LEMBRAR, no corredor s8→s9.
+  («he» é o Contador, um homem, B5.) **Pergunta do dado:** LEMBRAR, no corredor s9→s10 (Pedro, 23/12).
 - **Paga:** `eu esperar voce depois` (cap. 4); «Ele nunca mentiu para mim» (p12) começa a se reler.
 
 ### C5.6 · s9 · a folha p42, a do capuz · segredo (só depois da nota)

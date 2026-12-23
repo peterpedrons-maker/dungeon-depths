@@ -116,8 +116,8 @@ Fontes: `docs/CAPITULOS_4-7.md` §2 e `docs/ROTEIRO_CENAS_4-7.md` §2. **Dono** 
 | 6 | **A NOTA** (E5) sobre o lago que espelha; o Escrivão, 1ª vez; «Você leu?»; «A letra dela.» e «Estava com ele.»; a folha «Autos» no caderno; o manto começa a soltar pó | narrador, cenógrafo, motor |
 | 7 | **achado de IR** (obrigatório) e a **pergunta** IR | enigmista, narrador |
 | 8 | o Escrivão, 2ª vez: não some; o dado: «EU LEMBRAR ELE»; **o Contador** conta os passos dele até catorze; três pensamentos | narrador, cenógrafo |
-| 8 → 9 (corredor) | **pergunta** LEMBRAR | narrador, motor |
 | 9 | **folha p42** (segredo, só depois da nota); **achado de MEMÓRIA**, o que falta para a frase do Contador no capítulo 6; ecos parados no polido | enigmista, narrador, cenógrafo |
+| 9 → 10 (corredor) | **pergunta** LEMBRAR (era 8 → 9; mudada com o OK do Pedro em 23/12: MEMÓRIA, metade da palavra, só se ensina na s9) | narrador, motor |
 | 10 | **respiro 2**: o Escrivão, 3ª vez, a conversa a giz; a palavra a que falta uma letra; três pensamentos | narrador, motor |
 | 11 | **ecos como peça**; ao fundo, nunca peça, o eco dela com o dado na mão: «Ele estava lá.»; **achado de VIR** | enigmista, cenógrafo |
 | 12 | **folha p43** (segredo) | enigmista |

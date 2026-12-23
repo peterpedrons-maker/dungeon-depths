@@ -530,13 +530,13 @@ sem ter usado IR, e no achado a coisa se **afasta** de quem lê. Se ela também 
 **Já pode ter sido entendida? No corredor 8→9, só em parte.** LEMBRAR é VER + MEMÓRIA. VER é do capítulo 3. **MEMÓRIA não está ensinada no caminho:** hoje só aparece nas histórias do Contador, que são
 opcionais, e o achado dela é na **s9**, uma sala depois da pergunta. Sem as histórias, chega-se lá por exclusão.
 
-**Recomendo passar a pergunta para o corredor 9→10.** Muda um campo. A palavra foi ouvida uma sala antes, a metade que faltava acaba de ser ensinada, e na s10 ele responde `eu esquecer`, que é LEMBRAR com o
-contrário. Também deixa de haver pergunta em dois corredores seguidos. Enquanto ninguém decidir, vale o lugar da planta (8→9); as opções são as mesmas nos dois.
+**DECIDIDO (Pedro, 23/12): a pergunta fica no corredor 9→10.** Muda um campo. A palavra foi ouvida uma sala antes, a metade que faltava acaba de ser ensinada, e na s10 ele responde `eu esquecer`, que é LEMBRAR com o
+contrário. Também deixa de haver pergunta em dois corredores seguidos.
 
 ### 10.3 Para colar
 ```ts
 { id: 'q23', word: 'ir', right: 'ir', wrong: ['vir', 'voltar', 'então'], when: { room: 'Boca Seca', at: 'after' } }, // i18n-ok (chaves)
-{ id: 'q24', word: 'lembrar', right: 'lembrar', wrong: ['ver', 'saber', 'esquecer'], when: { room: 'Com Licença', at: 'after' } }, // i18n-ok (chaves). Recomendado: 'Bem Encerado' (textos.md §10.2)
+{ id: 'q24', word: 'lembrar', right: 'lembrar', wrong: ['ver', 'saber', 'esquecer'], when: { room: 'Bem Encerado', at: 'after' } }, // i18n-ok (chaves)
 ```
 No `MEAN` entram cinco; `ver`, `saber` e `então` já estão lá:
 ```ts

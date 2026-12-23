@@ -188,7 +188,7 @@ responde à pergunta do Juiz antes do fim). O resto: `docs/REGRAS_FACES.md`.
 - **Nenhuma resposta dela empurra um final.**
 
 **5.5 Perguntas do dado (3).** ENTÃO (a face, depois da s3); **IR** (a sala do achado; é a metade de LANÇAR = IR + DADO, o caminho de quem não achou
-os segredos, G4); LEMBRAR (corredor s8→s9, logo depois de «EU LEMBRAR ELE»: depois da nota, pode).
+os segredos, G4); LEMBRAR (corredor s9→s10, Pedro 23/12; depois de «EU LEMBRAR ELE»: depois da nota, pode).
 
 **5.6 Achados de palavra.**
 - **IR** e **VIR** (léxico 5): no caminho [ENIGMISTA]. IR é obrigatório para o secreto ser justo.
