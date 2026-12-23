@@ -52,6 +52,19 @@ if (caso === 'fim') {
   const a = await est(p); await p.keyboard.down('w'); await p.waitForTimeout(3000); await p.keyboard.up('w'); log('segue', JSON.stringify(a), JSON.stringify(await est(p)), 'telas', await p.locator('.done').count());
   await p.waitForTimeout(8000); log('não volta', await p.locator('.done').count(), 'erros', p.er.join(' | ') || 'nenhum');
 }
+if (caso === 'cais') {
+  const p = await abre([...base, 'cap3', 'troca', 'passagem3', 'deslizar', 'cap4', 'conto1'], { roomName: 'Os Que Ficaram', metade: 1, x: 5.6, z: -5, feet: -6, face: 5 });
+  await p.waitForTimeout(3000); log('cais, longe do portão', JSON.stringify(await est(p)));
+  log(JSON.stringify(await vai(p, 5.2, -1.6, -6))); await p.waitForTimeout(4000); log('no portão', JSON.stringify(await est(p)), 'telas', await p.locator('.done').count(), 'erros', p.er.join(' | ') || 'nenhum');
+}
+if (caso === 'cedo') { const p = await abre(['intro','prologo','dado','giz','caiu','caderno','fogo'], { roomName: 'A Lousa', x: 0, z: -4, chapter: 1, solvedHere: false, face: 1 }); log('cedo', JSON.stringify(await est(p)), 'erros', p.er.join(' | ') || 'nenhum'); }
+if (caso === 'novo') {
+  const c = await b.newContext({ viewport: { width: 480, height: 270 } }); const p = await c.newPage(); p.er = []; p.on('pageerror', (e) => p.er.push(e.message));
+  await p.addInitScript(() => sessionStorage.setItem('mdd-play', '1')); await p.goto(`http://127.0.0.1:${PORT}/?splash=0&lang=pt`);
+  await p.waitForFunction(() => { const b = window.__mdd?.boot?.(); return b?.ready && b.models === 1 && b.audio === 1; }, null, { timeout: 90000 });
+  for (let i = 0; i < 6; i++) { await p.mouse.click(240, 135); await p.waitForTimeout(1500); } await p.waitForTimeout(6000);
+  await p.screenshot({ path: `${S}/novo.png` }); log('novo', JSON.stringify(await p.evaluate(() => ({ ...window.__mdd.boot(), ...window.__mdd.cine() }))), JSON.stringify(await est(p)), 'erros', p.er.join(' | ') || 'nenhum');
+}
 if (caso === 'tela') {
   const p = await abre([...base, 'cap3', 'troca', 'passagem3'], { roomName: 'A Nave', metade: 1, x: 0, z: -8, face: 4, chapter: 4 }, '&tela=1');
   await p.waitForFunction(() => { const b = window.__mdd?.boot?.(); return b?.models === 1 && b.audio === 1; }, null, { timeout: 200000 }); await p.waitForTimeout(6000);
