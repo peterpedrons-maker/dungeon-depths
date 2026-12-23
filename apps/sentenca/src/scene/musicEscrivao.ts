@@ -13,8 +13,8 @@
 import type { Note2 } from './music2';
 
 // de onde ele é visto: 'longe' = atrás de uma janela, no alto; 'sala' = no mesmo lugar, à distância; 'perto' = frente a frente; 'fundo' = ele está ali, mas
-// quem fala é a Casa; 'mudo' = a s12, o quarto sem som
-export type ModoEscrivao = 'longe' | 'sala' | 'perto' | 'fundo' | 'mudo';
+// quem fala é a Casa; 'mudo' = a s12, o quarto sem som; 'calado' = a cena da nota (cap. 5, s6): ele está à vista e não há música nenhuma
+export type ModoEscrivao = 'longe' | 'sala' | 'perto' | 'fundo' | 'mudo' | 'calado';
 // o volume do tema em cada modo (vezes ESC_GAIN, audio.ts), e quanto dele vai para a reverberação (longe = mais sala que corda)
 export const ESC_MODO: Record<ModoEscrivao, { v: number; verb: number }> = {
   longe: { v: 0.72, verb: 1.35 },
@@ -22,6 +22,7 @@ export const ESC_MODO: Record<ModoEscrivao, { v: number; verb: number }> = {
   perto: { v: 1, verb: 0.8 },
   fundo: { v: 0.5, verb: 1 },
   mudo: { v: 0.6, verb: 1.1 },
+  calado: { v: 0, verb: 1 },
 };
 
 export const ESC_TRECHO = 16; // (s) cada trecho

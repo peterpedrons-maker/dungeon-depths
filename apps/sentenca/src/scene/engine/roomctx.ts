@@ -176,6 +176,8 @@ export function createRoomCtx(cx: RoomCtxCtx) {
           if (at) relance(pl.toWorld(at, new THREE.Vector3()));
           cx.life.mood('porta');
           cx.chatFn('door');
+        } else if (n === 'lugar4' && key === 'c5porta') {
+          cx.saveIn = Math.min(cx.saveIn, 3); // (s6 do cap. 5: a porta aberta por fora. Não é a Casa que aceita: o dado e o controle ficam quietos, mas o jogo salva, como em toda porta)
         } else if (n === 'error') {
           cx.life.react('shake');
           relance(aFrente());

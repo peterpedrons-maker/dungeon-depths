@@ -13901,4 +13901,22 @@ onde se olha. `&de=beira|parapeito|fundo` escolhe onde se começa; `&aceso=1` ac
   caderno (pegou) e `nota5` (acabou). Fechar o jogo entre dois marcos volta na fase certa. Pular a queda deixa a folha na margem: pegar nunca é pulado.
 - **Peças novas do motor, que servem a outras cenas:** o caderno que recebe uma folha (`book/pages.ts` `notaDela`, `book/book3d.ts`), a folha «Autos»
   (`diary.folhaAutos`, os nomes das salas na ordem do caminho, `plan.ts` `CAMINHO`) e a fala com `resta` (`story/dialogue.ts`: só o último glifo fica).
-- **Falta:** a arte (e o corredor da s5, que na planta é uma varanda aberta para o abismo), os sons (papel na pedra, o giz dele, a gota, a porta longe) e a leitura às cegas da nota.
+- **Falta:** a arte (e o corredor da s5, que na planta é uma varanda aberta para o abismo), e a leitura às cegas da nota.
+- **Os sons** (23/12, `docs/cap5/som.md`): papel, o giz dele em toques, a porta longe e uma gota só depois que ele vai embora. Do instante em que ele solta a folha
+  até sumir não há música nenhuma (`temaEscrivao('calado')`).
+
+## 287. Cap. 5, s5 «Ferro-Velho»: a torre que se ordena com frases (23/12; com `?cap5=1`)
+
+- **O puzzle** (`PUZZLES.md`; `tools/verify_c5_ferrovelho.mjs`): cada frase da bancada (peça, ACIMA ou ABAIXO, peça) põe uma calha da torre ao lado de outra;
+  são quatro frases, uma por dente do contrapeso. A alavanca solta as bolas: é o julgamento. Mexe-se no painel (lousa com zoom), nunca com mira de longe.
+- **A arte** (`src/scene/rooms/c5sucata.ts`, `docs/cap5/arte.md`) e **os sons** (`docs/cap5/som.md`): bola de ferro que bate diferente em chapa, grade, taça e sucata;
+  o ranger da portinhola do segredo soa igual nos quatro dentes, para não a denunciar.
+- **Orçamento cumprido:** os achados ACIMA e ABAIXO (nas teclas) e a folha p41, atrás da portinhola que só fica aberta com os quatro dentes gastos.
+
+## 288. A 3ª história do Contador entra no jogo: «Balde de Água Fria» (23/12, aprovada pelo Pedro)
+
+- **O filme** (`docs/cap5/historia_estrela.md`): 13 planos, a manhã seguinte à estrela. Mesmo formato das duas do capítulo 4, que não mudaram em nada.
+- **Como se chega nele:** o sino toca na beira do abismo (s4, marco `sino5`); pelo atalho volta-se à cidade; a praça está reunida, «Ouvir», o filme. `story/conto.ts`
+  agora conhece três histórias e conta sempre em ordem: quem não ouviu a 1ª ou a 2ª as ouve antes, um «Ouvir» para cada. Sem o sino da s4 (logo, sem `?cap5=1`) nada muda.
+- **O que fica:** o marco `conto3`, quatro folhas nas Conversas do caderno (a palavra, a fila, a volta, a palavra maior) e, no muro dele, à esquerda da moldura, a Casa
+  partida com três pessoas levando os baldes embora (`muralHistorias.ts`, `muralBaldes`). Na 3ª vez, «Estão todos aqui.» não se repete.

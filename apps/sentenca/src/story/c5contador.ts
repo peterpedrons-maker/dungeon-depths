@@ -1,5 +1,5 @@
 // OS TEXTOS DO CONTADOR NO CAPÍTULO 5: a 3ª história, «Balde de Água Fria» (o roteiro, plano a plano: docs/cap5/historia_estrela.md). SÓ TEXTO, irmão de
-// c4contador.ts. Aqui ele não narra em frases: diz um número, duas vezes o mesmo (base 6). O jogo nunca o traduz. Ainda fora do jogo
+// c4contador.ts. Aqui ele não narra em frases: diz um número, duas vezes o mesmo (base 6). O jogo nunca o traduz
 import { T, type Tx } from '../i18n';
 
 export const HISTORIA3: string[][] = [

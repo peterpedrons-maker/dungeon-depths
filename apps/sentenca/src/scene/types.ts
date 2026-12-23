@@ -189,7 +189,7 @@ export interface Ctx {
   emprestaDado(segue: ((o: { p: THREE.Vector3; q: THREE.Quaternion; s: number }) => void) | null, chega?: () => void): boolean;
   calaDado(secs: number): void; // o dado não puxa conversa por `secs` segundos (e o balão que estiver na tela some)
   faceQ(n: number): THREE.Quaternion; // o giro que vira a face `n` para +z
-  conto?(n: 1 | 2, done: () => void): void; // a história `n` do Contador, em filme a giz por cima do jogo (story/conto.ts); `done` = acabou ou foi pulada
+  conto?(n: 1 | 2 | 3, done: () => void): void; // a história `n` do Contador, em filme a giz por cima do jogo (story/conto.ts); `done` = acabou ou foi pulada
   cartao(n: number, qual?: 'open' | 'close'): void; // o cartão de FECHO do capítulo `n` por cima do jogo (sem travar): a saída da última sala, quando não há passagem
   fimPorAgora?(n: number): void; // (§280) o capítulo `n` é o último que existe: a tela «continua», com «Continuar explorando» (o jogo segue de onde parou)
   viaja?(): boolean; // (§271) entra na cabine desta sala (`cabines[0]`): a viagem para a outra metade. false = agora não dá
@@ -231,8 +231,8 @@ export interface Ctx {
   musica?(on: boolean): void;
   // O TEMA DO ESCRIVÃO (docs/som_escrivao.md): chamar a CADA QUADRO em que ele está à vista do jogador; parar de chamar desfaz o tema (e a música do
   // capítulo volta). 'longe' = atrás de uma janela, no alto; 'sala' = no mesmo lugar, à distância; 'perto' = frente a frente; 'fundo' = ele está ali,
-  // mas quem fala é a Casa; 'mudo' = o quarto sem som da s12. Fora da sala do jogador não faz nada
-  temaEscrivao?(modo: 'longe' | 'sala' | 'perto' | 'fundo' | 'mudo'): void;
+  // mas quem fala é a Casa; 'mudo' = o quarto sem som da s12; 'calado' = música nenhuma, nem o tema (a cena da nota). Fora da sala do jogador não faz nada
+  temaEscrivao?(modo: 'longe' | 'sala' | 'perto' | 'fundo' | 'mudo' | 'calado'): void;
   die: {
     readonly state: DieState;
     readonly face: number; // face do dado que está lá fora

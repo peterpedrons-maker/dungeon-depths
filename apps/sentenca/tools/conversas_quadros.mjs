@@ -196,6 +196,7 @@ const RECORTES = {
   // frase inteira, o cerco), pela opção --de
   'conto1-a': [0, 0, 1240], 'conto1-b': [230, 60, 1040], 'conto1-c': [200, 40, 1000], 'conto1-d': [0, 0, 1240], 'conto1-e': [140, 0, 1100],
   'conto2-a': [0, 40, 1160], 'conto2-b': [40, 20, 1200], 'conto2-c': [0, 40, 1160], 'conto2-d': [130, 20, 1100], 'conto2-e': [180, 90, 1040],
+  'conto3-a': [150, 120, 1000], 'conto3-b': [130, 200, 1020], 'conto3-c': [0, 60, 1240], 'conto3-d': [0, 14, 1240],
   'pro-1': [0, 60, 1280], 'pro-2': [0, 60, 1280], 'pro-3': [0, 20, 1280], 'pro-4': [0, 40, 1280],
 };
 async function gravura(page, png, rec) {

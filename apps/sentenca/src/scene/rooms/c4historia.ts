@@ -1,7 +1,7 @@
 // O CONTADOR CONTA (cap. 4, s10 «Os Que Ficaram»; docs/cap4/historias_contador.md; ROTEIRO.md «A CHEGADA DEPOIS DO SINO»). Só cena, nada trava o
 // caminho: quem não volta à praça não perde nada que o puzzle peça.
 //  · O SINO (`sinoChama`): toca de longe, tantas badaladas quanto o número da história, na sala onde o jogador acabou de fazer o que o chama (a porta
-//    da s11; a face nova na s17) e outra vez ao entrar na cidade.
+//    da s11; a face nova na s17) e outra vez ao entrar na cidade. A 3ª (cap. 5) é chamada da beira do abismo, sem pensamento (rooms/c5beira.ts).
 //  · A PRAÇA: os ecos já estão REUNIDOS em meia roda diante do Contador (os da praça e os das janelas desceram; os das três casas ficam: a gema deles não
 //    pode depender disto). A cidade continua com trinta e cinco. Ao chegar perto, as faixas de cinema e um olhar para eles; então «Ouvir».
 //  · O FILME (`ctx.conto`). Depois, eles vão embora um a um, os lugares deles voltam a ter gente, e ele volta a contar a cidade.
@@ -146,7 +146,7 @@ export function contadorConta(o: { ctx: Ctx; pai: THREE.Object3D; p: THREE.Vecto
         if (t >= ENTRA && preso) {
           solta();
           f = 'livre';
-          ctx.say([{ who: 'thought', text: CONTADOR_PENSA.reunidos }], { block: false });
+          if (n !== 3) ctx.say([{ who: 'thought', text: CONTADOR_PENSA.reunidos }], { block: false }); // (na 3ª ele já sabe por que estão ali: docs/cap5/textos.md §5)
         }
       } else if (f === 'dispersa') {
         t += dt;

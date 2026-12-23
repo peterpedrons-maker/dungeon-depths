@@ -5,7 +5,7 @@
 // O navegador só libera áudio depois de um toque/tecla: unlock() cria tudo nesse momento.
 import { chapterRoom, type ChapterRoom } from './ambience';
 import { A_TOA, A_TOA_ESPERA, C4_AT, C4_FILES, cap4, lugar4, type Mesa } from './audioCap4';
-import { cap5, deslizar, longe5, lugar5, type EntaoSom } from './audioCap5';
+import { barra5, cap5, deslizar, longe5, lugar5, type EntaoSom } from './audioCap5';
 import { phrase2, type Note2 } from './music2';
 import { phrase3, PROG3 } from './music3';
 import { phrase4, PROG4 } from './music4';
@@ -243,7 +243,7 @@ const sstep = (a: number, b: number, x: number) => {
 const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
 
 // Muda quando qualquer arquivo de áudio é trocado: força o navegador/PWA a baixar de novo
-const AUDIO_VERSION = 30;
+const AUDIO_VERSION = 31;
 
 const SFX_FILES = [
   'step_stone_l', 'step_stone_r', 'step_stair_l', 'step_stair_r', 'step_rubble_l', 'step_rubble_r', 'step_rug', 'step_plate', 'step_water',
@@ -1061,7 +1061,7 @@ export class Sfx {
   private c4Raw = new Map<string, ArrayBuffer>();
   private c4On = false;
   private c4Gen = 0;
-  private c4L: Record<FonteSom | 'cav' | 'desliza' | 'luz', LazyLoop | null> | null = null;
+  private c4L: Record<FonteSom | 'cav' | 'desliza' | 'luz' | 'bola0' | 'bola1' | 'bola2', LazyLoop | null> | null = null;
   private bicaTom = 1; // (a altura da última bica: saindo de perto, ela some sem mudar de altura)
   private c4Tick() {
     const want = !!this.vg || this.contoN > 0 || (this.amb.chapter ?? 1) >= 4;
@@ -1115,6 +1115,10 @@ export class Sfx {
       // (o Deslizar, docs/cap5/som.md)
       desliza: mk('c5_desliza', { pan: true, verb: [this.space, 0.2] }),
       luz: mk('c4_brilho', { lp: 5200, pan: true, verb: [this.space, 0.35] }),
+      // (as três bolas de ferro da s5, cada uma na altura dela: o mesmo arquivo)
+      bola0: mk('c5_rola', { lp: 5000, pan: true, verb: [this.space, 0.25] }),
+      bola1: mk('c5_rola', { lp: 3600, pan: true, verb: [this.space, 0.25] }),
+      bola2: mk('c5_rola', { lp: 2600, pan: true, verb: [this.space, 0.25] }),
     };
   }
   // (do `ambientTick`, ~10 vezes por segundo) as águas e o cristal por perto, e o ar da caverna em volta das ruínas
@@ -1964,6 +1968,10 @@ export class Sfx {
           this.fundo = { em: now, k: v, pan }; // (a cada passo do voo: só diz onde ele está)
           break;
         }
+        if (key?.startsWith('rola')) {
+          this.rola(+key[4], key[5], v, pan);
+          break;
+        }
         cap5(this.mesa(), key ?? '', v, pan);
         break;
       case 'lugar4':
@@ -2415,9 +2423,28 @@ export class Sfx {
     if (!this.ac) return;
     Object.assign(this.entaoV, { luz: k, luzPan: pan, luzEm: this.ac.currentTime });
   }
+  // A BOLA DE FERRO correndo na calha (s5, docs/cap5/som.md), chamada a cada quadro enquanto ela rola: `tam` 0 a 2; `piso` 'c' = chapa, 'g' = grade estreita,
+  // 'l' = grade larga (as barras batem embaixo dela, no ritmo do vão, a 2,1 m/s). Sem chamada por 0,1 s, cala: ela caiu da ponta
+  private bolaV = [0, 1, 2].map(() => ({ em: -9, v: 0, pan: 0, barra: 0 }));
+  private rola(tam: number, piso: string, v: number, pan: number) {
+    const b = this.bolaV[tam];
+    if (!b || !this.ac) return;
+    const now = this.ac.currentTime;
+    if (now - b.em > 0.1) b.barra = now + 0.05;
+    Object.assign(b, { em: now, v: v * (piso === 'c' ? 1 : 0.55), pan });
+    if (piso === 'c') return;
+    for (; b.barra < now + 0.05; b.barra += piso === 'g' ? 0.114 : 0.186) barra5(this.mesa(), tam, v, pan, Math.max(0, b.barra - now));
+  }
   private entaoTick(now: number) {
     const L = this.c4L;
     if (!L) return;
+    this.bolaV.forEach((b, i) => {
+      const q = L[`bola${i}` as 'bola0'];
+      const on = this.mode !== 2 && !this.amb.paused && now - b.em < 0.1;
+      if (!q || (!on && !q.playing)) return;
+      q.set(on ? [0.1, 0.15, 0.2][i] * b.v : 0, now, on ? 0.04 : 0.03, [1.55, 1.15, 0.85][i]);
+      if (on) q.pan?.pan.setTargetAtTime(Math.max(-1, Math.min(1, b.pan)) * 0.7, now, 0.08);
+    });
     const e = this.entaoV;
     const on = this.mode !== 2 && !this.amb.paused;
     const c = on && now - e.correEm < 0.25 ? e.corre : 0;
@@ -2566,6 +2593,7 @@ export class Sfx {
     const ac = this.ac;
     if (!ac) return;
     const now = ac.currentTime;
+    if (key === 'lago') return this.vozLago(now);
     if (now - this.vozAt < 0.27) return;
     if (key !== this.vozKind || now - this.vozAt > 1.6) this.vozK = 0; // (uma linha nova: do 1º risco)
     this.vozKind = key;
@@ -2580,6 +2608,22 @@ export class Sfx {
       this.duckUntil = Math.max(this.duckUntil, now + 0.6);
       this.sample(file, 0.1, 0.9, 0, 1.2, 0, 1700, off, dur);
     }
+  }
+  // e A PERGUNTA DELE, do outro lado do lago («Água Parada», docs/cap5/som.md): a 10 m, por cima da água, o giz só BATE (nunca risca) e a sala inteira devolve. A
+  // última marca vem depois de uma pausa (0,6 s) e fica sozinha: um toque mais cheio e dois pontos, o sinal que o jogador acabou de ler na folha
+  private lagoV = { em: -9, ini: 0, n: 0, so: false };
+  private vozLago(now: number) {
+    const q = this.lagoV;
+    const pausa = now - q.em;
+    q.em = now;
+    if (pausa > 0.55) Object.assign(q, { ini: now, n: 0, so: pausa < 3 });
+    if (q.so && q.n > 2) return;
+    if (now - q.ini < (q.so ? [0, 0.44, 0.74][q.n] : q.n * 0.29) - 0.02) return;
+    const cheio = q.so && q.n === 0;
+    if (!q.so && q.n === 0) this.duckMusic(0.5, 6, 3);
+    this.duckUntil = Math.max(this.duckUntil, now + 0.6);
+    this.sample('chalk1', cheio ? 0.28 : [0.24, 0.18, 0.21][q.n % 3], cheio ? 0.7 : [0.84, 0.88, 0.8][q.n % 3], 0, 1, 0, 2300, 0.3, cheio ? 0.13 : 0.085, true);
+    q.n++;
   }
   // A MÁQUINA DE ESPELHOS DE «SOZINHA» (§216). Só ferro, pedra e engrenagem; nada diz o que a Casa vai decidir: a tecla é a mesma pedra para as
   // três (o ABRIR só um pouco mais grave, aceito ou recusado), o giro é o mesmo quantos pilares girem, o pilar afunda igual com o dado e com o eco.

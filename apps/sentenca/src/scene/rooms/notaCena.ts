@@ -148,6 +148,7 @@ export function cenaNota(kit: Kit, ctx: Ctx, C: NotaLugar) {
   };
   const caiu = () => {
     noChao();
+    som('folhaPara', PARA);
     ctx.milestone('nota5caiu');
     segura(false);
     ctx.cutscene?.(null);
@@ -214,6 +215,8 @@ export function cenaNota(kit: Kit, ctx: Ctx, C: NotaLugar) {
     pose.headYaw = pose.headPitch = 0;
     HA.set(-0.12, 1.12, 0.42);
     let r = 4;
+    // (o som, docs/cap5/som.md) o tema dele só enquanto ele lê, parado; dali até a porta, música nenhuma
+    ctx.temaEscrivao?.(f === 'espera' ? 'mudo' : 'calado');
     if (ctx.here()) ctx.calaDado(3); // (o dado fica quieto a cena inteira, até a porta abrir)
 
     if (f === 'espera') {
@@ -296,7 +299,7 @@ export function cenaNota(kit: Kit, ctx: Ctx, C: NotaLugar) {
         quando('pergunta');
         window.setTimeout(() => {
           if (g !== gen) return;
-          ctx.say([{ who: 'escrivao', glyphs: C5_NOTA.fala, resta: true }], { block: true, onEnd: () => g === gen && (segura(false), quando('cala')) });
+          ctx.say([{ who: 'escrivao', glyphs: C5_NOTA.fala, resta: true, voz: 'lago' }], { block: true, onEnd: () => g === gen && (segura(false), quando('cala')) });
         }, fora ? 850 : 50);
       }
     } else if (f === 'pergunta') {
@@ -376,7 +379,7 @@ export function cenaNota(kit: Kit, ctx: Ctx, C: NotaLugar) {
       pisa += (dt * 1.05) / 0.742;
       if (pisa >= 1) {
         pisa -= 1;
-        if (ctx.here()) ctx.sfx('lugar4', 'escPasso', V(s.x, s.y, s.z), 0.5 * s.alpha);
+        if (ctx.here()) ctx.sfx('lugar4', 'escPasso', V(s.x, s.y, s.z), 0.7 * s.alpha);
       }
     } else pisa = 0.6;
     H.lerp(HA, 1 - Math.exp(-dt * r));

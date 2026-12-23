@@ -151,6 +151,7 @@ export function buildC5AguaParada(ctx: Ctx): Room {
     return Math.min(SAC.y, MARG.y + Math.ceil((z - ESC.zLow) / dz - 1e-6) * sobe);
   };
   let doorK = 0;
+  let fechada = false; // (a porta foi vista fechada: ao carregar um jogo em que ela já abriu, ela não soa)
   if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__c5agua = () => ({ ...cena.estado(), doorK, recarrega: () => ((doorK = 0), cena.recarrega()) });
 
   return {
@@ -173,7 +174,13 @@ export function buildC5AguaParada(ctx: Ctx): Room {
     fog: { color: '#0a0814', near: 18, far: 40 },
     ambient: { color: 0x7a74a4, intensity: 1.9 },
     boxes: [...boxes, ...kit.boxes],
-    ambience: { size: 0.95, quiet: true },
+    // (docs/cap5/som.md) nem um som de água até ele ir embora: só a pedra enorme em volta. Depois, uma gota rara, funda, do outro lado da parede do norte
+    ambience: {
+      size: 0.95,
+      quiet: true,
+      quarto: { trickle: 0, trickleNear: 0, dripBase: 0, air: 0.012, caverna: 0.05, windTone: 0.4, verbLP: 7600 },
+      raros: [{ som: 'c5gota', cada: [20, 48], x: 3, y: -6, z: 7, r: 60, v: 1.3, quando: () => doorK >= 1 }],
+    },
     surfaceAt: () => 'stone',
     interactables: cena.interactables,
     rects: () => [...rects, ...kit.rects, ...door.rects(doorK > 0.6), ...entrance.rects()],
@@ -200,10 +207,11 @@ export function buildC5AguaParada(ctx: Ctx): Room {
       andaLuz5(U, kit, t);
       agua.update();
       cena.update(dt, t);
-      if (cena.porta() && doorK < 1) {
-        const antes = doorK;
+      if (!cena.porta()) fechada = true;
+      else if (doorK < 1) {
+        // (o som tem os mesmos 3,2 s: docs/cap5/som.md)
+        if (doorK === 0 && fechada) ctx.sfx('lugar4', 'c5porta', V(SAI, MARG.y + 1, Z0), ctx.here() ? 1 : 0.3);
         doorK = Math.min(1, doorK + dt / 3.2);
-        if (antes < 0.5 && doorK >= 0.5) ctx.sfx('door', undefined, V(SAI, MARG.y + 1, Z0), 0.6);
       }
       door.setOpen(doorK);
     },

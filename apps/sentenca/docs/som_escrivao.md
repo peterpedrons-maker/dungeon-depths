@@ -32,6 +32,7 @@ ouça, o tema baixa à metade.
 | A Varanda (`c3varanda.ts`) | `longe` |
 | Sempre Embaixo da Luz (`c3sempreembaixo.ts`), só na travessia | `longe` |
 | Sem Nome (`semnomeCena.ts`) | `mudo` |
+| Água Parada (`notaCena.ts`) | `mudo` enquanto ele lê; depois `calado` (música nenhuma, nem o tema) até ele sumir |
 
 **Não aparece** em Levadiças, Encharcada nem Todos Contra Mim.
 

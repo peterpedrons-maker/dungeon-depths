@@ -93,6 +93,7 @@ const O5 = [
   ['A Beira', 'ecos parados junto do lago (s4)', 'c5abismo', /makeEco\(/],
   ['A Beira', 'o atalho s4 → s1 (a tampa por baixo)', 'c5pedramolhada', /milestone\('atalho5'\)/],
   ['A Beira', 'o sino da cidade toca (s4)', 'c5beira', /sfx\('sino', 'a3'/],
+  ['A Beira', 'a 3ª história do Contador, a estrela (o sino da s4 → a cidade)', 'conto', /3: 'sino5'/],
   ['Ferrugem', 'folha p41, o esconderijo (s5)', 'c5ferrovelho', /"folha": "p41"/],
   ['Ferrugem', 'achados ACIMA e ABAIXO, nas teclas (s5)', 'c5ferrovelho', /"teclas": \[[^\]]*"acima", "abaixo"/],
   ['Água Parada', 'A NOTA (s6)', 'notaCena', /diary\.addPage\('nota'\)/], ['Água Parada', 'a folha «Autos» (s6)', 'notaCena', /diary\.folhaAutos\(\)/],
@@ -108,7 +109,6 @@ const O5 = [
   ['s15', 'gema 3, a constelação C11, só no reflexo (s15)'],
   ['s16', 'o altar do Atravessar, o cartão de fecho e o elevador de pedra (s16)'],
   [null, 'gema 4, o segredo de volta (O Fogo que Corre, cap. 1)'],
-  [null, 'a 3ª história do Contador, a estrela (a cidade)'],
 ];
 let falta5 = 0;
 for (const [sala, nome, arq, prova] of O5) {

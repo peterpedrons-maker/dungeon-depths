@@ -13,6 +13,7 @@
 
 import { T, type Tx } from '../i18n';
 import { HISTORIA1, HISTORIA1_TITULO, HISTORIA2, HISTORIA2_TITULO } from './c4contador';
+import { HISTORIA3, HISTORIA3_BALAO1, HISTORIA3_BALAO2, HISTORIA3_TITULO } from './c5contador';
 
 export interface ConvPart {
   id: string; // (salvo no aparelho: não mudar) também o nome do arquivo do quadro
@@ -143,6 +144,20 @@ export const CONVERSAS: Conv[] = [
       { id: 'conto2-c', sala: '—', falas: [HISTORIA2[1]] },
       { id: 'conto2-d', sala: '—', falas: [HISTORIA2[2]] },
       { id: 'conto2-e', sala: '—', falas: [HISTORIA2[3]] },
+    ],
+  },
+  // ── capítulo 5: a 3ª história dele, na mesma praça (docs/cap5/historia_estrela.md, seção 8): os dois balões e os dois números iguais ──
+  {
+    id: 'conto3',
+    cap: 5,
+    lugar: 'Os Que Ficaram',
+    titulo: HISTORIA3_TITULO,
+    depois: false,
+    parts: [
+      { id: 'conto3-a', sala: '—', falas: [HISTORIA3_BALAO1] },
+      { id: 'conto3-b', sala: '—', falas: [HISTORIA3[0]] },
+      { id: 'conto3-c', sala: '—', falas: [HISTORIA3[1]] },
+      { id: 'conto3-d', sala: '—', falas: [HISTORIA3_BALAO2] },
     ],
   },
 ];

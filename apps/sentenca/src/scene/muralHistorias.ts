@@ -1,5 +1,6 @@
 // O QUE FICA NO MURO DA PRAÇA depois de cada história do Contador (docs/cap4/historias_contador.md, «A parede, fechando»): na 1ª, a cidade com a Casa
-// atrás; na 2ª, ao lado, a Casa de volta à cova, vista de cima, com a boca do UM. Riscados pelo mesmo pincel dos murais (muralgiz.ts), e ficam para sempre.
+// atrás; na 2ª, ao lado, a Casa de volta à cova, vista de cima, com a boca do UM; na 3ª (cap. 5), à esquerda das duas, a
+// Casa partida e a fila que volta com os baldes cheios. Riscados pelo mesmo pincel dos murais (muralgiz.ts), e ficam para sempre.
 import { circle, sun, type CItem } from './muralgiz';
 
 export const MURAL_W = 60;
@@ -57,4 +58,36 @@ export function muralBoca(): CItem[] {
     { p: beira(21.5, 8.6, 0.05, 1.05), c: true },
     { p: beira(21.5, 8.6, Math.PI - 1.05, Math.PI - 0.05), c: true },
   ];
+}
+// a Casa partida, à direita, e a fila que se afasta dela com os baldes cheios (o último quadro do filme, ui/conto/baldes2.ts)
+export function muralBaldes(): CItem[] {
+  const gy = 30;
+  // a Casa de quina, com a mordida no alto da quina da frente (o que a estrela levou)
+  const [ax, bx, cx, h] = [34, 44, 56, 19];
+  const itens: CItem[] = [
+    { p: [[bx - 4.5, gy - h - 0.6], [ax, gy - h - 1.8], [ax, gy - 2.6], [bx, gy], [cx, gy - 3], [cx, gy - h - 2.4], [bx + 5.5, gy - h - 0.4]] },
+    { p: [[bx - 4.5, gy - h - 0.6], [bx - 3, gy - h + 3.6], [bx - 1.2, gy - h + 4.2], [bx, gy - h + 8], [bx + 1.8, gy - h + 5.2], [bx + 3.4, gy - h + 4.6], [bx + 5.5, gy - h - 0.4]] },
+    { p: [[ax, gy - h - 1.8], [bx + 1.5, gy - h - 5], [cx, gy - h - 2.4]] },
+    { p: [[bx, gy - h + 8], [bx, gy]] },
+    { p: [[bx + 6.5, gy - 11], [bx + 8, gy - 8.4], [bx + 6.8, gy - 6], [bx + 8.6, gy - 3.4]] }, // (a racha por onde a luz desceu)
+    { dot: [ax + 3, gy - 14.5, 0.95] },
+    { dot: [ax + 7, gy - 7, 0.95] },
+    { dot: [bx + 9.4, gy - 14.6, 0.95] },
+    { dot: [bx + 3.2, gy - 5.4, 0.95] },
+    { p: [[2, gy + 2.6], [58, gy + 2.6]] },
+  ];
+  // a fila: cada um com o balde na mão, virado para longe da Casa
+  for (let i = 0; i < 3; i++) {
+    const x = 7.5 + i * 10.5;
+    const y = gy + 2.4;
+    itens.push(
+      { p: circle(x, y - 16, 2, 2.2, 9), c: true },
+      { p: [[x, y - 13.6], [x - 2.4, y - 5], [x + 2.4, y - 5], [x, y - 13.6]] }, // (o corpo, de um risco só)
+      { p: [[x - 1, y - 5], [x - 2.2, y]] },
+      { p: [[x + 1, y - 5], [x + 2.4, y]] },
+      { p: [[x, y - 12], [x - 4.6, y - 7.4]] }, // (o braço, até a alça)
+      { p: [[x - 6.6, y - 6.4], [x - 6, y - 1.8], [x - 3.8, y - 1.8], [x - 3.2, y - 6.4], [x - 6.6, y - 6.4]] },
+    );
+  }
+  return itens;
 }

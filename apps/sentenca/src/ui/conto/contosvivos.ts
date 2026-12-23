@@ -73,7 +73,7 @@ const LISTA2: PlanoConto[] = [
   { d: 3.5, f: oPreto, ato: 4, sons: [[0, 'c2longe'], [1.7, 'c2preto']] }, // 16
 ];
 
-// ══ 3 · A ESTRELA («Balde de Água Fria», cap. 5; docs/cap5/historia_estrela.md) ══ os treze planos, com os sons (docs/cap5/som.md); a história ainda não entra na praça nem no jogo (`?vitrine=conto&h=3`)
+// ══ 3 · A ESTRELA («Balde de Água Fria», cap. 5; docs/cap5/historia_estrela.md) ══ os treze planos, com os sons (docs/cap5/som.md); toca na praça depois do sino da beira do abismo (`?vitrine=conto&h=3`)
 const LISTA3: PlanoConto[] = [
   { nr: 1, d: 5.0, f: oClarao, ato: 0, sons: [[0, 'c3dorme'], [1.3, 'c3clarao'], [2.6, 'c3baque'], [3.05, 'c3senta']] }, // 1 o clarão na janela
   { nr: 2, d: 5.5, f: aPalavraVem, ato: 0, sons: [[1.75, 'c3porta'], [2.6, 'c3porta'], [3.4, 'c3porta'], [4.35, 'c3sai']] }, // 2 a palavra vem sozinha pela rua

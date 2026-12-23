@@ -1,6 +1,6 @@
 # A 3ª história do Contador · «A manhã dos baldes» (capítulo 5) · roteiro de filmagem (narrador, 23/12)
 
-> **Estado: os 13 planos filmados, sem som (§9), ainda fora do jogo; falta o Pedro ver o filme.** A ideia foi aprovada pelo Pedro em 23/12 (`docs/cap5/planta.md` §8). O formato é o das duas primeiras
+> **Estado: filmado, com música e sons, visto e aprovado pelo Pedro, e no jogo (23/12; `DESIGN.md` §288), atrás de `?cap5=1` como o resto do capítulo.** A ideia foi aprovada pelo Pedro em 23/12 (`docs/cap5/planta.md` §8). O formato é o das duas primeiras
 > (`docs/cap4/historias_contador.md`), que estão fechadas e não mudam. A verdade dos autores: `HISTORIA.md` B12 (a luz fria) e B9 (ninguém acendeu nada).
 
 | | |
@@ -216,7 +216,7 @@ continua faltando (seção 8).
 
 O plano 9 ficou 1,5 s mais comprido do que no roteiro, a pedido do Pedro: as pessoas ficam no quadro antes de a câmera descer.
 
-Vê-se em `?vitrine=conto&h=3`, sem som. Não está na praça, não grava marco nem folhas.
+Vê-se em `?vitrine=conto&h=3`. No jogo: o sino da beira (s4, marco `sino5`) → a praça da cidade → «Ouvir» → o marco `conto3`, quatro folhas nas Conversas e o desenho no muro dele.
 
 **Onde está** (`src/ui/conto/`): `baldes3.ts` (o pó; planos 1 e 2), `baldes4.ts` (3, 4, 5 e 10), `baldes.ts` (as pessoas, o balde, a Casa ao sol; 6 e 9), `baldes5.ts` (7, 8, 11 e 12),
 `baldes2.ts` (13 e o desenho do muro). As linhas, os balões e o título: `src/story/c5contador.ts`. A lista e os tempos: `LISTA3` em `contosvivos.ts`.
