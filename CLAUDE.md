@@ -44,7 +44,7 @@ sob `apps/`. Cada jogo é um projeto Vite completo e isolado: seu próprio `pack
 - `apps/vila-do-forno/` — (nome provisório) demonstração jogável de outro jogo, em pixel art isométrica: uma vila de ceramistas original,
   doze personagens próprios (três pessoas, seis bichos e três evoluções) em 8 direções, cada um com um poder visual. Ainda sem inimigos nem
   batalha, e só em português. O motor é `src/vila.js`; a arte se refaz pelos scripts de `tools/` (personagens em Python, cenário no Blender);
-  como, no `README.md` da pasta.
+  como, no `README.md` da pasta. O universo (os **Feitos**, coisas feitas à mão que acordaram) e a história: `HISTORIA.md` da pasta.
 
 ## Onde estamos (sentenca)
 

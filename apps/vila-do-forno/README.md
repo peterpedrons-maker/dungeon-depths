@@ -3,6 +3,8 @@
 Demonstração jogável em pixel art isométrica: uma vila de ceramistas original, com doze personagens próprios (três pessoas, seis bichos e
 três evoluções). Ainda não há inimigos nem batalha: os poderes são só visuais. Textos só em português por enquanto.
 
+A história e o universo estão em `HISTORIA.md` (com todos os segredos do enredo).
+
 ## Rodar
 
     npm install
