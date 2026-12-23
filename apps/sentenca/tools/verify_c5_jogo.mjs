@@ -1,6 +1,6 @@
 // AS SALAS DO CAPÍTULO 5 NO JOGO (?cap5=1): a solução de cada uma posta com o motor de verdade (engine/entao.ts) e a porta que abre; um erro que a
 // Casa recusa. PEDE SERVIDOR: npx vite --config vite.nohmr.config.ts --port 5321 --strictPort
-// Uso: node tools/verify_c5_jogo.mjs [--url http://127.0.0.1:5321/] [--fotos <pasta>] [--sala pedramolhada|escorregao|frionospes|ferrugem]. A prova de solução única é dos tools/verify_c5_<sala>.mjs.
+// Uso: node tools/verify_c5_jogo.mjs [--url http://127.0.0.1:5321/] [--fotos <pasta>] [--sala pedramolhada|escorregao|frionospes|ferrugem|aguaparada]. A prova de solução única é dos tools/verify_c5_<sala>.mjs.
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 const args = process.argv.slice(2);
@@ -8,7 +8,7 @@ const opt = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] : undefined);
 const URL0 = opt('--url') ?? 'http://127.0.0.1:5321/';
 const FOTOS = opt('--fotos');
 const SO = opt('--sala');
-const NOME = { pedramolhada: 'Pedra Molhada', escorregao: 'Escorregão', frionospes: 'Frio nos Pés', ferrugem: 'Ferrugem' };
+const NOME = { pedramolhada: 'Pedra Molhada', escorregao: 'Escorregão', frionospes: 'Frio nos Pés', ferrugem: 'Ferrugem', aguaparada: 'Água Parada' };
 let chromium;
 try {
   ({ chromium } = createRequire(import.meta.url)('playwright'));
@@ -306,12 +306,73 @@ async function s5() {
   ok(veio, 's5: da beira, andando em frente pela porta do oeste, chega-se ao patamar');
   await foto('chegada');
 }
-const FAZ = { pedramolhada: s1, escorregao: s2, frionospes: s3, ferrugem: s5 };
+// ÁGUA PARADA (docs/cap5/textos.md §7): a cena da nota inteira; pular a queda da folha; e o jogo fechado no meio, em cada um dos três marcos
+async function s6() {
+  const { page, i, ate, vai, foto } = await abre('aguaparada');
+  const fase = (f, ms = 60000) => ate((f) => window.__c5agua().f === f, f, ms);
+  const recarrega = () => page.evaluate(() => window.__c5agua().recarrega());
+  const margem = () => vai(0.2, -15.2, 8.9, 5, -6.6, 1);
+  await foto('entrada');
+  await margem();
+  ok(await fase('tenta', 80000), 's6: na margem, ele tenta ler a folha');
+  ok(await fase('solta'), 's6: e a solta');
+  await page.keyboard.down('Space');
+  ok(await fase('chao', 20000), 's6: a folha para na margem (a queda se pode pular)');
+  await page.keyboard.up('Space');
+  await recarrega();
+  ok(await fase('chao', 20000), 's6: fechar o jogo com a folha no chão: ela continua lá');
+  await vai(0.2, -15.2, 1.4, 1, -15.6, 1); // (olhando para ela: com os olhos nele, no alto, o aviso não aparece)
+  ok(await ate(() => window.__mdd.inv().prompt === 'Pegar a folha', null, 25000), 's6: «Pegar a folha»');
+  await foto('folha');
+  await page.keyboard.press('e');
+  ok(await fase('le', 20000), 's6: pegar abre o caderno');
+  ok(await ate(() => window.__mdd.newPage() === null, null, 60000), 's6: a folha entra no lugar dela');
+  await foto('caderno');
+  await page.evaluate(() => window.__mdd.diary(false));
+  ok(await fase('volta', 20000), 's6: o caderno fecha');
+  await recarrega();
+  await vai(-8.5, -3, 8.9, 5, -6.6, 3);
+  await page.waitForTimeout(2500);
+  ok((await page.evaluate(() => window.__c5agua().f)) === 'volta', 's6: com o jogador longe, ele espera para perguntar');
+  await margem();
+  ok(await fase('pergunta', 40000), 's6: de volta à margem, a pergunta');
+  await ate(() => document.querySelectorAll('.dlg-tile').length === 3, null, 20000);
+  await foto('pergunta');
+  ok(await fase('cala', 30000), 's6: a pergunta passa sozinha');
+  ok(await fase('letra', 40000), 's6: ele vai embora pela fenda');
+  ok(await ate(() => window.__c5agua().doorK >= 1, null, 60000), 's6: os dois pensamentos, e a porta abre');
+  const fl = await page.evaluate(() => window.__mdd.flags());
+  ok(fl.nota5 && fl.nota5caiu, 's6: os marcos ficam salvos');
+  await recarrega();
+  ok(await fase('fim', 20000), 's6: depois de tudo, a laje vazia e nada se repete');
+  // da s5 até aqui, a pé: pela porta do chão, pelo corredor (que vira duas vezes), até a sacada
+  await page.evaluate((b) => window.__mdd.placeIn(b, 6.8, -4, -Math.PI / 2, 0), i - 1);
+  const onde = () => page.evaluate(() => { const s = window.__mdd.state(); return [s.room, s.x, s.z]; });
+  const [, x0, z0] = await onde();
+  let veio = false;
+  for (const yaw of [-Math.PI / 2, Math.PI, Math.PI / 2]) {
+    const [, x, z] = await onde();
+    await page.evaluate(([b, x, z, y]) => window.__mdd.placeIn(b, x, z, y, 0), [i - 1, 6.8 + x - x0, -4 + z - z0, yaw]);
+    await page.waitForTimeout(400);
+    await page.keyboard.down('w');
+    for (let k = 0, u = ''; k < 40 && !veio; k++) {
+      await page.waitForTimeout(500);
+      const s = await onde();
+      veio = s[0] === i;
+      if (k > 2 && String(s) === u) break;
+      u = String(s);
+    }
+    await page.keyboard.up('w');
+  }
+  ok(veio, 's6: do Ferro-Velho, andando, chega-se à sacada');
+  await foto('chegada');
+}
+const FAZ = { pedramolhada: s1, escorregao: s2, frionospes: s3, ferrugem: s5, aguaparada: s6 };
 if (SO) await FAZ[SO]();
 else {
   await Promise.all([s1(), s2()]);
   await s3();
-  await s5();
+  await Promise.all([s5(), s6()]);
 }
 ok(erros.length === 0, `sem erros no navegador ${erros.slice(0, 2).join(' | ')}`);
 await browser.close();

@@ -13890,7 +13890,7 @@ onde se olha. `&de=beira|parapeito|fundo` escolhe onde se começa; `&aceso=1` ac
   para o som não dizer mais do que se vê. A pergunta ENTÃO (q22) vem no corredor para a s4.
 - **Fraco, sabido:** os números dos pinos só se leem de 4 a 5 m; a parede do oeste é vazia; o prato que encosta e a recusa quase se fundem no ouvido.
 
-## 286. Cap. 5, s6 «Água Parada»: a cena da nota (23/12; em forma simples, ainda fora da lista de salas)
+## 286. Cap. 5, s6 «Água Parada»: a cena da nota (23/12; em forma simples, com `?cap5=1`)
 
 - **O que é** (`docs/cap5/textos.md` §7; `HISTORIA.md` E5): sala sem puzzle. O Escrivão, numa laje fora do alcance, tenta ler a folha dela, não consegue e a
   solta; ela escorrega por uma língua de pedra polida até a margem do jogador. Pegar abre o caderno no relato, e a folha entra no lugar de onde foi arrancada.
@@ -13901,4 +13901,4 @@ onde se olha. `&de=beira|parapeito|fundo` escolhe onde se começa; `&aceso=1` ac
   caderno (pegou) e `nota5` (acabou). Fechar o jogo entre dois marcos volta na fase certa. Pular a queda deixa a folha na margem: pegar nunca é pulado.
 - **Peças novas do motor, que servem a outras cenas:** o caderno que recebe uma folha (`book/pages.ts` `notaDela`, `book/book3d.ts`), a folha «Autos»
   (`diary.folhaAutos`, os nomes das salas na ordem do caminho, `plan.ts` `CAMINHO`) e a fala com `resta` (`story/dialogue.ts`: só o último glifo fica).
-- **Falta:** ligar na planta e na lista de salas (depois da s5), a arte, os sons (papel na pedra, o giz dele, a gota, a porta longe) e a leitura às cegas da nota.
+- **Falta:** a arte (e o corredor da s5, que na planta é uma varanda aberta para o abismo), os sons (papel na pedra, o giz dele, a gota, a porta longe) e a leitura às cegas da nota.
