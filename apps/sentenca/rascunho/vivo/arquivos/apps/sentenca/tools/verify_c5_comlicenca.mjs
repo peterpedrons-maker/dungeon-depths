@@ -49,11 +49,16 @@ function regiao(E, de) {
   }
   return v;
 }
-const chave = (E, v) => `${E.map((p) => `${p.tipo[0]}${p.c}${p.r}`).sort().join()}|${v.has('fora') ? 'fora' : [...v].sort()[0]}`;
+const chaveE = (E) => E.map((p) => `${p.tipo[0]}${p.c}${p.r}`).sort().join();
+// o jogador em qualquer lugar vago (quem corre na frente da pedra enquanto ela anda pode acabar do outro lado dela): a conta mais folgada que há
+const TUDO = { has: () => true, solto: true };
+const chave = (E, v) => v.solto ? chaveE(E) : `${E.map((p) => `${p.tipo[0]}${p.c}${p.r}`).sort().join()}|${v.has('fora') ? 'fora' : [...v].sort()[0]}`;
+const ocupada = (E, w) => w !== 'fora' && [...T.pilares, ...E.map((p) => [p.c, p.r])].some(([c, r]) => c === w[0] && r === w[1]);
 // todas as posições; `o.regra` = outra regra; `o.pode(n, i, d, mov)` = proibir empurrões. A que abre a porta com o vão ao alcance é um fim
 function mapa(ini, o = {}) {
   const f = o.regra ?? empurra;
-  const nos = [{ E: ini, v: regiao(ini, 'fora'), d: 0, pai: -1, m: null, s: [] }];
+  const reg = o.solto ? () => TUDO : regiao;
+  const nos = [{ E: ini, v: reg(ini, 'fora'), d: 0, pai: -1, m: null, s: [] }];
   const ix = new Map([[chave(ini, nos[0].v), 0]]);
   const R = { nos, dep: 0, fins: [], abertas: [] };
   for (let k = 0; k < nos.length; k++) {
@@ -63,11 +68,11 @@ function mapa(ini, o = {}) {
       if (p.tipo === 'porta') return;
       for (const d in DIRS) {
         const w = atras(T, p.c, p.r, d);
-        if (!w || !n.v.has(String(w))) continue;
+        if (!w || !n.v.has(String(w)) || ocupada(n.E, w)) continue;
         const E = n.E.slice();
         const mov = f(T, E, i, d);
         if (!mov.length || (o.pode && !o.pode(n, i, d, mov))) continue;
-        const v = regiao(E, w);
+        const v = reg(E, w);
         if (abriu(T, E)) {
           R.abertas.push({ E, w });
           if (v.has(T.porta.join())) {
@@ -176,6 +181,24 @@ console.log('2. A solução');
   check(nec.filter(Boolean).length >= 3, 'há mais de um passo que nenhuma solução contorna');
   const fimIgual = new Set(R.fins.map((f) => vista(R.nos[f.k].E)));
   check(fimIgual.size === 1, 'e toda solução, curta ou comprida, chega à porta com as pedras nos mesmos lugares: a resposta é uma só');
+}
+
+{
+  const L = mapa(INI, { solto: true });
+  const fim = new Set(L.fins.map((f) => chaveE(L.nos[f.k].E)));
+const comum = [...fim].reduce((a, k) => a.filter((x) => k.split(',').includes(x)), [...fim][0].split(','));
+  check(L.dep === R.dep && curtos(L) === 1 && comum.length === INI.length - 1, `quem corre na frente de uma pedra em movimento não ganha atalho: continuam ${L.dep} empurrões, os mesmos, e o mesmo arranjo (${comum.join(' ')}; só a baixa que sobra pode estar noutro lugar)`);
+  // e em nenhum bolso ele fica sem o que fazer: ou chega à porta, ou tem uma pedra que empurrar
+  let bolso = 0;
+  for (const n of L.nos)
+    for (let k = 0; k < T.W * T.H; k++) {
+      const v = regiao(n.E, [k % T.W, Math.floor(k / T.W)]);
+      if (!v.size || v.has('fora')) continue;
+      if ([[-1, 1], [0, 1], [1, 1]].some(([a, b]) => v.has(`${T.porta[0] + a},${T.porta[1] + b}`))) continue;
+      const anda = n.E.some((p, i) => 'LONS'.split('').some((d) => { const w = atras(T, p.c, p.r, d); return w && v.has(String(w)) && empurra(T, n.E.slice(), i, d).length; }));
+      if (!anda) bolso++;
+    }
+  note(`(lugares fechados sem nada que empurrar, só para quem corre para dentro deles: ${bolso}; dali sai-se com o R)`);
 }
 
 console.log('3. Cada pedra é necessária');
