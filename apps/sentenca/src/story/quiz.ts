@@ -84,6 +84,11 @@ export const QUIZ: QuizDef[] = [
   // a 28ª, NOME, entre a cidade (s10) e a s11 «Portas Iguais» (narrador, 22/12; docs/cap4/textos.md §18): a s11 a pede na verga e a giz, e o ensino forte
   // dela mora no Museu dos Nomes, que é opcional. «palavra» é o erro de quem viu a palavra embaixo de cada peça; «quem» e «coisa», o que ela aponta
   { id: 'q28', word: 'nome', right: 'nome', wrong: ['palavra', 'quem', 'coisa'], when: { room: 'Os Que Ficaram', at: 'after' } },
+  // CAPÍTULO 5 (só com ?cap5=1: a sala só existe lá): a 22ª, ENTÃO (a face do Deslizar), no corredor entre a s3 «Frio nos Pés» e a s4 «A Beira»
+  // (docs/cap5/planta.md §7; narrador, 23/12, docs/cap5/textos.md §4). O id estava reservado (docs/ROTEIRO_CENAS_4-7.md §5). «depois» é a armadilha
+  // forte, e justa: DEPOIS tem glifo próprio (a q6); «e» é o que lê quem viu as peças acenderem e não a ordem (está na frase da s2); «em vez de», a face
+  // de antes. «antes», a do roteiro, saiu: quem viu a luz correr uma vez a descarta. «seguir» fica de fora (é o id e a outra leitura do glifo)
+  { id: 'q22', word: 'seguir', right: 'então', wrong: ['depois', 'e', 'em vez de'], when: { room: 'Frio nos Pés', at: 'after' } }, // i18n-ok (chaves)
 ];
 
 export const IDK = 'não sei'; // i18n-ok (chave; a tela mostra MEAN[IDK])
@@ -113,6 +118,8 @@ const MEAN: Record<string, Tx> = {
   mentira: T('mentira', 'falsehood', 'mentira'),
   'em vez de': T('em vez de', 'instead of', 'en vez de'), // (q20, a face da Troca)
   'de novo': T('de novo', 'again', 'otra vez'), // (q20: a face do Eco)
+  'então': T('então', 'then', 'entonces'), // (q22, a face do Deslizar)
+  e: T('e', 'and', 'y'), // (q22: a ligação)
   mentir: T('mentir', 'lie', 'mentir'), // (o verbo; nunca aparece junto da «mentira» nas opções)
   dizer: T('dizer', 'say', 'decir'),
   fazer: T('fazer', 'do', 'hacer'), // («do», não «make»: o sentido do lema)

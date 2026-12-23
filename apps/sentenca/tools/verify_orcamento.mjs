@@ -80,13 +80,19 @@ tem(4, 'publicado (o padrão, sem ?cap4=1; a demo continua só com o capítulo 1
 // planta; null = fora do capítulo), a coisa, e a prova: o arquivo da sala e o que se procura nele, ou uma função. Sala nova: preencher a prova dela.
 const CAP5_ABERTO = !/export const CAP5 = [^\n]*Q\.get\('cap5'\) === '1'/.test(le('scene/plan.ts'));
 const salas5 = JSON.parse(le('scene/planta_cap5.json')).salas.map((s) => s.n);
-const TODAS5 = ['Pedra Molhada', 'Escorregão', 's3', 's4', 's5', 's6', 's7', 's8', 's9', 's10', 's11', 's12', 's13', 's14', 's15', 's16']; // (o nome entra quando a sala entra)
+const TODAS5 = ['Pedra Molhada', 'Escorregão', 'Frio nos Pés', 'A Beira', 's5', 's6', 's7', 's8', 's9', 's10', 's11', 's12', 's13', 's14', 's15', 's16']; // (o nome entra quando a sala entra)
 const O5 = [
   ['Pedra Molhada', 'o cartão «CINCO · A Ordem» (s1)', 'c5pedramolhada', /cartao\(5, 'open'\)/],
   ['Pedra Molhada', 'os ecos que escorregam em ordem (s1)', 'c5pedramolhada', /calhaDosEcos\(/],
   ['Escorregão', 'os mesmos ecos (s2)', 'c5escorregao', /calhaDosEcos\(/],
-  ['s3', 'os mesmos ecos (s3)'], ['s3', 'gema 1, de sala (s3)'], ['s3', 'pergunta ENTÃO (s3 → s4)'],
-  ['s4', 'os sete títulos já escritos e «Já está escrito.» (s4)'], ['s4', 'ecos parados junto do lago (s4)'], ['s4', 'o atalho s4 → s1'], ['s4', 'o sino da cidade toca (s4)'],
+  ['Frio nos Pés', 'os mesmos ecos (s3)', 'c5frionospes', /calhaDosEcos\(/],
+  ['Frio nos Pés', 'gema 1, de sala (s3)', 'c5frionospes', /makeGemNiche\(/],
+  ['Frio nos Pés', 'pergunta ENTÃO (s3 → s4)', 'quiz', /room: 'Frio nos Pés'/],
+  ['A Beira', 'os sete títulos já escritos (s4)', 'c5abismo', /AUTOS_ABISMO: Record<BocaId, string>/],
+  ['A Beira', '«Já está escrito.» (s4)', 'c5beira', /text: C5_BEIRA/],
+  ['A Beira', 'ecos parados junto do lago (s4)', 'c5abismo', /makeEco\(/],
+  ['A Beira', 'o atalho s4 → s1 (a tampa por baixo)', 'c5pedramolhada', /milestone\('atalho5'\)/],
+  ['A Beira', 'o sino da cidade toca (s4)', 'c5beira', /sfx\('sino', 'a3'/],
   ['s5', 'folha p41 (s5)'], ['s5', 'achados ACIMA e ABAIXO (s5)'],
   ['s6', 'A NOTA e a folha «Autos» (s6)'], ['s6', 'o Escrivão, 1ª vez (s6)'],
   ['s7', 'achado e pergunta IR (s7)'],
@@ -104,15 +110,16 @@ const O5 = [
 ];
 let falta5 = 0;
 for (const [sala, nome, arq, prova] of O5) {
-  if (CAP5_ABERTO || (sala && salas5.includes(sala))) tem(5, nome, !!prova && prova.test(SALAS[arq] ?? ''));
+  if (CAP5_ABERTO || (sala && salas5.includes(sala))) tem(5, nome, !!prova && prova.test(SALAS[arq] ?? semNota(le(`story/${arq}.ts`))));
   else { falta5++; console.log(`· cap. 5 · falta fazer: ${nome}`); }
 }
 const semNome5 = salas5.filter((n) => !nomes.includes(`'${n}'`));
 tem(5, `nomes das salas em três idiomas${semNome5.length ? ` (faltam: ${semNome5.join(', ')})` : ''}`, semNome5.length === 0);
-const estranhas = salas5.filter((n) => !TODAS5.includes(n));
+const SO_VISTAS5 = ['O Abismo']; // (a s13: já existe porque a beira a vê; ainda não se entra nela, e a parte dela do orçamento segue por fazer)
+const estranhas = salas5.filter((n) => !TODAS5.includes(n) && !SO_VISTAS5.includes(n));
 tem(5, `toda sala da planta tem linha nesta conta${estranhas.length ? ` (sem linha: ${estranhas.join(', ')})` : ''}`, estranhas.length === 0);
 if (CAP5_ABERTO) conta(5, 'salas na planta', salas5.length, 16);
-else console.log(`  (capítulo 5 em feitura, atrás de ?cap5=1: ${salas5.length} de 16 salas; ${falta5} coisas do orçamento por fazer)`);
+else console.log(`  (capítulo 5 em feitura, atrás de ?cap5=1: ${salas5.length - SO_VISTAS5.length} de 16 salas; ${falta5} coisas do orçamento por fazer)`);
 
 console.log(falhou ? `\n${falhou} coisa(s) do orçamento faltando` : '\nO orçamento dos capítulos publicados está inteiro.');
 process.exit(falhou ? 1 : 0);

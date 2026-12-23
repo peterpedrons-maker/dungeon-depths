@@ -320,6 +320,13 @@ JOGO5 = {  # a sala: (o nome no jogo, o giro, a origem no plano, a caixa local x
     '1': ('Pedra Molhada', 'N', (37.5, 70.0), (-7.5, 7.5, -16.0, 0.0), ('R', -4.0), ('B', -2.5)),
     # (escorregão; entra-se pelo OESTE, num patamar a +2 (-99), vindo da s1; sai-se pela porta leste, no chão (-101), para a s3)
     '2': ('Escorregão', 'N', (56.0, 72.0), (-7.0, 7.0, -18.0, 0.0), ('R', -14.0), ('L', -6.0)),
+    # (frio nos pés; entra-se pelo OESTE, no alto (-101), vindo da s2; sai-se pela porta sul, no chão (-104), para o corredor da beira)
+    '3': ('Frio nos Pés', 'N', (75.0, 72.0), (-8.0, 8.0, -18.0, 0.0), ('F', -1.0), ('L', -14.0)),
+    # (a beira; entra-se pelo LESTE e sai-se pelo OESTE, no mesmo chão (-104); o lado sul (z 0) é o vazio do abismo; o atalho para a s1 sai da parede
+    # norte, em x -9 (43 do mundo). As coordenadas do abismo (src/scene/abismo.ts) são as desta sala com y + 24 e z - 26)
+    '4': ('A Beira', 'N', (52.0, 80.0), (-12.0, 12.0, -4.5, 0.0), ('L', -2.25), ('R', -2.25)),
+    # (o abismo, a s13: já existe porque a beira o VÊ; ainda não se entra nele. As coordenadas dele são as de src/scene/abismo.ts)
+    '13': ('O Abismo', 'N', (52.0, 106.0), (-12.0, 12.0, -26.0, 0.0), ('R', -12.0), ('F', 8.0)),
 }
 for k, (nm, d, (ox, oy), (lx0, lx1, lz0, lz1), (es, ea), (ns, na)) in JOGO5.items():
     r = C5[k]

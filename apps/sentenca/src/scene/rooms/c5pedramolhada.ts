@@ -16,7 +16,7 @@ import { makeBrazier, type Brazier } from '../brazier';
 import { planPlace } from '../plan';
 import { argolaNaPorta } from '../argola';
 import { c4Mats, solido } from './c4kit';
-import { stairs } from './shell';
+import { stairs, stairsX } from './shell';
 import { Vida, TOM } from './c4vida';
 import { AGUA5, andaLuz5, calhaDosEcos, chao5, comeca5, curvas, luz5, pisoCom, rocha5, TEMA5 } from './c5arte';
 import { alavanca, historia, olhaPara, polidoDe } from './c5kit';
@@ -100,7 +100,14 @@ export function buildC5PedraMolhada(ctx: Ctx): Room {
     kit.add(c);
   }
   solido(B, ROCHA, boxes, rects, X0 - 0.6, 0, Z0 - 0.6, X0, H, Z1 + 0.6); // o oeste
-  solido(B, ROCHA, boxes, rects, X0, PY, Z1, X1, H, Z1 + 0.6); // o sul
+  // o sul, com o vão do atalho (da s4) no fundo do poço: ele fica inteiro abaixo do chão, e daqui de cima a parede é uma só
+  {
+    const [a, b, y] = [5.5 - 0.75, 5.5 + 0.75, PY + 2.3];
+    solido(B, ROCHA, boxes, [], X0, PY, Z1, a, H, Z1 + 0.6);
+    solido(B, ROCHA, boxes, [], b, PY, Z1, X1, H, Z1 + 0.6);
+    solido(B, ROCHA, boxes, [], a, y, Z1, b, H, Z1 + 0.6);
+    rects.push([X0, Z1, a, Z1 + 0.6], [b, Z1, X1, Z1 + 0.6], [a, Z1, b, Z1 + 0.6, H, y]);
+  }
   solido(B, ROCHA, boxes, [], X0, 0, Z0 - 0.45, X1, PAT.y, Z0); // o pé da parede da entrada
   rects.push([X0, Z0 - 0.45, PAT.x0, Z0, PAT.y], [PAT.x1, Z0 - 0.45, X1, Z0, PAT.y]);
   const entrance = buildEntrance(kit, { x0: X0, x1: X1, z: Z0, y0: PAT.y, h: H - PAT.y, wallMat: ROCHA, uvScale: ST, thick: 0.45, frame: entryFrame('B', SALA.mundo.entrada.x, X0, X1, Z0, Z1) });
@@ -117,36 +124,70 @@ export function buildC5PedraMolhada(ctx: Ctx): Room {
     rects.push([PAT.x0, zb - dp, PAT.x0 + 0.08, zb, top], [PAT.x1 - 0.08, zb - dp, PAT.x1, zb, top]);
   }
 
-  // ══ A ESCADA DO ATALHO (da beira, s4): por ora, debaixo de uma TAMPA. Quando a s4 existir, a escada (SALA.poco.degraus) entra no lugar dela ══
+  // ══ O ATALHO (da beira, s4): uma escada debaixo de uma TAMPA, que só se levanta por baixo (o marco `atalho5`; a ligação `atalho-cap5`) ══
+  const EP = SALA.poco.degraus;
+  const edp = (EP.xLow - EP.xHigh) / EP.n;
+  const [T0, T1] = [0.3, 0.38];
+  const DOBRA = { y: T0, z: pz0 + 0.12 }; // (o eixo da tampa: a borda do norte)
+  const tampa = new THREE.Group();
+  tampa.position.set(0, DOBRA.y, DOBRA.z);
+  kit.group.add(tampa);
+  const caixaTampa: Box = { min: V(0, 0, 0), max: V(0, 0, 0) };
+  boxes.push(caixaTampa);
   {
-    // a gola de pedra gasta, as quatro folhas de prancha com as cintas de ferro, e a tranca atravessada por cima, presa em seis grampos
-    const [T0, T1] = [0.3, 0.38];
+    // o poço: o fundo, as três paredes e os degraus (sobem para o oeste)
+    solido(B, ROCHA, boxes, [], px0 - 0.3, PY - 0.3, pz0 - 0.3, px1 + 0.3, PY, Z1);
+    solido(B, ROCHA, boxes, [], px0, PY, pz0 - 0.3, px1, -0.02, pz0);
+    solido(B, ROCHA, boxes, [], px1, PY, pz0 - 0.3, px1 + 0.3, -0.02, Z1);
+    boxes.push(...stairsX(kit, { z0: pz0, z1: Z1, xLow: EP.xLow, xHigh: EP.xHigh, yLow: PY, yHigh: 0, n: EP.n }));
+    rects.push([px0, pz0 - 0.3, px1, pz0 + 0.2], [px1 - 0.2, pz0, px1 + 0.3, Z1]); // (a gola: não se cai no poço pelos lados)
+    // a gola de pedra gasta (o lado do oeste é a soleira por onde se sai)
     solido(B, LISA, boxes, [], px0, 0, pz0, px1, T0, pz0 + 0.2);
-    solido(B, LISA, boxes, [], px0, 0, pz0 + 0.2, px0 + 0.2, T0, Z1);
     solido(B, LISA, boxes, [], px1 - 0.2, 0, pz0 + 0.2, px1, T0, Z1);
-    boxes.push({ min: V(px0, PY, pz0), max: V(px1, T1, Z1) });
-    boxes.push({ min: V(px0 + 0.12, T1, (pz0 + 0.12 + Z1) / 2 - 0.11), max: V(px1 - 0.12, T1 + 0.2, (pz0 + 0.12 + Z1) / 2 + 0.11) }); // (a tranca)
-    rects.push([px0, pz0, px1, Z1]);
-    const [fx0, fx1, fz0, fz1] = [px0 + 0.12, px1 - 0.12, pz0 + 0.12, Z1];
+    // a tampa: as quatro folhas de prancha com as cintas de ferro, e a tranca atravessada por cima, presa em seis grampos (levanta-se inteira)
+    const L0 = new Batch();
+    const poe = (w: number, h: number, d: number, m: THREE.Material, x: number, y: number, z: number) => L0.stone(w, h, d, m, x, y - DOBRA.y, z - DOBRA.z);
+    const [fx0, fx1, fz0, fz1] = [px0 + 0.02, px1 - 0.22, pz0 + 0.22, Z1 - 0.02];
     const L = (fx1 - fx0) / 4;
     for (let f = 0; f < 4; f++) {
       const a = fx0 + f * L + 0.02;
       const n = 6;
       const w = (L - 0.04) / n;
-      for (let k = 0; k < n; k++) B.stone(w - 0.018, 0.07, fz1 - fz0 - 0.01 * ((k * 7 + f) % 3), PRANCHA[(k + f) % 2], a + (k + 0.5) * w, T1 - 0.035 - 0.006 * ((k * 5 + f * 3) % 3), (fz0 + fz1) / 2);
-      for (const z of [fz0 + 0.24, fz1 - 0.3]) {
-        B.stone(L - 0.1, 0.025, 0.09, FERRO, a + L / 2 - 0.02, T1 + 0.008, z);
-        for (let k = 0; k < 4; k++) B.stone(0.05, 0.03, 0.05, FERRO, a + 0.12 + (k * (L - 0.28)) / 3, T1 + 0.025, z);
+      for (let k = 0; k < n; k++) poe(w - 0.018, 0.07, fz1 - fz0 - 0.01 * ((k * 7 + f) % 3), PRANCHA[(k + f) % 2], a + (k + 0.5) * w, T1 - 0.035 - 0.006 * ((k * 5 + f * 3) % 3), (fz0 + fz1) / 2);
+      for (const z of [fz0 + 0.2, fz1 - 0.26]) {
+        poe(L - 0.1, 0.025, 0.09, FERRO, a + L / 2 - 0.02, T1 + 0.008, z);
+        for (let k = 0; k < 4; k++) poe(0.05, 0.03, 0.05, FERRO, a + 0.12 + (k * (L - 0.28)) / 3, T1 + 0.025, z);
       }
     }
     const zt = (fz0 + fz1) / 2;
-    B.stone(fx1 - fx0 - 0.04, 0.1, 0.1, FERRO, (fx0 + fx1) / 2, T1 + 0.09, zt);
+    poe(fx1 - fx0 - 0.04, 0.1, 0.1, FERRO, (fx0 + fx1) / 2, T1 + 0.09, zt);
     for (let k = 0; k < 6; k++) {
       const x = fx0 + 0.25 + (k * (fx1 - fx0 - 0.5)) / 5;
-      for (const d of [-0.085, 0.085]) B.stone(0.06, 0.18, 0.04, FERRO, x, T1 + 0.09, zt + d);
-      B.stone(0.06, 0.04, 0.21, FERRO, x, T1 + 0.18, zt);
+      for (const d of [-0.085, 0.085]) poe(0.06, 0.18, 0.04, FERRO, x, T1 + 0.09, zt + d);
+      poe(0.06, 0.04, 0.21, FERRO, x, T1 + 0.18, zt);
+    }
+    // (a testa da tampa no lado da soleira: fecha a altura da gola, e sobe com ela)
+    poe(0.1, T0 - 0.02, fz1 - fz0, PRANCHA[0], px0 + 0.07, T0 / 2, (fz0 + fz1) / 2);
+    for (const m of L0.flush(new Kit(TEMA5), false)) {
+      m.userData.noShadow = true;
+      tampa.add(m);
+      kit.surfaces.push(m);
     }
   }
+  // (k: 0 = fechada, 1 = levantada contra a gola do norte, onde fica de guarda-corpo)
+  let tampaK = ctx.flag('atalho5') ? 1 : 0;
+  let tampaVai = tampaK === 1;
+  const poeTampa = () => {
+    const e = tampaK * tampaK * (3 - 2 * tampaK);
+    tampa.rotation.x = -e * 1.72;
+    if (tampaK < 0.5) caixaTampa.min.set(px0, 0.24, pz0), caixaTampa.max.set(px1, T1 + 0.2, Z1);
+    else caixaTampa.min.set(px0, T0, pz0 - 0.15), caixaTampa.max.set(px1, T0 + 1.3, pz0 + 0.2);
+  };
+  poeTampa();
+  // (fechada: a de cima barra quem anda na sala; a de baixo, na altura em que a cabeça de quem sobe bate na madeira)
+  const rectsTampa: Rect[] = [[px0, pz0, px1, Z1, 9, -0.2], [px0, pz0, EP.xLow - 2 * edp, Z1, 9, -9]];
+  const noPoco = (x: number, z: number) => x > px0 && x < px1 && z > pz0;
+  const pocoY = (x: number) => (x >= EP.xLow ? PY : Math.min(0, PY + (Math.ceil((EP.xLow - x) / edp - 1e-6) * -PY) / EP.n));
   // ══ O SULCO D'ÁGUA: entra pela parede da cidade, corre rente às paredes e some por um ralo, para baixo ══
   const AG = -0.07; // o nível da água
   const FUNDO = -0.12; // onde se pisa nela (o fundo que se vê é mais baixo)
@@ -345,7 +386,8 @@ export function buildC5PedraMolhada(ctx: Ctx): Room {
     door.setOpen(doorK);
   };
   const naAgua = (x: number, z: number) => SALA.sulco.some((q) => x > q[0] && x < q[2] && z > q[1] && z < q[3]);
-  const groundY = (x: number, z: number) => {
+  const groundY = (x: number, z: number, pes = 0) => {
+    if (noPoco(x, z)) return tampaK > 0.5 || pes < -0.3 ? pocoY(x) : T1;
     if (naAgua(x, z)) return FUNDO;
     if (x < PAT.x0 || x > PAT.x1) return 0;
     if (z <= PAT.z1) return PAT.y;
@@ -370,7 +412,10 @@ export function buildC5PedraMolhada(ctx: Ctx): Room {
     entry: entrance.entry,
     // A ENTRADA vem do cais da cidade (rooms/c4osqueficaram.ts, dona do corredor), não da sala anterior da fila (a s17 do capítulo 4)
     linkedEntry: true,
-    links: [{ id: 'cais-cap5', at: { x: entrance.entry.x, z: entrance.entry.z, dx: 0, dz: -1 }, y: PAT.y }],
+    links: [
+      { id: 'cais-cap5', at: { x: entrance.entry.x, z: entrance.entry.z, dx: 0, dz: -1 }, y: PAT.y },
+      { id: 'atalho-cap5', at: { x: 5.5, z: Z1 + 0.6, dx: 0, dz: 1 }, y: PY }, // (da beira, s4, dona do corredor)
+    ],
     start: V(SALA.mundo.entrada.x, PAT.y, Z0 + 0.9),
     startYaw: Math.PI, // (de frente para o sul: a grade, os braseiros e as faixas do outro lado)
     fog: { color: '#0a0814', near: 16, far: 40 },
@@ -391,6 +436,17 @@ export function buildC5PedraMolhada(ctx: Ctx): Room {
     paradas: () => PARS,
     polido: polidoDe(PARADAS, SALA.faixas, SALA.larg),
     interactables: [
+      {
+        pos: V(1.3, 0.25, (pz0 + Z1) / 2), // (à frente de quem sobe, na madeira)
+        r: 3.2,
+        label: T('Empurrar a tampa', 'Push the lid', 'Empujar la tapa'),
+        enabled: () => !tampaVai && ctx.feetY() < -0.5,
+        use: () => {
+          tampaVai = true;
+          ctx.milestone('atalho5');
+          ctx.sfx('door');
+        },
+      },
       {
         pos: V(SALA.alavanca[0], 0.9, SALA.alavanca[1]),
         r: 1.5,
@@ -417,7 +473,7 @@ export function buildC5PedraMolhada(ctx: Ctx): Room {
         },
       },
     ],
-    rects: () => [...rects, ...(doorK > 0.85 ? [] : [rectPortao]), ...kit.rects, ...door.rects(doorK > 0.85), ...entrance.rects()],
+    rects: () => [...rects, ...(tampaK > 0.5 ? [] : rectsTampa), ...(doorK > 0.85 ? [] : [rectPortao]), ...kit.rects, ...door.rects(doorK > 0.85), ...entrance.rects()],
     clampDie(p, vel, e, R) {
       const bb = (axis: 'x' | 'y' | 'z', v: number, sgn: 1 | -1) => {
         p[axis] = v;
@@ -429,7 +485,7 @@ export function buildC5PedraMolhada(ctx: Ctx): Room {
       if (p.z < Z0 + R) bb('z', Z0 + R, 1);
       else if (p.z > Z1 - R) bb('z', Z1 - R, -1);
     },
-    groundY: (x, z) => groundY(x, z),
+    groundY: (x, z, pes) => groundY(x, z, pes),
     dieFloor: (x, z) => groundY(x, z),
     holdsDie: () => false,
     update(dt, t) {
@@ -443,6 +499,10 @@ export function buildC5PedraMolhada(ctx: Ctx): Room {
       if (!ctx.flag('cap5abre') && ctx.here() && !ctx.paused() && ctx.player.pos.z > Z0 + 0.3 && (entrou += dt) > 6) {
         ctx.milestone('cap5abre');
         ctx.cartao(5, 'open');
+      }
+      if (tampaVai && tampaK < 1) {
+        tampaK = Math.min(1, tampaK + dt / 1.3);
+        poeTampa();
       }
       lev.anda(puxada, dt);
       for (const b of bras.values()) b.update(t);

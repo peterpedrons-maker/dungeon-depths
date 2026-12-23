@@ -518,6 +518,8 @@ Medida: 11 / 12 / 11. **Erro plantado:** ninguém passou: foi escrito antes. For
   |---|---|---|
   | Nunca vi o dado tão quieto. | Never seen the die this still. | Nunca vi al dado tan quieto. |
 
+  **(Cortado em 23/12: `docs/cap5/textos.md` §3.)**
+
 - Ela entra pela porta e vai andando. **O Contador (decisão 4):** num canto da parede polida ao lado da porta, o desenho de giz se risca, chega,
   e acompanha os passos dela pela parede, contando: `n1`, `n2` … até onde a parede acaba, e para ali com a cabeça no último número (`n2 n2`,
   catorze; nunca `n1 n0`). Fica olhando para onde ela foi.
@@ -603,6 +605,8 @@ Medida: 10 / 12 / 11. As duas passagens, concretas (o «de novo» do relato). Na
   | pt | en | es |
   |---|---|---|
   | Escorregar não tem passo. | Sliding has no steps. | Resbalar no tiene pasos. |
+
+  **(Cortado em 23/12: `docs/cap5/textos.md` §3.)**
 
 ### C5.11 · s14 ou s15 · a folha p44 · segredo
 | pt | en | es |
@@ -793,7 +797,7 @@ uma pergunta sobre LANÇAR.** (A **q27** já tem dono e é do capítulo 2: FAZER
 | q19 | `mentira` | cap. 4, corredor s1→s2 | mentira | boato, verdade, dúvida | falsehood · rumor, truth, doubt | mentira · rumor, verdad, duda |
 | q20 | `trocar` (a face) | cap. 4, depois da s3 ou s4 | em vez de | igual, de novo, depois | instead of · equal, again, after | en vez de · igual, otra vez, después |
 | q21 | `escolher` | cap. 4, depois da sala do achado | escolher | pegar, trocar, dar | choose · take, swap, give | elegir · tomar, cambiar, dar |
-| q22 | `seguir` (a face) | cap. 5, depois da s3 | então | depois, antes, em vez de | then · after, before, instead of | entonces · después, antes, en vez de |
+| q22 | `seguir` (a face) | cap. 5, depois da s3 | então | depois, e, em vez de (23/12: era «antes») | then · after, and, instead of | entonces · después, y, en vez de |
 | q23 | `ir` | cap. 5, na sala do achado | ir | vir, cair, voltar | go · come, fall, return | ir · venir, caer, volver |
 | q24 | `lembrar` | cap. 5, corredor s8→s9 | lembrar | ver, saber, esquecer | remember · see, know, forget | recordar · ver, saber, olvidar |
 | q25 | `atravessar` (a face) | cap. 6, depois da s3 | não | nunca, sem, fora | not · never, without, outside | no · nunca, sin, fuera |

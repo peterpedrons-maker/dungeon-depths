@@ -427,6 +427,10 @@ Os do capítulo 3 ficam nas salas e no mapa do caderno, fora do friso da Bibliot
 QUEBRAR (Dominó) · OS CONTÁVEIS (Torcicolo) · MUNDO (Cobertura, s6; 21/12, `textos.md` §12) · CHÃO (Tropeço, s7) · SOM (Capacete, s8; 21/12, `textos.md` §13). Mesmo critério, todos força 0, fora do friso; os das salas 9 a 17 entram com as salas (os respiros
 s5, s10 e s14 sem título).
 
+**Os autos do capítulo 5 (narrador, 23/12; `docs/cap5/textos.md` §2).** IR (s1) · TRILHO (s2) · SENTIR (s3) · FORTE (s5) · FICAR (s6) · ESPERAR (s8) · ALGUÉM (s12) · VIR (s13) ·
+POUSAR (s14); s4 e s10 sem título; os das salas 7, 9, 11, 15 e 16 entram com elas. E dois do capítulo 6, já à vista da beira: PEQUENO (o portão) e DENTRO (a boca da
+parede sul).
+
 ---
 
 ## Parte E. O Escrivão ao longo do jogo
@@ -482,6 +486,7 @@ cap. 2, p26, Varanda, p30, p33), o capítulo 4 não soma nenhuma força 1 nova p
 | 3 (14) | Sempre Embaixo da Luz, a folha p33 (não é o Escrivão; está aqui pela regra de toda pista nova) | «Uma voz repetiu uma coisa que eu disse. Eu estava sozinha quando disse. Era só um bom dia.»: sozinha, o eco do poço; o «bom dia» a separa da fala dele que acabou de ecoar ali (sem ele, seria força 2). Relida depois da nota, a voz que repete a dela pode ser a dela. O pensamento «Nem parou.», quando ele some, saiu na revisão de 15/12 (§220); desde 19/12 o lugar dele é de «Não esperou.» (a linha de cima), que não fala de voz nem de som, de propósito | | 1 |
 | 4 (10) | a cidade (não é o Escrivão; o Contador, pela decisão de 16/12) | o Contador conta os moradores; um eco é chamado e ele recomeça; conta a si mesmo e fecha a conta. Nada dela | (cabeça) `n5 n5` · `n1 n0 n0` | 0 |
 | 4 (12) | o Arquivo na rocha: **o encontro** (16/12; `docs/ROTEIRO_CENAS_4-7.md` C4.6) | de perto, de lado, **apaga com a manga** o CONFIRMADO das tábuas antigas; senta e **encara** o jogador; a chave à vista; o dado olha muito tempo e fica quieto. «Ouvir»: ela estende a mão e pede o dado. **Entregou:** segura o dado, olha uma face lisa, o põe no degrau (não na mão dele), vai à frente pelo caminho. **Não entregou:** baixa a mão, some entre os nichos. Nas duas, escapa «cuidado» no idioma do jogador, e ela apaga. Pensamentos de reação, força 0 («O que será que ele quer?», «A mesma mão que soltou o dado, lá no poço.», «Essa eu li. Ou achei que li.») | `voce dar dado perg` · (entregou) `eu escrever antes` · `eu esperar voce depois` + «cuidado» · (não) `eu esperar` + «cuidado» | **3** (o teto; nenhuma outra pista perto dela no capítulo) |
+| 5 (4) | A Beira (não é o Escrivão; está aqui pela regra de toda pista nova) | os sete títulos a giz já escritos nas bocas do abismo (`docs/cap5/textos.md` §2). Três deles, de cima para baixo: ESPERAR · ALGUÉM · VIR. VIR só se lê na s11; relidos depois da nota, ao lado da p32 («alguém vem me buscar») | | 1 |
 | 5 (6) | a laje sobre a pedra polida | **a nota** escorrega até o jogador; ele espera a leitura | `voce ler perg` | **5** |
 | 5 (8) | numa porta | espera; não some quando ele chega perto. O dado: `eu lembrar ele`. Ela vai; o Contador conta os passos dela pela parede (para em `n2 n2`, nunca em `n1 n0`) | | depois da nota |
 | 5 (10) | respiro | primeira conversa a giz (F5); «Eu conheço essa voz.»; a mão escreve «cuidad» e ela não reconhece | | depois da nota |

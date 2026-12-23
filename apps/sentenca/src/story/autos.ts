@@ -158,3 +158,13 @@ export const AUTOS_CAP4: Record<string, string> = {
   'Quatro Linhas': 'altar', // (idem: nada da porta nem das linhas; fica em cima da entrada, na parede oposta à porta, e ALTAR não está em linha nem bloco nenhum dela: não muda a conta)
 };
 Object.assign(ROOM_AUTOS, AUTOS_CAP4);
+
+// OS AUTOS DO CAPÍTULO 5 (narrador, 23/12; docs/cap5/textos.md §2). As chaves são as da planta (docs/cap5/planta.md). As salas s6, s8, s12, s13 e s14
+// têm o mesmo título na parede do abismo, em cima da boca de cada uma (rooms/c5abismo.ts): foi lido da beira antes de se chegar. A s4 e a s10 são
+// respiros e não têm. FORA do friso da Biblioteca, como os dos capítulos 3 e 4. (Só com ?cap5=1; as próximas entram com as salas; a s13, com a boca dela)
+export const AUTOS_CAP5: Record<string, string> = {
+  'Pedra Molhada': 'ir',
+  Escorregão: 'trilho',
+  'Frio nos Pés': 'sentir',
+};
+Object.assign(ROOM_AUTOS, AUTOS_CAP5);

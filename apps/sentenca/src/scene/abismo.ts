@@ -698,18 +698,29 @@ export interface Abismo {
   partes: { rocha: THREE.Mesh; calha: THREE.Mesh; lago: THREE.Mesh };
 }
 
+// A LUZ DO ABISMO É UMA SÓ, e a rocha dele também: a sala da beira (s4), que é outra sala do mundo, usa a mesma pedra com os mesmos fogos. Quem a move é o
+// `update` do abismo (a sala dele roda enquanto se olha para lá)
+const U: LuzDoAbismo = {
+  uFrio: { value: new THREE.Color(0xa8a4c4) },
+  uFogo: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) },
+  uFogoR: { value: 30 },
+  uFogoC: { value: new THREE.Color(0xff8a2a) },
+  uT: fxClock,
+  uDimA: fxDim,
+};
+const PEDRAS = new Map<string, THREE.Material>(); // (por qualidade: ela muda o shader)
+// a rocha do abismo, para as paredes de outra sala que dão para ele: a GEOMETRIA nas coordenadas do abismo (com `pinta`), e a malha é que se desloca
+export function pedraDoAbismo() {
+  const k = aguaQual().q;
+  let m = PEDRAS.get(k);
+  if (!m) PEDRAS.set(k, (m = rochaDoAbismo(strataTexture(57, [104, 97, 124], { px: 128, bands: 5, veins: 1, speck: 0.012 }), U, 48)));
+  return m;
+}
+
 export function makeAbismo(kit: Kit, ctx: Ctx, o: AbismoOpts = {}): Abismo {
-  const U: LuzDoAbismo = {
-    uFrio: { value: new THREE.Color(0xa8a4c4) },
-    uFogo: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) },
-    uFogoR: { value: 30 },
-    uFogoC: { value: new THREE.Color(0xff8a2a) },
-    uT: fxClock,
-    uDimA: fxDim,
-  };
-  const texR = strataTexture(57, [104, 97, 124], { px: 128, bands: 5, veins: 1, speck: 0.012 });
+  U.uFogo.value.forEach((f) => f.set(0, 0, 0, 0));
   const texC = slideTexture(53);
-  const ROCHA = rochaDoAbismo(texR, U, 48);
+  const ROCHA = pedraDoAbismo();
   const CALHA = rochaDoAbismo(texC, U, 90, { spec: 0x6a6090, forca: 1.6 });
 
   // ── a rocha inteira num desenho só ──
