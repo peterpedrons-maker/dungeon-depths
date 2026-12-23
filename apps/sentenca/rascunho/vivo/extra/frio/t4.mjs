@@ -1,0 +1,14 @@
+import { abre } from './base.mjs';
+const D='/tmp/claude-0/s/744101831698/scratchpad/frio/fotos/';
+const { b, page, erros } = await abre('cap5=1&ir=frionospes');
+await page.evaluate(() => setInterval(() => { for (const e of document.querySelectorAll('div')) if (!e.querySelector('canvas') && /Clique para jogar|WASD anda|Sala 81|Anotado/i.test(e.textContent) && e.textContent.length < 200) e.style.display='none'; }, 60));
+const i = await page.evaluate(() => window.__mdd.rooms().findIndex((r) => JSON.stringify(r).includes('Frio nos Pés')));
+const vai = (x, z, a, bb, c, f=0) => page.evaluate(([i,x,z,a,b,c,f]) => window.__mdd.placeIn(i, x, z, Math.atan2(-(a-x), -(c-z)), Math.atan2(b-1.6-f, Math.hypot(a-x, c-z)), f), [i,x,z,a,bb,c,f]);
+let n=0; const foto = async()=>{ await page.waitForTimeout(800); await page.screenshot({path:D+`q${++n}.png`}); };
+await vai(-6.6,-14,2,2.4,-2,3); await foto();
+await vai(-1,-10,-1,3,0); await foto();
+await vai(-1.5,-6.5,-5.2,3.6,-1.3); await foto();
+await vai(4,-17,4,0,-7); await foto();
+await vai(-4.4,-17.2,-7,0.2,-16); await foto();
+await vai(-3,-5,-5.2,7.5,-0.5); await foto();
+console.log(erros); await b.close();
