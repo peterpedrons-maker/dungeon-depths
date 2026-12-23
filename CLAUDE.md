@@ -63,6 +63,7 @@ sob `apps/`. Cada jogo é um projeto Vite completo e isolado: seu próprio `pack
   As regras ficam em `src/sim/tiles.ts` (TypeScript puro, sem Three.js: ocupação de quadrados, A*, alvo e golpe automático, IA,
   corpos com saque, renascimento), habilidades, caminhos e treino em `src/sim/data/skills.ts`, moradores/lojas/missões em `src/sim/data/people.ts`.
   `src/game/Game.ts` só desenha e lê a entrada (teleobjetiva quase ortográfica, dia e noite, recorte do que tapa o personagem),
+  a colisão sai do próprio desenho (`src/game/solid.ts`: o que é sólido na altura do corpo fecha o quadrado; enfeite pisável leva `userData.soft`),
   `src/game/hero.ts` é o personagem e `src/game/doll.ts` o mesmo personagem fora do mundo (retrato e janela de equipamento). Interface em
   `src/ui/` (`kit.tsx` peças, `Hud.tsx` o que fica na tela, `Windows.tsx` janelas, `Skills.tsx` a de habilidades) montada em `src/App.tsx`: molduras esculpidas por
   `tools/interface.py`, ícones fotografados dos modelos por `tools/icones.mjs` (rodar de novo ao criar item, monstro ou morador). **Regras do personagem (atributos, treino, habilidades, ritmo, números): siga `REGRAS.md`**. **Visual: siga `VISUAL.md`** — texturas próprias pintadas por
