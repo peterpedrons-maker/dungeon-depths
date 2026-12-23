@@ -25,6 +25,7 @@ import { makeEco, type EcoOpts } from '../ecos';
 import { planDoors } from '../plan';
 import { c3Mats, counterweightGeometry, runChain, sheave, vigilBrazier, type Vigil } from './c3kit';
 import { propsVisita } from './cap3Props';
+import { RAROS_VISITA } from '../sonsObjetos';
 import type { Box, Ctx, Interactable, Rect, Room } from '../types';
 import { diary, diaryStore } from '../../story/diary';
 import { HER_PAGES } from '../../story/herpages';
@@ -387,7 +388,7 @@ export function buildC3Visita(ctx: Ctx): Room {
     boxes: [...boxes, slabBox, ...kit.boxes],
     sockets: Object.values(vig).map((v) => v.b.socket),
     interactables,
-    ambience: { size: 0.75 },
+    ambience: { size: 0.75, raros: RAROS_VISITA },
     rects: () => {
       const r: Rect[] = [...rects, ...kit.rects, ...entrance.rects(), ...door.rects(eK > 0.85)];
       if (hK < 0.6) r.push([MU.xa, DP.z0, MU.xb, DP.z1]);

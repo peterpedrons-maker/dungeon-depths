@@ -11,8 +11,8 @@ export interface Mesa {
   s(name: string, vol: number, rate?: number, delay?: number, verb?: number, pan?: number, lp?: number, off?: number, dur?: number, far?: boolean): Voz;
   // um trecho cheio até o fim (um arrasto)
   t(name: string, vol: number, rate: number, delay: number, verb: number, pan: number, lp: number, off: number, dur: number): Voz;
-  // como de longe, através de alguma coisa (a lembrança: `memory`)
-  m(name: string, vol: number, rate: number, pan: number, o?: { delay?: number; off?: number; dur?: number; hp?: number; lp?: number; echo?: number }): void;
+  // como de longe, através de alguma coisa (a lembrança: `memory`); com `sala`, é aqui mesmo: só o filtro, e a reverberação da sala
+  m(name: string, vol: number, rate: number, pan: number, o?: { delay?: number; off?: number; dur?: number; hp?: number; lp?: number; echo?: number; sala?: number }): void;
   // um instrumento gravado
   n(inst: string, midi: number, delay: number, vol: number, o: { fadeIn?: number; hold?: number; fadeOut?: number; verb?: number }): void;
   musica(depth: number, hold: number, release: number): void; // a música abre espaço
@@ -82,7 +82,8 @@ function pousa(M: Mesa, key: string, v: number, p: number): boolean {
 
 // OS SONS À TOA (docs/som_escrivao.md, «os raros do capítulo 1»): coisas velhas que cedem sozinhas. Não tocam nos segundos seguintes a um gesto do jogador
 // nem a um som do puzzle (audio.ts, `gestoEm`): nenhum pode passar por resposta
-export const A_TOA = new Set(['bancoRange', 'cordaRange', 'correnteRange', 'gotaSeca', 'tina', 'balde', 'pote', 'travessa', 'corrente', 'panoAlto', 'tiras']);
+export const A_TOA = new Set(['bancoRange', 'cordaRange', 'correnteRange', 'gotaSeca', 'tina', 'balde', 'pote', 'travessa', 'corrente', 'panoAlto', 'tiras',
+  'varal', 'cortina', 'graxa', 'lonaObra', 'andaime', 'lonaAbrigo', 'carroca', 'capas', 'gotaPote', 'cinza', 'avental', 'poteGrande']);
 export const A_TOA_ESPERA = 6; // (s)
 
 // AS PEÇAS E AS MÁQUINAS (`cap4`)
@@ -205,11 +206,25 @@ let poteK = 0;
 let travessaK = 0;
 let correnteK = 0;
 let tirasK = 0;
+// os trechos dos dois panos da Kenney em que o tecido só ROÇA: as gravações têm estalos (em 0,06 a 0,1, 0,18 e 0,24 s numa; 0,04 e 0,15 s na outra) que,
+// baixos e longe, soariam como batida
+// e os do pedrisco (`settle`) entre as pancadas dele: [onde começa, quanto dura (s), quando entra, altura, força]
+const CINZA = [[0.46, 0.18, 0, 2.0, 1], [0.7, 0.24, 0.07, 2.2, 1], [0.98, 0.22, 0.17, 2.0, 0.9], [0.24, 0.4, 0.27, 2.4, 0.9], [0.7, 0.24, 0.42, 1.8, 0.7], [1.0, 0.34, 0.56, 2.1, 0.6], [0.46, 0.18, 0.78, 1.7, 0.4], [1.08, 0.28, 0.95, 2.3, 0.3]] as const;
+const PANO = { roca: ['swap1', 0.29, 0.28], solta: ['swap2', 0.165, 0.23], fio: ['swap2', 0.062, 0.078] } as const;
+const vez: Record<string, number> = {}; // (o rodízio dos sons dos objetos dos capítulos 2 a 4: um contador por chave)
 // (s16) os elos soltos no fim do `chain_run`: onde cada um bate e quanto dura (s)
 const ELO = [[3.53, 0.17], [3.71, 0.15], [2.83, 0.16], [5.09, 0.12]] as const;
 export function lugar4(M: Mesa, key: string, v: number, pan: number) {
   if (v < 0.02) return;
   const p = Math.max(-1, Math.min(1, pan)) * 0.6;
+  // (os objetos dos capítulos 2 a 4) uma vez uma tomada, na outra a outra, sem sorteio; um pano sem o grave; um rangido de madeira em pedacinhos
+  const troca = (k: string) => (vez[k] = (vez[k] ?? 0) ^ 1) === 1;
+  const pano = (parte: keyof typeof PANO, vol: number, r: number, delay: number, hp: number, lp: number, sala = 0.3) => {
+    const [n, off, dur] = PANO[parte];
+    M.m(n, vol * v, r, p, { delay, off, dur: dur / r, hp, lp, sala });
+  };
+  const rangido = (ts: [number, number][], vol: number, r: number, lp: number, sala: number) =>
+    ts.forEach(([off, t], i) => M.m('porta_casa', vol * v * [0.8, 1, 0.6][i], r, p, { delay: t, off, dur: 0.12, hp: 300, lp, sala }));
   switch (key) {
     // ── O ESCRIVÃO na s12 (HISTORIA.md E2: nada no som dele pode lembrar «a que veio antes»). A bota é a MESMA da ponte da s14 do capítulo 3
     // (esc_passo), agora perto; nunca o passo do jogador nem o da ronda de «Cinzas». Sem voz, sem respiração
@@ -359,6 +374,68 @@ export function lugar4(M: Mesa, key: string, v: number, pan: number) {
     case 'tina': // (Os Banhos Secos) a madeira da tina, a secar, estala uma vez
       M.s('conta', 0.1 * v, 0.7, 0, 0.35, p, 2600);
       M.s('creak', 0.06 * v, 1.3, 0.05, 0.35, p, 2200, 0.5, 0.25);
+      return;
+    // ── OS OBJETOS DOS CAPÍTULOS 2, 3 E 4 (os lugares: `sonsObjetos.ts`; docs/props_salas.md). Só gravações que o jogo já tem.
+    // Os PANOS são as duas da Kenney SEM O GRAVE (passa-alta) e só nos trechos em que o tecido roça (`PANO`): inteiras, elas têm um sopro surdo em 60 a
+    // 130 Hz e estalos, que perto de um braseiro ou de uma placa passariam por chama pegando ou por batida. Nunca a borracha (`erase`) nem o cinto
+    // (`sweep`): são o giz sendo apagado
+    case 'varal': { // (O Moinho) os sacos lavados se roçam na corda, um e depois outro
+      const r = troca('varal') ? 0.84 : 0.76;
+      pano('roca', 0.43, r, 0, 300, 2600);
+      pano('solta', 0.35, r, 0.22, 300, 2400);
+      pano('roca', 0.21, r * 1.12, 0.85, 340, 2200);
+      return;
+    }
+    case 'cortina': { // (Onde Dormi) a cortina de lona, pesada: um roçar comprido
+      const r = troca('cortina') ? 0.6 : 0.54;
+      pano('roca', 0.72, r, 0, 260, 1900);
+      pano('solta', 0.62, r, 0.3, 260, 1700);
+      return;
+    }
+    case 'graxa': // (Onde Dormi) uma gota grossa na graxa: surda, sem respingo e quase sem sala
+      M.m('drip', 0.17 * v, troca('graxa') ? 0.62 : 0.56, p, { off: 1.2, dur: 0.32, hp: 180, lp: 950, sala: 0.12 });
+      return;
+    case 'lonaObra': { // (O Caracol) a lona grande do andaime, lá no alto: mais sala que pano
+      const r = troca('lonaObra') ? 0.66 : 0.58;
+      pano('roca', 0.85, r, 0, 280, 1900, 0.7);
+      pano('solta', 0.6, r, 0.28, 280, 1700, 0.7);
+      pano('roca', 0.36, r * 1.1, 0.95, 280, 1600, 0.7);
+      return;
+    }
+    case 'andaime': // (O Caracol) o pau do andaime cede: três estalidos dentro de um rangido curto. Nunca um «toc» só (é o erro) nem o `creak`
+      rangido(troca('andaime') ? [[0.62, 0], [0.98, 0.13], [0.74, 0.21]] : [[1.02, 0], [0.7, 0.09], [0.86, 0.25]], 0.11, 1.3, 2600, 0.6);
+      return;
+    case 'lonaAbrigo': { // (Vertigem) a lona do abrigo, no vento da fenda: enche, treme e solta mais fraco
+      const r = troca('lonaAbrigo') ? 0.7 : 0.62;
+      pano('roca', 0.7, r, 0, 260, 2100);
+      for (let i = 0; i < 3; i++) pano('fio', 0.22 - 0.05 * i, r, 0.4 + 0.13 * i, 300, 2000);
+      pano('solta', 0.4, r, 0.85, 280, 1800);
+      return;
+    }
+    case 'carroca': // (Vertigem) a tábua da carroça: mais grave e mais lenta que o andaime. Longe do rangido da ponte (o `creak`, comprido e grave)
+      rangido(troca('carroca') ? [[0.8, 0], [0.66, 0.17]] : [[0.72, 0], [1.0, 0.12]], 0.12, 1.05, 2100, 0.3);
+      return;
+    case 'capas': // (Temos Visita; Todos Contra Mim) as capas penduradas se encostam: uma passada só, leve (no tribunal, a chama que se ergue é um sopro)
+      pano('roca', 0.42, troca('capas') ? 1 : 0.9, 0, 420, 2800);
+      pano('solta', 0.29, 0.95, 0.2, 420, 2600);
+      return;
+    case 'gotaPote': // (Temos Visita) uma gota no pote de barro da mesa: pequena, fechada
+      M.m('drip2', 0.19 * v, troca('gotaPote') ? 1.3 : 1.22, p, { off: 0.7, dur: 0.36, hp: 420, lp: 3400, sala: 0.35 });
+      return;
+    case 'cinza': { // (Cinzas) um fio de cinza escorre do monte: só grãos miúdos, cada vez menos. Nenhum chiado liso (seria a chama se apagando)
+      const k = troca('cinza') ? 1 : 0.93;
+      for (const [off, dur, t, r, f] of CINZA) M.m('settle', 1.0 * f * v, r * k, p, { delay: t, off, dur: dur / r, hp: 1300, lp: 6000, sala: 0.12 });
+      return;
+    }
+    case 'avental': { // (Cinzas) o avental de couro roça na armação: uma passada só, comprida (duas seriam dois passos)
+      const r = troca('avental') ? 0.72 : 0.66;
+      pano('roca', 0.42, r, 0, 320, 1700);
+      pano('solta', 0.35, r, 0.22, 320, 1600);
+      return;
+    }
+    case 'poteGrande': // (Arco do Triunfo) a gota no pote grande: a do balde, mais aguda; entre ele e o pote pequeno da s15
+      if (troca('poteGrande')) M.s('c4_balde', 0.16 * v, 1.18, 0, 0.45, p, 4000, 0.8, 0.5);
+      else M.s('c4_balde', 0.13 * v, 1.12, 0, 0.45, p, 4000, 0, 0.5);
       return;
     case 'escora': // (s8) o teto está escorado: a madeira range sob o peso
       M.s('creak', 0.15 * v, 0.82, 0, 0.45, p, 2200);

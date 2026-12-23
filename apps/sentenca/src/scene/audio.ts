@@ -228,7 +228,7 @@ const FONTES: FonteSom[] = ['queda', 'canal', 'rio', 'brilho', 'bica'];
 const FONTE_VOL: Record<FonteSom, number> = { queda: 0.36, canal: 0.2, rio: 0.2, brilho: 0.18, bica: 0.36 };
 
 // (a lembrança, `memory`: o atraso, o trecho, o passa-alta e o passa-baixa, e quanto vai para o eco dos efeitos)
-type MemOpts = { delay?: number; off?: number; dur?: number; hp?: number; lp?: number; echo?: number };
+type MemOpts = { delay?: number; off?: number; dur?: number; hp?: number; lp?: number; echo?: number; sala?: number };
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 // a curva suave de a a b (0 antes, 1 depois)
@@ -1472,7 +1472,7 @@ export class Sfx {
     const now = this.ac.currentTime;
     // (os sons à toa calam por uns segundos depois de qualquer coisa que o jogador fez, ou que a sala respondeu)
     if (name === 'lugar4' && key && A_TOA.has(key)) {
-      if (now - this.gestoEm < A_TOA_ESPERA) return;
+      if (now - this.gestoEm < A_TOA_ESPERA || this.qChain?.playing || this.qLift?.playing) return; // (nem com uma corrente ou o elevador andando)
     } else if (name !== 'gota' && name !== 'memoria' && name !== 'vento' && name !== 'ecoFala' && name !== 'escrivao' && name !== 'lugar4') this.gestoEm = now;
     if (name === 'door' || name === 'doorClose' || name === 'rise' || name === 'error' || name === 'dark' || name === 'gem' || name === 'gemBreak' || name === 'piece' || name === 'bridgeHold' || name === 'bridgeBreak' || name === 'weightDown' || name === 'weightUp' || name === 'liftStart' || name === 'liftStop' || name === 'heavyDrag' || name === 'houseSettle' || name === 'panStop' || name === 'stoneFall') this.duckUntil = Math.max(this.duckUntil, now + 1.6);
     switch (name) {
@@ -2456,8 +2456,14 @@ export class Sfx {
       w.gain.value = k;
       out.connect(w).connect(to);
     };
-    send(this.bus, 0.55);
-    send(this.verbSend, 0.9);
+    if (o.sala !== undefined) {
+      // (`sala`: não é lembrança, está AQUI; o seco inteiro e a reverberação da sala. Os panos dos objetos, sem o grave: audioCap4.ts, `pano`)
+      send(this.bus, 1);
+      send(this.space, o.sala);
+    } else {
+      send(this.bus, 0.55);
+      send(this.verbSend, 0.9);
+    }
     if (o.echo) send(this.echoSend, o.echo);
     if (o.dur) s.start(t, o.off ?? 0, o.dur * rate + 0.02);
     else s.start(t, o.off ?? 0);

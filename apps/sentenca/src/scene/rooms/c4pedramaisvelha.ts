@@ -33,6 +33,7 @@ import { T } from '../../i18n';
 import { argolaNaPorta } from '../argola'; // (§245) a porta que julga
 import { artePedra, pedraGasta } from './c4pedraArte'; // (§255) a arte: a ruína da cela, o arco, a rocha
 import { propsPedra } from './cap4Props';
+import { RAROS_ARCO } from '../sonsObjetos';
 
 // ── A SALA (o verificador LÊ este bloco: JSON puro entre `const SALA = ` e `; // fim da SALA`; mude os dois juntos) ──
 // Coordenadas LOCAIS (as do projeto, docs/cap4/puzzles.md §9.2): x para o leste, z negativo para o norte, a origem no meio da parede sul; no mundo,
@@ -555,7 +556,7 @@ export function buildC4PedraMaisVelha(ctx: Ctx): Room {
     ambient: { color: 0x6c96ae, intensity: 2.99 }, // (§268; antes, §255: um tico mais: a rocha das paredes e o arco se leem; o foco continua a pedra acesa)
     boxes: [...boxes, entulhoBox, ...kit.boxes],
     interactables,
-    ambience: { size: 0.95, raros: [{ som: 'furo', cada: [20, 45], x: FX, z: FZ, r: 15 }, { som: 'graos', cada: [45, 100] }] },
+    ambience: { size: 0.95, raros: [{ som: 'furo', cada: [20, 45], x: FX, z: FZ, r: 15 }, { som: 'graos', cada: [45, 100] }, ...RAROS_ARCO] },
     autoAim: { raio: 7 },
     casas: () => casas,
     trocar(a, b) {

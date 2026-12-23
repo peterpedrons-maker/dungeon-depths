@@ -20,6 +20,7 @@ import { mergeInto, rockMass, rockSheet } from '../rocha';
 import { planDoors } from '../plan';
 import { c3Mats, counterweightGeometry, runChain, sheave } from './c3kit';
 import { propsVertigem } from './cap3Props';
+import { RAROS_VERTIGEM } from '../sonsObjetos';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Box, Ctx, Rect, Room } from '../types';
 import { T } from '../../i18n';
@@ -532,7 +533,7 @@ export function buildC3Vertigem(ctx: Ctx): Room {
     fog: { color: '#0e131d', near: 10, far: 38 }, // (cenógrafo: o longe da fenda vira o azul do vazio, não o preto)
     ambient: { color: 0x7e8eb4, intensity: 1.74 }, // (§268)
     boxes: [...boxes, ...kit.boxes],
-    ambience: { size: 0.9, wind: (x, z) => Math.max(0, Math.min(1, 1 - (z - Z0) / 7)) * 0.6 + (inBoca(x, z) ? 0.25 : 0) },
+    ambience: { size: 0.9, raros: RAROS_VERTIGEM, wind: (x, z) => Math.max(0, Math.min(1, 1 - (z - Z0) / 7)) * 0.6 + (inBoca(x, z) ? 0.25 : 0) },
     rects: () => {
       const r: Rect[] = [...rects, ...kit.rects, ...entrance.rects(), ...door.rects(doorK > 0.85)];
       r.push([X0 - 2, Z0, X0, Z1 + 0.5]);

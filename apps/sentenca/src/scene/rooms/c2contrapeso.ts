@@ -36,6 +36,7 @@ import { PLANTA_ON, planDoors } from '../plan';
 import { aoStripTexture, sootTexture, wearTexture } from '../textures';
 import type { Box, Ctx, Interactable, Rect, Room } from '../types';
 import { propsContrapeso } from './cap2Props';
+import { RAROS_MOINHO } from '../sonsObjetos';
 import { T } from '../../i18n';
 import { diary, diaryStore } from '../../story/diary';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -959,7 +960,7 @@ export function buildC2Contrapeso(ctx: Ctx): Room {
     fog: { color: '#080b0b', near: 7, far: 30 },
     ambient: { color: 0x5c7c76, intensity: 0.95 },
     boxes: [...boxes, ...kit.boxes, ...plate.boxes, pierBox, guardaBox, ...cestoBoxes.map((c) => c.b), elevBox, ...smallBoxes, lajeBox, ...Object.values(chBoxes)],
-    ambience: { size: 0.8, drips: [{ x: 13.6, y: POCO, z: -8.6 }, { x: 18.8, y: G.pe.y, z: 1.3 }] },
+    ambience: { size: 0.8, drips: [{ x: 13.6, y: POCO, z: -8.6 }, { x: 18.8, y: G.pe.y, z: 1.3 }], raros: RAROS_MOINHO },
     interactables,
     rects: () => [
       ...rects,

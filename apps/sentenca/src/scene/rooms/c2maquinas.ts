@@ -28,6 +28,7 @@ import { arcOver, rodaChain, rodaWheel } from '../pesoRoda';
 import { PLANTA_ON, planDoors } from '../plan';
 import type { Box, Ctx, Interactable, Rect, Room } from '../types';
 import { propsMaquinas } from './cap2Props';
+import { RAROS_MAQUINAS } from '../sonsObjetos';
 import { T } from '../../i18n';
 import { diary, diaryStore } from '../../story/diary';
 import { HER_PAGES } from '../../story/herpages';
@@ -881,6 +882,7 @@ export function buildC2Maquinas(ctx: Ctx): Room {
     ambience: {
       quiet: true, // (respiro: menos música, §79)
       size: 1.0,
+      raros: RAROS_MAQUINAS,
       drips: [
         { x: HOLE.x, y: LOW, z: HOLE.z },
         { x: SHAFT.x, y: LOW, z: SHAFT.z },

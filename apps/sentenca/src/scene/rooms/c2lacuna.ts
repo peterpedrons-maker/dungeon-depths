@@ -32,6 +32,7 @@ import { shotGate, slopedWall, stairs } from './shell';
 import { PLANTA_ON, planDoors } from '../plan';
 import type { Box, Ctx, Rect, Room } from '../types';
 import { propsLacuna } from './cap2Props';
+import { RAROS_CARACOL } from '../sonsObjetos';
 import { T } from '../../i18n';
 
 const ROPE = 0x9c937a; // (a corda de cânhamo, a da s7 e da s10)
@@ -1221,7 +1222,7 @@ export function buildC2Lacuna(ctx: Ctx): Room {
     boxes: [...boxes, ...kit.boxes, ...bal.boxes, ...allPedras.map((p) => p.box), ...ropes.map((r) => r.box)],
     sockets: [...bal.sockets, ...ordens.map((o) => ({ x: o.socket.x, y: o.socket.y + 0.08, z: o.socket.z, r: 0.25 }))], // (a boca da cuba de ferro do soquete)
     interactables: [],
-    ambience: { size: 0.9 },
+    ambience: { size: 0.9, raros: RAROS_CARACOL },
     rects: (feetY: number) => {
       const out: Rect[] = [...rects, ...kit.rects, ...door.rects(doorK > 0.9)];
       if (feetY > GAL - 1) out.push(...entrance.rects());

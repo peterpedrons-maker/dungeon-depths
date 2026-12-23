@@ -341,7 +341,7 @@ jogando e os relatórios de erro do aparelho dele.
 4. **A arte das salas 15 a 17:** aprovada pelo Pedro nas fotos e publicada (v392; `docs/cap4/arte.md`). Os sons delas (água, gotas, correntes, panos, fonte): aprovados pelo Pedro e publicados (v393; `docs/cap4/som.md`).
 5. **Os objetos** (`docs/props_salas.md`; doze salas em quatro grupos): todos aprovados pelo Pedro nas fotos e publicados: 1 (Na Fila, Atrás das Grades, Os Banhos Secos; v394),
    2 (O Moinho, Onde Dormi, O Caracol; v395), 3 (Vertigem, Temos Visita, Sem Resposta; v397) e 4 (Cinzas, Todos Contra Mim, Arco do Triunfo; v398).
-   Os sons raros dos grupos 2, 3 e 4 (`src/scene/sonsObjetos.ts`) em feitura; o Pedro ouve a faixa ANTES de publicar.
+   Os sons raros dos grupos 2, 3 e 4 (`src/scene/sonsObjetos.ts`) aprovados pelo Pedro na faixa e publicados (v399). Sem Resposta não leva som, de propósito.
 
 O trabalho em andamento fica em `rascunho/` (cópia automática: `tools/salva_rascunho.sh`).
 
