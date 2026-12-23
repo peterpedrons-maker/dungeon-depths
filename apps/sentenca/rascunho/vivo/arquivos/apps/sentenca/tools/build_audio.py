@@ -1487,7 +1487,7 @@ if want('c5_cacho'):
     for i, (t, r, g) in enumerate(((0, 0.8, -3), (0.034, 0.98, -6), (0.075, 0.87, -5), (0.118, 1.05, -8), (0.168, 0.92, -9))):
         Cc += [(nrm(pedra(r)), t, g), (nrm(lasca(r * 0.9)), t, g - 5)]
     Cc.append((nrm(treme(0.7, 0.8)), 0.1, -18))
-    X = at(A, 0.6), at(Bb, 0.8), at(Cc, 1.2)
+    X = [np.tanh(2.4 * nrm(at(q, L))).astype(np.float32) for q, L in ((A, 0.6), (Bb, 0.8), (Cc, 1.2))]  # (o pico do golpe arredondado: três juntos cabem na mesa)
     wr(at([(fade(nrm(X[0]), 0, 0.12), 0, -3), (fade(nrm(X[1]), 0, 0.15), 0.65, -1.5), (fade(nrm(X[2]), 0, 0.3), 1.5, 0)], 2.7), 'c5_cacho')
 # A BALANÇA (c5_balanca.mp3, cinco partes). 0: o PINO de bronze afunda na gola (0,11 s) e assenta na pedra; 0,35: a CORRENTE sem peso FOGE para o teto, cada vez
 # mais depressa (0,45 s, o tempo da queda); 0,95: o TRAVESSÃO range no eixo (ferro grosso, grave); 1,75: ele ASSENTA (ferro parando, sem nota); 2,25: o PRATO
