@@ -284,6 +284,11 @@ async function s5() {
   await vai(S.portinhola.x, -2.2, S.portinhola.x, 0.3, 0.3);
   await page.waitForTimeout(700);
   await foto('portinhola');
+  await vai(S.portinhola.x, -1.4, S.portinhola.x, 0.05, 0.34);
+  ok(await ate(() => window.__mdd.inv().prompt === 'Pegar a folha', null, 25000), 's5: diante do vão, a ação é pegar a folha');
+  await page.keyboard.press('e');
+  ok(await page.evaluate(async () => { const { diaryStore } = await import('/src/story/diary.ts'); for (let k = 0; k < 60; k++) { if (diaryStore.get().pages?.includes('p41')) return true; await new Promise((r) => setTimeout(r, 100)); } return false; }), 's5: e a p41 entra no caderno');
+  await page.waitForTimeout(2500);
   await solta();
   await vai(0, -9, 0, 3.6, 0);
   await page.waitForTimeout(2500);

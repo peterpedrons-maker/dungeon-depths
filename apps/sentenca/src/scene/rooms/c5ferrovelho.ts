@@ -594,7 +594,7 @@ export function buildC5FerroVelho(ctx: Ctx): Room {
       kit.group.add(leaf);
       interactables.push({
         pos: leaf.position.clone(),
-        r: 1.6,
+        r: 2.3,
         label: T('Pegar a folha', 'Take the page', 'Tomar la hoja'),
         enabled: () => pesoK > SALA.dentes - 0.3 && !taken,
         use: () => {
