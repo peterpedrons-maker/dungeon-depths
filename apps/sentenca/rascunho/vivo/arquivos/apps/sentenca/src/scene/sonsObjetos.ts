@@ -34,6 +34,6 @@ export const RAROS_CINZAS: Raros = [
   { som: 'avental', cada: [80, 180], x: -8.1, y: 1.2, z: -6.2, r: 8 },
 ];
 // 61 · «Todos Contra Mim» (c3todoscontramim.ts): as capas de quem não voltou, atrás da barra. Só ali: do lado de dentro, um som a mais seria testemunha
-export const RAROS_TRIBUNAL: Raros = [{ som: 'capas', cada: [70, 160], x: 4.5, y: 1.4, z: 1.9, r: 7, v: 0.85 }];
+export const RAROS_TRIBUNAL: Raros = [{ som: 'capas', cada: [70, 160], x: 4.5, y: 1.4, z: 1.9, r: 7, v: 0.6 }];
 // 70 · «Arco do Triunfo» (c4pedramaisvelha.ts): a gota no pote grande, ao pé do patamar
 export const RAROS_ARCO: Raros = [{ som: 'poteGrande', cada: [50, 120], x: 10.85, y: 0.5, z: -5.65, r: 9 }];

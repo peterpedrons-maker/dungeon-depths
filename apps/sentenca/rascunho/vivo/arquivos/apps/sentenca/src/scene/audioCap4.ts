@@ -381,9 +381,9 @@ export function lugar4(M: Mesa, key: string, v: number, pan: number) {
     // (`sweep`): são o giz sendo apagado
     case 'varal': { // (O Moinho) os sacos lavados se roçam na corda, um e depois outro
       const r = troca('varal') ? 0.84 : 0.76;
-      pano('roca', 0.52, r, 0, 300, 2600);
-      pano('solta', 0.42, r, 0.22, 300, 2400);
-      pano('roca', 0.25, r * 1.12, 0.85, 340, 2200);
+      pano('roca', 0.43, r, 0, 300, 2600);
+      pano('solta', 0.35, r, 0.22, 300, 2400);
+      pano('roca', 0.21, r * 1.12, 0.85, 340, 2200);
       return;
     }
     case 'cortina': { // (Onde Dormi) a cortina de lona, pesada: um roçar comprido
@@ -416,15 +416,15 @@ export function lugar4(M: Mesa, key: string, v: number, pan: number) {
       rangido(troca('carroca') ? [[0.8, 0], [0.66, 0.17]] : [[0.72, 0], [1.0, 0.12]], 0.12, 1.05, 2100, 0.3);
       return;
     case 'capas': // (Temos Visita; Todos Contra Mim) as capas penduradas se encostam: uma passada só, leve (no tribunal, a chama que se ergue é um sopro)
-      pano('roca', 0.5, troca('capas') ? 1 : 0.9, 0, 420, 2800);
-      pano('solta', 0.34, 0.95, 0.2, 420, 2600);
+      pano('roca', 0.42, troca('capas') ? 1 : 0.9, 0, 420, 2800);
+      pano('solta', 0.29, 0.95, 0.2, 420, 2600);
       return;
     case 'gotaPote': // (Temos Visita) uma gota no pote de barro da mesa: pequena, fechada
       M.m('drip2', 0.19 * v, troca('gotaPote') ? 1.3 : 1.22, p, { off: 0.7, dur: 0.36, hp: 420, lp: 3400, sala: 0.35 });
       return;
     case 'cinza': { // (Cinzas) um fio de cinza escorre do monte: só grãos miúdos, cada vez menos. Nenhum chiado liso (seria a chama se apagando)
       const k = troca('cinza') ? 1 : 0.93;
-      for (const [off, dur, t, r, f] of CINZA) M.m('settle', 1.2 * f * v, r * k, p, { delay: t, off, dur: dur / r, hp: 1300, lp: 6000, sala: 0.12 });
+      for (const [off, dur, t, r, f] of CINZA) M.m('settle', 1.0 * f * v, r * k, p, { delay: t, off, dur: dur / r, hp: 1300, lp: 6000, sala: 0.12 });
       return;
     }
     case 'avental': { // (Cinzas) o avental de couro roça na armação: uma passada só, comprida (duas seriam dois passos)
@@ -434,8 +434,8 @@ export function lugar4(M: Mesa, key: string, v: number, pan: number) {
       return;
     }
     case 'poteGrande': // (Arco do Triunfo) a gota no pote grande: a do balde, mais aguda; entre ele e o pote pequeno da s15
-      if (troca('poteGrande')) M.s('c4_balde', 0.09 * v, 1.18, 0, 0.45, p, 4000, 0.8, 0.5);
-      else M.s('c4_balde', 0.17 * v, 1.12, 0, 0.45, p, 4000, 0, 0.5);
+      if (troca('poteGrande')) M.s('c4_balde', 0.16 * v, 1.18, 0, 0.45, p, 4000, 0.8, 0.5);
+      else M.s('c4_balde', 0.13 * v, 1.12, 0, 0.45, p, 4000, 0, 0.5);
       return;
     case 'escora': // (s8) o teto está escorado: a madeira range sob o peso
       M.s('creak', 0.15 * v, 0.82, 0, 0.45, p, 2200);

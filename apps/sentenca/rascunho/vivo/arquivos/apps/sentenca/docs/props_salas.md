@@ -126,7 +126,7 @@ A tocha do alto fica a mais de 6 m do chão, fora do alcance e longe da frase: n
 
 **Refeito em 22/12:** o `cap2Props.ts` foi recuperado inteiro. Mudou o corte das sombras no limite da sala e o monte de palha (lia como um prato).
 
-**Sons que os objetos pedem (nenhum feito):** o varal e as lonas roçando de leve, a madeira do andaime estalando, a tina da graxa. No Contrapeso e na Casa das Máquinas nada pode soar como
+**Sons dos objetos (feitos em 23/12; ver o fim deste documento):** o varal e as lonas roçando de leve, a madeira do andaime estalando, a tina da graxa. No Contrapeso e na Casa das Máquinas nada pode soar como
 corrente ou roda: é a voz das peças.
 
 ## Leva 3 (capítulo 3)
@@ -169,7 +169,7 @@ O salão é escuro e a informação é QUEM aparece na luz. Um assento a mais em
 | a ponta da galeria mais longe da porta | a manta, a trouxa, a tigela, as sandálias | alguém ficou até o fim, à espera |
 | a galeria, do outro lado da escada | a régua de pregos com uma capa só, um banquinho tombado | uma capa que não foi buscada |
 
-**Sons que os objetos pedem (nenhum feito):** na Vertigem, a lona do abrigo batendo de leve no vento da fenda e a madeira da carroça estalando; em Temos Visita, um pano roçando e uma
+**Sons dos objetos (feitos em 23/12; ver o fim deste documento):** na Vertigem, a lona do abrigo batendo de leve no vento da fenda e a madeira da carroça estalando; em Temos Visita, um pano roçando e uma
 gota no pote da mesa; em Sem Resposta, nenhum (o silêncio é da sala, e um estalo no escuro soaria como batida de testemunha). Nada pode soar como corrente, laje ou batida.
 
 ## Leva 4 (capítulos 3 e 4)
@@ -208,21 +208,34 @@ A sala é de um arco, uma pedra e um fogo. Faltava só uma coisa: a parede da po
 | a beira do chão da cela, dos dois lados do arco | sete pares de sandálias em fila | ninguém pisava ali calçado; o caminho por dentro do arco fica limpo |
 | no pé do patamar | um banco com três tigelas emborcadas e o pote grande | a água de quem subia |
 
-## Os sons que os objetos pedem (levas 2, 3 e 4), para o sonoplasta
+## Os sons dos objetos das levas 2, 3 e 4 (sonoplasta, 23/12)
 
-Nenhum foi feito. As coordenadas são as da sala (x, z; a altura quando importa). Todos raros e baixos, sempre atrás dos sons do puzzle.
+Feitos do mesmo jeito dos do capítulo 1, sem gravação nova: as misturas em `audioCap4.ts` (`lugar4`), os pontos e os tempos em `src/scene/sonsObjetos.ts`, e as salas os pedem em
+`Room.ambience.raros`. As coordenadas são as da sala (x, z; a altura quando importa).
 
-| Sala | Som | Lugar |
-|---|---|---|
-| 28 · O Contrapeso («O Moinho») | os sacos lavados roçando no varal | parede do fundo (0,5, −8,8; altura 1,5) |
-| 29 · A Casa das Máquinas («Onde Dormi») | a cortina de lona roçando; uma gota grossa na tina da graxa | cortina, no fundo do salão de baixo (16,4, −17; altura 1,2 acima do chão de −7,6); tina, na face do patamar (0, −3,5) |
-| 37 · A Lacuna («O Caracol») | as lonas do andaime roçando; a madeira do andaime estalando | lona grande (−3,3, −16,9; altura 7,4); madeira do andaime (−1,3, −17,5; altura 5,4) |
-| 45 · Vertigem | a lona do abrigo batendo de leve no vento da fenda; a madeira da carroça estalando | lona (−11,4, −11); carroça (−7,9, −3,9) |
-| 46 · Temos Visita | um pano roçando na régua de pregos; uma gota no pote da mesa | régua (−6, 1,9); pote (1,7, −6,5) |
-| 47 · Sem Resposta | nenhum: um estalo no escuro soaria como batida de testemunha | |
-| 56 · Cinzas | a cinza escorrendo do monte, um fio; o avental roçando na armação | monte (4,45, −12,15); armação (−8,1, −6,2; altura 1,2) |
-| 61 · Todos Contra Mim | as capas roçando na régua, atrás da barra; mais nada (do lado de dentro, um som a mais pareceria testemunha ou placa) | régua (4,5, 1,9; altura 1,4) |
-| 70 · A Pedra Mais Velha | uma gota no pote grande (a água já escorre pela parede do patamar, logo ao lado) | pote (10,85, −5,65) |
+| Sala | Som (chave) e gravação | Lugar | De quanto em quanto |
+|---|---|---|---|
+| 28 · O Contrapeso («O Moinho») | os sacos lavados roçam no varal (`varal`): os dois panos da Kenney (`swap1`, `swap2`) | (0,5, −8,8; altura 1,5) | 60 a 140 s |
+| 29 · A Casa das Máquinas («Onde Dormi») | a cortina de lona roça (`cortina`): os panos, mais graves | (16,4, −17; altura −6,4) | 60 a 140 s |
+| 29 | uma gota grossa na tina da graxa (`graxa`): `drip`, quase uma oitava abaixo, sem o agudo | (0, −3,5; altura −7,2) | 70 a 160 s |
+| 37 · A Lacuna («O Caracol») | a lona grande do andaime (`lonaObra`): os panos, com mais sala | (−3,3, −16,9; altura 7,4) | 60 a 140 s |
+| 37 | a madeira do andaime estala (`andaime`): três pedacinhos do rangido de `porta_casa` | (−1,3, −17,5; altura 5,4) | 80 a 180 s |
+| 45 · Vertigem | a lona do abrigo enche no vento e solta (`lonaAbrigo`): os panos | (−11,4, −11) | 50 a 120 s |
+| 45 | a tábua da carroça cede (`carroca`): dois pedacinhos do `porta_casa`, mais graves | (−7,9, −3,9) | 80 a 180 s |
+| 46 · Temos Visita | as capas se encostam na régua (`capas`): os panos, uma passada leve | (−6, 1,9; altura 1,4) | 70 a 160 s |
+| 46 | uma gota no pote da mesa (`gotaPote`): `drip2`, mais aguda | (1,7, −6,5; altura 1) | 50 a 120 s |
+| 47 · Sem Resposta | nenhum, de propósito: um estalo no escuro soaria como batida de testemunha | | |
+| 56 · Cinzas | um fio de cinza escorre do monte (`cinza`): os grãos do `settle`, uma oitava acima, sem as pancadas | (4,45, −12,15) | 60 a 140 s |
+| 56 | o avental de couro roça na armação (`avental`): os panos, uma passada só | (−8,1, −6,2; altura 1,2) | 80 a 180 s |
+| 61 · Todos Contra Mim | as capas, atrás da barra (`capas`, mais baixas); do lado de dentro não se ouvem | (4,5, 1,9; altura 1,4) | 70 a 160 s |
+| 70 · A Pedra Mais Velha | uma gota no pote grande (`poteGrande`): a gota do `c4_balde`, mais aguda | (10,85, −5,65) | 50 a 120 s |
 
-**O que nenhum deles pode parecer:** corrente, roda ou contrapeso (28 e 29), laje, batida ou placa (45, 46, 47 e 61), chama que acende ou apaga e passo (56: ela faz a ronda, e o fogo é a pista),
-pedra que se mexe ou o toque da Troca (70).
+**O que nenhum deles pode parecer, e o que se fez para isso:**
+- **os panos**: as gravações inteiras têm um sopro surdo (60 a 130 Hz) e estalos, que de longe seriam uma chama pegando ou uma batida. Só entram os trechos em que o tecido roça, sem o
+  grave (`PANO`). A borracha (`erase`) e o cinto (`sweep`) ficaram de fora: são o giz sendo apagado;
+- **a madeira**: nunca um «toc» sozinho (é o erro) nem o `creak`, que é o rangido da ponte da Vertigem;
+- **a cinza**: só grãos soltos; um chiado liso seria o fogo se apagando, que em Cinzas é a pista;
+- **o avental**: uma passada só; duas seriam dois passos, e ela faz a ronda.
+
+Eles calam por 6 s depois de um gesto do jogador ou de um som da sala (`A_TOA`), durante falas e cenas, e enquanto uma corrente ou o elevador anda. Somem entre 7 e 14 m do objeto. Se um objeto
+mudar de lugar, mudar o ponto em `sonsObjetos.ts`.

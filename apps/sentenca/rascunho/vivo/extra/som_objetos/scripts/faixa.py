@@ -1,7 +1,7 @@
 # monta os pedidos: por posicao, o ambiente que o jogo tinha ali (vivo_*.json), so o fundo ('f_') e o fundo com os sons ('c_'); e a faixa
 import json,glob,sys
 out={}
-for f in glob.glob('vivo_*.json'): out.update(json.load(open(f)))
+for f in sorted(glob.glob('vivo_*.json'),key=lambda f:'56,61' in f): out.update(json.load(open(f)))
 def amb(o):
     a=dict(o['amb']); a['calm']=False; a.pop('fala',None); return a
 def seg(o,secs,ev):
