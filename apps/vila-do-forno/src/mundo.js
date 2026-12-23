@@ -5,11 +5,11 @@ import { diz, botoes, escolhe, segue, limpa, fotos, abreJanela } from './ui.js';
 import { estado, guarda, recomeca, carrega } from './estado.js';
 import { criaHeroi, menuJogo } from './janelas.js';
 
-const PPM = 24, C = 80, CHAO = 68, R2 = Math.SQRT2, $ = (i) => document.getElementById(i);
+const PPM = 24, C = 96, CHAO = 82, R2 = Math.SQRT2, $ = (i) => document.getElementById(i);
 // quantos pixels de cenário cabem na tela: no celular em pé o palco é quadrado; na luta (perto) a câmera chega mais perto
 const EM_PE = matchMedia('(max-width:640px) and (orientation:portrait)'), VISTA = () => (EM_PE.matches ? { largo: 352, perto: 320, r: 1 } : { largo: 480, perto: 400, r: 5 / 8 });
 // figura = folha×6 + linha. [raio do corpo, meia largura da sombra]
-const GORDO = { 0: [0.34, 11], 1: [0.34, 11], 2: [0.34, 11], 3: [0.45, 14], 7: [0.5, 18], 9: [0.5, 18], 11: [0.48, 15], 13: [0.55, 21], 15: [0.55, 19], 17: [0.55, 19], 19: [0.55, 18], 21: [0.5, 17], 23: [0.5, 16] }, corpo = (f) => GORDO[f] ?? [0.41, 13];
+const GORDO = { 0: [0.34, 11], 1: [0.34, 11], 2: [0.34, 11], 3: [0.45, 14], 7: [0.5, 21], 9: [0.5, 21], 11: [0.48, 18], 13: [0.55, 25], 15: [0.55, 23], 17: [0.55, 23], 19: [0.55, 21], 21: [0.5, 20], 23: [0.5, 19] }, corpo = (f) => GORDO[f] ?? [0.41, 15];
 const MATO = Object.keys(R.MATO), dentro = (x, y, a, b, c, d) => x >= a && x <= b && y >= c && y <= d, xy = (u, v) => [(u - v) / R2, (u + v) / R2];
 
 const LUGARES = {
@@ -44,12 +44,12 @@ export function ligaMundo({ bg, folhas, retratos, tintas }) {
   fotos.folha = retratos;
   const tela = $('tela'), g = tela.getContext('2d'), arena = $('arena'), titulo = $('titulo'), placa = $('placa'), luta = criaBatalha(arena, tela);
   let M = null, eu = null, todos = [], parceiros = [], grupos = [], livre = false, folga = 0, T = 0, ult = 0, modo = 'menu', perto = null, agora = '', veu = 0, primeira = true, VW = 0, VH = 300, perto_ = false, atores = [], olho = null, pular = false, vel = 1, brasP = null, tomeP = null;
-  const cam = [0, 0], fum = [], rastro = [], tec = new Set(); let dedo = null;
+  const cam = [0, 0], fum = [], po = [], rastro = [], tec = new Set(); let dedo = null;
   for (const [k, m] of Object.entries(LUGARES)) Object.assign(m, bg[k]);
   const proj = (x, y, z) => [M.W / 2 + (PPM * (x + y)) / R2, M.H / 2 - PPM * (((y - x) / R2) * 0.5 + z * 0.8660254 - M.CY)];
 
   // a tinta do herói: troca pele, cabelo e roupa na paleta da folha (os pixels não mudam)
-  const LUZ = [14, 8, 24], pinteHeroi = (h) => { const f = folhas[0], de = { skinD: h.pele, hairS: h.cabelo, teal: h.roupa }, m = new Map(), k3 = (c) => (Math.round(c[0]) << 16) | (Math.round(c[1]) << 8) | Math.round(c[2]); for (const [a, b] of Object.entries(de)) { tintas[a].forEach((c, i) => m.set(k3(c), tintas[b][i])); const x = tintas[a][0], y = tintas[b][0]; m.set(k3(x.map((v) => v * 0.95)), y.map((v) => v * 0.95)); m.set(k3(x.map((v, i) => v * 0.42 + LUZ[i])), y.map((v, i) => v * 0.42 + LUZ[i])); } f.palH = f.pal.slice(); for (let i = 3; i < f.pal.length; i += 3) { const n = m.get((f.pal[i] << 16) | (f.pal[i + 1] << 8) | f.pal[i + 2]); if (n) for (let q = 0; q < 3; q++) f.palH[i + q] = n[q]; } };
+  const LINHA = [10, 5, 18], pinteHeroi = (h) => { const f = folhas[0], de = { skinD: h.pele, hairS: h.cabelo, teal: h.roupa }, m = new Map(), k3 = (c) => (Math.round(c[0]) << 16) | (Math.round(c[1]) << 8) | Math.round(c[2]); for (const [a, b] of Object.entries(de)) { tintas[a].forEach((c, i) => m.set(k3(c), tintas[b][i])); const x = tintas[a][0], y = tintas[b][0]; m.set(k3(x.map((v, i) => v * 0.3 + LINHA[i])), y.map((v, i) => v * 0.3 + LINHA[i])); } f.palH = f.pal.slice(); for (let i = 3; i < f.pal.length; i += 3) { const n = m.get((f.pal[i] << 16) | (f.pal[i + 1] << 8) | f.pal[i + 2]); if (n) for (let q = 0; q < 3; q++) f.palH[i + q] = n[q]; } };
   const boneco = (c, fig, d, q) => { const g2 = c.getContext('2d'), id = g2.createImageData(C, C), f = folhas[(fig / 6) | 0], P = fig < 2 ? f.palH : f.pal; for (let j = 0; j < C; j++) for (let i = 0; i < C; i++) { const n = f.ix[((fig % 6) * 8 + d) * C * f.w + j * f.w + q * C + i]; if (!n) continue; const e = (j * C + i) * 4; id.data[e] = P[n * 3]; id.data[e + 1] = P[n * 3 + 1]; id.data[e + 2] = P[n * 3 + 2]; id.data[e + 3] = 255; } g2.putImageData(id, 0, 0); };
   pinteHeroi(estado.heroi);
 
@@ -76,7 +76,7 @@ export function ligaMundo({ bg, folhas, retratos, tintas }) {
     if (nome === 'vila') {
       brasP = cria(3, [-1.0, -2.6], 7, { fala: bras, rot: 'Falar com Brás', parado: true }); tomeP = cria(2, [-0.6, -5.0], 0, { fala: tome, rot: 'Falar com Tomé', parado: true }); todos.push(brasP, tomeP);
       const casas = { telhinho: [-9.2, 8.2], cobalto: [-9.6, 1.2], vitral: [3.6, 3.2], lumari: [4.6, -0.6], bolota: [9.4, -1.2], nuvelo: [-4.6, 11], trisco: [-8.2, -2.6], capim: [9.6, 4.6], tamico: [0.4, 10.6] };
-      for (const [id, c] of Object.entries(casas)) if (!estado.time.some((f) => f.id === id)) todos.push(cria(R.PARCEIROS[id].fig, c, 1, { bicho: id, rot: `Fazer carinho em ${R.PARCEIROS[id].nome}`, fala: async () => { diz(FALAS[id]); await segue(); } }));
+      for (const [id, c] of Object.entries(casas)) if (!estado.time.some((f) => f.id === id)) todos.push(cria(R.PARCEIROS[id].fig, c, 1, { bicho: id, rot: `Fazer carinho em ${R.PARCEIROS[id].nome}`, fala: async () => { const b = todos.find((x) => x.bicho === id); b.salta = true; b.bal = '♥'; diz(FALAS[id]); await segue(); b.salta = false; b.bal = null; } }));
     } else nasce();
     placa.textContent = M.nome; placa.classList.remove('some'); void placa.offsetWidth; placa.classList.add('some'); veu = 1;
   };
@@ -146,7 +146,7 @@ export function ligaMundo({ bg, folhas, retratos, tintas }) {
   };
   const esvai = async (lista, para) => { for (let i = 0; i <= 6; i++) { for (const a of lista) a.some = para ? i / 6 : 1 - i / 6; await luta.dorme(42); } };
   const encontra = async (gr) => {
-    livre = false; tec.clear(); dedo = null; perto = null; estado.pos = [eu.x, eu.y]; for (const a of [eu, ...parceiros, ...gr.m]) a.anda = false; eu.bal = '!'; await luta.dorme(420); eu.bal = null; modo = 'luta'; placa.classList.remove('some'); const outros = grupos; let volta = null;
+    livre = false; tec.clear(); dedo = null; perto = null; estado.pos = [eu.x, eu.y]; for (const a of [eu, ...parceiros, ...gr.m]) a.anda = false; eu.bal = '!'; for (const b of gr.m) b.salta = true; await luta.dorme(460); eu.bal = null; for (const b of gr.m) b.salta = false; modo = 'luta'; placa.classList.remove('some'); const outros = grupos; let volta = null;
     const campo = { monta: async (us) => {
       const f = arena3x3((eu.x + gr.m[0].x) / 2, (eu.y + gr.m[0].y) / 2), es = [...parceiros, ...gr.m]; volta = [eu.x, eu.y, eu.z]; await esvai([eu, ...es], 0); grupos = [gr]; olho = f.c; olho.z = f.z0; perto_ = true; await luta.dorme(380);
       [...es, eu].forEach((e, i) => { [e.x, e.y, e.z] = f.ps[i]; e.d = i < 3 || i === 6 ? 1 : 7; }); atores = es.map((e, i) => (e.at = { e, fig: us[i].fig, x: 0, y: 0 })); void esvai([eu, ...es], 1); await luta.dorme(120); for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame); return atores; } };
@@ -176,7 +176,7 @@ export function ligaMundo({ bg, folhas, retratos, tintas }) {
   tela.addEventListener('pointerdown', (e) => { if (!livre) return; tela.setPointerCapture(e.pointerId); pega(e); }); tela.addEventListener('pointermove', (e) => { if (dedo) pega(e); }); for (const n of ['pointerup', 'pointercancel']) tela.addEventListener(n, () => { dedo = null; });
 
   const passo = (dt) => {
-    folga -= dt; for (const a of [...todos, ...parceiros, ...grupos.flatMap((x) => x.m)]) { a.f = (a.f + dt * (a.anda ? 11 : 4.5)) % 8000; a.pisca = (a.pisca ?? 0) - dt; if (a.pisca < -2.2 - ((a.fig * 7) % 5) * 0.4) a.pisca = 0.13; if (a.rota) roteiro(a, dt); }
+    folga -= dt; for (const a of [...todos, ...parceiros, ...grupos.flatMap((x) => x.m)]) { a.f = (a.f + dt * (a.anda ? 11 : 4.5)) % 8000; a.pisca = (a.pisca ?? 0) - dt; if (a.pisca < -2.2 - ((a.fig * 7) % 5) * 0.4) a.pisca = 0.13; if (a.rota) roteiro(a, dt); if (a.anda && (a.v ?? 3) > 2.4 && Math.floor(a.f / 4) !== a.pe) { a.pe = Math.floor(a.f / 4); po.push({ x: a.x, y: a.y, z: a.z, t: 0, s: Math.random() * 6 - 3 }); } if (a.fig > 5 && !a.anda && modo === 'mundo') { a.festa = (a.festa ?? 3 + Math.random() * 9) - dt; if (a.festa < 0) { a.salta = a.festa > -0.62; if (a.festa < -0.7) a.festa = 5 + Math.random() * 10; } } else if (modo === 'mundo') a.salta = false; } for (let i = po.length; i--;) if ((po[i].t += dt) > 0.45) po.splice(i, 1);
     if (modo === 'luta') { luta.passo(dt); return; }
     if (modo === 'mundo') {
       estado.tempo += dt; let ix = 0, iy = 0; if (livre) { for (const k of tec) { ix += T_[k][0]; iy += T_[k][1]; } if (dedo) { const [p, q] = proj(eu.x, eu.y, eu.z), dx = dedo[0] + cam[0] - p, dy = -(dedo[1] + cam[1] - q); if (Math.hypot(dx, dy) > 8) { ix = dx; iy = dy * 2; } } }
@@ -198,30 +198,32 @@ export function ligaMundo({ bg, folhas, retratos, tintas }) {
 
   // ── a pintura: cada pixel de um bicho respeita o que está na frente dele no cenário ──
   const poe = (o, p, r, gg, b, a) => { const i = p * 4; o[i] += (r - o[i]) * a; o[i + 1] += (gg - o[i + 1]) * a; o[i + 2] += (b - o[i + 2]) * a; };
-  const quadro = (a) => a.at?.q || (a.fig === 20 || a.fig === 21 || a.anda ? Math.floor(a.f) % 8 : a.pisca > 0 ? 12 : 8 + (Math.floor(a.f / 2) % 4));
+  const quadro = (a) => (a.fig === 20 || a.fig === 21 || a.anda ? Math.floor(a.f) % 8 : a.pisca > 0 ? 12 : 8 + (Math.floor(a.f / 2) % 4));
   const pinta = () => {
     const vis = VISTA(), quer = perto_ ? vis.perto : vis.largo; if (VW !== quer || VH !== VW * vis.r) { VW = !VW || Math.abs(VW - quer) > 90 ? quer : VW + Math.sign(quer - VW) * 8; VH = VW * vis.r; tela.width = VW; tela.height = VH; }
     const { W, H, z: Z, img, pixAgua } = M; let px, py, sobe = 14; if (modo === 'menu') { px = 330 + Math.sin(T * 0.07) * 130; py = 350 + Math.cos(T * 0.055) * 120; } else if (olho) { [px, py] = proj(olho[0], olho[1], olho.z ?? 0); sobe = modo === 'luta' ? VH * 0.19 : 10; } else [px, py] = proj(eu.x, eu.y, eu.z);
     const tx = Math.max(0, Math.min(W - VW, px - VW / 2)), ty = Math.max(0, Math.min(H - VH, py - VH / 2 - sobe)), k = primeira ? 1 : olho ? 0.09 : 0.12; cam[0] += (tx - cam[0]) * k; cam[1] += (ty - cam[1]) * k; if (Math.abs(tx - cam[0]) < 0.4) cam[0] = tx; if (Math.abs(ty - cam[1]) < 0.4) cam[1] = ty; primeira = false; const tr = modo === 'luta' ? luta.treme : 0, X = Math.max(0, Math.min(W - VW, Math.round(cam[0] + (Math.random() * 2 - 1) * tr * 9))), Y = Math.max(0, Math.min(H - VH, Math.round(cam[1] + (Math.random() * 2 - 1) * tr * 6)));
     g.drawImage(img, -X, -Y); const id = g.getImageData(0, 0, VW, VH), o = id.data, tt = Math.floor(T * 8) / 8;
     for (const [sx, sy, x, y] of pixAgua) { const p = sx - X, q = sy - Y; if (p < 0 || q < 0 || p >= VW || q >= VH) continue; const w = Math.sin(x * 2.3 + tt * 1.1 + Math.sin(y * 1.7 - tt * 0.7) * 1.6) + Math.sin(y * 2.9 - tt * 1.3 + Math.sin(x * 1.3 + tt * 0.5) * 1.8); if (w > 1.72) poe(o, q * VW + p, 190, 250, 240, 0.62); else if (w > 1.45) poe(o, q * VW + p, 90, 215, 215, 0.4); else if (w < -1.6) poe(o, q * VW + p, 10, 90, 130, 0.22); }
-    const ord = [...todos, ...parceiros, ...grupos.flatMap((x) => x.m)].filter((b) => (b.at?.some ?? 1) * b.some > 0).map((b) => { const [a, c] = proj(b.x, b.y, b.z), t = b.at; if (t) { t.x = Math.round(a + t.ox || a) - X; t.y = Math.round(c + t.oy || c) - Y; } return [b, a + (t?.ox || 0), c + (t?.oy || 0)]; }).filter(([, a, b]) => a > X - 45 && a < X + VW + 45 && b > Y - 20 && b < Y + VH + 75).sort((m, n) => m[0].x - m[0].y - (n[0].x - n[0].y));
+    if (modo === 'luta' && luta.escuro > 0.02) { const k = 1 - luta.escuro; for (let e = 0; e < o.length; e += 4) { o[e] *= k; o[e + 1] *= k; o[e + 2] *= k + luta.escuro * 0.25; } } // na skill o cenário escurece e os bichos ficam
+    const ord = [...todos, ...parceiros, ...grupos.flatMap((x) => x.m)].filter((b) => (b.at?.some ?? 1) * b.some > 0).map((b) => { const [a, c] = proj(b.x, b.y, b.z), t = b.at; if (t) { t.x = Math.round(a + t.ox || a) - X; t.y = Math.round(c + t.oy || c) - Y; } return [b, a + (t?.ox || 0), c + (t?.oy || 0)]; }).filter(([, a, b]) => a > X - 50 && a < X + VW + 50 && b > Y - 20 && b < Y + VH + 85).sort((m, n) => m[0].x - m[0].y - (n[0].x - n[0].y));
     for (const [b, bx, by] of ord) { const al = 0.62 * b.some * (b.at?.some ?? 1), cx = Math.round(bx), cy = Math.round(by) - 1, rx = corpo(b.at?.fig ?? b.fig)[1], ry = rx * 0.46; for (let j = -9; j <= 9; j++) for (let i = -rx; i <= rx; i++) if ((i / rx) ** 2 + (j / ry) ** 2 <= 1) { const p = cx + i - X, q = cy + j - Y, m = (cy + j) * W + cx + i; if (p < 0 || q < 0 || p >= VW || q >= VH) continue; const v = -j / (PPM * 0.5), dz = 100 - (-0.8660254 * ((b.y - b.x) / R2 + v) + 0.5 * b.z); if (Z[m] > dz - 0.3) poe(o, q * VW + p, 34, 30, 48, al); } }
+    for (const f of po) { const [a, b] = proj(f.x, f.y, f.z), k = f.t / 0.45, r = 1 + Math.round(k * 2); for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const p = Math.round(a + f.s) + i - X, q = Math.round(b - k * 5) + j - Y; if (i * i + j * j > r * r || p < 0 || q < 0 || p >= VW || q >= VH) continue; poe(o, q * VW + p, 240, 224, 190, 0.55 * (1 - k)); } }
     for (const [b, bx, by] of ord) {
-      const t = b.at, fig = t?.fig ?? b.fig, F = folhas[(fig / 6) | 0], P = fig < 2 ? F.palH : F.pal, sm = b.some * (t?.some ?? 1), claro = t?.branco > 0 && (t.branco > 1 || Math.floor(T * 22) % 2), pulo = (t?.pulo ?? 0) + (b.salta ? Math.round(Math.abs(Math.sin(T * 5 + fig)) * 6) : 0), ox = Math.round(bx) - C / 2, oy = Math.round(by) - CHAO - pulo, fx = quadro(b) * C, fy = ((fig % 6) * 8 + b.d) * C, base = 100 - (0.6123724 * (b.x - b.y) + 0.5 * b.z);
+      const t = b.at, fig = t?.fig ?? b.fig, F = t ? folhas[5] : folhas[(fig / 6) | 0], P = fig < 2 ? F.palH : F.pal, sm = b.some * (t?.some ?? 1), claro = t?.branco > 0 && (t.branco > 1 || Math.floor(T * 22) % 2), pulo = (t?.pulo ?? 0) + (b.salta ? Math.round(Math.abs(Math.sin(T * 5 + fig)) * 6) : 0), ox = Math.round(bx) - C / 2, oy = Math.round(by) - CHAO - pulo, fx = (t ? t.quadro ?? 0 : quadro(b)) * C, fy = (t ? fig - 6 : (fig % 6) * 8 + b.d) * C, base = 100 - (0.6123724 * (b.x - b.y) + 0.5 * b.z);
       const vidro = t ? 0.86 : b === eu || parceiros.includes(b) ? 0.34 : 0; // atrás de uma árvore: a árvore fica transparente
       for (let j = 0; j < C; j++) for (let i = 0; i < C; i++) { const n = F.ix[(fy + j) * F.w + fx + i]; if (!n) continue; const wx = ox + i, wy = oy + j, p = wx - X, q = wy - Y; if (p < 0 || q < 0 || p >= VW || q >= VH || (sm < 1 && ((wx * 7 + wy * 3) & 7) / 8 >= sm)) continue; const tapa = Z[wy * W + wx] < base - (0.5 * (CHAO - j)) / (PPM * 0.8660254) - 0.55; if (tapa && !vidro) continue; const e = (q * VW + p) * 4, al = tapa ? vidro : 1; if (claro) { o[e] = 255; o[e + 1] = 248; o[e + 2] = 216; } else { o[e] += (P[n * 3] - o[e]) * al; o[e + 1] += (P[n * 3 + 1] - o[e + 1]) * al; o[e + 2] += (P[n * 3 + 2] - o[e + 2]) * al; } }
     }
     if (M.fumaca) { const [kx, ky] = proj(...M.fumaca); for (const f of fum) { const r = f.r + f.t * 2.6, mx = kx + f.x + f.t * 9 + Math.sin(f.t * 2 + f.x) * 2 - X, my = ky - f.t * 15 - Y, al = 0.75 * (1 - f.t / 4); for (let j = -Math.ceil(r); j <= r; j++) for (let i = -Math.ceil(r); i <= r; i++) { const p = Math.round(mx + i), q = Math.round(my + j); if (i * i + j * j > r * r || p < 0 || q < 0 || p >= VW || q >= VH || (((p + X) * 7 + (q + Y) * 3) % 4) / 4 > al * 1.25) continue; poe(o, q * VW + p, ...(i + j < -r * 0.4 ? [255, 246, 232] : i + j > r * 0.6 ? [168, 152, 184] : [222, 208, 214]), 0.8); } } }
     g.putImageData(id, 0, 0);
-    if (modo === 'mundo' && livre) avisos(X, Y); for (const b of ord) if (b[0].bal || b[0].seta) { const x = Math.round(b[1] - X), y = Math.round(b[2] - Y) - 52; letra(b[0].bal ?? '▼', x, y + Math.round(Math.sin(T * 6) * 2), b[0].bal === '♥' ? '#ff9ab0' : '#ffd84c'); }
+    if (modo === 'mundo' && livre) avisos(X, Y); for (const b of ord) if (b[0].bal || b[0].seta) { const x = Math.round(b[1] - X), y = Math.round(b[2] - Y) - 60; letra(b[0].bal ?? '▼', x, y + Math.round(Math.sin(T * 6) * 2), b[0].bal === '♥' ? '#ff9ab0' : '#ffd84c'); }
     if (modo === 'luta') luta.porCima(g, VW, VH);
     if (veu > 0) { g.globalAlpha = Math.min(1, veu); g.fillStyle = '#082a33'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1; }
   };
   const letra = (s, x, y, cor) => { g.font = '17px "Jersey 15",monospace'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = '#1c1024'; g.strokeText(s, x, y); g.fillStyle = cor; g.fillText(s, x, y); };
   const avisos = (X, Y) => {
     const b = Math.round(Math.sin(T * 5) * 2), meu = estado.time.length ? estado.time.reduce((s, f) => s + f.nivel, 0) / estado.time.length : 1;
-    for (const gr of grupos) { const a = gr.m[0], [x, y] = proj(a.x, a.y, a.z), px = Math.round(x - X), py = Math.round(y - Y) - 50; if (px < -20 || px > VW + 20 || py < -10 || py > VH + 40) continue; letra(`Nv ${gr.nv}`, px, py, gr.nv > meu + 1.5 ? '#ff9c84' : gr.nv < meu - 1.5 ? '#c8d8d0' : '#fff4c0'); if (gr.viu) letra('!', px, py - 15 + b, '#ffd84c'); }
+    for (const gr of grupos) { const a = gr.m[0], [x, y] = proj(a.x, a.y, a.z), px = Math.round(x - X), py = Math.round(y - Y) - 58; if (px < -20 || px > VW + 20 || py < -10 || py > VH + 40) continue; letra(`Nv ${gr.nv}`, px, py, gr.nv > meu + 1.5 ? '#ff9c84' : gr.nv < meu - 1.5 ? '#c8d8d0' : '#fff4c0'); if (gr.viu) letra('!', px, py - 15 + b, '#ffd84c'); }
     // para onde ir: a pessoa ou o lugar do objetivo, com uma seta na beira da tela quando está longe
     const cansado = estado.time.some((f) => R.vidaDe(f) < R.vidaMax(f) * 0.99), al = estado.lugar === 'vila' ? (cansado ? brasP : { x: M.barco[0], y: M.barco[1], z: -0.27 }) : null; if (!al) return;
     const [ax, ay] = proj(al.x, al.y, al.z), x = ax - X, y = ay - Y - 58 + b, d = x > 14 && x < VW - 14 && y > 14 && y < VH - 14, cx = VW / 2, cy = VH / 2, k = Math.min((VW / 2 - 14) / Math.abs(x - cx || 1), (VH / 2 - 14) / Math.abs(y - cy || 1)), p = d ? [x, y, Math.PI / 2] : [cx + (x - cx) * k, cy + (y - cy) * k, Math.atan2(y - cy, x - cx)];

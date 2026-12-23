@@ -11,7 +11,7 @@ const lugar = async (n) => {
 // uma folha de sprites vira um índice por pixel e uma paleta: leve na memória, e dá para trocar as tintas do herói
 const indexa = (im) => { const d = pix(im), w = im.width, ix = new Uint16Array(w * im.height), pal = [0, 0, 0], m = new Map(); for (let k = 0; k < ix.length; k++) { if (d[k * 4 + 3] < 128) continue; const c = (d[k * 4] << 16) | (d[k * 4 + 1] << 8) | d[k * 4 + 2]; let n = m.get(c); if (!n) { n = pal.length / 3; m.set(c, n); pal.push(c >> 16, (c >> 8) & 255, c & 255); } ix[k] = n; } return { w, ix, pal: Float32Array.from(pal) }; };
 try {
-  const [vila, estrada, retratos, tintas, , ...fs] = await Promise.all([lugar('vila'), lugar('estrada'), img('retratos.png'), fetch('tintas.json').then((r) => r.json()), document.fonts?.load('20px "Jersey 15"').catch(() => 0), ...['gente', 'feitos1', 'feitos2', 'feitos3', 'mato'].map((n) => img(n + '.png'))]);
+  const [vila, estrada, retratos, tintas, , ...fs] = await Promise.all([lugar('vila'), lugar('estrada'), img('retratos.png'), fetch('tintas.json').then((r) => r.json()), document.fonts?.load('20px "Jersey 15"').catch(() => 0), ...['gente', 'feitos1', 'feitos2', 'feitos3', 'mato', 'acoes'].map((n) => img(n + '.png'))]);
   const folhas = []; for (const f of fs) { folhas.push(indexa(f)); await new Promise((r) => setTimeout(r)); }
   document.getElementById('erro').remove(); globalThis.vila = ligaMundo({ bg: { vila, estrada }, folhas, retratos, tintas });
 } catch (e) { const p = document.getElementById('erro'); if (p) p.textContent = 'Não consegui carregar o jogo. Recarregue a página.'; console.error(e); }

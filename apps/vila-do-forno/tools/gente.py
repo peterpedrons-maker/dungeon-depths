@@ -53,12 +53,12 @@ def telhinho(ph=0,w=1,t=0):   # tatu de casco de telha esmaltada
     # fileiras de telhas sobrepostas
     for i,a in enumerate(np.linspace(-1.25,1.25,6)):
         for j,q in enumerate(np.linspace(-1.35,1.35,7 if i%2 else 6)):
-            n=np.array([sin(q)*cos(a*.35),sin(a)*cos(q*.45),cos(q)*cos(a)*1.0]); n/=np.linalg.norm(n); m='gold' if (i+j)%5==0 else('teal'); r.E(m,n*np.array([7.8,9.6,8.2]),(2.5,2.5,1.5),(-a*.95,q*.95,0))
+            n=np.array([sin(q)*cos(a*.35),sin(a)*cos(q*.45),cos(q)*cos(a)*1.0]); n/=np.linalg.norm(n); m='gold' if (i+j)%5==0 else('teal'); r.E(m,n*np.array([7.8,9.6,8.2]),(2.6,2.6,1.6),(-a*.95,q*.95,0),tex=escama(1.9))
     r.E('teal',(0,0,0),(7.4,9.2,7.6),clip=[((0,0,-1),.1)],b=-1.4); r.pop()
     for k in range(7): a=k/6; r.E('teal' if k%2 else 'gold',(sin(ph)*2.2*w*a,-10.4-a*7.5,6.6-a*2.8+sin(a*3)*1.5),(2.8-1.9*a,1.9,2.6-1.7*a))
-    r.push((0,9.6,12.0),(sin(ph*2)*.06*w,0,0)); r.E('cream',(0,0,0),(6.3,6.2,5.9),lit=True,b=.2); r.E('cream',(0,5.2,-1.9),(3.6,3.6,2.8)); r.E('pink',(0,8.6,-1.1),(1.5,1.1,1.1)); r.E('teal',(0,-1.0,1.6),(6.7,6.4,5.6),clip=[((0,1,-.75),.2)],tex=bands(12,.7)); r.E('gold',(0,2.6,5.4),(1.9,2.6,1.3),(-.7,0,0))
+    r.push((0,9.6,12.0),(sin(ph*2)*.06*w,0,0)); r.E('cream',(0,0,0),(6.3,6.2,5.9),lit=True,b=.2); r.E('cream',(0,5.2,-1.9),(3.6,3.6,2.8)); r.E('pink',(0,8.6,-1.1),(1.5,1.1,1.1)); r.E('teal',(0,-1.0,1.6),(6.7,6.4,5.6),clip=[((0,1,-.75),.2)],tex=bands(12,1.6)); [r.E('coral',(s*4.9,3.0,-1.9),(1.5,1.2,1.2)) for s in(-1,1)]; r.E('gold',(0,2.6,5.4),(1.9,2.6,1.3),(-.7,0,0))
     for s in(-1,1):
-        r.push((s*4.6,-1.4,4.6),(.15,s*.42,0)); r.E('cream',(0,0,3.4),(2.4,1.3,5.0)); r.E('pink',(0,.75,3.2),(1.4,.9,3.6)); r.pop(); n=np.array([s*.62,.76,.18]); r.eye(n*np.array([6.3,6.2,5.9]),n,'big'); n=np.array([s*.74,.6,-.3]); r.eye(n*6.1,n,'blush')
+        r.push((s*4.6,-1.4,4.6),(.15,s*.42,0)); r.E('cream',(0,0,3.4),(2.4,1.3,5.0)); r.E('pink',(0,.75,3.2),(1.4,.9,3.6)); r.pop(); n=np.array([s*.62,.76,.18]); r.eye(n*np.array([6.3,6.2,5.9]),n,'doce'); n=np.array([s*.74,.6,-.3]); r.eye(n*6.1,n,'blush')
     r.pop(); r.pop(); return r
 def lumari(ph=0,w=1,t=0):   # mariposa-lamparina: flutua
     r=Rig(); k=ph if w else t; r.lift=1; r.push((0,0,13+sin(k)*1.6)); fl=sin(k*2)*.55
@@ -67,30 +67,30 @@ def lumari(ph=0,w=1,t=0):   # mariposa-lamparina: flutua
     r.E('glow',(0,-4.6,1.0),(4.0,5.4,4.4),tex=bands(8,.9),b=1.0); r.E('plum',(0,-1.2,4.2),(4.4,3.8,4.0),tex=fur(9,.5)); r.E('cream',(0,1.4,4.6),(5.6,4.2,3.4),tex=fur(10,1.0))
     r.push((0,3.4,9.6),(0,0,0)); r.E('lav',(0,0,0),(6.6,6.0,6.0),tex=fur(9,.35),lit=True,b=.2); r.E('cream',(0,3.6,-2.0),(3.9,3.0,2.7)); n=np.array([0,.93,-.36]); r.eye(n*np.array([6,6.6,6.4]),n,'mouth')
     for s in(-1,1):
-        n=np.array([s*.52,.85,-.02]); r.eye(n*np.array([6.6,6.0,6.0]),n,'moth'); n=np.array([s*.72,.6,-.36]); r.eye(n*6.2,n,'blush'); r.C('plum',(s*2.6,1.4,5.2),(s*6.4,3.8,11.0+sin(k+s)*.5),1.0,.7,8)
+        n=np.array([s*.52,.85,-.02]); r.eye(n*np.array([6.6,6.0,6.0]),n,'calmo'); n=np.array([s*.72,.6,-.36]); r.eye(n*6.2,n,'blush'); r.C('plum',(s*2.6,1.4,5.2),(s*6.4,3.8,11.0+sin(k+s)*.5),1.0,.7,8)
         for q in range(4): r.E('lav',(s*(4.2+q*.9),2.4+q*.5,8.2+q*1.05),(2.3-.25*q,.7,1.0),(0,-s*.5,0))
         r.E('glow',(s*6.8,4.1,11.8),1.6,b=1)
     r.pop(); r.pop(); return r
 def bolota(ph=0,w=1,t=0):   # ursinho com casca de bolota na cabeça
     r=Rig(); b=abs(sin(ph))*1.3*w+(sin(t)*.35 if not w else 0); r.push((0,0,b),(0,sin(ph)*.07*w,0)); legs(r,0,6.6,3.6,'brown','brown',5.6,2.9,ph,.55*w,(3.1,3.7,2.1)); r.E('brown',(0,0,10.6),(7.4,6.6,7.4),tex=fur(9,.45)); r.E('cream',(0,1.7,10.0),(5.4,5.5,5.9),tex=fur(9,.4)); r.E('brown',(0,-6.8,8),(2.4,2.2,2.2),tex=fur(6,.4))
     arms(r,6.6,14.4,'brown','brown',ph,.6*w,6.6,2.3,2.6,.5,.5); r.E('leaf',(0,1.6,16.2),(6.6,5.6,1.7),tex=folds(9,1.2)); r.C('leaf',(2.2,6.4,15.8),(3.6,7.8,10.6),1.8,.7,5)
-    r.push((0,.8,21.6),(0,sin(ph)*.05*w,0)); r.E('brown',(0,0,0),(8.4,7.6,7.2),tex=fur(9,.45),lit=True); r.E('cream',(0,5.6,-2.0),(4.2,3.4,3.2)); r.eye((0,8.9,-.9),(0,1,0),'nose'); r.eye((0,8.7,-3.0),(0,1,-.2),'smile')
-    for s in(-1,1): r.E('brown',(s*7.0,-.6,4.0),(2.9,1.9,2.9)); r.E('pink',(s*7.1,.8,3.9),(1.6,1.1,1.6)); n=np.array([s*.5,.86,.08]); r.eye(n*np.array([8.4,7.6,7.2]),n,'big'); n=np.array([s*.72,.62,-.3]); r.eye(n*np.array([8.4,7.6,7.2]),n,'blush')
+    r.push((0,.8,21.6),(0,sin(ph)*.05*w,0)); r.E('brown',(0,0,0),(8.4,7.6,7.2),tex=fur(9,.45),lit=True,b=.6); r.E('cream',(0,5.6,-2.0),(4.4,3.4,3.3),b=.3); r.E('boot',(0,8.7,-.8),(1.5,.9,1.1)); r.eye((0,8.9,-.9),(0,1,0),'nose'); r.eye((0,8.7,-3.0),(0,1,-.2),'smile')
+    for s in(-1,1): r.E('brown',(s*7.0,-.6,4.0),(2.9,1.9,2.9)); r.E('pink',(s*7.1,.8,3.9),(1.6,1.1,1.6)); n=np.array([s*.5,.86,.08]); r.eye(n*np.array([8.4,7.6,7.2]),n,'doce'); n=np.array([s*.72,.62,-.3]); r.eye(n*np.array([8.4,7.6,7.2]),n,'blush')
     r.push((0,-1.1,5.0),(.16,0,0)); 
     for i,(q,z) in enumerate(((7.7,0),(7.2,1.8),(5.9,3.5),(3.7,4.9))):
         c=[13,12,10,6][i]
-        for k in range(c): a=2*pi*(k+.5*(i%2))/c; r.E('straw' if (k+i)%2 else 'boot',(q*sin(a),q*cos(a)*.95,z),(2.1,2.1,1.7),b=.3)
+        for k in range(c): a=2*pi*(k+.5*(i%2))/c; r.E('straw' if (k+i)%2 else 'boot',(q*sin(a),q*cos(a)*.95,z),(2.2,2.2,1.8),b=.3,tex=escama(1.6))
     r.E('straw',(0,0,.8),(7.2,6.9,5.4),b=-1); r.C('boot',(0,0,6),(1.6,-.8,10.4),1.4,.9,5); r.E('leaf',(4.2,-.8,10.4),(3.5,1.6,.9),(0,-.35,.2)); r.pop(); r.pop(); r.pop(); return r
 def nuvelo(ph=0,w=1,t=0):   # ovelha de nuvem
     r=Rig(); b=abs(sin(ph))*1.2*w+(sin(t)*.4 if not w else 0)
     for sx,sy,k in((-1,1,0),(1,1,pi),(-1,-1,pi),(1,-1,0)): a=sin(ph+k)*.55*w; l=max(0,cos(ph+k))*1.6*w; x,y=sx*3.9,sy*4.9; r.C('navy',(x,y,8+b),(x,y+a*5,1.8+l),2.0,1.7,6); r.E('gold',(x,y+a*5+.6,1.3+l),(2.0,2.4,1.4))
     r.push((0,0,b)); r.E('wool',(0,-1,12.4),(8,9.4,7.0),b=-.8); rs=np.random.default_rng(4)
     for i in range(30):
-        z=1-(i+.5)/30*1.55; a=i*2.39996; q=math.sqrt(max(0,1-z*z)); r.E('wool',(7.2*q*sin(a),-1+8.6*q*cos(a),12.4+6.2*z),2.9+rs.uniform(-.3,.7),tex=lambda u:.55*np.sin(np.hypot(u[...,0],u[...,2])*8))
-    r.E('wool',(0,-11,13),2.8); r.push((0,9.2,16.4),(sin(ph*2)*.06*w,0,0)); r.E('navy',(0,0,0),(5.6,5.6,6.0),lit=True,b=.4); r.E('navy',(0,4.0,-2.6),(3.8,3.4,3.0),b=.6); r.eye((0,7.3,-1.8),(0,1,.1),'nose')
+        z=1-(i+.5)/30*1.55; a=i*2.39996; q=math.sqrt(max(0,1-z*z)); r.E('wool',(7.2*q*sin(a),-1+8.6*q*cos(a),12.4+6.2*z),2.9+rs.uniform(-.3,.7),tex=rosca(1.2))
+    r.E('wool',(0,-11,13),2.8); r.E('red',(0,6.6,12.6),(4.9,3.4,4.6),(-.5,0,0)); r.E('gold',(0,10.0,8.9),(2.0,1.9,2.0),b=.4); r.E('boot',(0,11.6,8.4),(.6,.5,.9)); r.push((0,9.2,16.4),(sin(ph*2)*.06*w,0,0)); r.E('navy',(0,0,0),(5.6,5.6,6.0),lit=True,b=.4); r.E('navy',(0,4.0,-2.6),(3.8,3.4,3.0),b=.6); r.eye((0,7.3,-1.8),(0,1,.1),'nose')
     for x,z in((-3.4,4.6),(0,5.8),(3.4,4.6),(-1.8,7),(1.9,7)): r.E('wool',(x,-.2+(z<6)*1.4,z),2.8)
     for s in(-1,1):
-        n=np.array([s*.6,.78,.12]); r.eye(n*np.array([5.6,5.6,6]),n,'sheep'); r.push((s*6.6,-1.2,1.0),(0,s*.5,0)); r.E('navy',(s*2.2,0,-1.2),(3.2,1.3,1.5)); r.pop(); r.part+=1
+        n=np.array([s*.6,.78,.12]); r.eye(n*np.array([5.6,5.6,6]),n,'ouro'); r.push((s*6.6,-1.2,1.0),(0,s*.5,0)); r.E('navy',(s*2.2,0,-1.2),(3.2,1.3,1.5)); r.pop(); r.part+=1
         for k in range(15): a=k/14*4.9; q=3.9-k*.17; r.E('gold',(s*(5.8+k*.12),-1.0-q*sin(a)*.9,3.0+q*cos(a)*.85),1.75-k*.075,b=.5*(k%2),same=True)
     r.pop(); r.pop(); return r
 def quad(r,b,ph,w,m,foot,claw,sx,sy,z,ru,rd,step=6,ft=(2.4,3.2,1.7)):
@@ -102,7 +102,9 @@ def felino(ph,w,t,G):
     # G = forma evoluída: juba de lascas, remendos de ouro (como louça colada com ouro) e cauda dupla
     r=Rig(1.16 if G else 1.0); b=abs(sin(ph))*1.4*w+(sin(t)*.35 if not w else 0)
     pt=lambda f=8,o=0:(lambda u:-2.7*(np.abs(np.sin(u[...,1]*5.2+o+np.abs(u[...,0])*2.4))<.26)*(u[...,2]>-.25)*(np.abs(np.sin(u[...,2]*f*.6+o))>.25))
-    quad(r,b,ph,w,'porc','cob','gold',5.0 if G else 4.7,6.6,11.4,3.4 if G else 3.1,2.2,6,(3.0,3.6,2.0)); r.push((0,0,b))
+    quad(r,b,ph,w,'porc','cob','gold',5.0 if G else 4.7,6.6,11.4,3.4 if G else 3.1,2.2,6,(3.0,3.6,2.0))
+    for a_,c_,k_ in((-1,1,0),(1,1,pi),(-1,-1,pi),(1,-1,0)): r.E('cob',(a_*4.6,c_*6.6+sin(ph+k_)*.6*w*2.4,6.6+max(0,cos(ph+k_))*1.2*w+b*.5),(2.9,2.9,1.0))
+    r.push((0,0,b))
     r.E('porc',(0,-5.0,12.8),(5.7,6.4,5.4),tex=pt()); r.E('porc',(0,3.0,13.6),(6.8,6.8,6.6),tex=pt(6,1)); r.E('porc',(0,7.4,13.4),(5.4,3.6,5.4),b=.3)
     if G:
         for (x0,y0,z0),(x1,y1,z1) in(((-4.8,-3,17),(-5.9,2.5,13.5)),((5,-6,16),(6.2,1,16.6)),((4.6,-7.5,15),(5.6,-4.2,10.6))): r.C('gold',(x0,y0,z0),(x1,y1,z1),.85,.65,9,bright=.6)
@@ -119,7 +121,7 @@ def felino(ph,w,t,G):
     for s in(-1,1):
         r.C('porc',(s*4.8,-.6,4.0),(s*7.4,-1.6,10.6),3.2,1.1,7); r.C('pink',(s*5.2,1.2,5.0),(s*7.2,.2,9.0),1.6,.7,5); r.C('cob',(s*7.2,-1.6,10.2),(s*8.4,-2.2,14.4),1.2,.6,5)
         for q in range(3): r.C('cob' if q%2==0 else 'porc',(s*6.4,1.6,-1.0-q*1.6),(s*(10.2-q*1.2),.2,-3.2-q*2.2),1.9,.7,5)
-        n=np.array([s*.50,.86,.05]); r.eye(n*np.array([7.8,6.6,6.6]),n,'geloG'); n=np.array([s*.72,.6,-.3]); r.eye(n*np.array([7.8,6.6,6.6]),n,'blush')
+        n=np.array([s*.50,.86,.05]); r.eye(n*np.array([7.8,6.6,6.6]),n,'frio'); n=np.array([s*.72,.6,-.3]); r.eye(n*np.array([7.8,6.6,6.6]),n,'blush')
     r.pop(); r.pop(); return r
 def cobalto(ph=0,w=1,t=0): return felino(ph,w,t,False)
 def lazuli(ph=0,w=1,t=0): return felino(ph,w,t,True)
@@ -140,18 +142,18 @@ def ave(ph,w,t,G):
             a=2*pi*k/12
             if cos(a)>-.7: r.C('gold',(sin(a)*6,0,cos(a)*6),(sin(a)*19.5*op,0,cos(a)*19.5*op),1.3,.8,12)
         r.pop()
-    r.E('rose',(0,-1.0,15.2),(6.8,7.8,6.8),(.3,0,0),tex=pen()); r.E('gold',(0,3.8,15.6),(5.4,4.6,5.8),tex=pen(8)); r.E('cyan',(0,6.2,20.0),(3.4,2.6,1.6),b=.4)
+    r.E('rose',(0,-1.0,15.2),(6.8,7.8,6.8),(.3,0,0),tex=pen()); r.E('gold',(0,3.8,15.6),(5.4,4.6,5.8),tex=lambda u:1.5*(np.sin(u[...,2]*13+3*np.abs(np.sin(u[...,0]*7)))>.2)-.8); r.E('cyan',(0,6.2,20.0),(3.4,2.6,1.6),b=.4)
     if not G:
         for i,(m,x) in enumerate((('cyan',-1.7),('gold',-.85),('rose',0),('gold',.85),('cyan',1.7))):
             v=sin(ph+i)*.6*w+sin(t+i)*.4; r.C(m,(x*1.6,-7.4,15.6),(x*5.4+v*.6,-13.5+abs(x),19.0+v-abs(x)*1.3),1.6,2.2,7); r.E('cob',(x*5.7+v*.6,-14.0+abs(x),20.2+v-abs(x)*1.4),(2.3,1.5,2.5)); r.E('lava',(x*5.7+v*.6,-13.0+abs(x),20.4+v-abs(x)*1.4),(1.2,1.0,1.4),b=.5)
     for s in(-1,1):
         fl=.62+abs(sin(ph))*.45*w+.06*sin(t); r.push((s*5.8,1.0,18.8),(-.15,-s*fl,0))
-        for i,m in enumerate(('cob','cyan','cyan','gold','rose')): r.C(m,(s*.4,.8-i*1.3,-.5*i),(s*(2.0+.4*i),-2.6-i*1.7,-9.0+i*1.2),2.4,1.1,7)
+        for i,m in enumerate(('cob','cyan','cyan','gold','rose')): r.C(m,(s*.4,.8-i*1.3,-.5*i),(s*(2.0+.4*i),-2.6-i*1.7,-9.0+i*1.2),2.4,1.1,7); r.E('gold',(s*(2.1+.4*i),-2.8-i*1.7,-9.4+i*1.2),(1.1,1.2,1.4))
         r.E('rose',(s*.4,-.6,-.4),(2.7,4.4,3.4),tex=pen(7)); r.pop()
-    r.C('rose',(0,4.0,19.5),(0,5.8,25.6),4.2,3.8,6,tex=pen(4)); r.push((0,6.8,28.0),(sin(ph*2)*.07*w,0,0)); r.E('rose',(0,0,0),(6.4,6.0,5.9),lit=True,k=.75); r.E('gold',(0,3.6,-1.4),(4.4,3.6,3.2),k=.7); r.C('gold',(0,5.4,-1.0),(0,10.4,-3.4),2.5,.7,7,bright=.3)
+    r.C('rose',(0,4.0,19.5),(0,5.8,25.6),4.2,3.8,6,tex=pen(4)); r.push((0,6.8,28.0),(sin(ph*2)*.07*w,0,0)); r.E('rose',(0,0,0),(6.4,6.0,5.9),lit=True,k=.75); r.E('gold',(0,3.6,-1.4),(4.4,3.6,3.2),k=.7); [r.E('cob',(s*3.6,3.4,1.4),(2.9,2.7,3.2),(0,s*.3,0)) for s in(-1,1)]; r.C('gold',(0,5.4,-1.0),(0,10.4,-3.4),2.5,.7,7,bright=.3)
     for i,(m,L) in enumerate((('gold',8.5),('cyan',7.5),('cob',6.5))):
         for s in((-1,1) if i else(0,)): r.C(m,(s*1.4,1.0-i*1.6,4.6),(s*(2.2+i*2.6),-1.6-i*2.2,4.6+L),1.8,.9,7); r.E('lava',(s*(2.3+i*2.7),-1.7-i*2.3,5.2+L),1.5,b=.5)
-    for s in(-1,1): n=np.array([s*.62,.76,.12]); r.eye(n*np.array([6.4,6.0,5.9]),n,'feraG')
+    for s in(-1,1): n=np.array([s*.62,.76,.12]); r.eye(n*np.array([6.4,6.0,5.9]),n,'bravo')
     r.pop(); r.pop(); return r
 def vitral(ph=0,w=1,t=0): return ave(ph,w,t,False)
 def rosacea(ph=0,w=1,t=0): return ave(ph,w,t,True)
@@ -161,14 +163,14 @@ def fornalho(ph=0,w=1,t=0):   # a evolução do Telhinho: couraça de basalto e 
     r.push((0,-1.4,15.4))
     for i,a in enumerate(np.linspace(-1.2,1.2,6)):
         for j,q in enumerate(np.linspace(-1.35,1.35,7 if i%2 else 6)):
-            n=np.array([sin(q)*cos(a*.35),sin(a)*cos(q*.45),cos(q)*cos(a)]); n/=np.linalg.norm(n); r.E('teal' if (i+j)%3 else 'cob',n*np.array([10.6,13.0,9.4]),(3.2,3.2,1.9),(-a*.95,q*.95,0))
+            n=np.array([sin(q)*cos(a*.35),sin(a)*cos(q*.45),cos(q)*cos(a)]); n/=np.linalg.norm(n); r.E('teal' if (i+j)%3 else 'cob',n*np.array([10.6,13.0,9.4]),(3.3,3.3,2.0),(-a*.95,q*.95,0),tex=escama(2.0))
     r.pop()
     r.C('clay',(0,-3.0,22),(0,-3.6,31.0),5.0,2.9,8,tex=lambda u:.7*np.sin(u[...,2]*9)); r.E('gold',(0,-3.3,26.4),(4.5,4.5,1.2)); r.E('gold',(0,-3.6,32.0),(3.7,3.7,1.4)); r.E('lava',(0,-3.6,33.4),(2.7,2.7,1.2),b=1.5); r.E('lava',(0,1.0,25.2),(1.9,1.5,2.3),b=1.0)
     for k in range(6): a=k/5; r.E('basalt' if k%2 else 'teal',(sin(ph)*2.4*w*a,-13-a*8.0,11.6-a*3.6),(4.2-2.0*a,2.8,3.8-1.6*a))
     for s in(-1,1): r.C('gold',(s*1.6,-21,8.4),(s*4.8,-23.4,10.4),1.4,.5,4)
     r.push((0,13.0,17.4),(sin(ph*2)*.05*w,0,0)); r.E('basalt',(0,0,0),(7.8,7.2,6.8),tex=rk); r.E('cream',(0,4.6,-2.6),(5.6,5.2,3.6),k=.7); r.E('basalt',(0,8.6,-.6),(2.2,1.8,1.6)); r.C('gold',(0,6.6,1.6),(0,11.2,8.4),2.3,.6,7); r.E('teal',(0,-1.4,3.2),(8.2,7.0,5.6),clip=[((0,1,-.7),.25)],tex=bands(10,.8))
     for s in(-1,1):
-        r.C('gold',(s*5.6,-1.0,4.6),(s*10.4,2.0,11.0),2.5,.6,8); r.E('cream',(s*3.0,8.8,-4.6),(1.0,1.0,1.9)); r.E('lava',(s*7.2,1.4,-1.6),(1.2,2.4,1.0),b=.6); n=np.array([s*.56,.80,.10]); r.eye(n*np.array([7.8,7.2,6.8]),n,'brasaG')
+        r.C('gold',(s*5.6,-1.0,4.6),(s*10.4,2.0,11.0),2.5,.6,8); r.E('cream',(s*3.0,8.8,-4.6),(1.0,1.0,1.9)); r.E('lava',(s*7.2,1.4,-1.6),(1.2,2.4,1.0),b=.6); n=np.array([s*.56,.80,.10]); r.eye(n*np.array([7.8,7.2,6.8]),n,'fogo')
     r.pop(); r.pop(); return r
 # ── AS EVOLUÇÕES DE LUMARI, BOLOTA E NUVELO ──
 def luzerna(ph=0,w=1,t=0):   # Lumari evoluída: quatro asas com caixilho de ouro, coroa de chamas e a lanterna cheia
@@ -183,7 +185,7 @@ def luzerna(ph=0,w=1,t=0):   # Lumari evoluída: quatro asas com caixilho de our
     for q in range(11): a=2*pi*q/11; r.E('cream',(sin(a)*5.4,1.0+cos(a)*3.6,5.6+cos(a)*1.0),(2.4,2.2,2.4),tex=fur(8,.8))
     r.push((0,3.6,11.6)); r.E('lav',(0,0,0),(7.0,6.3,6.4),tex=fur(9,.35),lit=True,b=.2); r.E('cream',(0,3.8,-2.1),(4.1,3.1,2.8)); n=np.array([0,.93,-.36]); r.eye(n*np.array([6,6.9,6.8]),n,'mouth'); r.E('gold',(0,5.6,3.4),(1.5,1.0,1.9),b=.5)
     for s in(-1,1):
-        n=np.array([s*.52,.85,-.02]); r.eye(n*np.array([7.0,6.3,6.4]),n,'moth'); n=np.array([s*.72,.6,-.36]); r.eye(n*6.6,n,'blush'); r.C('gold',(s*2.8,1.4,5.4),(s*8.4,3.4,14.0+sin(k+s)*.5),1.1,.7,10)
+        n=np.array([s*.52,.85,-.02]); r.eye(n*np.array([7.0,6.3,6.4]),n,'calmo'); n=np.array([s*.72,.6,-.36]); r.eye(n*6.6,n,'blush'); r.C('gold',(s*2.8,1.4,5.4),(s*8.4,3.4,14.0+sin(k+s)*.5),1.1,.7,10)
         for q in range(5): r.E('plum',(s*(4.4+q*1.0),2.2+q*.45,8.6+q*1.25),(2.9-.3*q,.7,1.1),(0,-s*.5,0))
         r.E('glow',(s*8.8,3.6,15.2),2.2,b=1)
     for x,h in((-3.4,8.6),(0,10.6),(3.4,8.6)): r.C('gold',(x,-.6,5.4),(x*1.2,-.8,h-1),1.1,.8,4); r.C('lava',(x*1.2,-.8,h),(x*1.25,-.8,h+3.6+sin(t+x)*.5),1.7,.4,5,bright=1)
@@ -195,9 +197,9 @@ def carvalhao(ph=0,w=1,t=0):   # Bolota evoluído: urso com ombros de tronco, ga
     for s in(-1,1):
         r.E('ferrugem',(s*9.0,-.4,20.4),(5.4,5.4,4.4),(0,s*.5,0),tex=cas(7)); r.E('leaf',(s*8.8,-.8,23.6),(4.4,4.4,1.7),(0,s*.45,0),tex=fur(8,1.1)); r.C('ferrugem',(s*11.6,-1,21.4),(s*16.0,-2.0,26.4),1.5,.6,6); r.E('leaf',(s*16.2,-2.0,27.2),(2.5,1.6,1.4),(0,s*.5,0)); r.E('straw',(s*13.4,1.8,18.4),(1.6,1.6,2.0)); r.E('boot',(s*13.4,1.8,20.2),(1.9,1.9,1.0))
     r.E('leaf',(0,2.4,20.2),(8.0,6.8,2.1),tex=folds(11,1.3))
-    r.push((0,2.0,26.4),(0,sin(ph)*.04*w,0)); r.E('brown',(0,0,0),(9.2,8.2,7.8),tex=fur(9,.45),lit=True); r.E('cream',(0,6.2,-2.3),(4.9,4.0,3.6)); r.eye((0,9.9,-1.0),(0,1,0),'nose'); r.eye((0,9.7,-3.4),(0,1,-.2),'mouth'); r.E('ferrugem',(0,4.6,4.4),(6.8,4.6,2.6),(-.35,0,0),tex=cas(9))
+    r.push((0,2.0,26.4),(0,sin(ph)*.04*w,0)); r.E('brown',(0,0,0),(9.2,8.2,7.8),tex=fur(9,.45),lit=True,b=.6); r.E('cream',(0,6.2,-2.3),(4.9,4.0,3.6)); r.eye((0,9.9,-1.0),(0,1,0),'nose'); r.eye((0,9.7,-3.4),(0,1,-.2),'mouth'); r.E('ferrugem',(0,4.6,4.4),(6.8,4.6,2.6),(-.35,0,0),tex=cas(9))
     for s in(-1,1):
-        r.E('brown',(s*7.8,-.8,4.0),(3.1,2.0,3.1)); r.E('pink',(s*7.9,.8,3.9),(1.7,1.1,1.7)); n=np.array([s*.48,.87,.06]); r.eye(n*np.array([9.2,8.2,7.8]),n,'brasaG')
+        r.E('brown',(s*7.8,-.8,4.0),(3.1,2.0,3.1)); r.E('pink',(s*7.9,.8,3.9),(1.7,1.1,1.7)); n=np.array([s*.48,.87,.06]); r.eye(n*np.array([9.2,8.2,7.8]),n,'fogo')
         r.C('ferrugem',(s*3.6,-1.4,6.2),(s*7.6,-2.4,13.6),2.1,1.5,7,tex=cas(6)); r.C('ferrugem',(s*7.6,-2.4,13.6),(s*6.4,-3.0,20.0),1.5,.7,6); r.C('ferrugem',(s*7.0,-2.4,12.4),(s*13.2,-2.6,17.2),1.5,.7,7)
         for x,z,q in((6.4,20.6,3.0),(13.6,17.8,3.0),(9.8,16.8,2.5),(8.2,14.2,1.9)): r.E('leaf',(s*x,-2.6,z),(q,q*.75,q*.8),tex=fur(7,1.1),b=.2)
         r.E('straw',(s*11.6,-1.2,14.4),(1.3,1.3,1.7)); r.E('boot',(s*11.6,-1.2,15.8),(1.6,1.6,.9))
@@ -207,21 +209,21 @@ def trovelao(ph=0,w=1,t=0):   # Nuvelo evoluído: carneiro de nuvem de temporal,
     for sx,sy,k in((-1,1,0),(1,1,pi),(-1,-1,pi),(1,-1,0)): a=sin(ph+k)*.55*w; l=max(0,cos(ph+k))*1.6*w; x,y=sx*4.8,sy*5.8; r.C('navy',(x,y,9+b),(x,y+a*5,2.2+l),2.8,2.2,6); r.E('gold',(x,y+a*5+.6,1.6+l),(2.6,3.0,1.8)); r.E('wool',(x,y+a*2.4,6.4+l*.5+b*.5),(3.3,3.3,2.0),b=-.4)
     r.push((0,0,b)); r.E('navy',(0,-1,14.4),(9.2,11,8.0),b=.2); rs=np.random.default_rng(9)
     for i in range(36):
-        z=1-(i+.5)/36*1.6; a=i*2.39996; q=math.sqrt(max(0,1-z*z)); r.E('wool' if z>.12 else 'lav',(8.6*q*sin(a),-1+10.2*q*cos(a),14.6+7.4*z),3.3+rs.uniform(-.3,.8),tex=lambda u:.6*np.sin(np.hypot(u[...,0],u[...,2])*8),b=-.5 if z<.3 else .1)
+        z=1-(i+.5)/36*1.6; a=i*2.39996; q=math.sqrt(max(0,1-z*z)); r.E('wool' if z>.12 else 'lav',(8.6*q*sin(a),-1+10.2*q*cos(a),14.6+7.4*z),3.3+rs.uniform(-.3,.8),tex=rosca(1.3),b=-.5 if z<.3 else .1)
     for s in(-1,1):
         for (x0,y0,z0),(x1,y1,z1) in(((9.6,3.4,19),(11.8,.6,14.6)),((11.8,.6,14.6),(10.2,-1.4,14.4)),((10.2,-1.4,14.4),(12.0,-4.0,8.6))): r.C('gold',(s*x0,y0,z0),(s*x1,y1,z1),1.3,.9,6,bright=1)
     r.E('wool',(0,-13,15),(3.4,3.2,3.2)); r.C('gold',(0,-15,16),(0,-20,20),1.2,.5,5,bright=.6)
     r.push((0,11.0,19.4),(sin(ph*2)*.05*w,0,0)); r.E('navy',(0,0,0),(6.6,6.6,7.0),lit=True,b=.4); r.E('navy',(0,4.8,-3.0),(4.4,4.0,3.5),b=.6); r.eye((0,8.7,-2.0),(0,1,.1),'nose'); r.C('gold',(-.8,6.4,4.6),(.8,6.6,1.6),1.1,.7,4,bright=1)
     for x,y,z in((-4,1,5.4),(0,1.8,6.8),(4,1,5.4),(-2.2,-1,8.6),(2.2,-1,8.6),(0,-2,10)): r.E('wool',(x,y,z),3.2)
     for s in(-1,1):
-        n=np.array([s*.6,.78,.12]); r.eye(n*np.array([6.6,6.6,7]),n,'brasaG'); r.push((s*7.6,-1.2,-.6),(0,s*.6,0)); r.E('navy',(s*2.4,0,-1.4),(3.6,1.4,1.7)); r.pop(); r.part+=1
+        n=np.array([s*.6,.78,.12]); r.eye(n*np.array([6.6,6.6,7]),n,'fogo'); r.push((s*7.6,-1.2,-.6),(0,s*.6,0)); r.E('navy',(s*2.4,0,-1.4),(3.6,1.4,1.7)); r.pop(); r.part+=1
         for k in range(22): a=k/21*5.6; q=5.8-k*.18; r.E('gold',(s*(6.6+k*.22),-1.2-q*sin(a)*.9,3.4+q*cos(a)*.9),2.3-k*.075,b=.6*(k%2),same=True)
     r.pop(); r.pop(); return r
 # ── OS BICHINHOS DO MATO (os adversários da estrada) ──
 def patas(r,b,ph,w,m,pe,sx,sy,z,rad,ft):   # quatro patinhas curtas
     for x,y,k in((-1,1,0),(1,1,pi),(-1,-1,pi),(1,-1,0)):
         a=sin(ph+k)*.55*w; l=max(0,cos(ph+k))*1.6*w; r.C(m,(x*sx,y*sy,z+b),(x*sx,y*sy+a*5,1.9+l),rad+.3,rad,5); r.E(pe,(x*sx,y*sy+a*5+.8,1.5+l),ft)
-def carinha(r,R,olho='big',ex=.48,ez=.02,boca='smile',nz=-.24,nariz='nose'):
+def carinha(r,R,olho='doce',ex=.48,ez=.02,boca='smile',nz=-.24,nariz='nose'):
     for s in(-1,1): n=np.array([s*ex,math.sqrt(max(.05,1-ex*ex-ez*ez)),ez]); r.eye(n*R,n,olho); n=np.array([s*.72,.62,ez-.34]); r.eye(n*R,n,'blush')
 def ourico(ph=0,w=1,t=0):   # Folhiço: ouriço com espinhos de folha de outono
     r=Rig(1.04); b=abs(sin(ph))*1.1*w+(sin(t)*.35 if not w else 0); patas(r,b,ph,w,'cream','clay',4.0,4.4,6.4,2.0,(2.2,2.8,1.4)); r.push((0,0,b)); r.E('cream',(0,.8,8.6),(6.8,8.0,5.8),tex=fur(9,.4)); r.E('brown',(0,-2.0,10.8),(7.6,8.0,7.4),b=-.8)
@@ -234,22 +236,22 @@ def ourico(ph=0,w=1,t=0):   # Folhiço: ouriço com espinhos de folha de outono
 def lontra(ph=0,w=1,t=0):   # Nenúfa: lontrinha com uma folha de nenúfar na cabeça
     r=Rig(1.04); b=abs(sin(ph))*1.2*w+(sin(t)*.35 if not w else 0)
     for k in range(9): a=k/8; r.E('blue',(sin(ph+a*2)*2.2*a*w+sin(t+a*2)*.5*a,-4.6-a*9.5,4.6+a*a*4.0),(3.3-1.7*a,2.6,2.7-1.3*a),same=k>0)
-    r.push((0,0,b),(0,sin(ph)*.06*w,0)); legs(r,0,6.4,3.4,'blue','cyan',5.4,2.5,ph,.55*w,(2.9,3.9,1.6)); r.E('blue',(0,0,11.6),(6.8,6.0,8.4),tex=fur(9,.35)); r.E('cream',(0,1.9,11.0),(4.8,4.8,6.9),tex=fur(9,.4)); arms(r,6.0,15.4,'blue','cyan',ph,.6*w,7.0,1.9,2.2,.45,.7)
-    r.push((0,1.0,22.0),(0,sin(ph)*.05*w,0)); R=np.array([8.0,7.2,6.8]); r.E('blue',(0,0,0),R,lit=True,b=.15); r.E('cream',(0,5.0,-2.2),(4.6,3.4,3.1),k=.7); r.E('navy',(0,8.2,-.7),(1.7,1.0,1.1)); r.eye((0,8.4,-3.2),(0,1,-.2),'smile'); carinha(r,R,'big',.50,.10)
+    r.push((0,0,b),(0,sin(ph)*.06*w,0)); legs(r,0,6.4,3.4,'blue','cyan',5.4,2.5,ph,.55*w,(2.9,3.9,1.6)); r.E('blue',(0,0,11.6),(6.8,6.0,8.4),tex=fur(9,.35)); r.E('cream',(0,1.9,11.0),(4.8,4.8,6.9),tex=bands(9,1.5)); r.E('navy',(0,-2.2,12.6),(5.4,4.6,7.0),tex=fur(9,.5)); arms(r,6.0,15.4,'blue','cyan',ph,.6*w,7.0,1.9,2.2,.45,.7)
+    r.push((0,1.0,22.0),(0,sin(ph)*.05*w,0)); R=np.array([8.0,7.2,6.8]); r.E('blue',(0,0,0),R,lit=True,b=.15); r.E('cream',(0,5.0,-2.2),(4.6,3.4,3.1),k=.7); r.E('navy',(0,8.2,-.7),(1.7,1.0,1.1)); r.eye((0,8.4,-3.2),(0,1,-.2),'smile'); carinha(r,R,'doce',.50,.10)
     for s in(-1,1): r.E('blue',(s*6.9,-.6,3.6),(2.0,1.4,2.0)); [r.C('cream',(s*3.6,6.8,-2.0-q*1.2),(s*8.4,6.4,-1.6-q*2.0),.6,.4,6) for q in(0,1)]
     r.E('leaf',(0,-.6,6.6),(8.6,8.0,1.2),(.06,.10,0),tex=lambda u:.9*np.sin(np.arctan2(u[...,0],u[...,1])*9)); r.E('rose',(2.6,-1.4,8.4),(2.2,2.2,1.5)); r.E('pink',(2.6,-1.4,9.4),(1.4,1.4,1.2)); r.E('gold',(2.6,-1.4,10.4),(.8,.8,.7)); r.pop(); r.pop(); return r
 def esquilo(ph=0,w=1,t=0):   # Faísco: esquilo de rabo de brasa
     r=Rig(1.04); b=abs(sin(ph))*1.6*w+(sin(t)*.35 if not w else 0); r.push((0,0,b),(0,sin(ph)*.05*w,0))
     for k in range(15): a=k/14; an=a*3.5; m=('hairR','hairR','lava','gold')[min(3,int(a*4.2))]; r.E(m,(sin(t+a*2)*.7*a+sin(ph)*1.2*a*w,-6.0-6.6*sin(an*.62)-1.4*a,6.4+a*21),(3.2+3.2*sin(pi*min(1,a*1.15)),3.4+2.4*sin(pi*a),3.0),tex=fur(6,.7),b=.8*(a>.72),same=k%4!=0)
-    legs(r,0,6.2,3.2,'hairR','cream',5.2,2.5,ph,.6*w,(2.5,3.8,1.6)); r.E('hairR',(0,0,10.4),(6.0,5.6,7.2),tex=fur(9,.4)); r.E('cream',(0,1.8,10.0),(4.3,4.4,5.9),tex=fur(9,.4)); arms(r,5.4,14.0,'hairR','cream',ph,.6*w,6.6,1.8,2.1,.30,.9)
-    r.push((0,1.0,20.2),(sin(ph*2)*.04*w,0,0)); R=np.array([7.6,6.9,6.6]); r.E('hairR',(0,0,0),R,lit=True,b=.2); r.E('cream',(0,4.6,-2.2),(5.0,3.2,3.2),k=.7); r.E('boot',(0,7.9,-.9),(1.2,.9,.9)); r.eye((0,7.9,-3.0),(0,1,-.2),'smile'); carinha(r,R,'big',.50,.08)
+    legs(r,0,6.2,3.2,'hairR','cream',5.2,2.5,ph,.6*w,(2.5,3.8,1.6)); r.E('hairR',(0,0,10.4),(6.0,5.6,7.2),tex=fur(9,.4)); r.E('cream',(0,1.8,10.0),(4.3,4.4,5.9),tex=fur(9,.5)); [r.C('boot' if s else 'cream',(s*2.4,-3.9,16.0),(s*2.8,-5.0,6.4),1.5,1.4,7) for s in(-1,0,1)]; arms(r,5.4,14.0,'hairR','cream',ph,.6*w,6.6,1.8,2.1,.30,.9)
+    r.push((0,1.0,20.2),(sin(ph*2)*.04*w,0,0)); R=np.array([7.6,6.9,6.6]); r.E('hairR',(0,0,0),R,lit=True,b=.2); r.E('cream',(0,4.6,-2.2),(5.0,3.2,3.2),k=.7); r.E('boot',(0,7.9,-.9),(1.2,.9,.9)); r.eye((0,7.9,-3.0),(0,1,-.2),'smile'); carinha(r,R,'doce',.50,.08)
     for s in(-1,1): r.C('hairR',(s*4.6,-.6,4.4),(s*6.2,-1.0,9.6),2.6,1.2,6); r.C('lava',(s*6.2,-1.0,9.6),(s*7.0,-1.2,13.2),1.3,.4,5,bright=.8); r.C('pink',(s*4.8,.9,5.0),(s*5.9,.5,8.6),1.3,.6,4)
     r.C('gold',(0,4.2,5.4),(0,1.6,8.8),1.7,.5,5,bright=.4); r.pop(); r.pop(); return r
 def toupeira(ph=0,w=1,t=0):   # Toupim: toupeira de mãozonas, com um broto na cabeça
-    r=Rig(1.06); b=abs(sin(ph))*.9*w+(sin(t)*.35 if not w else 0); r.push((0,0,b),(0,sin(ph)*.07*w,0)); legs(r,0,5.2,3.8,'brown','pink',4.2,2.4,ph,.5*w,(2.8,3.8,1.5)); r.E('brown',(0,0,11.4),(8.6,7.8,9.6),tex=fur(10,.4),lit=True); r.E('straw',(0,2.4,8.8),(6.2,6.0,6.2),tex=fur(9,.4)); R=np.array([8.6,7.8,9.0])
+    r=Rig(1.06); b=abs(sin(ph))*.9*w+(sin(t)*.35 if not w else 0); r.push((0,0,b),(0,sin(ph)*.07*w,0)); legs(r,0,5.2,3.8,'brown','pink',4.2,2.4,ph,.5*w,(2.8,3.8,1.5)); r.E('brown',(0,0,11.4),(8.6,7.8,9.6),tex=fur(10,.4),lit=True); r.E('straw',(0,2.4,8.8),(6.2,6.0,6.2),tex=fur(9,.5)); r.E('ferrugem',(0,-2.6,13.0),(7.8,6.2,8.6),tex=fur(11,.6)); R=np.array([8.6,7.8,9.0])
     for s in(-1,1):
         a=sin(ph+(0 if s>0 else pi))*.5*w; r.push((s*8.0,2.0,10.6),(a+.25,s*-.25,0)); r.E('brown',(0,0,0),(3.0,3.0,3.8)); r.E('pink',(s*1.0,2.4,-3.6),(3.8,2.6,3.8)); [r.C('cream',(s*1.0+i*2.1,3.4,-5.6),(s*1.2+i*2.7,5.2,-8.6),1.1,.5,4) for i in(-1,0,1)]; r.pop()
-    r.E('pink',(0,8.6,13.6),(3.6,3.0,2.6),lit=True); [r.E('rose',(2.3*sin(q*1.047),11.0,13.6+1.9*cos(q*1.047)),(1.0,1.0,.9),b=.4) for q in range(6)]; r.push((0,0,13.4)); carinha(r,R*np.array([1,1,.86]),'big',.46,.30); r.pop(); r.eye((0,8.4,10.0),(0,1,-.2),'smile')
+    r.E('pink',(0,8.6,13.6),(3.6,3.0,2.6),lit=True); [r.E('rose',(2.3*sin(q*1.047),11.0,13.6+1.9*cos(q*1.047)),(1.0,1.0,.9),b=.4) for q in range(6)]; r.push((0,0,13.4)); carinha(r,R*np.array([1,1,.86]),'doce',.46,.30); r.pop(); r.eye((0,8.4,10.0),(0,1,-.2),'smile')
     r.C('leaf',(0,0,20.4),(0,-.4,24.6),1.0,.8,5); r.E('leaf',(3.2,-.4,25.6),(3.5,1.9,1.1),(0,-.5,0),b=.3); r.E('leaf',(-3.0,-.4,25.2),(3.1,1.8,1.0),(0,.5,0)); r.pop(); return r
 def coruja(ph=0,w=1,t=0):   # Pufim: filhote de coruja, uma bola de pluma
     r=Rig(1.04); b=abs(sin(ph))*2.2*w+(sin(t)*.4 if not w else 0)
@@ -259,16 +261,16 @@ def coruja(ph=0,w=1,t=0):   # Pufim: filhote de coruja, uma bola de pluma
         z=.95-(i+.5)/22*1.7; a=i*2.39996; q=math.sqrt(max(0,1-z*z)); x,y=q*sin(a),q*cos(a)
         if y>.35 and z>-.35: continue
         r.E('wool',(9.6*x,8.6*y,13+9.2*z),2.6+rs.uniform(-.3,.6),tex=fur(6,.6),b=.1)
-    r.E('cream',(0,4.6,9.0),(6.4,5.4,5.2),tex=lambda u:1.0*np.sin(u[...,2]*11+np.abs(np.sin(u[...,0]*8))*2)); r.push((0,0,14.6))
-    for s in(-1,1): r.E('cream',(s*3.9,7.6,1.4),(4.2,2.3,4.4),k=.6,b=.2); n=np.array([s*.40,.90,.12]); r.eye(np.array([s*3.8,10.0,1.4]),n,'moth'); n=np.array([s*.74,.62,-.24]); r.eye(n*R,n,'blush')
+    r.E('cream',(0,4.6,9.0),(6.4,5.4,5.2),tex=lambda u:2.0*np.sin(u[...,2]*11+np.abs(np.sin(u[...,0]*8))*2)-.6); r.push((0,0,14.6))
+    for s in(-1,1): r.E('cream',(s*3.9,7.6,1.4),(4.2,2.3,4.4),k=.6,b=.2); n=np.array([s*.40,.90,.12]); r.eye(np.array([s*3.8,10.0,1.4]),n,'calmo'); n=np.array([s*.74,.62,-.24]); r.eye(n*R,n,'blush')
     r.C('gold',(0,9.2,.4),(0,11.4,-1.6),1.5,.6,4); r.pop()
     for s in(-1,1):
-        f=.35+abs(sin(ph))*.7*w; r.push((s*9.0,-.6,15.6),(0,-s*f,0)); r.E('blue',(s*.8,-.6,-3.4),(2.2,4.4,5.4),tex=folds(8,.7),b=1.0); r.E('wool',(s*1.4,-.4,-1.6),(2.0,3.8,3.6),b=.1); r.pop(); r.C('wool',(s*5.6,.4,20.6),(s*8.4,-.4,26.0),2.2,.6,5); r.C('blue',(s*7.4,-.1,24.0),(s*8.8,-.5,27.0),1.2,.4,3,bright=.8)
+        f=.35+abs(sin(ph))*.7*w; r.push((s*9.0,-.6,15.6),(0,-s*f,0)); r.E('blue',(s*.8,-.6,-3.4),(2.2,4.4,5.4),tex=bands(12,2.0),b=.7); r.E('wool',(s*1.4,-.4,-1.6),(2.0,3.8,3.6),b=.1); r.pop(); r.C('wool',(s*5.6,.4,20.6),(s*8.4,-.4,26.0),2.2,.6,5); r.C('blue',(s*7.4,-.1,24.0),(s*8.8,-.5,27.0),1.2,.4,3,bright=.8)
     r.pop(); return r
 def lebre(ph=0,w=1,t=0):   # Lebrilho: lebrezinha de orelhas que acendem
-    r=Rig(1.04); b=abs(sin(ph))*2.6*w+(sin(t)*.35 if not w else 0); patas(r,b,ph,w,'lav','cream',3.6,4.0,6.4,2.1,(2.1,3.2,1.5)); r.push((0,0,b)); r.E('lav',(0,-1.0,9.4),(6.2,8.0,6.4),tex=fur(10,.35),b=.5); r.E('cream',(0,4.4,9.0),(4.6,4.2,4.8),tex=fur(9,.6)); r.E('glow',(0,-9.4,11.0),3.5,tex=fur(6,.6),b=.8)
+    r=Rig(1.04); b=abs(sin(ph))*2.6*w+(sin(t)*.35 if not w else 0); patas(r,b,ph,w,'lav','cream',3.6,4.0,6.4,2.1,(2.1,3.2,1.5)); r.push((0,0,b)); r.E('lav',(0,-1.0,9.4),(6.2,8.0,6.4),tex=fur(10,.35),b=.5); r.E('cream',(0,4.4,9.0),(4.6,4.2,4.8),tex=fur(9,.6)); r.E('glow',(0,-9.4,11.0),3.5,tex=fur(6,.6),b=.4); [r.E('gold',(s*5.9,-2.6+q*2.6,11.4-q*1.9),(.9,1.3-.2*q,1.3-.2*q),b=.7) for s in(-1,1) for q in(0,1,-1)]
     for k in range(9): a=2*pi*k/9; r.E('cream',(sin(a)*5.4,3.6+cos(a)*2.2,12.0+cos(a)*.8),(2.3,2.1,2.0),tex=fur(6,.7))
-    r.push((0,5.4,17.4),(sin(ph*2)*.06*w,0,0)); R=np.array([7.2,6.6,6.4]); r.E('lav',(0,0,0),R,lit=True,b=.5); r.E('cream',(0,4.8,-2.2),(3.8,3.0,2.7),k=.7); r.E('pink',(0,7.8,-1.0),(1.1,.9,.8)); r.eye((0,7.8,-3.0),(0,1,-.2),'smile'); carinha(r,R,'moth',.50,.06)
+    r.push((0,5.4,17.4),(sin(ph*2)*.06*w,0,0)); R=np.array([7.2,6.6,6.4]); r.E('lav',(0,0,0),R,lit=True,b=.5); r.E('cream',(0,4.8,-2.2),(3.8,3.0,2.7),k=.7); r.E('pink',(0,7.8,-1.0),(1.1,.9,.8)); r.eye((0,7.8,-3.0),(0,1,-.2),'smile'); carinha(r,R,'calmo',.50,.06)
     for s in(-1,1): d=sin(t+s)*.6+sin(ph)*1.2*w; r.C('lav',(s*3.0,-.8,4.8),(s*4.6,-2.4+d,13.6),2.5,2.4,8,bright=.5); r.C('pink',(s*3.2,.9,6.4),(s*4.6,-.4+d,12.6),1.3,1.4,6); r.C('glow',(s*4.6,-2.4+d,13.6),(s*5.4,-3.4+d,18.4),2.5,.7,6,bright=1)
     r.E('gold',(0,5.2,3.9),(1.5,.9,1.5),b=.8); r.pop(); r.pop(); return r
 # ── O MENINO (as mesmas tintas da Lia, para a personalização trocar pele, cabelo e roupa) ──
@@ -285,24 +287,24 @@ def nico(ph=0,w=1,t=0):
 def mico(ph,w,t,G):   # juba dourada que estala; evoluído, a juba vira coroa de raios
     r=Rig(1.2 if G else 1.04); b=abs(sin(ph))*1.7*w+(sin(t)*.35 if not w else 0); r.push((0,0,b),(0,sin(ph)*.06*w,0))
     for k in range(13): a=k/12; r.E(('navy','navy','gold')[2 if k in(9,10,11,12) or G and k%4==3 else 0],(sin(ph+a*2)*1.4*a*w+sin(t+a*3)*.6*a+2.5*a,-4.6-7.4*sin(a*2.5),5.4+a*(22 if G else 17)-3*sin(a*3)),(1.9+.7*(k>9),)*3,tex=fur(5,.5),same=k%5!=0,b=.4*(k>9))
-    legs(r,0,6.6,3.2,'navy','cream',5.6,2.2,ph,.65*w,(2.4,3.8,1.5)); r.E('navy',(0,0,10.6),(5.6,5.0,6.8),tex=fur(9,.4),b=.3); r.E('cream',(0,1.7,10.0),(3.9,3.9,5.3),tex=fur(9,.4)); arms(r,5.0,14.4,'navy','cream',ph,.75*w,8.2,1.7,2.1,.5,.5,'gold' if G else None)
+    legs(r,0,6.6,3.2,'navy','cream',5.6,2.2,ph,.65*w,(2.4,3.8,1.5)); r.E('navy',(0,0,10.6),(5.6,5.0,6.8),tex=fur(9,.4),b=.3); r.E('cream',(0,1.7,10.0),(3.9,3.9,5.3),tex=fur(9,.4)); arms(r,5.0,14.4,'navy','cream',ph,.75*w,8.2,1.7,2.1,.5,.5,'gold')
     r.push((0,1.0,20.8),(sin(ph*2)*.05*w,0,0)); n0=13 if G else 11
     for q in range(2):
         for k in range(n0):
             a=2*pi*(k+.5*q)/n0; R0,R1=(6.4,(12.8 if G else 10.4)-q*1.4); up=1+.32*max(0,cos(a))*(1.6 if G else 1); r.C(('gold','straw')[(k+q)%2] if not(G and k%3==0 and q==0) else 'wool',(sin(a)*R0,-1.4-q*2.2,cos(a)*R0),(sin(a)*R1,-2.8-q*2.6,cos(a)*R1*up+sin(t+k)*.3),2.5,.5,5,tex=fur(4,.4),bright=.2)
-    R=np.array([7.2,6.6,6.6]); r.E('gold',(0,-.6,0),(7.6,6.6,7.0),tex=fur(9,.5),b=-.3); r.E('cream',(0,1.0,-.6),(6.2,6.2,5.6),lit=True,b=.2); r.E('cream',(0,5.2,-2.4),(3.5,2.7,2.6),k=.7); r.E('navy',(0,7.6,-1.6),(1.1,.8,.7)); r.eye((0,7.7,-3.5),(0,1,-.2),'smile'); carinha(r,np.array([6.4,7.2,5.8]),'brasaG' if G else 'big',.50,.02)
+    R=np.array([7.2,6.6,6.6]); r.E('gold',(0,-.6,0),(7.6,6.6,7.0),tex=fur(9,.5),b=-.3); r.E('cream',(0,1.0,-.6),(6.2,6.2,5.6),lit=True,b=.2); r.E('cream',(0,5.2,-2.4),(3.5,2.7,2.6),k=.7); [r.C('coral',(s*1.2,7.0,2.2),(s*4.6,5.2,3.4),.9,.6,4) for s in(-1,1)]; r.E('navy',(0,7.6,-1.6),(1.2,.9,.8)); r.eye((0,7.7,-3.5),(0,1,-.2),'smile'); carinha(r,np.array([6.4,7.2,5.8]),'fogo' if G else 'doce',.50,.02)
     for s in(-1,1): r.E('cream',(s*7.6,-.4,1.0),(1.8,1.2,2.2)); r.E('pink',(s*7.7,.4,1.0),(1.0,.7,1.3)); 
     if G: r.C('wool',(-1.4,5.0,5.4),(1.2,5.4,3.2),1.0,.8,4,bright=1); r.C('wool',(1.2,5.4,3.2),(-.4,5.8,1.6),.9,.5,4,bright=1)
     r.pop(); r.pop(); return r
 def capivara(ph,w,t,G):   # calma como água parada; evoluída, leva um laguinho com nenúfares nas costas
-    r=Rig(1.2 if G else 1.02); b=abs(sin(ph))*.9*w+(sin(t)*.35 if not w else 0); patas(r,b,ph,w,'brown','boot',4.4,5.6,7.6,2.4,(2.6,3.2,1.6)); r.push((0,0,b)); r.E('brown',(0,-1.6,11.0),(8.0,10.4,7.6),tex=fur(11,.45),b=.4); r.E('straw',(0,-.8,7.4),(6.6,8.8,4.8),tex=fur(9,.4))
+    r=Rig(1.2 if G else 1.02); b=abs(sin(ph))*.9*w+(sin(t)*.35 if not w else 0); patas(r,b,ph,w,'brown','boot',4.4,5.6,7.6,2.4,(2.6,3.2,1.6)); r.push((0,0,b)); r.E('brown',(0,-1.6,11.0),(8.0,10.4,7.6),tex=fur(11,.45),b=.4); r.E('straw',(0,-.8,7.4),(6.6,8.8,4.8),tex=fur(9,.4)); r.E('ferrugem',(0,-3.4,14.2),(5.4,8.2,4.9),tex=fur(12,.6)); r.E('red',(0,6.0,12.6),(6.5,3.2,6.0),(-.35,0,0),tex=lambda u:-1.8*((np.sin(u[...,0]*11)>.5)&(np.sin(u[...,2]*11)>.3))); r.C('red',(2.6,8.8,8.6),(4.6,9.8,4.4+sin(ph)*.6*w),2.0,.8,5); r.C('red',(2.2,8.8,8.6),(1.4,10.2,4.0-sin(ph)*.6*w),1.8,.8,5)
     if G:
         r.E('teal',(0,-2.2,16.4),(8.6,9.8,3.2),tex=bands(7,.7)); r.E('cyan',(0,-2.2,18.0),(7.2,8.4,1.9),tex=lambda u:.9*np.sin(np.hypot(u[...,0],u[...,1])*14-t*1.0),b=.3)
         for x,y,q in((-3.6,-6.0,2.6),(3.4,-1.0,2.3),(-2.2,2.6,1.9)): r.E('leaf',(x,y,20.0),(q,q,.6))
         r.E('rose',(-3.6,-6.0,21.0),(1.7,1.7,1.3)); r.E('pink',(-3.6,-6.0,22.0),(1.0,1.0,1.0)); r.C('leaf',(4.8,-7.4,18),(5.4,-8.4,28),.7,.5,7); r.C('brown',(5.3,-8.2,26),(5.5,-8.6,30),1.3,1.2,4)
         for s in(-1,1): r.E('cyan',(s*7.8,2.0,12.0),(1.4,3.6,3.6),b=.4)
     r.push((0,9.4,16.4),(sin(ph*2)*.04*w,0,0)); R=np.array([6.4,6.6,6.4]); r.E('brown',(0,0,0),R,lit=True,b=.5,tex=fur(9,.3)); r.E('brown',(0,5.4,-1.8),(5.0,4.6,4.4),lit=True,b=.3,k=.8); r.E('straw',(0,7.0,-3.4),(4.0,3.0,2.7),k=.8); [r.E('boot',(s*1.6,9.7,-.6),(.9,.6,.6)) for s in(-1,1)]; r.eye((0,9.9,-3.2),(0,1,-.1),'smile')
-    for s in(-1,1): n=np.array([s*.66,.66,.34]); r.eye(n*R,n,'big'); n=np.array([s*.84,.42,-.16]); r.eye(n*np.array([6.4,7.6,6.4]),n,'blush'); r.E('brown',(s*4.8,-2.0,5.6),(1.9,1.4,2.1)); r.E('pink',(s*4.9,-1.2,5.6),(1.0,.8,1.2))
+    for s in(-1,1): n=np.array([s*.66,.66,.34]); r.eye(n*R,n,'doce'); n=np.array([s*.84,.42,-.16]); r.eye(n*np.array([6.4,7.6,6.4]),n,'blush'); r.E('brown',(s*4.8,-2.0,5.6),(1.9,1.4,2.1)); r.E('pink',(s*4.9,-1.2,5.6),(1.0,.8,1.2))
     r.E('lava',(0,.4,8.0),(3.0,3.0,2.7),b=.7); r.C('leaf',(0,.4,10.2),(.8,.2,12.2),.7,.5,3); r.E('leaf',(2.4,.2,11.6),(2.3,1.2,.8),(0,-.4,0)); r.pop(); r.pop(); return r
 def tamandua(ph,w,t,G):   # colete escuro e cauda de brasa; evoluído, a cauda é uma fogueira
     r=Rig(1.2 if G else 1.04); b=abs(sin(ph))*1.1*w+(sin(t)*.35 if not w else 0); r.push((0,0,b),(0,sin(ph)*.06*w,0)); T=1.35 if G else 1.0
@@ -312,7 +314,7 @@ def tamandua(ph,w,t,G):   # colete escuro e cauda de brasa; evoluído, a cauda �
     legs(r,0,6.6,3.6,'cream','basalt',5.4,2.6,ph,.55*w,(2.8,3.9,1.6)); r.E('cream',(0,0,11.0),(6.6,5.9,7.6),tex=fur(9,.4)); r.E('basalt',(0,-.2,11.4),(7.0,6.0,6.2),clip=[((0,1,0),.55)],tex=fur(9,.4),b=.3); r.E('lava' if G else 'coral',(0,.4,16.4),(5.8,5.2,1.7),tex=folds(8,.8))
     for s in(-1,1):
         a=-sin(ph+(0 if s>0 else pi))*.55*w; r.push((s*6.2,0,14.8),(a,0,0)); r.C('basalt',(0,0,0),(s*2.6,2.6,-6.0),2.5,2.4,6); r.E('cream',(s*2.8,3.2,-7.0),(2.5,2.5,2.2)); [r.C('gold' if G else 'boot',(s*2.8+i*1.5,4.8,-7.2),(s*2.8+i*1.8,7.4 if G else 6.6,-8.6),.9,.4,4) for i in(-1,0,1)]; r.pop()
-    r.push((0,1.4,21.6),(sin(ph*2)*.05*w,0,0)); R=np.array([6.6,6.2,6.0]); r.E('cream',(0,0,0),R,lit=True,b=.2); r.C('cream',(0,4.6,-1.0),(0,13.6,-4.6),3.8,1.7,10,bright=.2); r.E('boot',(0,15.0,-5.0),(1.5,1.2,1.2)); carinha(r,R*np.array([1.02,1.02,1]),'fera' if False else ('brasaG' if G else 'big'),.62,.16)
+    r.push((0,1.4,21.6),(sin(ph*2)*.05*w,0,0)); R=np.array([6.6,6.2,6.0]); r.E('cream',(0,0,0),R,lit=True,b=.2); [r.C('basalt',(s*4.4,4.0,1.4),(s*2.4,9.6,-2.4),1.6,.7,7) for s in(-1,1)]; r.C('cream',(0,4.6,-1.0),(0,13.6,-4.6),3.8,1.7,10,bright=.2); r.E('boot',(0,15.0,-5.0),(1.5,1.2,1.2)); carinha(r,R*np.array([1.02,1.02,1]),('fogo' if G else 'doce'),.62,.16)
     for s in(-1,1): r.E('cream',(s*5.0,-1.4,5.0),(2.3,1.5,2.7)); r.E('pink',(s*5.1,-.4,5.0),(1.3,.8,1.6)); r.C('basalt',(s*5.8,2.4,-.6),(s*5.6,-3.0,-1.6),1.4,1.6,5)
     if G: [r.C('lava' if k%2 else 'gold',(0,2.4-k*2.4,5.6),(0,.8-k*3.2,10.2-k*.6),1.8,.5,5,bright=.7) for k in range(4)]
     r.pop(); r.pop(); return r

@@ -20,11 +20,11 @@ sozinho no aparelho.
 - `src/regras.js`: as regras, sem tela: elementos, golpes, parceiros, times, bichinhos do mato, itens, níveis. **Os números se mexem aqui.**
 - `src/mundo.js`: os lugares, quem anda neles, as conversas, a abertura (`abertura`), os grupos da estrada, o lugar da luta (`arena3x3`) e a pintura
   pixel a pixel. O que fica na frente de quem luta aparece transparente.
-- `src/batalha.js`: a luta por cima do cenário (golpes, partículas, fichas, a fila das vezes, as escolhas, a evolução).
+- `src/batalha.js`: a luta por cima do cenário (as animações em `ANIM`, golpes, partículas, fichas, a fila das vezes, as escolhas, a evolução).
 - `src/janelas.js`: a criação do personagem e o menu (Time, Mochila, Personagem, Elementos). `src/ui.js`: o painel de botões. `src/estado.js`: o
   que fica guardado. `src/inicio.js`: carrega as imagens.
 - `public/`: `vila` e `estrada` (`.png` o cenário, `_fundo.png` a profundidade, `.json` os obstáculos, `_chao.png` onde dá para andar), as folhas de
-  sprites (`gente`, `feitos1` a `3`, `mato`), `retratos.png` e `tintas.json` (as cores da personalização).
+  sprites (`gente`, `feitos1` a `3`, `mato`: andar e respirar em 8 direções; `acoes`: as poses da luta, uma linha por Feito), `retratos.png` e `tintas.json` (as cores da personalização).
 
 ## Refazer a arte (dentro de `tools/`)
 
