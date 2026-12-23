@@ -82,7 +82,8 @@ chão liso as espelha. As formas estão em `rooms/c5balanca.ts`; a sala, o puzzl
 ## A balança
 - **É uma coisa só com a porta:** um espigão de rocha desce até o arco e segura o eixo; o travessão de ferro é fundo no meio e fino nas pontas; em cada ponta, uma corrente, um quadro de ferro e o prato.
 - **A palavra está no quadro**, com 0,98 m, e anda com o prato (eram 0,4 m, embaixo dele, no vão que o jogador precisa ver).
-- **O nível se vê por coisas paradas:** a banqueta de pedra atrás de cada prato (no nível, a borda do prato e a dela são uma linha só) e o veio reto do espigão (no nível, o fiel o cobre). Com um de
+- **O nível se vê por coisas paradas:** a banqueta de pedra atrás de cada prato (no nível, a borda do prato e a dela são uma linha só) e o veio reto do espigão (no nível, o fiel de bronze o
+  cobre; os dois estão quase encostados, para se cobrirem também de quem olha de lado, do patamar). Com um de
   diferença, os quadros ficam 0,62 m desencontrados. Nenhuma marca diz até onde se pode pender.
 
 ## As pedras
@@ -101,3 +102,14 @@ chão liso as espelha. As formas estão em `rooms/c5balanca.ts`; a sala, o puzzl
 - Duas tochas (eram quatro), nenhuma perto da balança; a luz da pedra é mais azul. O bafo do jogador sai a cada cinco segundos, pequeno e embaixo na vista.
 - No canto do nordeste, um fogo morto na pedra nua, com uma manta e um pano dobrado. Um pano dos pés está posto a secar no parapeito da entrada.
 - **Os ecos** descem pela calha da parede do leste, do norte para o sul, para o lado do abismo. A peça é a mesma da s1 e da s2, posta num grupo girado e espelhado.
+
+## O que se mediu
+- **Contar as pedras:** do patamar e do pé da corrente contam-se os seis cachos em 844 × 390, com 195 linhas de imagem; com 130 (a imagem mais grossa, quando o aparelho é lento) também, mas CRIME UM e DOIS
+  quase se tocam vistos do patamar.
+- **CRIME e PENA** leem-se dos dois lugares. **Os números dos marcos, não:** são pontos, e só se leem de uns 4 a 5 m. Quem está longe reconhece a palavra e tem de andar até o marco.
+- **Desenhos por quadro:** no máximo 244 nas vistas medidas; o limite é 900.
+
+## O que falta
+- Os sons (`sonoplasta`): o pino que afunda; a corrente que foge para o teto; o cacho no ar e a batida no ferro (uma, duas, cinco pedras; várias juntas soam juntas); o ranger do travessão; o prato que
+  encosta no chão; os elos da corrente do meio, na descida e na subida; o bafo, se couber.
+- Nenhum aparelho de verdade foi medido.

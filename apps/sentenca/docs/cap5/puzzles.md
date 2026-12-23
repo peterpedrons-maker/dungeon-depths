@@ -295,7 +295,7 @@ A caixa da planta: 16 × 18 m, 9 de alto, chão a -104. Patamar a +3 no oeste, c
 6. Nenhuma marca de qual é a janela, nenhuma cor de «certo».
 
 ### 3.11 O orçamento (planta §7)
-A **gema 1**, feita. Os **ecos que escorregam em ordem**: por fazer (`calhaDosEcos`, do `cenografo`; longe da balança, a parede do leste ou a do norte). A pergunta ENTÃO, no corredor 3→4, é do motor.
+A **gema 1**, feita. Os **ecos que escorregam em ordem**: feitos (`calhaDosEcos`, na parede do leste). A pergunta ENTÃO, no corredor 3→4, é do motor.
 Os sons são os que já existiam: pino, queda, argola e prato encostando pedem os seus (`sonoplasta`).
 
 ## 12. A pista da s12, vista da beira (s4) · para o `cenografo` · `tools/verify_c5_pista12.mjs`

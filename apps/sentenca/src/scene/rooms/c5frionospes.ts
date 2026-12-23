@@ -9,7 +9,8 @@
 // O SEGREDO (gema): um sétimo cacho (PENA DOIS) no escuro do teto; o pino dele está num vão do pé do patamar, atrás, e não há corrente ali: há uma
 // PLACA. O eco segura o rastro placa → pino, e o dado de Peso posto na placa a faz acontecer. Com as sete pedras embaixo e a balança nivelada SEM o
 // dado, o nicho do lado do prato abre.
-// (GRAYBOX do enigmista: a arte acaba com o cenógrafo.)
+// A ARTE (c5balanca.ts, c5arte.ts; docs/cap5/arte.md): a mesma rocha gasta, mais fria e com menos fogo. As pedras são a única coisa bruta. A regra da arte aqui: o que
+// se conta (as pedras) e o que se lê (CRIME, PENA) tem de caber na tela pequena, visto do patamar.
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
 import { ST } from '../arch';
@@ -21,7 +22,10 @@ import { makeGemNiche } from '../firegrid';
 import { diary } from '../../story/diary';
 import { solido } from './c4kit';
 import { stairs } from './shell';
-import { andaLuz5, chao5, comeca5, curvas, luz5, pisoCom, rocha5, TEMA5 } from './c5arte';
+import { andaLuz5, calhaDosEcos, chao5, comeca5, curvas, type Espelho5, luz5, NESPELHO, pisoCom, rocha5, TEMA5 } from './c5arte';
+import { ABA, bafo, espigaoGeo, fioGeo, Forja, golaGeo, MARCO, marcoGeo, pedraDoCacho, pedraMat, pinoGeo, pratoGeo, travessaoGeo } from './c5balanca';
+import { c4Mats } from './c4kit';
+import { Vida } from './c4vida';
 import { JUNTAS, olhaPara, polidoDe } from './c5kit';
 import type { Box, Ctx, Parada, Rect, Room } from '../types';
 import { T } from '../../i18n';
@@ -91,25 +95,35 @@ type Cacho = { id: string; lado: 'crime' | 'pena'; n: number; rotulo?: number[];
 const PARADAS = SALA.paradas as PS[];
 const CACHOS = SALA.cachos as Cacho[];
 const CUBO = 0.36;
+const PASSO = 0.52; // de uma pedra à outra no cacho: o vão com a corrente à vista é o que as separa a 16 m (com 7 cm, o CINCO era uma barra só)
+const EIXO = 6.6; // o eixo do travessão
+const ZT = -0.72; // e o plano dele (atrás dos cachos)
 const QUEDA = 0.45; // s: do pino ao prato (todas iguais: quem parte junto chega junto)
 
 export function buildC5FrioNosPes(ctx: Ctx): Room {
   comeca5();
   const kit = new Kit(TEMA5);
-  const U = luz5({ frio: 1.55 });
+  const U = luz5({ frio: 1.5 });
+  U.uFrio.value.set(0x8c9cd2).multiplyScalar(1.4); // (mais azul que a s1 e a s2)
   const ROCHA = rocha5(U, { brilho: 1.5 });
+  const FUNDO = rocha5(U, { claro: 0.66, brilho: 0.9 }); // (a parede de trás da balança, mais escura: as pedras claras saltam dela)
   const LISA = rocha5(U, { claro: 1.6, brilho: 1.6, sulcos: 0 });
-  const FERRO = new THREE.MeshLambertMaterial({ color: 0x57525f, emissive: 0x09080c });
-  const PEDRA = new THREE.MeshLambertMaterial({ color: 0xaab4ac, emissive: 0x10120f }); // (a pedra aferida das balanças do capítulo 2)
-  const BRASEADO = new THREE.MeshLambertMaterial({ color: 0xc8a050, emissive: 0x20160a });
+  const CHAPA = new THREE.MeshLambertMaterial({ color: 0x3b3748, emissive: 0x050509 }); // (o ferro do prato: as pedras caídas contam-se em cima dele)
+  const MARCOM = rocha5(U, { claro: 0.62, brilho: 0.6, sulcos: 0 });
   const B = new Batch();
   const boxes: Box[] = [];
   const rects: Rect[] = [];
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
   // ══ O CHÃO, O TETO E AS PAREDES ══
+  const espelho: Espelho5 = {
+    z: BAL.z - 0.35,
+    aspero: 0.16,
+    coisas: { value: Array.from({ length: NESPELHO }, () => new THREE.Vector4(0, -1, 0, 0)) },
+    cores: { value: Array.from({ length: NESPELHO }, () => new THREE.Vector4(0.62, 0.62, 0.74, 0)) },
+  };
   const desenho = PARADAS.map((p) => (p.anel ? { ...p, tipo: 'marco' as const } : p));
-  kit.add(pisoCom(SALA.caixa, [], chao5(U, SALA.caixa, { paradas: desenho, faixas: SALA.faixas, larg: SALA.larg, placas: CACHOS.filter((c) => c.rotulo).map((c) => [c.rotulo![0], c.rotulo![1]] as [number, number]), seed: 5301 })));
+  kit.add(pisoCom(SALA.caixa, [], chao5(U, SALA.caixa, { paradas: desenho, faixas: SALA.faixas, larg: SALA.larg, seed: 5301, espelho })));
   const c = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0 + 1.2, Z1 - Z0 + 1.2).rotateX(Math.PI / 2), ROCHA);
   c.position.set((X0 + X1) / 2, H, (Z0 + Z1) / 2);
   kit.add(c);
@@ -119,7 +133,7 @@ export function buildC5FrioNosPes(ctx: Ctx): Room {
   rects.push([X0 - 0.45, Z0, X0, PAT.z0, PAT.y], [X0 - 0.45, PAT.z1, X0, Z1, PAT.y]);
   const entrance = buildEntrance(kit, { x0: X0, x1: X1, z: Z1, y0: PAT.y, h: H - PAT.y, wallMat: ROCHA, uvScale: ST, thick: 0.45, frame: entryFrame('L', SALA.mundo.entrada.z, X0, X1, Z0, Z1) });
   const comS4 = !!planPlace('A Beira'); // i18n-ok (chave da planta: sem a s4, o corredor da porta acaba numa luz)
-  const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 1, connected: comS4, wallMat: ROCHA, uvScale: ST, thick: 0.45, frame: doorFrame('F', SALA.mundo.saida.x, X0, X1, Z0, Z1) });
+  const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 1, connected: comS4, wallMat: FUNDO, uvScale: ST, thick: 0.45, frame: doorFrame('F', SALA.mundo.saida.x, X0, X1, Z0, Z1) });
   argolaNaPorta(door);
 
   // ══ O PATAMAR, com o vão no pé (atrás, para o norte: só se vê de lá), e os degraus para o sul ══
@@ -135,50 +149,55 @@ export function buildC5FrioNosPes(ctx: Ctx): Room {
   }
 
   // ══ A BALANÇA ══ o travessão em cima da porta, com o eixo no meio; os dois pratos pendurados; o batente é o próprio chão
-  const travessao = new THREE.Group();
-  const EIXO = 6.2;
-  travessao.position.set(BAL.meio, EIXO, -0.3);
+  const travessao = travessaoGeo(BAL.braco, 3.2);
+  travessao.position.set(BAL.meio, EIXO, ZT);
+  kit.group.add(travessao);
   {
-    const barra = new THREE.Mesh(new THREE.BoxGeometry(2 * BAL.braco + 0.3, 0.22, 0.2), FERRO);
-    const fiel = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.0, 0.08), BRASEADO);
-    fiel.position.set(0, 0.55, 0.0);
-    barra.userData.noCollide = fiel.userData.noCollide = true;
-    travessao.add(barra, fiel);
-    kit.group.add(travessao);
-    B.stone(0.7, 0.7, 0.3, LISA, BAL.meio, EIXO, -0.15);
-    B.stone(0.12, 0.3, 0.06, LISA, BAL.meio, EIXO + 1.25, -0.05); // (a marca do meio, atrás do fiel)
+    // o espigão: a rocha que sobra em cima da porta segura o eixo; no meio dele, o veio reto que o fiel cobre quando a balança está no nível
+    const e = new THREE.Mesh(espigaoGeo(2.99, EIXO + 0.1, 2.3, 0.95, 0.42), LISA);
+    e.position.set(BAL.meio, 0, 0);
+    B.add(e);
+    boxes.push({ min: V(BAL.meio - 0.55, 3.12, -0.5), max: V(BAL.meio + 0.55, EIXO + 0.6, 0) });
+// (a régua: a face do espigão que avança até encostar no fiel. Quem olha de lado, do patamar, vê o fiel e o veio no mesmo lugar)
+    B.stone(0.56, 2.62, 0.4, LISA, BAL.meio, 4.67, -0.66);
+    B.stone(0.075, 2.62, 0.012, new THREE.MeshLambertMaterial({ color: 0x14111d }), BAL.meio, 4.67, -0.861);
+    boxes.push({ min: V(BAL.meio - 0.28, 3.36, -0.9), max: V(BAL.meio + 0.28, 5.98, -0.4) });
+    const F = new Forja(); // (as duas orelhas de ferro que abraçam o cubo)
+    for (const s of [-1, 1]) F.barra(V(BAL.meio + s * 0.42, EIXO - 0.55, -0.5), V(BAL.meio + s * 0.12, EIXO + 0.62, -0.5), 0.14, 0.1);
+    F.caixa(0.5, 0.14, 0.62, BAL.meio, EIXO + 0.62, -0.72);
+    for (const k of CACHOS) if (k.pino) golaGeo(F, k.pino[0], k.pino[1]);
+    golaGeo(F, -7.35, -14.75);
+    kit.group.add(F.malha(false));
   }
+  const YQ = 1.99; // (o meio do quadro da palavra, acima do prato)
   const LADOS = ['pena', 'crime'] as const;
   const pratos = LADOS.map((lado, i) => {
     const x = BAL[lado];
     const g = new THREE.Group();
     g.position.set(x, BAL.alto, BAL.z);
     kit.group.add(g);
-    const laje = new THREE.Mesh(new THREE.BoxGeometry(2 * BAL.meiaX, 0.12, 2 * BAL.meiaZ), PEDRA);
+    const laje = new THREE.Mesh(new THREE.BoxGeometry(2 * BAL.meiaX, 0.12, 2 * BAL.meiaZ), CHAPA);
     laje.position.y = -0.06;
+    laje.receiveShadow = true;
     g.add(laje);
     kit.surfaces.push(laje);
-    for (const sx of [-1, 1]) {
-      const vara = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, EIXO - BAL.alto, 5), FERRO);
-      vara.position.set(sx * (BAL.meiaX - 0.06), (EIXO - BAL.alto) / 2, 0.75);
-      vara.userData.noCollide = true;
-      g.add(vara);
-    }
-    g.updateMatrixWorld(true);
+    const { ferro, z: zq, ym } = pratoGeo(BAL.meiaX, BAL.meiaZ, EIXO - BAL.alto, ZT - BAL.z);
+    g.add(ferro);
     kit.group.updateMatrixWorld(true);
-    const ins = kit.inscribe({ words: [lado], x, y: BAL.alto - 0.34, z: BAL.z - BAL.meiaZ - 0.03, nx: 0, nz: -1, size: 0.4, age: 0.1, seed: 5310 + i });
-    const placa = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.5, 0.05), PEDRA);
-    placa.position.set(0, -0.34, -BAL.meiaZ + 0.0);
-    placa.userData.noCollide = true;
-    g.add(placa);
+    // (a palavra grande, no quadro que pende com o prato: lê-se do patamar)
+    const ins = kit.inscribe({ words: [lado], x, y: BAL.alto + ym, z: BAL.z + zq, nx: 0, nz: -1, size: 0.98, age: 0, seed: 5310 + i });
     for (const p of ins.panels) g.attach(p.mesh);
+    // a banqueta de pedra atrás do prato: parada, na altura do nível (as duas bordas são uma linha só, ou não são)
+    solido(B, LISA, boxes, [], x - BAL.meiaX - 0.14, 0, BAL.z + BAL.meiaZ + 0.05, x + BAL.meiaX + 0.14, BAL.alto + ABA, Z1 + 0.05);
     const caixa: Box = { min: V(x - BAL.meiaX, BAL.alto - 0.12, BAL.z - BAL.meiaZ), max: V(x + BAL.meiaX, BAL.alto, BAL.z + BAL.meiaZ) };
     boxes.push(caixa);
     rects.push([x - BAL.meiaX, BAL.z - BAL.meiaZ, x + BAL.meiaX, Z1]);
-    return { lado, x, g, caixa };
+    return { lado, x, g, caixa, ins };
   });
 
   // ══ OS CACHOS ══ um cubo = UM; pendurados em rosário sobre o prato deles; quando caem, assentam na metade de trás
+  const PEDRA = pedraMat(1);
+  const PEDRA7 = pedraMat(0.62); // (a do escuro do teto)
   const ordemNoPrato: Record<string, number> = { crime: 0, pena: 0 };
   const cachos = CACHOS.map((k) => {
     const prato = pratos.find((p) => p.lado === k.lado)!;
@@ -188,30 +207,45 @@ export function buildC5FrioNosPes(ctx: Ctx): Room {
     const y0 = k.gema ? 7.7 : 3.7;
     const z = k.gema ? -0.55 : BAL.z - 0.35;
     const cubos = Array.from({ length: k.n }, (_, i) => {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(CUBO, CUBO, CUBO), PEDRA);
+      const m = new THREE.Mesh(pedraDoCacho(CUBO + 0.02, 5340 + i + j * 7 + (k.lado === 'crime' ? 50 : 0)), k.gema ? PEDRA7 : PEDRA);
       m.castShadow = true;
       m.userData.noCollide = true;
       kit.group.add(m);
       const s = ordemNoPrato[k.lado]++;
-      return { m, de: V(x, y0 + i * (CUBO + 0.07) + CUBO / 2, z), para: V(((s % 4) - 1.5) * 0.44, CUBO / 2 + Math.floor(s / 4) * (CUBO + 0.01), 0.45) };
+      return { m, de: V(x, y0 + i * PASSO + CUBO / 2, z), para: V(((s % 4) - 1.5) * 0.44, CUBO / 2 + Math.floor(s / 4) * (CUBO + 0.01), 0.45) };
     });
-    const fio = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, H - y0, 4), FERRO);
-    fio.position.set(x, (H + y0) / 2, z);
-    fio.userData.noCollide = true;
+    const fio = fioGeo(H - y0);
+    fio.position.set(x, y0, z);
     kit.group.add(fio);
-    // o pino no chão, ao lado da parada, e o nome dele deitado na pedra (o do segredo não tem nome: está no escuro do vão)
+    // o pino no chão, ao lado da parada, e o marco com o nome dele (o do segredo não tem nome: está no escuro do vão)
     const [px, pz] = k.pino ?? [-7.35, -14.75];
-    const pino = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 0.34, 8), BRASEADO);
+    const pino = pinoGeo();
     pino.position.set(px, 0.17, pz);
-    pino.userData.noCollide = true;
     kit.group.add(pino);
     if (k.rotulo) {
-      const ins = kit.inscribe({ words: [k.lado, `n${k.n}`], x: k.rotulo[0], y: 0.014, z: k.rotulo[1], nx: 0, nz: 1, size: 0.36, age: 0.1, seed: 5320 + j });
-      const m = ins.panels[0].mesh;
-      m.position.set(k.rotulo[0], 0.014, k.rotulo[1]);
-      m.rotation.set(-Math.PI / 2, 0, k.rotulo[2] ? Math.PI : 0); // (deitado; os do sul, virados para quem olha para a balança)
-      m.userData.noCollide = true;
-      ins.normal.set(0, 1, 0);
+      const [rx, rz, sul] = k.rotulo;
+      const { g, H: hm, meio } = marcoGeo();
+      const q = new THREE.Mesh(g, MARCOM);
+      q.position.set(rx, 0, rz);
+      q.rotation.y = sul ? Math.PI : 0;
+      B.add(q);
+      const [mx, mz] = [MARCO.w / 2, MARCO.fundo / 2];
+      boxes.push({ min: V(rx - mx, 0, rz - mz), max: V(rx + mx, hm, rz + mz) });
+      rects.push([rx - mx, rz - mz, rx + mx, rz + mz, hm]);
+      // (deitado na face do marco; os do sul, virados para quem olha para a balança)
+      const ins = kit.inscribe({ words: [k.lado, `n${k.n}`], x: 0, y: 0, z: 0, nx: 0, nz: 1, size: 0.38, age: 0, seed: 5320 + j });
+      const face = new THREE.Group();
+      face.position.set(rx, meio, rz);
+      face.rotation.set(MARCO.ang - Math.PI / 2, sul ? Math.PI : 0, 0, 'YXZ');
+      ins.panels.forEach((p, n) => {
+        face.add(p.mesh);
+        p.mesh.position.set(n ? 0.24 : -0.24, 0, 0.006); // (os dois juntos: cabem maiores no marco)
+        p.mesh.rotation.set(0, 0, 0);
+        p.mesh.userData.noCollide = true;
+      });
+      kit.group.add(face);
+      ins.center.set(rx, meio, rz);
+      ins.normal.set(0, Math.cos(MARCO.ang), (sul ? -1 : 1) * Math.sin(MARCO.ang));
     }
     return { ...k, prato, cubos, fio, pino, solto: false, t: 0, pousou: false };
   });
@@ -221,12 +255,10 @@ export function buildC5FrioNosPes(ctx: Ctx): Room {
   const corrente = new THREE.Group();
   corrente.position.set(SALA.corrente[0], 0, SALA.corrente[1]);
   {
-    const fio = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, H, 5), FERRO);
-    fio.position.y = 1.35 + H / 2;
-    const argola = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.035, 6, 14), BRASEADO);
-    argola.position.y = 1.2;
-    fio.userData.noCollide = argola.userData.noCollide = true;
-    corrente.add(fio, argola);
+    const F = new Forja().corrente(V(0, 1.38, 0), V(0, H + 0.6, 0), 0.13, 0.025);
+    F.geo(new THREE.TorusGeometry(0.16, 0.036, 7, 16).translate(0, 1.2, 0), [0.4, 0.25, 0.12]);
+    F.geo(new THREE.TorusGeometry(0.16, 0.041, 7, 8, 1.9).rotateZ(-Math.PI / 2 - 0.95).translate(0, 1.2, 0), [0.52, 0.36, 0.2]); // (gasta embaixo, onde a mão pega)
+    corrente.add(F.malha());
     kit.group.add(corrente);
   }
 
@@ -234,7 +266,10 @@ export function buildC5FrioNosPes(ctx: Ctx): Room {
   const pl = PARADAS.find((p) => p.id === 'PL')!.p;
   const placa = makePlate(kit, ctx, { x: pl[0], z: pl[1], y: -0.04, half: 0.6, autoAim: false }); // (4 cm afundada no piso: o dado que desliza não bate na laje dela)
   const [nx, ny, nz] = SALA.gema.nicho;
+  const [stone0, lisoN] = [kit.stone, rocha5(U, { claro: 1.15, sulcos: 0 }) as unknown as THREE.MeshLambertMaterial];
+  kit.stone = lisoN; // (o nicho é da mesma rocha gasta: sem tijolo)
   const nicho = makeGemNiche(kit, ctx, nx, ny, nz, 1, 0, undefined, SALA.gema.id);
+  kit.stone = stone0;
 
   // ══ O ESTADO ══
   let puxada = false;
@@ -270,8 +305,12 @@ export function buildC5FrioNosPes(ctx: Ctx): Room {
   const poeCacho = (q: (typeof cachos)[number]) => {
     const u = q.pousou ? 1 : q.solto ? Math.min(1, q.t / QUEDA) : 0;
     const base = q.prato.g.position;
-    q.pino.visible = !q.solto;
-    q.fio.visible = !q.solto;
+    // (o pino afunda na gola; a corrente, sem peso, foge para o teto)
+    const w = q.pousou ? 1 : q.solto ? Math.min(1, q.t / QUEDA) : 0;
+    q.pino.position.y = 0.17 - 0.44 * Math.min(1, w * 4);
+    q.pino.visible = w < 1;
+    q.fio.position.y = q.cubos[0].de.y - CUBO / 2 + 6 * w * w;
+    q.fio.visible = w < 1;
     for (const cb of q.cubos) {
       const [ax, ay, az] = [base.x + cb.para.x, base.y + cb.para.y, base.z + cb.para.z];
       cb.m.position.set(cb.de.x + (ax - cb.de.x) * u, cb.de.y + (ay - cb.de.y) * u * u, cb.de.z + (az - cb.de.z) * u);
@@ -286,6 +325,7 @@ export function buildC5FrioNosPes(ctx: Ctx): Room {
       p.caixa.min.y = y - 0.12;
       p.caixa.max.y = y;
     }
+    for (const p of pratos) p.ins.center.y = p.g.position.y + YQ;
     for (const s of sockets) s.y = BAL.alto - (s.lado === 'crime' ? dy : -dy);
   };
   const sockets = pratos.map((p) => ({ x: p.x, y: BAL.alto, z: BAL.lugarDoDado, r: 0.9, face: 2 as const, lado: p.lado }));
@@ -312,17 +352,66 @@ export function buildC5FrioNosPes(ctx: Ctx): Room {
   });
 
   // ══ A LUZ ══
-  kit.torch(X0 + 0.02, 5.2, -10.8, 1, 0, 0.3, 0xff9a3c, 22);
-  kit.torch(X1 - 0.02, 3.0, -5, -1, 0, 1.3, 0xff9a3c, 24);
-  kit.torch(3, 3.0, Z0 + 0.02, 0, 1, 2.1, 0xff9a3c, 24);
-  kit.torch(BAL.meio + 2.2, 3.4, Z1 - 0.02, 0, -1, 2.9, 0xff9a3c, 22);
-  // (a balança se lê da entrada, a 15 m: uma luz fria em cima dos pratos e dos cachos)
-  kit.light(BAL.pena + 0.6, 4.2, -3.6, 0xb9c4ff, 26);
-  kit.light(BAL.crime - 0.4, 4.2, -3.6, 0xb9c4ff, 26);
-  B.add(new THREE.Mesh(curvas(X0, X1, Z0, Z1, H, boxes, rects, { r: 1, alto: 2.2 }), ROCHA));
+  // (pouco fogo e longe da balança: um na entrada, dois no fundo. Quem mostra as pedras é a luz fria de cima)
+  kit.torch(X0 + 0.02, 5.2, -10.8, 1, 0, 0.3, 0xff9a3c, 10);
+  kit.torch(4.6, 2.9, Z0 + 0.02, 0, 1, 2.1, 0xff9a3c, 18);
+  kit.light(BAL.pena + 0.9, 5.4, -4.6, 0xb2b8d8, 32);
+  kit.light(BAL.crime - 0.7, 5.4, -4.6, 0xb2b8d8, 32);
+  // ══ A CALHA DOS ECOS ══ pela parede do leste, do norte para o sul, descendo para o lado do abismo. (a peça foi feita para a parede do sul: aqui ela é
+  // posta num grupo girado e espelhado, e as caixas trocam de eixo)
+  const lado5 = new THREE.Group();
+  lado5.rotation.y = Math.PI / 2;
+  lado5.scale.x = -1;
+  kit.group.add(lado5);
+  const bx: Box[] = [];
+  const calha = calhaDosEcos({ group: lado5 } as unknown as Kit, U, bx, { x0: Z0, x1: Z1, z: X1, y0: 5.5, y1: 3.75 });
+  for (const b of bx) boxes.push({ min: V(b.min.z, b.min.y, b.min.x), max: V(b.max.z, b.max.y, b.max.x) });
+  // ══ QUEM PASSOU ══ alguém tentou esquentar os pés aqui: um fogo pequeno, morto há muito, na pedra nua; os panos com que enrolava os pés, um deles
+  // posto a secar no parapeito
+  {
+    const vida = new Vida(kit, B, c4Mats(), boxes, rects, 5341);
+    const [fx, fz] = [5.6, -15.6];
+    const cinza = [0.24, 0.23, 0.32] as const;
+    vida.geo(new THREE.CylinderGeometry(0.22, 0.42, 0.03, 9).scale(1, 1, 0.8).translate(fx, 0.016, fz), cinza);
+    vida.geo(new THREE.CylinderGeometry(0.09, 0.24, 0.05, 7).translate(fx + 0.05, 0.05, fz - 0.03), [0.34, 0.33, 0.44]);
+    // (os tocos carvoados: caídos uns por cima dos outros, a ponta queimada para dentro)
+    for (const [a, l, d, h] of [[0.4, 0.5, 0.24, 0.1], [1.5, 0.34, 0.2, 0.06], [2.7, 0.42, 0.26, 0.12], [3.9, 0.26, 0.3, 0.04], [5.1, 0.46, 0.2, 0.08]] as const) {
+      const p = V(fx + Math.cos(a) * d, 0, fz + Math.sin(a) * d);
+      vida.geo(new THREE.CylinderGeometry(0.028, 0.036, l, 5).rotateX(Math.PI / 2 + h * 2.2).rotateY(-a + Math.PI / 2 + h * 3).translate(p.x, 0.05 + h * 0.5, p.z), [0.028, 0.025, 0.034]);
+      const q = V(fx + Math.cos(a) * (d + l * 0.52), 0.04, fz + Math.sin(a) * (d + l * 0.52));
+      vida.geo(new THREE.BoxGeometry(0.075, 0.07, 0.09).rotateY(-a).translate(q.x, q.y, q.z), [0.1, 0.09, 0.12]);
+    }
+    vida.esteira(fx - 0.95, fz + 0.75, 0.75, 1.5, -0.85, [0.17, 0.1, 0.15]);
+    vida.dobrado(fx - 1.42, 0.03, fz + 1.2, [0.27, 0.22, 0.3], 0.42, 0.3, -0.7);
+    vida.pano(V(PAT.x1 + 0.02, PAT.y + 0.72, -13.55), V(PAT.x1 + 0.02, PAT.y + 0.72, -13.2), V(PAT.x1 + 0.03, PAT.y + 0.1, -13.52), V(PAT.x1 + 0.03, PAT.y + 0.22, -13.2), V(1, 0, 0), [0.34, 0.17, 0.2], { pregas: 3, fundo: 0.015, solta: 0.012 });
+    vida.quad(V(PAT.x1 - 0.17, PAT.y + 0.72, -13.55), V(PAT.x1 + 0.02, PAT.y + 0.72, -13.55), V(PAT.x1 + 0.02, PAT.y + 0.72, -13.2), V(PAT.x1 - 0.17, PAT.y + 0.72, -13.2), [0.34, 0.17, 0.2], V(0, 1, 0));
+    vida.fim();
+  }
+  const sopro = bafo();
+  kit.group.add(sopro.m);
+  B.add(new THREE.Mesh(curvas(X0, X1, Z0, Z1, H, boxes, rects, { r: 1, alto: 2.2, altoS: 0.8 }), ROCHA));
   B.flush(kit);
   kit.bake();
 
+  // o que o chão espelha: os seis cachos, os dois pratos (com o que caiu neles) e o espigão
+  const poeEspelho = () => {
+    const [C, K] = [espelho.coisas.value, espelho.cores.value];
+    let n = 0;
+    for (const q of cachos) {
+      if (q.gema) continue;
+      const y = q.cubos[0].m.position.y - CUBO / 2;
+      C[n].set(q.cubos[0].m.position.x, q.pousou ? -1 : CUBO / 2, y, y + (q.n - 1) * PASSO + CUBO);
+      K[n++].w = PASSO;
+    }
+    for (const p of pratos) {
+      const caidas = cachos.reduce((s, q) => s + (q.pousou && q.lado === p.lado ? q.n : 0), 0);
+      const y = p.g.position.y;
+      C[n].set(p.x, BAL.meiaX, y - 0.1, y + 0.04 + Math.ceil(caidas / 4) * 0.36);
+      K[n++].set(...((caidas ? [0.5, 0.5, 0.6] : [0.3, 0.29, 0.4]) as [number, number, number]), 0);
+    }
+    C[n].set(BAL.meio, 0.5, 3.2, EIXO + 0.4);
+    K[n].set(0.2, 0.19, 0.3, 0);
+  };
   const poeInicio = () => {
     puxada = false;
     argK = 0;
@@ -384,8 +473,8 @@ export function buildC5FrioNosPes(ctx: Ctx): Room {
     entry: entrance.entry,
     start: V(X0 + 0.8, PAT.y, SALA.mundo.entrada.z),
     startYaw: -Math.PI / 2,
-    fog: { color: '#0a0814', near: 16, far: 42 },
-    ambient: { color: 0x7a74a4, intensity: 2.2 },
+    fog: { color: '#080916', near: 18, far: 44 },
+    ambient: { color: 0x666ea6, intensity: 1.9 },
     boxes: [...boxes, ...kit.boxes, ...placa.boxes],
     surfaceAt: (x, z) => (groundY(x, z) > 0.01 ? 'stone' : 'wet'),
     eco: true,
@@ -435,6 +524,9 @@ export function buildC5FrioNosPes(ctx: Ctx): Room {
       relogio += dt;
       kit.tick(dt, t);
       andaLuz5(U, kit, t);
+      calha.anda(t, true);
+      poeEspelho();
+      sopro.anda(dt, ctx.player.pos, ctx.aim().d);
       placa.update(dt);
       nicho.update(dt, t);
       // a corrente: sobe quando o rastro que ela acendeu não existe mais (sem rastro nenhum, logo)

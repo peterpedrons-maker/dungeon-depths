@@ -165,12 +165,21 @@ export function rocha5(U: Luz5, o: { lavra?: [number, number]; claro?: number; b
 }
 
 // ══ O CHÃO QUE ESCORREGA ══ a tela inteira da sala: X0..X1 × Z0..Z1. `lajeado` = [z com lajes lavradas, z sem]; `placas` = os lugares das palavras
+// O ESPELHO (a s3): o chão liso devolve o que está de pé num plano só (z = `z`): até 9 coisas, cada uma x, meia largura, y de baixo, y de cima; `passo` > 0 = uma
+// fiada de pedras de `passo` em `passo` m. A sala escreve em `coisas` a cada quadro. É conta: nenhum desenho a mais. (Alfa da cor = a força)
+export interface Espelho5 {
+  z: number;
+  coisas: { value: THREE.Vector4[] };
+  cores: { value: THREE.Vector4[] }; // r, g, b, passo
+  aspero: number; // quanto a pedra áspera também devolve (0 a 1)
+}
+export const NESPELHO = 9;
 const PXM = 48;
 const hexa = (r: number, g: number, b: number, a = 1) => `rgba(${Math.round(r)},${Math.round(g)},${Math.round(b)},${a})`;
 export function chao5(
   U: Luz5,
   C: { X0: number; X1: number; Z0: number; Z1: number },
-  o: { paradas: ParadaSala[]; faixas: string[][]; larg: number; lajeado?: [number, number]; placas?: [number, number][]; molhado?: number[][]; seed: number },
+  o: { paradas: ParadaSala[]; faixas: string[][]; larg: number; lajeado?: [number, number]; placas?: [number, number][]; molhado?: number[][]; seed: number; espelho?: Espelho5 },
 ) {
   const W = Math.round((C.X1 - C.X0) * PXM);
   const H = Math.round((C.Z1 - C.Z0) * PXM);
@@ -345,12 +354,32 @@ export function chao5(
   map.anisotropy = 4;
   const baixa = aguaQual().q === 'baixa';
   const m = new THREE.MeshLambertMaterial({ color: 0xffffff });
-  const u = { uMapa: { value: map }, uLiso: { value: liso }, uCaixa: { value: new THREE.Vector4(C.X0, C.Z0, C.X1 - C.X0, C.Z1 - C.Z0) } };
+  const esp = o.espelho && !baixa ? o.espelho : null;
+  const u = { ...(esp ? { uEspZ: { value: esp.z }, uEsp: esp.coisas, uEspC: esp.cores } : {}), uMapa: { value: map }, uLiso: { value: liso }, uCaixa: { value: new THREE.Vector4(C.X0, C.Z0, C.X1 - C.X0, C.Z1 - C.Z0) } };
+  // (o espelho, fora do texto do shader: as salas que não o têm não pagam por ele)
+  const espU = esp ? `uniform float uEspZ; uniform vec4 uEsp[${NESPELHO}]; uniform vec4 uEspC[${NESPELHO}];` : '';
+  const aspero = esp ? esp.aspero.toFixed(2) : '';
+  const espGL = !esp ? '' : `
+          // O ESPELHO: o raio devolvido até o plano da balança; a pedra gasta não é plana, e o que está longe treme mais
+          if (R.z > 0.02 && vP5.z < uEspZ) {
+            float L5 = (uEspZ - vP5.z) / R.z;
+            float tr = sin(vP5.x * 5.0 + vP5.z * 2.0) + sin(vP5.z * 7.0 - vP5.x * 3.0);
+            vec2 h5 = vec2(vP5.x + R.x * L5 + tr * 0.012 * min(L5, 6.0), R.y * L5 + tr * 0.01 * min(L5, 6.0));
+            vec3 e5 = vec3(0.0);
+            for (int i = 0; i < ${NESPELHO}; i++) {
+              vec4 q = uEsp[i];
+              if (abs(h5.x - q.x) > q.y || h5.y < q.z || h5.y > q.w) continue;
+              float p5 = uEspC[i].w;
+              e5 = p5 > 0.0 && mod(h5.y - q.z, p5) > 0.37 ? e5 : uEspC[i].rgb;
+            }
+            float fr = 0.2 + 0.8 * pow(1.0 - max(R.y, 0.0), 2.0);
+            totalEmissiveRadiance += e5 * fr * mix(${aspero}, 0.7, liso5) * uDimA;
+          }`;
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U, u);
     VS5(sh);
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\n${FRIO}\nuniform sampler2D uMapa; uniform sampler2D uLiso; uniform vec4 uCaixa; uniform vec4 uFogo[${NF}];`)
+      .replace('#include <common>', `#include <common>\n${FRIO}\nuniform sampler2D uMapa; uniform sampler2D uLiso; uniform vec4 uCaixa; uniform vec4 uFogo[${NF}];${espU}`)
       .replace('#include <map_fragment>', 'vec2 q5 = vec2((vP5.x - uCaixa.x) / uCaixa.z, 1.0 - (vP5.z - uCaixa.y) / uCaixa.w);\n diffuseColor.rgb *= texture2D(uMapa, q5).rgb; float liso5 = texture2D(uLiso, q5).r;')
       .replace(
         '#include <emissivemap_fragment>',
@@ -374,21 +403,20 @@ export function chao5(
           }
           totalEmissiveRadiance += s5 * liso5 * liso5 * 0.75 * uDimA;
           // e o frio de cima, no raso
-          totalEmissiveRadiance += uFrio * liso5 * pow(1.0 - max(R.y, 0.0), 4.0) * 0.16 * uDimA;
+          totalEmissiveRadiance += uFrio * liso5 * pow(1.0 - max(R.y, 0.0), 4.0) * 0.16 * uDimA;${espGL}
         }`,
       )
       .replace('#include <opaque_fragment>', 'outgoingLight = frio5(outgoingLight, 0.9);\n#include <opaque_fragment>');
   };
-  m.customProgramCacheKey = () => `chao5|${baixa ? 0 : 1}`;
+  m.customProgramCacheKey = () => `chao5|${baixa ? 0 : 1}|${aspero}`;
   return m;
 }
 
 // ══ O QUE TIRA A CARA DE CAIXA ══ os cantos de cima a baixo e a curva do alto das paredes: a rocha gasta não tem quina. Os cantos seguram o jogador e o dado,
 // em degraus que seguem a curva.
-export function curvas(X0: number, X1: number, Z0: number, Z1: number, H: number, boxes: Box[], rects: Rect[], o: { r?: number; alto?: number; cantos?: [number, number][] } = {}) {
+export function curvas(X0: number, X1: number, Z0: number, Z1: number, H: number, boxes: Box[], rects: Rect[], o: { r?: number; alto?: number; altoS?: number; cantos?: [number, number][] } = {}) { // (`altoS`: a curva da parede do sul, quando o alto dela não é das outras)
   const gs: THREE.BufferGeometry[] = [];
   const R = o.r ?? 0.85;
-  const A = o.alto ?? 1.7;
   const folha = (P: (u: number, v: number) => THREE.Vector3, nu: number, nv: number, dentro: THREE.Vector3) => {
     const pos: number[] = [];
     const idx: number[] = [];
@@ -433,7 +461,7 @@ export function curvas(X0: number, X1: number, Z0: number, Z1: number, H: number
     }, 5, 8, V(meio.x, H / 2, meio.z));
   }
   // o alto: a parede vira teto numa curva, com a borda meio torta
-  const alto = (a: THREE.Vector3, b: THREE.Vector3, n: THREE.Vector3) => {
+  const alto = (a: THREE.Vector3, b: THREE.Vector3, n: THREE.Vector3, A = o.alto ?? 1.7) => {
     const L = a.distanceTo(b);
     folha((u, v) => {
       const p = a.clone().lerp(b, u);
@@ -443,7 +471,7 @@ export function curvas(X0: number, X1: number, Z0: number, Z1: number, H: number
     }, Math.round(L / 0.9), 5, meio);
   };
   alto(V(X0, 0, Z0), V(X1, 0, Z0), V(0, 0, 1));
-  alto(V(X0, 0, Z1), V(X1, 0, Z1), V(0, 0, -1));
+  alto(V(X0, 0, Z1), V(X1, 0, Z1), V(0, 0, -1), o.altoS);
   alto(V(X0, 0, Z0), V(X0, 0, Z1), V(1, 0, 0));
   alto(V(X1, 0, Z0), V(X1, 0, Z1), V(-1, 0, 0));
   return mergeGeometries(gs)!;
