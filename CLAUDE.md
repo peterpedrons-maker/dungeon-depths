@@ -61,7 +61,7 @@ sob `apps/`. Cada jogo é um projeto Vite completo e isolado: seu próprio `pack
 - `apps/valdera-classico/` — protótipo do Valdera no estilo dos MMOs clássicos em quadrados (câmera fixa de cima, tudo anda de
   quadrado em quadrado). Nasceu de uma cópia do `apps/valdera` (mesmo mapa, modelos, itens e fórmulas), mas é um app separado.
   As regras ficam em `src/sim/tiles.ts` (TypeScript puro, sem Three.js: ocupação de quadrados, A*, alvo e golpe automático, IA,
-  corpos com saque, renascimento), 5 classes (`data/classes.ts`): habilidades, caminhos e treino em `src/sim/data/skills.ts` (Guerreiro e Paladino) e `skills-outras.ts` (Caçadora, Bárbaro e Mago), moradores/lojas/missões em `src/sim/data/people.ts`.
+  corpos com saque, renascimento), 5 classes (`data/classes.ts`): habilidades, caminhos e treino em `src/sim/data/skills.ts` (Guerreiro e Paladino) e `skills-outras.ts` (Caçadora, Bárbaro e Mago), moradores/lojas/missões em `src/sim/data/people.ts`, refino/encaixes/gravação em `src/sim/craft.ts`, acessórios e materiais em `src/sim/data/extras.ts`, armazém da conta em `src/sim/vault.ts` (balcões em `src/ui/Craft.tsx`).
   `src/game/Game.ts` só desenha e lê a entrada (teleobjetiva quase ortográfica, dia e noite, recorte do que tapa o personagem),
   a colisão sai do próprio desenho (`src/game/solid.ts`: o que é sólido na altura do corpo fecha o quadrado; enfeite pisável leva `userData.soft`),
   `src/game/shots.ts` desenha o que voa e o que fica fincado (flechas, magias, totem, armadilha), roupas da Caçadora, do Bárbaro e do Mago em `src/game/gear-outras.ts`,
