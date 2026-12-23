@@ -127,6 +127,7 @@ export interface View {
   hereOff?: boolean; // o "aqui" do mapa pisca devagar: na fase apagada ele não é pintado
   convSel?: { s: number; i: number } | null; // numa CONVERSA (§232): o símbolo tocado (a folha e o índice na fala); a direita vira o lugar de anotar
   copySel?: number | null; // na CÓPIA: o símbolo tocado (índice na frase copiada); a página da direita vira o lugar de anotar ele
+  notaK?: number | null; // a NOTA entrando no buraco dela (cap. 5, docs/cap5/textos.md §7.2): 0 = só o buraco, 1 = no lugar; null = sempre foi assim
   inkCard?: number | null; // a face nova que está entrando a tinta (DESIGN.md §149): a página sai SEM o cartão dela (quem o desenha é o book3d)
 }
 // a moldura dourada que pisca em volta de onde o tutorial pede para tocar
@@ -520,6 +521,28 @@ function tape(ctx: CanvasRenderingContext2D, side: 'L' | 'R') {
     ctx.fillRect(x, y, 16, 1);
     ctx.fillRect(x, y + 6, 16, 1);
   }
+}
+// A NOTA (HISTORIA.md E5): o último parágrafo desbota linha a linha, e falta uma letra só, o «t» de letra/letter, com um fantasma no lugar
+function notaDela(ctx: CanvasRenderingContext2D, body: string[], x: number) {
+  let y = 18;
+  body.forEach((p, i) => {
+    if (i > 0) y += LINE;
+    const ls = wrap(p, CH);
+    ls.forEach((l, j) => {
+      const fim = i === body.length - 1;
+      ctx.globalAlpha = fim && ls.length > 1 ? 1 - (0.6 * j) / (ls.length - 1) : 1;
+      const m = fim ? /letter|letra/.exec(l) : null;
+      const at = m ? m.index + (m[0] === 'letter' ? 3 : 2) : -1;
+      const cs = [...l];
+      drawText(ctx, at < 0 ? l : cs.map((c, n) => (n === at ? ' ' : c)).join(''), x, y, SEPIA);
+      if (at >= 0) {
+        ctx.globalAlpha = 0.12;
+        drawText(ctx, ' '.repeat(at) + cs[at], x, y, SEPIA);
+      }
+      y += LINE;
+    });
+  });
+  ctx.globalAlpha = 1;
 }
 // uma folha arrancada: só sobrou um toco rasgado junto do lombo; o resto é a folha de baixo, na sombra
 function tornPage(ctx: CanvasRenderingContext2D, side: 'L' | 'R', k: number) {
@@ -1095,7 +1118,7 @@ export function renderPage(ctx: CanvasRenderingContext2D, side: 'L' | 'R', view:
   ctx.drawImage(paper(side, s === 0 ? 0 : (s * 5 + (side === 'L' ? 0 : 2)) % 4), 0, 0); // cada folha com a sua marca de uso (ou nenhuma)
   const HR = HER_RELATO.length;
   const hk = s >= lay.herAt && s < lay.dictAt ? (s - lay.herAt) * 2 + (side === 'L' ? 0 : 1) : -1;
-  const torn = hk >= HR && hk - HR < HER_PAGES.length && !(d.pages ?? []).includes(HER_PAGES[hk - HR].id);
+  const torn = hk >= HR && hk - HR < HER_PAGES.length && (!(d.pages ?? []).includes(HER_PAGES[hk - HR].id) || (HER_PAGES[hk - HR].id === 'nota' && (view.notaK ?? 1) < 1));
   if (!torn && s > 0) wear(ctx, side, s); // o caderno é usado: rasuras, fuligem, cantos dobrados, lápis apagado
   chrome(ctx, side, view.spread, lay, regions, torn);
 
@@ -1208,7 +1231,21 @@ export function renderPage(ctx: CanvasRenderingContext2D, side: 'L' | 'R', view:
       lines(ctx, HER_RELATO[k].flatMap((p) => ['', ...wrap(tx(p), CH)]).slice(1), x0, 18, SEPIA, 13);
     } else if (k - HER_RELATO.length < HER_PAGES.length) {
       const pg = HER_PAGES[k - HER_RELATO.length];
-      if ((d.pages ?? []).includes(pg.id)) {
+      if (pg.id === 'nota' && (d.pages ?? []).includes('nota')) {
+        const e = view.notaK ?? 1;
+        if (e < 1) tornPage(ctx, side, k);
+        if (e > 0) {
+          // a folha escorrega da beirada de fora para o lombo; no fim, a fita a prende
+          ctx.save();
+          const fora = Math.round((1 - e) * PW);
+          ctx.translate(side === 'L' ? -fora : fora, 0);
+          if (e < 1) ctx.drawImage(paper(side), 0, 0);
+          ruled(ctx, x0, 18, 13);
+          notaDela(ctx, pg.body.map((p) => tx(p)), x0);
+          ctx.restore();
+          if (e >= 1) tape(ctx, side);
+        }
+      } else if ((d.pages ?? []).includes(pg.id)) {
         ruled(ctx, x0, 18, 13);
         tape(ctx, side);
         lines(ctx, pg.body.flatMap((p) => ['', ...wrap(tx(p), CH)]).slice(1), x0, 18, SEPIA, 13);

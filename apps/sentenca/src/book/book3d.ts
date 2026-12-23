@@ -805,6 +805,20 @@ export function createDiaryBook(env: BookEnv) {
     stopEdit();
     ui.setDiary(false);
   };
+  // A NOTA (cap. 5, s6; docs/cap5/textos.md §7.2, passo 5): o caderno abre no RELATO e fica, a página vira, e a folha entra no buraco dela. Um toque
+  // ou uma tecla pula para o fim; pular não fecha o caderno
+  let nota: { t: number; ph: 'le' | 'vira' | 'entra' } | null = null;
+  const NOTA = { le: 2.5, entra: 1.4 };
+  const notaFim = () => {
+    if (!nota) return;
+    nota = null;
+    view.notaK = null;
+    diary.readPage();
+    flip = null;
+    leaves.forEach((lf) => (lf.group.visible = false));
+    view.spread = target = layout(dState()).herAt + HER_RELATO.length / 2;
+    refresh();
+  };
   const ready = () => T >= 0.99 && ui.diaryOpen();
   const inHud = (e: Event) => !!(e.target as HTMLElement | null)?.closest?.('.corner');
 
@@ -880,7 +894,7 @@ export function createDiaryBook(env: BookEnv) {
       }
       return;
     }
-    if (!ready() || inHud(e)) return;
+    if (!ready() || nota || inHud(e)) return;
     const p = pick(e);
     const id = p?.region?.id ?? null;
     if (id !== view.hover) {
@@ -894,6 +908,7 @@ export function createDiaryBook(env: BookEnv) {
     e.stopPropagation();
     e.preventDefault();
     if (!ready()) return;
+    if (nota) return notaFim();
     // no tutorial, enquanto o personagem pensa, um toque passa para o próximo pensamento (sem esperar)
     if (tutorialOn() && tut.phase === 'say' && thinking()) {
       dialogue.next();
@@ -917,6 +932,12 @@ export function createDiaryBook(env: BookEnv) {
     if (!ui.diaryOpen() || e.repeat) return;
     if (document.activeElement === ta) return;
     const k = e.key.toLowerCase();
+    if (nota) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (ready()) notaFim();
+      return;
+    }
     if (tutorialOn() && tut.phase === 'say' && thinking() && (k === ' ' || k === 'enter')) {
       e.preventDefault();
       e.stopPropagation();
@@ -940,7 +961,7 @@ export function createDiaryBook(env: BookEnv) {
     if (!ready()) return;
     e.preventDefault();
     e.stopPropagation();
-    if (!flip && !tutorialOn() && Math.abs(e.deltaY) > 4) goTo(view.spread + (e.deltaY > 0 ? 1 : -1));
+    if (!flip && !nota && !tutorialOn() && Math.abs(e.deltaY) > 4) goTo(view.spread + (e.deltaY > 0 ? 1 : -1));
   };
   window.addEventListener('pointermove', onMove, true);
   window.addEventListener('pointerup', endDraw, true);
@@ -1101,7 +1122,15 @@ export function createDiaryBook(env: BookEnv) {
         env.sound(want ? 'bookOpen' : 'bookClose');
         // uma folha dela acabou de ser achada: o caderno abre direto nela (DESIGN.md §78)
         const np = dState().newPage;
-        if (want && np && !ui.guided() && !presenting) {
+        if (want && np === 'nota' && !ui.guided() && !presenting) {
+          stopEdit();
+          flip = null;
+          leaves.forEach((lf) => (lf.group.visible = false));
+          nota = { t: 0, ph: 'le' };
+          view.notaK = 0;
+          view.spread = target = layout(dState()).herAt;
+          refresh();
+        } else if (want && np && !ui.guided() && !presenting) {
           const k = HER_PAGES.filter((p) => p.body.length > 0).findIndex((p) => p.id === np);
           if (k >= 0) {
             stopEdit();
@@ -1133,6 +1162,7 @@ export function createDiaryBook(env: BookEnv) {
           faceThink = { n: nf!, wait: 0.6 };
         }
         if (!want) {
+          notaFim(); // (guardou no meio: a folha já está no lugar)
           faceThink = null;
           if (ink) {
             dropInk(); // guardou no meio da tinta: o cartão fica pronto
@@ -1235,6 +1265,27 @@ export function createDiaryBook(env: BookEnv) {
           view.blink = blink;
           view.pulse = pulse;
           refresh();
+        }
+      }
+      if (nota && T >= 0.99) {
+        nota.t += dt;
+        if (nota.ph === 'le' && nota.t >= NOTA.le) {
+          nota.ph = 'vira';
+          target = layout(dState()).herAt + HER_RELATO.length / 2;
+        } else if (nota.ph === 'vira' && !flip && view.spread === target) {
+          nota = { t: 0, ph: 'entra' };
+          env.sound('uiflip');
+        } else if (nota.ph === 'entra') {
+          if (nota.t >= NOTA.entra) {
+            env.sound('bookTap'); // (a fita)
+            notaFim();
+          } else {
+            const e = Math.round(ease(clamp01(nota.t / NOTA.entra)) * 40) / 40; // (em passos: a página só se redesenha quando anda)
+            if (e !== view.notaK && e < 1) {
+              view.notaK = e;
+              refresh();
+            }
+          }
         }
       }
       if (ink && T >= 0.99) {
