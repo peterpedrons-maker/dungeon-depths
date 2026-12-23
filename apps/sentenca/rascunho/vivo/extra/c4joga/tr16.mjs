@@ -1,0 +1,10 @@
+import { abre } from './lib.mjs';
+const P = await abre('ceupequeno'); const { page, ev, R, st, W, olha, anda, rota, face, joga, T, jogo } = P;
+const traj = async () => (await ev((i) => window.__J.die.filter((_, k) => k < 26).map((d) => d.join(',')).join('  '), R));
+await rota([[1.6, -5], [-1.4, -5], [-1.4, -7.4], [0.2, -13.8]]);
+console.log(JSON.stringify(await W()));
+const tenta = async (f, to) => { await face(f); const r = await joga(to, 0); console.log('face', f, JSON.stringify(to), 'ímã', JSON.stringify(r.mag), r.estado, '\n   ', await traj()); if ((await st()).dieState === 'rest') { await page.keyboard.press('e'); await P.mao(); } if ((await T()).marca) { await page.keyboard.press('e'); await P.quadros(2); } };
+await tenta(3, [4.02, 2.72, -15]); await tenta(4, [4.02, 4.45, -16]); await tenta(4, [4.02, 3.58, -16.5]);
+await rota([[0.6, -20.3]]);
+await tenta(2, [2.9, 1.05, -21.4]);
+await P.browser.close();
