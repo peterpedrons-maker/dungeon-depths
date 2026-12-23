@@ -331,3 +331,7 @@ FOLHAS=dict(gente=[lia,nico,tome,bras],
  feitos3=[bolota,carvalhao,lumari,luzerna,tamico,fogareu],     # o equilibrado
  mato=[ourico,lontra,esquilo,toupeira,coruja,lebre])
 BICHOS=[f for n in('feitos1','feitos2','feitos3','mato') for f in FOLHAS[n]]
+# ── A RÉGUA DOS TAMANHOS ── quanto cada figura cresce na célula do mapa, para todas caberem no mesmo padrão (em pixels):
+#   gente 54 a 61 de altura · broto até 40 (2/3 de uma pessoa) · 1ª evolução até 60 (uma pessoa) · mestre até 78 · lenda até 90
+# ao criar uma figura: ponha 1.2 aqui, desenhe, rode mede.py e acerte até ele aprovar
+ESCALA={'lia': 1.27, 'nico': 1.26, 'tome': 1.45, 'bras': 1.5, 'vitral': 0.92, 'rosacea': 1.02, 'cobalto': 0.96, 'lazuli': 1.07, 'trisco': 1.08, 'trovisco': 1.17, 'telhinho': 1.17, 'fornalho': 1.0, 'capim': 1.13, 'remanso': 1.22, 'nuvelo': 1.17, 'trovelao': 1.14, 'bolota': 0.99, 'carvalhao': 0.97, 'lumari': 1.3, 'luzerna': 1.2, 'tamico': 1.03, 'fogareu': 1.02, 'ourico': 1.11, 'lontra': 1.09, 'esquilo': 1.03, 'toupeira': 1.15, 'coruja': 1.12, 'lebre': 1.01}

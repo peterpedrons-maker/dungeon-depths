@@ -4,7 +4,7 @@ from math import sin, cos, pi, sqrt, atan2
 import numpy as np
 A=sys.argv[sys.argv.index('--')+1:]
 SS=int(A[0]); SPP=int(A[1]); OUT=A[2]; LUTA=len(A)>3 and A[3]=='luta'   # 'luta' = o fundo da batalha: câmera baixa dentro da praça, sem as barracas
-W,H,PPM=1080,1020,36   # 36 pixels por metro: uma pessoa tem ~1,45 m de sprite, e a porta, 1,75 m
+W,H,PPM=1080,1020,36   # 36 pixels por metro: uma pessoa tem ~1,8 m, e a porta, 2,06 m
 R=random.Random(7)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene
@@ -225,7 +225,7 @@ def house(x,y,z,r,h,n,wall,rc,doorA=None,wins=(),rh=2.2,kind='dome',base='#a8604
     elif kind=='gourd': rf=lambda t:(r+over)*(1-smoothstep(t*1.25)*.72)*(1-t**5)+.06; hh=lambda t:rh*t
     else: rf=lambda t:(r+over)*(1-t)**1.25+.1; hh=lambda t:rh*(t**.85)
     roof(x,y,z+h-.05,rf,hh,n,*rc); lathe(x,y,z+h+rh-.16,[(.24,0),(.3,.12),(.14,.3),(.2,.46),(.05,.8)],'#ffcf5a','glaze',14)
-    if doorA is not None: door(x,y,z,r,doorA,n,c=dc)
+    if doorA is not None: door(x,y,z,r,doorA,n,w=1.1,h=min(2.06,h*.82),c=dc)   # mais alta que uma pessoa (1,8 m)
     for a,zz,g in wins: window(x,y,r,a,z+zz,n,glow=g)
     if chim: cx,cy=x+chim[0],y+chim[1]; lathe(cx,cy,z+h,[(.3,0),(.26,chim[2]),(.36,chim[2]+.1),(.36,chim[2]+.25),(.2,chim[2]+.25),(.18,chim[2])],'#b8684a','brick',14)
 F,S=-pi/2,0.0   # as duas direções que a câmera vê: -y (esquerda da tela, ao sol) e +x (direita, na sombra)
@@ -313,7 +313,7 @@ house(10.6,15.6,Z2,2.0,2.4,2,'#f0dcb8',(T1,T2),F,[(S,1.5,False),(F-.95,1.5,True)
 house(-19.5,1.5,Z2,2.0,2.5,2,'#e6e2dc',(B1,B2),S,[(F,1.5,True)],2.3,'dome'); house(-19,-5,Z2,1.9,2.6,6,'#f2c8a4',(G1,G2),S,[(F,1.6,True)],2.2,'cone')
 house(-2.6,22,Z2,2.2,2.6,2,'#f0dcb8',(Y1,Y2),F,[(S,1.5,True)],2.4,'dome'); house(17,14.6,Z2,2.1,2.5,6,'#f2c8a4',(B1,B2),F,[(S,1.5,True)],2.4,'gourd')
 house(-17.5,18.5,Z3,2.3,2.8,6,'#e6e2dc',(T1,T2),F,[(S,1.6,True)],2.6,'gourd'); house(-9,27.5,Z3,2.4,2.6,2,'#f2c8a4',(P1,P2),F,[(S,1.5,True)],2.6,'dome'); house(-24,14.9,Z2,1.6,2.2,2,'#f0dcb8',(Y1,Y2),F,[],2,'dome')
-house(10.0,2.4,0,1.45,2.2,2,'#f2c8a4',(P1,P2),F,[(S,1.35,True)],1.7,'dome',dc='#2c6a78')
+house(10.0,2.4,0,1.45,2.55,2,'#f2c8a4',(P1,P2),F,[(S,1.35,True)],1.7,'dome',dc='#2c6a78')
 house(6,24,Z2-0,2.2,2.5,6,'#f0dcb8',(G1,G2),F,[(S,1.5,True)],2.3,'cone')
 
 # ══ O GRANDE FORNO (a garrafa) ══

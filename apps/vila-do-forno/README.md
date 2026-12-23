@@ -4,8 +4,8 @@ RPG de bichinhos em pixel art isométrica, original (personagens, mundo, regras 
 (menina ou menino, nome, pele, cabelo, roupa), cena de abertura com os personagens andando sozinhos, três times para escolher, a vila, a Estrada
 do Barreiro e lutas por turno de **três contra três no próprio cenário**. Textos só em português e sem som por enquanto.
 
-A história e o universo: `HISTORIA.md` (com os segredos do enredo). As regras: `SISTEMA.md`. Quantos bichos vão existir e como
-evoluem: `BICHOS.md` (proposta).
+A história e o universo: `HISTORIA.md` (com os segredos do enredo). As regras: `SISTEMA.md`. Quantos bichos vão existir, como
+evoluem e a régua dos tamanhos: `BICHOS.md`.
 
 ## Rodar
 
@@ -36,10 +36,11 @@ sozinho no aparelho.
     ESC=2 python3 folhas.py retratos      # os retratos grandes
 
 **Cenários** (Blender 4, Cycles): `vila.py` e `estrada.py` modelam tudo por código. A escala é de
-36 pixels por metro (`PPM` em `vila.py`, `src/mundo.js` e `src/inicio.js`, sempre iguais): uma pessoa tem ~1,45 m de sprite, uma porta 1,75 m e uma
+36 pixels por metro (`PPM` em `vila.py`, `src/mundo.js` e `src/inicio.js`, sempre iguais): uma pessoa tem ~1,8 m, uma porta 2,06 m e uma
 árvore da estrada ~4 a 5 m.
 
     blender -b --factory-startup -P estrada.py -- 2 36 $PWD/e.exr && python3 post.py e.exr 2 e && python3 empacota.py e estrada
 
-**Conferência:** `node simula.mjs` joga milhares de lutas sem tela e mede o equilíbrio (rode depois de mudar um número). Com `npm run dev` no ar,
+**Conferência:** `node simula.mjs` joga milhares de lutas sem tela e mede o equilíbrio (rode depois de mudar um número);
+`node evolui.mjs` confere os caminhos da evolução; `python3 mede.py`, a régua dos tamanhos; `node comitiva.cjs`, se os companheiros guardam distância. Com `npm run dev` no ar,
 `node joga.cjs comeco`, `lutas` e `celular` jogam pelos botões, do menu à evolução; as fotos saem em `/tmp`.

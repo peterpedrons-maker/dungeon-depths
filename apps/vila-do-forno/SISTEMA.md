@@ -14,7 +14,7 @@ O resto desta página são os detalhes, e pode mudar.
 
 ## A luta
 
-- **Status:** Vida, Força, Defesa, Rapidez. A faixa «Vez» mostra quem age nas próximas vezes; golpes pesados demoram mais para a vez voltar.
+- **Status:** Vida, Força (golpes de corpo), Defesa, Rapidez e Saber (skills e cura). A faixa «Vez» mostra quem age nas próximas vezes; golpes pesados demoram mais para a vez voltar.
 - **O adversário avisa** o golpe e o alvo antes de agir. É daí que vem a estratégia: proteger quem vai apanhar, atrasar quem ia bater, derrubar antes.
 - **Fôlego** (0 a 6): o golpe simples devolve 2, os fortes gastam de 1 a 6. Proteger devolve 2 e corta o dano pela metade.
 - **Golpes** num só, nos três, num amigo ou no time inteiro: dano, cura, escudo, chamar os golpes para si, atrasar, ofuscar, acelerar.
@@ -33,13 +33,14 @@ Forte: dano × 1,5. Fraco: × 0,67.
 
 ## Os times
 
-| Time | Parceiros (elemento, papel) → evolução |
+| Time | Parceiros (elemento, papel) e a evolução óbvia |
 |---|---|
 | Ofensivo | Vitral (Fogo, ataque) → Rosácea · Cobalto (Água, veloz) → Lazúli · Trisco (Céu, ataque) → Trovisco |
 | Defensivo | Telhinho (Terra, protetor) → Fornalho · Capim (Água, cura) → Remanso · Nuvelo (Céu, controle) → Trovelão |
 | Equilibrado | Bolota (Folha, força) → Carvalhão · Lumari (Luz, cura) → Luzerna · Tamico (Fogo, ataque) → Fogaréu |
 
-Golpes novos nos níveis 3 e 5; a evolução é no nível 8, com um golpe próprio (umas 15 lutas).
+Cada um pode virar outras três das nove formas, conforme o treino e o convívio. Golpes novos nos níveis 3 e 5, e o golpe da forma ao evoluir (a partir do
+nível 8, umas 15 lutas).
 
 ## A estrada
 
@@ -47,13 +48,12 @@ Os grupos de três andam à vista, com o nível em cima. Campo: nível 1 a 3; ba
 descansa no lampião ou retorna de barco. Vencer dá experiência igual para os três e moedas para a loja do Tomé (fruta, chá, mel). O Brás recupera o
 time de graça.
 
-**Equilíbrio** (`tools/simula.mjs`): no mesmo nível, quem escolhe bem vence quase sempre com os três times; quem aperta ao acaso cai de ~90% no
-nível 1 para ~60 a 70% no nível 7. Entrar num trecho dois níveis acima costuma dar derrota.
+**Equilíbrio** (`tools/simula.mjs`): no mesmo nível, quem escolhe bem vence quase sempre; quem aperta ao acaso vence de 80 a 95%, com o time bem mais
+cansado. Entrar num trecho dois níveis acima costuma dar derrota.
 
-## Quantos Feitos existem e a evolução por mistura de atributos
+## Quantos Feitos existem e como evoluem
 
-Em **`BICHOS.md`** (proposta, falta o Pedro aprovar os números): 100 Feitos, quatro caminhos por broto, a nota de cada forma pela média dos pedidos,
-as sete regiões, os 21 chefes e os segredos.
+Em **`BICHOS.md`**: os 100 (aprovado), até três evoluções, a nota de cada caminho, a régua dos tamanhos, as regiões e os chefes.
 
 ## Ideias guardadas (nada disto está no jogo)
 

@@ -9,7 +9,7 @@ const PPM = 36, C = 96, CHAO = 82, R2 = Math.SQRT2, $ = (i) => document.getEleme
 // quantos pixels de cenário cabem na tela: no celular em pé o palco é quadrado; na luta (perto) a câmera chega mais perto
 const EM_PE = matchMedia('(max-width:640px) and (orientation:portrait)'), VISTA = () => (EM_PE.matches ? { largo: 352, perto: 320, r: 1 } : { largo: 480, perto: 400, r: 5 / 8 });
 // figura = folha×6 + linha. [raio do corpo, meia largura da sombra]
-const GORDO = { 0: [0.23, 11], 1: [0.23, 11], 2: [0.23, 11], 3: [0.3, 14], 7: [0.33, 21], 9: [0.33, 21], 11: [0.32, 18], 13: [0.37, 25], 15: [0.37, 23], 17: [0.37, 23], 19: [0.37, 21], 21: [0.33, 20], 23: [0.33, 19] }, corpo = (f) => GORDO[f] ?? [0.27, 15];
+const GORDO = { 0: [0.25, 13], 1: [0.25, 13], 2: [0.25, 14], 3: [0.3, 17] }, corpo = (f) => GORDO[f] ?? (f < 24 && f % 2 ? [0.33, 19] : [0.25, 13]); // gente · evoluídos · brotos
 const MATO = Object.keys(R.MATO), dentro = (x, y, a, b, c, d) => x >= a && x <= b && y >= c && y <= d, xy = (u, v) => [(u - v) / R2, (u + v) / R2];
 
 const LUGARES = {
@@ -140,7 +140,7 @@ export function ligaMundo({ bg, folhas, retratos, tintas }) {
   };
   const painel = (forca) => {
     if (!livre) return; const ch = [objetivo(), perto?.rot, estado.moedas, ...estado.time.map((f) => R.vidaDe(f) + f.id + f.nivel + f.xp)].join('|'); if (ch === agora && !forca) return; agora = ch; diz(objetivo());
-    botoes([...estado.time.map((f, i) => ({ t: `${R.nomeDe(f)} Nv ${f.nivel}`, foto: R.figDe(f), barra: R.vidaDe(f) / R.vidaMax(f), s: `${R.vidaDe(f)}/${R.vidaMax(f)}`, el: R.PARCEIROS[f.id].el, v: i })), { t: perto?.rot ?? 'Andar', s: perto ? '' : 'Setas, WASD ou o dedo. Shift corre', cl: 'acao largo' + (perto ? ' ouro' : ''), nao: !perto, v: 'acao' }, { t: 'Menu', s: 'Time, mochila e mais (M)', cl: 'aux', v: 'menu' }], (v) => { if (v === 'acao') void faz(perto?.fala, perto); else void faz(() => abreMenu(v === 'menu' ? 0 : v)); }, 'mundo');
+    botoes([...estado.time.map((f, i) => ({ t: `${R.nomeDe(f)} Nv ${f.nivel}`, foto: R.figDe(f), barra: R.vidaDe(f) / R.vidaMax(f), s: `${R.vidaDe(f)}/${R.vidaMax(f)}`, el: R.dados(f).el, v: i })), { t: perto?.rot ?? 'Andar', s: perto ? '' : 'Setas, WASD ou o dedo. Shift corre', cl: 'acao largo' + (perto ? ' ouro' : ''), nao: !perto, v: 'acao' }, { t: 'Menu', s: 'Time, mochila e mais (M)', cl: 'aux', v: 'menu' }], (v) => { if (v === 'acao') void faz(perto?.fala, perto); else void faz(() => abreMenu(v === 'menu' ? 0 : v)); }, 'mundo');
   };
   const faz = async (f, quem) => { if (!f || !livre) return; livre = false; tec.clear(); dedo = null; for (const a of [eu, ...parceiros]) a.anda = false; if (quem?.fig !== undefined) { vira(quem, eu); vira(eu, quem); } limpa(); await f(); if (modo === 'mundo') { livre = true; painel(true); } };
   const abreMenu = async (i) => { const v = await menuJogo({ estado, boneco, lugar: M.nome, i, guarda }); if (v === 'inicio') { estado.pos = [eu.x, eu.y]; guarda(); void menu(); } };
@@ -227,14 +227,14 @@ export function ligaMundo({ bg, folhas, retratos, tintas }) {
     }
     if (M.fumaca) { const [kx, ky] = proj(...M.fumaca); for (const f of fum) { const r = f.r + f.t * 2.6, mx = kx + f.x + f.t * 9 + Math.sin(f.t * 2 + f.x) * 2 - X, my = ky - f.t * 15 - Y, al = 0.75 * (1 - f.t / 4); for (let j = -Math.ceil(r); j <= r; j++) for (let i = -Math.ceil(r); i <= r; i++) { const p = Math.round(mx + i), q = Math.round(my + j); if (i * i + j * j > r * r || p < 0 || q < 0 || p >= VW || q >= VH || (((p + X) * 7 + (q + Y) * 3) % 4) / 4 > al * 1.25) continue; poe(o, q * VW + p, ...(i + j < -r * 0.4 ? [255, 246, 232] : i + j > r * 0.6 ? [168, 152, 184] : [222, 208, 214]), 0.8); } } }
     g.putImageData(id, 0, 0);
-    if (modo === 'mundo' && livre) avisos(X, Y); for (const b of ord) if (b[0].bal || b[0].seta) { const x = Math.round(b[1] - X), y = Math.round(b[2] - Y) - 60; letra(b[0].bal ?? '▼', x, y + Math.round(Math.sin(T * 6) * 2), b[0].bal === '♥' ? '#ff9ab0' : '#ffd84c'); }
+    if (modo === 'mundo' && livre) avisos(X, Y); for (const b of ord) if (b[0].bal || b[0].seta) { const x = Math.round(b[1] - X), y = Math.round(b[2] - Y) - (b[0].fig < 6 ? 68 : b[0].fig < 24 && b[0].fig % 2 ? 66 : 50); letra(b[0].bal ?? '▼', x, y + Math.round(Math.sin(T * 6) * 2), b[0].bal === '♥' ? '#ff9ab0' : '#ffd84c'); }
     if (modo === 'luta') luta.porCima(g, VW, VH);
     if (veu > 0) { g.globalAlpha = Math.min(1, veu); g.fillStyle = '#082a33'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1; }
   };
   const letra = (s, x, y, cor) => { g.font = '17px "Jersey 15",monospace'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = '#1c1024'; g.strokeText(s, x, y); g.fillStyle = cor; g.fillText(s, x, y); };
   const avisos = (X, Y) => {
     const b = Math.round(Math.sin(T * 5) * 2), meu = estado.time.length ? estado.time.reduce((s, f) => s + f.nivel, 0) / estado.time.length : 1;
-    for (const gr of grupos) { const a = gr.m[0], [x, y] = proj(a.x, a.y, a.z), px = Math.round(x - X), py = Math.round(y - Y) - 58; if (px < -20 || px > VW + 20 || py < -10 || py > VH + 40) continue; letra(`Nv ${gr.nv}`, px, py, gr.nv > meu + 1.5 ? '#ff9c84' : gr.nv < meu - 1.5 ? '#c8d8d0' : '#fff4c0'); if (gr.viu) letra('!', px, py - 15 + b, '#ffd84c'); }
+    for (const gr of grupos) { const a = gr.m[0], [x, y] = proj(a.x, a.y, a.z), px = Math.round(x - X), py = Math.round(y - Y) - 50; if (px < -20 || px > VW + 20 || py < -10 || py > VH + 40) continue; letra(`Nv ${gr.nv}`, px, py, gr.nv > meu + 1.5 ? '#ff9c84' : gr.nv < meu - 1.5 ? '#c8d8d0' : '#fff4c0'); if (gr.viu) letra('!', px, py - 15 + b, '#ffd84c'); }
     // para onde ir: a pessoa ou o lugar do objetivo, com uma seta na beira da tela quando está longe
     const cansado = estado.time.some((f) => R.vidaDe(f) < R.vidaMax(f) * 0.99), al = estado.lugar === 'vila' ? (cansado ? brasP : { x: M.barco[0], y: M.barco[1], z: -0.27 }) : null; if (!al) return;
     const [ax, ay] = proj(al.x, al.y, al.z), x = ax - X, y = ay - Y - 58 + b, d = x > 14 && x < VW - 14 && y > 14 && y < VH - 14, cx = VW / 2, cy = VH / 2, k = Math.min((VW / 2 - 14) / Math.abs(x - cx || 1), (VH / 2 - 14) / Math.abs(y - cy || 1)), p = d ? [x, y, Math.PI / 2] : [cx + (x - cx) * k, cy + (y - cy) * k, Math.atan2(y - cy, x - cx)];

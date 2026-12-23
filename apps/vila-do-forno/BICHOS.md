@@ -1,64 +1,66 @@
 # Os Feitos: quantos existem, como evoluem e o tamanho do jogo
 
-**Proposta para o Pedro aprovar.** O jogo é original: os bichinhos, os nomes, os números e o mundo são nossos. Nada desta página está no jogo ainda,
-fora os 24 que já têm desenho. As contas são conferidas por `tools/evolui.py`.
+O jogo é original: os bichinhos, os nomes, os números e o mundo são nossos. As contas desta página são conferidas por `tools/evolui.mjs`.
 
-**O que o Pedro já pediu:** decidir o total antes de tudo · a evolução depende de uma **mistura de atributos**, pela média de vários resultados, e não só
-do maior · sempre há um **caminho meio óbvio**, que o jogo indica · quem evoluiu fica evoluído · um RPG de muitas horas, com chefes opcionais e segredos.
+**Aprovado pelo Pedro:** 100 Feitos no total · a evolução é a **média de vários resultados**, não só do atributo maior · sempre há um **caminho meio óbvio** ·
+**até três evoluções** (a terceira, só às vezes) · formas lá na frente a que **vários iniciais** podem chegar · evoluiu, fica evoluído · um RPG de muitas
+horas, com chefes opcionais e segredos.
 
 ## 1. O total: 100
 
-| Elemento | Broto (nível 1) | Moço (nível 12) | Mestre (nível 30) | Guardião | Soma |
-|---|---|---|---|---|---|
-| Fogo, Água, Folha, Terra (cada) | 4 | 7 | 4 | 1 | 16 |
-| Céu, Luz (cada) | 4 | 6 | 5 | 1 | 16 |
-| Sem elemento (segredos) | | | | | 4 |
-| **Total** | **24** | **40** | **26** | **6** | **100** |
+| | Broto | 1ª evolução | 2ª evolução | 3ª evolução | Guardião | Soma |
+|---|---|---|---|---|---|---|
+| Nível | 1 | 8 | 22 | 38 | | |
+| Cada um dos seis elementos | 4 | 6 | 4 | 1 | 1 | 16 |
+| **Os seis juntos** | **24** | **36** | **24** | **6** | **6** | **96** |
+| Segredos, sem elemento | | | | | | 4 |
 
-- **Já desenhados: 24.** São 15 brotos (os nove dos times e os seis do mato) e nove moços (as evoluções de hoje). **Faltam 76:** nove brotos, 31 moços,
-  26 mestres, seis guardiões e quatro segredos.
-- **As formas são divididas.** Cada broto tem quatro caminhos, e cada moço, três. Uma mesma forma recebe brotos parecidos: são 96 caminhos para 40
-  moços e 120 para 26 mestres. É o que dá muita possibilidade sem precisar de centenas de desenhos.
-- **Os do mato entram no time.** Depois de brincar de luta, às vezes um quer ir junto. Três viajam, os outros moram na vila.
+Já desenhados: 24 (15 brotos e nove 1ªs evoluções). **Faltam 76:** nove brotos, 27 1ªs, 24 2ªs, seis 3ªs, seis guardiões e quatro segredos.
 
-## 2. Como se evolui
+**Formas divididas.** Cada broto tem quatro caminhos; cada 1ª evolução, três; cada 2ª, dois. No esboço das ligações:
 
-**Cinco atributos:** Vida, Força, Defesa, Rapidez e **Saber** (novo: a força das skills; Força fica para os golpes de corpo).
-**Treino:** cada nível dá três pontos para o jogador distribuir.
-**Coisas que o jogo conta sozinho:** lutas vencidas, vezes que cansou, o **Laço** (carinho, comida, lutar junto) e os elementos que mais usou.
-
-**A nota.** Cada forma pede três ou quatro coisas. Para cada pedido, o jogo vê quanto já foi cumprido, de 0 a 100%. A nota da forma é a **média**. No
-nível 12, vence a maior nota, desde que chegue a 88%. Se nenhuma chegar, ele vira a **forma comum**, que não é castigo: tem um golpe só dela.
-
-### Exemplo: Cobalto no nível 12
-
-Sem treino ele tem Vida 111, Força 32, Defesa 24, Rapidez 25 e Saber 23, e 33 pontos para distribuir.
-
-| Caminho | O que pede |
+| Forma | Quantos brotos diferentes chegam nela |
 |---|---|
-| **Lazúli** (o óbvio) | Força 48 · Rapidez 32 · 25 lutas vencidas |
-| **Geadon** (muralha de gelo) | Defesa 42 · Vida 141 · ter cansado no máximo três vezes |
-| **Aurelince** (lince das auroras) | Saber 44 · Rapidez 33 · Laço 60 |
-| **Marulho** (o misturado) | Força 40 · Defesa 33 · Saber 32 · 40 golpes de Água |
+| 1ª evolução | 2 ou 3 (nas nove de hoje, 4) |
+| 2ª evolução | 8 a 10 |
+| 3ª evolução | todos os 24, cada um pelo seu caminho |
 
-| Como treinou | Lazúli | Geadon | Aurelince | Marulho | Vira |
+A **3ª evolução é rara**: além da nota, pede uma coisa da história ou de um chefe opcional. Quem não chega nela continua crescendo na 2ª.
+
+## 2. Como se evolui (já está no jogo, com as nove formas que existem)
+
+- **Cinco atributos:** Vida, Força (golpes de corpo), Defesa, Rapidez e Saber (skills e cura).
+- **Um treino por nível.** O jogador escolhe o atributo. São sete treinos até o nível 8.
+- **O convívio também conta:** lutas vencidas, vezes que cansou e o **Laço** (vencer juntos, fruta, carinho no menu).
+- **A nota.** Cada forma pede dois atributos, em treinos, e uma coisa do convívio. A nota é a **média** do quanto já foi cumprido de cada pedido, e o caminho
+  óbvio ganha um empurrão. A partir do nível 8, vence a maior nota. Dá para adiar.
+- **A página Caminhos**, no menu: o óbvio aparece com nome e desenho; os outros são sombras com uma dica, e mostram os pedidos quando a nota passa da metade.
+
+**Exemplo: o Cobalto**
+
+| Como cuidou | Lazúli (óbvio) | Trovisco | Remanso | Trovelão | Vira |
 |---|---|---|---|---|---|
-| Só Força | **93%** | 79% | 65% | 86% | Lazúli |
-| Defesa e Vida | 82% | **100%** | 65% | 88% | Geadon |
-| Saber, com carinho | 89% | 79% | **100%** | 88% | Aurelince |
-| Um pouco de tudo | 91% | 88% | 76% | **100%** | Marulho |
-| Só Vida, sem cuidado | 82% | 52% | 65% | 62% | a forma comum |
+| Força 4, Rapidez 3 | **100%** | 58% | 26% | 22% | Lazúli |
+| Só Força | **79%** | 33% | 26% | 22% | Lazúli |
+| Rapidez 5, Saber 2 | 79% | **100%** | 59% | 44% | Trovisco |
+| Vida 4, Saber 3, muito carinho | 45% | 67% | **100%** | 56% | Remanso |
+| Defesa 4, Saber 3, quase sem cansar | 45% | 67% | 59% | **100%** | Trovelão |
 
-Treinando ao acaso, as cinco aparecem (de 7% a 33% das vezes): nenhuma é impossível, e nenhuma vem sempre.
+Testados todos os treinos possíveis, em quatro jeitos de cuidar: nos nove iniciais, o óbvio sai de 32 a 58% das vezes, e nenhum caminho fica impossível.
 
-### O que o jogador vê
+## 3. A régua dos tamanhos
 
-No menu, a página **Caminhos** de cada parceiro:
-- o caminho óbvio, com nome, desenho e barra, desde o começo;
-- os outros como sombras, cada um com uma dica («gosta de quem pensa antes de bater»); ao passar de metade, aparecem os pedidos;
-- a frase «se fosse hoje, viraria...», para ninguém evoluir sem querer. Dá para adiar.
+Para o mundo não ficar estranho, cada fase tem um tamanho. `tools/mede.py` confere.
 
-## 3. O mundo
+| Quem | Altura no mapa |
+|---|---|
+| Pessoa | 54 a 61 pixels (uma porta tem 64) |
+| Broto | até 40, uns 2/3 de uma pessoa |
+| 1ª evolução | até 60, mais ou menos uma pessoa |
+| 2ª evolução | até 78 |
+| 3ª evolução e guardiões | até 90 |
+
+## 4. O mundo (proposta)
 
 | | Região | Elemento forte | Níveis | Chefe da história | Chefes opcionais |
 |---|---|---|---|---|---|
@@ -72,13 +74,12 @@ No menu, a página **Caminhos** de cada parceiro:
 
 - Cada região tem uma vila, dois ou três lugares para explorar e uma masmorra (o forno dela).
 - **21 chefes:** sete da história e 14 opcionais. Seis dos opcionais são os **Guardiões**, um por elemento; quem vence pode levar o Guardião.
-- **Segredos:** os quatro sem elemento, cada um com um enigma próprio no mapa; lugares que só abrem com certo Feito no time; bichinhos que só aparecem de
-  noite ou na chuva; o livro dos 100.
+- **Os do mato entram no time:** às vezes, depois da luta, um quer ir junto. Três viajam, os outros moram na vila.
+- **Segredos:** os quatro sem elemento, cada um com um enigma no mapa; lugares que só abrem com certo Feito; bichinhos da noite ou da chuva; o livro dos 100.
 - **Meta de duração:** 25 a 35 horas pela história, e bem mais para completar o livro. É meta, e só jogando se confirma.
 
-## 4. A ordem de fazer
+## 5. A ordem de fazer
 
-1. Aprovar o total, os atributos e o jeito da nota.
-2. Os cinco atributos, o treino e a página Caminhos, com os 24 que já existem.
-3. As formas novas dos três times de começo, para sentir a escolha. Depois, Nogueiral com os seus bichos.
-4. Uma região por vez, com os Feitos, os chefes e os segredos dela.
+1. ~~O total, os atributos, a nota e a página Caminhos.~~ Feito.
+2. As 1ªs evoluções que faltam e as 2ªs dos três times de começo.
+3. Nogueiral, com os Feitos, os chefes e os segredos dele. Depois, uma região por vez.
