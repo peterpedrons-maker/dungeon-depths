@@ -73,21 +73,21 @@ const LISTA2: PlanoConto[] = [
   { d: 3.5, f: oPreto, ato: 4, sons: [[0, 'c2longe'], [1.7, 'c2preto']] }, // 16
 ];
 
-// ══ 3 · A ESTRELA («Balde de Água Fria», cap. 5; docs/cap5/historia_estrela.md) ══ os treze planos, ainda sem som; a história ainda não entra na praça nem no jogo (`?vitrine=conto&h=3`)
+// ══ 3 · A ESTRELA («Balde de Água Fria», cap. 5; docs/cap5/historia_estrela.md) ══ os treze planos, com os sons (docs/cap5/som.md); a história ainda não entra na praça nem no jogo (`?vitrine=conto&h=3`)
 const LISTA3: PlanoConto[] = [
-  { nr: 1, d: 5.0, f: oClarao, ato: 0 }, // 1 o clarão na janela
-  { nr: 2, d: 5.5, f: aPalavraVem, ato: 0 }, // 2 a palavra vem sozinha pela rua
-  { nr: 3, d: 4.5, f: enchem, ato: 1 }, // 3 enchem os baldes no canal
-  { nr: 4, d: 6.0, f: aFila, ato: 1, leg: [0, 1.5] }, // 4 a fila, de mão em mão
-  { nr: 5, d: 4.5, f: aSubidaDosBaldes, ato: 1 }, // 5 a subida
-  { nr: 6, d: 6.5, f: naoHaFogo, ato: 2 }, // 6 chegam prontos para jogar a água; não há fogo
-  { nr: 7, d: 5.5, f: aPedraFria, ato: 2 }, // 7 a pedra fria, o ninho
-  { nr: 8, d: 6.5, f: aMaoNaLuz, ato: 3 }, // 8 a criança põe a mão na luz
-  { nr: 9, d: 7.0, f: aLuzDesce, ato: 3 }, // 9 a luz desce pela rocha com a água
-  { nr: 10, d: 5.0, f: aFilaVolta, ato: 4, leg: [1, 1.2] }, // 10 a fila, voltando
-  { nr: 11, d: 6.0, f: naPraca11, ato: 4 }, // 11 a palavra já está na praça
-  { nr: 12, d: 5.0, f: oBaldeCheio, ato: 4 }, // 12 o balde cheio, e ninguém olha
-  { nr: 13, d: 7.5, f: oReflexo, ato: 5 }, // 13 a palavra refletida no canal: a água a quebra, e ela se refaz
+  { nr: 1, d: 5.0, f: oClarao, ato: 0, sons: [[0, 'c3dorme'], [1.3, 'c3clarao'], [2.6, 'c3baque'], [3.05, 'c3senta']] }, // 1 o clarão na janela
+  { nr: 2, d: 5.5, f: aPalavraVem, ato: 0, sons: [[1.75, 'c3porta'], [2.6, 'c3porta'], [3.4, 'c3porta'], [4.35, 'c3sai']] }, // 2 a palavra vem sozinha pela rua
+  { nr: 3, d: 4.5, f: enchem, ato: 1, sons: [[0.25, 'c3mergulha'], [0.75, 'c3ergue'], [1.0, 'c3mergulha'], [1.15, 'c3poe'], [1.35, 'c3ergue'], [1.6, 'c3mergulha'], [1.7, 'c3poe'], [1.85, 'c3ergue'], [2.15, 'c3poe'], [2.15, 'c3mergulha'], [2.6, 'c3puxa'], [3.4, 'c3remendo']] }, // 3 enchem os baldes no canal
+  { nr: 4, d: 6.0, f: aFila, ato: 1, leg: [0, 1.5], sons: [[0, 'c3fila'], [0.38, 'c3passa'], [1.12, 'c3passa'], [1.88, 'c3passa'], [2.62, 'c3passa'], [3.38, 'c3passa'], [4.12, 'c3passa'], [4.88, 'c3passa'], [5.62, 'c3passa']] }, // 4 a fila, de mão em mão
+  { nr: 5, d: 4.5, f: aSubidaDosBaldes, ato: 1, sons: [[0, 'c3sobem']] }, // 5 a subida
+  { nr: 6, d: 6.5, f: naoHaFogo, ato: 2, sons: [[2.6, 'c3param'], [3.55, 'c3passaro'], [5.0, 'c3chao'], [5.25, 'c3chao'], [5.5, 'c3chao'], [5.75, 'c3chao']] }, // 6 chegam prontos para jogar a água; não há fogo
+  { nr: 7, d: 5.5, f: aPedraFria, ato: 2, sons: [[0, 'c3vento'], [1.1, 'c3encosta'], [1.3, 'c3tira'], [2.2, 'c3deixa'], [4.4, 'c3palmas']] }, // 7 a pedra fria, o ninho
+  { nr: 8, d: 6.5, f: aMaoNaLuz, ato: 3, sons: [[0.3, 'c3fio'], [1.9, 'c3mao'], [2.2, 'c3larga'], [3.2, 'c3ri'], [4.6, 'c3ombro']] }, // 8 a criança põe a mão na luz
+  { nr: 9, d: 7.0, f: aLuzDesce, ato: 3, sons: [[0, 'c3corre'], [2.3, 'c3trinca'], [5.0, 'c3gruta'], [6.6, 'c3some']] }, // 9 a luz desce pela rocha com a água
+  { nr: 10, d: 5.0, f: aFilaVolta, ato: 4, leg: [1, 1.2], sons: [[0, 'c3volta']] }, // 10 a fila, voltando
+  { nr: 11, d: 6.0, f: naPraca11, ato: 4, sons: [[0, 'c3praca'], [4.2, 'c3fala']] }, // 11 a palavra já está na praça
+  { nr: 12, d: 5.0, f: oBaldeCheio, ato: 4, sons: [[0.8, 'c3cheio'], [1.6, 'c3passam'], [3.6, 'c3baixa']] }, // 12 o balde cheio, e ninguém olha
+  { nr: 13, d: 7.5, f: oReflexo, ato: 5, sons: [[0.8, 'c3ajoelha'], [1.6, 'c3despeja'], [4.5, 'c3vazio'], [5.8, 'c3inteiros']] }, // 13 a palavra refletida no canal: a água a quebra, e ela se refaz
 ];
 
 export const CONTOS: Record<FilmeN, Filme> = {

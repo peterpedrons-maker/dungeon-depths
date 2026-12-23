@@ -123,6 +123,8 @@ Da família das duas primeiras (`docs/cap4/som.md`, «Os filmes do Contador»): 
 | 4 | 10 a 12 | a palavra lenta, só na harpa. Na praça ela já tem uma nota a mais na frente (ALGUÉM) e fala por cima de si mesma, cinco batidas contra quatro; aos 60,20 s, numa voz só, na boca dele. Ela ergue o balde: uma flauta, que ninguém para para ouvir |
 | 5 | 13 | a harpa sozinha. A água espalha as notas; elas voltam na ordem, e aos 72,80 s a frase chega ao Sol menor inteiro (`fecho`): um ataque, ~8 s de ressonância por cima da parede |
 
+> **Ligados nos planos** (23/12, `contosvivos.ts`).
+
 **A lista dos sons, para os planos (`sons` em `contosvivos.ts`), com o `ato` de cada um:**
 
 | plano | ato | sons |
