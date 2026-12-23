@@ -5,7 +5,7 @@
 // A SOLUÇÃO: «PEGAR PEDRA E ABRIR PORTA». Um rastro L a1 a2 PEGAR a5 a6 E (o eco o segura, com DE NOVO) e outro L b1 b2 b3 PEDRA b4 b5 b6 ABRIR PORTA;
 // puxar a alavanca; «Tentar abrir» a porta.
 // O JULGAMENTO: as palavras que acenderam desde a alavanca têm de ser essas cinco, nessa ordem e só elas (duas juntas não contam). Senão, a recusa.
-// GRAYBOX: a arte fina é do `cenografo`; o subtítulo é provisório (o `narrador` revê).
+// GRAYBOX: a arte fina é do `cenografo`; o subtítulo é o do `narrador` (docs/cap5/textos.md).
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
 import { floorPlane, ST } from '../arch';
@@ -204,7 +204,7 @@ export function buildC5Escorregao(ctx: Ctx): Room {
       disparar: () => {
         escreve(p.id, relogio);
         hist.conta(p.id, relogio);
-        ctx.sfx('spread', undefined, ponto);
+        ctx.sfx('cap5', 'palavra', ponto); // (docs/cap5/som.md)
       },
     };
   });
@@ -245,7 +245,7 @@ export function buildC5Escorregao(ctx: Ctx): Room {
   return {
     chapter: 5,
     name: 'Escorregão', // i18n-ok (a chave da sala: a tela traduz com roomTitle)
-    subtitle: T('Dois lados, um chão.', 'Two sides, one floor.', 'Dos lados, un suelo.'), // (provisório: o narrador revê)
+    subtitle: T('Nada onde segurar.', 'Nothing to hold on to.', 'Nada de donde agarrarse.'), // (narrador, docs/cap5/textos.md)
     theme: 'umida',
     group: kit.group,
     surfaces: kit.surfaces,
@@ -261,6 +261,9 @@ export function buildC5Escorregao(ctx: Ctx): Room {
     fog: { color: '#06070a', near: 14, far: 44 },
     ambient: { color: 0x6c96ae, intensity: 4.4 },
     boxes: [...boxes, ...kit.boxes],
+    // (docs/cap5/som.md) nenhuma água dentro da sala: a queda do abismo, do outro lado da rocha do sul
+    ambience: { size: 0.68, fontes: [{ som: 'queda', x: -4, y: -8, z: 10, r: 34, v: 0.42, lp: 420 }] },
+    surfaceAt: (x, z) => (groundY(x, z) > 0.01 ? 'stone' : 'wet'), // (nos degraus, o motor troca a pedra pelo degrau)
     eco: true,
     entao: true,
     paradas: () => PARS,
@@ -274,7 +277,7 @@ export function buildC5Escorregao(ctx: Ctx): Room {
         use: () => {
           if (puxada || solved || ctx.dark() > 0) return;
           puxada = true;
-          ctx.sfx('plateDown', undefined, V(SALA.alavanca[0], 0.6, SALA.alavanca[1]));
+          ctx.sfx('cap5', 'alavanca', V(SALA.alavanca[0], 0.6, SALA.alavanca[1]));
         },
       },
       {
@@ -286,8 +289,7 @@ export function buildC5Escorregao(ctx: Ctx): Room {
           if (solved || ctx.dark() > 0) return;
           if (hist.aceita()) {
             solved = true;
-            ctx.sfx('weightUp', undefined, V(RXM, 1, RZM));
-            ctx.sfx('door');
+            ctx.sfx('cap5', 'pedra', V(RXM, 1, RZM)); // (a porta soa quando começa a abrir: `update`)
           } else ctx.recusa();
         },
       },
@@ -312,7 +314,9 @@ export function buildC5Escorregao(ctx: Ctx): Room {
       kit.tick(dt, t);
       lev.anda(puxada, dt);
       if (solved && doorK < 1) {
+        const antes = doorK;
         doorK = Math.min(1, doorK + dt / 3.2);
+        if (antes < 0.5 && doorK >= 0.5) ctx.sfx('door'); // (a pedra já está em cima)
         poePorta();
       }
     },
