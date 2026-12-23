@@ -1,8 +1,8 @@
 // A ARTE DE «COM LICENÇA» (cap. 5, s8; docs/cap5/arte.md). O puzzle, as colisões e o bloco SALA ficam em c5comlicenca.ts; a cena, em licencaCena.ts.
 //  · A LUZ: uma só, fria, a da janela alta do norte. Ela cai no chão polido, e o chão a devolve para as paredes; mais que todas, para a do leste, que
-//    é polida. É conta no shader (`luz8`). Fogo, só dois: um na parede da entrada, um ao lado da porta.
+//    é polida. É conta no shader («luz8»). Fogo, só dois: um na parede da entrada, um ao lado da porta.
 //  · A JANELA dá para o abismo: por ela se vê, a 30 m, a beira da s4 (de onde ele a viu primeiro), com o fogo que arde em cima do atalho. É um raio por ponto
-//    até as paredes de lá (`vista8`): nenhuma sala a mais se desenha.
+//    até as paredes de lá («vista8»): nenhuma sala a mais se desenha.
 //  · O CHÃO: 7 × 8 lajes polidas, de dois tons quase iguais, com a junta sempre de um pixel ou mais (é por elas que se conta). Espelha as pedras, os
 //    pilares e a janela. Em volta, o caminho áspero; na faixa do leste, o rego de quem andou ali de um lado para o outro.
 //  · A PAREDE DO LESTE: lajes lisas, rentes, todas iguais. Uma delas se abre; nada nela diz isso.
@@ -31,7 +31,6 @@ export interface Medidas8 {
   pilares: [number, number][]; // o meio de cada um
   pilar: [number, number]; // meia largura, altura
   laje: { z: number; larg: number; alto: number }; // a que se abre
-  porta: number; // o x da porta do sul
 }
 export const JANELA8: Boca = { c: V(0, 2.9, -14), n: [0, 1], w: 2.3, h: 2.6, prof: 1.5, janela: true, aro: 0.42 };
 
@@ -47,7 +46,7 @@ const LUZ8 = `
     return f;
   }`;
 
-// A PEDRA: a `rocha5` mais a luz da janela. `leste` = as lajes lisas; `local` = o desenho é da peça (ela anda com ele; o vetor é onde ele começa)
+// A PEDRA: a «rocha5» mais a luz da janela. «leste» = as lajes lisas; «local» = o desenho é da peça (ela anda com ele; o vetor é onde ele começa)
 export function rocha8(U: Luz5, o: { claro?: number; brilho?: number; sulcos?: number; neutra?: boolean; volta?: number; leste?: Medidas8; local?: THREE.Vector3; cor?: boolean }) {
   const m = rocha5(U, { claro: o.claro ?? 1, brilho: o.brilho ?? 1, sulcos: o.sulcos ?? 1, neutra: o.neutra });
   if (o.cor) m.vertexColors = true;
@@ -167,20 +166,12 @@ const NP = 11;
 function piso8(U: Luz5, M: Medidas8, pecas: { value: THREE.Vector4[] }, alto: { value: THREE.Vector2[] }) {
   const m = chao5(U, M.caixa, { paradas: [], faixas: [], larg: 0.9, seed: 5801, pinta: pinta8(M) });
   const antes = m.onBeforeCompile;
-  const [tx0, tz0, tx1, tz1, L] = M.tab;
+  const [tx0, tz0, tx1, , L] = M.tab;
   const baixa = aguaQual().q === 'baixa';
   const J = JANELA8;
-  m.onBeforeCompile = (sh: Sh, r) => {
-    antes.call(m, sh, r);
-    Object.assign(sh.uniforms, { uPeca: pecas, uPecaH: alto });
-    sh.fragmentShader = sh.fragmentShader
-      .replace('void main() {', `uniform vec4 uPeca[${NP}]; uniform vec2 uPecaH[${NP}]; ${LUZ8}\nvoid main() {`)
-      .replace(
-        'outgoingLight = frio5(outgoingLight, 0.9);',
-        `outgoingLight += diffuseColor.rgb * vec3(0.9, 0.95, 1.2) * luz8(vP5, vec3(0.0, 1.0, 0.0), 0.0) * 0.9 * uDimA;
-        outgoingLight = frio5(outgoingLight, 0.9);
-        if (vP5.y < 0.05 && vP5.x > ${f1(tx0)} && vP5.x < ${f1(tx1)} && vP5.z > ${f1(tz0)}) {
-          ${baixa ? '' : `
+  const espelho = baixa
+    ? ''
+    : `
           // O ESPELHO: o raio devolvido até a primeira pedra ou a janela
           vec3 R8 = normalize(vP5 - vE5); R8.y = -R8.y;
           R8.xz += 0.012 * vec2(sin(vP5.z * 9.0 + vP5.x * 2.0), sin(vP5.x * 8.0 - vP5.z * 3.0));
@@ -201,7 +192,18 @@ function piso8(U: Luz5, M: Medidas8, pecas: { value: THREE.Vector4[] }, alto: { 
               e8 += vec3(0.42, 0.46, 0.7) * smoothstep(${f1(J.w / 2)} + bl, ${f1(J.w / 2)} - bl, abs(h8.x)) * smoothstep(${f1(J.h / 2)} + bl * 2.0, ${f1(J.h / 2)} - bl, abs(h8.y));
             }
           }
-          outgoingLight += e8 * (0.14 + 0.8 * pow(1.0 - max(R8.y, 0.0), 2.5)) * uDimA;`}
+          outgoingLight += e8 * (0.14 + 0.8 * pow(1.0 - max(R8.y, 0.0), 2.5)) * uDimA;`;
+  m.onBeforeCompile = (sh: Sh, r) => {
+    antes.call(m, sh, r);
+    Object.assign(sh.uniforms, { uPeca: pecas, uPecaH: alto });
+    sh.fragmentShader = sh.fragmentShader
+      .replace('void main() {', `uniform vec4 uPeca[${NP}]; uniform vec2 uPecaH[${NP}]; ${LUZ8}\nvoid main() {`)
+      .replace(
+        'outgoingLight = frio5(outgoingLight, 0.9);',
+        `outgoingLight += diffuseColor.rgb * vec3(0.9, 0.95, 1.2) * luz8(vP5, vec3(0.0, 1.0, 0.0), 0.0) * 0.9 * uDimA;
+        outgoingLight = frio5(outgoingLight, 0.9);
+        if (vP5.y < 0.05 && vP5.x > ${f1(tx0)} && vP5.x < ${f1(tx1)} && vP5.z > ${f1(tz0)}) {
+          ${espelho}
           // AS JUNTAS: 3 cm, e nunca menos de um pixel
           vec2 q8 = (vP5.xz - vec2(${f1(tx0)}, ${f1(tz0)})) / ${f1(L)};
           vec2 d8 = abs(fract(q8 + 0.5) - 0.5) * ${f1(L)};
@@ -213,7 +215,6 @@ function piso8(U: Luz5, M: Medidas8, pecas: { value: THREE.Vector4[] }, alto: { 
   };
   const chave = `piso8|${m.customProgramCacheKey()}`;
   m.customProgramCacheKey = () => chave;
-  void tz1;
   return m;
 }
 
@@ -361,13 +362,13 @@ export function arteComLicenca(kit: Kit, U: Luz5, B: Batch, M: Medidas8, R: { ro
     const r = rng(8088);
     const gs: THREE.BufferGeometry[] = [];
     for (let i = 0; i < 9; i++) {
-      const [x, z, h] = [X0 + 1.5 + r() * 1.5, Z0 + 0.25 + r() * 0.4, 0.03 + r() * r() * 0.16];
-      gs.push(new THREE.CylinderGeometry(0.028, 0.036, h, 6).translate(x, M.cam + h / 2, z), new THREE.CylinderGeometry(0.05 + r() * 0.03, 0.08 + r() * 0.05, 0.016, 7).translate(x, M.cam + 0.008, z));
+      const [x, z, h] = [X0 + 1.1 + i * 0.17 + r() * 0.1, Z0 + 0.22 + r() * 0.42, 0.06 + r() * r() * 0.24];
+      gs.push(new THREE.CylinderGeometry(0.042, 0.055, h, 7).translate(x, M.cam + h / 2, z), new THREE.CylinderGeometry(0.08 + r() * 0.04, 0.12 + r() * 0.05, 0.03, 8).translate(x, M.cam + 0.015, z));
     }
-    poe(mergeGeometries(gs)!, new THREE.MeshLambertMaterial({ color: 0x9c8c78 }));
+    poe(mergeGeometries(gs)!, new THREE.MeshLambertMaterial({ color: 0xb4aca8 }));
   }
   return {
-    // (o reflexo acompanha as pedras: `i` 0..4)
+    // (o reflexo acompanha as pedras: «i» 0..4)
     peca(i: number, x: number, z: number, a: number, f: number, h: number) {
       pecas.value[i].set(x, z, a, f);
       alto.value[i].set(h, 0.3);

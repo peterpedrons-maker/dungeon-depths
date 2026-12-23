@@ -460,6 +460,9 @@ export function createRoomCtx(cx: RoomCtxCtx) {
         get disparos() {
           return entaoEm(idx).disparos;
         },
+        get luzes() {
+          return entaoEm(idx).luzes;
+        },
         aconteceu: (id) => entaoAconteceu(idx, id),
         limpar: () => entaoLimpar(idx),
       },

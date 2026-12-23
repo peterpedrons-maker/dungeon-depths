@@ -78,7 +78,7 @@ export function buildC5ComLicenca(ctx: Ctx): Room {
   const U = luz5({ frio: 1.2 });
   const LJ = SALA.escrivao;
   const MED: Medidas8 = {
-    caixa: SALA.caixa, H, cam: CAM, tab: [BX0, BZ0, BX1, Z1, TB.casa], porta: SALA.mundo.saida.x,
+    caixa: SALA.caixa, H, cam: CAM, tab: [BX0, BZ0, BX1, Z1, TB.casa],
     pilares: TB.pilares.map(([c, r]) => [X(c), Z(r)]), pilar: [0.74, MD.altoPilar],
     laje: { z: LJ.laje[1], larg: LJ.larguraDaLaje, alto: LJ.altoDaLaje },
   };

@@ -47,7 +47,7 @@ export function fundo7(x: number, z: number) {
   return -Math.max(BACIA.f * ss(q, 0, 0.6), c < CALHA_L ? 0.17 * ss(CALHA_L - c, 0, 0.42) : 0);
 }
 
-// ══ A PEDRA ══ a `rocha5` sem a água: fosca e quase sem o violeta. `sal` = com os riscos das águas; `local` = o desenho é da peça (ela sobe com ele)
+// ══ A PEDRA ══ a «rocha5» sem a água: fosca e quase sem o violeta. «sal» = com os riscos das águas; «local» = o desenho é da peça (ela sobe com ele)
 const NIVEIS = [2.98, 2.12, 1.42, 0.9, 0.52];
 export function rocha7(U: Luz5, o: { claro?: number; sulcos?: number; brilho?: number; sal?: boolean; local?: boolean; cor?: boolean; seca?: number } = {}) {
   const m = rocha5(U, { claro: o.claro ?? 1, brilho: o.brilho ?? 0.15, sulcos: o.sulcos ?? 1 });
@@ -58,14 +58,9 @@ export function rocha7(U: Luz5, o: { claro?: number; sulcos?: number; brilho?: n
     // (cada risco falha nos lugares dele; de alguns pontos, o sal escorreu um pouco)
     return `{ float d = y7 - ${f1(h)}; float w7 = q5.x + ${f1(i * 7.3)}; float falha = smoothstep(-0.75, -0.2, sin(w7 * 0.9 + 2.0 * sin(w7 * 0.37)) + 0.35 * sin(w7 * 4.1)); float k = smoothstep(${f1(e * 1.5)}, ${f1(e * 0.6)}, abs(d)); float e7 = smoothstep(0.8, 1.0, sin(w7 * 4.3 + 5.0 * sin(w7 * 0.7))); k = max(k, 0.55 * smoothstep(-0.32 * e7 - 0.01, 0.0, d) * step(d, 0.0)); sal7 = max(sal7, k * falha * ${f1(0.62 + 0.07 * i)}); }`;
   }).join(' ');
-  m.onBeforeCompile = (sh: Sh, r) => {
-    antes.call(m, sh, r);
-    if (o.local) sh.vertexShader = sh.vertexShader.replace('(modelMatrix * vec4(transformed, 1.0)).xyz - uOrig', 'transformed');
-    sh.fragmentShader = sh.fragmentShader.replace(
-      'diffuseColor.rgb *= mix(liso, lav, l5);',
-      `liso = mix(liso, vec3(dot(liso, vec3(0.34))) * vec3(1.09, 1.0, 1.08), ${f1(o.seca ?? 0.55)});
-        diffuseColor.rgb *= mix(liso, lav, l5);
-        ${o.sal ? `if (g5.y < 0.75 && vP5.y < 3.2) {
+  const sal = !o.sal
+    ? ''
+    : `if (g5.y < 0.75 && vP5.y < 3.2) {
           float n7 = texture2D(uStrata, vec2(q5.x * 0.11, 0.37 + q5.y * 0.05)).g * 3.0;
           float y7 = vP5.y + (n7 - 1.2) * 0.03 + 0.03 * sin(q5.x * 0.7);
           float sal7 = 0.0;
@@ -74,7 +69,15 @@ export function rocha7(U: Luz5, o: { claro?: number; sulcos?: number; brilho?: n
           sal7 = max(sal7, 0.55 * smoothstep(0.24, 0.0, y7));
           sal7 *= smoothstep(6.4, 3.4, vP5.x);
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.395, 0.5) * diffuse, sal7);
-        }` : ''}`,
+        }`;
+  m.onBeforeCompile = (sh: Sh, r) => {
+    antes.call(m, sh, r);
+    if (o.local) sh.vertexShader = sh.vertexShader.replace('(modelMatrix * vec4(transformed, 1.0)).xyz - uOrig', 'transformed');
+    sh.fragmentShader = sh.fragmentShader.replace(
+      'diffuseColor.rgb *= mix(liso, lav, l5);',
+      `liso = mix(liso, vec3(dot(liso, vec3(0.34))) * vec3(1.09, 1.0, 1.08), ${f1(o.seca ?? 0.55)});
+        diffuseColor.rgb *= mix(liso, lav, l5);
+        ${sal}`,
     );
   };
   const chave = `rocha7|${m.customProgramCacheKey()}|${o.local ? 1 : 0}${o.sal ? 1 : 0}|${o.seca ?? 0.55}`;
@@ -191,7 +194,7 @@ export function ferragem7(L: { y1: number; face: number; fundo: number }, z: num
     chainGeometry([V(x, L.y1 + 0.15, z + d), V(x, teto + 0.2, z + d)], 0.2, 0.026),
   ]), ferro, em);
 }
-// uma LAMPARINA de ferro (a chama é da sala, no meio dela): o gancho, a tampa, quatro varas, o fundo. `rodas` = o carrinho em cima do trilho, a `rodas` m
+// uma LAMPARINA de ferro (a chama é da sala, no meio dela): o gancho, a tampa, quatro varas, o fundo. «rodas» = o carrinho em cima do trilho, a «rodas» m
 export function lamparinaGeo7(s: number, rodas = 0) {
   const g: THREE.BufferGeometry[] = [
     new THREE.CylinderGeometry(0.035, 0.17, 0.1, 6).translate(0, 0.15, 0),
@@ -336,7 +339,7 @@ export function arteBocaSeca(kit: Kit, U: Luz5, B: Batch, ROCHA: THREE.Material,
     kit.group.add(po);
   }
   return {
-    // o que segura o jogador e o dado: a língua e os cântaros
-    solidos: [[b.c.x - 1.35, -0.5, -1.0, b.c.x + 1.35, 3.0, 0], [-3.7, 0, -1.1, -2.2, 0.6, 0]] as [number, number, number, number, number, number][],
+    // o que segura o jogador e o dado: o ralo, a língua e os cântaros
+    solidos: [[-5.26, -0.3, sala.patZ, -3.94, 0.85, sala.patZ + 0.12], [b.c.x - 1.35, -0.5, -1.0, b.c.x + 1.35, 3.0, 0], [-3.7, 0, -1.1, -2.2, 0.6, 0]] as [number, number, number, number, number, number][],
   };
 }

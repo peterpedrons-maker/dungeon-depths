@@ -269,6 +269,7 @@ export interface Ctx {
     readonly rastro: readonly string[] | null;
     readonly rastroEco: readonly string[] | null;
     readonly disparos: number;
+    readonly luzes: number; // quantos pulsos correm agora nos rastros desta sala (0 = a cadeia acabou)
     aconteceu(id: string): void;
     limpar(): void;
   };
@@ -352,6 +353,7 @@ export interface Room {
   entao?: boolean;
   paradas?(): Parada[];
   polido?: [number, number, number, number, number][];
+  pressaDaLuz?(): number; // (só com o jogador na sala) quantas vezes mais depressa o tempo da cadeia corre agora (1 = o passo do dado)
   // (DESIGN.md §219) a sala do TUTORIAL GUIADO do Eco (a Vertigem): até o 1º eco do jogador (o marco `ecoTut`), o motor mostra o passo de agora
   // (pôr o dado de Peso numa placa, girar até o DE NOVO, recolher), lendo o estado real do dado e o `holdsDie()` da sala
   ecoTut?: boolean;

@@ -2,6 +2,8 @@
 
 > **Aprovados pelo Pedro em 23/12:** os sons das salas 5 («Ferro-Velho») e 6 («Água Parada»). Não mexer sem pedido dele.
 
+> **Aprovados pelo Pedro em 23/12:** os sons das salas 7 («Boca Seca») e 8 («Com Licença») e os da cena do Escrivão na s8 (a faixa de 65 s). Não mexer sem pedido dele.
+
 > **APROVADO pelo Pedro em 23/12** (a faixa de 48 s: o gesto, a cadeia, as salas 1 e 2). Não mexer sem pedido dele.
 
 Regras de sempre: **gravações reais** (CC0 do OpenGameArt e os instrumentos do FluidR3_GM), som de coisa física. Aqui a pedra é lisa e molhada: **nada raspa** (nenhum
@@ -109,7 +111,7 @@ A sala não tinha som próprio: usava a placa, o contrapeso e a alavanca de outr
 - **Duas e três pedras são a mesma gravação**, em duas alturas.
 - **O som não baixa com a distância:** só muda de lado. Um cacho a 10 m soa como um a 3 m.
 
-## Ferro-Velho, s5 (23/12; à espera do ouvido do Pedro; as chamadas AINDA NÃO estão ligadas na sala)
+## Ferro-Velho, s5 (23/12; APROVADA pelo Pedro)
 
 Ferro sobre ferro, seco. Soa o que se vê mexer, e **nada diz se a frase está certa**: a tecla, a manivela, a calha e o dente soam iguais em qualquer frase.
 
@@ -163,7 +165,7 @@ raros: [{ som: 'c5ferro', cada: [40, 95], x: X0 + 1.4, y: 1, z: Z0 + 1.4, r: 40,
 - **A bola certa e a errada soam diferente porque caem em lugares diferentes** (taça ou sucata), à vista. Não há som de acerto antes da porta.
 - **`panStop` e `stoneFall` levavam junto o que o motor faz com eles.** Conferir, ao ligar, se o controle ainda deve tremer na batida.
 
-## Água Parada, s6 (23/12; ligada; à espera do ouvido do Pedro)
+## Água Parada, s6 (23/12; ligada; APROVADA pelo Pedro)
 
 Silêncio manda. Só há música enquanto ele lê, parado (o tema dele, no modo `mudo`); da folha solta até ele sumir, **nenhuma** (modo novo, `calado`).
 
@@ -271,7 +273,7 @@ Da família das duas primeiras (`docs/cap4/som.md`, «Os filmes do Contador»): 
 - **O riso** é de gente adulta, mais agudo: passa por criança porque é curto e baixo.
 - **O pássaro** são batidas de pano (a gravação de asas que achei parte de outra, de licença não conferida; ficou de fora).
 
-## Boca Seca, s7 (23/12; ligada; FALTA O OUVIDO DO PEDRO)
+## Boca Seca, s7 (23/12; ligada; APROVADA pelo Pedro em 23/12)
 
 A única sala seca do capítulo: ferro, corrente, brasa e pó. Nada diz se uma frase serve, nem por que a luz morreu.
 
@@ -289,7 +291,7 @@ A única sala seca do capítulo: ferro, corrente, brasa e pó. Nada diz se uma f
 - **Se mudar, refazer:** a pedra subindo (1,2 s), a luz morrendo (0,9 s). O resto segue o jogo.
 - **Medido** (momentâneo, LUFS): palavra −31 e −35, trilho −30, a pequena −34 (perto), chega −28, pedra −19, luz que morre −23. O lugar, −41 a −44: o mais quieto do capítulo.
 
-## Com Licença, s8 (23/12; ligada; FALTA O OUVIDO DO PEDRO)
+## Com Licença, s8 (23/12; ligada; APROVADA pelo Pedro em 23/12)
 
 | chave de `cap5` | o que é |
 |---|---|

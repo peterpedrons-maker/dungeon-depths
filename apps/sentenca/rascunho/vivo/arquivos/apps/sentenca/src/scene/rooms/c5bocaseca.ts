@@ -204,7 +204,7 @@ export function buildC5BocaSeca(ctx: Ctx): Room {
     kit.group.add(q);
     return q;
   };
-  // ══ AS SEIS PEDRAS ══ cada uma inteira num grupo que sobe (a laje, as palavras, as casas); as correntes encurtam
+  // ══ AS SEIS PEDRAS ══ cada uma inteira num grupo que sobe (a laje, as palavras, as casas e as correntes dela, que somem no teto)
   // (o peitoril embaixo delas: ninguém fica debaixo de uma pedra)
   solido(B, LISA, boxes, rects, 7.5, 0, -14.1, X1, 0.5, -0.9);
   viga(0.3, 0.012, 12.9, 7.78, 0.502, -7.5, new THREE.MeshLambertMaterial({ color: 0x14111c })); // (o rego dele, vazio)
@@ -282,7 +282,7 @@ export function buildC5BocaSeca(ctx: Ctx): Room {
   // ══ O ACHADO DE IR ══ a estela no parapeito («IR _»), o trilho que se afasta de quem lê e as três placas penduradas nele
   const [ex, ey] = AC.estela;
   const lascada = (w: number, y0: number, y1: number, d: number, x: number, z: number, seed: number) => B.add(new THREE.Mesh(pedraFraseGeo({ w, y0, y1, face: 0, fundo: d }, 0, seed).rotateY(-Math.PI / 2).translate(x, 0, z), LAJE)); // (a face em z)
-  lascada(1.5, PAT.y - 0.1, ey + 0.5, 0.2, ex, AC.face, 5760);
+  lascada(1.5, PAT.y, ey + 0.5, 0.2, ex, AC.face, 5760);
   boxes.push({ min: V(ex - 0.75, PAT.y, AC.face), max: V(ex + 0.75, ey + 0.5, AC.face + 0.2) });
   const dizIr = kit.inscribe({ words: ['ir'], x: ex + 0.31, y: ey, z: AC.face - 0.012, nx: 0, nz: -1, size: 0.5, age: 0.1, seed: 5770 });
   const casaIr = comAro(casaPontos(kit, B, M, boxes, ex - 0.31, ey, AC.face, 0, -1));
