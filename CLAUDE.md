@@ -65,7 +65,7 @@ sob `apps/`. Cada jogo é um projeto Vite completo e isolado: seu próprio `pack
   `src/game/Game.ts` só desenha e lê a entrada (teleobjetiva quase ortográfica, dia e noite, recorte do que tapa o personagem),
   `src/game/hero.ts` é o personagem e `src/game/doll.ts` o mesmo personagem fora do mundo (retrato e janela de equipamento). Interface em
   `src/ui/` (`kit.tsx` peças, `Hud.tsx` o que fica na tela, `Windows.tsx` janelas) montada em `src/App.tsx`: molduras esculpidas por
-  `tools/interface.py`, ícones fotografados dos modelos por `tools/icones.mjs` (rodar de novo ao criar item, monstro ou morador). **Visual: siga `VISUAL.md`** — texturas próprias pintadas por
+  `tools/interface.py`, ícones fotografados dos modelos por `tools/icones.mjs` (rodar de novo ao criar item, monstro ou morador). **Regras do personagem (atributos, treino, habilidades, ritmo, números): siga `REGRAS.md`**. **Visual: siga `VISUAL.md`** — texturas próprias pintadas por
   `tools/texturas.py` (→ `src/assets/surf/`, usadas por `src/game/surface.ts`, com relevo), casas/telhados/muros montados com o kit
   `src/game/kit.ts`, chão em camadas (`paintGround` + `GROUND_GLSL`) e barrancos (`PLATEAUS` no `vale.ts`, parede em `src/game/cliffs.ts`). Personagens de desenho animado elegante
   (cabeça ≈ 1/4,5 da altura, formas grandes e limpas, cor quase chapada): um corpo base e um esqueleto só, e cada peça de `src/game/gear.ts`

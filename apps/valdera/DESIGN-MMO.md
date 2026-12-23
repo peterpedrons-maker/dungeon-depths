@@ -6,6 +6,9 @@
 > inspiração é nas mecânicas; **nomes, monstros, mundo e arte são nossos, com nomes "realistas"**
 > (sem fantasia exagerada e sem copiar nomes de outros jogos).
 >
+> **Atributos, treino, habilidades e ritmo de luta mudaram:** no `apps/valdera-classico` vale o
+> `REGRAS.md` de lá. O resto deste documento (itens, refino, nações, mapas, economia) continua valendo.
+>
 > **Todas as decisões desta versão estão fechadas (✅).** O que mudar daqui pra frente entra como
 > nova proposta e é marcado de novo quando for decidido.
 >
