@@ -1,9 +1,9 @@
 # A Estrada do Barreiro (cenário original): usa as peças de vila.py e modela o primeiro lugar fora da vila
-#   blender -b --factory-startup -P estrada.py -- 3 32 $PWD/e.exr            → o mapa (1200×760)
+#   blender -b --factory-startup -P estrada.py -- 3 32 $PWD/e.exr            → o mapa (1800×1140)
 #   blender -b --factory-startup -P estrada.py -- 3 48 $PWD/l1.exr luta 1    → vistas de dentro da estrada (480×300), para ilustração: 1 campo, 2 barreiro, 3 mata
 import sys,os
 V=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'vila.py')).read(); exec(V[:V.index('# ══ O TERRENO ══')]); exec(V[V.index('def ground('):V.index('def slab(')])
-W,H,CY_=1200,760,0
+W,H,CY_=1800,1140,0
 CENA=int(A[4]) if len(A)>4 else 0
 q2=sqrt(2); uv=lambda x,y:((x+y)/q2,(y-x)/q2); xy=lambda u,v:((u-v)/q2,(u+v)/q2)      # u = para a direita na tela, v = para o fundo
 CAM={0:None,1:((-9.5,-30.5,4.4),(-5.5,-8,1.0)),2:((-13,-3.0,4.6),(-13.5,18,1.2)),3:((10.5,3.5,5.6),(12.5,24,2.8))}[CENA]
@@ -56,7 +56,7 @@ def por(f):   # só põe o objeto se ele não atrapalha a batalha
         if fora(u,v) or perto_cam(u,v): return
         x,y=xy(u,v); f(x,y,Z(u,v)-.03,*a,**k)
     return g
-arv,moita,jarro,potes,caixa=map(por,(tree,bush,pot,pots,crate))
+moita,jarro,potes,caixa=map(por,(bush,pot,pots,crate)); arv=por(lambda x,y,z,h,r,*a: (lambda k: tree(x,y,z,h*k,r*k*1.14,*a))(R.uniform(1.12,1.38)))   # árvores altas, cada uma de um tamanho
 def pedra(u,v,r,c='#9a92a0',obst=True):
     if fora(u,v) or perto_cam(u,v): return
     x,y=xy(u,v); bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=r,location=(x,y,Z(u,v)+r*.25)); o=bpy.context.object; o.scale=(1,R.uniform(.75,1.1),R.uniform(.6,.85)); o.rotation_euler=(0,0,R.random()*3)

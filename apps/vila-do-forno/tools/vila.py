@@ -4,7 +4,7 @@ from math import sin, cos, pi, sqrt, atan2
 import numpy as np
 A=sys.argv[sys.argv.index('--')+1:]
 SS=int(A[0]); SPP=int(A[1]); OUT=A[2]; LUTA=len(A)>3 and A[3]=='luta'   # 'luta' = o fundo da batalha: câmera baixa dentro da praça, sem as barracas
-W,H,PPM=720,680,24
+W,H,PPM=1080,1020,36   # 36 pixels por metro: uma pessoa tem ~1,45 m de sprite, e a porta, 1,75 m
 R=random.Random(7)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene
@@ -165,12 +165,12 @@ def leaves(mb,p,r,cnt,cols,s=.17,sq_=1):
         q=s*R.uniform(.7,1.25); col=vary(mixc(lin(cols[0]),lin(cols[1]),max(0,min(1,(z+.55)/1.5+R.uniform(-.2,.2)))),.16)
         mb.q([c-u*q,c-v*q*.6,c+u*q,c+v*q*.6],col)
 def tree(x,y,z,h=2.6,r=1.25,cols=('#23603a','#9ccf4a'),fruit=None):
-    OBST.append((x,y,.45,z))
+    e=max(1,r/1.25)*1.15; OBST.append((x,y,.38*e,z))   # o tronco engrossa com a copa
     for k in range(5):
-        a=k*2*pi/5+R.random(); lathe(x+.2*cos(a),y+.2*sin(a),z,[(.17,0),(.1,.25),(.02,.6)],'#6a4630','plain',8)
-    lathe(x,y,z,[(.26,0),(.18,.5),(.15,h*.6),(.12,h)],'#7a5236','plain',10); mb=MB(); 
+        a=k*2*pi/5+R.random(); lathe(x+.22*e*cos(a),y+.22*e*sin(a),z,[(.17*e,0),(.1*e,.25*e),(.02,.6*e)],'#6a4630','plain',8)
+    lathe(x,y,z,[(.26*e,0),(.18*e,.5),(.15*e,h*.6),(.12*e,h)],'#7a5236','plain',10); mb=MB(); 
     for k in range(7):
-        a=k*2*pi/6; q=r*.62 if k<6 else 0; c=(x+q*cos(a),y+q*sin(a),z+h+(r*.18*(k%2) if k<6 else r*.62)); rr=r*(.58 if k<6 else .72); ball(c,rr*.86,cols[0],'leaf'); leaves(mb,c,rr,190,cols)
+        a=k*2*pi/6; q=r*.62 if k<6 else 0; c=(x+q*cos(a),y+q*sin(a),z+h+(r*.18*(k%2) if k<6 else r*.62)); rr=r*(.58 if k<6 else .72); ball(c,rr*.86,cols[0],'leaf'); leaves(mb,c,rr,int(230*max(1,(r/1.2)**2)),cols,.15)
         if fruit:
             for _ in range(5): t=R.uniform(0,2*pi); e=R.uniform(-.1,.9); ball((c[0]+rr*cos(t)*cos(e),c[1]+rr*sin(t)*cos(e),c[2]+rr*sin(e)),.12,fruit,'plain',1)
     mb.build('leaf')
@@ -406,7 +406,7 @@ sun=bpy.data.lights.new('s','SUN'); sun.energy=4.6; sun.color=(1,.86,.66); sun.a
 from mathutils import Vector
 o.rotation_euler=Vector((-.42,-.8,.95)).to_track_quat('Z','Y').to_euler()
 w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(.42,.58,1,1); w.node_tree.nodes['Background'].inputs[1].default_value=.85
-CY=globals().get('CY0',120/PPM)   # deslocamento vertical (m na tela)
+CY=globals().get('CY0',5)   # deslocamento vertical (m na tela)
 cam=bpy.data.cameras.new('c'); cam.type='ORTHO'; cam.ortho_scale=W/PPM; cam.clip_end=300; co=bpy.data.objects.new('c',cam); sc.collection.objects.link(co); sc.camera=co
 d=Vector((cos(pi/6)/sqrt(2),-cos(pi/6)/sqrt(2),.5)); co.rotation_euler=d.to_track_quat('Z','Y').to_euler(); up=Vector((-.5/sqrt(2),.5/sqrt(2),cos(pi/6))); co.location=d*100+up*CY
 if LUTA:

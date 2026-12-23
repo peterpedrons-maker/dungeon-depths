@@ -5,16 +5,16 @@ import { diz, botoes, escolhe, segue, limpa, fotos, abreJanela } from './ui.js';
 import { estado, guarda, recomeca, carrega } from './estado.js';
 import { criaHeroi, menuJogo } from './janelas.js';
 
-const PPM = 24, C = 96, CHAO = 82, R2 = Math.SQRT2, $ = (i) => document.getElementById(i);
+const PPM = 36, C = 96, CHAO = 82, R2 = Math.SQRT2, $ = (i) => document.getElementById(i);
 // quantos pixels de cenário cabem na tela: no celular em pé o palco é quadrado; na luta (perto) a câmera chega mais perto
 const EM_PE = matchMedia('(max-width:640px) and (orientation:portrait)'), VISTA = () => (EM_PE.matches ? { largo: 352, perto: 320, r: 1 } : { largo: 480, perto: 400, r: 5 / 8 });
 // figura = folha×6 + linha. [raio do corpo, meia largura da sombra]
-const GORDO = { 0: [0.34, 11], 1: [0.34, 11], 2: [0.34, 11], 3: [0.45, 14], 7: [0.5, 21], 9: [0.5, 21], 11: [0.48, 18], 13: [0.55, 25], 15: [0.55, 23], 17: [0.55, 23], 19: [0.55, 21], 21: [0.5, 20], 23: [0.5, 19] }, corpo = (f) => GORDO[f] ?? [0.41, 15];
+const GORDO = { 0: [0.23, 11], 1: [0.23, 11], 2: [0.23, 11], 3: [0.3, 14], 7: [0.33, 21], 9: [0.33, 21], 11: [0.32, 18], 13: [0.37, 25], 15: [0.37, 23], 17: [0.37, 23], 19: [0.37, 21], 21: [0.33, 20], 23: [0.33, 19] }, corpo = (f) => GORDO[f] ?? [0.27, 15];
 const MATO = Object.keys(R.MATO), dentro = (x, y, a, b, c, d) => x >= a && x <= b && y >= c && y <= d, xy = (u, v) => [(u - v) / R2, (u + v) / R2];
 
 const LUGARES = {
   vila: {
-    nome: 'Vila do Forno', W: 720, H: 680, CY: 5, inicio: [3.8, -5],
+    nome: 'Vila do Forno', W: 1080, H: 1020, CY: 5, inicio: [3.8, -5],
     alt(x, y) {
       if (dentro(x, y, 5.45, 8.15, -1.15, 0.35)) return 0.05 + 0.42 * Math.sin(Math.PI * Math.min(1, Math.max(0, (x - 5.5) / 2.6)));
       if (dentro(x, y, -7.45, -3.1, -0.85, 1.45)) return 2.4 * Math.min(1, Math.max(0, (-3.55 - x) / 3.45));
@@ -28,7 +28,7 @@ const LUGARES = {
     fumaca: [-8.6, 14.6, 11.5], barco: [16.0, -5.4],
   },
   estrada: {
-    nome: 'Estrada do Barreiro', W: 1200, H: 760, CY: 0, inicio: xy(-17.8, -16.9), barco: xy(-19.6, -17.9), lampiao: xy(-16.4, -17.6), tronco: xy(17.6, 22.4),
+    nome: 'Estrada do Barreiro', W: 1800, H: 1140, CY: 0, inicio: xy(-17.8, -16.9), barco: xy(-19.6, -17.9), lampiao: xy(-16.4, -17.6), tronco: xy(17.6, 22.4),
     alt(x, y) { const m = this.chao, i = ((x + y) / R2 + 28) / 0.25, j = ((y - x) / R2 + 33) / 0.25, a = Math.floor(i), b = Math.floor(j); if (a < 0 || b < 0 || a >= m.w - 1 || b >= m.h - 1 || !m.d[Math.round(j) * m.w + Math.round(i)]) return null; let s = 0, p = 0; for (const [q, r] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const v = m.d[(b + r) * m.w + a + q]; if (!v) continue; const k = (q ? i - a : 1 - i + a) * (r ? j - b : 1 - j + b) + 1e-6; s += v * k; p += k; } return ((s / p - 1) / 254) * 7 - 3; },
     // os três trechos: onde ficam os grupos (u, v), os níveis e quem aparece
     trechos: [
@@ -65,9 +65,9 @@ export function ligaMundo({ bg, folhas, retratos, tintas }) {
   const vira = (a, b) => { const dx = b.x - a.x, dy = b.y - a.y; a.d = (Math.round(Math.atan2((dx + dy) / R2, -(dy - dx) / R2) / (Math.PI / 4)) + 8) % 8; a.anda = false; };
   const passeia = (b, dt) => {
     b.t -= dt; if (b.t < 0) { if (Math.hypot(b.x - b.casa[0], b.y - b.casa[1]) > b.solto) { b.vx = b.casa[0] - b.x; b.vy = b.casa[1] - b.y; b.t = 1; } else if (b.vx || b.vy) { b.vx = b.vy = 0; b.t = 1.5 + Math.random() * 3; } else { const an = (Math.floor(Math.random() * 8) * Math.PI) / 4; b.vx = Math.cos(an); b.vy = Math.sin(an); b.t = 0.6 + Math.random() * 1.2; } }
-    b.v = 1.4; if (!mover(b, b.vx, b.vy, dt) && b.anda) { b.vx = b.vy = 0; b.anda = false; }
+    b.v = 0.95; if (!mover(b, b.vx, b.vy, dt) && b.anda) { b.vx = b.vy = 0; b.anda = false; }
   };
-  const segue_ = (b, p, dt) => { const d = Math.hypot(p[0] - b.x, p[1] - b.y); if (d > 5) { [b.x, b.y, b.z] = p; } else if (d > 0.22) { b.v = d > 1.6 ? 5.2 : 3.8; if (!mover(b, p[0] - b.x, p[1] - b.y, dt) && d > 1.8) [b.x, b.y, b.z] = p; } else b.anda = false; };
+  const segue_ = (b, p, dt) => { const d = Math.hypot(p[0] - b.x, p[1] - b.y); if (d > 5) { [b.x, b.y, b.z] = p; } else if (d > 0.16) { b.v = d > 1.2 ? 4.6 : 3.2; if (!mover(b, p[0] - b.x, p[1] - b.y, dt) && d > 1.4) [b.x, b.y, b.z] = p; } else b.anda = false; };
 
   // ── entrar num lugar ──
   const vai = (nome, pos) => {
@@ -105,18 +105,18 @@ export function ligaMundo({ bg, folhas, retratos, tintas }) {
     const bichos = todos.filter((a) => a.bicho), roda = [[3.6, 1.8], [-1.6, 1.4], [3.9, -2.6], [1.2, 3.1], [4.4, 0.2], [-2.2, 0.4], [1.6, -3.3], [2.8, 3.2], [3.2, -3.6]]; bichos.forEach((b, i) => { b.casa = roda[i]; [b.x, b.y] = roda[i]; b.z = M.alt(b.x, b.y) ?? 0; b.solto = 1.5; });
     await pausa(1500); await fala('', 'Manhã na Vila do Forno. Na casa do telhado azul-esverdeado, alguém perdeu a hora.');
     for (let i = 0; i <= 10 && !pular; i++) { eu.some = i / 10; await pausa(50); } eu.some = 1; eu.d = 1; await pausa(400);
-    await anda(tomeP, [[-7.8, -1.2], [-7.85, -4.2]], 4.4); vira(eu, tomeP); vira(tomeP, eu); eu.bal = tomeP.bal = '!'; await fala('Tomé', `${h.nome}! É hoje! O Brás está esperando na praça, e os Feitos já fizeram a maior bagunça!`); eu.bal = tomeP.bal = null;
-    const desce = [[-7.8, -1.2], [-7.7, 0.3], [-2.7, 0.3]]; void anda(tomeP, [...desce, [-2.2, -1.6], [-1.9, -3.6], [-0.6, -5.0]], 4.3); await pausa(500); await anda(eu, [...desce, [-2.2, -1.6], [-2.4, -3.5]], 4.0);
+    await anda(tomeP, [[-7.8, -1.2], [-7.85, -4.2]], 3.6); vira(eu, tomeP); vira(tomeP, eu); eu.bal = tomeP.bal = '!'; await fala('Tomé', `${h.nome}! É hoje! O Brás está esperando na praça, e os Feitos já fizeram a maior bagunça!`); eu.bal = tomeP.bal = null;
+    const desce = [[-7.8, -1.2], [-7.7, 0.3], [-2.7, 0.3]]; void anda(tomeP, [...desce, [-2.2, -1.6], [-1.9, -3.6], [-0.6, -5.0]], 3.5); await pausa(500); await anda(eu, [...desce, [-2.2, -1.6], [-2.4, -3.5]], 3.3);
     vira(eu, brasP); vira(brasP, eu); await fala('Brás', 'Bom dia, dorminhoco. Olhe em volta! Quanto Feito, hein?'.replace('dorminhoco', h.fig ? 'dorminhoco' : 'dorminhoca'));
     await fala('Brás', 'Todo Feito nasce do calor de um forno. Cada vila tem o seu forno, e os seus Feitos.'); await fala('Brás', 'Só que o de Nogueiral apagou. Lá não nasce mais ninguém, e a gente não sabe por quê.');
     eu.bal = '...'; await fala('Brás', 'Alguém precisa levar uma brasa do nosso até lá. A estrada é comprida, e ninguém faz ela sem companhia.'); eu.bal = null; await fala('Brás', 'Ei, vocês! Formem os times!');
     // os nove correm para os lugares: três trios em volta da fonte
     const lugar = { ofensivo: [[-2.6, 2.2], [-1.6, 3.2], [-2.9, 3.5]], defensivo: [[2.6, 3.4], [3.9, 2.7], [4.4, 3.9]], equilibrado: [[3.1, -3.3], [4.4, -2.6], [4.5, -4.0]] }, por = {}; olho = [0.9, -0.2];
-    await Promise.all(Object.entries(lugar).flatMap(([t, ps]) => R.TIMES[t].ids.map((id, i) => { const b = bichos.find((x) => x.bicho === id); b.parado = true; (por[t] ??= []).push(b); return anda(b, [ps[i]], 5); }))); for (const b of bichos) vira(b, eu); pular = false;
+    await Promise.all(Object.entries(lugar).flatMap(([t, ps]) => R.TIMES[t].ids.map((id, i) => { const b = bichos.find((x) => x.bicho === id); b.parado = true; (por[t] ??= []).push(b); return anda(b, [ps[i]], 3.9); }))); for (const b of bichos) vira(b, eu); pular = false;
     diz('Três times, e cada um tem o seu jeito. Vocês vão andar juntos por muito tempo, então escolha com calma.', 'Brás');
     const t = await new Promise((ok) => { let visto = null; const mostra = () => { for (const [k, bs] of Object.entries(por)) for (const b of bs) b.salta = b.seta = k === visto; if (visto) diz(R.TIMES[visto].nome, '', R.TIMES[visto].diz, R.TIMES[visto].ids.map((i) => `${R.PARCEIROS[i].nome}: ${R.PARCEIROS[i].diz}`).join(' ')); botoes([...Object.entries(R.TIMES).map(([k, x]) => ({ t: x.nome, s: x.ids.map((i) => `${R.PARCEIROS[i].nome} (${R.ELEMENTOS[R.PARCEIROS[i].el].nome})`).join(', '), fotos: x.ids.map((i) => R.PARCEIROS[i].fig), preso: k === visto, v: k })), { t: visto ? `Levar o ${R.TIMES[visto].nome}` : 'Toque num time para conhecer', cl: visto ? 'ouro acao largo' : 'aux largo', nao: !visto, v: '!' }], (v) => { if (v === '!') { limpa(); ok(visto); } else { visto = v; mostra(); } }, 'times'); }; mostra(); });
     estado.time = R.TIMES[t].ids.map((id) => R.novoParceiro(id, 1)); for (const b of bichos) { b.seta = b.salta = false; b.parado = false; } parceiros = por[t].map((b, i) => Object.assign(b, { ref: estado.time[i], fala: null, rot: null })); todos = todos.filter((a) => !parceiros.includes(a));
-    await Promise.all(parceiros.map((b, i) => anda(b, [[[-2.2, -2.2], [-2.6, -0.9], [-1.4, -1.3]][i]], 5))); olho = null; const n = estado.time.map(R.nomeDe); eu.bal = '♥'; await fala('Brás', `${n[0]}, ${n[1]} e ${n[2]}. Bom time! Quando cansarem, venham me ver.`); eu.bal = null; await fala('', `${h.nome} guardou a Brasa do Forno na lanterna.`); await fala('Brás', 'O barco está no píer, do outro lado da ponte. Cuide deles, que eles cuidam de você.');
+    await Promise.all(parceiros.map((b, i) => anda(b, [[[-2.2, -2.2], [-2.6, -0.9], [-1.4, -1.3]][i]], 3.9))); olho = null; const n = estado.time.map(R.nomeDe); eu.bal = '♥'; await fala('Brás', `${n[0]}, ${n[1]} e ${n[2]}. Bom time! Quando cansarem, venham me ver.`); eu.bal = null; await fala('', `${h.nome} guardou a Brasa do Forno na lanterna.`); await fala('Brás', 'O barco está no píer, do outro lado da ponte. Cuide deles, que eles cuidam de você.');
     pular = false; for (const b of todos) if (b.bicho) b.solto = 1.8; for (const r of rastro) [r[0], r[1], r[2]] = [eu.x, eu.y, eu.z]; estado.pos = [eu.x, eu.y]; modo = 'mundo'; guarda(); livre = true; painel(true);
   };
 
@@ -135,14 +135,14 @@ export function ligaMundo({ bg, folhas, retratos, tintas }) {
   addEventListener('keydown', (e) => { if (e.code === 'KeyM' && livre && !e.repeat && !e.ctrlKey && !e.metaKey) { e.preventDefault(); void faz(() => abreMenu(0)); } });
 
   // ── a luta, aqui mesmo: acha um lugar limpo, some com todo mundo e põe cada um na posição ──
-  const NOS = [[-2.7, 2.9], [-4.4, 0], [-2.7, -3.1]], HEROI = [-6.9, -0.6], POSTOS = [...NOS, ...NOS.map(([u, v]) => [-u, v]), HEROI];
-  const limpo = (x, y) => { const z = M.alt(x, y); if (z === null || !visivel(x, y, z)) return null; for (const o of M.obst) if (Math.abs(o[3] - z) < 1.2 && Math.hypot(x - o[0], y - o[1]) < o[2] + 0.45) return null; return z; };
+  const NOS = [[-1.9, 2.2], [-3.1, 0], [-1.9, -2.3]], HEROI = [-4.8, -0.4], POSTOS = [...NOS, ...NOS.map(([u, v]) => [-u, v]), HEROI];
+  const limpo = (x, y) => { const z = M.alt(x, y); if (z === null || !visivel(x, y, z)) return null; for (const o of M.obst) if (Math.abs(o[3] - z) < 1.2 && Math.hypot(x - o[0], y - o[1]) < o[2] + 0.3) return null; return z; };
   const tapado = (x, y, z) => { const [a, b] = proj(x, y, z), base = 100 - (0.6123724 * (x - y) + 0.5 * z); let n = 0; for (const [i, j] of [[0, 4], [0, 18], [0, 32], [-9, 16], [9, 16]]) { const m = (Math.round(b) - j) * M.W + Math.round(a) + i; if (M.z[m] < base - (0.5 * j) / (PPM * 0.866) - 0.55) n++; } return n; };
   const arena3x3 = (cx, cy) => { // procura o centro mais perto em que os sete lugares servem, com o mínimo de coisas na frente
     let m = null; for (let r = 0; r <= 9; r += 0.6) for (let k = 0; k < (r ? 18 : 1); k++) {
       const c = [cx + r * Math.cos((k * Math.PI) / 9), cy + r * Math.sin((k * Math.PI) / 9)], z0 = M.alt(...c); if (z0 === null) continue; const ps = POSTOS.map((o) => { const [a, b] = xy(...o), z = limpo(c[0] + a, c[1] + b); return z === null || Math.abs(z - z0) > 1.3 ? null : [c[0] + a, c[1] + b, z]; }); const ruins = ps.filter((x) => !x).length, custo = ruins * 30 + r + ps.reduce((s, x) => s + (x ? tapado(...x) : 0), 0) * 0.8; if (!m || custo < m.custo) m = { custo, ps, c, z0, ruins };
     }
-    const usados = []; m.ps = m.ps.map((p, i) => { if (!p) { const [a, b] = xy(...POSTOS[i]); let q = null; for (let r = 0.3; r < 5 && !q; r += 0.3) for (let k = 0; k < 16 && !q; k++) { const x = m.c[0] + a + r * Math.cos(k * 0.39), y = m.c[1] + b + r * Math.sin(k * 0.39), z = limpo(x, y); if (z !== null && usados.every((o) => Math.hypot(o[0] - x, o[1] - y) > 1.2)) q = [x, y, z]; } p = q ?? [...m.c, m.z0]; } usados.push(p); return p; }); return m;
+    const usados = []; m.ps = m.ps.map((p, i) => { if (!p) { const [a, b] = xy(...POSTOS[i]); let q = null; for (let r = 0.3; r < 5 && !q; r += 0.3) for (let k = 0; k < 16 && !q; k++) { const x = m.c[0] + a + r * Math.cos(k * 0.39), y = m.c[1] + b + r * Math.sin(k * 0.39), z = limpo(x, y); if (z !== null && usados.every((o) => Math.hypot(o[0] - x, o[1] - y) > 0.85)) q = [x, y, z]; } p = q ?? [...m.c, m.z0]; } usados.push(p); return p; }); return m;
   };
   const esvai = async (lista, para) => { for (let i = 0; i <= 6; i++) { for (const a of lista) a.some = para ? i / 6 : 1 - i / 6; await luta.dorme(42); } };
   const encontra = async (gr) => {
@@ -153,7 +153,7 @@ export function ligaMundo({ bg, folhas, retratos, tintas }) {
     const r = await luta.luta(estado.time, gr.ids.map((id, i) => ({ id, nivel: Math.max(1, gr.nv - (i === 2 ? 1 : 0)) })), estado.itens, campo, estado.heroi.nome); estado.moedas += r.moedas; if (r.como === 'venceu') estado.vitorias++;
     grupos = []; await esvai([eu, ...parceiros], 0); for (const e of [...parceiros, ...gr.m]) { e.at = null; e.some = 1; } atores = []; perto_ = false; olho = null; modo = 'mundo'; folga = 3; eu.some = 1;
     if (r.como === 'perdeu') { descansa(); vai('vila', [-2.4, -3.5]); vira(eu, brasP); }
-    else { [eu.x, eu.y, eu.z] = volta; for (const p of rastro) [p[0], p[1], p[2]] = volta; parceiros.forEach((b, i) => { b.fig = R.figDe(b.ref); b.r = corpo(b.fig)[0]; [b.x, b.y, b.z] = volta; for (let k = 0; k < 12; k++) { const an = ((i * 4 + k) * Math.PI) / 6, x = volta[0] + 1.1 * Math.cos(an), y = volta[1] + 1.1 * Math.sin(an), z = limpo(x, y); if (z !== null) { [b.x, b.y, b.z] = [x, y, z]; break; } } }); grupos = r.como === 'venceu' ? outros.filter((x) => x !== gr) : outros; if (r.como === 'fugiu') { gr.m.forEach((b) => { [b.x, b.y] = gr.casa; b.z = M.alt(...gr.casa) ?? b.z; }); gr.rastro.length = 0; folga = 5; } eu.some = 0; for (const b of parceiros) b.some = 0; await esvai([eu, ...parceiros], 1); }
+    else { [eu.x, eu.y, eu.z] = volta; for (const p of rastro) [p[0], p[1], p[2]] = volta; parceiros.forEach((b, i) => { b.fig = R.figDe(b.ref); b.r = corpo(b.fig)[0]; [b.x, b.y, b.z] = volta; for (let k = 0; k < 12; k++) { const an = ((i * 4 + k) * Math.PI) / 6, x = volta[0] + 0.85 * Math.cos(an), y = volta[1] + 0.85 * Math.sin(an), z = limpo(x, y); if (z !== null) { [b.x, b.y, b.z] = [x, y, z]; break; } } }); grupos = r.como === 'venceu' ? outros.filter((x) => x !== gr) : outros; if (r.como === 'fugiu') { gr.m.forEach((b) => { [b.x, b.y] = gr.casa; b.z = M.alt(...gr.casa) ?? b.z; }); gr.rastro.length = 0; folga = 5; } eu.some = 0; for (const b of parceiros) b.some = 0; await esvai([eu, ...parceiros], 1); }
     estado.pos = [eu.x, eu.y]; guarda(); livre = true; painel(true);
   };
 
@@ -176,23 +176,23 @@ export function ligaMundo({ bg, folhas, retratos, tintas }) {
   tela.addEventListener('pointerdown', (e) => { if (!livre) return; tela.setPointerCapture(e.pointerId); pega(e); }); tela.addEventListener('pointermove', (e) => { if (dedo) pega(e); }); for (const n of ['pointerup', 'pointercancel']) tela.addEventListener(n, () => { dedo = null; });
 
   const passo = (dt) => {
-    folga -= dt; for (const a of [...todos, ...parceiros, ...grupos.flatMap((x) => x.m)]) { a.f = (a.f + dt * (a.anda ? 11 : 4.5)) % 8000; a.pisca = (a.pisca ?? 0) - dt; if (a.pisca < -2.2 - ((a.fig * 7) % 5) * 0.4) a.pisca = 0.13; if (a.rota) roteiro(a, dt); if (a.anda && (a.v ?? 3) > 2.4 && Math.floor(a.f / 4) !== a.pe) { a.pe = Math.floor(a.f / 4); po.push({ x: a.x, y: a.y, z: a.z, t: 0, s: Math.random() * 6 - 3 }); } if (a.fig > 5 && !a.anda && modo === 'mundo') { a.festa = (a.festa ?? 3 + Math.random() * 9) - dt; if (a.festa < 0) { a.salta = a.festa > -0.62; if (a.festa < -0.7) a.festa = 5 + Math.random() * 10; } } else if (modo === 'mundo') a.salta = false; } for (let i = po.length; i--;) if ((po[i].t += dt) > 0.45) po.splice(i, 1);
+    folga -= dt; for (const a of [...todos, ...parceiros, ...grupos.flatMap((x) => x.m)]) { a.f = (a.f + dt * (a.anda ? 11 : 4.5)) % 8000; a.pisca = (a.pisca ?? 0) - dt; if (a.pisca < -2.2 - ((a.fig * 7) % 5) * 0.4) a.pisca = 0.13; if (a.rota) roteiro(a, dt); if (a.anda && (a.v ?? 3) > 1.9 && Math.floor(a.f / 4) !== a.pe) { a.pe = Math.floor(a.f / 4); po.push({ x: a.x, y: a.y, z: a.z, t: 0, s: Math.random() * 6 - 3 }); } if (a.fig > 5 && !a.anda && modo === 'mundo') { a.festa = (a.festa ?? 3 + Math.random() * 9) - dt; if (a.festa < 0) { a.salta = a.festa > -0.62; if (a.festa < -0.7) a.festa = 5 + Math.random() * 10; } } else if (modo === 'mundo') a.salta = false; } for (let i = po.length; i--;) if ((po[i].t += dt) > 0.45) po.splice(i, 1);
     if (modo === 'luta') { luta.passo(dt); return; }
     if (modo === 'mundo') {
       estado.tempo += dt; let ix = 0, iy = 0; if (livre) { for (const k of tec) { ix += T_[k][0]; iy += T_[k][1]; } if (dedo) { const [p, q] = proj(eu.x, eu.y, eu.z), dx = dedo[0] + cam[0] - p, dy = -(dedo[1] + cam[1] - q); if (Math.hypot(dx, dy) > 8) { ix = dx; iy = dy * 2; } } }
-      if (livre) { eu.v = 3.9; const n = Math.hypot(ix, iy) || 1; mover(eu, (ix - iy) / n / R2, (ix + iy) / n / R2, dt); }
+      if (livre) { eu.v = 3.2; const n = Math.hypot(ix, iy) || 1; mover(eu, (ix - iy) / n / R2, (ix + iy) / n / R2, dt); }
       const l = rastro.at(-1); if (Math.hypot(l[0] - eu.x, l[1] - eu.y) > 0.12) { rastro.push([eu.x, eu.y, eu.z]); if (rastro.length > 60) rastro.shift(); }
-      parceiros.forEach((b, i) => (!eu.anda && Math.hypot(b.x - eu.x, b.y - eu.y) < 1.9 + i * 0.7) ? void (b.anda = false) : segue_(b, rastro[Math.max(0, rastro.length - 1 - (i + 1) * 11)], dt));
+      parceiros.forEach((b, i) => (!eu.anda && Math.hypot(b.x - eu.x, b.y - eu.y) < 1.35 + i * 0.5) ? void (b.anda = false) : segue_(b, rastro[Math.max(0, rastro.length - 1 - (i + 1) * 8)], dt));
       if (livre) for (const gr of grupos) { // o grupo passeia; se a gente chega perto, vem brincar
-        const [a, ...resto] = gr.m, d = Math.hypot(a.x - eu.x, a.y - eu.y); gr.viu = folga <= 0 && d < 4.4 && Math.hypot(a.x - gr.casa[0], a.y - gr.casa[1]) < 6; if (gr.viu && Math.abs(a.z - eu.z) < 1) { a.v = 2.7; mover(a, eu.x - a.x, eu.y - a.y, dt); } else passeia(a, dt);
-        const u = gr.rastro.at(-1); if (!u || Math.hypot(u[0] - a.x, u[1] - a.y) > 0.12) { gr.rastro.push([a.x, a.y, a.z]); if (gr.rastro.length > 40) gr.rastro.shift(); } resto.forEach((b, i) => { const p = gr.rastro[gr.rastro.length - 1 - (i + 1) * 9]; if (p) segue_(b, p, dt); else b.anda = false; });
-        if (folga <= 0 && gr.m.some((b) => Math.abs(b.z - eu.z) < 0.6 && Math.hypot(b.x - eu.x, b.y - eu.y) < b.r + eu.r + 0.35)) { void encontra(gr); return; }
+        const [a, ...resto] = gr.m, d = Math.hypot(a.x - eu.x, a.y - eu.y); gr.viu = folga <= 0 && d < 3.6 && Math.hypot(a.x - gr.casa[0], a.y - gr.casa[1]) < 6; if (gr.viu && Math.abs(a.z - eu.z) < 1) { a.v = 2.1; mover(a, eu.x - a.x, eu.y - a.y, dt); } else passeia(a, dt);
+        const u = gr.rastro.at(-1); if (!u || Math.hypot(u[0] - a.x, u[1] - a.y) > 0.12) { gr.rastro.push([a.x, a.y, a.z]); if (gr.rastro.length > 40) gr.rastro.shift(); } resto.forEach((b, i) => { const p = gr.rastro[gr.rastro.length - 1 - (i + 1) * 7]; if (p) segue_(b, p, dt); else b.anda = false; });
+        if (folga <= 0 && gr.m.some((b) => Math.abs(b.z - eu.z) < 0.6 && Math.hypot(b.x - eu.x, b.y - eu.y) < b.r + eu.r + 0.25)) { void encontra(gr); return; }
       }
       const P = [...todos.slice(1).filter((a) => a.fala), { x: M.barco[0], y: M.barco[1], rot: 'Pegar o barco', fala: barco, r: 1 }, ...(M.lampiao ? [{ x: M.lampiao[0], y: M.lampiao[1], rot: 'Descansar no lampião', fala: lampiao, r: 0.8 }, { x: M.tronco[0], y: M.tronco[1], rot: 'Ler a placa', fala: tronco, r: 1 }] : [])];
-      let m = null; for (const a of P) { const d = Math.hypot(a.x - eu.x, a.y - eu.y) - (a.r ?? 0.4); if (d < 1.35 && (!m || d < m[0])) m = [d, a]; } perto = m?.[1] ?? null; painel();
+      let m = null; for (const a of P) { const d = Math.hypot(a.x - eu.x, a.y - eu.y) - (a.r ?? 0.4); if (d < 1.05 && (!m || d < m[0])) m = [d, a]; } perto = m?.[1] ?? null; painel();
     }
     if (!livre && modo === 'mundo') return;
-    for (const b of todos) if (b !== eu && !b.parado && !b.rota) { passeia(b, dt); for (const c of todos) { if (c === b || Math.abs(c.z - b.z) > 1) continue; const dx = b.x - c.x, dy = b.y - c.y, d = Math.hypot(dx, dy) || 0.01, m = b.r + c.r + 0.35; if (d < m) { const f = Math.min(m - d, dt * 2.4) / d, z = pode(b, b.x + dx * f, b.y + dy * f); if (z !== null) { b.x += dx * f; b.y += dy * f; b.z = z; } } } }
+    for (const b of todos) if (b !== eu && !b.parado && !b.rota) { passeia(b, dt); for (const c of todos) { if (c === b || Math.abs(c.z - b.z) > 1) continue; const dx = b.x - c.x, dy = b.y - c.y, d = Math.hypot(dx, dy) || 0.01, m = b.r + c.r + 0.25; if (d < m) { const f = Math.min(m - d, dt * 2.4) / d, z = pode(b, b.x + dx * f, b.y + dy * f); if (z !== null) { b.x += dx * f; b.y += dy * f; b.z = z; } } } }
     if (M.fumaca) { if (Math.random() < dt * 3.2) fum.push({ t: 0, x: Math.random() * 8 - 4, r: 3 + Math.random() * 3 }); for (let k = fum.length; k--;) if ((fum[k].t += dt) > 4) fum.splice(k, 1); }
   };
 
@@ -201,10 +201,10 @@ export function ligaMundo({ bg, folhas, retratos, tintas }) {
   const quadro = (a) => (a.fig === 20 || a.fig === 21 || a.anda ? Math.floor(a.f) % 8 : a.pisca > 0 ? 12 : 8 + (Math.floor(a.f / 2) % 4));
   const pinta = () => {
     const vis = VISTA(), quer = perto_ ? vis.perto : vis.largo; if (VW !== quer || VH !== VW * vis.r) { VW = !VW || Math.abs(VW - quer) > 90 ? quer : VW + Math.sign(quer - VW) * 8; VH = VW * vis.r; tela.width = VW; tela.height = VH; }
-    const { W, H, z: Z, img, pixAgua } = M; let px, py, sobe = 14; if (modo === 'menu') { px = 330 + Math.sin(T * 0.07) * 130; py = 350 + Math.cos(T * 0.055) * 120; } else if (olho) { [px, py] = proj(olho[0], olho[1], olho.z ?? 0); sobe = modo === 'luta' ? VH * 0.19 : 10; } else [px, py] = proj(eu.x, eu.y, eu.z);
+    const { W, H, z: Z, img, agua } = M; let px, py, sobe = 14; if (modo === 'menu') { px = 500 + Math.sin(T * 0.07) * 220; py = 520 + Math.cos(T * 0.055) * 190; } else if (olho) { [px, py] = proj(olho[0], olho[1], olho.z ?? 0); sobe = modo === 'luta' ? VH * 0.19 : 10; } else [px, py] = proj(eu.x, eu.y, eu.z);
     const tx = Math.max(0, Math.min(W - VW, px - VW / 2)), ty = Math.max(0, Math.min(H - VH, py - VH / 2 - sobe)), k = primeira ? 1 : olho ? 0.09 : 0.12; cam[0] += (tx - cam[0]) * k; cam[1] += (ty - cam[1]) * k; if (Math.abs(tx - cam[0]) < 0.4) cam[0] = tx; if (Math.abs(ty - cam[1]) < 0.4) cam[1] = ty; primeira = false; const tr = modo === 'luta' ? luta.treme : 0, X = Math.max(0, Math.min(W - VW, Math.round(cam[0] + (Math.random() * 2 - 1) * tr * 9))), Y = Math.max(0, Math.min(H - VH, Math.round(cam[1] + (Math.random() * 2 - 1) * tr * 6)));
     g.drawImage(img, -X, -Y); const id = g.getImageData(0, 0, VW, VH), o = id.data, tt = Math.floor(T * 8) / 8;
-    for (const [sx, sy, x, y] of pixAgua) { const p = sx - X, q = sy - Y; if (p < 0 || q < 0 || p >= VW || q >= VH) continue; const w = Math.sin(x * 2.3 + tt * 1.1 + Math.sin(y * 1.7 - tt * 0.7) * 1.6) + Math.sin(y * 2.9 - tt * 1.3 + Math.sin(x * 1.3 + tt * 0.5) * 1.8); if (w > 1.72) poe(o, q * VW + p, 190, 250, 240, 0.62); else if (w > 1.45) poe(o, q * VW + p, 90, 215, 215, 0.4); else if (w < -1.6) poe(o, q * VW + p, 10, 90, 130, 0.22); }
+    for (let q = 0; q < VH; q++) for (let n = agua.linha[q + Y], f = agua.linha[q + Y + 1]; n < f; n++) { const p = agua.px[n] - X; if (p < 0 || p >= VW) continue; const x = agua.xs[n], y = agua.ys[n], w = Math.sin(x * 2.3 + tt * 1.1 + Math.sin(y * 1.7 - tt * 0.7) * 1.6) + Math.sin(y * 2.9 - tt * 1.3 + Math.sin(x * 1.3 + tt * 0.5) * 1.8); if (w > 1.72) poe(o, q * VW + p, 190, 250, 240, 0.62); else if (w > 1.45) poe(o, q * VW + p, 90, 215, 215, 0.4); else if (w < -1.6) poe(o, q * VW + p, 10, 90, 130, 0.22); }
     if (modo === 'luta' && luta.escuro > 0.02) { const k = 1 - luta.escuro; for (let e = 0; e < o.length; e += 4) { o[e] *= k; o[e + 1] *= k; o[e + 2] *= k + luta.escuro * 0.25; } } // na skill o cenário escurece e os bichos ficam
     const ord = [...todos, ...parceiros, ...grupos.flatMap((x) => x.m)].filter((b) => (b.at?.some ?? 1) * b.some > 0).map((b) => { const [a, c] = proj(b.x, b.y, b.z), t = b.at; if (t) { t.x = Math.round(a + t.ox || a) - X; t.y = Math.round(c + t.oy || c) - Y; } return [b, a + (t?.ox || 0), c + (t?.oy || 0)]; }).filter(([, a, b]) => a > X - 50 && a < X + VW + 50 && b > Y - 20 && b < Y + VH + 85).sort((m, n) => m[0].x - m[0].y - (n[0].x - n[0].y));
     for (const [b, bx, by] of ord) { const al = 0.62 * b.some * (b.at?.some ?? 1), cx = Math.round(bx), cy = Math.round(by) - 1, rx = corpo(b.at?.fig ?? b.fig)[1], ry = rx * 0.46; for (let j = -9; j <= 9; j++) for (let i = -rx; i <= rx; i++) if ((i / rx) ** 2 + (j / ry) ** 2 <= 1) { const p = cx + i - X, q = cy + j - Y, m = (cy + j) * W + cx + i; if (p < 0 || q < 0 || p >= VW || q >= VH) continue; const v = -j / (PPM * 0.5), dz = 100 - (-0.8660254 * ((b.y - b.x) / R2 + v) + 0.5 * b.z); if (Z[m] > dz - 0.3) poe(o, q * VW + p, 34, 30, 48, al); } }
