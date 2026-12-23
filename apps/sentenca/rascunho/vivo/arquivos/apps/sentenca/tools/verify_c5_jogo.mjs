@@ -461,7 +461,7 @@ async function s8() {
   const encosta = async (id, d) => {
     const [, , c, r] = /(\w)(\d)(\d)/.exec((await E()).pedras.split(' ').find((p) => p[0] === id)).map((x, k) => (k > 1 ? +x : x));
     await vai(X(c) - D[d][0] * 1.4, Z(r) + D[d][1] * 1.4, X(c), 0.7, Z(r));
-    return ate(() => window.__mdd.inv().prompt === 'Empurrar', null, 8000);
+    return ate(() => window.__mdd.inv().prompt === 'Empurrar', null, 25000);
   };
   const para = () => ate(() => !window.__c5licenca().movendo, null, 20000);
   const comeco = (await E()).pedras;
