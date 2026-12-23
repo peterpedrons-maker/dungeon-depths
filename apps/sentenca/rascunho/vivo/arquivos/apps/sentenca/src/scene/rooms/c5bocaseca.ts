@@ -358,7 +358,7 @@ export function buildC5BocaSeca(ctx: Ctx): Room {
   };
   poeInicio();
   const solta = () => {
-    if (solved || corrida || ctx.dark() > 0) return;
+    if (solved || corrida || ctx.dark() > 0.02) return;
     le();
     corrida = { r: corre(ORDEM, frases(), SALA.partida), i: 0, fase: 'le', t: 0 };
     tocou = 0;
@@ -413,7 +413,7 @@ export function buildC5BocaSeca(ctx: Ctx): Room {
         pos: V(X1 - 0.3, 1.3, SALA.mundo.saida.z),
         r: 1.9,
         label: T('Tentar abrir', 'Try to open', 'Intentar abrir'),
-        enabled: () => !solved && !corrida && olhaPara(ctx, 1, 0),
+        enabled: () => !solved && !corrida && ctx.dark() <= 0.02 && olhaPara(ctx, 1, 0),
         use: solta,
       },
     ],

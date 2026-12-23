@@ -89,11 +89,6 @@ function mapa(ini, o = {}) {
   }
   return R;
 }
-const caminho = (R, f) => {
-  const c = [[f.i, f.d]];
-  for (let k = f.k; k > 0; k = R.nos[k].pai) c.unshift(R.nos[k].m);
-  return c;
-};
 // quantos caminhos mais curtos há (não só quantos fins)
 function curtos(R) {
   const n = new Array(R.nos.length).fill(0);
@@ -141,32 +136,46 @@ const Z = (r) => T.z0 - r * T.casa;
 }
 
 const R = mapa(INI);
-const S0 = R.fins.find((f) => f.dep === R.dep);
 console.log('2. A solução');
 {
+  // as baixas são iguais: o que conta é o que se vê, e não qual delas é qual
+  const vista = (E) => E.map((p) => `${p.tipo[0]}${p.c}${p.r}`).sort().join(' ');
   const n = curtos(R);
   check(R.dep > 0 && n === 1, `a solução mais curta tem ${R.dep} empurrões, e é uma só (de ${R.nos.length} posições a que se chega)`);
-  const c = caminho(R, S0);
-  check(c.map(([i, d]) => INI[i].id + d).join() === SALA.solucao.join(), 'e é a escrita no bloco SALA');
+  const c = SALA.solucao.map((x) => [INI.findIndex((p) => p.id === x[0]), x[1]]);
   let E = INI.slice();
+  let onde = 'fora';
   const saiu = new Set();
   let passa = 0;
+  let pode = true;
+  let ultimo = null;
+  const meio = [];
   for (const [i, d] of c) {
+    const w = atras(T, E[i].c, E[i].r, d);
+    if (!w || !regiao(E, onde).has(String(w))) pode = false;
     const mov = empurra(T, E, i, d);
+    onde = w;
+    ultimo = mov;
+    meio.push(vista(E));
     mov.forEach((x) => saiu.add(E[x.i].id));
     if (mov.some((x) => x.i !== i)) passa++;
     note(`${E[i].id} ${DIZ[d]}: ${mov.map((x) => `${E[x.i].id} vai de ${x.de} a ${x.para}`).join('; ')}`);
   }
-  const mao = [...new Set(c.map(([i]) => i))];
-  const freio = mao.filter((i) => !saiu.has(INI[i].id)).map((i) => INI[i].id);
-  check(freio.length === 1, `a pedra ${freio} é empurrada e não sai do lugar em nenhum momento: quem anda é a vizinha`);
+  check(pode && c.length === R.dep && abriu(T, E) && regiao(E, onde).has(T.porta.join()), 'a escrita no bloco SALA é ela: cada empurrão se alcança a pé, e no fim chega-se ao vão');
   check(passa >= 4, `em ${passa} dos ${c.length} empurrões, quem anda (também) é outra pedra`);
-  check(mov0(S0), 'a porta só se mexe no último, batida de lado');
-  function mov0(f) {
-    return f.mov.at(-1).i === INI.findIndex((p) => p.tipo === 'porta') && R.nos[f.k].E.find((p) => p.tipo === 'porta').c === T.porta[0];
-  }
-  const maisUm = R.fins.filter((f) => f.dep <= R.dep + 2).length;
-  note(`(com até dois empurrões a mais, chega-se à porta aberta de ${maisUm} jeitos: são desvios da mesma ideia)`);
+  check(ultimo.at(-1).i === INI.findIndex((p) => p.tipo === 'porta'), 'a porta só se mexe no último, batida de lado');
+  // por onde TODA solução passa, por mais comprida que seja: tira-se uma posição do mapa e não há mais saída
+  const nec = [...new Set(meio)].slice(0, -1).map((m) => {
+    const vis = new Set([0]);
+    const f = [0];
+    let sai = false;
+    while (f.length && !sai) for (const j of R.nos[f.pop()].s) j < 0 ? (sai = true) : !vis.has(j) && vista(R.nos[j].E) !== m && (vis.add(j), f.push(j));
+    return !sai;
+  });
+  note(`(das ${nec.length} posições do meio da solução, ${nec.filter(Boolean).length} são obrigatórias em QUALQUER solução: ${nec.map((x, i) => (x ? i + 1 : '')).filter(Boolean).join(', ')})`);
+  check(nec.filter(Boolean).length >= 3, 'há mais de um passo que nenhuma solução contorna');
+  const fimIgual = new Set(R.fins.map((f) => vista(R.nos[f.k].E)));
+  check(fimIgual.size === 1, 'e toda solução, curta ou comprida, chega à porta com as pedras nos mesmos lugares: a resposta é uma só');
 }
 
 console.log('3. Cada pedra é necessária');
@@ -175,10 +184,9 @@ for (const p of INI) {
   const k = mapa(INI.filter((x) => x !== p));
   check(!k.fins.length, `sem a pedra ${p.id}, não há saída`);
 }
-{
-  const s = INI.findIndex((p) => p.tipo === 'grande');
-  check(!mapa(INI, { pode: (_n, _i, _d, mov) => !mov.some((x) => x.i === s) }).fins.length, 'sem mover a grande, não há saída');
-}
+INI.forEach((p, s) => {
+  if (p.tipo === 'grande') check(!mapa(INI, { pode: (_n, _i, _d, mov) => !mov.some((x) => x.i === s) }).fins.length, `sem mover a grande ${p.id}, que a mão não move, não há saída`);
+});
 
 console.log('4. Os hábitos que não abrem');
 {
@@ -191,11 +199,18 @@ console.log('4. Os hábitos que não abrem');
     return [mv[0]];
   };
   check(!mapa(INI, { regra: surda }).fins.length, '«só anda a pedra que eu empurro»: não há saída');
-  // bater na porta de frente
-  const frente = (TT, E, i, d) => (TT, empurra(TT, E, i, d));
-  const F = mapa(INI, { regra: frente, pode: (n, _i, d) => d !== 'L' || true });
-  const lados = new Set(F.fins.map((f) => f.d));
-  check([...lados].every((d) => d === 'L'), `a porta só cede batida pelo oeste (${[...lados].join()}): de frente ela está encostada na parede`);
+  const P = INI.findIndex((p) => p.tipo === 'porta');
+  const lados = new Set();
+  for (const n of R.nos) {
+    n.E.forEach((p, i) => {
+      if (p.tipo === 'porta' || abriu(T, n.E)) return;
+      for (const d in DIRS) {
+        const w = atras(T, p.c, p.r, d);
+        if (w && n.v.has(String(w)) && empurra(T, n.E.slice(), i, d).some((x) => x.i === P)) lados.add(d);
+      }
+    });
+  }
+  check([...lados].join() === 'L', 'a porta só cede batida de lado, pelo oeste: de frente ela está encostada na parede, e do leste não se chega a ela');
   // «cada pedra vai direto ao lugar»: só empurrões que deixam a pedra empurrada numa fileira ou coluna mais perto da porta
   const gula = mapa(INI, { pode: (n, _i, _d, mov) => mov.every((x) => Math.abs(x.para[0] - T.porta[0]) + x.para[1] <= Math.abs(x.de[0] - T.porta[0]) + x.de[1]) });
   check(!gula.fins.length, '«sempre para mais perto da porta»: não há saída');

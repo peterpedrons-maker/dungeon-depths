@@ -1,0 +1,13 @@
+import { createRequire } from 'node:module';
+const { chromium } = createRequire('/home/user/dungeon-depths/apps/sentenca/package.json')('playwright');
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--mute-audio'] });
+const p = await b.newPage({ viewport: { width: 320, height: 180 } });
+await p.goto(`http://127.0.0.1:5321/?cap5=1&ir=comlicenca&titulo=0&intro=0&splash=0&lang=pt`, { waitUntil: 'domcontentloaded' });
+await p.waitForFunction(() => window.__mdd?.entao && window.__mdd.boot().mode === 'play', null, { timeout: 90000 });
+await p.waitForTimeout(1500);
+console.log(await p.evaluate(()=>[window.__mdd.rooms().map((r,i)=>i+JSON.stringify(r).slice(0,60)).slice(-5), window.__mdd.state()]));
+const i = await p.evaluate(() => window.__mdd.rooms().findIndex((r) => JSON.stringify(r).includes('Com Licença')));
+await p.evaluate((i)=>window.__mdd.placeIn(i, -4, -8.35, 0, -0.4), i);
+await p.waitForTimeout(800);
+console.log(JSON.stringify(await p.evaluate(()=>{const{SALA,...r}=window.__c5licenca();return [r,window.__mdd.state(),window.__mdd.feet(),window.__mdd.inv()]})));
+await b.close();
