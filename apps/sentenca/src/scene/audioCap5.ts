@@ -1,5 +1,5 @@
 // OS SONS DO CAPÍTULO 5, O DESLIZAR (sonoplasta; docs/cap5/som.md): as misturas, no motor de som (audio.ts), das gravações do capítulo (c5_*.mp3;
-// tools/build_audio.py, 22ª leva; créditos em public/audio/CREDITS.txt) com as que o jogo já tinha.
+// tools/build_audio.py, 22ª e 23ª levas; créditos em public/audio/CREDITS.txt) com as que o jogo já tinha.
 //  · `deslizar` = o gesto e a cadeia (engine/entao.ts chama `sfx.entao`); os dois laços (o dado correndo, a luz correndo) moram em audio.ts, `entaoTick`;
 //  · `cap5` = o que as salas fazem: ctx.sfx('cap5', chave, onde).
 // Pedra lisa e molhada: nada aqui raspa. E o som diz QUANDO e DE QUE LADO uma peça aconteceu, nunca se era a hora dela.
@@ -9,6 +9,7 @@ import type { Mesa } from './audioCap4';
 const AT = {
   pousa: [0, 0.4], para: [0.5, 0.36], nao: [1.0, 0.36], // c5_dado
   peca: [0, 0.4], marco: [0.5, 0.26], // c5_chega
+  agua: [0, 1.3], gole: [1.4, 0.82], lago: [2.28, 1.6], // c5_longe
 } as const satisfies Record<string, readonly [number, number]>;
 
 // 'pousa' = o dado assenta numa peça (o começo do rastro); 'sai' = o empurrão pega; 'para' = ele chega; 'nao' = o empurrão não sai; 'apaga' = o rastro
@@ -86,5 +87,39 @@ export function cap5(M: Mesa, key: string, v: number, pan: number) {
       M.abre(2.2);
       M.s('c5_pedra', 0.72 * v, 1, 0, 0.4, p);
       return;
+    // (s1, por baixo) a tampa do atalho: ela descola, a tranca pula nos grampos, a madeira geme e, aos 1,3 s, encosta aberta na gola de pedra
+    case 'tampa':
+      M.musica(0.65, 1.8, 1.6);
+      M.abre(2);
+      M.s('c5_tampa', 0.9 * v, 1, 0, 0.35, p);
+      return;
+    // (s4) o dado entra no lago, 24 m abaixo (o som leva 0,07 s para subir; quem o atrasa é a queda dele). `v` = a força da batida
+    case 'dadoAgua':
+      M.abre(1.6);
+      M.s('c5_longe', 0.32 * v, 1, 0.07, 0.9, p, 0, ...AT.agua, true);
+      return;
+  }
+}
+
+// a batida do dado lá embaixo na pedra, ouvida da beira: o corpo do choque e a volta dele nas paredes, sem o estalo (`k` = quanto dele chega aqui)
+export function longe5(M: Mesa, impacto: number, k: number, pan: number) {
+  const f = k * Math.min(1, impacto / 15);
+  if (f < 0.06) return;
+  const p = lado(pan, 0.6);
+  M.abre(0.8);
+  M.s('c5_dado', 0.95 * f, 0.8, 0.07, 1, p, 2600, AT.pousa[0], 0.45, true);
+  M.s('stone_fall', 0.7 * f, 1.15, 0.07, 1, p, 1500, 1, 0.5, true);
+}
+
+// o que soa de vez em quando nas salas do capítulo (`Ambience.raros`, chaves que começam com 'c5')
+let goles = 0;
+export function lugar5(M: Mesa, key: string, v: number, pan: number) {
+  const p = lado(pan, 0.7);
+  if (key === 'c5gole') {
+    // (s4, «A água demora a cair.») o fio engrossa um instante: um gole passa pela quina da borda, e só 2,2 s depois (24 m de queda) ele bate no lago,
+    // desfeito em gotas, longe e com a volta das paredes. Três alturas, em rodízio
+    const r = [1, 0.92, 1.07][goles++ % 3];
+    M.s('c5_longe', 0.45 * v, r, 0, 0.2, p, 0, ...AT.gole);
+    M.s('c5_longe', 0.42 * v, r, 2.24, 1, p * 0.6, 0, ...AT.lago, true);
   }
 }

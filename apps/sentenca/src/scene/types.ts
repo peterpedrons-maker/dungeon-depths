@@ -26,8 +26,8 @@ export interface Ambience {
   // pedra, só o grave) e 'brilho' (os cristais). `v` = o volume em cima dele (1 = o do tipo), que cai até `r` metros; `lp` = abafado por alguma
   // coisa no meio (Hz). Vários do mesmo tipo: vale o mais forte. Um laço por tipo, dividido por todas as salas
   // ('bica': um fio de água caindo numa vasilha; `tom` = a altura dela, 1 = a gravação). `ate` = não é um ponto, é uma linha dali até aqui (um rego): vale o
-  // lugar dela mais perto do jogador
-  fontes?: { som: 'queda' | 'canal' | 'rio' | 'brilho' | 'bica'; x: number; y: number; z: number; ate?: [number, number, number]; r: number; v?: number; lp?: number; tom?: number }[];
+  // lugar dela mais perto do jogador. 'sopro' (docs/cap5/som.md): o ar que sobe de um vão enorme, grave; o `lp` dele o motor faz da distância)
+  fontes?: { som: 'queda' | 'canal' | 'rio' | 'brilho' | 'bica' | 'sopro'; x: number; y: number; z: number; ate?: [number, number, number]; r: number; v?: number; lp?: number; tom?: number }[];
   // e O QUE SOA DE VEZ EM QUANDO, só num momento calmo (sem conversa, cena nem escuro): a chave de `lugar4` (audioCap4.ts), de quanto em quanto tempo
   // (s), de onde (sem `x`/`z`: de um lado qualquer) e até onde se ouve
   // (`quando` = a sala diz se é hora: calado durante um altar, por exemplo)

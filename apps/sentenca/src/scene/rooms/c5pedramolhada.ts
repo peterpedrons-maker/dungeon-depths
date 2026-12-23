@@ -465,7 +465,7 @@ export function buildC5PedraMolhada(ctx: Ctx): Room {
         use: () => {
           tampaVai = true;
           ctx.milestone('atalho5');
-          ctx.sfx('door');
+          ctx.sfx('cap5', 'tampa', V((px0 + px1) / 2, 0.4, pz0 + 0.3)); // (docs/cap5/som.md)
         },
       },
       {

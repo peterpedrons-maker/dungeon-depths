@@ -1039,6 +1039,8 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   const onMilestone = (f: Flag) => {
     // (por enquanto os marcos só mudam a luz e a cal; faces novas chegam bem depois)
     // (§209) o alçapão do atalho aberto: o mapa do caderno ganha a ligação
+    // (§284) a tampa do atalho da s1 do capítulo 5: salva como uma porta que abriu
+    if (f === 'atalho5') saveIn = Math.min(saveIn, 1.4);
     if (f === 'alcapao' && PLANTA_ON && (DEMO || new URLSearchParams(location.search).get('demo') !== 'mapa')) setWorld(realWorld());
   };
 

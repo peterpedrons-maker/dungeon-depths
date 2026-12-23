@@ -568,8 +568,9 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
     boxes.push({ min: V(x0, -0.6, z0), max: V(x1, 0.06, z1) });
   }
   {
-    B.stone(0.2, 0.4, CA[3] - CA[1], M.collar, POCA_X1, YC + 0.2, (CA[1] + CA[3]) / 2);
-    boxes.push({ min: V(POCA_X1 - 0.1, YC, CA[1]), max: V(POCA_X1 + 0.1, YC + 0.4, CA[3]) });
+    const zb = CAP5 ? -2.3 : CA[3]; // (com o capítulo 5, a mureta acaba onde começa a passarela do portão)
+    B.stone(0.2, 0.4, zb - CA[1], M.collar, POCA_X1, YC + 0.2, (CA[1] + zb) / 2);
+    boxes.push({ min: V(POCA_X1 - 0.1, YC, CA[1]), max: V(POCA_X1 + 0.1, YC + 0.4, zb) });
   }
   // as pontes (lajes baixas: anda-se por cima)
   const ponte = (x0: number, x1: number, z0: number, z1: number) => {

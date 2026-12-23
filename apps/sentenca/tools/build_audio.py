@@ -1435,6 +1435,40 @@ if want('c5_pedra'):
            (nrm(gota(21.78, 1.0)), 0.62, -11), (nrm(gota(28.49, 1.15)), 1.02, -14), (nrm(gota(10.45, 1.1)), 1.9, -15),
            (nrm(morde), 1.6, -4), (nrm(baque), 1.6, -5)], 2.35), 'c5_pedra')
 
+# ── 23ª leva: A BEIRA (capítulo 5, sala 4; docs/cap5/som.md): nada novo para baixar (rubberduck, bmaczero, themightyglider, ceoxblackj, qubodup) ──
+# A TAMPA DO ATALHO (c5_tampa.mp3, ~2,2 s; a sala a levanta em 1,3 s, devagar, depressa, devagar): quatro folhas de prancha com cintas de ferro, empurradas
+# por baixo. Ela descola do assento (o ombro na madeira) e a tranca pula nos grampos; a madeira geme com o peso; e aos 1,3 s encosta, aberta, na gola de
+# pedra: o baque, o ferro que ainda chacoalha, um segundo toque. Nenhuma dobradiça de porta, nenhum arrasto
+if want('c5_tampa'):
+    n = int(1.3 * SR)
+    u = np.linspace(0, 1, n)
+    anda = (np.maximum(4 * u * (1 - u), 0.05) ** 0.6).astype(np.float32)
+    ombro = fade(atk(rd(WM + '/wood_close_01.ogg', af=rate(0.6, 'highpass=f=50,lowpass=f=1500'))), 0, 0.2)[:int(0.5 * SR)]
+    pula = fade(atk(rd(MB('lightclunk2'), af=rate(0.7, 'highpass=f=140,lowpass=f=3800'))), 0, 0.1)[:int(0.25 * SR)]
+    solta = lambda r, L: fade(trim(rd(MB('rattle1'), af=rate(r, 'highpass=f=220,lowpass=f=3600')), -26), 0.005, 0.2)[:int(L * SR)]
+    geme = lambda k, r, lp: fade(trim(rd(WM + f'/wood_squeak_0{k}.ogg', af=rate(r, f'highpass=f=130,lowpass=f={lp}')), -28), 0.08, 0.25)
+    peso = level(rd(SFX['roll'][0], 0.4, 1.6, rate(1.1, 'highpass=f=80,lowpass=f=380')), 0.15, 0.8)[:n] * anda
+    bate = fade(atk(rd(WM + '/wood_slam_04.ogg', af=rate(0.7, 'highpass=f=75,lowpass=f=2600'))), 0, 0.2)[:int(0.55 * SR)]
+    oca = fade(atk(rd(WM + '/wood_misc_04.ogg', af=rate(0.55, 'highpass=f=80,lowpass=f=1600'))), 0, 0.25)[:int(0.6 * SR)]
+    pedra = fade(atk(rd(p('boulder_drop.ogg'), af=rate(1.25, 'highpass=f=75,lowpass=f=700'))), 0, 0.2)[:int(0.4 * SR)]
+    ferro = fade(atk(rd(MB('clank1'), af=rate(0.5, 'highpass=f=130,lowpass=f=2600'))), 0, 0.3)[:int(0.5 * SR)]
+    wr(at([(nrm(ombro), 0, -3), (nrm(pula), 0.02, -7), (nrm(solta(0.75, 0.5)), 0.04, -8), (nrm(peso), 0, -10), (nrm(geme(2, 0.36, 1700)), 0.14, -8), (nrm(geme(1, 0.42, 1500)), 0.6, -9),
+           (nrm(solta(0.62, 0.5)), 0.62, -13), (nrm(bate), 1.3, -2), (nrm(oca), 1.3, -5), (nrm(pedra), 1.3, -7), (nrm(ferro), 1.305, -8), (nrm(solta(0.8, 0.6)), 1.33, -13),
+           (nrm(oca), 1.52, -17), (nrm(pula), 1.54, -20)], 2.2), 'c5_tampa')
+# LÁ EMBAIXO, NO LAGO (c5_longe.mp3, três partes), já de longe: 24 m abaixo não chega o agudo. 0: O DADO ENTRA NA ÁGUA (o tapa, o corpo que afunda, a água que
+# fecha); 1,4: UM GOLE do fio passa pela quina da borda (perto, é o que se ouve primeiro); 2,3: o mesmo gole BATE NO LAGO, já desfeito em gotas
+if want('c5_longe'):
+    tapa = lambda r, lp: fade(atk(rd(C1 + '/splash_01.ogg', af=rate(r, f'highpass=f=180,lowpass=f={lp}')), 0.01), 0, 0.5)
+    fundo = fade(atk(rd(C1 + '/plop_02.ogg', af=rate(0.34, 'highpass=f=60,lowpass=f=900'))), 0, 0.35)[:int(0.8 * SR)]
+    fecha = fade(trim(rd(C1 + '/splash_02.ogg', af=rate(0.42, 'highpass=f=150,lowpass=f=1500'))), 0.15, 0.7)[:int(1.1 * SR)]
+    A = [(nrm(tapa(0.45, 2400))[:int(1.2 * SR)], 0, -3), (nrm(fundo), 0.03, -3), (nrm(fecha), 0.12, -9)]
+    gole = shape(rmsn(rd(C2 + '/sfx100v2_loop_water_02.ogg', 1.2, 1.4, rate(1.15, 'highpass=f=350,lowpass=f=4600')))[:int(0.8 * SR)], [(0, 0), (0.18, 0.7), (0.32, 1), (0.8, 0)])
+    pingo = lambda t, r: fade(trim(rd(p('water drops.mp3'), t - 0.03, 0.6, rate(r, 'highpass=f=250,lowpass=f=2600')), -38), 0.003, 0.25)[:int(0.45 * SR)]
+    C = [(nrm(fade(rd(C1 + '/splash_01.ogg', af=rate(0.6, 'highpass=f=250,lowpass=f=2200')), 0.05, 0.5)), 2.36, -9)]
+    for i, (t, r, q, g) in enumerate(((21.78, 0.8, 0, -4), (10.45, 0.95, 0.13, -7), (28.49, 0.85, 0.21, -5), (21.78, 1.05, 0.36, -8), (28.49, 1.0, 0.5, -10), (10.45, 0.8, 0.68, -11), (21.78, 0.9, 0.93, -15))):
+        C.append((nrm(pingo(t, r)), 2.3 + q, g))
+    wr(at(A + [(nrm(gole), 1.4, -7)] + C, 3.9), 'c5_longe')
+
 # instrumentos reais: uma nota a cada 3 semitons, tocada com playbackRate pra cobrir o resto (o nome de cada nota: `name`, na 9ª leva)
 INST = {
     'cello': (36, 66),          # C2..F#4  graves longos (as duas de cima, Mib 4 e Fá# 4: o violoncelo que sobe na troca de lugar do capítulo 4)

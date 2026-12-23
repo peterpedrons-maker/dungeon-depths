@@ -11,7 +11,7 @@ arrasto de pedra entrou). O som diz **quando** e **de que lado** uma peça acont
 - **Quem chama o gesto:** `src/scene/engine/entao.ts`: `sfx.entao(evento, lado, rastro)`, e a cada quadro `sfx.entaoCorre` (o dado correndo) e `sfx.entaoLuz` (a luz correndo). Uma sala nova do
   Deslizar já soa sem escrever nada; ela só dá o som do que as peças dela fazem.
 - **O lugar:** a linha 5 de `CHAPTER_ROOM` (`ambience.ts`) e `Room.ambience` de cada sala.
-- **Os arquivos:** seis `c5_*.mp3` (84 KB), 22ª leva de `tools/build_audio.py`, sem download novo. Decodificam com os do capítulo 4, só na metade de baixo do mundo.
+- **Os arquivos:** seis `c5_*.mp3` (84 KB), 22ª leva de `tools/build_audio.py`, sem download novo; a beira trouxe mais dois (50 KB), 23ª leva. Decodificam com os do capítulo 4, só na metade de baixo do mundo.
 
 ## O gesto
 
@@ -57,8 +57,33 @@ arrasto de pedra entrou). O som diz **quando** e **de que lado** uma peça acont
 - **Passos:** pedra molhada no chão, pedra e degrau no patamar.
 - **Volume:** o ambiente fica entre −34 e −37 LUFS, 7 dB ou mais abaixo de um passo.
 
+## A beira, s4 (23/12; o Pedro ainda não ouviu)
+
+A sala mais aberta do capítulo até aqui, e um respiro: o lugar fala sozinho.
+
+| o que | como soa |
+|---|---|
+| o ar do abismo | a fonte nova `sopro`: o vento de sempre a pouco mais de meia velocidade, grave, na linha da borda. Enche e esvazia devagar; perto da borda clareia. Uma rajada rara |
+| a queda | a cachoeira que sai da pedra debaixo dos pés, ouvida de onde bate, 24 m abaixo. Junto da parede a borda a tapa e fica o grave; na borda ela se abre (`ouveQueda`) |
+| o fio d'água | a fonte `bica` ao longo do rego, da parede à borda |
+| `c5gole` | «A água demora a cair.»: a cada 7 a 13 s um gole passa pela quina da borda, e 2,2 s depois bate no lago, longe. Só num momento calmo, e nunca com o sino |
+| a tocha da escada | o fogo de sempre: o motor já a fazia soar, e foi só conferida (0,5 na escada, 0,03 no meio da beira) |
+| `tampa` (s1) | a madeira descola, a tranca pula nos grampos, as pranchas gemem; aos 1,3 s encosta, aberta, na gola de pedra. **Se a tampa mudar de duração, refazer** |
+| o dado que cai | no lago, `dadoAgua`; na pedra, `longe5`. A sala diz a cada passo do voo que ele está lá embaixo (`dadoFundo`), e aí as batidas, o rolar e o parar dele não soam mais na mão do jogador. O motor do dado não mudou |
+| o sino (`a3`) | o mesmo do capítulo 4. Com três badaladas ou mais, o vento e as águas ficam baixos até a última, e nenhuma rajada passa por cima |
+
+- **Medido:** o ambiente vai de −36 LUFS junto da parede (o das salas 1 e 2) a −32 no meio e −28 na borda. Na borda ele passa do limite de 7 dB abaixo de um passo, mas é quase todo grave: de
+  900 a 4000 Hz, onde o passo mora, fica uns 9 dB abaixo dele (nos silêncios da música, o ambiente todo sobe mais 2,5 dB). Cada badalada entra 9 a 13 dB acima do vento (350 a 900 Hz). O lago responde ao gole 5 a 9 dB acima do ambiente.
+
+**O que ficou fraco**
+- **O sopro quase não existe no alto-falante do celular:** 60% dele está abaixo de 150 Hz. Ali a beira se conta pela queda e pelo fio.
+- **O gole não se vê:** o fio desenhado corre sempre igual. Se incomodar, ou o desenho engrossa junto, ou o gole sai.
+- **O dado na pedra é o mais abafado dos sons novos:** perto de uma rajada, pode sumir.
+- **O controle ainda vibra e o dado ainda é leve na mão** quando ele bate lá embaixo: isso é do motor do dado.
+- **A tampa perdeu o que vinha junto com o som de porta:** a vibração do controle, a reação do dado e o salvamento 1,4 s depois. O marco `atalho5` espera o próximo salvamento (trocar de sala ou fechar o jogo).
+
 ## Para depois
 
 - **Os ecos que escorregam na calha:** calados, como os outros ecos. Se passarem por cima do jogador, cabe o mesmo laço, abafado.
 - **A música do capítulo.**
-- **As próximas salas:** a queda tem de crescer até a beira (s4), onde aparece inteira; ali ela deixa de ser só o grave.
+- **A beira (s4):** ver a lista no fim da parte dela.

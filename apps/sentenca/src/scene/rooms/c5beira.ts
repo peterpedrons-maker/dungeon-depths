@@ -4,7 +4,7 @@
 // O ATALHO: na parede do norte, uma escada sobe para o oeste até uma passagem que dá na s1 (a tampa de lá abre-se por baixo; a ligação `atalho-cap5`).
 // O SINO da cidade toca uma vez, quando ele chega à borda (o filme da estrela; docs/cap5/historia_estrela.md).
 import * as THREE from 'three';
-import { bloco, type Boca, bocaGeo, folhaGeo, fundoY, juntaPedras, pedraDoAbismo, pinta, TITULOS } from '../abismo';
+import { AB, bloco, type Boca, bocaGeo, folhaGeo, fundoY, juntaPedras, pedraDoAbismo, pinta, TITULOS } from '../abismo';
 import { noise3 } from '../fundo';
 import { fogFade, fxClock, share, withFog } from '../fx';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
@@ -12,7 +12,7 @@ import { ST } from '../arch';
 import { planPlace } from '../plan';
 import { andaLuz5, comeca5, luz5, rocha5, TEMA5 } from './c5arte';
 import { dadoNoAbismo } from './c5abismo';
-import type { Box, Ctx, Rect, Room } from '../types';
+import type { Ambience, Box, Ctx, Rect, Room } from '../types';
 import { T } from '../../i18n';
 import { C5_BEIRA } from '../../story/c5textos';
 
@@ -236,11 +236,34 @@ export function buildC5Beira(ctx: Ctx): Room {
   };
   const noVazio = (z: number) => z > Z1 + 0.05;
   const tmp = new THREE.Vector3();
+  // O SOM (docs/cap5/som.md): a queda sai da pedra debaixo dos pés e bate no lago, 24 m abaixo. Encostado na parede do norte, a borda a tapa (fica o grave);
+  // na borda ela se abre
+  const queda: NonNullable<Ambience['fontes']>[number] = { som: 'queda', x: 0, y: -23, z: 3, r: 60, v: 0.5, lp: 400 };
+  const ouveQueda = () => {
+    const k = ctx.feetY() > 0.5 ? 0 : SM(ctx.player.pos.z, -3.6, -0.6);
+    queda.v = 0.38 + 0.34 * k;
+    queda.lp = 380 + 1500 * k * k;
+  };
+  // o dado que cai da borda, ouvido daqui: no lago, a água; na pedra, um choque longe. A cada passo do voo (`clampDie`)
+  let [afundou, vyDado] = [false, 0];
+  const ouveDado = (p: THREE.Vector3, vy: number) => {
+    const longe = Math.min(1, Math.hypot(Math.max(0, p.z), Math.min(0, p.y)) / 24);
+    if (longe > 0.15) {
+      const agua = AB.AGUA - DO_ABISMO.y;
+      const la = p.y < agua + 0.3 && fundoY(p.x, p.z + DO_ABISMO.z) < AB.AGUA;
+      const v = Math.max(Math.abs(vy), Math.abs(vyDado)); // (o fundo pode ser raso: a batida já virou a velocidade)
+      if (la && !afundou && v > 3) ctx.sfx('cap5', 'dadoAgua', p, Math.min(1, v / 16));
+      afundou = la;
+      ctx.sfx('cap5', 'dadoFundo', p, la ? 0 : 1 - 0.4 * longe);
+    }
+    vyDado = vy;
+  };
   // «JÁ ESTÁ ESCRITO.» E O SINO (docs/cap5/textos.md §§3.1 e 5): na borda, com um título a giz no meio da tela por 1,5 s (ou depois de 8 s ali, com
   // algum à vista), ele pensa. Três segundos depois de a fala sair, três badaladas da cidade, uma vez: vêm do vão do atalho, às costas dele
   const giz = Object.values(TITULOS).map((q) => V(q.p.x, q.p.y - DO_ABISMO.y, q.p.z - DO_ABISMO.z));
   let [naBorda, mirou, calado] = [0, 0, 0];
   let pensou = ctx.flag('beira5');
+  let sinoEm = -1e9;
   const naBeira = (dt: number) => {
     if (!ctx.here() || ctx.paused()) return;
     if (!pensou) {
@@ -260,6 +283,7 @@ export function buildC5Beira(ctx: Ctx): Room {
       if (calado < 7.5) return; // (a fala dura uns 4 s)
       ctx.milestone('sino5');
       ctx.sfx('sino', 'a3', V(VAO.x, ESC.y + 1.5, Z0 - 6), 0.5);
+      sinoEm = performance.now();
     }
   };
 
@@ -283,8 +307,19 @@ export function buildC5Beira(ctx: Ctx): Room {
     fog: { color: '#0a0814', near: 27, far: 39.2 },
     ambient: { color: 0x6e6890, intensity: 1.3 },
     boxes: [...boxes, ...kit.boxes],
-    // (a queda sai da pedra debaixo dos pés e bate no lago, 24 m abaixo)
-    ambience: { size: 1, fontes: [{ som: 'queda', x: 0, y: -12, z: 1.5, r: 30, v: 0.8, lp: 1500 }] },
+    // (docs/cap5/som.md) o lugar mais aberto do capítulo: o ar sobe pela borda inteira e quase some junto da parede; o fio d'água corre no rego, e de vez em
+    // quando um gole dele cai (quem bate no lago chega 2,2 s depois). A tocha da escada soa sozinha (o fogo é do motor)
+    ambience: {
+      size: 1,
+      quiet: true, // (respiro: menos música)
+      wind: (_x, z, f) => 0.04 + (f > 0.5 ? 0 : 0.22 * SM(z, -3.6, -0.6)),
+      fontes: [
+        { som: 'sopro', x: X0, y: 1.6, z: 0, ate: [X1, 1.6, 0], r: 5.5 },
+        { som: 'bica', x: FIO.x, y: 0, z: Z0, ate: [fioX(BORDA), 0, 0], r: 6.5, v: 0.8, lp: 3000, tom: 1.12 },
+        queda,
+      ],
+      raros: [{ som: 'c5gole', cada: [7, 13], x: fioX(BORDA), y: 0, z: 0.1, r: 17, quando: () => performance.now() - sinoEm > 11000 }],
+    },
     surfaceAt: () => 'stone',
     interactables: [],
     rects: () => [...rects, ...kit.rects, ...door.rects(true), ...entrance.rects()],
@@ -294,6 +329,7 @@ export function buildC5Beira(ctx: Ctx): Room {
         tmp.set(p.x, p.y + DO_ABISMO.y, p.z + DO_ABISMO.z);
         dadoNoAbismo(tmp, vel, e, R);
         p.set(tmp.x, tmp.y - DO_ABISMO.y, tmp.z - DO_ABISMO.z);
+        ouveDado(p, vel.y);
         return;
       }
       const bb = (axis: 'x' | 'y' | 'z', v: number, sgn: 1 | -1) => {
@@ -314,6 +350,7 @@ export function buildC5Beira(ctx: Ctx): Room {
       andaLuz5(U, kit, t);
       door.setOpen(1);
       naBeira(dt);
+      if (ctx.here()) ouveQueda();
     },
     reset() {},
     isSolved: () => true, // (respiro: nada a resolver)

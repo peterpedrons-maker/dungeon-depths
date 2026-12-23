@@ -55,7 +55,8 @@ export type RenderOp =
   | [number, 'troca', 'marca' | 'desfaz' | 'troca' | 'quica', number?, number?]
   // (docs/cap5/som.md) um evento do Deslizar (lado, rastro); o dado correndo por s segundos, de um lado a outro; a luz correndo, idem
   | [number, 'entao', EntaoSom, number?, number?]
-  | [number, 'corre' | 'luz', number, number, number];
+  | [number, 'corre' | 'luz', number, number, number]
+  | [number, 'quique', number]; // o dado batendo, a tantos m/s (depois de um `cap5` 'dadoFundo': lá embaixo)
 
 type Priv = {
   sample(name: string, vol?: number, rate?: number, delay?: number, verb?: number, pan?: number): void;
@@ -142,6 +143,9 @@ export async function renderAudio(secs: number, ops: RenderOp[], sr = 48000, dry
         case 'corre':
         case 'luz':
           anda[o[1]] = [o[0], o[2], o[3], o[4]];
+          break;
+        case 'quique':
+          s.bounce(o[2]);
           break;
         case 'ambient':
           amb = { ...amb, ...o[2] };

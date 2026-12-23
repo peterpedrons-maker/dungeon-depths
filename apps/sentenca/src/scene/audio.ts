@@ -5,7 +5,7 @@
 // O navegador só libera áudio depois de um toque/tecla: unlock() cria tudo nesse momento.
 import { chapterRoom, type ChapterRoom } from './ambience';
 import { A_TOA, A_TOA_ESPERA, C4_AT, C4_FILES, cap4, lugar4, type Mesa } from './audioCap4';
-import { cap5, deslizar, type EntaoSom } from './audioCap5';
+import { cap5, deslizar, longe5, lugar5, type EntaoSom } from './audioCap5';
 import { phrase2, type Note2 } from './music2';
 import { phrase3, PROG3 } from './music3';
 import { phrase4, PROG4 } from './music4';
@@ -225,11 +225,11 @@ export interface AmbientState {
   fontes?: Partial<Record<FonteSom, { v: number; pan: number; lp: number; tom?: number }>>;
 }
 // o que pode soar o tempo todo num ponto da sala: a cachoeira, a água do canal, o rio do outro lado da pedra (só o grave), o brilho dos cristais e uma
-// bica (um fio de água caindo numa vasilha: a do barril da s15, a fonte da s17)
-export type FonteSom = 'queda' | 'canal' | 'rio' | 'brilho' | 'bica';
-const FONTES: FonteSom[] = ['queda', 'canal', 'rio', 'brilho', 'bica'];
+// bica (um fio de água caindo numa vasilha: a do barril da s15, a fonte da s17); e (docs/cap5/som.md) o sopro: o ar que sobe de um abismo
+export type FonteSom = 'queda' | 'canal' | 'rio' | 'brilho' | 'bica' | 'sopro';
+const FONTES: FonteSom[] = ['queda', 'canal', 'rio', 'brilho', 'bica', 'sopro'];
 // o volume de cada um com o jogador em cima dele (medido contra a música do capítulo e o passo; docs/cap4/som.md)
-const FONTE_VOL: Record<FonteSom, number> = { queda: 0.36, canal: 0.2, rio: 0.2, brilho: 0.18, bica: 0.36 };
+const FONTE_VOL: Record<FonteSom, number> = { queda: 0.36, canal: 0.2, rio: 0.2, brilho: 0.18, bica: 0.36, sopro: 0.23 };
 
 // (a lembrança, `memory`: o atraso, o trecho, o passa-alta e o passa-baixa, e quanto vai para o eco dos efeitos)
 type MemOpts = { delay?: number; off?: number; dur?: number; hp?: number; lp?: number; echo?: number; sala?: number };
@@ -243,7 +243,7 @@ const sstep = (a: number, b: number, x: number) => {
 const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
 
 // Muda quando qualquer arquivo de áudio é trocado: força o navegador/PWA a baixar de novo
-const AUDIO_VERSION = 28;
+const AUDIO_VERSION = 29;
 
 const SFX_FILES = [
   'step_stone_l', 'step_stone_r', 'step_stair_l', 'step_stair_r', 'step_rubble_l', 'step_rubble_r', 'step_rug', 'step_plate', 'step_water',
@@ -1106,6 +1106,8 @@ export class Sfx {
       rio: mk('c2_air', { lp: 400, pan: true }),
       brilho: mk('c4_brilho', { lp: 4000, pan: true, verb: [this.verbSend, 0.5] }),
       bica: mk('c2_trickle', { lp: 2600, pan: true, verb: [this.space, 0.3] }),
+      // (o vento de sempre a pouco mais de meia velocidade: mais grave, e o laço dele passa de 16 para 29 s; a reverberação o abre para os dois lados)
+      sopro: mk('wind', { lp: 400, pan: true, verb: [this.space, 0.6] }),
       cav: mk('vg_caverna', { lp: 1400, verb: [this.space, 0.15] }),
       // (o Deslizar, docs/cap5/som.md)
       desliza: mk('c5_desliza', { pan: true, verb: [this.space, 0.2] }),
@@ -1122,10 +1124,12 @@ export class Sfx {
       if (!q) continue;
       const f = this.amb.fontes?.[k];
       // (a bica passeia devagar em volta da altura dela: quem fica dez minutos ao lado não ouve o laço voltar)
-      const tom = k === 'canal' ? 0.8 : k === 'bica' ? (this.bicaTom = f?.tom ?? this.bicaTom) * (1 + 0.025 * Math.sin(now * 0.19) + 0.015 * Math.sin(now * 0.53)) : 1;
-      q.set(on && f ? f.v * FONTE_VOL[k] * amb * calmo : 0, now, 0.7, tom);
+      const tom = k === 'canal' ? 0.8 : k === 'bica' ? (this.bicaTom = f?.tom ?? this.bicaTom) * (1 + 0.025 * Math.sin(now * 0.19) + 0.015 * Math.sin(now * 0.53)) : k === 'sopro' ? 0.55 + 0.02 * Math.sin(now * 0.23) : 1;
+      // (o sopro enche e esvazia devagar, e abre mais espaço que as águas: por cima dele se ouvem um sino e o dado lá embaixo)
+      const onda = k === 'sopro' ? (1 + 0.16 * Math.sin(now * 0.41) + 0.1 * Math.sin(now * 0.97)) * (calmo < 1 ? 0.7 : 1) : 1;
+      q.set(on && f ? f.v * FONTE_VOL[k] * amb * calmo * onda : 0, now, 0.7, tom);
       if (!f || !q.playing) continue;
-      q.lp.frequency.setTargetAtTime(f.lp, now, 0.6);
+      q.lp.frequency.setTargetAtTime(k === 'sopro' ? 200 + 900 * f.v * onda : f.lp, now, 0.6); // (e perto da borda ele clareia)
       q.pan?.pan.setTargetAtTime(f.pan * 0.6, now, 0.3);
     }
     L.cav?.set(on ? (this.quartoQ.caverna ?? 0) * (0.6 + 0.4 * this.sizeLevel) * amb * calmo : 0, now, 1.2);
@@ -1517,6 +1521,7 @@ export class Sfx {
         this.sample(pick(['put1', 'put2']), 0.9, rand(0.92, 1.05));
         break;
       case 'rest':
+        if (now - this.fundo.em < 0.25) break; // (parou lá embaixo: daqui não se ouve)
         this.sample(pick(['bounce1', 'bounce2', 'bounce3']), 0.7 * Math.min(1, v), rand(0.75, 0.9));
         break;
       // trocar a face: o próprio dado girando na mão e assentando (um toque um pouco mais agudo a cada face). Era o glockenspiel: o Pedro não
@@ -1952,10 +1957,14 @@ export class Sfx {
         cap4(this.mesa(), key ?? '', v, pan);
         break;
       case 'cap5':
+        if (key === 'dadoFundo') {
+          this.fundo = { em: now, k: v, pan }; // (a cada passo do voo: só diz onde ele está)
+          break;
+        }
         cap5(this.mesa(), key ?? '', v, pan);
         break;
       case 'lugar4':
-        lugar4(this.mesa(), key ?? '', v, pan);
+        (key?.startsWith('c5') ? lugar5 : lugar4)(this.mesa(), key ?? '', v, pan);
         break;
       case 'escrivao': {
         const p = Math.max(-1, Math.min(1, pan)) * 0.7;
@@ -2247,7 +2256,9 @@ export class Sfx {
       const n = Math.max(1, Math.min(12, Number(key.slice(1)) || 1));
       const k = Math.max(0, Math.min(1, (v - 0.5) / 0.4)); // (0 = longe, 1 = na cidade)
       this.duckMusic(0.5, n * 2.6, 2.4);
-      this.duckUntil = Math.max(this.duckUntil, now + 1.6);
+      // (três ou mais, na beira do abismo, docs/cap5/som.md: o vento e as águas ficam baixos até a última, e nenhuma rajada passa por cima)
+      this.duckUntil = Math.max(this.duckUntil, now + (n > 2 ? n * 2.6 + 0.8 : 1.6));
+      if (n > 2) this.nextGust = Math.max(this.nextGust, now + n * 2.6 + 3);
       for (let i = 0; i < n; i++) this.sample('sino', 0.62 * v * (1 - 0.08 * i), 0.56, i * 2.6, 1.05 - 0.4 * k, p * (0.4 + 0.2 * k), 1500 + 1900 * k, 0, 0, true);
       return;
     }
@@ -3105,6 +3116,10 @@ export class Sfx {
     s.start(t, off, dur + 0.03);
   }
 
+  // O DADO QUE CAIU NUM ABISMO (docs/cap5/som.md): a sala o diz a cada passo do voo (`cap5` 'dadoFundo': `v` = quanto dele chega aqui em cima, 0 = nada, na
+  // água; `pan` = o lado), e as batidas, o rolar e o parar dele soam de lá, não da mão do jogador
+  private fundo = { em: -9, k: 0, pan: 0 };
+
   // batida do dado (impact em m/s)
   bounce(impact: number) {
     const ac = this.ac;
@@ -3112,6 +3127,7 @@ export class Sfx {
     const now = ac.currentTime;
     if (now - this.lastBounce < 0.07) return;
     this.lastBounce = now;
+    if (now - this.fundo.em < 0.1) return longe5(this.mesa(), impact, this.fundo.k, this.fundo.pan);
     const k = Math.min(1, impact / 9);
     this.sample(pick(['bounce1', 'bounce2', 'bounce3', 'bounce4']), 0.2 + 0.8 * k, rand(0.85, 1.15) * (1.1 - 0.25 * k), 0, 0.15);
   }
@@ -3120,6 +3136,7 @@ export class Sfx {
   roll(level: number) {
     if (!this.ac || !this.rollG || !this.rollSrc) return;
     const t = this.ac.currentTime;
+    if (t - this.fundo.em < 0.25) level = 0;
     this.rollG.gain.setTargetAtTime(this.mode === 2 ? 0 : level * 0.55, t, 0.06);
     this.rollSrc.playbackRate.setTargetAtTime(0.7 + level * 0.7, t, 0.1);
   }
