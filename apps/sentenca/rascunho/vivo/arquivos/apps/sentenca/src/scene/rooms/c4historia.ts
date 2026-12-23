@@ -25,7 +25,7 @@ export function sinoChama(ctx: Ctx, n: ContoN, de: THREE.Vector3, espera = 4, fo
     if (tocou || !perto() || ctx.paused() || conto.pendente() !== n) return;
     if ((t += dt) < espera) return;
     tocou = true;
-    ctx.sfx('sino', `c${n}`, de, 0.55);
+    ctx.sfx('sino', `a${n}`, de, 0.55);
     if (!pensouSino) {
       pensouSino = true;
       pensa = 2.6;
@@ -129,7 +129,7 @@ export function contadorConta(o: { ctx: Ctx; pai: THREE.Object3D; p: THREE.Vecto
         if (!badalou && !ctx.paused() && (t += dt) > 1.2) {
           badalou = true;
           t = 0;
-          ctx.sfx('sino', `c${n}`, o.sino, 0.9);
+          ctx.sfx('sino', `a${n}`, o.sino, 0.9);
         }
         const a = ctx.aim();
         v.copy(P).sub(a.o).normalize();

@@ -3,13 +3,13 @@
 > **Estado: roteiro, só texto; nada desenhado.** Pedido do Pedro (23/12): «Pode fazer as histórias do contador no mesmo estilo que a abertura.» O
 > formato é o de `src/ui/conto/prologovivo.ts`: tela cheia, tudo a giz, planos curtos, gente de corpo inteiro, closes, poucos balões. A diferença do
 > prólogo: aqui o Contador **narra**, em quatro linhas de glifos por história. O texto que o jogo lê está em `src/story/c4contador.ts`.
-> Substitui os quatro quadros parados de `src/ui/conto/historia1.ts` (o protótipo `?vitrine=conto`).
+> **2ª versão (23/12), depois da leitura às cegas de alguém de fora** (seção 6): os planos mudaram de número. Vale o que está aqui.
 
 | | história 1 | história 2 |
 |---|---|---|
 | assunto | a Casa sendo feita, e por quê | uma pessoa entregue à Casa |
 | quando | o sino toca depois da s11 | o sino toca depois do altar da s17 |
-| duração | 72 s em 13 planos, mais 6 s de parede | 75 s em 15 planos, mais 5 s de parede |
+| duração | 73 s em 14 planos, mais 6 s de parede | 75 s em 16 planos, mais 5 s de parede |
 | nome no caderno | O Que Ele Contou | Noite em Claro |
 | sentimento que fica | orgulho, e uma sombra | alívio, e um incômodo |
 
@@ -18,12 +18,24 @@
 ## 1. Regras das duas
 
 **O que nunca aparece:** o SEIS; ninguém de capuz; ninguém que mande, presida ou julgue (tudo é feito por muitos ao mesmo tempo); alguém talhando ou
-lendo em voz alta; estrela que cai; luz fria (o tom 7); fogo na Casa ou encostado nela; porta na Casa; a cabra; o dado de mão sendo jogado; a palavra
+lendo em voz alta; estrela que cai; luz fria (o tom 7); fogo na Casa ou encostado nela; porta na Casa; a cabra; a palavra
 LANÇAR; riscos de cinco; alguém contando em pedra (é da última história, a do próprio Contador).
 
-**A Casa** é a do prólogo, inteira, sem o buraco no canto (`casaDado3d`, sem dano): UM em cima, DOIS na frente, TRÊS no lado. Ela rola uma vez, na
-história 2. Vista de fora, só em dois instantes: quando **tomba para a frente** (o UM vem para nós, e o SEIS fica atrás) e quando **assenta** (o UM em
-cima). O meio da rolagem se vê por dentro ou atrás da poeira.
+**Cada plano é UMA ideia**, que se lê em 4 segundos num desenho a giz de 210 linhas de altura. O que não couber nisso sai.
+
+**O dado e a Casa param do mesmo jeito.** O dado de mão rola uma vez (história 1, plano 4) e a Casa rola uma vez (história 2, planos 9 a 12): os dois **balançam numa quina,
+hesitam um segundo e caem**, com o mesmo ritmo. É a rima que explica a Casa. Nas duas vezes ele para com o UM em cima e **a briga acaba**: ninguém ganha, ninguém paga, e todos
+consertam juntos o que se quebrou. O UM não quer dizer nada além disto: parou.
+
+**Para o SEIS nunca aparecer:** a câmera fica sempre do lado direito, um pouco acima (vê a frente, o lado direito e o topo).
+- *Parado:* DOIS na frente, TRÊS à direita, UM em cima.
+- *A Casa sai* tombando **para a direita**: o UM desce para o lado direito, o QUATRO sobe, o SEIS fica à esquerda, escondido.
+- *A Casa e o dado de mão param* tombando **para a esquerda**: é o inverso, e o UM vem da direita para cima.
+- O meio da rolagem fica atrás da poeira, ou é visto por dentro.
+
+**O lugar da Casa.** Ela não substitui o morro nem se equilibra nele: **o morro é cortado** e vira a pedra dela. Sobra uma base baixa e larga, com uma **cova redonda e rasa, como uma tigela**,
+no alto. A Casa fica no meio da cova, sem o buraco no canto (`casaDado3d`, sem dano). Quando rola, sobe a parede da tigela, volta e assenta no meio. **Nunca sai da cova, nunca desce para a cidade.**
+A beira da cova tem a mesma barra de dentes da mesa de lance. Da rua não se vê a cova: só a Casa.
 
 **A cidade** é a do prólogo: a praça, o sino com badalo, o canal que entra pelo arco e dobra para a rua, a mesa de lance, os varais, a rua com o morro no
 fim (`cidade3d`). **De dia**, o que muda: nenhuma estrela; um sol riscado (roda e raios retos) quando o céu aparece; as janelas são buracos escuros, sem luz
@@ -34,8 +46,8 @@ de vela; a sombra de cada coisa cai no chão, em riscos paralelos, sempre para o
 | quem | como se reconhece | onde |
 |---|---|---|
 | **o da faixa** | uma faixa de pano na testa, com barra de dentes, e duas pontas soltas atrás que balançam. Túnica curta. Na 1 é um menino de uns 8 anos que cresce; na 2, um homem de uns 40 | nas duas |
-| **a velha** | coque, saia comprida, três listras | 1 |
-| **o vizinho** | cabelo curto, ombros largos, duas listras. É quem aponta primeiro e quem mais ajuda. Nunca bruto | 2 |
+| **a velha** | coque, saia comprida, três listras. Só ela tem coque na história 1; na 2, nenhuma velha em destaque | 1 |
+| **o vizinho** | cabelo curto, ombros largos, duas listras. É quem aponta primeiro e quem conserta a comporta com ele. Nunca bruto | 2 |
 | **a filha** | uns 7 anos, cabelo solto | 2 |
 
 A faixa é o único desenho novo de roupa, e só ele a usa, até a dar à filha. O jogo não diz que o menino e o homem são o mesmo: quem reparar, reparou.
@@ -50,12 +62,11 @@ mesmo tempo.** Os balões são de quem está no desenho, de uma palavra só, sem
 
 ## 2. História 1 · a Casa
 
-**Em uma frase:** brigas pequenas cabiam num dado pequeno; veio uma grande, que partiu a cidade ao meio, e eles fizeram um dado do tamanho dela.
+**Em uma frase:** brigas pequenas acabavam num dado pequeno; veio uma grande, que partiu a cidade ao meio, e eles fizeram um dado do tamanho dela.
 
-**A emoção:** sossego → susto → a cidade rachada → uma ideia de criança → todos na mesma corda → orgulho → a sombra.
+**A emoção:** sossego → susto → a cidade rachada → uma ideia de criança → todos na mesma corda → orgulho → um frio.
 
-**As âncoras:** (A) a cidade dividida, apontando uma para a outra, com o dado minúsculo no meio; (B) o dado que o menino segura contra o morro, do tamanho exato
-dele; (C) a primeira vez que a luz redonda entra na Casa, com crianças dentro.
+**As âncoras:** (A) a cidade dividida, com o dado minúsculo no meio; (B) o dado que o menino segura contra o morro, do tamanho exato dele; (C) a sombra que cobre o dado pequeno.
 
 ### A parede, abrindo · 3 s
 A praça de verdade, os ecos reunidos. O Contador, no muro dele, ergue o braço e risca ao lado quatro traços e um arco: uma casinha. O giz continua sem ele; em
@@ -65,26 +76,27 @@ volta dela nasce uma rua. O desenho cresce até tomar a tela (como no prólogo).
 
 | nº | s | enquadramento | o que se vê e o que se mexe | balão / linha | som |
 |---|---|---|---|---|---|
-| 1 | 6,0 | altura dos olhos, a câmera anda devagar pela rua | Manhã. Um homem leva dois baldes numa vara; uma mulher tece num tear à porta; outro tira pão do forno; duas crianças pulam o canal. No fim da rua, **onde o prólogo mostrou a Casa, só um morro liso**, que fica à vista o plano inteiro. À direita, uma casa pequena quase pronta | **linha 1**, a partir de 1,2 s | rua viva, passos, água |
-| 2 | 4,5 | corpo inteiro, perto da casa pequena | O **menino da faixa**, nos ombros do pai, põe o último tijolo de barro em cima da porta. O pai o desce, e ele bate as mãos sujas uma na outra. A família entra curvada pela porta baixa | a linha 1 fica até 2,5 s | o tijolo encaixa |
-| 3 | 4,5 | corpo inteiro, na praça | Dois se esbarram. Um jarro cai e se parte entre os pés deles. Param. Um abre os braços, o outro põe as mãos na cabeça. Uma mulher, ao lado, só mostra com a mão a mesa de lance, atrás deles. Os dois vão para lá | | o jarro |
-| 4 | 5,0 | close da laje | O dado de mão **já pousado**, com o UM em cima. Da esquerda, duas mãos empurram um jarro inteiro; da direita, duas mãos o recebem. As mãos saem. Fica o dado, e atrás da laje aparecem, devagar, a testa com a faixa e os olhos do menino, que olha para ele | **linha 2**, a partir de 0,5 s | o jarro arrasta na pedra |
-| 5 | 5,0 | de dentro para fora, no escuro | Uma porta larga se abre e a luz entra. É o **celeiro da cidade**: fileiras de potes mais altos que uma pessoa, **todos** quebrados, o grão espalhado, sujo de lama. No vão da porta, contra a luz, as pessoas param uma a uma. Ninguém entra. Um pote ainda gira no chão e para | | a porta; o pote gira e para; nada |
-| 6 | 5,5 | **de cima, a prumo sobre a praça** · **âncora A** | A praça cheia, partida em duas metades com uma faixa de chão vazio no meio. Todos de um lado apontam para os do outro. Na faixa vazia, a mesa e, em cima, o dado: um pontinho. A câmera desce um pouco e as metades recuam: a faixa se alarga | `ele`, do lado esquerdo (0,8 s); `ele`, do direito (1,7 s) | os dois balões; um murmúrio que cresce e para |
-| 7 | 4,5 | à altura do menino, entre pernas e saias | A velha pega o dado entre dois dedos e o mostra a um lado e ao outro. Depois abre os braços o mais que pode, para o tamanho daquela gente, e torna a olhar os dois dedos: pequeno demais. Põe o dado na laje. As cabeças baixam | | |
-| 8 | 7,0 | por cima do ombro do menino, e depois **o olho dele** · **âncora B** | Ele estica o braço, pega o dado, vira-se para o fim da rua. Fecha um olho. No fundo, o morro; na frente, os dedinhos e o dado, que se ajeita, sobe um pouco e **cobre o morro exatamente**. Um segundo e meio parado: um dado do tamanho de um morro (UM em cima, DOIS na frente, TRÊS no lado). Ele abaixa a mão, e **o contorno do dado fica lá**, pontilhado, em cima do morro. Dos dois lados do quadro, os braços que apontavam vão baixando, e as cabeças se viram para lá | | tudo se cala quando o dado se ajeita |
-| 9 | 5,5 | de lado, corpo inteiro | Um bloco de pedra enorme sobre troncos. Uma corda só, comprida, e gente das **duas metades** puxando junta, o corpo jogado para trás. A velha põe o tronco da frente. O menino, no fim da corda, puxa também e escorrega; alguém o levanta pela túnica e ele volta à corda | | a corda estala, a pedra anda, todos no mesmo passo |
-| 10 | 7,0 | o enquadramento do plano 8, parado | No fundo, o contorno pontilhado se enche de baixo para cima, fiada por fiada, com andaimes e formigas de gente. O sol cruza o céu três vezes. Na frente, de costas, quem olha: o menino; o sol passa, e é um rapaz; passa outra vez, e é um homem. **A mesma faixa.** Na última volta, a Casa está inteira | **linha 3**, a partir de 1,0 s | marteladas em compasso, cada vez mais longe |
-| 11 | 6,0 | dentro da Casa, de baixo para cima · **âncora C** | Escuro. Uma batida no alto, outra: um risco de luz, uma lasca, e a última pedra do teto sai. A luz **redonda** entra de uma vez e cai no chão, cheia de pó. As paredes são lisas, sem uma palavra. Em volta, os que trabalharam riem e se abraçam. Duas crianças correm para dentro da roda de luz e giram de braços abertos. Encostada na parede, **uma escada** sobe até a boca | | as duas batidas; a pedra cai; o pó |
-| 12 | 5,5 | da rua, de baixo, a Casa enorme no fim | O povo inteiro na rua, misturado, as cabeças para cima. A velha, agora muito velha, sobe os últimos passos do morro com um **caco dos potes** nas mãos e o põe no chão, diante da Casa | **linha 4**, a partir de 0,8 s | o caco na pedra |
-| 13 | 6,0 | de cima, a rua e a praça | O sol desce atrás da Casa. A **sombra** dela, quadrada, vem pela rua: cobre um telhado, outro, o canal. As crianças correm na frente dela, brincando. Ela entra na praça e sobe na mesa de lance. O dado pequeno é o último ponto claro da cidade. A sombra o cobre | | as crianças; quando a sombra cobre o dado, nenhum som |
+| 1 | 5,5 | **o mesmo do prólogo na praça** (`naPraca`), agora de dia; a câmera anda devagar | Manhã. Baldes numa vara, um tear à porta, o pão que sai do forno. No fim da rua, onde o prólogo mostrou a Casa, **só um morro liso**. Quem não notar não perde nada | **linha 1.1** | rua viva, passos, água |
+| 2 | 4,0 | corpo inteiro, perto de uma casa pequena quase pronta | O **menino da faixa**, nos ombros do pai, põe o último tijolo em cima da porta | a linha 1.1 fica | o tijolo encaixa |
+| 3 | 4,0 | corpo inteiro, na praça, a mesa de lance entre os dois | Um jarro cai e se parte. Os dois que se esbarraram **apontam um para o outro** | | o jarro |
+| 4 | 5,0 | close da laje, um pouco acima dela, à direita. **Outro ângulo** que o do prólogo (lá é de frente, com o dado enorme) | O dado entra rolando pela direita, perde força, **sobe numa quina e balança** (1,2 a 2,2 s), e cai para a esquerda: UM em cima. Atrás, desfocados, os dois dedos que ainda apontavam **baixam no instante em que ele para** (2,4 s). Na beira da laje, a testa com a faixa e os olhos do menino. Nenhuma mão jogando | **linha 1.2**, depois que ele para | pedra na pedra; na quina, nada; o toque final |
+| 5 | 4,0 | corpo inteiro, os dois de joelhos no chão | Os dois montam o jarro juntos: um segura, o outro encaixa o último caco. Riem, e um passa o braço no ombro do outro | a linha 1.2 fica | o caco encaixa |
+| 6 | 4,5 | de dentro do escuro para a porta aberta | O **celeiro da cidade**: potes mais altos que uma pessoa, todos partidos, o grão pelo chão. No pó claro do grão, **uma fileira de pegadas** sai de perto de nós para a porta, onde a cidade está parada, olhando para elas. Nenhuma água, nenhuma lama: **foi alguém** | | a porta; nada |
+| 7 | 5,5 | **de cima, a prumo sobre a praça** · **âncora A** | A praça cheia, partida em duas metades com uma faixa de chão vazio no meio. Todos de um lado apontam para os do outro, como os dois do plano 3. Na faixa vazia, a mesa e, em cima, o dado: um pontinho. A câmera desce um pouco e as metades recuam: a faixa se alarga | `ele`, do lado esquerdo (0,8 s); `ele`, do direito (1,7 s) | os dois balões; um murmúrio que cresce e para |
+| 8 | 4,5 | perto da mesa de lance | Um caco de pote **do tamanho de uma porta** está deitado na mesa e sobra dos dois lados. A velha põe o dado ao lado dele: some, de tão pequeno. Ela olha um, olha o outro, e balança a cabeça | | o caco pesado na laje; o toque miúdo do dado |
+| 9 | 7,0 | por cima do ombro do menino, e depois **o olho dele** · **âncora B** | Ele estica o braço, pega o dado, vira-se para o fim da rua. Fecha um olho. No fundo, o morro; na frente, os dedinhos e o dado, que se ajeita, sobe um pouco e **cobre o morro exatamente**. Um segundo e meio parado: um dado do tamanho de um morro (UM em cima, DOIS na frente, TRÊS no lado). Ele abaixa a mão, e **o contorno do dado fica lá**, pontilhado, no lugar do morro. Dos dois lados do quadro, os braços que apontavam vão baixando, e as cabeças se viram para lá | | tudo se cala quando o dado se ajeita |
+| 10 | 5,5 | de lado, corpo inteiro | Um bloco de pedra enorme sobre troncos. Uma corda só, comprida, e gente das **duas metades** puxando junta, o corpo jogado para trás. A velha põe o tronco da frente. O menino, no fim da corda, puxa também e escorrega; alguém o levanta pela túnica e ele volta à corda. **Só o fundo muda:** o morro já está cortado em degraus, e é dele que o bloco vem | | a corda estala, a pedra anda, todos no mesmo passo |
+| 11 | 7,0 | parado, em três tempos que se fundem | Na frente, à esquerda, quem olha, de costas, **ao lado de uma árvore**. No fundo, o contorno pontilhado. *1:* o menino e um broto da altura dele; o morro virou uma base baixa, com a cova. *2:* um rapaz, a árvore com o dobro dele; meia Casa, saindo da cova. *3:* um homem, debaixo da copa larga; a Casa inteira, enchendo o contorno. A mesma faixa nos três | **linha 1.3** | marteladas em compasso, cada vez mais longe |
+| 12 | 5,5 | dentro da Casa, de baixo para cima | Escuro. Uma batida no alto, outra: a última pedra do teto sai. A luz **redonda** entra de uma vez e cai no chão, cheia de pó. Duas crianças correm para dentro dela e giram de braços abertos. Na parede, uma escada sobe até a boca | | as duas batidas; a pedra cai; as crianças |
+| 13 | 5,0 | começa no caco, bem de perto, e **recua** até o quadro todo | O mesmo caco do plano 8, posto no chão por mãos das duas metades. A câmera recua, e ele diminui: é um pontinho ao pé da Casa. **O plano 8 ao contrário:** lá o dado era pequeno demais para o caco | **linha 1.4** | o caco na pedra; o vento |
+| 14 | 6,0 | de cima, a rua e a praça · **âncora C** | O sol desce atrás da Casa. A **sombra** dela, quadrada, vem pela rua: cobre um telhado, outro, o canal. As crianças correm na frente dela, brincando. Ela entra na praça e sobe na mesa de lance. O dado pequeno é o último ponto claro da cidade. A sombra o cobre | | as crianças; quando a sombra cobre o dado, nenhum som |
 
-**Total:** 72 s.
+**Total:** 73 s.
 
 ### A parede, fechando · 3 s
 Do escuro, o desenho encolhe para o muro da praça. Fica riscada nele a cidade com a Casa atrás. O Contador abaixa o braço. Os ecos voltam ao que faziam, um por um.
 
-**Para a ligação:** a praça do plano 13 e a praça de verdade são a mesma, com a mesma mesa. Se a câmera volta com a mesa no mesmo lugar da tela, o jogador entende
+**Para a ligação:** a praça do plano 14 e a praça de verdade são a mesma, com a mesma mesa. Se a câmera volta com a mesa no mesmo lugar da tela, o jogador entende
 onde está sem ninguém dizer.
 
 ---
@@ -93,23 +105,22 @@ onde está sem ninguém dizer.
 
 **Em uma frase:** a água da cidade secou, apontaram um homem, a Casa rolou com ele dentro; a cidade inteira esperou a noite toda, e o tirou de lá com uma corda.
 
-**A emoção:** sossego → susto → uma injustiça mansa → medo → solidão → espera → alívio → paz, e uma colher que para no ar.
+**A emoção:** sossego → susto → ninguém o escuta → medo → solidão → espera → alívio → paz, e uma colher erguida.
 
-**As âncoras:** (A) as mãos que o seguram na beira e se abrem todas juntas; (B) a Casa parada na quina, por cima de gente do tamanho de um dedo; (C) a boca redonda
-de luz, de baixo, cheia de cabeças, e uma corda que desce.
+**As âncoras:** (A) a Casa parada na quina; (B) a filha, a única de pé; (C) a boca redonda de luz, de baixo, cheia de cabeças, e uma corda que desce; (D) a colher que cobre a Casa.
 
 **O incômodo, para os autores (ninguém comenta, em lugar nenhum):**
 
 | | ele | o jogador |
 |---|---|---|
 | o crime | todos viram o que se quebrou | «Que crime?» |
-| quem o acusa | gente que o conhece e o leva pela mão | uma parede |
+| quem o acusa | gente que o conhece | uma parede |
 | lá em cima, na boca | a cidade inteira | um vulto, que solta um dado |
 | quem espera | todos | ninguém |
 | a Casa | para, de manhã | não para |
 | no fim | uma corda | nada |
 
-E um incômodo dentro da própria história: ele começa a dizer EU, e ninguém o deixa terminar. O desenho **nunca mostra se foi ele**, nem o que a Casa respondeu. Para
+E um incômodo dentro da própria história: ele quer explicar, e os dedos chegam antes. O desenho **nunca mostra se foi ele**, nem o que a Casa respondeu. Para
 eles, basta que ela tenha pousado.
 
 ### A parede, abrindo · 2,5 s
@@ -119,21 +130,22 @@ O primeiro desenho ainda está no muro. O Contador anda um passo na parede e ris
 
 | nº | s | enquadramento | o que se vê e o que se mexe | balão / linha | som |
 |---|---|---|---|---|---|
-| 1 | 4,5 | rente à água, a câmera segue o canal | Dia. A água corre entre as lajes, passa por pés, jarros, uma horta, e chega à **comporta**: uma tábua grossa entre dois pilares. O **homem da faixa** a ergue com as duas mãos. A filha, sentada na beira, bate os pés na água. O **vizinho** passa e os dois se tocam no ombro | | água |
+| 1 | 4,5 | rente à água, a câmera segue o canal | Dia. A água corre entre as lajes, passa por pés, jarros, uma horta, e chega à **comporta**: uma tábua grossa entre dois pilares. O **homem da faixa** a ergue. A filha, sentada na beira, bate os pés na água | | água |
 | 2 | 4,0 | **o mesmo percurso, igual** | O canal seco. A lama rachada, um peixe parado, um jarro de boca para baixo, a horta murcha. Os pés, agora parados na beira | | nenhuma água. É o silêncio que assusta |
-| 3 | 5,5 | corpo inteiro, um pouco de cima | A comporta arrebentada. O homem está **dentro do canal**, com lama até os joelhos, e metade da tábua partida nas mãos. Tanto pode tê-la quebrado como ter tentado segurá-la. No alto da beira, as pessoas chegam e param em fila | **linha 1**, a partir de 0,8 s | a lama; passos que param |
-| 4 | 5,0 | meio corpo, ele embaixo, os outros em cima | Ele olha a tábua, olha para eles, põe a mão no peito e começa a falar. O vizinho, com pena, estende o braço e aponta. Outro aponta; outro. O balão dele racha e cai em pó. O vizinho desce à lama e, com cuidado, **abaixa a mão que ele tinha no peito** | `eu`, pequeno (0,8 s); `ele` (1,9 s); `ele` `ele` (2,6 s); o `eu` se desfaz (3,0 s) | o balão que vira pó |
-| 5 | 4,0 | de muito longe, em silhueta | Fim de tarde. A cidade inteira sobe o morro em fila para a Casa, que ocupa meio quadro. Ele vai na frente, solto, de mão dada com a filha. Ninguém o arrasta. Atrás, uma escada comprida nos ombros de muitos | | passos, só |
-| 6 | 4,0 | close das mãos, ao pé da escada | Ele desamarra a faixa da testa e a amarra no pulso da filha, com dois nós. A mão dela segura um dedo dele. O dedo escorrega | | o pano |
-| 7 | 6,0 | no alto da Casa; depois, close · **âncora A** | A boca do UM, redonda e preta. Ele está na beira, de costas para ela, inclinado para trás; o vizinho e outros três o seguram pelos dois braços. Ninguém empurra. Close: mãos agarradas em pulsos, os dedos brancos. Um instante. **As mãos se abrem, todas juntas**, como a mão do prólogo quando solta o dado. Ele vai, de olhos abertos. As mãos ficam no ar, abertas | **linha 2**, de 0,3 a 3,4 s; as mãos se abrem em 4,0 s | no abrir das mãos, nenhum som |
-| 8 | 5,0 | do chão, de baixo, muito baixo · **âncora B** | A escada já não está. Cinco cunhas de pedra debaixo da Casa, cinco pessoas com marretas: batem ao mesmo tempo, as cunhas saltam, todos correm para os lados. A Casa range, **tomba na nossa direção** e para em pé na quina, com o UM já virando para nós. Fica ali. Os pequenos, embaixo, não respiram. Então ela cai para a frente, e a poeira toma a tela | | as cinco marretadas numa só; um rangido comprido; um segundo de nada; a queda |
-| 9 | 6,0 | dentro, de cima, e depois à altura dele | Ele, encolhido no chão, na roda de luz: é o lugar onde as crianças giraram na história 1. A luz começa a **andar**. Sai de cima dele, passa pelo chão, sobe pela parede, vira um risco e some. Ele estende a mão para onde ela estava. Escuro. As pedras passam em volta, em riscos, uma vez, outra | | a Casa rolando, ouvida de dentro, grave |
-| 10 | 6,0 | de longe, à altura de quem está sentado | Noite. O povo todo sentado no chão, ao pé do morro, com mantas e candeias pequenas (longe da Casa, que fica escura). Uma velha passa um pão; ninguém come. Um menino cabeceia e o endireitam. No fundo, atrás da poeira, a forma enorme vira devagar. **Só a filha está de pé**, com a faixa no pulso | **linha 3**, a partir de 1,0 s | o mesmo som grave, de fora, longe |
-| 11 | 5,5 | de baixo, a Casa inteira | Amanhece. A poeira baixa. A Casa balança numa quina, hesita, volta, e **assenta**: UM em cima, DOIS na frente, TRÊS no lado. O baque faz pular as candeias. Pássaros. Todos se levantam ao mesmo tempo | **linha 4**, a partir de 2,4 s | o baque; o silêncio depois dele; os pássaros |
-| 12 | 5,5 | dentro, dos olhos dele para cima · **âncora C** | A boca de luz, redonda, pequena, parada. Nada. A mão dele entra no quadro e tapa a claridade. Então uma cabeça aparece na beira. Outra. Muitas, em toda a volta, cabelos soltos, coques, uma criança que alguém segura pela túnica. Um braço acena. **Uma corda desce**, se desenrolando, até perto de nós | a linha 4 fica até 1,4 s; as cabeças, a partir de 1,8 s | a corda batendo na pedra |
-| 13 | 4,5 | corpo inteiro, no canal | Todos na lama, consertando a comporta, ele no meio. O vizinho, o primeiro que apontou, lhe passa a tábua nova. Os dois a encaixam. A água vem, as crianças correm ao lado dela | | a água de volta |
-| 14 | 5,0 | uma mesa comprida **na rua**, de frente para ele | Fim do dia. Todos comem juntos, falam, se inclinam uns para os outros. A filha amarra a faixa de volta na testa dele. O vizinho lhe enche a tigela. Ele ri, ergue a colher, e **ela para no ar**: ele olha por cima dos telhados. Ninguém nota. A filha olha para onde ele olha | | a festa continua; em volta dele, um pouco mais longe |
-| 15 | 4,5 | por cima dos telhados | A cidade em paz, a fumaça das cozinhas, a mesa pequena lá embaixo. A câmera passa por ela, sobe o morro, sobe a Casa. No alto, a boca do UM: aberta, redonda, preta. Chega perto até o preto ser a tela | | as vozes somem uma a uma |
+| 3 | 4,5 | corpo inteiro, um pouco de cima | A comporta arrebentada, e o homem **dentro do canal seco**, com metade da tábua nas mãos. No alto da beira, a cidade para em fila | **linha 2.1** | passos que param |
+| 4 | 4,0 | corpo inteiro, do alto da beira para ele | Ele quer explicar: **ergue a tábua para eles**, encosta-a no pilar onde ela se partiu, abre as palmas. Nunca a mão no peito. Ninguém responde | `eu` (0,8 s), até o fim | só a tábua no pilar |
+| 5 | 4,0 | o contrário: de baixo, do lugar dele | A fila na beira, contra o céu. O vizinho baixa a cabeça e **aponta**. Depois outro, depois todos. O balão EU, embaixo, na nossa frente, racha e vira pó. Acaba aí: ninguém encosta nele | `ele` (0,6 s); `ele` `ele` (1,4 s); o `eu` se desfaz (2,2 s) | o balão que vira pó |
+| 6 | 3,5 | de muito longe, em silhueta | Fim de tarde. A cidade inteira sobe para a Casa, que ocupa meio quadro. Ele vai na frente, solto, de mão dada com a filha. Atrás, uma escada comprida e **uma corda comprida**, nos ombros de muitos | | passos, só |
+| 7 | 4,0 | close das mãos, ao pé da escada | Ele desamarra a faixa da testa e a amarra no pulso da filha, com dois nós. A mão dela segura um dedo dele. O dedo escorrega | | o pano |
+| 8 | 5,5 | de lado, no alto da Casa, simples como um recorte | A boca do UM, preta. **Uma tábua deitada na beira**, metade para fora, por cima do buraco. Na ponta de fora, ele, de pé, sozinho, de braços abertos. Na de dentro, o vizinho e outros três fazem peso com as **mãos espalmadas**. Ninguém o toca. Os quatro se olham, **acenam juntos com a cabeça, uma vez** (3,3 s), e **levantam as mãos ao mesmo tempo** (3,8 s). A tábua vira, e ele vai. As palmas ficam no ar, abertas | **linha 2.2** | a tábua; ao levantar das mãos, nenhum som |
+| 9 | 5,5 | da beira da cova, um pouco acima: **o enquadramento do dado na laje (1.4), em grande** · **âncora A** | A cova inteira, a Casa no meio. A escada já não está. Na beira, de um lado só, a cidade em fila, de pé, com **a mesma corda** da história 1, presa a **uma trava só**, de pedra, no pé direito da Casa. Os corpos vão para trás juntos, voltam, vão outra vez (0 a 2 s): um compasso, não uma pressa. A trava sai. A Casa se inclina para a direita, **para na quina** (3 a 4 s) e cai, dentro da cova. A poeira enche a tigela | | a corda; os pés no mesmo compasso; na quina, nada; a queda |
+| 10 | 5,5 | dentro. A câmera fica presa à sala: **o quadro inteiro gira** | Ele, sentado na roda de luz, onde as crianças giraram. O quadro tomba: ele **escorrega do chão para a parede**, da parede para o teto, e o pó cai «para cima». A boca passa por ele e mostra **estrelas**; depois o **chão, com luzinhas**; depois **estrelas**. No fim, preto | | a Casa rolando, ouvida de dentro, grave |
+| 11 | 5,5 | ao pé do morro, à altura de quem está sentado · **âncora B** | Noite. O povo todo sentado no chão, de costas para nós, com candeias pequenas. No alto, por cima da beira da cova, a metade de cima da Casa, escura, vira devagar atrás da poeira. **Só a filha está de pé**, com a faixa no pulso | **linha 2.3** | o mesmo som grave, de fora, longe |
+| 12 | 5,5 | **o mesmo do plano 9**, um pouco mais alto que o topo da Casa | Amanhece, a poeira baixa. A Casa, de volta ao meio da cova, está na quina e **balança com o ritmo do dado de mão** (0,6 a 1,8 s). Cai para a esquerda e **assenta** (2,3 s): vê-se a **boca do UM virar para cima**. Pássaros. Na beira, todos se levantam | **linha 2.4**, depois que ela assenta | na quina, nada; o baque; os pássaros |
+| 13 | 5,5 | dentro, dos olhos dele para cima · **âncora C** | A boca de luz, redonda, pequena, parada. Nada. A mão dele entra no quadro e tapa a claridade. Então uma cabeça aparece na beira. Outra. Muitas, em toda a volta, cabelos soltos, coques, uma criança que alguém segura pela túnica. Um braço acena. **Uma corda desce**, se desenrolando, até perto de nós | a linha 2.4 fica até 1,4 s; as cabeças, a partir de 1,8 s | a corda batendo na pedra |
+| 14 | 4,0 | corpo inteiro, no canal, como no plano 3 | Ele e o vizinho encaixam **juntos** a tábua nova, como os dois do jarro (1.5). A água volta. A faixa está de novo na testa dele | | a água de volta |
+| 15 | 6,0 | **o enquadramento do menino (1.9)**: por cima do ombro dele, a faixa com as duas pontas; depois, o olho dele · **âncora D** | Uma mesa comprida na rua. Em volta, todos comem e conversam, **virados uns para os outros**. Só ele olha para o fim da rua. Fecha um olho e **ergue a colher até ela cobrir a Casa**. Segura (1,5 s). Abaixa a colher. A Casa continua lá | | a festa; quando a colher cobre a Casa, ela fica longe |
+| 16 | 3,5 | do lugar da colher, em frente, até a Casa | A câmera vai pela rua, passa por cima dos telhados e da beira da cova, e chega ao alto. A boca do UM: aberta, redonda, preta. Chega perto até o preto ser a tela | | as vozes somem |
 
 **Total:** 75 s.
 
@@ -145,25 +157,27 @@ pouco mais do que da primeira vez, e só depois voltam ao que faziam.
 
 ## 4. A narração
 
-| linha | glifos (ids) | leitura pretendida (só para os autores) | planos |
-|---|---|---|---|
-| 1.1 | `contaveis fazer pequeno casa mem` | os Contáveis faziam casas pequenas | 1 e 2 |
-| 1.2 | `dado julgar pequeno crime mem` | o dado julgava os crimes pequenos | 4 |
-| 1.3 | `contaveis fazer n1 grande casa mem` | os Contáveis fizeram uma casa grande | 10 |
-| 1.4 | `casa julgar grande crime mem` | a Casa julgava os crimes grandes | 12 |
-| 2.1 | `alguem fazer grande crime mem` | alguém fez um crime grande | 3 |
-| 2.2 | `casa julgar ele mem` | a Casa o julgou | 7 |
-| 2.3 | `todos esperar ele mem` | todos esperaram por ele | 10 |
-| 2.4 | `casa dizer verdade conf` | a Casa diz a verdade | 11 e 12 |
+**Os tempos** são em segundos, contados do começo de cada plano: quando a linha entra (o primeiro glifo) e quando some.
 
-**Balões:** história 1, `ele` · `ele` (plano 6); história 2, `eu` · `ele` · `ele` · `ele` (plano 4).
+| linha | glifos (ids) | leitura pretendida (só para os autores) | planos (entra → sai) |
+|---|---|---|---|
+| 1.1 | `contaveis fazer pequeno casa mem` | os Contáveis faziam casas pequenas | 1 (1,2 → fim) e 2 (0 → 2,2) |
+| 1.2 | `dado julgar pequeno crime mem` | o dado julgava os crimes pequenos | 4 (2,8 → fim) e 5 (0 → 2,4) |
+| 1.3 | `contaveis fazer n1 grande casa mem` | os Contáveis fizeram uma casa grande | 11 (1,0 → 6,4) |
+| 1.4 | `casa julgar grande crime mem` | a Casa julgava os crimes grandes | 13 (0,8 → fim) |
+| 2.1 | `alguem fazer grande crime mem` | alguém fez um crime grande | 3 (0,5 → fim) |
+| 2.2 | `casa julgar ele mem` | a Casa o julgou | 8 (0,3 → 3,1) |
+| 2.3 | `todos esperar ele mem` | todos esperaram por ele | 11 (0,8 → 5,0) |
+| 2.4 | `casa dizer verdade conf` | a Casa diz a verdade | 12 (2,8 → fim) e 13 (0 → 1,4) |
+
+**Balões:** história 1, `ele` · `ele` (plano 7); história 2, `eu` (plano 4, e ainda no 5 até virar pó) · `ele` · `ele` · `ele` (plano 5).
 
 - **A história 1 são dois pares.** Casa pequena, dado, crime pequeno; uma casa grande, crime grande. Quem lê só PEQUENO, GRANDE, CASA e CRIME já tem o porquê.
 - **A linha não diz que a Casa é um dado.** «CONTÁVEIS FAZER GRANDE DADO» seria a frase mais clara, e entregaria a ideia do final secreto (`HISTORIA.md` G3: ninguém a
   dá). O desenho mostra; a palavra é CASA.
 - **ALGUÉM e ELE.** O Contador diz que ALGUÉM fez; o povo diz ELE; na linha seguinte o Contador também já diz ELE. O jogador acaba de ler, no altar, «EM VEZ DE ALGUÉM,
   VOCÊ BOATO». Ninguém liga as duas coisas por ele.
-- **EU · EU** era a briga da cabra, no prólogo. **ELE · ELE** é a briga grande. São as palavras do gesto: a mão no peito, o dedo apontado.
+- **EU · EU** era a briga da cabra, no prólogo. **ELE · ELE** é a briga grande. São as palavras do gesto: quem fala de si, quem aponta o outro.
 - **`todos esperar ele`** responde, sem dizer, ao `eu esperar voce` do Escrivão (caps. 2 e 4). É a linha que dói depois.
 - **As marcas:** MEMÓRIA em sete linhas, CONFIRMADO só na última. A última não é passado: é o que eles acreditavam, e o jogador ouve de dentro da Casa.
 
@@ -185,10 +199,10 @@ pouco mais do que da primeira vez, e só depois voltam ao que faziam.
 | `crime` | O Arquivo Alto (figura) | 2 |
 | `julgar` | A Lousa de Giz (figura) | 2 |
 | `alguem` | Do Lado de Lá (figura) | 3 |
-| `ele` | a mesa da família, na s10 (figura); quem não a viu aprende no plano 6, com os dedos apontados | 4 |
+| `ele` | a mesa da família, na s10 (figura); quem não a viu aprende no plano 7 da história 1, com os dedos apontados | 4 |
 | `mem` | **aqui**: não aparece antes em lugar nenhum | 4 (o léxico diz 3, provisório) |
 
-LANÇAR não aparece. O gesto se vê três vezes: o contorno que o menino deixa no morro, as mãos que se abrem, a Casa que tomba.
+LANÇAR não aparece. O gesto se vê três vezes: o contorno que o menino deixa no morro, as mãos que se levantam, a Casa que tomba.
 
 ---
 
@@ -202,43 +216,34 @@ LANÇAR não aparece. O gesto se vê três vezes: o contorno que o menino deixa 
 
 ## 6. A leitura às cegas
 
-**Aviso:** quem leu fui eu, que escrevi. Pus de lado o que sei e usei só as palavras ensinadas até o ponto e o que o plano mostra, mas isso não substitui um leitor de
-fora. **Antes de desenhar, um agente que não conheça a história deve ler as seções 2 e 3 sem a coluna das leituras.**
+**A leitura de verdade (23/12):** alguém de fora leu a 1ª versão, só com o que se vê e se ouve. **O contexto geral passou nas duas.** Ele sentiu «orgulho e depois um frio» na 1 e
+«alívio e mal-estar» na 2. Da boca com as cabeças e a corda, disse que é «o auge»: «é exatamente a minha vista: alguém deveria aparecer, e ninguém aparece». Mas houve
+leituras erradas sérias, que a minha simulação não tinha visto.
 
-### História 1 (o jogador na volta da s11)
-**O que ele lê:** «eles(?) FAZER PEQUENO CASA ▪ · DADO JULGAR PEQUENO CRIME ▪ · eles(?) FAZER UM GRANDE CASA ▪ · CASA JULGAR GRANDE CRIME ▪». A marca ▪ ele não conhece.
+**Funcionou, e não se mexe** (números de hoje): 1.7 a cidade partida; 1.9 o dado do tamanho do morro; 1.10 a corda; 1.14 a sombra; 2.2 o percurso seco; 2.7 a faixa; 2.11 a filha de
+pé; 2.13 as cabeças e a corda.
 
-**O que ele entende:** «É a cidade daqui, antes de a Casa existir. Coisa pequena eles resolviam no dado. Aí destruíram a comida de todo mundo e um lado culpou o outro. O
-dado era pequeno demais. Um menino teve a ideia de um dado do tamanho do morro, e eles fizeram a Casa. Passaram anos fazendo. Ela serve para julgar coisa grande.»
+| o que ele leu errado (o plano da 1ª versão) | o que mudou |
+|---|---|
+| 1.4: o dado pousado é um peso, ou um objeto sagrado. Daí a Casa ser «um celeiro novo» até quase o fim | o dado rola, hesita na quina e para; os dedos que apontavam baixam no mesmo instante (4) |
+| 1.5: lama no grão é enchente, sem culpado; a briga fica absurda | sem lama: potes partidos e pegadas que saem (6) |
+| 1.7: «pequeno para tanta gente», e não para um crime tão grande | o dado ao lado de um caco do tamanho de uma porta (8) |
+| 1.10: três sóis são três dias, contra décadas no rosto dele | uma árvore que cresce com ele (11) |
+| 1.8, 1.10, 1.12: a Casa substitui o morro, ou fica em cima? | o morro é cortado, vira a pedra dela, e sobra a cova (10 e 11) |
+| 1.11: ninguém nota as paredes lisas | saíram |
+| 2.4: cinco ações; EU com a mão no peito é confissão; abaixar a mão dele é consolo, ou prisão | dois planos, um para cada palavra: ele mostra a tábua (4), eles apontam (5). A mão no peito e a mão abaixada saíram |
+| 2.7: mãos agarradas em pulsos são gente tentando **salvá-lo** | a tábua, as mãos espalmadas, o aceno, todas soltam: uma decisão (8) |
+| 2.8: marretas são uma revolta contra a Casa | uma trava, a corda da história 1, um compasso (9); e o dado de mão já ensinou a quina (1.4) |
+| 2.9: a luz na parede é o pôr do sol; os riscos não se decifram | o quadro gira, ele escorrega, a boca mostra estrelas, chão, estrelas (10) |
+| 2.11: de baixo não se vê a face de cima | a câmera acima do topo (12) |
+| 2.8, 2.10, 2.15: ela cai para o nosso lado e termina no alto; como voltou? | ela rola dentro da cova, e a cova a devolve ao meio (9, 11 e 12) |
+| 2.10: a velha do pão parece a do dado | saiu |
+| 2.14: não se percebe para onde ele olha | ele cobre a Casa com a colher, como o menino fez com o dado (15; ideia do leitor) |
+| entre as duas: numa, com o UM em cima, alguém paga; na outra, alguém é solto | ninguém paga nada: o dado para, a briga acaba, e consertam juntos o jarro (1.5) e a comporta (2.14) |
 
-**O que ele não sabe:** quem quebrou os potes; como a Casa julga (é a história 2); o que é ▪ (desconfia de «antes», porque está em tudo o que já passou).
+**Continua sem resposta, de propósito:** quem quebrou os potes; se foi ele; o que a Casa respondeu.
 
-**O que não passou na primeira versão, e mudou:**
-- a briga grande era só gente discutindo na praça: não se sabia por quê. Entrou o celeiro (plano 5);
-- o menino mostrava o dado à velha e a cena cortava para a obra: parecia uma brincadeira sem ligação. Entraram o gesto de «pequeno demais» (7) e o contorno que
-  fica no morro e se enche de pedra (8 e 10);
-- a Casa pronta não lembrava o crime. Entrou o caco dos potes (12), junto da linha GRANDE CRIME.
-
-**Contexto: passa.** Sem ler nada, também: o desenho sozinho perde só a palavra «julgar».
-
-### História 2 (o jogador depois do altar)
-**O que ele lê:** «ALGUÉM FAZER GRANDE CRIME ▪ · CASA JULGAR ELE ▪ · TODOS ESPERAR ELE ▪ · CASA DIZER VERDADE CONFIRMADO». Se viu a primeira história, já lê ▪ como «antes»
-ou «era».
-
-**O que ele entende:** «A água acabou, e acharam que foi ele. Ele quis falar e não deixaram. Jogaram o homem dentro da Casa, no mesmo buraco de luz onde eu acordei, e a
-Casa rolou como um dado. Todo mundo ficou a noite inteira esperando. De manhã ela parou e eles o tiraram com uma corda. Voltou a água, comeram juntos, ninguém mais tocou
-no assunto. Ele ficou olhando para ela.»
-
-**O que ele não sabe:** se foi ele; o que a Casa respondeu. Vai perguntar as duas coisas. É de propósito, e o final não depende da resposta.
-
-**O que não passou na primeira versão, e mudou:**
-- as mãos que se abrem, sozinhas, pareciam uma execução, e a festa do fim parecia comemorar a morte dele. A faixa entregue à filha (6), a filha de pé (10) e a corda
-  (12) fazem dele alguém que se espera de volta;
-- não se entendia que a água era o crime: via-se um canal seco qualquer. O percurso repetido, igual, com água e sem (1 e 2), resolve;
-- o interior não se ligava ao exterior: podia ser um poço qualquer. A luz que **anda** (9), logo depois de a Casa tombar (8), diz que ele está dentro dela;
-- ele saía inocentado, com todos de cabeça baixa. Ficava claro demais, e virava uma história sobre erro. Agora só fica encerrado.
-
-**Contexto: passa.** O ponto mais fraco é o plano 9: se a luz não andar com clareza, perde-se a ligação. É o plano para testar primeiro.
+**Esta 2ª versão ainda não foi lida por ninguém de fora.** Os planos a testar primeiro, já em desenho: 1.4 (o dado decide), 2.8 (é uma decisão) e 2.10 (a sala gira).
 
 ---
 
@@ -247,6 +252,8 @@ no assunto. Ele ficou olhando para ela.»
 **Decidido aqui (detalhe):**
 - a Casa nasce da brincadeira de um menino que ajuda a fazê-la e que, homem feito, é posto dentro dela. O jogo não diz que é o mesmo. **É material novo**, que cabe no que está
   aprovado (`docs/mundo/MUNDO.md` §16, §20 e §30: só as crianças podem brincar com o dado);
+- ele repete com a colher, no fim, o gesto do menino (2.15): é a única hora em que as duas histórias se tocam à vista;
+- a Casa é feita com a pedra do próprio morro e fica numa cova redonda, de onde nunca sai;
 - os dois crimes grandes são o celeiro e a comporta: comida e água, o que é de todos. Nenhum tem fogo, para não encostar no boato;
 - quem é julgado é um homem. Uma mulher naquela boca lembraria «a que veio antes». Força 0 na escada (`HISTORIA.md` E2);
 - a boca do poço passa a ter três versões no jogo: **um** vulto (a abertura), **a cidade inteira** (aqui), **ninguém** (o final secreto);
@@ -255,17 +262,20 @@ no assunto. Ele ficou olhando para ela.»
   «Só dizem.»;
 - quem não ouviu a primeira ouve as duas em ordem: um «Ouvir» para cada.
 
-**No caderno (Conversas):** cada linha é uma folha, com a gravura do plano dela (história 1: planos 2, 4, 10 e 12; história 2: 3, 7, 10 e 11). Os balões ganham uma folha: 1, plano 6;
-2, plano 4. Quem pula recebe as folhas do mesmo jeito.
+**No caderno (Conversas):** cinco folhas por história, na ordem do filme. Cada linha é uma folha, com a gravura do plano dela, e os balões ganham a sua. Quem pula recebe as folhas do
+mesmo jeito.
+
+| folha | história 1 | história 2 |
+|---|---|---|
+| a | linha 1.1, plano 2 | linha 2.1, plano 3 |
+| b | linha 1.2, plano 4 | os balões `eu` · `ele`, plano 5 |
+| c | os balões `ele` · `ele`, plano 7 | linha 2.2, plano 8 |
+| d | linha 1.3, plano 11 | linha 2.3, plano 11 |
+| e | linha 1.4, plano 13 | linha 2.4, plano 12 |
 
 **Falta:**
-- a leitura às cegas por alguém de fora (seção 6);
-- desenhos novos: a faixa, o dia, o celeiro, a comporta e o canal seco, a corda com o bloco, a Casa em construção, o interior redondo, a Casa tombando;
-- (feito) o protótipo antigo (`historia1.ts`) saiu: `?vitrine=conto&h=1` ou `h=2` abre o filme novo direto;
-- MEMÓRIA só se ensina aqui, e as histórias são opcionais: precisa de outro achado, no caminho, antes de `eu escrivao mem` (cap. 6). Já estava pendente.
-
-**Para quem está montando o motor** (visto no código em andamento, 23/12; não mexi):
-- `contosvivos.ts`: a história 2 ainda aponta para `HISTORIA1`; é `HISTORIA2`. E `leg` vale o plano inteiro, mas as linhas começam um pouco depois do início do plano e algumas saem
-  antes do fim (história 2, plano 7: a linha some antes de as mãos se abrirem; plano 11: só entra depois do baque). Precisa de um «de» e um «até»;
-- `c4quatrolinhas.ts`: o 2º sino toca 4 s depois do altar, ainda na sala; aqui ele espera o caderno, o cartão e o corredor do alto;
-- `conto.ts`: `CONTO_PARTS` tem duas folhas por história; aqui são cinco.
+- uma 2ª leitura por alguém de fora, com os planos já desenhados (seção 6);
+- desenhos novos: a faixa; o dia; o celeiro com as pegadas; o caco grande; a corda com o bloco; o morro cortado, a cova e a Casa em construção; a comporta e o canal seco; a tábua na boca;
+  a Casa na quina; a sala que gira; a colher;
+- MEMÓRIA só se ensina aqui, e as histórias são opcionais: precisa de outro achado, no caminho, antes de `eu escrivao mem` (cap. 6). Já estava pendente;
+- os números de plano nos comentários de `src/story/c4contador.ts` são os da 1ª versão (as linhas não mudaram).
