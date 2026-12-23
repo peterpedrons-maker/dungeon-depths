@@ -112,3 +112,69 @@ chão liso as espelha. As formas estão em `rooms/c5balanca.ts`; a sala, o puzzl
 ## O que falta
 - Os sons: feitos (`docs/cap5/som.md`). O bafo não soa.
 - Nenhum aparelho de verdade foi medido.
+
+---
+
+# A sala 5 («Ferro-Velho», chave «Ferrugem») · 23/12
+
+**A intenção.** O depósito das calhas gastas da Casa. Alguém montou uma máquina com o que sobrou, e ela ainda obedece. Quem entra vê do patamar a máquina inteira, acesa; o resto da sala fica na penumbra.
+As formas e a matéria estão em `rooms/c5sucata.ts`; o puzzle, as posições e o movimento, em `rooms/c5ferrovelho.ts`. O bloco SALA não mudou.
+
+## A matéria
+- **Um material só para tudo** (`ferroVelho`): cada peça diz do que é feita (ferro, ferrugem, polido, madeira, preto, pano). Dali saem a quina lustrada, a ferrugem que escorre e o veio da madeira.
+- **A cor separa as funções:** o que se mexe e leva bola é ferrugem, quente; o que segura é ferro frio e escuro; o que a mão, a corrente e a bola gastam é claro.
+- **A cor volta sempre para duas rampas da paleta.** Solta, a ferrugem caía no laranja do fogo e no dourado da escrita, e o ferro claro no roxo que é só dela.
+- **Sem `MeshPhong`:** com ele, a máquina custava quatro vezes mais por quadro no celular emulado. O lustro é cor.
+
+## A máquina
+- **As calhas moram em duas correntes sem fim**, uma de cada lado, entre rodas dentadas. A que a frase manda avança até a corrente da frente e anda com ela; as outras vão pela de trás, para o lado contrário.
+- **O movimento** dura o mesmo de antes (1,9 s): ela se solta com um tranco, avança, anda, recua e assenta, com duas quicadas; cai pó de ferrugem das pontas da travessa. As correntes correm elo por elo; nenhuma estica.
+- **As bolas** ficam em garras que se abrem um instante antes da queda. A que erra e é maior que a taça bate no aro e pula para os cacos; a menor passa direto.
+- **As grades** têm travessas em U, para nenhuma bola as atravessar. Os vãos (0,20 e 0,35 m) são os mesmos; as travessas são 1 cm (estreita) e 1,5 cm (larga) mais grossas, porque no celular sumiam.
+- **A manivela** gira enquanto a frase acontece; quando se recusa, dá um tranco curto e volta.
+- **As trancas** ficavam dentro da pedra do arco e não se viam. Agora são três ferrolhos em cima da porta, cada um com o cabo que vem da taça dele.
+- **O contrapeso** são três lingotes; a corrente dele enrola num tambor grande, e a da portinhola num pequeno, no mesmo eixo.
+
+## O que estava fraco e foi consertado
+- **A tecla ZERO:** o anel é mais fino, com o buraco preto, e aceso fica dourado sem o halo das outras (`anelDaTecla`, `anel`). Em 844 × 390 o buraco se vê aceso e apagado.
+- **A tábua da frase** agora fica quase deitada, logo atrás das teclas. Do chão, veem-se a calha de baixo inteira e o pé da torre. As taças, a 1,12 m, continuam atrás da bancada para quem está no chão; no painel se veem.
+- **A caixa de colisão atrás da bancada** saiu com a tábua: a passagem entre a bancada e a máquina ficou mais larga.
+- **A portinhola** deixou de ter uma faixa clara de parede em volta e, embaixo dela, uma fresta clara. Há mais duas chapas parecidas encostadas ali perto.
+
+## Em volta
+- No oeste, chapas encostadas, uma roda partida e correntes em ganchos; no canto, o monte de cacos; no norte, um cavalete com calhas guardadas; no leste, lingotes; no teto, uma talha que mal balança.
+- **Quem passou:** um lingote virado, com uma manta dobrada e uma vela gasta, de frente para a máquina; e o caminho gasto no chão, da escada à bancada, à alavanca e à porta.
+- **A luz:** as duas tochas da parede da máquina foram para as paredes dos lados, fora do quadro do painel. Nenhuma luz nova com sombra.
+
+## O que se mediu (emulado, a mesma máquina, antes e depois)
+
+| vista | desenhos antes → depois | triângulos antes → depois | tempo por quadro, PC | celular |
+|---|---|---|---|---|
+| entrada | 387 → 382 | 37 mil → 108 mil | 99 → 100 ms | 48 → 38 ms |
+| de frente | 275 → 272 | 30 mil → 80 mil | 106 → 91 ms | 37 → 29 ms |
+| de perto | 172 → 165 | 26 mil → 66 mil | 104 → 80 ms | 26 → 26 ms |
+
+Os tempos são de um navegador sem placa de vídeo, com a máquina ocupada: servem para comparar, não como medida do jogo.
+
+## Os sons que faltam (para o `sonoplasta`)
+
+| momento | onde (x, y, z) | o que é |
+|---|---|---|
+| a tecla afunda, a tecla volta | a tecla, (0, 1, -4,3) | ferro no soquete, curto |
+| a manivela gira (1,9 s) | (-3,4, 1,1, -4,5) | catraca pesada, junto da frase |
+| a manivela se recusa | o mesmo lugar | um tranco seco; hoje é o de uma tranca |
+| a calha se solta (0 a 0,2 s) | (0, altura dela, -1) | o gancho que larga |
+| as duas correntes correm (0,4 a 1,5 s) | (±4,26, 4, -1) | elos na roda; hoje é `chainRun` |
+| a calha assenta (1,86 s) | (0, altura dela, -1) | peso no encaixe, e o pó que cai |
+| o contrapeso chega ao dente (1,2 s por dente) | (-5, 4,6 menos 0,95 por dente, -0,55) | corrente curta e a pancada |
+| a garra abre | em cima da bola, y 6,6 | um estalo, 0,14 s antes da queda |
+| a bola rola | anda com ela | na chapa, contínuo; na grade, um toque por travessa |
+| a bola bate no aro e pula | a taça, y 1,1 | o aro que soa |
+| a bola cai nos cacos | (coluna, 0,4, -1,8) | chapa solta |
+| a tranca sobe | (7,9, 3,9, -4) | ferrolho longo |
+| a talha balança | (-4,7, 7, -12,6) | um rangido raro, quase nada |
+
+## O que falta
+- A parede do norte e a do leste são simples. É de propósito, para a máquina ser o que se vê.
+- No celular, a placa da calha DOIS e a da sem nome quase se tocam na imagem mais grossa. Já era assim.
+- Nenhum aparelho de verdade foi medido.
