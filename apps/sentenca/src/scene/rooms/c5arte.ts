@@ -16,7 +16,7 @@ import { fxDim } from '../fx';
 import type { Kit } from '../kit';
 import { chainGeometry } from '../peso';
 import { THEMES } from '../textures';
-import type { Box } from '../types';
+import type { Box, Rect } from '../types';
 import type { ParadaSala } from './c5kit';
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -383,8 +383,9 @@ export function chao5(
   return m;
 }
 
-// ══ O QUE TIRA A CARA DE CAIXA ══ os cantos de cima a baixo e a curva do alto das paredes: a rocha gasta não tem quina. (Fora do alcance de quem anda.)
-export function curvas(X0: number, X1: number, Z0: number, Z1: number, H: number, o: { r?: number; alto?: number; cantos?: [number, number][] } = {}) {
+// ══ O QUE TIRA A CARA DE CAIXA ══ os cantos de cima a baixo e a curva do alto das paredes: a rocha gasta não tem quina. Os cantos seguram o jogador e o dado,
+// em degraus que seguem a curva.
+export function curvas(X0: number, X1: number, Z0: number, Z1: number, H: number, boxes: Box[], rects: Rect[], o: { r?: number; alto?: number; cantos?: [number, number][] } = {}) {
   const gs: THREE.BufferGeometry[] = [];
   const R = o.r ?? 0.85;
   const A = o.alto ?? 1.7;
@@ -414,6 +415,17 @@ export function curvas(X0: number, X1: number, Z0: number, Z1: number, H: number
   const meio = V((X0 + X1) / 2, H / 2, (Z0 + Z1) / 2);
   for (const [sx, sz] of o.cantos ?? [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
     const [cx, cz] = [(sx < 0 ? X0 : X1) - sx * R, (sz < 0 ? Z0 : Z1) - sz * R];
+    const N = 6;
+    for (let i = 0; i < N; i++) {
+      // (a fatia i, contada da parede: até onde a curva come o canto nela)
+      const [d0, d1] = [(i / N) * R * 0.8, ((i + 1) / N) * R * 0.8];
+      const f = R - Math.sqrt(R * R - (R - d0) ** 2);
+      if (f < 0.02) continue;
+      const [xa, xb] = [cx + sx * (R - d0), cx + sx * (R - d1)];
+      const [za, zb] = [cz + sz * R, cz + sz * (R - f)];
+      boxes.push({ min: V(Math.min(xa, xb), -0.4, Math.min(za, zb)), max: V(Math.max(xa, xb), H, Math.max(za, zb)) });
+      rects.push([Math.min(xa, xb), Math.min(za, zb), Math.max(xa, xb), Math.max(za, zb)]);
+    }
     folha((u, v) => {
       const a = (u * Math.PI) / 2;
       const k = R * (1 + 0.05 * fbm(cx, v * H * 0.5, cz + u, 5, 2)) + 0.01;

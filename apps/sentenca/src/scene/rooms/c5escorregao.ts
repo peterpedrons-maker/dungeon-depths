@@ -157,7 +157,7 @@ export function buildC5Escorregao(ctx: Ctx): Room {
     B.add(anel);
   }
   // ══ A ROCHA SEM QUINA, e a calha alta dos ecos: a mesma da s1, mais embaixo ══
-  B.add(new THREE.Mesh(curvas(X0, X1, Z0, Z1, H, { r: 1, alto: 2.2 }), ROCHA));
+  B.add(new THREE.Mesh(curvas(X0, X1, Z0, Z1, H, boxes, rects, { r: 1, alto: 2.2 }), ROCHA));
   const calha = calhaDosEcos(kit, U, boxes, { x0: X0, x1: X1, z: Z1, y0: 3.7, y1: 2.85 });
   const caixaPedra: Box = { min: V(RX0, 0, RZ0), max: V(RX1, RH, RZ1) };
   boxes.push(caixaPedra);
@@ -226,13 +226,12 @@ export function buildC5Escorregao(ctx: Ctx): Room {
     for (let k = 0; k < 5; k++) {
       const z = -11.2 - k * 1.25;
       B.stone(0.03, 0.12, 0.12, M.dark as unknown as THREE.Material, X0 + 0.02, 1.02 + 0.02 * (k % 2), z);
-      if (k === 1 || k === 4) B.stone(0.16, 0.05, 0.05, FERRO, X0 + 0.08, 1.02, z);
+      if (k === 1 || k === 4) solido(B, FERRO, boxes, rects, X0, 0.995, z - 0.025, X0 + 0.16, 1.045, z + 0.025);
     }
     const barra = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 3.1, 6).rotateX(Math.PI / 2), FERRO);
     barra.position.set(X0 + 0.55, 0.035, -13.6);
-    barra.rotation.y = 0.1;
-    barra.userData.noCollide = true;
     B.add(barra);
+    boxes.push({ min: V(X0 + 0.52, 0, -15.15), max: V(X0 + 0.58, 0.065, -12.05) }); // (o jogador passa por cima; o dado, não)
   }
   const vida = new Vida(kit, B, M, boxes, rects, 5241);
   vida.sandalias(X0 + 1.2, 0, -10.75, 2.4);

@@ -13852,3 +13852,20 @@ onde se olha. `&de=beira|parapeito|fundo` escolhe onde se começa; `&aceso=1` ac
 - **O que se corta:** o reflexo de verdade só existe no PC em qualidade alta (no resto, uma foto do lugar); na baixa saem também o brilho da pedra, a rede da água e parte do vapor.
 - **Medido** (emulado, com outra tarefa na máquina): no máximo 113 chamadas e 82 mil triângulos no PC, 83 e 46 mil no celular. Nenhum aparelho de verdade foi medido.
 - `polished` e `slideTexture` saíram de `cap5estilo.ts` para `fundo.ts`; a `Sonda` da água ganhou `refaz()` (fotografa de novo quando a luz muda).
+
+## 283. A arte das duas primeiras salas do capítulo 5 (23/12; atrás de `?cap5=1`)
+
+«Pedra Molhada» e «Escorregão» deixaram de ser graybox: são o começo do mesmo lugar do abismo (§282). O comum está em `src/scene/rooms/c5arte.ts`; as próximas salas de rocha do capítulo usam dali.
+- **Do lavrado ao liso:** `rocha5` tira o desenho da posição na sala, não do UV, e troca blocos por rocha gasta ao longo de z (`lavra`). Na s1 a parede da entrada ainda é da cidade; do outro lado da
+  grade já não há bloco. Na s2 não há nenhum. Os blocos somem primeiro embaixo, onde mais se passou.
+- **O fogo só esquenta a pedra perto dele** (`frio5`): na sombra, a luz quente sobre o violeta caía no marrom da paleta, e a sala voltava a parecer qualquer outra.
+- **O chão é uma pintura só** (`chao5`, 48 px por metro), feita a partir do bloco SALA: pedra áspera e fosca; faixa como sulco, com a beirada clara e o miolo ESCURO, porque o rastro violeta corre por
+  ele e tem de saltar; um risco por metro; a parada como encaixe gasto. Uma segunda tela diz o que é liso, e só ali as chamas deixam o brilho comprido.
+- **Nada no chão nem na parede imita o puzzle:** as rachaduras são de traço cheio (pontilhadas, pareciam outro rastro) e a rocha não tem veio claro (cruzava a frase da verga).
+- **A grade da s1** tem barras finas a cada 0,42 m (eram a cada 0,24), um pouco mais grossas na tela de toque, onde viravam tracinhos. A fresta, o portão e os planos da mira não mudaram. A frase e os números
+  estão sobre pedra escura.
+- **A água do sulco** entra por uma boca na parede da cidade e some num ralo. **A tampa** do atalho da s4: gola de pedra, quatro folhas de prancha e uma tranca; quando a s4 existir, a escada entra ali.
+- **A pedra da s2** é a única coisa bruta e cinza da sala, com cintas de ferro; a corrente é dela e sobe junto.
+- **Os ecos que escorregam** (`calhaDosEcos`): uma calha alta na parede do sul atravessa as duas salas; três vultos, sempre os mesmos e na mesma ordem, a cada 15 s. Longe das faixas e sem som de peça.
+- **Os cantos são redondos** e têm colisão em degraus (`curvas`). `tools/verify_colisao.mjs` ganhou `--cap5`.
+- **Medido** (emulado): no máximo 261 chamadas na s1 (olhando para trás, com a cidade à vista) e 244 na s2; o limite é 900. Nenhum aparelho de verdade foi medido.
