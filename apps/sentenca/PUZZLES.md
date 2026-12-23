@@ -2556,6 +2556,34 @@ num dos três pratos.
 - **As armadilhas:** o tamanho (o sino pesa mais que a mesa); embaralhar tudo; os dois pedestais CHAVE (não trocam nunca).
 - **Errado:** o escuro; só as coisas do Museu voltam ao lugar. Sair da Biblioteca também as devolve. **Custo de testar:** ~62 h.
 
+## CAPÍTULO 5 · DESLIZAR (em construção; só com `?cap5=1`; o projeto em `docs/cap5/puzzles.md`, a planta em `docs/cap5/planta.md`; a regra em `docs/REGRAS_FACES.md` §3)
+
+### Sala 80 (cap. 5, s1) — Pedra Molhada (1ª introdução do Deslizar; faixa 2; `tools/verify_c5_pedramolhada.mjs`)
+
+A frase do portão: **BRASA TRÊS ENTÃO BRASA CINCO ENTÃO BRASA UM, CONFIRMADO**. O jogador não passa da grade; o dado passa por baixo.
+
+1. **ENTÃO** na mão: ponha o dado no pé da **alavanca**.
+2. Empurre-o (mirar a parada seguinte): **leste**, ainda do lado de cá; **sul**, por baixo da grade, até o **TRÊS**.
+3. Do TRÊS, **oeste**, **sul**, **oeste**, **norte**, **oeste**: chega ao **CINCO** (sem passar pelo braseiro que já arde, onde a luz morre).
+4. Do CINCO, **norte** e **leste**: chega ao **UM** (não volte pelo cruzamento de onde veio: a luz se reparte nele e os dois acendem juntos).
+5. Deixe o dado no UM e **puxe a alavanca**: a luz acende TRÊS, CINCO e UM. **Tente abrir** o portão; a saída é a porta do leste.
+
+São 9 empurrões e 24 m; a luz só tem esse caminho certo. A sorte: 1 em 112 respostas diferentes; ao acaso, 1 em 7.776.
+
+### Sala 81 (cap. 5, s2) — Escorregão (a corrida; faixa 3; `tools/verify_c5_escorregao.mjs`)
+
+Há uma pedra na frente da porta. O que a Casa precisa fazer, e que ninguém escreveu: **PEGAR PEDRA E ABRIR PORTA**. As palavras estão em dois
+braços do chão que só se tocam na alavanca; ela solta a luz pelos dois ao mesmo tempo.
+
+1. O braço do norte: do pé da **alavanca**, **norte**, **oeste**, **norte** ao **PEGAR**; dali a volta comprida, **norte**, **leste**, **sul**, ao **E**.
+2. Recolha o dado com **DE NOVO** na mão: o eco fica ali e segura esse rastro.
+3. O braço do sul, com **ENTÃO** outra vez: do pé da alavanca, **sul**, **leste**, **sul**, **oeste** à **PEDRA**; dali a volta comprida, **oeste**, **oeste**, **sul**,
+   **leste** ao **ABRIR**, e **leste** à **PORTA**.
+4. **Puxe a alavanca:** PEGAR, PEDRA, E, ABRIR, PORTA acendem nessa ordem, e a verga as escreve. **Tente abrir:** a pedra sobe e a porta abre.
+
+São 15 empurrões. Serve começar pelo sul, e serve sem eco (o dado volta do E à alavanca pelas mesmas paradas e desce pelo outro braço: 21 empurrões).
+Duas palavras que chegam juntas se escrevem uma por cima da outra, e não valem. A sorte: 1 em 1.718 respostas diferentes.
+
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
 | # | Quando | Glifo | Resposta certa (as outras opções) |

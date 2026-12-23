@@ -16,7 +16,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const TUDO = args.includes('--tudo');
 const RAPIDO = args.includes('--rapido');
-const SERVIDOR = new Set(['verify_colisao.mjs', 'verify_gema.mjs', 'verify_desempenho.mjs', 'verify_relatorios.mjs', 'verify_recusa.mjs', 'verify_automira.mjs', 'verify_metades.mjs', 'verify_entao_jogo.mjs']);
+const SERVIDOR = new Set(['verify_colisao.mjs', 'verify_gema.mjs', 'verify_desempenho.mjs', 'verify_relatorios.mjs', 'verify_recusa.mjs', 'verify_automira.mjs', 'verify_metades.mjs', 'verify_entao_jogo.mjs', 'verify_c5_jogo.mjs']);
 const PORTA = 5317;
 
 const falhas = [];
@@ -70,6 +70,7 @@ if (TUDO) {
     await roda('verify_automira.mjs', 'node', ['tools/verify_automira.mjs', '--url', url]); // (?painel=1: a auto-mira e as lousas-painel; DESIGN.md §184)
     await roda('verify_metades.mjs', 'node', ['tools/verify_metades.mjs', '--url', url]);
     await roda('verify_entao_jogo.mjs', 'node', ['tools/verify_entao_jogo.mjs', '--url', url]); // (o Deslizar no jogo, na sala de teste)
+    await roda('verify_c5_jogo.mjs', 'node', ['tools/verify_c5_jogo.mjs', '--url', url]); // (as salas do capítulo 5 resolvidas com o motor de verdade)
     // (as duas metades do mundo: a troca nos dois sentidos; DESIGN.md §234)
   }
   try { process.kill(-vite.pid); } catch { /* já saiu */ }

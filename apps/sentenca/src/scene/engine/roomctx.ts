@@ -226,7 +226,7 @@ export function createRoomCtx(cx: RoomCtxCtx) {
           { ev: (e, k) => cx.sfx.conto(n, e, k), cena: (c) => cx.sfx.prologoCena(c), fx: (k) => cx.sfx.proFx(k), destrava: () => cx.sfx.unlock() },
         );
       },
-      cartao: (n) => cx.showCard(n, 'close'),
+      cartao: (n, qual = 'close') => cx.showCard(n, qual),
       fimPorAgora: (n) => {
         if (cx.complete) return;
         cx.complete = true;

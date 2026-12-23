@@ -155,6 +155,47 @@ export function strataTexture(seed: number, base: [number, number, number], o: {
   return pxTex(c);
 }
 
+// ── A ROCHA POLIDA e A CALHA (cap. 5): do quadro de estilo (rooms/cap5estilo.ts); o abismo (abismo.ts) usa as mesmas ──
+// o material da rocha POLIDA: o brilho comprido da chama na pedra lisa (Phong, normais suaves); o tom é o violeta frio do capítulo
+export function polished(tex: THREE.Texture, color = 0xffffff, shine = 70, spec = 0x5a5070) {
+  return new THREE.MeshPhongMaterial({ map: tex, color, shininess: shine, specular: spec });
+}
+
+// o fundo da calha: polido no sentido da descida (riscos compridos), com os DOIS SULCOS (os trilhos) a 0,4 m do meio, a borda clara de cada um
+// pegando luz. 4 m por ladrilho, 32 px por metro
+export function slideTexture(seed: number) {
+  const W = 128;
+  const H = 128;
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const g = c.getContext('2d')!;
+  const img = g.createImageData(W, H);
+  const r = rng(seed);
+  const streak: number[] = [];
+  for (let x = 0; x < W; x++) streak.push(0.9 + r() * 0.12 + Math.sin(x * 0.7) * 0.02);
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      const k = streak[x] * (0.97 + Math.sin((y / H) * Math.PI * 2 * 2 + x * 0.05) * 0.03);
+      const i = (y * W + x) * 4;
+      img.data[i] = 120 * k;
+      img.data[i + 1] = 108 * k;
+      img.data[i + 2] = 158 * k;
+      img.data[i + 3] = 255;
+    }
+  g.putImageData(img, 0, 0);
+  // os sulcos: escuro no meio, claro na borda de cima (o polimento de quem desceu)
+  for (const off of [-0.4, 0.4]) {
+    const x = Math.round(W / 2 + (off * W) / 4);
+    g.fillStyle = '#16121f';
+    g.fillRect(x - 1, 0, 3, H);
+    g.fillStyle = '#8a80a8';
+    g.fillRect(x - 2, 0, 1, H);
+    g.fillRect(x + 2, 0, 1, H);
+  }
+  return pxTex(c);
+}
+
 // O PÓ do chão (cap. 6): cinza fino e quase liso, com uma ondulação leve (o pó que assentou, ninguém pisou)
 export function dustTexture(seed: number, base: [number, number, number]) {
   const N = 64;

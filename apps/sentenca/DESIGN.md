@@ -13838,3 +13838,17 @@ acontece, um pulso corre o rastro e a outra acontece também.
 - **O portão do cais** (`c4osqueficaram.ts`): com `?cap5=1` e o ENTÃO no dado, sobe quando o jogador chega às três lajes por cima da água; sem a chave, fica como estava e a tela «continua» vale.
 - **Testado** no navegador, com o teclado (`tools/verify_entao_jogo.mjs`, a sala `?vitrine=entao`): vinte conferências, em PC. Não testado: toque, controle e celular de verdade. Os sons são provisórios.
 - **`npm run verificar` corre três conferências ao mesmo tempo** (`--fila` volta a uma por vez): são as mesmas, e nenhuma depende da outra.
+
+## 282. A sala de teste do ABISMO (capítulo 5, 23/12; `?vitrine=abismo`, fora do jogo)
+
+Feita antes da s4, da s12 e da s13, para ver o lugar e medir se ele cabe. A peça é `src/scene/abismo.ts` (nas coordenadas da s13); a sala, `src/scene/rooms/abismolab.ts`, só põe os pisos de
+onde se olha. `&de=beira|parapeito|fundo` escolhe onde se começa; `&aceso=1` acende os quatro braseiros.
+- **A forma é uma rosca:** os sulcos das paredes descem no mesmo sentido da calha. O que escorregou ali cavou o buraco; a calha de hoje é a última volta.
+- **A luz fria da queda e do lago e o clarão dos braseiros são conta no shader da rocha**, sem luz de verdade: chegam aos 30 m e não dependem do rodízio de luzes. Cada braseiro só tem uma luz comum
+  curta (10 m), para o nicho dele. A pedra acesa perde o violeta (no violeta, o fogo caía no rosa da paleta).
+- **A beira não tem mureta:** 90 cm de pedra esconderiam o lago. A quina é redonda de uso, e o jogador para a 0,4 m dela.
+- **A queda salta por fora da calha:** na planta as duas se cruzam na parede norte; assim quem desce passa por trás da água.
+- **Os títulos a giz ficaram vazios** (`TITULOS` diz os lugares). Da beira, um glifo precisa de cerca de 1,2 m para se ler.
+- **O que se corta:** o reflexo de verdade só existe no PC em qualidade alta (no resto, uma foto do lugar); na baixa saem também o brilho da pedra, a rede da água e parte do vapor.
+- **Medido** (emulado, com outra tarefa na máquina): no máximo 113 chamadas e 82 mil triângulos no PC, 83 e 46 mil no celular. Nenhum aparelho de verdade foi medido.
+- `polished` e `slideTexture` saíram de `cap5estilo.ts` para `fundo.ts`; a `Sonda` da água ganhou `refaz()` (fotografa de novo quando a luz muda).

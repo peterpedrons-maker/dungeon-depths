@@ -13,7 +13,7 @@ import { Kit } from '../kit';
 import { makeBrazier } from '../brazier';
 import { makeScribeRig } from '../scribeRig';
 import { adoptLayers } from '../models';
-import { fbm, pxTex, rng, rockGeo, strataTexture, usePalette, worldUV } from '../fundo';
+import { fbm, polished, rng, rockGeo, slideTexture, strataTexture, usePalette, worldUV } from '../fundo';
 import type { Ctx, Rect, Room } from '../types';
 import { T } from '../../i18n';
 
@@ -26,11 +26,6 @@ const R = 1.45; // o raio da calha
 const TH_MAX = (72 * Math.PI) / 180;
 // a linha do fundo da calha (s de 0 a 1)
 const slideAt = (s: number) => new THREE.Vector3(-4.0 * Math.sin(Math.PI * s) - 2.2 * s * s, -DROP * (1 - Math.pow(1 - Math.min(1, s * 1.04), 1.9)), -SLIDE_LEN * s);
-
-// o material da rocha POLIDA: o brilho comprido da chama na pedra lisa (Phong, normais suaves); o tom é o violeta frio do capítulo
-function polished(tex: THREE.Texture, color = 0xffffff, shine = 70, spec = 0x5a5070) {
-  return new THREE.MeshPhongMaterial({ map: tex, color, shininess: shine, specular: spec });
-}
 
 // A CALHA POLIDA: um meio-tubo que desce em curva (o fundo liso, com os dois sulcos de quem desceu: os trilhos) e, dos dois lados, a borda
 // arredondada e o barranco que cai para o escuro. Uma malha só, dois materiais (o de dentro, mais polido)
@@ -91,41 +86,6 @@ function slideGeo(seed: number) {
   geo.addGroup(idxIn.length, idxOut.length, 1);
   geo.computeVertexNormals();
   return geo;
-}
-
-// o fundo da calha: polido no sentido da descida (riscos compridos), com os DOIS SULCOS (os trilhos) a 0,4 m do meio, a borda clara de cada um
-// pegando luz. 4 m por ladrilho, 32 px por metro
-function slideTexture(seed: number) {
-  const W = 128;
-  const H = 128;
-  const c = document.createElement('canvas');
-  c.width = W;
-  c.height = H;
-  const g = c.getContext('2d')!;
-  const img = g.createImageData(W, H);
-  const r = rng(seed);
-  const streak: number[] = [];
-  for (let x = 0; x < W; x++) streak.push(0.9 + r() * 0.12 + Math.sin(x * 0.7) * 0.02);
-  for (let y = 0; y < H; y++)
-    for (let x = 0; x < W; x++) {
-      const k = streak[x] * (0.97 + Math.sin((y / H) * Math.PI * 2 * 2 + x * 0.05) * 0.03);
-      const i = (y * W + x) * 4;
-      img.data[i] = 120 * k;
-      img.data[i + 1] = 108 * k;
-      img.data[i + 2] = 158 * k;
-      img.data[i + 3] = 255;
-    }
-  g.putImageData(img, 0, 0);
-  // os sulcos: escuro no meio, claro na borda de cima (o polimento de quem desceu)
-  for (const off of [-0.4, 0.4]) {
-    const x = Math.round(W / 2 + (off * W) / 4);
-    g.fillStyle = '#16121f';
-    g.fillRect(x - 1, 0, 3, H);
-    g.fillStyle = '#8a80a8';
-    g.fillRect(x - 2, 0, 1, H);
-    g.fillRect(x + 2, 0, 1, H);
-  }
-  return pxTex(c);
 }
 
 export function buildCap5Estilo(ctx: Ctx): Room {

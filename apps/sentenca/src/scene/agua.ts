@@ -252,6 +252,11 @@ export class Sonda {
   private pw = new THREE.Vector3();
   private eye = new THREE.Vector3();
   constructor(public o: SondaOpts) {}
+  // (o lugar mudou de luz: fotografa de novo, uma face por quadro; até lá a água fica com a foto velha)
+  refaz() {
+    this.pronta = false;
+    this.face = 0;
+  }
   foto(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera, mesh: THREE.Mesh) {
     if (this.pronta || this.quadro === renderer.info.render.frame) return;
     const pai = mesh.parent ?? mesh; // (o ponto é da SALA: a malha pode subir e descer com o nível)

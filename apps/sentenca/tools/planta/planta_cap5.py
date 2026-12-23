@@ -1,6 +1,7 @@
 # A PLANTA DO CAPÍTULO 5 · Deslizar · «A Ordem» (APROVADA pelo Pedro, 23/12; docs/cap5/planta.md).
 # (Os nomes das salas são PROVISÓRIOS e abstratos: só o lugar e o clima. Os de verdade são do `narrador`.)
-# Lê as plantas dos capítulos 1 a 4 como estão (tools/planta/planta_cap4.py, que lê as outras; nada é regravado: nenhum json do jogo), põe as 16
+# Lê as plantas dos capítulos 1 a 4 como estão (tools/planta/planta_cap4.py, que lê as outras; nada delas é regravado), grava só a do 5 no jogo
+# (src/scene/planta_cap5.json, o bloco JOGO5: as salas que já existem), põe as 16
 # salas do capítulo 5 em volta de UM ABISMO, ao sul da cidade e abaixo dela (de -98 a -132 m), e confere tudo em 3D: o que se cruza, o que se vê
 # da beira (dentro do alcance da câmera do jogo), os 21 furos livres e a coluna do furo do UM livre até o fundo (a luz do capítulo 7).
 # Uso: python3 tools/planta/planta_cap5.py --checar                    (só as conferências)
@@ -309,6 +310,39 @@ for k in ORDER:
 print('── o orçamento ──')
 for k, v in ORC.items():
     print('  %-22s %d%s: %s' % (k, len(v), ' de %d' % PEDIDO[k] if k in PEDIDO else '', '; '.join('s%s%s' % (s, ' ' + t if t else '') if s[0].isdigit() else '%s %s' % (s, t) for s, t in v)))
+
+# ══ NO JOGO (como o JOGO4 da planta do capítulo 4): as salas que já existem, com a caixa, a porta e a entrada nas coordenadas LOCAIS de cada uma ══
+rot4 = G4['rot4']
+ANTES = len(problems)
+JOGO5 = {  # a sala: (o nome no jogo, o giro, a origem no plano, a caixa local x0 x1 z0 z1, a porta, a entrada)
+    # (pedra molhada; entra-se pelo NORTE, num patamar a +1 (-98), vindo do cais da cidade; sai-se pela porta leste, no chão (-99), para a s2. O
+    # atalho da beira (s4) chega à parede sul, em x 5,5 (43 do mundo), 2,5 m abaixo do chão, por uma escada dentro da sala)
+    '1': ('Pedra Molhada', 'N', (37.5, 70.0), (-7.5, 7.5, -16.0, 0.0), ('R', -4.0), ('B', -2.5)),
+    # (escorregão; entra-se pelo OESTE, num patamar a +2 (-99), vindo da s1; sai-se pela porta leste, no chão (-101), para a s3)
+    '2': ('Escorregão', 'N', (56.0, 72.0), (-7.0, 7.0, -18.0, 0.0), ('R', -14.0), ('L', -6.0)),
+}
+for k, (nm, d, (ox, oy), (lx0, lx1, lz0, lz1), (es, ea), (ns, na)) in JOGO5.items():
+    r = C5[k]
+    P = lambda lx, lz: (ox + rot4(d, lx, lz)[0], oy + rot4(d, lx, lz)[1])
+    pts = [P(lx0, lz0), P(lx1, lz1)]
+    rect = (min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts))
+    if any(abs(a - b) > 0.01 for a, b in zip(rect, r.rect())):
+        warn('A SALA %s NO JOGO NÃO CAI NA CAIXA DA PLANTA: %s × %s' % (k, rect, r.rect()))
+    door = {'B': (ea, lz0), 'L': (lx0, ea), 'R': (lx1, ea), 'F': (ea, lz1)}[es]
+    ent = {'F': (na, lz1), 'L': (lx0, na), 'R': (lx1, na), 'B': (na, lz0)}[ns]
+    if math.dist(P(*door), r.door()[0]) > 0.01 or math.dist(P(*ent), r.entrance()[0]) > 0.01:
+        warn('A PORTA OU A ENTRADA DA SALA %s NO JOGO NÃO BATE COM A PLANTA: %s %s × %s %s' % (k, P(*door), P(*ent), r.door()[0], r.entrance()[0]))
+JS5 = os.path.join(HERE, '..', '..', 'src', 'scene', 'planta_cap5.json')
+print('── no jogo (src/scene/planta_cap5.json) ──')
+print('  ' + ', '.join('s%s %s' % (k, v[0]) for k, v in JOGO5.items()) + (' (caixas, portas e entradas batem com a planta)' if len(problems) == ANTES else ''))
+if len(problems) > ANTES:
+    print('\n'.join(problems[ANTES:]))
+else:
+    import json
+    with _open(JS5, 'w') as fh:  # (o 0 de cada sala é o chão dela; a aba do caderno é uma só, «o abismo»: K)
+        json.dump({'_': 'gerado por tools/planta/planta_cap5.py (não edite à mão)',
+                   'salas': [{'n': nm, 'd': d, 'x': ox, 'z': oy, 'andar': 'K', 'saida': [es, ea], 'entrada': [ns, na], 'y': C5[k].floor}
+                             for k, (nm, d, (ox, oy), _b, (es, ea), (ns, na)) in JOGO5.items()]}, fh, ensure_ascii=False, indent=1)
 
 if ONLY_CHECK or not OUT:
     sys.exit(1 if problems else 0)

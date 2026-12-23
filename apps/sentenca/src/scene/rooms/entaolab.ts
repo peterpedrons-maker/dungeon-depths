@@ -42,7 +42,7 @@ export function buildEntaoLab(ctx: Ctx): Room {
     { id: 'M', tipo: 'marco', ponto: V(0, -4) },
     { id: 'P', tipo: 'instante', ponto: V(3, -4), ativa: () => (ctx.die.face === 2 && ctx.die.state === 'rest' && ctx.die.pos.distanceTo(V(3, -4)) < 0.9) || (ctx.eco.here && ctx.eco.face === 2 && ctx.eco.pos.distanceTo(V(3, -4)) < 0.9), disparar: () => void baques++, corpo: () => [placa] },
     { id: 'N', tipo: 'marco', ponto: V(-3, -10) },
-    { id: 'B', tipo: 'estado', ponto: V(0, -11.2), ativa: () => braz.lit, disparar: () => braz.light(true) },
+    { id: 'B', tipo: 'estado', ponto: V(0, -11.2), ativa: () => braz.lit, disparar: () => (braz.light(true, true), ctx.sfx('spread')) },
   ];
   kit.group.userData.lab = { baques: () => baques, puxa: () => (alavanca = true), bate: () => ctx.entao.aconteceu('P'), paradas: PS };
   if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__lab = kit.group.userData.lab;

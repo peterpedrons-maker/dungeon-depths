@@ -220,6 +220,8 @@ grade, e trocar os **nomes** (UM e DOIS, números) faz do braseiro alcançável 
 - Dois rastros que se cruzam no chão: nada acontece no cruzamento (só as paradas contam).
 - **Dois pulsos que chegam à mesma peça no mesmo instante são um só** (ela acontece uma vez): sem isto, um rastro que volta sobre si dobraria os
   pulsos a cada volta. (23/12, visto no motor.)
+- **O rastro acende sem queimar o dado:** a peça que pega fogo pela cadeia usa `light(true, true)` e `ctx.sfx('spread')`; o `ignite` é do dado que
+  queima, e o devolve para a mão (apagava o rastro no meio; visto na s1, 23/12).
 - Duas causas no mesmo quadro: os pulsos andam pelo tempo; empate no mesmo quadro se resolve pela ordem do rastro (o verificador fixa).
 - O jogador sai da sala: o dado volta sozinho e o rastro dele apaga; o do eco fica até o próximo eco.
 - A recusa: os dois rastros apagam, o dado volta, o eco se desfaz (C7).
