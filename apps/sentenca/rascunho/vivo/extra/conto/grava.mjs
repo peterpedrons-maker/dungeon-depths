@@ -30,7 +30,7 @@ await Promise.all(partes.map(async (ks, n) => {
   // um passo do relógio: espera o quadro do jogo consumir o tempo e devolve a tela
   const passo = (dt) => p.evaluate((dt) => new Promise((ok) => {
     const m = window.__contoManual; m.pending = dt;
-    const v = () => (m.pending === 0 ? requestAnimationFrame(() => { const c = document.querySelector('.conto canvas'); ok({ s: window.__conto, u: c ? c.toDataURL().split(',')[1] : null }); }) : requestAnimationFrame(v));
+    const t0 = performance.now(); const v = () => (m.pending === 0 || performance.now() - t0 > 4000 ? requestAnimationFrame(() => { const c = document.querySelector('.conto canvas'); ok({ s: window.__conto, u: c ? c.toDataURL().split(',')[1] : null }); }) : requestAnimationFrame(v));
     requestAnimationFrame(v);
   }), dt);
   let k = 0;
@@ -39,7 +39,7 @@ await Promise.all(partes.map(async (ks, n) => {
   const fim = n < N - 1 ? partes[n + 1][0] : -1;
   for (let g = 0; g < 4000; g++) {
     const r = await passo(1 / F);
-    if (!r.u || r.s.fase === 'fim' || (fim >= 0 && r.s.fase === 'filme' && r.s.pl >= fim)) break;
+    if (!r.u || r.s.fase === 'fim' || r.s.fase === 'descobre' || (fim >= 0 && r.s.fase === 'filme' && r.s.pl >= fim)) break;
     poe(r);
   }
   console.log('parte', n, k, 'quadros');

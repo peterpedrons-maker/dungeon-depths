@@ -13780,7 +13780,12 @@ O filme inteiro (14 planos, 74 s) no estilo do prólogo, conforme `docs/cap4/his
 - **As pintas da Casa são as do dado na mão** (UM em cima, DOIS à esquerda, TRÊS à direita), como o roteiro pede no plano 9. No prólogo, o TRÊS está à esquerda e o prólogo não muda.
 - **O mesmo contorno nos planos 9 e 11:** o pontilhado que fica quando o menino abaixa o dado é a silhueta que a Casa enche no fim dos anos. No 9, ele olha da rua, e não da mesa: de lá as casas
   tapavam o morro.
-- **O plano 13 é o 8 ao contrário:** o mesmo caco (`cacoGrande`), e a câmera recua até ele ser um ponto. Ele para de diminuir quando sumiria na tela.
-- **A sombra** (plano 14) é a frente de uma faixa reta que anda pela cidade (`naSombra`): o que ficou para trás dela passa a giz velho, casa por casa, até a mesa.
+- **O contorno tem as três arestas de dentro** (o «Y» da quina da frente), nos planos 9 e 11: só a silhueta parecia um hexágono.
+- **O caco do celeiro é um gargalo** (`gargalo`): a boca redonda, uma asa inteira, a barra de dentes e a parte de baixo quebrada em pontas, com grão escorrendo. Visto de fora, o pedaço de parede
+  deitado de antes parecia um corpo coberto por um pano. No plano 6, o pote da frente está sem ele, e ele está caído ao pé. No 8, é maior que a mesa; no 13, posto ao pé da Casa (pela velha e pelo
+  homem da faixa, entre outros), a câmera recua até ele ser um ponto.
+- **As mãos do plano 9** são a pega do prólogo (`DE_LADO`, `maoViva`) girada em volta do dado: uma mão só, com a palma e o punho.
+- **Quem aponta** (`dedoE`, `dedoD`) tem o cotovelo dobrado, o braço que afina, o punho fechado e o indicador esticado.
+- **A sombra** (plano 14) nasce ao pé da Casa aos 0,4 s, quadrada, com dois cantos por cima dos telhados e mais estreita que a cidade; perto da praça, enche tudo (`naSombra`).
 - **Tempo:** só o plano 9 mudou (7 para 8 s), com os sons dele em 4,3 e 5,9 s. O desenho que fica no muro é a cidade de dia com a Casa atrás (`cidadeComCasa`).
 - Opções novas nas pessoas (`vivo.ts`, `gente.ts`): a faixa do menino, o dedo que aponta, o riso, um olho só fechado.

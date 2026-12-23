@@ -9,7 +9,7 @@
 |---|---|---|
 | assunto | a Casa sendo feita, e por quê | uma pessoa entregue à Casa |
 | quando | o sino toca depois da s11 | o sino toca depois do altar da s17 |
-| duração | 73 s em 14 planos, mais 6 s de parede | 75 s em 16 planos, mais 5 s de parede |
+| duração | 74 s em 14 planos, mais 6 s de parede | 75 s em 16 planos, mais 5 s de parede |
 | nome no caderno | O Que Ele Contou | Noite em Claro |
 | sentimento que fica | orgulho, e uma sombra | alívio, e um incômodo |
 
@@ -84,14 +84,14 @@ volta dela nasce uma rua. O desenho cresce até tomar a tela (como no prólogo).
 | 6 | 4,5 | de dentro do escuro para a porta aberta | O **celeiro da cidade**: potes mais altos que uma pessoa, todos partidos, o grão pelo chão. No pó claro do grão, **uma fileira de pegadas** sai de perto de nós para a porta, onde a cidade está parada, olhando para elas. Nenhuma água, nenhuma lama: **foi alguém** | | a porta; nada |
 | 7 | 5,5 | **de cima, a prumo sobre a praça** · **âncora A** | A praça cheia, partida em duas metades com uma faixa de chão vazio no meio. Todos de um lado apontam para os do outro, como os dois do plano 3. Na faixa vazia, a mesa e, em cima, o dado: um pontinho. A câmera desce um pouco e as metades recuam: a faixa se alarga | `ele`, do lado esquerdo (0,8 s); `ele`, do direito (1,7 s) | os dois balões; um murmúrio que cresce e para |
 | 8 | 4,5 | perto da mesa de lance | Um caco de pote **do tamanho de uma porta** está deitado na mesa e sobra dos dois lados. A velha põe o dado ao lado dele: some, de tão pequeno. Ela olha um, olha o outro, e balança a cabeça | | o caco pesado na laje; o toque miúdo do dado |
-| 9 | 7,0 | por cima do ombro do menino, e depois **o olho dele** · **âncora B** | Ele estica o braço, pega o dado, vira-se para o fim da rua. Fecha um olho. No fundo, o morro; na frente, os dedinhos e o dado, que se ajeita, sobe um pouco e **cobre o morro exatamente**. Um segundo e meio parado: um dado do tamanho de um morro (UM em cima, DOIS na frente, TRÊS no lado). Ele abaixa a mão, e **o contorno do dado fica lá**, pontilhado, no lugar do morro. Dos dois lados do quadro, os braços que apontavam vão baixando, e as cabeças se viram para lá | | tudo se cala quando o dado se ajeita |
+| 9 | 8,0 | por cima do ombro do menino, e depois **o olho dele** · **âncora B** | Ele estica o braço, pega o dado, vira-se para o fim da rua. Fecha um olho. No fundo, o morro; na frente, os dedinhos e o dado, que se ajeita, sobe um pouco e **cobre o morro exatamente**. Um segundo e meio parado: um dado do tamanho de um morro (UM em cima, DOIS na frente, TRÊS no lado). Ele abaixa a mão, e **o contorno do dado fica lá**, pontilhado, no lugar do morro. Dos dois lados do quadro, os braços que apontavam vão baixando, e as cabeças se viram para lá | | tudo se cala quando o dado se ajeita |
 | 10 | 5,5 | de lado, corpo inteiro | Um bloco de pedra enorme sobre troncos. Uma corda só, comprida, e gente das **duas metades** puxando junta, o corpo jogado para trás. A velha põe o tronco da frente. O menino, no fim da corda, puxa também e escorrega; alguém o levanta pela túnica e ele volta à corda. **Só o fundo muda:** o morro já está cortado em degraus, e é dele que o bloco vem | | a corda estala, a pedra anda, todos no mesmo passo |
 | 11 | 7,0 | parado, em três tempos que se fundem | Na frente, à esquerda, quem olha, de costas, **ao lado de uma árvore**. No fundo, o contorno pontilhado. *1:* o menino e um broto da altura dele; o morro virou uma base baixa, com a cova. *2:* um rapaz, a árvore com o dobro dele; meia Casa, saindo da cova. *3:* um homem, debaixo da copa larga; a Casa inteira, enchendo o contorno. A mesma faixa nos três | **linha 1.3** | marteladas em compasso, cada vez mais longe |
 | 12 | 5,5 | dentro da Casa, de baixo para cima | Escuro. Uma batida no alto, outra: a última pedra do teto sai. A luz **redonda** entra de uma vez e cai no chão, cheia de pó. Duas crianças correm para dentro dela e giram de braços abertos. Na parede, uma escada sobe até a boca | | as duas batidas; a pedra cai; as crianças |
 | 13 | 5,0 | começa no caco, bem de perto, e **recua** até o quadro todo | O mesmo caco do plano 8, posto no chão por mãos das duas metades. A câmera recua, e ele diminui: é um pontinho ao pé da Casa. **O plano 8 ao contrário:** lá o dado era pequeno demais para o caco | **linha 1.4** | o caco na pedra; o vento |
 | 14 | 6,0 | de cima, a rua e a praça · **âncora C** | O sol desce atrás da Casa. A **sombra** dela, quadrada, vem pela rua: cobre um telhado, outro, o canal. As crianças correm na frente dela, brincando. Ela entra na praça e sobe na mesa de lance. O dado pequeno é o último ponto claro da cidade. A sombra o cobre | | as crianças; quando a sombra cobre o dado, nenhum som |
 
-**Total:** 73 s.
+**Total:** 74 s.
 
 ### A parede, fechando · 3 s
 Do escuro, o desenho encolhe para o muro da praça. Fica riscada nele a cidade com a Casa atrás. O Contador abaixa o braço. Os ecos voltam ao que faziam, um por um.

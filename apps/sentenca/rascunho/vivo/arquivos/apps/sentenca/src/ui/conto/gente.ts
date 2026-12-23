@@ -223,13 +223,13 @@ export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {},
     const u: P2 = [Math.sin(ang * G), Math.cos(ang * G)]; // (para onde a mão aponta)
     const n: P2 = [u[1] * lado, -u[0] * lado]; // (o lado do polegar)
     const at = (c: number, d: number): number[] => [b[0] + (u[0] * c + n[0] * d) * h, b[1] + (u[1] * c + n[1] * d) * h];
-    const mao: Forma[] = [tubo([[...b, 0.0175 * h], [...at(0.022, 0), 0.0225 * h], [...at(0.042, -0.002), 0.02 * h]])];
+    const mao: Forma[] = [ap ? tubo([[...b, 0.0135 * h], [...at(0.018, 0), 0.02 * h], [...at(0.034, -0.003), 0.0205 * h]]) : tubo([[...b, 0.0175 * h], [...at(0.022, 0), 0.0225 * h], [...at(0.042, -0.002), 0.02 * h]])];
     if (ap) {
       // (só o indicador esticado; os outros dobrados na palma, o polegar por cima deles)
-      if (h > 24) for (const i of [-1.5, -0.5, 0.5]) mao.push(tubo([[...at(0.04, i * 0.0092), 0.0072 * h], [...at(0.054, i * 0.0092 + 0.001), 0.0066 * h]]));
-      if (h > 24) mao.push(tubo([[...at(0.012, 0.016), 0.0075 * h], [...at(0.036, 0.02), 0.0062 * h], [...at(0.05, 0.007), 0.0052 * h]]));
-      const g = h > 24 ? 0.0068 : 0.0095;
-      mao.push(tubo([[...at(0.036, 0.0135), g * 1.15 * h], [...at(0.072, 0.0145), g * h], [...at(0.106, 0.013), g * 0.78 * h]]));
+      if (h > 24) for (const i of [-0.0165, -0.007, 0.0025]) mao.push(tubo([[...at(0.036, i), 0.0088 * h], [...at(0.048, i + 0.001), 0.0076 * h]]));
+      if (h > 24) mao.push(tubo([[...at(0.01, 0.015), 0.0078 * h], [...at(0.032, 0.0215), 0.0068 * h], [...at(0.047, 0.012), 0.006 * h]]));
+      const g = h > 24 ? 0.0084 : 0.0098;
+      mao.push(tubo([[...at(0.034, 0.0125), g * 1.12 * h], [...at(0.068, 0.0145), g * h], [...at(0.1, 0.012), g * 0.8 * h]]));
     } else if (h > 24) {
       // (os dedos, juntos e um pouco dobrados; o polegar solto)
       for (const [i, l] of [[-1.5, 0.03], [-0.5, 0.036], [0.5, 0.034], [1.5, 0.026]]) mao.push(tubo([[...at(0.04, i * 0.0092), 0.0066 * h], [...at(0.04 + l * 0.6, i * 0.0094 + 0.001), 0.006 * h], [...at(0.04 + l, i * 0.0086 + 0.004), 0.0046 * h]]));
@@ -237,7 +237,9 @@ export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {},
     } else mao.push(tubo([[...at(0.04, 0), 0.019 * h], [...at(0.066, 0.002), 0.012 * h]]));
     const dd: VItem[] = [];
     if (h > 24 && !ap) for (const c of [-1, 0, 1]) dd.push({ p: [at(0.047, c * 0.0095), at(0.064, c * 0.0092)], apaga: true, fino: true });
-    pele([tubo([[...m(0.42, a, j), 0.027 * h], [...m(0.6, a, j), 0.0265 * h], [...j, 0.0225 * h], [...m(0.28, j, b), 0.0245 * h], [...b, 0.0155 * h]]), ...mao], longe, dd, [[a[0], a[1], 0.07 * h]]);
+    if (h > 24 && ap) for (const c of [-0.0118, -0.0022]) dd.push({ p: [at(0.036, c), at(0.055, c)], apaga: true, fino: h < 60, e: 0.004 * h });
+    const bra = ap ? [0.0285, 0.0265, 0.0215, 0.0205, 0.0125] : [0.027, 0.0265, 0.0225, 0.0245, 0.0155]; // (o que aponta afina do ombro ao pulso)
+    pele([tubo([[...m(0.42, a, j), bra[0] * h], [...m(0.6, a, j), bra[1] * h], [...j, bra[2] * h], [...m(0.28, j, b), bra[3] * h], [...b, bra[4] * h]]), ...mao], longe, dd, [[a[0], a[1], 0.07 * h]]);
     // a manga, larga, que balança
     const f = m(manga, a, j);
     const dn = [j[1] - a[1], -(j[0] - a[0])].map((c) => c / l1);

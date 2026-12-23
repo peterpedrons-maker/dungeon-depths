@@ -2,7 +2,7 @@
 // corda; os anos; a luz que entra; o caco ao pé dela; a sombra.
 import { hash, rnd } from '../../scene/chalkdraw';
 import { type Cam, cidade3d, DADO, gente3d } from './cidadeviva';
-import { ALTO, arvore, BEIRA, cacoBarro, cacoGrande, casaNova, ceuDia, chaoDia, cidadeDia, cova, longe, MEIO, MENINO, mira, morro, morroCortado, obraNoFim, PAI, passaros, pontilhado, POVO, quinaCasa, silhuetaCasa, sol, sombraNoChao, sopro, UM_A, UM_B, VELHA, volta } from './diaviva';
+import { ALTO, arvore, BEIRA, cacoBarro, gargalo, graos, casaNova, ceuDia, chaoDia, cidadeDia, cova, longe, MEIO, MENINO, mira, morro, morroCortado, obraNoFim, PAI, passaros, pontilhado, POVO, quinaCasa, silhuetaCasa, sol, sombraNoChao, sopro, UM_A, UM_B, VELHA, volta } from './diaviva';
 import { ceu, nuvens } from './estrelaviva';
 import { costas, tubo } from './gente';
 import { DE_LADO, maoViva, MEIA_ARESTA, ondeFica, poeEm, vez } from './maoviva';
@@ -33,12 +33,23 @@ export const mesmaCorda = (t: number): VCena => {
   // os troncos, que rolam
   const ro: VItem[] = [];
   const R0 = 2.35;
-  const casca = (x: number, y: number, g: number): number[][] => Array.from({ length: 15 }, (_, k) => { const a = (k / 14) * TAU; const l = R0 * (0.95 + 0.09 * Math.sin((a - g) * 3 + 1) + 0.04 * Math.sin((a - g) * 7)); return [x + Math.cos(a) * l, y + Math.sin(a) * l]; }); // (torto: é tronco, não roda)
-  const tronco = (x: number, y: number, g: number): VItem[] => {
-    const o: VItem[] = [{ f: [[x + 0.4, y - R0], [x + 4.4, y - R0 - 1.7], [x + 6, y - 1.7], [x + 4.4, y + R0 - 1.7], [x + 0.4, y + R0]], k: 0 }, { f: [[x, y - R0], [x + 4, y - R0 - 1.7], [x + 5.9, y - 1.7], [x + 4, y + R0 - 1.7], [x, y + R0]], k: 0.3, t: 5 }, { p: [[x, y - R0], [x + 4, y - R0 - 1.7]] }];
-    o.push({ f: casca(x, y, g), k: 0 }, { f: casca(x, y, g), k: 0.6, t: 1 }, { p: casca(x, y, g), e: 0.5 }, { p: roda(x + 0.15, y - 0.1, R0 * 0.62, 9), apaga: true, fino: true });
-    // (os anéis da madeira e uma racha, que gira com ele)
-    o.push({ p: roda(x, y, R0 * 0.28, 8), apaga: true, fino: true }, { p: [[x + Math.cos(g) * R0 * 0.25, y + Math.sin(g) * R0 * 0.25], [x + Math.cos(g + 0.12) * R0 * 0.9, y + Math.sin(g + 0.12) * R0 * 0.9]], apaga: true });
+  // um tronco DEITADO, atravessado debaixo da pedra: comprido, saindo para o lado de cá; a casca corre no comprimento e a ponta cortada mostra os anéis
+  // (x, y) = o meio da ponta; `l` = quanto dele se vê para trás; `g` = o quanto já rolou
+  const EIXO = [0.72, -0.69]; // (para o fundo: à direita e para cima, como as arestas da pedra)
+  const tronco = (x: number, y: number, g: number, l = 11): VItem[] => {
+    const N = [-EIXO[1], EIXO[0]]; // (atravessado no eixo)
+    const bx2 = x + EIXO[0] * l;
+    const by2 = y + EIXO[1] * l;
+    const cn = (a: number, u = 0): number[] => { const c0 = Math.cos(a) * R0 * 0.8; const s0 = Math.sin(a) * R0; return [x + EIXO[0] * u + c0 * 0.92 + s0 * 0.12, y + EIXO[1] * u + s0 + c0 * 0.18]; };
+    const w = (m: number, u: number) => [x + EIXO[0] * u + N[0] * R0 * m, y + EIXO[1] * u + N[1] * R0 * m];
+    const corpo = [w(-0.95, 0), w(-1, l * 0.5), w(-0.93, l), [bx2 + 0.9, by2 - 0.4], w(0.93, l), w(1.02, l * 0.45), w(0.95, 0)];
+    const o: VItem[] = [{ f: corpo, k: 0 }, { f: corpo, k: 0.34, t: 0 }, { f: [w(0.1, 0), w(0.1, l), w(0.95, l), w(0.95, 0)], k: 0.2, x: true }];
+    // (a casca: riscos compridos que passam por cima quando ele rola; um nó de galho)
+    for (let k = 0; k < 6; k++) { const a = (((g + (k * TAU) / 6) % TAU) + TAU) % TAU; if (a < Math.PI) { const m = -Math.cos(a) * 0.86; o.push({ p: [w(m, 0.8 + (k % 3) * 1.1), w(m * 1.04, l * 0.5), w(m, l - 0.5 - (k % 2) * 2)], c: true, fino: true, t: 1 }); if (k === 1) o.push({ p: roda(...(w(m * 0.8, l * 0.42) as [number, number]), 0.75, 8, 0.5), fino: true, t: 1 }); } }
+    o.push({ p: [...corpo], e: 0.55 });
+    const p = Array.from({ length: 19 }, (_, k) => cn((k / 18) * TAU));
+    const an = (r: number) => p.map(([a, b], k) => { const q = 1 + 0.08 * Math.sin((k / 18) * TAU * 3 - g * 3); return [x + 0.2 + (a - x) * r * q, y + (b - y) * r * q]; });
+    o.push({ f: p, k: 0 }, { f: p, k: 0.9, t: 1 }, { p, e: 0.6 }, { p: an(0.68), c: true, apaga: true, fino: true }, { p: an(0.36), c: true, apaga: true, fino: true }, { p: [[x + 0.2, y], [x + 0.2 + Math.cos(g) * R0 * 0.75, y + Math.sin(g) * R0 * 0.9]], apaga: true, fino: true });
     return o;
   };
   const giro = (X * 0.4) / R0;
@@ -83,7 +94,7 @@ export const mesmaCorda = (t: number): VCena => {
   const corda: VItem[] = [{ p: rope, c: true, e: 1.5, apaga: true }, { p: rope, c: true, e: 0.75 }];
   for (let k = 0; k + 1 < rope.length; k++) corda.push({ p: [[rope[k][0] + 1, rope[k][1] - 0.3], [rope[k][0] + 1.8, rope[k][1] + 0.3]], apaga: true, fino: true });
   // o menino, no fim da corda, perto do bloco: puxa, escorrega no 1º arranque, alguém o levanta pela túnica, e ele volta
-  const kx = 60 + X * 0.12;
+  const kx = 57.2 + X * 0.12 + 2.6 * de(t, 1.6, 2.0) * (1 - de(t, 2.5, 3));
   const cai = de(t, 1.25, 1.5) * (1 - de(t, 2.05, 2.5));
   const ergue = Math.sin(cl((t - 1.95) / 0.6) * Math.PI);
   const puxa: Pose = { le: [-36, -20], ld: [32, 10], be: [60, 80], bd: [60, 80], inc: 22, cab: -6 };
@@ -95,12 +106,12 @@ export const mesmaCorda = (t: number): VCena => {
   if (ergue > 0.02 || cai > 0.5) frente.splice(0, frente.length, ...figura(68 + X * 0.12, Y, 33, { le: [-24, -8], ld: [24, 4], be: [-60, -30], bd: [40, 70], inc: -10 * de(t, 1.6, 1.95) * (1 - de(t, 2.5, 2.8)) + 6, cab: -8 }, { ...UM_A, rosto: de(t, 1.6, 1.8) * (1 - de(t, 2.5, 2.7)) > 0.5 ? -1 : 1, vento: sopro(t, 50), pegaE: [kx + 0.5, Y - 12.5 - 3.2 * ergue + 3 * cai, -1], pegaD: [73 + X * 0.12, my(73), 1] }), ...LISTA.flatMap(([x, h, r], n) => (n % 2 || !n ? [] : corpo(x, h, r, n))));
   // a velha, ajoelhada na frente do bloco: põe o tronco
   const poe = suave((t - 0.2) / 0.8);
-  const vx = bx + W + 8.5 + 1.5 * de(t, 2.4, 3);
+  const vx = bx + W + 11 + 1.5 * de(t, 2.4, 3);
   const tx = bx + W + mix(6, 1.8, poe);
-  const velha = figura(vx, Y + 5.4, 30, { le: [-14, 84], ld: [-3, 88], be: [-40, -60], bd: [-40, -60], inc: -26 + 7 * poe, cab: 6 }, { ...VELHA, rosto: -1, vento: sopro(t, vx), pegaE: [tx + 1.8, Y + 1.2, -1], pegaD: [tx + 5, Y + 1.8, -1] });
+  const velha = figura(vx, Y + 5.4, 30, { le: [-14, 84], ld: [-3, 88], be: [-40, -60], bd: [-40, -60], inc: -26 + 7 * poe, cab: 6 }, { ...VELHA, rosto: -1, vento: sopro(t, vx), pegaE: [tx + 3.6, Y - 1.4, -1], pegaD: [tx + 6.6, Y - 3.4, -1] });
   const po: VItem[] = [];
   if (vel > 2) for (let k = 0; k < 14; k++) { const u = (t * 2.2 + k * 0.37) % 1; po.push({ f: roda(a + (k / 14) * (W + 6) - 4 * u, Y + 2 - 4 * u * (k % 3) * 0.5, 0.6 + 2.2 * u, 8, 0.5 + 1.5 * u), k: 0.4 * (1 - u), t: 1, v: true }); }
-  c.g.push({ i, ferve: 0 }, { i: ro, ferve: 3 }, { i: [...bl], ferve: 4, dy: tre }, { i: gente, ferve: 2 }, { i: corda }, { i: [...kid, ...frente], ferve: 2 }, { i: tronco(tx + 2, Y + 2.8, 0.4), ferve: 3 }, { i: velha, ferve: 2 }, { i: po });
+  c.g.push({ i, ferve: 0 }, { i: ro, ferve: 3 }, { i: [...bl], ferve: 4, dy: tre }, { i: gente, ferve: 2 }, { i: corda }, { i: [...kid, ...frente], ferve: 2 }, { i: tronco(tx + 1.4, Y + 3.2, 0.4, 13), ferve: 3 }, { i: velha, ferve: 2 }, { i: po });
   return c;
 };
 
@@ -136,9 +147,21 @@ export const osAnos = (t: number): VCena => {
   const px = 33;
   g.push(...sombraNoChao(px, 48.4, h * 0.7), ...(cp > 4 ? [{ f: roda(ax + 12, 51.5, cp * 1.1, 16, 2.4), k: 0 } as VItem] : sombraNoChao(ax, 47.6, 9, 0.7)));
   // ele: a mesma faixa nos três. O menino estica o braço para o contorno; o rapaz leva um maço no ombro; o homem, a mão na cintura
-  const olha: Pose = idade < 0.5 ? { ...EM_PE, bd: [mix(20, 112, de(t, 0.5, 1.0) * (1 - de(t, 1.6, 1.9))), mix(10, 116, de(t, 0.5, 1.0) * (1 - de(t, 1.6, 1.9)))] } : idade < 1.5 ? { ...EM_PE, bd: [40, 170] } : { ...EM_PE, le: [-8, -4], be: [-46, 44], cab: 5 * Math.sin(t * 1.1) };
+  const olha: Pose = idade < 0.5 ? { ...EM_PE, bd: [mix(20, 112, de(t, 0.5, 1.0) * (1 - de(t, 1.6, 1.9))), mix(10, 116, de(t, 0.5, 1.0) * (1 - de(t, 1.6, 1.9)))] } : idade < 1.5 ? { ...EM_PE, be: [-12, -4], bd: [14, 8], cab: 5 } : { ...EM_PE, le: [-8, -4], be: [-46, 44], cab: 5 * Math.sin(t * 1.1) };
   const ele = figura(px, 48.4, h, olha, { ...(idade < 0.5 ? MENINO : { ...MENINO, crianca: false, saia: idade < 1.5 ? 0.09 : 0.12, listras: idade < 1.5 ? 1 : 2 }), rosto: 2, vento: sopro(t, 33) * 1.4 });
-  if (idade > 0.6 && idade < 1.4) ele.push({ p: [[px + 1.2, 48.4 - h * 0.7], [px + 6.4, 48.4 - h * 1.02]], e: 0.6 }, { f: [[px + 5, 48.4 - h * 1.12], [px + 8, 48.4 - h * 0.98], [px + 7.2, 48.4 - h * 0.86], [px + 4.2, 48.4 - h * 1]], k: 0 }, { f: [[px + 5, 48.4 - h * 1.12], [px + 8, 48.4 - h * 0.98], [px + 7.2, 48.4 - h * 0.86], [px + 4.2, 48.4 - h * 1]], k: 0.9 });
+  // A FAIXA, a mesma nas três idades: em volta do cabelo escuro, o nó, e as duas pontas compridas que o vento leva para trás. (Maior que a da figura: é ela que
+  // diz que os três são um só)
+  const crn = idade < 0.5 ? 1 : 0;
+  const hy = 48.4 - h * mix(0.885, 0.815, crn);
+  const hr = h * mix(0.074, 0.1, crn);
+  const fx = (b: VItem[]) => ele.push(...b);
+  const pontas9 = [0, 1].map((n) => Array.from({ length: 6 }, (_, k) => { const u = k / 5; return [px - hr * 0.8 - (2.6 + 0.8 * crn + 0.5 * n) * u, hy - 0.3 + u * (-0.5 + 2.9 * n) + u * 0.6 * Math.sin(t * 5.2 - u * 4 + n * 1.3), mix(0.26, 0.42, u)]; }));
+  for (const p of pontas9) fx([{ f: tubo(p)(0.5), k: 0 }]);
+  fx([{ f: roda(px, hy - 0.15, hr * 1.02, 16, hr * 1.12), k: 0 }, { f: roda(px, hy - 0.15, hr * 0.98, 16, hr * 1.08), k: 0 }, { p: roda(px, hy - 0.15, hr, 18, hr * 1.1), fino: true }]);
+  const tira = [[px - hr * 1.02, hy - 0.62], [px, hy - 0.46], [px + hr * 1.02, hy - 0.62], [px + hr * 1.02, hy + 0.0], [px, hy + 0.2], [px - hr * 1.02, hy + 0.0]];
+  fx([{ f: tira.map(([a, b], k) => [a, b + (k < 3 ? -0.22 : 0.22)]), k: 0 }, { f: tira, k: 1, t: 3 }]);
+  for (const p of pontas9) fx([{ f: tubo(p)(0), k: 1, t: 3 }]);
+  fx([{ f: roda(px - hr * 0.95, hy - 0.25, 0.42, 8), k: 1, t: 3 }]);
   c.g.push({ i, ferve: 0 }, { i: g, ferve: 0 }, { i: arvore(ax, 47.6, ah, cp, t), ferve: 3 }, { i: ele, ferve: 2 });
   c.dia = 1 - 0.85 * noite;
   return c;
@@ -227,7 +250,20 @@ export const luzEntra = (t: number): VCena => {
   if (luz > 0) for (let k = 0; k < 80; k++) { const v = q(); const y = 4 + ((v * 50 + t * (1.2 + 1.6 * q())) % 50); const w = mix(BR * 0.9, RX * 0.95, (y - BY) / (CY - BY)); const x = BX + (q() * 2 - 1) * w + 0.8 * Math.sin(t * 1.2 + k); po.push({ dot: [x, y, 0.16 + 0.2 * q()], t: k % 3 ? 2 : 3 }); }
   // a última pedra: cai e se parte
   const qd = cl((t - SAI) / (CHAO - SAI));
-  if (t > SAI && t < CHAO) { const y = mix(BY + 2, CY, qd * qd); po.push({ f: roda(BX, y, BR * (0.62 + 0.25 * qd), 12, BR * (0.3 + 0.12 * qd)), k: 0 }, { f: roda(BX, y, BR * (0.62 + 0.25 * qd), 12, BR * (0.3 + 0.12 * qd)), k: 0.8, t: 0 }, { p: roda(BX, y, BR * (0.62 + 0.25 * qd), 12, BR * (0.3 + 0.12 * qd)), e: 0.6 }); }
+  if (t > SAI && t < CHAO) {
+    // (já se solta partida em três, cada parte girando; a sombra delas cresce no chão)
+    for (let k = 0; k < 3; k++) {
+      const a0 = (k / 3) * TAU + 0.5;
+      const y = mix(BY + 2, CY - 2, qd * qd) + (k - 1) * 3.4 * qd;
+      const x = BX + Math.cos(a0) * (2.5 + 6.5 * qd);
+      po.push({ f: roda(x, CY + (k - 1) * 1.6, 2 + 3 * qd, 12, 0.6 + 0.9 * qd), k: 0.5, x: true });
+      const g0 = a0 + (k % 2 ? -1 : 1) * 2.6 * qd;
+      const R1 = BR * (0.62 + 0.3 * qd);
+      const pd = [[0, 0], [0.5, -0.42], [0.86, -0.4], [1, -0.08], [0.93, 0.3], [0.62, 0.52], [0.34, 0.24]].map(([u, v]) => { const p = (u - 0.55) * R1; const q0 = v * R1; return [x + p * Math.cos(g0) - q0 * Math.sin(g0), y + (p * Math.sin(g0) + q0 * Math.cos(g0)) * 0.7]; });
+      const gr = pd.map(([p, q0]) => [p, q0 + 1.5]);
+      po.push({ f: gr, k: 0 }, { f: gr, k: 0.3, t: 5 }, { p: [...gr, gr[0]], e: 0.4 }, { f: pd, k: 0 }, { f: pd, k: 0.75, t: 0 }, { p: [...pd, pd[0]], e: 0.6 });
+    }
+  }
   const pos = t - CHAO;
   if (pos > 0) {
     for (let k = 0; k < 9; k++) { const a = (k / 9) * TAU + 0.4; const r = (4 + 5 * q()) * (1 - Math.exp(-pos * 9)); po.push(...cacoBarro(BX + Math.cos(a) * r * 1.5, CY + Math.sin(a) * r * 0.42, 1 + 1.4 * q(), a, k + 90)); }
@@ -271,28 +307,28 @@ export const cacoAoPe = (t: number): VCena => {
       const q = R.L.ponto(S);
       if (!q) return o;
       const k = q.k;
-      const cy = q.y - (t < PO ? 0.16 * k * (1 - (t / PO) ** 2) : 0);
-      const larg2 = (2.5 * k) / 102; // (2,5 m)
+      const cy = q.y + 0.04 * k - (t < PO ? 0.16 * k * (1 - (t / PO) ** 2) : 0);
+      const alto = 1.5 * k; // (1,5 m: chega ao peito de quem o põe)
       // quem o trouxe: curvados, as mãos nele; depois se levantam, dão um passo para trás e olham para cima
       const sobe = suave((t - 0.7) / 0.6);
       const G2: VItem[] = [];
       const F: VItem[] = [];
-      for (const [x, z, h, r2, lado] of [[-1.62, 0.25, 1.74, UM_A, 1], [1.62, 0.2, 1.72, { ...MENINO, crianca: false, saia: 0.12, listras: 2 }, -1], [-0.95, 0.75, 1.68, UM_B, 1], [0.95, 0.8, 1.7, POVO[0], -1]] as [number, number, number, Roupa, 1 | -1][]) {
+      for (const [x, z, h, r2, lado] of [[-1.85, 0.25, 1.62, VELHA, 1], [1.85, 0.2, 1.74, { ...MENINO, crianca: false, saia: 0.12, listras: 2 }, -1], [-1.15, 0.95, 1.68, UM_B, 1], [1.15, 1.0, 1.7, POVO[0], -1]] as [number, number, number, Roupa, 1 | -1][]) {
         const X = x - lado * 0.55 * sobe;
         const w = R.L.ponto([S[0] + X, S[1], S[2] + z]);
         if (!w) continue;
         const H = h * w.k;
         if (H < 1.6) { F.push({ p: [[w.x, w.y], [w.x, w.y - H * 0.75]] }, { dot: [w.x, w.y - H * 0.9, 0.22] }); continue; }
-        const po: Pose = mistura({ le: [-26 * lado - 8, 14 * lado], ld: [30 * lado, -26 * lado], be: [40 * lado, 40 * lado], bd: [40 * lado, 40 * lado], inc: 44 * lado, cab: 4 * lado }, { ...EM_PE, inc: -3 * lado, cab: -9 * lado }, sobe);
-        const mao = sobe < 0.12 ? { pegaE: [q.x - lado * 1.06 * k, cy - 0.28 * k, -lado], pegaD: [q.x - lado * 0.98 * k, cy - 0.16 * k, -lado] } : {};
+        const po: Pose = mistura({ le: [-26 * lado - 8, 14 * lado], ld: [30 * lado, -26 * lado], be: [40 * lado, 40 * lado], bd: [40 * lado, 40 * lado], inc: 26 * lado, cab: 6 * lado }, { ...EM_PE, inc: -3 * lado, cab: -9 * lado }, sobe);
+        const mao = sobe < 0.12 ? { pegaE: [q.x - lado * 1.18 * k, cy - 0.42 * k, -lado], pegaD: [q.x - lado * 1.02 * k, cy - 0.66 * k, -lado] } : {};
         (z > 0.5 ? G2 : F).push(...figura(w.x, w.y, H, po, { ...r2, rosto: lado, vento: 0.2 + 0.25 * Math.sin(t * 2.3 + x), ...(z > 0.5 ? {} : mao) }));
       }
       const sm = k > 3 ? [{ f: [[q.x - 1.2 * k, q.y - 0.12 * k], [q.x + 1.2 * k, q.y - 0.12 * k], [q.x + 1.6 * k, q.y + 0.22 * k], [q.x - 0.8 * k, q.y + 0.24 * k]], k: 0.0 } as VItem, ...Array.from({ length: 9 }, (_, n): VItem => ({ p: [[q.x + (-1 + n * 0.24) * k, q.y - 0.06 * k], [q.x + (-0.7 + n * 0.25) * k, q.y + 0.22 * k]], fino: true, t: 5 }))] : [];
-      const lm = Math.max(larg2, 0.044); // (de longe: um pontinho claro, que não some)
+      const lm = Math.max(alto, 3.4); // (de longe: um pontinho claro, que não some)
       const po2: VItem[] = [];
       const s = t - PO;
       if (s > 0 && s < 0.8) for (let n = 0; n < 12; n++) po2.push({ f: roda(q.x + (-1.2 + (n / 11) * 2.4) * k * (1 + 0.2 * s), q.y - 0.06 * k * s * (n % 3), (0.05 + 0.12 * s) * k, 8, (0.04 + 0.08 * s) * k), k: 0.5 * (1 - s / 0.8), t: 1, v: true });
-      return [...o, ...G2, ...sm, ...cacoGrande(q.x, cy, lm), ...F, ...po2];
+      return [...o, ...G2, ...sm, ...(k > 4 ? graos(q.x + 0.5 * k, q.y + 0.1 * k, 0.8 * k, 0.12 * k, 4) : []), ...gargalo(q.x, cy, lm, 0, 0.42), ...F, ...po2];
     },
     ceu: ceuDia(t + 8, { sol: [16, 4, 3.6], passaros: [[10, 10, 6, 1.3, 5]] }),
   }).cena;
@@ -306,7 +342,7 @@ export const aSombra = (t: number): VCena => {
   const p: [number, number, number] = [mix(1.2, 5.2, u), mix(16, 2.9, u), mix(-13, 4.6, u)];
   const cam: Cam = { p, yaw: mix(4.5, 9, u), pitch: mix(-13.5, -17, u), f: 60 };
   // (a frente da sombra: chega ao dado no instante COBRE)
-  const zf = t < COBRE ? mix(112, 8.5, cl((t - 0.35) / (COBRE - 0.35)) ** 0.52) : mix(8.5, -14, cl((t - COBRE) / 0.9));
+  const zf = t < COBRE ? mix(106, 8.5, cl((t - 0.3) / (COBRE - 0.3)) ** 0.52) + 8 * (t < 0.3 ? 1 : 0) : mix(8.5, -14, cl((t - COBRE) / 0.9));
   const fim = de(t, COBRE, COBRE + 0.7);
   // (quadrada e mais estreita que a cidade enquanto se vê de cima; depois enche tudo)
   const enche = suave((46 - zf) / 26);
@@ -379,7 +415,7 @@ const estendido = (t: number): VCena => {
   const sobe = suave((t - 0.75) / 0.6);
   // do outro lado da mesa, as duas metades: um dedo contra o outro
   const g2: VItem[] = [];
-  for (const [n, [x, h, l]] of ([[24, 47, 1], [84, 46, -1], [101, 48, -1], [116, 45, -1]] as [number, number, 1 | -1][]).entries()) { const ap = n === 0 || n === 2; g2.push(...figura(x, 62, h, { ...EM_PE, ...(l > 0 ? { bd: [ap ? 86 : 20, ap ? 92 + 5 * Math.sin(t * 5) : 30] } : { be: [ap ? -86 : -20, ap ? -92 - 5 * Math.sin(t * 5 + 1) : -30] }), inc: l * 4 }, { ...POVO[n % 4], rosto: l, vento: sopro(t, x), ...(ap ? (l > 0 ? { dedoD: 1 } : { dedoE: 1 }) : {}) } as Roupa)); }
+  for (const [n, [x, h, l]] of ([[24, 47, 1], [84, 46, -1], [101, 48, -1], [116, 45, -1]] as [number, number, 1 | -1][]).entries()) { const ap = n === 0 || n === 2; g2.push(...figura(x, 62, h, { ...EM_PE, ...(l > 0 ? { bd: [ap ? 62 : 20, ap ? 100 + 5 * Math.sin(t * 5) : 30] } : { be: [ap ? -62 : -20, ap ? -100 - 5 * Math.sin(t * 5 + 1) : -30] }), inc: l * 4 }, { ...POVO[n % 4], rosto: l, vento: sopro(t, x), ...(ap ? (l > 0 ? { dedoD: 1 } : { dedoE: 1 }) : {}) } as Roupa)); }
   const mesa: VItem[] = [];
   const top = [[-8, Y], [128, Y], [150, Y + 13], [-30, Y + 13]];
   mesa.push({ f: top, k: 0 }, { f: top, k: 0.34, t: 5 }, { p: [top[0], top[1]], e: 0.8 }, { f: [[-8, Y + 13], [128, Y + 13], [128, 64], [-8, 64]], k: 0 }, { f: [[-8, Y + 13], [128, Y + 13], [128, 64], [-8, 64]], k: 0.14, t: 5 }, { p: [[-8, Y + 13], [128, Y + 13]], e: 0.8 }, { p: Array.from({ length: 58 }, (_, n) => [-8 + n * 2.4, Y + (n % 2 ? 16.4 : 14.4)]), t: 1 });
@@ -396,21 +432,30 @@ const estendido = (t: number): VCena => {
   const co = [mix(84, mix(87, 84, sobe), vai), mix(66, mix(56, 45, sobe), vai)];
   const pele = [tubo([[co[0], co[1], 2.7], [mix(co[0], pul[0], 0.45), mix(co[1], pul[1], 0.45), 2.3], [pul[0], pul[1], 0.215 * S]])];
   const pano = [tubo([[62, 50, 6.2], [mix(65, co[0], 0.55), mix(52, co[1], 0.55), 4.8], [co[0], co[1], 4]]), tubo([[co[0], co[1], 4], [mix(co[0], pul[0], 0.2), mix(co[1], pul[1], 0.2), 3.8]])];
-  c.g.push({ i: longe(g2, 5), ferve: 3 }, { i: mesa, ferve: 0 }, { i: cacoGrande(8, Y + 6, 0.82), ferve: 4 }, { i: vai < 0.02 ? dado(pos.x, pos.y, pos.s, pos.m) : [], ferve: 4 }, { i: costas(50, 26, 8.6, { cab: 9 * vai - 4 * sobe, cabelo: 'curto', bordado: 1, vento: 0.15 + 0.08 * Math.sin(t * 1.8), t, crianca: true, faixa: true, pano, pele }), ferve: 2 }, { i: mm, ferve: 3, treme: 0.05 });
+  c.g.push({ i: longe(g2, 5), ferve: 3 }, { i: mesa, ferve: 0 }, { i: [...graos(12, Y + 9, 15, 2.6, 3), ...gargalo(9, Y + 7.6, 36, 5, 0.27)], ferve: 4 }, { i: vai < 0.02 ? dado(pos.x, pos.y, pos.s, pos.m) : [], ferve: 4 }, { i: costas(50, 26, 8.6, { cab: 9 * vai - 4 * sobe, cabelo: 'curto', bordado: 1, vento: 0.15 + 0.08 * Math.sin(t * 1.8), t, crianca: true, faixa: true, pano, pele }), ferve: 2 }, { i: mm, ferve: 3, treme: 0.05 });
   return c;
 };
+// (a mão direita dele, vista de frente: a palma para cima, o dado em cima das pontas dos dedos, o punho reto na linha do braço)
+const MAOF = junta(junta(giro(22, -48), inversa(junta(gx(90), gy(270)))), junta(junta(gx(2), junta(gy(12), gz(-42))), junta(inversa(DE_LADO.d), DE_LADO.m)));
 const umOlho = (t: number): VCena => {
-  // de frente: ele se virou para o fim da rua (que está atrás de nós)
-  const c = cidadeDia(t + 26, { p: [-1.5, 2.2, 57], yaw: 186, pitch: 4, f: 58 }, { so: true, semMesa: true, ceu: [...nuvens(t + 20)] }).cena;
+  // de frente: ele se virou para o fim da rua (que está atrás de nós); atrás dele, a praça, as casas, a gente
+  const c = cidadeDia(t + 26, { p: [-1.5, 2.2, 9], yaw: -9, pitch: 5, f: 62 }, { semMesa: true, semVaral: true, casa: () => [], ceu: [...nuvens(t + 20)] }).cena;
+  for (const g of c.g) g.i = longe(g.i, 5);
   const s = t - VE;
-  const ergue = suave(s / 0.5);
-  const fe = s > 0.62;
-  const X = mix(48, 38, ergue) + 1.2 * de(s, 0.6, 0.9);
-  const Y = mix(52, 13, ergue);
-  const hs: number[][] = [];
-  const f = figura(70, 106, 98, { ...EM_PE, bd: [14, 6], inc: -1.5, cab: -7 * de(s, 0.45, 0.7) }, { ...MENINO, rosto: 0, vento: sopro(t, 54), pegaE: [X, Y, 1], ...(fe ? { pisca1: 1 as const } : {}) }, hs);
-  const m = hs[0] ?? [X, Y];
-  c.g.push({ i: f, ferve: 2 }, { i: dado(m[0], m[1] - 6, 5.2, giro(14, -48)), ferve: 4 });
+  const ergue = suave(s / 0.45);
+  const fe = s > 0.6;
+  const S = 10;
+  const E = gz(-12 * (1 - ergue));
+  const M = junta(E, MAOF);
+  const dx = mix(35, 27, ergue);
+  const dy = mix(38, 10.5, ergue) + 0.25 * Math.sin(t * 5);
+  const [mx, my] = poeEm(dx, dy, S, M, DE_LADO.p);
+  const pu = ondeFica(mx, my, S, M, [0, -1.25, 0]);
+  const f = figura(74, 106, 98, { ...EM_PE, bd: [14, 6], inc: -1.5, cab: -7 * de(s, 0.45, 0.7) }, { ...MENINO, rosto: 0, vento: sopro(t, 54), pegaE: [pu[0], pu[1], 1], ...(fe ? { pisca1: 1 as const } : {}) });
+  const m = maoViva(mx, my, S, { m: M, dedos: DE_LADO.dedos, pol: DE_LADO.pol, manga: 0 });
+  // (o dado por cima: ele se apoia na mão, que vem por baixo e pelo lado)
+  const D = dado(dx, dy - 0.6, 4.2, junta(E, giro(22, -48)), { e: 0.5 });
+  c.g.push({ i: f, ferve: 2 }, { i: [...m, ...D], ferve: 3 });
   return c;
 };
 const oQueEleVe = (t: number): VCena => {
@@ -447,8 +492,8 @@ const oQueEleVe = (t: number): VCena => {
   for (const [n, [x, l, r2, t0]] of ([[4, 1, UM_A, 4.45], [116, -1, UM_B, 4.75]] as [number, 1 | -1, Roupa, number][]).entries()) {
     const ba = suave((t - t0) / 0.9);
     const vira = t > BAIXA + 0.35 + n * 0.3;
-    const g = mix(84, 12, ba) + (1 - ba) * 3 * Math.sin(T * 6 + n);
-    la.push(...figura(x, 92, 74, { ...EM_PE, ...(l > 0 ? { bd: [g, mix(90, 8, ba)] } : { be: [-g, -mix(90, 8, ba)] }), inc: l * 4 * (1 - ba), cab: vira ? l * 5 : -l * 2 }, { ...r2, rosto: vira ? 2 : l, vento: sopro(T, x), ...(ba < 0.4 ? (l > 0 ? { dedoD: 1 } : { dedoE: 1 }) : {}) } as Roupa));
+    const g = mix(64, 12, ba) + (1 - ba) * 3 * Math.sin(T * 6 + n);
+    la.push(...figura(x, 92, 74, { ...EM_PE, ...(l > 0 ? { bd: [g, mix(101, 8, ba)] } : { be: [-g, -mix(101, 8, ba)] }), inc: l * 4 * (1 - ba), cab: vira ? l * 5 : -l * 2 }, { ...r2, rosto: vira ? 2 : l, vento: sopro(T, x), ...(ba < 0.4 ? (l > 0 ? { dedoD: 1 } : { dedoE: 1 }) : {}) } as Roupa));
   }
   c.g.push({ i: traco, ferve: 3 }, { i: longe(la, 4), ferve: t > CASOU && t < BAIXA ? 0 : 3 }, { i: mao, ferve: 4 });
   return c;

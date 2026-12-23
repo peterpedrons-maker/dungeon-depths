@@ -5,7 +5,8 @@
 import { hash, rnd } from '../../scene/chalkdraw';
 import { cidade3d, DADO, pontoCasa, type Cam, type Cidade, type Dano, type Extra, type Risco } from './cidadeviva';
 import { nuvens } from './estrelaviva';
-import { cl, figura, mix, roda, type Pose, type Roupa, type VCena, type VItem } from './vivo';
+import { tubo } from './gente';
+import { cl, figura, mix, roda, type Pose, type Roupa, type VItem } from './vivo';
 
 const TAU = Math.PI * 2;
 type V3 = [number, number, number];
@@ -174,8 +175,6 @@ export const forno = (x: number, y: number, k: number, t: number): VItem[] => {
   if (u > 0.2) o.push({ f: roda(px - r * 0.14, py - r * 0.12, r * 0.25, 12, r * 0.13), k: 0 }, { f: roda(px - r * 0.14, py - r * 0.13, r * 0.23, 12, r * 0.12), k: 0.95 }, ...[0, 1].map((n): VItem => ({ p: [0, 1, 2, 3].map((m) => [px - r * 0.3 + n * r * 0.3 + Math.sin(m * 1.8 - t * 4 + n) * r * 0.08, py - r * (0.32 + m * 0.16)]), c: true, fino: true, t: 5 })));
   return o;
 };
-export type { Risco, V3 };
-export type CenaV = VCena;
 
 // ══ O JARRO ══ (x, y) = o meio da base; `h` = a altura; `ang` = tombado (graus). `racha` = colado de novo: as linhas da emenda; `falta` = o buraco do último caco
 const JARRO = [[-0.21, 0], [-0.46, -0.22], [-0.5, -0.42], [-0.38, -0.68], [-0.17, -0.84], [-0.27, -1], [0.27, -1], [0.17, -0.84], [0.38, -0.68], [0.5, -0.42], [0.46, -0.22], [0.21, 0]];
@@ -195,6 +194,12 @@ export const jarro = (x: number, y: number, h: number, ang = 0, o: { racha?: boo
   const i: VItem[] = [{ f: JARRO.map((p) => at([p[0] * 1.09, p[1] * 1.05 + 0.02])), k: 0 }, { f, k: 0.55, t: 0 }, { f: [[-0.21, 0], [-0.46, -0.22], [-0.5, -0.42], [-0.38, -0.68], [-0.17, -0.84], [-0.05, -0.8], [-0.16, -0.42], [-0.08, 0]].map(at), k: 0.5, t: 1, v: true }];
   i.push({ p: z(-0.5, 0.46), apaga: true, e: Math.max(0.28, h * 0.03) }, { p: [[-0.42, -0.62], [0, -0.58], [0.42, -0.62]].map(at), c: true, apaga: true, fino: h < 12, e: 0.02 * h }, { p: [[-0.47, -0.3], [0, -0.25], [0.47, -0.3]].map(at), c: true, apaga: true, fino: h < 12, e: 0.02 * h });
   i.push({ p: f, e }, { p: [[-0.25, -0.95], [0, -0.92], [0.25, -0.95]].map(at), c: true, apaga: true, fino: h < 12, e: 0.02 * h });
+  // (a asa, do gargalo ao ombro)
+  const asa = Array.from({ length: 11 }, (_, k) => { const u = k / 10; const v = 1 - u; const p = [0, 1].map((j) => v * v * v * [-0.19, -0.88][j] + 3 * v * v * u * [-0.5, -1.06][j] + 3 * v * u * u * [-0.78, -0.74][j] + u * u * u * [-0.42, -0.6][j]); return [...at(p), 0.042 * h]; });
+  i.unshift({ f: tubo(asa)(0.7), k: 0 }, { f: tubo(asa)(0), k: 0.85, t: 1 });
+  // (e a boca, redonda, escura)
+  const bo = Array.from({ length: 15 }, (_, n) => at([Math.cos((n / 14) * TAU) * 0.2, -1 + Math.sin((n / 14) * TAU) * 0.055]));
+  i.push({ f: bo, k: 0 }, { p: bo, e: e * 0.6 });
   if (o.racha) for (const r of [[[-0.17, -0.84], [-0.06, -0.7], [0.02, -0.62], [0.06, -0.38], [-0.08, -0.24], [-0.02, 0]], [[-0.48, -0.48], [-0.28, -0.42], [-0.16, -0.5], [0.02, -0.62]], [[0.06, -0.38], [0.24, -0.3], [0.3, -0.12], [0.28, 0]], [[-0.08, -0.24], [-0.3, -0.16], [-0.42, -0.19]], [[0.3, -0.66], [0.24, -0.8]], [[0.43, -0.46], [0.5, -0.45]]]) i.push({ p: r.map(at), apaga: true, e: 0.035 * h }, ...(o.falta ? [] : []));
   if (o.falta) i.push({ f: FALTA_JARRO.map(at), k: 0 }, { p: [...FALTA_JARRO, FALTA_JARRO[0]].map(at), fino: true, t: 5 });
   else if (o.racha) i.push({ p: [...FALTA_JARRO, FALTA_JARRO[0]].map(at), apaga: true, e: 0.03 * h });
@@ -408,28 +413,50 @@ export const arvore = (x: number, y: number, h: number, copa: number, t: number,
 // a câmera que olha para um ponto
 export const mira = (p: V3, a: V3, f: number): Cam => ({ p, yaw: Math.atan2(a[0] - p[0], a[2] - p[2]) / G, pitch: Math.atan2(a[1] - p[1], Math.hypot(a[0] - p[0], a[2] - p[2])) / G, f });
 
-// O CACO DO CELEIRO: um pedaço da parede de um pote, com a barra bordada e um resto da boca. (cx, cy) = o meio da beira de baixo; `s` = 1 na mesa (102 de largura)
-export const cacoGrande = (cx: number, cy: number, s: number): VItem[] => {
-  const P = (x: number, y: number) => [cx + (x - 60) * s, cy + y * s];
-  const K: VItem[] = [];
-  const borda = [[9, 1], [12, -7], [17, -10], [19, -17], [27, -19.5], [31, -24.5], [39, -22], [44, -25.6], [52.8, -27.4], [61.6, -28.2], [70.4, -27.4], [79.2, -25.6], [84, -21.5], [90, -22.5], [97, -19.5], [101, -12], [107, -9.5], [111, -1]];
-  const curva = (x: number) => -2.6 * (1 - ((x - 60) / 52) ** 2); // (encosta nas pontas; o meio, erguido: é curvo)
-  const baixo = Array.from({ length: 12 }, (_, k) => { const x = 111 - (k * 102) / 11; return P(x, curva(x) + (k % 2 ? 0.7 : -0.6)); });
-  const f = [...borda.map(([x, y]) => P(x, y)), ...baixo];
-  if (s < 0.09) { const g = f.map(([x, y]) => [cx + (x - cx) * 1.22, cy + 0.3 + (y - cy) * 1.35]); return [{ f: g, k: 0 }, { f, k: 1, t: 3 }]; }
-  const miudo = s < 0.3;
-  K.push({ f: [P(16, 1), P(104, 1), P(100, 3.6), P(22, 3.6)], k: 0 }, { f, k: 0 }, { f, k: 0.42, t: 0 });
-  K.push({ f: [[9, 1], [12, -7], [17, -10], [19, -17], [27, -19.5], [31, -24.5], [40, -23.2], [33, -12], [30, -1]].map(([x, y]) => P(x, y)), k: 0.5, t: 1, v: true });
-  const no = (x: number, y: number) => P(x, y + 5.5 * ((x - 60) / 52) ** 2);
-  const zig = Array.from({ length: 27 }, (_, n) => { const x = 14.5 + n * 3.5; return no(x, n % 2 ? -14.4 : -10.4); });
-  K.push({ p: zig, e: 2 * s, apaga: true }, { p: zig, e: 0.9 * s, fino: miudo });
-  for (const v of [-8.4, -16.6]) K.push({ p: Array.from({ length: 9 }, (_, n) => no((v < -10 ? 21 : 13) + (n * (v < -10 ? 78 : 94)) / 8, v)), c: true, e: 0.45 * s, fino: miudo });
-  // (um pedaço da boca do pote: o lábio liso, redondo, no meio das quebras)
-  const la = Array.from({ length: 9 }, (_, n) => [44 + n * 4.4, -25.6 - 2.6 * Math.sin((n / 8) * Math.PI)]);
-  const lb = la.map(([x, y]) => P(x + (60 - x) * 0.05, y + 4.4)).reverse();
-  const lab = [...la.map(([x, y]) => P(x, y)), ...lb];
-  K.push({ f: lab, k: 0 }, { f: lab, k: 0.8, t: 1 }, { p: lb, c: true, e: 0.7 * s, fino: miudo });
-  K.push({ p: [...f, f[0]], e: Math.max(0.42, 0.95 * s) });
-  for (const w of [[[39, -22], [41, -17], [38.5, -13.5], [40, -11.8]], [[84, -21.5], [81.5, -17], [83, -13.5]]]) K.push({ p: w.map(([x, y]) => P(x, y)), apaga: true, e: 0.55 * s });
-  return K;
+// O CACO DO CELEIRO: o GARGALO de um pote enorme: a boca redonda, de lábio grosso, uma asa inteira, o ombro com a barra de dentes, e a parte de baixo
+// quebrada em pontas. (cx, cy) = o chão embaixo dele; `s` = o tamanho (a largura é 1,9 s; a altura, s); `ang` = tombado; `boca` = quanto ela se abre para nós
+export const gargalo = (cx: number, cy: number, s: number, ang = 0, boca = 0.26): VItem[] => {
+  const c = Math.cos(ang * G);
+  const n = Math.sin(ang * G);
+  const at = ([a, b]: number[]) => [cx + s * (a * c - b * n), cy + s * (a * n + b * c)];
+  const perfil = [[0.3, -1], [0.31, -0.93], [0.235, -0.89], [0.215, -0.76], [0.25, -0.64], [0.48, -0.5], [0.74, -0.31], [0.9, -0.1]];
+  const dentes = [[0.97, 0.0], [0.86, -0.05], [0.72, 0.04], [0.55, -0.16], [0.47, -0.06], [0.27, -0.11], [0.14, 0.06], [0.02, -0.04], [-0.1, -0.19], [-0.3, 0.02], [-0.37, -0.1], [-0.55, 0.04], [-0.72, -0.12], [-0.93, 0.0]];
+  const f = [...perfil, ...dentes, ...[...perfil].reverse().map(([a, b]) => [-a, b])].map(at);
+  if (s < 6) return [{ f: f.map(([a, b]) => [cx + (a - cx) * 1.25, cy + 0.3 + (b - cy) * 1.2]), k: 0 }, { f, k: 1, t: 3 }];
+  const miudo = s < 14;
+  const E = (k: number) => ({ e: k * s, fino: k * s < 0.24 });
+  const elipse = (r: number, y: number, a0 = 0, a1 = TAU, m = 24) => Array.from({ length: m + 1 }, (_, k) => { const g = a0 + ((a1 - a0) * k) / m; return at([Math.cos(g) * r, y + Math.sin(g) * r * boca]); });
+  const o: VItem[] = [];
+  // a asa, por trás do ombro: grossa, redonda, inteira
+  // (uma curva só, do gargalo ao ombro)
+  const asa = Array.from({ length: 15 }, (_, k) => { const u = k / 14; const v = 1 - u; const p = [0, 1].map((j) => v * v * v * [-0.2, -0.84][j] + 3 * v * v * u * [-0.56, -1.08][j] + 3 * v * u * u * [-0.86, -0.72][j] + u * u * u * [-0.5, -0.42][j]); return [...at(p), s * (0.057 + 0.02 * (2 * u - 1) ** 4)]; });
+  o.push({ f: tubo(asa)(1.1), k: 0 }, { f: tubo(asa)(0.02 * s), k: 1 }, { f: tubo(asa)(-0.012 * s), k: 0 }, { f: tubo(asa)(-0.012 * s), k: 0.6, t: 0 });
+  // o corpo
+  o.push({ f: f.map(([a, b], k) => [a + (k < 8 ? 0.8 : k > 21 ? -0.8 : 0), b]), k: 0 }, { f, k: 0.36, t: 0 });
+  o.push({ f: [[-0.24, -0.88], [-0.05, -0.86], [-0.08, -0.62], [-0.3, -0.4], [-0.45, -0.1], [-0.9, -0.06], [-0.74, -0.31], [-0.48, -0.5], [-0.25, -0.64]].map(at), k: 0.4, t: 1, v: true });
+  if (!miudo) for (const m of [0.5, 0.68, 0.84]) o.push({ p: [[0.235 * m, -0.86], [0.225 * m, -0.7], [0.52 * m, -0.46], [0.86 * m, -0.18]].map(at), c: true, fino: true, t: 5 });
+  // a barra de dentes, a mesma dos potes, dando a volta no ombro
+  const volta1 = (y: number, w: number, k: number) => at([k * w, y + 0.13 * Math.sqrt(Math.max(0, 1 - k * k))]);
+  const m = 22;
+  const zig = Array.from({ length: m + 1 }, (_, k) => { const u = -0.96 + (1.92 * k) / m; const p = volta1(-0.42, 0.62, u); return [p[0] + (k % 2 ? 1 : -1) * 0.04 * s * -n, p[1] + (k % 2 ? 0.04 : -0.04) * s]; });
+  o.push({ p: zig, apaga: true, e: 0.05 * s }, { p: zig, ...E(0.026) });
+  for (const [y, w] of [[-0.51, 0.5], [-0.33, 0.73]]) o.push({ p: Array.from({ length: 13 }, (_, k) => volta1(y, w, -0.97 + (1.94 * k) / 12)), c: true, ...E(0.014) });
+  // as rachas que sobem das pontas
+  for (const q of [[[0.27, -0.11], [0.3, -0.2], [0.24, -0.28]], [[-0.1, -0.19], [-0.14, -0.28], [-0.08, -0.36]], [[0.55, -0.16], [0.52, -0.26]]]) o.push({ p: q.map(at), apaga: true, e: 0.022 * s });
+  o.push({ p: [...f, f[0]], ...E(0.026) });
+  // a boca: o lábio claro, em volta de um buraco escuro onde se vê a parede de dentro
+  const l0 = elipse(0.3, -1);
+  const faixaL = [...elipse(0.3, -1, 0, Math.PI, 12), ...elipse(0.31, -0.92, Math.PI, 0, 12)];
+  o.push({ f: faixaL, k: 0 }, { f: faixaL, k: 0.7, t: 1 }, { p: elipse(0.31, -0.92, 0, Math.PI, 12), c: true, ...E(0.02) });
+  o.push({ f: l0, k: 0 }, { f: l0, k: 0.95, t: 2 }, { p: l0, ...E(0.02) }, { f: elipse(0.225, -0.995), k: 0 });
+  if (!miudo) o.push({ p: elipse(0.2, -0.94, Math.PI * 1.12, Math.PI * 1.88, 10), c: true, fino: true, t: 5 }, { p: elipse(0.225, -0.995), fino: true, t: 1 });
+  return o;
+};
+// GRÃO: um montinho no chão (x, y = o meio da base), que pinga na beira
+export const graos = (x: number, y: number, w: number, h: number, sd = 1): VItem[] => {
+  const q = rnd(sd * 37 + 3);
+  const f = Array.from({ length: 13 }, (_, k) => { const u = -1 + k / 6; return [x + u * w, y - h * (1 - Math.abs(u) ** 1.4) + (k % 2 ? 0.25 : 0)]; });
+  const o: VItem[] = [{ f: f.map(([a, b]) => [a, b - 0.4]), k: 0 }, { f, k: 0.75, t: 1 }];
+  for (let k = 0; k < 8 + w * 1.6; k++) { const u = q() * 2 - 1; o.push({ dot: [x + u * w * 1.25, y - q() * h * 0.9 * (1 - Math.abs(u)) + 0.3 * q(), 0.2 + 0.12 * q()], t: 3 }); }
+  return o;
 };

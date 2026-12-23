@@ -384,6 +384,7 @@ export interface Cidade {
   mais?: (R: Risco) => void;
   sinoQuieto?: boolean;
   semMesa?: boolean; // a mesa de lance é de quem chama (e os que ficam em volta dela)
+  semVaral?: boolean;
   naSombra?: [number, number, number, number]; // [até que z, da esquerda, até a direita, a altura em que se vê a frente dela (os telhados, de longe; o chão, de perto)]
 }
 export const SOL_DIA: [number, number] = [0.85, -0.5]; // (a sombra de 1 m de altura, no chão: para a direita e para nós)
@@ -448,7 +449,7 @@ export const cidade3d = (t: number, c: Cam, b = -99, o: Dano & Cidade & { extra?
       chao.push(...R.f(f(0.02), 0.9).map((q) => ({ ...q, x: true })));
       for (let x = Math.max(-13, xa); x < Math.min(12, xb); x += 1.1) chao.push(...R.r([[x, 0.03, zf], [x + 0.12 * (74 - zf), 0.03, Math.max(zf, 74)]], { fino: true, t: 4 }));
       // (e por cima dos telhados que ela já cobriu: a beira de dois cantos, vista de cima)
-      if (y > 0.1) { const q = f(y); R.bota(R.dist((xa + xb) / 2, y, zf) - 1, [...R.f(q, 0.5).map((v) => ({ ...v, x: true })), ...R.r([q[3], q[0], q[1], q[2]], { e: 0.55, t: 2 })], true); }
+      if (y > 0.1) { const q = f(y); R.bota(R.dist((xa + xb) / 2, y, zf) - 16, [...R.f(q, 0.78).map((v) => ({ ...v, x: true })), ...R.r([q[3], q[0], q[1], q[2]], { e: 0.8 })], true); }
       else chao.push(...R.r([f(0.03)[3], f(0.03)[0], f(0.03)[1], f(0.03)[2]], { t: 5 }));
     }
   }
@@ -494,7 +495,7 @@ export const cidade3d = (t: number, c: Cam, b = -99, o: Dano & Cidade & { extra?
     if (d < 58 && g % 4 === 1 && c.p[1] > 4 && !sumiu(seed + 77)) gente3d(R, x + lw * 0.5, y0 + h, z + 0.9, 1.6, b >= 0 ? mistura(EM_PE, ABAIXA(-1), susto) : { ...EM_PE, bd: [20 + 60 * de(Math.sin(t * 1.4 + seed), 0, 1), 60 + 90 * de(Math.sin(t * 1.4 + seed), 0, 1)] }, { saia: 0.22, listras: 1 }, vt(x));
   }
   // os varais de pano de um lado ao outro da rua, e na praça
-  for (const [xa, ya, za, xb, yb, zb] of [[-8.4, 5, 36, 3.6, 5.6, 36.5], [-8.4, 6.4, 47, 3.6, 5.8, 47], [-9.8, 6.8, 20, -9.8, 6.4, 31]]) {
+  if (!o.semVaral) for (const [xa, ya, za, xb, yb, zb] of [[-8.4, 5, 36, 3.6, 5.6, 36.5], [-8.4, 6.4, 47, 3.6, 5.8, 47], [-9.8, 6.8, 20, -9.8, 6.4, 31]]) {
     const i: VItem[] = [];
     const at = (u: number): V3 => [mix(xa, xb, u), mix(ya, yb, u) - 1.1 * Math.sin(u * Math.PI), mix(za, zb, u)];
     i.push(...R.r([0, 0.25, 0.5, 0.75, 1].map(at), { fino: true, c: true }));
