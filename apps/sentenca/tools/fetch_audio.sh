@@ -76,6 +76,9 @@
 # themightyglider, ceoxblackj):  python3 -I tools/build_audio.py <pasta> public/audio c5_tampa c5_longe
 # 24ª leva («Frio nos Pés», docs/cap5/som.md): nada novo para baixar; sai da 1ª, 2ª, 5ª, 8ª e 9ª levas (rubberduck, bmaczero, bart, themightyglider,
 # blacklodgegames):  python3 -I tools/build_audio.py <pasta> public/audio c5_cacho c5_balanca
+# 25ª leva (a 3ª história do Contador, docs/cap5/som.md): três downloads novos, CC0 (OpenGameArt): a água num balde, de Peludo; os 40 CC0 water / splash / slime
+# SFX, de rubberduck; e quem respira, de mikeask; o resto vem da 1ª, 2ª, 5ª, 9ª e 20ª levas. Para refazer só eles:
+#   python3 -I tools/build_audio.py <pasta> public/audio baldes_quarto baldes_agua baldes_praca baldes_sobem baldes_riso
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 D=${1:-$(mktemp -d)}; mkdir -p "$D"; cd "$D"
@@ -124,8 +127,13 @@ get ogalaughter_2.ogg ogalaughter.ogg
 get birds-isaiah658_0.ogg birds-isaiah658.ogg
 get park_ambience_river.wav park_ambience_river.wav
 get stonecutter_0.ogg stonecutter.ogg
+# 25ª leva, A 3ª HISTÓRIA DO CONTADOR (docs/cap5/som.md)
+get splash1_0.wav balde_splash1.wav
+get splash2_0.wav balde_splash2.wav
+get water-splash-slime-sfx.zip water-splash-slime-sfx.zip
+get "breathing%20tired.wav" breathing_tired.wav
 mkdir -p x; cd x
-for z in RPGsounds_Kenney 100-CC0-SFX_0 sfx_100_v2 steam_hisses sfx_breaking_and_falling fire_staff winch 100-CC0-wood-metal-SFX clangs metal27 accessory; do mkdir -p $z; unzip -qo ../$z.zip -d $z; done
+for z in RPGsounds_Kenney 100-CC0-SFX_0 sfx_100_v2 steam_hisses sfx_breaking_and_falling fire_staff winch 100-CC0-wood-metal-SFX clangs metal27 accessory water-splash-slime-sfx; do mkdir -p $z; unzip -qo ../$z.zip -d $z; done
 python3 -I - <<'PY'
 import py7zr, os
 for a in ['qubodup-bowling-roll', 'Fantozzi-footsteps', 'workshop', 'qubodup-DoorSet', 'cast_iron_clangs']:

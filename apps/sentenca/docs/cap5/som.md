@@ -107,6 +107,71 @@ A sala não tinha som próprio: usava a placa, o contrapeso e a alavanca de outr
 - **Duas e três pedras são a mesma gravação**, em duas alturas.
 - **O som não baixa com a distância:** só muda de lado. Um cacho a 10 m soa como um a 3 m.
 
+## A 3ª história do Contador, «Balde de Água Fria» (23/12; à espera do ouvido do Pedro)
+
+Da família das duas primeiras (`docs/cap4/som.md`, «Os filmes do Contador»): mesma orquestra gravada, mesma sala, nenhum relógio próprio (cada som de plano é uma deixa). A música está em
+`src/scene/musicConto.ts` (`historia3`), os efeitos em `audio.ts` (`contoFx`, os `c3…`). O roteiro e os tempos: `historia_estrela.md`, seção 9.
+
+**O tema não é uma melodia, é uma palavra** (`PALAVRA`): três notas que descem depressa e um salto, um compasso só, em Sol menor. Passa de um instrumento ao outro como o balde de mão em mão.
+
+| ato | planos | o que se ouve |
+|---|---|---|
+| 0 | 1 e 2 | um grave só. No clarão, nada (nem o eco): só quem dorme, respirando. Com o baque, a mesma nota meio-tom acima; ele segura o ar. Cada porta diz uma nota da palavra. O balão não tem som |
+| 1 | 3 a 5 | o compasso dos baldes: 1,5 s, e o balde muda de mãos no 2 e no 4. No canal entra um instrumento por balde; na fila, a palavra vai de clarinete a trompa a flauta; na subida, cada compasso um degrau acima |
+| 2 | 6 e 7 | sete batidas correndo, e aos 28,10 s a frase acaba num sol só, sem acorde, que morre sozinho. Água pingando, o pássaro, os baldes no chão. Depois vento e um grave; nas mãos abertas, a palavra desce em vez de saltar |
+| 3 | 8 e 9 | a celesta, um ponto por nota: a palavra caindo, cada volta mais baixa. Na rocha as notas se afastam e passam à harpa; a última, com a última gota, é a mais grave do filme |
+| 4 | 10 a 12 | a palavra lenta, só na harpa. Na praça ela já tem uma nota a mais na frente (ALGUÉM) e fala por cima de si mesma, cinco batidas contra quatro; aos 60,20 s, numa voz só, na boca dele. Ela ergue o balde: uma flauta, que ninguém para para ouvir |
+| 5 | 13 | a harpa sozinha. A água espalha as notas; elas voltam na ordem, e aos 72,80 s a frase chega ao Sol menor inteiro (`fecho`): um ataque, ~8 s de ressonância por cima da parede |
+
+**A lista dos sons, para os planos (`sons` em `contosvivos.ts`), com o `ato` de cada um:**
+
+| plano | ato | sons |
+|---|---|---|
+| 1 | 0 | `[[0, 'c3dorme'], [1.3, 'c3clarao'], [2.6, 'c3baque'], [3.05, 'c3senta']]` |
+| 2 | 0 | `[[1.75, 'c3porta'], [2.6, 'c3porta'], [3.4, 'c3porta'], [4.35, 'c3sai']]` |
+| 3 | 1 | `[[0.25, 'c3mergulha'], [0.75, 'c3ergue'], [1.0, 'c3mergulha'], [1.15, 'c3poe'], [1.35, 'c3ergue'], [1.6, 'c3mergulha'], [1.7, 'c3poe'], [1.85, 'c3ergue'], [2.15, 'c3poe'], [2.15, 'c3mergulha'], [2.6, 'c3puxa'], [3.4, 'c3remendo']]` |
+| 4 | 1 | `[[0, 'c3fila'], [0.38, 'c3passa'], [1.12, 'c3passa'], [1.88, 'c3passa'], [2.62, 'c3passa'], [3.38, 'c3passa'], [4.12, 'c3passa'], [4.88, 'c3passa'], [5.62, 'c3passa']]` |
+| 5 | 1 | `[[0, 'c3sobem']]` |
+| 6 | 2 | `[[2.6, 'c3param'], [3.55, 'c3passaro'], [5.0, 'c3chao'], [5.25, 'c3chao'], [5.5, 'c3chao'], [5.75, 'c3chao']]` |
+| 7 | 2 | `[[0, 'c3vento'], [1.1, 'c3encosta'], [1.3, 'c3tira'], [2.2, 'c3deixa'], [4.4, 'c3palmas']]` |
+| 8 | 3 | `[[0.3, 'c3fio'], [1.9, 'c3mao'], [2.2, 'c3larga'], [3.2, 'c3ri'], [4.6, 'c3ombro']]` |
+| 9 | 3 | `[[0, 'c3corre'], [2.3, 'c3trinca'], [5.0, 'c3gruta'], [6.6, 'c3some']]` |
+| 10 | 4 | `[[0, 'c3volta']]` |
+| 11 | 4 | `[[0, 'c3praca'], [4.2, 'c3fala']]` |
+| 12 | 4 | `[[0.8, 'c3cheio'], [1.6, 'c3passam'], [3.6, 'c3baixa']]` |
+| 13 | 5 | `[[0.8, 'c3ajoelha'], [1.6, 'c3despeja'], [4.5, 'c3vazio'], [5.8, 'c3inteiros']]` |
+
+- **O ato 5 tem de existir** (`ato: 5` no plano 13): é ele que cala a praça.
+- **Só efeito** (tirar não mexe na música): `c3dorme`, `c3senta`, `c3mergulha`, `c3ergue`, `c3poe`, `c3puxa`, `c3remendo`, `c3passa`, `c3passaro`, `c3chao`, `c3tira`, `c3larga`, `c3ri`, `c3corre`, `c3gruta`,
+  `c3volta`, `c3passam`, `c3ajoelha`. Os outros carregam um trecho da partitura.
+- **Os planos 3, 4 e 5 (4,5 + 6 + 4,5 s) são compassos inteiros da música**, e a parada (25,50 + 2,60) é a oitava batida. Se uma dessas durações mudar, refazer. Uma deixa que atrase até 0,15 s
+  (aparelho lento) entra assim mesmo (`folga`).
+- `c3sobem` leva também a corrida do começo do plano 6: os passos param um a um entre 0,55 e 1,10 s dele.
+- `c3passaro` vem 0,45 s antes do pouso (4,0 s do plano 6): são as asas.
+- **Nenhum fogo**, nada raspado. O único fogo que se ouve é o dos braseiros da parede de verdade, antes e depois do filme, como nas outras duas.
+
+**Medido** (motor de verdade, `HISTORIA=3 node tools/conto_audio.mjs <saida> musica,efeitos,tudo`):
+
+| | música | efeitos | juntos | pico |
+|---|---|---|---|---|
+| história 1 | −26,7 | −35,7 | −26,4 | −12,2 dB |
+| história 2 | −27,0 | −37,9 | −26,8 | −9,1 dB |
+| história 3 | −27,2 | −39,7 | −27,0 | −11,8 dB |
+
+- **O final:** depois do último ataque o volume desce no máximo 2,0 dB a cada 0,25 s até −50 dB, sem degrau (3,1 e 2,3 nas outras, medidas do mesmo jeito), e o som some por volta de 82 s, 7,5 s depois do fim do filme.
+- **Um defeito achado:** o grave que ressoa se renova a cada 1,3 s, e em certas notas uma volta cancela a outra: a cauda pulsava, com quedas de 4 dB. Aqui o intervalo foi escolhido para cada nota
+  (`ressoa`, o último parâmetro). As histórias 1 e 2 têm o mesmo, mais fraco; ficam como foram aprovadas.
+- **As outras faixas saem iguais:** prólogo e histórias 1 e 2, antes e depois, diferença máxima de 1 ou 2 unidades em 32 768 (arredondamento). O som das salas do capítulo 5 não foi gravado de novo: o
+  código e os arquivos dele não mudaram.
+- Os planos 30 % mais longos, 20 % mais curtos, com planos pulados, o último pulado e Esc: a música nunca fica sem fim.
+
+**Os arquivos:** cinco `baldes_*.mp3` (217 KB), 25ª leva de `tools/build_audio.py`; três downloads novos, CC0. Decodificam com os do capítulo 4, só na metade de baixo.
+
+**O que ficou fraco**
+- **Os planos 1, 2 e 7 são quase só grave:** no alto-falante do celular sobra pouco, a respiração, as portas e o vento.
+- **O riso** é de gente adulta, mais agudo: passa por criança porque é curto e baixo.
+- **O pássaro** são batidas de pano (a gravação de asas que achei parte de outra, de licença não conferida; ficou de fora).
+
 ## Para depois
 
 - **Os ecos que escorregam na calha:** calados, como os outros ecos. Se passarem por cima do jogador, cabe o mesmo laço, abafado.

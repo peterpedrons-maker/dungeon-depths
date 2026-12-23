@@ -331,6 +331,16 @@ EFEITOS SONOROS (todos CC0 / domínio público, via OpenGameArt.org)
     c5_balanca.mp3 (o pino, a corrente que foge, o travessão, o prato no chão): Mechanical Sounds, de bmaczero, o guincho de corrente de
     bart, a porta de ferro e o pedregulho de themightyglider, 27 Metal Audio Samples, de blacklodgegames, e ferro e pedra do rubberduck.
     A corrente do meio é uma mistura, no motor, de arquivos de antes.
+  - 25ª leva (23/12), a 3ª história do Contador, «Balde de Água Fria» (docs/cap5/som.md). Três downloads novos, todos CC0 (OpenGameArt.org):
+    * Water Splash and sand footsteps — Peludo (https://opengameart.org/content/water-splash-and-sand-footsteps): água num balde de
+      verdade (baldes_agua.mp3);
+    * 40 CC0 water / splash / slime SFX — rubberduck (https://opengameart.org/content/40-cc0-water-splash-slime-sfx): a água que
+      escorre, balança e cai (baldes_agua.mp3) e a que sacode na subida (baldes_sobem.mp3);
+    * Breathing Tired — mikeask (https://opengameart.org/content/breathing-tired): quem dorme (baldes_quarto.mp3).
+    O resto é dos pacotes CC0 acima. baldes_quarto.mp3: o jarro e a palha do ninho (louça e papel do 100 CC0 SFX, de rubberduck), a porta
+    (RPG Sounds, da Kenney, e madeira do rubberduck). baldes_agua.mp3: a madeira e a pedra do rubberduck e as gotas de ceoxblackj (Water
+    drops). baldes_praca.mp3: a gente (StarNinjas). baldes_sobem.mp3: os passos de Fantozzi. baldes_riso.mp3: a criança (Group giggling, de
+    Nocturnal_Vanguard / AuraVoice, mais agudo). A música: os instrumentos do FluidR3_GM.
 
 Os arquivos foram recortados, filtrados, sobrepostos, emendados em laço,
 normalizados e convertidos para MP3 mono pelo script tools/build_audio.py
