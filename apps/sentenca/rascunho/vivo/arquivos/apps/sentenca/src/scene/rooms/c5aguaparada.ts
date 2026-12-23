@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { superficie, Espelho } from '../agua';
 import { ST } from '../arch';
-import { arteAguaParada, POCA_DE_LUZ, rocha6, type Medidas6 } from './c5aguaparadaArte';
+import { arteAguaParada, POCA_DE_LUZ, rocha6, yBeira, type Medidas6 } from './c5aguaparadaArte';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
 import { planPlace } from '../plan';
 import { AGUA5, andaLuz5, comeca5, curvas, luz5, TEMA5 } from './c5arte';
@@ -33,7 +33,7 @@ export function buildC5AguaParada(ctx: Ctx): Room {
   const kit = new Kit(TEMA5);
   const U = luz5({ frio: 1.5, agua: [[X0 + 2, MARG.z1, X1, Z1]] });
   // (a forma da rocha, a luz e os objetos: c5aguaparadaArte.ts. Aqui, o que se pisa, o que segura o jogador e o dado, e a água)
-  const M: Medidas6 = { sala: [X0, X1, Z0, Z1, H], agua: AG, marg: MARG, sac: SAC, esc: ESC, laje: LAJE, lingua: LINGUA, para: PARA, porta: SAI, beira: 0.85 };
+  const M: Medidas6 = { sala: [X0, X1, Z0, Z1, H], agua: AG, marg: MARG, sac: SAC, esc: ESC, laje: LAJE, lingua: LINGUA, para: PARA, porta: SAI };
   const ROCHA = rocha6(U, M, { brilho: 1.2, sulcos: 0.14 });
   const POLIDA = rocha6(U, M, { claro: 1.9, brilho: 1.8, sulcos: 0, lisa: true });
   const boxes: Box[] = [];
@@ -84,8 +84,6 @@ export function buildC5AguaParada(ctx: Ctx): Room {
   for (let k = 0; k < ESC.n; k++) bloco(X0, -1, ESC.zLow + k * dz, ESC.x1, MARG.y + (k + 1) * sobe, ESC.zLow + (k + 1) * dz);
   caixa(X0, -1, MARG.z1, ESC.x1, MARG.y, ESC.zLow);
   caixa(X0, -1, Z0, X1, MARG.y, MARG.z1);
-  bloco(X0, 0, MARG.z1 - M.beira, ESC.x1, MARG.y, ESC.zLow, POLIDA, false);
-  bloco(X0, 0, Z0, X1 + 0.3, MARG.y, MARG.z1 - M.beira, POLIDA, false);
   // (a mureta baixa da sacada e a da escada)
   const mureta = (x0: number, y0: number, z0: number, x1: number, z1: number, alto = 0.36) => {
     caixa(x0, y0, z0, x1, y0 + alto, z1);
@@ -137,7 +135,8 @@ export function buildC5AguaParada(ctx: Ctx): Room {
 
   // (um fogo só, às costas de quem chega: o resto é da luz da racha)
   kit.torch(X0 + 0.06, SAC.y + 2.3, -1.2, 1, 0, 0.7, 0xff9a3c, 16);
-  boxes.push(...arteAguaParada(kit, M, ROCHA, POLIDA).boxes);
+  const arte = arteAguaParada(kit, M, ROCHA, POLIDA);
+  boxes.push(...arte.boxes);
 
   const antes = kit.group.children.length;
   const cena = cenaNota(kit, ctx, {
@@ -209,11 +208,12 @@ export function buildC5AguaParada(ctx: Ctx): Room {
       }
     },
     groundY,
-    dieFloor: (x, z) => (naAgua(x, z) ? -0.9 : groundY(x, z)),
+    dieFloor: (x, z) => (naAgua(x, z) ? (z < SAC.z0 ? Math.max(-0.9, MARG.y + yBeira(MARG.z1 - z)) : -0.9) : groundY(x, z)),
     holdsDie: () => false,
     update(dt, t) {
       kit.tick(dt, t);
       andaLuz5(U, kit, t);
+      arte.anda();
       agua.update();
       cena.update(dt, t);
       if (!cena.porta()) fechada = true;

@@ -28,7 +28,6 @@ export interface Medidas6 {
   lingua: { a: number[]; b: number[]; w: number };
   para: [number, number, number]; // onde a folha para
   porta: number; // o x da porta do sul
-  beira: number; // (m) a margem desenhada acaba esta distância antes da água, e a beira gasta continua dali
 }
 
 // ══ A LUZ ══ de onde ela vem (o alto da racha) e para onde cai
@@ -38,6 +37,7 @@ export const POCA_DE_LUZ = { x: 7.6, z: -6.9 };
 const LINHAS: [number, number][] = [[1.42, 0.035], [2.2, 0.045], [3.35, 0.05], [5.0, 0.07], [7.1, 0.08], [9.6, 0.1]];
 export const ARGOLA_Y = LINHAS[3][0];
 
+const GIRO = { value: new THREE.Matrix3() }; // (do mundo para a sala)
 const f1 = (v: number) => v.toFixed(3);
 // A PEDRA DA SALA: a `rocha5` com outra conta de luz e as linhas das águas. `lisa` = o que se pisa e onde a folha escorrega (sem linhas; com o rastro de quem
 // passou e o brilho comprido da racha)
@@ -51,9 +51,49 @@ export function rocha6(U: Luz5, M: Medidas6, o: { claro?: number; brilho?: numbe
   const pe = [(X0 + M.esc.x1) / 2, M.esc.zLow - 0.2];
   const meio = [M.para[0] - 3.2, M.para[2] + 0.5];
   const passos = [T(pe, [pe[0] + 0.7, -13.4]), T([pe[0] + 0.7, -13.4], meio), T(meio, [M.para[0], M.para[2]]), T([M.para[0], M.para[2]], [M.porta, M.sala[2]])];
+  const perto = passos.map((s) => 'd = min(d, seg6(vP5.xz, ' + s + '));').join(' ');
+  const aguas = LINHAS.map(([h, e], i) => `{ float d = y6 - ${f1(h)}; float k = smoothstep(${f1(e * 1.5)}, ${f1(e * 0.7)}, abs(d)) * (0.45 + 0.55 * falha); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.52, 0.48, 0.62) * ${f1(1.1 - i * 0.06)}, k * 0.9); diffuseColor.rgb *= 1.0 - 0.28 * smoothstep(-0.5, -${f1(e)}, d) * step(d, 0.0); }`).join(' ');
+  const doChao = `
+        if (g5.y > 0.6) {
+          // (o chão não tem camadas: é liso, com manchas largas)
+          diffuseColor.rgb = diffuse * vec3(0.132, 0.117, 0.196) * (0.8 + 0.28 * man6(vP5.xz * 0.55) + 0.16 * man6(vP5.xz * 2.3));
+          float d = 9.0;
+          if (vP5.y < ${f1(M.marg.y + 0.12)}) {
+            ${perto}
+            float t6 = (man6(vP5.xz * 1.4) - 0.5) * 0.5;
+            gasto6 = smoothstep(0.95, 0.2, d + t6);
+            gasto6 = max(gasto6, 0.9 * smoothstep(0.62, 0.3, seg6(vP5.xz, ${T([M.lingua.b[0], M.lingua.b[2]], [M.para[0], M.para[2]])})));
+            // a beira molhada
+            float m6 = smoothstep(${f1(M.marg.z1 - 0.85)}, ${f1(M.marg.z1 - 0.2)}, vP5.z + t6) * step(${f1(M.esc.x1)}, vP5.x);
+            diffuseColor.rgb *= 1.0 - 0.5 * m6;
+          } else if (vP5.y > ${f1(M.sac.y - 0.1)} && vP5.x < 0.0) gasto6 = smoothstep(1.3, 0.4, seg6(vP5.xz, ${T([X0, -3], [X0 + 1.5, M.sac.z0])}) + (man6(vP5.xz * 1.4) - 0.5) * 0.5);
+          else gasto6 = 0.75;
+          diffuseColor.rgb *= mix(0.74, 1.38, gasto6);
+        }`;
+  const dasLinhas = `
+        if (g5.y < 0.75) {
+          // AS ÁGUAS ANTIGAS: a crosta clara de cada nível e, embaixo dela, a pedra que ela lavou
+          float y6 = vP5.y + (n6 - 1.2) * 0.02;
+          float falha = smoothstep(0.35, 1.05, n6 + 0.35 * sin(q5.x * 2.7 + sin(q5.x * 0.9) * 3.0));
+          ${aguas}
+          diffuseColor.rgb *= 1.0 - 0.55 * smoothstep(${f1(M.agua + 0.34)}, ${f1(M.agua + 0.1)}, y6); // (o pé molhado)
+        }`;
+  const brilho = `if (n.y > 0.7) {
+            // o brilho comprido da racha na pedra gasta
+            vec3 R = normalize(vP5 - vE5); R.y = -R.y;
+            vec3 F = uFonte - vP5; float dh = length(F.xz);
+            float de = (R.x * F.z - R.z * F.x) / max(length(R.xz), 0.05) / (0.5 + dh * 0.1);
+            float dv = (R.y * dh / max(length(R.xz), 0.05) - F.y) / 6.5;
+            if (dot(R.xz, F.xz) > 0.0) totalEmissiveRadiance += vec3(1.0, 0.985, 1.1) * exp(-de * de - dv * dv) * (0.03 + 0.09 * gasto6) * (1.0 - max(R.y, 0.0)) * uDimA;
+          }`;
   m.onBeforeCompile = (sh, r) => {
     antes.call(m, sh, r);
     sh.uniforms.uFonte = { value: FONTE };
+    sh.uniforms.uGiro = GIRO;
+    // (a sala é girada no mundo: a posição volta para as coordenadas dela)
+    sh.vertexShader = sh.vertexShader
+      .replace('uniform vec3 uOrig;', 'uniform vec3 uOrig; uniform mat3 uGiro;')
+      .replace('vP5 = (modelMatrix * vec4(transformed, 1.0)).xyz - uOrig; vG5 = mat3(modelMatrix) * objectNormal; vE5 = cameraPosition - uOrig;', 'vP5 = uGiro * ((modelMatrix * vec4(transformed, 1.0)).xyz - uOrig); vG5 = uGiro * (mat3(modelMatrix) * objectNormal); vE5 = uGiro * (cameraPosition - uOrig);');
     sh.fragmentShader = sh.fragmentShader
       .replace(
         'void main() {',
@@ -68,7 +108,7 @@ export function rocha6(U: Luz5, M: Medidas6, o: { claro?: number; brilho?: numbe
           // (a laje faz sombra na parede debaixo dela)
           float s = p.y < ${f1(M.laje.y - 0.05)} && p.x > ${f1(M.laje.x0)} ? smoothstep(2.3, 1.5, abs(p.z + 6.5)) * smoothstep(${f1(M.agua)}, 2.6, p.y) : 0.0;
           float f = (lam * 1.7 + 0.12) * smoothstep(0.9, 0.985, c) * (1.0 - s);
-          f += (0.3 + 0.7 * lam) * smoothstep(-0.1, 0.95, c) * 0.62 / (1.0 + d2 * 0.012) * (1.0 - 0.7 * s);
+          f += (0.3 + 0.7 * lam) * smoothstep(0.15, 0.97, c) * 0.62 / (1.0 + d2 * 0.012) * (1.0 - 0.7 * s);
           // o reflexo dela: o ponto da água por onde a luz passou
           if (p.y > ${f1(M.agua + 0.1)}) {
             vec3 q = vec3(uFonte.x, ${f1(2 * M.agua)} - uFonte.y, uFonte.z) - p;
@@ -89,54 +129,26 @@ export function rocha6(U: Luz5, M: Medidas6, o: { claro?: number; brilho?: numbe
         `diffuseColor.rgb *= mix(liso, lav, l5);
         float n6 = texture2D(uStrata, vec2(q5.x * 0.13, 0.37 + q5.y * 0.05)).g * 3.0;
         float gasto6 = 0.0;
-        ${o.lisa
-          ? `
-        if (g5.y > 0.6) {
-          // (o chão não tem camadas: é liso, com manchas largas)
-          diffuseColor.rgb = diffuse * vec3(0.132, 0.117, 0.196) * (0.8 + 0.28 * man6(vP5.xz * 0.55) + 0.16 * man6(vP5.xz * 2.3));
-          float d = 9.0;
-          if (vP5.y < ${f1(M.marg.y + 0.12)}) {
-            ${passos.map((s) => `d = min(d, seg6(vP5.xz, ${s}));`).join('\n')}
-            float t6 = (man6(vP5.xz * 1.4) - 0.5) * 0.5;
-            gasto6 = smoothstep(0.95, 0.2, d + t6);
-            gasto6 = max(gasto6, 0.9 * smoothstep(0.62, 0.3, seg6(vP5.xz, ${T([M.lingua.b[0], M.lingua.b[2]], [M.para[0], M.para[2]])})));
-            // a beira molhada
-            float m6 = smoothstep(${f1(M.marg.z1 - 0.85)}, ${f1(M.marg.z1 - 0.2)}, vP5.z + t6) * step(${f1(M.esc.x1)}, vP5.x);
-            diffuseColor.rgb *= 1.0 - 0.5 * m6;
-          } else if (vP5.y > ${f1(M.sac.y - 0.1)} && vP5.x < 0.0) gasto6 = smoothstep(1.3, 0.4, seg6(vP5.xz, ${T([X0, -3], [X0 + 1.5, M.sac.z0])}) + (man6(vP5.xz * 1.4) - 0.5) * 0.5);
-          else gasto6 = 0.75;
-          diffuseColor.rgb *= mix(0.58, 1.75, gasto6);
-        }`
-          : `
-        if (g5.y < 0.75) {
-          // AS ÁGUAS ANTIGAS: a crosta clara de cada nível e, embaixo dela, a pedra que ela lavou
-          float y6 = vP5.y + (n6 - 1.2) * 0.02;
-          float falha = smoothstep(0.35, 1.05, n6 + 0.35 * sin(q5.x * 2.7 + sin(q5.x * 0.9) * 3.0));
-          ${LINHAS.map(([h, e], i) => `{ float d = y6 - ${f1(h)}; float k = smoothstep(${f1(e * 1.5)}, ${f1(e * 0.7)}, abs(d)) * (0.45 + 0.55 * falha); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.52, 0.48, 0.62) * ${f1(1.1 - i * 0.06)}, k * 0.9); diffuseColor.rgb *= 1.0 - 0.28 * smoothstep(-0.5, -${f1(e)}, d) * step(d, 0.0); }`).join('\n          ')}
-          diffuseColor.rgb *= 1.0 - 0.55 * smoothstep(${f1(M.agua + 0.34)}, ${f1(M.agua + 0.1)}, y6); // (o pé molhado)
-        }`}`,
+        ${o.lisa ? doChao : dasLinhas}`,
       )
       .replace(
         /float r = [^;]*;\s*\/\/[^\n]*\n\s*float c = [^;]*;\s*totalEmissiveRadiance \+= [^;]*;/,
-        `float c = ${o.lisa ? '0.33' : '0.085 + 0.05 * n.y'};
+        `float c = ${o.lisa ? '0.21' : '0.085 + 0.05 * n.y'};
           float luz6 = racha6(vP5, n);
-          totalEmissiveRadiance += diffuseColor.rgb * (uFrio * (c + f * 0.3) + vec3(1.0, 0.985, 1.13) * luz6 * 2.1) * uDimA; // (a luz da racha é quase sem cor: violeta e forte, a paleta a leva para o roxo que é só dele)
-          ${o.lisa && !baixa
-            ? `if (n.y > 0.7) {
-            // o brilho comprido da racha na pedra gasta
-            vec3 R = normalize(vP5 - vE5); R.y = -R.y;
-            vec3 F = uFonte - vP5; float dh = length(F.xz);
-            float de = (R.x * F.z - R.z * F.x) / max(length(R.xz), 0.05) / (0.5 + dh * 0.1);
-            float dv = (R.y * dh / max(length(R.xz), 0.05) - F.y) / 6.5;
-            if (dot(R.xz, F.xz) > 0.0) totalEmissiveRadiance += vec3(1.0, 0.985, 1.13) * exp(-de * de - dv * dv) * (0.05 + 0.2 * gasto6) * (1.0 - max(R.y, 0.0)) * uDimA;
-          }`
-            : ''}`,
+          totalEmissiveRadiance += diffuseColor.rgb * (uFrio * (c + f * 0.3) + vec3(1.0, 0.985, 1.1) * luz6 * ${o.lisa ? '1.15' : '2.1'}) * uDimA; // (a luz da racha é quase sem cor: violeta e forte, a paleta a leva para o roxo que é só dele)
+          ${o.lisa && !baixa ? brilho : ''}`,
       )
+      // (a luz de verdade é para ele: a pedra em volta já tem a dela)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n float so6 = mix(1.0, ${o.lisa ? '0.07' : '0.25'}, smoothstep(0.0, 4.0, vP5.x)); reflectedLight.directDiffuse *= so6;`)
       .replace(
         '#include <opaque_fragment>',
         `// a fenda dele: escura logo depois da boca
-        outgoingLight *= 1.0 - smoothstep(9.95, 10.45, vP5.x) * smoothstep(8.7, 7.0, vP5.y) * step(3.4, vP5.y) * step(abs(vP5.z + 6.42), 1.8);
+        outgoingLight *= 1.0 - smoothstep(10.06, 10.5, vP5.x) * smoothstep(8.7, 7.0, vP5.y) * step(3.4, vP5.y) * smoothstep(1.85, 1.45, abs(vP5.z + 6.42));
         outgoingLight *= vec3(0.93, 0.97, 1.05 + 0.1 * smoothstep(0.3, 0.06, dot(outgoingLight, vec3(0.3, 0.55, 0.15))));
+        // (o claro da pedra é quase sem cor: o roxo vivo é só dele)
+        float l6 = dot(outgoingLight, vec3(0.3, 0.55, 0.15));
+        outgoingLight = mix(outgoingLight, l6 * vec3(0.99, 0.97, 1.16), smoothstep(0.1, 0.3, l6) * step(outgoingLight.r, outgoingLight.b));
+        outgoingLight *= min(1.0, 0.5 / max(l6, 0.01)); // (e não passa do lavanda claro: acima dele, a paleta só tem o creme do fogo)
         #include <opaque_fragment>`,
       );
   };
@@ -234,7 +246,8 @@ function casca(M: Medidas6) {
     // o relevo: grande no alto; na água, o pé cavado, com o lábio em cima; e um degrau raso em cada nível antigo
     const larg = noise3(x * 0.16, y * 0.14, z * 0.16, 61) * 0.62 + noise3(x * 0.42, y * 0.3, z * 0.42, 62) * 0.24;
     let livre = 1;
-    if (c.lado === 2 || c.lado === 3 || c.lado < 0) livre = ss(h, 4.4, 6.8) * 0.9;
+    if (c.lado === 2 || c.lado < 0) livre = ss(h, 4.4, 6.8) * 0.9;
+    if (c.lado === 3) livre = ss(h, 6.7, 8.6) * 0.9;
     if (c.lado === 0 && x < M.sac.x1 + 1.5) livre = Math.max(ss(h, 5.6, 7.4), ss(x, M.sac.x1 + 0.1, M.sac.x1 + 1.5));
     if (c.lado === 1) livre = Math.min(1, 0.12 + ss(Math.abs(z + 6.5), 1.7, 3.2) + ss(h, 7, 9)) * (z < -12.6 ? ss(h, 3.4, 5.4) : 1);
     let rel = larg + 0.1;
@@ -351,6 +364,13 @@ function lombo(p: THREE.Vector3, q: THREE.Vector3, r: number, alto: number) {
   return g;
 }
 
+// a beira da margem: [quanto antes da água (negativo: já nela), quanto desce]
+const BEIRA: [number, number][] = [[0, -0.022], [-0.22, -0.055], [-0.5, -0.115], [-0.85, -0.21], [-1.25, -0.35], [-1.9, -0.65], [-3.2, -1.4]];
+export function yBeira(d: number) {
+  for (let i = 1; i < BEIRA.length; i++) if (d >= BEIRA[i][0]) return mix(BEIRA[i - 1][1], BEIRA[i][1], Math.min(1, (d - BEIRA[i - 1][0]) / (BEIRA[i][0] - BEIRA[i - 1][0])));
+  return -9;
+}
+
 export function arteAguaParada(kit: Kit, M: Medidas6, ROCHA: THREE.Material, LISA: THREE.Material) {
   const [, X1, , Z1, H] = M.sala;
   const boxes: Box[] = [];
@@ -418,16 +438,20 @@ export function arteAguaParada(kit: Kit, M: Medidas6, ROCHA: THREE.Material, LIS
     );
   }
 
-  // ══ A BEIRA DA MARGEM: a pedra entra na água numa barriga lisa (o chão de verdade acaba na quina, onde o jogador já não chega)
-  const beira: [number, number][] = [[M.beira + 0.35, 0], [0.55, 0], [0.3, 0], [0.08, -0.02], [-0.08, -0.07], [-0.26, -0.17], [-0.55, -0.32], [-1.0, -0.56], [-1.8, -1.0], [-3.2, -1.75]];
+  // ══ A MARGEM: o chão inteiro numa folha só; do lado da água, ele entra nela numa barriga lisa (o chão de verdade acaba na quina, onde o jogador já não chega);
+  // no pé da escada, segue plano até ela
+  const beira: [number, number][] = [[M.marg.z1 - M.sala[2], 0], [2.4, 0], [0.55, 0], [0.25, -0.006], ...BEIRA];
+  const xs = [M.sala[0], E.x1 - 0.01];
+  for (let i = 0; i <= 30; i++) xs.push(mix(E.x1 + 0.01, X1 + 0.3, i / 30));
   const liso = [
     lg.liso,
     lajeGeo(M, 0, 5),
-    folha(30, beira.length - 1, (i, j) => {
-      const x = mix(E.x1 - 0.02, X1 + 0.3, i / 30);
+    folha(xs.length - 1, beira.length - 1, (i, j) => {
+      const x = xs[i];
       const [d, y] = beira[j];
+      if (i < 2) return [x, M.marg.y, Math.min(E.zLow, M.marg.z1 - d)];
       const w = noise3(x * 0.45, 1, 0, 15) * 0.5 + noise3(x * 1.1, 1, 0, 16) * 0.16;
-      return [x, M.marg.y + y + (j > 5 ? w * 0.12 : 0), M.marg.z1 - d + (j > 2 ? (w + 0.25) * ss(j, 2, 6) * 0.7 : 0)];
+      return [x, M.marg.y + y + (j > 5 ? w * 0.1 : 0), M.marg.z1 - d + (j > 2 ? (w + 0.25) * ss(j, 2, 6) * 0.7 : 0)];
     }, (c) => V(c.x, c.y + 5, c.z + 2)),
   ];
   poe(brutas, ROCHA);
@@ -439,7 +463,7 @@ export function arteAguaParada(kit: Kit, M: Medidas6, ROCHA: THREE.Material, LIS
   const larga = aguaQual().q !== 'baixa';
   lightShaft(kit.group, V(8.35, 11.2, -6.7), V(POCA_DE_LUZ.x, M.agua, POCA_DE_LUZ.z), 0.45, 2.1, 0xb6b4c8, 0.07);
   fineDust(kit.group, V(7.8, 10.4, -6.8), V(6.5, 1.2, -7.2), 0.3, 1.0, larga ? 44 : 22, 0xb8b6c4, 0.5);
-  const fria = kit.light(6.7, 7.3, -7.0, 0xd4d0ea, 46);
+  const fria = kit.light(6.7, 6.6, -7.8, 0xd4d0ea, 60);
   fria.range = 8;
 
   // ══ QUEM PASSOU ══
@@ -476,5 +500,9 @@ export function arteAguaParada(kit: Kit, M: Medidas6, ROCHA: THREE.Material, LIS
     const m = poe(cuia.rotateZ(0.05).translate(-2.5, M.marg.y + 0.012, M.marg.z1 - 0.5), new THREE.MeshLambertMaterial({ color: 0x8c5c44, side: THREE.DoubleSide }));
     m.userData.walkOver = true;
   }
-  return { boxes };
+  const inv = new THREE.Matrix4();
+  return {
+    boxes,
+    anda: () => void GIRO.value.setFromMatrix4(inv.copy(kit.group.matrixWorld).invert()),
+  };
 }
