@@ -79,7 +79,7 @@ const PARTE = -10; // (a parede do leste: ao norte daqui é a da entrada; ao sul
 const ANDA = 1.9; // s: uma frase se cumprindo
 type Palavra = 'acima' | 'abaixo';
 
-// um glifo num quadrado (as placas das calhas e os três vãos da frase): transparente, na cor da cal
+// um glifo num quadrado de ferro escuro (as placas das calhas e os três vãos da frase): grosso e com filtro liso, porque se lê de longe (sem isto os pontos somem)
 const TEX = new Map<string, THREE.CanvasTexture>();
 function glifo(id: string) {
   let t = TEX.get(id);
@@ -87,10 +87,15 @@ function glifo(id: string) {
     const c = document.createElement('canvas');
     c.width = c.height = 64;
     const g = c.getContext('2d')!;
-    drawGlyph(g, glyphsOf(id)[0], 32, 32, 62, '#f2e6c9');
+    g.fillStyle = '#17121a';
+    g.fillRect(0, 0, 64, 64);
+    // (o anel do ZERO maior: pequeno, o buraco dele some de longe e ele se lê UM)
+    const gordo = id === 'n0' ? 0.5 : 1.5;
+    for (const [dx, dy] of [[-gordo, 0], [gordo, 0], [0, -gordo], [0, gordo]]) drawGlyph(g, glyphsOf(id)[0], 32 + dx, 32 + dy, id === 'n0' ? 130 : 60, '#fff4da');
     t = new THREE.CanvasTexture(c);
-    t.magFilter = t.minFilter = THREE.NearestFilter;
-    t.generateMipmaps = false;
+    t.magFilter = THREE.NearestFilter;
+    t.minFilter = THREE.LinearMipmapLinearFilter;
+    t.anisotropy = 4;
     t.colorSpace = THREE.SRGBColorSpace;
     TEX.set(id, t);
   }
@@ -212,7 +217,7 @@ export function buildC5FerroVelho(ctx: Ctx): Room {
     const g = new THREE.Group();
     g.add(corpo, trav, placa);
     if (c.n) {
-      const q = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 0.64).rotateY(Math.PI), new THREE.MeshLambertMaterial({ map: glifo(c.n), emissiveMap: glifo(c.n), emissive: 0xe0d4b4, transparent: true, alphaTest: 0.4 }));
+      const q = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 0.64).rotateY(Math.PI), new THREE.MeshLambertMaterial({ map: glifo(c.n), emissiveMap: glifo(c.n), emissive: 0xffffff }));
       q.position.set(m0 - 0.5, -0.1, -0.156);
       g.add(q);
     } else {
@@ -251,8 +256,8 @@ export function buildC5FerroVelho(ctx: Ctx): Room {
   kit.group.add(peso);
   for (let k = 0; k <= SALA.dentes; k++) B.stone(0.34, 0.05, 0.12, GRADE, CP.x - 0.5, CP.alto - k * CP.dente, -0.2); // (a régua dos dentes)
   B.stone(0.08, 7.3, 0.12, ESCURO, CP.x - 0.5, 3.65, -0.1);
-  boxes.push({ min: V(CP.x - 0.56, 0, -0.85), max: V(CP.x + 0.36, 7.3, 0) });
-  rects.push([CP.x - 0.56, -0.85, CP.x + 0.36, 0]);
+  boxes.push({ min: V(CP.x - 0.7, 0, -0.85), max: V(CP.x + 0.36, 7.3, 0) });
+  rects.push([CP.x - 0.7, -0.85, CP.x + 0.36, 0]);
   const corrente = new THREE.Mesh(new THREE.BoxGeometry(0.045, 1, 0.045).translate(0, 0.5, 0), ESCURO);
   const corrente2 = new THREE.Mesh(new THREE.BoxGeometry(0.045, 1, 0.045).translate(0, 0.5, 0), ESCURO);
   corrente.position.set(CP.x, 0, CP.z);
@@ -298,7 +303,7 @@ export function buildC5FerroVelho(ctx: Ctx): Room {
     }
     const m = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.62, 0.12).translate(0, 0, 0.06), TECLA);
     g.add(m);
-    const ins = kit.inscribe({ words: [id], x: 0, y: 0, z: 0, nx: 0, nz: 1, size: 0.52, age: 0, seed: 5520 + i });
+    const ins = kit.inscribe({ words: [id], x: 0, y: 0, z: 0, nx: 0, nz: 1, size: id === 'n0' ? 1.05 : 0.52, age: 0, seed: 5520 + i });
     const q = ins.panels[0].mesh;
     g.add(q);
     q.position.set(0, 0, 0.126);
@@ -308,16 +313,24 @@ export function buildC5FerroVelho(ctx: Ctx): Room {
     ins.normal.set(0, Math.cos(tau), -Math.sin(tau));
     return { id, g, ins };
   });
+  // os três vãos da frase, numa tábua quase em pé atrás das teclas
+  const tabua = new THREE.Group();
+  tabua.position.set(0, tampoL / 2 - 0.04, 0);
+  tabua.rotation.x = 0.55;
+  mesa.add(tabua);
+  tabua.add(new THREE.Mesh(new THREE.BoxGeometry(2.36, 0.72, 0.06).translate(0, 0.36, -0.03), ESCURO));
   const vaos = [-1, 0, 1].map((k) => {
-    const f = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.6, 0.03).translate(0, 0, 0.015), PLACA);
-    f.position.set(k * 0.78, 0.4, 0);
-    const m = new THREE.MeshLambertMaterial({ map: glifo('n0'), emissiveMap: glifo('n0'), emissive: 0xc8a868, transparent: true, alphaTest: 0.4 });
-    const q = new THREE.Mesh(new THREE.PlaneGeometry(0.54, 0.54), m);
-    q.position.set(k * 0.78, 0.4, 0.036);
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 0.62), PLACA);
+    f.position.set(k * 0.76, 0.36, 0.004);
+    const m = new THREE.MeshLambertMaterial({ map: glifo('n0'), emissiveMap: glifo('n0'), emissive: 0xffffff });
+    const q = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.6), m);
+    q.position.set(k * 0.76, 0.36, 0.01);
     q.visible = false;
-    mesa.add(f, q);
+    tabua.add(f, q);
     return { q, m };
   });
+  boxes.push({ min: V(-1.18, 0, BC.z1), max: V(1.18, 1.86, BC.z1 + 0.42) });
+  rects.push([-1.18, BC.z1, 1.18, BC.z1 + 0.42]);
   mesa.traverse((o) => void (o !== tampo && (o.userData.noCollide = true)));
 
   // ══ A ALAVANCA (a mesma da s1 e da s2) ══
@@ -327,8 +340,8 @@ export function buildC5FerroVelho(ctx: Ctx): Room {
   kit.torch(-m0 - 1.65, 4.6, Z1 - 0.02, 0, -1, 0.4, 0xff9a3c, 26);
   kit.torch(m0 + 1.0, 4.6, Z1 - 0.02, 0, -1, 1.7, 0xff9a3c, 26);
   kit.torch(X0 + 0.02, 3.2, -12.5, 1, 0, 2.6, 0xff9a3c, 20);
-  kit.light(2.2, 5.2, -4.6, 0xd0c4d0, 34);
-  kit.light(-2.2, 5.2, -4.6, 0xd0c4d0, 34);
+  kit.light(2.2, 4.6, -4.4, 0xe0d0d0, 46);
+  kit.light(-2.2, 4.6, -4.4, 0xe0d0d0, 46);
 
   // ══ A FOLHA (o segredo): só aparece quando o texto existir em story/herpages.ts ══
   const interactables: Interactable[] = [];
@@ -487,7 +500,6 @@ export function buildC5FerroVelho(ctx: Ctx): Room {
     mov = { s: idDe(s), t: 0, de: new Map(calhas.map((c) => [c.id, c.y])), teclas: [s, p, r] };
     ordem = nova;
     if (!solved) gasto++;
-    frase.s = frase.p = frase.r = null;
     ctx.sfx('chainRun', undefined, V(0, 4, -1), 0.8);
   };
   const toca = (id: string) => {
@@ -507,7 +519,7 @@ export function buildC5FerroVelho(ctx: Ctx): Room {
   kit.group.updateMatrixWorld(true);
   const alvos: PainelAlvo[] = teclas.map((t) => ({ p: mesa.localToWorld(t.g.position.clone().setZ(0.12)), n: nTampo }));
   const painel: Painel = {
-    center: (out) => out.set(0, 2.75, -1.5),
+    center: (out) => out.set(0, 2.68, -1.5),
     normal: nPainel,
     span: 4.35,
     largura: 4.8,
@@ -595,11 +607,12 @@ export function buildC5FerroVelho(ctx: Ctx): Room {
         mov.t += dt;
         for (const q of teclas) if (q.ins) q.ins.panels[0].fire = mov.teclas.includes(q.id) ? 1 : 0; // (as três palavras acendem enquanto acontece o que dizem)
         poeCalhas();
-        poeFrase();
         if (antes < ANDA * 0.95 && mov.t >= ANDA * 0.95) ctx.sfx('latchShut', undefined, V(0, 4, -1), 0.8);
         if (mov.t >= ANDA + 0.5) {
           for (const q of teclas) if (q.ins) q.ins.panels[0].fire = 0;
           mov = null;
+          frase.s = frase.p = frase.r = null; // (a frase fica nos vãos enquanto acontece)
+          poeFrase();
           poeCalhas();
         }
       }

@@ -1,0 +1,6 @@
+import { carrega } from '/home/user/dungeon-depths/apps/sentenca/tools/verify_escrivao_pano.mjs';
+const m = await carrega('/home/user/dungeon-depths/apps/sentenca/'); const F = 60;
+const sc = m.makeScribeRig(); await sc.ready; sc.group.scale.setScalar(.92); const p = sc.tecido(); let a = null, b = null; const S = [];
+for (let i = 1; i <= 8 * F; i++) { const t = i / F; const P = t < 4 ? { lean: 1, rest: 1, press: .2, ledgeY: .75, write: 1, writeAt: [-.08, .86, .62], headPitch: .25 } : { lean: 0, press: .2 }; sc.group.updateMatrixWorld(true); sc.animate(1 / F, t, P);
+ const X = Float32Array.from(p.pos.array); if (t > 4) { const s = Math.floor((t - 4) * 4); S[s] ??= [new Float64Array(X.length / 3), new Float64Array(X.length / 3)]; for (let k = 0; k < X.length; k += 3) { const u = [0, 1, 2].map((q) => X[k + q] - b[k + q]), v = [0, 1, 2].map((q) => b[k + q] - a[k + q]); S[s][1][k / 3] += Math.hypot(...u); if (u[0] * v[0] + u[1] * v[1] + u[2] * v[2] < 0) S[s][0][k / 3] += Math.min(Math.hypot(...u), Math.hypot(...v)); } } a = b; b = X; }
+console.log('a cada 1/4 s: ida e volta do pior ponto, mm/s (pontos > 15) | anda, mm/s, pior (pontos > 60)'); console.log(S.map((s) => `${(Math.max(...s[0]) * 4000).toFixed(0)}(${s[0].filter((v) => v * 4000 > 15).length})|${(Math.max(...s[1]) * 4000).toFixed(0)}(${s[1].filter((v) => v * 4000 > 60).length})`).join('  '));

@@ -1,0 +1,31 @@
+// node ve.mjs <pasta> : a beira e o atalho no jogo
+import { createRequire } from 'node:module';
+import { execSync } from 'node:child_process';
+const { chromium } = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
+const D = process.argv[2];
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--mute-audio'] });
+const p = await b.newPage({ viewport: { width: 960, height: 540 } });
+p.on('pageerror', (e) => console.log('ERRO', e.message));
+p.on('console', (m) => m.type() === 'error' && console.log('console', m.text().slice(0, 200)));
+await p.goto('http://127.0.0.1:5321/?ir=abeira&cap5=1&titulo=0&intro=0&splash=0&lang=pt', { waitUntil: 'domcontentloaded' });
+await p.waitForFunction(() => window.__mdd?.boot && window.__mdd.boot().mode === 'play' && window.__mdd.rooms, null, { timeout: 60000 });
+await p.waitForTimeout(1500);
+false && await p.addStyleTag({ content: 'body *:not(canvas):not(:has(canvas)){visibility:hidden!important}' });
+const acha = (n) => p.evaluate((n) => window.__mdd.rooms().findIndex((x) => JSON.stringify(x).includes(n)), n);
+const [beira, molhada] = [await acha('A Beira'), await acha('Pedra Molhada')];
+console.log('salas', beira, molhada);
+const vai = async (i, x, z, yaw, pitch, y, f, ms = 700) => {
+  await p.evaluate((a) => window.__mdd.placeIn(...a), [i, x, z, yaw, pitch, y]);
+  await p.waitForTimeout(ms);
+  if (f) await p.screenshot({ path: `${D}/${f}.png` });
+};
+const st = () => p.evaluate(() => { const s = window.__mdd.state(); return [s.room, s.x, s.y, s.z, s.dieState].map((v) => (typeof v === 'number' ? +v.toFixed(2) : v)).join(' '); });
+const L = (n, m = {}) => console.log(n, JSON.stringify(m));
+await vai(beira, 5, -0.45, Math.PI * 1.2, -0.95, 0, null, 900);
+await p.screenshot({ path: `${D}/e0.png` });
+await vai(beira, -6, -0.45, Math.PI * 0.85, -0.95, 0, 'e1', 900);
+const ab = await acha('O Abismo');
+console.log('ecos', await p.evaluate((i) => { const r = window.__mdd.three().rooms[i]; const o = []; r.group.traverse((q) => q.isPoints && o.push(q.position.toArray().map((v) => +v.toFixed(1)).join(','))); return o.join(' | '); }, ab));
+await vai(beira, -11, -2.2, -Math.PI / 2, 0, 0, 'e2', 700);
+console.log('calls', await p.evaluate(() => window.__mdd.three().renderer.info.render.calls));
+await b.close();

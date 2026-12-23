@@ -1,0 +1,17 @@
+import { createRequire } from 'node:module';
+const { chromium } = createRequire('/home/user/dungeon-depths/apps/sentenca/')('playwright');
+const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
+const D='/tmp/claude-0/s/744101831698/scratchpad/s6/';
+const p=await b.newPage({viewport:{width:960,height:540}});p.on('pageerror',e=>console.log('ERRO',e.message));
+await p.goto('http://127.0.0.1:5321/?cap5=1&ir=frionospes&titulo=0&intro=0&splash=0&lang=pt');
+await p.waitForFunction(()=>window.__mdd?.boot?.().mode==='play',null,{timeout:60000});
+await p.addStyleTag({content:'.clicktoplay{display:none!important}'});
+const diz=()=>p.evaluate(async()=>{const {dialogue}=await import('/src/story/dialogue.ts');const {C5_NOTA}=await import('/src/story/c5textos.ts');window.__t0=performance.now();window.__log=[];window.__fim=0;
+ const iv=setInterval(()=>{const q=[...document.querySelectorAll('.dlg-tile')].map(e=>+(+getComputedStyle(e).opacity).toFixed(1)).join(',');const l=window.__log;if(l.at(-1)?.[1]!==q)l.push([Math.round(performance.now()-window.__t0),q]);if(window.__fim)clearInterval(iv)},40);
+ dialogue.say([{who:'escrivao',glyphs:C5_NOTA.fala,resta:true}],{block:true,onEnd:()=>window.__fim=performance.now()-window.__t0});});
+await diz();
+await p.waitForFunction(()=>[...document.querySelectorAll('.dlg-tile')].length===3&&getComputedStyle(document.querySelectorAll('.dlg-tile')[2]).opacity==='1',null,{timeout:20000});await p.waitForTimeout(300);await p.screenshot({path:D+'f0.png'});
+await p.waitForFunction(()=>{const e=document.querySelectorAll('.dlg-tile');return e.length===3&&getComputedStyle(e[0]).opacity==='0'},null,{timeout:20000});await p.screenshot({path:D+'f1.png'});
+await p.waitForFunction(()=>window.__fim>0,null,{timeout:20000});console.log(JSON.stringify(await p.evaluate(()=>[window.__log,window.__fim])));
+await diz();await p.waitForTimeout(300);await p.keyboard.press('Enter');await p.waitForTimeout(200);await p.keyboard.press('Enter');await p.waitForTimeout(300);console.log('pulo',await p.evaluate(()=>window.__fim));
+await b.close();

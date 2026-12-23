@@ -1,0 +1,22 @@
+import { createRequire } from 'node:module';
+import { execSync } from 'node:child_process';
+const { chromium } = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--mute-audio'] });
+const p = await b.newPage({ viewport: { width: 640, height: 360 } });
+p.on('pageerror', (e) => console.log('ERRO', e.message));
+await p.goto('http://127.0.0.1:5321/?ir=osqueficaram&cap5=1&titulo=0&intro=0&splash=0&lang=pt', { waitUntil: 'domcontentloaded' });
+await p.waitForFunction(() => window.__mdd?.boot && window.__mdd.boot().mode === 'play' && window.__mdd.rooms, null, { timeout: 60000 });
+await p.waitForTimeout(1200);
+const st = () => p.evaluate(() => JSON.stringify(window.__mdd.state()).slice(0, 330));
+const i = await p.evaluate(() => { window.__mdd.setFlag('deslizar'); return window.__mdd.rooms().findIndex((x) => JSON.stringify(x).includes('Os Que Ficaram')); });
+await p.evaluate((i) => window.__mdd.placeIn(i, 2.5, -2.0, Math.PI, 0.0, -6), i);
+await p.waitForTimeout(3500);
+await p.screenshot({ path: `${process.argv[2]}/a0.png` });
+await p.keyboard.down('w');
+for (let k = 1; k <= 5; k++) { await p.waitForTimeout(1300); await p.screenshot({ path: `${process.argv[2]}/a${k}.png` }); console.log(await st()); }
+await p.keyboard.up('w');
+await p.waitForTimeout(6500);
+await p.screenshot({ path: `${process.argv[2]}/a6.png` });
+await p.keyboard.press('m'); await p.waitForTimeout(3000);
+await p.screenshot({ path: `${process.argv[2]}/a7.png` });
+await b.close();

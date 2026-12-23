@@ -1,0 +1,10 @@
+import { abre } from './lib.mjs';
+const { b,page,i,ate,vai,erros,foto }=await abre(640,360);
+const P=()=>page.evaluate(()=>{const m=window.__mdd;const c=m.three().camera;return JSON.stringify({room:m.state().room,feet:m.feet(),cam:c.position.toArray().map(v=>+v.toFixed(2)),rot:+c.rotation.y.toFixed(2),painel:m.painel().on,mode:m.boot().mode})});
+const anda=async(n)=>{ await page.evaluate(i=>window.__mdd.placeIn(i,-9.5,-2.25,Math.PI/2,0),i-1); await page.waitForTimeout(900); console.log(n,await P()); await page.keyboard.down('w'); const r=await ate(i=>window.__mdd.state().room===i,i,12000); await page.keyboard.up('w'); console.log(n,r,await P()); };
+await anda('sem nada');
+await vai(0,-5.6,0,1.1,-4.3); await ate(()=>window.__mdd.inv().prompt==='Tocar o painel'); await page.keyboard.press('e'); await ate(()=>window.__mdd.painel().k>=1);
+const [x,y]=await page.evaluate(()=>window.__mdd.painel().tela(1)); await page.mouse.click(x,y); await page.waitForTimeout(500);
+await page.keyboard.press('e'); console.log('saiu',await ate(()=>!window.__mdd.painel().on));
+await anda('depois do painel'); await foto('t4');
+await b.close();

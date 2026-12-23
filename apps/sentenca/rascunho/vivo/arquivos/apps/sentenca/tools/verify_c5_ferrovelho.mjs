@@ -46,7 +46,7 @@ console.log('1. A planta e o chão');
     [p.rect[0], p.rect[1], p.rect[2], p.degraus.zLow],
     [-t.meia - 0.11, -2.25, t.meia + 0.11, 0],
     [-b.meia, b.z0, b.meia, b.z1],
-    [cp.x - 0.56, -0.85, cp.x + 0.36, 0],
+    [cp.x - 0.7, -0.85, cp.x + 0.36, 0],
     [SALA.alavanca[0] - 0.4, SALA.alavanca[1] - 0.3, SALA.alavanca[0] + 0.4, SALA.alavanca[1] + 0.3],
   ];
   const vai = chega(q, blocos, [7, p.degraus.zLow + 0.5]);
