@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { CONVERSA, EVENTO, FALA, FALA_ALEGRIA_SECS, FALA_ATRASO, FALA_SECS, PASSO, PASSO_FALA, PASSO_VOLTA, REPOUSO, SONO, type DieEvent, type Expr, type Reacao } from './dieexpr';
 
-export type Reaction = 'flinch' | 'perk' | 'joy' | 'shake' | 'thump' | 'sad';
+export type Reaction = 'recua' | 'flinch' | 'perk' | 'joy' | 'shake' | 'thump' | 'sad';
 
 export interface LifeTarget {
   dx: number; // para onde olhar, em coordenadas de tela relativas ao dado (-2..2; +x = direita, +y = cima)
@@ -284,6 +284,11 @@ export class DieLife {
         this.hopV = Math.max(this.hopV, -1.5);
         this.boost = Math.max(this.boost, 0.7);
         this.shake = Math.max(this.shake, 0.35);
+        break;
+      case 'recua': // alguém chegou perto demais: encolhe um pouco na mão, devagar, sem tirar os olhos (cap. 5, s8)
+        this.squint = Math.max(this.squint, 0.45);
+        this.squash = Math.max(this.squash, 0.5);
+        this.hopV = -1.3;
         break;
       case 'perk': // algo se abriu: levanta e olha para o jogador
         this.flash = 1;

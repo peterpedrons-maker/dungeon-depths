@@ -1613,6 +1613,174 @@ export function makeContadorConta(o: { origin: THREE.Vector3; u: THREE.Vector3; 
   };
   return { mesh, gesto, numero, cai, desaba, rabisco, lembra, vivo: (now) => now < ate, paint, ms: () => ms };
 }
+// ══ O CONTADOR QUE CONTA ANDANDO (os passos de outro: cap. 5, s8; docs/cap5/textos.md §8; rooms/licencaCena.ts) ══
+// Os mesmos riscos e as mesmas cabeças, na parede de pé. Quem manda é a cena, passo a passo: `passo` leva o desenho `m` metros para o lado (três desenhos,
+// como o que anda em «Fique à Vontade»), `numero` põe um ou dois algarismos na cabeça, `some` o desfaz em pó. A folha é pequena e vai com ele.
+// O giz é sobre pedra POLIDA: o relevo não quebra o risco (nas paredes de cantaria, use os de cima).
+export interface ContadorAnda {
+  mesh: THREE.Mesh;
+  risca(now: number): number; // faz-se na parede, risco por risco, ainda sem cabeça; devolve quanto demora (s)
+  numero(d: number[], now: number): void;
+  passo(m: number, dir: 1 | -1, now: number): void; // `dir` = para que lado ele vai (+1 = para a direita de quem olha a parede)
+  some(now: number): void;
+  paint(now: number): void;
+  readonly a: number; // onde ele está, em metros ao longo da parede, a partir de `origin`
+}
+const ANDA_Q = 3; // (desenhos por passo)
+const ANDA_S = 0.13; // (s por desenho: o passo cabe folgado no do Escrivão, 0,7)
+export function makeContadorAnda(o: { origin: THREE.Vector3; u: THREE.Vector3; n: THREE.Vector3; esc?: number }): ContadorAnda {
+  const K = o.esc ?? 1;
+  const data = new Uint8Array(QW * QH * 4);
+  const tex = new THREE.DataTexture(data, QW, QH, THREE.RGBAFormat);
+  tex.magFilter = THREE.NearestFilter;
+  tex.minFilter = THREE.NearestFilter;
+  tex.generateMipmaps = false;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const pos: number[] = [];
+  const v = new THREE.Vector3();
+  for (const [x, y] of [[QX0, QY0], [QX1, QY0], [QX1, QY1], [QX0, QY1]]) {
+    v.copy(o.origin).addScaledVector(o.n, 0.014).addScaledVector(o.u, x * K);
+    pos.push(v.x, v.y + Math.max(0.004, y * K), v.z);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  const v0 = 1 + QY0 / (QY1 - QY0);
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute([0, v0, 1, v0, 1, 0, 0, 0], 2));
+  geo.setIndex([0, 1, 2, 0, 2, 3]);
+  geo.computeVertexNormals();
+  const mat = chalkMat(tex);
+  mat.color.set(0xe4e6ec);
+  mat.emissive.set(0xa8a8a2); // (a sala é escura e o número tem de se ler do outro lado dela)
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.visible = false;
+
+  interface Desenho {
+    rs: RStroke[];
+    cab: P2; // (o meio da cabeça)
+  }
+  const faz = (p: Pose, seed: number): Desenho => ({
+    // (o tronco é sempre o mesmo desenho; as pernas e os braços mudam)
+    rs: figure({ ...p, headless: true }, 7).map((s, i) => raster(s, s.part === 'torso' ? 700 + i : seed * 31 + i, 0.08 + hash(7, i) * 0.12, toPxConta, QW, QH)),
+    cab: [p.dx + p.head.dx, HEAD_Y + (p.by ?? 0) + (p.head.dy ?? 0)],
+  });
+  const PARADO = faz(STAND, 7);
+  const feitos = new Map<string, Desenho>();
+  // um dos três desenhos do passo: o pé de apoio fica para trás, o outro passa por cima e vai adiante
+  const andando = (apoio: number, q: number, dir: 1 | -1, L: number): Desenho => {
+    const chave = `${apoio}${q}${dir}`;
+    const ja = feitos.get(chave);
+    if (ja) return ja;
+    const u = (q + 0.5) / ANDA_Q;
+    const pes: P2[] = [[0, 0], [0, 0]];
+    pes[apoio] = [dir * (0.5 - u) * L, 0];
+    pes[1 - apoio] = [dir * (2 * sm(0, 1, u) - 0.5 - u) * L, 0.1 * Math.sin(Math.PI * u)];
+    const by = -0.045 + 0.035 * Math.sin(Math.PI * u);
+    const lean = -dir * 0.05 + dir * 0.02 * Math.cos(Math.PI * 2 * u);
+    const leg = ([-1, 1] as const).map((sx, i) => {
+      const H0 = leanAt(lean, sx * HIP_X, HIP_Y);
+      const [al, be] = ik([H0[0], H0[1] + by], [pes[i][0], pes[i][1] + 0.012], dir);
+      return [sx * al, sx * be] as [number, number];
+    }) as Pose['leg'];
+    const arm = ([-1, 1] as const).map((sx, i) => {
+      const fw = Math.max(-1.2, Math.min(1.2, (pes[i][0] * dir) / (L * 0.5 + 0.01)));
+      const al = -dir * fw * 0.32 + sx * 0.3;
+      return [sx * al, sx * (al + sx * 0.25)] as [number, number];
+    }) as Pose['arm'];
+    const d = faz({ dx: 0, by, lean, arm, leg, head: { dx: -Math.sin(lean) + dir * 0.03, tilt: 0.47 }, n: 0, dir }, 40 + apoio * 3 + q);
+    feitos.set(chave, d);
+    return d;
+  };
+
+  let a = 0;
+  let nasce = Infinity; // (a hora em que começou a se riscar)
+  let morre = Infinity;
+  let anda: { de: number; m: number; dir: 1 | -1; t0: number; apoio: number } | null = null;
+  let pe = 0;
+  let cab: { n: number; dx: number; dy: number }[] = [];
+  let cabT = -99;
+  let cabAntes: typeof cab = [];
+  const larg = (n: number) => (n >= 2 ? 0.4 : 0.27); // (o um e o anel são estreitos)
+
+  const tone = [0, 0, 0];
+  const set = (x: number, y: number, c: number[], k = 1) => {
+    if (x < 0 || y < 0 || x >= QW || y >= QH) return;
+    const q = (y * QW + x) * 4;
+    data[q] = c[0] * k;
+    data[q + 1] = c[1] * k;
+    data[q + 2] = c[2] * k;
+    data[q + 3] = 255;
+  };
+  const risco = (r: RStroke, t0: number, dur: number, fim: number, dis: number, now: number, ox = 0, oy = 0) => {
+    const prog = dur > 0 ? (now - t0) / dur : 1;
+    if (prog <= 0) return;
+    for (const p of r.px) {
+      if (p.f > prog) continue;
+      const m = fim + p.d * dis;
+      if (now >= m) {
+        const dt = now - m;
+        if (p.dust && dt < 0.7) set(ox + p.x, oy + p.y + Math.round(dt * 13 + dt * dt * 64), DUST, 1 - dt * 0.6);
+        continue;
+      }
+      const w = sm(0.05, 1.2, now - t0 - p.f * dur);
+      if (p.wear < 0.12 * w) continue;
+      pixTone(p, w, tone);
+      set(ox + p.x, oy + p.y, tone);
+    }
+  };
+  return {
+    mesh,
+    get a() {
+      return a;
+    },
+    risca(now) {
+      nasce = now;
+      mesh.visible = true;
+      return PARADO.rs.length * 0.035 + 0.12;
+    },
+    numero(d, now) {
+      let x = 0;
+      const xs = d.map((n, i) => (x += i ? (larg(d[i - 1]) + larg(n)) / 2 : 0));
+      cabAntes = cab;
+      cab = d.map((n, i) => ({ n, dx: Math.round((xs[i] - x / 2) * PPM), dy: Math.round(-(i - (d.length - 1) / 2) * 0.09 * PPM) }));
+      cabT = now;
+    },
+    passo(m, dir, now) {
+      if (anda) a = anda.de + anda.dir * anda.m;
+      anda = { de: a, m, dir, t0: now, apoio: pe }; // (o passo do desenho é em metros dele: m / K)
+      pe = 1 - pe;
+    },
+    some(now) {
+      morre = now;
+    },
+    paint(now) {
+      if (now < nasce || now > morre + 2) {
+        mesh.visible = false;
+        return;
+      }
+      data.fill(0);
+      let D = PARADO;
+      if (anda) {
+        const q = Math.floor((now - anda.t0) / ANDA_S);
+        if (q >= ANDA_Q) {
+          a = anda.de + anda.dir * anda.m;
+          anda = null;
+        } else {
+          a = anda.de + (anda.dir * anda.m * (q + 0.5)) / ANDA_Q;
+          D = andando(anda.apoio, q, anda.dir, anda.m / K);
+        }
+      }
+      mesh.position.copy(o.u).multiplyScalar(a);
+      const novo = now - nasce < PARADO.rs.length * 0.035 + 1.5; // (ainda fresco de se ter riscado)
+      D.rs.forEach((r, i) => risco(r, novo && D === PARADO ? nasce + i * 0.035 : now - 3, novo && D === PARADO ? 0.12 : 0, morre, 0.9, now));
+      const [bx, by] = toPxConta(D.cab);
+      const cx = Math.round(bx) - HEAD_OFF;
+      const cy = Math.round(by) - HEAD_OFF;
+      if (now - cabT < 0.9) cabAntes.forEach((c, i) => headStrokes(c.n, i % 2 ? -1 : 1, i).forEach((r) => risco(r, -9, 0, cabT, 0.16, now, cx + c.dx, cy + c.dy)));
+      cab.forEach((c, i) => headStrokes(c.n, i % 2 ? -1 : 1, i).forEach((r) => risco(r, cabT, 0.05, morre, 0.9, now, cx + c.dx, cy + c.dy)));
+      tex.needsUpdate = true;
+    },
+  };
+}
 // o relevo da pedra a partir dos MAPAS DE RELEVO da sala (o `bumpMap` dos materiais dela: a mesma pedra em que a folha está colada). `uv(a, w)`
 // diz em que textura e em que ponto dela (em ladrilhos: 1 = a textura inteira) cai cada ponto da folha
 export function toothFromBumps(wall: THREE.Texture, floor: THREE.Texture, uv: (a: number, w: number) => [number, number]): (a: number, w: number) => number {

@@ -11,3 +11,11 @@ export const C5_NOTA = {
   letra: T('A letra dela.', 'Her handwriting.', 'La letra de ella.'),
   comEle: T('Estava com ele.', 'He had it.', 'La tenía él.'),
 };
+
+// s8, «Com Licença»: ele espera (§8)
+export const C5_LICENCA = {
+  legenda: T('Pedra gasta de tanto passo.', 'Stone worn down by footsteps.', 'Piedra gastada de tanto paso.'),
+  naoSumiu: T('Desta vez não sumiu.', 'No vanishing, this time.', 'Esta vez no desapareció.'),
+  dado: ['eu', 'lembrar', 'ele'], // (uma vez no jogo inteiro; os glifos não se traduzem na tela)
+  outros: T('Agora conta outros passos.', 'Now he counts other steps.', 'Ahora cuenta otros pasos.'),
+};

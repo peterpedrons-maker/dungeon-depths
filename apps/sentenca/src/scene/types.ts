@@ -181,7 +181,7 @@ export interface Ctx {
   dieCenter(on: boolean): void; // cena: o dado da mão vem pro centro da tela, maior, de frente, com faixas de cinema
   dieSay(glyphs: string[], o?: { pic?: string; delay?: number; joy?: boolean }): void;
   dieLook(p: THREE.Vector3, secs?: number): void; // o dado da mão se inclina para um ponto (local da sala) por alguns segundos: ele MOSTRA uma coisa
-  dieReact(kind: 'joy' | 'shake' | 'sad' | 'perk'): void; // o corpo do dado reage (sem som)
+  dieReact(kind: 'joy' | 'shake' | 'sad' | 'perk' | 'recua'): void; // o corpo do dado reage (sem som)
   aim(): { o: THREE.Vector3; d: THREE.Vector3 }; // o raio da mira (origem e direção, locais da sala): para o jogador APONTAR uma coisa
   // (cap. 4, C4.6) O DADO EMPRESTADO: ele sai da mão em arco e fica onde `segue` disser a cada quadro (`p` e `q` locais da sala; `s` = a
   // escala do modelo, a do chão é 0,42), sem recolher, sem face para girar. `chega` = pousou. `null` = volta para a mão, do jeito de sempre. Sair da

@@ -85,6 +85,7 @@ export class Passos {
   vx = 0;
   vz = 0;
   ciclo = 0; // 0..1: 0 = o esquerdo pousa; 0,5 = o direito
+  pousos = 0; // quantas vezes um pé pousou, andando (a cena conta por aqui: o som e o número caem com o pé)
   private vez = 0;
   private relogio = 0;
   private espera = 0;
@@ -154,6 +155,7 @@ export class Passos {
       p.bico = longe * (0.55 * Math.sin(Math.PI * Math.min(1, p.u * 1.5)) * (1 - p.u) - 0.3 * Math.sin(Math.PI * p.u) * p.u * p.u);
       if (p.u >= 1) {
         p.u = -1;
+        if (this.anda) this.pousos++;
         p.y = p.bico = 0;
         this.espera = 0;
       }
