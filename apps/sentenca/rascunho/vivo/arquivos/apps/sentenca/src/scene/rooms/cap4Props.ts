@@ -292,13 +292,14 @@ export function propsPedra(kit: Kit, o: { X0: number; X1: number; Z0: number; Z1
       pedra(((Math.PI * r) / n) * 1.02, chave ? 0.48 : 0.36, chave ? 0.28 : 0.2, c + Math.cos(a) * R, 3.22 + Math.sin(a) * R, Z1 - (chave ? 0.14 : 0.1), a - Math.PI / 2);
       p.solido(c + Math.cos(a) * R - 0.22, 3.22 + Math.sin(a) * R - 0.2, Z1 - (chave ? 0.28 : 0.2), c + Math.cos(a) * R + 0.22, 3.22 + Math.sin(a) * R + 0.2, Z1, false);
     }
-    // o banco corrido, de pilastra a pilastra
-    const w = PX[k + 1] - PX[k] - 0.56;
-    pedra(w, 0.34, 0.34, c, 0.17, Z1 - 0.17);
-    pedra(w, 0.1, 0.42, c, 0.39, Z1 - 0.21);
-    p.solido(c - w / 2, 0, Z1 - 0.42, c + w / 2, 0.44, Z1);
+    // o banco corrido, de pilastra a pilastra (no tramo do bloco caído só resta uma ponta: entre o bloco e a parede tem de se passar)
+    const [b0, b1] = [PX[k] + 0.28, PX[k + 1] - 0.28];
+    const [e0, e1] = k === 1 ? [b0, b0 + 0.95] : k === 2 ? [b0 + 0.3, b1] : [b0, b1];
+    pedra(e1 - e0, 0.34, 0.34, (e0 + e1) / 2, 0.17, Z1 - 0.17);
+    pedra(e1 - e0, 0.1, 0.42, (e0 + e1) / 2, 0.39, Z1 - 0.21);
+    p.solido(e0, 0, Z1 - 0.42, e1, 0.44, Z1);
   }
-  for (const [a, s] of [[-7.0, 1], [-6.2, 0.95], [-3.9, 1.05], [-1.3, 1]] as const) p.encosto(S, a, 1.0, s);
+  for (const [a, s] of [[-7.2, 1], [-3.9, 1.05], [-1.3, 1]] as const) p.encosto(S, a, 1.0, s);
   // quem esperou no banco e deixou as coisas
   p.manta(S, -4.35, -3.7, 0.443, 0.06, 0.4, 0.24, PANO.azul);
   p.pote(-3.3, Z1 - 0.2, 0.3, { y: 0.44, cor: BARRO.b });

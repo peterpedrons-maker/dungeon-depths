@@ -24,7 +24,7 @@ if (so === 'm') {
   const L0 = await s(); console.log('lugares', JSON.stringify(L0.lugares ?? L0).slice(0, 900));
   for (const n of ['C', 'F', 'B', 'A', 'G']) {
     let ok = false;
-    for (const l of [[1, 0], [0, 1], [0, -1], [-1, 0]]) { await face(2); await olha(PL[n][0] + l[0] * 1.3, 0, PL[n][1] + l[1] * 1.3, PL[n][0], 0.05, PL[n][1]); await put(); await w(2600); if (JSON.stringify((await s()).placas).includes('true') || JSON.stringify((await s()).placas).includes('1')) { ok = true; break; } await recolhe(2); }
+    for (const l of [[1, 0], [0, 1], [0, -1], [-1, 0]]) { await face(2); await olha(PL[n][0] + l[0] * 1.3, 0, PL[n][1] + l[1] * 1.3, PL[n][0], 0.05, PL[n][1]); await put(); await w(2600); if ((await s()).placas.length) { ok = true; break; } await recolhe(2); }
     await diz(n + ' Peso ' + ok); await recolhe(1); await face(3); await junto(-2.05, 1.05, -15.7, 1.25, [0, -1]); await put(); await w(3000); await diz(n + ' Fogo no QUATRO'); await recolhe(3); await w(1500); await diz(n + ' depois');
   }
   await olha(-4.9, 0, -14.1, -7, 1.5, -14.1); await ev(() => window.__mdd.tool('chalk')); await w(500);
@@ -36,9 +36,9 @@ if (so === 'p') {
   const T = () => ev(() => window.__mdd.troca()); const ids = (await s()).ids; console.log('casas', JSON.stringify((await T()).casas));
   // onde está cada palavra (a malha do painel): pelo número da ordem na pedra e nos registros, lido da cena
   const RX = { R1: [1.78, 2.0], R2: [1.78, 1.3], R3: [5.72, 2.0], R4: [5.72, 1.3] };
-  const pos = JSON.parse(process.env.POS ?? 'null') ?? await ev(({ i, ids }) => { const r = window.__mdd.three().rooms[i]; const p = r.trocaCasas ?? r.casas ?? []; const L = typeof p === 'function' ? p() : p; const inv = r.group.matrixWorld.clone().invert(); const o = {}; for (const c of L) { const q = (c.pos ?? c.p ?? c.c); if (q) o[c.id] = [q.x, q.y, q.z]; } return o; }, { i, ids });
-  console.log('pos', JSON.stringify(pos).slice(0, 900));
-  const toca = async (id) => { const [x, y, z] = pos[id]; await face(4); for (let k = 0; k < 4; k++) { const a = await T(); if (z > -1) await olha(3.75 + (x < 3.75 ? -1.2 : 1.2), 0, -3.4, x, y, z); else await olha(-5.4, 0, -8 + (k % 2) * 0.3, x, y, z); await act(); await w(2600); const b = await T(); const ok = a.marca ? b.n > a.n : b.marca?.casa === id; console.log(' ', ok ? 'ok' : 'errou', id, 'marca', b.marca?.casa ?? '-', 'n', b.n); if ((await st()).dieState !== 'hand') await recolhe(); if (ok) return; } };
+  const pos = JSON.parse(process.env.POS ?? 'null') ?? await ev(({ i, ids }) => { const r = window.__mdd.three().rooms[i]; const p = r.trocaCasas ?? r.casas ?? []; const L = typeof p === 'function' ? p() : p; const o = {}; for (const c of L) { const q = c.ponto; if (q) o[c.id] = [q.x, q.y, q.z]; } return o; }, { i, ids });
+  console.log('pos', JSON.stringify(pos).slice(-160));
+  const toca = async (id) => { const [x, y, z] = pos[id]; await face(4); for (let k = 0; k < 4; k++) { const a = await T(); if (z > -1) await olha(3.75 + (x < 3.75 ? -1.2 : 1.2), 0, -3.4, x, y, z); else if (id === 'B') await olha(k % 2 ? -5.6 : -7.4, 0, k % 2 ? -10.4 : -8.7, x, y, z); else if (id === 'L') await olha(-11.05, 0, -6.4 - k * 0.3, x, y, z); else await olha(-5.4, 0, -8 + (k % 2) * 0.3, x, y, z); await act(); await w(2600); const b = await T(); const ok = a.marca ? b.n > a.n : b.marca?.casa === id; console.log(' ', ok ? 'ok' : 'errou', id, 'marca', b.marca?.casa ?? '-', 'n', b.n); if ((await st()).dieState !== 'hand') await recolhe(); if (ok) return; } };
   for (const [a, b] of [['P:0', 'R1:0'], ['R2:0', 'R3:0'], ['R3:2', 'R4:2']]) { await toca(a); await toca(b); }
   await diz('trocadas'); await olha(3.75, 0, -2, 3.75, 1.5, 0); await w(500); await page.keyboard.press('KeyE'); await w(7000); await diz('porta'); await page.screenshot({ path: 'bruto/jogar_p_fim.png' });
   await toca('B'); await toca('L'); await diz('depois (o fogo no nicho)');
