@@ -2,10 +2,10 @@
 // corda; os anos; a luz que entra; o caco ao pé dela; a sombra.
 import { hash, rnd } from '../../scene/chalkdraw';
 import { type Cam, cidade3d, DADO, gente3d } from './cidadeviva';
-import { ALTO, arvore, BEIRA, cacoBarro, gargalo, graos, casaNova, ceuDia, chaoDia, cidadeDia, cova, longe, MEIO, MENINO, mira, morro, morroCortado, obraNoFim, PAI, passaros, pontilhado, POVO, quinaCasa, silhuetaCasa, sol, sombraNoChao, sopro, UM_A, UM_B, VELHA, volta } from './diaviva';
+import { ALTO, arvore, BEIRA, cacoBarro, gargalo, graos, casaNova, ceuDia, chaoDia, cidadeDia, cova, longe, MEIO, MENINO, mira, morroCortado, obraNoFim, PAI, passaros, pontilhado, POVO, quinaCasa, silhuetaCasa, sol, sombraNoChao, sopro, UM_A, UM_B, VELHA, volta } from './diaviva';
 import { ceu, nuvens } from './estrelaviva';
 import { costas, tubo } from './gente';
-import { DE_LADO, maoViva, MEIA_ARESTA, ondeFica, poeEm, vez } from './maoviva';
+import { DE_LADO, maoViva, ondeFica, poeEm, vez } from './maoviva';
 import { dado, giro, gx, gy, gz, junta, type M3 } from './pecasvivas';
 import { andando, cl, de, EM_PE, figura, mistura, mix, roda, suave, type Pose, type Roupa, type VCena, type VGrupo, type VItem } from './vivo';
 
@@ -399,11 +399,9 @@ const VE = 1.35; // (corte: de frente para ele)
 const OLHO = 2.6; // (corte: o que ele vê)
 const CASOU = 4.3; // (o dado cobre o morro: tudo se cala)
 const BAIXA = 5.8; // (a mão desce: o traço fica)
-const VISTO: Cam = { p: [-4.6, 1.5, 53], yaw: 14.5, pitch: 7.6, f: 69 };
 const M9 = giro(17, -48); // (UM em cima, DOIS à esquerda, TRÊS à direita: como a Casa vai ser)
 const inversa = (m: M3): M3 => [[m[0][0], m[1][0], m[2][0]], [m[0][1], m[1][1], m[2][1]], [m[0][2], m[1][2], m[2][2]]];
-const MAO9 = junta(junta(M9, inversa(gy(90))), junta(junta(gx(-24), junta(gy(-10), gz(10))), junta(inversa(DE_LADO.d), DE_LADO.m)));
-const UNHA9 = [[-1.68, 0.12], [-1.79, -0.06], [-1.8, -0.26], [-1.7, -0.4], [-1.58, -0.38], [-1.52, -0.22], [-1.53, -0.02]];
+const MAO9 = junta(junta(M9, inversa(gy(90))), junta(junta(gx(-24), gy(40)), junta(inversa(DE_LADO.d), DE_LADO.m)));
 // as três arestas de dentro, da quina da frente: com elas, a silhueta se lê cubo, e não seis lados soltos
 const ipsilon9 = (x: number, y: number, s: number): number[][][] => { const at = (v: number[]) => { const q = vez(M9, v); const f = 1 / (1 - q[2] * 0.09); return [x + q[0] * s * f, y - q[1] * s * f]; }; return [[-1, 1, 1], [1, -1, 1], [1, 1, -1]].map((v) => [at([1, 1, 1]), at(v)]); };
 const quina9 = (x: number, y: number, s: number): number[][] => volta([-1, 1].flatMap((a) => [-1, 1].flatMap((b) => [-1, 1].map((c) => { const q = vez(M9, [a, b, c]); const f = 1 / (1 - q[2] * 0.09); return [x + q[0] * s * f, y - q[1] * s * f]; }))));
@@ -419,20 +417,21 @@ const estendido = (t: number): VCena => {
   const mesa: VItem[] = [];
   const top = [[-8, Y], [128, Y], [150, Y + 13], [-30, Y + 13]];
   mesa.push({ f: top, k: 0 }, { f: top, k: 0.34, t: 5 }, { p: [top[0], top[1]], e: 0.8 }, { f: [[-8, Y + 13], [128, Y + 13], [128, 64], [-8, 64]], k: 0 }, { f: [[-8, Y + 13], [128, Y + 13], [128, 64], [-8, 64]], k: 0.14, t: 5 }, { p: [[-8, Y + 13], [128, Y + 13]], e: 0.8 }, { p: Array.from({ length: 58 }, (_, n) => [-8 + n * 2.4, Y + (n % 2 ? 16.4 : 14.4)]), t: 1 });
-  const S = 7;
+  const S = 5.4;
   const E = gz(-14 * sobe);
   const M = junta(E, DE_LADO.m);
   const dx = mix(76, 82, sobe);
   const dy = mix(Y + 5, 15, sobe);
   const [mx, my] = poeEm(mix(93, dx, vai), mix(58, dy, vai), S, M, DE_LADO.p);
-  const pos = { x: dx, y: dy, z: vez(M, DE_LADO.p)[2] * S, s: MEIA_ARESTA * S, m: junta(E, DE_LADO.d) };
+  const pos = { x: dx, y: dy, m: junta(E, DE_LADO.d) };
   const ab = 1 - fecha;
-  const mm = maoViva(mx, my, S, { m: M, dedos: DE_LADO.dedos.map(([p, q, r, s]) => [p - 24 * ab, q - 22 * ab, r - 12 * ab, s * (1 + ab)]), pol: DE_LADO.pol.map(([x, y, z], n) => [x + 0.1 * ab * (n + 1), y - 0.02 * ab, z + 0.09 * ab * (n + 1)]), manga: 0, solto: pos });
+  const mm = maoViva(mx, my, S, { m: M, dedos: DE_LADO.dedos.map(([p, q, r, s]) => [p - 24 * ab, q - 22 * ab, r - 12 * ab, s * (1 + ab)]), pol: DE_LADO.pol.map(([x, y, z], n) => [x + 0.1 * ab * (n + 1), y - 0.02 * ab, z + 0.09 * ab * (n + 1)]), manga: 0 });
+  mm.push(...dado(pos.x, pos.y - 0.3, 2.1, pos.m, { e: 0.4 }));
   const pul = ondeFica(mx, my, S, M, [0, -1.12, 0]);
   const co = [mix(84, mix(87, 84, sobe), vai), mix(66, mix(56, 45, sobe), vai)];
   const pele = [tubo([[co[0], co[1], 2.7], [mix(co[0], pul[0], 0.45), mix(co[1], pul[1], 0.45), 2.3], [pul[0], pul[1], 0.215 * S]])];
   const pano = [tubo([[62, 50, 6.2], [mix(65, co[0], 0.55), mix(52, co[1], 0.55), 4.8], [co[0], co[1], 4]]), tubo([[co[0], co[1], 4], [mix(co[0], pul[0], 0.2), mix(co[1], pul[1], 0.2), 3.8]])];
-  c.g.push({ i: longe(g2, 5), ferve: 3 }, { i: mesa, ferve: 0 }, { i: [...graos(12, Y + 9, 15, 2.6, 3), ...gargalo(9, Y + 7.6, 36, 5, 0.27)], ferve: 4 }, { i: vai < 0.02 ? dado(pos.x, pos.y, pos.s, pos.m) : [], ferve: 4 }, { i: costas(50, 26, 8.6, { cab: 9 * vai - 4 * sobe, cabelo: 'curto', bordado: 1, vento: 0.15 + 0.08 * Math.sin(t * 1.8), t, crianca: true, faixa: true, pano, pele }), ferve: 2 }, { i: mm, ferve: 3, treme: 0.05 });
+  c.g.push({ i: longe(g2, 5), ferve: 3 }, { i: mesa, ferve: 0 }, { i: [...graos(12, Y + 9, 15, 2.6, 3), ...gargalo(9, Y + 7.6, 36, 5, 0.27)], ferve: 4 }, { i: costas(50, 26, 8.6, { cab: 9 * vai - 4 * sobe, cabelo: 'curto', bordado: 1, vento: 0.15 + 0.08 * Math.sin(t * 1.8), t, crianca: true, faixa: true, pano, pele }), ferve: 2 }, { i: mm, ferve: 3, treme: 0.05 });
   return c;
 };
 // (a mão direita dele, vista de frente: a palma para cima, o dado em cima das pontas dos dedos, o punho reto na linha do braço)
@@ -444,58 +443,84 @@ const umOlho = (t: number): VCena => {
   const s = t - VE;
   const ergue = suave(s / 0.45);
   const fe = s > 0.6;
-  const S = 10;
+  const S = 5.6;
   const E = gz(-12 * (1 - ergue));
   const M = junta(E, MAOF);
-  const dx = mix(35, 27, ergue);
-  const dy = mix(38, 10.5, ergue) + 0.25 * Math.sin(t * 5);
+  const dx = mix(40, 33, ergue);
+  const dy = mix(38, 15.5, ergue) + 0.25 * Math.sin(t * 5);
   const [mx, my] = poeEm(dx, dy, S, M, DE_LADO.p);
   const pu = ondeFica(mx, my, S, M, [0, -1.25, 0]);
-  const f = figura(74, 106, 98, { ...EM_PE, bd: [14, 6], inc: -1.5, cab: -7 * de(s, 0.45, 0.7) }, { ...MENINO, rosto: 0, vento: sopro(t, 54), pegaE: [pu[0], pu[1], 1], ...(fe ? { pisca1: 1 as const } : {}) });
+  const f = figura(74, 106, 98, { ...EM_PE, bd: [14, 6], inc: -1.5, cab: -7 * de(s, 0.45, 0.7) }, { ...MENINO, rosto: 0, vento: sopro(t, 54), semMaoE: true, pegaE: [pu[0] - 2.6, pu[1] - 1.6, 1], ...(fe ? { pisca1: 1 as const } : {}) });
   const m = maoViva(mx, my, S, { m: M, dedos: DE_LADO.dedos, pol: DE_LADO.pol, manga: 0 });
   // (o dado por cima: ele se apoia na mão, que vem por baixo e pelo lado)
-  const D = dado(dx, dy - 0.6, 4.2, junta(E, giro(22, -48)), { e: 0.5 });
+  const D = dado(dx, dy - 0.3, 2.5, junta(E, giro(22, -48)), { e: 0.42 });
   c.g.push({ i: f, ferve: 2 }, { i: [...m, ...D], ferve: 3 });
   return c;
+};
+// por cima do ombro dele: a cabeça com a faixa e o ombro bem perto de nós, o braço esticado para a frente, a mão PEQUENA com o dado nas pontas dos dedos, e o
+// morro lá longe, no fim da rua. (Regra do Pedro: a mão inteira tem no máximo 3/4 da altura da cabeça, e o dono dela está sempre no quadro)
+const CAB9 = 15; // (a meia altura da cabeça)
+const MAO_S = 7.4; // (a escala da mão)
+const D9 = 4.9; // (a meia aresta do dado)
+const MX = 82; // (o meio do morro)
+const MY = 19.4;
+const morroLonge = (): VItem[] => {
+  // pequeno, redondo, do tamanho do dado erguido: o mesmo morro liso, com as linhas da encosta
+  const at = (a: number, b: number) => [MX + a * 6, MY + 5.6 - b * 10.6];
+  const per = [[-1.3, -0.4], [-1.04, 0.06], [-0.84, 0.32], [-0.6, 0.6], [-0.36, 0.84], [-0.06, 0.985], [0.2, 0.93], [0.38, 0.86], [0.62, 0.6], [0.8, 0.36], [1.02, 0.1], [1.3, -0.4]].map(([a, b]) => at(a, b));
+  const o: VItem[] = [{ f: per, k: 0 }, { f: per, k: 0.3, t: 5 }, { f: [[-1.3, -0.4], [-1.04, 0.06], [-0.84, 0.32], [-0.6, 0.6], [-0.36, 0.84], [-0.06, 0.985], [-0.16, 0.6], [-0.36, 0.3], [-0.4, 0]].map(([a, b]) => at(a, b)), k: 0.34, t: 0 }];
+  for (const u of [-0.7, -0.36, -0.04, 0.3, 0.62]) o.push({ p: [0, 1, 2, 3, 4].map((k) => { const b = 0.9 - k * 0.19 - 0.1 * Math.abs(u); return at(u * (0.45 + 0.17 * k) + 0.03 * Math.sin(k * 2 + u * 9), b); }), c: true, fino: true, t: 5 });
+  o.push({ p: per, c: true, e: 0.5 });
+  return o;
 };
 const oQueEleVe = (t: number): VCena => {
   // tudo parado enquanto o dado cobre o morro (a cidade cala)
   const T = t < CASOU ? t : t < BAIXA ? CASOU : t - (BAIXA - CASOU);
-  let alvo: { x: number; y: number; k: number } | null = null;
-  const c = cidadeDia(T + 26, VISTO, { so: true, semMesa: true, casa: (R) => { const q = R.L.ponto([DADO.x, 19, DADO.z]); if (q) alvo = { x: q.x, y: q.y, k: q.k }; return morro(R); } }).cena;
-  const al = (alvo ?? { x: 60, y: 24, k: 0.7 }) as { x: number; y: number; k: number };
-  const s0 = 21.6 * al.k; // (meia aresta: a do cubo de 40 m, e um tico mais, para cobrir o cume)
-  // a mão: entra por baixo, hesita (grande demais, torto), se ajeita, encaixa; depois desce
-  const vem = suave((t - OLHO - 0.1) / 0.7);
+  const c = cidadeDia(T + 26, { p: [-1.6, 3.1, 4], yaw: -11.5, pitch: 1.6, f: 74 }, { so: true, semMesa: true, semVaral: true, casa: morroLonge, ceu: ceuDia(T + 66, { sol: [62, 1.5, 3.2] }) }).cena;
+  // o braço: sobe, a mão hesita ao lado do morro, se ajeita, encaixa; depois desce
+  const vem = suave((t - OLHO - 0.05) / 0.75);
   const aj = suave((t - 3.55) / (CASOU - 3.55));
-  const sai = suave((t - BAIXA) / 0.75);
-  const sx = al.x + mix(9, 0, aj) + (1 - aj) * 1.6 * Math.sin(t * 7);
-  const sy = mix(mix(86, al.y + 8, vem), al.y, aj) + (1 - aj) * 0.8 * Math.sin(t * 9) + 70 * sai;
-  const s = s0 * mix(1.16, 1, aj);
-  const tre = t > CASOU && t < BAIXA ? 0.1 * Math.sin(t * 23) : 0;
-  const E = (1 - aj) * 7 * Math.sin(t * 5 + 1);
-  // UMA mão, a direita dele, esticada para a frente: a pega do prólogo (`DE_LADO`), girada em volta do dado até vir de baixo. O polegar deste lado; o indicador e
-  // o médio do outro, por trás da quina; a palma fecha o «V» embaixo do dado e sai pela beira do quadro
-  const G9 = gz(E);
-  const M = junta(G9, MAO9);
-  const S = s / MEIA_ARESTA;
-  const [mx, my] = poeEm(sx, sy + tre, S, M, DE_LADO.p);
-  const mao = sy < 100 ? maoViva(mx, my, S, { m: M, dedos: DE_LADO.dedos, pol: DE_LADO.pol, manga: 0.7, solto: { x: sx, y: sy + tre, z: vez(M, DE_LADO.p)[2] * S, s, m: junta(G9, M9) } }) : [];
-  // (a unha do polegar, no lado de fora da ponta)
-  if (mao.length) { const c0 = Math.cos((E * Math.PI) / 180); const s1 = Math.sin((E * Math.PI) / 180); mao.push({ p: UNHA9.map(([x, y]) => [sx + (x * c0 + y * s1) * s, sy + tre + (y * c0 - x * s1) * s]), c: true, apaga: true, e: 0.3 }); }
+  const sai = suave((t - BAIXA) / 0.7);
+  const alto = vem * (1 - sai);
+  const sx = mix(86, MX + (1 - aj) * (4.5 + 1.2 * Math.sin(t * 7)), alto);
+  const sy = mix(74, MY + (1 - aj) * (4 + 0.8 * Math.sin(t * 9)), alto) + (t > CASOU && t < BAIXA ? 0.06 * Math.sin(t * 23) : 0);
+  const E = gz((1 - aj) * 6 * Math.sin(t * 5 + 1) + 10 * (1 - alto));
+  const M = junta(E, MAO9);
+  const [mx, my] = poeEm(sx, sy + 1.9, MAO_S, M, DE_LADO.p);
+  const m = maoViva(mx, my, MAO_S, { m: M, dedos: DE_LADO.dedos, pol: DE_LADO.pol, manga: 0 });
+  // (o polegar: sai da palma, por baixo do dado, e o segura pelo lado de cá)
+  {
+    const Q = (a: number, b: number, c: number) => { const v = vez(E, [a, -b, 0]); return [sx + v[0] * D9, sy - v[1] * D9, c * D9]; };
+    const pl = [Q(0.42, 1.5, 0.26), Q(-0.3, 1.42, 0.23), Q(-1.0, 1.12, 0.2), Q(-1.24, 0.62, 0.17), Q(-1.2, 0.3, 0.13)];
+    m.push({ f: tubo(pl)(0.45), k: 0 }, { f: tubo(pl)(0), k: 0.86 }, { f: roda(pl[0][0], pl[0][1], D9 * 0.36, 12), k: 0.86 });
+  }
+  // (o dado, seguro pelas pontas dos dedos: inteiro à vista, um pouco acima da palma)
+  m.push(...dado(sx, sy, D9, junta(E, M9), { e: 0.5 }));
+  const pul = ondeFica(mx, my, MAO_S, M, [0, -1.12, 0]);
+  // ele: de costas, perto; o ombro direito vai para a frente com o braço
+  const X = 33;
+  const Y = 17.5 + 0.25 * Math.sin(T * 1.7);
+  const om = [X + 1.45 * CAB9, Y + 2.35 * CAB9];
+  const co = [mix(74, 78, alto), mix(70, 56, alto)];
+  const pano = [tubo([[om[0] - 3, om[1] + 2, 7.6], [mix(om[0], co[0], 0.5), mix(om[1], co[1], 0.5) + 0.6, 6.6], [co[0], co[1], 5.4]]), tubo([[co[0], co[1], 5.4], [mix(co[0], pul[0], 0.16), mix(co[1], pul[1], 0.16), 5]])];
+  const pele = [tubo([[co[0], co[1], 3.9], [mix(co[0], pul[0], 0.45), mix(co[1], pul[1], 0.45), 3.1], [pul[0], pul[1], 0.215 * MAO_S]])];
+  const nuca = costas(X, Y, CAB9, { cab: 7 * alto, cabelo: 'curto', bordado: 1, vento: 0.14 + 0.07 * Math.sin(T * 1.8), t: T, crianca: true, faixa: true, pano, pele });
   // o contorno que fica no lugar do morro
-  const v9 = quina9(al.x, al.y, s0);
-  const eT = mix(0.6, 1.05, de(t, BAIXA, BAIXA + 0.5));
-  const traco = t > CASOU ? [...pontilhado([...v9, v9[0]], 1, 2.6, eT, 1), ...ipsilon9(al.x, al.y, s0).flatMap((l) => pontilhado(l, 1, 2.6, eT * 0.85, 1))] : [];
-  // dos dois lados, bem perto: os que apontavam um para o outro. Os braços baixam; as cabeças se viram para lá
+  const v9 = quina9(MX, MY, D9 * 1.04);
+  const eT = mix(0.34, 0.5, de(t, BAIXA, BAIXA + 0.5));
+  const traco = t > CASOU ? [...pontilhado([...v9, v9[0]], 1, 1.25, eT, 3), ...ipsilon9(MX, MY, D9 * 1.04).flatMap((l) => pontilhado(l, 1, 1.25, eT * 0.9, 3))] : [];
+  // dos dois lados da rua, os que apontavam um para o outro: os braços baixam; as cabeças se viram para lá
   const la: VItem[] = [];
-  for (const [n, [x, l, r2, t0]] of ([[4, 1, UM_A, 4.45], [116, -1, UM_B, 4.75]] as [number, 1 | -1, Roupa, number][]).entries()) {
+  for (const [n, [x, l, r2, t0]] of ([[61, 1, UM_A, 4.45], [107, -1, UM_B, 4.75]] as [number, 1 | -1, Roupa, number][]).entries()) {
     const ba = suave((t - t0) / 0.9);
     const vira = t > BAIXA + 0.35 + n * 0.3;
     const g = mix(64, 12, ba) + (1 - ba) * 3 * Math.sin(T * 6 + n);
-    la.push(...figura(x, 92, 74, { ...EM_PE, ...(l > 0 ? { bd: [g, mix(101, 8, ba)] } : { be: [-g, -mix(101, 8, ba)] }), inc: l * 4 * (1 - ba), cab: vira ? l * 5 : -l * 2 }, { ...r2, rosto: vira ? 2 : l, vento: sopro(T, x), ...(ba < 0.4 ? (l > 0 ? { dedoD: 1 } : { dedoE: 1 }) : {}) } as Roupa));
+    la.push(...figura(x, 50, 27, { ...EM_PE, ...(l > 0 ? { bd: [g, mix(101, 8, ba)] } : { be: [-g, -mix(101, 8, ba)] }), inc: l * 4 * (1 - ba), cab: vira ? l * 5 : -l * 2 }, { ...r2, rosto: vira ? 2 : l, vento: sopro(T, x), ...(ba < 0.4 ? (l > 0 ? { dedoD: 1 } : { dedoE: 1 }) : {}) } as Roupa));
   }
-  c.g.push({ i: traco, ferve: 3 }, { i: longe(la, 4), ferve: t > CASOU && t < BAIXA ? 0 : 3 }, { i: mao, ferve: 4 });
+  c.g.push({ i: traco, ferve: 3 }, { i: la, ferve: t > CASOU && t < BAIXA ? 0 : 3 }, { i: nuca, ferve: 2 }, { i: m, ferve: 3 });
+  // depois que a mão desce, o desenho cresce em volta do morro: o contorno fica grande, e ele, a olhar, na beira do quadro
+  const z = 1 + 0.85 * suave((t - BAIXA - 0.45) / 1.35);
+  if (z > 1.001) for (const g of c.g) g.esc = [z, 98, 15];
   return c;
 };
 export const tamanhoDoMorro = (t: number): VCena => (t < VE ? estendido(t) : t < OLHO ? umOlho(t) : oQueEleVe(t));

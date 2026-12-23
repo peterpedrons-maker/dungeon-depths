@@ -13784,7 +13784,9 @@ O filme inteiro (14 planos, 74 s) no estilo do prólogo, conforme `docs/cap4/his
 - **O caco do celeiro é um gargalo** (`gargalo`): a boca redonda, uma asa inteira, a barra de dentes e a parte de baixo quebrada em pontas, com grão escorrendo. Visto de fora, o pedaço de parede
   deitado de antes parecia um corpo coberto por um pano. No plano 6, o pote da frente está sem ele, e ele está caído ao pé. No 8, é maior que a mesa; no 13, posto ao pé da Casa (pela velha e pelo
   homem da faixa, entre outros), a câmera recua até ele ser um ponto.
-- **As mãos do plano 9** são a pega do prólogo (`DE_LADO`, `maoViva`) girada em volta do dado: uma mão só, com a palma e o punho.
+- **A mão nunca é grande** (o Pedro, pela terceira vez): do punho à ponta dos dedos, no máximo 3/4 da altura da cabeça do dono, e o dono sempre no quadro; nada de mão sozinha em primeiro plano.
+  No plano 9, a ideia se vê por cima do ombro do menino: a cabeça perto (30 unidades), a mão com o dado lá na frente (13), e o morro pequeno, longe, do tamanho exato do dado. Quando a mão desce,
+  o desenho cresce em volta do morro, e o contorno fica grande.
 - **Quem aponta** (`dedoE`, `dedoD`) tem o cotovelo dobrado, o braço que afina, o punho fechado e o indicador esticado.
 - **A sombra** (plano 14) nasce ao pé da Casa aos 0,4 s, quadrada, com dois cantos por cima dos telhados e mais estreita que a cidade; perto da praça, enche tudo (`naSombra`).
 - **Tempo:** só o plano 9 mudou (7 para 8 s), com os sons dele em 4,3 e 5,9 s. O desenho que fica no muro é a cidade de dia com a Casa atrás (`cidadeComCasa`).

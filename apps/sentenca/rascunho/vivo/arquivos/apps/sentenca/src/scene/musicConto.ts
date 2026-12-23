@@ -17,6 +17,7 @@ export interface DeixaConto {
   espera?: boolean; // entra na próxima batida do trecho que está tocando
   solta?: number; // (s) em quanto tempo o anterior some
   soma?: boolean; // toca por cima, sem soltar nada
+  fecho?: boolean; // o ÚLTIMO ACORDE do filme: ninguém o solta (só quem pula); ressoa por cima da volta à parede até sumir na cidade
 }
 
 export const PULSO = 0.65;
@@ -48,6 +49,11 @@ function historia1(ato: number, nome: string, vez: number): DeixaConto | null {
     }
   };
   const pad = (inst: string, ms: number[], a: number, b: number, vol: number, fadeIn = 0.8) => ms.forEach((m, i) => long(inst, m, a + i * 0.06, b, vol, { fadeIn, verb: 0.85, pan: (i - (ms.length - 1) / 2) * 0.4 }));
+  // uma nota que RESSOA: entra e morre sozinha, em `secs` s, como uma corda solta (as gravações têm ~3 s: pedaços cruzados, cada um mais fraco)
+  const ressoa = (inst: string, midi: number, t: number, vol: number, secs: number, tau: number, o: O = {}) => {
+    const p = 1.3;
+    for (let u = 0; u < secs; u += p) n(t + u, inst, midi, vol * Math.exp(-u / tau), { verb: 0.9, ...o, fadeIn: u ? p : (o.fadeIn ?? 0.04), hold: u ? 0.05 : Math.max(0, p - (o.fadeIn ?? 0.04)), fadeOut: p });
+  };
   // uma frase cantada: (nota, batidas), ligada; `solo` = quanto a nota se solta antes da próxima
   const canta = (inst: string, notas: [number, number][], t: number, b: number, vol: number, o: O & { oit?: number; solto?: number } = {}) => {
     const { oit = 0, solto = 0.12, ...r } = o;
@@ -308,7 +314,7 @@ function historia1(ato: number, nome: string, vez: number): DeixaConto | null {
       return { notas: out, pulso: B, solta: 0.7 };
     }
     // a tarde: a roda das crianças, leve. Na resposta, uma nota desce meio-tom (o lá vira lá bemol) e o chão vira o de outra história. O sol da melodia fica
-    // no ar, e a sombra o apaga antes de ele voltar
+    // no ar, e só a sombra o resolve
     case 'c1criancas': {
       if (ato !== 4) return null;
       const c = 4 * B;
@@ -325,9 +331,23 @@ function historia1(ato: number, nome: string, vez: number): DeixaConto | null {
       n(c + 2 * B, 'timpani', 37, 0.14, { fadeIn: 0.05, fadeOut: 2.2, verb: 1 });
       return { notas: out, pulso: B, espera: true, solta: 0.8 };
     }
-    // a sombra cobre o dado: nada (o motor fecha também a porta dos efeitos)
+    // a sombra cobre o dado: a frase do menino, que em toda a história parava no sol sem acabar, ACABA: sol, FÁ, em Fá menor (o acorde do lá bemol). Um ataque
+    // só, e ele ressoa sozinho por cima da volta à parede. (`fecho`: o último plano foi pulado)
     case 'c1sombra':
-      return { notas: out, solta: 0.16 };
+    case 'fecho': {
+      timp(41, 0, 0.2, 2.6);
+      [41, 48, 53, 56, 60, 65, 68, 72].forEach((m, i) => harpa(m, i * 0.075, 0.31 - i * 0.013, -0.35 + i * 0.1, 3.0));
+      n(0.02, 'tubular_bells', 65, 0.13, { fadeIn: 0.005, fadeOut: 3.0, verb: 1, pan: 0.2 });
+      ressoa('contrabass', 41, 0, 0.42, 7, 2.3, { verb: 0.8 });
+      ressoa('contrabass', 29, 0, 0.3, 7, 2.1, { verb: 0.8 });
+      ressoa('cello', 48, 0.02, 0.26, 7, 2.3, { fadeIn: 0.12, pan: -0.25 });
+      [53, 56, 60].forEach((m, i) => ressoa('string_ensemble_1', m, 0.03 + i * 0.03, 0.2, 7, 2.4, { fadeIn: 0.18, pan: -0.3 + i * 0.3 }));
+      [53, 60].forEach((m, i) => ressoa('voice_oohs', m, 0.05, 0.26, 7, 2.4, { fadeIn: 0.25, pan: i ? 0.3 : -0.3 }));
+      ressoa('flute', 65, 0, 0.24, 6, 2.0, { fadeIn: 0.06, pan: 0.1, echo: 0.15 });
+      harpa(80, 3 * B, 0.13, 0.3, 2.6);
+      cel(84, 4 * B, 0.05, 0.35);
+      return { notas: out, espera: nome === 'c1sombra', solta: 0.8, fecho: true };
+    }
   }
   return null;
 

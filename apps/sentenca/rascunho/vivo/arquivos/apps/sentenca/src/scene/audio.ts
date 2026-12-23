@@ -620,12 +620,13 @@ export class Sfx {
   // (as histórias do Contador) qual está tocando (0 = nenhuma); o trecho de agora (cada um tem a saída dele, que se fecha quando o próximo entra), a batida
   // dele, quantas vezes cada deixa já veio neste ato, a deixa que espera os instrumentos, e os sons compridos que ainda soam
   private contoN: 0 | 1 | 2 = 0;
-  private contoTrecho: { out: Lane; notas: NoteHandle[] }[] = [];
+  private contoTrecho: { out: Lane; notas: NoteHandle[]; fecho?: boolean }[] = [];
   private contoT0 = 0;
   private contoPulso = 0;
   private contoVez = new Map<string, number>();
   private contoPend: string | null = null;
-  private contoV: { nome: string; g: GainNode; s: AudioBufferSourceNode; t: number }[] = [];
+  private contoV: { nome: string; g: GainNode; s: AudioBufferSourceNode; t: number; f?: BiquadFilterNode }[] = [];
+  private contoFecho = false; // (o último acorde do filme já tocou: daí em diante ninguém o solta, só o «pular»)
   private contoGizAt = 0; // (quando o giz da parede riscou pela última vez: parou = o desenho está crescendo)
   // música da tela inicial
   private titleOn = false;
@@ -1231,7 +1232,7 @@ export class Sfx {
   // `verb` vai para a reverberação do MUNDO (curta ou longa conforme a sala; `far` = sempre a longa, para o que soa lá longe, como o poço
   // da abertura); `lp` = abafar (Hz); `off`/`dur` = tocar só um trecho; `pro` = um som do prólogo em mural (sai pela saída dele, §238, e a
   // reverberação é a longa: o mundo está calado)
-  private sample(name: string, vol = 1, rate = 1, delay = 0, verb = 0, pan = 0, lp = 0, off = 0, dur = 0, far = false, pro = false): { s: AudioBufferSourceNode; g: GainNode } | null {
+  private sample(name: string, vol = 1, rate = 1, delay = 0, verb = 0, pan = 0, lp = 0, off = 0, dur = 0, far = false, pro = false): { s: AudioBufferSourceNode; g: GainNode; f?: BiquadFilterNode } | null {
     const ac = this.ac;
     const b = this.buf.get(name);
     if (!ac || !b) return null;
@@ -1242,8 +1243,9 @@ export class Sfx {
     const g = ac.createGain();
     const t = ac.currentTime + delay;
     let node: AudioNode = s;
+    let f: BiquadFilterNode | undefined;
     if (lp > 0) {
-      const f = ac.createBiquadFilter();
+      f = ac.createBiquadFilter();
       f.type = 'lowpass';
       f.frequency.value = lp;
       f.Q.value = 0.5;
@@ -1272,7 +1274,7 @@ export class Sfx {
     }
     if (dur > 0) s.start(t, off, dur * rate + 0.02);
     else s.start(t);
-    return { s, g };
+    return { s, g, f };
   }
   // (§230) um TRECHO INTEIRO de um arquivo de várias partes: como `sample` com `off`/`dur`, mas o som fica cheio até o fim e só some nos últimos
   // 60 ms (o `dur` de `sample` some nos últimos 40 %: bom para um golpe que morre, ruim para um arrasto ou uma dobradiça que vão até o fim)
@@ -3187,6 +3189,7 @@ export class Sfx {
         this.contoPulso = 0;
         this.contoPend = null;
         this.contoGizAt = 0;
+        this.contoFecho = false;
         this.contoInst(true);
       }
       this.prologo(ev, k);
@@ -3203,9 +3206,9 @@ export class Sfx {
       return;
     }
     this.prologo(ev, k);
-    if (ev === 'pular') this.contoSolta(0.5);
+    if (ev === 'pular') this.contoSolta(0.5, 0, true);
     if (ev === 'fim') {
-      this.contoSolta(0.3);
+      this.contoSolta(0.6); // (o último acorde não: ele acaba de soar sozinho, já com a cidade de volta)
       this.contoN = 0;
       this.contoInst(false);
     }
@@ -3235,11 +3238,14 @@ export class Sfx {
     }
   }
   // solta o trecho que toca a partir de `at`: a saída dele se fecha em `rel` s e o que ele ainda ia tocar não toca
-  private contoSolta(rel: number, at = 0) {
+  // (o último acorde só se solta com `tudo`, o jogador que pulou)
+  private contoSolta(rel: number, at = 0, tudo = false) {
     const ac = this.ac;
+    const fica = tudo ? [] : this.contoTrecho.filter((q) => q.fecho);
     if (ac) {
       const t = Math.max(ac.currentTime, at);
       for (const q of this.contoTrecho) {
+        if (fica.includes(q)) continue;
         for (const g of [q.out.dry, q.out.verb, q.out.echo]) {
           g.gain.setValueAtTime(1, t);
           g.gain.setTargetAtTime(0, t, Math.max(0.01, rel / 3));
@@ -3247,7 +3253,7 @@ export class Sfx {
         for (const h of q.notas) if (h.t >= t - 0.005) h.s.stop(h.t);
       }
     }
-    this.contoTrecho = [];
+    this.contoTrecho = fica;
     this.contoPend = null;
   }
   // TUDO CALA: a cauda da reverberação também (o mundo já está calado; só o filme soa nela), e ela volta a valer `secs` depois
@@ -3259,9 +3265,11 @@ export class Sfx {
     p.setTargetAtTime(0.55, now + secs, 0.12);
   }
   // tira um som do filme: o que ainda não começou não começa; o que soa some
-  private contoTira(q: { g: GainNode; s: AudioBufferSourceNode; t: number }, now: number, tc: number) {
+  // (`longe` = afastando-se: abafa enquanto some)
+  private contoTira(q: { g: GainNode; s: AudioBufferSourceNode; t: number; f?: BiquadFilterNode }, now: number, tc: number, longe = false) {
     if (q.t > now + 0.005) q.s.stop(q.t);
     else {
+      if (longe) q.f?.frequency.setTargetAtTime(500, now, tc * 1.5);
       holdParam(q.g.gain, now);
       q.g.gain.setTargetAtTime(0, now, tc);
     }
@@ -3274,14 +3282,15 @@ export class Sfx {
     if (!ac || !this.contoN || this.mode === 2) return;
     const now = ac.currentTime;
     if (!denovo) {
-      const cala = nome === 'c1cala' || nome === 'c1sombra';
+      const cala = nome === 'c1cala';
+      const longe = nome === 'c1sombra';
       this.contoV = this.contoV.filter((q) => {
         const vive = CONTO_VIVE[q.nome];
-        if (!cala && (!vive || vive.includes(nome))) return true;
-        this.contoTira(q, now, cala ? 0.03 : 0.12);
+        if (!cala && !longe && (!vive || vive.includes(nome))) return true;
+        this.contoTira(q, now, cala ? 0.03 : longe ? 0.6 : 0.12, longe);
         return false;
       });
-      if (cala) this.contoSeca(nome === 'c1cala' ? 0.7 : 2.6);
+      if (cala) this.contoSeca(0.7);
     }
     const d = deixaConto(this.contoN, this.proQ, nome, Math.max(1, vez));
     if (!d) return;
@@ -3304,7 +3313,8 @@ export class Sfx {
       return g;
     };
     const L = this.lanes.pro;
-    const q = { out: { dry: saida(L.dry), verb: saida(L.verb), echo: saida(L.echo) }, notas: [] as NoteHandle[] };
+    const q = { out: { dry: saida(L.dry), verb: saida(L.verb), echo: saida(L.echo) }, notas: [] as NoteHandle[], fecho: d.fecho };
+    if (d.fecho) this.contoFecho = true;
     for (const x of d.notas) {
       const h = this.note(x.inst, x.midi, t0 + x.t, x.vol, { ...x.o, out: q.out });
       if (h) q.notas.push(h);
@@ -3353,16 +3363,18 @@ export class Sfx {
       case 'c1luz': s('gem1', 0.05, 1.2, 0, 0.9, 0.1); s('gust', 0.06, 1.3, 0, 0.4, 0, 2600, 1.8); break;
       case 'c1criancas': if (this.proQ === 4) s('conto_criancas', 0.13, 1, 0, 0.3, -0.25, 2600); else s('conto_criancas', 0.15, 1.04, 0, 0.8, 0.1, 3200, 3.6, 2.6); break;
       case 'c1caco': caco(2, 0.25, 1, 0.3, -0.05); break;
-      case 'c1sombra': this.proGate(0, 0.07); this.laneTo('pro', 0, 0.09); break; // (e a reverberação com eles)
+      // (c1sombra: só o último acorde, `contoDeixa`; as crianças se afastam)
     }
     return true;
   }
-  // o filme acabou (a tela volta para a parede): o que ainda soar se desfaz, e o fogo dos braseiros volta devagar
+  // o filme acabou (a tela volta para a parede): o que ainda soar se desfaz, e o fogo dos braseiros volta devagar. O ÚLTIMO ACORDE fica (o Pedro, 23/12: a
+  // música «abaixa de uma forma meio estranha» no fim; era um corte): ressoa até sumir na cidade. Se ele não veio (o último plano pulado), toca aqui
   private contoVolta() {
     this.proFase = 'vento'; // (não é mais um quadro: o som que ligar tarde não chama a música de volta)
+    if (!this.contoFecho) this.contoDeixa('fecho');
     this.contoSolta(1.2);
     const now = this.ac!.currentTime;
-    for (const q of this.contoV) this.contoTira(q, now, 0.25);
+    for (const q of this.contoV) this.contoTira(q, now, 0.6, true);
     this.contoV = [];
     this.proGate(1, 0.6);
   }
@@ -3393,8 +3405,8 @@ export class Sfx {
       this.proPend = null;
       if (ac) {
         const now = ac.currentTime;
-        this.proGate(0, 0.12);
-        this.laneTo('pro', 0, 0.3);
+        this.proGate(0, this.contoN ? 0.5 : 0.12);
+        if (!this.contoN) this.laneTo('pro', 0, 0.3); // (o filme do Contador: o último acorde ainda soa; quem pulou já a fechou)
         this.proCut(0.4);
         for (const L of [...this.proFire, this.proWind, this.proGiz]) L?.kill(now, now + 0.6);
         this.proFire = [];
@@ -3403,7 +3415,7 @@ export class Sfx {
         this.proGizLast = null;
       }
       // o poço volta (o vento, as gotas, o ar) em ~1,5 s; a música do jogo entra 22 s depois daqui, como entrava depois de a pessoa acordar
-      this.worldTo(1, 0.5);
+      this.worldTo(1, this.contoN ? 1.1 : 0.5);
       if (this.gm.st === 'rest' && this.gm.until === Infinity) this.gm.until = (ac ? ac.currentTime : 0) + 22;
       return;
     }

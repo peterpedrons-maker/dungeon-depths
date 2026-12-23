@@ -418,6 +418,7 @@ export interface Roupa {
   faixa?: boolean; // uma faixa de pano na testa, com dentes, e duas pontas soltas atrás (só o menino dos filmes do Contador)
   dedoE?: boolean; // esta mão APONTA: o indicador esticado, os outros dobrados
   dedoD?: boolean;
+  semMaoE?: boolean; // o braço para no pulso (a mão é desenhada por quem chama)
   ri?: number; // 0..1: ri (a boca aberta, os olhos apertados)
   pisca1?: -1 | 1; // de frente: só este olho fechado
   rosto?: -1 | 0 | 1 | 2; // de perto: para onde olha (−1 esquerda, 0 para nós, 1 direita, 2 de costas); sem isto, a cabeça cheia (de longe)
