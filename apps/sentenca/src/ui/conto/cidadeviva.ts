@@ -259,6 +259,7 @@ export interface Dano {
   dano?: number;
   frio?: number;
   mini?: boolean; // pequena no horizonte: só a forma, as pintas e o canto partido
+  claro?: boolean; // ao sol, limpa (a 3ª história do Contador): o topo e a face da direita (a do DOIS) claros, a da esquerda na sombra; as rachas mais finas
 }
 export const pontoCasa = (u: number, v: number, y: number): V3 => {
   const a = u - DADO.s / 2;
@@ -285,13 +286,15 @@ export const casaDado3d = (R: Risco, o: Dano = {}, perto = false): VItem[] => {
   // `cx`, `cy` = onde está o canto batido nesta face
   const faceC = (at: (u: number, v: number) => V3, pips: number[][], risca: boolean, cx: number, cy: number, n: number) => {
     const q = [at(0, 0), at(0, 1), at(1, 1), at(1, 0)];
-    casa.push(...R.f(q, 0), ...R.f(q, n === 2 ? 0.2 : risca ? 0.05 : 0.09, 0));
+    casa.push(...R.f(q, 0), ...(o.claro ? R.f(q, [0.2, 0.6, 0.85][n], [5, 0, 1][n]) : R.f(q, n === 2 ? 0.2 : risca ? 0.05 : 0.09, 0)));
+    const ap = o.claro && n !== 0 ? { apaga: true } : {};
+    if (o.claro) risca = n === 0;
     if (perto) {
       // (de perto: as fiadas de blocos)
       const r = rnd(n * 37 + 2);
       for (let k = 1; k < 16; k++) {
-        casa.push(...R.r([at(0, k / 16), at(1, k / 16)], { fino: true, t: 4 }));
-        for (let m = 0; m < 9; m++) { const u = (m + (k % 2) * 0.5 + r() * 0.2) / 9; if (u > 0.02 && u < 0.98) casa.push(...R.r([at(u, k / 16), at(u, (k + 1) / 16)], { fino: true, t: 4 })); }
+        casa.push(...R.r([at(0, k / 16), at(1, k / 16)], { fino: true, t: 4, ...ap }));
+        for (let m = 0; m < 9; m++) { const u = (m + (k % 2) * 0.5 + r() * 0.2) / 9; if (u > 0.02 && u < 0.98) casa.push(...R.r([at(u, k / 16), at(u, (k + 1) / 16)], { fino: true, t: 4, ...ap })); }
       }
     }
     if (risca)
@@ -308,7 +311,8 @@ export const casaDado3d = (R: Risco, o: Dano = {}, perto = false): VItem[] => {
         const fr = o.frio ?? 0;
         for (const p of racha(0.13, 0.7, ang, l, sd, dn)) {
           const w = p.map(([a, b]) => at(mu(a), mv(b)));
-          casa.push(...R.r(w, { e: perto ? 1.5 : 0.75, apaga: true }), ...R.r(w, { e: perto ? 0.4 : undefined, fino: !perto, t: 2 }));
+          if (o.claro) casa.push(...R.r(w, { e: 0.55, apaga: true }));
+          else casa.push(...R.r(w, { e: perto ? 1.5 : 0.75, apaga: true }), ...R.r(w, { e: perto ? 0.4 : undefined, fino: !perto, t: 2 }));
         }
         if (fr > 0) for (const p of racha(0.13, 0.7, ang, l, sd, dn * fr)) casa.push(...R.r(p.map(([a, b]) => at(mu(a), mv(b))), { e: perto ? 0.8 : 0.42, t: 7 }));
       }

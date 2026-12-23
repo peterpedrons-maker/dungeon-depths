@@ -7,8 +7,9 @@ import { progress, type Flag } from './progress';
 import { createStore } from './store';
 
 export type ContoN = 1 | 2;
+export type FilmeN = ContoN | 3; // (a 3ª, do cap. 5, ainda só se vê em `?vitrine=conto&h=3`: não tem marco nem folhas no caderno)
 export interface ContoPedido {
-  n: ContoN;
+  n: FilmeN;
   done: () => void;
   som?: ProSom; // as portas do motor de som (as mesmas do prólogo); sem ele, mudo
 }
@@ -39,6 +40,7 @@ export const conto = {
     if (!c) return;
     cobre = false;
     contoStore.set(null);
+    if (c.n === 3) return c.done(); // (ainda fora do jogo)
     progress.set(CONTO_FLAG[c.n]);
     diary.hearParts(CONTO_PARTS[c.n]);
     c.done();

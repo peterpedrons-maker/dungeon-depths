@@ -2,7 +2,10 @@
 // (prologovivo.ts), com a LEGENDA que o Contador diz em cada um (`leg`: [a linha de story/c4contador.ts, de quando, até quando], em segundos do
 // plano; a mesma linha em planos seguidos = ela fica na tela, já dita). A tela que toca isto: FilmeScreen.tsx.
 import { HISTORIA1, HISTORIA2 } from '../../story/c4contador';
-import type { ContoN } from '../../story/conto';
+import { HISTORIA3 } from '../../story/c5contador';
+import type { FilmeN } from '../../story/conto';
+import { aLuzDesce, naoHaFogo } from './baldes';
+import { aFilaNoMuro, oReflexo } from './baldes2';
 import { celeiro, consertam, jarroCai, naQuina, partida, pequenoDemais, ruaDeDia, ultimoTijolo } from './casafeita';
 import { aSombra, cacoAoPe, cidadeComCasa, luzEntra, mesmaCorda, osAnos, tamanhoDoMorro } from './casafeita2';
 import { aSubida, aTabua, doisNos } from './noitefeita';
@@ -12,7 +15,7 @@ import { aColher, aEspera, aManha, asCabecas, casaNaCova, oPreto } from './noite
 import type { Plano } from './prologovivo';
 import { HORA, type VCena } from './vivo';
 
-export type PlanoConto = Plano & { leg?: [number, number?, number?] };
+export type PlanoConto = Plano & { leg?: [number, number?, number?]; nr?: number }; // (`nr`: o número do plano no roteiro, enquanto a lista não está inteira)
 export interface Filme {
   linhas: string[][];
   planos: PlanoConto[];
@@ -67,7 +70,16 @@ const LISTA2: PlanoConto[] = [
   { d: 3.5, f: oPreto, ato: 4, sons: [[0, 'c2longe'], [1.7, 'c2preto']] }, // 16
 ];
 
-export const CONTOS: Record<ContoN, Filme> = {
+// ══ 3 · A ESTRELA («Balde de Água Fria», cap. 5; docs/cap5/historia_estrela.md) ══ por enquanto, só três planos de teste (6, 9 e 13), sem som; a história
+// ainda não entra na praça nem no jogo (`?vitrine=conto&h=3`)
+const LISTA3: PlanoConto[] = [
+  { nr: 6, d: 6.5, f: naoHaFogo, ato: 2 }, // chegam prontos para jogar a água; não há fogo
+  { nr: 9, d: 5.5, f: aLuzDesce, ato: 3 }, // a luz desce pela rocha com a água
+  { nr: 13, d: 7.5, f: oReflexo, ato: 5 }, // a palavra refletida no canal: a água a quebra, e ela se refaz
+];
+
+export const CONTOS: Record<FilmeN, Filme> = {
   1: monta(HISTORIA1, LISTA1, cidadeComCasa),
   2: monta(HISTORIA2, LISTA2, casaNaCova),
+  3: monta(HISTORIA3, LISTA3, aFilaNoMuro),
 };

@@ -35,6 +35,14 @@ export interface VRelevo {
   gr?: boolean; // de longe: o mesmo grão das figuras, em vez dos degraus lisos
   t?: number;
 }
+// (a 3ª história do Contador) O PÓ: uma mancha sem contorno, por uma conta em cada ponto: [quanto cobre o que está atrás 0..1, quanto de giz tem 0..1]. Feita de 4 em
+// 4 pixels e alisada
+export interface VNevoa {
+  nev: (x: number, y: number) => [number, number];
+  t?: number;
+}
+// (a 3ª história) um desenho pixel a pixel (o reflexo dos glifos na água): recebe o pixel e a escala da tela, devolve o tom (-9 = nada)
+export type VPix = (X: number, Y: number, q: { bx: number; by: number; sc: number; W: number; H: number }) => number;
 export type VItem = VCheio | VTraco | VPonto | VRelevo;
 export interface VGrupo {
   i: VItem[];
@@ -45,6 +53,8 @@ export interface VGrupo {
   dy?: number;
   lava?: number; // > 0: segundos desde que a água começou a levar este desenho (só ele: o que está atrás fica)
   esc?: [number, number, number]; // escala em volta de um ponto: [k, x, y]
+  nev?: VNevoa[]; // (a 3ª história do Contador) o pó, por cima dos traços deste grupo
+  pix?: VPix; // (idem) e o desenho pixel a pixel
 }
 // um balão de papel com glifos (só na tela cheia, telaviva.ts): as palavras, o meio dele, a boca de quem fala (tudo em unidades do desenho)
 export interface VBalao {
@@ -332,6 +342,44 @@ export function pintaVivo(tone: Int8Array, W: number, H: number, cena: VCena, q:
         acc += l;
       }
     }
+    // (só na 3ª história: o pó e o reflexo, por cima do que o grupo já tem)
+    for (const it of gr.nev ?? []) {
+      const P = 4;
+      const nw = Math.ceil((X1 - X0) / P) + 1;
+      const nh = Math.ceil((Y1 - Y0) / P) + 1;
+      const A = new Float32Array(nw * nh);
+      const B = new Float32Array(nw * nh);
+      for (let b = 0; b < nh; b++) for (let a = 0; a < nw; a++) {
+        const [m, n] = it.nev((X0 + a * P - bx) / sc - (gr.dx ?? 0), (Y0 + b * P - by) / sc - (gr.dy ?? 0));
+        A[b * nw + a] = m;
+        B[b * nw + a] = n;
+      }
+      const TF = [tom(0, it.t), tom(1, it.t), tom(2, it.t)];
+      for (let y = Y0; y < Y1; y++) {
+        const b = Math.floor((y - Y0) / P) * nw;
+        const v = ((y - Y0) % P) / P;
+        for (let a = 0; a < nw - 1; a++) {
+          const q = b + a;
+          const c0 = A[q] * (1 - v) + A[q + nw] * v;
+          const c1 = A[q + 1] * (1 - v) + A[q + nw + 1] * v;
+          if (c0 <= 0 && c1 <= 0) continue;
+          const g0 = B[q] * (1 - v) + B[q + nw] * v;
+          const g1 = B[q + 1] * (1 - v) + B[q + nw + 1] * v;
+          for (let k = 0, j = y * W + X0 + a * P; k < P && X0 + a * P + k < X1; k++, j++) {
+            const u = k / P;
+            if (ld[j] < c0 + (c1 - c0) * u) tone[j] = ld[j] * 0.94 + 0.06 * li[j] < g0 + (g1 - g0) * u ? TF[ch[j]] : -2;
+          }
+        }
+      }
+    }
+    if (gr.pix) {
+      const Q = { bx, by, sc, W, H };
+      for (let y = Y0; y < Y1; y++)
+        for (let x = X0; x < X1; x++) {
+          const v = gr.pix(x, y, Q);
+          if (v !== NADA) tone[y * W + x] = v;
+        }
+    }
     if (la) escorre(fundo, FOLHA!, W, H, gr.lava!);
   }
 }
@@ -405,7 +453,10 @@ export const andando = (f: number, dir: number, corre = 0): Pose => {
 };
 export interface Roupa {
   saia?: number; // o comprimento do pano abaixo do quadril (fração da altura; 0,06 = túnica curta; 0,24 = comprida)
-  cabelo?: 'coque' | 'solto' | 'curto' | 'pano';
+  cabelo?: 'coque' | 'solto' | 'curto' | 'pano' | 'tranca';
+  coqueAlto?: boolean; // o coque no alto da cabeça também de lado e de costas (a criança da 3ª história do Contador)
+  manta?: boolean; // uma manta listrada nos ombros (o da manta, na 3ª história)
+  pasmo?: number; // 0..1: a boca aberta, as sobrancelhas no alto
   listras?: number; // riscos no pano
   jarro?: boolean; // um jarro na cabeça
   crianca?: boolean;

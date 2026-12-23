@@ -10,7 +10,7 @@ import { pintaVivo, type VBalao, type VCena } from './vivo';
 
 type RGB = [number, number, number];
 // o tom → a cor (−1 pó, 0..3 claro, 4 velho, 5 meio velho, 6 luz de vela, 7 a luz fria da estrela, 8 brasa, 9 o branco do clarão)
-const COR: Record<number, RGB> = { [-1]: [138, 138, 158], 0: [186, 184, 198], 1: [212, 209, 214], 2: [234, 230, 224], 3: [252, 249, 242], 4: [66, 70, 104], 5: [112, 115, 154], 6: [255, 180, 88], 7: [150, 236, 216], 8: [226, 110, 52], 9: [255, 253, 248] };
+const COR: Record<number, RGB> = { [-1]: [138, 138, 158], 0: [186, 184, 198], 1: [212, 209, 214], 2: [234, 230, 224], 3: [252, 249, 242], 4: [66, 70, 104], 5: [112, 115, 154], 6: [255, 180, 88], 7: [150, 236, 216], 8: [226, 110, 52], 9: [255, 253, 248], 10: [158, 154, 158] }; // (10: o papel do balão refletido na água, na 3ª história do Contador)
 // a noite, de cima para baixo
 const NOITE: RGB[] = [[8, 9, 20], [12, 14, 30], [18, 20, 42], [26, 28, 56], [36, 36, 66]];
 // O DIA (os filmes do Contador): o mesmo papel, um pouco mais claro e mais quente, sem o azul da noite; o giz velho e o meio velho ficam cor de poeira
@@ -72,6 +72,44 @@ export function glifoPx(put: (x: number, y: number) => void, g: GlyphDef, cx: nu
   };
   for (const i of g.p) disco(...cel(i), raio(g, u, i));
   for (const i of g.ring) disco(...cel(i), Math.round(u * 0.42), Math.round(u * 0.42) - 2);
+}
+
+// UM BALÃO COMO FOLHA (sem tela): as mesmas medidas de `balao`, para quem precisa dele espelhado (o reflexo no canal, na 3ª história do Contador).
+// `d`: 0 nada, 1 papel, 2 a sombra do papel, 3 a tinta do glifo; (x, y) a partir do meio do balão; `rabo` = o rabicho, para baixo: [quanto desce, em pixels; a inclinação]
+export interface Folha {
+  w: number;
+  h: number;
+  cx: number;
+  cy: number;
+  d: Uint8Array;
+}
+export function folhaBalao(ws: string[], H: number, s: number, rabo: [number, number] = [0, 0]): Folha {
+  const u = Math.max(4, 2 * Math.round((H / 92) * (H < 260 ? 1.3 : 1) * s));
+  const gl: { d: GlyphDef; t: Tinta; x: number }[] = [];
+  let w = 0;
+  ws.forEach((id, i) => glyphsOf(id).forEach((d, j) => {
+    if (i || j) w += Math.round(u * (j ? 0.75 : 1.7));
+    const t = tintaDe(d, u);
+    gl.push({ d, t, x: w });
+    w += t.x1 - t.x0 + 1;
+  }));
+  const alt = Math.round(u * 1.65) * 2 + 1 + 2 * traco(u);
+  const pad = Math.round(u * 0.95);
+  const bw = w + pad * 2;
+  const bh = alt + pad * 2;
+  const comp = Math.round(Math.min(rabo[0], u * 3.4));
+  const F: Folha = { w: bw + 2, h: bh + comp + 2, cx: (bw >> 1) + 1, cy: (bh >> 1) + 1, d: new Uint8Array((bw + 2) * (bh + comp + 2)) };
+  const put = (x: number, y: number, v: number) => { if (x >= 0 && y >= 0 && x < F.w && y < F.h) F.d[y * F.w + x] = v; };
+  const canto = Math.max(2, Math.round(u * 0.5));
+  for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) {
+    const ex = Math.max(canto - x, x - (bw - 1 - canto), 0);
+    const ey = Math.max(canto - y, y - (bh - 1 - canto), 0);
+    if (ex * ex + ey * ey <= canto * canto + 0.5) put(x + 1, y + 1, y > bh - 1 - Math.round(u * 0.35) ? 2 : 1);
+  }
+  if (comp > 2) for (let i = -2; i <= comp; i++) { const m = u * 0.8 * (1 - Math.max(0, i) / comp); const c = F.cx + rabo[1] * i; for (let x = Math.round(c - m); x <= Math.round(c + m); x++) put(x, bh + i, 1); }
+  const x0 = F.cx - Math.floor(w / 2);
+  for (const m of gl) glifoPx((x, y) => put(x, y, 3), m.d, x0 + m.x + (m.t.x1 - m.t.x0) / 2, F.cy, u);
+  return F;
 }
 
 export function makeTela() {
@@ -192,7 +230,7 @@ export function makeTela() {
       const p32 = (c: RGB) => (255 << 24) | (c[2] << 16) | (c[1] << 8) | c[0];
       const RA32 = RA.map(p32);
       const CO32: number[] = [];
-      for (let t = -1; t <= 9; t++) CO32[t + 1] = p32(neg && t !== 7 && t !== 9 ? NOITE[t === 4 || t === 5 ? 4 : 1] : CO[t]);
+      for (let t = -1; t <= 10; t++) CO32[t + 1] = p32(neg && t !== 7 && t !== 9 ? NOITE[t === 4 || t === 5 ? 4 : 1] : CO[t]);
       const VEU = p32([5, 4, 10]);
       const VELA = p32([92, 56, 48]);
       const FRIA = p32([44, 88, 96]);

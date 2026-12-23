@@ -47,9 +47,9 @@ import { DEMO } from './demo';
 // (DESIGN.md §221) o sistema da interface: os tokens e as duas superfícies (pedra e papel); vem DEPOIS do CSS dos componentes, para valer sobre eles
 import './ui/hud.css';
 
-// (?vitrine=conto&h=1|2: as histórias do Contador direto na tela, sem jogar até a praça; mudo, fora da demo)
+// (?vitrine=conto&h=1|2|3: as histórias do Contador direto na tela, sem jogar até a praça; mudo, fora da demo)
 const CONTO = import.meta.env.MODE !== 'demo' && new URLSearchParams(location.search).get('vitrine') === 'conto';
-if (CONTO) contoStore.set({ n: new URLSearchParams(location.search).get('h') === '2' ? 2 : 1, done: () => {} });
+if (CONTO) contoStore.set({ n: new URLSearchParams(location.search).get('h') === '3' ? 3 : new URLSearchParams(location.search).get('h') === '2' ? 2 : 1, done: () => {} });
 const FilmeScreen = lazy(() => import('./ui/conto/FilmeScreen')); // (as histórias do Contador, cap. 4)
 const PrologoScreen = lazy(() => import('./ui/conto/PrologoScreen')); // (o prólogo em mural, antes da abertura: DESIGN.md §233)
 
@@ -341,7 +341,7 @@ export default function App() {
     const np = dry.newPage ?? null;
     if (np === lastPage.current) return;
     lastPage.current = np;
-    if (!np) return;
+    if (!np || np === 'nota') return; // (a NOTA, cap. 5: quem pensa é a cena da s6, depois que ele vai embora)
     const n = (dry.pages ?? []).length;
     const known = dry.herKnown ?? !!(dry.notes?.brasa ?? '').trim();
     const lines = !known ? [T('Uma folha arrancada. A mesma letra do caderno.', 'A torn-out page. The same handwriting as the notebook.', 'Una hoja arrancada. La misma letra del cuaderno.')] : n <= 1 ? [T('Uma folha arrancada. A letra dela.', 'A torn-out page. Her handwriting.', 'Una hoja arrancada. La letra de ella.')] : [[T('Outra folha dela.', 'Another page of hers.', 'Otra hoja de ella.'), T('Mais uma folha dela.', 'One more page of hers.', 'Una hoja más de ella.'), T('A letra dela de novo.', 'Her handwriting again.', 'La letra de ella otra vez.')][n % 3]];

@@ -1,6 +1,6 @@
 # A 3ª história do Contador · «A manhã dos baldes» (capítulo 5) · roteiro de filmagem (narrador, 23/12)
 
-> **Estado: roteiro, só texto; nada desenhado.** A ideia foi aprovada pelo Pedro em 23/12 (`docs/cap5/planta.md` §8). O formato é o das duas primeiras
+> **Estado: roteiro pronto; três planos de teste filmados (6, 9 e 13, §9), ainda fora do jogo.** A ideia foi aprovada pelo Pedro em 23/12 (`docs/cap5/planta.md` §8). O formato é o das duas primeiras
 > (`docs/cap4/historias_contador.md`), que estão fechadas e não mudam. A verdade dos autores: `HISTORIA.md` B12 (a luz fria) e B9 (ninguém acendeu nada).
 
 | | |
@@ -189,3 +189,32 @@ continua faltando (seção 8).
   o fio de pontinhos entre os dedos; o corte da rocha; o reflexo dos glifos que se quebra e se refaz;
 - **a música e os sons** (com o `sonoplasta`), sobretudo o compasso dos baldes e o acorde final;
 - **as linhas no código:** um arquivo de textos do capítulo 5, irmão de `src/story/c4contador.ts`, com `n4 n3` duas vezes e o título.
+
+---
+
+## 9. O que foi filmado: os três planos de teste (cenógrafo, 23/12)
+
+Só os planos **6, 9 e 13**, sem som e sem legenda. Vê-se em `?vitrine=conto&h=3`; não está na praça, não grava marco nem folhas. Os outros dez esperam a decisão sobre estes.
+
+**Onde está:** `src/ui/conto/baldes.ts` (as pessoas, o balde, o pó, a Casa ao sol, os planos 6 e 9), `src/ui/conto/baldes2.ts` (o plano 13 e o desenho do muro, provisório),
+`src/story/c5contador.ts` (as linhas, os balões e o título), `LISTA3` em `contosvivos.ts` (`nr` = o número do plano neste roteiro).
+Para filmar: `node tools/conto_quadros.mjs saida.png 3 6@0.4,2.0` e `PLANO=6 node tools/conto_video.mjs 3 <pasta>` (um plano, um navegador só).
+
+**Opções novas, todas desligadas por padrão:** `VGrupo.nev` (o pó, mancha sem contorno) e `VGrupo.pix` (desenho pixel a pixel, o reflexo) em `vivo.ts`; cabelo `tranca`, `coqueAlto`, `manta`, `pasmo` em
+`gente.ts`; `Dano.claro` (a Casa ao sol) em `cidadeviva.ts`; o tom 10 e `folhaBalao` em `telaviva.ts`.
+**O prólogo e as histórias 1 e 2 saem idênticos:** o código do commit anterior e o de agora, lado a lado, 12 quadros por segundo, 640 × 360, pixel a pixel: 3422 quadros (1598 + 900 + 924), nenhuma diferença.
+
+**Escolhas de quem filmou:**
+- **6:** a Casa clara, de tijolo, é a da abertura (TRÊS, DOIS e UM; canto partido); é a face do DOIS que está ao sol. Os baldes param à altura do ombro, e não acima da cabeça, para os rostos se verem.
+  O pó é chapado, deitado em faixas, e os grãos descem: fumaça sobe e se enrola.
+- **9:** a luz são pontos soltos num fio de água fino. A rocha conta a descida (cacos, seixos, conchas, uma gruta onde o fio cai em gotas); no fim, um ponto no preto. A luz não clareia ninguém.
+- **13:** o reflexo é a mesma folha do balão, espelhada. A quebra anda com a onda, a partir de onde a água bate. O balão ficou mais baixo e menor do que o do primeiro desenho: a tela larga do celular
+  corta o quadro em cima e embaixo, e cortava a palavra. **Vale para os outros dez:** o que importa fica entre y = -2 e y = 52.
+
+**O que ficou fraco:**
+- **6:** o segundo e pouco antes de o pó se abrir tem pouco fundo; as listras do pó são muito regulares. O arremesso que para depende do tempo certo: em quadro parado, parece pose.
+- **9:** a trinca na parede da Casa e a água dos baldes já vêm feitas do plano 8 e do 6; sozinho, não se sabe de onde vem a luz. A câmera corta as pessoas depressa (elas saem aos 2 s).
+- **13:** as pessoas do outro lado são pequenas demais para se ver que estão de costas. O balão cobre parte das casas.
+- **O desenho do muro** é provisório: a fila passa por cima da Casa.
+- **Peso:** o plano 13 é o mais pesado: 62 ms por quadro, contra 56 ms do mais pesado de cinco planos da história 2 medidos do mesmo jeito; o 6 leva 43 ms e o 9, 21 ms (na máquina de teste, sem placa de
+  vídeo; num celular de verdade não foi medido).

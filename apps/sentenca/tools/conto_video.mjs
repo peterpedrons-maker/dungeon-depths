@@ -1,5 +1,6 @@
 // GRAVA UM FILME DO CONTADOR inteiro, quadro a quadro (24/s), em 4 navegadores ao mesmo tempo (~2 min; PORTA=5321, o servidor de desenvolvimento).
-//   node tools/conto_video.mjs <1|2> <pasta dos quadros>   · o som: tools/conto_audio.mjs (a faixa começa 1 s antes do filme) · juntar: ffmpeg
+//   node tools/conto_video.mjs <1|2|3> <pasta dos quadros>   · o som: tools/conto_audio.mjs (a faixa começa 1 s antes do filme) · juntar: ffmpeg
+//   PLANO=6 node tools/conto_video.mjs 3 <pasta>   · só um plano, num navegador só (na 3ª história, o número é o do roteiro)
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
@@ -18,10 +19,12 @@ const abre = async () => {
 };
 // os planos e as durações
 const { b: b0, p: p0 } = await abre();
-const ds = await p0.evaluate(async (h) => (await import('/src/ui/conto/contosvivos.ts')).CONTOS[h].planos.map((x) => x.d), +h);
+const pls = await p0.evaluate(async (h) => (await import('/src/ui/conto/contosvivos.ts')).CONTOS[h].planos.map((x, i) => ({ d: x.d, nr: x.nr ?? i + 1 })), +h);
+const ds = pls.map((x) => x.d);
+const um = process.env.PLANO ? pls.findIndex((x) => x.nr === +process.env.PLANO) : -1;
 await b0.close();
 const total = ds.reduce((a, b) => a + b, 0);
-const N = +nParte;
+const N = um >= 0 ? 1 : Math.min(+nParte, ds.length);
 const partes = Array.from({ length: N }, () => []);
 let soma = 0;
 ds.forEach((d, i) => { partes[Math.min(N - 1, Math.floor((soma + d / 2) / total * N))].push(i); soma += d; });
@@ -36,9 +39,10 @@ await Promise.all(partes.map(async (ks, n) => {
   }), dt);
   let k = 0;
   const poe = (r) => fs.writeFileSync(`${pasta}/${n}_${String(k++).padStart(5, '0')}.png`, Buffer.from(r.u, 'base64'));
-  if (n > 0) { await p.evaluate((k) => window.__contoPlano(k, 0), ks[0]); await passo(0.0001); }
+  if (um >= 0) { await p.evaluate((k) => window.__contoPlano(k, 0), um); await passo(0.0001); }
+  else if (n > 0) { await p.evaluate((k) => window.__contoPlano(k, 0), ks[0]); await passo(0.0001); }
   const fim = n < N - 1 ? partes[n + 1][0] : -1;
-  for (let g = 0; g < 4000; g++) {
+  for (let g = 0; g < (um >= 0 ? Math.round(ds[um] * F) - 1 : 4000); g++) {
     const r = await passo(1 / F);
     if (!r.u || r.s.fase === 'fim' || r.s.fase === 'descobre' || (fim >= 0 && r.s.fase === 'filme' && r.s.pl >= fim)) break;
     poe(r);

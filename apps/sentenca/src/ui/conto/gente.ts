@@ -146,7 +146,7 @@ export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {},
   const w = (q: number[]): P2 => [x + q[0], gy - alt + q[1]];
   const inc = p.inc ?? 0;
   const tr = 0.3 * h * (kid ? 0.92 : 1);
-  const fino = o.cabelo === 'coque' || o.cabelo === 'solto' || o.cabelo === 'pano';
+  const fino = o.cabelo === 'coque' || o.cabelo === 'solto' || o.cabelo === 'pano' || o.cabelo === 'tranca';
   const lado3 = face === 1 || face === -1 ? 0.86 : 1; // (meio de lado, os ombros se fecham um pouco)
   const sh = (fino ? 0.094 : 0.106) * h * (kid ? 0.88 : 1) * lado3;
   const oE = gira([-sh, -tr + (0.018 - 0.0035 * resp) * h], inc);
@@ -259,6 +259,13 @@ export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {},
     const q0 = [a[0] + ((c0[0] - a[0]) / cd) * 0.04 * h, a[1] + ((c0[1] - a[1]) / cd) * 0.04 * h, 0.03 * h];
     const bar: VItem[] = perto ? [{ p: [[f[0] - dn[0] * lg * 0.8 - (j[0] - a[0]) * 0.09, f[1] - dn[1] * lg * 0.8 - (j[1] - a[1]) * 0.09], [f[0] + dn[0] * lg * 0.8 - (j[0] - a[0]) * 0.09, f[1] + dn[1] * lg * 0.8 - (j[1] - a[1]) * 0.09]], apaga: true, fino: true }, { p: [m(0.3, a, j), [mix(a[0], j[0], 0.42) + dn[0] * 0.012 * h, mix(a[1], j[1], 0.42) + dn[1] * 0.012 * h], m(0.5, a, j)], c: true, apaga: true, fino: true }] : [];
     ps.push({ fs: longe ? [chapa(mg, 1)] : [chapa(mg, 1), tubo([[...m(0.2, a, j), 0.029 * h], q0])], k: kp * (longe ? 0.78 : 1), dep: bar, nos: [[a[0], a[1], 0.062 * h], [q0[0], q0[1], 0.045 * h]] });
+    // (a manta: a aba que cai do ombro por cima do braço, até perto do cotovelo)
+    if (o.manta) {
+      const n0 = w(gira([-lado * 0.03 * h, -tr - 0.012 * h], inc));
+      const c = [[...n0, 0.03 * h], [mix(n0[0], a[0], 0.75), mix(n0[1], a[1], 0.75) - 0.006 * h, 0.04 * h], [...m(0.2, a, j), 0.046 * h], [...m(0.62, a, j), 0.05 * h]];
+      const ls: VItem[] = [0.12, 0.34, 0.56].map((q): VItem => ({ p: [m(q, a, j).map((v2, k) => v2 - dn[k] * 0.052 * h), m(q + 0.05, a, j), m(q, a, j).map((v2, k) => v2 + dn[k] * 0.052 * h)], c: true, apaga: true, fino: h < 20, e: 0.015 * h }));
+      ps.push({ fs: [tubo(c)], k: longe ? 0.7 : 0.92, dep: ls, mudo: true });
+    }
   };
   if (maos) {
     const pt = (b: number[], a: number): P2 => [b[0] + Math.sin(a * G) * 0.036 * h, b[1] + Math.cos(a * G) * 0.036 * h];
@@ -321,8 +328,33 @@ export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {},
       else out.push(risco([g(-0.036, -T - 0.006), g(0, -T + 0.01), g(0.036, -T - 0.006)], 0.007));
     }
   }
+  // ── A MANTA ── (o da manta): um pano claro, com listras escuras, jogado nos ombros; de costas cobre tudo, de lado cai pelas costas, de frente abre no meio
+  if (o.manta) {
+    const l = face === 1 || face === -1 ? face : 0;
+    const ba = -T + 0.27; // (até onde ela desce)
+    const vv = v * 0.1;
+    const abas: number[][][] = l
+      ? [[[0.036 * l, -T - 0.03], [-0.05 * l, -T - 0.022], [-0.112 * l, -T + 0.03], [-0.13 * l + vv * 0.4, -T + 0.14], [-0.142 * l + vv, ba + 0.02], [-0.03 * l + vv * 0.6, ba + 0.035], [0.012 * l, -T + 0.15], [0.05 * l, -T + 0.03]]]
+      : face === 2
+        ? [[[-0.03, -T - 0.03], [-0.105, -T - 0.004], [-0.14, -T + 0.06], [-0.146 + vv * 0.5, ba], [vv * 0.7, ba + 0.03], [0.146 + vv, ba], [0.14, -T + 0.06], [0.105, -T - 0.004], [0.03, -T - 0.03]]]
+        : [-1, 1].map((q) => [[0.026 * q, -T - 0.03], [0.1 * q, -T - 0.006], [0.135 * q, -T + 0.06], [0.138 * q + vv * 0.6, ba], [0.062 * q + vv * 0.6, ba + 0.02], [0.05 * q, -T + 0.12]]);
+    const li: VItem[] = [];
+    for (const a of abas) {
+      // (as listras acompanham a barra de baixo; a última é dupla)
+      const xs = a.map((q) => q[0]);
+      const [x0, x1] = [Math.min(...xs) - 0.02, Math.max(...xs) + 0.02];
+      for (const d of [0.028, 0.055, 0.105, 0.155, 0.205]) {
+        const p = Array.from({ length: 9 }, (_, k) => [mix(x0, x1, k / 8), ba + 0.014 - d + 0.014 * Math.sin((k / 8) * Math.PI)]).filter((q) => dentroDe(q, a)).map(([m, n]) => w(g(m, n)));
+        if (p.length > 1) li.push({ p, c: true, apaga: true, fino: h < 20, e: (d === 0.055 ? 0.01 : 0.017) * h });
+      }
+      // (a franja)
+      if (perto) for (let k = 0; k <= 8; k++) { const q = [mix(x0 + 0.03, x1 - 0.03, k / 8), ba + 0.018]; li.push({ p: [w(g(q[0], q[1])), w(g(q[0] + vv * 0.2, q[1] + 0.022))], fino: true }); }
+    }
+    ps.push({ fs: abas.map((a) => chapa(a.map(([m, n]) => w(g(m, n))), 1)), k: 0.92, dep: li });
+  }
   // ── a cabeça ──
   const ro: VItem[] = [];
+  const pasmo = o.pasmo ?? 0;
   const ca = pe + inc * 0.5;
   const at = (a: number, b: number): number[] => { const q = gira([a * HR, b * HR], ca); return [hx + q[0], hy + q[1]]; };
   const P = (q: number[][], l = 1) => q.map(([a, b]) => at(a * l, b));
@@ -355,7 +387,8 @@ export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {},
         }
         if (o.barba) barba([[-0.82, 0.02], [-0.76, 0.52], [-0.46, 0.98], [0, 1.17], [0.46, 0.98], [0.76, 0.52], [0.82, 0.02], [0.66, 0.2], [0.5, 0.42], [0.22, 0.4], [0, 0.45], [-0.22, 0.4], [-0.5, 0.42], [-0.66, 0.2]], 1, [[-0.18, 0.62], [0, 0.6], [0.18, 0.62]]);
         if (h > 34) ro.push({ p: P([[0.03, 0.08], [0.09, 0.3], [-0.03, 0.34]]), c: true, apaga: true, fino: h < 60, e: 0.035 * HR });
-        if (h > 20 && ri > 0.2) ro.push({ f: chapa(P([[-0.32, 0.5], [0, 0.56], [0.32, 0.5], [0.2, 0.5 + 0.26 * ri], [-0.2, 0.5 + 0.26 * ri]]), 1)(0), k: 0 });
+        if (h > 14 && pasmo > 0.2) ro.push({ f: roda(...(at(0, 0.6) as [number, number]), HR * 0.17, 12, HR * 0.24 * pasmo), k: 0 }, ...[-1, 1].map((l): VItem => ({ p: P([[0.13, -0.27], [0.3, -0.37], [0.48, -0.25]], l), c: true, apaga: true, e: 0.06 * HR })));
+        else if (h > 20 && ri > 0.2) ro.push({ f: chapa(P([[-0.32, 0.5], [0, 0.56], [0.32, 0.5], [0.2, 0.5 + 0.26 * ri], [-0.2, 0.5 + 0.26 * ri]]), 1)(0), k: 0 });
         else if (h > 34 && o.serio) ro.push({ p: P([[-0.17, 0.6], [0, 0.575], [0.17, 0.6]]), c: true, apaga: true, e: 0.06 * HR });
         else if (h > 34) ro.push({ p: P([[-0.18, 0.58], [0, 0.61], [0.18, 0.57]]), c: true, apaga: true, e: 0.05 * HR }, { p: P([[-0.08, 0.72], [0.08, 0.72]]), apaga: true, fino: true });
       }
@@ -372,14 +405,15 @@ export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {},
       if (o.barba) barba([[-0.3, 0.02], [-0.22, 0.5], [0.08, 0.96], [0.5, 1.2], [0.82, 1.0], [0.84, 0.66], [0.8, 0.44], [0.56, 0.38], [0.36, 0.5], [0.12, 0.34], [-0.06, 0.02]], l, [[0.58, 0.6], [0.68, 0.61], [0.8, 0.58]]);
       const br = pisca ? 0.1 : 0;
       if (h > 20) ro.push({ p: P([[0.4, 0.0 + br * 0.6], [0.52, -0.06 + br * 1.4], [0.64, 0.02 + br * 0.4]], l), c: true, apaga: true, e: Math.max(0.26, 0.085 * HR) });
-      if (h > 34) ro.push({ f: roda(...(at(l * 0.55, 0.01) as [number, number]), HR * (pisca ? 0.01 : 0.06), 8), k: 0 }, { p: P([[0.36, -0.18], [0.54, -0.25], [0.68, -0.17]], l), c: true, apaga: true, e: 0.05 * HR }, ...(ri > 0.2 ? [] : [{ p: P([[0.56, 0.52], [0.66, 0.53], [0.78, 0.5]], l), c: true, apaga: true, e: 0.045 * HR } as VItem]), { p: P([[0.74, 0.32], [0.68, 0.27], [0.72, 0.2]], l), c: true, apaga: true, fino: true });
-      if (h > 20 && ri > 0.2) ro.push({ f: chapa(P([[0.4, 0.44], [0.62, 0.49], [0.84, 0.44], [0.78, 0.5 + 0.2 * ri], [0.56, 0.5 + 0.22 * ri]], l), 1)(0), k: 0 });
+      if (h > 34) ro.push({ f: roda(...(at(l * 0.55, 0.01) as [number, number]), HR * (pisca ? 0.01 : 0.06), 8), k: 0 }, { p: P([[0.36, -0.18], [0.54, -0.25], [0.68, -0.17]], l), c: true, apaga: true, e: 0.05 * HR }, ...(ri > 0.2 || pasmo > 0.2 ? [] : [{ p: P([[0.56, 0.52], [0.66, 0.53], [0.78, 0.5]], l), c: true, apaga: true, e: 0.045 * HR } as VItem]), { p: P([[0.74, 0.32], [0.68, 0.27], [0.72, 0.2]], l), c: true, apaga: true, fino: true });
+      if (h > 14 && pasmo > 0.2) ro.push({ f: chapa(P([[0.52, 0.5], [0.7, 0.42], [0.86, 0.46], [0.82, 0.5 + 0.32 * pasmo], [0.6, 0.5 + 0.3 * pasmo]], l), 1)(0), k: 0 }, { p: P([[0.36, -0.28], [0.54, -0.37], [0.7, -0.26]], l), c: true, apaga: true, e: 0.06 * HR });
+      else if (h > 20 && ri > 0.2) ro.push({ f: chapa(P([[0.4, 0.44], [0.62, 0.49], [0.84, 0.44], [0.78, 0.5 + 0.2 * ri], [0.56, 0.5 + 0.22 * ri]], l), 1)(0), k: 0 });
     }
     if (F === 2) longo();
     // os penteados
     const lc = F === 1 || F === -1 ? -F : 0;
     if (o.cabelo === 'coque') {
-      const c = at(lc * 0.86, lc ? -0.62 : F === 2 ? -0.86 : -1.24);
+      const c = o.coqueAlto ? at(lc * 0.12, -1.3) : at(lc * 0.86, lc ? -0.62 : F === 2 ? -0.86 : -1.24);
       ps.push({ fs: [(d) => roda(c[0], c[1], HR * 0.36 + d, 12, HR * 0.33 + d)], k: 0.14, t: 0, mudo: true, dep: (fios = []) });
       if (perto) fios.push({ p: [[c[0] - HR * 0.2, c[1] + HR * 0.1], [c[0], c[1] - HR * 0.18], [c[0] + HR * 0.2, c[1] + HR * 0.08]], c: true, fino: true });
     }
@@ -412,6 +446,22 @@ export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {},
   }
   if (!trE) braco(pE, be[1], 1, false);
   if (!trD) braco(pD, bd[1], -1, false);
+  if (o.cabelo === 'tranca' && h >= 7) {
+    // a trança comprida: nasce na nuca e cai pelas costas (de lado, atrás do ombro; de frente, por cima de um ombro)
+    const F = face ?? (pes as -1 | 0 | 1);
+    const lc = F === 1 || F === -1 ? -F : 0;
+    const c = lc ? at(lc * 0.7, 0.3) : F === 2 ? at(0, 0.6) : at(0.72, 0.5);
+    const n = 12;
+    const q = Array.from({ length: n + 1 }, (_, k) => { const u = k / n; return [c[0] + (lc * (0.25 + 1.05 * Math.sin(u * 2.4)) * Math.min(1, u * 5) + (F === 0 ? 0.3 : 0) * Math.sin(u * 2.2) + v * 1.5 * u * u + 0.1 * Math.sin(T0 * 2.1 - u * 3) * u) * HR, c[1] + u * 4.3 * HR, HR * (0.3 - 0.11 * u) * (1 + 0.16 * Math.sin(u * 8 * Math.PI))]; });
+    ps.push({ fs: [tubo(q)], k: 0.16, t: 0, mudo: true, dep: (fios = []) });
+    const bt = tubo(q)(0);
+    if (perto) {
+      fios.push({ p: [...bt, bt[0]], fino: true, t: 1 });
+      for (let k = 1; k < n; k++) { const s2 = k % 2 ? 1 : -1; const r = q[k][2]; fios.push({ p: [[q[k][0] - s2 * r * 0.9, q[k][1] - 0.1 * HR], [q[k][0] + s2 * r * 0.8, q[k][1] + 0.16 * HR]], fino: true, t: 1 }); }
+      const f = q[n];
+      fios.push({ p: [[f[0] - 0.17 * HR, f[1] - 0.05 * HR], [f[0] + 0.17 * HR, f[1] - 0.05 * HR]], e: 0.14 * HR }, { p: [[f[0], f[1]], [f[0] + v * 0.2 * HR, f[1] + 0.35 * HR]], e: 0.12 * HR, t: 1 });
+    }
+  }
   if (o.jarro) {
     const y = hy - HR * 1.02;
     const j = [[-0.03, 0], [-0.07, -0.05], [-0.055, -0.1], [-0.024, -0.122], [-0.04, -0.142], [0.04, -0.142], [0.024, -0.122], [0.055, -0.1], [0.07, -0.05], [0.03, 0]].map(([a, b]) => [hx + a * h, y + b * h]);
