@@ -4,6 +4,7 @@ Demonstração jogável em pixel art isométrica: uma vila de ceramistas origina
 três evoluções). Ainda não há inimigos nem batalha: os poderes são só visuais. Textos só em português por enquanto.
 
 A história e o universo estão em `HISTORIA.md` (com todos os segredos do enredo).
+O jogo é um RPG de batalhas por turno; as regras propostas estão em `SISTEMA.md`.
 
 ## Rodar
 
