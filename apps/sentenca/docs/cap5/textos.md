@@ -1155,8 +1155,7 @@ Faltava: é sala de puzzle, e só os respiros ficam sem.
   tit.chalk = tit.autos = true;
   kit.inscriptions.push(tit);
   ```
-- **As falas do altar em «Conversas».** Os altares dos capítulos 1, 2 e 3 entram; o do 5 ainda não (o do 4, já publicado, também não). A entrada está pronta, mas pede o quadro `atravessar-a.png` (`tools/conversas_quadros.mjs`):
-  `{ id: 'atravessar', cap: 5, lugar: 'Cinco Linhas', depois: false, parts: [{ id: 'atravessar-a', sala: 'Cinco Linhas', falas: [['eu', 'dentro'], ['voce', 'esperar'], ['atravessar']] }] }`
+- **As falas do altar em «Conversas»: feito** (24/12). Entraram a do 5 (`atravessar`, quadro `atravessar-a.png`) e a do 4 (`deslizar`, EU DENTRO · VOCÊ ESPERAR · SEGUIR, quadro `deslizar-a.png`), em `src/story/conversas.ts`. Quem já tinha passado do altar num jogo salvo as ganha pelo marco da cena (`marco`).
 - **Achados:** AMIGO, TRILHO, ESPELHO e PORQUE ainda não se ensinam. Não travam nada; decidir junto, antes do capítulo em que os títulos se leem.
 
 ---

@@ -174,6 +174,8 @@ const SALAS = {
   'trib-a': sala('otribunaldosrumores', [3.73, -12.7, 0, -0.22]),
   'eco-a': sala('abalancagrande', [-6.5, -7.8, Math.PI / 2, -0.22], { pes: 0 }),
   'troca-a': sala('todoscontramim', [-3.5, -20.6, Math.PI / 2, -0.22]),
+  'deslizar-a': sala('quatrolinhas', [-5.2, -5.0, Math.PI / 2, -0.3], { pes: 0 }),
+  'atravessar-a': sala('cincolinhas&cap5=1', [-5.1, -11.0, Math.PI / 2, -0.3], { pes: 0 }),
   // (cap. 5) o dado, na mão, diz que conhece o Escrivão, que está diante da porta
   'licenca-a': sala('comlicenca&cap5=1', [1.2, -4.2, -2.28, -0.08], { dado: true, fala: ['eu', 'lembrar', 'ele'] }),
   // ele lá em cima, na ponte, com o lampião (`__sempreX` o põe parado num ponto do tabuleiro)
@@ -192,7 +194,7 @@ const RECORTES = {
   'poco-a': [260, 50, 440], 'poco-b': [280, 60, 440], 'poco-c': [220, 140, 500],
   'vest-a': [500, 270, 440], 'vest-b': [500, 270, 440], 'cinzas-a': [500, 270, 440], 'giz-c': [520, 250, 420],
   'giz-a': [300, 170, 420], 'giz-b': [380, 220, 260], 'museu-a': [300, 130, 420],
-  'trib-a': [240, 90, 480], 'eco-a': [260, 130, 440], 'troca-a': [240, 150, 460],
+  'trib-a': [240, 90, 480], 'eco-a': [260, 130, 440], 'troca-a': [240, 150, 460], 'deslizar-a': [170, 124, 620], 'atravessar-a': [170, 134, 620],
   'sempre-a': [290, 30, 380], 'licenca-a': [500, 270, 440],
   // a conversa a giz do sofá (cap. 5, s10): capturas de 1280×720 com a resposta na parede, pela opção --de
   'sofa-a': [640, 90, 560], 'sofa-b': [450, 290, 580],

@@ -15,6 +15,7 @@ import { T, type Tx } from '../i18n';
 import { HISTORIA1, HISTORIA1_TITULO, HISTORIA2, HISTORIA2_TITULO } from './c4contador';
 import { HISTORIA3, HISTORIA3_BALAO1, HISTORIA3_BALAO2, HISTORIA3_TITULO } from './c5contador';
 import { C5_LICENCA, C5_SOFA } from './c5textos';
+import type { Flag } from './progress';
 
 export interface ConvPart {
   id: string; // (salvo no aparelho: não mudar) também o nome do arquivo do quadro
@@ -31,6 +32,8 @@ export interface Conv {
   // (saves de antes desta seção) a conversa conta como ouvida se o jogador já passou por esta sala (um lugar aonde só se chega depois da cena);
   // sem `depois`, vale «visitou o lugar e seguiu adiante»; `false` = não dá para saber (cena opcional): fica para quando ele ouvir de novo
   depois?: string | false;
+  // (saves de antes de esta conversa entrar no registro) o marco que só a própria cena dá: quem o tem já a viveu (os altares dos caps. 4 e 5)
+  marco?: Flag;
   parts: ConvPart[];
 }
 
@@ -147,6 +150,15 @@ export const CONVERSAS: Conv[] = [
       { id: 'conto2-e', sala: '—', falas: [HISTORIA2[3]] },
     ],
   },
+  // o altar do fim do capítulo 4: o dado entra, e volta (rooms/c4quatrolinhas.ts; as falas são as do ritual, rooms/c2altareco.ts)
+  {
+    id: 'deslizar',
+    cap: 4,
+    lugar: 'Quatro Linhas',
+    depois: false,
+    marco: 'deslizar',
+    parts: [{ id: 'deslizar-a', sala: 'Quatro Linhas', falas: [['eu', 'dentro'], ['voce', 'esperar'], ['seguir']] }],
+  },
   // ── capítulo 5: a 3ª história dele, na mesma praça (docs/cap5/historia_estrela.md, seção 8): os dois balões e os dois números iguais ──
   {
     id: 'conto3',
@@ -165,6 +177,15 @@ export const CONVERSAS: Conv[] = [
   { id: 'licenca', cap: 5, lugar: 'Com Licença', depois: false, parts: [{ id: 'licenca-a', falas: [C5_LICENCA.dado] }] },
   // a conversa a giz do sofá: só o que ele respondeu (docs/cap5/textos.md §13; rooms/sofaCena.ts)
   { id: 'sofa', cap: 5, lugar: 'Encosta', depois: false, parts: [{ id: 'sofa-a', sala: 'Encosta', falas: [C5_SOFA.desvia] }, { id: 'sofa-b', falas: [C5_SOFA.esquece] }] },
+  // o altar do fim do capítulo 5 (docs/cap5/textos.md §17.8; rooms/c5cincolinhas.ts)
+  {
+    id: 'atravessar',
+    cap: 5,
+    lugar: 'Cinco Linhas',
+    depois: false,
+    marco: 'atravessar',
+    parts: [{ id: 'atravessar-a', sala: 'Cinco Linhas', falas: [['eu', 'dentro'], ['voce', 'esperar'], ['atravessar']] }],
+  },
 ];
 
 // «Sala 4 · O Fio de Fogo» → «O Fio de Fogo»
@@ -196,6 +217,9 @@ export function convsFromRooms(rooms: string[]): string[] {
   }
   return out;
 }
+
+// (saves de antes de a conversa entrar no registro) o que ele já viveu, pelos marcos que só a própria cena dá
+export const convsFromMarcos = (tem: (f: Flag) => boolean): string[] => CONVERSAS.flatMap((c) => (c.marco && tem(c.marco) ? c.parts.map((p) => p.id) : []));
 
 // os trechos ouvidos, na ordem do registro, cada um com a conversa dele
 export function heardParts(convs: string[] | undefined): { conv: Conv; part: ConvPart; first: boolean }[] {

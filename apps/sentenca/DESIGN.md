@@ -13993,3 +13993,4 @@ Na tela, «Pé Ante Pé» e «Nó na Garganta». Links: `?cap5=1&ir=quasesemsom`
 - **A arte** (`rooms/c5quasesemsomArte.ts`, `rooms/c5cincolinhasArte.ts`, `rooms/c5gema4Arte.ts`; `docs/cap5/arte.md`): a s16 em duas rodadas; na segunda, um pórtico escuro emoldura a porta acesa.
 - **O motor:** a ligação entre salas ganhou `quando` (só se desenha a outra sala quando ela pode ser vista). O alto do elevador caiu de 228 para 90 desenhos.
 - **Falta:** o aparelho de verdade, o toque na gema 4, o controle; a sala da gema 4 vista do meio pesa 534 desenhos e 104 mil triângulos (já passava do limite antes da gema).
+- **O caderno:** os altares dos capítulos 4 e 5 entraram em «Conversas»; `Conv.marco` acrescenta a entrada a quem já viveu a cena num jogo salvo de antes.

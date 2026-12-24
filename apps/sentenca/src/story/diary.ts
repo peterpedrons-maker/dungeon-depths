@@ -1,5 +1,6 @@
-import { convsFromRooms, partsHeard } from './conversas';
+import { convsFromMarcos, convsFromRooms, partsHeard } from './conversas';
 import { LEX } from './lexicon';
+import { progress } from './progress';
 import { slotKey } from './save';
 import { createStore } from './store';
 
@@ -80,6 +81,10 @@ function load(): DiaryState {
       const d: DiaryState = { ...empty, ...JSON.parse(raw), last: null };
       // (saves de antes da seção «Conversas», §232) o que ele com certeza já ouviu, pelas salas por onde passou
       if (!d.convs) d.convs = convsFromRooms(d.rooms ?? []);
+      // (e as dos altares dos caps. 4 e 5, que entraram depois: quem já tem o marco viveu a cena)
+      const tem = d.convs;
+      const falta = convsFromMarcos(progress.has).filter((id) => !tem.includes(id));
+      if (falta.length) d.convs = [...tem, ...falta];
       return d;
     }
   } catch {
