@@ -9,6 +9,7 @@ const { chromium } = require('playwright');
     await p.locator('#menu button', { hasText: 'Continuar' }).first().click(); await p.waitForFunction('vila.livre'); const n = await p.evaluate(() => vila.grupos.filter((g) => !g.chefe).length);
     for (let i = 0; i < n; i++) {
       await p.evaluate((i) => { vila.nasce(); const g = vila.grupos[i]; vila.eu.x = g.casa[0]; vila.eu.y = g.casa[1]; vila.luta.vel = 3; globalThis.gr = g; void vila.encontra(g); }, i); await p.locator('#menu.golpes button').first().waitFor(); await p.evaluate(() => { vila.luta.vel = 1; }); await p.waitForTimeout(550);
+      const vao = await p.evaluate(() => { const x = (b) => vila.proj(b.x, b.y, b.z)[0], n = vila.parceiros.map(x), d = gr.m.map(x); return Math.round(Math.min(...d) - Math.max(...n)); }); if (vao < 70) { ruins++; console.log(lugar, i, 'os times estão misturados, vão de', vao, '← RUIM'); } // cada time no seu lado, com espaço no meio
       const r = await p.evaluate(() => [...vila.parceiros, ...gr.m, vila.eu].map((a) => Math.round((a.tapa ?? 0) * 100))), m = Math.max(...r.slice(0, 6)); pior = Math.max(pior, m); if (m > 12) { ruins++; await p.screenshot({ path: `/tmp/o_${lugar}${i}.png` }); } console.log(lugar.padEnd(10), i, 'tapado %:', r.slice(0, 3).join(' '), '|', r.slice(3, 6).join(' '), '| herói', r[6], m > 12 ? '  ← RUIM' : '');
       await p.evaluate(() => { vila.luta.vel = 6; }); await p.locator('#menu button', { hasText: 'Sair da luta' }).click(); await p.waitForFunction('vila.livre');
     }

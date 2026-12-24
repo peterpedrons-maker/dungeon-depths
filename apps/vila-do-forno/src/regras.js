@@ -148,7 +148,8 @@ export const MATO = {
 };
 export const evoluida = (fig) => fig > 5 && fig < 40 && fig % 2 === 1 && ![25, 27, 29, 35].includes(fig); // as figuras que já evoluíram: um tiquinho maiores
 export const plural = (n) => (/m$/.test(n) ? n.slice(0, -1) + 'ns' : /[zs]$/.test(n) ? n : n + 's');
-export const alturaDe = (fig) => (fig === 37 ? 74 : evoluida(fig) ? 51 : 46); // em pixels, na luta
+const TOPO = [45, 51, 40, 45, 40, 51, 28, 44, 31, 45, 28, 37, 43, 60, 37, 50, 36, 57, 30, 38, 40, 34, 34, 41, 40, 55, 39, 36, 39, 40, 31, 74, 26, 48];
+export const alturaDe = (fig) => TOPO[fig - 6] ?? 46; // em pixels, na luta: medida em cada desenho
 export const ITENS = {
   fruta: { nome: 'Fruta doce', diz: 'Cura metade da vida de um amigo.', preco: 12 },
   cha: { nome: 'Chá de hortelã', diz: 'Devolve 4 de fôlego.', preco: 10 },
