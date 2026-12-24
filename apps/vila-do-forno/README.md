@@ -21,12 +21,12 @@ sozinho no aparelho.
 - `src/regras.js`: as regras, sem tela: elementos, golpes, parceiros, times, bichinhos do mato, itens, níveis. **Os números se mexem aqui.**
 - `src/mundo.js`: os lugares, quem anda neles, as conversas, a abertura (`abertura`), os grupos da estrada, o lugar da luta (`arena3x3`) e a pintura
   pixel a pixel. Ninguém é pintado por cima do que está na frente: quem passa atrás de uma
-  árvore, casa ou barraca fica atrás, e nela se abre um buraco redondo (`furo`), por onde se vê o que há do outro lado.
+  árvore, casa ou barraca continua atrás, e **ela some inteira, ficando só o pé** (`pecas`, `refaz`). Volta quando a pessoa sai de trás.
 - `src/batalha.js`: a luta por cima do cenário (as animações em `ANIM`, golpes, partículas, fichas, a fila das vezes, as escolhas, a evolução).
 - `src/janelas.js`: a criação do personagem e o menu (Time, Mochila, Personagem, Elementos). `src/ui.js`: o painel de botões. `src/estado.js`: o
   que fica guardado. `src/inicio.js`: carrega as imagens.
 - `public/`: `vila` e `estrada` (`.png` o cenário, `_fundo.png` a profundidade, `.json` os obstáculos, `_chao.png` onde dá para andar,
-  `_tras.png` e `_tras_fundo.png` o que há atrás das coisas altas, para o buraco), as folhas de
+  `_tras` o chão sem nada alto e `_pecas` cada árvore, casa, poste e barraca separados, com a profundidade), as folhas de
   sprites (`gente`, `feitos1` a `3`, `mato`: andar, correr e respirar em 8 direções; `acoes`: as poses da luta, uma linha por Feito), `retratos.png` e `tintas.json` (as cores da personalização).
 
 ## Refazer a arte (dentro de `tools/`)
@@ -43,13 +43,15 @@ sozinho no aparelho.
 
     blender -b --factory-startup -P estrada.py -- 2 36 $PWD/e.exr && python3 post.py e.exr 2 e && python3 empacota.py e estrada
 
-O que há atrás das coisas altas sai de mais duas imagens do mesmo lugar: `sem` (sem as coisas altas, mas com a sombra delas) e `chao` (sem a sombra também):
+Cada coisa alta é também uma **peça** solta, que o jogo tira da frente de quem passa. Depois de refazer um cenário, refaça as peças: `sem` é o lugar sem
+nada alto (mas com as sombras), `chao` é sem as sombras também, e `g0` a `g4` são as peças em grupos onde nenhuma cobre a outra (`lista` diz quantos grupos há).
 
-    blender -b --factory-startup -P estrada.py -- 2 36 $PWD/t.exr sem  && python3 post.py t.exr 2 t
+    blender -b --factory-startup -P estrada.py -- 2 24 $PWD/t.exr sem  && python3 post.py t.exr 2 t
     blender -b --factory-startup -P estrada.py -- 2 10 $PWD/u.exr chao && python3 post.py u.exr 2 u
-    python3 empacota.py t estrada_tras e u      # sempre depois de refazer o cenário; coisa alta nova leva a marca `alto` em vila.py
+    for g in 0 1 2 3 4; do blender -b --factory-startup -P estrada.py -- 2 10 $PWD/p_g$g.exr g$g && python3 post.py p_g$g.exr 2 p_g$g; done
+    python3 pecas.py estrada e t u p      # «sem dono» e «fora do lugar» têm de dar quase zero; coisa alta nova leva a marca `alto` em vila.py
 
 **Conferência:** `node simula.mjs` joga milhares de lutas sem tela e mede o equilíbrio (rode depois de mudar um número);
 `node evolui.mjs` confere os caminhos da evolução; `python3 mede.py`, a régua dos tamanhos; `node comitiva.cjs`, se os companheiros guardam distância;
-`node buraco.cjs`, se o buraco abre para quem está escondido. Com `npm run dev` no ar,
+`node some.cjs`, se o que está na frente some e depois volta igual. Com `npm run dev` no ar,
 `node joga.cjs comeco`, `lutas` e `celular` jogam pelos botões, do menu à evolução; as fotos saem em `/tmp`.

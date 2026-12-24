@@ -3,7 +3,8 @@ import bpy, math, random, sys, json
 from math import sin, cos, pi, sqrt, atan2
 import numpy as np
 A=sys.argv[sys.argv.index('--')+1:]
-SS=int(A[0]); SPP=int(A[1]); OUT=A[2]; SEM='sem' in A or 'chao' in A; CHAO='chao' in A; ALTO=[0]; LUTA=len(A)>3 and A[3]=='luta'   # 'sem' = a camada de trás: árvores, casas e postes não aparecem, mas continuam fazendo sombra ('chao' = sem a sombra também, para o que fica debaixo deles)
+SS=int(A[0]); SPP=int(A[1]); OUT=A[2]; SEM='sem' in A or 'chao' in A; CHAO='chao' in A; PECA=next((a for a in A if a[0]=='g' and a[1:].isdigit()),None); ALTO=[0]; PECAS={}; PE={}; LUTA=len(A)>3 and A[3]=='luta'   # 'sem' = a camada de trás: árvores, casas e postes não aparecem, mas continuam fazendo sombra ('chao' = sem a sombra também, para o que fica debaixo deles)
+#   # 'g0', 'g1'... = só as peças altas daquele grupo (as de um grupo nunca se cobrem na tela), com a sombra das outras; 'lista' = só escreve quais são as peças e quantos grupos há
 #   # 'luta' = o fundo da batalha: câmera baixa dentro da praça, sem as barracas
 W,H,PPM=1080,1020,36   # 36 pixels por metro: uma pessoa tem ~1,8 m, e a porta, 2,06 m
 R=random.Random(7)
@@ -61,7 +62,10 @@ M=dict(plaster=mat('plaster',.9,.2,1.3), brick=mat('brick',.85,.16,1.2,tex='bric
  glaze=mat('glaze',.38,.1,2,coat=.5), wood=mat('wood',.75,.15,2,tex='wood'), plain=mat('plain',.7,.12,3), grass=mat('grass',.95,.35,1.4),
  leaf=mat('leaf',.8,.1,1), cloth=mat('cloth',.95,.08,3), glow=mat('glow',.6,0,emit=3.2), dark=mat('dark',.95,0), water=mat('water',.25,.12,.5))
 
+def nova(pe=.42):   # começa uma peça alta nova; pe = a altura (m) do que fica quando ela some
+    k=len(PECAS)+1; PECAS[k]=[]; PE[k]=pe; return k
 def some(ob,alto):
+    if alto: PECAS[alto].append(ob)
     if SEM and alto:
         ob.visible_camera=False
         if CHAO: ob.visible_shadow=ob.visible_diffuse=ob.visible_glossy=False
@@ -155,7 +159,7 @@ ICO={}
 def ball(p,r,c,m='plain',sub=2):
     if sub not in ICO:
         bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=sub,radius=1); o=bpy.context.object; ICO[sub]=([tuple(v.co) for v in o.data.vertices],[tuple(f.vertices) for f in o.data.polygons]); bpy.data.objects.remove(o)
-    c=lin(c) if isinstance(c,str) else c; mb=BALLS.setdefault((m,bool(ALTO[0])),([],[],[])); V,Fc=ICO[sub]; i=len(mb[0])
+    c=lin(c) if isinstance(c,str) else c; mb=BALLS.setdefault((m,ALTO[0]),([],[],[])); V,Fc=ICO[sub]; i=len(mb[0])
     mb[0].extend((p[0]+r*x,p[1]+r*y,p[2]+r*z) for x,y,z in V); mb[1].extend(tuple(i+k for k in f) for f in Fc); mb[2].extend([(c[0],c[1],c[2],1)]*len(Fc))
 BALLS={}
 def flushballs():
@@ -235,11 +239,12 @@ def house(x,y,z,r,h,n,wall,rc,doorA=None,wins=(),rh=2.2,kind='dome',base='#a8604
     if chim: cx,cy=x+chim[0],y+chim[1]; lathe(cx,cy,z+h,[(.3,0),(.26,chim[2]),(.36,chim[2]+.1),(.36,chim[2]+.25),(.2,chim[2]+.25),(.18,chim[2])],'#b8684a','brick',14)
 F,S=-pi/2,0.0   # as duas direções que a câmera vê: -y (esquerda da tela, ao sol) e +x (direita, na sombra)
 
-def alto(f):   # marca uma peça como alta: alguém pode passar atrás dela
+def alto(f,pe=.42):   # marca uma peça como alta: alguém pode passar atrás dela, e então ela some e só fica o pé (pe=0: não tem pé)
     def g(*a,**k):
-        ALTO[0]+=1
+        fora=ALTO[0]
+        if not fora: ALTO[0]=nova(pe)
         try: return f(*a,**k)
-        finally: ALTO[0]-=1
+        finally: ALTO[0]=fora
     return g
 tree,house,lamp=map(alto,(tree,house,lamp))
 
@@ -297,7 +302,7 @@ def mosaic(cx,cy,z,r):
             mb.q([(cx+(a)*cos(t),cy+a*sin(t),z) for a,t in((r0+g,t0),(r1-g,t0),(r1-g,t1),(r0+g,t1))],vary(lin(col),.16))
     mb.build('glaze'); mb=MB(); mb.q([(cx+(r+.06)*cos(t*pi/32),cy+(r+.06)*sin(t*pi/32),z-.012) for t in range(64)],lin('#6a5650')); mb.build('plain')
 mosaic(1.2,-.4,.03,3.7)
-ALTO[0]=1   # a fonte
+ALTO[0]=nova(.68)   # a fonte: a bacia fica
 lathe(1.2,-.4,0,[(1.5,0),(1.5,.5),(1.62,.52),(1.62,.66),(1.3,.66),(1.28,.3)],['#b8684a','#e8dcc0','#e8dcc0','#e8dcc0','#5a4a50'],'brick',36); lathe(1.2,-.4,.5,[(1.29,0),(.01,.001)],'#2fb3b0','water',36); OBST.append((1.2,-.4,1.85,0))
 for k,(s,c,b,z) in enumerate(((.72,'#1f8f8f','#f0c060',.45),(.5,'#d98a2b','#f0e2c0',1.68),(.33,'#b8405a','#f0e2c0',2.52))): pot(1.2,-.4,z,s,c,b,False)
 mb=MB()
@@ -332,7 +337,7 @@ house(10.0,2.4,0,1.45,2.55,2,'#f2c8a4',(P1,P2),F,[(S,1.35,True)],1.7,'dome',dc='
 house(6,24,Z2-0,2.2,2.5,6,'#f0dcb8',(G1,G2),F,[(S,1.5,True)],2.3,'cone')
 
 # ══ O GRANDE FORNO (a garrafa) ══
-ALTO[0]=1
+ALTO[0]=nova()
 kx,ky=-8.6,14.6; OBST.append((kx,ky,3.4,Z2)); hK=[(3.0,0),(3.05,.9),(3.0,2.2),(2.6,3.6),(1.95,4.9),(1.35,6.2),(1.0,7.6),(.92,8.8)]
 lathe(kx,ky,Z2,hK,'#b8603e','brick',44); lathe(kx,ky,Z2,[(3.25,0),(3.25,.4),(3.05,.5)],'#dccaa6','plain',44)
 def kr(z): return float(np.interp(z,[p[1] for p in hK],[p[0] for p in hK]))
@@ -415,7 +420,7 @@ def bunting(p,q,sag=.6):
     for i in range(n):
         a,b=P[i],P[i+1]; mb.q([a,b,(b[0],b[1],b[2]-.04),(a[0],a[1],a[2]-.04)],lin('#5a4030')); m=[(a[k]+b[k])/2 for k in range(3)]; mb.q([[a[k]+(b[k]-a[k])*.15 for k in range(3)],[a[k]+(b[k]-a[k])*.85 for k in range(3)],(m[0],m[1],m[2]-.42)],lin(cs[i%5]))
     mb.build('cloth')
-bunting=alto(bunting)
+bunting=alto(bunting,0)
 if not LUTA: bunting((-8.4,-4.6,Z2+2.9),(-3.0,-2.6,2.7)); bunting((-3.0,-2.6,2.7),(5.2,-3.4,2.7),.5); bunting((4.7,2.0,2.7),(1.6,10.7,Z2+2.7),.6)
 
 flushballs()
@@ -434,5 +439,20 @@ r=sc.render; r.engine='CYCLES'; c=sc.cycles; c.samples=SPP; c.use_denoising=Fals
 r.threads_mode='AUTO'; r.resolution_x=W*SS; r.resolution_y=H*SS; sc.view_settings.view_transform='Standard'
 sc.view_layers[0].use_pass_z=True; sc.view_layers[0].use_pass_object_index=True; sc.view_layers[0].use_pass_normal=True
 r.image_settings.file_format='OPEN_EXR_MULTILAYER'; r.image_settings.color_depth='32'; r.image_settings.exr_codec='NONE'; r.filepath=OUT
-json.dump(dict(obst=OBST,ppm=PPM,W=W,H=H,cy=CY),open(OUT+'.json','w'))
+# as peças altas: a caixa de cada uma na tela, o chão dela, e a separação em grupos sem ninguém cobrindo ninguém
+sc.view_layers[0].update(); up_=np.array(up); L_=[]
+for k,obs in PECAS.items():
+    V_=[np.array([tuple(o.matrix_world@v.co) for v in o.data.vertices]) for o in obs if o.data.vertices]
+    if not V_: continue
+    V_=np.concatenate(V_); sx=W/2+(V_[:,0]+V_[:,1])/sqrt(2)*PPM; sy=H/2-(V_@up_-CY)*PPM; b=[int(sx.min())-3,int(sy.min())-3,int(sx.max())+4,int(sy.max())+4]; b=[max(0,b[0]),max(0,b[1]),min(W,b[2]),min(H,b[3])]
+    if b[0]<b[2] and b[1]<b[3]: L_.append(dict(id=k,caixa=b,z=round(float(V_[:,2].min()),2),pe=PE[k]))
+for p in sorted(L_,key=lambda p:-(p['caixa'][2]-p['caixa'][0])*(p['caixa'][3]-p['caixa'][1])):
+    q=p['caixa']; usa={o['g'] for o in L_ if 'g' in o and o['caixa'][0]<q[2] and q[0]<o['caixa'][2] and o['caixa'][1]<q[3] and q[1]<o['caixa'][3]}; p['g']=next(i for i in range(99) if i not in usa)
+print('PECAS',len(L_),'GRUPOS',1+max(p['g'] for p in L_))
+if PECA:
+    ficam={p['id'] for p in L_ if p['g']==int(PECA[1:])}
+    for k,obs in PECAS.items():
+        for o in obs: o.visible_camera=k in ficam
+json.dump(dict(obst=OBST,ppm=PPM,W=W,H=H,cy=CY,pecas=L_),open(OUT+'.json','w'))
+if 'lista' in A: sys.exit()
 bpy.ops.render.render(write_still=True)

@@ -5,7 +5,7 @@
 - No Novo Jogo: menina ou menino, com uma personalização simples. A abertura é uma cena no próprio gráfico do jogo.
 - Três times prontos para escolher: ofensivo, defensivo e equilibrado. O time segue o jogador pelo mapa.
 - **Três contra três, todos em campo.** A luta é **no próprio cenário**: todos somem por um instante e reaparecem em posição, e o que estiver na
-  frente abre um buraco para se ver através, sem que ninguém seja pintado por cima. Nada de outra tela.
+  frente (a árvore, a casa) some inteiro e deixa só o pé, sem que ninguém seja pintado por cima. Nada de outra tela.
 - Os bichinhos têm status, e **o mais rápido age primeiro**. Cada um tem golpes próprios e aprende outros com o nível.
 - **Evoluir não faz crescer:** mais forte, mais bonito e mais detalhado, do mesmo tamanho.
 - **Evoluiu, ficou evoluído para sempre.** Nada de evoluir no meio da luta.
