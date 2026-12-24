@@ -72,6 +72,9 @@ Testados todos os treinos possíveis, em quatro jeitos de cuidar: nos nove inici
 
 ## 3. A régua dos tamanhos
 
+**O desenho (pedido do Pedro):** cada bicho é **um corpo inteiriço**, nunca formas simples encostadas: tronco modelado, coxa, canela e pata com dedos, focinho que nasce do rosto, e as
+marcas (barriga, meias, listras, máscara) pintadas na pele. Todo Feito novo segue isso.
+
 **Decisão do Pedro: evoluir não faz crescer.** A forma nova é mais forte, mais bonita e mais detalhada, mas do **mesmo tamanho**; às vezes um pouquinho
 maior, nunca gigante. A diferença entre as fases se mostra em cor, chifre, asa, cauda, armadura e efeito, não em altura. `tools/mede.py` confere.
 
