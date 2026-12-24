@@ -150,7 +150,9 @@ auto-mira das casas, o ✕, a troca à vista, `ctx.troca`, `__mdd.troca()`. Os s
   dado que conta os passos. **Salas 9 «Bem Encerado» e 10 «Encosta»** (na tela «Sofá»; `DESIGN.md` §290) no ar na v408, por
   `?cap5=1&ir=bemencerado` e `?cap5=1&ir=encosta` (tudo aprovado pelo Pedro, 23/12, sons incluídos). Orçamento: a s9 cumpre a folha p42, o achado de MEMÓRIA, FORTE e FRACO, dois ecos, a
   pergunta LEMBRAR e o título BOM; a s10, o respiro 2, a 3ª aparição do Escrivão e a conversa a giz (à «VOCÊ NOME ?» ele **não responde**: decisão do Pedro, 23/12).
-  **Em feitura: as salas 11 «Quem Vem Lá» e 12 «Parapeito»** (o puzzle).
+  **Salas 11 «Quem Vem Lá» (na tela «Casa Cheia») e 12 «Parapeito» («Lugar na Janela»)** (`DESIGN.md` §291) no ar na v410, por `?cap5=1&ir=quemvemla` e
+  `?cap5=1&ir=parapeito`; os sons aprovados pelo Pedro. Orçamento: a s11 cumpre os ecos como peças, VIR ensinado e a que veio antes ao longe (o pensamento «Ele estava lá.»); a s12, o dado que
+  desce o abismo e a folha p43. **Em feitura: as salas 13 «O Abismo» e 14 «Cinza Fria»** (a forma simples já se joga; faltam textos, arte e sons).
 
 ## Próximos passos (em ordem)
 

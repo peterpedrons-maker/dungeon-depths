@@ -1003,7 +1003,7 @@ async function s13() {
   const [tx, ty, tz] = S.desvio.tranca;
   const pes = ty - 1.12;
   const poe = async (quer) => {
-    await vai(-11.8, tz, tx, ty, tz, pes);
+    await vai(-11.7, tz, tx, ty, tz, pes);
     if (!(await ate(() => window.__mdd.inv().prompt === 'Tocar a lousa', null, 20000))) return false;
     await page.keyboard.press('e');
     if (!(await ate(() => window.__mdd.painel().on && window.__mdd.painel().k >= 1, null, 15000))) return false;
@@ -1020,7 +1020,7 @@ async function s13() {
     return ate(() => window.__mdd.painel().k === 0, null, 10000);
   };
   const tenta = async () => {
-    await vai(-11.8, S.desvio.nicho[2], tx, ty - 0.35, S.desvio.nicho[2], pes);
+    await vai(-11.7, S.desvio.nicho[2], tx, ty - 0.35, S.desvio.nicho[2], pes);
     if (!(await ate(() => window.__mdd.inv().prompt === 'Tentar abrir', null, 15000))) return false;
     await page.keyboard.press('e');
     return true;

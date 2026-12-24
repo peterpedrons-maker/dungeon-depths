@@ -45,7 +45,7 @@ console.log('1. A planta e o lugar');
   const mesas = F.map((f) => [f.p[0] - lado(f), f.p[1] - lado(f), f.p[0] + lado(f), f.p[1] + lado(f)]);
   const [tx, tz] = SALA.frase.tigela;
   const [px, pz] = SALA.pira;
-  const vai = chega(q, [...mesas, [a, b, c, d], [e.x0, d, e.x1, e.zLow], [tx - 0.3, tz - 0.3, tx + 0.3, 0], [px - 0.45, pz - 0.45, px + 0.45, pz + 0.45]], [-6.6, e.zLow + 0.6]);
+  const vai = chega(q, [...mesas, [a, b, c, d], [e.x0, d, e.x1, e.zLow], [tx - 0.3, tz - 0.3, tx + 0.3, 0], [px - 0.6, pz - 0.6, px + 0.6, pz + 0.6]], [-6.6, e.zLow + 0.6]);
   check(vai([7.2, m.saida.z], 0.3) && vai([SALA.vao.x, -0.7], 0.3), 'do pé da escada chega-se à porta e ao vão');
   check(F.every((f) => [[-1, 0], [1, 0], [0, -1], [0, 1]].every(([x, z]) => vai([f.p[0] + x * (lado(f) + 0.5), f.p[1] + z * (lado(f) + 0.5)], 0.3))), 'e à volta inteira de cada fogueira (é preciso olhar as marcas de perto)');
   check(SALA.paradas.every((p) => vai(p.p, 0.3)) && [0, 1, 2, 3, 4, 5].every((k) => vai([SALA.frase.x + (2.5 - ((k % 3) * 2 + 1)) * SALA.frase.passo, -1.3], 0.3)), 'aos anéis do rastro e à frente das seis casas de giz');

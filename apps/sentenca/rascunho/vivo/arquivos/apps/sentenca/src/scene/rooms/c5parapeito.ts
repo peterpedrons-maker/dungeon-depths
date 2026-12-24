@@ -541,6 +541,8 @@ export function buildC5Parapeito(ctx: Ctx): Room {
     entranceY: PAT.y,
     exit: { x: ARCO.x, z: Z0, dx: 0, dz: -1 },
     entry: entrance.entry,
+    // (a passagem até o abismo é a galeria e a boca, que já são da sala: o motor guarda só o caminho, sem a pedra genérica do corredor)
+    dressCorridor: () => ({ bare: true, plain: true, build() {} }),
     views: [{ room: 'O Abismo', box: [gx(jx0), BOCAS.s12.c.y + AY, gz(0) - 0.2, gx(b13.c.x + 1.3), BOCAS.s12.c.y + BOCAS.s12.h + AY, gz(GAL.z0)], quando: () => ctx.player.pos.z < Z0 + 0.4 || ctx.player.pos.x < 4 }], // i18n-ok (chave da planta)
     start: V(X1 - 1.0, PAT.y, SALA.mundo.entrada.z),
     startYaw: Math.PI / 2,

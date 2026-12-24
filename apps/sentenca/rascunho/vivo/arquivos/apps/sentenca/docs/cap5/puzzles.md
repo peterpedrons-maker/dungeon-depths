@@ -906,7 +906,7 @@ O jogador vai sentado (o olho baixa 50 cm), a vista acompanha a calha e o resto 
 - **De outra sala nada disto se vê:** as palavras, a tranca, o nicho e a passagem aberta das duas bocas só existem com o jogador aqui dentro. A pista da s12 fica como estava.
 
 ### 13.2 O Escrivão (4ª vez) e o Contador
-Uma vez no jogo (marco `abismo5`), só depois da nota. Ele está de pé na primeira curva, de costas; vira o capuz para o jogador uma vez, senta-se e vai, sempre à frente; some atrás da queda d'água. Na parede ao lado, o Contador: a cabeça de três pontos é
+Uma vez no jogo (marco `abismo5`), só depois da nota. Ele está de pé na primeira curva, de costas; vira o capuz para o jogador uma vez, senta-se e vai, sempre à frente; some atrás da queda d'água. Quem escorrega antes de ele se sentar, apressa-o: ele nunca é alcançado (o mais perto, medido: 2,9 m). Na parede ao lado, o Contador: a cabeça de três pontos é
 cortada e vira ZERO, e, quando ele passa, o corpo se deita num risco comprido que o segue e se desfaz. Sem texto nenhum (`textos.md` §3).
 
 ### 13.3 A gema 2, o desvio
@@ -921,6 +921,7 @@ duas linhas de duas casas sem rótulo, pede quantas vezes ele foi para cada lado
 - As três palavras: o lugar (12,0; 34,0; 50,6 m da boca), o comprimento e a cor firme (a luz da mão não a estoura). Devem ler-se do fundo e não chamar da beirada.
 - A tranca: quatro casas em duas linhas, sem rótulo; o punho ao lado, debaixo do nicho.
 - As duas bocas (s13 e s14): de fora, o fundo escuro de sempre (`tampas`); de dentro, passagem.
+- A passagem s12→s13 não tem corredor: a s12 pede ao motor só o caminho (`dressCorridor`, `bare`), senão a moldura de tijolo cobre a porta de pedra da boca.
 
 ## 14. s14 · «Cinza Fria» (na tela, «Terra Firme») · o fogo que já passou · faixa 4 · o achado de FOGO · folha p44 · `tools/verify_c5_cinzafria.mjs`
 

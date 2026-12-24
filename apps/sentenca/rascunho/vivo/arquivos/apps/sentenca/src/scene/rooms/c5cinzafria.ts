@@ -292,7 +292,8 @@ export function buildC5CinzaFria(ctx: Ctx): Room {
   const [tx, tz, ty] = FR.tigela;
   solido(B, MESA, boxes, rects, tx - 0.2, 0, tz - 0.2, tx + 0.2, ty - 0.14, tz + 0.2);
   kit.add(new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.2, 0.16, 12).translate(tx, ty - 0.08, tz), LISA));
-  boxes.push({ min: V(tx - 0.3, ty - 0.14, tz - 0.3), max: V(tx + 0.3, ty, tz + 0.3) });
+  boxes.push({ min: V(tx - 0.34, ty - 0.16, tz - 0.34), max: V(tx + 0.34, ty, tz + 0.34) });
+  rects.push([tx - 0.3, tz - 0.32, tx + 0.3, Z1, ty]);
   const fogoFrase = chama(tx, ty, tz, 0.5, 8);
   // os dois anéis têm nome, deitado no chão ao lado, para quem vem do patamar
   const noChao = (w: string, x: number, z: number, seed: number) => {
@@ -312,8 +313,8 @@ export function buildC5CinzaFria(ctx: Ctx): Room {
   const [px, pz] = SALA.pira;
   solido(B, MESA, boxes, rects, px - 0.35, 0, pz - 0.35, px + 0.35, 0.5, pz + 0.35);
   kit.add(new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.36, 0.3, 14).translate(px, 0.65, pz), LISA));
-  boxes.push({ min: V(px - 0.5, 0.5, pz - 0.5), max: V(px + 0.5, 0.8, pz + 0.5) });
-  rects.push([px - 0.45, pz - 0.45, px + 0.45, pz + 0.45, 0.8]);
+  boxes.push({ min: V(px - 0.62, 0.5, pz - 0.62), max: V(px + 0.62, 0.81, pz + 0.62) });
+  rects.push([px - 0.6, pz - 0.6, px + 0.6, pz + 0.6, 0.8]);
   const fogoPira = chama(px, 0.8, pz, 1.1, 18);
 
   // ══ O ACHADO DE FOGO, no patamar: a palavra acende, e só então o fogo pega ══
@@ -321,6 +322,7 @@ export function buildC5CinzaFria(ctx: Ctx): Room {
   solido(B, LISA, boxes, rects, ax - 0.2, PAT.y, az - 0.42, ax + 0.2, PAT.y + 1.34, az + 0.42);
   const dizFogo = kit.inscribe({ words: [SALA.achado.palavra], x: ax - 0.212, y: PAT.y + 0.94, z: az, nx: -1, nz: 0, size: 0.62, age: 0.1, seed: 6460 });
   kit.add(new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.16, 0.12, 10).translate(ax, PAT.y + 1.4, az), MESA));
+  boxes.push({ min: V(ax - 0.28, PAT.y + 1.34, az - 0.28), max: V(ax + 0.28, PAT.y + 1.47, az + 0.28) });
   const fogoAchado = chama(ax, PAT.y + 1.44, az, 0.3, 8);
   let achadoT = 0;
 

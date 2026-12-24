@@ -24,7 +24,7 @@ const SALA = {
     {"palavra": "abaixo", "s": 50.6, "comp": 3.4}
   ],
   "desvio": {"tranca": [-12.2, 5.75, -17.6], "nicho": [-12.55, 5.75, -16.2], "resposta": [6, 5], "gema": "desvio"},
-  "cena": {"espera": 3.6, "some": 32.0, "giz": 6.6, "risco": [7.0, 21.0]},
+  "cena": {"espera": 6.8, "some": 32.0, "giz": 6.6, "risco": [7.0, 21.0]},
   "custo": {"clique": 0.45, "tentar": 1.5, "recusa": 5, "voltar": 3, "pensar": 600}
 }; // fim da SALA
 

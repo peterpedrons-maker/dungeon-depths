@@ -99,6 +99,7 @@ export function descida(ab: Abismo) {
     },
     // a borda de tudo o que se pisa, e a beirada: quem anda nela não cai na calha por descuido (só virando-se para ela)
     prende(p: THREE.Vector3, pes: number) {
+      if (pes > 3 && p.x < -11.78 && p.z > -18.6 && p.z < -15.4) p.x = -11.78; // (a tranca e o nicho saem da parede: passa-se rente, sem entrar neles nem prender o pé)
       const andou = Math.hypot(p.x - ult.x, p.z - ult.z);
       if (andou > 1.5) return void ult.copy(p); // (um teletransporte)
       if (andou > 1e-5) {
@@ -376,6 +377,7 @@ export function cenaDescida(kit: Kit, ctx: Ctx, ab: Abismo, C: { espera: number;
   let v = 0;
   let alpha = 1;
   let zero = false;
+  let pressa = false;
   let foi = false;
   let sumiu = 0;
   let semPontos = false;
@@ -389,9 +391,10 @@ export function cenaDescida(kit: Kit, ctx: Ctx, ab: Abismo, C: { espera: number;
   };
   return {
     fase: () => ({ f, s, desfaz }),
-    // (o corpo dele: quem corre atrás não entra nele; ele vai sempre à frente)
+    // (o corpo dele: quem corre atrás não entra nele; ele vai sempre à frente. Quem escorrega antes de ele se sentar, apressa-o)
     frente: (sj: number) => {
-      if (f === 'vai' && s < sj + 7) v = Math.max(v, 5.4);
+      pressa = s < sj + 7;
+      if (f === 'espera' || f === 'olha') [f, t] = ['senta', 0.4];
     },
     update(dt: number, time: number) {
       if (f === 'fim') return;
@@ -424,7 +427,8 @@ export function cenaDescida(kit: Kit, ctx: Ctx, ab: Abismo, C: { espera: number;
         if (t > 2) [f, t] = ['senta', 0];
       } else if (f === 'senta' && t > 0.8) [f, t] = ['vai', 0];
       if (f === 'vai') {
-        v += (4.3 - v) * Math.min(1, passa * 1.3);
+        v += ((pressa ? 6 : 4.3) - v) * Math.min(1, passa * (pressa ? 5 : 1.3));
+        zero = true; // (se o olhar não chegou a acontecer, os três pontos são cortados agora)
         s += v * passa;
         if (!foi && s > C.giz + 0.5) {
           foi = true;
