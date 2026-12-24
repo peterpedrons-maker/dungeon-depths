@@ -925,6 +925,7 @@ export interface DoorOpts {
   lamps: number; // 1 a 5 gemas
   theme?: string;
   connected?: boolean; // true: o corredor desemboca na próxima sala (sem parede nem luz no fim)
+  fria?: boolean; // (cap. 6) a luz do corredor é fria, e sem sala do outro lado ele acaba no escuro (a sala põe o fecho), e não numa luz de fogo
   curto?: number; // o corredor da porta acaba antes (m): dali em diante o caminho é outra coisa (a varanda 5→6 do cap. 5)
   wallMat?: THREE.Material; // material da parede (UV em metros ÷ uvScale)
   uvScale?: number;
@@ -1082,13 +1083,13 @@ export function buildDoor(kit: Kit, o0: DoorOpts) {
     mk(2 * DW, CL, ceilM, 0, ARCH_TOP, zc, Math.PI / 2, 0);
   }
   mk(2 * DW, CORR, floorM, 0, 0.003, o.z0 - CORR / 2, -Math.PI / 2, 0);
-  if (!o.connected) {
+  if (!o.connected && !o.fria) {
     const exitGlow = new THREE.Mesh(new THREE.PlaneGeometry(2 * DW, ARCH_TOP), new THREE.MeshBasicMaterial({ color: 0xfff0c8, fog: false }));
     exitGlow.position.set(0, ARCH_TOP / 2, o.z0 - CORR);
     g.add(exitGlow);
   }
   const [clx, clz] = frameDir(q, 0, o.z0 - Math.min(1.4, CORR * 0.6));
-  const corridorLight = kit.light(FX + clx, y0 + 1.9, FZ + clz, 0xffe2b0, 0);
+  const corridorLight = kit.light(FX + clx, y0 + 1.9, FZ + clz, o.fria ? 0xdedee4 : 0xffe2b0, 0);
 
   // gemas-lâmpada no aro
   const lampBack = new THREE.MeshBasicMaterial({ color: 0x120f18 });
@@ -1131,7 +1132,7 @@ export function buildDoor(kit: Kit, o0: DoorOpts) {
       // ela (5,5 m) ela aparecia por cima, "dentro" da parede (varredura do cenógrafo, DESIGN.md §67)
       slabG.visible = v < 0.98;
       rune.visible = v < 0.5;
-      corridorLight.intensity = v * (o.curto ? 4 : 28); // (num corredor curto ela fica colada na pedra)
+      corridorLight.intensity = v * (o.curto ? 4 : o.fria ? 10 : 28); // (num corredor curto ela fica colada na pedra)
     },
     // paredes ao lado da abertura, aro e (fechada) a própria porta
     rects(open: boolean): Rect[] {

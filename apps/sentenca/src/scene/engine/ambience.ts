@@ -11,12 +11,15 @@ import { configStore } from '../../story/config';
 import type { AmbientState, Sfx } from '../audio';
 import type { Place } from '../place';
 import type { Room } from '../types';
+import type { Connector } from '../connector';
+import { SEM_MUSICA } from '../ambience';
 
 // o que o trecho usa do createScene (getters e setters lá no scene.ts)
 export interface AmbienceCtx {
   readonly activeRooms: Set<number>;
   readonly busy: () => boolean;
   readonly camera: THREE.PerspectiveCamera;
+  readonly connectorAt: (p: THREE.Vector3, y?: number) => Connector | null;
   readonly cineCam: null | { pos: THREE.Vector3; look: THREE.Vector3 };
   readonly curRoom: number;
   readonly darkK: number;
@@ -99,6 +102,13 @@ export function createAmbience(cx: AmbienceCtx) {
     const d = dialogueStore.get();
     return !!d?.lines[d.i]?.glyphs;
   };
+  // (docs/cap6/som.md) a música cala: a sala o diz; ou o capítulo dela; ou o corredor de ligação em que se está dá numa sala de um capítulo assim (o do portão PEQUENO)
+  const calada = (r: Room | undefined) => !!r && (r.ambience?.semMusica ?? SEM_MUSICA.has(r.chapter ?? 1));
+  const semMusica = (r: Room) => {
+    if (calada(r)) return true;
+    const c = r.ambience?.semMusica === undefined ? cx.connectorAt(pos, cx.feetY + 0.1) : null;
+    return !!c && [rooms[c.from], rooms[c.to]].some((q) => SEM_MUSICA.has(q?.chapter ?? 1) && calada(q)); // (só o capítulo sem música cala os corredores: os do 5 ficam como estavam)
+  };
   const ambientSound = (paused: boolean) => {
     const i = cx.curRoom;
     const r = rooms[i];
@@ -145,7 +155,7 @@ export function createAmbience(cx: AmbienceCtx) {
       fontes[f.som] = { v, pan: panOf(fx, fz), lp: f.lp ?? 900 + 6600 * near * near, tom: f.tom };
     }
     // (o QUARTO vem do capítulo da sala, `Room.chapter`; `?quarto=2` põe o do capítulo 2 em qualquer sala, para ouvir; docs/cap2/som.md)
-    sfx.ambient({ wind, size: Math.max(0, Math.min(1, sizeOf(i, lx, lz, lf))), drip, dripPan, calm, paused, dark: cx.darkK, fala: falando(), quiet: !!a?.quiet, semMusica: !!a?.semMusica, deslizar: !!(r.calha && r.entao), chapter: QUARTO || r.chapter || 1, quarto: QUARTO ? undefined : a?.quarto, fontes });
+    sfx.ambient({ wind, size: Math.max(0, Math.min(1, sizeOf(i, lx, lz, lf))), drip, dripPan, calm, paused, dark: cx.darkK, fala: falando(), quiet: !!a?.quiet, semMusica: semMusica(r), deslizar: !!(r.calha && r.entao), chapter: QUARTO || r.chapter || 1, quarto: QUARTO ? undefined : a?.quarto, fontes });
     raros(i, calm, lx, lf, lz);
     // (docs/cap4/som.md) o fogo correndo numa canaleta desta sala: a frente mais perto, até 9 m
     const fs = frentes.get(r.group);
@@ -182,6 +192,7 @@ export function createAmbience(cx: AmbienceCtx) {
     // (o capítulo 4, §239: a luz fria do líquen manda, verde-azulada, do começo ao fim; sem esta linha ele caía no banho do capítulo 1, que
     // termina no âmbar do Tribunal)
     4: [new THREE.Vector3(0.94, 1.01, 1.03), new THREE.Vector3(0.96, 1.01, 1.01)],
+    6: [new THREE.Vector3(1, 1, 1), new THREE.Vector3(1, 1, 1)], // (o capítulo 6 quase não tem cor: o banho do 1 levava os cinzas dele para o roxo)
   };
   let lutCh = 1;
   let lutMixOn = false;

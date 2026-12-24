@@ -132,7 +132,7 @@ Capítulo = quando a palavra começa a aparecer (provisório).
 | eco | eco | echo | 3 | história | símbolo próprio |
 | escrivao | o Escrivão | the Scribe | 1 | história | escrever + agente |
 | juiz | juiz | judge | 7 | história | julgar + agente |
-| condenado | condenado | condemned | 7 | história | condenar + resultado |
+| condenado | condenado | condemned | 6 | história | condenar + resultado |
 | boatodado | o Boato (o dado) | the Rumor (the die) | 1 | puzzle | dado + boato |
 | ninguem | ninguém | no one | 3 | história | alguem + n0 |
 | eu | eu | I | 2 | história | símbolo próprio |

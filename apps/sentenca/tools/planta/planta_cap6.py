@@ -282,6 +282,10 @@ JOGO6 = {  # a sala: (o nome no jogo, o giro, a origem no plano, a caixa local x
     '1': ('Papel em Pé', 'N', (29.0, 115.0), (-7.0, 7.0, -18.0, 0.0), ('B', 0.0), ('R', -15.0)),
     # (por um triz; entra-se pelo SUL, num patamar a +2 (-130), vindo da s1; sai-se pela parede do norte, no chão (-132), para a s3)
     '2': ('Por um Triz', 'N', (28.0, 93.0), (-8.0, 8.0, -18.0, 0.0), ('B', -2.0), ('F', 1.0)),
+    # (boca fechada; entra-se pelo SUL, num patamar a +1 (-132), vindo da s2; sai-se pela parede do leste, no chão (-133), para a s4)
+    '3': ('Boca Fechada', 'N', (26.0, 71.0), (-8.0, 8.0, -18.0, 0.0), ('R', -9.0), ('F', 0.0)),
+    # (a mais nova; entra-se pelo OESTE, vindo da s3; sai-se pela parede do leste, para a s5; tudo no chão (-133))
+    '4': ('A Mais Nova', 'N', (44.0, 68.0), (-6.0, 6.0, -12.0, 0.0), ('R', -4.0), ('L', -6.0)),
 }
 for k, (nm, d, (ox, oy), (lx0, lx1, lz0, lz1), (es, ea), (ns, na)) in JOGO6.items():
     r = C6[k]

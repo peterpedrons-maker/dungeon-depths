@@ -184,5 +184,7 @@ Object.assign(ROOM_AUTOS, AUTOS_CAP5);
 export const AUTOS_CAP6: Record<string, string> = {
   'Papel em Pé': 'pequeno', // (já está a giz no portão do abismo; não é palavra da porta nem das lâminas)
   'Por um Triz': 'livro', // (conferido pelo enigmista: não está em nenhuma frase da sala)
+  'Boca Fechada': 'pensar', // (conferido pelo enigmista: não está em nenhuma frase da sala, e DENTRO, a metade dele, não entrega nada: docs/cap6/puzzles.md §4.7)
+  'A Mais Nova': 'outro',
 };
 Object.assign(ROOM_AUTOS, AUTOS_CAP6);

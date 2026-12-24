@@ -6,6 +6,7 @@ import { strataTexture, usePalette } from '../fundo';
 import type { Kit } from '../kit';
 import type { Inscription } from '../inscription';
 import type { Box, Rect, Riscavel } from '../types';
+import { Desfaz, emCinza, pedra6, pontosDoQueNaoE, type Fio6, type Luz6 } from './c6arte';
 
 export const TEMA6 = 'lamina';
 export function comeca6() {
@@ -46,9 +47,10 @@ export interface Lamina {
   box: Box;
   rects(): Rect[];
   corpo: THREE.Group;
+  anda(dt: number): void; // (com a arte) a onda que a desfaz e a refaz, e a luz da frase
 }
 // (chamar DEPOIS do `kit.bake()`: ela some inteira quando não é)
-export function lamina(kit: Kit, l: LaminaDef, seed: number, ocupado?: () => boolean): Lamina {
+export function lamina(kit: Kit, l: LaminaDef, seed: number, ocupado?: () => boolean, luz?: Luz6): Lamina {
   const c = caixaLamina(l);
   const box = caixa(c);
   const solido = caixa(c);
@@ -60,19 +62,38 @@ export function lamina(kit: Kit, l: LaminaDef, seed: number, ocupado?: () => boo
     const L = Math.max(w, d);
     for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (L / 2), uv.getY(i) * (h / 2));
   }
-  const folha = new THREE.Mesh(geo, mats6().lamina);
+  // (com a arte: a pedra em folhas, que se abre numa onda; docs/cap6/arte.md)
+  const D = luz ? new Desfaz(Math.max(w, d), h) : null;
+  if (D) {
+    const p = geo.attributes.position as THREE.BufferAttribute;
+    geo.setAttribute('aQ', new THREE.Float32BufferAttribute(Array.from({ length: p.count }, (_, i) => [(l.eixo === 'x' ? p.getZ(i) : p.getX(i)) + D.w / 2, p.getY(i) + h / 2]).flat(), 2));
+  }
+  const pele = luz && D ? pedra6(luz, { desfaz: D, tom: l.palavras.at(-1) === 'conf' ? 0.82 : 1, veios: { v: new THREE.Vector2((l.y0 ?? 0) + (l.nivel ?? 1.9) - 0.75, (l.y0 ?? 0) + (l.nivel ?? 1.9) + 0.75), k: 1 } }) : mats6().lamina;
+  const folha = new THREE.Mesh(geo, pele);
   folha.position.set((c[0] + c[3]) / 2, (c[1] + c[4]) / 2, (c[2] + c[5]) / 2);
   folha.userData.noPlan = true;
   corpo.add(folha);
   kit.surfaces.push(folha);
   kit.group.add(corpo);
   const some = new THREE.Group(); // o que se vê quando ela não é: a folha quase nada, e a frase apagada
-  const vulto = new THREE.Mesh(geo, mats6().nada);
+  const vulto = D ? pontosDoQueNaoE(D, new THREE.PlaneGeometry(D.w, h), { alto: Math.min(8, h * 1.6) }) : new THREE.Mesh(geo, mats6().nada);
   vulto.position.copy(folha.position);
   vulto.userData.noPlan = vulto.userData.noCollide = vulto.userData.noShadow = true;
   some.add(vulto);
+  const resto = D ? new THREE.Mesh(geo, pele) : null; // (a pedra que ainda não se abriu, enquanto a onda passa)
+  if (D && resto) {
+    vulto.geometry.setAttribute('aQ', new THREE.Float32BufferAttribute([0, h, D.w, h, 0, 0, D.w, 0], 2));
+    vulto.geometry.setAttribute('aS', new THREE.Float32BufferAttribute([D.w, h, D.w, h, D.w, h, D.w, h], 2));
+    if (l.eixo === 'x') vulto.rotation.y = -Math.PI / 2;
+    resto.position.copy(folha.position);
+    resto.visible = false; // (a leitura não olha se o pai se vê: uma malha opaca acesa aqui taparia a vista)
+    resto.userData.noPlan = resto.userData.noCollide = resto.userData.noShadow = true;
+    some.add(resto);
+  }
   some.visible = false;
   kit.group.add(some);
+  const letras: THREE.Material[] = [];
+  const fios: Fio6[] = [];
   // a frase, dos dois lados, repetida ao longo dela com um vão largo (docs/cap6/textos.md §3.1, regra 8)
   if (l.palavras.length) {
     const L = l.ate - l.de;
@@ -83,10 +104,20 @@ export function lamina(kit: Kit, l: LaminaDef, seed: number, ocupado?: () => boo
       for (const lado of [-1, 1]) {
         const p = l.eixo === 'x' ? [l.c + lado * (ESPESSURA / 2 + 0.012), a, lado, 0] : [a, l.c + lado * (ESPESSURA / 2 + 0.012), 0, lado];
         const ins = kit.inscribe({ words: l.palavras, x: p[0], y: (l.y0 ?? 0) + (l.nivel ?? 1.9), z: p[1], nx: p[2], nz: p[3], size: S, age: 0.12, seed: seed + k * 2 + (lado > 0 ? 1 : 0) });
-        apagada(ins, corpo, some);
+        if (luz) for (const q of ins.panels) letras.push(emCinza(q.mat, 1.5));
+        apagada(ins, corpo, some, !!luz);
+      }
+    }
+    if (luz) {
+      const y = (l.y0 ?? 0) + (l.nivel ?? 1.9);
+      for (const lado of [-1, 1]) {
+        const N = l.eixo === 'x' ? V(lado, 0, 0) : V(0, 0, lado);
+        const em = (a: number) => (l.eixo === 'x' ? V(l.c + (lado * ESPESSURA) / 2, y, a) : V(a, y, l.c + (lado * ESPESSURA) / 2));
+        fios.push(luz.linha(em(l.de + 0.3), em(l.ate - 0.3), N, { forca: l.palavras.at(-1) === 'conf' ? 2.5 : 3.1, alcance: 5.4, frases: n }));
       }
     }
   }
+  if (luz && (l.y0 ?? 0) < 0.1) luz.rego(c[0] - 0.05, c[2] - 0.05, c[3] + 0.05, c[5] + 0.05);
   const poe = (on: boolean) => {
     corpo.position.y = on ? 0 : LONGE;
     some.visible = !on;
@@ -94,22 +125,36 @@ export function lamina(kit: Kit, l: LaminaDef, seed: number, ocupado?: () => boo
     box.max.y = on ? c[4] : LONGE + 0.01;
   };
   const risc: Riscavel | null = l.palavras.length
-    ? { id: l.id, caixa: caixa(c), confirmado: l.palavras.at(-1) === 'conf', solido: [solido], ocupado, corpo: () => [corpo], riscar: (on) => poe(!on) }
+    ? { id: l.id, caixa: caixa(c), confirmado: l.palavras.at(-1) === 'conf', solido: [solido], ocupado, corpo: () => [corpo], riscar: (on) => poe(!on), espera: D ? (on) => D.espera(on) : undefined }
     : null;
   let e = true;
   if (risc) {
     const r0 = risc.riscar;
-    risc.riscar = (on) => ((e = !on), r0(on));
+    risc.riscar = (on, onde) => {
+      e = !on;
+      r0(on);
+      if (!D || !resto) return;
+      D.risca(on, on && onde ? [(l.eixo === 'x' ? onde.z : onde.x) - l.de, onde.y - c[1]] : undefined);
+      resto.visible = on;
+    };
+    if (D) risc.semPontos = true;
   }
-  return { id: l.id, risc, box, corpo, rects: () => (e ? [[c[0], c[2], c[3], c[5], c[4], c[1] > 0.1 ? c[1] : undefined] as Rect] : []) };
+  const anda = (dt: number) => {
+    if (!D || !resto || !D.anda(dt)) return;
+    for (const f of fios) f.liga(1 - D.k);
+    for (const m of letras) m.opacity = 1 - D.k;
+    if (D.aberta) resto.visible = false;
+  };
+  return { id: l.id, risc, box, corpo, anda, rects: () => (e ? [[c[0], c[2], c[3], c[5], c[4], c[1] > 0.1 ? c[1] : undefined] as Rect] : []) };
 }
 // as malhas da frase vão com o corpo; a cópia escura fica no lugar dela enquanto a coisa não é
-export function apagada(ins: Inscription, corpo: THREE.Group, some: THREE.Group) {
+export function apagada(ins: Inscription, corpo: THREE.Group, some: THREE.Group, cinza = false) {
   for (const { mesh, mat } of ins.panels) {
     corpo.add(mesh);
     const m = new THREE.Mesh(mesh.geometry, mat.clone());
     (m.material as THREE.MeshLambertMaterial).color.multiplyScalar(0.35);
     (m.material as THREE.MeshLambertMaterial).emissive.multiplyScalar(0.15);
+    if (cinza) emCinza(m.material as THREE.MeshLambertMaterial);
     m.position.copy(mesh.position);
     m.quaternion.copy(mesh.quaternion);
     m.userData.noPlan = m.userData.noCollide = m.userData.noShadow = true;
@@ -117,11 +162,12 @@ export function apagada(ins: Inscription, corpo: THREE.Group, some: THREE.Group)
   }
 }
 // uma FRASE numa parede (de uma porta, de um nome): riscada, ela não diz nada; a parede fica
-export function frase(kit: Kit, id: string, ins: Inscription, o: { confirmado?: boolean; riscar?: (on: boolean) => void } = {}): Riscavel & { meia: THREE.Vector3 } {
+export function frase(kit: Kit, id: string, ins: Inscription, o: { confirmado?: boolean; riscar?: (on: boolean) => void; luz?: Fio6 } = {}): Riscavel & { meia: THREE.Vector3 } {
   const some = new THREE.Group();
   const corpo = new THREE.Group();
   kit.group.add(some, corpo);
-  apagada(ins, corpo, some);
+  if (o.luz) for (const q of ins.panels) emCinza(q.mat, 1.5);
+  apagada(ins, corpo, some, !!o.luz);
   some.visible = false;
   const b = new THREE.Box3().setFromObject(corpo);
   b.expandByVector(V(Math.abs(ins.normal.x) > 0.5 ? 0.06 : 0.1, 0.12, Math.abs(ins.normal.z) > 0.5 ? 0.06 : 0.1));
@@ -135,6 +181,7 @@ export function frase(kit: Kit, id: string, ins: Inscription, o: { confirmado?: 
     riscar(on) {
       corpo.position.y = on ? LONGE : 0;
       some.visible = on;
+      o.luz?.liga(on ? 0 : 1);
       o.riscar?.(on);
     },
   };

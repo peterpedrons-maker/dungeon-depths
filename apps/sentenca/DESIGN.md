@@ -14004,3 +14004,13 @@ Na tela, «Pé Ante Pé» e «Nó na Garganta». Links: `?cap5=1&ir=quasesemsom`
 - **A entrada:** o portão PEQUENO do abismo, que sobe. Sem a chave ele é a parede com barras de sempre.
 - **Falta:** a arte, os ecos ralos, os sons próprios, o mapa do caderno; percorrer jogando do altar da s16 até o portão; toque e controle; cortar o rastro do
   ENTÃO e o braseiro riscável (salas 9 e 10).
+
+## 295. Cap. 6, s3 «Bico Calado» e s4 «Quarto de Hóspedes», em forma simples (24/12; com `?cap6=1`)
+- **O NÃO de dentro da palavra** é uma coisa riscável por conta própria (SEM = NÃO + COM; FORA = NÃO + DENTRO): o dado cravado nele o tira, e a frase continua
+  dita com a palavra que sobra; em qualquer outro lugar, risca a frase inteira; com CONFIRMADO, quica nos dois casos.
+- **s3** (`Boca Fechada`, só língua, faixa 3): o DADO das frases é o do jogador e conta onde está, mesmo largado no chão sem riscar nada; por isso, nas três salas,
+  ele não volta sozinho para a mão. O eco não conta. A 1ª versão foi refeita: quem não percebia isso passava chutando em ~4 min; agora leva 1,6 h.
+- **s4** (`A Mais Nova`, cena): cinco linhas com CONFIRMADO, e a última a giz, porque talhada, sem CONFIRMADO, seria riscável. «A dela tem a marca.» espera a última
+  linha estar à vista, acima da caixa do texto; acontece uma vez e se salva (`dela6`).
+- **Falta:** a arte, os sons, a cena da s4; o aparelho de verdade.
+

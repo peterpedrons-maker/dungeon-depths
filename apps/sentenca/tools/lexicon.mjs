@@ -118,7 +118,7 @@ W('contaveis', 'os Contáveis', 'the Countables', 'ser', 1, { F: 'U', p: [3, 4, 
 W('eco', 'eco', 'echo', 'ser', 3, { F: 'U', ring: [4] });
 C('escrivao', 'o Escrivão', 'the Scribe', 'ser', 1, ['escrever', 'agente']);
 C('juiz', 'juiz', 'judge', 'ser', 7, ['julgar', 'agente']);
-C('condenado', 'condenado', 'condemned', 'ser', 7, ['condenar', 'resultado']);
+C('condenado', 'condenado', 'condemned', 'ser', 6, ['condenar', 'resultado']);
 C('boatodado', 'o Boato (o dado)', 'the Rumor (the die)', 'ser', 1, ['dado', 'boato']);
 C('ninguem', 'ninguém', 'no one', 'ser', 3, ['alguem', 'n0']);
 

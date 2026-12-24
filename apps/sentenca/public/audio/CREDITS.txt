@@ -374,6 +374,11 @@ EFEITOS SONOROS (todos CC0 / domínio público, via OpenGameArt.org)
   - AS SALAS 15 E 16 DO CAPÍTULO 5 (docs/cap5/som.md), das gravações CC0 já listadas acima:
     step_raso_l.mp3, step_raso_r.mp3 (o pé num palmo de água parada): a água do rubberduck (water-splash) e os passos em pedra do Fantozzi. O resto são misturas, no
     motor, de arquivos que já estavam aqui. A música do capítulo (src/scene/music5.ts) usa só instrumentos do FluidR3_GM já creditados.
+  - O capítulo 6, «O Silêncio» (docs/cap6/som.md): nenhum pacote novo, tudo CC0 e já citado acima.
+    c6_nao.mp3 (o dado que se crava, a coisa que deixa de ser, volta, espera; o CONFIRMADO; a pedra nua): pedras e batidas do rubberduck (Breaking and falling, 100 CC0 SFX
+    1 e 2, Wood and metal) e o pedregulho de themightyglider (Moving Boulder).
+    c6_pedra.mp3 (a calha e as duas pedras de «Por um Triz»): os mesmos, com o ferro de bmaczero (Mechanical Sounds) e o guincho de bart (Winch).
+    c6_portao.mp3 (o portão PEQUENO do abismo): os mesmos, com a água do rubberduck, as gotas de ceoxblackj (Water drops) e a bola de boliche do qubodup.
   - Os instrumentos do FluidR3_GM que se apagam sozinhos (celesta, pizzicato, marimba, tímpano, sinos) perderam o silêncio do fim (`aparar`, em tools/build_audio.py).
 
 Os arquivos foram recortados, filtrados, sobrepostos, emendados em laço,

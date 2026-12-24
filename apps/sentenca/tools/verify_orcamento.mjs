@@ -135,6 +135,11 @@ const O6 = [
   ['Papel em Pé', 'a água do abismo some numa trinca (s1)', 'c6papelempe', /"trinca"/],
   ['Papel em Pé', 'ecos ralos que atravessam as lâminas (s1; do cenógrafo)', 'c6papelempe', null],
   ['Por um Triz', 'os mesmos ecos (s2; do cenógrafo)', 'c6porumtriz', null],
+  ['Boca Fechada', 'o achado de CONDENADO, com figura, antes da s4 (s3)', 'c6bocafechada', /desenhoCondenado\(\)[^]*words: \['condenado'\]/],
+  ['Boca Fechada', 'os achados de SEM e de FORA, em relevo (s3)', 'c6bocafechada', /mural\('sem'\);\s*mural\('fora'\)/],
+  ['Boca Fechada', 'a pergunta NÃO no corredor 3→4 (q25)', '../../story/quiz', /word: 'atravessar', right: 'não'[^\n]*room: 'Boca Fechada', at: 'after'/],
+  ['A Mais Nova', 'a sentença dela, confirmada linha por linha menos a última (s4)', 'c6amaisnova', /"giz": \["voce", "condenado", "perg"\]/],
+  ['A Mais Nova', '«A dela tem a marca.», uma vez (s4)', 'c6amaisnova', /ctx\.milestone\('dela6'\)[^]*C6_DELA/],
 ];
 let falta6 = 0;
 for (const [sala, nome, arq, prova] of O6) {

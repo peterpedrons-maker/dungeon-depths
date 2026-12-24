@@ -39,7 +39,7 @@ As **chaves** continuam as da planta; muda só o que aparece na tela.
 - **Cemitério de Elefantes** precisa do campo dos dados de pedra. Se ele sair da s10, a reserva é **Quintal** · Backyard · Patio de Atrás.
 - **Outras reservas:** s1, Papel em Pé · Standing Paper · Papel de Pie. s14, Soleira · Doorstep · Umbral. s15, Ponto Final · Full Stop · Punto Final.
 - **De fora:** «Papel Aceita Tudo» (existe nas três línguas, mas diz por que uma frase se risca) e «Contracapa» na s15 (mandaria olhar o fundo do caderno, onde estão as gemas).
-- As legendas das salas 3 a 15 entram com cada sala, quando ela existir.
+- As legendas das salas 3 e 4 estão na §7.1; as das salas 5 a 15 entram com cada sala, quando ela existir.
 
 ---
 
@@ -83,11 +83,11 @@ As linhas brancas das lâminas são o que a Casa ouviu dizer em mil anos. A luz 
 3. **Nenhum VOCÊ.** Quem diz VOCÊ neste capítulo é a tábua dela, o Escrivão e a linha 6.
 4. **Nenhuma PERGUNTA.** A marca fica para a tábua dela (s4), a história do Juiz e a fala da s14.
 5. **Fora também:** CASA, ACENDER, SENTENÇA, CONDENADO, CRIME, PENA, JULGAR, ESCRIVÃO, ESCOLHER, LANÇAR, DE NOVO, NÃO, e NUNCA, SEM e FORA (o NÃO dentro de uma palavra é a descoberta da s3).
-6. **BOATO só a partir da s3,** e pouco (6 de 33): as linhas da acusação terminam nele, e riscá-lo não pode virar costume.
+6. **BOATO só a partir da s3,** e pouco (6 de 32): as linhas da acusação terminam nele, e riscá-lo não pode virar costume.
 7. **Só palavras já ensinadas** até o fim do capítulo 5, por um canal forte. Conferido por programa.
 8. **Uma frase por lâmina,** repetida ao longo dela se faltar comprimento, com um vão largo entre as cópias. Nunca duas frases na mesma linha.
 
-### 3.2 As que se riscam (33)
+### 3.2 As que se riscam (32)
 A tradução é só para os autores; na tela, só os glifos.
 
 | nº | sala | glifos (ids) | pt | en | es |
@@ -102,7 +102,6 @@ A tradução é só para os autores; na tela, só os glifos.
 | 8 | **2** | `vir agora` | Venha agora. | Come now. | Ven ahora. |
 | 9 | **2** | `esperar eu` | Espere por mim. | Wait for me. | Espérame. |
 | 10 | **2** | `dizer nome agora` | Diga o nome agora. | Say the name now. | Di el nombre ahora. |
-| 11 | 3 | `eu contar n5 sino mem` | Contei cinco sinos. | I counted five bells. | Conté cinco campanas. |
 | 12 | 3 | `pedra dizer nome boato` | Dizem que a pedra diz nomes. | They say the stone says names. | Dicen que la piedra dice nombres. |
 | 13 | 3 | `ler livro depois` | Leia o livro depois. | Read the book later. | Lee el libro después. |
 | 14 | 3 | `alguem pegar livro boato` | Dizem que alguém pegou o livro. | They say someone took the book. | Dicen que alguien tomó el libro. |
@@ -143,9 +142,10 @@ A tradução é só para os autores; na tela, só os glifos.
 
 | sala | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| riscam-se | 5 | 5 | 4 | 0 | 2 | 4 | 3 | 3 | 2 | 2 | 2 | 1 | 0 | 0 |
+| riscam-se | 5 | 5 | 3 | 0 | 2 | 4 | 3 | 3 | 2 | 2 | 2 | 1 | 0 | 0 |
 | não se riscam | 0 | 2 | 1 | 0 | 0 | 1 | 1 | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
 
+- **A 11 saiu** (`eu contar n5 sino mem`): SINO é peça da lousa da s3. Os números das outras ficam.
 - **A s4 é lisa:** só a tábua dela. **A s13 e a s14, lisas e mudas:** nem uma linha, para a folha p46 ser verdade.
 - **A s5 prepara a s8:** `eu pequeno mem` (eu era pequeno) tem a forma do que o Contador diz lá, `eu escrivao mem`. E, ao lado do mural da mesma pessoa em três idades, as duas frases da sala se entendem.
 - As frases que são peça de um puzzle (as leis da s7, as portas, a frase da s9) são da sala, fora desta conta. Se uma daqui atrapalhar um puzzle, sai.
@@ -245,3 +245,55 @@ porta (`REGRAS_FACES.md` §4.5). Com a marca, o dado quicaria, e o engano não e
 - **Proposta:** a porta que se pode riscar não leva marca nenhuma; a que leva CONFIRMADO não se risca. Quem reparar que falta a marca reparou sozinho.
 - **Não usar BOATO no lugar:** «dizem que a porta abre» é outra coisa, e a marca é a das linhas dele.
 - Vale para a s1 já. **Decidido em 24/12** (está em `LINGUA.md`, «Um verbo no lugar da marca»).
+
+---
+
+## 7. As salas 3, «Bico Calado» (chave «Boca Fechada»), e 4, «Quarto de Hóspedes» (chave «A Mais Nova») · 24/12
+
+> **Decidido (24/12):** entra a linha gasta, com o CONFIRMADO inteiro, entre a quinta e a de giz (sem dar para reconhecer a linha 6 nela). As figuras: SEM vira uma
+> pessoa e um livro; FORA ganha telhado; em CONDENADO, a balança de JULGAR por cima da cela, no lugar do dedo (cenógrafo, com a arte da s3).
+As salas são as de `docs/cap6/puzzles.md` §§4 e 5.
+
+### 7.1 As legendas
+
+| s | pt | en | es |
+|---|---|---|---|
+| 3 | Meus ouvidos zumbem. | My ears are ringing. | Me zumban los oídos. |
+| 4 | Ninguém dormiu aqui. | Nobody slept here. | Aquí no durmió nadie. |
+
+- **s3:** o silêncio, sentido no corpo. A provisória («Escuta-se o próprio pescoço.») tinha uma imagem difícil, e em inglês e espanhol soava a erro.
+- **s4:** responde ao nome dela, sem falar da tábua. A provisória («Arrumado, e ninguém.») tinha a forma da legenda da s1.
+
+### 7.2 As frases da s3: conferidas, sem mudança
+- **A gramática está certa:** são rótulos sem verbo, como o `eu dentro` do dado. A da porta começa pelo sujeito e termina na marca.
+- **TRÊS SALA e SALA TRÊS não se confundem:** o número antes é quantidade, depois é nome (cap. 2), e os três nomes a giz estão à vista na mesma sala.
+- **Uma palavra nova por frase:** SEM e FORA têm figura; COM é o que sobra de SEM.
+- **FORA não diz fora de onde.** Lê-se «desta sala», porque está escrito na parede dela. Quem ler «em sala nenhuma» não acha arrumação que sirva (`puzzles.md` §4.5): o engano desfaz-se sozinho.
+
+### 7.3 A tábua dela
+- **A última linha a giz está certa.** Foi a última coisa escrita numa sentença antes de ela ser o Escrivão, e ela não talha nada (`HISTORIA.md` B6). Daí a minha leitura, que ainda não está na bíblia: as do Arquivo que terminam em
+  PERGUNTA foram talhadas pelos Escrivães seguintes, e esta não teve quem a talhasse. É a mais nova. Ninguém diz isto.
+- **O texto da linha 6 não pode estar ali:** ele a lê pela primeira vez na s15.
+- **Mas a falta, como está, engana.** As sentenças antigas têm as mesmas linhas que a dele (`HISTORIA.md` C). Com cinco, que são as que ele já leu, a tábua parece completa; na s15, a linha 6 pareceria coisa só dele, uma segunda diferença ao
+  lado da única que conta, a marca.
+- **Proposta, por decidir:** entre a quinta e a de giz, uma linha com as palavras gastas, ilegíveis, e só o CONFIRMADO inteiro. A conta fica certa, nada se adianta, e o dado quica nela como nas outras. Mexe no desenho da tábua e na altura das
+  linhas (a caixa do pensamento não pode cobrir a última). Reserva: deixar as cinco.
+
+### 7.4 A pergunta NÃO (q25): em definitivo
+
+| | pt | en | es | quem escolhe |
+|---|---|---|---|---|
+| certa | não | not | no | |
+| errada | sem | without | sin | lembra da palavra inteira, e não do pedaço que tirou |
+| errada | fora | outside | fuera | o mesmo, na outra palavra |
+| errada | nunca | never | nunca | ficou só com a ideia de negar |
+
+Uma certa só. «Atravessar» não é opção: também estaria certa. Nada adianta VIDA nem a marca.
+
+### 7.5 As três figuras (o desenho é do `cenografo`)
+
+| palavra | hoje | o que ensina | o que peço |
+|---|---|---|---|
+| SEM | duas pessoas longe uma da outra; sem o NÃO, juntam-se | LONGE e PERTO, tanto quanto SEM e COM | **uma pessoa e um livro.** Com SEM, as mãos vazias e o livro no chão, na outra ponta; com COM, o livro nos braços dela. Nada de MESA, CHAVE, GIZ, SINO ou DADO, que são do puzzle. Nem vulto em pontos, que é MEMÓRIA |
+| FORA | alguém ao lado de uma casa; sem o NÃO, entra | FORA e DENTRO | **certa.** Só um telhado: com dois pés e uma verga, a casa parece uma PORTA |
+| CONDENADO | alguém atrás de grades, um dedo que aponta | «preso» e «acusado»: os que apontam já são o relevo de CRIME (cap. 2) | trocar o dedo pela **balança do relevo de JULGAR** (cap. 2), por cima da cela: julgado e preso, que é como a palavra se escreve |

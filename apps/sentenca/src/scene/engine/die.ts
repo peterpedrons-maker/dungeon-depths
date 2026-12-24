@@ -15,6 +15,7 @@ import type { Connector } from '../connector';
 import type { Tool } from './api';
 import { PAINEL, type PainelApi } from './painel';
 import { ecoAoRecolher } from './eco';
+import { naoLarga } from './nao';
 import { trocaLivre, trocaMira, trocaPontos } from './troca';
 import { rumble } from '../../input/gamepad';
 import { dieFaceHud, faceKindOf } from '../../story/dieface';
@@ -184,7 +185,7 @@ export function createDie(cx: DieCtx) {
     animFrom.copy(worldDie.position);
     cx.animT = 0;
     cx.dieState = 'returning';
-    sfx.play('recall');
+    sfx.play('recall', naoLarga() ? 0.3 : 1);
   };
 
   // vira a câmera suavemente para um ponto do MUNDO (o `ctx.lookAt` das salas faz o mesmo com um ponto da sala)

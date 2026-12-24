@@ -6,6 +6,7 @@
 import { chapterRoom, type ChapterRoom } from './ambience';
 import { A_TOA, A_TOA_ESPERA, C4_AT, C4_FILES, cap4, lugar4, type Mesa } from './audioCap4';
 import { barra5, cap5, CORRE5, deslizar, longe5, lugar5, PARA5, type EntaoSom } from './audioCap5';
+import { cap6, lugar6, nao, nua, type NaoSom } from './audioCap6';
 import { phrase2, type Note2 } from './music2';
 import { phrase3, PROG3 } from './music3';
 import { phrase4, PROG4 } from './music4';
@@ -157,7 +158,8 @@ export type SfxName =
   // a cena do Escrivão. O gesto da Troca é o método `troca`; o sino da praça, `sino` 'c' + quantas badaladas
   | 'cap4'
   | 'lugar4'
-  | 'cap5'; // (o capítulo 5, docs/cap5/som.md: audioCap5.ts)
+  | 'cap5' // (o capítulo 5, docs/cap5/som.md: audioCap5.ts)
+  | 'cap6'; // (o capítulo 6, docs/cap6/som.md: audioCap6.ts)
 // OS SONS QUE FALTAVAM NO CAPÍTULO 3 (sonoplasta, DESIGN.md §230): as salas 6 a 11, o alçapão do atalho e a lanterna de «No Fundo». Nenhum nome
 // novo: são CHAVES novas (`key`) nos nomes que as salas já chamavam. Nenhuma diz o que falta fazer nem se está certo: cada uma soa o que se VÊ.
 //  · 'burnout' 'lamparina' (s6): a lamparina de uma testemunha apagada com a mão, um sopro pequeno e o pavio chiando;
@@ -246,7 +248,7 @@ const sstep = (a: number, b: number, x: number) => {
 const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
 
 // Muda quando qualquer arquivo de áudio é trocado: força o navegador/PWA a baixar de novo
-const AUDIO_VERSION = 36;
+const AUDIO_VERSION = 37;
 // quanto duravam as notas antes de o silêncio do fim sair dos arquivos (tools/build_audio.py, `aparar`): o envelope da música conta com isto
 const NOTA_DUR: Record<string, number> = { celesta: 3.128875, pizzicato_strings: 3.128875, timpani: 3.128875, tubular_bells: 3.128875, orchestral_harp: 3.128875, marimba: 1.4 };
 
@@ -386,7 +388,7 @@ interface Inst {
   bufs: Map<number, AudioBuffer>;
 }
 // as duas músicas têm cada uma a sua "faixa" (seco, reverberação e eco), com volume próprio: uma some enquanto a outra entra
-type LaneName = 'game' | 'title' | 'pro' | 'esc'; // ('pro' = o prólogo em mural, §238; 'esc' = o tema do Escrivão)
+type LaneName = 'game' | 'title' | 'pro' | 'esc' | 'nota'; // ('pro' = o prólogo em mural, §238; 'esc' = o tema do Escrivão; 'nota' = a nota do cartão do cap. 6, docs/cap6/som.md)
 interface Lane {
   dry: GainNode;
   verb: GainNode;
@@ -666,7 +668,7 @@ export class Sfx {
   debug() {
     // (docs/cap4/som.md) as gravações do capítulo 4: quantas decodificadas agora, e o volume de cada laço que toca
     const c4 = { n: C4_FILES.filter((n) => this.buf.has(n)).length, ...Object.fromEntries(Object.entries(this.c4L ?? {}).filter(([, q]) => q?.playing).map(([k, q]) => [k, +q!.g.gain.value.toFixed(3)])) };
-    return { c4, chapter: this.amb.chapter ?? 1, quarto: !!this.amb.quarto, shaft: this.shaftIn ? +this.shaftIn.gain.value.toFixed(2) : null, verbLP: this.spaceLP ? Math.round(this.spaceLP.frequency.value) : null, air: !!this.qAir?.playing, trickle: !!this.qTrickle?.playing, chain: +this.chainTarget.toFixed(2), chainHeld: this.ac && this.ac.currentTime - this.chainHeldAt < 0.15 ? +this.chainHeld.toFixed(2) : 0, lift: +this.liftTarget.toFixed(2), nextIron: this.ac ? +(this.nextIron - this.ac.currentTime).toFixed(1) : null, wind: +this.windLevel.toFixed(2), size: +this.sizeLevel.toFixed(2), fire: +this.fireLevel.toFixed(2), firePan: +this.firePan.toFixed(2), drip: +this.amb.drip.toFixed(2), calm: this.amb.calm, boost: +this.ambBoost.toFixed(2), nextBreath: this.ac ? +(this.nextBreath - this.ac.currentTime).toFixed(1) : null, nextGust: this.ac ? +(this.nextGust - this.ac.currentTime).toFixed(1) : null, viagem: this.vgInfo() };
+    return { c4, chapter: this.amb.chapter ?? 1, semMusica: !!this.amb.semMusica, quarto: !!this.amb.quarto, shaft: this.shaftIn ? +this.shaftIn.gain.value.toFixed(2) : null, verbLP: this.spaceLP ? Math.round(this.spaceLP.frequency.value) : null, air: !!this.qAir?.playing, trickle: !!this.qTrickle?.playing, chain: +this.chainTarget.toFixed(2), chainHeld: this.ac && this.ac.currentTime - this.chainHeldAt < 0.15 ? +this.chainHeld.toFixed(2) : 0, lift: +this.liftTarget.toFixed(2), nextIron: this.ac ? +(this.nextIron - this.ac.currentTime).toFixed(1) : null, wind: +this.windLevel.toFixed(2), size: +this.sizeLevel.toFixed(2), fire: +this.fireLevel.toFixed(2), firePan: +this.firePan.toFixed(2), drip: +this.amb.drip.toFixed(2), calm: this.amb.calm, boost: +this.ambBoost.toFixed(2), nextBreath: this.ac ? +(this.nextBreath - this.ac.currentTime).toFixed(1) : null, nextGust: this.ac ? +(this.nextGust - this.ac.currentTime).toFixed(1) : null, viagem: this.vgInfo() };
   }
   // (testes, §239) a viagem como o som a vê: a fase, a altura, quanto tomou do ambiente e o volume de cada laço
   private vgInfo() {
@@ -887,7 +889,7 @@ export class Sfx {
       echo.connect(this.mDelay);
       return { dry, verb, echo };
     };
-    this.lanes = { game: lane(), title: lane(), pro: lane(), esc: lane() };
+    this.lanes = { game: lane(), title: lane(), pro: lane(), esc: lane(), nota: lane() };
     // (docs/som_escrivao.md) entre a faixa do jogo e a mesa, um volume só do tema do Escrivão: a música recua e volta por aqui, e as frases dela seguem o
     // relógio delas por baixo, sem saber (o `laneTo` do jogo e este não se atropelam)
     const { game } = this.lanes;
@@ -1545,7 +1547,7 @@ export class Sfx {
         this.sample(pick(['throw1', 'throw2']), 0.9 * Math.min(1, 0.4 + v), rand(0.93, 1.07));
         break;
       case 'recall':
-        this.sample('recall', 0.85, rand(0.95, 1.05));
+        this.sample('recall', 0.85 * v, rand(0.95, 1.05));
         break;
       case 'catch':
         this.sample('catch', 0.9, rand(0.95, 1.05));
@@ -2011,12 +2013,16 @@ export class Sfx {
         }
         cap5(this.mesa(), key ?? '', v, pan);
         break;
+      case 'cap6':
+        if (key === 'cartao') this.notaDoCartao();
+        else cap6(this.mesa(), key ?? '', v, pan);
+        break;
       case 'lugar4':
         if (key && CORRE5[key]) {
           this.corrida(key, v, pan); // (s10 do cap. 5: ele desliza no assento)
           break;
         }
-        (key?.startsWith('c5') ? lugar5 : lugar4)(this.mesa(), key ?? '', v, pan);
+        (key?.startsWith('c6') ? lugar6 : key?.startsWith('c5') ? lugar5 : lugar4)(this.mesa(), key ?? '', v, pan);
         break;
       case 'escrivao': {
         const p = Math.max(-1, Math.min(1, pan)) * 0.7;
@@ -2452,6 +2458,28 @@ export class Sfx {
       this.sample('bounce2', 0.42, 1.1, 0, 0.12, lado(pa), 3400);
       poe(0.3, 0.7, 0.005, lado(pa), 700);
     }
+  }
+  // «UM ZERO · O Silêncio» (docs/cap6/som.md): a última música até o altar da s15 é UMA nota, o Lá mais grave, que nasce do nada, fica e acaba (7 s, e a sala). As gravações têm 3 s:
+  // três arcadas da mesma nota, baixo, violoncelo, baixo, cada uma entrando enquanto a outra sai. É MÚSICA: vai pelo volume dela, e cala se ela está desligada
+  private notaDoCartao() {
+    if (!this.ac || this.mode !== 0) return;
+    this.laneTo('nota', 1, 0.01);
+    const t = this.ac.currentTime + 0.3;
+    this.note('contrabass', 33, t, 0.46, { fadeIn: 1.5, hold: 0.2, fadeOut: 1.35, verb: 0.7, lane: 'nota' });
+    this.note('cello', 33, t + 1.7, 0.38, { fadeIn: 1.35, hold: 0.55, fadeOut: 1.7, verb: 0.8, lane: 'nota' });
+    this.note('contrabass', 33, t + 3.65, 0.34, { fadeIn: 1.4, hold: 0, fadeOut: 1.7, verb: 1, lane: 'nota' });
+  }
+  // O ATRAVESSAR (engine/nao.ts; docs/cap6/som.md): o gesto da face (as misturas: audioCap6.ts). `corpo` = a coisa tem corpo, não é só um sentido
+  nao(ev: NaoSom, pan = 0, v = 1, corpo = true) {
+    if (!this.ac || this.mode === 2) return;
+    this.gestoEm = this.ac.currentTime;
+    if (ev === 'conf') this.lastBounce = this.gestoEm; // (o som dele é este: o quique de sempre não toca por cima)
+    nao(this.mesa(), ev, pan, v, corpo);
+  }
+  // o dado da face NÃO está no ar (a cada passo do voo): o que ele bater agora é pedra nua
+  private naoVoaEm = -9;
+  naoVoa() {
+    if (this.ac) this.naoVoaEm = this.ac.currentTime;
   }
   // O DESLIZAR (engine/entao.ts; docs/cap5/som.md): os eventos do gesto e da cadeia (as misturas: audioCap5.ts). `r` = 0 o rastro do dado, 1 o do eco
   entao(ev: EntaoSom, pan = 0, r = 0) {
@@ -3254,6 +3282,7 @@ export class Sfx {
     this.lastBounce = now;
     if (now - this.fundo.em < 0.1) return longe5(this.mesa(), impact, this.fundo.k, this.fundo.pan);
     const k = Math.min(1, impact / 9);
+    if (now - this.naoVoaEm < 0.1) return nua(this.mesa(), k);
     this.sample(pick(['bounce1', 'bounce2', 'bounce3', 'bounce4']), 0.2 + 0.8 * k, rand(0.85, 1.15) * (1.1 - 0.25 * k), 0, 0.15);
   }
 
@@ -4392,7 +4421,8 @@ export class Sfx {
     // a Casa respira: um grave distante, pedra rangendo, pedrinhas caindo lá longe, um arrasto surdo. Raro (1 a 2,5 min; no silêncio da
     // música, 40 s a 1,5 min), só num momento calmo, e nunca duas vezes o mesmo seguido
     if (now >= this.nextBreath) {
-      if (a.calm) {
+      if ((a.chapter ?? 1) >= 6) this.nextBreath = now + 30; // (O Silêncio, docs/cap6/som.md: aqui a Casa não respira)
+      else if (a.calm) {
         this.breathKind = (this.breathKind + 1 + Math.floor(Math.random() * 4)) % 5;
         const pan = rand(-0.7, 0.7);
         if (this.breathKind === 0) {
@@ -4520,7 +4550,8 @@ export class Sfx {
       // (uma sala em que o silêncio é a cena: a frase sai por baixo em uns 4 s, e a próxima só vem um tempo depois de o jogador sair dali)
       if (g.st !== 'rest') this.laneTo('game', 0, 1.3, now);
       g.st = 'rest';
-      g.until = Math.max(g.until, now + 14);
+      // (docs/cap6/som.md: no capítulo sem música, nada fica guardado da frase que ele cortou: quem volta para o abismo ou para a cidade ouve a de lá uns 14 s depois)
+      g.until = (this.amb.chapter ?? 1) >= 6 ? now + 14 : Math.max(g.until, now + 14);
       this.l2 = null;
       return;
     }

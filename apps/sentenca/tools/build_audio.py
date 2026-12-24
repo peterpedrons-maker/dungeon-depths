@@ -1978,6 +1978,62 @@ for lado, (gole, r, sola, rs, fecha, rf) in {'l': ('splash_09', 0.78, 'step', 0.
         s = nrm(fade(atk(rd(f'{FZ}/Fantozzi-Stone{lado.upper()}2.flac', af=rate(rs, 'highpass=f=80,lowpass=f=1100')), 0.02), 0.015, 0.12)[:int(0.2 * SR)])
         w = nrm(shape(q(f'{AG}/{fecha}.ogg', rf, 200, 2100, 0.36, 0.03, 0.15), [(0, 0), (0.08, 1), (0.36, 0)]))
         wr(cut(mix((g, 0, 0), (s, 0.03, -8), (w, 0.06, -11)), 0.42, 0.12), f'step_raso_{lado}', peak=-3)
+# ══ 32ª leva: O ATRAVESSAR E AS SALAS 1 E 2 DO CAPÍTULO 6, «O Silêncio» (docs/cap6/som.md): nada novo para baixar ══════════════════
+# O NÃO (c6_nao.mp3, seis partes). 0: CRAVAR: o dado entra até o meio e fica: um baque curto, cheio, que não quica e não tem cauda. 0,45: A COISA DEIXA DE SER: a laje dela de
+# trás para a frente, que cresce e é cortada no meio (o que falta é o silêncio). 1,05: A COISA VOLTA: a MESMA laje, para a frente, inteira. 1,8: ELA ESPERA: a mesma, que começa e
+# fica presa, sem chegar. 2,4: O CONFIRMADO: duas pedras duras, um toque duplo e seco (a faísca). 2,75: A ROCHA NUA: oco e chato, o que quica no que ninguém disse
+if want('c6_nao'):
+    q = lambda src, r, hp, lp, L, fo: fade(atk(rd(src, af=rate(r, f'highpass=f={hp},lowpass=f={lp}'))), 0, fo)[:int(L * SR)]
+    entra = np.tanh(1.8 * nrm(mix((nrm(q(f'{BF}/bfh1_rock_hit_01.ogg', 0.72, 160, 2400, 0.11, 0.08)), 0, -1), (nrm(q(C1 + '/slam_04.ogg', 0.82, 70, 900, 0.2, 0.12)), 0, -3),
+                                  (nrm(q(p('boulder_drop.ogg'), 1.15, 45, 480, 0.24, 0.12)), 0.004, -3), (nrm(q(f'{BF}/bfh1_hit_03.ogg', 0.55, 420, 1700, 0.16, 0.1)), 0.004, -3))))
+    laje = q(C1 + '/slam_02.ogg', 0.72, 80, 1900, 0.55, 0.3)
+    corpo = mix((nrm(laje), 0, 0), (nrm(q(p('boulder_drop.ogg'), 0.95, 50, 600, 0.5, 0.3)), 0, -5), (nrm(q(f'{BF}/bfh1_hit_03.ogg', 0.62, 380, 1500, 0.2, 0.15)), 0, -7))
+    some = shape(nrm(corpo[::-1][-int(0.46 * SR):]), [(0, 0), (0.25, 0.25), (0.4, 0.8), (0.452, 1), (0.46, 0)])
+    preso = lambda r, L: q(C1 + '/slam_04.ogg', r, 70, 620, L, 0.09)
+    espera = mix((shape(nrm(corpo[:int(0.3 * SR)]), [(0, 0), (0.05, 0.7), (0.14, 0.4), (0.24, 0)]), 0, -5), (nrm(preso(0.72, 0.15)), 0.17, -6), (nrm(preso(0.66, 0.15)), 0.33, -13))
+    duro = mix((nrm(q(C2 + '/sfx100v2_stones_02.ogg', 0.8, 420, 4600, 0.09, 0.07)), 0, -2), (nrm(q(f'{BF}/bfh1_hit_01.ogg', 1.15, 350, 4200, 0.14, 0.11)), 0, -1), (nrm(q(C1 + '/slam_04.ogg', 1.7, 180, 1800, 0.08, 0.05)), 0, -5))
+    conf = np.tanh(1.5 * nrm(mix((nrm(duro), 0, 0), (nrm(duro)[:int(0.09 * SR)], 0.052, -6))))
+    nua = mix((nrm(q(C2 + '/sfx100v2_stones_01.ogg', 0.5, 200, 2000, 0.16, 0.12)), 0, -4), (nrm(q(C1 + '/slam_04.ogg', 1.3, 110, 1100, 0.18, 0.12)), 0, -1), (nrm(q(WM + '/wood_misc_04.ogg', 0.8, 160, 900, 0.2, 0.15)), 0, -7))
+    wr(at([(cut(nrm(entra), 0.3, 0.07), 0, -1), (nrm(some), 0.45, -4), (cut(nrm(corpo), 0.6, 0.3), 1.05, -3), (cut(nrm(espera), 0.5, 0.06), 1.8, -5), (cut(nrm(conf), 0.24, 0.1), 2.4, -3),
+           (cut(nrm(nua), 0.24, 0.12), 2.75, -4)], 3.05), 'c6_nao')
+# AS PEDRAS DE «POR UM TRIZ» (c6_pedra.mp3, seis partes). 0: A CALHA pende para o outro lado (0,62 s: o eixo solta, uns elos, e ela encosta). 0,95: UMA PEDRA CORRE nela (0,9 s; um bloco,
+# que não rola: escorrega e bate de quina; o motor toca a pequena mais aguda e a grande mais grave). 1,95: a pequena POUSA no alto da folha fina. 2,45: a pequena CAI.
+# 3,1: A CUNHA: ela cai no vão estreito e para entre as duas paredes (o baque, a mordida de cada lado, nada depois). 3,9: A GRANDE cai: o dobro do tempo e do grave, e o pó
+if want('c6_pedra'):
+    q = lambda src, r, hp, lp, L, fo: fade(atk(rd(src, af=rate(r, f'highpass=f={hp},lowpass=f={lp}'))), 0, fo)[:int(L * SR)]
+    eixo = q(MB('lightclunk2'), 0.6, 120, 2600, 0.2, 0.12)
+    elos = fade(level(active(rd(win(9), 0.2, 1.4, rate(0.8, 'highpass=f=150,lowpass=f=2800'))), 0.2, 0.7)[:int(0.55 * SR)], 0.08, 0.12)
+    chapa = mix((nrm(q(MB('clank1'), 0.42, 110, 1800, 0.34, 0.26)), 0, 0), (nrm(q(p('boulder_drop.ogg'), 1.3, 60, 600, 0.26, 0.16)), 0, -2))
+    leito = level(rd(p('move_boulder.ogg'), 0.2, 1.1, 'highpass=f=80,lowpass=f=1500'), 0.12, 0.8)[:int(0.9 * SR)]
+    quina = lambda r: q(C1 + '/slam_04.ogg', r, 100, 1300, 0.14, 0.09)
+    corre = mix((fade(nrm(leito), 0.05, 0.12), 0, -3), (nrm(quina(1.1)), 0.0, -4), (nrm(quina(0.98)), 0.19, -8), (nrm(quina(1.16)), 0.33, -5), (nrm(quina(1.02)), 0.5, -7), (nrm(quina(1.1)), 0.63, -6), (nrm(quina(0.96)), 0.77, -8))
+    pousa = mix((nrm(q(f'{BF}/bfh1_rock_hit_01.ogg', 0.85, 200, 2600, 0.14, 0.1)), 0, -3), (nrm(q(C1 + '/slam_02.ogg', 1.1, 110, 1500, 0.36, 0.26)), 0, -1), (nrm(q(WM + '/wood_misc_04.ogg', 0.7, 140, 900, 0.34, 0.24)), 0, -5))
+    grao = lambda i, r, L: fade(trim(rd(f'{BF}/bfh1_rock_falling_0{i}.ogg', af=rate(r, 'highpass=f=450,lowpass=f=3600'))), 0.02, 0.25)[:int(L * SR)]
+    cai = np.tanh(1.5 * nrm(mix((nrm(q(p('boulder_drop.ogg'), 1.3, 60, 900, 0.36, 0.2)), 0, 0), (nrm(q(f'{BF}/bfh1_rock_hit_01.ogg', 0.7, 180, 2600, 0.16, 0.12)), 0, -3), (nrm(grao(8, 1.0, 0.45)), 0.05, -17))))
+    morde = lambda r: q(C1 + '/slam_04.ogg', r, 90, 1500, 0.13, 0.08)
+    cunha = np.tanh(1.7 * nrm(mix((nrm(q(p('boulder_drop.ogg'), 1.2, 55, 700, 0.3, 0.14)), 0.0, 0), (nrm(q(f'{BF}/bfh1_rock_hit_01.ogg', 0.62, 160, 2000, 0.14, 0.1)), 0, -4), (nrm(morde(0.95)), 0.1, -3),
+                                  (nrm(morde(0.8)), 0.21, -4), (nrm(q(C1 + '/slam_02.ogg', 1.0, 70, 800, 0.22, 0.12)), 0.21, -7))))
+    grande = np.tanh(1.9 * nrm(mix((nrm(q(p('boulder_drop.ogg'), 0.68, 32, 900, 0.95, 0.5)), 0, 0), (nrm(q(C1 + '/slam_02.ogg', 0.58, 45, 1300, 0.7, 0.4)), 0, -2), (nrm(q(f'{BF}/bfh1_rock_hit_01.ogg', 0.48, 130, 1800, 0.28, 0.2)), 0, -3),
+                                   (nrm(q(p('boulder_drop.ogg'), 0.8, 40, 500, 0.5, 0.3)), 0.17, -9), (nrm(grao(4, 0.8, 0.9)), 0.12, -17),
+                                   (nrm(q(p('boulder_drop.ogg'), 0.8, 170, 400, 0.85, 0.5)), 0, 0), (nrm(q(C1 + '/slam_04.ogg', 0.42, 160, 400, 0.5, 0.35)), 0, -4))))  # (o corpo dela no celular: 150 a 400 Hz, e longo)
+    wr(at([(nrm(eixo), 0, -8), (nrm(elos), 0.03, -14), (nrm(chapa), 0.6, -6), (cut(nrm(corre), 0.9, 0.1), 0.95, -5), (cut(nrm(pousa), 0.42, 0.2), 1.95, -5), (cut(nrm(cai), 0.55, 0.25), 2.45, -3),
+           (cut(nrm(cunha), 0.5, 0.1), 3.1, -2), (cut(nrm(grande), 1.15, 0.5), 3.9, -1)], 5.1), 'c6_pedra')
+# O PORTÃO «PEQUENO» (c6_portao.mp3, 3,5 s; a grade sobe em 2,6 s: devagar, depressa, devagar): a grade de pedra descola do fundo da água, a corrente dela corre lá dentro da rocha, a água
+# escorre das barras de volta para o lago, e aos 2,6 s ela trava em cima; depois, só o que ainda pinga
+if want('c6_portao'):
+    q = lambda src, r, hp, lp, L, fo: fade(atk(rd(src, af=rate(r, f'highpass=f={hp},lowpass=f={lp}'))), 0, fo)[:int(L * SR)]
+    n = int(2.6 * SR)
+    u = np.linspace(0, 1, n)
+    anda = (np.maximum(4 * u * (1 - u), 0.04) ** 0.7).astype(np.float32)
+    corr = np.resize(level(active(rd(win(9), 0.2, 2.6, rate(0.58, 'highpass=f=110,lowpass=f=1700'))), 0.2, 0.7), n) * anda
+    peso = np.resize(level(rd(SFX['roll'][0], 0.3, 3.2, rate(0.62, 'highpass=f=45,lowpass=f=340')), 0.15, 0.8), n) * anda
+    solta = fade(trim(rd(C1 + '/splash_01.ogg', af=rate(0.6, 'highpass=f=180,lowpass=f=2200'))), 0.02, 0.4)[:int(0.8 * SR)]
+    esc = shape(level(rd(C2 + '/sfx100v2_loop_water_02.ogg', 0, None, rate(0.9, 'highpass=f=450,lowpass=f=3400')), 0.12, 0.7)[:int(2.4 * SR)], [(0, 0), (0.6, 0.8), (1.2, 1), (2.4, 0)])
+    gota = lambda t, r: fade(trim(rd(p('water drops.mp3'), t - 0.03, 0.5, rate(r, 'highpass=f=400,lowpass=f=4600')), -40), 0.003, 0.2)[:int(0.35 * SR)]
+    trava = mix((nrm(q(p('boulder_drop.ogg'), 0.95, 45, 700, 0.6, 0.35)), 0, 0), (nrm(q(C1 + '/slam_02.ogg', 0.8, 70, 1600, 0.5, 0.3)), 0, -2), (nrm(q(MB('clank1'), 0.45, 110, 1700, 0.4, 0.3)), 0.01, -9))
+    wr(at([(nrm(q(C1 + '/slam_04.ogg', 0.7, 60, 900, 0.3, 0.2)), 0, -6), (nrm(solta), 0.02, -9), (nrm(corr), 0, -13), (nrm(peso), 0, -10), (nrm(esc), 0.3, -15), (nrm(trava), 2.6, -1),
+           (nrm(gota(21.78, 0.95)), 2.86, -13), (nrm(gota(28.49, 1.1)), 3.07, -16)], 3.45), 'c6_portao')
+
 # instrumentos reais: uma nota a cada 3 semitons, tocada com playbackRate pra cobrir o resto (o nome de cada nota: `name`, na 9ª leva)
 INST = {
     'cello': (36, 66),          # C2..F#4  graves longos (as duas de cima, Mib 4 e Fá# 4: o violoncelo que sobe na troca de lugar do capítulo 4)

@@ -5,6 +5,8 @@
 import * as THREE from 'three';
 import { BOCAS, type Abismo } from '../abismo';
 import type { Kit } from '../kit';
+import { corredor6, DO_ABISMO, noQuadro, tinge6 } from './c6arte';
+import { arteDoPortao } from './c6portaoArte';
 import type { Box, Ctx, Rect, Room } from '../types';
 
 const B = BOCAS.portao6; // (a soleira a -1,2, debaixo da água; 4 m de largura, 6 de altura)
@@ -16,26 +18,21 @@ const SOBE = 5.2;
 export function portaoPequeno(kit: Kit, ctx: Ctx, ab: Abismo, boxes: Box[]) {
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
   const grade = ab.grade!;
-  const pedra = new THREE.MeshLambertMaterial({ color: 0x4c4860 });
-  const poe = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, solida = true) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), pedra);
-    m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
-    m.userData.noPlan = true;
-    kit.group.add(m);
-    if (solida) boxes.push({ min: V(x0, y0, z0), max: V(x1, y1, z1) });
-  };
-  // três degraus saem da água, e a parede do fundo da boca, com o vão do corredor (graybox: a pedra gasta é do cenógrafo)
-  for (const [k, y] of [-0.34, -0.17, 0].entries()) poe(X.pe - 0.5 * (k + 1) - (k === 2 ? 1.4 : 0), -1.3, Z - 1.95, X.pe - 0.5 * k, y, Z + 1.95);
+  // três degraus saem da água, e a parede do fundo da boca, com o vão do corredor (a forma: c6portaoArte.ts; aqui, as caixas do dado)
+  const poe = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) => boxes.push({ min: V(x0, y0, z0), max: V(x1, y1, z1) });
+  const PISOS = [-0.34, -0.17, 0];
+  for (const [k, y] of PISOS.entries()) poe(X.pe - 0.5 * (k + 1) - (k === 2 ? 1.4 : 0), -1.3, Z - 1.95, X.pe - 0.5 * k, y, Z + 1.95);
   poe(X.fundo - 0.2, -1.3, Z - 2.3, X.fundo, 5.4, Z - 1.25);
   poe(X.fundo - 0.2, -1.3, Z + 1.25, X.fundo, 5.4, Z + 2.3);
   poe(X.fundo - 0.2, 3.0, Z - 1.25, X.fundo, 5.4, Z + 1.25);
+  const arte = arteDoPortao(kit, { grade, X, Z, pisos: PISOS });
   const barra: Box = { min: V(-13.0, -1.3, Z - 2), max: V(-12.6, 5, Z + 2) };
   boxes.push(barra);
   let k = 0;
   let subindo = false;
   const fechado = () => k < 0.7;
   return {
-    link: { id: 'portao6', at: { x: X.fundo, z: Z, dx: -1, dz: 0 }, y: 0, own: true } satisfies NonNullable<Room['links']>[number],
+    link: { id: 'portao6', at: { x: X.fundo, z: Z, dx: -1, dz: 0 }, y: 0, own: true, quando: () => (ctx.here() ? k > 0 && ctx.player.pos.x < 6 && noQuadro(ctx, [[X.fundo, Z - 1], [X.fundo, Z + 1]]) : DO_ABISMO.seVe), dress: corredor6() } satisfies NonNullable<Room['links']>[number],
     chao(x: number, z: number, pes: number) {
       if (x > -11.4 || x < X.sala || pes > 1.2) return null;
       if (Math.abs(z - Z) > (x < X.fundo + 0.35 ? 0.92 : 1.6)) return null;
@@ -45,10 +42,12 @@ export function portaoPequeno(kit: Kit, ctx: Ctx, ab: Abismo, boxes: Box[]) {
     },
     rects: (): Rect[] => (fechado() ? [[-13.0, Z - 2, -12.6, Z + 2]] : []),
     update(dt: number) {
+      arte.anda();
+      if (ctx.here() !== DO_ABISMO.aqui) tinge6(ctx.here());
       const p = ctx.player.pos;
       if (!subindo && ctx.flag('atravessar') && ctx.here() && ctx.feetY() < 1.5 && Math.hypot(p.x - B.c.x, p.z - Z) < 5) {
         subindo = true;
-        ctx.sfx('door');
+        ctx.sfx('cap6', 'portao', V(-12.8, 2, Z)); // (docs/cap6/som.md)
       }
       if (subindo && k < 1) k = Math.min(1, k + dt / 2.6);
       grade.position.y = SOBE * k * k * (3 - 2 * k);

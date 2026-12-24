@@ -2804,6 +2804,20 @@ A porta, do outro lado do vão: **PLACA UM ABAIXO · PLACA DOIS ABAIXO · PLACA 
 6. **Peso** na placa UM, e deixe o dado lá.
 7. Passe pelo vão, ao lado da pedra, e **Tente abrir**.
 
+### Cap. 6, s3 — Boca Fechada, «Bico Calado» (só língua: o NÃO de dentro da palavra; faixa 3; `?cap6=1&ir=bocafechada`; `tools/verify_c6_bocafechada.mjs`)
+A porta: **TRÊS SALA DIZER VERDADE CONFIRMADO**. SEM é NÃO + COM; FORA é NÃO + DENTRO. O dado cravado no primeiro símbolo da palavra tira só o NÃO. O DADO de que as frases
+falam é o dele, e conta na sala em que está, mesmo largado no chão. O eco não conta.
+1. Sala TRÊS (nordeste): **NÃO (6)** no primeiro símbolo de **SEM**, em MESA SEM CHAVE. Recolha com o **DE NOVO (1)**: o eco o segura.
+2. Sala DOIS (noroeste): **ponha o dado no chão** (posicionar), sem riscar nada, e deixe-o lá.
+3. Na lousa do leste: **MESA e CHAVE na sala DOIS; GIZ na TRÊS; SINO na UM**.
+4. **Tente abrir**.
+
+Por quê: a mesa e a chave estão com o dado, então o NÃO de MESA SEM CHAVE sai. A mesa está fora da TRÊS, e o dado com ela: quem segura esse NÃO é o eco. O sino, fora da DOIS e da
+TRÊS, está na UM, e a chave está sem ele: mesa, chave e dado estão na DOIS. O giz, sem o dado e fora da UM, está na TRÊS.
+
+### Cap. 6, s4 — A Mais Nova, «Quarto de Hóspedes» (cena, sem puzzle; `?cap6=1&ir=amaisnova`; `tools/verify_c6_amaisnova.mjs`)
+Nada a resolver: a saída está aberta. O dado quica em toda a tábua. Depois de quicar numa linha (ou de a olhar por um tempo), vem o pensamento «A dela tem a marca.».
+
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
 | # | Quando | Glifo | Resposta certa (as outras opções) |

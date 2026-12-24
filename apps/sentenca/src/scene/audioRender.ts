@@ -3,6 +3,7 @@
 // (suspend/resume) e, a cada passo, o motor recebe um tick() como no jogo. Devolve um WAV estéreo em base64.
 import type { ModoEscrivao } from './musicEscrivao';
 import type { EntaoSom } from './audioCap5';
+import type { NaoSom } from './audioCap6';
 import { Sfx, type AmbientState, type MusicScene, type ProCena, type ProEvento, type SfxName, type StepKind } from './audio';
 
 // [tempo (s), operação, ...argumentos]
@@ -56,6 +57,8 @@ export type RenderOp =
   // (docs/cap5/som.md) um evento do Deslizar (lado, rastro); o dado correndo por s segundos, de um lado a outro; a luz correndo, idem
   | [number, 'entao', EntaoSom, number?, number?]
   | [number, 'corre' | 'luz', number, number, number]
+  | [number, 'nao', NaoSom, number?, number?, boolean?] // (docs/cap6/som.md) o Atravessar: lado, volume, a coisa tem corpo
+  | [number, 'nua', number] // o dado da face NÃO batendo na rocha, a tantos m/s
   | [number, 'quique', number]; // o dado batendo, a tantos m/s (depois de um `cap5` 'dadoFundo': lá embaixo)
 
 type Priv = {
@@ -143,6 +146,13 @@ export async function renderAudio(secs: number, ops: RenderOp[], sr = 48000, dry
         case 'corre':
         case 'luz':
           anda[o[1]] = [o[0], o[2], o[3], o[4]];
+          break;
+        case 'nao':
+          s.nao(o[2], o[3], o[4], o[5]);
+          break;
+        case 'nua':
+          s.naoVoa();
+          s.bounce(o[2]);
           break;
         case 'quique':
           s.bounce(o[2]);
