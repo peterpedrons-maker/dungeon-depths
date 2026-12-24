@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { bloco, bocaGeo, juntaPedras, pedraDoAbismo, pinta, type Boca } from '../abismo';
+import { aguaQual } from '../agua';
 import { noise3 } from '../fundo';
 import { fxDim } from '../fx';
 import type { Kit } from '../kit';
@@ -298,6 +299,7 @@ export function arteParapeito(kit: Kit, U: Luz5, B: Batch, M: Medidas12, R: { ro
 }
 
 function canto(kit: Kit, U: Luz5, M: Medidas12, boxes: Box[], rects: Rect[]) {
+  const baixa = aguaQual().q === 'baixa'; // (no celular em qualidade baixa, a louça miúda some)
   let gs: THREE.BufferGeometry[] = [];
   const c0 = new THREE.Color();
   const p_ = (g: THREE.BufferGeometry, cor: number, k = 1, tinge?: (tri: number, y: number) => number | null) => {
@@ -350,7 +352,7 @@ function canto(kit: Kit, U: Luz5, M: Medidas12, boxes: Box[], rects: Rect[]) {
     p_(cx(x1 - x0 + 0.06, 0.07, z1 - z0 + 0.06, (x0 + x1) / 2, h - 0.035, (z0 + z1) / 2), COR.couro, 1.3);
     for (const x of [x0 + 0.14, x1 - 0.14]) p_(cx(0.06, h - 0.07, 0.02, x, h / 2 - 0.03, z0 - 0.006), COR.breu, 2);
     p_(jarro(0.1, 0.27).translate(7.36, h, -1.1), COR.barro);
-    p_(tigela(0.1, 0.07).translate(7.44, h, -1.32), COR.osso);
+    if (!baixa) p_(tigela(0.1, 0.07).translate(7.44, h, -1.32), COR.osso);
     solta(x0 - 0.03, 0, z0 - 0.03, x1 + 0.03, h + 0.1, z1 + 0.03);
   }
   // AS TÁBUAS DO OESTE: três prateleiras no chão, o que se guarda, e o pano grande em cima
@@ -359,7 +361,7 @@ function canto(kit: Kit, U: Luz5, M: Medidas12, boxes: Box[], rects: Rect[]) {
     const x = M.caixa.X0;
     for (const y of [0.06, 0.46, h - 0.03]) p_(cx(0.46, 0.06, z1 - z0, x + 0.23, y, (z0 + z1) / 2), COR.couro, 1.15);
     for (const z of [z0 + 0.04, (z0 + z1) / 2, z1 - 0.04]) p_(cx(0.46, h, 0.08, x + 0.23, h / 2, z), COR.couro);
-    for (const [z, y, q, k] of [[-4.75, 0.09, 0, 0.27], [-4.4, 0.09, 1, 0.2], [-3.75, 0.09, 2, 0.3], [-3.4, 0.09, 0, 0.24], [-4.7, 0.49, 1, 0.12], [-4.35, 0.49, 0, 0.29], [-3.62, 0.49, 2, 0.22], [-4.82, h, 0, 0.36], [-4.5, h, 1, 0.1], [-3.42, h, 2, 0.24]])
+    if (!baixa) for (const [z, y, q, k] of [[-4.75, 0.09, 0, 0.27], [-4.4, 0.09, 1, 0.2], [-3.75, 0.09, 2, 0.3], [-3.4, 0.09, 0, 0.24], [-4.7, 0.49, 1, 0.12], [-4.35, 0.49, 0, 0.29], [-3.62, 0.49, 2, 0.22], [-4.82, h, 0, 0.36], [-4.5, h, 1, 0.1], [-3.42, h, 2, 0.24]])
       p_((q === 0 ? jarro(k * 0.4, k) : q === 1 ? tigela(0.13, Math.min(k, 0.11)) : dobrada(0.36, k * 0.9, 0.34)).translate(x + 0.25, y, z), [COR.barro, COR.papel, COR.couro][q]);
     solta(x, 0, z0, x + 0.47, h + 0.3, z1);
     const [w, a] = [2.5, 2.5];
@@ -408,7 +410,7 @@ function canto(kit: Kit, U: Luz5, M: Medidas12, boxes: Box[], rects: Rect[]) {
       p.setXYZ(i, u * 0.74 + 0.04 * noise3(v * 0.9, 2, 5, 43), a[1] + (b[1] - a[1]) * (v - k) + am, a[0] + (b[0] - a[0]) * (v - k) + (v > 2.5 ? 0.014 * Math.sin(u * 23) + 0.012 : 0));
     }
     g.computeVertexNormals();
-    p_(g.translate(x1 - 0.6, O.y, O.z), 0xa8623a, 1.15, listra);
+    p_(g.translate(x1 - 0.6, O.y, O.z), 0x94583c, 0.95, listra);
     vela(x1 - 1.3, O.y, O.z - 0.12, 0.045, 1.2);
     p_(new THREE.CylinderGeometry(0.045, 0.036, 0.085, 9).translate(x1 - 1.55, O.y + 0.043, O.z - 0.2), COR.barro, 1.2);
     for (const [dx, dz, l, a] of [[2.0, 0.1, 0.16, 0.1], [2.07, 0.12, 0.12, -0.15], [2.18, 0.09, 0.19, 0.05], [2.24, 0.13, 0.1, 0.3], [2.4, 0.1, 0.14, -0.1], [2.62, 0.12, 0.17, 0.18], [2.68, 0.1, 0.11, 0]]) p_(cx(0.016, 0.02, l, 0, 0, 0).rotateY(a).rotateX(0.93).translate(x1 - dx, O.y - 0.09, O.z + 0.2 + dz * 0.1), COR.breu);

@@ -47,14 +47,14 @@ export function descida(ab: Abismo) {
   const pos = V(0, 0, 0); // (onde a calha o deixou no último quadro)
   const chao = (x: number, z: number, pes: number): number | null => {
     if (Math.abs(x - BOCAS.s13.c.x) < 0.95 && z > -1.0 && Math.abs(pes - AB.PARAPEITO) < 0.8) return AB.PARAPEITO;
-    if (x > 11.2 && Math.abs(z - BOCAS.s14.c.z) < 0.85 && pes < 1) return 0;
+    // (a porta do fundo e o corredor dela)
+    if (x > 11.2 && x < 18 && Math.abs(z - BOCAS.s14.c.z) < 0.85 && pes < 1) return 0;
     return ab.chao(x, z, pes);
   };
   const pega = (x: number, z: number, pes: number) => {
     const c = sDe(x, z);
     if (c.fora || Math.abs(c.lat) > 0.9 || c.s < E.S0 || c.s > L - E.FIM - 0.05) return null;
-    const y = ab.chao(x, z, pes);
-    return y === null || Math.abs(pes - y) > 0.7 ? null : c;
+    return pes < c.y - 0.5 || pes > c.y + 1.2 ? null : c; // (na altura da calha: por baixo dela anda-se)
   };
   return {
     chao,
@@ -184,8 +184,8 @@ export function desvio(kit: Kit, ctx: Ctx, S: DesvioSala, boxes: Box[]) {
   const [x, y, z] = S.tranca;
   const g = new THREE.Group();
   kit.group.add(g);
-  const PLACA = new THREE.MeshLambertMaterial({ color: 0x6f6a84, emissive: 0x100e18 });
-  const FUNDA = new THREE.MeshLambertMaterial({ color: 0x1a1824 });
+  const PLACA = new THREE.MeshLambertMaterial({ color: 0x2c2938, emissive: 0x1c1926 });
+  const FUNDA = new THREE.MeshLambertMaterial({ color: 0x0c0b12 });
   const solta = (o: THREE.Object3D) => {
     o.userData.noPlan = true;
     g.add(o);
@@ -196,7 +196,7 @@ export function desvio(kit: Kit, ctx: Ctx, S: DesvioSala, boxes: Box[]) {
   solta(placa);
   boxes.push({ min: V(x - 0.7, y - 0.65, z - 0.62), max: V(x, y + 0.65, z + 0.62) });
   // (quem olha para a parede do oeste tem o norte à direita: a 1ª casa de cada linha é a do sul)
-  const NUM = new THREE.MeshLambertMaterial({ map: folhaNumeros(), color: 0xf2ead8, emissive: 0x8a8478, alphaTest: 0.5 });
+  const NUM = new THREE.MeshLambertMaterial({ map: folhaNumeros(), color: 0x6a665e, emissive: 0xa8a294, alphaTest: 0.5 });
   const linhas: Algarismo[][] = [[null, null], [null, null]];
   const casas = [0, 1, 2, 3].map((i) => {
     const [l, c] = [i >> 1, i & 1];
@@ -258,7 +258,7 @@ export function desvio(kit: Kit, ctx: Ctx, S: DesvioSala, boxes: Box[]) {
   kit.group.add(hit);
   kit.surfaces.push(hit);
   // o punho, embaixo do nicho: é nele que a Casa olha para o que se escreveu
-  const punho = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.03, 6, 14), new THREE.MeshLambertMaterial({ color: 0x8a8698, emissive: 0x15141c }));
+  const punho = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.03, 6, 14), new THREE.MeshLambertMaterial({ color: 0x4a4658, emissive: 0x3a3646 }));
   punho.position.set(x + 0.05, y - 0.35, S.nicho[2]);
   punho.rotation.y = Math.PI / 2;
   punho.userData.noCollide = true;
@@ -267,6 +267,13 @@ export function desvio(kit: Kit, ctx: Ctx, S: DesvioSala, boxes: Box[]) {
     for (const c of casas) c.poe(null);
   };
   limpa();
+  // (o punho e a tranca ficam lado a lado: vale o que se olha)
+  const olha = () => {
+    const { o, d } = ctx.aim();
+    const q = V(S.nicho[0] + 0.35, y - 0.2, S.nicho[2]).sub(o);
+    const k = q.dot(d);
+    return k > 0 && q.addScaledVector(d, -k).length() < 0.6;
+  };
   return {
     nicho,
     limpa,
@@ -277,7 +284,7 @@ export function desvio(kit: Kit, ctx: Ctx, S: DesvioSala, boxes: Box[]) {
       pos: V(x + 0.1, y - 0.35, S.nicho[2]),
       r: 1.5,
       label: T('Tentar abrir', 'Try to open', 'Intentar abrir'),
-      enabled: () => pode() && performance.now() - mexeu > 250,
+      enabled: () => pode() && performance.now() - mexeu > 250 && olha(),
       use: () => {
         if (!abreTranca(linhas, S.resposta)) return void ctx.recusa();
         aberta = true;

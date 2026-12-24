@@ -94,7 +94,7 @@ type Tapete = [number, number, number, number, [string, string, string]];
 const TAPETES: Tapete[] = [
   [5.0, -2.75, 6.0, 3.9, ['#805f4d', '#b08061', '#e3c4aa']], // embaixo da mesa, até a lareira
   [-2.05, -11.0, 2.3, 3.5, ['#6c5e8b', '#ad8063', '#cabbe9']], // o das crianças
-  [2.05, -11.2, 2.1, 3.3, ['#976f58', '#62557d', '#d6b79c']],
+  [2.05, -11.45, 2.1, 3.3, ['#976f58', '#62557d', '#d6b79c']],
   [6.15, -10.9, 2.0, 3.1, ['#635780', '#99725b', '#b3a5d2']],
   [-7.35, -12.72, 1.4, 3.9, ['#9c745b', '#695c88', '#dbbea5']], // o das camas
   [-0.35, -3.75, 2.3, 1.8, ['#695c88', '#a57a61', '#c4b6e3']], // o do tear
@@ -362,7 +362,7 @@ export interface MedidasCasa {
   porta: number; // o z da porta
   guarda: { x0: number; x1: number; y: number; z: number }; // a do patamar: de x0 a x1, em cima de y, no meio de z
 }
-const GATO = [1.92, -12.2]; // o cesto
+const GATO = [1.4, -13.2]; // o cesto (o canto do quadro que nenhum caminho cruza)
 export function arteCasaCheia(kit: Kit, U: Luz5, B: Batch, M: MedidasCasa, R: { rocha: THREE.Material; clara: THREE.Material; escura: THREE.Material }, boxes: Box[], rects: Rect[]) {
   const { X0, X1, Z0, Z1 } = M.caixa;
   const FULIGEM = segura(new THREE.MeshLambertMaterial({ color: 0x1c161a, emissive: 0x060405 }), 0.045);
@@ -628,7 +628,7 @@ export function arteCasaCheia(kit: Kit, U: Luz5, B: Batch, M: MedidasCasa, R: { 
   const lustre = lustreDeFerro(kit, tx, 3.15, tz, M.H, 4, 30);
 
   // ── A LAREIRA ── no leste, de frente para quem chega: a base alta, a boca, a prateleira de madeira e o peito que sobe até o teto
-  const fogo = { x: 8.5, y: 0.42, z: -2.9 };
+  const fogo = { x: 8.5, y: 0.62, z: -2.9 }; // (numa grelha alta: da entrada, vê-se por cima do biombo)
   {
     const [z0, z1, xf] = [-4.55, -1.25, 8.02];
     const zm = (z0 + z1) / 2;
@@ -641,7 +641,7 @@ export function arteCasaCheia(kit: Kit, U: Luz5, B: Batch, M: MedidasCasa, R: { 
     for (const [a, b] of [[z0, z0 + 0.62], [z1 - 0.62, z1]]) po(xf, X1, 0.4, 1.78, a, b, R.clara, true);
     rects.push([xf, z0, X1, z1, 9]);
     // a verga em arco, de três aduelas
-    for (const [a, b, y] of [[z0 + 0.62, zm - 0.36, 1.5], [zm - 0.36, zm + 0.36, 1.58], [zm + 0.36, z1 - 0.62, 1.5]]) po(xf, X1, y, 1.78, a, b, R.clara);
+    for (const [a, b, y] of [[z0 + 0.62, zm - 0.36, 1.56], [zm - 0.36, zm + 0.36, 1.62], [zm + 0.36, z1 - 0.62, 1.56]]) po(xf, X1, y, 1.78, a, b, R.clara);
     B.stone(0.06, 1.4, 2.3, FULIGEM, X1 - 0.03, 1.0, zm);
     for (const [a, s] of [[z0 + 0.62, 1], [z1 - 0.62, -1]]) B.stone(X1 - xf - 0.12, 1.2, 0.04, FULIGEM, (xf + X1) / 2 + 0.06, 1.0, a + s * 0.02);
     B.stone(X1 - xf - 0.06, 0.03, 2.0, FULIGEM, (xf + X1) / 2 + 0.03, 0.415, zm);
@@ -674,6 +674,7 @@ export function arteCasaCheia(kit: Kit, U: Luz5, B: Batch, M: MedidasCasa, R: { 
     }
     C_(torno([[0.001, 0], [0.16, 0.02], [0.24, 0.13], [0.23, 0.26], [0.26, 0.29], [0.2, 0.28], [0.001, 0.2]], 10).translate(fogo.x - 0.05, 1.02, fogo.z + 0.42), COR.breu, 1.6);
     C_(cx(0.025, 0.34, 0.025, fogo.x - 0.05, 1.42, fogo.z + 0.42), COR.breu, 1.6);
+    for (const dz of [-0.42, 0.42]) { C_(cx(0.5, 0.05, 0.05, fogo.x, 0.6, fogo.z + dz), COR.breu, 2); for (const dx of [-0.2, 0.2]) C_(cx(0.05, 0.2, 0.05, fogo.x + dx, 0.5, fogo.z + dz), COR.breu, 2); }
     // a lenha no fogo, e a pilha dela ao lado
     for (const [a, l, i, dy] of [[0.15, 1.05, 0.04, 0.09], [-0.25, 0.95, -0.05, 0.12], [0.5, 0.8, 0.22, 0.2]]) C_(new THREE.CylinderGeometry(0.075, 0.085, l, 7).rotateX(Math.PI / 2 + i).rotateY(a).translate(fogo.x + a * 0.2, fogo.y + dy, fogo.z), COR.couro2, 0.6);
     for (let j = 0; j < 4; j++)
@@ -701,7 +702,7 @@ export function arteCasaCheia(kit: Kit, U: Luz5, B: Batch, M: MedidasCasa, R: { 
     kit.group.add(sp);
     return { sp, w, fase };
   };
-  const chamas = [chama(fogo.x, fogo.y + 0.1, fogo.z - 0.02, 0.62, 0), chama(fogo.x + 0.12, fogo.y + 0.08, fogo.z - 0.36, 0.46, 2), chama(fogo.x + 0.1, fogo.y + 0.08, fogo.z + 0.34, 0.42, 4)];
+  const chamas = [chama(fogo.x, fogo.y + 0.1, fogo.z - 0.02, 0.68, 0), chama(fogo.x + 0.12, fogo.y + 0.08, fogo.z - 0.36, 0.46, 2), chama(fogo.x + 0.1, fogo.y + 0.08, fogo.z + 0.34, 0.42, 4)];
   const brilho = kit.flameGlow(fogo.x - 0.2, fogo.y + 0.5, fogo.z, 2.8);
   const FORCA = 95;
   const luz = kit.light(7.75, 1.15, fogo.z, 0xffb47c, FORCA);
@@ -756,15 +757,16 @@ export function arteCasaCheia(kit: Kit, U: Luz5, B: Batch, M: MedidasCasa, R: { 
   {
     // o cesto, com o gato de pano dormindo em cima da roupa
     const [x, z] = GATO;
-    C_(torno([[0.001, 0.01], [0.3, 0.01], [0.38, 0.27], [0.36, 0.31], [0.31, 0.25], [0.001, 0.2]], 12).translate(x, 0, z), COR.ocre, 0.9);
-    C_(new THREE.SphereGeometry(0.27, 10, 5).scale(1.05, 0.42, 0.95).translate(x, 0.27, z), COR.la2);
-    const gato = (g: THREE.BufferGeometry, c: number) => C_(g.rotateY(0.6).translate(x, 0.36, z), c, 1.1);
+    const k = 0.84;
+    C_(torno([[0.001, 0.01], [0.3, 0.01], [0.38, 0.27], [0.36, 0.31], [0.31, 0.25], [0.001, 0.2]], 12).scale(k, k, k).translate(x, 0, z), COR.ocre, 0.9);
+    C_(new THREE.SphereGeometry(0.27, 10, 5).scale(1.05, 0.42, 0.95).scale(k, k, k).translate(x, 0.27 * k, z), COR.la2);
+    const gato = (g: THREE.BufferGeometry, c: number) => C_(g.scale(k, k, k).rotateY(0.6).translate(x, 0.36 * k, z), c, 1.1);
     gato(new THREE.SphereGeometry(0.16, 9, 6).scale(1.25, 0.72, 0.95).translate(-0.03, 0.05, 0), COR.osso);
     gato(new THREE.SphereGeometry(0.1, 8, 6).scale(1, 0.92, 1).translate(0.18, 0.09, 0.05), COR.osso);
     for (const q of [-0.05, 0.05]) gato(new THREE.ConeGeometry(0.036, 0.085, 4).translate(0.18, 0.2, 0.05 + q), COR.la2);
     gato(new THREE.TorusGeometry(0.17, 0.034, 5, 9, 2.6).rotateX(Math.PI / 2).rotateY(1.2).translate(0, 0.03, 0.02), COR.la2);
     gato(new THREE.SphereGeometry(0.085, 7, 5).scale(1.2, 0.5, 1).translate(-0.08, 0.15, 0.02), COR.ocre);
-    caixa(x - 0.34, 0, z - 0.34, x + 0.34, 0.5, z + 0.34);
+    caixa(x - 0.24, 0, z - 0.24, x + 0.24, 0.42, z + 0.24);
   }
   {
     // o berço, perto das camas

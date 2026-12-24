@@ -2713,6 +2713,39 @@ os **quatro**. Da janela se vê a parede do oeste (as quatro últimas palavras).
 
 Errou no sul: ouve-se a água, sempre à mesma hora, e a Casa recusa. Errou no oeste: vê-se o dado passar longe de um braseiro. Nos dois casos a lousa volta vazia.
 
+### Cap. 5, s13 — O Abismo, «Frio na Barriga» (cena; a gema 2; `tools/verify_c5_abismo.mjs`)
+
+Não é puzzle: entra-se pela boca do tobogã e escorrega-se até o lago. O **fundo** da calha leva; a **beirada** de pedra, do lado da parede, anda-se, e é por ela que se volta à s12. Para a frente vai mais depressa, para
+trás freia; segurando para trás e para a direita, sobe-se na beirada no meio da descida. No fundo, a porta do leste dá na s14.
+
+**A gema 2 (o desvio).** Na parede do oeste, por cima da beirada, há uma tranca com duas linhas de duas casas, sem nada escrito, e um nicho ao lado.
+1. **Escorregando**, olhe para o fundo da calha: há três palavras pintadas, esticadas no comprido. Da beirada são riscos; do olho de quem está sentado, lêem-se: **DADO** (a reta do leste), **ACIMA** (atrás da queda) e **ABAIXO** (a última reta).
+2. DADO, ACIMA, ABAIXO: é a descida do dado, a que está escrita na lousa da s12. Conte: ele foi **ACIMA 6** vezes e **ABAIXO 5**.
+3. Os Contáveis contam de seis em seis: seis é **UM ZERO**. Suba (ou desça) a pé pela beirada até a tranca e escreva, em cima, **UM ZERO**; embaixo, **CINCO** (ou ZERO CINCO). Cada toque numa casa passa ao algarismo seguinte.
+4. Puxe o punho embaixo do nicho. Errado: a Casa recusa e as casas voltam vazias.
+
+### Cap. 5, s14 — Cinza Fria, «Terra Firme» (o fogo que já passou; faixa 4; folha p44; `tools/verify_c5_cinzafria.mjs`)
+
+A verga pede: FOGO IGUAL ANTES ENTÃO ABRIR CONFIRMADO. O fogo já aconteceu: é preciso descobrir **em que ordem** as fogueiras arderam, escrevê-la na parede, e o fogo repete.
+
+**Como a sala funciona.** A frase da parede («ACENDER _ ENTÃO _ ENTÃO _ ...») acende uma fogueira por tempo. Cada fogueira arde um tempo por acha (conte os cavaletes de ferro na borda: 2 ou 3). Meio tempo depois de pegar, a corda de cima dela se parte
+e a pedra que ela segurava (a que tem o nome dela) cai na outra ponta da viga: na lenha crua, tapa; no fogo, apaga e deixa **achas pretas**; na cinza, pousa em cima.
+
+**O que se vê ao entrar:** TRÊS cinza inteira, com a pedra de UM em cima · ZERO, QUATRO e CINCO cinza inteira · UM achas pretas, com a pedra de CINCO em cima · DOIS lenha crua, com a pedra de ZERO embaixo e a de QUATRO por cima; a corda de DOIS está inteira.
+
+1. DOIS nunca ardeu (lenha crua, corda inteira). As outras cinco, sim.
+2. A pedra de UM caiu em TRÊS e a achou já em cinza: TRÊS ardeu três tempos antes. UM vem pelo menos **três** lugares depois de TRÊS.
+3. A pedra de CINCO apagou UM no meio do fogo: CINCO veio depois de UM, logo em seguida.
+4. São cinco lugares: TRÊS é o 1º, UM o 4º, CINCO o 5º.
+5. Sobram ZERO e QUATRO no meio; a pedra de ZERO está por baixo da de QUATRO: ZERO veio antes.
+
+**Resposta: TRÊS · ZERO · QUATRO · UM · CINCO** (a sexta casa fica vazia).
+
+**Como se põe a andar:** com o giz, escreva os cinco nomes. Com a face **ENTÃO**, deslize o dado do anel **SENTENÇA**, ao pé da parede, até o anel **FOGO**, ao pé da pira, e recolha-o com o **DE NOVO** na mão: o eco segura o rastro. Ponha o dado de **Fogo** na tigela da
+parede: a frase arde, a luz corre até a pira, tudo volta ao que era antes do fogo e ele acontece outra vez. Se as marcas ficarem iguais, a porta abre. Se não, a Casa recusa: a cinza de antes volta, e o giz e o rastro se apagam.
+
+**A folha p44 (segredo):** o vão baixo da parede do sul diz ACENDER TODOS BRASEIRO ENTÃO ABRIR CONFIRMADO. Todas as seis numa frase só: **TRÊS · UM · CINCO · DOIS · ZERO · QUATRO** (ou os dois últimos trocados). Dá antes ou depois da porta.
+
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
 | # | Quando | Glifo | Resposta certa (as outras opções) |

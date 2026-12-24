@@ -213,7 +213,7 @@ console.log('7. O giz e as palavras');
     }
   check(mal <= 7, `os seis nomes riscados com a mão tremida: ${360 - mal} de 360 lidos certo`);
   const Voc = vocabulario();
-  const usa = ['acender', 'igual', 'antes', 'abrir', 'conf', 'todos', 'brasa', ...N];
+  const usa = ['acender', 'igual', 'antes', 'abrir', 'conf', 'todos', 'brasa', 'sentenca', ...N];
   const falta = usa.filter((w) => !Voc.get(w)?.fortes);
   check(!falta.length, `tudo o que a sala pede já foi ensinado (${usa.join(', ')}; ENTÃO é a face 5)${falta.length ? `; FALTAM ${falta.join(', ')}` : ''}`);
   check(!Voc.get('fogo')?.fortes, 'FOGO é nova: aprende-se no patamar da entrada (a palavra acende primeiro, e o fogo pega depois), antes de ser pedida na verga');

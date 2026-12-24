@@ -4,7 +4,7 @@
 // O FUNDO DA CALHA ESCORREGA, A BEIRADA SE ANDA: entre `S0` e `FIM` metros da ponta de baixo, quem pisa no fundo vai; ninguém sobe por ele. Na beirada de
 // pedra, do lado da parede, anda-se para baixo e para cima. Nunca para, nunca volta, e acaba sempre no lago.
 export const E = {
-  S0: 2.0, // (m) antes disto, a soleira: chão de andar
+  S0: 3.4, // (m) antes disto, a soleira: chão de andar (quem volta pela beirada chega à boca sem escorregar no fim)
   FIM: 2.2, // (m) antes da ponta de baixo, onde se fica de pé
   BASE: 3.4, // m/s
   MAX: 4.6, // para a frente

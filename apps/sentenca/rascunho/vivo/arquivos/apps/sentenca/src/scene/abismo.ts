@@ -761,9 +761,9 @@ function florDoLago(kit: Kit, pe: { x: number; z: number }, luzes: Emitter[]) {
     polygonOffset: true,
     polygonOffsetFactor: -2,
     polygonOffsetUnits: -6,
-    vertexShader: 'varying vec3 vW; uniform vec3 uO; varying vec3 vE; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz - uO; vE = cameraPosition - uO; gl_Position = projectionMatrix * viewMatrix * w; }',
+    vertexShader: 'attribute float fundura; varying float vF; varying vec3 vW; uniform vec3 uO; varying vec3 vE; void main(){ vF = fundura; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz - uO; vE = cameraPosition - uO; gl_Position = projectionMatrix * viewMatrix * w; }',
     fragmentShader: /* glsl */ `
-      uniform vec4 uF[${luzes.length}]; uniform float uT; uniform float uDim; uniform vec2 uPe; varying vec3 vW; varying vec3 vE;
+      uniform vec4 uF[${luzes.length}]; uniform float uT; uniform float uDim; uniform vec2 uPe; varying vec3 vW; varying vec3 vE; varying float vF;
       float h(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
       float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1.0, 0.0)), f.x), mix(h(i + vec2(0.0, 1.0)), h(i + 1.0), f.x), f.y); }
       void main(){
@@ -772,7 +772,9 @@ function florDoLago(kit: Kit, pe: { x: number; z: number }, luzes: Emitter[]) {
         vec2 d = q / max(r, 0.01);
         float dist = length(vW - vE);
         // o fundo: escurece longe da queda, em manchas compridas
-        float esc = smoothstep(2.2, 8.0, r) * (0.5 + 0.38 * n(vW.xz * vec2(0.22, 0.55) + vec2(uT * 0.05, 0.0)));
+        float esc = smoothstep(2.2, 8.0, r) * (0.5 + 0.38 * n(vW.xz * vec2(0.22, 0.55) + vec2(uT * 0.05, 0.0))) * (0.15 + 0.85 * smoothstep(0.0, 0.45, vF));
+        float margem = 1.0 - smoothstep(0.03, 0.13, abs(vF - 0.09 - 0.05 * sin(uT * 0.7 + n(vW.xz * 0.6) * 6.0)));
+        margem *= smoothstep(0.3, 0.6, n(vW.xz * 1.9 + uT * 0.06));
         // a espuma: cheia no pé, depois em renda, sempre andando para fora
         float w = n(q * 1.5 - d * uT * 0.75) * 0.62 + n(q * 3.3 - d * uT * 1.1) * 0.38;
         float esp = smoothstep(0.5, 0.62, w + 0.62 - r / 4.6) * (1.0 - smoothstep(3.6, 5.6, r));
@@ -785,7 +787,7 @@ function florDoLago(kit: Kit, pe: { x: number; z: number }, luzes: Emitter[]) {
         float fundo = smoothstep(0.35, 0.95, -o) * some * 0.75;
         vec3 cor = vec3(0.013, 0.01, 0.03); // (cor linear)
         float alfa = clamp(esc + fundo, 0.0, 0.86);
-        float luz = clamp(esp * 0.92 + claro * 0.95, 0.0, 1.0);
+        float luz = clamp(esp * 0.92 + claro * 0.95 + margem * 0.5, 0.0, 1.0);
         // (perto de um braseiro aceso, a crista dos anéis é quente)
         float brasa = 0.0;
         for (int i = 0; i < ${luzes.length}; i++) if (uF[i].w > 0.5) brasa += exp(-length(uF[i].xz - vW.xz) / 6.5) * min(1.0, uF[i].w / 20.0);
@@ -811,7 +813,10 @@ function florDoLago(kit: Kit, pe: { x: number; z: number }, luzes: Emitter[]) {
         #include <colorspace_fragment>
       }`,
   });
-  const g = new THREE.PlaneGeometry(25, 27).rotateX(-Math.PI / 2).translate(0, AB.AGUA + 0.02, -13);
+  // (com a fundura de cada ponto: a margem fica rasa e clara, com uma renda que vai e vem)
+  const g = new THREE.PlaneGeometry(25, 27, 36, 39).rotateX(-Math.PI / 2).translate(0, AB.AGUA + 0.02, -13);
+  const p = g.attributes.position;
+  g.setAttribute('fundura', new THREE.Float32BufferAttribute(Array.from({ length: p.count }, (_, i) => Math.max(-0.5, Math.min(1.5, AB.AGUA - fundoY(p.getX(i), p.getZ(i))))), 1));
   const m = new THREE.Mesh(g, mat);
   m.renderOrder = 2;
   m.userData.noCollide = m.userData.noPlan = m.userData.noShadow = true;
