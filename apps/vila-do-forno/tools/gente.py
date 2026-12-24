@@ -3,8 +3,13 @@ def legs(r,w,hip,sp,m,boot,L=9,rad=2.3,ph=0,amp=.0,foot=(2.5,3.6,2.1)):
     for s in(-1,1):
         a=sin(ph+(0 if s>0 else pi))*amp; lift=max(0,cos(ph+(0 if s>0 else pi)))*amp*3.2
         r.push((s*sp,0,hip)); fy,fz=sin(a)*L,-cos(a)*L+lift; r.C(m,(0,0,0),(0,fy*.8,fz*.72),rad+.25,rad,6,tex=folds()); r.C(boot,(0,fy*.75,fz*.68),(0,fy,fz+1.4),rad*.98,rad*1.02,4); r.E(boot,(0,fy+1.1,fz+1.5),foot); r.pop()
+FESTA=[None]   # as poses de comemoração: (braço direito, braço esquerdo), de 0 (abaixado) a 1 (lá em cima), e o balanço da mão
 def arms(r,sx,sz,up,hand,ph=0,amp=0,L=8,rad=1.9,hr=2.1,out=.28,bend=.25,cuff=None):
     for s in(-1,1):
+        if FESTA[0]:
+            q,g_=FESTA[0][0 if s>0 else 1],FESTA[0][2]; an=.35+q*2.35; r.push((s*sx,0,sz)); e=(s*sin(an)*L*.6,.8*q,-cos(an)*L*.6); an2=an+.35*q+g_*s*.5; h=(e[0]+s*sin(an2)*L*.5,1.6*q,e[2]-cos(an2)*L*.5); r.C(up,(0,0,0),e,rad+.35,rad,5,tex=folds()); r.C(up,e,h,rad,rad*.92,5)
+            if cuff: r.E(cuff,h,(rad+.35,rad+.35,1.1))
+            r.E(hand,(h[0]+s*sin(an2)*1.2,h[1],h[2]-cos(an2)*1.2),hr); r.pop(); continue
         a=-sin(ph+(0 if s>0 else pi))*amp; r.push((s*sx,0,sz),(a+.0,0,0)); e=(s*sin(out)*L*.55,0,-cos(out)*L*.55); h=(e[0]+s*sin(out*.5)*L*.45,e[1]+sin(bend+abs(a)*.6)*L*.45,e[2]-cos(bend)*L*.45)
         r.C(up,(0,0,0),e,rad+.35,rad,5,tex=folds()); r.C(up,e,h,rad,rad*.92,5)
         if cuff: r.E(cuff,h,(rad+.35,rad+.35,1.1))
