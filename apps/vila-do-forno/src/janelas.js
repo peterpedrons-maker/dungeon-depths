@@ -19,7 +19,7 @@ export const criaHeroi = ({ boneco, pinteHeroi }) => abreJanela((j, fecha) => {
 const barra = (v, m, cl = '') => { const b = el('span', 'vida ' + cl), n = el('span'); n.style.width = Math.min(100, (100 * v) / m) + '%'; b.append(n); return b; };
 const hora = (s) => `${Math.floor(s / 3600)}h ${String(Math.floor(s / 60) % 60).padStart(2, '0')}min`;
 export const menuJogo = ({ estado, boneco, lugar, i = 0, aba: aba0 = 'Time', guarda }) => abreJanela((j, fecha) => {
-  let aba = aba0, quem = i, item = null; const caixa = el('div', 'rpg'), nav = el('nav'), corpo = el('div', 'corpo');
+  let aba = aba0, quem = i, item = null, lugarEq = 'cabeca'; const caixa = el('div', 'rpg'), nav = el('nav'), corpo = el('div', 'corpo');
   const PAG = {
     Time() {
       const lista = el('div', 'trio-abas'); estado.time.forEach((f, k) => { const b = botao('', '', () => { quem = k; voz(R.figDe(f), { v: 0.7 }); mostra(); }); b.append(foto(R.figDe(f)), el('span', '', R.nomeDe(f))); b.setAttribute('aria-pressed', k === quem); b.dataset.e = R.dados(f).el; lista.append(b); });
@@ -28,6 +28,18 @@ export const menuJogo = ({ estado, boneco, lugar, i = 0, aba: aba0 = 'Time', gua
       const txt = el('div'); txt.append(el('h2', '', `${R.nomeDe(f)}  Nv ${f.nivel}`), ((q) => { q.prepend(ico(d.el, 'mini'), ' '); return q; })(el('p', '', `${R.ELEMENTOS[d.el].nome} · ${d.papel} · ${f.forma ? `era ${R.PARCEIROS[f.id].nome}` : `evolui a partir do nível ${R.NV_EVOLUI}`}`)), el('p', '', R.PARCEIROS[f.id].diz)); const selos = el('p', 'selos'); selos.append(comIco('laco', `Laço ${f.laco}`), comIco('trofeu', `Venceu ${f.lutas}`), comIco('relogio', `Cansou ${f.cansou}`)); txt.append(selos);
       const mimo = botao(f.mimo ? 'Fazer carinho' : 'Já está feliz', 'mini', () => { R.muda(f, 'laco', 4); f.mimo = false; guarda(); som.toca('carinho'); voz(R.figDe(f), { t: 0.12 }); mostra(); }, 'laco', null); mimo.disabled = !f.mimo; txt.append(mimo); if (!f.forma) txt.append(' ', botao('Ver caminhos', 'mini', () => { aba = 'Caminhos'; mostra(); }, 'caminhos', 'aba')); ficha.append(rosto, txt, st);
       const gs = el('ul', 'golpes'); for (const id of f.golpes) { const x = R.GOLPES[id], li = el('li'); li.dataset.e = x.el; const cu = el('i'); if (x.custo) cu.append(...Array.from({ length: x.custo }, () => ico('folego', 'mini'))); else cu.append('+2', ico('folego', 'mini')); li.append(comIco(x.el, x.nome), cu, el('small', '', (x.poder ? `${R.ELEMENTOS[x.el].nome} ${x.poder}. ` : '') + x.diz)); gs.append(li); } corpo.replaceChildren(lista, ficha, gs);
+    },
+    Equipar() { // três lugares em cada Feito; embaixo, o que serve no lugar escolhido, com a diferença que faz
+      const lista = el('div', 'trio-abas'); estado.time.forEach((f, k) => { const b = botao('', '', () => { quem = k; voz(R.figDe(f), { v: 0.7 }); mostra(); }); b.append(foto(R.figDe(f)), el('span', '', R.nomeDe(f))); b.setAttribute('aria-pressed', k === quem); b.dataset.e = R.dados(f).el; lista.append(b); });
+      const f = estado.time[quem], vagas = el('div', 'trio-abas vagas'); for (const [k, t] of Object.entries(R.LUGAR_EQ)) { const id = f.equip[k], b = botao('', id ? '' : 'vazia', () => { lugarEq = k; mostra(); }); const tx = el('span', '', t); tx.append(el('b', '', id ? R.EQUIPOS[id].nome : 'vazio')); b.append(ico(id ?? 'equipar', id ? '' : 'sombra'), tx); b.setAttribute('aria-pressed', k === lugarEq); vagas.append(b); }
+      const antes = R.numeros(f).map(Math.round), dl = el('p', 'selos'); R.STATUS.forEach((t, k) => dl.append(comIco(R.ICO_STATUS[k], `${t} ${antes[k]}`)));
+      const ul = el('ul', 'golpes'), posto = f.equip[lugarEq], muda = (id) => { R.equipa(f, lugarEq, id, estado.equip); som.toca(id ? 'guarda' : 'volta'); guarda(); mostra(); };
+      const linha = (id, seu) => {
+        const x = R.EQUIPOS[id], li = el('li', seu ? 'hoje' : ''), d = seu ? null : R.numeros({ ...f, equip: { ...f.equip, [lugarEq]: id } }).map((v, k) => Math.round(v) - antes[k]); li.append(comIco(id, x.nome), el('i', 'quanto', seu ? 'usando' : `×${estado.equip[id]}`), el('small', '', [R.textoEq(id) + (x.mais ? '.' : ''), x.diz].filter((s) => s.length > 1).join(' ')));
+        if (d?.some((v) => v)) { const m = el('small', 'muda'); d.forEach((v, k) => v && m.append(el('b', v > 0 ? 'sobe' : 'desce', `${R.STATUS[k]} ${antes[k]} → ${antes[k] + v}`), ' ')); li.append(m); } li.append(botao(seu ? 'Tirar' : 'Pôr', 'mini', () => muda(seu ? null : id), null, null)); return li;
+      };
+      if (posto) ul.append(linha(posto, true)); for (const [id, x] of Object.entries(R.EQUIPOS)) if (x.em === lugarEq && estado.equip[id] > 0) ul.append(linha(id, false));
+      corpo.replaceChildren(lista, vagas, dl, ...(ul.children.length ? [ul] : [el('p', '', `Você não tem nada para ${{ cabeca: 'a cabeça', corpo: 'o corpo', amuleto: 'pendurar de amuleto' }[lugarEq]}. As lojas vendem, e há baús escondidos pelos caminhos.`)]));
     },
     Caminhos() { // o óbvio aparece inteiro; os outros são sombras com uma dica, e mostram os pedidos quando a nota passa da metade
       const lista = el('div', 'trio-abas'); estado.time.forEach((f, k) => { const b = botao('', '', () => { quem = k; voz(R.figDe(f), { v: 0.7 }); mostra(); }); b.append(foto(R.figDe(f)), el('span', '', R.nomeDe(f))); b.setAttribute('aria-pressed', k === quem); b.dataset.e = R.dados(f).el; lista.append(b); });
@@ -50,6 +62,6 @@ export const menuJogo = ({ estado, boneco, lugar, i = 0, aba: aba0 = 'Time', gua
       const m = botao(som.ajuste.mudo ? 'Ligar o som' : 'Desligar o som', '', () => { som.muda('mudo', !som.ajuste.mudo); mostra(); }, som.ajuste.mudo ? 'mudo' : 'som'); f.append(linha('musica', 'nota', 'Música'), linha('efeitos', 'som', 'Efeitos e ambiente'), m); corpo.replaceChildren(el('h2', '', 'Som'), f, el('p', '', 'Fica guardado neste aparelho.'));
     },
   };
-  const mostra = () => { nav.replaceChildren(...Object.keys(PAG).map((a) => { const b = botao(a, '', () => { aba = a; item = null; mostra(); nav.querySelector('[aria-pressed=true]')?.focus(); }, { Time: 'time', Caminhos: 'caminhos', Mochila: 'mochila', Mapa: 'mapa', Personagem: 'pessoa', Elementos: 'elementos', Som: 'nota' }[a], 'aba'); b.setAttribute('aria-pressed', a === aba); return b; }), botao('Tela inicial', 'aux', () => fecha('inicio'), 'casa'), botao('Fechar', 'fecha ouro', () => fecha(null), 'fechar', null)); PAG[aba](); };
+  const mostra = () => { nav.replaceChildren(...Object.keys(PAG).map((a) => { const b = botao(a, '', () => { aba = a; item = null; mostra(); nav.querySelector('[aria-pressed=true]')?.focus(); }, { Time: 'time', Equipar: 'equipar', Caminhos: 'caminhos', Mochila: 'mochila', Mapa: 'mapa', Personagem: 'pessoa', Elementos: 'elementos', Som: 'nota' }[a], 'aba'); b.setAttribute('aria-pressed', a === aba); return b; }), botao('Tela inicial', 'aux', () => fecha('inicio'), 'casa'), botao('Fechar', 'fecha ouro', () => fecha(null), 'fechar', null)); PAG[aba](); };
   caixa.append(nav, corpo); j.replaceChildren(caixa); mostra();
 });

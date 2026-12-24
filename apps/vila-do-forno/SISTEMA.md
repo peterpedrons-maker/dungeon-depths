@@ -17,6 +17,10 @@
 - **A tela da luta:** o cenário ocupa a tela inteira; a vida fica no pé de cada bicho, o plano do adversário num balão em cima dele, e embaixo só uma barra fina
   de comandos, que some durante os golpes (o Pedro achou ruim a versão com seis fichas nos cantos e o painel grande).
 - **Na luta, um time fica de frente para o outro.** Música, efeitos sonoros e uma interface de RPG, com ícones.
+- **O time é um só, do começo ao fim.** Escolhe-se no começo e viaja-se com ele: evolui, treina, veste. **Ninguém captura bicho do mato** (não é um jogo de coleção).
+- **Os Feitos que desafiam:** bem mais para a frente, alguns Feitos muito fortes, **na última fase**, ficam parados em cantos do mundo. Fala-se com um deles, ele aceita uma luta
+  e, se o jogador vence, ganha **aquele Feito na primeira forma**, que passa a poder entrar no time. É assim, e só assim, que o time muda.
+- **Há equipamentos.**
 - **Vai-se a todo lugar andando.** O mapa-múndi só guia; transporte mais rápido, talvez, bem mais para a frente.
 
 O resto desta página são os detalhes, e pode mudar.
@@ -51,6 +55,28 @@ Forte: dano × 1,5. Fraco: × 0,67.
 Cada um pode virar outras três das nove formas, conforme o treino e o convívio. Golpes novos nos níveis 3 e 5, e o golpe da forma ao evoluir (a partir do
 nível 8, umas 15 lutas).
 
+## Os equipamentos (no jogo)
+
+Cada Feito tem três lugares: **cabeça**, **corpo** e **amuleto**. Cabeça e corpo mudam os números; o amuleto muda o jeito de lutar. Põe-se no menu, em **Equipar**, que mostra
+quanto cada atributo sobe ou desce antes de trocar. Tudo em `EQUIPOS` (`src/regras.js`).
+
+| Onde | Peças |
+|---|---|
+| Tomé, na Vila | Chapéu de palha, Gorro de lã, Lenço xadrez, Colete de juta, Sino de barro (40 a 80 moedas) |
+| Pinho, em Nogueiral | Faixa de corrida, Capacete de noz, Coroa de flores, Cinto de tora, Capa de folhas, Pena leve, Espelhinho (110 a 170) |
+| Baús escondidos, dois por lugar | Pena leve e Gorro (estrada) · Raminho de hortelã e 60 moedas (Nogueiral) · **Emenda de ouro** e 90 moedas (as Raízes) |
+| Vitórias | Lenço azul (o mascarado) · Cachecol do Tiritão |
+
+Amuletos: o **Sino** dá 2 de fôlego no começo; a **Pena** adianta a primeira vez; o **Espelhinho** corta pela metade o primeiro golpe; a **Hortelã** cura um pouco a cada vez; a
+**Emenda de ouro** segura o Feito com 1 de vida, uma vez por luta.
+
+## Os Feitos que desafiam (a fazer, mais para a frente)
+
+- São os seis **Guardiões** (um por elemento, `MUNDO.md`) e mais alguns pelo mundo. Ficam parados, à vista, com o nível em cima: dá para achar cedo e voltar muito depois.
+- A luta só começa se o jogador falar com ele e aceitar. Perder não custa nada além de acordar na vila.
+- Vencido, ele vai embora e deixa o Feito na **primeira forma**, no nível 1. Com mais de três Feitos, escolhe-se quem viaja numa casa da vila (a definir: qual).
+- O recém-chegado precisa alcançar os outros sem virar trabalho: ganha experiência em dobro até chegar perto do nível do time (proposta).
+
 ## A estrada
 
 Os grupos de três andam à vista, com o nível em cima. Campo: nível 1 a 3; barreiro, depois da ponte: 4 a 6; mata: 7 a 9. Eles voltam quando o time
@@ -60,17 +86,18 @@ time de graça.
 ## A dificuldade
 
 **Pedido do Pedro:** lutas divertidas e desafiadoras; no começo, nada de dificuldade; conforme o jogo avança, ela tem de aparecer. A regra que seguimos: **difícil no automático, vencível com
-cabeça.** `tools/simula.mjs` joga cada trecho de três jeitos e acusa se sair da meta (time descansado, no nível do lugar):
+cabeça.** `tools/simula.mjs` joga cada trecho de três jeitos e acusa se sair da meta (time descansado, no nível do lugar, com o equipamento que se costuma ter ali; `sem`
+no fim da linha mede sem equipamento: quem pensa ainda vence de 82 a 100%):
 
 | Trecho | Quem pensa | Quem só bate forte | Quem aperta qualquer botão |
 |---|---|---|---|
 | Campo, 1–3 | 100% | 100% | 95% |
-| Barreiro, 4–6 | 100% | 90 a 98% | 74 a 90% |
-| **O mascarado**, 5–7 | 99% | 20 a 60% | 14 a 24% |
-| Mata, 7–9 | 100% | 90% | 72 a 77% |
-| Nogueiral, 10–13 | 97% | 80% | 64% |
-| As Raízes, 14–16 | 97% | 75 a 82% | 58 a 68% |
-| **Tiritão**, no nível 17 | 100% | 68% | 57% |
+| Barreiro, 4–6 | 100% | 94 a 98% | 71 a 89% |
+| **O mascarado**, 5–7 | 99% | 40 a 82% | 25 a 27% |
+| Mata, 7–9 | 99% | 90% | 60 a 70% |
+| Nogueiral, 10–13 | 99% | 83 a 90% | 68 a 71% |
+| As Raízes, 14–16 | 99% | 81 a 87% | 65 a 72% |
+| **Tiritão**, no nível 17 | 100% | 67% | 69% |
 
 - **Quem pensa** se protege quando o balão avisa um golpe forte, cura na hora certa e derruba primeiro quem ameaça.
 - **O que endurece com o nível:** os números deles (`TABELA`, em `regras.js`), a frequência dos golpes fortes, e a esperteza: escolhem quem está fraco e quem leva mais dano.
@@ -84,5 +111,5 @@ Em **`BICHOS.md`**: os 100 (aprovado), até três evoluções, a nota de cada ca
 
 ## Ideias guardadas (nada disto está no jogo)
 
-Trazer novos parceiros para o time · emendas de ouro e esmaltes como equipamento · Ivo, o rival, com um time que cresce junto · a luta de Alva que vira
+Ivo, o rival, com um time que cresce junto · a luta de Alva que vira
 conversa · mestres que ensinam golpes.
