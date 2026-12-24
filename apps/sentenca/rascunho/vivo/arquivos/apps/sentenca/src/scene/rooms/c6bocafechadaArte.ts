@@ -8,7 +8,8 @@ import { rng } from '../fundo';
 import { fxDim } from '../fx';
 import type { Inscription } from '../inscription';
 import type { Kit } from '../kit';
-import { emCinza, enfeite, graos, lascas, Luz6, paredeDeFolhas, pedra6, type Fio6 } from './c6arte';
+import { gizCinza } from './c6amaisnovaArte';
+import { enfeite, graos, lascas, Luz6, paredeDeFolhas, pedra6, type Fio6 } from './c6arte';
 import { Malha, type Em } from './c5quasesemsomArte';
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -49,7 +50,7 @@ export function comecaS3(S: SalaS3) {
   U.uX.value.set(1, 1, 1, 0);
   const celas = S.celas.map(() => {
     const u = new Luz6(4);
-    return { U: u, liso: pedra6(u, { tom: 0.98, amb: 0.05 }), pecas: pedra6(u, { geo: true, amb: 0.05 }), chao: pedra6(u, { lajes: [0.8, 0.8], tom: 0.92, amb: 0.07 }) };
+    return { U: u, teto: pedra6(u, { tom: 0.45, amb: 0.05 }), liso: pedra6(u, { tom: 0.98, amb: 0.05 }), pecas: pedra6(u, { geo: true, amb: 0.05 }), chao: pedra6(u, { lajes: [0.8, 0.8], tom: 0.92, amb: 0.07 }) };
   });
   return {
     U,
@@ -212,7 +213,7 @@ export function caixaS3(kit: Kit, A: ArteS3, S: SalaS3) {
     const [w, d] = [x1 - x0, z1 - z0];
     if (lado === 'E') liso(new THREE.PlaneGeometry(d - E, alto).rotateY(Math.PI / 2).translate(x0 + 0.006, alto / 2, (z0 + E + z1) / 2), C.liso);
     else liso(new THREE.PlaneGeometry(xb - xa, alto).translate((xa + xb) / 2, alto / 2, z0 + 0.006), C.liso);
-    liso(new THREE.PlaneGeometry(w, d).rotateX(Math.PI / 2).translate((x0 + x1) / 2, alto - 0.006, (z0 + z1) / 2), C.liso);
+    liso(new THREE.PlaneGeometry(w, d).rotateX(Math.PI / 2).translate((x0 + x1) / 2, alto - 0.006, (z0 + z1) / 2), C.teto);
     liso(new THREE.PlaneGeometry(xb - xa, (lado === 'E' ? z1 : z1) - (lado === 'E' ? z0 + E : z0)).rotateX(-Math.PI / 2).translate((xa + xb) / 2, 0.008, ((lado === 'E' ? z0 + E : z0) + z1) / 2), C.chao);
   });
   kit.group.add(F.malha(A.pecas));
@@ -274,7 +275,7 @@ const PELE = { q: 0.018, liso: 0.7, lascas: 0 };
 // alguém, de frente, com 0,9 m: o manto, os pés, a cabeça
 function corpo(M: Malha) {
   for (const s of [-1, 1]) M.ret(s * 0.085 - 0.05, s * 0.085 + 0.05, 0, 0.16, 0, 0.055, RETO, { ...PELE, k: 1.3 });
-  M.bloco([[-0.2, 0.13], [0.2, 0.13], [0.14, 0.64], [-0.14, 0.64]], 0, 0.085, RETO, { ...PELE, k: 1.5 });
+  M.bloco([[-0.2, 0.13], [0.2, 0.13], [0.14, 0.64], [-0.14, 0.64]], 0, 0.085, RETO, { ...PELE, k: 0.95 });
   disco(M, 0, 0.78, 0.115, 0, 0.09, RETO, 1.6);
 }
 export interface Figura {
@@ -325,8 +326,9 @@ export function relevoS3(kit: Kit, A: ArteS3, w: 'sem' | 'fora', x: number, z: n
     // o livro, aberto: a capa escura, e duas folhas claras que descem para a lombada
     const l = new Malha(6447);
     for (const s of [-1, 1]) {
-      l.bloco([[s < 0 ? -0.29 : 0, 0], [s < 0 ? 0 : 0.29, 0], [s < 0 ? 0 : 0.29, s < 0 ? 0.27 : 0.33], [s < 0 ? -0.29 : 0, s < 0 ? 0.33 : 0.27]], 0, 0.03, RETO, { ...PELE, k: 0.7 });
-      l.bloco([[s < 0 ? -0.265 : 0.012, 0.035], [s < 0 ? -0.012 : 0.265, 0.035], [s < 0 ? -0.012 : 0.265, s < 0 ? 0.27 : 0.345], [s < 0 ? -0.265 : 0.012, s < 0 ? 0.345 : 0.27]], 0.02, 0.06, RETO, { ...PELE, q: 0.012, k: 2.4 });
+      const q = (a0: number, a1: number, b0: number, b1: number, c: number, d: number): [number, number][] => (s < 0 ? [[-a1, b1], [-a0, b0], [-a0, b0 + c], [-a1, b1 + d]] : [[a0, b0], [a1, b1], [a1, b1 + d], [a0, b0 + c]]);
+      l.bloco(q(0, 0.27, 0, 0.09, 0.24, 0.26), 0, 0.03, RETO, { ...PELE, k: 0.45 });
+      l.bloco(q(0.016, 0.245, 0.03, 0.115, 0.215, 0.235), 0.02, 0.06, RETO, { ...PELE, q: 0.01, k: 2.2 });
     }
     const livro = new THREE.Group();
     g.add(livro);
@@ -334,14 +336,14 @@ export function relevoS3(kit: Kit, A: ArteS3, w: 'sem' | 'fora', x: number, z: n
     const f: Figura = {
       g: livro, de: 0.68, ate: PX, on: false,
       poe(k) {
-        livro.position.y = PE + 0.29 * k + Math.sin(Math.PI * k) * 0.22;
+        livro.position.y = PE + 0.27 * k + Math.sin(Math.PI * k) * 0.22;
         livro.position.z = D0 + 0.09 * Math.min(1, k * 3);
         livro.rotation.z = -0.1 * (1 - k) + Math.sin(Math.PI * k) * 0.25;
         const q = Math.max(0, Math.min(1, k * 1.6 - 0.6));
         for (const b of bracos) {
-          b.cima.rotation.z = b.s * (0.95 - 0.55 * q);
-          b.baixo.rotation.z = b.s * (-1.75 + 2.9 * q);
-          b.baixo.position.z = 0.01 + 0.07 * q;
+          b.cima.rotation.z = b.s * (0.95 - 0.35 * q);
+          b.baixo.rotation.z = b.s * (-1.75 + 2.75 * q); // (abertas, de palmas para cima; depois, por baixo do livro)
+          b.baixo.position.z = 0.01 + 0.1 * q;
         }
       },
     };
@@ -449,7 +451,7 @@ export function desenhoCondenado() {
   return t;
 }
 export function condenadoS3(kit: Kit, x: number, z: number) {
-  const m = emCinza(new THREE.MeshLambertMaterial({ map: desenhoCondenado(), transparent: true, emissive: 0x23262a, depthWrite: false }), 1.8);
+  const m = gizCinza(new THREE.MeshLambertMaterial({ map: desenhoCondenado(), transparent: true, emissive: 0x23262a, depthWrite: false }), 1.9, true);
   const d = enfeite(new THREE.Mesh(new THREE.PlaneGeometry(CONDENADO.w, CONDENADO.h), m));
   d.rotation.y = -Math.PI / 2;
   d.position.set(x - 0.02, CONDENADO.y, z);

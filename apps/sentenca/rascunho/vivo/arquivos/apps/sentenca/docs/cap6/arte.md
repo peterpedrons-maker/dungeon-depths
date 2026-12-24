@@ -1,5 +1,7 @@
 # Capítulo 6 · Atravessar · a arte (quadro de estilo, proposta do `cenografo`)
 
+> **APROVADO pelo Pedro (24/12):** a arte das salas 1 e 2 e do portão (v415). Não mexer sem pedido dele.
+
 > Só para ver: `?vitrine=cap6` (`src/scene/rooms/cap6estilo.ts`; peças comuns em `src/scene/fundo.ts`). Fora do jogo, sem puzzle, nada salvo.
 > Captura: `capitulos/cap6.png` na pasta de rascunho da sessão (1600×900).
 

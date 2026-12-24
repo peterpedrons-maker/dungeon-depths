@@ -18,6 +18,7 @@ import { palavras, semONao, tresVerdades, type FraseBoca, type Onde } from '../c
 import { solido } from './c4kit';
 import { stairs } from './shell';
 import { caixaS3, comecaS3, condenadoS3, corredorDaPorta, lousaS3, pecaDaLousa, relevoS3, soltaONao, vidaS3, type Figura } from './c6bocafechadaArte';
+import { DA_TABUA, gizCinza } from './c6amaisnovaArte';
 import { corredor6, emCinza, noQuadro, type Fio6 } from './c6arte';
 import { olhaPara } from './c5kit';
 import { comeca6, frase, lamina, TEMA6, type LaminaDef } from './c6kit';
@@ -150,7 +151,7 @@ export function buildC6BocaFechada(ctx: Ctx): Room {
     const m = (a + b) / 2;
     const [x, z, nx, nz] = lado === 'E' ? [c.rect[2] + 0.012, m, 1, 0] : [m, c.rect[3] + 0.012, 0, 1];
     const nome = kit.inscribe({ words: ['sala', `n${c.n}`], x, y: 3.5, z, nx, nz, size: 0.42, chalk: true, longe: 4, seed: 6400 + i });
-    for (const q of nome.panels) emCinza(q.mat, 1.5);
+    for (const q of nome.panels) gizCinza(q.mat, 1.8, true);
     A.U.daFrase(nome, { forca: 1.5, alcance: 4 }); // (o nome acende a fachada dela)
   });
 
@@ -164,10 +165,10 @@ export function buildC6BocaFechada(ctx: Ctx): Room {
     const sai = soltaONao(ins, p, luz, () => ctx.nao.naoE(id));
     saidas.push(sai);
     // (de uma frase que não diz nada, não há NÃO que tirar: o dado passa por onde ele estava)
-    const nao = tiraNao(`${id}.nao`, ins, p, f.corpo!()[0], conf, (on) => {
+    const nao = tiraNao(`${id}.nao`, ins, p, f.corpo!()[0], conf, (on) => { // i18n-ok (um id)
       sai.muda(on);
       muda?.(on);
-    }); // i18n-ok (um id)
+    });
     // a mira gruda na frase por uma palavra que não encosta no NÃO (a coisa de que ela fala)
     f.alvo = ins.panels[0].mesh.position.clone();
     nao.ativo = () => !ctx.nao.naoE(id) || ctx.nao.riscada(nao.id);
@@ -197,7 +198,10 @@ export function buildC6BocaFechada(ctx: Ctx): Room {
     figuras.push(relevoS3(kit, A, w, x, z));
     const f = figuras[figuras.length - 1];
     const ins = kit.inscribe({ words: [w], x, y: 1.25, z: z + 0.03, nx: 0, nz: 1, size: 0.55, age: 0.08, seed: w === 'sem' ? 6440 : 6442 });
-    poeFrase(`mural_${w}`, ins, false, A.U.daFrase(ins, { forca: 2.3, alcance: 3.6 }), (on) => (f.on = on)); // i18n-ok (um id)
+    poeFrase(`mural_${w}`, ins, false, A.U.daFrase(ins, { forca: 2.3, alcance: 3.6 }), (on) => {
+      f.on = on;
+      if (ctx.here() && ctx.dark() <= 0) ctx.sfx('cap6', w === 'sem' ? 'livro' : 'pessoa', V(x, 2.6, z)); // (docs/cap6/som.md; na recusa, calado)
+    }); // i18n-ok (um id)
   };
   mural('sem');
   mural('fora');
@@ -206,7 +210,7 @@ export function buildC6BocaFechada(ctx: Ctx): Room {
   {
     const [x, z] = SALA.murais.condenado;
     condenadoS3(kit, x, z);
-    kit.inscribe({ words: ['condenado'], x: x - 0.02, y: 1.2, z, nx: -1, nz: 0, size: 0.4, chalk: true, seed: 6450 });
+    for (const q of kit.inscribe({ words: ['condenado'], x: x - 0.02, y: 1.2, z, nx: -1, nz: 0, size: 0.4, chalk: true, seed: 6450 }).panels) gizCinza(q.mat, 1.7, true);
   }
 
   // ══ AS LÂMINAS (as frases que não são do puzzle: docs/cap6/textos.md §3) ══
@@ -228,17 +232,17 @@ export function buildC6BocaFechada(ctx: Ctx): Room {
   A.U.linha(V(lx, ly + 1.12, lz - 1), V(lx, ly + 1.12, lz + 1), V(-1, 0, 0), { forca: 1.0, alcance: 3 });
   A.U.linha(V(lx, ly - 0.5, lz - 0.9), V(lx, ly - 0.5, lz + 0.9), V(-1, 0, 0), { forca: 0.8, alcance: 2.6 });
   boxes.push({ min: V(lx - 0.1, ly - 1.4, lz - 1.4), max: V(lx, ly + 1.4, lz + 1.4) });
-  for (let c = 0; c < 3; c++) for (const q of kit.inscribe({ words: ['sala', `n${c + 1}`], x: lx - 0.115, y: ly + 1.12, z: lz + (c - 1) * PZ, nx: -1, nz: 0, size: 0.24, chalk: true, longe: 4, seed: 6500 + c }).panels) emCinza(q.mat, 1.5);
+  for (let c = 0; c < 3; c++) for (const q of kit.inscribe({ words: ['sala', `n${c + 1}`], x: lx - 0.115, y: ly + 1.12, z: lz + (c - 1) * PZ, nx: -1, nz: 0, size: 0.24, chalk: true, longe: 3, seed: 6500 + c }).panels) gizCinza(q.mat, 1.8, true);
   const pecas = SALA.coisas.map((w, i) => {
     const g = new THREE.Group();
     g.add(pecaDaLousa(A, i));
     kit.group.add(g);
     const p0 = casa(i, 0);
     // (a palavra vai com a pedra; a peça não é uma frase, e está a giz)
-    const ins = kit.inscribe({ words: [w], x: p0.x - 0.05, y: p0.y, z: p0.z, nx: -1, nz: 0, size: 0.34, chalk: true, longe: 3, seed: 6510 + i });
+    const ins = kit.inscribe({ words: [w], x: p0.x - 0.05, y: p0.y, z: p0.z, nx: -1, nz: 0, size: 0.34, chalk: true, longe: 2, seed: 6510 + i });
     g.position.copy(p0);
     for (const q of ins.panels) {
-      emCinza(q.mat, 1.5);
+      gizCinza(q.mat, 2); // (a palavra da pedra que se move é a mais clara da lousa)
       q.mesh.position.sub(p0);
       g.add(q.mesh);
     }
@@ -258,8 +262,8 @@ export function buildC6BocaFechada(ctx: Ctx): Room {
     toque: (k) => {
       const [i, c] = [(k / 3) | 0, (k % 3) + 1];
       if (solved || ctx.dark() > 0 || onde[i] === c) return;
+      ctx.sfx('cap6', `peca_${SALA.coisas[i]}_${Math.abs(c - onde[i])}`, casa(i, c - 1)); // (docs/cap6/som.md)
       onde[i] = c;
-      ctx.sfx('cap5', 'tecla', casa(i, c - 1));
     },
     maoFora: true,
   };
@@ -278,6 +282,8 @@ export function buildC6BocaFechada(ctx: Ctx): Room {
     const p = ctx.die.pos;
     return dentro.find((c) => p.x > c.x0 - 0.3 && p.x < c.x1 && p.z > c.z0 - 0.3 && p.z < c.z1 && p.y < ALTO)?.n ?? 0;
   };
+  const naCela = (x: number, z: number) => dentro.some((c) => x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1);
+  let ficou = false; // (o som: o dado largado numa das três salas)
   const ondeDe = (): Onde => Object.fromEntries(SALA.coisas.map((w, i) => [w, onde[i]]));
   const aceita = () => tresVerdades(FRASES, ondeDe(), dadoEm(), (id) => ctx.nao.naoE(`${id}.nao`), (id) => ctx.nao.naoE(id)); // i18n-ok (um id)
   const recomeca = () => {
@@ -307,12 +313,13 @@ export function buildC6BocaFechada(ctx: Ctx): Room {
     entry: entrance.entry,
     start: V(SALA.mundo.entrada.x, PAT.y, Z1 - 0.9),
     startYaw: 0, // (de frente para o norte: os dois relevos, no fundo)
-    vistaSeguinte: () => doorK > 0 && noQuadro(ctx, [[X1, SALA.mundo.saida.z - 1], [X1, SALA.mundo.saida.z + 1]]),
+    vistaSeguinte: () => doorK > 0 && !DA_TABUA.tapa && noQuadro(ctx, [[X1, SALA.mundo.saida.z - 1], [X1, SALA.mundo.saida.z + 1]]),
     dressCorridor: corredor6(),
     fog: { color: '#0a0a0c', near: 18, far: 42 },
     ambient: { color: 0x9a9aa2, intensity: 1.7 },
     boxes: [...boxes, ...kit.boxes],
-    ambience: { size: 0.5, semMusica: true, quarto: { windTone: 0.1, caverna: 0 } },
+    // (docs/cap6/som.md) o ar parado; dentro de cada cubículo, mais curto ainda, e quase no limite de ouvir o próprio ouvido
+    ambience: { size: (x, z) => (naCela(x, z) ? 0.12 : 0.48), quarto: { windTone: 0.08, caverna: 0 }, raros: [{ som: 'c6ouvido', cada: [35, 80], quando: () => naCela(ctx.player.pos.x, ctx.player.pos.z) }] },
     surfaceAt: () => 'stone',
     eco: true,
     nao: true,
@@ -356,6 +363,9 @@ export function buildC6BocaFechada(ctx: Ctx): Room {
         A.U.uX.value.setComponent(i, ds.filter((f) => !ctx.nao.naoE(f.id)).length / ds.length); // (a luz que sai pelo vão é a das frases que ainda dizem)
       });
       for (const s of saidas) s.anda(dt);
+      const fica = dadoEm() > 0 && !ctx.nao.dado;
+      if (fica && !ficou && ctx.here()) ctx.sfx('cap6', 'dadoFica', ctx.die.pos); // (docs/cap6/som.md)
+      ficou = fica;
       forro.visible = doorK > 0;
       for (const l of laminas) l.anda(dt);
       pecas.forEach((g, i) => {
@@ -425,6 +435,7 @@ function tiraNao(id: string, ins: Inscription, p: number, corpo: THREE.Object3D,
     id,
     caixa: { min: c.clone().sub(m), max: c.clone().add(m) },
     confirmado: conf,
+    pedaco: true, // (docs/cap6/som.md)
     alvo: c.clone(),
     corpo: () => [corpo],
     riscar(on) {
