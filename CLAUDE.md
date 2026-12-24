@@ -58,7 +58,7 @@ sob `apps/`. Cada jogo é um projeto Vite completo e isolado: seu próprio `pack
   (gira/inclina/zoom, fica no ângulo que o jogador deixou), qualidade automática se o jogo ficar lento, céu com nuvens e serra em
   volta do vale (`src/game/sky.ts`), minimapa e mapa (M). Save em `localStorage`. Publicado em
   `/valdera/`.
-- `apps/valdera-classico/` — protótipo do Valdera no estilo dos MMOs clássicos em quadrados (câmera fixa de cima, tudo anda de
+- `apps/valdera-classico/` — **MUDOU DE CASA: continua em `peterpedrons-maker/Valdera` (publicado em https://peterpedrons-maker.github.io/Valdera/). Não trabalhe mais nesta cópia.** Protótipo do Valdera no estilo dos MMOs clássicos em quadrados (câmera fixa de cima, tudo anda de
   quadrado em quadrado). Nasceu de uma cópia do `apps/valdera` (mesmo mapa, modelos, itens e fórmulas), mas é um app separado.
   As regras ficam em `src/sim/tiles.ts` (TypeScript puro, sem Three.js: ocupação de quadrados, A*, alvo e golpe automático, IA,
   corpos com saque, renascimento), 5 classes (`data/classes.ts`): habilidades (prontas até o nível 40), caminhos e treino em `src/sim/data/skills.ts` (Guerreiro e Paladino) e `skills-outras.ts` (Caçadora, Bárbaro e Mago), moradores/lojas/missões em `src/sim/data/people.ts`, refino/encaixes/gravação em `src/sim/craft.ts`, acessórios e materiais em `src/sim/data/extras.ts`, armazém da conta em `src/sim/vault.ts` (balcões em `src/ui/Craft.tsx`).
