@@ -154,7 +154,10 @@ auto-mira das casas, o ✕, a troca à vista, `ctx.troca`, `__mdd.troca()`. Os s
   `?cap5=1&ir=parapeito`; os sons aprovados pelo Pedro. Orçamento: a s11 cumpre os ecos como peças, VIR ensinado e a que veio antes ao longe (o pensamento «Ele estava lá.»); a s12, o dado que
   desce o abismo e a folha p43. **Em feitura: as salas 13 «O Abismo» e 14 «Cinza Fria»** (a forma simples no ar na v410; os textos prontos; os sons
   aprovados pelo Pedro; a arte da entrada do tobogã, com o Contador, **aprovada pelo Pedro** em 24/12, e o resto da arte pronto no mesmo dia: a descida, a chegada ao lago, as calhas da s12 em pedra e a s14 inteira, `DESIGN.md` §292; publicadas com a chave em 24/12, v411; faltam o olho do Pedro e o aparelho de verdade). **Salas 15 «Quase Sem Som» (na tela «Pé Ante Pé») e 16 «Cinco Linhas» («Nó na
-  Garganta»):** o puzzle, a gema 3, o altar do Atravessar, o fecho, os textos e a arte prontos (24/12, `DESIGN.md` §293); em feitura os sons. **A gema 4** (O Fogo que Corre, cap. 1, com a face 5; `?cap5=1&ir=seguir`; `docs/cap5/puzzles.md` §17): o puzzle, a frase e a arte prontos (24/12); falta o som. **Em feitura:** a música do capítulo.
+  Garganta»):** o puzzle, a gema 3, o altar do Atravessar, o fecho, os textos e a arte prontos (24/12, `DESIGN.md` §293); os sons também. **A gema 4** (O Fogo que Corre, cap. 1, com a face 5; `?cap5=1&ir=seguir`; `docs/cap5/puzzles.md` §17): o puzzle, a frase, a arte e o som prontos (24/12).
+  **Sons das salas 15 e 16, da gema 4 e a música «Degrau por Degrau»:** aprovados pelo Pedro em 24/12 (`docs/cap5/som.md`), no ar desde a v414 (atrás de `?cap5=1`).
+  **Falta para abrir o capítulo 5:** o olho do Pedro nas salas 12 a 16, um celular de verdade, o `--tudo`, gravar o mapa (`bake_mapa.mjs --cap5 --grava`) e o OK dele para tirar a chave.
+  **A PLANTA DO CAPÍTULO 6:** PROPOSTA em 24/12, à espera do Pedro (`docs/cap6/planta.md`, `docs/cap6/planta_cap6.png`, `tools/planta/planta_cap6.py --checar`). Nenhuma sala antes do OK.
   **Feito (24/12):** os altares dos caps. 4 e 5 em «Conversas» (quem já passou do altar os recebe ao carregar, pelo `marco`).
   **Dificuldade (24/12):** o Pedro vai testar com mais pessoas; olhar primeiro o meio do capítulo 1 (o mais fácil: 1 em 24 a 1 em 126), a s12 do 5 (no limite da régua) e a gema da s13.
 

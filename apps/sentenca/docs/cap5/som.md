@@ -486,7 +486,7 @@ Seco e baixo: −45 parado, contra −32 da boca do abismo. Só junto da porta d
 
 > Dois arquivos novos (`c5_lago`, `c5_cinza`; 68 KB), 30ª leva, sem download novo. `AUDIO_VERSION` 35.
 
-## Pé Ante Pé, s15 (24/12; ligada; falta o ouvido do Pedro)
+## Pé Ante Pé, s15 (24/12; ligada; APROVADO pelo Pedro em 24/12: não mexer sem pedido dele)
 
 A sala mais calada do jogo: nenhuma música, nenhum fio de água, só um resto de ar. O que se ouve é quem anda.
 
@@ -504,7 +504,7 @@ A sala mais calada do jogo: nenhuma música, nenhum fio de água, só um resto d
 - **Nada diz se a linha está certa.** O som conta em que mundo as pedras andaram, que é o que se vê. O quique (dois nichos) é o de toda Troca recusada.
 - **Medido** (momentâneo, LUFS): passo na água −31 (na pedra, −28); Troca −13, a do reflexo −23, a apagada −20; gota −30; dado na água −21. O lugar ficou abaixo de −43, medido antes de eu baixá-lo mais um pouco.
 
-## Nó na Garganta, s16 (24/12; ligada; falta o ouvido do Pedro)
+## Nó na Garganta, s16 (24/12; ligada; APROVADO pelo Pedro em 24/12: não mexer sem pedido dele)
 
 O dado é a palavra. Cada placa lida soa igual; o que muda é o que a porta faz.
 
@@ -539,7 +539,7 @@ O dado é a palavra. Cada placa lida soa igual; o que muda é o que a porta faz.
 
 > Dois arquivos novos (`step_raso_l`, `step_raso_r`; 8 KB), 31ª leva, sem download novo. `AUDIO_VERSION` 36.
 
-## A volta a «O Fogo que Corre», a gema 4 (24/12; ligada; falta o ouvido do Pedro)
+## A volta a «O Fogo que Corre», a gema 4 (24/12; ligada; APROVADO pelo Pedro em 24/12: não mexer sem pedido dele)
 
 Sala do capítulo 1. Só soa diferente com o Deslizar no dado e a sala já resolvida: sem isso, nenhuma linha nova toca.
 
@@ -559,7 +559,7 @@ Sala do capítulo 1. Só soa diferente com o Deslizar no dado e a sala já resol
 - **Nada diz se a jogada está certa.** Subir e descer soam diferentes porque se veem diferentes; toda calha, toda parada e todo braseiro soam iguais. O fogo e a luz se distinguem: um crepita, a outra é vidro.
 - **Os sons seguem o jogo**, sem tempo fixo. Só a pedra do nicho (1,2 s) é uma gravação inteira.
 
-## O que faltava nas salas 15 e 16 (24/12; ligado; falta o ouvido do Pedro)
+## O que faltava nas salas 15 e 16 (24/12; ligado; APROVADO pelo Pedro em 24/12: não mexer sem pedido dele)
 
 - **s15, a gota:** soava a cada 45 a 110 s, longe da gota que se vê. Agora é a mesma gravação, na hora e no lugar em que ela toca a água (a cada 11 s). A mais de uns 10 m, quase nada.
 - **s16, o contrapeso** (`contra16`, `cruza16`): ferro na calha dele, que cresce, passa pela pedra a uns 12 m e some; no cruzamento, a corrente dele estremece. Vale subindo e descendo.
@@ -570,7 +570,7 @@ Sala do capítulo 1. Só soa diferente com o Deslizar no dado e a sala já resol
 
 > Nenhum arquivo novo. `AUDIO_VERSION` continua 36.
 
-## A música do capítulo, «Degrau por Degrau» (24/12; ligada; falta o ouvido do Pedro)
+## A música do capítulo, «Degrau por Degrau» (24/12; ligada; APROVADO pelo Pedro em 24/12: não mexer sem pedido dele)
 
 `src/scene/music5.ts`. Só toca em sala do capítulo 5, portanto só com `?cap5=1` (até aqui tocava a do 4). Fá menor, mais uma quinta abaixo. Uma frase é **uma descida só**, de 2min14, com o fim dela.
 
