@@ -31,12 +31,12 @@ const SALA = {
     {"id": "A", "eixo": "x", "c": 3.0, "de": -18, "ate": 0, "alto": 16, "nivel": 3.3, "palavras": ["eu", "colocar", "mesa"]},
     {"id": "B", "eixo": "z", "c": -9.0, "de": -7, "ate": 2.93, "alto": 16, "palavras": ["ele", "dizer", "eu", "fazer"]},
     {"id": "C", "eixo": "x", "c": -2.0, "de": -8.93, "ate": 0, "alto": 16, "palavras": ["ninguem", "ler", "livro"]},
-    {"id": "D", "eixo": "x", "c": -3.4, "de": -18, "ate": -9.07, "alto": 16, "palavras": ["medo", "vir", "depois"]},
+    {"id": "D", "eixo": "x", "c": -1.3, "de": -18, "ate": -9.07, "alto": 16, "palavras": ["medo", "vir", "depois"]},
     {"id": "F", "eixo": "z", "c": -6.0, "de": 3.07, "ate": 7, "alto": 16, "palavras": ["todos", "menos", "n1"]}
   ],
   "porta": {"palavras": ["placa", "acima"], "y": 3.55, "larg": 1.5},
-  "misula": {"rect": [-6.2, -1.9, -3.2, 0], "y": 4.2},
-  "placa": {"p": [-4.7, -0.95], "half": 0.8, "pedra": [1.2, 1.3, 1.2]},
+  "misula": {"rect": [-6.2, -1.8, -3.2, 0], "y": 4.2, "nome": ["placa"]},
+  "placa": {"p": [-4.7, -0.95], "half": 0.8, "pedra": [1.2, 1.6, 1.2]},
   "fresta": {"z": [-2.75, -2.25], "y": [0.9, 7], "fundo": {"x": -25.6, "z": [-5, 11], "y": [-15, 8]}},
   "agua": {"x": [3.3, 4.1], "z": [-17.2, -8.2], "trinca": -8.1},
   "custo": {"arremesso": 5, "recolher": 2, "eco": 4, "andar": 3, "tentar": 10, "pensar": 480}
@@ -145,7 +145,7 @@ export function buildC6PapelEmPe(ctx: Ctx): Room {
   plate.force(true); // (a pedra já está nela)
   boxes.push(...plate.boxes);
   const [sw, sh, sd] = SALA.placa.pedra;
-  const PEDRA = new THREE.MeshLambertMaterial({ color: 0x77777c, emissive: 0x0c0c0e, transparent: true });
+  const PEDRA = new THREE.MeshLambertMaterial({ color: 0xa8a8a4, emissive: 0x0c0c0e, transparent: true });
   const pedra = bloco(sw, sh, sd, PEDRA, px, MY + sh / 2, pz);
   const pedraBox: Box = { min: V(px - sw / 2, MY, pz - sd / 2), max: V(px + sw / 2, MY + 0.07 + sh, pz + sd / 2) };
   boxes.push(pedraBox);
@@ -155,12 +155,15 @@ export function buildC6PapelEmPe(ctx: Ctx): Room {
   // ══ A FRASE DA PORTA (sem marca: riscável) ══
   const insPorta = kit.inscribe({ words: SALA.porta.palavras, x: SALA.mundo.saida.x, y: SALA.porta.y, z: Z0 + 0.03, nx: 0, nz: 1, size: 0.5, age: 0.05, seed: 6190 });
   const porta = frase(kit, 'porta', insPorta);
+  // o nome da placa, na frente da mísula (de baixo ela não se vê): riscado, aquilo não é placa nenhuma, nem acima nem abaixo
+  const nome = frase(kit, 'nome', kit.inscribe({ words: SALA.misula.nome, x: px - 0.95, y: MY - 0.25, z: mz0 - 0.012, nx: 0, nz: -1, size: 0.36, age: 0.08, seed: 6192 }));
 
   const RISC: Riscavel[] = [
     ...laminas.flatMap((l) => (l.risc ? [l.risc] : [])),
     porta,
+    nome,
     // (o efeito de uma face: o peso na placa. A pedra fica onde está e deixa de pesar)
-    { id: 'peso', caixa: pedraBox, alvo: V(px, MY + 0.07 + sh / 2, pz), corpo: () => [pedra], riscar: (on) => void (PEDRA.opacity = on ? 0.4 : 1) },
+    { id: 'peso', caixa: pedraBox, alvo: V(px, MY + 1.15, pz), corpo: () => [pedra], riscar: (on) => void (PEDRA.opacity = on ? 0.4 : 1) },
   ];
 
   // ══ A LUZ: nenhum fogo (a legenda: «Luz sem fogo»). A escrita é a luz (docs/cap6/arte.md); aqui, luzes frias sem chama ══
@@ -173,7 +176,7 @@ export function buildC6PapelEmPe(ctx: Ctx): Room {
   let doorK = 0;
   let entrou = 0;
   const naFresta = () => ctx.player.pos.x < -5 && ctx.player.pos.z > -5;
-  const aceita = () => !plate.down && !ctx.nao.naoE('porta');
+  const aceita = () => !plate.down && !ctx.nao.naoE('nome') && !ctx.nao.naoE('porta');
   const groundY = (x: number, z: number) => {
     if (x < PAT.x0 || z < PAT.z0 || z >= DEG.zLow) return 0;
     return z <= PAT.z1 ? PAT.y : Math.min(PAT.y, (Math.ceil((DEG.zLow - z) / dp - 1e-6) * PAT.y) / DEG.n);

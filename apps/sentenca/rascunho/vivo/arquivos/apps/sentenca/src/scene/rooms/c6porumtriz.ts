@@ -25,7 +25,7 @@ import { T } from '../../i18n';
 
 // ── A SALA (o verificador LÊ este bloco: JSON puro entre `const SALA = ` e `; // fim da SALA`; mude os dois juntos) ──
 // Coordenadas LOCAIS: x para o leste, z negativo para o norte; no mundo, x = 28 + x e y = 93 + z (src/scene/planta_cap6.json). y 0 = o chão (-132).
-// `rocha`: os sólidos parados [x0, y0, z0, x1, y1, z1]. `grade`: o dado não passa. `vao`: a cela de dentro do vão (o jogador na lâmina).
+// `rocha`: os sólidos parados [x0, y0, z0, x1, y1, z1]. `grades`: o dado não passa. `vao`: a cela de dentro do vão (o jogador na lâmina).
 const SALA = {
   "sala": "Por um Triz",
   "planta": {"nivel": -132, "largura": 16, "comprimento": 18, "teto": 12},
@@ -40,9 +40,10 @@ const SALA = {
     [5.4, 0, -11.5, 8, 12, -9],
     [-3.7, 4, -11.5, 5.4, 12, -11.2],
     [2.4, 0, -11.5, 5.4, 4, -11.2],
-    [1.0, 0, -9, 1.5, 5, -5]
+    [1.0, 0, -9, 1.5, 5, -5],
+    [1.5, 5, -9, 8, 5.3, -5]
   ],
-  "grade": [2.4, 0, -9.12, 5.4, 7.6, -9],
+  "grades": [[2.4, 0, -9.12, 5.4, 7.6, -9], [1.5, 0, -5.1, 6.3, 5, -5], [6.3, 2.6, -5.1, 8, 5, -5]],
   "vao": {"x": [-3.7, -0.3], "z": [-11.5, -9], "alto": 4},
   "laminas": [
     {"id": "L", "eixo": "z", "c": -10.25, "de": -3.7, "ate": -0.3, "alto": 4, "palavras": ["vir", "agora"]},
@@ -64,9 +65,9 @@ const SALA = {
   },
   "zPedra": -10.1,
   "placas": [
-    {"id": "p1", "p": [3.4, -6.3], "half": 0.7, "nome": ["placa", "n1"], "rotulo": [1.53, 1.5, -6.3, 1, 0]},
+    {"id": "p1", "p": [6.7, -7.6], "half": 0.7, "nome": ["placa", "n1"], "rotulo": [7.97, 1.9, -7.4, -1, 0]},
     {"id": "p2", "p": [3.9, -10.1], "half": 1.05, "nome": ["placa", "n2"], "rotulo": [6.35, 2.6, -8.97, 0, 1]},
-    {"id": "p3", "p": [6.5, -6.9], "half": 0.85, "nome": ["placa", "n3"], "rotulo": [7.97, 2.3, -6.9, -1, 0], "pedra": 1.3}
+    {"id": "p3", "p": [2.9, -7.1], "half": 0.85, "nome": ["placa", "n3"], "rotulo": [1.53, 2.3, -7.1, 1, 0], "pedra": 1.3}
   ],
   "porta": [["placa", "n1", "abaixo", "conf"], ["placa", "n2", "abaixo", "conf"], ["placa", "n3", "acima", "conf"]],
   "custo": {"arremesso": 6, "recolher": 2, "eco": 4, "andar": 3, "tentar": 12, "pensar": 900}
@@ -107,13 +108,13 @@ export function buildC6PorUmTriz(ctx: Ctx): Room {
   const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 0, connected: comS3, wallMat: M.rocha, uvScale: ST, thick: 0.45, frame: doorFrame('B', SALA.mundo.saida.x, X0, X1, Z0, Z1) });
   argolaNaPorta(door);
   for (const [a, b, c, d, e, f] of SALA.rocha) solido(B, M.rocha, boxes, rects, a, b, c, d, e, f);
-  // a grade do poço da placa DOIS (vê-se por ela; o dado não passa)
-  {
-    const [a, y0, c, d, y1, f] = SALA.grade;
+  // as grades (vê-se por elas; o dado não passa): a do poço da placa DOIS, e a da alcova das placas UM e TRÊS, com a passagem no canto do leste
+  for (const g of SALA.grades) {
+    const [a, y0, c, d, y1, f] = g;
     for (let x = a + 0.2; x < d; x += 0.4) B.stone(0.05, y1 - y0, 0.05, M.ferro, x, (y0 + y1) / 2, (c + f) / 2);
-    for (const y of [0.9, 3, 5.2]) B.stone(d - a, 0.07, 0.07, M.ferro, (a + d) / 2, y, (c + f) / 2);
-    boxes.push(caixa(SALA.grade));
-    rects.push([a, c, d, f]);
+    for (let y = y0 + 0.05; y < y1; y += 2.15) B.stone(d - a, 0.07, 0.07, M.ferro, (a + d) / 2, y, (c + f) / 2);
+    boxes.push(caixa(g));
+    if (y0 < 1.8) rects.push([a, c, d, f]);
   }
 
   // ══ O PATAMAR (-130) e os degraus, para o oeste ══
@@ -220,7 +221,7 @@ export function buildC6PorUmTriz(ctx: Ctx): Room {
   const placas = [mk(P1), mk(P2, () => pesoEm(e, 'p2') >= 2 && parada('b')), mk(P3, () => !naoP3())];
   placas[2].force(true);
   boxes.push(...placas.flatMap((p) => p.boxes));
-  const PEDRA3 = new THREE.MeshLambertMaterial({ color: 0x77777c, emissive: 0x0c0c0e, transparent: true });
+  const PEDRA3 = new THREE.MeshLambertMaterial({ color: 0xa8a8a4, emissive: 0x0c0c0e, transparent: true });
   const pedra3 = bloco(D3, D3, D3, PEDRA3, P3.p[0], D3 / 2, P3.p[1]);
   const caixa3 = caixa([P3.p[0] - D3 / 2, 0, P3.p[1] - D3 / 2, P3.p[0] + D3 / 2, D3 + 0.07, P3.p[1] + D3 / 2]);
   boxes.push(caixa3);
@@ -229,9 +230,9 @@ export function buildC6PorUmTriz(ctx: Ctx): Room {
     const [x, y, z, nx, nz] = p.rotulo;
     return frase(kit, p.nome[1], kit.inscribe({ words: p.nome, x, y, z, nx, nz, size: 0.36, age: 0.08, seed: 6320 + i }));
   });
-  // a corrente da placa UM até o eixo da calha (deitada na rocha, à vista)
-  bloco(0.05, 0.05, 2.6, M.ferro, 1.53, 4.6, -7.6).userData.noCollide = true;
-  bloco(0.05, 4.4, 0.05, M.ferro, 1.53, 2.4, -6.3).userData.noCollide = true;
+  // a corrente da placa UM até o eixo da calha: sobe na parede do leste, corre por baixo do teto da alcova e entra na torre
+  bloco(0.05, 4.9, 0.05, M.ferro, 7.9, 2.45, -8.7).userData.noCollide = true;
+  bloco(6.4, 0.05, 0.05, M.ferro, 4.7, 4.9, -8.9).userData.noCollide = true;
 
   // ══ A PORTA: três frases CONFIRMADAS (o dado quica) ══
   const linhas = SALA.porta.map((w, i) => frase(kit, `porta${i}`, kit.inscribe({ words: w, x: SALA.mundo.saida.x, y: 4.75 - i * 0.6, z: Z0 + 0.03, nx: 0, nz: 1, size: 0.46, age: 0.05, seed: 6340 + i }), { confirmado: true }));
@@ -245,7 +246,7 @@ export function buildC6PorUmTriz(ctx: Ctx): Room {
   ];
 
   // ══ A LUZ (sem fogo: docs/cap6/arte.md, a escrita é a luz) ══
-  for (const [x, y, z, k] of [[-2, 6.6, -5.4, 26], [4.6, 4.4, -5.6, 20], [1.2, 9.6, -7, 14], [-2.2, 5.6, -14.8, 24], [-6.4, 3.6, -1.4, 10], [3.9, 3.2, -9.9, 8], [-2, 2.8, -10, 6]]) kit.light(x, y, z, 0xe6e4de, k).shadow = false;
+  for (const [x, y, z, k] of [[-2, 6.6, -5.4, 26], [4.6, 3.9, -6.9, 20], [1.2, 9.6, -7, 14], [-2.2, 5.6, -14.8, 24], [-6.4, 3.6, -1.4, 10], [3.9, 3.2, -9.9, 8]]) kit.light(x, y, z, 0xe6e4de, k).shadow = false;
 
   let solved = false;
   let doorK = 0;

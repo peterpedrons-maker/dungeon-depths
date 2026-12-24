@@ -1570,6 +1570,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   let chatN = 0;
   chatFn = (key: string) => {
     if (!hasDie || chatCool > 0 || busy() || dieState === 'returning' || performance.now() < talkUntil) return;
+    if (rooms[curRoom]?.chapter === 6) return; // (docs/cap6/textos.md §2.3: no capítulo «O Silêncio» o dado não puxa conversa)
     const lines = CHAT[key];
     if (!lines) return;
     chatter.say(lines[chatN++ % lines.length]);
