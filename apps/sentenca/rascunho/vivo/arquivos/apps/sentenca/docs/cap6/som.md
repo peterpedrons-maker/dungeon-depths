@@ -3,7 +3,7 @@
 > **APROVADO pelo Pedro (24/12):** os sons do Atravessar, do portão PEQUENO, das salas 1 a 4 e a nota do cartão. Não mexer sem pedido dele.
 
 > **Decisão do Pedro (24/12): o capítulo 6 não tem música até o último altar (s15).** Uma nota só, longa e baixa, no cartão «UM ZERO · O Silêncio»;
-> depois, só o som do lugar, sala por sala; a música volta no altar da s15. Vale para toda sala do capítulo.
+> depois, só o som do lugar, sala por sala; a música volta no altar da s15. **O tema do Escrivão não toca na s8** (Pedro, 24/12); fica guardado para a s14. Vale para toda sala do capítulo.
 
 Sonoplasta, 24/12. A face ATRAVESSAR (o NÃO), o portão PEQUENO e as salas 1 e 2, atrás de `?cap6=1`. Medido pela sonoplasta e aprovado de ouvido pelo Pedro.
 Onde está: `src/scene/audioCap6.ts` (as misturas), `src/scene/audio.ts` (`nao`, `naoVoa`, `cap6`), `src/scene/ambience.ts` (o quarto do capítulo),

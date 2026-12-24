@@ -478,20 +478,30 @@ async function retrato() {
   ok(await anda(5.4, -10, 11, -10, 2.4), 's5: a saída está aberta');
   // O ELEVADOR, a pé: do terraço à laje, e ela sobe
   const pes = () => page.evaluate(() => window.__mdd.feet());
-  const segue = async (yaw, f, arg, ms = 60000) => {
-    await page.evaluate((y) => window.__mdd.look(y, 0), yaw);
+  // a pé, com o W, virando-se para cada ponto (local desta sala)
+  const rota = async (...pts) => {
     await page.keyboard.down('w');
-    const foi = await ate(f, arg, ms);
+    let foi = true;
+    for (const [x, z] of pts)
+      foi &&= await page.evaluate(([i, x, z]) => new Promise((fim) => {
+        const w = window.__mdd.w(i, x, 0, z), t0 = performance.now();
+        const f = () => {
+          const s = window.__mdd.state(), dx = w[0] - s.x, dz = w[2] - s.z;
+          if (Math.hypot(dx, dz) < 0.45) return fim(true);
+          if (performance.now() - t0 > 60000) return fim(false);
+          window.__mdd.look(Math.atan2(-dx, -dz), 0);
+          requestAnimationFrame(f);
+        };
+        f();
+      }), [i, x, z]);
     await page.keyboard.up('w');
     return foi;
   };
-  const O = Math.PI / 2;
-  const L = -Math.PI / 2;
+  const sala = () => page.evaluate(() => window.__mdd.rooms()[window.__mdd.state().room].n);
   ok(!(await page.evaluate(() => window.__mdd.flags().cidade6 === true)), 's5: o caminho da cidade ainda está fechado');
   await vai(-5.6, -16, -20, y0 + 1.6, -16, y0);
   await foto('s5_elevador');
-  const X = async (x) => page.evaluate(([i, x]) => window.__mdd.w(i, x, 0, 0)[0], [i, x]);
-  ok(await segue(O, (x) => window.__mdd.state().x < x, await X(-14.6)), 's5: do terraço à laje do elevador, a pé');
+  ok(await rota([-14.75, -16]), 's5: do terraço à laje do elevador, a pé');
   ok(await ate((y) => window.__c6retrato().cabine > y + 2, y0), 's5: a laje sobe com ele');
   await foto('s5_sobe');
   ok(await ate((y) => window.__c6retrato().cabine >= y && window.__c6retrato().vai === 0, y1, 120000), `s5: ${y1 - y0} m acima, ela para`);
@@ -500,20 +510,19 @@ async function retrato() {
   await page.waitForTimeout(3000);
   ok((await e()).cabine === y1, 's5: parado em cima, ela não desce sozinha');
   // pelo corredor do alto ao do cais, e à cidade
-  ok(await segue(O, (x) => window.__mdd.state().x < x, await X(-25.7)), 's5: pelo corredor do alto, a pé, ao corredor do cais');
+  ok(await rota([-20, -16], [-26, -16]), 's5: pelo corredor do alto, a pé, ao corredor do cais');
   await foto('s5_cais');
-  const norte = await page.evaluate((i) => window.__mdd.w(i, 0, 0, -20.5)[2], i);
-  ok(await segue(0, (z) => window.__mdd.state().z < z && window.__mdd.rooms()[window.__mdd.state().room].n.endsWith('Os Que Ficaram'), norte), 's5: e à cidade');
+  ok((await rota([-26, -19])) && (await sala()).endsWith('Os Que Ficaram'), 's5: e à cidade');
   await page.evaluate(() => window.__mdd.look(Math.PI, 0));
   await foto('s5_cidade');
   // e de volta: da cidade ao elevador, e para baixo
-  ok(await segue(Math.PI, (z) => window.__mdd.state().z > z, await page.evaluate((i) => window.__mdd.w(i, 0, 0, -16.1)[2], i)), 's5: da cidade ao corredor, outra vez');
-  await page.evaluate((y) => window.__mdd.look(y, 0), L);
+  ok(await rota([-26, -16]), 's5: da cidade ao corredor, outra vez');
+  await page.evaluate(() => window.__mdd.look(-Math.PI / 2, 0));
   await page.waitForTimeout(500);
   await foto('s5_boca');
-  ok(await segue(L, (x) => window.__mdd.state().x > x, await X(-15.2)), 's5: pela boca, à laje');
+  ok(await rota([-20, -16], [-14.75, -16]), 's5: pela boca, à laje');
   ok(await ate((y) => window.__c6retrato().cabine <= y && window.__c6retrato().vai === 0, y0, 120000), 's5: ela desce com ele');
-  ok(await segue(L, (x) => window.__mdd.state().x > x, await X(-6)), 's5: e sai-se no terraço, a pé');
+  ok(await rota([-6, -16]), 's5: e sai-se no terraço, a pé');
   // ela vem buscar quem espera no outro andar
   await vai(-17.2, -16, -10, y1 + 1.6, -16, y1);
   ok(await ate((y) => window.__c6retrato().cabine >= y, y1, 120000), 's5: quem espera no alto a chama');
@@ -603,6 +612,11 @@ async function corrente() {
   await page.waitForTimeout(1500);
   ok(await page.evaluate(() => window.__mdd.nao().estados.some((q) => ['V', 'L1', 'L2', 'L3', 'L4'].every((k) => k in q.coisas))), 's6: recolhido o dado, as cinco continuam abertas');
   await segredo({ page, i, ate, vai, foto, naMao });
+  await page.close();
+  // O JOGO SALVO com a sala resolvida: a porta aberta, os três pares nos lugares deles, as cinco abertas
+  const { page: p, cx, ate: a } = await salva('Corrente de Ar', { room: i, x: -5, z: -6, solvedHere: true }, [...MARCOS, 'cidade6', 'vida6', 'visita6']);
+  ok(await a(() => window.__c6corrente().porta >= 1 && window.__c6corrente().gente.map((g) => g.junto).join(' ') === 'L1 L1 L2 L2 L3 L3' && window.__mdd.nao().estados.some((q) => ['V', 'L1', 'L2', 'L3', 'L4'].every((k) => k in q.coisas))), 's6: salva resolvida, volta com a porta aberta, os três pares e as cinco abertas');
+  await cx.close();
 }
 async function segredo({ page, i, ate, vai, foto, naMao }) {
   await naMao();

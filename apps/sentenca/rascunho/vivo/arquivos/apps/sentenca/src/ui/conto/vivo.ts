@@ -404,6 +404,24 @@ export const congela = (chave: string, g: () => VGrupo[]): VPix => {
   };
 };
 
+// (idem) uma camada que se mexe devagar (a gente ao fundo): repinta-se só quando `n` muda; o resto do tempo, copia-se. Cada camada guarda só a última folha
+const CAMADAS = new Map<string, { n: number; W: number; H: number; D: Int8Array }>();
+export const camada = (chave: string, n: number, g: () => VGrupo[]): VPix => {
+  let D: Int8Array | null = null;
+  return (X, Y, Q) => {
+    if (!D) {
+      let f = CAMADAS.get(chave);
+      if (!f || f.n !== n || f.W !== Q.W || f.H !== Q.H) {
+        f = { n, W: Q.W, H: Q.H, D: f && f.W === Q.W && f.H === Q.H ? f.D : new Int8Array(Q.W * Q.H) };
+        pintaVivo(f.D, Q.W, Q.H, { g: g() }, { bx: Q.bx, by: Q.by, sc: Q.sc, cheia: true }, n, NADA);
+        CAMADAS.set(chave, f);
+      }
+      D = f.D;
+    }
+    return D[Y * Q.W + X];
+  };
+};
+
 // o desenho sendo RISCADO: só a parte `u` (0..1) dele, na ordem (do fundo para a frente), pelo comprimento dos traços
 export function riscando(c: VCena, u: number): VCena {
   if (u >= 1) return c;
@@ -502,6 +520,10 @@ export interface Roupa {
   cotovelo?: boolean; // o cotovelo redondo, quando o braço se dobra muito; (idem)
   trancaAtras?: boolean; // de frente e de perto: a trança sai de trás do pescoço, e não da face; (idem)
   mantaCaida?: boolean; // de lado e de perto: a manta cai redonda do ombro de trás, sem quina; (idem)
+  yaw?: number; // para onde a CABEÇA olha, em graus (0 = para nós, 90 = a direita, −90 = a esquerda, 180 = de costas): roda com continuidade; manda no lugar de `vira`; (idem)
+  olhar?: [number, number]; // de frente: as meninas dos olhos vão para o lado e para baixo (−1..1), com o branco à vista; (idem)
+  pontas?: number; // 0..1: na ponta dos pés; (idem)
+  dentes?: boolean; // de frente, com `ri`: o sorriso de orelha a orelha, os dentes todos; (idem)
   semPiscar?: boolean; // (idem)
   vira?: -1 | 0 | 1 | 2; // só a cabeça olha para este lado; o corpo fica como `rosto` diz (olhar por cima do ombro); (idem)
   soBracos?: boolean; // só os braços (o corpo está atrás de uma mesa, e as mãos por cima dela); (idem)

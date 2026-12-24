@@ -398,6 +398,8 @@ Todas sem marca: riscam-se inteiras. Palavras já ensinadas, mais as duas.
 
 ## 10. A sala 8 · «Roupa no Varal» · a cena, pronta para montar · 24/12
 
+> **Aprovado pelo Pedro (24/12):** a cena; **sem música aqui** (o tema do Escrivão fica para a s14); as duas respostas novas da conversa a giz (VIVER devolvida; NOME, o giz erguido e a mão no ar, sem resposta).
+
 **O que a cena tem de deixar:** o Contador já foi o que ela é agora. A conta é o jogador quem faz.
 **O tom:** uma casa em dia de roupa lavada. Ninguém faz barulho. Só o giz.
 **O jogador nunca perde o controle,** como no Sofá: sem faixas, sem câmera, sem trava, sem balão. A saída está aberta desde o começo.

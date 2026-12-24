@@ -114,7 +114,8 @@ export function buildC6Retrato(ctx: Ctx): Room {
   solido(B, M.rocha, boxes, rects, px0 + W, 0, pz1 - W, px1 - W, topo, pz1);
   solido(B, M.rocha, boxes, [], px0, topo, pz0, px1, topo + 0.3, pz1);
   solido(B, M.rocha, boxes, [], px0, 0, pz0, px1, 0.3, pz1);
-  // (o que diz, dos dois lados, que ali é um elevador: as duas correntes no vão, a pedra que faz o contrapeso, e a luz)
+  // (o que diz, dos dois lados, que ali é um elevador: correntes na vertical, na parede de frente para cada boca; a pedra clara do contrapeso, que do alto se vê parada em
+  // cima e desce quando a laje sobe; e a luz. Tudo rente à parede, fora do caminho da laje)
   const cab = new THREE.Group();
   kit.group.add(cab);
   const [mx, mz] = [(px0 + px1) / 2, (pz0 + pz1) / 2];
@@ -127,8 +128,13 @@ export function buildC6Retrato(ctx: Ctx): Room {
   };
   const mesa = solta(cab, new THREE.BoxGeometry(DENTRO[2] - DENTRO[0] - 0.06, 0.24, DENTRO[3] - DENTRO[1] - 0.06), M.clara, mx, -0.12, mz);
   kit.surfaces.push(mesa);
-  for (const s of [-1, 1]) solta(kit.group, new THREE.BoxGeometry(0.07, topo - 0.3, 0.07), M.ferro, mx + s * 0.9, (topo + 0.3) / 2, DENTRO[1] + 0.12);
-  const contra = solta(kit.group, new THREE.BoxGeometry(1.5, 1.2, 0.2), M.ferro, mx, 0, DENTRO[1] + 0.12);
+  for (const s of [-1, 1]) {
+    const [e0, e1] = [y0 + EL.h + 0.05, topo - 0.02];
+    const [w0, w1] = [y0 - 0.6, y1 - 0.05];
+    solta(kit.group, new THREE.BoxGeometry(0.1, e1 - e0, 0.1), M.clara, DENTRO[2], (e0 + e1) / 2, mz + s * 0.6);
+    solta(kit.group, new THREE.BoxGeometry(0.1, w1 - w0, 0.1), M.clara, DENTRO[0], (w0 + w1) / 2, mz + s * 0.6);
+  }
+  const contra = solta(kit.group, new THREE.BoxGeometry(0.14, 1.3, 1.5), M.clara, DENTRO[2] + 0.05, 0, mz);
   // (o poço entra na caixa da sala: sem isto o motor não acha a sala com o jogador lá no alto, e a laje para no meio. Só conta uma malha com o meio até 14 m do chão)
   {
     const m = new THREE.Mesh(new THREE.BoxGeometry(px1 - px0, 46, pz1 - pz0), M.rocha);
@@ -154,7 +160,7 @@ export function buildC6Retrato(ctx: Ctx): Room {
 
   // ══ A LUZ ══
   for (const [x, y, z, k] of [[1.2, 4.4, -14.6, 15], [-3.6, 4.2, -8, 9], [3, 4.2, -7.2, 10], [0.5, 3.6, -1.4, 6], [-10, 3, -16, 6]]) kit.light(x, y, z, 0xe6e4de, k).shadow = false;
-  kit.light(px0 + W + 0.5, y1 + 2.2, mz, 0xffb070, 5).shadow = false; // (a luz do vão do alto: vê-se do corredor do cais)
+  kit.light(px0 + W + 0.5, y1 + 2.2, mz, 0xffb070, 10).shadow = false; // (a luz do vão do alto: vê-se do corredor do cais)
   const cabLuz = kit.light(mx, y0 + 2, mz, 0xe6e4de, 4);
   cabLuz.shadow = false;
 

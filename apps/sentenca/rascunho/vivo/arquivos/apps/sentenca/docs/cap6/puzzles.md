@@ -259,8 +259,8 @@ a s1 do capítulo 5). A regra é a do elevador da s16 do capítulo 5:
 - salvo no meio da viagem, volta-se em cima da laje, e ela segue.
 
 **O gancho da 4ª história** é esse mesmo marco: `story/conto.ts` ainda não o lê, e nada toca.
-**Onde se lê, no lado da cidade, que ali é um elevador:** do vão do corredor do cais, em linha reta, vê-se a boca do poço com luz quente, as duas correntes na vertical e o contrapeso de
-ferro, que desce quando a laje sobe. Antes de aberto, o vão é parede lisa.
+**Onde se lê, no lado da cidade, que ali é um elevador:** do vão do corredor do cais, em linha reta, vê-se a boca do poço com luz quente, as duas correntes na vertical e a pedra clara do
+contrapeso, parada na altura dos olhos, que desce quando a laje sobe. Antes de aberto, o vão é parede lisa.
 **No motor:** a ligação `cidade6` é da s5; a ponta de cima e a laje estão em `c4osqueficaram.ts`, só com `?cap6=1` e a s5 na planta. Tudo na mesma metade do mundo.
 
 ### 6.3 O que a arte não pode mudar
@@ -362,3 +362,7 @@ A forma já foi vista: na s1 há uma lâmina com MENOS UM.
 - **O toque e o controle** (`verify_c6_maos.mjs`, simulados): mirando 7,5° ao lado no toque e 5° no controle, o dado chega aos alvos pequenos da s1, da s2 e da s3; a lousa
   abre, move e fecha. Um lado do desvio basta para passar no teste: do outro lado pode haver outro alvo mais perto. Falta a mão de verdade num aparelho.
 - **As duas salas novas** (`--sala bocafechada`, `--sala amaisnova`): a solução, o erro do dado que fica cravado, a recusa que devolve tudo, o pensamento e a saída.
+- **A s5** (`--sala retrato`): a folha, o caderno e o pensamento; as duas lâminas; **o elevador a pé**, para cima, pelos dois corredores até o cais da cidade, de volta e para baixo; a laje que
+  vem buscar, em cima e embaixo; o poço que não se entra com ela longe; e o jogo salvo no meio da viagem e no alto.
+- **A s6** (`--sala corrente`): o erro de abrir a 1 sem pressa, a recusa que devolve os seis, a solução inteira com arremessos de verdade, a gema, e a sala salva já resolvida. No toque e
+  no controle (simulados), a comprida e a 3. A colisão das duas, sem buraco, com a s6 também resolvida.

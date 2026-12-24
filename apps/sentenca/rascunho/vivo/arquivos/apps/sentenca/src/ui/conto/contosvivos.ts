@@ -19,6 +19,8 @@ import { aColher, aEspera, aManha, asCabecas, casaNaCova, oPreto } from './noite
 import { oPontoDesce, vocesNoMuro } from './perguntar';
 import { aEsperaDoBarulho } from './perguntar2';
 import { ninguemJoga } from './perguntar3';
+import { aFraseNaParede, asMaosVazias, oLivro } from './perguntar4';
+import { oDadoCai, oDadoEspera } from './perguntar5';
 import type { Plano } from './prologovivo';
 import { HORA, type VCena } from './vivo';
 
@@ -96,7 +98,12 @@ const LISTA3: PlanoConto[] = [
 
 // ══ 4 · O JUIZ («Perguntar Não Ofende», cap. 6; docs/cap6/historia4.md) ══ por enquanto, os três planos de prova (`nr` = o número do roteiro); sem som. `?vitrine=conto&h=4`
 const LISTA4: PlanoConto[] = [
+  { nr: 1, d: 5.0, f: asMaosVazias, ato: 0 }, // 1 as mãos vazias, a barriga quadrada
+  { nr: 2, d: 5.5, f: oDadoCai, ato: 0, leg: [0, 3.0] }, // 2 o dado na quina; o ponto cai com ele
+  { nr: 3, d: 4.5, f: oLivro, ato: 0, leg: [0, 0, 1.5] }, // 3 o livro escorrega
+  { nr: 4, d: 5.5, f: aFraseNaParede, ato: 1 }, // 4 o balão da 3ª história vira giz na parede
   { nr: 5, d: 6.5, f: aEsperaDoBarulho, ato: 1 }, // 5 a cidade de frente, à espera do barulho
+  { nr: 6, d: 4.5, f: oDadoEspera, ato: 1, leg: [1, 1.2] }, // 6 o dado espera
   { nr: 9, d: 5.5, f: oPontoDesce, ato: 2 }, // 9 ALGUÉM vira VOCÊ
   { nr: 12, d: 7.0, f: ninguemJoga, ato: 4 }, // 12 ele empurra o dado; ninguém o joga; a marca desce assim mesmo
 ];
