@@ -10,12 +10,12 @@ import { Malha } from './c5quasesemsomArte';
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const n3 = (v: number) => v.toFixed(3);
-// O GIZ, em cinza, sem passar pelo marfim (que é das frases acendíveis): `teto` = para no cinza claro; sem ele, o que passa do meio salta para o branco
+// O GIZ, em cinza, sem passar pelo marfim (que é das frases acendíveis): `teto` = para no cinza claro; sem ele, o que passa do meio vai para um branco só
 export function gizCinza<M extends THREE.Material>(m: M, ganho: number, teto = false): M {
   const [antes, chave] = [m.onBeforeCompile.bind(m), m.customProgramCacheKey.bind(m)];
   m.onBeforeCompile = (sh, r) => {
     antes(sh, r);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `{ float l6 = dot(outgoingLight, vec3(0.3, 0.55, 0.15)) * ${ganho.toFixed(3)}; l6 = ${teto ? 'min(l6, 0.42)' : 'l6 > 0.52 ? max(l6, 0.88) : min(l6, 0.42)'}; outgoingLight = vec3(l6, l6, l6 * 1.03); }\n#include <opaque_fragment>`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `{ float l6 = dot(outgoingLight, vec3(0.3, 0.55, 0.15)) * ${ganho.toFixed(3)}; l6 = ${teto ? 'min(l6, 0.42)' : 'l6 > 0.52 ? 0.95 : min(l6, 0.42)'}; outgoingLight = vec3(l6, l6, l6 * 1.03); }\n#include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => `${chave()}|giz6${ganho}${teto}`;
   m.needsUpdate = true;

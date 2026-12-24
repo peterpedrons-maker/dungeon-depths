@@ -52,6 +52,7 @@ export function comecaS3(S: SalaS3) {
     const u = new Luz6(4);
     return { U: u, teto: pedra6(u, { tom: 0.45, amb: 0.05 }), liso: pedra6(u, { tom: 0.98, amb: 0.05 }), pecas: pedra6(u, { geo: true, amb: 0.05 }), chao: pedra6(u, { lajes: [0.8, 0.8], tom: 0.92, amb: 0.07 }) };
   });
+  const parada = new Luz6(1);
   return {
     U,
     celas,
@@ -62,10 +63,12 @@ export function comecaS3(S: SalaS3) {
     nucleo: pedra6(U, { tom: 0.34, liso: 0.6 }), // (o miolo das casas: só aparece nas juntas)
     pecas: pedra6(U, { geo: true, amb: 0.1 }),
     figuras: pedra6(U, { geo: true, amb: 0.17, tom: 1.55 }), // (o relevo: mais claro que a laje dele, para se ler do outro lado do salão)
-    lousa: pedra6(U, { tom: 0.62, liso: 0.7, luz: 0.12 }), // (quase sem a luz das frases: o fundo dos quatro trilhos é o mesmo, e nenhum se perde no claro)
-    ferro: pedra6(U, { geo: true, tom: 1.05, amb: 0.17, luz: 0.12 }),
+    // a laje e os trilhos não recebem a luz das frases (ela fazia uma mancha clara, e um trilho sumia nela): os quatro leem-se iguais, com a peça em qualquer casa
+    lousa: pedra6(parada, { tom: 0.62, liso: 0.7, amb: 0.14, luz: 0.02 }),
+    ferro: pedra6(parada, { geo: true, tom: 1.05, amb: 0.85, luz: 0.02 }),
     anda(kit: Kit) {
       U.anda(kit);
+      parada.anda(kit);
       for (const c of celas) c.U.anda(kit);
     },
   };

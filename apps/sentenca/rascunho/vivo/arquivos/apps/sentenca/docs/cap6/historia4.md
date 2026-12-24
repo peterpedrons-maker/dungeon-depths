@@ -1,6 +1,6 @@
 # A 4ª história do Contador · a do Juiz (capítulo 6) · roteiro de filmagem (narrador, 24/12)
 
-> **Estado: PROPOSTA, só texto. Nada desenhado.** Espera o Pedro antes de animar. O formato é o das três primeiras (`docs/cap4/historias_contador.md`, `docs/cap5/historia_estrela.md`), que estão
+> **Estado: ROTEIRO APROVADO pelo Pedro (24/12), com o homem da manta como o primeiro VOCÊ** (§11, 1); 2 e 3 como o narrador recomenda. Falta animar: primeiro os planos 5, 9 e 12 de teste. O formato é o das três primeiras (`docs/cap4/historias_contador.md`, `docs/cap5/historia_estrela.md`), que estão
 > fechadas e não mudam. A verdade dos autores: `HISTORIA.md` B2 (o Juiz perguntou em vez de lançar).
 
 | | |

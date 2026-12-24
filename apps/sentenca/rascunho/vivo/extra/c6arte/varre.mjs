@@ -41,13 +41,13 @@ if (cena === 'varre') {
   passos.push([0, [6.5, -15.5, 0, 2.2, 0, 0]], [0, [0, -0.3, 0, 2.2, 8, 1]], [-1, [-2, -16.6, -1.6, 1.5, -6, 0]], [0, [0, -9, 0, 2.2, 0, 0]]);
 } else if (cena === 'pontos') {
   for (const c of [[4.6,-4.2,0],[7,-4.2,0],[-4.6,-2.6,0],[-4.6,-1,1],[-2.3,-1,1],[-.8,-1,1]]) passos.push([0,[c[0],c[1],0,1.8,1,c[2]]]);
-} else {
+} else if (cena !== 'andando') {
   // andando: da s3, pela porta e pelo corredor, até dentro da s2; nas duas beiras do vão e no meio
   for (const lado of [-0.6, 0, 0.6]) { for (let z = -2.4; z <= -0.05; z += 0.12) passos.push([0, [lado, z, lado * -1.5, 2.4, 8, z > -2.1 ? 1 : 0]]); for (let z = -21.9; z <= -16; z += 0.2) passos.push([-1, [-2 + lado, z, -2 - lado * 1.5, 1.8, -8, 0]]); }
 }
 for (const [k, c] of passos) {
   await poe(k, c); await p.waitForTimeout(+(process.env.ESP || 120));
-  const d = await compara(); n++; soma += d.dif; pior = Math.max(pior, d.dif);
+  const d = await compara(); (globalThis.M ??= []).push([d.desenhos[1], d.desenhos[0], k, ...c]); n++; soma += d.dif; pior = Math.max(pior, d.dif);
   if (d.dif || d.controle || (n % 12 === 1) || cena === 'tres') console.log(k, c.map((v) => v.toFixed(1)).join(','), JSON.stringify(d));
 }
 if (cena === 'andando') {
@@ -57,5 +57,6 @@ if (cena === 'andando') {
     await p.keyboard.up('w'); console.log(z.join(' '));
   }
 }
+console.log('mais pesadas (depois, antes)', JSON.stringify((globalThis.M ?? []).filter((m) => m[1] < 2000).sort((a, b) => b[0] - a[0]).slice(0, 5)));
 console.log('posicoes', n, 'pixels diferentes no total', soma, 'pior', pior);
 await b.close();

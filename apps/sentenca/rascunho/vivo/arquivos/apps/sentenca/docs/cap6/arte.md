@@ -113,7 +113,8 @@ Código: `c6bocafechadaArte.ts`, `c6amaisnovaArte.ts`. Os blocos `SALA`, as fras
 - **O NÃO de dentro da palavra** não tem luz, relevo nem brilho próprios: é da mesma imagem talhada que o resto. Quando sai, desfaz-se em grãos que caem, fica a marca escura dele, e uma onda de luz corre pela palavra que sobrou.
 - **Os relevos.** SEM: uma pessoa de mãos vazias, e um livro no chão, longe dela; sem o NÃO, o livro está aberto nos braços dela. FORA: uma casa com telhado e o escuro da porta, e a pessoa ao lado; sem o NÃO, ela está à porta.
 - **CONDENADO,** a giz: a balança do relevo de JULGAR (a pessoa num prato, a tábua no outro) por cima da cela.
-- **A lousa:** moldura de pedra, um trilho por coisa com três paradas, a coluna de cada sala com o nome em cima. As pedras que se movem são o mais claro dela; os nomes, um cinza de giz. Nenhuma marca de certo ou errado.
+- **A lousa:** moldura de pedra, um trilho por coisa com três paradas, a coluna de cada sala com o nome em cima. A laje e os trilhos não recebem a luz das frases (`parada`): ela fazia uma mancha clara em que o trilho do
+  GIZ sumia, e a diferença parecia pista. Os quatro trilhos, as doze paradas e as quatro palavras têm agora o mesmo tom, com as pedras em qualquer casa. Nenhuma marca de certo ou errado.
 - **O giz do capítulo** (`gizCinza`): a cor dele caía no marfim, que é das frases acendíveis. Agora vai do cinza claro direto para o branco.
 - **O corredor 3→4** veste-se em folhas de pedra, e ao fundo dele se vê a tábua acesa.
 
@@ -134,18 +135,25 @@ Código: `c6bocafechadaArte.ts`, `c6amaisnovaArte.ts`. Os blocos `SALA`, as fras
 | s3, os relevos | 37 · 0,7 | 48 · 15,7 |
 | s3, a porta e o condenado | 114 · 2,7 | 64 · 15,6 |
 | s3, a porta aberta, com a s4 ao fundo | não medido | 110 · 13,3 |
-| **s3, do fundo da casa TRÊS para a entrada, com a s2 aberta** | não medido | **320 · 44,8** |
+| s3, do fundo da casa TRÊS para a entrada, com a s2 aberta | 316 · 44,7 | 191 · 38,1 |
+| s3, do meio, olhando a s2 | 223 · 38,8 | 129 · 32,5 |
+| s3, do patamar, à porta da s2 | 188 · 35,9 | 107 · 29,7 |
+| s3, encostado ao fundo do norte, olhando para trás (a mais pesada de 99 pontos) | 317 | 222 |
 | s4, da entrada | 65 · 1,4 | 67 · 1,7 |
 | s4, a tábua de perto | 61 · 0,9 | 64 · 1,3 |
 | s4, atrás da tábua | 205 · 3,1 | 49 · 1,2 |
 | s4, dos cantos do fundo, com a s3 à vista | não medido | 166 e 170 · 20,4 |
 | s4, à porta, olhando a s3 | não medido | 137 · 19,4 |
 
-Da s4 a s3 desenha só o que se pode ver pelo corredor (`soDeDentro`), e nada enquanto a tábua tapa a porta (`DA_TABUA`). **Da s3 para trás, com a porta da s2 aberta, passa do teto de desenhos:** 167 dos 320 são da s2, inteira, vista por
-um arco ao longe. O remédio é o mesmo `soDeDentro` na s2, que está aprovada e não foi tocada.
+Da s4 a s3 desenha só o que se pode ver pelo corredor (`soDeDentro`), e nada enquanto a tábua tapa a porta (`DA_TABUA`).
+
+**A s2 vista de fora (`soPelaPorta`, em `c6porumtrizArte.ts`).** Da s3 e do corredor, a vista passa pelo arco da s3, pela porta da s2 e pelo vão da rocha. A cada quadro, uma peça da s2 que nenhum raio do olho alcança por essas
+aberturas (com 12 cm de folga) não se desenha. Só o desenho: colisão, alvos e placas não olham para isto. Com o jogador na s2, tudo se desenha. Ficam sempre: as pedras que andam, a calha, a lâmina do vão, os ecos, a porta e as
+malhas da altura da sala. **Provado** desenhando o mesmo quadro duas vezes, com e sem o corte, e comparando os pontos crus: 0 diferentes nos três lugares pedidos, em 99 posições em grade, em 150 na travessia, em 39 no corredor e
+andando pela porta nos dois sentidos (52 quadros). Em 170 posições ao acaso, 5 pontos em 9,8 milhões: ali é o desenho por software que deixava uma peça furar uma parede maciça à frente dela, e o corte tira esse erro.
 
 ## O que falta (s3 e s4)
-- O corte da s2 vista da s3, acima.
+- Encostado ao fundo do norte da s3, olhando para trás com a s2 aberta: 216 a 222 desenhos, um pouco acima do teto de 200 (eram 317). O que sobra é quase todo da própria s3.
 - Da entrada da s3, as três fachadas são escuras: a diferença entre elas só se lê bem a meio da sala.
-- No celular, a esta altura de imagem, os glifos mais cheios da tábua fecham-se de longe; a dois ou três metros leem-se. A 1ª linha da lousa também só se lê bem de perto ou no painel.
+- No celular, a esta altura de imagem, os glifos mais cheios da tábua fecham-se de longe; a dois ou três metros leem-se. Os nomes das salas, na lousa, também só se leem bem de perto ou no painel.
 - Celular de verdade: não medido (o laço das linhas de luz corre 16 vezes por ponto na s3, 8 na s4).

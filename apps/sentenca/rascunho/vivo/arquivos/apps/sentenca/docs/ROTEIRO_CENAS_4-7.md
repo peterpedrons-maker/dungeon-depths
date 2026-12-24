@@ -679,6 +679,7 @@ Medida: 9 / 11 / 10. O dado quer pousar (B7); relê a p12. Não diz qual fim, n�
   Sem sujeito (nem «ele» nem «ela»). **Pergunta do dado:** VIDA, no corredor s5→s6.
 
 ### C6.3 · s8, respiro 2 · o Contador e ela ao fundo · caminho
+> **24/12:** a cena, pronta para montar, está em `docs/cap6/textos.md` §10 (o pensamento nº 1 mudou, e há duas respostas novas). O texto abaixo é o rascunho.
 - **Vê-se:** o Contador numa lâmina perto da entrada. Ao fundo, longe, ela sentada contra uma lâmina, escrevendo.
 - **O Contador, a última conta** (E3, a confirmação): pela 1ª e única vez a cabeça não é número. Os pontos se refazem em glifos, um por vez (todo
   glifo cabe na grade 3 × 3 da cabeça, `LINGUA.md`):

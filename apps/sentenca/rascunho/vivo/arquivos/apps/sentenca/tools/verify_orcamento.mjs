@@ -140,6 +140,13 @@ const O6 = [
   ['Boca Fechada', 'a pergunta NÃO no corredor 3→4 (q25)', '../../story/quiz', /word: 'atravessar', right: 'não'[^\n]*room: 'Boca Fechada', at: 'after'/],
   ['A Mais Nova', 'a sentença dela, confirmada linha por linha menos a última (s4)', 'c6amaisnova', /"giz": \["voce", "condenado", "perg"\]/],
   ['A Mais Nova', '«A dela tem a marca.», uma vez (s4)', 'c6amaisnova', /ctx\.milestone\('dela6'\)[^]*C6_DELA/],
+  ['Retrato', 'o achado de VIDA, no mural das três idades (s5)', 'c6retrato', /words: C6_RETRATO\.mural/],
+  ['Retrato', 'a folha p45 e o pensamento depois dela (s5)', 'c6retrato', /milestone\('vida6'\)[^]*C6_RETRATO\.pergunta[^]*addPage\(SALA\.folha\.id\)/],
+  ['Retrato', 'o elevador da cidade, aberto para sempre (s5)', 'c6retrato', /id: 'cidade6'[^\n]*own: true/],
+  ['Retrato', 'a pergunta VIDA no corredor 5→6 (q26)', '../../story/quiz', /word: 'vida', right: 'vida'[^\n]*room: 'Retrato', at: 'after'/],
+  ['Corrente de Ar', 'os ecos como peça (s6)', 'c6corrente', /from '\.\.\/visitaRegra'/],
+  ['Corrente de Ar', 'a gema 1, no avesso de uma lâmina (s6)', 'c6corrente', /makeGemNiche\(kit, ctx[^\n]*SALA\.gema\)/],
+  ['Corrente de Ar', 'o gancho do sino da 5ª história (s6)', 'c6corrente', /milestone\('visita6'\)/],
 ];
 let falta6 = 0;
 for (const [sala, nome, arq, prova] of O6) {
