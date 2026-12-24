@@ -1,0 +1,5 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { corre } from '/home/user/dungeon-depths/apps/sentenca/src/scene/cincoRegra.js';
+const s = readFileSync('/home/user/dungeon-depths/apps/sentenca/src/scene/rooms/c5cincolinhas.ts', 'utf8'); const a = s.lastIndexOf('const SALA = {') + 13; const S = JSON.parse(s.slice(a, s.indexOf('; // fim da SALA', a)));
+const f = (p) => { const R = corre(p); return R.passos.map((p, k) => { const antes = k ? R.passos[k - 1].c : p.c.map(() => 0); const m = p.c.some((n, l) => n !== antes[l]); return [p.i, p.morre ? 'pequena' : p.w === 'denovo' ? 'denovo16' : 'le16', p.morre ? null : p.w === 'seguir' ? 'barra16' : !m ? null : p.w === 'acender' ? (p.c[p.linha] ? 'chama16' : 'apagam16') : p.w === 'trocar' ? 'troca16' : 'iguala16']; }); };
+const c = f(S.solucao), e = f(['acender', 'seguir', 'igual', 'trocar', null, null, null, null]); writeFileSync('passos.json', JSON.stringify({ certo: c, erro: e })); console.log(S.solucao.join(' '), c.length, JSON.stringify(c), JSON.stringify(e));

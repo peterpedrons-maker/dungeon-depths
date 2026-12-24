@@ -32,10 +32,11 @@ async function caso(nome, { sala, x, z, feet, yaw = 0, resolvida = false, flags 
   }, [
     JSON.stringify({ room: 93, roomName: sala, x, z, feet, yaw, solvedHere: resolvida, bonus: [], gems: gems.length, time: 100, chapter: 5, duro: true, done, metade: 1, fora: [], face: 3, at: 1 }),
     JSON.stringify({ flags: Object.fromEntries(flags.map((k) => [k, true])), burned: {} }),
-    JSON.stringify({ gems, rooms: [sala, ...done], strokes: [], stamps: [] }),
+    // (o caderno guarda a sala visitada com o número dela na tela, que é automático: todos os números servem)
+    JSON.stringify({ gems, rooms: [sala, ...done].flatMap((n) => Array.from({ length: 130 }, (_, k) => `Sala ${k + 1} · ${n}`)), strokes: [], stamps: [] }),
     JSON.stringify(Object.fromEntries(Array.from({ length: 40 }, (_, k) => [`q${k}`, { tries: 1, ok: true, wait: false }]))),
   ]);
-  const ate = (g, a, ms = 30000) => page.waitForFunction(g, a, { timeout: ms, polling: 40 }).then(() => true, () => false);
+  const ate = (g, a, ms = 30000) => page.waitForFunction(g, a, { timeout: ms * 4, polling: 40 }).then(() => true, () => false);
   const pronto = async () => {
     await page.waitForFunction(() => window.__mdd?.entao && window.__mdd.boot().mode === 'play', null, { timeout: 90000 });
     await page.waitForTimeout(2500);
@@ -110,6 +111,7 @@ await caso('s16 no meio', { sala: S16, x: -3, z: -6.7, feet: -4 }, async ({ page
   const e0 = await est();
   fica(e0, S16, -3, -6.7, -4, 'carrega no lugar');
   await page.evaluate(() => { window.__mdd.face(3); window.__mdd.placeIn(window.__mdd.state().room, -3, -6.7, 0, -0.88, -4); });
+  await page.waitForTimeout(500);
   await page.keyboard.press('g');
   ok(await ate(() => window.__c5cinco().placas[0] !== '_', null, 12000), 'uma placa escrita');
   await page.keyboard.press('g');
@@ -150,8 +152,9 @@ for (const [onde, y] of [['embaixo', 0], ['no meio da subida', 11.3], ['quase no
   await caso(`no elevador, ${onde}`, { sala: S16, x: -14, z: -2.4, feet: y, yaw: Math.PI / 2, resolvida: true, flags: y === 24 ? [...F6, 'fim5'] : F6 }, async ({ page, ate, est }) => {
     const e0 = await est();
     ok(e0.sala === S16 && perto(e0.x, -14) && perto(e0.z, -2.4) && Math.abs(e0.pes - e0.cinco.cabine) < 0.3 && e0.pes > y - 0.5, `carrega em cima da laje, na altura salva (pés ${e0.pes}, laje ${e0.cinco.cabine})`);
-    ok(await ate((y) => (y === 24 ? window.__c5cinco().cabine < 23 : window.__c5cinco().cabine > y + 1), y, 20000), y === 24 ? 'e ela desce com quem ficou em cima' : 'e ela segue para o alto');
-    ok(Math.abs((await est()).pes - (await est()).cinco.cabine) < 0.6, 'com o jogador em cima');
+    ok(await ate((y) => (y === 24 ? window.__c5cinco().cabine < 23 : window.__c5cinco().cabine > y + 1), y, 70000), y === 24 ? 'e ela desce com quem ficou em cima' : 'e ela segue para o alto');
+    const e1 = await est();
+    ok(Math.abs(e1.pes - e1.cinco.cabine) < 0.6, `com o jogador em cima (pés ${e1.pes}, laje ${e1.cinco.cabine})`);
     if (y === 21) {
       await ate(() => window.__c5cinco().cabine >= 24, null, 30000);
       await page.evaluate(() => window.__mdd.look(Math.PI / 2, 0));

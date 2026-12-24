@@ -221,7 +221,7 @@ export function rastroDeBrasa(kit: Kit) {
           vivo = T;
           for (let k = 0; k < 2; k++) {
             i = (i + 1) % N;
-            pos.set([p.x - 0.06 + 0.16 * Math.random(), p.y - 0.12 + 0.06 * Math.random(), p.z + (Math.random() - 0.5) * 0.16], i * 3);
+            pos.set([p.x - 0.06 + 0.16 * Math.random(), p.y - 0.03 + 0.07 * Math.random(), p.z + (Math.random() - 0.5) * 0.16], i * 3);
             nasceu[i] = T - Math.random() * 0.8;
           }
           geo.attributes.position.needsUpdate = true;

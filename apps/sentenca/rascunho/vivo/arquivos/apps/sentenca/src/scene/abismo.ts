@@ -1012,6 +1012,9 @@ function rochaDoAbismo(tex: THREE.Texture, U: LuzDoAbismo, brilho: number, o: { 
             pertoA = uDentro * (1.0 - smoothstep(6.0, 20.0, length(vAbE - vAb)));
             ${o.cinza ? '' : DE_PERTO}
           }
+          // (a beira clara das calhas do dado, vista da beira a 30 m, fica com dois pontos de largura e a névoa a apaga: de longe ela é mais clara)
+          float claraA = smoothstep(2.2, 2.9, vColor.r) * smoothstep(13.0, 27.0, length(vAbE - vAb));
+          diffuseColor.rgb *= 1.0 + 0.75 * claraA;
           // A QUEDA: uma linha de luz fria em pé
           const vec3 qa = vec3(${QUEDA0.toArray().map((v) => v.toFixed(2)).join(',')});
           const vec3 qd = vec3(${QUEDA1.clone().sub(QUEDA0).toArray().map((v) => v.toFixed(2)).join(',')});
@@ -1069,7 +1072,8 @@ function rochaDoAbismo(tex: THREE.Texture, U: LuzDoAbismo, brilho: number, o: { 
         // (o fogo na pedra clara das calhas e das bacias passava do ouro e virava uma mancha branca e amarela: ali ele chega ao ouro e para)
         {
           float lQ = max(dot(outgoingLight, vec3(0.3, 0.55, 0.15)), 0.0001);
-          outgoingLight *= mix(1.0, 0.40 * (1.0 - exp(-lQ / 0.40)) / lQ, q);
+          float tQ = 0.40 + 0.35 * smoothstep(2.2, 2.9, vColor.r) * smoothstep(13.0, 27.0, length(vAbE - vAb));
+          outgoingLight *= mix(1.0, tQ * (1.0 - exp(-lQ / tQ)) / lQ, q);
         }
         // (quem está dentro chega a um metro dos braseiros e das calhas claras: a pedra para no ouro, ou no lavanda, em vez de estourar)
         if (uDentro > 0.0) {

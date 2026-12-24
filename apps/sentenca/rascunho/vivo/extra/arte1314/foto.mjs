@@ -9,7 +9,7 @@ if (process.env.QUAL) await ct.addInitScript((q) => localStorage.setItem('mdd-co
 const p = await ct.newPage();
 p.on('pageerror', (e) => console.log('ERRO', e.message));
 p.on('console', (m) => (m.type() === 'error' || /Shader|VALIDATE/.test(m.text())) && !/404|ERR_/.test(m.text()) && console.log('console', m.text().slice(0, 900)));
-await p.goto(`http://127.0.0.1:5321/?cap5=1&ir=${sala}&titulo=0&intro=0&splash=0&lang=pt`, { waitUntil: 'domcontentloaded' });
+await p.goto(`${process.env.BASE||"http://127.0.0.1:5321"}/?cap5=1&ir=${sala}&titulo=0&intro=0&splash=0&lang=pt`, { waitUntil: 'domcontentloaded' });
 await p.waitForFunction(() => window.__mdd?.entao && window.__mdd.boot().mode === 'play', null, { timeout: 90000 });
 if (process.env.NOTA) await p.evaluate((f) => f.split(',').forEach((x) => window.__mdd.setFlag(x)), process.env.NOTA);
 await p.evaluate(() => window.__c5abismo?.acende?.(true));

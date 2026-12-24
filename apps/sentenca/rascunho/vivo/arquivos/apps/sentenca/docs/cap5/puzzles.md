@@ -1047,8 +1047,54 @@ A laje desce e uma escada atrás dela sobe ao altar. O ritual é o de sempre (`c
 ### 16.9 O lugar e o orçamento (mundo: x = 94,2 + x, y = 78 + z; o 0 da sala é -128)
 16,4 × 22 m, chão -132, teto -117. Entra-se pelo sul, a -130; sai-se pelo oeste, a -128. Cumpre: o altar, a linha 5, a face 6, o cartão e o elevador.
 
-## 17. A gema 4 · o segredo de volta em «O Fogo que Corre» (cap. 1, s20) · POR FAZER
-**O que a planta pede:** as canaletas viram calhas; o título dos autos daquela sala sempre foi SEGUIR.
-**O que se mediu nas canaletas de hoje:** há 29 descidas possíveis; nenhuma desenha uma palavra do léxico, e nenhuma junta dois dos cantos 0, 2 e 8, que só recebem. Um rastro que «escreve», como na C11, ali não existe: é preciso outra ideia.
-**Uma semente, sem prova:** os nove braseiros acesos no mesmo instante. Com o fogo sozinho, que só desce, parece não dar (a provar); o rastro de ENTÃO acrescenta um caminho que a pedra não tem.
-**O que falta para a construir:** as salas de braseiros (`firegrid.ts`) não sabem ter paradas do Deslizar; as plataformas estão em alturas diferentes; a sala está publicada e aprovada, e nada dela pode mudar para quem ainda não tem a face 5; e a volta a pé, do capítulo 5 à s20, precisa ser jogada.
+### 16.10 O jogo salvo e recarregado (s15, s16, o elevador e o corredor da beira) · `tools/verify_c5_salvo.mjs`
+O teste planta um jogo salvo, carrega, joga, salva pelo jogo, recarrega e compara. Casos: a s15 no meio (com a gema 3 já pega) e resolvida; a s16 no meio, resolvida antes do altar, no meio do ritual e já com a face 6; o elevador embaixo, no meio, quase no alto e no alto; a soleira de cima; o corredor da beira.
+- **O que quebrava:** salvo no meio da viagem do elevador, o jogo voltava com a laje embaixo, sem chão nos pés do jogador, e a Casa o punha no começo da sala. Agora a laje nasce na altura salva e segue para cima (`c5cincolinhas.ts`, `acordou`).
+- **Como as outras salas:** no meio de um puzzle a sala volta ao começo, com o jogador onde estava; a gema, a face e a porta aberta ficam; o ritual do altar, interrompido, recomeça da pedra rachada.
+
+## 17. A gema 4 · o segredo de volta em «O Fogo que Corre» (cap. 1, s20) · faixa 4 · `tools/verify_c5_gema4.mjs` (e `verify_c5_gema4_jogo.mjs`, no navegador)
+
+### 17.1 O que se vê
+Nada, sem a face 5 (e sem `?cap5=1`): a sala é a do capítulo 1. Com ela, e com a sala já resolvida, a Casa reabasteceu os nove braseiros, e o título a giz que sempre esteve no alto da entrada, por dentro, SEGUIR (o mesmo glifo de ENTÃO), aparece no meio de uma frase inteira: «ACENDER UM **ENTÃO** ACENDER TODOS TEMPO CONFIRMADO». Ao lado da entrada, um nicho fechado. A porta fica aberta o tempo todo.
+**O motivo para voltar já existe hoje:** SEGUIR naquela parede, nos autos e no mapa do caderno, e o pensamento da face 5 («Esse eu já tinha visto.»). Nenhum aviso novo.
+
+### 17.2 As regras (`src/scene/calhasRegra.js`; todas se veem acontecer)
+1. As doze canaletas servem de calha ao dado de ENTÃO. **O empurrão o leva para baixo ou para cima**, só entre plataformas ligadas por uma canaleta. O dado para diante do braseiro.
+2. A luz do rastro anda na mesma velocidade e acende cada braseiro a que chega; num que já arde ela para, como em toda sala do Deslizar.
+3. O resto é o da sala: o fogo corre pelas canaletas só para baixo (1, 2 ou 3 s), cada braseiro queima 6,5 s (o do centro, 5,75 s) e uma vez só.
+4. Os nove ardendo no mesmo instante, com **um só** aceso pela mão: o nicho se abre. Se tudo se apaga antes disso, escuro: os braseiros se reabastecem e o rastro some. A porta não se fecha.
+
+**Detalhe meu, a confirmar:** a regra 3.1.2 de `REGRAS_FACES.md` fala do dado que desce a calha; aqui ele também sobe, porque quem o move é o empurrão, e não o peso. A §3 de lá, nos segredos de volta, já previa «as canaletas como calhas».
+
+### 17.3 A ideia, e as hipóteses que caem
+**Nesta sala o fogo só desce. Era a lei dela, dita pelo desenho e aprendida jogando.** O rastro do dado não é fogo: leva a luz canaleta acima.
+- «Acendo o mais alto e deixo correr»: nenhuma canaleta chega ao 3, ao 5 nem ao 6 (os três mais altos que ninguém alimenta). Quem começa num deles nunca acende os outros dois.
+- «Começo pelo centro», a resposta do capítulo 1: o centro é o que menos dura.
+- «O rastro refaz o caminho do fogo»: descer não acrescenta nada. O rastro só serve para subir.
+
+### 17.4 A solução
+As casas contam-se de 0 a 8, do fundo para a frente e da esquerda para a direita, para quem entra. Com ENTÃO: pousar o dado no 7 (o do meio da frente) e empurrá-lo **7→6→7→3→7→8→5**. Com DE NOVO na mão, recolher: o eco segura o rastro. Fogo no **7**. Tudo está aceso aos 6,0 s, e o primeiro só se apaga aos 6,5 s.
+A mesma ideia fecha com outras ordens: há cinco rastros de sete paradas, todos com o fogo no 7 e as mesmas três subidas (7→3, 7→6, 8→5).
+
+### 17.5 Os erros prováveis, e o que cada um mostra
+- **Fogo num dos altos (6, 3 ou 5):** os outros dois altos ficam apagados, ou pegam quando o primeiro já morreu.
+- **O rastro ao contrário, do 5 para o 8:** a luz entra pelo meio dele e o 5 não pega: o rastro tem sentido.
+- **Subir ao 6 pelo centro (4→6):** pega tudo, mas o 7 se apaga 0,42 s antes.
+- **Dois acesos com a mão:** a frase diz UM; o nicho não se mexe.
+
+### 17.6 A sorte (medida)
+| Estratégia | Custo |
+|---|---|
+| ao acaso, no tamanho de rastro mais feliz (9 paradas) | 1 em 2.380 (com 7 paradas, 1 em 12.470) |
+| as nove ignições sem rastro | nenhuma abre |
+| comparar e mudar (fica com o que mais acende junto) | 1.591 tentativas de 65 s, 28,7 h: 86 vezes o tempo de pensar (20 min, estimado); os 5% com mais sorte, 2 h |
+Das 887.076 tentativas possíveis (todo rastro de até 9 paradas × as nove ignições), abrem 297, e todas dizem a mesma ideia.
+**Ponto fraco:** quem já desenhou o rastro das três subidas e só não sabe onde pôr o fogo tem nove braseiros a testar, uns 10 min. E a folga é de 0,50 s: não depende da mão, mas pede que ninguém mude os tempos da sala.
+
+### 17.7 O que a arte não pode mudar
+- As medidas da sala do capítulo 1 (o verificador as compara com `calhasRegra.js`); `PESA` 1,15, que deixa claro o erro de subir pelo centro.
+- A frente de cada braseiro livre até 1,1 m do centro dele (a parada do dado), e a vista da entrada para as nove plataformas.
+- A frase a giz em volta do título (x de -3 a 2, y 3,25) e o nicho (x 3,6, y 1,35), na parede da entrada, por dentro.
+
+### 17.8 O orçamento
+Cumpre a gema 4 da planta (`gems.ts`, id `seguir`). A C5, a folha p18 e a solução do capítulo 1 não mudaram.

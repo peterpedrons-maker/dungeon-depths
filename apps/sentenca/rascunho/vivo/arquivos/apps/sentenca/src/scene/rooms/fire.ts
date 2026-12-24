@@ -1711,13 +1711,13 @@ export function buildFireRoom(ctx: Ctx, spec: FireSpec): Room {
     isSolved: () => solved,
     reset: () => reset(true),
     recomecar: () => (extra.volta?.on() ? extra.recomecar?.() : reset(false)),
+    get entao() {
+      return extra.volta?.on();
+    },
+    get eco() {
+      return extra.volta?.on();
+    },
     ...(extra.volta && {
-      get entao() {
-        return extra.volta!.on();
-      },
-      get eco() {
-        return extra.volta!.on();
-      },
       paradas: () => extra.volta!.paradas(),
       calha: (a: string, b: string) => extra.volta!.calha(a, b),
     }),

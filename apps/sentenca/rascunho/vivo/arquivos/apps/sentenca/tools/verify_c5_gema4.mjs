@@ -107,7 +107,7 @@ console.log('6. A sorte e a força bruta');
     if (!melhor || med < melhor.med) melhor = { med, p5: r[15], pac };
   }
   check(melhor.med * tenta >= 5 * T, `quem compara (muda o rastro ou o braseiro e fica com o que mais acende junto): ${Math.round(melhor.med)} tentativas de ${tenta} s, ${h(melhor.med * tenta)} em média, ${((melhor.med * tenta) / T).toFixed(0)} vezes o tempo de pensar (${h(T)}); os 5% com mais sorte, ${h(melhor.p5 * tenta)}`);
-  note('(ponto fraco, dito como é: quem já desenhou o rastro das três subidas e só não sabe onde acender tem nove braseiros a testar, uns 5 min)');
+  note('(ponto fraco, dito como é: quem já desenhou o rastro das três subidas e só não sabe onde acender tem nove braseiros a testar, uns 10 min)');
 }
 
 console.log('7. Quem não tem a face não vê diferença, e as palavras');

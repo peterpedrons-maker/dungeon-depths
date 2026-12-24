@@ -18,8 +18,8 @@ import { drawGlyph } from '../../book/font';
 import { glyphsOf } from '../../story/lexicon';
 import { solido } from './c4kit';
 import { makeAltarEco } from './c2altareco';
-import { andaLuz5, comeca5, luz5, rocha5, TEMA5 } from './c5arte';
-import { segura } from './c5bemenceradoArte';
+import { andaLuz5, comeca5, luz5, TEMA5 } from './c5arte';
+import { arteCincoLinhas, copoGeo, fogos16, lajeDasLinhas, pedra16, pocoDoElevador, sulcoDaLuz, TOCHAS16 } from './c5cincolinhasArte';
 import { aceita, corre, FACE, type Corrida5 } from '../cincoRegra';
 import { chapter } from '../../story/chapters';
 import type { Box, Ctx, Rect, Room } from '../types';
@@ -94,14 +94,16 @@ export function buildC5CincoLinhas(ctx: Ctx): Room {
   comeca5();
   const kit = new Kit(TEMA5);
   const U = luz5({ frio: 1.1 });
-  const ROCHA = segura(rocha5(U, { brilho: 1.1 }), 0.3);
-  const LISA = segura(rocha5(U, { claro: 1.4, brilho: 1.0, sulcos: 0 }), 0.3);
-  const CHAO = segura(rocha5(U, { claro: 0.9, brilho: 0.7, sulcos: 0 }), 0.2);
+  const FOGOS = fogos16();
+  const ROCHA = pedra16(U, FOGOS, { tom: 0.86 });
+  const LISA = pedra16(U, FOGOS, { tom: 1.0 });
+  const CHAO = pedra16(U, FOGOS, { tom: 0.92, liso: 0.3, lajes: [1.9, 1.45] });
+  const NALAJE = pedra16(U, FOGOS, { geo: true, quente: 0.24 });
+  const OCULTA = new THREE.MeshBasicMaterial(); // (o que só segura o dado e a mira: a pedra que se vê está em c5cincolinhasArte.ts)
   const FERRO = new THREE.MeshLambertMaterial({ color: 0x57536a, emissive: 0x0a0a12 });
-  const LAJE = new THREE.MeshLambertMaterial({ color: 0x6e6886, emissive: 0x0c0a14 });
-  const PEDRA = new THREE.MeshLambertMaterial({ color: 0x8c869e, emissive: 0x100e16 });
-  const SULCO = new THREE.MeshLambertMaterial({ color: 0x15121e });
+  const COPO = new THREE.MeshLambertMaterial({ color: 0xc8c2e4, emissive: 0x6a6488 });
   const LATAO = new THREE.MeshLambertMaterial({ color: 0xc8a050, emissive: 0x20160a });
+  const INV = new Batch();
   const B = new Batch();
   const boxes: Box[] = [];
   const rects: Rect[] = [];
@@ -141,15 +143,17 @@ export function buildC5CincoLinhas(ctx: Ctx): Room {
     rects.push([EP.x0 + (k - 1) * epP, PAT.z0, EP.x0 + k * epP, PAT.z0 + 0.08, PAT.y - k * epH]);
   }
   for (const [x0, z0, x1, z1] of [[PAT.x0, PAT.z0, PAT.x1, PAT.z0 + 0.14], [PAT.x0, PAT.z0, PAT.x0 + 0.14, PAT.z1]]) {
-    B.stone(x1 - x0, 0.45, z1 - z0, LISA, (x0 + x1) / 2, PAT.y + 0.225, (z0 + z1) / 2);
+    INV.stone(x1 - x0, 0.45, z1 - z0, OCULTA, (x0 + x1) / 2, PAT.y + 0.225, (z0 + z1) / 2);
     boxes.push({ min: V(x0, PAT.y, z0), max: V(x1, PAT.y + 0.45, z1) });
     rects.push([x0, z0, x1, z1]);
   }
 
   // ══ A GALERIA DO ALTAR (y 0, a parede do oeste inteira), o muro da porta, a escada atrás dele ══
-  solido(B, ROCHA, boxes, [], X0, F, Z0, GX, 0, Z1);
+  solido(B, ROCHA, boxes, [], X0, F, Z0, GX, -0.01, Z1);
+  boxes[boxes.length - 1].max.y = 0;
+  piso(X0, Z0, GX, Z1, 0, CHAO);
   rects.push([X0, MU.z1, GX, Z1, -0.01]);
-  B.stone(0.2, 0.5, Z1 - MU.z1, LISA, GX - 0.1, 0.25, (Z1 + MU.z1) / 2);
+  INV.stone(0.2, 0.5, Z1 - MU.z1, OCULTA, GX - 0.1, 0.25, (Z1 + MU.z1) / 2);
   boxes.push({ min: V(GX - 0.2, 0, MU.z1), max: V(GX, 0.5, Z1) });
   rects.push([GX - 0.2, MU.z1, GX, Z1, undefined, -1]);
   for (const [a, b, y0, y1] of [[GX, PO.x0, F, MU.topo], [PO.x1, X1, F, MU.topo], [PO.x0, PO.x1, F + PO.h, MU.topo]]) solido(B, ROCHA, boxes, [], a, y0, MU.z0, b, y1, MU.z1);
@@ -160,16 +164,18 @@ export function buildC5CincoLinhas(ctx: Ctx): Room {
   // ══ A PORTA: a laje, com as cinco linhas (desce inteira) ══
   const folha = new THREE.Group();
   kit.group.add(folha);
-  const laje = new THREE.Mesh(new THREE.BoxGeometry(PO.x1 - PO.x0 - 0.02, PO.h - 0.02, 0.4), LAJE);
+  const laje = new THREE.Mesh(new THREE.BoxGeometry(PO.x1 - PO.x0 - 0.02, PO.h - 0.02, 0.4), OCULTA);
   laje.position.set((PO.x0 + PO.x1) / 2, F + PO.h / 2, FACE_LAJE - 0.2);
+  laje.visible = false; // (a que se vê: `lajeDasLinhas`)
   folha.add(laje);
   kit.surfaces.push(laje);
+  folha.add(lajeDasLinhas(NALAJE, { x0: PO.x0, x1: PO.x1, F, h: PO.h, face: FACE_LAJE, ys: LI.y, copos: LI.copos, vez: LI.vez }));
   const lajeBox: Box = { min: V(PO.x0, F, FACE_LAJE - 0.4), max: V(PO.x1, F + PO.h, FACE_LAJE) };
   const copos: THREE.BufferGeometry[] = [];
   const chamas = LI.y.map((y, l) =>
     [0, 1, 2, 3, 4].map((k) => {
       const x = LI.copos[0] + k * LI.copos[1];
-      copos.push(new THREE.CylinderGeometry(0.11, 0.06, 0.09, 8).translate(x, F + y - 0.14, FACE_LAJE + 0.12));
+      copos.push(copoGeo(x, F + y - 0.19, FACE_LAJE + 0.12));
       const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.tallFrames[0], fog: false, alphaTest: 0.5, depthWrite: false }));
       s.center.set(0.5, 0);
       s.scale.set(0.3, (0.3 * FLAME_H) / FLAME_W, 1);
@@ -180,7 +186,7 @@ export function buildC5CincoLinhas(ctx: Ctx): Room {
       return { s, f: l * 1.3 + k * 2.1 };
     }),
   );
-  solto(folha, mergeGeometries(copos), LATAO);
+  solto(folha, mergeGeometries(copos), COPO);
   LI.y.forEach((y, l) => {
     for (const [w, x] of [['igual', LI.igual], [`n${SALA.pede[l]}`, LI.numero], ['conf', LI.conf]] as const) {
       const ins = kit.inscribe({ words: [w], x, y: F + y, z: FACE_LAJE + 0.008, nx: 0, nz: 1, size: LI.tam, age: 0.12, seed: 6610 + l * 3 });
@@ -199,11 +205,9 @@ export function buildC5CincoLinhas(ctx: Ctx): Room {
   const SU = SALA.sulco;
   const CANTO = SU[2];
   const placasG: THREE.BufferGeometry[] = [];
-  const sulco: THREE.BufferGeometry[] = [new THREE.PlaneGeometry(PO.x1 - 0.2 - CANTO[0], 0.1).rotateX(-Math.PI / 2).translate((PO.x1 - 0.2 + CANTO[0]) / 2, F + 0.006, PL.z), new THREE.PlaneGeometry(0.1, MU.z1 - PL.z).rotateX(-Math.PI / 2).rotateY(Math.PI).translate(PO.x1 - 0.2, F + 0.006, (MU.z1 + PL.z) / 2)];
-  for (let k = 1; k < SU.length; k++) {
-    const [[a, b], [c, d]] = [SU[k - 1], SU[k]];
-    sulco.push(new THREE.PlaneGeometry(Math.abs(c - a) + 0.1, Math.abs(d - b) + 0.1).rotateX(-Math.PI / 2).translate((a + c) / 2, F + 0.005, (b + d) / 2));
-  }
+  // (até a primeira placa, por baixo das oito, e da última à porta)
+  const sulco = sulcoDaLuz(U, F + 0.02, [...SU.slice(1).map(([c, d], k) => [...SU[k], c, d] as [number, number, number, number]), [CANTO[0], PL.z, PO.x1 - 0.2, PL.z], [PO.x1 - 0.2, PL.z, PO.x1 - 0.2, MU.z1]]);
+  kit.group.add(sulco.m);
   const placas = Array.from({ length: PL.n }, (_, i) => {
     const x = plX(i);
     placasG.push(cx(PL.lado, 0.06, PL.lado, x, F + 0.03, PL.z));
@@ -212,9 +216,9 @@ export function buildC5CincoLinhas(ctx: Ctx): Room {
     m.visible = false;
     return { x, w: null as string | null, m, mat, k: 0 };
   });
-  const placaM = new THREE.Mesh(mergeGeometries(placasG), PEDRA);
+  const placaM = new THREE.Mesh(mergeGeometries(placasG), OCULTA);
+  placaM.visible = false; // (as que se veem estão na arte)
   kit.add(placaM);
-  solto(kit.group, mergeGeometries(sulco), SULCO);
   // a luz que corre
   const orbe = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.flameGlow(0, F - 50, 0, 0.1).material.map, color: 0xd8c8ff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
   orbe.scale.set(1.1, 1.1, 1);
@@ -223,7 +227,7 @@ export function buildC5CincoLinhas(ctx: Ctx): Room {
   kit.group.add(orbe);
   const orbeLuz = kit.light(ax, F + 0.8, PL.z, 0xc8b4ff, 0);
   // a alavanca
-  B.add(new THREE.Mesh(cx(0.4, 0.3, 0.4, ax, F + 0.15, az), FERRO));
+  INV.add(new THREE.Mesh(cx(0.4, 0.3, 0.4, ax, F + 0.15, az), OCULTA));
   boxes.push({ min: V(ax - 0.2, F, az - 0.2), max: V(ax + 0.2, F + 1.1, az + 0.2) });
   rects.push([ax - 0.2, az - 0.2, ax + 0.2, az + 0.2, F + 1.1]);
   const braco = new THREE.Group();
@@ -267,40 +271,43 @@ export function buildC5CincoLinhas(ctx: Ctx): Room {
   solido(B, ROCHA, boxes, [], px1, PC.h, meioZ - meiaC, fimC + 0.05, PC.h + 0.3, meioZ + meiaC);
   const vao = (lado: 'E' | 'W', y: number, [a, b]: number[]) => {
     const [xa, xb] = lado === 'E' ? [px1 - w, px1] : [px0, px0 + w];
-    solido(B, ROCHA, boxes, rects, xa, -0.3, pz0, xb, PC.teto, a);
-    solido(B, ROCHA, boxes, rects, xa, -0.3, b, xb, PC.teto, pz1);
-    if (y > 0) solido(B, ROCHA, boxes, [], xa, -0.3, a, xb, y, b);
-    solido(B, ROCHA, boxes, [], xa, y + PC.h, a, xb, PC.teto, b);
+    solido(INV, OCULTA, boxes, rects, xa, -0.3, pz0, xb, PC.teto, a);
+    solido(INV, OCULTA, boxes, rects, xa, -0.3, b, xb, PC.teto, pz1);
+    if (y > 0) solido(INV, OCULTA, boxes, [], xa, -0.3, a, xb, y, b);
+    solido(INV, OCULTA, boxes, [], xa, y + PC.h, a, xb, PC.teto, b);
   };
   vao('E', 0, PC.embaixo);
   vao('W', PC.alto, PC.emcima);
-  solido(B, ROCHA, boxes, rects, px0 + w, -0.3, pz0, px1 - w, PC.teto, pz0 + w);
-  solido(B, ROCHA, boxes, rects, px0 + w, -0.3, pz1 - w, px1 - w, PC.teto, pz1);
-  solido(B, ROCHA, boxes, [], px0, PC.teto, pz0, px1, PC.teto + 0.3, pz1);
-  solido(B, ROCHA, boxes, [], px0, -0.6, pz0, px1, -0.3, pz1);
+  solido(INV, OCULTA, boxes, rects, px0 + w, -0.3, pz0, px1 - w, PC.teto, pz0 + w);
+  solido(INV, OCULTA, boxes, rects, px0 + w, -0.3, pz1 - w, px1 - w, PC.teto, pz1);
+  solido(INV, OCULTA, boxes, [], px0, PC.teto, pz0, px1, PC.teto + 0.3, pz1);
+  solido(INV, OCULTA, boxes, [], px0, -0.6, pz0, px1, -0.3, pz1);
   const DENTRO = [px0 + w, pz0 + w, px1 - w, pz1 - w];
-  const cab = new THREE.Group();
-  kit.group.add(cab);
-  const mesa = solto(cab, cx(DENTRO[2] - DENTRO[0] - 0.06, 0.24, DENTRO[3] - DENTRO[1] - 0.06, (px0 + px1) / 2, -0.12, (pz0 + pz1) / 2), LISA);
-  mesa.userData.noCollide = false;
+  const poco = pocoDoElevador(kit, U, { rect: PC.rect, alto: PC.alto, teto: PC.teto, w, embaixo: PC.embaixo, emcima: PC.emcima, h: PC.h });
+  const cab = poco.cab;
+  const mesa = solto(cab, cx(DENTRO[2] - DENTRO[0] - 0.06, 0.24, DENTRO[3] - DENTRO[1] - 0.06, (px0 + px1) / 2, -0.12, (pz0 + pz1) / 2), OCULTA);
+  mesa.visible = false;
   kit.surfaces.push(mesa);
-  solto(cab, mergeGeometries([-1, 1].flatMap((a) => [-1, 1].map((b) => new THREE.CylinderGeometry(0.03, 0.03, PC.teto, 5).translate((px0 + px1) / 2 + a * 1.35, PC.teto / 2, (pz0 + pz1) / 2 + b * 1.35)))), FERRO);
-  const cabLuz = kit.light((px0 + px1) / 2, 2.2, (pz0 + pz1) / 2, 0xffb070, 14);
+  rects.push([...poco.canto, PC.teto, -1]);
+  const cabLuz = kit.light(poco.lampada.x + 0.3, 1.7, poco.lampada.z + 0.3, 0xffb070, 2.2);
   const mesaBox: Box = { min: V(DENTRO[0], -0.24, DENTRO[1]), max: V(DENTRO[2], 0, DENTRO[3]) };
   let cabY = 0;
+  const LAMP_Y = 1.7;
   let cabVai: 0 | 1 | -1 = 0;
   let cabArma = 0; // (há quanto tempo ele está em cima, com a laje parada; negativo = tem de sair antes)
   const naLaje = (x: number, z: number, folga = 0) => x > DENTRO[0] + folga && x < DENTRO[2] - folga && z > DENTRO[1] + folga && z < DENTRO[3] - folga;
 
   // ══ A LUZ ══
-  kit.torch(X1 - 0.02, F + 3.2, -5.0, -1, 0, 0.3, 0xff9a3c, 16);
-  kit.torch(X1 - 0.02, F + 3.2, -11.6, -1, 0, 1.4, 0xff9a3c, 16);
-  kit.torch(X0 + 0.02, 2.6, -7.6, 1, 0, 2.2, 0xff9a3c, 14);
-  kit.torch(X0 + 0.02, 2.6, -14.6, 1, 0, 0.9, 0xff9a3c, 14);
-  kit.light(1.4, F + 6.2, -7.6, 0xb8b4d0, 60);
-  kit.light(4.0, F + 3.4, -11.4, 0xc4bce0, 26);
-  kit.light(-1.0, 3.4, -18.4, 0xb8b4d0, 34);
+  TOCHAS16.forEach(([x, y, z, nx, nz], i) => kit.torch(x, y, z, nx, nz, i * 1.1 + 0.3, 0xff9a3c, 15));
   B.flush(kit);
+  const arte = arteCincoLinhas(kit, U, FOGOS, {
+    caixa: SALA.caixa, F, H, pat: PAT, ep: EP, gx: GX, muro: { z0: MU.z0, z1: MU.z1, topo: MU.topo }, porta: PO, escada: ES, placas: PL, alavanca: SALA.alavanca, altar: SALA.altar.z,
+    entrada: SALA.mundo.entrada.x, saida: SALA.mundo.saida.z,
+  }, boxes, rects);
+  for (const m of INV.flush(kit)) {
+    m.visible = false;
+    m.userData.noShadow = true;
+  }
   kit.bake();
 
   // ══ O ESTADO ══
@@ -473,6 +480,7 @@ export function buildC5CincoLinhas(ctx: Ctx): Room {
       acordou = true;
       kit.tick(dt, t);
       andaLuz5(U, kit, t);
+      arte.anda(t);
       for (const l of chamas) for (const q of l) if (q.s.visible) q.s.material.map = kit.frame(t * 9 + q.f, true);
       // ── o dado parado numa placa: a palavra da face que ficou para cima fica nela ──
       const d = ctx.die;
@@ -529,6 +537,8 @@ export function buildC5CincoLinhas(ctx: Ctx): Room {
       }
       orbeLuz.pos.copy(orbe.position);
       orbeLuz.intensity = orbe.visible ? 7 : 0;
+      sulco.uOrbe.value.copy(orbe.position);
+      sulco.uK.value += ((orbe.visible ? 1 : 0) - sulco.uK.value) * Math.min(1, dt * 6);
       vezM.opacity += ((fase !== 'quieta' && !solved ? 0.95 : 0) - vezM.opacity) * Math.min(1, dt * 8);
       for (const p of placas) {
         p.k += ((p.w ? 1 : 0) - p.k) * Math.min(1, dt * 3);
@@ -575,8 +585,10 @@ export function buildC5CincoLinhas(ctx: Ctx): Room {
           soa('elevPara16', cabOnde(), cabVol());
         }
       }
-      cab.position.y = cabY;
-      cabLuz.pos.y = cabY + 2.2;
+      cabLuz.pos.y = cabY + LAMP_Y;
+      poco.ve(eK > 0 || (aqui && q.x < X0));
+      poco.anda(t, cabY);
+      cabLuz.intensity = eK > 0 ? 2.2 : 0;
       mesaBox.min.y = cabY - 0.24;
       mesaBox.max.y = cabY;
       // O FIM, POR ENQUANTO (o molde do §280): no alto, fora do elevador, a tela «continua», uma vez. Dali o jogo segue

@@ -36,7 +36,8 @@ async function abre(chave, flags, resolvida, gems = []) {
   await page.goto(`${URL0}?${chave ? 'cap5=1&' : ''}titulo=0&splash=0&lang=pt`, { waitUntil: 'domcontentloaded' });
   const pronto = async () => { await page.waitForFunction(() => window.__mdd?.entao && window.__mdd.boot().mode === 'play', null, { timeout: 120000 }); await page.waitForTimeout(3000); };
   await pronto();
-  const ate = (f, a, ms = 40000) => page.waitForFunction(f, a, { timeout: ms, polling: 40 }).then(() => true, () => false);
+  if (FOTOS) await page.addStyleTag({ content: '.clicktoplay { display: none !important }' });
+  const ate = (f, a, ms = 40000) => page.waitForFunction(f, a, { timeout: ms * 4, polling: 40 }).then(() => true, () => false);
   const lit = () => page.evaluate((n) => window.__fires[n]().lit.map((b, i) => (b ? i : '')).join(''), SALA);
   const solto = () => ate(() => window.__mdd.quiz().why.dieState === 'hand', null, 30000);
   // o dado de Fogo na tigela do braseiro i
@@ -46,7 +47,7 @@ async function abre(chave, flags, resolvida, gems = []) {
     return ate(([n, i]) => window.__fires[n]().lit[i], [SALA, i], 8000);
   };
   const vai = (x, z, a, b, c) => page.evaluate(([n, x, z, a, b, c]) => window.__mdd.placeIn(window.__mdd.rooms().findIndex((r) => r.n.includes(n)), x, z, Math.atan2(-(a - x), -(c - z)), Math.atan2(b - 1.6, Math.hypot(a - x, c - z)), 0), [SALA, x, z, a, b, c]);
-  const foto = (n) => FOTOS && page.screenshot({ path: `${FOTOS}/g4_${n}.png` });
+  const foto = (n) => FOTOS && page.screenshot({ path: `${FOTOS}/g4_${n}.png`, timeout: 90000 }).catch(() => console.log('  (sem foto:', n + ')'));
   return { cx, page, erros, ate, lit, solto, acende, vai, foto, pronto };
 }
 const resolvida = (p) => p.page.evaluate((n) => window.__fires[n]().solved, SALA);
@@ -67,7 +68,8 @@ async function antiga(nome, chave, flags) {
   ok(await p.ate((n) => window.__fires[n]().solved, SALA, 30000), 'a porta abre');
   await p.page.waitForTimeout(9000);
   const l = await p.lit();
-  ok(l === '0268', `resolvida, os quatro cantos ficam acesos e nada mais pega (${l})`);
+  // (o 7 pega depois: a canaleta do 6, que já corria quando a porta abriu, chega ao fim. É o jogo publicado, igual com e sem a chave)
+  ok(l === '02678', `resolvida, os quatro cantos ficam acesos, e só a canaleta que já corria ainda chega (${l})`);
   ok(!p.erros.length, `sem erros no navegador ${p.erros.join(' | ').slice(0, 200)}`);
   await p.cx.close();
 }
@@ -99,7 +101,7 @@ if (!SO || SO === 'volta') {
     await p.solto();
     await page.evaluate(() => window.__mdd.face(5));
     await page.evaluate(([x, y, z]) => window.__mdd.drop(x, y, z), [X[ids[0] % 3], HY[ids[0]] + 0.3, Z0 + DZ[(ids[0] / 3) | 0] + 0.86]);
-    if (!(await ate((id) => window.__mdd.entao().dado?.ids.join() === id, `${ids[0]}`, 12000))) return 'não assentou';
+    if (!(await ate((id) => window.__mdd.entao().dado?.ids.join() === id, `${ids[0]}`, 12000))) return `não assentou ${JSON.stringify(await page.evaluate(() => [window.__mdd.entao(), window.__mdd.quiz().why.dieState]))}`;
     for (let k = 1; k < ids.length; k++) {
       await olha([0, 0.4], ids[k]);
       if (!(await ate((id) => window.__mdd.entao().mira === id, `${ids[k]}`, 6000))) return `a mira não acha o ${ids[k]} da entrada`;

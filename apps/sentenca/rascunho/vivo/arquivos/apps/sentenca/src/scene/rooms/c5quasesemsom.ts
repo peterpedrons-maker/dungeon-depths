@@ -12,6 +12,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
+import { makeInscription, trocaPalavras } from '../inscription';
 import { ST } from '../arch';
 import { Batch } from '../peso';
 import { planPlace } from '../plan';
@@ -19,13 +20,11 @@ import { argolaNaPorta } from '../argola';
 import { makeEco } from '../ecos';
 import { FLAME_H, FLAME_W } from '../textures';
 import { makeGemNiche } from '../firegrid';
-import { trocaPalavras } from '../inscription';
 import { TROCA_COR } from '../engine/troca';
 import { solido } from './c4kit';
-import { stairs } from './shell';
-import { andaLuz5, comeca5, curvas, luz5, rocha5, TEMA5 } from './c5arte';
+import { andaLuz5, comeca5, curvas, luz5, TEMA5 } from './c5arte';
+import { aguaParada, arteQuaseSemSom, estrelaGeo, fogos, lanternaGeo, pedra15 } from './c5quasesemsomArte';
 import { folhaNumeros, olhaPara } from './c5kit';
-import { segura } from './c5bemenceradoArte';
 import { abre, comeca, fechaC11, LUGARES, muda, troca, type EstadoEspelho } from '../espelhoRegra';
 import type { Box, Casa, Ctx, Painel, Parada, Rect, Room } from '../types';
 import { T } from '../../i18n';
@@ -73,14 +72,20 @@ export function buildC5QuaseSemSom(ctx: Ctx): Room {
   comeca5();
   const kit = new Kit(TEMA5);
   const U = luz5({ frio: 1.1 });
-  const ROCHA = segura(rocha5(U, { brilho: 1.2 }), 0.3);
-  const LISA = segura(rocha5(U, { claro: 1.4, brilho: 1.0, sulcos: 0 }), 0.3);
-  const FERRO = new THREE.MeshLambertMaterial({ color: 0x57536a, emissive: 0x0a0a12 });
+  // os fogos que a pedra sente: as cinco lanternas (as de cada mundo na altura delas) e as três tochas
+  const TOCHAS = [[X0 + 0.25, 3.9, -19.1, 3.7], [X0 + 0.25, 3.9, -3.6, 3.7], [4.2, 4.1, Z0 + 0.25, 3.7]];
+  const deLanternas = (h: Record<string, number>) => Object.entries(h).sort().map(([n, y]) => [SALA.lanternas.x + 0.1, y, SALA.lanternas.z[n as '0'], 2.0]);
+  const FOGOS = fogos([...deLanternas(SALA.lanternas.cima), ...TOCHAS], [...deLanternas(SALA.lanternas.baixo), ...TOCHAS]);
+  const ROCHA = pedra15(U, FOGOS, { tom: 0.86 });
+  const LISA = pedra15(U, FOGOS, { tom: 1.8, liso: 0.4 });
+  const OCULTA = new THREE.MeshBasicMaterial(); // (o que só segura o dado e a mira: a pedra que se vê está em c5quasesemsomArte.ts)
+  const FERRO = new THREE.MeshLambertMaterial({ color: 0x3a3446, emissive: 0x08070c });
   const ESCURO = new THREE.MeshLambertMaterial({ color: 0x0b0a10 });
   const PEDRA = new THREE.MeshLambertMaterial({ color: 0x8c869e, emissive: 0x100e16 });
-  const VIDRO = new THREE.MeshLambertMaterial({ color: 0x3a3040, emissive: 0x4a2c12 });
+  const FRESTA = new THREE.MeshLambertMaterial({ color: 0x000000, emissive: 0xd89048 });
   const NUM = new THREE.MeshLambertMaterial({ map: folhaNumeros(), color: 0xfff2d8, emissive: 0xa89a80, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -2 });
   const B = new Batch();
+  const INV = new Batch();
   const boxes: Box[] = [];
   const rects: Rect[] = [];
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -97,19 +102,9 @@ export function buildC5QuaseSemSom(ctx: Ctx): Room {
   };
 
   // ══ O CHÃO QUE ESPELHA ══ escuro, liso, e deixa ver
-  const chao = new THREE.Mesh(
-    new THREE.PlaneGeometry(X1 - X0, Z1 - Z0).rotateX(-Math.PI / 2),
-    new THREE.MeshLambertMaterial({ color: 0x242036, transparent: true, opacity: 0.3 }),
-  );
-  chao.position.set(0, 0, (Z0 + Z1) / 2);
-  chao.renderOrder = -1; // (o que é transparente no reflexo, antes dele; o que é transparente em cima, depois)
+  const { chao, uGota } = aguaParada(U, FOGOS, SALA.caixa, [{ x: -3.4, z: -18.2, de: H, cada: 11 }], [5, 6, 7]);
   kit.add(chao);
   soCima.add(chao);
-  // as juntas das lajes, finas: o chão se lê como chão
-  const juntas: THREE.BufferGeometry[] = [];
-  for (let x = X0 + 2.4; x < X1 - 0.1; x += 2.4) juntas.push(new THREE.PlaneGeometry(0.02, Z1 - Z0).rotateX(-Math.PI / 2).translate(x, 0.004, (Z0 + Z1) / 2));
-  for (let z = Z0 + 2.2; z < Z1 - 0.1; z += 2.2) juntas.push(new THREE.PlaneGeometry(X1 - X0, 0.02).rotateX(-Math.PI / 2).translate(0, 0.004, z));
-  soCima.add(poeEm(kit.group, mergeGeometries(juntas), new THREE.MeshLambertMaterial({ color: 0x0d0b14 })));
 
   // ══ O TETO E AS PAREDES ══
   const teto = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0 + 1.2, Z1 - Z0 + 1.2).rotateX(Math.PI / 2), ROCHA);
@@ -124,19 +119,18 @@ export function buildC5QuaseSemSom(ctx: Ctx): Room {
   const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 1, connected: comS16, wallMat: ROCHA, uvScale: ST, thick: 0.45, frame: doorFrame('B', SALA.mundo.saida.x, X0, X1, Z0, Z1) });
   argolaNaPorta(door);
   kit.inscribe({ words: SALA.verga, x: SALA.mundo.saida.x, y: 3.6, z: Z0 + 0.02, nx: 0, nz: 1, size: 0.46, plaque: true, age: 0.12, seed: 6502 });
-  for (const y of [2.65, 3.55, 4.45, 5.35]) B.stone(0.05, 0.04, 9.4, LISA, X1 - 0.02, y, -12); // (fiadas finas na parede das lanternas: as alturas se comparam)
-
   // ══ O PATAMAR, o parapeito e a escada (para o sul) ══
-  solido(B, kit.slab, boxes, rects, PAT.x0, 0, PAT.z0, PAT.x1, PAT.y, PAT.z1);
-  boxes.push(...stairs(kit, { x0: ESC.x0, x1: ESC.x1, zLow: ESC.zLow, zHigh: PAT.z1, yHigh: PAT.y, n: ESC.n }));
+  solido(INV, OCULTA, boxes, rects, PAT.x0, 0, PAT.z0, PAT.x1, PAT.y, PAT.z1);
   const dp = (ESC.zLow - PAT.z1) / ESC.n;
   for (let k = 0; k < ESC.n; k++) {
     const zb = ESC.zLow - k * dp;
     const top = ((k + 1) * PAT.y) / ESC.n;
+    solido(INV, OCULTA, boxes, [], ESC.x0, 0, zb - dp, ESC.x1, top, zb);
+    solido(INV, OCULTA, boxes, [], ESC.x0, top - 0.07, zb - dp, ESC.x1, top, zb + 0.05); // (e o focinho do piso)
     for (const x of [ESC.x0, ESC.x1 - 0.08]) rects.push([x, zb - dp, x + 0.08, zb, top]);
   }
   for (const [x0, z0, x1, z1] of [[PAT.x1 - 0.14, PAT.z0, PAT.x1, PAT.z1], [PAT.x0, PAT.z0, PAT.x1, PAT.z0 + 0.14]]) {
-    B.stone(x1 - x0, 0.45, z1 - z0, LISA, (x0 + x1) / 2, PAT.y + 0.225, (z0 + z1) / 2);
+    INV.stone(x1 - x0, 0.45, z1 - z0, OCULTA, (x0 + x1) / 2, PAT.y + 0.225, (z0 + z1) / 2);
     boxes.push({ min: V(x0, PAT.y, z0), max: V(x1, PAT.y + 0.45, z1) });
     rects.push([x0, z0, x1, z1]);
   }
@@ -186,16 +180,16 @@ export function buildC5QuaseSemSom(ctx: Ctx): Room {
       return g;
     });
   const lanternas = (g: THREE.Object3D, alturas: Record<string, number>, vira: boolean) => {
-    const [ferro, vidro, nomes]: THREE.BufferGeometry[][] = [[], [], []];
+    const [ferro, luz, nomes]: THREE.BufferGeometry[][] = [[], [], []];
     for (const [n, y] of Object.entries(alturas)) {
       const [x, z] = [SALA.lanternas.x, SALA.lanternas.z[n as '0']];
-      const bx = (w: number, h: number, d: number, py: number) => new THREE.BoxGeometry(w, h, d).translate(x, y + py, z);
-      vidro.push(bx(0.6, 0.6, 0.6, 0));
-      ferro.push(bx(0.68, 0.06, 0.68, 0.33), bx(0.68, 0.06, 0.68, -0.33), new THREE.CylinderGeometry(0.022, 0.022, H - y - 0.36, 5).translate(x, (H + y + 0.36) / 2, z));
+      const q = lanternaGeo(x, y, z, H);
+      ferro.push(...q.ferro);
+      luz.push(...q.luz);
       nomes.push(...quatro(+n, 0.54, 0.307).map((q) => q.translate(x, y, z)));
       const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.tallFrames[0], fog: false, alphaTest: 0.5, depthWrite: false }));
       s.center.set(0.5, 0);
-      s.position.set(x, y + 0.34, z);
+      s.position.set(x, y + 0.44, z); // (sai da coroa)
       s.scale.set(0.22, (0.22 * FLAME_H) / FLAME_W, 1);
       s.userData.noCollide = s.userData.noPlan = true;
       if (vira) {
@@ -205,7 +199,7 @@ export function buildC5QuaseSemSom(ctx: Ctx): Room {
       g.add(s);
       chamas.push({ s, f: +n * 1.7 + (vira ? 3 : 0) });
     }
-    return [poeEm(g, mergeGeometries(ferro.map((q) => (q.index ? q.toNonIndexed() : q))), FERRO), poeEm(g, mergeGeometries(vidro), VIDRO), poeEm(g, mergeGeometries(nomes), NUM)];
+    return [poeEm(g, mergeGeometries(ferro), FERRO), poeEm(g, mergeGeometries(luz), FRESTA), poeEm(g, mergeGeometries(nomes), NUM)];
   };
   for (const m of lanternas(kit.group, SALA.lanternas.cima, false)) soCima.add(m);
   lanternas(esp, SALA.lanternas.baixo, true);
@@ -219,7 +213,7 @@ export function buildC5QuaseSemSom(ctx: Ctx): Room {
     const so = k === C11.so;
     const m = poeEm(
       esp,
-      new THREE.OctahedronGeometry(so ? 0.3 : 0.19),
+      estrelaGeo(so ? 0.46 : 0.3),
       new THREE.MeshBasicMaterial({ color: so ? 0xfff0c8 : 0x9ad8ff, fog: false }),
       C11.meio[0] + (aneis[k][0] - C11.meio[0]) * abreK,
       C11.fundo,
@@ -243,14 +237,25 @@ export function buildC5QuaseSemSom(ctx: Ctx): Room {
   });
 
   // ══ A LUZ ══
-  kit.torch(X0 + 0.02, 3.4, -19.4, 1, 0, 0.3, 0xff9a3c, 14);
-  kit.torch(X0 + 0.02, 3.4, -3.4, 1, 0, 1.2, 0xff9a3c, 14);
-  kit.torch(4.6, 3.6, Z0 + 0.02, 0, 1, 2.1, 0xff9a3c, 14);
-  kit.light(3.4, 3.6, -12, 0xc4bce0, 40);
-  kit.light(3.4, -3.4, -12, 0xa8a4d8, 44); // (a parede do reflexo)
-  kit.light(-1.0, 6.2, -5.0, 0xb8b4d0, 22);
+  kit.torch(X0 + 0.05, 3.3, -19.1, 1, 0, 0.3, 0xff9a3c, 14);
+  kit.torch(X0 + 0.05, 3.3, -3.6, 1, 0, 1.2, 0xff9a3c, 14);
+  kit.torch(4.2, 3.5, Z0 + 0.05, 0, 1, 2.1, 0xff9a3c, 14);
+  kit.light(5.4, 3.6, -11.9, 0xffb070, 16); // (a das lanternas, para o que não é pedra: o dado, a mão, os sapatos)
   B.add(new THREE.Mesh(curvas(X0, X1, Z0, Z1, H, boxes, rects, { r: 0.8, alto: 1.4, altoS: 0.8 }), ROCHA));
   B.flush(kit);
+  const { pingo } = arteQuaseSemSom(kit, U, FOGOS, {
+    caixa: SALA.caixa, H, pat: PAT, esc: ESC, porta: SALA.mundo.saida.x, entrada: SALA.mundo.entrada.z, verga: { y: 3.6, meia: 1.95 }, nicho: [C11.nicho[0], C11.nicho[1]],
+    linha: { z0: SALA.nichos.x - 0.6, z1: SALA.nichos.y + 0.6, y: L.y }, alturas: [2.65, 3.55, 4.45, 5.35],
+  }, boxes, rects);
+  for (const m of INV.flush(kit)) {
+    m.visible = false;
+    m.userData.noShadow = true;
+    soCima.add(m);
+  }
+  // o título dos autos (docs/cap5/textos.md §17.2): a sala o escreve ANTES de se copiar, para ele estar também no reflexo
+  const titulo = makeInscription(kit.group, { words: ['espelho'], x: X0 + 0.025, y: PAT.y + 3.25, z: SALA.mundo.entrada.z, nx: 1, nz: 0, size: 0.5, age: 0.2, seed: 990, chalk: true }, []);
+  titulo.chalk = titulo.autos = true;
+  kit.inscriptions.push(titulo);
 
   // ══ AS CASAS ══ (docs/cap4/puzzles.md §M.1) números; o ponto do `y` é a boca do buraco vazio
   let E: EstadoEspelho = comeca(SALA);
@@ -467,6 +472,16 @@ export function buildC5QuaseSemSom(ctx: Ctx): Room {
     update(dt, t) {
       kit.tick(dt, t);
       andaLuz5(U, kit, t);
+      for (let i = 0; i < 8; i++) FOGOS.uFk.value[i] = 0.93 + 0.05 * Math.sin(t * (3.1 + i * 0.7) + i * 2.3) + 0.04 * Math.sin(t * (7.3 + i) + i);
+      // a gota: cai do teto, some, e o anel fica
+      {
+        const u = (t + 4) % 11;
+        const cai = H - 4.9 * u * u;
+        pingo.visible = cai > 0;
+        pingo.position.set(-3.4, Math.max(0.05, cai), -18.2);
+        uGota.value[0].z = u - Math.sqrt(H / 4.9);
+        if (uGota.value[0].z < 0) uGota.value[0].z = 99;
+      }
       for (const c of chamas) c.s.material.map = kit.frame(t * 9 + c.f, true);
       for (const e of ecos) e.update(t);
       estrelas.forEach(({ m, so }, i) => {
@@ -474,6 +489,8 @@ export function buildC5QuaseSemSom(ctx: Ctx): Room {
         m.scale.setScalar(so ? 1 : 0.92 + 0.14 * Math.sin(t * 1.7 + i * 2));
       });
       nicho.update(dt, t);
+      // (de fora, a água só se vê da soleira: mais longe, o reflexo não se desenha)
+      esp.visible = ctx.here() || (ctx.player.pos.z > Z0 - 6 && ctx.player.pos.x > X0 - 6);
       if (ctx.here()) acompanha();
       const d = ctx.die;
       dadoEsp.visible = ctx.here() && (d.state === 'rest' || d.state === 'flying') && d.pos.y > 0;
@@ -520,6 +537,7 @@ export function buildC5QuaseSemSom(ctx: Ctx): Room {
       doorK = 1;
       door.setOpen(1);
     },
+    vistaSeguinte: () => doorK > 0, // (com a porta fechada, a s16 não se desenha atrás dela)
     bonus: () => nicho.taken,
     isSolved: () => solved,
     dispose() {},

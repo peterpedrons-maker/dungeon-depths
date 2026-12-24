@@ -72,17 +72,17 @@ export function phrase5(rnd: () => number = Math.random): { notes: Note2[]; len:
     if (c.chao === null) {
       // ── O ABISMO ──
       escorrega(t0 + 0.6, c.corre, 0.2, 0.085, 0.4, 0.07, 0.6);
-      for (let k = 0; k < 5; k++) n(t0 + 0.4 + k * 2.6, 'string_ensemble_1', 72, 0.15, { fadeIn: 1.35, fadeOut: 1.5, verb: 1, pan: 0.25 });
-      n(t0 + 4.4, 'blown_bottle', 65, 0.13, { fadeIn: 1.1, hold: 0.5, fadeOut: 1.1, verb: 1, echo: 0.2, pan: -0.4 });
-      n(t0 + 8.6, 'blown_bottle', 60, 0.12, { fadeIn: 1.1, hold: 0.5, fadeOut: 1.1, verb: 1, echo: 0.2, pan: 0.4 });
-      coracao(t0 + 3.6, 0.17);
-      coracao(t0 + 7.2, 0.2);
-      coracao(t0 + 10.8, 0.24);
+      for (let k = 0; k < 5; k++) n(t0 + 0.4 + k * 2.6, 'string_ensemble_1', 72, 0.22, { fadeIn: 1.35, fadeOut: 1.5, verb: 1, pan: 0.25 });
+      n(t0 + 4.4, 'blown_bottle', 65, 0.24, { fadeIn: 1.1, hold: 0.5, fadeOut: 1.1, verb: 1, echo: 0.2, pan: -0.4 });
+      n(t0 + 8.6, 'blown_bottle', 60, 0.22, { fadeIn: 1.1, hold: 0.5, fadeOut: 1.1, verb: 1, echo: 0.2, pan: 0.4 });
+      coracao(t0 + 3.6, 0.26);
+      coracao(t0 + 7.2, 0.3);
+      coracao(t0 + 10.8, 0.34);
       return;
     }
     // o chão: renovado a cada ~3 s; embaixo do abismo o violoncelo o dobra uma oitava acima (para ele não sumir numa caixa de som pequena)
     for (let k = 0; k * 2.8 < CHORD5 - 0.6; k++) {
-      n(t0 + k * 2.8, 'contrabass', c.chao, 0.72, { fadeIn: 0.7, fadeOut: 0.9, verb: 0.45 });
+      n(t0 + k * 2.8, 'contrabass', c.chao, c.chao === 41 ? 0.54 : fundo ? 0.68 : 0.56, { fadeIn: 0.7, fadeOut: 0.9, verb: 0.45 });
       if (fundo) n(t0 + k * 2.8 + 0.1, 'cello', c.chao + 12, 0.2, { fadeIn: 0.9, fadeOut: 1, verb: 0.5 });
     }
     if (i === 5) n(t0, 'timpani', 34, 0.3, { fadeIn: 0.004, fadeOut: 1.4, verb: 0.9 }); // (o pé acha o chão)
@@ -96,13 +96,13 @@ export function phrase5(rnd: () => number = Math.random): { notes: Note2[]; len:
       colchao(quem, c.vira, t0 + ponto, t0 + CHORD5 - 1.4, vp);
     } else colchao(quem, c.pad, t0, t0 + CHORD5 - 1.2, vp);
     if (i === 0) {
-      canta(t0 + 2.4, 'flute', [[60, 1.4], [65, 1.4], [67, 1.4], [68, 3], [67, 1.5], [65, 3]], 0.52, { verb: 0.75, echo: 0.18, pan: -0.25 });
+      canta(t0 + 2.4, 'flute', [[60, 1.4], [65, 1.4], [67, 1.4], [68, 3], [67, 1.5], [65, 3]], 0.58, { verb: 0.75, echo: 0.18, pan: -0.25 });
       return;
     }
     // o ENTÃO: a harpa escorrega, e a última nota dela solta a voz
     const fim = escorrega(t0 + 1.4, c.corre, 0.52, 0.2, 0.36, 0.26, lado);
     const [a, b, d] = c.cai!;
-    if (!fundo) canta(fim + 0.35, 'flute', [[a, 1.7], [b, 1.6], [d, 3]], [0, 0.5, 0.46, 0.38][i], { verb: 0.8, echo: 0.2, pan: -lado * 0.7 });
+    if (!fundo) canta(fim + 0.35, 'flute', [[a, 1.7], [b, 1.6], [d, 3]], [0, 0.56, 0.52, 0.42][i], { verb: 0.8, echo: 0.2, pan: -lado * 0.7 });
     else canta(fim + 0.35, 'cello', [[a, 1.9], [b, 1.8], [d, 3]], 0.5, { verb: 0.55, echo: 0.08, pan: -lado * 0.5 });
     // uma gota: a última nota do canto, muito em cima, um tempo depois (na borda, nenhuma: o que vem é a queda)
     if (i !== 3) n(t0 + r(10.6, 12), 'celesta', d + (d < 60 ? 36 : 24), 0.13, { fadeIn: 0.004, fadeOut: 0.9, verb: 0.9, echo: 0.45, pan: r(-0.6, 0.6) });
@@ -119,7 +119,7 @@ export function phrase5(rnd: () => number = Math.random): { notes: Note2[]; len:
   // o fim: o fá e o dó, sem mais nada (nem a terça); a harpa, e o tímpano que o assenta
   const tf = tc + 14.6;
   n(tf, 'timpani', 41, 0.2, { fadeIn: 0.004, fadeOut: 1.4, verb: 0.9 });
-  [41, 48, 53].forEach((m, j) => n(tf + 0.02 + j * 0.05, 'cello', m, 0.3, { fadeIn: 0.12, hold: 0.8, fadeOut: 1.9, verb: 0.75, pan: (j - 1) * 0.2 }));
+  [41, 48, 53].forEach((m, j) => n(tf + 0.02 + j * 0.05, 'cello', m, 0.4, { fadeIn: 0.12, hold: 0.8, fadeOut: 1.9, verb: 0.75, pan: (j - 1) * 0.2 }));
   n(tf, 'orchestral_harp', 53, 0.34, { fadeIn: 0.004, fadeOut: 1.6, verb: 0.8 });
   n(tf + 0.5, 'orchestral_harp', 65, 0.2, { fadeIn: 0.004, fadeOut: 1.6, verb: 0.9, pan: 0.2 });
   return { notes: out.sort((a, b) => a.t - b.t), len: tf + 7.5 };

@@ -692,6 +692,7 @@ function fogoCorreExtra(api: FireExtraApi): FireExtra {
     kit.inscribe({ words: ['acender', 'todos', 'tempo', 'conf'], x: -1.5, y: 3.25, z: 1.975, nx: 0, nz: -1, size: 0.4, age: 0.2, seed: 176 });
   }
   let seg = false;
+  let rodou = false;
   let aberto = !!nicho?.taken;
   if (aberto) nicho!.open();
   const v3 = (p: { x: number; y: number; z: number }, dy = 0) => new THREE.Vector3(p.x, p.y + dy, Z0 + p.z);
@@ -724,10 +725,12 @@ function fogoCorreExtra(api: FireExtraApi): FireExtra {
     volta: SEG ? { on: () => seg, paradas: () => PARS, calha } : undefined,
     interactables: nicho ? [C.niche.interactable, nicho.interactable] : [C.niche.interactable],
     update(dt, t) {
-      if (SEG && !seg && api.solved() && refill < 0) {
+      // (quem acabou de resolver a sala vê os quatro cantos acesos, como sempre: a Casa só reabastece com o jogador fora dela, ou no jogo que volta)
+      if (SEG && !seg && api.solved() && refill < 0 && (!rodou || !ctx.here())) {
         seg = true;
         refillAll();
       }
+      rodou = true;
       nicho?.update(dt, t);
       const parada = () => api.solved() && !seg; // (a sala resolvida do capítulo 1: nada mais queima nem pega)
       gate.tick();
