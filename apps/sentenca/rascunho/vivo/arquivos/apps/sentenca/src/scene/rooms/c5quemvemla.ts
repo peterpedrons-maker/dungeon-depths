@@ -18,7 +18,7 @@ import { solido } from './c4kit';
 import { andaLuz5, chao5, comeca5, curvas, luz5, pisoCom, rocha5, TEMA5 } from './c5arte';
 import { alavanca, polidoDe } from './c5kit';
 import { segura } from './c5bemenceradoArte';
-import { arteCasaCheia, biombo, chamasDosLugares, pedraDoLugar, pintaCasa } from './c5quemvemlaArte';
+import { arteCasaCheia, biombo, casaQuente, chamasDosLugares, pedraDoLugar, pintaCasa } from './c5quemvemlaArte';
 import { chegam, comeca, le, todos } from '../casacheiaRegra';
 import type { Box, Casa, Ctx, Painel, Parada, Rect, Room } from '../types';
 import { T } from '../../i18n';
@@ -39,7 +39,7 @@ const SALA = {
   "fisica4": {"speed": 10, "up": 0.1, "g": 14, "e": 0.35, "fr": 3},
   "patamar": {"rect": [-9.0, -3.2, -7.2, 0.0], "y": 2.0, "n": 7, "passo": 0.34},
   "biombo": {"x": -2.9, "z0": -3.1, "z1": -0.1, "h": 2.7},
-  "alavanca": [-1.7, -8.75],
+  "alavanca": [1.6, -9.0],
   "fonte": "L",
   "verga": ["todos", "vir", "seguir", "abrir", "conf"],
   "lugares": {
@@ -100,22 +100,23 @@ const GESTOS: Record<string, { keys: [number, EcoPose][]; period: number; yaw: n
 
 // onde fica, em casa, quem senta ou trabalha ao lado do lugar dele (m, a partir do ponto): o banco e a arca não podem estar no caminho de quem chega. Só o que se vê:
 // ao sair, ele dá esse passo primeiro; os caminhos, os tempos e os lugares são os do bloco SALA
-const EM_CASA: Record<string, [number, number]> = { a: [0.6, -0.12], b: [0, 0], c: [-0.03, -0.62], d: [0.02, 0.62], e: [0, -0.55] };
+const EM_CASA: Record<string, [number, number]> = { a: [0.85, -0.12], b: [0, 0], c: [-0.1, -0.97], d: [0.1, 0.68], e: [0, -0.55] };
 
 export function buildC5QuemVemLa(ctx: Ctx): Room {
   comeca5();
   const kit = new Kit(TEMA5);
   const U = luz5({ frio: 1.3 });
-  const ROCHA = segura(rocha5(U, { brilho: 1.2 }), 0.3);
-  const LISA = segura(rocha5(U, { claro: 1.45, brilho: 1.2, sulcos: 0 }), 0.32);
-  const PEDRA = segura(rocha5(U, { claro: 0.74, brilho: 0.3, sulcos: 0 }), 0.13); // (escura e chata: é ela que faz a palavra saltar)
+  const ROCHA = casaQuente(segura(rocha5(U, { brilho: 1.2 }), 0.3), U); // (perto do fogo, a pedra é de casa: `LAMPADAS`)
+  const LISA = casaQuente(segura(rocha5(U, { claro: 1.45, brilho: 1.2, sulcos: 0 }), 0.32), U);
+  const BEIRA = casaQuente(segura(rocha5(U, { claro: 2.3, brilho: 0.5, sulcos: 0 }), 0.26), U); // (a volta das pedras dos lugares: é ela que as separa da parede)
+  const PEDRA = casaQuente(segura(rocha5(U, { claro: 0.74, brilho: 0.3, sulcos: 0 }), 0.12), U); // (escura e chata: é ela que faz a palavra saltar)
   const B = new Batch();
   const boxes: Box[] = [];
   const rects: Rect[] = [];
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
   // ══ A CASCA ══
-  kit.add(pisoCom(SALA.caixa, [], chao5(U, SALA.caixa, { paradas: PARADAS.map((p) => (p.anel ? { ...p, tipo: 'marco' as const } : p)), faixas: SALA.faixas, larg: SALA.larg, seed: 6101, pinta: pintaCasa(SALA.caixa) })));
+  kit.add(pisoCom(SALA.caixa, [], casaQuente(chao5(U, SALA.caixa, { paradas: PARADAS.map((p) => (p.anel ? { ...p, tipo: 'marco' as const } : p)), faixas: SALA.faixas, larg: SALA.larg, seed: 6101, pinta: pintaCasa(SALA.caixa) }), U)));
   const teto = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0 + 1.2, Z1 - Z0 + 1.2).rotateX(Math.PI / 2), ROCHA);
   teto.position.set((X0 + X1) / 2, H, (Z0 + Z1) / 2);
   kit.add(teto);
@@ -136,7 +137,7 @@ export function buildC5QuemVemLa(ctx: Ctx): Room {
   const sobe = PAT.y / PAT.n;
   for (let k = 1; k < PAT.n; k++) caixa(PAT.x1 + (k - 1) * PAT.passo, 0, PAT.z0, PAT.x1 + k * PAT.passo, PAT.y - k * sobe, PAT.z1, LISA);
   // (a guarda do lado do norte: do patamar vê-se a sala inteira por cima dela)
-  B.stone(PAT.x1 - PAT.x0, 0.6, 0.16, LISA, (PAT.x0 + PAT.x1) / 2, PAT.y + 0.3, PAT.z0 + 0.08);
+  // (o desenho dela, gasto, está em `arteCasaCheia`)
   boxes.push({ min: V(PAT.x0, PAT.y, PAT.z0), max: V(PAT.x1, PAT.y + 0.6, PAT.z0 + 0.16) });
   rects.push([PAT.x0, PAT.z0, PAT.x1, PAT.z0 + 0.16]);
   for (let k = 1; k < PAT.n; k++) rects.push([PAT.x1 + (k - 1) * PAT.passo, PAT.z0, PAT.x1 + k * PAT.passo, PAT.z0 + 0.08, PAT.y - k * sobe]); // (de baixo não se entra no degrau)
@@ -155,7 +156,7 @@ export function buildC5QuemVemLa(ctx: Ctx): Room {
     const [x, z, nx, nz] = LUG[l].pedra;
     const larg = LUG[l].fixa ? 1.95 : PW;
     const [w, d] = nz ? [larg, 0.3] : [0.3, larg];
-    pedraDoLugar(B, PEDRA, x, z, nz, larg);
+    pedraDoLugar(B, PEDRA, BEIRA, x, z, nz, larg);
     boxes.push({ min: V(x - w / 2, 0, z - d / 2), max: V(x + w / 2, 2.35, z + d / 2) });
     rects.push([x - w / 2, z - d / 2, x + w / 2, z + d / 2, 2.35]);
     const o = 0.156;
@@ -277,13 +278,11 @@ export function buildC5QuemVemLa(ctx: Ctx): Room {
       }
   };
 
-  const casa = arteCasaCheia(kit, B, { caixa: SALA.caixa, H, bancos: Object.entries(SALA.gente).filter(([q]) => GESTOS[q].keys[0][1].sit).map(([q, l]) => [LUG[l].p[0] + EM_CASA[q][0], 0.43, LUG[l].p[1] + EM_CASA[q][1]] as const), biombo: BI, muro: D.muro, porta: SALA.mundo.saida.z }, { rocha: ROCHA, clara: LISA, escura: PEDRA }, boxes, rects);
+  const casa = arteCasaCheia(kit, U, B, { caixa: SALA.caixa, H, bancos: Object.entries(SALA.gente).filter(([q]) => GESTOS[q].keys[0][1].sit).map(([q, l]) => [LUG[l].p[0] + EM_CASA[q][0], 0.43, LUG[l].p[1] + EM_CASA[q][1]] as const), biombo: BI, muro: D.muro, porta: SALA.mundo.saida.z, guarda: { x0: PAT.x0, x1: PAT.x1, y: PAT.y, z: PAT.z0 + 0.08 } }, { rocha: ROCHA, clara: LISA, escura: PEDRA }, boxes, rects);
 
-  // ══ A LUZ ══ (a mais forte é a da mesa, em `casa`)
-  kit.torch(X0 + 0.06, 3.3, -5.3, 1, 0, 0.4, 0xff9a3c, 16);
+  // ══ A LUZ ══ (a mais forte é a da lareira, em `casa`; as lamparinas são conta no material)
   kit.torch(X0 + 0.06, 3.2, -15.2, 1, 0, 1.3, 0xff9a3c, 20);
-  kit.torch(X1 - 0.06, 3.3, -10.25, -1, 0, 2.2, 0xff9a3c, 18);
-  kit.torch(0.4, 3.4, Z0 + 0.06, 0, 1, 3.1, 0xff9a3c, 24);
+  kit.torch(0.4, 3.4, Z0 + 0.06, 0, 1, 3.1, 0xff9a3c, 16);
   kit.light(1.0, 6.4, -11.0, 0xaeb4dc, 40);
   B.add(new THREE.Mesh(curvas(X0, X1, Z0, Z1, H, boxes, rects, { r: 1, alto: 3 }), ROCHA));
   B.flush(kit);
@@ -421,6 +420,8 @@ export function buildC5QuemVemLa(ctx: Ctx): Room {
     boxes: [...boxes, ...kit.boxes],
     surfaceAt: (x, z) => (groundY(x, z) > 0.01 ? 'stone' : 'wet'),
     // (docs/cap5/som.md) uma casa cheia: seca, usada, e cada um com a sua ocupação, baixinho, enquanto está no lugar dele. Com a alavanca embaixo, só se ouve quem anda
+    // (da galeria da s12, a porta entre as duas não se vê: o arco de lá é fundo e enviesado. Sem isto, a sala inteira era desenhada atrás da parede)
+    vistaSeguinte: () => !(ctx.player.pos.x < -14 && ctx.player.pos.z < -20.4),
     ambience: {
       size: 0.78,
       quarto: { trickle: 0, trickleNear: 0, dripBase: 0.03, dripEvery: [9, 22], dripFar: 0.9, windTone: 0.5, verbLP: 5200, sizeK: 0.9, caverna: 0.03 },

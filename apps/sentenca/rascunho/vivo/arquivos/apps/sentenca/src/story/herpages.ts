@@ -716,6 +716,18 @@ export const HER_PAGES: HerPage[] = [
         ]
       : [],
   },
+  {
+    id: 'p44',
+    // onde: 'Cinza Fria (cap. 5, s14)': segredo; o vão baixo da parede do sul (`SALA.vao` em c5cinzafria.ts), que se abre quando ardem as seis fogueiras
+    // (docs/ROTEIRO_CENAS_4-7.md C5.11. Só depois da nota: a s6 vem antes. [NARRADOR] conferir as medidas)
+    body: CAP5
+      ? [
+          T('Às vezes o dado me olha como quem espera.', "Sometimes the die looks at me like it's waiting.", 'A veces el dado me mira como quien espera.'),
+          T('Acho que ele quer que acabe.', 'I think it wants this to be over.', 'Creo que quiere que esto termine.'),
+          T('Não sei se pra mim ou pra ele.', "I don't know if over for me or for it.", 'No sé si para mí o para él.'),
+        ]
+      : [],
+  },
 ];
 
 // as anotações dela no dicionário de símbolos (tinta sépia, desbotada; o jogador não apaga). Uma linha só, sem quebra: no máximo 18 letras.

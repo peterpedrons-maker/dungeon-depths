@@ -1,0 +1,2 @@
+cd /tmp/claude-0/s/744101831698/scratchpad/arte1112; J=$(python3 g.py janela:4.7,2.0,1.6,11.6,-14 lago:4.2,1.7,3,0,-20)
+W=1280 H=720 ESP=3000 timeout 110 node foto.mjs parapeito t/$1 $J "js:import('/src/scene/rooms/c5abismo.ts').then(m=>{Object.defineProperty(m.FOGOS_S12,'on',{get:()=>[true,true,true,true],set(){}});return 1})" t:1500 $(python3 g.py fogos:4.7,2.0,1.6,11.6,-14 lago2:4.2,1.7,3,0,-20) 2>&1 | tail -6; python3 junta.py t/$1.png t/$1_{janela,lago,fogos,lago2}.png

@@ -19,7 +19,8 @@ import { flameFrames } from '../textures';
 import { solido } from './c4kit';
 import { andaLuz5, chao5, comeca5, curvas, luz5, pisoCom, rocha5, TEMA5 } from './c5arte';
 import { segura } from './c5bemenceradoArte';
-import { arteParapeito, beiraDeLonge, chaoDaGaleria, escadaDaGaleria, gotasDaJanela, pedraDaGaleria, pulpitoDaGaleria, rastroDeBrasa, tampaDaBoca, voltaDeDentro, pintaParapeito } from './c5parapeitoArte';
+import { casaQuente } from './c5quemvemlaArte';
+import { arteParapeito, LAMPADAS12, beiraDeLonge, chaoDaGaleria, escadaDaGaleria, gotasDaJanela, pedraDaGaleria, pulpitoDaGaleria, rastroDeBrasa, tampaDaBoca, voltaDeDentro, pintaParapeito } from './c5parapeitoArte';
 import { dadoNoAbismo, FOGOS_S12 } from './c5abismo';
 import type { Box, Ctx, Painel, Rect, Room } from '../types';
 import { HER_PAGES } from '../../story/herpages';
@@ -70,8 +71,8 @@ export function buildC5Parapeito(ctx: Ctx): Room {
   comeca5();
   const kit = new Kit(TEMA5);
   const U = luz5({ frio: 1.4 });
-  const ROCHA = segura(rocha5(U, { brilho: 1.2 }), 0.3);
-  const LISA = segura(rocha5(U, { claro: 1.4, brilho: 1.0, sulcos: 0 }), 0.3);
+  const ROCHA = casaQuente(segura(rocha5(U, { brilho: 1.2 }), 0.3), U, LAMPADAS12);
+  const LISA = casaQuente(segura(rocha5(U, { claro: 1.4, brilho: 1.0, sulcos: 0 }), 0.3), U, LAMPADAS12);
   const PEDRA = segura(rocha5(U, { claro: 0.66, brilho: 0.4, sulcos: 0 }), 0.12);
   const FUNDA = new THREE.MeshLambertMaterial({ color: 0x1a1724 });
   const FERRO = new THREE.MeshLambertMaterial({ color: 0x5d5866, emissive: 0x0c0b10 });
@@ -83,7 +84,7 @@ export function buildC5Parapeito(ctx: Ctx): Room {
   FOGOS_S12.quieto = true;
 
   // ══ A CASCA ══
-  kit.add(pisoCom(SALA.caixa, [], chao5(U, SALA.caixa, { paradas: [], faixas: [], larg: 0.9, seed: 6201, pinta: pintaParapeito([[3.4, -9.7, -5.5, -11.6, 1.5, 1.2], [2.6, -9.4, -1, -1.4, 1.3, 1], [-5.4, -11, -1.6, -1.6, 1.3, 1], [-3.6, -1.35, 1.6, -1.35, 1, 0.9]]) })));
+  kit.add(pisoCom(SALA.caixa, [], casaQuente(chao5(U, SALA.caixa, { paradas: [], faixas: [], larg: 0.9, seed: 6201, pinta: pintaParapeito([[3.4, -9.7, -5.5, -11.6, 1.5, 1.2], [2.6, -9.4, -1, -1.4, 1.3, 1], [-5.4, -11, -1.6, -1.6, 1.3, 1], [-3.6, -1.35, 1.6, -1.35, 1, 0.9]]) }), U, LAMPADAS12)));
   const teto = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0 + 1.2, Z1 - Z0 + 1.2).rotateX(Math.PI / 2), ROCHA);
   teto.position.set((X0 + X1) / 2, H, (Z0 + Z1) / 2);
   kit.add(teto);
@@ -181,7 +182,10 @@ export function buildC5Parapeito(ctx: Ctx): Room {
   // (até onde se anda: a 85 cm da face da rocha, docs/cap5/puzzles.md §12.8)
   const gx = (x: number) => x + AX;
   const gz = (z: number) => z + AZ;
-  rects.push([gx(GAL.x0) - 1, gz(-1), gx(GAL.x1) + 1, gz(GAL.limite)]);
+  // (a boca do tobogã é uma passagem de verdade quando a pedra dela subiu: aí o meio desta borda se abre, `portaDaBoca`)
+  const [bx0, bx1] = [gx(BOCAS.s13.c.x - 0.86), gx(BOCAS.s13.c.x + 0.86)];
+  rects.push([gx(GAL.x0) - 1, gz(-1), bx0, gz(GAL.limite)], [bx1, gz(-1), gx(GAL.x1) + 1, gz(GAL.limite)]);
+  const portaDaBoca: Rect = [bx0, gz(-1), bx1, gz(GAL.limite)];
   rects.push([gx(GAL.x0) - 1, gz(0), gx(GAL.x0), gz(GAL.z1) + 0.4], [gx(GAL.x1), gz(0), gx(GAL.x1) + 1, gz(GAL.z1) + 0.4]);
   rects.push([gx(GAL.x0) - 1, gz(GAL.z1), X0, gz(GAL.z1) + 0.5]);
   rects.push([gx(GAL.x0), gz(GAL.z0), gx(PUL.x1), gz(ESC.z0), alto - 0.3]); // o púlpito, de baixo
@@ -486,6 +490,7 @@ export function buildC5Parapeito(ctx: Ctx): Room {
     } else {
       if (!vaoAberto) ctx.sfx('cap5', 'vaozinho', G(PUL.x1, VAO.y, VAO.z));
       vaoAberto = true;
+      if (solved) grande.poe(SALA.resposta as Palavra[]); // (a lousa volta à descida que abriu a boca: a gema da s13 conta as palavras dela)
       fogosDeFora();
     }
   };
@@ -578,7 +583,7 @@ export function buildC5Parapeito(ctx: Ctx): Room {
         },
       },
     ],
-    rects: () => [...rects, ...kit.rects, ...entrance.rects(), ...(arcoK > 0.85 ? [] : [[a0, Z0 - 0.45, a1, Z0] as Rect])],
+    rects: () => [...rects, ...(bocaK > 0.9 ? [] : [portaDaBoca]), ...kit.rects, ...entrance.rects(), ...(arcoK > 0.85 ? [] : [[a0, Z0 - 0.45, a1, Z0] as Rect])],
     clampDie(p, v, e, R) {
       const bb = (axis: 'x' | 'y' | 'z', w: number, sgn: 1 | -1) => {
         p[axis] = w;
