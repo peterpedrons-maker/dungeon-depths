@@ -59,3 +59,30 @@ por ele se lê a primeira frase do capítulo, branca, antes de se entrar. No abi
 ## Os ecos ralos
 Dois por sala, de pontos poucos e fracos, que atravessam a sala de ponta a ponta sem desviar das lâminas, param e somem; entre uma passada e outra, 14 a 22 s sem ninguém. Nenhum passa pela lâmina lisa (s1), pela
 lâmina do vão nem perto da mísula: não apontam para a solução.
+
+## O custo (960 × 540; desenhos · mil triângulos)
+| vista | antes | agora |
+|---|---|---|
+| s1, da entrada | 285 · 115,3 | 111 · 10,1 |
+| s1, a primeira cela | 330 · 64,1 | 134 · 8,9 |
+| s1, o meio | 279 · 4,5 | 128 · 9,9 |
+| s1, a mísula | 39 · 0,5 | 44 · 11,0 |
+| s1, na fresta, todas de pé | 13 · 0,3 | 18 · 7,8 |
+| s1, na fresta, duas riscadas | não medido | 20 · 7,8 |
+| s1, pela fresta, através das duas riscadas | não medido | 87 · 12,6 |
+| s1, do patamar, a primeira riscada | 291 · 116,1 | 153 · 14,2 |
+| s1, olhando de volta para o abismo | não medido | 70 a 132 · 69 a 71 |
+| s2, da entrada | 121 · 2,9 | 135 · 24,2 |
+| s2, o vão riscado, com a porta à vista | não medido | 109 · 24,3 |
+| s2, dentro da alcova | 135 · 2,4 | 142 · 23,0 |
+| s2, do canto do nordeste | 210 · 3,8 | 168 · 23,6 |
+| abismo, o portão aberto, de perto | 354 · 125,1 | 228 · 146,7 |
+
+A queda na s1 vem de cortar as salas vizinhas que não se veem (`vistaSeguinte`, `quando` na ligação do portão). **O portão passa do teto** (200 e 60 mil): o abismo sozinho, com o portão fechado, já tem 126,7 mil
+triângulos; o portão, o corredor e a s1 vista dele somam uns 20 mil. Quem olha da s1 para trás também paga o abismo.
+
+## O que falta
+- Desempenho num celular de verdade: só vi o tamanho dele (844 × 390), com desenho por software. O laço das linhas de luz (16 e 24 por ponto da pedra) é o que eu mediria primeiro.
+- As placas do chão são as do jogo inteiro, sem versão em pedra de folhas.
+- Na fresta, no celular, as linhas da parede do fundo lêem-se como linhas de escrita, e não símbolo a símbolo.
+- A s3 e a s4 ainda usam `lamina` e `frase` sem a luz da sala.

@@ -5,7 +5,7 @@
 // leste, longe delas, a LOUSA: quatro pedras (MESA, CHAVE, GIZ, SINO), cada uma num trilho de três paradas, uma por sala. A porta: TRÊS SALA DIZER VERDADE CONFIRMADO.
 // A CONTA (../caladoRegra.js): as nove frases, como estão, não cabem juntas; UM NÃO tem de sair. O DADO é uma coisa como as outras: está na sala em que o dado está,
 // cravado ou largado no chão. A que cai: «o dado só serve para riscar».
-// A SOLUÇÃO: o eco no NÃO de MESA SEM CHAVE (sala UM); o dado largado na sala DOIS, sem riscar nada; na lousa, mesa e chave na DOIS, giz na UM, sino na TRÊS.
+// A SOLUÇÃO: o eco no NÃO de MESA SEM CHAVE (sala TRÊS); o dado largado na sala DOIS, sem riscar nada; na lousa, mesa e chave na DOIS, giz na TRÊS, sino na UM.
 // O JULGAMENTO: as três salas dizem a verdade, agora. Senão, a recusa. Graybox: a arte é do cenógrafo; os textos, do narrador (docs/cap6/textos.md).
 // OS ACHADOS: SEM e FORA em relevo na parede do fundo (riscado o NÃO, as figuras mudam: COM, DENTRO); CONDENADO, com figura, a giz (o dado não risca giz), ao lado da porta.
 import * as THREE from 'three';
@@ -43,18 +43,18 @@ const SALA = {
   "altura": [2.95, 2.0, 1.05],
   "letra": 0.6,
   "frases": [
-    {"id": "f1a", "cela": 1, "diz": "sem", "a": "mesa", "b": "chave"},
-    {"id": "f1b", "cela": 1, "diz": "fora", "a": "mesa", "conf": true},
-    {"id": "f1c", "cela": 1, "diz": "fora", "a": "sino"},
+    {"id": "f1a", "cela": 1, "diz": "sem", "a": "giz", "b": "dado", "conf": true},
+    {"id": "f1b", "cela": 1, "diz": "fora", "a": "giz"},
+    {"id": "f1c", "cela": 1, "diz": "com", "a": "mesa", "b": "dado", "conf": true},
     {"id": "f2a", "cela": 2, "diz": "sem", "a": "chave", "b": "sino"},
     {"id": "f2b", "cela": 2, "diz": "com", "a": "chave", "b": "dado", "conf": true},
     {"id": "f2c", "cela": 2, "diz": "fora", "a": "sino"},
-    {"id": "f3a", "cela": 3, "diz": "sem", "a": "giz", "b": "dado", "conf": true},
-    {"id": "f3b", "cela": 3, "diz": "fora", "a": "giz"},
-    {"id": "f3c", "cela": 3, "diz": "com", "a": "mesa", "b": "dado", "conf": true}
+    {"id": "f3a", "cela": 3, "diz": "sem", "a": "mesa", "b": "chave"},
+    {"id": "f3b", "cela": 3, "diz": "fora", "a": "mesa", "conf": true},
+    {"id": "f3c", "cela": 3, "diz": "fora", "a": "sino"}
   ],
   "coisas": ["mesa", "chave", "giz", "sino"],
-  "lousa": {"p": [8, 1.6, -4.3], "passo": [0.8, 0.5], "comeco": [3, 1, 2, 1], "certa": [2, 2, 1, 3]},
+  "lousa": {"p": [8, 1.6, -4.3], "passo": [0.8, 0.5], "comeco": [3, 1, 1, 2], "certa": [2, 2, 3, 1]},
   "porta": {"palavras": ["n3", "sala", "dizer", "verdade", "conf"], "y": 3.5, "letra": 0.4},
   "murais": {"sem": [-1.45, -18], "fora": [1.45, -18], "condenado": [8, -11.45]},
   "laminas": [
@@ -304,7 +304,7 @@ export function buildC6BocaFechada(ctx: Ctx): Room {
   return {
     chapter: 6,
     name: 'Boca Fechada', // i18n-ok (a chave da sala: a tela traduz com roomTitle)
-    subtitle: T('Escuta-se o próprio pescoço.', 'You can hear your own neck.', 'Se oye el propio cuello.'), // (PROVISÓRIA: o narrador escreve a dele)
+    subtitle: T('Meus ouvidos zumbem.', 'My ears are ringing.', 'Me zumban los oídos.'), // (narrador, docs/cap6/textos.md §7.1: o silêncio, no corpo dele; nada de palavras, coisas nem salas)
     theme: TEMA6,
     group: kit.group,
     surfaces: kit.surfaces,
@@ -355,7 +355,7 @@ export function buildC6BocaFechada(ctx: Ctx): Room {
     },
     groundY: (x, z) => groundY(x, z),
     dieFloor: (x, z) => groundY(x, z),
-    holdsDie: () => false,
+    holdsDie: () => !solved && dadoEm() > 0, // (nas três salas, o dado parado conta: fica onde está até ele o recolher; fora delas volta sozinho, como sempre)
     update(dt, t) {
       kit.tick(dt, t);
       for (const l of laminas) l.anda(dt);

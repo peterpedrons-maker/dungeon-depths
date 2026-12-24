@@ -68,7 +68,7 @@ export function lamina(kit: Kit, l: LaminaDef, seed: number, ocupado?: () => boo
     const p = geo.attributes.position as THREE.BufferAttribute;
     geo.setAttribute('aQ', new THREE.Float32BufferAttribute(Array.from({ length: p.count }, (_, i) => [(l.eixo === 'x' ? p.getZ(i) : p.getX(i)) + D.w / 2, p.getY(i) + h / 2]).flat(), 2));
   }
-  const pele = luz && D ? pedra6(luz, { desfaz: D, tom: l.palavras.at(-1) === 'conf' ? 0.82 : 1 }) : mats6().lamina;
+  const pele = luz && D ? pedra6(luz, { desfaz: D, tom: l.palavras.at(-1) === 'conf' ? 0.82 : 1, veios: { v: new THREE.Vector2((l.y0 ?? 0) + (l.nivel ?? 1.9) - 0.75, (l.y0 ?? 0) + (l.nivel ?? 1.9) + 0.75), k: 1 } }) : mats6().lamina;
   const folha = new THREE.Mesh(geo, pele);
   folha.position.set((c[0] + c[3]) / 2, (c[1] + c[4]) / 2, (c[2] + c[5]) / 2);
   folha.userData.noPlan = true;
@@ -113,7 +113,7 @@ export function lamina(kit: Kit, l: LaminaDef, seed: number, ocupado?: () => boo
       for (const lado of [-1, 1]) {
         const N = l.eixo === 'x' ? V(lado, 0, 0) : V(0, 0, lado);
         const em = (a: number) => (l.eixo === 'x' ? V(l.c + (lado * ESPESSURA) / 2, y, a) : V(a, y, l.c + (lado * ESPESSURA) / 2));
-        fios.push(luz.linha(em(l.de + 0.3), em(l.ate - 0.3), N, { forca: l.palavras.at(-1) === 'conf' ? 1.45 : 1.75, alcance: 5.4, frases: n }));
+        fios.push(luz.linha(em(l.de + 0.3), em(l.ate - 0.3), N, { forca: l.palavras.at(-1) === 'conf' ? 2.5 : 3.1, alcance: 5.4, frases: n }));
       }
     }
   }

@@ -23,8 +23,8 @@ const ALVOS = [
   ['Papel em Pé', 'peso', [-4.7, -6.4, 0], [-4.7, 5.45, -1.65]],
   ['Por um Triz', 'Q1', [-1.4, -4.4, 0], [1.05, 6.75, -8.97]],
   ['Por um Triz', 'peso3', [5.8, -6, 0], [3.5, 0.75, -7.1]],
-  ['Boca Fechada', 'f1a.nao', [-4.6, -3, 0], [-8, 2.95, -3.33]],
-  ['Boca Fechada', 'f2a.nao', [-5.7, -13.6, 0], [-6.03, 2.95, -18]],
+  ['Boca Fechada', 'f1b.nao', [-4.6, -3, 0], [-8, 2.0, -3.21]],
+  ['Boca Fechada', 'f3a.nao', [5.7, -13.6, 0], [5.36, 2.95, -18]],
 ];
 async function maos(tipo) {
   const toque = tipo === 'toque';

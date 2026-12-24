@@ -194,7 +194,7 @@ export function buildC6PorUmTriz(ctx: Ctx): Room {
     kit.group.add(pq.grupo); // (a cópia que se abre, e os pontos do que ela era)
     abrem.push(pq);
     const ins = kit.inscribe({ words: p.palavras, x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: z1 + 0.012, nx: 0, nz: 1, size: 0.42, age: 0.08, seed: 6300 + i });
-    const luz = A.U.daFrase(ins, { forca: 1.5, alcance: 3 });
+    const luz = A.U.daFrase(ins, { forca: 1.7, alcance: 3 });
     for (const q of ins.panels) emCinza(q.mat, 1.5);
     apagada(ins, corpo, some, true);
     some.visible = false;
@@ -252,7 +252,7 @@ export function buildC6PorUmTriz(ctx: Ctx): Room {
   const nomes = SALA.placas.map((p, i) => {
     const [x, y, z, nx, nz] = p.rotulo;
     const ins = kit.inscribe({ words: p.nome, x, y, z, nx, nz, size: 0.36, age: 0.08, seed: 6320 + i });
-    return frase(kit, p.nome[1], ins, { luz: A.U.daFrase(ins, { forca: 1.5, alcance: 3.4 }) });
+    return frase(kit, p.nome[1], ins, { luz: A.U.daFrase(ins, { forca: 2.5, alcance: 3.8 }) });
   });
   // a corrente da placa UM até o eixo da calha: sobe na parede do leste, corre por baixo do teto da alcova e entra na torre
   correnteS2(kit, A);
@@ -260,7 +260,7 @@ export function buildC6PorUmTriz(ctx: Ctx): Room {
   // ══ A PORTA: três frases CONFIRMADAS (o dado quica) ══
   const linhas = SALA.porta.map((w, i) => {
     const ins = kit.inscribe({ words: w, x: SALA.mundo.saida.x, y: 4.75 - i * 0.6, z: Z0 + 0.03, nx: 0, nz: 1, size: 0.46, age: 0.05, seed: 6340 + i });
-    return frase(kit, `porta${i}`, ins, { confirmado: true, luz: i === 1 ? A.U.daFrase(ins, { forca: 1.6, alcance: 5 }) : undefined }); // i18n-ok (um id)
+    return frase(kit, `porta${i}`, ins, { confirmado: true, luz: i === 1 ? A.U.daFrase(ins, { forca: 3.0, alcance: 5.5 }) : undefined }); // i18n-ok (um id)
   });
   for (const l of linhas) for (const m of l.corpo!()) m.traverse((q) => (q as THREE.Mesh).isMesh && emCinza((q as THREE.Mesh).material as THREE.Material, 1.5));
 

@@ -144,9 +144,9 @@ Entra-se pelo sul, 1 m acima do chão. Dentro da sala há **três salas** menore
 
 | SALA UM (sudoeste) | SALA DOIS (noroeste) | SALA TRÊS (nordeste) |
 |---|---|---|
-| MESA FORA | MESA SEM CHAVE | MESA COM SINO **CONFIRMADO** |
-| SINO SEM DADO **CONFIRMADO** | GIZ SEM CHAVE | MESA FORA **CONFIRMADO** |
-| GIZ SEM DADO | CHAVE FORA | SINO COM CHAVE **CONFIRMADO** |
+| GIZ SEM DADO **CONFIRMADO** | CHAVE SEM SINO | MESA SEM CHAVE |
+| GIZ FORA | CHAVE COM DADO **CONFIRMADO** | MESA FORA **CONFIRMADO** |
+| MESA COM DADO **CONFIRMADO** | SINO FORA | SINO FORA |
 
 Na parede do leste, a mais de 11 m de qualquer uma delas, a **lousa**: MESA, CHAVE, GIZ e SINO, cada um num trilho de três paradas, uma por sala. A porta, ao
 lado: **TRÊS SALA DIZER VERDADE CONFIRMADO**. Na parede do fundo, dois relevos com figura: **SEM** (duas pessoas longe uma da outra) e **FORA** (alguém do lado de
@@ -154,38 +154,55 @@ fora de uma casa). Eles também se riscam: sem o NÃO, as duas se juntam, e a ou
 
 ### 4.3 As ideias, e as suposições que caem
 - **«NÃO é uma palavra separada».** Está dentro de SEM e de FORA, e sai de lá.
-- **«O dado é a ferramenta».** Duas frases falam do DADO, e o DADO é o dele: onde ele o crava é a sala em que o DADO está. **O eco não é o dado.** Por isso conta
-  qual dos dois segura qual NÃO.
-- **FORA é fora DESTA sala:** a mesma frase diz coisas diferentes em duas salas.
+- **«O dado só serve para riscar» (a que segura a sala).** A lousa tem quatro coisas, e as frases falam de cinco: o DADO é o dele. Ele conta na sala em que está, mesmo
+  **largado no chão, sem riscar nada**. É assim que ele entra na resposta.
+  Por isso, **dentro das três salas o dado parado não volta sozinho para a mão** (no resto da sala, volta em 1,8 s, como no jogo todo): é a resposta física do lugar, e quem
+  repara nela tem por onde pensar.
+- **O eco não é o dado.** Ele segura o NÃO numa sala enquanto o dado está noutra.
+- **FORA é fora DESTA sala.**
 
 ### 4.4 A solução
 O raciocínio:
-- a sala TRÊS é toda confirmada: mesa, sino e chave estão juntos, e não na TRÊS;
-- então MESA SEM CHAVE (na DOIS) não pode ficar como está: esse NÃO sai;
-- juntos na UM (tirando o NÃO de MESA FORA) ou na DOIS (tirando o de CHAVE FORA)? Na DOIS, os dois riscos seriam lá, o dado estaria lá, e o SINO SEM DADO
-  confirmado o proíbe. É na UM, e o dado não pode estar na UM: **ele fica na DOIS, e o eco na UM**;
-- o giz não está com a chave (não é na UM) nem com o dado (não é na DOIS): está na TRÊS.
+- MESA COM DADO e CHAVE COM DADO, confirmadas: a mesa, a chave e o dado estão juntos;
+- então MESA SEM CHAVE (na TRÊS) não pode ficar como está: esse NÃO sai;
+- a mesa não está na TRÊS (confirmado), e o dado está com ela: **não é ele que segura esse NÃO, é o eco**;
+- o dado, a mesa e a chave estão na UM ou na DOIS. O sino está FORA da DOIS e FORA da TRÊS: está na UM. A CHAVE está SEM SINO: os três estão na **DOIS**. (Nenhum outro
+  NÃO pode sair: seria o dado a segurá-lo, na sala em que está, e outra frase dela cairia.)
+- o GIZ está SEM DADO e FORA da UM: está na TRÊS.
 
 Os passos:
-1. Sala UM: **NÃO (6)** no NÃO de MESA **FORA** (o primeiro símbolo de FORA). Fica MESA DENTRO.
+1. Sala TRÊS: **NÃO (6)** no primeiro símbolo de **SEM**, em MESA SEM CHAVE. Fica MESA COM CHAVE.
 2. Recolha com o **DE NOVO (1)** na mão: o eco o segura.
-3. Sala DOIS: **NÃO** no NÃO de MESA **SEM** CHAVE. Fica MESA COM CHAVE. Deixe o dado lá.
-4. Na lousa: **MESA, CHAVE e SINO na UM; GIZ na TRÊS**.
+3. Sala DOIS: **ponha o dado no chão** (posicionar, com qualquer face), sem riscar nada, e deixe-o lá.
+4. Na lousa: **MESA e CHAVE na DOIS; GIZ na TRÊS; SINO na UM**.
 5. **Tentar abrir.**
 
-### 4.5 Os erros prováveis
+### 4.5 As meias-compreensões (medidas)
+Quem tem todas as ideias menos uma: quantas respostas lhe parecem boas, e se a certa está entre as que ele tentaria.
 
-| o que ele faz | o que acontece | por que não serve |
+| o que lhe falta | respostas | o que acontece |
 |---|---|---|
-| risca a frase que atrapalha, inteira | a Casa recusa | uma frase riscada não diz verdade |
-| tira os dois NÃOs certos, com o dado e o eco trocados | a Casa recusa | o dado está na sala do sino e do giz |
-| leva as três coisas para a DOIS | a Casa recusa | o dado fica na DOIS, com o sino |
-| tira um NÃO só | nenhuma arrumação da lousa cabe | são dois |
+| o DADO não é nada deste lugar (não está em sala nenhuma) | **0** | não há arrumação: vê que supôs errado |
+| salta as frases que falam do DADO | **44** | nenhuma abre, porque o dado está na mão dele ou cravado |
+| acha que é outro dado, escondido numa das salas | **9** | nenhuma abre, pela mesma razão |
+| o DADO é o dele, mas só conta cravado | **0** | não há arrumação |
+| o eco também conta como DADO | **2** | as duas erradas |
+| o eco conta no lugar do dado | **0** | não há arrumação |
+| FORA é «em sala nenhuma» | **0** | não há arrumação |
+| COM e SEM falam só desta sala | **0** | não há arrumação |
+| não tira NÃO nenhum | **0** | não há arrumação, com o dado onde for |
+| risca a frase inteira e crê que ela já não conta | **5** | nenhuma abre: a riscada não diz verdade |
 
-### 4.6 A sorte (medida)
-**11.664** situações que a porta pode julgar; **uma** abre. Cada uma das nove frases é necessária. Uma tentativa ao acaso acerta 1 em 11.664 (1 em 3.969 para quem não risca
-frases inteiras). Quem descobriu os NÃOs e testa em ordem, sem ler: 1.620 situações, **11,9 h** em média, contra ~15 min de pensar (48 vezes; estimativas).
-**O ponto fraco:** quem entendeu tudo, menos que o DADO conta, fica com 8 respostas iguais, e chutando acerta em ~4 min. Chegou até ali pensando, mas passa sem a última ideia.
+Quem salta o DADO e, sem saber por quê, também muda o dado de lugar (mão, cravado, o chão de cada sala): 220 tentativas, **1,6 h** em média (a versão de antes: ~4 min).
+**O que fica:** quem já deduziu que o DADO está com a mesa, mas procura outro dado, tem 9 respostas; se largar o seu na sala DOIS por acaso, uma delas abre.
+
+### 4.6 A sorte e os arremessos (medidos)
+- **11.664** situações que a porta pode julgar; **uma** abre. As nove frases são necessárias. Ao acaso: 1 em 11.664 (1 em 3.969 para quem não risca frases inteiras).
+- Quem descobriu os NÃOs e testa em ordem, sem ler: **29 h** em média, contra ~15 min de pensar (117 vezes; os tempos são estimativas).
+- **Arremessos tortos** (45 mil, com a física e a auto-mira do motor, copiadas no verificador): mirando um NÃO, o dado vai a ele em 100% com o mouse (1° de erro da mão), 99,8% com o controle
+  (2,5°) e 98,9% no toque (3°). O erro que resta é riscar a frase inteira dele (0,7%); noutra frase, 0,0%; de rebote, 0,1%. Quicar numa confirmada nunca cravou noutra. **A folga
+  das letras fica como está.** Jogando à toa, sem mirar, 16% se cravam de rebote: vê-se, e recolhe-se.
+
 **A régua:** I 3 · O 2 · M 2 · Inf 2 · F 3 = **12**, faixa 3 (a s2 tem 14).
 
 ### 4.7 PENSAR ou ACHAR, no título
@@ -198,6 +215,7 @@ ele antes da s4). A pergunta **NÃO** (q25) no corredor 3→4. COM, que nunca te
 As frases dos estratos 12, 13, 14 e C3 estão nas quatro lâminas. **A 11 (EU CONTAR CINCO SINO) ficou de fora:** SINO é uma das coisas da lousa, e ela pareceria pista.
 
 ### 4.9 O que a arte não pode mudar
+- GIZ SEM DADO CONFIRMADO só cabe na sala UM (4,7 m de escrita).
 - As três salas com teto, paredes e um vão só; as três frases no fundo de cada uma; nenhuma se lê da lousa.
 - O tamanho das letras (0,6 m) e a distância entre as frases (0,95 m): são o alvo da mira.
 - O NÃO e o resto da palavra na mesma peça: nada pode destacar o NÃO, nem pela luz, nem pelo relevo.
@@ -207,19 +225,25 @@ As frases dos estratos 12, 13, 14 e C3 estão nas quatro lâminas. **A 11 (EU CO
 ## 5. s4 · «A Mais Nova» · cena, sem puzzle · `tools/verify_c6_amaisnova.mjs`
 
 - **O que se vê:** uma câmara lisa. No meio, de frente para a entrada, uma tábua sozinha. Dá-se a volta nela, e a saída está aberta desde o começo.
-- **A tábua:** cinco linhas talhadas, todas com CONFIRMADO: VOCÊ ACENDER CASA · PENA IGUAL CRIME · VOCÊ ACENDER DE NOVO · EM VEZ DE ALGUÉM VOCÊ · SENTENÇA ENTÃO FOGO. A
-  última, **VOCÊ CONDENADO PERGUNTA**, está **a giz**.
+- **A tábua:** seis linhas talhadas, todas com CONFIRMADO, e uma a giz. Cinco se leem: VOCÊ ACENDER CASA · PENA IGUAL CRIME · VOCÊ ACENDER DE NOVO · EM VEZ DE ALGUÉM VOCÊ ·
+  SENTENÇA ENTÃO FOGO. **A sexta está gasta:** no lugar das palavras há uma mancha corrida, sem símbolo nenhum por baixo, e só o CONFIRMADO do fim está inteiro. A última, **VOCÊ
+  CONDENADO PERGUNTA**, está **a giz**.
+- **Por que a linha gasta** (`docs/cap6/textos.md` §7.3): as sentenças antigas têm as mesmas linhas que a dele. Com cinco, a tábua pareceria completa, e na s15 a linha 6 pareceria uma
+  acusação só dele. O dado quica nela como nas outras; ao caderno só vai o CONFIRMADO.
 - **Por que a giz:** a regra aprovada risca toda frase talhada sem CONFIRMADO, e PERGUNTA não é CONFIRMADO. Talhada, a última linha dela seria a única que ele
   conseguiria riscar. A giz, o dado quica nela também, sem exceção nenhuma na regra.
-- **A linha 6 não está lá:** o jogador só a conhece na s15. É decisão do narrador se ela entra ou se a falta fica.
 - **O pensamento** «A dela tem a marca.», uma vez no jogo (o marco `dela6`, que se salva). **O gatilho:** 1,2 s depois de o dado do NÃO quicar numa linha dela. Para quem não
   arremessa: 9 s olhando de perto, ao todo; ou ao ir para a saída, se olhou por 1,5 s.
-- **O que a arte não pode mudar:** a câmara sem uma palavra fora da tábua; a última linha a giz; o caminho em volta; nada que aponte para a marca.
+- **A caixa do texto não cobre a última linha:** as linhas subiram (a última, a 1,3 m do chão; a tábua tem 4,5 m) e ficaram mais juntas, e nos dois primeiros gatilhos o pensamento **espera a
+  última linha estar à vista, acima de onde a caixa aparece**. Quem está com os olhos nas linhas de cima só o ouve quando desce para a última.
+- **O que a arte não pode mudar:** a câmara sem uma palavra fora da tábua; a mancha da linha gasta sem nada que se conte nem se
+  reconheça, em distância nenhuma, com a marca inteira; a última linha a giz; o caminho em volta; nada que aponte para a marca.
 - **Falta** (outros agentes): a cena, o dado que olha muito tempo, a luz, o som.
 
 ## 6. O que foi conferido jogando
+- **A caixa do pensamento da s4**, medida em 844 × 390 e 740 × 360 (toque) e em 960 × 540: a última linha acaba a 71% da altura da tela, e a caixa começa a 80%.
 - **O caminho inteiro da entrada** (`verify_c6_jogo.mjs --sala altar`): a frase da s16, o altar, o NÃO no dado, o elevador sem a tela «continua», e, da porta da s14, a pé pelo lago até o
   portão, que sobe sem recarregar o jogo. **De um salto, sem andar:** o trecho entre o alto do elevador e a porta da s14.
 - **O toque e o controle** (`verify_c6_maos.mjs`, simulados): mirando 7,5° ao lado no toque e 5° no controle, o dado chega aos alvos pequenos da s1, da s2 e da s3; a lousa
   abre, move e fecha. Um lado do desvio basta para passar no teste: do outro lado pode haver outro alvo mais perto. Falta a mão de verdade num aparelho.
-- **As duas salas novas** (`--sala bocafechada`, `--sala amaisnova`): a solução, o erro do dado trocado com o eco, a recusa que devolve tudo, o pensamento e a saída.
+- **As duas salas novas** (`--sala bocafechada`, `--sala amaisnova`): a solução, o erro do dado que fica cravado, a recusa que devolve tudo, o pensamento e a saída.

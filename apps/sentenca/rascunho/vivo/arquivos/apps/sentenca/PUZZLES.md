@@ -2805,15 +2805,15 @@ A porta, do outro lado do vão: **PLACA UM ABAIXO · PLACA DOIS ABAIXO · PLACA 
 7. Passe pelo vão, ao lado da pedra, e **Tente abrir**.
 
 ### Cap. 6, s3 — Boca Fechada, «Bico Calado» (só língua: o NÃO de dentro da palavra; faixa 3; `?cap6=1&ir=bocafechada`; `tools/verify_c6_bocafechada.mjs`)
-A porta: **TRÊS SALA DIZER VERDADE CONFIRMADO**. SEM é NÃO + COM; FORA é NÃO + DENTRO. O dado cravado no primeiro símbolo da palavra tira só o NÃO. O dado também conta como
-o DADO de que as frases falam: ele está na sala em que se cravou. O eco não conta.
-1. Sala UM (sudoeste): **NÃO (6)** no primeiro símbolo de **FORA**, em MESA FORA. Recolha com o **DE NOVO (1)**: o eco o segura.
-2. Sala DOIS (noroeste): **NÃO** no primeiro símbolo de **SEM**, em MESA SEM CHAVE. Deixe o dado lá.
-3. Na lousa do leste: **MESA, CHAVE e SINO na sala UM; GIZ na sala TRÊS**.
+A porta: **TRÊS SALA DIZER VERDADE CONFIRMADO**. SEM é NÃO + COM; FORA é NÃO + DENTRO. O dado cravado no primeiro símbolo da palavra tira só o NÃO. O DADO de que as frases
+falam é o dele, e conta na sala em que está, mesmo largado no chão. O eco não conta.
+1. Sala TRÊS (nordeste): **NÃO (6)** no primeiro símbolo de **SEM**, em MESA SEM CHAVE. Recolha com o **DE NOVO (1)**: o eco o segura.
+2. Sala DOIS (noroeste): **ponha o dado no chão** (posicionar), sem riscar nada, e deixe-o lá.
+3. Na lousa do leste: **MESA e CHAVE na sala DOIS; GIZ na TRÊS; SINO na UM**.
 4. **Tente abrir**.
 
-Por quê: a sala TRÊS, toda confirmada, põe mesa, sino e chave juntos e fora dela. Na DOIS não podem estar, porque os dois riscos seriam lá, e o sino não pode ficar com o
-dado. Estão na UM, e o dado fica na DOIS. O giz, sem a chave e sem o dado, só cabe na TRÊS.
+Por quê: a mesa e a chave estão com o dado, então o NÃO de MESA SEM CHAVE sai. A mesa está fora da TRÊS, e o dado com ela: quem segura esse NÃO é o eco. O sino, fora da DOIS e da
+TRÊS, está na UM, e a chave está sem ele: mesa, chave e dado estão na DOIS. O giz, sem o dado e fora da UM, está na TRÊS.
 
 ### Cap. 6, s4 — A Mais Nova, «Quarto de Hóspedes» (cena, sem puzzle; `?cap6=1&ir=amaisnova`; `tools/verify_c6_amaisnova.mjs`)
 Nada a resolver: a saída está aberta. O dado quica em toda a tábua. Depois de quicar numa linha (ou de a olhar por um tempo), vem o pensamento «A dela tem a marca.».

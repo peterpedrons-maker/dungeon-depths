@@ -18,12 +18,35 @@ const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const RESTIA = /* glsl */ `{
   float dx = P6.x + 7.0;
   if (dx > 0.02 && P6.x < mix(-1.9, 3.1, uX.x)) {
-    float meia = 0.2 + dx * 0.15;
-    float fz = 1.0 - smoothstep(meia * 0.75, meia * 1.1, abs(P6.z + 2.5));
+    float meia = 0.22 + dx * 0.15;
+    float fz = 1.0 - smoothstep(meia * 0.6, meia * 1.25, abs(P6.z + 2.5));
     float baixo = 0.9 - max(dx - 0.6, 0.0) * 0.5;
     float fy = smoothstep(baixo - 0.1, baixo + 0.15, P6.y) * (1.0 - smoothstep(6.2, 7.0 + dx * 0.1, P6.y));
-    ex6 += fz * fy * (N6.y > 0.6 ? 0.95 : 0.62 * max(-N6.x, 0.0)) * (1.0 - dx * 0.035);
+    ex6 += fz * fy * (N6.y > 0.6 ? 1.15 : 0.75 * max(-N6.x, 0.0)) * (1.0 - dx * 0.035);
   }
+}`;
+
+// A LÂMINA LISA: pedra polida. Nenhuma frase a acende. O corpo dela são manchas largas e fracas e veios fundos que mal se veem; de lado, ela brilha; e na
+// quina do corte pega a luz de fora
+const POLIDA = /* glsl */ `{
+  // veios em pé, largos e fracos, que se torcem juntos, como na pedra serrada; e um ou outro fio escuro entre eles
+  vec2 pz = P6.zy;
+  float tz = pz.x + 0.16 * pz.y + 1.5 * ru6(pz * vec2(0.3, 0.2)) + 0.5 * ru6(pz * vec2(0.9, 0.55) + 5.0) + 0.13 * ru6(pz * vec2(3.0, 1.9) + 2.0);
+  float mancha = ru6(vec2(tz * 2.1, 1.0 + pz.y * 0.05)) * 0.6 + ru6(vec2(tz * 6.3, 7.0 + pz.y * 0.12)) * 0.4;
+  float fundo = 1.0 - 0.75 * (1.0 - smoothstep(0.0, 0.05, abs(ru6(vec2(tz * 1.3, 30.0)) - 0.5))) * smoothstep(0.3, 0.7, ru6(pz * vec2(0.6, 0.35) + 40.0));
+  mancha = clamp(mancha + 0.16 * (ru6(pz * vec2(17.0, 9.0)) - 0.5), 0.0, 1.0);
+  float raso = pow(1.0 - abs(dot(normalize(vViewPosition), normal)), 2.6);
+  float lado = abs(P6.z + 2.5) - 0.25;
+  float dentro = smoothstep(0.7, 1.0, P6.y) * (1.0 - smoothstep(6.9, 7.2, P6.y));
+  ex6 += ((0.01 + 0.75 * mancha * mancha * mancha) * fundo) * mix(0.12, 1.0, smoothstep(1.0, 3.2, length(vViewPosition))) * (1.0 - 0.94 * exp(-max(lado, 0.0) / 0.9)) * (1.0 - 0.6 * smoothstep(3.0, 10.0, P6.y)); // (junto do corte, quase preta)
+  ex6 += raso * smoothstep(1.2, 3.4, length(vViewPosition)) * (1.0 - 0.97 * exp(-max(lado, 0.0) / 3.2)) * (0.22 + 0.75 * mancha) * (0.5 + 0.5 * fundo) * (1.0 - 0.6 * smoothstep(4.0, 11.0, P6.y));
+  if (abs(vG6.z) > 0.5 || abs(vG6.y) > 0.5) ex6 += lado < 0.05 ? 1.9 * pow(clamp((-7.02 - P6.x) / 0.12, 0.0, 1.0), 1.5) * (0.5 + 0.7 * ru6(P6.yx * vec2(3.0, 9.0))) : 0.0; // (a grossura dela, no corte)
+  else ex6 += dentro * 0.8 * exp(-max(lado, 0.0) / 0.012) * smoothstep(0.25, 0.7, ru6(vec2(P6.y * 2.3, 1.0)));
+}`;
+// a goela da fresta: escura junto da lâmina, clara onde a rocha acaba (a luz da parede do fundo lambe a pedra de baixo e as beiras)
+const GOELA = /* glsl */ `{
+  float gu = clamp((-7.14 - P6.x) / 3.86, 0.0, 1.0);
+  ex6 += (N6.y > 0.4 ? 4.6 : 2.4) * pow(gu, 2.1) * (0.35 + 0.65 * max(-N6.x + (N6.y > 0.4 ? 0.75 : 0.35), 0.0));
 }`;
 
 export interface SalaS1 {
@@ -41,12 +64,13 @@ export function comecaS1() {
   return {
     U,
     rocha: pedra6(U, { tom: 0.8 }),
-    lisa: pedra6(U, { liso: 1, tom: 1.05, amb: 0.19 }),
+    parede: pedra6(U, { geo: true, veios: { v: new THREE.Vector2(1.2, 2.4), k: 0.6, raro: 0.56 } }),
+    lisa: pedra6(U, { liso: 1, tom: 0.95, amb: 0.03, muda: true, luz: 0.04, extra: POLIDA }),
     chao: pedra6(U, {
       chao: true, lajes: [1.5, 0.95], tom: 0.92,
       extra: '{ vec2 q = abs(P6.xz - vec2(3.7, -13.0)) - vec2(0.3, 4.9); ex6 -= 0.2 * (1.0 - smoothstep(0.0, 0.3, length(max(q, 0.0)) + 0.12 * (ru6(P6.xz * 5.0) - 0.5))); }',
     }),
-    degrau: pedra6(U, { tom: 1.18, amb: 0.2 }),
+    degrau: pedra6(U, { tom: 1.25, amb: 0.085 }),
     pecas: pedra6(U, { geo: true }),
   };
 }
@@ -80,7 +104,7 @@ export function caixaS1(kit: Kit, A: Mats, S: SalaS1) {
   lascas(M, sul, 4.4, 5, 6103, { alt: 1.5 });
   lascas(M, leste, -4.4, 3, 6104, { alt: 1.0 });
   lascas(M, norte, -6.6, 5, 6105, { alt: 1.3 });
-  kit.group.add(M.malha(A.pecas));
+  kit.group.add(M.malha(A.parede));
 }
 
 // ══ A FRESTA ══
@@ -117,9 +141,8 @@ export function frestaS1(kit: Kit, A: Mats, S: SalaS1) {
       const ps = [V(X(u), y, zm - larg(u) - 0.06), V(X(v), y, zm - larg(v) - 0.06), V(X(v), y, zm + larg(v) + 0.06), V(X(u), y, zm + larg(u) + 0.06)];
       M.face(ps, V(0, n, 0), n > 0 ? 1.15 : 0.7, ps.map((q) => [q.z / 4, q.x / 4]));
     }
-  kit.group.add(M.malha(pedra6(A.U, { geo: true, lado: THREE.DoubleSide })));
-  A.U.linha(V(XB - 0.4, y0 + 0.4, zm), V(XB - 0.4, y1 - 0.4, zm), null, { forca: 2.4, alcance: 4.8 });
-  kit.group.add(paredeDoFundo(F, XB));
+  kit.group.add(M.malha(pedra6(A.U, { geo: true, lado: THREE.DoubleSide, muda: true, luz: 0, amb: 0.02, relevo: 0.4, extra: GOELA })));
+  kit.group.add(paredeDoFundo(F, XB), neblina());
 }
 
 // A PAREDE DO FUNDO DA S15: fiadas de pedra, cada uma com a sua saída, e uma linha inteira de escrita em cada (as frases com CONFIRMADO do capítulo,
@@ -156,23 +179,25 @@ function paredeDoFundo(F: SalaS1['fresta']['fundo'], XB: number) {
       dado.push(Array.isArray(luz) ? luz[i] : luz, tom, q ? 1 : 0, pe);
     }
   };
-  const [zA, zB] = F.z;
-  const [yA, yB] = F.y;
+  // (só para se ver daqui: ela vai 9 m além da ponta norte da câmara, para encher o corte de quem se encosta nele, e some no escuro em cima; quando a s15
+  // existir, é a parede dela que conta)
+  const [zA, zB] = [-14, F.z[1]];
+  const [yA, yB] = [-4, 13];
   const passo = [1, 0.86, 1.5, 0.86, 1, 1.18, 0.86, 1.34, 0.86];
   let y = yA;
   const sai = (k: number) => 0.14 + 0.62 * ((k * 0.618) % 1) * (k % 2 ? 1 : 0.55) + (passo[k % passo.length] > 1.3 ? 0.3 : 0);
   for (let k = 0; y < yB - 0.3; k++) {
-    const h = 1.12 * passo[k % passo.length];
+    const h = 1.3 * passo[k % passo.length];
     const li = (k * 3) % 8;
-    const P = prop[li] * h * 0.68; // (de quantos em quantos metros a linha se repete)
-    const alt = 0.68 * h * (CEL / (W / prop[li])); // (a célula inteira, com as margens)
+    const P = prop[li] * h * 0.72; // (de quantos em quantos metros a linha se repete)
+    const alt = 0.72 * h * (CEL / (W / prop[li])); // (a célula inteira, com as margens)
     const v0 = 1 - (li + 1) / 8;
     const base = sai(k);
-    const topo = 0.8 - 0.62 * Math.max(0, Math.min(1, (sai(k + 1) - base) * 2.2)); // (a fiada de cima, mais para fora, faz sombra nesta)
+    const topo = 0.95 - 1.5 * Math.max(0, Math.min(1, (sai(k + 1) - base) * 2.2)); // (a fiada de cima, mais para fora, faz sombra nesta)
     const des = r() * P;
     let z = zA;
     // o alto mais escuro: a parede não acaba, some
-    const some = 1 - 0.55 * THREE.MathUtils.smoothstep(y, 1.5, 8);
+    const some = 1 - 0.94 * THREE.MathUtils.smoothstep(y, 5.6, 9.2);
     while (z < zB - 0.01) {
       const w = Math.min(zB - z, 1.1 + r() * 2.7);
       const b = zB - z - w < 0.6 ? zB : z + w;
@@ -180,16 +205,16 @@ function paredeDoFundo(F: SalaS1['fresta']['fundo'], XB: number) {
       const [a0, a1, h0, h1] = [z + 0.015, b - 0.015, y + 0.05, y + h - 0.03];
       const tom = (0.72 + r() * 0.5) * some;
       const U = (zz: number, yy: number): [number, number] => [-(zz + des) / P, v0 + ((yy - (y + h / 2)) / alt + 0.5) / 8];
-      quad([V(x, h0, a1), V(x, h0, a0), V(x, h1, a0), V(x, h1, a1)], [U(a1, h0), U(a0, h0), U(a0, h1), U(a1, h1)], [0.86, 0.86, topo, topo], tom);
-      quad([V(x, h1, a1), V(x, h1, a0), V(F.x, h1, a0), V(F.x, h1, a1)], null, [1.7, 1.7, 0.6, 0.6], tom); // o alto da fiada, aceso pela linha de cima
-      quad([V(x, h0, a0), V(x, h0, a1), V(F.x, h0, a1), V(F.x, h0, a0)], null, 0.05, tom);
-      for (const [zz, s] of [[a0, 1], [a1, -1]] as const) quad(s > 0 ? [V(F.x, h0, zz), V(x, h0, zz), V(x, h1, zz), V(F.x, h1, zz)] : [V(x, h0, zz), V(F.x, h0, zz), V(F.x, h1, zz), V(x, h1, zz)], null, 0.5, tom);
+      quad([V(x, h0, a1), V(x, h0, a0), V(x, h1, a0), V(x, h1, a1)], [U(a1, h0), U(a0, h0), U(a0, h1), U(a1, h1)], [1, 1, topo, topo], tom);
+      quad([V(x, h1, a1), V(x, h1, a0), V(F.x, h1, a0), V(F.x, h1, a1)], null, [2.4, 2.4, 0.6, 0.6], tom); // o alto da fiada, aceso pela linha de cima
+      quad([V(x, h0, a0), V(x, h0, a1), V(F.x, h0, a1), V(F.x, h0, a0)], null, 0.02, tom);
+      for (const [zz, s] of [[a0, 1], [a1, -1]] as const) quad(s > 0 ? [V(F.x, h0, zz), V(x, h0, zz), V(x, h1, zz), V(F.x, h1, zz)] : [V(x, h0, zz), V(F.x, h0, zz), V(F.x, h1, zz), V(x, h1, zz)], null, 0.18, tom);
       z = b;
     }
     y += h;
   }
   // o vão atrás das fiadas, e o resto da câmara: as duas paredes dos lados e o teto, que só têm a luz que vem dela
-  quad([V(F.x, yA, zB), V(F.x, yA, zA), V(F.x, yB, zA), V(F.x, yB, zB)], null, 0.1, 0.6);
+  quad([V(F.x, yA, zB), V(F.x, yA, zA), V(F.x, yB, zA), V(F.x, yB, zB)], null, 0.02, 0.6);
   const N = 6;
   for (let i = 0; i < N; i++) {
     const X = (t: number) => F.x + (XB - F.x) * t;
@@ -197,7 +222,6 @@ function paredeDoFundo(F: SalaS1['fresta']['fundo'], XB: number) {
     const L = (t: number) => 0.95 * Math.exp(-t * 2.9);
     quad([V(X(u), yA, zA), V(X(v), yA, zA), V(X(v), yB, zA), V(X(u), yB, zA)], null, [L(u), L(v), L(v), L(u)], 0.8, 1);
     quad([V(X(v), yA, zB), V(X(u), yA, zB), V(X(u), yB, zB), V(X(v), yB, zB)], null, [L(v), L(u), L(u), L(v)], 0.8, 1);
-    quad([V(X(u), yB, zA), V(X(v), yB, zA), V(X(v), yB, zB), V(X(u), yB, zB)], null, [L(u) * 0.85, L(v) * 0.85, L(v) * 0.85, L(u) * 0.85], 0.8, 1);
   }
   const G = new THREE.BufferGeometry();
   G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -215,19 +239,49 @@ function paredeDoFundo(F: SalaS1['fresta']['fundo'], XB: number) {
           // (deitadas: as camadas da pedra correm com as linhas)
           vec2 q = vD.w > 0.5 ? vec2(vP.x + vP.z, vP.y) / vec2(4.0, 8.0) : vec2(vP.y + vP.x, vP.z) / vec2(4.0, 8.0);
           float t = texture2D(uTx, q).r;
-          float l = min(0.6 * vD.y * t * vD.x, 0.4);
+          float l = 0.62 * vD.y * t * vD.x;
+          float alto = 1.0 - 0.94 * smoothstep(6.6, 9.6, vP.y);
           if (vD.z > 0.5) {
-            float halo = texture2D(uAt, vU, 3.4).r;
+            float halo = texture2D(uAt, vU, 3.2).r;
             float a = texture2D(uAt, vU).r;
-            l += halo * 0.3 * vD.y;
-            l = mix(l, 0.95, smoothstep(0.16, 0.5, a));
-          }
-          // o ar entre aqui e lá, claro do que ela dá
-          l = mix(l, 0.07, clamp((vZ - 10.0) / 42.0, 0.0, 0.5));
+            l = max(l, 0.02) * 0.8 + halo * 0.42 * min(vD.y, 1.0);
+            l = mix(min(l, 0.42), 1.0, smoothstep(0.17, 0.42, a) * alto);
+          } else l = min(l, 1.0);
+          // (entre o cinza mais claro e o branco não há pedra: só o marfim das frases acendíveis)
+          l = l > 0.47 ? max(l, 0.86) : min(l, 0.42);
+          // o ar entre aqui e lá, claro do que ela dá: o escuro das juntas sobe
+          l = max(l, mix(l, 0.1, clamp((vZ - 9.0) / 22.0, 0.0, 0.5)));
           gl_FragColor = vec4(vec3(l, l, l * 1.03) * uDim, 1.0);
         }`,
     }),
   );
+  return enfeite(m);
+}
+
+// O AR entre a goela e a parede: uma névoa parada, acesa por ela, que anda devagar (um desenho)
+function neblina() {
+  const m = new THREE.Mesh(
+    new THREE.PlaneGeometry(22, 15).rotateY(Math.PI / 2).translate(-13.6, 4, -2.5),
+    new THREE.ShaderMaterial({
+      uniforms: { uT: fxClock, uDim: fxDim },
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: /* glsl */ `
+        varying vec3 vP; uniform float uT; uniform float uDim;
+        float h(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
+        float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1.0, 0.0)), f.x), mix(h(i + vec2(0.0, 1.0)), h(i + 1.0), f.x), f.y); }
+        void main(){
+          vec2 q = vP.zy * vec2(0.5, 0.9) + vec2(uT * 0.03, 0.0);
+          float f = n(q + n(q * 1.7) * 1.2) * 0.6 + n(q * 2.6 - uT * 0.02) * 0.4;
+          float baixo = 1.0 - smoothstep(-1.0, 4.5, vP.y);
+          float v = (0.025 + 0.13 * baixo) * smoothstep(0.2, 0.8, f) * (1.0 - smoothstep(6.0, 9.0, vP.y));
+          gl_FragColor = vec4(vec3(v) * uDim, 1.0);
+        }`,
+    }),
+  );
+  m.renderOrder = 2;
   return enfeite(m);
 }
 
@@ -326,7 +380,7 @@ export function misulaS1(A: Mats, S: SalaS1) {
   M.caixa(x0 - 0.0, y - 0.16, z0 - 0.028, x1 + 0.028, y - 0.0, z1, { k: 1.42, q: 0.02, fundo: true });
   M.caixa(x0, y - 0.95, z0 - 0.02, x1 + 0.02, y - 0.86, z1, { k: 1.1, q: 0.02, fundo: true });
   // (o claro que a réstia e a lisa devolvem: a pedra em cima dela se lê de baixo)
-  A.U.linha(V(x0 + 0.4, y + 0.7, z0 - 1.3), V(x1 - 0.4, y + 0.7, z0 - 1.3), null, { forca: 1.0, alcance: 4 });
+  A.U.linha(V(x0 + 0.4, y + 0.7, z0 - 1.3), V(x1 - 0.4, y + 0.7, z0 - 1.3), null, { forca: 1.5, alcance: 4 });
   return M.malha(A.pecas);
 }
 export function correnteS1(L: number) {

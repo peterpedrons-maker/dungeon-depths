@@ -1,8 +1,9 @@
 // CAPÍTULO 6 · SALA 4 · A MAIS NOVA (na tela «Quarto de Hóspedes»; docs/cap6/puzzles.md §5; docs/cap6/planta.md §5; `tools/verify_c6_amaisnova.mjs`).
 // CENA, SEM PUZZLE: uma câmara lisa, sem uma palavra nas paredes, e no meio, sozinha, a tábua com a sentença DELA. As linhas talhadas terminam em CONFIRMADO: o dado
-// quica nelas. A última, VOCÊ CONDENADO PERGUNTA, está A GIZ, e o giz não se risca (REGRAS_FACES.md, C3): ele quica na pedra da tábua. Nada nela muda nunca.
+// quica nelas. Seis: cinco se leem; da sexta só resta a marca (as palavras se gastaram). A última, VOCÊ CONDENADO PERGUNTA, está A GIZ, e o giz não se risca (REGRAS_FACES.md, C3): ele quica na pedra da tábua. Nada nela muda nunca.
 // O PENSAMENTO «A dela tem a marca.», uma vez no jogo (o marco `dela6`, que se salva). O gatilho, o primeiro dos três: 1,2 s depois de o dado do NÃO quicar numa
-// linha confirmada; ou, para quem não arremessa, olhá-la de perto por 9 s ao todo; ou ir para a saída tendo olhado para ela por 1,5 s.
+// linha confirmada; ou, para quem não arremessa, olhá-la de perto por 9 s ao todo; ou ir para a saída tendo olhado para ela por 1,5 s. Nos dois primeiros, ele
+// espera a última linha estar à vista, acima de onde a caixa do texto aparece (`vista`): ela nunca a cobre.
 // A saída está aberta desde o começo. Graybox: a cena, a luz e a tábua são do cenógrafo e do narrador (docs/ROTEIRO_CENAS_4-7.md C6.1).
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
@@ -14,6 +15,7 @@ import { comeca6, frase, mats6, TEMA6 } from './c6kit';
 import type { Box, Ctx, Rect, Riscavel, Room } from '../types';
 import { T } from '../../i18n';
 import { C6_DELA } from '../../story/c6textos';
+import { CELL, PAD } from '../glyphcell';
 
 // ── A SALA (o verificador LÊ este bloco: JSON puro entre `const SALA = ` e `; // fim da SALA`; mude os dois juntos) ──
 // Coordenadas LOCAIS: x para o leste, z negativo para o norte; no mundo, x = 44 + x e y = 68 + z (src/scene/planta_cap6.json). y 0 = o chão (-133).
@@ -22,7 +24,7 @@ const SALA = {
   "planta": {"nivel": -133, "largura": 12, "comprimento": 12, "teto": 7},
   "caixa": {"X0": -6, "X1": 6, "Z0": -12, "Z1": 0},
   "mundo": {"origem": [44, 68], "entrada": {"parede": "O", "z": -6, "y": 0}, "saida": {"parede": "E", "z": -4, "y": 0}},
-  "tabua": {"caixa": [1.4, 0, -8.0, 1.75, 3.7, -4.0], "letra": 0.38, "y0": 3.2, "passo": 0.52},
+  "tabua": {"caixa": [1.4, 0, -8.0, 1.75, 4.5, -4.0], "letra": 0.34, "y0": 4.06, "passo": 0.45},
   "linhas": [
     ["voce", "acender", "casa", "conf"],
     ["pena", "igual", "crime", "conf"],
@@ -30,12 +32,40 @@ const SALA = {
     ["trocar", "alguem", "voce", "conf"],
     ["sentenca", "seguir", "fogo", "conf"]
   ],
+  "gasta": {"palavras": ["conf"], "largura": 2.5},
   "giz": ["voce", "condenado", "perg"],
-  "pensa": {"quicou": 1.2, "olhou": 9, "perto": 6, "sai": {"x": 3.6, "olhou": 1.5}}
+  "pensa": {"quicou": 1.2, "olhou": 9, "perto": 6, "sai": {"x": 3.6, "olhou": 1.5}, "vista": {"abaixo": 15, "acima": 24, "lado": 20}}
 }; // fim da SALA
 
 const { X0, X1, Z0, Z1 } = SALA.caixa;
 const H = SALA.planta.teto;
+
+// a pedra gasta onde havia escrita: uma faixa corrida, raspada, com a cal moída por igual (sem traço, sem falha e sem ritmo: nada que pareça um símbolo, nem quantos eram)
+function mancha(): THREE.Texture {
+  const [w, h] = [150, 32];
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const g = c.getContext('2d')!;
+  const img = g.createImageData(w, h);
+  const acaso = (x: number, y: number) => {
+    const s = Math.sin(x * 127.1 + y * 311.7 + 17.3) * 43758.5453;
+    return s - Math.floor(s);
+  };
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      // (as beiras se desfazem devagar, por grãos: não se vê onde a linha começava, nem onde acabava)
+      const beira = Math.min(1, x / 40, (w - x) / 14) * Math.min(1, Math.max(0, h / 2 - 3 - Math.abs(y - h / 2 + 0.5)) / 6);
+      if (acaso(x, y + 90) > beira * 1.25) continue;
+      const cal = acaso(x + 50, y) > 0.74;
+      img.data.set(cal ? [178, 172, 160, 150] : [50, 47, 55, 165], (y * w + x) * 4);
+    }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.magFilter = THREE.NearestFilter;
+  return t;
+}
 
 export function buildC6AMaisNova(ctx: Ctx): Room {
   comeca6();
@@ -67,16 +97,38 @@ export function buildC6AMaisNova(ctx: Ctx): Room {
   kit.bake();
   const tz = (tz0 + tz1) / 2;
   const TB = SALA.tabua;
+  const yGasta = TB.y0 - SALA.linhas.length * TB.passo;
+  const yGiz = yGasta - TB.passo - 0.08; // (a última, a giz)
   let quicouHa = -1; // (s desde que o dado quicou numa linha; -1 = nunca)
+  const quicou = () => {
+    if (quicouHa < 0) quicouHa = 0;
+  };
   const RISC: Riscavel[] = SALA.linhas.map((words, i) => {
     const ins = kit.inscribe({ words, x: tx0 - 0.015, y: TB.y0 - i * TB.passo, z: tz, nx: -1, nz: 0, size: TB.letra, age: 0.02, seed: 6600 + i });
     const f = frase(kit, `dela${i + 1}`, ins, { confirmado: true }); // i18n-ok (um id)
-    f.quicou = () => {
-      if (quicouHa < 0) quicouHa = 0;
-    };
+    f.quicou = quicou;
     return f;
   });
-  kit.inscribe({ words: SALA.giz, x: tx0 - 0.02, y: TB.y0 - SALA.linhas.length * TB.passo - 0.12, z: tz, nx: -1, nz: 0, size: TB.letra, chalk: true, seed: 6610 });
+  // A LINHA GASTA (docs/cap6/textos.md §7.3): as sentenças antigas têm as mesmas linhas que a dele; nesta, uma não se lê mais. Das palavras fica uma mancha corrida, que
+  // não se conta nem se adivinha (não há palavra nenhuma por baixo: nada vai ao caderno); a marca do fim está inteira, e o dado quica nela como nas outras
+  {
+    const W = SALA.gasta.largura;
+    const w1 = ((CELL + 2 * PAD) / CELL) * TB.letra; // (a marca)
+    const wm = W - w1 - TB.letra * 0.3;
+    const ins = kit.inscribe({ words: SALA.gasta.palavras, x: tx0 - 0.015, y: yGasta, z: tz + (W - w1) / 2, nx: -1, nz: 0, size: TB.letra, age: 0.02, seed: 6608 });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(wm, w1), new THREE.MeshLambertMaterial({ map: mancha(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
+    m.rotation.y = -Math.PI / 2;
+    m.position.set(tx0 - 0.015, yGasta, tz - (W - wm) / 2);
+    m.renderOrder = 1;
+    m.userData.noPlan = m.userData.noCollide = m.userData.noShadow = true;
+    kit.group.add(m);
+    const f = frase(kit, 'gasta', ins, { confirmado: true }); // i18n-ok (um id)
+    f.caixa.min.z = tz - W / 2 - 0.1; // (a linha toda, não só a marca)
+    f.alvo = V(tx0 - 0.015, yGasta, tz);
+    f.quicou = quicou;
+    RISC.push(f);
+  }
+  kit.inscribe({ words: SALA.giz, x: tx0 - 0.02, y: yGiz, z: tz, nx: -1, nz: 0, size: TB.letra, chalk: true, seed: 6610 });
 
   for (const [x, y, z, k] of [[-1.6, 4.4, tz, 16], [4, 4.2, -3.4, 7]]) kit.light(x, y, z, 0xe6e4de, k).shadow = false;
 
@@ -93,7 +145,13 @@ export function buildC6AMaisNova(ctx: Ctx): Room {
     const [y, z] = [o.y + d.y * u, o.z + d.z * u];
     if (u > 0 && u < SALA.pensa.perto + 1 && y > 0.2 && y < ty1 && z > tz0 && z < tz1) olhou += dt;
     const S = SALA.pensa;
-    if (!(quicouHa > S.quicou || olhou > S.olhou || (p.x > S.sai.x && olhou > S.sai.olhou))) return;
+    // (a caixa do pensamento ocupa o pé da tela: ela espera a última linha estar à vista, acima dela. `vista`: graus em volta da mira; vale para a tela larga e o celular)
+    const [ex, ey, ez] = [tx0 - o.x, yGiz - TB.letra / 2 - o.y, tz - o.z];
+    const G = 180 / Math.PI;
+    const desce = (Math.asin(d.y) - Math.atan2(ey, Math.hypot(ex, ez))) * G;
+    const lado = Math.abs(Math.atan2(ez, ex) - Math.atan2(d.z, d.x)) * G;
+    const ve = ex > 0.5 && desce < S.vista.abaixo && desce > -S.vista.acima && lado < S.vista.lado;
+    if (!((ve && (quicouHa > S.quicou || olhou > S.olhou)) || (p.x > S.sai.x && olhou > S.sai.olhou))) return;
     pensou = true;
     ctx.milestone('dela6');
     ctx.say([{ who: 'thought', text: C6_DELA }], { block: false });
@@ -105,7 +163,7 @@ export function buildC6AMaisNova(ctx: Ctx): Room {
   return {
     chapter: 6,
     name: 'A Mais Nova', // i18n-ok (a chave da sala: a tela traduz com roomTitle)
-    subtitle: T('Arrumado, e ninguém.', 'Tidy, and no one.', 'Ordenado, y nadie.'), // (PROVISÓRIA: o narrador escreve a dele)
+    subtitle: T('Ninguém dormiu aqui.', 'Nobody slept here.', 'Aquí no durmió nadie.'), // (narrador, docs/cap6/textos.md §7.1: responde ao «Quarto de Hóspedes» dela; nada da tábua nem da marca)
     theme: TEMA6,
     group: kit.group,
     surfaces: kit.surfaces,

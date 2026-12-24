@@ -12,7 +12,7 @@ export function arteDoPortao(kit: Kit, o: { grade: THREE.Mesh; X: { pe: number; 
   const { X, Z } = o;
   // a luz do capítulo, que passa pelo arco e desce os degraus
   const claro = U.linha(V(X.fundo - 0.6, 0.5, Z), V(X.fundo - 0.6, 2.2, Z), null, { forca: 2.6, alcance: 5.5 });
-  const mat = pedra6(U, { geo: true, amb: 0.12, luz: 0.7 });
+  const mat = pedra6(U, { geo: true, amb: 0.12, luz: 0.7, macia: true });
   const M = new Malha(6301);
   // os degraus: três ou quatro pedras em cada, a do meio mais baixa de tanto se pisar
   for (const [k, y] of o.pisos.entries()) {

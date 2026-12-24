@@ -32,7 +32,7 @@ async function abre(busca, nome) {
     Storage.prototype.getItem = function (k) { return /quiz/.test(k) ? r : g.call(this, k); };
   });
   const pronta = async () => {
-    await page.waitForFunction(() => window.__mdd?.nao && window.__mdd.boot().mode === 'play', null, { timeout: 90000 });
+    await page.waitForFunction(() => window.__mdd?.nao && window.__mdd.boot().mode === 'play', null, { timeout: 240000 });
     await page.evaluate(() => new Promise((pronto) => {
       const t0 = performance.now();
       let ant = t0, bons = 0;
@@ -225,44 +225,60 @@ async function bocafechada() {
   await foto('s3_relevo');
   await recolhe(6);
   ok(await ate(() => window.__c6boca().figuras[0] > 0.6), 's3: recolhido, elas se separam');
-  // O ERRO: os dois NÃOs certos, mas o dado na sala UM
-  ok(await risca('f2a.nao', -5.7, -13.6, -6.05, 2.95, -18), 's3: na sala DOIS, o NÃO de MESA SEM CHAVE');
-  ok((await e()).ditas[3] === 'mesa com chave', `s3: a frase diz outra coisa (${(await e()).ditas[3]})`);
+  // O ERRO: tudo certo na lousa, e o dado ainda cravado no NÃO (ele o usa só para riscar)
+  ok(await risca('f3a.nao', 5.7, -13.6, 5.36, 2.95, -18), 's3: na sala TRÊS, o NÃO de MESA SEM CHAVE');
+  ok((await e()).ditas[6] === 'mesa com chave' && (await e()).dado === 3, `s3: a frase diz outra coisa (${(await e()).ditas[6]}), e o DADO está na sala TRÊS`);
   await foto('s3_cravado');
-  await recolhe(1);
-  ok(await ate(() => window.__mdd.nao().eco?.id === 'f2a.nao'), 's3: o eco o segura');
-  ok(await risca('f1a.nao', -4.6, -3, -8, 2.95, -3.4), 's3: na sala UM, o NÃO de MESA FORA');
-  ok((await e()).ditas[0] === 'mesa dentro' && (await e()).dado === 1, 's3: MESA DENTRO, e o dado conta na sala UM');
-  await lousa([1, 1, 3, 1]);
-  ok((await e()).onde === '1131', `s3: a lousa (${(await e()).onde})`);
+  await lousa([2, 2, 3, 1]);
+  ok((await e()).onde === '2231' && !(await e()).aceita, `s3: a lousa (${(await e()).onde})`);
   await tenta();
-  ok(await ate(() => { const n = window.__mdd.nao(); return !n.dado && !n.eco && window.__c6boca().onde === '2313'; }), 's3: com o dado e o eco trocados, a Casa recusa, e tudo volta');
+  ok(await ate(() => { const n = window.__mdd.nao(); return !n.dado && !n.eco && window.__c6boca().onde === '3112'; }), 's3: com o dado cravado, a Casa recusa, e tudo volta');
   await naMao();
   await page.waitForTimeout(3500);
-  // A CERTA
-  ok(await risca('f1a.nao', -4.6, -3, -8, 2.95, -3.4), 's3: o NÃO de MESA FORA primeiro');
+  // A CERTA: o eco segura o NÃO, e o dado fica no chão da sala DOIS, sem riscar nada
+  ok(await risca('f3a.nao', 5.7, -13.6, 5.36, 2.95, -18), 's3: o NÃO de MESA SEM CHAVE');
   await recolhe(1);
-  ok(await ate(() => window.__mdd.nao().eco?.id === 'f1a.nao'), 's3: que fica com o eco');
-  ok(await risca('f2a.nao', -5.7, -13.6, -6.05, 2.95, -18), 's3: o dado no de MESA SEM CHAVE');
-  await lousa([1, 1, 3, 1]);
-  ok((await e()).aceita && (await e()).dado === 2, 's3: as três salas dizem a verdade');
+  ok(await ate(() => window.__mdd.nao().eco?.id === 'f3a.nao'), 's3: que fica com o eco');
+  await vai(-5.7, -13.6, -5.7, 0, -15.4);
+  await page.waitForTimeout(400);
+  await page.keyboard.press('g');
+  ok(await ate(() => window.__mdd.quiz().why.dieState === 'rest' && window.__c6boca().dado === 2), 's3: o dado, posto no chão da sala DOIS, conta nela');
+  await page.waitForTimeout(6000);
+  ok((await e()).dado === 2, 's3: e fica lá, sem voltar sozinho para a mão');
+  await foto('s3_largado');
+  await lousa([2, 2, 3, 1]);
+  {
+    const [x, n] = [await e(), await page.evaluate(() => { const n = window.__mdd.nao(); return { eco: n.eco?.id, dado: n.dado?.id, estado: window.__mdd.quiz().why.dieState }; })];
+    ok(x.aceita && n.eco === 'f3a.nao', `s3: as três salas dizem a verdade (${JSON.stringify({ onde: x.onde, dado: x.dado, ditas: x.ditas, ...n })})`);
+  }
   await tenta();
   ok(await ate(() => window.__c6boca().resolvida && window.__c6boca().porta >= 1), 's3: a porta abre');
   await foto('s3_aberta');
 }
 
 async function amaisnova() {
-  const { page, ate, vai, foto, anda } = await abre('cap6=1&ir=amaisnova', 'A Mais Nova');
+  const { page, i, ate, vai, foto, anda } = await abre('cap6=1&ir=amaisnova', 'A Mais Nova');
   await foto('s4_entrada');
   ok(await page.evaluate(() => !window.__c6dela().pensou), 's4: na entrada ele ainda não pensou nada');
   const q0 = await page.evaluate(() => window.__mdd.nao().quica);
-  await vai(-2, -6, 1.4, 2.16, -6);
+  await vai(-3.6, -6, 1.4, 1.81, -6.6); // (as palavras gastas, a 5 m: a distância de quem lê a tábua inteira)
   await page.keyboard.press('6');
   await page.waitForTimeout(600);
   await page.evaluate(() => window.__mdd.act());
-  ok(await ate((q) => window.__mdd.nao().quica > q && !window.__mdd.nao().dado, q0), 's4: numa linha dela, o dado quica');
+  ok(await ate((q) => window.__mdd.nao().quica > q && !window.__mdd.nao().dado, q0), 's4: na linha gasta, o dado quica como nas outras');
   ok(await ate(() => window.__c6dela().pensou && window.__mdd.flags().dela6 === true), 's4: e ele pensa, uma vez (o marco se salva)');
+  await ate(() => !!document.querySelector('.dlg'));
+  await page.waitForTimeout(2500);
   await foto('s4_pensou');
+  // a caixa do pensamento e a última linha: a linha inteira fica acima dela
+  const [topo, linha] = await page.evaluate((i) => {
+    const { SALA } = window.__c6dela();
+    const t = SALA.tabua;
+    const y = t.y0 - (SALA.linhas.length + 1) * t.passo - 0.08 - t.letra / 2;
+    const v = window.__mdd.ndc(...window.__mdd.w(i, t.caixa[0], y, (t.caixa[2] + t.caixa[5]) / 2));
+    return [document.querySelector('.dlg').getBoundingClientRect().top / innerHeight, (1 - v[1]) / 2];
+  }, i);
+  ok(linha < topo, `s4: a última linha acaba a ${(linha * 100).toFixed(0)}% da tela, e a caixa começa a ${(topo * 100).toFixed(0)}%`);
   ok(await anda(4.4, -4, 9, -4, 2.4), 's4: a saída está aberta');
 }
 // jogando, sem marco posto à mão: a frase da s16, o altar, a face 6 na mão, o elevador (sem a tela «continua», que só há sem o capítulo 6) e, da porta da s14, a pé

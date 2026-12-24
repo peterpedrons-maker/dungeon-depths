@@ -93,7 +93,8 @@ export const QUIZ: QuizDef[] = [
   { id: 'q23', word: 'ir', right: 'ir', wrong: ['vir', 'voltar', 'então'], when: { room: 'Boca Seca', at: 'after' } }, // i18n-ok (chaves)
   { id: 'q24', word: 'lembrar', right: 'lembrar', wrong: ['ver', 'saber', 'esquecer'], when: { room: 'Bem Encerado', at: 'after' } }, // i18n-ok (chaves)
   // CAPÍTULO 6 (só com ?cap6=1): NÃO (a face do Atravessar), no corredor 3→4, depois da sala em que o NÃO está dentro das palavras. As erradas são as três compostas
-  // com ele (docs/ROTEIRO_CENAS_4-7.md): quem respondeu pela metade de uma palavra erra
+  // com ele (docs/ROTEIRO_CENAS_4-7.md), DEFINITIVAS (narrador, 24/12; docs/cap6/textos.md §7.4): «sem» e «fora» são as palavras de onde ele acabou de tirar o NÃO; «nunca»,
+  // a que se confunde com ele só pelo sentido. «atravessar» fica de fora: é a outra leitura do glifo
   { id: 'q25', word: 'atravessar', right: 'não', wrong: ['nunca', 'sem', 'fora'], when: { room: 'Boca Fechada', at: 'after' } }, // i18n-ok (chaves)
 ];
 

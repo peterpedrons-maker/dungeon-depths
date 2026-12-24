@@ -98,14 +98,26 @@ export function texturaFolhas() {
     const c = (i: number, j: number) => hs(((xi + i) % px + px) % px, ((yi + j) % py + py) % py, s);
     return (c(0, 0) * (1 - u) + c(1, 0) * u) * (1 - v) + (c(0, 1) * (1 - u) + c(1, 1) * u) * v;
   };
+  // a pedra se parte em LASCAS de quina reta (cada pedaço, a sua altura), como a ardósia: um ruído macio dava curvas de madeira
+  const lasca = (x: number, y: number, px: number, py: number, s: number) => {
+    const [xi, yi] = [Math.floor(x), Math.floor(y)];
+    let [perto, val] = [9, 0];
+    for (let j = -1; j <= 1; j++)
+      for (let i = -1; i <= 1; i++) {
+        const [a, b] = [(((xi + i) % px) + px) % px, (((yi + j) % py) + py) % py];
+        const d = Math.hypot(xi + i + hs(a, b, s) - x, yi + j + hs(a, b, s + 1) - y);
+        if (d < perto) [perto, val] = [d, hs(a, b, s + 2)];
+      }
+    return val;
+  };
   const alt = new Float32Array(W * H);
   const cam = new Float32Array(W * H);
   const L = 6;
   for (let y = 0; y < H; y++)
     for (let x = 0; x < W; x++) {
       const [u, v] = [x / W, y / H];
-      const torce = vn(u * 6, v * 4, 6, 4, 9) * 0.05;
-      let n = vn((u + torce) * 7, v * 3, 7, 3, 1) * 0.56 + vn((u + torce) * 17, v * 6, 17, 6, 2) * 0.27 + vn(u * 43, v * 17, 43, 17, 3) * 0.17;
+      const torce = (vn(u * 40, v * 70, 40, 70, 9) - 0.5) * 0.012;
+      let n = lasca((u + torce) * 6, (v + torce) * 9, 6, 9, 1) * 0.5 + lasca((u + torce) * 15, (v + torce) * 21, 15, 21, 12) * 0.24 + vn(u * 5, v * 8, 5, 8, 3) * 0.26;
       n = Math.min(0.999, Math.max(0, (n - 0.2) / 0.6));
       const c = Math.floor(n * L);
       cam[y * W + x] = c;
@@ -124,7 +136,7 @@ export function texturaFolhas() {
       // a lasca de cima faz sombra na de baixo, à direita e embaixo dela; a quina dela é clara
       const sombra = Math.max(0, at(cam, x - 1, y) - c, (at(cam, x - 2, y) - c) * 0.6, at(cam, x, y - 1) - c, (at(cam, x, y - 2) - c) * 0.6);
       const quina = Math.max(0, c - at(cam, x + 1, y), (c - at(cam, x, y + 1)) * 0.8);
-      let t = 0.66 + 0.07 * ((c * 5) % 4) + (vn((x / W) * 70, (y / H) * 24, 70, 24, 6) - 0.5) * 0.16 + (r() - 0.5) * 0.05;
+      let t = 0.66 + 0.07 * ((c * 5) % 4) + (vn((x / W) * 70, (y / H) * 70, 70, 70, 6) - 0.5) * 0.16 + (r() - 0.5) * 0.05;
       t *= 1 - Math.min(0.5, sombra * 0.34);
       t += Math.min(0.24, quina * 0.17);
       im.data[i * 4] = Math.max(0, Math.min(255, t * 230));
@@ -142,10 +154,12 @@ export function texturaFolhas() {
 const RUIDO = /* glsl */ `
   float h6(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
   float ru6(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h6(i), h6(i + vec2(1.0, 0.0)), f.x), mix(h6(i + vec2(0.0, 1.0)), h6(i + 1.0), f.x), f.y); }`;
-const LUZES = (NL: number) => /* glsl */ `
+// (`macia`: a queda larga, a do portão; nas salas ela é curta: perto da frase é claro, a dois metros já é escuro)
+const LUZES = (NL: number, macia = false) => /* glsl */ `
   uniform vec4 uLa[${NL}]; uniform vec4 uLb[${NL}]; uniform vec4 uLn[${NL}];
   float escrita6(vec3 P, vec3 N){
     float r = 0.0;
+    ${macia ? '' : 'vec2 pj = vec2(P.x + P.z, P.y); float ji = 0.66 + 0.46 * ru6(pj * vec2(0.8, 0.55)) + 0.24 * ru6(pj * vec2(2.7, 1.5) + 5.0); // (a luz escorre pela pedra: nunca um círculo)'}
     for (int i = 0; i < ${NL}; i++) {
       if (uLb[i].w < 0.002) continue;
       vec3 a = uLa[i].xyz, ab = uLb[i].xyz - a, q = P - a;
@@ -153,9 +167,10 @@ const LUZES = (NL: number) => /* glsl */ `
       float t = clamp(dot(q, ab) / max(dot(ab, ab), 1e-4), 0.0, 1.0);
       vec3 l = ab * t - q;
       float d = max(length(l), 0.05);
+      ${macia ? '' : 'd *= d > 0.7 ? mix(1.0, ji, min(1.0, d - 0.7)) : 1.0;'}
       float s = max(0.0, 1.0 - d / uLa[i].w);
       float m = uLn[i].w > 0.5 ? 0.22 + 0.78 * smoothstep(0.1, 0.9, abs(sin(3.14159 * t * uLn[i].w))) : 1.0;
-      r += s * s * m * uLb[i].w * (0.26 + 0.74 * max(dot(N, l / d), 0.0));
+      r += ${macia ? 's * s' : 's * exp(-0.92 * d)'} * m * uLb[i].w * (0.26 + 0.74 * max(dot(N, normalize(l)), 0.0));
     }
     return r;
   }`;
@@ -173,9 +188,34 @@ export interface Pedra6 {
   teto?: number; // o mais claro que ela chega (linear)
   desfaz?: Desfaz; // a lâmina que se abre em onda
   lado?: THREE.Side;
+  macia?: boolean; // a luz larga e o claro por toda parte (o portão, no abismo)
+  relevo?: number; // quanto a luz pega nas lascas (0,11)
+  muda?: boolean; // nenhuma frase a acende (a lâmina lisa): só a luz que a sala der em `extra`
+  veios?: { v: THREE.Vector2; k: number; raro?: number }; // os ESTRATOS de luz, deitados: `v` = a faixa que fica sem nenhum (a da frase), `k` = a força
 }
+// OS ESTRATOS: veios claros que correm deitados pelas faces, partidos e desiguais, como linhas que ninguém chegou a escrever. Nunca na altura da frase
+const VEIOS = /* glsl */ `
+  uniform vec2 uVe; uniform float uVk; uniform float uVr;
+  float veio6(float a, float y, out float h){
+    float g = y + 0.05 * a - 0.5 * ru6(vec2(a * 0.24, 4.0)) - 0.17 * ru6(vec2(a * 0.95, 8.0)) - 0.045 * ru6(vec2(a * 3.7, 2.0));
+    float i = floor(g / 0.92);
+    float r = h6(vec2(i, 3.0));
+    float d = g - (i + 0.5) * 0.92 - 0.42 * (r - 0.5);
+    float tem = smoothstep(uVr, uVr + 0.3, ru6(vec2(a * 0.33 + i * 7.3, i * 1.7)));
+    tem *= max(smoothstep(uVe.x, uVe.x - 0.15, y), smoothstep(uVe.y, uVe.y + 0.15, y)) * smoothstep(0.25, 0.45, y);
+    float fw = max(length(vec2(dFdx(y), dFdy(y))), 1e-4);
+    // (um veio e, rente a ele, um fio mais fraco; engrossam, afinam e se apagam aos poucos: nada de traço reto nem falhado, que é do risco do dado)
+    float w = 0.004 + 0.034 * pow(ru6(vec2(a * 1.7, i + 20.0)), 2.0);
+    float c = 0.25 + 0.75 * ru6(vec2(a * 2.9, i * 3.1));
+    float l = (1.0 - smoothstep(w, w + fw, abs(d))) * c * min(1.0, w * 2.0 / fw + 0.3);
+    float d2 = d - 0.07 - 0.1 * ru6(vec2(a * 0.7, i + 40.0));
+    l = max(l, (1.0 - smoothstep(0.004, 0.004 + fw, abs(d2))) * 0.42 * smoothstep(0.35, 0.7, ru6(vec2(a * 1.3 + 9.0, i))) * min(1.0, 0.01 / fw + 0.35));
+    h = exp(-abs(d) / 0.17) * tem * c;
+    return l * tem;
+  }`;
 export function pedra6(U: Luz6, o: Pedra6 = {}) {
-  const u = { uTx: { value: texturaFolhas() }, uTom: { value: o.tom ?? 1 }, uLis: { value: o.liso ?? 0 } };
+  const V_ = o.veios;
+  const u = { ...(V_ ? { uVe: { value: V_.v }, uVk: { value: V_.k }, uVr: { value: V_.raro ?? 0.36 } } : {}), uTx: { value: texturaFolhas() }, uTom: { value: o.tom ?? 1 }, uLis: { value: o.liso ?? 0 } };
   const m = new THREE.MeshLambertMaterial({ color: 0xffffff, side: o.lado ?? THREE.FrontSide });
   const LAJES = o.lajes
     ? /* glsl */ `{
@@ -217,7 +257,8 @@ export function pedra6(U: Luz6, o: Pedra6 = {}) {
         varying vec3 vP6; varying vec3 vG6; ${o.geo ? 'varying vec2 vT6; varying vec2 vU6;' : ''} ${o.desfaz ? DESFAZ_PARS : ''}
         uniform mat4 uInv; uniform sampler2D uTx; uniform float uTom; uniform float uLis; uniform float uDimA; uniform float uT; uniform vec4 uRego[${NR}]; uniform vec4 uX; uniform vec3 uTin;
         ${RUIDO}
-        ${LUZES(U.nl)}
+        ${LUZES(U.nl, o.macia)}
+        ${o.veios ? VEIOS : ''}
         float degrau6(float i, float j){ float l = log2(max(i, 1e-5)) * 1.35 + j; float f = floor(l); return exp2((f + smoothstep(0.36, 0.64, l - f) - j) / 1.35); }`,
       )
       .replace(
@@ -244,7 +285,7 @@ export function pedra6(U: Luz6, o: Pedra6 = {}) {
           vec3 sx = dFdx(P6), sy = dFdy(P6);
           vec3 r1 = cross(sy, N6), r2 = cross(N6, sx);
           float det = dot(sx, r1);
-          N6 = normalize(abs(det) * N6 - sign(det) * (hx * r1 + hy * r2) * 0.11 * (1.0 - lis6));
+          N6 = normalize(abs(det) * N6 - sign(det) * (hx * r1 + hy * r2) * ${f1(o.relevo ?? 0.11)} * (1.0 - lis6));
           normal = normalize((viewMatrix * vec4(transpose(mat3(uInv)) * N6, 0.0)).xyz);
         }`,
       )
@@ -256,12 +297,13 @@ export function pedra6(U: Luz6, o: Pedra6 = {}) {
           float ex6 = 0.0;
           ${U.extra}
           ${o.extra ?? ''}
-          float amb = ${f1(o.amb ?? 0.15)} * (0.72 + 0.28 * N6.y) * mix(1.0, 0.3, smoothstep(${f1(al0)}, ${f1(al1)}, P6.y));
-          float de = dot(reflectedLight.directDiffuse, vec3(0.3, 0.55, 0.15)) / max(alb6, 0.004) * ${f1(o.luz ?? 0.4)};
-          float e6 = amb + escrita6(P6, N6) + ex6 + de;
+          float amb = ${o.macia ? `${f1(o.amb ?? 0.15)} * (0.72 + 0.28 * N6.y)` : `${f1(o.amb ?? 0.06)} * (N6.y > 0.0 ? mix(0.75, 2.1, N6.y) : 0.5)`} * mix(1.0, 0.3, smoothstep(${f1(al0)}, ${f1(al1)}, P6.y));
+          float de = dot(reflectedLight.directDiffuse, vec3(0.3, 0.55, 0.15)) / max(alb6, 0.004) * ${f1(o.luz ?? (o.macia ? 0.4 : 0.16))};
+          float e6 = amb + ${o.muda ? '0.0' : 'escrita6(P6, N6)'} + ex6 + de;
           e6 = 1.75 * (1.0 - exp(-e6 / 1.75)); // (perto demais de uma frase, a pedra ainda é pedra: o desenho dela não se queima)
-          e6 = mix(degrau6(e6, 0.5 * (ru6(q6 * vec2(7.0, 2.4)) - 0.5) + 0.3 * (ru6(q6 * 21.0) - 0.5)), e6, lis6 * 0.85);
+          e6 = mix(degrau6(e6, 0.5 * (ru6(q6 * vec2(6.0, 3.2)) - 0.5) + 0.3 * (ru6(q6 * 21.0) - 0.5)), e6, lis6 * 0.85);
           v6 = alb6 * e6 * uDimA;
+          ${V_ ? `if (abs(N6.y) < 0.6) { float vh; float vl = veio6(abs(vG6.x) > abs(vG6.z) ? P6.z : P6.x + 40.0, P6.y, vh); v6 += (0.34 * vl + 0.035 * vh) * uVk * uDimA; }` : ''}
           ${o.desfaz ? 'v6 += frente6 * uDimA;' : ''}
         }`,
       )
@@ -271,7 +313,7 @@ export function pedra6(U: Luz6, o: Pedra6 = {}) {
         #include <opaque_fragment>`,
       );
   };
-  m.customProgramCacheKey = () => `pedra6|${JSON.stringify({ ...o, tom: 0, liso: 0, desfaz: !!o.desfaz })}|${U.nl}|${U.extra}`;
+  m.customProgramCacheKey = () => `pedra6|${JSON.stringify({ ...o, tom: 0, liso: 0, desfaz: !!o.desfaz, veios: !!o.veios })}|${U.nl}|${U.extra}`;
   return m;
 }
 
@@ -459,7 +501,7 @@ export function paredeDeFolhas(M: Malha, em: Em, a0: number, a1: number, h0: num
     const tom = 0.84 + r() * 0.3;
     let h = h0;
     while (h < h1 - 0.02) {
-      let t = h + (o.alt ?? 3.4) * (0.35 + r() * 1.2);
+      let t = h + (o.alt ?? 2.6) * (0.35 + r() * 1.2);
       if (h1 - t < 0.8) t = h1;
       const q = (r() - 0.5) * 0.22; // (a ponta quebrada, em viés)
       const [ya, yb] = [h, t];
@@ -610,8 +652,8 @@ export function corredor6(): (pts: [number, number][], y: number) => CorridorDre
     plain: true,
     build(c) {
       const U = new Luz6(4); // (o grupo do corredor fica na origem do mundo)
-      const geo = pedra6(U, { geo: true, amb: 0.13 });
-      const chao = pedra6(U, { lajes: [0.9, 0.95], tom: 0.95 });
+      const geo = pedra6(U, { geo: true, amb: 0.13, macia: true });
+      const chao = pedra6(U, { macia: true, lajes: [0.9, 0.95], tom: 0.95 });
       const M = new Malha(6400 + Math.round(pts[0][0]));
       const W = c.w / 2;
       for (let i = 0; i < pts.length - 1; i++) {

@@ -5,7 +5,7 @@
 //  · A CALHA: um canal de pedra polida num eixo, com a corrente que vem da placa UM.
 import * as THREE from 'three';
 import { rng } from '../fundo';
-import { fxDim } from '../fx';
+import { fxClock, fxDim } from '../fx';
 import type { Kit } from '../kit';
 import { chainGeometry } from '../peso';
 import { blocoBruto, ecoRalo, enfeite, fora6, graos, lascas, Luz6, paredeDeFolhas, pedra6, pedraQueSome } from './c6arte';
@@ -24,12 +24,21 @@ const DA_RACHA = /* glsl */ `{
   float rt = clamp(dot(P6.xz - ra, rd) / dot(rd, rd), 0.02, 0.98);
   vec3 rl = vec3(ra + rd * rt, 12.4).xzy - P6;
   float rh = length(rl.xz);
-  float rk = exp(-rh * rh / 17.0) * (0.5 + 0.5 * smoothstep(-1.0, 11.0, P6.y));
-  rk *= 0.22 + 0.78 * max(dot(N6, normalize(rl)), 0.0);
-  rk *= 0.86 + 0.28 * ru6(vec2(rt * 34.0, 3.0)); // (cai em fios, como passa pela racha)
-  if (aqui && P6.z < -9.02) rk *= mix(1.0, 0.7, clamp((-9.0 - P6.z) / 2.2, 0.0, 1.0)) * (P6.x < -0.3 || P6.x > 2.4 ? 0.45 : 1.0); // (dentro do poço, dos nichos e do vão)
-  if (P6.x > 2.38 && P6.z > -9.0 && P6.z < -5.0 && P6.y < 5.2) rk *= 0.1; // (a alcova tem teto)
-  ex6 += 3.9 * rk;
+  float dc = max(dot(N6, normalize(rl)), 0.0);
+  float rk = exp(-rh * rh / 7.5) * (0.4 + 0.6 * smoothstep(-1.0, 11.0, P6.y)) * (0.1 + 0.9 * dc);
+  rk *= 0.75 + 0.5 * ru6(vec2(rt * 34.0, 3.0)); // (cai em fios, como passa pela racha)
+  if (aqui) {
+    if (P6.z < -9.02) {
+      float ff = clamp((-9.0 - P6.z) / 2.2, 0.0, 1.0);
+      rk *= mix(1.0, 0.55, ff) * (P6.x < -0.32 || P6.x > 2.42 ? 0.25 : 1.0);
+      if (N6.z > 0.5 && P6.z < -11.0) rk *= 0.12; // (o fundo do poço, atrás das pedras: escuro, para elas se lerem)
+    }
+    // a luz bate de chapa na frente da torre, nas prateleiras, nas pedras e na calha
+    float tx = (P6.x - 1.05) / 1.9;
+    rk += 0.5 * exp(-tx * tx) * smoothstep(-11.0, -9.6, P6.z) * smoothstep(-7.6, -8.8, P6.z) * smoothstep(3.0, 5.4, P6.y) * max(N6.z, 0.0) * (0.75 + 0.5 * ru6(P6.xy * vec2(2.2, 0.5)));
+    if (P6.x > 2.38 && P6.z > -9.0 && P6.z < -5.0 && P6.y < 5.05) rk *= 0.03; // (a alcova tem teto)
+  } else rk *= 0.5;
+  ex6 += 3.4 * rk;
 }`;
 
 interface SalaS2 {
@@ -46,10 +55,11 @@ export function comecaS2() {
   return {
     U,
     rocha: pedra6(U, { tom: 0.82, alto: [9, 16] }),
-    chao: pedra6(U, { chao: true, lajes: [1.35, 0.9], tom: 0.8 }),
-    degrau: pedra6(U, { tom: 1.18, amb: 0.18 }),
-    pecas: pedra6(U, { geo: true, alto: [9, 16] }),
-    ferro: pedra6(U, { tom: 0.5, liso: 0.7 }),
+    chao: pedra6(U, { chao: true, lajes: [1.35, 0.9], tom: 0.95 }),
+    degrau: pedra6(U, { tom: 1.25, amb: 0.085 }),
+    pecas: pedra6(U, { geo: true, alto: [9, 16], teto: 0.33 }), // (o feixe soma por cima: mais claro que isto, a pedra caía no marfim)
+    parede: pedra6(U, { geo: true, alto: [9, 16], veios: { v: new THREE.Vector2(1.1, 3.0), k: 0.6, raro: 0.5 } }),
+    ferro: pedra6(U, { tom: 0.9, liso: 0.7, amb: 0.12, luz: 0.3 }),
   };
 }
 type Mats = ReturnType<typeof comecaS2>;
@@ -122,8 +132,8 @@ export function caixaS2(kit: Kit, A: Mats, S: SalaS2) {
     const em: Em = r() < 0.6 ? (a, hh, d) => V(x + d, hh, z + a) : (a, hh, d) => V(x + a, hh, z + d);
     M.bloco([[-w / 2 + 0.15, H - h + q], [w / 2 - 0.1, H - h - q * 0.4], [w / 2, H + 0.1], [-w / 2, H + 0.1]], 0, 0.09, em, { k: 0.9, costas: true });
   }
-  kit.group.add(M.malha(A.pecas));
-  kit.group.add(gradesS2(A, S), rachaS2());
+  kit.group.add(M.malha(A.parede));
+  kit.group.add(gradesS2(A, S), rachaS2(), feixeS2());
 }
 
 // AS GRADES: barras de quina, duas travessas com o cravo em cada cruzamento, e a moldura chumbada na pedra
@@ -145,7 +155,7 @@ function gradesS2(A: Mats, S: SalaS2) {
       for (const a of as) cx(a - 0.045, a + 0.045, h - 0.005, h + 0.095, 0.052, 1.6, 0.02);
     }
   }
-  return M.malha(A.ferro.userData.geo ??= pedra6(A.U, { geo: true, tom: 0.62 }));
+  return M.malha(A.ferro.userData.geo ??= pedra6(A.U, { geo: true, tom: 1.15, amb: 0.14, luz: 0.3 }));
 }
 
 // ══ A RACHA ══ um talho de verdade na conta: olhando para cima vê-se a parede de dentro dela clarear até a luz (um desenho por lado)
@@ -200,6 +210,62 @@ function rachaS2() {
     g.add(enfeite(m));
   }
   return g;
+}
+
+// ══ O FEIXE ══ a luz da racha no ar: véus de través, um atrás do outro, do teto ao chão, e um ao comprido (um desenho). Vê-se de frente e de lado
+function feixeS2() {
+  const pos: number[] = [];
+  const q: number[] = []; // de lado (m), a altura, a semente, a largura em cima
+  const nor: number[] = [];
+  const quad = (a: THREE.Vector3, b: THREE.Vector3, y0: number, L: number, s: number, meio: number) => {
+    const n = V(b.z - a.z, 0, a.x - b.x).normalize();
+    const c = [[a, y0, -L], [b, y0, L], [b, H - 0.05, L], [a, H - 0.05, -L]] as const;
+    for (const i of [0, 1, 2, 0, 2, 3]) {
+      const [p, y, u] = c[i];
+      pos.push(p.x, y, p.z);
+      q.push(u, y, s, meio);
+      nor.push(n.x, n.y, n.z);
+    }
+  };
+  for (const [k, [x0, z0, x1, z1]] of RACHA.entries()) {
+    const n = 5;
+    for (let i = 0; i < n; i++) {
+      const u = (i + 0.6) / n;
+      const [x, z] = [x0 + (x1 - x0) * u, z0 + (z1 - z0) * u];
+      quad(V(x - 2, 0, z), V(x + 2, 0, z), 0.02, 2, i + k * 9, 0);
+    }
+    quad(V(x0, 0, z0), V(x1, 0, z1), 0.02, Math.hypot(x1 - x0, z1 - z0) / 2, 7 + k * 9, 1);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('aQ', new THREE.Float32BufferAttribute(q, 4));
+  const m = new THREE.Mesh(
+    g,
+    new THREE.ShaderMaterial({
+      uniforms: { uT: fxClock, uDim: fxDim },
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      vertexShader: 'attribute vec4 aQ; varying vec4 vQ; varying float vF; void main(){ vQ = aQ; vec4 mv = modelViewMatrix * vec4(position, 1.0); vF = abs(dot(normalize(normalMatrix * normal), normalize(mv.xyz))) * smoothstep(0.4, 2.0, -mv.z); gl_Position = projectionMatrix * mv; }',
+      fragmentShader: /* glsl */ `
+        varying vec4 vQ; varying float vF; uniform float uT; uniform float uDim;
+        float h(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
+        float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1.0, 0.0)), f.x), mix(h(i + vec2(0.0, 1.0)), h(i + 1.0), f.x), f.y); }
+        void main(){
+          float a = vQ.x, desce = (12.0 - vQ.y) / 12.0;
+          float s = 0.22 + 0.62 * desce;                       // (abre-se ao descer)
+          float v = vQ.w > 0.5 ? 0.5 : exp(-a * a / (2.0 * s * s)) * mix(1.0, 0.5, desce);
+          // os fios de luz, em pé, que mal se mexem
+          float f = n(vec2(a / (0.35 + desce) * 2.6 + vQ.z * 5.0 + uT * 0.02, vQ.y * 0.1 + vQ.z)) * 0.65 + n(vec2(a / (0.35 + desce) * 7.0 + vQ.z * 3.0 - uT * 0.03, 2.0)) * 0.35;
+          v *= smoothstep(0.25, 0.75, f) * (1.0 - 0.75 * smoothstep(0.55, 1.0, desce)) * vF * 0.19;
+          gl_FragColor = vec4(vec3(v) * uDim, 1.0);
+        }`,
+    }),
+  );
+  m.renderOrder = 5;
+  return enfeite(m);
 }
 
 // ══ AS DUAS PEDRAS ══ a pequena, clara e bruta, inteira; a grande, escura, cortada em esquadro e cintada de ferro
