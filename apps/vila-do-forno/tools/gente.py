@@ -9,10 +9,12 @@ def pata(r,m,c,q,dedos=3,garra=None):   # a pata, com os dedos marcados
     for i in range(dedos):
         d=(i-(dedos-1)/2)*q*.62; r.E(m,(x+d,y+q*1.0-abs(d)*.18,z-q*.12),(q*.40,q*.48,q*.44),liga=.35)
         if garra: r.C(garra,(x+d,y+q*1.34-abs(d)*.2,z-q*.1),(x+d*1.12,y+q*1.85-abs(d)*.2,z-q*.42),q*.22,q*.08,liga=.3)
+PASSADA=[1.0]   # quanto o passo se alonga ao andar (folha.py)
+def vai(k): return 2/pi*np.arcsin(np.clip(sin(k),-1,1))   # o pé que está no chão recua sempre a mesma medida por quadro: é o que o prende ao chão enquanto o corpo passa
 def quatro(r,b,ph,w,m,pe,sx,sy,z,ru,rd,q,passo=5,alto=2.0,meia=None,coxa=1.0,garra=None,dedos=3,cor=None):
     # quatro patas de verdade: ombro ou coxa, joelho que dobra, canela fina e a pata
     for a,c,k in((-1,1,0),(1,1,pi),(-1,-1,pi),(1,-1,0)):
-        s=sin(ph+k)*passo*w; l=max(0,cos(ph+k))*alto*w; x,y=a*sx,c*sy; tras=c<0; g=1.18*coxa if tras else 1.0; m_=cor if (cor and tras) else m
+        s=vai(ph+k)*passo*w*PASSADA[0]; l=max(0,cos(ph+k))*alto*w; x,y=a*sx,c*sy; tras=c<0; g=1.18*coxa if tras else 1.0; m_=cor if (cor and tras) else m
         with r.membro():
             H=(x*.80,y*(.96 if tras else 1),z+b); J=(x*1.02,y+s*.42+(1.5 if tras else .5),z*.52+l*.75+b*.5); T=(x,y+s*.86+(-1.1 if tras else -.1),z*.27+l); F=(x,y+s,q*.62+l)
             if GESTO.get('encolhe'): e_=GESTO['encolhe']; F=(x*.9,y*(1-.45*e_),F[2]+e_*z*.42); J=(x*1.05,y*(1-.1*e_)+1.2,z*.62+b); T=(F[0],F[1]-.2,F[2]+q*.5)
@@ -22,7 +24,7 @@ def quatro(r,b,ph,w,m,pe,sx,sy,z,ru,rd,q,passo=5,alto=2.0,meia=None,coxa=1.0,gar
 def dois(r,hz,sp,m,pe,ph,amp,L,ru,rd,q,meia=None,dedos=3,sapato=False,abre=0):
     # duas pernas: coxa, joelho, canela e pé (ou sapato, com sola)
     for s in(-1,1):
-        k=ph+(0 if s>0 else pi); a=sin(k)*amp; l=max(0,cos(k))*amp*3.2; H=(s*sp,0,hz); F=(s*(sp+abre),sin(a)*L,hz-cos(a)*L+l); J=((H[0]+F[0])/2+s*.2,(H[1]+F[1])/2+.5+l*.7,(H[2]+F[2])/2+l*.25)
+        k=ph+(0 if s>0 else pi); a=vai(k)*min(max(.80,amp),amp*PASSADA[0]); l=max(0,cos(k))*amp*3.2; H=(s*sp,0,hz); F=(s*(sp+abre),sin(a)*L,hz-cos(a)*L+l); J=((H[0]+F[0])/2+s*.2,(H[1]+F[1])/2+.5+l*.7,(H[2]+F[2])/2+l*.25)
         with r.membro():
             r.C(m,H,J,ru,(ru+rd)/2,tex=folds(6,.25) if sapato else None); r.C(m,J,F,(ru+rd)/2,rd)
             if sapato: r.C(pe,(F[0]*.99+J[0]*.01,F[1]*.72+J[1]*.28,F[2]*.72+J[2]*.28),(F[0],F[1],F[2]+q*.4),rd*1.14,rd*1.22); r.E(pe,(F[0],F[1]+q*.45,F[2]+q*.18),(q*.92,q*1.42,q*.74),liga=1.2); r.E('basalt',(F[0],F[1]+q*.45,F[2]-q*.36),(q*.94,q*1.46,q*.26),liga=.2)
@@ -59,7 +61,7 @@ def orelha(r,s,a,b,m,dentro,ra,rb,fundo=.8):   # orelha com o lado de dentro pin
     if dentro: r.C(dentro,a*.72+b*.28+np.array([0,ra*fundo,0]),a*.18+b*.82+np.array([0,rb*fundo*.9,0]),ra*.52,rb*.45,liga=.25)
 def legs(r,w,hip,sp,m,boot,L=9,rad=2.3,ph=0,amp=.0,foot=(2.5,3.6,2.1)):
     for s in(-1,1):
-        a=sin(ph+(0 if s>0 else pi))*amp; lift=max(0,cos(ph+(0 if s>0 else pi)))*amp*3.2
+        a=vai(ph+(0 if s>0 else pi))*min(max(.80,amp),amp*PASSADA[0]); lift=max(0,cos(ph+(0 if s>0 else pi)))*amp*3.2
         r.push((s*sp,0,hip)); fy,fz=sin(a)*L,-cos(a)*L+lift; r.C(m,(0,0,0),(0,fy*.8,fz*.72),rad+.25,rad,6,tex=folds()); r.C(boot,(0,fy*.75,fz*.68),(0,fy,fz+1.4),rad*.98,rad*1.02,4); r.E(boot,(0,fy+1.1,fz+1.5),foot); r.pop()
 def arms(r,sx,sz,up,hand,ph=0,amp=0,L=8,rad=1.9,hr=2.1,out=.28,bend=.25,cuff=None):
     for s in(-1,1):
@@ -80,14 +82,14 @@ def face(r,skin,z,R,eye,ex=.42,ez=-.12,ears=True,cheek=True,mouth='mouth'):
     if mouth: n=f(0,-.52); r.eye(np.array([0,0,z])+n*R,n,mouth)
 def quad(r,b,ph,w,m,foot,claw,sx,sy,z,ru,rd,step=6,ft=(2.4,3.2,1.7)):
     for a,c,k in((-1,1,0),(1,1,pi),(-1,-1,pi),(1,-1,0)):
-        q=sin(ph+k)*.6*w; l=max(0,cos(ph+k))*2.2*w; x,y=a*sx,c*sy; kn=(x*1.05,y+q*step*.5+(1.0 if c>0 else -1.4),z*.5+l*.7+b*.5); f=(x,y+q*step,1.9+l)
+        q=vai(ph+k)*.6*w*PASSADA[0]; l=max(0,cos(ph+k))*2.2*w; x,y=a*sx,c*sy; kn=(x*1.05,y+q*step*.5+(1.0 if c>0 else -1.4),z*.5+l*.7+b*.5); f=(x,y+q*step,1.9+l)
         r.C(m,(x*.85,y,z+b),kn,ru,rd*1.05,6); r.C(m,kn,f,rd*1.05,rd,5); r.E(foot,(f[0],f[1]+1,f[2]-.2),ft)
         if claw: [r.E(claw,(f[0]+i*1.6,f[1]+ft[1]+.6,f[2]-.7),(.75,1.3,.8)) for i in(-1,0,1)]
 # ── AS EVOLUÇÕES DE LUMARI, BOLOTA E NUVELO ──
 # ── OS BICHINHOS DO MATO (os adversários da estrada) ──
 def patas(r,b,ph,w,m,pe,sx,sy,z,rad,ft):   # quatro patinhas curtas
     for x,y,k in((-1,1,0),(1,1,pi),(-1,-1,pi),(1,-1,0)):
-        a=sin(ph+k)*.55*w; l=max(0,cos(ph+k))*1.6*w; r.C(m,(x*sx,y*sy,z+b),(x*sx,y*sy+a*5,1.9+l),rad+.3,rad,5); r.E(pe,(x*sx,y*sy+a*5+.8,1.5+l),ft)
+        a=vai(ph+k)*.55*w*PASSADA[0]; l=max(0,cos(ph+k))*1.6*w; r.C(m,(x*sx,y*sy,z+b),(x*sx,y*sy+a*5,1.9+l),rad+.3,rad,5); r.E(pe,(x*sx,y*sy+a*5+.8,1.5+l),ft)
 # ── OS BICHOS DE NOGUEIRAL, a mata ──
 # ── OS BICHOS DAS RAÍZES, a masmorra de Nogueiral ──
 # ── O MENINO (as mesmas tintas da Lia, para a personalização trocar pele, cabelo e roupa) ──
@@ -192,7 +194,7 @@ def nico(ph=0,w=1,t=0):
 def ave(ph,w,t,G):   # Vitral: ave de vidro colorido. Rosácea: a cauda abre numa rosácea de vitral
     r=Rig(1.12 if G else 1.0); b=abs(sin(ph))*1.3*w+(sin(t)*.35 if not w else 0)
     for s in(-1,1):
-        k=ph+(0 if s>0 else pi); q=sin(k)*.6*w; l=max(0,cos(k))*2.6*w
+        k=ph+(0 if s>0 else pi); q=vai(k)*.6*w*PASSADA[0]; l=max(0,cos(k))*2.6*w
         with r.membro():
             r.C('rose',(s*2.8,-.8,12+b),(s*3.3,-1.6+q*3,6.2+l),3.3,1.3); r.C('gold',(s*3.3,-1.6+q*3,6.6+l),(s*3.5,q*6,1.6+l),1.15,1.05); [r.C('gold',(s*3.5,q*6,1.4+l),(s*3.5+i*2.2,q*6+3.9-abs(i)*.6,.9+l),1.0,.55,liga=.5) for i in(-1,0,1)]; r.C('gold',(s*3.5,q*6,1.2+l),(s*3.5,q*6-2.8,1+l),.9,.45)
     r.push((0,0,b))

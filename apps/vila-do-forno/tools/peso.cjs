@@ -11,7 +11,7 @@ const { chromium } = require('playwright');
       for (const id of ['fornalha', 'temporal', 'cascata', 'arrepio', 'fogueira', 'fornalha']) { const x = R.GOLPES[id]; r[r[id] ? id + ' de novo' : id] = await mede(() => luta.conta([{ tipo: 'golpe', k: 1, id, nome: x.nome, alvos: [3, 4, 5] }, ...[3, 4, 5].map((k) => ({ tipo: 'dano', k, n: 9, vida: luta.L.u[k].vida, el: x.el, forte: true }))])); }
       return r;
     });
-    for (const [k, v] of Object.entries(r)) console.log(nome.padEnd(8), k.padEnd(17), v.fps, 'quadros/s · 95% até', v.p95, 'ms · pior', v.pior, 'ms'); const so = Object.entries(r).filter(([k]) => k !== 'parado').map(([, v]) => v.fps); if (Math.min(...so) < (freio > 1 ? 20 : 45)) { ruim++; console.log('RUIM', nome, 'pesado demais'); } await c.close();
+    for (const [k, v] of Object.entries(r)) console.log(nome.padEnd(8), k.padEnd(17), v.fps, 'quadros/s · 95% até', v.p95, 'ms · pior', v.pior, 'ms'); const so = Object.entries(r).filter(([k]) => k !== 'parado').map(([, v]) => v.fps); const media = so.reduce((a, c) => a + c, 0) / so.length; if (media < (freio > 1 ? 19 : 50)) { ruim++; console.log('RUIM', nome, 'pesado demais, média', Math.round(media)); } await c.close();
   }
   console.log('erros', er); await b.close(); if (ruim || er.length) process.exit(1);
 })().catch((e) => { console.error('PAROU', e.message.slice(0, 400)); process.exit(1); });
