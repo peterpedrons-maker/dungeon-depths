@@ -1,0 +1,151 @@
+# Capítulo 6 · Atravessar · a arte (quadro de estilo, proposta do `cenografo`)
+
+> **APROVADO pelo Pedro (24/12):** a arte das salas 1 e 2 e do portão (v415) e a das salas 3 e 4 (v416). Não mexer sem pedido dele.
+
+> Só para ver: `?vitrine=cap6` (`src/scene/rooms/cap6estilo.ts`; peças comuns em `src/scene/fundo.ts`). Fora do jogo, sem puzzle, nada salvo.
+> Captura: `capitulos/cap6.png` na pasta de rascunho da sessão (1600×900).
+
+**«A casca do centro».** Uma fenda entre **lâminas de rocha finas como página** (16 a 45 cm de espessura, 12 a 29 m de altura), em duas camadas:
+as de dentro soltas, com vãos, inclinadas para o meio (no alto a fenda quase fecha); as de trás mais altas e retas, aparecendo pelos vãos. Não há
+fogo, não há céu, não há ninguém (§9). **A escrita é a luz:** linhas brancas da cal (a escrita comum, que brilha um pouco; nunca o dourado da
+escrita acesa nem o marfim das acendíveis) correm pelas faces das lâminas como estratos, como se a rocha, tão perto do centro, já fosse feita de
+frase; cada uma acende só o seu pedaço de pedra e o pó do chão embaixo dela. No fundo, uma lâmina atravessada corta o caminho com uma fresta
+estreita, e pela fresta se vê uma parede inteira de linhas: é para lá que se vai (o ponto de fuga e a luz mais forte do quadro). No pé de uma
+lâmina, as lascas de outra que quebrou. As linhas são as cinco primeiras da acusação (Parte C, do narrador), só como desenho. **Paleta**
+(`PALETTE_CAP6`, 26 = 9 + 17): seis cinzas neutros e o branco da escrita em três degraus; testei um tom de pedra morna e saiu (a luz branca na
+pedra cinza caía nele e sujava o capítulo de marrom). Isto prepara a casa-que-vira-frase (`docs/casa_frase.md`): no 6 a rocha já tem escrita
+nos estratos; no 7 a Casa inteira vira frase. **Cuidado para as salas de verdade:** a s13 (a folha "aqui não tem desenho, nem marca, nem
+ninguém") e a s14 (o limiar liso) devem ficar **sem** essas linhas, lisas e mudas (o texto dela tem de ser verdade). **Não testado:** celular.
+
+---
+
+# O portão PEQUENO, «Folha de Rosto» (s1) e «Loja de Louça» (s2) · 24/12
+
+Código: `src/scene/rooms/c6arte.ts` (o que é do capítulo todo), `c6papelempeArte.ts`, `c6porumtrizArte.ts`, `c6portaoArte.ts`, `src/scene/naoArte.ts` (o risco). Nenhuma regra, posição, frase nem caixa
+de colisão mudou: os blocos `SALA` ficaram como estavam.
+
+## O que vale para o capítulo inteiro (`c6arte.ts`)
+- **A luz é a escrita, na conta (`Luz6`).** Cada linha de frase é um trecho de luz somado no shader de toda pedra da sala, com lado (a lâmina tapa a luz para trás). Riscada a frase, a luz dela apaga junto.
+  As `kit.light` que sobraram são fracas e só servem ao dado, à mão, às placas e às letras. `new Luz6(n)`: `n` = quantas linhas cabem (16 na s1, 24 na s2); `extra` = a luz própria da sala, em GLSL.
+- **A pedra (`pedra6`)** parte-se em folhas em pé, com relevo, e sai sempre em cinza. O claro para em `#a8a6a0`: um degrau acima, a paleta cai no marfim, que é a cor das frases acendíveis. `emCinza` faz o
+  mesmo com as letras, cuja borda caía no dourado. O banho de cor do capítulo 1 valia também no 6 e deixava a pedra rosada: agora o 6 tem o dele, neutro (`GRADES[6]`).
+- **O que não é (`Desfaz`, `pontosDoQueNaoE`).** A pedra abre-se numa onda que parte de onde o dado entrou (0,95 s); ficam a beira dela num fio de pontos, poucos pontos onde passavam as lascas, a frase
+  apagada e o rego vazio no chão. Na volta a onda fecha-se em 0,5 s. À espera (alguém dentro), os pontos adensam. O mesmo para a pedra de uma placa e para as prateleiras (`pedraQueSome`).
+- **O risco (`naoArte.ts`)** nasce no dado e corre para os dois lados em 0,3 s, afinando; grãos de luz em volta do dado, para o cubo preto se ler. O do eco é o mesmo traço, falhado e mais fraco.
+- **Peças para as próximas salas:** `paredeDeFolhas`, `lascas`, `blocoBruto`, `corredor6` (veste o corredor entre salas), `ecoRalo`, `graos`, `noQuadro` (corta a sala vizinha que não se vê).
+  `lamina(...)` e `frase(...)` em `c6kit.ts` recebem a luz da sala; sem ela, ficam no desenho simples de antes.
+
+- **O contraste (2ª rodada).** O quadro vive nos degraus de baixo (`#0e0e10` a `#36363b`); o claro é só da escrita e do que ela toca. A luz de uma frase cai depressa (a dois metros já é escuro) e escorre pela pedra,
+  em manchas: nunca um círculo. O portão, no abismo, guarda a luz larga (`macia`).
+- **Os estratos (`veios`).** Linhas claras, deitadas, tortas, que engrossam e se apagam, correm pelas lâminas com frase e pelas paredes, como no quadro de estilo. Não têm glifo, nunca passam na altura da frase
+  e nunca são brancas nem retas (o risco do NÃO é). A lâmina lisa não tem nenhum. Somem com a lâmina riscada.
+- **A textura** é de lascas de quina reta, em metros (4 × 8 m por ladrilho). A de antes era quase cinco vezes mais alta que larga, e por isso parecia esticada; de perto lembrava madeira.
+
+## O portão e o corredor
+Três degraus de pedra saem da água, mais baixos no meio, onde se pisa. A grade tem barras em ponta e cravos, nas mesmas medidas da que havia. No fundo da boca, uma parede de cantaria com um arco estreito, e
+por ele se lê a primeira frase do capítulo, branca, antes de se entrar. No abismo a pedra do 6 sai violeta (`tinge6`): a paleta de lá não tem cinza, e o cinza caía no marrom do fogo.
+
+## s1 · Folha de Rosto
+**A intenção.** Entrar numa página. A escada desce entre a rocha e uma folha de 16 m; cada cela tem só a luz da frase dela. A parede do oeste é a única lisa, sem lasca, sem veio e sem frase, e o corte nela é a
+única coisa mais clara que as frases.
+- **A lâmina lisa** é pedra polida: veios largos e fracos, em pé, que se torcem juntos, e um brilho de quem a olha de lado. Nenhuma frase a acende (era a luz de uma que fazia nela um disco). Junto do corte ela é quase
+  preta, e a grossura pega a luz de fora.
+- **A fresta.** O corte continua com meio metro, e o peitoril e o alto continuam retos (o que ele esconde continua escondido). Para fora, a goela abre-se dos lados, e quem encosta vê muito mais largo. Ela é preta junto da
+  lâmina e clareia até onde a rocha acaba; entre ela e a parede há uma névoa parada (um desenho).
+- **A parede do fundo da s15** (x -25,6; 19 a 32 m): fiadas de pedra com saídas de 10 a 90 cm, a de cima fazendo sombra na de baixo, uma linha de escrita em cada (as oito frases com CONFIRMADO de
+  `textos.md` §3.7), e a luz dela no teto e nas paredes daquela câmara. Um desenho só. **A imagem vai 9 m além da ponta norte
+  da câmara da planta (z -14 em vez de -5)**, para encher o corte de quem está no peitoril, e some no escuro em cima. Quando a s15 existir, é trocar isto pela sala de verdade (ou guardar como a vista de longe).
+- **A réstia** entra pela fresta, em leque, bate no chão da cela e na lâmina do oeste; com essa lâmina riscada, segue até a seguinte.
+- **A água** desce por uma racha da parede do norte, corre transparente sobre as lajes e some numa trinca preta. Não chega às lâminas.
+- **A mísula**: três camadas de pedra, dentro da caixa de antes; a pedra em cima dela é clara, para se ler do chão. O contrapeso desce de uma corrente de elos.
+
+## s2 · Loja de Louça
+**A intenção.** Tudo aqui está por um fio: folhas finas em pé, prateleiras que nada segura além do que está escrito nelas.
+- **O feixe:** a luz da racha vê-se no ar, em fios que mal se mexem (doze véus, um desenho), e bate na torre, nas prateleiras, nas pedras e na calha. O fundo do poço, atrás delas, é escuro, e as paredes também.
+- **A luz própria:** uma racha no teto, funda (a parede de dentro dela clareia até o branco), que corre do patamar até a torre, some por cima da parede que corta a sala e segue do outro lado até a porta. É irregular
+  e fica no teto, para não se confundir com o risco do NÃO. A alcova tem teto e fica na penumbra, com a luz dos dois nomes. Não usei cristal: o verde-cobre não está na paleta do capítulo.
+- **A torre:** verga, peitoril e ilhargas de pedra; as prateleiras sem apoio nenhum. **A pequena** é clara e bruta; **a grande**, escura, em esquadro, com duas cintas de ferro.
+- **A calha:** canal de pedra polida com duas abas (fora da passagem das pedras) e cintas, em cima de um eixo e de dois cavaletes; a corrente vem da placa UM pela alcova e acaba na roda do eixo.
+- **As grades** têm moldura, travessas e cravos. **A porta:** as três linhas numa laje lisa e mais escura, com moldura.
+- **A porta norte.** A s3 entrou no jogo enquanto eu trabalhava, e o corredor já dá nela. Sem a s3 na planta, o corredor acaba numa folha lisa com um claro frio dos lados (`fechoS2`), e não na luz amarela.
+
+## Os ecos ralos
+Dois por sala, de pontos poucos e fracos, que atravessam a sala de ponta a ponta sem desviar das lâminas, param e somem; entre uma passada e outra, 14 a 22 s sem ninguém. Nenhum passa pela lâmina lisa (s1), pela
+lâmina do vão nem perto da mísula: não apontam para a solução.
+
+## O custo (960 × 540; desenhos · mil triângulos)
+| vista | antes da arte | 1ª rodada | 2ª rodada |
+|---|---|---|---|
+| s1, da entrada | 285 · 115,3 | 111 · 10,1 | 110 · 11,8 |
+| s1, o meio | 279 · 4,5 | 128 · 9,9 | 129 · 11,6 |
+| s1, a mísula | 39 · 0,5 | 44 · 11,0 | 45 · 12,4 |
+| s1, na fresta, todas de pé | 13 · 0,3 | 18 · 7,8 | 19 · 9,5 |
+| s1, na fresta, duas riscadas | não medido | 20 · 7,8 | 22 · 9,5 |
+| s1, através das duas riscadas | não medido | 87 · 12,6 | 88 · 14,3 |
+| s1, olhando de volta para o abismo | não medido | 70 a 132 · 69 a 71 | 72 a 97 · 69 a 71 |
+| s2, da entrada | 121 · 2,9 | 135 · 24,2 | 122 · 25,3 |
+| s2, do patamar, de lado (a mais pesada) | não medido | não medido | 183 · 25,8 |
+| s2, o vão riscado, com a porta à vista | não medido | 109 · 24,3 | 110 · 25,6 |
+| s2, dentro da alcova | 135 · 2,4 | 142 · 23,0 | 134 · 24,5 |
+| s2, o fundo | 210 · 3,8 | 168 · 23,6 | 149 · 24,6 |
+| abismo, o portão aberto, de perto | 354 · 125,1 | 228 · 146,7 | 230 · 150,1 |
+
+A queda na s1 vem de cortar as salas vizinhas que não se veem (`vistaSeguinte`, `quando` na ligação do portão). **O portão passa do teto** (200 e 60 mil): o abismo sozinho, com o portão fechado, já tem 126,7 mil
+triângulos; o portão, o corredor e a s1 vista dele somam uns 23 mil. Quem olha da s1 para trás também paga o abismo.
+
+## O que falta
+- A parede do fundo ainda se lê, de longe, mais como blocos claros com escrita do que como pedra com relevo: a imagem tem uns 270 pontos de altura, e a fresta ocupa um terço dela.
+- A chegada da s1 continua de frente para uma folha, a dois metros: a pedra melhorou, mas o quadro é raso até se riscar a primeira.
+- Desempenho num celular de verdade: só vi o tamanho dele (844 × 390), com desenho por software. O laço das linhas de luz (16 e 24 por ponto da pedra) é o que eu mediria primeiro.
+- As placas do chão são as do jogo inteiro, sem versão em pedra de folhas.
+- Na fresta, no celular, as linhas da parede do fundo lêem-se como linhas de escrita, e não símbolo a símbolo.
+
+---
+
+# «Bico Calado» (s3) e «Quarto de Hóspedes» (s4) · 24/12
+
+Código: `c6bocafechadaArte.ts`, `c6amaisnovaArte.ts`. Os blocos `SALA`, as frases, as posições, os alvos e a colisão ficaram como estavam. Ecos ralos: a planta não os pede nestas duas, e não há.
+
+## s3 · Bico Calado
+**A intenção.** Três casas de pedra dentro de uma sala escura, cada uma com a boca aberta e a luz do que está escrito lá dentro a sair por ela.
+- **As três casas** distinguem-se pela mão que as fez, e só por isso: a UM em blocos assentados em fiada, a DOIS em folhas em pé, a TRÊS em lajes finas deitadas. O jeito não quer dizer nada sobre o que está nelas.
+- **As nove frases são a luz.** Cada casa tem a sua (`Luz6` própria: a de uma não atravessa a parede da outra), e pelo vão sai uma língua de luz no chão. Riscada uma frase, a casa e a língua escurecem um pouco.
+- **O NÃO de dentro da palavra** não tem luz, relevo nem brilho próprios: é da mesma imagem talhada que o resto. Quando sai, desfaz-se em grãos que caem, fica a marca escura dele, e uma onda de luz corre pela palavra que sobrou.
+- **Os relevos.** SEM: uma pessoa de mãos vazias, e um livro no chão, longe dela; sem o NÃO, o livro está aberto nos braços dela. FORA: uma casa com telhado e o escuro da porta, e a pessoa ao lado; sem o NÃO, ela está à porta.
+- **CONDENADO,** a giz: a balança do relevo de JULGAR (a pessoa num prato, a tábua no outro) por cima da cela.
+- **A lousa:** moldura de pedra, um trilho por coisa com três paradas, a coluna de cada sala com o nome em cima. As pedras que se movem são o mais claro dela; os nomes, um cinza de giz. Nenhuma marca de certo ou errado.
+- **O giz do capítulo** (`gizCinza`): a cor dele caía no marfim, que é das frases acendíveis. Agora vai do cinza claro direto para o branco.
+- **O corredor 3→4** veste-se em folhas de pedra, e ao fundo dele se vê a tábua acesa.
+
+## s4 · Quarto de Hóspedes
+**A intenção.** O silêncio também é visual. Uma câmara lisa, em placas grandes, sem nada, e uma tábua que é a única luz. Depois de duas salas cheias de escrita, o vazio é a cena.
+- **A luz** é a da tábua, como a de uma janela: cai no chão em volta e quase não chega às paredes. No chão polido há um reflexo fraco dela, só o claro, sem letras.
+- **A frente** é pedra polida, sem veio que se note. **As costas** são rocha bruta, por acabar: só quem dá a volta as vê.
+- **A linha gasta** é pedra raspada: mais clara que o polido, áspera, as pontas desfiadas e a borda torta de quem raspou à mão. Contínua: nada nela se conta. A luz é a da linha inteira, não a da marca que sobrou.
+- **A última linha,** a giz, lê-se da distância normal, num cinza claro e sem brilho, um degrau abaixo das talhadas.
+- **A saída.** Dava num corredor sem sala: ia dar no escuro, com uma parede que não se via. Até a s5 existir, o corredor é de placas lisas e acaba numa folha lisa, com um claro frio nas beiras. Com a s5 na planta, o fecho some sozinho.
+
+## O custo (1920 × 1080; desenhos · mil triângulos; a contagem não muda com o tamanho)
+| vista | antes da arte | agora |
+|---|---|---|
+| s3, da entrada | 140 · 2,6 | 149 · 19,9 |
+| s3, a casa DOIS, do vão | não medido | 42 · 12,0 |
+| s3, a lousa | 115 · 2,5 | 59 · 12,1 |
+| s3, os relevos | 37 · 0,7 | 48 · 15,7 |
+| s3, a porta e o condenado | 114 · 2,7 | 64 · 15,6 |
+| s3, a porta aberta, com a s4 ao fundo | não medido | 110 · 13,3 |
+| **s3, do fundo da casa TRÊS para a entrada, com a s2 aberta** | não medido | **320 · 44,8** |
+| s4, da entrada | 65 · 1,4 | 67 · 1,7 |
+| s4, a tábua de perto | 61 · 0,9 | 64 · 1,3 |
+| s4, atrás da tábua | 205 · 3,1 | 49 · 1,2 |
+| s4, dos cantos do fundo, com a s3 à vista | não medido | 166 e 170 · 20,4 |
+| s4, à porta, olhando a s3 | não medido | 137 · 19,4 |
+
+Da s4 a s3 desenha só o que se pode ver pelo corredor (`soDeDentro`), e nada enquanto a tábua tapa a porta (`DA_TABUA`). **Da s3 para trás, com a porta da s2 aberta, passa do teto de desenhos:** 167 dos 320 são da s2, inteira, vista por
+um arco ao longe. O remédio é o mesmo `soDeDentro` na s2, que está aprovada e não foi tocada.
+
+## O que falta (s3 e s4)
+- O corte da s2 vista da s3, acima.
+- Da entrada da s3, as três fachadas são escuras: a diferença entre elas só se lê bem a meio da sala.
+- No celular, a esta altura de imagem, os glifos mais cheios da tábua fecham-se de longe; a dois ou três metros leem-se. A 1ª linha da lousa também só se lê bem de perto ou no painel.
+- Celular de verdade: não medido (o laço das linhas de luz corre 16 vezes por ponto na s3, 8 na s4).

@@ -62,8 +62,8 @@ export function comecaS3(S: SalaS3) {
     nucleo: pedra6(U, { tom: 0.34, liso: 0.6 }), // (o miolo das casas: só aparece nas juntas)
     pecas: pedra6(U, { geo: true, amb: 0.1 }),
     figuras: pedra6(U, { geo: true, amb: 0.17, tom: 1.55 }), // (o relevo: mais claro que a laje dele, para se ler do outro lado do salão)
-    lousa: pedra6(U, { tom: 0.62, liso: 0.7 }),
-    ferro: pedra6(U, { geo: true, tom: 1.05, amb: 0.14, luz: 0.3 }),
+    lousa: pedra6(U, { tom: 0.62, liso: 0.7, luz: 0.12 }), // (quase sem a luz das frases: o fundo dos quatro trilhos é o mesmo, e nenhum se perde no claro)
+    ferro: pedra6(U, { geo: true, tom: 1.05, amb: 0.17, luz: 0.12 }),
     anda(kit: Kit) {
       U.anda(kit);
       for (const c of celas) c.U.anda(kit);
@@ -549,6 +549,26 @@ export function soltaONao(ins: Inscription, p: number, luz: Fio6 | undefined, ri
       if (!riscada()) luz?.liga(1 + 0.9 * Math.sin(Math.PI * Math.min(1, uB.uK.value * 1.1)) * (uB.uK.value < 1 ? 1 : 0));
     },
   };
+}
+
+// O QUE NÃO SE VÊ DA S4: pelo corredor (4 m de fundo, 2 de vão) a vista abre meio metro por metro, e nunca chega ao fundo do norte nem à própria parede do
+// leste (a lousa, a frase da porta, o giz). Essas peças vão para um grupo só, que se apaga enquanto o jogador está do outro lado (docs/cap6/arte.md, custos).
+export function soDeDentro(kit: Kit, S: SalaS3): THREE.Group {
+  const G = new THREE.Group();
+  const { X1 } = S.caixa;
+  const z = S.mundo.saida.z;
+  kit.group.updateMatrixWorld(true);
+  const volta = kit.group.matrixWorld.clone().invert();
+  for (const o of [...kit.group.children]) {
+    let luz = false;
+    o.traverse((q) => void (luz ||= !!(q as THREE.Light).isLight));
+    if (luz) continue;
+    const b = new THREE.Box3().setFromObject(o).applyMatrix4(volta);
+    if (b.isEmpty()) continue;
+    if (b.max.z < -15.6 || (b.min.x > X1 - 0.6 && b.max.x < X1 + 0.4 && (b.min.z > z + 1.7 || b.max.z < z - 1.7))) G.add(o);
+  }
+  kit.group.add(G);
+  return G;
 }
 
 export function vidaS3(kit: Kit, S: SalaS3) {

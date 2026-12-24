@@ -1,6 +1,6 @@
 # Capítulo 6 · Atravessar · a arte (quadro de estilo, proposta do `cenografo`)
 
-> **APROVADO pelo Pedro (24/12):** a arte das salas 1 e 2 e do portão (v415). Não mexer sem pedido dele.
+> **APROVADO pelo Pedro (24/12):** a arte das salas 1 e 2 e do portão (v415) e a das salas 3 e 4 (v416). Não mexer sem pedido dele.
 
 > Só para ver: `?vitrine=cap6` (`src/scene/rooms/cap6estilo.ts`; peças comuns em `src/scene/fundo.ts`). Fora do jogo, sem puzzle, nada salvo.
 > Captura: `capitulos/cap6.png` na pasta de rascunho da sessão (1600×900).
@@ -99,4 +99,53 @@ triângulos; o portão, o corredor e a s1 vista dele somam uns 23 mil. Quem olha
 - Desempenho num celular de verdade: só vi o tamanho dele (844 × 390), com desenho por software. O laço das linhas de luz (16 e 24 por ponto da pedra) é o que eu mediria primeiro.
 - As placas do chão são as do jogo inteiro, sem versão em pedra de folhas.
 - Na fresta, no celular, as linhas da parede do fundo lêem-se como linhas de escrita, e não símbolo a símbolo.
-- A s3 e a s4 ainda usam `lamina` e `frase` sem a luz da sala.
+
+---
+
+# «Bico Calado» (s3) e «Quarto de Hóspedes» (s4) · 24/12
+
+Código: `c6bocafechadaArte.ts`, `c6amaisnovaArte.ts`. Os blocos `SALA`, as frases, as posições, os alvos e a colisão ficaram como estavam. Ecos ralos: a planta não os pede nestas duas, e não há.
+
+## s3 · Bico Calado
+**A intenção.** Três casas de pedra dentro de uma sala escura, cada uma com a boca aberta e a luz do que está escrito lá dentro a sair por ela.
+- **As três casas** distinguem-se pela mão que as fez, e só por isso: a UM em blocos assentados em fiada, a DOIS em folhas em pé, a TRÊS em lajes finas deitadas. O jeito não quer dizer nada sobre o que está nelas.
+- **As nove frases são a luz.** Cada casa tem a sua (`Luz6` própria: a de uma não atravessa a parede da outra), e pelo vão sai uma língua de luz no chão. Riscada uma frase, a casa e a língua escurecem um pouco.
+- **O NÃO de dentro da palavra** não tem luz, relevo nem brilho próprios: é da mesma imagem talhada que o resto. Quando sai, desfaz-se em grãos que caem, fica a marca escura dele, e uma onda de luz corre pela palavra que sobrou.
+- **Os relevos.** SEM: uma pessoa de mãos vazias, e um livro no chão, longe dela; sem o NÃO, o livro está aberto nos braços dela. FORA: uma casa com telhado e o escuro da porta, e a pessoa ao lado; sem o NÃO, ela está à porta.
+- **CONDENADO,** a giz: a balança do relevo de JULGAR (a pessoa num prato, a tábua no outro) por cima da cela.
+- **A lousa:** moldura de pedra, um trilho por coisa com três paradas, a coluna de cada sala com o nome em cima. As pedras que se movem são o mais claro dela; os nomes, um cinza de giz. Nenhuma marca de certo ou errado.
+- **O giz do capítulo** (`gizCinza`): a cor dele caía no marfim, que é das frases acendíveis. Agora vai do cinza claro direto para o branco.
+- **O corredor 3→4** veste-se em folhas de pedra, e ao fundo dele se vê a tábua acesa.
+
+## s4 · Quarto de Hóspedes
+**A intenção.** O silêncio também é visual. Uma câmara lisa, em placas grandes, sem nada, e uma tábua que é a única luz. Depois de duas salas cheias de escrita, o vazio é a cena.
+- **A luz** é a da tábua, como a de uma janela: cai no chão em volta e quase não chega às paredes. No chão polido há um reflexo fraco dela, só o claro, sem letras.
+- **A frente** é pedra polida, sem veio que se note. **As costas** são rocha bruta, por acabar: só quem dá a volta as vê.
+- **A linha gasta** é pedra raspada: mais clara que o polido, áspera, as pontas desfiadas e a borda torta de quem raspou à mão. Contínua: nada nela se conta. A luz é a da linha inteira, não a da marca que sobrou.
+- **A última linha,** a giz, lê-se da distância normal, num cinza claro e sem brilho, um degrau abaixo das talhadas.
+- **A saída.** Dava num corredor sem sala: ia dar no escuro, com uma parede que não se via. Até a s5 existir, o corredor é de placas lisas e acaba numa folha lisa, com um claro frio nas beiras. Com a s5 na planta, o fecho some sozinho.
+
+## O custo (1920 × 1080; desenhos · mil triângulos; a contagem não muda com o tamanho)
+| vista | antes da arte | agora |
+|---|---|---|
+| s3, da entrada | 140 · 2,6 | 149 · 19,9 |
+| s3, a casa DOIS, do vão | não medido | 42 · 12,0 |
+| s3, a lousa | 115 · 2,5 | 59 · 12,1 |
+| s3, os relevos | 37 · 0,7 | 48 · 15,7 |
+| s3, a porta e o condenado | 114 · 2,7 | 64 · 15,6 |
+| s3, a porta aberta, com a s4 ao fundo | não medido | 110 · 13,3 |
+| **s3, do fundo da casa TRÊS para a entrada, com a s2 aberta** | não medido | **320 · 44,8** |
+| s4, da entrada | 65 · 1,4 | 67 · 1,7 |
+| s4, a tábua de perto | 61 · 0,9 | 64 · 1,3 |
+| s4, atrás da tábua | 205 · 3,1 | 49 · 1,2 |
+| s4, dos cantos do fundo, com a s3 à vista | não medido | 166 e 170 · 20,4 |
+| s4, à porta, olhando a s3 | não medido | 137 · 19,4 |
+
+Da s4 a s3 desenha só o que se pode ver pelo corredor (`soDeDentro`), e nada enquanto a tábua tapa a porta (`DA_TABUA`). **Da s3 para trás, com a porta da s2 aberta, passa do teto de desenhos:** 167 dos 320 são da s2, inteira, vista por
+um arco ao longe. O remédio é o mesmo `soDeDentro` na s2, que está aprovada e não foi tocada.
+
+## O que falta (s3 e s4)
+- O corte da s2 vista da s3, acima.
+- Da entrada da s3, as três fachadas são escuras: a diferença entre elas só se lê bem a meio da sala.
+- No celular, a esta altura de imagem, os glifos mais cheios da tábua fecham-se de longe; a dois ou três metros leem-se. A 1ª linha da lousa também só se lê bem de perto ou no painel.
+- Celular de verdade: não medido (o laço das linhas de luz corre 16 vezes por ponto na s3, 8 na s4).

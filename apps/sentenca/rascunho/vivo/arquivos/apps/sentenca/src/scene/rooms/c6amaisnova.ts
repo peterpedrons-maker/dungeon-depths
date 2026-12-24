@@ -46,6 +46,7 @@ export function buildC6AMaisNova(ctx: Ctx): Room {
   comeca6();
   const kit = new Kit(TEMA6);
   const A = comecaS4(SALA); // (a pedra e a luz: c6amaisnovaArte.ts)
+  tapaS4(SALA, () => ctx.here(), ctx.player);
   const M = { rocha: A.parede };
   kit.slab = kit.stone = A.degrau;
   const B = new Batch();
@@ -167,7 +168,7 @@ export function buildC6AMaisNova(ctx: Ctx): Room {
     ambient: { color: 0x9a9aa2, intensity: 1.7 },
     boxes: [...boxes, ...kit.boxes],
     // (docs/cap6/som.md) o silêncio mais limpo do capítulo: só os passos dele, e a câmara lisa que os devolve
-    ambience: { size: 0.85, quarto: { windTone: 0.04, caverna: 0, verbLP: 6500, sizeK: 1.15, nearK: 1.2, shaft: 0.2, shaftT: 0.085 } },
+    ambience: { size: 0.85, quarto: { windTone: 0.02, caverna: 0, verbLP: 6500, sizeK: 1.15, nearK: 1.2, shaft: 0.4, shaftT: 0.085 } },
     surfaceAt: () => 'stone',
     eco: true,
     nao: true,
@@ -192,7 +193,6 @@ export function buildC6AMaisNova(ctx: Ctx): Room {
     update(dt, t) {
       kit.tick(dt, t);
       A.U.anda(kit);
-      tapaS4(SALA, ctx.here(), ctx.player.pos.x, ctx.player.pos.z);
       pensa(dt);
     },
     reset() {

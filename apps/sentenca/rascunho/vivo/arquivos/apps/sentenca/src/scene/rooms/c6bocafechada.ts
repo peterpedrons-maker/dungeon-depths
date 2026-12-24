@@ -17,7 +17,7 @@ import { argolaNaPorta } from '../argola';
 import { palavras, semONao, tresVerdades, type FraseBoca, type Onde } from '../caladoRegra';
 import { solido } from './c4kit';
 import { stairs } from './shell';
-import { caixaS3, comecaS3, condenadoS3, corredorDaPorta, lousaS3, pecaDaLousa, relevoS3, soltaONao, vidaS3, type Figura } from './c6bocafechadaArte';
+import { caixaS3, comecaS3, condenadoS3, corredorDaPorta, lousaS3, pecaDaLousa, relevoS3, soDeDentro, soltaONao, vidaS3, type Figura } from './c6bocafechadaArte';
 import { DA_TABUA, gizCinza } from './c6amaisnovaArte';
 import { corredor6, emCinza, noQuadro, type Fio6 } from './c6arte';
 import { olhaPara } from './c5kit';
@@ -294,6 +294,7 @@ export function buildC6BocaFechada(ctx: Ctx): Room {
     if (x < PAT.x0 || x > PAT.x1 || z < DEG.zLow) return 0;
     return z >= PAT.z0 ? PAT.y : Math.min(PAT.y, (Math.max(1, Math.ceil((z - DEG.zLow) / dp - 1e-6)) * PAT.y) / DEG.n);
   };
+  const daqui = soDeDentro(kit, SALA);
   const estado = () => ({ onde: onde.join(''), resolvida: solved });
   if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__c6boca = () => ({ ...estado(), aceita: aceita(), dado: dadoEm(), porta: doorK, ditas: ditas.map((i) => i.words.join(' ')), figuras: figuras.map((f) => +f.g.position.x.toFixed(2)), SALA });
 
@@ -313,7 +314,7 @@ export function buildC6BocaFechada(ctx: Ctx): Room {
     entry: entrance.entry,
     start: V(SALA.mundo.entrada.x, PAT.y, Z1 - 0.9),
     startYaw: 0, // (de frente para o norte: os dois relevos, no fundo)
-    vistaSeguinte: () => doorK > 0 && !DA_TABUA.tapa && noQuadro(ctx, [[X1, SALA.mundo.saida.z - 1], [X1, SALA.mundo.saida.z + 1]]),
+    vistaSeguinte: () => doorK > 0 && !DA_TABUA.tapa() && noQuadro(ctx, [[X1, SALA.mundo.saida.z - 1], [X1, SALA.mundo.saida.z + 1]]),
     dressCorridor: corredor6(),
     fog: { color: '#0a0a0c', near: 18, far: 42 },
     ambient: { color: 0x9a9aa2, intensity: 1.7 },
@@ -367,6 +368,7 @@ export function buildC6BocaFechada(ctx: Ctx): Room {
       if (fica && !ficou && ctx.here()) ctx.sfx('cap6', 'dadoFica', ctx.die.pos); // (docs/cap6/som.md)
       ficou = fica;
       forro.visible = doorK > 0;
+      daqui.visible = ctx.player.pos.x < X1 + 4;
       for (const l of laminas) l.anda(dt);
       pecas.forEach((g, i) => {
         const z = lz + (onde[i] - 2) * PZ;

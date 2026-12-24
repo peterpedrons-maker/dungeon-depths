@@ -38,13 +38,13 @@ export function nao(M: Mesa, ev: NaoSom, pan: number, v: number, corpo: boolean)
     // UM PEDAÇO: a mesma laje, uma lasca dela: o dobro da altura e metade do tempo. A que some não é cortada no silêncio: ela solta, e o pó escorre (1,2 s, com o desenho), porque o resto
     // da palavra ficou. A que volta encaixa: um toque só
     case 'somePedaco':
-      parte(M, 'c6_nao', 'some', 0.6 * v, 2.1, 0.2, 0.2, p);
-      M.s('step_rubble_l', 0.11 * v, 1.9, 0.46, 0.3, p, 3600);
-      M.s('step_rubble_r', 0.07 * v, 2.2, 0.78, 0.35, p, 3200);
-      M.s('step_rubble_l', 0.035 * v, 2.4, 1.12, 0.4, p, 2800);
+      parte(M, 'c6_nao', 'some', 0.46 * v, 2.1, 0.2, 0.2, p);
+      M.s('step_rubble_l', 0.15 * v, 1.9, 0.46, 0.3, p, 3600);
+      M.s('step_rubble_r', 0.11 * v, 2.2, 0.78, 0.35, p, 3200);
+      M.s('step_rubble_l', 0.055 * v, 2.4, 1.12, 0.4, p, 2800);
       return;
     case 'voltaPedaco':
-      parte(M, 'c6_nao', 'volta', 0.62 * v, 2.1, 0, 0.3, p);
+      parte(M, 'c6_nao', 'volta', 0.44 * v, 2.1, 0, 0.3, p);
       return;
     case 'espera':
       parte(M, 'c6_nao', 'espera', 0.75 * v, 1, 0, 0.12, p);
@@ -73,8 +73,8 @@ function peca(M: Mesa, qual: string, paradas: number, v: number, p: number) {
   M.t('c5_polida', 0.13 * v, r, 0, 0.15, p, 1500, 0.4, d);
   switch (qual) {
     case 'mesa': // madeira grossa
-      M.s('locked', 0.4 * v, 0.66, d, 0.22, p, 1900);
-      M.s('conta', 0.22 * v, 0.55, d, 0.2, p, 2000);
+      M.s('locked', 0.19 * v, 0.66, d, 0.22, p, 1900);
+      M.s('conta', 0.11 * v, 0.55, d, 0.2, p, 2000);
       return;
     case 'chave': // ferro pequeno: um toque, e o aro que responde
       M.s('latch', 0.3 * v, 0.95, d, 0.22, p, 4200);
@@ -85,8 +85,8 @@ function peca(M: Mesa, qual: string, paradas: number, v: number, p: number) {
       M.s('put2', 0.1 * v, 1.25, d, 0.18, p, 1800);
       return;
     case 'sino': // metal grosso e surdo, preso: não badala
-      M.s('c5_bola', 0.34 * v, 0.62, d, 0.2, p, 900, 0, 0.26);
-      M.s('put2', 0.22 * v, 0.6, d, 0.2, p, 900);
+      M.s('c5_bola', 0.18 * v, 0.62, d, 0.2, p, 900, 0, 0.26);
+      M.s('put2', 0.13 * v, 0.6, d, 0.2, p, 900);
       return;
   }
 }
@@ -176,14 +176,14 @@ export function cap6(M: Mesa, key: string, v: number, pan: number) {
 // O LUGAR (`lugar4`, chaves c6...): baixo, e nunca resposta a nada
 export function lugar6(M: Mesa, key: string, v: number, pan: number) {
   if (key === 'c6ouvido') {
-    // (s3, «Meus ouvidos zumbem.») dentro de um dos cubículos, de longe em longe, quase no limite: um fio de vidro que cresce, fica um instante e some (6 s). Nunca é um laço
-    const q = M.s('c4_brilho', 0.05 * v, 1.5, 0, 0, 0, 5200, 0.5, 6);
+    // (s3, «Meus ouvidos zumbem.») dentro de um dos cubículos, de longe em longe, quase no limite: um fio de vidro que cresce, fica um instante e some (4 s). Nunca é um laço
+    const q = M.s('c4_brilho', 0.05 * v, 1.5, 0, 0, 0, 5200, 0.5, 4.4);
     if (q) {
       const G = q.g.gain;
       G.cancelScheduledValues(0);
       G.setValueAtTime(0, M.now);
-      G.linearRampToValueAtTime(0.05 * v, M.now + 2.8);
-      G.linearRampToValueAtTime(0, M.now + 6);
+      G.linearRampToValueAtTime(0.05 * v, M.now + 2);
+      G.linearRampToValueAtTime(0, M.now + 4.2);
     }
     return;
   }

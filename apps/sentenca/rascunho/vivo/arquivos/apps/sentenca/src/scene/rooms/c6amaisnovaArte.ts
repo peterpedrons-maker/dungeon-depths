@@ -104,11 +104,15 @@ export function comecaS4(S: SalaS4) {
   };
 }
 // a s3, pela porta de trás: enquanto a tábua a esconde inteira de quem olha, ela não se desenha (c6bocafechada.ts lê isto)
-export const DA_TABUA = { tapa: false };
-export function tapaS4(S: SalaS4, aqui: boolean, x: number, z: number) {
+export const DA_TABUA = { tapa: () => false };
+export function tapaS4(S: SalaS4, aqui: () => boolean, quem: { pos: { x: number; z: number } }) {
   const [tx0, , tz0, , , tz1] = S.tabua.caixa;
-  const pela = (e: number) => z + ((e - z) * (x - tx0)) / (x - S.caixa.X0); // (onde a vista até a porta cruza a tábua)
-  DA_TABUA.tapa = aqui && x > tx0 + 0.4 && [-1, 1].every((s) => pela(S.mundo.entrada.z + s) > tz0 + 0.05 && pela(S.mundo.entrada.z + s) < tz1 - 0.05);
+  DA_TABUA.tapa = () => {
+    const { x, z } = quem.pos;
+    if (!aqui() || x < tx0 + 0.4) return false;
+    const pela = (e: number) => z + ((e - z) * (x - tx0)) / (x - S.caixa.X0); // (onde a vista até a porta cruza a tábua)
+    return [-1, 1].every((s) => pela(S.mundo.entrada.z + s) > tz0 + 0.05 && pela(S.mundo.entrada.z + s) < tz1 - 0.05);
+  };
 }
 export type ArteS4 = ReturnType<typeof comecaS4>;
 
