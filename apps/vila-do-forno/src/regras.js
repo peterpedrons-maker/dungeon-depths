@@ -3,6 +3,7 @@ export const ELEMENTOS = { // cada um vence dois e perde para dois
   fogo: { nome: 'Fogo', vence: ['folha', 'luz'] }, agua: { nome: 'Água', vence: ['fogo', 'terra'] }, folha: { nome: 'Folha', vence: ['agua', 'ceu'] },
   terra: { nome: 'Terra', vence: ['ceu', 'fogo'] }, ceu: { nome: 'Céu', vence: ['luz', 'agua'] }, luz: { nome: 'Luz', vence: ['terra', 'folha'] },
 };
+export const ICO_STATUS = ['vida', 'forca', 'defesa', 'rapidez', 'saber']; // o ícone de cada atributo
 export const STATUS = ['Vida', 'Força', 'Defesa', 'Rapidez', 'Saber']; // Força = golpes de corpo; Saber = skills
 export const ATRIB = ['vida', 'forca', 'defesa', 'rapidez', 'saber'], TREINO = [9, 3, 3, 3, 3]; // o que um treino soma: um treino por nível
 export const FOLEGO_MAX = 6, NV_EVOLUI = 8;

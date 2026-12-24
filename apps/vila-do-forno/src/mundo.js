@@ -1,7 +1,8 @@
 // O mundo da Vila do Forno: os lugares, quem anda neles, as conversas, os grupos do mato e a pintura pixel a pixel (ver README.md)
 import * as R from './regras.js';
-import { criaBatalha } from './batalha.js';
-import { diz, botoes, escolhe, segue, limpa, fotos, abreJanela } from './ui.js';
+import { som } from './som.js';
+import { criaBatalha, voz } from './batalha.js';
+import { el, ico, botao, diz, botoes, escolhe, segue, limpa, fotos, abreJanela } from './ui.js';
 import { estado, guarda, recomeca, carrega } from './estado.js';
 import { criaHeroi, menuJogo } from './janelas.js';
 
@@ -71,6 +72,16 @@ export function ligaMundo({ bg, busca, folhas, retratos, tintas }) {
   const LINHA = [10, 5, 18], pinteHeroi = (h) => { const f = folhas[0], de = { skinD: h.pele, hairS: h.cabelo, teal: h.roupa }, m = new Map(), k3 = (c) => (Math.round(c[0]) << 16) | (Math.round(c[1]) << 8) | Math.round(c[2]); for (const [a, b] of Object.entries(de)) { tintas[a].forEach((c, i) => m.set(k3(c), tintas[b][i])); const x = tintas[a][0], y = tintas[b][0]; m.set(k3(x.map((v, i) => v * 0.3 + LINHA[i])), y.map((v, i) => v * 0.3 + LINHA[i])); } f.palH = f.pal.slice(); for (let i = 3; i < f.pal.length; i += 3) { const n = m.get((f.pal[i] << 16) | (f.pal[i + 1] << 8) | f.pal[i + 2]); if (n) for (let q = 0; q < 3; q++) f.palH[i + q] = n[q]; } };
   const boneco = (c, fig, d, q) => { const g2 = c.getContext('2d'), id = g2.createImageData(C, C), f = folhas[(fig / 6) | 0], P = fig < 2 ? f.palH : f.pal; for (let j = 0; j < C; j++) for (let i = 0; i < C; i++) { const n = f.ix[((fig % 6) * 8 + d) * C * f.w + j * f.w + q * C + i]; if (!n) continue; const e = (j * C + i) * 4; id.data[e] = P[n * 3]; id.data[e + 1] = P[n * 3 + 1]; id.data[e + 2] = P[n * 3 + 2]; id.data[e + 3] = 255; } g2.putImageData(id, 0, 0); };
   pinteHeroi(estado.heroi);
+  // o retrato de quem fala, recortado do próprio boneco
+  const GENTE = { Tomé: 2, Brás: 3, 'Dona Jatobá': 4, Pinho: 5 };
+  fotos.gente = (n) => { const fig = GENTE[n] ?? (n === estado.heroi.nome ? estado.heroi.fig : null); if (fig === null) return null; const a = el('canvas'), c = el('canvas', 'gente'); a.width = a.height = C; c.width = c.height = 38; boneco(a, fig, 0, 8); c.getContext('2d').drawImage(a, C / 2 - 19, CHAO - 59, 38, 38, 0, 0, 38, 38); c.setAttribute('aria-hidden', 'true'); return c; };
+  // os botões de canto do palco: moedas, som, mapa e menu
+  const hud = el('div', 'hud'), bolsa = el('span', 'bolsa'), moedas = el('b'), alto = botao('', 'canto', () => { som.muda('mudo', !som.ajuste.mudo); pintaHud(); som.toca('clica'); }), canto = (i, t, f) => { const b = botao('', 'canto', f, i); b.setAttribute('aria-label', t); b.title = t; b.lastChild.remove(); return b; };
+  const bMapa = canto('mapa', 'Abrir o mapa', () => void faz(() => abreMenu(0, 'Mapa'))), bMenu = canto('menu', 'Abrir o menu (M)', () => void faz(() => abreMenu(0))); bolsa.append(ico('moeda', 'mini'), moedas); hud.append(bolsa, alto, bMapa, bMenu); arena.after(hud);
+  const pintaHud = () => { const m = som.ajuste.mudo; alto.replaceChildren(ico(m ? 'mudo' : 'som')); alto.setAttribute('aria-label', m ? 'Ligar o som' : 'Desligar o som'); alto.title = m ? 'Ligar o som' : 'Desligar o som'; moedas.textContent = estado.moedas; const anda = modo === 'mundo'; bolsa.hidden = !anda; bMapa.hidden = bMenu.hidden = !anda; bMapa.disabled = bMenu.disabled = !livre; };
+  // o chão que o passo pisa: a cor do cenário diz se é grama, pedra ou terra
+  const chao = (a) => { const [p, q] = proj(a.x, a.y, a.z), e = ((q | 0) * M.W + (p | 0)) * 4, r = M.tc[e], v = M.tc[e + 1], b = M.tc[e + 2]; return v > r * 1.04 && v > b ? 'grama' : estado.lugar === 'raizes' || estado.lugar === 'estrada' ? 'terra' : 'pedra'; };
+  let passada = 0;
 
   // ── andar ──
   const visivel = (x, y, z) => { const [a, b] = proj(x, y, z); return a > 12 && a < M.W - 12 && b > 40 && b < M.H - 6; };
@@ -100,21 +111,23 @@ export function ligaMundo({ bg, busca, folhas, retratos, tintas }) {
     trilha.length = 0; const pts = [...fila].reverse().concat(lider); for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k < 10; k++) { const a = pts[i], c = pts[i + 1], q = k / 10; trilha.push([a.x + (c.x - a.x) * q, a.y + (c.y - a.y) * q, a.z + (c.z - a.z) * q]); } trilha.push([lider.x, lider.y, lider.z]);
   };
 
+  const mimo = (fig) => { som.toca('carinho'); voz(fig, { t: 0.12 }); };
+
   // ── entrar num lugar ──
   const vai = (nome, pos) => {
     M = LUGARES[nome]; estado.lugar = nome; if (modo !== 'menu') estado.foi = { ...estado.foi, vila: 1, [nome]: 1 }; const p = pos ?? M.inicio; eu = cria(estado.heroi.fig, p, 1); todos = [eu]; grupos = []; fum.length = 0; primeira = true; folga = 2.5; perto = null; olho = null;
-    parceiros = estado.time.map((f, i) => cria(R.figDe(f), [eu.x, eu.y], 1, { ref: f })); enfileira(eu, parceiros, rastro); abrePortoes(); brasas = [1, 2, 3].map((i) => (estado.raizes[`p${i}`] ? 1 : 0));
+    parceiros = estado.time.map((f, i) => cria(R.figDe(f), [eu.x, eu.y], 1, { ref: f })); enfileira(eu, parceiros, rastro); abrePortoes(); brasas = [1, 2, 3].map((i) => (estado.raizes[`p${i}`] ? 1 : 0)); if (modo !== 'menu') { som.musica(nome); som.ambiente(nome); if (nome !== 'vila') som.prepara('luta', ...(nome === 'raizes' && !estado.raizes.chefe ? ['chefe'] : [])); }
     if (nome === 'vila') {
       brasP = cria(3, [-1.0, -2.6], 7, { fala: bras, rot: 'Falar com Brás', parado: true }); tomeP = cria(2, [-0.6, -5.0], 0, { fala: tome, rot: 'Falar com Tomé', parado: true }); todos.push(brasP, tomeP);
       const casas = { telhinho: [-9.2, 8.2], cobalto: [-9.6, 1.2], vitral: [3.6, 3.2], lumari: [4.6, -0.6], bolota: [9.4, -1.2], nuvelo: [-4.6, 11], trisco: [-8.2, -2.6], capim: [9.6, 4.6], tamico: [0.4, 10.6] };
-      for (const [id, c] of Object.entries(casas)) if (!estado.time.some((f) => f.id === id)) todos.push(cria(R.PARCEIROS[id].fig, c, 1, { bicho: id, rot: `Fazer carinho em ${R.PARCEIROS[id].nome}`, fala: async () => { const b = todos.find((x) => x.bicho === id); b.salta = true; b.bal = '♥'; diz(FALAS[id]); await segue(); b.salta = false; b.bal = null; } }));
+      for (const [id, c] of Object.entries(casas)) if (!estado.time.some((f) => f.id === id)) todos.push(cria(R.PARCEIROS[id].fig, c, 1, { bicho: id, rot: `Fazer carinho em ${R.PARCEIROS[id].nome}`, fala: async () => { const b = todos.find((x) => x.bicho === id); b.salta = true; b.bal = '♥'; mimo(b.fig); diz(FALAS[id]); await segue(); b.salta = false; b.bal = null; } }));
     } else nasce();
     if (nome === 'nogueiral') {
       jatobaP = cria(4, xy(-10.2, -4.2), 1, { fala: jatoba, rot: 'Falar com Dona Jatobá', parado: true }); todos.push(jatobaP, cria(5, xy(-3.2, -9.4), 0, { fala: () => loja('Pinho', 'Noz, chá e mel! A casca vai de brinde. Eu uso a minha.'), rot: 'Falar com Pinho', parado: true }));
-      for (const [fig, n, c, f] of [[30, 'Galhim', [-3, -4.4], 'O Galhim deixa você contar as folhas dele. Hoje são nove.'], [32, 'Caranoz', [-10.6, -8.6], 'O Caranoz sai da noz devagarinho, olha você e volta. Foi um elogio.'], [34, 'Sapumelo', [5.6, -10], 'O Sapumelo pisca o chapéu três vezes. Deve ser bom-dia.']]) { const b = cria(fig, xy(...c), 1, { rot: `Fazer carinho no ${n}`, fala: async () => { b.salta = true; b.bal = '♥'; diz(f); await segue(); b.salta = false; b.bal = null; } }); todos.push(b); }
+      for (const [fig, n, c, f] of [[30, 'Galhim', [-3, -4.4], 'O Galhim deixa você contar as folhas dele. Hoje são nove.'], [32, 'Caranoz', [-10.6, -8.6], 'O Caranoz sai da noz devagarinho, olha você e volta. Foi um elogio.'], [34, 'Sapumelo', [5.6, -10], 'O Sapumelo pisca o chapéu três vezes. Deve ser bom-dia.']]) { const b = cria(fig, xy(...c), 1, { rot: `Fazer carinho no ${n}`, fala: async () => { b.salta = true; b.bal = '♥'; mimo(b.fig); diz(f); await segue(); b.salta = false; b.bal = null; } }); todos.push(b); }
     }
     if (nome === 'raizes' && estado.raizes.chefe) {
-      const mima = (b, f) => async () => { b.salta = b.fig !== 37; b.bal = '♥'; diz(f); await segue(); b.salta = false; b.bal = null; }, T = cria(37, xy(1.4, 19.4), 0, { rot: 'Fazer carinho no Tiritão', parado: true }); T.fala = mima(T, 'O Tiritão abre um olho, encosta o focinho quentinho em você e volta a dormir. Parou de tremer.'); todos.push(T);
+      const mima = (b, f) => async () => { b.salta = b.fig !== 37; b.bal = '♥'; mimo(b.fig); diz(f); await segue(); b.salta = false; b.bal = null; }, T = cria(37, xy(1.4, 19.4), 0, { rot: 'Fazer carinho no Tiritão', parado: true }); T.fala = mima(T, 'O Tiritão abre um olho, encosta o focinho quentinho em você e volta a dormir. Parou de tremer.'); todos.push(T);
       for (const [u, v] of [[-1.8, 17.8], [4.4, 18.2]]) { const b = cria(36, xy(u, v), 1, { rot: 'Fazer carinho no Tiritico' }); b.fala = mima(b, 'O Tiritico mostra o cachecol. Alguém fez para ele, faz muito tempo.'); todos.push(b); }
     }
     if (nome === 'nogueiral' && estado.forno) void busca('raizes').catch(() => 0);
@@ -135,13 +148,13 @@ export function ligaMundo({ bg, busca, folhas, retratos, tintas }) {
   const descansa = () => { for (const f of estado.time) f.vida = null; };
 
   // ── conversas ──
-  const bras = async () => { const cansado = estado.time.some((f) => f.vida !== null); descansa(); guarda(); diz(cansado ? 'Sopa quente e cobertor. Pronto, todo mundo novo!' : 'Todos bem-dispostos! O barco está no píer, do outro lado da ponte.', 'Brás'); await segue(); };
+  const bras = async () => { const cansado = estado.time.some((f) => f.vida !== null); descansa(); guarda(); if (cansado) void som.vinheta('descanso'); diz(cansado ? 'Sopa quente e cobertor. Pronto, todo mundo novo!' : 'Todos bem-dispostos! O barco está no píer, do outro lado da ponte.', 'Brás'); await segue(); };
   const loja = async (quem, f) => {
-    for (;;) { diz(f, quem, `Você tem ${estado.moedas} moedas.`); const v = await escolhe([...Object.entries(R.ITENS).map(([id, x]) => ({ t: `${x.nome} · ${x.preco}`, s: `${x.diz} Na mochila: ${estado.itens[id] ?? 0}`, nao: estado.moedas < x.preco, v: id })), { t: 'Até logo', cl: 'aux', v: null }], 'tres'); if (!v) return; estado.moedas -= R.ITENS[v].preco; estado.itens[v] = (estado.itens[v] ?? 0) + 1; guarda(); f = 'Boa escolha! Mais alguma coisa?'; }
+    for (;;) { diz(f, quem, `Você tem ${estado.moedas} moedas.`); const v = await escolhe([...Object.entries(R.ITENS).map(([id, x]) => ({ t: x.nome, ico: id, preco: x.preco, som: 'moedas', s: `${x.diz} Na mochila: ${estado.itens[id] ?? 0}`, nao: estado.moedas < x.preco, v: id })), { t: 'Até logo', ico: 'voltar', cl: 'aux', v: null }], 'tres'); if (!v) return; estado.moedas -= R.ITENS[v].preco; estado.itens[v] = (estado.itens[v] ?? 0) + 1; guarda(); f = 'Boa escolha! Mais alguma coisa?'; }
   };
   const tome = () => loja('Tomé', 'Fruta, chá e mel, tudo fresco. Só não me pergunte o caminho de volta.');
   const jatoba = async () => {
-    const cansado = estado.time.some((f) => f.vida !== null); descansa(); guarda();
+    const cansado = estado.time.some((f) => f.vida !== null); descansa(); guarda(); if (cansado) void som.vinheta('descanso');
     diz(cansado ? 'Sopa de castanha e um banquinho para cada um. Pronto, inteiros de novo!' : estado.vivo ? 'Escute só o forno! Hoje de manhã nasceu um Feito. O primeiro em dois meses. E eu chorei em cima da massa.' : estado.forno ? 'A porta das Raízes fica no fundo da mata, depois das pontes. Leve gente forte.' : 'Visita! Fazia tempo. Se vieram pelo forno, ele fica ali, nas raízes da Nogueira.', 'Dona Jatobá'); await segue();
   };
   const forno = async () => {
@@ -149,55 +162,55 @@ export function ligaMundo({ bg, busca, folhas, retratos, tintas }) {
     const J = 'Dona Jatobá';
     if (estado.forno) return void (await diga('O forno está frio. Uma das pedras ainda guarda um restinho de calor.'));
     vira(jatobaP, eu); jatobaP.bal = '!'; await diga('Isso na sua lanterna... é uma brasa do forno do Brás? Faz dois meses que esta boca não esquenta.', J); jatobaP.bal = null;
-    await diga(`${estado.heroi.nome} abre a lanterna e põe a Brasa no forno.`); for (let i = 0; i <= 20; i++) { aceso = i / 20; await pausa(45); } for (const b of todos.slice(1)) b.salta = true; await pausa(900); for (const b of todos.slice(1)) b.salta = false;
+    await diga(`${estado.heroi.nome} abre a lanterna e põe a Brasa no forno.`); som.toca('pira'); for (let i = 0; i <= 20; i++) { aceso = i / 20; await pausa(45); } for (const b of todos.slice(1)) b.salta = true; await pausa(900); for (const b of todos.slice(1)) b.salta = false;
     await diga('O fogo pega, ronca, e a Nogueira inteira estala. Por um instante, é verão.'); for (let i = 20; i >= 0; i--) { aceso = (i / 20) * (0.7 + Math.random() * 0.3); await pausa(55); } aceso = 0; eu.bal = '...';
     await diga('E apaga. Como se alguém tivesse soprado por baixo.'); eu.bal = null; await diga('Então não era falta de brasa. Tem alguma coisa lá embaixo bebendo o calor.', J);
     await diga('As raízes da Nogueira vão até o fundo da mata. Lá tem uma porta, e ela se fechou sozinha na noite em que o forno morreu.', J); await diga('Guarde o que sobrou da Brasa. E, quando o time cansar, a minha casa é de vocês.', J); estado.forno = true; guarda();
   };
   const porta = async () => {
     estado.porta = true; guarda(); if (!estado.forno) { diz('Raízes trançadas fecham a porta. Do outro lado, bem longe, alguma coisa respira.'); await segue(); return; }
-    diz('A lanterna esquenta na sua mão. As raízes sentem a Brasa, estalam e se afastam, uma por uma.'); await segue(); estado.raizes = { ...estado.raizes, aberta: true }; guarda();
+    diz('A lanterna esquenta na sua mão. As raízes sentem a Brasa, estalam e se afastam, uma por uma.'); som.toca('raiz'); await segue(); estado.raizes = { ...estado.raizes, aberta: true }; guarda();
   };
   // ── As Raízes ──
   const diga = async (t, q, ...x) => { diz(t, q, ...x); await segue(); };
   const olhaPara = async (p, ms) => { olho = [...p]; olho.z = M.alt(...p) ?? 0; await pausa(ms); };
   const pira = (i) => async () => {
     const n = `p${i + 1}`; if (estado.raizes[n]) return void (await diga('A pira queima baixinho. O ar em volta ficou mais leve.'));
-    await diga('Uma pira de pedra, fria faz tempo. Você encosta a Brasa.'); estado.raizes = { ...estado.raizes, [n]: true }; for (let k = 0; k <= 16; k++) { brasas[i] = k / 16; await pausa(40); } guarda();
+    await diga('Uma pira de pedra, fria faz tempo. Você encosta a Brasa.'); estado.raizes = { ...estado.raizes, [n]: true }; som.toca('pira'); for (let k = 0; k <= 16; k++) { brasas[i] = k / 16; await pausa(40); } guarda();
     const abriu = i === 0 ? 0 : i === 1 ? 1 : -1, todas = estado.raizes.p1 && estado.raizes.p2 && estado.raizes.p3, faltam = 3 - ['p1', 'p2', 'p3'].filter((k) => estado.raizes[k]).length;
-    for (const k of [abriu, todas ? 2 : -1]) if (k >= 0) { await olhaPara(M.portoes[k], 900); abrePortoes(); await pausa(1300); }
+    for (const k of [abriu, todas ? 2 : -1]) if (k >= 0) { await olhaPara(M.portoes[k], 900); abrePortoes(); som.toca('raiz'); await pausa(1300); }
     olho = null; await diga(todas ? 'As três piras estão acesas. O portão grande, no meio, se desfez.' : abriu >= 0 ? 'As raízes não gostam de calor: um portão se abriu.' : 'O fogo pegou. O portão grande estremeceu, mas não abriu.', '', todas ? '' : `Falta${faltam > 1 ? 'm' : ''} ${faltam} ${faltam > 1 ? 'piras' : 'pira'} para o portão do meio.`);
   };
   const chefe = async (gr) => {
     livre = false; tec.clear(); dedo = null; perto = null; for (const a of [eu, ...parceiros]) { a.anda = false; a.corre = false; } limpa(); const T = gr.m[1];
     if (!estado.raizes.viuChefe) {
-      await olhaPara(M.toca, 1100); await diga('O chão treme. Não é terremoto: é alguém tremendo de frio.'); T.bal = '...'; await diga('Uma salamandra enorme, enrolada num ninho de folhas. A barriga dela brilha. É o calor do forno de Nogueiral.'); T.bal = '!';
+      await olhaPara(M.toca, 1100); await diga('O chão treme. Não é terremoto: é alguém tremendo de frio.'); T.bal = '...'; som.toca('vozgrande', { v: 0.7 }); await diga('Uma salamandra enorme, enrolada num ninho de folhas. A barriga dela brilha. É o calor do forno de Nogueiral.'); T.bal = '!';
       await diga('Ela bebeu tudo, e mesmo assim não esquentou. E acaba de ver a sua Brasa.'); T.bal = null; estado.raizes = { ...estado.raizes, viuChefe: true }; olho = null; await pausa(500);
     }
     const como = await encontra(gr); if (como !== 'venceu') return; livre = false; limpa(); estado.raizes = { ...estado.raizes, chefe: true }; estado.vivo = true; estado.itens.fruta = (estado.itens.fruta ?? 0) + 4; estado.itens.mel = (estado.itens.mel ?? 0) + 1; estado.moedas += 120; for (const f of estado.time) R.muda(f, 'laco', 8);
-    vai('raizes', [eu.x, eu.y]); guarda(); const G = todos.find((a) => a.fig === 37); await olhaPara(M.toca, 900); G.bal = '...'; await diga('O Tiritão senta, cansado. Ainda treme.'); await diga(`${estado.heroi.nome} chega perto e abre a lanterna. Não para tirar o calor dele. Para dividir.`); G.bal = '♥'; for (const b of todos.slice(1)) if (b.fig === 36) b.bal = '♥';
-    await diga('Ele encosta o focinho na Brasa, bem de leve. E, pela primeira vez em muito tempo, para de tremer.'); await diga('O calor que ele guardava sobe pelas raízes, devagar, de volta para casa.', '', 'O forno de Nogueiral acendeu.', 'Você recebeu 120 moedas, 4 frutas doces e 1 pote de mel.'); for (const b of todos) b.bal = null; olho = null; livre = true; painel(true);
+    vai('raizes', [eu.x, eu.y]); guarda(); const G = todos.find((a) => a.fig === 37); await olhaPara(M.toca, 900); G.bal = '...'; await diga('O Tiritão senta, cansado. Ainda treme.'); await diga(`${estado.heroi.nome} chega perto e abre a lanterna. Não para tirar o calor dele. Para dividir.`); G.bal = '♥'; mimo(37); for (const b of todos.slice(1)) if (b.fig === 36) b.bal = '♥';
+    await diga('Ele encosta o focinho na Brasa, bem de leve. E, pela primeira vez em muito tempo, para de tremer.'); void som.vinheta('vitoria', 0.8); await diga('O calor que ele guardava sobe pelas raízes, devagar, de volta para casa.', '', 'O forno de Nogueiral acendeu.', 'Você recebeu 120 moedas, 4 frutas doces e 1 pote de mel.'); for (const b of todos) b.bal = null; olho = null; livre = true; painel(true);
   };
   const brejo = async () => { await diga('O túnel desce para o brejo. Lá no fundo, uma luzinha balança, bem longe.', '', 'O caminho até Candeia ainda está sendo feito.'); };
-  const roda = async () => { if (estado.roda) diz('A roda de cogumelos está quieta. O chão no meio dela é morno.'); else { estado.roda = true; estado.itens.mel = (estado.itens.mel ?? 0) + 2; guarda(); diz('Uma roda de cogumelos, escondida no canto da mata. No meio, alguém deixou dois potes de mel e um bilhete: «Para quem procura.»', '', 'Você guardou 2 potes de mel.'); } await segue(); };
+  const roda = async () => { if (estado.roda) diz('A roda de cogumelos está quieta. O chão no meio dela é morno.'); else { estado.roda = true; estado.itens.mel = (estado.itens.mel ?? 0) + 2; guarda(); som.toca('achou'); diz('Uma roda de cogumelos, escondida no canto da mata. No meio, alguém deixou dois potes de mel e um bilhete: «Para quem procura.»', '', 'Você guardou 2 potes de mel.'); } await segue(); };
   // os lugares trancados: dá para achar cedo e voltar muito depois
-  const trancado = (k, ...t) => async () => { estado.viu = { ...estado.viu, [k]: 1 }; guarda(); diz(t[0], '', t[1], 'O lugar ficou marcado no mapa, com um cadeado.'); await segue(); };
+  const trancado = (k, ...t) => async () => { estado.viu = { ...estado.viu, [k]: 1 }; guarda(); som.toca('tranca'); diz(t[0], '', t[1], 'O lugar ficou marcado no mapa, com um cadeado.'); await segue(); };
   const gruta = trancado('gruta', 'Do outro lado da água, na pedra, há uma gruta que só aparece na maré baixa.', 'Não dá para ir a nado. Precisa de um Feito que navegue.'), fornovelho = trancado('fornovelho', 'A porta do forno velho está enferrujada por dentro. Alguma coisa bate, bem devagar, do outro lado.', 'Pela porta não dá. Talvez por baixo da terra.'), copa = trancado('copa', 'Lá no alto da Nogueira-Mãe, no meio das folhas, há uma portinha com a luz acesa.', 'Não tem escada nem corda. Quem mora ali chega voando.');
-  const barco = async () => { const la = estado.lugar === 'vila' ? 'estrada' : 'vila'; diz(la === 'vila' ? 'Voltar de barco para a vila?' : 'Atravessar para a Estrada do Barreiro?'); if (await escolhe([{ t: 'Embarcar', cl: 'acao', v: 1 }, { t: 'Ficar', cl: 'aux', v: 0 }], 'tres')) { vai(la, la === 'vila' ? [14.4, -5.4] : null); guarda(); } };
-  const lampiao = async () => { diz('A luz é boa e a grama é macia. Descansar aqui?', '', 'O time se recupera, e os bichinhos do mato voltam para os lugares deles.'); if (await escolhe([{ t: 'Descansar', cl: 'acao', v: 1 }, { t: 'Agora não', cl: 'aux', v: 0 }], 'tres')) { descansa(); nasce(); veu = 1; guarda(); } };
+  const barco = async () => { const la = estado.lugar === 'vila' ? 'estrada' : 'vila'; diz(la === 'vila' ? 'Voltar de barco para a vila?' : 'Atravessar para a Estrada do Barreiro?'); if (await escolhe([{ t: 'Embarcar', ico: 'barco', som: 'barco', cl: 'acao', v: 1 }, { t: 'Ficar', ico: 'voltar', cl: 'aux', v: 0 }], 'tres')) { vai(la, la === 'vila' ? [14.4, -5.4] : null); guarda(); } };
+  const lampiao = async () => { diz('A luz é boa e a grama é macia. Descansar aqui?', '', 'O time se recupera, e os bichinhos do mato voltam para os lugares deles.'); if (await escolhe([{ t: 'Descansar', ico: 'descansar', cl: 'acao', v: 1 }, { t: 'Agora não', ico: 'voltar', cl: 'aux', v: 0 }], 'tres')) { void som.vinheta('descanso'); descansa(); nasce(); veu = 1; guarda(); } };
   const tronco = async () => {
     const f = estado.time.find((x) => x.forma); if (!f && !estado.tronco) { diz('Nogueiral fica adiante, mas um tronco fechou o caminho. Você empurra, e ele nem se mexe.', estado.heroi.nome, 'Com a força de um Feito evoluído, talvez.'); await segue(); return; }
-    if (!estado.tronco) { diz(`${R.nomeDe(f)} põe o ombro no tronco. Você empurra junto. Ele range, rola um palmo, e abre uma passagem.`); await segue(); estado.tronco = true; guarda(); }
+    if (!estado.tronco) { diz(`${R.nomeDe(f)} põe o ombro no tronco. Você empurra junto. Ele range, rola um palmo, e abre uma passagem.`); som.toca('rola'); await segue(); estado.tronco = true; guarda(); }
     await passa(M.passagens[0]);
   };
 
   // ── as passagens: anda-se de um lugar para o outro, sem menu ──
-  const passa = async (q) => { livre = false; tec.clear(); dedo = null; perto = null; for (const a of [eu, ...parceiros]) a.anda = false; limpa(); const ok = await entra(q.para, q.pos ?? null); if (!ok) { const k = M.inicio; eu.x += Math.sign(k[0] - eu.x) * 0.8; } else guarda(); livre = true; painel(true); };
+  const passa = async (q) => { livre = false; som.toca('passo_mapa'); tec.clear(); dedo = null; perto = null; for (const a of [eu, ...parceiros]) a.anda = false; limpa(); const ok = await entra(q.para, q.pos ?? null); if (!ok) { const k = M.inicio; eu.x += Math.sign(k[0] - eu.x) * 0.8; } else guarda(); livre = true; painel(true); };
 
   // ── cenas: os personagens andam sozinhos, por um roteiro ──
   const anda = (a, pontos, v = 3.4) => new Promise((ok) => { if (pular) { const p = pontos.at(-1); [a.x, a.y] = p; a.z = M.alt(...p) ?? a.z; a.anda = false; ok(); return; } a.rota = { p: pontos.map((x) => [...x]), v, ok, t: 0 }; });
   const roteiro = (a, dt) => { const r = a.rota, [x, y] = r.p[0], d = Math.hypot(x - a.x, y - a.y); r.t += dt; if (pular || d < 0.16 || r.t > 0.6 + d / r.v * 2.5 + 3) { if (d >= 0.16) { a.x = x; a.y = y; a.z = M.alt(x, y) ?? a.z; } r.p.shift(); r.t = 0; if (pular && r.p.length) { [a.x, a.y] = r.p.at(-1); a.z = M.alt(a.x, a.y) ?? a.z; r.p.length = 0; } if (!r.p.length) { a.rota = null; a.anda = false; r.ok(); } return; } a.v = r.v; if (!mover(a, x - a.x, y - a.y, dt)) r.t += dt * 4; };
-  const fala = async (quem, t) => { if (pular) return; diz(t, quem); if (await escolhe([{ t: 'Continuar', cl: 'ouro acao', v: 0 }, { t: 'Pular a cena', cl: 'aux', v: 1 }], 'cena')) pular = true; };
+  const fala = async (quem, t) => { if (pular) return; diz(t, quem); if (await escolhe([{ t: 'Continuar', ico: 'avancar', cl: 'ouro acao', v: 0 }, { t: 'Pular a cena', ico: 'rapidez', cl: 'aux', v: 1 }], 'cena')) pular = true; };
   const pausa = (ms) => (pular ? Promise.resolve() : new Promise((r) => setTimeout(r, ms / vel)));
   const abertura = async () => {
     modo = 'cena'; livre = false; pular = false; limpa(); const h = estado.heroi; vai('vila', [-7.8, -5.6]); eu.some = 0; tomeP.x = -7.75; tomeP.y = 1.0; tomeP.z = M.alt(-7.75, 1) ?? 2.4; brasP.d = 7;
@@ -213,7 +226,7 @@ export function ligaMundo({ bg, busca, folhas, retratos, tintas }) {
     const lugar = { ofensivo: [[-2.6, 2.2], [-1.6, 3.2], [-2.9, 3.5]], defensivo: [[2.6, 3.4], [3.9, 2.7], [4.4, 3.9]], equilibrado: [[3.1, -3.3], [4.4, -2.6], [4.5, -4.0]] }, por = {}; olho = [0.9, -0.2];
     await Promise.all(Object.entries(lugar).flatMap(([t, ps]) => R.TIMES[t].ids.map((id, i) => { const b = bichos.find((x) => x.bicho === id); b.parado = true; (por[t] ??= []).push(b); return anda(b, [ps[i]], 3.9); }))); for (const b of bichos) vira(b, eu); pular = false;
     diz('Três times, e cada um tem o seu jeito. Vocês vão andar juntos por muito tempo, então escolha com calma.', 'Brás');
-    const t = await new Promise((ok) => { let visto = null; const mostra = () => { for (const [k, bs] of Object.entries(por)) for (const b of bs) b.salta = b.seta = k === visto; if (visto) diz(R.TIMES[visto].nome, '', R.TIMES[visto].diz, R.TIMES[visto].ids.map((i) => `${R.PARCEIROS[i].nome}: ${R.PARCEIROS[i].diz}`).join(' ')); botoes([...Object.entries(R.TIMES).map(([k, x]) => ({ t: x.nome, s: x.ids.map((i) => `${R.PARCEIROS[i].nome} (${R.ELEMENTOS[R.PARCEIROS[i].el].nome})`).join(', '), fotos: x.ids.map((i) => R.PARCEIROS[i].fig), preso: k === visto, v: k })), { t: visto ? `Levar o ${R.TIMES[visto].nome}` : 'Toque num time para conhecer', cl: visto ? 'ouro acao largo' : 'aux largo', nao: !visto, v: '!' }], (v) => { if (v === '!') { limpa(); ok(visto); } else { visto = v; mostra(); } }, 'times'); }; mostra(); });
+    const t = await new Promise((ok) => { let visto = null; const mostra = () => { for (const [k, bs] of Object.entries(por)) for (const b of bs) b.salta = b.seta = k === visto; if (visto) diz(R.TIMES[visto].nome, '', R.TIMES[visto].diz, R.TIMES[visto].ids.map((i) => `${R.PARCEIROS[i].nome}: ${R.PARCEIROS[i].diz}`).join(' ')); botoes([...Object.entries(R.TIMES).map(([k, x]) => ({ t: x.nome, s: x.ids.map((i) => `${R.PARCEIROS[i].nome} (${R.ELEMENTOS[R.PARCEIROS[i].el].nome})`).join(', '), fotos: x.ids.map((i) => R.PARCEIROS[i].fig), preso: k === visto, v: k })), { t: visto ? `Levar o ${R.TIMES[visto].nome}` : 'Toque num time para conhecer', ico: 'time', cl: visto ? 'ouro acao largo' : 'aux largo', nao: !visto, v: '!' }], (v) => { if (v === '!') { limpa(); ok(visto); } else { visto = v; R.TIMES[v].ids.forEach((i, k) => voz(R.PARCEIROS[i].fig, { t: k * 0.16 })); mostra(); } }, 'times'); }; mostra(); });
     estado.time = R.TIMES[t].ids.map((id) => R.novoParceiro(id, 1)); for (const b of bichos) { b.seta = b.salta = false; b.parado = false; } parceiros = por[t].map((b, i) => Object.assign(b, { ref: estado.time[i], fala: null, rot: null })); todos = todos.filter((a) => !parceiros.includes(a));
     await Promise.all(parceiros.map((b, i) => anda(b, [[[-2.2, -2.2], [-2.6, -0.9], [-1.4, -1.3]][i]], 3.9))); olho = null; const n = estado.time.map(R.nomeDe); eu.bal = '♥'; await fala('Brás', `${n[0]}, ${n[1]} e ${n[2]}. Bom time! Quando cansarem, venham me ver.`); eu.bal = null; await fala('', `${h.nome} guardou a Brasa do Forno na lanterna.`); await fala('Brás', 'O barco está no píer, do outro lado da ponte. Cuide deles, que eles cuidam de você.');
     pular = false; for (const b of todos) if (b.bicho) b.solto = 1.8; enfileira(eu, parceiros, rastro); estado.pos = [eu.x, eu.y]; modo = 'mundo'; guarda(); livre = true; painel(true);
@@ -228,12 +241,13 @@ export function ligaMundo({ bg, busca, folhas, retratos, tintas }) {
     if (estado.lugar === 'nogueiral') return estado.time.some((f) => R.vidaDe(f) < R.vidaMax(f) * 0.5) ? 'O time está cansado. Dona Jatobá cuida deles, na praça.' : !estado.forno ? 'Siga a trilha até a vila e leve a brasa ao forno, nas raízes da árvore grande.' : !estado.porta ? 'Procure a porta das Raízes, no fundo da mata. Há duas pontes no riacho.' : !estado.raizes.aberta ? 'Volte à porta das Raízes com a Brasa.' : 'Entre nas Raízes e descubra quem está bebendo o calor. Lá os grupos têm nível 14 a 16.';
     if (nv < 4) return 'Treine no campo, antes da ponte. Encoste num grupo para brincar de luta.'; if (nv < 7) return 'Passe a ponte: no barreiro os grupos têm nível 4 a 6.'; return nv < R.NV_EVOLUI ? 'Falta pouco para a evolução. A mata, lá no alto, é nível 7 a 9.' : estado.tronco ? 'A trilha para Nogueiral está aberta, no alto da estrada.' : 'O time evoluiu! Agora dá para empurrar o tronco que fecha a trilha para Nogueiral.';
   };
+  const ICO_DE = [[/carinho/, 'laco'], [/Falar/, 'falar'], [/Descansar/, 'descansar'], [/barco|mar/, 'barco'], [/pira|forno/, 'brasa'], [/./, 'mao']];
   const painel = (forca) => {
-    if (!livre) return; const ch = [objetivo(), perto?.rot, estado.moedas, ...estado.time.map((f) => R.vidaDe(f) + f.id + f.nivel + f.xp)].join('|'); if (ch === agora && !forca) return; agora = ch; diz(objetivo());
-    botoes([...estado.time.map((f, i) => ({ t: `${R.nomeDe(f)} Nv ${f.nivel}`, foto: R.figDe(f), barra: R.vidaDe(f) / R.vidaMax(f), s: `${R.vidaDe(f)}/${R.vidaMax(f)}`, el: R.dados(f).el, v: i })), { t: perto?.rot ?? 'Andar', s: perto ? '' : 'Setas, WASD ou o dedo. Shift corre', cl: 'acao largo' + (perto ? ' ouro' : ''), nao: !perto, v: 'acao' }, { t: 'Menu', s: 'Time, mochila e mais (M)', cl: 'aux', v: 'menu' }], (v) => { if (v === 'acao') void faz(perto?.fala, perto); else void faz(() => abreMenu(v === 'menu' ? 0 : v)); }, 'mundo');
+    if (!livre) return; const ch = [objetivo(), perto?.rot, estado.moedas, ...estado.time.map((f) => R.vidaDe(f) + f.id + f.nivel + f.xp)].join('|'); if (ch === agora && !forca) return; agora = ch; diz(objetivo()); pintaHud();
+    botoes([...estado.time.map((f, i) => ({ t: R.nomeDe(f), nv: f.nivel, foto: R.figDe(f), barra: R.vidaDe(f) / R.vidaMax(f), s: `${R.vidaDe(f)}/${R.vidaMax(f)}`, el: R.dados(f).el, v: i })), { t: perto?.rot ?? 'Andar', ico: perto ? ICO_DE.find(([q]) => q.test(perto.rot))[1] : 'andar', s: perto ? 'Espaço ou toque aqui' : 'Setas, WASD ou o dedo. Shift corre', cl: 'acao largo' + (perto ? ' ouro' : ''), nao: !perto, v: 'acao' }, { t: 'Menu', s: 'Time, mochila e mais (M)', ico: 'menu', cl: 'aux', v: 'menu' }], (v) => { if (v === 'acao') void faz(perto?.fala, perto); else void faz(() => abreMenu(v === 'menu' ? 0 : v)); }, 'mundo');
   };
-  const faz = async (f, quem) => { if (!f || !livre) return; livre = false; tec.clear(); dedo = null; for (const a of [eu, ...parceiros]) a.anda = false; if (quem?.fig !== undefined) { vira(quem, eu); vira(eu, quem); } limpa(); await f(); if (modo === 'mundo') { livre = true; painel(true); } };
-  const abreMenu = async (i) => { const v = await menuJogo({ estado, boneco, lugar: M.nome, i, guarda }); if (v === 'inicio') { estado.pos = [eu.x, eu.y]; guarda(); void menu(); } };
+  const faz = async (f, quem) => { if (!f || !livre) return; livre = false; pintaHud(); tec.clear(); dedo = null; for (const a of [eu, ...parceiros]) a.anda = false; if (quem?.fig !== undefined) { vira(quem, eu); vira(eu, quem); } limpa(); await f(); if (modo === 'mundo') { livre = true; painel(true); } };
+  const abreMenu = async (i, aba) => { const v = await menuJogo({ estado, boneco, lugar: M.nome, i, aba, guarda }); pintaHud(); if (v === 'inicio') { estado.pos = [eu.x, eu.y]; guarda(); void menu(); } };
   addEventListener('keydown', (e) => { if (e.code === 'KeyM' && livre && !e.repeat && !e.ctrlKey && !e.metaKey) { e.preventDefault(); void faz(() => abreMenu(0)); } });
 
   // ── a luta, aqui mesmo: acha um lugar limpo, some com todo mundo e põe cada um na posição ──
@@ -248,12 +262,12 @@ export function ligaMundo({ bg, busca, folhas, retratos, tintas }) {
   };
   const esvai = async (lista, para) => { for (let i = 0; i <= 6; i++) { for (const a of lista) a.some = para ? i / 6 : 1 - i / 6; await luta.dorme(42); } };
   const encontra = async (gr) => {
-    livre = false; tec.clear(); dedo = null; perto = null; estado.pos = [eu.x, eu.y]; for (const a of [eu, ...parceiros, ...gr.m]) a.anda = false; eu.bal = '!'; for (const b of gr.m) b.salta = true; await luta.dorme(460); eu.bal = null; for (const b of gr.m) b.salta = false; modo = 'luta'; placa.classList.remove('some'); const outros = grupos; let volta = null;
+    livre = false; tec.clear(); dedo = null; perto = null; estado.pos = [eu.x, eu.y]; for (const a of [eu, ...parceiros, ...gr.m]) a.anda = false; eu.bal = '!'; som.toca('encontro'); som.musica(gr.chefe ? 'chefe' : 'luta', { s: 0.25, doComeco: true }); for (const b of gr.m) b.salta = true; await luta.dorme(460); eu.bal = null; for (const b of gr.m) b.salta = false; modo = 'luta'; pintaHud(); placa.classList.remove('some'); const outros = grupos; let volta = null;
     const campo = { monta: async (us) => {
       const f = arena3x3((eu.x + gr.m[0].x) / 2, (eu.y + gr.m[0].y) / 2), es = [...parceiros, ...gr.m]; volta = [eu.x, eu.y, eu.z]; await esvai([eu, ...es], 0); grupos = [gr]; olho = f.c; olho.z = f.z0; perto_ = true; await luta.dorme(380);
-      [...es, eu].forEach((e, i) => { [e.x, e.y, e.z] = f.ps[i]; e.d = i < 3 || i === 6 ? 1 : 7; }); atores = es.map((e, i) => (e.at = { e, fig: us[i].fig, x: 0, y: 0 })); void esvai([eu, ...es], 1); await luta.dorme(120); for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame); return atores; }, fala: gr.chefe ? 'Tiritão treme tanto que o chão treme junto!' : null };
+      [...es, eu].forEach((e, i) => { [e.x, e.y, e.z] = f.ps[i]; e.d = i < 3 || i === 6 ? 2 : 6; }); atores = es.map((e, i) => (e.at = { e, fig: us[i].fig, x: 0, y: 0 })); void esvai([eu, ...es], 1); await luta.dorme(120); for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame); return atores; }, fala: gr.chefe ? 'Tiritão treme tanto que o chão treme junto!' : null };
     const r = await luta.luta(estado.time, gr.ids.map((id, i) => ({ id, nivel: Math.max(1, gr.nv - (i === 2 ? 1 : 0)) })), estado.itens, campo, estado.heroi.nome); estado.moedas += r.moedas; if (r.como === 'venceu') estado.vitorias++;
-    grupos = []; await esvai([eu, ...parceiros], 0); for (const e of [...parceiros, ...gr.m]) { e.at = null; e.some = 1; } atores = []; perto_ = false; olho = null; modo = 'mundo'; folga = 3; eu.some = 1;
+    grupos = []; await esvai([eu, ...parceiros], 0); for (const e of [...parceiros, ...gr.m]) { e.at = null; e.some = 1; } atores = []; perto_ = false; olho = null; modo = 'mundo'; som.musica(estado.lugar, { s: 1.6 }); folga = 3; eu.some = 1;
     if (r.como === 'perdeu') { descansa(); if (['nogueiral', 'raizes'].includes(estado.lugar) && (await entra('nogueiral', LUGARES.nogueiral.casa))) vira(eu, jatobaP); else { vai('vila', [-2.4, -3.5]); vira(eu, brasP); } }
     else { [eu.x, eu.y, eu.z] = volta; for (const b of parceiros) { b.fig = R.figDe(b.ref); b.r = corpo(b.fig)[0]; } enfileira(eu, parceiros, rastro); grupos = r.como === 'venceu' ? outros.filter((x) => x !== gr) : outros; if (r.como === 'fugiu') { gr.m.forEach((b) => { [b.x, b.y] = gr.casa; b.z = M.alt(...gr.casa) ?? b.z; }); gr.rastro.length = 0; folga = 5; } eu.some = 0; for (const b of parceiros) b.some = 0; await esvai([eu, ...parceiros], 1); }
     estado.pos = [eu.x, eu.y]; guarda(); livre = true; painel(true);
@@ -262,12 +276,12 @@ export function ligaMundo({ bg, busca, folhas, retratos, tintas }) {
 
   // ── começo ──
   const menu = async () => {
-    modo = 'menu'; livre = false; limpa(); const tem = carrega(), onde = estado.lugar; pinteHeroi(estado.heroi); vai('vila', [-1.2, 3.2]); estado.lugar = onde; placa.classList.remove('some'); todos.shift(); parceiros = []; titulo.hidden = false;
+    modo = 'menu'; livre = false; limpa(); const tem = carrega(), onde = estado.lugar; pinteHeroi(estado.heroi); vai('vila', [-1.2, 3.2]); estado.lugar = onde; placa.classList.remove('some'); todos.shift(); parceiros = []; titulo.hidden = false; som.musica('titulo'); som.ambiente('vila'); pintaHud();
     for (;;) {
       diz(tem ? `Guardado: ${estado.heroi.nome}, com ${estado.time.map((f) => `${R.nomeDe(f)} Nv ${f.nivel}`).join(', ')}.` : 'Um RPG de bichinhos, para jogar sem pressa.');
-      const v = await escolhe([...(tem ? [{ t: 'Continuar', cl: 'ouro acao', v: 'c' }] : []), { t: 'Novo jogo', cl: tem ? '' : 'ouro acao', v: 'n' }, { t: 'Como se joga', cl: 'aux', v: 'j' }], 'tres');
+      const v = await escolhe([...(tem ? [{ t: 'Continuar', ico: 'avancar', cl: 'ouro acao', v: 'c' }] : []), { t: 'Novo jogo', ico: 'novo', cl: tem ? '' : 'ouro acao', v: 'n' }, { t: 'Como se joga', ico: 'ajuda', cl: 'aux', v: 'j' }], 'tres');
       if (v === 'j') { diz('Ande com as setas, WASD ou o dedo na tela; Shift corre, e o dedo longe do personagem também. O botão dourado (ou Espaço) conversa, e M abre o menu.', '', 'Na luta são três contra três, todos em campo. Quem tem mais Rapidez age antes: a faixa «Vez» mostra a ordem. Embaixo de cada adversário está escrito o que ele vai fazer e em quem.', 'Golpe simples devolve fôlego, golpe forte gasta. Fogo vence Folha e Luz; Água vence Fogo e Terra; Folha vence Água e Céu; Terra vence Céu e Fogo; Céu vence Luz e Água; Luz vence Terra e Folha.'); await segue('Entendi'); continue; }
-      if (v === 'n') { if (tem) { diz('Começar de novo apaga o jogo guardado. Tem certeza?'); if (!(await escolhe([{ t: 'Não, voltar', v: 0 }, { t: 'Apagar e começar', cl: 'aux', v: 1 }], 'tres'))) continue; } diz('Quem vai sair em viagem?'); const h = await criaHeroi({ boneco, pinteHeroi }); if (!h) { pinteHeroi(estado.heroi); continue; } recomeca(); estado.heroi = h; pinteHeroi(h); }
+      if (v === 'n') { if (tem) { diz('Começar de novo apaga o jogo guardado. Tem certeza?'); if (!(await escolhe([{ t: 'Não, voltar', ico: 'voltar', v: 0 }, { t: 'Apagar e começar', ico: 'novo', cl: 'aux', v: 1 }], 'tres'))) continue; } diz('Quem vai sair em viagem?'); const h = await criaHeroi({ boneco, pinteHeroi }); if (!h) { pinteHeroi(estado.heroi); continue; } recomeca(); estado.heroi = h; pinteHeroi(h); }
       titulo.hidden = true; if (v === 'n') { await abertura(); return; } modo = 'mundo'; if (!(await entra(estado.lugar, estado.pos))) { vai('vila', null); } guarda(); livre = true; painel(true); return;
     }
   };
@@ -279,7 +293,7 @@ export function ligaMundo({ bg, busca, folhas, retratos, tintas }) {
   tela.addEventListener('pointerdown', (e) => { if (!livre) return; tela.setPointerCapture(e.pointerId); pega(e); }); tela.addEventListener('pointermove', (e) => { if (dedo) pega(e); }); for (const n of ['pointerup', 'pointercancel']) tela.addEventListener(n, () => { dedo = null; });
 
   const passo = (dt) => {
-    folga -= dt; for (const a of [...todos, ...parceiros, ...grupos.flatMap((x) => x.m)]) { a.empurra = Math.max(0, (a.empurra ?? 0) - dt); a.f = (a.f + dt * (a.corre ? 15 : a.anda || a.empurra ? 5 + 2 * Math.min(3.2, a.v ?? 3) : 4.5)) % 8000; a.pisca = (a.pisca ?? 0) - dt; if (a.pisca < -2.2 - ((a.fig * 7) % 5) * 0.4) a.pisca = 0.13; if (a.rota) roteiro(a, dt); if (a.anda && (a.v ?? 3) > 1.9 && Math.floor(a.f / 4) !== a.pe) { a.pe = Math.floor(a.f / 4); po.push({ x: a.x, y: a.y, z: a.z, t: 0, s: Math.random() * 6 - 3 }); } if (a.fig > 5 && !a.anda && modo === 'mundo') { a.festa = (a.festa ?? 3 + Math.random() * 9) - dt; if (a.festa < 0) { a.salta = a.festa > -0.62; if (a.festa < -0.7) a.festa = 5 + Math.random() * 10; } } else if (modo === 'mundo') a.salta = false; } for (let i = po.length; i--;) if ((po[i].t += dt) > 0.45) po.splice(i, 1);
+    folga -= dt; for (const a of [...todos, ...parceiros, ...grupos.flatMap((x) => x.m)]) { a.empurra = Math.max(0, (a.empurra ?? 0) - dt); a.f = (a.f + dt * (a.corre ? 15 : a.anda || a.empurra ? 5 + 2 * Math.min(3.2, a.v ?? 3) : 4.5)) % 8000; a.pisca = (a.pisca ?? 0) - dt; if (a.pisca < -2.2 - ((a.fig * 7) % 5) * 0.4) a.pisca = 0.13; if (a.rota) roteiro(a, dt); if (a.anda && (a.v ?? 3) > 1.9 && Math.floor(a.f / 4) !== a.pe) { a.pe = Math.floor(a.f / 4); if (a === eu && modo !== 'menu') { passada = (passada + 1 + Math.floor(Math.random() * 2)) % 3; som.toca(chao(a) + (passada + 1), { v: a.corre ? 0.5 : 0.34, r: 0.95 + Math.random() * 0.1 }); } po.push({ x: a.x, y: a.y, z: a.z, t: 0, s: Math.random() * 6 - 3 }); } if (a.fig > 5 && !a.anda && modo === 'mundo') { a.festa = (a.festa ?? 3 + Math.random() * 9) - dt; if (a.festa < 0) { a.salta = a.festa > -0.62; if (a.festa < -0.7) a.festa = 5 + Math.random() * 10; } } else if (modo === 'mundo') a.salta = false; } for (let i = po.length; i--;) if ((po[i].t += dt) > 0.45) po.splice(i, 1);
     if (modo === 'luta') { luta.passo(dt); return; }
     if (modo === 'mundo') {
       estado.tempo += dt; let ix = 0, iy = 0; if (livre) { for (const k of tec) { if (!T_[k]) continue; ix += T_[k][0]; iy += T_[k][1]; } if (dedo) { const [p, q] = proj(eu.x, eu.y, eu.z), dx = dedo[0] + cam[0] - p, dy = -(dedo[1] + cam[1] - q); if (Math.hypot(dx, dy) > 8) { ix = dx; iy = dy * 2; } } }
@@ -370,5 +384,5 @@ for (let j = 0; j < C; j++) for (let i = 0; i < C; i++) { const n = F.ix[(fy + j
   // para os testes: quanto de alguém ainda está coberto por algo alto, e se a imagem volta igual quando todas as peças voltam
   const visto = (b) => { const [a, c] = proj(b.x, b.y, b.z), base = 100 - (0.6123724 * (b.x - b.y) + 0.5 * b.z); return [4, 14, 24, 34].filter((h) => { const m = (Math.round(c) - h) * M.W + Math.round(a); return M.tz[m] && M.zv[m] < base - (0.5 * h) / (PPM * 0.866) - 0.55; }).length; };
   const refeito = () => { let n = M.pecas.filter((p) => p.n).length * 1e6; for (let k = 0; k < M.vivo.length; k++) if (M.vivo[k] !== M.cor[k]) n++; return n; };
-  return { estado, luta, LUGARES, arena3x3, tapado, visto, refeito, guarda, nasce, pode, xy, proj, encontra, get eu() { return eu; }, get grupos() { return grupos; }, get parceiros() { return parceiros; }, get modo() { return modo; }, get livre() { return livre; }, get perto() { return perto; }, get cam() { return cam; }, get pecas() { return M.pecas; }, abreMenu: (i) => faz(() => abreMenu(i)), poe(x, y) { eu.x = x; eu.y = y; eu.z = M.alt(x, y); primeira = true; enfileira(eu, parceiros, rastro); }, set vel(v) { vel = v; luta.vel = v; }, set folga(v) { folga = v; }, passo };
+  return { estado, som, luta, LUGARES, arena3x3, tapado, visto, refeito, guarda, nasce, pode, xy, proj, encontra, get eu() { return eu; }, get grupos() { return grupos; }, get parceiros() { return parceiros; }, get modo() { return modo; }, get livre() { return livre; }, get perto() { return perto; }, get cam() { return cam; }, get pecas() { return M.pecas; }, abreMenu: (i) => faz(() => abreMenu(i)), poe(x, y) { eu.x = x; eu.y = y; eu.z = M.alt(x, y); primeira = true; enfileira(eu, parceiros, rastro); }, set vel(v) { vel = v; luta.vel = v; }, set folga(v) { folga = v; }, passo };
 }

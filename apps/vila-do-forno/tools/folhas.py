@@ -17,6 +17,8 @@ def acoes():
     for z,ex,ez,o in((0,1.12,.80,3),(6,.92,1.15,3),(10,.97,1.05,3),(6.5,.95,1.08,3),(0,1.14,.79,3),(0,.98,1.03,3)): A(pi/2 if z else 0,.7 if z else 0,z,z=z,ex=ex,ey=ex,ez=ez,o=o)   # 28-33 comemora
     for k in(0,1): A(0,0,k*2,rx=-.10,y=-1.5,z=-.6,ex=1.09,ey=1.02,ez=.84+.02*k,o=1-k)                                                             # 34-35 se protege
     return r
+LADO=1.6   # na luta, um de frente para o outro: quase de perfil (2 = perfil), com o rosto ainda à vista
+def lado(f): return 8-LADO if any(f in FOLHAS[n] for n in('mato','mato2','mato3')) else LADO
 def cola(J,col,lin,saida):
     with Pool(4) as p: S=p.map(one,J,15)
     im=Image.new('RGBA',(CELL*col,CELL*lin))
@@ -25,10 +27,10 @@ def cola(J,col,lin,saida):
 if __name__=='__main__':
     if len(sys.argv)>2 and sys.argv[1]=='junta':   # python3 folhas.py junta mato2 → só as linhas dessa folha em acoes (ou, com ESC=2, em retratos), sem refazer o resto
         n=sys.argv[2]; l=BICHOS.index(FOLHAS[n][0]); BICHOS[:]=FOLHAS[n]; s='retratos' if ESC==2 else 'acoes'; c=5 if ESC==2 else 36; velha=Image.open(f'../public/{s}.png').convert('RGBA')
-        cola([(f,0,0,2*pi*k/4,.9) if k<4 else (f,0,0,0,.9,None,1) for f in BICHOS for k in range(5)] if ESC==2 else [(f,ph,w,t,1 if n not in('mato','mato2','mato3') else 7,p,o) for f in BICHOS for ph,w,t,p,o in acoes()],c,len(BICHOS),'_novo')
+        cola([(f,0,0,2*pi*k/4,.9) if k<4 else (f,0,0,0,.9,None,1) for f in BICHOS for k in range(5)] if ESC==2 else [(f,ph,w,t,lado(f),p,o) for f in BICHOS for ph,w,t,p,o in acoes()],c,len(BICHOS),'_novo')
         im=Image.new('RGBA',(CELL*c,max(velha.height,CELL*(l+len(BICHOS))))); im.paste(velha,(0,0)); im.paste(Image.open('../public/_novo.png'),(0,CELL*l)); im.save(f'../public/{s}.png'); os.remove('../public/_novo.png'); print(s,im.size); sys.exit()
     q=sys.argv[1:] or [*FOLHAS,'acoes']
     if ESC==2: cola([(f,0,0,2*pi*k/4,.62 if f in(lumari,luzerna) else .9) if k<4 else (f,0,0,0,.62 if f in(lumari,luzerna) else .9,None,1) for f in BICHOS for k in range(5)],5,len(BICHOS),'retratos'); sys.exit()
-    if 'acoes' in q: q.remove('acoes'); cola([(f,ph,w,t,1 if f not in FOLHAS['mato']+FOLHAS['mato2']+FOLHAS['mato3'] else 7,p,o) for f in BICHOS for ph,w,t,p,o in acoes()],36,len(BICHOS),'acoes')
+    if 'acoes' in q: q.remove('acoes'); cola([(f,ph,w,t,lado(f),p,o) for f in BICHOS for ph,w,t,p,o in acoes()],36,len(BICHOS),'acoes')
     for n in q: cola([j for f in FOLHAS[n] for y in range(8) for j in jobs(f,y)],21,8*len(FOLHAS[n]),n)
     json.dump({k:[[int(v) for v in c] for c in RAMP[k]] for k in('skinD','skinL','skinE','hairS','hairK','hairR','brown','straw','pink','teal','red','blue','green','plum','gold')},open('../public/tintas.json','w'))

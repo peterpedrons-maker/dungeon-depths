@@ -1,7 +1,10 @@
 // A LUTA NO PRÓPRIO CENÁRIO: conta, um por um, os acontecimentos que saem de regras.js. Quem pinta os bichos é o mundo.js;
 // aqui ficam os golpes, as partículas, as fichas, a fila das vezes e as escolhas
 import * as R from './regras.js';
-import { el, diz, limpa, escolhe, botoes, segue } from './ui.js';
+import { el, ico, foto, diz, limpa, escolhe, botoes, segue } from './ui.js';
+import { som } from './som.js';
+// a vozinha de cada Feito: uma das dez gravações, mais grave nos evoluídos
+export const voz = (fig, o = {}) => (fig === 37 ? som.toca('vozgrande', o) : som.toca('voz' + (1 + ((fig * 7) % 10)), { ...o, r: (o.r ?? 1) * (R.evoluida(fig) ? 0.84 : 1.04) * (0.96 + Math.random() * 0.08) }));
 export const CORES = { terra: ['#ffe0b0', '#e09a5c', '#b8683a', '#7c3c2c'], folha: ['#f0ffb0', '#a8e060', '#54a044', '#2c6038'], luz: ['#fffbe0', '#ffe884', '#ffc850', '#c89cff'], fogo: ['#fff0a0', '#ffc83c', '#ff8a24', '#f0501c', '#a82c20'], agua: ['#d4f8ff', '#7cdcff', '#48a8f0', '#3c78e0', '#2c50b8'], ceu: ['#ffffff', '#fffbc0', '#a8d0ff', '#6080e0'] };
 
 // as animações da folha acoes.png: quadros, segundos por quadro e o que vem depois (true = repete, nome = emenda, nada = segura o último)
@@ -80,12 +83,14 @@ export function criaBatalha(arena, tela) {
   };
   const bate = (a, el_, forte) => { impactos.push({ x: a.x + rd(4), y: meio(a) + rd(4), r: forte ? 40 : 27, an: Math.random() * 0.8, t: 0, v: 0.2, c: CORES[el_][1] }); congela = forte ? 0.11 : 0.06; };
 
+  const lado = (a) => ({ p: (a.x / tela.width - 0.5) * 1.1 }), um = (n, k) => n + (1 + Math.floor(Math.random() * k));
+
   // ── fichas e a fila das vezes ──
-  const montaFichas = () => { fichas = L.u.map((u) => { const f = el('div', 'ficha'), nome = el('b'), nv = el('span'), barra = el('span', 'vida'), en = el('span'), num = el('small'), pe = el('div', 'pe'); f.dataset.e = u.el; barra.append(en); const t = el('div', 'topo'); t.append(nome, nv); f.append(t, barra, pe); if (u.nosso) f.append(num); (u.nosso ? ladoN : ladoD).append(f); return { f, nome, nv, en, num, pe }; }); };
+  const montaFichas = () => { fichas = L.u.map((u) => { const f = el('div', 'ficha'), nome = el('b'), nv = el('span'), barra = el('span', 'vida'), en = el('span'), num = el('small'), pe = el('div', 'pe'); f.dataset.e = u.el; barra.append(en); const t = el('div', 'topo'), i = ico(u.el, 'mini'); t.append(i, nome, nv); f.append(t, barra, pe); if (u.nosso) f.append(num); (u.nosso ? ladoN : ladoD).append(f); return { f, i, nome, nv, en, num, pe }; }); };
   const mostra = () => {
     L.u.forEach((u, i) => { const f = fichas[i], a = A[i], p = Math.max(0, a.vida / u.max); f.nome.textContent = u.nome; f.nv.textContent = 'Nv ' + u.nivel; f.en.style.width = p * 100 + '%'; f.en.dataset.n = p > 0.5 ? 'a' : p > 0.22 ? 'b' : 'c'; f.num.textContent = `${a.vida}/${u.max}`; f.f.classList.toggle('fora', a.vida <= 0); f.f.classList.toggle('ja', i === ativo);
-      if (u.nosso) f.pe.replaceChildren(...Array.from({ length: R.FOLEGO_MAX }, (_, k) => el('u', k < u.folego ? 'c' : ''))); else { const x = R.GOLPES[u.plano.id], b = u.plano.alvo === null ? null : L.u[u.plano.alvo], casco = L.u.find((o) => o.nosso && o.ef.provoca); f.pe.textContent = a.vida <= 0 ? 'foi descansar' : `${x.nome} → ${x.alvo === 'todos' ? 'os três' : x.alvo === 'si' ? 'em si' : x.alvo === 'um' && casco ? casco.nome : b?.nome ?? ''}`; f.pe.classList.toggle('forte', !!x.forte && a.vida > 0); } });
-    filaEl.replaceChildren(el('em', '', 'Vez'), ...(L.fim ? [] : R.fila(L)).map((u, i) => el('span', (u.nosso ? 'nosso' : 'dele') + (i ? '' : ' ja'), u.nome.replace(/^(\S{3})\S*( \d)?$/, '$1$2'))));
+      if (u.nosso) f.pe.replaceChildren(...Array.from({ length: R.FOLEGO_MAX }, (_, k) => ico('folego', 'mini' + (k < u.folego ? '' : ' vazio')))); else { const x = R.GOLPES[u.plano.id], b = u.plano.alvo === null ? null : L.u[u.plano.alvo], casco = L.u.find((o) => o.nosso && o.ef.provoca); f.pe.replaceChildren(...(a.vida <= 0 ? ['foi descansar'] : [ico(x.alvo === 'todos' ? 'tres' : !x.poder ? 'defesa' : x.custo || x.forte ? x.el : 'forca', 'mini'), `${x.nome} → ${x.alvo === 'todos' ? 'os três' : x.alvo === 'si' ? 'em si' : x.alvo === 'um' && casco ? casco.nome : b?.nome ?? ''}`])); f.pe.classList.toggle('forte', !!x.forte && a.vida > 0); } });
+    filaEl.replaceChildren(el('em', '', 'Vez'), ...(L.fim ? [] : R.fila(L)).map((u, i) => { const e = el('span', (u.nosso ? 'nosso' : 'dele') + (i ? '' : ' ja')), n = u.nome.match(/ (\d)$/)?.[1]; e.title = u.nome; e.append(foto(u.fig, 116)); if (n) e.append(el('b', '', n)); return e; }));
   };
   const conta = async (ev) => {
     for (let i = 0; i < ev.length; i++) {
@@ -93,23 +98,23 @@ export function criaBatalha(arena, tela) {
       if (e.tipo === 'golpe') {
         const x = R.GOLPES[e.id], b0 = A[e.alvos[0]], dl = Math.hypot(b0.x - a.x, b0.y - a.y) || 1, sx = b0 === a ? 0 : (b0.x - a.x) / dl, sy = b0 === a ? 0 : (b0.y - a.y) / dl, longe = x.custo || x.forte || x.alvo === 'todos' || !x.poder, grande = x.poder >= 28 || x.custo >= 4; diz(`${e.nome} usa ${x.nome}!`);
         if (!longe) { // corre até lá e bate com o corpo
-          toca(a, 'impulso'); a.tx = -8 * sx; a.ty = -8 * sy; await dorme(270); toca(a, 'golpe'); a.corre = true; a.pressa = 20; a.arco = 1; a.tx = b0.x - a.x + a.ox - 22 * sx; a.ty = b0.y - a.y + a.oy - 22 * sy; await dorme(190); a.corre = false;
+          toca(a, 'impulso'); voz(a.fig, { v: 0.55, ...lado(a) }); a.tx = -8 * sx; a.ty = -8 * sy; await dorme(270); toca(a, 'golpe'); som.toca('investe', lado(a)); a.corre = true; a.pressa = 20; a.arco = 1; a.tx = b0.x - a.x + a.ox - 22 * sx; a.ty = b0.y - a.y + a.oy - 22 * sy; await dorme(190); a.corre = false;
         } else { // junta força, o cenário escurece um pouco, e solta
-          toca(a, 'junta'); aura(a, x.el, grande); escuroQuer = grande ? 0.5 : 0.24; await dorme(grande ? 720 : 470); toca(a, 'solta');
-          if (!x.poder) { for (const k of e.alvos) { brilha(A[k], x.cura ? 'folha' : x.el, 26); if (x.cura) for (let q = 0; q < 6; q++) poe({ f: 'mais', x: A[k].x + rd(18), y: A[k].y - 8 - Math.random() * 20, vy: -34, t: -q * 0.09, v: 0.8, c: ['#d8ffd0', '#8cf09c', '#4cc868'] }); else poe({ f: 'bolha', x: A[k].x, y: meio(A[k]), r: 30, v: 0.5, c: CORES[x.el] }); } await dorme(430); }
-          else { a.tx = 8 * sx; a.ty = 8 * sy; for (const k of e.alvos) lanca(a, A[k], x.el, grande); await dorme(x.el === 'ceu' || x.el === 'luz' ? 420 : 370); if (grande) { treme = 0.6; clarao = x.el === 'ceu' || x.el === 'luz' ? 0.55 : 0.25; } }
+          toca(a, 'junta'); som.toca(grande ? 'juntao' : 'junta', lado(a)); aura(a, x.el, grande); escuroQuer = grande ? 0.5 : 0.24; await dorme(grande ? 720 : 470); toca(a, 'solta'); voz(a.fig, { v: grande ? 0.9 : 0.6, ...lado(a) });
+          if (!x.poder) { som.toca(x.cura ? 'cura' : 'escudo', lado(a)); for (const k of e.alvos) { brilha(A[k], x.cura ? 'folha' : x.el, 26); if (x.cura) for (let q = 0; q < 6; q++) poe({ f: 'mais', x: A[k].x + rd(18), y: A[k].y - 8 - Math.random() * 20, vy: -34, t: -q * 0.09, v: 0.8, c: ['#d8ffd0', '#8cf09c', '#4cc868'] }); else poe({ f: 'bolha', x: A[k].x, y: meio(A[k]), r: 30, v: 0.5, c: CORES[x.el] }); } await dorme(430); }
+          else { a.tx = 8 * sx; a.ty = 8 * sy; som.toca(x.el, { v: grande ? 1 : 0.7, r: grande ? 0.94 : 1.08, ...lado(A[e.alvos[0]]) }); for (const k of e.alvos) lanca(a, A[k], x.el, grande); await dorme(x.el === 'ceu' || x.el === 'luz' ? 420 : 370); if (grande) { treme = 0.6; clarao = x.el === 'ceu' || x.el === 'luz' ? 0.55 : 0.25; } }
         }
       }
       if (e.tipo === 'dano') {
-        a.vida = e.vida; toca(a, e.meio && e.vida > 0 ? 'protege' : e.vida > 0 ? 'apanha' : 'cai'); a.branco = 0.13; a.pressa = 26; a.tx = (a.nosso ? -1 : 1) * (e.meio ? 4 : e.forte ? 16 : 10); bate(a, e.el, e.forte); treme = Math.max(treme, e.forte ? 0.5 : 0.22); estoura(a, e.el, e.forte ? 34 : 16, e.forte ? 1.3 : 1); numero(a, e.n, e.forte ? '#ffe060' : e.resiste ? '#c8c8d8' : '#fff', e.forte ? 34 : 25); mostra();
+        a.vida = e.vida; toca(a, e.meio && e.vida > 0 ? 'protege' : e.vida > 0 ? 'apanha' : 'cai'); a.branco = 0.13; a.pressa = 26; a.tx = (a.nosso ? -1 : 1) * (e.meio ? 4 : e.forte ? 16 : 10); bate(a, e.el, e.forte); som.toca(e.forte ? 'forte' : um('bate', 3), { v: e.meio ? 0.5 : e.resiste ? 0.65 : 1, r: 0.95 + Math.random() * 0.1, ...lado(a) }); if (e.meio) som.toca('escudo', { v: 0.6, ...lado(a) }); else som.toca(um('dor', 3), { v: 0.7, t: 0.09, r: R.evoluida(a.fig) ? 0.85 : 1.05, ...lado(a) }); treme = Math.max(treme, e.forte ? 0.5 : 0.22); estoura(a, e.el, e.forte ? 34 : 16, e.forte ? 1.3 : 1); numero(a, e.n, e.forte ? '#ffe060' : e.resiste ? '#c8c8d8' : '#fff', e.forte ? 34 : 25); mostra();
         if (e.forte) diz('Acertou em cheio! O elemento ajudou.'); else if (e.meio) diz('A proteção segurou metade.'); else if (e.resiste) diz('O elemento resistiu.');
         const junto = ev.slice(i + 1).find((o) => o.tipo === 'dano' || o.tipo === 'texto'); if (junto?.tipo === 'dano') { await dorme(150); a.pressa = 9; a.tx = 0; continue; }
         await dorme(230); escuroQuer = 0; for (const o of A) { if (!o.foi) { if (o.anim === 'golpe') { toca(o, 'volta'); o.arco = 1; } o.pressa = 10; o.tx = o.ty = 0; } } await dorme(400);
       }
-      if (e.tipo === 'cansou') { if (L.u[e.k].nosso) { if (a.anim !== 'cai') toca(a, 'cansado'); diz(`${e.nome} cansou e sentou.`); } else { diz(`${e.nome} foi descansar no mato.`); await dorme(420); a.foi = true; a.pressa = 2.4; a.tx = 74; a.arco = 1; const some = async () => { for (let k = 0; k < 12; k++) { a.some = 1 - k / 12; if (k % 4 === 0) a.arco = 0.9; await dorme(50); } a.some = 0; }; void some(); } mostra(); await dorme(620); }
-      if (e.tipo === 'cura') { a.vida = e.vida; if (e.n) { numero(a, '+' + e.n, '#8cf09c', 26); brilha(a, 'folha', 14); toca(a, 'pulinho'); } mostra(); await dorme(300); }
-      if (e.tipo === 'efeito') { numero(a, e.t, e.bom ? '#a8f0ff' : '#d8b0ff', 18); mostra(); await dorme(200); }
-      if (e.tipo === 'acorda') { toca(a, 'pulinho'); a.branco = 0.3; }
+      if (e.tipo === 'cansou') { som.toca(L.u[e.k].nosso ? 'cansa' : 'foge', { t: L.u[e.k].nosso ? 0 : 0.4, ...lado(a) }); if (L.u[e.k].nosso) { if (a.anim !== 'cai') toca(a, 'cansado'); diz(`${e.nome} cansou e sentou.`); } else { diz(`${e.nome} foi descansar no mato.`); await dorme(420); a.foi = true; a.pressa = 2.4; a.tx = 74; a.arco = 1; const some = async () => { for (let k = 0; k < 12; k++) { a.some = 1 - k / 12; if (k % 4 === 0) a.arco = 0.9; await dorme(50); } a.some = 0; }; void some(); } mostra(); await dorme(620); }
+      if (e.tipo === 'cura') { a.vida = e.vida; if (e.n) { som.toca('bom', lado(a)); numero(a, '+' + e.n, '#8cf09c', 26); brilha(a, 'folha', 14); toca(a, 'pulinho'); } mostra(); await dorme(300); }
+      if (e.tipo === 'efeito') { som.toca(e.bom ? 'bom' : 'ruim', { v: 0.8, ...lado(a) }); numero(a, e.t, e.bom ? '#a8f0ff' : '#d8b0ff', 18); mostra(); await dorme(200); }
+      if (e.tipo === 'acorda') { som.toca('acorda'); toca(a, 'pulinho'); a.branco = 0.3; }
       if (e.tipo === 'texto') { diz(e.t); await dorme(700); }
     }
     escuroQuer = 0;
@@ -120,37 +125,38 @@ export function criaBatalha(arena, tela) {
   let clicado = null; tela.addEventListener('click', (ev) => { if (!L) return; apressa = true; if (!clicado) return; const r = tela.getBoundingClientRect(), x = ((ev.clientX - r.left) * tela.width) / r.width, y = ((ev.clientY - r.top) * tela.height) / r.height; let m = null; for (const a of A) { if (!clicado.ks.includes(a.k)) continue; const d = Math.hypot(a.x - x, a.y - 22 - y); if (d < 34 && (!m || d < m[0])) m = [d, a.k]; } if (m) clicado.f(m[1]); });
   const aponta = (lista, sobre, titulo) => new Promise((ok) => {
     mira = lista.map((u) => u.k); diz(titulo); const fim = (k) => { mira = null; clicado = null; limpa(); ok(k); }; clicado = { ks: mira, f: fim };
-    botoes([...lista.map((u) => ({ t: u.nome, s: sobre(u), el: u.el, barra: u.vida / u.max, foto: u.fig, v: u.k })), { t: 'Voltar', cl: 'aux', v: null }], fim, 'tres');
+    botoes([...lista.map((u) => ({ t: u.nome, s: sobre(u), el: u.el, barra: u.vida / u.max, foto: u.fig, v: u.k })), { t: 'Voltar', ico: 'voltar', cl: 'aux', v: null }], fim, 'tres');
   });
   const minhaVez = async (u) => {
+    let avisou = false;
     for (;;) {
-      mostra(); diz(`O que ${u.nome} faz?`);
-      const ops = u.golpes.map((id) => { const x = R.GOLPES[id]; return { t: x.nome, s: (x.poder ? `${R.ELEMENTOS[x.el].nome} ${x.poder}${x.alvo === 'todos' ? ' nos três' : ''}. ` : '') + x.diz, el: x.el, custo: x.custo, nao: !R.podeUsar(u, id), v: { tipo: 'golpe', id } }; });
+      mostra(); diz(`O que ${u.nome} faz?`); if (!avisou) { avisou = true; som.toca('vez'); }
+      const ops = u.golpes.map((id) => { const x = R.GOLPES[id]; return { t: x.nome, s: (x.poder ? `${R.ELEMENTOS[x.el].nome} ${x.poder}${x.alvo === 'todos' ? ' nos três' : ''}. ` : '') + x.diz, el: x.el, ico: x.el, custo: x.custo, nao: !R.podeUsar(u, id), v: { tipo: 'golpe', id } }; });
       const tem = Object.values(L.itens).reduce((a, b) => a + b, 0);
-      ops.push({ t: 'Proteger', s: 'Metade do dano até a próxima vez.', custo: 0, cl: 'aux', v: { tipo: 'defender' } }, { t: 'Mochila', s: `${tem} ${tem === 1 ? 'item' : 'itens'}`, cl: 'aux', nao: !tem, v: 'item' }, { t: 'Sair da luta', s: 'Volta para o caminho.', cl: 'aux', v: { tipo: 'fugir' } });
+      ops.push({ t: 'Proteger', s: 'Metade do dano até a próxima vez.', custo: 0, ico: 'defesa', cl: 'aux', v: { tipo: 'defender' } }, { t: 'Mochila', s: `${tem} ${tem === 1 ? 'item' : 'itens'}`, ico: 'mochila', cl: 'aux', nao: !tem, v: 'item' }, { t: 'Sair da luta', s: 'Volta para o caminho.', ico: 'sair', cl: 'aux', v: { tipo: 'fugir' } });
       let v = await escolhe(ops, 'golpes'); apressa = false;
-      if (v === 'item') { diz('O que usar?'); const id = await escolhe([...Object.entries(R.ITENS).map(([k, x]) => ({ t: `${x.nome} ×${L.itens[k] ?? 0}`, s: x.diz, nao: !L.itens[k] || !R.alvosItem(L, k).length, v: k })), { t: 'Voltar', cl: 'aux', v: null }], 'tres'); if (!id) continue; const k = await aponta(R.alvosItem(L, id), (o) => `${o.vida}/${o.max} · fôlego ${o.folego}`, 'Em quem?'); if (k === null) continue; v = { tipo: 'item', id, alvo: k }; }
+      if (v === 'item') { diz('O que usar?'); const id = await escolhe([...Object.entries(R.ITENS).map(([k, x]) => ({ t: `${x.nome} ×${L.itens[k] ?? 0}`, s: x.diz, ico: k, nao: !L.itens[k] || !R.alvosItem(L, k).length, v: k })), { t: 'Voltar', ico: 'voltar', cl: 'aux', v: null }], 'tres'); if (!id) continue; const k = await aponta(R.alvosItem(L, id), (o) => `${o.vida}/${o.max} · fôlego ${o.folego}`, 'Em quem?'); if (k === null) continue; v = { tipo: 'item', id, alvo: k }; }
       if (v.tipo === 'golpe') { const lista = R.alvosDe(L, u, v.id), x = R.GOLPES[v.id]; if (lista) { let k = lista[0].k; if (lista.length > 1) k = await aponta(lista, (o) => (x.alvo === 'aliado' ? `${o.vida}/${o.max} de vida` : `${R.ELEMENTOS[o.el].nome}${{ 1.5: ' · forte contra ele!', 0.67: ' · ele resiste' }[R.encaixe(x.el, o.el)] ?? ''}`), `${x.nome}: em quem?`); if (k === null) continue; v.alvo = k; } }
       ativo = -1; await conta(R.age(L, v)); return;
     }
   };
   const evolucao = async (a, f, antes) => { // para sempre: quem evoluiu fica evoluído
-    diz(`${antes} está brilhando...`); const de = a.fig, para = R.figDe(f); toca(a, 'junta'); escuroQuer = 0.6; a.tx = a.ty = 0; poe({ f: 'anel', x: a.x, y: a.y, r: 60, v: 0.8, c: CORES.luz });
-    for (let i = 0; i < 20; i++) { a.fig = i % 2 ? para : de; a.branco = 9; for (let j = 0; j < 7; j++) { const k = Math.random() * 6.283; pts.push({ x: a.x + Math.cos(k) * 56, y: a.y - 24 + Math.sin(k) * 42, vx: -Math.cos(k) * 130, vy: -Math.sin(k) * 100, g: 0, t: 0, v: 0.4, r: 3, c: CORES.luz }); } await dorme(180 - i * 6); }
-    a.fig = para; a.branco = 0; clarao = 1; treme = 0.5; estoura(a, 'luz', 90); for (let q = 0; q < 12; q++) poe({ f: 'estrela', x: a.x + rd(46), y: meio(a) + rd(40), r: 14, t: -q * 0.06, v: 0.45, c: ['#ffffff', '#fff4b0', '#ffd860'] }); escuroQuer = 0; toca(a, 'alegre'); diz(`${antes} evoluiu! Agora é ${R.nomeDe(f)}!`); await segue('Que lindo!'); toca(a, 'parado');
+    diz(`${antes} está brilhando...`); void som.vinheta('evolui'); const de = a.fig, para = R.figDe(f); toca(a, 'junta'); escuroQuer = 0.6; a.tx = a.ty = 0; poe({ f: 'anel', x: a.x, y: a.y, r: 60, v: 0.8, c: CORES.luz });
+    for (let i = 0; i < 20; i++) { a.fig = i % 2 ? para : de; a.branco = 9; for (let j = 0; j < 7; j++) { const k = Math.random() * 6.283; pts.push({ x: a.x + Math.cos(k) * 56, y: a.y - 24 + Math.sin(k) * 42, vx: -Math.cos(k) * 130, vy: -Math.sin(k) * 100, g: 0, t: 0, v: 0.4, r: 3, c: CORES.luz }); } await dorme(300 - i * 9); }
+    a.fig = para; a.branco = 0; voz(para, { t: 0.5 }); clarao = 1; treme = 0.5; estoura(a, 'luz', 90); for (let q = 0; q < 12; q++) poe({ f: 'estrela', x: a.x + rd(46), y: meio(a) + rd(40), r: 14, t: -q * 0.06, v: 0.45, c: ['#ffffff', '#fff4b0', '#ffd860'] }); escuroQuer = 0; toca(a, 'alegre'); diz(`${antes} evoluiu! Agora é ${R.nomeDe(f)}!`); await segue('Que lindo!'); toca(a, 'parado');
   };
   // cada nível dá um treino: é ele que desenha o caminho da evolução
-  const treino = async (f) => { while (f.pontos > 0) { const hoje = R.FORMAS[f.forma ?? R.viraria(f)].nome; diz(`O que ${R.nomeDe(f)} vai treinar?`, '', f.forma ? '' : `Do jeito que está, viraria ${R.caminhos(f)[0].id === R.viraria(f) ? hoje : 'uma forma ainda desconhecida'}. Veja os caminhos no menu.`); const n = R.numeros(f).map(Math.round), i = await escolhe(R.STATUS.map((t, k) => ({ t: `${t} ${n[k]}`, s: `+${R.TREINO[k]} · ${['aguenta mais', 'golpes de corpo', 'leva menos dano', 'age antes', 'skills e cura'][k]} · treinou ${f.treino[k]}`, v: k })), 'tres treino'); R.treina(f, i); } };
+  const treino = async (f) => { while (f.pontos > 0) { const hoje = R.FORMAS[f.forma ?? R.viraria(f)].nome; diz(`O que ${R.nomeDe(f)} vai treinar?`, '', f.forma ? '' : `Do jeito que está, viraria ${R.caminhos(f)[0].id === R.viraria(f) ? hoje : 'uma forma ainda desconhecida'}. Veja os caminhos no menu.`); const n = R.numeros(f).map(Math.round), i = await escolhe(R.STATUS.map((t, k) => ({ t: `${t} ${n[k]}`, s: `+${R.TREINO[k]} · ${['aguenta mais', 'golpes de corpo', 'leva menos dano', 'age antes', 'skills e cura'][k]} · treinou ${f.treino[k]}`, ico: R.ICO_STATUS[k], som: 'treina', v: k })), 'tres treino'); R.treina(f, i); } };
   const decide = async (a, u, antes) => {
     const v = R.viraria(u.ref); diz(`${antes} está pronto para evoluir!`, '', 'Quem evolui fica evoluído para sempre. Dá para esperar e treinar mais.');
-    if (!(await escolhe([{ t: 'Evoluir agora', s: R.caminhos(u.ref)[0].id === v ? `Vai virar ${R.FORMAS[v].nome}` : 'Vai virar outra coisa...', cl: 'ouro acao', v: 1 }, { t: 'Esperar', s: 'Pergunto no próximo nível', cl: 'aux', v: 0 }], 'tres'))) return;
+    if (!(await escolhe([{ t: 'Evoluir agora', s: R.caminhos(u.ref)[0].id === v ? `Vai virar ${R.FORMAS[v].nome}` : 'Vai virar outra coisa...', ico: 'evoluir', cl: 'ouro acao', v: 1 }, { t: 'Esperar', s: 'Pergunto no próximo nível', ico: 'relogio', cl: 'aux', v: 0 }], 'tres'))) return;
     R.evolui(u.ref); await evolucao(a, u.ref, antes); u.nome = R.nomeDe(u.ref); u.fig = R.figDe(u.ref); u.el = R.dados(u.ref).el; fichas[u.k].f.dataset.e = u.el; mostra(); const x = R.GOLPES[R.FORMAS[v].golpe]; diz(`${u.nome} aprendeu ${x.nome}!`, '', `${R.ELEMENTOS[u.el].nome} · ${R.FORMAS[v].papel}`); await segue('Continuar', x.diz);
   };
   const colhe = async () => {
     const p = R.premio(L), ns = L.u.filter((u) => u.nosso); R.contaLuta(L); R.guardaVida(L); for (const u of ns) { const a = A[u.k]; if (!u.vida) u.ref.vida = Math.round(u.max * 0.2); a.vida = R.vidaDe(u.ref); toca(a, 'alegre'); a.t0 -= a.k * 0.13; } ativo = -1; mostra(); // quem cansou levanta com um pouco de vida
-    diz('Vocês venceram!'); await segue('Continuar', `+${p.xp} de experiência para cada um · +${p.moedas} moedas`); for (const a of A) if (a.nosso) toca(a, 'parado');
+    som.musica(null, { s: 0.25 }); void som.vinheta('vitoria'); diz('Vocês venceram!'); await segue('Continuar', `+${p.xp} de experiência para cada um · +${p.moedas} moedas`); for (const a of A) if (a.nosso) toca(a, 'parado');
     for (const u of ns) {
-      const antes = u.nome, v0 = R.numeros(u.ref).map(Math.round), r = R.ganha(u.ref, p.xp); if (!r.niveis) continue; const a = A[u.k], v1 = R.numeros(u.ref).map(Math.round); toca(a, 'alegre'); brilha(a, 'luz', 40); u.nivel = u.ref.nivel; u.max = R.vidaMax(u.ref); a.vida = R.vidaDe(u.ref); mostra();
+      const antes = u.nome, v0 = R.numeros(u.ref).map(Math.round), r = R.ganha(u.ref, p.xp); if (!r.niveis) continue; const a = A[u.k], v1 = R.numeros(u.ref).map(Math.round); toca(a, 'alegre'); void som.vinheta('nivel'); voz(a.fig, { t: 0.35 }); brilha(a, 'luz', 40); u.nivel = u.ref.nivel; u.max = R.vidaMax(u.ref); a.vida = R.vidaDe(u.ref); mostra();
       const novos = r.aprendeu; diz(`${antes} chegou ao nível ${u.ref.nivel}!`, '', R.STATUS.map((n, i) => `${n} ${v0[i]} → ${v1[i]}`).join(' · ')); await segue('Continuar', novos.length ? 'Aprendeu ' + novos.map((id) => R.GOLPES[id].nome).join(' e ') : undefined); toca(a, 'parado');
       await treino(u.ref); if (!u.ref.forma && u.ref.nivel >= R.NV_EVOLUI) await decide(a, u, antes); u.max = R.vidaMax(u.ref); a.vida = R.vidaDe(u.ref); mostra();
     }
@@ -160,9 +166,9 @@ export function criaBatalha(arena, tela) {
     L = R.criaLuta(time, mato, itens); nums = []; pts = []; impactos = []; escuro = escuroQuer = congela = 0; mira = null; ativo = -1; apressa = false; limpa();
     const ns = [...new Set(mato.map((m) => R.MATO[m.id].nome))]; diz(campo.fala ?? `${ns.length > 1 ? ns.slice(0, -1).join(', ') + ' e ' + ns.at(-1) + ' querem' : `Três ${R.plural(ns[0])} querem`} brincar de luta!`);
     A = await campo.monta(L.u); A.forEach((a, k) => Object.assign(a, { k, nosso: k < 3, vida: L.u[k].vida, anim: L.u[k].vida > 0 ? 'parado' : 'cansado', t0: T - k * 0.21, quadro: 0, ox: 0, oy: 0, tx: 0, ty: 0, pressa: 13, branco: 0, some: 1, foi: false }));
-    arena.hidden = false; ladoN.replaceChildren(); ladoD.replaceChildren(); montaFichas(); mostra(); for (const a of A) { estoura(a, 'luz', 8); if (a.vida > 0) toca(a, 'pulinho'); } await dorme(900); diz(`${R.vez(L).nome} é mais rápido e começa.`); await dorme(700);
+    arena.hidden = false; ladoN.replaceChildren(); ladoD.replaceChildren(); montaFichas(); mostra(); for (const a of A) { estoura(a, 'luz', 8); if (a.vida > 0) { toca(a, 'pulinho'); voz(a.fig, { v: 0.6, t: 0.1 + a.k * 0.14, ...lado(a) }); } } await dorme(900); diz(`${R.vez(L).nome} é mais rápido e começa.`); await dorme(700);
     while (!L.fim) { const u = R.vez(L); ativo = u.k; mostra(); if (u.nosso) await minhaVez(u); else { await dorme(260); ativo = -1; await conta(R.ageMato(L)); } }
-    const como = L.fim; let p = null; if (como === 'venceu') p = await colhe(); else { R.contaLuta(L); R.guardaVida(L); if (como === 'perdeu') { diz(`Os três cansaram. ${heroi} leva todo mundo no colo para o Brás.`); await segue(); } }
+    const como = L.fim; let p = null; if (como === 'venceu') p = await colhe(); else { R.contaLuta(L); R.guardaVida(L); if (como === 'perdeu') { som.musica(null, { s: 0.4 }); void som.vinheta('derrota'); diz(`Os três cansaram. ${heroi} leva todo mundo no colo para o Brás.`); await segue(); } }
     arena.hidden = true; L = null; A = []; return { como, moedas: p?.moedas ?? 0 };
   };
   return { luta, passo, porCima, dorme, estoura, brilha, get L() { return L; }, get treme() { return treme; }, get escuro() { return escuro; }, toca, set vel(v) { vel = v; } };
