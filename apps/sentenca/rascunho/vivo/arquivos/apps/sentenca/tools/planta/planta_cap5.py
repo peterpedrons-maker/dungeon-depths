@@ -346,6 +346,8 @@ JOGO5 = {  # a sala: (o nome no jogo, o giro, a origem no plano, a caixa local x
     # (o abismo, a s13: já existe porque a beira o VÊ; ainda não se entra nele. As coordenadas dele são as de src/scene/abismo.ts)
     '13': ('O Abismo', 'N', (52.0, 106.0), (-12.0, 12.0, -26.0, 0.0), ('R', -12.0), ('F', 8.0)),
     '14': ('Cinza Fria', 'N', (76.0, 104.0), (-8.0, 8.0, -18.0, 0.0), ('R', -14.0), ('L', -10.0)),
+    # (quase sem som; entra-se pelo OESTE, num patamar a +1 (-129), vindo da s14; sai-se pela parede do norte, no chão (-130), para a s16)
+    '15': ('Quase Sem Som', 'N', (95.2, 104.0), (-7.2, 7.2, -22.0, 0.0), ('B', -0.2), ('L', -14.0)),
 }
 for k, (nm, d, (ox, oy), (lx0, lx1, lz0, lz1), (es, ea), (ns, na)) in JOGO5.items():
     r = C5[k]

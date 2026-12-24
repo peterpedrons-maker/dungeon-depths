@@ -1002,3 +1002,71 @@ Certas: ordem pelo verbo, o número antes da coisa é quantidade, seis símbolos
 - **AMIGO** sem achado: decidir com TRILHO, antes do capítulo em que os títulos se leem.
 - **O dado do jogador diante dela (s11):** o roteiro (C5.8) pede que ele olhe e fique quieto, e a sala ainda não faz isso. É o que deixa claro quem é «Ele».
 - **Dois lugares com a p43 antiga:** `docs/ROTEIRO_CENAS_4-7.md` C5.9 e a linha dela em `docs/CAPITULOS_4-7.md`. Vale a daqui.
+
+---
+
+## 16. As salas 13, «Frio na Barriga» (chave «O Abismo»), e 14, «Terra Firme» (chave «Cinza Fria») · 24/12
+As salas são as de `docs/cap5/puzzles.md` §§13 e 14. **Nenhum pensamento em nenhuma das duas.** A conta do capítulo continua em nove (§13.5): s4 1 · s6 2 · s8 2 · s10 3 · s11 1.
+
+### 16.1 A folha p44 (segredo da s14, só depois da nota)
+
+| pt | en | es |
+|---|---|---|
+| Às vezes o dado me olha como quem espera. / Deve querer que isto acabe. / Não sei se para mim ou para ele. | Sometimes the die looks at me like it's waiting. / It must want this to be over. / For me or for it, I can't tell. | A veces el dado me mira como quien espera. / Debe de querer que esto termine. / No sé si para mí o para él. |
+
+Medida: 9 / 11 / 10 linhas de 16 letras (cabem 13).
+- **O que mudou do roteiro (C5.11):** a 1ª linha é a mesma.
+  - **«Acho que ele quer» virou «Deve querer».** A p43, a folha anterior no caderno, acaba em «Acho.»; aqui a mesma palavra gastava aquele fim. Continua palpite: «Ele quer que acabe.», seco, confirmaria o que o jogo nunca confirma (`HISTORIA.md` B7).
+  - **«pra» virou «para».** É assim em todas as outras folhas dela («nunca mentiu para mim»).
+  - **O inglês:** «I don't know if over for me or for it» era o português com palavras inglesas.
+- **O fio das quatro:** na p41 ela fala de alguém que passou antes; na p42, de alguém atrás dela, e era ela; na p43, do corpo que sabe o que ela nega; na p44, do dado, que sabe o que ela não sabe. Cada uma está mais perto dela que a anterior.
+- **Relê a p12** («Ele nunca mentiu para mim.»). E o título desta sala é POUSAR, o que o dado quer: ninguém aponta.
+- **Não diz** qual fim, nem quem acendeu as fogueiras, nem nada do Juiz, de lançar ou da Casa. **Não ajuda no puzzle:** só se acha com as seis já acesas. **Força:** depois da nota.
+
+### 16.2 O título da s13: VIR (`vir`), em `autos.ts`
+**A regra:** as salas s6, s8, s12 e s14, que têm o título a giz no abismo, têm o mesmo nos autos (§2.1). A s13 segue a regra. Só os respiros (s4 e s10) ficam sem; ela é cena, como a s6, que tem FICAR.
+Sem isso, faltaria o glifo dela no mapa e na folha «Autos», ao lado de «Frio na Barriga», como se fosse um respiro.
+
+**A diferença:** nas outras, o giz do abismo fica do lado de fora. Nesta, a parede do abismo já é o lado de dentro: o VIR grande está em cima da entrada, onde o motor escreve os títulos. Ele não sabe disso e
+risca **outro VIR**, de meio metro, logo abaixo, no arco da boca (visto no jogo).
+
+**O que falta no motor** (`autosDa`, em `src/scene/engine/world.ts`, depois do primeiro `return`; testado só na página, sem mudar o arquivo: fica um VIR só, ele se lê do começo da calha e entra na conta dos títulos):
+```ts
+const ja = bare(room.name) === 'O Abismo' && room.inscriptions.find((x) => x.chalk && x.words.join() === word); // i18n-ok (chave)
+if (ja) {
+  ja.autos = true; // (o VIR grande já é o título: não se risca outro)
+  return;
+}
+```
+
+### 16.3 Nomes, legendas e rótulos: conferidos, sem mudança
+
+| onde | pt | en | es |
+|---|---|---|---|
+| s13, nome | Frio na Barriga | Butterflies | Vacío en el Estómago |
+| s13, legenda | O chão fica para depois. | The floor comes later. | El suelo queda para después. |
+| s14, nome | Terra Firme | Dry Land | Tierra Firme |
+| s14, legenda | As pernas ainda tremem. | My legs are still shaking. | Todavía me tiemblan las piernas. |
+| a tranca | Tocar a lousa; Clique/Toque numa casa | Touch the board; Click/Tap a cell | Tocar la pizarra; Haz clic en/Toca una casilla |
+| o punho | Tentar abrir | Try to open | Intentar abrir |
+| o nicho da s13 | Pegar a gema | Take the gem | Tomar la gema |
+| o vão da s14 | Pegar a folha | Take the page | Tomar la hoja |
+
+- **«Tocar a lousa»** é o aviso de qualquer painel do jogo. Fica: não aponta para a lousa da s12, onde está a resposta da tranca.
+- **Sem rótulo:** a tigela, as casas de giz e os anéis, como em todas as salas. Um rótulo na tigela diria que é ali que se põe o dado.
+- **A legenda da s13:** o corte da §3 foi o do pensamento. A legenda é a da §1 e continua no jogo. Tirá-la também é decisão nova.
+
+### 16.4 O achado de FOGO, na s14
+- **No caderno, o mesmo que IR, VIR, ACIMA, ABAIXO e MEMÓRIA:** o glifo entra nos símbolos quando ele o olha, sem tradução, sem anotação dela e sem pensamento. Quem já o tinha avistado (o trapo e o título de O Fio de Fogo, cap. 1) já o tem lá, e não há aviso novo.
+- **No léxico, FOGO passa do capítulo 1 para o 5,** o do achado, como mandam `HISTORIA.md` K2 e `docs/CAPITULOS_4-7.md` 5.6. Nada antes pede que se leia: em «Portas Iguais» (cap. 4) a placa só se compara pelos pontos.
+- **Prepara a linha 5:** no chão, o rastro de ENTÃO vai do anel SENTENÇA ao anel FOGO. É o começo de `sentenca seguir fogo boato`, feito com o dado antes de ser lido no altar.
+
+### 16.5 As frases em glifos (do puzzle, não mudam)
+| onde | símbolos |
+|---|---|
+| verga | `fogo igual antes seguir abrir conf` |
+| vão baixo | `acender todos brasa seguir abrir conf` |
+
+Certas: a afirmação começa pelo sujeito, a ordem, pelo verbo; seis símbolos, a marca no fim. FOGO é a única palavra nova, e o patamar a mostra antes.
+
+**Feito (24/12):** o VIR da boca do tobogã é o título de O Abismo (`ins.autos` em `c5abismo.ts`), e o motor não escreve outro por cima (`autosDa`, em `engine/world.ts`). A legenda da s13, «O chão fica para depois.», fica: o que se cortou foi só o pensamento.

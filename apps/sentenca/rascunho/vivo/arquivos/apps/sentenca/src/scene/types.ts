@@ -77,6 +77,7 @@ export interface PainelAlvo {
   p: THREE.Vector3; // o ponto da superfície em que o dado é posicionado (o mesmo que a mira do posicionar acharia mirando a casa)
   n: THREE.Vector3; // a normal da superfície, para fora
   obj?: THREE.Object3D; // a superfície (o encaixe de `userData.socket`, como no posicionar)
+  ve?: THREE.Vector3; // (com `naTela`) onde o alvo se VÊ, quando não é onde o dado vai (cap. 5, s15: a imagem da casa no espelho do chão)
 }
 export interface Painel {
   center(out: THREE.Vector3): THREE.Vector3; // o meio do que se enquadra

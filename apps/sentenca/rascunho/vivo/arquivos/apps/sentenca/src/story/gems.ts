@@ -31,6 +31,8 @@ export const GEMS: { id: string; chapter: number; room: string; where: string }[
   { id: 'contrapeso', chapter: 5, room: 'Frio nos Pés', where: 'o nicho ao lado do prato da PENA (cap. 5, s3): um sétimo cacho no escuro do teto pesa o que o dado pesava; o pino dele está num vão do pé do patamar, atrás, e uma placa faz as vezes da corrente; com as sete embaixo e a balança nivelada sem o dado, o nicho abre' },
   // (docs/cap5/puzzles.md §13) a 2ª do capítulo 5 (a «gema 2» da planta): o desvio da calha, em «O Abismo» (só com ?cap5=1)
   { id: 'desvio', chapter: 5, room: 'O Abismo', where: 'o nicho da parede do oeste, por cima da beirada (cap. 5, s13): três palavras no fundo da calha que só se leem escorregando, DADO, ACIMA, ABAIXO; a tranca pede quantas vezes o dado foi para cada lado na descida da s12, contado de seis em seis' },
+  // (docs/cap5/puzzles.md §15) a 3ª do capítulo 5 (a «gema 3» da planta): a constelação C11, em «Quase Sem Som» (só com ?cap5=1)
+  { id: 'c11', chapter: 5, room: 'Quase Sem Som', where: 'o nicho da parede sul (cap. 5, s15), a constelação C11: cinco estrelas que só o reflexo do chão tem, por cima dos nove anéis; o rastro do ENTÃO liga as quatro pontas em volta da do meio e escreve VER' },
 ];
 
 // quantas faces estão completas com n gemas

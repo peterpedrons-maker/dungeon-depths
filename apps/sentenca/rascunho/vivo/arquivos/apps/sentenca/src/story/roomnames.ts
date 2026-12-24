@@ -16,8 +16,9 @@ export const ROOM_NAMES: Record<string, Tx> = {
   'Quem Vem Lá': T('Casa Cheia', 'Full House', 'Casa Llena'),
   'Parapeito': T('Lugar na Janela', 'Window Seat', 'Asiento de Ventanilla'),
   'Ferrugem': T('Ferro-Velho', 'Scrapyard', 'Chatarra'),
-  'O Abismo': T('Frio na Barriga', 'Butterflies', 'Vacío en el Estómago'), // (a s13: por ora só se vê da beira)
+  'O Abismo': T('Frio na Barriga', 'Butterflies', 'Vacío en el Estómago'), // (a s13, o tobogã)
   'Cinza Fria': T('Terra Firme', 'Dry Land', 'Tierra Firme'),
+  'Quase Sem Som': T('Pé Ante Pé', 'Tiptoe', 'De Puntillas'),
   'Teste do Abismo': T('Teste do Abismo', 'Abyss Test', 'Prueba del Abismo'), // (?vitrine=abismo, fora do jogo)
   // OS NOMES NA VOZ DELA (aprovados pelo Pedro em 12/12; docs/NOMES_SALAS.md, DESIGN.md §186). Quem deu o nome foi ela, presa, escrevendo no
   // diário: um apelido, uma impressão do corpo, uma piada contra o medo, um pedaço do que escreveu. Nunca o que a sala pede, nem a peça da

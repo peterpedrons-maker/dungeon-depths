@@ -139,6 +139,8 @@ get sounds-of-madness-ogg.zip voices-of-madness.zip
 # 27ª leva, AS SALAS 7 E 8 DO CAPÍTULO 5 (docs/cap5/som.md): nada novo para baixar. Só ela: build_audio.py <pasta> public/audio c5_lamparina c5_trilho c5_laje c5_polida c5_baque
 # 28ª leva, AS SALAS 9 E 10 DO CAPÍTULO 5 (docs/cap5/som.md). Só ela: build_audio.py <pasta> public/audio c5_relogio c5_correntes c5_murmurio c5_assento
 # 29ª leva, AS SALAS 11 E 12 DO CAPÍTULO 5 (docs/cap5/som.md): nada novo para baixar. Só ela: build_audio.py <pasta> public/audio c5_gente c5_calha c5_descida
+# 30ª leva, AS SALAS 13 E 14 DO CAPÍTULO 5 (docs/cap5/som.md): nada novo para baixar. Só ela: build_audio.py <pasta> public/audio c5_lago c5_cinza
+# (e o silêncio do fim das notas, sem codificar de novo: build_audio.py <pasta> public/audio aparar)
 mkdir -p x; cd x
 for z in RPGsounds_Kenney 100-CC0-SFX_0 sfx_100_v2 steam_hisses sfx_breaking_and_falling fire_staff winch 100-CC0-wood-metal-SFX clangs metal27 accessory water-splash-slime-sfx voices-of-madness; do mkdir -p $z; unzip -qo ../$z.zip -d $z; done
 python3 -I - <<'PY'

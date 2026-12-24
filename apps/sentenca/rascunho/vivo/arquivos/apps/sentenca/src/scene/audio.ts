@@ -243,7 +243,9 @@ const sstep = (a: number, b: number, x: number) => {
 const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
 
 // Muda quando qualquer arquivo de áudio é trocado: força o navegador/PWA a baixar de novo
-const AUDIO_VERSION = 34;
+const AUDIO_VERSION = 35;
+// quanto duravam as notas antes de o silêncio do fim sair dos arquivos (tools/build_audio.py, `aparar`): o envelope da música conta com isto
+const NOTA_DUR: Record<string, number> = { celesta: 3.128875, pizzicato_strings: 3.128875, timpani: 3.128875, tubular_bells: 3.128875, orchestral_harp: 3.128875, marimba: 1.4 };
 
 const SFX_FILES = [
   'step_stone_l', 'step_stone_r', 'step_stair_l', 'step_stair_r', 'step_rubble_l', 'step_rubble_r', 'step_rug', 'step_plate', 'step_water',
@@ -1061,7 +1063,7 @@ export class Sfx {
   private c4Raw = new Map<string, ArrayBuffer>();
   private c4On = false;
   private c4Gen = 0;
-  private c4L: Record<FonteSom | 'cav' | 'desliza' | 'luz' | 'bola0' | 'bola1' | 'bola2' | 'trilho' | 'polida' | 'assento' | 'calha' | 'calhaL' | 'ressoa', LazyLoop | null> | null = null;
+  private c4L: Record<FonteSom | 'cav' | 'desliza' | 'luz' | 'bola0' | 'bola1' | 'bola2' | 'trilho' | 'polida' | 'assento' | 'calha' | 'calhaL' | 'ressoa' | 'corpo' | 'rego' | 'ar', LazyLoop | null> | null = null;
   private bicaTom = 1; // (a altura da última bica: saindo de perto, ela some sem mudar de altura)
   private c4Tick() {
     const want = !!this.vg || this.contoN > 0 || (this.amb.chapter ?? 1) >= 4;
@@ -1127,6 +1129,10 @@ export class Sfx {
       calha: mk('c5_calha', { lp: 4200, pan: true, verb: [this.space, 0.3] }),
       calhaL: mk('c5_calha', { lp: 1600, pan: true, verb: [this.verbSend, 0.8] }),
       ressoa: mk('c5_polida', { lp: 300, verb: [this.verbSend, 0.9] }),
+      // (s13: o corpo do jogador no fundo da calha, a água que ele empurra, e o ar no ouvido. As gravações já estavam aqui: o pano na pedra, a água correndo, o vento)
+      corpo: mk('c5_assento', { lp: 1700, pan: true, verb: [this.space, 0.15] }),
+      rego: mk('agua_corre', { lp: 2600, pan: true, verb: [this.space, 0.25] }),
+      ar: mk('wind', { lp: 1200, pan: true }),
     };
   }
   // (do `ambientTick`, ~10 vezes por segundo) as águas e o cristal por perto, e o ar da caverna em volta das ruínas
@@ -1332,11 +1338,12 @@ export class Sfx {
     const g = ac.createGain();
     let fi = opts.fadeIn ?? 0.01;
     let fo = opts.fadeOut ?? 0.3;
-    let hold = opts.hold ?? b.duration / s.playbackRate.value - fi - fo;
+    const dura = Math.max(b.duration, NOTA_DUR[instName] ?? 0) / s.playbackRate.value; // (o silêncio do fim saiu do arquivo; o envelope é o de antes)
+    let hold = opts.hold ?? dura - fi - fo;
     // (as notas longas gravadas, coro, cordas, baixo, acabam ainda soando, sem cauda: se o envelope pedido passa do fim da gravação, a nota é
     // cortada no meio do som. Encolhe o envelope para ele chegar a zero antes; acontecia no coro da música do menu, entrada e saída de 1,6 s
     // numa nota de ~3 s, DESIGN.md §79)
-    const len = b.duration / s.playbackRate.value - 0.04;
+    const len = dura - 0.04;
     if (fi + Math.max(0, hold) + fo > len) {
       hold = Math.max(0, len - fi - fo);
       if (fi + fo > len) {
@@ -2458,11 +2465,13 @@ export class Sfx {
   // A LAMPARINA NO TRILHO (s7) e A PEDRA NO CHÃO POLIDO (s8, docs/cap5/som.md), chamadas a cada quadro enquanto correm (`CORRE5`, audioCap5.ts): um laço de cada,
   // e se duas coisas o pedem ao mesmo tempo (a lamparina grande e a pequena) vale a mais forte. Sem chamada por 0,15 s, calam;
   // e na hora, se ela bateu ou chegou (`cap5`, PARA5)
-  private corridaV = { trilho: { em: -9, v: 0, pan: 0, r: 1, lp: 4000 }, polida: { em: -9, v: 0, pan: 0, r: 1, lp: 2000 }, assento: { em: -9, v: 0, pan: 0, r: 1, lp: 2000 }, calha: { em: -9, v: 0, pan: 0, r: 1, lp: 2000 }, calhaL: { em: -9, v: 0, pan: 0, r: 1, lp: 2000 }, ressoa: { em: -9, v: 0, pan: 0, r: 1, lp: 300 } };
+  private corridaV = { trilho: { em: -9, v: 0, pan: 0, r: 1, lp: 4000 }, polida: { em: -9, v: 0, pan: 0, r: 1, lp: 2000 }, assento: { em: -9, v: 0, pan: 0, r: 1, lp: 2000 }, calha: { em: -9, v: 0, pan: 0, r: 1, lp: 2000 }, calhaL: { em: -9, v: 0, pan: 0, r: 1, lp: 2000 }, ressoa: { em: -9, v: 0, pan: 0, r: 1, lp: 300 }, corpo: { em: -9, v: 0, pan: 0, r: 1, lp: 1700 }, rego: { em: -9, v: 0, pan: 0, r: 1, lp: 2600 }, ar: { em: -9, v: 0, pan: 0, r: 1, lp: 1200 } };
   private corrida(key: string, v: number, pan: number) {
     if (!this.ac) return;
     const now = this.ac.currentTime;
-    const [qual, vol, r, lp] = CORRE5[key];
+    const [qual, vol, r0, lp] = CORRE5[key];
+    // (s13: quem escorrega sobe um pouco de altura com a velocidade; 1 = a da calha solta)
+    const r = qual === 'corpo' || qual === 'rego' || qual === 'ar' ? r0 * (0.84 + 0.16 * Math.min(1.5, v)) : r0;
     const c = this.corridaV[qual];
     if (now - c.em < 0.05 && c.r !== r && c.v > vol * v) return;
     // (v < 1 = mais longe: também mais abafada)
@@ -2472,12 +2481,12 @@ export class Sfx {
   private entaoTick(now: number) {
     const L = this.c4L;
     if (!L) return;
-    for (const k of ['trilho', 'polida', 'assento', 'calha', 'calhaL', 'ressoa'] as const) {
+    for (const k of ['trilho', 'polida', 'assento', 'calha', 'calhaL', 'ressoa', 'corpo', 'rego', 'ar'] as const) {
       const q = L[k];
       const c = this.corridaV[k];
       const on = this.mode !== 2 && !this.amb.paused && now - c.em < 0.15;
       if (!q || (!on && !q.playing)) continue;
-      q.set(on ? c.v : 0, now, k === 'ressoa' ? 0.6 : on ? 0.035 : 0.02, c.r);
+      q.set(on ? c.v : 0, now, k === 'ressoa' ? 0.6 : k === 'corpo' || k === 'rego' || k === 'ar' ? 0.12 : on ? 0.035 : 0.02, c.r);
       if (!on) continue;
       q.lp.frequency.setTargetAtTime(c.lp, now, 0.1);
       q.pan?.pan.setTargetAtTime(Math.max(-1, Math.min(1, c.pan)) * 0.75, now, 0.06);

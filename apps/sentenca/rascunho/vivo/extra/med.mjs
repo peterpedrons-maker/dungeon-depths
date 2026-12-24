@@ -1,0 +1,3 @@
+const wrap=(s,m)=>{const o=[];let l='';for(const w of s.split(' ')){const n=l?l+' '+w:w;if([...n].length<=m)l=n;else{o.push(l);l=w}}o.push(l);return o};
+const V={A:[['Às vezes o dado me olha como quem espera.','Deve querer que isto acabe.','Não sei se para mim ou para ele.'],["Sometimes the die looks at me like it's waiting.",'It must want this to be over.',"For me or for it, I can't tell."],['A veces el dado me mira como quien espera.','Debe de querer que esto termine.','No sé si para mí o para él.']]};
+for(const [k,ls] of Object.entries(V))ls.forEach((b,i)=>{const r=b.map(p=>wrap(p,16));console.log(k,['pt','en','es'][i],r.reduce((a,x)=>a+x.length,0)+b.length-1);console.log(r.map(x=>x.join('\n')).join('\n\n'))});

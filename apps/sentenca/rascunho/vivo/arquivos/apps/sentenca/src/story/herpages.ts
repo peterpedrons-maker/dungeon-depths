@@ -719,12 +719,13 @@ export const HER_PAGES: HerPage[] = [
   {
     id: 'p44',
     // onde: 'Cinza Fria (cap. 5, s14)': segredo; o vão baixo da parede do sul (`SALA.vao` em c5cinzafria.ts), que se abre quando ardem as seis fogueiras
-    // (docs/ROTEIRO_CENAS_4-7.md C5.11. Só depois da nota: a s6 vem antes. [NARRADOR] conferir as medidas)
+    // (docs/cap5/textos.md §16.1; só depois da nota: a s6 vem antes. É palpite dela, e por isso «deve», nunca «ele quer»: o jogo não confirma o que o dado
+    // quer (HISTORIA.md B7). Não diz qual fim nem quem acendeu o quê. Relê a p12. «Deve» e não «acho»: a p43 acaba em «Acho.». Medida: 9 / 11 / 10 linhas de 16 letras)
     body: CAP5
       ? [
           T('Às vezes o dado me olha como quem espera.', "Sometimes the die looks at me like it's waiting.", 'A veces el dado me mira como quien espera.'),
-          T('Acho que ele quer que acabe.', 'I think it wants this to be over.', 'Creo que quiere que esto termine.'),
-          T('Não sei se pra mim ou pra ele.', "I don't know if over for me or for it.", 'No sé si para mí o para él.'),
+          T('Deve querer que isto acabe.', 'It must want this to be over.', 'Debe de querer que esto termine.'),
+          T('Não sei se para mim ou para ele.', "For me or for it, I can't tell.", 'No sé si para mí o para él.'),
         ]
       : [],
   },

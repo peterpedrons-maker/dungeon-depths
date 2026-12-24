@@ -161,7 +161,7 @@ Object.assign(ROOM_AUTOS, AUTOS_CAP4);
 
 // OS AUTOS DO CAPÍTULO 5 (narrador, 23/12; docs/cap5/textos.md §2). As chaves são as da planta (docs/cap5/planta.md). As salas s6, s8, s12, s13 e s14
 // têm o mesmo título na parede do abismo, em cima da boca de cada uma (rooms/c5abismo.ts): foi lido da beira antes de se chegar. A s4 e a s10 são
-// respiros e não têm. FORA do friso da Biblioteca, como os dos capítulos 3 e 4. (Só com ?cap5=1; as próximas entram com as salas; a s13, com a boca dela)
+// respiros e não têm. FORA do friso da Biblioteca, como os dos capítulos 3 e 4. (Só com ?cap5=1; as próximas entram com as salas)
 export const AUTOS_CAP5: Record<string, string> = {
   'Pedra Molhada': 'ir',
   Escorregão: 'trilho',
@@ -172,6 +172,7 @@ export const AUTOS_CAP5: Record<string, string> = {
   Parapeito: 'alguem', // (textos.md §2.1; conferido pelo enigmista: não está em nenhuma frase da sala e não diz para onde olhar)
   'Bem Encerado': 'bom', // (narrador, docs/cap5/textos.md §12.1; conferido pelo enigmista: BOM não é palavra da máquina nem da resposta)
   'Quem Vem Lá': 'amigo', // (narrador, docs/cap5/textos.md §14.1: a resposta de quem bate, «Quem vem lá? Amigo.»; não está em nenhuma pedra, na verga nem na resposta. Ainda sem achado)
+  'O Abismo': 'vir', // (narrador, docs/cap5/textos.md §16.2: o VIR grande, a giz, por cima da boca, já é o título desta sala. Falta o motor reconhecê-lo: por ora ele risca outro, pequeno, embaixo)
   'Cinza Fria': 'pousar', // (narrador, docs/cap5/textos.md §2.1; não está em nenhuma frase da sala nem diz a ordem do fogo)
   Ferrugem: 'forte', // (FORTE não está no painel da máquina; de fora: ACIMA, ABAIXO e tudo o que ela pede)
 };

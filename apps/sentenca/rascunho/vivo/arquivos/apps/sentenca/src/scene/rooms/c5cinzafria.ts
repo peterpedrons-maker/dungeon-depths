@@ -157,6 +157,7 @@ export function buildC5CinzaFria(ctx: Ctx): Room {
     const halo = kit.flameGlow(x, y + s * 0.6, z, s * 3);
     halo.visible = false;
     const luz = kit.light(x, y + 0.9, z, 0xff9a3c, 0);
+    luz.ouve = s > 0.7 ? 4 : 1; // (as fogueiras e a pira crepitam até o outro lado da sala: vê-se e ouve-se quem ainda arde)
     let k = 0;
     return {
       get k() {
@@ -358,7 +359,9 @@ export function buildC5CinzaFria(ctx: Ctx): Room {
   let tf = 0;
   let R: Corrida | null = null;
   let iEv = 0;
-  const soa = (key: string, at: THREE.Vector3, vol = 1) => void (ctx.here() && ctx.sfx('cap5', key, at, vol));
+  // (docs/cap5/som.md: tudo soa do lugar dele, um pouco mais baixo de longe; as fogueiras, sempre iguais, sem dizer se é a hora certa)
+  const soa = (key: string, at: THREE.Vector3, vol = 1) => void (ctx.here() && ctx.sfx('cap5', key, at, vol / (1 + (Math.hypot(at.x - ctx.player.pos.x, at.z - ctx.player.pos.z) / 16) ** 1.5)));
+  let ouviu = 0; // (quantas palavras da frase já se ouviram acender)
   const poeVao = () => {
     laje.position.y = VAO.y + VAO.h / 2 - vaoK * (VAO.h + 0.02);
     lajeBox.min.y = VAO.y - vaoK * VAO.h;
@@ -389,7 +392,8 @@ export function buildC5CinzaFria(ctx: Ctx): Room {
       if (p.id !== 'F' || fase !== 'luz' || !R) return;
       fase = 'volta';
       tf = 0;
-      soa('laje', V(0, VIGA, -10));
+      soa('desfaz14', V(0, VIGA, -10));
+      soa('pira14', V(px, 1, pz));
     },
   }));
   const POLIDO = polidoDe(SALA.paradas, SALA.faixas, SALA.larg);
@@ -410,7 +414,7 @@ export function buildC5CinzaFria(ctx: Ctx): Room {
     }
     if (v === 'todas' && !vaoAberto) {
       vaoAberto = true;
-      soa('vao', V(VAO.x, VAO.y, Z1));
+      soa('vaozinho', V(VAO.x, VAO.y, Z1)); // (a laje da folha da s12, que também leva 1,2 s)
     }
     if (v === 'todas' || solved) ctx.blackout(1.2, () => poeMarcas(ANTES)); // (nada a recusar: as fogueiras voltam ao que eram)
     else ctx.recusa();
@@ -461,7 +465,14 @@ export function buildC5CinzaFria(ctx: Ctx): Room {
     fog: { color: '#0a0914', near: 18, far: 44 },
     ambient: { color: 0x727098, intensity: 1.9 },
     boxes: [...boxes, ...kit.boxes],
-    ambience: { size: 0.7 },
+    // (terra firme: seco e baixo; do abismo, só um resto atrás da porta da entrada. Com a frase a arder, nada solto soa)
+    ambience: {
+      size: 0.46,
+      quarto: { trickle: 0, trickleNear: 0, dripBase: 0, air: 0, caverna: 0.012, windTone: 0.4, verbLP: 4200, sizeK: 0.7, nearK: 1 },
+      fontes: [{ som: 'queda', x: X0 - 1.5, y: PAT.y + 1.4, z: SALA.mundo.entrada.z, r: 8, v: 0.3, lp: 420 }],
+      raros: [{ som: 'c5seco', cada: [28, 65], r: 20, quando: () => fase === 'quieta' }],
+      silencio: () => fase !== 'quieta',
+    },
     surfaceAt: () => 'stone',
     eco: true,
     entao: true,
@@ -516,7 +527,10 @@ export function buildC5CinzaFria(ctx: Ctx): Room {
         fase = 'luz';
         tf = 0;
         ctx.entao.aconteceu('S');
-      } else if (fase === 'luz' && tf > 0.3 && ctx.entao.luzes === 0) fase = 'quieta'; // (a luz não tem por onde ir, ou o caminho não chega ao FOGO: a frase se apaga, e nada se julga)
+      } else if (fase === 'luz' && tf > 0.3 && ctx.entao.luzes === 0) {
+        fase = 'quieta'; // (a luz não tem por onde ir, ou o caminho não chega ao FOGO: a frase se apaga, e nada se julga)
+        soa('pequena', V(tx, ty, tz));
+      }
       else if (fase === 'volta') {
         // antes do fogo: as pedras sobem, as cordas estão inteiras, a lenha está crua
         const u = Math.min(1, tf / TP.volta);
@@ -543,14 +557,16 @@ export function buildC5CinzaFria(ctx: Ctx): Room {
           const f = e.qual ? fog.find((q) => q.nome === e.qual) : undefined;
           if (e.faz === 'acende' && f) {
             f.arde = true;
-            ctx.sfx('spread', undefined, V(f.x, 1, f.z));
+            soa('acende14', V(f.x, 1, f.z));
           } else if (e.faz === 'apaga' && f && f.arde) {
             f.arde = false;
             f.est = CINZA;
+            soa('apaga14', V(f.x, 1, f.z));
           } else if (e.faz === 'cai') {
             const p = presas.find((q) => q.de === e.qual)!;
             const y = de(p.em);
             p.caiu = true;
+            soa('corda14', p.a);
             p.vy = 0;
             p.bate = true;
             p.alvo = pousoDe(y.pedras.length);
@@ -568,8 +584,9 @@ export function buildC5CinzaFria(ctx: Ctx): Room {
         if (p.y <= p.alvo) {
           p.y = p.alvo;
           p.bate = false;
-          soa('laje', V(p.b.x, 0.8, p.b.z));
           const y = de(p.em);
+          // (o que se ouve é o chão em que ela caiu: outra pedra, o fogo, a cinza, a lenha crua)
+          soa(y.pedras.indexOf(p.de) > 0 ? 'naPedra14' : y.arde ? 'noFogo14' : y.est === CINZA ? 'naCinza14' : 'naLenha14', V(p.b.x, 0.8, p.b.z));
           if (y.arde) {
             y.arde = false;
             y.est = MEIA;
@@ -583,6 +600,13 @@ export function buildC5CinzaFria(ctx: Ctx): Room {
       fogoFrase.poe(fase === 'quieta' ? 0 : 1, dt, t);
       fogoPira.poe(fase === 'volta' || fase === 'corre' ? 1 : 0, dt, t);
       const lidas = fase === 'frase' ? Math.floor((tf / TP.frase) * 13) : fase === 'quieta' ? 0 : 12;
+      // (cada palavra que se acende, uma vez: a do ACENDER e as do ENTÃO um pouco mais fortes, os números depois, como nas pedras da s7)
+      if (fase !== 'frase') ouviu = 0;
+      else
+        for (; ouviu < Math.min(12, lidas); ouviu++) {
+          const c = casas[ouviu >> 1];
+          if (ouviu % 2 === 0 || c.palavra) soa(ouviu % 2 ? 'letra1' : 'letra0', c.c, 0.8);
+        }
       const vez = fase === 'corre' ? Math.floor(tf / TP.beat) : -1; // (o nome da vez, forte)
       for (let k = 0; k < 6; k++) {
         const on = lidas > 2 * k && (k <= Math.max(0, N - 1) || fase === 'frase') ? 1 : 0;
@@ -597,7 +621,8 @@ export function buildC5CinzaFria(ctx: Ctx): Room {
       const perto = ctx.here() && ctx.feetY() > PAT.y - 0.3 && Math.hypot(pp.x - ax, pp.z - az) < 2.6;
       achadoT = perto ? achadoT + dt : Math.max(0, Math.min(achadoT, 2.4) - dt * 0.5);
       for (const q of dizFogo.panels) q.fire = (q.fire ?? 0) + ((achadoT > 0.9 ? 1 : 0) - (q.fire ?? 0)) * Math.min(1, dt * 5);
-      if (perto && achadoT >= 2.2 && achadoT - dt < 2.2) ctx.sfx('spread', undefined, V(ax, PAT.y + 1, az));
+      if (perto && achadoT > 0.9 && achadoT - dt <= 0.9) soa('palavra14', V(ax, PAT.y + 1, az));
+      if (perto && achadoT >= 2.2 && achadoT - dt < 2.2) soa('fogo14', V(ax, PAT.y + 1, az));
       fogoAchado.poe(achadoT > 2.2 ? 1 : 0, dt, t);
 
       if (vaoAberto && vaoK < 1) {
