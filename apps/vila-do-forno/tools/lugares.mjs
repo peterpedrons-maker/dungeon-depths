@@ -1,0 +1,9 @@
+// node tools/lugares.mjs → lugares.json (para mundo.py pôr os marcos na maquete) e a tabela de lugares do MUNDO.md, tudo a partir de src/mapa.js
+import fs from 'node:fs'; import { fileURLToPath, pathToFileURL } from 'node:url'; import os from 'node:os'; import path from 'node:path';
+const aqui = path.dirname(fileURLToPath(import.meta.url)), tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'mapa-')), 'm.mjs');
+fs.writeFileSync(tmp, fs.readFileSync(path.join(aqui, '../src/mapa.js'), 'utf8').replace(/^import.*$/m, 'const el = () => 0, botao = () => 0;')); const { REGIOES } = await import(pathToFileURL(tmp));
+fs.writeFileSync(path.join(aqui, 'lugares.json'), JSON.stringify(REGIOES.flatMap((r) => r.lugares.map((l) => [r.id, l[0], l[1], l[2], l[3]]))));
+const de = (r, t) => r.lugares.filter((l) => l[1] === t).map((l) => l[0]).join(', ') || '—', conta = (t) => REGIOES.reduce((s, r) => s + r.lugares.filter((l) => l[1] === t).length, 0), total = REGIOES.reduce((s, r) => s + r.lugares.length, 0);
+const nomes = new Set(), dup = REGIOES.flatMap((r) => r.lugares).filter((l) => nomes.size === nomes.add(l[0]).size); if (dup.length) { console.error('nome repetido:', dup.map((l) => l[0])); process.exit(1); }
+const tab = ['| Região | Cidade | Lugares | Masmorra | Segredo | Trancado, para voltar no fim |', '|---|---|---|---|---|---|', ...REGIOES.map((r) => `| ${r.nome} | ${de(r, 'c')} | ${de(r, 'l')} | ${de(r, 'm')} | ${de(r, 's')} | ${de(r, 'f')} |`), '', `**Total: ${total}** (${conta('c')} cidades, ${conta('l')} lugares, ${conta('m')} masmorras, ${conta('s')} segredos, ${conta('f')} trancados).`].join('\n');
+const f = path.join(aqui, '../MUNDO.md'), s = fs.readFileSync(f, 'utf8'); fs.writeFileSync(f, s.replace(/(<!-- lugares -->\n)[\s\S]*?(<!-- fim -->)/, `$1${tab}\n$2`)); console.log('lugares', total);
