@@ -31,6 +31,7 @@ O resto desta página são os detalhes, e pode mudar.
 ## A luta
 
 - **Status:** Vida, Força (golpes de corpo), Defesa, Rapidez e Saber (skills e cura). As carinhas no alto mostram quem age nas próximas vezes; golpes pesados demoram mais para a vez voltar.
+- **A estratégia é o coração da luta (decisão do Pedro):** o nível é a base, mas quem decide é a escolha de cada vez. É o que faz o **equilíbrio**, logo abaixo.
 - **O adversário avisa** o golpe e o alvo antes de agir. É daí que vem a estratégia: proteger quem vai apanhar, atrasar quem ia bater, derrubar antes.
 - **Fôlego** (0 a 6): o golpe simples devolve 2, os fortes gastam de 1 a 6. Proteger devolve 2 e corta o dano pela metade.
 - **Golpes** num só, nos três, num amigo ou no time inteiro: dano, cura, escudo, chamar os golpes para si, atrasar, ofuscar, acelerar.
@@ -47,6 +48,26 @@ O resto desta página são os detalhes, e pode mudar.
 
 **O elemento é só um empurrãozinho (decisão do Pedro): dano 10% maior ou 10% menor.** Quem é bem mais fraco não ganha de quem é mais forte por causa do elemento, como
 acontece em Pokémon. O que decide é nível, treino, equipamento e estratégia. O "acertou em cheio" agora vem da força do golpe, não do elemento.
+
+### O equilíbrio: abalar, derrubar, aproveitar
+
+O que a pesquisa mostrou nos RPGs de turno que funcionam, e como ficou no nosso (sem copiar: nada depende do elemento, que o Pedro quer fraco):
+
+| O que funciona lá | No nosso |
+|---|---|
+| *Octopath Traveler*: quebrar a guarda primeiro, gastar os pontos depois | Golpe simples **abala** e devolve fôlego; golpe forte gasta fôlego e **aproveita** quem caiu |
+| *Final Fantasy X*: a ordem das vezes à vista, mudando com a ação escolhida | A **prévia da fila** ao escolher golpe e alvo |
+| *Grandia*: interromper quem prepara um golpe grande | Quem cai **larga o golpe** que tinha avisado |
+| Avisos honestos, com mais de uma resposta possível | Balão vermelho = **golpe pesado**: proteger, derrubar antes, atrasar, chamar para si ou cansar o adversário |
+
+- **Marcas de equilíbrio** (azuis, no pé do adversário): 2 nos comuns, 3 nos evoluídos, nos do nível 12 em diante e no mascarado, 5 no chefe.
+- **Tiram uma:** golpe simples e os que atrasam ou ofuscam. **Tiram duas:** os que passam pela defesa. **Não tiram:** os outros golpes fortes. Quem tem escudo perde primeiro o escudo.
+- **Sem marcas, ele cai:** larga o golpe que preparava, leva **60% a mais** e gasta a vez seguinte para se levantar. Volta com uma marca a mais (até 6), para ninguém ficar no chão a luta inteira.
+  Quem não cai recupera uma marca a cada vez: abalar aos poucos não adianta, é preciso combinar os três.
+- **Golpe pesado** (balão vermelho): dói 70% a mais que antes. Quem se protege leva 30% dele e ganha 1 de fôlego.
+- **O chefe muda na metade da vida:** 6 marcas, 15% mais rápido, e já avisa o golpe maior.
+- **Ensinar:** até o nível 5, uma linha no alto diz o que olhar; depois fica a página **Luta**, no menu. Ao escolher o alvo aparece "Vai cair!", "Deve cansar!" ou "Caído: +60%".
+- As contas: `abala`, `pesado`, `desequilibra` e `previa`, em `regras.js`. O teste: `tools/estrategia.cjs`.
 
 ### O nível é a base, mas não decide sozinho (decisão do Pedro)
 
@@ -115,19 +136,22 @@ time de graça.
 
 **Pedido do Pedro:** lutas divertidas e desafiadoras; no começo, nada de dificuldade; conforme o jogo avança, ela tem de aparecer. A regra que seguimos: **difícil no automático, vencível com
 cabeça.** `tools/simula.mjs` joga cada trecho de três jeitos e acusa se sair da meta (time descansado, no nível do lugar, com o equipamento que se costuma ter ali; `sem`
-no fim da linha mede sem equipamento: quem pensa ainda vence de 82 a 100%):
+no fim da linha mede sem equipamento: quem pensa ainda vence de 82 a 100%, e 67% contra o Tiritão):
 
 | Trecho | Quem pensa | Quem só bate forte | Quem aperta qualquer botão |
 |---|---|---|---|
-| Campo, 1–3 | 100% | 100% | 95% |
-| Barreiro, 4–6 | 100% | 94 a 98% | 71 a 89% |
-| **O mascarado**, 5–7 | 99% | 40 a 82% | 25 a 27% |
-| Mata, 7–9 | 99% | 90% | 60 a 70% |
-| Nogueiral, 10–13 | 99% | 83 a 90% | 68 a 71% |
-| As Raízes, 14–16 | 99% | 81 a 87% | 65 a 72% |
-| **Tiritão**, no nível 17 | 100% | 67% | 69% |
+| Campo, 1–3 | 100% | 100% | 91 a 96% |
+| Barreiro, 4–6 | 100% | 88 a 97% | 57 a 66% |
+| **O mascarado**, 5–7 | 92 a 95% | 53 a 64% | 23 a 25% |
+| Mata, 7–9 | 100% | 85 a 89% | 56 a 61% |
+| Nogueiral, 10–13 | 100% | 75% | 65 a 67% |
+| As Raízes, 14–16 | 97% | 69 a 74% | 64 a 66% |
+| **Tiritão**, no nível 17 | 99% | 51% | 57% |
 
-- **Quem pensa** se protege quando o balão avisa um golpe forte, cura na hora certa e derruba primeiro quem ameaça.
+"Quem pensa" é um robô que imagina alguns desfechos antes de cada ação; uma pessoa atenta fica entre ele e quem só bate forte. O **Time Equilibrado** cresce um pouco mais por nível
+desde esta versão: é o que o jogo recomenda para começar, e era o que mais sofria no fim.
+
+- **Quem pensa** derruba quem ia bater, guarda fôlego para quem caiu, se protege do golpe pesado, cura na hora certa e derruba primeiro quem ameaça.
 - **O que endurece com o nível:** os números deles (`TABELA`, em `regras.js`), a frequência dos golpes fortes, e a esperteza: escolhem quem está fraco e quem leva mais dano.
 - **O mascarado** usa sempre o time que leva vantagem sobre o do jogador, no mesmo nível, com cura e proteção. Dele não se foge. Perdeu, acorda na vila e pode tentar de novo.
 - **Toda luta acaba:** depois de muitas vezes, curar rende cada vez menos.
