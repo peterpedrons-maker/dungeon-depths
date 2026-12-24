@@ -51,6 +51,7 @@ membro, para uma perna não grudar na outra; `liga` diz quanto duas peças se fu
 
     python3 folha.py capim remanso        # folha.png, para conferir depressa
     python3 folhas.py                     # todas as folhas, ~5 min; ou só uma: python3 folhas.py mato
+    python3 passos.py                     # o tamanho do passo de cada um (rode depois de refazer as folhas): dá o ritmo das pernas
     python3 efeitos.py                    # os desenhos das skills (fogo, água, gelo, raio...), ~3 s
     ESC=2 python3 folhas.py retratos      # os retratos grandes
     ESC=2 python3 rostos.py               # depois dos retratos: acerta o recorte dos rostos (ui.js) e a altura de cada um na luta (regras.js)
@@ -88,7 +89,7 @@ em `casas.py`, a entrada em `CASAS` e a porta em `PORTAS`. Quem vive só dentro 
 
 **Conferência:** `node simula.mjs` (ou `1`, `2`, `3` e `4` ao mesmo tempo, em uns 15 segundos) joga milhares de lutas sem tela e mede o equilíbrio (rode depois de mudar um número); `node afina.mjs` acha os números dos adversários para as metas de dificuldade;
 `node evolui.mjs` confere os caminhos da evolução; `python3 mede.py`, a régua dos tamanhos; `node comitiva.cjs`, se os companheiros guardam distância;
-`node mapa.cjs` abre a aba Mapa em vários momentos; `node duelo.cjs` encontra o mascarado com os três times, perde, volta e vence; `node peso.cjs` mede os quadros por segundo das skills mais cheias, também num celular simulado; `node estrategia.cjs` abala, derruba, bate em quem caiu e confere a prévia da fila e a 2ª fase do chefe; `node equipar.cjs [pc|pe]` prova os amuletos, compra, veste, tira e abre os seis baús; `node casas.cjs [pc|pe|dt]` entra em todas as casas, olha tudo e bate nas trancadas; `node viagem.cjs` faz a viagem a Nogueiral pelos botões e mede se tudo se alcança a pé;
+`node mapa.cjs` abre a aba Mapa em vários momentos; `node duelo.cjs` encontra o mascarado com os três times, perde, volta e vence; `node pisa.cjs` confere que ninguém flutua (o pé de cada figura na linha do chão, em todos os quadros); `node peso.cjs` mede os quadros por segundo das skills mais cheias, também num celular simulado; `node estrategia.cjs` abala, derruba, bate em quem caiu e confere a prévia da fila e a 2ª fase do chefe; `node equipar.cjs [pc|pe]` prova os amuletos, compra, veste, tira e abre os seis baús; `node casas.cjs [pc|pe|dt]` entra em todas as casas, olha tudo e bate nas trancadas; `node viagem.cjs` faz a viagem a Nogueiral pelos botões e mede se tudo se alcança a pé;
 `node raizes.cjs` atravessa a masmorra inteira, das piras ao chefe, e mede o que se alcança a cada portão;
 `node golpes.cjs`, os 87 golpes um por um (fotos em `/tmp/gp_*.png`); `node vitoria.cjs`, a comemoração e o resumo em quatro telas; `node som.cjs`, se a música, as vinhetas e os efeitos tocam na hora certa; `node direcional.cjs`, o direcional do celular; `node telas.cjs`, a luta em onze tamanhos de tela (nada da interface cobre ninguém); `node visao.cjs` (e `node visao.cjs pe`, no celular), se em cada luta de cada lugar dá para ver todo mundo; `node some.cjs`, se o que está na frente some e depois volta igual. Com `npm run dev` no ar,
 `node joga.cjs comeco`, `lutas`, `nogueiral` e `celular` jogam pelos botões, do menu à evolução; as fotos saem em `/tmp`.

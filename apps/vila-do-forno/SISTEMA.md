@@ -76,6 +76,13 @@ O que a pesquisa mostrou nos RPGs de turno que funcionam, e como ficou no nosso 
 - A conta que guia: um contra um, um Feito bem cuidado e **3 níveis abaixo** ganha de um largado em uns 60% das vezes; **6 níveis abaixo**, quase nunca.
 - `tools/afina.mjs` acha a força dos adversários em cada altura; `tools/simula.mjs` confere.
 
+### Ninguém flutua (pedido do Pedro)
+
+- **O pé fica no chão:** ao desenhar cada quadro, o corpo desce até o ponto mais baixo encostar (`planta`, em `tools/folha.py`). Quem voa de verdade (Lumari, Luzerna, Morcefolha) fica de fora.
+- **A sombra** é o corpo deitado no chão, para o mesmo lado das sombras das árvores e das casas, mais um escurinho onde o pé encosta (`sombras`, em `mundo.js`). Sem sol (casas, noite, Raízes), só o contato.
+- **Na grama,** uns fiapos passam na frente do pé; na terra, some o contorno preto de baixo.
+- **O passo** tem o ritmo do tamanho da perna de cada um (`tools/passos.py`), para o pé não escorregar.
+
 ### Cada golpe tem a sua cena (pedido do Pedro)
 
 - Todo Feito tem um golpe simples, de corpo, e as habilidades dele. **Cada um dos 87 golpes tem animação, efeito e som próprios**: cabeçada, garras, bicadas, rolar,
