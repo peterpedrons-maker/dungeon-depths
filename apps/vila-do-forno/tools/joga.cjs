@@ -16,7 +16,7 @@ const main = async () => {
     let n = 0, evo = 0; const fim = Date.now() + 50000; await p.locator('#menu button').first().waitFor();
     while (Date.now() < fim && (await p.evaluate(() => vila.modo === 'luta'))) {
       const cl = await p.evaluate(({ modo }) => { // escolhe como quem lê a tela
-        const bs = [...document.querySelectorAll('#menu button')], ok = bs.filter((x) => !x.disabled), t = (x) => x.querySelector('strong').firstChild.textContent; if (!ok.length) return null; const m = document.getElementById('menu').className, nome = document.getElementById('msg').textContent; let x;
+        if (vila.modo !== 'luta') return null; const bs = [...document.querySelectorAll('#menu button')], ok = bs.filter((x) => !x.disabled), t = (x) => x.querySelector('strong').firstChild.textContent; if (!ok.length) return null; const m = document.getElementById('menu').className, nome = document.getElementById('msg').textContent; let x;
         if (modo === 'foge' && (x = ok.find((q) => t(q) === 'Sair da luta'))) { x.click(); return 'fugiu'; }
         if (m === 'golpes') { const at = ok.filter((q) => q.dataset.e && /\d/.test(q.querySelector('small')?.textContent ?? '')); x = modo === 'fraco' ? ok.find((q) => t(q) === 'Proteger') : at.sort((a, b) => Number(b.querySelector('small').textContent.match(/\d+/)[0]) * (/três|×3/.test(b.textContent) ? 2 : 1) - Number(a.querySelector('small').textContent.match(/\d+/)[0]) * (/três|×3/.test(a.textContent) ? 2 : 1))[0]; }
         else if (m === 'alvo') x = ok.find((q) => /forte contra/.test(q.textContent)) ?? ok[0]; else x = ok[0];
