@@ -34,6 +34,18 @@ export interface ScribePose {
   grip?: number; // 0..1 os dedos da mão direita se fecham (segurando o dado por cima); `open` os abre
   palma?: number; // 0..1 a palma da mão direita para cima (oferecendo, ou mostrando o dado)
   banco?: [number, number]; // onde ele senta: a altura do assento acima do chão, e a beira da frente dele, em m à frente do quadril (negativo: atrás); só de costas para ele: a beira gira com quem senta
+  peito?: number; // sentado, o quanto o peito se vira além do quadril (rad): as pernas ficam onde estão
+  colo?: Colo; // (só o sentado do Sofá, cap. 5: sem isto, tudo como sempre)
+}
+
+// O COLO: como cai a roupa de quem está sentado de frente para quem olha. As medidas em metros dele, de cada lado do meio
+export interface Colo {
+  coxa: number; // do quadril ao joelho (o corpo: 0,43)
+  abre: number; // o quanto os joelhos se abrem para os lados (o corpo: 0,12)
+  pes: [number, number]; // onde ficam os pés: de cada lado do meio, e à frente do quadril (0,11 e 0,4)
+  largo: [number, number, number]; // a meia largura do pano: no colo, no joelho e na barra (sem isto, abre até 0,57)
+  barra: number; // a altura da barra acima do chão: os sapatos aparecem
+  recosta: number; // o tronco para trás, no encosto (rad)
 }
 
 export interface Scribe {

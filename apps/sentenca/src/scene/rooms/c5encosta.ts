@@ -159,6 +159,8 @@ export function buildC5Encosta(ctx: Ctx): Room {
       andaLuz5(U, kit, t);
       arte.anda(t);
       cena.update(dt, t);
+      arte.luz.shadow = ctx.here(); // (de outra sala, este fogo disputava a vaga de luz com sombra, e a cada troca o mapa era refeito)
+      if (cena.mexeu(dt)) arte.luz.mexe = true; // (a sombra dele, na parede, anda com ele)
     },
     reset() {},
     isSolved: () => true, // (nada a resolver: a saída está aberta desde o começo)

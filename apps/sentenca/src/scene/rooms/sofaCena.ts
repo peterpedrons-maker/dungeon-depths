@@ -8,6 +8,7 @@
 // O roteiro é um gerador: cada `yield` é um quadro, e devolve o tempo que passou (0 com o caderno aberto: tudo espera).
 import * as THREE from 'three';
 import { makeScribeRig, SENTA_Y } from '../scribeRig';
+import { blobShadowTexture } from '../textures';
 import { adoptLayers } from '../models';
 import { entende } from '../sofaRegra';
 import { lerPontos } from '../gizPontos';
@@ -45,7 +46,7 @@ type Passo = Generator<void, void, number>;
 
 export function cenaSofa(kit: Kit, ctx: Ctx, C: SofaLugar) {
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
-  const scribe = makeScribeRig();
+  const scribe = makeScribeRig({ colo: true });
   void scribe.ready.then((ok) => ok && adoptLayers(kit.group, scribe.group));
   scribe.group.scale.setScalar(ESC);
   scribe.setKey?.(true);
@@ -143,6 +144,16 @@ export function cenaSofa(kit: Kit, ctx: Ctx, C: SofaLugar) {
   const poMeio = faixaDePo(Z0 - 0.5, Z0 + 0.35);
   const poTrilha = faixaDePo(Z0 + 0.35, C.ponta + 0.3);
 
+  // a sombra dele no assento: anda com ele, e prende o corpo à pedra
+  const pesa = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.62, 1.15).rotateX(-Math.PI / 2),
+    new THREE.MeshBasicMaterial({ map: blobShadowTexture(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }),
+  );
+  pesa.userData.noCollide = pesa.userData.noPlan = true;
+  pesa.renderOrder = 3;
+  pesa.visible = false;
+  kit.group.add(pesa);
+
   // ══ O TOCO DE GIZ na mão, e no assento quando ele o larga ══
   const toco = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.09, 6), new THREE.MeshLambertMaterial({ color: 0xf1ebd9, emissive: 0x5a564c }));
   toco.userData.noCollide = toco.userData.noPlan = true;
@@ -184,7 +195,10 @@ export function cenaSofa(kit: Kit, ctx: Ctx, C: SofaLugar) {
   let mudouT = 0;
   let recuo = 0;
   let perto0 = 99;
-  const pose: ScribePose = {};
+  // (o COLO: os joelhos à frente e abertos, o pano caindo deles e não da cintura, os sapatos à vista: de frente lê-se sentado, não de pé)
+  let sombraDe: [number, number, boolean] = [0, 0, false];
+  let sombraT = 0;
+  const pose: ScribePose = { colo: { coxa: 0.5, abre: 0.8, pes: [0.24, 0.52], largo: [0.4, 0.54, 0.44], barra: 0, recosta: 0.1 } };
   const H = V(-0.17, 1.12, 0.4);
   const HA = V(0, 0, 0);
   const tmp = V(0, 0, 0);
@@ -375,6 +389,17 @@ export function cenaSofa(kit: Kit, ctx: Ctx, C: SofaLugar) {
           som('c5gizPousa', toco.position, 1);
           olho = V(FACE, C.casas[0].c.y, (C.casas[cheias[0]].c.z + C.casas[cheias[cheias.length - 1]].c.z) / 2);
           yield* dura(6);
+        } else if (faz === 'copia') {
+          // (a frase que ele escrevia: vai até ela, pousa a mão no último símbolo e fica um tempo assim, olhando quem a copiou)
+          const c = naCasa(ate);
+          yield* dura(0.8);
+          yawQ = 0.3;
+          yield* desliza(c.z + 0.5);
+          som('c5maoNoGiz', c, 0.9);
+          yield* dura(1.4, (u) => (mao = V(FACE - 0.03, c.y - 0.03 * suave(u), c.z + 0.04 * suave(u))));
+          olho = null;
+          yield* dura(1.4);
+          yield* voltaPraPonta();
         } else {
           olho = null;
           yield* dura(1.5);
@@ -421,6 +446,27 @@ export function cenaSofa(kit: Kit, ctx: Ctx, C: SofaLugar) {
     yield* voltaPraPonta();
     olho = null;
     ocupado = false;
+  }
+
+  // o gesto de quem dá a vez: o capuz e a mão vão à fila vazia, e o capuz volta ao jogador (a mão fica um instante a mais)
+  let ofertas = 0;
+  function* oferece(): Passo {
+    if (++ofertas > 3) {
+      // (três vezes com a mão; dali em diante só o capuz se vira: a mão sem fim pareceria um aviso do jogo)
+      olho = V(FACE, C.casas[0].c.y, MEIO);
+      yield* dura(1.6);
+      olho = null;
+      return;
+    }
+    const de = V(HX - 0.3, C.assento.y + 0.62, z - 0.3);
+    const ate = V(HX - 0.12, C.assento.y + 0.82, z - 0.62);
+    olho = V(FACE, C.casas[0].c.y, MEIO);
+    yield* dura(0.9, (u) => (mao = de.clone().lerp(ate, suave(u))));
+    yield* dura(0.7);
+    olho = null;
+    yield* dura(0.9);
+    mao = null;
+    yield* dura(0.4);
   }
 
   // ══ A CHEGADA ══
@@ -482,15 +528,12 @@ export function cenaSofa(kit: Kit, ctx: Ctx, C: SofaLugar) {
       yield* dura(3);
     }
     // 4 · olha a fila vazia; depois, o jogador
-    olho = V(FACE, C.casas[0].c.y, MEIO);
-    yield* dura(1);
-    olho = null;
-    yield* dura(0.6);
+    yield* oferece();
     pronto = true;
     ctx.milestone('sofa5');
   }
 
-  // ══ A ESPERA ══ sem prazo. De vez em quando, o capuz vai do jogador à fila e volta; nada mais insiste
+  // ══ A ESPERA ══ sem prazo. De vez em quando, a mão mostra a fila vazia outra vez; nada mais insiste
   function* roteiro(): Passo {
     if (!pronto) yield* chegada();
     let t = 0;
@@ -504,10 +547,8 @@ export function cenaSofa(kit: Kit, ctx: Ctx, C: SofaLugar) {
       } else if (pend && mudouT > 1.2 && !longe && (mudouT > 5 || recuo > 0.45 || naTela(cabeca(), 0.94))) {
         yield* leitura();
         t = 0;
-      } else if (t > 12 && !olho && lidas.every((q) => q === null)) {
-        olho = V(FACE, C.casas[0].c.y, MEIO);
-        yield* dura(1.6);
-        olho = null;
+      } else if (t > 9 && !olho && !longe && lidas.every((q) => q === null)) {
+        yield* oferece();
         t = 0;
       }
     }
@@ -518,7 +559,7 @@ export function cenaSofa(kit: Kit, ctx: Ctx, C: SofaLugar) {
   let cena: Passo | null = null;
   const comeca = () => {
     presente = true;
-    scribe.group.visible = true;
+    scribe.group.visible = pesa.visible = true;
     poMeio.visible = true;
     pronto = ctx.flag('sofa5');
     escreveu = ctx.flag('sofa5palavra');
@@ -536,7 +577,7 @@ export function cenaSofa(kit: Kit, ctx: Ctx, C: SofaLugar) {
     foi = true;
     presente = false;
     cena = null;
-    scribe.group.visible = false;
+    scribe.group.visible = pesa.visible = false;
     toco.visible = false;
     for (const ins of escrevia) some(ins);
     poMeio.visible = poTrilha.visible = true;
@@ -639,21 +680,23 @@ export function cenaSofa(kit: Kit, ctx: Ctx, C: SofaLugar) {
     if (Math.abs(zAlvo - z) < 0.02 && Math.abs(vz) < 0.05) z = zAlvo;
     yaw += (yawQ - yaw) * (1 - Math.exp(-passa * 2.6));
     scribe.group.position.set(HX, C.assento.y - SENTA_Y * ESC, z);
-    scribe.group.rotation.y = -(Math.PI / 2 + FORA + yaw);
+    pesa.position.set(HX + 0.07, C.assento.y + 0.012, z);
+    scribe.group.rotation.y = -(Math.PI / 2 + FORA); // (as pernas ficam como estão; quem se vira para a parede é o tronco)
+    pose.peito = -1.6 * yaw;
     pose.walk = 0;
     pose.sit = 1;
-    pose.banco = [C.assento.y, 0.2 / Math.cos(FORA + yaw)];
+    pose.banco = [C.assento.y, 0.2 / Math.cos(FORA)];
     const local = (p: THREE.Vector3) => scribe.group.worldToLocal(kit.group.localToWorld(tmp.copy(p)));
     const o = local(olho ?? ctx.player.pos);
     pose.headYaw = Math.max(-1.2, Math.min(1.2, Math.atan2(o.x, o.z)));
     pose.headPitch = Math.max(-0.35, Math.min(0.6, (1.62 - o.y) / Math.max(0.7, Math.hypot(o.x, o.z))));
     pose.lean = 0;
     pose.hold = pose.rest = 1;
-    pose.restAt = [0.17, 1.1, 0.4];
+    pose.restAt = [0.2, 1.08, 0.35];
     if (mao) {
       const m = local(mao);
       HA.set(m.x, m.y, m.z);
-    } else HA.set(-0.15, 1.1, 0.38);
+    } else HA.set(-0.18, 1.08, 0.35);
     H.lerp(HA, 1 - Math.exp(-dt * (mao ? 8 : 4)));
     pose.holdAt = [H.x, H.y + (risca ? 0.012 * Math.sin(relogio * 21) * risca : 0), H.z];
     pose.grip = toco.visible ? 0 : 0.6;
@@ -664,6 +707,17 @@ export function cenaSofa(kit: Kit, ctx: Ctx, C: SofaLugar) {
     update,
     presente: () => presente && !foi,
     acaba,
+    // (para a luz do fogo: desde a última sombra, ele saiu do lugar, ergueu ou baixou o braço, ou sumiu? Refazer o mapa custa a sala desenhada outra
+    // vez: no máximo sete por segundo, deslizando, e nenhuma com ele quieto ou só riscando)
+    mexeu: (dt: number) => {
+      sombraT += dt;
+      const braco = mao ? 1 : 0;
+      if (sombraT < 0.14 || (Math.abs(z - sombraDe[0]) < 0.04 && braco === sombraDe[1] && presente === sombraDe[2])) return false;
+      if (braco !== sombraDe[1] && sombraT < 0.5) return false; // (o braço leva meio segundo a chegar)
+      sombraDe = [z, braco, presente];
+      sombraT = 0;
+      return true;
+    },
     estado: () => ({ presente, pronto, ocupado, escreveu, z, zAlvo, lidas, pend, mudouT, naParede, ajuda, perto: perto(), dist: distSofa() }),
   };
 }

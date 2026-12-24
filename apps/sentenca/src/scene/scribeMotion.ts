@@ -81,6 +81,8 @@ class Pe {
 export class Passos {
   pes: [Pe, Pe] = [new Pe(), new Pe()]; // esquerdo (+x), direito
   frente = PE_Z;
+  lado = PE_X;
+  arrasta = false; // (sentado que desliza no banco: os pés vão com ele, arrastando de leve um e outro, em vez de ficarem para trás a cada passo)
   anda = false;
   vx = 0;
   vz = 0;
@@ -95,7 +97,7 @@ export class Passos {
   private casaZ = 0;
   // onde este pé descansaria, com ele em (gx, gz)
   private casa(l: number, gx: number, gz: number, yaw: number, sc: number, recuo = 0) {
-    const x = (l === 0 ? PE_X : -PE_X) * sc;
+    const x = (l === 0 ? this.lado : -this.lado) * sc;
     const z = (this.frente - recuo) * sc;
     const s = Math.sin(yaw);
     const c = Math.cos(yaw);
@@ -135,6 +137,23 @@ export class Passos {
     this.gx = gx;
     this.gz = gz;
     const v = Math.hypot(this.vx, this.vz);
+    if (this.arrasta) {
+      this.ciclo = (this.ciclo + (v * dt) / (0.5 * sc)) % 1;
+      const q = Math.min(1, v / 0.4);
+      for (let l = 0; l < 2; l++) {
+        const p = this.pes[l];
+        const a = (this.ciclo + l * 0.5) * Math.PI * 2;
+        this.casa(l, gx, gz, gyaw, sc);
+        p.x = this.casaX + (v > 1e-4 ? this.vx / v : 0) * 0.05 * sc * Math.sin(a) * q;
+        p.z = this.casaZ + (v > 1e-4 ? this.vz / v : 0) * 0.05 * sc * Math.sin(a) * q;
+        p.y = 0.018 * Math.max(0, Math.cos(a)) * q;
+        p.yaw = gyaw + (l === 0 ? 0.12 : -0.12);
+        p.bico = 0;
+        p.u = -1;
+      }
+      this.anda = false;
+      return;
+    }
     const antes = this.anda;
     this.anda = v > 0.12 || (anda0 > 0.05 && v > 0.05);
     const T = PASSO_S / Math.min(1.7, Math.max(0.6, v / 0.807));

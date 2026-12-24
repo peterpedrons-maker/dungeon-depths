@@ -166,22 +166,37 @@ function lajeTex(w: number, h: number) {
   c.height = Math.round(h * PX);
   const g = c.getContext('2d')!;
   const r = rng(1013);
-  g.fillStyle = '#221d30';
+  g.fillStyle = '#201b2d';
   g.fillRect(0, 0, c.width, c.height);
-  for (let k = 0; k < 500; k++) {
-    g.fillStyle = r() < 0.6 ? 'rgba(10,8,16,0.35)' : 'rgba(120,110,150,0.08)';
+  for (let k = 0; k < 420; k++) {
+    g.fillStyle = r() < 0.6 ? 'rgba(12,9,18,0.3)' : 'rgba(150,140,176,0.07)';
     g.fillRect(r() * c.width, r() * c.height, 1 + r() * 3, 1);
   }
   // (as passadas da manga: arcos deitados, cada um de muitos fios; fracos, para não se lerem como letra)
   for (let k = 0; k < 9; k++) {
     const [x, y, R, a] = [c.width * (0.12 + 0.76 * r()), c.height * (0.25 + 0.6 * r()), 14 + r() * 26, r() * 0.8 - 0.4];
     for (let q = 0; q < 12; q++) {
-      g.strokeStyle = `rgba(190,186,206,${0.02 + 0.045 * r()})`;
+      g.strokeStyle = `rgba(190,186,206,${0.025 + 0.05 * r()})`;
       g.lineWidth = 1;
       g.beginPath();
       g.ellipse(x, y + q * 0.9, R, R * 0.3, a, 3.4 + r() * 0.4, 5.9 + r() * 0.4);
       g.stroke();
     }
+  }
+  // (o pó que a manga empurrou: dois borrões grandes, e o que caiu, junto da beira de baixo)
+  for (const [bx, by, bw, bh, n] of [[0.16, 0.8, 0.13, 0.09, 120], [0.84, 0.76, 0.12, 0.12, 130], [0.5, 0.95, 0.5, 0.04, 560]])
+    for (let k = 0; k < n; k++) {
+      g.fillStyle = `rgba(196,192,212,${0.07 + 0.12 * r()})`;
+      g.fillRect(c.width * (bx + (r() + r() + r() - 1.5) * bw), c.height * (by + (r() + r() + r() - 1.5) * bh), 3 + r() * 7, 1);
+    }
+  // (restos de traço que a manga não levou: curtos, tortos, nenhum inteiro)
+  for (const [x, y, dx, dy] of [[0.06, 0.62, 4, -4], [0.2, 0.86, 7, 1], [0.47, 0.88, 1, -5], [0.68, 0.9, 6, 1], [0.93, 0.6, 3, -5]]) {
+    g.strokeStyle = 'rgba(206,202,220,0.24)';
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(c.width * x, c.height * y);
+    g.lineTo(c.width * x + dx, c.height * y + dy);
+    g.stroke();
   }
   // (a beira: comida, sem linha reta que pareça moldura)
   const im = g.getImageData(0, 0, c.width, c.height);
@@ -189,7 +204,15 @@ function lajeTex(w: number, h: number) {
     for (let x = 0; x < c.width; x++) {
       const [a, b] = [Math.abs(x + 0.5 - c.width / 2) - c.width / 2 + 9, Math.abs(y + 0.5 - c.height / 2) - c.height / 2 + 9];
       const d = Math.hypot(Math.max(a, 0), Math.max(b, 0)) + Math.min(Math.max(a, b), 0);
-      if (d > 8.8 - 1.5 * (0.5 + 0.5 * noise3(x * 0.06, y * 0.06, 5, 8))) im.data[(y * c.width + x) * 4 + 3] = 0;
+      const q = (y * c.width + x) * 4;
+      const e = 8.8 - 1.5 * (0.5 + 0.5 * noise3(x * 0.06, y * 0.06, 5, 8)) - d; // (quantos pixels faltam para a beira)
+      const lasca = 1.7 + 1.1 * noise3(x * 0.11, y * 0.11, 9, 4) + 2.6 * Math.max(0, noise3(x * 0.05, y * 0.05, 2, 6) - 0.25);
+      if (e < 0) im.data[q + 3] = 0;
+      else if (e < lasca) {
+        // (o chanfro gasto: em cima pega a luz, embaixo faz sombra)
+        const claro = (y < c.height / 2 ? 0.8 : 1.15) * (e < 1 ? 0.7 : 1) + 0.16 * (r() - 0.5);
+        [im.data[q], im.data[q + 1], im.data[q + 2]] = [150 * claro, 122 * claro, 112 * claro];
+      } else if (e < lasca + 1.2) [im.data[q], im.data[q + 1], im.data[q + 2]] = [14, 11, 20]; // (e o degrau dele para a lousa)
     }
   g.putImageData(im, 0, 0);
   const t = new THREE.CanvasTexture(c);
@@ -239,10 +262,13 @@ export function arteEncosta(kit: Kit, U: Luz5, M: Medidas10, boxes: Box[], rects
     const [w, h] = [M.dele.z1 - M.dele.z0, M.dele.y1 - M.dele.y0];
     // (fica fria mesmo ao lado do fogo: é o contraste com o giz)
     const mat = new THREE.MeshLambertMaterial({ map: lajeTex(w, h), alphaTest: 0.5 });
-    mat.onBeforeCompile = (sh: Sh) => void (sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight = min(dot(outgoingLight, vec3(0.3, 0.55, 0.15)), 0.06) * vec3(0.92, 0.88, 1.5);\n#include <opaque_fragment>'));
-    mat.customProgramCacheKey = () => 'laje10';
+    mat.onBeforeCompile = (sh: Sh) => void (sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight = diffuseColor.rgb * min(dot(outgoingLight, vec3(0.3, 0.55, 0.15)) / max(dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15)), 0.002), 1.15);\n#include <opaque_fragment>'));
+    mat.customProgramCacheKey = () => 'laje10b';
     const m = poe(new THREE.PlaneGeometry(w, h).rotateY(-Math.PI / 2), mat);
     m.position.set(X1 - 0.03, (M.dele.y0 + M.dele.y1) / 2, (M.dele.z0 + M.dele.z1) / 2);
+    // (no alto do encosto, embaixo dela: um toco gasto e o pó que caiu)
+    const giz = [[0, 0.5, 0.075], [0.09, -0.7, 0.035]].map(([dz, a, l]) => new THREE.CylinderGeometry(0.016, 0.019, l, 6).rotateX(Math.PI / 2).rotateY(a).translate(X1 - 0.09, S.encosto - 0.022, M.dele.z1 - 0.42 + dz));
+    poe(mergeGeometries(giz)!, new THREE.MeshLambertMaterial({ color: 0xb8b2c2, emissive: 0x2c2a30 }));
   }
 
   // ── O FOGO DE CHÃO ──
@@ -279,6 +305,7 @@ export function arteEncosta(kit: Kit, U: Luz5, M: Medidas10, boxes: Box[], rects
   const FORCA = 84;
   const luz = kit.light(fx + 0.1, 1.05, fz - 0.1, 0xffc496, FORCA);
   luz.shadow = true;
+  luz.ouve = 0.55; // (baixo e de perto: quem manda aqui é o silêncio; docs/cap5/som.md)
   // as fagulhas
   const NF = 7;
   const fag = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(NF * 3), 3)), new THREE.PointsMaterial({ color: 0xffb02e, size: 2, sizeAttenuation: false, transparent: true, opacity: 0.9, fog: false, depthWrite: false }));
@@ -289,44 +316,61 @@ export function arteEncosta(kit: Kit, U: Luz5, M: Medidas10, boxes: Box[], rects
   {
     const cuia = [[5.72, -5.62], [5.66, -5.1]].map(([x, z]) => new THREE.LatheGeometry([[0.001, 0.012], [0.05, 0.015], [0.088, 0.07], [0.095, 0.12], [0.08, 0.115], [0.05, 0.04], [0.001, 0.035]].map(([a, b]) => new THREE.Vector2(a, b)), 9).translate(x, 0, z));
     poe(mergeGeometries(cuia)!, new THREE.MeshLambertMaterial({ color: 0xa87856, emissive: 0x1c0f0a, side: THREE.DoubleSide }));
+    // A MANTA: lã crua, clara e fria (nada de vermelho perto da chave dele). Jogada: cai larga para fora do braço e se amontoa no assento, com franja nas duas pontas
     const c = document.createElement('canvas');
-    [c.width, c.height] = [32, 64];
+    [c.width, c.height] = [40, 96];
     const g = c.getContext('2d')!;
-    for (let y = 0; y < 64; y++) {
-      const q = y % 16;
-      g.fillStyle = y < 3 || y > 60 ? '#b07a5a' : q === 5 || q === 6 ? '#d8a070' : q === 9 ? '#4a3440' : '#8a5440';
-      g.fillRect(0, y, 32, 1);
-      for (let x = 0; x < 32; x += 2) if ((x + y) % 4 === 0) (g.fillStyle = 'rgba(30,16,14,0.25)'), g.fillRect(x, y, 1, 1);
-    }
+    const q = rng(4243);
+    for (let y = 0; y < 96; y++)
+      for (let x = 0; x < 40; x++) {
+        const franja = y < 7 || y > 88;
+        if (franja && (x % 4 > 1 || (y < 7 ? 7 - y : y - 88) > 4 + ((x >> 2) % 3) * 1.5)) continue;
+        const lista = (y > 13 && y < 17) || (y > 19 && y < 21) || (y > 78 && y < 82) || (y > 74 && y < 76);
+        g.fillStyle = lista ? '#4e4868' : (x + y) % 4 === 0 ? '#8d86a8' : q() < 0.12 ? '#b9b3cf' : '#a29bbd';
+        g.fillRect(x, y, 1, 1);
+      }
     const tx = new THREE.CanvasTexture(c);
     tx.magFilter = tx.minFilter = THREE.NearestFilter;
     tx.generateMipmaps = false;
     tx.colorSpace = THREE.SRGBColorSpace;
-    // (por cima do braço: do assento, sobe, atravessa e cai até perto do chão)
     const [zi, ze, alto] = [S.z0 + 0.02, S.z0 - 0.3, S.y + 0.255];
-    const linha: [number, number][] = [[S.z0 + 0.16, S.y + 0.02], [zi + 0.03, S.y + 0.03], [zi, S.y + 0.12], [zi - 0.02, alto - 0.03], [zi - 0.09, alto], [ze + 0.09, alto], [ze + 0.01, alto - 0.03], [ze - 0.015, S.y], [ze - 0.03, 0.2]];
-    const [nx, pos, uv, idx] = [8, [] as number[], [] as number[], [] as number[]];
-    linha.forEach(([z, y], j) => {
+    // o caminho do pano, da ponta no assento à ponta lá fora: [z, y, o quanto a prega se solta]
+    const linha: [number, number, number][] = [
+      [S.z0 + 0.5, S.y + 0.02, 0.5], [S.z0 + 0.42, S.y + 0.045, 0.9], [S.z0 + 0.33, S.y + 0.035, 0.9], [S.z0 + 0.24, S.y + 0.075, 1.1], [S.z0 + 0.14, S.y + 0.045, 0.8], [zi + 0.05, S.y + 0.1, 0.8], [zi + 0.015, S.y + 0.19, 0.5],
+      [zi - 0.04, alto - 0.005, 0.2], [zi - 0.13, alto + 0.004, 0.15], [ze + 0.07, alto, 0.2], [ze - 0.005, alto - 0.05, 0.5], [ze - 0.025, alto - 0.17, 0.9], [ze - 0.035, S.y - 0.08, 1.2], [ze - 0.045, 0.2, 1.5], [ze - 0.05, 0.1, 1.6],
+    ];
+    const N = linha.length - 1;
+    const [nx, pos, uv, cor, idx] = [18, [] as number[], [] as number[], [] as number[], [] as number[]];
+    linha.forEach(([z, y, solta], j) => {
+      const deita = j < 7;
       for (let i = 0; i <= nx; i++) {
         const u = i / nx;
-        const solta = j > 6 ? 0.025 * Math.sin(u * 13 + 1) * (j - 6) * 0.6 : 0;
-        pos.push(S.x0 + 0.05 + u * 0.44 + 0.012 * j * (u - 0.4), y - (j === linha.length - 1 ? 0.05 * Math.sin(u * 3 + 0.6) : 0), z - Math.abs(solta) - 0.004);
-        uv.push(u, j / (linha.length - 1));
-        if (i < nx && j < linha.length - 1) {
+        // (as pregas correm ao comprido, e se juntam em cima do braço: ali o pano é mais estreito)
+        const w = 0.5 + 0.1 * Math.abs(j - 8) / 7;
+        const p = Math.sin(u * 19 + 0.5 * Math.sin(j * 0.9)) * 0.6 + Math.sin(u * 8.5 + 1.2 + j * 0.25) * 0.4;
+        const sai = 0.028 * solta * (p + 1);
+        const torto = 0.05 * Math.sin(u * 2.6 + 0.4) * (j === 0 || j === N ? 1 : 0);
+        pos.push(S.x0 + 0.33 + (u - 0.5) * w - (deita ? 0.03 : 0), y + (deita ? sai : 0) + (j === N ? torto : 0), z + (deita ? (j === 0 ? torto : 0) : -sai));
+        uv.push(u, j / N);
+        const k = 0.78 + 0.34 * p;
+        cor.push(k, k, k * 1.02);
+        if (i < nx && j < N) {
           const a = j * (nx + 1) + i;
           idx.push(a, a + 1, a + nx + 1, a + 1, a + nx + 2, a + nx + 1);
         }
       }
     });
-    const q = new THREE.BufferGeometry();
-    q.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    q.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-    q.setIndex(idx);
-    q.computeVertexNormals();
-    poe(q, new THREE.MeshLambertMaterial({ map: tx, side: THREE.DoubleSide, emissive: 0x140a08 }));
+    const m = new THREE.BufferGeometry();
+    m.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    m.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    m.setAttribute('color', new THREE.Float32BufferAttribute(cor, 3));
+    m.setIndex(idx);
+    m.computeVertexNormals();
+    poe(m, new THREE.MeshLambertMaterial({ map: tx, vertexColors: true, side: THREE.DoubleSide, alphaTest: 0.5, emissive: 0x4a4458, emissiveMap: tx }));
   }
 
   return {
+    luz,
     anda(t: number) {
       const k = 1 + 0.06 * Math.sin(t * 4.7) + 0.035 * Math.sin(t * 11.9 + 1) + 0.03 * Math.sin(t * 1.3);
       luz.intensity = FORCA * k;

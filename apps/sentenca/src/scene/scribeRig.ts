@@ -29,6 +29,10 @@ import { doisOssos, Folego, giraMundo, giroMundo, Mola, Mola3, Passos, PE_X, PE_
 // capuz, e acompanha o brilho próprio: na boca do poço, em contraluz, quase não há). O AVESSO do pano é quase preto (dentro da manga, por baixo da saia). `uSome`: entrar e sair em PONTILHADO, como o resto do jogo
 // se desfaz, em vez de ficar translúcido (translúcido, viam-se as camadas de dentro da roupa).
 const PANO_PARS = `
+#ifdef ESC_COLO
+varying float vEsAlto;
+uniform float uSenta;
+#endif
 uniform float uSome;
 float esBayer2(vec2 a){ a = floor(a); return fract(a.x / 2.0 + a.y * a.y * 0.75); }
 `;
@@ -55,6 +59,19 @@ const PANO_LUZ = `
 		float esCima = 0.45 + 0.55 * clamp(dot((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, normal) + 0.35, 0.0, 1.0);
 		float esLum = smoothstep(0.004, 0.03, dot(diffuseColor.rgb, vec3(0.333)));
 		outgoingLight += vec3(0.30, 0.27, 0.56) * emissive.r * smoothstep(0.52, 0.86, esF) * esCima * esLum;
+		#ifdef ESC_COLO
+		{
+			// (sentado de frente para quem olha, só a luz separa o colo da queda do pano: em cima das coxas ela bate, do joelho para baixo escurece)
+			float esA = vEsAlto - uSenta;
+			float esUp = dot((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, normal);
+			float esColo = smoothstep(0.2, 0.75, esUp) * smoothstep(0.42, 0.3, esA) * smoothstep(-0.02, 0.08, esA) * esLum;
+			outgoingLight = outgoingLight * (1.0 + 0.3 * esColo) + vec3(0.055, 0.045, 0.09) * esColo;
+			outgoingLight *= 1.0 - 0.5 * smoothstep(0.1, -0.1, esA) * smoothstep(0.6, 0.1, esUp);
+			// (de longe ele tem poucos pontos na tela: a roupa inteira clareia, para o vulto sair da parede)
+			float esLonge = smoothstep(5.0, 11.0, length(vViewPosition)) * esLum;
+			outgoingLight += (outgoingLight * 1.1 + vec3(0.06, 0.055, 0.105)) * esLonge;
+		}
+		#endif
 		if (!gl_FrontFacing) outgoingLight *= 0.12;
 	}
 `;
@@ -63,6 +80,9 @@ const PANO_LUZ = `
 // malhas de triângulos se cortam por um dedo. As mãos (−4) abrem mão disso quando seguram ou mostram o dado, para ele não sumir atrás da palma.
 export const CAMADA = 0.01; // (o atributo vem em centímetros)
 const PARS_CAMADA = `
+#ifdef ESC_COLO
+varying float vEsAlto;
+#endif
 #ifdef ESC_CAMADA
 #else
 attribute float _camada;
@@ -71,6 +91,9 @@ uniform float uMaoLivre;
 `;
 const VERT_CAMADA = `
 	{
+		#ifdef ESC_COLO
+		vEsAlto = (modelMatrix * vec4(transformed, 1.0)).y;
+		#endif
 		#ifdef ESC_CAMADA
 		float esK = ESC_CAMADA;
 		#else
@@ -249,7 +272,8 @@ interface MaoOsso {
 }
 
 // `wind`: brisa nos lugares abertos (0 a 1), mexe a roupa mesmo parado
-export function makeScribeRig(o: { fog?: boolean; wind?: number } = {}): Scribe & { ready: Promise<boolean>; pousos?: () => number; pernas?: () => [THREE.Vector3, THREE.Vector3, number][]; tecido?: () => Pano | null; maoLivre?: () => number } {
+// `colo`: para as cenas que passam `pose.colo` (o Sofá, cap. 5): a luz no colo e a sombra do joelho para baixo
+export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean } = {}): Scribe & { ready: Promise<boolean>; pousos?: () => number; pernas?: () => [THREE.Vector3, THREE.Vector3, number][]; tecido?: () => Pano | null; maoLivre?: () => number } {
   const fallback = makeScribe();
   // (personagem: a conferência de colisão não o mede como objeto; cada sala põe a caixa dele onde ele está, DESIGN.md §124)
   fallback.group.userData.noCollide = true;
@@ -267,6 +291,7 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number } = {}): Scribe 
   const corpo = new THREE.Group();
   let alpha = 1;
   const some: THREE.IUniform = { value: 1 };
+  const senta: THREE.IUniform = { value: 0 }; // (a altura do assento no mundo, só com `colo`)
   const maoLivre: THREE.IUniform = { value: 1 }; // (0: segurando ou mostrando o dado)
   let haloM: THREE.MeshBasicMaterial | null = null;
   let chao: THREE.Mesh | null = null;
@@ -352,7 +377,7 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number } = {}): Scribe 
     const root = cloneSkinned(g.scene);
     let corpoM: THREE.SkinnedMesh | null = null;
     const b: Record<string, THREE.Bone> = {};
-    const soPano = (sh: THREE.WebGLProgramParametersWithUniforms) => pano(sh, some, maoLivre);
+    const soPano = (sh: THREE.WebGLProgramParametersWithUniforms) => ((sh.uniforms.uSenta = senta), pano(sh, some, maoLivre));
     root.traverse((x) => {
       if ((x as THREE.Bone).isBone) b[x.name.replace('mixamorig', '')] = x as THREE.Bone;
       const m = x as THREE.SkinnedMesh;
@@ -366,9 +391,10 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number } = {}): Scribe 
         sm.map.needsUpdate = true;
       }
       // (como no Escrivão de código: o pano tem um brilho próprio de ~25% da cor, para a silhueta não sumir no escuro)
-      const lm = new THREE.MeshLambertMaterial({ map: sm.map, emissive: 0xffffff, emissiveMap: sm.map, emissiveIntensity: 0.25, side: THREE.DoubleSide, fog: o.fog ?? true });
+      const lm = new THREE.MeshLambertMaterial({ map: sm.map, emissive: 0xffffff, emissiveMap: sm.map, emissiveIntensity: o.colo ? 0.33 : 0.25, side: THREE.DoubleSide, fog: o.fog ?? true });
       if (m.isSkinnedMesh && m.name !== 'Chave') corpoM ??= m;
       if (m.name === 'Chave') lm.defines = { ESC_CAMADA: '5.0' };
+      else if (o.colo) lm.defines = { ESC_COLO: '' };
       lm.onBeforeCompile = soPano;
       lm.customProgramCacheKey = () => 'escrivao-pano';
       m.material = lm;
@@ -599,7 +625,9 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number } = {}): Scribe 
       gz0 = gz;
       gyaw0 = gyaw;
       nasceSentado = (pose.sit ?? 0) > 1e-4;
-      passos.frente = PE_Z + (0.4 - PE_Z) * suave((pose.sit ?? 0) * 1.3);
+      passos.arrasta = !!pose.colo;
+      passos.lado = pose.colo?.pes[0] ?? PE_X;
+      passos.frente = PE_Z + ((pose.colo?.pes[1] ?? 0.4) - PE_Z) * suave((pose.sit ?? 0) * 1.3);
       passos.poe(gx, gz, gyaw, sc);
       rig.cloth.reset();
     }
@@ -647,7 +675,8 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number } = {}): Scribe 
     if (sit < 1e-4) chaoY = group.matrixWorld.elements[13];
     else if (nasceSentado) chaoY = group.matrixWorld.elements[13] + SENTA_Y * sc - (pose.banco?.[0] ?? 0.5);
     nasceSentado = nasceSentado && sit >= 1e-4;
-    passos.frente = PE_Z + (0.4 - PE_Z) * suave(sit * 1.3); // (sentado, os pés vêm para baixo dos joelhos)
+    passos.lado = pose.colo?.pes[0] ?? PE_X;
+    passos.frente = PE_Z + ((pose.colo?.pes[1] ?? 0.4) - PE_Z) * suave(sit * 1.3); // (sentado, os pés vêm para baixo dos joelhos)
     passos.passo(dt, gx, gz, gyaw, sc, anda0);
     const wW = M.wW.passo(passos.anda ? THREE.MathUtils.clamp(Math.max(anda0, Math.hypot(passos.vx, passos.vz)) / 0.45, 0, 1) : 0, 5.5, dt);
     const [pL, pR] = passos.pes;
@@ -678,8 +707,8 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number } = {}): Scribe 
     {
       X.set(Math.cos(gyaw + gQ), 0, -Math.sin(gyaw + gQ));
       Y.set(0, 1, 0);
-      const vira = gP - gQ + M.peitoYaw.x;
-      const dobra = 0.3 * frente + 0.04 * sit + 0.42 * sit * (1 - sit) * 1.6 + 0.012 * ruido(t * 0.21, 41) * quieto - 0.018 * ar;
+      const vira = gP - gQ + M.peitoYaw.x + (pose.peito ?? 0) * sit;
+      const dobra = 0.3 * frente + 0.04 * sit + 0.42 * sit * (1 - sit) * 1.6 + 0.012 * ruido(t * 0.21, 41) * quieto - 0.018 * ar - (pose.colo?.recosta ?? 0) * sit;
       giraMundo(b.Spine, X, 0.4 * dobra);
       giraMundo(b.Spine1, X, 0.3 * dobra);
       giraMundo(b.Spine1, Y, 0.4 * vira);
@@ -709,7 +738,7 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number } = {}): Scribe 
       poeGiro(O.pe, _q3.copy(_q1).multiply(O.q0), 1);
     }
     if (chao) {
-      chao.position.set(corpo.position.x, (chaoY - gm[13]) / sc + 0.012, corpo.position.z + 0.06 + 0.12 * sit);
+      chao.position.set(corpo.position.x, (chaoY - gm[13]) / sc + 0.012, corpo.position.z + 0.06 + (pose.colo ? 0.34 : 0.12) * sit);
     }
     // os braços balançam ao contrário dos pés: a mão esquerda com o pé direito
     const vaiPe = THREE.MathUtils.clamp((((pR.x - pL.x) * S + (pR.z - pL.z) * C) / sc / 0.55) * wW, -1, 1);
@@ -847,6 +876,8 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number } = {}): Scribe 
         corpoP.chaoY = chaoY;
         corpoP.press = pose.press;
         corpoP.banco = pose.banco;
+        corpoP.colo = pose.colo;
+        senta.value = chaoY + (pose.banco?.[0] ?? 0.46);
         corpoP.palma = Math.max(M.palma.x, M.reach.x);
         maoLivre.value = 1 - THREE.MathUtils.clamp(Math.max(M.palma.x, M.reach.x, M.grip.x, M.hold.x), 0, 1);
         if (chegou < 4) rig.pano.reset(); // (enquanto a pose se ajeita, o pano nasce assentado nela)
@@ -862,7 +893,7 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number } = {}): Scribe 
     for (const e of olhos) e.scale.y = olhoY * Math.max(0.1, olho);
     brilho = (0.94 + 0.05 * ruido(t * 1.7, 81) + 0.03 * ruido(t * 5.3, 83)) * (0.35 + 0.65 * olho);
     if (haloM) haloM.opacity = 0.9 * brilho;
-    if (chao) (chao.material as THREE.MeshBasicMaterial).opacity = 0.62 * alpha * (1 - 0.8 * sit);
+    if (chao) (chao.material as THREE.MeshBasicMaterial).opacity = 0.62 * alpha * (1 - (pose.colo ? 0.1 : 0.8) * sit);
   };
 
   return {

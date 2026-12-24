@@ -157,8 +157,9 @@ export function createLights(cx: LightsCtx) {
     // o fogo que se ouve: só as luzes de FOGO (laranja: braseiros, tochas, panos, canaletas) crepitam; céu, porta e a luz mágica das frases não
     const hearFire = (sl: Slot) => {
       const c = sl.em!.color;
-      if (((c >> 16) & 255) < 0xf0 || ((c >> 8) & 255) > 0xa8) return;
-      const k = sl.w * Math.min(1, sl.em!.intensity / (40 * (1 + 0.12 * sl.light.position.distanceToSquared(cx.camera.position))));
+      const ouve = sl.em!.ouve ?? 1; // (um fogo de luz mais clara, que a cor não acusa, diz ele mesmo quanto se ouve)
+      if (sl.em!.ouve === undefined && (((c >> 16) & 255) < 0xf0 || ((c >> 8) & 255) > 0xa8)) return;
+      const k = ouve * sl.w * Math.min(1, sl.em!.intensity / (40 * (1 + 0.12 * sl.light.position.distanceToSquared(cx.camera.position))));
       fireNear = Math.max(fireNear, k);
       // o lado do som: a média dos fogos, pesada pelo quanto cada um se ouve (dois iguais, um de cada lado, soam no meio)
       panSum += k * k * cx.panOf(sl.light.position.x, sl.light.position.z);
@@ -211,9 +212,11 @@ export function createLights(cx: LightsCtx) {
       posW(sl.room, sl.em.pos, sl.light.position);
       const near = sl.light.position.distanceToSquared(cx.body.position) < 100 || sl.light.position.distanceToSquared(cx.worldDie.position) < 100;
       const moved = near && (sl.lastBody.distanceToSquared(cx.body.position) > 0.0025 || sl.lastDie.distanceToSquared(cx.worldDie.position) > 0.0025);
-      if (sl.fresh || (moved && (k - turn0 + SHADOW_POOL) % SHADOW_POOL < cx.shadowCfg.perFrame)) {
+      // (`mexe`: a sala avisa que alguém que ela move, um personagem, saiu do lugar; sem isto a sombra dele ficava parada na parede)
+      if (sl.fresh || ((moved || sl.em.mexe) && (k - turn0 + SHADOW_POOL) % SHADOW_POOL < cx.shadowCfg.perFrame)) {
         sl.light.shadow.needsUpdate = true;
         sl.fresh = false;
+        sl.em.mexe = false;
         sl.lastBody.copy(cx.body.position);
         sl.lastDie.copy(cx.worldDie.position);
         cx.shadowsDirty = true;

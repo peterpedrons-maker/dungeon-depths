@@ -62,7 +62,8 @@ const TABELA = {
   esquece: ['voce lembrar perg', 'voce lembrar', 'voce esquecer', 'voce esquecer perg', 'voce lembrar eu'],
   apaga: ['voce condenado perg', 'voce condenado', 'eu condenado perg', 'condenar voce', 'quem condenado'],
   fica: ['eu ajudar voce', 'eu com voce', 'eu ajudar voce perg'],
-  le: ['lancar casa', 'casa lancar', 'denovo', 'atravessar', 'voce absolver', 'ir dado casa', 'conf', 'voce conf', 'voce nome perg', 'pedra', 'voce ele perg', 'casa dado', 'eu', 'voce', 'perg', 'voce ajudar eu', 'juiz', 'voce juiz perg', 'eu esperar voce'],
+  copia: ['eu escrever sentenca'],
+  le: ['escrever sentenca', 'eu escrever', 'voce escrever sentenca', 'lancar casa', 'casa lancar', 'denovo', 'atravessar', 'voce absolver', 'ir dado casa', 'conf', 'voce conf', 'voce nome perg', 'pedra', 'voce ele perg', 'casa dado', 'eu', 'voce', 'perg', 'voce ajudar eu', 'juiz', 'voce juiz perg', 'eu esperar voce'],
 };
 for (const [faz, fs] of Object.entries(TABELA))
   for (const f of fs) {

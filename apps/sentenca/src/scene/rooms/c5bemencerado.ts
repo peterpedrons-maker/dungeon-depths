@@ -17,7 +17,7 @@ import { makeEco } from '../ecos';
 import { solido } from './c4kit';
 import { stairs } from './shell';
 import { andaLuz5, comeca5, curvas, luz5, pisoCom, rocha5, TEMA5 } from './c5arte';
-import { arteBemEncerado, piso9, rocha9, segura, tambores9 } from './c5bemenceradoArte';
+import { arteBemEncerado, juntaPedra, piso9, rocha9, segura, tambores9 } from './c5bemenceradoArte';
 import { alavanca, olhaPara, polidoDe } from './c5kit';
 import { confere, DENTES, pressa, vira } from '../relogioRegra';
 import { diary, diaryStore } from '../../story/diary';
@@ -145,7 +145,9 @@ export function buildC5BemEncerado(ctx: Ctx): Room {
   ])
     solido(B, kit.slab, boxes, [], x0, y0, z0, x1, y1, z1);
   rects.push([PAT.x0, Z0, PAT.x1, PAT.z1, PAT.y]);
+  const antesDaEscada = kit.surfaces.length;
   boxes.push(...stairs(kit, { x0: ESC.x0, x1: ESC.x1, zLow: ESC.zLow, zHigh: PAT.z1, yHigh: PAT.y, n: ESC.n }));
+  juntaPedra(kit, antesDaEscada); // (catorze pedras, dois desenhos)
   const dp = (ESC.zLow - PAT.z1) / ESC.n;
   for (let k = 0; k < ESC.n; k++) {
     const zb = ESC.zLow - k * dp;

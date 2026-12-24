@@ -34,6 +34,19 @@ export function segura<M extends THREE.Material>(m: M, max: number): M {
   return m;
 }
 
+// as pedras soltas que entraram na sala de `de` em diante (os degraus), num desenho por material; continuam sendo pedra da sala
+export function juntaPedra(kit: Kit, de: number) {
+  const por = new Map<THREE.Material, THREE.Mesh[]>();
+  for (const m of kit.surfaces.splice(de) as THREE.Mesh[]) por.set(m.material as THREE.Material, [...(por.get(m.material as THREE.Material) ?? []), m]);
+  por.forEach((ms, mat) => {
+    const junta = new THREE.Mesh(mergeGeometries(ms.map((m) => (m.updateMatrix(), m.geometry.clone().applyMatrix4(m.matrix))))!, mat);
+    junta.castShadow = junta.receiveShadow = true;
+    ms.forEach((m) => (kit.group.remove(m), m.geometry.dispose()));
+    kit.group.add(junta);
+    kit.surfaces.push(junta);
+  });
+}
+
 // ══ A PEDRA ══ a «rocha5», polida embaixo
 export function rocha9(U: Luz5) {
   const m = rocha5(U, { brilho: 1.6, sulcos: 0.6, claro: 1.12 });
