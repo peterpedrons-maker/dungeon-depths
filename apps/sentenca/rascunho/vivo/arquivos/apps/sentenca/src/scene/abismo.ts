@@ -644,6 +644,19 @@ export function bocaGeo(b: Boca, aberta = false) {
   g.setAttribute('color', new THREE.Float32BufferAttribute(cor, 3));
   return g;
 }
+// a parede da galeria da s12 tem só meio metro: a aba de fora da janela e a da boca do tobogã, que entram 75 cm na rocha, saíam do lado de lá, e a da boca
+// ainda atravessava a janela. Aqui elas param dentro da parede, e a da boca, na ombreira da janela
+function naParedeFina(k: BocaId, g: THREE.BufferGeometry) {
+  if (k !== 's12' && k !== 's13') return g;
+  const p = g.attributes.position;
+  const lim = BOCAS.s12.c.x + BOCAS.s12.w / 2 + 0.1;
+  for (let i = 0; i < p.count; i++) {
+    if (k === 's13' && p.getX(i) < lim) p.setX(i, lim);
+    if (k === 's13' && p.getX(i) > 9.75) continue; // (dali para o leste não há galeria: a rocha é funda)
+    if (p.getZ(i) > 0.44) p.setZ(i, 0.44);
+  }
+  return g;
+}
 // uma caixa de pedra lisa, com o tom
 export const bloco = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, k: number | ((x: number, y: number, z: number) => number), seg = 1.2) => {
   const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0, Math.max(1, Math.round((x1 - x0) / seg)), Math.max(1, Math.round((y1 - y0) / seg)), Math.max(1, Math.round((z1 - z0) / seg)));
@@ -894,7 +907,7 @@ export function makeAbismo(kit: Kit, ctx: Ctx, o: AbismoOpts = {}): Abismo {
     pinta(deitada(-12.5, 12.5, -26.5, 0.5, 1.6, (x, z) => 34.6 + 1.5 * (1 - (x / 12.5) ** 2) * (1 - ((z + 13) / 13.5) ** 2) + noise3(x * 0.2, 1, z * 0.2, 29) * 0.5, false), 0.7),
     cal.fora,
     ...degrausGeo(),
-    ...(Object.keys(BOCAS) as BocaId[]).map((k) => bocaGeo(BOCAS[k], abertas.has(k))),
+    ...(Object.keys(BOCAS) as BocaId[]).map((k) => naParedeFina(k, bocaGeo(BOCAS[k], abertas.has(k)))),
     // (a soleira das bocas do alto: uma pedra saltada fecha os pés da borda, que se veem de baixo)
     ...(Object.keys(BOCAS) as BocaId[]).filter((k) => BOCAS[k].c.y > 0.5 && !BOCAS[k].janela).map((k) => {
       const b = BOCAS[k];

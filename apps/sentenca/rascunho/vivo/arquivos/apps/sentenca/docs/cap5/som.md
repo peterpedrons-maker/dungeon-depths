@@ -377,12 +377,12 @@ O quarto mais quieto e mais seco do capítulo (medido: −45, contra −41 a −
 
 > Os quatro arquivos novos (`c5_relogio`, `c5_correntes`, `c5_murmurio`, `c5_assento`; 128 KB) são a 28ª leva, com dois downloads novos, os dois CC0. `AUDIO_VERSION` 33.
 
-## Sofá, s10: o fogo de chão (24/12; ligado; falta o ouvido do Pedro)
+## Sofá, s10: o fogo de chão (24/12; ligado; APROVADO pelo Pedro em 24/12: não mexer sem pedido dele)
 
 - O fogo do chão não soava porque a luz dele é clara, e o motor só ouvia fogo laranja. Agora uma chama pode dizer quanto se ouve (`Emitter.ouve`, em `kit.ts`; `lights.ts`): esta, 0,55.
 - É o crepitar de sempre, baixo: no meio da sala é quase nada, e ao lado dele −37 LUFS. Nada mais mudou na s10.
 
-## Casa Cheia, s11 (24/12; ligada; falta o ouvido do Pedro)
+## Casa Cheia, s11 (24/12; ligada; APROVADO pelo Pedro em 24/12: não mexer sem pedido dele)
 
 Uma casa seca e usada, com gente ocupada. **Ninguém fala:** a única voz do capítulo é a do Escrivão. Nenhum som diz quem falta nem que pedra está errada.
 
@@ -399,7 +399,7 @@ Uma casa seca e usada, com gente ocupada. **Ninguém fala:** a única voz do cap
 - **Com a alavanca embaixo,** a gente ocupada cala e a Casa não respira: só se ouve quem anda.
 - **Medido** (momentâneo, LUFS): passo perto −26 (o do jogador, −27), três vindo de longe −30 a −38, a pedra que se lê −28, as ocupações −33 a −38. O lugar, −41.
 
-## Lugar na Janela, s12 (24/12; ligada; falta o ouvido do Pedro)
+## Lugar na Janela, s12 (24/12; ligada; APROVADO pelo Pedro em 24/12: não mexer sem pedido dele)
 
 | chave de `cap5` | o que é |
 |---|---|

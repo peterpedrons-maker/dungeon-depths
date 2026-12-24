@@ -149,14 +149,14 @@ export function buildC5Parapeito(ctx: Ctx): Room {
   boxes.push({ min: V(ARCO.x + 0.56, 1.88, zN - 0.04), max: V(a1, 2.25, zN + 0.06) }); // (o recorte da folha da parede passa um dedo para dentro da volta)
   const gal = naGaleria([
     chaoDaGaleria(GAL.x0 - 0.3, GAL.x1 + 0.3, CHAO - 0.4, CHAO, -0.35, GAL.z1 + 0.45, 5.4, arco.c.x, ESC.xBaixo),
-    folhaGeo({ o: V(GAL.x0 - 0.2, CHAO - 0.1, GAL.z0), u: X, v: Y, lu: GAL.x1 - GAL.x0 + 0.4, lv: topo - CHAO + 0.2, cell: 0.35, amp: 0, furos, k: 0.5 }),
+    folhaGeo({ o: V(GAL.x0 - 0.2, CHAO - 0.1, GAL.z0), u: X, v: Y, lu: GAL.x1 - GAL.x0 + 0.4, lv: topo - CHAO + 0.2, cell: 0.35, amp: 0, furos: furos.map((b) => (b.janela ? { ...b, w: b.w + 0.3, h: b.h + 0.3, c: b.c.clone().setY(b.c.y - 0.15) } : b)), k: 0.5 }), // (o recorte da janela, um palmo maior que a volta: os quadrados da malha não aparecem no vão)
     folhaGeo({ o: V(GAL.x1 + 0.2, CHAO - 0.1, GAL.z1), u: NEG(X), v: Y, lu: GAL.x1 - GAL.x0 + 0.4, lv: topo - CHAO + 0.2, cell: 0.35, amp: 0, furos: [arco], k: 0.72 }),
     folhaGeo({ o: V(GAL.x0, CHAO - 0.1, GAL.z1 + 0.1), u: NEG(Z), v: Y, lu: GAL.z1 - GAL.z0 + 0.2, lv: topo - CHAO + 0.2, cell: 0.7, amp: 0.1, seed: 42, k: 0.75 }),
     folhaGeo({ o: V(GAL.x1, CHAO - 0.1, GAL.z0 - 0.1), u: Z, v: Y, lu: GAL.z1 - GAL.z0 + 0.2, lv: topo - CHAO + 0.2, cell: 0.7, amp: 0.1, seed: 43, k: 0.75 }),
     folhaGeo({ o: V(GAL.ate - 0.05, GAL.teto, GAL.z0 - 0.1), u: X, v: Z, lu: GAL.x1 - GAL.ate + 0.3, lv: GAL.z1 - GAL.z0 + 0.3, cell: 0.7, amp: 0.1, seed: 44, k: 0.55 }),
     folhaGeo({ o: V(GAL.x0 - 0.2, topo, GAL.z0 - 0.1), u: X, v: Z, lu: GAL.ate - GAL.x0 + 0.3, lv: GAL.z1 - GAL.z0 + 0.3, cell: 0.7, amp: 0.1, seed: 45, k: 0.55 }),
     folhaGeo({ o: V(GAL.ate, GAL.teto - 0.1, GAL.z0 - 0.1), u: Z, v: Y, lu: GAL.z1 - GAL.z0 + 0.2, lv: topo - GAL.teto + 0.2, cell: 0.7, amp: 0, k: 0.6 }),
-    ...furos.map(voltaDeDentro),
+    ...furos.map((b) => voltaDeDentro(b, b.c.x === BOCAS.s12.c.x ? [-99, 6.55] : b.c.x === BOCAS.s13.c.x ? [6.2, 99] : [-99, 99])),
     bocaArco,
     // a escada, com o corrimão de pedra, e a massa do púlpito (com o vão pequeno na face do leste)
     // (as caixas são degrau por degrau, com 40 cm de corrimão: o desenho é o de `escadaDaGaleria`)
@@ -252,7 +252,7 @@ export function buildC5Parapeito(ctx: Ctx): Room {
   rects.push([-0.7, Z0, 5.9, Z0 + 0.55]);
   const nLuz = kit.emitters.length;
   const bz = makeBrazier(kit, ctx, -0.35, Z0 + 0.42, false, 0.62);
-  for (const e of kit.emitters.slice(nLuz)) e.range = 6; // (sem sombra, a luz dele passava pela parede e manchava a moldura da janela)
+  for (const e of kit.emitters.slice(nLuz)) e.range = 6; // (sem sombra, a luz dele passaria pela parede para a galeria)
   boxes.push({ min: V(-0.6, 0, Z0 + 0.17), max: V(-0.1, 0.72, Z0 + 0.67) });
 
   // ══ AS LOUSAS ══ uma casa por palavra: vazia, ACIMA, ABAIXO. Cada toque passa à seguinte

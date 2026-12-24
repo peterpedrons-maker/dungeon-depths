@@ -42,8 +42,15 @@ export function pedraDaGaleria() {
 }
 
 // a volta de uma boca, vista de dentro: em silhueta. Um dedo mais estreita que a do abismo, para o fim escuro do túnel de lá não aparecer pela emenda
-export function voltaDeDentro(b: Boca) {
+// `limite`: até que x vão as abas de fora dela (as da boca do tobogã atravessavam a janela, e as da janela, a boca: uma folha de pedra solta no vão)
+export function voltaDeDentro(b: Boca, [x0, x1]: [number, number]) {
   const g = bocaGeo({ ...b, w: b.w - 0.07, h: b.h - (b.janela ? 0.06 : 0.035), c: b.janela ? b.c.clone().setY(b.c.y + 0.025) : b.c }, true);
+  // (os dois anéis de fora, mais para dentro da parede: rentes a ela, furavam-na em lasca nos cantos do peitoril)
+  const p = g.attributes.position;
+  const M = b.janela ? 26 : 23;
+  for (let i = 0; i < 2 * M; i++) p.setXYZ(i, p.getX(i) - b.n[0] * 0.25, p.getY(i), p.getZ(i) - b.n[1] * 0.25);
+  // (o avental, os quatro últimos pontos, também)
+  for (let i = 0; i < p.count; i++) if (i < 2 * M || (!b.janela && i >= p.count - 4)) p.setX(i, Math.min(x1, Math.max(x0, p.getX(i))));
   const c = g.attributes.color;
   for (let i = 0; i < c.count; i++) c.setXYZ(i, c.getX(i) * 0.42, c.getY(i) * 0.42, c.getZ(i) * 0.42);
   return g;
