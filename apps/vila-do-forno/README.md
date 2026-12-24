@@ -85,7 +85,7 @@ Mudou um lugar em `src/mapa.js`? Rode `node lugares.mjs` antes de refazer a maqu
 `public/casa_<nome>.*`. O que há dentro de cada casa, quem mora nela, as portas que abrem e o que as trancadas respondem ficam em `src/casas.js`. Uma casa nova: a sala
 em `casas.py`, a entrada em `CASAS` e a porta em `PORTAS`. Quem vive só dentro de casa (Dona Filó, Seu Damião) está na folha `gente2`.
 
-**Conferência:** `node simula.mjs` joga milhares de lutas sem tela e mede o equilíbrio (rode depois de mudar um número);
+**Conferência:** `node simula.mjs` joga milhares de lutas sem tela e mede o equilíbrio (rode depois de mudar um número); `node afina.mjs` acha os números dos adversários para as metas de dificuldade;
 `node evolui.mjs` confere os caminhos da evolução; `python3 mede.py`, a régua dos tamanhos; `node comitiva.cjs`, se os companheiros guardam distância;
 `node mapa.cjs` abre a aba Mapa em vários momentos; `node duelo.cjs` encontra o mascarado com os três times, perde, volta e vence; `node equipar.cjs [pc|pe]` prova os amuletos, compra, veste, tira e abre os seis baús; `node casas.cjs [pc|pe|dt]` entra em todas as casas, olha tudo e bate nas trancadas; `node viagem.cjs` faz a viagem a Nogueiral pelos botões e mede se tudo se alcança a pé;
 `node raizes.cjs` atravessa a masmorra inteira, das piras ao chefe, e mede o que se alcança a cada portão;
