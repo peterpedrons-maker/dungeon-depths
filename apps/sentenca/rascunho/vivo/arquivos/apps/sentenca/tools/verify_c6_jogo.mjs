@@ -114,7 +114,7 @@ async function papelempe() {
   await vai(-6.2, -2.5, -25, 0.4, -2.5);
   await page.waitForTimeout(500);
   await foto('s1_fresta');
-  ok(await risca('peso', -4.7, -6.4, -4.7, 5.35, -0.95), 's1: do chão, o dado se crava na pedra do alto');
+  ok(await risca('peso', -4.7, -6.4, -4.7, 5.45, -1.65), 's1: do chão, o dado se crava na pedra do alto');
   ok(await ate(() => !window.__c6papel().placa), 's1: a pedra deixa de pesar, e a placa sobe');
   await foto('s1_pedra');
   await recolhe(1);

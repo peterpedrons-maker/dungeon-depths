@@ -17,6 +17,6 @@ const roda = async (q, nome, casos) => {
   }
   await browser.close();
 };
-if (process.argv[2] === '1') await roda('cap6=1&ir=papelempe', 'Papel em Pé', [['peso', -4.7, -7, -4.7, 5.35, -0.95], ['peso', -3, -8, -4.7, 5.35, -0.95], ['peso', -6.4, -5, -4.7, 5.35, -0.95]]);
+if (process.argv[2] === '1') await roda('cap6=1&ir=papelempe', 'Papel em Pé', [['peso', -4.7, -7, -4.7, 5.45, -1.65], ['peso', -3, -8, -4.7, 5.45, -1.65], ['peso', -6.4, -5, -4.7, 5.45, -1.65]]);
 else await roda('cap6=1&ir=porumtriz', 'Por um Triz', [['Q2', -1.4, -3.6, 1.05, 8.65, -8.97], ['Q2', 0.4, -4, 1.05, 8.65, -8.97], ['peso3', 5.8, -6, 3.5, 0.75, -7.1], ['Q1', -1.4, -4.4, 1.05, 6.75, -8.97],['Q1', -3, -3.4, 1.05, 6.75, -8.97]]);
 console.log(erros);

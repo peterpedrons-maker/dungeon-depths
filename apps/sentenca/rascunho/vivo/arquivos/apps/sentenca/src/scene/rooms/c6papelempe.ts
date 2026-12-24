@@ -36,7 +36,7 @@ const SALA = {
   ],
   "porta": {"palavras": ["placa", "acima"], "y": 3.55, "larg": 1.5},
   "misula": {"rect": [-6.2, -1.8, -3.2, 0], "y": 4.2, "alto": 0.95, "nome": ["placa"]},
-  "placa": {"p": [-4.7, -0.95], "half": 0.8, "pedra": [1.2, 1.6, 1.2]},
+  "placa": {"p": [-4.7, -0.95], "half": 0.8, "pedra": [1.2, 1.6, 1.4]},
   "fresta": {"z": [-2.75, -2.25], "y": [0.9, 7], "fundo": {"x": -25.6, "z": [-5, 11], "y": [-15, 8]}},
   "agua": {"x": [3.3, 4.1], "z": [-17.2, -8.2], "trinca": -8.1},
   "custo": {"arremesso": 5, "recolher": 2, "eco": 4, "andar": 3, "tentar": 10, "pensar": 480}
@@ -164,7 +164,7 @@ export function buildC6PapelEmPe(ctx: Ctx): Room {
     porta,
     nome,
     // (o efeito de uma face: o peso na placa. A pedra fica onde está e deixa de pesar)
-    { id: 'peso', caixa: pedraBox, alvo: V(px, MY + 1.15, pz), corpo: () => [pedra], junto: () => [laje], riscar: (on) => void (PEDRA.opacity = on ? 0.4 : 1) },
+    { id: 'peso', caixa: pedraBox, alvo: V(px, MY + 1.25, pz - sd / 2), corpo: () => [pedra], junto: () => [laje, ...nome.corpo!()], riscar: (on) => void (PEDRA.opacity = on ? 0.4 : 1) },
   ];
 
   // ══ A LUZ: nenhum fogo (a legenda: «Luz sem fogo»). A escrita é a luz (docs/cap6/arte.md); aqui, luzes frias sem chama ══
