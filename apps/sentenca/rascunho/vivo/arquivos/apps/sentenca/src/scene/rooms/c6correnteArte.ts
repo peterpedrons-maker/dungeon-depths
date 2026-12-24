@@ -199,7 +199,7 @@ export function sombraS6(geo: THREE.BufferGeometry, atraves: boolean) {
     blendEquation: THREE.MinEquation,
     blendSrc: THREE.OneFactor,
     blendDst: THREE.OneFactor,
-    vertexShader: 'uniform float uH; void main(){ vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); vec4 m = modelViewMatrix * vec4(0.0, 1.0, 0.0, 1.0); m.z -= 0.2; m = projectionMatrix * m; gl_Position = vec4(p.xy, m.z / m.w * p.w, p.w); gl_PointSize = clamp(mix(0.092, 0.128, smoothstep(1.8, 5.0, p.w)) * projectionMatrix[1][1] * 0.5 * uH / p.w, 1.0, 90.0); }', // (a profundidade é uma só, a do meio dele: sem riscos por dentro),
+    vertexShader: 'uniform float uH; void main(){ vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); vec4 m = modelViewMatrix * vec4(0.0, 1.0, 0.0, 1.0); m.z -= 0.2; m = projectionMatrix * m; gl_Position = vec4(p.xy, m.z / m.w * p.w, p.w); gl_PointSize = clamp(mix(0.05, 0.128, smoothstep(1.0, 4.5, p.w)) * projectionMatrix[1][1] * 0.5 * uH / p.w, 1.0, 90.0); }', // (a profundidade é uma só, a do meio dele: sem riscos por dentro),
     fragmentShader: 'uniform float uK; void main(){ vec2 q = gl_PointCoord - 0.5; if (dot(q, q) > 0.25) discard; gl_FragColor = vec4(vec3(uK), 1.0); }',
   });
   const p = enfeite(new THREE.Points(geo, m));

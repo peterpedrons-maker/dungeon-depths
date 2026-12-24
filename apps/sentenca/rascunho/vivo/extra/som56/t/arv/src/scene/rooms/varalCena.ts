@@ -601,8 +601,8 @@ export function cenaVaral(kit: Kit, ctx: Ctx, C: VaralLugar) {
       if (pontoT > 0.8) pensamento(ctx.flag('sofa5faltou') ? C6_VARAL.ponto : C6_VARAL.soPonto, 'varal6soponto', 0);
     }
     if (!presente) return;
-    // viu tudo e saiu: os dois se vão com ele fora da sala
-    if (!ctx.here() && ctx.flag('conta6') && ctx.flag('varal6ponto')) {
+    // viu tudo e saiu: os dois se vão com ele fora da sala (quem passou direto: a s13 põe `varal6fim` quando ele entra nela)
+    if (!ctx.here() && (ctx.flag('varal6fim') || (ctx.flag('conta6') && ctx.flag('varal6ponto')))) {
       ctx.milestone('varal6fim');
       return acaba();
     }

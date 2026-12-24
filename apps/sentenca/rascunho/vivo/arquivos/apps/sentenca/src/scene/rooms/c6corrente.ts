@@ -23,9 +23,10 @@ import { CASA_F, CASA_S, casaPontos } from './c4casaPontos';
 import { stairs } from './shell';
 import { olhaPara } from './c5kit';
 import { comeca6, lamina, TEMA6, type LaminaDef } from './c6kit';
+import { pelaPortaX, semCostas } from './c6corte';
 import { corredor6, emCinza, noQuadro } from './c6arte';
 import { caixaS6, comecaS6, DA_COMPRIDA, luzDaGente, paraLaS6, pedrasNoMeio, poseS6, remateS6, saidaS6, sombraS6 } from './c6correnteArte';
-import { passosDosEcos } from './c6som';
+import { arDaVisita, passosDosEcos } from './c6som';
 import type { Inscription } from '../inscription';
 import type { Box, Ctx, Rect, Riscavel, Room } from '../types';
 import { C6_CORRENTE } from '../../story/c6textos';
@@ -219,6 +220,8 @@ export function buildC6Corrente(ctx: Ctx): Room {
   ];
   const aberta = (id: string) => ctx.nao.naoE(id);
   const fechada = (id: string) => !aberta(id);
+  const doRetrato = pelaPortaX(kit, { x: X0, z: SALA.mundo.entrada.z, y: PAT.y, dir: 1 }, () => false); // (vista da s5)
+  const costas = semCostas(kit);
   const paraLa = paraLaS6(kit, SALA); // (da s5, a comprida tapa tudo isto)
   DA_COMPRIDA.tapa = () => ctx.here() && ctx.player.pos.x > SALA.laminas[0].c + 0.3 && fechada('V');
   // (o dado, o eco, ou dois que se acharam ali; quem só está passando não conta)
@@ -293,7 +296,7 @@ export function buildC6Corrente(ctx: Ctx): Room {
     fog: { color: '#0a0a0c', near: 20, far: 44 },
     ambient: { color: 0x9a9aa2, intensity: 1.7 },
     boxes: [...boxes, ...kit.boxes],
-    ambience: { size: 0.6 },
+    ambience: arDaVisita(ctx, SALA.laminas, { x: AV.senta[0], z: AV.senta[1] }, () => solved), // (docs/cap6/som.md)
     surfaceAt: () => 'stone',
     eco: true,
     nao: true,
@@ -340,6 +343,7 @@ export function buildC6Corrente(ctx: Ctx): Room {
       for (const c of corpos) {
         const p = c.p;
         c.k += ((p.junto ? 1 : 0) - c.k) * Math.min(1, dt * (p.junto ? 1.6 : 6)); // (acham-se devagar)
+        if (!p.junto && c.k < 0.002) c.k = 0; // (separados de vez: o próximo encontro volta a soar)
         c.x = REGRA.faixas[p.faixa].x + c.dx * (1 - c.k);
         const quer = p.d > 0 ? 0 : Math.PI;
         c.yaw += Math.atan2(Math.sin(quer - c.yaw), Math.cos(quer - c.yaw)) * Math.min(1, dt * 5);
@@ -375,6 +379,8 @@ export function buildC6Corrente(ctx: Ctx): Room {
       forro.visible = doorK > 0 && daPorta;
       paraLa.visible = ctx.here() || q.x > X0 - 0.6 || !fechada('V');
       A.anda(kit);
+      doRetrato(olho, ctx.here());
+      costas(olho);
       le(dt);
       nicho.update(dt, t);
       for (const l of laminas) l.anda(dt);

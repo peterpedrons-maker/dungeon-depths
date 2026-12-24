@@ -205,7 +205,7 @@ export function cenaVaral(kit: Kit, ctx: Ctx, C: VaralLugar) {
       giz.gesto('olhaD', rel);
       aponta = false;
       if (ctx.flag('conta6')) break;
-      while (dista(K.x, K.z) < 6.5) yield; // (só quem se afasta e volta o vê apontar outra vez)
+      while (dista(K.x, K.z) < 6.5 && foraT < 3) yield; // (só quem se afasta, ou lhe vira as costas, e volta o vê apontar outra vez)
       viuT = 0;
       while (viuT < 0.5) yield;
     }

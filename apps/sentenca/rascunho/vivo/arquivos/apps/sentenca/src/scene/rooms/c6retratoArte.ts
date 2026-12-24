@@ -70,7 +70,7 @@ export function comecaS5(S: SalaS5) {
     ex6 *= exp(-max(P6.x - ${n3(E.rect[2] - 0.3)}, 0.0) * 0.36); // (pelo corredor, ela acaba)
     ex6 *= 0.72 + 0.5 * ru6(vec2(P6.x + P6.z, P6.y * 0.7) * 0.9);
   }`;
-  const QUENTE = `smoothstep(${n3(E.alto - 13)}, ${n3(E.alto - 2)}, vP6.y)`;
+  const QUENTE = `smoothstep(${n3(E.alto - 13)}, ${n3(E.alto - 2)}, vP6.y)`; // i18n-ok
   return {
     U,
     P,
@@ -455,8 +455,8 @@ export function correntesS5(kit: Kit, A: ArteS5, S: SalaS5) {
         lz *= 0.62 + 0.55 * step(p.x, 0.0) + 0.5 * smoothstep(0.012, 0.0, d);
         float w = smoothstep(${n3(E.alto - 13)}, ${n3(E.alto - 2)}, vY);
         lz = min(lz, 0.42);
-        gl_FragColor = vec4(mix(vec3(lz), lz * vec3(1.95, 0.98, 0.13), w) * uDim, 1.0);
-      }`,
+        gl_FragColor = vec4(mix(vec3(lz), lz * vec3(1.95, 0.98, 0.13), w) * uDim, 1.0); // i18n-ok
+      }`, // i18n-ok
   });
   const malha = enfeite(new THREE.Mesh(g, m));
   malha.frustumCulled = false;
@@ -522,8 +522,8 @@ export function corredorDaCidade(): (pts: [number, number][], y: number) => Corr
         const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
         const [dx, dz] = [(b[0] - a[0]) / L, (b[1] - a[1]) / L];
         const p = (u: number, h: number, l: number) => V(a[0] + dx * u - dz * l, y + h, a[1] + dz * u + dx * l);
-        for (const s of [-1, 1]) for (const [h0, h1, e] of [[0, 0.7, 0.34], [0.7, 1.25, 0.26], [1.25, 1.95, 0.36], [1.95, 2.42, 0.27]]) M.ret(L - 0.34 - e, L - 0.34, h0, h1, -0.02, 0.075, (u, h, d) => p(u, h, s * (W - d)), { k: 1.5, q: 0.02 });
-        M.bloco([[L - 0.72, -W], [L - 0.34, -W], [L - 0.34, W], [L - 0.72, W]], -0.02, 0.2, (u, l, d) => p(u, c.h - d, l), { k: 1.45, q: 0.03 });
+        for (const s of [-1, 1]) for (const [h0, h1, e] of [[0, 0.7, 0.34], [0.7, 1.25, 0.26], [1.25, 1.95, 0.36], [1.95, 2.42, 0.27]]) M.ret(L - 0.34 - e, L - 0.34, h0, h1, -0.02, 0.075, (u, h, d) => p(u, h, s * (W - d)), { k: 1.12, q: 0.02 });
+        M.bloco([[L - 0.72, -W], [L - 0.34, -W], [L - 0.34, W], [L - 0.72, W]], -0.02, 0.2, (u, l, d) => p(u, c.h - d, l), { k: 1.1, q: 0.03 });
       }
       const [q, o] = [pts[0], pts[1]];
       const L = Math.hypot(q[0] - o[0], q[1] - o[1]) || 1;

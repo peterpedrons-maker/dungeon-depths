@@ -113,6 +113,7 @@ export function buildC6Fundo(ctx: Ctx): Room {
       }),
     );
   const cena = cenaVaral(kit, ctx, { sala: SALA.sala, contador: SALA.contador, ela: SALA.ela, fileiras: SALA.fileiras, resposta: SALA.resposta, ponto: SALA.ponto, casas, corpo, livre });
+  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__c6fundoLimpa = () => casas.forEach((c) => ctx.chalk.clear(c.mesh));
   if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__c6fundo = () => ({ ...cena.estado(), casas: casas.map((c) => ({ c: c.c.toArray(), n: c.n.toArray(), r: c.r.toArray() })) });
 
   const groundY = (x: number, z: number) => {

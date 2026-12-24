@@ -1,49 +1,89 @@
 R='/home/user/dungeon-depths/apps/sentenca/'
-T={}
-def ed(f,a,b,n=1):
-    s=T.get(f) or open(R+f).read()
-    assert s.count(a)==n,(f,s.count(a),a[:90]); T[f]=s.replace(a,b)
-M='src/scene/musicConto.ts'; A='src/scene/audio.ts'; C='tools/conto_audio.mjs'
-ed(M,"const PE4 = 0.625; // o pé dela, batendo: o plano 1 são oito batidas","const PE4 = 0.6684; // o pé dela, batendo (`bate`, ui/conto/perguntar4.ts: 2π/9,4): ele cai no contratempo da frase")
-ed(M,"    // o dado rola: a nota não sai do lugar;","""    // o livro escorrega por baixo da roupa (o fagote, de meio em meio tom), e um jeito de anca o põe no lugar (0,7 s depois)
-    case 'c4escapa':
-      [57, 56, 55, 54].forEach((m, i) => fag(m, 0.08 + i * 0.13, 0.3 - i * 0.02, 0.06));
-      fag(57, 0.7, 0.42, 0.07);
-      pizz(57, 0.7, 0.5, -0.1, 0.4);
-      return soma;
-    // o dado rola: a nota não sai do lugar;""")
-ed(M,"[0, 0.08, 0.17, 0.27, 0.39, 0.53, 0.7, 0.92].forEach((t, i) => harpa(","[0, 0.07, 0.15, 0.24, 0.35, 0.48, 0.63, 0.8].forEach((t, i) => harpa(")
-ed(M,"for (let k = 0; k < 11; k++) timp(40, k * 0.105,","for (let k = 0; k < 9; k++) timp(40, k * 0.1,")
-i=T[M].index("      fag(52, 0.42, 0.4, 0.08);"); j=T[M].index("      return { notas: out, solta: 0.04 };",i)
-T[M]=T[M][:i]+"""      fag(52, 0.2, 0.4, 0.06);
-      fag(45, 0.37, 0.46, 0.2);
-      pizz(45, 0.37, 0.5, 0, 0.45);
-      const p = 0.34;
-      const t = 1.05;
-      canta('flute', [[76, 1], [73, 1], [74, 2 / 3], [73, 1 / 3], [71, 1], [69, 2]], t, p, 0.27, { pan: 0.25, solto: 0.05, verb: 0.5 });
-      canta('clarinet', [[73, 1], [69, 1], [71, 2 / 3], [69, 1 / 3], [68, 1], [64, 2]], t, p, 0.22, { pan: -0.25, solto: 0.05, verb: 0.5 });
-      chao(t, 45, 52, [61, 64], 0.85, p);
-      chao(t + 2 * p, 38, 40, [62, 68], 0.85, p);
-      const f = t + 4 * p;
-      [45, 57].forEach((m) => pizz(m, f, 0.55, 0, 0.5));
-      fag(45, f, 0.38, 0.25);
-      [57, 61, 64, 69].forEach((m, i) => harpa(m, f + i * 0.03, 0.22, -0.1 + i * 0.1, 1.2));
-"""+T[M][j:]
-ed(M,"canta('clarinet', JM, 0, b, 0.42,","canta('clarinet', JM, 0, 0.625, 0.42,")
-ed(M,"pizz(m, i * b, 0.36,","pizz(m, i * 0.625, 0.36,")
-ed(M,"long('clarinet', 70, 5 * b, 5 * b + 7,","long('clarinet', 70, 5 * 0.625, 5 * 0.625 + 7,")
-ed(A,"      // a rua, e o pé dela, na batida: nos contratempos da frase; quando ela para no degrau, dobra (3,75 s em diante)\n","      // a rua, e o pé dela, no contratempo da frase, até ela se inclinar para a barriga dele\n")
-ed(A,"[0.625, 1.875, 3.125, 3.75, 4.0625, 4.375, 4.6875].forEach((t, i) => s('step_stone_l', i < 3 ? 0.13 : 0.15 + 0.02 * (i - 3), 1.12, t, 0.12, 0.35, 2600));","[0.334, 1.003, 1.671, 2.34, 3.008].forEach((t, i) => s('step_stone_l', i < 4 ? 0.13 + 0.012 * i : 0.07, 1.12, t, 0.12, 0.35, 2600));")
-ed(A,"      case 'c4rola': s('roll', 0.18, 1.15, 0, 0.15, 0.25, 4600, 1.1); [0.05, 0.22, 0.46, 0.8]","      case 'c4escapa': s('swap1', 0.06, 1.1, 0.05, 0.12, -0.15, 2600); s('swap2', 0.11, 0.9, 0.7, 0.12, -0.15, 2400); s('put2', 0.09, 0.7, 0.71, 0.12, -0.15, 1200); break;\n      case 'c4rola': s('roll', 0.18, 1.15, 0, 0.15, 0.25, 4600, 0.85); [0, 0.185, 0.405, 0.78]")
-ed(A,"juiz('ele', 0.12, 1, 0.62,","juiz('ele', 0.12, 1, 0.32,")
-ed(A,"s('book_flip2', 0.17, 1, 0.42,","s('book_flip2', 0.17, 1, 0.5,")
-ed(A,"0.07 - i * 0.012, 1, 0.55 + i * 0.36,","0.07 - i * 0.012, 1, 0.25 + i * 0.33,")
-ed(A,"case 'c4po': [0, 0.16, 0.34, 0.55, 0.8, 1.1].forEach((t, i) => s(i % 2 ? 'step_rubble_l' : 'step_rubble_r', 0.1 - i * 0.013, 1.6 + (i % 3) * 0.2, t,","case 'c4po': [0, 0.14, 0.3, 0.48, 0.7, 0.98].forEach((t, i) => s(i % 2 ? 'step_rubble_l' : 'step_rubble_r', 0.1 - i * 0.013, 1.6 + (i % 3) * 0.2, 1.05 + t,")
-ed(A,"s('swap2', 0.1, 0.95, 0.6, 0.15, 0.05, 3200)","s('swap2', 0.1, 0.95, 1.13, 0.15, 0.05, 3200)")
-for a,b in (("[5.0, 0, [[0, 'c4rua']]]","[5.0, 0, [[0, 'c4rua'], [1.45, 'c4escapa']]]"),
- ("[[1.2, 'c4livro'], [1.9, 'c4ri'], [3.0, 'c4leem']]","[[1.62, 'c4livro'], [2.05, 'c4ri'], [3.05, 'c4leem']]"),
- ("[2.0, 'c4glifo'], [2.35, 'c4glifo'], [2.7, 'c4glifo'], [3.2, 'c4glifo']","[1.5, 'c4glifo'], [1.8, 'c4glifo'], [2.15, 'c4glifo'], [3.34, 'c4glifo']"),
- ("[[1.2, 'c4pousa']]","[[1.0, 'c4pousa']]"),
- ("[[0.6, 'c4po'], [2.0, 'c4manta'], [3.0, 'c4alivio'], [3.7, 'c4vao']]","[[0.55, 'c4po'], [2.42, 'c4manta'], [2.85, 'c4alivio'], [3.35, 'c4vao']]"),
- ("[[0.4, 'c4dobra'], [2.4, 'c4olha'], [3.2, 'c4foge']","[[0.62, 'c4dobra'], [2.4, 'c4olha'], [2.95, 'c4foge']")): ed(C,a,b)
-for f,s in T.items(): open(R+f,'w').write(s)
+def ed(f,subs):
+    s=open(R+f,encoding='utf8').read()
+    for a,b in subs:
+        assert s.count(a)==1,(f,s.count(a),a[:90])
+        s=s.replace(a,b)
+    open(R+f,'w',encoding='utf8').write(s)
+ed('src/scene/rooms/c4historia.ts',[
+("export function sinoChama(","const anota = (n: ContoN, onde: string) => {\n  if (import.meta.env.DEV) ((globalThis as Record<string, unknown[]>).__sinos ??= []).push(`a${n} ${onde}`); // (testes)\n};\nexport function sinoChama("),
+("    ctx.sfx('sino', `a${n}`, de, 0.55);\n","    ctx.sfx('sino', `a${n}`, de, 0.55);\n    anota(n, 'fora');\n"),
+("          ctx.sfx('sino', `a${n}`, o.sino, 0.9);\n","          ctx.sfx('sino', `a${n}`, o.sino, 0.9);\n          anota(n!, 'praca');\n"),
+("some: quem.map((q) => +q.v.toFixed(2)) }),","some: quem.map((q) => +q.v.toFixed(2)), raio: quem.map((q) => +Math.hypot(q.fig.points.position.x - P.x, q.fig.points.position.z - P.z).toFixed(2)) }),"),
+])
+ed('src/scene/rooms/c4osqueficaram.ts',[("      conta: conta.estado(),\n","      conta: conta.estado(),\n      riscos: conta.riscos.map((m) => m.visible),\n")])
+ed('tools/verify_c6_jogo.mjs',[
+("async function salva(sala, meta, marcos) {","async function salva(sala, meta, marcos, busca = 'cap6=1') {"),
+("  await page.goto(`${URL0}?cap6=1&titulo=0&splash=0&lang=pt`, { waitUntil: 'domcontentloaded', timeout: 180000 });\n  await pronto();\n  const ate = (f, arg, ms = 60000)","  await page.goto(`${URL0}?${busca}&titulo=0&splash=0&lang=pt`, { waitUntil: 'domcontentloaded', timeout: 180000 });\n  await pronto();\n  const ate = (f, arg, ms = 60000)"),
+("// a s6: a pressa que falta","""// a 4ª história do Contador, «Perguntar Não Ofende» (docs/cap6/historia4.md): o alto do elevador, as quatro badaladas, a praça reunida, «Ouvir», o filme pulado, o dedo
+// e o passo atrás, o desenho no muro, as folhas no caderno, e o jogo recarregado; e, sem a chave do capítulo 6, nada disto. As outras três, chamadas como antes
+async function conto4() {
+  const DELAS = [...MARCOS, 'vida6', 'portas', 'conto1', 'conto2', 'sino5', 'beira5', 'conto3'];
+  const pensa = (p) => p.evaluate(() => /Um sino|Estão todos/.test(document.body.innerText));
+  const { page, cx, pronto, ate } = await salva('Retrato', { room: 95, x: -14.75, z: -16, feet: 26 }, DELAS);
+  const foto = (n) => FOTOS && page.screenshot({ path: `${FOTOS}/c6_${n}.png`, timeout: 120000 });
+  const hist = () => page.evaluate(() => window.__historia.estado());
+  const sinos = () => page.evaluate(() => (window.__sinos ?? []).join(', '));
+  // quem chama quem: o marco de cada uma e a ordem (a 3ª, se ainda não foi ouvida, vem antes da 4ª)
+  const ordem = await page.evaluate(async () => {
+    const { conto } = await import('/src/story/conto.ts');
+    const { progressStore } = await import('/src/story/progress.ts');
+    const s0 = progressStore.get();
+    const quem = (...f) => (progressStore.set({ ...s0, flags: Object.fromEntries(f.map((k) => [k, true])) }), conto.pendente());
+    const r = [quem(), quem('portas'), quem('portas', 'conto1'), quem('portas', 'conto1', 'deslizar'), quem('portas', 'conto1', 'deslizar', 'conto2'), quem('portas', 'conto1', 'deslizar', 'conto2', 'sino5'), quem('portas', 'conto1', 'deslizar', 'conto2', 'sino5', 'cidade6'), quem('portas', 'conto1', 'deslizar', 'conto2', 'sino5', 'conto3', 'cidade6'), quem('portas', 'conto1', 'deslizar', 'conto2', 'sino5', 'conto3', 'cidade6', 'conto4')];
+    progressStore.set(s0);
+    return JSON.stringify(r);
+  });
+  ok(ordem === '[null,1,null,2,null,3,3,4,null]', `conto4: cada história, chamada pelo marco dela, e na ordem ${ordem}`);
+  ok(await ate(() => window.__c6retrato().cabine >= 36 && window.__mdd.flags().cidade6 === true, null, 120000), 'conto4: o elevador chega ao alto, e o caminho da cidade abre');
+  ok(await ate(() => (window.__sinos ?? []).length === 1, null, 60000) && (await sinos()) === 'a4 fora', `conto4: o sino chama, quatro vezes, de longe (${await sinos()})`);
+  await page.waitForTimeout(6000);
+  ok((await sinos()) === 'a4 fora' && !(await pensa(page)), 'conto4: uma vez só, e ele não pensa nada');
+  const cid = await page.evaluate(() => window.__mdd.rooms().findIndex((r) => r.n.endsWith('Os Que Ficaram')));
+  const vai = (x, z, a, b, c, f = 0) => page.evaluate(([i, x, z, a, b, c, f]) => window.__mdd.placeIn(i, x, z, Math.atan2(-(a - x), -(c - z)), Math.atan2(b - 1.6 - f, Math.hypot(a - x, c - z)), f), [cid, x, z, a, b, c, f]);
+  await vai(-2, -28, -2, 1.6, -40);
+  ok(await ate(() => window.__historia.estado().f === 'reunidos' && window.__historia.estado().n === 4, null, 60000), 'conto4: na cidade, a roda já está formada');
+  ok(await ate(() => (window.__sinos ?? []).length === 2, null, 60000) && (await sinos()) === 'a4 fora, a4 praca', `conto4: e o sino da praça toca outra vez (${await sinos()})`);
+  const [mx, mz] = [9.45, -50.5];
+  await vai(mx - 7.4, mz, mx, 1.5, mz);
+  ok(await ate(() => window.__historia.estado().f === 'livre', null, 60000), 'conto4: ao chegar perto, o olhar pela roda, e ele fica livre');
+  await page.waitForTimeout(1500);
+  ok(!(await pensa(page)), 'conto4: nenhum pensamento');
+  await foto('conto4_reunidos');
+  await vai(mx - 2.4, mz, mx, 1.5, mz);
+  ok(await ate(() => window.__mdd.inv().prompt === 'Ouvir'), 'conto4: «Ouvir»');
+  const raio = (await hist()).raio;
+  await page.keyboard.press('e');
+  ok(await ate(() => window.__historia.estado().f === 'filme'), 'conto4: o filme');
+  await page.waitForTimeout(5000);
+  await foto('conto4_filme');
+  await vai(mx - 6.6, mz - 0.9, mx, 1.6, mz - 0.6);
+  await page.keyboard.press('Escape');
+  ok(await ate(() => window.__historia.estado().f === 'dispersa' && window.__mdd.flags().conto4 === true), 'conto4: pulado com Esc, o marco fica');
+  await foto('conto4_dedo');
+  ok(await ate(() => window.__historia.estado().t > 2, null, 60000), 'conto4: de volta à praça');
+  await foto('conto4_passo');
+  const r2 = (await hist()).raio;
+  ok(r2.every((r, k) => r - raio[k] > 0.08 && r - raio[k] < 0.42), `conto4: cada um deu um passo atrás (${r2.map((r, k) => (r - raio[k]).toFixed(2)).join(' ')})`);
+  ok(await ate(() => window.__historia.estado().f === 'nada', null, 120000), 'conto4: e foram embora; ele volta à conta dele');
+  const muro = (p) => p.evaluate(() => window.__cidade().riscos.join());
+  ok((await muro(page)) === 'true,true,true,true', 'conto4: os quatro desenhos no muro');
+  await foto('conto4_muro');
+  const folhas = (p) => p.evaluate(() => (JSON.parse(localStorage.getItem('mdd-slot1-diary')).convs ?? []).filter((k) => k.startsWith('conto4-')).join(' '));
+  ok((await folhas(page)) === 'conto4-a conto4-b conto4-c conto4-d conto4-e', `conto4: as cinco folhas no caderno (${await folhas(page)})`);
+  ok(await page.evaluate(async () => (await Promise.all(['a', 'b', 'c', 'd', 'e'].map((k) => new Promise((f) => { const i = new Image(); i.onload = () => f(i.width === 100); i.onerror = () => f(false); i.src = `conversas/conto4-${k}.png`; })))).every(Boolean)), 'conto4: e as cinco gravuras');
+  const at = await page.evaluate(() => window.__mdd.meta().at);
+  await page.waitForFunction((t) => (window.__mdd.save(), window.__mdd.meta().at > t), at, { timeout: 90000, polling: 400 }).catch(() => ok(false, 'conto4: o jogo não salvou'));
+  await page.reload({ waitUntil: 'domcontentloaded', timeout: 180000 });
+  await page.waitForFunction(() => window.__mdd?.nao && window.__mdd.boot().mode === 'play' && window.__cidade, null, { timeout: 180000 });
+  await page.waitForTimeout(4000);
+  ok((await hist()).f === 'nada' && (await muro(page)) === 'true,true,true,true' && !(await sinos()), 'conto4: recarregado, o muro com os quatro, e nada chama outra vez');
+  await cx.close();
+  // sem a chave do capítulo 6, o mesmo jogo salvo: a cidade como estava
+  const q = await salva('Os Que Ficaram', { room: 70, x: -2, z: -28, chapter: 4, face: 5 }, [...DELAS, 'cidade6'], 'cap5=1');
+  await q.page.waitForTimeout(6000);
+  ok((await q.page.evaluate(() => window.__historia.estado().f)) === 'nada' && !(await q.page.evaluate(() => window.__sinos)) && (await muro(q.page)) === 'true,true,true,false', 'conto4: sem a chave, nem sino, nem roda, nem desenho');
+  await q.cx.close();
+}
+// a s6: a pressa que falta"""),
+])

@@ -185,7 +185,7 @@ Da família das três primeiras: a mesma orquestra gravada, a mesma sala, e cada
 - **O riso dele** é de uma gravação antiga, abafada.
 - **O silêncio dos planos 5 e 6** é total: quem estiver sem fone pode achar que o som falhou. É o que o roteiro pede.
 
-## 12. Salas 5 e 6 (24/12; falta o ouvido do Pedro)
+## 12. Salas 5 e 6 (24/12; sons APROVADOS pelo Pedro, 24/12; não mexer)
 Sem música e sem arquivo novo: tudo sai das gravações que o jogo já tem (`audioCap6.ts`, `rooms/c6som.ts`; os três laços do elevador, em `CORRE5` de `audioCap5.ts`).
 
 **Sala 5, «Natureza-Morta»**

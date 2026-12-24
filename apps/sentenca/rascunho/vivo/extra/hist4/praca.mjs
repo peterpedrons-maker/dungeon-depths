@@ -5,7 +5,7 @@ export async function abre(flags,{url='http://127.0.0.1:5388/',busca='cap6=1',w=
   const b=await chromium.launch({executablePath:process.env.CH||undefined,args:['--use-gl=angle','--use-angle=swiftshader','--ignore-gpu-blocklist','--enable-unsafe-swiftshader','--mute-audio']}).catch(()=>chromium.launch({executablePath:'/opt/pw-browsers/chromium',args:['--use-gl=angle','--use-angle=swiftshader','--ignore-gpu-blocklist','--enable-unsafe-swiftshader','--mute-audio']}));
   const cx=await b.newContext({viewport:{width:w,height:h}});const page=await cx.newPage();page.setDefaultTimeout(200000);page.on('pageerror',e=>console.log('ERRO',e.message));
   await page.addInitScript(([meta,prog,diario,quiz])=>{ if(localStorage.getItem('tp'))return; localStorage.setItem('tp','1');localStorage.setItem('mdd-slot','1');localStorage.setItem('mdd-slot1-meta',meta);localStorage.setItem('mdd-slot1-progress',prog);localStorage.setItem('mdd-slot1-diary',diario);localStorage.setItem('mdd-slot1-quiz',quiz);},[
-   JSON.stringify({roomName:'Os Que Ficaram',x,z,feet:0,yaw,solvedHere:false,bonus:[],gems:0,time:100,chapter:4,duro:true,done:[],metade:1,fora:[],face:5,at:1}),
+   JSON.stringify({room:70,roomName:'Os Que Ficaram',x,z,feet:0,yaw,solvedHere:false,bonus:[],gems:0,time:100,chapter:4,duro:true,done:[],metade:1,fora:[],face:5,at:1}),
    JSON.stringify({flags:Object.fromEntries(flags.map(k=>[k,true])),burned:{}}),
    JSON.stringify({gems:[],rooms:Array.from({length:130},(_,k)=>`Sala ${k+1} · Os Que Ficaram`),strokes:[],stamps:[],pages:[]}),
    JSON.stringify(Object.fromEntries(Array.from({length:40},(_,k)=>[`q${k}`,{tries:1,ok:true,wait:false}])))]);

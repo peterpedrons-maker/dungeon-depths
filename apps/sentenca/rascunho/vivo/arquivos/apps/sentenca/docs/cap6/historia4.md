@@ -1,6 +1,6 @@
 # A 4ª história do Contador · a do Juiz (capítulo 6) · roteiro de filmagem (narrador, 24/12)
 
-> **Estado: ROTEIRO APROVADO pelo Pedro (24/12), com o homem da manta como o primeiro VOCÊ** (§11, 1); 2 e 3 como o narrador recomenda. Os planos de teste 5, 9 e 12 **aprovados pelo Pedro (24/12)**; a música e os sons **aprovados pelo Pedro (24/12)** (`som.md` §11); **o filme inteiro APROVADO (24/12): nenhum plano, tempo nem som muda mais**; em feitura: pô-lo no jogo, na praça. O formato é o das três primeiras (`docs/cap4/historias_contador.md`, `docs/cap5/historia_estrela.md`), que estão
+> **Estado: ROTEIRO APROVADO pelo Pedro (24/12), com o homem da manta como o primeiro VOCÊ** (§11, 1); 2 e 3 como o narrador recomenda. Os planos de teste 5, 9 e 12 **aprovados pelo Pedro (24/12)**; a música e os sons **aprovados pelo Pedro (24/12)** (`som.md` §11); **o filme inteiro APROVADO (24/12): nenhum plano, tempo nem som muda mais**; **no jogo, com `?cap6=1`**: o sino toca quatro vezes no alto do elevador da cidade (o marco `cidade6`) e outra vez ao entrar nela, a praça se reúne, e, depois do filme, o fecho do §4 na praça (o dedo no ponto, o passo atrás, o quarto desenho no muro) e as cinco folhas do §10 (`conto4-a` a `-e`). Conferido por `tools/verify_c6_jogo.mjs --sala conto4`. O formato é o das três primeiras (`docs/cap4/historias_contador.md`, `docs/cap5/historia_estrela.md`), que estão
 > fechadas e não mudam. A verdade dos autores: `HISTORIA.md` B2 (o Juiz perguntou em vez de lançar).
 
 | | |

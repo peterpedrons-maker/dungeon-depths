@@ -27,6 +27,9 @@ const ALVOS = [
   ['Boca Fechada', 'f3a.nao', [5.7, -13.6, 0], [5.36, 2.95, -18]],
   ['Corrente de Ar', 'V', [-5, -14, 2], [-3.6, 2.6, -14]],
   ['Corrente de Ar', 'L3', [3, -5.4, 0], [3, 1.9, -8]],
+  ['Letra Miúda', 'abre.nao', [-3.2, -2.81, 0], [-7.49, 3.75, -2.81]],
+  ['Letra Miúda', 'poe.nao', [-3.2, -3.66, 0], [-7.49, 1.27, -3.66]],
+  ['Letra Miúda', 'fecha', [-3.2, -1.8, 0], [-7.49, 1.89, -1.8]],
 ];
 async function maos(tipo) {
   const toque = tipo === 'toque';
@@ -69,6 +72,10 @@ async function maos(tipo) {
   for (const [sala, id, de, p] of ALVOS) {
     await ate(() => window.__mdd.quiz().why.dieState === 'hand');
     await page.evaluate(() => window.__mdd.face(6));
+    if (sala === 'Letra Miúda') { // (ali, a Casa lê o quadro uma vez antes de deixar riscar)
+      await olha(sala, de, p, 0);
+      await ate(() => window.__c6letra().leituras > 0, null, 150000);
+    }
     let foi = false;
     for (const t of [torto, -torto]) {
       await olha(sala, de, p, t);

@@ -18,7 +18,7 @@ await p.evaluate(() => new Promise((k) => { const t0 = performance.now(); let a 
 if (!process.env.HUD) { await p.addStyleTag({ content: 'body *:not(canvas):not(:has(canvas)){visibility:hidden!important}' }); await p.evaluate(() => window.__mdd.noHud?.(true)); }
 const i = await p.evaluate(() => window.__mdd.state().room);
 console.log('pronto', ((Date.now() - T0) / 1000).toFixed(1) + 's', 'sala', i);
-const tira = async (n) => { await p.screenshot({ path: `${pre}_${n}.png`, timeout: 60000 }); const f = await p.evaluate(() => window.__mdd.perf()); console.log(n, f.calls, (f.tris / 1000).toFixed(1) + 'k'); };
+const tira = async (n) => { await p.screenshot({ path: `${pre}_${n}.png`, timeout: 140000 }); const f = await p.evaluate(() => window.__mdd.perf()); console.log(n, f.calls, (f.tris / 1000).toFixed(1) + 'k'); };
 const poe = (c) => { const v = c.split(","); const s = v.length > 6 ? +v.pop() : i; const [x, z, ax, ay, az, pes = 0] = v.map(Number); return p.evaluate(([i, x, z, a, b, c, f]) => window.__mdd.placeIn(i, x, z, Math.atan2(-(a - x), -(c - z)), Math.atan2(b - 1.6 - f, Math.hypot(a - x, c - z)), f), [s, x, z, ax, ay, az, pes]); };
 const mao = () => p.waitForFunction(() => window.__mdd.quiz().why.dieState === 'hand', null, { timeout: 15000, polling: 30 }).catch(() => console.log('dado nao voltou'));
 for (const v of r) {

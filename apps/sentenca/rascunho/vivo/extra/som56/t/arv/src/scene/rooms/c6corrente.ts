@@ -24,7 +24,7 @@ import { stairs } from './shell';
 import { olhaPara } from './c5kit';
 import { comeca6, lamina, TEMA6, type LaminaDef } from './c6kit';
 import { corredor6, emCinza, noQuadro } from './c6arte';
-import { caixaS6, comecaS6, luzDaGente, paraLaS6, pedrasNoMeio, poseS6, remateS6, saidaS6, sombraS6 } from './c6correnteArte';
+import { caixaS6, comecaS6, DA_COMPRIDA, luzDaGente, paraLaS6, pedrasNoMeio, poseS6, remateS6, saidaS6, sombraS6 } from './c6correnteArte';
 import { arDaVisita, passosDosEcos } from './c6som';
 import type { Inscription } from '../inscription';
 import type { Box, Ctx, Rect, Riscavel, Room } from '../types';
@@ -180,7 +180,7 @@ export function buildC6Corrente(ctx: Ctx): Room {
     m2.depthTest = false;
     const p = new THREE.Points(e.points.geometry, m2);
     p.frustumCulled = false;
-    p.renderOrder = 5;
+    p.renderOrder = 6;
     p.userData.noPlan = p.userData.noCollide = true;
     e.points.add(p);
     const [ca, la] = [sombraS6(e.points.geometry, false), sombraS6(e.points.geometry, true)];
@@ -220,6 +220,7 @@ export function buildC6Corrente(ctx: Ctx): Room {
   const aberta = (id: string) => ctx.nao.naoE(id);
   const fechada = (id: string) => !aberta(id);
   const paraLa = paraLaS6(kit, SALA); // (da s5, a comprida tapa tudo isto)
+  DA_COMPRIDA.tapa = () => ctx.here() && ctx.player.pos.x > SALA.laminas[0].c + 0.3 && fechada('V');
   // (o dado, o eco, ou dois que se acharam ali; quem só está passando não conta)
   const aceita = () => IDS.every((id) => ctx.nao.riscada(id) || segura(gente, id));
 

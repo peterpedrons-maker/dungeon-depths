@@ -14,6 +14,7 @@ import { solido } from './c4kit';
 import { caixa, comeca6, lamina, TEMA6, type LaminaDef } from './c6kit';
 import { arDoRetrato, somDoElevador } from './c6som';
 import { corredor6, emCinza, noQuadro } from './c6arte';
+import { DA_COMPRIDA } from './c6correnteArte';
 import { corredorDaPorta } from './c6bocafechadaArte';
 import { caixaS5, comecaS5, contrapesoS5, corredorDaCidade, correntesS5, guarnicaoS5, muralS5, pocoS5, vidaS5 } from './c6retratoArte';
 import { diary, diaryStore } from '../../story/diary';
@@ -254,7 +255,7 @@ export function buildC6Retrato(ctx: Ctx): Room {
     faixaY: { min: -1.5 },
     mapRects: [[X0, Z0, X1, Z1], [px0, pz0, px1, pz1]],
     links: CAP5 ? [{ id: 'cidade6', at: { x: px0, z: mz, dx: -1, dz: 0 }, y: y1, own: true, quando: naBocaDoAlto, dress: corredorDaCidade() }] : undefined, // (o corredor de cima, até o do cais)
-    vistaSeguinte: () => noQuadro(ctx, [[X1, SALA.mundo.saida.z - 1], [X1, SALA.mundo.saida.z + 1]]),
+    vistaSeguinte: () => !DA_COMPRIDA.tapa() && noQuadro(ctx, [[X1, SALA.mundo.saida.z - 1], [X1, SALA.mundo.saida.z + 1]]),
     dressCorridor: corredor6(),
     start: V(X0 + 0.9, TE.y, SALA.mundo.entrada.z),
     startYaw: -Math.PI / 2, // (de frente para o leste)

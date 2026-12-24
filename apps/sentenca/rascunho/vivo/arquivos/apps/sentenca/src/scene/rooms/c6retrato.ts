@@ -3,7 +3,7 @@
 // se riscam e não fecham nada. A saída está aberta.
 // O ELEVADOR DA CIDADE: uma laje que sobe 35 m (-133 a -98) até o corredor do cais (rooms/c4osqueficaram.ts, a ponta `cidade6`). A regra é a do elevador da s16 do
 // capítulo 5: sai sozinha com quem fica em cima, vem buscar quem espera no outro andar, e o vão de onde ela não está não se passa. Na primeira subida, a laje do corredor
-// lá em cima sai do caminho, para sempre (o marco `cidade6`, que é também o gancho do sino da 4ª história do Contador: ainda nada o lê).
+// lá em cima sai do caminho, para sempre (o marco `cidade6`, que é também o que chama a 4ª história do Contador: no alto, o sino da praça toca quatro vezes, c4historia.ts).
 // A arte: c6retratoArte.ts e c6retratoMural.ts (docs/cap6/arte.md).
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
@@ -11,9 +11,11 @@ import { floorPlane, ST } from '../arch';
 import { Batch } from '../peso';
 import { CAP5, planPlace } from '../plan';
 import { solido } from './c4kit';
+import { sinoChama } from './c4historia';
 import { caixa, comeca6, lamina, TEMA6, type LaminaDef } from './c6kit';
-import { arDoRetrato } from './c6som';
+import { arDoRetrato, somDoElevador } from './c6som';
 import { corredor6, emCinza, noQuadro } from './c6arte';
+import { pelaPortaX } from './c6corte';
 import { DA_COMPRIDA } from './c6correnteArte';
 import { corredorDaPorta } from './c6bocafechadaArte';
 import { caixaS5, comecaS5, contrapesoS5, corredorDaCidade, correntesS5, guarnicaoS5, muralS5, pocoS5, vidaS5 } from './c6retratoArte';
@@ -164,6 +166,7 @@ export function buildC6Retrato(ctx: Ctx): Room {
   if (comS6) kit.group.add(corredorDaPorta((u, h, l) => V(X1 + u, h, SALA.mundo.saida.z + l), A.pecas, 6790, 0.5, 3.2));
   vidaS5(kit, SALA);
   boxes.push(...laminas.map((l) => l.box), mesaBox);
+  const daVisita = pelaPortaX(kit, { x: X1, z: SALA.mundo.saida.z, y: 0, dir: -1 }, (o) => o === cab || o === contra || o === alto || o === folha); // (vista da s6)
   const RISC: Riscavel[] = laminas.flatMap((l) => (l.risc ? [l.risc] : []));
 
   // ══ A LUZ ══
@@ -176,6 +179,7 @@ export function buildC6Retrato(ctx: Ctx): Room {
   // ══ O ELEVADOR ══
   let cabY = y0;
   let cabVai: 0 | 1 | -1 = 0;
+  const soaElev = somDoElevador(ctx, V(mx, 0, mz), y0, y1); // (docs/cap6/som.md)
   let cabArma = 0; // (há quanto tempo ele está em cima, com a laje parada; negativo = tem de sair antes)
   let acordou = false;
   const poeCab = () => {
@@ -187,6 +191,7 @@ export function buildC6Retrato(ctx: Ctx): Room {
     cabLuz.pos.y = cabY + 2;
   };
   poeCab();
+  const sino4 = sinoChama(ctx, 4, V(px0 - 14, y1 + 2, mz), 0.8, true); // (docs/cap6/historia4.md: de longe, do lado da cidade; uma vez por visita ao jogo, até ele a ouvir)
   const naBocaDoAlto = () => ctx.flag('cidade6') && ctx.player.pos.x < px0 + W + 0.35 && ctx.player.pos.y > y1 - 3;
   const elevador = (dt: number) => {
     const q = ctx.player.pos;
@@ -198,7 +203,6 @@ export function buildC6Retrato(ctx: Ctx): Room {
       else if (cabArma >= 0 && (cabArma += dt) > EL.arma) cabVai = cabY < y1 - 0.01 ? 1 : -1;
       // (vem buscar quem espera no outro andar, à boca do poço)
       if (!cabVai && aqui && !naLaje(q.x, q.z) && q.x < X0 - 1.5 && Math.abs(pes - cabY) > 2 && (Math.abs(q.x - px0) < 3 || Math.abs(q.x - px1) < 3)) cabVai = pes > (y0 + y1) / 2 ? 1 : -1;
-      if (cabVai) ctx.sfx('door');
       return;
     }
     const falta = cabVai > 0 ? y1 - cabY : cabY - y0;
@@ -208,13 +212,12 @@ export function buildC6Retrato(ctx: Ctx): Room {
     // (a 1ª subida: lá em cima, a laje do corredor sai do caminho antes de ele chegar; e fica aberta para sempre)
     if (cabVai > 0 && em && antes < y1 - EL.abre && cabY >= y1 - EL.abre && !ctx.flag('cidade6')) {
       ctx.milestone('cidade6');
-      ctx.sfx('door');
+      ctx.sfx('cap6', 'elevAbre', V(px0 - 3, y1, mz));
     }
     if (falta < 0.004 || cabY === y0 || cabY === y1) {
       cabY = cabVai > 0 ? y1 : y0;
       cabVai = 0;
       cabArma = -1;
-      ctx.sfx('piece');
     }
   };
 
@@ -314,11 +317,14 @@ export function buildC6Retrato(ctx: Ctx): Room {
       kit.tick(dt, t);
       for (const l of laminas) l.anda(dt);
       elevador(dt);
+      soaElev(dt, cabY, cabVai);
       poeCab();
       A.anda(kit, cabY);
+      daVisita(ctx.aim().o, ctx.here() || ctx.player.pos.x < X1);
       alto.visible = ctx.player.pos.x < px1 + 2.3; // (só se desenha de quem está ao pé do poço, nele ou na cidade)
       folha.visible = !!pg && pg.body.length > 0 && !tomada;
       pensa();
+      if (ctx.feetY() > y1 - 0.3 && ctx.player.pos.x > px0 - 3 && ctx.player.pos.x < px1) sino4(dt);
     },
     reset() {
       ctx.eco.clear();

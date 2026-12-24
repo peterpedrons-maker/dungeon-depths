@@ -187,25 +187,24 @@ const FICA: EcoPose = { lean: 0.14, head: 0.24, armR: [0.3, 0.02, 1.62], armL: [
 export const poseS6 = (d: number) => (d > 0 ? { espera: ESPERA_, palma: PALMA, fica: FICA } : { espera: espelha(ESPERA_), palma: espelha(PALMA), fica: espelha(FICA) });
 
 // O CORPO: os mesmos pontos de cada um, largos, juntam-se numa sombra lisa (o mínimo entre ela e o que está atrás: não se soma), e é dela que as luzes dele se destacam,
-// em qualquer pedra. `atraves` = a que se vê pela pedra: mais clara quanto mais pedra houver, e por baixo da escrita
+// em qualquer pedra. `atraves` = a que se vê pela pedra: mais clara quanto mais pedra houver, e por baixo da escrita. A de cá tapa o que está atrás dela
 export function sombraS6(geo: THREE.BufferGeometry, atraves: boolean) {
-  const k = { value: 0.03 };
+  const k = { value: 0.013 };
   const uH = { value: 270 };
   const m = new THREE.ShaderMaterial({
     uniforms: { uK: k, uH },
-    transparent: true,
     depthTest: !atraves,
     depthWrite: !atraves,
     blending: THREE.CustomBlending,
     blendEquation: THREE.MinEquation,
     blendSrc: THREE.OneFactor,
     blendDst: THREE.OneFactor,
-    vertexShader: 'uniform float uH; void main(){ vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p; gl_PointSize = clamp(0.15 * projectionMatrix[1][1] * 0.5 * uH / p.w, 1.0, 60.0); }',
+    vertexShader: 'uniform float uH; void main(){ vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); vec4 m = modelViewMatrix * vec4(0.0, 1.0, 0.0, 1.0); m.z -= 0.2; m = projectionMatrix * m; gl_Position = vec4(p.xy, m.z / m.w * p.w, p.w); gl_PointSize = clamp(mix(0.092, 0.128, smoothstep(1.8, 5.0, p.w)) * projectionMatrix[1][1] * 0.5 * uH / p.w, 1.0, 90.0); }', // (a profundidade é uma só, a do meio dele: sem riscos por dentro),
     fragmentShader: 'uniform float uK; void main(){ vec2 q = gl_PointCoord - 0.5; if (dot(q, q) > 0.25) discard; gl_FragColor = vec4(vec3(uK), 1.0); }',
   });
   const p = enfeite(new THREE.Points(geo, m));
   p.frustumCulled = false;
-  p.renderOrder = atraves ? -2 : -1;
+  p.renderOrder = atraves ? 4 : 5; // (depois da pedra, antes das luzes dele)
   p.onBeforeRender = (r) => {
     uH.value = r.getRenderTarget()?.height ?? 270;
   };
@@ -242,6 +241,8 @@ export function luzDaGente(A: ArteS6, S: SalaS6, fechada: (id: string) => boolea
   const quer = 0.62 + 0.55 * k - (p.anda ? 0.12 : 0);
   f.y += (quer - f.y) * Math.min(1, dt * 3);
 }
+// a s5, pela porta da entrada: a comprida, enquanto é, a esconde inteira de quem está para lá dela (c6retrato.ts lê isto)
+export const DA_COMPRIDA = { tapa: () => false };
 // o que daqui não se vê da s5: tudo o que está para lá da comprida, enquanto ela é
 export function paraLaS6(kit: Kit, S: SalaS6): THREE.Group {
   const G = new THREE.Group();
