@@ -23,12 +23,12 @@ def cola(J,col,lin,saida):
     for k,s in enumerate(S): im.paste(Image.fromarray(s),(CELL*(k%col),CELL*(k//col)))
     im.save('../public/'+saida+'.png'); print(saida,im.size,flush=True)
 if __name__=='__main__':
-    if len(sys.argv)>2 and sys.argv[1]=='junta':   # python3 folhas.py junta nogueiral → só as linhas dessa folha em acoes (ou, com ESC=2, em retratos), sem refazer o resto
+    if len(sys.argv)>2 and sys.argv[1]=='junta':   # python3 folhas.py junta mato2 → só as linhas dessa folha em acoes (ou, com ESC=2, em retratos), sem refazer o resto
         n=sys.argv[2]; l=BICHOS.index(FOLHAS[n][0]); BICHOS[:]=FOLHAS[n]; s='retratos' if ESC==2 else 'acoes'; c=5 if ESC==2 else 36; velha=Image.open(f'../public/{s}.png').convert('RGBA')
-        cola([(f,0,0,2*pi*k/4,.9) if k<4 else (f,0,0,0,.9,None,1) for f in BICHOS for k in range(5)] if ESC==2 else [(f,ph,w,t,1 if n not in('mato','nogueiral') else 7,p,o) for f in BICHOS for ph,w,t,p,o in acoes()],c,len(BICHOS),'_novo')
+        cola([(f,0,0,2*pi*k/4,.9) if k<4 else (f,0,0,0,.9,None,1) for f in BICHOS for k in range(5)] if ESC==2 else [(f,ph,w,t,1 if n not in('mato','mato2') else 7,p,o) for f in BICHOS for ph,w,t,p,o in acoes()],c,len(BICHOS),'_novo')
         im=Image.new('RGBA',(CELL*c,max(velha.height,CELL*(l+len(BICHOS))))); im.paste(velha,(0,0)); im.paste(Image.open('../public/_novo.png'),(0,CELL*l)); im.save(f'../public/{s}.png'); os.remove('../public/_novo.png'); print(s,im.size); sys.exit()
     q=sys.argv[1:] or [*FOLHAS,'acoes']
     if ESC==2: cola([(f,0,0,2*pi*k/4,.62 if f in(lumari,luzerna) else .9) if k<4 else (f,0,0,0,.62 if f in(lumari,luzerna) else .9,None,1) for f in BICHOS for k in range(5)],5,len(BICHOS),'retratos'); sys.exit()
-    if 'acoes' in q: q.remove('acoes'); cola([(f,ph,w,t,1 if f not in FOLHAS['mato']+FOLHAS['nogueiral'] else 7,p,o) for f in BICHOS for ph,w,t,p,o in acoes()],36,len(BICHOS),'acoes')
+    if 'acoes' in q: q.remove('acoes'); cola([(f,ph,w,t,1 if f not in FOLHAS['mato']+FOLHAS['mato2'] else 7,p,o) for f in BICHOS for ph,w,t,p,o in acoes()],36,len(BICHOS),'acoes')
     for n in q: cola([j for f in FOLHAS[n] for y in range(8) for j in jobs(f,y)],21,8*len(FOLHAS[n]),n)
     json.dump({k:[[int(v) for v in c] for c in RAMP[k]] for k in('skinD','skinL','skinE','hairS','hairK','hairR','brown','straw','pink','teal','red','blue','green','plum','gold')},open('../public/tintas.json','w'))

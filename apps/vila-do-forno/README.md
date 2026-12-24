@@ -25,9 +25,9 @@ sozinho no aparelho.
 - `src/batalha.js`: a luta por cima do cenário (as animações em `ANIM`, golpes, partículas, fichas, a fila das vezes, as escolhas, a evolução).
 - `src/janelas.js`: a criação do personagem e o menu (Time, Mochila, Personagem, Elementos). `src/ui.js`: o painel de botões. `src/estado.js`: o
   que fica guardado. `src/inicio.js`: carrega as imagens.
-- `public/`: `vila` e `estrada` (`.png` o cenário, `_fundo.png` a profundidade, `.json` os obstáculos, `_chao.png` onde dá para andar,
+- `public/`: `vila`, `estrada` e `nogueiral` (o último só se carrega quando a viagem chega perto; `.png` o cenário, `_fundo.png` a profundidade, `.json` os obstáculos, `_chao.png` onde dá para andar,
   `_tras` o chão sem nada alto e `_pecas` cada árvore, casa, poste e barraca separados, com a profundidade), as folhas de
-  sprites (`gente`, `feitos1` a `3`, `mato`, `nogueiral`: andar, correr e respirar em 8 direções; `acoes`: as poses da luta, uma linha por Feito), `retratos.png` e `tintas.json` (as cores da personalização).
+  sprites (`gente`, `feitos1` a `3`, `mato`, `mato2`: andar, correr e respirar em 8 direções; `acoes`: as poses da luta, uma linha por Feito), `retratos.png` e `tintas.json` (as cores da personalização).
 
 ## Refazer a arte (dentro de `tools/`)
 
@@ -36,9 +36,9 @@ sozinho no aparelho.
     python3 folha.py capim remanso        # folha.png, para conferir depressa
     python3 folhas.py                     # todas as folhas, ~5 min; ou só uma: python3 folhas.py mato
     ESC=2 python3 folhas.py retratos      # os retratos grandes
-    python3 folhas.py junta nogueiral     # só as poses de luta dessa folha (com ESC=2, só os retratos), sem refazer as outras
+    python3 folhas.py junta mato2         # só as poses de luta dessa folha (com ESC=2, só os retratos), sem refazer as outras
 
-**Cenários** (Blender 4, Cycles): `vila.py` e `estrada.py` modelam tudo por código. A escala é de
+**Cenários** (Blender 4, Cycles): `vila.py`, `estrada.py` e `nogueiral.py` modelam tudo por código. A escala é de
 36 pixels por metro (`PPM` em `vila.py`, `src/mundo.js` e `src/inicio.js`, sempre iguais): uma pessoa tem ~1,8 m, uma porta 2,06 m e uma
 árvore da estrada ~4 a 5 m.
 
@@ -54,5 +54,6 @@ nada alto (mas com as sombras), `chao` é sem as sombras também, e `g0` a `g4` 
 
 **Conferência:** `node simula.mjs` joga milhares de lutas sem tela e mede o equilíbrio (rode depois de mudar um número);
 `node evolui.mjs` confere os caminhos da evolução; `python3 mede.py`, a régua dos tamanhos; `node comitiva.cjs`, se os companheiros guardam distância;
+`node viagem.cjs` faz a viagem a Nogueiral pelos botões e mede se tudo se alcança a pé;
 `node some.cjs`, se o que está na frente some e depois volta igual. Com `npm run dev` no ar,
 `node joga.cjs comeco`, `lutas`, `nogueiral` e `celular` jogam pelos botões, do menu à evolução; as fotos saem em `/tmp`.

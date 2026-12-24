@@ -45,6 +45,23 @@ def bras(ph=0,w=1,t=0):
     r.E('hairR',(0,2.0,-5.4),(6.9,5.6,6.4),clip=[((0,-.3,1),.38)],tex=strands(8,.9)); r.C('hairR',(-4.4,5.4,-2.7),(4.4,5.4,-2.7),1.4,1.4,8); r.E('hairR',(0,3.8,-10.4),(3.4,3.0,3.6),tex=strands(6,.8)); r.E('gold',(0,4.8,-10.8),(2.2,2.2,.9))
     for s in(-1,1): r.C('hairR',(s*4.6,5.9,2.9),(s*1.5,7.0,2.3),.9,.8,4); r.C('hairR',(s*6.8,.5,1),(s*6.6,2.4,-4.6),1.6,1.8,5)
     r.E('red',(0,-.4,2.0),(7.6,7.5,6.6),clip=[((0,.15,-1),-.28)],tex=lambda u:-1.8*((np.sin(u[...,0]*13)>.55)&(np.sin(u[...,1]*13)>.2))); r.C('red',(4,-6.5,3.4),(6.5,-9.5,-1.0),1.7,1.0,5); r.pop(); r.pop(); return r
+def jatoba(ph=0,w=1,t=0):   # Dona Jatobá: a carpinteira de Nogueiral, de coque branco e avental de ferramentas
+    r=Rig(); b=abs(sin(ph))*.9*w+(sin(t)*.35 if not w else 0); amp=.42*w
+    for s in(-1,1): q=sin(ph+(0 if s>0 else pi))*amp; r.E('boot',(s*2.6,1.4+q*5,1.9),(2.4,3.6,1.9))
+    r.push((0,0,b)); r.E('plum',(0,0,4.4),(7.4,6.6,13.2),clip=[((0,0,-1),0)],tex=folds(9,.7)); r.E('must',(0,0,17.0),(5.9,4.7,6.0),tex=folds(7,.4)); r.E('green',(0,.7,11.4),(6.9,6.4,10.6),clip=[((0,-1,0),-.40),((1,0,0),.66),((-1,0,0),.66),((0,0,-1),.62)],b=.3,tex=lambda u:-1.6*((np.abs(u[...,2]+.05)<.05)&(np.abs(u[...,0])<.45))); r.E('boot',(0,0,14.0),(6.4,5.3,1.3))
+    for x,m in((-3.4,'gray'),(3.0,'gold')): r.C('brown',(x,5.3,13.8),(x,5.8,10.6),.8,.7,4); r.C(m,(x,5.8,10.6),(x*1.05,6.0,8.4),.9,.6,4)
+    arms(r,5.7,20.2,'must','skinE',ph,amp*.9,9,1.85,2.0,.34,.55,'cream'); r.E('red',(0,.3,22.0),(5.2,5.0,1.6),b=.2)
+    r.push((0,0,29.2),(.05,0,sin(ph)*.03*w)); face(r,'skinE',0,7.3,'olho',.38,-.12); r.E('hairS',(0,-.9,.9),(7.9,7.7,7.5),clip=[((0,1,-.50),.26)],tex=strands(10,.7)); r.E('hairS',(0,-2.2,8.6),(4.0,3.9,3.6),tex=rosca(.9)); r.E('red',(0,-1.8,6.0),(3.0,3.0,1.1))
+    for s in(-1,1): r.C('hairS',(s*5.0,5.0,3.6),(s*7.0,3.4,-1.6),1.7,.8,5)
+    r.C('gold',(7.2,3.6,2.4),(7.4,-3.6,3.6),.75,.7,6); r.C('coral',(7.4,-3.6,3.6),(7.4,-4.8,3.8),.8,.6,3); r.pop(); r.pop(); return r
+def pinho(ph=0,w=1,t=0):   # Pinho: vende nozes na feira, com meia casca na cabeça e um cesto cheio
+    r=Rig(); b=abs(sin(ph))*1.3*w+(sin(t)*.4 if not w else 0); amp=.6*w; r.push((0,0,b))
+    legs(r,0,9.6,2.6,'boot','cream',8.4,2.3,ph,amp,(2.6,3.7,2.0)); r.E('boot',(0,0,10.2),(5.1,4.1,3.2),b=.4); r.E('lava',(0,0,15.2),(5.5,4.4,5.6),tex=bands(10,1.2),b=-.6); r.E('boot',(0,1.2,13.0),(4.4,4.2,3.4),b=.4); [r.C('boot',(s*2.8,4.0,14.4),(s*3.0,1.6,20.2),1.0,1.0,6,bright=.5) for s in(-1,1)]; [r.E('gold',(s*2.8,4.7,15.0),(.9,.7,.9)) for s in(-1,1)]
+    arms(r,5.4,18.2,'lava','skinL',ph,amp*.9,8.2,1.75,1.95,.38,.6)
+    r.push((0,-6.6,13.0)); r.E('straw',(0,0,0),(5.4,4.4,6.0),clip=[((0,0,1),.5)],tex=weave(.8)); r.E('straw',(0,0,3.2),(5.3,4.3,1.1)); [r.E('brown',(x,y,5.0+z),2.1,tex=noz(1.0)) for x,y,z in((-2.6,.4,0),(2.4,.8,.2),(0,-1.0,.6),(0,1.2,1.8))]; r.pop()
+    r.push((0,0,26.2),(.04,0,sin(ph)*.05*w)); face(r,'skinL',0,7.6,'olhg',.38,-.18); r.E('hairR',(0,-.7,.4),(8.0,7.9,7.6),clip=[((0,1,-.45),.26)],tex=strands(8,.7))
+    for k in range(9): a=-1.9+k*.475; r.E('hairR',(7.0*sin(a),6.4*cos(a)-.4,2.2+.5*(k%2)),(2.2,2.0,2.1),tex=rosca(.8),b=.2)
+    r.E('brown',(0,-1.2,4.2),(8.9,8.7,7.0),clip=[((0,0,-1),-.02)],tex=noz(1.3),b=.5); r.E('must',(0,-1.2,4.4),(9.1,8.9,1.0),b=-.2); r.C('green',(0,-.8,10.4),(.4,-1.0,13.4),.9,.7,4); r.E('leaf',(2.6,-1.0,14.0),(2.9,1.6,.9),(0,-.5,0),b=.3); r.pop(); r.pop(); return r
 def telhinho(ph=0,w=1,t=0):   # tatu de casco de telha esmaltada
     r=Rig(); b=abs(sin(ph))*1.0*w+(sin(t)*.35 if not w else 0); 
     for sx,sy,k in((-1,1,0),(1,1,pi),(-1,-1,pi),(1,-1,0)):
@@ -391,15 +408,15 @@ def remanso(ph=0,w=1,t=0): return capivara(ph,w,t,True)
 def tamico(ph=0,w=1,t=0): return tamandua(ph,w,t,False)
 def fogareu(ph=0,w=1,t=0): return tamandua(ph,w,t,True)
 # cada folha tem seis personagens de 8 direções; o número do personagem no jogo é folha×6 + linha
-FOLHAS=dict(gente=[lia,nico,tome,bras],
+FOLHAS=dict(gente=[lia,nico,tome,bras,jatoba,pinho],
  feitos1=[vitral,rosacea,cobalto,lazuli,trisco,trovisco],      # o time ofensivo
  feitos2=[telhinho,fornalho,capim,remanso,nuvelo,trovelao],    # o defensivo
  feitos3=[bolota,carvalhao,lumari,luzerna,tamico,fogareu],     # o equilibrado
  mato=[ourico,lontra,esquilo,toupeira,coruja,lebre],
- nogueiral=[galhim,galhardo,caranoz,quebranoz,sapumelo,bicatoco])   # a mata de Nogueiral: Galhardo e Quebranoz são 1ªs evoluções
-BICHOS=[f for n in('feitos1','feitos2','feitos3','mato','nogueiral') for f in FOLHAS[n]]
+ mato2=[galhim,galhardo,caranoz,quebranoz,sapumelo,bicatoco])   # a mata de Nogueiral: Galhardo e Quebranoz são 1ªs evoluções
+BICHOS=[f for n in('feitos1','feitos2','feitos3','mato','mato2') for f in FOLHAS[n]]
 # ── A RÉGUA DOS TAMANHOS ── quanto cada figura cresce na célula do mapa, para todas caberem no mesmo padrão (em pixels):
 #   gente 54 a 61 de altura · os Feitos, em QUALQUER fase, têm quase o mesmo tamanho: até 45, e as evoluções no máximo 50 (pedido do Pedro:
 #   evoluir deixa mais forte e mais detalhado, não maior)
 # ao criar uma figura: ponha 1.0 aqui, desenhe, rode mede.py e acerte até ele aprovar
-ESCALA={'lia': 1.27, 'nico': 1.26, 'tome': 1.45, 'bras': 1.5, 'vitral': 1.03, 'rosacea': 0.89, 'cobalto': 1.03, 'lazuli': 0.94, 'trisco': 1.18, 'trovisco': 1.04, 'telhinho': 1.27, 'fornalho': 0.88, 'capim': 1.23, 'remanso': 1.08, 'nuvelo': 1.28, 'trovelao': 1.0, 'bolota': 1.1, 'carvalhao': 0.83, 'lumari': 1.44, 'luzerna': 1.06, 'tamico': 1.12, 'fogareu': 0.89, 'ourico': 1.21, 'lontra': 1.18, 'esquilo': 1.12, 'toupeira': 1.25, 'coruja': 1.22, 'lebre': 1.13, 'galhim': 1.18, 'galhardo': 0.94, 'caranoz': 1.13, 'quebranoz': 1.1, 'sapumelo': 1.07, 'bicatoco': 1.14}
+ESCALA={'lia': 1.27, 'nico': 1.26, 'tome': 1.45, 'bras': 1.5, 'jatoba': 1.4, 'pinho': 1.42, 'vitral': 1.03, 'rosacea': 0.89, 'cobalto': 1.03, 'lazuli': 0.94, 'trisco': 1.18, 'trovisco': 1.04, 'telhinho': 1.27, 'fornalho': 0.88, 'capim': 1.23, 'remanso': 1.08, 'nuvelo': 1.28, 'trovelao': 1.0, 'bolota': 1.1, 'carvalhao': 0.83, 'lumari': 1.44, 'luzerna': 1.06, 'tamico': 1.12, 'fogareu': 0.89, 'ourico': 1.21, 'lontra': 1.18, 'esquilo': 1.12, 'toupeira': 1.25, 'coruja': 1.22, 'lebre': 1.13, 'galhim': 1.18, 'galhardo': 0.94, 'caranoz': 1.13, 'quebranoz': 1.1, 'sapumelo': 1.07, 'bicatoco': 1.14}

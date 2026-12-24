@@ -17,7 +17,7 @@ horas, com chefes opcionais e segredos.
 
 Já desenhados: 30 (19 brotos e 11 1ªs evoluções). **Faltam 70:** cinco brotos, 25 1ªs, 24 2ªs, seis 3ªs, seis guardiões e quatro segredos.
 
-**Os de Nogueiral** (nível 10 em diante; por enquanto aparecem no fim da Estrada do Barreiro, perto do tronco, porque estão descendo de lá):
+**Os de Nogueiral** (nível 10 em diante; moram em Nogueiral e descem até o fim da Estrada do Barreiro):
 
 | Nome | O que é | Elemento | Fase | Jeito de lutar |
 |---|---|---|---|---|
@@ -89,6 +89,12 @@ maior, nunca gigante. A diferença entre as fases se mostra em cor, chifre, asa,
 - **Os do mato entram no time:** às vezes, depois da luta, um quer ir junto. Três viajam, os outros moram na vila.
 - **Segredos:** os quatro sem elemento, cada um com um enigma no mapa; lugares que só abrem com certo Feito; bichinhos da noite ou da chuva; o livro dos 100.
 - **Meta de duração:** 25 a 35 horas pela história, e bem mais para completar o livro. É meta, e só jogando se confirma.
+
+**Nogueiral, como está no jogo** (`tools/nogueiral.py`): a trilha entra por baixo; no meio, a praça de rodelas de tora, com sete casas (troncos ocos e
+cascas de noz), a feira do Pinho e a **Nogueira-Mãe**, com o forno frio nas raízes; atrás do riacho, a mata funda. O caminho faz um **anel** com duas
+pontes. Grupos: trilha 10–11, mata funda 12–14. Entra quem tem um Feito evoluído, para empurrar o tronco da estrada. O gancho da história: a brasa
+acende o forno por um instante e apaga, porque alguma coisa embaixo bebe o calor; a **porta das Raízes**, no fundo da mata, é a entrada da masmorra
+(ainda não feita). Segredo: a roda de cogumelos, no canto de cima à esquerda.
 
 ## 5. A ordem de fazer
 

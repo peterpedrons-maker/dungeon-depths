@@ -2,7 +2,7 @@
 import { ligaMundo } from './mundo.js';
 const img = (s) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('faltou ' + s)); i.src = s; });
 const pix = (i) => { const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const k = c.getContext('2d', { willReadFrequently: true }); k.drawImage(i, 0, 0); return k.getImageData(0, 0, i.width, i.height).data; };
-const LUG = { vila: [1080, 1020, 5, (x, y, z) => { const canal = x > 6.05 && x < 7.55; return Math.abs(z + 1) < 0.035 || (canal && ((Math.abs(z + 0.42) < 0.04 && y < 8.4) || (Math.abs(z - 2.05) < 0.05 && y > 9))); }], estrada: [1800, 1140, 0, (x, y, z) => Math.abs(z + 0.72) < 0.035] };
+const LUG = { vila: [1080, 1020, 5, (x, y, z) => { const canal = x > 6.05 && x < 7.55; return Math.abs(z + 1) < 0.035 || (canal && ((Math.abs(z + 0.42) < 0.04 && y < 8.4) || (Math.abs(z - 2.05) < 0.05 && y > 9))); }], estrada: [1800, 1140, 0, (x, y, z) => Math.abs(z + 0.72) < 0.035], nogueiral: [1800, 1140, 1, (x, y, z) => Math.abs(z + 0.72) < 0.035] };
 const lugar = async (n) => {
   const [W, H, CY, molha] = LUG[n], [i, p, d] = await Promise.all([img(n + '.png'), img(n + '_fundo.png'), fetch(n + '.json').then((r) => r.json())]), dd = pix(p), z = new Float32Array(W * H), px = [], xs = [], ys = [], linha = new Int32Array(H + 1); // a água em listas simples, com o começo de cada linha: só se percorre o que está na tela
   for (let k = 0; k < W * H; k++) { z[k] = 60 + ((dd[k * 4] * 256 + dd[k * 4 + 1]) / 65535) * 80; const sx = k % W, sy = (k / W) | 0, sv = (H / 2 - sy) / 36 + CY, q = 100 - z[k], h = 0.8660254 * sv + 0.5 * q, v = 0.5 * sv - 0.8660254 * q, u = (sx - W / 2) / 36, x = (u - v) / Math.SQRT2, y = (u + v) / Math.SQRT2; if (!sx) linha[sy] = px.length; if (molha(x, y, h)) { px.push(sx); xs.push(x); ys.push(y); } } linha[H] = px.length; const agua = { px: Int16Array.from(px), xs: Float32Array.from(xs), ys: Float32Array.from(ys), linha };
@@ -18,10 +18,12 @@ const lugar = async (n) => {
   for (const a of pecas) a.viz = pecas.filter((b) => b.x < a.x + a.w && a.x < b.x + b.w && b.y < a.y + a.h && a.y < b.y + b.h);
   const cor = pix(i), r = { W, cor, vivo: cor.slice(), z, zv: z.slice(), tc, tz, pecas, agua, obst: d.obst }; if (d.chao) { const c = await img(n + '_chao.png'), m = pix(c), a = new Uint8Array(c.width * c.height); for (let k = 0; k < a.length; k++) a[k] = m[k * 4]; r.chao = { w: c.width, h: c.height, d: a }; } return r;
 };
+// os lugares longe do começo só se carregam quando a viagem chega perto deles
+const guardados = {}, busca = (n) => (guardados[n] ??= lugar(n).catch((e) => { delete guardados[n]; throw e; }));
 // uma folha de sprites vira um índice por pixel e uma paleta: leve na memória, e dá para trocar as tintas do herói
 const indexa = (im) => { const d = pix(im), w = im.width, ix = new Uint16Array(w * im.height), pal = [0, 0, 0], m = new Map(); for (let k = 0; k < ix.length; k++) { if (d[k * 4 + 3] < 128) continue; const c = (d[k * 4] << 16) | (d[k * 4 + 1] << 8) | d[k * 4 + 2]; let n = m.get(c); if (!n) { n = pal.length / 3; m.set(c, n); pal.push(c >> 16, (c >> 8) & 255, c & 255); } ix[k] = n; } return { w, ix, pal: Float32Array.from(pal) }; };
 try {
-  const [vila, estrada, retratos, tintas, , ...fs] = await Promise.all([lugar('vila'), lugar('estrada'), img('retratos.png'), fetch('tintas.json').then((r) => r.json()), document.fonts?.load('20px "Jersey 15"').catch(() => 0), ...['gente', 'feitos1', 'feitos2', 'feitos3', 'mato', 'nogueiral', 'acoes'].map((n) => img(n + '.png'))]);
+  const [vila, estrada, retratos, tintas, , ...fs] = await Promise.all([lugar('vila'), lugar('estrada'), img('retratos.png'), fetch('tintas.json').then((r) => r.json()), document.fonts?.load('20px "Jersey 15"').catch(() => 0), ...['gente', 'feitos1', 'feitos2', 'feitos3', 'mato', 'mato2', 'acoes'].map((n) => img(n + '.png'))]);
   const folhas = []; for (const f of fs) { folhas.push(indexa(f)); await new Promise((r) => setTimeout(r)); }
-  document.getElementById('erro').remove(); globalThis.vila = ligaMundo({ bg: { vila, estrada }, folhas, retratos, tintas });
+  document.getElementById('erro').remove(); globalThis.vila = ligaMundo({ bg: { vila, estrada }, busca, folhas, retratos, tintas });
 } catch (e) { const p = document.getElementById('erro'); if (p) p.textContent = 'Não consegui carregar o jogo. Recarregue a página.'; console.error(e); }
