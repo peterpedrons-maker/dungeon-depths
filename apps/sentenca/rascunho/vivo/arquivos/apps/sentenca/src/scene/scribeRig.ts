@@ -65,8 +65,11 @@ const PANO_LUZ = `
 			float esA = vEsAlto - uSenta;
 			float esUp = dot((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, normal);
 			float esColo = smoothstep(0.2, 0.75, esUp) * smoothstep(0.42, 0.3, esA) * smoothstep(-0.02, 0.08, esA) * esLum;
-			outgoingLight = outgoingLight * (1.0 + 0.3 * esColo) + vec3(0.07, 0.06, 0.12) * esColo;
+			outgoingLight = outgoingLight * (1.0 + 0.3 * esColo) + vec3(0.055, 0.045, 0.09) * esColo;
 			outgoingLight *= 1.0 - 0.5 * smoothstep(0.1, -0.1, esA) * smoothstep(0.6, 0.1, esUp);
+			// (de longe ele tem poucos pontos na tela: a roupa inteira clareia, para o vulto sair da parede)
+			float esLonge = smoothstep(5.0, 11.0, length(vViewPosition)) * esLum;
+			outgoingLight += (outgoingLight * 1.1 + vec3(0.06, 0.055, 0.105)) * esLonge;
 		}
 		#endif
 		if (!gl_FrontFacing) outgoingLight *= 0.12;
@@ -388,7 +391,7 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean 
         sm.map.needsUpdate = true;
       }
       // (como no Escrivão de código: o pano tem um brilho próprio de ~25% da cor, para a silhueta não sumir no escuro)
-      const lm = new THREE.MeshLambertMaterial({ map: sm.map, emissive: 0xffffff, emissiveMap: sm.map, emissiveIntensity: 0.25, side: THREE.DoubleSide, fog: o.fog ?? true });
+      const lm = new THREE.MeshLambertMaterial({ map: sm.map, emissive: 0xffffff, emissiveMap: sm.map, emissiveIntensity: o.colo ? 0.33 : 0.25, side: THREE.DoubleSide, fog: o.fog ?? true });
       if (m.isSkinnedMesh && m.name !== 'Chave') corpoM ??= m;
       if (m.name === 'Chave') lm.defines = { ESC_CAMADA: '5.0' };
       else if (o.colo) lm.defines = { ESC_COLO: '' };
@@ -622,6 +625,7 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean 
       gz0 = gz;
       gyaw0 = gyaw;
       nasceSentado = (pose.sit ?? 0) > 1e-4;
+      passos.arrasta = !!pose.colo;
       passos.lado = pose.colo?.pes[0] ?? PE_X;
       passos.frente = PE_Z + ((pose.colo?.pes[1] ?? 0.4) - PE_Z) * suave((pose.sit ?? 0) * 1.3);
       passos.poe(gx, gz, gyaw, sc);
@@ -703,7 +707,7 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean 
     {
       X.set(Math.cos(gyaw + gQ), 0, -Math.sin(gyaw + gQ));
       Y.set(0, 1, 0);
-      const vira = gP - gQ + M.peitoYaw.x;
+      const vira = gP - gQ + M.peitoYaw.x + (pose.peito ?? 0) * sit;
       const dobra = 0.3 * frente + 0.04 * sit + 0.42 * sit * (1 - sit) * 1.6 + 0.012 * ruido(t * 0.21, 41) * quieto - 0.018 * ar - (pose.colo?.recosta ?? 0) * sit;
       giraMundo(b.Spine, X, 0.4 * dobra);
       giraMundo(b.Spine1, X, 0.3 * dobra);

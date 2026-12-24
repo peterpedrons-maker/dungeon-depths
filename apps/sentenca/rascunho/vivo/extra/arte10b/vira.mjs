@@ -16,11 +16,11 @@ await p.evaluate(async(cfg)=>{
   s.add(new T.HemisphereLight('#a8a0c8','#302838',1.6)); const L=new T.PointLight('#ffc496',30); L.position.set(-3.6,1.1,.8); s.add(L);
   const k=R.makeScribeRig({fog:false,colo:true}); s.add(k.group); await k.ready; k.setKey?.(true); k.setAlpha(1);
   const hx=o._hx??.2, fora=o._fora??.7; k.group.position.set(hx,.46-.78*.92,0); k.group.scale.setScalar(.92); k.group.rotation.y=-(Math.PI/2+fora);
-  const pose={sit:1,banco:[.46,hx/Math.cos(fora)],hold:1,rest:1,grip:.6,restAt:[.17,1.1,.4],holdAt:[-.15,1.1,.38],headPitch:.1,...o};
-  let t=0; for(let i=0;i<150;i++){t+=1/60;k.animate(1/60,t,pose)}
+  const pose={sit:1,colo:{coxa:.5,abre:.8,pes:[.24,.52],largo:[.4,.54,.44],barra:0,recosta:.1},banco:[.46,hx/Math.cos(fora)],hold:1,rest:1,grip:.6,restAt:[.17,1.1,.4],holdAt:[-.15,1.1,.38],headPitch:.1,...o};
+  const F=o._fps||60; let t=0; for(let i=0;i<2.5*F;i++){t+=1/F;k.animate(1/F,t,pose)} for(let i=0;i<(o._n||0)*F;i++){t+=1/F;k.group.position.z+=(o._v||0)/F;k.animate(1/F,t,pose)} const gz=k.group.position.z;
   const linha=document.createElement('div'); linha.append(nome,document.createElement('br')); 
   const c=new T.PerspectiveCamera(38,W/H,.05,30); const yaw=-(Math.PI/2+fora);
-  for(const [a,d,y] of [[0,2.6,1.6],[-.7,2.6,1.6],[.7,2.6,1.6],[-1.4,2.6,1.6],[-.35,4,1.6]]){ c.position.set(hx+Math.sin(yaw+a)*d,y,Math.cos(yaw+a)*d); c.lookAt(hx,.65,0); g.render(s,c); const im=new Image(); im.src=g.domElement.toDataURL(); im.style.cssText='width:290px;image-rendering:pixelated'; linha.append(im)}
+  for(const [a,d,y] of [[0,2.6,1.6],[-.7,2.6,1.6],[.7,2.6,1.6],[1.1,2.6,1.6],[-.35,4,1.6]]){ c.position.set(hx+Math.sin(yaw+a)*d,y,gz+Math.cos(yaw+a)*d); c.lookAt(hx,.65,gz); g.render(s,c); const im=new Image(); im.src=g.domElement.toDataURL(); im.style.cssText='width:290px;image-rendering:pixelated'; linha.append(im)}
   document.body.append(linha);
  }
 },JSON.parse(cfg));

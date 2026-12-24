@@ -60,7 +60,7 @@ const anda = (S, dt, x, z, v) => {
   return false;
 };
 const puxa = (S, n, alvo, r, dt) => { S[n] ??= alvo.slice(); for (let i = 0; i < 3; i++) S[n][i] += (alvo[i] - S[n][i]) * (1 - Math.exp(-dt * r)); return S[n].slice(); };
-const COLO = { coxa: 0.48, abre: 0.9, pes: [0.24, 0.5], largo: [0.34, 0.5, 0.46], barra: 0, vale: 0.12, recosta: 0.1 }; // (sofaCena.ts)
+const COLO = { coxa: 0.5, abre: 0.8, pes: [0.24, 0.52], largo: [0.4, 0.54, 0.44], barra: 0, recosta: 0.1 }; // (sofaCena.ts)
 const ASSENTO = 0.42, FRENTE = 0.67; // (s12: a altura do degrau e quanto ele recua ao sentar)
 const senta = (S, u) => { const e = suave(u); S.pose.sit = e; S.y = (ASSENTO - 0.78 * ESC) * e; S.z = -FRENTE * suave(Math.min(1, u * 1.25)); S.pose.banco = [ASSENTO, -0.34 - S.z]; }; // (a beira do degrau fica 34 cm atrás de onde ele estava de pé)
 export const CENAS = {
@@ -86,7 +86,7 @@ export const CENAS = {
   sofa: { dur: 11, f: (S, t, dt) => {
     S.sentada = true; senta(S, 1); S.pose.banco = [ASSENTO, 0.26]; S.pose.colo = COLO; S.pose.hold = S.pose.rest = 1; S.x = -1.2 * suave((t - 1.5) / 2.5) + 1.2 * suave((t - 7) / 2.5);
     const H = t > 3.5 && t < 6.5 ? [-0.55, 1.75, 0.15 + 0.1 * Math.sin(t * 2)] : t > 9.3 ? [-0.45, 1.45, 0.4] : [-0.18, 1.08, 0.35];
-    S.pose.holdAt = puxa(S, 'H', H, 6, dt); S.pose.restAt = [0.2, 1.08, 0.35]; S.pose.grip = 0.6; S.pose.headYaw = t > 3 && t < 7 ? -1 : 0.4 * Math.sin(t);
+    S.pose.holdAt = puxa(S, 'H', H, 6, dt); S.pose.restAt = [0.2, 1.08, 0.35]; S.pose.grip = 0.6; S.pose.peito = t > 3 && t < 7 ? -0.48 : 0; S.pose.headYaw = t > 3 && t < 7 ? -1 : 0.4 * Math.sin(t);
   } },
   estender: { dur: 7, dado: (t) => t > 2.5 && t < 5, f: (S, t, dt) => { const on = t > 0.6 && t < 5; S.pose.hold = on ? 1 : 0; S.pose.palma = on ? 1 : 0; S.pose.open = on ? 0.25 : 0; S.pose.holdAt = puxa(S, 'H', on ? [-0.2, 1.22, 0.7] : [-0.17, 1, 0.3], 4, dt); } },
   abertura: { dur: 12, esc: 1, muro: 0.11, vento: 0.7, f: (S, t) => {

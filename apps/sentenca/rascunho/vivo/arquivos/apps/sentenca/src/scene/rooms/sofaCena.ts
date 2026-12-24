@@ -185,7 +185,8 @@ export function cenaSofa(kit: Kit, ctx: Ctx, C: SofaLugar) {
   let recuo = 0;
   let perto0 = 99;
   // (o COLO: os joelhos à frente e abertos, o pano caindo deles e não da cintura, os sapatos à vista: de frente lê-se sentado, não de pé)
-  const pose: ScribePose = { colo: { coxa: 0.48, abre: 0.9, pes: [0.24, 0.5], largo: [0.34, 0.5, 0.46], barra: 0, vale: 0.12, recosta: 0.1 } };
+  let sombraDe: [number, number, boolean] = [0, 0, false];
+  const pose: ScribePose = { colo: { coxa: 0.5, abre: 0.8, pes: [0.24, 0.52], largo: [0.4, 0.54, 0.44], barra: 0, recosta: 0.1 } };
   const H = V(-0.17, 1.12, 0.4);
   const HA = V(0, 0, 0);
   const tmp = V(0, 0, 0);
@@ -436,7 +437,15 @@ export function cenaSofa(kit: Kit, ctx: Ctx, C: SofaLugar) {
   }
 
   // o gesto de quem dá a vez: o capuz e a mão vão à fila vazia, e o capuz volta ao jogador (a mão fica um instante a mais)
+  let ofertas = 0;
   function* oferece(): Passo {
+    if (++ofertas > 3) {
+      // (três vezes com a mão; dali em diante só o capuz se vira: a mão sem fim pareceria um aviso do jogo)
+      olho = V(FACE, C.casas[0].c.y, MEIO);
+      yield* dura(1.6);
+      olho = null;
+      return;
+    }
     const de = V(HX - 0.3, C.assento.y + 0.62, z - 0.3);
     const ate = V(HX - 0.12, C.assento.y + 0.82, z - 0.62);
     olho = V(FACE, C.casas[0].c.y, MEIO);
@@ -659,10 +668,11 @@ export function cenaSofa(kit: Kit, ctx: Ctx, C: SofaLugar) {
     if (Math.abs(zAlvo - z) < 0.02 && Math.abs(vz) < 0.05) z = zAlvo;
     yaw += (yawQ - yaw) * (1 - Math.exp(-passa * 2.6));
     scribe.group.position.set(HX, C.assento.y - SENTA_Y * ESC, z);
-    scribe.group.rotation.y = -(Math.PI / 2 + FORA + yaw);
+    scribe.group.rotation.y = -(Math.PI / 2 + FORA); // (as pernas ficam como estão; quem se vira para a parede é o tronco)
+    pose.peito = -1.6 * yaw;
     pose.walk = 0;
     pose.sit = 1;
-    pose.banco = [C.assento.y, 0.2 / Math.cos(FORA + yaw)];
+    pose.banco = [C.assento.y, 0.2 / Math.cos(FORA)];
     const local = (p: THREE.Vector3) => scribe.group.worldToLocal(kit.group.localToWorld(tmp.copy(p)));
     const o = local(olho ?? ctx.player.pos);
     pose.headYaw = Math.max(-1.2, Math.min(1.2, Math.atan2(o.x, o.z)));
@@ -684,6 +694,13 @@ export function cenaSofa(kit: Kit, ctx: Ctx, C: SofaLugar) {
     update,
     presente: () => presente && !foi,
     acaba,
+    // (para a luz do fogo: desde a última vez, ele saiu do lugar ou mexeu o braço?)
+    mexeu: () => {
+      const [a, b] = [z * 40, H.x * 20 + H.y * 30];
+      if (Math.abs(a - sombraDe[0]) < 1 && Math.abs(b - sombraDe[1]) < 1 && presente === sombraDe[2]) return false;
+      sombraDe = [a, b, presente];
+      return true;
+    },
     estado: () => ({ presente, pronto, ocupado, escreveu, z, zAlvo, lidas, pend, mudouT, naParede, ajuda, perto: perto(), dist: distSofa() }),
   };
 }

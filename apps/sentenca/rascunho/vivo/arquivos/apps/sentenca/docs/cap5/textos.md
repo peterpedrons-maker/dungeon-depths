@@ -750,7 +750,7 @@ Na coluna do jogador, tudo é «livre».
 
 - **Antes de cada resposta** ele apaga a anterior com a manga (0,8). Se a resposta é a que já está na parede, só vira o capuz para ela.
 - **A frase do jogador fica** até ele apagar ou escrever por cima (menos a de CONDENADO). Assim se troca uma palavra só e se pergunta outra vez.
-- **Ele nunca acena, nega, aponta nem abre a mão.** Qualquer gesto desses, diante de uma pergunta livre, seria um sim ou um não: a «VOCÊ CONDENADO ?», a «LANÇAR CASA», a «VOCÊ ELE ?».
+- **Ele nunca acena, nega, aponta nem abre a mão** (menos o gesto da §13.7, e só com a fila vazia: sem pergunta escrita, não responde a nada). Qualquer gesto desses, diante de uma pergunta livre, seria um sim ou um não: a «VOCÊ CONDENADO ?», a «LANÇAR CASA», a «VOCÊ ELE ?».
 - **Ler sem responder e não saber ler têm de parecer diferentes:** num caso o capuz corre a frase e há murmúrio; no outro, ele não sai do primeiro risco e tudo é silêncio.
 
 **As frases que valem como as da tabela** (senão, só acertaria quem adivinhasse a forma). Na dúvida, manda a de cima:
@@ -933,3 +933,72 @@ coisa que tentaria é **copiar a frase que ele apagou**. O que incomodou: ele pa
 
 **`voce nome perg`** («qual é o teu nome?») é o que muita gente vai escrever, e hoje cai em «qualquer outra coisa»: ele lê e não responde. A resposta `eu esquecer` serviria, e encosta na p26 («Sei que começava com»). Mas aproxima as duas pessoas
 mais do que tudo o que está decidido. Não entrou; é do Pedro.
+
+---
+
+## 14. A sala 11, «Casa Cheia» (chave «Quem Vem Lá») · no jogo · 23/12
+A sala é a de `docs/cap5/puzzles.md` §11. A legenda da §1 fica: **«Todos ocupados.» · «Everyone's busy.» · «Todos ocupados.»** Os textos estão em `C5_CHEIA` (`src/story/c5textos.ts`).
+
+### 14.1 O título dos autos: AMIGO (`amigo`)
+- **Por quê:** é a resposta de quem bate a uma porta. «Quem vem lá?» «Amigo.» Não bate com o nome dela: ela viu a casa cheia; os autos, quem está nela.
+- **Relido depois:** no canto do fundo, ela está sozinha com o dado na mão. O título não diz qual dos dois é o amigo. **Força 0:** não fala de quem escreve.
+- **Não ajuda no puzzle:** não está em pedra nenhuma, nem na verga, nem na resposta; não diz quem anda, quem chama nem quando.
+- **Ainda não se lê:** AMIGO é palavra de história e não tem achado, como TRILHO (§2.2). O jogador reconhece a moldura de ALGUÉM.
+- **De fora:** ESPERAR (é a ideia, e já é da s8); TEMPO, SEGUIR e VOLTAR (já usados); VIR, IR, TODOS, PORTA e os números (a sala); OUTRO e COM (diriam que um leva a leitura do outro); ELE e NÓS (apontam para ela).
+
+### 14.2 O pensamento nº 9, o último da conta
+**«Ele estava lá.» · «It was there.» · «Él estaba ahí.»** Fica como estava.
+- **«Ele / It / Él» é o dado.** É a frase de Cinzas (cap. 3) sem o «não», palavra por palavra nas três línguas: «Ele não estava lá.» · «It wasn't there.» · «Él no estaba ahí.» **Se uma mudar, muda a outra.**
+- **O engano possível:** em português e espanhol, «ele» também é como o jogador chama o Escrivão. Aqui ele não está na sala, e quem se vê é uma mulher com um dado na mão. Dizer «O dado estava lá.» tiraria a dúvida e o eco da outra frase.
+- **Quando:** depois da nota, ele a viu por mais de 1,2 s, ela saiu da vista, passaram 0,6 s. Só nesta sala, sem conversa, caderno nem recusa em andamento. Não para o jogo. **Uma vez**, com o marco `dela5` salvo.
+
+### 14.3 Rótulos
+- **«Puxar a alavanca» · «Pull the lever» · «Tirar de la palanca»**, como nas outras alavancas do capítulo (era «Baixar» e «Bajar»).
+- «Tocar a pedra» e «Clique/Toque numa palavra» ficam: são os do capítulo 4.
+
+### 14.4 As frases em glifos
+| onde | símbolos | leitura |
+|---|---|---|
+| verga | `todos vir seguir abrir conf` | todos vêm, então abre |
+| pedra da porta | `vir n2 conf` | que venha o do dois |
+| pedra do 3 | `ir porta conf` | vá à porta |
+| as outras | `ir n` · `vir n` | |
+
+Certas. A afirmação começa pelo sujeito (TODOS) e as ordens, pelo verbo. O número depois do verbo é nome, não quantidade, e a porta termina na marca. A única palavra nova é VIR, que o biombo mostra antes de qualquer pedra.
+
+---
+
+## 15. A sala 12, «Lugar na Janela» (chave «Parapeito») · no jogo · 23/12
+A sala é a de `docs/cap5/puzzles.md` §12.9. O título, ALGUÉM, é o da §2.1. A legenda da §1 fica: **«O abismo, de frente.» · «The abyss, head-on.» · «El abismo, de frente.»** Diz o que se vê e não manda voltar à beira.
+**Nenhum pensamento aqui**, nem depois de muitos erros: qualquer frase apontaria para a beira.
+
+### 15.1 Rótulos
+- **A lousa:** «Tocar a lousa» · «Touch the board» · «Tocar la pizarra»; «Clique/Toque numa casa» · «Click/Tap a cell». Em inglês estava «slab» e «square»; no resto do jogo é «board» e «cell».
+- **O dado:** «Soltar o dado» · «Let go of the die» · «Soltar el dado». Em inglês estava «Let the die go», que soa a libertá-lo. Nunca «lançar» · «throw» · «cast».
+- **A folha:** «Pegar a folha», como em todo o jogo.
+
+### 15.2 A folha p43 (segredo, só depois da nota)
+
+| pt | en | es |
+|---|---|---|
+| Desci a calha de olhos fechados. / Encolhi os pés na hora certa. / Nunca tinha descido ali. Acho. | I went down the chute with my eyes shut. / Pulled my feet up at just the right time. / I'd never been down there. I think. | Bajé por la canaleta con los ojos cerrados. / Encogí los pies en el momento justo. / Nunca había bajado por ahí. Creo. |
+
+Medida: 7 / 9 / 9 linhas de 16 letras.
+- **O que mudou:** a versão do roteiro (C5.9) dizia «Já desci aqui. Não lembro quando.». Explicava o ciclo. Agora o corpo dela sabe, e ela nega. O conteúdo é o mesmo: as duas passagens.
+- **«Ali», e não «aqui»:** a folha está na s12, e a descida é a da s13.
+- **«Ela parava» saiu:** a calha é que parava, mas parecia outra pessoa.
+- **Não ajuda no puzzle:** nada de direção, de quantas vezes, nem de braseiro. E só se acha com a descida do segredo já feita.
+- **Não adianta nada do capítulo 6.** **Força 1**, depois da nota: fala das duas passagens dela, como a p30, e não de quem escreve.
+
+### 15.3 As frases em glifos
+| onde | símbolos |
+|---|---|
+| arco e vão pequeno | `acender n1 brasa seguir abrir conf` |
+| boca do tobogã | `acender n4 brasa seguir abrir conf` |
+
+Certas: ordem pelo verbo, o número antes da coisa é quantidade, seis símbolos, a marca no fim, nenhuma palavra nova. ACIMA e ABAIXO vêm da s5.
+
+### 15.4 Falta
+- **AMIGO** sem achado: decidir com TRILHO, antes do capítulo em que os títulos se leem.
+- **O dado do jogador diante dela (s11):** o roteiro (C5.8) pede que ele olhe e fique quieto, e a sala ainda não faz isso. É o que deixa claro quem é «Ele».
+- **Dois lugares com a p43 antiga:** `docs/ROTEIRO_CENAS_4-7.md` C5.9 e a linha dela em `docs/CAPITULOS_4-7.md`. Vale a daqui.

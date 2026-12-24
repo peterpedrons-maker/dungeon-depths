@@ -14,7 +14,7 @@ import { buildEntrance, entryFrame, Kit } from '../kit';
 import { makeInscription } from '../inscription';
 import { ST } from '../arch';
 import { Batch } from '../peso';
-import { ABISMO, descida, ENSAIO, NOS_ENSAIO, onde, T_AGUA, T_JULGA, trilha, veredito, type Ponto, type Trilha } from '../parapeitoRegra';
+import { ABISMO, descida, ENSAIO, NOS_ENSAIO, onde, T_AGUA, T_JULGA, T_PARTIDA, trilha, veredito, type Ponto, type Trilha } from '../parapeitoRegra';
 import { flameFrames } from '../textures';
 import { solido } from './c4kit';
 import { andaLuz5, chao5, comeca5, luz5, pisoCom, rocha5, TEMA5 } from './c5arte';
@@ -141,9 +141,10 @@ export function buildC5Parapeito(ctx: Ctx): Room {
   for (let k = 0; k < 10; k++) {
     const pe = ARCO.h * 0.42;
     const y = (u: number) => pe + (ARCO.h - pe) * u;
-    const m = (ARCO.w / 2) * Math.sqrt(1 - ((k + 0.6) / 10) ** 2);
+    const m = (ARCO.w / 2) * Math.sqrt(1 - ((k + 0.95) / 10) ** 2) - 0.1;
     for (const [x0, x1] of [[a0, ARCO.x - m], [ARCO.x + m, a1]]) boxes.push({ min: V(x0, y(k / 10), zN - 0.27), max: V(x1, y((k + 1) / 10), Z0) });
   }
+  boxes.push({ min: V(ARCO.x + 0.56, 1.88, zN - 0.04), max: V(a1, 2.25, zN + 0.06) }); // (o recorte da folha da parede passa um dedo para dentro da volta)
   const gal = naGaleria([
     bloco(GAL.x0 - 0.3, GAL.x1 + 0.3, CHAO - 0.4, CHAO, -0.35, GAL.z1 + 0.45, 0.95, 0.9),
     folhaGeo({ o: V(GAL.x0 - 0.2, CHAO - 0.1, GAL.z0), u: X, v: Y, lu: GAL.x1 - GAL.x0 + 0.4, lv: topo - CHAO + 0.2, cell: 0.35, amp: 0, furos, k: 0.8 }),
@@ -298,10 +299,10 @@ export function buildC5Parapeito(ctx: Ctx): Room {
         estado[i] = estado[i] === 'acima' ? 'abaixo' : 'acima';
         mostra();
         escreveu = performance.now();
-        ctx.sfx('cap5', 'pino', V(casas[i].x, o.y, zf));
+        ctx.sfx('cap5', 'lousa', V(casas[i].x, o.y, zf));
       },
-      rotulo: T('Tocar a lousa', 'Touch the slab', 'Tocar la pizarra'),
-      dica: { pc: T('Clique numa casa', 'Click a square', 'Haz clic en una casilla'), toque: T('Toque numa casa', 'Tap a square', 'Toca una casilla') },
+      rotulo: T('Tocar a lousa', 'Touch the board', 'Tocar la pizarra'),
+      dica: { pc: T('Clique numa casa', 'Click a cell', 'Haz clic en una casilla'), toque: T('Toque numa casa', 'Tap a cell', 'Toca una casilla') },
     };
     hit.userData.painel = painel;
     kit.group.add(hit);
@@ -315,6 +316,7 @@ export function buildC5Parapeito(ctx: Ctx): Room {
       },
     };
   };
+  const perto = (p: THREE.Vector3, m: number) => 1 / (1 + (Math.hypot(p.x - ctx.player.pos.x, p.y - ctx.feetY() - 1.6, p.z - ctx.player.pos.z) / m) ** 1.6); // (o som de longe chega mais baixo)
   const parado = () => !desce && !recusou && ctx.dark() <= 0;
   const grande = lousa(SALA.lousa, Z1, -1, 6220, () => parado());
   const pequena = lousa(SALA.lousinha, Z0, 1, 6260, () => parado() && !ensaiou);
@@ -324,8 +326,11 @@ export function buildC5Parapeito(ctx: Ctx): Room {
     m.userData.noCollide = m.userData.noPlan = true;
     kit.group.add(m);
     let k = 0;
+    let era: boolean | null = null;
     return {
       anda(aberta: boolean, dt: number) {
+        if (era !== null && era !== aberta && ctx.here() && ctx.dark() <= 0.02) ctx.sfx('cap5', aberta ? 'fresta' : 'frestaFecha', p, 0.3 + 0.7 * perto(p, 5));
+        era = aberta;
         k = Math.min(1, Math.max(0, k + (aberta ? dt : -dt) / 0.4));
         m.position.copy(p).add(V(0, k * h * 0.92, 0));
       },
@@ -406,7 +411,7 @@ export function buildC5Parapeito(ctx: Ctx): Room {
       },
       () => {
         d.solto = true;
-        ctx.sfx('cap5', 'portinhola', naMao);
+        ctx.sfx('cap5', peq ? 'largaP' : 'larga', naMao);
       },
     );
     if (!foi) return;
@@ -416,6 +421,26 @@ export function buildC5Parapeito(ctx: Ctx): Room {
       FOGOS_S12.quieto = true;
       FOGOS_S12.on.fill(false); // (os de antes se apagam: a descida se julga pelo que ELA acende)
     }
+  };
+  // ══ O SOM DA DESCIDA ══ (docs/cap5/som.md) até a hora da ponta partida (T_PARTIDA) ele soa SEMPRE do mesmo lugar, venha por onde vier, sem nenhuma bifurcação: o ouvido não diz qual
+  // palavra errou, nem quantas são de cá. Da parede que se vê em diante, soa de onde está
+  const OUVE = pontos(false, trilha(ABISMO, SALA.resposta as Palavra[]));
+  const CAIU = G(-9.6, -0.4, -1);
+  const ouvido = V(0, 0, 0);
+  const soaRolando = (d: Desce) => {
+    if (!ctx.here()) return;
+    if (d.peq) {
+      if (d.t < d.pts[d.tr.via.length - 1][0]) ctx.sfx('cap5', 'calha', naMao, perto(naMao, 5));
+      return;
+    }
+    if (d.t < (d.tr.partida ? T_PARTIDA : d.pts[d.pts.length - 1][0])) {
+      const [x, y, z] = d.t < T_PARTIDA ? onde(OUVE, d.t) : naMao.toArray();
+      ouvido.set(x, y, z);
+      const atras = Math.max(0, 1 - d.t / 1.6); // (some pela fresta: dali em diante há rocha no meio)
+      ctx.sfx('cap5', 'calha', ouvido, (0.22 + 0.78 * atras) * perto(ouvido, 3.5));
+      ctx.sfx('cap5', 'calhaL', ouvido, (1 - atras) * (0.3 + 0.7 * perto(ouvido, 13)));
+    }
+    if (d.acesos) ctx.sfx('cap5', 'ressoa', undefined, 0.25 * Math.min(4, d.acesos));
   };
   const fogosDeFora = () => {
     FOGOS_S12.quieto = true;
@@ -438,10 +463,13 @@ export function buildC5Parapeito(ctx: Ctx): Room {
       ensaiou = true;
       ctx.sfx('door');
     } else if (v === 'quatro') {
-      if (!solved) ctx.sfx('door');
+      if (!solved) {
+        ctx.sfx('door');
+        ctx.sfx('cap5', 'boca', G(b13.c.x, CHAO + 1.5, GAL.z0));
+      }
       solved = true;
     } else {
-      if (!vaoAberto) ctx.sfx('cap5', 'pedra', G(PUL.x1, VAO.y, VAO.z));
+      if (!vaoAberto) ctx.sfx('cap5', 'vaozinho', G(PUL.x1, VAO.y, VAO.z));
       vaoAberto = true;
       fogosDeFora();
     }
@@ -474,6 +502,7 @@ export function buildC5Parapeito(ctx: Ctx): Room {
       SALA,
     });
 
+  const QUEDA = { som: 'queda' as const, x: AX, y: AY, z: AZ - 21, r: 60, v: 0.2, lp: 380 };
   const [jx0, jx1] = [BOCAS.s12.c.x - BOCAS.s12.w / 2, BOCAS.s12.c.x + BOCAS.s12.w / 2];
   const naJanela = (x: number, y: number) => x > jx0 && x < jx1 && y > BOCAS.s12.c.y && y < BOCAS.s12.c.y + BOCAS.s12.h;
   const naBoca = (x: number, y: number) => bocaK > 0.9 && Math.abs(x - b13.c.x) < b13.w / 2 && y > CHAO && y < CHAO + b13.h;
@@ -499,19 +528,25 @@ export function buildC5Parapeito(ctx: Ctx): Room {
     ambient: { color: 0x6e6890, intensity: 1.5 },
     boxes: [...boxes, ...kit.boxes],
     surfaceAt: () => 'stone',
-    ambience: { size: 0.8, fontes: [{ som: 'queda', x: AX, y: AY, z: AZ - 21, r: 60, v: 0.4, lp: 900 }, { som: 'sopro', x: gx(jx0), y: 1.6, z: gz(0), ate: [gx(jx1), 1.6, gz(0)], r: 5.5, v: 0.7 }] },
+    // (docs/cap5/som.md) na sala, o abismo é só um grave atrás da pedra; na galeria ele se abre, e na janela o ar sobe. Enquanto o dado desce, nada solto soa
+    ambience: {
+      size: 0.8,
+      wind: (_x, z) => (z < Z0 ? 0.04 + 0.2 * Math.max(0, 1 - (z - gz(0)) / 4) : 0.02),
+      silencio: () => !!desce,
+      fontes: [QUEDA, { som: 'sopro', x: gx(jx0), y: 1.6, z: gz(0), ate: [gx(jx1), 1.6, gz(0)], r: 5.5, v: 0.8 }],
+    },
     interactables: [
       {
         pos: V(T0.x + 0.1, T0.y + 0.05, T0.z + 0.1),
         r: 1.7,
-        label: T('Soltar o dado', 'Let the die go', 'Soltar el dado'),
+        label: T('Soltar o dado', 'Let go of the die', 'Soltar el dado'),
         enabled: () => !ensaiou && parado() && ctx.have().die && portaP.aberta() && ctx.feetY() > 0.6 && performance.now() - escreveu > 250,
         use: () => solta(true),
       },
       {
         pos: G(fx, fy + 0.1, GAL.z0 + 0.3),
         r: 1.9,
-        label: T('Soltar o dado', 'Let the die go', 'Soltar el dado'),
+        label: T('Soltar o dado', 'Let go of the die', 'Soltar el dado'),
         enabled: () => parado() && ctx.have().die && portaG.aberta() && ctx.feetY() > alto - 0.4,
         use: () => solta(false),
       },
@@ -569,6 +604,8 @@ export function buildC5Parapeito(ctx: Ctx): Room {
       kit.tick(dt, t);
       andaLuz5(U, kit, t);
       bz.update(t);
+      const naGal = ctx.player.pos.z < Z0;
+      [QUEDA.v, QUEDA.lp] = naGal ? [0.55, 1100] : [0.14, 380];
       portaP.anda(ensaiou || pequena.cheia(), dt);
       portaG.anda(grande.cheia(), dt);
       if (desce) {
@@ -591,17 +628,22 @@ export function buildC5Parapeito(ctx: Ctx): Room {
           while (d.i < d.pts.length && d.pts[d.i][0] <= d.t) {
             const id = d.pts[d.i++][2];
             if (!id) continue;
-            if (id === 'agua') ctx.sfx('cap5', 'dadoAgua', naMao, 0.9);
-            else if (id === 'chao') ctx.sfx('cap5', 'dadoFundo', naMao, 0.8);
-            else if (d.fogo && d.peq && id === ENSAIO.braseiros[0]) {
+            if (id === 'agua') ctx.sfx('cap5', 'dadoAgua', CAIU, 0.9);
+            else if (id === 'chao') ctx.sfx('cap5', 'tomba', naMao, 0.8);
+            else if (id === 'FIM') ctx.sfx('cap5', 'paraL', naMao);
+            else if (d.peq && id === ENSAIO.braseiros[0]) ctx.sfx('cap5', 'paraP', naMao);
+            else if ((d.peq ? ENSAIO : ABISMO).calhas.filter((c) => c[0] === id).length > 1 && (d.peq || d.t > T_PARTIDA)) ctx.sfx('cap5', d.peq ? 'no' : 'noL', naMao);
+            if (id === 'agua' || id === 'chao') continue;
+            if (d.fogo && d.peq && id === ENSAIO.braseiros[0]) {
               d.acesos++;
               bz.light(true);
             } else if (d.fogo && !d.peq && ABISMO.braseiros.includes(id)) {
               d.acesos++;
-              FOGOS_S12.quieto = false;
+              ctx.sfx('cap5', `pega${Math.min(4, d.acesos)}`, naMao); // (longe: não é o fogo de um braseiro ao lado)
               FOGOS_S12.on[ABISMO.braseiros.indexOf(id)] = true;
             }
           }
+          soaRolando(d);
           if (d.t >= d.fim) julga(d);
         }
       }

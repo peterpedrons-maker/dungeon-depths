@@ -171,6 +171,7 @@ export const AUTOS_CAP5: Record<string, string> = {
   'Com Licença': 'esperar', // (§2.1; conferido pelo enigmista: a solução não é esperar, e a palavra não está na sala)
   Parapeito: 'alguem', // (textos.md §2.1; conferido pelo enigmista: não está em nenhuma frase da sala e não diz para onde olhar)
   'Bem Encerado': 'bom', // (narrador, docs/cap5/textos.md §12.1; conferido pelo enigmista: BOM não é palavra da máquina nem da resposta)
+  'Quem Vem Lá': 'amigo', // (narrador, docs/cap5/textos.md §14.1: a resposta de quem bate, «Quem vem lá? Amigo.»; não está em nenhuma pedra, na verga nem na resposta. Ainda sem achado)
   Ferrugem: 'forte', // (FORTE não está no painel da máquina; de fora: ACIMA, ABAIXO e tudo o que ela pede)
 };
 Object.assign(ROOM_AUTOS, AUTOS_CAP5);

@@ -707,12 +707,12 @@ export const HER_PAGES: HerPage[] = [
   {
     id: 'p43',
     // onde: 'Parapeito (cap. 5, s12)': segredo; o vão no pé do púlpito (`SALA.vao` em c5parapeito.ts), que se abre quando a descida acende UM braseiro só
-    // [NARRADOR] provisório, sobre a linha de docs/CAPITULOS_4-7.md («desceu a calha de olhos fechados, já sabia onde parava»). Só depois da nota (a s6 vem antes)
+    // (docs/cap5/textos.md §15.2: o corpo dela sabe a descida que ela não lembra. Só depois da nota, a s6 vem antes. Medida: 7 / 9 / 9 linhas de 16 letras)
     body: CAP5
       ? [
           T('Desci a calha de olhos fechados.', 'I went down the chute with my eyes shut.', 'Bajé por la canaleta con los ojos cerrados.'),
-          T('Sabia onde ela parava antes de parar.', 'I knew where it stopped before it stopped.', 'Sabía dónde paraba antes de que parara.'),
-          T('Já desci aqui. Não lembro quando.', "I've been down here before. I don't remember when.", 'Ya bajé por aquí. No recuerdo cuándo.'),
+          T('Encolhi os pés na hora certa.', 'Pulled my feet up at just the right time.', 'Encogí los pies en el momento justo.'),
+          T('Nunca tinha descido ali. Acho.', "I'd never been down there. I think.", 'Nunca había bajado por ahí. Creo.'),
         ]
       : [],
   },

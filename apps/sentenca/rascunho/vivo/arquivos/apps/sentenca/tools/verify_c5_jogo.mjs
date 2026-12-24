@@ -612,7 +612,7 @@ async function s11() {
   await foto('entrada');
   const puxa = async () => {
     await vai(-1.9, -9.5, -0.95, 0.9, -8.75);
-    if (!(await ate(() => window.__mdd.inv().prompt === 'Baixar a alavanca', null, 25000))) return false;
+    if (!(await ate(() => window.__mdd.inv().prompt === 'Puxar a alavanca', null, 25000))) return false;
     await page.keyboard.press('e');
     return ate(() => window.__c5quem().puxada, null, 8000);
   };

@@ -17,9 +17,12 @@ import { trocaPalavras, type Inscription } from '../inscription';
 import { solido } from './c4kit';
 import { andaLuz5, chao5, comeca5, curvas, luz5, pisoCom, rocha5, TEMA5 } from './c5arte';
 import { alavanca, polidoDe } from './c5kit';
+import { segura } from './c5bemenceradoArte';
+import { arteCasaCheia, biombo, chamasDosLugares, pedraDoLugar, pintaCasa } from './c5quemvemlaArte';
 import { chegam, comeca, le, todos } from '../casacheiaRegra';
 import type { Box, Casa, Ctx, Painel, Parada, Rect, Room } from '../types';
 import { T } from '../../i18n';
+import { C5_CHEIA } from '../../story/c5textos';
 
 // ── A SALA (o verificador LÊ este bloco: JSON puro entre `const SALA = ` e `; // fim da SALA`; mude os dois juntos) ──
 // Coordenadas LOCAIS: x para o leste, z negativo para o norte; no mundo, x = 89 + x e y = 130 + z (src/scene/planta_cap5.json). y 0 = o chão (-116).
@@ -36,12 +39,12 @@ const SALA = {
   "fisica4": {"speed": 10, "up": 0.1, "g": 14, "e": 0.35, "fr": 3},
   "patamar": {"rect": [-9.0, -3.2, -7.2, 0.0], "y": 2.0, "n": 7, "passo": 0.34},
   "biombo": {"x": -2.9, "z0": -3.1, "z1": -0.1, "h": 2.7},
-  "alavanca": [-0.95, -8.75],
+  "alavanca": [-1.7, -8.75],
   "fonte": "L",
   "verga": ["todos", "vir", "seguir", "abrir", "conf"],
   "lugares": {
     "0": {"nome": "porta", "p": [-6.2, -18.0], "pedra": [-6.4, -20.6, 0, 1], "diz": ["vir", "n2"], "fixa": true},
-    "1": {"nome": "n1", "p": [6.4, -12.4], "pedra": [5.2, -13.2, 0, 1], "diz": ["vir", "n3"]},
+    "1": {"nome": "n1", "p": [6.4, -12.4], "pedra": [7.3, -13.7, -1, 0], "diz": ["vir", "n3"]},
     "2": {"nome": "n2", "p": [7.3, -6.9], "pedra": [8.6, -6.3, -1, 0], "diz": ["ir", "n1"], "luz": "A"},
     "3": {"nome": "n3", "p": [-0.6, -18.4], "pedra": [0.7, -19.3, 0, 1], "diz": ["ir", "porta"], "fixa": true},
     "4": {"nome": "n4", "p": [-1.0, -5.3], "pedra": [-2.3, -5.9, 0, 1], "diz": ["vir", "n5"], "luz": "P"},
@@ -91,24 +94,28 @@ const GESTOS: Record<string, { keys: [number, EcoPose][]; period: number; yaw: n
   a: { period: 9, yaw: -1.2, keys: [[0, { sit: 1, seat: 0.46, lean: 0.12, head: 0.5, book: 1, armL: [0.8, 0.05, 0.9], armR: [0.6, 0.05, 1.1] }], [0.55, { sit: 1, seat: 0.46, lean: 0.12, head: 0.55, book: 1, armL: [0.8, 0.05, 0.9], armR: [0.75, 0, 1.3] }], [0.65, { sit: 1, seat: 0.46, lean: 0.12, head: 0.5, book: 1, armL: [0.8, 0.05, 0.9], armR: [0.6, 0.05, 1.1] }]] },
   b: { period: 7, yaw: -1.9, keys: [[0, { head: -0.05, armR: [0.1, 0.1, 0.2], armL: [0.1, 0.1, 0.2] }], [0.4, { head: -0.05, headYaw: 0.6, armR: [0.1, 0.1, 0.2], armL: [0.1, 0.1, 0.2] }], [0.7, { head: 0.1, headYaw: -0.4, armR: [0.1, 0.1, 0.2], armL: [0.1, 0.1, 0.2] }]] },
   c: { period: 10, yaw: 0.3, keys: [[0, { sit: 1, seat: 0.46, lean: 0.55, head: 0.6, armR: [1.0, 0, 0.5], armL: [1.0, 0, 0.5] }], [0.5, { sit: 1, seat: 0.46, lean: 0.5, head: 0.66, armR: [1.0, 0, 0.5], armL: [1.0, 0, 0.5] }]] },
-  d: { period: 6.4, yaw: 2.4, keys: [[0, { sit: 1, seat: 0.46, lean: 0.2, head: 0.45, armR: [0.75, 0, 1.0], armL: [0.75, 0, 1.0] }], [0.25, { sit: 1, seat: 0.46, lean: 0.2, head: 0.45, armR: [0.95, 0, 1.25], armL: [0.65, 0, 0.9] }], [0.5, { sit: 1, seat: 0.46, lean: 0.2, head: 0.45, armR: [0.75, 0, 1.0], armL: [0.75, 0, 1.0] }], [0.75, { sit: 1, seat: 0.46, lean: 0.2, head: 0.45, armR: [0.65, 0, 0.9], armL: [0.95, 0, 1.25] }]] },
-  e: { period: 8, yaw: -0.6, keys: [[0, { head: 0.15, armR: [0.55, -0.2, 1.7], armL: [0.55, -0.2, 1.7] }], [0.5, { head: 0.25, lean: 0.05, armR: [0.55, -0.2, 1.6], armL: [0.55, -0.2, 1.8] }]] },
+  d: { period: 6.4, yaw: 0.72, keys: [[0, { sit: 1, seat: 0.46, lean: 0.2, head: 0.45, armR: [0.75, 0, 1.0], armL: [0.75, 0, 1.0] }], [0.25, { sit: 1, seat: 0.46, lean: 0.2, head: 0.45, armR: [0.95, 0, 1.25], armL: [0.65, 0, 0.9] }], [0.5, { sit: 1, seat: 0.46, lean: 0.2, head: 0.45, armR: [0.75, 0, 1.0], armL: [0.75, 0, 1.0] }], [0.75, { sit: 1, seat: 0.46, lean: 0.2, head: 0.45, armR: [0.65, 0, 0.9], armL: [0.95, 0, 1.25] }]] },
+  e: { period: 8, yaw: Math.PI, keys: [[0, { head: 0.15, armR: [0.55, -0.2, 1.7], armL: [0.55, -0.2, 1.7] }], [0.5, { head: 0.25, lean: 0.05, armR: [0.55, -0.2, 1.6], armL: [0.55, -0.2, 1.8] }]] },
 };
+
+// onde fica, em casa, quem senta ou trabalha ao lado do lugar dele (m, a partir do ponto): o banco e a arca não podem estar no caminho de quem chega. Só o que se vê:
+// ao sair, ele dá esse passo primeiro; os caminhos, os tempos e os lugares são os do bloco SALA
+const EM_CASA: Record<string, [number, number]> = { a: [0.6, -0.12], b: [0, 0], c: [-0.03, -0.62], d: [0.02, 0.62], e: [0, -0.55] };
 
 export function buildC5QuemVemLa(ctx: Ctx): Room {
   comeca5();
   const kit = new Kit(TEMA5);
   const U = luz5({ frio: 1.3 });
-  const ROCHA = rocha5(U, { brilho: 1.2 });
-  const LISA = rocha5(U, { claro: 1.45, brilho: 1.2, sulcos: 0 });
-  const PEDRA = rocha5(U, { claro: 0.7, brilho: 0.7, sulcos: 0 });
+  const ROCHA = segura(rocha5(U, { brilho: 1.2 }), 0.3);
+  const LISA = segura(rocha5(U, { claro: 1.45, brilho: 1.2, sulcos: 0 }), 0.32);
+  const PEDRA = segura(rocha5(U, { claro: 0.74, brilho: 0.3, sulcos: 0 }), 0.13); // (escura e chata: é ela que faz a palavra saltar)
   const B = new Batch();
   const boxes: Box[] = [];
   const rects: Rect[] = [];
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
   // ══ A CASCA ══
-  kit.add(pisoCom(SALA.caixa, [], chao5(U, SALA.caixa, { paradas: PARADAS.map((p) => (p.anel ? { ...p, tipo: 'marco' as const } : p)), faixas: SALA.faixas, larg: SALA.larg, seed: 6101 })));
+  kit.add(pisoCom(SALA.caixa, [], chao5(U, SALA.caixa, { paradas: PARADAS.map((p) => (p.anel ? { ...p, tipo: 'marco' as const } : p)), faixas: SALA.faixas, larg: SALA.larg, seed: 6101, pinta: pintaCasa(SALA.caixa) })));
   const teto = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0 + 1.2, Z1 - Z0 + 1.2).rotateX(Math.PI / 2), ROCHA);
   teto.position.set((X0 + X1) / 2, H, (Z0 + Z1) / 2);
   kit.add(teto);
@@ -141,8 +148,6 @@ export function buildC5QuemVemLa(ctx: Ctx): Room {
   };
 
   // ══ AS PEDRAS DOS LUGARES ══ um disco em cima com o nome; as duas palavras no corpo; a chama pequena que se acende quando ela se lê
-  const CHAMA = new THREE.MeshBasicMaterial({ color: 0xffb45a });
-  const chama: Record<string, THREE.Mesh> = {};
   const frase: Record<string, Inscription> = {};
   const nomes: Inscription[] = [];
   const PW = 1.5;
@@ -150,43 +155,27 @@ export function buildC5QuemVemLa(ctx: Ctx): Room {
     const [x, z, nx, nz] = LUG[l].pedra;
     const larg = LUG[l].fixa ? 1.95 : PW;
     const [w, d] = nz ? [larg, 0.3] : [0.3, larg];
-    B.stone(w, 1.5, d, PEDRA, x, 0.75, z);
+    pedraDoLugar(B, PEDRA, x, z, nz, larg);
     boxes.push({ min: V(x - w / 2, 0, z - d / 2), max: V(x + w / 2, 2.35, z + d / 2) });
     rects.push([x - w / 2, z - d / 2, x + w / 2, z + d / 2, 2.35]);
-    B.stone(nz ? 0.8 : 0.3, 0.8, nz ? 0.3 : 0.8, LISA, x, 1.93, z);
     const o = 0.156;
-    nomes.push(kit.inscribe({ words: [LUG[l].nome], x: x + nx * o, y: 1.93, z: z + nz * o, nx, nz, size: 0.56, age: 0.1, seed: 6120 + +l }));
-    frase[l] = kit.inscribe({ words: LUG[l].fixa ? [...LUG[l].diz, 'conf'] : LUG[l].diz, x: x + nx * o, y: 1.0, z: z + nz * o, nx, nz, size: 0.44, age: 0.2, seed: 6130 + +l });
-    const c = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.3, 7), CHAMA);
-    c.position.set(x, 2.48, z);
-    c.visible = false;
-    c.userData.noCollide = c.userData.noPlan = true;
-    kit.group.add(c);
-    chama[l] = c;
+    nomes.push(kit.inscribe({ words: [LUG[l].nome], x: x + nx * o, y: 1.93, z: z + nz * o, nx, nz, size: 0.62, age: 0.05, seed: 6120 + +l }));
+    frase[l] = kit.inscribe({ words: LUG[l].fixa ? [...LUG[l].diz, 'conf'] : LUG[l].diz, x: x + nx * o, y: 1.0, z: z + nz * o, nx, nz, size: 0.5, age: 0.08, seed: 6130 + +l });
   }
-  // os bancos de quem está sentado (o eco senta neles; quem chega depois fica de pé em volta)
-  for (const [q, l] of Object.entries(SALA.gente)) {
-    if (!GESTOS[q].keys[0][1].sit) continue;
-    const [x, z] = LUG[l].p;
-    B.stone(0.46, 0.42, 0.46, LISA, x, 0.21, z);
-    boxes.push({ min: V(x - 0.23, 0, z - 0.23), max: V(x + 0.23, 0.42, z + 0.23) });
-    rects.push([x - 0.23, z - 0.23, x + 0.23, z + 0.23, 0.42]);
-  }
+  const chamas = chamasDosLugares(kit, Object.fromEntries(IDS.map((l) => [l, [LUG[l].pedra[0], 2.36, LUG[l].pedra[1]] as const])));
   // a verga: o que a porta pede
   kit.inscribe({ words: SALA.verga, x: X0 + 0.03, y: 3.75, z: SALA.mundo.saida.z, nx: 1, nz: 0, size: 0.52, age: 0.1, seed: 6140 });
 
   // ══ O ACHADO DE VIR ══ o biombo diante da escada: duas casas fundas, uma palavra talhada em cada uma, e em cada uma um vulto pequeno de poeira (uma figura, não
   // uma pessoa da sala). Na de cima ele chega à palavra; na de baixo ele sai dela. Quem desce a escada tem de dar a volta nele
   const BI = SALA.biombo;
-  const comp = BI.z1 - BI.z0;
-  caixa(BI.x, 0, BI.z0, BI.x + 0.4, BI.h, BI.z1, PEDRA);
+  const CHAOS = [1.5, 0.35]; // (o chão de cada casa)
+  const fundo = biombo(B, boxes, LISA, PEDRA, BI, CHAOS);
   rects.push([BI.x, BI.z0, BI.x + 0.4, BI.z1]);
   const figuras = (['vir', 'ir'] as const).map((w, i) => {
-    const y = 1.5 - i * 1.15;
-    B.stone(0.1, 0.09, comp - 0.16, LISA, BI.x - 0.05, y, (BI.z0 + BI.z1) / 2); // (o chão da casa)
-    boxes.push({ min: V(BI.x - 0.1, y - 0.045, BI.z0 + 0.08), max: V(BI.x, y + 0.045, BI.z1 - 0.08) });
-    kit.inscribe({ words: [w], x: BI.x - 0.008, y: y + 0.52, z: BI.z0 + 0.5, nx: -1, nz: 0, size: 0.62, age: 0.05, seed: 6150 + i });
-    const e = makeEco({ x: BI.x - 0.14, y: y + 0.05, z: BI.z0 + 1.05, yaw: 0, keys: [[0, DE_PE]], period: 6, n: 200, gain: 1.9, seed: 6160 + i });
+    const y = CHAOS[i];
+    kit.inscribe({ words: [w], x: fundo - 0.012, y: y + 0.52, z: BI.z0 + 0.5, nx: -1, nz: 0, size: 0.62, age: 0.05, seed: 6150 + i });
+    const e = makeEco({ x: BI.x + 0.1, y: y + 0.05, z: BI.z0 + 1.05, yaw: 0, keys: [[0, DE_PE]], period: 6, n: 200, gain: 1.9, seed: 6160 + i });
     e.points.scale.setScalar(0.46);
     kit.group.add(e.points);
     return { w, e, anda: ecoWalker({ step: 0.42 }) };
@@ -216,7 +205,7 @@ export function buildC5QuemVemLa(ctx: Ctx): Room {
     const g = GESTOS[q];
     const e = makeEco({ x: LUG[l].p[0], z: LUG[l].p[1], yaw: g.yaw, keys: g.keys, period: g.period, n: 230, gain: 1.5, seed: 6170 + i });
     kit.group.add(e.points);
-    return { q, casa: l, g, e, anda: ecoWalker(), yaw: g.yaw, x: LUG[l].p[0], z: LUG[l].p[1], x0: 0, z0: 0, x1: 0, z1: 0, vaga: 0, pe: 0 };
+    return { q, casa: l, g, e, anda: ecoWalker(), yaw: g.yaw, x: LUG[l].p[0], z: LUG[l].p[1], x0: 0, z0: 0, x1: 0, z1: 0, vaga: 0, pe: 0, pisa: 0 };
   });
   type Pessoa = (typeof gente)[number];
 
@@ -226,14 +215,14 @@ export function buildC5QuemVemLa(ctx: Ctx): Room {
   caixa(D.muro[0], 0, D.muro[1], D.muro[2], 0.95, D.muro[3], LISA);
   rects.push([D.muro[0], D.muro[1], D.muro[2], D.muro[3], 0.95]);
   const POSE_DELA: EcoPose = { head: 0.42, lean: 0.05, book: 1, armL: [0.35, 0.05, 1.0], armR: [0.75, -0.05, 0.95] };
-  const ela = makeEco({ x: D.p[0], z: D.p[1], yaw: -0.5, keys: [[0, POSE_DELA], [0.6, { ...POSE_DELA, head: 0.5 }]], period: 11, n: 260, gain: 1.2, seed: 6190 });
+  const ela = makeEco({ x: D.p[0], z: D.p[1], yaw: -0.5, keys: [[0, POSE_DELA], [0.6, { ...POSE_DELA, head: 0.5 }]], period: 11, n: 300, gain: 1.8, seed: 6190 });
   const dadoDela = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.13, 0.13), new THREE.MeshBasicMaterial({ color: 0xb8b8a4 }));
   dadoDela.position.set(-0.18, 1.18, 0.48);
   dadoDela.rotation.set(0.4, 0.5, 0);
   dadoDela.userData.noCollide = dadoDela.userData.noPlan = true;
   ela.points.add(dadoDela);
   kit.group.add(ela.points);
-  const dela = { ha: false, viu: 0, saiu: false };
+  const dela = { ha: false, viu: 0, saiu: false, fora: 0, olhou: false };
 
   // ══ AS PALAVRAS QUE TROCAM ══ (docs/cap4/puzzles.md §M.1) verbo com verbo, número com número; as de CONFIRMADO têm forma de casa e nunca trocam
   let puxada = false;
@@ -288,10 +277,13 @@ export function buildC5QuemVemLa(ctx: Ctx): Room {
       }
   };
 
-  // ══ A LUZ ══
-  kit.torch(X0 + 0.06, 4.4, -6.4, 1, 0, 0.4, 0xff9a3c, 16);
+  const casa = arteCasaCheia(kit, B, { caixa: SALA.caixa, H, bancos: Object.entries(SALA.gente).filter(([q]) => GESTOS[q].keys[0][1].sit).map(([q, l]) => [LUG[l].p[0] + EM_CASA[q][0], 0.43, LUG[l].p[1] + EM_CASA[q][1]] as const), biombo: BI, muro: D.muro, porta: SALA.mundo.saida.z }, { rocha: ROCHA, clara: LISA, escura: PEDRA }, boxes, rects);
+
+  // ══ A LUZ ══ (a mais forte é a da mesa, em `casa`)
+  kit.torch(X0 + 0.06, 3.3, -5.3, 1, 0, 0.4, 0xff9a3c, 16);
   kit.torch(X0 + 0.06, 3.2, -15.2, 1, 0, 1.3, 0xff9a3c, 20);
-  kit.torch(X1 - 0.06, 3.2, -10.4, -1, 0, 2.2, 0xff9a3c, 18);
+  kit.torch(X1 - 0.06, 3.3, -10.25, -1, 0, 2.2, 0xff9a3c, 18);
+  kit.torch(0.4, 3.4, Z0 + 0.06, 0, 1, 3.1, 0xff9a3c, 24);
   kit.light(1.0, 6.4, -11.0, 0xaeb4dc, 40);
   B.add(new THREE.Mesh(curvas(X0, X1, Z0, Z1, H, boxes, rects, { r: 1, alto: 3 }), ROCHA));
   B.flush(kit);
@@ -306,14 +298,15 @@ export function buildC5QuemVemLa(ctx: Ctx): Room {
   let sai = -1; // (a porta aberta: vão embora todos juntos) s desde que ela subiu
   const acesos = new Set<string>();
   const soa = (key: string, at: THREE.Vector3, vol = 1) => void (ctx.here() && ctx.sfx('cap5', key, at, vol));
+  const perto = (x: number, z: number) => 1 / (1 + (Math.hypot(x - ctx.player.pos.x, z - ctx.player.pos.z) / 5.5) ** 1.5); // (o som de longe chega mais baixo)
   const pedras = () => Object.fromEntries(IDS.map((l) => [l, [palavra(l, 0), DE_NOME[palavra(l, 1)]]]));
 
   // a pedra do lugar `l` se lê agora: a chama dela acende, e quem tem de andar parte
   const leLugar = (l: string) => {
     if (l in E.lidas) return;
     const v = le(E, pedras(), ONDE, l, relogio);
-    chama[l].visible = true;
-    soa('pino', V(LUG[l].pedra[0], 1.2, LUG[l].pedra[1]));
+    chamas.poe(l, true);
+    soa('le11', V(LUG[l].pedra[0], 2.4, LUG[l].pedra[1]), 0.35 + 0.65 * perto(LUG[l].pedra[0], LUG[l].pedra[1]));
     if (!v) return;
     // (cada um já parte para a sua vaga na roda do lugar: a primeira que ninguém tem lá, nem quem está a caminho)
     const la = (q: string) => E.onde[q] === v.para || E.andam.some((w) => w !== v && w.para === v.para && w.quem.includes(q));
@@ -367,9 +360,14 @@ export function buildC5QuemVemLa(ctx: Ctx): Room {
       const d = Math.atan2(Math.sin(yaw - g.yaw), Math.cos(yaw - g.yaw));
       g.yaw += d * Math.min(1, dt * 6);
       g.anda.update(g.x, g.z, g.yaw, dt);
+      const pe = Math.floor(g.anda.phase * 2); // (um pé tocou o chão)
+      if (v && dt > 0 && pe !== g.pisa) soa(`anda${gente.indexOf(g)}${pe}`, V(g.x, 0, g.z), perto(g.x, g.z));
+      g.pisa = pe;
       const base = g.pe > 0 ? lerpPose(keyPose(g.g.keys, (t / g.g.period) % 1), DE_PE, g.pe) : keyPose(g.g.keys, (t / g.g.period) % 1);
       g.e.gesto([[0, g.anda.pose(base)]], 1, true);
-      g.e.points.position.set(g.x, 0, g.z);
+      const [ex, ez] = EM_CASA[g.q];
+      const em = (1 - g.pe) ** 2;
+      g.e.points.position.set(g.x + ex * em, 0, g.z + ez * em);
       g.e.points.rotation.y = g.yaw;
       g.e.update(t);
     }
@@ -381,7 +379,7 @@ export function buildC5QuemVemLa(ctx: Ctx): Room {
     acesos.clear();
     al.ja(false);
     arranja((l, i) => LUG[l].diz[i]);
-    for (const l of IDS) chama[l].visible = false;
+    for (const l of IDS) chamas.poe(l, false);
     for (const g of gente) {
       [g.x, g.z] = LUG[g.casa].p;
       g.yaw = g.g.yaw;
@@ -405,7 +403,7 @@ export function buildC5QuemVemLa(ctx: Ctx): Room {
   return {
     chapter: 5,
     name: 'Quem Vem Lá', // i18n-ok (a chave da sala: a tela traduz com roomTitle)
-    subtitle: T('Todos ocupados.', "Everyone's busy.", 'Todos ocupados.'), // (narrador, docs/cap5/textos.md)
+    subtitle: C5_CHEIA.legenda, // (narrador, docs/cap5/textos.md §14)
     theme: TEMA5,
     group: kit.group,
     surfaces: kit.surfaces,
@@ -422,6 +420,16 @@ export function buildC5QuemVemLa(ctx: Ctx): Room {
     ambient: { color: 0x727098, intensity: 1.9 },
     boxes: [...boxes, ...kit.boxes],
     surfaceAt: (x, z) => (groundY(x, z) > 0.01 ? 'stone' : 'wet'),
+    // (docs/cap5/som.md) uma casa cheia: seca, usada, e cada um com a sua ocupação, baixinho, enquanto está no lugar dele. Com a alavanca embaixo, só se ouve quem anda
+    ambience: {
+      size: 0.78,
+      quarto: { trickle: 0, trickleNear: 0, dripBase: 0.03, dripEvery: [9, 22], dripFar: 0.9, windTone: 0.5, verbLP: 5200, sizeK: 0.9, caverna: 0.03 },
+      silencio: () => puxada && !solved,
+      raros: ([['c5pagina', 'a', 11, 24], ['c5pano11', 'b', 9, 21], ['c5pedrinhas', 'c', 6, 14], ['c5tear', 'd', 5, 12], ['c5cuia', 'e', 10, 23]] as const).map(([som, q, a, b]) => {
+        const [x, z] = LUG[(SALA.gente as Record<string, string>)[q]].p;
+        return { som, cada: [a, b] as [number, number], x, y: 0.6, z, r: 17, v: 1.3, quando: () => !puxada && !solved };
+      }),
+    },
     eco: true,
     entao: true,
     troca: true,
@@ -442,7 +450,7 @@ export function buildC5QuemVemLa(ctx: Ctx): Room {
       {
         pos: V(SALA.alavanca[0], 0.9, SALA.alavanca[1]),
         r: 1.7,
-        label: T('Baixar a alavanca', 'Pull the lever', 'Bajar la palanca'),
+        label: T('Puxar a alavanca', 'Pull the lever', 'Tirar de la palanca'),
         enabled: () => !puxada && !solved,
         use: puxar,
       },
@@ -476,7 +484,8 @@ export function buildC5QuemVemLa(ctx: Ctx): Room {
           if (p) acesos.add(p);
         }
       poeGente(dt, t);
-      for (const l of IDS) if (chama[l].visible) chama[l].scale.y = 1 + 0.18 * Math.sin(t * 9 + +l * 2.1);
+      chamas.anda(dt, t);
+      casa.anda(t);
       // O JULGAMENTO: nada mais se move
       if (puxada && !solved) {
         parado = ctx.entao.luzes || E.andam.length ? 0 : parado + dt;
@@ -484,6 +493,7 @@ export function buildC5QuemVemLa(ctx: Ctx): Room {
           if (todos(E, PORTA)) {
             solved = true;
             ctx.sfx('door');
+            soa('maos', V(X0, 1.3, SALA.mundo.saida.z)); // (quem abre é a gente)
           } else if (ctx.dark() <= 0) {
             parado = -99;
             ctx.recusa();
@@ -497,7 +507,9 @@ export function buildC5QuemVemLa(ctx: Ctx): Room {
       }
       // a porta aberta: vão embora juntos (dissolvem de pé, um pouco depois uns dos outros)
       if (sai >= 0 && sai < 6) {
+        const antes = sai;
         sai += dt;
+        gente.forEach((g, i) => antes < 0.8 + i * 0.5 && sai >= 0.8 + i * 0.5 && soa('foi', V(g.x, 1, g.z), perto(g.x, g.z)));
         gente.forEach((g, i) => g.e.some(Math.min(1, Math.max(0, (sai - 0.8 - i * 0.5) / 2.2))));
         if (sai >= 6) vaoEmbora();
       }
@@ -510,8 +522,22 @@ export function buildC5QuemVemLa(ctx: Ctx): Room {
         const [vx, vz] = [D.p[0] - o.x, D.p[1] - o.z];
         const m = Math.hypot(vx, vz);
         const ve = ctx.here() && m < D.vista && (vx * d.x + vz * d.z) / m > 0.82;
-        if (ve) dela.viu += dt;
-        else if (dela.viu > 1.2) dela.saiu = true; // [NARRADOR] o pensamento «Ele estava lá.» entra aqui, uma vez (docs/cap5/textos.md, nº 9)
+        if (ve) {
+          dela.viu += dt;
+          if (!dela.olhou && dela.viu > 0.5 && !ctx.flag('dela5')) {
+            // (o dado da mão se vê na mão dela: olha, e não diz nada. É o que deixa claro de quem é o «Ele» do nº 9)
+            dela.olhou = true;
+            ctx.dieLook(new THREE.Vector3(D.p[0], ela.points.position.y + 1.1, D.p[1]), 6);
+            ctx.calaDado(9);
+          }
+        }
+        else if (dela.viu > 1.2) dela.saiu = true;
+        // «Ele estava lá.» (o dado): uma vez no jogo, com ela já fora da vista (docs/cap5/textos.md §14.2, nº 9)
+        dela.fora = dela.saiu && !ve && ctx.here() && !ctx.paused() && ctx.dark() <= 0 ? dela.fora + dt : 0;
+        if (dela.fora > 0.6 && !ctx.flag('dela5')) {
+          ctx.milestone('dela5');
+          ctx.say([{ who: 'thought', text: C5_CHEIA.estava }], { block: false });
+        }
       }
     },
     reset() {
