@@ -54,11 +54,12 @@ function mancha(): THREE.Texture {
   };
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
+      // (escura e cheia: num tom entre dois da paleta, de longe o pontilhado fazia dela três sinaizinhos)
       // (as beiras se desfazem devagar, por grãos: não se vê onde a linha começava, nem onde acabava)
       const beira = Math.min(1, x / 40, (w - x) / 14) * Math.min(1, Math.max(0, h / 2 - 3 - Math.abs(y - h / 2 + 0.5)) / 6);
       if (acaso(x, y + 90) > beira * 1.25) continue;
-      const cal = acaso(x + 50, y) > 0.74;
-      img.data.set(cal ? [178, 172, 160, 150] : [50, 47, 55, 165], (y * w + x) * 4);
+      const cal = acaso(x + 50, y) > 0.9;
+      img.data.set(cal ? [150, 145, 136, 200] : [46, 43, 51, 235], (y * w + x) * 4);
     }
   g.putImageData(img, 0, 0);
   const t = new THREE.CanvasTexture(c);

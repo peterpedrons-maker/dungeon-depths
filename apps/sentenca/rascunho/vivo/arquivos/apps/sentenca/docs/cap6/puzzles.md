@@ -241,7 +241,7 @@ As frases dos estratos 12, 13, 14 e C3 estão nas quatro lâminas. **A 11 (EU CO
 - **Falta** (outros agentes): a cena, o dado que olha muito tempo, a luz, o som.
 
 ## 6. O que foi conferido jogando
-- **A caixa do pensamento da s4**, medida em 844 × 390 e 740 × 360 (toque) e em 960 × 540: a última linha acaba a 71% da altura da tela, e a caixa começa a 80%.
+- **A caixa do pensamento da s4** (refeita com a linha gasta), medida em 844 × 390 e 740 × 360 (toque) e em 960 × 540: a última linha acaba a 71% da altura da tela, e a caixa começa a 80%.
 - **O caminho inteiro da entrada** (`verify_c6_jogo.mjs --sala altar`): a frase da s16, o altar, o NÃO no dado, o elevador sem a tela «continua», e, da porta da s14, a pé pelo lago até o
   portão, que sobe sem recarregar o jogo. **De um salto, sem andar:** o trecho entre o alto do elevador e a porta da s14.
 - **O toque e o controle** (`verify_c6_maos.mjs`, simulados): mirando 7,5° ao lado no toque e 5° no controle, o dado chega aos alvos pequenos da s1, da s2 e da s3; a lousa

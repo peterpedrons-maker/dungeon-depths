@@ -215,6 +215,8 @@ const VEIOS = /* glsl */ `
   }`;
 export function pedra6(U: Luz6, o: Pedra6 = {}) {
   const V_ = o.veios;
+  const AMB = o.macia ? '(0.72 + 0.28 * N6.y)' : '(N6.y > 0.0 ? mix(0.75, 2.1, N6.y) : 0.5)';
+  const VEIO_SOMA = 'if (abs(N6.y) < 0.6) { float vh; float vl = veio6(abs(vG6.x) > abs(vG6.z) ? P6.z : P6.x + 40.0, P6.y, vh); v6 += (0.34 * vl + 0.035 * vh) * uVk * uDimA; }';
   const u = { ...(V_ ? { uVe: { value: V_.v }, uVk: { value: V_.k }, uVr: { value: V_.raro ?? 0.36 } } : {}), uTx: { value: texturaFolhas() }, uTom: { value: o.tom ?? 1 }, uLis: { value: o.liso ?? 0 } };
   const m = new THREE.MeshLambertMaterial({ color: 0xffffff, side: o.lado ?? THREE.FrontSide });
   const LAJES = o.lajes
@@ -297,13 +299,13 @@ export function pedra6(U: Luz6, o: Pedra6 = {}) {
           float ex6 = 0.0;
           ${U.extra}
           ${o.extra ?? ''}
-          float amb = ${o.macia ? `${f1(o.amb ?? 0.15)} * (0.72 + 0.28 * N6.y)` : `${f1(o.amb ?? 0.06)} * (N6.y > 0.0 ? mix(0.75, 2.1, N6.y) : 0.5)`} * mix(1.0, 0.3, smoothstep(${f1(al0)}, ${f1(al1)}, P6.y));
+          float amb = ${f1(o.amb ?? (o.macia ? 0.15 : 0.06))} * ${AMB} * mix(1.0, 0.3, smoothstep(${f1(al0)}, ${f1(al1)}, P6.y));
           float de = dot(reflectedLight.directDiffuse, vec3(0.3, 0.55, 0.15)) / max(alb6, 0.004) * ${f1(o.luz ?? (o.macia ? 0.4 : 0.16))};
           float e6 = amb + ${o.muda ? '0.0' : 'escrita6(P6, N6)'} + ex6 + de;
           e6 = 1.75 * (1.0 - exp(-e6 / 1.75)); // (perto demais de uma frase, a pedra ainda é pedra: o desenho dela não se queima)
           e6 = mix(degrau6(e6, 0.5 * (ru6(q6 * vec2(6.0, 3.2)) - 0.5) + 0.3 * (ru6(q6 * 21.0) - 0.5)), e6, lis6 * 0.85);
           v6 = alb6 * e6 * uDimA;
-          ${V_ ? `if (abs(N6.y) < 0.6) { float vh; float vl = veio6(abs(vG6.x) > abs(vG6.z) ? P6.z : P6.x + 40.0, P6.y, vh); v6 += (0.34 * vl + 0.035 * vh) * uVk * uDimA; }` : ''}
+          ${V_ ? VEIO_SOMA : ''}
           ${o.desfaz ? 'v6 += frente6 * uDimA;' : ''}
         }`,
       )

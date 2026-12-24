@@ -6,7 +6,7 @@
 // A CONTA (../caladoRegra.js): as nove frases, como estão, não cabem juntas; UM NÃO tem de sair. O DADO é uma coisa como as outras: está na sala em que o dado está,
 // cravado ou largado no chão. A que cai: «o dado só serve para riscar».
 // A SOLUÇÃO: o eco no NÃO de MESA SEM CHAVE (sala TRÊS); o dado largado na sala DOIS, sem riscar nada; na lousa, mesa e chave na DOIS, giz na TRÊS, sino na UM.
-// O JULGAMENTO: as três salas dizem a verdade, agora. Senão, a recusa. Graybox: a arte é do cenógrafo; os textos, do narrador (docs/cap6/textos.md).
+// O JULGAMENTO: as três salas dizem a verdade, agora. Senão, a recusa. A arte: c6bocafechadaArte.ts (docs/cap6/arte.md); os textos, do narrador (docs/cap6/textos.md).
 // OS ACHADOS: SEM e FORA em relevo na parede do fundo (riscado o NÃO, as figuras mudam: COM, DENTRO); CONDENADO, com figura, a giz (o dado não risca giz), ao lado da porta.
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
@@ -17,8 +17,10 @@ import { argolaNaPorta } from '../argola';
 import { palavras, semONao, tresVerdades, type FraseBoca, type Onde } from '../caladoRegra';
 import { solido } from './c4kit';
 import { stairs } from './shell';
+import { caixaS3, comecaS3, condenadoS3, corredorDaPorta, lousaS3, pecaDaLousa, relevoS3, soltaONao, vidaS3, type Figura } from './c6bocafechadaArte';
+import { corredor6, emCinza, noQuadro, type Fio6 } from './c6arte';
 import { olhaPara } from './c5kit';
-import { comeca6, frase, lamina, mats6, TEMA6, type LaminaDef } from './c6kit';
+import { comeca6, frase, lamina, TEMA6, type LaminaDef } from './c6kit';
 import type { Inscription } from '../inscription';
 import type { Box, Ctx, Painel, PainelAlvo, Rect, Riscavel, Room } from '../types';
 import { T } from '../../i18n';
@@ -76,14 +78,16 @@ const CERTA = SALA.lousa.certa;
 export function buildC6BocaFechada(ctx: Ctx): Room {
   comeca6();
   const kit = new Kit(TEMA6);
-  const M = mats6();
+  const A = comecaS3(SALA); // (a pedra e a luz: c6bocafechadaArte.ts)
+  const M = { rocha: A.rocha, clara: A.nucleo };
+  kit.slab = kit.stone = A.degrau;
   const B = new Batch();
   const boxes: Box[] = [];
   const rects: Rect[] = [];
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
   // ══ O CHÃO, O TETO E AS PAREDES ══
-  kit.add(floorPlane(X0, X1, Z0, Z1, 0, kit.stone, 2 * ST));
+  kit.add(floorPlane(X0, X1, Z0, Z1, 0, A.chao, 2 * ST));
   {
     const c = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0 + 1.2, Z1 - Z0 + 1.2), M.rocha);
     c.rotation.x = Math.PI / 2;
@@ -109,18 +113,18 @@ export function buildC6BocaFechada(ctx: Ctx): Room {
     rects.push([PAT.x0, za, PAT.x0 + 0.08, za + dp, top], [PAT.x1 - 0.08, za, PAT.x1, za + dp, top]);
   }
   for (const x of [PAT.x0, PAT.x1 - 0.14]) {
-    solido(B, M.clara, boxes, [], x, PAT.y, PAT.z0, x + 0.14, PAT.y + 0.7, PAT.z1);
+    solido(B, A.degrau, boxes, [], x, PAT.y, PAT.z0, x + 0.14, PAT.y + 0.7, PAT.z1);
     rects.push([x, PAT.z0, x + 0.14, PAT.z1]);
   }
 
   // ══ AS TRÊS SALAS ══ (paredes de 0,4 m, teto a 4 m, um vão de 2,4 × 3 m; de fora vê-se um pedaço do fundo, e só de dentro se leem as três frases)
-  const [E, A] = [SALA.parede, SALA.alto];
+  const [E, ALTO] = [SALA.parede, SALA.alto];
   const dentro = SALA.celas.map((c) => {
     const [x0, z0, x1, z1] = c.rect;
     const [lado, a, b] = c.vao as [string, number, number];
     const h = SALA.vao.alto;
     // as paredes que não são da casca: a do vão, em três pedaços, e a outra
-    const muro = (px0: number, pz0: number, px1: number, pz1: number, y0 = 0) => solido(B, M.clara, boxes, rects, px0, y0, pz0, px1, A, pz1);
+    const muro = (px0: number, pz0: number, px1: number, pz1: number, y0 = 0) => solido(B, M.clara, boxes, rects, px0, y0, pz0, px1, ALTO, pz1);
     if (lado === 'E') {
       muro(x1 - E, z0, x1, a);
       muro(x1 - E, b, x1, z1);
@@ -133,27 +137,37 @@ export function buildC6BocaFechada(ctx: Ctx): Room {
       if (x0 === X0) muro(x1 - E, z0, x1, z1 - E);
       else muro(x0, z0, x0 + E, z1 - E);
     }
-    solido(B, M.clara, boxes, [], x0, A, z0, x1, A + 0.3, z1); // o teto dela
+    solido(B, M.clara, boxes, [], x0, ALTO, z0, x1, ALTO + 0.3, z1); // o teto dela
     return { n: c.n, x0, z0, x1, z1 };
   });
   B.flush(kit);
   kit.bake();
+  caixaS3(kit, A, SALA);
+  vidaS3(kit, SALA);
   // o nome de cada uma, a giz, por cima do vão (o dado não risca giz)
   SALA.celas.forEach((c, i) => {
     const [lado, a, b] = c.vao as [string, number, number];
     const m = (a + b) / 2;
     const [x, z, nx, nz] = lado === 'E' ? [c.rect[2] + 0.012, m, 1, 0] : [m, c.rect[3] + 0.012, 0, 1];
-    kit.inscribe({ words: ['sala', `n${c.n}`], x, y: 3.5, z, nx, nz, size: 0.42, chalk: true, longe: 4, seed: 6400 + i });
+    const nome = kit.inscribe({ words: ['sala', `n${c.n}`], x, y: 3.5, z, nx, nz, size: 0.42, chalk: true, longe: 4, seed: 6400 + i });
+    for (const q of nome.panels) emCinza(q.mat, 1.5);
+    A.U.daFrase(nome, { forca: 1.5, alcance: 4 }); // (o nome acende a fachada dela)
   });
 
   // ══ AS FRASES ══ cada uma é uma coisa riscável; o NÃO dela, outra, um dedo mais para fora (o dado que vai nele encosta nele antes)
   const RISC: Riscavel[] = [];
-  const poeFrase = (id: string, ins: Inscription, conf: boolean, muda?: (on: boolean) => void) => {
-    const f = frase(kit, id, ins, { confirmado: conf });
+  const saidas: ReturnType<typeof soltaONao>[] = [];
+  const poeFrase = (id: string, ins: Inscription, conf: boolean, luz: Fio6, muda?: (on: boolean) => void) => {
+    const f = frase(kit, id, ins, { confirmado: conf, luz });
     const p = ins.panels.findIndex((q) => q.id && semONao(q.id));
     if (p < 0) return void RISC.push(f);
+    const sai = soltaONao(ins, p, luz, () => ctx.nao.naoE(id));
+    saidas.push(sai);
     // (de uma frase que não diz nada, não há NÃO que tirar: o dado passa por onde ele estava)
-    const nao = tiraNao(`${id}.nao`, ins, p, f.corpo!()[0], conf, muda); // i18n-ok (um id)
+    const nao = tiraNao(`${id}.nao`, ins, p, f.corpo!()[0], conf, (on) => {
+      sai.muda(on);
+      muda?.(on);
+    }); // i18n-ok (um id)
     // a mira gruda na frase por uma palavra que não encosta no NÃO (a coisa de que ela fala)
     f.alvo = ins.panels[0].mesh.position.clone();
     nao.ativo = () => !ctx.nao.naoE(id) || ctx.nao.riscada(nao.id);
@@ -164,65 +178,39 @@ export function buildC6BocaFechada(ctx: Ctx): Room {
     const [nx, nz] = c.n;
     const y = SALA.altura[FRASES.filter((g) => g.cela === f.cela).indexOf(f)];
     const ins = kit.inscribe({ words: palavras(f), x: c.p[0] + nx * 0.015, y, z: c.p[1] + nz * 0.015, nx, nz, size: SALA.letra, age: 0.08, seed: 6410 + i });
-    poeFrase(f.id, ins, !!f.conf);
+    poeFrase(f.id, ins, !!f.conf, A.celas[f.cela - 1].U.daFrase(ins, { forca: 1.0, alcance: 5 }));
     return ins;
   });
   // a da porta (CONFIRMADA)
-  poeFrase('porta', kit.inscribe({ words: SALA.porta.palavras, x: X1 - 0.03, y: SALA.porta.y, z: SALA.mundo.saida.z, nx: -1, nz: 0, size: SALA.porta.letra, age: 0.05, seed: 6430 }), true);
+  const insPorta = kit.inscribe({ words: SALA.porta.palavras, x: X1 - 0.03, y: SALA.porta.y, z: SALA.mundo.saida.z, nx: -1, nz: 0, size: SALA.porta.letra, age: 0.05, seed: 6430 });
+  poeFrase('porta', insPorta, true, A.U.daFrase(insPorta, { forca: 2.0, alcance: 4.6 }));
 
   // ══ OS RELEVOS DE SEM E DE FORA (os achados; riscáveis como tudo o que é dito): riscado o NÃO, a figura faz o que a palavra diz sem ele ══
-  const figuras: { g: THREE.Object3D; de: number; ate: number; on: boolean }[] = [];
+  const figuras: Figura[] = [];
   const mural = (w: 'sem' | 'fora') => {
     const [x, z] = SALA.murais[w];
-    const g = new THREE.Group();
-    g.position.set(x, 0, z);
-    kit.group.add(g);
-    const bloco = (l: number, h: number, d: number, px: number, py: number, pz: number, mat: THREE.Material, pai: THREE.Object3D = g) => {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(l, h, d), mat);
-      m.position.set(px, py, pz);
-      m.userData.noPlan = m.userData.noCollide = true;
-      pai.add(m);
-      kit.surfaces.push(m);
-      return m;
-    };
-    bloco(2.3, 2.1, 0.06, 0, 2.6, 0.03, M.lamina);
-    const pessoa = (px: number) => {
-      const p = new THREE.Group();
-      p.position.set(px, 2.02, 0.1);
-      g.add(p);
-      bloco(0.24, 0.5, 0.1, 0, 0.25, 0, M.clara, p);
-      bloco(0.2, 0.2, 0.1, 0, 0.64, 0, M.clara, p);
-      return p;
-    };
-    bloco(2.1, 0.06, 0.1, 0, 1.98, 0.1, M.clara);
-    if (w === 'sem') {
-      pessoa(-0.7);
-      figuras.push({ g: pessoa(0.7), de: 0.7, ate: -0.36, on: false });
-    } else {
-      // uma casa: dois pés e a verga
-      for (const px of [-0.95, 0.0]) bloco(0.09, 1.1, 0.1, px, 2.55, 0.1, M.clara);
-      bloco(1.2, 0.09, 0.1, -0.475, 3.12, 0.1, M.clara);
-      figuras.push({ g: pessoa(0.65), de: 0.65, ate: -0.475, on: false });
-    }
+    const laje = new THREE.Mesh(new THREE.BoxGeometry(2.3, 2.1, 0.06), A.lousa);
+    laje.position.set(x, 2.6, z + 0.03);
+    laje.userData.noPlan = laje.userData.noCollide = true;
+    kit.group.add(laje);
+    kit.surfaces.push(laje);
+    figuras.push(relevoS3(kit, A, w, x, z));
     const f = figuras[figuras.length - 1];
-    poeFrase(`mural_${w}`, kit.inscribe({ words: [w], x, y: 1.25, z: z + 0.03, nx: 0, nz: 1, size: 0.55, age: 0.08, seed: w === 'sem' ? 6440 : 6442 }), false, (on) => (f.on = on)); // i18n-ok (um id)
+    const ins = kit.inscribe({ words: [w], x, y: 1.25, z: z + 0.03, nx: 0, nz: 1, size: 0.55, age: 0.08, seed: w === 'sem' ? 6440 : 6442 });
+    poeFrase(`mural_${w}`, ins, false, A.U.daFrase(ins, { forca: 2.3, alcance: 3.6 }), (on) => (f.on = on)); // i18n-ok (um id)
   };
   mural('sem');
   mural('fora');
 
-  // ══ O ACHADO DE CONDENADO: um desenho a giz (alguém entre grades, a mão que julga por cima) e a palavra embaixo ══ (graybox: o desenho é do cenógrafo)
+  // ══ O ACHADO DE CONDENADO: um desenho a giz (a balança de JULGAR por cima de uma cela, com alguém dentro) e a palavra embaixo ══
   {
     const [x, z] = SALA.murais.condenado;
-    const d = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), new THREE.MeshLambertMaterial({ map: desenhoCondenado(), transparent: true, emissive: 0x30343a, depthWrite: false }));
-    d.rotation.y = -Math.PI / 2;
-    d.position.set(x - 0.02, 2.25, z);
-    d.userData.noPlan = d.userData.noCollide = d.userData.noShadow = true;
-    kit.group.add(d);
+    condenadoS3(kit, x, z);
     kit.inscribe({ words: ['condenado'], x: x - 0.02, y: 1.2, z, nx: -1, nz: 0, size: 0.4, chalk: true, seed: 6450 });
   }
 
   // ══ AS LÂMINAS (as frases que não são do puzzle: docs/cap6/textos.md §3) ══
-  const laminas = (SALA.laminas as LaminaDef[]).map((l, i) => lamina(kit, l, 6460 + i * 10));
+  const laminas = (SALA.laminas as LaminaDef[]).map((l, i) => lamina(kit, l, 6460 + i * 10, undefined, A.U));
   boxes.push(...laminas.map((l) => l.box));
   RISC.push(...laminas.flatMap((l) => (l.risc ? [l.risc] : [])));
 
@@ -231,26 +219,26 @@ export function buildC6BocaFechada(ctx: Ctx): Room {
   const [lx, ly, lz] = LO.p;
   const [PZ, PY] = LO.passo;
   const casa = (lin: number, col: number) => V(lx - 0.13, ly + 0.55 - lin * PY, lz + (col - 1) * PZ); // (de frente para o leste, a esquerda é o norte)
-  const laje = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.75, 2.8), M.rocha);
+  const laje = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.75, 2.8), A.lousa);
   laje.position.set(lx - 0.05, ly, lz);
   laje.userData.noPlan = true;
   kit.group.add(laje);
   kit.surfaces.push(laje);
+  kit.group.add(lousaS3(A, SALA));
+  A.U.linha(V(lx, ly + 1.12, lz - 1), V(lx, ly + 1.12, lz + 1), V(-1, 0, 0), { forca: 1.0, alcance: 3 });
+  A.U.linha(V(lx, ly - 0.5, lz - 0.9), V(lx, ly - 0.5, lz + 0.9), V(-1, 0, 0), { forca: 0.8, alcance: 2.6 });
   boxes.push({ min: V(lx - 0.1, ly - 1.4, lz - 1.4), max: V(lx, ly + 1.4, lz + 1.4) });
-  for (let c = 0; c < 3; c++) kit.inscribe({ words: ['sala', `n${c + 1}`], x: lx - 0.115, y: ly + 1.12, z: lz + (c - 1) * PZ, nx: -1, nz: 0, size: 0.24, chalk: true, longe: 4, seed: 6500 + c });
+  for (let c = 0; c < 3; c++) for (const q of kit.inscribe({ words: ['sala', `n${c + 1}`], x: lx - 0.115, y: ly + 1.12, z: lz + (c - 1) * PZ, nx: -1, nz: 0, size: 0.24, chalk: true, longe: 4, seed: 6500 + c }).panels) emCinza(q.mat, 1.5);
   const pecas = SALA.coisas.map((w, i) => {
-    const trilho = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.07, PZ * 2 + 0.3), M.ferro);
-    trilho.position.copy(casa(i, 1)).setX(lx - 0.11);
     const g = new THREE.Group();
-    const pedra = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.4, 0.4), M.clara);
-    g.add(pedra);
-    kit.group.add(trilho, g);
-    for (const m of [trilho, pedra]) m.userData.noPlan = m.userData.noCollide = true;
+    g.add(pecaDaLousa(A, i));
+    kit.group.add(g);
     const p0 = casa(i, 0);
     // (a palavra vai com a pedra; a peça não é uma frase, e está a giz)
     const ins = kit.inscribe({ words: [w], x: p0.x - 0.05, y: p0.y, z: p0.z, nx: -1, nz: 0, size: 0.34, chalk: true, longe: 3, seed: 6510 + i });
     g.position.copy(p0);
     for (const q of ins.panels) {
+      emCinza(q.mat, 1.5);
       q.mesh.position.sub(p0);
       g.add(q.mesh);
     }
@@ -277,16 +265,18 @@ export function buildC6BocaFechada(ctx: Ctx): Room {
   };
   laje.userData.painel = painel;
 
-  // ══ A LUZ (sem fogo) ══ uma em cada sala, para as frases, e quatro no meio e na lousa (graybox: a escrita é a luz, docs/cap6/arte.md)
-  for (const [x, y, z, k] of [[-5.2, 3.3, -3.0, 12], [-5.6, 3.3, -15.2, 13], [5.6, 3.3, -15.2, 13], [0, 5.4, -15.4, 14], [5.4, 4.6, -7.4, 14], [6.2, 2.4, -4.3, 7], [-3, 5.4, -8.4, 14], [0, 4.6, -2.6, 8]]) kit.light(x, y, z, 0xe6e4de, k).shadow = false;
+  // ══ A LUZ (sem fogo) ══ a escrita é a luz (docs/cap6/arte.md); as de verdade são fracas, para o dado, a mão e as letras
+  for (const [x, y, z, k] of [[-5.2, 3.3, -3.0, 7], [-5.6, 3.3, -15.2, 7], [5.6, 3.3, -15.2, 7], [0, 4.6, -15.4, 7], [5.6, 3.6, -9.4, 7], [6.2, 2.4, -4.3, 6], [-3, 4.6, -8.4, 6], [0, 4.2, -2.6, 5]]) kit.light(x, y, z, 0xe6e4de, k).shadow = false;
 
+  const forro = corredorDaPorta((u, h, l) => V(X1 + u, h, SALA.mundo.saida.z + l), A.pecas, 6490, 0.5, 3.2);
+  kit.group.add(forro);
   let solved = false;
   let doorK = 0;
   // em que sala está o DADO (o de verdade, cravado ou no chão): 0 = em nenhuma das três
   const dadoEm = () => {
     if (ctx.die.state !== 'rest') return 0;
     const p = ctx.die.pos;
-    return dentro.find((c) => p.x > c.x0 - 0.3 && p.x < c.x1 && p.z > c.z0 - 0.3 && p.z < c.z1 && p.y < A)?.n ?? 0;
+    return dentro.find((c) => p.x > c.x0 - 0.3 && p.x < c.x1 && p.z > c.z0 - 0.3 && p.z < c.z1 && p.y < ALTO)?.n ?? 0;
   };
   const ondeDe = (): Onde => Object.fromEntries(SALA.coisas.map((w, i) => [w, onde[i]]));
   const aceita = () => tresVerdades(FRASES, ondeDe(), dadoEm(), (id) => ctx.nao.naoE(`${id}.nao`), (id) => ctx.nao.naoE(id)); // i18n-ok (um id)
@@ -317,6 +307,8 @@ export function buildC6BocaFechada(ctx: Ctx): Room {
     entry: entrance.entry,
     start: V(SALA.mundo.entrada.x, PAT.y, Z1 - 0.9),
     startYaw: 0, // (de frente para o norte: os dois relevos, no fundo)
+    vistaSeguinte: () => doorK > 0 && noQuadro(ctx, [[X1, SALA.mundo.saida.z - 1], [X1, SALA.mundo.saida.z + 1]]),
+    dressCorridor: corredor6(),
     fog: { color: '#0a0a0c', near: 18, far: 42 },
     ambient: { color: 0x9a9aa2, intensity: 1.7 },
     boxes: [...boxes, ...kit.boxes],
@@ -358,6 +350,13 @@ export function buildC6BocaFechada(ctx: Ctx): Room {
     holdsDie: () => !solved && dadoEm() > 0, // (nas três salas, o dado parado conta: fica onde está até ele o recolher; fora delas volta sozinho, como sempre)
     update(dt, t) {
       kit.tick(dt, t);
+      A.anda(kit);
+      SALA.celas.forEach((c, i) => {
+        const ds = FRASES.filter((f) => f.cela === c.n);
+        A.U.uX.value.setComponent(i, ds.filter((f) => !ctx.nao.naoE(f.id)).length / ds.length); // (a luz que sai pelo vão é a das frases que ainda dizem)
+      });
+      for (const s of saidas) s.anda(dt);
+      forro.visible = doorK > 0;
       for (const l of laminas) l.anda(dt);
       pecas.forEach((g, i) => {
         const z = lz + (onde[i] - 2) * PZ;
@@ -366,6 +365,7 @@ export function buildC6BocaFechada(ctx: Ctx): Room {
       for (const f of figuras) {
         const x = f.on ? f.ate : f.de;
         f.g.position.x += Math.sign(x - f.g.position.x) * Math.min(Math.abs(x - f.g.position.x), dt * 1.8);
+        f.poe((f.g.position.x - f.de) / (f.ate - f.de));
       }
       if (solved && doorK < 1) {
         doorK = Math.min(1, doorK + dt / 1.8);
@@ -405,6 +405,8 @@ function tiraNao(id: string, ins: Inscription, p: number, corpo: THREE.Object3D,
   };
   const resto = metade(1);
   const escuro = q.mat.clone();
+  escuro.userData = {};
+  emCinza(escuro);
   escuro.color.multiplyScalar(0.35);
   escuro.emissive.multiplyScalar(0.15);
   const apagado = new THREE.Mesh(metade(0), escuro);
@@ -433,33 +435,4 @@ function tiraNao(id: string, ins: Inscription, p: number, corpo: THREE.Object3D,
       muda?.(on);
     },
   };
-}
-
-// (graybox) o desenho a giz do condenado: a mão que aponta de cima, e alguém sentado atrás das grades
-function desenhoCondenado() {
-  const c = document.createElement('canvas');
-  c.width = c.height = 96;
-  const g = c.getContext('2d')!;
-  g.strokeStyle = '#dfe8f2';
-  g.lineWidth = 3;
-  g.lineCap = 'round';
-  const linha = (...p: number[]) => {
-    g.beginPath();
-    g.moveTo(p[0], p[1]);
-    for (let i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]);
-    g.stroke();
-  };
-  linha(14, 40, 82, 40, 82, 90, 14, 90, 14, 40); // a cela
-  for (const x of [24, 34, 62, 72]) linha(x, 40, x, 90); // as grades
-  g.beginPath();
-  g.arc(48, 56, 6, 0, Math.PI * 2); // a cabeça
-  g.stroke();
-  linha(48, 62, 48, 78, 40, 78, 40, 88); // sentado
-  linha(48, 68, 40, 72);
-  linha(80, 6, 56, 20, 48, 34); // o braço e o dedo que julgam
-  linha(56, 20, 44, 24);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.magFilter = THREE.NearestFilter;
-  return t;
 }

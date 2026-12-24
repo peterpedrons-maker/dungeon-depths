@@ -33,6 +33,12 @@ de colisão mudou: os blocos `SALA` ficaram como estavam.
 - **Peças para as próximas salas:** `paredeDeFolhas`, `lascas`, `blocoBruto`, `corredor6` (veste o corredor entre salas), `ecoRalo`, `graos`, `noQuadro` (corta a sala vizinha que não se vê).
   `lamina(...)` e `frase(...)` em `c6kit.ts` recebem a luz da sala; sem ela, ficam no desenho simples de antes.
 
+- **O contraste (2ª rodada).** O quadro vive nos degraus de baixo (`#0e0e10` a `#36363b`); o claro é só da escrita e do que ela toca. A luz de uma frase cai depressa (a dois metros já é escuro) e escorre pela pedra,
+  em manchas: nunca um círculo. O portão, no abismo, guarda a luz larga (`macia`).
+- **Os estratos (`veios`).** Linhas claras, deitadas, tortas, que engrossam e se apagam, correm pelas lâminas com frase e pelas paredes, como no quadro de estilo. Não têm glifo, nunca passam na altura da frase
+  e nunca são brancas nem retas (o risco do NÃO é). A lâmina lisa não tem nenhum. Somem com a lâmina riscada.
+- **A textura** é de lascas de quina reta, em metros (4 × 8 m por ladrilho). A de antes era quase cinco vezes mais alta que larga, e por isso parecia esticada; de perto lembrava madeira.
+
 ## O portão e o corredor
 Três degraus de pedra saem da água, mais baixos no meio, onde se pisa. A grade tem barras em ponta e cravos, nas mesmas medidas da que havia. No fundo da boca, uma parede de cantaria com um arco estreito, e
 por ele se lê a primeira frase do capítulo, branca, antes de se entrar. No abismo a pedra do 6 sai violeta (`tinge6`): a paleta de lá não tem cinza, e o cinza caía no marrom do fogo.
@@ -40,15 +46,20 @@ por ele se lê a primeira frase do capítulo, branca, antes de se entrar. No abi
 ## s1 · Folha de Rosto
 **A intenção.** Entrar numa página. A escada desce entre a rocha e uma folha de 16 m; cada cela tem só a luz da frase dela. A parede do oeste é a única lisa, sem lasca, sem veio e sem frase, e o corte nela é a
 única coisa mais clara que as frases.
-- **A fresta.** O corte continua com meio metro, e o peitoril e o alto continuam retos (o que ele esconde continua escondido). Para fora, a goela abre-se dos lados, e quem encosta vê muito mais largo.
+- **A lâmina lisa** é pedra polida: veios largos e fracos, em pé, que se torcem juntos, e um brilho de quem a olha de lado. Nenhuma frase a acende (era a luz de uma que fazia nela um disco). Junto do corte ela é quase
+  preta, e a grossura pega a luz de fora.
+- **A fresta.** O corte continua com meio metro, e o peitoril e o alto continuam retos (o que ele esconde continua escondido). Para fora, a goela abre-se dos lados, e quem encosta vê muito mais largo. Ela é preta junto da
+  lâmina e clareia até onde a rocha acaba; entre ela e a parede há uma névoa parada (um desenho).
 - **A parede do fundo da s15** (x -25,6; 19 a 32 m): fiadas de pedra com saídas de 10 a 90 cm, a de cima fazendo sombra na de baixo, uma linha de escrita em cada (as oito frases com CONFIRMADO de
-  `textos.md` §3.7), e a luz dela no teto e nas paredes daquela câmara. Um desenho só. Quando a s15 existir, é trocar isto pela sala de verdade (ou guardar como a vista de longe).
+  `textos.md` §3.7), e a luz dela no teto e nas paredes daquela câmara. Um desenho só. **A imagem vai 9 m além da ponta norte
+  da câmara da planta (z -14 em vez de -5)**, para encher o corte de quem está no peitoril, e some no escuro em cima. Quando a s15 existir, é trocar isto pela sala de verdade (ou guardar como a vista de longe).
 - **A réstia** entra pela fresta, em leque, bate no chão da cela e na lâmina do oeste; com essa lâmina riscada, segue até a seguinte.
 - **A água** desce por uma racha da parede do norte, corre transparente sobre as lajes e some numa trinca preta. Não chega às lâminas.
 - **A mísula**: três camadas de pedra, dentro da caixa de antes; a pedra em cima dela é clara, para se ler do chão. O contrapeso desce de uma corrente de elos.
 
 ## s2 · Loja de Louça
 **A intenção.** Tudo aqui está por um fio: folhas finas em pé, prateleiras que nada segura além do que está escrito nelas.
+- **O feixe:** a luz da racha vê-se no ar, em fios que mal se mexem (doze véus, um desenho), e bate na torre, nas prateleiras, nas pedras e na calha. O fundo do poço, atrás delas, é escuro, e as paredes também.
 - **A luz própria:** uma racha no teto, funda (a parede de dentro dela clareia até o branco), que corre do patamar até a torre, some por cima da parede que corta a sala e segue do outro lado até a porta. É irregular
   e fica no teto, para não se confundir com o risco do NÃO. A alcova tem teto e fica na penumbra, com a luz dos dois nomes. Não usei cristal: o verde-cobre não está na paleta do capítulo.
 - **A torre:** verga, peitoril e ilhargas de pedra; as prateleiras sem apoio nenhum. **A pequena** é clara e bruta; **a grande**, escura, em esquadro, com duas cintas de ferro.
@@ -61,27 +72,28 @@ Dois por sala, de pontos poucos e fracos, que atravessam a sala de ponta a ponta
 lâmina do vão nem perto da mísula: não apontam para a solução.
 
 ## O custo (960 × 540; desenhos · mil triângulos)
-| vista | antes | agora |
-|---|---|---|
-| s1, da entrada | 285 · 115,3 | 111 · 10,1 |
-| s1, a primeira cela | 330 · 64,1 | 134 · 8,9 |
-| s1, o meio | 279 · 4,5 | 128 · 9,9 |
-| s1, a mísula | 39 · 0,5 | 44 · 11,0 |
-| s1, na fresta, todas de pé | 13 · 0,3 | 18 · 7,8 |
-| s1, na fresta, duas riscadas | não medido | 20 · 7,8 |
-| s1, pela fresta, através das duas riscadas | não medido | 87 · 12,6 |
-| s1, do patamar, a primeira riscada | 291 · 116,1 | 153 · 14,2 |
-| s1, olhando de volta para o abismo | não medido | 70 a 132 · 69 a 71 |
-| s2, da entrada | 121 · 2,9 | 135 · 24,2 |
-| s2, o vão riscado, com a porta à vista | não medido | 109 · 24,3 |
-| s2, dentro da alcova | 135 · 2,4 | 142 · 23,0 |
-| s2, do canto do nordeste | 210 · 3,8 | 168 · 23,6 |
-| abismo, o portão aberto, de perto | 354 · 125,1 | 228 · 146,7 |
+| vista | antes da arte | 1ª rodada | 2ª rodada |
+|---|---|---|---|
+| s1, da entrada | 285 · 115,3 | 111 · 10,1 | 110 · 11,8 |
+| s1, o meio | 279 · 4,5 | 128 · 9,9 | 129 · 11,6 |
+| s1, a mísula | 39 · 0,5 | 44 · 11,0 | 45 · 12,4 |
+| s1, na fresta, todas de pé | 13 · 0,3 | 18 · 7,8 | 19 · 9,5 |
+| s1, na fresta, duas riscadas | não medido | 20 · 7,8 | 22 · 9,5 |
+| s1, através das duas riscadas | não medido | 87 · 12,6 | 88 · 14,3 |
+| s1, olhando de volta para o abismo | não medido | 70 a 132 · 69 a 71 | 72 a 97 · 69 a 71 |
+| s2, da entrada | 121 · 2,9 | 135 · 24,2 | 122 · 25,3 |
+| s2, do patamar, de lado (a mais pesada) | não medido | não medido | 183 · 25,8 |
+| s2, o vão riscado, com a porta à vista | não medido | 109 · 24,3 | 110 · 25,6 |
+| s2, dentro da alcova | 135 · 2,4 | 142 · 23,0 | 134 · 24,5 |
+| s2, o fundo | 210 · 3,8 | 168 · 23,6 | 149 · 24,6 |
+| abismo, o portão aberto, de perto | 354 · 125,1 | 228 · 146,7 | 230 · 150,1 |
 
 A queda na s1 vem de cortar as salas vizinhas que não se veem (`vistaSeguinte`, `quando` na ligação do portão). **O portão passa do teto** (200 e 60 mil): o abismo sozinho, com o portão fechado, já tem 126,7 mil
-triângulos; o portão, o corredor e a s1 vista dele somam uns 20 mil. Quem olha da s1 para trás também paga o abismo.
+triângulos; o portão, o corredor e a s1 vista dele somam uns 23 mil. Quem olha da s1 para trás também paga o abismo.
 
 ## O que falta
+- A parede do fundo ainda se lê, de longe, mais como blocos claros com escrita do que como pedra com relevo: a imagem tem uns 270 pontos de altura, e a fresta ocupa um terço dela.
+- A chegada da s1 continua de frente para uma folha, a dois metros: a pedra melhorou, mas o quadro é raso até se riscar a primeira.
 - Desempenho num celular de verdade: só vi o tamanho dele (844 × 390), com desenho por software. O laço das linhas de luz (16 e 24 por ponto da pedra) é o que eu mediria primeiro.
 - As placas do chão são as do jogo inteiro, sem versão em pedra de folhas.
 - Na fresta, no celular, as linhas da parede do fundo lêem-se como linhas de escrita, e não símbolo a símbolo.
