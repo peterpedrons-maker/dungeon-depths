@@ -358,7 +358,8 @@ export function soPelaPorta(kit: Kit, S: { mundo: { saida: { x: number } }; caix
     let fica = solta(o);
     o.traverse((q) => void (fica ||= !!(q as THREE.Light).isLight));
     const c = new THREE.Box3().setFromObject(o).applyMatrix4(volta);
-    if (fica || c.isEmpty() || c.min.z < zP - 0.05) continue; // (o que atravessa a parede da porta fica)
+    // (fica: o que atravessa a parede da porta, e as malhas da altura da sala, que por uma junta da pedra ainda davam um ponto na tela)
+    if (fica || c.isEmpty() || c.min.z < zP - 0.05 || c.max.y - c.min.y > 7) continue;
     const g = new THREE.Group();
     g.name = 'pelaPorta';
     g.add(o);

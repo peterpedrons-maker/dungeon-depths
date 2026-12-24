@@ -32,6 +32,13 @@ const passos = [];
 const alvo = [0, 0.6 + 1.6, 6];
 if (cena === 'varre') {
   for (let z = -17; z <= -0.4; z += 1.6) for (const x of [-7, -4.6, -2.3, -0.8, 0, 0.8, 2.3, 4.6, 7]) passos.push([0, [x, z, 0, 1.8, 1, z > -2.1 ? 1 : 0]]);
+} else if (cena === 'sorte') {
+  let q = +(process.env.SEM || 7); const r = () => ((q = (q * 16807) % 2147483647) / 2147483647);
+  for (let k = 0; k < 170; k++) { const z = -17.6 + r() * 17.4; const x = (z > -2.1 ? 3.6 : 15.4) * (r() - 0.5); passos.push([0, [x, z, -1 + 2 * r(), 0.6 + 2.6 * r(), 0.3, z > -2.1 ? 1 : 0]]); }
+} else if (cena === 'corredor') {
+  for (let z = 0.1; z < 3.9; z += 0.3) for (const x of [-0.6, 0, 0.6]) passos.push([0, [x, z, -x, 2.4, 14, 1]]);
+} else if (cena === 'tres') {
+  passos.push([0, [6.5, -15.5, 0, 2.2, 0, 0]], [0, [0, -0.3, 0, 2.2, 8, 1]], [-1, [-2, -16.6, -1.6, 1.5, -6, 0]], [0, [0, -9, 0, 2.2, 0, 0]]);
 } else if (cena === 'pontos') {
   for (const c of [[4.6,-4.2,0],[7,-4.2,0],[-4.6,-2.6,0],[-4.6,-1,1],[-2.3,-1,1],[-.8,-1,1]]) passos.push([0,[c[0],c[1],0,1.8,1,c[2]]]);
 } else {
@@ -41,7 +48,14 @@ if (cena === 'varre') {
 for (const [k, c] of passos) {
   await poe(k, c); await p.waitForTimeout(+(process.env.ESP || 120));
   const d = await compara(); n++; soma += d.dif; pior = Math.max(pior, d.dif);
-  if (d.dif || d.controle || (n % 12 === 1)) console.log(k, c.map((v) => v.toFixed(1)).join(','), JSON.stringify(d));
+  if (d.dif || d.controle || (n % 12 === 1) || cena === 'tres') console.log(k, c.map((v) => v.toFixed(1)).join(','), JSON.stringify(d));
+}
+if (cena === 'andando') {
+  for (const [k, c] of [process.env.IDA ? [0, [0.3, -1.9, 0, 2.4, 8, 1]] : [-1, [-2.2, -15.6, -2, 1.7, -30, 0]]]) {
+    await poe(k, c); await p.waitForTimeout(600); await p.keyboard.down('w');
+    const z = []; for (let q = 0; q < 26; q++) { const d = await compara(); n++; soma += d.dif; pior = Math.max(pior, d.dif); const w = await p.evaluate(() => [window.__mdd.state().room, +window.__mdd.three().camera.position.z.toFixed(2)]); if (d.dif) console.log(JSON.stringify(d).slice(0, 400)); console.log(w.join(':') + '/' + d.escondidas + (d.dif ? '!' + d.dif : '')); }
+    await p.keyboard.up('w'); console.log(z.join(' '));
+  }
 }
 console.log('posicoes', n, 'pixels diferentes no total', soma, 'pior', pior);
 await b.close();
