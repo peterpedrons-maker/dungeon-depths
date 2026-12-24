@@ -7,7 +7,12 @@ set -euo pipefail
 P=claude/criar-algo-9inrfg; A=apps/vila-do-forno; R=$(git rev-parse --show-toplevel); cd "$R"
 [ -z "$(git status --porcelain -- $A)" ] || { echo "há mudanças sem commit em $A"; exit 1; }
 DE=$(git rev-parse HEAD); W=$(mktemp -d); trap 'git worktree remove --force "$W/w" 2>/dev/null || true; rm -rf "$W"' EXIT
-git fetch -q origin "$P"; git worktree add -q --detach "$W/w" FETCH_HEAD; cd "$W/w"
+git fetch -q origin "$P"
+# o outro chat guarda rascunhos do «Sentença» nessa branch, marcados [skip ci] para NÃO irem ao site; o nosso envio publicaria junto. Se mexerem no jogo, para
+U=$(git log FETCH_HEAD -1 --format=%H --fixed-strings --invert-grep --grep='[skip ci]')
+X=$(git diff --name-only "$U" FETCH_HEAD | grep -v -e '^apps/sentenca/rascunho/' -e "^$A/" || true)
+[ -z "$X" ] || { echo "há rascunho do Sentença ainda não publicado: parei, para não levar junto"; echo "$X" | head; exit 1; }
+ git worktree add -q --detach "$W/w" FETCH_HEAD; cd "$W/w"
 git rm -rq --ignore-unmatch "$A"; git checkout "$DE" -- "$A"
 git diff --cached --quiet && { echo "o site já está com esta versão"; exit 0; }
 [ -z "$(git diff --cached --name-only | grep -v "^$A/" || true)" ] || { echo "mudou coisa fora de $A: parei"; exit 1; }
