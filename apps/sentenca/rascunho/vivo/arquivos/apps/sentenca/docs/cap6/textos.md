@@ -83,11 +83,11 @@ As linhas brancas das lâminas são o que a Casa ouviu dizer em mil anos. A luz 
 3. **Nenhum VOCÊ.** Quem diz VOCÊ neste capítulo é a tábua dela, o Escrivão e a linha 6.
 4. **Nenhuma PERGUNTA.** A marca fica para a tábua dela (s4), a história do Juiz e a fala da s14.
 5. **Fora também:** CASA, ACENDER, SENTENÇA, CONDENADO, CRIME, PENA, JULGAR, ESCRIVÃO, ESCOLHER, LANÇAR, DE NOVO, NÃO, e NUNCA, SEM e FORA (o NÃO dentro de uma palavra é a descoberta da s3).
-6. **BOATO só a partir da s3,** e pouco (6 de 32): as linhas da acusação terminam nele, e riscá-lo não pode virar costume.
+6. **BOATO só a partir da s3,** e pouco (6 de 33): as linhas da acusação terminam nele, e riscá-lo não pode virar costume.
 7. **Só palavras já ensinadas** até o fim do capítulo 5, por um canal forte. Conferido por programa.
 8. **Uma frase por lâmina,** repetida ao longo dela se faltar comprimento, com um vão largo entre as cópias. Nunca duas frases na mesma linha.
 
-### 3.2 As que se riscam (32)
+### 3.2 As que se riscam (33)
 A tradução é só para os autores; na tela, só os glifos.
 
 | nº | sala | glifos (ids) | pt | en | es |
@@ -111,6 +111,7 @@ A tradução é só para os autores; na tela, só os glifos.
 | 18 | 6 | `eu esperar ele` | Eu espero por ele. | I wait for him. | Yo lo espero. |
 | 19 | 6 | `ninguem ver eu` | Ninguém me vê. | No one sees me. | Nadie me ve. |
 | 20 | 6 | `tempo ir eu esperar` | O tempo vai, eu espero. | Time goes, I wait. | El tiempo se va, yo espero. |
+| 34 | 6 | `eu lembrar mesa` | Eu me lembro da mesa. | I remember the table. | Yo recuerdo la mesa. |
 | 21 | 7 | `dado mentir boato` | Dizem que o dado mente. | They say the die lies. | Dicen que el dado miente. |
 | 22 | 7 | `todos dizer ninguem fazer` | Todos dizem, ninguém faz. | Everyone says, no one does. | Todos dicen, nadie hace. |
 | 23 | 7 | `eu fazer ele mentir` | Eu faço, ele mente. | I do it, he lies. | Yo hago, él miente. |
@@ -142,7 +143,7 @@ A tradução é só para os autores; na tela, só os glifos.
 
 | sala | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| riscam-se | 5 | 5 | 3 | 0 | 2 | 4 | 3 | 3 | 2 | 2 | 2 | 1 | 0 | 0 |
+| riscam-se | 5 | 5 | 3 | 0 | 2 | 5 | 3 | 3 | 2 | 2 | 2 | 1 | 0 | 0 |
 | não se riscam | 0 | 2 | 1 | 0 | 0 | 1 | 1 | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
 
 - **A 11 saiu** (`eu contar n5 sino mem`): SINO é peça da lousa da s3. Os números das outras ficam.
@@ -337,7 +338,8 @@ Tudo está no código (`C6_RETRATO` e `C6_CORRENTE` em `src/story/c6textos.ts`);
 ### 8.2 A sala 6
 - **A legenda** responde ao nome dela pelo ouvido, e é o par de «Só os meus passos.» (cap. 5). Não diz de quem são. **Pede da sala:** ouvir os passos dos ecos perto da entrada (`passosDosEcos`, em `c6som.ts`).
   Reserva, se não se ouvirem: «Ninguém veio por mim.» · «Nobody came for me.» · «Nadie vino por mí.»
-- **As lâminas:** riscam-se `alguem vir alguem ir`, `eu esperar ele`, `ninguem ver eu` e `tempo ir eu esperar`; não se risca `todos ir conf` (§3.2, 17 a 20, e C4). As frases do puzzle são do `enigmista` e têm preferência: se faltar
+- **As lâminas:** riscam-se `alguem vir alguem ir`, `eu esperar ele`, `ninguem ver eu`, `tempo ir eu esperar` e, na comprida, `eu lembrar mesa`; não se risca `todos ir conf` (§3.2, 17 a 20 e 34, e C4). A da comprida não tem VIR nem IR: ali ninguém anda, e a frase pareceria falar da gente.
+- **A porta:** `abrir n5 seguir abrir porta conf` (abra cinco, então abra a porta). Era `abrir todos …`: nesta sala TODOS também são os seis ecos (`todos ir conf`), e a lâmina baixa com a marca, que não se abre, entraria na conta. CINCO só pode ser as lâminas. As frases do puzzle são do `enigmista` e têm preferência: se faltar
   lâmina, sai primeiro a 20, depois a 18.
 - **O título:** COM (`com`), em `autos.ts`. Se, com a sala pronta, parecer mandar andar junto dos ecos, a reserva é PERTO (`perto`).
 - **Nenhum pensamento,** e nada ao tocar o sino da 5ª história.

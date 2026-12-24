@@ -3674,17 +3674,18 @@ export class Sfx {
       case 'c3ajoelha': s('swap1', 0.07, 0.8, 0, 0.15, -0.15, 2400); s('land', 0.06, 0.85, 0.12, 0.2, -0.15, 1500, 0.3); break;
       case 'c3despeja': balde('vira', 0.16, 1, 0, 0.25, 0); break;
       // ── a 4ª história («Perguntar Não Ofende», docs/cap6/som.md) ── os planos 5, 6 e 8 são silêncio: a respiração, um dado posto na pedra, vento. O dado vai pela laje aos toques
-      // a rua, e o pé dela, na batida: nos contratempos da frase; quando ela para no degrau, dobra (3,75 s em diante)
+      // a rua, e o pé dela, no contratempo da frase, até ela se inclinar para a barriga dele
       case 'c4rua':
         s('conto_rua', 0.05, 1, 0, 0.12);
-        [0.625, 1.875, 3.125, 3.75, 4.0625, 4.375, 4.6875].forEach((t, i) => s('step_stone_l', i < 3 ? 0.13 : 0.15 + 0.02 * (i - 3), 1.12, t, 0.12, 0.35, 2600));
+        [0.334, 1.003, 1.671, 2.34, 3.008].forEach((t, i) => s('step_stone_l', i < 4 ? 0.13 + 0.012 * i : 0.07, 1.12, t, 0.12, 0.35, 2600));
         break;
-      case 'c4rola': s('roll', 0.18, 1.15, 0, 0.15, 0.25, 4600, 1.1); [0.05, 0.22, 0.46, 0.8].forEach((t, i) => s('bounce4', 0.11 - i * 0.018, 1.2 - i * 0.06, t, 0.15, 0.35 - i * 0.1, 4600, 0.15)); break;
+      case 'c4escapa': s('swap1', 0.06, 1.1, 0.05, 0.12, -0.15, 2600); s('swap2', 0.11, 0.9, 0.7, 0.12, -0.15, 2400); s('put2', 0.09, 0.7, 0.71, 0.12, -0.15, 1200); break;
+      case 'c4rola': s('roll', 0.18, 1.15, 0, 0.15, 0.25, 4600, 0.85); [0, 0.185, 0.405, 0.78].forEach((t, i) => s('bounce4', 0.11 - i * 0.018, 1.2 - i * 0.06, t, 0.15, 0.35 - i * 0.1, 4600, 0.15)); break;
       case 'c4quina': break;
       case 'c4cai': s('bounce3', 0.34, 0.9, 0, 0.3, 0, 5000); s('put2', 0.16, 0.8, 0.01, 0.2, 0, 3200); s('put1', 0.12, 1.5, 0.005, 0.2, -0.1, 5200); break; // (o dado e o ponto, num toque só)
       case 'c4livro': juiz('livro', 0.42, 1, 0, 0.2, 0.05); break;
-      case 'c4ri': juiz('ela', 0.13, 1, 0, 0.25, 0.25); juiz('ele', 0.12, 1, 0.62, 0.25, -0.2); break;
-      case 'c4leem': s('book_open', 0.2, 1, 0, 0.15, 0.05, 5000); s('book_flip2', 0.17, 1, 0.42, 0.15, 0.1, 5000); for (let i = 0; i < 4; i++) s(i % 2 ? 'step_stone_l' : 'step_stone_r', 0.07 - i * 0.012, 1, 0.55 + i * 0.36, 0.25, 0.15 + i * 0.12, 2400); break;
+      case 'c4ri': juiz('ela', 0.13, 1, 0, 0.25, 0.25); juiz('ele', 0.12, 1, 0.32, 0.25, -0.2); break;
+      case 'c4leem': s('book_open', 0.2, 1, 0, 0.15, 0.05, 5000); s('book_flip2', 0.17, 1, 0.5, 0.15, 0.1, 5000); for (let i = 0; i < 4; i++) s(i % 2 ? 'step_stone_l' : 'step_stone_r', 0.07 - i * 0.012, 1, 0.25 + i * 0.33, 0.25, 0.15 + i * 0.12, 2400); break;
       // a cidade chega, pelos dois lados, fila por fila
       case 'c4chegam':
         for (let i = 0; i < 22; i++) s(['step_stone_l', 'step_rubble_r', 'step_stone_r', 'step_rubble_l'][i % 4], 0.03 + 0.003 * Math.min(i, 14), 0.78 + ((i * 7) % 5) * 0.045, i * 0.2 + ((i * 3) % 4) * 0.035, 0.4, (i % 2 ? 1 : -1) * (0.8 - i * 0.025), 1500 + i * 40);
@@ -3694,10 +3695,10 @@ export class Sfx {
       case 'c4puxa': juiz('puxa', 0.13, 1, 0, 0.12); break;
       // UM DADO POSTO NA PEDRA: o som mais miúdo do filme, sozinho
       case 'c4posto': s('bounce3', 0.2, 0.86, 0, 0.12, 0, 3600, 0.16); s('put2', 0.08, 0.9, 0.012, 0.1, 0, 2600); break;
-      case 'c4parte': s('put1', 0.13, 1.4, 0, 0.25, -0.7, 4600); s('put1', 0.13, 1.5, 0.22, 0.25, 0.7, 4600); break;
+      case 'c4parte': s('put1', 0.13, 1.4, 0, 0.25, -0.7, 4600); s('put1', 0.13, 1.5, 0.1, 0.25, 0.7, 4600); break;
       case 'c4viram': [0, 0.42, 0.92, 1.2, 1.52].forEach((t, i) => s(i % 2 ? 'swap2' : 'swap1', 0.08 - i * 0.006, 0.9 + (i % 3) * 0.1, t, 0.2, [-0.6, 0.6, -0.4, 0.1, 0.5][i], 2800)); break;
       case 'c4vento': surge(s('gust', 0.11, 0.62, 0, 0.35, -0.25, 1500), 0.9); surge(s('gust', 0.1, 0.72, 2.5, 0.35, 0.25, 1700), 0.05); break;
-      case 'c4folha': juiz('folha', 0.12, 1, 0, 0.3, -0.1, 3800); break;
+      case 'c4folha': [0, 0.885, 1.77, 2.66].forEach((t, i) => s('juiz_gente', 0.11 - i * 0.01, 1 + 0.06 * (i % 3), t, 0.3, -0.7 + i * 0.45, 3800, 0.36, JUIZ.folha[0] + 0.4 * (i % 3))); break; // (os saltos dela)
       case 'c4fio': [0, 0.13, 0.3, 0.44, 0.7, 1.0].forEach((t, i) => s(i % 2 ? 'step_rubble_l' : 'step_rubble_r', 0.075 - i * 0.008, 1.7 + (i % 3) * 0.15, t, 0.75, 0.2, 2400)); break;
       case 'c4atras': s('step_stone_r', 0.08, 0.85, 0, 0.25, -0.35, 2200); break;
       // o toque que não é de giz: é pedra, grande, longe da mão de todos
@@ -3705,19 +3706,19 @@ export class Sfx {
       case 'c4junta': s('put1', 0.13, 1.5, 0.42, 0.25, 0, 4600); break;
       // uma fila dá um passo atrás; a segunda; e a cidade se abre ao meio
       case 'c4recuam':
-        for (let i = 0; i < 16; i++) s(i % 2 ? 'step_stone_l' : 'step_rubble_r', 0.085 - 0.002 * i, 0.8 + ((i * 5) % 4) * 0.05, (i < 5 ? 0 : i < 10 ? 0.9 : 1.5) + (i % 5) * 0.075, 0.3, (i % 2 ? 1 : -1) * (0.15 + 0.045 * i), 2000);
+        for (let f = 0; f < 4; f++) for (let i = 0; i < 6; i++) s(i % 2 ? 'step_stone_l' : 'step_rubble_r', 0.085 - 0.017 * f, 0.8 + ((i * 5 + f) % 4) * 0.05, 0.24 + f * 0.5 + (i > 2 ? 0.47 : 0) + (i % 3) * 0.1, 0.3 + 0.08 * f, (i % 2 ? 1 : -1) * (0.15 + 0.1 * i), 2200 - 250 * f);
         break;
-      case 'c4vem': for (let i = 0; i < 7; i++) s(i % 2 ? 'step_stone_l' : 'step_stone_r', 0.085 + 0.012 * i, 1.02, i * 0.625, 0.25, i % 2 ? 0.06 : -0.06, 2200 + 150 * i); break;
+      case 'c4vem': for (let i = 0; i < 7; i++) s(i % 2 ? 'step_stone_l' : 'step_stone_r', 0.055 + 0.012 * i, 1.02, 0.796 + i * 0.383, 0.25, i % 2 ? 0.06 : -0.06, 2200 + 150 * i); break;
       case 'c4pousa': s('step_stair_l', 0.3, 0.8, 0, 0.3, -0.06, 1900); s('step_stair_r', 0.2, 0.84, 0.05, 0.3, 0.06, 1900); break;
       // o dado, empurrado: três toques, cada um mais adiante
       case 'c4toca': { const k = Math.min(3, this.contoVez.get(nome) ?? 1); s('put2', 0.13 + 0.02 * k, 0.95 - 0.06 * k, 0, 0.18, -0.25 + 0.2 * k, 3000); s('bounce4', 0.08, 0.95, 0.09, 0.18, -0.2 + 0.2 * k, 3200, 0.13); break; }
       // o cinzel, uma vez (a deixa vem 0,2 s antes); e o pó no ombro dele
       case 'c4degrau': s('conto_cinzel', 0.5, 0.92, 0.2, 0.45, -0.1, 4600, 0.42); [0.75, 0.95, 1.25].forEach((t, i) => s(i % 2 ? 'step_rubble_l' : 'step_rubble_r', 0.05 - i * 0.012, 1.8, t, 0.3, 0, 3200)); break;
-      case 'c4po': [0, 0.16, 0.34, 0.55, 0.8, 1.1].forEach((t, i) => s(i % 2 ? 'step_rubble_l' : 'step_rubble_r', 0.1 - i * 0.013, 1.6 + (i % 3) * 0.2, t, 0.35, (i % 2 ? 1 : -1) * 0.08 * i, 3400)); break;
+      case 'c4po': [0, 0.14, 0.3, 0.48, 0.7, 0.98].forEach((t, i) => s(i % 2 ? 'step_rubble_l' : 'step_rubble_r', 0.1 - i * 0.013, 1.6 + (i % 3) * 0.2, 1.05 + t, 0.35, (i % 2 ? 1 : -1) * 0.08 * i, 3400)); break;
       case 'c4manta': s('c4_pano', 0.22, 0.85, 0, 0.25, 0, 2200, 0.5); s('land', 0.12, 0.9, 0.05, 0.25, 0, 1300, 0.35); break;
       case 'c4alivio': juiz('solta', 0.15, 1, 0, 0.2); break;
       case 'c4vao': for (let i = 0; i < 14; i++) s(i % 2 ? 'step_rubble_l' : 'step_stone_r', 0.055 - i * 0.002, 0.8 + ((i * 5) % 4) * 0.04, i * 0.21 + (i % 3) * 0.04, 0.4, (i % 2 ? 1 : -1) * (0.2 + i * 0.045), 1800 - i * 50); break;
-      case 'c4dobra': s('swap1', 0.12, 0.9, 0, 0.15, -0.1, 3200); s('swap2', 0.1, 0.95, 0.6, 0.15, 0.05, 3200); break;
+      case 'c4dobra': s('swap1', 0.12, 0.9, 0, 0.15, -0.1, 3200); s('swap2', 0.1, 0.95, 1.13, 0.15, 0.05, 3200); break;
       // vai embora depressa
       case 'c4foge': for (let i = 0; i < 9; i++) s(i % 2 ? 'step_stone_l' : 'step_stone_r', 0.1 * Math.pow(0.82, i), 1.08, i * 0.27, 0.25 + i * 0.05, 0.1 + i * 0.07, 2600 - i * 180); break;
       case 'c3vazio': s('put2', 0.16, 0.62, 0, 0.3, -0.2, 2000); s('bounce3', 0.07, 0.7, 0.01, 0.3, -0.2, 1500); break;

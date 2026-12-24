@@ -38,7 +38,7 @@ const SALA = {
   "mundo": {"origem": [78.25, 72], "entrada": {"parede": "O", "z": -14, "y": 2}, "saida": {"parede": "S", "x": -0.25, "y": 0}},
   "patamar": {"rect": [-6.25, -15.3, -4.55, -12.7], "y": 2, "degraus": {"zLow": -9.7, "n": 8}},
   "laminas": [
-    {"id": "V", "eixo": "x", "c": -3.6, "de": -20, "ate": 0, "alto": 10, "nivel": 2.6, "palavras": ["ele", "vir", "eu", "ir"]},
+    {"id": "V", "eixo": "x", "c": -3.6, "de": -20, "ate": 0, "alto": 10, "nivel": 2.6, "palavras": ["eu", "lembrar", "mesa"]},
     {"id": "L1", "eixo": "z", "c": -16, "de": -3.53, "ate": 6.25, "alto": 10, "palavras": ["alguem", "vir", "alguem", "ir"]},
     {"id": "L2", "eixo": "z", "c": -12, "de": -3.53, "ate": 6.25, "alto": 10, "palavras": ["tempo", "ir", "eu", "esperar"]},
     {"id": "L3", "eixo": "z", "c": -8, "de": -0.15, "ate": 6.25, "alto": 10, "palavras": ["eu", "esperar", "ele"]},
@@ -60,7 +60,7 @@ const SALA = {
     {"q": "e", "faixa": 2, "diante": "L1", "lado": 1},
     {"q": "f", "faixa": 2, "diante": "L3", "lado": -1}
   ],
-  "verga": ["abrir", "todos", "seguir", "abrir", "porta", "conf"],
+  "verga": ["abrir", "n5", "seguir", "abrir", "porta", "conf"],
   "solucao": {"lances": ["L1", "L2", "L1", "L3", "L2", "L3"], "pares": ["L1", "L2", "L3"], "riscos": ["L4", "V"]},
   "avesso": {
     "caixa": [-6.25, 0, -3.27, -3.67, 2.5, -3.13],
@@ -127,7 +127,7 @@ export function buildC6Corrente(ctx: Ctx): Room {
   const comS7 = !!planPlace('Letra Miúda'); // i18n-ok (chave da planta: sem a s7, o corredor acaba numa folha de pedra, no escuro)
   const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 0, connected: comS7, fria: true, wallMat: M.rocha, uvScale: ST, thick: 0.45, frame: doorFrame('F', SALA.mundo.saida.x, X0, X1, Z0, Z1) });
   argolaNaPorta(door);
-  if (!comS7) B.stone(1.5, 2.4, 0.12, M.clara, SALA.mundo.saida.x, 1.2, Z1 + 3.05); // (o fecho, enquanto a s7 não existe: uma folha lisa encostada)
+  if (!comS7) B.stone(1.5, 2.4, 0.12, M.rocha, SALA.mundo.saida.x, 1.2, Z1 + 3.05); // (o fecho, enquanto a s7 não existe: uma folha lisa encostada)
 
   // ══ O PATAMAR (-134) e os degraus, para o sul ══
   solido(B, kit.slab, boxes, rects, PAT.x0, 0, PAT.z0, PAT.x1, PAT.y, PAT.z1);

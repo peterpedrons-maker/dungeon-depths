@@ -75,7 +75,7 @@ export const oDadoCai = (t: number): VCena => {
   const feito = de(b, 0.1, 0.5);
   const h = 74;
   const xe = 30.5;
-  const he = figura(xe, beira(xe) - 24.5 + h, h, { ...EM_PE, inc: 2 + 2 * bal - 2 * feito, cab: 3 + 4 * bal }, { ...ELE, rosto: 0, yaw: mix(34 + 26 * segue, 40, feito), sobe: -0.6 - 0.25 * feito, semPiscar: t < 3.4, serio: true, pasmo: t > Q ? 0.5 * (1 - 0.3 * feito) : 0.3, olhar: [0.7, 0.8], vento: 0.3 * sopro(t, xe), cotovelo: true, pegaE: [xe - 1.2 + 0.4 * bal, beira(xe) - 5.4, -1], cotE: [xe - 0.17 * h, beira(xe) + 1.5], pegaD: [xe + 2.4 + 0.4 * bal, beira(xe) - 5, 1], cotD: [xe + 0.165 * h, beira(xe) + 3.5] });
+  const he = figura(xe, beira(xe) - 22.9 + h, h, { ...EM_PE, inc: 2 + 2 * bal - 2 * feito, cab: 3 + 4 * bal }, { ...ELE, rosto: 0, yaw: mix(34 + 26 * segue, 40, feito), sobe: -0.6 - 0.25 * feito, semPiscar: t < 3.4, serio: true, pasmo: t > Q ? 0.5 * (1 - 0.3 * feito) : 0.3, olhar: [0.7, 0.8], vento: 0.3 * sopro(t, xe), cotovelo: true, pegaE: [xe - 1.2 + 0.4 * bal, beira(xe) - 5.4, -1], cotE: [xe - 0.17 * h, beira(xe) + 1.5], pegaD: [xe + 2.4 + 0.4 * bal, beira(xe) - 5, 1], cotD: [xe + 0.165 * h, beira(xe) + 3.5] });
   const xa = 103;
   const H = 72;
   const ba = beira(xa) - 28.4;

@@ -1687,6 +1687,8 @@ const alcanca = (o, alvo, l1, l2, lado) => {
 	return [a1 / G$7, Math.atan2(o[0] + Math.sin(a) * D - j[0], o[1] + Math.cos(a) * D - j[1]) / G$7];
 };
 function figura(x, gy, h, p, o = {}, maos) {
+	const chao0 = gy;
+	if (o.pontas) gy -= .036 * h * o.pontas;
 	const kid = !!o.crianca;
 	const k = kid ? .88 : 1;
 	const c1 = .245 * h * k;
@@ -1765,6 +1767,30 @@ function figura(x, gy, h, p, o = {}, maos) {
 		const ar = cl((gy - .03 * h - b[1]) / (.06 * h));
 		const g = d * 90 * G$7 - (d > 0 ? 1 : -1) * ar * .5 + f * .5 * ar;
 		const aberto = pes ? 1 : .62;
+		if (o.pontas) return [tubo([
+			[...a, .05 * h],
+			[...t(.5, a, j), .043 * h],
+			[...j, .031 * h],
+			[...t(.3, j, b), .034 * h],
+			[...t(.72, j, b), .024 * h],
+			[...b, .019 * h]
+		]), tubo([
+			[
+				b[0],
+				b[1] + .008 * h,
+				.0205 * h
+			],
+			[
+				b[0] + lado * .006 * h,
+				mix(b[1], chao0, .6),
+				.019 * h
+			],
+			[
+				b[0] + lado * mix(.036, .012, o.pontas) * h,
+				chao0 - .013 * h,
+				.0165 * h
+			]
+		])];
 		const calc = [b[0] - Math.sin(g) * .012 * h, b[1] + .012 * h];
 		const ponta = [b[0] + Math.sin(g) * .058 * h * aberto, b[1] + .017 * h + Math.max(-.02 * h, Math.cos(g) * .05 * h) * ar];
 		return [tubo([
@@ -2292,7 +2318,12 @@ function figura(x, gy, h, p, o = {}, maos) {
 	let fios = [];
 	const S0 = o.sobe ?? 0;
 	const fy = (b) => S0 > 0 ? b - .3 * S0 * (1 + .15 * b) : b - .24 * S0 * (1 - .45 * Math.max(0, b));
-	const PF = S0 ? (q, l = 1) => P(q.map(([a, b]) => [a, fy(b)]), l) : P;
+	const yw = o.yaw === void 0 ? null : Math.abs(o.yaw) < 50 ? 0 : Math.abs(o.yaw) < 128 ? o.yaw > 0 ? 1 : -1 : 2;
+	const th = yw === 0 ? o.yaw * G$7 : 0;
+	const Ya = th ? (a) => .8 * Math.sin(cl(Math.asin(cl(a / .8, -1, 1)) + th, -Math.PI / 2, Math.PI / 2)) : (a) => a;
+	const PF = S0 || th ? (q, l = 1) => P(q.map(([a, b]) => [Ya(a * l), S0 ? fy(b) : b])) : P;
+	const PY = th ? (q, l = 1) => P(q.map(([a, b]) => [Ya(a * l), b])) : P;
+	const emV = (q) => th ? q.map(([a, b]) => Math.abs(a) > .8 || b < -.9 ? [a, b] : [Ya(a), b]) : q;
 	const franja = (q) => S0 ? q.map(([a, b]) => b < -.62 ? [a, b * (1 - .02 * S0)] : [a, Math.max(-.98, b - (S0 > 0 ? .19 : .16) * S0)]) : q;
 	const franjaB = (q) => S0 ? q.map(([a, b]) => [a, b > .9 ? b - .03 * S0 : fy(b)]) : q;
 	const fio = (q, l = 1, t = 1) => ({
@@ -2328,10 +2359,10 @@ function figura(x, gy, h, p, o = {}, maos) {
 		mudo: true
 	});
 	else {
-		const F = o.vira ?? face ?? pes;
+		const F = o.vira ?? yw ?? face ?? pes;
 		if (F === 0 || F === 2) {
 			ps.push({
-				fs: [-1, 1].map((l) => tubo([[...at(l * .8, -.08 + .2 * S0), HR * .12], [...at(l * .78, .2 + .2 * S0), HR * .09]])),
+				fs: (th ? [th > 0 ? -1 : 1].filter(() => Math.abs(th) < .3) : [-1, 1]).map((l) => tubo([[...at(l * .8, -.08 + .2 * S0), HR * .12], [...at(l * .78, .2 + .2 * S0), HR * .09]])),
 				k: .8,
 				mudo: true
 			});
@@ -2382,7 +2413,7 @@ function figura(x, gy, h, p, o = {}, maos) {
 					[m * .8, .6 - Math.abs(m) * .2]
 				]));
 			} else {
-				cabelo(franja([
+				cabelo(emV(franja([
 					[0, -1.12],
 					[.56, -1],
 					[.88, -.5],
@@ -2397,7 +2428,7 @@ function figura(x, gy, h, p, o = {}, maos) {
 					[-.87, .12],
 					[-.88, -.5],
 					[-.56, -1]
-				]));
+				])));
 				if (perto) for (const f of [
 					[
 						[.05, -1.05],
@@ -2419,7 +2450,25 @@ function figura(x, gy, h, p, o = {}, maos) {
 						[-.22, -.8],
 						[-.5, -.55]
 					]
-				]) fios.push(fio(franja(f)));
+				]) fios.push(fio(emV(franja(f))));
+				if (Math.abs(th) >= .3) {
+					const e = -.8 * Math.sign(th) * Math.cos(th);
+					ps.push({
+						fs: [tubo([[...at(e, -.06 + .2 * S0), HR * .13], [...at(e * .97, .2 + .2 * S0), HR * .09]])],
+						k: .84,
+						mudo: true,
+						dep: [{
+							p: P([
+								[e, -.08 + .2 * S0],
+								[e * .9, .04 + .2 * S0],
+								[e * .98, .14 + .2 * S0]
+							]),
+							c: true,
+							apaga: true,
+							fino: true
+						}]
+					});
+				}
 				if (S0 > .15 && h > 20) {
 					const k = cl((S0 - .15) / .5);
 					ro.push({
@@ -2466,7 +2515,7 @@ function figura(x, gy, h, p, o = {}, maos) {
 						apaga: true,
 						e: Math.max(.26, .085 * HR)
 					});
-					if (o.sobe !== void 0 && h > 60 && !pisca) ro.push({
+					if ((o.sobe !== void 0 && h > 60 || o.olhar) && !pisca) ro.push({
 						f: chapa(PF([
 							[.12, .05],
 							[.2, -.07],
@@ -2489,7 +2538,7 @@ function figura(x, gy, h, p, o = {}, maos) {
 						t: 3
 					});
 					if (h > 34) ro.push({
-						f: roda(...at(l * .3, S0 ? fy(.03) - .045 * S0 : .03), HR * (pisca ? .01 : .065), 8),
+						f: roda(...at(Ya(l * .3 + .1 * (o.olhar?.[0] ?? 0)), (S0 ? fy(.03) - .045 * S0 : .03) + .07 * (o.olhar?.[1] ?? 0)), HR * (pisca ? .01 : .065), 8),
 						k: 0
 					}, {
 						p: PF(o.serio ? [
@@ -2506,7 +2555,7 @@ function figura(x, gy, h, p, o = {}, maos) {
 						e: (o.serio ? .065 : .05) * HR
 					});
 				}
-				if (o.barba) barba(franjaB([
+				if (o.barba) barba(emV(franjaB([
 					[-.82, .02],
 					[-.76, .52],
 					[-.46, .98],
@@ -2521,7 +2570,11 @@ function figura(x, gy, h, p, o = {}, maos) {
 					[-.22, .4],
 					[-.5, .42],
 					[-.66, .2]
-				]), 1, S0 ? [
+				])), 1, th ? [
+					[Ya(-.18), fy(.62)],
+					[Ya(0), fy(.6)],
+					[Ya(.18), fy(.62)]
+				] : S0 ? [
 					[-.18, fy(.62)],
 					[0, fy(.6)],
 					[.18, fy(.62)]
@@ -2531,7 +2584,7 @@ function figura(x, gy, h, p, o = {}, maos) {
 					[.18, .62]
 				]);
 				if (h > 34) ro.push({
-					p: PF([
+					p: th ? PF([[.03, .08]]).concat(P([[Ya(.05) + .26 * Math.sin(th), fy(.28)], [Ya(-.02), fy(.35)]])) : PF([
 						[.03, .08],
 						[.09, .3],
 						[-.03, .34]
@@ -2542,7 +2595,7 @@ function figura(x, gy, h, p, o = {}, maos) {
 					e: .035 * HR
 				});
 				if (h > 14 && pasmo > .2) ro.push({
-					f: roda(...at(0, S0 ? fy(.6) : .6), HR * .17, 12, HR * .24 * pasmo),
+					f: roda(...at(Ya(0), S0 ? fy(.6) : .6), HR * .17, 12, HR * .24 * pasmo),
 					k: 0
 				}, ...[-1, 1].map((l) => ({
 					p: PF([
@@ -2555,7 +2608,7 @@ function figura(x, gy, h, p, o = {}, maos) {
 					e: .06 * HR
 				})));
 				else if (h > 20 && ri > .2) ro.push({
-					f: chapa(P([
+					f: chapa(PY([
 						[-.32, .5],
 						[0, .56],
 						[.32, .5],
@@ -2563,7 +2616,30 @@ function figura(x, gy, h, p, o = {}, maos) {
 						[-.2, .5 + .26 * ri]
 					]), 1)(0),
 					k: 0
-				});
+				}, ...o.dentes ? [{
+					f: PY([
+						[-.42, .42],
+						[-.2, .52],
+						[0, .55],
+						[.2, .52],
+						[.42, .42],
+						[.3, .68],
+						[0, .78],
+						[-.3, .68]
+					]),
+					k: 0
+				}, {
+					f: PY([
+						[-.33, .49],
+						[0, .6],
+						[.33, .49],
+						[.24, .63],
+						[0, .69],
+						[-.24, .63]
+					]),
+					k: 1,
+					t: 3
+				}] : []);
 				else if (h > 34 && o.serio) ro.push({
 					p: PF([
 						[-.17, .6],
@@ -2765,7 +2841,7 @@ function figura(x, gy, h, p, o = {}, maos) {
 		if (F === 2) longo();
 		const lc = F === 1 || F === -1 ? -F : 0;
 		if (o.cabelo === "coque") {
-			const c = o.coqueAlto ? at(lc * .12, -1.3) : at(lc * .86, lc ? -.62 : F === 2 ? -.86 : -1.24);
+			const c = th ? o.coqueAlto ? at(-.12 * Math.sin(th), -1.3) : at(-.86 * Math.sin(th), mix(-1.24, -.62, Math.abs(Math.sin(th)))) : o.coqueAlto ? at(lc * .12, -1.3) : at(lc * .86, lc ? -.62 : F === 2 ? -.86 : -1.24);
 			ps.push({
 				fs: [(d) => roda(c[0], c[1], HR * .36 + d, 12, HR * .33 + d)],
 				k: .14,
@@ -2919,7 +2995,7 @@ function figura(x, gy, h, p, o = {}, maos) {
 	if (o.cabelo === "tranca" && h >= 7) {
 		const F = face ?? pes;
 		const lc = F === 1 || F === -1 ? -F : 0;
-		const c = lc ? at(lc * .7, .3) : F === 2 ? at(0, .6) : o.trancaAtras ? at(.62, .35) : at(.72, .5);
+		const c = o.yaw !== void 0 && o.rosto === 2 ? at(-.72 * Math.sin(o.yaw * Math.PI / 180), .6) : lc ? at(lc * .7, .3) : F === 2 ? at(0, .6) : o.trancaAtras ? at(.62, .35) : at(.72, .5);
 		const n = 12;
 		const q = Array.from({ length: 13 }, (_, k) => {
 			const u = k / n;
@@ -3753,6 +3829,32 @@ const congela = (chave, g) => {
 					cheia: true
 				}, 0, NADA$2);
 				FOLHAS.set(chave, f);
+			}
+			D = f.D;
+		}
+		return D[Y * Q.W + X];
+	};
+};
+const CAMADAS$1 = /* @__PURE__ */ new Map();
+const camada = (chave, n, g) => {
+	let D = null;
+	return (X, Y, Q) => {
+		if (!D) {
+			let f = CAMADAS$1.get(chave);
+			if (!f || f.n !== n || f.W !== Q.W || f.H !== Q.H) {
+				f = {
+					n,
+					W: Q.W,
+					H: Q.H,
+					D: f && f.W === Q.W && f.H === Q.H ? f.D : new Int8Array(Q.W * Q.H)
+				};
+				pintaVivo(f.D, Q.W, Q.H, { g: g() }, {
+					bx: Q.bx,
+					by: Q.by,
+					sc: Q.sc,
+					cheia: true
+				}, n, NADA$2);
+				CAMADAS$1.set(chave, f);
 			}
 			D = f.D;
 		}
@@ -8032,7 +8134,7 @@ const volta3 = (r, y, n = 44) => Array.from({ length: n + 1 }, (_, k) => [
 	y,
 	MEIO[1] - Math.cos(k / n * TAU$9) * r
 ]);
-const PE = 46;
+const PE$1 = 46;
 const FUNDO$1 = 30.5;
 const ALTO = 7.5;
 const mirim = (R, p, t, f, h = 1.8) => {
@@ -8072,7 +8174,7 @@ const mirim = (R, p, t, f, h = 1.8) => {
 	});
 };
 const cova = (R) => {
-	const pe = volta3(PE, 0);
+	const pe = volta3(PE$1, 0);
 	const be = volta3(38, ALTO);
 	const de2 = volta3(35, 7.3);
 	const fu = volta3(FUNDO$1, 1.2);
@@ -8128,7 +8230,7 @@ const cova = (R) => {
 		.75
 	]) {
 		const y = Math.round(k * 4 + u * 4) % 2 ? 7 : 5.4;
-		const f = mix(1, PE / 38, (ALTO - y) / ALTO);
+		const f = mix(1, PE$1 / 38, (ALTO - y) / ALTO);
 		const x = mix(B[k][0], B[k + 1][0], u);
 		const w = mix(B[k][2], B[k + 1][2], u);
 		z.push([
@@ -23310,7 +23412,7 @@ const ultimoTijolo = (t) => {
 	return c;
 };
 const BATE = .38;
-const QUEBRA = .72;
+const QUEBRA$1 = .72;
 const jarroCai = (t) => {
 	const c = cidadeDia(t + 3, {
 		p: [
@@ -23380,13 +23482,13 @@ const jarroCai = (t) => {
 		...sombraNoChao(bx, Y, 38)
 	];
 	const JX = 60;
-	if (t >= BATE && t < QUEBRA) {
+	if (t >= BATE && t < QUEBRA$1) {
 		const u = an / .33999999999999997;
 		i.push(...jarro(mix(60.5, JX, u), mix(41, 55.1, u) - 13 * u * (1 - u) * 4 * .5, 15, -150 * u));
 	}
-	if (t >= QUEBRA) {
+	if (t >= QUEBRA$1) {
 		const q = rnd(77);
-		const u = 1 - Math.exp(-(t - QUEBRA) * 5);
+		const u = 1 - Math.exp(-(t - QUEBRA$1) * 5);
 		i.push({
 			f: roda(61, 55.9, 13 * u, 18, 1.8 * u),
 			k: 0
@@ -23399,7 +23501,7 @@ const jarroCai = (t) => {
 			fino: true,
 			t: 1
 		});
-		const v = t - QUEBRA;
+		const v = t - QUEBRA$1;
 		for (let k = 0; k < 22; k++) {
 			const a = -Math.PI * q();
 			const s = 14 + 22 * q();
@@ -31189,6 +31291,7 @@ const muro = (o) => {
 		let x = mix(x0 + 4, x1 - 4, (k + q()) / Math.round((x1 - x0) / 17));
 		let y = q() < .55 ? y0 + 3 : y1 - 2;
 		const d = y < (y0 + y1) / 2 ? 1 : -1;
+		const antes = i.length;
 		const p = [[x, y]];
 		const n = 3 + Math.floor(q() * 4);
 		for (let m = 0; m < n; m++) {
@@ -31209,6 +31312,7 @@ const muro = (o) => {
 				fino: true
 			});
 		}
+		if (o.limpo && d > 0 && p[0][0] > o.limpo[0] && p[0][0] < o.limpo[1]) i.length = antes;
 	}
 	for (const [x, y, r] of o.falhas ?? []) {
 		const T = 1.75;
@@ -31664,15 +31768,6 @@ const oPontoDesce = (t) => {
 	if (sa) for (const x of g.slice(1)) x.dy = sa;
 	return { g };
 };
-const vocesNoMuro = () => ({ g: [{
-	i: [],
-	pix: frase({
-		ws: ["voce"],
-		x: 60 - onde(["voce", "conf"], 10).x[0],
-		y: 25,
-		u: 10
-	})
-}] });
 // src/ui/conto/perguntar2.ts
 const T5 = {
 	tapa: .55,
@@ -31786,7 +31881,7 @@ const ATRAS = [
 			barba: true,
 			listras: 2,
 			cheio: .3,
-			saia: .25
+			saia: .36
 		},
 		a: .03
 	},
@@ -31888,7 +31983,7 @@ const aEsperaDoBarulho = (t) => {
 	HORA.t = h0 + T;
 	const preso = de(t, T5.sobe + .2, T5.alto) * (1 - de(t, T5.desce, T5.desce + .7));
 	const seguro = t >= T5.para && t < T5.desce;
-	const cidade = congela("4-5 cidade", () => {
+	const cidade = congela("4-5a", () => {
 		const g = cidade3d(210, {
 			p: [
 				-.6,
@@ -31932,66 +32027,91 @@ const aEsperaDoBarulho = (t) => {
 		});
 		return q.t === void 0 ? f : noTom(f, q.t);
 	};
-	const todos = () => {
-		const g = [{ i: [...ceu(T, {
-			ate: 60,
-			esc: 1.2,
-			anda: .3
-		}), ...nuvens(T + 60)] }, {
-			i: [],
-			pix: cidade
-		}];
-		const fv = 3;
-		g.push({
-			i: ateY(LONGE.slice(0, 13).flatMap(alguem), 16),
-			ferve: fv
-		}, {
-			i: ateY(LONGE.slice(13, 26).flatMap((q, n) => alguem(q, n + 20)), 19),
-			ferve: fv
-		});
-		const pe = .9 * Math.max(0, Math.sin(T * 2.3)) + .6 * Math.sin(T * 5.1) * .3;
-		g.push({
-			i: ateY(LONGE.slice(26).filter((q) => Math.abs(q.x - 62) > 6).flatMap((q, n) => alguem(q, n + 40)), 28),
-			ferve: fv
-		}, {
-			i: ateY(noTom(figura(62 + .8 * Math.sin(T * 1.7), pes(8.8 - pe, 41, false), 41, {
-				...EM_PE,
-				inc: 3 * Math.sin(T * 1.7),
-				cab: 9 * Math.sin(T * 1.3)
-			}, {
-				...DA_MANTA,
-				rosto: 0,
-				sobe: .15
-			}), 0), 40),
-			ferve: fv
-		});
-		g.push({
-			i: noTom(ATRAS.flatMap((q, n) => alguem(q, n + 60)), -1),
-			ferve: fv
-		});
-		g.push({
-			i: noTom(FRENTE$1.flatMap((q, n) => alguem(q, n + 80)), 1),
-			ferve: fv
-		});
-		g.push({
-			i: noTom(alguem({
-				x: 53,
-				y: 13,
-				h: 90,
-				r: {
-					...DA_TRANCA,
-					trancaAtras: true
-				},
-				cab: 3,
-				a: .05
-			}, 90), 1),
-			ferve: fv
-		});
-		return g;
+	const naHora = (f) => () => {
+		const a = HORA.t;
+		HORA.t = h0 + T;
+		const r = f();
+		HORA.t = a;
+		return r;
 	};
+	const fv = 3;
+	const longe = naHora(() => [{
+		i: ateY(LONGE.slice(0, 13).flatMap(alguem), 16),
+		ferve: fv
+	}, {
+		i: ateY(LONGE.slice(13, 26).flatMap((q, n) => alguem(q, n + 20)), 19),
+		ferve: fv
+	}]);
+	const meio = naHora(() => {
+		const pe = .9 * Math.max(0, Math.sin(T * 2.3)) + .6 * Math.sin(T * 5.1) * .3;
+		return [
+			{
+				i: ateY(LONGE.slice(26).filter((q) => Math.abs(q.x - 62) > 6).flatMap((q, n) => alguem(q, n + 40)), 28),
+				ferve: fv
+			},
+			{
+				i: ateY(noTom(figura(62 + .8 * Math.sin(T * 1.7), pes(8.8 - pe, 41, false), 41, {
+					...EM_PE,
+					inc: 3 * Math.sin(T * 1.7),
+					cab: 9 * Math.sin(T * 1.3)
+				}, {
+					...DA_MANTA,
+					rosto: 0,
+					sobe: .15
+				}), 0), 40),
+				ferve: fv
+			},
+			{
+				i: noTom(ATRAS.flatMap((q, n) => alguem(q, n + 60)), -1),
+				ferve: fv
+			}
+		];
+	});
+	const frente = () => [{
+		i: noTom(FRENTE$1.flatMap((q, n) => alguem(q, n + 80)), 1),
+		ferve: fv
+	}, {
+		i: noTom(alguem({
+			x: 53,
+			y: 13,
+			h: 90,
+			r: {
+				...DA_TRANCA,
+				trancaAtras: true
+			},
+			cab: 3,
+			a: .05
+		}, 90), 1),
+		ferve: fv
+	}];
+	const noCeu = () => [{ i: [...ceu(T, {
+		ate: 60,
+		esc: 1.2,
+		anda: .3
+	}), ...nuvens(T + 60)] }, {
+		i: [],
+		pix: cidade
+	}];
+	const todos = () => seguro ? [
+		...noCeu(),
+		...longe(),
+		...meio(),
+		...frente()
+	] : [
+		...noCeu(),
+		{
+			i: [],
+			pix: camada("4-5l", Math.floor(t * 6 + 1e-6), longe)
+		},
+		{
+			i: [],
+			pix: camada("4-5m", Math.floor(t * 6 + .5 + 1e-6), meio)
+		},
+		...frente()
+	];
 	const g = seguro ? [{
 		i: [],
-		pix: congela("4-5 para", todos)
+		pix: congela("4-5b", todos)
 	}] : todos();
 	const hc = 63;
 	const xc = 65.5;
@@ -32056,203 +32176,233 @@ const T12J = {
 	espera: 2.85,
 	desce: 4.6,
 	dado: 5.2,
-	ombro: 5.95
+	ombro: 5.8,
+	viu: 6.62
 };
 const V12 = junta(gx(33), gy(-27));
 const S12 = 4.2;
-const O12 = [51, 41];
-const at = (x, y, z) => {
-	const q = vez(V12, [
-		x,
-		y - 1,
-		z
-	]);
-	const f = 1 / (1 - q[2] * .012);
-	return [O12[0] + q[0] * S12 * f, O12[1] - q[1] * S12 * f];
-};
 const X0 = -8.6;
 const Z0 = -3.1;
 const FIM = 7;
-const BE = [at(X0, 0, Z0), at(26, 0, Z0)];
-const beira = (x) => mix(BE[0][1], BE[1][1], (x - BE[0][0]) / (BE[1][0] - BE[0][0]));
-const laje12 = (dx) => {
-	const m = [];
-	const top = [
-		at(X0, 0, Z0),
-		at(26, 0, Z0),
-		at(26, 0, 10),
-		at(X0, 0, 10)
-	];
-	const esp = [
-		at(X0, 0, Z0),
-		at(X0, 0, 10),
-		at(X0, -1.7, 10),
-		at(X0, -1.7, Z0)
-	];
-	const pe = [
-		at(-7.699999999999999, -1.7, -1.7000000000000002),
-		at(-7.699999999999999, -1.7, 10),
-		at(-7.699999999999999, -9, 10),
-		at(-7.699999999999999, -9, -1.7000000000000002)
-	];
-	m.push({
-		f: pe,
-		k: 0
-	}, {
-		f: pe,
-		k: .1,
-		t: 5
-	}, {
-		p: [
-			pe[1],
-			pe[0],
-			pe[3]
-		],
-		e: .5,
-		t: 5
-	}, {
-		f: esp,
-		k: 0
-	}, {
-		f: esp,
-		k: .2,
-		t: 5
-	}, {
-		p: [esp[1], esp[2]],
-		t: 5
-	}, {
-		p: [at(X0, -1.7, 10), at(X0, -1.7, Z0)],
-		e: .5,
-		t: 1
-	}, {
-		f: top,
-		k: 0
-	}, {
-		f: top,
-		k: .36,
-		t: 5
-	}, {
-		p: [
-			top[1],
-			top[0],
-			top[3]
-		],
-		e: .9
-	});
-	m.push({
-		p: Array.from({ length: 80 }, (_, n) => at(-8.049999999999999 + n * .44, 0, Z0 + (n % 2 ? .82 : .32))),
-		t: 1
-	}, {
-		p: [at(-7.6, 0, -2.04), at(26, 0, -2.04)],
-		fino: true,
-		t: 1
-	});
-	m.push({
-		p: Array.from({ length: 31 }, (_, n) => at(X0 + (n % 2 ? .82 : .32), 0, -2.55 + n * .44)),
-		t: 1
-	}, {
-		p: [at(-7.539999999999999, 0, -2.1), at(-7.539999999999999, 0, 10)],
-		fino: true,
-		t: 1
-	});
-	const q = rnd(404);
-	for (let n = 0; n < 70; n++) {
-		const a = -7.199999999999999 + q() * 26;
-		const b = -1.7000000000000002 + q() * 9;
-		const l = (q() - .5) * .9;
-		m.push({
-			p: [at(a, 0, b), at(a + .5 * q(), 0, b + l)],
-			fino: true,
-			t: n % 3 ? 4 : 0
-		});
-	}
-	const circ = (r) => Array.from({ length: 37 }, (_, n) => at(.2 + Math.cos(n / 36 * 6.2832) * r, 0, .4 + Math.sin(n / 36 * 6.2832) * r));
-	m.push({
-		p: circ(3.1),
-		e: .45,
-		t: 0
-	}, {
-		p: circ(2.82),
-		fino: true,
-		t: 0
-	});
-	if (dx > .1) {
-		const f = [
-			at(-.9, 0, .8),
-			at(dx - .9, 0, .8),
-			at(dx - .9, 0, -.8),
-			at(-.9, 0, -.8)
+const mesaDe = (S, O) => {
+	const at = (x, y, z) => {
+		const q = vez(V12, [
+			x,
+			y - 1,
+			z
+		]);
+		const f = 1 / (1 - q[2] * .012);
+		return [O[0] + q[0] * S * f, O[1] - q[1] * S * f];
+	};
+	const BE = [at(X0, 0, Z0), at(26, 0, Z0)];
+	const beira = (x) => mix(BE[0][1], BE[1][1], (x - BE[0][0]) / (BE[1][0] - BE[0][0]));
+	const laje = (dx, sombra = true) => {
+		const m = [];
+		const top = [
+			at(X0, 0, Z0),
+			at(26, 0, Z0),
+			at(26, 0, 10),
+			at(X0, 0, 10)
+		];
+		const esp = [
+			at(X0, 0, Z0),
+			at(X0, 0, 10),
+			at(X0, -1.7, 10),
+			at(X0, -1.7, Z0)
+		];
+		const pe = [
+			at(-7.699999999999999, -1.7, -1.7000000000000002),
+			at(-7.699999999999999, -1.7, 10),
+			at(-7.699999999999999, -9, 10),
+			at(-7.699999999999999, -9, -1.7000000000000002)
 		];
 		m.push({
-			f,
-			k: .42,
-			x: true
+			f: pe,
+			k: 0
+		}, {
+			f: pe,
+			k: .1,
+			t: 5
+		}, {
+			p: [
+				pe[1],
+				pe[0],
+				pe[3]
+			],
+			e: .5,
+			t: 5
+		}, {
+			f: esp,
+			k: 0
+		}, {
+			f: esp,
+			k: .2,
+			t: 5
+		}, {
+			p: [esp[1], esp[2]],
+			t: 5
+		}, {
+			p: [at(X0, -1.7, 10), at(X0, -1.7, Z0)],
+			e: .5,
+			t: 1
+		}, {
+			f: top,
+			k: 0
+		}, {
+			f: top,
+			k: .36,
+			t: 5
+		}, {
+			p: [
+				top[1],
+				top[0],
+				top[3]
+			],
+			e: .9
 		});
-		for (const z of [.85, -.85]) m.push({
-			p: [at(-.9, 0, z), at(dx - 1, 0, z)],
+		m.push({
+			p: Array.from({ length: 80 }, (_, n) => at(-8.049999999999999 + n * .44, 0, Z0 + (n % 2 ? .82 : .32))),
+			t: 1
+		}, {
+			p: [at(-7.6, 0, -2.04), at(26, 0, -2.04)],
 			fino: true,
 			t: 1
 		});
-	}
-	const so = [
-		[dx - 1, 1.05],
-		[dx + 1, 1.05],
-		[dx + 2.5, .5],
-		[dx + 2.5, -1.2],
-		[dx + 1, -1.05]
-	].map(([a, b]) => at(a, 0, b));
-	m.push({
-		f: so,
-		k: .85,
-		x: true
-	});
-	return m;
-};
-const naLaje12 = (i) => {
-	const d = (p) => p[1] - beira(p[0]);
-	const corta = (a, b) => {
-		const u = d(a) / (d(a) - d(b));
-		return [mix(a[0], b[0], u), mix(a[1], b[1], u)];
+		m.push({
+			p: Array.from({ length: 31 }, (_, n) => at(X0 + (n % 2 ? .82 : .32), 0, -2.55 + n * .44)),
+			t: 1
+		}, {
+			p: [at(-7.539999999999999, 0, -2.1), at(-7.539999999999999, 0, 10)],
+			fino: true,
+			t: 1
+		});
+		const q = rnd(404);
+		for (let n = 0; n < 70; n++) {
+			const a = -7.199999999999999 + q() * 26;
+			const b = -1.7000000000000002 + q() * 9;
+			const l = (q() - .5) * .9;
+			m.push({
+				p: [at(a, 0, b), at(a + .5 * q(), 0, b + l)],
+				fino: true,
+				t: n % 3 ? 4 : 0
+			});
+		}
+		const circ = (r) => Array.from({ length: 37 }, (_, n) => at(.2 + Math.cos(n / 36 * 6.2832) * r, 0, .4 + Math.sin(n / 36 * 6.2832) * r));
+		m.push({
+			p: circ(3.1),
+			e: .45,
+			t: 0
+		}, {
+			p: circ(2.82),
+			fino: true,
+			t: 0
+		});
+		if (dx > .1) {
+			const f = [
+				at(-.9, 0, .8),
+				at(dx - .9, 0, .8),
+				at(dx - .9, 0, -.8),
+				at(-.9, 0, -.8)
+			];
+			m.push({
+				f,
+				k: .42,
+				x: true
+			});
+			for (const z of [.85, -.85]) m.push({
+				p: [at(-.9, 0, z), at(dx - 1, 0, z)],
+				fino: true,
+				t: 1
+			});
+		}
+		const so = [
+			[dx - 1, 1.05],
+			[dx + 1, 1.05],
+			[dx + 2.5, .5],
+			[dx + 2.5, -1.2],
+			[dx + 1, -1.05]
+		].map(([a, b]) => at(a, 0, b));
+		if (sombra) m.push({
+			f: so,
+			k: .85,
+			x: true
+		});
+		return m;
 	};
-	return i.flatMap((q) => {
-		if ("f" in q) {
-			const o = [];
-			q.f.forEach((a, k) => {
-				const b = q.f[(k + 1) % q.f.length];
-				if (d(a) >= 0) o.push(a);
-				if (d(a) >= 0 !== d(b) >= 0) o.push(corta(a, b));
-			});
-			return o.length > 2 ? [{
-				...q,
-				f: o
-			}] : [];
-		}
-		if ("p" in q) {
-			const o = [];
-			let l = [];
-			q.p.forEach((a, k) => {
-				const b = q.p[k + 1];
-				if (d(a) >= 0) l.push(a);
-				if (b && d(a) >= 0 !== d(b) >= 0) {
-					l.push(corta(a, b));
-					if (d(a) >= 0) {
-						if (l.length > 1) o.push({
-							...q,
-							p: l
-						});
-						l = [];
+	const naLaje = (i) => {
+		const d = (p) => p[1] - beira(p[0]);
+		const corta = (a, b) => {
+			const u = d(a) / (d(a) - d(b));
+			return [mix(a[0], b[0], u), mix(a[1], b[1], u)];
+		};
+		return i.flatMap((q) => {
+			if ("f" in q) {
+				const o = [];
+				q.f.forEach((a, k) => {
+					const b = q.f[(k + 1) % q.f.length];
+					if (d(a) >= 0) o.push(a);
+					if (d(a) >= 0 !== d(b) >= 0) o.push(corta(a, b));
+				});
+				return o.length > 2 ? [{
+					...q,
+					f: o
+				}] : [];
+			}
+			if ("p" in q) {
+				const o = [];
+				let l = [];
+				q.p.forEach((a, k) => {
+					const b = q.p[k + 1];
+					if (d(a) >= 0) l.push(a);
+					if (b && d(a) >= 0 !== d(b) >= 0) {
+						l.push(corta(a, b));
+						if (d(a) >= 0) {
+							if (l.length > 1) o.push({
+								...q,
+								p: l
+							});
+							l = [];
+						}
 					}
-				}
-			});
-			if (l.length > 1) o.push({
-				...q,
-				p: l
-			});
-			return o;
-		}
-		return "dot" in q && d(q.dot) < 0 ? [] : [q];
-	});
+				});
+				if (l.length > 1) o.push({
+					...q,
+					p: l
+				});
+				return o;
+			}
+			return "dot" in q && d(q.dot) < 0 ? [] : [q];
+		});
+	};
+	const rodaD = (dx) => {
+		const c = [-1, 1].flatMap((a) => [0, 2].flatMap((b) => [-1, 1].map((d) => at(dx + a, b, d)))).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+		const meia = (q) => {
+			const o = [];
+			for (const p of q) {
+				while (o.length > 1 && (o[o.length - 1][0] - o[o.length - 2][0]) * (p[1] - o[o.length - 2][1]) - (o[o.length - 1][1] - o[o.length - 2][1]) * (p[0] - o[o.length - 2][0]) <= 0) o.pop();
+				o.push(p);
+			}
+			return o.slice(0, -1);
+		};
+		const f = [...meia(c), ...meia([...c].reverse())];
+		const m = [0, 1].map((k) => f.reduce((a, p) => a + p[k], 0) / f.length);
+		return {
+			f: f.map((p) => {
+				const l = Math.hypot(p[0] - m[0], p[1] - m[1]);
+				return p.map((v, k) => v + (v - m[k]) / l * .62);
+			}),
+			k: 0
+		};
+	};
+	return {
+		at,
+		beira,
+		laje,
+		naLaje,
+		roda: rodaD
+	};
 };
+const { at, beira, laje: laje12, naLaje: naLaje12, roda: roda12 } = mesaDe(S12, [51, 41]);
 const U12 = 7;
 const Y12 = 11.6;
 const PM = onde(HISTORIA4_PAREDE.fim, U12);
@@ -32418,6 +32568,47 @@ const fundo12 = () => {
 		}
 	];
 };
+const poNoOmbro = (x, beiraO, t) => {
+	if (t < 0) return [];
+	const o = [];
+	const mo = de(t, .05, .75);
+	if (mo > .05) {
+		const cima = Array.from({ length: 15 }, (_, k) => {
+			const u = k / 14 * 2 - 1;
+			const a = x + u * 4.6;
+			return [a, beiraO(a) + .6 - (1.2 + .7 * hash(k, 91)) * mo * (1 - Math.abs(u) ** 3)];
+		});
+		const baixo = [...cima].reverse().map(([a]) => [a, beiraO(a) + 1]);
+		o.push({
+			p: cima.map(([a, b]) => [a, b - .25]),
+			apaga: true,
+			e: .6
+		}, {
+			f: [...cima, ...baixo],
+			k: 1,
+			t: 3
+		});
+		for (let k = 0; k < 16; k++) {
+			const a = x + (hash(k, 95) - .5) * 6;
+			o.push({
+				f: roda(a, beiraO(a) - .2 - .9 * mo * hash(k, 96), .13, 5),
+				k: 0
+			});
+		}
+	}
+	for (let k = 0; k < 90; k++) {
+		const s = t - .8 * hash(k, 41);
+		if (s < 0) continue;
+		const a = x + (hash(k, 42) - .42) * 8;
+		const fica = .8 + 6.4 * hash(k, 43) ** 1.7;
+		const y = beiraO(a) + .8 + Math.min(fica, 5 * s + 5 * s * s);
+		o.push({
+			f: roda(a - .12 * (y - beiraO(a)), y, .14 + .14 * hash(k, 44), 5),
+			k: 0
+		});
+	}
+	return o;
+};
 const ninguemJoga = (t) => {
 	const g = [{
 		i: [...ceu(t, {
@@ -32428,7 +32619,7 @@ const ninguemJoga = (t) => {
 		ferve: 3
 	}, {
 		i: [],
-		pix: congela("4-12 fundo", fundo12)
+		pix: congela("4-12a", fundo12)
 	}];
 	const u = cl((t - T12J.desce + .17) / .17);
 	const bt = t - T12J.desce;
@@ -32463,7 +32654,8 @@ const ninguemJoga = (t) => {
 	const esp = de(t, T12J.espera - .2, T12J.espera + .35);
 	const susto = bt > .05 ? Math.exp(-(bt - .05) * 3.4) * cl((bt - .05) / .06) : 0;
 	const od = de(t, T12J.dado, T12J.dado + .35);
-	const om = de(t, T12J.ombro, T12J.ombro + .55);
+	const om = de(t, T12J.ombro, T12J.viu);
+	const yaw = t < T12J.ombro - .1 ? mix(-74, 76, de(t, .82, 1.56)) : mix(76 - 4 * de(t, T12J.ombro - .1, T12J.ombro), -80, om) - 5 * Math.sin(cl((t - T12J.viu) / .3) * Math.PI);
 	const X = mix(mix(63.4, 66, segue), 63, lar) + .25 * Math.sin(t * 1.3);
 	const Y = beira(X) - 29.4 + .985 * h - .5 * susto + .4 * od;
 	const pe = de(t, 0, T12J.pega);
@@ -32474,11 +32666,10 @@ const ninguemJoga = (t) => {
 	const arco = Math.sin(lar * Math.PI) * 2.6;
 	const mE = [0, 1].map((k) => mix(mix(ini[0][k], nd[0][k], pe), beE[k], lar) - (k ? arco : 0));
 	const mD = [0, 1].map((k) => mix(mix(ini[1][k], nd[1][k], pe), beD[k], lar) - (k ? arco * 1.3 : 0));
-	const inc = mix(mix(-7, 13, segue) + 2.5 * Math.sin(cl(an * 3 % 1) * Math.PI) * (t < T12J.chega ? 1 : 0), 3.5, lar) + 3 * esp * de(t, 3.2, 3.9) * (1 - de(t, 4.5, 4.7)) - 5 * susto + 2 * od * (1 - om) - 2 * om;
+	const inc = mix(mix(-7, 13, segue) + 2.5 * Math.sin(cl(an * 3 % 1) * Math.PI) * (t < T12J.chega ? 1 : 0), 3.5, lar) + 3 * esp * de(t, 3.2, 3.9) * (1 - de(t, 4.5, 4.7)) - 5 * susto + 2 * od * (1 - om) - 3.5 * om;
 	const lado = t > 1.42;
 	const antes = t < 1;
-	const cab = lado ? mix(mix(10, -5, de(t, T12J.tira, T12J.espera)), 25, od) * (1 - om) - 3 * susto + (t > T12J.ombro + .3 ? 11 * om : 0) : antes ? -12 + 4 * Math.sin(cl(t / .5) * Math.PI) : 3;
-	const vira = t < T12J.ombro + .12 ? void 0 : t < T12J.ombro + .34 ? 0 : -1;
+	const cab = mix(-12 + 4 * Math.sin(cl(t / .5) * Math.PI), mix(mix(10, -5, de(t, T12J.tira, T12J.espera)), 25, od) - 3 * susto, de(t, .82, 1.56)) * (1 - om) + (3 * Math.sin(om * Math.PI) + 11 * om);
 	const pose = {
 		...EM_PE,
 		inc,
@@ -32489,11 +32680,11 @@ const ninguemJoga = (t) => {
 		mantaCaida: true,
 		cotovelo: true,
 		rosto: lado ? 1 : antes ? -1 : 0,
-		vira,
-		sobe: lado || antes ? 0 : -.8,
+		yaw,
+		sobe: t < 2 ? -.7 : -.25 * Math.sin(om * Math.PI),
 		vento: .25 * sopro$2(t, X),
 		semPiscar: t > 4.3,
-		pasmo: Math.max(.7 * susto, .5 * de(t, T12J.ombro + .4, T12J.ombro + .7)),
+		pasmo: Math.max(.7 * susto, .5 * de(t, T12J.viu - .08, T12J.viu + .14)),
 		pegaE: [
 			mE[0],
 			mE[1],
@@ -32521,13 +32712,17 @@ const ninguemJoga = (t) => {
 		i: br,
 		ferve: 2
 	}, {
-		i: dado(px, py, S12, V12),
+		i: [roda12(dx), ...dado(px, py, S12, V12)],
 		ferve: 0,
 		treme: .08
 	});
 	const ox = X - 6;
 	const oy = Y - .79 * h;
 	const omb = (x) => x > X - 9.4 && x < X - 2.4 ? oy + .12 * (x - X + 4) ** 2 * .4 : beira(x) - .2;
+	const ombro = (a) => {
+		const d = X - 4.6 - a;
+		return Y - .837 * h + (d > 0 ? .36 * d + .025 * d * d : .25 * d);
+	};
 	const cu = bt - .52;
 	g.push({ i: [
 		...poDeGiz(XM, 13.2, bt, {
@@ -32545,22 +32740,3097 @@ const ninguemJoga = (t) => {
 			g: 20
 		}),
 		...baque(XM, Y12, bt, 2.8),
-		...baque(ox - .8, oy - .6, cu, 2.1, 1),
-		...cu > 0 ? Array.from({ length: 34 }, (_, k) => {
-			const s = cu - .9 * hash(k, 41);
-			const a = hash(k, 42);
-			const x = ox + (a - .5) * 5.4;
-			const v = s < 0 ? -1 : hash(k, 43) < .35 ? s : 0;
-			return {
-				dot: [
-					x - 1.6 * v,
-					oy - .5 + .35 * (a - .5) ** 2 * 20 + 11 * v * v,
-					s < 0 || v > 1.3 ? .001 : .2 + .2 * hash(k, 44)
-				],
-				t: 3
+		...baque(ox - .8, oy - .6, cu, 2.1, 1)
+	] }, {
+		i: poNoOmbro(X - 7, ombro, cu),
+		ferve: 0
+	});
+	return { g };
+};
+const CHAO = 55.7;
+const QUEBRA = [
+	[92, 2.5],
+	[92.6, 6],
+	[96, 6.2],
+	[96.4, 11],
+	[100, 11.4],
+	[100.4, 18],
+	[103.6, 18.4],
+	[104, 26],
+	[107, 26.4],
+	[107.4, 38]
+];
+const chaoA = () => {
+	const f = [
+		[-8, 38],
+		[128, 38],
+		[128, 64],
+		[-8, 64]
+	];
+	const o = [
+		{
+			f,
+			k: 0
+		},
+		{
+			f,
+			k: .2,
+			t: 5
+		},
+		{
+			f: [
+				[-8, 38],
+				[107.4, 38],
+				[106, 39.7],
+				[-8, 39.7]
+			],
+			k: .7,
+			x: true
+		}
+	];
+	for (let k = -6; k < 20; k++) o.push({
+		p: [[60 + (k * 9 - 60) * .8, 38], [60 + (k * 9 - 60) * 1.75, 64]],
+		fino: true,
+		t: 5
+	});
+	for (const y of [
+		39.8,
+		42.6,
+		46.8,
+		52.6,
+		60.4
+	]) o.push({
+		p: [[-8, y], [128, y]],
+		fino: true,
+		t: 5
+	});
+	for (let k = 0; k < 40; k++) {
+		const y = 39.5 + 22 * hash(k, 31) ** 1.2;
+		const x = -6 + 132 * hash(k, 32);
+		const l = .4 + (y - 38) * .08;
+		o.push({
+			p: [[x, y], [x + l, y + .1]],
+			fino: true,
+			t: k % 3 ? 4 : 1
+		});
+	}
+	for (let k = 0; k < 26; k++) {
+		const x = -6 + 112 * hash(k, 33);
+		if (k % 3) for (const l of [
+			-1,
+			-.2,
+			.6
+		]) o.push({
+			p: [[x, 38.3], [x + l, 37 - 1.3 * hash(k, l * 10 + 20)]],
+			fino: true,
+			t: 1
+		});
+		else {
+			const s = .4 + .6 * hash(k, 34);
+			const c = [
+				[x - s, 39.2],
+				[x - .5 * s, 38.5],
+				[x + .7 * s, 38.6],
+				[x + s, 39.2]
+			];
+			o.push({
+				f: c,
+				k: 0
+			}, {
+				f: c,
+				k: .85,
+				t: 1
+			});
+		}
+	}
+	return o;
+};
+const cidadeA = (dia) => cidade3d(240, {
+	p: [
+		-3,
+		2.5,
+		1
+	],
+	yaw: -13,
+	pitch: -4,
+	f: 62
+}, -99, {
+	so: true,
+	semMesa: true,
+	casa: () => [],
+	semFumaca: true,
+	sinoQuieto: true,
+	dia
+}).cena.g.slice(1);
+const muroA = () => [{
+	i: muro({
+		x0: -34,
+		x1: 92,
+		y0: 2.5,
+		y1: 38,
+		sd: 17,
+		dentes: true,
+		quebra: QUEBRA,
+		limpo: [-9, 90],
+		falhas: [
+			[
+				2,
+				33.6,
+				2.8
+			],
+			[
+				88,
+				27,
+				3.4
+			],
+			[
+				97,
+				32,
+				3.2
+			],
+			[
+				58,
+				35.4,
+				1.9
+			],
+			[
+				30,
+				34.8,
+				1.8
+			]
+		],
+		apagadas: [[
+			34,
+			28,
+			40,
+			6
+		], [
+			76,
+			24,
+			20,
+			8
+		]]
+	}),
+	ferve: 0
+}, {
+	i: [...capa(-34, 92, 2.5, 2.5, 17), {
+		p: QUEBRA,
+		e: .5,
+		t: 1
+	}],
+	ferve: 0
+}];
+const parado$1 = (dia) => [
+	...cidadeA(dia),
+	...muroA(),
+	{
+		i: chaoA(),
+		ferve: 0
+	}
+];
+const PEM = 54.6;
+const desvia = (x, y) => mix(y, y < 51.4 ? Math.min(y, 47.2) : Math.max(y, 55.3), suave((x - 70) / 12));
+const MESA = {
+	x: 84,
+	y: 38.6,
+	dado: [103, 35.3]
+};
+const mesaA = (dadoX = 0) => {
+	const { x, y } = MESA;
+	const top = [
+		[x + 4, y - 3.6],
+		[132, y - 3.6],
+		[132, y],
+		[x, y]
+	];
+	const esp = [
+		[x, y],
+		[132, y],
+		[132, y + 2.4],
+		[x, y + 2.4]
+	];
+	const o = [{
+		f: roda(112, 55, 30, 20, 1.9),
+		k: .6,
+		x: true
+	}];
+	for (const [a, b, c] of [[
+		x + 6,
+		x + 9,
+		52
+	], [
+		x + 1.6,
+		x + 5.8,
+		PEM
+	]]) {
+		const p = [
+			[a, y + 2],
+			[b, y + 2],
+			[b + .3, c],
+			[a - .3, c]
+		];
+		o.push({
+			f: p,
+			k: 0
+		}, {
+			f: p,
+			k: .26,
+			t: 5
+		}, {
+			p: [
+				p[0],
+				p[3],
+				p[2],
+				p[1]
+			],
+			e: .4,
+			t: 1
+		});
+	}
+	o.push({
+		f: esp,
+		k: 0
+	}, {
+		f: esp,
+		k: .3,
+		t: 5
+	}, {
+		p: [
+			esp[1],
+			esp[0],
+			esp[3],
+			esp[2]
+		],
+		e: .5,
+		t: 0
+	}, {
+		p: Array.from({ length: 58 }, (_, k) => [x + .5 + k * .85, y + (k % 2 ? .6 : 1.8)]),
+		fino: true,
+		t: 1
+	});
+	o.push({
+		f: top,
+		k: 0
+	}, {
+		f: top,
+		k: .5,
+		t: 5
+	}, {
+		p: [
+			top[1],
+			top[0],
+			top[3],
+			top[2]
+		],
+		e: .7,
+		t: 2
+	}, {
+		p: roda(103, y - 1.7, 8.6, 26, 1.25),
+		fino: true,
+		t: 0
+	});
+	if (dadoX) {
+		const [a, b] = [dadoX, MESA.dado[1]];
+		o.push({
+			f: [
+				[a - 1, b + 1.7],
+				[a + 4.6, b + 1.5],
+				[a + 4, b + .6],
+				[a + 1, b + .7]
+			],
+			k: .8,
+			x: true
+		}, {
+			f: roda(a, b, 2.5, 12),
+			k: 0
+		}, ...dado(a, b, 1.42, junta(gx(16), gy(-27))));
+	}
+	return o;
+};
+const cenaA = (o) => {
+	const g = [{
+		i: o.dia ? ceuDia(o.t + 40, { passaros: [[
+			106,
+			9,
+			5,
+			1.1,
+			1.6
+		]] }) : [...ceu(o.t, {
+			ate: 40,
+			esc: 1.1,
+			anda: .3
+		}), ...nuvens(o.t + 77)],
+		ferve: 3
+	}, {
+		i: [],
+		pix: congela(o.dia ? "4-Ad" : "4-An", () => parado$1(!!o.dia))
+	}];
+	if (o.frase) g.push({
+		i: [],
+		pix: frase(o.frase)
+	});
+	const ge = [...o.gente ?? [], {
+		y: PEM,
+		i: mesaA(o.dado)
+	}].sort((a, b) => a.y - b.y);
+	g.push({
+		i: ge.flatMap((q) => q.i),
+		ferve: o.ferve ?? 2
+	});
+	return g;
+};
+const sombraA = (x, y, h) => ({
+	f: roda(x + .05 * h, y, .19 * h, 14, .032 * h),
+	k: .6,
+	x: true
+});
+const livroF = (x, y, s, ang, deita = 1) => {
+	const a = ang * Math.PI / 180;
+	const at = (p, q) => [x + (p * Math.cos(a) - q * Math.sin(a)) * s, y + (p * Math.sin(a) + q * Math.cos(a)) * s * deita];
+	const R = (x0, y0, x1, y1) => [
+		at(x0, y0),
+		at(x1, y0),
+		at(x1, y1),
+		at(x0, y1)
+	];
+	return [
+		{
+			f: R(-1.12, -.92, 1.12, .92),
+			k: 0
+		},
+		{
+			f: R(-1, -.8, 1, .8),
+			k: .95,
+			t: 1
+		},
+		{
+			f: R(-.9, .5, .94, .72),
+			k: 0
+		},
+		{
+			f: R(-.86, .54, .9, .68),
+			k: .9,
+			t: 3
+		},
+		{
+			p: [at(-.72, -.8), at(-.72, .48)],
+			apaga: true,
+			e: .12 * s
+		},
+		{
+			p: [
+				at(-.4, -.5),
+				at(.66, -.5),
+				at(.66, .2),
+				at(-.4, .2),
+				at(-.4, -.5)
+			],
+			apaga: true,
+			e: .1 * s
+		},
+		{
+			p: roda(...at(.13, -.15), .18 * s, 8),
+			apaga: true,
+			e: .1 * s
+		}
+	];
+};
+const livroA = (x, y, s, ab) => {
+	const o = [];
+	for (const l of [-1, 1]) {
+		const w = mix(.25, 1.15, ab) * s;
+		const f = [
+			[x, y + .35 * s],
+			[x, y - .75 * s],
+			[x + l * w, y - 1.02 * s],
+			[x + l * w, y + .08 * s]
+		];
+		o.push({
+			f: f.map(([a, b]) => [a + l * .16 * s, b + (b > y - .3 * s ? .18 : -.16) * s]),
+			k: 0
+		}, {
+			f,
+			k: .97,
+			t: 3
+		});
+		for (const k of [
+			.25,
+			.5,
+			.75
+		]) o.push({
+			p: [[x + l * .2 * w, y - (.62 - k * .8) * s], [x + l * .8 * w, y - (.78 - k * .8) * s]],
+			apaga: true,
+			fino: true
+		});
+	}
+	return [...o, {
+		p: [[x, y + .35 * s], [x, y - .75 * s]],
+		apaga: true,
+		e: .12 * s
+	}];
+};
+const barriga = (x, gyy, h, d, ang) => {
+	const cx = x;
+	const cy = gyy - (.545 - d) * h;
+	const a = ang * Math.PI / 180;
+	const at = (p, q) => [cx + (p * Math.cos(a) - q * Math.sin(a)) * .118 * h, cy + (p * Math.sin(a) + q * Math.cos(a)) * .1 * h];
+	const q = [
+		[-1, -.86],
+		[-.86, -1],
+		[.86, -1],
+		[1, -.86],
+		[1, .86],
+		[.86, 1],
+		[-.86, 1],
+		[-1, .86]
+	].map(([p, r]) => at(p, r));
+	const m = [cx, cy];
+	const inch = (k) => q.map(([p, r]) => {
+		const l = Math.hypot(p - m[0], r - m[1]);
+		return [p + (p - m[0]) / l * k * h, r + (r - m[1]) / l * k * h];
+	});
+	const peito = [
+		[cx - .085 * h, cy - .185 * h],
+		[cx + .085 * h, cy - .185 * h],
+		at(.97, -.8),
+		at(.9, -.2),
+		at(-.9, -.2),
+		at(-.97, -.8)
+	];
+	const o = [
+		{
+			f: inch(.016),
+			k: 0
+		},
+		{
+			f: inch(.007),
+			k: .97
+		},
+		{
+			f: [
+				[cx - .085 * h, cy - .185 * h],
+				[cx + .085 * h, cy - .185 * h],
+				at(1.02, -.9),
+				at(-1.02, -.9)
+			],
+			k: 0
+		},
+		{
+			f: q,
+			k: 0
+		},
+		{
+			f: q,
+			k: .5
+		},
+		{
+			f: peito,
+			k: 0
+		},
+		{
+			f: peito,
+			k: .5
+		}
+	];
+	o.push({
+		f: [
+			at(.55, -.8),
+			at(1, -.86),
+			at(1, .86),
+			at(.55, 1)
+		],
+		k: .45,
+		x: true
+	}, {
+		f: [
+			at(-.96, 1),
+			at(.96, 1),
+			at(.8, 1.55),
+			at(-.8, 1.45)
+		],
+		k: .55,
+		x: true
+	}, {
+		p: [at(-.92, .98), at(.92, .98)],
+		apaga: true,
+		e: .012 * h
+	}, {
+		p: [
+			at(-.93, .8),
+			at(-.93, -.84),
+			at(.86, -.88)
+		],
+		c: false,
+		e: .008 * h,
+		t: 2
+	});
+	for (const [p, r, u, v] of [
+		[
+			-1,
+			-1,
+			-.62,
+			-2.1
+		],
+		[
+			1,
+			-1,
+			.62,
+			-2.1
+		],
+		[
+			-.3,
+			-1,
+			-.2,
+			-1.8
+		],
+		[
+			.4,
+			-1,
+			.25,
+			-1.8
+		],
+		[
+			-.85,
+			1,
+			-1.05,
+			2
+		],
+		[
+			.85,
+			1,
+			1.05,
+			2
+		],
+		[
+			.1,
+			1,
+			.15,
+			2
+		]
+	]) o.push({
+		p: [at(p * .94, r * .96), at(u, v)],
+		apaga: true,
+		e: .0068 * h
+	});
+	return o;
+};
+const ELE = {
+	saia: .2,
+	listras: 1,
+	cabelo: "curto",
+	cheio: .44
+};
+const DONA = {
+	saia: .26,
+	listras: 3,
+	cabelo: "coque",
+	cheio: .6
+};
+const FALA1 = {
+	x: 12,
+	y: 12.7,
+	u: 3
+};
+const palmas = (x, y, h, k, sac = 0) => ({
+	aberta: true,
+	cotovelo: true,
+	pegaE: [
+		x - mix(.2, .275, k) * h,
+		y - mix(.46, .815, k) * h - sac,
+		-1
+	],
+	cotE: [x - mix(.16, .195, k) * h, y - mix(.62, .665, k) * h - sac * .5],
+	pegaD: [
+		x + mix(.2, .275, k) * h,
+		y - mix(.46, .815, k) * h + sac,
+		1
+	],
+	cotD: [x + mix(.16, .195, k) * h, y - mix(.62, .665, k) * h + sac * .5]
+});
+const T1P = {
+	foge: 1.45,
+	volta: 2.15,
+	inclina: 2.6,
+	olha: 3
+};
+const asMaosVazias = (t) => {
+	const h = 40;
+	const x = 37;
+	const foge = de(t, T1P.foge, T1P.foge + .5) * (1 - salta(t, T1P.volta, T1P.volta + .16));
+	const foge2 = de(t, 3.7, 4.8);
+	const anca = Math.sin(cl((t - T1P.volta + .1) / .34) * Math.PI);
+	const mostra = salta(t, .1, .45);
+	const sac = .012 * h * Math.sin(t * 9) * (de(t, .4, .6) * (1 - de(t, 1.3, 1.6)) + de(t, 3.1, 3.3) * (1 - de(t, 4, 4.4)));
+	const nota = de(t, T1P.foge + .2, T1P.foge + .45) * (1 - de(t, T1P.volta + .15, T1P.volta + .35));
+	const nela = de(t, T1P.olha, T1P.olha + .15) * (1 - de(t, 4.3, 4.45));
+	const ele = figura(x + .5 * anca, CHAO, h, {
+		le: [-9 + 7 * anca, -2 - 5 * anca],
+		ld: [9 + 5 * anca, 3],
+		be: [0, 0],
+		bd: [0, 0],
+		inc: -5 * anca + 1.4 * Math.sin(t * 1.6),
+		cab: 5 * anca + 4 * Math.sin(t * 1.9) - 5 * nela
+	}, {
+		...ELE,
+		rosto: 0,
+		ri: .9,
+		dentes: true,
+		semPiscar: true,
+		sobe: .1 - .5 * nota,
+		olhar: [.9 * nela + .001 - .3 * nota, .9 * nota],
+		yaw: 14 * nela,
+		vento: .4 * sopro$2(t, x),
+		...palmas(x + .5 * anca, CHAO, h, mostra, sac)
+	});
+	const b = barriga(x + .5 * anca * 1.6 - .2 * anca, CHAO, h, .045 * foge + .03 * foge2, 4 + 9 * foge + 6 * foge2 - 5 * anca + 1.2 * Math.sin(t * 1.6));
+	const su = (t - 3.3) / .9;
+	const gota = su > 0 && su < 1 ? [{
+		f: roda(x - .07 * h, CHAO - .93 * h + .12 * h * su * su, .012 * h, 8, .019 * h),
+		k: 0
+	}, {
+		dot: [
+			x - .07 * h,
+			CHAO - .93 * h + .12 * h * su * su,
+			.32
+		],
+		t: 3
+	}] : [];
+	const X = 66;
+	const H = 38;
+	const cu = de(t, T1P.inclina, T1P.inclina + .6);
+	const bate = Math.max(0, Math.sin(t * 9.4)) * (1 - cu);
+	const ela = figura(X - 2.5 * cu, CHAO, H, {
+		le: [-6 - 3 * cu, -2],
+		ld: [7, 3 + 9 * bate],
+		be: [0, 0],
+		bd: [0, 0],
+		inc: 1 - 13 * cu,
+		cab: -7 - 5 * cu + 1.4 * bate
+	}, {
+		...DONA,
+		rosto: -1,
+		serio: true,
+		vento: .4 * sopro$2(t, X),
+		cotovelo: true,
+		pegaE: [
+			X - 2.5 * cu + (.075 - .09 * cu) * H,
+			CHAO - (.615 - .01 * cu) * H,
+			-1
+		],
+		pegaD: [
+			X - 2.5 * cu - (.05 + .1 * cu) * H,
+			CHAO - (.6 - .01 * cu) * H,
+			1
+		]
+	});
+	return {
+		dia: 1,
+		g: cenaA({
+			dia: true,
+			t,
+			frase: {
+				ws: HISTORIA4_PAREDE.livro,
+				...FALA1
+			},
+			gente: [{
+				y: CHAO,
+				i: [
+					sombraA(x, CHAO, h),
+					...ele,
+					...b,
+					...gota
+				]
+			}, {
+				y: 55.6,
+				i: [sombraA(X, CHAO, H), ...ela]
+			}]
+		})
+	};
+};
+const T3P = {
+	cai: 1.45,
+	chao: 1.62,
+	elaRi: 2.05,
+	eleRi: 2.35,
+	apanha: 2.75,
+	abre: 3.05,
+	sai: 3.3
+};
+const oLivro = (t) => {
+	const h = 40;
+	const H = 38;
+	const x0 = 37;
+	const X0 = 62;
+	const desce = [
+		.25,
+		.65,
+		1.05
+	].reduce((a, k) => a + salta(t, k, k + .16), 0) / 3 * .2 + (t > T3P.cai ? .12 * cl((t - T3P.cai) / .06) : 0);
+	const aperta = de(t, .2, .5) * (1 - de(t, T3P.cai, T3P.chao));
+	const quer = (t < T3P.cai ? 1 : 0) * Math.sin(t * 23) * .25 * aperta;
+	const rE = de(t, T3P.elaRi, T3P.elaRi + .25);
+	const rM = de(t, T3P.eleRi, T3P.eleRi + .25);
+	const chao = de(t, T3P.cai, T3P.chao + .12) * (1 - de(t, T3P.elaRi - .1, T3P.elaRi + .1));
+	const ab = Math.sin(cl((t - 2.4) / .7) * Math.PI) ** .8;
+	const anda = de(t, T3P.sai, T3P.sai + .25);
+	const s = Math.max(0, t - T3P.sai);
+	const xe = x0 + 6 * de(t, 2.7, 3.2) - 27 * Math.max(0, s - .08) * mix(.5, 1, cl(s));
+	const xa = mix(X0, 52.2, de(t, 2.75, 3.3)) - 27 * Math.max(0, s - .08) * mix(.5, 1, cl(s));
+	const g = [];
+	const bob = (r, f) => r * Math.abs(Math.sin(t * 9 + f)) * .35;
+	const lc = [42, 56.1];
+	const uq = cl((t - T3P.cai) / (T3P.chao - T3P.cai)) ** 2;
+	const noAr = [mix(x0, lc[0], uq), mix(CHAO - .27 * h, lc[1] - .6, uq)];
+	const mao = [xe + (anda > 0 ? -.2 : .19) * h, CHAO - .6 * h];
+	const pega = de(t, T3P.apanha, T3P.abre);
+	const lv = t < T3P.apanha ? noAr : [mix(lc[0], mix(mao[0], xe - .215 * h, anda), pega), mix(lc[1] - .6, mao[1], pega) - 2 * Math.sin(pega * Math.PI)];
+	const dir = t > T3P.sai + .06 ? -1 : 1;
+	const passo = (xx) => andando(xx / (.36 * h) * (Math.PI / 2), 1);
+	const esp = (p) => ({
+		le: [-p.ld[0], -p.ld[1]],
+		ld: [-p.le[0], -p.le[1]],
+		be: [-p.bd[0], -p.bd[1]],
+		bd: [-p.be[0], -p.be[1]],
+		inc: -(p.inc ?? 0),
+		cab: -(p.cab ?? 0)
+	});
+	const agacha = {
+		le: [34, -38],
+		ld: [62, -28],
+		be: [0, 0],
+		bd: [0, 0],
+		inc: 30,
+		cab: 6
+	};
+	const yaw = t < T3P.eleRi ? 26 * chao * .3 : t < 3.24 ? 72 : mix(72, -72, de(t, 3.24, 3.44));
+	const pe = mistura(mistura({
+		le: [-7 + 10 * aperta, -2 - 14 * aperta],
+		ld: [7 - 10 * aperta, 3 + 14 * aperta],
+		be: [-14, -8],
+		bd: [14, 8],
+		inc: quer * 6 + 2 * chao,
+		cab: 6 * chao + 5 * rM * Math.sin(t * 9) * (1 - ab)
+	}, agacha, ab), esp(passo(-xe)), anda);
+	const bx = [lv[0], lv[1]];
+	const naMao = t > 2.55;
+	const ele = figura(xe + quer, CHAO - bob(rM * (1 - ab) * (1 - anda), 0), h, pe, {
+		...ELE,
+		rosto: t < T3P.eleRi ? 0 : dir,
+		yaw,
+		dentes: t < T3P.cai,
+		ri: t < T3P.cai ? .9 : .9 * rM * (1 - .4 * anda),
+		sobe: t < T3P.eleRi ? -.95 * chao : 0,
+		semPiscar: t < T3P.eleRi,
+		olhar: t < T3P.cai ? [.5 * Math.sin(t * 7), .2] : t < T3P.eleRi ? [.1, .8 * chao] : void 0,
+		pasmo: t > T3P.cai && t < T3P.eleRi ? .5 * chao : 0,
+		cotovelo: true,
+		vento: .3 * sopro$2(t, xe),
+		...naMao ? { [dir > 0 ? "pegaD" : "pegaE"]: [
+			bx[0] + (anda > .5 ? 1.4 : 0),
+			bx[1] + (t < T3P.apanha ? 0 : 1.6),
+			dir > 0 ? 1 : -1
+		] } : palmas(xe + quer, CHAO, h, 1 - .85 * de(t, T3P.chao + .1, 2.4), .6 * aperta * Math.sin(t * 19))
+	});
+	const junto = de(t, 2.9, 3.3);
+	const pa = mistura({
+		le: [-6, -2],
+		ld: [7, 3],
+		be: [-20, -40],
+		bd: [16, 10],
+		inc: -5 * chao - 6 * junto + 7 * rE * (1 - junto),
+		cab: -14 * chao + (-10 + 6 * Math.sin(t * 8.5)) * rE * (1 - junto) - 8 * junto
+	}, {
+		...esp(passo(-xa + 5)),
+		inc: -9,
+		cab: -5
+	}, anda);
+	const ela = figura(xa, CHAO - bob(rE * (1 - junto), 1), H, pa, {
+		...DONA,
+		rosto: -1,
+		ri: rE * (1 - .35 * anda),
+		pasmo: .4 * chao,
+		cotovelo: true,
+		vento: .3 * sopro$2(t, xa),
+		...t < 1.9 ? {
+			pegaE: [
+				xa + .075 * H,
+				CHAO - .615 * H,
+				-1
+			],
+			pegaD: [
+				xa - .05 * H,
+				CHAO - .6 * H,
+				1
+			]
+		} : junto > .3 ? { pegaE: [
+			mix(xa - .1 * H, bx[0] + 3, junto),
+			mix(CHAO - .5 * H, bx[1] + 1.2, junto),
+			-1
+		] } : {
+			pegaE: [
+				xa - mix(.02, .075, rE) * H,
+				CHAO - mix(.6, .775, rE) * H,
+				-1
+			],
+			cotE: [xa - .135 * H, CHAO - mix(.6, .64, rE) * H],
+			pegaD: [
+				xa - mix(.05, .02, rE) * H,
+				CHAO - .6 * H,
+				1
+			]
+		}
+	});
+	const li = t < T3P.cai ? barriga(xe + quer, CHAO, h, desce + .02, 6 + 10 * Math.sin(t * 5) * aperta) : t < T3P.abre ? livroF(lv[0], lv[1], .105 * h, mix(mix(12, -6, uq), 0, pega), mix(mix(1, .42, uq), 1, pega)) : livroA(lv[0], lv[1] - .4, .088 * h, de(t, T3P.abre, T3P.abre + .3));
+	const q = t - T3P.chao;
+	const po = q > 0 && q < .5 ? Array.from({ length: 10 }, (_, n) => {
+		const a = n / 10 * 6.28;
+		const r = 3.4 + 4 * (1 - Math.exp(-q * 6));
+		return {
+			f: roda(lc[0] + Math.cos(a) * r, lc[1] + Math.sin(a) * r * .25 - q * 2, .6 + 2 * q, 8, .4 + 1.4 * q),
+			k: .6 * (1 - q / .5),
+			t: 1,
+			v: true
+		};
+	}) : [];
+	g.push({
+		y: 55.6,
+		i: [sombraA(xa, CHAO, H), ...ela]
+	}, {
+		y: CHAO,
+		i: [sombraA(xe, CHAO, h), ...ele]
+	}, {
+		y: 55.800000000000004,
+		i: [...li, ...po]
+	});
+	return {
+		dia: 1,
+		g: cenaA({
+			dia: true,
+			t: t + 10,
+			frase: {
+				ws: [...HISTORIA4_PAREDE.livro.slice(0, 3), "conf"],
+				...FALA1
+			},
+			gente: g
+		})
+	};
+};
+const FALA4 = {
+	x: 7,
+	y: 14.4,
+	u: 4.3
+};
+const T4P = {
+	chega: 1.35,
+	giz: 1.55,
+	cresce: 1.8,
+	toma: 2.6,
+	marca: 3.2
+};
+const VEM4 = [
+	[
+		-1,
+		8,
+		47.5,
+		27,
+		1.7,
+		5
+	],
+	[
+		1,
+		78,
+		46.8,
+		26.5,
+		1.9,
+		8
+	],
+	[
+		-1,
+		24,
+		49,
+		28,
+		2.1,
+		1
+	],
+	[
+		1,
+		62,
+		48.4,
+		27.6,
+		2.5,
+		7
+	],
+	[
+		-1,
+		41,
+		50.4,
+		29,
+		2.75,
+		2
+	],
+	[
+		-1,
+		15,
+		54.6,
+		32,
+		2.6,
+		3
+	],
+	[
+		1,
+		71,
+		54.4,
+		32,
+		3,
+		6
+	],
+	[
+		-1,
+		33,
+		56.6,
+		33.5,
+		3.2,
+		7
+	],
+	[
+		1,
+		53,
+		56.8,
+		33.5,
+		3.5,
+		5
+	],
+	[
+		-1,
+		1,
+		59,
+		35,
+		3.3,
+		6
+	],
+	[
+		1,
+		81,
+		60,
+		35.4,
+		3.8,
+		1
+	],
+	[
+		-1,
+		22,
+		61.4,
+		36,
+		4,
+		8
+	]
+];
+const aFraseNaParede = (t) => {
+	const ws = HISTORIA4_PAREDE.casa;
+	const c = de(t, T4P.cresce, T4P.toma);
+	const u0 = 2.2;
+	const u = mix(u0, FALA4.u, c);
+	const L = onde(ws, 1);
+	const meio = (L.x[3] + .3) / 2;
+	const bx = 57;
+	const by = 14.4;
+	const x = mix(bx - meio * u0 - .6, FALA4.x, c);
+	const n = L.x.length - 1;
+	const mr = cl((t - T4P.marca) / .14);
+	const mp = t > T4P.marca + .26;
+	const f = t < T4P.chega ? void 0 : {
+		ws,
+		x,
+		y: mix(by, FALA4.y, c),
+		u,
+		so: [0, mr > 0 ? n : n - 1],
+		sem: mr > 0 && !mp ? { [n]: mr < 1 ? [1, 5] : [1] } : void 0
+	};
+	const ge = VEM4.map(([l, xp, y0, h, t0, r], k) => {
+		const y = 46 + (y0 - 46) * .7;
+		const v = 15 + 2.4 * hash(k, 77);
+		const de0 = l < 0 ? -12 : 132;
+		const t1 = t0 - .6 + Math.abs(xp - de0) / (v * 1.8);
+		const w = cl((t - t0 + .6) / (t1 - t0 + .6));
+		const xx = mix(de0, xp, w < .8 ? w * 1.11 : 1 - (1 - w) ** 2 * 2.8);
+		const an = 1 - de(t, t1 - .25, t1 + .05);
+		const vira = de(t, t1 - .1, t1 + .4);
+		const dir = l < 0 ? 1 : -1;
+		const p0 = andando(Math.abs(xx - de0) / (.36 * h) * (Math.PI / 2) + k, 1);
+		const pa = dir > 0 ? p0 : {
+			le: [-p0.ld[0], -p0.ld[1]],
+			ld: [-p0.le[0], -p0.le[1]],
+			be: [-p0.bd[0], -p0.bd[1]],
+			bd: [-p0.be[0], -p0.be[1]],
+			inc: -(p0.inc ?? 0),
+			cab: 0
+		};
+		const yy = desvia(xx, y);
+		return {
+			y: yy,
+			i: w <= 0 ? [] : [sombraA(xx, yy, h), ...figura(xx, yy, h, mistura({
+				...EM_PE,
+				cab: 3 * Math.sin(t * 1.3 + k)
+			}, pa, an), {
+				...FILA$1[r],
+				barba: vira < .6 && FILA$1[r].barba,
+				rosto: vira > .5 ? 2 : dir,
+				yaw: dir * mix(78, 180, vira),
+				vento: .3 * sopro$2(t, xx)
+			})]
+		};
+	});
+	const g = cenaA({
+		t: t + 20,
+		frase: f,
+		gente: ge
+	});
+	const e = 1 - (1 - cl(t / T4P.chega)) ** 2.2;
+	const px = mix(104, bx, e);
+	const py = mix(-16, by, e) + 1.2 * Math.sin(t * 3) * (1 - e);
+	const some = de(t, T4P.chega + .02, T4P.giz + .16);
+	const fio = Array.from({ length: 11 }, (_, k) => {
+		const m = k / 10;
+		const q = 1 - .8 * suave((t - T4P.chega + .35) / .4);
+		return [px + 8 + m * 26 * q, py + 3 + (4 * m + 2.4 * m * Math.sin(m * 6 - t * 5)) * q];
+	});
+	return {
+		g,
+		b: some < 1 ? [{
+			w: HISTORIA4_PAREDE.casa.slice(0, 3),
+			x: px,
+			y: py,
+			tx: 0,
+			ty: 0,
+			s: 1.533,
+			livre: true,
+			fio,
+			some: (a, b) => cl(some * 1.5 - .5 * hash(Math.round(a * 1.6), Math.round(b * 1.6)))
+		}] : []
+	};
+};
+const espelho = (p) => ({
+	le: [-p.ld[0], -p.ld[1]],
+	ld: [-p.le[0], -p.le[1]],
+	be: [-p.bd[0], -p.bd[1]],
+	bd: [-p.be[0], -p.be[1]],
+	inc: -(p.inc ?? 0),
+	cab: -(p.cab ?? 0)
+});
+const passada = (dist, h, dir, f = 0) => {
+	const p = andando(Math.abs(dist) / (.36 * h) * (Math.PI / 2) + f, 1);
+	return dir > 0 ? p : espelho(p);
+};
+const RP$1 = [
+	FILA$1[1],
+	FILA$1[7],
+	FILA$1[6],
+	FILA$1[5],
+	FILA$1[2],
+	FILA$1[3],
+	FILA$1[8]
+];
+const NA_PRACA = (l) => l.map(([x, y, h, r], k) => ({
+	x,
+	y: 46 + (y - 46) * .72,
+	h,
+	r: RP$1[r],
+	l: x < 50 ? 1 : -1,
+	k
+}));
+const T11P = {
+	pousa: 1,
+	esq: 1.45,
+	dir: 2.15,
+	vira: 2.85,
+	maos: 3.2,
+	baixam: 3.75
+};
+const LONGE11 = NA_PRACA([
+	[
+		-3,
+		46.4,
+		26,
+		3
+	],
+	[
+		9,
+		47,
+		26.4,
+		0
+	],
+	[
+		73,
+		46.6,
+		26.4,
+		4
+	],
+	[
+		86,
+		46.4,
+		26,
+		1
+	],
+	[
+		97,
+		47,
+		26.4,
+		5
+	],
+	[
+		110,
+		46.6,
+		26,
+		0
+	],
+	[
+		1,
+		51,
+		29.5,
+		5
+	],
+	[
+		15,
+		52,
+		30,
+		2
+	],
+	[
+		71,
+		53,
+		30,
+		6
+	],
+	[
+		-5,
+		57,
+		33.4,
+		1
+	],
+	[
+		9,
+		59,
+		34,
+		4
+	],
+	[
+		79,
+		59.4,
+		34,
+		5
+	]
+]);
+const sobrouEle = (t) => {
+	const h = 36;
+	const x = 45;
+	const y = 55.6;
+	const po = salta(t, T11P.pousa - .12, T11P.pousa);
+	const bt = t - T11P.pousa;
+	const yaw = 180 + mix(mix(0, 78, de(t, T11P.esq, T11P.esq + .32)), -78, de(t, T11P.dir, T11P.dir + .42)) * 1;
+	const g1 = de(t, T11P.vira, T11P.vira + .34);
+	const cm = de(t, T11P.maos - .15, T11P.maos + .3);
+	const fim = de(t, 4.1, 4.7);
+	const rosto = g1 < .42 ? 2 : g1 < .8 ? 1 : 0;
+	const balanca = (1 - po) * 1.5 * Math.sin(t * 3.4);
+	const ch = [sombraA(x, y, h), ...figura(x, y + (bt > 0 ? .25 * Math.exp(-bt * 9) * Math.sin(bt * 40) : 0), h, {
+		...EM_PE,
+		inc: balanca - 1.2 * fim,
+		cab: -balanca + (rosto === 0 ? -5 * fim + 2 * Math.sin(t * 2.6) : 0)
+	}, {
+		...DA_MANTA,
+		rosto,
+		...rosto === 2 ? {
+			yaw: (yaw + 180) % 360 - 180,
+			pontas: 1 - po
+		} : rosto === 1 ? { yaw: 60 } : {
+			yaw: 0,
+			serio: true,
+			semPiscar: t < 4.2,
+			sobe: .12,
+			...palmas(x, y, h, cm)
+		},
+		vento: .25 * sopro$2(t, x)
+	})];
+	const poe = bt > 0 && bt < .5 ? [-1, 1].flatMap((l) => [
+		0,
+		1,
+		2
+	].map((n) => ({
+		f: roda(x + l * (2.6 + n * 1.1 + 4 * bt), 55.4 - 1.6 * bt * (n % 2), .5 + 1.5 * bt, 8, .35 + bt),
+		k: .6 * (1 - bt / .5),
+		t: 1,
+		v: true
+	}))) : [];
+	const ge = LONGE11.map(({ x: a, y: b0, h: H, r, l, k }) => {
+		const b = desvia(a, b0);
+		const bx = de(t, T11P.baixam + .35 * hash(k, 4), T11P.baixam + .5 + .35 * hash(k, 4));
+		const mao = k % 3 === 0 ? { [l > 0 ? "pegaD" : "pegaE"]: [
+			a + l * .05 * H,
+			b - .66 * H,
+			l
+		] } : {};
+		return {
+			y: b,
+			i: [sombraA(a, b, H), ...figura(a, b, H, {
+				...EM_PE,
+				be: [-8 - 4 * hash(k, 7), -4],
+				bd: [8 + 4 * hash(k, 8), 5],
+				inc: l * (-2.5 + 3 * bx) + .8 * Math.sin(t * 1.2 + k),
+				cab: l * (-2 + 25 * bx)
+			}, {
+				...r,
+				rosto: l,
+				yaw: l * mix(80, 70, bx),
+				vento: .3 * sopro$2(t, a),
+				...mao
+			})]
+		};
+	});
+	return { g: cenaA({
+		t: t + 60,
+		dado: 103,
+		frase: {
+			ws: HISTORIA4_PAREDE.voce,
+			...FALA4
+		},
+		gente: [...ge, {
+			y,
+			i: [...ch, ...poe]
+		}]
+	}) };
+};
+const T13P = {
+	giz: .55,
+	oco: 1.2,
+	desfaz: 1.6,
+	cai: 2,
+	chao: 2.42,
+	ombros: 2.85,
+	vao: 3.35
+};
+const ELE13 = {
+	x: 44.6,
+	y: 53.2,
+	h: 32
+};
+const folha = (Q, g) => {
+	const D = new Int8Array(Q.W * Q.H);
+	pintaVivo(D, Q.W, Q.H, { g }, {
+		bx: Q.bx,
+		by: Q.by,
+		sc: Q.sc,
+		cheia: true
+	}, 0, -9);
+	return D;
+};
+let GUARDA = null;
+const pose13 = {
+	...EM_PE,
+	be: [-16, -8],
+	bd: [16, 8]
+};
+const partes13 = (Q) => {
+	if (GUARDA && GUARDA.W === Q.W && GUARDA.H === Q.H) return GUARDA;
+	const { W, H } = Q;
+	const de0 = (manta) => folha(Q, [{
+		i: figura(ELE13.x, ELE13.y, ELE13.h, pose13, {
+			...DA_MANTA,
+			manta,
+			rosto: 0,
+			yaw: 0,
+			serio: true,
+			semPiscar: true
+		}),
+		ferve: 0
+	}]);
+	const A = de0(true);
+	const B = de0(false);
+	const cx = ELE13.x * Q.sc + Q.bx | 0;
+	const dif = new Uint8Array(W * H);
+	for (let k = 0; k < W * H; k++) if (A[k] !== B[k]) dif[k] = 1;
+	const r = Math.max(1, Math.round(Q.sc * .42));
+	const passa = (M, quer) => {
+		const N = new Uint8Array(W * H);
+		for (let y = r; y < H - r; y++) for (let x = Math.max(r, cx - 90); x < Math.min(W - r, cx + 90); x++) {
+			let v = 1 - quer;
+			for (let b = -r; b <= r && v !== quer; b++) for (let a = -r; a <= r; a++) if (M[(y + b) * W + x + a] === quer) {
+				v = quer;
+				break;
+			}
+			N[y * W + x] = v;
+		}
+		return N;
+	};
+	const cheio = passa(passa(dif, 1), 0);
+	const manta = new Int8Array(W * H).fill(-9);
+	const caixa = [
+		1e9,
+		-1e9,
+		1e9,
+		-1e9
+	];
+	const beira = [];
+	for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) {
+		const k = y * W + x;
+		if (cheio[k] && A[k] !== -9) {
+			manta[k] = A[k];
+			caixa[0] = Math.min(caixa[0], x);
+			caixa[1] = Math.max(caixa[1], x);
+			caixa[2] = Math.min(caixa[2], y);
+			caixa[3] = Math.max(caixa[3], y);
+		}
+		if (B[k] !== -9 && B[k] !== -2) {
+			let f = false;
+			for (let b = -2; b <= 2 && !f; b++) for (let a = -2; a <= 2; a++) if (B[k + b * W + a] === -9) {
+				f = true;
+				break;
+			}
+			if (f || (x + y) % 2 === 0 && B[k - 1] === -2 && hash(x, y) < .35) beira.push([
+				x,
+				y,
+				hash(x * 3 + 1, y * 7 + 2)
+			]);
+		}
+	}
+	return GUARDA = {
+		W,
+		H,
+		corpo: B,
+		manta,
+		caixa,
+		beira
+	};
+};
+const monte = (x, y, s, k) => {
+	const top = (u) => (.2 + .86 * Math.sin(Math.PI * cl((u + 1) / 2)) ** .8 + .2 * Math.sin(u * 5 + 1) - .16 * Math.sin(u * 11)) * (1 - .25 * u * u);
+	const N = 22;
+	const p = [
+		...Array.from({ length: 23 }, (_, n) => {
+			const u = n / N * 2 - 1;
+			return [x + u * 5.2 * s * mix(.7, 1, k), y - 2.5 * s * k * Math.max(.08, top(u))];
+		}),
+		[x + 5 * s, y + .5 * s],
+		[x + 1.5 * s, y + .9 * s],
+		[x - 2 * s, y + .7 * s],
+		[x - 5 * s, y + .5 * s]
+	];
+	const o = [
+		{
+			f: roda(x + .8, y + .6 * s, 6.2 * s, 18, .9 * s),
+			k: .7,
+			x: true
+		},
+		{
+			f: p.map(([a, b]) => [x + (a - x) * 1.05, y + (b - y) * 1.14 + (b < y ? -.25 : .2)]),
+			k: 0
+		},
+		{
+			f: p,
+			k: .98,
+			t: 1
+		}
+	];
+	for (const [u0, u1, d] of [
+		[
+			-.86,
+			-.3,
+			.3
+		],
+		[
+			-.5,
+			.3,
+			.42
+		],
+		[
+			.05,
+			.8,
+			.34
+		],
+		[
+			-.7,
+			.1,
+			.78
+		],
+		[
+			.2,
+			.92,
+			.74
+		]
+	]) o.push({
+		p: Array.from({ length: 8 }, (_, n) => {
+			const u = mix(u0, u1, n / 7);
+			return [x + u * 5.2 * s, y - 2.5 * s * k * Math.max(.08, top(u)) * (1 - d) + .25 * s * d];
+		}),
+		apaga: true,
+		e: .42 * s
+	});
+	for (const [u, v] of [
+		[-.42, -.2],
+		[.16, .02],
+		[.55, .7]
+	]) o.push({
+		p: [[x + u * 5.2 * s, y - 2.2 * s * k * top(u)], [x + v * 5.2 * s, y + .5 * s]],
+		apaga: true,
+		fino: true
+	});
+	return o;
+};
+const giz13 = (t) => {
+	let D = null;
+	return (X, Y, Q) => {
+		if (!D) {
+			const { W, H, sc } = Q;
+			const P = partes13(Q);
+			D = new Int8Array(W * H).fill(-9);
+			const poe = (x, y, v) => {
+				const a = Math.round(x);
+				const b = Math.round(y);
+				if (a >= 0 && b >= 0 && a < W && b < H) D[b * W + a] = v;
 			};
-		}).filter((q) => "dot" in q && q.dot[2] > .01) : []
+			const oco = (t - T13P.giz) / (T13P.oco - T13P.giz);
+			if (oco < 1) {
+				for (let k = 0; k < W * H; k++) if (P.corpo[k] !== -9 && (oco <= 0 || hash(k % W * 5 + 1, Math.floor(k / W) * 3 + 9) > oco)) D[k] = P.corpo[k];
+			}
+			if (oco > 0) for (const [x, y, q] of P.beira) {
+				const alto = 1 - (ELE13.y * sc + Q.by - y) / (ELE13.h * sc);
+				const s = t - T13P.desfaz - .62 * alto - .3 * q;
+				if (s < 0) {
+					if (hash(x, y + 77) < oco * 3) poe(x, y, q < .6 ? 9 : 3);
+				} else if (s < .95 && q * 7 % 1 > s * .75) poe(x + sc * (s * (.6 + 2.2 * q) + 1.7 * s * s), y + sc * (1.2 * s * (q - .35) + 5.5 * s * s * (.5 + q)), q < .5 ? 3 : 1);
+			}
+			const s = t - T13P.cai;
+			const [x0, x1, y0, y1] = P.caixa;
+			const solo = (ELE13.y - .3) * sc + Q.by;
+			if (s < .75) for (let y = y1; y >= y0; y--) for (let x = x0; x <= x1; x++) {
+				const v = P.manta[y * W + x];
+				if (v === -9) continue;
+				if (s <= 0) {
+					D[y * W + x] = v;
+					continue;
+				}
+				const m = (x - x0) / (x1 - x0) - .5;
+				const yy = y + sc * (95 * s * s) * (.86 + .28 * Math.cos(m * 7));
+				if (yy < solo - 1) {
+					const xx = x + m * sc * 5 * cl(s * 3) + sc * .5 * Math.sin(y * .12 + s * 14);
+					poe(xx, yy, v);
+					poe(xx, yy + 1, v);
+					poe(xx + 1, yy, v);
+				}
+			}
+		}
+		return D[Y * Q.W + X];
+	};
+};
+const EM13 = NA_PRACA([
+	[
+		-3,
+		46.2,
+		25,
+		3
+	],
+	[
+		10,
+		45.6,
+		24.6,
+		0
+	],
+	[
+		22,
+		45.8,
+		24.4,
+		6
+	],
+	[
+		74,
+		45.8,
+		24.6,
+		4
+	],
+	[
+		86,
+		46.4,
+		25,
+		1
+	],
+	[
+		3,
+		50.6,
+		28,
+		5
+	],
+	[
+		17,
+		50.8,
+		28,
+		2
+	],
+	[
+		66,
+		51.6,
+		28,
+		6
+	],
+	[
+		97,
+		46,
+		25,
+		3
+	],
+	[
+		-6,
+		56.6,
+		32.4,
+		1
+	],
+	[
+		10,
+		58.4,
+		33,
+		4
+	],
+	[
+		23,
+		59.6,
+		33.6,
+		1
+	],
+	[
+		70,
+		59.4,
+		33.4,
+		2
+	],
+	[
+		80,
+		59,
+		33,
+		5
+	],
+	[
+		108,
+		46.2,
+		25,
+		0
+	]
+]);
+const aManta = (t) => {
+	const at = t - T13P.chao;
+	const ge = EM13.map(({ x, y: y0, h, r, l, k }) => {
+		const pasma = de(t, .7, 1.1) * (1 - de(t, T13P.ombros - .2, T13P.ombros + .3));
+		const d0 = T13P.ombros + .3 * hash(k, 4);
+		const om = de(t, d0, d0 + .45);
+		const v0 = T13P.vao + .95 * hash(k, 9) + (k > 10 ? .25 : 0);
+		const s = Math.max(0, t - v0);
+		const dir = -l;
+		const vi = de(t, v0 - .12, v0 + .12);
+		const an = s * (13 + 5 * hash(k, 3)) * mix(.4, 1, cl(s * 2.5));
+		const xx = x + dir * an;
+		const y = desvia(xx, y0);
+		const pz = {
+			...EM_PE,
+			be: [-9, -5],
+			bd: [9, 5],
+			inc: l * mix(-3.4 * pasma, 2.4, om),
+			cab: l * mix(-3, 13, om) + 1.5 * Math.sin(t * 1.1 + k)
+		};
+		const andar = passada(an, h, dir, k);
+		const mao = k % 3 === 0 && om < .6 ? { [l > 0 ? "pegaD" : "pegaE"]: [
+			x + l * .05 * h,
+			y - .665 * h,
+			l
+		] } : {};
+		return {
+			y,
+			i: [sombraA(xx, y, h), ...figura(xx, y + .012 * h * om, h * (1 + .012 * (1 - om)), mistura(pz, {
+				...andar,
+				cab: dir * 9
+			}, cl(s * 5)), {
+				...r,
+				rosto: vi < .5 ? l : dir,
+				yaw: l * mix(82, -84, vi),
+				pasmo: .7 * pasma * (vi > 0 ? 0 : 1),
+				vento: .3 * sopro$2(t, xx) + .3 * vi * l,
+				...mao
+			})]
+		};
+	});
+	const po = at > 0 && at < .6 ? Array.from({ length: 12 }, (_, n) => {
+		const a = n / 12 * 6.283;
+		const r = 4.6 + 5 * (1 - Math.exp(-at * 6));
+		return {
+			f: roda(ELE13.x + Math.cos(a) * r, ELE13.y + Math.sin(a) * r * .2 - 2 * at, .7 + 2.2 * at, 8, .45 + 1.5 * at),
+			k: .6 * (1 - at / .6),
+			t: 1,
+			v: true
+		};
+	}) : [];
+	const mo = de(t, T13P.cai + .24, T13P.chao + .14);
+	const atras = ge.filter((q) => q.y <= ELE13.y);
+	const frente = ge.filter((q) => q.y > ELE13.y);
+	const g = cenaA({
+		t: t + 80,
+		dado: 109,
+		frase: {
+			ws: HISTORIA4_PAREDE.fim,
+			...FALA4
+		},
+		gente: atras
+	});
+	const sb = 1 - de(t, T13P.desfaz, T13P.desfaz + .9);
+	g.push({
+		i: [...sb > .05 ? [{
+			f: roda(ELE13.x + .05 * ELE13.h, ELE13.y, .19 * ELE13.h * sb, 14, .032 * ELE13.h),
+			k: .6,
+			x: true
+		}] : [], ...mo > 0 ? monte(ELE13.x, ELE13.y, 1.3, mo) : []],
+		ferve: 0
+	});
+	if (t < 3.6) g.push({
+		i: [],
+		pix: giz13(t)
+	});
+	g.push({
+		i: [...po, ...frente.sort((a, b) => a.y - b.y).flatMap((q) => q.i)],
+		ferve: 2
+	});
+	return { g };
+};
+const T14P = {
+	pega: .62,
+	ergue: 1.1,
+	dobra: 1.75,
+	para: 2.2,
+	olha: 2.4,
+	sai: 2.95,
+	camera: 3.6,
+	chega: 5,
+	fim: 8
+};
+const VAO14 = NA_PRACA([
+	[
+		-2,
+		46.2,
+		25,
+		0
+	],
+	[
+		92,
+		46.4,
+		25.4,
+		6
+	],
+	[
+		106,
+		46.6,
+		25.4,
+		3
+	],
+	[
+		12,
+		50.6,
+		28,
+		5
+	],
+	[
+		82,
+		59,
+		33,
+		2
+	]
+]);
+const ateAPalavra = (z, t) => {
+	const X0 = 14.35;
+	const u = FALA4.u * (16.4 / FALA4.u) ** z;
+	const k = u / FALA4.u;
+	const vai = suave(cl(z * 1.35));
+	const cx = mix(X0, 60, vai);
+	const cy = mix(FALA4.y, 25, vai);
+	const fr = {
+		ws: HISTORIA4_PAREDE.fim,
+		x: cx - onde(HISTORIA4_PAREDE.fim, 1).x[0] * u,
+		y: cy,
+		u
+	};
+	if (z <= 0) return { g: cenaA({
+		t: t + 100,
+		dado: 109,
+		frase: fr
+	}) };
+	const cam = (g) => ({
+		...g,
+		esc: [
+			k,
+			X0,
+			FALA4.y
+		],
+		dx: cx - X0,
+		dy: cy - FALA4.y
+	});
+	return { g: [
+		{
+			i: ceu(t + 100, {
+				ate: 40,
+				esc: 1.1,
+				anda: .3
+			}),
+			ferve: 3
+		},
+		...k < 2.2 ? cidadeA(false).map(cam) : [],
+		...muroA().map(cam),
+		...k < 3 ? [{
+			i: chaoA(),
+			ferve: 0
+		}, {
+			i: mesaA(109),
+			ferve: 0
+		}].map(cam) : [],
+		{
+			i: [],
+			pix: frase(fr)
+		}
+	] };
+};
+const aPracaVazia = () => ateAPalavra(0, T14P.fim);
+const aPalavraEncolhe = (e) => ateAPalavra(suave((e - .42) / .58), T14P.fim);
+const aPalavraQueFica = (t) => {
+	const z = t < T14P.camera ? 0 : t < T14P.chega ? .78 * suave((t - T14P.camera) / (T14P.chega - T14P.camera)) : .78 + .22 * (1 - (1 - cl((t - T14P.chega) / (T14P.fim - T14P.chega - .3))) ** 1.7);
+	if (z > 0) return ateAPalavra(z, t);
+	const fr = {
+		ws: HISTORIA4_PAREDE.fim,
+		...FALA4
+	};
+	const h = 34;
+	const y = 55.4;
+	const mx = ELE13.x;
+	const x1 = mx + 5.2;
+	const x2 = 23;
+	const ab = Math.sin(cl(t / T14P.ergue) * Math.PI) ** .7;
+	const and = de(t, T14P.ergue, T14P.ergue + .2) * (1 - de(t, T14P.para - .15, T14P.para));
+	const a1 = mix(x1, x2, cl((t - T14P.ergue) / (T14P.para - T14P.ergue)));
+	const foge = Math.max(0, t - T14P.sai);
+	const x = a1 - 50 * foge * mix(.5, 1, cl(foge * 3));
+	const cor = de(t, T14P.sai - .05, T14P.sai + .12);
+	const ol = de(t, T14P.olha - .12, T14P.olha + .24) * (1 - de(t, T14P.sai - .1, T14P.sai + .14));
+	const pt = de(t, T14P.olha + .2, T14P.olha + .5);
+	const agacha = {
+		le: [36, -44],
+		ld: [58, -26],
+		be: [0, 0],
+		bd: [0, 0],
+		inc: 33,
+		cab: 8
+	};
+	const pz = mistura(mistura({
+		...EM_PE,
+		inc: -1 + 2.5 * ol,
+		cab: 3 * ol
+	}, espelho(agacha), ab), {
+		...passada(x1 - x, h, -1),
+		cab: 0
+	}, Math.max(and, cor));
+	if (cor > 0) pz.inc = -9 * cor;
+	const pega = t > T14P.pega;
+	const db = de(t, T14P.ergue - .1, T14P.dobra);
+	const peito = [x - .135 * h, y - .56 * h];
+	const mz = pega ? [mix(mx, peito[0], de(t, T14P.pega, T14P.ergue)), mix(52.4, peito[1], de(t, T14P.pega, T14P.ergue))] : [mx + .6, ELE13.y - 1.2];
+	const pano = [];
+	if (pega) {
+		const ab0 = de(t, T14P.pega - .2, T14P.ergue);
+		const H = mix(12.5, 8.2, db) * ab0;
+		const w = mix(5.4, 2.5, db);
+		const bal = 1.3 * (1 - .6 * db) * Math.sin(t * 6) - 1.2 * cor;
+		const aba = (x0, x1, l, f0) => {
+			const n = 9;
+			const em = (u, v) => [mz[0] + mix(x0, x1, u) + bal * v * v + .5 * v * Math.sin(u * 9 + f0 + t * 2), mz[1] - .9 + .9 * Math.abs(u - .5) * (1 - v) * (1 - db) + (l + .7 * Math.sin(u * 7 + f0) * (1 - .5 * db)) * v];
+			const f = [...Array.from({ length: 10 }, (_, k) => em(k / n, 0)), ...Array.from({ length: 10 }, (_, k) => em(1 - k / n, 1))];
+			const m = [mz[0] + (x0 + x1) / 2 + bal * .3, mz[1] + l / 2];
+			pano.push({
+				f: f.map(([a, b]) => [a + Math.sign(a - m[0]) * .5, b + Math.sign(b - m[1]) * .5]),
+				k: 0
+			}, {
+				f,
+				k: .98,
+				t: 1
+			});
+			if (db < .5) for (const v of [
+				.2,
+				.38,
+				.56,
+				.74
+			]) pano.push({
+				p: Array.from({ length: 8 }, (_, k) => em(k / 7, v)),
+				apaga: true,
+				e: .55
+			});
+			else for (const u of [
+				.24,
+				.5,
+				.76
+			]) pano.push({
+				p: [
+					.12,
+					.4,
+					.7,
+					.97
+				].map((v) => em(u, v)),
+				apaga: true,
+				e: .42
+			});
+			for (let k = 0; k <= n; k++) {
+				const a = em(k / n, 1);
+				pano.push({
+					p: [a, [a[0] + .15 * bal, a[1] + .9]],
+					fino: true,
+					t: 1
+				});
+			}
+		};
+		if (H > .6) {
+			if (db >= .5) aba(-w * .55, w * 1.25, H * .72, 2);
+			aba(-w, w, H, 0);
+		}
+	}
+	const md = [
+		mz[0] + 1.4,
+		mz[1] + .4,
+		1
+	];
+	const me = pt > 0 ? [
+		mix(mz[0] - .5, x - .045 * h, pt),
+		mix(mz[1] + 1.6, y - .675 * h, pt),
+		-1
+	] : [
+		mz[0] - .4,
+		mz[1] + (pega ? 1.4 : 1),
+		-1
+	];
+	const yaw = -mix(80, 152, ol);
+	const ela = figura(x, y, h, pz, {
+		...DA_TRANCA,
+		rosto: -1,
+		yaw: ab > .5 ? -84 : yaw,
+		cotovelo: true,
+		vento: .3 * sopro$2(t, x) + .6 * cor,
+		pegaD: md,
+		pegaE: me
+	});
+	const ge = VAO14.map(({ x: a, y: b0, h: H, r, l, k: n }) => {
+		const dir = -l;
+		const xx = a + dir * 15 * t;
+		const b = desvia(xx, b0);
+		return {
+			y: b,
+			i: xx < -14 || xx > 134 ? [] : [sombraA(xx, b, H), ...figura(xx, b, H, {
+				...passada(15 * t, H, dir, n),
+				cab: dir * 9
+			}, {
+				...r,
+				rosto: dir,
+				vento: .3 * sopro$2(t, xx) - .3 * dir
+			})]
+		};
+	});
+	ge.push({
+		y,
+		i: [
+			sombraA(x, y, h),
+			...pega ? [] : monte(mx, ELE13.y, 1.3, 1),
+			...ela,
+			...pano,
+			...pega ? figura(x, y, h, pz, {
+				...DA_TRANCA,
+				rosto: -1,
+				yaw: -80,
+				cotovelo: true,
+				soBracos: true,
+				pegaD: md,
+				pegaE: me
+			}) : []
+		]
+	});
+	return { g: cenaA({
+		t: t + 100,
+		dado: 109,
+		frase: fr,
+		gente: ge
+	}) };
+};
+const T0P = {
+	risca: .35,
+	chega: .8,
+	ponto: 1.45
+};
+const oPontoEmCima = (t) => {
+	const u = 10;
+	const lim = 48 + 28 * de(t, T0P.risca - .05, T0P.chega);
+	const base = frase({
+		ws: ["ele", "boato"],
+		x: 60 - onde(["ele", "boato"], u).x[1],
+		y: 35,
+		u,
+		so: [1, 1],
+		sem: t < T0P.ponto ? { 1: [1] } : void 0
+	});
+	const g = t < T0P.risca ? [] : [{
+		i: [],
+		pix: (X, Y, Q) => (X - Q.bx) / Q.sc > lim ? -9 : base(X, Y, Q)
+	}];
+	g.push({ i: [
+		...poDeGiz(50, 36, t - T0P.risca, {
+			n: 8,
+			w: 1.2,
+			ate: () => 49,
+			sd: 3
+		}),
+		...poDeGiz(70, 36, t - T0P.chega, {
+			n: 8,
+			w: 1.2,
+			ate: () => 49,
+			sd: 5
+		}),
+		...poDeGiz(60, 27, t - T0P.ponto, {
+			n: 16,
+			w: 2,
+			ate: () => 49,
+			sd: 8
+		}),
+		...baque(60, 25, t - T0P.ponto, 3.4, .5)
 	] });
+	return { g };
+};
+// src/ui/conto/perguntar5.ts
+const S = 6.3;
+const M = mesaDe(S, [57, 34.2]);
+const PE2 = 27.5;
+const U2 = 6.9;
+const Y2 = 11.8;
+const X2 = 68.5;
+const fundo2 = () => {
+	const ch = [
+		{
+			f: [
+				[-8, PE2],
+				[128, PE2],
+				[128, 64],
+				[-8, 64]
+			],
+			k: 0
+		},
+		{
+			f: [
+				[-8, PE2],
+				[128, PE2],
+				[128, 64],
+				[-8, 64]
+			],
+			k: .17,
+			t: 5
+		},
+		{
+			f: [
+				[-8, PE2],
+				[128, PE2],
+				[128, 29.1],
+				[-8, 29.1]
+			],
+			k: .7,
+			x: true
+		}
+	];
+	for (let k = -4; k < 18; k++) ch.push({
+		p: [[k * 9, PE2], [60 + (k * 9 - 60) * 2, 64]],
+		fino: true,
+		t: 5
+	});
+	for (const y of [
+		30,
+		34,
+		40,
+		49
+	]) ch.push({
+		p: [[-8, y], [128, y]],
+		fino: true,
+		t: 5
+	});
+	for (let k = 0; k < 18; k++) {
+		const x = -6 + hash(k, 5) * 132;
+		for (const l of [
+			-1.2,
+			-.2,
+			.8
+		]) ch.push({
+			p: [[x, 27.8], [x + l, 26.4 - 1.6 * hash(k, l * 10 + 20)]],
+			fino: true,
+			t: 1
+		});
+	}
+	return [{
+		i: muro({
+			x0: -12,
+			x1: 132,
+			y0: -16,
+			y1: PE2,
+			sd: 23,
+			falhas: [
+				[
+					8,
+					5,
+					3.8
+				],
+				[
+					116,
+					21,
+					3.8
+				],
+				[
+					86,
+					25.4,
+					2
+				]
+			],
+			apagadas: [[
+				24,
+				12,
+				26,
+				8
+			], [
+				108,
+				6,
+				20,
+				8
+			]]
+		}),
+		ferve: 0
+	}, {
+		i: ch,
+		ferve: 0
+	}];
+};
+const marca2 = (ws, p) => {
+	const o = onde(ws, U2).x;
+	const n = o.length - 1;
+	return frase({
+		ws,
+		x: X2 - o[n],
+		y: Y2,
+		u: U2,
+		so: [n, n],
+		sem: { [n]: ws[ws.length - 1] === "boato" ? [1] : [4] },
+		soltos: { [n]: [p] }
+	});
+};
+const T2Q = {
+	quina: 1.2,
+	para: 2.4
+};
+const PO = -.8;
+const oDadoCai = (t) => {
+	const { at, beira } = M;
+	const { quina: Q, para: P } = T2Q;
+	const deitado = gz(-90);
+	let W;
+	let x;
+	let y = 1;
+	let psi = 0;
+	if (t < .78) {
+		const u = 1 - (1 - t / .78) ** 1.5;
+		const th = -270 * (1 - u);
+		W = junta(gz(th), junta(gy(-90), deitado));
+		x = 3.6 + 8.4 * (1 - u);
+		const r = (th % 90 + 90) % 90;
+		y = Math.SQRT1_2 * 2 * Math.cos((r - 45) * (Math.PI / 180));
+	} else if (t < 1.02) {
+		const u = suave((t - .78) / .24);
+		W = junta(gy(-90 * (1 - u)), deitado);
+		x = mix(3.6, 1.2, u);
+	} else {
+		if (t < Q) psi = 49 * Math.sin((t - 1.02) / (Q - 1.02) * Math.PI / 2);
+		else if (t < 2.16) {
+			const s = t - Q;
+			psi = 45 + 4.8 * Math.cos(s * 8.4) * Math.exp(-s * 1.15) + .7 * Math.sin(s * 23);
+		} else if (t < P) psi = 45 + 45 * ((t - 2.16) / (P - 2.16)) ** 2.1;
+		else psi = 90 - 5 * Math.exp(-(t - P) * 9) * Math.abs(Math.sin((t - P) * 22));
+		W = junta(gz(psi), deitado);
+		const a = (45 - psi) * Math.PI / 180;
+		x = .2 + Math.SQRT2 * Math.sin(a);
+		y = Math.SQRT2 * Math.cos(a);
+	}
+	const [dx, dy] = at(x, y, 0);
+	const b = t - P;
+	const lg = 1.02 + .4 * Math.abs(Math.sin(psi * Math.PI / 90));
+	const alt = Math.max(0, y - 1);
+	const so = {
+		f: [
+			[x - lg, 1.05],
+			[x + lg, 1.05],
+			[x + lg + 1.8 + alt, .45],
+			[x + lg + 1.8 + alt, -1.3],
+			[x + lg, -1.1],
+			[x - lg, -1.1]
+		].map(([p, q]) => at(p, 0, q)),
+		k: .85,
+		x: true
+	};
+	const tre = de(t, Q, Q + .3) * (t < 2.16 ? 1 : 0);
+	const u = cl((t - 2.16) / (P - 2.16));
+	const cai = u ** 2.1 - (b > 0 ? .08 * Math.exp(-b * 10) * Math.abs(Math.sin(b * 21)) : 0);
+	const ponto = {
+		a: .05 * tre * Math.sin(t * 41),
+		b: -1 + cai + .03 * tre * Math.sin(t * 53),
+		grande: true,
+		rasto: [
+			0,
+			-1,
+			u
+		]
+	};
+	const segue = cl((dx - 57) / 50, 0, 1);
+	const bal = t > Q && t < 2.16 ? (psi - 45) / 5 : 0;
+	const feito = de(b, .1, .5);
+	const h = 74;
+	const xe = 30.5;
+	const he = figura(xe, beira(xe) - 24.5 + h, h, {
+		...EM_PE,
+		inc: 2 + 2 * bal - 2 * feito,
+		cab: 3 + 4 * bal
+	}, {
+		...ELE,
+		rosto: 0,
+		yaw: mix(34 + 26 * segue, 40, feito),
+		sobe: -.6 - .25 * feito,
+		semPiscar: t < 3.4,
+		serio: true,
+		pasmo: t > Q ? .5 * (1 - .3 * feito) : .3,
+		olhar: [.7, .8],
+		vento: .3 * sopro$2(t, xe),
+		cotovelo: true,
+		pegaE: [
+			29.3 + .4 * bal,
+			beira(xe) - 5.4,
+			-1
+		],
+		cotE: [xe - .17 * h, beira(xe) + 1.5],
+		pegaD: [
+			32.9 + .4 * bal,
+			beira(xe) - 5,
+			1
+		],
+		cotD: [42.71, beira(xe) + 3.5]
+	});
+	const xa = 103;
+	const H = 72;
+	const ba = beira(xa) - 28.4;
+	const cr = de(b, .25, .7);
+	const el = figura(xa, ba + H, H, {
+		...EM_PE,
+		inc: -4 - 1.5 * bal + 3 * cr,
+		cab: -5 - 3 * bal + 2 * cr
+	}, {
+		...DONA,
+		rosto: -1,
+		yaw: -mix(66 - 10 * segue, 70, cr),
+		serio: true,
+		semPiscar: t < 3.2,
+		vento: .3 * sopro$2(t, xa),
+		cotovelo: true,
+		pegaE: [
+			108,
+			ba + .42 * H,
+			-1
+		],
+		pegaD: [
+			98.4,
+			ba + .435 * H,
+			1
+		]
+	});
+	const po = [];
+	for (const [t0, f] of [[P, 1], [1.02, .35]]) {
+		const s = t - t0;
+		if (s < 0 || s > .55) continue;
+		for (let n = 0; n < 12; n++) {
+			const a = n / 12 * 6.2832;
+			const r = 1.35 + (1 - Math.exp(-s * 7)) * 1.25 * f;
+			const p = at(x + Math.cos(a) * r, .12 + .25 * s, Math.sin(a) * r);
+			po.push({
+				f: roda(p[0], p[1], (.6 + 1.4 * s) * f + .2, 8, (.45 + .9 * s) * f + .15),
+				k: .55 * (1 - s / .55),
+				t: 1,
+				v: true
+			});
+		}
+	}
+	const corre = t < .8 ? Array.from({ length: 5 }, (_, n) => ({
+		p: [at(x + 1.6 + n * .3, .5 + n * .35, .6 - n * .3), at(x + 3.4 + n * .5, .5 + n * .35, .6 - n * .3)],
+		fino: n % 2 === 0,
+		t: 1
+	})) : [];
+	const chao = (a) => 28.1 + 1.2 * hash(Math.round(a * 7), 3);
+	const g = [
+		{
+			i: [],
+			pix: congela("4-2", fundo2)
+		},
+		{
+			i: [],
+			pix: marca2([
+				"ele",
+				"pegar",
+				"livro",
+				"conf"
+			], ponto)
+		},
+		{ i: [...poDeGiz(X2, 13.3, b, {
+			n: 70,
+			w: 3,
+			ate: chao,
+			sd: 71,
+			g: 22
+		}), ...baque(X2, Y2, b, 2.7)] },
+		{
+			i: [...he, ...el],
+			ferve: 3
+		},
+		{
+			i: [],
+			pix: congela("4-2m", () => [{
+				i: M.laje(0, false),
+				ferve: 0,
+				treme: .05
+			}])
+		},
+		{
+			i: [so],
+			ferve: 0
+		},
+		{ i: po },
+		{ i: corre },
+		{
+			i: [...t > 1.02 && t > P ? [M.roda(x)] : [], ...dado(dx, dy, S, junta(V12, W))],
+			ferve: 3,
+			treme: .1
+		}
+	];
+	const sa = b > 0 && b < .3 ? .5 * Math.exp(-b * 12) * Math.sin(b * 70) : 0;
+	if (sa) for (const q of g) q.dy = sa;
+	return {
+		dia: 1,
+		g
+	};
+};
+const oDadoEspera = (t) => {
+	const [dx, dy] = M.at(PO, 1, 0);
+	return { g: [
+		{
+			i: [],
+			pix: congela("4-2", fundo2)
+		},
+		{
+			i: [],
+			pix: marca2(HISTORIA4_PAREDE.casa, {
+				a: 0,
+				b: -1,
+				grande: true
+			})
+		},
+		{
+			i: [],
+			pix: congela("4-6m", () => [{
+				i: [...M.laje(0, false), {
+					f: [
+						[-1.82, 1.05],
+						[.21999999999999997, 1.05],
+						[2.0199999999999996, .45],
+						[2.0199999999999996, -1.3],
+						[.21999999999999997, -1.1]
+					].map(([a, b]) => M.at(a, 0, b)),
+					k: .85,
+					x: true
+				}],
+				ferve: 0,
+				treme: .05
+			}])
+		},
+		{
+			i: [M.roda(PO), ...dado(dx, dy, S, V12)],
+			ferve: 0,
+			treme: .08
+		},
+		{ i: graosNoAr(t, 26, .9, 6) }
+	] };
+};
+// src/ui/conto/perguntar6.ts
+const RP = [
+	FILA$1[1],
+	FILA$1[7],
+	FILA$1[6],
+	FILA$1[5],
+	FILA$1[2],
+	FILA$1[3],
+	FILA$1[8]
+];
+const T7P = {
+	treme: .35,
+	parte: 1.12,
+	toca: 1.4,
+	toca2: 1.5,
+	olham: 1.95,
+	viram: 3.2
+};
+const U7 = 6.1;
+const P7 = onde(HISTORIA4_PAREDE.pergunta, U7);
+const X7 = 60 - P7.w / 2;
+const Y7 = 15.6;
+const CABECAS = [
+	{
+		x: 6,
+		y: 30.6,
+		h: 52,
+		r: RP[3],
+		v: .95,
+		o: 1,
+		a: .2
+	},
+	{
+		x: 27,
+		y: 29.8,
+		h: 53,
+		r: RP[0],
+		v: 1.3,
+		o: -1,
+		a: .32
+	},
+	{
+		x: 47,
+		y: 30.8,
+		h: 52,
+		r: RP[6],
+		v: .55,
+		o: 1,
+		a: .05
+	},
+	{
+		x: 68,
+		y: 30.2,
+		h: 52,
+		r: RP[1],
+		v: .42,
+		o: -1,
+		a: .16
+	},
+	{
+		x: 89,
+		y: 30,
+		h: 53,
+		r: RP[2],
+		v: .2,
+		o: -1,
+		a: .3
+	},
+	{
+		x: 110,
+		y: 30.8,
+		h: 52,
+		r: RP[5],
+		v: .7,
+		o: 1,
+		a: .12
+	},
+	{
+		x: 15,
+		y: 36.4,
+		h: 78,
+		r: {
+			...FILA$1[3],
+			cheio: .42
+		},
+		v: 1.12,
+		o: 1,
+		a: .1
+	},
+	{
+		x: 39,
+		y: 37.4,
+		h: 75,
+		r: DA_TRANCA,
+		v: .8,
+		o: -1,
+		a: 0
+	},
+	{
+		x: 80,
+		y: 36.2,
+		h: 78,
+		r: {
+			...FILA$1[6],
+			cheio: .36
+		},
+		v: 0,
+		o: 1,
+		a: .08
+	},
+	{
+		x: 105,
+		y: 37.6,
+		h: 75,
+		r: {
+			...FILA$1[2],
+			cheio: .5
+		},
+		v: .33,
+		o: -1,
+		a: .02
+	}
+];
+const parede7 = () => [{
+	i: muro({
+		x0: -12,
+		x1: 132,
+		y0: -4.5,
+		y1: 66,
+		sd: 61,
+		dentes: true,
+		falhas: [[
+			118,
+			32,
+			4
+		], [
+			4,
+			44,
+			3
+		]],
+		apagadas: [[
+			60,
+			30,
+			60,
+			8
+		]],
+		limpo: [-20, 140]
+	}),
+	ferve: 0
+}, {
+	i: capa(-12, 132, -4.5, 3, 31),
+	ferve: 0
+}];
+const aMarcaNova = (t) => {
+	const tr = de(t, T7P.treme, T7P.parte) * (t < T7P.parte ? 1 : 0);
+	const m = P7.x.length - 1;
+	const lado = (l, chega) => {
+		const u = cl((t - T7P.parte) / (chega - T7P.parte));
+		const s = t - chega;
+		return {
+			a: l * (u ** 1.7 + (s > 0 ? .06 * Math.exp(-s * 10) * Math.sin(s * 34) : 0) + .13 * tr * (.5 + .5 * Math.sin(t * 37))) + .05 * tr * Math.sin(t * 47),
+			b: -1 - .22 * Math.sin(u * Math.PI) + .03 * tr * Math.sin(t * 59),
+			grande: true,
+			rasto: [
+				0,
+				-1,
+				u * (1 - .4 * de(t, 2, 4))
+			]
+		};
+	};
+	const pts = [lado(-1, T7P.toca), lado(1, T7P.toca2)];
+	const g = [{
+		i: [],
+		pix: congela("4-7", parede7)
+	}, {
+		i: [],
+		pix: frase({
+			ws: HISTORIA4_PAREDE.pergunta,
+			x: X7,
+			y: Y7,
+			u: U7,
+			sem: { [m]: [0, 2] },
+			soltos: { [m]: pts }
+		})
+	}];
+	const XM = X7 + P7.x[m];
+	const chao = () => 70;
+	g.push({ i: [
+		...poDeGiz(XM, 11.1, t - T7P.parte, {
+			n: 30,
+			w: 1.8,
+			ate: chao,
+			sd: 15
+		}),
+		...poDeGiz(XM - U7, 11.1, t - T7P.toca, {
+			n: 22,
+			w: 1.8,
+			ate: chao,
+			sd: 25
+		}),
+		...poDeGiz(XM + U7, 11.1, t - T7P.toca2, {
+			n: 22,
+			w: 1.8,
+			ate: chao,
+			sd: 35
+		}),
+		...baque(XM - U7, 9.5, t - T7P.toca, 2.3, .7),
+		...baque(XM + U7, 9.5, t - T7P.toca2, 2.3, .7)
+	] });
+	const um = (q, n) => {
+		const v0 = T7P.viram + q.v;
+		const vi = de(t, v0, v0 + .46);
+		const o0 = T7P.olham + q.a;
+		const ol = de(t, o0, o0 + .3) * (1 - 2 * de(t, o0 + .62 + q.a, o0 + .98 + q.a) * (n % 2) - de(t, o0 + .62 + q.a, o0 + .95 + q.a) * (1 - n % 2));
+		const susto = Math.exp(-(((t - T7P.toca - .08 - q.a * .5) / .16) ** 2));
+		const yaw = mix(180 - 82 * q.o * ol, 80, vi);
+		const yn = yaw > 180 ? yaw - 360 : yaw;
+		const corpo = vi > .62 ? 1 : 2;
+		const pes = q.y + .972 * q.h;
+		return figura(q.x + 1.2 * vi, pes + .25 * susto, q.h, {
+			...EM_PE,
+			be: [-11, -5],
+			bd: [11, 5],
+			inc: -1.6 * q.o * ol + .5 * Math.sin(t * 1.1 + n) + (corpo === 1 ? -2 : 0),
+			cab: 3 * q.o * ol + (corpo === 1 ? -7 : 0) + 2 * susto
+		}, {
+			...q.r,
+			rosto: corpo,
+			yaw: yn,
+			vento: .3 * sopro$2(t, q.x)
+		});
+	};
+	g.push({
+		i: CABECAS.slice(0, 6).flatMap(um),
+		ferve: 3
+	}, {
+		i: CABECAS.slice(6).flatMap((q, n) => um(q, n + 6)),
+		ferve: 3
+	});
+	return { g };
+};
+const T8P = {
+	folha: .7,
+	po: 3.4,
+	passo: 4.05
+};
+const CAM8 = {
+	p: [
+		-.4,
+		5.6,
+		5
+	],
+	yaw: 2,
+	pitch: -4.5,
+	f: 62
+};
+const cidade8 = () => cidade3d(300, CAM8, -99, {
+	dano: 1,
+	so: true,
+	semMesa: true,
+	semFumaca: true,
+	sinoQuieto: true
+});
+let CANTO8 = null;
+const GENTE8 = [
+	[
+		33,
+		34.6,
+		11,
+		2
+	],
+	[
+		43,
+		33.8,
+		10.4,
+		0
+	],
+	[
+		55,
+		34.2,
+		10.8,
+		5
+	],
+	[
+		65,
+		33.6,
+		10.4,
+		1
+	],
+	[
+		77,
+		34.4,
+		11,
+		3
+	],
+	[
+		24,
+		39,
+		16,
+		4
+	],
+	[
+		37,
+		38.4,
+		15.4,
+		6
+	],
+	[
+		49,
+		39.4,
+		16,
+		3
+	],
+	[
+		71,
+		39,
+		16,
+		0
+	],
+	[
+		83,
+		38.4,
+		15.6,
+		2
+	],
+	[
+		95,
+		39.4,
+		16.4,
+		5
+	],
+	[
+		12,
+		46.6,
+		24,
+		1
+	],
+	[
+		29,
+		47.4,
+		25,
+		5
+	],
+	[
+		46,
+		46.8,
+		24,
+		2
+	],
+	[
+		75,
+		47.2,
+		25,
+		6
+	],
+	[
+		92,
+		46.8,
+		24,
+		4
+	],
+	[
+		109,
+		47.6,
+		25,
+		0
+	]
+];
+const perguntarAUmaPedra = (t) => {
+	if (!CANTO8) CANTO8 = cidade8().L.ponto(pontoCasa(0, 0, .53 * DADO.s));
+	const c = CANTO8;
+	const g = [{
+		i: [...ceu(t + 30, {
+			ate: 40,
+			esc: 1.2,
+			anda: .25
+		}), ...nuvens(t + 110)],
+		ferve: 3
+	}, {
+		i: [],
+		pix: congela("4-8", () => cidade8().cena.g.slice(1))
+	}];
+	const s = t - T8P.po;
+	const po = [];
+	if (s > 0) for (let k = 0; k < 90; k++) {
+		const v = s - .017 * k * (1 + .3 * hash(k, 1));
+		if (v < 0) continue;
+		const y = c.y - .3 + 3.4 * v + 4.2 * v * v;
+		if (y > c.y + 7 + 5 * hash(k, 2)) continue;
+		const x = c.x + 1 * cl((y - c.y) / 2) + .12 * Math.sin(y * .9) + (hash(k, 3) - .5) * (.35 + 2.6 * cl((y - c.y - 2) / 9));
+		if (hash(k, 6) > .6 * cl((y - c.y) / 11)) po.push({
+			dot: [
+				x,
+				y,
+				.22 + .2 * hash(k, 4)
+			],
+			t: k % 3 ? 3 : 9
+		});
+	}
+	g.push({ i: po });
+	const ge = GENTE8.map(([x, y, h, r], k) => figura(x, y, h, {
+		...EM_PE,
+		be: [-9, -4],
+		bd: [9, 4],
+		inc: .5 * Math.sin(t * .9 + k),
+		cab: -1 + 1.5 * Math.sin(t * .7 + k * 2)
+	}, {
+		...RP[r],
+		rosto: 2,
+		vento: .5 * sopro$2(t, x)
+	}));
+	g.push({
+		i: [],
+		pix: camada("4-8g", Math.floor(t * 6 + 1e-6), () => [{
+			i: ge.slice(0, 11).flat(),
+			ferve: 3
+		}])
+	}, {
+		i: ge.slice(11).flat(),
+		ferve: 3
+	});
+	const bk = de(t, T8P.passo, T8P.passo + .42);
+	const pas = Math.sin(bk * Math.PI);
+	const hb = 36;
+	const fr = [
+		[
+			20,
+			55.4,
+			38,
+			{
+				...FILA$1[6],
+				cheio: .36
+			},
+			0
+		],
+		[
+			86,
+			52.4,
+			hb,
+			FILA$1[3],
+			1
+		],
+		[
+			44,
+			55,
+			37,
+			DA_TRANCA,
+			0
+		],
+		[
+			104,
+			55.8,
+			39,
+			RP[1],
+			0
+		],
+		[
+			2,
+			55.8,
+			38.4,
+			RP[2],
+			0
+		]
+	].flatMap(([x, y, h, r, quem], k) => {
+		const b = quem ? bk : 0;
+		return [{
+			f: roda(x + 1.5, y + 4 * b, .2 * h, 14, .03 * h),
+			k: .5,
+			x: true
+		}, ...figura(x, y + 3 * b - .8 * (quem ? pas : 0), h * (1 + .075 * b), {
+			...EM_PE,
+			ld: quem ? [6 + 16 * pas, 3 - 26 * pas] : [6, 3],
+			be: [-10 - 8 * b, -5 - 12 * b],
+			bd: [10 + 9 * b, 5 + 14 * b],
+			inc: (quem ? 4 * pas : 0) + .6 * Math.sin(t * .8 + k),
+			cab: 1.5 * Math.sin(t * .6 + k)
+		}, {
+			...r,
+			rosto: 2,
+			vento: .5 * sopro$2(t, x),
+			...r === DA_TRANCA ? { pegaD: [
+				x + .17 * h,
+				y - .4 * h,
+				1
+			] } : {}
+		})];
+	});
+	const hc = 24;
+	const xc = 55;
+	g.push({
+		i: [...fr.slice(0), ...figura(xc, 55, hc, {
+			...EM_PE,
+			inc: .6 * Math.sin(t * 1.3),
+			cab: 2 * Math.sin(t * .9) - 4
+		}, {
+			...A_CRIANCA,
+			rosto: 2,
+			vento: .5 * sopro$2(t, xc),
+			pegaE: [
+				50.69,
+				40.2,
+				-1
+			]
+		})],
+		ferve: 3
+	});
+	const f = (t - T8P.folha) / 3.1;
+	if (f > 0 && f < 1.05) {
+		const x = mix(-8, 130, f);
+		const y = 45 - 6 * Math.abs(Math.sin(f * 11)) * (.5 + .5 * Math.sin(f * 5)) + 2 * Math.sin(f * 3);
+		const a = f * 26;
+		const w = 2.3;
+		const em = (p, q) => [x + (p * Math.cos(a) - q * Math.sin(a)) * w, y + (p * Math.sin(a) + q * Math.cos(a)) * w * .7];
+		const p = [
+			em(-1, 0),
+			em(-.3, -.55),
+			em(.5, -.4),
+			em(1.1, 0),
+			em(.5, .45),
+			em(-.3, .5)
+		];
+		g.push({ i: [
+			{
+				f: p.map(([u, v]) => [x + (u - x) * 1.4, y + (v - y) * 1.5]),
+				k: 0
+			},
+			{
+				f: p,
+				k: 1,
+				t: 3
+			},
+			{
+				p: [em(-.8, 0), em(.9, 0)],
+				apaga: true,
+				fino: true
+			},
+			{
+				p: [em(-1, 0), em(-1.7, .2)],
+				fino: true,
+				t: 3
+			}
+		] });
+	}
+	g.push({ i: graosNoAr(t, 22, 14, 12) });
+	return { g };
+};
+const T10P = {
+	le: .75,
+	fila: .5,
+	abre: .95,
+	ve: 3.3,
+	anda: 3.75
+};
+const HOR = 7.2;
+const pe10 = (h) => HOR + 1.3 * h;
+const FILAS = (() => {
+	const o = [];
+	[
+		[36.5, [
+			3,
+			25,
+			46,
+			75,
+			95,
+			117
+		]],
+		[29, [
+			-4,
+			14,
+			32,
+			50,
+			69,
+			87,
+			105,
+			124
+		]],
+		[23.5, [
+			4,
+			19,
+			35,
+			48,
+			60,
+			73,
+			88,
+			102,
+			116
+		]],
+		[19.6, [
+			-2,
+			11,
+			24,
+			37,
+			47,
+			57,
+			67,
+			78,
+			90,
+			103,
+			116
+		]]
+	].forEach(([h, xs], f) => xs.forEach((x, n) => {
+		const k = f * 20 + n;
+		o.push({
+			x: x + 2.4 * (hash(k, 1) - .5),
+			h: h * (1 + .07 * (hash(k, 2) - .5)),
+			r: RP[(n * 3 + f * 2) % RP.length],
+			f,
+			s: x < 60 ? -1 : 1,
+			k
+		});
+	}));
+	o[1].r = DA_TRANCA;
+	return o;
+})();
+const chao10 = () => {
+	const g = cidade3d(260, {
+		p: [
+			-.9,
+			4.6,
+			-3
+		],
+		yaw: 0,
+		pitch: -17,
+		f: 62
+	}, -99, {
+		so: true,
+		semMesa: true,
+		casa: () => [],
+		semFumaca: true,
+		sinoQuieto: true
+	}).cena.g.slice(1);
+	for (const q of g) q.i = q.i.filter((v) => !(v.t === 6 && "f" in v && v.f.some((a) => a[1] > 26)));
+	return g;
+};
+const oCaminhoAberto = (t) => {
+	const g = [{
+		i: [...ceu(t + 45, {
+			ate: 30,
+			esc: 1.2,
+			anda: .3
+		}), ...nuvens(t + 140)],
+		ferve: 3
+	}, {
+		i: [],
+		pix: congela("4-10", chao10)
+	}];
+	const um = (q) => {
+		const at = .3 * hash(q.k, 4);
+		const l0 = T10P.le + q.f * T10P.fila + at * .6;
+		const m = de(t, l0, l0 + .32);
+		const a0 = T10P.abre + .12 + q.f * T10P.fila + at;
+		const u = cl((t - a0) / .95);
+		const w = u < .5 ? suave(u * 2) * .55 : .55 + .45 * suave(u * 2 - 1);
+		const d = Math.abs(q.x - 60);
+		const x1 = 60 + q.s * Math.max(d + 2, .5 * q.h + .66 * d + (q.f ? 3 : 4));
+		const x = mix(q.x, x1, w);
+		const h = q.h * (1 - .05 * w);
+		const ps = u > 0 && u < 1 ? Math.sin(u * 2 * Math.PI) : 0;
+		const y = pe10(h) - .012 * h * Math.abs(ps);
+		const l = q.s;
+		const mao = q.k % 5 === 3 ? { pegaD: [
+			x + .012 * h,
+			y - .815 * h,
+			1
+		] } : q.k % 2 ? { pegaE: [
+			x + .02 * h,
+			y - .66 * h,
+			-1
+		] } : { pegaD: [
+			x - .02 * h,
+			y - .66 * h,
+			1
+		] };
+		const es = de(t, a0 + 1, a0 + 1.4);
+		return figura(x, y, h, {
+			...EM_PE,
+			le: [-6 + 9 * Math.max(0, ps) * l, -2 - 16 * Math.max(0, ps)],
+			ld: [6 + 9 * Math.max(0, -ps) * l, 3 - 16 * Math.max(0, -ps)],
+			inc: l * (4.5 * Math.sin(u * Math.PI)) + .6 * Math.sin(t * 1.1 + q.k),
+			cab: -l * 3 * Math.sin(u * Math.PI) + 3 * (hash(q.k, 7) - .5)
+		}, {
+			...q.r,
+			rosto: 0,
+			yaw: -l * 40 * es,
+			sobe: .4 * (1 - m * .4) - .5 * es,
+			serio: true,
+			pasmo: q.k % 3 === 0 ? .45 * m * (1 - es) : 0,
+			vento: .3 * sopro$2(t, x),
+			...m > .05 ? Object.fromEntries(Object.entries(mao).map(([c, v]) => [c, [
+				mix(x + (c === "pegaE" ? -.14 : .14) * h, v[0], m),
+				mix(y - .44 * h, v[1], m),
+				v[2]
+			]])) : {}
+		});
+	};
+	const an = de(t, T10P.anda, T10P.anda + .35);
+	const s = Math.max(0, t - T10P.anda);
+	const vai = cl((s - .05) / 2.75) ** 1.12;
+	const h = mix(17, 35, vai);
+	const alegre = de(t, T10P.ve + .05, T10P.ve + .35);
+	const estica = 1 - de(t, T10P.ve - .25, T10P.ve + .05);
+	const fase = s * 8.2;
+	const x = 60 + 1.6 * estica * Math.sin(t * 2.6) + .35 * an * Math.sin(fase);
+	const y = pe10(h) - .018 * h * an * Math.abs(Math.sin(fase));
+	const ds = andando(fase, .34);
+	const pz = mistura({
+		...EM_PE,
+		inc: 5 * estica * Math.sin(t * 2.6),
+		cab: 9 * estica * Math.sin(t * 2.6 + .6)
+	}, {
+		le: [ds.le[0] - 4, ds.le[1]],
+		ld: [ds.ld[0] + 4, ds.ld[1]],
+		be: [ds.be[0] * .8 - 11, ds.be[1] - 5],
+		bd: [ds.bd[0] * .8 + 11, ds.bd[1] + 5],
+		inc: 1.6 * Math.sin(fase),
+		cab: 3 * Math.sin(fase * .5)
+	}, an);
+	const olha = de(t, T10P.ve - .1, T10P.ve + .12) * (1 - de(t, T10P.anda - .12, T10P.anda + .15));
+	const ele = [{
+		f: roda(x + .8, y, .19 * h, 14, .035 * h),
+		k: .6,
+		x: true
+	}, ...figura(x, y, h, pz, {
+		...DA_MANTA,
+		rosto: 0,
+		yaw: 38 * olha * Math.sin((t - T10P.ve) * 9),
+		pontas: estica * (.75 + .25 * Math.sin(t * 5)),
+		sobe: .3 * estica + .22 * alegre * (1 - olha),
+		ri: .62 * alegre,
+		dentes: true,
+		vento: .3 * sopro$2(t, x)
+	})];
+	const da = (f) => FILAS.filter((q) => q.f === f).flatMap(um);
+	const onde0 = h < 19.6 ? 3 : h < 23.5 ? 2 : h < 29 ? 1 : 0;
+	if (onde0 === 3) g.push({
+		i: ele,
+		ferve: 3
+	});
+	g.push({
+		i: [],
+		pix: camada("4-10c", Math.floor(t * 6 + 1e-6), () => [{
+			i: da(3),
+			ferve: 3
+		}])
+	});
+	if (onde0 === 2) g.push({
+		i: ele,
+		ferve: 3
+	});
+	g.push({
+		i: [],
+		pix: camada("4-10b", Math.floor(t * 6 + .5 + 1e-6), () => [{
+			i: da(2),
+			ferve: 3
+		}])
+	});
+	if (onde0 === 1) g.push({
+		i: ele,
+		ferve: 3
+	});
+	g.push({
+		i: da(1),
+		ferve: 3
+	});
+	if (onde0 === 0) g.push({
+		i: ele,
+		ferve: 3
+	});
+	g.push({
+		i: da(0),
+		ferve: 3
+	});
 	return { g };
 };
 // src/ui/conto/contosvivos.ts
@@ -33012,10 +36282,59 @@ const LISTA3 = [
 ];
 const LISTA4 = [
 	{
+		nr: 1,
+		d: 5,
+		f: asMaosVazias,
+		ato: 0
+	},
+	{
+		nr: 2,
+		d: 5.5,
+		f: oDadoCai,
+		ato: 0,
+		leg: [0, 3]
+	},
+	{
+		nr: 3,
+		d: 4.5,
+		f: oLivro,
+		ato: 0,
+		leg: [
+			0,
+			0,
+			1.5
+		]
+	},
+	{
+		nr: 4,
+		d: 5.5,
+		f: aFraseNaParede,
+		ato: 1
+	},
+	{
 		nr: 5,
 		d: 6.5,
 		f: aEsperaDoBarulho,
 		ato: 1
+	},
+	{
+		nr: 6,
+		d: 4.5,
+		f: oDadoEspera,
+		ato: 1,
+		leg: [1, 1.2]
+	},
+	{
+		nr: 7,
+		d: 5.5,
+		f: aMarcaNova,
+		ato: 2
+	},
+	{
+		nr: 8,
+		d: 5,
+		f: perguntarAUmaPedra,
+		ato: 2
 	},
 	{
 		nr: 9,
@@ -33024,17 +36343,50 @@ const LISTA4 = [
 		ato: 2
 	},
 	{
+		nr: 10,
+		d: 6.5,
+		f: oCaminhoAberto,
+		ato: 3,
+		leg: [
+			2,
+			1,
+			5
+		]
+	},
+	{
+		nr: 11,
+		d: 5,
+		f: sobrouEle,
+		ato: 3
+	},
+	{
 		nr: 12,
 		d: 7,
 		f: ninguemJoga,
 		ato: 4
+	},
+	{
+		nr: 13,
+		d: 5,
+		f: aManta,
+		ato: 4
+	},
+	{
+		nr: 14,
+		d: 8,
+		f: aPalavraQueFica,
+		ato: 5
 	}
 ];
 const CONTOS = {
 	1: monta(HISTORIA1, LISTA1, cidadeComCasa),
 	2: monta(HISTORIA2, LISTA2, casaNaCova),
 	3: monta(HISTORIA3, LISTA3, aFilaNoMuro),
-	4: monta(HISTORIA4, LISTA4, vocesNoMuro)
+	4: {
+		...monta(HISTORIA4, LISTA4, aPracaVazia),
+		abre: oPontoEmCima,
+		volta: aPalavraEncolhe
+	}
 };
 // src/ui/conto/rostoviva.ts
 const G = Math.PI / 180;

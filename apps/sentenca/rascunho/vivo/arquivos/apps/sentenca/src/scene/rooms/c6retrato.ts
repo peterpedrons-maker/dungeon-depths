@@ -3,14 +3,18 @@
 // se riscam e não fecham nada. A saída está aberta.
 // O ELEVADOR DA CIDADE: uma laje que sobe 35 m (-133 a -98) até o corredor do cais (rooms/c4osqueficaram.ts, a ponta `cidade6`). A regra é a do elevador da s16 do
 // capítulo 5: sai sozinha com quem fica em cima, vem buscar quem espera no outro andar, e o vão de onde ela não está não se passa. Na primeira subida, a laje do corredor
-// lá em cima sai do caminho, para sempre (o marco `cidade6`, que é também o gancho do sino da 4ª história do Contador: ainda nada o lê). Graybox: a arte é do cenógrafo.
+// lá em cima sai do caminho, para sempre (o marco `cidade6`, que é também o gancho do sino da 4ª história do Contador: ainda nada o lê).
+// A arte: c6retratoArte.ts e c6retratoMural.ts (docs/cap6/arte.md).
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
 import { floorPlane, ST } from '../arch';
 import { Batch } from '../peso';
 import { CAP5, planPlace } from '../plan';
-import { c4Mats, solido } from './c4kit';
-import { comeca6, lamina, mats6, TEMA6, type LaminaDef } from './c6kit';
+import { solido } from './c4kit';
+import { caixa, comeca6, lamina, TEMA6, type LaminaDef } from './c6kit';
+import { corredor6, emCinza, noQuadro } from './c6arte';
+import { corredorDaPorta } from './c6bocafechadaArte';
+import { caixaS5, comecaS5, contrapesoS5, corredorDaCidade, correntesS5, guarnicaoS5, muralS5, pocoS5, vidaS5 } from './c6retratoArte';
 import { diary, diaryStore } from '../../story/diary';
 import { HER_PAGES } from '../../story/herpages';
 import { C6_RETRATO } from '../../story/c6textos';
@@ -47,15 +51,21 @@ const naLaje = (x: number, z: number, folga = 0) => x > DENTRO[0] + folga && x <
 export function buildC6Retrato(ctx: Ctx): Room {
   comeca6();
   const kit = new Kit(TEMA6);
-  const M = mats6();
-  const M4 = c4Mats();
+  const A = comecaS5(SALA);
+  const M = { rocha: A.rocha };
+  kit.slab = kit.stone = A.degrau;
   const B = new Batch();
   const boxes: Box[] = [];
   const rects: Rect[] = [];
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+  // (o que segura, sem desenho: o desenho é da arte)
+  const so = (rs: Rect[], x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) => {
+    boxes.push(caixa([x0, y0, z0, x1, y1, z1]));
+    if (y0 < 1.8 && rs === rects) rs.push([x0, z0, x1, z1, y1]);
+  };
 
   // ══ O CHÃO, O TETO E AS PAREDES ══
-  kit.add(floorPlane(X0, X1, Z0, Z1, 0, M4.slabs, 2 * ST));
+  kit.add(floorPlane(X0, X1, Z0, Z1, 0, A.chao, 2 * ST));
   {
     const c = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0 + 1.2, Z1 - Z0 + 1.2), M.rocha);
     c.rotation.x = Math.PI / 2;
@@ -80,40 +90,33 @@ export function buildC6Retrato(ctx: Ctx): Room {
   solido(B, kit.slab, boxes, rects, tx0, 0, tz0, tx1, TE.y, tz1);
   for (let k = 1; k < DG.n; k++) solido(B, kit.slab, boxes, rects, tx1 + (k - 1) * DG.piso, 0, DG.z0, tx1 + k * DG.piso, TE.y - (k * TE.y) / DG.n, DG.z1);
 
-  // ══ O MURAL ══ (graybox: três figuras chatas da mesma pessoa, pequena, grande e velha, e a palavra ao lado; quem as desenha é o cenógrafo)
+  // ══ O MURAL ══ a mesma pessoa, pequena, grande e velha, e a palavra ao lado (o relevo: c6retratoMural.ts)
   const MU = SALA.mural;
   {
     const [x0, y0, z0, x1, y1, z1] = MU.caixa;
-    solido(B, M.clara, boxes, [], x0, y0, z0, x1, y1, z1);
-    MU.figuras.forEach(([x, h], i) => {
-      const z = z1 + 0.02;
-      const k = h / 1.55;
-      const velha = i === 2;
-      B.stone(0.42 * k, 0.62 * h, 0.04, M.ferro, x, y0 + 0.3 + 0.31 * h, z);
-      B.stone(0.26 * k + 0.06, 0.2 * h, 0.04, M.ferro, x + (velha ? 0.14 : 0), y0 + 0.3 + 0.76 * h, z);
-      if (velha) B.stone(0.05, 0.95, 0.04, M.ferro, x + 0.42, y0 + 0.3 + 0.475, z); // (a bengala)
-    });
-    kit.inscribe({ words: C6_RETRATO.mural, x: MU.glifo[0], y: MU.glifo[1], z: z1 + 0.012, nx: 0, nz: 1, size: MU.glifo[2], age: 0.05, seed: 6750 });
+    so([], x0, y0, z0, x1, y1, z1);
+    const ins = kit.inscribe({ words: C6_RETRATO.mural, x: MU.glifo[0], y: MU.glifo[1], z: z1 + 0.012, nx: 0, nz: 1, size: MU.glifo[2], age: 0.05, seed: 6750 });
+    for (const q of ins.panels) emCinza(q.mat, 1.5);
   }
 
   // ══ O CORREDOR DE BAIXO E O POÇO DO ELEVADOR ══
   const [y0, y1, topo] = [EL.baixo, EL.alto, EL.teto];
   const fimC = X0 - 0.45;
-  solido(B, kit.slab, boxes, [], px1 - W, 0, va - 0.3, fimC + 0.05, y0, vb + 0.3);
-  for (const [a, b] of [[va - 0.3, va], [vb, vb + 0.3]]) solido(B, M.rocha, boxes, rects, px1, y0, a, fimC + 0.05, y0 + EL.h + 0.3, b);
-  solido(B, M.rocha, boxes, [], px1, y0 + EL.h, va, fimC + 0.05, y0 + EL.h + 0.3, vb);
+  solido(B, A.piso, boxes, [], px1 - W, 0, va - 0.3, fimC + 0.05, y0, vb + 0.3);
+  for (const [a, b] of [[va - 0.3, va], [vb, vb + 0.3]]) so(rects, px1, y0, a, fimC + 0.05, y0 + EL.h + 0.3, b);
+  so([], px1, y0 + EL.h, va, fimC + 0.05, y0 + EL.h + 0.3, vb);
   const parede = (xa: number, xb: number, y: number) => {
-    solido(B, M.rocha, boxes, rects, xa, 0, pz0, xb, topo, va);
-    solido(B, M.rocha, boxes, rects, xa, 0, vb, xb, topo, pz1);
-    solido(B, M.rocha, boxes, [], xa, 0, va, xb, y, vb);
-    solido(B, M.rocha, boxes, [], xa, y + EL.h, va, xb, topo, vb);
+    so(rects, xa, 0, pz0, xb, topo, va);
+    so(rects, xa, 0, vb, xb, topo, pz1);
+    so([], xa, 0, va, xb, y, vb);
+    so([], xa, y + EL.h, va, xb, topo, vb);
   };
   parede(px1 - W, px1, y0);
   parede(px0, px0 + W, y1);
-  solido(B, M.rocha, boxes, rects, px0 + W, 0, pz0, px1 - W, topo, pz0 + W);
-  solido(B, M.rocha, boxes, rects, px0 + W, 0, pz1 - W, px1 - W, topo, pz1);
-  solido(B, M.rocha, boxes, [], px0, topo, pz0, px1, topo + 0.3, pz1);
-  solido(B, M.rocha, boxes, [], px0, 0, pz0, px1, 0.3, pz1);
+  so(rects, px0 + W, 0, pz0, px1 - W, topo, pz0 + W);
+  so(rects, px0 + W, 0, pz1 - W, px1 - W, topo, pz1);
+  so([], px0, topo, pz0, px1, topo + 0.3, pz1);
+  so([], px0, 0, pz0, px1, 0.3, pz1);
   // (o que diz, dos dois lados, que ali é um elevador: correntes na vertical, na parede de frente para cada boca; a pedra clara do contrapeso, que do alto se vê parada em
   // cima e desce quando a laje sobe; e a luz. Tudo rente à parede, fora do caminho da laje)
   const cab = new THREE.Group();
@@ -126,15 +129,13 @@ export function buildC6Retrato(ctx: Ctx): Room {
     g.add(m);
     return m;
   };
-  const mesa = solta(cab, new THREE.BoxGeometry(DENTRO[2] - DENTRO[0] - 0.06, 0.24, DENTRO[3] - DENTRO[1] - 0.06), M.clara, mx, -0.12, mz);
+  const mesa = solta(cab, new THREE.BoxGeometry(DENTRO[2] - DENTRO[0] - 0.06, 0.24, DENTRO[3] - DENTRO[1] - 0.06), A.laje, mx, -0.12, mz);
   kit.surfaces.push(mesa);
-  for (const s of [-1, 1]) {
-    const [e0, e1] = [y0 + EL.h + 0.05, topo - 0.02];
-    const [w0, w1] = [y0 - 0.6, y1 - 0.05];
-    solta(kit.group, new THREE.BoxGeometry(0.1, e1 - e0, 0.1), M.clara, DENTRO[2], (e0 + e1) / 2, mz + s * 0.6);
-    solta(kit.group, new THREE.BoxGeometry(0.1, w1 - w0, 0.1), M.clara, DENTRO[0], (w0 + w1) / 2, mz + s * 0.6);
-  }
-  const contra = solta(kit.group, new THREE.BoxGeometry(0.14, 1.3, 1.5), M.clara, DENTRO[2] + 0.05, 0, mz);
+  cab.add(guarnicaoS5(A, SALA));
+  const contra = contrapesoS5(A);
+  contra.position.set(DENTRO[2] + 0.05, 0, mz);
+  kit.group.add(contra);
+  const corre = correntesS5(kit, A, SALA);
   // (o poço entra na caixa da sala: sem isto o motor não acha a sala com o jogador lá no alto, e a laje para no meio. Só conta uma malha com o meio até 14 m do chão)
   {
     const m = new THREE.Mesh(new THREE.BoxGeometry(px1 - px0, 46, pz1 - pz0), M.rocha);
@@ -154,12 +155,18 @@ export function buildC6Retrato(ctx: Ctx): Room {
 
   B.flush(kit);
   kit.bake();
-  const laminas = (SALA.laminas as LaminaDef[]).map((l, i) => lamina(kit, l, 6760 + i * 10));
+  const laminas = (SALA.laminas as LaminaDef[]).map((l, i) => lamina(kit, l, 6760 + i * 10, undefined, A.U));
+  caixaS5(kit, A, SALA);
+  muralS5(kit, A, SALA);
+  pocoS5(kit, A, SALA);
+  if (comS6) kit.group.add(corredorDaPorta((u, h, l) => V(X1 + u, h, SALA.mundo.saida.z + l), A.pecas, 6790, 0.5, 3.2));
+  vidaS5(kit, SALA);
   boxes.push(...laminas.map((l) => l.box), mesaBox);
   const RISC: Riscavel[] = laminas.flatMap((l) => (l.risc ? [l.risc] : []));
 
   // ══ A LUZ ══
-  for (const [x, y, z, k] of [[1.2, 4.4, -14.6, 15], [-3.6, 4.2, -8, 9], [3, 4.2, -7.2, 10], [0.5, 3.6, -1.4, 6], [-10, 3, -16, 6]]) kit.light(x, y, z, 0xe6e4de, k).shadow = false;
+  // (a pedra tem a luz da escrita, que é conta: estas são só para as coisas, a mão e o dado)
+  for (const [x, y, z, k] of [[2.2, 2.6, -15.8, 7], [-1.6, 3, -5, 5], [-10, 3, -16, 4]]) kit.light(x, y, z, 0xe6e4de, k).shadow = false;
   kit.light(px0 + W + 0.5, y1 + 2.2, mz, 0xffb070, 10).shadow = false; // (a luz do vão do alto: vê-se do corredor do cais)
   const cabLuz = kit.light(mx, y0 + 2, mz, 0xe6e4de, 4);
   cabLuz.shadow = false;
@@ -174,6 +181,7 @@ export function buildC6Retrato(ctx: Ctx): Room {
     contra.position.y = y0 + y1 + 1.4 - cabY;
     mesaBox.min.y = cabY - 0.24;
     mesaBox.max.y = cabY;
+    corre(cabY, contra.position.y);
     cabLuz.pos.y = cabY + 2;
   };
   poeCab();
@@ -245,7 +253,9 @@ export function buildC6Retrato(ctx: Ctx): Room {
     entry: entrance.entry,
     faixaY: { min: -1.5 },
     mapRects: [[X0, Z0, X1, Z1], [px0, pz0, px1, pz1]],
-    links: CAP5 ? [{ id: 'cidade6', at: { x: px0, z: mz, dx: -1, dz: 0 }, y: y1, own: true, quando: naBocaDoAlto }] : undefined, // (o corredor de cima, até o do cais)
+    links: CAP5 ? [{ id: 'cidade6', at: { x: px0, z: mz, dx: -1, dz: 0 }, y: y1, own: true, quando: naBocaDoAlto, dress: corredorDaCidade() }] : undefined, // (o corredor de cima, até o do cais)
+    vistaSeguinte: () => noQuadro(ctx, [[X1, SALA.mundo.saida.z - 1], [X1, SALA.mundo.saida.z + 1]]),
+    dressCorridor: corredor6(),
     start: V(X0 + 0.9, TE.y, SALA.mundo.entrada.z),
     startYaw: -Math.PI / 2, // (de frente para o leste)
     fog: { color: '#0a0a0c', near: 18, far: 42 },
@@ -303,6 +313,7 @@ export function buildC6Retrato(ctx: Ctx): Room {
       for (const l of laminas) l.anda(dt);
       elevador(dt);
       poeCab();
+      A.anda(kit, cabY);
       folha.visible = !!pg && pg.body.length > 0 && !tomada;
       pensa();
     },

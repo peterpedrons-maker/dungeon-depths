@@ -16,7 +16,7 @@ export const C6_RETRATO = {
 // s6, «Horário de Visita» (chave «Corrente de Ar»; docs/cap6/textos.md §8.2). Nenhum pensamento. As frases que são peça do puzzle são da sala; estas são as outras lâminas
 export const C6_CORRENTE = {
   legenda: T('Passos que não são meus.', 'Footsteps, not mine.', 'Pasos que no son míos.'),
-  riscam: [['alguem', 'vir', 'alguem', 'ir'], ['eu', 'esperar', 'ele'], ['ninguem', 'ver', 'eu'], ['tempo', 'ir', 'eu', 'esperar']],
+  riscam: [['alguem', 'vir', 'alguem', 'ir'], ['eu', 'esperar', 'ele'], ['ninguem', 'ver', 'eu'], ['tempo', 'ir', 'eu', 'esperar'], ['eu', 'lembrar', 'mesa']], // (a última é a da comprida)
   ficam: [['todos', 'ir', 'conf']], // (com a marca: o dado quica)
 };
 

@@ -7,7 +7,7 @@ import { FILA } from './baldes4';
 import { cidade3d } from './cidadeviva';
 import { sopro } from './diaviva';
 import { ceu, nuvens } from './estrelaviva';
-import { cl, congela, de, EM_PE, figura, HORA, mix, suave, type Pose, type Roupa, type VCena, type VGrupo, type VItem } from './vivo';
+import { camada, cl, congela, de, EM_PE, figura, HORA, mix, suave, type Pose, type Roupa, type VCena, type VGrupo, type VItem } from './vivo';
 
 export const T5 = { tapa: 0.55, sobe: 1.0, alto: 1.8, para: 1.95, desce: 4.6, toque: 5.2, ouvido1: 5.45, ouvido2: 5.95 };
 interface Alguem { x: number; y: number; h: number; r: Roupa; t?: number; cab?: number; a?: number; ar?: number; p?: Partial<Pose>; pega?: (x: number, y: number, h: number, t: number) => Partial<Roupa> } // (x = o meio; y = o alto da cabeça; t = o tom; a = o atraso dele; ar = a boca que se entreabre)
@@ -65,18 +65,23 @@ export const aEsperaDoBarulho = (t: number): VCena => {
     const f = figura(q.x, pes(y, q.h, kid), q.h, p, { ...q.r, rosto: 0, sobe: s, serio: true, semPiscar: preso > 0.02, pasmo: q.ar && preso > 0.4 ? q.ar : 0, vento: 0.35 * sopro(T, q.x), ...(q.pega?.(q.x, y, q.h, t) ?? {}) });
     return q.t === undefined ? f : noTom(f, q.t);
   };
-  const todos = (): VGrupo[] => {
-  const g: VGrupo[] = [{ i: [...ceu(T, { ate: 60, esc: 1.2, anda: 0.3 }), ...nuvens(T + 60)] }, { i: [], pix: cidade }];
+  // As camadas: quem está longe repinta-se de dois em dois quadros, ora uns, ora outros (à distância não se nota); os da frente e a criança, sempre
+  const naHora = (f: () => VGrupo[]) => () => { const a = HORA.t; HORA.t = h0 + T; const r = f(); HORA.t = a; return r; };
   const fv = 3;
-  g.push({ i: ateY(LONGE.slice(0, 13).flatMap(alguem), 16), ferve: fv }, { i: ateY(LONGE.slice(13, 26).flatMap((q, n) => alguem(q, n + 20)), 19), ferve: fv });
-  // (o da manta, lá atrás, na ponta dos pés: não vê nada, e estica-se por cima dos ombros dos outros)
-  const pe = 0.9 * Math.max(0, Math.sin(T * 2.3)) + 0.6 * Math.sin(T * 5.1) * 0.3;
-  g.push({ i: ateY(LONGE.slice(26).filter((q) => Math.abs(q.x - 62) > 6).flatMap((q, n) => alguem(q, n + 40)), 28), ferve: fv }, { i: ateY(noTom(figura(62 + 0.8 * Math.sin(T * 1.7), pes(8.8 - pe, 41, false), 41, { ...EM_PE, inc: 3 * Math.sin(T * 1.7), cab: 9 * Math.sin(T * 1.3) }, { ...DA_MANTA, rosto: 0, sobe: 0.15 }), 0), 40), ferve: fv });
-  g.push({ i: noTom(ATRAS.flatMap((q, n) => alguem(q, n + 60)), -1), ferve: fv });
-  g.push({ i: noTom(FRENTE.flatMap((q, n) => alguem(q, n + 80)), 1), ferve: fv });
-  g.push({ i: noTom(alguem({ x: 53, y: 13, h: 90, r: { ...DA_TRANCA, trancaAtras: true }, cab: 3, a: 0.05 }, 90), 1), ferve: fv }); // (a da trança, atrás da criança)
-  return g;
-  };
+  const longe = naHora(() => [{ i: ateY(LONGE.slice(0, 13).flatMap(alguem), 16), ferve: fv }, { i: ateY(LONGE.slice(13, 26).flatMap((q, n) => alguem(q, n + 20)), 19), ferve: fv }]);
+  const meio = naHora(() => {
+    // (o da manta, lá atrás, na ponta dos pés: não vê nada, e estica-se por cima dos ombros dos outros)
+    const pe = 0.9 * Math.max(0, Math.sin(T * 2.3)) + 0.6 * Math.sin(T * 5.1) * 0.3;
+    return [
+      { i: ateY(LONGE.slice(26).filter((q) => Math.abs(q.x - 62) > 6).flatMap((q, n) => alguem(q, n + 40)), 28), ferve: fv },
+      { i: ateY(noTom(figura(62 + 0.8 * Math.sin(T * 1.7), pes(8.8 - pe, 41, false), 41, { ...EM_PE, inc: 3 * Math.sin(T * 1.7), cab: 9 * Math.sin(T * 1.3) }, { ...DA_MANTA, rosto: 0, sobe: 0.15 }), 0), 40), ferve: fv },
+      { i: noTom(ATRAS.flatMap((q, n) => alguem(q, n + 60)), -1), ferve: fv },
+    ];
+  });
+  // (a da trança, atrás da criança)
+  const frente = (): VGrupo[] => [{ i: noTom(FRENTE.flatMap((q, n) => alguem(q, n + 80)), 1), ferve: fv }, { i: noTom(alguem({ x: 53, y: 13, h: 90, r: { ...DA_TRANCA, trancaAtras: true }, cab: 3, a: 0.05 }, 90), 1), ferve: fv }];
+  const noCeu = (): VGrupo[] => [{ i: [...ceu(T, { ate: 60, esc: 1.2, anda: 0.3 }), ...nuvens(T + 60)] }, { i: [], pix: cidade }];
+  const todos = (): VGrupo[] => (seguro ? [...noCeu(), ...longe(), ...meio(), ...frente()] : [...noCeu(), { i: [], pix: camada('4-5l', Math.floor(t * 6 + 1e-6), longe) }, { i: [], pix: camada('4-5m', Math.floor(t * 6 + 0.5 + 1e-6), meio) }, ...frente()]);
   const g: VGrupo[] = seguro ? [{ i: [], pix: congela('4-5b', todos) }] : todos();
   // ── a criança, diante dela ──
   const hc = 63;

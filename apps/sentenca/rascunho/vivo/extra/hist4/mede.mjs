@@ -1,6 +1,6 @@
 // \0rolldown/runtime.js
 var __commonJSMin = (cb, mod) => () => (mod || (cb((mod = { exports: {} }).exports, mod, mod.exports), cb = null), mod.exports);
-// src/scene/chalkdraw.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/chalkdraw.ts
 const hash = (x, y) => {
 	let h = x * 374761393 + y * 668265263 | 0;
 	h = Math.imul(h ^ h >>> 13, 1274126177);
@@ -114,7 +114,7 @@ const brazier = (cx, top, w, flame) => {
 		dots: [...gr.dots, ...pe.dots]
 	};
 })();
-// src/ui/conto/gente.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/ui/conto/gente.ts
 const G$1 = Math.PI / 180;
 const tubo = (ps) => (d) => {
 	const n = ps.length;
@@ -225,6 +225,8 @@ const alcanca = (o, alvo, l1, l2, lado) => {
 	return [a1 / G$1, Math.atan2(o[0] + Math.sin(a) * D - j[0], o[1] + Math.cos(a) * D - j[1]) / G$1];
 };
 function figura(x, gy, h, p, o = {}, maos) {
+	const chao0 = gy;
+	if (o.pontas) gy -= .036 * h * o.pontas;
 	const kid = !!o.crianca;
 	const k = kid ? .88 : 1;
 	const c1 = .245 * h * k;
@@ -303,6 +305,30 @@ function figura(x, gy, h, p, o = {}, maos) {
 		const ar = cl((gy - .03 * h - b[1]) / (.06 * h));
 		const g = d * 90 * G$1 - (d > 0 ? 1 : -1) * ar * .5 + f * .5 * ar;
 		const aberto = pes ? 1 : .62;
+		if (o.pontas) return [tubo([
+			[...a, .05 * h],
+			[...t(.5, a, j), .043 * h],
+			[...j, .031 * h],
+			[...t(.3, j, b), .034 * h],
+			[...t(.72, j, b), .024 * h],
+			[...b, .019 * h]
+		]), tubo([
+			[
+				b[0],
+				b[1] + .008 * h,
+				.0205 * h
+			],
+			[
+				b[0] + lado * .006 * h,
+				mix(b[1], chao0, .6),
+				.019 * h
+			],
+			[
+				b[0] + lado * mix(.036, .012, o.pontas) * h,
+				chao0 - .013 * h,
+				.0165 * h
+			]
+		])];
 		const calc = [b[0] - Math.sin(g) * .012 * h, b[1] + .012 * h];
 		const ponta = [b[0] + Math.sin(g) * .058 * h * aberto, b[1] + .017 * h + Math.max(-.02 * h, Math.cos(g) * .05 * h) * ar];
 		return [tubo([
@@ -830,7 +856,12 @@ function figura(x, gy, h, p, o = {}, maos) {
 	let fios = [];
 	const S0 = o.sobe ?? 0;
 	const fy = (b) => S0 > 0 ? b - .3 * S0 * (1 + .15 * b) : b - .24 * S0 * (1 - .45 * Math.max(0, b));
-	const PF = S0 ? (q, l = 1) => P(q.map(([a, b]) => [a, fy(b)]), l) : P;
+	const yw = o.yaw === void 0 ? null : Math.abs(o.yaw) < 50 ? 0 : Math.abs(o.yaw) < 128 ? o.yaw > 0 ? 1 : -1 : 2;
+	const th = yw === 0 ? o.yaw * G$1 : 0;
+	const Ya = th ? (a) => .8 * Math.sin(cl(Math.asin(cl(a / .8, -1, 1)) + th, -Math.PI / 2, Math.PI / 2)) : (a) => a;
+	const PF = S0 || th ? (q, l = 1) => P(q.map(([a, b]) => [Ya(a * l), S0 ? fy(b) : b])) : P;
+	const PY = th ? (q, l = 1) => P(q.map(([a, b]) => [Ya(a * l), b])) : P;
+	const emV = (q) => th ? q.map(([a, b]) => Math.abs(a) > .8 || b < -.9 ? [a, b] : [Ya(a), b]) : q;
 	const franja = (q) => S0 ? q.map(([a, b]) => b < -.62 ? [a, b * (1 - .02 * S0)] : [a, Math.max(-.98, b - (S0 > 0 ? .19 : .16) * S0)]) : q;
 	const franjaB = (q) => S0 ? q.map(([a, b]) => [a, b > .9 ? b - .03 * S0 : fy(b)]) : q;
 	const fio = (q, l = 1, t = 1) => ({
@@ -866,10 +897,10 @@ function figura(x, gy, h, p, o = {}, maos) {
 		mudo: true
 	});
 	else {
-		const F = o.vira ?? face ?? pes;
+		const F = o.vira ?? yw ?? face ?? pes;
 		if (F === 0 || F === 2) {
 			ps.push({
-				fs: [-1, 1].map((l) => tubo([[...at(l * .8, -.08 + .2 * S0), HR * .12], [...at(l * .78, .2 + .2 * S0), HR * .09]])),
+				fs: (th ? [th > 0 ? -1 : 1].filter(() => Math.abs(th) < .3) : [-1, 1]).map((l) => tubo([[...at(l * .8, -.08 + .2 * S0), HR * .12], [...at(l * .78, .2 + .2 * S0), HR * .09]])),
 				k: .8,
 				mudo: true
 			});
@@ -920,7 +951,7 @@ function figura(x, gy, h, p, o = {}, maos) {
 					[m * .8, .6 - Math.abs(m) * .2]
 				]));
 			} else {
-				cabelo(franja([
+				cabelo(emV(franja([
 					[0, -1.12],
 					[.56, -1],
 					[.88, -.5],
@@ -935,7 +966,7 @@ function figura(x, gy, h, p, o = {}, maos) {
 					[-.87, .12],
 					[-.88, -.5],
 					[-.56, -1]
-				]));
+				])));
 				if (perto) for (const f of [
 					[
 						[.05, -1.05],
@@ -957,7 +988,25 @@ function figura(x, gy, h, p, o = {}, maos) {
 						[-.22, -.8],
 						[-.5, -.55]
 					]
-				]) fios.push(fio(franja(f)));
+				]) fios.push(fio(emV(franja(f))));
+				if (Math.abs(th) >= .3) {
+					const e = -.8 * Math.sign(th) * Math.cos(th);
+					ps.push({
+						fs: [tubo([[...at(e, -.06 + .2 * S0), HR * .13], [...at(e * .97, .2 + .2 * S0), HR * .09]])],
+						k: .84,
+						mudo: true,
+						dep: [{
+							p: P([
+								[e, -.08 + .2 * S0],
+								[e * .9, .04 + .2 * S0],
+								[e * .98, .14 + .2 * S0]
+							]),
+							c: true,
+							apaga: true,
+							fino: true
+						}]
+					});
+				}
 				if (S0 > .15 && h > 20) {
 					const k = cl((S0 - .15) / .5);
 					ro.push({
@@ -1004,7 +1053,7 @@ function figura(x, gy, h, p, o = {}, maos) {
 						apaga: true,
 						e: Math.max(.26, .085 * HR)
 					});
-					if (o.sobe !== void 0 && h > 60 && !pisca) ro.push({
+					if ((o.sobe !== void 0 && h > 60 || o.olhar) && !pisca) ro.push({
 						f: chapa(PF([
 							[.12, .05],
 							[.2, -.07],
@@ -1027,7 +1076,7 @@ function figura(x, gy, h, p, o = {}, maos) {
 						t: 3
 					});
 					if (h > 34) ro.push({
-						f: roda(...at(l * .3, S0 ? fy(.03) - .045 * S0 : .03), HR * (pisca ? .01 : .065), 8),
+						f: roda(...at(Ya(l * .3 + .1 * (o.olhar?.[0] ?? 0)), (S0 ? fy(.03) - .045 * S0 : .03) + .07 * (o.olhar?.[1] ?? 0)), HR * (pisca ? .01 : .065), 8),
 						k: 0
 					}, {
 						p: PF(o.serio ? [
@@ -1044,7 +1093,7 @@ function figura(x, gy, h, p, o = {}, maos) {
 						e: (o.serio ? .065 : .05) * HR
 					});
 				}
-				if (o.barba) barba(franjaB([
+				if (o.barba) barba(emV(franjaB([
 					[-.82, .02],
 					[-.76, .52],
 					[-.46, .98],
@@ -1059,7 +1108,11 @@ function figura(x, gy, h, p, o = {}, maos) {
 					[-.22, .4],
 					[-.5, .42],
 					[-.66, .2]
-				]), 1, S0 ? [
+				])), 1, th ? [
+					[Ya(-.18), fy(.62)],
+					[Ya(0), fy(.6)],
+					[Ya(.18), fy(.62)]
+				] : S0 ? [
 					[-.18, fy(.62)],
 					[0, fy(.6)],
 					[.18, fy(.62)]
@@ -1069,7 +1122,7 @@ function figura(x, gy, h, p, o = {}, maos) {
 					[.18, .62]
 				]);
 				if (h > 34) ro.push({
-					p: PF([
+					p: th ? PF([[.03, .08]]).concat(P([[Ya(.05) + .26 * Math.sin(th), fy(.28)], [Ya(-.02), fy(.35)]])) : PF([
 						[.03, .08],
 						[.09, .3],
 						[-.03, .34]
@@ -1080,7 +1133,7 @@ function figura(x, gy, h, p, o = {}, maos) {
 					e: .035 * HR
 				});
 				if (h > 14 && pasmo > .2) ro.push({
-					f: roda(...at(0, S0 ? fy(.6) : .6), HR * .17, 12, HR * .24 * pasmo),
+					f: roda(...at(Ya(0), S0 ? fy(.6) : .6), HR * .17, 12, HR * .24 * pasmo),
 					k: 0
 				}, ...[-1, 1].map((l) => ({
 					p: PF([
@@ -1093,7 +1146,7 @@ function figura(x, gy, h, p, o = {}, maos) {
 					e: .06 * HR
 				})));
 				else if (h > 20 && ri > .2) ro.push({
-					f: chapa(P([
+					f: chapa(PY([
 						[-.32, .5],
 						[0, .56],
 						[.32, .5],
@@ -1101,7 +1154,30 @@ function figura(x, gy, h, p, o = {}, maos) {
 						[-.2, .5 + .26 * ri]
 					]), 1)(0),
 					k: 0
-				});
+				}, ...o.dentes ? [{
+					f: PY([
+						[-.42, .42],
+						[-.2, .52],
+						[0, .55],
+						[.2, .52],
+						[.42, .42],
+						[.3, .68],
+						[0, .78],
+						[-.3, .68]
+					]),
+					k: 0
+				}, {
+					f: PY([
+						[-.33, .49],
+						[0, .6],
+						[.33, .49],
+						[.24, .63],
+						[0, .69],
+						[-.24, .63]
+					]),
+					k: 1,
+					t: 3
+				}] : []);
 				else if (h > 34 && o.serio) ro.push({
 					p: PF([
 						[-.17, .6],
@@ -1303,7 +1379,7 @@ function figura(x, gy, h, p, o = {}, maos) {
 		if (F === 2) longo();
 		const lc = F === 1 || F === -1 ? -F : 0;
 		if (o.cabelo === "coque") {
-			const c = o.coqueAlto ? at(lc * .12, -1.3) : at(lc * .86, lc ? -.62 : F === 2 ? -.86 : -1.24);
+			const c = th ? o.coqueAlto ? at(-.12 * Math.sin(th), -1.3) : at(-.86 * Math.sin(th), mix(-1.24, -.62, Math.abs(Math.sin(th)))) : o.coqueAlto ? at(lc * .12, -1.3) : at(lc * .86, lc ? -.62 : F === 2 ? -.86 : -1.24);
 			ps.push({
 				fs: [(d) => roda(c[0], c[1], HR * .36 + d, 12, HR * .33 + d)],
 				k: .14,
@@ -1457,7 +1533,7 @@ function figura(x, gy, h, p, o = {}, maos) {
 	if (o.cabelo === "tranca" && h >= 7) {
 		const F = face ?? pes;
 		const lc = F === 1 || F === -1 ? -F : 0;
-		const c = lc ? at(lc * .7, .3) : F === 2 ? at(0, .6) : o.trancaAtras ? at(.62, .35) : at(.72, .5);
+		const c = o.yaw !== void 0 && o.rosto === 2 ? at(-.72 * Math.sin(o.yaw * Math.PI / 180), .6) : lc ? at(lc * .7, .3) : F === 2 ? at(0, .6) : o.trancaAtras ? at(.62, .35) : at(.72, .5);
 		const n = 12;
 		const q = Array.from({ length: 13 }, (_, k) => {
 			const u = k / n;
@@ -1540,7 +1616,7 @@ function figura(x, gy, h, p, o = {}, maos) {
 	}
 	return corpoSo(o.soBracos ? ps.filter((q) => q.br) : ps, E, perto ? E * .9 : .12, perto, .0045 * h);
 }
-// src/ui/conto/vivo.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/ui/conto/vivo.ts
 let GRAO = null;
 const grao = (W, H) => {
 	if (GRAO && GRAO.W === W && GRAO.H === H) return GRAO;
@@ -1895,7 +1971,7 @@ const EM_PE = {
 	be: [-14, -6],
 	bd: [14, 6]
 };
-// src/ui/conto/estrelaviva.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/ui/conto/estrelaviva.ts
 const TAU = Math.PI * 2;
 (() => {
 	const r = rnd(4211);
@@ -1968,7 +2044,7 @@ const DADO = {
 	y: 1,
 	a: 32
 };
-// src/ui/conto/diaviva.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/ui/conto/diaviva.ts
 const MENINO = {
 	crianca: true,
 	saia: .08,
@@ -1999,7 +2075,7 @@ const POVO = [
 	}
 ];
 DADO.x, DADO.z;
-// node_modules/react/cjs/react.production.js
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/node_modules/react/cjs/react.production.js
 /**
 * @license React
 * react.production.js
@@ -2385,7 +2461,7 @@ var require_react_production = /* @__PURE__ */ __commonJSMin(((exports) => {
 	};
 	exports.version = "19.3.1";
 }));
-// node_modules/react/cjs/react.development.js
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/node_modules/react/cjs/react.development.js
 /**
 * @license React
 * react.development.js
@@ -3187,7 +3263,7 @@ function createStore(initial) {
 		}
 	};
 }
-// src/story/bootguard.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/story/bootguard.ts
 const K = "mdd-bootguard";
 const Q = typeof location !== "undefined" ? new URLSearchParams(location.search) : new URLSearchParams();
 const TEST = [
@@ -3224,7 +3300,7 @@ function guessLang() {
 	if (l.startsWith("es")) return "es";
 	return "en";
 }
-// src/story/config.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/story/config.ts
 const KEY = "mdd-config-v1";
 const DEFAULT_KEYS = {
 	frente: "w",
@@ -3324,12 +3400,12 @@ configStore.subscribe(() => {
 	} catch {}
 });
 ({ ...MENINO });
-// src/ui/conto/noitefeita2.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/ui/conto/noitefeita2.ts
 const G = Math.PI / 180;
 -Math.cos(DADO.a * G), -Math.sin(DADO.a * G);
 Math.sin(DADO.a * G), -Math.cos(DADO.a * G);
 POVO[2], POVO[1], POVO[0], POVO[3], { ...POVO[2] }, POVO[1], POVO[0], POVO[3];
-// src/ui/conto/baldes.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/ui/conto/baldes.ts
 const DA_MANTA = {
 	saia: .1,
 	listras: 1,
@@ -3404,7 +3480,7 @@ CAM9.slice(0, 17).reduce((a, p, k) => a + (k ? Math.hypot(p[0] - CAM9[k - 1][0],
 	return o;
 })();
 POVO[1], POVO[2], POVO[3], { ...POVO[1] };
-// ../../../../../tmp/claude-0/s/744101831698/scratchpad/hist4/mede.ts
+// mede.ts
 const W = 900;
 const H = 900;
 const sc = 5.333;
@@ -3452,6 +3528,72 @@ const casos = [
 			sobe: 0
 		},
 		1
+	],
+	[
+		"o do livro, planos 1 e 3 (espalmada)",
+		40,
+		{
+			saia: .2,
+			listras: 1,
+			cabelo: "curto",
+			cheio: .44,
+			rosto: 0,
+			aberta: true
+		},
+		0
+	],
+	[
+		"o do livro, plano 2",
+		74,
+		{
+			saia: .2,
+			listras: 1,
+			cabelo: "curto",
+			cheio: .44,
+			rosto: 0
+		},
+		0
+	],
+	[
+		"a dona, plano 1",
+		38,
+		{
+			saia: .26,
+			listras: 3,
+			cabelo: "coque",
+			cheio: .6,
+			rosto: 0
+		},
+		0
+	],
+	[
+		"o da manta, plano 11 (espalmada)",
+		36,
+		{
+			...DA_MANTA,
+			manta: false,
+			rosto: 0,
+			aberta: true
+		},
+		0
+	],
+	[
+		"a da tranca, plano 14",
+		34,
+		{
+			...DA_TRANCA,
+			rosto: 0
+		},
+		0
+	],
+	[
+		"a da tranca, plano 10",
+		36.5,
+		{
+			...DA_TRANCA,
+			rosto: 0
+		},
+		0
 	]
 ];
 for (const [n, h, r, kid] of casos) {

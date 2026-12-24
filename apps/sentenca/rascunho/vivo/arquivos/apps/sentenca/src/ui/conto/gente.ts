@@ -476,7 +476,7 @@ export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {},
     // a trança comprida: nasce na nuca e cai pelas costas (de lado, atrás do ombro; de frente, por cima de um ombro)
     const F = face ?? (pes as -1 | 0 | 1);
     const lc = F === 1 || F === -1 ? -F : 0;
-    const c = lc ? at(lc * 0.7, 0.3) : F === 2 ? at(0, 0.6) : o.trancaAtras ? at(0.62, 0.35) : at(0.72, 0.5);
+    const c = o.yaw !== undefined && o.rosto === 2 ? at(-0.72 * Math.sin((o.yaw * Math.PI) / 180), 0.6) : lc ? at(lc * 0.7, 0.3) : F === 2 ? at(0, 0.6) : o.trancaAtras ? at(0.62, 0.35) : at(0.72, 0.5);
     const n = 12;
     const q = Array.from({ length: n + 1 }, (_, k) => { const u = k / n; return [c[0] + (lc * (0.25 + 1.05 * Math.sin(u * 2.4)) * Math.min(1, u * 5) + (F === 0 ? (o.trancaAtras ? 0.75 : 0.3) : 0) * Math.sin(u * 2.2) + v * 1.5 * u * u + 0.1 * Math.sin(T0 * 2.1 - u * 3) * u) * HR, c[1] + u * 4.3 * HR, HR * (0.3 - 0.11 * u) * (1 + 0.16 * Math.sin(u * 8 * Math.PI))]; });
     ps.splice(o.trancaAtras ? iCab : ps.length, 0, { fs: [tubo(q)], k: 0.16, t: 0, mudo: true, dep: (fios = []) });

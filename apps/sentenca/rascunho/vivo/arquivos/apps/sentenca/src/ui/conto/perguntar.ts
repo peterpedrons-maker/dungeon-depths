@@ -105,7 +105,7 @@ export const frase = (f: Frase): VPix => {
 
 // ══ A PAREDE ══ um muro caiado, claro na noite, com o alto de pedra; a cal gasta nas beiras, os tijolos à mostra, as manchas de outras frases já apagadas. `x0`..`x1`, do alto `y0`
 // ao pé `y1`; `falha` = os buracos da cal: [x, y, tamanho]
-export interface Muro { x0: number; x1: number; y0: number; y1: number; sd: number; falhas?: [number, number, number][]; apagadas?: [number, number, number, number][]; dentes?: boolean; quebra?: number[][] } // (quebra: a ponta direita do muro, caída, de cima para baixo)
+export interface Muro { x0: number; x1: number; y0: number; y1: number; sd: number; falhas?: [number, number, number][]; apagadas?: [number, number, number, number][]; dentes?: boolean; quebra?: number[][]; limpo?: [number, number] } // (limpo: de onde a onde nenhuma racha desce do alto, por causa das frases) // (quebra: a ponta direita do muro, caída, de cima para baixo)
 export const muro = (o: Muro): VItem[] => {
   const { x0, x1, y0, y1 } = o;
   const i: VItem[] = [];
@@ -120,7 +120,7 @@ export const muro = (o: Muro): VItem[] => {
   // (as frases que já houve ali, passadas a pano: só o giz espalhado)
   for (const [x, y, w, h] of o.apagadas ?? []) for (let k = 0; k < 9; k++) { const a = x + (q() - 0.5) * w; const b = y + (q() - 0.5) * h; const l = 3 + 5 * q(); i.push({ f: [[a - l, b + 1.4], [a - l * 0.7, b - 0.5], [a + l * 0.8, b - 1.5], [a + l, b], [a + l * 0.4, b + 1.3]], k: 0.12 + 0.12 * q(), t: 1, v: true }); }
   // (as rachas finas da cal)
-  for (let k = 0; k < Math.round((x1 - x0) / 17); k++) { let x = mix(x0 + 4, x1 - 4, (k + q()) / Math.round((x1 - x0) / 17)); let y = q() < 0.55 ? y0 + 3 : y1 - 2; const d = y < (y0 + y1) / 2 ? 1 : -1; const p = [[x, y]]; const n = 3 + Math.floor(q() * 4); for (let m = 0; m < n; m++) { x += (q() - 0.45) * 2.6; y += d * (0.9 + 1.6 * q()); p.push([x, y]); } i.push({ p, apaga: true, fino: true }); if (q() < 0.6) { const c = p[Math.floor(n / 2)]; i.push({ p: [c, [c[0] + 2.2 * (q() - 0.5) * 2, c[1] + d * 1.6]], apaga: true, fino: true }); } }
+  for (let k = 0; k < Math.round((x1 - x0) / 17); k++) { let x = mix(x0 + 4, x1 - 4, (k + q()) / Math.round((x1 - x0) / 17)); let y = q() < 0.55 ? y0 + 3 : y1 - 2; const d = y < (y0 + y1) / 2 ? 1 : -1; const antes = i.length; const p = [[x, y]]; const n = 3 + Math.floor(q() * 4); for (let m = 0; m < n; m++) { x += (q() - 0.45) * 2.6; y += d * (0.9 + 1.6 * q()); p.push([x, y]); } i.push({ p, apaga: true, fino: true }); if (q() < 0.6) { const c = p[Math.floor(n / 2)]; i.push({ p: [c, [c[0] + 2.2 * (q() - 0.5) * 2, c[1] + d * 1.6]], apaga: true, fino: true }); } if (o.limpo && d > 0 && p[0][0] > o.limpo[0] && p[0][0] < o.limpo[1]) i.length = antes; }
   // (onde a cal caiu: os tijolos)
   for (const [x, y, r] of o.falhas ?? []) {
     // (lascas retas, em degraus de tijolo, e não uma mancha redonda)
@@ -231,5 +231,3 @@ export const oPontoDesce = (t: number): VCena => {
   if (sa) for (const x of g.slice(1)) x.dy = sa;
   return { g };
 };
-// o desenho que fica no muro do Contador: a moldura com o ponto no meio
-export const vocesNoMuro = (): VCena => ({ g: [{ i: [], pix: frase({ ws: ['voce'], x: 60 - onde(['voce', 'conf'], 10).x[0], y: 25, u: 10 }) }] });

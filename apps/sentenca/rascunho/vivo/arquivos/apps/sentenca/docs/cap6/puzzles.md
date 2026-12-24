@@ -273,7 +273,8 @@ A regra deles é um arquivo só (`src/scene/visitaRegra.js`), usado pela sala e 
 
 ### 7.1 O que se vê
 Entra-se pelo oeste, 2 m acima do chão, num corredor comprido. Uma lâmina corre ao longo dele, de ponta a ponta (a **comprida**). Atrás dela, a sala é cortada por quatro lâminas
-atravessadas, do fundo para a porta: a **1**, a **2**, a **3** (só no meio e no leste) e a **4** (só no oeste). A porta é no sul: **ABRIR TODOS ENTÃO ABRIR PORTA CONFIRMADO**.
+atravessadas, do fundo para a porta: a **1**, a **2**, a **3** (só no meio e no leste) e a **4** (só no oeste). A porta é no sul: **ABRIR CINCO ENTÃO ABRIR PORTA CONFIRMADO**.
+CINCO, e não TODOS: a lâmina baixa do canto (a do segredo) tem a marca, não se risca e não conta. As que se riscam são cinco, e nada mais na sala é cinco (seis ecos, três faixas, dois riscos).
 
 **Seis ecos**, dois por faixa (oeste, meio, leste), cada um parado com a mão numa lâmina. Veem-se também através da pedra, mais fracos.
 
@@ -346,7 +347,7 @@ A forma já foi vista: na s1 há uma lâmina com MENOS UM.
 
 ### 7.9 O orçamento
 **Feito:** os ecos como peça, a gema 1, o gancho do sino da 5ª história (marco `visita6`, ao abrir a porta; nada o lê ainda).
-**Uma lâmina a mais que em `textos.md` §3.4:** são cinco riscáveis, e o narrador deu quatro frases. A comprida traz uma **provisória**, ELE VIR EU IR.
+**Uma lâmina a mais que em `textos.md` §3.4:** são cinco riscáveis, e o narrador deu quatro frases. A quinta frase, a da comprida, já é dele: EU LEMBRAR MESA.
 
 ### 7.10 O que a arte não pode mudar
 - O lugar das cinco lâminas, dos dois batentes e das três faixas; as faixas livres de qualquer coisa sólida.

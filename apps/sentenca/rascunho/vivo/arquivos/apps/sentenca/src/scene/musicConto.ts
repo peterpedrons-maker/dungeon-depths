@@ -958,7 +958,8 @@ function historia3(nome: string, vez: number): DeixaConto | null {
 // já é o SI BEMOL, e o grave também está nele: a nota desce sozinha, e soa errado. Só no fim (14) o grave desce também
 const J: [number, number][] = [[76, 2 / 3], [76, 1 / 3], [78, 1], [76, 1], [73, 1], [74, 2 / 3], [73, 1 / 3]]; // (cinco batidas; depois, o degrau)
 const JM: [number, number][] = [[76, 2 / 3], [76, 1 / 3], [77, 1], [76, 1], [72, 1], [74, 2 / 3], [72, 1 / 3]]; // (de noite)
-const PE4 = 0.625; // o pé dela, batendo: o plano 1 são oito batidas
+const PE4 = 0.6684; // o pé dela, batendo (`bate`, ui/conto/perguntar4.ts: 2π/9,4): ele cai no contratempo da frase
+const ANDA4 = 0.766; // o passo do da manta, contente (`fase`, ui/conto/perguntar6.ts): dois pés por batida
 const NIVEL4 = 1.14; // (o nível das outras três, medido)
 
 function historia4(nome: string): DeixaConto | null {
@@ -992,12 +993,18 @@ function historia4(nome: string): DeixaConto | null {
       canta('clarinet', J, b, b, 0.32, { pan: -0.2, solto: 0.22, verb: 0.45 });
       long('clarinet', 71, 6 * b, 6 * b + 7, 0.26, { fadeIn: 0.04, pan: -0.2, verb: 0.5 });
       return { notas: out, solta: 0.8 };
+    // o livro escorrega por baixo da roupa (o fagote, de meio em meio tom), e um jeito de anca o põe no lugar (0,7 s depois)
+    case 'c4escapa':
+      [57, 56, 55, 54].forEach((m, i) => fag(m, 0.08 + i * 0.13, 0.3 - i * 0.02, 0.06));
+      fag(57, 0.7, 0.42, 0.07);
+      pizz(57, 0.7, 0.5, -0.1, 0.4);
+      return soma;
     // o dado rola: a nota não sai do lugar; por cima, um trinado que perde força com ele
     case 'c4rola':
       long('clarinet', 71, 0, 7, 0.24, { fadeIn: 0.12, pan: -0.2, verb: 0.5 });
       long('contrabass', 40, 0, 6, 0.26, { fadeIn: 0.1, verb: 0.4 });
-      [0, 0.08, 0.17, 0.27, 0.39, 0.53, 0.7, 0.92].forEach((t, i) => harpa(i % 2 ? 73 : 71, t, 0.26 - i * 0.018, 0.4 - i * 0.06, 0.35));
-      for (let k = 0; k < 11; k++) timp(40, k * 0.105, 0.13 - k * 0.008, 0.2);
+      [0, 0.07, 0.15, 0.24, 0.35, 0.48, 0.63, 0.8].forEach((t, i) => harpa(i % 2 ? 71 : 73, t, 0.26 - i * 0.018, 0.4 - i * 0.06, 0.35));
+      for (let k = 0; k < 9; k++) timp(40, k * 0.1, 0.13 - k * 0.008, 0.2);
       return { notas: out, solta: 0.25 };
     // na quina: só ela, um fio
     case 'c4quina':
@@ -1020,18 +1027,19 @@ function historia4(nome: string): DeixaConto | null {
     }
     // o livro no chão: a frase engole a última nota. O fagote confessa. E os dois saem lendo, cada um numa voz
     case 'c4livro': {
-      fag(52, 0.42, 0.4, 0.08);
-      fag(45, 0.62, 0.46, 0.24);
-      pizz(45, 0.62, 0.5, 0, 0.45);
-      const p = 0.36;
-      const t = 1.0;
-      canta('flute', [...J, [71, 1], [69, 1.5]], t, p, 0.27, { pan: 0.25, solto: 0.05, verb: 0.5 });
-      canta('clarinet', [[73, 2 / 3], [73, 1 / 3], [74, 1], [73, 1], [69, 1], [71, 2 / 3], [69, 1 / 3], [68, 1], [64, 1.5]], t, p, 0.22, { pan: -0.25, solto: 0.05, verb: 0.5 });
-      ([[45, 52, [61, 64]], [45, 52, [61, 64]], [38, 40, [62, 68]]] as [number, number, number[]][]).forEach(([r, q, h], i) => chao(t + 2 * i * p, r, q, h, 0.85, p));
-      const f = t + 6 * p;
+      fag(52, 0.2, 0.4, 0.06);
+      fag(45, 0.37, 0.46, 0.2);
+      pizz(45, 0.37, 0.5, 0, 0.45);
+      const p = 0.34;
+      const t = 1.05;
+      canta('flute', [[76, 1], [73, 1], [74, 2 / 3], [73, 1 / 3], [71, 1], [69, 2]], t, p, 0.27, { pan: 0.25, solto: 0.05, verb: 0.5 });
+      canta('clarinet', [[73, 1], [69, 1], [71, 2 / 3], [69, 1 / 3], [68, 1], [64, 2]], t, p, 0.22, { pan: -0.25, solto: 0.05, verb: 0.5 });
+      chao(t, 45, 52, [61, 64], 0.85, p);
+      chao(t + 2 * p, 38, 40, [62, 68], 0.85, p);
+      const f = t + 4 * p;
       [45, 57].forEach((m) => pizz(m, f, 0.55, 0, 0.5));
-      fag(45, f, 0.38, 0.3);
-      [57, 61, 64, 69].forEach((m, i) => harpa(m, f + i * 0.03, 0.22, -0.1 + i * 0.1, 1.4));
+      fag(45, f, 0.38, 0.25);
+      [57, 61, 64, 69].forEach((m, i) => harpa(m, f + i * 0.03, 0.22, -0.1 + i * 0.1, 1.2));
       return { notas: out, solta: 0.04 };
     }
 
@@ -1066,7 +1074,7 @@ function historia4(nome: string): DeixaConto | null {
       return { notas: out, solta: 0.4 };
     // o ponto se parte em dois: a nota do degrau também, meio-tom para cada lado
     case 'c4parte':
-      ([[70, 0.02, -0.75], [72, 0.24, 0.75]] as const).forEach(([m, t, p]) => {
+      ([[70, 0, -0.75], [72, 0.1, 0.75]] as const).forEach(([m, t, p]) => {
         harpa(m, t, 0.38, p, 2.2);
         pizz(m - 12, t, 0.42, p, 0.7);
       });
@@ -1102,9 +1110,9 @@ function historia4(nome: string): DeixaConto | null {
       return soma;
     // a frase do começo, no clarinete, no passo dele. Por cima daquele grave ela flutua
     case 'c4vem':
-      canta('clarinet', JM, 0, b, 0.42, { pan: 0.05, solto: 0.24, verb: 0.5 });
-      [58, 53, 58, 53, 58].forEach((m, i) => pizz(m, i * b, 0.36, i % 2 ? 0.2 : -0.1, 0.45));
-      long('clarinet', 70, 5 * b, 5 * b + 7, 0.28, { fadeIn: 0.04, pan: 0.05, verb: 0.55 });
+      canta('clarinet', JM, 0, ANDA4, 0.5, { pan: 0.05, solto: 0.24, verb: 0.5 });
+      [58, 53, 58, 53, 58].forEach((m, i) => pizz(m, i * ANDA4, 0.36, i % 2 ? 0.2 : -0.1, 0.45));
+      long('clarinet', 70, 5 * ANDA4, 5 * ANDA4 + 7, 0.28, { fadeIn: 0.04, pan: 0.05, verb: 0.55 });
       return soma;
     // os calcanhares pousam: a frase para ali. O grave se apaga sozinho
     case 'c4pousa':
@@ -1119,12 +1127,12 @@ function historia4(nome: string): DeixaConto | null {
     case 'c4degrau': {
       const t = 0.17;
       for (const [inst, m, v] of [['clarinet', 70, 0.3], ['cello', 58, 0.3]] as const) n(0, inst, m, v, { fadeIn: 0.015, hold: 0.12, fadeOut: 0.07, verb: 0.4 });
-      ressoa('clarinet', 69, t, 0.4, 5, 1.9, { fadeIn: 0.015, pan: 0.15 });
-      ressoa('cello', 57, t, 0.36, 5, 1.9, { fadeIn: 0.015, pan: -0.15 });
-      ressoa('string_ensemble_1', 69, t, 0.16, 5, 1.9, { fadeIn: 0.03, pan: 0.3 });
+      ressoa('clarinet', 69, t, 0.5, 5, 2.6, { fadeIn: 0.015, pan: 0.15 });
+      ressoa('cello', 57, t, 0.5, 5, 2.6, { fadeIn: 0.015, pan: -0.15 });
+      ressoa('string_ensemble_1', 69, t, 0.22, 5, 2.6, { fadeIn: 0.03, pan: 0.3 });
       timp(46, t, 0.32, 3.0);
-      ressoa('contrabass', 34, t, 0.44, 5, 2.4, { fadeIn: 0.015, verb: 0.7 }, 1.3175);
-      ressoa('french_horn', 46, t, 0.34, 5, 2.0, { fadeIn: 0.03, pan: -0.3 });
+      ressoa('contrabass', 34, t, 0.38, 5, 2.2, { fadeIn: 0.015, verb: 0.7 }, 1.3175);
+      ressoa('french_horn', 46, t, 0.28, 5, 2.0, { fadeIn: 0.03, pan: -0.3 });
       ressoa('voice_oohs', 58, t, 0.24, 5, 2.0, { fadeIn: 0.06, pan: 0.35 });
       long('contrabass', 34, 4, 22, 0.17, { fadeIn: 1.5, verb: 0.7 });
       return { notas: out, solta: 0.3 };

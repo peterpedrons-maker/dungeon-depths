@@ -92,10 +92,11 @@ const poNoOmbro = (x: number, beiraO: (x: number) => number, t: number): VItem[]
   const o: VItem[] = [];
   const mo = de(t, 0.05, 0.75);
   if (mo > 0.05) {
-    const n = 11;
-    const cima = Array.from({ length: n }, (_, k) => { const u = (k / (n - 1)) * 2 - 1; const a = x + u * 3.9; return [a, beiraO(a) - 0.2 - (1.9 + 0.5 * hash(k, 91)) * mo * (1 - Math.abs(u) ** 2.4)]; });
-    const baixo = [...cima].reverse().map(([a]) => [a, beiraO(a) + 0.55]);
-    o.push({ f: [...cima.map(([a, b]) => [a, b - 0.5]), ...baixo.map(([a, b]) => [a, b + 0.45])], k: 0 }, { f: [...cima, ...baixo], k: 0.8, t: 3 });
+    // (uma crosta de giz na beira do ombro, aos altos e baixos, sem risco por baixo: pousa NA manta, não é outra peça dela)
+    const n = 15;
+    const cima = Array.from({ length: n }, (_, k) => { const u = (k / (n - 1)) * 2 - 1; const a = x + u * 4.6; return [a, beiraO(a) + 0.6 - (1.2 + 0.7 * hash(k, 91)) * mo * (1 - Math.abs(u) ** 3)]; });
+    const baixo = [...cima].reverse().map(([a]) => [a, beiraO(a) + 1]);
+    o.push({ p: cima.map(([a, b]) => [a, b - 0.25]), apaga: true, e: 0.6 }, { f: [...cima, ...baixo], k: 1, t: 3 });
     for (let k = 0; k < 16; k++) { const a = x + (hash(k, 95) - 0.5) * 6; o.push({ f: roda(a, beiraO(a) - 0.2 - 0.9 * mo * hash(k, 96), 0.13, 5), k: 0 }); }
   }
   // (os grãos que escorrem pela manta abaixo, e os que ficam nela)
@@ -104,7 +105,7 @@ const poNoOmbro = (x: number, beiraO: (x: number) => number, t: number): VItem[]
     if (s < 0) continue;
     const a = x + (hash(k, 42) - 0.42) * 8;
     const fica = 0.8 + 6.4 * hash(k, 43) ** 1.7;
-    const y = beiraO(a) + Math.min(fica, 5 * s + 5 * s * s);
+    const y = beiraO(a) + 0.8 + Math.min(fica, 5 * s + 5 * s * s);
     o.push({ f: roda(a - 0.12 * (y - beiraO(a)), y, 0.14 + 0.14 * hash(k, 44), 5), k: 0 });
   }
   return o;
@@ -158,8 +159,7 @@ export const ninguemJoga = (t: number): VCena => {
   const ox = X - 6; // (o ombro)
   const oy = Y - 0.79 * h;
   const omb = (x: number) => (x > X - 9.4 && x < X - 2.4 ? oy + 0.12 * (x - X + 4) ** 2 * 0.4 : beira(x) - 0.2);
-  const ombro = (a: number) => { const d = X - 4.6 - a; return Y - 0.808 * h + (d > 0 ? 0.42 * d + 0.043 * d * d : 0.05 * d); }; // (a linha do ombro dele)
-  if (t > 5.9 && t < 5.95) console.log('OMB', X, ombro(58.3), ombro(48));
+  const ombro = (a: number) => { const d = X - 4.6 - a; return Y - 0.837 * h + (d > 0 ? 0.36 * d + 0.025 * d * d : 0.25 * d); }; // (a linha do ombro dele)
   const cu = bt - 0.52; // (quando ele chega ao ombro)
   g.push({ i: [
     ...poDeGiz(XM, Y12 + 1.6, bt, { n: 60, w: 3, ate: omb, sd: 121, g: 20 }),

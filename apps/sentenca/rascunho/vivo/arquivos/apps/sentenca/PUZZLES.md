@@ -2823,7 +2823,7 @@ Nada a resolver: a saída está aberta. A folha p45 está ao pé do mural; lida,
 canto do noroeste, fique em cima da laje; ela sobe 35 m e abre para sempre o vão no corredor entre o cais da cidade e a s1 do capítulo 5. Ela vem buscar quem espera em qualquer dos dois andares.
 
 ### Cap. 6, s6 — Corrente de Ar, «Horário de Visita» (os ecos como peça; faixa 3; `?cap6=1&ir=corrente`; `tools/verify_c6_corrente.mjs`)
-A porta: **ABRIR TODOS ENTÃO ABRIR PORTA CONFIRMADO**. Cinco lâminas abertas ao mesmo tempo, e só dois riscos. Do fundo para a porta: a 1, a 2, a 3 e a 4; e a comprida, ao longo da entrada.
+A porta: **ABRIR CINCO ENTÃO ABRIR PORTA CONFIRMADO**. Cinco lâminas abertas ao mesmo tempo, e só dois riscos. Do fundo para a porta: a 1, a 2, a 3 e a 4; e a comprida, ao longo da entrada.
 Os seis ecos também passam pelo que se risca, dão meia-volta na parede, e **dois que se dão de frente no lugar de uma lâmina ficam, e ela não volta mais**.
 1. Do patamar, **NÃO (6)** na comprida. Passe para entre a 1 e a 2 e recolha.
 2. Risque a **1** e recolha **logo**, antes de os três voltarem (5 s). Ficam presos atrás dela.
