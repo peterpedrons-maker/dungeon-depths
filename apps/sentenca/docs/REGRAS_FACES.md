@@ -433,7 +433,8 @@ Se o Pedro quiser, cada face ganha o tutorial guiado da 1ª sala, como o do Eco 
 NÃO só com as plantas dos capítulos 5 e 6. O ajuste no `eco.ts` (lembrar o ato) entra com o ENTÃO.
 
 ## 10. Para o Pedro (o que muda algo já decidido)
-**Decidido pelo Pedro (16/12): 1 e 2 como recomendado** (o CONFIRMADO tranca a Troca; a Troca não troca as marcas). 3 a 6 ficam para os caps. 5 e 6.
+**Decidido pelo Pedro (16/12): 1 e 2 como recomendado** (o CONFIRMADO tranca a Troca; a Troca não troca as marcas). O 5 foi decidido em 23/12 (planta do cap. 5) e o
+**3, o 4 e o 6 em 24/12, como recomendado** (planta do cap. 6).
 1. **O confirmado também tranca a Troca** (C4). Estende «NÃO não atravessa o confirmado» à Troca. Ganho: uma lei só para o que está talhado com a marca
    (não se mexe), e a s4 do cap. 6 (a sentença dela) deixa de ensinar uma regra nova e passa a mostrar o que a regra quer dizer para ela. Alternativa:
    a Troca mexe em confirmadas, e só o NÃO esbarra nelas.

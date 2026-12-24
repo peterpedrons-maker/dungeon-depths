@@ -1,6 +1,6 @@
-# Capítulo 6 · Atravessar · a planta (PROPOSTA, à espera do Pedro, 24/12)
+# Capítulo 6 · Atravessar · a planta (APROVADA pelo Pedro, 24/12)
 
-> **Nada do jogo mudou:** nenhuma sala, nenhum `planta_cap6.json`, nada em `src/`. A planta é desenhada e conferida por
+> **Aprovada em 24/12** (a seção do fim). Ao ser aprovada, nada do jogo tinha mudado: nenhuma sala, nenhum `planta_cap6.json`, nada em `src/`. A planta é desenhada e conferida por
 > `tools/planta/planta_cap6.py`, que lê as dos capítulos 1 a 5 como estão, sem regravar nada:
 > - `python3 tools/planta/planta_cap6.py --checar`: as conferências e o orçamento;
 > - `python3 tools/planta/planta_cap6.py docs/cap6/planta_cap6.png`: o desenho (precisa do Pillow).
@@ -147,3 +147,10 @@ muda: 1,231 px/m, com **uma aba nova**); e o orçamento.
    depende dela.
 3. **Um retoque no capítulo 3, já publicado:** talhar FECHAR nas duas grades que hoje não abrem, para o NÃO as abrir na volta como atalho. Não toca em
    puzzle nenhum. Entra junto com o capítulo 6?
+
+## APROVADA pelo Pedro (24/12)
+
+«Eu gostei dos pontos que você deu aí. Eu acho que vai ficar bem legal assim, eu gostei bastante.»
+- **A forma do capítulo:** aprovada (uma volta inteira que termina do outro lado da primeira parede).
+- **A regra do NÃO:** aprovada (`docs/REGRAS_FACES.md` §4.1; eram os [PEDRO 3] e [PEDRO 4]).
+- **FECHAR nas duas grades do capítulo 3:** aprovado; entra com o capítulo 6, atrás da chave de teste dele, sem tocar em puzzle nenhum ([PEDRO 6]).

@@ -157,7 +157,8 @@ auto-mira das casas, o ✕, a troca à vista, `ctx.troca`, `__mdd.troca()`. Os s
   Garganta»):** o puzzle, a gema 3, o altar do Atravessar, o fecho, os textos e a arte prontos (24/12, `DESIGN.md` §293); os sons também. **A gema 4** (O Fogo que Corre, cap. 1, com a face 5; `?cap5=1&ir=seguir`; `docs/cap5/puzzles.md` §17): o puzzle, a frase, a arte e o som prontos (24/12).
   **Sons das salas 15 e 16, da gema 4 e a música «Degrau por Degrau»:** aprovados pelo Pedro em 24/12 (`docs/cap5/som.md`), no ar desde a v414 (atrás de `?cap5=1`).
   **Falta para abrir o capítulo 5:** o olho do Pedro nas salas 12 a 16, um celular de verdade, o `--tudo`, gravar o mapa (`bake_mapa.mjs --cap5 --grava`) e o OK dele para tirar a chave.
-  **A PLANTA DO CAPÍTULO 6:** PROPOSTA em 24/12, à espera do Pedro (`docs/cap6/planta.md`, `docs/cap6/planta_cap6.png`, `tools/planta/planta_cap6.py --checar`). Nenhuma sala antes do OK.
+  **A PLANTA DO CAPÍTULO 6:** **APROVADA pelo Pedro em 24/12**, com a regra do NÃO e o FECHAR nas duas grades do capítulo 3 (`docs/cap6/planta.md`, `docs/cap6/planta_cap6.png`,
+  `tools/planta/planta_cap6.py --checar`). **Em feitura:** o motor do NÃO (`engine/nao.ts`) com as salas 1 e 2, atrás de `?cap6=1`, e os nomes das 15 salas.
   **Feito (24/12):** os altares dos caps. 4 e 5 em «Conversas» (quem já passou do altar os recebe ao carregar, pelo `marco`).
   **Dificuldade (24/12):** o Pedro vai testar com mais pessoas; olhar primeiro o meio do capítulo 1 (o mais fácil: 1 em 24 a 1 em 126), a s12 do 5 (no limite da régua) e a gema da s13.
 

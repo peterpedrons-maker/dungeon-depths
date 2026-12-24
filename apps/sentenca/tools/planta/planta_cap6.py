@@ -1,4 +1,4 @@
-# A PLANTA DO CAPÍTULO 6 · Atravessar · «O Silêncio» (PROPOSTA, à espera do Pedro; docs/cap6/planta.md).
+# A PLANTA DO CAPÍTULO 6 · Atravessar · «O Silêncio» (APROVADA pelo Pedro, 24/12; docs/cap6/planta.md).
 # (Os nomes das salas são PROVISÓRIOS e abstratos: só o lugar e o clima. Os de verdade são do `narrador`.)
 # Lê as plantas dos capítulos 1 a 5 como estão (tools/planta/planta_cap5.py, que lê as outras) e NÃO grava nada: nem as delas, nem um
 # planta_cap6.json (esse só nasce com a 1ª sala, depois da aprovação). Põe as 15 salas numa volta só, de -128 a -145 m, e confere tudo em 3D.
