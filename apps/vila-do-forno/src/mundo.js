@@ -9,7 +9,7 @@ const PPM = 36, C = 96, CHAO = 82, R2 = Math.SQRT2, $ = (i) => document.getEleme
 // quantos pixels de cenário cabem na tela: no celular em pé o palco é quadrado; na luta (perto) a câmera chega mais perto
 const EM_PE = matchMedia('(max-width:640px) and (orientation:portrait)'), VISTA = () => (EM_PE.matches ? { largo: 352, perto: 320, r: 1 } : { largo: 480, perto: 400, r: 5 / 8 });
 // figura = folha×6 + linha. [raio do corpo, meia largura da sombra]
-const GORDO = { 0: [0.25, 13], 1: [0.25, 13], 2: [0.25, 14], 3: [0.3, 17] }, corpo = (f) => GORDO[f] ?? (f < 24 && f % 2 ? [0.28, 16] : [0.26, 14]); // gente · evoluídos · os outros
+const GORDO = { 0: [0.25, 13], 1: [0.25, 13], 2: [0.25, 14], 3: [0.3, 17] }, corpo = (f) => GORDO[f] ?? (R.evoluida(f) ? [0.28, 16] : [0.26, 14]); // gente · evoluídos · os outros
 const MATO = Object.keys(R.MATO), dentro = (x, y, a, b, c, d) => x >= a && x <= b && y >= c && y <= d, xy = (u, v) => [(u - v) / R2, (u + v) / R2];
 
 const LUGARES = {
@@ -34,7 +34,8 @@ const LUGARES = {
     trechos: [
       { nome: 'campo', nv: [1, 3], quem: ['ourico', 'lebre', 'lontra', 'coruja'], onde: [[-6, -19.5], [6.5, -13.5], [16.5, -20.5], [16, -10], [-21, -9.8]] },
       { nome: 'barreiro', nv: [4, 6], quem: ['toupeira', 'lontra', 'esquilo', 'ourico', 'coruja'], onde: [[-12, 0.4], [-4.4, 12.4], [-13, 17.6], [-20.6, 4.4]] },
-      { nome: 'mata', nv: [7, 9], quem: ['esquilo', 'coruja', 'lebre', 'toupeira', 'ourico'], onde: [[9.4, 9.2], [18.8, 14.6], [12.6, 21], [21.8, 17.6]] },
+      { nome: 'mata', nv: [7, 9], quem: ['esquilo', 'coruja', 'lebre', 'toupeira', 'ourico'], onde: [[9.4, 9.2], [5.2, 14.8], [12.6, 21]] },
+      { nome: 'tronco', nv: [10, 12], quem: ['galhim', 'sapumelo', 'caranoz', 'bicatoco', 'galhim', 'sapumelo', 'caranoz', 'bicatoco', 'galhardo', 'quebranoz'], onde: [[18.8, 14.6], [21.8, 17.6], [-2.4, 22.4]] }, // os que desceram de Nogueiral
     ],
   },
 };
@@ -67,7 +68,7 @@ export function ligaMundo({ bg, folhas, retratos, tintas }) {
     b.t -= dt; if (b.t < 0) { if (Math.hypot(b.x - b.casa[0], b.y - b.casa[1]) > b.solto) { b.vx = b.casa[0] - b.x; b.vy = b.casa[1] - b.y; b.t = 1; } else if (b.vx || b.vy) { b.vx = b.vy = 0; b.t = 1.5 + Math.random() * 3; } else { const an = (Math.floor(Math.random() * 8) * Math.PI) / 4; b.vx = Math.cos(an); b.vy = Math.sin(an); b.t = 0.6 + Math.random() * 1.2; } }
     b.v = 0.95; if (!mover(b, b.vx, b.vy, dt) && b.anda) { b.vx = b.vy = 0; b.anda = false; }
   };
-  const largo = (b) => (b.fig > 5 && b.fig < 24 && b.fig % 2 ? 1.1 : 1), vista = (dx, dy) => Math.hypot(((dx + dy) / R2) * PPM / 50, (((dy - dx) / R2) * PPM * 0.5) / 30); // 1 = um corpo de distância na tela
+  const largo = (b) => (R.evoluida(b.fig) ? 1.1 : 1), vista = (dx, dy) => Math.hypot(((dx + dy) / R2) * PPM / 50, (((dy - dx) / R2) * PPM * 0.5) / 30); // 1 = um corpo de distância na tela
   const atras = (trilha, n) => { let d = 0; for (let i = trilha.length - 1; i > 0; i--) { d += vista(trilha[i][0] - trilha[i - 1][0], trilha[i][1] - trilha[i - 1][1]); if (d >= n) return trilha[i - 1]; } return null; }; // o ponto da trilha a n corpos de quem vai na frente
   const pisa = (trilha, a) => { const l = trilha.at(-1); if (!l || Math.hypot(l[0] - a.x, l[1] - a.y) > 0.1) { trilha.push([a.x, a.y, a.z]); if (trilha.length > 130) trilha.shift(); } };
   const segue_ = (b, p, dt, v) => { if (!p) { b.anda = false; return; } const d = Math.hypot(p[0] - b.x, p[1] - b.y); if (d > 6) { [b.x, b.y, b.z] = p; } else if (d > 0.14) { b.v = Math.min(d * 9, d > 0.9 ? v * 1.45 : v * 1.04); if (!mover(b, p[0] - b.x, p[1] - b.y, dt) && d > 1.6) [b.x, b.y, b.z] = p; } else b.anda = false; };
@@ -105,7 +106,7 @@ export function ligaMundo({ bg, folhas, retratos, tintas }) {
   };
   const barco = async () => { const la = estado.lugar === 'vila' ? 'estrada' : 'vila'; diz(la === 'vila' ? 'Voltar de barco para a vila?' : 'Atravessar para a Estrada do Barreiro?'); if (await escolhe([{ t: 'Embarcar', cl: 'acao', v: 1 }, { t: 'Ficar', cl: 'aux', v: 0 }], 'tres')) { vai(la, la === 'vila' ? [14.4, -5.4] : null); guarda(); } };
   const lampiao = async () => { diz('A luz é boa e a grama é macia. Descansar aqui?', '', 'O time se recupera, e os bichinhos do mato voltam para os lugares deles.'); if (await escolhe([{ t: 'Descansar', cl: 'acao', v: 1 }, { t: 'Agora não', cl: 'aux', v: 0 }], 'tres')) { descansa(); nasce(); veu = 1; guarda(); } };
-  const tronco = async () => { diz('Nogueiral fica adiante, mas um tronco fechou o caminho. Ainda não dá para passar.', estado.heroi.nome); await segue(); };
+  const tronco = async () => { diz('Nogueiral fica adiante, mas um tronco fechou o caminho. Os bichos de lá estão descendo por aqui.', estado.heroi.nome); await segue(); };
 
   // ── cenas: os personagens andam sozinhos, por um roteiro ──
   const anda = (a, pontos, v = 3.4) => new Promise((ok) => { if (pular) { const p = pontos.at(-1); [a.x, a.y] = p; a.z = M.alt(...p) ?? a.z; a.anda = false; ok(); return; } a.rota = { p: pontos.map((x) => [...x]), v, ok, t: 0 }; });
@@ -136,7 +137,7 @@ export function ligaMundo({ bg, folhas, retratos, tintas }) {
   const objetivo = () => {
     const nv = Math.min(...estado.time.map((f) => f.nivel));
     if (estado.lugar === 'vila') return estado.time.some((f) => R.vidaDe(f) < R.vidaMax(f)) ? 'O time está cansado. O Brás cuida deles.' : 'Leve a brasa até Nogueiral. O barco está no píer, do outro lado da ponte.';
-    if (nv < 4) return 'Treine no campo, antes da ponte. Encoste num grupo para brincar de luta.'; if (nv < 7) return 'Passe a ponte: no barreiro os grupos têm nível 4 a 6.'; return nv < R.NV_EVOLUI ? 'Falta pouco para a evolução. A mata, lá no alto, é nível 7 a 9.' : 'O time evoluiu! O caminho para Nogueiral ainda está fechado.';
+    if (nv < 4) return 'Treine no campo, antes da ponte. Encoste num grupo para brincar de luta.'; if (nv < 7) return 'Passe a ponte: no barreiro os grupos têm nível 4 a 6.'; return nv < R.NV_EVOLUI ? 'Falta pouco para a evolução. A mata, lá no alto, é nível 7 a 9.' : 'O time evoluiu! Perto do tronco há bichos que desceram de Nogueiral, nível 10 a 12.';
   };
   const painel = (forca) => {
     if (!livre) return; const ch = [objetivo(), perto?.rot, estado.moedas, ...estado.time.map((f) => R.vidaDe(f) + f.id + f.nivel + f.xp)].join('|'); if (ch === agora && !forca) return; agora = ch; diz(objetivo());
@@ -242,7 +243,7 @@ export function ligaMundo({ bg, folhas, retratos, tintas }) {
     for (const [b, bx, by] of ord) { const al = 0.62 * b.some * (b.at?.some ?? 1), cx = Math.round(bx), cy = Math.round(by) - 1, rx = corpo(b.at?.fig ?? b.fig)[1], ry = rx * 0.46; for (let j = -9; j <= 9; j++) for (let i = -rx; i <= rx; i++) if ((i / rx) ** 2 + (j / ry) ** 2 <= 1) { const p = cx + i - X, q = cy + j - Y, m = (cy + j) * W + cx + i; if (p < 0 || q < 0 || p >= VW || q >= VH) continue; const v = -j / (PPM * 0.5), dz = 100 - (-0.8660254 * ((b.y - b.x) / R2 + v) + 0.5 * b.z); if (Z[m] > dz - 0.3) poe(o, q * VW + p, 34, 30, 48, al); } }
     for (const f of po) { const [a, b] = proj(f.x, f.y, f.z), k = f.t / 0.45, r = 1 + Math.round(k * 2); for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const p = Math.round(a + f.s) + i - X, q = Math.round(b - k * 5) + j - Y; if (i * i + j * j > r * r || p < 0 || q < 0 || p >= VW || q >= VH) continue; poe(o, q * VW + p, 240, 224, 190, 0.55 * (1 - k)); } }
     for (const [b, bx, by] of ord) {
-      const t = b.at, fig = t?.fig ?? b.fig, F = t ? folhas[5] : folhas[(fig / 6) | 0], P = fig < 2 ? F.palH : F.pal, sm = b.some * (t?.some ?? 1), claro = t?.branco > 0 && (t.branco > 1 || Math.floor(T * 22) % 2), pulo = (t?.pulo ?? 0) + (b.salta ? Math.round(Math.abs(Math.sin(T * 5 + fig)) * 6) : 0), ox = Math.round(bx) - C / 2, oy = Math.round(by) - CHAO - pulo, fx = (t ? t.quadro ?? 0 : quadro(b)) * C, fy = (t ? fig - 6 : (fig % 6) * 8 + b.d) * C, base = 100 - (0.6123724 * (b.x - b.y) + 0.5 * b.z);
+      const t = b.at, fig = t?.fig ?? b.fig, F = t ? folhas.at(-1) : folhas[(fig / 6) | 0], P = fig < 2 ? F.palH : F.pal, sm = b.some * (t?.some ?? 1), claro = t?.branco > 0 && (t.branco > 1 || Math.floor(T * 22) % 2), pulo = (t?.pulo ?? 0) + (b.salta ? Math.round(Math.abs(Math.sin(T * 5 + fig)) * 6) : 0), ox = Math.round(bx) - C / 2, oy = Math.round(by) - CHAO - pulo, fx = (t ? t.quadro ?? 0 : quadro(b)) * C, fy = (t ? fig - 6 : (fig % 6) * 8 + b.d) * C, base = 100 - (0.6123724 * (b.x - b.y) + 0.5 * b.z);
 for (let j = 0; j < C; j++) for (let i = 0; i < C; i++) { const n = F.ix[(fy + j) * F.w + fx + i]; if (!n) continue; const wx = ox + i, wy = oy + j, p = wx - X, q = wy - Y; if (p < 0 || q < 0 || p >= VW || q >= VH || (sm < 1 && ((wx * 7 + wy * 3) & 7) / 8 >= sm)) continue; if (Z[wy * W + wx] < base - (0.5 * (CHAO - j)) / (PPM * 0.8660254) - 0.55) continue; const e = (q * VW + p) * 4; if (claro) { o[e] = 255; o[e + 1] = 248; o[e + 2] = 216; } else { o[e] = P[n * 3]; o[e + 1] = P[n * 3 + 1]; o[e + 2] = P[n * 3 + 2]; } }
     }
     if (M.fumaca) { const [kx, ky] = proj(...M.fumaca); M.forno ??= pecas.filter((p) => kx > p.x && kx < p.x + p.w && ky + 20 > p.y && ky < p.y + 40).sort((a, b) => b.h - a.h)[0]; for (const f of fum) { const r = f.r + f.t * 2.6, mx = kx + f.x + f.t * 9 + Math.sin(f.t * 2 + f.x) * 2 - X, my = ky - f.t * 15 - Y, al = 0.75 * (1 - f.t / 4) * (1 - (M.forno?.q ?? 0)); for (let j = -Math.ceil(r); j <= r; j++) for (let i = -Math.ceil(r); i <= r; i++) { const p = Math.round(mx + i), q = Math.round(my + j); if (i * i + j * j > r * r || p < 0 || q < 0 || p >= VW || q >= VH || (((p + X) * 7 + (q + Y) * 3) % 4) / 4 > al * 1.25) continue; poe(o, q * VW + p, ...(i + j < -r * 0.4 ? [255, 246, 232] : i + j > r * 0.6 ? [168, 152, 184] : [222, 208, 214]), 0.8); } } }

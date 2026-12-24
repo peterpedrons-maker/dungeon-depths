@@ -16,7 +16,7 @@ export function criaBatalha(arena, tela) {
   const toca = (a, n) => { a.anim = n; a.t0 = T; }, descansa = (u) => (u.vida <= 0 ? 'cansado' : u.ef.defende || u.ef.provoca ? 'protege' : 'parado');
   const dorme = (ms) => new Promise((ok) => setTimeout(ok, (apressa ? ms * 0.3 : ms) / vel));
   // cada ator é um bicho do mundo.js com: anim animação e quadro · branco clarão · some 0..1 · ox, oy deslocamento na tela · tx, ty para onde vai · x, y na tela
-  const alto = (a) => (a.fig % 2 && a.fig < 24 ? 51 : 46), meio = (a) => a.y - alto(a) * 0.42;
+  const alto = (a) => (R.evoluida(a.fig) ? 51 : 46), meio = (a) => a.y - alto(a) * 0.42;
   const seta = (g, x, y, cor) => { const b = Math.round(Math.sin(T * 6) * 2); for (const [c, r] of [['#1c1024', 7], [cor, 4]]) { g.fillStyle = c; g.beginPath(); g.moveTo(x - r, y + b - r * 0.7); g.lineTo(x + r, y + b - r * 0.7); g.lineTo(x, y + b + r * 0.8); g.fill(); } };
   const passo = (dt) => {
     dt *= vel; if (congela > 0) { congela -= dt; dt *= 0.06; } T += dt; treme = Math.max(0, treme - dt * 2.2); clarao = Math.max(0, clarao - dt * 2.4); escuro += (escuroQuer - escuro) * Math.min(1, dt * 7);
@@ -84,7 +84,7 @@ export function criaBatalha(arena, tela) {
   const montaFichas = () => { fichas = L.u.map((u) => { const f = el('div', 'ficha'), nome = el('b'), nv = el('span'), barra = el('span', 'vida'), en = el('span'), num = el('small'), pe = el('div', 'pe'); f.dataset.e = u.el; barra.append(en); const t = el('div', 'topo'); t.append(nome, nv); f.append(t, barra, pe); if (u.nosso) f.append(num); (u.nosso ? ladoN : ladoD).append(f); return { f, nome, nv, en, num, pe }; }); };
   const mostra = () => {
     L.u.forEach((u, i) => { const f = fichas[i], a = A[i], p = Math.max(0, a.vida / u.max); f.nome.textContent = u.nome; f.nv.textContent = 'Nv ' + u.nivel; f.en.style.width = p * 100 + '%'; f.en.dataset.n = p > 0.5 ? 'a' : p > 0.22 ? 'b' : 'c'; f.num.textContent = `${a.vida}/${u.max}`; f.f.classList.toggle('fora', a.vida <= 0); f.f.classList.toggle('ja', i === ativo);
-      if (u.nosso) f.pe.replaceChildren(...Array.from({ length: R.FOLEGO_MAX }, (_, k) => el('u', k < u.folego ? 'c' : ''))); else { const x = R.GOLPES[u.plano.id], b = u.plano.alvo === null ? null : L.u[u.plano.alvo], casco = L.u.find((o) => o.nosso && o.ef.provoca); f.pe.textContent = a.vida <= 0 ? 'foi descansar' : `${x.nome} → ${x.alvo === 'todos' ? 'os três' : x.alvo === 'um' && casco ? casco.nome : b?.nome ?? ''}`; f.pe.classList.toggle('forte', !!x.forte && a.vida > 0); } });
+      if (u.nosso) f.pe.replaceChildren(...Array.from({ length: R.FOLEGO_MAX }, (_, k) => el('u', k < u.folego ? 'c' : ''))); else { const x = R.GOLPES[u.plano.id], b = u.plano.alvo === null ? null : L.u[u.plano.alvo], casco = L.u.find((o) => o.nosso && o.ef.provoca); f.pe.textContent = a.vida <= 0 ? 'foi descansar' : `${x.nome} → ${x.alvo === 'todos' ? 'os três' : x.alvo === 'si' ? 'em si' : x.alvo === 'um' && casco ? casco.nome : b?.nome ?? ''}`; f.pe.classList.toggle('forte', !!x.forte && a.vida > 0); } });
     filaEl.replaceChildren(el('em', '', 'Vez'), ...(L.fim ? [] : R.fila(L)).map((u, i) => el('span', (u.nosso ? 'nosso' : 'dele') + (i ? '' : ' ja'), u.nome.replace(/^(\S{3})\S*( \d)?$/, '$1$2'))));
   };
   const conta = async (ev) => {
@@ -158,7 +158,7 @@ export function criaBatalha(arena, tela) {
   };
   const luta = async (time, mato, itens, campo, heroi) => { // campo.monta() some com todo mundo e devolve os seis atores já no lugar
     L = R.criaLuta(time, mato, itens); nums = []; pts = []; impactos = []; escuro = escuroQuer = congela = 0; mira = null; ativo = -1; apressa = false; limpa();
-    const ns = [...new Set(mato.map((m) => R.MATO[m.id].nome))]; diz(`${ns.length > 1 ? ns.slice(0, -1).join(', ') + ' e ' + ns.at(-1) + ' querem' : `Três ${ns[0]}s querem`} brincar de luta!`);
+    const ns = [...new Set(mato.map((m) => R.MATO[m.id].nome))]; diz(`${ns.length > 1 ? ns.slice(0, -1).join(', ') + ' e ' + ns.at(-1) + ' querem' : `Três ${R.plural(ns[0])} querem`} brincar de luta!`);
     A = await campo.monta(L.u); A.forEach((a, k) => Object.assign(a, { k, nosso: k < 3, vida: L.u[k].vida, anim: L.u[k].vida > 0 ? 'parado' : 'cansado', t0: T - k * 0.21, quadro: 0, ox: 0, oy: 0, tx: 0, ty: 0, pressa: 13, branco: 0, some: 1, foi: false }));
     arena.hidden = false; ladoN.replaceChildren(); ladoD.replaceChildren(); montaFichas(); mostra(); for (const a of A) { estoura(a, 'luz', 8); if (a.vida > 0) toca(a, 'pulinho'); } await dorme(900); diz(`${R.vez(L).nome} é mais rápido e começa.`); await dorme(700);
     while (!L.fim) { const u = R.vez(L); ativo = u.k; mostra(); if (u.nosso) await minhaVez(u); else { await dorme(260); ativo = -1; await conta(R.ageMato(L)); } }

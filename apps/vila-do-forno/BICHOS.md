@@ -15,7 +15,20 @@ horas, com chefes opcionais e segredos.
 | **Os seis juntos** | **24** | **36** | **24** | **6** | **6** | **96** |
 | Segredos, sem elemento | | | | | | 4 |
 
-Já desenhados: 24 (15 brotos e nove 1ªs evoluções). **Faltam 76:** nove brotos, 27 1ªs, 24 2ªs, seis 3ªs, seis guardiões e quatro segredos.
+Já desenhados: 30 (19 brotos e 11 1ªs evoluções). **Faltam 70:** cinco brotos, 25 1ªs, 24 2ªs, seis 3ªs, seis guardiões e quatro segredos.
+
+**Os de Nogueiral** (nível 10 em diante; por enquanto aparecem no fim da Estrada do Barreiro, perto do tronco, porque estão descendo de lá):
+
+| Nome | O que é | Elemento | Fase | Jeito de lutar |
+|---|---|---|---|---|
+| Galhim | veadinho de galhos que ainda brotam | Folha | broto | rápido, cura um amigo |
+| Galhardo | cervo com a copa na cabeça e manto de musgo | Folha | 1ª | acerta os três e atrasa |
+| Caranoz | caracol que mora numa noz | Terra | broto | lento, fecha a noz e aguenta |
+| Quebranoz | caititu de elmo e couraça de noz | Terra | 1ª | bate forte e fura a defesa |
+| Sapumelo | sapinho com um cogumelo de luz | Luz | broto | esporos: os três batem mais fraco |
+| Bicatoco | pica-pau de topete vermelho | Céu | broto | o mais rápido, bica muito |
+
+Falta decidir de quais brotos se chega a Galhardo e a Quebranoz, quando os bichos do mato puderem entrar no time.
 
 **Formas divididas.** Cada broto tem quatro caminhos; cada 1ª evolução, três; cada 2ª, dois. No esboço das ligações:
 

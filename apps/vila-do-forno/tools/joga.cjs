@@ -1,6 +1,6 @@
-// Joga pelos botões (com `npm run dev` no ar): node tools/joga.cjs [url] [parte: comeco | lutas | celular]
+// Joga pelos botões (com `npm run dev` no ar): node tools/joga.cjs [url] [parte: comeco | lutas | nogueiral | celular]
 const { chromium } = require('playwright');
-const URL = process.argv[2]?.startsWith('http') ? process.argv[2] : 'http://127.0.0.1:5198/', PARTE = process.argv.find((a) => ['comeco', 'lutas', 'celular'].includes(a)) ?? 'comeco', F = '/tmp/v_';
+const URL = process.argv[2]?.startsWith('http') ? process.argv[2] : 'http://127.0.0.1:5198/', PARTE = process.argv.find((a) => ['comeco', 'lutas', 'nogueiral', 'celular'].includes(a)) ?? 'comeco', F = '/tmp/v_';
 const main = async () => {
   const b = await chromium.launch(), er = [];
   const abre = async (o) => { const p = await (await b.newContext(o)).newPage(); globalThis.tudo = { p, er }; p.setDefaultTimeout(9000); p.on('pageerror', (e) => er.push(e.message)); p.on('console', (m) => m.type() === 'error' && er.push(m.text())); p.on('response', (r) => r.status() >= 400 && er.push(r.status() + ' ' + r.url())); await p.goto(URL); await p.waitForFunction('window.vila?.eu', null, { timeout: 25000 }); return p; };
@@ -54,6 +54,13 @@ const main = async () => {
     await p.evaluate(() => { for (const f of vila.estado.time) { f.nivel = 7; f.xp = 295; f.vida = null; f.treino = { vitral: [1, 0, 0, 1, 4], cobalto: [0, 0, 0, 4, 2], trisco: [0, 1, 0, 4, 1] }[f.id]; f.pontos = 0; f.lutas = 14; f.laco = 45; f.cansou = 2; } }); await p.waitForFunction('vila.livre'); await p.keyboard.press('m'); await p.locator('#janela nav button', { hasText: 'Caminhos' }).click(); await p.locator('.trio-abas button').nth(1).click(); await p.screenshot({ path: F + 'caminhos.png' }); await p.keyboard.press('Escape'); await p.waitForFunction('vila.livre'); const i = await p.evaluate(() => vila.grupos.findIndex((g) => g.trecho === 'mata')); await vai(p, i); console.log('mata', await luta(p, 'bem', 'mata'), await olha(p));
     if (await p.evaluate(() => vila.estado.lugar === 'estrada')) { await p.waitForTimeout(600); await p.screenshot({ path: F + 'evoluidos.png' }); await vai(p, i); console.log('mata 2', await luta(p, 'bem', 'evoluidos'), await olha(p)); }
     if (await p.evaluate(() => vila.estado.lugar === 'estrada')) { await p.evaluate(() => vila.poe(...vila.xy(-15.6, -16.6))); await bot(p, 'Descansar').click(); await bot(p, 'Descansar').click(); await p.waitForFunction('vila.livre'); console.log('descansou', await olha(p)); await p.keyboard.press('m'); await p.waitForTimeout(150); await p.screenshot({ path: F + 'menu_time.png' }); for (const a of ['Caminhos', 'Mochila', 'Personagem', 'Elementos']) { await p.locator('#janela nav button', { hasText: a }).click(); await p.screenshot({ path: F + `menu_${a}.png` }); } await p.keyboard.press('Escape'); await p.waitForFunction('vila.livre'); }
+  }
+  if (PARTE === 'nogueiral') { // os seis bichos da mata, em duas lutas inteiras, com um time de nível 11
+    const p = await abre({ viewport: { width: 1280, height: 800 } }); await novo(p, 'Equilibrado', false); await embarca(p);
+    for (const [k, ids] of [['galhim', 'caranoz', 'sapumelo'], ['galhardo', 'quebranoz', 'bicatoco']].entries()) {
+      await p.evaluate(({ ids, k }) => { vila.vel = 14; for (const f of vila.estado.time) { f.nivel = 11; f.xp = 0; f.vida = null; f.pontos = 0; f.treino = [2, 3, 2, 1, 2]; } const FIG = { galhim: 30, galhardo: 31, caranoz: 32, quebranoz: 33, sapumelo: 34, bicatoco: 35 }, g = vila.grupos.filter((x) => x.trecho === 'tronco')[k]; g.ids = ids; g.m.forEach((b, i) => { b.fig = FIG[ids[i]]; }); }, { ids, k });
+      const i = await p.evaluate((k) => vila.grupos.indexOf(vila.grupos.filter((x) => x.trecho === 'tronco')[k]), k ? 1 : 0); await vai(p, i); console.log(ids.join(', '), await luta(p, 'bem', 'nog' + k), await olha(p)); if (await p.evaluate(() => vila.estado.lugar === 'vila')) break;
+    }
   }
   if (PARTE === 'celular') {
     for (const [n, w, h] of [['em pé', 390, 844], ['deitado', 844, 390]]) {

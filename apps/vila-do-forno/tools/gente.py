@@ -273,6 +273,72 @@ def lebre(ph=0,w=1,t=0):   # Lebrilho: lebrezinha de orelhas que acendem
     r.push((0,5.4,17.4),(sin(ph*2)*.06*w,0,0)); R=np.array([7.2,6.6,6.4]); r.E('lav',(0,0,0),R,lit=True,b=.5); r.E('cream',(0,4.8,-2.2),(3.8,3.0,2.7),k=.7); r.E('pink',(0,7.8,-1.0),(1.1,.9,.8)); r.eye((0,7.8,-3.0),(0,1,-.2),'smile'); carinha(r,R,'calmo',.50,.06)
     for s in(-1,1): d=sin(t+s)*.6+sin(ph)*1.2*w; r.C('lav',(s*3.0,-.8,4.8),(s*4.6,-2.4+d,13.6),2.5,2.4,8,bright=.5); r.C('pink',(s*3.2,.9,6.4),(s*4.6,-.4+d,12.6),1.3,1.4,6); r.C('glow',(s*4.6,-2.4+d,13.6),(s*5.4,-3.4+d,18.4),2.5,.7,6,bright=1)
     r.E('gold',(0,5.2,3.9),(1.5,.9,1.5),b=.8); r.pop(); r.pop(); return r
+# ── OS BICHOS DE NOGUEIRAL, a mata ──
+def noz(a=1.1): return lambda u:a*np.sin(9*u[...,0]+2.6*np.sin(6*u[...,2]+3*u[...,1]))*np.cos(5*u[...,2]-2*np.sin(6*u[...,1]))-2.6*(np.abs(u[...,0])<.075)   # casca de noz: rugas e a emenda no meio
+def folhinha(r,a,b,m='leaf',L=1.7,k=.3): r.C(m,a,b,L,.4,5,bright=k)
+def veado(ph,w,t,G):   # Galhim: veadinho de galhos que ainda brotam; Galhardo: a copa inteira na cabeça e um manto de musgo
+    r=Rig(1.2 if G else 1.04); b=abs(sin(ph))*2.0*w+(sin(t)*.35 if not w else 0); P='hairR' if G else 'brown'
+    patas(r,b,ph,w,P,'boot',3.5,4.8,8.8,1.75,(1.9,2.4,1.5)); r.push((0,0,b)); r.E(P,(0,-1.0,12.4),(6.1,8.6,5.8),tex=fur(10,.3),b=.4 if G else -.1); r.E('cream',(0,.2,9.8),(4.6,7.2,3.9),tex=fur(9,.4))
+    if not G:
+        for x,y,z in((-4.6,-3.6,15.0),(4.6,-3.6,15.0),(-3.0,-6.6,15.6),(3.0,-6.6,15.6),(-5.3,-.4,14.0),(5.3,-.4,14.0),(0,-4.6,17.6),(-1.9,-1.6,17.6),(2.0,-1.8,17.5)): r.E('cream',(x,y,z),(1.5,1.5,1.2),b=1.2,lit=True)
+    else:
+        r.E('green',(0,-1.4,14.8),(6.9,8.2,4.7),tex=fur(8,1.0)); [r.C('green' if k%2 else 'leaf',(s*6.0,-6.6+k*3.3,13.8),(s*6.9,-6.9+k*3.3,8.4+(k%2)*1.4),1.9,.6,5,tex=fur(5,.6)) for s in(-1,1) for k in range(5)]
+        for x,y,z,m in((-3.6,-4.6,18.2,'rose'),(3.4,-2.0,18.6,'gold'),(.2,-6.8,18.0,'porc')): r.E(m,(x,y,z),(1.5,1.5,1.2),b=.4); r.E('gold' if m!='gold' else 'lava',(x,y,z+1.0),.7)
+    r.E('cream',(0,-9.4,14.4),(2.2,2.4,2.9),tex=fur(5,.6)); folhinha(r,(0,-9.6,16.4),(0,-12.4,19.2+sin(t)*.4))
+    r.C(P,(0,4.6,14.4),(0,6.8,20.0),3.7,3.1,6); r.C('cream',(0,7.0,12.6),(0,9.0,17.6),2.8,2.3,5,tex=fur(6,.6))
+    if G: [r.C('cream',(x,8.0,16.4),(x*1.5,10.4,11.2+abs(x)*.5),1.9,.6,5,tex=fur(4,.6)) for x in(-2.4,0,2.4)]
+    r.push((0,7.8,22.8),(sin(ph*2)*.05*w,0,0)); R=np.array([6.7,6.2,6.0]); r.E(P,(0,0,0),R,lit=True,b=.45); r.E('cream',(0,5.2,-2.5),(3.6,3.8,2.8),k=.7); r.E('boot',(0,8.8,-1.5),(1.4,1.0,1.1)); r.E('cream',(0,4.6,3.0),(1.5,1.6,2.2),b=.3); r.eye((0,8.6,-3.6),(0,1,-.2),'smile'); carinha(r,R,'ouro' if G else 'doce',.56,.06)
+    for s in(-1,1):
+        r.push((s*5.6,-1.0,2.6),(0,s*.95,0)); r.E(P,(0,0,2.9),(2.2,1.3,4.6),b=.3); r.E('pink',(0,.9,2.9),(1.2,.8,3.2)); r.pop(); folhinha(r,(s*9.2,-1.2,5.4),(s*12.0,-1.6,6.6),L=1.5)
+        if not G:
+            r.C('boot',(s*2.4,-.4,5.2),(s*3.6,-1.2,10.8),1.25,1.0,6,bright=1.2); r.C('boot',(s*3.2,-.9,8.6),(s*5.6,-.4,10.8),.95,.8,4,bright=1.2); folhinha(r,(s*3.6,-1.2,10.8),(s*2.4,-1.2,14.4),L=1.9); folhinha(r,(s*3.8,-1.2,11.0),(s*6.0,-1.6,13.6),'green',1.6,.6); r.E('pink',(s*5.9,-.3,11.2),1.3,b=.3)
+        else:
+            Q=[(2.4,-.6,5.0),(4.6,-2.0,9.4),(7.2,-2.8,13.0),(8.0,-2.6,17.2)]
+            for q in range(3): r.C('boot',tuple(np.array(Q[q])*[s,1,1]),tuple(np.array(Q[q+1])*[s,1,1]),1.7-.25*q,1.5-.25*q,6,bright=1.0)
+            r.C('boot',(s*4.4,-1.8,9.0),(s*7.6,.8,10.4),1.2,.8,5,bright=1.0); r.C('boot',(s*7.0,-2.8,12.6),(s*11.2,-2.4,13.8),1.2,.8,5,bright=1.0); r.C('boot',(s*5.6,-2.4,11.0),(s*3.6,-2.6,15.8),1.1,.8,5,bright=1.0)
+            for x,y,z,q,m in((8.2,-2.8,18.0,3.0,'leaf'),(11.4,-2.6,14.6,2.5,'leaf'),(3.6,-3.0,16.8,2.6,'green'),(6.2,-4.2,15.2,2.6,'green'),(8.0,1.0,11.2,1.8,'leaf')): r.E(m,(s*x,y,z+sin(t+x)*.2),(q,q*.9,q*.85),tex=fur(4,1.0),b=.3)
+            r.E('gold',(s*10.2,-.8,11.6),(1.4,1.4,1.7),b=.2); r.E('boot',(s*10.2,-.8,12.9),(1.4,1.4,.8),b=.8)
+    r.pop(); r.pop(); return r
+def galhim(ph=0,w=1,t=0): return veado(ph,w,t,False)
+def galhardo(ph=0,w=1,t=0): return veado(ph,w,t,True)
+def caranoz(ph=0,w=1,t=0):   # caracol que mora numa noz, com um broto que nasceu na rachadura
+    r=Rig(1.06); o=lambda a:sin(ph+a*5.0)*w
+    for k in range(13): a=k/12; r.E('straw',(sin(ph*.5+a*3)*.5*w,-12.5+a*20,2.0+max(0,o(a))*1.1),(2.2+3.2*sin(pi*min(1,.12+a*.8)),2.6,2.0+.6*sin(pi*a)),tex=bands(5,.6),same=k>0)
+    b=(sin(ph)*.5*w if w else sin(t)*.35); r.push((0,-3.4,13.4+b),(.16+sin(ph)*.04*w,0,sin(ph)*.05*w)); r.E('brown',(0,0,0),(8.9,9.6,9.2),tex=noz(1.25),b=.35); r.E('must',(0,0,0),(1.0,9.9,9.6),b=-.5,tex=lambda u:-1.2*((u[...,1]*9)%2>1)); r.E('boot',(0,9.0,-3.6),(5.8,2.0,4.0))
+    r.C('green',(0,-1.0,8.6),(.4,-1.4,13.4),1.1,.8,5); r.E('leaf',(3.6,-1.4,14.4),(3.8,2.1,1.2),(0,-.5,0),b=.3,tex=lambda u:-1.2*(np.abs(u[...,1])<.14)); r.E('leaf',(-3.0,-1.4,13.8),(3.3,1.9,1.1),(0,.5,0),tex=lambda u:-1.2*(np.abs(u[...,1])<.14)); r.E('green',(-5.4,2.6,6.6),(2.8,2.8,1.9),tex=fur(5,1.0),b=.5); r.E('green',(5.2,-3.6,6.8),(2.4,2.6,1.8),tex=fur(5,1.0),b=.5); r.pop()
+    r.C('straw',(0,5.6,4.0),(0,8.6,11.0+b),3.7,3.4,6,bright=.1); r.push((0,9.4,14.6+b),(sin(ph*2)*.05*w,0,sin(ph)*.05*w)); R=np.array([6.3,5.8,5.6]); r.E('straw',(0,0,0),R,lit=True,b=.45,k=.7); r.E('cream',(0,3.8,-2.0),(3.8,2.6,2.5),b=.2,k=.6); r.eye((0,6.4,-1.8),(0,1,-.1),'smile'); carinha(r,R,'doce',.52,.10)
+    for s in(-1,1): d=sin(t+s)*.6+sin(ph+s)*.8*w; r.C('straw',(s*2.6,.2,4.4),(s*4.8+d*.4,1.2,10.4),1.25,.9,6,bright=.4); r.E('leaf',(s*4.9+d*.4,1.3,11.4),1.8,b=.5)
+    r.pop(); return r
+def quebranoz(ph=0,w=1,t=0):   # caititu de colar branco: o elmo e a couraça são cascas de noz
+    r=Rig(1.16); b=abs(sin(ph))*1.3*w+(sin(t)*.35 if not w else 0); patas(r,b,ph,w,'basalt','boot',4.8,5.4,7.0,2.5,(2.6,3.0,1.8)); r.push((0,0,b)); r.E('basalt',(0,-1.4,11.8),(8.2,10.0,7.6),tex=fur(12,.8),b=.5); r.E('cinza',(0,-.4,8.0),(6.6,8.4,4.6),tex=fur(9,.5),b=.4)
+    r.E('brown',(0,-3.6,14.2),(8.6,8.4,6.6),clip=[((0,0,-1),.12)],tex=noz(1.3),b=.3); r.E('must',(0,-3.6,13.4),(8.8,8.6,1.1),b=-.2,tex=lambda u:-1.5*(np.sin(np.arctan2(u[...,0],u[...,1])*12)>.4))
+    for k in range(5): r.C('boot',(0,-9.6+k*3.0,20.0-abs(k-2)*.7),(0,-12.0+k*3.0,24.0-abs(k-2)*1.0),1.8,.4,5,bright=.5)
+    r.C('leaf',(2.8,-6.6,19.4),(6.0,-8.2,23.8+sin(t)*.3),1.8,.4,5,bright=.3); r.E('green',(-4.6,-1.6,19.0),(2.8,3.0,1.6),tex=fur(5,1.0),b=.4)
+    for k in range(6): a=-1.25+k*.5; r.C('wool',(sin(a)*7.2,5.6,12.0+cos(a)*6.4),(sin(a)*8.6,7.0,11.0+cos(a)*7.6),2.4,1.5,4,tex=fur(4,.7))
+    r.C('basalt',(0,-10.6,13),(1.8+sin(ph)*w,-13.6,15.6),1.1,.7,4)
+    r.push((0,9.6,14.2),(sin(ph*2)*.05*w,0,0)); R=np.array([7.4,6.8,6.8]); r.E('basalt',(0,0,0),R,lit=True,b=.9,tex=fur(9,.4),k=.8); r.C('basalt',(0,4.4,-2.0),(0,8.4,-2.8),4.0,3.2,5,bright=.9); r.E('pink',(0,10.6,-2.8),(3.5,1.3,2.9),lit=True); [r.E('m' if 0 else 'boot',(s*1.3,11.8,-2.6),(.7,.5,1.0)) for s in(-1,1)]
+    for s in(-1,1): r.C('porc',(s*3.4,7.6,-4.2),(s*5.6,9.6,-.4),1.3,.5,6,bright=.4); r.push((s*6.2,-1.6,4.4),(0,s*.6,0)); r.E('basalt',(0,0,1.8),(2.3,1.3,3.4),b=.6); r.E('pink',(0,.9,1.8),(1.2,.7,2.2)); r.pop(); n=np.array([s*.62,.74,.10]); r.eye(n*R,n,'bravo'); n=np.array([s*.80,.52,-.28]); r.eye(n*R,n,'blush')
+    r.E('brown',(0,-.6,2.2),(7.7,7.2,6.6),clip=[((0,.25,-1),-.16)],tex=noz(1.3),b=.5); r.C('gold',(0,5.2,5.4),(0,-1.6,9.4),1.3,1.1,6); r.C('leaf',(0,-1.8,9.0),(-1.6,-2.8,14.0),1.7,.4,5,bright=.4); r.pop(); r.pop(); return r
+def sapumelo(ph=0,w=1,t=0):   # sapinho com um cogumelo de luz na cabeça
+    r=Rig(1.06); h=max(0,sin(ph))*3.4*w+(sin(t)*.35 if not w else 0); e=cos(ph)*w; r.push((0,0,h))
+    for s in(-1,1): r.E('leaf',(s*6.0,-3.0-max(0,sin(ph))*1.6*w,5.0),(3.4,5.0,3.7),(.2,0,s*-.25),b=.1); r.E('green',(s*7.0,.4-max(0,sin(ph))*4.0*w,1.7),(2.4,4.4,1.4),(0,0,s*-.35),b=.8); r.C('leaf',(s*4.8,3.6,6.8),(s*5.6,5.8+e*1.2,2.0),2.0,1.6,5); [r.E('green',(s*5.6+i*1.5,7.2+e*1.2-abs(i)*.4,1.2),(1.0,1.8,1.0),b=.9) for i in(-1,0,1)]
+    r.E('leaf',(0,-.6,8.0),(7.6,7.2,6.4),tex=fur(5,.25)); r.E('cream',(0,2.2,7.2),(5.6,5.4,5.2),b=.1,tex=bands(8,.7)); [r.E('green',(x,y,z),(1.5,1.5,1.0),b=.3) for x,y,z in((-4.6,-5.0,11.4),(4.8,-4.4,11.4),(0,-6.8,10.6))]
+    r.push((0,2.4,14.6),(sin(ph*2)*.05*w,0,0)); R=np.array([8.8,7.0,5.9]); r.E('leaf',(0,0,0),R,lit=True,b=.2); r.E('cream',(0,2.0,-3.0),(7.4,5.5,3.2),k=.6,b=.5); r.eye((0,7.4,-2.6),(0,1,-.2),'smile'); carinha(r,R*np.array([1,1.02,1]),'calmo',.50,.22)
+    d=sin(t)*.05+sin(ph)*.07*w; r.push((0,-1.4,4.4),(0,d,0)); r.C('porc',(0,0,-.6),(0,0,4.6),3.4,3.0,5,bright=.2); r.E('glow',(0,0,4.8),(8.6,8.2,1.9),b=.9,tex=lambda u:1.1*np.sin(np.arctan2(u[...,0],u[...,1])*18),lit=True); r.E('plum',(0,0,5.4),(10.4,9.8,7.6),clip=[((0,0,-1),.02)],b=-.35)
+    for x,y,q in((0,7.0,2.3),(-6.0,4.0,2.0),(6.2,3.4,2.2),(-2.8,-1.6,2.5),(3.6,-2.8,2.2),(-7.4,-3.6,1.9),(7.4,-4.4,1.9),(0,-7.6,2.2)): z=5.4+7.6*math.sqrt(max(0,1-(x/10.4)**2-(y/9.8)**2)); n=np.array([x/10.4**2,y/9.8**2,(z-5.4)/7.6**2]); n/=np.linalg.norm(n); r.E('glow',(x,y,z),(q,q,q*.6),(-math.asin(n[1]),math.atan2(n[0],n[2]),0),b=1.4,lit=True)
+    r.pop(); r.pop(); r.pop(); return r
+def bicatoco(ph=0,w=1,t=0):   # pica-pau de topete vermelho, que bate na madeira para conversar
+    r=Rig(1.05); b=abs(sin(ph))*2.6*w+(sin(t)*.4 if not w else 0)
+    for s in(-1,1): q=sin(ph+(0 if s>0 else pi))*.55*w; r.C('gold',(s*3.0,0,6+b),(s*3.2,q*4,1.6),1.35,1.1,4); [r.E('gold',(s*3.2+i*1.6,q*4+2.2-abs(i)*.5,1.0),(.9,2.0,.9)) for i in(-1,0,1)]
+    r.push((0,0,b),(-.06,sin(ph)*.06*w,0)); [r.C('navy' if i else 'wool',(i*1.8,-6.0,8.0),(i*3.2,-14.6,4.4+abs(i)*.6+sin(t)*.3),2.4,1.2,6,bright=.3) for i in(-1,1,0)]
+    r.E('navy',(0,-.8,11.8),(7.0,7.2,8.4),tex=fur(9,.3),b=.1); r.E('wool',(0,2.6,10.8),(5.4,5.2,6.9),tex=lambda u:-2.6*(np.sin(u[...,2]*13+np.abs(u[...,0])*3)>.45))
+    for s in(-1,1):
+        f=.22+abs(sin(ph))*.8*w; r.push((s*6.6,-1.0,15.8),(.12,-s*f,0)); r.E('navy',(s*.9,-1.0,-4.4),(2.0,5.0,6.6),b=.6); [r.E('wool',(s*2.2,-1.2+q*.3,-2.6-q*2.5),(1.1,3.7-q*.5,.75),b=.4) for q in range(3)]; r.E('blue',(s*1.7,-.4,-.4),(1.7,3.4,2.4),b=.4); r.pop()
+    r.push((0,1.0,22.2),(sin(ph*2)*.10*w,0,0)); R=np.array([7.0,6.6,6.4]); r.E('navy',(0,0,0),R,lit=True,b=.2)
+    for s in(-1,1): r.E('wool',(s*3.9,3.9,-1.4),(3.7,3.6,4.2),k=.5,b=.5,lit=True); n=np.array([s*.56,.80,.10]); r.eye(np.array([s*4.2,6.5,-.2]),n,'doce'); r.C('red',(s*5.4,3.6,-4.4),(s*6.4,.6,-4.8),1.4,.9,4,bright=.3)
+    r.C('must',(0,5.4,-1.2),(0,14.6,-3.0),2.3,.6,9,bright=.2); r.E('basalt',(0,8.2,-3.4),(1.4,3.2,.8),b=.6)
+    for k in range(6): a=k/5; r.C('red',(0,4.2-a*8.4,4.6+1.4*sin(pi*a)),(0,1.8-a*13.4,12.2+2.4*sin(pi*a)-a*4.4+sin(t+k)*.3),2.8,.6,6,bright=.5 if k%2 else -.4)
+    r.pop(); r.pop(); return r
 # ── O MENINO (as mesmas tintas da Lia, para a personalização trocar pele, cabelo e roupa) ──
 def nico(ph=0,w=1,t=0):
     r=Rig(); b=abs(sin(ph))*1.2*w+(sin(t)*.35 if not w else 0); amp=.62*w; r.push((0,0,b))
@@ -329,10 +395,11 @@ FOLHAS=dict(gente=[lia,nico,tome,bras],
  feitos1=[vitral,rosacea,cobalto,lazuli,trisco,trovisco],      # o time ofensivo
  feitos2=[telhinho,fornalho,capim,remanso,nuvelo,trovelao],    # o defensivo
  feitos3=[bolota,carvalhao,lumari,luzerna,tamico,fogareu],     # o equilibrado
- mato=[ourico,lontra,esquilo,toupeira,coruja,lebre])
-BICHOS=[f for n in('feitos1','feitos2','feitos3','mato') for f in FOLHAS[n]]
+ mato=[ourico,lontra,esquilo,toupeira,coruja,lebre],
+ nogueiral=[galhim,galhardo,caranoz,quebranoz,sapumelo,bicatoco])   # a mata de Nogueiral: Galhardo e Quebranoz são 1ªs evoluções
+BICHOS=[f for n in('feitos1','feitos2','feitos3','mato','nogueiral') for f in FOLHAS[n]]
 # ── A RÉGUA DOS TAMANHOS ── quanto cada figura cresce na célula do mapa, para todas caberem no mesmo padrão (em pixels):
 #   gente 54 a 61 de altura · os Feitos, em QUALQUER fase, têm quase o mesmo tamanho: até 45, e as evoluções no máximo 50 (pedido do Pedro:
 #   evoluir deixa mais forte e mais detalhado, não maior)
 # ao criar uma figura: ponha 1.0 aqui, desenhe, rode mede.py e acerte até ele aprovar
-ESCALA={'lia': 1.27, 'nico': 1.26, 'tome': 1.45, 'bras': 1.5, 'vitral': 1.03, 'rosacea': 0.89, 'cobalto': 1.03, 'lazuli': 0.94, 'trisco': 1.18, 'trovisco': 1.04, 'telhinho': 1.27, 'fornalho': 0.88, 'capim': 1.23, 'remanso': 1.08, 'nuvelo': 1.28, 'trovelao': 1.0, 'bolota': 1.1, 'carvalhao': 0.83, 'lumari': 1.44, 'luzerna': 1.06, 'tamico': 1.12, 'fogareu': 0.89, 'ourico': 1.21, 'lontra': 1.18, 'esquilo': 1.12, 'toupeira': 1.25, 'coruja': 1.22, 'lebre': 1.13}
+ESCALA={'lia': 1.27, 'nico': 1.26, 'tome': 1.45, 'bras': 1.5, 'vitral': 1.03, 'rosacea': 0.89, 'cobalto': 1.03, 'lazuli': 0.94, 'trisco': 1.18, 'trovisco': 1.04, 'telhinho': 1.27, 'fornalho': 0.88, 'capim': 1.23, 'remanso': 1.08, 'nuvelo': 1.28, 'trovelao': 1.0, 'bolota': 1.1, 'carvalhao': 0.83, 'lumari': 1.44, 'luzerna': 1.06, 'tamico': 1.12, 'fogareu': 0.89, 'ourico': 1.21, 'lontra': 1.18, 'esquilo': 1.12, 'toupeira': 1.25, 'coruja': 1.22, 'lebre': 1.13, 'galhim': 1.18, 'galhardo': 0.94, 'caranoz': 1.13, 'quebranoz': 1.1, 'sapumelo': 1.07, 'bicatoco': 1.14}

@@ -72,6 +72,13 @@ export const GOLPES = {
   cavucada: g('Cavucada', 'terra', 17, 0, 'um'), lama: g('Bola de Lama', 'terra', 13, 0, 'um', '', { forte: 1, efeito: 'lento' }),
   bicadinha: g('Bicadinha', 'ceu', 14, 0, 'um'), cantiga: g('Cantiga', 'ceu', 0, 0, 'aliado', '', { forte: 1, cura: 0.2 }),
   pulo: g('Pulo', 'luz', 14, 0, 'um', '', { peso: 0.85 }), brilho: g('Brilho', 'luz', 14, 0, 'um', '', { forte: 1, efeito: 'fraco' }),
+  // dos bichos de Nogueiral
+  chifrinho: g('Chifrinho', 'folha', 14, 0, 'um', '', { peso: 0.85 }), brotar: g('Brotar', 'folha', 0, 0, 'aliado', '', { forte: 1, cura: 0.15 }),
+  galhada: g('Galhada', 'folha', 17, 0, 'um'), copa: g('Copa Cerrada', 'folha', 12, 0, 'todos', '', { forte: 1, efeito: 'lento', peso: 1.15 }),
+  rolanoz: g('Noz Rolante', 'terra', 17, 0, 'um', '', { peso: 1.1 }), fechanoz: g('Fecha a Noz', 'terra', 0, 0, 'si', '', { forte: 1, efeito: 'escudo' }),
+  investida: g('Investida', 'terra', 17, 0, 'um'), quebranoz: g('Quebra-Tudo', 'terra', 26, 0, 'um', '', { forte: 1, corpo: 1, efeito: 'fura', peso: 1.2 }),
+  linguinha: g('Linguinha', 'luz', 14, 0, 'um', '', { peso: 0.9 }), esporos: g('Esporos de Luz', 'luz', 10, 0, 'todos', '', { forte: 1, efeito: 'fraco' }),
+  toctoc: g('Toc-toc', 'ceu', 12, 0, 'um', '', { peso: 0.75 }), tamborilada: g('Tamborilada', 'ceu', 25, 0, 'um', '', { forte: 1 }),
 };
 
 // n = vida, força, defesa, rapidez no nível 1; s = quanto sobe por nível; aprende[nível] = golpe; fig = o número da figura (folha×6 + linha; a evolução é a seguinte)
@@ -112,7 +119,16 @@ export const MATO = {
   toupeira: { nome: 'Toupim', el: 'terra', fig: 27, n: [44, 10, 11, 7, 9], s: [7.4, 1.6, 1.7, 0.6, 1.5], golpes: ['cavucada', 'lama'] },
   coruja: { nome: 'Pufim', el: 'ceu', fig: 28, n: [36, 9, 9, 10, 10], s: [6, 1.6, 1.5, 0.9, 1.7], golpes: ['bicadinha', 'cantiga'] },
   lebre: { nome: 'Lebrilho', el: 'luz', fig: 29, n: [34, 10, 8, 12, 10], s: [5.8, 1.7, 1.4, 1, 1.7], golpes: ['pulo', 'brilho'] },
+  // Nogueiral, a mata (nível 10 em diante). Galhardo e Quebranoz são 1ªs evoluções: do mesmo tamanho, mais fortes e mais detalhados
+  galhim: { nome: 'Galhim', el: 'folha', fig: 30, n: [36, 10, 9, 11, 10], s: [5.0, 1.5, 1.2, 1, 1.6], golpes: ['chifrinho', 'brotar'] },
+  galhardo: { nome: 'Galhardo', el: 'folha', fig: 31, n: [42, 11, 10, 10, 10], s: [5.8, 1.7, 1.35, 0.9, 1.6], golpes: ['galhada', 'copa'] },
+  caranoz: { nome: 'Caranoz', el: 'terra', fig: 32, n: [42, 9, 12, 6, 9], s: [5.6, 1.5, 1.6, 0.6, 1.5], golpes: ['rolanoz', 'fechanoz'] },
+  quebranoz: { nome: 'Quebranoz', el: 'terra', fig: 33, n: [44, 12, 11, 8, 8], s: [6.0, 1.75, 1.45, 0.7, 1.4], golpes: ['investida', 'quebranoz'] },
+  sapumelo: { nome: 'Sapumelo', el: 'luz', fig: 34, n: [38, 9, 9, 9, 11], s: [5.3, 1.5, 1.3, 0.8, 1.7], golpes: ['linguinha', 'esporos'] },
+  bicatoco: { nome: 'Bicatoco', el: 'ceu', fig: 35, n: [34, 11, 8, 12, 10], s: [4.8, 1.6, 1.15, 1.05, 1.6], golpes: ['toctoc', 'tamborilada'] },
 };
+export const evoluida = (fig) => fig > 5 && fig % 2 === 1 && ![25, 27, 29, 35].includes(fig); // as figuras que já evoluíram: um tiquinho maiores
+export const plural = (n) => (/m$/.test(n) ? n.slice(0, -1) + 'ns' : /[zs]$/.test(n) ? n : n + 's');
 export const ITENS = {
   fruta: { nome: 'Fruta doce', diz: 'Cura metade da vida de um amigo.', preco: 12 },
   cha: { nome: 'Chá de hortelã', diz: 'Devolve 4 de fôlego.', preco: 10 },

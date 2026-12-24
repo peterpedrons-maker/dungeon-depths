@@ -1,6 +1,6 @@
 // Lutas simuladas para medir o equilíbrio: node tools/simula.mjs
 import * as R from '../src/regras.js';
-const TIMES = Object.values(R.TIMES).map((t) => t.ids), M = Object.keys(R.MATO), um = (a) => a[Math.floor(Math.random() * a.length)];
+const TIMES = Object.values(R.TIMES).map((t) => t.ids), M = Object.keys(R.MATO).slice(0, 6), NOG = Object.keys(R.MATO).slice(6), um = (a) => a[Math.floor(Math.random() * a.length)];
 function escolhe(L, u, modo) {
   const gs = u.golpes.filter((g) => R.podeUsar(u, g)), dele = R.vivos(L, false), meus = R.vivos(L, true);
   if (modo === 'simples') return { tipo: 'golpe', id: u.golpes[0], alvo: dele[0].k };
@@ -17,9 +17,9 @@ const JEITO = { vitral: [4], cobalto: [1, 3], trisco: [3, 4], telhinho: [2, 0], 
 const feito = (id, nv, modo) => { const f = R.novoParceiro(id, nv); for (let i = 1; i < nv; i++) f.treino[modo === 'bem' ? JEITO[id][i % JEITO[id].length] : Math.floor(Math.random() * 5)]++; f.lutas = nv * 2; f.laco = 45; f.cansou = 2; if (nv >= R.NV_EVOLUI) R.evolui(f); return f; };
 export const joga = (time, grupo, modo) => { const L = R.criaLuta(time, grupo); let n = 0; while (!L.fim && n++ < 400) { const u = R.vez(L); if (u.nosso) R.age(L, escolhe(L, u, modo)); else R.ageMato(L); } return { L, n, fim: L.fim }; };
 const N = 1500; let ruim = 0;
-for (const [nv, ini] of [[1, 1], [2, 2], [4, 4], [6, 6], [8, 8], [4, 6], [1, 4]]) for (const modo of ['bem', 'acaso', 'simples']) {
+for (const [nv, ini] of [[1, 1], [2, 2], [4, 4], [6, 6], [8, 8], [4, 6], [1, 4], [9, 10], [11, 11], [13, 13]]) for (const modo of ['bem', 'acaso', 'simples']) {
   let v = 0, t = 0, vida = 0, cai = 0, preso = 0;
-  for (let i = 0; i < N; i++) { const time = TIMES[i % TIMES.length].map((id) => feito(id, nv, modo)), r = joga(time, [0, 1, 2].map(() => ({ id: um(M), nivel: ini })), modo); if (r.fim === 'venceu') v++; if (!r.fim) { preso++; if (preso === 1) console.log('PRESA', modo, r.L.u.map((u) => `${u.nome} ${u.vida}/${u.max} f${u.folego}`).join(' · ')); } t += r.n; const ns = r.L.u.slice(0, 3); vida += ns.reduce((s, u) => s + u.vida / u.max, 0) / 3; cai += ns.filter((u) => u.vida <= 0).length; }
+  for (let i = 0; i < N; i++) { const time = TIMES[i % TIMES.length].map((id) => feito(id, nv, modo)), r = joga(time, [0, 1, 2].map(() => ({ id: um(ini > 9 ? NOG : M), nivel: ini })), modo); if (r.fim === 'venceu') v++; if (!r.fim) { preso++; if (preso === 1) console.log('PRESA', modo, r.L.u.map((u) => `${u.nome} ${u.vida}/${u.max} f${u.folego}`).join(' · ')); } t += r.n; const ns = r.L.u.slice(0, 3); vida += ns.reduce((s, u) => s + u.vida / u.max, 0) / 3; cai += ns.filter((u) => u.vida <= 0).length; }
   ruim += preso; console.log(`time nv ${nv} × mato nv ${ini} · ${modo.padEnd(7)} vence ${((100 * v) / N).toFixed(0).padStart(3)}% · vezes ${(t / N).toFixed(1)} · vida que sobra ${((100 * vida) / N).toFixed(0)}% · cansados ${(cai / N).toFixed(2)}`);
 }
 for (const [t, d] of Object.entries(R.TIMES)) console.log(t.padEnd(12), [1, 3, 5, 7, 9].map((nv) => { let v = 0, vida = 0, n = 0, ac = 0; for (let i = 0; i < 700; i++) { const g = () => [0, 1, 2].map(() => ({ id: um(M), nivel: nv })), T = (m) => d.ids.map((k) => feito(k, nv, m)), r = joga(T('bem'), g(), 'bem'); v += r.fim === 'venceu'; n += r.n; vida += r.L.u.slice(0, 3).reduce((s, u) => s + u.vida / u.max, 0) / 3; ac += joga(T('acaso'), g(), 'acaso').fim === 'venceu'; } return `nv${nv} ${(v / 7).toFixed(0)}% (sobra ${(vida / 7).toFixed(0)}%, ${(n / 700).toFixed(0)} vezes; ao acaso ${(ac / 7).toFixed(0)}%)`; }).join(' · '));
