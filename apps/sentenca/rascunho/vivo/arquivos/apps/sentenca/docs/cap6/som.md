@@ -185,6 +185,41 @@ Da família das três primeiras: a mesma orquestra gravada, a mesma sala, e cada
 - **O riso dele** é de uma gravação antiga, abafada.
 - **O silêncio dos planos 5 e 6** é total: quem estiver sem fone pode achar que o som falhou. É o que o roteiro pede.
 
-## 12. Em aberto
+## 12. Salas 5 e 6 (24/12; falta o ouvido do Pedro)
+Sem música e sem arquivo novo: tudo sai das gravações que o jogo já tem (`audioCap6.ts`, `rooms/c6som.ts`; os três laços do elevador, em `CORRE5` de `audioCap5.ts`).
+
+**Sala 5, «Natureza-Morta»**
+- **O ar** é seco e de perto, como papel: reverberação curta e abafada (a da s4 é comprida e clara). De longe em longe (26 a 65 s) uma folha de rocha estala, ou uns grãos escorrem dela (`c6seco`).
+- **O elevador da cidade** (`somDoElevador`, a cada quadro, com a altura da laje): a corrente estica e a laje acorda (`c6sai`); corre em dois laços escuros que seguem a velocidade dela
+  (`c6ferro`, `c6laje`); no meio do poço o contrapeso cruza (`c6contra`, `c6cruza`); assenta, e a corrente ainda balança (`c6para`). Quem espera no outro andar a ouve chegar de longe.
+- **A cidade chega com a altura:** a água dela, a caverna, alguém que escreve a giz, pés de areia. Entra a uns 10 m do alto, e a laje fica mais leve ali para ela aparecer; descendo, some. A
+  água, a caverna e o giz são as mesmas gravações da cidade. Nenhum sino: ele é o sinal das histórias do Contador.
+- **Na 1ª subida**, a laje do corredor se recolhe na parede (`elevAbre`, 1,3 s). O dado e o controle reagem como a uma porta.
+
+**Sala 6, «Horário de Visita»**
+- **A legenda, «Passos que não são meus.»:** parados, os seis não fazem som nenhum, e quem entra só os acha parados. Por isso os passos se ouvem **antes** de entrar, da porta do leste da s5 e no
+  corredor: dois andam lá dentro, e param no instante em que se cruza a porta. Só enquanto ninguém andou na frente do jogador e a sala não está resolvida.
+- **Os passos dos seis** saem de onde cada um está, no instante em que o pé toca o chão, até 21 m; ouvem-se os dois mais perto **dos que andam**. (Com a regra da s1, quem esperava parado mais
+  perto calava quem andava.) Só soam depois de uma lâmina riscada: enquanto se pensa, nada.
+- **Dois se acham no lugar de uma lâmina** (`acham`): o ar que se prende, dois panos que se encostam, o ar que se solta, e duas vozes baixas, uma quinta. É igual em todos os encontros.
+- **O eco do canto** se ajeita a cada 38 a 85 s, até 7 m (`c6canto`). Os gestos de resposta dele são calados.
+- **O ar encanado:** um fio por cima das lâminas, e um pouco mais por onde uma deixou de ser.
+- As lâminas, a porta, a recusa e a gema usam os sons de sempre.
+
+| som | LUFS | som | LUFS |
+|---|---|---|---|
+| a laje sai / corre / assenta | -19 / -27 a -33 / -21 | dois se acham | -28 |
+| o contrapeso cruza | -24 | passo de um eco a 4 m / a 8 m, atrás de uma lâmina | -35 / -41 |
+| a laje do corredor | -23 | passos antes de entrar | -33 |
+| a folha de rocha | -39 | o eco do canto | -41 |
+
+O ar parado (LUFS médio): a s5 -56; no alto do elevador -36; a s6 -52, e -47 ao lado de uma lâmina aberta. (O passo do jogador na pedra: -28.)
+
+**O que pode estar fraco**
+- **No celular,** a laje correndo e o ar encanado são graves e quase somem; o eco do canto também.
+- **Os passos antes de entrar** duram pouco para quem passa correndo: o corredor tem 4 m.
+- **O encontro** é o mais arriscado: as duas vozes podem soar a prêmio, e a sala não quer dizer que foi a coisa certa. Se incomodar, tirar só as vozes: ficam o ar e os panos.
+
+## 13. Em aberto
 - **O tema do Escrivão nas s8 e s14.** Ele não obedece à regra da música: se uma sala o chamar, toca, como nas salas 10 e 15 do capítulo 5. Decidir quando essas salas existirem: o
   tema de sempre, uma versão mais nua, ou nada.

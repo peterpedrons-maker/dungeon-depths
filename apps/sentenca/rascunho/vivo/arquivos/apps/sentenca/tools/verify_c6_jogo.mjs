@@ -1,9 +1,11 @@
 // AS SALAS DO CAPÍTULO 6 NO JOGO (?cap6=1): o portão do abismo, a solução de cada sala com o teclado e o arremesso de verdade (engine/nao.ts), a porta que
 // abre, e erros que a Casa recusa. PEDE SERVIDOR: npx vite --config vite.nohmr.config.ts --port 5321 --strictPort
-// Uso: node tools/verify_c6_jogo.mjs [--url http://127.0.0.1:5321/] [--fotos <pasta>] [--sala portao|papelempe|porumtriz|bocafechada|amaisnova|retrato|corrente|altar|salvo]. A prova da resposta única é dos
+// Uso: node tools/verify_c6_jogo.mjs [--url http://127.0.0.1:5321/] [--fotos <pasta>] [--sala portao|papelempe|porumtriz|bocafechada|amaisnova|retrato|corrente|letramiuda|fundo|altar|salvo]. A prova da resposta única é dos
 // verificadores de cada sala (tools/verify_c6_*.mjs).
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { desenhar } from '../src/scene/gizPontos.js';
 const args = process.argv.slice(2);
 const opt = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] : undefined);
 const URL0 = opt('--url') ?? 'http://127.0.0.1:5321/';
@@ -641,7 +643,192 @@ async function segredo({ page, i, ate, vai, foto, naMao }) {
   await page.keyboard.press('e');
   ok(await ate(() => window.__c6corrente().gema, null, 30000), 's6, segredo: é do jogador');
 }
-const TODAS = { portao, papelempe, porumtriz, bocafechada, amaisnova, retrato, corrente, altar, salvo };
+// s7, «Letra Miúda»: a leitura que a Casa faz sozinha, o quadro parado durante a leitura, o par óbvio que falha, a recusa, e a solução inteira com arremessos de verdade
+async function letramiuda() {
+  const { page, i, ate, foto, vai, risca, recolhe, anda, naMao } = await abre('cap6=1&ir=letramiuda', 'Letra Miúda');
+  const e = () => page.evaluate(() => window.__c6letra());
+  const S = (await e()).SALA;
+  const POCO = 'const P = () => window.__c6letra().mundo.pocos.map((p) => (p.porta ? "a" : "f") + (p.cima ? "C" : "") + (p.placa ? "P" : "")).join(" ")';
+  const pocos = () => page.evaluate(`(() => { ${POCO}; return P(); })()`);
+  const Y = Object.fromEntries(S.leis.map((l, k) => [l.id, S.quadro.ys[k]]));
+  // onde está a coisa: a 1ª palavra da lei, ou o NÃO dela
+  const alvo = (id) => page.evaluate((id) => window.__mdd.rooms && window.__c6letraAlvos()[id], id);
+  const risque = async (id) => {
+    const a = await alvo(id);
+    return risca(id, -3.2, a[2], a[0], a[1], a[2]);
+  };
+  const puxa = async () => {
+    const n = (await e()).leituras;
+    await vai(S.alavanca[0] + 1.05, S.alavanca[1], S.alavanca[0], 1, S.alavanca[1]);
+    await ate(() => window.__mdd.inv().prompt === 'Puxar', null, 12000);
+    await page.keyboard.press('e');
+    return ate((n) => window.__c6letra().leituras > n, n, 60000);
+  };
+  await foto('s7_entrada');
+  ok((await e()).leituras === 0 && (await pocos()) === 'fC f fC', 's7: do patamar, a máquina está parada');
+  await vai(1.6, -9, -7, 2.4, -6.5);
+  ok(await ate(() => window.__c6letra().lendo?.i === 2 && window.__c6letra().mundo.tampa, null, 60000), 's7: no chão, a Casa lê o quadro uma vez, sozinha; a portinhola do quadro abre');
+  await foto('s7_leitura');
+  ok(await ate(() => window.__c6letra().leituras === 1, null, 60000) && (await pocos()) === 'fC f fC' && !(await e()).mundo.tampa, 's7: e tudo acaba como estava');
+  // O PAR ÓBVIO: calar a de QUEBRAR; a outra está debaixo da portinhola fechada
+  ok(await risque('quebra'), 's7: o dado se crava na de QUEBRAR');
+  await recolhe(1);
+  ok(await ate(() => window.__mdd.nao().eco?.id === 'quebra'), 's7: que fica com o eco');
+  await naMao();
+  ok(!(await risca('queima', -3.2, S.quadro.z, -7.5, Y.queima, S.quadro.z)), 's7: a que está debaixo da portinhola fechada não se risca');
+  await naMao();
+  ok(await puxa() && (await pocos()) === 'fCP f fCP', `s7: com uma calada, dois poços se enchem (${await pocos()}); o do fogo, não`);
+  await vai(S.mundo.saida.x, -1.1, S.mundo.saida.x, 1.3, 0);
+  await ate(() => window.__mdd.inv().prompt === 'Tentar abrir', null, 8000);
+  await page.keyboard.press('e');
+  ok(await ate(() => { const n = window.__mdd.nao(); const m = window.__c6letra().mundo; return !n.dado && !n.eco && m.pocos.every((p) => !p.placa) && m.pocos[0].cima; }, null, 40000), 's7: a Casa recusa, e a máquina volta ao começo');
+  await naMao();
+  await page.waitForTimeout(3500);
+  // A RESPOSTA
+  ok(await risque('fecha'), 's7: 1ª leitura: a de FECHAR');
+  await recolhe(1);
+  ok(await ate(() => window.__mdd.nao().eco?.id === 'fecha'), 's7: com o eco');
+  ok(await risque('abre.nao'), 's7: e o NÃO de dentro da de ABRIR, com o dado');
+  await puxa();
+  ok((await pocos()) === 'fC a fC', `s7: a do fogo abre, e fica (${await pocos()})`);
+  await recolhe(6);
+  ok(await risque('poe.nao'), 's7: 2ª leitura: o dado passa para o NÃO da de COLOCAR; a de FECHAR continua com o eco');
+  // com a leitura correndo, o dado recolhido não devolve a palavra
+  await vai(S.alavanca[0] + 1.05, S.alavanca[1], S.alavanca[0], 1, S.alavanca[1]);
+  await ate(() => window.__mdd.inv().prompt === 'Puxar', null, 12000);
+  await page.keyboard.press('e');
+  await ate(() => window.__c6letra().lendo);
+  await page.keyboard.press('6');
+  await page.evaluate(() => window.__mdd.act());
+  await naMao();
+  const meio = await page.evaluate(() => ({ lendo: !!window.__c6letra().lendo, r: window.__c6letra().riscos }));
+  ok(!meio.lendo || meio.r.poe === 'n', `s7: recolhido no meio da leitura, o que estava riscado só volta no fim (${JSON.stringify(meio)})`);
+  await ate(() => !window.__c6letra().lendo, null, 60000);
+  ok((await pocos()) === 'a aP a' && (await e()).mundo.tampa, `s7: a pedra do poço do fogo, na placa; e a portinhola do quadro, aberta (${await pocos()})`);
+  await foto('s7_meio');
+  ok(await ate(() => !window.__c6letra().riscos.poe, null, 8000), 's7: acabada a leitura, a palavra volta');
+  ok(await risque('quebra'), 's7: 3ª leitura: as duas de QUEBRAR');
+  await recolhe(1);
+  ok(await ate(() => window.__mdd.nao().eco?.id === 'quebra'), 's7: uma com o eco');
+  ok(await risque('queima'), 's7: a outra, pela portinhola aberta, com o dado');
+  await puxa();
+  ok((await pocos()) === 'fC fP fC' && !(await e()).mundo.tampa, `s7: (${await pocos()}); a portinhola fechou por cima do dado`);
+  ok((await page.evaluate(() => window.__c6letra().riscos.queima)) === 'x', 's7: que continua cravado');
+  await puxa();
+  ok((await pocos()) === 'fCP fP fCP' && (await e()).aceita, `s7: 4ª leitura, sem mexer em nada: as três placas cheias (${await pocos()})`);
+  await foto('s7_cheia');
+  const n0 = await page.evaluate(() => window.__mdd.recusas?.().n ?? 0);
+  await vai(S.mundo.saida.x, -1.1, S.mundo.saida.x, 1.3, 0);
+  await ate(() => window.__mdd.inv().prompt === 'Tentar abrir');
+  await page.keyboard.press('e');
+  ok(await ate(() => window.__c6letra().resolvida && window.__c6letra().porta >= 1), 's7: a porta abre');
+  ok((await page.evaluate(() => window.__mdd.recusas?.().n ?? 0)) === n0, 's7: sem recusa');
+  await recolhe(6);
+  ok(await anda(S.mundo.saida.x, -1.3, S.mundo.saida.x, 8, 2.4), 's7: e passa-se por ela');
+  await page.close();
+  const { cx, ate: a } = await salva('Letra Miúda', { room: i, x: 0, z: -6, solvedHere: true }, [...MARCOS, 'cidade6', 'vida6', 'visita6']);
+  ok(await a(() => window.__c6letra().porta >= 1 && window.__c6letra().aceita && !window.__c6letra().lendo), 's7: salva resolvida, volta com a porta aberta e as três placas cheias; a Casa não lê mais nada');
+  await cx.close();
+}
+
+// s8, «Lá no Fundo» («Roupa no Varal»): a cena do Contador inteira (com quem sai no meio), a conversa a giz com ela, o ponto, a sala vazia na volta, e o jogo salvo no meio
+async function fundo() {
+  const LEX = JSON.parse(readFileSync(new URL('../src/story/lexicon.json', import.meta.url), 'utf8'));
+  const g = (id) => (Array.isArray(LEX) ? LEX : LEX.words).find((w) => w.id === id).g;
+  const { page, i, ate, vai, foto, anda, naMao, face } = await abre('cap6=1&ir=lanofundo', 'Lá no Fundo');
+  const e = () => page.evaluate(() => window.__c6fundo());
+  const flag = (f, ms = 60000) => ate((f) => window.__mdd.flags()[f] === true, f, ms);
+  await foto('s8_entrada');
+  ok((await e()).presente && !(await e()).frase.some(Boolean), 's8: os dois estão lá, e ele ainda não disse nada');
+  // ELE: a frase; sai no meio; volta; os dedos; o gesto sem que se olhe; de novo; e o olhar
+  const DIANTE = [3.7, -17.6, 4.1, 1.6, -14.7];
+  await vai(...DIANTE);
+  ok(await flag('conta6frase'), 's8: a 6 m e com ele na tela, a cabeça vira palavra, e a frase fica');
+  ok((await e()).frase.every(Boolean), 's8: as quatro riscadas na pedra');
+  await vai(0.5, -19.3, -3, 1.6, -25);
+  await page.waitForTimeout(9000);
+  ok(!(await page.evaluate(() => window.__mdd.flags().conta6dedos)), 's8: longe do olhar dele, ele para, e a conta espera');
+  await vai(...DIANTE);
+  ok(await flag('conta6numero'), 's8: o 1º pensamento');
+  ok(await flag('conta6dedos'), 's8: de volta, segue da conta: os cinco dedos, o peito, a mão que se fecha');
+  // (olhando para o lado contrário do vão)
+  await vai(3.4, -17.4, 6.6, 1.6, -14.7);
+  ok(await ate(() => window.__c6fundo().aponta, null, 30000), 's8: aponta');
+  ok(await ate(() => !window.__c6fundo().aponta, null, 40000) && !(await page.evaluate(() => window.__mdd.flags().conta6)), 's8: ninguém olhou: baixa o braço');
+  await vai(0.5, -19.3, 4.1, 1.6, -14.7);
+  await page.waitForTimeout(1500);
+  await vai(...DIANTE);
+  ok(await ate(() => window.__c6fundo().aponta, null, 40000), 's8: volta-se a ele, e aponta outra vez, sem a conta');
+  await foto('s8_aponta');
+  await vai(3.4, -17.4, -7.35, 1, -2.5);
+  ok(await flag('conta6', 20000), 's8: olha-se para o fundo, e ela está lá');
+  await foto('s8_vao');
+  ok(await flag('varal6fundo'), 's8: o 2º pensamento');
+  // O DADO quica nela
+  await naMao();
+  await face(6);
+  await vai(-6, -7.5, -7.3, 0.8, -2.6);
+  await page.waitForTimeout(400);
+  await page.evaluate(() => window.__mdd.act());
+  await page.waitForTimeout(3500);
+  ok(await page.evaluate(() => !window.__mdd.nao().dado), 's8: o dado quica nela');
+  await page.evaluate(() => window.__mdd.act());
+  await naMao();
+  // ELA
+  await vai(-5.4, -4.4, -7.3, 1, -2.5);
+  ok(await flag('varal6', 30000) && (await e()).parou, 's8: a 3 m, para de escrever');
+  await foto('s8_ela');
+  const casas = (await e()).casas;
+  const limpa = () => page.evaluate(() => window.__c6fundoLimpa());
+  const escreve = async (ws) => {
+    await limpa();
+    await page.evaluate(() => window.__mdd.tool('chalk'));
+    for (let k = 0; k < ws.length; k++) {
+      const c = casas[k];
+      await vai(c.c[0], c.c[2] - 1.4, c.c[0], c.c[1], c.c[2]);
+      await page.waitForTimeout(450);
+      await page.evaluate(([i, c, pts]) => {
+        for (const [u, v] of pts) window.__mdd.stroke([window.__mdd.ndc(...window.__mdd.w(i, c.c[0] + c.r[0] * u, c.c[1] + v, c.c[2] + c.r[2] * u))]);
+      }, [i, c, desenhar(g(ws[k]), 0.13, 0.22)]);
+      ok(await ate(([k, w]) => window.__c6fundo().lidas[k] === w, [k, ws[k]], 8000), `s8: a casa ${k + 1} lê ${ws[k]}`);
+    }
+    await vai(-4.6, -4.5, -7.3, 1, -2.5);
+  };
+  const resposta = (r) => ate((r) => { const q = window.__c6fundo(); return !q.ocupada && q.naParede === r; }, r, 60000);
+  await escreve(['voce', 'igual', 'vida']);
+  ok(await resposta('devolve'), 's8: VOCÊ VIVER: ela devolve a pergunta');
+  await foto('s8_devolve');
+  await escreve(['voce', 'ver', 'mem']);
+  ok(await resposta('esquece'), 's8: VOCÊ LEMBRAR: EU ESQUECER');
+  await foto('s8_esquece');
+  await escreve(['voce', 'nome']);
+  ok(await ate(() => window.__c6fundo().ocupada, null, 20000) && (await resposta('esquece')), 's8: VOCÊ NOME: lê, a mão fica no ar, e nada se escreve');
+  // O PONTO
+  await vai(-5.2, -8.2, -6.95, 1.3, -1.97);
+  ok(await flag('varal6ponto', 40000) && (await e()).ponto, 's8: afasta-se, e a palavra que ela começa vira um ponto');
+  ok(await flag('varal6soponto', 30000), 's8: o 3º pensamento');
+  await foto('s8_ponto');
+  ok(await ate(() => !window.__c6fundo().parou, null, 20000), 's8: e ela volta às fileiras');
+  // A SAÍDA, aberta; e a volta
+  ok(await anda(6.5, -1.3, 6.5, 8, 2.4), 's8: a saída está aberta');
+  await page.evaluate((i) => window.__mdd.goto(i - 1), i);
+  ok(await flag('varal6fim', 20000), 's8: com ele fora da sala, os dois se vão');
+  await vai(-5.4, -6.5, -7, 1, -2);
+  await page.waitForTimeout(1500);
+  const f = await e();
+  ok(!f.presente && f.ponto && f.frase.every(Boolean) && f.naParede === 'esquece', 's8: de volta: a frase dele, o ponto e a última resposta; ninguém');
+  await foto('s8_vazia');
+  ok(await anda(-7.35, -4.4, -7.35, -1, 1.6), 's8: e passa-se por onde ela estava');
+  await page.close();
+  // SALVO NO MEIO: a frase feita, a conta por fazer
+  const { page: p, cx, ate: a } = await salva('Lá no Fundo', { room: i, x: 0.5, z: -16 }, [...MARCOS, 'cidade6', 'vida6', 'visita6', 'conta6frase', 'conta6numero']);
+  ok(await a(() => { const q = window.__c6fundo(); return q.presente && q.frase.every(Boolean); }), 's8: salvo depois da frase, ela está na pedra');
+  await p.evaluate((i) => window.__mdd.placeIn(i, 3.7, -17.6, Math.PI, 0, 0), i);
+  ok(await a(() => window.__mdd.flags().conta6dedos === true), 's8: e ele segue da conta, sem repetir a frase');
+  await cx.close();
+}
+
+const TODAS = { portao, papelempe, porumtriz, bocafechada, amaisnova, retrato, corrente, letramiuda, fundo, altar, salvo };
 if (SO) await TODAS[SO]();
 else for (const f of Object.values(TODAS)) await f(); // (uma por vez: cada página monta a metade inteira do mundo)
 ok(erros.length === 0, `sem erros no navegador ${erros.slice(0, 2).join(' | ')}`);

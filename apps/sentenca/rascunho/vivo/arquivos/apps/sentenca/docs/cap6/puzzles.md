@@ -1,4 +1,4 @@
-# Capítulo 6 · Atravessar · os puzzles (projeto do `enigmista`): o motor, s1 «Papel em Pé» («Folha de Rosto»), s2 «Por um Triz» («Loja de Louça»), s3 «Boca Fechada» («Bico Calado»), s4 «A Mais Nova» («Quarto de Hóspedes»), s5 «Retrato» («Natureza-Morta») e s6 «Corrente de Ar» («Horário de Visita»)
+# Capítulo 6 · Atravessar · os puzzles (projeto do `enigmista`): o motor, s1 «Papel em Pé» («Folha de Rosto»), s2 «Por um Triz» («Loja de Louça»), s3 «Boca Fechada» («Bico Calado»), s4 «A Mais Nova» («Quarto de Hóspedes»), s5 «Retrato» («Natureza-Morta»), s6 «Corrente de Ar» («Horário de Visita»), s7 «Letra Miúda» e s8 «Lá no Fundo» («Roupa no Varal»)
 
 > 24/12. As duas primeiras salas da face 6 (NÃO), em graybox, atrás de `?cap6=1`. A regra: `docs/REGRAS_FACES.md` §4; a planta: `docs/cap6/planta.md`; a
 > régua: `docs/DIFICULDADE.md`; os textos: `docs/cap6/textos.md` (do `narrador`). As provas: `node tools/verify_nao.mjs` (a regra),
@@ -356,7 +356,118 @@ A forma já foi vista: na s1 há uma lâmina com MENOS UM.
 - Nada que marque uma lâmina «presa» por um par além dos dois nela.
 - A lâmina baixa com a mesma cara das que têm a marca; os dois lugares do avesso à altura do braço, sem nada na frente.
 
-## 8. O que foi conferido jogando
+## 8. s7 · «Letra Miúda» · a máquina de leis · faixa 4 · `tools/verify_c6_letramiuda.mjs`
+A regra é um arquivo só (`src/scene/leisRegra.js`), usado pela sala e pelo verificador.
+
+### 8.1 O que se vê
+Entra-se pelo norte, 2 m acima do chão. Na parede do oeste, um quadro com cinco leis e, ao lado, uma máquina de três poços atrás de uma grade. Cada poço tem uma portinhola de duas folhas a meia
+altura, uma tigela por baixo dela e uma placa no fundo; no do meio a tigela tem fogo. O quadro também tem uma portinhola, por cima da terceira lei. No leste, quatro lâminas com conversas, que não são leis.
+Uma alavanca no chão. A porta é no sul: **TODOS PLACA COM PEDRA ENTÃO ABRIR PORTA CONFIRMADO**.
+
+| | a lei | o que faz |
+|---|---|---|
+| 1 | ABRIR PORTA SEM FOGO | abre as portinholas que não têm fogo: o 1º e o 3º poço, e a do quadro. O que está em cima cai na placa |
+| 2 | QUEBRAR TODOS PEDRA | racha toda pedra que não esteja atrás de uma portinhola fechada |
+| 3 | QUEBRAR PEDRA COM FOGO | racha a pedra pousada no poço do fogo |
+| 4 | FECHAR TODOS PORTA | fecha tudo o que está aberto |
+| 5 | COLOCAR PEDRA ACIMA PORTA SEM FOGO | solta uma pedra em cima das portas sem fogo; com a portinhola aberta, a pedra cai direto na placa |
+
+### 8.2 A regra (toda à vista)
+1. Puxa-se a alavanca, e a Casa lê o quadro **de cima para baixo**. A linha clareia, e só então a coisa acontece.
+2. Uma lei riscada inteira não se lê. Riscado só o **NÃO de dentro de SEM**, a lei se lê ao contrário: COM.
+3. **Uma lei debaixo da portinhola fechada não se risca.** Também não se lê a olho, mas a Casa a cumpre do mesmo jeito.
+4. **Enquanto a Casa lê, o quadro está parado:** o dado quica nele, e o que estava riscado só volta quando a leitura acaba.
+5. O que a máquina fez fica feito de uma leitura para a outra.
+
+### 8.3 FECHAR e QUEBRAR
+A primeira leitura a Casa faz sozinha, quando ele chega ao chão, antes de riscar seja o que for. As portinholas abrem e a FECHAR as fecha; as pedras caem nas placas e a QUEBRAR as racha em degrau; a última
+lei põe outras no lugar, e **tudo acaba como começou**. A máquina gira em falso, e ele pode vê-la quantas vezes quiser. Isso ensina as duas palavras e não mostra nada da resposta: nenhum estado novo aparece.
+
+### 8.4 As ideias, e as suposições que caem
+- **«Riscar a lei que me atrapalha».** As que quebram são as que atrapalham. Riscá-las desde o começo enche duas placas, e a do fogo nunca: a única lei que trabalha para ela está escrita ao contrário.
+- **«A resposta é um par».** Nenhum par, por mais que se puxe, serve. São três leituras diferentes, e o mundo guarda o que cada uma fez.
+- **«A lei que fecha é minha inimiga».** Primeiro ela se cala, para o poço do fogo ficar aberto; depois é preciso que ela fale, ou não há onde pousar as pedras da última leitura.
+- **Quem fala por último ganha.** A de COLOCAR vem depois das que quebram: a pedra que ela põe no fogo já não ouve ninguém naquela leitura.
+
+### 8.5 A solução
+O raciocínio, da frente para trás: a pedra do fogo é a difícil. Para ela chegar lá, a portinhola do fogo tem de estar aberta e a lei de COLOCAR tem de dizer COM FOGO. Uma portinhola só fica aberta se a de FECHAR
+estiver calada. E, para a pedra ficar lá na leitura seguinte, as **duas** de QUEBRAR têm de estar caladas; a terceira só se alcança com a portinhola do quadro aberta.
+
+1. Na de FECHAR, o **NÃO (6)**; recolha com o **DE NOVO (1)**. Outra vez o **NÃO (6)**, no NÃO de dentro do SEM da **primeira** lei. **Puxe.** A do fogo abre, e fica aberta.
+2. Recolha o dado (a de FECHAR continua com o eco) e risque o NÃO de dentro do SEM da **última**. **Puxe.** A pedra cai na placa do fogo, depois de as de QUEBRAR já terem falado. A portinhola do quadro fica aberta.
+3. Recolha os dois. Risque a de **QUEBRAR TODOS** com um e a de **QUEBRAR COM FOGO** com o outro, pela portinhola aberta. **Puxe.** Tudo se fecha, a pedra do fogo fica, e há uma pedra em cima de cada um dos outros dois.
+4. Não mexa em nada. **Puxe.** As duas caem nas placas, e ninguém as quebra.
+5. **Tente abrir.**
+
+### 8.6 Os erros prováveis
+| o que faz | o que acontece |
+|---|---|
+| cala a de QUEBRAR TODOS e puxa | duas placas cheias; a do fogo, vazia, por mais que puxe |
+| cala as que quebram logo | não consegue: a terceira está debaixo da portinhola fechada |
+| vira a de ABRIR, sem calar a de FECHAR | a do fogo abre e bate outra vez |
+| vira as duas (a de ABRIR e a de COLOCAR) | a pedra pousa em cima da portinhola do fogo, já fechada: ali não serve |
+| puxa outra vez depois do passo 2, sem trocar os riscos | a pedra do fogo racha, e cai outra no lugar: tudo igual |
+| tenta a porta com duas placas | a Casa recusa, e a máquina volta ao começo |
+
+### 8.7 A sorte e a força bruta (medidas)
+- **23 situações** da máquina e 27 jeitos de riscar. A resposta mais curta tem **4 leituras e é uma só**; toda resposta, curta ou comprida, acaba na mesma situação.
+- **Ao acaso:** 1 em 291.600 em quatro leituras; 1 em 29.356 em doze. Muito abaixo do limite da régua (1 em 1.000), e da s6.
+- **À força, já sabendo as regras** e anotando tudo: 506 provas em média, cerca de **5,9 h**, contra ~25 min de pensar (**14 vezes**; os tempos por prova são estimativas).
+- **As meias-ideias não chegam** (cada uma provada): só leis inteiras; um risco só; sem virar a primeira; sem virar a última; a de FECHAR sempre calada, ou nunca; qualquer das que quebram sempre calada; um par fixo.
+
+**A régua:** I 3 · O 2 · M 3 · Inf 2 · F 3 = **13**, faixa 4, no pé dela. (O objetivo está escrito na porta, por isso O 2.)
+
+### 8.8 Nunca preso
+De todas as 23 situações se chega ao fim, sem recusa. A pé, tudo se alcança sem riscar nada. O dado cravado na terceira lei continua a voltar à mão com a portinhola fechada por cima.
+
+### 8.9 O que a arte não pode mudar
+- As cinco linhas do quadro inteiras à vista a partir da alavanca, na mesma ordem e na mesma parede; a terceira escondida só pela portinhola.
+- Ver, da alavanca, os três poços: a portinhola aberta ou fechada, a pedra em cima dela, a pedra na placa, a pedra rachada, e qual tem fogo. **Um fogo só.**
+- A linha clareia **antes** de a coisa acontecer, uma lei de cada vez.
+- As duas folhas da portinhola, encostadas e afastadas: é o desenho de FECHAR e de ABRIR. A racha em degrau: é o de QUEBRAR.
+- A portinhola do quadro com a mesma cara das outras: a lei de ABRIR PORTA SEM FOGO abre-a também, e é por isso que ele pode contar com ela.
+- Nada mais na sala que se pareça com portinhola, placa ou fogo.
+
+### 8.10 O orçamento
+**Feito:** os achados de FECHAR e de QUEBRAR (pagam as grades do capítulo 3 e o título de Dominó). A sala não tem gema, folha nem furo na planta.
+
+## 9. s8 · «Lá no Fundo» («Roupa no Varal») · cena, sem puzzle · `tools/verify_c6_fundo.mjs`
+A cena de `docs/cap6/textos.md` §10, inteira. O código: `rooms/c6fundo.ts` (o lugar), `rooms/varalCena.ts` (os dois roteiros) e `src/scene/varalRegra.js` (o que ela entende do giz: a leitura do Sofá, sem mudar a de lá, com
+duas respostas a mais).
+
+### 9.1 O lugar
+- **Da porta não se vê ninguém no fundo** (1.254 olhares do patamar e dos degraus medidos, nenhum). Vê-se o Contador, à esquerda.
+- **Do lugar do Contador, um vão de 16,7 m vai até ela.** Quem está diante dele já a tem no canto da tela.
+- A lâmina dele e a dela são lisas: o dado quica nos dois. Das outras quatro, três se riscam e uma tem a marca; nada na cena depende delas.
+- **A saída está aberta desde o começo,** e chega-se a ela sem passar a menos de 3 m dela.
+
+### 9.2 Os roteiros
+Os dois não esperam um pelo outro. O dele tem três pedaços (a frase, a conta, o gesto), 18,6 s da cabeça que vira ao braço esticado; cada pedaço acabado fica salvo. Quem se afasta mais de 10 m, ou não o vê por 3 s, encontra-o
+parado no fim do pedaço. O dela: escreve; para com ele a 3 m; conversa; e, uma vez no jogo, quando ele se afasta, faz o ponto.
+
+| escreve-se | ela |
+|---|---|
+| VOCÊ e ESCRIVÃO, ou VOCÊ e QUEM | NINGUÉM |
+| VOCÊ e LEMBRAR ou ESQUECER | EU ESQUECER, sem hesitar |
+| VOCÊ e VIVER ou VIDA | devolve a pergunta |
+| VOCÊ e NOME | a mão fica no ar, e desce |
+| CONDENADO | apaga |
+| AJUDAR | pousa o giz, e fica |
+| qualquer outra coisa | lê, olha, e nada |
+
+UM ZERO, LANÇAR, CASA com DADO, ELE, NÃO, BOATO e CONFIRMADO caem todos em «qualquer outra coisa», com o mesmo tempo: nenhuma reação empurra um final.
+
+### 9.3 Os marcos
+`conta6frase`, `conta6dedos` (a conta acabou; não estava no pedido, e guarda o segundo pedaço), `conta6`, `varal6`, `varal6ponto`, `varal6fim`; e os dos pensamentos: `conta6numero`, `varal6fundo`, `varal6soponto`.
+**Para a s13:** quem passou direto deixa os dois à espera. Ao entrar nela, basta `ctx.milestone('varal6fim')`: a s8 lê o marco e os tira.
+
+### 9.4 O que a arte não pode mudar
+- O lugar das seis lâminas, e o vão entre a do meio e a do oeste.
+- O corpo dela, sentada no chão, e a parede dela a seu lado. As casas à altura do braço, sem nada na frente, e nada que as aponte.
+- Ele na pedra lisa, com a frase ao lado; a mão aberta do lado de fora do corpo, à altura da cabeça.
+- Nenhuma luz mais forte nela: quem a mostra é o dedo dele.
+
+## 10. O que foi conferido jogando
 - **A caixa do pensamento da s4** (refeita com a linha gasta), medida em 844 × 390 e 740 × 360 (toque) e em 960 × 540: a última linha acaba a 71% da altura da tela, e a caixa começa a 80%.
 - **O caminho inteiro da entrada** (`verify_c6_jogo.mjs --sala altar`): a frase da s16, o altar, o NÃO no dado, o elevador sem a tela «continua», e, da porta da s14, a pé pelo lago até o
   portão, que sobe sem recarregar o jogo. **De um salto, sem andar:** o trecho entre o alto do elevador e a porta da s14.

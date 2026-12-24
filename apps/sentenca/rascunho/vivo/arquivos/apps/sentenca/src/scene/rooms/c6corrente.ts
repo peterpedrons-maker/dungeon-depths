@@ -6,7 +6,7 @@
 // A SOLUÇÃO: 1 (e fechar antes de os três darem a volta), 2, 1, 3, 2, 3; e no fim o dado e o eco na 4 e na comprida.
 // O JULGAMENTO: a argola. As cinco: o dado, o eco ou dois que se acharam. Senão, a recusa, e cada um volta ao seu lugar.
 // O SEGREDO (a gema 1): no canto do sudoeste, atrás da lâmina baixa que tem a marca, mora um que não anda. Entra-se pelo lado, com a comprida riscada; no avesso da baixa,
-// a mesma frase tem dois lugares para o giz. Não toca nas cinco. Graybox: a arte é do cenógrafo; os textos, do narrador.
+// a mesma frase tem dois lugares para o giz. Não toca nas cinco. A arte: c6correnteArte.ts (docs/cap6/arte.md).
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
 import { floorPlane, ST } from '../arch';
@@ -14,7 +14,7 @@ import { Batch } from '../peso';
 import { planPlace } from '../plan';
 import { argolaNaPorta } from '../argola';
 import { makeGemNiche } from '../firegrid';
-import { ecoWalker, makeEco, type Eco, type EcoPose } from '../ecos';
+import { ecoWalker, lerpPose, makeEco, type Eco, type EcoPose } from '../ecos';
 import { palavraNaCasa } from '../bocaRegra';
 import { anda, comeca, dentro, resolvida, segura, type SalaVisita, type Visita } from '../visitaRegra';
 import { WORDS } from '../../story/lexicon';
@@ -22,8 +22,11 @@ import { c4Mats, solido } from './c4kit';
 import { CASA_F, CASA_S, casaPontos } from './c4casaPontos';
 import { stairs } from './shell';
 import { olhaPara } from './c5kit';
-import { comeca6, lamina, mats6, TEMA6, type LaminaDef } from './c6kit';
+import { comeca6, lamina, TEMA6, type LaminaDef } from './c6kit';
+import { corredor6, emCinza, noQuadro } from './c6arte';
+import { caixaS6, comecaS6, DA_COMPRIDA, luzDaGente, paraLaS6, pedrasNoMeio, poseS6, remateS6, saidaS6, sombraS6 } from './c6correnteArte';
 import { passosDosEcos } from './c6som';
+import type { Inscription } from '../inscription';
 import type { Box, Ctx, Rect, Riscavel, Room } from '../types';
 import { C6_CORRENTE } from '../../story/c6textos';
 import { T } from '../../i18n';
@@ -86,10 +89,7 @@ const IDS = SALA.laminas.map((l) => l.id);
 const REGRA = SALA as unknown as SalaVisita;
 const LEXICO = WORDS as unknown as { id: string }[];
 
-// de pé, à espera: a mão na lâmina, a cabeça um pouco baixa; quando acham o outro, as duas mãos à frente. Ninguém olha para o jogador
-const ANDA: EcoPose = { lean: 0.04, head: 0.12, armR: [0.05, 0.08, 0.14], armL: [0.05, 0.08, 0.14] };
-const ESPERA: EcoPose = { lean: 0.03, head: 0.2, armR: [1.25, 0.04, 0.35], armL: [0.06, 0.08, 0.16] };
-const ACHOU: EcoPose = { lean: 0.05, head: 0.14, armR: [1.0, 0.02, 0.6], armL: [1.0, 0.02, 0.6] };
+const ANDA: EcoPose = { lean: 0.04, head: 0.12, armR: [0.05, 0.08, 0.14], armL: [0.05, 0.08, 0.14] }; // (as outras poses deles: c6correnteArte.ts. Ninguém olha para o jogador)
 const SENTADO: [number, EcoPose][] = [
   [0, { sit: 1, seat: 0.46, lean: 0.14, head: 0.05, armR: [0.55, 0, 0.8], armL: [0.55, 0, 0.8] }],
   [0.6, { sit: 1, seat: 0.46, lean: 0.18, head: -0.08, armR: [0.55, 0, 0.8], armL: [0.55, 0, 0.8] }],
@@ -104,15 +104,17 @@ const APONTA: [number, EcoPose][] = [[0, { sit: 1, seat: 0.46, lean: 0.1, head: 
 export function buildC6Corrente(ctx: Ctx): Room {
   comeca6();
   const kit = new Kit(TEMA6);
-  const M = mats6();
+  const A = comecaS6(SALA);
+  const M = { rocha: A.rocha };
   const M4 = c4Mats();
+  kit.slab = kit.stone = A.degrau;
   const B = new Batch();
   const boxes: Box[] = [];
   const rects: Rect[] = [];
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
   // ══ O CHÃO, O TETO E AS PAREDES ══
-  kit.add(floorPlane(X0, X1, Z0, Z1, 0, M4.slabs, 2 * ST));
+  kit.add(floorPlane(X0, X1, Z0, Z1, 0, A.chao, 2 * ST));
   {
     const c = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0 + 1.2, Z1 - Z0 + 1.2), M.rocha);
     c.rotation.x = Math.PI / 2;
@@ -127,10 +129,9 @@ export function buildC6Corrente(ctx: Ctx): Room {
   const comS7 = !!planPlace('Letra Miúda'); // i18n-ok (chave da planta: sem a s7, o corredor acaba numa folha de pedra, no escuro)
   const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 0, connected: comS7, fria: true, wallMat: M.rocha, uvScale: ST, thick: 0.45, frame: doorFrame('F', SALA.mundo.saida.x, X0, X1, Z0, Z1) });
   argolaNaPorta(door);
-  if (!comS7) B.stone(1.5, 2.4, 0.12, M.rocha, SALA.mundo.saida.x, 1.2, Z1 + 3.05); // (o fecho, enquanto a s7 não existe: uma folha lisa encostada)
 
   // ══ O PATAMAR (-134) e os degraus, para o sul ══
-  solido(B, kit.slab, boxes, rects, PAT.x0, 0, PAT.z0, PAT.x1, PAT.y, PAT.z1);
+  solido(B, A.piso, boxes, rects, PAT.x0, 0, PAT.z0, PAT.x1, PAT.y, PAT.z1);
   boxes.push(...stairs(kit, { x0: PAT.x0, x1: PAT.x1, zLow: DEG.zLow, zHigh: PAT.z1, yHigh: PAT.y, n: DEG.n }));
   const dp = (DEG.zLow - PAT.z1) / DEG.n;
   for (let k = 0; k < DEG.n; k++) {
@@ -139,48 +140,60 @@ export function buildC6Corrente(ctx: Ctx): Room {
   }
 
   // ══ OS BATENTES (a ponta das lâminas que não vão de parede a parede) ══
-  for (const [x0, z0, x1, z1] of SALA.batentes) solido(B, M.clara, boxes, rects, x0, 0, z0, x1, H, z1);
+  for (const [x0, z0, x1, z1] of SALA.batentes) solido(B, M.rocha, boxes, rects, x0, 0, z0, x1, H, z1);
 
   // ══ O CANTO DO SEGREDO ══ a lâmina baixa, com a marca; por fora, a frase inteira; no avesso, a mesma, com dois lugares lisos
   const AV = SALA.avesso;
   const [ax0, , az0, ax1, ah, az1] = AV.caixa;
-  solido(B, M.lamina, boxes, rects, ax0, 0, az0, ax1, ah, az1);
-  kit.inscribe({ words: AV.frase, x: (ax0 + ax1) / 2, y: 1.6, z: az0 - 0.012, nx: 0, nz: -1, size: 0.42, age: 0.1, seed: 6860 });
-  for (const [i, [w, x]] of (AV.talhadas as [string, number][]).entries()) kit.inscribe({ words: [w], x, y: AV.y, z: az1 + 0.012, nx: 0, nz: 1, size: AV.letra, age: 0.1, seed: 6863 + i });
+  solido(B, A.baixa, boxes, rects, ax0, 0, az0, ax1, ah, az1);
+  const escrita = (ins: Inscription, forca: number, alcance: number) => {
+    for (const q of ins.panels) emCinza(q.mat, 1.5);
+    A.U.daFrase(ins, { forca, alcance });
+  };
+  escrita(kit.inscribe({ words: AV.frase, x: (ax0 + ax1) / 2, y: 1.6, z: az0 - 0.012, nx: 0, nz: -1, size: 0.42, age: 0.1, seed: 6860 }), 2.3, 4.6);
+  for (const [i, [w, x]] of (AV.talhadas as [string, number][]).entries()) for (const q of kit.inscribe({ words: [w], x, y: AV.y, z: az1 + 0.012, nx: 0, nz: 1, size: AV.letra, age: 0.1, seed: 6863 + i }).panels) emCinza(q.mat, 1.5);
   const casas = AV.casas.map((x) => casaPontos(kit, B, M4, boxes, x, AV.y, az1, 0, 1));
-  solido(B, M.clara, boxes, rects, AV.banco[0], 0, AV.banco[1], AV.banco[2], 0.44, AV.banco[3]);
+  solido(B, M.rocha, boxes, rects, AV.banco[0], 0, AV.banco[1], AV.banco[2], 0.44, AV.banco[3]);
   const nicho = makeGemNiche(kit, ctx, AV.nicho[0], AV.nicho[1], AV.nicho[2], 1, 0, undefined, SALA.gema);
 
   // ══ A FRASE DA PORTA ══
-  kit.inscribe({ words: SALA.verga, x: SALA.mundo.saida.x, y: 3.5, z: Z1 - 0.03, nx: 0, nz: -1, size: 0.42, age: 0.05, seed: 6850 });
+  escrita(kit.inscribe({ words: SALA.verga, x: SALA.mundo.saida.x, y: 3.5, z: Z1 - 0.03, nx: 0, nz: -1, size: 0.42, age: 0.05, seed: 6850 }), 1.9, 4.6);
   B.flush(kit);
   kit.bake();
+  caixaS6(kit, A, SALA);
+  remateS6(kit, A, SALA);
+  const forro = saidaS6(kit, A, SALA, !comS7);
 
   // ══ A GENTE ══
   let solved = false;
   let doorK = 0;
   let gente: Visita[] = comeca(REGRA);
-  // (cada um se vê também através das lâminas, mais fraco: são luz, e a pedra é fina. Só de dentro da sala)
-  const atraves: THREE.Points[] = [];
-  const vulto = (e: Eco, longe: number) => {
+  // (cada um se vê também através das lâminas, mais fraco quanto mais pedra houver no meio: são luz, e a pedra é fina. Só de dentro da sala)
+  // (atrás das luzes de cada um, a sombra do corpo: a de cá e a que se vê pela pedra; de cada par, desenha-se uma)
+  const atraves: { e: Eco; p: THREE.Points; k: { value: number }; ca: ReturnType<typeof sombraS6>; la: ReturnType<typeof sombraS6>; onde: () => { x: number; z: number } }[] = [];
+  const vulto = (e: Eco, onde: () => { x: number; z: number }) => {
     kit.group.add(e.points);
     const m = e.points.material as THREE.ShaderMaterial;
     const m2 = new THREE.ShaderMaterial().copy(m);
-    m2.uniforms = { ...m.uniforms, uGain: { value: longe } };
+    const k = { value: 1 };
+    m2.uniforms = { ...m.uniforms, uGain: k };
     m2.depthTest = false;
     const p = new THREE.Points(e.points.geometry, m2);
     p.frustumCulled = false;
-    p.renderOrder = 5;
+    p.renderOrder = 6;
     p.userData.noPlan = p.userData.noCollide = true;
     e.points.add(p);
-    atraves.push(p);
+    const [ca, la] = [sombraS6(e.points.geometry, false), sombraS6(e.points.geometry, true)];
+    e.points.add(ca.p, la.p);
+    atraves.push({ e, p, k, ca, la, onde });
   };
+  const DE_CA = 2.4; // (o brilho de quem não tem pedra na frente)
   const corpos = gente.map((p, i) => {
-    const e = makeEco({ x: 0, z: 0, yaw: 0, keys: [[0, ESPERA]], period: 1, n: 210, color: 0xf0f0ee, gain: 1.7, seed: 6800 + i });
-    vulto(e, 1);
-    return { p, e, points: e.points, w: ecoWalker({ step: 0.38 }), yaw: 0, k: 0, x: 0, z: 0, pe: 0, passo: null as null | ((p: THREE.Vector3, pe: number, k: number) => void), dx: i % 2 ? 0.3 : -0.3 };
+    const e = makeEco({ x: 0, z: 0, yaw: 0, keys: [[0, ANDA]], period: 1, n: 230, color: 0xf0f0ee, gain: DE_CA, seed: 6800 + i });
+    vulto(e, () => e.points.position);
+    return { p, e, points: e.points, w: ecoWalker({ step: 0.38 }), yaw: 0, k: 0, x: 0, z: 0, pe: 0, espera: 0, passo: null as null | ((p: THREE.Vector3, pe: number, k: number) => void), dx: i % 2 ? 0.3 : -0.3 };
   });
-  passosDosEcos(ctx, corpos, SALA.laminas); // (docs/cap6/som.md)
+  passosDosEcos(ctx, corpos, SALA.laminas, true); // (docs/cap6/som.md)
   const poe = () => {
     corpos.forEach((c, i) => {
       c.p = gente[i];
@@ -189,21 +202,25 @@ export function buildC6Corrente(ctx: Ctx): Room {
       c.z = c.p.z;
       c.w.reset(c.x, c.z, c.yaw);
       c.k = c.p.junto ? 1 : 0;
+      c.espera = c.p.anda ? 0 : 1;
     });
   };
   poe();
   // o que não anda
-  const sentado = makeEco({ x: AV.senta[0], z: AV.senta[1], yaw: Math.PI, keys: SENTADO, period: 9, n: 220, color: 0xf0f0ee, gain: 1.7, seed: 6830 });
-  vulto(sentado, 1);
+  const sentado = makeEco({ x: AV.senta[0], z: AV.senta[1], yaw: Math.PI, keys: SENTADO, period: 9, n: 220, color: 0xf0f0ee, gain: DE_CA, seed: 6830 });
+  vulto(sentado, () => ({ x: AV.senta[0], z: AV.senta[1] }));
 
   // ══ AS LÂMINAS ══ (a que tem gente no lugar dela não volta; com a porta aberta, nenhuma volta mais)
-  const laminas = (SALA.laminas as LaminaDef[]).map((l, i) => lamina(kit, l, 6700 + i * 20, () => solved || dentro(REGRA, gente, l.id)));
+  const laminas = (SALA.laminas as LaminaDef[]).map((l, i) => lamina(kit, l, 6700 + i * 20, () => solved || dentro(REGRA, gente, l.id), A.U));
   boxes.push(...laminas.map((l) => l.box));
   const RISC: Riscavel[] = [
     ...laminas.flatMap((l) => (l.risc ? [l.risc] : [])),
     { id: 'baixa', caixa: { min: V(ax0, 0, az0), max: V(ax1, ah, az1) }, confirmado: true, riscar: () => {} }, // i18n-ok (um id)
   ];
   const aberta = (id: string) => ctx.nao.naoE(id);
+  const fechada = (id: string) => !aberta(id);
+  const paraLa = paraLaS6(kit, SALA); // (da s5, a comprida tapa tudo isto)
+  DA_COMPRIDA.tapa = () => ctx.here() && ctx.player.pos.x > SALA.laminas[0].c + 0.3 && fechada('V');
   // (o dado, o eco, ou dois que se acharam ali; quem só está passando não conta)
   const aceita = () => IDS.every((id) => ctx.nao.riscada(id) || segura(gente, id));
 
@@ -241,7 +258,8 @@ export function buildC6Corrente(ctx: Ctx): Room {
   };
 
   // ══ A LUZ ══
-  for (const [x, y, z, k] of [[-5, 5, -14, 9], [-5, 3.2, -6.4, 6], [-5, 3, -1.6, 5], [1.4, 4.4, -18, 11], [1.4, 4.4, -14, 11], [1.4, 4.4, -10, 11], [1.4, 4.4, -5, 12], [1.2, 3.4, -1.6, 7]]) kit.light(x, y, z, 0xe6e4de, k).shadow = false;
+  // (a pedra tem a luz da escrita e a da gente, que são conta: estas são só para as coisas, a mão e o dado)
+  for (const [x, y, z, k] of [[-5, 4.4, -13, 5], [-5, 3, -5.4, 5], [1.4, 3.6, -14, 6], [1.4, 3.6, -6, 6]]) kit.light(x, y, z, 0xe6e4de, k).shadow = false;
 
   const groundY = (x: number, z: number) => {
     if (x > PAT.x1 || z < PAT.z0 || z >= DEG.zLow) return 0;
@@ -268,6 +286,8 @@ export function buildC6Corrente(ctx: Ctx): Room {
     entranceY: PAT.y,
     exit: door.exit,
     entry: entrance.entry,
+    vistaSeguinte: () => doorK > 0 && noQuadro(ctx, [[SALA.mundo.saida.x - 1, Z1], [SALA.mundo.saida.x + 1, Z1]]),
+    dressCorridor: corredor6(),
     start: V(X0 + 0.9, PAT.y, SALA.mundo.entrada.z),
     startYaw: -Math.PI / 2, // (de frente para o leste)
     fog: { color: '#0a0a0c', near: 20, far: 44 },
@@ -313,22 +333,27 @@ export function buildC6Corrente(ctx: Ctx): Room {
     update(dt, t) {
       kit.tick(dt, t);
       if (ctx.dark() <= 0) {
-        for (const l of anda(REGRA, gente, aberta, dt)) if (l !== 'sala' && ctx.here()) ctx.sfx('piece');
+        for (const l of anda(REGRA, gente, aberta, dt)) if (l !== 'sala' && ctx.here()) ctx.sfx('cap6', 'acham', corpos.find((c) => c.p.junto === l && !c.k)?.e.points.position);
         // (as que têm gente dentro continuam sem ser, aconteça o que acontecer com o dado; resolvida, todas)
         for (const id of IDS) if ((solved || segura(gente, id)) && !aberta(id)) ctx.nao.espera(id);
       }
       for (const c of corpos) {
         const p = c.p;
-        c.k += ((p.junto ? 1 : 0) - c.k) * Math.min(1, dt * 3);
+        c.k += ((p.junto ? 1 : 0) - c.k) * Math.min(1, dt * (p.junto ? 1.6 : 6)); // (acham-se devagar)
         c.x = REGRA.faixas[p.faixa].x + c.dx * (1 - c.k);
         const quer = p.d > 0 ? 0 : Math.PI;
         c.yaw += Math.atan2(Math.sin(quer - c.yaw), Math.cos(quer - c.yaw)) * Math.min(1, dt * 5);
         c.w.update(c.x, p.z, c.yaw, dt);
         c.e.points.position.set(c.x, 0, p.z);
         c.e.points.rotation.y = c.yaw;
-        c.e.gesto([[0, c.w.pose(p.junto ? ACHOU : p.anda ? ANDA : ESPERA)]], 1, true);
+        c.espera += Math.sign((p.anda ? 0 : 1) - c.espera) * Math.min(Math.abs((p.anda ? 0 : 1) - c.espera), dt * 3.5);
+        // (a mão que estava na pedra acha a outra; e só depois as cabeças baixam, uma para a outra)
+        const P = poseS6(p.d);
+        const junto = lerpPose(P.palma, P.fica, Math.max(0, c.k * 2 - 1));
+        c.e.gesto([[0, c.w.pose(lerpPose(lerpPose(ANDA, P.espera, c.espera), junto, Math.min(1, c.k * 2)))]], 1, true);
         c.e.update(t);
         const f = Math.floor(c.w.phase * 2);
+        luzDaGente(A, SALA, fechada, corpos.indexOf(c), p, c.x, c.k, dt);
         if (f !== c.pe && p.anda && ctx.here()) c.passo?.(c.e.points.position, f, 1);
         c.pe = f;
       }
@@ -336,7 +361,20 @@ export function buildC6Corrente(ctx: Ctx): Room {
       // (através da pedra, só de dentro da sala; e no canto do segredo, não: ali se lê e se escreve)
       const q = ctx.player.pos;
       const ve = ctx.here() && q.x > X0 - 0.3 && !(q.x < SALA.laminas[0].c && q.z > az1);
-      for (const p of atraves) p.visible = ve;
+      const olho = ctx.aim().o;
+      for (const v of atraves) {
+        // (sem pedra no meio, basta o que se vê; com ela, um vulto mais apagado a cada pedra, que nunca some)
+        const n = pedrasNoMeio(SALA, fechada, olho, v.onde().x, v.onde().z);
+        const la = ve && n > 0;
+        (v.e.points.material as THREE.Material).visible = v.ca.p.visible = !la;
+        v.p.visible = v.la.p.visible = la;
+        v.k.value += ([DE_CA, 1.15, 0.85, 0.65][Math.min(3, n)] - v.k.value) * Math.min(1, dt * 6);
+        v.la.k.value += ([0.03, 0.036, 0.055, 0.075][Math.min(3, n)] - v.la.k.value) * Math.min(1, dt * 6);
+      }
+      const daPorta = noQuadro(ctx, [[SALA.mundo.saida.x - 1, Z1], [SALA.mundo.saida.x + 1, Z1]]);
+      forro.visible = doorK > 0 && daPorta;
+      paraLa.visible = ctx.here() || q.x > X0 - 0.6 || !fechada('V');
+      A.anda(kit);
       le(dt);
       nicho.update(dt, t);
       for (const l of laminas) l.anda(dt);

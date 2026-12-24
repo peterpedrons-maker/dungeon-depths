@@ -163,6 +163,13 @@ export function buildC6LetraMiuda(ctx: Ctx): Room {
   const portas = SALA.pocos.map((p) => portinhola((mx0 + mx1) / 2 - 0.05, MQ.porta, p.z, MQ.largura, mx1 - mx0 - 0.2, 0.16));
   const iTampa = LEIS.findIndex((l) => l.id === SALA.tampa.lei);
   const tampa = portinhola(Q.rect[2] + 0.07, Q.ys[iTampa], Q.z, Q.rect[3] - Q.rect[1], 0.08, 0.6);
+  // a luz da leitura: uma faixa atrás das palavras, da primeira à última (debaixo da portinhola fechada, sai pelas frestas)
+  const LF = Q.rect[3] - Q.rect[1] - 0.3;
+  const faixas = SALA.leis.map((_, i) => {
+    const m = solto(new THREE.Mesh(new THREE.PlaneGeometry(1, 0.66).rotateY(Math.PI / 2).translate(0, 0, -0.5), new THREE.MeshBasicMaterial({ color: 0xffe6b4, transparent: true, opacity: 0, depthWrite: false })));
+    m.position.set(Q.rect[2] + 0.007, Q.ys[i], Q.z + LF / 2);
+    return m;
+  });
   const poePorta = (p: Porta) => p.folhas.forEach((f, i) => (f.position.z = p.z + (i ? -1 : 1) * (p.larg / 4 + (p.k * p.larg) / 2)));
 
   // ══ AS PLACAS E AS PEDRAS ══
@@ -403,6 +410,7 @@ export function buildC6LetraMiuda(ctx: Ctx): Room {
   };
   const mostra = (m: Mundo) => ({ pocos: m.pocos.map((p) => ({ ...p })), tampa: m.tampa });
   const estado = () => ({ mundo: mostra(mundo), resolvida: solved });
+  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__c6letraAlvos = () => Object.fromEntries(RISC.filter((r) => r.alvo).map((r) => [r.id, r.alvo!.toArray()]));
   if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__c6letra = () => ({ ...estado(), lendo: lendo && { i: lendo.i, riscos: lendo.riscos }, leituras, riscos: riscosAgora(), aceita: querem(mundo), porta: doorK, SALA });
 
   return {
@@ -499,14 +507,13 @@ export function buildC6LetraMiuda(ctx: Ctx): Room {
           poePorta(p);
         }
       // a linha que a Casa lê clareia, palavra por palavra; as já lidas ficam a meio até o fim
-      linhas.forEach((ins, i) => {
+      faixas.forEach((_, i) => {
         const agora = lendo?.i === i && !!dita(LEIS[i], lendo.riscos);
         if (agora) acesa[i] = true;
         brilho[i] += ((agora ? 1 : acesa[i] ? 0.25 : 0) - brilho[i]) * Math.min(1, dt * (agora ? 14 : 5));
-        ins.panels.forEach((q, j) => {
-          const chega = agora ? cl((lendo!.t / CLAREIA) * ins.panels.length - j) : 1;
-          q.mat.emissiveIntensity = 1 + 3.2 * brilho[i] * chega;
-        });
+        const f = faixas[i];
+        if (agora) f.scale.z = Math.max(0.01, LF * cl(lendo!.t / CLAREIA));
+        (f.material as THREE.MeshBasicMaterial).opacity = 0.32 * brilho[i];
       });
       for (const l of laminas) l.anda(dt);
       if (solved && doorK < 1) {

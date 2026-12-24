@@ -12,7 +12,9 @@ import { Batch } from '../peso';
 import { CAP5, planPlace } from '../plan';
 import { solido } from './c4kit';
 import { caixa, comeca6, lamina, TEMA6, type LaminaDef } from './c6kit';
+import { arDoRetrato } from './c6som';
 import { corredor6, emCinza, noQuadro } from './c6arte';
+import { DA_COMPRIDA } from './c6correnteArte';
 import { corredorDaPorta } from './c6bocafechadaArte';
 import { caixaS5, comecaS5, contrapesoS5, corredorDaCidade, correntesS5, guarnicaoS5, muralS5, pocoS5, vidaS5 } from './c6retratoArte';
 import { diary, diaryStore } from '../../story/diary';
@@ -87,7 +89,7 @@ export function buildC6Retrato(ctx: Ctx): Room {
 
   // ══ O TERRAÇO DO OESTE (-133): da entrada ao elevador, e os degraus para a sala ══
   const [tx0, tz0, tx1, tz1] = TE.rect;
-  solido(B, kit.slab, boxes, rects, tx0, 0, tz0, tx1, TE.y, tz1);
+  solido(B, A.chao, boxes, rects, tx0, 0, tz0, tx1, TE.y, tz1);
   for (let k = 1; k < DG.n; k++) solido(B, kit.slab, boxes, rects, tx1 + (k - 1) * DG.piso, 0, DG.z0, tx1 + k * DG.piso, TE.y - (k * TE.y) / DG.n, DG.z1);
 
   // ══ O MURAL ══ a mesma pessoa, pequena, grande e velha, e a palavra ao lado (o relevo: c6retratoMural.ts)
@@ -158,7 +160,7 @@ export function buildC6Retrato(ctx: Ctx): Room {
   const laminas = (SALA.laminas as LaminaDef[]).map((l, i) => lamina(kit, l, 6760 + i * 10, undefined, A.U));
   caixaS5(kit, A, SALA);
   muralS5(kit, A, SALA);
-  pocoS5(kit, A, SALA);
+  const alto = pocoS5(kit, A, SALA);
   if (comS6) kit.group.add(corredorDaPorta((u, h, l) => V(X1 + u, h, SALA.mundo.saida.z + l), A.pecas, 6790, 0.5, 3.2));
   vidaS5(kit, SALA);
   boxes.push(...laminas.map((l) => l.box), mesaBox);
@@ -254,14 +256,14 @@ export function buildC6Retrato(ctx: Ctx): Room {
     faixaY: { min: -1.5 },
     mapRects: [[X0, Z0, X1, Z1], [px0, pz0, px1, pz1]],
     links: CAP5 ? [{ id: 'cidade6', at: { x: px0, z: mz, dx: -1, dz: 0 }, y: y1, own: true, quando: naBocaDoAlto, dress: corredorDaCidade() }] : undefined, // (o corredor de cima, até o do cais)
-    vistaSeguinte: () => noQuadro(ctx, [[X1, SALA.mundo.saida.z - 1], [X1, SALA.mundo.saida.z + 1]]),
+    vistaSeguinte: () => !DA_COMPRIDA.tapa() && noQuadro(ctx, [[X1, SALA.mundo.saida.z - 1], [X1, SALA.mundo.saida.z + 1]]),
     dressCorridor: corredor6(),
     start: V(X0 + 0.9, TE.y, SALA.mundo.entrada.z),
     startYaw: -Math.PI / 2, // (de frente para o leste)
     fog: { color: '#0a0a0c', near: 18, far: 42 },
     ambient: { color: 0x9a9aa2, intensity: 1.7 },
     boxes: [...boxes, ...kit.boxes],
-    ambience: { size: 0.7 },
+    ambience: arDoRetrato(ctx, V(mx, 0, mz), y0, y1, { x: X1, z: SALA.mundo.saida.z }), // (docs/cap6/som.md)
     surfaceAt: () => 'stone',
     eco: true,
     nao: true,
@@ -314,6 +316,7 @@ export function buildC6Retrato(ctx: Ctx): Room {
       elevador(dt);
       poeCab();
       A.anda(kit, cabY);
+      alto.visible = ctx.player.pos.x < px1 + 2.3; // (só se desenha de quem está ao pé do poço, nele ou na cidade)
       folha.visible = !!pg && pg.body.length > 0 && !tomada;
       pensa();
     },

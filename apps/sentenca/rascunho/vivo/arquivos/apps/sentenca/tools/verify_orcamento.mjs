@@ -147,6 +147,11 @@ const O6 = [
   ['Corrente de Ar', 'os ecos como peça (s6)', 'c6corrente', /from '\.\.\/visitaRegra'/],
   ['Corrente de Ar', 'a gema 1, no avesso de uma lâmina (s6)', 'c6corrente', /makeGemNiche\(kit, ctx[^\n]*SALA\.gema\)/],
   ['Corrente de Ar', 'o gancho do sino da 5ª história (s6)', 'c6corrente', /milestone\('visita6'\)/],
+  ['Letra Miúda', 'os achados de FECHAR e de QUEBRAR: a lei age antes de ele riscar (s7)', 'c6letramiuda', /"fechar", "todos", "porta"[^]*if \(!viuUma[^]*comecaLer\(\)/],
+  ['Lá no Fundo', 'o Contador fala uma vez sem número (s8)', 'varalCena', /C6_VARAL\.cabeca[^]*milestone\('conta6frase'\)/],
+  ['Lá no Fundo', 'o Escrivão ao fundo, 1ª aparição (s8)', 'varalCena', /makeScribeRig\(/],
+  ['Lá no Fundo', 'a 2ª conversa a giz (s8)', 'varalCena', /entende6\(/],
+  ['Lá no Fundo', 'três pensamentos (s8)', 'varalCena', /C6_VARAL\.numero[^]*C6_VARAL\.ponto : C6_VARAL\.soPonto[^]*C6_VARAL\.fundo/],
 ];
 let falta6 = 0;
 for (const [sala, nome, arq, prova] of O6) {

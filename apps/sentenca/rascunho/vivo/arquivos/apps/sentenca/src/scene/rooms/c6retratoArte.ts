@@ -38,11 +38,14 @@ export function aquece<M extends THREE.Material>(m: M, w: string): M {
   const [antes, chave] = [m.onBeforeCompile.bind(m), m.customProgramCacheKey.bind(m)];
   m.onBeforeCompile = (sh, r) => {
     antes(sh, r);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `outgoingLight = mix(outgoingLight, dot(outgoingLight, vec3(0.333)) * vec3(1.75, 0.9, 0.42), ${w});\n#include <opaque_fragment>`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `outgoingLight = mix(outgoingLight, dot(outgoingLight, vec3(0.333)) * vec3(1.95, 0.98, 0.13), ${w});\n#include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => `${chave()}|quente${w}`;
   return m;
 }
+
+// as duas janelas da cidade, no alto do poço: [-1 = na parede do norte, a quantos metros do canto do oeste, a altura]
+const JANELAS: [number, number, number][] = [[-1, 1.05, 34.1], [1, 1.75, 37.3]];
 
 export function comecaS5(S: SalaS5) {
   const U = new Luz6(10);
@@ -50,22 +53,24 @@ export function comecaS5(S: SalaS5) {
   const [gx, gy, gs] = S.mural.glifo;
   const zf = S.mural.caixa[5];
   const N = V(0, 0, 1);
-  U.linha(V(gx - gs * 0.4, gy, zf), V(gx + gs * 0.4, gy, zf), N, { forca: 3.6, alcance: 7 }); // (a palavra)
+  U.linha(V(gx - gs * 0.4, gy, zf), V(gx + gs * 0.4, gy, zf), N, { forca: 2.3, alcance: 7 }); // (a palavra)
   const [, b, c] = S.mural.figuras;
-  U.linha(V(c[0], NICHO.h0 + 0.5, zf + 0.2), V(c[0], NICHO.h0 + 1.7, zf + 0.2), N, { forca: 1.25, alcance: 4 }); // (os pontos da velha, muitos)
-  U.linha(V(b[0], NICHO.h0 + 0.5, zf + 0.2), V(b[0], NICHO.h0 + 2.0, zf + 0.2), N, { forca: 0.95, alcance: 4 }); // (e os da grande)
+  U.linha(V(c[0], NICHO.h0 + 0.5, zf + 0.2), V(c[0], NICHO.h0 + 1.7, zf + 0.2), N, { forca: 0.55, alcance: 3.6 }); // (os pontos da velha, muitos)
+  U.linha(V(b[0], NICHO.h0 + 0.5, zf + 0.2), V(b[0], NICHO.h0 + 2.0, zf + 0.2), N, { forca: 0.4, alcance: 3.6 }); // (e os da grande)
   // o poço tem a luz dele: a que anda com a laje, a da boca de baixo e a que cai do alto. uX.x = a altura da laje
   const P = new Luz6(1);
   const mz = (E.vao[0] + E.vao[1]) / 2;
   P.extra = /* glsl */ `{
     float d = P6.y - uX.x - 1.5;
-    ex6 += 0.62 * exp(-d * d / 5.5);
-    ex6 += 0.5 * exp(-max(P6.y - ${n3(E.baixo)}, 0.0) * 0.5);
+    ex6 += mix(0.62, 0.3, smoothstep(${n3(E.alto - 8)}, ${n3(E.alto)}, P6.y)) * exp(-d * d / 5.5);
+    ex6 += 0.5 * exp(-max(P6.y - ${n3(E.baixo)}, 0.0) * 0.5) * 0.7;
     float q = max(0.0, ${n3(E.alto + 1.4)} - P6.y);
-    ex6 += 1.15 * exp(-q * 0.24) * (0.45 + 0.55 * max(N6.x, 0.0) + 0.35 * max(N6.y, 0.0)) + 0.5 * exp(-q * q * 0.22);
+    ex6 += 0.16 * exp(-q * 0.2);
+    ${JANELAS.map(([s, dx, h]) => `{ vec3 l = vec3(${n3(E.rect[0] + E.parede + dx)}, ${n3(h)}, ${n3(s < 0 ? E.rect[1] + E.parede + 0.25 : E.rect[3] - E.parede - 0.25)}) - P6; float d = max(length(l), 0.12); ex6 += 1.5 * exp(-d * 0.85) * (0.25 + 0.75 * max(dot(N6, l / d), 0.0)); }`).join('\n    ')}
+    ex6 *= exp(-max(P6.x - ${n3(E.rect[2] - 0.3)}, 0.0) * 0.36); // (pelo corredor, ela acaba)
     ex6 *= 0.72 + 0.5 * ru6(vec2(P6.x + P6.z, P6.y * 0.7) * 0.9);
   }`;
-  const QUENTE = `smoothstep(${n3(E.alto - 17)}, ${n3(E.alto - 1)}, vP6.y) * 0.9`;
+  const QUENTE = `smoothstep(${n3(E.alto - 13)}, ${n3(E.alto - 2)}, vP6.y)`;
   return {
     U,
     P,
@@ -75,8 +80,8 @@ export function comecaS5(S: SalaS5) {
     chao: pedra6(U, { lajes: [1.5, 0.95], tom: 0.9, amb: 0.055 }),
     degrau: pedra6(U, { tom: 1.15, amb: 0.08 }),
     pecas: pedra6(U, { geo: true, amb: 0.08 }),
-    piso: pedra6(P, { amb: 0.1, tom: 1.1, lajes: [0.9, 0.95] }),
-    corr: pedra6(P, { geo: true, amb: 0.1 }),
+    piso: pedra6(P, { amb: 0.05, tom: 1.1, lajes: [0.9, 0.95] }),
+    corr: pedra6(P, { geo: true, amb: 0.045 }),
     poco: aquece(pedra6(P, { geo: true, amb: 0.05, alto: [900, 999] }), QUENTE),
     laje: aquece(pedra6(P, { amb: 0.12, alto: [900, 999], tom: 1.25, liso: 0.35 }), QUENTE),
     ferro: aquece(pedra6(P, { geo: true, amb: 0.1, alto: [900, 999] }), QUENTE),
@@ -107,6 +112,10 @@ export function muralS5(kit: Kit, A: ArteS5, S: SalaS5) {
       vec2 n = (mu.rg * 255.0 - 127.5) / 127.0;
       N6 = normalize(vec3(n, sqrt(max(0.04, 1.0 - dot(n, n)))));
       alb6 = 0.43 * mu.a * mu.b * 1.25 * (0.86 + 0.2 * t6.r);
+      // a luz da palavra corre rente à parede e pega de lado em tudo o que sai dela: nas três, com a mesma força (é o que dá corpo às figuras)
+      vec3 lm = normalize(vec3(0.72, 0.42, 0.42));
+      float fr = max(dot(N6, lm), 0.0);
+      ex6 += (0.12 + 2.5 * fr * fr) * smoothstep(-6.5, 0.5, P6.x) * step(0.4, 1.0 - step(0.6, mu.a) * step(mu.a, 0.7));
     } else alb6 *= 0.6;`;
   const mat = com(pedra6(A.U, { liso: 1, amb: 0.1, extra: DESENHO }), 'uMu', 'sampler2D', { value: t });
 
@@ -152,7 +161,7 @@ export function muralS5(kit: Kit, A: ArteS5, S: SalaS5) {
     const h = alturaEm(Z, f.a, f.h);
     const n = V((alturaEm(Z, f.a - e, f.h) - alturaEm(Z, f.a + e, f.h)) / (2 * e), (alturaEm(Z, f.a, f.h - e) - alturaEm(Z, f.a, f.h + e)) / (2 * e), 1.6).normalize();
     q.setFromUnitVectors(V(0, 0, 1), n);
-    g.setMatrixAt(i, m.compose(V(f.a, f.h, z0 + 0.004 + h).addScaledVector(n, 0.007), q, V(f.r * 1.25, f.r * 1.25, 1)));
+    g.setMatrixAt(i, m.compose(V(f.a, f.h, z0 + 0.004 + h).addScaledVector(n, 0.007), q, V(f.r * 1.5, f.r * 1.5, 1)));
   });
   g.frustumCulled = false;
   kit.group.add(enfeite(g));
@@ -270,7 +279,9 @@ export function caixaS5(kit: Kit, A: ArteS5, S: SalaS5) {
 
 // ══ O POÇO ══
 const FERRO = { liso: 0.7, lascas: 0 };
-export function pocoS5(kit: Kit, A: ArteS5, S: SalaS5) {
+const CORTE = 7; // (m) até aqui, vê-se do corredor de baixo
+// (o alto vai num grupo à parte: de dentro da sala não se vê, e não se desenha)
+export function pocoS5(kit: Kit, A: ArteS5, S: SalaS5): THREE.Group {
   const E = S.elevador;
   const [px0, pz0, px1, pz1] = E.rect;
   const W = E.parede;
@@ -279,7 +290,9 @@ export function pocoS5(kit: Kit, A: ArteS5, S: SalaS5) {
   const mz = A.mz;
   const T = E.teto;
   const F = 0.09; // (a pedra fica para trás do plano onde a laje corre)
-  const M = new Malha(6720);
+  let M = new Malha(6720);
+  const alto = new THREE.Group();
+  kit.group.add(alto);
   const N: Em = (a, h, d) => V(a, h, dz0 - F + d);
   const Su: Em = (a, h, d) => V(a, h, dz1 + F - d);
   const L: Em = (a, h, d) => V(dx1 + F - d, h, a);
@@ -308,25 +321,29 @@ export function pocoS5(kit: Kit, A: ArteS5, S: SalaS5) {
     if (h0 < y - 0.02) fn(p, q, h0, y);
     if (h1 > y + E.h + 0.02) fn(p, q, y + E.h, h1);
   };
-  const deitadas = (em: Em, a0: number, a1: number, h0: number, h1: number, e: () => number, larg: number, k: number, sai: number, q: number) => {
+  const deitadas = (em: Em, a0: number, a1: number, h0: number, h1: number, e: () => number, larg: number, k: number, sai: number, q: number, raso = false) => {
     for (let y = h0; y < h1 - 0.01; ) {
       const h = h1 - y < 0.16 ? h1 - y : Math.min(h1 - y, e());
       for (let a = a0; a < a1 - 0.01; ) {
         const w = a1 - a < larg * 0.8 ? a1 - a : Math.min(a1 - a, larg * (0.5 + M.r() * 0.9));
-        M.ret(a, a + w, y, y + h, -0.03, 0.012 + M.r() * sai, em, { k: k * (0.82 + M.r() * 0.34), q, lascas: 0.1 });
+        M.ret(a, a + w, y, y + h, -0.03, 0.012 + M.r() * sai, em, { k: k * (0.82 + M.r() * 0.34), q, lascas: 0.1, raso });
         a += w;
       }
       y += h;
     }
   };
+  for (const [em, a, b] of lados) corta(em, a, b, 0, CORTE, (p, q, h0, h1) => paredeDeFolhas(M, em, p, q, h0, h1, { larg: 0.62, alt: 3.2, sai: 0.045 }));
+  M.ret(dx0 - F, dx1 + F, dz0 - F, dz1 + F, -0.02, 0.01, (a, b, d) => V(a, 0.3 + d, b), { k: 0.5 });
+  kit.group.add(enfeite(M.malha(A.poco)));
+  M = new Malha(6719);
   for (const [em, a, b] of lados) {
     // de baixo para cima: as folhas do capítulo; um banco de lajes finas; a rocha bruta; outro banco, mais escuro; a cantaria; e, no alto, a parede da cidade
-    corta(em, a, b, 0, 10, (p, q, h0, h1) => paredeDeFolhas(M, em, p, q, h0, h1, { larg: 0.62, alt: 3.2, sai: 0.045 }));
+    paredeDeFolhas(M, em, a, b, CORTE, 10, { larg: 0.62, alt: 3.2, sai: 0.045 });
     deitadas(em, a, b, 10, 13.4, () => 0.09 + M.r() * 0.12, 1.6, 1.05, 0.06, 0.012);
-    corta(em, a, b, 13.4, 21, (p, q, h0, h1) => paredeDeFolhas(M, em, p, q, h0, h1, { larg: 1.35, alt: 1.7, sai: 0.065, k: 0.86 }));
+    paredeDeFolhas(M, em, a, b, 13.4, 21, { larg: 1.35, alt: 1.7, sai: 0.065, k: 0.86 });
     deitadas(em, a, b, 21, 24.6, () => 0.07 + M.r() * 0.08, 2.2, 0.66, 0.06, 0.01);
-    deitadas(em, a, b, 24.6, 32.2, () => 0.42 + M.r() * 0.12, 0.85, 1.0, 0.03, 0.03);
-    corta(em, a, b, 32.2, T, (p, q, h0, h1) => deitadas(em, p, q, h0, h1, () => 0.21, 0.46, 1.12, 0.014, 0.018));
+    deitadas(em, a, b, 24.6, 32.2, () => 0.42 + M.r() * 0.12, 0.85, 1.0, 0.03, 0.03, true);
+    corta(em, a, b, 32.2, T, (p, q, h0, h1) => deitadas(em, p, q, h0, h1, () => 0.29, 0.62, 1.12, 0.014, 0.02, true));
   }
   // o fundo dos canais
   for (const [em, a, b] of [[L, mz - G, mz + G], [O, mz - c - g, mz - c + g], [O, mz + c - g, mz + c + g]] as [Em, number, number][])
@@ -339,10 +356,9 @@ export function pocoS5(kit: Kit, A: ArteS5, S: SalaS5) {
       const e = 0.035 + M.r() * 0.05;
       M.bloco([[u, y(u) - e], [v, y(v) - e], [v, y(v) + e], [u, y(u) + e]], 0.02, 0.085, em, { k: 2.6, liso: 0.5, q: 0.01, raso: true });
     }
-  // o teto (a rocha onde as roldanas se prendem) e o fundo
+  // o teto (a rocha onde as roldanas se prendem)
   M.ret(dx0 - F, dx1 + F, dz0 - F, dz1 + F, -0.02, 0.03, (a, b, d) => V(a, T - d, b), { k: 0.7 });
-  M.ret(dx0 - F, dx1 + F, dz0 - F, dz1 + F, -0.02, 0.01, (a, b, d) => V(a, 0.3 + d, b), { k: 0.5 });
-  kit.group.add(enfeite(M.malha(A.poco)));
+  alto.add(enfeite(M.malha(A.poco)));
 
   // as molduras das duas bocas, por dentro
   const Q = new Malha(6721);
@@ -362,7 +378,7 @@ export function pocoS5(kit: Kit, A: ArteS5, S: SalaS5) {
   // AS JANELAS: a cidade encostou nela. Acendem-se de longe, no escuro lá de cima
   const J = new Malha(6722);
   const vidro: number[] = [];
-  for (const [em, a, h] of [[N, dx0 + 1.05, 34.1], [Su, dx0 + 1.75, 36.9]] as [Em, number, number][]) {
+  for (const [em, a, h] of JANELAS.map(([s, x, y]): [Em, number, number] => [s < 0 ? N : Su, dx0 + x, y])) {
     const [w, t] = [0.27, 0.4];
     for (const [p, q, y0, y1] of [[a - w - 0.09, a - w, h - t, h + t], [a + w, a + w + 0.09, h - t, h + t], [a - w - 0.13, a + w + 0.13, h + t, h + t + 0.13], [a - w - 0.13, a + w + 0.13, h - t - 0.09, h - t]]) J.ret(p, q, y0, y1, 0, F - 0.004, em, { k: 1.5, q: 0.012, lascas: 0 });
     J.ret(a - 0.022, a + 0.022, h - t, h + t, 0.02, F - 0.02, em, { k: 0.5, q: 0.004, lascas: 0 });
@@ -370,7 +386,7 @@ export function pocoS5(kit: Kit, A: ArteS5, S: SalaS5) {
     const p = [em(a - w, h - t, 0.05), em(a + w, h - t, 0.05), em(a + w, h + t, 0.05), em(a - w, h + t, 0.05)];
     for (const i of [0, 1, 2, 0, 2, 3]) vidro.push(p[i].x, p[i].y, p[i].z);
   }
-  kit.group.add(enfeite(J.malha(A.ferro)));
+  alto.add(enfeite(J.malha(A.ferro)));
   const vg = new THREE.BufferGeometry();
   vg.setAttribute('position', new THREE.Float32BufferAttribute(vidro, 3));
   const vm = new THREE.ShaderMaterial({
@@ -379,7 +395,7 @@ export function pocoS5(kit: Kit, A: ArteS5, S: SalaS5) {
     vertexShader: 'varying float vY; void main(){ vY = position.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: 'varying float vY; uniform float uDim; void main(){ gl_FragColor = vec4(vec3(1.0, 0.44, 0.07) * uDim, 1.0); }',
   });
-  kit.group.add(enfeite(new THREE.Mesh(vg, vm)));
+  alto.add(enfeite(new THREE.Mesh(vg, vm)));
 
   // O CORREDOR DE BAIXO, até a sala
   const K = new Malha(6723);
@@ -391,6 +407,7 @@ export function pocoS5(kit: Kit, A: ArteS5, S: SalaS5) {
     x += w;
   }
   kit.group.add(enfeite(K.malha(A.corr)));
+  return alto;
 }
 
 // ══ AS CORRENTES ══ os elos correm com o que elas puxam: as do oeste com a laje, as do leste com o contrapeso
@@ -434,11 +451,11 @@ export function correntesS5(kit: Kit, A: ArteS5, S: SalaS5) {
         if (d > 0.0125) discard;
         // (acima do contrapeso, e acima da laje; embaixo dela a corrente pende, frouxa)
         if (vF > 0.5 && vY < uC) discard;
-        float lz = 0.10 + 0.34 * exp(-pow(vY - uL.x - 1.5, 2.0) / 6.0) + 0.42 * exp(-max(0.0, ${n3(E.alto + 1.4)} - vY) * 0.2) + 0.2 * exp(-max(vY - ${n3(E.baixo)}, 0.0) * 0.4);
+        float lz = 0.10 + 0.34 * exp(-pow(vY - uL.x - 1.5, 2.0) / 6.0) + 0.2 * exp(-max(0.0, ${n3(E.alto + 1.4)} - vY) * 0.2) + 0.2 * exp(-max(vY - ${n3(E.baixo)}, 0.0) * 0.4);
         lz *= 0.62 + 0.55 * step(p.x, 0.0) + 0.5 * smoothstep(0.012, 0.0, d);
-        float w = smoothstep(${n3(E.alto - 17)}, ${n3(E.alto - 1)}, vY) * 0.9;
+        float w = smoothstep(${n3(E.alto - 13)}, ${n3(E.alto - 2)}, vY);
         lz = min(lz, 0.42);
-        gl_FragColor = vec4(mix(vec3(lz), lz * vec3(1.75, 0.9, 0.42), w) * uDim, 1.0);
+        gl_FragColor = vec4(mix(vec3(lz), lz * vec3(1.95, 0.98, 0.13), w) * uDim, 1.0);
       }`,
   });
   const malha = enfeite(new THREE.Mesh(g, m));
@@ -479,9 +496,9 @@ export function corredorDaCidade(): (pts: [number, number][], y: number) => Corr
     plain: true,
     build(c) {
       const U = new Luz6(2);
-      const quente = (m: THREE.MeshLambertMaterial) => aquece(m, '0.9');
-      const geo = quente(pedra6(U, { geo: true, amb: 0.3, macia: true, alto: [900, 999] }));
-      const chao = quente(pedra6(U, { macia: true, amb: 0.3, lajes: [0.9, 0.95], tom: 1, alto: [900, 999] }));
+      const quente = (m: THREE.MeshLambertMaterial) => aquece(m, '1.0');
+      const geo = quente(pedra6(U, { geo: true, amb: 0.1, macia: true, alto: [900, 999] }));
+      const chao = quente(pedra6(U, { macia: true, amb: 0.1, lajes: [0.9, 0.95], tom: 1, alto: [900, 999] }));
       const M = new Malha(6730);
       const W = c.w / 2;
       for (let i = 0; i < pts.length - 1; i++) {
@@ -499,10 +516,19 @@ export function corredorDaCidade(): (pts: [number, number][], y: number) => Corr
         const g = new THREE.PlaneGeometry(dx ? L : 2 * W, dx ? 2 * W : L).rotateX(-Math.PI / 2).translate((a[0] + b[0]) / 2, y + 0.006, (a[1] + b[1]) / 2);
         c.kit.group.add(enfeite(new THREE.Mesh(g, chao)));
       }
+      // a moldura da ponta do cais: duas ombreiras e a verga, da pedra clara das portas da cidade
+      {
+        const [b, a] = [pts[pts.length - 1], pts[pts.length - 2]];
+        const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        const [dx, dz] = [(b[0] - a[0]) / L, (b[1] - a[1]) / L];
+        const p = (u: number, h: number, l: number) => V(a[0] + dx * u - dz * l, y + h, a[1] + dz * u + dx * l);
+        for (const s of [-1, 1]) for (const [h0, h1, e] of [[0, 0.7, 0.34], [0.7, 1.25, 0.26], [1.25, 1.95, 0.36], [1.95, 2.42, 0.27]]) M.ret(L - 0.34 - e, L - 0.34, h0, h1, -0.02, 0.075, (u, h, d) => p(u, h, s * (W - d)), { k: 1.5, q: 0.02 });
+        M.bloco([[L - 0.72, -W], [L - 0.34, -W], [L - 0.34, W], [L - 0.72, W]], -0.02, 0.2, (u, l, d) => p(u, c.h - d, l), { k: 1.45, q: 0.03 });
+      }
       const [q, o] = [pts[0], pts[1]];
       const L = Math.hypot(q[0] - o[0], q[1] - o[1]) || 1;
       const f = V(q[0] + ((q[0] - o[0]) / L) * 0.8, y + 0.5, q[1] + ((q[1] - o[1]) / L) * 0.8);
-      U.linha(f, f.clone().setY(y + 2.4), null, { forca: 1.5, alcance: 6 });
+      U.linha(f, f.clone().setY(y + 2.4), null, { forca: 0.9, alcance: 5 });
       c.kit.group.add(enfeite(M.malha(geo)));
     },
   });

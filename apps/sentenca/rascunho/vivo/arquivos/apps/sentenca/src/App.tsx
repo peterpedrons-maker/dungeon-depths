@@ -51,7 +51,7 @@ import './ui/hud.css';
 const CONTO = import.meta.env.MODE !== 'demo' && new URLSearchParams(location.search).get('vitrine') === 'conto';
 if (CONTO) {
   const h = Number(new URLSearchParams(location.search).get('h'));
-  contoStore.set({ n: h === 2 || h === 3 || h === 4 ? h : 1, done: () => {} });
+  contoStore.set({ prova: true, n: h === 2 || h === 3 || h === 4 ? h : 1, done: () => {} });
 }
 const FilmeScreen = lazy(() => import('./ui/conto/FilmeScreen')); // (as histórias do Contador, cap. 4)
 const PrologoScreen = lazy(() => import('./ui/conto/PrologoScreen')); // (o prólogo em mural, antes da abertura: DESIGN.md §233)
