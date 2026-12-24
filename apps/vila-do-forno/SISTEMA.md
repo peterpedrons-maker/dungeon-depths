@@ -45,7 +45,8 @@ O resto desta página são os detalhes, e pode mudar.
 | Céu | Luz, Água | Terra, Folha |
 | Luz | Terra, Folha | Fogo, Céu |
 
-Forte: dano × 1,5. Fraco: × 0,67.
+**O elemento é só um empurrãozinho (decisão do Pedro): dano 10% maior ou 10% menor.** Quem é bem mais fraco não ganha de quem é mais forte por causa do elemento, como
+acontece em Pokémon. O que decide é nível, treino, equipamento e estratégia. O "acertou em cheio" agora vem da força do golpe, não do elemento.
 
 ### Cada golpe tem a sua cena (pedido do Pedro)
 
