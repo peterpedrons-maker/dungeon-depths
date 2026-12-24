@@ -7,6 +7,6 @@ for (const [n, ...v] of [['b_e1', 5, -3, 3, 2.4, -13], ['c_sw', -3, -6, -7, 2, -
 await browser.close(); }
 if (!so || so === '2') { const { browser, page, vai, foto } = await abre('cap6=1&ir=porumtriz', 'Por um Triz', 960, 540);
 await foto('s2_a_entrada');
-for (const [n, ...v] of [['b_torre', -2, -3.5, -0.5, 5.2, -10], ['c_alcova', 4, -3.4, 4.4, 2, -10], ['d_passagem', -6, -1, -6, 1.6, -8], ['e_porta', -2, -13, -2, 3.6, -18], ['f_vao', -2, -6, -2, 1.6, -10]]) { await vai(...v); await page.waitForTimeout(1200); await foto('s2_' + n); }
+for (const [n, ...v] of [['b_torre', -1.4, -4.4, 0.6, 5.6, -10], ['c_alcova', 4.6, -2.9, 5, 1.6, -9], ['d_passagem', -6, -1, -6, 1.6, -8], ['e_porta', -2, -13, -2, 3.6, -18], ['f_vao', -2, -6, -2, 1.6, -10]]) { await vai(...v); await page.waitForTimeout(1200); await foto('s2_' + n); }
 await browser.close(); }
 console.log(erros.slice(0, 6));

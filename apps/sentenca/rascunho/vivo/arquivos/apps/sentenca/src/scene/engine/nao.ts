@@ -6,12 +6,13 @@
 //  3. VOLTAR: sem o dado e sem o eco, a coisa volta a ser; se há alguém (ou uma coisa da sala, `ocupado`) dentro dela, espera, e volta quando fica livre.
 //  4. NEGAR O ECO: o eco é riscável em toda sala destas: riscado, ele não faz (nem o que segurava uma riscada), sem se desfazer.
 //  5. A recusa, o recomeçar e a saída da sala levam tudo. Nada disto é salvo (como o dado e o eco); o que a riscada DERRUBOU é da sala.
-// O desenho (o risco e o contorno de pontos) é um esboço legível: o fino é do cenógrafo (NAO_COR). Sons: os de sempre do dado, até o sonoplasta.
+// O desenho (o risco e o contorno de pontos) é um esboço legível: o fino é do cenógrafo (NAO_COR). Os sons (`sfx.nao`): docs/cap6/som.md.
 import * as THREE from 'three';
 import { pessoaDentro, primeira, segue, type Caixa6, type EstadoNao } from '../naoRegra';
 import { ecoBruto } from './eco';
 import type { makePuffs } from '../puffs';
 import type { Sfx } from '../audio';
+import type { NaoSom } from '../audioCap6';
 import type { Box, DieState, Riscavel, Room } from '../types';
 
 export const NAO_FACE = 6;
@@ -40,6 +41,7 @@ export interface NaoInit {
   readonly R: number;
   readonly puffs: ReturnType<typeof makePuffs>;
   readonly sfx: Sfx;
+  readonly panOf: (wx: number, wz: number) => number;
 }
 interface Risca {
   room: number;
@@ -114,7 +116,7 @@ function poeRisco(i: number, ri: number, c: Riscavel | undefined, p: THREE.Vecto
 function poeContorno(ri: number, c: Riscavel, on: boolean) {
   const k = `${ri}:${c.id}`;
   let l = contornos.get(k);
-  if (!on || !c.solido?.length) {
+  if (!on || !c.solido?.length || c.semPontos) {
     if (l) l.visible = false;
     return;
   }
@@ -135,12 +137,20 @@ function poeContorno(ri: number, c: Riscavel, on: boolean) {
   l.visible = true;
 }
 
+// (docs/cap6/som.md) o som de um ponto da sala `ri`: de que lado, e mais baixo longe
+const SV = new THREE.Vector3();
+function soa(ev: NaoSom, ri: number, p: THREE.Vector3, corpo = true) {
+  if (ri !== cx!.curRoom) return;
+  cx!.toW(ri, p, SV);
+  cx!.sfx.nao(ev, cx!.panOf(SV.x, SV.z), Math.max(0.4, 1 - SV.distanceTo(cx!.pos) / 26), corpo);
+}
 // ── O VOO (o laço, a cada passo da face 6, ANTES do passo da física) ── devolve true = o dado se cravou (o voo acabou)
 export function naoVoo(dt: number): boolean {
   if (!cx || cx.thrownFace !== NAO_FACE || cx.dieState !== 'flying') return false;
   const ri = cx.dieRoom;
   const room = cx.rooms[ri];
   if (!room?.nao) return false;
+  cx.sfx.naoVoa();
   const a = cx.dieP;
   const b = A.copy(a).addScaledVector(cx.dieV, dt);
   const cs = coisas(ri).filter((c) => !riscado(ri, c.id));
@@ -151,6 +161,7 @@ export function naoVoo(dt: number): boolean {
     if (faisca <= 0) {
       faisca = 0.25;
       conta.quica++;
+      soa('conf', ri, a);
       cx.toW(ri, B.copy(a));
       for (let i = 0; i < 5; i++) cx.puffs.ember(B, cx.dieV);
     }
@@ -165,7 +176,7 @@ export function naoVoo(dt: number): boolean {
   cx.dieState = 'rest';
   dado = { room: ri, id: t.id };
   conta.crava++;
-  cx.sfx.play('rest');
+  soa('crava', ri, a);
   return true;
 }
 export const naoSegura = () => !!dado; // (o dado cravado não volta sozinho para a mão)
@@ -179,6 +190,7 @@ export function naoEcoNasce() {
   if (!dado) return;
   eco = dado;
   dado = null;
+  if (eco.id !== VAZIO) soa('eco', eco.room, cx!.dieP);
 }
 export const naoNega = (ri: number) => dado?.id === ECO_ID && dado.room === ri; // (o eco riscado não faz)
 
@@ -209,8 +221,10 @@ function atualiza(ri: number) {
     if (dep === antes) continue;
     if (dep === 'e') m.delete(c.id);
     else m.set(c.id, dep);
-    if ((antes === 'e') !== (dep === 'e')) c.riscar(dep !== 'e');
+    if ((antes === 'e') !== (dep === 'e')) c.riscar(dep !== 'e', dep !== 'e' ? (dado?.room === ri && dado.id === c.id ? cx!.dieP : ecoBruto(ri)?.pos) : undefined);
+    c.espera?.(dep === 'espera');
     poeContorno(ri, c, dep !== 'e');
+    if (dep !== 'nao' || antes === 'e') soa(dep === 'e' ? 'volta' : dep === 'nao' ? 'some' : 'espera', ri, c.caixa.min.clone().lerp(c.caixa.max, 0.5), !!c.solido?.length);
   }
   if (!m.size) estados.delete(ri);
 }
@@ -228,6 +242,7 @@ export function naoEspera(ri: number, id: string) {
   const m = estados.get(ri) ?? new Map<string, EstadoNao>();
   estados.set(ri, m.set(id, 'espera'));
   c.riscar(true);
+  c.espera?.(true);
   poeContorno(ri, c, true);
 }
 

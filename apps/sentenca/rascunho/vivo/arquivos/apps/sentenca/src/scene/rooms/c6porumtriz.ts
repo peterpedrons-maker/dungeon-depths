@@ -213,6 +213,8 @@ export function buildC6PorUmTriz(ctx: Ctx): Room {
   kit.group.add(calha);
   bloco(2.9, 0.16, 2.0, M.ferro, 0, 0, 0, calha).userData.noCollide = true;
   let inclina = -1; // (-1 = para a DOIS, 1 = para a lâmina)
+  let pende = -1; // (o som: para que lado ela já soou)
+  const corre = { s: false, b: false }; // (o som: a pedra já corre na calha)
 
   // ══ AS TRÊS PLACAS, com o nome talhado ao lado (o nome também é uma frase: riscado, a placa não é nem acima nem abaixo) ══
   const [P1, P2, P3] = SALA.placas;
@@ -266,6 +268,8 @@ export function buildC6PorUmTriz(ctx: Ctx): Room {
     placas[0].force(false);
     placas[1].force(false);
     placas[2].force(true);
+    pende = -1;
+    corre.s = corre.b = false;
   };
   poeInicio();
   if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__c6triz = () => ({ ...estado(), placas: placas.map((p) => p.down), quietas: parada('s') && parada('b'), aceita: aceita(), porta: doorK, SALA });
@@ -277,6 +281,8 @@ export function buildC6PorUmTriz(ctx: Ctx): Room {
     if (parada(q)) return;
     const lado = Math.abs(p.x - x) > 1e-3;
     if (lado) {
+      if (!corre[q]) ctx.sfx('cap6', `${q}_corre`, V(x, y, ZP));
+      corre[q] = true;
       // (na calha: de lado, e para baixo no mesmo passo)
       const passo = Math.min(Math.abs(p.x - x), 3.4 * dt);
       const u = passo / Math.abs(p.x - x);
@@ -284,13 +290,17 @@ export function buildC6PorUmTriz(ctx: Ctx): Room {
       if (e[q] === 'topo') p.y += (y - p.y) * u;
       else if (p.y > SALA.lugares.topo.y + LADO[q] / 2) p.y += (SALA.lugares.topo.y + LADO[q] / 2 - p.y) * u;
       vel[q] = 0;
-      if (Math.abs(p.x - x) < 1e-3) p.x = x;
+      if (Math.abs(p.x - x) < 1e-3) {
+        p.x = x;
+        corre[q] = false;
+        if (e[q] === 'topo') ctx.sfx('cap6', `${q}_topo`, V(x, y, ZP));
+      }
     } else {
       vel[q] += G * dt;
       p.y = Math.max(y, p.y - vel[q] * dt);
       if (p.y === y) {
         if (vel[q] > 1.5) {
-          ctx.sfx('plateDown', undefined, V(x, y, ZP));
+          ctx.sfx('cap6', `${q}_${e[q]}`, V(x, y, ZP)); // (docs/cap6/som.md)
           if (q === 'b' && vel[q] > 5) ctx.shake(0.02, 0.25);
         }
         vel[q] = 0;
@@ -318,7 +328,7 @@ export function buildC6PorUmTriz(ctx: Ctx): Room {
     fog: { color: '#0a0a0c', near: 18, far: 42 },
     ambient: { color: 0x9a9aa2, intensity: 1.7 },
     boxes: [...boxes, ...kit.boxes],
-    ambience: { size: 0.6 },
+    ambience: { size: 0.55, semMusica: true, quarto: { windTone: 0.1, caverna: 0 }, raros: [{ som: 'c6eco', cada: [55, 130], v: 0.75 }] }, // (docs/cap6/som.md: nada soa aqui sozinho)
     surfaceAt: () => 'stone',
     eco: true,
     nao: true,
@@ -366,6 +376,10 @@ export function buildC6PorUmTriz(ctx: Ctx): Room {
       placas.forEach((p) => p.update(dt));
       pedra3.position.y = 0.07 * (1 - placas[2].k) + D3 / 2;
       const quer = p1abaixo() ? 1 : -1;
+      if (quer !== pende) {
+        pende = quer;
+        ctx.sfx('cap6', 'calha', calha.position);
+      }
       inclina += Math.sign(quer - inclina) * Math.min(Math.abs(quer - inclina), dt * 3.2);
       calha.rotation.z = 0.36 * inclina;
       if (parada('s') && parada('b')) {

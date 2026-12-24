@@ -48,7 +48,7 @@ export function portaoPequeno(kit: Kit, ctx: Ctx, ab: Abismo, boxes: Box[]) {
       const p = ctx.player.pos;
       if (!subindo && ctx.flag('atravessar') && ctx.here() && ctx.feetY() < 1.5 && Math.hypot(p.x - B.c.x, p.z - Z) < 5) {
         subindo = true;
-        ctx.sfx('door');
+        ctx.sfx('cap6', 'portao', V(-12.8, 2, Z)); // (docs/cap6/som.md)
       }
       if (subindo && k < 1) k = Math.min(1, k + dt / 2.6);
       grade.position.y = SOBE * k * k * (3 - 2 * k);

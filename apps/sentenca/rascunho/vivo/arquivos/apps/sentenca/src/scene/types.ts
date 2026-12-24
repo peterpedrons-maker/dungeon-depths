@@ -140,7 +140,9 @@ export interface Riscavel {
   alvo?: THREE.Vector3; // onde a mira gruda (só as pequenas: uma lâmina inteira não precisa)
   corpo?(): THREE.Object3D[]; // o desenho dela (não esconde a si mesma da mira)
   junto?(): THREE.Object3D[]; // o que está em volta dela e não disputa a mira (a pedra na prateleira, a mísula): a auto-mira gruda por cima disso
-  riscar(on: boolean): void; // true = deixou de ser; false = voltou
+  riscar(on: boolean, onde?: THREE.Vector3): void; // true = deixou de ser (`onde` = por onde o dado ou o eco entrou, na sala); false = voltou
+  espera?(on: boolean): void; // (o desenho) ninguém mais a risca, mas há alguém dentro: ela ainda não voltou
+  semPontos?: boolean; // a sala desenha o que sobra dela; o motor não põe o contorno de pontos
 }
 
 // (docs/REGRAS_FACES.md §3) O DESLIZAR (a face 5, ENTÃO; engine/entao.ts): uma PARADA é um lugar do chão polido em que o dado para. A sala declara
@@ -169,7 +171,8 @@ export interface Ctx {
   // 'altarCrack' / 'altarPush' = a pedra do altar do Tribunal racha / é empurrada (DESIGN.md §77)
   // `at` (opcional, local da sala) = de onde vem o som: ele sai do lado dele (os sinos de «Domingo», a ponte, a laje; §200)
   // `vol` (opcional, 1 = o de sempre) = o volume: a sala o dá pela distância nos sons pequenos de ambiente (as gotas, a ronda de «Cinzas»; §212)
-  sfx(name: 'ignite' | 'spread' | 'plate' | 'gem' | 'door' | 'doorClose' | 'piece' | 'error' | 'burnout' | 'rise' | 'altarCrack' | 'altarPush' | 'secret' | 'bridgeRise' | 'bridgeLock' | 'bridgeHold' | 'bridgeBreak' | 'plateDown' | 'plateUp' | 'chainRun' | 'weightDown' | 'weightUp' | 'liftStart' | 'liftStop' | 'heavyDrag' | 'scaleSettle' | 'houseSettle' | 'plateRise' | 'gateSill' | 'panMove' | 'panStop' | 'stoneFall' | 'ropeSnap' | 'latchShut' | 'latchOpen' | 'troughTip' | 'troughStop' | 'stoneSlide' | 'sino' | 'drawbridge' | 'slab' | 'giz' | 'altarGlow' | 'casaRisco' | 'memoria' | 'gota' | 'ecoFala' | 'vento' | 'escrivao' | 'maquina' | 'cisterna' | 'tribunal' | 'cap4' | 'lugar4' | 'cap5', key?: string, at?: THREE.Vector3, vol?: number): void;
+  sfx(name: 'ignite' | 'spread' | 'plate' | 'gem' | 'door' | 'doorClose' | 'piece' | 'error' | 'burnout' | 'rise' | 'altarCrack' | 'altarPush' | 'secret' | 'bridgeRise' | 'bridgeLock' | 'bridgeHold' | 'bridgeBreak' | 'plateDown' | 'plateUp' | 'chainRun' | 'weightDown' | 'weightUp' | 'liftStart' | 'liftStop' | 'heavyDrag' | 'scaleSettle' | 'houseSettle' | 'plateRise' | 'gateSill' | 'panMove' | 'panStop' | 'stoneFall' | 'ropeSnap' | 'latchShut' | 'latchOpen' | 'troughTip' | 'troughStop' | 'stoneSlide' | 'sino' | 'drawbridge' | 'slab' | 'giz' | 'altarGlow' | 'casaRisco' | 'memoria' | 'gota' | 'ecoFala' | 'vento' | 'escrivao' | 'maquina' | 'cisterna' | 'tribunal' | 'cap4' | 'lugar4' | 'cap5'
+    | 'cap6', key?: string, at?: THREE.Vector3, vol?: number): void;
   // (DESIGN.md §180) a corrente de uma RODA correndo (pesoRoda.ts): chamar a cada quadro em que ela anda, com a velocidade (0..1); parar de chamar
   // ao parar. Várias rodas no mesmo quadro: vale a mais depressa (é um laço só)
   chain?(level: number): void;
