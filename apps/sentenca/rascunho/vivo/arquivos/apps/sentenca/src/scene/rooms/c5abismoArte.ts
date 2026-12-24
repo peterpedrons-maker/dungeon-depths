@@ -148,13 +148,16 @@ export function arteDaDescida(kit: Kit, ctx: Ctx, ab: Abismo) {
       transparent: true,
       depthWrite: false,
       uniforms: { uT, uDim: fxDim, uW: { value: u } },
-      vertexShader: 'varying vec2 vU; varying vec3 vP; void main(){ vU = uv; vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      vertexShader: 'varying vec2 vU; varying vec3 vV; void main(){ vU = uv; vec4 v = modelViewMatrix * vec4(position, 1.0); vV = v.xyz; gl_Position = projectionMatrix * v; }',
       fragmentShader: /* glsl */ `
-        uniform float uT; uniform float uDim; uniform float uW; varying vec2 vU; varying vec3 vP;
+        uniform float uT; uniform float uDim; uniform float uW; varying vec2 vU; varying vec3 vV;
         float h(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
         void main(){
           float a = 0.0;
           float claro = 0.0;
+          // (quem escorrega atravessa a cortina: a um palmo do olho, um fio virava uma faixa lisa de cima a baixo. De perto ele afina e some)
+          float longe = smoothstep(1.0, 4.0, length(vV));
+          if (longe < 0.03) discard;
           // três camadas de fios, cada uma com a sua largura; a queda acelera: o fio estica
           for (int i = 0; i < 3; i++) {
             float f = float(i);
@@ -168,13 +171,13 @@ export function arteDaDescida(kit: Kit, ctx: Ctx, ab: Abismo) {
             float g = fract(t * (1.5 + k * 2.0) - uT * (1.2 + k * 1.4) + k * 17.0);
             float on = step(g, 0.55 + 0.25 * h(vec2(c, 3.0)));
             float x = abs(fract((vU.x + f * 0.031 + 0.012 * sin(vU.y * 1.3 + uT * 1.1 + f)) / w) - 0.5);
-            on *= step(x, 0.1 + 0.2 * k);
+            on *= step(x, (0.1 + 0.2 * k) * (0.15 + 0.85 * longe));
             a = max(a, on * (0.5 + 0.5 * (1.0 - g)));
             claro = max(claro, on * (1.0 - g));
           }
           if (a < 0.12) discard;
           vec3 cor = mix(vec3(0.105, 0.085, 0.19), vec3(0.46, 0.42, 0.62), claro * claro * claro);
-          gl_FragColor = vec4(cor * uDim, 0.4 + 0.5 * a);
+          gl_FragColor = vec4(cor * uDim, (0.4 + 0.5 * a) * longe);
           #include <colorspace_fragment>
         }`,
     });

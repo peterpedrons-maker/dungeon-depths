@@ -68,6 +68,7 @@ const { X0, X1, Z0, Z1 } = SALA.caixa;
 const H = SALA.planta.teto;
 const PAT = { x0: SALA.patamar.rect[0], z0: SALA.patamar.rect[1], x1: SALA.patamar.rect[2], z1: SALA.patamar.rect[3], y: SALA.patamar.y };
 const ESC = SALA.patamar.escada;
+const PATAMAR_DA_S15 = 6.4; // (desta parede do leste até a beira do patamar da entrada da s15, a leste do corredor)
 const TP = SALA.tempo;
 const FR = SALA.frase;
 const VAO = SALA.vao;
@@ -93,6 +94,21 @@ const MED: Medidas14 = {
   caminhos: [[[-6.6, -5.4], [-5.2, -4.2], [-1.1, -3.4], [-1.1, -1.2], [4.4, -1.4]], [[-1.1, -3.4], [-1.1, -10.6], [1.1, -10.6]], [[-1.1, -9.6], [-4.9, -11.2], [-4.9, -16.2], [-0.8, -16.6]], [[1.0, -10.6], [3.0, -13.9], [7.6, -14]], [[3.0, -8.6], [6.9, -9.6], [6.9, -4.6], [3.2, -3.6]]],
   pegadas: [[[-6.6, -5.3], [-5.4, -4.4], [-4.8, -8.6], [-4.7, -12.8]], [[-6.9, -3.4], [-3.0, -4.3], [0.4, -3.6]], [[-4.0, -12.0], [-1.2, -12.2], [3.4, -13.6], [7.2, -14.0]]],
 };
+
+// o halo das chamas desta sala: liso, sem pontilhado
+let liso: THREE.Texture | null = null;
+function haloLiso() {
+  if (liso) return liso;
+  const N = 64;
+  const c = document.createElement('canvas');
+  c.width = c.height = N;
+  const g = c.getContext('2d')!;
+  const r = g.createRadialGradient(N / 2, N / 2, 0, N / 2, N / 2, N / 2);
+  for (const [k, a] of [[0, 0.8], [0.25, 0.42], [0.55, 0.13], [1, 0]]) r.addColorStop(k, `rgba(255,190,100,${a})`);
+  g.fillStyle = r;
+  g.fillRect(0, 0, N, N);
+  return (liso = new THREE.CanvasTexture(c));
+}
 
 export function buildC5CinzaFria(ctx: Ctx): Room {
   comeca5();
@@ -187,6 +203,8 @@ export function buildC5CinzaFria(ctx: Ctx): Room {
     q.center.set(0.5, 0);
     kit.group.add(q);
     const halo = kit.flameGlow(x, y + s * 0.6, z, s * 3);
+    // (o halo comum é um pontilhado de 24 quadros, feito para tochas ao longe; aqui o fogo está a um metro e meio do olho, e ele virava um xadrez na parede)
+    halo.material.map = haloLiso();
     halo.visible = false;
     const luz = kit.light(x, y + 0.9, z, 0xff9a3c, 0);
     luz.ouve = s > 0.7 ? 4 : 1; // (as fogueiras e a pira crepitam até o outro lado da sala: vê-se e ouve-se quem ainda arde)
@@ -669,7 +687,8 @@ export function buildC5CinzaFria(ctx: Ctx): Room {
       poeVao();
     },
     isSolved: () => solved,
-    vistaSeguinte: () => doorK > 0, // (com a porta fechada, a s15 não se desenha atrás dela, nem esta sala vista de lá)
+    // (com a porta fechada, a s15 não se desenha atrás dela; e esta, vista de lá, só de cima do patamar da entrada: de longe, a porta é um corredor escuro)
+    vistaSeguinte: () => doorK > 0 && ctx.player.pos.x < X1 + PATAMAR_DA_S15,
     dispose() {},
   };
 }
