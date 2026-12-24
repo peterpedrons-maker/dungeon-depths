@@ -155,18 +155,45 @@ export const ITENS = {
   mel: { nome: 'Pote de mel', diz: 'Acorda um amigo cansado, com metade da vida.', preco: 30 },
 };
 
+// ── OS EQUIPAMENTOS ── três lugares em cada Feito. Cabeça e corpo mudam os números; o amuleto muda o jeito de lutar (`faz`).
+// mais: quanto soma a cada atributo · preco: quem não tem não se vende · de: onde se acha, para a ficha
+export const LUGAR_EQ = { cabeca: 'Cabeça', corpo: 'Corpo', amuleto: 'Amuleto' };
+export const EQUIPOS = {
+  palha: { nome: 'Chapéu de palha', em: 'cabeca', mais: { saber: 2, defesa: 1 }, preco: 40, diz: 'Igualzinho ao do Tomé.' },
+  gorro: { nome: 'Gorro de lã', em: 'cabeca', mais: { vida: 14 }, preco: 55, diz: 'Pinica um pouco. Esquenta muito.' },
+  faixa: { nome: 'Faixa de corrida', em: 'cabeca', mais: { rapidez: 2 }, preco: 120, diz: 'Quem usa jura que corre mais.' },
+  noz: { nome: 'Capacete de noz', em: 'cabeca', mais: { defesa: 6, vida: 8 }, preco: 140, diz: 'Meia casca, bem lixada por dentro.' },
+  flores: { nome: 'Coroa de flores', em: 'cabeca', mais: { saber: 6 }, preco: 140, diz: 'Não murcha. Ninguém sabe por quê.' },
+  lenco: { nome: 'Lenço xadrez', em: 'corpo', mais: { forca: 2, defesa: 1 }, preco: 40, diz: 'Deixa qualquer um com cara de valente.' },
+  colete: { nome: 'Colete de juta', em: 'corpo', mais: { defesa: 4 }, preco: 60, diz: 'Já foi um saco de farinha.' },
+  azul: { nome: 'Lenço azul', em: 'corpo', mais: { forca: 3, saber: 3, rapidez: 1 }, diz: 'É da mesma cor da sua caneca.' },
+  cinto: { nome: 'Cinto de tora', em: 'corpo', mais: { forca: 6 }, preco: 150, diz: 'Feito por Dona Jatobá, com fivela e tudo.' },
+  folhas: { nome: 'Capa de folhas', em: 'corpo', mais: { defesa: 4, saber: 4 }, preco: 160, diz: 'Faz barulhinho de mata quando anda.' },
+  cachecol: { nome: 'Cachecol do Tiritão', em: 'corpo', mais: { vida: 30, defesa: 5 }, diz: 'Ele não precisa mais. Fez questão de dar.' },
+  sino: { nome: 'Sino de barro', em: 'amuleto', faz: 'sino', preco: 80, diz: 'Começa a luta com 2 a mais de fôlego.' },
+  pena: { nome: 'Pena leve', em: 'amuleto', faz: 'pena', preco: 110, diz: 'A primeira vez na luta chega bem mais cedo.' },
+  espelhinho: { nome: 'Espelhinho', em: 'amuleto', faz: 'espelhinho', preco: 170, diz: 'O primeiro golpe que recebe tem metade da força.' },
+  hortela: { nome: 'Raminho de hortelã', em: 'amuleto', faz: 'hortela', diz: 'Recupera um pouco de vida toda vez que age.' },
+  emenda: { nome: 'Emenda de ouro', em: 'amuleto', faz: 'emenda', diz: 'Uma vez por luta, em vez de cansar, aguenta com 1 de vida.' },
+};
+export const textoEq = (id) => Object.entries(EQUIPOS[id].mais ?? {}).map(([k, v]) => `+${v} ${STATUS[ATRIB.indexOf(k)]}`).join(', ');
+const extra = (f, i) => Object.values(f.equip ?? {}).reduce((s, id) => s + ((id && EQUIPOS[id]?.mais?.[ATRIB[i]]) || 0), 0);
+const amuleto = (f) => EQUIPOS[f.equip?.amuleto]?.faz ?? null;
+// põe (ou tira, com id nulo) uma peça: a que estava volta para a mochila
+export const equipa = (f, em, id, bolsa) => { const velho = f.equip[em]; if (id && (!bolsa[id] || EQUIPOS[id].em !== em)) return false; if (id) bolsa[id]--; if (velho) bolsa[velho] = (bolsa[velho] ?? 0) + 1; f.equip = { ...f.equip, [em]: id }; if (f.vida !== null && f.vida >= vidaMax(f)) f.vida = null; return true; };
+
 export const xpPara = (nv) => 10 + 20 * nv + 3 * nv * nv;
 const val = (d, nv, i) => d.n[i] + d.s[i] * (nv - 1);
 const JEITO = 1.12; // quanto a evolução melhora cada número
 export const novoParceiro = (id, nivel = 1, forma = null) => {
-  const f = { id, nivel, xp: 0, golpes: [], forma, vida: null, treino: [0, 0, 0, 0, 0], pontos: 0, lutas: 0, laco: 20, cansou: 0, mimo: true };
+  const f = { id, nivel, xp: 0, golpes: [], forma, vida: null, treino: [0, 0, 0, 0, 0], pontos: 0, lutas: 0, laco: 20, cansou: 0, mimo: true, equip: { cabeca: null, corpo: null, amuleto: null } };
   for (const n of Object.keys(PARCEIROS[id].aprende)) if (n <= nivel) f.golpes.push(...PARCEIROS[id].aprende[n]);
   if (forma) f.golpes.push(FORMAS[forma].golpe); return f;
 };
 export const arruma = (f) => { const n = novoParceiro(f.id, f.nivel); for (const k of Object.keys(n)) if (f[k] === undefined) f[k] = n[k]; if (f.evoluido && !f.forma) f.forma = PARCEIROS[f.id].caminhos[0]; delete f.evoluido; return f; }; // jogo guardado de antes
 export const dados = (f) => (f.forma ? FORMAS[f.forma] : PARCEIROS[f.id]); // nome, elemento, figura e papel de agora
 const crus = (f) => ATRIB.map((_, i) => val(PARCEIROS[f.id], f.nivel, i) + (f.treino?.[i] ?? 0) * TREINO[i]);
-export const numeros = (f) => crus(f).map((x) => x * (f.forma ? JEITO : 1));
+export const numeros = (f) => crus(f).map((x, i) => x * (f.forma ? JEITO : 1) + extra(f, i));
 export const vidaMax = (f) => Math.round(numeros(f)[0]);
 export const vidaDe = (f) => f.vida ?? vidaMax(f); // null = cheia
 export const nomeDe = (f) => dados(f).nome;
@@ -183,16 +210,16 @@ export const evolui = (f) => { const v = f.vida === null ? null : f.vida / vidaM
 // ── a luta ── todo acontecimento vira uma linha em `eventos`, que a tela conta uma por uma
 const espera = (u, peso = 1) => (100 / (u.pressa * (u.ef.agil ? 1.4 : 1))) * peso;
 // A DIFICULDADE: no campo quase não dá para perder; dali em diante cada nível pesa mais, e eles escolhem melhor em quem bater (as metas: SISTEMA.md)
-const TABELA = [[1, 0.92], [3, 0.95], [4, 1.45], [6, 1.58], [8, 2.1], [9, 2.05], [11, 2], [13, 2.1], [14, 2.3], [16, 2.45], [17, 2.4]]; // nível, quanto os números deles crescem (achado por tools/simula.mjs afina)
+const TABELA = [[1, 0.92], [3, 0.95], [4, 1.58], [6, 1.84], [8, 2.42], [9, 2.38], [11, 2.24], [13, 2.55], [14, 2.88], [16, 2.97], [17, 2.88]]; // nível, quanto os números deles crescem (achado por tools/simula.mjs afina)
 const dureza = (nv) => { const T = globalThis.TABELA_ ?? TABELA, i = T.findIndex((t) => t[0] >= nv); if (i < 0) return T.at(-1)[1] + 0.05 * (nv - T.at(-1)[0]); if (i === 0) return T[0][1]; const [a, x] = T[i - 1], [b, y] = T[i]; return x + ((y - x) * (nv - a)) / (b - a); }, RIVAL = { ofensivo: 0.98, defensivo: 1.38, equilibrado: 1.32 }, rivalK = (id) => (globalThis.RIVAL_ ?? RIVAL)[Object.keys(TIMES).find((t) => TIMES[t].ids.includes(id))]; // cada time dele tem a sua força, para os três começos valerem o mesmo
 export function criaLuta(time, mato, itens = {}, sorte = Math.random) {
   const base = (x) => ({ ef: {}, folego: 0, ...x });
-  const nossos = time.map((f, i) => { const [, forca, defesa, pressa, saber] = numeros(f); return base({ k: i, nosso: true, ref: f, nome: nomeDe(f), el: dados(f).el, fig: figDe(f), nivel: f.nivel, max: vidaMax(f), vida: vidaDe(f), forca, defesa, pressa, saber, golpes: f.golpes, folego: 2 }); });
-  const deles = mato.map((m, i) => { const p = PARCEIROS[m.id], fo = m.rival && m.nivel >= NV_EVOLUI + 1 ? FORMAS[p.caminhos[0]] : null, d = m.rival ? { ...p, ...(fo && { nome: fo.nome, el: fo.el, fig: fo.fig }), golpes: DELE[m.id] } : MATO[m.id], k = m.rival ? rivalK(m.id) * (fo ? JEITO : 1) : dureza(m.nivel); return base({ k: 3 + i, nosso: false, id: m.id, nome: d.nome, el: d.el, fig: d.fig, nivel: m.nivel, max: Math.round(val(d, m.nivel, 0) * k), vida: Math.round(val(d, m.nivel, 0) * k), forca: val(d, m.nivel, 1) * k, rival: !!m.rival, defesa: val(d, m.nivel, 2), pressa: val(d, m.nivel, 3), saber: val(d, m.nivel, 4) * k, golpes: d.golpes, conta: i }); });
+  const nossos = time.map((f, i) => { const [, forca, defesa, pressa, saber] = numeros(f); return base({ k: i, nosso: true, ref: f, nome: nomeDe(f), el: dados(f).el, fig: figDe(f), nivel: f.nivel, max: vidaMax(f), vida: vidaDe(f), forca, defesa, pressa, saber, golpes: f.golpes, folego: amuleto(f) === 'sino' ? 4 : 2, am: amuleto(f), ef: amuleto(f) === 'espelhinho' ? { escudo: 1 } : {} }); });
+  const deles = mato.map((m, i) => { const p = PARCEIROS[m.id], fo = m.rival && m.nivel >= NV_EVOLUI + 1 ? FORMAS[p.caminhos[0]] : null, d = m.rival ? { ...p, ...(fo && { nome: fo.nome, el: fo.el, fig: fo.fig }), golpes: DELE[m.id] } : MATO[m.id], k = m.rival ? rivalK(m.id) * (fo ? JEITO : 1) * (1 + 0.075 * Math.max(0, m.nivel - 5)) : dureza(m.nivel); return base({ k: 3 + i, nosso: false, id: m.id, nome: d.nome, el: d.el, fig: d.fig, nivel: m.nivel, max: Math.round(val(d, m.nivel, 0) * k), vida: Math.round(val(d, m.nivel, 0) * k), forca: val(d, m.nivel, 1) * k, rival: !!m.rival, defesa: val(d, m.nivel, 2), pressa: val(d, m.nivel, 3), saber: val(d, m.nivel, 4) * k, golpes: d.golpes, conta: i }); });
   // dois iguais ganham um número no nome
   for (const u of deles) { const ig = deles.filter((o) => o.id === u.id); if (ig.length > 1) u.rotulo = `${u.nome} ${ig.indexOf(u) + 1}`; } for (const u of deles) if (u.rotulo) u.nome = u.rotulo;
   const L = { u: [...nossos, ...deles], itens, sorte, eventos: [], fim: null, n: 0 };
-  for (const u of L.u) u.t = espera(u) * (0.75 + sorte() * 0.25) * (u.nosso ? 0.95 : 1);
+  for (const u of L.u) u.t = espera(u) * (0.75 + sorte() * 0.25) * (u.nosso ? 0.95 : 1) * (u.am === 'pena' ? 0.4 : 1);
   for (const u of deles) planeja(L, u);
   return L;
 }
@@ -214,7 +241,7 @@ function planeja(L, u) {
   u.plano = { id, alvo };
 }
 function fere(L, a, b, n, o = {}) {
-  b.vida = Math.max(0, b.vida - n); diz(L, 'dano', { k: b.k, n, vida: b.vida, el: o.el ?? a.el, ...o });
+  const segura = b.am === 'emenda' && !b.segurou && b.vida <= n; if (segura) b.segurou = true; b.vida = Math.max(segura ? 1 : 0, b.vida - n); diz(L, 'dano', { k: b.k, n, vida: b.vida, el: o.el ?? a.el, ...o }); if (segura) diz(L, 'efeito', { k: b.k, t: 'aguentou!', bom: true });
   if (b.vida <= 0) { b.ef = {}; b.folego = 0; diz(L, 'cansou', { k: b.k, nome: b.nome }); }
 }
 export function previsto(a, b, id) { // o dano médio, para a tela e para quem simula
@@ -244,7 +271,7 @@ function golpeia(L, a, id, alvo) {
 function cura(L, u, q) { q *= L.n > 90 ? Math.max(0.1, 1 - (L.n - 90) / 60) : 1; const c = Math.min(u.max - u.vida, Math.round(u.max * q)); u.vida += c; diz(L, 'cura', { k: u.k, n: c, vida: u.vida }); }
 function comeca(u) { delete u.ef.provoca; delete u.ef.defende; } // o que dura até a vez de novo
 function termina(L, u, peso) {
-  L.n++;
+  L.n++; if (u.am === 'hortela' && u.vida > 0 && u.vida < u.max) cura(L, u, 0.05);
   for (const e of ['agil', 'forte', 'fraco']) if (u.ef[e] && --u.ef[e] <= 0) delete u.ef[e];
   u.t += espera(u, peso);
   if (!vivos(L, false).length) L.fim = 'venceu'; else if (!vivos(L, true).length) L.fim = 'perdeu';
