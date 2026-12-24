@@ -11,17 +11,31 @@ def junta16(z): q=(np.clip((z-60)/80,0,1)*65535).round().astype(int); return np.
 # debaixo das casas e dos troncos não entra luz: usa o chão iluminado, em tom de sombra
 g=lambda a:np.asarray(Image.fromarray(a.mean(-1).astype('u1')).resize((W//6,H//6),Image.BOX).resize((W,H),Image.BILINEAR),float); esc=(g(k)<g(b)*.40)|(k.mean(-1)<b.mean(-1)*.30); k[esc]=(b*np.array([.46,.48,.60]))[esc]; k=k.round().astype('u1')
 px=np.pad(zf,1,'edge'); fim=np.max([zf-px[:-2,1:-1],zf-px[2:,1:-1],zf-px[1:-1,:-2],zf-px[1:-1,2:]],0)>.35   # pixels que o contorno escureceu
-J=json.load(open(G+'_g0.exr.json')); L=[]; tem=np.zeros((H,W),bool); ruim=0
+J=json.load(open(G+'_g0.exr.json')); L=[]; tem=np.zeros((H,W),bool); ruim=tr=0
 for i,n in enumerate(sorted(glob.glob(G+'_g?.png'))):
     c,z=cor(n[:-4]),prof(n[:-4])
     for p in (p for p in J['pecas'] if p['g']==i):
         x0,y0,x1,y1=p['caixa']; s=np.s_[y0:y1,x0:x1]; m=zt[s]-z[s]>.12
         if m.sum()<12: continue
         zz,cc=z[s].copy(),c[s].copy(); ve=m&(abs(z[s]-zf[s])<.3); u=ve&~fim[s]; cc[u]=f[s][u]; ruim+=(m&(zf[s]>z[s]+.6)).sum()
+        # o que ficou escondido dentro da copa vizinha não pegou luz nenhuma: ali entra a folhagem iluminada da própria peça, copiada em bloco de um lugar ao lado
+        lu=cc.mean(-1).astype(float); q=lambda v:np.asarray(Image.fromarray(np.pad(v,3,'edge').astype('f4')).resize((v.shape[1]//5+2,v.shape[0]//5+2),Image.BOX).resize((v.shape[1]+6,v.shape[0]+6),Image.BILINEAR))[3:-3,3:-3]; me=q(np.where(m,lu,0))/np.maximum(q(m*1.),.05); cla=u&(me>30); esc_=m&~ve&((me<.5*lu[u].mean() if u.any() else False)|(lu<14))
+        if esc_.any() and cla.sum()>200:
+            hh,ww=m.shape; tr+=esc_.sum()
+            OF=[(dx,dy) for dx in range(-ww+8,ww,11) for dy in range(-hh+8,hh,11) if abs(dx)+abs(dy)>14]; yy_,xx_=np.mgrid[0:hh,0:ww]; linha=(yy_>hh*.70)&(abs(xx_-ww/2)<ww*(.09+.16*np.clip((yy_/hh-.84)/.16,0,1)))   # o tronco: estreito no meio, aberto nas raízes
+            for baixo in(False,True):   # a copa copia da copa, o tronco copia do tronco
+                e_=esc_&(linha==baixo); CL=np.pad(cla&(linha==baixo),((hh,hh),(ww,ww)))
+                for _ in range(9):   # a cada vez, o deslocamento que cobre mais: blocos grandes, sem padrão repetido
+                    yy,xx=np.nonzero(e_)
+                    if len(yy)<12: break
+                    p_=slice(None,None,max(1,len(yy)//500)); dx,dy=max(OF,key=lambda d:CL[yy[p_]+hh+d[1],xx[p_]+ww+d[0]].sum()-(.6 if baixo else .02)*abs(d[1])); ok=CL[yy+hh+dy,xx+ww+dx]
+                    if not ok.any(): break
+                    cc[yy[ok],xx[ok]]=cc[yy[ok]+dy,xx[ok]+dx]; e_[yy[ok],xx[ok]]=False
+                if baixo and e_.any(): yy,xx=np.nonzero(e_); cc[yy,xx]=np.array([74,48,40])+((xx*7+yy*3)%5)[:,None]*4
         o=cresce(ve,1)&~m&(zf[s]>z[s].min()); o&=fim[s]|(abs(f[s].astype(int)-k[s]).sum(-1)>40); cc[o]=f[s][o]; zz[o]=zf[s][o]-.01; q_=o; m=m|o   # a linha escura em volta sai junto com a peça
         ys,xs=np.where(m); a,b_,d,e=ys.min(),ys.max()+1,xs.min(),xs.max()+1; tem[s]|=m; L.append((p,x0+d,y0+a,cc[a:b_,d:e],zz[a:b_,d:e],m[a:b_,d:e],q_[a:b_,d:e]))
 # o que é alto na imagem da frente e nenhuma peça cobriu? (tem de ser quase nada)
-falta=(zt-zf>.3)&~tem; print(l,'peças',len(L),'· sem dono',falta.sum(),'· fora do lugar',ruim)
+falta=(zt-zf>.3)&~tem; print(l,'peças',len(L),'· sem dono',falta.sum(),'· fora do lugar',ruim,'· pixels sem luz trocados',tr)
 L.sort(key=lambda p:-p[3].shape[0]); LA=1600; x=y=alt=0; D=[]
 for p,X,Y,cc,zz,m,q_ in L:
     h,w=m.shape

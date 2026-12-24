@@ -93,7 +93,7 @@ export function ligaMundo({ bg, busca, folhas, retratos, tintas }) {
 
   // ── entrar num lugar ──
   const vai = (nome, pos) => {
-    M = LUGARES[nome]; estado.lugar = nome; const p = pos ?? M.inicio; eu = cria(estado.heroi.fig, p, 1); todos = [eu]; grupos = []; fum.length = 0; primeira = true; folga = 2.5; perto = null; olho = null;
+    M = LUGARES[nome]; estado.lugar = nome; if (modo !== 'menu') estado.foi = { ...estado.foi, vila: 1, [nome]: 1 }; const p = pos ?? M.inicio; eu = cria(estado.heroi.fig, p, 1); todos = [eu]; grupos = []; fum.length = 0; primeira = true; folga = 2.5; perto = null; olho = null;
     parceiros = estado.time.map((f, i) => cria(R.figDe(f), [eu.x, eu.y], 1, { ref: f })); enfileira(eu, parceiros, rastro);
     if (nome === 'vila') {
       brasP = cria(3, [-1.0, -2.6], 7, { fala: bras, rot: 'Falar com Brás', parado: true }); tomeP = cria(2, [-0.6, -5.0], 0, { fala: tome, rot: 'Falar com Tomé', parado: true }); todos.push(brasP, tomeP);
@@ -307,5 +307,5 @@ for (let j = 0; j < C; j++) for (let i = 0; i < C; i++) { const n = F.ix[(fy + j
   // para os testes: quanto de alguém ainda está coberto por algo alto, e se a imagem volta igual quando todas as peças voltam
   const visto = (b) => { const [a, c] = proj(b.x, b.y, b.z), base = 100 - (0.6123724 * (b.x - b.y) + 0.5 * b.z); return [4, 14, 24, 34].filter((h) => { const m = (Math.round(c) - h) * M.W + Math.round(a); return M.tz[m] && M.zv[m] < base - (0.5 * h) / (PPM * 0.866) - 0.55; }).length; };
   const refeito = () => { let n = M.pecas.filter((p) => p.n).length * 1e6; for (let k = 0; k < M.vivo.length; k++) if (M.vivo[k] !== M.cor[k]) n++; return n; };
-  return { estado, luta, LUGARES, arena3x3, tapado, visto, refeito, guarda, nasce, pode, xy, proj, encontra, get eu() { return eu; }, get grupos() { return grupos; }, get parceiros() { return parceiros; }, get modo() { return modo; }, get livre() { return livre; }, get perto() { return perto; }, get cam() { return cam; }, get pecas() { return M.pecas; }, poe(x, y) { eu.x = x; eu.y = y; eu.z = M.alt(x, y); primeira = true; enfileira(eu, parceiros, rastro); }, set vel(v) { vel = v; luta.vel = v; }, set folga(v) { folga = v; }, passo };
+  return { estado, luta, LUGARES, arena3x3, tapado, visto, refeito, guarda, nasce, pode, xy, proj, encontra, get eu() { return eu; }, get grupos() { return grupos; }, get parceiros() { return parceiros; }, get modo() { return modo; }, get livre() { return livre; }, get perto() { return perto; }, get cam() { return cam; }, get pecas() { return M.pecas; }, abreMenu: (i) => faz(() => abreMenu(i)), poe(x, y) { eu.x = x; eu.y = y; eu.z = M.alt(x, y); primeira = true; enfileira(eu, parceiros, rastro); }, set vel(v) { vel = v; luta.vel = v; }, set folga(v) { folga = v; }, passo };
 }

@@ -44,7 +44,7 @@ sob `apps/`. Cada jogo é um projeto Vite completo e isolado: seu próprio `pack
 - `apps/vila-do-forno/` — (nome provisório) RPG de bichinhos por turno, original, em pixel art isométrica: criação do personagem, cena de
   abertura, três times para escolher (nove parceiros, cada um com evolução permanente), a vila, uma estrada e lutas de três contra três no próprio
   cenário. Só em português e sem som. Onde está cada coisa e como refazer a arte: `README.md` da pasta; as regras e **o que o Pedro já decidiu**:
-  `SISTEMA.md`; o universo e a história: `HISTORIA.md`.
+  `SISTEMA.md`; o universo e a história: `HISTORIA.md`; o mapa do mundo, as regiões e as habilidades de viagem: `MUNDO.md`; os bichos: `BICHOS.md`.
 
 ## Onde estamos (sentenca)
 

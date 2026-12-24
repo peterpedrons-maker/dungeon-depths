@@ -23,11 +23,12 @@ sozinho no aparelho.
   pixel a pixel. Ninguém é pintado por cima do que está na frente: quem passa atrás de uma
   árvore, casa ou barraca continua atrás, e **ela some inteira, ficando só o pé** (`pecas`, `refaz`). Volta quando a pessoa sai de trás.
 - `src/batalha.js`: a luta por cima do cenário (as animações em `ANIM`, golpes, partículas, fichas, a fila das vezes, as escolhas, a evolução).
+- `src/mapa.js`: a aba Mapa (as regiões, os lugares, as nuvens e o zoom). O plano do mundo: `MUNDO.md`.
 - `src/janelas.js`: a criação do personagem e o menu (Time, Mochila, Personagem, Elementos). `src/ui.js`: o painel de botões. `src/estado.js`: o
   que fica guardado. `src/inicio.js`: carrega as imagens.
 - `public/`: `vila`, `estrada` e `nogueiral` (o último só se carrega quando a viagem chega perto; `.png` o cenário, `_fundo.png` a profundidade, `.json` os obstáculos, `_chao.png` onde dá para andar,
   `_tras` o chão sem nada alto e `_pecas` cada árvore, casa, poste e barraca separados, com a profundidade), as folhas de
-  sprites (`gente`, `feitos1` a `3`, `mato`, `mato2`: andar, correr e respirar em 8 direções; `acoes`: as poses da luta, uma linha por Feito), `retratos.png` e `tintas.json` (as cores da personalização).
+  sprites (`gente`, `feitos1` a `3`, `mato`, `mato2`: andar, correr e respirar em 8 direções; `acoes`: as poses da luta, uma linha por Feito), `mundo.png` e `nuvens.png` (o mapa-múndi), `retratos.png` e `tintas.json` (as cores da personalização).
 
 ## Refazer a arte (dentro de `tools/`)
 
@@ -52,8 +53,10 @@ nada alto (mas com as sombras), `chao` é sem as sombras também, e `g0` a `g4` 
     for g in 0 1 2 3 4; do blender -b --factory-startup -P estrada.py -- 2 10 $PWD/p_g$g.exr g$g && python3 post.py p_g$g.exr 2 p_g$g; done
     python3 pecas.py estrada e t u p      # «sem dono» e «fora do lugar» têm de dar quase zero; coisa alta nova leva a marca `alto` em vila.py
 
+O mapa-múndi: `mundo.py` (`-- 2 40 $PWD/m.exr`, depois `post.py` e copiar para `../public/mundo.png`); com `nuvens` no fim ele desenha as nuvens, que `nuvens.py` recorta.
+
 **Conferência:** `node simula.mjs` joga milhares de lutas sem tela e mede o equilíbrio (rode depois de mudar um número);
 `node evolui.mjs` confere os caminhos da evolução; `python3 mede.py`, a régua dos tamanhos; `node comitiva.cjs`, se os companheiros guardam distância;
-`node viagem.cjs` faz a viagem a Nogueiral pelos botões e mede se tudo se alcança a pé;
+`node mapa.cjs` abre a aba Mapa em vários momentos; `node viagem.cjs` faz a viagem a Nogueiral pelos botões e mede se tudo se alcança a pé;
 `node some.cjs`, se o que está na frente some e depois volta igual. Com `npm run dev` no ar,
 `node joga.cjs comeco`, `lutas`, `nogueiral` e `celular` jogam pelos botões, do menu à evolução; as fotos saem em `/tmp`.
