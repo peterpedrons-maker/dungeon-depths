@@ -7,7 +7,8 @@ export const ICO_STATUS = ['vida', 'forca', 'defesa', 'rapidez', 'saber']; // o 
 export const STATUS = ['Vida', 'Força', 'Defesa', 'Rapidez', 'Saber']; // Força = golpes de corpo; Saber = skills
 export const ATRIB = ['vida', 'forca', 'defesa', 'rapidez', 'saber'], TREINO = [9, 3, 3, 3, 3]; // o que um treino soma: um treino por nível
 export const FOLEGO_MAX = 6, NV_EVOLUI = 8;
-export const encaixe = (a, b) => (ELEMENTOS[a].vence.includes(b) ? 1.5 : ELEMENTOS[b].vence.includes(a) ? 0.67 : 1);
+// o elemento é só um empurrãozinho (decisão do Pedro): nunca faz quem é bem mais fraco ganhar de quem é mais forte
+export const COMBINA = 1.1, RESISTE = 0.9, encaixe = (a, b) => (ELEMENTOS[a].vence.includes(b) ? COMBINA : ELEMENTOS[b].vence.includes(a) ? RESISTE : 1);
 
 // alvo: um | todos (inimigos) · aliado | time (os nossos) · si. custo = fôlego; o golpe simples (custo 0) devolve 2. peso = demora até agir de novo
 const g = (nome, el, poder, custo, alvo, diz, x = {}) => ({ nome, el, poder, custo, alvo, diz, peso: 1, ...x });
@@ -211,8 +212,8 @@ export const evolui = (f) => { const v = f.vida === null ? null : f.vida / vidaM
 // ── a luta ── todo acontecimento vira uma linha em `eventos`, que a tela conta uma por uma
 const espera = (u, peso = 1) => (100 / (u.pressa * (u.ef.agil ? 1.4 : 1))) * peso;
 // A DIFICULDADE: no campo quase não dá para perder; dali em diante cada nível pesa mais, e eles escolhem melhor em quem bater (as metas: SISTEMA.md)
-const TABELA = [[1, 0.92], [3, 0.95], [4, 1.58], [6, 1.84], [8, 2.42], [9, 2.38], [11, 2.24], [13, 2.55], [14, 2.88], [16, 2.97], [17, 2.88]]; // nível, quanto os números deles crescem (achado por tools/simula.mjs afina)
-const dureza = (nv) => { const T = globalThis.TABELA_ ?? TABELA, i = T.findIndex((t) => t[0] >= nv); if (i < 0) return T.at(-1)[1] + 0.05 * (nv - T.at(-1)[0]); if (i === 0) return T[0][1]; const [a, x] = T[i - 1], [b, y] = T[i]; return x + ((y - x) * (nv - a)) / (b - a); }, RIVAL = { ofensivo: 0.98, defensivo: 1.38, equilibrado: 1.32 }, rivalK = (id) => (globalThis.RIVAL_ ?? RIVAL)[Object.keys(TIMES).find((t) => TIMES[t].ids.includes(id))]; // cada time dele tem a sua força, para os três começos valerem o mesmo
+const TABELA = [[1, 0.92], [3, 1.0], [4, 1.7], [6, 1.94], [8, 2.49], [9, 2.45], [11, 2.37], [13, 2.71], [14, 2.97], [16, 3.01], [17, 2.95]]; // nível, quanto os números deles crescem (achado por tools/simula.mjs afina)
+const dureza = (nv) => { const T = globalThis.TABELA_ ?? TABELA, i = T.findIndex((t) => t[0] >= nv); if (i < 0) return T.at(-1)[1] + 0.05 * (nv - T.at(-1)[0]); if (i === 0) return T[0][1]; const [a, x] = T[i - 1], [b, y] = T[i]; return x + ((y - x) * (nv - a)) / (b - a); }, RIVAL = { ofensivo: 1.1, defensivo: 1.36, equilibrado: 1.41 }, rivalK = (id) => (globalThis.RIVAL_ ?? RIVAL)[Object.keys(TIMES).find((t) => TIMES[t].ids.includes(id))]; // cada time dele tem a sua força, para os três começos valerem o mesmo
 export function criaLuta(time, mato, itens = {}, sorte = Math.random) {
   const base = (x) => ({ ef: {}, folego: 0, ...x });
   const nossos = time.map((f, i) => { const [, forca, defesa, pressa, saber] = numeros(f); return base({ k: i, nosso: true, ref: f, nome: nomeDe(f), el: dados(f).el, fig: figDe(f), nivel: f.nivel, max: vidaMax(f), vida: vidaDe(f), forca, defesa, pressa, saber, golpes: f.golpes, folego: amuleto(f) === 'sino' ? 4 : 2, am: amuleto(f), ef: amuleto(f) === 'espelhinho' ? { escudo: 1 } : {} }); });
@@ -258,7 +259,7 @@ function golpeia(L, a, id, alvo) {
   for (const b of alvos) {
     if (x.poder) {
       const e = encaixe(x.el, b.el), n = Math.max(1, Math.round(previsto(a, b, id) * (0.93 + L.sorte() * 0.14))), esp = b.ef.espelho, meio = !!(b.ef.escudo || b.ef.provoca || b.ef.defende);
-      delete b.ef.escudo; delete b.ef.espelho; fere(L, a, b, n, { forte: e > 1, resiste: e < 1, meio, el: x.el });
+      delete b.ef.escudo; delete b.ef.espelho; fere(L, a, b, n, { forte: !meio && (x.poder >= 28 || n >= b.max * 0.3), combina: e > 1, resiste: e < 1, meio, el: x.el });
       if (esp && a.vida > 0) { diz(L, 'texto', { t: 'O Espelho devolve metade!' }); fere(L, b, a, Math.max(1, Math.round(n * 0.5)), { el: 'luz' }); }
       if (x.efeito === 'suga' && a.vida > 0) cura(L, a, x.bebe ?? 0.2);
       if (b.vida > 0 && x.efeito === 'lento') { b.t += espera(b, 0.45); diz(L, 'efeito', { k: b.k, t: 'atrasou' }); }
