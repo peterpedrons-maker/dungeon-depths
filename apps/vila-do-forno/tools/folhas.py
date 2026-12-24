@@ -19,6 +19,13 @@ def acoes():
     return r
 LADO=1.6   # na luta, um de frente para o outro: quase de perfil (2 = perfil), com o rosto ainda à vista
 def lado(f): return 8-LADO if any(f in FOLHAS[n] for n in('mato','mato2','mato3')) else LADO
+# a comemoração da menina e do menino, de frente: 0-7 pula com os dois braços · 8-11 soco no ar · 12-13 acena, para o fim
+def festa(f):
+    r=[]; A=lambda ph,w,t,bd,be,g=0,z=0,ex=1,ez=1,o=0,rx=0,ry=0,yaw=.45: r.append((f,ph,w,t,yaw,((rx,ry,0),(0,0,z),(ex,ex,ez)),o,(bd,be,g)))
+    for z,ex,ez,b,o in((0,1.08,.86,.25,3),(5,.95,1.10,.8,3),(11,.94,1.10,1,3),(15,.97,1.05,1,3),(15,.98,1.03,1,3),(11,.96,1.07,.95,3),(4,.97,1.06,.8,3),(0,1.10,.84,.5,3)): A(pi/2 if z>3 else 0,.55 if z>3 else 0,z,b,b,.25*sin(z*.4),z,ex,ez,o)
+    for b,z,ex,ez in((.3,0,1.05,.92),(.75,1,.98,1.05),(1,2,.96,1.07),(.95,1,.99,1.02)): A(0,.0,z,b,.12,0,z,ex,ez,3,-.05,.06)
+    for g in(-.5,.5): A(0,0,0,.95,.05,g,0,1,1,3)
+    return r
 def cola(J,col,lin,saida):
     with Pool(4) as p: S=p.map(one,J,15)
     im=Image.new('RGBA',(CELL*col,CELL*lin))
@@ -32,5 +39,6 @@ if __name__=='__main__':
     q=sys.argv[1:] or [*FOLHAS,'acoes']
     if ESC==2: cola([(f,0,0,2*pi*k/4,.62 if f in(lumari,luzerna) else .9) if k<4 else (f,0,0,0,.62 if f in(lumari,luzerna) else .9,None,1) for f in BICHOS for k in range(5)],5,len(BICHOS),'retratos'); sys.exit()
     if 'acoes' in q: q.remove('acoes'); cola([(f,ph,w,t,lado(f),p,o) for f in BICHOS for ph,w,t,p,o in acoes()],36,len(BICHOS),'acoes')
+    if 'festa' in q or not sys.argv[1:]: q=[n for n in q if n!='festa']; cola([j for f in FOLHAS['gente'][:2] for j in festa(f)],14,2,'festa')
     for n in q: cola([j for f in FOLHAS[n] for y in range(8) for j in jobs(f,y)],21,8*len(FOLHAS[n]),n)
     json.dump({k:[[int(v) for v in c] for c in RAMP[k]] for k in('skinD','skinL','skinE','hairS','hairK','hairR','brown','straw','pink','teal','red','blue','green','plum','gold')},open('../public/tintas.json','w'))

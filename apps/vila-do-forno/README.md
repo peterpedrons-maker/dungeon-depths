@@ -39,6 +39,9 @@ https://peterpedrons-maker.github.io/dungeon-depths/vila-do-forno/ · **Pedido d
   `_tras` o chão sem nada alto e `_pecas` cada árvore, casa, poste e barraca separados, com a profundidade), as folhas de
   sprites (`gente`, `feitos1` a `3`, `mato`, `mato2`, `mato3`, `gente2`: andar, correr e respirar em 8 direções; `acoes`: as poses da luta, uma linha por Feito), `mundo.png` e `nuvens.png` (o mapa-múndi), `retratos.png` e `tintas.json` (as cores da personalização).
 
+- `src/golpes.js`: a coreografia de cada golpe (o movimento do corpo e o efeito); `src/formas.js`: as formas que os efeitos desenham. A comemoração do herói é a folha
+  `public/festa.png` (`python3 folhas.py festa`), e o resumo da vitória é `resumo`, em `batalha.js`.
+
 ## Refazer a arte (dentro de `tools/`)
 
 **Personagens** (Python com numpy e Pillow): `spr.py` é o "torno de sprites" (volumes → pixels) e `gente.py` tem cada personagem e a lista `FOLHAS`.
@@ -82,5 +85,5 @@ em `casas.py`, a entrada em `CASAS` e a porta em `PORTAS`. Quem vive só dentro 
 `node evolui.mjs` confere os caminhos da evolução; `python3 mede.py`, a régua dos tamanhos; `node comitiva.cjs`, se os companheiros guardam distância;
 `node mapa.cjs` abre a aba Mapa em vários momentos; `node duelo.cjs` encontra o mascarado com os três times, perde, volta e vence; `node equipar.cjs [pc|pe]` prova os amuletos, compra, veste, tira e abre os seis baús; `node casas.cjs [pc|pe|dt]` entra em todas as casas, olha tudo e bate nas trancadas; `node viagem.cjs` faz a viagem a Nogueiral pelos botões e mede se tudo se alcança a pé;
 `node raizes.cjs` atravessa a masmorra inteira, das piras ao chefe, e mede o que se alcança a cada portão;
-`node som.cjs`, se a música, as vinhetas e os efeitos tocam na hora certa; `node direcional.cjs`, o direcional do celular; `node telas.cjs`, a luta em onze tamanhos de tela (nada da interface cobre ninguém); `node visao.cjs` (e `node visao.cjs pe`, no celular), se em cada luta de cada lugar dá para ver todo mundo; `node some.cjs`, se o que está na frente some e depois volta igual. Com `npm run dev` no ar,
+`node golpes.cjs`, os 87 golpes um por um (fotos em `/tmp/gp_*.png`); `node vitoria.cjs`, a comemoração e o resumo em quatro telas; `node som.cjs`, se a música, as vinhetas e os efeitos tocam na hora certa; `node direcional.cjs`, o direcional do celular; `node telas.cjs`, a luta em onze tamanhos de tela (nada da interface cobre ninguém); `node visao.cjs` (e `node visao.cjs pe`, no celular), se em cada luta de cada lugar dá para ver todo mundo; `node some.cjs`, se o que está na frente some e depois volta igual. Com `npm run dev` no ar,
 `node joga.cjs comeco`, `lutas`, `nogueiral` e `celular` jogam pelos botões, do menu à evolução; as fotos saem em `/tmp`.

@@ -186,3 +186,27 @@ ul.golpes li .muda{grid-column:1/-1}.muda b{font-weight:400;margin-right:8px;whi
 @media(max-width:380px) and (orientation:portrait){.fila span:last-child{display:none}}
 @media(min-width:641px) and (max-width:900px) and (min-height:521px){.lutando #menu.golpes .aux:nth-last-child(n){grid-column:3}}
 @media(max-width:380px) and (orientation:portrait){#menu.golpes button:not(.aux) strong{font-size:17px}#menu.golpes .aux strong{font-size:15px}}
+/* o resumo depois da vitória: cada um do time, as moedas e o que se achou */
+.festa .etiquetas,.festa .fila,.fim .equipe{display:none}
+.resumo{position:absolute;left:50%;top:18px;translate:-50% 0;zoom:var(--z);width:min(760px,100vw/var(--z) - 32px);padding:9px 14px 13px;border-radius:8px;background:var(--fundo);box-shadow:var(--mold),0 8px 0 6px #1c102450;font:400 20px/1 var(--px);color:var(--ink);animation:cai .32s cubic-bezier(.2,1.5,.5,1)}
+@keyframes cai{from{translate:-50% -40px;opacity:0}}
+.resumo .titulo{display:block;margin:0 0 7px;text-align:center;font-weight:400;font-size:32px;color:var(--gold);text-shadow:0 2px #1c1024,2px 0 #1c1024,-2px 0 #1c1024,0 -2px #1c1024}
+.resumo .linhas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.resumo .quem{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 8px;align-items:center;padding:6px 8px;border-radius:6px;background:linear-gradient(100deg,color-mix(in srgb,var(--e,#4ca4a8) 34%,#0c3c46),#0c3c46 70%);box-shadow:0 0 0 2px #1c1024,inset 0 2px #ffffff1c}
+.resumo .moldura,.resumo .cara{display:block;width:52px;height:52px;border-radius:5px}.resumo .moldura{background:#082a33a0}
+.resumo .topo{display:flex;justify-content:space-between;gap:6px;align-items:baseline}.resumo .topo b{font-weight:400;font-size:21px;white-space:nowrap}.resumo .nv{font-style:normal;font-size:17px;color:#f8d890;white-space:nowrap}
+.resumo .xp{display:block;height:10px;margin:4px 0 0;border-width:1px;box-shadow:0 0 0 1px #1c1024}.resumo .xp span{background:linear-gradient(#a8e8ff,#4c98f0)!important;transition:none}
+.resumo small{display:block;margin-top:4px;font:400 15px/1 var(--px);color:#b8d8d4;white-space:nowrap}
+.resumo .mais{grid-column:1/-1;font-style:normal;font-size:23px;text-align:center;color:#a8e8ff}
+.resumo .sobe{position:absolute;left:50%;top:-11px;translate:-50% 0;padding:2px 9px 3px;border-radius:5px;background:var(--gold);color:#2c1808;font-size:17px;white-space:nowrap;box-shadow:0 0 0 2px #1c1024;animation:pula .3s cubic-bezier(.2,2,.5,1)}.resumo .quem.subiu{box-shadow:0 0 0 2px #1c1024,0 0 0 4px var(--gold),0 0 0 6px #1c1024}
+@keyframes pula{from{scale:.2}}
+.resumo [hidden]{display:none!important}
+.resumo .ganhos{display:flex;flex-wrap:wrap;gap:7px 9px;justify-content:center;margin-top:10px;min-height:36px}.resumo .ganho{display:flex;align-items:center;gap:6px;padding:3px 11px 4px 6px;border-radius:6px;background:#082a33;box-shadow:0 0 0 2px #1c1024;font-size:20px}.resumo .ganho b{font-weight:400;color:#ffe9a0}.resumo .ganho .ico{--t:12px}.resumo .ganho small{margin:0;font-size:16px}
+.resumo .novo{animation:pula .3s cubic-bezier(.2,2,.5,1)}.resumo .raro{box-shadow:0 0 0 2px #1c1024,0 0 0 4px var(--gold)}.resumo .nada{color:#a8c4c0;padding-left:11px}
+@media(max-width:640px) and (orientation:portrait){.resumo{top:66px;padding:7px 10px 11px}.resumo .linhas{grid-template-columns:1fr;gap:8px}.resumo .quem{grid-template-columns:44px minmax(0,1fr) 78px;padding:4px 8px 4px 5px}.resumo .moldura,.resumo .cara{width:44px;height:44px}.resumo .mais{grid-column:3;grid-row:1;font-size:20px}.resumo .sobe{left:auto;right:6px;top:-9px;translate:0}.resumo .titulo{font-size:28px;margin-bottom:6px}}
+@media(max-height:520px) and (orientation:landscape){.resumo{top:8px;padding:4px 9px 8px}.resumo .titulo{font-size:22px;margin-bottom:3px}.resumo .quem{grid-template-columns:32px minmax(0,1fr);padding:3px 6px}.resumo .moldura,.resumo .cara{width:32px;height:32px}.resumo .topo b{font-size:17px}.resumo small{display:none}.resumo .mais{font-size:17px;grid-column:1/-1}.resumo .xp{height:7px}.resumo .ganhos{margin-top:6px;min-height:26px}.resumo .ganho{font-size:16px;padding:1px 8px 2px 4px}.resumo .ganho .ico{--t:9px}}
+#arena.fim~.hud{display:none}.lutando #menu:empty{display:none}
+.resumo .sobe{top:auto;bottom:-9px}
+@media(max-width:640px) and (orientation:portrait){.resumo{top:14px}.lutando #painel:has(#menu.um){min-height:0}.resumo .sobe{top:auto;bottom:-7px}}
+@media(max-height:520px) and (orientation:landscape){.resumo .sobe{font-size:14px;bottom:-8px}.resumo .titulo{line-height:1}}
+.resumo .mais{text-align:left;padding-left:3px}.resumo .sobe{left:auto;right:5px;translate:0}@media(max-width:640px) and (orientation:portrait){.resumo .mais{text-align:right;padding:0}}

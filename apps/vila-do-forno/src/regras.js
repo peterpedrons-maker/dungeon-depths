@@ -305,6 +305,11 @@ export function ageMato(L) {
 }
 // ── depois da luta ──
 export const premio = (L) => { const d = L.u.filter((u) => !u.nosso); return { xp: d.reduce((s, u) => s + 7 + 4 * u.nivel, 0), moedas: d.reduce((s, u) => s + 2 + u.nivel, 0) }; };
+// o que às vezes se acha no mato depois de vencer: coisas da mochila e, raro, uma peça simples que combina com o nível
+export function achados(L, sorte = Math.random) {
+  const r = [], nv = Math.max(...L.u.filter((u) => !u.nosso).map((u) => u.nivel)); for (const [id, q] of [['fruta', 0.24], ['cha', 0.14], ['mel', 0.05]]) if (sorte() < q) r.push({ id });
+  if (sorte() < 0.07) { const ps = Object.keys(EQUIPOS).filter((k) => EQUIPOS[k].preco && EQUIPOS[k].preco <= 45 + nv * 9); r.push({ id: ps[Math.floor(sorte() * ps.length)] }); } return r;
+}
 export const contaLuta = (L) => { for (const u of L.u) if (u.nosso) { if (L.fim === 'venceu') { muda(u.ref, 'lutas', 1); muda(u.ref, 'laco', 2); } if (u.vida <= 0) { muda(u.ref, 'cansou', 1); muda(u.ref, 'laco', -2); } u.ref.mimo = true; } };
 export const guardaVida = (L) => { for (const u of L.u) if (u.nosso) u.ref.vida = u.vida >= u.max ? null : u.vida; };
 export function ganha(f, xp) {
