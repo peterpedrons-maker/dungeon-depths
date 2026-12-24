@@ -1158,3 +1158,30 @@ Faltava: é sala de puzzle, e só os respiros ficam sem.
 - **As falas do altar em «Conversas».** Os altares dos capítulos 1, 2 e 3 entram; o do 5 ainda não (o do 4, já publicado, também não). A entrada está pronta, mas pede o quadro `atravessar-a.png` (`tools/conversas_quadros.mjs`):
   `{ id: 'atravessar', cap: 5, lugar: 'Cinco Linhas', depois: false, parts: [{ id: 'atravessar-a', sala: 'Cinco Linhas', falas: [['eu', 'dentro'], ['voce', 'esperar'], ['atravessar']] }] }`
 - **Achados:** AMIGO, TRILHO, ESPELHO e PORQUE ainda não se ensinam. Não travam nada; decidir junto, antes do capítulo em que os títulos se leem.
+
+---
+
+## 18. A gema 4, em O Fogo que Corre («Jardim de Pedra», cap. 1, s20) · 24/12
+A ficha é a de `docs/cap5/puzzles.md` §17. Só existe com a face 5 e a sala já resolvida. **A frase fica como está**, e nenhum texto novo entra.
+
+### 18.1 A frase
+`acender n1` · **`seguir`** (o título, a giz) · `acender todos tempo conf`
+
+- **A ordem está certa.** Duas ordens curtas, cada uma com o verbo na frente, e ENTÃO no meio. O número logo depois de ACENDER é quantidade: os braseiros desta sala não têm nome.
+- **São sete símbolos,** um a mais que a regra. Fica: lê-se em duas metades, e a marca fecha. Sem o segundo ACENDER, «UM ENTÃO TODOS» parecia uma lista.
+- **TEMPO no fim é «ao mesmo tempo»,** e é assim que o jogador o conhece: «ACENDER QUATRO BRASEIRO TEMPO», em A Chama Curta, e «ACENDER DOIS BRASEIRO TEMPO», nesta mesma sala. Nas duas, o glifo pulsa quando uma chama está morrendo.
+- **De fora:** AGORA (diria «já», e pediria pressa); IGUAL TEMPO (IGUAL também é pesar; mais um símbolo); COM (não faz parte de nenhuma lei do capítulo 1).
+- **Não entrega a mecânica:** não fala do dado, das canaletas nem de subir. Diz a condição (um só) e o que se quer ver (todos juntos).
+
+### 18.2 As palavras
+ACENDER, UM, TODOS, TEMPO e CONFIRMADO são do capítulo 1. ENTÃO é a própria face 5: quem não a tem não vê a frase. Nenhuma palavra nova.
+
+### 18.3 Quem escreveu o resto: a Casa
+**Só o SEGUIR é giz. O resto é talhado,** como as leis das portas, e assim já está no código. Não passar a giz.
+- **Não foi o Escrivão.** Giz é boato; talhar é confirmar, e ela não talha nada (`HISTORIA.md` D1). Uma lei com CONFIRMADO não pode ser dela, nem ela deixa pistas de puzzle.
+- **O que se vê, sem ninguém dizer:** ela escreveu uma palavra; a Casa fez a lei em volta, e a palavra cabe no lugar. É o «Já está escrito.» deste capítulo, numa sala do primeiro.
+- **Ninguém vê acontecer.** A frase já está lá quando ele volta, como os braseiros cheios. Sem som, sem luz e sem pensamento: «Esse eu já tinha visto.», no caderno, é o fio até aqui.
+- **Força 0.** Pode ser achada antes da nota, e não diz de quem é o giz.
+
+### 18.4 Rótulos
+Nenhum é novo. O nicho usa o de sempre: «Pegar a gema» · «Take the gem» · «Tomar la gema». O nome e a legenda da sala são os do capítulo 1. Nada diz que o dado sobe.

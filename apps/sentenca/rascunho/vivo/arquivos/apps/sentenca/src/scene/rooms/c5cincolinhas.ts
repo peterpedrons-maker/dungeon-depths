@@ -101,7 +101,7 @@ export function buildC5CincoLinhas(ctx: Ctx): Room {
   const NALAJE = pedra16(U, FOGOS, { geo: true, quente: 0.24 });
   const OCULTA = new THREE.MeshBasicMaterial(); // (o que só segura o dado e a mira: a pedra que se vê está em c5cincolinhasArte.ts)
   const FERRO = new THREE.MeshLambertMaterial({ color: 0x57536a, emissive: 0x0a0a12 });
-  const COPO = new THREE.MeshLambertMaterial({ color: 0xc8c2e4, emissive: 0x6a6488 });
+  const COPO = new THREE.MeshLambertMaterial({ color: 0xc8c2e4, emissive: 0x8a84a8 });
   const LATAO = new THREE.MeshLambertMaterial({ color: 0xc8a050, emissive: 0x20160a });
   const INV = new Batch();
   const B = new Batch();
@@ -293,6 +293,7 @@ export function buildC5CincoLinhas(ctx: Ctx): Room {
   const mesaBox: Box = { min: V(DENTRO[0], -0.24, DENTRO[1]), max: V(DENTRO[2], 0, DENTRO[3]) };
   let cabY = 0;
   const LAMP_Y = 1.7;
+  const naBocaDoAlto = () => ctx.flag('atravessar') && ctx.player.pos.x < px0 + w + 0.35 && ctx.player.pos.y > PC.alto - 3;
   let cabVai: 0 | 1 | -1 = 0;
   let cabArma = 0; // (há quanto tempo ele está em cima, com a laje parada; negativo = tem de sair antes)
   const naLaje = (x: number, z: number, folga = 0) => x > DENTRO[0] + folga && x < DENTRO[2] - folga && z > DENTRO[1] + folga && z < DENTRO[3] - folga;
@@ -431,7 +432,7 @@ export function buildC5CincoLinhas(ctx: Ctx): Room {
     exit: saida.exit,
     entry: entrance.entry,
     mapRects: [[X0, Z0, X1, Z1], [px0, pz0, px1, pz1]],
-    links: [{ id: RETORNO5, at: { x: px0, z: (PC.emcima[0] + PC.emcima[1]) / 2, dx: -1, dz: 0 }, y: PC.alto, own: true }],
+    links: [{ id: RETORNO5, at: { x: px0, z: (PC.emcima[0] + PC.emcima[1]) / 2, dx: -1, dz: 0 }, y: PC.alto, own: true, quando: naBocaDoAlto }], // (do poço só se vê o corredor: a s3 espera quem chega à soleira)
     start: V(SALA.mundo.entrada.x, PAT.y, Z1 - 1.0),
     startYaw: 0,
     fog: { color: '#0a0914', near: 18, far: 46 },

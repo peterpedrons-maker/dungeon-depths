@@ -1,0 +1,16 @@
+import { createRequire } from 'node:module';
+const { chromium } = createRequire('/home/user/dungeon-depths/apps/sentenca/tools/x.mjs')('playwright');
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio'] });
+const ct = await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+const p = await ct.newPage();
+await p.goto('http://127.0.0.1:5321/?cap5=1&ir=quasesemsom&titulo=0&intro=0&splash=0&lang=pt', { waitUntil: 'domcontentloaded' });
+await p.waitForFunction(() => window.__mdd?.entao && window.__mdd.boot().mode === 'play', null, { timeout: 90000 });
+await p.waitForTimeout(9000);
+const i = await p.evaluate(() => window.__mdd.state().room);
+await p.evaluate((i) => window.__mdd.placeIn(i, 5, -12, -Math.PI / 2, -0.28, 0), i);
+await p.waitForFunction(() => window.__mdd.inv().prompt === 'Tocar a parede', null, { timeout: 20000 });
+await p.keyboard.press('e');
+await p.waitForFunction(() => window.__mdd.painel().on && window.__mdd.painel().k >= 1, null, { timeout: 20000 });
+await p.waitForTimeout(1200);
+await p.screenshot({ path: process.argv[2] });
+await b.close();

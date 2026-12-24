@@ -1094,7 +1094,7 @@ Das 887.076 tentativas possíveis (todo rastro de até 9 paradas × as nove igni
 ### 17.7 O que a arte não pode mudar
 - As medidas da sala do capítulo 1 (o verificador as compara com `calhasRegra.js`); `PESA` 1,15, que deixa claro o erro de subir pelo centro.
 - A frente de cada braseiro livre até 1,1 m do centro dele (a parada do dado), e a vista da entrada para as nove plataformas.
-- A frase a giz em volta do título (x de -3 a 2, y 3,25) e o nicho (x 3,6, y 1,35), na parede da entrada, por dentro.
+- A frase talhada em volta do título a giz (x de -3 a 2, y 3,25; só o SEGUIR é giz: `textos.md` §18.3) e o nicho (x 3,6, y 1,35), na parede da entrada, por dentro.
 
 ### 17.8 O que o motor ganhou
 - `Room.calha(a, b)` (`types.ts`, `engine/entao.ts`): paradas em alturas diferentes ligadas por um sulco; o dado, a fita de luz e o pulso seguem o caminho dele. Uma sala sem `calha` fica como era.

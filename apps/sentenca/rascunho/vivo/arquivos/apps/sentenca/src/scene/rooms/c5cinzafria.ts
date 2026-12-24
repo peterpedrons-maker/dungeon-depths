@@ -15,10 +15,10 @@ import { planPlace } from '../plan';
 import { argolaNaPorta } from '../argola';
 import { FLAME_H, FLAME_W } from '../textures';
 import { c4Mats, solido } from './c4kit';
-import { stairs } from './shell';
-import { andaLuz5, chao5, comeca5, curvas, luz5, pisoCom, rocha5, TEMA5 } from './c5arte';
+import { andaLuz5, chao5, comeca5, luz5, pisoCom, TEMA5 } from './c5arte';
 import { folhaNumeros, polidoDe } from './c5kit';
-import { segura } from './c5bemenceradoArte';
+import { fogos } from './c5quasesemsomArte';
+import { achasPretas, arteCinzaFria, cinzaInteira, coisas14, corda, corrente as correnteGeo, junta, lenhaCrua, pedra14, pedraPendurada, pinta14, viga as vigaGeo, type Medidas14 } from './c5cinzafriaArte';
 import { CASA_F, CASA_S, casaPontos, type CasaPontos } from './c4casaPontos';
 import { palavraNaCasa } from '../bocaRegra';
 import { CINZA, corre, CRUA, escrita, MEIA, veredito, type Corrida, type Marca } from '../cinzaRegra';
@@ -77,21 +77,41 @@ const VIGA = 5.4; // a altura das vigas de ferro
 const PEDRA = 0.58; // o lado das pedras penduradas
 const lado = (achas: number) => (achas === 3 ? 0.82 : 0.58); // (meia largura da mesa)
 
+// quantos tempos cada fogueira ardeu no fogo que passou (a fuligem e a cinza do chão contam o mesmo que as marcas; DOIS, nenhum)
+const TEMPOS_ANTES: Record<string, number> = (() => {
+  const R = corre(SALA, SALA.antes);
+  return Object.fromEntries(SALA.fogueiras.map((f) => {
+    const e = R.marcas.find((m) => m.nome === f.nome)!.est;
+    return [f.nome, e === CRUA ? 0 : e === MEIA ? 1 : f.achas];
+  }));
+})();
+const MED: Medidas14 = {
+  caixa: SALA.caixa, pat: PAT, esc: ESC, entrada: SALA.mundo.entrada.z, porta: SALA.mundo.saida.z, verga: { y: 3.6, meia: 1.45 },
+  frase: { x0: -1.6, x1: 4.2, y0: 0.7, y1: 2.6 }, vao: { x0: VAO.x - VAO.w / 2, x1: VAO.x + VAO.w / 2, y0: VAO.y, y1: VAO.y + VAO.h }, alto: ALTO,
+  fogueiras: SALA.fogueiras.map((f) => ({ nome: f.nome, achas: f.achas, x: f.p[0], z: f.p[1], m: lado(f.achas), ardeu: TEMPOS_ANTES[f.nome] })),
+  caminhos: [[[-6.6, -5.4], [-5.2, -4.2], [-1.1, -3.4], [-1.1, -1.2], [4.4, -1.4]], [[-1.1, -3.4], [-1.1, -10.6], [1.1, -10.6]], [[-1.1, -9.6], [-4.9, -11.2], [-4.9, -16.2], [-0.8, -16.6]], [[1.0, -10.6], [3.0, -13.9], [7.6, -14]], [[3.0, -8.6], [6.9, -9.6], [6.9, -4.6], [3.2, -3.6]]],
+  pegadas: [[[-6.6, -5.3], [-5.4, -4.4], [-4.8, -8.6], [-4.7, -12.8]], [[-6.9, -3.4], [-3.0, -4.3], [0.4, -3.6]], [[-4.0, -12.0], [-1.2, -12.2], [3.4, -13.6], [7.2, -14.0]]],
+};
+
 export function buildC5CinzaFria(ctx: Ctx): Room {
   comeca5();
   const kit = new Kit(TEMA5);
   const U = luz5({ frio: 1.1 });
-  const ROCHA = segura(rocha5(U, { brilho: 1.1 }), 0.3);
-  const LISA = segura(rocha5(U, { claro: 1.4, brilho: 1.0, sulcos: 0 }), 0.3);
-  const MESA = segura(rocha5(U, { claro: 0.8, brilho: 0.4, sulcos: 0 }), 0.2);
+  // A ARTE (c5cinzafriaArte.ts): a pedra seca, com os fogos que ela sente (as três tochas, o achado, a pira; os três últimos lugares são das fogueiras que ardem agora)
+  // e a fuligem de quem já ardeu
+  const ardeu = (n: string) => TEMPOS_ANTES[n] ?? 0;
+  const TOCHAS = [[X0 + 0.02, 3.4, -4.2], [5.2, 3.4, Z1 - 0.02], [-4.6, 3.6, Z0 + 0.02]];
+  const FOGOS = fogos([[X0 + 0.28, 3.75, -4.2, 4.0], [5.2, 3.75, Z1 - 0.28, 4.0], [-4.6, 3.95, Z0 + 0.28, 4.0], [SALA.achado.p[0], PAT.y + 1.75, SALA.achado.p[1], 3.4], [SALA.pira[0], 1.5, SALA.pira[1], 6.5], [0, 1.1, 0, 5.5], [0, 1.1, 0, 5.5], [0, 1.1, 0, 5.5]]);
+  const SUJA = [...SALA.fogueiras.filter((f) => ardeu(f.nome)).map((f) => [f.p[0], f.p[1], 0.9 + 0.62 * ardeu(f.nome), 1]), ...TOCHAS.map(([x, , z]) => [x, z, 0.75, 0.9])];
+  const ROCHA = pedra14(U, FOGOS, SUJA, { liso: 0.88 });
+  const LISA = pedra14(U, FOGOS, SUJA, { tom: 1.9, liso: 0.8 });
+  const PEDRAS = pedra14(U, FOGOS, SUJA, { geo: true });
+  const COISA = coisas14(U);
+  const CORRENTE = coisas14(U, VIGA - 0.18);
+  const OCULTA = new THREE.MeshBasicMaterial(); // (o que só segura o dado e a mira: a pedra que se vê está em c5cinzafriaArte.ts)
   const M = c4Mats();
-  const FERRO = new THREE.MeshLambertMaterial({ color: 0x57536a, emissive: 0x0a0a12 });
-  const LENHA = new THREE.MeshLambertMaterial({ color: 0x9a6a3e, emissive: 0x1a0f06 });
-  const PRETA = new THREE.MeshLambertMaterial({ color: 0x17141a });
-  const PO = new THREE.MeshLambertMaterial({ color: 0xe6e2ea, emissive: 0x4a4652 });
-  const CORDA = new THREE.MeshLambertMaterial({ color: 0xa88f62, emissive: 0x17120a });
-  const BLOCO = new THREE.MeshLambertMaterial({ color: 0x7d7892, emissive: 0x0e0c14 });
   const B = new Batch();
+  const INV = new Batch();
   const boxes: Box[] = [];
   const rects: Rect[] = [];
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -105,14 +125,11 @@ export function buildC5CinzaFria(ctx: Ctx): Room {
   };
 
   // ══ O CHÃO, O TETO E AS PAREDES ══
-  kit.add(pisoCom(SALA.caixa, [], chao5(U, SALA.caixa, { paradas: SALA.paradas, faixas: SALA.faixas, larg: SALA.larg, seed: 6401 })));
-  const ceu = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0 + 1.2, Z1 - Z0 + 1.2).rotateX(Math.PI / 2), ROCHA);
-  ceu.position.set(0, H, (Z0 + Z1) / 2);
-  kit.add(ceu);
-  solido(B, ROCHA, boxes, rects, X0 - 0.6, 0, Z0 - 0.6, X1 + 0.6, H, Z0); // o norte
+  kit.add(pisoCom(SALA.caixa, [], chao5(U, SALA.caixa, { paradas: SALA.paradas, faixas: SALA.faixas, larg: SALA.larg, seed: 6401, pinta: pinta14(MED) })));
+  solido(B, ROCHA, boxes, rects, X0 - 0.6, 0, Z0 - 0.6, X1 + 0.6, H, Z0); // o norte (a rocha lisa por trás das lajes)
   const [v0, v1] = [VAO.x - VAO.w / 2, VAO.x + VAO.w / 2];
   for (const [x0, y0, x1, y1] of [[X0 - 0.6, 0, v0, H], [v1, 0, X1 + 0.6, H], [v0, VAO.y + VAO.h, v1, H], [v0, 0, v1, VAO.y]]) solido(B, ROCHA, boxes, [], x0, y0, Z1, x1, y1, Z1 + 0.6); // o sul, com o vão
-  solido(B, MESA, boxes, [], v0, VAO.y, Z1 + 0.5, v1, VAO.y + VAO.h, Z1 + 0.6);
+  solido(B, LISA, boxes, [], v0, VAO.y, Z1 + 0.5, v1, VAO.y + VAO.h, Z1 + 0.6);
   rects.push([X0 - 0.6, Z1, X1 + 0.6, Z1 + 0.6]);
   solido(B, ROCHA, boxes, [], X0 - 0.45, 0, Z0, X0, PAT.y, Z1); // o pé da parede da entrada
   rects.push([X0 - 0.45, Z0, X0, PAT.z0, PAT.y], [X0 - 0.45, PAT.z1, X0, Z1, PAT.y]);
@@ -123,16 +140,17 @@ export function buildC5CinzaFria(ctx: Ctx): Room {
   kit.inscribe({ words: SALA.verga, x: X1 - 0.02, y: 3.6, z: SALA.mundo.saida.z, nx: -1, nz: 0, size: 0.46, plaque: true, age: 0.15, seed: 6402 });
 
   // ══ O PATAMAR, o parapeito e a escada (para o sul) ══
-  solido(B, kit.slab, boxes, rects, PAT.x0, 0, PAT.z0, PAT.x1, PAT.y, PAT.z1);
-  boxes.push(...stairs(kit, { x0: ESC.x0, x1: ESC.x1, zLow: ESC.zLow, zHigh: PAT.z1, yHigh: PAT.y, n: ESC.n }));
+  solido(INV, OCULTA, boxes, rects, PAT.x0, 0, PAT.z0, PAT.x1, PAT.y, PAT.z1);
   const dp = (ESC.zLow - PAT.z1) / ESC.n;
   for (let k = 0; k < ESC.n; k++) {
     const zb = ESC.zLow - k * dp;
     const top = ((k + 1) * PAT.y) / ESC.n;
+    solido(INV, OCULTA, boxes, [], ESC.x0, 0, zb - dp, ESC.x1, top, zb);
+    solido(INV, OCULTA, boxes, [], ESC.x0, top - 0.07, zb - dp, ESC.x1, top, zb + 0.05); // (e o focinho do piso)
     for (const x of [ESC.x0, ESC.x1 - 0.08]) rects.push([x, zb - dp, x + 0.08, zb, top]);
   }
   for (const [x0, z0, x1, z1] of [[PAT.x1 - 0.14, PAT.z0, PAT.x1, PAT.z1], [PAT.x0, PAT.z0, PAT.x1, PAT.z0 + 0.14]]) {
-    B.stone(x1 - x0, 0.6, z1 - z0, LISA, (x0 + x1) / 2, PAT.y + 0.3, (z0 + z1) / 2);
+    INV.stone(x1 - x0, 0.6, z1 - z0, OCULTA, (x0 + x1) / 2, PAT.y + 0.3, (z0 + z1) / 2);
     boxes.push({ min: V(x0, PAT.y, z0), max: V(x1, PAT.y + 0.6, z1) });
     rects.push([x0, z0, x1, z1]);
   }
@@ -180,26 +198,10 @@ export function buildC5CinzaFria(ctx: Ctx): Room {
   const fog = SALA.fogueiras.map((f) => {
     const [x, z] = f.p;
     const m = lado(f.achas);
-    solido(B, MESA, boxes, rects, x - m, 0, z - m, x + m, ALTO, z + m);
-    placas.push(...quatro(f.nome, 0.42, m + 0.012).map((g) => g.translate(x, 0.29, z)));
-    const L = 2 * m * 0.86;
-    const passo = 0.36;
-    const zs = Array.from({ length: f.achas }, (_, k) => (k - (f.achas - 1) / 2) * passo);
-    const [crua, meia, cinza] = [new THREE.Group(), new THREE.Group(), new THREE.Group()];
-    for (const g of [crua, meia, cinza]) {
-      g.position.set(x, ALTO, z);
-      kit.group.add(g);
-    }
-    zs.forEach((q, k) => {
-      for (const s of [-1, 1]) B.add(new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.2, 0.26).translate(x + s * (m - 0.1), ALTO + 0.1, z + q), FERRO)); // (os cavaletes)
-      solto(crua, new THREE.CylinderGeometry(0.115, 0.13, L, 7).rotateZ(Math.PI / 2), LENHA, 0, 0.15, q);
-      const c = solto(meia, new THREE.CylinderGeometry(0.06, 0.11, L * 0.4, 6).rotateZ(Math.PI / 2), PRETA, (k % 2 ? -1 : 1) * L * 0.27, 0.12, q);
-      c.rotation.y = 0.3 * (k - 1);
-    });
-    solto(crua, new THREE.CylinderGeometry(0.1, 0.11, 2 * m * 0.8, 7).rotateX(Math.PI / 2), LENHA, -m * 0.35, 0.36, 0);
-    solto(meia, new THREE.CylinderGeometry(m * 0.3, m * 0.62, 0.07, 10), PO, 0, 0.035, 0);
-    solto(meia, new THREE.CylinderGeometry(0.05, 0.1, m * 0.8, 6).rotateX(Math.PI / 2), PRETA, m * 0.4, 0.2, m * 0.2);
-    solto(cinza, new THREE.CylinderGeometry(m * 0.24, m * 0.84, 0.24, 12), PO, 0, 0.12, 0);
+    solido(INV, OCULTA, boxes, rects, x - m, 0, z - m, x + m, ALTO, z + m);
+    placas.push(...quatro(f.nome, 0.42, m + 0.014).map((g) => g.translate(x, 0.29, z)));
+    const semente = 6470 + Number(f.nome[1]);
+    const [crua, meia, cinza] = [lenhaCrua(m, f.achas, semente), achasPretas(m, f.achas, semente), cinzaInteira(m, semente)].map((g) => solto(kit.group, g, COISA, x, ALTO, z));
     return { ...f, x, z, m, crua, meia, cinza, arde: false, est: CRUA as number, pedras: [] as string[], fogo: chama(x, ALTO + 0.1, z, f.achas === 3 ? 1.0 : 0.75, 15) };
   });
   const nomes = new THREE.Mesh(mergeGeometries(placas), NUM);
@@ -208,6 +210,7 @@ export function buildC5CinzaFria(ctx: Ctx): Room {
   const de = (n: string) => fog.find((f) => f.nome === n)!;
   // ══ AS CORDAS, AS VIGAS E AS PEDRAS ══ a viga de ferro liga as duas roldanas (de cima de quem segura até em cima de onde a pedra pende): ela não muda nunca
   const nDaPilha: Record<string, number> = {};
+  const ferros: THREE.BufferGeometry[] = [];
   const presas = fog.filter((f) => f.cai).map((f) => {
     const y = de(f.cai!);
     // (duas pedras em cima da mesma fogueira: cada uma com a sua roldana, lado a lado)
@@ -216,34 +219,23 @@ export function buildC5CinzaFria(ctx: Ctx): Room {
     const d = duas ? (n === 1 ? -0.2 : 0.2) : 0;
     const a = V(f.x, VIGA, f.z);
     const b = V(y.x + d, VIGA, y.z + (duas ? d : 0));
-    const dir = b.clone().sub(a);
-    const viga = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.14, dir.length() + 0.3), FERRO);
-    viga.position.copy(a).add(b).multiplyScalar(0.5);
-    viga.rotation.y = Math.atan2(dir.x, dir.z);
-    viga.userData.noCollide = viga.userData.noPlan = true;
-    B.add(viga);
-    for (const p of [a, b]) {
-      B.add(new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.1, 10).rotateZ(Math.PI / 2).rotateY(viga.rotation.y).translate(p.x, p.y - 0.16, p.z), FERRO));
-      B.add(new THREE.Mesh(new THREE.BoxGeometry(0.07, H - VIGA, 0.07).translate(p.x, (H + VIGA) / 2, p.z), FERRO));
-    }
-    const inteira = solto(kit.group, new THREE.CylinderGeometry(0.035, 0.035, VIGA - 0.2 - ALTO, 6), CORDA, a.x, (VIGA - 0.2 + ALTO) / 2, a.z);
-    const toco = solto(kit.group, new THREE.CylinderGeometry(0.035, 0.035, 1.1, 6), CORDA, a.x, VIGA - 0.75, a.z);
-    solto(toco, new THREE.CylinderGeometry(0.055, 0.03, 0.22, 6), PRETA, 0, -0.62, 0); // (a ponta queimada)
-    const pedra = solto(kit.group, new THREE.BoxGeometry(PEDRA, PEDRA * 0.86, PEDRA), BLOCO, b.x, 0, b.z);
+    ferros.push(...vigaGeo(a, b));
+    const inteira = solto(kit.group, corda(ALTO, VIGA - 0.2), COISA, a.x, 0, a.z);
+    const toco = solto(kit.group, corda(VIGA - 1.3, VIGA - 0.2, true), COISA, a.x, 0, a.z); // (com a ponta queimada)
+    const pedra = solto(kit.group, pedraPendurada(PEDRA, 6480 + Number(f.nome[1])), PEDRAS, b.x, 0, b.z);
     pedra.rotation.y = n % 2 ? 0.12 : -0.2;
-    solto(pedra, mergeGeometries(quatro(f.nome, 0.36, PEDRA / 2 + 0.008)), NUM); // (o nome de quem a segurava)
-    const corrente = solto(kit.group, new THREE.CylinderGeometry(0.022, 0.022, 1, 5), FERRO, b.x, 0, b.z);
+    solto(pedra, mergeGeometries(quatro(f.nome, 0.36, PEDRA / 2 + 0.01)), NUM); // (o nome de quem a segurava)
+    const corrente = solto(kit.group, correnteGeo(VIGA), CORRENTE, b.x, 0, b.z);
     return { de: f.nome, em: f.cai!, a, b, inteira, toco, pedra, corrente, y: 3.0, vy: 0, alvo: 3.0, caiu: false, bate: false };
   });
+  solto(kit.group, junta(ferros), COISA).userData.noShadow = true;
   const NO_ALTO = 3.0;
   const pousoDe = (i: number) => ALTO + 0.34 + i * PEDRA * 0.88;
   const poePresa = (p: (typeof presas)[number]) => {
     p.inteira.visible = !p.caiu;
     p.toco.visible = p.caiu;
     p.pedra.position.y = p.y;
-    const topo = VIGA - 0.2;
-    p.corrente.scale.y = topo - p.y;
-    p.corrente.position.y = (topo + p.y) / 2;
+    p.corrente.position.y = p.y + PEDRA * 0.43; // (o que passa da roldana não se desenha)
   };
   const poeMarcas = (marcas: readonly Marca[]) => {
     for (const m of marcas) {
@@ -291,7 +283,7 @@ export function buildC5CinzaFria(ctx: Ctx): Room {
   };
   // a TIGELA da frase: onde o dado de Fogo a acende
   const [tx, tz, ty] = FR.tigela;
-  solido(B, MESA, boxes, rects, tx - 0.2, 0, tz - 0.2, tx + 0.2, ty - 0.14, tz + 0.2);
+  solido(B, LISA, boxes, rects, tx - 0.2, 0, tz - 0.2, tx + 0.2, ty - 0.14, tz + 0.2);
   kit.add(new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.2, 0.16, 12).translate(tx, ty - 0.08, tz), LISA));
   boxes.push({ min: V(tx - 0.34, ty - 0.16, tz - 0.34), max: V(tx + 0.34, ty, tz + 0.34) });
   rects.push([tx - 0.3, tz - 0.32, tx + 0.3, Z1, ty]);
@@ -312,7 +304,7 @@ export function buildC5CinzaFria(ctx: Ctx): Room {
   const nomeFogo = noChao('fogo', SALA.paradas[2].p[0], SALA.paradas[2].p[1] + 1.0, 6451);
   // a PIRA do anel FOGO
   const [px, pz] = SALA.pira;
-  solido(B, MESA, boxes, rects, px - 0.35, 0, pz - 0.35, px + 0.35, 0.5, pz + 0.35);
+  solido(B, LISA, boxes, rects, px - 0.35, 0, pz - 0.35, px + 0.35, 0.5, pz + 0.35);
   kit.add(new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.36, 0.3, 14).translate(px, 0.65, pz), LISA));
   boxes.push({ min: V(px - 0.62, 0.5, pz - 0.62), max: V(px + 0.62, 0.81, pz + 0.62) });
   rects.push([px - 0.6, pz - 0.6, px + 0.6, pz + 0.6, 0.8]);
@@ -322,7 +314,7 @@ export function buildC5CinzaFria(ctx: Ctx): Room {
   const [ax, az] = SALA.achado.p;
   solido(B, LISA, boxes, rects, ax - 0.2, PAT.y, az - 0.42, ax + 0.2, PAT.y + 1.34, az + 0.42);
   const dizFogo = kit.inscribe({ words: [SALA.achado.palavra], x: ax - 0.212, y: PAT.y + 0.94, z: az, nx: -1, nz: 0, size: 0.62, age: 0.1, seed: 6460 });
-  kit.add(new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.16, 0.12, 10).translate(ax, PAT.y + 1.4, az), MESA));
+  kit.add(new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.16, 0.12, 10).translate(ax, PAT.y + 1.4, az), LISA));
   boxes.push({ min: V(ax - 0.28, PAT.y + 1.34, az - 0.28), max: V(ax + 0.28, PAT.y + 1.47, az + 0.28) });
   const fogoAchado = chama(ax, PAT.y + 1.44, az, 0.3, 8);
   let achadoT = 0;
@@ -342,9 +334,10 @@ export function buildC5CinzaFria(ctx: Ctx): Room {
   kit.torch(X0 + 0.02, 3.4, -4.2, 1, 0, 0.3, 0xff9a3c, 14);
   kit.torch(5.2, 3.4, Z1 - 0.02, 0, -1, 1.2, 0xff9a3c, 15);
   kit.torch(-4.6, 3.6, Z0 + 0.02, 0, 1, 2.1, 0xff9a3c, 15);
-  kit.light(0.6, 6.6, -12.4, 0xb8b4d0, 36);
-  kit.light(1.6, 6.6, -5.6, 0xb8b4d0, 32);
-  B.add(new THREE.Mesh(curvas(X0, X1, Z0, Z1, H, boxes, rects, { r: 0.8, alto: 1.4, altoS: 0.8 }), ROCHA));
+  kit.light(0.2, 5.2, -11.6, 0xb8b4d0, 30);
+  kit.light(1.4, 5.0, -5.4, 0xb8b4d0, 24);
+  arteCinzaFria(kit, PEDRAS, COISA, MED, boxes, rects);
+  INV.flush(kit).forEach((m) => (m.visible = false));
   B.flush(kit);
   kit.bake();
 
@@ -597,6 +590,15 @@ export function buildC5CinzaFria(ctx: Ctx): Room {
       }
       // ── as luzes ──
       for (const f of fog) f.fogo.poe(f.arde ? 1 : 0, dt, t);
+      // (a pedra sente quem arde agora: no máximo três de uma vez; a pira e o achado, sempre no lugar deles)
+      const ardem = fog.filter((f) => f.fogo.k > 0.02);
+      for (let i = 0; i < 3; i++) {
+        const f = ardem[i];
+        FOGOS.uFk.value[5 + i] = f ? f.fogo.k * (1 + 0.05 * Math.sin(t * 11 + f.x)) : 0;
+        if (f) FOGOS.uFg.value[5 + i].set(f.x, 1.3, f.z, f.achas === 3 ? 6 : 5);
+      }
+      FOGOS.uFk.value[3] = fogoAchado.k;
+      FOGOS.uFk.value[4] = fogoPira.k;
       fogoFrase.poe(fase === 'quieta' ? 0 : 1, dt, t);
       fogoPira.poe(fase === 'volta' || fase === 'corre' ? 1 : 0, dt, t);
       const lidas = fase === 'frase' ? Math.floor((tf / TP.frase) * 13) : fase === 'quieta' ? 0 : 12;
@@ -653,6 +655,7 @@ export function buildC5CinzaFria(ctx: Ctx): Room {
       poeVao();
     },
     isSolved: () => solved,
+    vistaSeguinte: () => doorK > 0, // (com a porta fechada, a s15 não se desenha atrás dela, nem esta sala vista de lá)
     dispose() {},
   };
 }

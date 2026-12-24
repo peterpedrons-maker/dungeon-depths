@@ -260,7 +260,7 @@ export class Malha {
     }
   }
   // FIADAS de cantaria onde `tem` deixa; `engole` (0 a 1) = quanto a rocha já comeu dali
-  fiadas(em: Em, o: { a0: number; a1: number; h0: number; h1: number; fiada?: number; larg?: number; d?: number; k?: number; liso?: number; tem?: (a: number, h: number) => boolean; engole?: (a: number, h: number) => number }) {
+  fiadas(em: Em, o: { a0: number; a1: number; h0: number; h1: number; fiada?: number; larg?: number; d?: number; k?: number; liso?: number; tem?: (a: number, h: number) => boolean; engole?: (a: number, h: number) => number; raso?: boolean }) {
     const r = this.r;
     const F0 = o.fiada ?? 0.44;
     const nl = Math.max(1, Math.round((o.h1 - o.h0) / F0));
@@ -287,7 +287,7 @@ export class Malha {
             primeiro = false;
             if (fim - x - w < L * 0.32) w = fim - x;
             const e = o.engole?.(x + w / 2, h0 + F / 2) ?? 0;
-            if (e < 1 && r() > e * 1.15 - 0.1) this.ret(x, x + w, h0, h0 + F, -0.12, (o.d ?? 0.035) * (1 - e) + (r() - 0.5) * 0.022, em, { k: (o.k ?? 1) * (0.84 + r() * 0.3) * (1 - 0.2 * e), liso: o.liso, raso: false, q: 0.03 });
+            if (e < 1 && r() > e * 1.15 - 0.1) this.ret(x, x + w, h0, h0 + F, -0.12, (o.d ?? 0.035) * (1 - e) + (r() - 0.5) * 0.022, em, { k: (o.k ?? 1) * (0.84 + r() * 0.3) * (1 - 0.2 * e), liso: o.liso, raso: o.raso, q: 0.03 });
             x += w;
           }
         }

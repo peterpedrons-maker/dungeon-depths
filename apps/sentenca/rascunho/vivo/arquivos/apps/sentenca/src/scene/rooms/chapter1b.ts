@@ -11,6 +11,7 @@ import { calFrame, makeCal, type CalText } from '../cal';
 import { shotGate, slopedWall, wedge } from './shell';
 import type { Box, Parada, Rect } from '../types';
 import * as calhas from '../calhasRegra';
+import { calhasDePedra, FRISO, lenhaNova, paredeDaEntrada } from './c5gema4Arte';
 import { windNear } from '../ambience';
 import { descendingFog, NEBLINA_OFF } from '../neblina';
 import { T } from '../../i18n';
@@ -494,6 +495,7 @@ function fogoCorreExtra(api: FireExtraApi): FireExtra {
   const { kit, ctx, X0, X1, Z0, H, boxes, braziers } = api;
   // ── as plataformas (blocos de alvenaria com tampo de pedra) ──
   const rects: Rect[] = [];
+  const SEG = CAP5 && (ctx.flag('deslizar') || IR === 'seguir'); // (a volta, a gema 4: ver «A VOLTA» abaixo. `ir=seguir`, o link de teste: os marcos dele só chegam depois de as salas prontas)
   for (let i = 0; i < 9; i++) {
     const c = fcCell(i);
     const z = Z0 + c.dz;
@@ -571,12 +573,12 @@ function fogoCorreExtra(api: FireExtraApi): FireExtra {
         g.userData.noCollide = true;
         g.position.copy(mid).setY(mid.y - 0.02);
         g.lookAt(q1.x, mid.y - 0.02 + (q1.y - q0.y) / 2, q1.z);
-        kit.group.add(g);
+        if (!SEG) kit.group.add(g); // (na volta, as calhas de pedra: c5gema4Arte.ts)
         const f = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.02, l + 0.02), offMat);
         f.userData.noCollide = true;
         f.position.copy(mid).setY(mid.y + 0.015);
         f.lookAt(q1.x, mid.y + 0.015 + (q1.y - q0.y) / 2, q1.z);
-        kit.group.add(f);
+        if (!SEG) kit.group.add(f);
         run += l;
         pieces.push({ m: f, k: run / total });
       }
@@ -684,12 +686,18 @@ function fogoCorreExtra(api: FireExtraApi): FireExtra {
   // ══ A VOLTA (a gema 4 do capítulo 5; docs/cap5/puzzles.md §17; ../calhasRegra.js; tools/verify_c5_gema4.mjs) ══ Só com o Deslizar no dado e a sala já
   // resolvida: a Casa reabasteceu os nove, as canaletas servem de calha ao dado (para baixo e para cima), e a frase que o SEGUIR do alto da entrada
   // começava aparece inteira. UM aceso com a mão; todos os nove acesos no mesmo instante: o nicho ao lado da entrada se abre. Sem a face 5 nada disto existe.
-  const SEG = CAP5 && (ctx.flag('deslizar') || IR === 'seguir'); // (`ir=seguir`, o link de teste: os marcos dele só chegam depois de as salas prontas)
   const nicho = SEG ? makeGemNiche(kit, ctx, 3.6, 1.35, 2, 0, -1, undefined, 'seguir') : null; // i18n-ok (id da gema)
+  const pedra = SEG ? calhasDePedra(kit, chans) : null;
+  const lenha = SEG ? braziers.map((_, i) => { const c = fcCell(i); return lenhaNova(kit, c.x, c.y, Z0 + c.dz, i === 4 ? 0.72 : 1, i); }) : [];
   if (SEG) {
     // (o título, a giz, fica no meio: x 0, y 3,25; quem lê está de frente para a entrada, então o começo da frase fica em +x)
-    kit.inscribe({ words: ['acender', 'n1'], x: 0.95, y: 3.25, z: 1.975, nx: 0, nz: -1, size: 0.4, age: 0.2, seed: 175 });
-    kit.inscribe({ words: ['acender', 'todos', 'tempo', 'conf'], x: -1.5, y: 3.25, z: 1.975, nx: 0, nz: -1, size: 0.4, age: 0.2, seed: 176 });
+    kit.inscribe({ words: ['acender', 'n1'], x: 0.98, y: FRISO.y, z: FRISO.face - 0.012, nx: 0, nz: -1, size: 0.4, age: 0.2, seed: 175 });
+    kit.inscribe({ words: ['acender', 'todos', 'tempo', 'conf'], x: -1.72, y: FRISO.y, z: FRISO.face - 0.012, nx: 0, nz: -1, size: 0.4, age: 0.2, seed: 176 });
+    // (o mesmo título, no mesmo lugar em que o motor o escreve: aqui, só para o giz clarear um pouco ao lado da pedra nova)
+    const giz = kit.inscribe({ words: ['seguir'], x: 0, y: FRISO.y, z: 1.975, nx: 0, nz: -1, size: 0.5, age: 0.2, seed: 919, chalk: true });
+    giz.chalk = giz.autos = true;
+    giz.panels.forEach((q) => q.mat.emissive.set(0x868e94));
+    paredeDaEntrada(kit, 2, boxes, rects, { x: 3.6, y: 1.35 });
   }
   let seg = false;
   let naHora = false; // (a porta se abriu agora, com o jogador aqui)
@@ -732,6 +740,8 @@ function fogoCorreExtra(api: FireExtraApi): FireExtra {
       }
       nicho?.update(dt, t);
       if (jaTinha) nicho!.slab.visible = false;
+      pedra?.anda(dt, t, (c) => (chans[c].t === -2 ? 2 : chans[c].t < 0 ? -1 : Math.min(1, chans[c].t / chans[c].d)), [ctx.entao.rastro, ctx.entao.rastroEco]);
+      lenha.forEach((m, i) => (m.visible = !used[i] || braziers[i].lit));
       const parada = () => api.solved() && !seg; // (a sala resolvida do capítulo 1: nada mais queima nem pega)
       gate.tick();
       C.update(dt, t);

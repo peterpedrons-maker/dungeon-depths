@@ -35,13 +35,13 @@ export interface Medidas16 {
   entrada: number;
   saida: number;
 }
-// os fogos: as duas bacias em cima dos pilares, as duas tochas do leste, as duas da galeria, a de trás do muro, a bacia da chegada
-export const BACIAS16 = [[0.65, 3.42, -13.78], [7.35, 3.42, -13.78], [-0.62, -1.02, -2.22]];
-export const TOCHAS16: [number, number, number, number, number][] = [[8.15, -0.7, -5.3, -1, 0], [8.15, -0.7, -11.2, -1, 0], [-8.15, 2.6, -7.6, 1, 0], [-8.15, 2.6, -14.4, 1, 0], [-2.4, 2.4, -21.95, 0, 1]];
+// os fogos: as duas bacias em cima dos pilares, a tocha do leste, as duas da galeria, a de trás do muro (o muro se recorta contra ela)
+export const BACIAS16 = [[0.65, 3.42, -13.62], [7.35, 3.42, -13.62]];
+export const TOCHAS16: [number, number, number, number, number][] = [[8.15, -0.7, -5.3, -1, 0], [-8.15, 2.6, -7.6, 1, 0], [-8.15, 2.6, -14.4, 1, 0], [-2.4, 2.4, -21.95, 0, 1]];
 export const fogos16 = () =>
   fogos([
-    [BACIAS16[0][0] + 0.4, 3.1, -12.6, 8.4], [BACIAS16[1][0] - 0.8, 3.5, -12.7, 6.2], [BACIAS16[2][0], -0.6, BACIAS16[2][2], 3.0],
-    ...TOCHAS16.map(([x, y, z, nx, nz]) => [x + nx * 0.25, y + 0.6, z + nz * 0.25, 3.8]),
+    [BACIAS16[0][0] + 0.4, 3.1, -12.6, 8.4], [BACIAS16[1][0] - 0.8, 3.5, -12.7, 6.2], [4, -1.7, -11.8, 4.9], // (o que as duas bacias deixam cair no chão, diante da porta)
+    ...TOCHAS16.map(([x, y, z, nx, nz], i) => [x + nx * 0.25, y + (i === 3 ? 1.4 : 0.6), z + nz * 0.25, [2.7, 3.4, 3.4, 5.2][i]]),
   ]);
 
 export function arteCincoLinhas(kit: Kit, U: Luz5, FG: Fogos, M: Medidas16, boxes: Box[], rects: Rect[]) {
@@ -52,6 +52,17 @@ export function arteCincoLinhas(kit: Kit, U: Luz5, FG: Fogos, M: Medidas16, boxe
     boxes.push({ min: V(x0, y0, z0), max: V(x1, y1, z1) });
     if (anda) rects.push([x0, z0, x1, z1, y1, y0 - 1.75]);
   };
+  const leve = aguaQual().q === 'baixa' || aguaQual().coarse; // (o celular e a qualidade baixa: pedras maiores, menos pedras)
+  // o assentamento das paredes: na versão leve, fiadas mais altas e blocos mais compridos
+  const parede = (m: Malha, em: Em, o: Parameters<Malha['fiadas']>[1]) => m.fiadas(em, { ...o, raso: true, fiada: (o.fiada ?? 0.44) * (leve ? 1.45 : 1), larg: (o.larg ?? 0.8) * (leve ? 1.6 : 1) });
+  const n16 = (n: number) => (leve ? Math.max(5, 2 * Math.round(n / 3.2) + 1) : n);
+  // A ABÓBADA: um arco só, de parede a parede, do sul ao norte
+  const AB = (() => {
+    const [w, sob, alto] = [X1, 4.0, 8.8];
+    const R = (w * w + (alto - sob) ** 2) / (2 * (alto - sob));
+    return { sob, R, cy: alto - R, t0: Math.asin((sob - (alto - R)) / R) };
+  })();
+  const noTeto = (x: number, h: number) => h < AB.cy + Math.sqrt(AB.R * AB.R - x * x);
   const engole = (topo: number, s: number) => (a: number, h: number) => THREE.MathUtils.smoothstep(h + 0.9 * Math.sin(a * 0.7 + s) + 0.5 * Math.sin(a * 1.9 + s * 2), topo - 1.2, topo + 0.3);
 
   // ══ A PORTA ══
@@ -99,8 +110,40 @@ export function arteCincoLinhas(kit: Kit, U: Luz5, FG: Fogos, M: Medidas16, boxe
       m.face([em(C, AY, 0.01), em(C + 0.94 * Math.cos(u), AY + 0.94 * Math.sin(u), 0.01), em(C + 0.94 * Math.cos(v), AY + 0.94 * Math.sin(v), 0.01)], V(0, 0, 1), 0.4, [[0, 0], [0.235 * Math.cos(u), 0.235 * Math.sin(u)], [0.235 * Math.cos(v), 0.235 * Math.sin(v)]], 0.7);
     }
     caixasDoArco(boxes, [], em, C, AY, 1.24, 2.04, 0, 0.3, { n: 10 });
+    // A FACHADA: em cima dos pilares, o arco grande, até quase o teto; dentro dele, outro, e três vãos cegos
+    const TP = MU.topo + 0.2;
+    const [G0, G1] = [3.18, 3.75];
+    const ef: Em = (a, h, d) => em(a, h, d - 0.36); // (recuada: o fogo dos pilares arde na frente dela)
+    m.arco(ef, C, TP, G0, G1, n16(23), -0.1, 0.3, { k: 1.3, q: 0.05, chave: 0.14, costas: false });
+    m.arco(ef, C, TP, G0 - 0.26, G0, n16(23), -0.1, 0.14, { k: 1.0, q: 0.03 });
+    m.arco(ef, C, TP, 2.2, 2.55, n16(17), -0.1, 0.16, { k: 1.15, q: 0.035, chave: 0.08 });
+    for (const [x, h] of [[-1.3, 0.8], [-0.65, 1.15], [0, 1.45], [0.65, 1.15], [1.3, 0.8]]) {
+      const w = 0.19;
+      const q: [number, number][] = [[-w, 0.12], [w, 0.12], [w, h - 0.2], [w * 0.55, h], [-w * 0.55, h], [-w, h - 0.2]];
+      const f = (i: number) => ef(C + x + q[i][0], TP + q[i][1], 0.05);
+      m.face([f(0), f(1), f(2), f(5)], V(0, 0, 1), 0.3, [[0, 0], [0.1, 0], [0.1, 0.3], [0, 0.3]], 0.8);
+      m.face([f(5), f(2), f(3), f(4)], V(0, 0, 1), 0.3, [[0, 0], [0.1, 0], [0.1, 0.1], [0, 0.1]], 0.8);
+      for (const s of [-1, 1]) m.ret(C + x + s * (w + 0.06) - 0.06, C + x + s * (w + 0.06) + 0.06, TP + 0.12, TP + h - 0.2, 0, 0.13, ef, { k: 1.2, q: 0.025 });
+      m.bloco([[C + x - w - 0.12, TP + h - 0.2], [C + x - w, TP + h - 0.2], [C + x - w * 0.55, TP + h], [C + x - w * 0.55, TP + h + 0.18]], 0, 0.13, ef, { k: 1.2, q: 0.02 });
+      m.bloco([[C + x + w, TP + h - 0.2], [C + x + w + 0.12, TP + h - 0.2], [C + x + w * 0.55, TP + h + 0.18], [C + x + w * 0.55, TP + h]], 0, 0.13, ef, { k: 1.2, q: 0.02 });
+      m.ret(C + x - w * 0.55, C + x + w * 0.55, TP + h, TP + h + 0.2, 0, 0.15, ef, { k: 1.3, q: 0.025 });
+      m.ret(C + x - w - 0.12, C + x + w + 0.12, TP, TP + 0.12, 0, 0.18, ef, { k: 1.25, q: 0.025 });
+    }
+    // (o miolo da fachada: uma parede só, atrás das pedras)
+    const NF = 16;
+    for (let i = 0; i < NF; i++) {
+      const [u, v] = [(i / NF) * Math.PI, ((i + 1) / NF) * Math.PI];
+      const p = [[C, TP], [C + G0 * Math.cos(u), TP + G0 * Math.sin(u)], [C + G0 * Math.cos(v), TP + G0 * Math.sin(v)]] as [number, number][];
+      for (const f of [1, -1]) m.face(p.map(([a, h]) => ef(a, h, f > 0 ? 0.0 : -0.24)), V(0, 0, f), 0.62, p.map(([a, h]) => [a / 4, h / 4] as [number, number]), 0.15);
+      const e = [[u, 0.05], [v, 0.05], [v, -0.24], [u, -0.24]].map(([t, d]) => ef(C + G1 * Math.cos(t), TP + G1 * Math.sin(t), d));
+      m.face(e, ef(C + 9 * Math.cos((u + v) / 2), TP + 9 * Math.sin((u + v) / 2), 0).sub(ef(C, TP, 0)), 0.8, [[0, 0], [0.2, 0], [0.2, 0.15], [0, 0.15]]);
+    }
+    for (let i = 0; i < 15; i++) { // (a colisão dela, em faixas: só o dado chega lá)
+      const x = C - G1 + ((i + 0.5) * 2 * G1) / 15;
+      boxes.push({ min: V(x - G1 / 15, MU.topo, MU.z0), max: V(x + G1 / 15, TP + Math.sqrt(G1 * G1 - (x - C) ** 2), MU.z1) });
+    }
     // o resto do muro, e a capa
-    m.fiadas(em, { a0: GX, a1: X1, h0: F, h1: MU.topo, fiada: 0.5, larg: 0.95, d: 0.04, k: 0.76, tem: (a, h) => Math.abs(a - C) > 3.98 || (h > AY && Math.hypot(a - C, h - AY) > 2.0 && Math.abs(a - C) < 2.84) });
+    parede(m, em, { a0: GX, a1: X1, h0: F, h1: MU.topo, fiada: 0.5, larg: 0.95, d: 0.04, k: 0.72, tem: (a, h) => Math.abs(a - C) > 3.98 || (h > AY && Math.hypot(a - C, h - AY) > 2.0 && Math.abs(a - C) < 2.84) });
     for (let x = GX; x < X1 - 0.1; ) {
       const w = Math.min(X1 - x, 0.9 + m.r() * 0.6);
       m.caixa(x, MU.topo - 0.02, MU.z0 - 0.08, x + w - 0.008, MU.topo + 0.18, MU.z1 + 0.14, { k: 1.15 + 0.2 * m.r(), q: 0.04, fundo: true });
@@ -142,8 +185,8 @@ export function arteCincoLinhas(kit: Kit, U: Luz5, FG: Fogos, M: Medidas16, boxe
   {
     const m = new Malha(1605);
     const { x0, z0, x1, z1, y } = PAT;
-    m.fiadas((a, h, d) => V(a, h, z0 - d), { a0: x0, a1: x1, h0: F, h1: y - 0.1, fiada: 0.47, d: 0.012, k: 0.95 });
-    m.fiadas((a, h, d) => V(x0 - d, h, a), { a0: z0, a1: z1, h0: F, h1: y - 0.1, fiada: 0.47, d: 0.012, k: 0.95 });
+    parede(m, (a, h, d) => V(a, h, z0 - d), { a0: x0, a1: x1, h0: F, h1: y - 0.1, fiada: 0.47, d: 0.012, k: 0.95 });
+    parede(m, (a, h, d) => V(x0 - d, h, a), { a0: z0, a1: z1, h0: F, h1: y - 0.1, fiada: 0.47, d: 0.012, k: 0.95 });
     const cima: Em = (a, h, d) => V(a, y + d, h);
     for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) m.ret(x0 + ((x1 - x0) * i) / 3, x0 + ((x1 - x0) * (i + 1)) / 3, z0 + ((z1 - z0) * j) / 2, z0 + ((z1 - z0) * (j + 1)) / 2, -0.1, 0.004, cima, { k: 1.05 + 0.2 * m.r(), q: 0.02, liso: 0.25 });
     const [eP, eH] = [(M.ep.x1 - M.ep.x0) / M.ep.n, (y - F) / M.ep.n];
@@ -162,11 +205,24 @@ export function arteCincoLinhas(kit: Kit, U: Luz5, FG: Fogos, M: Medidas16, boxe
       m.caixa(x0, y, a, x0 + 0.14, y + 0.34, b, { k: 0.95, q: 0.015 });
       m.caixa(x0 - 0.03, y + 0.34, a, x0 + 0.17, y + 0.45, b, { k: 1.25, q: 0.028, fundo: true });
     }
-    // o marco da quina, com a bacia
-    const [bx, , bz] = BACIAS16[2];
-    m.caixa(bx - 0.2, F, bz - 0.2, bx + 0.2, y + 0.55, bz + 0.2, { k: 1.05, q: 0.04 });
-    m.caixa(bx - 0.25, y + 0.55, bz - 0.25, bx + 0.25, y + 0.68, bz + 0.25, { k: 1.25, q: 0.04, fundo: true });
-    caixa(bx - 0.25, F, bz - 0.25, bx + 0.25, y + 0.98, bz + 0.25);
+    // O PÓRTICO DA CHEGADA: dois pilares grossos encostados no patamar, do chão ao arco. Quem chega vê a porta por dentro dele
+    const [zN, zS] = [z0 - 0.82, z0 - 0.02];
+    const [L, R, S] = [-0.35, 2.75, 0.62]; // (o vão, e onde o arco nasce)
+    for (const [a, b] of [[L - 0.8, L], [R, R + 0.8]]) {
+      m.caixa(a - 0.08, F, zN - 0.08, b + 0.08, F + 0.4, zS, { k: 1.1, q: 0.05 });
+      let h = F + 0.4;
+      for (const g of leve ? [1.3, 1.1, 1.25] : [0.8, 0.62, 0.9, 0.7, 0.63]) { m.caixa(a, h, zN, b, h + g - 0.008, zS, { k: 0.95 + 0.25 * m.r(), q: 0.055 }); h += g; }
+      m.caixa(a - 0.06, h, zN - 0.06, b + 0.06, h + 0.16, zS + 0.05, { k: 1.25, q: 0.04, fundo: true });
+      m.caixa(a - 0.14, h + 0.16, zN - 0.12, b + 0.14, S, zS + 0.1, { k: 1.1, q: 0.06, fundo: true });
+      caixa(a - 0.06, F, zN - 0.06, b + 0.06, S, zS);
+    }
+    const meio = (L + R) / 2;
+    const r0 = (R - L) / 2 - 0.02;
+    for (const f of [-1, 1]) {
+      const e: Em = (a, h, d) => V(a, h, (zN + zS) / 2 + f * d);
+      m.arco(e, meio, S, r0, r0 + 0.62, n16(13), 0, 0.36, { k: 1.05, q: 0.05, chave: 0.12 });
+    }
+    caixasDoArco(boxes, [], (a, h, d) => V(a, h, zS - d), meio, S, r0, r0 + 0.66, 0, 0.8, { n: 10 });
     kit.group.add(m.malha(P));
   }
 
@@ -174,7 +230,7 @@ export function arteCincoLinhas(kit: Kit, U: Luz5, FG: Fogos, M: Medidas16, boxe
   {
     const m = new Malha(1606);
     const em: Em = (a, h, d) => V(GX + d, h, a);
-    m.fiadas(em, { a0: MU.z1, a1: Z1, h0: F + 0.4, h1: -0.24, fiada: 0.6, larg: 1.25, d: 0.045, k: 0.92 });
+    parede(m, em, { a0: MU.z1, a1: Z1, h0: F + 0.4, h1: -0.24, fiada: 0.6, larg: 1.25, d: 0.045, k: 0.92 });
     for (let z = MU.z1; z < Z1 - 0.05; z += 2.8) m.ret(z, Math.min(Z1, z + 2.8), F, F + 0.4, 0, 0.13, em, { k: 1.1, q: 0.045 });
     caixa(GX, F, MU.z1, GX + 0.13, F + 0.4, Z1);
     for (let z = MU.z1; z < Z1 - 0.05; z += 1.75) m.caixa(GX - 0.24, -0.24, z, GX + 0.16, 0, Math.min(Z1, z + 1.75) - 0.008, { k: 1.2, q: 0.035, fundo: true });
@@ -204,7 +260,7 @@ export function arteCincoLinhas(kit: Kit, U: Luz5, FG: Fogos, M: Medidas16, boxe
       m.face([w(c, S, 0.012), w(c + R * Math.cos(u), S + R * Math.sin(u), 0.012), w(c + R * Math.cos(v), S + R * Math.sin(v), 0.012)], V(1, 0, 0), 0.55, [[0, 0.44], [(R / 4) * Math.cos(u), 0.44 + (R / 4) * Math.sin(u)], [(R / 4) * Math.cos(v), 0.44 + (R / 4) * Math.sin(v)]], 0.6);
     }
     m.face([w(c - r, 0, 0.012), w(c + r, 0, 0.012), w(c + r, S, 0.012), w(c - r, S, 0.012)], V(1, 0, 0), 0.55, [[-r / 4, 0], [r / 4, 0], [r / 4, S / 4], [-r / 4, S / 4]], 0.6);
-    m.fiadas(w, {
+    parede(m, w, {
       a0: Z0, a1: Z1, h0: 0, h1: 5.6, engole: engole(5.0, 1), k: 0.92,
       tem: (a, h) => !(Math.abs(a - c) < r + 0.5 && (h < S || Math.hypot(a - c, h - S) < r + 0.42)) && !(Math.abs(a - M.saida) < 1.27 && (h < 1.7 || Math.hypot(a - M.saida, h - 1.7) < 1.27)),
     });
@@ -216,7 +272,7 @@ export function arteCincoLinhas(kit: Kit, U: Luz5, FG: Fogos, M: Medidas16, boxe
     const m = new Malha(1607);
     const e: Em = (a, h, d) => V(X1 - d, h, a);
     const PI = [-2.2, -8.3];
-    const TOPO = 5.4;
+    const TOPO = AB.sob;
     for (const z of PI) {
       m.ret(z - 0.55, z + 0.55, F, F + 0.45, 0, 0.42, e, { k: 1.15, q: 0.05 });
       let h = F + 0.45;
@@ -237,12 +293,12 @@ export function arteCincoLinhas(kit: Kit, U: Luz5, FG: Fogos, M: Medidas16, boxe
       caixasDoArco(boxes, [], e, c, 0.7, r, r + 0.5, 0, 0.2, { n: 8 });
     }
     const noArco = (a: number, h: number) => VAOS.some(([c, r]) => (h > 0.7 ? Math.hypot(a - c, h - 0.7) < r + 0.42 && Math.hypot(a - c, h - 0.7) > r - 0.02 : h > 0.4 && Math.abs(Math.abs(a - c) - r - 0.2) < 0.24));
-    m.fiadas(e, { a0: Z0, a1: Z1, h0: F, h1: 7.0, fiada: 0.5, larg: 0.95, engole: engole(6.4, 3), k: 0.9, tem: (a, h) => !noArco(a, h) && !PI.some((z) => Math.abs(a - z) < 0.43) });
+    parede(m, e, { a0: Z0, a1: Z1, h0: F, h1: AB.sob + 0.3, fiada: 0.5, larg: 0.95, engole: engole(4.9, 3), k: 0.9, tem: (a, h) => !noArco(a, h) && !PI.some((z) => Math.abs(a - z) < 0.43) });
     // o sul (a entrada) e o norte (atrás do muro)
     const s: Em = (a, h, d) => V(a, h, Z1 - d);
-    m.fiadas(s, { a0: X0, a1: X1, h0: F, h1: 4.4, fiada: 0.5, larg: 0.95, engole: engole(3.8, 5), k: 0.9, tem: (a, h) => !(Math.abs(a - M.entrada) < 1.27 && h > PAT.y - 0.1 && (h < PAT.y + 1.7 || Math.hypot(a - M.entrada, h - PAT.y - 1.7) < 1.27)) && !(Math.abs(a - M.entrada) < 0.8 && h > PAT.y + 2.9 && h < PAT.y + 3.6) && a > GX });
+    parede(m, s, { a0: X0, a1: X1, h0: F, h1: 4.4, fiada: 0.5, larg: 0.95, engole: engole(3.8, 5), k: 0.9, tem: (a, h) => !(Math.abs(a - M.entrada) < 1.27 && h > PAT.y - 0.1 && (h < PAT.y + 1.7 || Math.hypot(a - M.entrada, h - PAT.y - 1.7) < 1.27)) && !(Math.abs(a - M.entrada) < 0.8 && h > PAT.y + 2.9 && h < PAT.y + 3.6) && a > GX && noTeto(a, h) });
     const n: Em = (a, h, d) => V(a, h, Z0 + d);
-    m.fiadas(n, { a0: X0, a1: X1, h0: F, h1: 5.6, fiada: 0.5, larg: 0.95, engole: engole(4.8, 7), k: 0.9 });
+    parede(m, n, { a0: X0, a1: X1, h0: F, h1: 5.6, fiada: 0.5, larg: 0.95, engole: engole(4.8, 7), k: 0.9, tem: noTeto });
     kit.group.add(m.malha(P));
     // os degraus de trás do muro
     const d = new Malha(1608);
@@ -252,22 +308,30 @@ export function arteCincoLinhas(kit: Kit, U: Luz5, FG: Fogos, M: Medidas16, boxe
       const a = M.escada.x0 + k * esP;
       d.caixa(a - 0.02, t - 0.07, Z0, a + esP + 0.04, t + 0.002, MU.z0, { k: 1.2, q: 0.02, liso: 0.2, fundo: true });
     }
-    // OS DOIS ARCOS DO TETO: nascem das pilastras do leste e atravessam o salão
-    const [half, sob, alto] = [X1, TOPO, 9.9];
-    const R = (half * half + (alto - sob) ** 2) / (2 * (alto - sob));
-    const cy = alto - R;
-    const t0 = Math.asin((sob - cy) / R);
-    for (const z of PI) {
-      for (const f of [-1, 1]) d.arco((a, h, q) => V(a, h, z + f * q), 0, cy, R, R + 0.55, 23, 0, 0.3, { k: 1.0, q: 0.045, t0, t1: Math.PI - t0 });
-      for (let i = 0; i < 16; i++) {
-        const [u, v] = [0, 1].map((j) => t0 + ((Math.PI - 2 * t0) * (i + j)) / 16);
-        const xs = [Math.cos(u) * R, Math.cos(v) * R];
-        const ys = [cy + Math.sin(u) * R, cy + Math.sin(v) * R];
-        boxes.push({ min: V(Math.min(...xs), Math.min(...ys), z - 0.31), max: V(Math.max(...xs), Math.max(...ys) + 0.55, z + 0.31) });
+    // O TETO: três arcos de parede a parede, um atrás do outro, até o que coroa a fachada; entre eles, a abóbada
+    const { R, cy, t0, sob } = AB;
+    const RIBS = [...PI, MU.z0 + 0.1];
+    for (const z of RIBS) {
+      for (const f of [-1, 1]) d.arco((a, h, q) => V(a, h, z + f * q), 0, cy, R - 0.5, R + 0.1, n16(23), 0, z < -12 ? 0.24 : 0.36, { k: 1.25, q: 0.05, t0, t1: Math.PI - t0 });
+      for (const [em, lado] of [[(a: number, h: number, q: number) => V(X0 + q, h, a), -1], [e, 1]] as [Em, number][]) {
+        if (lado > 0 && z > -12) continue; // (no leste, o capitel das pilastras)
+        d.ret(z - 0.6, z + 0.6, sob - 0.4, sob, 0, 0.5, em, { k: 1.2, q: 0.05 });
+        d.ret(z - 0.42, z + 0.42, sob - 0.8, sob - 0.4, 0, 0.3, em, { k: 1.0, q: 0.05 });
+        boxes.push({ min: V(lado < 0 ? X0 : X1 - 0.5, sob - 0.8, z - 0.6), max: V(lado < 0 ? X0 + 0.5 : X1, sob, z + 0.6) });
       }
-      d.ret(z - 0.6, z + 0.6, sob - 0.4, sob, 0, 0.4, (a, h, q) => V(X0 + q, h, a), { k: 1.2, q: 0.05 }); // a mísula, em cima da galeria
-      d.ret(z - 0.42, z + 0.42, sob - 0.8, sob - 0.4, 0, 0.26, (a, h, q) => V(X0 + q, h, a), { k: 1.0, q: 0.05 });
-      boxes.push({ min: V(X0, sob - 0.8, z - 0.6), max: V(X0 + 0.4, sob, z + 0.6) });
+    }
+    const NV = 20;
+    for (let i = 0; i < NV; i++) {
+      const [u, v] = [0, 1].map((j) => t0 + ((Math.PI - 2 * t0) * (i + j)) / NV);
+      const p = [u, v].map((t) => [Math.cos(t) * R, cy + Math.sin(t) * R]);
+      const fora = V(-(p[0][0] + p[1][0]) / 2, cy - (p[0][1] + p[1][1]) / 2, 0);
+      const zs = [Z1, PI[0], PI[1], MU.z0, Z0];
+      for (let k = 0; k < zs.length - 1; k++) {
+        const [a, b] = [zs[k], zs[k + 1]];
+        const w = (R * (v - u)) / 4;
+        d.face([V(p[0][0], p[0][1], a), V(p[1][0], p[1][1], a), V(p[1][0], p[1][1], b), V(p[0][0], p[0][1], b)], fora, 0.8, [[a / 4, i * w], [a / 4, (i + 1) * w], [b / 4, (i + 1) * w], [b / 4, i * w]]);
+      }
+      boxes.push({ min: V(Math.min(p[0][0], p[1][0]), Math.min(p[0][1], p[1][1]) - 0.02, Z0), max: V(Math.max(p[0][0], p[1][0]), Math.max(p[0][1], p[1][1]) + 0.6, Z1) });
     }
     kit.group.add(d.malha(P));
   }
@@ -288,23 +352,19 @@ export function arteCincoLinhas(kit: Kit, U: Luz5, FG: Fogos, M: Medidas16, boxe
   const taca = (R: number, h: number) => torno([[0.001, 0], [R * 0.42, 0], [R * 0.5, h * 0.12], [R * 0.86, h * 0.5], [R, h * 0.92], [R * 0.97, h], [R * 0.84, h * 0.97], [R * 0.7, h * 0.66], [0.001, h * 0.6]], 12);
   const gs: THREE.BufferGeometry[] = [];
   BACIAS16.forEach(([x, y, z], i) => {
-    const R = i < 2 ? 0.52 : 0.25;
-    const h = i < 2 ? 0.4 : 0.22;
-    const y0 = i < 2 ? 3.2 : PAT.y + 0.68;
+    const [R, h, y0, w] = [0.56, 0.42, 3.2, 1.0];
     gs.push(taca(R, h).translate(x, y0, z));
-    if (i < 2) boxes.push({ min: V(x - R, y0, z - R), max: V(x + R, y0 + h, z + R) });
-    const w = i < 2 ? 0.74 : 0.34;
+    boxes.push({ min: V(x - R, y0, z - R), max: V(x + R, y0 + h, z + R) });
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.tallFrames[0], fog: false, alphaTest: 0.5, depthWrite: false }));
     s.center.set(0.5, 0);
     s.scale.set(w, (w * FLAME_H) / FLAME_W, 1);
     s.position.set(x, y0 + h * 0.62, z);
     s.userData.noCollide = s.userData.noPlan = true;
     kit.group.add(s);
-    const g = kit.flameGlow(x, y + 0.45, z + 0.05, i < 2 ? 2.6 : 0.6);
-    chamas.push({ s, g, f: i * 2.7, w });
-    const L = kit.light(x, y0 + h + 0.4, z + (i < 2 ? 0.4 : 0), 0xff9a3c, i < 2 ? 34 : 12);
-    L.shadow = i < 2;
-    L.range = i < 2 ? 12 : 7;
+    chamas.push({ s, g: kit.flameGlow(x, y + 0.55, z + 0.05, 3.0), f: i * 2.7, w });
+    const L = kit.light(x, y0 + h + 0.4, z + 0.4, 0xff9a3c, 34);
+    L.shadow = true;
+    L.range = 12;
   });
   const bac = new THREE.Mesh(mergeGeometries(gs)!, PEDRA);
   bac.userData.noCollide = bac.userData.noPlan = bac.userData.noShadow = true;
@@ -329,12 +389,12 @@ export function lajeDasLinhas(mat: THREE.Material, o: { x0: number; x1: number; 
   for (const y of o.ys) {
     m.ret(o.vez - 0.12, o.x1 - 0.2, y - 0.19, y + 0.31, -0.05, 0.003, em, { k: 0.2, q: 0.001, liso: 0.95, lascas: 0 });
     m.ret(o.vez - 0.16, o.x1 - 0.16, y - 0.25, y - 0.19, 0, 0.045, em, { k: 1.35, q: 0.012, liso: 0.4, lascas: 0 });
-    m.ret(copo(0) - 0.19, copo(4) + 0.19, y - 0.25, y - 0.19, 0.03, 0.24, em, { k: 1.55, q: 0.015, liso: 0.4, lascas: 0 });
+    m.ret(copo(0) - 0.19, copo(4) + 0.19, y - 0.25, y - 0.19, 0.03, 0.24, em, { k: 0.42, q: 0.012, liso: 0.7, lascas: 0 });
   }
   return m.malha(mat, true);
 }
 // um copo de pedra clara, com pé
-export const copoGeo = (x: number, y: number, z: number) => torno([[0.001, 0], [0.08, 0], [0.076, 0.016], [0.052, 0.028], [0.1, 0.052], [0.113, 0.09], [0.113, 0.165], [0.096, 0.163], [0.08, 0.11], [0.001, 0.1]], 10).translate(x, y, z);
+export const copoGeo = (x: number, y: number, z: number) => torno([[0.001, 0], [0.08, 0], [0.076, 0.016], [0.052, 0.028], [0.09, 0.05], [0.104, 0.085], [0.104, 0.17], [0.088, 0.168], [0.074, 0.11], [0.001, 0.1]], 10).translate(x, y, z);
 
 // ══ O SULCO ══ as beiras claras, o fundo escuro; em volta da luz que corre, ele acende (em degraus)
 export function sulcoDaLuz(U: Luz5, y: number, trechos: [number, number, number, number][]) {

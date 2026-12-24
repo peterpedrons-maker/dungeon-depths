@@ -428,7 +428,8 @@ QUEBRAR (Dominó) · OS CONTÁVEIS (Torcicolo) · MUNDO (Cobertura, s6; 21/12, `
 s5, s10 e s14 sem título).
 
 **Os autos do capítulo 5 (narrador, 23/12; `docs/cap5/textos.md` §2).** IR (s1) · TRILHO (s2) · SENTIR (s3) · FORTE (s5) · FICAR (s6) · ESPERAR (s8) · ALGUÉM (s12) · VIR (s13) ·
-POUSAR (s14); s4 e s10 sem título. Vieram com as salas: OUVIR (s7) · BOM (s9) · AMIGO (s11) · ESPELHO (s15) · PORQUE (s16; `textos.md` §§9, 12, 14 e 17). E dois do capítulo 6, já à vista da beira: PEQUENO (o portão) e DENTRO (a boca da
+POUSAR (s14); s4 e s10 sem título. Vieram com as salas: OUVIR (s7) · BOM (s9) · AMIGO (s11) · ESPELHO (s15) · PORQUE (s16; `textos.md` §§9, 12, 14 e 17). No segredo de volta do capítulo (O Fogo que Corre, a gema 4), a Casa talha uma lei em volta do SEGUIR a giz
+que ela tinha deixado (`textos.md` §18; força 0). E dois do capítulo 6, já à vista da beira: PEQUENO (o portão) e DENTRO (a boca da
 parede sul).
 
 ---

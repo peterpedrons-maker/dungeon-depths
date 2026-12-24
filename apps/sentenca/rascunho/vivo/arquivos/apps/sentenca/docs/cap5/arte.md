@@ -490,3 +490,5 @@ Os números da s15 já contam o reflexo. Caíram os desenhos porque a s16 só se
 - Três vistas passam do teto (200 desenhos, 60 mil triângulos): a s15 de costas, porque a s14 se desenha pela entrada (falta uma `vistaSeguinte` em `c5cinzafria.ts`); a s16 de costas; e o alto do elevador, por onde se vê a s3.
 - A qualidade baixa e o celular tiram conta do shader, mas os triângulos são os mesmos.
 - Nenhum aparelho de verdade foi medido, nem o tempo por quadro na subida do elevador.
+- **O verde no pilar da varanda** (já existia): a luz da mão, de perto, estourava a pedra fria e caía no verde da paleta, que é o da cal. A pedra do abismo agora para no lavanda claro.
+- **Quem já desceu não desenha a s12** pela janela dela (`views`, em `c5parapeito.ts`): lá debaixo ela é a pintura de `c5abismoArte.ts`. O trecho final da descida cai de ~350 para ~125 desenhos; na descida inteira, nenhum quadro passa de 140.

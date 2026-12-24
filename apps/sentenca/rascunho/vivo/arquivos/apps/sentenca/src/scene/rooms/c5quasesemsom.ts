@@ -149,7 +149,7 @@ export function buildC5QuaseSemSom(ctx: Ctx): Room {
   for (const ins of [baixo, yBaixo]) {
     for (const p of ins.panels) {
       p.mesh.renderOrder = -2;
-      p.mat.emissiveIntensity = 0.75; // (o brilho da cal é do motor; esta não está na lista dele)
+      p.mat.emissiveIntensity = 1.35; // (no celular, o painel tem de ler os dois mundos igual) (o brilho da cal é do motor; esta não está na lista dele)
       esp.add(p.mesh); // (o caderno não lê o reflexo)
     }
     kit.inscriptions.splice(kit.inscriptions.indexOf(ins), 1);

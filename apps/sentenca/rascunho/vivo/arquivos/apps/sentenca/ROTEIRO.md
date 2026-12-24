@@ -154,7 +154,7 @@ auto-mira das casas, o ✕, a troca à vista, `ctx.troca`, `__mdd.troca()`. Os s
   `?cap5=1&ir=parapeito`; os sons aprovados pelo Pedro. Orçamento: a s11 cumpre os ecos como peças, VIR ensinado e a que veio antes ao longe (o pensamento «Ele estava lá.»); a s12, o dado que
   desce o abismo e a folha p43. **Em feitura: as salas 13 «O Abismo» e 14 «Cinza Fria»** (a forma simples no ar na v410; os textos prontos; os sons
   aprovados pelo Pedro; a arte da entrada do tobogã, com o Contador, **aprovada pelo Pedro** em 24/12, com quatro retoques meus a caminho; faltam o painel das calhas da s12, abaixo do resto, o resto da descida e a s14). **Salas 15 «Quase Sem Som» (na tela «Pé Ante Pé») e 16 «Cinco Linhas» («Nó na
-  Garganta»):** o puzzle, a gema 3, o altar do Atravessar, o fecho e os textos prontos na árvore (24/12); em feitura a arte e os sons. **Em feitura também:** a gema 4 e a música do capítulo.
+  Garganta»):** o puzzle, a gema 3, o altar do Atravessar, o fecho e os textos prontos na árvore (24/12); em feitura a arte e os sons. **A gema 4** (O Fogo que Corre, cap. 1, com a face 5; `?cap5=1&ir=seguir`; `docs/cap5/puzzles.md` §17): o puzzle pronto na árvore (24/12); faltam a revisão da frase, a arte e o som. **Em feitura:** a música do capítulo.
   **Para fazer:** os altares dos caps. 4 e 5 em «Conversas» (a entrada pronta em `docs/cap5/textos.md` §17.8; faltam os quadros).
   **Dificuldade (24/12):** o Pedro vai testar com mais pessoas; olhar primeiro o meio do capítulo 1 (o mais fácil: 1 em 24 a 1 em 126), a s12 do 5 (no limite da régua) e a gema da s13.
 

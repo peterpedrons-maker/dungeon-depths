@@ -403,7 +403,8 @@ export interface Room {
   // (DESIGN.md §209) `vertical`: a ligação é um ALÇAPÃO (uma sala em cima da outra, o atalho da s10 do capítulo 3 ao poço do contrapeso da s9 do
   // capítulo 2): sem corredor; o motor faz só a passagem (a caixa entre os dois `y`, para desenhar uma sala da outra) e o ponto no mapa, e o
   // mapa só o mostra quando `aberta()` diz que sim (a ponta dona decide)
-  links?: { id: string; at: Opening; y: number; own?: boolean; vertical?: boolean; aberta?: () => boolean; dress?: (pts: XZ[], y: number, toRoom: (v: THREE.Vector3) => THREE.Vector3) => CorridorDress | undefined }[];
+  // `quando` (a ponta dona): uma sala só se desenha vista da outra quando isto diz que sim (como em `views`)
+  links?: { id: string; at: Opening; y: number; own?: boolean; vertical?: boolean; aberta?: () => boolean; quando?: () => boolean; dress?: (pts: XZ[], y: number, toRoom: (v: THREE.Vector3) => THREE.Vector3) => CorridorDress | undefined }[];
   // (DESIGN.md §209) a faixa de altura (local, dos pés) em que esta sala vale para o motor saber onde está o jogador (`roomAt`): duas salas uma
   // em cima da outra, ligadas por um alçapão, dividem a coluna dele no plano do piso (abaixo, a de baixo; acima, a de cima)
   faixaY?: { min?: number; max?: number };
