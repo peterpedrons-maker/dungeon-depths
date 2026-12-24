@@ -78,6 +78,18 @@ if __name__=='__main__':
     D=desenhos(); N=list(D); C=10; im=Image.new('RGBA',(S*C,S*-(-len(N)//C)))
     for i,k in enumerate(N): im.paste(D[k].pronto(),(i%C*S,i//C*S))
     im.resize((im.width*2,im.height*2),0).save(f'{OUT}/icones.png'); json.dump({k:[i%C,i//C] for i,k in enumerate(N)},open(f'{OUT}/icones.json','w'),separators=(',',':')); print(len(N),'ícones',im.size)
+    # o direcional do celular: o prato com as quatro setas e o pino
+    def disco(n,cores): # círculos um dentro do outro: (raio, cor)
+        im=Image.new('RGBA',(n,n)); c=(n-1)/2
+        for y in range(n):
+            for x in range(n):
+                for r,q in cores:
+                    if (x-c)**2+(y-c)**2<=r*r: im.putpixel((x,y),tuple(int(q[i:i+2],16) for i in(1,3,5,7)))
+        return im
+    p=disco(48,[(23.6,'#1c1024e0'),(22.4,'#c87840ff'),(20.6,'#8c4c2cff'),(19.6,'#1c1024ff'),(18.6,'#0c3c46b0'),(9.6,'#082a33b0')]); d=ImageDraw.Draw(p)
+    for t in([(23,7),(24,7),(27,11),(20,11)],[(23,40),(24,40),(27,36),(20,36)],[(7,23),(7,24),(11,27),(11,20)],[(40,23),(40,24),(36,27),(36,20)]): d.polygon(t,fill='#fdf1d6')
+    p.resize((192,192),0).save(f'{OUT}/prato.png')
+    p=disco(24,[(11.7,'#1c1024ff'),(10.6,'#c8842cff')]); d=ImageDraw.Draw(p); d.ellipse((2,1,20,19),fill='#ffc83c'); d.ellipse((4,2,17,14),fill='#ffd86c'); d.ellipse((6,3,12,8),fill='#fff4c8'); p.resize((96,96),0).save(f'{OUT}/pino.png')
     # janela: madeira por fora, fio de ouro, azul-petróleo por dentro
     moldura('quadro',['..kkkkkkkk..','.kYYYYYYYYk.','kYyyyyyyyyOk','kYykkkkkkOok','kYykddddkOok','kYykddddkOok','kYykddddkOok','kYykddddkOok','kYykkkkkkOok','kYOOOOOOOOok','.koooooooook'[:11]+'.','..kkkkkkkk..'])
     moldura('botao',['.kkkkkk.','kLllllLk','klmmmmlk','klmmmmlk','klmmmmlk','klmmmmMk','kMMMMMMk','kddddddk','.kkkkkk.'])
