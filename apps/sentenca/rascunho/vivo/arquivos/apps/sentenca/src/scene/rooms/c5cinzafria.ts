@@ -18,6 +18,7 @@ import { c4Mats, solido } from './c4kit';
 import { andaLuz5, chao5, comeca5, luz5, pisoCom, TEMA5 } from './c5arte';
 import { folhaNumeros, polidoDe } from './c5kit';
 import { fogos } from './c5quasesemsomArte';
+import { DE_COSTAS_NA_S14 } from './c5abismo';
 import { achasPretas, arteCinzaFria, cinzaInteira, coisas14, corda, corrente as correnteGeo, junta, lenhaCrua, pedra14, pedraPendurada, pinta14, viga as vigaGeo, type Medidas14 } from './c5cinzafriaArte';
 import { CASA_F, CASA_S, casaPontos, type CasaPontos } from './c4casaPontos';
 import { palavraNaCasa } from '../bocaRegra';
@@ -101,7 +102,7 @@ export function buildC5CinzaFria(ctx: Ctx): Room {
   // e a fuligem de quem já ardeu
   const ardeu = (n: string) => TEMPOS_ANTES[n] ?? 0;
   const TOCHAS = [[X0 + 0.02, 3.4, -4.2], [5.2, 3.4, Z1 - 0.02], [-4.6, 3.6, Z0 + 0.02]];
-  const FOGOS = fogos([[X0 + 0.28, 3.75, -4.2, 4.0], [5.2, 3.75, Z1 - 0.28, 4.0], [-4.6, 3.95, Z0 + 0.28, 4.0], [SALA.achado.p[0], PAT.y + 1.75, SALA.achado.p[1], 3.4], [SALA.pira[0], 1.5, SALA.pira[1], 6.5], [0, 1.1, 0, 5.5], [0, 1.1, 0, 5.5], [0, 1.1, 0, 5.5]]);
+  const FOGOS = fogos([[X0 + 0.28, 3.75, -4.2, 5.4], [5.2, 3.75, Z1 - 0.28, 4.0], [-4.6, 3.95, Z0 + 0.28, 4.0], [SALA.achado.p[0], PAT.y + 1.75, SALA.achado.p[1], 3.4], [SALA.pira[0], 1.5, SALA.pira[1], 6.5], [0, 1.1, 0, 5.5], [0, 1.1, 0, 5.5], [0, 1.1, 0, 5.5]]);
   const SUJA = [...SALA.fogueiras.filter((f) => ardeu(f.nome)).map((f) => [f.p[0], f.p[1], 0.9 + 0.62 * ardeu(f.nome), 1]), ...TOCHAS.map(([x, , z]) => [x, z, 0.75, 0.9])];
   const ROCHA = pedra14(U, FOGOS, SUJA, { liso: 0.88 });
   const LISA = pedra14(U, FOGOS, SUJA, { tom: 1.9, liso: 0.8 });
@@ -125,7 +126,20 @@ export function buildC5CinzaFria(ctx: Ctx): Room {
   };
 
   // ══ O CHÃO, O TETO E AS PAREDES ══
-  kit.add(pisoCom(SALA.caixa, [], chao5(U, SALA.caixa, { paradas: SALA.paradas, faixas: SALA.faixas, larg: SALA.larg, seed: 6401, pinta: pinta14(MED) })));
+  const piso = pisoCom(SALA.caixa, [], chao5(U, SALA.caixa, { paradas: SALA.paradas, faixas: SALA.faixas, larg: SALA.larg, seed: 6401, pinta: pinta14(MED) }));
+  kit.add(piso);
+  // (a porta da entrada está à vista? Os dois batentes dela contra o olhar, com folga para quem gira depressa)
+  piso.frustumCulled = false;
+  const [frente, ate] = [V(0, 0, 0), V(0, 0, 0)];
+  piso.onBeforeRender = (_r, _s, cam) => {
+    if (!ctx.here()) return void (DE_COSTAS_NA_S14.v = false);
+    cam.getWorldDirection(frente).setY(0).normalize();
+    const p = ctx.player.pos;
+    DE_COSTAS_NA_S14.v = [-1.4, 1.4].every((d) => {
+      ate.set(X0 - p.x, 0, SALA.mundo.entrada.z + d - p.z).normalize();
+      return frente.dot(ate) < 0.17; // (a s14 não está girada na planta: o olhar do mundo é o da sala)
+    });
+  };
   solido(B, ROCHA, boxes, rects, X0 - 0.6, 0, Z0 - 0.6, X1 + 0.6, H, Z0); // o norte (a rocha lisa por trás das lajes)
   const [v0, v1] = [VAO.x - VAO.w / 2, VAO.x + VAO.w / 2];
   for (const [x0, y0, x1, y1] of [[X0 - 0.6, 0, v0, H], [v1, 0, X1 + 0.6, H], [v0, VAO.y + VAO.h, v1, H], [v0, 0, v1, VAO.y]]) solido(B, ROCHA, boxes, [], x0, y0, Z1, x1, y1, Z1 + 0.6); // o sul, com o vão
@@ -335,7 +349,7 @@ export function buildC5CinzaFria(ctx: Ctx): Room {
   kit.torch(5.2, 3.4, Z1 - 0.02, 0, -1, 1.2, 0xff9a3c, 15);
   kit.torch(-4.6, 3.6, Z0 + 0.02, 0, 1, 2.1, 0xff9a3c, 15);
   kit.light(0.2, 5.2, -11.6, 0xb8b4d0, 30);
-  kit.light(1.4, 5.0, -5.4, 0xb8b4d0, 24);
+  kit.light(-0.6, 4.6, -4.2, 0xb8b4d0, 24);
   arteCinzaFria(kit, PEDRAS, COISA, MED, boxes, rects);
   INV.flush(kit).forEach((m) => (m.visible = false));
   B.flush(kit);

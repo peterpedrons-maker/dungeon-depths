@@ -90,7 +90,7 @@ export function pinta(g: THREE.BufferGeometry, cor: Tinta, k = 1) {
 export const junta = (gs: THREE.BufferGeometry[]) => mergeGeometries(gs)!;
 const bx = (w: number, h: number, d: number, x = 0, y = 0, z = 0) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
 
-const C14 = { ferro: 0x6a6480, ferro2: 0x9a94b4, corda: 0xb08a58, corda2: 0x70502e, casca: 0x94683e, casca2: 0x6e4a2c, cerne: 0xd0a068, carvao: 0x100d12, carvao2: 0x2a252e, po: 0xf4f0f4, po2: 0xb8b2c0 };
+const C14 = { ferro: 0x6a6480, ferro2: 0x857fa0, corda: 0xb08a58, corda2: 0x70502e, casca: 0x94683e, casca2: 0x6e4a2c, cerne: 0xd0a068, carvao: 0x100d12, carvao2: 0x2a252e, po: 0xf4f0f4, po2: 0xb8b2c0 };
 
 // ── a corda: três fios torcidos, de y0 a y1 (na vertical, em 0,0) ──
 export function corda(y0: number, y1: number, queimada = false) {
@@ -529,18 +529,20 @@ export function arteCinzaFria(kit: Kit, P: THREE.Material, COISA: THREE.Material
     // esteiras de palha no chão, do lado das fogueiras onde se sentou (sem altura: não atrapalham o passo)
     const esteira = (x: number, z: number, w: number, d: number, a: number) => {
       const n = 11;
-      for (let i = 0; i < n; i++) poe(bx(w * (0.96 + r() * 0.06), 0.014, d / n - 0.006, 0, 0, -d / 2 + ((i + 0.5) * d) / n).rotateY(a).translate(x, 0.012, z), i % 4 === 1 ? 0x6b3f30 : i % 2 ? 0xa67c50 : 0x8c6440);
+      for (let i = 0; i < n; i++) poe(bx(w * (0.96 + r() * 0.06), 0.014, d / n - 0.006, 0, 0, -d / 2 + ((i + 0.5) * d) / n).rotateY(a).translate(x, 0.012, z), i % 4 === 1 ? 0x745038 : i % 2 ? 0xa67c50 : 0x8c6440);
     };
     esteira(-4.65, -13.7, 0.8, 1.5, 0.12);
     esteira(1.0, -4.05, 1.5, 0.8, 0.07);
     if (!baixa) esteira(6.55, -12.5, 0.8, 1.4, -0.1);
     // o canto: mantas dobradas, um capuz no gancho, tigelas viradas, o jarro
     poe(dobrada(0.4, 0.13, 0.62).translate(X0 + 0.27, S, -3.9), COR.la);
-    poe(dobrada(0.36, 0.1, 0.54).translate(X0 + 0.27, S + 0.13, -3.92), 0x8a5440);
+    poe(dobrada(0.36, 0.1, 0.54).translate(X0 + 0.27, S + 0.13, -3.92), 0xa67c50);
     poe(tigela(0.13, 0.09).translate(X0 + 0.28, S, -2.6), COR.barro);
     poe(tigela(0.115, 0.08).rotateX(Math.PI).translate(X0 + 0.24, S + 0.08, -2.28), COR.barro2);
     poe(jarro(0.15, 0.38).translate(X0 + 0.27, S, -1.3), COR.barro);
     poe(dobrada(0.62, 0.09, 0.4).translate(-6.0, S, Z1 - 0.27), COR.ocre);
+    poe(dobrada(0.42, 0.2, 0.3).translate(-7.15, S, Z1 - 0.3), 0xa67c50); // (a almofada de palha, no canto)
+    poe(dobrada(0.3, 0.26, 0.44).translate(X0 + 0.24, S, -0.32 - 0.3), COR.la2);
     poe(tigela(0.13, 0.09).translate(-4.6, S, Z1 - 0.28), COR.osso);
     poe(bx(0.24, 0.012, 0.03).rotateZ(0.5).translate(-4.52, S + 0.1, Z1 - 0.28), 0x8c6440);
     // o banco do norte
@@ -556,7 +558,7 @@ export function arteCinzaFria(kit: Kit, P: THREE.Material, COISA: THREE.Material
         p.setXYZ(i, p.getX(i) * (0.22 + 0.78 * Math.min(1, v * 1.5) ** 0.7), p.getY(i) + 0.06 * Math.cos(u * 3) * v, 0.16 + 0.055 * Math.sin(u * 9) * (0.3 + v));
       }
       g.computeVertexNormals();
-      poe(g.rotateY(Math.PI / 2).translate(X0 + 0.02, 1.72, -1.95), (_x, y) => (y < 1.24 ? 0xc08a62 : y < 1.3 ? 0x5e3a30 : 0x8a5440));
+      poe(g.rotateY(Math.PI / 2).translate(X0 + 0.02, 1.72, -1.95), (_x, y) => (y < 1.24 ? 0xc89a68 : 0x9a7048));
       poe(bx(0.24, 0.05, 0.05, X0 + 0.14, 2.36, -1.95), 0x4a455a);
     }
     // a pá e o balde de quem varria a cinza, no canto do nordeste

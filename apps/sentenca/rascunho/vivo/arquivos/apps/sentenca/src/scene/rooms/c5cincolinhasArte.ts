@@ -41,7 +41,7 @@ export const TOCHAS16: [number, number, number, number, number][] = [[8.15, -0.7
 export const fogos16 = () =>
   fogos([
     [BACIAS16[0][0] + 0.4, 3.1, -12.6, 8.4], [BACIAS16[1][0] - 0.8, 3.5, -12.7, 6.2], [4, -1.7, -11.8, 4.9], // (o que as duas bacias deixam cair no chão, diante da porta)
-    ...TOCHAS16.map(([x, y, z, nx, nz], i) => [x + nx * 0.25, y + (i === 3 ? 1.4 : 0.6), z + nz * 0.25, [2.7, 3.4, 3.4, 5.2][i]]),
+    ...TOCHAS16.map(([x, y, z, nx, nz], i) => [x + nx * 0.25, y + (i === 3 ? 1.4 : 0.6), z + nz * 0.25, [2.7, 3.4, 3.4, 7][i]]),
   ]);
 
 export function arteCincoLinhas(kit: Kit, U: Luz5, FG: Fogos, M: Medidas16, boxes: Box[], rects: Rect[]) {
@@ -576,7 +576,8 @@ export function pocoDoElevador(kit: Kit, U: Luz5, M: MedidasPoco) {
   ferro.onBeforeCompile = (sh) => {
     sh.uniforms.uOrig = U.uOrig;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vY5; uniform vec3 uOrig;').replace('#include <project_vertex>', '#include <project_vertex>\nvY5 = (modelMatrix * vec4(transformed, 1.0)).y - uOrig.y;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vY5;').replace('void main() {', `void main() {\nif (vY5 > ${T.toFixed(1)}) discard;`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vY5;').replace('void main() {', `void main() {\nif (vY5 > ${T.toFixed(1)}) discard;`)
+      .replace('#include <opaque_fragment>', 'outgoingLight = 0.2 * (1.0 - exp(-outgoingLight / 0.2));\n#include <opaque_fragment>'); // (rente à mão de quem passa, a luz tem teto, como na pedra: sem ele a paleta vira verde)
   };
   ferro.customProgramCacheKey = () => 'ferroDoPoco';
   // (elos grandes e de poucos lados: são oitenta metros de corrente)

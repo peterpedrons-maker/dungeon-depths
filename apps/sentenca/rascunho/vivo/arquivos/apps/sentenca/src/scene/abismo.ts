@@ -921,6 +921,13 @@ const DE_PERTO = `
             // A PEDRA DE PERTO: o grão fino
             float finoA = clamp(texture2D(map, vMapUv * vec2(5.0, 3.0) + 0.37).g / 0.125, 0.45, 1.7);
             diffuseColor.rgb *= mix(1.0, finoA, 0.35 * pertoA);`;
+// A CALHA GASTA: a subida lisa do lado tem veios compridos, que correm com a descida, e nódoas onde a água seca; o fundo (as palavras) fica como é
+const CALHA_GASTA = `
+            { float uG = (vMapUv.x - 0.5) * 4.0; float sG = vMapUv.y * 4.0;
+              float fG = smoothstep(0.5, 0.75, abs(uG)) * pertoA;
+              float v1 = ruA(vec2(uG * 5.0 + 0.5 * sin(sG * 0.5), sG * 0.22)); float v2 = ruA(vec2(uG * 17.0, sG * 0.6 + 4.0));
+              float k = 1.0 - 0.42 * smoothstep(0.42, 0.6, v1) - 0.3 * smoothstep(0.6, 0.72, v2);
+              diffuseColor.rgb *= mix(1.0, k, fG); }`;
 const CALHA_MOLHADA = `
             // A CALHA MOLHADA: a película que corre para baixo quebra o reflexo dos fogos, das lamparinas e da queda; e o fio d'água nos dois sulcos
             float uA = (vMapUv.x - 0.5) * 4.0; float sA = vMapUv.y * 4.0;
@@ -1010,11 +1017,11 @@ function rochaDoAbismo(tex: THREE.Texture, U: LuzDoAbismo, brilho: number, o: { 
           float pertoA = 0.0;
           if (uDentro > 0.0) {
             pertoA = uDentro * (1.0 - smoothstep(6.0, 20.0, length(vAbE - vAb)));
-            ${o.cinza ? '' : DE_PERTO}
+            ${o.cinza ? CALHA_GASTA : DE_PERTO}
           }
           // (a beira clara das calhas do dado, vista da beira a 30 m, fica com dois pontos de largura e a névoa a apaga: de longe ela é mais clara)
           float claraA = smoothstep(2.2, 2.9, vColor.r) * smoothstep(13.0, 27.0, length(vAbE - vAb));
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15))) * vec3(1.0, 0.98, 0.94), 0.75 * claraA) * (1.0 + 0.5 * claraA); // (e menos violeta: o roxo vivo é só DELA)
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15))) * vec3(1.0, 0.98, 0.94), 0.75 * claraA) * (1.0 + 0.85 * claraA); // (e menos violeta: o roxo vivo é só DELA)
           // A QUEDA: uma linha de luz fria em pé
           const vec3 qa = vec3(${QUEDA0.toArray().map((v) => v.toFixed(2)).join(',')});
           const vec3 qd = vec3(${QUEDA1.clone().sub(QUEDA0).toArray().map((v) => v.toFixed(2)).join(',')});
@@ -1067,12 +1074,12 @@ function rochaDoAbismo(tex: THREE.Texture, U: LuzDoAbismo, brilho: number, o: { 
       // (a pedra acesa de perto passava do laranja para o rosa e o vermelho, que na paleta são só DELA: o quente fica entre a terracota e o ouro)
       .replace('#include <opaque_fragment>', `{
         float q = smoothstep(1.08, 1.4, outgoingLight.r / max(outgoingLight.b, 0.001));
-        outgoingLight.g = max(outgoingLight.g, outgoingLight.r * 0.47 * q);
+        outgoingLight.g = max(outgoingLight.g, outgoingLight.r * (0.47 + 0.13 * smoothstep(13.0, 27.0, length(vAbE - vAb))) * q); // (de longe, o fogo no fundo das calhas nunca é vermelho)
         outgoingLight.b = mix(outgoingLight.b, clamp(outgoingLight.b, outgoingLight.r * 0.2, outgoingLight.g * 0.55), q); // (e nem tão sem azul que caia no ouro velho, esverdeado)
         // (o fogo na pedra clara das calhas e das bacias passava do ouro e virava uma mancha branca e amarela: ali ele chega ao ouro e para)
         {
           float lQ = max(dot(outgoingLight, vec3(0.3, 0.55, 0.15)), 0.0001);
-          float tQ = 0.40 + 0.35 * smoothstep(2.2, 2.9, vColor.r) * smoothstep(13.0, 27.0, length(vAbE - vAb));
+          float tQ = 0.40 + 0.6 * smoothstep(2.2, 2.9, vColor.r) * smoothstep(13.0, 27.0, length(vAbE - vAb));
           outgoingLight *= mix(1.0, tQ * (1.0 - exp(-lQ / tQ)) / lQ, q);
         }
         // (quem está dentro chega a um metro dos braseiros e das calhas claras: a pedra para no ouro, ou no lavanda, em vez de estourar)

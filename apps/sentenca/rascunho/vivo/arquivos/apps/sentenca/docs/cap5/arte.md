@@ -466,6 +466,22 @@ O pedido: pareciam «canos lisos de massinha», e o fogo virava manchas. Tudo em
 - **O poço:** a pedra sobe com uma lamparina no canto; o contrapeso desce numa calha e cruza com ela no meio; a cada 3 m, uma fiada saliente; entre 15 e 19 m, uma fresta para a queda d'água do abismo. O poço só se desenha com a porta dele aberta.
 - **A laje do corredor da beira** (`c5frionospes.ts`): era uma mancha lisa. Agora é do corredor: a mesma pedra, com as juntas no mesmo lugar, rente à parede.
 
+## A segunda rodada da s16, a chegada · 24/12 (a porta já estava boa de perto; a primeira vista ainda era «uma sala de tijolo comum»)
+- **O pórtico.** No fim do patamar, dois pilares grossos do chão ao arco. Ficam no escuro: quem chega vê a porta, acesa, por dentro deles. Da entrada, o vão mostra a porta inteira; quem puxa a alavanca já passou dele.
+- **A fachada.** Em cima dos pilares da porta, um arco grande com outro dentro e cinco vãos cegos. As duas bacias de fogo ficam na frente dela, maiores.
+- **O teto.** Uma abóbada só, de parede a parede (a nascença a 4,0 m, o alto a 8,8 m do nível de cima), com três nervuras. A última coroa a fachada.
+- **A luz.** Saíram a tocha do leste mais perto da porta e a bacia do patamar, que competiam. O fogo das duas bacias cai em degraus na fachada, na abóbada e no chão diante da porta.
+- **Os copos.** A prateleira ficou escura e os copos um pouco mais estreitos (raio 0,104; o passo, 0,34, é do puzzle e não mudou): da entrada, em 844×390, contam-se os cinco de cada linha, vazios.
+- **O alto do elevador.** A ligação com a s3 ganhou um `quando` (`Room.links`, `types.ts`; `engine/world.ts`): do poço vê-se o corredor, e a s3 só se desenha para quem está na soleira.
+- **Versão leve** (qualidade baixa e celular): fiadas 1,45 vez mais altas, pedras 1,6 vez mais compridas, arcos com menos aduelas.
+
+# A gema 4: a volta a «O Fogo que Corre» (cap. 1) · 24/12
+Arquivo próprio, `c5gema4Arte.ts`. **Só existe com a face 5**: sem ela a sala não chama nada dele. Conferido foto com foto, com o tempo parado.
+- **As canaletas** são calhas de pedra com beira. As doze são um desenho só (eram uns 360). O fogo corre no rego; a luz do rastro acende as beiras de violeta, e por isso o caminho se vê da entrada, de baixo.
+- **Os braseiros** têm lenha nova na cesta; o que queimou fica sem ela, até a sala se refazer. Encostados na parede da entrada, a lenha empilhada e dois potes de óleo.
+- **A frase, duas matérias.** O que a Casa talhou está em lajes lavradas com moldura, uma cornija por cima de tudo. No meio, a parede velha ficou à mostra com o SEGUIR a giz: fosco, azulado, torto, sobre o tijolo escurecido. A Casa talhou em volta e não tocou nele.
+- **O nicho** tem guarnição da mesma pedra nova.
+
 ## O que se mediu nas duas (emulado, PC, 960 × 540; desenhos / triângulos)
 
 | vista | antes | depois |
@@ -475,10 +491,13 @@ O pedido: pareciam «canos lisos de massinha», e o fogo virava manchas. Tudo em
 | s15, o leste | 151 / 13 mil | 138 / 47 mil |
 | s15, o norte | 213 / 22 mil | 128 / 45 mil |
 | s15, de costas, para a entrada (a pior dela) | não medido | 243 / 59 mil |
-| s16, quem chega | 74 / 7 mil | 94 / 54 mil |
-| s16, a porta | 44 / 4 mil | 58 / 41 mil |
-| s16, de costas, com a porta da s15 aberta | 239 / 14 mil | 146 / 64 mil |
-| s16, o elevador, perto do alto (a pior dela) | não medido | 228 / 71 mil |
+| s16, quem chega (2ª rodada) | 94 / 54 mil | 90 / 45 mil |
+| s16, quem chega, celular · qualidade baixa | não medido | 91 / 38 mil · 92 / 36 mil |
+| s16, a porta (2ª rodada) | 58 / 41 mil | 56 / 34 mil |
+| s16, de costas, com a porta da s15 aberta (2ª rodada) | 146 / 64 mil | 142 / 56 mil |
+| s16, o alto do elevador e a saída a pé para o corredor (2ª rodada) | 228 / 71 mil | 90 / 24 mil |
+| gema 4, quem entra | 784 / 93 mil | 438 / 93 mil |
+| gema 4, do meio | 545 / 76 mil | 534 / 104 mil |
 
 Os números da s15 já contam o reflexo. Caíram os desenhos porque a s16 só se desenha com a porta da s15 aberta (`vistaSeguinte`), e o reflexo não se desenha para quem já está longe da soleira.
 
@@ -487,7 +506,8 @@ Os números da s15 já contam o reflexo. Caíram os desenhos porque a s16 só se
 - s16: o contrapeso, ao cruzar com a pedra (a uns 12 m); a queda d'água pela fresta (15 a 19 m).
 
 ## O que falta
-- Três vistas passam do teto (200 desenhos, 60 mil triângulos): a s15 de costas, porque a s14 se desenha pela entrada (falta uma `vistaSeguinte` em `c5cinzafria.ts`); a s16 de costas; e o alto do elevador, por onde se vê a s3.
+- Uma vista passa do teto (200 desenhos, 60 mil triângulos): a s15 de costas, porque a s14 se desenha pela entrada (falta uma `vistaSeguinte` em `c5cinzafria.ts`).
+- «O Fogo que Corre» já passava muito do teto antes (é sala do capítulo 1): a volta tirou desenhos, mas do meio dela ficou com mais triângulos.
 - A qualidade baixa e o celular tiram conta do shader, mas os triângulos são os mesmos.
 - Nenhum aparelho de verdade foi medido, nem o tempo por quadro na subida do elevador.
 - **O verde no pilar da varanda** (já existia): a luz da mão, de perto, estourava a pedra fria e caía no verde da paleta, que é o da cal. A pedra do abismo agora para no lavanda claro.

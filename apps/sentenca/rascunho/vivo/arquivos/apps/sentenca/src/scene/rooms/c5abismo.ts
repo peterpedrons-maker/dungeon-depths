@@ -42,6 +42,8 @@ const CELULA: Partial<Record<BocaId, number>> = { s6: 6.6 };
 export const FOGOS_S12 = { on: [false, false, false, false], quieto: true };
 // longe da boca do tobogã, já lá embaixo: a s12 não se desenha (`vistaSeguinte` dela), e a boca volta a ser o fundo escuro de sempre
 export const LONGE_DA_BOCA = { v: false };
+// quem está na s14 de costas para a porta da entrada: o abismo não se desenha atrás dele (c5cinzafria.ts)
+export const DE_COSTAS_NA_S14 = { v: false };
 
 // onde o dado bate, para quem o atira da beira (nas coordenadas do abismo): as quatro paredes, o teto e o meio-tubo da calha
 export function dadoNoAbismo(p: THREE.Vector3, v: THREE.Vector3, e: number, R: number) {
@@ -67,7 +69,7 @@ export function buildC5Abismo(ctx: Ctx): Room {
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
   const kit = new Kit('crypt');
   kit.lively = true;
-  const ab = makeAbismo(kit, ctx, { abertas: ['s6'], tampas: ['s13', 's14'] }); // (a porta no fim da varanda dá mesmo na s6)
+  const ab = makeAbismo(kit, ctx, { abertas: ['s6'], tampas: ['s13', 's14', 's12'] }); // (a porta no fim da varanda dá mesmo na s6)
   for (const [id, palavra] of Object.entries(AUTOS_ABISMO) as [BocaId, string][]) {
     const { p, n, h } = TITULOS[id];
     const ins = makeInscription(kit.group, { words: [palavra], x: p.x + n[0] * 0.07, y: p.y, z: p.z + n[1] * 0.07, nx: n[0], nz: n[1], size: CELULA[id] ?? h * 0.95, age: 0.15, seed: 5400 + id.length * 7, chalk: true, longe: TRACO[id] ?? 3.3 }, []);
@@ -120,9 +122,11 @@ export function buildC5Abismo(ctx: Ctx): Room {
     const p = ctx.player.pos;
     LONGE_DA_BOCA.v = on && (ctx.feetY() < 8 || p.z < -12);
     if (ab.tampas.s13) ab.tampas.s13.visible = !on || LONGE_DA_BOCA.v;
+    if (ab.tampas.s12) ab.tampas.s12.visible = !on || !janelaDeBaixo(); // (dentro, a galeria pintada; diante da boca, a de verdade)
     if (ab.tampas.s14) ab.tampas.s14.visible = !on || !perto14();
   };
-  const perto14 = () => !calha.indo() && ctx.player.pos.x > 5 && ctx.player.pos.x < 18.8 && ctx.feetY() < 4; // (lá em cima, na boca, o `x` é o mesmo; e quem escorrega passa ali de costas para a porta)
+  const janelaDeBaixo = () => LONGE_DA_BOCA.v || ctx.player.pos.z < -2.2;
+  const perto14 = () => !DE_COSTAS_NA_S14.v && !calha.indo() && ctx.player.pos.x > 5 && ctx.player.pos.x < 18.8 && ctx.feetY() < 4; // (lá em cima, na boca, o `x` é o mesmo; e quem escorrega passa ali de costas para a porta)
   const soaDescida = somDaDescida(ctx, LINHA[LINHA.length - 1].s);
   const fogos = [false, false, false, false]; // (o que já se fez do que a s12 mandou)
   mostra(false);
@@ -175,7 +179,7 @@ export function buildC5Abismo(ctx: Ctx): Room {
       mostra(ctx.here());
       passagens(ctx.here());
       const v = calha.indo();
-      arte.anda(dt, t, ctx.here(), ab.braseiros.filter((b) => b.lit).length, v);
+      arte.anda(dt, t, ctx.here(), ab.braseiros.filter((b) => b.lit).length, v, janelaDeBaixo());
       if (v) cena.frente(v.s);
       soaDescida(dt, v);
       cena.update(dt, t);
