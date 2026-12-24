@@ -19,7 +19,7 @@ import { glyphsOf } from '../../story/lexicon';
 import { solido } from './c4kit';
 import { makeAltarEco } from './c2altareco';
 import { andaLuz5, comeca5, luz5, TEMA5 } from './c5arte';
-import { arteCincoLinhas, copoGeo, fogos16, lajeDasLinhas, pedra16, pocoDoElevador, sulcoDaLuz, TOCHAS16 } from './c5cincolinhasArte';
+import { arteCincoLinhas, copoGeo, fogos16, FRESTA16, lajeDasLinhas, pedra16, pocoDoElevador, sulcoDaLuz, TOCHAS16 } from './c5cincolinhasArte';
 import { aceita, corre, FACE, type Corrida5 } from '../cincoRegra';
 import { chapter } from '../../story/chapters';
 import type { Box, Ctx, Rect, Room } from '../types';
@@ -438,7 +438,7 @@ export function buildC5CincoLinhas(ctx: Ctx): Room {
     fog: { color: '#0a0914', near: 18, far: 46 },
     ambient: { color: 0x727098, intensity: 1.9 },
     boxes: [...boxes, ...kit.boxes, lajeBox, mesaBox],
-    ambience: { size: 1, quarto: { trickle: 0, trickleNear: 0, dripBase: 0, air: 0, caverna: 0.006, windTone: 0.3, verbLP: 4600, sizeK: 1.15, nearK: 1 }, silencio: () => fase !== 'quieta' },
+    ambience: { size: 1, quarto: { trickle: 0, trickleNear: 0, dripBase: 0, air: 0, caverna: 0.006, windTone: 0.3, verbLP: 4600, sizeK: 1.15, nearK: 1 }, fontes: [{ som: 'queda', x: px0 - 0.5, y: FRESTA16.y0, z: (FRESTA16.z0 + FRESTA16.z1) / 2, ate: [px0 - 0.5, FRESTA16.y1, (FRESTA16.z0 + FRESTA16.z1) / 2], r: 9, v: 1, lp: 2600 }], silencio: () => fase !== 'quieta' },
     surfaceAt: () => 'stone',
     interactables: [
       {
@@ -577,6 +577,11 @@ export function buildC5CincoLinhas(ctx: Ctx): Room {
         const anda = Math.min(1, Math.abs(cabY - antesY) / Math.max(1e-4, dt * PC.vel)) * cabVol();
         soa('elev16', cabOnde(), anda);
         soa('elevPedra16', cabOnde(), anda);
+        // (o contrapeso desce pela calha do norte enquanto a pedra sobe: ouve-se passar pelo meio, a uns 12 m; o corpo dele fica a 24,2 m menos a pedra)
+        const longe = Math.abs(PC.alto + 0.7 - cabY - (pes + 1.6));
+        if (longe < 6 && Math.abs(pes - cabY) < 3) soa('contra16', V((px0 + px1) / 2, cabY + 1, pz0), 1 / (1 + (longe / 1.7) ** 2));
+        const meio = (PC.alto + 0.2) / 2;
+        if (antesY < meio !== cabY < meio) soa('cruza16', V((px0 + px1) / 2, cabY + 1, pz0), cabVol());
         // (a 1ª subida: lá em cima, a laje do corredor sai do caminho antes de ele chegar)
         if (cabVai > 0 && em && !ctx.flag('fim5') && antesY < PC.alto - 5 && cabY >= PC.alto - 5) soa('corredor16', V(px0 - 6, PC.alto, (PC.emcima[0] + PC.emcima[1]) / 2));
         if (falta < 0.004 || cabY === 0 || cabY === PC.alto) {

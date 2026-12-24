@@ -417,7 +417,7 @@ export function buildC5QuaseSemSom(ctx: Ctx): Room {
     fog: { color: '#0a0914', near: 18, far: 44 },
     ambient: { color: 0x727098, intensity: 1.9 },
     boxes: [...boxes, ...kit.boxes],
-    ambience: { size: 0.9, semMusica: true, quarto: { trickle: 0, trickleNear: 0, dripBase: 0, air: 0, caverna: 0.004, windTone: 0.2, verbLP: 5200, sizeK: 1.1, nearK: 1 }, raros: [{ som: 'c5gota15', cada: [45, 110], x: 2.5, y: 0, z: -4, r: 40 }] }, // (docs/cap5/som.md)
+    ambience: { size: 0.9, semMusica: true, quarto: { trickle: 0, trickleNear: 0, dripBase: 0, air: 0, caverna: 0.004, windTone: 0.2, verbLP: 5200, sizeK: 1.1, nearK: 1 } }, // (docs/cap5/som.md)
     surfaceAt: (x, z) => (groundY(x, z) > 0.01 ? 'stone' : 'raso'), // (o patamar e a escada, secos; o resto, um palmo de água)
     eco: true,
     entao: true,
@@ -479,7 +479,10 @@ export function buildC5QuaseSemSom(ctx: Ctx): Room {
         const cai = H - 4.9 * u * u;
         pingo.visible = cai > 0;
         pingo.position.set(-3.4, Math.max(0.05, cai), -18.2);
-        uGota.value[0].z = u - Math.sqrt(H / 4.9);
+        const caiu = u - Math.sqrt(H / 4.9);
+        // (docs/cap5/som.md) a gota soa quando toca a água; de longe, quase nada
+        if (caiu >= 0 && caiu < 1 && !(uGota.value[0].z < 90) && ctx.here() && !ctx.paused()) ctx.sfx('lugar4', 'c5gota15', V(-3.4, 0, -18.2), 1 / (1 + (Math.hypot(ctx.player.pos.x + 3.4, ctx.player.pos.z + 18.2) / 8) ** 1.4));
+        uGota.value[0].z = caiu;
         if (uGota.value[0].z < 0) uGota.value[0].z = 99;
       }
       for (const c of chamas) c.s.material.map = kit.frame(t * 9 + c.f, true);

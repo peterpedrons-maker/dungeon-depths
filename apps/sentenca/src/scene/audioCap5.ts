@@ -27,7 +27,7 @@ const AT = {
 
 // 'pousa' = o dado assenta numa peça (o começo do rastro); 'sai' = o empurrão pega; 'para' = ele chega; 'nao' = o empurrão não sai; 'apaga' = o rastro
 // some. A cadeia: 'parte' = uma peça aconteceu e a luz sai dela; 'passa' = a luz passa por um marco; 'chega' = a luz chega a uma peça e ela acontece
-export type EntaoSom = 'pousa' | 'sai' | 'para' | 'nao' | 'parte' | 'passa' | 'chega' | 'apaga';
+export type EntaoSom = 'pousa' | 'sai' | 'para' | 'nao' | 'parte' | 'passa' | 'chega' | 'apaga' | 'labio' | 'plataforma'; // (as duas últimas, só nas calhas da gema 4)
 
 const chegadas = new WeakMap<Mesa, number[]>(); // (quando a luz chegou, nas últimas chegadas; por mesa: a gravação das faixas de demonstração abre uma por trecho)
 const lado = (pan: number, k: number) => Math.max(-1, Math.min(1, pan)) * k;
@@ -58,6 +58,13 @@ export function deslizar(M: Mesa, ev: EntaoSom, pan: number, r: number) {
       return;
     case 'para':
       M.t('c5_dado', 0.85, 1, 0, 0.25, p, 0, ...AT.paraDado);
+      return;
+    case 'labio': // (gema 4) a quina do dado na borda da calha
+      M.s('c4_pedra', 0.13, 1.9, 0, 0.2, p, 2600, 0.1, 0.16);
+      return;
+    case 'plataforma': // (gema 4) a parada de sempre, e a plataforma de pedra, oca, que o recebe
+      M.t('c5_dado', 0.85, 1, 0, 0.25, p, 0, ...AT.paraDado);
+      M.s('c4_pedra', 0.3, 0.72, 0.01, 0.4, p, 700);
       return;
     case 'nao':
       M.t('c5_dado', 0.6, 1, 0, 0.1, p, 0, ...AT.nao);
@@ -127,6 +134,10 @@ export const CORRE5: Record<string, readonly ['trilho' | 'polida' | 'assento' | 
   orbe16: ['orbe', 0.1, 1.3, 4200], // (s16) a luz que lê as placas
   elev16: ['elev', 0.42, 0.78, 1000], // o elevador de pedra: os ferros
   elevPedra16: ['polida', 0.3, 0.56, 620], // e a laje correndo no poço
+  // (a gema 4, em «O Fogo que Corre») o dado na calha de pedra: a gravação da calha da s12, sem o abismo. Descendo ele vai leve; subindo, mais grave e abafado
+  desce17: ['calha', 0.32, 1.04, 3200],
+  sobe17: ['calha', 0.35, 0.8, 1900],
+  contra16: ['trilho', 0.3, 0.52, 1500], // (s16) o contrapeso passando pela pedra do elevador: ferro na calha dele
   ele13: ['assento', 0.3, 0.92, 2000], // o Escrivão, na frente: o mesmo pano da s10. `v` = perto e depressa
 };
 // os sons que param os laços na hora: a que bateu tem de calar antes de a outra sair
@@ -557,6 +568,15 @@ export function cap5(M: Mesa, key: string, v: number, pan: number) {
       M.abre(1.6);
       M.t('lift_stop', 0.7 * v, 0.86, 0, 0.5, p, 0, 0.78, 1.5);
       M.s('boom', 0.16 * v, 0.8, 0.02, 0.6, p, 300);
+      return;
+    case 'cruza16': // no meio do poço, o contrapeso cruza com a pedra: a corrente dele estremece
+      M.t('c5_correntes', 0.24 * v, 0.8, 0, 0.5, p, 2600, ...AT.fraco);
+      return;
+    // ── (a gema 4) os nove ardendo juntos: o ar todo da sala pega de uma vez, largo e baixo; e só então a pedra do nicho corre
+    case 'nove17':
+      M.musica(0.55, 2.2, 2);
+      M.s('ignite', 0.3 * v, 0.62, 0, 0.6, p * 0.3, 1500);
+      M.s('ignite', 0.22 * v, 0.78, 0.14, 0.6, -0.4, 1900);
       return;
     case 'corredor16': // lá em cima, antes de ele chegar, a laje do corredor se recolhe na parede (1,3 s)
       M.t('roll', 0.34 * v, 0.7, 0, 0.7, p, 480, 0.4, 1.25);

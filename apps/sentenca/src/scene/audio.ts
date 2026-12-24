@@ -219,6 +219,7 @@ export interface AmbientState {
   paused: boolean; // menu de pausa: o ambiente baixa
   dark?: number; // 0..1 o escuro da Casa: a música também recua
   fala?: boolean; // o dado (ou alguém, em glifos) está falando: o tema do Escrivão abre espaço (docs/som_escrivao.md)
+  deslizar?: boolean; // (a gema 4) uma sala de um capítulo velho em que o Deslizar serve
   semMusica?: boolean; // (docs/cap5/som.md) aqui o silêncio é a cena: a música sai, e não começa
   quiet?: boolean; // área livre / respiro: menos música (frases curtas, silêncios longos; §79)
   chapter?: number; // o capítulo da sala (padrão 1): escolhe o QUARTO, a camada de ambiente (ambience.ts, CHAPTER_ROOM)
@@ -327,6 +328,8 @@ const TRIB_SEAT = 2.6;
 // a ordem é a de carregar: primeiro o que a tela inicial usa (ela pode ser a 1ª coisa que se ouve), depois o resto do jogo
 // (DESIGN.md §225, §242) os que só a música de um capítulo usa (o número é o capítulo): decodificados só quando ela vai tocar
 const CH_INST: Record<string, number> = { bassoon: 2, french_horn: 2, pizzicato_strings: 2, clarinet: 3, marimba: 3, english_horn: 4, vibraphone: 4 };
+// (a gema 4) o que o Deslizar precisa numa sala dos capítulos 1 a 3
+const VOLTA_FILES = ['c5_dado', 'c5_apaga', 'c5_chega', 'c5_desliza', 'c5_calha', 'c5_relogio', 'c4_brilho', 'c4_pedra'];
 // o capítulo cuja música toca numa sala (do 5 em diante, a do 5 até os outros terem a deles; ela só usa instrumentos de todos os capítulos)
 const musicCh = (ch: number) => Math.min(5, Math.max(1, ch));
 const INSTRUMENTS = ['orchestral_harp', 'celesta', 'voice_oohs', 'contrabass', 'cello', 'string_ensemble_1', 'choir_aahs', 'tubular_bells', 'glockenspiel', 'flute', 'timpani', 'blown_bottle', 'bassoon', 'french_horn', 'pizzicato_strings', 'clarinet', 'marimba', 'english_horn', 'vibraphone', 'harpsichord']; // (de `bassoon` a `vibraphone`: as músicas dos capítulos 2, 3 e 4, music2/3/4.ts; o cravo: só o tema do Escrivão)
@@ -1063,16 +1066,18 @@ export class Sfx {
   // AS GRAVAÇÕES DO CAPÍTULO 4 (docs/cap4/som.md): decodificadas quando o jogador está numa sala do 4 em diante, ou na cabine que leva a elas (a
   // viagem dura ~11 s: chegam prontas), e soltas quando ele volta para cima. Nunca no quadro de um som: `sample` sem a gravação não toca nada
   private c4Raw = new Map<string, ArrayBuffer>();
-  private c4On = false;
+  private c4On: '' | 'volta' | 'tudo' = '';
   private c4Gen = 0;
   private c4L: Record<FonteSom | 'cav' | 'desliza' | 'luz' | 'bola0' | 'bola1' | 'bola2' | 'trilho' | 'polida' | 'assento' | 'calha' | 'calhaL' | 'ressoa' | 'corpo' | 'rego' | 'ar' | 'orbe' | 'elev', LazyLoop | null> | null = null;
   private bicaTom = 1; // (a altura da última bica: saindo de perto, ela some sem mudar de altura)
   private c4Tick() {
-    const want = !!this.vg || this.contoN > 0 || (this.amb.chapter ?? 1) >= 4;
+    // ('volta': numa sala de um capítulo velho em que o Deslizar voltou a servir, a gema 4: só as poucas gravações de que ela precisa)
+    const want = !!this.vg || this.contoN > 0 || (this.amb.chapter ?? 1) >= 4 ? 'tudo' : this.amb.deslizar ? 'volta' : '';
     if (want === this.c4On || !this.real || (want && this.c4Raw.size < C4_FILES.length && this.filesDone < this.filesTotal)) return;
-    if (want) void this.c4Decode();
+    if (want === 'tudo' || (want && !this.c4On)) void this.c4Decode(want);
     else {
-      this.c4On = false;
+      // (soltar; e, se é a volta que segue, as dela vêm no quadro seguinte)
+      this.c4On = '';
       this.c4Gen++;
       const now = this.ctx!.currentTime;
       if (this.c4L) for (const L of Object.values(this.c4L)) L?.kill(now, now + 0.6);
@@ -1080,12 +1085,14 @@ export class Sfx {
       for (const n of [...C4_FILES, 'c4_vai_rev']) this.buf.delete(n);
     }
   }
-  private async c4Decode() {
-    this.c4On = true;
+  private async c4Decode(que: 'volta' | 'tudo' = 'tudo') {
+    this.c4On = que;
+    if (this.c4L) for (const L of Object.values(this.c4L)) L?.kill(this.ctx!.currentTime, this.ctx!.currentTime + 0.3); // (da volta para o capítulo 5 inteiro)
+    this.c4L = null;
     const gen = ++this.c4Gen;
     const got = new Map<string, AudioBuffer>();
     await Promise.all(
-      [...this.c4Raw].map(async ([n, bytes]) => {
+      [...this.c4Raw].filter(([n]) => que === 'tudo' || VOLTA_FILES.includes(n)).map(async ([n, bytes]) => {
         try {
           got.set(n, await this.ctx!.decodeAudioData(bytes.slice(0)));
         } catch {
@@ -2459,6 +2466,10 @@ export class Sfx {
     if (!this.ac) return;
     Object.assign(this.entaoV, { corre: k, correPan: pan, correEm: this.ac.currentTime });
     this.entaoTick(this.ac.currentTime); // (para no mesmo quadro em que o dado para)
+  }
+  // (a gema 4) o dado na calha de pedra, a cada quadro: descendo ou subindo
+  entaoCalha(sobe: boolean, pan = 0) {
+    this.corrida(sobe ? 'sobe17' : 'desce17', 1, pan);
   }
   entaoLuz(k: number, pan = 0) {
     if (!this.ac) return;

@@ -40,7 +40,7 @@ export interface EntaoInit {
   readonly coarse: boolean;
   readonly nearSurfaces: () => THREE.Object3D[];
   readonly panOf: (wx: number, wz: number) => number;
-  readonly sfx: { entao?(ev: EntaoSom, pan?: number, rastro?: number): void; entaoCorre?(k: number, pan?: number): void; entaoLuz?(k: number, pan?: number): void };
+  readonly sfx: { entao?(ev: EntaoSom, pan?: number, rastro?: number): void; entaoCorre?(k: number, pan?: number): void; entaoCalha?(sobe: boolean, pan?: number): void; entaoLuz?(k: number, pan?: number): void };
 }
 
 interface Vivo extends Rastro {
@@ -194,6 +194,15 @@ function caminho(ri: number, ids: string[], ds: number[]) {
   }
   return { pts, ds: out };
 }
+// (docs/cap5/som.md, a gema 4) num sulco: o trecho a `u` desce (-1), sobe (1) ou é o tampo de uma plataforma (0). O primeiro e o último são o tampo
+function ladeira(pts: THREE.Vector3[], u: number) {
+  const l = pts.slice(1).map((p, i) => p.distanceTo(pts[i]));
+  let s = u * l.reduce((x, y) => x + y, 0);
+  let i = 0;
+  while (i < l.length - 1 && s > l[i]) s -= l[i++];
+  return i === 0 || i === l.length - 1 ? 0 : Math.abs(pts[i + 1].y - pts[i].y) < 1e-3 ? 0 : Math.sign(pts[i + 1].y - pts[i].y);
+}
+let naCalha = 0; // (o que o dado estava fazendo no quadro anterior)
 // o ponto a `u` (0 a 1) de uma linha quebrada
 function naLinha(pts: THREE.Vector3[], u: number, out: THREE.Vector3) {
   const l = pts.slice(1).map((p, i) => p.distanceTo(pts[i]));
@@ -415,6 +424,7 @@ export function entaoEmpurra(id: string | null = mira): boolean {
   const c = caminho(ri, [...v.ids, r.id], [...v.ds, r.m]);
   talha(fitas[0], ri, c.pts, c.ds);
   fitas[0].u.uAte.value = total(v);
+  naCalha = 0;
   cx!.sfx.entao?.('sai', pan(ri, cx!.dieP));
   return true;
 }
@@ -534,11 +544,19 @@ export function entaoTick(dt: number) {
     if (u >= 1) {
       v.ids.push(desliza.id);
       v.ds.push(desliza.m);
+      const emCalha = !!desliza.pts;
       desliza = null;
       redesenha(0);
       cx.sfx.entaoCorre?.(0, pan(v.room, cx.dieP));
-      cx.sfx.entao?.('para', pan(v.room, cx.dieP));
-    } else if (dt > 0) cx.sfx.entaoCorre?.(1, pan(v.room, cx.dieP));
+      cx.sfx.entao?.(emCalha ? 'plataforma' : 'para', pan(v.room, cx.dieP));
+    } else if (dt > 0) {
+      const lado = pan(v.room, cx.dieP);
+      const k = desliza.pts ? ladeira(desliza.pts, u) : 0;
+      if (!k !== !naCalha) cx.sfx.entao?.('labio', lado); // (a borda entre o tampo e a calha)
+      naCalha = k;
+      if (k) cx.sfx.entaoCalha?.(k > 0, lado);
+      cx.sfx.entaoCorre?.(k ? 0 : 1, lado);
+    }
   } else if (v && treme > 0) {
     treme = Math.max(0, treme - dt);
     const p = acha(v.room, v.ids[v.ids.length - 1]);

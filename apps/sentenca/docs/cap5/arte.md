@@ -501,7 +501,7 @@ Arquivo próprio, `c5gema4Arte.ts`. **Só existe com a face 5**: sem ela a sala 
 
 Os números da s15 já contam o reflexo. Caíram os desenhos porque a s16 só se desenha com a porta da s15 aberta (`vistaSeguinte`), e o reflexo não se desenha para quem já está longe da soleira.
 
-## Os sons que faltam (para o `sonoplasta`)
+## Os sons que faltavam (feitos em 24/12: `docs/cap5/som.md`)
 - s15: a gota (cai em (−3,4; −18,2), a cada 11 s; o anel abre quando ela toca a água).
 - s16: o contrapeso, ao cruzar com a pedra (a uns 12 m); a queda d'água pela fresta (15 a 19 m).
 

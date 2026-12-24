@@ -14,6 +14,7 @@ import * as calhas from '../calhasRegra';
 import { calhasDePedra, FRISO, lenhaNova, paredeDaEntrada } from './c5gema4Arte';
 import { windNear } from '../ambience';
 import { descendingFog, NEBLINA_OFF } from '../neblina';
+import { frentes } from '../trilha';
 import { T } from '../../i18n';
 import { CAP5, DURO, IR } from '../plan';
 import { muralSize, muralTex } from '../murais';
@@ -729,6 +730,12 @@ function fogoCorreExtra(api: FireExtraApi): FireExtra {
     return sulcos.get(k)!;
   };
   const gate = shotGate(ctx.die);
+  // (docs/cap5/som.md) na volta, o fogo que corre numa canaleta se ouve, como o das trilhas do capítulo 4
+  const soaFogo = (ch: Chan) => {
+    let fs = frentes.get(kit.group);
+    if (!fs) frentes.set(kit.group, (fs = new Map()));
+    fs.set(chans.indexOf(ch), { p: ch.front.position, em: performance.now() / 1000 });
+  };
   return {
     volta: SEG ? { on: () => seg, paradas: () => PARS, calha } : undefined,
     interactables: nicho ? [C.niche.interactable, nicho.interactable] : [C.niche.interactable],
@@ -777,6 +784,7 @@ function fogoCorreExtra(api: FireExtraApi): FireExtra {
         ch.front.visible = u < 1;
         if (u < 1) {
           ch.front.position.copy(along(ch, u)).setY(along(ch, u).y + 0.15);
+          if (seg) soaFogo(ch); // (o som, só na volta)
           ch.front.material.map = kit.frame(t * 10 + ch.a);
         } else {
           ch.t = -2; // terminou
@@ -798,6 +806,8 @@ function fogoCorreExtra(api: FireExtraApi): FireExtra {
       // (a volta) os nove no mesmo instante, com um só da mão: o segredo se abre, e eles ficam acesos
       if (seg && !aberto && maos === 1 && litNow.length === 9) {
         aberto = true;
+        ctx.sfx('cap5', 'nove17', new THREE.Vector3(0, 1.5, Z0 + 9.2));
+        ctx.sfx('cap5', 'vaozinho', new THREE.Vector3(3.6, 1.35, 2));
         left.forEach((_, i) => (left[i] = FC_BURN[i]));
         nicho!.open();
       }

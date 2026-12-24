@@ -493,7 +493,7 @@ A sala mais calada do jogo: nenhuma música, nenhum fio de água, só um resto d
 | chave | o que é |
 |---|---|
 | piso `raso` (`step_raso_l`, `_r`) | o pé num palmo de água parada: entra devagar, a sola acha a pedra, a água se fecha. Não chapinha. O patamar e a escada seguem secos |
-| `c5gota15` (`raros`) | uma gota sozinha, a cada 45 a 110 s, e o salão a repete |
+| `c5gota15` | uma gota sozinha, e o salão a repete; soa quando a gota que se vê toca a água |
 | `dado15` | o dado entra na água, por cima do quique dele; uma vez por arremesso |
 | a Troca, e `fundo15` | trocar entre duas das cinco casas: a Troca de sempre e, 0,7 s depois, as duas pedras assentam outra vez, graves e abafadas, no reflexo |
 | a Troca sozinha | com o nicho que só existe em cima: nada soa embaixo |
@@ -538,6 +538,37 @@ O dado é a palavra. Cada placa lida soa igual; o que muda é o que a porta faz.
 - **A laje do corredor** já não está lá quando se ganha a face: o som é a única notícia dela.
 
 > Dois arquivos novos (`step_raso_l`, `step_raso_r`; 8 KB), 31ª leva, sem download novo. `AUDIO_VERSION` 36.
+
+## A volta a «O Fogo que Corre», a gema 4 (24/12; ligada; falta o ouvido do Pedro)
+
+Sala do capítulo 1. Só soa diferente com o Deslizar no dado e a sala já resolvida: sem isso, nenhuma linha nova toca.
+
+**Antes, o Deslizar ali era mudo.** O motor só carrega as gravações das faces novas do capítulo 4 em diante. Agora a sala pede só as oito de que precisa (`VOLTA_FILES`, `AmbientState.deslizar`), e as solta ao sair.
+
+| quando | o que é |
+|---|---|
+| o dado sobe a calha (`sobe17`) | a gravação da calha da s12, grave e abafada |
+| desce (`desce17`) | a mesma, mais leve e clara |
+| contorna o braseiro no tampo | o deslizar de sempre |
+| passa da pedra lisa à calha, e de volta (`labio`) | a quina do dado na borda |
+| para na plataforma (`plataforma`) | a parada de sempre, e a pedra oca embaixo |
+| a luz do rastro corre | o fio de vidro de sempre, a tônica e as chegadas |
+| o fogo corre nas canaletas | o crepitar das trilhas do capítulo 4, a frente mais perto; só na volta |
+| os nove ardem juntos (`nove17`, `vaozinho`, `secret`) | o ar da sala pega de uma vez, largo e baixo; a pedra do nicho corre |
+
+- **Nada diz se a jogada está certa.** Subir e descer soam diferentes porque se veem diferentes; toda calha, toda parada e todo braseiro soam iguais. O fogo e a luz se distinguem: um crepita, a outra é vidro.
+- **Os sons seguem o jogo**, sem tempo fixo. Só a pedra do nicho (1,2 s) é uma gravação inteira.
+
+## O que faltava nas salas 15 e 16 (24/12; ligado; falta o ouvido do Pedro)
+
+- **s15, a gota:** soava a cada 45 a 110 s, longe da gota que se vê. Agora é a mesma gravação, na hora e no lugar em que ela toca a água (a cada 11 s). A mais de uns 10 m, quase nada.
+- **s16, o contrapeso** (`contra16`, `cruza16`): ferro na calha dele, que cresce, passa pela pedra a uns 12 m e some; no cruzamento, a corrente dele estremece. Vale subindo e descendo.
+- **s16, a fresta:** a queda d'água do abismo, abafada, de 15 a 19 m, do lado oeste.
+
+- **Medido** (momentâneo, LUFS, de perto): calha −26 a −27 e deslizar no liso −27; parada na plataforma −22; os nove −23; contrapeso −25; a queda, quase no nível do elevador (−25).
+- **Fraco:** a luz subindo é baixa (−43, a de sempre) e some por baixo do crepitar. O fogo que corre só se ouve a menos de 9 m: da entrada, só o da frente. A gota a cada 11 s é regular; se incomodar, é espaçar a gota que se vê (arte), e o som vai junto.
+
+> Nenhum arquivo novo. `AUDIO_VERSION` continua 36.
 
 ## A música do capítulo, «Degrau por Degrau» (24/12; ligada; falta o ouvido do Pedro)
 
