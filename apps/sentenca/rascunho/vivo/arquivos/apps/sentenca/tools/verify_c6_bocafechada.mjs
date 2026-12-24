@@ -2,7 +2,8 @@
 // (src/scene/rooms/c6bocafechada.ts) e a regra do jogo (src/scene/caladoRegra.js), e prova, por busca em TODAS as situações que a porta pode julgar:
 //   1. a planta e a geometria (as três salas, os vãos, o tamanho dos alvos);
 //   2. uma solução só: onde está o dado, o que o eco segura e a lousa; toda frase é necessária;
-//   3. as hipóteses que caem; 4. a sorte e a força bruta; 5. as palavras; 6. a ficha da régua.
+//   3. as meias-compreensões: quantas respostas sobram a quem não tem UMA das ideias, e se a certa está entre elas;
+//   4. a sorte e a força bruta; 5. os arremessos tortos e os rebotes (a física e a auto-mira do motor); 6. as palavras; 7. a ficha da régua.
 // Uso: node tools/verify_c6_bocafechada.mjs
 import { chega, vocabulario } from './entao_modelo.mjs';
 import { lerSala6, min, planta6 } from './nao_modelo.mjs';
@@ -73,46 +74,76 @@ FR.forEach((f, i) => {
   check(n > 1, `sem «${dita(f)}» (sala ${f.cela}), a porta abriria em ${n} situações: a frase é necessária`);
 });
 
-console.log('3. As hipóteses que caem');
-const so = (g) => SIT.filter((s) => g(s) && abre(s)).length;
-check(so((s) => s.d.nao === undefined && s.e.nao === undefined) === 0, '«as frases se cumprem como estão»: nenhuma das 81 arrumações serve, com o dado em qualquer lugar');
-check(so((s) => (s.d.nao === undefined) !== (s.e.nao === undefined)) === 0, '«basta tirar um NÃO»: nenhuma');
-check(so((s) => s.d.muda !== undefined || s.e.muda !== undefined) === 0, '«risco a frase que atrapalha» (a frase inteira): nenhuma, uma frase riscada não diz a verdade');
-{
-  const c = certas[0];
-  const tr = SIT.find((s) => s.d.nao === c.e.nao && s.e.nao === c.d.nao && s.l.join() === c.l.join());
-  check(!!tr && !abre(tr), 'os mesmos dois NÃOs, com o dado e o eco trocados: não abre (o dado é o que conta como DADO; o eco, não)');
-}
-// quem não vê que o DADO das frases é o dele: as frases com DADO não lhe dizem nada
+console.log('3. As meias-compreensões');
+const montar = 2 * K.arremesso + K.eco + 3 * K.andar + K.lousa + K.tentar; // (cada recusa devolve tudo: a montagem inteira de novo)
+const CERTA = certas[0];
 const semDado = FR.filter((f) => f.a !== 'dado' && f.b !== 'dado');
-const meia = SIT.filter((s) => s.d.nao !== undefined && s.e.nao !== undefined && semDado.includes(FR[s.d.nao]) && semDado.includes(FR[s.e.nao]) && abre(s, semDado));
-check(meia.length >= 6, `quem já sabe tudo, menos que o DADO é uma das coisas, fica com ${meia.length} respostas igualmente boas, e uma só abre`);
-for (const m of [...new Set(meia.map((s) => [FR[s.d.nao].id, FR[s.e.nao].id].sort().join('+')))]) note(`com ${m}: ${meia.filter((s) => [FR[s.d.nao].id, FR[s.e.nao].id].sort().join('+') === m).length}`);
+// uma tentativa, como ele a faria: `r` = os NÃOs tirados (sem ordem), a lousa, e onde ele deixa o dado sem dar por isso (cravado, ou na mão)
+const PARES = [[], ...livres.map((i) => [i]), ...livres.flatMap((i, a) => livres.slice(a + 1).map((k) => [i, k]))];
+const serve = (F, r, l, vale) => F.every((f) => vale(f, ondeDe(l), r.includes(FR.indexOf(f))));
+const lista = (F, vale, pares = PARES) => pares.flatMap((r) => LOUSA.filter((l) => serve(F, r, l, vale)).map((l) => ({ r, l })));
+const com = (d) => (f, o, s) => dizVerdade(f, o, d, s);
+const LARGA = CERTA.d.nao === undefined && CERTA.d.muda === undefined && CERTA.d.em > 0;
+check(LARGA && CERTA.e.nao !== undefined && FR[CERTA.e.nao].cela !== CERTA.d.em, 'na solução, o dado não risca nada: está largado numa sala, e o único NÃO tirado é o do eco, noutra');
+// (cada linha: o que ele não sabe; as respostas que lhe parecem boas; se a certa, com o dado LARGADO na sala, está entre as que ele tentaria)
+const LIN = [];
+const linha = (nome, n, passa, nota) => LIN.push({ nome, n, passa, nota });
+linha('o DADO das frases não é nada deste lugar (não está em sala nenhuma)', lista(FR, com(0)).length, false, 'não há arrumação: ele vê que supôs errado');
+const salta = lista(semDado, com(0), PARES.filter((r) => r.every((i) => semDado.includes(FR[i]))));
+linha('salta as frases que falam do DADO', salta.length, false, 'nenhuma abre enquanto o dado não estiver largado na sala certa');
+const outro = PARES.flatMap((r) => LOUSA.filter((l) => [1, 2, 3].some((d) => serve(FR, r, l, com(d)))).map((l) => ({ r, l })));
+linha('acha que é outro dado, escondido numa das salas', outro.length, false, 'idem');
+// o dado é o dele, mas «só conta cravado»
+linha('o DADO é o dele, mas só conta cravado', SIT.filter((s) => (s.d.nao !== undefined) && abre(s)).length, false, 'não há arrumação');
+// o eco conta como dado (também, ou no lugar dele)
 {
-  // COM e SEM lidos como «aqui» (a mesa com o sino, nesta sala): a leitura errada não tem resposta nenhuma
-  const aqui = (f, o, d, r) => (f.diz === 'fora' ? dizVerdade(f, o, d, r) : (() => { const em = (x) => (x === 'dado' ? d : o[x]); const com = (f.diz === 'com') !== r; return em(f.a) === f.cela && (em(f.b) === f.cela) === com; })());
-  const n = SIT.filter((s) => s.d.muda === undefined && s.e.muda === undefined && FR.every((f, i) => aqui(f, ondeDe(s.l), s.d.em, s.d.nao === i || s.e.nao === i))).length;
-  check(n === 0, '«COM e SEM falam só desta sala»: nenhuma arrumação serve, e a leitura cai sozinha');
+  const os = (ds) => (f, o, s) => {
+    if (f.a !== 'dado' && f.b !== 'dado') return dizVerdade(f, o, 0, s);
+    const x = f.a === 'dado' ? f.b : f.a;
+    const j = f.diz === 'fora' ? !ds.includes(f.cela) : ds.some((d) => d && d === o[x]);
+    return (f.diz === 'sem' ? !j : j) !== s;
+  };
+  const tenta = (quais) => DADO.filter((d) => d.muda === undefined).flatMap((d) => ECO.filter((e) => e.muda === undefined && !mesmo(d, e)).flatMap((e) => LOUSA.filter((l) => serve(FR, [d.nao, e.nao], l, os(quais(d.em, e.nao === undefined ? 0 : FR[e.nao].cela)))).map((l) => ({ d, e, l }))));
+  const t1 = tenta((d, e) => [d, e]);
+  const t2 = tenta((d, e) => [e || d]);
+  const tem = (t) => t.some((s) => abre(s));
+  linha('o eco conta como DADO, e o dado também', t1.length, tem(t1), tem(t1) ? 'a certa está entre elas' : 'a certa não está entre elas');
+  linha('o eco conta como DADO, no lugar dele', t2.length, tem(t2), tem(t2) ? 'a certa está entre elas' : 'a certa não está entre elas');
 }
+const conhece = (vale) => DADO.filter((d) => d.muda === undefined).flatMap((d) => ECO.filter((e) => e.muda === undefined && !mesmo(d, e)).flatMap((e) => LOUSA.filter((l) => serve(FR, [d.nao, e.nao], l, (f, o, s) => vale(f, o, s, d.em))).map((l) => ({ d, e, l }))));
+{
+  const junto = (f, o, d) => { const em = (x) => (x === 'dado' ? d : o[x]); return em(f.a) === em(f.b) && em(f.a) > 0; };
+  const t = conhece((f, o, s, d) => (f.diz === 'fora' ? ((f.a === 'dado' ? d : o[f.a]) === 0) !== s : (junto(f, o, d) === (f.diz === 'com')) !== s));
+  linha('FORA quer dizer «em sala nenhuma» (não «fora desta»)', t.length, t.some((s) => abre(s)), t.length ? '' : 'não há arrumação');
+  const u = conhece((f, o, s, d) => { if (f.diz === 'fora') return dizVerdade(f, o, d, s); const em = (x) => (x === 'dado' ? d : o[x]); return em(f.a) === f.cela && (em(f.b) === f.cela) === ((f.diz === 'com') !== s); });
+  linha('COM e SEM falam só desta sala', u.length, u.some((s) => abre(s)), u.length ? '' : 'não há arrumação');
+}
+linha('não tira NÃO nenhum', conhece((f, o, s, d) => !s && dizVerdade(f, o, d, false)).filter((s) => s.d.nao === undefined && s.e.nao === undefined).length, false, 'não há arrumação, com o dado onde for');
+{
+  // a frase inteira riscada «não conta»: as que sobram se cumprem
+  const t = DADO.flatMap((d) => ECO.filter((e) => !mesmo(d, e) && (d.muda !== undefined || e.muda !== undefined)).flatMap((e) => LOUSA.filter((l) => FR.every((f, i) => i === d.muda || i === e.muda || dizVerdade(f, ondeDe(l), d.em, i === d.nao || i === e.nao))).map((l) => ({ d, e, l }))));
+  linha('risca a frase inteira que atrapalha, e crê que ela já não conta', t.length, t.some((s) => abre(s)), 'nenhuma abre: a riscada não diz verdade');
+}
+for (const x of LIN) note(`${String(x.n).padStart(4)} ${x.n === 1 ? 'resposta ' : 'respostas'} · ${x.nome}${x.nota ? ` · ${x.nota}` : ''}`);
+check(LIN.every((x) => !x.passa), 'em nenhuma delas a resposta certa está entre as que ele tentaria: cada ideia é necessária');
+check(!lista(FR, com(0)).length, 'as duas frases COM DADO não se cumprem sem um DADO numa das salas, risque ele o que riscar (são confirmadas)');
+const cegas = salta.length * 5; // (e se, sem saber por quê, também variar onde fica o dado: na mão, cravado, ou no chão de cada sala)
+check((cegas / 2) * montar >= 3600, `quem salta o DADO e, sem saber por quê, também muda o dado de lugar: ${cegas} tentativas possíveis, ${min((cegas / 2) * montar)} em média (pedido: 1 h)`);
 
 console.log('4. A sorte e a força bruta');
-const p1 = 1 / SIT.length;
 const util = SIT.filter((s) => s.d.muda === undefined && s.e.muda === undefined).length;
 check(1 / util <= 1e-3, `uma tentativa ao acaso acerta 1 vez em ${SIT.length}; sem contar as frases riscadas inteiras, 1 em ${util} (a régua: no máximo 1 em 1.000)`);
-// cada recusa devolve tudo: a montagem inteira de novo (dois arremessos, o eco, as salas, a lousa, a porta)
-const montar = 2 * K.arremesso + K.eco + 3 * K.andar + K.lousa + K.tentar;
-const doisNao = SIT.filter((s) => s.d.nao !== undefined && s.e.nao !== undefined).length;
-const T = { acaso: SIT.length * montar, ideal: (doisNao / 2) * montar, meia: ((meia.length + 1) / 2) * montar };
+const T = { acaso: SIT.length * montar, ideal: (util / 2) * montar };
 note(`uma tentativa custa ~${montar} s, porque a recusa devolve tudo`);
-check(T.ideal >= 5 * K.pensar, `quem já descobriu os NÃOs e testa em ordem, sem ler: ${doisNao} situações, ${min(T.ideal)} em média; ao acaso, ${min(T.acaso)}; pensar, ~${min(K.pensar)} (${(T.ideal / K.pensar).toFixed(0)} vezes; a régua pede 5)`);
-note(`quem entendeu tudo menos o DADO, e chuta entre as ${meia.length}: ${min(T.meia)} em média (1 em ${meia.length} de primeira)`);
+check(T.ideal >= 5 * K.pensar, `quem já descobriu os NÃOs e testa em ordem, sem ler: ${min(T.ideal)} em média; ao acaso, ${min(T.acaso)}; pensar, ~${min(K.pensar)} (${(T.ideal / K.pensar).toFixed(0)} vezes; a régua pede 5)`);
 
-console.log('5. As palavras');
+//@TORTOS@
+console.log('6. As palavras');
 {
   const V = vocabulario();
   const forte = (w) => !!V.get(w)?.fortes;
   const pede = [...new Set([...FR.flatMap(palavras), ...S.porta.palavras, 'sala', 'n1', 'n2', 'n3'])];
-  const aqui = { sem: 'o relevo com figura, no fundo da sala', fora: 'o relevo com figura, no fundo da sala', com: 'SEM sem o NÃO (o relevo o mostra quando se risca) e as duas frases da sala TRÊS' };
+  const aqui = { sem: 'o relevo com figura, no fundo da sala', fora: 'o relevo com figura, no fundo da sala', com: 'SEM sem o NÃO (o relevo o mostra quando se risca) e as duas frases confirmadas COM DADO' };
   const mal = pede.filter((w) => !aqui[w] && !forte(w));
   check(!mal.length, `as palavras que a sala exige já têm achado forte (${pede.filter((w) => !aqui[w]).join(', ')})${mal.length ? `; FALTAM ${mal}` : ''}`);
   for (const [w, o] of Object.entries(aqui)) note(`${w.toUpperCase()}: ${o}`);
@@ -124,7 +155,7 @@ console.log('5. As palavras');
   check(!mudas.length, 'nenhuma lâmina fala das quatro coisas da lousa: o cenário não parece pista');
 }
 
-console.log('6. A ficha da régua');
+console.log('7. A ficha da régua');
 {
   const f = { I: 3, O: 2, M: 2, Inf: 2, F: T.ideal >= 5 * K.pensar && 1 / util <= 1e-3 ? 3 : 1 };
   const t = Object.values(f).reduce((a, b) => a + b, 0);

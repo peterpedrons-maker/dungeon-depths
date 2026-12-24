@@ -3,8 +3,9 @@
 // o dado cravado NELE o tira, e o resto da frase continua dito (SEM diz COM). Cravado em qualquer outro lugar da frase, risca a frase inteira, como sempre.
 // O LUGAR: três salas dentro da sala, com nome a giz (SALA UM, DOIS, TRÊS), e três frases talhadas no fundo de cada uma. FORA quer dizer fora DESTA sala. Na parede do
 // leste, longe delas, a LOUSA: quatro pedras (MESA, CHAVE, GIZ, SINO), cada uma num trilho de três paradas, uma por sala. A porta: TRÊS SALA DIZER VERDADE CONFIRMADO.
-// A CONTA (../caladoRegra.js): as nove frases, como estão, não cabem juntas; dois NÃOs têm de sair. O DADO é uma coisa como as outras: está na sala em que se cravou.
-// A SOLUÇÃO: o eco no NÃO de MESA FORA (sala UM); o dado no NÃO de MESA SEM CHAVE (sala DOIS); na lousa, mesa, sino e chave na UM, o giz na TRÊS; «Tentar abrir».
+// A CONTA (../caladoRegra.js): as nove frases, como estão, não cabem juntas; UM NÃO tem de sair. O DADO é uma coisa como as outras: está na sala em que o dado está,
+// cravado ou largado no chão. A que cai: «o dado só serve para riscar».
+// A SOLUÇÃO: o eco no NÃO de MESA SEM CHAVE (sala UM); o dado largado na sala DOIS, sem riscar nada; na lousa, mesa e chave na DOIS, giz na UM, sino na TRÊS.
 // O JULGAMENTO: as três salas dizem a verdade, agora. Senão, a recusa. Graybox: a arte é do cenógrafo; os textos, do narrador (docs/cap6/textos.md).
 // OS ACHADOS: SEM e FORA em relevo na parede do fundo (riscado o NÃO, as figuras mudam: COM, DENTRO); CONDENADO, com figura, a giz (o dado não risca giz), ao lado da porta.
 import * as THREE from 'three';
@@ -42,18 +43,18 @@ const SALA = {
   "altura": [2.95, 2.0, 1.05],
   "letra": 0.6,
   "frases": [
-    {"id": "f1a", "cela": 1, "diz": "fora", "a": "mesa"},
-    {"id": "f1b", "cela": 1, "diz": "sem", "a": "sino", "b": "dado", "conf": true},
-    {"id": "f1c", "cela": 1, "diz": "sem", "a": "giz", "b": "dado"},
-    {"id": "f2a", "cela": 2, "diz": "sem", "a": "mesa", "b": "chave"},
-    {"id": "f2b", "cela": 2, "diz": "sem", "a": "giz", "b": "chave"},
-    {"id": "f2c", "cela": 2, "diz": "fora", "a": "chave"},
-    {"id": "f3a", "cela": 3, "diz": "com", "a": "mesa", "b": "sino", "conf": true},
-    {"id": "f3b", "cela": 3, "diz": "fora", "a": "mesa", "conf": true},
-    {"id": "f3c", "cela": 3, "diz": "com", "a": "sino", "b": "chave", "conf": true}
+    {"id": "f1a", "cela": 1, "diz": "sem", "a": "mesa", "b": "chave"},
+    {"id": "f1b", "cela": 1, "diz": "fora", "a": "mesa", "conf": true},
+    {"id": "f1c", "cela": 1, "diz": "fora", "a": "sino"},
+    {"id": "f2a", "cela": 2, "diz": "sem", "a": "chave", "b": "sino"},
+    {"id": "f2b", "cela": 2, "diz": "com", "a": "chave", "b": "dado", "conf": true},
+    {"id": "f2c", "cela": 2, "diz": "fora", "a": "sino"},
+    {"id": "f3a", "cela": 3, "diz": "sem", "a": "giz", "b": "dado", "conf": true},
+    {"id": "f3b", "cela": 3, "diz": "fora", "a": "giz"},
+    {"id": "f3c", "cela": 3, "diz": "com", "a": "mesa", "b": "dado", "conf": true}
   ],
   "coisas": ["mesa", "chave", "giz", "sino"],
-  "lousa": {"p": [8, 1.6, -4.3], "passo": [0.8, 0.5], "comeco": [2, 3, 1, 3], "certa": [1, 1, 3, 1]},
+  "lousa": {"p": [8, 1.6, -4.3], "passo": [0.8, 0.5], "comeco": [3, 1, 2, 1], "certa": [2, 2, 1, 3]},
   "porta": {"palavras": ["n3", "sala", "dizer", "verdade", "conf"], "y": 3.5, "letra": 0.4},
   "murais": {"sem": [-1.45, -18], "fora": [1.45, -18], "condenado": [8, -11.45]},
   "laminas": [

@@ -1,5 +1,5 @@
 import json
-q={'wind':0,'drip':0,'dripPan':0,'calm':False,'paused':False}
+q={'semMusica':False,'quarto':None,'fontes':{},'wind':0,'drip':0,'dripPan':0,'calm':False,'paused':False}
 s1=dict(q,size=.62,chapter=6,semMusica=True,fontes={'canal':{'v':.15,'pan':.3,'lp':1500},'bica':{'v':.3,'pan':.3,'lp':1300,'tom':.7}})
 s2=dict(q,size=.55,chapter=6,semMusica=True,quarto={'windTone':.1,'caverna':0}); ab=dict(q,size=1,chapter=5)
 V=[0,'vol',1,1,1]; C=lambda t,k,p=0:[round(t,3),'play','cap6',1,k,p]; N=lambda t,e,p=0:[round(t,3),'nao',e,p,1,True]

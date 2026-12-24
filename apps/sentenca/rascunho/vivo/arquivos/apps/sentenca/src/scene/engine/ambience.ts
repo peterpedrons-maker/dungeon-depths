@@ -107,7 +107,7 @@ export function createAmbience(cx: AmbienceCtx) {
   const semMusica = (r: Room) => {
     if (calada(r)) return true;
     const c = r.ambience?.semMusica === undefined ? cx.connectorAt(pos, cx.feetY + 0.1) : null;
-    return !!c && (calada(rooms[c.from]) || calada(rooms[c.to]));
+    return !!c && [rooms[c.from], rooms[c.to]].some((q) => SEM_MUSICA.has(q?.chapter ?? 1) && calada(q)); // (só o capítulo sem música cala os corredores: os do 5 ficam como estavam)
   };
   const ambientSound = (paused: boolean) => {
     const i = cx.curRoom;

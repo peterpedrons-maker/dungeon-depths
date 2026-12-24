@@ -38,7 +38,7 @@ export function makeRisco(eco: boolean): Risco {
         float r = h(c);
         float perto = 0.5 * exp(-abs(d.y) / 0.05) * (1.0 - u) + 0.62 * exp(-pow(length(vec2(a, d.y)) / 0.34, 2.0));
         float grao = step(r, perto * ${eco ? '0.45' : '0.7'}) * step(max(abs(fract(q.x) - 0.5), abs(fract(q.y) - 0.5)), 0.34);
-        float v = max(traco * ${eco ? '0.62' : '1.0'}, grao * (0.35 + 0.4 * h(c + 5.0)));
+        float v = max(traco * ${eco ? '0.4' : '1.0'}, grao * (0.35 + 0.4 * h(c + 5.0)));
         if (v < 0.02) discard;
         gl_FragColor = vec4(vec3(0.94, 0.95, 0.97) * uDim, v);
       }`,

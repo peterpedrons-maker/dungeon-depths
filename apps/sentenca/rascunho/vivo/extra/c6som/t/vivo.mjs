@@ -28,9 +28,11 @@ async function abre(busca, nome) {
   // (as perguntas do dado já respondidas: numa sala parada, uma delas abriria no meio do teste e seguraria as teclas)
   await page.addInitScript(() => {
     const st = AudioBufferSourceNode.prototype.start; window.__toca = [];
-    const D = [[3.08, { 0: 'crava', 0.45: 'some', 1.05: 'volta', 1.8: 'espera', 2.4: 'conf', 2.75: 'nua' }], [5.14, { 0: 'calha', 0.95: 'corre', 1.95: 'pousa', 2.45: 'cai', 3.1: 'cunha', 3.9: 'grande' }], [3.5, { 0: 'portao' }]];
+    const cn = AudioNode.prototype.connect; AudioNode.prototype.connect = function (d, ...r) { if (this instanceof AudioBufferSourceNode) this.__d = d; return cn.call(this, d, ...r); };
+    const D = [[0.0, {}], [3.08, { 0: 'crava', 0.45: 'some', 1.05: 'volta', 1.8: 'espera', 2.4: 'conf', 2.75: 'nua' }], [5.14, { 0: 'calha', 0.95: 'corre', 1.95: 'pousa', 2.45: 'cai', 3.1: 'cunha', 3.9: 'grande' }], [3.5, { 0: 'portao' }]];
     AudioBufferSourceNode.prototype.start = function (t, off = 0, dur) {
       for (const [d, m] of D) if (this.buffer && Math.abs(this.buffer.duration - d) < 0.05 && m[off]) window.__toca.push(`${(performance.now() / 1000).toFixed(1)} ${m[off]}@${this.playbackRate.value.toFixed(2)}`);
+      if (this.__d?.gain) (window.__g ??= []).push(+this.__d.gain.value.toFixed(3));
       return st.call(this, t, off, dur);
     };
     const g = Storage.prototype.getItem;
@@ -141,4 +143,18 @@ if (SO === 's6') {
   await vai(-9.6, -6, -20, 1.6, -6, -0.5); await page.waitForTimeout(500);
   await page.keyboard.down('w'); await page.waitForTimeout(1500); await page.keyboard.up('w'); await page.waitForTimeout(4500);
   console.log(JSON.stringify(await page.evaluate(() => window.__mdd.state())).slice(0, 200)); await fim(page);
+}
+
+if (SO === 's7') {
+  const { page, i, ate, vai, face, naMao } = await abre('cap6=1&ir=papelempe', 'Papel em Pé');
+  const am = async (n) => { const a = await page.evaluate(() => { const a = window.__mdd.audio(); return [a.amb.chapter, a.amb.semMusica, a.music.st, window.__mdd.state().room]; }); console.log(n, JSON.stringify(a)); };
+  await am('sala 1');
+  await vai(6.1, -15, 3, 3.5, -15, 2); await naMao(); await face(6); await page.evaluate(() => { window.__g = []; window.__mdd.act(); });
+  await ate(() => window.__mdd.nao().dado?.id === 'A', null, 9000); await page.waitForTimeout(400);
+  await page.evaluate(() => { window.__g = []; window.__mdd.act(); }); await page.waitForTimeout(300); console.log('ganhos ao recolher da lamina', JSON.stringify(await page.evaluate(() => window.__g)));
+  await naMao(); await face(5); await page.evaluate(() => window.__mdd.act()); await page.waitForTimeout(700); await page.evaluate(() => { window.__g = []; window.__mdd.act(); }); await page.waitForTimeout(300); console.log('ganhos ao recolher outra face', JSON.stringify(await page.evaluate(() => window.__g)));
+  await ate(() => window.__mdd.flags?.().cap6abre === true, null, 12000); await page.waitForTimeout(6000);
+  console.log('nota', (await page.evaluate(() => window.__mdd.audio().log)).filter((n) => /bass|cello/.test(n)).join(' '), JSON.stringify(await page.evaluate(() => window.__g)));
+  for (const x of [8.4, 10, 12]) { await vai(x, -15, x + 5, 3, -15, 2); await page.waitForTimeout(500); await am('x ' + x); }
+  await fim(page);
 }

@@ -522,7 +522,7 @@ export interface Passo6 {
 }
 const DE_PE: EcoPose = { lean: 0.05, head: 0.16, armR: [0.05, 0.07, 0.14], armL: [0.05, 0.07, 0.14] };
 const PARADO: EcoPose = { lean: 0.02, head: 0.3, armR: [0.12, 0.05, 0.5], armL: [0.1, 0.05, 0.42] };
-const FORCA = 1.35; // (quase apagados, mas num capítulo claro: menos que isto e eles somem na pedra)
+const FORCA = 1.9; // (quase apagados, mas num capítulo claro: menos que isto e eles somem na pedra)
 export function ecoRalo(kit: Kit, o: { caminho: Passo6[]; vel?: number; espera?: number; comeca?: number; seed: number; y?: number }) {
   const vel = o.vel ?? 0.55;
   const C = o.caminho;
@@ -541,7 +541,7 @@ export function ecoRalo(kit: Kit, o: { caminho: Passo6[]; vel?: number; espera?:
     }
   });
   const TODO = T + (o.espera ?? 9);
-  const e = makeEco({ x: C[0].p[0], y: o.y ?? 0, z: C[0].p[1], yaw: 0, keys: [[0, DE_PE]], period: 8, n: 120, color: 0xf0f0ee, seed: o.seed, gain: FORCA });
+  const e = makeEco({ x: C[0].p[0], y: o.y ?? 0, z: C[0].p[1], yaw: 0, keys: [[0, DE_PE]], period: 8, n: 190, color: 0xf0f0ee, seed: o.seed, gain: FORCA });
   e.points.name = 'ecoRalo';
   kit.group.add(enfeite(e.points));
   const and = ecoWalker({ step: 0.34 });

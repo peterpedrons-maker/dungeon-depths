@@ -338,8 +338,8 @@ export function vidaS1(kit: Kit) {
   const ecos = [
     // um entra pela parede do leste, para onde a lâmina está, e segue pelas celas do norte
     ecoRalo(kit, { seed: 61, comeca: 4, espera: 14, caminho: [{ p: [6.2, -11.9] }, { p: [3.9, -12.1], para: 5, olha: -1.3 }, { p: [0.4, -12.6], para: 7, olha: 2.6 }, { p: [-6.2, -12.2] }] }),
-    // o outro anda no sul, de cela em cela
-    ecoRalo(kit, { seed: 62, comeca: 21, espera: 22, vel: 0.48, caminho: [{ p: [5.6, -8.2] }, { p: [5.4, -4.2], para: 4, olha: -2.4 }, { p: [0.6, -3.1], para: 9, olha: 3.0 }, { p: [0.2, -13.8] }] }),
+    // o outro sai da parede do sul, para no meio da cela e vai-se para o leste, pela lâmina e pela rocha (fora da linha da fresta e da mísula, e nunca na direção da porta: não é um guia)
+    ecoRalo(kit, { seed: 62, comeca: 21, espera: 22, vel: 0.48, caminho: [{ p: [1.9, -0.3] }, { p: [1.7, -7.0], para: 9, olha: 3.0 }, { p: [5.6, -7.6], para: 4, olha: 1.2 }, { p: [6.8, -7.8] }] }),
   ];
   const r = rng(6140);
   const ps = Array.from({ length: 46 }, () => {

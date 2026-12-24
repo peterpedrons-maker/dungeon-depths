@@ -1,0 +1,61 @@
+# Capítulo 6 · Atravessar · a arte (quadro de estilo, proposta do `cenografo`)
+
+> Só para ver: `?vitrine=cap6` (`src/scene/rooms/cap6estilo.ts`; peças comuns em `src/scene/fundo.ts`). Fora do jogo, sem puzzle, nada salvo.
+> Captura: `capitulos/cap6.png` na pasta de rascunho da sessão (1600×900).
+
+**«A casca do centro».** Uma fenda entre **lâminas de rocha finas como página** (16 a 45 cm de espessura, 12 a 29 m de altura), em duas camadas:
+as de dentro soltas, com vãos, inclinadas para o meio (no alto a fenda quase fecha); as de trás mais altas e retas, aparecendo pelos vãos. Não há
+fogo, não há céu, não há ninguém (§9). **A escrita é a luz:** linhas brancas da cal (a escrita comum, que brilha um pouco; nunca o dourado da
+escrita acesa nem o marfim das acendíveis) correm pelas faces das lâminas como estratos, como se a rocha, tão perto do centro, já fosse feita de
+frase; cada uma acende só o seu pedaço de pedra e o pó do chão embaixo dela. No fundo, uma lâmina atravessada corta o caminho com uma fresta
+estreita, e pela fresta se vê uma parede inteira de linhas: é para lá que se vai (o ponto de fuga e a luz mais forte do quadro). No pé de uma
+lâmina, as lascas de outra que quebrou. As linhas são as cinco primeiras da acusação (Parte C, do narrador), só como desenho. **Paleta**
+(`PALETTE_CAP6`, 26 = 9 + 17): seis cinzas neutros e o branco da escrita em três degraus; testei um tom de pedra morna e saiu (a luz branca na
+pedra cinza caía nele e sujava o capítulo de marrom). Isto prepara a casa-que-vira-frase (`docs/casa_frase.md`): no 6 a rocha já tem escrita
+nos estratos; no 7 a Casa inteira vira frase. **Cuidado para as salas de verdade:** a s13 (a folha "aqui não tem desenho, nem marca, nem
+ninguém") e a s14 (o limiar liso) devem ficar **sem** essas linhas, lisas e mudas (o texto dela tem de ser verdade). **Não testado:** celular.
+
+---
+
+# O portão PEQUENO, «Folha de Rosto» (s1) e «Loja de Louça» (s2) · 24/12
+
+Código: `src/scene/rooms/c6arte.ts` (o que é do capítulo todo), `c6papelempeArte.ts`, `c6porumtrizArte.ts`, `c6portaoArte.ts`, `src/scene/naoArte.ts` (o risco). Nenhuma regra, posição, frase nem caixa
+de colisão mudou: os blocos `SALA` ficaram como estavam.
+
+## O que vale para o capítulo inteiro (`c6arte.ts`)
+- **A luz é a escrita, na conta (`Luz6`).** Cada linha de frase é um trecho de luz somado no shader de toda pedra da sala, com lado (a lâmina tapa a luz para trás). Riscada a frase, a luz dela apaga junto.
+  As `kit.light` que sobraram são fracas e só servem ao dado, à mão, às placas e às letras. `new Luz6(n)`: `n` = quantas linhas cabem (16 na s1, 24 na s2); `extra` = a luz própria da sala, em GLSL.
+- **A pedra (`pedra6`)** parte-se em folhas em pé, com relevo, e sai sempre em cinza. O claro para em `#a8a6a0`: um degrau acima, a paleta cai no marfim, que é a cor das frases acendíveis. `emCinza` faz o
+  mesmo com as letras, cuja borda caía no dourado. O banho de cor do capítulo 1 valia também no 6 e deixava a pedra rosada: agora o 6 tem o dele, neutro (`GRADES[6]`).
+- **O que não é (`Desfaz`, `pontosDoQueNaoE`).** A pedra abre-se numa onda que parte de onde o dado entrou (0,95 s); ficam a beira dela num fio de pontos, poucos pontos onde passavam as lascas, a frase
+  apagada e o rego vazio no chão. Na volta a onda fecha-se em 0,5 s. À espera (alguém dentro), os pontos adensam. O mesmo para a pedra de uma placa e para as prateleiras (`pedraQueSome`).
+- **O risco (`naoArte.ts`)** nasce no dado e corre para os dois lados em 0,3 s, afinando; grãos de luz em volta do dado, para o cubo preto se ler. O do eco é o mesmo traço, falhado e mais fraco.
+- **Peças para as próximas salas:** `paredeDeFolhas`, `lascas`, `blocoBruto`, `corredor6` (veste o corredor entre salas), `ecoRalo`, `graos`, `noQuadro` (corta a sala vizinha que não se vê).
+  `lamina(...)` e `frase(...)` em `c6kit.ts` recebem a luz da sala; sem ela, ficam no desenho simples de antes.
+
+## O portão e o corredor
+Três degraus de pedra saem da água, mais baixos no meio, onde se pisa. A grade tem barras em ponta e cravos, nas mesmas medidas da que havia. No fundo da boca, uma parede de cantaria com um arco estreito, e
+por ele se lê a primeira frase do capítulo, branca, antes de se entrar. No abismo a pedra do 6 sai violeta (`tinge6`): a paleta de lá não tem cinza, e o cinza caía no marrom do fogo.
+
+## s1 · Folha de Rosto
+**A intenção.** Entrar numa página. A escada desce entre a rocha e uma folha de 16 m; cada cela tem só a luz da frase dela. A parede do oeste é a única lisa, sem lasca, sem veio e sem frase, e o corte nela é a
+única coisa mais clara que as frases.
+- **A fresta.** O corte continua com meio metro, e o peitoril e o alto continuam retos (o que ele esconde continua escondido). Para fora, a goela abre-se dos lados, e quem encosta vê muito mais largo.
+- **A parede do fundo da s15** (x -25,6; 19 a 32 m): fiadas de pedra com saídas de 10 a 90 cm, a de cima fazendo sombra na de baixo, uma linha de escrita em cada (as oito frases com CONFIRMADO de
+  `textos.md` §3.7), e a luz dela no teto e nas paredes daquela câmara. Um desenho só. Quando a s15 existir, é trocar isto pela sala de verdade (ou guardar como a vista de longe).
+- **A réstia** entra pela fresta, em leque, bate no chão da cela e na lâmina do oeste; com essa lâmina riscada, segue até a seguinte.
+- **A água** desce por uma racha da parede do norte, corre transparente sobre as lajes e some numa trinca preta. Não chega às lâminas.
+- **A mísula**: três camadas de pedra, dentro da caixa de antes; a pedra em cima dela é clara, para se ler do chão. O contrapeso desce de uma corrente de elos.
+
+## s2 · Loja de Louça
+**A intenção.** Tudo aqui está por um fio: folhas finas em pé, prateleiras que nada segura além do que está escrito nelas.
+- **A luz própria:** uma racha no teto, funda (a parede de dentro dela clareia até o branco), que corre do patamar até a torre, some por cima da parede que corta a sala e segue do outro lado até a porta. É irregular
+  e fica no teto, para não se confundir com o risco do NÃO. A alcova tem teto e fica na penumbra, com a luz dos dois nomes. Não usei cristal: o verde-cobre não está na paleta do capítulo.
+- **A torre:** verga, peitoril e ilhargas de pedra; as prateleiras sem apoio nenhum. **A pequena** é clara e bruta; **a grande**, escura, em esquadro, com duas cintas de ferro.
+- **A calha:** canal de pedra polida com duas abas (fora da passagem das pedras) e cintas, em cima de um eixo e de dois cavaletes; a corrente vem da placa UM pela alcova e acaba na roda do eixo.
+- **As grades** têm moldura, travessas e cravos. **A porta:** as três linhas numa laje lisa e mais escura, com moldura.
+- **A porta norte.** A s3 entrou no jogo enquanto eu trabalhava, e o corredor já dá nela. Sem a s3 na planta, o corredor acaba numa folha lisa com um claro frio dos lados (`fechoS2`), e não na luz amarela.
+
+## Os ecos ralos
+Dois por sala, de pontos poucos e fracos, que atravessam a sala de ponta a ponta sem desviar das lâminas, param e somem; entre uma passada e outra, 14 a 22 s sem ninguém. Nenhum passa pela lâmina lisa (s1), pela
+lâmina do vão nem perto da mísula: não apontam para a solução.

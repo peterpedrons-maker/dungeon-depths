@@ -46,7 +46,7 @@ export function comecaS2() {
   return {
     U,
     rocha: pedra6(U, { tom: 0.82, alto: [9, 16] }),
-    chao: pedra6(U, { chao: true, lajes: [1.35, 0.9], tom: 0.95 }),
+    chao: pedra6(U, { chao: true, lajes: [1.35, 0.9], tom: 0.8 }),
     degrau: pedra6(U, { tom: 1.18, amb: 0.18 }),
     pecas: pedra6(U, { geo: true, alto: [9, 16] }),
     ferro: pedra6(U, { tom: 0.5, liso: 0.7 }),
