@@ -24,7 +24,7 @@ https://peterpedrons-maker.github.io/dungeon-depths/vila-do-forno/ · **Pedido d
 ## Onde está cada coisa
 
 - `src/regras.js`: as regras, sem tela: elementos, golpes, parceiros, times, bichinhos do mato, itens, níveis. **Os números se mexem aqui.**
-- `src/mundo.js`: os lugares, quem anda neles, as conversas, a abertura (`abertura`), os grupos da estrada, o lugar da luta (`arena3x3`) e a pintura
+- `src/mundo.js`: os lugares, quem anda neles, as conversas, a abertura (`mundoDeCima`, `madrugada` e `abertura`), o duelo com o mascarado (`duelo`), os grupos da estrada, o lugar da luta (`arena3x3`) e a pintura
   pixel a pixel. Ninguém é pintado por cima do que está na frente: quem passa atrás de uma
   árvore, casa ou barraca continua atrás, e **ela some inteira, ficando só o pé** (`pecas`, `refaz`). Volta quando a pessoa sai de trás.
   De um lugar para o outro se vai **andando** (`passagens`). Uma peça com `nome` é um portão: aberto, some de vez, com os obstáculos dele. Lugar com `escuro` é pintado à luz de quem anda, das piras e dos cogumelos.
@@ -37,7 +37,7 @@ https://peterpedrons-maker.github.io/dungeon-depths/vila-do-forno/ · **Pedido d
   que fica guardado. `src/inicio.js`: carrega as imagens.
 - `public/`: `vila`, `estrada`, `nogueiral` e `raizes` (os dois últimos só se carregam quando a viagem chega perto; `.png` o cenário, `_fundo.png` a profundidade, `.json` os obstáculos, `_chao.png` onde dá para andar,
   `_tras` o chão sem nada alto e `_pecas` cada árvore, casa, poste e barraca separados, com a profundidade), as folhas de
-  sprites (`gente`, `feitos1` a `3`, `mato`, `mato2`, `mato3`: andar, correr e respirar em 8 direções; `acoes`: as poses da luta, uma linha por Feito), `mundo.png` e `nuvens.png` (o mapa-múndi), `retratos.png` e `tintas.json` (as cores da personalização).
+  sprites (`gente`, `feitos1` a `3`, `mato`, `mato2`, `mato3`, `gente2`: andar, correr e respirar em 8 direções; `acoes`: as poses da luta, uma linha por Feito), `mundo.png` e `nuvens.png` (o mapa-múndi), `retratos.png` e `tintas.json` (as cores da personalização).
 
 ## Refazer a arte (dentro de `tools/`)
 
@@ -76,7 +76,7 @@ Mudou um lugar em `src/mapa.js`? Rode `node lugares.mjs` antes de refazer a maqu
 
 **Conferência:** `node simula.mjs` joga milhares de lutas sem tela e mede o equilíbrio (rode depois de mudar um número);
 `node evolui.mjs` confere os caminhos da evolução; `python3 mede.py`, a régua dos tamanhos; `node comitiva.cjs`, se os companheiros guardam distância;
-`node mapa.cjs` abre a aba Mapa em vários momentos; `node viagem.cjs` faz a viagem a Nogueiral pelos botões e mede se tudo se alcança a pé;
+`node mapa.cjs` abre a aba Mapa em vários momentos; `node duelo.cjs` encontra o mascarado com os três times, perde, volta e vence; `node viagem.cjs` faz a viagem a Nogueiral pelos botões e mede se tudo se alcança a pé;
 `node raizes.cjs` atravessa a masmorra inteira, das piras ao chefe, e mede o que se alcança a cada portão;
 `node som.cjs`, se a música, as vinhetas e os efeitos tocam na hora certa; `node direcional.cjs`, o direcional do celular; `node visao.cjs` (e `node visao.cjs pe`, no celular), se em cada luta de cada lugar dá para ver todo mundo; `node some.cjs`, se o que está na frente some e depois volta igual. Com `npm run dev` no ar,
 `node joga.cjs comeco`, `lutas`, `nogueiral` e `celular` jogam pelos botões, do menu à evolução; as fotos saem em `/tmp`.
