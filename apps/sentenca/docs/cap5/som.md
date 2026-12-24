@@ -502,7 +502,7 @@ A sala mais calada do jogo: nenhuma música, nenhum fio de água, só um resto d
 | a recusa, a porta, a gema | as de sempre |
 
 - **Nada diz se a linha está certa.** O som conta em que mundo as pedras andaram, que é o que se vê. O quique (dois nichos) é o de toda Troca recusada.
-- **Medido** (momentâneo, LUFS): passo na água −31 (na pedra, −28); Troca −13, a do reflexo −23, a apagada −20; gota −30; dado na água −28. O lugar ficou abaixo de −43, medido antes de eu baixá-lo mais um pouco.
+- **Medido** (momentâneo, LUFS): passo na água −31 (na pedra, −28); Troca −13, a do reflexo −23, a apagada −20; gota −30; dado na água −21. O lugar ficou abaixo de −43, medido antes de eu baixá-lo mais um pouco.
 
 ## Nó na Garganta, s16 (24/12; ligada; falta o ouvido do Pedro)
 
@@ -557,7 +557,7 @@ O dado é a palavra. Cada placa lida soa igual; o que muda é o que a porta faz.
 - **Onde cala** (`Ambience.semMusica`, campo novo): **s10 e s15**. Ao entrar a música some em uns 4 s; depois de sair, só volta 14 s mais tarde, no mínimo. Com o Escrivão à vista ela recua para o tema dele, como nas outras.
 - **O tema do Escrivão** segue em Dó menor neste capítulo, como o Pedro aprovou. É a quinta de Fá: as duas convivem.
 - **`HISTORIA.md` E2:** nada nela lembra o Escrivão (sem o cravo, sem a pergunta dele, sem voz cantando o tema).
-- **Medido:** −19,5 LUFS a peça inteira (a do 4, −19,4 no primeiro minuto); o abismo fica uns 12 dB abaixo do resto.
+- **Medido:** −20 LUFS a peça inteira (a do 4, −19,4 no primeiro minuto); o abismo fica uns 12 dB abaixo do resto.
 - **Fraco:** o chão é muito grave antes do abismo e some num celular, onde a descida fica por conta das três notas do canto. E uma porta resolvida encerra a música, como em todo capítulo: o fim se ouve quando o jogador demora.
 
 ## O silêncio dos instrumentos (24/12)

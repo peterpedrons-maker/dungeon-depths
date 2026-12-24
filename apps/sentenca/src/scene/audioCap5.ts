@@ -497,7 +497,7 @@ export function cap5(M: Mesa, key: string, v: number, pan: number) {
       M.s('c4_troca', 0.38 * v, 0.89, 0.86, 1, p * 0.5, 640, C4_AT.poe[0], C4_AT.poe[1] / 0.89, true);
       return;
     case 'dado15': // o dado entra no palmo de água, por cima do quique dele
-      M.s('step_raso_l', 0.34 * v, 1.35, 0, 0.5, p, 3000);
+      M.s('step_raso_l', 0.72 * v, 1.2, 0.02, 0.6, p, 3000);
       return;
     case 'estrelas15': // a constelação se fecha: as quatro pontas, e a do meio, lá embaixo
       [81, 88, 85, 93].forEach((m, i) => M.n('celesta', m, 0.13 * i, 0.1 * v, { fadeIn: 0.004, fadeOut: 1.2, verb: 0.9, pan: [-0.4, 0.4, -0.2, 0.2][i] }));
