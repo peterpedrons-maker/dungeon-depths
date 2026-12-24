@@ -100,6 +100,14 @@ o jogador pode entender antes do herói.
 ● a caneca que faz par · ● Brás travando ao entregar a Brasa · ● Dona Olá e o nome · ● a cantiga de Jatobá · ● a Brasa que esquenta perto do mascarado · as duas camas · vizinhos que quase dizem um nome · Dona
 Olá endireitando um vaso com mão de mestra · Tomé perdido e o Bolota apontando o lado certo · Cobalto dormindo sempre perto de Dona Olá · uma pena branca em cada forno apagado.
 
+**Dentro das casas** ● (`src/casas.js`), para quem gosta de olhar:
+- **A sua casa:** as duas camas, os riscos de altura de duas cores no batente, os bichinhos de barro com marcas de dois tamanhos de dedo, a sopa feita para dois, o casaco grande demais no baú.
+- **Dona Filó**, a mãe do Tomé, ● põe dois pratos e não sabe para quem era o segundo. Repara que o Bolota vive olhando para o Tomé.
+- **Seu Damião**, o barqueiro da casa do píer, ● diz «vocês dois» e culpa a maresia. Na janela, um barquinho de papel com dois nomes: um o sol apagou.
+- **Dona Olá:** ● a figura de porcelana sem rosto, o torno sem pó debaixo de um pano empoeirado, os livros de ofício com o nome da dona raspado, as penas brancas, «você mora aqui».
+- **O grande forno:** ● o caderno do Brás com uma página arrancada, dois anos atrás; o jarro torto com marcas de duas mãos.
+- **Dona Jatobá:** ● um berço que ela acha que é encomenda, e não lembra de quem. (É dali que vem a cantiga.)
+
 ## 10. A dificuldade acompanha a história
 
 | Trecho | A sensação | O que muda na luta |

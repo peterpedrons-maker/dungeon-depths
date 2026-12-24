@@ -1,11 +1,14 @@
 // Carrega as imagens, prepara a profundidade e a água de cada lugar e liga o jogo
 import { ligaMundo } from './mundo.js';
+import { CASAS } from './casas.js';
 const img = (s) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('faltou ' + s)); i.src = s; });
 const pix = (i) => { const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const k = c.getContext('2d', { willReadFrequently: true }); k.drawImage(i, 0, 0); return k.getImageData(0, 0, i.width, i.height).data; };
 const LUG = { vila: [1080, 1020, 5, (x, y, z) => { const canal = x > 6.05 && x < 7.55; return Math.abs(z + 1) < 0.035 || (canal && ((Math.abs(z + 0.42) < 0.04 && y < 8.4) || (Math.abs(z - 2.05) < 0.05 && y > 9))); }], estrada: [1800, 1140, 0, (x, y, z) => Math.abs(z + 0.72) < 0.035], nogueiral: [1800, 1140, 1, (x, y, z) => Math.abs(z + 0.72) < 0.035], raizes: [1800, 1140, 0, (x, y, z) => Math.abs(z + 4.6) < 0.05] };
+for (const n of Object.keys(CASAS)) LUG[n] = [800, 800, 0.9, () => false];
 const lugar = async (n) => {
   const [W, H, CY, molha] = LUG[n], [i, p, d] = await Promise.all([img(n + '.png'), img(n + '_fundo.png'), fetch(n + '.json').then((r) => r.json())]), dd = pix(p), z = new Float32Array(W * H), px = [], xs = [], ys = [], linha = new Int32Array(H + 1); // a água em listas simples, com o começo de cada linha: só se percorre o que está na tela
   for (let k = 0; k < W * H; k++) { z[k] = 60 + ((dd[k * 4] * 256 + dd[k * 4 + 1]) / 65535) * 80; const sx = k % W, sy = (k / W) | 0, sv = (H / 2 - sy) / 36 + CY, q = 100 - z[k], h = 0.8660254 * sv + 0.5 * q, v = 0.5 * sv - 0.8660254 * q, u = (sx - W / 2) / 36, x = (u - v) / Math.SQRT2, y = (u + v) / Math.SQRT2; if (!sx) linha[sy] = px.length; if (molha(x, y, h)) { px.push(sx); xs.push(x); ys.push(y); } } linha[H] = px.length; const agua = { px: Int16Array.from(px), xs: Float32Array.from(xs), ys: Float32Array.from(ys), linha };
+  if (CASAS[n]) { const cor = pix(i); return { W, cor, vivo: cor.slice(), z, zv: z, tc: cor, tz: z, pecas: [], agua, obst: [], a: d.a, b: d.b, redonda: d.redonda, porta: d.porta, caixas: d.caixas }; } // dentro de casa nada some: só há paredes no fundo
   // o chão sem nada alto (`tras`) e as peças altas, cada uma com cor e profundidade: a que fica na frente de alguém some, e o que há atrás dela aparece inteiro
   const [ti, tp, pi, pp] = await Promise.all([img(n + '_tras.png'), img(n + '_tras_fundo.png'), img(n + '_pecas.png'), img(n + '_pecas_fundo.png')]), tc = pix(ti), td = pix(tp), tz = new Float32Array(W * H), prof = (a, k) => 60 + ((a[k * 4] * 256 + a[k * 4 + 1]) / 65535) * 80; for (let k = 0; k < W * H; k++) if (td[k * 4 + 2] > 128) tz[k] = prof(td, k);
   const pc = pix(pi), pd = pix(pp), LA = pi.width, B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];

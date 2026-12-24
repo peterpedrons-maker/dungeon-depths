@@ -1,5 +1,6 @@
 // O mapa-múndi, no menu: o mundo em maquete (public/mundo.png, feito em tools/mundo.py) e, por cima, nuvens no que ainda não se conhece.
 // Cada pedaço se abre quando se chega nele. O topo do Forno-Mãe aparece desde o começo: é para lá que a viagem vai. O plano inteiro: MUNDO.md
+import { CASAS } from './casas.js';
 import { el, botao } from './ui.js';
 export const naImagem = (id) => P(...REGIOES.find((q) => q.id === id).c); // onde fica uma região, em pixels do mundo.png
 const MW = 1760, MH = 840, P = (a, b) => [880 + (a - 7.6) * 44, 420 - (b * 0.766 + 0.225) * 44]; // do mundo (leste, norte) para a imagem
@@ -26,7 +27,8 @@ const PEDACOS = [['vila', -8.4, -5.9], ['estrada', -3.6, -4.6], ...REGIOES.filte
 
 export function paginaMapa({ estado, boneco, guarda }) {
   const c = el('canvas', 'mapa'), g = c.getContext('2d'), lista = el('div', 'regioes'), h = el('h2'), p = el('p'), ul = el('ul', 'lugares'), eu = el('canvas'); c.width = W; c.height = H; eu.width = eu.height = 96; boneco(eu, estado.heroi.fig, 0, 8);
-  const tudo = estado.foi.tudo, aberto = (id) => !!(tudo || estado.foi[id]), aberta = (q) => (q.de ?? [q.id]).some(aberto), sabe = (l) => !!(tudo || l[4]?.(estado)), EU = { vila: [-8.4, -5.9], estrada: [-3.4, -4.9], nogueiral: [1.1, -4.6], raizes: [-0.1, -2.75] }[estado.lugar], aqui = estado.lugar === 'raizes' ? 'nogueiral' : estado.lugar, minha = REGIOES.find((q) => (q.de ?? [q.id]).includes(aqui));
+  const fora = CASAS[estado.lugar]?.de ?? estado.lugar; // dentro de casa, o mapa mostra a vila
+  const tudo = estado.foi.tudo, aberto = (id) => !!(tudo || estado.foi[id]), aberta = (q) => (q.de ?? [q.id]).some(aberto), sabe = (l) => !!(tudo || l[4]?.(estado)), EU = { vila: [-8.4, -5.9], estrada: [-3.4, -4.9], nogueiral: [1.1, -4.6], raizes: [-0.1, -2.75] }[fora], aqui = fora === 'raizes' ? 'nogueiral' : fora, minha = REGIOES.find((q) => (q.de ?? [q.id]).includes(aqui));
   let quem = null; const cam = [MW / 2, MH / 2, W / MW], novos = PEDACOS.filter((q) => estado.foi[q.id] && !estado.visto[q.id]).map((q) => q.id);
   c.setAttribute('role', 'img'); c.setAttribute('aria-label', `Mapa do mundo. Você conhece ${REGIOES.filter(aberta).map((q) => q.nome).join(', ')}.`);
   const mostra = () => {
