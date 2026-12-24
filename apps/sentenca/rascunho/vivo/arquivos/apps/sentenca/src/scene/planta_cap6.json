@@ -1,0 +1,37 @@
+{
+ "_": "gerado por tools/planta/planta_cap6.py (não edite à mão)",
+ "salas": [
+  {
+   "n": "Papel em Pé",
+   "d": "N",
+   "x": 29.0,
+   "z": 115.0,
+   "andar": "L",
+   "saida": [
+    "B",
+    0.0
+   ],
+   "entrada": [
+    "R",
+    -15.0
+   ],
+   "y": -130.0
+  },
+  {
+   "n": "Por um Triz",
+   "d": "N",
+   "x": 28.0,
+   "z": 93.0,
+   "andar": "L",
+   "saida": [
+    "B",
+    -2.0
+   ],
+   "entrada": [
+    "F",
+    1.0
+   ],
+   "y": -132.0
+  }
+ ]
+}
