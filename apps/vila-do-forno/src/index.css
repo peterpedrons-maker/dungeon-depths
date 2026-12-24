@@ -210,3 +210,14 @@ ul.golpes li .muda{grid-column:1/-1}.muda b{font-weight:400;margin-right:8px;whi
 @media(max-width:640px) and (orientation:portrait){.resumo{top:14px}.lutando #painel:has(#menu.um){min-height:0}.resumo .sobe{top:auto;bottom:-7px}}
 @media(max-height:520px) and (orientation:landscape){.resumo .sobe{font-size:14px;bottom:-8px}.resumo .titulo{line-height:1}}
 .resumo .mais{text-align:left;padding-left:3px}.resumo .sobe{left:auto;right:5px;translate:0}@media(max-width:640px) and (orientation:portrait){.resumo .mais{text-align:right;padding:0}}
+
+/* o equilíbrio: marcas azuis no pé do adversário; caído, a etiqueta e o balão ficam dourados */
+.eq{display:flex;gap:4px;justify-content:center;margin:1px 0 -11px}.eq i{width:9px;height:9px;rotate:45deg;background:#06222a;box-shadow:0 0 0 1.5px #1c1024}.eq i.c{background:linear-gradient(135deg,#d8f4ff,#4c9cf0 60%)}.eq.bate{animation:bate .28s}@keyframes bate{30%{translate:4px 0;filter:brightness(2)}60%{translate:-4px 0}}
+.etq.dele.caido{box-shadow:0 0 0 2px #1c1024,0 0 0 4px #ffd84c}.plano b{font:400 18px/1 var(--px);color:#7c4428}
+#menu small .ico.mini{--t:7px;vertical-align:-1px;margin-left:-1px}#menu small.bom{color:#ffe884}
+.fila.previa{box-shadow:0 0 0 2px #1c1024,0 0 0 4px #5cd4c4}.fila span.volta{outline:3px solid var(--gold);outline-offset:-1px}.fila span.tonto{filter:grayscale(.75) brightness(.75)}
+@media(prefers-reduced-motion:reduce){.eq.bate{animation:none}}
+.conselho{position:absolute;left:50%;top:86px;translate:-50%;width:max-content;max-width:min(430px,calc(100vw - 28px));margin:0;padding:6px 14px 7px;text-align:center;border-radius:7px;background:#082a33e8;box-shadow:0 0 0 2px #1c1024;color:#fdf1d6;font:400 15px/1.3 "Nunito Sans",sans-serif;pointer-events:none}
+@media(max-width:640px) and (orientation:portrait){.conselho{top:68px;font-size:14px}}@media(max-height:520px) and (orientation:landscape){.conselho{top:52px;max-width:186px;font-size:12.5px;line-height:1.22;padding:4px 7px 5px}}
+#menu.golpes button:not(.aux) small:has(.ico){padding-right:26px;text-overflow:clip}
+.cartao b.longo{font-size:.86em;letter-spacing:-.3px}

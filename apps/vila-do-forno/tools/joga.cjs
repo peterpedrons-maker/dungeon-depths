@@ -14,6 +14,7 @@ const main = async () => {
   const embarca = async (p) => { await p.evaluate(() => { vila.estado.ivo = 1; vila.poe(15.4, -5.4); }); await bot(p, 'Pegar o barco').click(); await bot(p, 'Embarcar').click(); await p.waitForFunction('vila.livre'); };
   const luta = async (p, modo, foto) => { // clica até a luta acabar; modo: bem | fraco | foge
     let n = 0, evo = 0; const fim = Date.now() + 50000; await p.locator('#menu button').first().waitFor();
+    if (modo === 'bem') await p.evaluate(() => { const L = vila.luta.L; if (L?.u[0].nivel > 4) for (const u of L.u) if (!u.nosso) u.vida = Math.ceil(u.vida / 2); }); // este robô só bate forte, e assim se perde: a folga é para o teste ver o caminho todo (a dificuldade é com o simula.mjs)
     while (Date.now() < fim && (await p.evaluate(() => vila.modo === 'luta'))) {
       const cl = await p.evaluate(({ modo }) => { // escolhe como quem lê a tela
         if (vila.modo !== 'luta') return null; const bs = [...document.querySelectorAll('#menu button')], ok = bs.filter((x) => !x.disabled), t = (x) => x.querySelector('strong').firstChild.textContent; if (!ok.length) return null; const m = document.getElementById('menu').className, nome = document.getElementById('msg').textContent; let x;

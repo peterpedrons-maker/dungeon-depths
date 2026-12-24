@@ -88,6 +88,12 @@ export const GOLPES = {
   abracofrio: g('Abraço Frio', 'agua', 17, 0, 'um'), arrepio: g('Arrepio', 'agua', 11, 0, 'todos', '', { forte: 1, efeito: 'lento' }), bebecalor: g('Bebe-Calor', 'agua', 24, 0, 'um', '', { forte: 1, efeito: 'suga', bebe: 0.03, peso: 1.15 }),
 };
 
+// O EQUILÍBRIO (SISTEMA.md): o golpe simples, o que atrapalha (atrasa, ofusca) e o que fura a defesa (2) ABALAM; o golpe forte aproveita. Sem equilíbrio, o adversário cai:
+// perde o golpe que preparava, gasta a vez para se levantar, e até lá leva TOMBO vezes o dano. PESADO: o golpe avisado em vermelho dói muito mais, para valer a pena responder
+export const TOMBO = 1.6, PESADO = 1.7, GUARDA = 0.3; // GUARDA: quanto passa de um golpe pesado por quem se protegeu
+export const abala = (id) => { const x = GOLPES[id]; return !x.poder ? 0 : x.efeito === 'fura' ? 2 : ['lento', 'fraco'].includes(x.efeito) || !x.custo ? 1 : 0; };
+export const pesado = (u, id) => { const x = GOLPES[id]; return !u.nosso && !!x.poder && !!(x.forte || x.custo >= 2); };
+
 // n = vida, força, defesa, rapidez no nível 1; s = quanto sobe por nível; aprende[nível] = golpe; fig = o número da figura (folha×6 + linha; a evolução é a seguinte)
 export const PARCEIROS = {
   vitral: { nome: 'Vitral', el: 'fogo', fig: 6, papel: 'Ataque', diz: 'Ave vaidosa. Acerta os três de uma vez.', n: [42, 13, 9, 11, 12], s: [6, 2, 1.4, 0.9, 1.8], aprende: { 1: ['bicada', 'leque', 'espelho'], 3: ['pena'], 5: ['roda'] }, caminhos: ['rosacea', 'fogareu', 'lazuli', 'luzerna'] },
@@ -96,9 +102,9 @@ export const PARCEIROS = {
   telhinho: { nome: 'Telhinho', el: 'terra', fig: 12, papel: 'Protetor', diz: 'Tatu de casco colorido. Segura os golpes pelos amigos.', n: [56, 10, 14, 8, 9], s: [8, 1.5, 2, 0.7, 1.3], aprende: { 1: ['cabecada', 'casco', 'sopro'], 3: ['atoleiro'], 5: ['brasa'] }, caminhos: ['fornalho', 'carvalhao', 'remanso', 'trovelao'] },
   capim: { nome: 'Capim', el: 'agua', fig: 14, papel: 'Cura', diz: 'Capivara. Nada tira a calma dela, nem você.', n: [52, 10, 12, 8, 12], s: [7.4, 1.5, 1.7, 0.7, 1.8], aprende: { 1: ['focinhada', 'banho', 'poca'], 3: ['calma'], 5: ['cascata'] }, caminhos: ['remanso', 'luzerna', 'fornalho', 'carvalhao'] },
   nuvelo: { nome: 'Nuvelo', el: 'ceu', fig: 16, papel: 'Controle', diz: 'Ovelha de nuvem, sempre com sono. Atrasa os adversários.', n: [47, 11, 11, 10, 12], s: [6.8, 1.7, 1.6, 0.8, 1.8], aprende: { 1: ['marrada', 'raio', 'nevoa'], 3: ['cobertor'], 5: ['trovoada'] }, caminhos: ['trovelao', 'trovisco', 'luzerna', 'fornalho'] },
-  bolota: { nome: 'Bolota', el: 'folha', fig: 18, papel: 'Força', diz: 'Ursinho teimoso. Bate forte e protege os outros.', n: [52, 13, 11, 8, 8], s: [7.4, 1.9, 1.6, 0.7, 1.2], aprende: { 1: ['patada', 'casca', 'redemoinho'], 3: ['raiz'], 5: ['seiva'] }, caminhos: ['carvalhao', 'fornalho', 'fogareu', 'lazuli'] },
-  lumari: { nome: 'Lumari', el: 'luz', fig: 20, papel: 'Cura', diz: 'Mariposa calma. Cuida de quem está cansado.', n: [44, 10, 10, 11, 14], s: [6.4, 1.5, 1.5, 0.9, 2], aprende: { 1: ['po', 'acalanto', 'clarao'], 3: ['lamparina'], 5: ['vagalumes'] }, caminhos: ['luzerna', 'rosacea', 'trovelao', 'remanso'] },
-  tamico: { nome: 'Tamico', el: 'fogo', fig: 22, papel: 'Ataque', diz: 'Tamanduá curioso. O focinho chega antes dele.', n: [45, 12, 10, 10, 11], s: [6.5, 1.8, 1.5, 0.9, 1.6], aprende: { 1: ['unhada', 'brasinha', 'fumacinha'], 3: ['linguada'], 5: ['fogueira'] }, caminhos: ['fogareu', 'carvalhao', 'rosacea', 'trovisco'] },
+  bolota: { nome: 'Bolota', el: 'folha', fig: 18, papel: 'Força', diz: 'Ursinho teimoso. Bate forte e protege os outros.', n: [52, 13, 11, 8, 8], s: [8.2, 2.1, 1.8, 0.8, 1.3], aprende: { 1: ['patada', 'casca', 'redemoinho'], 3: ['raiz'], 5: ['seiva'] }, caminhos: ['carvalhao', 'fornalho', 'fogareu', 'lazuli'] },
+  lumari: { nome: 'Lumari', el: 'luz', fig: 20, papel: 'Cura', diz: 'Mariposa calma. Cuida de quem está cansado.', n: [44, 10, 10, 11, 14], s: [7.2, 1.6, 1.7, 1, 2.2], aprende: { 1: ['po', 'acalanto', 'clarao'], 3: ['lamparina'], 5: ['vagalumes'] }, caminhos: ['luzerna', 'rosacea', 'trovelao', 'remanso'] },
+  tamico: { nome: 'Tamico', el: 'fogo', fig: 22, papel: 'Ataque', diz: 'Tamanduá curioso. O focinho chega antes dele.', n: [45, 12, 10, 10, 11], s: [7.2, 2, 1.7, 1, 1.8], aprende: { 1: ['unhada', 'brasinha', 'fumacinha'], 3: ['linguada'], 5: ['fogueira'] }, caminhos: ['fogareu', 'carvalhao', 'rosacea', 'trovisco'] },
 };
 // AS FORMAS: cada uma recebe quatro iniciais diferentes. `pede` = o que conta para a nota: dois atributos,
 // em treinos (um treino por nível), e uma coisa do convívio (lutas vencidas, laço, ou vezes que cansou no máximo)
@@ -185,8 +191,9 @@ const amuleto = (f) => EQUIPOS[f.equip?.amuleto]?.faz ?? null;
 export const equipa = (f, em, id, bolsa) => { const velho = f.equip[em]; if (id && (!bolsa[id] || EQUIPOS[id].em !== em)) return false; if (id) bolsa[id]--; if (velho) bolsa[velho] = (bolsa[velho] ?? 0) + 1; f.equip = { ...f.equip, [em]: id }; if (f.vida !== null && f.vida >= vidaMax(f)) f.vida = null; return true; };
 
 export const xpPara = (nv) => 10 + 20 * nv + 3 * nv * nv;
-const val = (d, nv, i) => d.n[i] + d.s[i] * (nv - 1);
-const JEITO = 1.12; // quanto a evolução melhora cada número
+// O NÍVEL É A BASE, MAS NÃO DECIDE SOZINHO (decisão do Pedro): cada nível dá só uma parte do que daria; o resto vem do treino, da evolução e do equipamento
+const GANHO = 0.55, val = (d, nv, i) => d.n[i] + d.s[i] * GANHO * (nv - 1);
+const JEITO = 1.15; // quanto a evolução melhora cada número
 export const novoParceiro = (id, nivel = 1, forma = null) => {
   const f = { id, nivel, xp: 0, golpes: [], forma, vida: null, treino: [0, 0, 0, 0, 0], pontos: 0, lutas: 0, laco: 20, cansou: 0, mimo: true, equip: { cabeca: null, corpo: null, amuleto: null } };
   for (const n of Object.keys(PARCEIROS[id].aprende)) if (n <= nivel) f.golpes.push(...PARCEIROS[id].aprende[n]);
@@ -195,9 +202,11 @@ export const novoParceiro = (id, nivel = 1, forma = null) => {
 export const arruma = (f) => { const n = novoParceiro(f.id, f.nivel); for (const k of Object.keys(n)) if (f[k] === undefined) f[k] = n[k]; if (f.evoluido && !f.forma) f.forma = PARCEIROS[f.id].caminhos[0]; delete f.evoluido; return f; }; // jogo guardado de antes
 export const dados = (f) => (f.forma ? FORMAS[f.forma] : PARCEIROS[f.id]); // nome, elemento, figura e papel de agora
 const crus = (f) => ATRIB.map((_, i) => val(PARCEIROS[f.id], f.nivel, i) + (f.treino?.[i] ?? 0) * TREINO[i]);
-export const numeros = (f) => crus(f).map((x, i) => x * (f.forma ? JEITO : 1) + extra(f, i));
+// o Laço (vencer juntos, fruta, carinho) deixa tudo até 12% melhor: é o cuidado, e não o nível
+export const doLaco = (f) => 0.12 * Math.min(1, (f.laco ?? 0) / 100);
+export const numeros = (f) => crus(f).map((x, i) => x * (f.forma ? JEITO : 1) * (1 + doLaco(f)) + extra(f, i));
 export const vidaMax = (f) => Math.round(numeros(f)[0]);
-export const vidaDe = (f) => f.vida ?? vidaMax(f); // null = cheia
+export const vidaDe = (f) => Math.min(f.vida ?? Infinity, vidaMax(f)); // null = cheia
 export const nomeDe = (f) => dados(f).nome;
 export const figDe = (f) => dados(f).fig;
 export const treina = (f, i) => { if (f.pontos < 1) return; const antes = vidaMax(f); f.pontos--; f.treino[i]++; if (f.vida) f.vida += vidaMax(f) - antes; };
@@ -212,15 +221,16 @@ export const evolui = (f) => { const v = f.vida === null ? null : f.vida / vidaM
 // ── a luta ── todo acontecimento vira uma linha em `eventos`, que a tela conta uma por uma
 const espera = (u, peso = 1) => (100 / (u.pressa * (u.ef.agil ? 1.4 : 1))) * peso;
 // A DIFICULDADE: no campo quase não dá para perder; dali em diante cada nível pesa mais, e eles escolhem melhor em quem bater (as metas: SISTEMA.md)
-const TABELA = [[1, 0.92], [3, 1.0], [4, 1.7], [6, 1.94], [8, 2.49], [9, 2.45], [11, 2.37], [13, 2.71], [14, 2.97], [16, 3.01], [17, 2.95]]; // nível, quanto os números deles crescem (achado por tools/simula.mjs afina)
-const dureza = (nv) => { const T = globalThis.TABELA_ ?? TABELA, i = T.findIndex((t) => t[0] >= nv); if (i < 0) return T.at(-1)[1] + 0.05 * (nv - T.at(-1)[0]); if (i === 0) return T[0][1]; const [a, x] = T[i - 1], [b, y] = T[i]; return x + ((y - x) * (nv - a)) / (b - a); }, RIVAL = { ofensivo: 1.1, defensivo: 1.36, equilibrado: 1.41 }, rivalK = (id) => (globalThis.RIVAL_ ?? RIVAL)[Object.keys(TIMES).find((t) => TIMES[t].ids.includes(id))]; // cada time dele tem a sua força, para os três começos valerem o mesmo
+const TABELA = [[1, 1], [3, 1.6], [4, 2.1], [6, 2.68], [8, 3.75], [9, 3.78], [11, 3.35], [13, 3.65], [14, 3.86], [16, 4.09], [17, 3.68]]; // nível, quanto os números deles crescem (achado por tools/afina.mjs)
+const dureza = (nv) => { const T = globalThis.TABELA_ ?? TABELA, i = T.findIndex((t) => t[0] >= nv); if (i < 0) return T.at(-1)[1] + 0.05 * (nv - T.at(-1)[0]); if (i === 0) return T[0][1]; const [a, x] = T[i - 1], [b, y] = T[i]; return x + ((y - x) * (nv - a)) / (b - a); }, RIVAL = { ofensivo: 1.07, defensivo: 1.69, equilibrado: 1.74 }, rivalK = (id) => (globalThis.RIVAL_ ?? RIVAL)[Object.keys(TIMES).find((t) => TIMES[t].ids.includes(id))]; // cada time dele tem a sua força, para os três começos valerem o mesmo
 export function criaLuta(time, mato, itens = {}, sorte = Math.random) {
   const base = (x) => ({ ef: {}, folego: 0, ...x });
   const nossos = time.map((f, i) => { const [, forca, defesa, pressa, saber] = numeros(f); return base({ k: i, nosso: true, ref: f, nome: nomeDe(f), el: dados(f).el, fig: figDe(f), nivel: f.nivel, max: vidaMax(f), vida: vidaDe(f), forca, defesa, pressa, saber, golpes: f.golpes, folego: amuleto(f) === 'sino' ? 4 : 2, am: amuleto(f), ef: amuleto(f) === 'espelhinho' ? { escudo: 1 } : {} }); });
-  const deles = mato.map((m, i) => { const p = PARCEIROS[m.id], fo = m.rival && m.nivel >= NV_EVOLUI + 1 ? FORMAS[p.caminhos[0]] : null, d = m.rival ? { ...p, ...(fo && { nome: fo.nome, el: fo.el, fig: fo.fig }), golpes: DELE[m.id] } : MATO[m.id], k = m.rival ? rivalK(m.id) * (fo ? JEITO : 1) * (1 + 0.075 * Math.max(0, m.nivel - 5)) : dureza(m.nivel); return base({ k: 3 + i, nosso: false, id: m.id, nome: d.nome, el: d.el, fig: d.fig, nivel: m.nivel, max: Math.round(val(d, m.nivel, 0) * k), vida: Math.round(val(d, m.nivel, 0) * k), forca: val(d, m.nivel, 1) * k, rival: !!m.rival, defesa: val(d, m.nivel, 2), pressa: val(d, m.nivel, 3), saber: val(d, m.nivel, 4) * k, golpes: d.golpes, conta: i }); });
+  const deles = mato.map((m, i) => { const p = PARCEIROS[m.id], fo = m.rival && m.nivel >= NV_EVOLUI + 1 ? FORMAS[p.caminhos[0]] : null, d = m.rival ? { ...p, ...(fo && { nome: fo.nome, el: fo.el, fig: fo.fig }), golpes: DELE[m.id] } : MATO[m.id], k = m.rival ? rivalK(m.id) * (fo ? JEITO : 1) * (1 + 0.09 * Math.max(0, m.nivel - 5)) : dureza(m.nivel); return base({ k: 3 + i, nosso: false, id: m.id, nome: d.nome, el: d.el, fig: d.fig, nivel: m.nivel, max: Math.round(val(d, m.nivel, 0) * k), vida: Math.round(val(d, m.nivel, 0) * k), forca: val(d, m.nivel, 1) * k, rival: !!m.rival, defesa: val(d, m.nivel, 2), pressa: val(d, m.nivel, 3), saber: val(d, m.nivel, 4) * k, golpes: d.golpes, conta: i }); });
   // dois iguais ganham um número no nome
   for (const u of deles) { const ig = deles.filter((o) => o.id === u.id); if (ig.length > 1) u.rotulo = `${u.nome} ${ig.indexOf(u) + 1}`; } for (const u of deles) if (u.rotulo) u.nome = u.rotulo;
   const L = { u: [...nossos, ...deles], itens, sorte, eventos: [], fim: null, n: 0 };
+  for (const u of deles) u.firme = u.firmeza = MATO[u.id]?.chefe ? 5 : u.rival ? 3 : evoluida(u.fig) || u.nivel >= 12 ? 3 : 2;
   for (const u of L.u) u.t = espera(u) * (0.75 + sorte() * 0.25) * (u.nosso ? 0.95 : 1) * (u.am === 'pena' ? 0.4 : 1);
   for (const u of deles) planeja(L, u);
   return L;
@@ -249,7 +259,7 @@ function fere(L, a, b, n, o = {}) {
 export function previsto(a, b, id) { // o dano médio, para a tela e para quem simula
   const x = GOLPES[id]; if (!x.poder) return 0;
   const f = (x.corpo || (!x.custo && !x.forte) ? a.forca : a.saber) * (a.ef.forte ? 1.3 : 1) * (a.ef.fraco ? 0.7 : 1), d = b.defesa * (x.efeito === 'fura' ? 0.6 : 1);
-  return x.poder * (f / d) * 0.8 * encaixe(x.el, b.el) * (x.el === a.el ? 1.1 : 1) * (b.ef.escudo || b.ef.provoca || b.ef.defende ? 0.5 : 1);
+  return x.poder * (f / d) * 0.8 * encaixe(x.el, b.el) * (x.el === a.el ? 1.1 : 1) * (pesado(a, id) ? PESADO : 1) * (b.ef.tombado ? TOMBO : 1) * (b.ef.defende && pesado(a, id) ? GUARDA : b.ef.escudo || b.ef.provoca || b.ef.defende ? 0.5 : 1);
 }
 function golpeia(L, a, id, alvo) {
   const x = GOLPES[id], meus = vivos(L, a.nosso), outros = vivos(L, !a.nosso); let alvos;
@@ -258,17 +268,25 @@ function golpeia(L, a, id, alvo) {
   diz(L, 'golpe', { k: a.k, id, alvos: alvos.map((u) => u.k), nome: a.nome });
   for (const b of alvos) {
     if (x.poder) {
-      const e = encaixe(x.el, b.el), n = Math.max(1, Math.round(previsto(a, b, id) * (0.93 + L.sorte() * 0.14))), esp = b.ef.espelho, meio = !!(b.ef.escudo || b.ef.provoca || b.ef.defende);
-      delete b.ef.escudo; delete b.ef.espelho; fere(L, a, b, n, { forte: !meio && (x.poder >= 28 || n >= b.max * 0.3), combina: e > 1, resiste: e < 1, meio, el: x.el });
+      const e = encaixe(x.el, b.el), n = Math.max(1, Math.round(previsto(a, b, id) * (0.93 + L.sorte() * 0.14))), esp = b.ef.espelho, seguro = b.ef.defende && pesado(a, id), coberto = !!b.ef.escudo, meio = !!(b.ef.escudo || b.ef.provoca || b.ef.defende);
+      delete b.ef.escudo; delete b.ef.espelho; fere(L, a, b, n, { forte: !meio && (x.poder >= 28 || n >= b.max * 0.3), combina: e > 1, resiste: e < 1, meio, tombado: !!b.ef.tombado, el: x.el });
+      if (seguro && b.vida > 0) { b.folego = Math.min(FOLEGO_MAX, b.folego + 1); diz(L, 'efeito', { k: b.k, t: 'aguentou firme!', bom: true }); }
       if (esp && a.vida > 0) { diz(L, 'texto', { t: 'O Espelho devolve metade!' }); fere(L, b, a, Math.max(1, Math.round(n * 0.5)), { el: 'luz' }); }
       if (x.efeito === 'suga' && a.vida > 0) cura(L, a, x.bebe ?? 0.2);
       if (b.vida > 0 && x.efeito === 'lento') { b.t += espera(b, 0.45); diz(L, 'efeito', { k: b.k, t: 'atrasou' }); }
       if (b.vida > 0 && x.efeito === 'fraco') { b.ef.fraco = 2; diz(L, 'efeito', { k: b.k, t: 'ofuscado' }); }
+      if (b.firme && b.vida > 0 && !b.ef.tombado && !coberto && abala(id)) desequilibra(L, a, b, abala(id));
     } else {
       if (x.cura) cura(L, b, x.cura);
       if (x.efeito) { b.ef[x.efeito] = ['agil', 'forte'].includes(x.efeito) ? 3 + (b === a ? 1 : 0) : 1; diz(L, 'efeito', { k: b.k, t: { provoca: 'aqui!', agil: 'rápido', forte: 'forte', escudo: 'protegido', espelho: 'espelho' }[x.efeito], bom: true }); }
     }
   }
+}
+// perder o equilíbrio: larga o que preparava. Cada tombo deixa mais firme, para ninguém ficar no chão a luta inteira
+function desequilibra(L, a, b, n) {
+  b.firme = Math.max(0, b.firme - n); diz(L, 'abala', { k: b.k, firme: b.firme }); if (b.firme) return;
+  b.ef = { tombado: 1, ...(b.ef.fraco && { fraco: b.ef.fraco }) }; b.t = Math.max(b.t, a.t) + espera(b, 0.35); if (b.firmeza < 6) b.firmeza++;
+  diz(L, 'tomba', { k: b.k, nome: b.nome, perdeu: pesado(b, b.plano.id) || !GOLPES[b.plano.id].poder ? GOLPES[b.plano.id].nome : null });
 }
 function cura(L, u, q) { q *= L.n > 90 ? Math.max(0.1, 1 - (L.n - 90) / 60) : 1; const c = Math.min(u.max - u.vida, Math.round(u.max * q)); u.vida += c; diz(L, 'cura', { k: u.k, n: c, vida: u.vida }); }
 function comeca(u) { delete u.ef.provoca; delete u.ef.defende; } // o que dura até a vez de novo
@@ -300,9 +318,18 @@ export function age(L, acao) { // a vez de um dos nossos
   }
   return L.eventos;
 }
+// a PRÉVIA: o que esta ação faria, sem fazer (para a tela): a fila nova, quem cairia e quem cansaria
+export function previa(L, acao) {
+  const c = { ...L, eventos: [], itens: { ...L.itens }, sorte: () => 0.5, u: L.u.map((u) => ({ ...u, ef: { ...u.ef }, plano: u.plano && { ...u.plano } })) }, ev = age(c, acao);
+  return { fila: c.fim ? [] : fila(c), tomba: ev.filter((e) => e.tipo === 'tomba').map((e) => e.k), abala: ev.filter((e) => e.tipo === 'abala').map((e) => e.k), cansa: ev.filter((e) => e.tipo === 'cansou').map((e) => e.k) };
+}
 export function ageMato(L) {
   L.eventos = []; const u = vez(L); if (L.fim || u.nosso) return L.eventos;
-  const { id, alvo } = u.plano; golpeia(L, u, id, alvo); if (u.vida > 0) planeja(L, u); termina(L, u, GOLPES[id].peso); return L.eventos;
+  if (u.ef.tombado) { delete u.ef.tombado; u.firme = u.firmeza; planeja(L, u); diz(L, 'levanta', { k: u.k, nome: u.nome }); termina(L, u, 0.7); return L.eventos; }
+  u.firme = Math.min(u.firmeza, u.firme + 1); const { id, alvo } = u.plano; golpeia(L, u, id, alvo);
+  // o chefe, na metade da vida, muda de jeito: mais firme, mais rápido, e já prepara o golpe maior
+  if (MATO[u.id]?.chefe && !u.fase && u.vida > 0 && u.vida <= u.max / 2) { u.fase = 1; u.firmeza = 6; u.firme = 6; u.pressa *= 1.15; u.conta = 2; diz(L, 'fase', { k: u.k, nome: u.nome, firme: u.firme }); }
+  if (u.vida > 0) planeja(L, u); termina(L, u, GOLPES[id].peso); return L.eventos;
 }
 // ── depois da luta ──
 export const premio = (L) => { const d = L.u.filter((u) => !u.nosso); return { xp: d.reduce((s, u) => s + 7 + 4 * u.nivel, 0), moedas: d.reduce((s, u) => s + 2 + u.nivel, 0) }; };
