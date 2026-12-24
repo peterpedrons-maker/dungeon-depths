@@ -36,7 +36,7 @@ async function caso(nome, { sala, x, z, feet, yaw = 0, resolvida = false, flags 
     JSON.stringify({ gems, rooms: [sala, ...done].flatMap((n) => Array.from({ length: 130 }, (_, k) => `Sala ${k + 1} · ${n}`)), strokes: [], stamps: [] }),
     JSON.stringify(Object.fromEntries(Array.from({ length: 40 }, (_, k) => [`q${k}`, { tries: 1, ok: true, wait: false }]))),
   ]);
-  const ate = (g, a, ms = 30000) => page.waitForFunction(g, a, { timeout: ms * 4, polling: 40 }).then(() => true, () => page.evaluate(g, a).then((x) => !!x, () => false)); // (a página parada a montar imagens: pergunta outra vez no fim)
+  const ate = (g, a, ms = 30000) => page.waitForFunction(g, a, { timeout: ms * 4, polling: 400 }).then(() => true, () => page.evaluate(g, a).then((x) => !!x, () => false)); // (a página parada a montar imagens: pergunta outra vez no fim)
   const pronto = async () => {
     await page.waitForFunction(() => window.__mdd?.entao && window.__mdd.boot().mode === 'play', null, { timeout: 90000 });
     await page.waitForTimeout(2500);

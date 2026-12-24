@@ -7,5 +7,5 @@ n,dy,dz,x,z,ax,ay,az=sys.argv[1],*map(float,sys.argv[2:])
 print(f"{n}:{x},{z-dz},{ax},{ay-dy},{az-dz}")
 P
 }
-RAPIDO=1 W=1280 H=720 ESP=2500 timeout 100 node foto.mjs abeira t/$1b t:4000 $(b ap $PY $PZ 3.4 -26.75 -8.5 11 -5) "$F" t:2500 $(b ac $PY $PZ 3.4 -26.75 -8.5 11 -5) 2>&1 | tail -3 | cut -c1-200
-RAPIDO=1 W=1280 H=720 ESP=2500 timeout 100 node foto.mjs ferrugem t/$1v "$F" t:3500 ac:10.95,-1.0,19.5,-8.5,12 2>&1 | tail -2 | cut -c1-200
+RAPIDO=1 W=1280 H=720 ESP=2500 timeout 240 node foto.mjs abeira t/$1b t:4000 $(b ap $PY $PZ 3.4 -26.75 -8.5 11 -5) "$F" t:2500 $(b ac $PY $PZ 3.4 -26.75 -8.5 11 -5) 2>&1 | tail -3 | cut -c1-200
+RAPIDO=1 W=1280 H=720 ESP=2500 timeout 240 node foto.mjs ferrugem t/$1v "$F" t:3500 ac:11.25,3.7,18.5,-9,12 2>&1 | tail -2 | cut -c1-200

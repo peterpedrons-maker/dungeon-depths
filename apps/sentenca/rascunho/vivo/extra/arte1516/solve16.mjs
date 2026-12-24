@@ -3,7 +3,7 @@ const { chromium } = createRequire('/home/user/dungeon-depths/apps/sentenca/tool
 const FOTOS=1, URL0='http://127.0.0.1:5321/', erros=[]; const NOME={cincolinhas:'Cinco Linhas'}; const P=process.argv[2];
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--mute-audio'] });
 async function abre(ir, semPerguntas) {
-  const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   page.on('pageerror', (e) => erros.push(e.message));
   // (as perguntas do dado já respondidas: numa sala parada, a do corredor de trás abre no meio do teste e segura as teclas)
   if (semPerguntas)

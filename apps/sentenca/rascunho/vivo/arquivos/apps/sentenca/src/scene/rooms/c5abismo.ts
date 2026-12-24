@@ -122,7 +122,7 @@ export function buildC5Abismo(ctx: Ctx): Room {
     if (ab.tampas.s13) ab.tampas.s13.visible = !on || LONGE_DA_BOCA.v;
     if (ab.tampas.s14) ab.tampas.s14.visible = !on || !perto14();
   };
-  const perto14 = () => ctx.player.pos.x > 5 && ctx.player.pos.x < 18.8 && ctx.feetY() < 4; // (lá em cima, na boca, o `x` é o mesmo)
+  const perto14 = () => !calha.indo() && ctx.player.pos.x > 5 && ctx.player.pos.x < 18.8 && ctx.feetY() < 4; // (lá em cima, na boca, o `x` é o mesmo; e quem escorrega passa ali de costas para a porta)
   const soaDescida = somDaDescida(ctx, LINHA[LINHA.length - 1].s);
   const fogos = [false, false, false, false]; // (o que já se fez do que a s12 mandou)
   mostra(false);

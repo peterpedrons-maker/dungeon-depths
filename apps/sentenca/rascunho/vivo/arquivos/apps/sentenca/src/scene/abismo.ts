@@ -1081,6 +1081,14 @@ function rochaDoAbismo(tex: THREE.Texture, U: LuzDoAbismo, brilho: number, o: { 
           float teto = mix(0.23, 0.42, q);
           outgoingLight *= teto * (1.0 - exp(-lD / teto)) / lD;
         }
+        // (de perto, a luz da mão na pedra fria estourava e caía no VERDE da paleta, que é da cal: o frio para no lavanda claro)
+        {
+          float lF2 = max(dot(outgoingLight, vec3(0.3, 0.55, 0.15)), 0.0001);
+          float lG = lF2 < 0.24 ? lF2 : 0.24 + 0.16 * (1.0 - exp(-(lF2 - 0.24) / 0.16));
+          vec3 frioA = outgoingLight * lG / lF2;
+          frioA.g = min(frioA.g, 0.49 * (frioA.r + frioA.b));
+          outgoingLight = mix(frioA, outgoingLight, q);
+        }
         // (o quase preto, que no quente caía no vermelho DELE, volta ao violeta)
         float lE = max(dot(outgoingLight, vec3(0.3, 0.55, 0.15)), 0.0001);
         outgoingLight = mix(outgoingLight, lE * vec3(0.94, 0.88, 1.72), 0.92 * (1.0 - smoothstep(0.025, 0.085, lE)));

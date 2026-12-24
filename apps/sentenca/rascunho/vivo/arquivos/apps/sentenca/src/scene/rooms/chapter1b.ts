@@ -14,7 +14,7 @@ import * as calhas from '../calhasRegra';
 import { windNear } from '../ambience';
 import { descendingFog, NEBLINA_OFF } from '../neblina';
 import { T } from '../../i18n';
-import { CAP5, DURO } from '../plan';
+import { CAP5, DURO, IR } from '../plan';
 import { muralSize, muralTex } from '../murais';
 import DURO_CAP1 from './duro_cap1.json';
 
@@ -684,7 +684,7 @@ function fogoCorreExtra(api: FireExtraApi): FireExtra {
   // ══ A VOLTA (a gema 4 do capítulo 5; docs/cap5/puzzles.md §17; ../calhasRegra.js; tools/verify_c5_gema4.mjs) ══ Só com o Deslizar no dado e a sala já
   // resolvida: a Casa reabasteceu os nove, as canaletas servem de calha ao dado (para baixo e para cima), e a frase que o SEGUIR do alto da entrada
   // começava aparece inteira. UM aceso com a mão; todos os nove acesos no mesmo instante: o nicho ao lado da entrada se abre. Sem a face 5 nada disto existe.
-  const SEG = CAP5 && ctx.flag('deslizar');
+  const SEG = CAP5 && (ctx.flag('deslizar') || IR === 'seguir'); // (`ir=seguir`, o link de teste: os marcos dele só chegam depois de as salas prontas)
   const nicho = SEG ? makeGemNiche(kit, ctx, 3.6, 1.35, 2, 0, -1, undefined, 'seguir') : null; // i18n-ok (id da gema)
   if (SEG) {
     // (o título, a giz, fica no meio: x 0, y 3,25; quem lê está de frente para a entrada, então o começo da frase fica em +x)
@@ -692,7 +692,7 @@ function fogoCorreExtra(api: FireExtraApi): FireExtra {
     kit.inscribe({ words: ['acender', 'todos', 'tempo', 'conf'], x: -1.5, y: 3.25, z: 1.975, nx: 0, nz: -1, size: 0.4, age: 0.2, seed: 176 });
   }
   let seg = false;
-  let rodou = false;
+  let naHora = false; // (a porta se abriu agora, com o jogador aqui)
   const jaTinha = !!nicho?.taken; // (a gema de outra visita: o nicho fica aberto e vazio)
   let aberto = jaTinha;
   const v3 = (p: { x: number; y: number; z: number }, dy = 0) => new THREE.Vector3(p.x, p.y + dy, Z0 + p.z);
@@ -726,11 +726,10 @@ function fogoCorreExtra(api: FireExtraApi): FireExtra {
     interactables: nicho ? [C.niche.interactable, nicho.interactable] : [C.niche.interactable],
     update(dt, t) {
       // (quem acabou de resolver a sala vê os quatro cantos acesos, como sempre: a Casa só reabastece com o jogador fora dela, ou no jogo que volta)
-      if (SEG && !seg && api.solved() && refill < 0 && (!rodou || !ctx.here())) {
+      if (SEG && !seg && api.solved() && refill < 0 && (!naHora || !ctx.here())) {
         seg = true;
         refillAll();
       }
-      rodou = true;
       nicho?.update(dt, t);
       if (jaTinha) nicho!.slab.visible = false;
       const parada = () => api.solved() && !seg; // (a sala resolvida do capítulo 1: nada mais queima nem pega)
@@ -783,6 +782,7 @@ function fogoCorreExtra(api: FireExtraApi): FireExtra {
       const litNow = braziers.map((b, i) => (b.lit ? i : -1)).filter((i) => i >= 0);
       if (!api.solved() && litNow.length === 4 && FC_TARGET.every((i) => litNow.includes(i))) {
         api.markSolved();
+        naHora = true;
         ctx.sfx('door');
       }
       // (a volta) os nove no mesmo instante, com um só da mão: o segredo se abre, e eles ficam acesos

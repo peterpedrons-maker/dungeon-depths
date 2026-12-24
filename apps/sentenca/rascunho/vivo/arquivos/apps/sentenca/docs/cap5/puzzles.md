@@ -1101,5 +1101,7 @@ Das 887.076 tentativas possíveis (todo rastro de até 9 paradas × as nove igni
 - `FireExtra.volta` (`fire.ts`): uma sala de braseiros já resolvida que volta a servir. A recusa refaz só as peças, e a porta fica aberta.
 - Quem resolve a sala tendo já a face 5 vê os quatro cantos acesos, como sempre: a Casa só reabastece com o jogador fora dela, ou no jogo que volta.
 
+- **O link de teste:** `?cap5=1&ir=seguir` abre a sala já resolvida, com a face 5 na mão (`engine/ir.ts`).
+
 ### 17.9 O orçamento
 Cumpre a gema 4 da planta (`gems.ts`, id `seguir`). A C5, a folha p18 e a solução do capítulo 1 não mudaram.

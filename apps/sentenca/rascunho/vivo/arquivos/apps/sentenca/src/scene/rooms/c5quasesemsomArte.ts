@@ -46,6 +46,30 @@ const f1 = (v: number) => v.toFixed(4);
 export function pedraFunda(U: Luz5, F: Fogos, o: PedraOpts) {
   const baixa = aguaQual().q === 'baixa';
   camadas ??= pedraEmCamadas([108, 101, 129], 58);
+  const JUNTAS = o.lajes ? `{
+          float fi = floor(P5.z / ${f1(o.lajes[1])});
+          vec2 lj = vec2(P5.x / ${f1(o.lajes[0])} + h5(vec2(fi, 7.0)), P5.z / ${f1(o.lajes[1])});
+          vec2 fw = max(fwidth(vec2(P5.x / ${f1(o.lajes[0])}, lj.y)), 1e-4);
+          vec2 d = 0.5 - abs(fract(lj) - 0.5);
+          vec2 w = 0.016 / vec2(${f1(o.lajes[0])}, ${f1(o.lajes[1])});
+          ju5 = max(1.0 - smoothstep(w.x, w.x + fw.x, d.x), 1.0 - smoothstep(w.y, w.y + fw.y, d.y)) * min(1.0, 0.05 / max(fw.x, fw.y) + 0.3);
+          tom5 *= 0.82 + 0.34 * h5(floor(lj) + 0.5);
+        }` : '';
+  const MOLHADA = o.agua !== undefined ? `float al5 = P5.y - ${f1(o.agua)};
+        float mo5 = 1.0 - smoothstep(0.05, 0.24, al5 + 0.12 * (ru5(q5 * vec2(9.0, 3.0)) - 0.5));
+        diffuseColor.rgb *= 1.0 - 0.5 * mo5;` : '';
+  const MENISCO = o.agua !== undefined ? `{
+            float w = 0.012 + 0.45 * fwidth(P5.y);
+            float li = (1.0 - smoothstep(w, w * 1.7, al5)) * step(abs(N5.y), 0.6);
+            totalEmissiveRadiance += uFrio * li * (0.1 + 0.22 * ru5(vec2(P5.x + P5.z, P5.x - P5.z) * 1.3 + uT * 0.06)) * uDimA;
+          }` : '';
+  const RELEVO = baixa ? '' : `{
+          float hx = textureGrad(uTx, u5 + dx5, dx5, dy5).a - t5.a, hy = textureGrad(uTx, u5 + dy5, dx5, dy5).a - t5.a;
+          vec3 sx = dFdx(P5), sy = dFdy(P5);
+          vec3 r1 = cross(sy, N5), r2 = cross(N5, sx);
+          float det = dot(sx, r1);
+          N5 = normalize(abs(det) * N5 - sign(det) * (hx * r1 + hy * r2) * 0.15 * (1.0 - lis5));
+        }`;
   const m = new THREE.MeshLambertMaterial({ color: 0xffffff });
   const u = { uTx: { value: camadas }, uTom: { value: o.tom ?? 1 }, uLis: { value: o.liso ?? 0 } };
   m.onBeforeCompile = (sh: Sh) => {
@@ -77,30 +101,14 @@ export function pedraFunda(U: Luz5, F: Fogos, o: PedraOpts) {
         vec2 u5 = q5 + vec2(h5(vec2(floor(q5.y), 3.0)), 0.0);
         vec4 t5 = textureGrad(uTx, u5, dx5, dy5);
         float ju5 = 0.0;
-        ${o.lajes ? `{
-          float fi = floor(P5.z / ${f1(o.lajes[1])});
-          vec2 lj = vec2(P5.x / ${f1(o.lajes[0])} + h5(vec2(fi, 7.0)), P5.z / ${f1(o.lajes[1])});
-          vec2 fw = max(fwidth(vec2(P5.x / ${f1(o.lajes[0])}, lj.y)), 1e-4);
-          vec2 d = 0.5 - abs(fract(lj) - 0.5);
-          vec2 w = 0.016 / vec2(${f1(o.lajes[0])}, ${f1(o.lajes[1])});
-          ju5 = max(1.0 - smoothstep(w.x, w.x + fw.x, d.x), 1.0 - smoothstep(w.y, w.y + fw.y, d.y)) * min(1.0, 0.05 / max(fw.x, fw.y) + 0.3);
-          tom5 *= 0.82 + 0.34 * h5(floor(lj) + 0.5);
-        }` : ''}
+        ${JUNTAS}
         diffuseColor.rgb = diffuse * mix(t5.rgb, vec3(0.128, 0.111, 0.186), lis5 * 0.8) * tom5 * (1.0 - 0.72 * ju5);
-        ${o.agua !== undefined ? `float al5 = P5.y - ${f1(o.agua)};
-        float mo5 = 1.0 - smoothstep(0.05, 0.24, al5 + 0.12 * (ru5(q5 * vec2(9.0, 3.0)) - 0.5));
-        diffuseColor.rgb *= 1.0 - 0.5 * mo5;` : ''}`,
+        ${MOLHADA}`,
       )
       .replace(
         '#include <normal_fragment_maps>',
         `#include <normal_fragment_maps>
-        ${baixa ? '' : `{
-          float hx = textureGrad(uTx, u5 + dx5, dx5, dy5).a - t5.a, hy = textureGrad(uTx, u5 + dy5, dx5, dy5).a - t5.a;
-          vec3 sx = dFdx(P5), sy = dFdy(P5);
-          vec3 r1 = cross(sy, N5), r2 = cross(N5, sx);
-          float det = dot(sx, r1);
-          N5 = normalize(abs(det) * N5 - sign(det) * (hx * r1 + hy * r2) * 0.15 * (1.0 - lis5));
-        }`}
+        ${RELEVO}
         normal = normalize((viewMatrix * vec4(N5, 0.0)).xyz);`,
       )
       .replace(
@@ -126,11 +134,7 @@ export function pedraFunda(U: Luz5, F: Fogos, o: PedraOpts) {
           reflectedLight.directDiffuse *= degrau5(lF, 0.34 * (ru5(q5 * 9.0) - 0.5) + 0.3 * (ru5(q5 * 27.0) - 0.5)) / max(lF, 1e-5);
           float c5 = ${o.frio};
           totalEmissiveRadiance += diffuseColor.rgb * uFrio * c5 * uDimA;
-          ${o.agua !== undefined ? `{
-            float w = 0.012 + 0.45 * fwidth(P5.y);
-            float li = (1.0 - smoothstep(w, w * 1.7, al5)) * step(abs(N5.y), 0.6);
-            totalEmissiveRadiance += uFrio * li * (0.1 + 0.22 * ru5(vec2(P5.x + P5.z, P5.x - P5.z) * 1.3 + uT * 0.06)) * uDimA;
-          }` : ''}
+          ${MENISCO}
         }`,
       )
       .replace(
@@ -330,6 +334,17 @@ export interface Gota {
 export function aguaParada(U: Luz5, F: Fogos, C: { X0: number; X1: number; Z0: number; Z1: number }, gotas: Gota[], tochas: number[]) {
   const baixa = aguaQual().q === 'baixa';
   const uGota = { value: gotas.map((g) => new THREE.Vector3(g.x, g.z, 99)) };
+  const FIO = baixa ? '' : `{
+          float n = ru5(vP.xz * vec2(0.55, 0.4) + vec2(uT * 0.017, -uT * 0.011)) + 0.35 * ru5(vP.xz * 1.7 - uT * 0.02);
+          float fio = 1.0 - smoothstep(0.35, 0.8, abs(n - 0.66) / max(fwidth(n), 1e-4));
+          float onde = smoothstep(0.6, 0.78, ru5(vP.xz * 0.33 + vec2(-uT * 0.02, uT * 0.013)));
+          // (nunca onde o reflexo da linha aparece: nada passa em cima das palavras)
+          float longe = max(smoothstep(1.4, 0.2, vP.x), max(smoothstep(-17.2, -18.4, vP.z), smoothstep(-6.8, -5.6, vP.z)));
+          cor += uFrio * fio * onde * longe * 0.2 * (1.0 - smoothstep(0.5, 0.9, ci));
+        }`;
+  const RISCOS = tochas.map((i) => `{ vec3 L = uFg[${i}].xyz - vP; float dh = length(L.xz);
+            float de = abs(Rh.x * L.z - Rh.y * L.x) / (0.1 + dh * 0.022); float dv = (ci * dh / rh - L.y) / (0.8 + dh * 0.16);
+            cor += vec3(0.62, 0.33, 0.12) * uFk[${i}] * step(0.0, dot(Rh, L.xz)) * exp(-de * de - dv * dv) * 0.5 * (0.35 + 0.65 * step(0.45, ru5(vec2(vP.x * 0.6 + vP.z * 0.6, dh * 5.0) + uT * 0.08))); }`).join('\n');
   const mat = new THREE.ShaderMaterial({
     uniforms: { uOrig: U.uOrig, uFrio: U.uFrio, uT: U.uT, uDimA: U.uDimA, uFg: F.uFg, uFk: F.uFk, uGota, uTx: { value: (camadas ??= pedraEmCamadas([108, 101, 129], 58)) } },
     vertexShader: 'varying vec3 vP; uniform vec3 uOrig; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vP = w.xyz - uOrig; gl_Position = projectionMatrix * viewMatrix * w; }',
@@ -355,20 +370,11 @@ export function aguaParada(U: Luz5, F: Fogos, C: { X0: number; X1: number; Z0: n
         for (int i = 0; i < ${NFG}; i++) { if (uFg[i].w <= 0.0) continue; float q = length(uFg[i].xyz - vP) / (uFg[i].w * 1.7); luz += max(0.0, 1.0 - q) * uFk[i]; }
         vec3 cor = laje * (uFrio * 0.55 + vec3(0.9, 0.5, 0.26) * min(luz, 1.0) * 0.8);
         // O FIO DE BRILHO: poucos, compridos, andam devagar; a superfície se vê por eles
-        ${baixa ? '' : `{
-          float n = ru5(vP.xz * vec2(0.55, 0.4) + vec2(uT * 0.017, -uT * 0.011)) + 0.35 * ru5(vP.xz * 1.7 - uT * 0.02);
-          float fio = 1.0 - smoothstep(0.35, 0.8, abs(n - 0.66) / max(fwidth(n), 1e-4));
-          float onde = smoothstep(0.6, 0.78, ru5(vP.xz * 0.33 + vec2(-uT * 0.02, uT * 0.013)));
-          // (nunca onde o reflexo da linha aparece: nada passa em cima das palavras)
-          float longe = max(smoothstep(1.4, 0.2, vP.x), max(smoothstep(-17.2, -18.4, vP.z), smoothstep(-6.8, -5.6, vP.z)));
-          cor += uFrio * fio * onde * longe * 0.2 * (1.0 - smoothstep(0.5, 0.9, ci));
-        }`}
+        ${FIO}
         // o risco comprido das tochas (não das lanternas: o reflexo delas tem de se ler limpo)
         {
           float rh = max(length(R.xz), 0.05); vec2 Rh = R.xz / rh;
-          ${tochas.map((i) => `{ vec3 L = uFg[${i}].xyz - vP; float dh = length(L.xz);
-            float de = abs(Rh.x * L.z - Rh.y * L.x) / (0.1 + dh * 0.022); float dv = (ci * dh / rh - L.y) / (0.8 + dh * 0.16);
-            cor += vec3(0.62, 0.33, 0.12) * uFk[${i}] * step(0.0, dot(Rh, L.xz)) * exp(-de * de - dv * dv) * 0.5 * (0.35 + 0.65 * step(0.45, ru5(vec2(vP.x * 0.6 + vP.z * 0.6, dh * 5.0) + uT * 0.08))); }`).join('\n')}
+          ${RISCOS}
         }
         // A GOTA: os anéis abrem e se perdem antes de dois metros
         for (int i = 0; i < ${gotas.length}; i++) {

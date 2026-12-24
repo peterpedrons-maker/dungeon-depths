@@ -114,7 +114,7 @@ console.log('7. Quem não tem a face não vê diferença, e as palavras');
 {
   const Voc = vocabulario();
   check(['acender', 'n1', 'todos', 'tempo', 'conf'].every((w) => Voc.get(w)?.fortes), 'ACENDER UM [ENTÃO] ACENDER TODOS TEMPO CONFIRMADO: tudo ensinado (o ENTÃO é o título a giz que já estava lá)');
-  check(/const SEG = CAP5 && ctx\.flag\('deslizar'\);/.test(src) && /const nicho = SEG \?/.test(src) && /if \(SEG\) \{[\s\S]{0,300}kit\.inscribe/.test(src) && /volta: SEG \?/.test(src), 'a frase, o nicho, as paradas e as calhas só existem com ?cap5=1 e a face 5; e só com a sala já resolvida');
+  check(/const SEG = CAP5 && \(ctx\.flag\('deslizar'\) \|\| IR === 'seguir'\);/.test(src) && /const nicho = SEG \?/.test(src) && /if \(SEG\) \{[\s\S]{0,300}kit\.inscribe/.test(src) && /volta: SEG \?/.test(src), 'a frase, o nicho, as paradas e as calhas só existem com ?cap5=1 e a face 5; e só com a sala já resolvida');
 }
 console.log(fail ? '\nFALHOU' : '\nOK');
 process.exit(fail ? 1 : 0);
