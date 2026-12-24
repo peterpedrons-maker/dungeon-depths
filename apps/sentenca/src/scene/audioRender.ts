@@ -52,7 +52,7 @@ export type RenderOp =
   // (docs/som_escrivao.md) o Escrivão à vista por s segundos: a sala chama `escrivao(modo)` a cada passo, como no jogo
   | [number, 'esc', ModoEscrivao, number]
   | [number, 'trilha', number, number] // (docs/cap4/som.md) o fogo correndo: nível e lado, até a próxima (0 = parou)
-  | [number, 'troca', 'marca' | 'desfaz' | 'troca' | 'quica', number?, number?]
+  | [number, 'troca', 'marca' | 'desfaz' | 'troca' | 'quica', number?, number?, boolean?]
   // (docs/cap5/som.md) um evento do Deslizar (lado, rastro); o dado correndo por s segundos, de um lado a outro; a luz correndo, idem
   | [number, 'entao', EntaoSom, number?, number?]
   | [number, 'corre' | 'luz', number, number, number]
@@ -135,7 +135,7 @@ export async function renderAudio(secs: number, ops: RenderOp[], sr = 48000, dry
           tri = { v: o[2], pan: o[3] };
           break;
         case 'troca':
-          s.troca(o[2], o[3] ?? 0, o[4] ?? 0);
+          s.troca(o[2], o[3] ?? 0, o[4] ?? 0, o[5]);
           break;
         case 'entao':
           s.entao(o[2], o[3] ?? 0, o[4] ?? 0);

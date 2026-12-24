@@ -145,7 +145,7 @@ export function createAmbience(cx: AmbienceCtx) {
       fontes[f.som] = { v, pan: panOf(fx, fz), lp: f.lp ?? 900 + 6600 * near * near, tom: f.tom };
     }
     // (o QUARTO vem do capítulo da sala, `Room.chapter`; `?quarto=2` põe o do capítulo 2 em qualquer sala, para ouvir; docs/cap2/som.md)
-    sfx.ambient({ wind, size: Math.max(0, Math.min(1, sizeOf(i, lx, lz, lf))), drip, dripPan, calm, paused, dark: cx.darkK, fala: falando(), quiet: !!a?.quiet, chapter: QUARTO || r.chapter || 1, quarto: QUARTO ? undefined : a?.quarto, fontes });
+    sfx.ambient({ wind, size: Math.max(0, Math.min(1, sizeOf(i, lx, lz, lf))), drip, dripPan, calm, paused, dark: cx.darkK, fala: falando(), quiet: !!a?.quiet, semMusica: !!a?.semMusica, chapter: QUARTO || r.chapter || 1, quarto: QUARTO ? undefined : a?.quarto, fontes });
     raros(i, calm, lx, lf, lz);
     // (docs/cap4/som.md) o fogo correndo numa canaleta desta sala: a frente mais perto, até 9 m
     const fs = frentes.get(r.group);

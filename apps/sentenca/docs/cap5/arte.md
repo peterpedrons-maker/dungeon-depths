@@ -426,3 +426,119 @@ A pior vista caiu porque a s11 deixou de ser desenhada para quem está na galeri
 - s12: do meio da janela, a descida continua no lado esquerdo: é onde a parede dela está. Ela só vai para o meio do quadro na ponta do leste.
 - s11: de longe, ela é pequena.
 - Nenhum aparelho de verdade foi medido.
+
+# s13 «Frio na Barriga» (O Abismo): a boca do tobogã e o Contador · 24/12
+O Pedro, da foto da boca: o «mural» está «bem abaixo dos demais». O boneco era um palito e a parede, um borrão de pinceladas.
+- **O muro da boca** (`src/scene/abismoMuro.ts`): na parede do leste, um trecho que os Contáveis lavraram: uma laje lisa e escura (a textura dos murais do jogo, com a serra de giz em cima e embaixo), pilares de blocos, verga com chave, soleira com um toco de giz, e fiadas de cantaria que a rocha engoliu pelas beiras. É do lugar: fica depois da cena, e se vê também das outras salas. A beirada continua livre (o muro para em 1,76 m do meio da calha; anda-se até 1,62).
+- **O Contador** é o de sempre (os riscos da contagem, com o traço de dois pontos, porque se vê a 6 m), com corpo e gesto: conta com a mão erguida, três dedos para os três pontos. O corte passa por cima, os pontos viram pó, fica o ZERO; a mão erguida se desfaz e os dois braços se riscam de novo, abertos: não há o que contar. O corpo é puxado para a altura da cabeça e o ZERO sai rolando na ponta do risco.
+- **O risco é giz NA pedra:** cada ponto dele é achado na superfície (blocos, fendas, costelas dos arcos). Ele agora sai do próprio corpo, 40 cm antes do que estava na ficha, para o ZERO não sumir no caminho. A hora em que acaba é a mesma.
+- **A pedra do abismo** ganhou camadas de verdade (`src/scene/pedra5.ts`): estratos com degrau, beiço claro e sombra embaixo, fendas, lascas, e relevo que a luz pega. Vale para o abismo inteiro, visto de todas as salas.
+- **A luz do fogo cai em degraus** (cada um com metade da luz do de dentro), que seguem a pedra, e tem dono: alcança 6,5 m, e não mais 30. Uma bacia no pilar do muro é a fonte do quente dali. O fogo na pedra clara para no ouro.
+
+# As calhas do dado e o painel do oeste (s12, vistos também da s4 e da varanda) · 24/12
+O pedido: pareciam «canos lisos de massinha», e o fogo virava manchas. Tudo em `src/scene/abismoCalhas.ts`, a partir dos pontos da ficha (`parapeitoRegra.js`), que não mudaram.
+- **O canal:** blocos de cerca de 1 m, com junta. A beira de fora é grossa e clara, e é UMA linha que se lê, de frente e de cima; o rego é escuro; a beira de dentro fica na meia luz. 59 cm de alto, 45 para fora da rocha (as chapas, até 50).
+- **O que as prende:** mãos-francesas a cada metro e meio, nunca a menos de 1,3 m de uma ponta partida nem onde outra calha passa logo embaixo.
+- **As onze bifurcações** têm a mesma chapa com ponta de diamante, presa na beira de fora; as dobras, um dado de pedra liso. **Nada diz o caminho certo:** o corte, o tom e o gasto são os mesmos em todas, e as lascas caem de quatro em quatro blocos, na ordem da lista.
+- **O painel** atrás das do oeste: cantaria escura, um friso de ondas gasto e uma cornija com blocos perdidos. Onda, e não gente: uma fila de figuras se contaria. Ele deixa livres o título do portão e a faixa da beirada. A fuligem em cima dos quatro nichos é igual, acesos ou não.
+- **O fogo:** a luz alcança 6,5 m e cai em degraus; a pedra acesa vai da terracota ao areia (antes, ouro esverdeado). A chama tem 2,2 vezes o tamanho da de uma cesta, e a bacia perdeu o brilho que estourava.
+- **De longe** (13 a 27 m), a beira clara clareia mais um pouco e perde o violeta: da s4 ela tem dois pontos de largura.
+- **A galeria:** a pedra dela ganhou de volta as juntas e os degraus que a meia luz apagava, e a ombreira da janela é de pedras assentadas. A tira laranja vinha do alcance do fogo.
+- **Na boca do tobogã:** o muro andou 90 cm para o norte e quem nasce ali olha 5 graus para a direita: o Contador cabe inteiro. O risco é fino e falha na pedra; o ZERO cresce e se abre na ponta. A sala da frente (s14) não se desenha mais de lá de cima.
+
+# A sala 15 («Pé Ante Pé», chave «Quase Sem Som») · 24/12
+**A intenção:** o quadro mais calado do capítulo. Quem chega vê, entre duas colunas, um círculo inteiro: metade é pedra, metade é água. Tudo em `c5quasesemsomArte.ts`; o bloco SALA não mudou.
+- **O círculo:** um arco de 7 m de raio nasce da água na parede do leste e guarda as lanternas e a linha. O reflexo o fecha. Os arcos cegos das outras paredes fazem o mesmo, pequenos.
+- **O fundo da linha:** uma laje só, lisa e escura. Os quatro filetes finos nas alturas de comparar continuam onde estavam.
+- **As lanternas:** chapa de ferro furada; a luz sai pelo número. Cada uma acende a pedra atrás dela, na altura dela, e as do reflexo na altura das do reflexo. Saíram as três luzes frias sem fonte.
+- **A água:** aos pés se vê a laje do fundo; de longe, só o espelho. Um fio de brilho anda devagar, nunca por cima da linha refletida. Uma gota cai a cada 11 s no canto do noroeste. Nada ondula.
+- **O reflexo é o mesmo material:** a conta da luz usa a altura sem sinal. Toda peça nova se copia sozinha. O título ESPELHO é escrito pela sala antes da cópia, e aparece nos dois mundos.
+- **Os quatro ecos não se viam:** eram desenhados antes das paredes do reflexo, que os apagavam. Consertado: agora se veem, de cabeça para baixo.
+- **As estrelas** têm forma de estrela. Do anel do meio, cada uma continua a cair dentro do anel dela.
+- **Quem passou:** um par de sapatos ao pé da guarda, um pano dobrado e um toco de vela em cima dela.
+
+# A sala 16 («Nó na Garganta», chave «Cinco Linhas») · 24/12
+**A intenção:** a porta é o centro e o resto se cala. Tudo em `c5cincolinhasArte.ts`; o bloco SALA não mudou.
+- **A porta:** dois pilares com bacias de fogo, três arcos que recuam em cima da verga, e as cinco linhas em faixas escuras e lisas.
+- **Os copos vazios:** pedra clara, bojudos, com um vão de 11 cm entre eles. A primeira versão tinha um nicho preto atrás de cada copo, e de longe só se contavam os nichos. No celular (844 × 390), da alavanca em diante contam-se os cinco; da entrada, a 13 m, eles quase se juntam.
+- **As oito placas:** iguais de propósito (mesmo tom, mesma quina, nenhuma lasca), numa faixa escura. O sulco acende só em volta da luz que corre.
+- **O altar:** o de sempre, dentro de um arco, com tocos de vela gastos ao pé.
+- **O poço:** a pedra sobe com uma lamparina no canto; o contrapeso desce numa calha e cruza com ela no meio; a cada 3 m, uma fiada saliente; entre 15 e 19 m, uma fresta para a queda d'água do abismo. O poço só se desenha com a porta dele aberta.
+- **A laje do corredor da beira** (`c5frionospes.ts`): era uma mancha lisa. Agora é do corredor: a mesma pedra, com as juntas no mesmo lugar, rente à parede.
+
+## A segunda rodada da s16, a chegada · 24/12 (a porta já estava boa de perto; a primeira vista ainda era «uma sala de tijolo comum»)
+- **O pórtico.** No fim do patamar, dois pilares grossos do chão ao arco. Ficam no escuro: quem chega vê a porta, acesa, por dentro deles. Da entrada, o vão mostra a porta inteira; quem puxa a alavanca já passou dele.
+- **A fachada.** Em cima dos pilares da porta, um arco grande com outro dentro e cinco vãos cegos. As duas bacias de fogo ficam na frente dela, maiores.
+- **O teto.** Uma abóbada só, de parede a parede (a nascença a 4,0 m, o alto a 8,8 m do nível de cima), com três nervuras. A última coroa a fachada.
+- **A luz.** Saíram a tocha do leste mais perto da porta e a bacia do patamar, que competiam. O fogo das duas bacias cai em degraus na fachada, na abóbada e no chão diante da porta.
+- **Os copos.** A prateleira ficou escura e os copos um pouco mais estreitos (raio 0,104; o passo, 0,34, é do puzzle e não mudou): da entrada, em 844×390, contam-se os cinco de cada linha, vazios.
+- **O alto do elevador.** A ligação com a s3 ganhou um `quando` (`Room.links`, `types.ts`; `engine/world.ts`): do poço vê-se o corredor, e a s3 só se desenha para quem está na soleira.
+- **Versão leve** (qualidade baixa e celular): fiadas 1,45 vez mais altas, pedras 1,6 vez mais compridas, arcos com menos aduelas.
+
+# A gema 4: a volta a «O Fogo que Corre» (cap. 1) · 24/12
+Arquivo próprio, `c5gema4Arte.ts`. **Só existe com a face 5**: sem ela a sala não chama nada dele. Conferido foto com foto, com o tempo parado.
+- **As canaletas** são calhas de pedra com beira. As doze são um desenho só (eram uns 360). O fogo corre no rego; a luz do rastro acende as beiras de violeta, e por isso o caminho se vê da entrada, de baixo.
+- **Os braseiros** têm lenha nova na cesta; o que queimou fica sem ela, até a sala se refazer. Encostados na parede da entrada, a lenha empilhada e dois potes de óleo.
+- **A frase, duas matérias.** O que a Casa talhou está em lajes lavradas com moldura, uma cornija por cima de tudo. No meio, a parede velha ficou à mostra com o SEGUIR a giz: fosco, azulado, torto, sobre o tijolo escurecido. A Casa talhou em volta e não tocou nele.
+- **O nicho** tem guarnição da mesma pedra nova.
+
+## O que se mediu nas duas (emulado, PC, 960 × 540; desenhos / triângulos)
+
+| vista | antes | depois |
+|---|---|---|
+| s15, quem chega | 84 / 7 mil | 91 / 46 mil |
+| s15, a parede | 63 / 4 mil | 66 / 29 mil |
+| s15, o leste | 151 / 13 mil | 138 / 47 mil |
+| s15, o norte | 213 / 22 mil | 128 / 45 mil |
+| s15, de costas, para a entrada (a pior dela) | não medido | 243 / 59 mil |
+| s16, quem chega (2ª rodada) | 94 / 54 mil | 90 / 45 mil |
+| s16, quem chega, celular · qualidade baixa | não medido | 91 / 38 mil · 92 / 36 mil |
+| s16, a porta (2ª rodada) | 58 / 41 mil | 56 / 34 mil |
+| s16, de costas, com a porta da s15 aberta (2ª rodada) | 146 / 64 mil | 142 / 56 mil |
+| s16, o alto do elevador e a saída a pé para o corredor (2ª rodada) | 228 / 71 mil | 90 / 24 mil |
+| gema 4, quem entra | 784 / 93 mil | 438 / 93 mil |
+| gema 4, do meio | 545 / 76 mil | 534 / 104 mil |
+
+Os números da s15 já contam o reflexo. Caíram os desenhos porque a s16 só se desenha com a porta da s15 aberta (`vistaSeguinte`), e o reflexo não se desenha para quem já está longe da soleira.
+
+## Os sons que faltam (para o `sonoplasta`)
+- s15: a gota (cai em (−3,4; −18,2), a cada 11 s; o anel abre quando ela toca a água).
+- s16: o contrapeso, ao cruzar com a pedra (a uns 12 m); a queda d'água pela fresta (15 a 19 m).
+
+## O que falta
+- Uma vista passa do teto (200 desenhos, 60 mil triângulos): a s15 de costas, porque a s14 se desenha pela entrada (falta uma `vistaSeguinte` em `c5cinzafria.ts`).
+- «O Fogo que Corre» já passava muito do teto antes (é sala do capítulo 1): a volta tirou desenhos, mas do meio dela ficou com mais triângulos.
+- A qualidade baixa e o celular tiram conta do shader, mas os triângulos são os mesmos.
+- Nenhum aparelho de verdade foi medido, nem o tempo por quadro na subida do elevador.
+- **O verde no pilar da varanda** (já existia): a luz da mão, de perto, estourava a pedra fria e caía no verde da paleta, que é o da cal. A pedra do abismo agora para no lavanda claro.
+- **Quem já desceu não desenha a s12** pela janela dela (`views`, em `c5parapeito.ts`): lá debaixo ela é a pintura de `c5abismoArte.ts`. O trecho final da descida cai de ~350 para ~125 desenhos; na descida inteira, nenhum quadro passa de 140.
+
+# O resto da s13 («Frio na Barriga», chave «O Abismo») · 24/12
+- **A subida lisa ao lado da calha** era uma mancha lavanda chapada em quase todo quadro. Agora tem veios compridos que correm com a descida e nódoas onde a água seca (`CALHA_GASTA`, `abismo.ts`, só de dentro da s13 e de perto). O fundo, onde estão as três palavras, não mudou.
+- **Os fios que pingam do beiral** afinam e somem a menos de 4 m do olho: quem escorrega atravessa a cortina, e um deles virava uma faixa lisa de cima a baixo.
+- **A janela da s12 vista de baixo** era um clarão amarelo. É uma galeria de verdade: paredes, vergas do teto e dois pilares na pedra do abismo, e no fundo a parede com o vão aceso, em três degraus de terracota (`c5abismoArte.ts`). Diante da boca (`janelaDeBaixo`, `c5abismo.ts`) quem se vê é a s12 mesma.
+- **As calhas do dado vistas da s4, acesas**, brilham mais: a luz sobe só nas beiras claras delas e só de longe (`tQ` e `claraA`). A parede continua no escuro. De longe, o quente não cai mais no vermelho.
+- **A s12 vista da janela** não mudou: o canto do alto é a rocha do próprio abismo, onde ela dobra para dentro, e refazer a malha dela mexeria nas quatro salas.
+
+# A sala 14 («Terra Firme», chave «Cinza Fria») · 24/12
+**A intenção:** um forno velho. Depois do abismo, um lugar baixo, seco e pesado, onde muita gente se aqueceu. Tudo em `c5cinzafriaArte.ts`; o bloco SALA não mudou.
+- **Nada de tijolo.** As paredes são rocha cavada em degraus deitados que ondulam, sem junta, com cinza pousada nas beiras. A primeira volta era de lajes empilhadas e ainda parecia parede de blocos. Só em volta da porta do leste há cantaria: ali começa a cidade, que é a da s15.
+- **A abóbada** nasce a 3,98 m e fecha a 6,3 (o teto da ficha é 9): lajes compridas e quatro costelas sobre mísulas, onde se prendem as vigas. O dado bate nela. No fecho, uma fresta comprida por onde a fumaça saía e entra o único frio (comprida, e não redonda: furo redondo é do mapa).
+- **O rastro do fogo não mente.** A fuligem na abóbada e a cinza no chão nascem da conta do puzzle (`TEMPOS_ANTES`): maiores quanto mais tempos a fogueira ardeu, pequenas em UM. Em cima e em volta de DOIS a pedra está limpa.
+- **As três marcas** são três massas: um monte claro e liso; tocos pretos partidos ao meio, com pouca cinza; toras castanhas inteiras, com as pontas claras. O cavalete é um garfo de ferro por acha e se conta nos três estados.
+- **As pedras com nome** são blocos cintados de ferro, na corrente de elos (o que passa da roldana não se desenha). A corda é torcida; o toco acaba em carvão.
+- **Quem se aqueceu ali:** bancos de pedra no canto do sudoeste e no norte, mantas, tigelas, um jarro, uma capa no gancho, três esteiras, pegadas na cinza, a pá e o balde de quem varria. Nenhuma lenha solta: lenha castanha quer dizer uma coisa só.
+- **O halo das chamas** é liso só nesta sala: o comum é um pontilhado de 24 quadros feito para tochas ao longe, e no achado, a um metro e meio do olho, virava um xadrez na parede.
+- **O fogo que corre** ilumina a pedra em degraus (três fogueiras de cada vez, a pira e o achado).
+- **Quem desenha quem:** a s13 não se desenha para quem está na s14 de costas para a porta (`DE_COSTAS_NA_S14`); a s15, só com a porta aberta; a s14, vista da s15, só de cima do patamar.
+- **A faixa verde** da foto antiga era a laje da tranca da s13, estourada pela luz da mão. A porta do fundo da s14 dá na s15 e não tem faixa.
+
+| vista (emulado; desenhos / triângulos) | antes | depois |
+|---|---|---|
+| s14, quem chega | 415 / 182 mil | 120 / 41 mil |
+| s14, um passo atrás, no patamar | 526 / 209 mil | 122 / 41 mil |
+| s14, o conjunto | 170 / 33 mil | 93 / 40 mil |
+| s14, porta aberta, de frente para a s15 | não medido | 244 / 85 mil |
+| s14, quem chega, celular em qualidade baixa | não medido | 123 / 37 mil |
+| s15, de costas, para a entrada | 243 / 59 mil | 56 / 37 mil |
+| s13, a descida inteira, o pior quadro | cerca de 350 / 237 mil | 139 / 198 mil |

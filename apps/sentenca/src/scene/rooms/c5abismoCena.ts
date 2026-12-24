@@ -5,6 +5,7 @@
 //   · O DESVIO (a gema): três palavras pintadas no fundo da calha, esticadas, que só se leem escorregando (`riscos`), e a tranca de quatro casas (`desvio`).
 // Nada daqui se vê de outra sala: só existe com o jogador nesta (`mostra`).
 import * as THREE from 'three';
+import { MURO, noMuro } from '../abismoMuro';
 import { AB, BOCAS, LINHA, calhaPerto, type Abismo } from '../abismo';
 import { abreTranca, comeca, E, escorrega, vista, type Algarismo, type Escorrega } from '../escorregaRegra';
 import { makeGemNiche } from '../firegrid';
@@ -17,6 +18,9 @@ import { configStore } from '../../story/config';
 import { ui } from '../../story/ui';
 import type { Box, Ctx, Painel } from '../types';
 import { T } from '../../i18n';
+import { faceDaTranca } from './c5abismoArte';
+import { segura } from './c5bemenceradoArte';
+import { anelDeGiz, CAB_CORTA, linhaDeGiz, makeContadorCorta } from './contador';
 import { folhaNumeros } from './c5kit';
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -181,20 +185,18 @@ export interface DesvioSala {
   resposta: number[];
   gema: string;
 }
-export function desvio(kit: Kit, ctx: Ctx, S: DesvioSala, boxes: Box[]) {
+export function desvio(kit: Kit, ctx: Ctx, ab: Abismo, S: DesvioSala, boxes: Box[]) {
   const [x, y, z] = S.tranca;
   const g = new THREE.Group();
   kit.group.add(g);
-  const PLACA = new THREE.MeshLambertMaterial({ color: 0x2c2938, emissive: 0x1c1926 });
-  const FUNDA = new THREE.MeshLambertMaterial({ color: 0x0c0b12 });
+  const FUNDA = segura(new THREE.MeshLambertMaterial({ color: 0x2a2636, emissive: 0x100e17 }), 0.05);
   const solta = (o: THREE.Object3D) => {
     o.userData.noPlan = true;
     g.add(o);
     return o;
   };
-  const placa = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.3, 1.24), PLACA);
-  placa.position.set(x - 0.35, y, z);
-  solta(placa);
+  const face = faceDaTranca(ab, S.tranca, S.nicho[2]); // (a pedra lavrada, com a porta do nicho e a argola: c5abismoArte.ts)
+  g.add(face.g);
   boxes.push({ min: V(x - 0.7, y - 0.65, z - 0.62), max: V(x, y + 0.65, z + 0.62) });
   // (quem olha para a parede do oeste tem o norte à direita: a 1ª casa de cada linha é a do sul)
   const NUM = new THREE.MeshLambertMaterial({ map: folhaNumeros(), color: 0x6a665e, emissive: 0xa8a294, alphaTest: 0.5 });
@@ -234,6 +236,9 @@ export function desvio(kit: Kit, ctx: Ctx, S: DesvioSala, boxes: Box[]) {
   hit.visible = false;
   const nicho = makeGemNiche(kit, ctx, S.nicho[0], S.nicho[1], S.nicho[2], 1, 0, undefined, S.gema);
   const oNicho = nicho.slab.parent!;
+  // (do nicho comum só fica a gema: a moldura, o fundo e a laje são os da face lavrada)
+  const some = new THREE.MeshBasicMaterial({ visible: false });
+  for (const m of oNicho.children as THREE.Mesh[]) if (m.geometry.type !== 'OctahedronGeometry') m.material = some;
   let aberta = nicho.taken;
   let mexeu = 0;
   const alvos = casas.map((c) => ({ p: c.p, n: V(1, 0, 0), obj: c.fundo }));
@@ -250,7 +255,7 @@ export function desvio(kit: Kit, ctx: Ctx, S: DesvioSala, boxes: Box[]) {
       const n = casas[i].le();
       casas[i].poe(n === null ? 0 : n === 5 ? null : n + 1);
       mexeu = performance.now();
-      ctx.sfx('cap5', 'lousa', casas[i].p);
+      ctx.sfx('cap5', 'lousa', casas[i].p); // (a casa da lousa da s12: dois toques de giz, os mesmos para tudo)
     },
     rotulo: T('Tocar a lousa', 'Touch the board', 'Tocar la pizarra'),
     dica: { pc: T('Clique numa casa', 'Click a cell', 'Haz clic en una casilla'), toque: T('Toque numa casa', 'Tap a cell', 'Toca una casilla') },
@@ -258,12 +263,8 @@ export function desvio(kit: Kit, ctx: Ctx, S: DesvioSala, boxes: Box[]) {
   hit.userData.painel = painel;
   kit.group.add(hit);
   kit.surfaces.push(hit);
-  // o punho, embaixo do nicho: é nele que a Casa olha para o que se escreveu
-  const punho = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.03, 6, 14), new THREE.MeshLambertMaterial({ color: 0x4a4658, emissive: 0x3a3646 }));
-  punho.position.set(x + 0.05, y - 0.35, S.nicho[2]);
-  punho.rotation.y = Math.PI / 2;
-  punho.userData.noCollide = true;
-  solta(punho);
+  // o punho, na porta do nicho: é nele que a Casa olha para o que se escreveu
+  const punho = V(x + 0.05, y - 0.35, S.nicho[2]);
   const limpa = () => {
     for (const c of casas) c.poe(null);
   };
@@ -287,9 +288,11 @@ export function desvio(kit: Kit, ctx: Ctx, S: DesvioSala, boxes: Box[]) {
       label: T('Tentar abrir', 'Try to open', 'Intentar abrir'),
       enabled: () => pode() && performance.now() - mexeu > 250 && olha(),
       use: () => {
+        ctx.sfx('cap5', 'punho13', punho); // (a argola bate igual, abra ou não)
         if (!abreTranca(linhas, S.resposta)) return void ctx.recusa();
         aberta = true;
         nicho.open();
+        ctx.sfx('cap5', 'nicho13', punho);
       },
     },
     mostra(on: boolean) {
@@ -298,12 +301,46 @@ export function desvio(kit: Kit, ctx: Ctx, S: DesvioSala, boxes: Box[]) {
     },
     update(dt: number, t: number) {
       nicho.update(dt, t);
+      face.porta.position.y = nicho.slab.position.y;
+      face.porta.visible = nicho.slab.visible;
     },
   };
 }
 
 // ══ O ESCRIVÃO E O CONTADOR ══ uma vez no jogo (o marco `abismo5`), só depois da nota. O jogador nunca perde o controle, e ninguém o espera para descer
 const ESC = 0.92;
+const GIZ = 1.32; // (a escala do Contador: maior que gente, porque se lê da boca do tobogã)
+const PES = 0.42; // (os pés dele, no muro: na linha de chão da laje)
+// a superfície da parede do leste ao longo do risco: `x` da primeira pedra que se encontra saindo da calha para fora, naquela altura e naquele lugar
+function peleDoLeste(ab: Abismo, [s0, s1]: [number, number]) {
+  const g = ab.partes.rocha.geometry;
+  const p = g.attributes.position;
+  const I = g.index!;
+  const [za, zb] = [noS(s1).p.z - 0.6, noS(s0).p.z + 0.6];
+  const T: number[] = [];
+  for (let i = 0; i < I.count; i += 3) {
+    const v = [I.getX(i), I.getX(i + 1), I.getX(i + 2)];
+    if (v.every((k) => p.getX(k) < 11.4 || p.getY(k) < 9 || p.getY(k) > 15.5) || v.every((k) => p.getZ(k) < za) || v.every((k) => p.getZ(k) > zb)) continue;
+    T.push(...v);
+  }
+  return (y: number, z: number) => {
+    // (a laje do muro é outra malha: ali, a face dela)
+    if (Math.abs(MURO.z - z) < MURO.larg && y > MURO.y + MURO.pe && y < MURO.y + MURO.alto) return MURO.x;
+    let x = 99;
+    for (let i = 0; i < T.length; i += 3) {
+      const [a, b, c] = [T[i], T[i + 1], T[i + 2]];
+      const [ay, az, by, bz, cy, cz] = [p.getY(a), p.getZ(a), p.getY(b), p.getZ(b), p.getY(c), p.getZ(c)];
+      const D = (bz - cz) * (ay - cy) + (cy - by) * (az - cz);
+      if (Math.abs(D) < 1e-7) continue;
+      const u = ((bz - cz) * (y - cy) + (cy - by) * (z - cz)) / D;
+      const v = ((cz - az) * (y - cy) + (ay - cy) * (z - cz)) / D;
+      if (u < 0 || v < 0 || u + v > 1) continue;
+      const q = u * p.getX(a) + v * p.getX(b) + (1 - u - v) * p.getX(c);
+      if (q > 11.4 && q < x) x = q;
+    }
+    return x < 99 ? x : MURO.x;
+  };
+}
 export function cenaDescida(kit: Kit, ctx: Ctx, ab: Abismo, C: { espera: number; some: number; giz: number; risco: [number, number] }) {
   const scribe = makeScribeRig();
   void scribe.ready.then((ok) => ok && adoptLayers(kit.group, scribe.group));
@@ -311,64 +348,58 @@ export function cenaDescida(kit: Kit, ctx: Ctx, ab: Abismo, C: { espera: number;
   scribe.setKey?.(true);
   scribe.group.visible = false;
   kit.group.add(scribe.group);
-  const g0 = noS(C.giz);
-  const parede = g0.p.clone().addScaledVector(g0.lat, 2.06).setY(g0.p.y + 0.74);
-  // o CONTADOR, em riscos grossos (o de contador.ts, visto a 9 m, desfaz-se em pontos): o corpo, a cabeça de três pontos, o risco que os corta, e o ZERO.
-  // [CENÓGRAFO] trocar pelo desenho de verdade, com o traço grosso
-  const GIZ = new THREE.MeshBasicMaterial({ color: 0xc9cad4, side: THREE.DoubleSide, transparent: true, opacity: 0.95, depthWrite: false, fog: false });
-  const gp: number[] = [];
-  const gi: number[] = [];
-  const u = V(0, 1, 0).cross(g0.lat).negate(); // (para a direita de quem olha a parede)
-  const ponto = (x: number, y: number) => parede.clone().addScaledVector(u, x).setY(parede.y + y);
-  const traco = (pts: [number, number][], m = 0.045) => {
-    for (let i = 0; i < pts.length - 1; i++) {
-      const [[x0, y0], [x1, y1]] = [pts[i], pts[i + 1]];
-      const l = Math.hypot(x1 - x0, y1 - y0) || 1;
-      const [nx, ny] = [(-(y1 - y0) / l) * m, ((x1 - x0) / l) * m];
-      const o = gp.length / 3;
-      for (const [x, y] of [[x0 - nx, y0 - ny], [x0 + nx, y0 + ny], [x1 - nx, y1 - ny], [x1 + nx, y1 + ny]]) gp.push(...ponto(x, y).toArray());
-      gi.push(o, o + 2, o + 1, o + 1, o + 2, o + 3);
-    }
-  };
-  traco([[-0.34, 0], [-0.16, 0.55], [0, 1.0], [0.18, 0.55], [0.3, 0]]);
-  traco([[0, 1.0], [0.03, 1.4], [0, 1.72]]);
-  traco([[-0.42, 1.12], [-0.2, 1.5], [0, 1.62], [0.24, 1.42], [0.4, 1.0]]);
-  const CORPO = gi.length;
-  for (const [x, y] of [[-0.2, 2.3], [0, 2.1], [0.2, 1.9]]) traco([[x - 0.05, y], [x + 0.05, y]], 0.05);
-  const PONTOS3 = gi.length;
-  traco([[-0.34, 1.86], [0.34, 2.36]], 0.03);
-  const CORTE = gi.length;
-  traco(Array.from({ length: 13 }, (_, i) => [0.27 * Math.sin((i / 12) * Math.PI * 2), 2.1 + 0.27 * Math.cos((i / 12) * Math.PI * 2)] as [number, number]), 0.05);
-  const gg = new THREE.BufferGeometry();
-  gg.setAttribute('position', new THREE.Float32BufferAttribute(gp, 3));
-  gg.setIndex(gi);
-  gg.setDrawRange(0, 0);
-  const giz = new THREE.Mesh(gg, GIZ);
-  giz.userData.noCollide = giz.userData.noPlan = true;
-  giz.visible = false;
-  kit.group.add(giz);
-  // o RISCO comprido: uma fita na parede, da cabeça dele para baixo, que cresce atrás do Escrivão
-  const N = Math.round((C.risco[1] - C.risco[0]) / 0.25);
-  const pos: number[] = [];
-  const idx: number[] = [];
-  for (let i = 0; i <= N; i++) {
-    const s = C.risco[0] + ((C.risco[1] - C.risco[0]) * i) / N;
+  // O CONTADOR (contador.ts, `makeContadorCorta`: o traço de sempre, com o ponto do giz mais grosso, porque se vê a 6 m): na laje do muro da boca
+  // (abismoMuro.ts), com os pés no chão de giz dela
+  const parede = noMuro(0, PES, 0.004);
+  const giz = makeContadorCorta({ origin: parede, u: V(0, 0, 1), n: V(-1, 0, 0), esc: GIZ, dir: -1 }); // (a direita de quem olha é o sul; quem desce vai para a esquerda)
+  giz.mesh.userData.noCollide = giz.mesh.userData.noPlan = giz.mesh.userData.noShadow = true;
+  kit.group.add(giz.mesh);
+  // a LINHA em que ele se deita: na altura da cabeça, pela parede, atrás do Escrivão; e o anel, na ponta dela
+  // (ela sai do próprio corpo dele, meio metro antes da ficha: o anel anda da cabeça para a parede, sem sumir no caminho)
+  const S0 = LINHA.reduce((a, b) => (Math.abs(b.p.z - MURO.z) < Math.abs(a.p.z - MURO.z) && b.s < 14 ? b : a)).s;
+  const S1 = C.risco[1];
+  const N = Math.round((S1 - S0) / 0.12);
+  const ALTO = 0.9;
+  // (a linha é giz NA pedra: cada ponto dela é achado na superfície, por cima dos blocos, das fendas e das costelas dos arcos)
+  const pele = peleDoLeste(ab, [S0, S1]);
+  const naParede = (s: number, dh = 0) => {
     const o = noS(s);
-    const p = o.p.clone().addScaledVector(o.lat, 2.07);
-    const yy = o.p.y + 0.74 + 1.45 + 0.05 * Math.sin(s * 2.1) + 0.03 * Math.sin(s * 5.3);
-    const m = 0.035 + 0.012 * Math.sin(s * 3.7);
-    pos.push(p.x, yy - m, p.z, p.x, yy + m, p.z);
-    if (i < N) idx.push(i * 2, i * 2 + 2, i * 2 + 1, i * 2 + 1, i * 2 + 2, i * 2 + 3);
+    const y = parede.y + CAB_CORTA * GIZ + (o.p.y - noS(S0).p.y) + dh;
+    return { p: V(pele(y, o.p.z) - 0.03, y, o.p.z), lat: o.lat, giro: o.giro };
+  };
+  const pos: number[] = [];
+  const uv: number[] = [];
+  const idx: number[] = [];
+  const F = 4; // (faixas de altura)
+  for (let i = 0; i <= N; i++) {
+    for (let j = 0; j <= F; j++) {
+      const { p } = naParede(S0 + ((S1 - S0) * i) / N, (j / F - 0.5) * ALTO);
+      pos.push(p.x, p.y, p.z);
+      uv.push(i / N, 1 - j / F);
+    }
+    if (i < N)
+      for (let j = 0; j < F; j++) {
+        const q = i * (F + 1) + j;
+        idx.push(q, q + F + 1, q + 1, q + 1, q + F + 1, q + F + 2);
+      }
   }
   const fg = new THREE.BufferGeometry();
   fg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  fg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   fg.setIndex(idx);
+  fg.computeVertexNormals();
   fg.setDrawRange(0, 0);
-  const fm = new THREE.MeshBasicMaterial({ color: 0xc9cad4, side: THREE.DoubleSide, transparent: true, opacity: 0.9, depthWrite: false });
+  const fm = linhaDeGiz(S1 - S0, ALTO, GIZ);
   const fita = new THREE.Mesh(fg, fm);
-  fita.userData.noCollide = fita.userData.noPlan = true;
-  fita.visible = false;
-  kit.group.add(fita);
+  const roda = anelDeGiz(GIZ);
+  const anel = new THREE.Group();
+  anel.add(roda);
+  roda.userData.noCollide = roda.userData.noPlan = roda.userData.noShadow = true;
+  for (const m of [fita, anel]) {
+    m.userData.noCollide = m.userData.noPlan = m.userData.noShadow = true;
+    m.visible = false;
+    kit.group.add(m);
+  }
 
   let f: 'nada' | 'espera' | 'olha' | 'senta' | 'vai' | 'fim' = 'nada';
   let t = 0;
@@ -378,19 +409,22 @@ export function cenaDescida(kit: Kit, ctx: Ctx, ab: Abismo, C: { espera: number;
   let alpha = 1;
   let zero = false;
   let pressa = false;
-  let foi = false;
-  let sumiu = 0;
-  let semPontos = false;
+  let foi = false; // (a linha já saiu)
   let desfaz = -1;
   const pose: ScribePose = {};
   const acaba = () => {
     f = 'fim';
     scribe.group.visible = false;
-    fita.visible = giz.visible = false;
+    fita.visible = anel.visible = giz.mesh.visible = false;
     ctx.milestone('abismo5');
   };
+  // ([SONOPLASTA] docs/cap5/som.md) pano, pedra e giz surdo; nenhuma voz. O que vem dele cai com a distância
+  const soa = (k: string, at: THREE.Vector3, vol = 1) => void (ctx.here() && ctx.sfx('cap5', k, at, vol));
+  const longe = (at: THREE.Vector3) => 1 / (1 + (at.distanceTo(ctx.player.pos) / 9) ** 1.6);
+  let sentou = false;
   return {
-    fase: () => ({ f, s, desfaz }),
+    emCena: () => f !== 'nada' && f !== 'fim' && (f !== 'vai' || alpha > 0),
+    fase: () => ({ f, s, desfaz, rel }),
     // (o corpo dele: quem corre atrás não entra nele; ele vai sempre à frente. Quem escorrega antes de ele se sentar, apressa-o)
     frente: (sj: number) => {
       pressa = s < sj + 7;
@@ -405,9 +439,10 @@ export function cenaDescida(kit: Kit, ctx: Ctx, ab: Abismo, C: { espera: number;
         f = 'espera';
         t = rel = 0;
         scribe.group.visible = true;
-        giz.visible = true;
+        giz.risca(0);
+        soa('conta13', V(parede.x, parede.y + 1.4, parede.z));
       }
-      const passa = ui.diaryOpen() || ctx.paused() ? 0 : dt;
+      const passa = ui.diaryOpen() || ctx.paused() ? 0 : dt * (import.meta.env.DEV ? (((globalThis as Record<string, unknown>).__cenaK as number) ?? 1) : 1); // (nos testes, a cena devagar)
       t += passa;
       rel += passa;
       if (f !== 'vai' || alpha > 0) ctx.calaDado(2);
@@ -422,20 +457,36 @@ export function cenaDescida(kit: Kit, ctx: Ctx, ab: Abismo, C: { espera: number;
         pose.headYaw = Math.max(-1.35, Math.min(1.35, Math.atan2(p.x, p.z))) * Math.min(1, k * 1.6);
         if (t > 0.5 && !zero) {
           zero = true;
-          ctx.sfx('ecoFala', 'anel', V(parede.x, parede.y + 2.2, parede.z), 0.7);
+          giz.corta(rel);
+          soa('corta13', V(parede.x, parede.y + 2.2, parede.z));
         }
         if (t > 2) [f, t] = ['senta', 0];
       } else if (f === 'senta' && t > 0.8) [f, t] = ['vai', 0];
+      if (f === 'senta' && !sentou) {
+        sentou = true;
+        soa('eleSenta13', o.p, longe(o.p) + 0.3);
+      }
       if (f === 'vai') {
+        soa('ele13', o.p, (v / 4.3) * alpha * 0.7 * Math.min(1, 0.25 + longe(o.p)));
         v += ((pressa ? 6 : 4.3) - v) * Math.min(1, passa * (pressa ? 5 : 1.3));
-        zero = true; // (se o olhar não chegou a acontecer, os três pontos são cortados agora)
+        if (!zero) soa('corta13', V(parede.x, parede.y + 2.2, parede.z));
+        if (!zero) giz.corta(rel); // (se o olhar não chegou a acontecer, os três pontos são cortados agora)
+        zero = true;
         s += v * passa;
         if (!foi && s > C.giz + 0.5) {
           foi = true;
-          fita.visible = true;
+          fita.visible = anel.visible = true;
+          giz.deita(rel);
+          soa('risco13', V(parede.x, parede.y + 1.6, parede.z));
         }
-        const ate = Math.max(0, Math.min(1, (s - 1.2 - C.risco[0]) / (C.risco[1] - C.risco[0])));
-        fg.setDrawRange(0, Math.floor(ate * N) * 6);
+        const ate = Math.max(0, Math.min(1, (s - 0.5 - 0.7 * Math.min(1, Math.max(0, (s - C.giz - 0.5) / 3)) - S0) / (S1 - S0)));
+        fg.setDrawRange(0, Math.floor(ate * N) * 6 * F);
+        const q = naParede(S0 + ate * (S1 - S0));
+        anel.position.copy(q.p).addScaledVector(q.lat, -0.03);
+        anel.rotation.y = q.giro - Math.PI / 2;
+        // (visto da boca ele vai ficando de lado: o giz estica o ZERO no sentido da parede, e ele continua redondo para quem olha)
+        anel.scale.set(1.15 + 1.9 * Math.min(1, ate * 1.6), 1.15 + 0.5 * Math.min(1, ate * 1.6), 1);
+        roda.rotation.z = (-ate * (S1 - S0)) / 0.4; // (rola na ponta da linha)
         if (ate >= 1 && desfaz < 0) desfaz = 0;
         alpha = Math.max(0, Math.min(1, (C.some + 2.5 - s) / 2.5));
         scribe.setAlpha(alpha);
@@ -443,23 +494,10 @@ export function cenaDescida(kit: Kit, ctx: Ctx, ab: Abismo, C: { espera: number;
       }
       if (desfaz >= 0) {
         desfaz += passa / 2.6;
-        fm.opacity = 0.9 * Math.max(0, 1 - desfaz);
+        fm.alphaTest = 0.3 + 0.75 * Math.min(1, desfaz); // (ponto a ponto, em pó)
+        anel.visible = desfaz < 0.35;
       }
-      // (o corpo se faz em 1,2 s; com o olhar, os três pontos são cortados e viram ZERO; quando o Escrivão passa, ele vai atrás: o corpo se deita no risco)
-      const q = !zero ? Math.min(1, rel / 1.2) * PONTOS3 : t < 0.9 && f === 'olha' ? CORTE : gi.length;
-      if (foi) {
-        sumiu = Math.min(1, sumiu + passa / 0.5);
-        giz.visible = sumiu < 1;
-      }
-      const n0 = Math.floor(q / 6) * 6;
-      const de = Math.floor((sumiu * n0) / 6) * 6;
-      gg.setDrawRange(de, n0 - de);
-      if (zero && q === gi.length && !semPontos) {
-        // (os pontos e o corte se apagam: sobra o ZERO)
-        semPontos = true;
-        for (let i = CORPO; i < CORTE; i++) gg.index!.setX(i, 0);
-        gg.index!.needsUpdate = true;
-      }
+      giz.paint(rel);
       if (f === 'vai' && alpha <= 0 && desfaz >= 1) return acaba();
       const sit = f === 'vai' ? 1 : f === 'senta' ? Math.min(1, t / 0.7) : 0;
       pose.sit = sit;
@@ -473,7 +511,6 @@ export function cenaDescida(kit: Kit, ctx: Ctx, ab: Abismo, C: { espera: number;
     larga() {
       if (f === 'nada' || f === 'fim') return;
       acaba();
-      giz.visible = false;
     },
   };
 }

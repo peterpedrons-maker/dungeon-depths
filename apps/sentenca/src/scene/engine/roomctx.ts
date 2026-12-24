@@ -172,7 +172,8 @@ export function createRoomCtx(cx: RoomCtxCtx) {
           cx.life.mood('porta');
           cx.chatFn('door');
           cx.saveIn = Math.min(cx.saveIn, 1.4); // puzzle resolvido: salva quando a porta terminar de abrir
-        } else if (n === 'cap5' && key === 'tampa') {
+        } else if (n === 'cap5' && (key === 'tampa' || key === 'laje16')) {
+          if (key === 'laje16') cx.saveIn = Math.min(cx.saveIn, 1.4); // (s16: a porta que desce não é a da saída: o pó e o olhar vão a ela, e o jogo salva)
           // (a tampa do atalho tem som próprio, mas é uma passagem que se abre: o controle treme e o dado reage como numa porta; docs/cap5/som.md)
           rumble('door');
           cx.life.react('perk');

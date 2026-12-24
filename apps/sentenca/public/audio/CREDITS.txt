@@ -366,6 +366,15 @@ EFEITOS SONOROS (todos CC0 / domínio público, via OpenGameArt.org)
     100 CC0 SFX e 100 CC0 SFX #2, de rubberduck.
     c5_calha.mp3 (o dado rolando na calha, laço de 3 s): a bola de boliche de qubodup, as pedras e a panela do rubberduck.
     c5_descida.mp3 (a quina da bifurcação, a pedra que tapa a saída, o fundo): pedras, panela e madeira do rubberduck e a mesma bola de boliche.
+  - AS SALAS 13 E 14 DO CAPÍTULO 5 (docs/cap5/som.md), das gravações CC0 já listadas acima:
+    c5_lago.mp3 (sentar na calha molhada, a onda que sobe na curva, entrar no lago): os baldes d'água e a água do rubberduck, uma gota de ceoxblackj (Water drops), e o pano
+    e o couro da Kenney. O escorregar são três laços que já existiam (c5_assento, agua_corre, wind).
+    c5_cinza.mp3 (a pedra que cai na lenha crua, no fogo e na cinza; e tudo voltando): madeira do rubberduck, o pedregulho de themightyglider (Moving Boulder), o Fire Staff da
+    LEGIT Audio, o vapor (steam hisses, o mesmo do burnout.mp3), os estalos de AntumDeluge (Fire Crackling), os passos em areia do Fantozzi e o couro da Kenney.
+  - AS SALAS 15 E 16 DO CAPÍTULO 5 (docs/cap5/som.md), das gravações CC0 já listadas acima:
+    step_raso_l.mp3, step_raso_r.mp3 (o pé num palmo de água parada): a água do rubberduck (water-splash) e os passos em pedra do Fantozzi. O resto são misturas, no
+    motor, de arquivos que já estavam aqui. A música do capítulo (src/scene/music5.ts) usa só instrumentos do FluidR3_GM já creditados.
+  - Os instrumentos do FluidR3_GM que se apagam sozinhos (celesta, pizzicato, marimba, tímpano, sinos) perderam o silêncio do fim (`aparar`, em tools/build_audio.py).
 
 Os arquivos foram recortados, filtrados, sobrepostos, emendados em laço,
 normalizados e convertidos para MP3 mono pelo script tools/build_audio.py

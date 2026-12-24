@@ -58,7 +58,7 @@ const vivos: (Vivo | null)[] = [null, null]; // 0 = o do dado, 1 = o do eco
 let pulsos: Pulso[] = [];
 const antes = new Map<number, Map<string, boolean>>(); // sala → id → `ativa()` no último quadro (só as salas com um rastro vivo)
 const disparos = new Map<number, number>();
-let desliza: null | { a: THREE.Vector3; b: THREE.Vector3; id: string; m: number; feito: number } = null;
+let desliza: null | { a: THREE.Vector3; b: THREE.Vector3; id: string; m: number; feito: number; pts?: THREE.Vector3[] } = null;
 let treme = 0; // (o empurrão que não sai) s
 let mira: string | null = null; // a parada em que a mira está
 let mudo: string | null = null; // a peça que está sendo disparada agora (o `aconteceu` dela, vindo de dentro do `disparar`, não conta duas vezes)
@@ -173,6 +173,37 @@ function talha(f: Fita, ri: number, pts: THREE.Vector3[], ds: number[]) {
   f.u.uSome.value = 0;
   f.u.uAte.value = s0;
 }
+// o caminho pelas paradas `ids`: reto de uma a outra, ou pelo sulco quando uma calha as liga (`Room.calha`)
+function caminho(ri: number, ids: string[], ds: number[]) {
+  const pts: THREE.Vector3[] = [acha(ri, ids[0])?.ponto ?? new THREE.Vector3()];
+  const out: number[] = [];
+  for (let k = 1; k < ids.length; k++) {
+    const c = cx!.rooms[ri].calha?.(ids[k - 1], ids[k]);
+    if (!c) {
+      pts.push(acha(ri, ids[k])?.ponto ?? new THREE.Vector3());
+      out.push(ds[k - 1]);
+      continue;
+    }
+    const l = c.pts.slice(1).map((p, i) => p.distanceTo(c.pts[i]));
+    const tot = l.reduce((x, y) => x + y, 0) || 1;
+    for (let i = 1; i < c.pts.length; i++) {
+      if (l[i - 1] < 1e-4) continue;
+      pts.push(c.pts[i]);
+      out.push((l[i - 1] / tot) * ds[k - 1]);
+    }
+  }
+  return { pts, ds: out };
+}
+// o ponto a `u` (0 a 1) de uma linha quebrada
+function naLinha(pts: THREE.Vector3[], u: number, out: THREE.Vector3) {
+  const l = pts.slice(1).map((p, i) => p.distanceTo(pts[i]));
+  let s = u * l.reduce((x, y) => x + y, 0);
+  for (let i = 0; i < l.length; i++) {
+    if (s <= l[i]) return out.lerpVectors(pts[i], pts[i + 1], l[i] ? s / l[i] : 0);
+    s -= l[i];
+  }
+  return out.copy(pts[pts.length - 1]);
+}
 let fitas: Fita[] = []; // 0 = o dado, 1 = o eco, 2 e 3 = os que se apagam
 function anel() {
   const mat = new THREE.MeshBasicMaterial({ color: ENTAO_COR.dado, transparent: true, opacity: 0.8, depthWrite: false, fog: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide });
@@ -209,7 +240,8 @@ function redesenha(i: 0 | 1) {
     if (fitas[i]) fitas[i].m.visible = false;
     return;
   }
-  talha(fitas[i], v.room, v.ids.map((id) => acha(v.room, id)?.ponto ?? new THREE.Vector3()), v.ds);
+  const c = caminho(v.room, v.ids, v.ds);
+  talha(fitas[i], v.room, c.pts, c.ds);
 }
 
 const PV = new THREE.Vector3();
@@ -368,7 +400,8 @@ export function entaoEmpurra(id: string | null = mira): boolean {
   const de = v.ids[v.ids.length - 1];
   const ps = paradasDe(ri).map((p) => ({ id: p.id, tipo: p.tipo, x: p.ponto.x, y: p.ponto.y, z: p.ponto.z }));
   const caixas = room.boxes.map((b): [number, number, number, number, number, number] => [b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z]);
-  const r = empurrao(ps, room.polido ?? [], caixas, de, id, cx!.R);
+  const sulco = room.calha?.(de, id) ?? null;
+  const r = sulco ? { id, m: sulco.m } : empurrao(ps, room.polido ?? [], caixas, de, id, cx!.R);
   if (!r) {
     treme = 0.3;
     cx!.sfx.entao?.('nao', pan(ri, cx!.dieP));
@@ -376,10 +409,11 @@ export function entaoEmpurra(id: string | null = mira): boolean {
   }
   const a = acha(ri, de)!.ponto;
   const b = acha(ri, r.id)!.ponto;
-  desliza = { a: a.clone(), b: b.clone(), id: r.id, m: r.m, feito: 0 };
+  desliza = { a: a.clone(), b: b.clone(), id: r.id, m: r.m, feito: 0, pts: sulco?.pts };
   mira = null;
   // a fita já tem o trecho novo; ela aparece até onde o dado chegou
-  talha(fitas[0], ri, [...v.ids.map((x) => acha(ri, x)!.ponto), b], [...v.ds, r.m]);
+  const c = caminho(ri, [...v.ids, r.id], [...v.ds, r.m]);
+  talha(fitas[0], ri, c.pts, c.ds);
   fitas[0].u.uAte.value = total(v);
   cx!.sfx.entao?.('sai', pan(ri, cx!.dieP));
   return true;
@@ -493,7 +527,8 @@ export function entaoTick(dt: number) {
   if (v && desliza) {
     desliza.feito = Math.min(desliza.m, desliza.feito + VEL * dt);
     const u = desliza.feito / desliza.m;
-    cx.dieP.lerpVectors(desliza.a, desliza.b, u);
+    if (desliza.pts) naLinha(desliza.pts, u, cx.dieP);
+    else cx.dieP.lerpVectors(desliza.a, desliza.b, u);
     cx.dieP.y += cx.R;
     fitas[0].u.uAte.value = total(v) + desliza.feito;
     if (u >= 1) {

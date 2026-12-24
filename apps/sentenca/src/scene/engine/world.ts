@@ -145,6 +145,7 @@ export function createWorld(cx: WorldCtx) {
   const autosDa = (room: Room, i: number) => {
     const word = ROOM_AUTOS[bare(room.name)];
     if (!word || !room.inscriptions) return;
+    if (room.inscriptions.some((x) => x.autos)) return; // (a sala já traz o título dela na parede: O Abismo, cap. 5)
     if (i === 0 || !(room.entry || room.entranceZ !== undefined)) {
       // no teto, ao lado do primeiro furo, virado para baixo (lido de pé, olhando para cima)
       const hole = room.skyHoles?.[0];
@@ -357,7 +358,7 @@ export function createWorld(cx: WorldCtx) {
         connectors.push(c);
         const box = new THREE.Box3().setFromObject(c.group).expandByScalar(1.2);
         box.expandByPoint(new THREE.Vector3(s[0], y + 3, s[1])).expandByPoint(new THREE.Vector3(e[0], y + 3, e[1]));
-        portals.push({ a: i, b: j, box });
+        portals.push({ a: i, b: j, box, quando: la.quando });
       }
     });
     // AS SALAS VISTAS POR UMA ABERTURA (DESIGN.md §136.1; `Room.views`): só a passagem para o desenho (a grade do Arquivo Alto e a Balança lá

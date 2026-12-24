@@ -137,6 +137,9 @@ export interface FireExtra {
   recomecar?(): void;
   estado?(): unknown; // (L3, testes) o estado do puzzle das peças (entra no `estado()` da sala)
   haze?: Room['haze']; // (§154) a névoa do ar da sala, no pós-processo
+  // (cap. 5, a gema 4) a sala JÁ RESOLVIDA que volta a servir, para quem tem o Deslizar: as paradas, as calhas e o eco só valem com `on()`; a recusa refaz só as
+  // peças (a porta fica aberta)
+  volta?: { on(): boolean; paradas: NonNullable<Room['paradas']>; calha: NonNullable<Room['calha']> };
 }
 
 export interface FireSpec {
@@ -1707,7 +1710,17 @@ export function buildFireRoom(ctx: Ctx, spec: FireSpec): Room {
     },
     isSolved: () => solved,
     reset: () => reset(true),
-    recomecar: () => reset(false),
+    recomecar: () => (extra.volta?.on() ? extra.recomecar?.() : reset(false)),
+    get entao() {
+      return extra.volta?.on();
+    },
+    get eco() {
+      return extra.volta?.on();
+    },
+    ...(extra.volta && {
+      paradas: () => extra.volta!.paradas(),
+      calha: (a: string, b: string) => extra.volta!.calha(a, b),
+    }),
     estado: () => ({
       solved,
       risen,

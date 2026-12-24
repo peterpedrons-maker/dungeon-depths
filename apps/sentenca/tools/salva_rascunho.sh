@@ -35,7 +35,14 @@ Claude-Session: https://claude.ai/code/session_01UAtqhwPNkqQkST7VsZfnuj" -- apps
   if [ -n "$(git log --format=%h '@{u}..HEAD' 2>/dev/null)" ]; then
     # (só envia se tudo o que falta enviar for rascunho: um commit do jogo é enviado por quem publica)
     if git log --format=%s '@{u}..HEAD' | grep -qv '^Rascunho'; then echo "$(date -u +%H:%M) espera: há commit do jogo por enviar"; exit 0; fi
-    for i in 2 4 8 16; do git push -q origin HEAD:claude/criar-algo-9inrfg 2>&1 && break; sleep $i; done
+    # outra sessão pode ter enviado algo para o mesmo ramo (24/12: a Vila do Forno parou a cópia por uma hora e meia): junta, sem forçar, e envia
+    for i in 2 4 8 16; do
+      git push -q origin HEAD:claude/criar-algo-9inrfg 2>/dev/null && break
+      if git fetch -q origin claude/criar-algo-9inrfg && ! git merge-base --is-ancestor FETCH_HEAD HEAD; then
+        git merge -q --no-edit -m "Rascunho: junta o que outra sessão enviou [skip ci]" FETCH_HEAD || { git merge --abort 2>/dev/null; echo "$(date -u +%H:%M) NÃO ENVIADO: o que veio de fora não se junta sozinho"; break; }
+      fi
+      sleep $i
+    done
   fi
   [ -z "$(git log --format=%h '@{u}..HEAD')" ] && echo "$(date -u +%H:%M) salvo $(git rev-parse --short HEAD) ($(find $D -type f | wc -l) arquivos, $(du -sh $D | cut -f1))" || echo "$(date -u +%H:%M) NÃO ENVIADO"
 )

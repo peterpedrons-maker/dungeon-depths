@@ -7,7 +7,7 @@ import type { Flag } from '../story/progress';
 import type { CorridorDress, XZ } from './connector';
 
 // tipo de piso sob os pés (muda o som dos passos). Degrau não é piso: o motor percebe sozinho quando o passo subiu ou desceu.
-export type Surface = 'stone' | 'rug' | 'plate' | 'water' | 'rubble' | 'wet'; // ('wet' = pedra molhada, o chão úmido do capítulo 2)
+export type Surface = 'stone' | 'rug' | 'plate' | 'water' | 'rubble' | 'wet' | 'raso'; // ('wet' = pedra molhada, o chão úmido do capítulo 2; 'raso' = um palmo de água parada, s15 do cap. 5)
 
 // SOM DO LUGAR (DESIGN.md §60), opcional; coordenadas locais da sala. Sem isto, a sala soa como pedra fechada, com o "ar" de fundo.
 export interface Ambience {
@@ -22,6 +22,8 @@ export interface Ambience {
   quarto?: Partial<import('./ambience').ChapterRoom>;
   // (docs/cap5/som.md) uma cena que se acompanha de ouvido: enquanto for verdade, nada solto soa (a Casa não respira, nenhum `raros`)
   silencio?(): boolean;
+  // (docs/cap5/som.md) uma sala em que o silêncio é a cena: a música do capítulo sai ao entrar e só volta depois da saída (o tema do Escrivão é à parte)
+  semMusica?: boolean;
   // área livre / respiro: menos música (frases de uma volta só e silêncios mais longos), para o lugar falar sozinho (DESIGN.md §79)
   quiet?: boolean;
   // (docs/cap4/som.md) O QUE SOA O TEMPO TODO num ponto da sala: 'queda' (a cachoeira), 'canal' (água correndo), 'rio' (um rio do outro lado da
@@ -77,6 +79,7 @@ export interface PainelAlvo {
   p: THREE.Vector3; // o ponto da superfície em que o dado é posicionado (o mesmo que a mira do posicionar acharia mirando a casa)
   n: THREE.Vector3; // a normal da superfície, para fora
   obj?: THREE.Object3D; // a superfície (o encaixe de `userData.socket`, como no posicionar)
+  ve?: THREE.Vector3; // (com `naTela`) onde o alvo se VÊ, quando não é onde o dado vai (cap. 5, s15: a imagem da casa no espelho do chão)
 }
 export interface Painel {
   center(out: THREE.Vector3): THREE.Vector3; // o meio do que se enquadra
@@ -347,13 +350,16 @@ export interface Room {
   casas?(): Casa[];
   // (docs/cap4/som.md) `som` = o peso do que chegou em cada casa, a e b (audioCap4.ts, `pousa`: 'pedra', 'gancho', 'madeira'...); null = nada (um lugar
   // vazio, uma palavra: o som do gesto já basta)
-  trocar?(a: string, b: string): { a?: THREE.Object3D[]; b?: THREE.Object3D[]; som?: [string | null, string | null] } | void;
+  trocar?(a: string, b: string): { a?: THREE.Object3D[]; b?: THREE.Object3D[]; som?: [string | null, string | null]; fundo?: boolean } | void; // (`fundo`: nada mudou deste lado, só no reflexo da s15 do cap. 5: a Troca soa apagada, lá embaixo)
   segurada?(id: string): boolean;
   // (docs/REGRAS_FACES.md §3) esta sala foi feita para o DESLIZAR (a face 5; engine/entao.ts): `paradas()` = as peças e os marcos (a lista é fixa; o
   // estado, não); `polido` = o chão que escorrega: retângulos x0, z0, x1, z1, y (o y do chão). Sem `entao`, o dado da face 5 é um dado comum
   entao?: boolean;
   paradas?(): Parada[];
   polido?: [number, number, number, number, number][];
+  // (a gema 4 do cap. 5, em «O Fogo que Corre») as CALHAS: paradas em alturas diferentes ligadas por um sulco; o dado empurrado vai por ele, para baixo ou
+  // para cima. Devolve o caminho (locais da sala) e os metros, ou null se nada liga as duas (vale então a regra do polido)
+  calha?(a: string, b: string): { pts: THREE.Vector3[]; m: number } | null;
   pressaDaLuz?(): number; // (só com o jogador na sala) quantas vezes mais depressa o tempo da cadeia corre agora (1 = o passo do dado)
   // (DESIGN.md §219) a sala do TUTORIAL GUIADO do Eco (a Vertigem): até o 1º eco do jogador (o marco `ecoTut`), o motor mostra o passo de agora
   // (pôr o dado de Peso numa placa, girar até o DE NOVO, recolher), lendo o estado real do dado e o `holdsDie()` da sala
@@ -397,7 +403,8 @@ export interface Room {
   // (DESIGN.md §209) `vertical`: a ligação é um ALÇAPÃO (uma sala em cima da outra, o atalho da s10 do capítulo 3 ao poço do contrapeso da s9 do
   // capítulo 2): sem corredor; o motor faz só a passagem (a caixa entre os dois `y`, para desenhar uma sala da outra) e o ponto no mapa, e o
   // mapa só o mostra quando `aberta()` diz que sim (a ponta dona decide)
-  links?: { id: string; at: Opening; y: number; own?: boolean; vertical?: boolean; aberta?: () => boolean; dress?: (pts: XZ[], y: number, toRoom: (v: THREE.Vector3) => THREE.Vector3) => CorridorDress | undefined }[];
+  // `quando` (a ponta dona): uma sala só se desenha vista da outra quando isto diz que sim (como em `views`)
+  links?: { id: string; at: Opening; y: number; own?: boolean; vertical?: boolean; aberta?: () => boolean; quando?: () => boolean; dress?: (pts: XZ[], y: number, toRoom: (v: THREE.Vector3) => THREE.Vector3) => CorridorDress | undefined }[];
   // (DESIGN.md §209) a faixa de altura (local, dos pés) em que esta sala vale para o motor saber onde está o jogador (`roomAt`): duas salas uma
   // em cima da outra, ligadas por um alçapão, dividem a coluna dele no plano do piso (abaixo, a de baixo; acima, a de cima)
   faixaY?: { min?: number; max?: number };

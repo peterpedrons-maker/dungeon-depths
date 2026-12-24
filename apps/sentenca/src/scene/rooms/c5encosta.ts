@@ -135,7 +135,7 @@ export function buildC5Encosta(ctx: Ctx): Room {
     boxes: [...boxes, ...kit.boxes],
     // o mais quieto e mais seco do capítulo até aqui; dali para a frente o abismo volta (docs/cap5/textos.md §13.10)
     // (enquanto ele está ali, nada solto soa: nem a Casa respira)
-    ambience: { size: 0.34, quiet: true, quarto: { air: 0, trickle: 0, trickleNear: 0, dripBase: 0, windTone: 0.35, verbLP: 2400, sizeK: 0.5, nearK: 0.85, caverna: 0.01 }, silencio: () => cena.presente() },
+    ambience: { size: 0.34, quiet: true, semMusica: true, quarto: { air: 0, trickle: 0, trickleNear: 0, dripBase: 0, windTone: 0.35, verbLP: 2400, sizeK: 0.5, nearK: 0.85, caverna: 0.01 }, silencio: () => cena.presente() },
     surfaceAt: () => 'stone',
     interactables: [],
     rects: () => [...rects, ...kit.rects, ...door.rects(true), ...entrance.rects()],

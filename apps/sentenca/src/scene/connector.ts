@@ -100,6 +100,7 @@ export interface CorridorDress {
   holes?: [number, number, number, number][];
   plain?: boolean;
   bare?: boolean;
+  vaos?: [number, number, number, number][]; // (cap. 5, a boca do elevador de pedra no corredor 3→4) vãos na PAREDE (retângulos do mundo: x0, z0, x1, z1): a parede para e recomeça, e nada de arco nem desenho ali
   pts?: XZ[]; // (cap. 5, a varanda) o caminho é o da sala, e não o que o motor traçou: os pontos, no mundo
   build(c: { kit: Kit; pts: XZ[]; y: number; w: number; h: number; rects: Rect[] }): void;
 }
@@ -239,8 +240,27 @@ export function buildConnector(from: number, to: number, pts: XZ[], y: number, t
       const cz = (az + bz) / 2 + (v[1] * WALL) / 2;
       const sx = d[0] !== 0 ? len : WALL;
       const sz = d[0] !== 0 ? WALL : len;
-      kit.box(sx, h, sz, wallM, cx, y + h / 2, cz, false);
-      rects.push([cx - sx / 2, cz - sz / 2, cx + sx / 2, cz + sz / 2, top]);
+      const vs = (o.dress?.vaos ?? []).filter((q) => q[0] < cx + sx / 2 && q[2] > cx - sx / 2 && q[1] < cz + sz / 2 && q[3] > cz - sz / 2);
+      if (!vs.length) {
+        kit.box(sx, h, sz, wallM, cx, y + h / 2, cz, false);
+        rects.push([cx - sx / 2, cz - sz / 2, cx + sx / 2, cz + sz / 2, top]);
+      } else {
+        // (a parede em pedaços, de vão a vão)
+        const ao = d[0] !== 0;
+        let de = ao ? cx - sx / 2 : cz - sz / 2;
+        const fim = ao ? cx + sx / 2 : cz + sz / 2;
+        const pedaco = (a: number, b: number) => {
+          if (b - a < 0.01) return;
+          const m = (a + b) / 2;
+          kit.box(ao ? b - a : sx, h, ao ? sz : b - a, wallM, ao ? m : cx, y + h / 2, ao ? cz : m, false);
+          rects.push(ao ? [a, cz - sz / 2, b, cz + sz / 2, top] : [cx - sx / 2, a, cx + sx / 2, b, top]);
+        };
+        for (const q of vs.sort((u, v) => (ao ? u[0] - v[0] : u[1] - v[1]))) {
+          pedaco(de, ao ? q[0] : q[1]);
+          de = ao ? q[2] : q[3];
+        }
+        pedaco(de, fim);
+      }
       // o canto de fora da curva (atrás das duas paredes): fechado na colisão
       if (k < n - 1 && turnAt(k + 1)) {
         const v2 = nl0(dirOf(k + 1), side);

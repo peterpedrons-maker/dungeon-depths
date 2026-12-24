@@ -102,7 +102,7 @@ Capítulo = quando a palavra começa a aparecer (provisório).
 | giz | giz | chalk | 1 | puzzle | símbolo próprio |
 | parede | parede | wall | 2 | puzzle | símbolo próprio |
 | pedra | pedra | stone | 2 | puzzle | símbolo próprio |
-| fogo | fogo | fire | 1 | puzzle | símbolo próprio |
+| fogo | fogo | fire | 5 | puzzle | símbolo próprio |
 | luz | luz | light | 1 | puzzle | símbolo próprio |
 | livro | livro | book | 1 | puzzle | símbolo próprio |
 | mesa | mesa | table | 1 | puzzle | símbolo próprio |

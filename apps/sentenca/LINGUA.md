@@ -124,10 +124,15 @@ O capítulo de cada palavra no `tools/lexicon.mjs` é o do **achado** que a ensi
   de Giz, s13). Conferidos por `tools/verify_c2_vocabulario.mjs`.
 - **CASA** e **SALA** no capítulo 1 (os relevos da Escadaria, antes da linha 1 no Tribunal).
 - **LANÇAR** no capítulo 3 (a primeira das três demonstrações nos segredos, `HISTORIA.md` G4).
+- **FOGO** no capítulo 5 (24/12; o patamar da s14). Antes disso é só avistado: nenhum puzzle pede que se leia.
 - **VIDA** fica no 6 (o achado do caminho principal do cap. 6); com ela, «VOCÊ VIVER ?» do poço se lê.
 - (02/12) As palavras que o capítulo 1 já ensina por canal forte passaram para o 1: QUATRO, CINCO, TODOS, MAIS, MENOS, IGUAL, DIZER, ESCREVER,
   DADO, GIZ, MESA, CHAVE, SINO, OS CONTÁVEIS, VERDADE, ORDEM, TEMPO, ANTES e DEPOIS (VER fica no 3: no cap. 1 só aparece em fala).
 Nenhuma palavra nova foi necessária para a história. Do capítulo 3 em diante, os capítulos do léxico são provisórios.
+
+## Palavras que, viradas na água, viram outras (24/12)
+Conferido por programa nas 174 palavras, de cabeça para baixo: BOATO ↔ MEMÓRIA (as marcas) · MENTIRA ↔ MEMÓRIA (as palavras) · EU ↔ ALGUÉM · IR ↔ VIR · ACIMA ↔ ABAIXO · PRIMEIRO ↔ ÚLTIMO · NOVO ↔ VELHO · ESCOLHA ↔ LIBERDADE.
+CONFIRMADO, VERDADE, VOCÊ, VER e DIZER ficam iguais. PERGUNTA não vira nada. **Não mexer nesses desenhos, e nenhum texto do jogo aponta para isto** (`docs/cap5/textos.md` §17.5).
 
 ## Próximos passos da língua
 1. Revisar os símbolos (alguns são parecidos entre si e precisam ser testados com jogadores).

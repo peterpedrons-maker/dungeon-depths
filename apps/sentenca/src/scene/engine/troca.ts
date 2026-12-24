@@ -50,7 +50,7 @@ export interface TrocaInit {
   readonly darkQ: unknown;
   readonly recall: () => void;
   readonly flashFace: (n: number) => void;
-  readonly sfx: { troca?(ev: 'marca' | 'desfaz' | 'troca' | 'quica', pa?: number, pb?: number): void; play?(name: 'cap4', v?: number, key?: string, pan?: number): void };
+  readonly sfx: { troca?(ev: 'marca' | 'desfaz' | 'troca' | 'quica', pa?: number, pb?: number, fundo?: boolean): void; play?(name: 'cap4', v?: number, key?: string, pan?: number): void };
   readonly panOf: (wx: number, wz: number) => number;
   readonly nearSurfaces: () => THREE.Object3D[]; // (o ✕ só aparece se a face da casa está à vista: o raio do olho até ela)
 }
@@ -224,7 +224,7 @@ export function trocaToque(ri: number, id: string): ToqueR {
     feitas++;
     cx.flashFace(TROCA_FACE); // (o glifo EM VEZ DE do dado da mão acende: o ensino do glifo, como o DE NOVO quando o eco nasce)
     const [pa, pb] = [lado(ri, res.a!), lado(ri, res.b!)];
-    cx.sfx.troca?.('troca', pa, pb);
+    cx.sfx.troca?.('troca', pa, pb, !!vis?.fundo);
     if (vis?.som?.[0]) cx.sfx.play?.('cap4', 1, vis.som[0], pa);
     if (vis?.som?.[1]) cx.sfx.play?.('cap4', 1, vis.som[1], pb);
     const casas = casasDe(ri);

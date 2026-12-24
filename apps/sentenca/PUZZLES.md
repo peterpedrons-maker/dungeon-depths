@@ -382,6 +382,14 @@ Canaletas: centro→cantos do fundo (0 em 2 s, 2 em 3 s) e centro→canto da fre
 - **Por que é única:** uma ignição nunca basta; de todos os pares ordenados só centro → canto 6 funciona. **O tempo é justo** (`tools/verify_fogo_corre.mjs`,
   DESIGN.md §94): a pressa (o 6 assim que o dado volta) erra sempre, com 0,7 s de sobra, e não às vezes; quem espera um sinal da sala (o último canto
   acender, o centro começar a morrer, o centro apagar) cai na janela com 0,75 s, 2 s e 0,8 s de folga. **Dificuldade: 8 de 10.**
+- **A volta com o Deslizar (cap. 5, a gema 4; só com `?cap5=1`; `docs/cap5/puzzles.md` §17; `tools/verify_c5_gema4.mjs`).** Só com a face 5 e a sala já
+  resolvida; a porta fica aberta. Em volta do título SEGUIR, no alto da entrada por dentro, a frase: «ACENDER UM ENTÃO ACENDER TODOS TEMPO CONFIRMADO».
+  O fogo só desce, e ninguém alimenta os três altos (3, 5 e 6); o dado de ENTÃO, empurrado, também **sobe** as canaletas, e a luz do rastro sobe com ele.
+  1. Face 5: jogue o dado na plataforma do **meio da frente** (7).
+  2. Empurre-o, da entrada, nesta ordem: **frente à esquerda (6), 7, meio à esquerda (3), 7, frente à direita (8), meio à direita (5)**.
+  3. Gire até DE NOVO (face 1) e recolha: o eco fica e segura o rastro.
+  4. Face 3: fogo **no 7**, e em nenhum outro. Em 6 s os nove estão acesos ao mesmo tempo.
+  5. Abre-se o nicho na parede da entrada, por dentro (à esquerda de quem olha para ela): a gema.
 
 ## Sala 21 — O Claustro do Vento  (ACENDER · TODOS · BRASEIRO · ORDEM · CONFIRMADO e «ACENDER UM BOATO»)  — NÍVEL 9 (`tools/verify_dizem_mesmo.mjs` + `tools/verify_vento.mjs`; DESIGN.md §93)
 O claustro de Os Que Dizem o Mesmo (que fica na reserva), com a **mesma lei** e a **mesma resposta**; o novo é **como** queimar o estandarte.
@@ -2745,6 +2753,36 @@ e a pedra que ela segurava (a que tem o nome dela) cai na outra ponta da viga: n
 parede: a frase arde, a luz corre até a pira, tudo volta ao que era antes do fogo e ele acontece outra vez. Se as marcas ficarem iguais, a porta abre. Se não, a Casa recusa: a cinza de antes volta, e o giz e o rastro se apagam.
 
 **A folha p44 (segredo):** o vão baixo da parede do sul diz ACENDER TODOS BRASEIRO ENTÃO ABRIR CONFIRMADO. Todas as seis numa frase só: **TRÊS · UM · CINCO · DOIS · ZERO · QUATRO** (ou os dois últimos trocados). Dá antes ou depois da porta.
+
+### Cap. 5, s15 — Quase Sem Som, «Pé Ante Pé» (o reflexo é outro lugar; faixa 3; gema 3; `tools/verify_c5_quasesemsom.mjs`)
+
+A verga pede: ACIMA E ABAIXO DIZER VERDADE ENTÃO ABRIR CONFIRMADO. A linha da parede tem de dizer a verdade sobre as lanternas de cima, e a linha do **reflexo**, sobre as lanternas do reflexo, que estão noutras alturas.
+
+**Como a sala funciona.** Trocar duas casas da linha muda os dois mundos. Trocar uma casa com o nicho da ponta **norte** muda só em cima (só ali há pedra em cima); com o da ponta **sul**, só o reflexo (a pedra dele só existe no reflexo).
+
+1. Olhe as lanternas em cima, da mais alta à mais baixa: **4 1 5 2 0**. É a linha da parede.
+2. Com a face **EM VEZ DE**, toque a parede e troque (casas contadas da esquerda, 1ª a 5ª): 1ª com 5ª, 2ª com 4ª, 3ª com 4ª, 4ª com o nicho do norte, 5ª com o nicho do norte.
+3. Olhe as lanternas no reflexo, da mais alta à mais baixa: **0 5 3 1 4**.
+4. Arrume a linha do reflexo **só com o nicho do sul**, para não mexer na parede: troque o nicho com a 3ª, a 2ª, a 4ª, a 1ª e a 5ª, nesta ordem.
+5. Na porta do norte, «Tentar abrir».
+
+**A gema 3 (C11):** de pé no anel do meio dos nove, olhe para baixo: cinco estrelas que só existem no reflexo, uma dentro de cada anel de ponta e uma no centro. Com a face **ENTÃO**, deslize o dado pelos quatro anéis de ponta, em losango, e volte ao primeiro: é a palavra VER. O nicho da parede do sul se abre.
+
+### Cap. 5, s16 — Cinco Linhas, «Nó na Garganta» (o dado é a palavra; faixa 4; o altar do Atravessar; `tools/verify_c5_cincolinhas.mjs`)
+
+A porta tem cinco linhas de chamas e pede **1 3 3 2 2**. O dado pousado numa placa escreve nela a palavra da face de cima; a alavanca solta uma luz que lê as oito placas, e a porta obedece, a partir da primeira linha.
+
+- **ACENDER**: mais uma chama na linha. **ENTÃO**: a linha seguinte. **IGUAL**: tantas chamas quantas a linha de cima. **EM VEZ DE**: troca com a linha de cima. **DE NOVO**: tudo o que veio antes, desde a primeira placa, acontece outra vez.
+
+1. Chama por chama seriam 15 palavras, e há 8 placas: é preciso dobrar a frase com DE NOVO.
+2. ACENDER ENTÃO ACENDER ACENDER dá 1 2, com a luz na segunda linha.
+3. DE NOVO repete isso dali: 1 3 2, na terceira linha.
+4. O segundo DE NOVO repete tudo, inclusive o primeiro: 1 3 3 3 2, na quinta linha.
+5. EM VEZ DE troca a quinta com a quarta: 1 3 3 2 3. IGUAL iguala a quinta à quarta: 1 3 3 2 2.
+
+**Resposta: ACENDER · ENTÃO · ACENDER · ACENDER · DE NOVO · DE NOVO · EM VEZ DE · IGUAL**, e a alavanca. Se errar, a Casa recusa e as placas ficam lisas.
+
+Depois: a laje desce; suba a escada até o altar, faça o ritual (a linha 5, ATRAVESSAR, a face 6) e saia pela porta do oeste. O elevador de pedra sobe sozinho com quem pisa nele, até o corredor da beira.
 
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).

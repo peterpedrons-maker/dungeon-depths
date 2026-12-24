@@ -13964,12 +13964,32 @@ Na tela, «Casa Cheia» e «Lugar na Janela». Links: `?cap5=1&ir=quemvemla` e `
 - **Os sons** (`docs/cap5/som.md`; `AUDIO_VERSION` 34): aprovados pelo Pedro.
 - **Falta:** o aparelho de verdade, o tempo por quadro, o toque e o controle. A galeria da s12 passa dos 60 mil triângulos (só o abismo pesa 65 mil).
 
-## 292. Cap. 5, s13 «O Abismo» e s14 «Cinza Fria» em forma simples (24/12; com `?cap5=1`)
+## 292. Cap. 5, s13 «O Abismo» e s14 «Cinza Fria» (24/12; com `?cap5=1`)
 
-Na tela, «Frio na Barriga» e «Terra Firme». Fichas: `docs/cap5/puzzles.md` §§13 e 14; soluções: `PUZZLES.md`. Ainda sem a arte, os sons e os textos definitivos.
+Na tela, «Frio na Barriga» e «Terra Firme». Fichas: `docs/cap5/puzzles.md` §§13 e 14; soluções: `PUZZLES.md`.
 
 - **s13, a descida:** o fundo da calha leva o jogador (`Room.leva`, novo no motor; a regra em `escorregaRegra.js`); a beirada de pedra anda-se, e é por ela que se volta. 66 m em 23 s, a vista a 62° por
   segundo no máximo (34° com «reduzir movimento»). 300 mãos ao acaso chegaram ao lago (`verify_c5_abismo`). Quem salva no meio continua a descer dali. **A gema 2** pede quantas vezes o dado foi para
   cada lado na s12, na conta de seis em seis dos Contáveis; por isso a lousa da s12 volta à descida certa depois do segredo da p43.
 - **s14, a ideia nova:** o fogo já aconteceu; pelas cinzas e pelas pedras caídas se descobre a ORDEM, escreve-se a frase e o fogo repete (`cinzaRegra.js`, `verify_c5_cinzafria`: 1 em 1.956).
 - **A boca do tobogã** (s12) pede ao motor só o caminho, sem a moldura do corredor.
+- **A arte** (`rooms/c5abismoArte.ts`, `rooms/c5cinzafriaArte.ts`, `scene/abismoMuro.ts`; `docs/cap5/arte.md`): a s13 desce por arcos e por trás da queda, com o Contador na entrada; a parede das calhas da
+  s12 foi refeita em canais de pedra, e a s4 e a varanda melhoram junto. A s14 é um forno cavado na rocha: as três marcas (monte de cinza, tocos partidos, toras inteiras) se distinguem a 3 m, e a fuligem
+  do chão sai da mesma conta do puzzle, para o rastro não mentir. O dado agora bate na abóbada da s14, e os bancos e o balde são sólidos.
+- **O custo** (emulado): o pior quadro da descida caiu de cerca de 350 para 139 desenhos; quem chega na s14, de 415 para 120 (`vistaSeguinte`). Ainda passam do limite a s14 com a porta da s15 aberta (244) e
+  a chegada ao lago (251, 207 mil triângulos).
+- **Os sons**: aprovados pelo Pedro. **Falta:** o aparelho de verdade, o toque e o controle.
+
+## 293. Cap. 5, s15 «Quase Sem Som», s16 «Cinco Linhas» e a gema 4 em «O Fogo que Corre» (24/12; com `?cap5=1`)
+
+Na tela, «Pé Ante Pé» e «Nó na Garganta». Links: `?cap5=1&ir=quasesemsom` e `?cap5=1&ir=cincolinhas`. Fichas: `docs/cap5/puzzles.md`; soluções: `PUZZLES.md`.
+
+- **s15, a ideia nova:** o chão é um espelho de água, e a mesma frase tem de valer em cima e no reflexo. O dado que se atira na água vai para a casa que se VÊ no espelho (`PainelAlvo.ve`). A música sai da
+  sala: aqui o silêncio é a cena (`semMusica`). A gema 3 está nas quatro argolas das pontas (`espelhoRegra`, `verify_c5_quasesemsom`).
+- **s16, a ideia nova:** a porta tem cinco linhas de copos, e o programa em placas acende todas (`cincoRegra`, `verify_c5_cincolinhas`). Depois, a laje sobe até o altar do Atravessar. O altar é mudo, sem
+  pensamento. Quem salva no meio da subida continua da altura em que estava.
+- **A gema 4** (capítulo 1, sala 20): com a face 5, a sala volta reabastecida, e o dado empurrado corre pelas calhas, para baixo e para cima. A Casa talhou a lei em volta do SEGUIR a giz, sem tocar
+  nele (`calhasRegra`, `verify_c5_gema4`, `verify_c5_gema4_jogo`). Sem a face 5, a sala é a mesma de antes, comparada foto com foto.
+- **A arte** (`rooms/c5quasesemsomArte.ts`, `rooms/c5cincolinhasArte.ts`, `rooms/c5gema4Arte.ts`; `docs/cap5/arte.md`): a s16 em duas rodadas; na segunda, um pórtico escuro emoldura a porta acesa.
+- **O motor:** a ligação entre salas ganhou `quando` (só se desenha a outra sala quando ela pode ser vista). O alto do elevador caiu de 228 para 90 desenhos.
+- **Falta:** o aparelho de verdade, o toque na gema 4, o controle; a sala da gema 4 vista do meio pesa 534 desenhos e 104 mil triângulos (já passava do limite antes da gema).

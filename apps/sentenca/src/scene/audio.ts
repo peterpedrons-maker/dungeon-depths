@@ -9,6 +9,7 @@ import { barra5, cap5, CORRE5, deslizar, longe5, lugar5, PARA5, type EntaoSom } 
 import { phrase2, type Note2 } from './music2';
 import { phrase3, PROG3 } from './music3';
 import { phrase4, PROG4 } from './music4';
+import { phrase5 } from './music5';
 import { proPhrase, type ProSecao } from './musicPrologo';
 import { CONTO_INST, deixaConto } from './musicConto';
 import { ESC_MODO, ESC_TRECHO, trechoEscrivao, type ModoEscrivao } from './musicEscrivao';
@@ -177,7 +178,7 @@ export type SfxName =
 export type AudioMode = 0 | 1 | 2;
 
 // o que soa sob os pés: o piso (Room.surfaceAt) ou, se o passo subiu/desceu, o degrau
-export type StepKind = 'stone' | 'rug' | 'plate' | 'water' | 'rubble' | 'stair' | 'wet'; // ('wet' = pedra molhada, capítulo 2)
+export type StepKind = 'stone' | 'rug' | 'plate' | 'water' | 'rubble' | 'stair' | 'wet' | 'raso'; // ('wet' = pedra molhada, capítulo 2)
 
 // qual música: a da tela inicial (e dos créditos) ou a do jogo
 export type MusicScene = 'title' | 'game';
@@ -218,6 +219,7 @@ export interface AmbientState {
   paused: boolean; // menu de pausa: o ambiente baixa
   dark?: number; // 0..1 o escuro da Casa: a música também recua
   fala?: boolean; // o dado (ou alguém, em glifos) está falando: o tema do Escrivão abre espaço (docs/som_escrivao.md)
+  semMusica?: boolean; // (docs/cap5/som.md) aqui o silêncio é a cena: a música sai, e não começa
   quiet?: boolean; // área livre / respiro: menos música (frases curtas, silêncios longos; §79)
   chapter?: number; // o capítulo da sala (padrão 1): escolhe o QUARTO, a camada de ambiente (ambience.ts, CHAPTER_ROOM)
   quarto?: Partial<ChapterRoom>; // o que ESTA sala muda no quarto do capítulo (Room.ambience.quarto; o salão de 28 m da Balança Grande)
@@ -243,7 +245,9 @@ const sstep = (a: number, b: number, x: number) => {
 const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
 
 // Muda quando qualquer arquivo de áudio é trocado: força o navegador/PWA a baixar de novo
-const AUDIO_VERSION = 34;
+const AUDIO_VERSION = 36;
+// quanto duravam as notas antes de o silêncio do fim sair dos arquivos (tools/build_audio.py, `aparar`): o envelope da música conta com isto
+const NOTA_DUR: Record<string, number> = { celesta: 3.128875, pizzicato_strings: 3.128875, timpani: 3.128875, tubular_bells: 3.128875, orchestral_harp: 3.128875, marimba: 1.4 };
 
 const SFX_FILES = [
   'step_stone_l', 'step_stone_r', 'step_stair_l', 'step_stair_r', 'step_rubble_l', 'step_rubble_r', 'step_rug', 'step_plate', 'step_water',
@@ -323,8 +327,8 @@ const TRIB_SEAT = 2.6;
 // a ordem é a de carregar: primeiro o que a tela inicial usa (ela pode ser a 1ª coisa que se ouve), depois o resto do jogo
 // (DESIGN.md §225, §242) os que só a música de um capítulo usa (o número é o capítulo): decodificados só quando ela vai tocar
 const CH_INST: Record<string, number> = { bassoon: 2, french_horn: 2, pizzicato_strings: 2, clarinet: 3, marimba: 3, english_horn: 4, vibraphone: 4 };
-// o capítulo cuja música toca numa sala (do 4 em diante, a do 4 até os outros terem a deles)
-const musicCh = (ch: number) => Math.min(4, Math.max(1, ch));
+// o capítulo cuja música toca numa sala (do 5 em diante, a do 5 até os outros terem a deles; ela só usa instrumentos de todos os capítulos)
+const musicCh = (ch: number) => Math.min(5, Math.max(1, ch));
 const INSTRUMENTS = ['orchestral_harp', 'celesta', 'voice_oohs', 'contrabass', 'cello', 'string_ensemble_1', 'choir_aahs', 'tubular_bells', 'glockenspiel', 'flute', 'timpani', 'blown_bottle', 'bassoon', 'french_horn', 'pizzicato_strings', 'clarinet', 'marimba', 'english_horn', 'vibraphone', 'harpsichord']; // (de `bassoon` a `vibraphone`: as músicas dos capítulos 2, 3 e 4, music2/3/4.ts; o cravo: só o tema do Escrivão)
 
 
@@ -1061,7 +1065,7 @@ export class Sfx {
   private c4Raw = new Map<string, ArrayBuffer>();
   private c4On = false;
   private c4Gen = 0;
-  private c4L: Record<FonteSom | 'cav' | 'desliza' | 'luz' | 'bola0' | 'bola1' | 'bola2' | 'trilho' | 'polida' | 'assento' | 'calha' | 'calhaL' | 'ressoa', LazyLoop | null> | null = null;
+  private c4L: Record<FonteSom | 'cav' | 'desliza' | 'luz' | 'bola0' | 'bola1' | 'bola2' | 'trilho' | 'polida' | 'assento' | 'calha' | 'calhaL' | 'ressoa' | 'corpo' | 'rego' | 'ar' | 'orbe' | 'elev', LazyLoop | null> | null = null;
   private bicaTom = 1; // (a altura da última bica: saindo de perto, ela some sem mudar de altura)
   private c4Tick() {
     const want = !!this.vg || this.contoN > 0 || (this.amb.chapter ?? 1) >= 4;
@@ -1127,6 +1131,13 @@ export class Sfx {
       calha: mk('c5_calha', { lp: 4200, pan: true, verb: [this.space, 0.3] }),
       calhaL: mk('c5_calha', { lp: 1600, pan: true, verb: [this.verbSend, 0.8] }),
       ressoa: mk('c5_polida', { lp: 300, verb: [this.verbSend, 0.9] }),
+      // (s13: o corpo do jogador no fundo da calha, a água que ele empurra, e o ar no ouvido. As gravações já estavam aqui: o pano na pedra, a água correndo, o vento)
+      corpo: mk('c5_assento', { lp: 1700, pan: true, verb: [this.space, 0.15] }),
+      rego: mk('agua_corre', { lp: 2600, pan: true, verb: [this.space, 0.25] }),
+      ar: mk('wind', { lp: 1200, pan: true }),
+      // (s16: a luz que corre pelas placas, o mesmo fio de vidro do rastro; e o elevador de pedra nos ferros dele)
+      orbe: mk('c4_brilho', { lp: 4200, pan: true, verb: [this.space, 0.4] }),
+      elev: mk('lift_run', { lp: 1100, pan: true, verb: [this.space, 0.4] }),
     };
   }
   // (do `ambientTick`, ~10 vezes por segundo) as águas e o cristal por perto, e o ar da caverna em volta das ruínas
@@ -1332,11 +1343,12 @@ export class Sfx {
     const g = ac.createGain();
     let fi = opts.fadeIn ?? 0.01;
     let fo = opts.fadeOut ?? 0.3;
-    let hold = opts.hold ?? b.duration / s.playbackRate.value - fi - fo;
+    const dura = Math.max(b.duration, NOTA_DUR[instName] ?? 0) / s.playbackRate.value; // (o silêncio do fim saiu do arquivo; o envelope é o de antes)
+    let hold = opts.hold ?? dura - fi - fo;
     // (as notas longas gravadas, coro, cordas, baixo, acabam ainda soando, sem cauda: se o envelope pedido passa do fim da gravação, a nota é
     // cortada no meio do som. Encolhe o envelope para ele chegar a zero antes; acontecia no coro da música do menu, entrada e saída de 1,6 s
     // numa nota de ~3 s, DESIGN.md §79)
-    const len = b.duration / s.playbackRate.value - 0.04;
+    const len = dura - 0.04;
     if (fi + Math.max(0, hold) + fo > len) {
       hold = Math.max(0, len - fi - fo);
       if (fi + fo > len) {
@@ -1677,13 +1689,15 @@ export class Sfx {
         // (15/12, a s17) os três altares RIMAM: o mesmo coro, o mesmo violoncelo, os mesmos três sinos e a mesma celesta (o Peso, o Eco e a Troca:
         // o jogador reconhece o ritual). No da TROCA (`key` 'f4', a face 4), as notas trocam de lugar: o 1º e o 2º sino (Mi antes do Lá) e as duas
         // do meio da celesta; as mesmas notas, na outra ordem. Nos outros altares, como sempre foi
+        // No do ATRAVESSAR ('f6', fim do capítulo 5), as mesmas notas descem: o capítulo inteiro foi para baixo
         const troca = key === 'f4';
+        const desce = key === 'f6';
         this.duckMusic(0.4, 3, 2.5);
         this.fxNote('choir_aahs', 57, 0.22, 0, 0.9);
         this.fxNote('choir_aahs', 64, 0.16, 0.25, 0.9);
         this.fxNote('cello', 33, 0.4, 0, 0.9);
-        (troca ? [76, 69, 81] : [69, 76, 81]).forEach((m, i) => this.fxNote('tubular_bells', m, 0.26, 0.5 + i * 0.3, 0.9));
-        (troca ? [84, 91, 88, 96] : [84, 88, 91, 96]).forEach((m, i) => this.fxNote('celesta', m, 0.18, 1.2 + i * 0.1, 0.8, 0.3));
+        (troca ? [76, 69, 81] : desce ? [81, 76, 69] : [69, 76, 81]).forEach((m, i) => this.fxNote('tubular_bells', m, 0.26, 0.5 + i * 0.3, 0.9));
+        (troca ? [84, 91, 88, 96] : desce ? [96, 91, 88, 84] : [84, 88, 91, 96]).forEach((m, i) => this.fxNote('celesta', m, 0.18, 1.2 + i * 0.1, 0.8, 0.3));
         break;
       }
       case 'altarOpen':
@@ -2388,7 +2402,8 @@ export class Sfx {
   //    notas), bem baixo. `pa` e `pb` = de que lado está cada casa. O peso de cada coisa que chega é da sala (`som`, audioCap4.ts `pousa`);
   //  · DESFAZER: a borracha no ✕ e a pedra BAIXA, abafada: não aconteceu nada;
   //  · o QUIQUE: o dado bate e volta, e a pedra não anda (um baque morto). Sempre igual: não diz por quê
-  troca(ev: 'marca' | 'desfaz' | 'troca' | 'quica', pa = 0, pb = 0) {
+  //  · `fundo` (s15 do cap. 5): deste lado nada mudou, só no reflexo: a mesma Troca, apagada, como se viesse de debaixo da água
+  troca(ev: 'marca' | 'desfaz' | 'troca' | 'quica', pa = 0, pb = 0, fundo = false) {
     const ac = this.ac;
     if (!ac || this.mode === 2) return;
     const ALTO = 1.2;
@@ -2413,6 +2428,12 @@ export class Sfx {
         const d = a <= b ? 0.35 : -0.35;
         a = Math.max(-0.7, Math.min(0.7, m - d));
         b = Math.max(-0.7, Math.min(0.7, m + d));
+      }
+      if (fundo) {
+        this.sample('c4_troca', 0.5, 0.74, 0.06, 0.7, (a + b) / 2, 560, C4_AT.vai[0], C4_AT.vai[1] / 0.74, true);
+        this.sample('c4_troca', 0.6, BAIXO * 0.74, 0.5, 0.9, b, 620, C4_AT.poe[0], C4_AT.poe[1] / 0.67, true);
+        this.sample('c4_troca', 0.52, ALTO * 0.74, 0.64, 0.9, a, 700, C4_AT.poe[0], C4_AT.poe[1] / 0.89, true);
+        return;
       }
       this.corre('c4_troca', 0.95, a, b);
       this.corre('c4_vai_rev', 0.85, b, a);
@@ -2458,11 +2479,13 @@ export class Sfx {
   // A LAMPARINA NO TRILHO (s7) e A PEDRA NO CHÃO POLIDO (s8, docs/cap5/som.md), chamadas a cada quadro enquanto correm (`CORRE5`, audioCap5.ts): um laço de cada,
   // e se duas coisas o pedem ao mesmo tempo (a lamparina grande e a pequena) vale a mais forte. Sem chamada por 0,15 s, calam;
   // e na hora, se ela bateu ou chegou (`cap5`, PARA5)
-  private corridaV = { trilho: { em: -9, v: 0, pan: 0, r: 1, lp: 4000 }, polida: { em: -9, v: 0, pan: 0, r: 1, lp: 2000 }, assento: { em: -9, v: 0, pan: 0, r: 1, lp: 2000 }, calha: { em: -9, v: 0, pan: 0, r: 1, lp: 2000 }, calhaL: { em: -9, v: 0, pan: 0, r: 1, lp: 2000 }, ressoa: { em: -9, v: 0, pan: 0, r: 1, lp: 300 } };
+  private corridaV = { trilho: { em: -9, v: 0, pan: 0, r: 1, lp: 4000 }, polida: { em: -9, v: 0, pan: 0, r: 1, lp: 2000 }, assento: { em: -9, v: 0, pan: 0, r: 1, lp: 2000 }, calha: { em: -9, v: 0, pan: 0, r: 1, lp: 2000 }, calhaL: { em: -9, v: 0, pan: 0, r: 1, lp: 2000 }, ressoa: { em: -9, v: 0, pan: 0, r: 1, lp: 300 }, corpo: { em: -9, v: 0, pan: 0, r: 1, lp: 1700 }, rego: { em: -9, v: 0, pan: 0, r: 1, lp: 2600 }, ar: { em: -9, v: 0, pan: 0, r: 1, lp: 1200 }, orbe: { em: -9, v: 0, pan: 0, r: 1, lp: 4200 }, elev: { em: -9, v: 0, pan: 0, r: 1, lp: 1100 } };
   private corrida(key: string, v: number, pan: number) {
     if (!this.ac) return;
     const now = this.ac.currentTime;
-    const [qual, vol, r, lp] = CORRE5[key];
+    const [qual, vol, r0, lp] = CORRE5[key];
+    // (s13: quem escorrega sobe um pouco de altura com a velocidade; 1 = a da calha solta)
+    const r = qual === 'corpo' || qual === 'rego' || qual === 'ar' ? r0 * (0.84 + 0.16 * Math.min(1.5, v)) : r0;
     const c = this.corridaV[qual];
     if (now - c.em < 0.05 && c.r !== r && c.v > vol * v) return;
     // (v < 1 = mais longe: também mais abafada)
@@ -2472,12 +2495,12 @@ export class Sfx {
   private entaoTick(now: number) {
     const L = this.c4L;
     if (!L) return;
-    for (const k of ['trilho', 'polida', 'assento', 'calha', 'calhaL', 'ressoa'] as const) {
+    for (const k of ['trilho', 'polida', 'assento', 'calha', 'calhaL', 'ressoa', 'corpo', 'rego', 'ar', 'orbe', 'elev'] as const) {
       const q = L[k];
       const c = this.corridaV[k];
       const on = this.mode !== 2 && !this.amb.paused && now - c.em < 0.15;
       if (!q || (!on && !q.playing)) continue;
-      q.set(on ? c.v : 0, now, k === 'ressoa' ? 0.6 : on ? 0.035 : 0.02, c.r);
+      q.set(on ? c.v : 0, now, k === 'ressoa' ? 0.6 : k === 'corpo' || k === 'rego' || k === 'ar' || k === 'orbe' || k === 'elev' ? 0.12 : on ? 0.035 : 0.02, c.r);
       if (!on) continue;
       q.lp.frequency.setTargetAtTime(c.lp, now, 0.1);
       q.pan?.pan.setTargetAtTime(Math.max(-1, Math.min(1, c.pan)) * 0.75, now, 0.06);
@@ -3090,10 +3113,10 @@ export class Sfx {
     if (!b) return;
     this.dbg(`step_${surface}_${side}`);
     // (wet = pedra molhada, capítulo 2: o passo de pedra com a película de água; um pouco mais claro e com um pouco mais de eco)
-    const vol = { stone: 0.36, stair: 0.42, rubble: 0.4, rug: 0.4, plate: 0.5, water: 0.42, wet: 0.38 }[surface];
-    const rate = { stone: 0.94, stair: 0.9, rubble: 0.95, rug: 0.86, plate: 0.84, water: 0.9, wet: 0.93 }[surface];
-    const cut = { stone: 2600, stair: 2300, rubble: 3600, rug: 700, plate: 950, water: 2400, wet: 4200 }[surface];
-    const verb = { stone: 0.16, stair: 0.18, rubble: 0.14, rug: 0.03, plate: 0.14, water: 0.12, wet: 0.18 }[surface];
+    const vol = { stone: 0.36, stair: 0.42, rubble: 0.4, rug: 0.4, plate: 0.5, water: 0.42, wet: 0.38, raso: 0.3 }[surface];
+    const rate = { stone: 0.94, stair: 0.9, rubble: 0.95, rug: 0.86, plate: 0.84, water: 0.9, wet: 0.93, raso: 1 }[surface];
+    const cut = { stone: 2600, stair: 2300, rubble: 3600, rug: 700, plate: 950, water: 2400, wet: 4200, raso: 2600 }[surface];
+    const verb = { stone: 0.16, stair: 0.18, rubble: 0.14, rug: 0.03, plate: 0.14, water: 0.12, wet: 0.18, raso: 0.3 }[surface];
     this.stepHist.push({ t: now, b, rate, cut, vol, side });
     if (this.stepHist.length > 8) this.stepHist.shift();
     const s = ac.createBufferSource();
@@ -4482,6 +4505,14 @@ export class Sfx {
     if (this.real) this.ch2Inst(this.musicScene === 'game' ? musicCh(this.l2 ? this.phraseCh : (this.amb.chapter ?? 1)) : 0);
     if (this.musicScene !== 'game' || !this.inst.cello || this.inst.cello.bufs.size === 0) return;
     const g = this.gm;
+    if (this.amb.semMusica) {
+      // (uma sala em que o silêncio é a cena: a frase sai por baixo em uns 4 s, e a próxima só vem um tempo depois de o jogador sair dali)
+      if (g.st !== 'rest') this.laneTo('game', 0, 1.3, now);
+      g.st = 'rest';
+      g.until = Math.max(g.until, now + 14);
+      this.l2 = null;
+      return;
+    }
     if (g.st === 'rest') {
       if (now < g.until) return;
       if (this.real && !this.ch2Ready(musicCh(this.amb.chapter ?? 1))) return; // (a frase espera os instrumentos dela: menos de 1 s)
@@ -4589,6 +4620,19 @@ export class Sfx {
     const cycles = this.amb.quiet ? 1 : first ? 2 : 1 + Math.floor(Math.random() * 2);
     this.phraseCh = this.amb.chapter ?? 1;
     const mc = musicCh(this.phraseCh);
+    if (mc === 5) {
+      // o capítulo 5, «Degrau por Degrau» (music5.ts): uma descida só, inteira, de ~2min20, com o fim dela
+      const p = phrase5();
+      this.l2 = p.notes;
+      this.l2i = 0;
+      this.l2At = now + 0.2;
+      this.l2Len = p.len;
+      g.st = 'play';
+      g.phraseEnd = this.l2At + p.len - 22;
+      this.echoTime(0.8);
+      this.laneTo('game', 1, 1.2); // (o tema é a primeira coisa que se ouve)
+      return;
+    }
     if (mc >= 2) {
       // o capítulo 2, «O Contrapeso» (music2.ts, DESIGN.md §116): voltas de 80 s; o 3, «De Novo» (music3.ts, §242): ~101 s; o 4, «Água na
       // Pedra» (music4.ts, §242): 108 s. Uma volta ou duas (a 1ª frase e as áreas livres, uma); a coda (~14 s) vem na lista

@@ -965,3 +965,143 @@ No patamar da entrada, de frente para quem chega: uma pedra com a palavra e uma 
 
 ### 14.10 O lugar e o orçamento (mundo: x = 76 + x, y = 104 + z)
 16 × 18 m, chão -129, teto -120. Entra-se pelo oeste, a -128, num patamar; sai-se pelo leste, no chão. Cumpre: o achado de FOGO e a folha p44. A porta acaba numa luz enquanto a s15 («Quase Sem Som») não existe.
+
+## 15. s15 · «Quase Sem Som» (na tela, «Pé Ante Pé») · o que só o chão mostra · faixa 3 · gema 3 (C11) · `tools/verify_c5_quasesemsom.mjs`
+
+### 15.1 O que se vê
+O chão é água parada, e a sala se vê inteira nele. Na parede do leste, uma linha de números: «_ ACIMA _ ACIMA _ ACIMA _ ACIMA _ CONFIRMADO», com um nicho em cada ponta. Diante dela, lanternas com número, cada uma a uma altura. A verga: **ACIMA E ABAIXO DIZER VERDADE ENTÃO ABRIR CONFIRMADO**.
+No reflexo há coisas que em cima não há: as lanternas estão noutras alturas, a primeira pedra tem outro número, o nicho do sul tem uma pedra (em cima está vazio), quatro ecos parados e cinco estrelas.
+
+### 15.2 As regras (`src/scene/espelhoRegra.js`; todas se veem acontecer)
+1. A **Troca** muda duas casas de lugar nos dois mundos ao mesmo tempo.
+2. Uma pedra não troca com um lugar vazio (a regra aprovada da Troca), e isso vale **em cada mundo**. O nicho do norte (x) só tem pedra em cima: trocar com ele muda só em cima. O do sul (y) só tem pedra no reflexo: muda só no reflexo.
+3. O julgamento é na porta do norte, «Tentar abrir»: a linha de cima tem de dizer a verdade sobre as lanternas de cima, e a do reflexo sobre as do reflexo.
+
+### 15.3 A ideia, e as hipóteses que caem
+Cai «o que se vê é o que há»: o reflexo não copia a sala, é outro lugar, e a porta quer os dois. Cai também que o nicho vazio não serve. E a leitura: a pedra ACIMA, virada no chão, é ABAIXO, risco por risco; a linha do reflexo continua verdadeira lida do jeito dela.
+
+### 15.4 A solução
+Em cima, do alto para baixo, **4 1 5 2 0**; no reflexo, **0 5 3 1 4**. Primeiro a de cima, com o nicho x; depois a do reflexo, só pelo nicho y. Mínimo: 7 trocas.
+
+### 15.5 Os erros prováveis, e o que cada um mostra
+Só a parede arrumada: recusa. Quem depois arruma o reflexo trocando casa com casa desarruma a parede, e vê: é daí que se descobre para que servem os nichos. Entre os dois nichos o dado quica. A recusa devolve os dois mundos ao começo.
+
+### 15.6 A sorte (medida)
+518.400 arranjos, **1** abre. Quem acerta em cima e chuta o reflexo: 1 em 720, 2,5 h em média, 10 vezes os 15 min de pensar. Sem o nicho x ou sem o y, a resposta não se alcança. **O ponto fraco:** quem já viu as duas linhas e só hesita no sentido em que se lê a do reflexo tem duas respostas a testar.
+**Nota:** I 3 · O 2 · M 2 · Inf 2 · F 3 = 12, faixa 3.
+
+### 15.7 A gema 3: a constelação C11
+No chão, nove anéis (3 × 3). Do anel do meio, cada estrela do reflexo cai dentro de um anel: quatro pontas e uma sozinha no centro. São os cinco pontos de VER. Com o Deslizar, o rastro liga as quatro pontas em losango (1-3-7-5-1, em qualquer sentido, de qualquer ponta). O nicho do sul, sob ESCREVER ENTÃO ABRIR CONFIRMADO, abre-se sozinho. Não há recusa.
+
+### 15.8 O custo do espelho
+Não usa a `Sonda` nem uma segunda imagem: o reflexo é a mesma malha virada, sob um chão meio transparente. Funciona igual no PC e no celular, porque a sala depende dele. O preço são os triângulos da sala desenhados duas vezes; **o desempenho não foi medido**.
+
+### 15.9 O que a arte não pode mudar
+- O chão transparente o bastante para se ler um número do reflexo, a ordem de desenho (`renderOrder`) e a cópia por malha. Peça nova que se mexe tem de ser copiada também.
+- As posições da linha, dos nichos, das lanternas (0,9 m ou mais entre alturas) e dos nove anéis; as estrelas a 4 m por baixo do chão, a do meio diferente.
+- As diferenças entre os mundos são **só** as da ficha: qualquer outra vira pista falsa. Ondas no chão, só se não tremerem as palavras.
+- Os quatro ecos do reflexo ficam parados e não se tocam.
+
+### 15.10 O lugar e o orçamento (mundo: x = 95,2 + x, y = 104 + z)
+14,4 × 22 m, chão -130, teto -120. Entra-se pelo oeste, a -129; sai-se pelo norte. Cumpre: a gema 3 e a C11.
+
+## 16. s16 · «Cinco Linhas» (na tela, «Nó na Garganta») · o dado é a palavra · faixa 4 · o altar do Atravessar · `tools/verify_c5_cincolinhas.mjs`
+
+### 16.1 O que se vê
+Um salão, com o altar no alto, atrás de um parapeito. No chão, **oito placas lisas** em fila, ligadas por um sulco até a porta; o sulco começa numa alavanca, no meio do salão. Na porta, cinco linhas: cinco copos de chama e, ao lado, IGUAL e um número: **1 3 3 2 2**. A verga: **TODOS DIZER VERDADE ENTÃO ABRIR CONFIRMADO**.
+
+### 16.2 As regras (`src/scene/cincoRegra.js`; todas se veem acontecer)
+1. O dado pousado numa placa deixa nela a palavra da face que ficou para cima. Outra face por cima a substitui.
+2. A alavanca solta a luz, que lê as placas na ordem. Uma barra acesa na porta mostra a linha da vez (começa na primeira).
+3. **ACENDER**: mais uma chama na linha (depois da quinta, volta a nenhuma). **IGUAL**: a linha fica com tantas chamas quantas a de cima. **EM VEZ DE**: troca as chamas com a de cima. **ENTÃO**: passa à linha seguinte. **DE NOVO**: tudo o que veio antes, desde a primeira placa, acontece outra vez, a partir de onde a luz está.
+4. Placa lisa, ou uma sexta linha: a luz morre.
+5. O julgamento é o fim da leitura. Errado: a Casa recusa, as placas ficam lisas e as chamas se apagam.
+
+### 16.3 A ideia, e as hipóteses que caem
+As faces deixam de ser ferramentas e viram **palavras de uma frase**. Nas outras salas o dado faz; aqui ele diz, e quem faz é a porta. Cai que há uma placa para cada coisa: chama por chama são 15 palavras, e há oito placas. Cai que DE NOVO repete só a palavra de antes. E um segundo DE NOVO repete também o primeiro.
+
+### 16.4 A solução
+**ACENDER · ENTÃO · ACENDER · ACENDER · DE NOVO · DE NOVO · EM VEZ DE · IGUAL.** São 21 passos. Depois do segundo DE NOVO a porta diz 1 3 3 3 2; EM VEZ DE faz 1 3 3 2 3; IGUAL faz 1 3 3 2 2.
+
+### 16.5 Os erros prováveis, e o que cada um mostra
+A frase errada se lê inteira, placa a placa, com a porta obedecendo: é aí que se aprende cada palavra. Só no fim a Casa recusa, sem dizer onde. IGUAL antes de EM VEZ DE, a troca mais provável das duas últimas, recusa.
+
+### 16.6 A sorte (medida)
+390.625 frases, **1** abre. Tirando qualquer uma das cinco faces, nenhuma abre. A tentativa custa 58 s (estimativa), e pensar, uns 35 min (estimativa).
+- Quem já sabe as oito palavras e não a ordem: 3.360 ordens, 27 h em média.
+- Quem já entendeu a dobra (um ENTÃO e dois DE NOVO) e testa o resto: 40.824 frases, 14 dias.
+- Quem muda uma ou duas placas e fica com a melhor: 10.442 corridas, 7 dias em média; os 5% com mais sorte, 13 h.
+**Nota:** I 3 · O 3 · M 3 · Inf 2 · F 3 = 14, faixa 4, a mais alta do capítulo.
+
+### 16.7 O altar, o fecho e o elevador
+A laje desce e uma escada atrás dela sobe ao altar. O ritual é o de sempre (`c2altareco.ts`): a linha 5, SENTENÇA ENTÃO FOGO BOATO, sob as quatro já lidas; o ATRAVESSAR; a **face 6** (marco `atravessar`). A porta do oeste se abre; ao sair vem o cartão «CINCO · A Ordem» (marco `cap5`). O elevador de pedra sobe 24 m com quem pisa nele, sai no corredor entre a s3 e a beira, por uma parede que só se abre com a face 6, e ali a tela «continua» aparece uma vez (marco `fim5`). Dali o jogo segue.
+
+### 16.8 O que a arte não pode mudar
+- As oito placas (posição, 0,92 m, lisas e iguais), a alavanca, o sulco e a ordem de leitura; a palavra na placa legível de pé, do lado do sul.
+- As cinco linhas inteiras à vista de onde se puxa a alavanca; a chama acesa distinta do copo vazio; a barra da linha da vez.
+- O tempo da luz (0,5 s por placa) e a porta que desce inteira.
+- O poço, os dois vãos dele, a laje que sobe e o vão do corredor em cima, no corredor da s3 (`c5frionospes.ts`): até a face 6, uma laje o fecha.
+- A alavanca no meio, diante da porta: quem a puxa tem a frase e as cinco linhas à frente.
+- Nada que lembre o Juiz, LANÇAR, ou a Casa como dado.
+
+### 16.9 O lugar e o orçamento (mundo: x = 94,2 + x, y = 78 + z; o 0 da sala é -128)
+16,4 × 22 m, chão -132, teto -117. Entra-se pelo sul, a -130; sai-se pelo oeste, a -128. Cumpre: o altar, a linha 5, a face 6, o cartão e o elevador.
+
+### 16.10 O jogo salvo e recarregado (s15, s16, o elevador e o corredor da beira) · `tools/verify_c5_salvo.mjs`
+O teste planta um jogo salvo, carrega, joga, salva pelo jogo, recarrega e compara. Casos: a s15 no meio (com a gema 3 já pega) e resolvida; a s16 no meio, resolvida antes do altar, no meio do ritual e já com a face 6; o elevador embaixo, no meio, quase no alto e no alto; a soleira de cima; o corredor da beira.
+- **O que quebrava:** salvo no meio da viagem do elevador, o jogo voltava com a laje embaixo, sem chão nos pés do jogador, e a Casa o punha no começo da sala. Agora a laje nasce na altura salva e segue para cima (`c5cincolinhas.ts`, `acordou`).
+- **Como as outras salas:** no meio de um puzzle a sala volta ao começo, com o jogador onde estava; a gema, a face e a porta aberta ficam; o ritual do altar, interrompido, recomeça da pedra rachada.
+
+## 17. A gema 4 · o segredo de volta em «O Fogo que Corre» (cap. 1, s20) · faixa 4 · `tools/verify_c5_gema4.mjs` (e `verify_c5_gema4_jogo.mjs`, no navegador)
+
+### 17.1 O que se vê
+Nada, sem a face 5 (e sem `?cap5=1`): a sala é a do capítulo 1. Com ela, e com a sala já resolvida, a Casa reabasteceu os nove braseiros, e o título a giz que sempre esteve no alto da entrada, por dentro, SEGUIR (o mesmo glifo de ENTÃO), aparece no meio de uma frase inteira: «ACENDER UM **ENTÃO** ACENDER TODOS TEMPO CONFIRMADO». Ao lado da entrada, um nicho fechado. A porta fica aberta o tempo todo.
+**O motivo para voltar já existe hoje:** SEGUIR naquela parede, nos autos e no mapa do caderno, e o pensamento da face 5 («Esse eu já tinha visto.»). Nenhum aviso novo.
+
+### 17.2 As regras (`src/scene/calhasRegra.js`; todas se veem acontecer)
+1. As doze canaletas servem de calha ao dado de ENTÃO. **O empurrão o leva para baixo ou para cima**, só entre plataformas ligadas por uma canaleta. O dado para diante do braseiro.
+2. A luz do rastro anda na mesma velocidade e acende cada braseiro a que chega; num que já arde ela para, como em toda sala do Deslizar.
+3. O resto é o da sala: o fogo corre pelas canaletas só para baixo (1, 2 ou 3 s), cada braseiro queima 6,5 s (o do centro, 5,75 s) e uma vez só.
+4. Os nove ardendo no mesmo instante, com **um só** aceso pela mão: o nicho se abre. Se tudo se apaga antes disso, escuro: os braseiros se reabastecem e o rastro some. A porta não se fecha.
+
+**Detalhe meu, a confirmar:** a regra 3.1.2 de `REGRAS_FACES.md` fala do dado que desce a calha; aqui ele também sobe, porque quem o move é o empurrão, e não o peso. A §3 de lá, nos segredos de volta, já previa «as canaletas como calhas».
+
+### 17.3 A ideia, e as hipóteses que caem
+**Nesta sala o fogo só desce. Era a lei dela, dita pelo desenho e aprendida jogando.** O rastro do dado não é fogo: leva a luz canaleta acima.
+- «Acendo o mais alto e deixo correr»: nenhuma canaleta chega ao 3, ao 5 nem ao 6 (os três mais altos que ninguém alimenta). Quem começa num deles nunca acende os outros dois.
+- «Começo pelo centro», a resposta do capítulo 1: o centro é o que menos dura.
+- «O rastro refaz o caminho do fogo»: descer não acrescenta nada. O rastro só serve para subir.
+
+### 17.4 A solução
+As casas contam-se de 0 a 8, do fundo para a frente e da esquerda para a direita, para quem entra. Com ENTÃO: pousar o dado no 7 (o do meio da frente) e empurrá-lo **7→6→7→3→7→8→5**. Com DE NOVO na mão, recolher: o eco segura o rastro. Fogo no **7**. Tudo está aceso aos 6,0 s, e o primeiro só se apaga aos 6,5 s.
+A mesma ideia fecha com outras ordens: há cinco rastros de sete paradas, todos com o fogo no 7 e as mesmas três subidas (7→3, 7→6, 8→5).
+
+### 17.5 Os erros prováveis, e o que cada um mostra
+- **Fogo num dos altos (6, 3 ou 5):** os outros dois altos ficam apagados, ou pegam quando o primeiro já morreu.
+- **O rastro ao contrário, do 5 para o 8:** a luz entra pelo meio dele e o 5 não pega: o rastro tem sentido.
+- **Subir ao 6 pelo centro (4→6):** pega tudo, mas o 7 se apaga 0,42 s antes.
+- **Dois acesos com a mão:** a frase diz UM; o nicho não se mexe.
+
+### 17.6 A sorte (medida)
+| Estratégia | Custo |
+|---|---|
+| ao acaso, no tamanho de rastro mais feliz (9 paradas) | 1 em 2.380 (com 7 paradas, 1 em 12.470) |
+| as nove ignições sem rastro | nenhuma abre |
+| comparar e mudar (fica com o que mais acende junto) | 1.591 tentativas de 65 s, 28,7 h: 86 vezes o tempo de pensar (20 min, estimado); os 5% com mais sorte, 2 h |
+Das 887.076 tentativas possíveis (todo rastro de até 9 paradas × as nove ignições), abrem 297, e todas dizem a mesma ideia.
+**Ponto fraco:** quem já desenhou o rastro das três subidas e só não sabe onde pôr o fogo tem nove braseiros a testar, uns 10 min. E a folga é de 0,50 s: não depende da mão, mas pede que ninguém mude os tempos da sala.
+
+### 17.7 O que a arte não pode mudar
+- As medidas da sala do capítulo 1 (o verificador as compara com `calhasRegra.js`); `PESA` 1,15, que deixa claro o erro de subir pelo centro.
+- A frente de cada braseiro livre até 1,1 m do centro dele (a parada do dado), e a vista da entrada para as nove plataformas.
+- A frase talhada em volta do título a giz (x de -3 a 2, y 3,25; só o SEGUIR é giz: `textos.md` §18.3) e o nicho (x 3,6, y 1,35), na parede da entrada, por dentro.
+
+### 17.8 O que o motor ganhou
+- `Room.calha(a, b)` (`types.ts`, `engine/entao.ts`): paradas em alturas diferentes ligadas por um sulco; o dado, a fita de luz e o pulso seguem o caminho dele. Uma sala sem `calha` fica como era.
+- `FireExtra.volta` (`fire.ts`): uma sala de braseiros já resolvida que volta a servir. A recusa refaz só as peças, e a porta fica aberta.
+- Quem resolve a sala tendo já a face 5 vê os quatro cantos acesos, como sempre: a Casa só reabastece com o jogador fora dela, ou no jogo que volta.
+
+- **O link de teste:** `?cap5=1&ir=seguir` abre a sala já resolvida, com a face 5 na mão (`engine/ir.ts`).
+
+### 17.9 O orçamento
+Cumpre a gema 4 da planta (`gems.ts`, id `seguir`). A C5, a folha p18 e a solução do capítulo 1 não mudaram.

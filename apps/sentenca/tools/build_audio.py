@@ -1931,6 +1931,53 @@ if want('c5_descida'):
     bate = mix((nrm(q(f'{BF}/bfh1_wood_hit_01.ogg', 0.95, 100, 1400, 0.18, 0.12)), 0, 0), (st(3, 0.6, 2200), 0.002, -8))
     fundo = mix((pot(0.62), 0, 0), (st(3, 0.5, 2400), 0, -4), (st(1, 0.6, 2400), 0.16, -8), (st(2, 0.56, 2200), 0.29, -12), (pot(0.7), 0.3, -13), (st(1, 0.7, 2200), 0.4, -17))
     wr(at([(cut(nrm(no), 0.3, 0.1), 0, -2), (sobe, 0.35, -12), (cut(nrm(bate), 0.2, 0.08), 0.69, -6), (cut(nrm(fundo), 0.8, 0.2), 0.95, -3)], 1.8), 'c5_descida')
+# ══ 30ª leva: AS SALAS 13 E 14 DO CAPÍTULO 5, «Frio na Barriga» e «Terra Firme» (docs/cap5/som.md) ══════════════════════════════
+# O CORPO NA CALHA MOLHADA (c5_lago.mp3, três partes). O escorregar em si são três laços que o jogo já tinha (o pano na pedra, a água correndo, o vento), que o motor leva pela
+# velocidade. 0: SENTA (0,7 s): o corpo desce para o fundo, o pano assenta e a água cede em volta; 0,8: A ONDA (0,95 s): na curva, a água sobe a parede e cai de volta; 1,85: O LAGO
+# (2,5 s): o corpo entra na água rasa e para, a onda se abre, e escorre
+if want('c5_lago'):
+    S1 = lambda r, f: fade(rd(p('balde_splash1.wav'), 0.51, 1.0, rate(r, f)), 0.004, 0.4)
+    S2 = lambda r, f: fade(rd(p('balde_splash2.wav'), 0.63, 1.0, rate(r, f)), 0.004, 0.4)
+    ag = lambda n, r, f: fade(rd(f'{AG}/{n}.ogg', af=rate(r, f)), 0.004, 0.15)
+    couro = nrm(fade(atk(rd(K + '/dropLeather.ogg', af=rate(0.62, 'highpass=f=60,lowpass=f=900'))), 0.012, 0.2)[:int(0.4 * SR)])
+    pano = nrm(fade(level(active(rd(K + '/cloth2.ogg', 0, None, rate(0.7, 'highpass=f=160,lowpass=f=2000')), -26), 0.05, 0.6)[:int(0.5 * SR)], 0.06, 0.25))
+    senta = cut(mix((pano, 0, -5), (couro, 0.1, 0), (nrm(ag('splash_13', 0.55, 'highpass=f=180,lowpass=f=1900')), 0.1, -9)), 0.7, 0.25)
+    onda = shape(mix((rmsn(level(ag('loop_water_01', 0.7, 'highpass=f=200,lowpass=f=2300')[:int(1.0 * SR)], 0.12, 0.5)), 0, 0), (nrm(S2(0.62, 'highpass=f=150,lowpass=f=1700')), 0.3, 2))[:int(0.95 * SR)],
+                 [(0, 0), (0.26, 0.9), (0.42, 1), (0.95, 0)])
+    abre = shape(xcat([rmsn(level(ag(f'loop_water_0{k}', 0.72, 'highpass=f=170,lowpass=f=2600'), 0.15, 0.6))[:int(1.3 * SR)] for k in (1, 3)], 0.3)[:int(2.2 * SR)], [(0, 0), (0.1, 1), (0.7, 0.5), (2.2, 0)])
+    gota = lambda t, r: fade(trim(rd(p('water drops.mp3'), t - 0.03, 0.62, rate(r, 'highpass=f=300,lowpass=f=4200')), -40), 0.003, 0.3)[:int(0.5 * SR)]
+    chega = mix((nrm(S1(0.62, 'highpass=f=90,lowpass=f=2800')), 0, 0), (nrm(ag('splash_04', 0.62, 'highpass=f=70,lowpass=f=1500'))[:int(1.3 * SR)], 0, -3), (nrm(couro), 0.02, -7), (abre, 0.12, 6),
+                (nrm(gota(21.78, 0.85)), 1.35, -17), (nrm(gota(21.78, 1.05)), 1.72, -20), (nrm(gota(21.78, 0.75)), 2.02, -21))
+    wr(at([(nrm(senta), 0, -5), (nrm(onda), 0.8, -6), (cut(nrm(chega), 2.5, 0.4), 1.85, -1)], 4.4), 'c5_lago', br='48k')
+# A PEDRA QUE CAI NA FOGUEIRA (c5_cinza.mp3, quatro partes): a mesma pedra em três chãos, e o ouvido diz qual. 0: NA LENHA CRUA (0,95 s): madeira oca, as achas pulam nos cavaletes e
+# assentam; 1,05: NO FOGO (1,45 s): o baque, a chama esmagada num sopro grave, e a brasa que chia embaixo; 2,6: NA CINZA (1,3 s): quase sem golpe, fofo, e o pó que sobe e desce;
+# 4,0: DE VOLTA (1,75 s): a Casa desfaz tudo: o pó ao contrário e as achas se juntando, até parar (as correntes, o motor põe por cima)
+if want('c5_cinza'):
+    q = lambda src, r, hp, lp, L, fo: nrm(fade(atk(rd(src, af=rate(r, f'highpass=f={hp},lowpass=f={lp}'))), 0, fo)[:int(L * SR)])
+    massa = lambda lp: q(p('boulder_drop.ogg'), 0.9, 45, lp, 0.4, 0.2)
+    toc = lambda n, r, lp=2600: q(f'{WM}/{n}.ogg', r, 110, lp, 0.3, 0.2)
+    lenha = cut(mix((toc('wood_misc_06', 0.8, 1900), 0, 0), (toc('wood_hit_07', 0.62), 0.004, -2), (massa(500), 0, -5), (toc('wood_misc_08', 0.7), 0.13, -9), (toc('wood_hit_03', 0.6), 0.25, -13), (toc('wood_misc_08', 0.56), 0.41, -16),
+                    (toc('wood_hit_07', 0.85), 0.56, -20)), 0.95, 0.3)
+    snap = lambda t0: nrm(fade(rd(p('fire-1.wav'), t0 - 0.006, 0.07, 'highpass=f=1000,lowpass=f=5000'), 0.002, 0.04))
+    sopro = nrm(fade(rd(fst(12), 0, 1.0, rate(0.75, 'highpass=f=60,lowpass=f=1500')), 0.01, 0.45))
+    brasa = nrm(shape(rd(p('x', 'steam_hisses', 'steam hisses - Marker #1.wav'), 0.05, 1.2, rate(0.6, 'highpass=f=700,lowpass=f=3200'))[:int(1.3 * SR)], [(0, 0), (0.12, 0.6), (0.3, 1), (1.3, 0)]))
+    fogo = cut(mix((massa(900), 0, 0), (q(f'{BF}/bfh1_hit_02.ogg', 0.9, 45, 700, 0.5, 0.3), 0, -5), (sopro, 0.015, -3), (brasa, 0.1, -13), (snap(0.509), 0.09, -14), (snap(1.122), 0.21, -17), (snap(0.509), 0.42, -21)), 1.45, 0.4)
+    po = lambda n, r, lp, L: shape(rmsn(level(rd(f'{FZ}/Fantozzi-Sand{n}.flac', af=rate(r, f'highpass=f=260,lowpass=f={lp}')), 0.05, 0.7))[:int(L * SR)], [(0, 0), (0.05, 1), (L * 0.35, 0.5), (L, 0)])
+    pos = [(po('L1', 0.4, 2400, 0.9), 0.02, -6), (po('R2', 0.36, 1900, 1.0), 0.16, -11), (po('L3', 0.42, 1700, 0.8), 0.45, -17)]
+    fofo = q(K + '/dropLeather.ogg', 0.5, 45, 420, 0.4, 0.25)
+    cinza = cut(mix((fofo, 0, 2), (massa(260), 0, -3), *pos), 1.3, 0.4)
+    volta = shape(cut(mix((fade(cinza, 0, 0.1)[::-1].copy(), 0.25, 0), (lenha[::-1].copy(), 0.6, -9)), 1.75, 0.05), [(0, 0), (0.9, 0.7), (1.52, 1), (1.6, 0.25), (1.75, 0)])
+    wr(at([(nrm(lenha), 0, -2), (nrm(fogo), 1.05, -1), (nrm(cinza), 2.6, -4), (nrm(volta), 4.0, -5)], 5.8), 'c5_cinza', br='56k')
+# ══ 31ª leva: AS SALAS 15 E 16 DO CAPÍTULO 5, «Pé Ante Pé» e «Nó na Garganta» (docs/cap5/som.md) ═══════════════════════════════
+# O PÉ NUM PALMO DE ÁGUA PARADA (step_raso_l e _r, 0,42 s): ninguém chapinha: o pé entra devagar (um gole pequeno e redondo), a sola acha a pedra, e a água se fecha em volta. Sem agudo:
+# é a sala mais calada do jogo, e o passo é quase tudo o que se ouve nela
+for lado, (gole, r, sola, rs, fecha, rf) in {'l': ('splash_09', 0.78, 'step', 0.8, 'splash_13', 0.5), 'r': ('splash_10', 0.72, 'step', 0.74, 'splash_02', 0.5)}.items():
+    if want(f'step_raso_{lado}'):
+        q = lambda src, r, hp, lp, L, fi, fo: nrm(fade(rd(src, af=rate(r, f'highpass=f={hp},lowpass=f={lp}')), fi, fo)[:int(L * SR)])
+        g = nrm(fade(atk(rd(f'{AG}/{gole}.ogg', af=rate(r, 'highpass=f=120,lowpass=f=1500')), 0.02), 0.012, 0.1)[:int(0.22 * SR)])
+        s = nrm(fade(atk(rd(f'{FZ}/Fantozzi-Stone{lado.upper()}2.flac', af=rate(rs, 'highpass=f=80,lowpass=f=1100')), 0.02), 0.015, 0.12)[:int(0.2 * SR)])
+        w = nrm(shape(q(f'{AG}/{fecha}.ogg', rf, 200, 2100, 0.36, 0.03, 0.15), [(0, 0), (0.08, 1), (0.36, 0)]))
+        wr(cut(mix((g, 0, 0), (s, 0.03, -8), (w, 0.06, -11)), 0.42, 0.12), f'step_raso_{lado}', peak=-3)
 # instrumentos reais: uma nota a cada 3 semitons, tocada com playbackRate pra cobrir o resto (o nome de cada nota: `name`, na 9ª leva)
 INST = {
     'cello': (36, 66),          # C2..F#4  graves longos (as duas de cima, Mib 4 e Fá# 4: o violoncelo que sobe na troca de lugar do capítulo 4)
@@ -1964,6 +2011,23 @@ INST = {
 # (a marimba some em menos de 1 s: as gravações de 3,2 s eram quase só silêncio)
 INST_DUR = {'marimba': 1.4, 'harpsichord': 1.7}
 INST_BR = {'harpsichord': '48k'}
+# o SILÊNCIO no fim das notas que se apagam sozinhas (celesta, pizzicato, marimba, tímpano, sinos): do ponto em que a nota desceu 66 dB (e mais 0,08 s) para a frente não há o que
+# ouvir. Corta-se por quadros do MP3, sem codificar de novo: até o corte, cada amostra é a mesma. A nota guarda a duração de antes no motor (audio.ts, `NOTA_DUR`): o envelope da música
+# não muda. `aparar`, sozinho, só faz isto, nos arquivos que já estão na pasta de saída
+def aparar(f):
+    x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-f', 'f32le', '-ac', '1', '-ar', '44100', '-'], capture_output=True).stdout, np.float32)
+    w = int(0.02 * 44100)
+    e = np.array([np.sqrt((x[i : i + w] ** 2).mean()) for i in range(0, len(x) - w, w)])
+    fim = (np.where(e > abs(x).max() * 10 ** (-66 / 20))[0][-1] + 1) * 0.02 + 0.08
+    if len(x) / 44100 - fim < 0.1:
+        return
+    run(['ffmpeg', '-y', '-v', 'error', '-i', f, '-t', '%.3f' % fim, '-c', 'copy', f + '.tmp.mp3'])
+    os.replace(f + '.tmp.mp3', f)
+if ONLY == {'aparar'}:
+    for inst in INST:
+        for m in sorted(os.listdir(f'{OUT}/inst/{inst}')):
+            aparar(f'{OUT}/inst/{inst}/{m}')
+    sys.exit(0)
 # com nomes: só os sfx pedidos; `inst:<nome>` refaz um instrumento (o manifesto é atualizado, os outros ficam como estão)
 ONLY_INST = {n[5:] for n in ONLY if n.startswith('inst:')}
 if ONLY and not ONLY_INST:
@@ -1987,5 +2051,6 @@ for inst, (lo, hi) in INST.items():
                 print('sem nota', inst, name(m), r.stdout)
                 continue
         make(raw, f'{OUT}/inst/{inst}/{m}.mp3', dur=INST_DUR.get(inst), peak=-4.0, br=INST_BR.get(inst, '56k'), trim_sil=False)
+        aparar(f'{OUT}/inst/{inst}/{m}.mp3')
 json.dump(manifest, open(f'{OUT}/inst/manifest.json', 'w'))
 print('ok')

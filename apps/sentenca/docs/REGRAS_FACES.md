@@ -384,6 +384,7 @@ declarada só para ele, que não toca o estado de puzzle nenhum, e entra com a p
   plantado para o cap. 4). Restrição de história: o pedestal vazio da CHAVE continua pendendo em qualquer arranjo (a chave só volta no final Cumprir);
   depende da decisão em aberto sobre o 2º pedestal CHAVE (`HISTORIA.md` L, item 1).
 - **ENTÃO:** **O Fogo que Corre** (cap. 1, sala 20; os autos dele dizem SEGUIR, plantado para o cap. 5, `HISTORIA.md` D3): as canaletas como calhas;
+  *(feito: `docs/cap5/puzzles.md` §17; ali o empurrão leva o dado canaleta abaixo **e acima**, detalhe do enigmista: quem o move é o empurrão, não o peso)*;
   **a capa polida da C8** (cap. 2, Mirante): um polido em que o dado desliza (a gema `c8` já é de lá; o segredo novo daria uma folha, não gema);
   **Domingo** (cap. 3): o quinto sino, o caído, como peça (sem tocar a partitura do puzzle).
 - **NÃO:** **as grades «para depois» do cap. 3** (a escada de serviço da s14 até a ponte; o portão da escada de serviço na ponte 5→6): talhar nelas, já,

@@ -96,7 +96,7 @@ W('dado', 'dado', 'die', 'coisa', 1, { F, p: [0, 2, 4, 6, 8] });
 W('giz', 'giz', 'chalk', 'coisa', 1, { F, l: [[6, 2]] });
 W('parede', 'parede', 'wall', 'coisa', 2, { F, l: [[1, 7]] });
 W('pedra', 'pedra', 'stone', 'coisa', 2, { F, p: [3, 5, 7] });
-W('fogo', 'fogo', 'fire', 'coisa', 1, { F, l: [[1, 6], [6, 8], [8, 1]] });
+W('fogo', 'fogo', 'fire', 'coisa', 5, { F, l: [[1, 6], [6, 8], [8, 1]] });
 W('luz', 'luz', 'light', 'coisa', 1, { F, ring: [4], p: [1, 3, 5, 7] });
 W('livro', 'livro', 'book', 'coisa', 1, { F, l: [[0, 6], [1, 7], [2, 8]] });
 W('mesa', 'mesa', 'table', 'coisa', 1, { F, l: [[0, 2], [0, 6], [2, 8]] });

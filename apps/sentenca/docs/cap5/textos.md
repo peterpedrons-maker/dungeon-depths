@@ -1002,3 +1002,186 @@ Certas: ordem pelo verbo, o número antes da coisa é quantidade, seis símbolos
 - **AMIGO** sem achado: decidir com TRILHO, antes do capítulo em que os títulos se leem.
 - **O dado do jogador diante dela (s11):** o roteiro (C5.8) pede que ele olhe e fique quieto, e a sala ainda não faz isso. É o que deixa claro quem é «Ele».
 - **Dois lugares com a p43 antiga:** `docs/ROTEIRO_CENAS_4-7.md` C5.9 e a linha dela em `docs/CAPITULOS_4-7.md`. Vale a daqui.
+
+---
+
+## 16. As salas 13, «Frio na Barriga» (chave «O Abismo»), e 14, «Terra Firme» (chave «Cinza Fria») · 24/12
+As salas são as de `docs/cap5/puzzles.md` §§13 e 14. **Nenhum pensamento em nenhuma das duas.** A conta do capítulo continua em nove (§13.5): s4 1 · s6 2 · s8 2 · s10 3 · s11 1.
+
+### 16.1 A folha p44 (segredo da s14, só depois da nota)
+
+| pt | en | es |
+|---|---|---|
+| Às vezes o dado me olha como quem espera. / Deve querer que isto acabe. / Não sei se para mim ou para ele. | Sometimes the die looks at me like it's waiting. / It must want this to be over. / For me or for it, I can't tell. | A veces el dado me mira como quien espera. / Debe de querer que esto termine. / No sé si para mí o para él. |
+
+Medida: 9 / 11 / 10 linhas de 16 letras (cabem 13).
+- **O que mudou do roteiro (C5.11):** a 1ª linha é a mesma.
+  - **«Acho que ele quer» virou «Deve querer».** A p43, a folha anterior no caderno, acaba em «Acho.»; aqui a mesma palavra gastava aquele fim. Continua palpite: «Ele quer que acabe.», seco, confirmaria o que o jogo nunca confirma (`HISTORIA.md` B7).
+  - **«pra» virou «para».** É assim em todas as outras folhas dela («nunca mentiu para mim»).
+  - **O inglês:** «I don't know if over for me or for it» era o português com palavras inglesas.
+- **O fio das quatro:** na p41 ela fala de alguém que passou antes; na p42, de alguém atrás dela, e era ela; na p43, do corpo que sabe o que ela nega; na p44, do dado, que sabe o que ela não sabe. Cada uma está mais perto dela que a anterior.
+- **Relê a p12** («Ele nunca mentiu para mim.»). E o título desta sala é POUSAR, o que o dado quer: ninguém aponta.
+- **Não diz** qual fim, nem quem acendeu as fogueiras, nem nada do Juiz, de lançar ou da Casa. **Não ajuda no puzzle:** só se acha com as seis já acesas. **Força:** depois da nota.
+
+### 16.2 O título da s13: VIR (`vir`), em `autos.ts`
+> **Feito no motor (24/12):** a sala marca o VIR grande como título (`c5abismo.ts`), e `world.ts` não risca outro. O que se segue fica para o registro.
+
+**A regra:** as salas s6, s8, s12 e s14, que têm o título a giz no abismo, têm o mesmo nos autos (§2.1). A s13 segue a regra. Só os respiros (s4 e s10) ficam sem; ela é cena, como a s6, que tem FICAR.
+Sem isso, faltaria o glifo dela no mapa e na folha «Autos», ao lado de «Frio na Barriga», como se fosse um respiro.
+
+**A diferença:** nas outras, o giz do abismo fica do lado de fora. Nesta, a parede do abismo já é o lado de dentro: o VIR grande está em cima da entrada, onde o motor escreve os títulos. Ele não sabe disso e
+risca **outro VIR**, de meio metro, logo abaixo, no arco da boca (visto no jogo).
+
+**O que falta no motor** (`autosDa`, em `src/scene/engine/world.ts`, depois do primeiro `return`; testado só na página, sem mudar o arquivo: fica um VIR só, ele se lê do começo da calha e entra na conta dos títulos):
+```ts
+const ja = bare(room.name) === 'O Abismo' && room.inscriptions.find((x) => x.chalk && x.words.join() === word); // i18n-ok (chave)
+if (ja) {
+  ja.autos = true; // (o VIR grande já é o título: não se risca outro)
+  return;
+}
+```
+
+### 16.3 Nomes, legendas e rótulos: conferidos, sem mudança
+
+| onde | pt | en | es |
+|---|---|---|---|
+| s13, nome | Frio na Barriga | Butterflies | Vacío en el Estómago |
+| s13, legenda | O chão fica para depois. | The floor comes later. | El suelo queda para después. |
+| s14, nome | Terra Firme | Dry Land | Tierra Firme |
+| s14, legenda | As pernas ainda tremem. | My legs are still shaking. | Todavía me tiemblan las piernas. |
+| a tranca | Tocar a lousa; Clique/Toque numa casa | Touch the board; Click/Tap a cell | Tocar la pizarra; Haz clic en/Toca una casilla |
+| o punho | Tentar abrir | Try to open | Intentar abrir |
+| o nicho da s13 | Pegar a gema | Take the gem | Tomar la gema |
+| o vão da s14 | Pegar a folha | Take the page | Tomar la hoja |
+
+- **«Tocar a lousa»** é o aviso de qualquer painel do jogo. Fica: não aponta para a lousa da s12, onde está a resposta da tranca.
+- **Sem rótulo:** a tigela, as casas de giz e os anéis, como em todas as salas. Um rótulo na tigela diria que é ali que se põe o dado.
+- **A legenda da s13:** o corte da §3 foi o do pensamento. A legenda é a da §1 e continua no jogo. Tirá-la também é decisão nova.
+
+### 16.4 O achado de FOGO, na s14
+- **No caderno, o mesmo que IR, VIR, ACIMA, ABAIXO e MEMÓRIA:** o glifo entra nos símbolos quando ele o olha, sem tradução, sem anotação dela e sem pensamento. Quem já o tinha avistado (o trapo e o título de O Fio de Fogo, cap. 1) já o tem lá, e não há aviso novo.
+- **No léxico, FOGO passa do capítulo 1 para o 5,** o do achado, como mandam `HISTORIA.md` K2 e `docs/CAPITULOS_4-7.md` 5.6. Nada antes pede que se leia: em «Portas Iguais» (cap. 4) a placa só se compara pelos pontos.
+- **Prepara a linha 5:** no chão, o rastro de ENTÃO vai do anel SENTENÇA ao anel FOGO. É o começo de `sentenca seguir fogo boato`, feito com o dado antes de ser lido no altar.
+
+### 16.5 As frases em glifos (do puzzle, não mudam)
+| onde | símbolos |
+|---|---|
+| verga | `fogo igual antes seguir abrir conf` |
+| vão baixo | `acender todos brasa seguir abrir conf` |
+
+Certas: a afirmação começa pelo sujeito, a ordem, pelo verbo; seis símbolos, a marca no fim. FOGO é a única palavra nova, e o patamar a mostra antes.
+
+**Feito (24/12):** o VIR da boca do tobogã é o título de O Abismo (`ins.autos` em `c5abismo.ts`), e o motor não escreve outro por cima (`autosDa`, em `engine/world.ts`). A legenda da s13, «O chão fica para depois.», fica: o que se cortou foi só o pensamento.
+
+---
+
+## 17. As salas 15, «Pé Ante Pé» (chave «Quase Sem Som»), e 16, «Nó na Garganta» (chave «Cinco Linhas») · 24/12
+As salas são as de `docs/cap5/puzzles.md` §§15 e 16. **Nenhum pensamento em nenhuma das duas**, nenhuma folha. A conta do capítulo fecha em nove.
+
+### 17.1 Nomes, legendas e rótulos: conferidos, sem mudança
+
+| onde | pt | en | es |
+|---|---|---|---|
+| s15, nome | Pé Ante Pé | Tiptoe | De Puntillas |
+| s15, legenda | Até respirar faz barulho. | Even breathing is loud. | Hasta respirar hace ruido. |
+| s15, a linha | Tocar a parede; Clique/Toque num número | Touch the wall; Click/Tap a number | Tocar la pared; Haz clic en/Toca un número |
+| as portas | Tentar abrir | Try to open | Intentar abrir |
+| a gema 3 | Pegar a gema | Take the gem | Tomar la gema |
+| s16, nome | Nó na Garganta | Lump in the Throat | Nudo en la Garganta |
+| s16, legenda | Só os meus passos. | Just my own footsteps. | Solo mis pasos. |
+| s16, a alavanca | Puxar a alavanca | Pull the lever | Tirar de la palanca |
+| o altar | Empurrar a pedra; Pôr o dado | Push the stone; Place the die | Empujar la piedra; Poner el dado |
+| o cartão de fecho | A Ordem | The Order | El Orden |
+| a tela do fim | Continua no capítulo seis | To be continued in chapter six | Continúa en el capítulo seis |
+| o caderno, a face 6 | Agora são seis. / Não sobrou face lisa. | Now there are six. / No blank face left. | Ahora son seis. / No queda ninguna cara lisa. |
+| os jogos salvos | Capítulo 5 | Chapter 5 | Capítulo 5 |
+
+- **«Clique num número»** serve para a parede e para o reflexo, e não fala dos nichos vazios: usá-los é a descoberta da sala.
+- **Sem rótulo:** os nichos da linha, os nove anéis, as placas, a laje e o elevador. Um rótulo na placa diria que o dado ali é palavra.
+- **«El Orden»** é a ordem das coisas; «La Orden» seria a ordem que se dá.
+- **O altar** é o de sempre: o dado diz `eu dentro`, `voce esperar`, e na volta `atravessar`. A linha 5 fica a giz, sem tradução.
+
+### 17.2 O título da s15: ESPELHO (`espelho`)
+- **Fica o que estava guardado.** Não bate com o nome: ela ouviu o silêncio; os autos olharam o chão.
+- **Não ajuda:** não está em frase nenhuma da sala, e ainda não se lê (não tem achado). Lido, reforça o engano que a sala derruba, o de que o reflexo copia.
+- **Virado no chão, não vira outra palavra** (conferido por programa): não cria pista falsa.
+- **Força 0.** Ao lado da p42, é só o chão onde ela se viu.
+- **De fora:** OUTRO, IGUAL e OPOSTO (a ideia); ACIMA, ABAIXO e VERDADE (a verga); VER e ESCREVER (a gema); SILÊNCIO (é de Sem Resposta, e o tema do capítulo 6). A reserva é **PERTO** (`perto`).
+
+### 17.3 O título da s16: PORQUE (`porque`)
+Faltava: é sala de puzzle, e só os respiros ficam sem.
+- **Por quê:** quase bate. Ela tem uma palavra presa na garganta; os autos começam um motivo e param nele. É a última palavra dos autos no capítulo, e nada vem depois.
+- **Não ajuda:** não é palavra da porta, das placas, da linha 5 nem de face nenhuma. Não se lê ainda. **Força 0;** não empurra um final.
+- **De fora:** DADO e PALAVRA (a ideia; a 2ª já é de Sem Nome); PENSAR e DENTRO (o que não se diz é do capítulo 6); MENTIRA (em cima das linhas da acusação, seria um veredito); SEGREDO (faria procurar um que não há). A reserva é **PARA** (`para`).
+
+### 17.4 O altar da s16: silêncio
+**Nenhum pensamento.** A cena já diz tudo: cinco linhas, a palavra antes do fogo, e a última face lisa do dado que se escreve.
+- O que caberia, «a sentença veio antes», ele já pensou na beira: «Já está escrito.» Aqui ele lê a acusação dizer o mesmo.
+- O que ele tem a dizer vem no caderno, um instante depois, e basta: «Agora são seis.» «Não sobrou face lisa.»
+- Os altares dos capítulos 2, 3 e 4 têm pensamento; o do 1 não. O do 5 volta a calar-se, e a seguir vem «O Silêncio».
+- **Não se tira nenhum dos nove.** O Escrivão também não aparece (`HISTORIA.md` F5).
+
+### 17.5 BOATO virado é MEMÓRIA: deixar para o jogador
+**Recomendação: nada no jogo.** Nem folha, nem relevo, nem pensamento, nem gesto do dado.
+- **É bom demais para ser dito.** O que dizem, virado, é o que foi. Quem achar sozinho leva a história inteira; quem ouvir de alguém leva uma curiosidade.
+- **Apontado, vira empurrão.** «Foi verdade» embaixo da acusação puxa para um dos finais, e fala dela mais alto do que está combinado.
+- **Não é um caso só.** EU virado é ALGUÉM, e a p42 já conta isso sem saber: na pedra lisa ela viu alguém; virou-se, e era só ela. ESCOLHA virada é LIBERDADE. A lista está em `LINGUA.md`.
+- **O jogo já deu a chave:** nesta sala, ACIMA virado é ABAIXO, e a porta obriga a ver isso. Quem quiser vira as outras.
+- **A acusação inteira não se lê virada** (CONDENADO não vira palavra nenhuma): não há um segundo veredito escondido, e ninguém deve sugerir que há.
+- **Um cuidado:** nenhum BOATO, MEMÓRIA, EU ou ALGUÉM nas paredes da s15. Ali seriam pista falsa.
+
+### 17.6 As folhas p41 a p44 bastam, e o fecho
+**Bastam.** São as quatro do orçamento e a nota. As quatro ficam em segredos, e o capítulo se entende sem elas. As s15 e s16 ficam sem folha de propósito: depois de «Não sei se para mim ou para ele.» ela se cala, e só volta a escrever no capítulo 6 (p45).
+
+**O fecho abre bem para o 6:**
+- **O som baixa sala a sala,** sem ninguém dizer: «Até respirar faz barulho.», «Só os meus passos.», a palavra presa na garganta, o altar sem pensamento. O capítulo seguinte se chama «O Silêncio».
+- **A última face** é a que nega, e o jogador ainda não a usou.
+- **O elevador o deixa junto da beira,** de onde se veem os dois títulos do 6: PEQUENO, que ele lê, e DENTRO, que o dado acaba de dizer no altar.
+- **Nada adianta** o Juiz, lançar, ou a Casa. «Não sobrou face lisa» fala do dado na mão, e só. O UM ZERO da gema 2 é conta, sem nome de ninguém.
+
+### 17.7 As frases em glifos (do puzzle, não mudam)
+| onde | símbolos | nota |
+|---|---|---|
+| verga da s15 | `acima e abaixo dizer verdade seguir abrir conf` | oito símbolos; a regra é «até uns seis». Fica: são duas frases curtas, e todas as palavras já foram ensinadas |
+| nicho da gema 3 | `escrever seguir abrir conf` | |
+| verga da s16 | `todos dizer verdade seguir abrir conf` | |
+| linha 5 | `sentenca seguir fogo boato` | FOGO, da s14 |
+
+### 17.8 Falta
+- **O título ESPELHO não tem reflexo.** O motor o risca (em cima da entrada, a 4,25 m) depois de a sala já ter copiado as paredes para baixo do chão: haveria uma diferença entre os dois mundos que não é da ficha (`puzzles.md` §15.9). Visto no
+  código, não na tela. O conserto é o da s13: a própria sala escreve o título, **antes** do `espelha`, em `c5quasesemsom.ts` (ainda não testado):
+  ```ts
+  const tit = makeInscription(kit.group, { words: ['espelho'], x: X0 + 0.025, y: PAT.y + 3.25, z: SALA.mundo.entrada.z, nx: 1, nz: 0, size: 0.5, age: 0.2, seed: 990, chalk: true }, []);
+  tit.chalk = tit.autos = true;
+  kit.inscriptions.push(tit);
+  ```
+- **As falas do altar em «Conversas».** Os altares dos capítulos 1, 2 e 3 entram; o do 5 ainda não (o do 4, já publicado, também não). A entrada está pronta, mas pede o quadro `atravessar-a.png` (`tools/conversas_quadros.mjs`):
+  `{ id: 'atravessar', cap: 5, lugar: 'Cinco Linhas', depois: false, parts: [{ id: 'atravessar-a', sala: 'Cinco Linhas', falas: [['eu', 'dentro'], ['voce', 'esperar'], ['atravessar']] }] }`
+- **Achados:** AMIGO, TRILHO, ESPELHO e PORQUE ainda não se ensinam. Não travam nada; decidir junto, antes do capítulo em que os títulos se leem.
+
+---
+
+## 18. A gema 4, em O Fogo que Corre («Jardim de Pedra», cap. 1, s20) · 24/12
+A ficha é a de `docs/cap5/puzzles.md` §17. Só existe com a face 5 e a sala já resolvida. **A frase fica como está**, e nenhum texto novo entra.
+
+### 18.1 A frase
+`acender n1` · **`seguir`** (o título, a giz) · `acender todos tempo conf`
+
+- **A ordem está certa.** Duas ordens curtas, cada uma com o verbo na frente, e ENTÃO no meio. O número logo depois de ACENDER é quantidade: os braseiros desta sala não têm nome.
+- **São sete símbolos,** um a mais que a regra. Fica: lê-se em duas metades, e a marca fecha. Sem o segundo ACENDER, «UM ENTÃO TODOS» parecia uma lista.
+- **TEMPO no fim é «ao mesmo tempo»,** e é assim que o jogador o conhece: «ACENDER QUATRO BRASEIRO TEMPO», em A Chama Curta, e «ACENDER DOIS BRASEIRO TEMPO», nesta mesma sala. Nas duas, o glifo pulsa quando uma chama está morrendo.
+- **De fora:** AGORA (diria «já», e pediria pressa); IGUAL TEMPO (IGUAL também é pesar; mais um símbolo); COM (não faz parte de nenhuma lei do capítulo 1).
+- **Não entrega a mecânica:** não fala do dado, das canaletas nem de subir. Diz a condição (um só) e o que se quer ver (todos juntos).
+
+### 18.2 As palavras
+ACENDER, UM, TODOS, TEMPO e CONFIRMADO são do capítulo 1. ENTÃO é a própria face 5: quem não a tem não vê a frase. Nenhuma palavra nova.
+
+### 18.3 Quem escreveu o resto: a Casa
+**Só o SEGUIR é giz. O resto é talhado,** como as leis das portas, e assim já está no código. Não passar a giz.
+- **Não foi o Escrivão.** Giz é boato; talhar é confirmar, e ela não talha nada (`HISTORIA.md` D1). Uma lei com CONFIRMADO não pode ser dela, nem ela deixa pistas de puzzle.
+- **O que se vê, sem ninguém dizer:** ela escreveu uma palavra; a Casa fez a lei em volta, e a palavra cabe no lugar. É o «Já está escrito.» deste capítulo, numa sala do primeiro.
+- **Ninguém vê acontecer.** A frase já está lá quando ele volta, como os braseiros cheios. Sem som, sem luz e sem pensamento: «Esse eu já tinha visto.», no caderno, é o fio até aqui.
+- **Força 0.** Pode ser achada antes da nota, e não diz de quem é o giz.
+
+### 18.4 Rótulos
+Nenhum é novo. O nicho usa o de sempre: «Pegar a gema» · «Take the gem» · «Tomar la gema». O nome e a legenda da sala são os do capítulo 1. Nada diz que o dado sobe.

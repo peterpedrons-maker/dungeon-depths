@@ -7,6 +7,7 @@
 //                       montada na hora (no carregamento, sem viagem); com o capítulo 3 terminado (a passagem 3→4 já feita) e a TROCA na mão
 //                       (Fogo, Peso, Eco e Troca).
 //  · ?cap4=1&ir=museu   (docs/cap4/puzzles.md §18) a volta à Biblioteca, na entrada do Museu dos Nomes, com a Troca na mão (a gema `museu`); e
+//    ?cap5=1&ir=seguir: a volta a «O Fogo que Corre» com o Deslizar (docs/cap5/puzzles.md §17)
 //    ?cap4=1&ir=museupeso, antes da Troca (só a folha p22, com o Peso)
 // É um jogo de teste: NADA vai para o aparelho (o espaço, os marcos, o caderno e as perguntas ficam só na memória, scene.ts), e o salvamento de
 // verdade do jogador fica como estava. Sem ?cap3=1, `IR` é null e nada daqui roda.
@@ -16,7 +17,7 @@ import { METADES, metadeDe, mundo } from './constants';
 import { diary } from '../../story/diary';
 import { roomTitle } from '../../story/roomnames';
 import type { Text } from '../../i18n';
-import { CAP4 } from '../plan';
+import { CAP4, CAP5 } from '../plan';
 import type { Place } from '../place';
 import type { Room } from '../types';
 
@@ -41,6 +42,7 @@ export interface IrCtx {
 // os marcos de quem terminou os capítulos 1 e 2 e ganhou o Eco no altar da Balança Grande (no `rocha`, a passagem 2→3 ainda por ver)
 export function irFlags(ir: string): Flag[] {
   const base: Flag[] = ['intro', 'dado', 'giz', 'caderno', 'fogo', 'dois', 'tres', 'escrivao', 'selo', 'brasas', 'peso', 'gema', 'cap1', 'passagem1', 'corredor1', 'eco'];
+  if (CAP5 && ir === 'seguir') return [...base, 'cap2', 'passagem2', 'cap3', 'troca', 'passagem3', 'elevador', 'cap4', 'fim4', 'deslizar'];
   return ir === 'rocha' ? base : [...base, 'cap2', 'passagem2'];
 }
 
@@ -58,7 +60,8 @@ export function irStart(cx: IrCtx, ir: string | null = new URLSearchParams(locat
   const key = chaveDe(ir);
   const rocha = key === 'rocha';
   const museu = CAP4 && (key === 'museu' || key === 'museupeso');
-  let idx = museu ? cx.rooms.findIndex((r) => bare(r.name) === 'A Biblioteca') : rocha ? cx.rooms.findIndex((r) => bare(r.name) === 'A Balança Grande') : cx.rooms.findIndex((r) => chaveDe(r.name) === key); // i18n-ok (a chave da sala)
+  const seguir = CAP5 && key === 'seguir'; // (a gema 4 do cap. 5: O Fogo que Corre já resolvida, com o Deslizar na mão; os marcos já vêm do `irFlags`)
+  let idx = seguir ? cx.rooms.findIndex((r) => bare(r.name) === 'O Fogo que Corre') : museu ? cx.rooms.findIndex((r) => bare(r.name) === 'A Biblioteca') : rocha ? cx.rooms.findIndex((r) => bare(r.name) === 'A Balança Grande') : cx.rooms.findIndex((r) => chaveDe(r.name) === key); // i18n-ok (a chave da sala)
   if (idx < 0 && !rocha) idx = cx.rooms.findIndex((r) => chaveDe(r.name).includes(key));
   // (§240) não está na metade montada: a sala pode ser da outra (as do capítulo 4, com ?cap4=1). Monta-se a metade B e procura-se de novo
   if (idx < 0 && !rocha && mundo.metade === 0 && METADES[1].length) {
@@ -72,7 +75,7 @@ export function irStart(cx: IrCtx, ir: string | null = new URLSearchParams(locat
   }
   // as salas de antes ficam resolvidas, como num jogo carregado
   for (let i = 0; i < idx; i++) cx.rooms[i].skip?.();
-  if (rocha) cx.rooms[idx].skip?.(); // (a Balança Grande resolvida; com o marco `eco`, o altar dado, a placa em cima e a porta aberta)
+  if (rocha || seguir) cx.rooms[idx].skip?.(); // (a Balança Grande resolvida; com o marco `eco`, o altar dado, a placa em cima e a porta aberta)
   cx.spawnIn(idx);
   const r = cx.rooms[idx];
   if (rocha) {
@@ -101,7 +104,7 @@ export function irStart(cx: IrCtx, ir: string | null = new URLSearchParams(locat
   // (?cap5=1&ir=<sala>) numa sala do capítulo 5: o 4 terminado e o Deslizar na mão (a face do capítulo 5)
   const cap5 = cx.rooms[idx].chapter === 5;
   if (cap5) for (const f of ['cap4', 'fim4', 'deslizar'] as const) progress.set(f);
-  if (cx.hasDie) cx.applyFace(cap5 ? 5 : cap4 || key === 'museu' ? 4 : key === 'museupeso' ? 2 : 1); // (o Eco na mão: a face do capítulo 3; a Troca no capítulo 4)
+  if (cx.hasDie) cx.applyFace(cap5 || seguir ? 5 : cap4 || key === 'museu' ? 4 : key === 'museupeso' ? 2 : 1); // (o Eco na mão: a face do capítulo 3; a Troca no capítulo 4)
   for (let i = 0; i < idx; i++) cx.announced.add(i);
   cx.announced.add(idx);
   diary.visitRoom(r.name);

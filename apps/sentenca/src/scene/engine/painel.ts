@@ -327,7 +327,7 @@ export function createPainel(cx: PainelCtx) {
     if (!cur) return false;
     const a = cur.p.alvos()[i];
     if (!a) return false;
-    const q = cx.toW(cur.room, tw.copy(a.p)).project(cx.camera);
+    const q = cx.toW(cur.room, tw.copy(a.ve ?? a.p)).project(cx.camera);
     const r = cx.canvas.getBoundingClientRect();
     out.set(r.left + ((q.x + 1) / 2) * r.width, r.top + ((1 - q.y) / 2) * r.height);
     return q.z < 1;
@@ -582,7 +582,7 @@ export function createPainel(cx: PainelCtx) {
       if (!cur) return null;
       const a = cur.p.alvos()[i];
       if (!a) return null;
-      const q = cx.toW(cur.room, V().copy(a.p)).project(cx.camera);
+      const q = cx.toW(cur.room, V().copy(a.ve ?? a.p)).project(cx.camera);
       const r = cx.canvas.getBoundingClientRect();
       return [r.left + ((q.x + 1) / 2) * r.width, r.top + ((1 - q.y) / 2) * r.height];
     },

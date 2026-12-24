@@ -1781,6 +1781,202 @@ export function makeContadorAnda(o: { origin: THREE.Vector3; u: THREE.Vector3; n
     },
   };
 }
+// ══ O CONTADOR QUE NÃO TEM O QUE CONTAR (cap. 5, s13: o Escrivão desce sentado, sem um passo; docs/cap5/puzzles.md §13.2; rooms/c5abismoCena.ts) ══
+// Os mesmos riscos, parado de pé na parede, com TRÊS na cabeça. `corta`: um risco passa por cima dos três pontos, os três viram pó, e fica o anel, ZERO.
+// `deita`: de cima para baixo, os riscos do corpo são puxados para o lado, todos para a altura da cabeça: ali começa a linha comprida (`linhaDeGiz`), que é a
+// sala que leva. O anel vai na ponta dela (`anelDeGiz`). `grosso`: cada risco com um ponto a mais, para se ler a 9 m.
+export interface ContadorCorta {
+  mesh: THREE.Mesh;
+  risca(now: number): void;
+  corta(now: number): void;
+  deita(now: number): void;
+  paint(now: number): void;
+  readonly fim: boolean; // já não há nada dele na folha
+}
+// (visto a 9 m, um ponto da folha é menos que um pixel do jogo: sem as versões menores da textura, o risco se desfazia em pontos soltos)
+const deLonge = (tex: THREE.DataTexture) => {
+  tex.magFilter = THREE.NearestFilter;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.generateMipmaps = true;
+  tex.anisotropy = 8;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+};
+// (o vazio da folha é giz transparente, e não preto transparente: nas versões menores da textura o preto entrava na conta e o risco escurecia)
+const limpa = (d: Uint8Array) => {
+  for (let i = 0; i < d.length; i += 4) d.set([FRESH[0], FRESH[1], FRESH[2], 0], i);
+  return d;
+};
+const VEZES = 1.7; // (a cabeça, em vezes a de sempre: os três pontos inteiros, sem o de baixo cair no peito)
+const CAB = 1.745; // (a altura do meio da cabeça, no desenho; ela é bem maior que a de sempre: a graça toda é o ZERO, e ele se lê da boca do tobogã)
+export const CAB_CORTA = CAB;
+export function makeContadorCorta(o: { origin: THREE.Vector3; u: THREE.Vector3; n: THREE.Vector3; esc: number; dir: 1 | -1 }): ContadorCorta {
+  const data = limpa(new Uint8Array(QW * QH * 4));
+  const vazia = data.slice();
+  const tex = new THREE.DataTexture(data, QW, QH, THREE.RGBAFormat);
+  deLonge(tex);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute([[QX0, QY0], [QX1, QY0], [QX1, QY1], [QX0, QY1]].flatMap(([x, y]) => o.origin.clone().addScaledVector(o.n, 0.014).addScaledVector(o.u, x * o.esc).setY(o.origin.y + Math.max(0.004, y * o.esc)).toArray()), 3));
+  const v0 = 1 + QY0 / (QY1 - QY0);
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute([0, v0, 1, v0, 1, 0, 0, 0], 2));
+  geo.setIndex([0, 1, 2, 0, 2, 3]);
+  geo.computeVertexNormals();
+  const mat = chalkMat(tex);
+  mat.color.set(0xe4e6ec);
+  mat.emissive.set(0xc8c8c4);
+  mat.alphaTest = 0.3;
+  mat.fog = false;
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.visible = false;
+  // dois desenhos: contando (a mão erguida com os TRÊS dedos dos três pontos, o corpo para o lado dela) e, depois do corte, sem o que contar (os braços caídos, abertos).
+  // A mesma semente: o risco que não muda de lugar é o MESMO risco; os dos braços se desfazem em pó e se riscam de novo
+  const riscos = (p: Pose) => figure({ ...p, headless: true }, 7).map((s, i) => raster(s, 700 + i, 0.08 + hash(7, i) * 0.12, toPxConta, QW, QH));
+  const CONTA: Pose = { ...STAND, arm: [[0.42, 0.62], [1.18, 2.2]], leg: [[0.13, 0.05], [0.16, 0.02]], hand: 3 };
+  const corpo = riscos(CONTA);
+  const nada = riscos({ ...CONTA, arm: [[0.5, 0.95], [0.5, 0.95]], hand: undefined });
+  const chave = (r: RStroke) => r.s.pts.map((p) => p.map((v) => v.toFixed(3)).join()).join('|');
+  const [doConta, doNada] = [new Set(corpo.map(chave)), new Set(nada.map(chave))];
+  const braco = (r: RStroke) => r.s.part === 'arm' || r.s.part === 'hand'; // (só os braços mudam)
+  const novos = nada.filter((r) => braco(r) && !doConta.has(chave(r)));
+  const [hx, hy] = toPxConta([STAND.head.dx, CAB]);
+  const cabeca = (n: number) => headStrokes(n, 1, 0);
+  const CORTE = raster({ pts: [[-0.27, CAB - 0.2], [0.01, CAB + 0.01], [0.33, CAB + 0.2]], kind: 'r', part: 'head', dur: 0.2 }, 977, 0.02, toPxConta, QW, QH);
+  const PASSO = 0.03;
+  let nasce = Infinity;
+  let tc = Infinity;
+  let td = Infinity;
+  let fim = false;
+  const tone = [0, 0, 0];
+  const poe = (px: number, py: number, c: number[], k: number) => {
+    const [x, y] = [Math.round(px), Math.round(py)];
+    if (x < 0 || y < 0 || x >= QW || y >= QH) return;
+    const q = (y * QW + x) * 4;
+    data[q] = c[0] * k;
+    data[q + 1] = c[1] * k;
+    data[q + 2] = c[2] * k;
+    data[q + 3] = 255;
+  };
+  const set = (x: number, y: number, c: number[], k = 1) => {
+    poe(x, y, c, k);
+    poe(x + 1, y, c, k);
+    poe(x, y + 1, c, k);
+    poe(x + 1, y + 1, c, k);
+  };
+  // um risco: nasce em `t0`, desfaz-se em pó a partir de `t1`; deitado, cada ponto dele corre para a linha da cabeça e sai da folha pela frente
+  const risco = (r: RStroke, t0: number, dur: number, t1: number, now: number, ox = 0, oy = 0, K = 1) => {
+    const prog = (now - t0) / dur;
+    if (prog <= 0) return;
+    for (const p of r.px) {
+      if (p.f > prog) continue;
+      const m = t1 + p.d * 0.28;
+      if (now >= m) {
+        const dt = now - m;
+        if (p.dust && dt < 0.7) set(ox + p.x * K, oy + p.y * K + Math.round(dt * 13 + dt * dt * 64), DUST, 1 - dt * 0.6);
+        continue;
+      }
+      const w = sm(0.05, 1.2, now - t0 - p.f * dur) * 0.4; // (fica quase fresco: a sala é escura)
+      if (p.wear < 0.12 * w) continue;
+      pixTone(p, w, tone);
+      let [x, y] = [ox + p.x * K, oy + p.y * K];
+      if (now > td) {
+        const k = (now - td - 0.2 * (Math.abs(y - hy) / QH) - 0.04 * p.d) / 0.3;
+        if (k >= 1) continue;
+        if (k > 0) {
+          y = Math.round(hy + (y - hy) * (1 - k) ** 2);
+          x = Math.round(x + o.dir * k * k * 0.95 * PPM);
+        }
+      }
+      set(x, y, tone);
+    }
+  };
+  return {
+    mesh,
+    get fim() {
+      return fim;
+    },
+    risca(now) {
+      nasce = now;
+      mesh.visible = true;
+    },
+    corta(now) {
+      tc = now;
+    },
+    deita(now) {
+      td = Math.min(td, now);
+    },
+    paint(now) {
+      if (fim || now < nasce) return;
+      if (now > td + 0.75) {
+        fim = true;
+        mesh.visible = false;
+        return;
+      }
+      data.set(vazia);
+      corpo.forEach((r, i) => risco(r, nasce + i * PASSO, 0.1, !braco(r) || doNada.has(chave(r)) ? Infinity : tc + 0.62, now));
+      if (now > tc) novos.forEach((r, i) => risco(r, tc + 0.95 + i * 0.05, 0.12, Infinity, now));
+      const ini = nasce + corpo.length * PASSO;
+      const [cx, cy] = [Math.round(hx) - HEAD_OFF * VEZES, Math.round(hy) - HEAD_OFF * VEZES];
+      cabeca(3).forEach((r, i) => risco(r, Math.min(ini + i * 0.06, tc - 0.05), 0.08, tc + 0.36, now, cx, cy, VEZES));
+      risco(CORTE, tc, 0.2, tc + 0.4, now);
+      if (now < td) cabeca(0).forEach((r) => risco(r, tc + 0.42, 0.32, Infinity, now, cx, cy, VEZES)); // (deitado, o anel é o da ponta da linha)
+      tex.needsUpdate = true;
+    },
+  };
+}
+// o ANEL sozinho (do mesmo tamanho do da cabeça, na escala `esc`), de frente para +z: o meio dele no meio da placa
+export function anelDeGiz(esc: number) {
+  const N = HEAD_OFF * 2;
+  const data = limpa(new Uint8Array(N * N * 4));
+  for (const r of headStrokes(0, 1, 0))
+    for (const p of r.px)
+      for (const [x, y] of [[p.x, p.y], [p.x + 1, p.y], [p.x, p.y + 1], [p.x + 1, p.y + 1]]) if (x < N && y < N && p.wear > 0.05) data.set([...FRESH.map((v) => v * (0.86 + 0.14 * p.wear)), 255], (y * N + x) * 4);
+  const tex = new THREE.DataTexture(data, N, N, THREE.RGBAFormat);
+  deLonge(tex);
+  const mat = chalkMat(tex);
+  mat.color.set(0xe4e6ec);
+  mat.emissive.set(0xc8c8c4);
+  mat.alphaTest = 0.3;
+  mat.fog = false;
+  mat.side = THREE.DoubleSide;
+  return new THREE.Mesh(new THREE.PlaneGeometry((VEZES * N * esc) / PPM, (VEZES * N * esc) / PPM), mat);
+}
+// a LINHA comprida: `L` metros por `A` de alto (o desenho inteiro; a sala a mostra aos poucos). Os riscos do corpo entram espalhados e se juntam num só. O grão
+// está no alfa: subindo o `alphaTest`, ela se desfaz ponto a ponto, em pó
+export function linhaDeGiz(L: number, A: number, esc: number) {
+  const m = PPM / esc;
+  const [W, H] = [Math.round(L * m), Math.round(A * m)];
+  const data = limpa(new Uint8Array(W * H * 4));
+  const fios = [-0.42, -0.2, 0.14, 0.32].map((d, i) => ({ d, ate: 1.6 + ((i * 2) % 5) * 0.8 + hash(i, 3) * 0.5, s: i * 9.7 }));
+  const tras = (x: number, y: number, g: number, k: number) => {
+    const [a, b] = [Math.round(x), Math.round(y)];
+    if (a < 0 || b < 0 || a >= W || b >= H || hash(a * 1.3 + g, b * 7.1) > k) return;
+    const c = 0.84 + 0.16 * hash(a, b * 3);
+    data.set([FRESH[0] * c, FRESH[1] * c, FRESH[2] * c, 130 + Math.floor(hash(a * 5.1, b * 2.7) * 125)], (b * W + a) * 4);
+  };
+  for (let x = 0; x < W; x++) {
+    const u = x / m;
+    const y0 = H / 2 + (Math.sin(u * 2.1) * 0.05 + Math.sin(u * 5.3) * 0.025) * m;
+    // (o giz aperta e alivia, e às vezes pula)
+    const aperta = 0.72 + 0.28 * Math.sin(u * 3.7 + Math.sin(u * 1.3) * 2);
+    const R = 2 + 1.5 * aperta;
+    for (let q = -R; q <= R; q++) tras(x, y0 + q, 1, (Math.abs(q) > R - 1.2 ? 0.55 : 0.98) * (hash(Math.floor(x / 5), 5) < 0.07 ? 0.12 : 1));
+    for (const f of fios) {
+      const k = u / f.ate;
+      if (k >= 1.25) continue;
+      const y = y0 + f.d * m * Math.max(0, 1 - k) ** 1.7 * (A / 2 / 0.62) * 0.92;
+      for (let q = -1; q <= 1; q++) tras(x, y + q, f.s, q ? 0.5 : 0.9);
+    }
+  }
+  const tex = new THREE.DataTexture(data, W, H, THREE.RGBAFormat);
+  deLonge(tex);
+  const mat = chalkMat(tex);
+  mat.color.set(0xe4e6ec);
+  mat.emissive.set(0xecece8);
+  mat.alphaTest = 0.3;
+  mat.fog = false;
+  mat.side = THREE.DoubleSide;
+  return mat;
+}
 // o relevo da pedra a partir dos MAPAS DE RELEVO da sala (o `bumpMap` dos materiais dela: a mesma pedra em que a folha está colada). `uv(a, w)`
 // diz em que textura e em que ponto dela (em ladrilhos: 1 = a textura inteira) cai cada ponto da folha
 export function toothFromBumps(wall: THREE.Texture, floor: THREE.Texture, uv: (a: number, w: number) => [number, number]): (a: number, w: number) => number {

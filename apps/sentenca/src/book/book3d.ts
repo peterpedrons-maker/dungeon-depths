@@ -485,6 +485,8 @@ export function createDiaryBook(env: BookEnv) {
     // (o Deslizar, no altar da s17 do cap. 4; docs/ROTEIRO_CENAS_4-7.md C4.8, docs/cap4/textos.md §16: o SEGUIR estava avistado desde o cap. 1, nos autos
     // d'O Fogo que Corre; ele constata, não diz onde. Só aparece quando o dado ganha a face 5)
     5: [Tr('Agora são cinco.', 'Now there are five.', 'Ahora son cinco.'), Tr('Esse eu já tinha visto.', "I'd seen this one before.", 'Este ya lo había visto.')],
+    // (o Atravessar, no altar da s16 do cap. 5; docs/ROTEIRO_CENAS_4-7.md C5.12: a face que faltava. Só aparece quando o dado ganha a face 6)
+    6: [Tr('Agora são seis.', 'Now there are six.', 'Ahora son seis.'), Tr('Não sobrou face lisa.', 'No blank face left.', 'No queda ninguna cara lisa.')],
   };
   let faceThink: { n: number; wait: number } | null = null; // abriu na face nova: o pensamento sai ~0,6 s depois de a página assentar
   // fase: idle (sem tutorial) · intro · pick (no índice, esperando o toque na parte) · go (indo até a folha) · say (pensando) · task · back (voltando

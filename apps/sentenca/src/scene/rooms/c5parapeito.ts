@@ -21,7 +21,7 @@ import { andaLuz5, chao5, comeca5, curvas, luz5, pisoCom, rocha5, TEMA5 } from '
 import { segura } from './c5bemenceradoArte';
 import { casaQuente } from './c5quemvemlaArte';
 import { arteParapeito, LAMPADAS12, beiraDeLonge, chaoDaGaleria, escadaDaGaleria, gotasDaJanela, pedraDaGaleria, pulpitoDaGaleria, rastroDeBrasa, tampaDaBoca, voltaDeDentro, pintaParapeito } from './c5parapeitoArte';
-import { dadoNoAbismo, FOGOS_S12 } from './c5abismo';
+import { dadoNoAbismo, FOGOS_S12, LONGE_DA_BOCA } from './c5abismo';
 import type { Box, Ctx, Painel, Rect, Room } from '../types';
 import { HER_PAGES } from '../../story/herpages';
 import { diary, diaryStore } from '../../story/diary';
@@ -543,7 +543,8 @@ export function buildC5Parapeito(ctx: Ctx): Room {
     entry: entrance.entry,
     // (a passagem até o abismo é a galeria e a boca, que já são da sala: o motor guarda só o caminho, sem a pedra genérica do corredor)
     dressCorridor: () => ({ bare: true, plain: true, build() {} }),
-    views: [{ room: 'O Abismo', box: [gx(jx0), BOCAS.s12.c.y + AY, gz(0) - 0.2, gx(b13.c.x + 1.3), BOCAS.s12.c.y + BOCAS.s12.h + AY, gz(GAL.z0)], quando: () => ctx.player.pos.z < Z0 + 0.4 || ctx.player.pos.x < 4 }], // i18n-ok (chave da planta)
+    vistaSeguinte: () => !LONGE_DA_BOCA.v, // (quem já desceu não vê esta sala: c5abismo.ts)
+    views: [{ room: 'O Abismo', box: [gx(jx0), BOCAS.s12.c.y + AY, gz(0) - 0.2, gx(b13.c.x + 1.3), BOCAS.s12.c.y + BOCAS.s12.h + AY, gz(GAL.z0)], quando: () => !LONGE_DA_BOCA.v && (ctx.player.pos.z < Z0 + 0.4 || ctx.player.pos.x < 4) }], // i18n-ok (chave da planta)
     start: V(X1 - 1.0, PAT.y, SALA.mundo.entrada.z),
     startYaw: Math.PI / 2,
     fog: { color: '#0a0814', near: 21, far: 39.2 },

@@ -7,7 +7,7 @@
 > **APROVADO pelo Pedro em 23/12** (a faixa de 48 s: o gesto, a cadeia, as salas 1 e 2). Não mexer sem pedido dele.
 
 Regras de sempre: **gravações reais** (CC0 do OpenGameArt e os instrumentos do FluidR3_GM), som de coisa física. Aqui a pedra é lisa e molhada: **nada raspa** (nenhum
-arrasto de pedra entrou). O som diz **quando** e **de que lado** uma peça aconteceu, nunca se era a hora dela. A música do capítulo não é desta parte (toca a do 4). Só com `?cap5=1`.
+arrasto de pedra entrou). O som diz **quando** e **de que lado** uma peça aconteceu, nunca se era a hora dela. A música do capítulo tem a parte dela, no fim. Só com `?cap5=1`.
 
 ## Onde está cada coisa
 
@@ -430,8 +430,144 @@ Uma casa seca e usada, com gente ocupada. **Ninguém fala:** a única voz do cap
 
 > Os três arquivos novos (`c5_gente`, `c5_calha`, `c5_descida`; 67 KB) são a 29ª leva, sem download novo. `AUDIO_VERSION` 34.
 
+## Frio na Barriga, s13 (24/12; ligada; APROVADO pelo Pedro em 24/12: não mexer sem pedido dele)
+
+O corpo do jogador é o som da sala. O som segue a velocidade de verdade, quadro a quadro (`rooms/c5abismoSom.ts`). Antes, soava o dado na calha.
+
+| chave de `cap5` | o que é |
+|---|---|
+| `senta13` | o fundo da calha o leva: o corpo desce, o pano assenta, a água cede |
+| `corpo13`, `rego13`, `ar13` | três laços juntos: o pano pesado na pedra, a água que ele empurra, o ar no ouvido. Crescem com a velocidade e baixam quando ele freia. Na curva, o peso vai para o lado de fora |
+| `curva13` | na curva fechada, a água sobe a parede e cai de volta |
+| `lago13` | ele entra na água rasa e para |
+| `sobe13` | ele se agarra à beirada: pano e uma sola molhada |
+| `eleSenta13`, `ele13` | **o Escrivão:** senta-se e vai na frente, com o mesmo pano da s10. Pano e pedra, nenhuma voz. Some por trás da queda |
+| `conta13` | **o Contador:** ele se faz em batidas surdas de giz; os três pontos, três toques |
+| `corta13` | um toque só, cheio, corta os três; o pó cai, e o anel se fecha |
+| `risco13` | ele se deita e corre pela parede: o giz corrido da s10, mais escuro, sem pulso. Nenhum traço arranha |
+| `lousa`, `punho13`, `nicho13` | a casa da tranca (os dois toques da s12); a argola, igual abra ou não; a laje do nicho, por baixo do som de segredo de sempre |
+
+- **O lugar:** a queda cresce até se passar por trás dela, e ali a calha enche; o vento é mais forte no alto. Enquanto ele desce, ou com o Escrivão ali, nada solto soa, e a música baixa até o lago.
+- **As palavras do fundo da calha não têm som nenhum:** nada avisa que há o que ler.
+- **O tema do Escrivão não toca:** ele fica à vista uns quatro segundos antes de partir.
+- **Se mudar, refazer:** nada; tudo segue `escorregaRegra.js` e as fases da cena.
+- **Medido** (momentâneo, LUFS): a boca −32; a descida −22 a −25; atrás da queda −20; o lago −18; o Contador −30, contra −32 do lugar.
+
+## Terra Firme, s14 (24/12; ligada; APROVADO pelo Pedro em 24/12: não mexer sem pedido dele)
+
+Seco e baixo: −45 parado, contra −32 da boca do abismo. Só junto da porta da entrada ainda se ouve um resto da queda.
+
+| chave de `cap5` | o que é |
+|---|---|
+| `palavra14`, depois `fogo14` | **o achado:** a palavra acende (uma nota de harpa, um sopro de coro) e, 1,3 s depois, o fogo pega. Um é luz, o outro é chama |
+| `letra0`, `letra1` | a frase da parede arde palavra por palavra, como as pedras da s7 |
+| `pequena` | a frase se apaga sem caminho: a luz pequena da s7, que não é som de erro |
+| `desfaz14`, `pira14` | a luz chega ao FOGO: a pira pega, e tudo volta (1,8 s): correntes recolhendo e o pó ao contrário |
+| `acende14`, `apaga14` | uma fogueira pega; e, no tempo dela, acaba sozinha, encolhendo |
+| `corda14` | a corda se parte e a corrente corre |
+| `naLenha14` | a pedra na lenha crua: madeira oca, as achas pulam |
+| `noFogo14` | no fogo: o baque, a chama esmagada, a brasa que chia |
+| `naCinza14` | na cinza: fofo, quase sem golpe, e o pó |
+| `naPedra14` | em cima da outra pedra: pedra na pedra. Um quarto som, porque duas caem no mesmo lugar |
+| `vaozinho`, a porta | a laje da folha (a da s12) e a porta de sempre |
+
+- **Nada diz se a ordem está certa.** Toda fogueira pega e se apaga igual, tenha duas achas ou três. A pedra diz só em que chão caiu, que é o que se vê.
+- **As fogueiras crepitam** até o outro lado da sala (`ouve`, em `chama`).
+- **O vão da folha** soltava o pó da porta e fazia o dado olhar para ela. Agora não: ele tem o som dele.
+- **Se mudar, refazer:** a volta (1,8 s) e o vão (1,2 s). O resto segue o jogo.
+- **Medido** (momentâneo, LUFS, de perto): lenha −19, fogo −18, cinza −21, pedra −22; a fogueira que pega −19, a que acaba −27.
+
+**O que ficou fraco (s13 e s14)**
+- **Ninguém ouviu ainda.** O que está aqui foi medido.
+- **O corpo e a água** são gravações de outras coisas, juntas: o pano no banco e um rego. O risco é soar mais a vento que a escorregar.
+- **Atrás da queda d'água** o corpo quase some por baixo dela.
+- **O Contador** é baixo de propósito; no celular, com a queda, pode sumir.
+- **`naCinza14` e `naLenha14`** são os dois a comparar com calma: se a cinza soar dura, é tirar o golpe.
+
+> Dois arquivos novos (`c5_lago`, `c5_cinza`; 68 KB), 30ª leva, sem download novo. `AUDIO_VERSION` 35.
+
+## Pé Ante Pé, s15 (24/12; ligada; falta o ouvido do Pedro)
+
+A sala mais calada do jogo: nenhuma música, nenhum fio de água, só um resto de ar. O que se ouve é quem anda.
+
+| chave | o que é |
+|---|---|
+| piso `raso` (`step_raso_l`, `_r`) | o pé num palmo de água parada: entra devagar, a sola acha a pedra, a água se fecha. Não chapinha. O patamar e a escada seguem secos |
+| `c5gota15` (`raros`) | uma gota sozinha, a cada 45 a 110 s, e o salão a repete |
+| `dado15` | o dado entra na água, por cima do quique dele; uma vez por arremesso |
+| a Troca, e `fundo15` | trocar entre duas das cinco casas: a Troca de sempre e, 0,7 s depois, as duas pedras assentam outra vez, graves e abafadas, no reflexo |
+| a Troca sozinha | com o nicho que só existe em cima: nada soa embaixo |
+| a Troca apagada (`fundo`) | com o nicho que só existe no reflexo: em cima nada; só a versão de debaixo da água |
+| `estrelas15`, `secret`, `vaozinho` | a constelação se fecha (quatro notas de celesta e uma de harpa) e o nicho se abre 0,7 s depois |
+| a recusa, a porta, a gema | as de sempre |
+
+- **Nada diz se a linha está certa.** O som conta em que mundo as pedras andaram, que é o que se vê. O quique (dois nichos) é o de toda Troca recusada.
+- **Medido** (momentâneo, LUFS): passo na água −31 (na pedra, −28); Troca −13, a do reflexo −23, a apagada −20; gota −30; dado na água −28. O lugar ficou abaixo de −43, medido antes de eu baixá-lo mais um pouco.
+
+## Nó na Garganta, s16 (24/12; ligada; falta o ouvido do Pedro)
+
+O dado é a palavra. Cada placa lida soa igual; o que muda é o que a porta faz.
+
+| chave de `cap5` | o que é |
+|---|---|
+| `placa16` | o dado para na placa lisa e a palavra fica nela. Igual para as cinco faces |
+| `alavanca`, `solta16` | a alavanca, e a luz que se solta no sulco |
+| `le16` | a luz lê uma placa |
+| `denovo16` | em DE NOVO, a mesma leitura e o eco dela: a luz volta ao começo |
+| `chama16`, `apagam16` | mais uma chama na linha; a sexta, que apaga todas |
+| `troca16` | duas linhas trocam: dois sopros que se cruzam |
+| `iguala16` | a linha fica como a de cima: um sopro só, largo |
+| `barra16` | a barra desce um dente |
+| `pequena` | a luz morre: a da s7, que não é som de erro |
+| `chega16` | a luz chega à porta. O que a Casa acha vem depois |
+| `laje16` | a porta das cinco linhas desce no chão (2,4 s) |
+| `altarGlow` com `f6` | o ritual de sempre; os três sinos e a celesta, as mesmas notas, agora **descem** |
+| `elevSai16`, `elev16` + `elevPedra16`, `elevPara16` | o elevador de pedra: sai, corre (dois laços que seguem a velocidade dele) e assenta. Quem espera longe ouve menos |
+| `corredor16` | na 1ª subida, 5 m antes do alto: a laje do corredor da s3 sai do caminho |
+
+- **Uma palavra que não muda nada** (IGUAL na 1ª linha, trocar duas linhas iguais) só acende a placa: é o que se vê.
+- **A porta que desce** não é a da saída: o pó, o olhar do dado e o salvamento foram ligados a ela (`laje16`, `engine/roomctx.ts`).
+- **O elevador** soava com a tampa do atalho, que fazia o dado e o controle reagirem como a uma porta. Agora não.
+- **Se mudar, refazer:** a laje (2,4 s). A leitura, o elevador e o altar seguem o jogo.
+- **Medido** (momentâneo, LUFS): placa −26, leitura −31, chama −27, troca −29, iguala −25, chega −30.
+
+**O que ficou fraco (s15 e s16)**
+- **Ninguém ouviu ainda.** O que está aqui foi medido.
+- **A resposta certa** repete o mesmo desenho quatro vezes (21 leituras em 10 s). É a palavra DE NOVO, mas pode cansar.
+- **A luz correndo** e o abafado do reflexo quase somem num celular.
+- **A laje do corredor** já não está lá quando se ganha a face: o som é a única notícia dela.
+
+> Dois arquivos novos (`step_raso_l`, `step_raso_r`; 8 KB), 31ª leva, sem download novo. `AUDIO_VERSION` 36.
+
+## A música do capítulo, «Degrau por Degrau» (24/12; ligada; falta o ouvido do Pedro)
+
+`src/scene/music5.ts`. Só toca em sala do capítulo 5, portanto só com `?cap5=1` (até aqui tocava a do 4). Fá menor, mais uma quinta abaixo. Uma frase é **uma descida só**, de 2min14, com o fim dela.
+
+| tempo | o que se ouve |
+|---|---|
+| 0:00 | o tema do jogo inteiro, uma vez, na flauta grave |
+| 0:14 | o chão desce um degrau por acorde; do tema fica só o fim, três notas que caem, um degrau mais embaixo a cada vez. Antes de cada canto a harpa escorrega e solta a voz (o ENTÃO) |
+| 0:56 | **o abismo:** a harpa cai de ponta a ponta e o chão acaba. Ficam um fio de cordas, o sopro da garrafa e o coração (tímpano) |
+| 1:10 | o contrabaixo acha o chão, mais embaixo. Quem canta agora é o violoncelo, com o coro de boca fechada |
+| 1:38 | o último degrau; o único acorde que puxa para casa |
+| 1:52 | o fá, uma oitava abaixo do começo. O violoncelo diz o tema inteiro, sozinho |
+| 2:06 | o fim: duas notas, a harpa e o tímpano |
+
+- **Sem arquivo novo:** só instrumentos que o jogo já carrega em todo capítulo.
+- **Onde cala** (`Ambience.semMusica`, campo novo): **s10 e s15**. Ao entrar a música some em uns 4 s; depois de sair, só volta 14 s mais tarde, no mínimo. Com o Escrivão à vista ela recua para o tema dele, como nas outras.
+- **O tema do Escrivão** segue em Dó menor neste capítulo, como o Pedro aprovou. É a quinta de Fá: as duas convivem.
+- **`HISTORIA.md` E2:** nada nela lembra o Escrivão (sem o cravo, sem a pergunta dele, sem voz cantando o tema).
+- **Medido:** −19,5 LUFS a peça inteira (a do 4, −19,4 no primeiro minuto); o abismo fica uns 12 dB abaixo do resto.
+- **Fraco:** o chão é muito grave antes do abismo e some num celular, onde a descida fica por conta das três notas do canto. E uma porta resolvida encerra a música, como em todo capítulo: o fim se ouve quando o jogador demora.
+
+## O silêncio dos instrumentos (24/12)
+
+As notas que se apagam sozinhas (celesta, pizzicato, marimba, tímpano, sinos e duas da harpa) carregavam silêncio no fim. Ele saiu: **178 KB a menos**.
+- **Sem codificar de novo:** até o corte, cada amostra é a mesma, conferida uma a uma. O que saiu está 58 dB ou mais abaixo do pico da nota.
+- **A música não muda:** ela contava com a duração das notas. O motor guarda a duração de antes (`NOTA_DUR`, `audio.ts`).
+- **Tamanho:** a pasta foi de 6,97 para 6,86 MB, já com os sons das salas 13 e 14. Para voltar aos 5 MB seria preciso codificar os instrumentos mais leves, e isso se ouve: só com o Pedro.
+
 ## Para depois
 
 - **Os ecos que escorregam na calha:** calados, como os outros ecos. Se passarem por cima do jogador, cabe o mesmo laço, abafado.
-- **A música do capítulo.**
 - **A beira (s4):** ver a lista no fim da parte dela.

@@ -428,7 +428,8 @@ QUEBRAR (Dominó) · OS CONTÁVEIS (Torcicolo) · MUNDO (Cobertura, s6; 21/12, `
 s5, s10 e s14 sem título).
 
 **Os autos do capítulo 5 (narrador, 23/12; `docs/cap5/textos.md` §2).** IR (s1) · TRILHO (s2) · SENTIR (s3) · FORTE (s5) · FICAR (s6) · ESPERAR (s8) · ALGUÉM (s12) · VIR (s13) ·
-POUSAR (s14); s4 e s10 sem título; os das salas 7, 9, 11, 15 e 16 entram com elas. E dois do capítulo 6, já à vista da beira: PEQUENO (o portão) e DENTRO (a boca da
+POUSAR (s14); s4 e s10 sem título. Vieram com as salas: OUVIR (s7) · BOM (s9) · AMIGO (s11) · ESPELHO (s15) · PORQUE (s16; `textos.md` §§9, 12, 14 e 17). No segredo de volta do capítulo (O Fogo que Corre, a gema 4), a Casa talha uma lei em volta do SEGUIR a giz
+que ela tinha deixado (`textos.md` §18; força 0). E dois do capítulo 6, já à vista da beira: PEQUENO (o portão) e DENTRO (a boca da
 parede sul).
 
 ---
@@ -1063,6 +1064,7 @@ A história nunca trava um puzzle.
   | LANÇAR (= IR + DADO) | os segredos dos caps. 3 e 4; o final secreto | as três demonstrações já previstas (F7) | 2 → 3 (o capítulo em que se vê pela 1ª vez) |
   | VIDA | «VOCÊ VIVER ?» se lê no cap. 6 | o achado no caminho do cap. 6 (já previsto) | 6 (fica) |
   | FAZER | título das Gangorras (cap. 2, s6; "depois": a porta agora pede DIZER, `DESIGN.md` §174.2) | **o relevo `dizer` · `igual` · `fazer` no alto do elevador (cap. 2, s9, A Volta à Biblioteca)**, da série dos relevos do capítulo: um braseiro aceso no meio, o vulto que fala de um lado, o que estende o braço do outro; rótulos sem marca e sem moldura, como o mural da PENA. Reforço: a pergunta do dado `q27`, no corredor depois da s13. Não é folha (canal fraco, e o orçamento do cap. 2 está cheio). O segredo do Fio (cap. 1, opcional) continua mostrando o glifo antes; o lema no muro da praça e a p37 (cap. 4) são o eco, não o ensino (19/12, `docs/PENSAMENTOS_CAP1-3.md` §4) | 2 (fica) |
+  | FOGO | título de O Fio de Fogo (cap. 1, "depois"); a linha 5, no altar do cap. 5 | cap. 5, s14, no patamar da entrada: a pedra com a palavra, que acende primeiro; o fogo pega depois, na tigela (`docs/cap5/textos.md` §16.4) | 1 → 5 |
 
   Quem decide o lugar exato de cada achado é o `enigmista` (e o `narrador` escreve os papéis), conferindo com `tools/verify_vocabulario.mjs`.
 

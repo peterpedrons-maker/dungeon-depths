@@ -612,7 +612,8 @@ Medida: 10 / 12 / 11. As duas passagens, concretas (o «de novo» do relato). Na
 
   **(Cortado em 23/12: `docs/cap5/textos.md` §3.)**
 
-### C5.11 · s14 ou s15 · a folha p44 · segredo
+### C5.11 · s14 · a folha p44 · segredo
+> **Texto revisto (24/12): vale o de `docs/cap5/textos.md` §16.1 e `herpages.ts`.** O de baixo ficou só para o registro.
 | pt | en | es |
 |---|---|---|
 | Às vezes o dado me olha como quem espera. / Acho que ele quer que acabe. / Não sei se pra mim ou pra ele. | Sometimes the die looks at me like it's waiting. / I think it wants this to be over. / I don't know if over for me or for it. | A veces el dado me mira como quien espera. / Creo que quiere que esto termine. / No sé si para mí o para él. |
