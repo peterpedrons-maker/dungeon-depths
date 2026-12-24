@@ -1,0 +1,16 @@
+// Os companheiros guardam distância? Anda, corre, vira e para, e mede o espaço entre todos na tela: node tools/comitiva.cjs [url]
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1280, height: 800 } }), er = []; p.on('pageerror', (e) => er.push(e.message)); let ruim = 0;
+  await p.goto(process.argv[2] ?? 'http://127.0.0.1:5198/'); await p.waitForFunction('window.vila?.eu');
+  for (const [time, evo] of [[['cobalto', 'bolota', 'telhinho'], false], [['telhinho', 'nuvelo', 'vitral'], true]]) for (const lugar of ['vila', 'estrada']) {
+    await p.evaluate(([t, e, l]) => localStorage.setItem('vila-do-forno-v3', JSON.stringify({ heroi: { fig: 0, nome: 'Lia', pele: 'skinD', cabelo: 'hairS', roupa: 'teal' }, time: t.map((id) => ({ id, nivel: 8, xp: 0, golpes: [], evoluido: e, vida: null })), itens: {}, moedas: 0, lugar: l, pos: null, vitorias: 0, tempo: 0 })), [time, evo, lugar]);
+    await p.reload(); await p.waitForFunction('window.vila?.eu'); await p.locator('#menu button', { hasText: 'Continuar' }).click(); await p.waitForFunction('vila.livre'); await p.evaluate(() => { vila.folga = 999; if (vila.estado.lugar === 'estrada') vila.poe(...vila.xy(-9, -16.5)); });
+    await p.evaluate(() => { globalThis.med = { n: 0, perto: 0, min: 9, longe: 0, parado: 9 }; const v = (a, c) => Math.hypot(((a.x - c.x + a.y - c.y) / Math.SQRT2) * 36 / 50, ((((a.y - c.y) - (a.x - c.x)) / Math.SQRT2) * 18) / 30); globalThis.junto = () => { const g = [vila.eu, ...vila.parceiros]; let m = 9; for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) m = Math.min(m, v(g[i], g[j])); return m; }; const f = () => { const m = junto(); med.n++; if (m < 0.6) med.perto++; med.min = Math.min(med.min, m); med.longe = Math.max(med.longe, ...vila.parceiros.map((c) => Math.hypot(c.x - vila.eu.x, c.y - vila.eu.y))); requestAnimationFrame(f); }; f(); });
+    const nasceu = await p.evaluate(() => junto().toFixed(2)); await p.locator('#tela').focus().catch(() => {}); let k = 0;
+    for (const [t, ms, corre] of [['ArrowRight', 1100], ['ArrowDown', 700], ['ArrowLeft', 1000], ['ArrowUp', 800], ['ArrowRight', 1200, 1], ['ArrowLeft', 1000, 1], ['ArrowDown', 500], ['ArrowUp', 500]]) { if (corre) await p.keyboard.down('Shift'); await p.keyboard.down(t); await p.waitForTimeout(ms); if (k++ === 4) await p.screenshot({ path: `/tmp/co_${lugar}_${evo ? 'evo' : 'base'}.png` }); await p.keyboard.up(t); if (corre) await p.keyboard.up('Shift'); }
+    await p.waitForTimeout(900); await p.screenshot({ path: `/tmp/co_${lugar}_${evo ? 'evo' : 'base'}_fim.png` }); const r = await p.evaluate(() => ({ ...med, fim: junto() })), pc = (100 * r.perto) / r.n; if (Number(nasceu) < 0.8 || r.fim < 0.7 || pc > 15) ruim++;
+    console.log(lugar.padEnd(8), evo ? 'evoluídos' : 'brotos   ', '· ao chegar', nasceu, '· ao parar', r.fim.toFixed(2), '· encostados', pc.toFixed(1) + '% do tempo · o mais longe', r.longe.toFixed(1) + ' m');
+  }
+  console.log('erros', er); await b.close(); if (ruim || er.length) { console.error('amontoados em', ruim); process.exit(1); }
+})().catch((e) => { console.error('PAROU', e.message.split('\n')[0]); process.exit(1); });
