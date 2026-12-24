@@ -14,8 +14,11 @@
 - **Tudo em tela cheia:** andando, o cenário ocupa a tela, com o objetivo num canto, o time no outro e o botão de agir só quando há com quem. Na conversa a câmera
   sobe, para quem fala não ficar atrás do painel.
 - **Na luta, nada tapa ninguém:** árvore, casa ou barraca que cubra um pedaço de qualquer um some, e ninguém é posto atrás de cerca ou cesto.
-- **A tela da luta:** o cenário ocupa a tela inteira; a vida fica no pé de cada bicho, o plano do adversário num balão em cima dele, e embaixo só uma barra fina
-  de comandos, que some durante os golpes (o Pedro achou ruim a versão com seis fichas nos cantos e o painel grande).
+- **A tela da luta:** o time fica sempre no canto de baixo, à esquerda (rosto, vida e fôlego dos três), e os comandos à direita; no alto, de quem é a vez. O adversário leva nome
+  e vida no pé, e um balão na frente do rosto com o que vai fazer e em quem. No mapa, as mesmas três fichas ficam no mesmo canto. (O Pedro já recusou duas versões: a de seis
+  fichas nos cantos com painel grande, e a de tudo miúdo espalhado.)
+- **Ao pegar uma luta** (referência do Pedro: Breath of Fire 3): todos se viram uns para os outros e somem, a câmera **desliza** até um lugar bom, sem corte, e cada time **entra pelo
+  seu lado**. Ficam em duas fileiras inclinadas, bem afastadas, encarando-se. No mapa, os grupos param e olham para quem chega perto.
 - **Na luta, um time fica de frente para o outro.** Música, efeitos sonoros e uma interface de RPG, com ícones.
 - **O time é um só, do começo ao fim.** Escolhe-se no começo e viaja-se com ele: evolui, treina, veste. **Ninguém captura bicho do mato** (não é um jogo de coleção).
 - **Os Feitos que desafiam:** bem mais para a frente, alguns Feitos muito fortes, **na última fase**, ficam parados em cantos do mundo. Fala-se com um deles, ele aceita uma luta
