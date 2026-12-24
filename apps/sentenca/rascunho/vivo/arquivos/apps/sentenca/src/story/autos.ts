@@ -172,8 +172,10 @@ export const AUTOS_CAP5: Record<string, string> = {
   Parapeito: 'alguem', // (textos.md §2.1; conferido pelo enigmista: não está em nenhuma frase da sala e não diz para onde olhar)
   'Bem Encerado': 'bom', // (narrador, docs/cap5/textos.md §12.1; conferido pelo enigmista: BOM não é palavra da máquina nem da resposta)
   'Quem Vem Lá': 'amigo', // (narrador, docs/cap5/textos.md §14.1: a resposta de quem bate, «Quem vem lá? Amigo.»; não está em nenhuma pedra, na verga nem na resposta. Ainda sem achado)
-  'O Abismo': 'vir', // (narrador, docs/cap5/textos.md §16.2: o VIR grande, a giz, por cima da boca, já é o título desta sala. Falta o motor reconhecê-lo: por ora ele risca outro, pequeno, embaixo)
+  'O Abismo': 'vir', // (narrador, docs/cap5/textos.md §16.2: o VIR grande, a giz, por cima da boca, já é o título desta sala; o motor não risca outro)
   'Cinza Fria': 'pousar', // (narrador, docs/cap5/textos.md §2.1; não está em nenhuma frase da sala nem diz a ordem do fogo)
+  'Quase Sem Som': 'espelho', // (narrador, docs/cap5/textos.md §17.2: não bate: ela ouviu o silêncio; os autos, o chão. Não está em frase nenhuma da sala, não diz que o reflexo é outro lugar, e virada no chão não vira outra palavra. Ainda sem achado)
+  'Cinco Linhas': 'porque', // (narrador, docs/cap5/textos.md §17.3: quase bate: a palavra presa na garganta dela; os autos começam um motivo e param. Não é palavra da porta, das placas nem da linha 5. Ainda sem achado)
   Ferrugem: 'forte', // (FORTE não está no painel da máquina; de fora: ACIMA, ABAIXO e tudo o que ela pede)
 };
 Object.assign(ROOM_AUTOS, AUTOS_CAP5);

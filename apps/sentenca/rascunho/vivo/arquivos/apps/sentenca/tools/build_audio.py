@@ -1968,6 +1968,16 @@ if want('c5_cinza'):
     cinza = cut(mix((fofo, 0, 2), (massa(260), 0, -3), *pos), 1.3, 0.4)
     volta = shape(cut(mix((fade(cinza, 0, 0.1)[::-1].copy(), 0.25, 0), (lenha[::-1].copy(), 0.6, -9)), 1.75, 0.05), [(0, 0), (0.9, 0.7), (1.52, 1), (1.6, 0.25), (1.75, 0)])
     wr(at([(nrm(lenha), 0, -2), (nrm(fogo), 1.05, -1), (nrm(cinza), 2.6, -4), (nrm(volta), 4.0, -5)], 5.8), 'c5_cinza', br='56k')
+# ══ 31ª leva: AS SALAS 15 E 16 DO CAPÍTULO 5, «Pé Ante Pé» e «Nó na Garganta» (docs/cap5/som.md) ═══════════════════════════════
+# O PÉ NUM PALMO DE ÁGUA PARADA (step_raso_l e _r, 0,42 s): ninguém chapinha: o pé entra devagar (um gole pequeno e redondo), a sola acha a pedra, e a água se fecha em volta. Sem agudo:
+# é a sala mais calada do jogo, e o passo é quase tudo o que se ouve nela
+for lado, (gole, r, sola, rs, fecha, rf) in {'l': ('splash_09', 0.78, 'step', 0.8, 'splash_13', 0.5), 'r': ('splash_10', 0.72, 'step', 0.74, 'splash_02', 0.5)}.items():
+    if want(f'step_raso_{lado}'):
+        q = lambda src, r, hp, lp, L, fi, fo: nrm(fade(rd(src, af=rate(r, f'highpass=f={hp},lowpass=f={lp}')), fi, fo)[:int(L * SR)])
+        g = nrm(fade(atk(rd(f'{AG}/{gole}.ogg', af=rate(r, 'highpass=f=120,lowpass=f=1500')), 0.02), 0.012, 0.1)[:int(0.22 * SR)])
+        s = nrm(fade(atk(rd(f'{FZ}/Fantozzi-Stone{lado.upper()}2.flac', af=rate(rs, 'highpass=f=80,lowpass=f=1100')), 0.02), 0.015, 0.12)[:int(0.2 * SR)])
+        w = nrm(shape(q(f'{AG}/{fecha}.ogg', rf, 200, 2100, 0.36, 0.03, 0.15), [(0, 0), (0.08, 1), (0.36, 0)]))
+        wr(cut(mix((g, 0, 0), (s, 0.03, -8), (w, 0.06, -11)), 0.42, 0.12), f'step_raso_{lado}', peak=-3)
 # instrumentos reais: uma nota a cada 3 semitons, tocada com playbackRate pra cobrir o resto (o nome de cada nota: `name`, na 9ª leva)
 INST = {
     'cello': (36, 66),          # C2..F#4  graves longos (as duas de cima, Mib 4 e Fá# 4: o violoncelo que sobe na troca de lugar do capítulo 4)

@@ -7,7 +7,7 @@ import type { Flag } from '../story/progress';
 import type { CorridorDress, XZ } from './connector';
 
 // tipo de piso sob os pés (muda o som dos passos). Degrau não é piso: o motor percebe sozinho quando o passo subiu ou desceu.
-export type Surface = 'stone' | 'rug' | 'plate' | 'water' | 'rubble' | 'wet'; // ('wet' = pedra molhada, o chão úmido do capítulo 2)
+export type Surface = 'stone' | 'rug' | 'plate' | 'water' | 'rubble' | 'wet' | 'raso'; // ('wet' = pedra molhada, o chão úmido do capítulo 2; 'raso' = um palmo de água parada, s15 do cap. 5)
 
 // SOM DO LUGAR (DESIGN.md §60), opcional; coordenadas locais da sala. Sem isto, a sala soa como pedra fechada, com o "ar" de fundo.
 export interface Ambience {
@@ -22,6 +22,8 @@ export interface Ambience {
   quarto?: Partial<import('./ambience').ChapterRoom>;
   // (docs/cap5/som.md) uma cena que se acompanha de ouvido: enquanto for verdade, nada solto soa (a Casa não respira, nenhum `raros`)
   silencio?(): boolean;
+  // (docs/cap5/som.md) uma sala em que o silêncio é a cena: a música do capítulo sai ao entrar e só volta depois da saída (o tema do Escrivão é à parte)
+  semMusica?: boolean;
   // área livre / respiro: menos música (frases de uma volta só e silêncios mais longos), para o lugar falar sozinho (DESIGN.md §79)
   quiet?: boolean;
   // (docs/cap4/som.md) O QUE SOA O TEMPO TODO num ponto da sala: 'queda' (a cachoeira), 'canal' (água correndo), 'rio' (um rio do outro lado da
@@ -348,13 +350,16 @@ export interface Room {
   casas?(): Casa[];
   // (docs/cap4/som.md) `som` = o peso do que chegou em cada casa, a e b (audioCap4.ts, `pousa`: 'pedra', 'gancho', 'madeira'...); null = nada (um lugar
   // vazio, uma palavra: o som do gesto já basta)
-  trocar?(a: string, b: string): { a?: THREE.Object3D[]; b?: THREE.Object3D[]; som?: [string | null, string | null] } | void;
+  trocar?(a: string, b: string): { a?: THREE.Object3D[]; b?: THREE.Object3D[]; som?: [string | null, string | null]; fundo?: boolean } | void; // (`fundo`: nada mudou deste lado, só no reflexo da s15 do cap. 5: a Troca soa apagada, lá embaixo)
   segurada?(id: string): boolean;
   // (docs/REGRAS_FACES.md §3) esta sala foi feita para o DESLIZAR (a face 5; engine/entao.ts): `paradas()` = as peças e os marcos (a lista é fixa; o
   // estado, não); `polido` = o chão que escorrega: retângulos x0, z0, x1, z1, y (o y do chão). Sem `entao`, o dado da face 5 é um dado comum
   entao?: boolean;
   paradas?(): Parada[];
   polido?: [number, number, number, number, number][];
+  // (a gema 4 do cap. 5, em «O Fogo que Corre») as CALHAS: paradas em alturas diferentes ligadas por um sulco; o dado empurrado vai por ele, para baixo ou
+  // para cima. Devolve o caminho (locais da sala) e os metros, ou null se nada liga as duas (vale então a regra do polido)
+  calha?(a: string, b: string): { pts: THREE.Vector3[]; m: number } | null;
   pressaDaLuz?(): number; // (só com o jogador na sala) quantas vezes mais depressa o tempo da cadeia corre agora (1 = o passo do dado)
   // (DESIGN.md §219) a sala do TUTORIAL GUIADO do Eco (a Vertigem): até o 1º eco do jogador (o marco `ecoTut`), o motor mostra o passo de agora
   // (pôr o dado de Peso numa placa, girar até o DE NOVO, recolher), lendo o estado real do dado e o `holdsDie()` da sala

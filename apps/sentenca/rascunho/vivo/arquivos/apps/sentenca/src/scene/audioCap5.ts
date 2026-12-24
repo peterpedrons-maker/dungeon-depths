@@ -1,9 +1,9 @@
 // OS SONS DO CAPÍTULO 5, O DESLIZAR (sonoplasta; docs/cap5/som.md): as misturas, no motor de som (audio.ts), das gravações do capítulo (c5_*.mp3;
-// tools/build_audio.py, 22ª a 24ª e 26ª a 30ª levas; créditos em public/audio/CREDITS.txt) com as que o jogo já tinha.
+// tools/build_audio.py, 22ª a 24ª e 26ª a 31ª levas; créditos em public/audio/CREDITS.txt) com as que o jogo já tinha.
 //  · `deslizar` = o gesto e a cadeia (engine/entao.ts chama `sfx.entao`); os dois laços (o dado correndo, a luz correndo) moram em audio.ts, `entaoTick`;
 //  · `cap5` = o que as salas fazem: ctx.sfx('cap5', chave, onde).
 // Pedra lisa e molhada: nada aqui raspa. E o som diz QUANDO e DE QUE LADO uma peça aconteceu, nunca se era a hora dela.
-import type { Mesa } from './audioCap4';
+import { C4_AT, type Mesa } from './audioCap4';
 
 // onde começa cada parte dos arquivos (início, duração): os mesmos tempos de tools/build_audio.py
 const AT = {
@@ -110,8 +110,8 @@ export const barra5 = (M: Mesa, tam: number, v: number, pan: number, delay: numb
 const lidas = new WeakMap<Mesa, number[]>();
 // (s8) as pedras do chão polido: a leve, a grande, a da porta. A mesma gravação, mais grave e mais forte com o tamanho
 const PEDRA = { r: [1.12, 0.84, 0.72], v: [0.5, 0.64, 0.72] } as const;
-// OS LAÇOS DAS SALAS 7, 8, 10, 12 E 13, chamados a cada quadro enquanto a coisa corre (audio.ts, `corrida`): [laço, volume, altura, até quantos Hz]
-export const CORRE5: Record<string, readonly ['trilho' | 'polida' | 'assento' | 'calha' | 'calhaL' | 'ressoa' | 'corpo' | 'rego' | 'ar', number, number, number]> = {
+// OS LAÇOS DAS SALAS 7, 8, 10, 12, 13 E 16, chamados a cada quadro enquanto a coisa corre (audio.ts, `corrida`): [laço, volume, altura, até quantos Hz]
+export const CORRE5: Record<string, readonly ['trilho' | 'polida' | 'assento' | 'calha' | 'calhaL' | 'ressoa' | 'corpo' | 'rego' | 'ar' | 'orbe' | 'elev', number, number, number]> = {
   trilho: ['trilho', 0.17, 1, 4200], // (s7) a lamparina
   trilhoP: ['trilho', 0.1, 1.28, 3600], // a pequena, do achado de IR
   polida0: ['polida', 0.42, 1.15, 2600], // (s8) a pedra leve
@@ -124,6 +124,9 @@ export const CORRE5: Record<string, readonly ['trilho' | 'polida' | 'assento' | 
   corpo13: ['corpo', 0.3, 0.84, 1700], // (s13) o jogador escorrega: `v` = a velocidade (1 = a calha solta); na curva, o corpo pesa para fora
   rego13: ['rego', 0.42, 1.06, 2600], // a água que ele empurra: mais na curva e perto da queda
   ar13: ['ar', 0.3, 1.2, 1300], // o ar no ouvido
+  orbe16: ['orbe', 0.1, 1.3, 4200], // (s16) a luz que lê as placas
+  elev16: ['elev', 0.42, 0.78, 1000], // o elevador de pedra: os ferros
+  elevPedra16: ['polida', 0.3, 0.56, 620], // e a laje correndo no poço
   ele13: ['assento', 0.3, 0.92, 2000], // o Escrivão, na frente: o mesmo pano da s10. `v` = perto e depressa
 };
 // os sons que param os laços na hora: a que bateu tem de calar antes de a outra sair
@@ -487,6 +490,79 @@ export function cap5(M: Mesa, key: string, v: number, pan: number) {
       M.s('ignite_small', 0.5 * v, 0.92, 0, 0.3, p, 0, 0, 0.9);
       return;
   }
+  switch (key) {
+    // ── (s15, «Pé Ante Pé») A SALA MAIS CALADA. O som conta em que mundo a pedra andou, que é o que se vê; nada diz se a linha está certa ──
+    case 'fundo15': // a mesma Troca, no reflexo: as duas pedras assentam outra vez, atrasadas, debaixo da água (`Sfx.troca` já soou em cima)
+      M.s('c4_troca', 0.44 * v, 0.67, 0.72, 1, p, 560, C4_AT.poe[0], C4_AT.poe[1] / 0.67, true);
+      M.s('c4_troca', 0.38 * v, 0.89, 0.86, 1, p * 0.5, 640, C4_AT.poe[0], C4_AT.poe[1] / 0.89, true);
+      return;
+    case 'dado15': // o dado entra no palmo de água, por cima do quique dele
+      M.s('step_raso_l', 0.34 * v, 1.35, 0, 0.5, p, 3000);
+      return;
+    case 'estrelas15': // a constelação se fecha: as quatro pontas, e a do meio, lá embaixo
+      [81, 88, 85, 93].forEach((m, i) => M.n('celesta', m, 0.13 * i, 0.1 * v, { fadeIn: 0.004, fadeOut: 1.2, verb: 0.9, pan: [-0.4, 0.4, -0.2, 0.2][i] }));
+      M.n('orchestral_harp', 57, 0.62, 0.14 * v, { fadeIn: 0.004, hold: 0.8, fadeOut: 1.4, verb: 0.8 });
+      return;
+    // ── (s16, «Nó na Garganta») O DADO É A PALAVRA. Cada palavra faz a porta se mexer, e é isso que se ouve; a que não muda nada só acende a placa ──
+    case 'placa16': // o dado para na placa lisa, e a palavra fica nela: igual para as cinco faces
+      M.s('c4_pedra', 0.2 * v, 0.76, 0, 0.3, p, 900);
+      M.t('c5_lamparina', 0.42 * v, 0.84, 0.05, 0.3, p, 0, ...AT.letra);
+      return;
+    case 'solta16': // a alavanca solta a luz no sulco
+      M.s('ignite_small', 0.16 * v, 1.5, 0.34, 0.4, p, 3600, 0, 0.5);
+      return;
+    case 'le16': // a luz lê uma placa
+      M.t('c5_lamparina', 0.4 * v, 1, 0, 0.25, p, 0, ...AT.letra);
+      return;
+    case 'denovo16': // e em DE NOVO ela volta ao começo da fila: a mesma brasa, e o eco dela
+      M.t('c5_lamparina', 0.4 * v, 1, 0, 0.25, p, 0, ...AT.letra);
+      M.s('c5_lamparina', 0.26 * v, 0.96, 0.2, 0.9, p * 0.4, 1400, ...AT.letra, true);
+      return;
+    case 'chama16': // mais uma chama na linha da vez: a 1ª e a 5ª soam iguais
+      M.s('ignite_small', 0.3 * v, 1.12, 0, 0.4, p, 4200, 0, 0.45);
+      return;
+    case 'apagam16': // a linha volta a nenhuma
+      M.s('burnout', 0.24 * v, 1.35, 0, 0.45, p, 2600, 0.2, 0.6);
+      return;
+    case 'troca16': // as chamas de duas linhas trocam de lugar: dois sopros que se cruzam, nas duas alturas da Troca
+      M.s('ignite_small', 0.24 * v, 1.3, 0, 0.4, p - 0.25, 3800, 0, 0.4);
+      M.s('ignite_small', 0.24 * v, 0.92, 0.09, 0.4, p + 0.25, 3000, 0, 0.45);
+      return;
+    case 'iguala16': // a linha fica como a de cima: um sopro só, largo, e o baque leve do que se nivela
+      M.s('ignite_small', 0.32 * v, 0.76, 0, 0.45, p, 2600, 0, 0.5);
+      M.s('c4_pedra', 0.1 * v, 0.7, 0.04, 0.4, p, 600);
+      return;
+    case 'barra16': // a barra da linha da vez desce um dente
+      M.t('c5_ferro', 0.42 * v, 1.2, 0, 0.4, p, 3200, ...AT.tecla);
+      return;
+    case 'chega16': // a luz chega à porta: acabou de ler. O que a Casa acha vem depois
+      M.t('c5_chega', 0.26 * v, 0.84, 0.6, 0.5, p, 0, ...AT.peca);
+      return;
+    case 'laje16': // a porta das cinco linhas desce inteira para dentro do chão (2,4 s): pedra lisa e muito peso; e o violoncelo de toda porta que a Casa abre
+      M.musica(0.5, 2.8, 2.4);
+      M.abre(3);
+      M.t('c5_relogio', 0.95 * v, 0.74, 0, 0.6, p, 0, AT.nicho[0], 2.5);
+      M.t('roll', 0.3 * v, 0.6, 0.1, 0.6, p, 380, 0.4, 2.2);
+      M.s('boom', 0.3 * v, 0.8, 2.3, 0.8, p, 380);
+      M.n('cello', 36, 0.1, 0.4, { verb: 0.8 });
+      M.n('cello', 43, 2.3, 0.22, { verb: 0.9 });
+      return;
+    case 'elevSai16': // a laje do elevador acorda debaixo dele
+      M.musica(0.45, 13, 4);
+      M.abre(2);
+      M.s('lift_start', 0.36 * v, 0.84, 0, 0.5, p);
+      return;
+    case 'elevPara16': // e assenta (do baque do `lift_stop` em diante)
+      M.musica(0.45, 0.6, 3);
+      M.abre(1.6);
+      M.t('lift_stop', 0.7 * v, 0.86, 0, 0.5, p, 0, 0.78, 1.5);
+      M.s('boom', 0.16 * v, 0.8, 0.02, 0.6, p, 300);
+      return;
+    case 'corredor16': // lá em cima, antes de ele chegar, a laje do corredor se recolhe na parede (1,3 s)
+      M.t('roll', 0.34 * v, 0.7, 0, 0.7, p, 480, 0.4, 1.25);
+      M.s('c4_pedra', 0.3 * v, 0.64, 1.2, 0.8, p, 1000);
+      return;
+  }
   // (s12) UM BRASEIRO PEGA FOGO LÁ EMBAIXO, o 1º, o 2º, o 3º, o 4º (a ordem em que ELE os acende, não qual é): o sopro da chama, longe, e o abismo responde com uma voz a mais.
   // Lá, depois Mi por cima, depois Lá e Dó, depois o acorde inteiro com o coro e um sino: ouve-se a descida crescer; não resolve (quem resolve é a porta)
   const f = /^pega([1-4])$/.exec(key);
@@ -730,6 +806,12 @@ export function lugar5(M: Mesa, key: string, v: number, pan: number) {
     M.s('c4_pedra', 0.42 * v, 0.66, 1.0, 0.8, p, 1300);
     M.s('boom', 0.07 * v, 0.85, 1.18, 0.8, p, 320);
     M.s('latch_shut', 0.24 * v, 0.6, 1.5, 0.8, p, 1300);
+    return;
+  }
+  if (key === 'c5gota15') {
+    // (s15) uma gota, de muito alto, num palmo de água parada: clara, sozinha, e o salão inteiro a repete. Três, em rodízio
+    const k = gotas++ % 3;
+    M.s('drip2', 0.2 * v, [0.94, 1.06, 0.86][k], 0, 1.4, p, 3600, [0, 1.4, 0.7][k], 0.7);
     return;
   }
   if (key === 'c5gota') {

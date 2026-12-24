@@ -122,7 +122,7 @@ export function buildC5Abismo(ctx: Ctx): Room {
     if (ab.tampas.s13) ab.tampas.s13.visible = !on || LONGE_DA_BOCA.v;
     if (ab.tampas.s14) ab.tampas.s14.visible = !on || !perto14();
   };
-  const perto14 = () => ctx.player.pos.x > 5 && ctx.player.pos.x < 18.8;
+  const perto14 = () => ctx.player.pos.x > 5 && ctx.player.pos.x < 18.8 && ctx.feetY() < 4; // (lá em cima, na boca, o `x` é o mesmo)
   const soaDescida = somDaDescida(ctx, LINHA[LINHA.length - 1].s);
   const fogos = [false, false, false, false]; // (o que já se fez do que a s12 mandou)
   mostra(false);
@@ -146,7 +146,7 @@ export function buildC5Abismo(ctx: Ctx): Room {
     exit: { x: AB.X1, z: -12, dx: 1, dz: 0 },
     entry: { x: 8, z: 0, dx: 0, dz: -1 },
     start: V(8, AB.PARAPEITO, -0.6),
-    startYaw: 0,
+    startYaw: -0.08,
     // (a câmera corta em 40 m: a névoa fecha antes, e o corte nunca se vê)
     fog: { color: '#0a0814', near: 27, far: 39.2 },
     ambient: { color: 0x6e6890, intensity: 1.0 },

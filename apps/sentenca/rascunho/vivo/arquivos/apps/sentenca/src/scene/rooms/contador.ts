@@ -1946,7 +1946,7 @@ export function linhaDeGiz(L: number, A: number, esc: number) {
   const m = PPM / esc;
   const [W, H] = [Math.round(L * m), Math.round(A * m)];
   const data = limpa(new Uint8Array(W * H * 4));
-  const fios = [-0.62, -0.4, -0.2, 0.16, 0.42].map((d, i) => ({ d, ate: 0.9 + i * 0.5 + hash(i, 3) * 0.5, s: i * 9.7 }));
+  const fios = [-0.42, -0.2, 0.14, 0.32].map((d, i) => ({ d, ate: 1.6 + ((i * 2) % 5) * 0.8 + hash(i, 3) * 0.5, s: i * 9.7 }));
   const tras = (x: number, y: number, g: number, k: number) => {
     const [a, b] = [Math.round(x), Math.round(y)];
     if (a < 0 || b < 0 || a >= W || b >= H || hash(a * 1.3 + g, b * 7.1) > k) return;
@@ -1958,12 +1958,12 @@ export function linhaDeGiz(L: number, A: number, esc: number) {
     const y0 = H / 2 + (Math.sin(u * 2.1) * 0.05 + Math.sin(u * 5.3) * 0.025) * m;
     // (o giz aperta e alivia, e às vezes pula)
     const aperta = 0.72 + 0.28 * Math.sin(u * 3.7 + Math.sin(u * 1.3) * 2);
-    const R = 3 + 2 * aperta;
-    for (let q = -R; q <= R; q++) tras(x, y0 + q, 1, (Math.abs(q) > R - 1.2 ? 0.55 : 0.98) * (hash(Math.floor(x / 3), 5) < 0.04 ? 0.5 : 1));
+    const R = 2 + 1.5 * aperta;
+    for (let q = -R; q <= R; q++) tras(x, y0 + q, 1, (Math.abs(q) > R - 1.2 ? 0.55 : 0.98) * (hash(Math.floor(x / 5), 5) < 0.07 ? 0.12 : 1));
     for (const f of fios) {
       const k = u / f.ate;
       if (k >= 1.25) continue;
-      const y = y0 + f.d * m * Math.max(0, 1 - k) ** 2.2 * (A / 2 / 0.62) * 0.92;
+      const y = y0 + f.d * m * Math.max(0, 1 - k) ** 1.7 * (A / 2 / 0.62) * 0.92;
       for (let q = -1; q <= 1; q++) tras(x, y + q, f.s, q ? 0.5 : 0.9);
     }
   }

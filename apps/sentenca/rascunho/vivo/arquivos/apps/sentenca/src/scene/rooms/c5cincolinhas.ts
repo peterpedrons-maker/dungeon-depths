@@ -248,7 +248,7 @@ export function buildC5CincoLinhas(ctx: Ctx): Room {
     glifo: 'atravessar', // i18n-ok (id do léxico)
     flag: 'atravessar',
     face: 6,
-    pensa: null, // [NARRADOR] (o roteiro, C5.12, não pede pensamento aqui; os dois da face 6 estão no caderno)
+    pensa: null, // (narrador, docs/cap5/textos.md §17.4: silêncio, de propósito; os dois da face 6 estão no caderno)
     depois: 'porta', // i18n-ok (id do léxico)
     seed: 500,
   });
@@ -313,6 +313,9 @@ export function buildC5CincoLinhas(ctx: Ctx): Room {
   let tf = 0;
   let iP = -1; // o passo que a luz lê agora
   const soa = (key: string, at: THREE.Vector3, vol = 1) => void (ctx.here() && ctx.sfx('cap5', key, at, vol));
+  // (o som do elevador: de onde vem, e quanto chega a quem espera longe dele)
+  const cabOnde = () => V((px0 + px1) / 2, cabY, (pz0 + pz1) / 2);
+  const cabVol = () => 1 / (1 + (cabOnde().distanceTo(V(ctx.player.pos.x, ctx.feetY(), ctx.player.pos.z)) / 9) ** 1.6);
   altar.onPlateDone(() => eK > 0.9);
   const poeChamas = (c: number[]) => chamas.forEach((l, i) => l.forEach((q, k) => (q.s.visible = k < c[i])));
   const poePlaca = (i: number, w0: string | null) => {
@@ -358,6 +361,7 @@ export function buildC5CincoLinhas(ctx: Ctx): Room {
     tf = -TP.chega;
     iP = -1;
     soa('alavanca', V(ax, F + 0.9, az));
+    soa('solta16', V(ax, F + 0.9, az));
   };
 
   const estado = () => ({ placas: placas.map((p) => p.w ?? '_').join(' '), fase, resolvida: solved });
@@ -376,7 +380,10 @@ export function buildC5CincoLinhas(ctx: Ctx): Room {
       SALA,
     });
 
+  let acordou = false; // (a sala já rodou um quadro)
   const groundY = (x: number, z: number, feet = 0) => {
+    // (o jogo salvo no meio da viagem: antes do 1º quadro da sala, a laje vai para a altura dos pés que o salvo traz, e de lá segue para cima)
+    if (x < X0 && !acordou && feet > 0.3 && naLaje(x, z)) cabY = Math.min(PC.alto, feet);
     if (x < X0) return naLaje(x, z) ? cabY : x < px0 + w || feet > 12 ? PC.alto : 0; // (a passagem de baixo, a laje, a soleira do alto)
     if (x <= GX) return 0;
     if (z < MU.z0) {
@@ -448,7 +455,9 @@ export function buildC5CincoLinhas(ctx: Ctx): Room {
         p[axis] = q;
         if (sgn * v[axis] < 0) v[axis] = -v[axis] * e;
       };
-      if (p.x < X0 - 0.5) return; // (na passagem e no poço, as caixas seguram)
+      if (p.x < X0 - 0.6) return; // (na passagem e no poço, as caixas seguram)
+      const noVao = eK > 0.85 && p.y > -0.1 && p.y < 2.2 && Math.abs(p.z - SALA.mundo.saida.z) < 0.85;
+      if (p.x < X0 + r && !noVao) bb('x', X0 + r, 1);
       if (p.y > H - r) bb('y', H - r, -1);
       if (p.x > X1 - r) bb('x', X1 - r, -1);
       if (p.z < Z0 + r) bb('z', Z0 + r, 1);
@@ -461,6 +470,7 @@ export function buildC5CincoLinhas(ctx: Ctx): Room {
     },
     holdsDie: () => false,
     update(dt, t) {
+      acordou = true;
       kit.tick(dt, t);
       andaLuz5(U, kit, t);
       for (const l of chamas) for (const q of l) if (q.s.visible) q.s.material.map = kit.frame(t * 9 + q.f, true);
@@ -472,7 +482,7 @@ export function buildC5CincoLinhas(ctx: Ctx): Room {
         if (i >= 0 && palavra && placas[i].w !== palavra) {
           poePlaca(i, palavra);
           placas[i].k = 2.2;
-          soa('le11', V(placas[i].x, F, PL.z), 0.8);
+          soa('placa16', V(placas[i].x, F, PL.z));
         }
       }
       bracoK += ((fase === 'quieta' && !solved ? 0 : 1) - bracoK) * Math.min(1, dt * 9);
@@ -487,7 +497,12 @@ export function buildC5CincoLinhas(ctx: Ctx): Room {
           poeChamas(p.c);
           vez.position.y = F + LI.y[p.linha];
           if (p.w) placas[p.i].k = 2.4;
-          soa(p.morre ? 'pequena' : p.w === 'acender' ? 'letra0' : 'letra1', V(p.w === 'acender' ? 3.2 : plX(p.i), F + (p.w === 'acender' ? 2 : 0.2), p.w === 'acender' ? MU.z1 : PL.z), 0.8);
+          // (docs/cap5/som.md) a placa lida e, na porta, só o que se vê mudar
+          soa(p.morre ? 'pequena' : p.w === 'denovo' ? 'denovo16' : 'le16', V(plX(p.i), F + 0.2, PL.z), 0.8);
+          const antes = iP ? R.passos[iP - 1].c : p.c.map(() => 0);
+          const mudou = p.c.some((n, l) => n !== antes[l]);
+          const faz = p.morre ? null : p.w === 'seguir' ? 'barra16' : !mudou ? null : p.w === 'acender' ? (p.c[p.linha] ? 'chama16' : 'apagam16') : p.w === 'trocar' ? 'troca16' : 'iguala16';
+          if (faz) soa(faz, V(3.2, F + LI.y[p.linha], MU.z1));
         }
         // (a luz chega à placa e o passo acontece: ela já está a caminho da próxima)
         const u = THREE.MathUtils.clamp((tf / TP.passo - k) * 1.6, 0, 1);
@@ -496,6 +511,7 @@ export function buildC5CincoLinhas(ctx: Ctx): Room {
         if (k >= R.passos.length) {
           fase = 'fim'; // i18n-ok
           tf = 0;
+          if (!R.morreu) soa('chega16', alvoOrbe(R.passos.length));
         }
       } else if (fase === 'fim' && R) {
         tf += dt;
@@ -504,7 +520,7 @@ export function buildC5CincoLinhas(ctx: Ctx): Room {
         if (!solved && tf > (R.morreu ? TP.morre : TP.porta)) {
           if (aceita(SALA, R)) {
             solved = true;
-            ctx.sfx('door');
+            soa('laje16', V((PO.x0 + PO.x1) / 2, F + 1, FACE_LAJE));
           } else {
             tf = -99;
             ctx.recusa();
@@ -538,19 +554,25 @@ export function buildC5CincoLinhas(ctx: Ctx): Room {
       const em = aqui && naLaje(q.x, q.z, 0.3) && Math.abs(pes - cabY) < 0.5;
       if (!cabVai) {
         if (!em) cabArma = 0;
-        else if (cabArma >= 0 && (cabArma += dt) > 0.9) cabVai = cabY < PC.alto / 2 ? 1 : -1;
+        else if (cabArma >= 0 && (cabArma += dt) > 0.9) cabVai = cabY < PC.alto - 0.01 ? 1 : -1;
         const espera = aqui && !naLaje(q.x, q.z) && q.x < X0 - 1.5 && ctx.flag('cap5');
         if (!cabVai && espera && Math.abs(pes - cabY) > 2 && (Math.abs(q.x - px0) < 3 || Math.abs(q.x - px1) < 3)) cabVai = pes > PC.alto / 2 ? 1 : -1;
-        if (cabVai) soa('tampa', V((px0 + px1) / 2, cabY, (pz0 + pz1) / 2));
+        if (cabVai) soa('elevSai16', cabOnde(), cabVol());
       } else {
         const falta = cabVai > 0 ? PC.alto - cabY : cabY;
         const feito = cabVai > 0 ? cabY : PC.alto - cabY;
+        const antesY = cabY;
         cabY = THREE.MathUtils.clamp(cabY + cabVai * dt * Math.max(0.25, PC.vel * Math.min(1, (feito + 0.12) / 1.2, (falta + 0.05) / 1.2)), 0, PC.alto);
+        const anda = Math.min(1, Math.abs(cabY - antesY) / Math.max(1e-4, dt * PC.vel)) * cabVol();
+        soa('elev16', cabOnde(), anda);
+        soa('elevPedra16', cabOnde(), anda);
+        // (a 1ª subida: lá em cima, a laje do corredor sai do caminho antes de ele chegar)
+        if (cabVai > 0 && em && !ctx.flag('fim5') && antesY < PC.alto - 5 && cabY >= PC.alto - 5) soa('corredor16', V(px0 - 6, PC.alto, (PC.emcima[0] + PC.emcima[1]) / 2));
         if (falta < 0.004 || cabY === 0 || cabY === PC.alto) {
           cabY = cabVai > 0 ? PC.alto : 0;
           cabVai = 0;
           cabArma = -1;
-          soa('pequena', V((px0 + px1) / 2, cabY, (pz0 + pz1) / 2));
+          soa('elevPara16', cabOnde(), cabVol());
         }
       }
       cab.position.y = cabY;

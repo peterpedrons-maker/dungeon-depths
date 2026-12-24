@@ -8,8 +8,8 @@ import { ground, muralTexture, serra } from './muralgiz';
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 // `a` = metros para o norte (o sentido da descida) a partir do meio do painel; `h` = altura; `d` = para fora do fundo da laje. O pé (h = 0) fica na beirada
-export const MURO = { z: -5.5, y: 10.92, x: 12.44, larg: 1.12, alto: 3.2, pe: 0.24 };
-const CURVA = -1.5; // (dali para trás a parede dobra: o canto redondo do abismo, raio 4)
+export const MURO = { z: -6.4, y: 10.92, x: 12.44, larg: 1.12, alto: 3.2, pe: 0.24 };
+const CURVA = MURO.z + 4; // (dali para trás a parede dobra: o canto redondo do abismo, raio 4)
 export function noMuro(a: number, h: number, d: number) {
   if (a >= CURVA) return V(MURO.x - d, MURO.y + h, MURO.z - a);
   const t = (CURVA - a) / (MURO.x - 8);
@@ -25,12 +25,12 @@ export function recuaNoMuro(x: number, y: number, z: number) {
     return t * t * (3 - 2 * t);
   };
   const h = y - MURO.y;
-  return ss(-3.7, -2.7, a) * (1 - ss(2.7, 3.7, a)) * ss(-1.6, -0.8, h) * (1 - ss(4.3, 5.2, h));
+  return ss(-4.4, -3.4, a) * (1 - ss(2.1, 3.1, a)) * ss(-1.6, -0.8, h) * (1 - ss(4.3, 5.2, h));
 }
 export const FUNDO_DO_MURO = 0.86; // (o recuo ali, além do plano x 12)
 
 // UM BLOCO: a face para fora, as quinas quebradas (cada uma do seu tanto), um pouco torto
-interface Bloco {
+export interface Bloco {
   a0: number;
   a1: number;
   h0: number;
@@ -39,7 +39,10 @@ interface Bloco {
   k: number; // o tom
   q?: number; // a quina
 }
-function talha(bs: Bloco[], seed: number) {
+// (`em` = a parede em que se está; `vira` = nela, `a` cresce para a direita de quem olha; `quina` = o tom das quatro quinas: embaixo, lado, em cima, lado)
+export function talha(bs: Bloco[], seed: number, o: { em?: (a: number, h: number, d: number) => THREE.Vector3; vira?: boolean; quina?: number[]; lascas?: number } = {}) {
+  const { em = noMuro, quina: QT = [0.7, 1.35, 1.4, 1.5], lascas = 0.13 } = o;
+  const ORDEM = o.vira ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2];
   const r = rng(seed);
   const pos: number[] = [];
   const cor: number[] = [];
@@ -47,7 +50,7 @@ function talha(bs: Bloco[], seed: number) {
   for (const b of bs) {
     const q = b.q ?? 0.045;
     const [ou, ov] = [r() * 3, r()];
-    const quina = () => q * (0.7 + r() * 0.8) + (r() < 0.13 ? 0.05 + r() * 0.05 : 0); // (uma lascada, de vez em quando)
+    const quina = () => q * (0.7 + r() * 0.8) + (r() < lascas ? 0.05 + r() * 0.05 : 0); // (uma lascada, de vez em quando)
     const Q = [quina(), quina(), quina(), quina()];
     const inc = (r() - 0.5) * 0.03;
     const J = 0.006; // (a junta seca)
@@ -58,8 +61,8 @@ function talha(bs: Bloco[], seed: number) {
     const m = cantos.map(([a, h], i) => ({ a, h, d: b.d - q * 1.1 - Q[i] * 0.25 }));
     const t = cantos.map(([a, h]) => ({ a, h, d: -0.35 }));
     const poe = (ps: { a: number; h: number; d: number }[], k: number) => {
-      const P = ps.map((p) => noMuro(p.a, p.h, p.d));
-      for (const i of [0, 2, 1, 0, 3, 2]) {
+      const P = ps.map((p) => em(p.a, p.h, p.d));
+      for (const i of ORDEM) {
         pos.push(P[i].x, P[i].y, P[i].z);
         cor.push(k, k, k);
         uv.push((ps[i].a + ps[i].d) / 4 + ou, (ps[i].h + ps[i].d * 0.6) / 4 + ov);
@@ -68,7 +71,7 @@ function talha(bs: Bloco[], seed: number) {
     poe(f, b.k);
     for (let i = 0; i < 4; i++) {
       const j = (i + 1) % 4;
-      poe([m[i], m[j], f[j], f[i]], b.k * [0.7, 1.35, 1.4, 1.5][i]); // (embaixo escura, em cima clara)
+      poe([m[i], m[j], f[j], f[i]], b.k * QT[i]); // (embaixo escura, em cima clara)
       poe([t[i], t[j], m[j], m[i]], b.k * 0.55);
     }
   }
@@ -104,7 +107,7 @@ export function muroGeo() {
   for (let j = -2; j < 10; j++) {
     const h0 = -0.02 + j * FIADA;
     const hm = h0 + FIADA / 2;
-    const [e0, e1] = [-3.5 + 1.3 * noise3(j * 0.9, 0, 3, 5) + Math.max(0, hm - 3) * 0.7, 3.5 - 1.2 * noise3(j * 0.8, 4, 1, 6) - Math.max(0, hm - 2.6) * 0.8];
+    const [e0, e1] = [-4.2 + 1.4 * noise3(j * 0.9, 0, 3, 5) + Math.max(0, hm - 3) * 0.7, 3.0 - 0.9 * noise3(j * 0.8, 4, 1, 6) - Math.max(0, hm - 2.6) * 0.8];
     let a = e0;
     while (a < e1 - 0.2) {
       const w = 0.5 + r() * 0.5;

@@ -1040,7 +1040,8 @@ A laje desce e uma escada atrás dela sobe ao altar. O ritual é o de sempre (`c
 - As oito placas (posição, 0,92 m, lisas e iguais), a alavanca, o sulco e a ordem de leitura; a palavra na placa legível de pé, do lado do sul.
 - As cinco linhas inteiras à vista de onde se puxa a alavanca; a chama acesa distinta do copo vazio; a barra da linha da vez.
 - O tempo da luz (0,5 s por placa) e a porta que desce inteira.
-- O poço, os dois vãos dele, a laje que sobe e o vão do corredor em cima.
+- O poço, os dois vãos dele, a laje que sobe e o vão do corredor em cima, no corredor da s3 (`c5frionospes.ts`): até a face 6, uma laje o fecha.
+- A alavanca no meio, diante da porta: quem a puxa tem a frase e as cinco linhas à frente.
 - Nada que lembre o Juiz, LANÇAR, ou a Casa como dado.
 
 ### 16.9 O lugar e o orçamento (mundo: x = 94,2 + x, y = 78 + z; o 0 da sala é -128)

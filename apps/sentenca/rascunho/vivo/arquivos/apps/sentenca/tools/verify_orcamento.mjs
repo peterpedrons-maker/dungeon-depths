@@ -111,7 +111,7 @@ const O5 = [
   ['Cinza Fria', 'achado de FOGO, no patamar (s14)', 'c5cinzafria', /"achado": \{[^}]*"palavra": "fogo"/], ['Cinza Fria', 'folha p44, o vão baixo do sul (s14)', 'c5cinzafria', /"folha": "p44"/],
   ['Quase Sem Som', 'gema 3, a constelação C11, só no reflexo (s15)', 'c5quasesemsom', /fechaC11\(/],
   ['Cinco Linhas', 'o altar do Atravessar: a linha 5 e a face 6 (s16)', 'c5cincolinhas', /flag: 'atravessar'/], ['Cinco Linhas', 'o cartão de fecho e o elevador de pedra até a beira (s16)', 'c5cincolinhas', /cartao\(5\)[\s\S]*fimPorAgora\?\.\(5\)/],
-  [null, 'gema 4, o segredo de volta (O Fogo que Corre, cap. 1)'],
+  ['Cinco Linhas', 'gema 4, o segredo de volta (O Fogo que Corre, cap. 1)', 'chapter1b', /makeGemNiche\(kit, ctx, 3\.6, 1\.35, 2, 0, -1, undefined, 'seguir'\)/],
 ];
 let falta5 = 0;
 for (const [sala, nome, arq, prova] of O5) {

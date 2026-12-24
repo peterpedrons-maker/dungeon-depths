@@ -26,6 +26,15 @@ for (const v of r) {
   if (v.startsWith('js:')) { console.log(JSON.stringify(await p.evaluate(v.slice(3)))); continue; }
   if (v.startsWith('t:')) { await p.waitForTimeout(+v.slice(2)); continue; }
   if (v.startsWith('F:')) { await tira(v.slice(2)); continue; }
+  if (v.startsWith('L:')) { // L:nome:x,z,ax,ay,az,pes (parado no ar)
+    const [, n2, c2] = v.split(':');
+    const [x, z, ax, ay, az, pes = 0] = c2.split(',').map(Number);
+    await p.evaluate(([i, x, z, a, b, c, f]) => { clearInterval(window.__hold); const g = () => window.__mdd.placeIn(i, x, z, Math.atan2(-(a - x), -(c - z)), Math.atan2(b - 1.6 - f, Math.hypot(a - x, c - z)), f || undefined); g(); window.__hold = setInterval(g, 4); }, [i, x, z, ax, ay, az, pes]);
+    await p.waitForTimeout(+(process.env.ESP||900));
+    await tira(n2);
+    await p.evaluate(() => clearInterval(window.__hold));
+    continue;
+  }
   const m = /^([SB]):(\w+):(.*)$/.exec(v);
   if (m) {
     const [s, dy = 0, pt = -0.16] = m[3].split(',').map(Number);

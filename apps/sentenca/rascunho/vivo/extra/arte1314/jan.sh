@@ -1,0 +1,3 @@
+# uso: jan.sh prefixo   (a janela da s12: apagada, depois com os quatro acesos; Z = de perto)
+cd /tmp/claude-0/s/744101831698/scratchpad/arte1314; rm -f t/$1_*.png
+RAPIDO=1 W=1280 H=720 ESP=2000 timeout 118 node foto.mjs parapeito t/$1 "js:import('/src/scene/rooms/c5abismo.ts').then(m=>{window.__f=false;Object.defineProperty(m.FOGOS_S12,'on',{get:()=>[window.__f,window.__f,window.__f,window.__f],set(){}});return 1})" "js:window.__c5abismo?.acende?.(false)" t:4000 $(python3 g.py ap:5.7,.87,-12,9.8,-8 zz:4.7,.35,-12,10.6,-13) "js:window.__f=true" t:2500 $(python3 g.py ac:5.7,.87,-12,9.8,-8 pe:4.7,.35,-12,10.6,-13) 2>&1 | cut -c1-300 | tail -7; python3 junta.py t/$1.png t/$1_{ap,zz,ac,pe}.png

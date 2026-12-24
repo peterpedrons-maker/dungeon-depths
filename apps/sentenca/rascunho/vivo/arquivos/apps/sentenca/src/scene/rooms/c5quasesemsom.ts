@@ -40,6 +40,7 @@ const SALA = {
   "caixa": {"X0": -7.2, "X1": 7.2, "Z0": -22, "Z1": 0},
   "mundo": {"origem": [95.2, 104.0], "nota": "x do mundo = 95,2 + x; y do mundo = 104 + z", "entrada": {"parede": "W", "z": -14.0, "de": "a s14; entra-se a -129, num patamar 1 m acima do chão"}, "saida": {"parede": "N", "x": -0.2, "para": "a s16, a -130, no nível do chão"}},
   "patamar": {"rect": [-7.2, -15.6, -5.0, -12.4], "y": 1.0, "escada": {"x0": -6.75, "x1": -5.0, "zLow": -10.15, "n": 5}},
+  "fisica4": {"speed": 10, "up": 0.1, "g": 14, "e": 0.35, "fr": 3},
   "linha": {"z0": -14.8, "passo": 0.62, "y": 0.98, "tam": 0.5, "fixa": "acima"},
   "nichos": {"x": -16.2, "y": -7.6},
   "comeco": {
@@ -340,6 +341,7 @@ export function buildC5QuaseSemSom(ctx: Ctx): Room {
   // ══ O ESTADO ══
   let doorK = 0;
   let c11T = 0;
+  let molhou = true; // (o som do dado entrando na água: uma vez por arremesso)
   let aberto = nicho.taken;
   const soa = (key: string, at: THREE.Vector3, vol = 1) => void (ctx.here() && ctx.sfx('cap5', key, at, vol));
   // põe os números de `alvo` nas duas linhas (as trocas de palavra, uma por uma)
@@ -410,8 +412,8 @@ export function buildC5QuaseSemSom(ctx: Ctx): Room {
     fog: { color: '#0a0914', near: 18, far: 44 },
     ambient: { color: 0x727098, intensity: 1.9 },
     boxes: [...boxes, ...kit.boxes],
-    ambience: { size: 0.9, quarto: { trickle: 0, trickleNear: 0, dripBase: 0, air: 0, caverna: 0.008, windTone: 0.3, verbLP: 5200, sizeK: 1.1, nearK: 1 } },
-    surfaceAt: () => 'stone',
+    ambience: { size: 0.9, semMusica: true, quarto: { trickle: 0, trickleNear: 0, dripBase: 0, air: 0, caverna: 0.004, windTone: 0.2, verbLP: 5200, sizeK: 1.1, nearK: 1 }, raros: [{ som: 'c5gota15', cada: [45, 110], x: 2.5, y: 0, z: -4, r: 40 }] }, // (docs/cap5/som.md)
+    surfaceAt: (x, z) => (groundY(x, z) > 0.01 ? 'stone' : 'raso'), // (o patamar e a escada, secos; o resto, um palmo de água)
     eco: true,
     entao: true,
     troca: true,
@@ -426,7 +428,9 @@ export function buildC5QuaseSemSom(ctx: Ctx): Room {
       for (const m of ms) trocaPalavras(NOME[a][m]![0], NOME[a][m]![1], NOME[b][m]![0], NOME[b][m]![1]);
       E = troca(E, a, b);
       const de = (l: string) => ms.map((m) => NOME[l][m]![0].panels[NOME[l][m]![1]].mesh);
-      return { a: de(a), b: de(b) };
+      // (o som conta em que mundo as pedras andaram: nos dois, a Troca e, atrasada, a do reflexo; só em cima, a Troca; só embaixo, ela apagada)
+      if (ms.length === 2) soa('fundo15', casas.find((c) => c.id === b)!.ponto);
+      return { a: de(a), b: de(b), fundo: ms.length === 1 && ms[0] === 'baixo' };
     },
     interactables: [
       nicho.interactable,
@@ -474,12 +478,19 @@ export function buildC5QuaseSemSom(ctx: Ctx): Room {
       const d = ctx.die;
       dadoEsp.visible = ctx.here() && (d.state === 'rest' || d.state === 'flying') && d.pos.y > 0;
       dadoEsp.position.copy(d.pos);
+      if (d.state !== 'flying') molhou = d.state === 'rest';
+      else if (!molhou && d.pos.y < 0.25 && groundY(d.pos.x, d.pos.z) < 0.01) {
+        molhou = true;
+        soa('dado15', d.pos);
+      }
       const marca = casas.find((c) => c.id === ctx.troca.marca);
       xEsp.visible = !!marca;
       if (marca) xEsp.position.copy(marca.ponto);
       // a C11: o rastro (o do dado, parado na ponta, ou o que o eco segura) liga as quatro pontas
       const r = ctx.entao.rastro;
+      const c11A = c11T;
       c11T = !aberto && ((d.state === 'rest' && fechaC11(SALA, r)) || fechaC11(SALA, ctx.entao.rastroEco)) ? c11T + dt : 0;
+      if (c11T > 0 && !c11A) soa('estrelas15', V(nx, ny, nz));
       if (c11T > 0.7) {
         nicho.open();
         aberto = true;

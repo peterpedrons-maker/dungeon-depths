@@ -356,7 +356,8 @@ export function cenaDescida(kit: Kit, ctx: Ctx, ab: Abismo, C: { espera: number;
   kit.group.add(giz.mesh);
   // a LINHA em que ele se deita: na altura da cabeça, pela parede, atrás do Escrivão; e o anel, na ponta dela
   // (ela sai do próprio corpo dele, meio metro antes da ficha: o anel anda da cabeça para a parede, sem sumir no caminho)
-  const [S0, S1] = [C.giz, C.risco[1]];
+  const S0 = LINHA.reduce((a, b) => (Math.abs(b.p.z - MURO.z) < Math.abs(a.p.z - MURO.z) && b.s < 14 ? b : a)).s;
+  const S1 = C.risco[1];
   const N = Math.round((S1 - S0) / 0.12);
   const ALTO = 0.9;
   // (a linha é giz NA pedra: cada ponto dela é achado na superfície, por cima dos blocos, das fendas e das costelas dos arcos)
@@ -390,7 +391,10 @@ export function cenaDescida(kit: Kit, ctx: Ctx, ab: Abismo, C: { espera: number;
   fg.setDrawRange(0, 0);
   const fm = linhaDeGiz(S1 - S0, ALTO, GIZ);
   const fita = new THREE.Mesh(fg, fm);
-  const anel = anelDeGiz(GIZ);
+  const roda = anelDeGiz(GIZ);
+  const anel = new THREE.Group();
+  anel.add(roda);
+  roda.userData.noCollide = roda.userData.noPlan = roda.userData.noShadow = true;
   for (const m of [fita, anel]) {
     m.userData.noCollide = m.userData.noPlan = m.userData.noShadow = true;
     m.visible = false;
@@ -479,7 +483,10 @@ export function cenaDescida(kit: Kit, ctx: Ctx, ab: Abismo, C: { espera: number;
         fg.setDrawRange(0, Math.floor(ate * N) * 6 * F);
         const q = naParede(S0 + ate * (S1 - S0));
         anel.position.copy(q.p).addScaledVector(q.lat, -0.03);
-        anel.rotation.set(0, q.giro - Math.PI / 2, (-ate * (S1 - S0)) / 0.4, 'YXZ'); // (rola na ponta da linha)
+        anel.rotation.y = q.giro - Math.PI / 2;
+        // (visto da boca ele vai ficando de lado: o giz estica o ZERO no sentido da parede, e ele continua redondo para quem olha)
+        anel.scale.set(1.15 + 1.9 * Math.min(1, ate * 1.6), 1.15 + 0.5 * Math.min(1, ate * 1.6), 1);
+        roda.rotation.z = (-ate * (S1 - S0)) / 0.4; // (rola na ponta da linha)
         if (ate >= 1 && desfaz < 0) desfaz = 0;
         alpha = Math.max(0, Math.min(1, (C.some + 2.5 - s) / 2.5));
         scribe.setAlpha(alpha);

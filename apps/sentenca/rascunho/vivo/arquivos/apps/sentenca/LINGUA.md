@@ -130,6 +130,10 @@ O capítulo de cada palavra no `tools/lexicon.mjs` é o do **achado** que a ensi
   DADO, GIZ, MESA, CHAVE, SINO, OS CONTÁVEIS, VERDADE, ORDEM, TEMPO, ANTES e DEPOIS (VER fica no 3: no cap. 1 só aparece em fala).
 Nenhuma palavra nova foi necessária para a história. Do capítulo 3 em diante, os capítulos do léxico são provisórios.
 
+## Palavras que, viradas na água, viram outras (24/12)
+Conferido por programa nas 174 palavras, de cabeça para baixo: BOATO ↔ MEMÓRIA (as marcas) · MENTIRA ↔ MEMÓRIA (as palavras) · EU ↔ ALGUÉM · IR ↔ VIR · ACIMA ↔ ABAIXO · PRIMEIRO ↔ ÚLTIMO · NOVO ↔ VELHO · ESCOLHA ↔ LIBERDADE.
+CONFIRMADO, VERDADE, VOCÊ, VER e DIZER ficam iguais. PERGUNTA não vira nada. **Não mexer nesses desenhos, e nenhum texto do jogo aponta para isto** (`docs/cap5/textos.md` §17.5).
+
 ## Próximos passos da língua
 1. Revisar os símbolos (alguns são parecidos entre si e precisam ser testados com jogadores).
 2. Escrever as frases de cada região e checar que só usam palavras já introduzidas.

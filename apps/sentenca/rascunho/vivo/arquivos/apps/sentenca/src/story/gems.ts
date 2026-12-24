@@ -33,6 +33,8 @@ export const GEMS: { id: string; chapter: number; room: string; where: string }[
   { id: 'desvio', chapter: 5, room: 'O Abismo', where: 'o nicho da parede do oeste, por cima da beirada (cap. 5, s13): três palavras no fundo da calha que só se leem escorregando, DADO, ACIMA, ABAIXO; a tranca pede quantas vezes o dado foi para cada lado na descida da s12, contado de seis em seis' },
   // (docs/cap5/puzzles.md §15) a 3ª do capítulo 5 (a «gema 3» da planta): a constelação C11, em «Quase Sem Som» (só com ?cap5=1)
   { id: 'c11', chapter: 5, room: 'Quase Sem Som', where: 'o nicho da parede sul (cap. 5, s15), a constelação C11: cinco estrelas que só o reflexo do chão tem, por cima dos nove anéis; o rastro do ENTÃO liga as quatro pontas em volta da do meio e escreve VER' },
+  // (docs/cap5/puzzles.md §17) a 4ª do capítulo 5 (a «gema 4» da planta), o segredo de volta: «O Fogo que Corre», do capítulo 1 (só com ?cap5=1, depois do Deslizar)
+  { id: 'seguir', chapter: 5, room: 'O Fogo que Corre', where: 'o nicho ao lado da entrada (cap. 1, a volta; só depois do Deslizar): a frase que o SEGUIR do alto da entrada começava, ACENDER UM ENTÃO ACENDER TODOS TEMPO; os nove braseiros ao mesmo tempo com um só da mão, o do meio da frente, e o dado empurrado canaleta acima até os três altos' },
 ];
 
 // quantas faces estão completas com n gemas
