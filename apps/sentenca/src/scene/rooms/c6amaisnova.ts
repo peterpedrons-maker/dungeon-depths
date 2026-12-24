@@ -4,14 +4,16 @@
 // O PENSAMENTO «A dela tem a marca.», uma vez no jogo (o marco `dela6`, que se salva). O gatilho, o primeiro dos três: 1,2 s depois de o dado do NÃO quicar numa
 // linha confirmada; ou, para quem não arremessa, olhá-la de perto por 9 s ao todo; ou ir para a saída tendo olhado para ela por 1,5 s. Nos dois primeiros, ele
 // espera a última linha estar à vista, acima de onde a caixa do texto aparece (`vista`): ela nunca a cobre.
-// A saída está aberta desde o começo. Graybox: a cena, a luz e a tábua são do cenógrafo e do narrador (docs/ROTEIRO_CENAS_4-7.md C6.1).
+// A saída está aberta desde o começo. A arte: c6amaisnovaArte.ts (docs/cap6/arte.md).
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
 import { floorPlane, ST } from '../arch';
 import { Batch } from '../peso';
 import { planPlace } from '../plan';
 import { solido } from './c4kit';
-import { comeca6, frase, mats6, TEMA6 } from './c6kit';
+import { comeca6, frase, TEMA6 } from './c6kit';
+import { comecaS4, costasS4, gizCinza, mancha, saidaS4, tapaS4 } from './c6amaisnovaArte';
+import { emCinza } from './c6arte';
 import type { Box, Ctx, Rect, Riscavel, Room } from '../types';
 import { T } from '../../i18n';
 import { C6_DELA } from '../../story/c6textos';
@@ -40,45 +42,20 @@ const SALA = {
 const { X0, X1, Z0, Z1 } = SALA.caixa;
 const H = SALA.planta.teto;
 
-// a pedra gasta onde havia escrita: uma faixa corrida, raspada, com a cal moída por igual (sem traço, sem falha e sem ritmo: nada que pareça um símbolo, nem quantos eram)
-function mancha(): THREE.Texture {
-  const [w, h] = [150, 32];
-  const c = document.createElement('canvas');
-  c.width = w;
-  c.height = h;
-  const g = c.getContext('2d')!;
-  const img = g.createImageData(w, h);
-  const acaso = (x: number, y: number) => {
-    const s = Math.sin(x * 127.1 + y * 311.7 + 17.3) * 43758.5453;
-    return s - Math.floor(s);
-  };
-  for (let y = 0; y < h; y++)
-    for (let x = 0; x < w; x++) {
-      // (escura e cheia: num tom entre dois da paleta, de longe o pontilhado fazia dela três sinaizinhos)
-      // (as beiras se desfazem devagar, por grãos: não se vê onde a linha começava, nem onde acabava)
-      const beira = Math.min(1, x / 40, (w - x) / 14) * Math.min(1, Math.max(0, h / 2 - 3 - Math.abs(y - h / 2 + 0.5)) / 6);
-      if (acaso(x, y + 90) > beira * 1.25) continue;
-      const cal = acaso(x + 50, y) > 0.9;
-      img.data.set(cal ? [150, 145, 136, 200] : [46, 43, 51, 235], (y * w + x) * 4);
-    }
-  g.putImageData(img, 0, 0);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.magFilter = THREE.NearestFilter;
-  return t;
-}
-
 export function buildC6AMaisNova(ctx: Ctx): Room {
   comeca6();
   const kit = new Kit(TEMA6);
-  const M = mats6();
+  const A = comecaS4(SALA); // (a pedra e a luz: c6amaisnovaArte.ts)
+  tapaS4(SALA, () => ctx.here(), ctx.player);
+  const M = { rocha: A.parede };
+  kit.slab = kit.stone = A.degrau;
   const B = new Batch();
   const boxes: Box[] = [];
   const rects: Rect[] = [];
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
   // ══ A CÂMARA LISA ══
-  kit.add(floorPlane(X0, X1, Z0, Z1, 0, kit.stone, 2 * ST));
+  kit.add(floorPlane(X0, X1, Z0, Z1, 0, A.chao, 2 * ST));
   {
     const c = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0 + 1.2, Z1 - Z0 + 1.2), M.rocha);
     c.rotation.x = Math.PI / 2;
@@ -93,9 +70,11 @@ export function buildC6AMaisNova(ctx: Ctx): Room {
 
   // ══ A TÁBUA DELA ══
   const [tx0, ty0, tz0, tx1, ty1, tz1] = SALA.tabua.caixa;
-  solido(B, M.clara, boxes, rects, tx0, ty0, tz0, tx1, ty1, tz1);
+  solido(B, A.tabua, boxes, rects, tx0, ty0, tz0, tx1, ty1, tz1);
   B.flush(kit);
   kit.bake();
+  costasS4(kit, A, SALA);
+  saidaS4(kit, A, SALA, !comS5);
   const tz = (tz0 + tz1) / 2;
   const TB = SALA.tabua;
   const yGasta = TB.y0 - SALA.linhas.length * TB.passo;
@@ -103,10 +82,12 @@ export function buildC6AMaisNova(ctx: Ctx): Room {
   let quicouHa = -1; // (s desde que o dado quicou numa linha; -1 = nunca)
   const quicou = () => {
     if (quicouHa < 0) quicouHa = 0;
+    ctx.sfx('cap6', pensou ? 'tabua' : 'tabuaCala', V(tx0, 2.6, tz)); // (docs/cap6/som.md)
   };
+  const LUZ = { forca: 0.42, alcance: 1.7 }; // (cada linha acende só a pedra em volta dela; a sala, quem acende é a tábua inteira)
   const RISC: Riscavel[] = SALA.linhas.map((words, i) => {
     const ins = kit.inscribe({ words, x: tx0 - 0.015, y: TB.y0 - i * TB.passo, z: tz, nx: -1, nz: 0, size: TB.letra, age: 0.02, seed: 6600 + i });
-    const f = frase(kit, `dela${i + 1}`, ins, { confirmado: true }); // i18n-ok (um id)
+    const f = frase(kit, `dela${i + 1}`, ins, { confirmado: true, luz: A.U.daFrase(ins, LUZ) }); // i18n-ok (um id)
     f.quicou = quicou;
     return f;
   });
@@ -117,25 +98,28 @@ export function buildC6AMaisNova(ctx: Ctx): Room {
     const w1 = ((CELL + 2 * PAD) / CELL) * TB.letra; // (a marca)
     const wm = W - w1 - TB.letra * 0.3;
     const ins = kit.inscribe({ words: SALA.gasta.palavras, x: tx0 - 0.015, y: yGasta, z: tz + (W - w1) / 2, nx: -1, nz: 0, size: TB.letra, age: 0.02, seed: 6608 });
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(wm, w1), new THREE.MeshLambertMaterial({ map: mancha(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(wm, w1), emCinza(new THREE.MeshLambertMaterial({ map: mancha(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), 1.5));
     m.rotation.y = -Math.PI / 2;
     m.position.set(tx0 - 0.015, yGasta, tz - (W - wm) / 2);
     m.renderOrder = 1;
     m.userData.noPlan = m.userData.noCollide = m.userData.noShadow = true;
     kit.group.add(m);
-    const f = frase(kit, 'gasta', ins, { confirmado: true }); // i18n-ok (um id)
+    const f = frase(kit, 'gasta', ins, { confirmado: true, luz: A.U.linha(V(tx0, yGasta, tz - W / 2 + 0.2), V(tx0, yGasta, tz + W / 2 - 0.2), V(-1, 0, 0), LUZ) }); // (a luz é da linha toda: a marca sozinha não chama ninguém) // i18n-ok (um id)
     f.caixa.min.z = tz - W / 2 - 0.1; // (a linha toda, não só a marca)
     f.alvo = V(tx0 - 0.015, yGasta, tz);
     f.quicou = quicou;
     RISC.push(f);
   }
-  kit.inscribe({ words: SALA.giz, x: tx0 - 0.02, y: yGiz, z: tz, nx: -1, nz: 0, size: TB.letra, chalk: true, seed: 6610 });
+  const giz = kit.inscribe({ words: SALA.giz, x: tx0 - 0.02, y: yGiz, z: tz, nx: -1, nz: 0, size: TB.letra, chalk: true, longe: 3, seed: 6610 });
+  for (const q of giz.panels) gizCinza(q.mat, 1.6, true); // (o cinza claro do giz, sem brilho: lê-se da entrada, mais baixo que as talhadas)
+  A.U.linha(V(tx0, yGiz, tz - 1), V(tx0, yGiz, tz + 1), V(-1, 0, 0), LUZ);
 
-  for (const [x, y, z, k] of [[-1.6, 4.4, tz, 16], [4, 4.2, -3.4, 7]]) kit.light(x, y, z, 0xe6e4de, k).shadow = false;
+  for (const [x, y, z, k] of [[-1.6, 3.6, tz, 11], [4.2, 3.2, -3.4, 4]]) kit.light(x, y, z, 0xe6e4de, k).shadow = false;
 
   // ══ O PENSAMENTO ══
   let pensou = ctx.flag('dela6');
   let olhou = 0;
+  let calou = false; // (o lugar se cala um pouco antes do pensamento: docs/cap6/som.md)
   const pensa = (dt: number) => {
     if (pensou || !ctx.here() || ctx.paused()) return;
     if (quicouHa >= 0) quicouHa += dt;
@@ -148,6 +132,10 @@ export function buildC6AMaisNova(ctx: Ctx): Room {
     const S = SALA.pensa;
     // (a caixa do pensamento ocupa o pé da tela: ela espera a última linha estar à vista, acima dela. `vista`: graus em volta da mira; vale para a tela larga e o celular)
     const [ex, ey, ez] = [tx0 - o.x, yGiz - TB.letra / 2 - o.y, tz - o.z];
+    if (!calou && olhou > S.olhou - 1) {
+      calou = true;
+      ctx.sfx('cap6', 'cala');
+    }
     const G = 180 / Math.PI;
     const desce = (Math.asin(d.y) - Math.atan2(ey, Math.hypot(ex, ez))) * G;
     const lado = Math.abs(Math.atan2(ez, ex) - Math.atan2(d.z, d.x)) * G;
@@ -179,7 +167,8 @@ export function buildC6AMaisNova(ctx: Ctx): Room {
     fog: { color: '#0a0a0c', near: 16, far: 38 },
     ambient: { color: 0x9a9aa2, intensity: 1.7 },
     boxes: [...boxes, ...kit.boxes],
-    ambience: { size: 0.6, semMusica: true, quarto: { windTone: 0.1, caverna: 0 } },
+    // (docs/cap6/som.md) o silêncio mais limpo do capítulo: só os passos dele, e a câmara lisa que os devolve
+    ambience: { size: 0.85, quarto: { windTone: 0.02, caverna: 0, verbLP: 6500, sizeK: 1.15, nearK: 1.2, shaft: 0.4, shaftT: 0.085 } },
     surfaceAt: () => 'stone',
     eco: true,
     nao: true,
@@ -203,6 +192,7 @@ export function buildC6AMaisNova(ctx: Ctx): Room {
     holdsDie: () => false,
     update(dt, t) {
       kit.tick(dt, t);
+      A.U.anda(kit);
       pensa(dt);
     },
     reset() {

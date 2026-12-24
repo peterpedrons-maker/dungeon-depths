@@ -21,7 +21,7 @@ import { stairsX } from './shell';
 import { olhaPara } from './c5kit';
 import { apagada, caixa, comeca6, frase, lamina, seis, TEMA6, type LaminaDef } from './c6kit';
 import { corredor6, emCinza, noQuadro } from './c6arte';
-import { caixaS2, calhaS2, cavaletesS2, comecaS2, correnteS2, fechoS2, pedraDaTres, pedraGrande, pedraPequena, prateleira, vidaS2 } from './c6porumtrizArte';
+import { caixaS2, calhaS2, cavaletesS2, comecaS2, correnteS2, fechoS2, pedraDaTres, pedraGrande, pedraPequena, prateleira, soPelaPorta, vidaS2 } from './c6porumtrizArte';
 import { passosDosEcos } from './c6som';
 import type { Box, Ctx, Rect, Riscavel, Room } from '../types';
 import { T } from '../../i18n';
@@ -276,6 +276,10 @@ export function buildC6PorUmTriz(ctx: Ctx): Room {
   // (as de verdade são para o dado, a mão, as placas e as letras; a da pedra é a conta de c6arte.ts)
   for (const [x, y, z, k] of [[-2, 5.6, -5.4, 12], [4.6, 3.6, -6.9, 9], [1.2, 9.6, -7, 8], [-2.2, 4.6, -14.8, 11], [-6.4, 3.6, -1.4, 6], [3.9, 3.2, -9.9, 5]]) kit.light(x, y, z, 0xe6e4de, k).shadow = false;
 
+  // (de fora, pela porta do norte, só se desenha o que se pode ver: c6porumtrizArte.ts)
+  const mexe = new Set<THREE.Object3D>([pedras.s, pedras.b, calha, pedra3, ...laminas[0].risc!.corpo!()]);
+  const pelaPorta = soPelaPorta(kit, SALA, (o) => mexe.has(o) || o.name === 'ecoRalo');
+
   let solved = false;
   let doorK = 0;
   const VAO: [number, number, number, number, number, number] = [SALA.vao.x[0], 0, ZP - 1.2, SALA.vao.x[1], 2, ZP + 1.2];
@@ -402,6 +406,7 @@ export function buildC6PorUmTriz(ctx: Ctx): Room {
     update(dt, t) {
       kit.tick(dt, t);
       A.U.anda(kit);
+      pelaPorta(ctx.aim().o, ctx.here());
       for (const l of laminas) l.anda(dt);
       for (const q of abrem) q.anda(dt);
       for (const q of ecos) q.anda(dt, t, ctx.here() && ctx.dark() <= 0);

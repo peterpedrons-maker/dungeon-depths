@@ -19,7 +19,8 @@ const parte = (M: Mesa, arq: 'c6_nao' | 'c6_pedra', q: keyof typeof AT, vol: num
 // 'crava' = o dado entrou e ficou; 'some' = a coisa deixou de ser; 'volta' = voltou a ser; 'espera' = quer voltar e não pode; 'conf' = o dado bateu no
 // CONFIRMADO; 'eco' = o eco ficou segurando a riscada. `v` = pela distância; `corpo` = a coisa tem corpo (uma lâmina, uma prateleira), ou é só o que
 // uma frase ou um peso queria dizer
-export type NaoSom = 'crava' | 'some' | 'volta' | 'espera' | 'conf' | 'eco';
+// (s3) 'somePedaco' e 'voltaPedaco' = só o NÃO de dentro da palavra: a frase continua dita
+export type NaoSom = 'crava' | 'some' | 'volta' | 'espera' | 'conf' | 'eco' | 'somePedaco' | 'voltaPedaco';
 export function nao(M: Mesa, ev: NaoSom, pan: number, v: number, corpo: boolean) {
   const p = lado(pan, 0.7);
   const k = corpo ? 1 : 0.45;
@@ -33,6 +34,17 @@ export function nao(M: Mesa, ev: NaoSom, pan: number, v: number, corpo: boolean)
       return;
     case 'volta':
       parte(M, 'c6_nao', 'volta', 0.82 * k * v, 1, 0, 0.45, p);
+      return;
+    // UM PEDAÇO: a mesma laje, uma lasca dela: o dobro da altura e metade do tempo. A que some não é cortada no silêncio: ela solta, e o pó escorre (1,2 s, com o desenho), porque o resto
+    // da palavra ficou. A que volta encaixa: um toque só
+    case 'somePedaco':
+      parte(M, 'c6_nao', 'some', 0.46 * v, 2.1, 0.2, 0.2, p);
+      M.s('step_rubble_l', 0.15 * v, 1.9, 0.46, 0.3, p, 3600);
+      M.s('step_rubble_r', 0.11 * v, 2.2, 0.78, 0.35, p, 3200);
+      M.s('step_rubble_l', 0.055 * v, 2.4, 1.12, 0.4, p, 2800);
+      return;
+    case 'voltaPedaco':
+      parte(M, 'c6_nao', 'volta', 0.44 * v, 2.1, 0, 0.3, p);
       return;
     case 'espera':
       parte(M, 'c6_nao', 'espera', 0.75 * v, 1, 0, 0.12, p);
@@ -53,8 +65,38 @@ export function nua(M: Mesa, k: number) {
   M.s(['bounce1', 'bounce3'][nuas % 2], 0.08 + 0.26 * k, 0.9, 0, 0.15, 0, 2600);
 }
 
+// (s3) A LOUSA: uma peça corre no trilho (3,5 m/s: 0,23 s por parada) e para no batente. O trilho é o mesmo para as quatro; o toque é da matéria dela
+const TRILHO = 0.8 / 3.5;
+function peca(M: Mesa, qual: string, paradas: number, v: number, p: number) {
+  const d = TRILHO * paradas;
+  const r = { mesa: 0.8, chave: 1.25, giz: 1.45, sino: 0.95 }[qual] ?? 1;
+  M.t('c5_polida', 0.13 * v, r, 0, 0.15, p, 1500, 0.4, d);
+  switch (qual) {
+    case 'mesa': // madeira grossa
+      M.s('locked', 0.19 * v, 0.66, d, 0.22, p, 1900);
+      M.s('conta', 0.11 * v, 0.55, d, 0.2, p, 2000);
+      return;
+    case 'chave': // ferro pequeno: um toque, e o aro que responde
+      M.s('latch', 0.3 * v, 0.95, d, 0.22, p, 4200);
+      M.s('maq_tecla', 0.16 * v, 1.25, d + 0.06, 0.22, p, 4600);
+      return;
+    case 'giz': // leve e seco, e só encosta (nada risca)
+      M.s('chalk1', 0.34 * v, 0.7, d, 0.2, p, 2400, 0.3, 0.12);
+      M.s('put2', 0.1 * v, 1.25, d, 0.18, p, 1800);
+      return;
+    case 'sino': // metal grosso e surdo, preso: não badala
+      M.s('c5_bola', 0.18 * v, 0.62, d, 0.2, p, 900, 0, 0.26);
+      M.s('put2', 0.13 * v, 0.6, d, 0.2, p, 900);
+      return;
+  }
+}
+
 export function cap6(M: Mesa, key: string, v: number, pan: number) {
   const p = lado(pan, 0.65);
+  if (key.startsWith('peca_')) {
+    const [, qual, n] = key.split('_');
+    return peca(M, qual, +n, v, p);
+  }
   const P = (q: keyof typeof AT, vol: number, r: number, delay = 0, verb = 0.28, lp = 0, dur = 9) => parte(M, 'c6_pedra', q, vol * v, r, delay, verb, p, lp, dur);
   switch (key) {
     // ── O PORTÃO «PEQUENO» do abismo (2,6 s): a grade de pedra sai da água. Por baixo, o violoncelo de toda porta, mais fundo e mais baixo
@@ -71,6 +113,26 @@ export function cap6(M: Mesa, key: string, v: number, pan: number) {
       return;
     case 'contraSobe':
       M.s('chain_run', 0.4 * v, 0.84, 0, 0.3, p, 2200, 2.8, 0.34);
+      return;
+    // ── s3: o dado largado numa das três salas, onde ele fica: assenta na pedra e não sai mais (o mesmo toque nas três)
+    case 'dadoFica':
+      parte(M, 'c6_nao', 'nua', 0.34 * v, 0.72, 0.03, 0.5, p, 900);
+      return;
+    // os relevos mudando (0,5 a 0,7 s): SEM, o livro vai aos braços dela; FORA, a pessoa entra na casa. Pedra pequena que corre e encosta
+    case 'livro':
+    case 'pessoa':
+      M.t('c5_polida', 0.1 * v, key === 'livro' ? 1.5 : 1.15, 0.12, 0.3, p, 1500, 0.4, 0.55);
+      parte(M, 'c6_pedra', 'pousa', 0.24 * v, key === 'livro' ? 1.9 : 1.5, 0.64, 0.35, p, 2600);
+      return;
+    // ── s4: o dado bateu na tábua dela: por cima do CONFIRMADO de sempre, só a cauda dele na câmara lisa. `tabuaCala` = e o lugar já se cala, antes do pensamento
+    case 'tabuaCala':
+      M.abre(5);
+    // (segue)
+    case 'tabua': // eslint-disable-line no-fallthrough
+      M.s('c6_nao', 0.4 * v, 0.98, 0.03, 1, p * 0.4, 2200, AT.conf[0], AT.conf[1], true);
+      return;
+    case 'cala': // (quem só olha: um segundo antes do pensamento)
+      M.abre(6);
       return;
     // ── s2: a calha pende para o outro lado (0,6 s)
     case 'calha':
@@ -113,6 +175,18 @@ export function cap6(M: Mesa, key: string, v: number, pan: number) {
 
 // O LUGAR (`lugar4`, chaves c6...): baixo, e nunca resposta a nada
 export function lugar6(M: Mesa, key: string, v: number, pan: number) {
+  if (key === 'c6ouvido') {
+    // (s3, «Meus ouvidos zumbem.») dentro de um dos cubículos, de longe em longe, quase no limite: um fio de vidro que cresce, fica um instante e some (4 s). Nunca é um laço
+    const q = M.s('c4_brilho', 0.05 * v, 1.5, 0, 0, 0, 5200, 0.5, 4.4);
+    if (q) {
+      const G = q.g.gain;
+      G.cancelScheduledValues(0);
+      G.setValueAtTime(0, M.now);
+      G.linearRampToValueAtTime(0.05 * v, M.now + 2);
+      G.linearRampToValueAtTime(0, M.now + 4.2);
+    }
+    return;
+  }
   if (!key.startsWith('c6passo')) return;
   // UM PASSO DE UM ECO (rooms/c6som.ts o chama quando o pé dele toca o chão): `L` = nada entre ele e quem ouve; `M` = atrás de uma folha. O pé, 0 ou 1. É o passo de pedra
   // do jogador, sem corpo: não é a bota de ninguém

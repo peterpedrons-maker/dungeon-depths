@@ -83,7 +83,7 @@ Fontes: `docs/CAPITULOS_4-7.md` §3 e `docs/ROTEIRO_CENAS_4-7.md` §3.
 | 3 | **achado de CONDENADO**, com figura (antes da s4), e de SEM e FORA | enigmista, narrador |
 | 3 → 4 (corredor) | **pergunta** NÃO (a face) | narrador, motor |
 | 4 | a sentença dela, confirmada linha por linha, menos a última; o dado quica; «A dela tem a marca.» | narrador, cenógrafo |
-| 5 | **respiro 1**; o mural e **o achado de VIDA**; **folha p45**; «A primeira pergunta: se eu estava vivo.»; **o elevador da cidade**; o sino da 4ª história | cenógrafo, narrador, motor |
+| 5 | **respiro 1**; o mural e **o achado de VIDA**; **folha p45**; «Foi a primeira coisa que me perguntaram.»; **o elevador da cidade**; o sino da 4ª história | cenógrafo, narrador, motor |
 | 5 → 6 (corredor) | **pergunta** VIDA | narrador, motor |
 | 6 | ecos como peça; **gema 1**, ecos e giz, no avesso de uma lâmina; ao resolver, o sino da 5ª história | enigmista, motor |
 | 7 | **achados** FECHAR e QUEBRAR, nas leis | enigmista, narrador |

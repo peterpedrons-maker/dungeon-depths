@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { rng } from '../fundo';
 import { fxClock, fxDim } from '../fx';
-import type { Kit } from '../kit';
+import { DH, DW, type Kit } from '../kit';
 import { chainGeometry } from '../peso';
 import { blocoBruto, ecoRalo, enfeite, fora6, graos, lascas, Luz6, paredeDeFolhas, pedra6, pedraQueSome } from './c6arte';
 import { Malha, type Em } from './c5quasesemsomArte';
@@ -338,6 +338,53 @@ export function fechoS2(kit: Kit, U: Luz6, x: number, z: number) {
   const M = new Malha(6250);
   M.bloco([[-0.88, 0], [0.88, 0], [0.88, 2.65], [-0.88, 2.65]], 0.04, 0.16, (a, h, d) => V(x + a, h, z + d), { k: 1.05, liso: 1, q: 0.03, lascas: 0 });
   kit.group.add(luz, enfeite(M.malha(pedra6(U, { geo: true, amb: 0.3 }))));
+}
+
+// O QUE SE VÊ DE FORA, PELA PORTA DO NORTE (docs/cap6/arte.md, custos). Da s3 (ou do corredor), a vista passa pelo arco dela, pela porta daqui e, para lá da rocha,
+// só pelo vão: a cada quadro, uma peça que nenhum raio do olho alcança por essas três aberturas não se desenha. As aberturas são tomadas com folga, e a caixa de cada
+// peça também: ela volta antes de poder aparecer. Só se apaga o DESENHO (colisão, alvos e placas não olham para isto), e nunca com o jogador nesta sala.
+// `solta` = as peças que se mexem (as pedras, a calha, a lâmina do vão, os ecos): desenham-se sempre.
+export function soPelaPorta(kit: Kit, S: { mundo: { saida: { x: number } }; caixa: { Z0: number }; rocha: number[][] }, solta: (o: THREE.Object3D) => boolean) {
+  const { x } = S.mundo.saida;
+  const F = 0.12;
+  const PORTA = [x - DW - F, x + DW + F, -F, DH + DW + F]; // [x0, x1, y0, y1]
+  const zP = S.caixa.Z0;
+  const zR = S.rocha[0][2]; // (a face norte da rocha)
+  const VAO = [S.rocha[0][3] - F, S.rocha[2][0] + F, -F, S.rocha[5][1] + F]; // (entre a rocha do oeste e a do meio, até a verga)
+  const pecas: { g: THREE.Group; b: number[] }[] = [];
+  kit.group.updateMatrixWorld(true);
+  const volta = kit.group.matrixWorld.clone().invert();
+  for (const o of [...kit.group.children]) {
+    let fica = solta(o);
+    o.traverse((q) => void (fica ||= !!(q as THREE.Light).isLight));
+    const c = new THREE.Box3().setFromObject(o).applyMatrix4(volta);
+    // (fica: o que atravessa a parede da porta, e as malhas da altura da sala, que por uma junta da pedra ainda davam um ponto na tela)
+    if (fica || c.isEmpty() || c.min.z < zP - 0.05 || c.max.y - c.min.y > 7) continue;
+    const g = new THREE.Group();
+    g.name = 'pelaPorta';
+    g.add(o);
+    kit.group.add(g);
+    pecas.push({ g, b: [c.min.x - F, c.max.x + F, c.min.y - F, c.max.y + F, c.min.z, c.max.z] });
+  }
+  return (olho: THREE.Vector3, dentro: boolean) => {
+    const [ex, ey, ez] = [olho.x, olho.y, olho.z];
+    if (dentro || ez > zP - 0.6) {
+      for (const p of pecas) p.g.visible = true;
+      return;
+    }
+    // a janela, em inclinações: [x por metro, de e até; y por metro, de e até]
+    const corta = (w: number[], a: number[], z: number) => [Math.max(w[0], (a[0] - ex) / (z - ez)), Math.min(w[1], (a[1] - ex) / (z - ez)), Math.max(w[2], (a[2] - ey) / (z - ez)), Math.min(w[3], (a[3] - ey) / (z - ez))];
+    let w = [-1e6, 1e6, -1e6, 1e6];
+    if (ez < zP - 4.6) w = corta(w, PORTA, zP - 4); // (o arco da s3, a 4 m)
+    w = corta(w, PORTA, zP);
+    const v = corta(w, VAO, zR);
+    for (const { g, b } of pecas) {
+      const k = b[4] >= zR ? v : w;
+      const [d0, d1] = [b[4] - ez, b[5] - ez];
+      const cruza = (de: number, ate: number, e: number, m0: number, m1: number) => de <= ate && Math.min(e + de * d0, e + de * d1) <= m1 && Math.max(e + ate * d0, e + ate * d1) >= m0;
+      g.visible = cruza(k[0], k[1], ex, b[0], b[1]) && cruza(k[2], k[3], ey, b[2], b[3]);
+    }
+  };
 }
 
 export function vidaS2(kit: Kit) {

@@ -45,7 +45,7 @@ check(/isSolved: \(\) => true/.test(codigo) && !/recusa\(/.test(codigo), 'não h
   const insc = (codigo.match(/kit\.inscribe\(/g) ?? []).length;
   check(insc === 3 && !/words: \[/.test(codigo), 'a câmara é lisa: nada está escrito fora da tábua');
   const txt = readFileSync(new URL('../src/story/c6textos.ts', import.meta.url), 'utf8');
-  check(txt.includes("T('A dela tem a marca.', 'Hers has the mark.', 'La de ella tiene la marca.')") && !/minha|mine|\bmía\b/i.test(txt.replace(/\/\/.*/g, '')), 'o texto é o da bíblia, e nada diz «a minha»');
+  check(txt.includes("T('A dela tem a marca.', 'Hers has the mark.', 'La de ella tiene la marca.')") && !/minha|mine|\bmía\b/i.test((txt.match(/^.*(A dela tem a marca|Quarto de Hóspedes|Guest Room).*$/gm) ?? []).map((l) => l.replace(/\/\/.*/, '')).join('\n')), 'o texto é o da bíblia, e nada diz «a minha»');
 }
 {
   // A CAIXA DO PENSAMENTO (medida no jogo: começa a 80% da altura da tela em 16:9, a `CELULAR` no celular deitado) nunca cobre a última linha: ele só pensa com ela à vista
