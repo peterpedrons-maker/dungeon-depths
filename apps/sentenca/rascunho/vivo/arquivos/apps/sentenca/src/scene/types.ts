@@ -139,6 +139,7 @@ export interface Riscavel {
   ativo?(): boolean; // existe agora (o peso numa placa vazia não existe)
   alvo?: THREE.Vector3; // onde a mira gruda (só as pequenas: uma lâmina inteira não precisa)
   corpo?(): THREE.Object3D[]; // o desenho dela (não esconde a si mesma da mira)
+  junto?(): THREE.Object3D[]; // o que está em volta dela e não disputa a mira (a pedra na prateleira, a mísula): a auto-mira gruda por cima disso
   riscar(on: boolean): void; // true = deixou de ser; false = voltou
 }
 

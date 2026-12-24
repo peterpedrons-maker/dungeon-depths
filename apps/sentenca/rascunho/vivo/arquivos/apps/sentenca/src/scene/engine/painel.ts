@@ -173,7 +173,7 @@ export function createPainel(cx: PainelCtx) {
     // (docs/REGRAS_FACES.md §3.6) O DESLIZAR: com a face 5 na mão, as paradas são alvos (o encaixe: o dado assenta no chão delas)
     if (face === 5) for (const p of entaoAlvos(ri)) out.push({ p: p.ponto.clone().setY(p.ponto.y + cx.R + 0.02), face, own: p.corpo?.() ?? [], sock: true });
     // (docs/REGRAS_FACES.md §4) O ATRAVESSAR: com a face 6 na mão, as coisas com escrita de tamanho de alvo (as confirmadas também: nada diz qual)
-    if (face === 6) for (const c of naoAlvos(ri)) out.push({ p: c.alvo!.clone(), face, own: c.corpo?.() ?? [], sock: false });
+    if (face === 6) for (const c of naoAlvos(ri)) out.push({ p: c.alvo!.clone(), face, own: [...(c.corpo?.() ?? []), ...(c.junto?.() ?? [])], sock: false });
   };
   const pts: Alvo[] = [];
   const raw = new THREE.Vector2();

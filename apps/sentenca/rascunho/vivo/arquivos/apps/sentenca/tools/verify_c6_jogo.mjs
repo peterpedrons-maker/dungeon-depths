@@ -1,6 +1,6 @@
 // AS SALAS DO CAPÍTULO 6 NO JOGO (?cap6=1): o portão do abismo, a solução de cada sala com o teclado e o arremesso de verdade (engine/nao.ts), a porta que
 // abre, e erros que a Casa recusa. PEDE SERVIDOR: npx vite --config vite.nohmr.config.ts --port 5321 --strictPort
-// Uso: node tools/verify_c6_jogo.mjs [--url http://127.0.0.1:5321/] [--fotos <pasta>] [--sala portao|papelempe|porumtriz]. A prova da resposta única é dos
+// Uso: node tools/verify_c6_jogo.mjs [--url http://127.0.0.1:5321/] [--fotos <pasta>] [--sala portao|papelempe|porumtriz|salvo]. A prova da resposta única é dos
 // verificadores de cada sala (tools/verify_c6_*.mjs).
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
@@ -184,7 +184,7 @@ async function porumtriz() {
   await vai(4.4, -3.6, 3.9, 1.2, -10);
   await page.waitForTimeout(500);
   await foto('s2_dois');
-  ok(await risca('peso3', 5.4, -6, 2.9, 0.75, -7.1), 's2: dentro da alcova, a pedra da TRÊS');
+  ok(await risca('peso3', 5.8, -6, 3.5, 0.75, -7.1), 's2: dentro da alcova, a pedra da TRÊS');
   await recolhe(1);
   ok(await ate(() => window.__mdd.nao().eco?.id === 'peso3' && !window.__c6triz().placas[2]), 's2: o eco a segura riscada, e a TRÊS sobe');
   ok(await peso(), 's2: o Peso na UM, com o dado');
@@ -220,7 +220,59 @@ async function portao() {
     await page.close();
   }
 }
-const TODAS = { portao, papelempe, porumtriz };
+// o jogo salvo: a s2 resolvida volta com a porta aberta, a pequena no vão e a lâmina à espera dela; a s1 no meio volta ao começo, sem nada riscado
+async function salvo() {
+  const F = ['intro', 'caiu', 'dado', 'caderno', 'giz', 'fogo', 'dois', 'tres', 'peso', 'eco', 'passagem1', 'passagem2', 'cap3', 'troca', 'passagem3', 'cap4', 'fim4', 'deslizar', 'atravessar', 'cap5', 'fim5', 'abismo5', 'cap6abre'];
+  for (const [sala, x, z, resolvida] of [['Por um Triz', -2, -14, true], ['Papel em Pé', 0.5, -4.5, false]]) {
+    const cx = await browser.newContext({ viewport: { width: 320, height: 180 } });
+    const page = await cx.newPage();
+    page.on('pageerror', (e) => erros.push(e.message));
+    await page.addInitScript(([meta, prog, diario, quiz]) => {
+      if (localStorage.getItem('teste-posto')) return;
+      localStorage.setItem('teste-posto', '1');
+      localStorage.setItem('mdd-slot', '1');
+      localStorage.setItem('mdd-slot1-meta', meta);
+      localStorage.setItem('mdd-slot1-progress', prog);
+      localStorage.setItem('mdd-slot1-diary', diario);
+      localStorage.setItem('mdd-slot1-quiz', quiz);
+    }, [
+      JSON.stringify({ room: 95, roomName: sala, x, z, feet: 0, yaw: 0, solvedHere: resolvida, bonus: [], gems: 0, time: 100, chapter: 6, duro: true, done: resolvida ? ['Papel em Pé'] : [], metade: 1, fora: [], face: 6, at: 1 }),
+      JSON.stringify({ flags: Object.fromEntries(F.map((k) => [k, true])), burned: {} }),
+      JSON.stringify({ gems: [], rooms: Array.from({ length: 130 }, (_, k) => `Sala ${k + 1} · ${sala}`), strokes: [], stamps: [] }),
+      JSON.stringify(Object.fromEntries(Array.from({ length: 40 }, (_, k) => [`q${k}`, { tries: 1, ok: true, wait: false }]))),
+    ]);
+    const pronto = async () => {
+      await page.waitForFunction(() => window.__mdd?.nao && window.__mdd.boot().mode === 'play', null, { timeout: 90000 });
+      await page.waitForTimeout(4000);
+    };
+    const est = () => page.evaluate(() => {
+      const s = window.__mdd.state();
+      const t = window.__c6triz?.();
+      const p = window.__c6papel?.();
+      return { sala: window.__mdd.rooms()[s.room].n.replace(/^Sala \d+ · /, ''), nao: window.__mdd.nao(), triz: t && [t.s, t.b, t.resolvida, t.porta], papel: p && [p.placa, p.resolvida], L: window.__mdd.nao().estados.find((e) => e.coisas.L)?.coisas.L };
+    });
+    const confere = (e, q) => {
+      if (resolvida) ok(e.sala === sala && e.triz.join() === 'vao,p2,true,1' && e.L === 'espera', `salvo: ${q}, a s2 resolvida: a porta aberta, a pequena no vão, e a lâmina espera (${e.sala}: ${e.triz}, ${e.L})`);
+      else ok(e.sala === sala && e.papel.join() === 'true,false' && !e.nao.estados.length && !e.nao.dado && !e.nao.eco, `salvo: ${q}, a s1 por resolver: tudo no lugar, nada riscado (${e.sala}: ${e.papel})`);
+    };
+    await page.goto(`${URL0}?cap6=1&titulo=0&splash=0&lang=pt`, { waitUntil: 'domcontentloaded' });
+    await pronto();
+    confere(await est(), 'carregado');
+    // risca alguma coisa, salva pelo jogo e recarrega: a riscada não se salva
+    await page.keyboard.press('6');
+    await page.waitForTimeout(500);
+    await page.evaluate(() => window.__mdd.act());
+    await page.waitForTimeout(1500);
+    const at = await page.evaluate(() => window.__mdd.meta().at);
+    await page.evaluate(() => window.__mdd.save());
+    await page.waitForFunction((a) => window.__mdd.meta().at > a, at, { timeout: 15000 }).catch(() => ok(false, 'salvo: o jogo não salvou'));
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await pronto();
+    confere(await est(), 'salvo e recarregado');
+    await cx.close();
+  }
+}
+const TODAS = { portao, papelempe, porumtriz, salvo };
 if (SO) await TODAS[SO]();
 else for (const f of Object.values(TODAS)) await f(); // (uma por vez: cada página monta a metade inteira do mundo)
 ok(erros.length === 0, `sem erros no navegador ${erros.slice(0, 2).join(' | ')}`);

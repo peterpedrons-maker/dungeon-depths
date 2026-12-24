@@ -40,10 +40,10 @@ const SALA = {
     [5.4, 0, -11.5, 8, 12, -9],
     [-3.7, 4, -11.5, 5.4, 12, -11.2],
     [2.4, 0, -11.5, 5.4, 4, -11.2],
-    [1.0, 0, -9, 1.5, 5, -5],
-    [1.5, 5, -9, 8, 5.3, -5]
+    [1.9, 0, -9, 2.4, 5, -5],
+    [2.4, 5, -9, 8, 5.3, -5]
   ],
-  "grades": [[2.4, 0, -9.12, 5.4, 7.6, -9], [1.5, 0, -5.1, 6.3, 5, -5], [6.3, 2.6, -5.1, 8, 5, -5]],
+  "grades": [[2.4, 0, -9.12, 5.4, 7.6, -9], [2.4, 0, -5.1, 6.6, 5, -5], [6.6, 2.3, -5.1, 8, 5, -5], [5.1, 0, -9, 5.2, 5, -7.4]],
   "vao": {"x": [-3.7, -0.3], "z": [-11.5, -9], "alto": 4},
   "laminas": [
     {"id": "L", "eixo": "z", "c": -10.25, "de": -3.7, "ate": -0.3, "alto": 4, "palavras": ["vir", "agora"]},
@@ -67,7 +67,7 @@ const SALA = {
   "placas": [
     {"id": "p1", "p": [6.7, -7.6], "half": 0.7, "nome": ["placa", "n1"], "rotulo": [7.97, 1.9, -7.4, -1, 0]},
     {"id": "p2", "p": [3.9, -10.1], "half": 1.05, "nome": ["placa", "n2"], "rotulo": [6.35, 2.6, -8.97, 0, 1]},
-    {"id": "p3", "p": [2.9, -7.1], "half": 0.85, "nome": ["placa", "n3"], "rotulo": [1.53, 2.3, -7.1, 1, 0], "pedra": 1.3}
+    {"id": "p3", "p": [3.5, -7.1], "half": 0.85, "nome": ["placa", "n3"], "rotulo": [2.43, 2.3, -7.1, 1, 0], "pedra": 1.3}
   ],
   "porta": [["placa", "n1", "abaixo", "conf"], ["placa", "n2", "abaixo", "conf"], ["placa", "n3", "acima", "conf"]],
   "custo": {"arremesso": 6, "recolher": 2, "eco": 4, "andar": 3, "tentar": 12, "pensar": 900}
@@ -196,6 +196,7 @@ export function buildC6PorUmTriz(ctx: Ctx): Room {
       solido: [solidoP],
       ocupado: dentroDe(solidoP),
       corpo: () => [corpo],
+      junto: () => [pedras.s, pedras.b, ...calha.children],
       riscar(on) {
         corpo.position.y = on ? -500 : 0;
         some.visible = on;
@@ -235,7 +236,7 @@ export function buildC6PorUmTriz(ctx: Ctx): Room {
   bloco(6.4, 0.05, 0.05, M.ferro, 4.7, 4.9, -8.9).userData.noCollide = true;
 
   // ══ A PORTA: três frases CONFIRMADAS (o dado quica) ══
-  const linhas = SALA.porta.map((w, i) => frase(kit, `porta${i}`, kit.inscribe({ words: w, x: SALA.mundo.saida.x, y: 4.75 - i * 0.6, z: Z0 + 0.03, nx: 0, nz: 1, size: 0.46, age: 0.05, seed: 6340 + i }), { confirmado: true }));
+  const linhas = SALA.porta.map((w, i) => frase(kit, `porta${i}`, kit.inscribe({ words: w, x: SALA.mundo.saida.x, y: 4.75 - i * 0.6, z: Z0 + 0.03, nx: 0, nz: 1, size: 0.46, age: 0.05, seed: 6340 + i }), { confirmado: true })); // i18n-ok (um id)
 
   const RISC: Riscavel[] = [
     ...laminas.flatMap((l) => (l.risc ? [l.risc] : [])),

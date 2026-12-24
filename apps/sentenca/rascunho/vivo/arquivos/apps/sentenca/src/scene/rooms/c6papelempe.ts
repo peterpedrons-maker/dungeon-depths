@@ -35,7 +35,7 @@ const SALA = {
     {"id": "F", "eixo": "z", "c": -6.0, "de": 3.07, "ate": 7, "alto": 16, "palavras": ["todos", "menos", "n1"]}
   ],
   "porta": {"palavras": ["placa", "acima"], "y": 3.55, "larg": 1.5},
-  "misula": {"rect": [-6.2, -1.8, -3.2, 0], "y": 4.2, "nome": ["placa"]},
+  "misula": {"rect": [-6.2, -1.8, -3.2, 0], "y": 4.2, "alto": 0.95, "nome": ["placa"]},
   "placa": {"p": [-4.7, -0.95], "half": 0.8, "pedra": [1.2, 1.6, 1.2]},
   "fresta": {"z": [-2.75, -2.25], "y": [0.9, 7], "fundo": {"x": -25.6, "z": [-5, 11], "y": [-15, 8]}},
   "agua": {"x": [3.3, 4.1], "z": [-17.2, -8.2], "trinca": -8.1},
@@ -137,8 +137,8 @@ export function buildC6PapelEmPe(ctx: Ctx): Room {
     kit.surfaces.push(m);
     return m;
   };
-  bloco(mx1 - mx0, 0.5, mz1 - mz0, M.clara, (mx0 + mx1) / 2, MY - 0.25, (mz0 + mz1) / 2);
-  boxes.push({ min: V(mx0, MY - 0.5, mz0), max: V(mx1, MY, mz1) });
+  const laje = bloco(mx1 - mx0, SALA.misula.alto, mz1 - mz0, M.clara, (mx0 + mx1) / 2, MY - SALA.misula.alto / 2, (mz0 + mz1) / 2);
+  boxes.push({ min: V(mx0, MY - SALA.misula.alto, mz0), max: V(mx1, MY, mz1) });
   const [px, pz] = SALA.placa.p;
   const riscado = () => ctx.nao.riscada('peso');
   const plate = makePlate(kit, ctx, { x: px, z: pz, y: MY, half: SALA.placa.half, load: () => !riscado(), quiet: () => true, autoAim: false, contact: false });
@@ -156,14 +156,15 @@ export function buildC6PapelEmPe(ctx: Ctx): Room {
   const insPorta = kit.inscribe({ words: SALA.porta.palavras, x: SALA.mundo.saida.x, y: SALA.porta.y, z: Z0 + 0.03, nx: 0, nz: 1, size: 0.5, age: 0.05, seed: 6190 });
   const porta = frase(kit, 'porta', insPorta);
   // o nome da placa, na frente da mísula (de baixo ela não se vê): riscado, aquilo não é placa nenhuma, nem acima nem abaixo
-  const nome = frase(kit, 'nome', kit.inscribe({ words: SALA.misula.nome, x: px - 0.95, y: MY - 0.25, z: mz0 - 0.012, nx: 0, nz: -1, size: 0.36, age: 0.08, seed: 6192 }));
+  const nome = frase(kit, 'nome', kit.inscribe({ words: SALA.misula.nome, x: px - 0.95, y: MY - 0.62, z: mz0 - 0.012, nx: 0, nz: -1, size: 0.36, age: 0.08, seed: 6192 }));
+  nome.alvo = undefined; // (tão perto da pedra, a auto-mira escolheria por ele: só a mira exata o acerta)
 
   const RISC: Riscavel[] = [
     ...laminas.flatMap((l) => (l.risc ? [l.risc] : [])),
     porta,
     nome,
     // (o efeito de uma face: o peso na placa. A pedra fica onde está e deixa de pesar)
-    { id: 'peso', caixa: pedraBox, alvo: V(px, MY + 1.15, pz), corpo: () => [pedra], riscar: (on) => void (PEDRA.opacity = on ? 0.4 : 1) },
+    { id: 'peso', caixa: pedraBox, alvo: V(px, MY + 1.15, pz), corpo: () => [pedra], junto: () => [laje], riscar: (on) => void (PEDRA.opacity = on ? 0.4 : 1) },
   ];
 
   // ══ A LUZ: nenhum fogo (a legenda: «Luz sem fogo»). A escrita é a luz (docs/cap6/arte.md); aqui, luzes frias sem chama ══
