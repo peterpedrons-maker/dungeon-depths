@@ -24,7 +24,7 @@ geo=json.load(open('geo.json')); onde=lambda s:geo[int(max(0,min(65,s)))][1:4]
 js=lambda tt:3.0 if tt<J else next((q[1] for q in T['solta'] if q[0]>=tt-J),64)
 while s<34.5:
     v+=(4.3-v)*min(1,.03*1.3); s+=v*.03; al=k01((34.5-s)/2.5); d=math.dist(onde(s),onde(js(g0+u))); lo=1/(1+(d/9)**1.6)
-    o.append(P(g0+u,'ele13',.1,v/4.3*al*min(1,.25+lo)))
+    o.append(P(g0+u,'ele13',.1,.7*v/4.3*al*min(1,.25+lo)))
     if not foi and s>7.1: foi=True; o.append(P(g0+u,'risco13',.3))
     u+=.03
 nota(J,'o jogador se senta na calha e desce: a velocidade, as curvas'); fim=escorre(J)

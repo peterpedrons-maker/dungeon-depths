@@ -47,7 +47,7 @@ const SALA = {
     "baixo": {"0": 2, "1": 5, "2": 0, "3": 1, "4": 4, "x": null, "y": 3}
   },
   "lanternas": {
-    "x": 6.5,
+    "x": 6.45,
     "z": {"1": -15.0, "5": -13.5, "0": -12.0, "4": -10.5, "2": -9.0, "3": -9.0},
     "cima": {"4": 5.8, "1": 4.9, "5": 4.0, "2": 3.1, "0": 2.2},
     "baixo": {"0": 5.8, "5": 4.9, "3": 4.0, "1": 3.1, "4": 2.2}
@@ -98,7 +98,7 @@ export function buildC5QuaseSemSom(ctx: Ctx): Room {
   // ══ O CHÃO QUE ESPELHA ══ escuro, liso, e deixa ver
   const chao = new THREE.Mesh(
     new THREE.PlaneGeometry(X1 - X0, Z1 - Z0).rotateX(-Math.PI / 2),
-    new THREE.MeshLambertMaterial({ color: 0x242036, transparent: true, opacity: 0.42 }),
+    new THREE.MeshLambertMaterial({ color: 0x242036, transparent: true, opacity: 0.3 }),
   );
   chao.position.set(0, 0, (Z0 + Z1) / 2);
   chao.renderOrder = -1; // (o que é transparente no reflexo, antes dele; o que é transparente em cima, depois)
@@ -152,7 +152,11 @@ export function buildC5QuaseSemSom(ctx: Ctx): Room {
   for (const ins of [cima, baixo]) ins.panels.forEach((p, i) => (p.mesh.position.z = L.z0 + i * L.passo)); // (o passo é o da sala: as casas ficam no lugar certo)
   for (const ins of [cima, xCima]) for (const p of ins.panels) soCima.add(p.mesh);
   for (const ins of [baixo, yBaixo]) {
-    for (const p of ins.panels) esp.add(p.mesh); // (o caderno não lê o reflexo)
+    for (const p of ins.panels) {
+      p.mesh.renderOrder = -2;
+      p.mat.emissiveIntensity = 0.75; // (o brilho da cal é do motor; esta não está na lista dele)
+      esp.add(p.mesh); // (o caderno não lê o reflexo)
+    }
     kit.inscriptions.splice(kit.inscriptions.indexOf(ins), 1);
   }
   const NOME: Record<string, { cima: [typeof cima, number] | null; baixo: [typeof cima, number] | null }> = Object.fromEntries(
@@ -185,12 +189,12 @@ export function buildC5QuaseSemSom(ctx: Ctx): Room {
     for (const [n, y] of Object.entries(alturas)) {
       const [x, z] = [SALA.lanternas.x, SALA.lanternas.z[n as '0']];
       const bx = (w: number, h: number, d: number, py: number) => new THREE.BoxGeometry(w, h, d).translate(x, y + py, z);
-      vidro.push(bx(0.46, 0.46, 0.46, 0));
-      ferro.push(bx(0.54, 0.06, 0.54, 0.26), bx(0.54, 0.06, 0.54, -0.26), new THREE.CylinderGeometry(0.022, 0.022, H - y - 0.29, 5).translate(x, (H + y + 0.29) / 2, z));
-      nomes.push(...quatro(+n, 0.4, 0.237).map((q) => q.translate(x, y, z)));
+      vidro.push(bx(0.6, 0.6, 0.6, 0));
+      ferro.push(bx(0.68, 0.06, 0.68, 0.33), bx(0.68, 0.06, 0.68, -0.33), new THREE.CylinderGeometry(0.022, 0.022, H - y - 0.36, 5).translate(x, (H + y + 0.36) / 2, z));
+      nomes.push(...quatro(+n, 0.54, 0.307).map((q) => q.translate(x, y, z)));
       const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.tallFrames[0], fog: false, alphaTest: 0.5, depthWrite: false }));
       s.center.set(0.5, 0);
-      s.position.set(x, y + 0.27, z);
+      s.position.set(x, y + 0.34, z);
       s.scale.set(0.22, (0.22 * FLAME_H) / FLAME_W, 1);
       s.userData.noCollide = s.userData.noPlan = true;
       if (vira) {
@@ -204,7 +208,7 @@ export function buildC5QuaseSemSom(ctx: Ctx): Room {
   };
   for (const m of lanternas(kit.group, SALA.lanternas.cima, false)) soCima.add(m);
   lanternas(esp, SALA.lanternas.baixo, true);
-  for (const [n, y] of Object.entries(SALA.lanternas.cima)) boxes.push({ min: V(SALA.lanternas.x - 0.27, y - 0.29, SALA.lanternas.z[n as '0'] - 0.27), max: V(SALA.lanternas.x + 0.27, y + 0.29, SALA.lanternas.z[n as '0'] + 0.27) });
+  for (const [n, y] of Object.entries(SALA.lanternas.cima)) boxes.push({ min: V(SALA.lanternas.x - 0.34, y - 0.36, SALA.lanternas.z[n as '0'] - 0.34), max: V(SALA.lanternas.x + 0.34, y + 0.36, SALA.lanternas.z[n as '0'] + 0.34) });
 
   // ══ OS NOVE ANÉIS e a C11 ══ os anéis, no chão; as estrelas, só no céu do reflexo: do anel do meio, cada uma cai dentro do anel dela
   const PEDRA_ANEL = new THREE.MeshLambertMaterial({ color: 0x9a94b4, emissive: 0x1a1826 });

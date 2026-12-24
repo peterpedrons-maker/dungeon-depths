@@ -1802,10 +1802,16 @@ const deLonge = (tex: THREE.DataTexture) => {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.needsUpdate = true;
 };
+// (o vazio da folha é giz transparente, e não preto transparente: nas versões menores da textura o preto entrava na conta e o risco escurecia)
+const limpa = (d: Uint8Array) => {
+  for (let i = 0; i < d.length; i += 4) d.set([FRESH[0], FRESH[1], FRESH[2], 0], i);
+  return d;
+};
 const CAB = 1.7; // (a altura do meio da cabeça, no desenho; ela é o dobro da de sempre: a graça toda é o ZERO, e ele se lê da boca do tobogã)
 export const CAB_CORTA = CAB;
 export function makeContadorCorta(o: { origin: THREE.Vector3; u: THREE.Vector3; n: THREE.Vector3; esc: number; dir: 1 | -1 }): ContadorCorta {
-  const data = new Uint8Array(QW * QH * 4);
+  const data = limpa(new Uint8Array(QW * QH * 4));
+  const vazia = data.slice();
   const tex = new THREE.DataTexture(data, QW, QH, THREE.RGBAFormat);
   deLonge(tex);
   const geo = new THREE.BufferGeometry();
@@ -1821,7 +1827,16 @@ export function makeContadorCorta(o: { origin: THREE.Vector3; u: THREE.Vector3; 
   mat.fog = false;
   const mesh = new THREE.Mesh(geo, mat);
   mesh.visible = false;
-  const corpo = figure({ ...STAND, headless: true }, 7).map((s, i) => raster(s, 700 + i, 0.08 + hash(7, i) * 0.12, toPxConta, QW, QH));
+  // dois desenhos: contando (a mão erguida com os TRÊS dedos dos três pontos, o corpo para o lado dela) e, depois do corte, sem o que contar (os braços caídos, abertos).
+  // A mesma semente: o risco que não muda de lugar é o MESMO risco; os dos braços se desfazem em pó e se riscam de novo
+  const riscos = (p: Pose) => figure({ ...p, headless: true }, 7).map((s, i) => raster(s, 700 + i, 0.08 + hash(7, i) * 0.12, toPxConta, QW, QH));
+  const CONTA: Pose = { ...STAND, arm: [[0.42, 0.62], [1.05, 2.72]], leg: [[0.13, 0.05], [0.16, 0.02]], hand: 3 };
+  const corpo = riscos(CONTA);
+  const nada = riscos({ ...CONTA, arm: [[0.5, 0.95], [0.5, 0.95]], hand: undefined });
+  const chave = (r: RStroke) => r.s.pts.map((p) => p.map((v) => v.toFixed(3)).join()).join('|');
+  const [doConta, doNada] = [new Set(corpo.map(chave)), new Set(nada.map(chave))];
+  const braco = (r: RStroke) => r.s.part === 'arm' || r.s.part === 'hand'; // (só os braços mudam)
+  const novos = nada.filter((r) => braco(r) && !doConta.has(chave(r)));
   const [hx, hy] = toPxConta([STAND.head.dx, CAB]);
   const cabeca = (n: number) => headStrokes(n, 1, 0);
   const CORTE = raster({ pts: [[-0.3, CAB - 0.24], [0.01, CAB + 0.01], [0.36, CAB + 0.22]], kind: 'r', part: 'head', dur: 0.2 }, 977, 0.02, toPxConta, QW, QH);
@@ -1894,8 +1909,9 @@ export function makeContadorCorta(o: { origin: THREE.Vector3; u: THREE.Vector3; 
         mesh.visible = false;
         return;
       }
-      data.fill(0);
-      corpo.forEach((r, i) => risco(r, nasce + i * PASSO, 0.1, Infinity, now));
+      data.set(vazia);
+      corpo.forEach((r, i) => risco(r, nasce + i * PASSO, 0.1, !braco(r) || doNada.has(chave(r)) ? Infinity : tc + 0.62, now));
+      if (now > tc) novos.forEach((r, i) => risco(r, tc + 0.95 + i * 0.05, 0.12, Infinity, now));
       const ini = nasce + corpo.length * PASSO;
       const [cx, cy] = [Math.round(hx) - HEAD_OFF * 2, Math.round(hy) - HEAD_OFF * 2];
       cabeca(3).forEach((r, i) => risco(r, Math.min(ini + i * 0.06, tc - 0.05), 0.08, tc + 0.36, now, cx, cy, 2));
@@ -1908,7 +1924,7 @@ export function makeContadorCorta(o: { origin: THREE.Vector3; u: THREE.Vector3; 
 // o ANEL sozinho (do mesmo tamanho do da cabeça, na escala `esc`), de frente para +z: o meio dele no meio da placa
 export function anelDeGiz(esc: number) {
   const N = HEAD_OFF * 2;
-  const data = new Uint8Array(N * N * 4);
+  const data = limpa(new Uint8Array(N * N * 4));
   for (const r of headStrokes(0, 1, 0))
     for (const p of r.px)
       for (const [x, y] of [[p.x, p.y], [p.x + 1, p.y], [p.x, p.y + 1], [p.x + 1, p.y + 1]]) if (x < N && y < N && p.wear > 0.05) data.set([...FRESH.map((v) => v * (0.86 + 0.14 * p.wear)), 255], (y * N + x) * 4);
@@ -1927,7 +1943,7 @@ export function anelDeGiz(esc: number) {
 export function linhaDeGiz(L: number, A: number, esc: number) {
   const m = PPM / esc;
   const [W, H] = [Math.round(L * m), Math.round(A * m)];
-  const data = new Uint8Array(W * H * 4);
+  const data = limpa(new Uint8Array(W * H * 4));
   const fios = [-0.62, -0.4, -0.2, 0.16, 0.42].map((d, i) => ({ d, ate: 0.9 + i * 0.5 + hash(i, 3) * 0.5, s: i * 9.7 }));
   const tras = (x: number, y: number, g: number, k: number) => {
     const [a, b] = [Math.round(x), Math.round(y)];
@@ -1940,8 +1956,8 @@ export function linhaDeGiz(L: number, A: number, esc: number) {
     const y0 = H / 2 + (Math.sin(u * 2.1) * 0.05 + Math.sin(u * 5.3) * 0.025) * m;
     // (o giz aperta e alivia, e às vezes pula)
     const aperta = 0.72 + 0.28 * Math.sin(u * 3.7 + Math.sin(u * 1.3) * 2);
-    const R = 2 + 1.3 * aperta;
-    for (let q = -R; q <= R; q++) tras(x, y0 + q, 1, (Math.abs(q) > R - 1.2 ? 0.5 : 0.97) * (hash(Math.floor(x / 3), 5) < 0.05 ? 0.25 : 1));
+    const R = 3 + 2 * aperta;
+    for (let q = -R; q <= R; q++) tras(x, y0 + q, 1, (Math.abs(q) > R - 1.2 ? 0.55 : 0.98) * (hash(Math.floor(x / 3), 5) < 0.04 ? 0.5 : 1));
     for (const f of fios) {
       const k = u / f.ate;
       if (k >= 1.25) continue;
@@ -1953,7 +1969,7 @@ export function linhaDeGiz(L: number, A: number, esc: number) {
   deLonge(tex);
   const mat = chalkMat(tex);
   mat.color.set(0xe4e6ec);
-  mat.emissive.set(0xc8c8c4);
+  mat.emissive.set(0xecece8);
   mat.alphaTest = 0.3;
   mat.fog = false;
   mat.side = THREE.DoubleSide;

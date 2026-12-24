@@ -348,7 +348,10 @@ JOGO5 = {  # a sala: (o nome no jogo, o giro, a origem no plano, a caixa local x
     '14': ('Cinza Fria', 'N', (76.0, 104.0), (-8.0, 8.0, -18.0, 0.0), ('R', -14.0), ('L', -10.0)),
     # (quase sem som; entra-se pelo OESTE, num patamar a +1 (-129), vindo da s14; sai-se pela parede do norte, no chão (-130), para a s16)
     '15': ('Quase Sem Som', 'N', (95.2, 104.0), (-7.2, 7.2, -22.0, 0.0), ('B', -0.2), ('L', -14.0)),
+    # (cinco linhas; entra-se pelo SUL, num patamar a -130, vindo da s15; a porta do altar, no oeste, dá no elevador de pedra. O 0 da sala é o ALTO, -128)
+    '16': ('Cinco Linhas', 'N', (94.2, 78.0), (-8.2, 8.2, -22.0, 0.0), ('L', -2.75), ('F', 0.8)),
 }
+YJOGO5 = {'16': -128.0}  # (a altura do 0 da sala no jogo, quando não é o chão mais baixo dela: o altar)
 for k, (nm, d, (ox, oy), (lx0, lx1, lz0, lz1), (es, ea), (ns, na)) in JOGO5.items():
     r = C5[k]
     P = lambda lx, lz: (ox + rot4(d, lx, lz)[0], oy + rot4(d, lx, lz)[1])
@@ -369,7 +372,7 @@ else:
     import json
     with _open(JS5, 'w') as fh:  # (o 0 de cada sala é o chão dela; a aba do caderno é uma só, «o abismo»: K)
         json.dump({'_': 'gerado por tools/planta/planta_cap5.py (não edite à mão)',
-                   'salas': [{'n': nm, 'd': d, 'x': ox, 'z': oy, 'andar': 'K', 'saida': [es, ea], 'entrada': [ns, na], 'y': C5[k].floor}
+                   'salas': [{'n': nm, 'd': d, 'x': ox, 'z': oy, 'andar': 'K', 'saida': [es, ea], 'entrada': [ns, na], 'y': YJOGO5.get(k, C5[k].floor)}
                              for k, (nm, d, (ox, oy), _b, (es, ea), (ns, na)) in JOGO5.items()]}, fh, ensure_ascii=False, indent=1)
 
 if ONLY_CHECK or not OUT:

@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { AB, beiral, bloco, BOCAS, fundoY, juntaPedras, LINHA, luzDeDentro, NL, pinta, type Abismo } from '../abismo';
+import { MURO, noMuro } from '../abismoMuro';
 import { aguaQual } from '../agua';
 import { noise3 } from '../fundo';
 import { fxDim } from '../fx';
@@ -28,6 +29,8 @@ const noPonto = (s: number, lat: number, h: number) => {
 const LAMPS = [13.5, 18.9, 24.6, 30.4, 37.2, 42.8];
 // (e na margem do lago: no chão, ao pé de quem olha a água, e uma na parede, ao lado da porta da s14)
 const MARGEM: [number, number][] = [[6.35, -15.3], [5.35, -7.1], [6.9, -11.9]];
+// (e a do muro da boca, maior: a luz que risca o painel do Contador vem dela, e ela se vê)
+const DO_MURO = noMuro(1.36, 1.5, 0.46);
 const DA_PORTA = V(11.5, 2.35, -14.15); // (longe do título, que fica do outro lado)
 const LAMP_H = 2.42; // (do fundo da calha: acima da cabeça de quem anda na beirada)
 const CORDA: [number, number] = [8.6, 46.4];
@@ -78,25 +81,41 @@ export function arteDaDescida(kit: Kit, ctx: Ctx, ab: Abismo) {
     const mat = segura(noEscuro(new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x2c2632 })), 0.3);
     poe(new THREE.Mesh(mergeGeometries([...so(gs, 0xa8916c), ...so(fe, 0x4c465c)])!, mat));
   }
+  const gizes: THREE.BufferGeometry[] = [];
   // ══ AS LAMPARINAS ══ um beiço de pedra na parede e a tigela de barro
-  const lamps = [...LAMPS.map((s) => ({ s, p: noPonto(s, 1.9, LAMP_H) })), ...MARGEM.map(([x, z]) => ({ s: -1, p: V(x, fundoY(x, z) + 0.13, z) })), { s: -2, p: DA_PORTA }];
+  const lamps = [...LAMPS.map((s) => ({ s, p: noPonto(s, 1.9, LAMP_H) })), ...MARGEM.map(([x, z]) => ({ s: -1, p: V(x, fundoY(x, z) + 0.13, z) })), { s: -2, p: DA_PORTA }, { s: -3, p: DO_MURO }];
   {
     const barro: THREE.BufferGeometry[] = [];
     const pedra: THREE.BufferGeometry[] = [];
+    // (a do muro: uma bacia de pedra com a beira grossa, em cima de uma mão-francesa que sai do pilar)
+    {
+      const { x, y, z } = DO_MURO;
+      pedra.push(torno([[0.001, -0.3], [0.07, -0.28], [0.12, -0.2], [0.27, -0.08], [0.3, -0.02], [0.27, 0.0], [0.2, -0.05], [0.001, -0.07]], 12).translate(x, y - 0.02, z));
+      pedra.push(new THREE.BoxGeometry(0.42, 0.13, 0.17).translate(x + 0.24, y - 0.2, z), new THREE.BoxGeometry(0.2, 0.2, 0.13).translate(x + 0.3, y - 0.36, z), new THREE.BoxGeometry(0.12, 0.17, 0.1).translate(x + 0.33, y - 0.52, z));
+      // o giz dele, na soleira do painel: um toco e a lasca, e o pó
+      const q = noMuro(-0.62, MURO.pe, 0.2);
+      gizes.push(new THREE.CylinderGeometry(0.022, 0.026, 0.15, 6).rotateX(Math.PI / 2 - 0.15).rotateY(0.5).translate(q.x, q.y + 0.03, q.z), new THREE.CylinderGeometry(0.014, 0.024, 0.05, 5).rotateX(1.2).translate(q.x + 0.05, q.y + 0.02, q.z - 0.17));
+    }
     for (const { s, p } of lamps) {
       barro.push(torno([[0.001, 0], [0.07, 0], [0.13, 0.06], [0.12, 0.1], [0.06, 0.08], [0.001, 0.07]], 9).translate(p.x, p.y - 0.13, p.z));
+      if (s === -3) {
+        barro.pop();
+        continue;
+      }
       if (s === -1) continue;
       const a = s < 0 ? V(p.x + 0.08, p.y - 0.24, p.z) : noPonto(s, 1.98, LAMP_H - 0.24);
       const dir = s < 0 ? V(1, 0, 0) : noPonto(s, 1, 0).sub(noPonto(s, 0, 0));
       pedra.push(new THREE.CylinderGeometry(0.26, 0.07, 0.22, 9).scale(1, 1, 1).translate(a.x + dir.x * 0.04, a.y, a.z + dir.z * 0.04));
     }
-    poe(new THREE.Mesh(mergeGeometries([...so(barro, COR.barro), ...so(pedra, 0x5c5478)])!, segura(noEscuro(new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x18141c })), 0.3)));
+    poe(new THREE.Mesh(mergeGeometries([...so(barro, COR.barro), ...so(pedra, 0x8078a0), ...so(gizes, 0xc8c8d4)])!, segura(noEscuro(new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x3c3648 })), 0.3)));
   }
   const fogo = new THREE.SpriteMaterial({ map: kit.tallFrames[0], fog: false, alphaTest: 0.5, depthWrite: false });
   const T = 0.24;
   const chamas = lamps.map(({ p }) => {
     const s = poe(new THREE.Sprite(fogo));
-    s.scale.set(T, (T * FLAME_H) / FLAME_W, 1);
+    const k = p === DO_MURO ? 1.7 : 1;
+    s.scale.set(T * k, (T * k * FLAME_H) / FLAME_W, 1);
+    s.userData.k = k;
     s.center.set(0.5, 0);
     s.position.copy(p).add(V(0, -0.04, 0));
     return s;
@@ -247,9 +266,9 @@ export function arteDaDescida(kit: Kit, ctx: Ctx, ab: Abismo) {
         const x = lamps[i];
         const f = acesas * (0.94 + 0.1 * noise3(t * 3.1, i * 5, 0, 8));
         chamas[i].visible = f > 0.05 && d < 24;
-        chamas[i].scale.y = ((T * FLAME_H) / FLAME_W) * Math.max(0.15, f) * (0.95 + 0.07 * Math.sin(t * (7 + i) + i * 2));
+        chamas[i].scale.y = ((T * chamas[i].userData.k * FLAME_H) / FLAME_W) * Math.max(0.15, f) * (0.95 + 0.07 * Math.sin(t * (7 + i) + i * 2));
         // (a seguinte mais perto já não ilumina: a última se apaga antes de trocar com ela)
-        if (k < NL) uLamps[k].set(x.p.x, x.p.y + 0.16, x.p.z, 2.4 * f * Math.min(1, Math.max(0, (perto[NL].d - d) / 2)));
+        if (k < NL) uLamps[k].set(x.p.x, x.p.y + 0.16, x.p.z, (x.s === -3 ? 5 : 2.4) * f * Math.min(1, Math.max(0, (perto[NL].d - d) / 2)));
       });
       luzDeDentro(true, uLamps);
       // a chegada: a água se abre dos dois lados
@@ -339,7 +358,7 @@ export function faceDaTranca(ab: Abismo, [x, y, z]: number[], nz: number) {
     bloco(xb, xf, y + 0.42, y + 0.5, nz - 0.4, nz + 0.4, 0.45),
     bloco(xb, x - 0.09, y - 0.5, y - 0.36, nz - 0.4, nz + 0.4, 0.95),
   ];
-  g.add(new THREE.Mesh(juntaPedras([face, ...dentro]), ab.pedra));
+  g.add(new THREE.Mesh(juntaPedras([face, ...dentro.map((d) => d.toNonIndexed())]), ab.pedra));
   // a porta e a argola nela
   const porta = new THREE.Group();
   const chapa = juntaPedras([bloco(x - 0.05, x + 0.055, y - 0.44, y + 0.43, nz - 0.355, nz + 0.355, 0.72), bloco(x + 0.05, x + 0.078, y - 0.3, y + 0.31, nz - 0.23, nz + 0.23, 0.98)]);

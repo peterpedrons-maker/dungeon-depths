@@ -582,7 +582,7 @@ export function createPainel(cx: PainelCtx) {
       if (!cur) return null;
       const a = cur.p.alvos()[i];
       if (!a) return null;
-      const q = cx.toW(cur.room, V().copy(a.p)).project(cx.camera);
+      const q = cx.toW(cur.room, V().copy(a.ve ?? a.p)).project(cx.camera);
       const r = cx.canvas.getBoundingClientRect();
       return [r.left + ((q.x + 1) / 2) * r.width, r.top + ((1 - q.y) / 2) * r.height];
     },
