@@ -338,8 +338,14 @@ JOGO5 = {  # a sala: (o nome no jogo, o giro, a origem no plano, a caixa local x
     '9': ('Bem Encerado', 'N', (46.0, 145.0), (-8.0, 8.0, -17.0, 0.0), ('R', -8.0), ('B', 0.0)),
     # (encosta; entra-se pelo OESTE, num patamar a +1 (-113), vindo da s9; sai-se pela parede do leste, no chão (-114), para a s11)
     '10': ('Encosta', 'N', (67.0, 144.0), (-9.0, 9.0, -18.0, 0.0), ('R', -16.0), ('L', -7.0)),
+    # (quem vem lá; entra-se pelo OESTE, num patamar a +2 (-114), vindo da s10; sai-se pela mesma parede, no norte, no chão (-116), para a s12)
+    '11': ('Quem Vem Lá', 'N', (89.0, 130.0), (-9.0, 9.0, -22.0, 0.0), ('L', -18.0), ('L', -2.0)),
+    # (parapeito; entra-se pelo LESTE, num patamar a +1 (-116), vindo da s11; sai-se pela parede do norte, no chão (-117), pela boca do tobogã. A galeria
+    # da janela e do púlpito fica nos 4 m de rocha entre a sala e o abismo (src/scene/rooms/c5parapeito.ts))
+    '12': ('Parapeito', 'N', (65.5, 122.0), (-8.5, 8.5, -12.0, 0.0), ('B', -5.5), ('R', -10.0)),
     # (o abismo, a s13: já existe porque a beira o VÊ; ainda não se entra nele. As coordenadas dele são as de src/scene/abismo.ts)
     '13': ('O Abismo', 'N', (52.0, 106.0), (-12.0, 12.0, -26.0, 0.0), ('R', -12.0), ('F', 8.0)),
+    '14': ('Cinza Fria', 'N', (76.0, 104.0), (-8.0, 8.0, -18.0, 0.0), ('R', -14.0), ('L', -10.0)),
 }
 for k, (nm, d, (ox, oy), (lx0, lx1, lz0, lz1), (es, ea), (ns, na)) in JOGO5.items():
     r = C5[k]

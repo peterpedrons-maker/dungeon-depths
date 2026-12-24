@@ -704,6 +704,30 @@ export const HER_PAGES: HerPage[] = [
         ]
       : [],
   },
+  {
+    id: 'p43',
+    // onde: 'Parapeito (cap. 5, s12)': segredo; o vão no pé do púlpito (`SALA.vao` em c5parapeito.ts), que se abre quando a descida acende UM braseiro só
+    // (docs/cap5/textos.md §15.2: o corpo dela sabe a descida que ela não lembra. Só depois da nota, a s6 vem antes. Medida: 7 / 9 / 9 linhas de 16 letras)
+    body: CAP5
+      ? [
+          T('Desci a calha de olhos fechados.', 'I went down the chute with my eyes shut.', 'Bajé por la canaleta con los ojos cerrados.'),
+          T('Encolhi os pés na hora certa.', 'Pulled my feet up at just the right time.', 'Encogí los pies en el momento justo.'),
+          T('Nunca tinha descido ali. Acho.', "I'd never been down there. I think.", 'Nunca había bajado por ahí. Creo.'),
+        ]
+      : [],
+  },
+  {
+    id: 'p44',
+    // onde: 'Cinza Fria (cap. 5, s14)': segredo; o vão baixo da parede do sul (`SALA.vao` em c5cinzafria.ts), que se abre quando ardem as seis fogueiras
+    // (docs/ROTEIRO_CENAS_4-7.md C5.11. Só depois da nota: a s6 vem antes. [NARRADOR] conferir as medidas)
+    body: CAP5
+      ? [
+          T('Às vezes o dado me olha como quem espera.', "Sometimes the die looks at me like it's waiting.", 'A veces el dado me mira como quien espera.'),
+          T('Acho que ele quer que acabe.', 'I think it wants this to be over.', 'Creo que quiere que esto termine.'),
+          T('Não sei se pra mim ou pra ele.', "I don't know if over for me or for it.", 'No sé si para mí o para él.'),
+        ]
+      : [],
+  },
 ];
 
 // as anotações dela no dicionário de símbolos (tinta sépia, desbotada; o jogador não apaga). Uma linha só, sem quebra: no máximo 18 letras.

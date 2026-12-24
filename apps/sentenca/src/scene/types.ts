@@ -174,6 +174,7 @@ export interface Ctx {
   flag(f: Flag): boolean; // este marco já aconteceu?
   stage(): number; // quantos marcos já aconteceram
   have(): { die: boolean; chalk: boolean }; // o que o jogador já tem nas mãos
+  mao(): number; // a face que o dado da mão mostra agora (cap. 5, s12: ele sai emprestado com ela)
   giveDie(onDone?: () => void): void; // o dado caído voa até a mão do jogador
   giveChalk(): void; // o jogador pega o giz
   dieGlow(v: number): void; // o dado caído brilha (0..1) quando "fala"
@@ -372,6 +373,9 @@ export interface Room {
   fireNear?(p: THREE.Vector3, r: number): THREE.Vector3 | null;
   rects(feetY: number): Rect[]; // obstáculos para o jogador
   clampPlayer?(pos: THREE.Vector3): void; // limites curvos (coordenadas da sala); retas são obstáculos em rects()
+  // (cap. 5, s13) a sala LEVA o jogador: pedida a cada quadro com o que a mão quer (`f` para a frente, `s` para a direita, de quem olha) para onde olha
+  // (`giro`, local) e onde está (os pés, local). null = ele anda como sempre. `giro` = o quanto a vista gira neste quadro (rad)
+  leva?(dt: number, quer: { f: number; s: number; giro: number }, x: number, z: number, pes: number): { x: number; y: number; z: number; giro: number } | null;
   clampDie(p: THREE.Vector3, v: THREE.Vector3, e: number, R: number): void;
   groundY(x: number, z: number, feetY?: number): number; // chão onde o jogador pisa (`feetY` = pés agora, local: salas com andares sobrepostos escolhem o piso)
   surfaceAt?(x: number, z: number): Surface; // piso nesse ponto (pedra por padrão)

@@ -83,7 +83,10 @@ import { buildC5BocaSeca } from '../rooms/c5bocaseca';
 import { buildC5ComLicenca } from '../rooms/c5comlicenca';
 import { buildC5BemEncerado } from '../rooms/c5bemencerado';
 import { buildC5Encosta } from '../rooms/c5encosta';
+import { buildC5QuemVemLa } from '../rooms/c5quemvemla';
+import { buildC5Parapeito } from '../rooms/c5parapeito';
 import { buildC5Abismo } from '../rooms/c5abismo';
+import { buildC5CinzaFria } from '../rooms/c5cinzafria';
 import { buildAguaEstilo } from '../rooms/aguaestilo';
 import { buildEntaoLab } from '../rooms/entaolab';
 import { buildAbismoLab } from '../rooms/abismolab';
@@ -137,7 +140,7 @@ const METADE_TESTE = import.meta.env.MODE !== 'demo' && !JUIZ && !VITRINE && new
 // O CAPÍTULO 4 (DESIGN.md §240; publicado desde 23/12: plan.ts): a metade B tem as salas feitas do capítulo, na ordem da planta
 // (docs/cap4/planta.md): a 1ª é a sala de chegada da viagem do fim do capítulo 3 (engine/viagem.ts). Com a chave, a sala de teste do
 // `?metades=teste` sai do lugar
-const CAP5_SALAS: RoomBuilder[] = import.meta.env.MODE !== 'demo' && CAP5 ? [buildC5PedraMolhada, buildC5Escorregao, buildC5FrioNosPes, buildC5Beira, buildC5FerroVelho, buildC5AguaParada, buildC5BocaSeca, buildC5ComLicenca, buildC5BemEncerado, buildC5Encosta, buildC5Abismo] : []; // (o capítulo 5, só com ?cap5=1; docs/cap5/planta.md)
+const CAP5_SALAS: RoomBuilder[] = import.meta.env.MODE !== 'demo' && CAP5 ? [buildC5PedraMolhada, buildC5Escorregao, buildC5FrioNosPes, buildC5Beira, buildC5FerroVelho, buildC5AguaParada, buildC5BocaSeca, buildC5ComLicenca, buildC5BemEncerado, buildC5Encosta, buildC5QuemVemLa, buildC5Parapeito, buildC5Abismo, buildC5CinzaFria] : []; // (o capítulo 5, só com ?cap5=1; docs/cap5/planta.md)
 const CAP4_SALAS: RoomBuilder[] = import.meta.env.MODE !== 'demo' && CAP4 && !JUIZ && !VITRINE && !LAB ? [buildC4PedraSolta, buildC4ObraParada, buildC4ColunasDeitadas, buildC4Nave, buildC4OndeAAguaCai, buildC4PorCimaDasCasas, buildC4PatioPartido, buildC4Entulho, buildC4PedraMaisVelha, buildC4OsQueFicaram, buildC4PortasIguais, buildC4SemNome, buildC4DebaixoDoTemplo, buildC4Verde, buildC4EmbaixoDoRio, buildC4CeuPequeno, buildC4QuatroLinhas, ...CAP5_SALAS] : [];
 export const METADES: RoomBuilder[][] = [BUILDERS, CAP4_SALAS.length ? CAP4_SALAS : METADE_TESTE ? [buildCap4Estilo] : []];
 export const SALAS: RoomBuilder[] = METADES.flat();

@@ -587,6 +587,7 @@ Já escrita (F5). Medida: 6 / 7 / 8. Antes da nota seria fantasma; depois, press
   «Ele / It / Él» é o dado. Paga «Ele não estava lá.» (cap. 3): a mentira do dado era o VOCÊ, não a presença.
 
 ### C5.9 · s12 · a folha p43 · segredo
+> **Texto reescrito (24/12): vale o de `docs/cap5/textos.md` §15 e `herpages.ts`.** O de baixo explicava o ciclo; ficou só para o registro.
 | pt | en | es |
 |---|---|---|
 | Desci a calha de olhos fechados. / Sabia onde ela parava antes de parar. / Já desci aqui. Não lembro quando. | I went down the chute with my eyes shut. / I knew where it stopped before it stopped. / I've been down here before. I don't remember when. | Bajé por la canaleta con los ojos cerrados. / Sabía dónde paraba antes de que parara. / Ya bajé por aquí. No recuerdo cuándo. |

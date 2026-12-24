@@ -29,6 +29,8 @@ export const GEMS: { id: string; chapter: number; room: string; where: string }[
   { id: 'museu', chapter: 4, room: 'A Biblioteca', where: 'o nicho da parede do fundo do Museu dos Nomes (cap. 1, a volta pelo elevador da cidade; só depois da Troca): a conta em cima dele, sete nomes, zero coisa, um igual; cada coisa no nome logo mais pesado que ela, a porta no plinto do Átrio' },
   // (docs/cap5/puzzles.md §3) a 1ª do capítulo 5 (a «gema 1» da planta): o sétimo cacho, em «Frio nos Pés» (só com ?cap5=1)
   { id: 'contrapeso', chapter: 5, room: 'Frio nos Pés', where: 'o nicho ao lado do prato da PENA (cap. 5, s3): um sétimo cacho no escuro do teto pesa o que o dado pesava; o pino dele está num vão do pé do patamar, atrás, e uma placa faz as vezes da corrente; com as sete embaixo e a balança nivelada sem o dado, o nicho abre' },
+  // (docs/cap5/puzzles.md §13) a 2ª do capítulo 5 (a «gema 2» da planta): o desvio da calha, em «O Abismo» (só com ?cap5=1)
+  { id: 'desvio', chapter: 5, room: 'O Abismo', where: 'o nicho da parede do oeste, por cima da beirada (cap. 5, s13): três palavras no fundo da calha que só se leem escorregando, DADO, ACIMA, ABAIXO; a tranca pede quantas vezes o dado foi para cada lado na descida da s12, contado de seis em seis' },
 ];
 
 // quantas faces estão completas com n gemas

@@ -726,7 +726,7 @@ achado de VIR. **Falta:** o pensamento e o título dos autos (`narrador`), a art
 
 ## 12. A pista da s12, vista da beira (s4) · para o `cenografo` · `tools/verify_c5_pista12.mjs`
 
-> 23/12. Só a pista (as calhas e os braseiros do abismo). A sala 12 em si se projeta depois. O desenho desenrolado das duas paredes: `docs/cap5/pista12.png`.
+> 23/12. A pista (as calhas e os braseiros do abismo), publicada. A sala que a cobra está nas seções 12.9 a 12.17, atrás de `?cap5=1`. O desenho desenrolado das duas paredes: `docs/cap5/pista12.png`.
 > Os números que valem são os do bloco CALHAS, no fim: o verificador os lê. `node tools/verify_c5_pista12.mjs --tabela` já os dá em `V(x, y, z)` do `abismo.ts`.
 
 ### 12.1 A ideia
@@ -776,8 +776,61 @@ Ao acaso, 1 em 2.048. Quem lê o oeste e adivinha o sul: 128 combinações, ~65 
 3. **As pontas partidas se leem partidas:** 50 cm de pedra lisa ou mais em volta de cada uma; nada embaixo que pareça a continuação.
 4. **Nenhuma marca** diz qual é a certa: nem desgaste, nem cor, nem brilho, nem eco escorregando por elas.
 5. **A boca do tobogã (s13) fica fechada**, com a pedra rente à face de dentro da galeria, até a s12 se resolver: de pé dentro dela se veria o sul. O peitoril da janela não se sobe, e ninguém chega a menos de 85 cm da face da rocha.
-6. **Os títulos ficam onde estão** (as calhas já desviam deles, das bocas e do tobogã). A galeria do parapeito precisa de teto mais alto na ponta oeste, para o púlpito (hoje 16,6 em `abismolab.ts`; precisa de 19,2 ali).
+6. **Os títulos ficam onde estão** (as calhas já desviam deles, das bocas e do tobogã). A galeria do parapeito precisa de teto mais alto na ponta oeste, para o púlpito (16,6 no resto; 19,2 ali: feito na sala, `SALA.galeria`; o `abismolab.ts`, que é só de teste, ficou com 16,6).
 7. Os braseiros continuam quatro (o shader do abismo tem quatro) e se veem apagados, os quatro, da beira.
+
+### 12.9 A SALA (s12 «Parapeito»; na tela, «Lugar na Janela») · faixa 3 · folha p43 · `tools/verify_c5_parapeito.mjs`
+
+> 23/12. Forma simples. A sala: `src/scene/rooms/c5parapeito.ts` (o bloco SALA é o que vale; a galeria vai nas coordenadas do abismo). A regra e a descida no tempo: `src/scene/parapeitoRegra.js`,
+> a mesma na sala, no abismo (que desenha as calhas destes pontos) e no verificador, que a confere contra o bloco CALHAS.
+
+**O que se vê.** Uma sala e, atrás de um arco com barras, a galeria: a janela larga, a boca do tobogã fechada por uma pedra, e uma escada que sobe a um púlpito.
+- **A calha pequena,** na parede da sala: duas bifurcações, dois caminhos partidos, um braseiro no fim; ao lado do começo dela, uma lousa de **duas** casas. No arco: «ACENDER UM BRASEIRO ENTÃO ABRIR CONFIRMADO».
+- **A lousa de onze casas,** na parede do sul, sem nada em volta.
+- **O púlpito:** a fresta, tapada por uma portinhola enquanto falta palavra. Por ela não se olha.
+- **Na galeria,** na boca do tobogã: «ACENDER QUATRO BRASEIRO ENTÃO ABRIR CONFIRMADO». No pé do púlpito, pequeno: «ACENDER UM BRASEIRO ENTÃO ABRIR CONFIRMADO».
+
+### 12.10 As regras (todas se veem na calha pequena)
+1. O dado desce sozinho. Em cada bifurcação **a que chega**, gasta a palavra seguinte: ACIMA, a saída de cima; ABAIXO, a de baixo. A bifurcação por onde não passa não gasta palavra.
+2. Numa ponta partida, cai. Com o **Fogo** virado para fora, acende todo braseiro por onde passa; com outra face, nenhum.
+3. **O julgamento:** quando o dado para lá embaixo, sempre aos 21,5 s. Quatro acesos: a boca se abre. Um só: abre-se o vão pequeno, e o fogo se apaga. Qualquer outra coisa: a Casa recusa e a lousa volta vazia.
+4. O que ele escreveu **fica escrito** quando ele sai da sala. Quem sai com o dado na calha perde o que escreveu, como no erro (senão seria um jeito de tentar de graça).
+
+### 12.11 A ideia, e as hipóteses que caem
+1. «A resposta está nesta sala.» Quatro das onze palavras estão. As outras sete são da parede **debaixo da janela**, a única que dali não se vê.
+2. «Aquilo que vi da beira era paisagem.» Era a pergunta, vista de frente, oito salas antes.
+3. «Vou escutar onde ele cai.» A queda se ouve sempre à mesma hora, e o dado, apagado, passa na água sempre pelo mesmo caminho.
+
+### 12.12 A solução
+A calha pequena: **ACIMA ABAIXO**. A lousa: **ACIMA ABAIXO ACIMA ACIMA ABAIXO ACIMA ABAIXO · ABAIXO ACIMA ABAIXO ACIMA** (o ponto separa o sul do oeste; na sala nada o marca).
+**O segredo (p43):** a mesma descida com a **oitava** palavra trocada para ACIMA. O dado passa por cima do B, do C e do D e só acende o A. Dá antes ou depois de resolver a sala; depois, os quatro voltam a arder.
+
+### 12.13 Os erros prováveis, e o que cada um mostra
+| o erro | o que acontece |
+|---|---|
+| tudo ACIMA, para ver no que dá | a água, longe, e nada nos braseiros: ele caiu antes de chegar à parede que se vê |
+| só o oeste, a partir da primeira casa | o mesmo: a primeira palavra já se gastou onde não se vê |
+| o sul certo, o oeste errado | o dado aparece, acende alguns e passa por cima dos outros: vê-se em qual bifurcação foi |
+| outra face para fora | ele passa pelos braseiros e nenhum pega |
+| a oitava trocada | um braseiro só: não é o que a boca pede, mas é o que o vão pequeno pede |
+
+### 12.14 A sorte (medida)
+1 em **2.048** (a porta), 1 em **1.024** (o segredo). Uma tentativa custa **48 s**: 13 de escrever, 5 até o púlpito, 23 de soltar e ver, 3 da recusa, 4 de volta. Quem lê o oeste e adivinha o sul: 128 filas, ~65 tentativas, **51 min**
+contra ~10 de pensar, voltar à beira e copiar: **5,1 vezes, no limite da régua (5)**. O julgamento aos 21,5 s é parte da conta: recusar logo depois da queda baixaria isso para 3,5. Nota: I 3 · O 2 · M 1 · Inf 3 · F 3 = **12, faixa 3**.
+
+### 12.15 As palavras
+Só já ensinadas: ACENDER, UM, QUATRO, BRASEIRO, ABRIR, CONFIRMADO, ENTÃO (a face 5), ACIMA e ABAIXO (s5). ALGUÉM, o título, não está em frase nenhuma.
+
+### 12.16 O que a arte não pode mudar (além de 12.8)
+1. **Nada na lousa separa sete de quatro,** nem conta as casas; nada liga a lousa à beira.
+2. **A calha pequena se vê inteira** do chão da sala e do patamar, com as pontas partidas à vista.
+3. **O limite de 85 cm** até a face da rocha, em toda a galeria, e a altura do teto (16,6; 19,2 no lado do púlpito, nas coordenadas do abismo).
+4. **O caminho do dado caído** na água (`BOIA`, na regra) e a hora dele: iguais para todo erro do sul.
+5. As frases do arco, da boca e do vão se leem de onde se está; a do vão, só da galeria.
+
+### 12.17 O lugar e o orçamento (mundo: x = 65,5 + x, y = 122 + z)
+A caixa da planta: 17 × 12 m, 8 de alto, chão a -117. Entra-se pelo leste, num patamar a +1, vindo da s11; sai-se pelo norte, pela boca do tobogã. A galeria cabe nos 4 m de rocha entre a sala e o abismo. **Feitos:** o dado que desce, a
+folha p43. **Falta:** a s13 (a boca se abre, mas por ela ainda não se passa; da beira, a boca segue desenhada fechada); a arte (`cenografo`); a queda longe, a calha e a portinhola (`sonoplasta`); a revisão da p43 e dos rótulos (`narrador`).
 
 <!-- CALHAS:s12 -->
 ```json
@@ -839,3 +892,76 @@ Ao acaso, 1 em 2.048. Quem lê o oeste e adivinha o sul: 128 combinações, ~65 
   ]
 }
 ```
+
+## 13. s13 · «O Abismo» (na tela, «Frio na Barriga») · cena jogável · a gema 2 · `tools/verify_c5_abismo.mjs`
+
+### 13.1 A cena
+Entra-se pela boca do tobogã. O **fundo da calha leva** quem pisa nele (a partir de 3,4 m da boca); a **beirada** de pedra, do lado da parede, anda-se nos dois sentidos. 66 m, 23 s sem tocar em nada (18 s para a frente, 36 s freando).
+O jogador vai sentado (o olho baixa 50 cm), a vista acompanha a calha e o resto do olhar é dele. A regra é `src/scene/escorregaRegra.js`; o motor ganhou `Room.leva` (`types.ts`, `engine/movement.ts`): a sala diz onde o jogador está, quadro a quadro.
+- **Não enjoa:** a vista gira no máximo 62° por segundo, a calha freia nas curvas, sem tremor nem giro de lado. Com «reduzir movimento»: 2,4 m/s sempre, 34° por segundo, sem se deitar.
+- **Não trava:** a velocidade nunca é zero; 300 mãos ao acaso, a 20, 60 e 144 quadros por segundo, chegam ao lago. **Não se cai:** fora da calha, da beirada e da margem não há chão que se pise, e a beira segura quem anda.
+- **Teclado, toque e controle** entram pelo mesmo lugar do andar: para a frente apressa, para trás freia, para os lados se deita; para trás e para a direita, 0,55 s, sobe-se na beirada.
+- **A volta:** pela beirada, do lago à boca, a pé. Pelo fundo da calha, de baixo, não se sobe. Na beirada, só escorrega quem se vira para dentro.
+- **Salvo no meio:** a posição salva é a da calha; ao carregar, ele continua a descer dali. O Escrivão, se já tinha partido, não volta.
+- **De outra sala nada disto se vê:** as palavras, a tranca, o nicho e a passagem aberta das duas bocas só existem com o jogador aqui dentro. A pista da s12 fica como estava.
+
+### 13.2 O Escrivão (4ª vez) e o Contador
+Uma vez no jogo (marco `abismo5`), só depois da nota. Ele está de pé na primeira curva, de costas; vira o capuz para o jogador uma vez, senta-se e vai, sempre à frente; some atrás da queda d'água. Quem escorrega antes de ele se sentar, apressa-o: ele nunca é alcançado (o mais perto, medido: 2,9 m). Na parede ao lado, o Contador: a cabeça de três pontos é
+cortada e vira ZERO, e, quando ele passa, o corpo se deita num risco comprido que o segue e se desfaz. Sem texto nenhum (`textos.md` §3).
+
+### 13.3 A gema 2, o desvio
+**A ideia:** ler só acontece em movimento. Três palavras estão pintadas no fundo da calha, esticadas no comprido: da beirada são riscos, do olho de quem escorrega fecham-se. **DADO, ACIMA, ABAIXO**: quem passou por aqui foi o dado, e a tranca do desvio, com
+duas linhas de duas casas sem rótulo, pede quantas vezes ele foi para cada lado na descida que o jogador escreveu na s12: 6 e 5. E seis, para os Contáveis, é **UM ZERO**.
+**As hipóteses que caem:** que os riscos são desgaste; que se lê parado; que a resposta está nesta sala; que seis cabe num algarismo.
+**A sorte:** 36² = 1.296 pares; 1 em 1.296. Testar um por um: 15 s cada, 2,7 h em média, contra uns 10 min de pensar. **O ponto fraco:** quem já entendeu que são as palavras e que somam onze, e não quer contar, tem 12 pares a testar.
+**Uma mudança na s12:** com a sala resolvida, a lousa volta à descida certa depois do segredo da p43 (senão a conta daria 7 e 4).
+
+### 13.4 O que a arte não pode mudar
+- A linha da calha, a largura do fundo e da beirada (1,04 a 1,62 m do meio, do lado da parede), e a beirada livre de coisas.
+- As três palavras: o lugar (12,0; 34,0; 50,6 m da boca), o comprimento e a cor firme (a luz da mão não a estoura). Devem ler-se do fundo e não chamar da beirada.
+- A tranca: quatro casas em duas linhas, sem rótulo; o punho ao lado, debaixo do nicho.
+- As duas bocas (s13 e s14): de fora, o fundo escuro de sempre (`tampas`); de dentro, passagem.
+- A passagem s12→s13 não tem corredor: a s12 pede ao motor só o caminho (`dressCorridor`, `bare`), senão a moldura de tijolo cobre a porta de pedra da boca.
+
+## 14. s14 · «Cinza Fria» (na tela, «Terra Firme») · o fogo que já passou · faixa 4 · o achado de FOGO · folha p44 · `tools/verify_c5_cinzafria.mjs`
+
+### 14.1 O que se vê
+Seis fogueiras de pedra, frias, com o nome em cada face. Vigas de ferro ligam as fogueiras duas a duas: de um lado, a corda (ou o toco queimado dela); do outro, a corrente da pedra que ela segurava, com o nome de quem a segurava. Cinza inteira, achas pretas, lenha crua, pedras caídas.
+A verga: **FOGO IGUAL ANTES ENTÃO ABRIR CONFIRMADO**. Na parede do sul, uma frase a escrever: «ACENDER _ ENTÃO _ ENTÃO _ / ENTÃO _ ENTÃO _ ENTÃO _».
+
+### 14.2 As regras (`src/scene/cinzaRegra.js`; todas se veem acontecer)
+1. A frase acende uma fogueira por **tempo** (2,2 s), na ordem escrita. As casas vazias do fim não contam; vazia no meio, repetida ou tapada, a frase morre ali.
+2. A fogueira arde um tempo por **acha**: duas ou três, contadas nos cavaletes de ferro, que ficam mesmo depois do fogo.
+3. Meio tempo depois de pegar, a corda de cima se parte e a pedra cai: na lenha crua, **tapa**; no fogo, **apaga** (achas pretas); na cinza, pousa. Duas se empilham.
+4. A frase arde com o dado de **Fogo** na tigela. A luz vai do anel SENTENÇA ao anel FOGO por um rastro de ENTÃO; como o dado é um só, quem segura o rastro é o **eco**. Sem rastro, a frase arde e se apaga: nada acontece e nada se julga.
+5. Antes de o fogo correr, a Casa desfaz tudo: as pedras sobem, a lenha volta. No fim, compara as marcas.
+
+### 14.3 A ideia, e as hipóteses que caem
+Não se pergunta o que fazer: pergunta-se **o que foi feito**. O estado do começo não é o problema, é a resposta, escrita em cinza. Caem: que todas arderam; que a cinza é cenário; que se acende fogueira com o dado (a mão só acende a frase); que uma pedra em cima quer dizer o mesmo em toda parte.
+
+### 14.4 A solução
+**TRÊS · ZERO · QUATRO · UM · CINCO.** DOIS nunca ardeu. A pedra de UM pousou em cinza: UM vem três ou mais lugares depois de TRÊS. A de CINCO apagou UM: vem logo depois. Com cinco lugares, isso fixa TRÊS 1º, UM 4º, CINCO 5º. A pilha em DOIS diz ZERO antes de QUATRO.
+
+### 14.5 Os erros prováveis, e o que cada um mostra
+O fogo errado acontece inteiro diante do jogador, e é aí que a regra se aprende: vê-se quanto dura cada fogueira, que a corda se parte logo, e o que a pedra faz em cada chão. Depois a Casa recusa, sem dizer o que ficou diferente, e tudo volta (as marcas de antes, o giz e o rastro apagados).
+Ler a pilha de cima para baixo dá TRÊS QUATRO ZERO UM CINCO: recusa. A ordem dos números morre na segunda ou na terceira palavra.
+
+### 14.6 A sorte (medida)
+1.956 ordens sem repetir nome, **1** abre: 1 em 1.956. Testar uma por uma: 64 s cada, 17 h em média, contra uns 13 min de pensar. **Quem testa e compara** fogueira por fogueira, mudando uma coisa por vez: 183 tentativas em média (3,3 h); os 5% com mais sorte, 20 (21 min).
+Cada pista é necessária: sem a cinza sobram 16 ordens; sem as pedras, 2; sem distinguir a cinza das achas pretas, 10; sem a ordem da pilha, 2. **O ponto fraco:** os cavaletes só são necessários para quem supõe dois tempos (3 ordens); quem supõe três em todas acha a certa sem os contar.
+**Nota:** I 3 · O 3 · M 2 · Inf 2 · F 3 = 13, faixa 4.
+
+### 14.7 A folha p44
+O vão baixo da parede do sul: **ACENDER TODOS BRASEIRO ENTÃO ABRIR CONFIRMADO**. Só duas ordens acendem as seis (TRÊS UM CINCO DOIS, e ZERO e QUATRO em qualquer ordem): 1 em 978. Dá antes ou depois da porta; não há recusa, e a cinza de antes volta.
+
+### 14.8 O achado de FOGO
+No patamar da entrada, de frente para quem chega: uma pedra com a palavra e uma tigela em cima. De perto, a palavra acende **primeiro**; um segundo depois, o fogo pega. É a sala inteira em miniatura: a frase vem primeiro e o fogo obedece. O anel junto da pira repete a palavra.
+
+### 14.9 O que a arte não pode mudar
+- As posições das fogueiras, das vigas e das pedras (nenhuma viga passa por cima de fogueira que não é dela), e o caminho à volta inteira de cada uma.
+- As três marcas distintas a 3 m: cinza **clara** e cheia; achas **pretas** com pouca cinza; lenha **castanha**. Nas pedras caídas, qual está por baixo.
+- Os cavaletes, um por acha, visíveis nos três estados; o toco queimado e a corda inteira de DOIS; o nome em cada fogueira e em cada pedra (o ZERO com o anel largo).
+- As seis casas de giz, a tigela, os dois anéis e o chão polido entre eles.
+
+### 14.10 O lugar e o orçamento (mundo: x = 76 + x, y = 104 + z)
+16 × 18 m, chão -129, teto -120. Entra-se pelo oeste, a -128, num patamar; sai-se pelo leste, no chão. Cumpre: o achado de FOGO e a folha p44. A porta acaba numa luz enquanto a s15 («Quase Sem Som») não existe.

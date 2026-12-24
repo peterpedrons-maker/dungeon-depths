@@ -2682,6 +2682,70 @@ o jogador escreve nelas e espera uns segundos: ele lê e responde na laje dele.
 - «VOCÊ NOME ?» → nada (decisão do Pedro, 23/12). Letras do nosso alfabeto: ele olha e não lê.
 - Quem se afasta depois vê a mão dele escrever sozinha «cuidad». Quem sai da sala e volta acha o sofá vazio, com a palavra na parede.
 
+### Cap. 5, s11 — Quem Vem Lá, «Casa Cheia» (a gente que anda; faixa 4; `tools/verify_c5_quemvemla.mjs`)
+
+Cada lugar tem um número (o disco) e uma pedra: **IR n** manda quem está ali para o n; **VIR n** chama quem está no n. A pedra se lê uma vez só, quando a luz chega ao lugar ou quando alguém chega a ele. A gente anda na metade do
+passo da luz. A porta quer os cinco diante dela. O biombo da escada ensina VIR: a figura chega à palavra; em IR, sai dela.
+
+1. **As palavras** (face Trocar, quatro trocas; o dado toca uma palavra e depois a outra):
+   - o número da pedra **4** com o da pedra **2**;
+   - o número da pedra **2** com o da pedra **5**;
+   - o número da pedra **5** com o da pedra **1**;
+   - o verbo da pedra **5** com o da pedra **2**.
+   Ficam: **1 VIR 5 · 2 VIR 4 · 4 VIR 1 · 5 IR 3**.
+2. **O rastro** (face Deslizar), 11 empurrões. Ponha o dado na parada da **alavanca** e empurre: a do **4** (ao sul), volta à **alavanca**, o anel do **oeste**, o anel do **noroeste**, o do **meio do norte**, o seguinte para o
+   **leste**, dois anéis para o **sul**, a do **2** (a leste), o canto do **nordeste**, a do **5** (a oeste).
+3. **Baixe a alavanca** e espere (uns 40 s).
+
+O 4 chama o 1; o 2 chama os dois; o 5 vai ao 3, e o 3 manda os dois à porta; a porta chama os três que esperavam no 2. É a única resposta: pelo caminho curto, o 2 chama antes de o 1 chegar ao 4, e fica um para trás.
+Se tudo para e falta alguém, a Casa recusa: cada um volta ao seu lugar, e as palavras, ao começo.
+
+### Cap. 5, s12 — Parapeito, «Lugar na Janela» (o dado que desce o abismo; faixa 3; folha p43; `tools/verify_c5_parapeito.mjs`)
+
+O dado desce sozinho pelas calhas. Em cada bifurcação a que chega, gasta a palavra seguinte da lousa: **ACIMA**, a saída de cima; **ABAIXO**, a de baixo. Com o Fogo para fora, acende os braseiros por onde passa. A boca do tobogã quer
+os **quatro**. Da janela se vê a parede do oeste (as quatro últimas palavras). As sete primeiras são da parede debaixo da janela, que só se vê de frente, da **beira** (s4): vale voltar lá, olhar e anotar. O que está escrito na lousa fica.
+
+1. **A calha pequena:** do patamar da entrada, escreva **ACIMA ABAIXO** na lousa de duas casas (cada toque troca a palavra), vire a face **Fogo** e solte o dado. O braseiro acende e o arco se abre.
+2. **A lousa de onze,** na parede do sul: **ACIMA · ABAIXO · ACIMA · ACIMA · ABAIXO · ACIMA · ABAIXO · ABAIXO · ACIMA · ABAIXO · ACIMA**.
+3. Passe o arco, suba a escada até o **púlpito** e, com o **Fogo** para fora, solte o dado. Desça à janela para ver: os quatro braseiros acendem um a um, e a boca do tobogã se abre.
+
+**A folha p43 (segredo):** o vão no pé do púlpito quer **um** braseiro só. Escreva a mesma fila com a **oitava** palavra trocada para **ACIMA** e solte o dado outra vez. Dá antes ou depois de resolver a sala.
+
+Errou no sul: ouve-se a água, sempre à mesma hora, e a Casa recusa. Errou no oeste: vê-se o dado passar longe de um braseiro. Nos dois casos a lousa volta vazia.
+
+### Cap. 5, s13 — O Abismo, «Frio na Barriga» (cena; a gema 2; `tools/verify_c5_abismo.mjs`)
+
+Não é puzzle: entra-se pela boca do tobogã e escorrega-se até o lago. O **fundo** da calha leva; a **beirada** de pedra, do lado da parede, anda-se, e é por ela que se volta à s12. Para a frente vai mais depressa, para
+trás freia; segurando para trás e para a direita, sobe-se na beirada no meio da descida. No fundo, a porta do leste dá na s14.
+
+**A gema 2 (o desvio).** Na parede do oeste, por cima da beirada, há uma tranca com duas linhas de duas casas, sem nada escrito, e um nicho ao lado.
+1. **Escorregando**, olhe para o fundo da calha: há três palavras pintadas, esticadas no comprido. Da beirada são riscos; do olho de quem está sentado, lêem-se: **DADO** (a reta do leste), **ACIMA** (atrás da queda) e **ABAIXO** (a última reta).
+2. DADO, ACIMA, ABAIXO: é a descida do dado, a que está escrita na lousa da s12. Conte: ele foi **ACIMA 6** vezes e **ABAIXO 5**.
+3. Os Contáveis contam de seis em seis: seis é **UM ZERO**. Suba (ou desça) a pé pela beirada até a tranca e escreva, em cima, **UM ZERO**; embaixo, **CINCO** (ou ZERO CINCO). Cada toque numa casa passa ao algarismo seguinte.
+4. Puxe o punho embaixo do nicho. Errado: a Casa recusa e as casas voltam vazias.
+
+### Cap. 5, s14 — Cinza Fria, «Terra Firme» (o fogo que já passou; faixa 4; folha p44; `tools/verify_c5_cinzafria.mjs`)
+
+A verga pede: FOGO IGUAL ANTES ENTÃO ABRIR CONFIRMADO. O fogo já aconteceu: é preciso descobrir **em que ordem** as fogueiras arderam, escrevê-la na parede, e o fogo repete.
+
+**Como a sala funciona.** A frase da parede («ACENDER _ ENTÃO _ ENTÃO _ ...») acende uma fogueira por tempo. Cada fogueira arde um tempo por acha (conte os cavaletes de ferro na borda: 2 ou 3). Meio tempo depois de pegar, a corda de cima dela se parte
+e a pedra que ela segurava (a que tem o nome dela) cai na outra ponta da viga: na lenha crua, tapa; no fogo, apaga e deixa **achas pretas**; na cinza, pousa em cima.
+
+**O que se vê ao entrar:** TRÊS cinza inteira, com a pedra de UM em cima · ZERO, QUATRO e CINCO cinza inteira · UM achas pretas, com a pedra de CINCO em cima · DOIS lenha crua, com a pedra de ZERO embaixo e a de QUATRO por cima; a corda de DOIS está inteira.
+
+1. DOIS nunca ardeu (lenha crua, corda inteira). As outras cinco, sim.
+2. A pedra de UM caiu em TRÊS e a achou já em cinza: TRÊS ardeu três tempos antes. UM vem pelo menos **três** lugares depois de TRÊS.
+3. A pedra de CINCO apagou UM no meio do fogo: CINCO veio depois de UM, logo em seguida.
+4. São cinco lugares: TRÊS é o 1º, UM o 4º, CINCO o 5º.
+5. Sobram ZERO e QUATRO no meio; a pedra de ZERO está por baixo da de QUATRO: ZERO veio antes.
+
+**Resposta: TRÊS · ZERO · QUATRO · UM · CINCO** (a sexta casa fica vazia).
+
+**Como se põe a andar:** com o giz, escreva os cinco nomes. Com a face **ENTÃO**, deslize o dado do anel **SENTENÇA**, ao pé da parede, até o anel **FOGO**, ao pé da pira, e recolha-o com o **DE NOVO** na mão: o eco segura o rastro. Ponha o dado de **Fogo** na tigela da
+parede: a frase arde, a luz corre até a pira, tudo volta ao que era antes do fogo e ele acontece outra vez. Se as marcas ficarem iguais, a porta abre. Se não, a Casa recusa: a cinza de antes volta, e o giz e o rastro se apagam.
+
+**A folha p44 (segredo):** o vão baixo da parede do sul diz ACENDER TODOS BRASEIRO ENTÃO ABRIR CONFIRMADO. Todas as seis numa frase só: **TRÊS · UM · CINCO · DOIS · ZERO · QUATRO** (ou os dois últimos trocados). Dá antes ou depois da porta.
+
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
 | # | Quando | Glifo | Resposta certa (as outras opções) |
@@ -2849,3 +2913,4 @@ traço do Contador: um braseiro aceso no meio, um vulto de cada lado; o da esque
 talhados sem marca nem moldura: `dizer` · `igual` · `fazer`. O jogador já lê DIZER e IGUAL; a palavra que sobra fica embaixo de quem usa a
 mão. O dado pergunta por ela no corredor depois de «A Lousa de Giz» (q27: fazer / dizer / acender / escrever). Não muda nenhuma solução: a
 porta da s6 continua pedindo DIZER, e o segredo do Fio (cap. 1) continua pedindo o soquete frio e a ignição única (o relevo só dá o lema).
+

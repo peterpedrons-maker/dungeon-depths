@@ -1,5 +1,5 @@
 // OS SONS DO CAPÍTULO 5, O DESLIZAR (sonoplasta; docs/cap5/som.md): as misturas, no motor de som (audio.ts), das gravações do capítulo (c5_*.mp3;
-// tools/build_audio.py, 22ª a 24ª e 26ª a 28ª levas; créditos em public/audio/CREDITS.txt) com as que o jogo já tinha.
+// tools/build_audio.py, 22ª a 24ª e 26ª a 29ª levas; créditos em public/audio/CREDITS.txt) com as que o jogo já tinha.
 //  · `deslizar` = o gesto e a cadeia (engine/entao.ts chama `sfx.entao`); os dois laços (o dado correndo, a luz correndo) moram em audio.ts, `entaoTick`;
 //  · `cap5` = o que as salas fazem: ctx.sfx('cap5', chave, onde).
 // Pedra lisa e molhada: nada aqui raspa. E o som diz QUANDO e DE QUE LADO uma peça aconteceu, nunca se era a hora dela.
@@ -19,6 +19,8 @@ const AT = {
   passa: [0, 0.36], bate: [0.5, 0.42], treme: [1.05, 0.28], sai: [1.4, 0.2], vao: [1.7, 1.55], // c5_baque
   dente1: [0, 0.16], dente2: [0.22, 0.16], queda: [0.45, 0.5], trava: [1.1, 0.4], nicho: [1.6, 2.0], // c5_relogio
   forte: [0, 1.5], fraco: [1.8, 0.9], // c5_correntes
+  pedrinhas: [2.25, 0.6], tear: [2.95, 0.5], pano: [3.5, 0.55], cuia: [4.15, 0.38], // c5_gente (os passos, antes: `anda11`)
+  no: [0, 0.3], fresta: [0.35, 0.56], fundo: [0.95, 0.8], // c5_descida
 } as const satisfies Record<string, readonly [number, number]>;
 
 // 'pousa' = o dado assenta numa peça (o começo do rastro); 'sai' = o empurrão pega; 'para' = ele chega; 'nao' = o empurrão não sai; 'apaga' = o rastro
@@ -106,20 +108,24 @@ export const barra5 = (M: Mesa, tam: number, v: number, pan: number, delay: numb
 const lidas = new WeakMap<Mesa, number[]>();
 // (s8) as pedras do chão polido: a leve, a grande, a da porta. A mesma gravação, mais grave e mais forte com o tamanho
 const PEDRA = { r: [1.12, 0.84, 0.72], v: [0.5, 0.64, 0.72] } as const;
-// OS LAÇOS DAS SALAS 7, 8 E 10, chamados a cada quadro enquanto a coisa corre (audio.ts, `corrida`): [laço, volume, altura, até quantos Hz]
-export const CORRE5: Record<string, readonly ['trilho' | 'polida' | 'assento', number, number, number]> = {
+// OS LAÇOS DAS SALAS 7, 8, 10 E 12, chamados a cada quadro enquanto a coisa corre (audio.ts, `corrida`): [laço, volume, altura, até quantos Hz]
+export const CORRE5: Record<string, readonly ['trilho' | 'polida' | 'assento' | 'calha' | 'calhaL' | 'ressoa', number, number, number]> = {
   trilho: ['trilho', 0.17, 1, 4200], // (s7) a lamparina
   trilhoP: ['trilho', 0.1, 1.28, 3600], // a pequena, do achado de IR
   polida0: ['polida', 0.42, 1.15, 2600], // (s8) a pedra leve
   polida1: ['polida', 0.55, 0.86, 1900], // a grande
   polida2: ['polida', 0.6, 0.74, 1700], // a da porta
   c5assento: ['assento', 0.16, 1, 2400], // (s10) o Escrivão desliza sentado: `v` = a velocidade dele
+  calha: ['calha', 0.3, 1, 4200], // (s12) o dado na calha: `v` = quão perto
+  calhaL: ['calhaL', 0.36, 0.86, 2400], // o mesmo, longe, no eco do abismo
+  ressoa: ['ressoa', 0.5, 0.42, 420], // e a rocha que responde, mais a cada braseiro
 };
 // os sons que param os laços na hora: a que bateu tem de calar antes de a outra sair
 export const PARA5 = /^(passa|para|chega|vao)/;
 // (s6) a folha correndo, para calar se a cena é pulada
 const folhas = new WeakMap<Mesa, ReturnType<Mesa['t']>>();
 
+const pisadas = new WeakMap<Mesa, { t: number; i: string }[]>();
 export function cap5(M: Mesa, key: string, v: number, pan: number) {
   const p = lado(pan, 0.6);
   switch (key) {
@@ -325,6 +331,94 @@ export function cap5(M: Mesa, key: string, v: number, pan: number) {
       M.t('c5_relogio', 0.8 * v, 1, 0, 0.3, p, 0, ...AT.nicho);
       return;
   }
+  switch (key) {
+    // ── (s11, «Casa Cheia») OS ECOS COMO PEÇA. Nada diz quem falta, nem que pedra está errada ──
+    case 'le11': // a pedra se lê: a chama pequena pega em cima dela. Sempre a mesma, tenha alguém ali ou não
+      M.s('ignite_small', 0.25 * v, 1.15, 0, 0.3, p, 3000, 0, 0.6);
+      M.t('c5_lamparina', 0.26 * v, 0.8, 0, 0.3, p, 0, ...AT.letra);
+      return;
+    case 'maos': // as mãos na porta, cinco, quase juntas, antes de a pedra ceder
+      [0, 0.07, 0.12, 0.2, 0.25].forEach((t, i) => M.t('c5_gente', (0.42 - 0.03 * i) * v, 0.72 + 0.05 * i, t, 0.3, p + 0.06 * (i - 2), 1100, 0.44 * i, 0.2));
+      M.s('c4_pano', 0.2 * v, 0.8, 0.08, 0.25, p, 1800, 1.0, 0.9);
+      return;
+    case 'foi': // um deles se desfaz em pó (o mesmo pano e a mesma areia do passo, soltos)
+      M.s('erase', 0.09 * v, 0.62, 0, 0.6, p, 1900, 0.1, 0.9);
+      return;
+    // ── (s12, «Lugar na Janela») A DESCIDA. Os laços são de cada quadro (`calha`, `calhaL`, `ressoa`) ──
+    case 'lousa': // uma casa da lousa vira: dois toques de giz, os mesmos para as duas palavras
+      M.s('chalk1', 0.3 * v, 0.84, 0, 0.2, p, 2900, 0.3, 0.085);
+      M.s('chalk1', 0.22 * v, 0.9, 0.09, 0.2, p, 2900, 0.3, 0.085);
+      return;
+    case 'fresta': // a pedra que tapa a saída sobe (0,4 s)
+      M.t('c5_descida', 0.5 * v, 1, 0, 0.3, p, 0, ...AT.fresta);
+      return;
+    case 'frestaFecha':
+      M.t('c5_descida', 0.3 * v, 0.86, 0.1, 0.3, p, 1800, AT.fresta[0] + 0.18, 0.36);
+      return;
+    case 'larga': // o dado sai da mão para a calha grande: a música e o lugar abrem espaço até ele parar lá embaixo
+      M.musica(0.3, 20.5, 3);
+      M.abre(20.5);
+      M.t('c5_descida', 0.42 * v, 1.15, 0, 0.3, p, 0, ...AT.no);
+      return;
+    case 'largaP': // na pequena
+      M.t('c5_descida', 0.42 * v, 1.15, 0, 0.3, p, 0, ...AT.no);
+      return;
+    case 'no': // a quina da bifurcação: a mesma, por cima ou por baixo
+      M.t('c5_descida', 0.5 * v, 1, 0, 0.3, p, 0, ...AT.no);
+      return;
+    case 'noL': // lá no abismo
+      M.s('c5_descida', 0.24 * v, 0.88, 0.04, 0.9, p, 1500, AT.no[0], 0.3, true);
+      return;
+    case 'paraP': // ele cai no braseiro da calha pequena
+      M.t('c5_descida', 0.34 * v, 1.2, 0, 0.3, p, 0, AT.fundo[0], 0.3);
+      return;
+    case 'paraL': // e para no fundo do abismo
+      M.s('c5_descida', 0.42 * v, 0.8, 0.05, 1, p, 1300, ...AT.fundo, true);
+      return;
+    case 'tomba': // da calha pequena partida, ao chão da sala: dois quiques (0 e 0,35 s, o tempo do desenho)
+      M.s('bounce2', 0.4 * v, 0.9, 0, 0.25, p, 4200);
+      M.s('bounce4', 0.2 * v, 1, 0.35, 0.25, p, 3600);
+      return;
+    case 'vaozinho': // o vão da folha: a laje lisa da s9, mais depressa (1,2 s)
+      M.musica(0.6, 2, 1.6);
+      M.abre(1.8);
+      M.t('c5_relogio', 0.7 * v, 1.33, 0, 0.35, p, 0, AT.nicho[0], 1.5);
+      return;
+    case 'boca': // a pedra da boca do tobogã sobe (2,2 s) e o ar do abismo passa por ela; por cima do som de porta, que toca junto
+      M.t('c5_relogio', 0.7 * v, 0.73, 0, 0.5, p, 0, AT.nicho[0], 1.62);
+      M.s('gust', 0.3 * v, 0.62, 0.5, 0.5, p, 900);
+      return;
+  }
+  // (s12) UM BRASEIRO PEGA FOGO LÁ EMBAIXO, o 1º, o 2º, o 3º, o 4º (a ordem em que ELE os acende, não qual é): o sopro da chama, longe, e o abismo responde com uma voz a mais.
+  // Lá, depois Mi por cima, depois Lá e Dó, depois o acorde inteiro com o coro e um sino: ouve-se a descida crescer; não resolve (quem resolve é a porta)
+  const f = /^pega([1-4])$/.exec(key);
+  if (f) {
+    const n = +f[1];
+    M.s('ignite', (0.3 + 0.05 * n) * v, 0.8, 0.05, 1, p, 1500, 0, 0, true);
+    M.s('boom', (0.05 + 0.03 * n) * v, 0.9, 0.05, 0.8, p, 260);
+    const o = (h: number, w = 0.8) => ({ fadeIn: 0.25, hold: h, fadeOut: 1.4, verb: w, pan: p * 0.4 });
+    M.n('cello', 45, 0.1, 0.1 + 0.012 * n, o(1.2));
+    if (n > 1) M.n('contrabass', 33, 0.1, 0.1, o(1.2)), M.n('cello', 52, 0.14, 0.09, o(1.2));
+    if (n > 2) M.n('string_ensemble_1', 57, 0.18, 0.075, o(1.3)), M.n('string_ensemble_1', 60, 0.18, 0.07, o(1.3));
+    if (n > 3) {
+      M.n('choir_aahs', 64, 0.2, 0.085, o(1.5, 1)), M.n('choir_aahs', 69, 0.2, 0.07, o(1.5, 1));
+      M.n('tubular_bells', 69, 0.06, 0.09, { fadeIn: 0.003, hold: 1.6, fadeOut: 1.3, verb: 1, pan: p * 0.4 });
+    }
+    return;
+  }
+  // (s11) O PASSO DE UM ECO: a pessoa (0 a 4) e o pé (0, 1), sempre os mesmos dois de cada uma. Se outro acabou de pisar, este some por baixo (dois pés no mesmo instante são um só), e quanto
+  // mais gente anda, mais baixo cada um: cinco soam como um grupo, não como um tropel
+  const a = /^anda([0-4])([01])$/.exec(key);
+  if (a) {
+    let P = pisadas.get(M);
+    if (!P) pisadas.set(M, (P = []));
+    while (P.length && M.now - P[0].t > 0.7) P.shift();
+    if (P.length && M.now - P[P.length - 1].t < 0.05) return;
+    const quem = new Set(P.map((q) => q.i)).add(a[1]).size;
+    P.push({ t: M.now, i: a[1] });
+    M.t('c5_gente', (0.25 * v) / Math.sqrt(quem), 1, 0, 0.3, lado(pan, 0.8), 600 + 2000 * Math.min(1, v), 0.44 * +a[1] + 0.22 * +a[2], 0.2);
+    return;
+  }
   // o dente e a queda; o último algarismo é o tambor (A, B, C, D). Cada um tem a altura dele, sempre a mesma, como quatro peças de tamanhos diferentes: A e D, que
   // se alternam na volta, fazem o tique e o toque de um relógio. O trinco assenta um nada depois de a luz chegar
   const d = /^(dente|cai)([0-3])$/.exec(key);
@@ -393,6 +487,25 @@ function murmura(M: Mesa, v: number, p: number, delay = 0) {
 }
 export function lugar5(M: Mesa, key: string, v: number, pan: number) {
   const p = lado(pan, 0.7);
+  // ── (s11, «Casa Cheia») a gente ocupada: uma coisa por vez, do lugar de cada um. Ninguém fala ──
+  switch (key) {
+    case 'c5pagina': // quem lê vira a página
+      M.s('book_flip1', 0.42 * v, 0.9, 0, 0.3, p, 3200);
+      return;
+    case 'c5pano11': // quem espera de pé ajeita a roupa
+      M.s('c5_gente', 0.42 * v, 0.92, 0, 0.3, p, 2600, ...AT.pano);
+      return;
+    case 'c5pedrinhas': // quem está curvado põe pedrinhas em fila
+      M.t('c5_gente', 0.4 * v, 0.95, 0, 0.35, p, 0, ...AT.pedrinhas);
+      return;
+    case 'c5tear': // a lançadeira vai e vem duas vezes
+      M.t('c5_gente', 0.52 * v, 1, 0, 0.35, p, 0, ...AT.tear);
+      M.t('c5_gente', 0.42 * v, 0.95, 0.72, 0.35, p, 0, ...AT.tear);
+      return;
+    case 'c5cuia': // uma cuia posta no chão
+      M.t('c5_gente', 0.36 * v, 1, 0, 0.35, p, 0, ...AT.cuia);
+      return;
+  }
   if (key === 'c5gole') {
     // (s4, «A água demora a cair.») o fio engrossa um instante: um gole passa pela quina da borda, e só 2,2 s depois (24 m de queda) ele bate no lago,
     // desfeito em gotas, longe e com a volta das paredes. Três alturas, em rodízio

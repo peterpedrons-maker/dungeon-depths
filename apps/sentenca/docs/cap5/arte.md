@@ -298,7 +298,7 @@ disto.») é um palpite errado. A arte fica em `rooms/c5bemenceradoArte.ts`; o p
 - **O sofá:** uma folha só de pedra, com dez lugares gastos, nenhum igual ao outro (um é de criança). No chão, a faixa dos pés de quem se sentou.
 - **A laje dele** é escura, sem moldura, de beira gasta, com a mancha do giz que a manga já apagou. É ela que faz a letra ler.
 - **O teto** desce em curva de 3,3 m; a sala continua do mesmo tamanho.
-- **Quem passou:** duas cuias no chão, perto do fogo, e uma manta no braço do norte. Mais nada.
+- **Quem passou:** duas cuias no chão, perto do fogo, e uma manta no braço do norte (na 2ª rodada, de lã crua e clara). Mais nada.
 - **As casas de pontos** são as mesmas da s7, sem mudança.
 - **Em `sofaCena.ts`, só a aparência do giz dele:** o traço dos símbolos é mais grosso e quase sem falha (`longe: 3.4`), a palavra gasta vai de 5 para 7 de grossura, e os dois são mais brancos e menos laranja
   (`branco`). Tamanho, lugar, tempos e lógica: os mesmos.
@@ -320,10 +320,109 @@ disto.») é um palpite errado. A arte fica em `rooms/c5bemenceradoArte.ts`; o p
 
 As da s10 são de antes de a s11 existir. Com ela atrás da porta aberta, quem chega vê 176 / 26 mil. O tempo por quadro não foi medido.
 
+## A segunda rodada da s10 · 24/12 (o Pedro: «a qualidade só subir»)
+- **Sentado, ele se lê sentado.** De frente, a túnica caía da cintura ao chão como um cone. Agora: os joelhos vão à frente e se abrem, a barra cai do joelho, os sapatos aparecem adiante, a luz bate em cima das coxas e
+  o pano escurece do joelho para baixo, o banco se vê dos dois lados, e uma sombra no assento anda com ele. É a opção `pose.colo` (`scribe.ts`) com `makeScribeRig({ colo: true })`, que só esta cena liga.
+- **Deslizando,** os pés e a saia vão com ele. Antes ficavam para trás, e a saia subia para cima do banco com os sapatos soltos no chão; a chave esticada de lado era disso. Para escrever, quem se vira para a
+  parede é o tronco (`pose.peito`); as pernas ficam.
+- **O pano:** `verify_escrivao_pano.mjs` ganhou a cena `sofa` e duas poses paradas. Todas as outras cenas dele deram os mesmos números de antes, linha por linha.
+- **A laje dele** é uma lousa usada: beira gasta que pega a luz, pó juntado embaixo, restos de traço, e um toco de giz no alto do encosto. O meio fica escuro e limpo, que é onde a resposta se lê.
+- **A manta** virou lã crua, clara e fria, com pregas, listras e franja, amontoada no assento. Regra: nada vermelho no banco além da chave dele.
+- **De longe** a roupa dele clareia (a partir de 5 m), e o vulto sai da parede.
+- **A meia-lua na 4ª casa** era a sombra dele, parada onde ele esteve: o mapa de sombra só se refazia quando o jogador ou o dado se mexiam. `Emitter.mexe` (`kit.ts`, `lights.ts`) deixa a sala pedir a sombra de novo.
+- **O fogo da s10** só pede sombra com o jogador na sala. Da s9, ele disputava a vaga com uma tocha, e a cada troca o quadro ia de 287 para 489 desenhos.
+- **s9:** os catorze degraus são dois desenhos.
+
+| vista (960 × 540, emulado, desenhos / triângulos; a s11 já existe) | antes | depois |
+|---|---|---|
+| s10, quem chega | 176 / 26 mil | 192 / 43 mil |
+| s10, o sofá | 96 / 17 mil | 108 / 33 mil |
+| s10, de perto | 69 / 14 mil | 78 / 30 mil |
+| s10, as casas | 86 / 15 mil | 92 / 31 mil |
+| s10, a saída | 155 / 21 mil | 171 / 39 mil |
+| s10, de volta para a entrada | 149 / 37 mil | 138 / 37 mil |
+| s9, de volta para a entrada | 286 / 54 mil | 275 / 54 mil |
+
+Quase todo o aumento da s10 é da s11, que cresceu atrás da porta: com ela escondida, quem chega vê 96 / 17 mil. Enquanto ele desliza, a sombra se refaz até sete vezes por segundo, e esses quadros sobem para uns
+175 desenhos e 127 mil triângulos (o mesmo que já acontecia com o jogador andando).
+
 ## O que falta
 - O som do fogo de chão da s10 (o martelo da s9 bate junto com o som da queda, que o `sonoplasta` já fez).
-- s9: a vista de volta para a entrada passa dos 200 desenhos (já passava).
+- s9: a vista de volta para a entrada tem 275 desenhos. Uns 75 são da s8, atrás da porta: para chegar a 200 é preciso o motor não desenhar a sala do outro lado de uma porta tão longe.
 - s9: de perto e de frente, a corrente que segura a pedra passa na frente de FORTE; do patamar e de lado, lê-se.
 - s10: da entrada, no celular, o sofá é pequeno: lê-se o lugar quente e o fogo, não o gesto dele.
-- s10: enquanto ele desliza, a chave do cinto às vezes fica esticada de lado. É do pano dele (`scribeRig.ts`), não da sala.
+- Nenhum aparelho de verdade foi medido.
+
+---
+
+# A sala 11 («Casa Cheia», chave «Quem Vem Lá») · 24/12
+**Para que servia:** para morar. Cinco pessoas, cada uma com a sua ocupação, e a casa em volta delas. A arte fica em `rooms/c5quemvemlaArte.ts`; o puzzle e as colisões, em `rooms/c5quemvemla.ts`.
+
+- **O que há na casa:** a mesa posta com dois bancos compridos e a prateleira de louça; o tear e o cesto de lã; a arca com as mantas dobradas; a sapateira; a estante; quatro camas cavadas na parede do oeste, com colchão,
+  travesseiro e manta jogada; os casacos pendurados nas costas do biombo.
+- **O chão:** calçada bruta e escura; a faixa polida é o mais claro dele. Distinguem-se da entrada.
+- **As pedras com as palavras** são escuras na frente e claras na volta inteira (os lados, a quina, o pé), todas iguais: é o contorno que as separa da parede. Na frente, sem moldura: a cabeça redonda leva o número do lugar, o corpo leva o que ela diz. A chama do «já se leu» arde em cima da cabeça.
+- **O biombo:** a face de quem chega é um painel escuro, com IR e VIR e as figuras; os casacos ficam só do outro lado.
+- **A porta:** duas colunas e uma verga de pedra clara.
+- **A luz:** ver «A segunda rodada», logo abaixo.
+- **O teto:** três arcos de pedra, com as mísulas acima da cabeça de quem anda.
+- **O vermelho é só dela:** madeira, couro e pano, no escuro, caíam no vermelho da paleta. Agora voltam ao violeta (`noEscuro`).
+
+**Quem anda não atravessa mais pedra nenhuma.** Os lugares, as paradas, os caminhos e a velocidade são os mesmos; mudaram três objetos (**para o `enigmista` conferir**):
+
+| objeto | antes | agora |
+|---|---|---|
+| pedra do lugar 1 | (5,2; −13,2), virada para o sul | (7,3; −13,7), virada para o oeste |
+| pedra do lugar 4 | (−2,3; −5,9) | (−2,9; −5,6) |
+| alavanca | (−0,95; −8,75) | (1,6; −9,0) |
+
+Os bancos de quem se senta foram para o lado do lugar, fora dos caminhos; a figura se senta neles e, ao sair, volta ao ponto de partida (só o desenho). Medido com as caixas da sala, nos 30 caminhos com as 25 combinações de vaga:
+nenhuma pedra é atravessada, e nenhum banco é tocado. A folga usada é de 16 cm. Sobram três roçares, todos só com gente já no lugar: a pedra do lugar 3 (15 cm em vez de 16), a alavanca (entre 1 e 4 e entre 4 e 5) e a quina do cesto (entre 0 e 2 e entre 4 e 5).
+
+## A segunda rodada da s11 («ainda parece um salão grande e vazio»)
+- **O coração:** uma lareira na parede do leste, com a mesa na frente, a panela no gancho e a lenha ao lado. O fogo fica numa grelha alta, para se ver da entrada por cima do biombo. É a única luz de verdade nova, e a mais forte da sala.
+- **Uma luz baixa em cada lugar:** sete lamparinas de barro (na estante, na parede, em cima da sapateira, num pé de ferro, em cima da arca, nas camas e na guarda do patamar). São conta no material (`LAMPADAS`, `casaQuente`, `naCasa`), não gastam luz do motor. Perto delas a pedra
+  é terracota; longe, volta ao violeta. Estão sempre acesas e nunca em cima de uma pedra, para não parecerem a chama do «já se leu». Saíram duas tochas de parede.
+- **O chão:** oito tapetes gastos, pintados no piso (sem altura e sem desenho a mais), ásperos: a faixa polida continua a única coisa lisa. Dentro dos quadros do meio, um cavalo de rodas com três cubos e um cesto com um gato de pano; perto das camas, um berço.
+- **As paredes:** um varal com roupa, dois panos de listras, uma prateleira comprida no sul com réstias, xales em cima da sapateira, e os riscos de altura das crianças na quina das camas (em alturas irregulares, escuros: não parecem conta do Contador).
+- **Os móveis** cresceram: a estante, a sapateira, o tear e a arca.
+- **A guarda do patamar** tem a beira gasta, um xale largado e uma caneca.
+- **Na qualidade baixa** somem as panelas da lareira, os cubos, as réstias e os brilhos das lamparinas.
+
+# A sala 12 («Lugar na Janela», chave «Parapeito») · 24/12
+**Para que servia:** para olhar. Alguém vinha sempre à mesma ponta do peitoril. A arte fica em `rooms/c5parapeitoArte.ts`; o puzzle e as colisões, em `rooms/c5parapeito.ts`.
+
+- **A galeria** é a pedra do abismo, vista de dentro: fria, em meia luz (`pedraDaGaleria`). A moldura fica em silhueta, e o claro é lá fora. Antes, a luz estourava em lilás e verde na pedra perto do jogador.
+- **O vão da janela estava tapado no leste.** A aba escondida da boca do tobogã atravessava a janela por dentro da parede e cobria uns 50 cm do vão, no lado de onde a descida se vê melhor. Era isso que a espremia. Foi cortada nas duas
+  malhas: na da galeria e na do abismo (`naParedeFina`, em `abismo.ts`). A janela, o peitoril e o que a ficha prova continuam iguais: a conta dos verificadores já supunha o vão inteiro.
+  **Visto da beira (s4) e da varanda, a única diferença é essa lasca de pedra que sumiu de dentro da janela.**
+- **O lugar:** na ponta do leste do peitoril, uma manta de listras que pende para dentro, uma caneca, uma vela que acabou, e a pedra riscada por quem não tinha pressa. É dali que a parede do oeste se vê inteira.
+- **O dado na descida:** na parede do oeste, com o Fogo, ele leva uma luz quente e deixa brasas na calha, que se apagam em 5,5 s. Na parede do sul, que da janela não se vê, não há luz nem brasa. **Para o `enigmista` conferir.**
+- **O vão da beira**, em cima da cascata, era um retângulo preto (a s4 não está montada). Ganhou um fundo pintado, com o fogo que arde lá, e uma boca de gruta: três voltas de rocha irregular, cada uma mais funda e mais escura, com pedras caídas nos cantos. Só existe para quem está na galeria.
+- **O lago** é a mesma peça da s4 e da varanda. Ganhou uma folha em cima da água (`florDoLago`, em `abismo.ts`): espuma onde a cascata bate, anéis que se partem, escuro no fundo, a margem rasa e clara e, com um braseiro aceso, o quente dele na água. Vale das três vistas; nas outras duas a mudança é pequena.
+- **As gotas** caem da beira de cima da janela e se perdem no fundo.
+- **O púlpito** tem guarda de capa redonda, corrimão de pedra na escada, degraus gastos no meio e uma bacia na fresta. **A boca do tobogã** é uma porta de pedra com dois sulcos.
+- **A calha pequena** tem o corte das do abismo; as pontas partidas acabam em dentes, com os cacos no chão.
+- **As lousas:** a mesma laje escura, com beiral de giz de ponta a ponta. Nada nelas conta nem separa as casas.
+- **O canto de quem ficou:** uma cama baixa com a manta como ficou, o baú com a luz e o jarro, tábuas com louça e um pano grande no oeste, o barril na quina do arco, velas gastas no banco e dois tapetes. Quatro lamparinas, do mesmo jeito das da s11 (`LAMPADAS12`).
+- **A sala:** um banco comprido de frente para a calha, dois arcos no teto, um lustre, e o chão gasto da escada ao arco. A luz do braseiro pequeno alcança 6 m, para não passar pela parede até a galeria.
+
+## O que se mediu nas duas (emulado, PC, 960 × 540; desenhos / triângulos)
+
+| vista | antes | depois |
+|---|---|---|
+| s11, quem chega | 83 / 6 mil | 115 / 30 mil |
+| s11, o leste | 39 / 4 mil | 33 / 20 mil |
+| s11, a porta (a pior) | 131 / 18 mil | 142 / 48 mil |
+| s12, a parede do norte | 71 / 48 mil | 120 / 67 mil |
+| s12, da janela, no meio | 50 / 85 mil | 59 / 97 mil |
+| s12, do púlpito, de costas para a fresta (a pior em desenhos) | 313 / 135 mil | 195 / 122 mil |
+
+A pior vista caiu porque a s11 deixou de ser desenhada para quem está na galeria (`vistaSeguinte`, em `c5quemvemla.ts`): de lá, a porta entre as duas não se vê. Só o abismo, que já existia, desenha 65 mil triângulos por quadro (é desenhado duas vezes). O tempo por quadro não foi medido.
+
+## O que falta
+- s12: a galeria passa dos 60 mil triângulos (já passava): só o abismo pesa 65 mil.
+- s12: ao lado da boca do tobogã, na galeria, aparece uma faixa de tijolo que não é da arte da sala. Surgiu quando o abismo (s13) passou a ter entrada de verdade; conferir com quem está nela.
+- s12: do meio da janela, a descida continua no lado esquerdo: é onde a parede dela está. Ela só vai para o meio do quadro na ponta do leste.
+- s11: de longe, ela é pequena.
 - Nenhum aparelho de verdade foi medido.

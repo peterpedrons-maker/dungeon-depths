@@ -13947,4 +13947,29 @@ onde se olha. `&de=beira|parapeito|fundo` escolhe onde se começa; `&aceso=1` ac
 - **A arte** (`rooms/c5bemenceradoArte.ts`, `rooms/c5encostaArte.ts`; `docs/cap5/arte.md`): o relógio limpo demais; e o único lugar do capítulo em que o fogo aquece a pedra, com o sofá
   gasto na forma de quem sentou. A pior vista da s9 (de volta para a entrada, com a s8 pela porta) ainda passa dos 200 desenhos.
 - **Os sons** (`docs/cap5/som.md`; `AUDIO_VERSION` 33): o murmúrio do Escrivão, sem melodia e sem palavras, é a voz que volta no capítulo 7.
-- **Falta:** o celular de verdade, o toque e o controle; o ouvido do Pedro para os sons.
+- **Aprovadas pelo Pedro** (23/12), sons incluídos. **Falta:** o celular de verdade, o toque e o controle.
+
+## 291. Cap. 5, s11 «Quem Vem Lá» e s12 «Parapeito» (24/12; com `?cap5=1`)
+
+Na tela, «Casa Cheia» e «Lugar na Janela». Links: `?cap5=1&ir=quemvemla` e `?cap5=1&ir=parapeito`. A regra e as soluções: `docs/cap5/puzzles.md` e `PUZZLES.md`.
+
+- **s11, a ideia nova:** o rastro da luz não abre nada, ele manda em GENTE. Cada lugar tem uma pedra (IR n manda, VIR n chama), lida uma vez só; os ecos andam na metade do passo da luz; a porta
+  quer os cinco. A Troca muda as palavras, o Deslizar põe a ordem. Uma resposta (`verify_c5_quemvemla`, 1 em ~2,6 milhões). VIR é ensinado pelo biombo da escada.
+- **s12, a ideia nova:** o dado desce sozinho pelo abismo e gasta uma palavra (ACIMA, ABAIXO) por bifurcação. Da janela só se vêem quatro das onze; as outras sete só se vêem da beira (s4): a s12 manda
+  de volta a um lugar que já se conhece. O segredo (p43) usa a mesma lousa ao contrário: um braseiro só (`verify_c5_parapeito`).
+- **A que veio antes** aparece uma vez, ao longe, na s11, depois de resolvida: o dado da mão olha para ela e se cala; quando ela sai da vista, o pensamento nº 9 («Ele estava lá.», marco `dela5`).
+- **A arte** (`rooms/c5quemvemlaArte.ts`, `rooms/c5parapeitoArte.ts`; `docs/cap5/arte.md`), em duas rodadas: a primeira s11 parecia um salão vazio; a segunda trouxe a lareira, as lamparinas, os tapetes
+  e as coisas de criança. Na s12, a boca de gruta em cima da cascata e o lago com espuma e reflexo valem também para a s4 e a varanda. A alavanca da s11 foi para (1,6; −9,0), para ninguém roçar nela.
+- **O custo:** a s11 não se desenha mais para quem está na galeria da s12 (`vistaSeguinte`): a pior vista caiu de 313 para 195 desenhos.
+- **Os sons** (`docs/cap5/som.md`; `AUDIO_VERSION` 34): aprovados pelo Pedro.
+- **Falta:** o aparelho de verdade, o tempo por quadro, o toque e o controle. A galeria da s12 passa dos 60 mil triângulos (só o abismo pesa 65 mil).
+
+## 292. Cap. 5, s13 «O Abismo» e s14 «Cinza Fria» em forma simples (24/12; com `?cap5=1`)
+
+Na tela, «Frio na Barriga» e «Terra Firme». Fichas: `docs/cap5/puzzles.md` §§13 e 14; soluções: `PUZZLES.md`. Ainda sem a arte, os sons e os textos definitivos.
+
+- **s13, a descida:** o fundo da calha leva o jogador (`Room.leva`, novo no motor; a regra em `escorregaRegra.js`); a beirada de pedra anda-se, e é por ela que se volta. 66 m em 23 s, a vista a 62° por
+  segundo no máximo (34° com «reduzir movimento»). 300 mãos ao acaso chegaram ao lago (`verify_c5_abismo`). Quem salva no meio continua a descer dali. **A gema 2** pede quantas vezes o dado foi para
+  cada lado na s12, na conta de seis em seis dos Contáveis; por isso a lousa da s12 volta à descida certa depois do segredo da p43.
+- **s14, a ideia nova:** o fogo já aconteceu; pelas cinzas e pelas pedras caídas se descobre a ORDEM, escreve-se a frase e o fogo repete (`cinzaRegra.js`, `verify_c5_cinzafria`: 1 em 1.956).
+- **A boca do tobogã** (s12) pede ao motor só o caminho, sem a moldura do corredor.

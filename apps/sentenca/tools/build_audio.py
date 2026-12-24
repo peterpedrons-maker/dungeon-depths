@@ -1883,6 +1883,54 @@ if want('c5_assento'):
     b = level(rd(p('pencil_erase.ogg'), 0.1, 1.0, rate(0.42, 'highpass=f=110,lowpass=f=700')), 0.06, 0.95)
     b = np.resize(xcat([rmsn(b), rmsn(b[::-1].copy())], 0.2), n)
     wr(loop(level(mix((rmsn(a), 0, 0), (rmsn(b), 0, -5))[:n].astype(np.float32), 0.08, 0.85), L, X), 'c5_assento', peak=-5, br='48k')
+# ══ 29ª leva: AS SALAS 11 E 12 DO CAPÍTULO 5, «Casa Cheia» e «Lugar na Janela» (docs/cap5/som.md) ═══════════════════════════════
+# A GENTE (c5_gente.mp3). 0 a 2,2 s: OS PASSOS dos cinco ecos, dois pés de cada um (0,2 s; a pessoa i, o pé j, em 0,44 i + 0,22 j): pé macio, sem sola nem salto (o sapato em pedra é do
+# jogador, a bota é do Escrivão), e um fio de areia por cima, porque são de poeira. 2,25: PEDRINHAS postas em fila; 2,95: a LANÇADEIRA de um tear; 3,5: um PANO dobrado; 4,15: uma CUIA
+# posta no chão. Ninguém fala: a única voz do capítulo é a do Escrivão
+if want('c5_gente'):
+    q = lambda src, r, hp, lp, L, fo: fade(atk(rd(src, af=rate(r, f'highpass=f={hp},lowpass=f={lp}'))), 0, fo)[:int(L * SR)]
+    pes = [((4, 9), 1.06), ((0, 7), 1.1), ((2, 6), 0.86), ((3, 8), 1.0), ((5, 1), 0.94)]
+    out = []
+    for i, (par, r) in enumerate(pes):
+        for j, k in enumerate(par):
+            po = q(f'{FZ}/Fantozzi-Sand{"LR"[j]}{1 + i % 3}.flac', 0.8, 400, 3000, 0.17, 0.1)
+            out.append((cut(nrm(mix((np.tanh(2.2 * fade(nrm(q(f'{K}/footstep0{k}.ogg', r, 90, 1700, 0.19, 0.1)), 0.012, 0)), 0, 0), (nrm(po), 0.004, -11))), 0.2, 0.06), 0.44 * i + 0.22 * j, -3 - (j == 1)))
+    st = lambda n, r: nrm(q(f'{C2}/sfx100v2_stones_0{n}.ogg', r, 300, 2600, 0.12, 0.08))
+    ma = lambda n, r: nrm(q(f'{C2}/sfx100v2_footstep_wood_0{n}.ogg', r, 160, 1900, 0.16, 0.1))
+    pano = level(active(rd(K + '/cloth3.ogg', 0, None, rate(0.82, 'highpass=f=200,lowpass=f=2400')), -26), 0.06, 0.6)[:int(0.55 * SR)]
+    cuia = mix((nrm(q(C1 + '/pot_01.ogg', 0.9, 180, 1800, 0.35, 0.25)), 0, 0), (nrm(q(C1 + '/dishes_03.ogg', 0.55, 300, 2200, 0.25, 0.18)), 0.004, -9))
+    wr(at(out + [(st(1, 0.6), 2.25, -7), (st(2, 0.66), 2.44, -9), (st(3, 0.56), 2.66, -8), (ma(3, 1.2), 2.95, -6), (ma(3, 1.05), 3.19, -8), (fade(nrm(pano), 0.05, 0.2), 3.5, -8), (nrm(cuia), 4.15, -6)], 4.55), 'c5_gente', br='48k')
+# O DADO NA CALHA (c5_calha.mp3, laço de 3 s): uma pedra pequena de quinas gastas rolando num rego de pedra: o corpo é a bola de boliche na pista, e as quinas, batidinhas miúdas de
+# pedra, nunca iguais e nunca no compasso. O motor o leva da mão até o fundo do abismo (mais baixo, mais escuro, mais eco)
+if want('c5_calha'):
+    L, X = 3.0, 0.3
+    n = int((L + X) * SR)
+    rg = np.random.default_rng(1212)
+    corpo = np.resize(xcat([rmsn(level(rd(SFX['roll'][0], a, 1.7, rate(1.35, 'highpass=f=140,lowpass=f=1500')), 0.05, 0.9)) for a in (0.4, 2.0, 3.4)], 0.12), n)
+    y = np.zeros(n + SR, dtype=np.float32)
+    toc = [nrm(fade(atk(rd(f'{C2}/sfx100v2_stones_0{k}.ogg', af=rate(r, 'highpass=f=350,lowpass=f=2700'))), 0, 0.04)[:int(0.07 * SR)]) for k in (1, 2, 3) for r in (0.62, 0.72, 0.84)]
+    som = [nrm(fade(atk(rd(C1 + '/pot_01.ogg', af=rate(r, 'highpass=f=200,lowpass=f=1600'))), 0, 0.05)[:int(0.08 * SR)]) for r in (0.95, 1.1)]
+    t, i = 0.0, 0
+    while t < L + X:
+        g = db(-rg.uniform(0, 9))
+        for e, h in ((toc[rg.integers(len(toc))], g), (som[i % 2], g * 0.8)):
+            a = int(t * SR)
+            y[a:a + len(e)] += e * h
+        t += rg.uniform(0.055, 0.115)
+        i += 1
+    m = mix((rmsn(corpo.astype(np.float32)), 0, -2), (rmsn(y[:n]), 0, 0))[:n].astype(np.float32)
+    wr(loop(level(m, 0.12, 0.6), L, X), 'c5_calha', peak=-3)
+# A DESCIDA (c5_descida.mp3, três partes). 0: A BIFURCAÇÃO: o dado bate na quina que parte o rego em dois e segue (a mesma, vá ele por cima ou por baixo); 0,35: A FRESTA: uma pedra pequena
+# sobe no encaixe e para; 0,95: O FUNDO: ele chega lá embaixo, tomba no cascalho e fica
+if want('c5_descida'):
+    q = lambda src, r, hp, lp, L, fo: fade(atk(rd(src, af=rate(r, f'highpass=f={hp},lowpass=f={lp}'))), 0, fo)[:int(L * SR)]
+    st = lambda n, r, lp: nrm(q(f'{C2}/sfx100v2_stones_0{n}.ogg', r, 250, lp, 0.14, 0.1))
+    pot = lambda r: nrm(q(C1 + '/pot_01.ogg', r, 160, 1700, 0.24, 0.17))
+    no = mix((pot(0.82), 0, 0), (st(1, 0.6, 2800), 0, -3), (st(2, 0.7, 2600), 0.07, -10))
+    sobe = shape(nrm(level(rd(SFX['roll'][0], 1.0, 0.8, rate(0.95, 'highpass=f=90,lowpass=f=800')), 0.05, 0.9)[:int(0.36 * SR)]), [(0, 0), (0.06, 0.8), (0.3, 1), (0.36, 0)])
+    bate = mix((nrm(q(f'{BF}/bfh1_wood_hit_01.ogg', 0.95, 100, 1400, 0.18, 0.12)), 0, 0), (st(3, 0.6, 2200), 0.002, -8))
+    fundo = mix((pot(0.62), 0, 0), (st(3, 0.5, 2400), 0, -4), (st(1, 0.6, 2400), 0.16, -8), (st(2, 0.56, 2200), 0.29, -12), (pot(0.7), 0.3, -13), (st(1, 0.7, 2200), 0.4, -17))
+    wr(at([(cut(nrm(no), 0.3, 0.1), 0, -2), (sobe, 0.35, -12), (cut(nrm(bate), 0.2, 0.08), 0.69, -6), (cut(nrm(fundo), 0.8, 0.2), 0.95, -3)], 1.8), 'c5_descida')
 # instrumentos reais: uma nota a cada 3 semitons, tocada com playbackRate pra cobrir o resto (o nome de cada nota: `name`, na 9ª leva)
 INST = {
     'cello': (36, 66),          # C2..F#4  graves longos (as duas de cima, Mib 4 e Fá# 4: o violoncelo que sobe na troca de lugar do capítulo 4)

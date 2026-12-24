@@ -173,7 +173,7 @@ responde à pergunta do Juiz antes do fim). O resto: `docs/REGRAS_FACES.md`.
 | p41 | s5, segredo (antes da nota) | ela viu títulos a giz em cima de portas a que ainda não tinha chegado e erra: «alguém passou antes de mim». Ninguém passou: foi escrito antes | 0 |
 | **a nota** | **s6, caminho** | a de E5, já escrita (sépia, o último parágrafo desbotando, «Perco uma letra por») | **5** |
 | p42 | s9, segredo (**só depois da nota**) | a do capuz, já escrita: «Na pedra lisa vi alguém de capuz atrás de mim. / Virei. Era só eu.» | depois da nota |
-| p43 | s12, segredo | as duas passagens: desceu a calha de olhos fechados, já sabia onde parava (o «de novo» do relato, concreto) | depois da nota |
+| p43 | s12, segredo | as duas passagens: desceu a calha de olhos fechados e o corpo sabia; ela nega («Nunca tinha descido ali. Acho.»; `docs/cap5/textos.md` §15) | depois da nota |
 | p44 | s14 ou s15, segredo | o dado: às vezes ela acha que ele quer que acabe (B7: o amigo quer a condenação, para pousar). Prepara o Cumprir; relê a p12 | depois da nota |
 
 **5.4 Escrivão: 4 aparições, cada vez mais perto.**

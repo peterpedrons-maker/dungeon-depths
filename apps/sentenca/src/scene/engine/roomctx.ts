@@ -60,6 +60,7 @@ export interface RoomCtxCtx {
   readonly FAR: THREE.Vector3;
   fovCine: number;
   readonly feetY: number;
+  readonly face: number;
   forcedLook: { p: THREE.Vector3; until: number } | null;
   readonly gemFx: ReturnType<typeof makeGemScene>;
   hasChalk: boolean;
@@ -269,6 +270,7 @@ export function createRoomCtx(cx: RoomCtxCtx) {
       stage: () => progress.stage(),
       paused: () => cx.busy(),
       have: () => ({ die: cx.hasDie, chalk: cx.hasChalk }),
+      mao: () => cx.face,
       giveDie: (onDone) => {
         if (cx.hasDie || cx.dieState !== 'rest') {
           onDone?.();

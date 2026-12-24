@@ -101,7 +101,10 @@ export function createMovement(cx: MovementCtx) {
   const MAX_SPEED = 4.2; // m/s (antes 2,7)
   const STRIDE = 1.7; // metros por passo
   const SPRINT = 1.35; // Shift (PC)
+  let levado = false; // (a sala o leva neste quadro: sem passo, sem gravidade, sentado)
+  let senta = 0;
   const move = (dt: number) => {
+    levado = false;
     if (cx.autoWalk) {
       // cena: o personagem anda sozinho até um ponto fixo, a passo constante, virando o rosto para onde vai
       const dx = cx.autoWalk.x - cx.pos.x;
@@ -124,7 +127,8 @@ export function createMovement(cx: MovementCtx) {
       }
       return true;
     }
-    if (cx.busy() || cx.pinned || cx.painel.painelAny()) {
+    const parado = cx.busy() || cx.pinned || cx.painel.painelAny();
+    if (parado && !cx.rooms[cx.curRoom].leva) {
       cx.moveVel.set(0, 0, 0);
       return false;
     }
@@ -141,6 +145,26 @@ export function createMovement(cx: MovementCtx) {
     if (len > 1) {
       fwd /= len;
       str /= len;
+    }
+    // (cap. 5, s13) a sala LEVA o jogador (a calha em que se escorrega): ela diz onde ele está; a vista gira com o caminho e o resto dela é livre
+    const leva = cx.rooms[cx.curRoom].leva;
+    if (leva) {
+      cx.toL(cx.curRoom, cx.pos, lcl);
+      const py = cx.places[cx.curRoom].pos.y;
+      const o = leva(parado ? 0 : dt, { f: parado ? 0 : fwd, s: parado ? 0 : str, giro: cx.yaw - cx.places[cx.curRoom].yaw }, lcl.x, lcl.z, cx.feetY - py);
+      if (o) {
+        cx.toW(cx.curRoom, lcl.set(o.x, 0, o.z), cx.pos);
+        cx.feetY = o.y + py;
+        cx.vy = 0;
+        cx.yaw += o.giro;
+        cx.moveVel.set(0, 0, 0);
+        levado = true;
+        return false;
+      }
+      if (parado) {
+        cx.moveVel.set(0, 0, 0);
+        return false;
+      }
     }
     // (§209) a sala pode pedir um passo mais lento num ponto (os degraus de mão)
     const rr = cx.rooms[cx.curRoom];
@@ -196,6 +220,7 @@ export function createMovement(cx: MovementCtx) {
   let olho = 0;
   let olhoV = 0;
   const MOLA = 18; // (1/s: num lance a passo cheio, o olho atrasa ~25 cm e a subida fica lisa)
+  const SENTADO = 0.5; // (o quanto o olho baixa enquanto a sala o leva)
   const DEGRAU = 0.34; // o maior degrau que se desce andando, sem cair (os do cais têm 30 cm)
   const eyeOff = (dt: number) => {
     const h = Math.min(dt, 0.1);
@@ -204,10 +229,13 @@ export function createMovement(cx: MovementCtx) {
     olhoV = (olhoV - MOLA * j) * k;
     olho = (olho + j) * k;
     if (Math.abs(olho) < 1e-4 && Math.abs(olhoV) < 1e-3) olho = olhoV = 0;
-    return olho;
+    senta += ((levado ? 1 : 0) - senta) * Math.min(1, h * 5);
+    if (senta < 1e-3) senta = 0;
+    return olho - SENTADO * senta;
   };
   // gravidade: subir rampa gruda no chão; ladeira abaixo acompanha; beirada = queda
   const vertical = (dt: number) => {
+    if (levado) return;
     // (§239) dentro da cabine da viagem, o chão é o dela
     const cv = cx.chaoViagem();
     if (cv !== null) {

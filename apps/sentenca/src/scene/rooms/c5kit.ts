@@ -103,3 +103,32 @@ export const olhaPara = (ctx: Ctx, dx: number, dz: number) => {
   const { d } = ctx.aim();
   return d.x * dx + d.z * dz > 0.35;
 };
+
+// OS SEIS ALGARISMOS num desenho só (ZERO a CINCO, lado a lado, 48 px cada). O ZERO com o anel largo: talhado pequeno, o furo se fecha e ele se lê UM
+const PONTOS: number[][] = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8]]; // (os pontos do dado, na grade de 3 × 3)
+let folhaNum: THREE.CanvasTexture | null = null;
+export function folhaNumeros() {
+  if (folhaNum) return folhaNum;
+  const c = document.createElement('canvas');
+  [c.width, c.height] = [6 * 48, 48];
+  const g = c.getContext('2d')!;
+  g.strokeStyle = g.fillStyle = '#fff';
+  PONTOS.forEach((ks, n) => {
+    if (!n) {
+      g.lineWidth = 6.5;
+      g.beginPath();
+      g.arc(24, 24, 15.5, 0, 7);
+      g.stroke();
+    }
+    for (const k of ks) {
+      g.beginPath();
+      g.arc(n * 48 + 8 + (k % 3) * 16, 8 + Math.floor(k / 3) * 16, 5.5, 0, 7);
+      g.fill();
+    }
+  });
+  folhaNum = new THREE.CanvasTexture(c);
+  folhaNum.magFilter = folhaNum.minFilter = THREE.NearestFilter;
+  folhaNum.generateMipmaps = false;
+  folhaNum.colorSpace = THREE.SRGBColorSpace;
+  return folhaNum;
+}

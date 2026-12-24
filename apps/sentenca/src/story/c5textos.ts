@@ -38,3 +38,10 @@ export const C5_SOFA = {
   letras: T('Não sabe ler o que eu escrevo.', "Can't read what I write.", 'No sabe leer lo que escribo.'),
   faltou: T('Faltou uma letra.', "A letter's missing.", 'Le falta una letra.'),
 };
+
+// s11, «Casa Cheia» (chave «Quem Vem Lá»; §14). «Ele / It / Él» é o DADO, na mão do eco dela: paga «Ele não estava lá.» (c3cinzas.ts), com as
+// mesmas palavras sem o «não». Se uma das duas frases mudar, muda a outra
+export const C5_CHEIA = {
+  legenda: T('Todos ocupados.', "Everyone's busy.", 'Todos ocupados.'),
+  estava: T('Ele estava lá.', 'It was there.', 'Él estaba ahí.'),
+};
