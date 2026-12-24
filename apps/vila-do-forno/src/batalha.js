@@ -5,6 +5,7 @@ import { el, ico, rosto, diz, semPainel, limpa, escolhe, botoes, segue } from '.
 import { som } from './som.js';
 import { criaGolpes, CENAS } from './golpes.js';
 import { FORMAS } from './formas.js';
+import { luz } from './efeitos.js';
 // a vozinha de cada Feito: uma das dez gravações, mais grave nos evoluídos
 export const voz = (fig, o = {}) => (fig === 37 ? som.toca('vozgrande', o) : som.toca('voz' + (1 + ((fig * 7) % 10)), { ...o, r: (o.r ?? 1) * (R.evoluida(fig) ? 0.84 : 1.04) * (0.96 + Math.random() * 0.08) }));
 export const CORES = { terra: ['#ffe0b0', '#e09a5c', '#b8683a', '#7c3c2c'], folha: ['#f0ffb0', '#a8e060', '#54a044', '#2c6038'], luz: ['#fffbe0', '#ffe884', '#ffc850', '#c89cff'], fogo: ['#fff0a0', '#ffc83c', '#ff8a24', '#f0501c', '#a82c20'], agua: ['#d4f8ff', '#7cdcff', '#48a8f0', '#3c78e0', '#2c50b8'], ceu: ['#ffffff', '#fffbc0', '#a8d0ff', '#6080e0'] };
@@ -21,7 +22,7 @@ const ANIM = {
 };
 export function criaBatalha(arena, tela) {
   const filaEl = el('div', 'fila'), etiquetas = el('div', 'etiquetas'), equipe = el('div', 'equipe'), avisoEl = el('p', 'conselho'); avisoEl.hidden = true; arena.replaceChildren(etiquetas, filaEl, equipe, avisoEl);
-  let L = null, vel = 1, T = 0, treme = 0, clarao = 0, nums = [], pts = [], A = [], fichas = [], apressa = false, mira = null, foco = null, ativo = -1, congela = 0, escuro = 0, escuroQuer = 0, impactos = [];
+  let L = null, vel = 1, T = 0, treme = 0, clarao = 0, nums = [], pts = [], A = [], fichas = [], apressa = false, mira = null, foco = null, ativo = -1, congela = 0, escuro = 0, escuroQuer = 0, impactos = [], corClarao = '#fff6d8', ult = null, corCena = null;
   // leva o corpo de um ator: x, y na tela (como ox, oy) · gi giro · ex, ey tamanho · alto altura do chão. Termina no tempo da luta, e um movimento novo toma o lugar do velho
   const SUAVE = { arranca: (q) => q ** 1.4, acelera: (q) => q * q, freia: (q) => 1 - (1 - q) ** 2, normal: (q) => q * q * (3 - 2 * q) }, CAMPO = { x: 'ox', y: 'oy' }, NEUTRO = { gi: 0, ex: 1, ey: 1, alto: 0 };
   const move = (a, para, ms, jeito = 'normal') => new Promise((ok) => { a.tw ??= []; const w = { t: 0, d: ((apressa ? ms * 0.3 : ms) / 1000) || 0.001, f: SUAVE[jeito], ok, c: {} }; for (const [k, v] of Object.entries(para)) { const n = CAMPO[k] ?? k; for (const o of a.tw) delete o.c[n]; w.c[n] = [a[n], v]; } a.tw.push(w); });
@@ -31,8 +32,11 @@ export function criaBatalha(arena, tela) {
   // cada ator é um bicho do mundo.js com: anim animação e quadro · branco clarão · some 0..1 · ox, oy deslocamento na tela · tx, ty para onde vai · x, y na tela
   const alto = (a) => R.alturaDe(a.fig), meio = (a) => a.y - alto(a) * 0.42;
   const seta = (g, x, y, cor) => { const b = Math.round(Math.sin(T * 6) * 2); for (const [c, r] of [['#1c1024', 7], [cor, 4]]) { g.fillStyle = c; g.beginPath(); g.moveTo(x - r, y + b - r * 0.7); g.lineTo(x + r, y + b - r * 0.7); g.lineTo(x, y + b + r * 0.8); g.fill(); } };
+  // aparelho fraco: se os quadros demoram demais, as skills saem com menos partículas (e as mesmas cenas); melhorou, volta tudo
+  let leve = false, media = 0.016, relogio = 0;
   const passo = (dt) => {
-    dt *= vel; if (congela > 0) { congela -= dt; dt *= 0.06; } T += dt; treme = Math.max(0, treme - dt * 2.2); clarao = Math.max(0, clarao - dt * 2.4); escuro += (escuroQuer - escuro) * Math.min(1, dt * 7);
+    const agora = performance.now(); if (relogio) { media += (Math.min(0.2, (agora - relogio) / 1000) - media) * 0.06; if (media > 0.034) leve = true; else if (media < 0.024) leve = false; } relogio = agora;
+    dt *= vel; if (congela > 0) { congela -= dt; dt *= 0.06; } T += dt; treme = Math.max(0, treme - dt * 2.2); clarao = Math.max(0, clarao - dt * 3.6); escuro += (escuroQuer - escuro) * Math.min(1, dt * 7);
     for (const a of A) {
       for (let i = a.tw?.length ?? 0; i--;) { const w = a.tw[i]; w.t += dt; const q = Math.min(1, w.t / w.d), e = w.f(q); for (const [k, [de, pa]] of Object.entries(w.c)) { a[k] = de + (pa - de) * e; if (k === 'ox') a.tx = a.ox; if (k === 'oy') a.ty = a.oy; } if (q >= 1) { a.tw.splice(i, 1); w.ok(); } }
       a.ox += (a.tx - a.ox) * Math.min(1, dt * (a.pressa ?? 13)); a.oy += (a.ty - a.oy) * Math.min(1, dt * (a.pressa ?? 13)); a.branco = Math.max(0, a.branco - dt); a.arco = Math.max(0, (a.arco ?? 0) - dt * 3.4); a.pulo = Math.round(Math.sin(a.arco * Math.PI) * 15 + (a.alto ?? 0));
@@ -47,7 +51,7 @@ export function criaBatalha(arena, tela) {
   // ── as formas das partículas ──
   const PO = ['#f4e4c4', '#d8c098', '#b89c74'];
   const forma = (g, p, k) => {
-    const c = p.c[Math.min(p.c.length - 1, Math.floor(k * p.c.length))]; let { x, y } = p; if (p.gira) { x += Math.cos(p.an) * p.ra; y += Math.sin(p.an) * p.ra * 0.42; } x = Math.round(x); y = Math.round(y); if (p.onda) x += Math.round(Math.sin(p.t * 8 + (p.s ?? 0)) * p.onda); g.fillStyle = c; if (FORMAS[p.f]) return FORMAS[p.f](g, p, k, c, x, y);
+    const c = p.c?.[Math.min(p.c.length - 1, Math.floor(k * p.c.length))]; let { x, y } = p; if (p.gira) { x += Math.cos(p.an) * p.ra; y += Math.sin(p.an) * p.ra * 0.42; } x = Math.round(x); y = Math.round(y); if (p.onda) x += Math.round(Math.sin(p.t * 8 + (p.s ?? 0)) * p.onda); g.fillStyle = c; if (FORMAS[p.f]) return FORMAS[p.f](g, p, k, c, x, y);
     if (p.f === 'raio') { let u = x, s = p.s; for (let v = y; v > (p.alto ?? -4); v -= 6) { s = (s * 9301 + 49297) % 233280; const n = u + (s / 233280 - 0.5) * 14; g.lineWidth = k < 0.45 ? 5 : 3; g.strokeStyle = '#8cb4ff'; g.beginPath(); g.moveTo(u, v); g.lineTo(n, v - 6); g.stroke(); g.lineWidth = k < 0.45 ? 2 : 1; g.strokeStyle = '#ffffff'; g.stroke(); if (s % 5 === 0) { g.lineWidth = 1; g.beginPath(); g.moveTo(n, v - 6); g.lineTo(n + (s % 23) - 11, v + 6); g.stroke(); } u = n; } return; }
     if (p.f === 'folha') { const r = p.r, a = p.t * 9 + p.s; g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = '#143018'; g.fillRect(-r - 1, -2, r * 2 + 2, 4); g.fillStyle = c; g.fillRect(-r, -1, r * 2, 2); g.fillRect(-r + 1, -2, r, 4); g.restore(); return; }
     if (p.f === 'pedra') { const r = Math.round(p.r); g.fillStyle = '#3c1c18'; g.fillRect(x - r - 1, y - r, r * 2 + 2, r * 2); g.fillRect(x - r, y - r - 1, r * 2, r * 2 + 2); g.fillStyle = '#a8603c'; g.fillRect(x - r, y - r, r * 2, r * 2); g.fillStyle = '#e8b078'; g.fillRect(x - r, y - r, r, r); return; }
@@ -56,10 +60,26 @@ export function criaBatalha(arena, tela) {
     if (p.f === 'estrela') { const r = p.r * Math.sin(Math.min(1, k * 1.2) * Math.PI); g.fillRect(x - r, y - 1, r * 2, 2); g.fillRect(x - 1, y - r, 2, r * 2); g.fillRect(x - r * 0.4, y - r * 0.4, r * 0.8, r * 0.8); return; }
     if (p.f === 'mais') { g.fillStyle = '#103820'; g.fillRect(x - 4, y - 2, 9, 5); g.fillRect(x - 2, y - 4, 5, 9); g.fillStyle = c; g.fillRect(x - 3, y - 1, 7, 3); g.fillRect(x - 1, y - 3, 3, 7); return; }
     if (p.f === 'nuvem') { g.globalAlpha = Math.min(1, 6 * k, 5 * (1 - k)); for (const [i, j, r] of [[-12, 2, 9], [0, -2, 12], [12, 2, 9], [4, 5, 9]]) { g.fillStyle = c; g.beginPath(); g.ellipse(x + i, y + j, r, r * 0.7, 0, 0, 7); g.fill(); } g.fillStyle = '#b8c4e8'; g.fillRect(x - 8, y - 7, 10, 2); g.globalAlpha = 1; return; }
-    const r = Math.max(1, Math.round(p.r * (1 - k * 0.55))); g.fillRect(x - (r >> 1), y - (r >> 1), r, r); if (p.brilho && r > 3) { g.fillStyle = p.c[0]; g.fillRect(x - (r >> 1) + 1, y - (r >> 1) + 1, r >> 1, r >> 1); }
+    const r = Math.max(1, Math.round(p.r * (1 - k * 0.55))), a = x - (r >> 1), b = y - (r >> 1); if (r < 4) { g.fillRect(a, b, r, r); return; } const q = r > 6 ? 2 : 1; g.fillRect(a + q, b, r - q * 2, r); g.fillRect(a, b + q, r, r - q * 2); if (p.brilho) { g.fillStyle = p.c[0]; g.fillRect(a + q, b + q, r >> 1, (r >> 1) - (q > 1 ? 1 : 0)); }
+  };
+  // o que fica NO CHÃO (círculo, anel, marca, poça, rachadura) entra na imagem antes dos bichos: o mundo.js chama com os pontos da tela
+  const CHAO = new Set(['circulo', 'marca', 'mancha', 'anel', 'racha', 'lotus']); let cs = null, gs = null;
+  const tom = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+  // a marca que fica (queimado, geada, chão molhado), pontilhada para se misturar ao chão
+  const marca = (o, W, H, p) => {
+    const x0 = Math.round(p.x), y0 = Math.round(p.y), R = p.r; if (!p.pt) { p.pt = []; for (let j = -Math.ceil(R * 0.46); j <= R * 0.46; j++) for (let i = -R; i <= R; i++) { const d = Math.hypot(i, j / 0.46) / R + Math.sin(i * 0.7 + p.s) * 0.06 + Math.sin(j * 1.3 + i * 0.3) * 0.07; if (d <= 1) p.pt.push(i, j, (((((x0 + i) & 3) * 5 + ((y0 + j) & 3) * 7) & 15) / 16) / (1.15 - d), d < 0.6 ? 0 : 1); } p.tons = p.c.map(tom); }
+    const k = p.t / p.v, al = Math.min(1, k / 0.08) * Math.min(1, (1 - k) / 0.55), q = p.pt; for (let n = 0; n < q.length; n += 4) { if (q[n + 2] > al) continue; const x = x0 + q[n], y = y0 + q[n + 1]; if (x < 0 || y < 0 || x >= W || y >= H) continue; const c = p.tons[q[n + 3]], e = (y * W + x) * 4; o[e] = c[0]; o[e + 1] = c[1]; o[e + 2] = c[2]; }
+  };
+  const porBaixo = (o, W, H) => {
+    const ps = pts.filter((p) => p.t >= 0 && (p.sob || CHAO.has(p.f))); if (!ps.length) return; let x0 = W, y0 = H, x1 = 0, y1 = 0, tem = false;
+    for (const p of ps) { if (p.f === 'marca') { marca(o, W, H, p); continue; } tem = true; const r = p.sob ? 60 : p.r * 1.35 + 14, h = p.sob ? 60 : r * 0.62 + 8; x0 = Math.min(x0, p.x - r); x1 = Math.max(x1, p.x + r); y0 = Math.min(y0, p.y - h); y1 = Math.max(y1, p.y + h); }
+    x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); x1 = Math.min(W, Math.ceil(x1)); y1 = Math.min(H, Math.ceil(y1)); const w = x1 - x0, h = y1 - y0; if (!tem || w < 1 || h < 1) return;
+    if (!cs || cs.width !== W || cs.height !== H) { cs = document.createElement('canvas'); cs.width = W; cs.height = H; gs = cs.getContext('2d', { willReadFrequently: true }); } else gs.clearRect(0, 0, W, H);
+    for (const p of ps) if (p.f !== 'marca') forma(gs, p, Math.min(1, p.t / p.v)); gs.globalAlpha = 1; const d = gs.getImageData(x0, y0, w, h).data;
+    for (let q = 0, e = 3; q < h; q++) for (let i = 0, m = ((y0 + q) * W + x0) * 4; i < w; i++, e += 4, m += 4) { const a = d[e]; if (!a) continue; const k = a / 255; o[m] += (d[e - 3] - o[m]) * k; o[m + 1] += (d[e - 2] - o[m + 1]) * k; o[m + 2] += (d[e - 1] - o[m + 2]) * k; }
   };
   const porCima = (g, AW, AH) => { // depois que o mundo pintou o cenário e os bichos
-    g.textAlign = 'center'; g.lineJoin = 'round'; if (L) segueBichos(AW);
+    g.textAlign = 'center'; g.lineJoin = 'round'; if (L) segueBichos(AW); let ql = 0, muita = 0; for (const p of pts) if (p.t >= 0 && p.luz) muita++; muita = muita > 3 ? Math.sqrt(3 / muita) : 1; for (const p of pts) if (p.t >= 0 && p.luz && (!leve || ql++ < 5)) { const k = Math.min(1, p.t / p.v); luz(g, p.corluz ?? p.cor ?? 'luz', p.x, p.y, p.luz * (0.85 + 0.15 * Math.sin(p.t * 38)), (p.forca ?? 0.8) * muita * Math.min(1, k / 0.12) * Math.min(1, (1 - k) / 0.6)); }
     for (const a of A) {
       const u = L?.u[a.k]; if (!u || a.foi || L.fim) continue;
       if (a.vida <= 0) { if (!u.nosso) continue; g.font = '16px "Jersey 15",monospace'; g.fillStyle = '#fff8d8'; g.strokeStyle = '#1c1024'; g.lineWidth = 3; for (const f of [0, 0.5]) { const z = (T * 0.5 + a.k * 0.3 + f) % 1; g.globalAlpha = 1 - z; g.strokeText('z', a.x + 14 + z * 8, a.y - 32 - z * 20); g.fillText('z', a.x + 14 + z * 8, a.y - 32 - z * 20); } g.globalAlpha = 1; continue; }
@@ -69,24 +89,41 @@ export function criaBatalha(arena, tela) {
       if (a.tonto) for (const f of [0, 2.1, 4.2]) { const q = T * 3.4 + f, x = Math.round(a.x + Math.cos(q) * 19), y = Math.round(a.y - alto(a) * 0.86 + Math.sin(q) * 6); for (const [c, r] of [['#1c1024', 5], ['#ffd84c', 4], ['#fffbe0', 2]]) { g.fillStyle = c; g.fillRect(x - r, y - (r > 2 ? 1 : 0), r * 2 + 1, r > 2 ? 3 : 1); g.fillRect(x - (r > 2 ? 1 : 0), y - r, r > 2 ? 3 : 1, r * 2 + 1); } }
       if (a.k === ativo) seta(g, a.x, a.y - alto(a) - 5, '#ffd84c'); else if (mira?.includes(a.k)) { const so = foco === null || foco === a.k; seta(g, a.x, a.y - alto(a) - 5, u.nosso ? '#8cf09c' : '#ff7860'); if (so) { g.strokeStyle = u.nosso ? '#8cf09c' : '#ff7860'; g.lineWidth = 2; g.globalAlpha = 0.65 + 0.35 * Math.sin(T * 7); g.beginPath(); g.ellipse(a.x, a.y - 2, 24, 10, 0, 0, Math.PI); g.stroke(); g.globalAlpha = 1; } }
     }
-    for (const p of pts) if (p.t >= 0) forma(g, p, p.t / p.v);
+    for (const p of pts) if (p.t >= 0 && !p.sob && !CHAO.has(p.f)) forma(g, p, Math.min(1, p.t / p.v));
     for (const m of impactos) { // o clarão do choque: uma estrela de pontas finas e um risco
       const k = m.t / m.v, r = m.r * (0.5 + k * 0.8); for (const [c, q, l] of [['#1c1024', 1.12, 7], [m.c, 1, 4.6], ['#ffffff', 0.72, 2.6]]) { g.fillStyle = c; g.beginPath(); for (let i = 0; i < 16; i++) { const an = (i / 16) * 6.283 + m.an, R_ = i % 2 ? l * (1 - k) * 1.6 : r * q * (i % 4 ? 0.62 : 1); g.lineTo(m.x + Math.cos(an) * R_, m.y + Math.sin(an) * R_); } g.globalAlpha = 1 - k * k; g.fill(); } g.globalAlpha = 1;
     }
-    if (clarao > 0) { g.globalAlpha = Math.min(0.7, clarao); g.fillStyle = '#fff6d8'; g.fillRect(0, 0, AW, AH); g.globalAlpha = 1; }
+    if (clarao > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(0.34, clarao * 0.5); g.fillStyle = corClarao; g.fillRect(0, 0, AW, AH); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
     for (const n of nums) { const k = n.t, y = n.y - (k < 0.16 ? k * 130 : 21 - Math.min(1, (k - 0.16) * 5) * 5) - Math.max(0, k - 0.7) * 20; g.globalAlpha = Math.min(1, (1.1 - k) * 4); g.font = `${Math.round(n.tam * (k < 0.1 ? 1.5 : 1))}px "Jersey 15",monospace`; g.lineWidth = 4; g.strokeStyle = '#1c1024'; const x = Math.max(24, Math.min(AW - 24, n.x)); g.strokeText(n.s, x, y); g.fillStyle = n.cor; g.fillText(n.s, x, y); } g.globalAlpha = 1;
   };
   // ── os efeitos ──
-  const rd = (n) => (Math.random() * 2 - 1) * n, poe = (o) => pts.push({ vx: 0, vy: 0, g: 0, t: 0, v: 0.5, r: 3, ...o });
+  const rd = (n) => (Math.random() * 2 - 1) * n, poe = (o) => { if (leve && !o.fim && ((!o.f && Math.random() < 0.55) || (o.f === 'quadros' && /chama|fumo|gota/.test(o.q) && Math.random() < 0.35) || (['risco', 'pingo', 'floco', 'folha'].includes(o.f) && Math.random() < 0.45))) return; pts.push({ vx: 0, vy: 0, g: 0, t: 0, v: 0.5, r: 3, ...o }); };
   const numero = (a, s, cor = '#fff', tam = 24) => nums.push({ x: a.x + rd(5), y: Math.max(tam > 30 ? 46 : 0, a.y - alto(a) * 0.8), s: String(s), cor, tam, t: 0 });
   const estoura = (a, e, n = 22, f = 1) => { for (let i = 0; i < n; i++) { const k = Math.random() * 6.283, v = (40 + Math.random() * 110) * f; poe({ x: a.x, y: meio(a), vx: Math.cos(k) * v, vy: Math.sin(k) * v - 40, g: 260, v: 0.35 + Math.random() * 0.4, r: 3 + Math.random() * 3, c: CORES[e], f: e === 'folha' ? 'folha' : undefined, s: i, chao: a.y, brilho: true }); } };
   const brilha = (a, e, n = 22) => { for (let i = 0; i < n; i++) poe({ x: a.x + rd(22), y: a.y - Math.random() * 16, vy: -34 - Math.random() * 50, t: -Math.random() * 0.35, v: 0.75, r: 2 + Math.random() * 3, c: CORES[e] }); };
+  const desenho = (q, x, y, cor, o = {}) => poe({ f: 'quadros', q, x, y, cor, v: { bum: 0.8, bum2: 0.7, chama: 0.42, chama2: 0.42, chama3: 0.42, fumo: 0.75, fumo2: 0.75, labareda: 1, labareda2: 1, coroa: 0.62, coluna: 0.9, gota: 0.36, gota2: 0.36, gelo: 1, choque: 0.38, lume: 0.55, tornado: 1.05, garra: 0.24 }[q], ...o });
+  const acende = (x, y, r, cor, o = {}) => poe({ f: 'luz', x, y, luz: r, corluz: cor, v: 0.6, ...o });
+  const VIVO = { fogo: ['#f0501c', '#ffe070'], agua: ['#1c4ca8', '#48a8f0'], folha: ['#3c7c3c', '#a8e060'], terra: ['#5c3828', '#946c48'], ceu: ['#4048b0', '#98ccff'], luz: ['#e0a040', '#fff0a0'] }, SUJA = { fogo: ['#2c2028', '#4c3430'], agua: ['#3c6c9c', '#5c94b8'], ceu: ['#2c2848', '#48486c'], terra: ['#5c4030', '#80603c'], folha: ['#3c7038', '#5c9444'], luz: ['#e8d088', '#d8c878'] };
+  // o choque de uma skill: cada elemento bate do seu jeito. Os simples ficam só com a estrela e as faíscas
+  const explode = (b, el_, forte, cor) => {
+    const e = ['gelo', 'nuvem', 'fumaca', 'esporo', 'lama'].includes(cor) ? cor : el_, x = b.x, y = meio(b); acende(x, b.y - 8, forte ? 128 : 86, e, { v: forte ? 0.75 : 0.5, forca: 1.1 }); if (forte) poe({ f: 'marca', x, y: b.y, r: 30, s: x, v: 2.6, c: SUJA[e] ?? SUJA[el_] });
+    if (e === 'fogo') { desenho(forte ? 'bum' : 'bum2', x + rd(3), y - (forte ? 6 : 2), 'fogo'); for (let i = 0; i < (forte ? 9 : 5); i++) poe({ x, y, vx: rd(170), vy: -60 - Math.random() * 130, g: 380, v: 0.6, r: 3, c: ['#fffbe0', '#ffa830', '#f06020', '#a82c28'], chao: b.y + 3 }); }
+    else if (e === 'agua') { desenho('coroa', x, b.y + 3, 'agua'); if (forte) desenho('coroa', x, b.y + 3, 'agua', { t: -0.1, vira: true }); for (let i = 0; i < (forte ? 7 : 4); i++) desenho('gota' + (i % 2 ? '' : 2), x, y, 'agua', { vx: rd(130), vy: -70 - Math.random() * 90, g: 380, v: 0.45 }); }
+    else if (e === 'lama') { desenho('coroa', x, b.y + 4, 'lama'); }
+    else if (['gelo', 'nuvem', 'fumaca', 'esporo'].includes(e)) { for (let i = 0; i < 6; i++) { const an = (i / 6) * 6.283; desenho(i % 2 ? 'fumo' : 'fumo2', x + Math.cos(an) * 10, y + Math.sin(an) * 8, e, { sob: e === 'gelo', vx: Math.cos(an) * 58, vy: Math.sin(an) * 34 - 8, freia: 0.35, vira: i > 2 }); } for (let i = 0; i < 9; i++) poe({ f: e === 'gelo' ? 'floco' : undefined, x, y, an: rd(3), vx: rd(130), vy: rd(110) - 30, g: 130, v: 0.6, r: e === 'gelo' ? 5 : 3, c: e === 'gelo' ? ['#ffffff', '#a4e4fc', '#5cb4e8'] : e === 'esporo' ? ['#ffffe0', '#e0f898', '#b8a8f8'] : e === 'fumaca' ? CORES.fogo : CORES.ceu }); }
+    else if (e === 'folha') { desenho('lume', x, y, 'folha', { v: 0.42 }); for (let i = 0; i < (forte ? 26 : 14); i++) poe({ f: 'folha', s: i, x, y, vx: rd(170), vy: -50 - Math.random() * 110, g: 210, v: 0.8, r: 3 + Math.random() * 3, c: ['#e4ffc0', '#a8e060', '#54a044', '#2c6038'] }); }
+    else if (e === 'terra') { for (let i = 0; i < (forte ? 5 : 3); i++) desenho(i % 2 ? 'fumo' : 'fumo2', x + (i - (forte ? 2 : 1)) * 15, b.y - 8 - (i % 2) * 9, 'terra', { vx: (i - (forte ? 2 : 1)) * 26, vy: -14, t: -i * 0.03, vira: i % 3 === 0 }); for (let i = 0; i < (forte ? 14 : 7); i++) poe({ f: 'pedra', x: x + rd(10), y: b.y - 5, vx: rd(130), vy: -110 - Math.random() * 140, g: 460, v: 0.65, r: 2 + Math.random() * 3, chao: b.y + 3 }); }
+    else if (e === 'ceu') { desenho('choque', x, y, 'ceu'); if (forte) desenho('choque', x, y, 'ceu', { t: -0.12, vira: true }); for (let i = 0; i < 10; i++) poe({ x, y, vx: rd(190), vy: rd(120) - 60, g: 260, v: 0.4, r: 2, c: ['#ffffff', '#fffbc0', '#98ccff'] }); }
+    else { desenho('lume', x, y, 'luz'); for (let i = 0; i < (forte ? 9 : 5); i++) poe({ f: 'estrela', x: x + rd(32), y: y + rd(28), r: 12, t: -Math.random() * 0.25, v: 0.42, c: ['#ffffff', '#fff8c4', '#ffe070'] }); }
+  };
+  // antes da skill: o círculo do elemento se abre no chão, e a luz sobe por quem prepara
+  const prepara = (a, x, grande) => { const e = x.el; poe({ f: 'circulo', cor: e, x: a.x, y: a.y - 1, r: grande ? 44 : 31, v: grande ? 1.35 : 1.05, luz: grande ? 96 : 66, forca: grande ? 0.75 : 0.5 }); for (let i = 0; i < (grande ? 22 : 11); i++) { const an = Math.random() * 6.283, r = grande ? 40 : 28; poe({ x: a.x + Math.cos(an) * r, y: a.y + Math.sin(an) * r * 0.46, vy: -46 - Math.random() * 50, t: -Math.random() * 0.6, v: 0.55, r: 2 + Math.random() * 2, c: [VIVO[e][1], VIVO[e][0]] }); } };
   const bate = (a, el_, forte) => { impactos.push({ x: a.x + rd(4), y: meio(a) + rd(4), r: forte ? 40 : 27, an: Math.random() * 0.8, t: 0, v: 0.2, c: CORES[el_][1] }); congela = forte ? 0.11 : 0.06; };
 
   const impacto = (b, cor) => { impactos.push({ x: b.x + rd(8), y: meio(b) + rd(8), r: 18, an: Math.random(), t: 0, v: 0.15, c: '#ffe884' }); b.branco = 0.06; if (b.anim !== 'cansado' && !L?.u[b.k].ef.provoca) toca(b, 'apanha'); som.toca(um('bate', 3), { v: 0.4, r: 1.15, ...lado(b) }); };
   const lado = (a) => ({ p: (a.x / tela.width - 0.5) * 1.1 }), um = (n, k) => n + (1 + Math.floor(Math.random() * k));
 
-  const golpe = criaGolpes({ poe, dorme, toca, som: (n, o) => som.toca(n, o), lado, meio, alto, move, voz, impacto, mexe: (f) => { treme = Math.max(treme, f); }, pisca: (f) => { clarao = Math.max(clarao, f); }, escurece: (f) => { escuroQuer = f; }, get vel() { return apressa ? vel / 0.3 : vel; } });
+  const golpe = criaGolpes({ desenho, acende, poe, dorme, toca, som: (n, o) => som.toca(n, o), lado, meio, alto, move, voz, impacto, mexe: (f) => { treme = Math.max(treme, f); }, pisca: (f) => { clarao = Math.max(clarao, f); }, escurece: (f) => { escuroQuer = f; }, get vel() { return apressa ? vel / 0.3 : vel; } });
 
   // ── fichas e a fila das vezes ──
   // os nossos três ficam sempre no canto (rosto, vida, fôlego), e no pé de cada um só a barrinha; o adversário leva nome e vida no pé, e um balão em cima com o que vai fazer e em quem
@@ -113,14 +150,14 @@ export function criaBatalha(arena, tela) {
       const e = ev[i], a = A[e.k];
       if (e.tipo === 'golpe') {
         const x = R.GOLPES[e.id], bs = e.alvos.map((k) => A[k]), grande = x.poder >= 28 || x.custo >= 4; diz(`${e.nome} usa ${x.nome}!`); reto(a); a.casaX = a.x; // cada golpe tem a sua cena: golpes.js
-        if (x.custo || x.forte) escuroQuer = grande ? 0.5 : 0.24; if (grande) for (let q = 0; q < 3; q++) poe({ f: 'anel', x: a.x, y: a.y - 2, r: 38 - q * 4, t: -q * 0.12, v: 0.45, c: CORES[x.el] });
+        if (x.custo || x.forte) escuroQuer = grande ? 0.52 : 0.34; ult = x; corCena = CENAS[e.id]?.[2]?.cor; corClarao = VIVO[x.el][1]; if (x.custo || x.forte) prepara(a, x, grande);
         await golpe(e.id, a, bs);
         if (x.poder && grande) { treme = Math.max(treme, 0.6); clarao = Math.max(clarao, x.el === 'ceu' || x.el === 'luz' ? 0.55 : 0.25); }
-        if (x.cura) for (const b of bs) for (let q = 0; q < 6; q++) poe({ f: 'mais', x: b.x + rd(18), y: b.y - 8 - Math.random() * 20, vy: -34, t: -q * 0.09, v: 0.8, c: ['#d8ffd0', '#8cf09c', '#4cc868'] });
+        if (x.cura) for (const b of bs) for (let q = 0; q < 6; q++) poe({ ...(q === 0 && { luz: 70, corluz: 'folha', forca: 0.7 }), f: 'mais', x: b.x + rd(18), y: b.y - 8 - Math.random() * 20, vy: -34, t: -q * 0.09, v: 0.8, c: ['#d8ffd0', '#8cf09c', '#4cc868'] });
         if (!x.poder) { volta(a); a.pressa = 10; a.tx = a.ty = 0; }
       }
       if (e.tipo === 'dano') {
-        a.vida = e.vida; volta(a, 60); toca(a, e.meio && e.vida > 0 ? 'protege' : e.vida > 0 ? (e.forte ? 'tomba' : 'apanha') : 'cai'); if (!e.meio) { const D = a.nosso ? -1 : 1; void move(a, { gi: D * (e.forte ? 0.24 : 0.12), ex: 0.9, ey: 1.08, alto: e.forte ? 13 : 3 }, 70, 'freia').then(() => move(a, { gi: 0, ex: 1.08, ey: 0.9, alto: 0 }, 130, 'acelera')).then(() => move(a, { ex: 1, ey: 1 }, 110)); } a.branco = 0.13; a.pressa = 26; a.tx = (a.nosso ? -1 : 1) * (e.meio ? 4 : e.forte ? 16 : 10); bate(a, e.el, e.forte); som.toca(e.forte ? 'forte' : um('bate', 3), { v: e.meio ? 0.5 : 1, r: 0.95 + Math.random() * 0.1, ...lado(a) }); if (e.meio) som.toca('escudo', { v: 0.6, ...lado(a) }); else som.toca(um('dor', 3), { v: 0.7, t: 0.09, r: R.evoluida(a.fig) ? 0.85 : 1.05, ...lado(a) }); treme = Math.max(treme, e.forte ? 0.5 : 0.22); estoura(a, e.el, e.forte ? 34 : 16, e.forte ? 1.3 : 1); numero(a, e.n, e.forte ? '#ffe060' : '#fff', e.forte ? 34 : 25); mostra();
+        a.vida = e.vida; volta(a, 60); toca(a, e.meio && e.vida > 0 ? 'protege' : e.vida > 0 ? (e.forte ? 'tomba' : 'apanha') : 'cai'); if (!e.meio) { const D = a.nosso ? -1 : 1; void move(a, { gi: D * (e.forte ? 0.24 : 0.12), ex: 0.9, ey: 1.08, alto: e.forte ? 13 : 3 }, 70, 'freia').then(() => move(a, { gi: 0, ex: 1.08, ey: 0.9, alto: 0 }, 130, 'acelera')).then(() => move(a, { ex: 1, ey: 1 }, 110)); } a.branco = 0.13; a.pressa = 26; a.tx = (a.nosso ? -1 : 1) * (e.meio ? 4 : e.forte ? 16 : 10); bate(a, e.el, e.forte); som.toca(e.forte ? 'forte' : um('bate', 3), { v: e.meio ? 0.5 : 1, r: 0.95 + Math.random() * 0.1, ...lado(a) }); if (e.meio) som.toca('escudo', { v: 0.6, ...lado(a) }); else som.toca(um('dor', 3), { v: 0.7, t: 0.09, r: R.evoluida(a.fig) ? 0.85 : 1.05, ...lado(a) }); treme = Math.max(treme, e.forte ? 0.5 : 0.22); if (e.meio) estoura(a, e.el, 12, 0.8); else if (ult && (ult.custo || ult.forte)) explode(a, e.el, e.forte, corCena); else estoura(a, e.el, 14, 1); numero(a, e.n, e.forte ? '#ffe060' : '#fff', e.forte ? 34 : 25); mostra();
         if (e.meio) diz('A proteção segurou metade.'); else if (e.tombado) diz('Pegou caído! O dano foi bem maior.'); else if (e.forte) diz('Acertou em cheio!'); else if (e.combina) diz('O elemento ajudou um pouco.'); else if (e.resiste) diz('O elemento resistiu um pouco.');
         const junto = ev.slice(i + 1).find((o) => o.tipo === 'dano' || o.tipo === 'texto'); if (junto?.tipo === 'dano') { await dorme(150); a.pressa = 9; a.tx = 0; continue; }
         await dorme(230); escuroQuer = 0; for (const o of A) { if (!o.foi) { const longe = Math.abs(o.ox) > 26; if (longe || (o !== a && typeof ANIM[o.anim][2] !== 'string' && !['parado', 'cansado', 'protege'].includes(o.anim))) { toca(o, 'volta'); if (longe) o.arco = 1; } volta(o); o.pressa = 10; o.tx = o.ty = 0; } } await dorme(400);
@@ -216,5 +253,5 @@ export function criaBatalha(arena, tela) {
     const como = L.fim; let p = null; if (como === 'venceu') p = await colhe(campo); else { R.contaLuta(L); R.guardaVida(L); if (como === 'perdeu') { som.musica(null, { s: 0.4 }); void som.vinheta('derrota'); diz(`Os três cansaram. ${heroi} leva todo mundo no colo para o Brás.`); await segue(); } }
     arena.hidden = true; L = null; A = []; return { como, moedas: p?.moedas ?? 0, achou: p?.achou ?? [] };
   };
-  return { luta, passo, CENAS, conta: (ev) => conta(ev), A: () => A, porCima, dorme, estoura, brilha, get L() { return L; }, get treme() { return treme; }, get escuro() { return escuro; }, toca, get vel() { return vel; }, set vel(v) { vel = v; } };
+  return { luta, passo, CENAS, conta: (ev) => conta(ev), A: () => A, porCima, porBaixo, get pts() { return pts; }, get leve() { return leve; }, dorme, estoura, brilha, get L() { return L; }, get treme() { return treme; }, get escuro() { return escuro; }, toca, get vel() { return vel; }, set vel(v) { vel = v; } };
 }

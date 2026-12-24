@@ -83,6 +83,11 @@ O que a pesquisa mostrou nos RPGs de turno que funcionam, e como ficou no nosso 
   `tools/golpes.cjs` reprova o que não tiver ou que repetir a de outro.
 - **Os membros agem:** quem bate ergue e desce a pata (ou o braço), quem morde abre a boca, quem sopra enche o peito, e todos correm com as pernas até o adversário. São 49 poses de gesto
   por Feito, em `acoes2.png` (`acoes2`, em `tools/folhas.py`); o giro usa os oito lados do corpo, e quem passa depressa deixa um vulto. Quem leva um golpe forte é jogado para trás.
+- **Os desenhos das skills** (pedido do Pedro: melhorar os efeitos) vêm de `public/efeitos.png`, feito por `tools/efeitos.py`: fogo, explosão e fumaça saem de uma simulação de fluido
+  convertida em pixels; água, de gotas que se fundem; gelo, descarga, luz e redemoinho são construídos. O mesmo desenho serve a vários elementos: a cor entra no jogo (`GAMAS`, em `src/efeitos.js`).
+- **Cada skill:** abre o círculo do elemento no chão, escurece o cenário, **ilumina o chão e os bichos com a cor dela**, bate do jeito do elemento (`explode`, em `batalha.js`) e deixa marca
+  (queimado, geada, chão molhado). O golpe simples não tem círculo nem explosão: a diferença ajuda a ler a luta. O que é de chão fica embaixo dos bichos (`porBaixo`).
+- **Peso:** `tools/peso.cjs` mede as skills mais cheias, também num celular simulado. Em aparelho lento, elas saem sozinhas com menos partículas (`leve`).
 - **Músicas de luta:** luta comum (`luta`), chefe (`chefe`) e, para quem é muito importante na história, uma só dele. O mascarado já tem a sua (`ivo`), e o Tiritão usa a de chefe.
 
 ### Depois da vitória (pedido do Pedro)
