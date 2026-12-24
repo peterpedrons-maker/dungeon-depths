@@ -26,10 +26,10 @@ const DE_LA = ['galhim', 'sapumelo', 'caranoz', 'bicatoco'], LUGARES = {
       if (x < -13 && y > 14) return null;
       return dentro(x, y, -24, -7.4, -8.4, 24) || dentro(x, y, -7.5, 5.6, 9.6, 24) || dentro(x, y, 8, 24, 9.6, 24) ? 2.4 : null;
     },
-    fumaca: [-8.6, 14.6, 11.5], barco: [16.0, -5.4],
+    fumaca: [-8.6, 14.6, 11.5], barco: [16.0, -5.4], gruta: [-6.2, -7.9],
   },
   estrada: {
-    nome: 'Estrada do Barreiro', W: 1800, H: 1140, CY: 0, inicio: xy(-17.8, -16.9), barco: xy(-19.6, -17.9), lampiao: xy(-16.4, -17.6), tronco: xy(17.6, 22.4),
+    nome: 'Estrada do Barreiro', W: 1800, H: 1140, CY: 0, inicio: xy(-17.8, -16.9), barco: xy(-19.6, -17.9), lampiao: xy(-16.4, -17.6), tronco: xy(17.6, 22.4), fornovelho: xy(8.4, 17.9),
     alt: altura,
     // os três trechos: onde ficam os grupos (u, v), os níveis e quem aparece
     trechos: [
@@ -40,7 +40,7 @@ const DE_LA = ['galhim', 'sapumelo', 'caranoz', 'bicatoco'], LUGARES = {
     ],
   },
   nogueiral: {
-    nome: 'Nogueiral', W: 1800, H: 1140, CY: 1, inicio: xy(-18.3, -26.6), saida: xy(-18.6, -29), forno: xy(-7.4, -2.5), boca: [...xy(-7.4, -1.6), 0.7], porta: xy(10.5, 21.9), roda: xy(-20.6, 20.4), lampiao: xy(1.8, 13.2), casa: xy(-8.6, -5.2),
+    nome: 'Nogueiral', W: 1800, H: 1140, CY: 1, inicio: xy(-18.3, -26.6), saida: xy(-18.6, -29), forno: xy(-7.4, -2.5), boca: [...xy(-7.4, -1.6), 0.7], porta: xy(10.5, 21.9), roda: xy(-20.6, 20.4), lampiao: xy(1.8, 13.2), copa: xy(-3.6, 1.4), casa: xy(-8.6, -5.2),
     alt: altura,
     trechos: [
       { nome: 'trilha', nv: [10, 11], quem: [...DE_LA, ...DE_LA, 'galhardo'], onde: [[-6.6, -21.4], [6.4, -20.4], [17, -12.6]] },
@@ -137,6 +137,9 @@ export function ligaMundo({ bg, busca, folhas, retratos, tintas }) {
   };
   const porta = async () => { estado.porta = true; guarda(); diz('Raízes trançadas fecham a porta. Do outro lado, bem longe, alguma coisa respira.', '', 'O caminho por dentro das Raízes ainda não está pronto.'); await segue(); };
   const roda = async () => { if (estado.roda) diz('A roda de cogumelos está quieta. O chão no meio dela é morno.'); else { estado.roda = true; estado.itens.mel = (estado.itens.mel ?? 0) + 2; guarda(); diz('Uma roda de cogumelos, escondida no canto da mata. No meio, alguém deixou dois potes de mel e um bilhete: «Para quem procura.»', '', 'Você guardou 2 potes de mel.'); } await segue(); };
+  // os lugares trancados: dá para achar cedo e voltar muito depois
+  const trancado = (k, ...t) => async () => { estado.viu = { ...estado.viu, [k]: 1 }; guarda(); diz(t[0], '', t[1], 'O lugar ficou marcado no mapa, com um cadeado.'); await segue(); };
+  const gruta = trancado('gruta', 'Do outro lado da água, na pedra, há uma gruta que só aparece na maré baixa.', 'Não dá para ir a nado. Precisa de um Feito que navegue.'), fornovelho = trancado('fornovelho', 'A porta do forno velho está enferrujada por dentro. Alguma coisa bate, bem devagar, do outro lado.', 'Pela porta não dá. Talvez por baixo da terra.'), copa = trancado('copa', 'Lá no alto da Nogueira-Mãe, no meio das folhas, há uma portinha com a luz acesa.', 'Não tem escada nem corda. Quem mora ali chega voando.');
   const volta_ = async () => { diz('Voltar para a Estrada do Barreiro?'); if (await escolhe([{ t: 'Voltar', cl: 'acao', v: 1 }, { t: 'Ficar', cl: 'aux', v: 0 }], 'tres')) { vai('estrada', xy(16.6, 20.8)); guarda(); } };
   const barco = async () => { const la = estado.lugar === 'vila' ? 'estrada' : 'vila'; diz(la === 'vila' ? 'Voltar de barco para a vila?' : 'Atravessar para a Estrada do Barreiro?'); if (await escolhe([{ t: 'Embarcar', cl: 'acao', v: 1 }, { t: 'Ficar', cl: 'aux', v: 0 }], 'tres')) { vai(la, la === 'vila' ? [14.4, -5.4] : null); guarda(); } };
   const lampiao = async () => { diz('A luz é boa e a grama é macia. Descansar aqui?', '', 'O time se recupera, e os bichinhos do mato voltam para os lugares deles.'); if (await escolhe([{ t: 'Descansar', cl: 'acao', v: 1 }, { t: 'Agora não', cl: 'aux', v: 0 }], 'tres')) { descansa(); nasce(); veu = 1; guarda(); } };
@@ -239,7 +242,7 @@ export function ligaMundo({ bg, busca, folhas, retratos, tintas }) {
         pisa(gr.rastro, a); comitiva(a, resto, gr.rastro, dt, gr.viu ? 2.6 : 1.2); separa(resto, gr.m, dt); for (const b of gr.m) b.corre = gr.viu && b.anda;
         if (folga <= 0 && gr.m.some((b) => Math.abs(b.z - eu.z) < 0.6 && Math.hypot(b.x - eu.x, b.y - eu.y) < b.r + eu.r + 0.25)) { void encontra(gr); return; }
       }
-      const P = [...todos.slice(1).filter((a) => a.fala), ...[['barco', 'Pegar o barco', barco, 1], ['lampiao', 'Descansar no lampião', lampiao, 0.8], ['tronco', 'Ver o tronco', tronco, 1], ['forno', 'Ver o forno', forno, 1.1], ['porta', 'Ver a porta', porta, 1.4], ['roda', 'Entrar na roda', roda, 1.6], ['saida', 'Voltar para a estrada', volta_, 1.6]].filter(([k]) => M[k]).map(([k, rot, fala, r]) => ({ x: M[k][0], y: M[k][1], rot, fala, r }))];
+      const P = [...todos.slice(1).filter((a) => a.fala), ...[['barco', 'Pegar o barco', barco, 1], ['lampiao', 'Descansar no lampião', lampiao, 0.8], ['tronco', 'Ver o tronco', tronco, 1], ['forno', 'Ver o forno', forno, 1.1], ['porta', 'Ver a porta', porta, 1.4], ['roda', 'Entrar na roda', roda, 1.6], ['saida', 'Voltar para a estrada', volta_, 1.6], ['gruta', 'Olhar o mar', gruta, 0.9], ['fornovelho', 'Ver o forno velho', fornovelho, 1.2], ['copa', 'Olhar para cima', copa, 1.0]].filter(([k]) => M[k]).map(([k, rot, fala, r]) => ({ x: M[k][0], y: M[k][1], rot, fala, r }))];
       let m = null; for (const a of P) { const d = Math.hypot(a.x - eu.x, a.y - eu.y) - (a.r ?? 0.4); if (d < 1.05 && (!m || d < m[0])) m = [d, a]; } perto = m?.[1] ?? null; painel();
     }
     if (!livre && modo === 'mundo') return;

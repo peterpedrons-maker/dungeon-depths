@@ -9,24 +9,46 @@ chega **navegando**, talvez com um Feito que tenha essa habilidade.
 inteira nela e, de Bigorna, volta à vila e **fecha o círculo**. Aí se abre o mar, e **Lonjura**, do outro lado. O fim é voltar e subir a montanha.
 O que não se conhece fica debaixo de nuvens, que se afastam quando se chega.
 
-## As regiões (os nomes de 3 a 11 são proposta)
+## Quantos lugares por região
 
-| | Região e cidade principal | Ambiente | Níveis | Lugares | Masmorra | Segredo |
-|---|---|---|---|---|---|---|
-| 1 | Costa do Barro · **Vila do Forno** | mar, campo, barro | 1–10 | Estrada do Barreiro, Cava de Barro | | Gruta da Maré |
-| 2 | **Nogueiral** | floresta | 10–17 | Mata Funda, Lago das Nozes | As Raízes | roda de cogumelos |
-| 3 | **Candeia** | brejo, noite e lamparinas | 17–24 | Brejo Baixo | Torre Afundada | Poço dos Vaga-lumes |
-| 4 | **Vidraça** | deserto de vidro | 24–30 | Oásis, Cânion das Cores | Torre dos Vitrais | |
-| 5 | **Alta Lã** | neve e montanha | 30–36 | Lago Gelado | Ninho da Nuvem | Gruta de Gelo |
-| 6 | **Bigorna** | porto, ferro e minas | 36–42 | Minas Fundas | A Grande Forja | Navio Encalhado |
-| | *o mar se abre* | | | | | Farol, Três Pedras, Ilha-Casco, Ilha da Roda |
-| 7 | **Corália** (Lonjura) | praia e recife | 42–47 | Praia das Palmeiras, Recife Raso | Palácio Submerso | |
-| 8 | **Ventania** (Lonjura) | planalto de vento | 47–52 | Campo das Pipas | Moinho-Rei | Pedras no Ar |
-| 9 | **Breu** (Lonjura) | terra sem sol, cristais | 52–57 | Floresta sem Sol | O Fundo | Gruta dos Cristais |
-| 10 | **Primeira** (Lonjura) | selva e ruínas | 57–62 | Jardim das Colunas, Selva Velha | Templo do Primeiro Fogo | |
-| 11 | O Forno-Mãe · **Cinzal** | vulcão e cinza | 62–70 | Escada das Brasas | O Coração (fim) | |
+**Pedido do Pedro:** mais lugares por região, com o Digimon World 3 como medida de **quantidade** (só isso: nomes, lugares e desenho são nossos), e lugares que
+se veem cedo e só se abrem perto do fim. O que se achou, contando as listas da [Wikimon](https://wikimon.net/Category:Digimon_World_3_locations) pelo resumo da busca
+(as páginas não abrem daqui, então pode faltar algum): Leste 11, Oeste 10, Sul 14 e Norte pelo menos 9; o Central não foi achado. Ou seja, **uns 10 por setor**, com uma cidade em cada.
+O nosso: **10 por região**, em 11 regiões e o mar.
 
-São **11 cidades e uns 45 lugares**. Muda o que estava em `BICHOS.md` §4 (sete regiões, até o nível 50): se o Pedro aprovar, os 100 Feitos se repartem por estas.
+<!-- lugares -->
+| Região | Cidade | Lugares | Masmorra | Segredo | Trancado, para voltar no fim |
+|---|---|---|---|---|---|
+| Costa do Barro | Vila do Forno | Cais Velho, Estrada do Barreiro, Cava de Barro, Mata do Alto, Praia dos Cacos, Campo de Trigo | Olaria Alagada | — | Forno Velho, Gruta da Maré |
+| Nogueiral | Nogueiral | Mata Funda, Trilha dos Tocos, Lago das Nozes, Serraria Parada, Campo de Samambaias | As Raízes | Roda de Cogumelos | Copa da Nogueira, Tronco do Guardião |
+| Candeia | Candeia | Ponte das Lamparinas, Cais dos Sapos, Brejo Baixo, Taboal, Vila Afogada | Torre Afundada | Poço dos Vaga-lumes | Casa sem Porta, Santuário da Luz |
+| Vidraça | Vidraça | Mar de Dunas, Oásis, Cânion das Cores, Feira do Vento Quente, Caminho dos Ossos | Torre dos Vitrais | Estufa Perdida | Relógio de Areia, Santuário do Fogo |
+| Alta Lã | Alta Lã | Pasto das Nuvens, Lago Gelado, Teleférico, Passo do Vento, Bosque Branco | Ninho da Nuvem | Gruta de Gelo | Castelo de Gelo, Santuário do Céu |
+| Bigorna | Bigorna | Porto de Ferro, Pedreira, Minas Fundas, Trilhos Velhos, Praia da Ferrugem | A Grande Forja | Navio Encalhado | Cofre da Guilda, Poço sem Fundo |
+| O Forno-Mãe | Cinzal | Campo de Cinzas, Escada das Brasas, Rio de Lava, Ponte de Basalto, Seis Piras | Galerias do Sopro, O Coração | — | Nascente do Fogo |
+| Corália | Corália | Praia das Palmeiras, Recife Raso, Mangue Torto, Lagoa das Arraias, Jardim de Anêmonas | Palácio Submerso | Concha Gigante | Fossa Azul, Santuário da Água |
+| Ventania | Ventania | Capim Alto, Escarpa do Eco, Campo das Pipas, Ninhal, Ponte de Corda | Moinho-Rei | Pedras no Ar | Ilha no Céu, Olho do Furacão |
+| Breu | Breu | Floresta sem Sol, Rio que Brilha, Campo de Esporos, Vila dos Olhos, Mina dos Ecos | O Fundo | Gruta dos Cristais | Espelho Negro, Santuário da Terra |
+| Primeira | Primeira | Selva Velha, Cachoeira dos Nomes, Jardim das Colunas, Mercado Soterrado, Mirante dos Ídolos | Templo do Primeiro Fogo | Biblioteca de Barro | Porta do Primeiro Nome, Escada Invisível |
+| As ilhas do mar | — | Ilha do Farol, Ilha-Casco, Rota das Baleias | — | As Três Pedras, Ilha da Roda | Ilha que Some |
+
+**Total: 115** (11 cidades, 59 lugares, 12 masmorras, 11 segredos, 22 trancados).
+<!-- fim -->
+
+A lista mora em `src/mapa.js`; `node tools/lugares.mjs` refaz esta tabela e a lista que a maquete usa. Os nomes fora das duas primeiras regiões são proposta.
+
+**Tamanhos.** Nem todo lugar é um mapa grande como Nogueiral: por região, uns 3 grandes (a cidade, um campo, a masmorra), uns 4 médios e uns 3 pequenos, de uma tela só.
+
+**Níveis:** Costa 1–10 · Nogueiral 10–17 · Candeia 17–24 · Vidraça 24–30 · Alta Lã 30–36 · Bigorna 36–42 · *o mar se abre* · Corália 42–47 · Ventania 47–52 · Breu 52–57 ·
+Primeira 57–62 · Forno-Mãe 62–70 · os trancados, 60 em diante.
+
+## Os trancados
+
+- **A regra:** o jogador os encontra cedo, vê que há algo ali e entende **o que falta**, sem ter como abrir. Ficam no mapa com um cadeado, e a dica embaixo.
+- **O que abre:** uma habilidade de viagem, uma peça de outro continente, ou o fim da história.
+- **O que há dentro:** os seis **Guardiões**, um por elemento (Folha em Nogueiral, Luz em Candeia, Fogo em Vidraça, Céu em Alta Lã, Água em Corália, Terra em Breu), chefes opcionais,
+  a 3ª evolução de alguns Feitos e os quatro segredos sem elemento.
+- **Já dá para achar três deles andando:** a Gruta da Maré (na beira da vila), o Forno Velho (na mata da estrada) e a Copa da Nogueira (atrás da árvore grande, em Nogueiral).
 
 ## Habilidades de viagem (proposta)
 
@@ -43,5 +65,5 @@ Alguns Feitos, além de lutar, abrem caminho. Quem está no time ajuda; nenhuma 
 
 ## O que já está no jogo
 
-A Vila do Forno, a Estrada do Barreiro, Nogueiral e a Mata Funda (falta a masmorra As Raízes) e a aba **Mapa** do menu, com as nuvens. O Feito navegador só aparece
+A Vila do Forno (com o Cais Velho), a Estrada do Barreiro (com a Cava de Barro e a Mata do Alto) e Nogueiral (com a Trilha dos Tocos e a Mata Funda; falta a masmorra As Raízes) e a aba **Mapa** do menu, com as nuvens. O Feito navegador só aparece
 desenhado no mapa; ainda não é um bicho do jogo.

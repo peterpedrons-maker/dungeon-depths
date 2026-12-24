@@ -74,7 +74,7 @@ maior, nunca gigante. A diferença entre as fases se mostra em cor, chifre, asa,
 
 ## 4. O mundo (proposta)
 
-**O mundo cresceu: vale o `MUNDO.md`** (11 regiões, dois continentes, níveis até 70). A tabela abaixo é a primeira versão e fica só pelos chefes, por repartir de novo.
+**O mundo cresceu: vale o `MUNDO.md`** (11 regiões, 115 lugares, dois continentes, níveis até 70; os Guardiões ficam nos lugares trancados). A tabela abaixo é a primeira versão e fica só pelos chefes, por repartir de novo.
 
 | | Região | Elemento forte | Níveis | Chefe da história | Chefes opcionais |
 |---|---|---|---|---|---|

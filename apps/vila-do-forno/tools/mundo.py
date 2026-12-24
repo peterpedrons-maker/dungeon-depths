@@ -60,7 +60,7 @@ if not NUV:
         for _ in range(tent):
             a,q=R.uniform(0,2*pi),r*sqrt(R.random()); x,y=N[k][0]+q*cos(a),N[k][1]+q*sin(a)*.85
             if terra(x,y)>.12 and all(math.hypot(x-o[0],y-o[1])>o[2] for o in OC) and min(dist(x,y,q_) for q_ in CAM_)>.26 and dist(x,y,RIO)>.32 and cond(x,y): return x,y
-    OC=[]; CAM_=[curva(p) for p in ([(-6.9,-5.6),(-5.6,-5.8),(-4.9,-5.2),N['estrada'],(-2.6,-4.4),(-.8,-4.9),(.6,-5.2),(1.6,-5.3)],[(1.6,-5.3),(3.2,-4.4),(4.6,-4.7),(6.2,-4.7),(6.8,-4.6)],[(6.8,-4.6),(8.2,-3.4),(8.2,-1.4),(7.4,.2),(7.6,.5)],[(7.6,.5),(6.4,1.9),(5.6,3.2),(4.0,3.6),(3.0,4.2)],[(3.0,4.2),(1.2,3.9),(-1.4,3.9),(-3.6,3.0),(-5.6,2.6)],[(-5.6,2.6),(-7.8,1.2),(-8.6,-1.6),(-8.6,-4.6)],[(-3.2,1.9),(-2.4,.4),(-1.4,-1.0),(.0,-1.75)])]
+    LUG=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'lugares.json'))); OC=[(a,b,.27) for _,_,t,a,b in LUG if t!='c']; CAM_=[curva(p) for p in ([(-6.9,-5.6),(-5.6,-5.8),(-4.9,-5.2),N['estrada'],(-2.6,-4.4),(-.8,-4.9),(.6,-5.2),(1.6,-5.3)],[(1.6,-5.3),(3.2,-4.4),(4.6,-4.7),(6.2,-4.7),(6.8,-4.6)],[(6.8,-4.6),(8.2,-3.4),(8.2,-1.4),(7.4,.2),(7.6,.5)],[(7.6,.5),(6.4,1.9),(5.6,3.2),(4.0,3.6),(3.0,4.2)],[(3.0,4.2),(1.2,3.9),(-1.4,3.9),(-3.6,3.0),(-5.6,2.6)],[(-5.6,2.6),(-7.8,1.2),(-8.6,-1.6),(-8.6,-4.6)],[(-3.2,1.9),(-2.4,.4),(-1.4,-1.0),(.0,-1.75)])]
     for c in CAM_[:5]+[CAM_[6]]:
         L=0; u=c[0]
         for a,b in zip(c,c[1:]):
@@ -165,6 +165,23 @@ if not NUV:
     x,y=4.2,-9.1; ball((x,y,.05),.34,'#2f8f9f','glaze'); lathe(x,y,.1,[(.36,0),(.30,.16),(.14,.28),(.01,.31)],'#c8803c','glaze',9,smooth=False); ball((x+.42,y-.06,.16),.14,'#58c8c0','plain'); ball((x+.50,y-.17,.20),.03,'#1c1024','plain',1); lathe(x-.02,y,.36,[(.02,0),(.015,.62)],'#7a5236','plain',5); mb=MB(); mb.q([(x+.0,y,.46),(x+.42,y-.05,.5),(x+.02,y,.98)],lin('#fff0d0')); mb.build('cloth'); [ball((x+u,y+v,.04),.1,'#58c8c0','plain',1) for u,v in((-.3,-.24),(.2,-.3))]
     x,y=13.0,.7; h0=Z(x,y); lathe(x,y,h0-.1,[(.66,0),(.56,.24),(.3,.44),(.01,.5)],'#6a8a4a','plain',9,smooth=False); [lathe(x+.3*cos(a),y+.24*sin(a),h0+.18,[(.15,0),(.01,.05)],'#a8c060','plain',6) for a in(.4,1.6,2.8,4.1,5.3)]; palmeira(x,y,.3); ball((x+.95,y-.25,.1),.17,'#8aa860','plain')
     for a,b in((9.6,-10.6),(-3.0,9.6),(15.0,9.0)): ball((a,b,.0),.22,'#2a5a8a','glaze'); lathe(a,b,.2,[(.03,0),(.02,.14),(.09,.24)],'#d8f4ff','plain',7)
+    # ── um marco para cada lugar que ainda não tem miniatura própria (a lista vem de src/mapa.js: tools/lugares.json) ──
+    TEM={'Estrada do Barreiro','Cava de Barro','Forno Velho','Gruta da Maré','Mata Funda','Lago das Nozes','As Raízes','Brejo Baixo','Poço dos Vaga-lumes','Torre Afundada','Oásis','Cânion das Cores','Torre dos Vitrais','Lago Gelado','Gruta de Gelo','Ninho da Nuvem','Teleférico','Minas Fundas','Navio Encalhado','A Grande Forja','O Coração','Praia das Palmeiras','Palácio Submerso','Campo das Pipas','Pedras no Ar','Moinho-Rei','Floresta sem Sol','Gruta dos Cristais','O Fundo','Jardim das Colunas','Templo do Primeiro Fogo','Copa da Nogueira','Ilha do Farol','As Três Pedras','Ilha-Casco','Ilha da Roda','Rota das Baleias','Escada das Brasas','Rio de Lava','Seis Piras','Selva Velha'}
+    TOM=dict(costa=('#c8603c','#f0dcb8'),nogueiral=('#e0903c','#8a6040'),candeia=('#6a4a9a','#c8a878'),vidraca=('#4cb8d8','#f4e0b4'),altala=('#a0c0f0','#b88a60'),bigorna=('#c85a3c','#c0b0a0'),forno=('#54465a','#8a7c84'),coralia=('#ff9ab0','#fff0e4'),ventania=('#d8483c','#f8ecd0'),breu=('#5a2a6a','#8a7ab0'),primeira=('#2f9f8f','#e8d4a4'),mar=('#4a80d0','#f4ece0'))
+    def pedras(x,y,c,n=5): [lathe(x+.17*cos(k*1.3),y+.13*sin(k*1.3),max(Z(x,y),0)-.03,[(.07,0),(.05,.10+.07*(k%3)),(.01,.13+.07*(k%3))],vary(lin(c),.15),'plain',6,smooth=False) for k in range(n)]
+    def tenda(x,y,c): z=Z(x,y); [lathe(x+u,y+v,z,[(.13*k,0),(.01,.22*k)],c if i%2==0 else '#fff4dc','cloth',7) for i,(u,v,k) in enumerate(((-.12,0,1),(.13,.05,.8),(.03,-.13,.7)))]
+    def ponta(x,y,c): z=max(Z(x,y),.02); [box(x-.24+k*.12,y,z+.07+.05*sin(pi*k/4),.1,.16,.04,vary(lin(c),.12),'plain',0,.005) for k in range(5)]
+    def torre(x,y,c1,c2): z=Z(x,y)-.02; lathe(x,y,z,[(.13,0),(.10,.42),(.14,.45),(.14,.52)],c2,'plaster',9); lathe(x,y,z+.52,[(.17,0),(.01,.24)],c1,'glaze',9); ball((x,y-.12,z+.28),.04,'#ffb040','glow',1)
+    def portao(x,y,c='#50e0ff'):   # os trancados: um arco de pedra com a porta acesa de azul
+        z=max(Z(x,y),.0)-.02; [box(x+q,y,z,.09,.11,.36,'#b8b0c8','plain',0,.01) for q in(-.15,.15)]; box(x,y,z+.34,.46,.14,.10,'#d0c8dc','plain',0,.01); mb=MB(); mb.q([(x-.105,y-.02,z),(x+.105,y-.02,z),(x+.105,y-.02,z+.34),(x-.105,y-.02,z+.34)],lin(c)); mb.build('glow'); ball((x,y,z+.50),.055,c,'glow',1)
+    for n,(k,nome,t,x,y) in enumerate(LUG):
+        if nome in TEM or t=='c': continue
+        c1,c2=TOM[k]; agua=terra(x,y)<.02
+        if nome in('Ninhal','Ilha no Céu'): z=Z(x,y)+.7; lathe(x,y,z-.2,[(.01,0),(.14,.12),(.22,.2)],'#a07858','plain',8,smooth=False); lathe(x,y,z,[(.23,0),(.16,.05),(.01,.07)],'#8cc850','leaf',10)
+        if t=='f': [lathe(x+(.2+.13*j)*cos(a),y+(.16+.1*j)*sin(a),.03,[(.05,0),(.01,.03)],'#e8fff4','plain',6) for j in range(3) for a in np.arange(9)*.7+j*.5] if agua else portao(x,y)
+        elif t=='m': arco(x,y,.2,'#7a6a72','#ff6a30'); torre(x+.34,y+.12,c1,c2)
+        elif agua: [lathe(x+.3*cos(a),y+.24*sin(a),-.05,[(.05,0),(.04,.24),(.06,.3)],['#ff6a8a','#ffa050','#c070e0'][int(a)%3],'plain',6) for a in(0,1.2,2.4,3.6,4.9)] if k in('coralia','mar') else ponta(x,y,'#8a5a3c')
+        else: (lambda q:(tenda(x,y,c1) if q==0 else pedras(x,y,c2) if q==1 else torre(x,y,c1,c2) if q==2 else (ponta(x,y,'#a87848'),pedras(x+.1,y+.2,c2,3))))({'Ponte':3,'Cais':3,'Trilha':1,'Passo':2,'Mirante':2,'Praia':0,'Campo':0,'Feira':0,'Mercado':0,'Porto':3,'Pedreira':1}.get(nome.split()[0],n%3))
     # as ilhas do mar, os segredos
     a,b=10.6,-7.6; [(lathe(a+.42*cos(t),b+.3*sin(t),Z(a+.42*cos(t),b+.3*sin(t)),[(.03,0),(.02,.1)],'#f0e2c8','plain',5),ball((a+.42*cos(t),b+.3*sin(t),Z(a,b)+.12),.07,'#c890e0','glow' if k%2 else 'plain',1)) for k,t in enumerate(np.arange(7)*.9)]
     a,b=-10.7,-.4; lathe(a,b,Z(a,b),[(.14,0),(.1,.7),(.15,.72),(.15,.76)],'#f4ece0','plaster',10); lathe(a,b,Z(a,b)+.25,[(.128,0),(.115,.16)],'#d8483c','glaze',10); ball((a,b,Z(a,b)+.84),.09,'#ffe090','glow',1); lathe(a,b,Z(a,b)+.92,[(.14,0),(.01,.16)],'#d8483c','glaze',8)

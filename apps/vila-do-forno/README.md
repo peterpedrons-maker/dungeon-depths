@@ -53,7 +53,7 @@ nada alto (mas com as sombras), `chao` é sem as sombras também, e `g0` a `g4` 
     for g in 0 1 2 3 4; do blender -b --factory-startup -P estrada.py -- 2 10 $PWD/p_g$g.exr g$g && python3 post.py p_g$g.exr 2 p_g$g; done
     python3 pecas.py estrada e t u p      # «sem dono» e «fora do lugar» têm de dar quase zero; coisa alta nova leva a marca `alto` em vila.py
 
-O mapa-múndi: `mundo.py` (`-- 2 40 $PWD/m.exr`, depois `post.py` e copiar para `../public/mundo.png`); com `nuvens` no fim ele desenha as nuvens, que `nuvens.py` recorta.
+Mudou um lugar em `src/mapa.js`? Rode `node lugares.mjs` antes de refazer a maquete. O mapa-múndi: `mundo.py` (`-- 2 40 $PWD/m.exr`, depois `post.py` e copiar para `../public/mundo.png`); com `nuvens` no fim ele desenha as nuvens, que `nuvens.py` recorta.
 
 **Conferência:** `node simula.mjs` joga milhares de lutas sem tela e mede o equilíbrio (rode depois de mudar um número);
 `node evolui.mjs` confere os caminhos da evolução; `python3 mede.py`, a régua dos tamanhos; `node comitiva.cjs`, se os companheiros guardam distância;
