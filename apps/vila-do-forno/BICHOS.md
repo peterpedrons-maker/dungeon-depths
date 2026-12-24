@@ -37,7 +37,7 @@ Já desenhados: 34 (21 brotos, 12 1ªs evoluções e o Tiritão, que ocupa a vag
 | Morcefolha | morcego de asas de folha | Céu | 1ª | rápido, morde e dá rasante |
 | Tiritão | a salamandra grande que bebe calor | Água | chefe | três golpes sempre na mesma ordem, para o jogador aprender |
 
-Falta decidir de quais brotos se chega a Galhardo, a Quebranoz e a Morcefolha, quando os bichos do mato puderem entrar no time.
+Os bichos do mato **não entram no time** (decisão do Pedro). Galhardo, Quebranoz e Morcefolha podem virar formas de quem já viaja; falta decidir de quem.
 
 **Formas divididas.** Cada broto tem quatro caminhos; cada 1ª evolução, três; cada 2ª, dois. No esboço das ligações:
 
@@ -96,8 +96,8 @@ maior, nunca gigante. A diferença entre as fases se mostra em cor, chifre, asa,
 | 7 | O Forno-Mãe | todos | 45–50 | 1 | 2 |
 
 - Cada região tem uma vila, dois ou três lugares para explorar e uma masmorra (o forno dela).
-- **21 chefes:** sete da história e 14 opcionais. Seis dos opcionais são os **Guardiões**, um por elemento; quem vence pode levar o Guardião.
-- **Os do mato entram no time:** às vezes, depois da luta, um quer ir junto. Três viajam, os outros moram na vila.
+- **21 chefes:** sete da história e 14 opcionais. Seis dos opcionais são os **Guardiões**, um por elemento. Quem vence um Guardião ganha **aquele Feito na primeira forma** (`SISTEMA.md`).
+- **O time é o do começo.** Não há captura: só os Feitos que desafiam, vencidos, trazem alguém novo. Três viajam, os outros esperam na vila.
 - **Segredos:** os quatro sem elemento, cada um com um enigma no mapa; lugares que só abrem com certo Feito; bichinhos da noite ou da chuva; o livro dos 100.
 - **Meta de duração:** 25 a 35 horas pela história, e bem mais para completar o livro. É meta, e só jogando se confirma.
 
