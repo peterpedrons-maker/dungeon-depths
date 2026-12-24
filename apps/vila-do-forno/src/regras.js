@@ -118,6 +118,14 @@ export const TIMES = {
   defensivo: { nome: 'Time Defensivo', ids: ['telhinho', 'capim', 'nuvelo'], diz: 'Protege, cura e atrasa. As lutas são mais longas e mais seguras.' },
   equilibrado: { nome: 'Time Equilibrado', ids: ['bolota', 'lumari', 'tamico'], diz: 'Um pouco de tudo. Bom para começar.' },
 };
+// O TIME DO MASCARADO: sempre o que leva vantagem sobre o do jogador, com os golpes na ordem em que ele os usa
+export const CONTRA = { ofensivo: 'defensivo', defensivo: 'equilibrado', equilibrado: 'ofensivo' };
+export const timeDe = (time) => Object.keys(TIMES).find((t) => TIMES[t].ids.filter((i) => time.some((f) => f.id === i)).length >= 2) ?? 'equilibrado';
+const DELE = {
+  vitral: ['bicada', 'leque', 'pena'], cobalto: ['arranhao', 'respingo', 'presa'], trisco: ['tapa', 'estalo', 'corrente'],
+  telhinho: ['cabecada', 'casco', 'sopro'], capim: ['focinhada', 'poca', 'banho'], nuvelo: ['marrada', 'nevoa', 'raio'],
+  bolota: ['patada', 'redemoinho', 'raiz'], lumari: ['po', 'acalanto', 'clarao'], tamico: ['unhada', 'brasinha', 'linguada'],
+};
 export const MATO = {
   ourico: { nome: 'Folhiço', el: 'folha', fig: 24, n: [40, 10, 10, 8, 9], s: [6.8, 1.6, 1.7, 0.8, 1.5], golpes: ['rolar', 'ventania'] },
   lontra: { nome: 'Nenúfa', el: 'agua', fig: 25, n: [40, 10, 9, 9, 10], s: [6.6, 1.7, 1.5, 0.8, 1.7], golpes: ['espirro', 'mergulho'] },
@@ -138,7 +146,7 @@ export const MATO = {
   besolume: { nome: 'Besolume', el: 'luz', fig: 38, n: [40, 10, 11, 8, 11], s: [5.5, 1.5, 1.35, 0.8, 1.7], golpes: ['lanternada', 'farol'] },
   morcefolha: { nome: 'Morcefolha', el: 'ceu', fig: 39, n: [38, 12, 8, 12, 10], s: [5.1, 1.7, 1.15, 1.1, 1.6], golpes: ['mordidinha', 'rasante'] },
 };
-export const evoluida = (fig) => fig > 5 && fig % 2 === 1 && ![25, 27, 29, 35].includes(fig); // as figuras que já evoluíram: um tiquinho maiores
+export const evoluida = (fig) => fig > 5 && fig < 40 && fig % 2 === 1 && ![25, 27, 29, 35].includes(fig); // as figuras que já evoluíram: um tiquinho maiores
 export const plural = (n) => (/m$/.test(n) ? n.slice(0, -1) + 'ns' : /[zs]$/.test(n) ? n : n + 's');
 export const alturaDe = (fig) => (fig === 37 ? 74 : evoluida(fig) ? 51 : 46); // em pixels, na luta
 export const ITENS = {
@@ -174,13 +182,16 @@ export const evolui = (f) => { const v = f.vida === null ? null : f.vida / vidaM
 
 // ── a luta ── todo acontecimento vira uma linha em `eventos`, que a tela conta uma por uma
 const espera = (u, peso = 1) => (100 / (u.pressa * (u.ef.agil ? 1.4 : 1))) * peso;
+// A DIFICULDADE: no campo quase não dá para perder; dali em diante cada nível pesa mais, e eles escolhem melhor em quem bater (as metas: SISTEMA.md)
+const TABELA = [[1, 0.92], [3, 0.95], [4, 1.45], [6, 1.58], [8, 2.1], [9, 2.05], [11, 2], [13, 2.1], [14, 2.3], [16, 2.45], [17, 2.4]]; // nível, quanto os números deles crescem (achado por tools/simula.mjs afina)
+const dureza = (nv) => { const T = globalThis.TABELA_ ?? TABELA, i = T.findIndex((t) => t[0] >= nv); if (i < 0) return T.at(-1)[1] + 0.05 * (nv - T.at(-1)[0]); if (i === 0) return T[0][1]; const [a, x] = T[i - 1], [b, y] = T[i]; return x + ((y - x) * (nv - a)) / (b - a); }, RIVAL = { ofensivo: 0.98, defensivo: 1.38, equilibrado: 1.32 }, rivalK = (id) => (globalThis.RIVAL_ ?? RIVAL)[Object.keys(TIMES).find((t) => TIMES[t].ids.includes(id))]; // cada time dele tem a sua força, para os três começos valerem o mesmo
 export function criaLuta(time, mato, itens = {}, sorte = Math.random) {
   const base = (x) => ({ ef: {}, folego: 0, ...x });
   const nossos = time.map((f, i) => { const [, forca, defesa, pressa, saber] = numeros(f); return base({ k: i, nosso: true, ref: f, nome: nomeDe(f), el: dados(f).el, fig: figDe(f), nivel: f.nivel, max: vidaMax(f), vida: vidaDe(f), forca, defesa, pressa, saber, golpes: f.golpes, folego: 2 }); });
-  const deles = mato.map((m, i) => { const d = MATO[m.id], k = 1 + 0.07 * (m.nivel - 1); return base({ k: 3 + i, nosso: false, id: m.id, nome: d.nome, el: d.el, fig: d.fig, nivel: m.nivel, max: Math.round(val(d, m.nivel, 0) * k), vida: Math.round(val(d, m.nivel, 0) * k), forca: val(d, m.nivel, 1) * k, defesa: val(d, m.nivel, 2), pressa: val(d, m.nivel, 3), saber: val(d, m.nivel, 4) * k, golpes: d.golpes, conta: i }); });
+  const deles = mato.map((m, i) => { const p = PARCEIROS[m.id], fo = m.rival && m.nivel >= NV_EVOLUI + 1 ? FORMAS[p.caminhos[0]] : null, d = m.rival ? { ...p, ...(fo && { nome: fo.nome, el: fo.el, fig: fo.fig }), golpes: DELE[m.id] } : MATO[m.id], k = m.rival ? rivalK(m.id) * (fo ? JEITO : 1) : dureza(m.nivel); return base({ k: 3 + i, nosso: false, id: m.id, nome: d.nome, el: d.el, fig: d.fig, nivel: m.nivel, max: Math.round(val(d, m.nivel, 0) * k), vida: Math.round(val(d, m.nivel, 0) * k), forca: val(d, m.nivel, 1) * k, rival: !!m.rival, defesa: val(d, m.nivel, 2), pressa: val(d, m.nivel, 3), saber: val(d, m.nivel, 4) * k, golpes: d.golpes, conta: i }); });
   // dois iguais ganham um número no nome
   for (const u of deles) { const ig = deles.filter((o) => o.id === u.id); if (ig.length > 1) u.rotulo = `${u.nome} ${ig.indexOf(u) + 1}`; } for (const u of deles) if (u.rotulo) u.nome = u.rotulo;
-  const L = { u: [...nossos, ...deles], itens, sorte, eventos: [], fim: null };
+  const L = { u: [...nossos, ...deles], itens, sorte, eventos: [], fim: null, n: 0 };
   for (const u of L.u) u.t = espera(u) * (0.75 + sorte() * 0.25) * (u.nosso ? 0.95 : 1);
   for (const u of deles) planeja(L, u);
   return L;
@@ -195,11 +206,11 @@ export function fila(L, n = 8) { // quem age nas próximas vezes, supondo golpes
 const diz = (L, tipo, o = {}) => L.eventos.push({ tipo, ...o });
 // o bichinho do mato já avisa o que vai fazer e em quem: dá para se preparar
 function planeja(L, u) {
-  const [simples, forte] = u.golpes, ferido = vivos(L, false).filter((o) => o.vida < o.max * 0.65).sort((a, b) => a.vida / a.max - b.vida / b.max)[0];
-  let id = u.golpes.length > 2 ? u.golpes[u.conta++ % u.golpes.length] : u.conta++ % 3 === 2 ? forte : simples; if (GOLPES[id].cura && !ferido) id = simples;
-  const x = GOLPES[id], op = vivos(L, true); let alvo = null;
-  if (x.alvo === 'aliado') alvo = ferido.k;
-  else if (x.alvo === 'um' && op.length) alvo = op.map((o) => [o.k, (0.4 + L.sorte()) * encaixe(x.el, o.el) * (1.25 - (0.4 * o.vida) / o.max)]).sort((a, b) => b[1] - a[1])[0][0];
+  const [simples, forte] = u.golpes, nv = u.nivel, meus = vivos(L, false), ferido = meus.filter((o) => o.vida < o.max * 0.65).sort((a, b) => a.vida / a.max - b.vida / b.max)[0];
+  let id = u.golpes.length > 2 ? u.golpes[u.conta++ % u.golpes.length] : u.conta++ % (nv < 10 ? 3 : 2) === (nv < 10 ? 2 : 1) ? forte : simples; if (GOLPES[id].cura && !ferido) id = simples;
+  const x = GOLPES[id], op = vivos(L, true), sorte = Math.max(0.35, 1.05 - 0.06 * nv); let alvo = null; // sorte: quanto a escolha é no olho; cai com o nível
+  if (x.alvo === 'aliado') alvo = (ferido ?? meus[Math.floor(L.sorte() * meus.length)] ?? u).k;
+  else if (x.alvo === 'um' && op.length) alvo = op.map((o) => [o.k, (0.4 + sorte * L.sorte() + (1 - sorte) * 0.5) * encaixe(x.el, o.el) * (1.25 - (0.4 + 0.02 * nv) * (o.vida / o.max)) * (nv > 6 && previsto(u, o, id) >= o.vida ? 1.5 : 1)]).sort((a, b) => b[1] - a[1])[0][0];
   u.plano = { id, alvo };
 }
 function fere(L, a, b, n, o = {}) {
@@ -230,9 +241,10 @@ function golpeia(L, a, id, alvo) {
     }
   }
 }
-function cura(L, u, q) { const c = Math.min(u.max - u.vida, Math.round(u.max * q)); u.vida += c; diz(L, 'cura', { k: u.k, n: c, vida: u.vida }); }
+function cura(L, u, q) { q *= L.n > 90 ? Math.max(0.1, 1 - (L.n - 90) / 60) : 1; const c = Math.min(u.max - u.vida, Math.round(u.max * q)); u.vida += c; diz(L, 'cura', { k: u.k, n: c, vida: u.vida }); }
 function comeca(u) { delete u.ef.provoca; delete u.ef.defende; } // o que dura até a vez de novo
 function termina(L, u, peso) {
+  L.n++;
   for (const e of ['agil', 'forte', 'fraco']) if (u.ef[e] && --u.ef[e] <= 0) delete u.ef[e];
   u.t += espera(u, peso);
   if (!vivos(L, false).length) L.fim = 'venceu'; else if (!vivos(L, true).length) L.fim = 'perdeu';

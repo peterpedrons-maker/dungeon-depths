@@ -446,6 +446,23 @@ def capim(ph=0,w=1,t=0): return capivara(ph,w,t,False)
 def remanso(ph=0,w=1,t=0): return capivara(ph,w,t,True)
 def tamico(ph=0,w=1,t=0): return tamandua(ph,w,t,False)
 def fogareu(ph=0,w=1,t=0): return tamandua(ph,w,t,True)
+def ivo(ph=0,w=1,t=0):   # o mascarado: capa escura de capuz, cachecol comprido e uma máscara branca, sem rosto nenhum
+    r=Rig(); b=abs(sin(ph))*1.1*w+(sin(t)*.35 if not w else 0); amp=.6*w; r.push((0,0,b)); v=sin(ph)*.10*w
+    legs(r,0,11.4,2.6,'gray','boot',10.2,2.2,ph,amp,(2.6,3.9,2.2)); r.E('gray',(0,0,16.6),(5.0,4.0,6.0),tex=folds()); r.E('brown',(0,.1,12.6),(5.3,4.3,1.2)); r.E('gold',(0,4.3,12.6),(1.1,.7,1.0))
+    arms(r,5.2,20.2,'gray','brown',ph,amp*.8,9.4,1.7,1.8,.30,.3)
+    r.push((0,-1.4,21.6),(-.10-abs(v),0,0)); r.E('navy',(0,-.4,-6.2),(8.4,5.0,12.6),clip=[((0,1,0),.18),((0,0,1),.52),((0,0,-1),.80)],tex=folds(10,.8)); r.pop()
+    r.E('navy',(0,-.2,21.2),(7.2,5.8,3.4),tex=folds(8,.5)); r.E('coral',(0,.6,22.8),(5.4,5.2,1.9),b=.3); [r.C('coral',(-3.6,-3.6,22.4),(-5.4+k*1.6,-8.8,14.4-k*2+sin(ph+k)*1.6*w),1.6,.9,7) for k in(0,1)]
+    r.push((0,0,30.6),(.05,0,sin(ph)*.04*w)); r.E('navy',(0,-.8,.4),(8.6,8.5,8.7),clip=[((0,1,-.12),.42)],tex=folds(6,.6)); r.C('navy',(0,-5.4,6.6),(0,-9.6,4.0),3.0,.9,6)
+    r.E('porc',(0,1.6,-.4),(6.5,6.0,7.2),lit=True,b=.55,k=.3); r.C('gold',(-1.6,7.0,-5.6),(1.6,7.0,-5.6),.5,.5,5)
+    r.C('hairK',(-1.6,6.4,6.6),(-5.6,5.4,4.2),1.3,.6,5); r.C('hairK',(1.0,6.6,6.8),(5.2,5.8,4.8),1.2,.6,5); r.pop(); r.pop(); return r
+def ola(ph=0,w=1,t=0):   # Dona Olá: a velhinha que varre a praça e pergunta o seu nome
+    r=Rig(); b=abs(sin(ph))*.7*w+(sin(t)*.3 if not w else 0); amp=.34*w
+    for s in(-1,1): q=sin(ph+(0 if s>0 else pi))*amp; r.E('boot',(s*2.5,1.5+q*5,1.7),(2.2,3.3,1.7))
+    r.push((0,0,b)); r.E('teal',(0,0,3.6),(7.2,6.6,11.8),clip=[((0,0,-1),0)],tex=folds(9,.7)); r.E('porc',(0,1.0,8.4),(6.4,6.2,8.2),clip=[((0,-1,0),-.36),((0,0,-1),.70),((0,0,1),.62)],tex=folds(8,.6),b=-.1); r.E('coral',(0,-.2,15.2),(6.6,5.4,5.4),tex=weave(.7)); r.E('coral',(0,3.6,12.2),(2.4,1.6,3.4),tex=weave(.7),b=.2)
+    v=sin(t+ph)*1.6; r.C('brown',(6.6,5.4,21.0),(6.2+v*.5,8.0+v*.4,4.4),.85,.85,12); r.E('red',(6.25+v*.45,7.7,5.6),(1.6,1.6,1.0)); r.C('straw',(6.2+v*.5,8.0,5.2),(6.0+v,9.0,.8),1.7,3.4,7,tex=strands(9,.9))
+    for s,h in((1,(6.4,6.0,15.6)),(-1,(4.6,7.0,12.0))): r.C('coral',(s*5.0,.6,17.0),h,2.0,1.7,7); r.E('skinL',h,1.9)
+    r.push((0,1.8,24.4),(.12,0,sin(ph)*.03*w)); face(r,'skinL',0,6.9,'olho',.40,-.10); r.E('hairS',(0,-.8,.7),(7.4,7.3,7.2),clip=[((0,1,-.50),.40)],tex=strands(10,.7),b=.5); r.E('hairS',(0,-4.4,6.4),(3.4,3.3,3.2),tex=rosca(.9),b=.5); r.C('gold',(-2.6,-5.6,9.4),(3.2,-3.6,5.2),.5,.5,7); r.E('red',(3.6,-3.4,4.8),1.1)
+    r.pop(); r.pop(); return r
 # cada folha tem seis personagens de 8 direções; o número do personagem no jogo é folha×6 + linha
 FOLHAS=dict(gente=[lia,nico,tome,bras,jatoba,pinho],
  feitos1=[vitral,rosacea,cobalto,lazuli,trisco,trovisco],      # o time ofensivo
@@ -453,10 +470,11 @@ FOLHAS=dict(gente=[lia,nico,tome,bras,jatoba,pinho],
  feitos3=[bolota,carvalhao,lumari,luzerna,tamico,fogareu],     # o equilibrado
  mato=[ourico,lontra,esquilo,toupeira,coruja,lebre],
  mato2=[galhim,galhardo,caranoz,quebranoz,sapumelo,bicatoco],   # a mata de Nogueiral: Galhardo e Quebranoz são 1ªs evoluções
- mato3=[tiritico,tiritao,besolume,morcefolha])   # As Raízes: Tiritão é o chefe, o único fora da régua dos tamanhos
+ mato3=[tiritico,tiritao,besolume,morcefolha],
+ gente2=[ivo,ola])   # As Raízes: Tiritão é o chefe, o único fora da régua dos tamanhos
 BICHOS=[f for n in('feitos1','feitos2','feitos3','mato','mato2','mato3') for f in FOLHAS[n]]
 # ── A RÉGUA DOS TAMANHOS ── quanto cada figura cresce na célula do mapa, para todas caberem no mesmo padrão (em pixels):
 #   gente 54 a 61 de altura · os Feitos, em QUALQUER fase, têm quase o mesmo tamanho: até 45, e as evoluções no máximo 50 (pedido do Pedro:
 #   evoluir deixa mais forte e mais detalhado, não maior)
 # ao criar uma figura: ponha 1.0 aqui, desenhe, rode mede.py e acerte até ele aprovar
-ESCALA={'lia': 1.27, 'nico': 1.26, 'tome': 1.45, 'bras': 1.5, 'jatoba': 1.4, 'pinho': 1.42, 'vitral': 1.03, 'rosacea': 0.89, 'cobalto': 1.03, 'lazuli': 0.94, 'trisco': 1.18, 'trovisco': 1.04, 'telhinho': 1.27, 'fornalho': 0.88, 'capim': 1.23, 'remanso': 1.08, 'nuvelo': 1.28, 'trovelao': 1.0, 'bolota': 1.1, 'carvalhao': 0.83, 'lumari': 1.44, 'luzerna': 1.06, 'tamico': 1.12, 'fogareu': 0.89, 'ourico': 1.21, 'lontra': 1.18, 'esquilo': 1.12, 'toupeira': 1.25, 'coruja': 1.22, 'lebre': 1.13, 'galhim': 1.18, 'galhardo': 0.94, 'caranoz': 1.13, 'quebranoz': 1.1, 'sapumelo': 1.07, 'bicatoco': 1.14, 'tiritico': 1.15, 'tiritao': 1.2, 'besolume': 1.2, 'morcefolha': 1.09}
+ESCALA={'ivo': 1.36, 'ola': 1.32, 'lia': 1.27, 'nico': 1.26, 'tome': 1.45, 'bras': 1.5, 'jatoba': 1.4, 'pinho': 1.42, 'vitral': 1.03, 'rosacea': 0.89, 'cobalto': 1.03, 'lazuli': 0.94, 'trisco': 1.18, 'trovisco': 1.04, 'telhinho': 1.27, 'fornalho': 0.88, 'capim': 1.23, 'remanso': 1.08, 'nuvelo': 1.28, 'trovelao': 1.0, 'bolota': 1.1, 'carvalhao': 0.83, 'lumari': 1.44, 'luzerna': 1.06, 'tamico': 1.12, 'fogareu': 0.89, 'ourico': 1.21, 'lontra': 1.18, 'esquilo': 1.12, 'toupeira': 1.25, 'coruja': 1.22, 'lebre': 1.13, 'galhim': 1.18, 'galhardo': 0.94, 'caranoz': 1.13, 'quebranoz': 1.1, 'sapumelo': 1.07, 'bicatoco': 1.14, 'tiritico': 1.15, 'tiritao': 1.2, 'besolume': 1.2, 'morcefolha': 1.09}

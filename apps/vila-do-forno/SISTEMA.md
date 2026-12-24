@@ -2,6 +2,7 @@
 
 **Decidido pelo Pedro**
 - RPG por turno, longo, com parceiros; sem pensar em chefe final agora.
+- **É um RPG tradicional**, com história de verdade (`HISTORIA.md`): cena de abertura, trama, personagens interessantes e muita criatividade.
 - No Novo Jogo: menina ou menino, com uma personalização simples. A abertura é uma cena no próprio gráfico do jogo.
 - Três times prontos para escolher: ofensivo, defensivo e equilibrado. O time segue o jogador pelo mapa.
 - **Três contra três, todos em campo.** A luta é **no próprio cenário**: todos somem por um instante e reaparecem em posição, e o que estiver na
@@ -56,8 +57,26 @@ Os grupos de três andam à vista, com o nível em cima. Campo: nível 1 a 3; ba
 descansa no lampião ou retorna de barco. Vencer dá experiência igual para os três e moedas para a loja do Tomé (fruta, chá, mel). O Brás recupera o
 time de graça.
 
-**Equilíbrio** (`tools/simula.mjs`): no mesmo nível, quem escolhe bem vence quase sempre; quem aperta ao acaso vence de 80 a 95%, com o time bem mais
-cansado. Entrar num trecho dois níveis acima costuma dar derrota.
+## A dificuldade
+
+**Pedido do Pedro:** lutas divertidas e desafiadoras; no começo, nada de dificuldade; conforme o jogo avança, ela tem de aparecer. A regra que seguimos: **difícil no automático, vencível com
+cabeça.** `tools/simula.mjs` joga cada trecho de três jeitos e acusa se sair da meta (time descansado, no nível do lugar):
+
+| Trecho | Quem pensa | Quem só bate forte | Quem aperta qualquer botão |
+|---|---|---|---|
+| Campo, 1–3 | 100% | 100% | 95% |
+| Barreiro, 4–6 | 100% | 90 a 98% | 74 a 90% |
+| **O mascarado**, 5–7 | 99% | 20 a 60% | 14 a 24% |
+| Mata, 7–9 | 100% | 90% | 72 a 77% |
+| Nogueiral, 10–13 | 97% | 80% | 64% |
+| As Raízes, 14–16 | 97% | 75 a 82% | 58 a 68% |
+| **Tiritão**, no nível 17 | 100% | 68% | 57% |
+
+- **Quem pensa** se protege quando o balão avisa um golpe forte, cura na hora certa e derruba primeiro quem ameaça.
+- **O que endurece com o nível:** os números deles (`TABELA`, em `regras.js`), a frequência dos golpes fortes, e a esperteza: escolhem quem está fraco e quem leva mais dano.
+- **O mascarado** usa sempre o time que leva vantagem sobre o do jogador, no mesmo nível, com cura e proteção. Dele não se foge. Perdeu, acorda na vila e pode tentar de novo.
+- **Toda luta acaba:** depois de muitas vezes, curar rende cada vez menos.
+- **Lutas em 2×:** o botão no canto, durante a luta. Fica guardado.
 
 ## Quantos Feitos existem e como evoluem
 
