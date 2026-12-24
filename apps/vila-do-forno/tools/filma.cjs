@@ -1,4 +1,4 @@
-// Filma uma luta COM SOM (os adversários ganham vida extra, e o fôlego fica cheio, para caberem vários golpes): grava a tela, anota cada som que o jogo tocou e monta a trilha com os mesmos arquivos (tools/trilha.py). Uso (com o jogo no ar): node tools/filma.cjs pasta [url] [plano]
+// Filma uma luta COM SOM (os adversários ganham vida extra, e o fôlego fica cheio, para caberem vários golpes): grava a tela, anota cada som que o jogo tocou e monta a trilha com os mesmos arquivos (tools/trilha.py). Uso (com o jogo no ar): node tools/filma.cjs pasta [url] [plano | vitrine]
 const { chromium } = require('playwright'), fs = require('fs'), D = process.argv[2] ?? '/tmp/filme', PLANO = process.argv.includes('plano'); // `plano` no fim: abala, derruba e aproveita, em vez de variar os golpes
 (async () => {
   fs.mkdirSync(D, { recursive: true }); const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), c = await b.newContext({ viewport: { width: 1280, height: 720 }, recordVideo: { dir: D, size: { width: 1280, height: 720 } } }), p = await c.newPage(); p.setDefaultTimeout(30000);
@@ -7,6 +7,14 @@ const { chromium } = require('playwright'), fs = require('fs'), D = process.argv
   await p.evaluate(async () => { const f = document.createElement('div'); f.style.cssText = 'position:fixed;inset:0;background:#f0f;z-index:99'; document.body.append(f); globalThis.LOG = []; const z = performance.now(), s = vila.som, diz = (...x) => LOG.push([(performance.now() - z) / 1000, ...x]); for (const n of ['toca', 'musica', 'vinheta']) { const o = s[n]; s[n] = function (...a) { diz(n, ...a); return o.apply(s, a); }; } diz('musica', 'estrada', {}); await new Promise((r) => setTimeout(r, 400)); f.remove(); });
   await p.waitForTimeout(900); await p.evaluate(() => { const g = vila.grupos[1]; vila.folga = 0; void vila.encontra(g); });
   await p.locator('#menu.golpes button').first().waitFor();
+  if (process.argv.includes('vitrine')) { // `vitrine`: uma skill atrás da outra, cada uma com o seu dono, sem a luta andar
+    await p.evaluate(async () => {
+      const R = await import('/src/regras.js'), { luta } = vila, A = luta.A(), dono = {}, pausa = (ms) => new Promise((ok) => setTimeout(ok, ms)); for (const T of [R.PARCEIROS, R.FORMAS, R.MATO]) for (const x of Object.values(T)) for (const id of [...Object.values(x.aprende ?? {}).flat(), x.golpe, ...(x.golpes ?? [])].filter(Boolean)) dono[id] ??= [x.fig, x.nome];
+      document.getElementById('menu').style.visibility = document.querySelector('.conselho').style.visibility = 'hidden';
+      for (const id of ['sopro', 'respingo', 'raio', 'redemoinho', 'cascata', 'fogueira', 'lagoa', 'leque', 'corrente', 'atoleiro', 'brasa', 'chuva', 'aurora', 'temporal', 'mare', 'fornalha', 'tempestade', 'incendio']) { const x = R.GOLPES[id], [fig, nome] = dono[id], velho = A[1].fig; A[1].fig = fig; const q = x.alvo === 'time' ? [0, 1, 2] : x.alvo === 'todos' ? [3, 4, 5] : [4]; await luta.conta([{ tipo: 'golpe', k: 1, id, nome, alvos: q }, ...q.map((k) => (x.poder ? { tipo: 'dano', k, n: x.poder, vida: luta.L.u[k].vida, el: x.el, forte: x.poder >= 28 } : { tipo: 'cura', k, n: 24, vida: luta.L.u[k].vida }))]); await pausa(260); A[1].fig = velho; }
+    });
+    await p.waitForTimeout(600); fs.writeFileSync(D + '/sons.log.json', JSON.stringify(await p.evaluate(() => LOG))); const v = p.video(); await c.close(); fs.renameSync(await v.path(), D + '/cru.webm'); return void (await b.close());
+  }
   for (let g = 0; g < 9; g++) {
     await p.waitForFunction("document.querySelector('#menu.golpes button') || vila.modo !== 'luta' || document.querySelector('.resumo')"); if (!(await p.locator('#menu.golpes button').count())) break;
     const nome = await p.evaluate(() => vila.luta.L.u.reduce((a, u) => (u.vida > 0 && (!a || u.t < a.t) ? u : a), null).nome), n = await p.evaluate((nome) => { globalThis.VEZ ??= {}; VEZ[nome] = (VEZ[nome] ?? 0) + 1; for (const u of vila.luta.L.u) { if (u.vida <= 0) continue; u.folego = 6; u.max = Math.max(u.max, 150); u.vida = Math.max(u.vida, u.nosso ? 60 : 95); } return VEZ[nome]; }, nome);

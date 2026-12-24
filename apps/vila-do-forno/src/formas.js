@@ -1,19 +1,40 @@
 // As formas que os golpes desenham, em pixels do cenário. Cada uma recebe: g o desenho, p a partícula, k de 0 a 1 (quanto da vida dela já passou), c a cor de agora, x, y
+import { quadro, GAMAS } from './efeitos.js';
 const ESC = '#1c1024', PI2 = Math.PI * 2, ent = (k, a = 0.18) => Math.min(1, k / a), sai = (k, a = 0.3) => Math.min(1, (1 - k) / a);
 const trac = (g, pts, cor, l) => { g.strokeStyle = cor; g.lineWidth = l; g.beginPath(); pts.forEach(([a, b], i) => (i ? g.lineTo(a, b) : g.moveTo(a, b))); g.stroke(); };
 const cheio = (g, pts, cor) => { g.fillStyle = cor; g.beginPath(); for (const [a, b] of pts) g.lineTo(a, b); g.closePath(); g.fill(); };
 const bola = (g, x, y, rx, ry, cor) => { g.fillStyle = cor; g.beginPath(); g.ellipse(x, y, Math.max(0.5, rx), Math.max(0.5, ry), 0, 0, PI2); g.fill(); };
 const girado = (g, x, y, a, f) => { g.save(); g.translate(x, y); g.rotate(a); f(); g.restore(); };
-const zigue = (p, passos, abre) => { let s = Math.floor(p.s) + 1; const r = [[p.x, p.y]]; for (let i = 1; i < passos; i++) { s = (s * 9301 + 49297) % 233280; const q = i / passos, d = (s / 233280 - 0.5) * abre, l = Math.hypot(p.X - p.x, p.Y - p.y) || 1; r.push([p.x + (p.X - p.x) * q - ((p.Y - p.y) / l) * d, p.y + (p.Y - p.y) * q + ((p.X - p.x) / l) * d]); } r.push([p.X, p.Y]); return r; };
+// o relâmpago: quebra ao meio várias vezes, solta galhos, e tem um halo azul somado por fora do miolo branco
+const acaso = (n) => { let s = (Math.floor(n) * 7919 + 13) % 233280; return () => (s = (s * 9301 + 49297) % 233280) / 233280 - 0.5; };
+const quebra = (a, b, d, r) => { let L = [a, b]; while (d > 1.6) { const n = [L[0]]; for (let i = 1; i < L.length; i++) { const [x, y] = L[i - 1], [X, Y] = L[i], l = Math.hypot(X - x, Y - y) || 1, o = r() * d; n.push([(x + X) / 2 - ((Y - y) / l) * o, (y + Y) / 2 + ((X - x) / l) * o], L[i]); } L = n; d *= 0.52; } return L; };
+const relampago = (g, a, b, s, l = 1) => {
+  const r = acaso(s), dist = Math.hypot(b[0] - a[0], b[1] - a[1]), T = quebra(a, b, dist * 0.2 + 6, r), G = []; for (let i = 0; i < 4; i++) { const q = T[Math.floor((0.2 + (r() + 0.5) * 0.65) * T.length)], an = Math.atan2(b[1] - a[1], b[0] - a[0]) + (r() > 0 ? 1 : -1) * (0.5 + (r() + 0.5) * 0.7), c = dist * (0.12 + (r() + 0.5) * 0.2); G.push(quebra(q, [q[0] + Math.cos(an) * c, q[1] + Math.sin(an) * c], c * 0.3 + 3, r)); }
+  g.lineJoin = 'round'; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.3; trac(g, T, '#3c50ff', 13 * l); g.globalAlpha = 0.5; trac(g, T, '#5c88ff', 7 * l); for (const q of G) trac(g, q, '#4868ff', 4 * l); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; for (const q of G) { trac(g, q, '#a8ccff', 2 * l); trac(g, q, '#ffffff', 0.9 * l); } trac(g, T, '#b8d8ff', 4 * l); trac(g, T, '#ffffff', 2.2 * l);
+};
+const pinga = (g, x, y, l = 1) => g.fillRect(Math.round(x), Math.round(y), l, l);
+// o desenho do círculo de cada elemento: pontas da estrela, de quantas em quantas se liga, e os sinais em volta
+const RODA = { fogo: [6, 2, 3], agua: [8, 3, 4], gelo: [6, 2, 6], folha: [5, 2, 5], terra: [4, 1, 4], ceu: [7, 3, 7], luz: [8, 3, 8] };
 export const FORMAS = {
+  // um desenho de efeitos.png, quadro a quadro
+  quadros(g, p, k, c, x, y) { if (p.some && k > 1 - p.some) g.globalAlpha = (1 - k) / p.some; quadro(g, p.q, p.cor, k, x, y, p.vira); g.globalAlpha = 1; },
+  luz() {}, // só ilumina: quem pinta é a batalha.js, antes dos outros
+  // o círculo que se abre no chão, embaixo de quem prepara a skill
+  circulo(g, p, k) {
+    const a = ent(k, 0.22), al = sai(k, 0.3), [n, pu, m] = RODA[p.cor] ?? RODA.luz, G = GAMAS[p.cor] ?? GAMAS.luz, gi = p.t * 1.5, R = p.r * (0.35 + 0.65 * a), P = (an, r) => [p.x + Math.cos(an) * r, p.y + Math.sin(an) * r * 0.46], anel = (r, cor, l, falha = 0) => { g.fillStyle = cor; const N = Math.ceil(r * 5); for (let i = 0; i < N; i++) if (!falha || (i + Math.floor(p.t * 30)) % falha < falha - 2) pinga(g, ...P((i / N) * PI2, r), l); };
+    g.globalAlpha = al * 0.3; bola(g, p.x, p.y, R, R * 0.46, G[3]); g.globalAlpha = al; anel(R + 1.5, G[4], 2); anel(R, G[1], 2); anel(R * 0.84, G[2], 1, 9); g.fillStyle = G[1];
+    for (let i = 0; i < n; i++) { const [x0, y0] = P(gi + (i / n) * PI2, R * 0.82), [x1, y1] = P(gi + ((i + pu) / n) * PI2, R * 0.82), q = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let j = 0; j < q * a; j++) pinga(g, x0 + ((x1 - x0) * j) / q, y0 + ((y1 - y0) * j) / q); }
+    for (let i = 0; i < m; i++) { const [x, y] = P(-gi * 0.7 + (i / m) * PI2, R * 0.92); const u = Math.round(x), v = Math.round(y); for (const [c, w] of [[G[4], 4], [G[0], 2]]) { g.fillStyle = c; for (let j = -w; j <= w; j++) { const l = Math.round((w - Math.abs(j)) * 1.5); if (Math.abs(j) < w) g.fillRect(u - l, v + Math.round(j * 0.7), l * 2 + 1, 1); } } } g.globalAlpha = 1;
+  },
+  raio(g, p, k) { relampago(g, [p.x + (p.torto ?? 0), p.alto], [p.x, p.y], p.s + Math.floor(p.t / 0.045) * 37, k < 0.5 ? 1 : 0.65); },
   // o rasgo de uma garra: meia-lua que corre de uma ponta à outra
   corte(g, p, k, c, x, y) { girado(g, x, y, p.an, () => { g.scale(p.l, 1); const q = Math.min(1, k * 2.4), a0 = -1.15 + Math.max(0, k * 2.2 - 0.9), a1 = -1.15 + q * 2.3; if (a1 <= a0) return; for (const [cor, l, r] of [[ESC, 9, 0], [c, 6, 0], ['#ffffff', 3, 1]]) { g.fillStyle = cor; g.beginPath(); g.arc(-p.r * 0.55, 0, p.r + l * 0.35 + r, a0, a1); g.arc(-p.r * 0.55 - l * 0.7, 0, p.r - l * 0.1, a1, a0, true); g.fill(); } }); },
   dentes(g, p, k, c, x, y) { const f = k < 0.35 ? 1 - (k / 0.35) ** 2 : 0, r = p.r; g.globalAlpha = sai(k, 0.35); for (const s of [-1, 1]) { const b = y + s * (2 + f * 26); for (const [cor, o] of [[ESC, 2], [s < 0 ? '#ffffff' : p.c[1], 0]]) { g.fillStyle = cor; g.beginPath(); g.moveTo(x - r - o, b + s * (9 + o)); for (let i = 0; i < 4; i++) { const u = x - r + ((i + 0.5) / 4) * r * 2; g.lineTo(u - r / 4 - o * 0.4, b + s * 3); g.lineTo(u, b - s * (5 + o)); g.lineTo(u + r / 4 + o * 0.4, b + s * 3); } g.lineTo(x + r + o, b + s * (9 + o)); g.fill(); } } g.globalAlpha = 1; },
-  linha(g, p, k, c) { const z = zigue(p, 9, 26); trac(g, z, '#6080e0', 6); trac(g, z, '#a8d0ff', 3.5); trac(g, z, '#ffffff', 1.6); },
+  linha(g, p, k) { relampago(g, [p.x, p.y], [p.X, p.Y], p.s + Math.floor(p.t / 0.04) * 41, 0.8); },
   pena(g, p, k, c, x, y) { girado(g, x, y, p.reta ? p.an : p.an + Math.sin(p.t * 7) * 0.6, () => { const r = p.r; cheio(g, [[-r - 2, 0], [-r * 0.3, -r * 0.42 - 1], [r + 2, 0], [-r * 0.3, r * 0.42 + 1]], ESC); cheio(g, [[-r, 0], [-r * 0.3, -r * 0.36], [r, 0], [-r * 0.3, r * 0.36]], p.c[1]); cheio(g, [[-r * 0.6, 0], [-r * 0.2, -r * 0.3], [r, 0]], p.c[0]); }); },
   floco(g, p, k, c, x, y) { g.globalAlpha = sai(k); girado(g, x, y, p.an + p.t * 3, () => { for (const [cor, l] of [['#2c5c90', 3.4], [c, 1.6]]) for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI; trac(g, [[-Math.cos(a) * p.r, -Math.sin(a) * p.r], [Math.cos(a) * p.r, Math.sin(a) * p.r]], cor, l); } }); g.globalAlpha = 1; },
   coracao(g, p, k, c, x, y) { g.globalAlpha = sai(k); const r = p.r; for (const [cor, o] of [[ESC, 1.6], [p.c[1], 0]]) { bola(g, x - r * 0.5, y, r * 0.62 + o, r * 0.62 + o, cor); bola(g, x + r * 0.5, y, r * 0.62 + o, r * 0.62 + o, cor); cheio(g, [[x - r * 1.05 - o, y + r * 0.25], [x + r * 1.05 + o, y + r * 0.25], [x, y + r * 1.35 + o * 1.3]], cor); } g.fillStyle = p.c[0]; g.fillRect(x - r * 0.8, y - r * 0.3, 2, 2); g.globalAlpha = 1; },
-  orbe(g, p, k, c, x, y) { const r = p.r * (0.92 + 0.08 * Math.sin(p.t * 40)), n = p.c.length; bola(g, x, y, r + 2, r + 2, ESC); bola(g, x, y, r, r, p.c[n - 2]); bola(g, x - r * 0.1, y - r * 0.12, r * 0.74, r * 0.74, p.c[1]); bola(g, x - r * 0.22, y - r * 0.26, r * 0.4, r * 0.4, p.c[0]); },
+  orbe(g, p, k, c, x, y) { const r = p.r * (0.92 + 0.08 * Math.sin(p.t * 40)), n = p.c.length; bola(g, x, y, r + 1.5, r + 1.5, p.c[n - 1]); bola(g, x, y, r, r, p.c[n - 2]); bola(g, x - r * 0.1, y - r * 0.12, r * 0.74, r * 0.74, p.c[1]); bola(g, x - r * 0.22, y - r * 0.26, r * 0.4, r * 0.4, p.c[0]); },
   bruma(g, p, k, c, x, y) { g.globalAlpha = 0.62 * ent(k, 0.25) * sai(k, 0.45); const r = p.r * (0.6 + 0.55 * k); bola(g, x, y + r * 0.16, r, r * 0.74, p.c[Math.min(2, p.c.length - 1)]); bola(g, x - r * 0.1, y - r * 0.1, r * 0.78, r * 0.56, p.c[1]); g.globalAlpha = 1; },
   mancha(g, p, k, c, x, y) { g.globalAlpha = 0.42 * ent(k, 0.2) * sai(k); const q = 0.4 + 0.6 * ent(k, 0.25); bola(g, x, y, p.r * q, p.r * 0.4 * q, p.c[1]); g.globalAlpha *= 0.7; bola(g, x - p.r * 0.1, y - 1, p.r * 0.72 * q, p.r * 0.26 * q, p.c[0]); g.globalAlpha = 1; },
   // a língua do tamanduá e do sapo: vai, encosta e volta
