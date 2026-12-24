@@ -16,7 +16,7 @@ export function criaBatalha(arena, tela) {
   const toca = (a, n) => { a.anim = n; a.t0 = T; }, descansa = (u) => (u.vida <= 0 ? 'cansado' : u.ef.defende || u.ef.provoca ? 'protege' : 'parado');
   const dorme = (ms) => new Promise((ok) => setTimeout(ok, (apressa ? ms * 0.3 : ms) / vel));
   // cada ator é um bicho do mundo.js com: anim animação e quadro · branco clarão · some 0..1 · ox, oy deslocamento na tela · tx, ty para onde vai · x, y na tela
-  const alto = (a) => (a.fig % 2 && a.fig < 24 ? 58 : 42), meio = (a) => a.y - alto(a) * 0.42;
+  const alto = (a) => (a.fig % 2 && a.fig < 24 ? 51 : 46), meio = (a) => a.y - alto(a) * 0.42;
   const seta = (g, x, y, cor) => { const b = Math.round(Math.sin(T * 6) * 2); for (const [c, r] of [['#1c1024', 7], [cor, 4]]) { g.fillStyle = c; g.beginPath(); g.moveTo(x - r, y + b - r * 0.7); g.lineTo(x + r, y + b - r * 0.7); g.lineTo(x, y + b + r * 0.8); g.fill(); } };
   const passo = (dt) => {
     dt *= vel; if (congela > 0) { congela -= dt; dt *= 0.06; } T += dt; treme = Math.max(0, treme - dt * 2.2); clarao = Math.max(0, clarao - dt * 2.4); escuro += (escuroQuer - escuro) * Math.min(1, dt * 7);

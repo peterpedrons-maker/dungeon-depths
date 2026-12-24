@@ -11,5 +11,5 @@ if __name__=='__main__':
         im=Image.open(f'../public/{n}.png')
         for l,f in enumerate(fs):
             w,h,a=caixa(im,l); a**=.5; k='gente' if n=='gente' else 'moço' if n!='mato' and l%2 else 'broto'
-            ok={'gente':52<=h<=63,'broto':h<=42 and 22<=a<=28,'moço':h<=62 and 31<=a<=38}[k]; print(f'{f.__name__:11}{k:6} larg {w:3.0f}  alt {h:3.0f}  corpo {a:3.0f}  {"" if ok else "FORA DO PADRÃO"}'); ok or ruim.append(f.__name__)
+            ok={'gente':52<=h<=63,'broto':h<=47 and 25<=a<=30,'moço':h<=52 and 27<=a<=33}[k]; print(f'{f.__name__:11}{k:6} larg {w:3.0f}  alt {h:3.0f}  corpo {a:3.0f}  {"" if ok else "FORA DO PADRÃO"}'); ok or ruim.append(f.__name__)
     print('fora do padrão:',ruim or 'ninguém'); raise SystemExit(bool(ruim))

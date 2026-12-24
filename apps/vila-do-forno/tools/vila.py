@@ -3,7 +3,8 @@ import bpy, math, random, sys, json
 from math import sin, cos, pi, sqrt, atan2
 import numpy as np
 A=sys.argv[sys.argv.index('--')+1:]
-SS=int(A[0]); SPP=int(A[1]); OUT=A[2]; LUTA=len(A)>3 and A[3]=='luta'   # 'luta' = o fundo da batalha: câmera baixa dentro da praça, sem as barracas
+SS=int(A[0]); SPP=int(A[1]); OUT=A[2]; SEM='sem' in A or 'chao' in A; CHAO='chao' in A; ALTO=[0]; LUTA=len(A)>3 and A[3]=='luta'   # 'sem' = a camada de trás: árvores, casas e postes não aparecem, mas continuam fazendo sombra ('chao' = sem a sombra também, para o que fica debaixo deles)
+#   # 'luta' = o fundo da batalha: câmera baixa dentro da praça, sem as barracas
 W,H,PPM=1080,1020,36   # 36 pixels por metro: uma pessoa tem ~1,8 m, e a porta, 2,06 m
 R=random.Random(7)
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -60,6 +61,10 @@ M=dict(plaster=mat('plaster',.9,.2,1.3), brick=mat('brick',.85,.16,1.2,tex='bric
  glaze=mat('glaze',.38,.1,2,coat=.5), wood=mat('wood',.75,.15,2,tex='wood'), plain=mat('plain',.7,.12,3), grass=mat('grass',.95,.35,1.4),
  leaf=mat('leaf',.8,.1,1), cloth=mat('cloth',.95,.08,3), glow=mat('glow',.6,0,emit=3.2), dark=mat('dark',.95,0), water=mat('water',.25,.12,.5))
 
+def some(ob,alto):
+    if SEM and alto:
+        ob.visible_camera=False
+        if CHAO: ob.visible_shadow=ob.visible_diffuse=ob.visible_glossy=False
 # ── malha com cor por face e UV em metros ──
 class MB:
     def __init__(s): s.v=[];s.f=[];s.c=[];s.uv=[]
@@ -73,7 +78,7 @@ class MB:
         if merge:
             import bmesh; bm=bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=1e-4); bmesh.ops.recalc_face_normals(bm,faces=bm.faces); bm.to_mesh(me); bm.free()
         if smooth: me.polygons.foreach_set('use_smooth',[True]*len(me.polygons))
-        ob.pass_index=R.randint(1,30000); return ob
+        ob.pass_index=R.randint(1,30000); some(ob,ALTO[0]); return ob
 def rot(x,y,a): return x*cos(a)-y*sin(a), x*sin(a)+y*cos(a)
 def boxf(mb,cx,cy,z0,sx,sy,sz,c,a=0,taper=1):
     P=[]
@@ -150,12 +155,12 @@ ICO={}
 def ball(p,r,c,m='plain',sub=2):
     if sub not in ICO:
         bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=sub,radius=1); o=bpy.context.object; ICO[sub]=([tuple(v.co) for v in o.data.vertices],[tuple(f.vertices) for f in o.data.polygons]); bpy.data.objects.remove(o)
-    c=lin(c) if isinstance(c,str) else c; mb=BALLS.setdefault(m,([],[],[])); V,Fc=ICO[sub]; i=len(mb[0])
+    c=lin(c) if isinstance(c,str) else c; mb=BALLS.setdefault((m,bool(ALTO[0])),([],[],[])); V,Fc=ICO[sub]; i=len(mb[0])
     mb[0].extend((p[0]+r*x,p[1]+r*y,p[2]+r*z) for x,y,z in V); mb[1].extend(tuple(i+k for k in f) for f in Fc); mb[2].extend([(c[0],c[1],c[2],1)]*len(Fc))
 BALLS={}
 def flushballs():
-    for m,(v,f,c) in BALLS.items():
-        me=bpy.data.meshes.new('b'); me.from_pydata(v,[],f); a=me.color_attributes.new('Col','FLOAT_COLOR','CORNER'); a.data.foreach_set('color',[x for k in c for x in k*3]); me.materials.append(M[m]); me.polygons.foreach_set('use_smooth',[True]*len(f)); sc.collection.objects.link(bpy.data.objects.new('b',me))
+    for (m,alto_),(v,f,c) in BALLS.items():
+        me=bpy.data.meshes.new('b'); me.from_pydata(v,[],f); a=me.color_attributes.new('Col','FLOAT_COLOR','CORNER'); a.data.foreach_set('color',[x for k in c for x in k*3]); me.materials.append(M[m]); me.polygons.foreach_set('use_smooth',[True]*len(f)); ob=bpy.data.objects.new('b',me); some(ob,alto_); sc.collection.objects.link(ob)
 
 # ── vegetação: folhas soltas em volta de esferas ──
 def leaves(mb,p,r,cnt,cols,s=.17,sq_=1):
@@ -230,6 +235,14 @@ def house(x,y,z,r,h,n,wall,rc,doorA=None,wins=(),rh=2.2,kind='dome',base='#a8604
     if chim: cx,cy=x+chim[0],y+chim[1]; lathe(cx,cy,z+h,[(.3,0),(.26,chim[2]),(.36,chim[2]+.1),(.36,chim[2]+.25),(.2,chim[2]+.25),(.18,chim[2])],'#b8684a','brick',14)
 F,S=-pi/2,0.0   # as duas direções que a câmera vê: -y (esquerda da tela, ao sol) e +x (direita, na sombra)
 
+def alto(f):   # marca uma peça como alta: alguém pode passar atrás dela
+    def g(*a,**k):
+        ALTO[0]+=1
+        try: return f(*a,**k)
+        finally: ALTO[0]-=1
+    return g
+tree,house,lamp=map(alto,(tree,house,lamp))
+
 # ══ O TERRENO ══
 Z2,Z3=2.4,4.8
 def ground(x0,x1,y0,y1,z,m,c,depth): 
@@ -284,6 +297,7 @@ def mosaic(cx,cy,z,r):
             mb.q([(cx+(a)*cos(t),cy+a*sin(t),z) for a,t in((r0+g,t0),(r1-g,t0),(r1-g,t1),(r0+g,t1))],vary(lin(col),.16))
     mb.build('glaze'); mb=MB(); mb.q([(cx+(r+.06)*cos(t*pi/32),cy+(r+.06)*sin(t*pi/32),z-.012) for t in range(64)],lin('#6a5650')); mb.build('plain')
 mosaic(1.2,-.4,.03,3.7)
+ALTO[0]=1   # a fonte
 lathe(1.2,-.4,0,[(1.5,0),(1.5,.5),(1.62,.52),(1.62,.66),(1.3,.66),(1.28,.3)],['#b8684a','#e8dcc0','#e8dcc0','#e8dcc0','#5a4a50'],'brick',36); lathe(1.2,-.4,.5,[(1.29,0),(.01,.001)],'#2fb3b0','water',36); OBST.append((1.2,-.4,1.85,0))
 for k,(s,c,b,z) in enumerate(((.72,'#1f8f8f','#f0c060',.45),(.5,'#d98a2b','#f0e2c0',1.68),(.33,'#b8405a','#f0e2c0',2.52))): pot(1.2,-.4,z,s,c,b,False)
 mb=MB()
@@ -293,6 +307,7 @@ for k in range(10):
         w=.05; mb.q([(1.2+r0*cos(a-w/r0*.7),-.4+r0*sin(a-w/r0*.7),z0),(1.2+r0*cos(a+w/r0*.7),-.4+r0*sin(a+w/r0*.7),z0),(1.2+r1*cos(a+w/r1),-.4+r1*sin(a+w/r1),z1),(1.2+r1*cos(a-w/r1),-.4+r1*sin(a-w/r1),z1)],lin('#dffcf8'))
     ball((1.2+1.05*cos(a),-.4+1.05*sin(a),.52),.1,'#ffffff','plain',1)
 mb.build('plain')
+ALTO[0]=0
 # ponte sobre o canal
 def bridge(y):
     mb=MB(); k=10; w=1.0; f=lambda t:.05+.42*sin(pi*t)
@@ -317,6 +332,7 @@ house(10.0,2.4,0,1.45,2.55,2,'#f2c8a4',(P1,P2),F,[(S,1.35,True)],1.7,'dome',dc='
 house(6,24,Z2-0,2.2,2.5,6,'#f0dcb8',(G1,G2),F,[(S,1.5,True)],2.3,'cone')
 
 # ══ O GRANDE FORNO (a garrafa) ══
+ALTO[0]=1
 kx,ky=-8.6,14.6; OBST.append((kx,ky,3.4,Z2)); hK=[(3.0,0),(3.05,.9),(3.0,2.2),(2.6,3.6),(1.95,4.9),(1.35,6.2),(1.0,7.6),(.92,8.8)]
 lathe(kx,ky,Z2,hK,'#b8603e','brick',44); lathe(kx,ky,Z2,[(3.25,0),(3.25,.4),(3.05,.5)],'#dccaa6','plain',44)
 def kr(z): return float(np.interp(z,[p[1] for p in hK],[p[0] for p in hK]))
@@ -332,6 +348,7 @@ mb=MB(); P=[(-.55,.12),(.55,.12)]+[(.55*cos(t*pi/10),1.2+.55*sin(t*pi/10)) for t
 for z in(3.3,5.7):
     for a in(F+.55,S-.55): p=onwall(kx,ky,kr(z),a,0,Z2+z,.02,2); ball(p,.2,'#ff9a40','glow')
 L=bpy.data.lights.new('f','POINT'); L.energy=260; L.color=(1,.45,.15); L.shadow_soft_size=.4; o=bpy.data.objects.new('f',L); o.location=(kx+.1,ky-4.1,Z2+1); sc.collection.objects.link(o)
+ALTO[0]=0
 # lenha e jarros do forno
 for i in range(3):
     for j in range(4-i): 
@@ -352,6 +369,7 @@ def stall(x,y,z,a,c1,c2,goods):
     mb.build('cloth')
     for i in range(9): u,v=rot(-1.2+.3*i,R.uniform(-.35,.1),a); (pot(x+u,y+v,z+.8,.17,R.choice(GC),R.choice(GC),False) if goods=='pot' else [ball((x+u+R.uniform(-.1,.1),y+v+R.uniform(-.25,.25),z+.9),.13,goods[i%len(goods)]) for _ in range(4)])
     for s in(-1,0,1): u,v=rot(s,0,a); OBST.append((x+u,y+v,.95,z))
+stall=alto(stall)
 stall(-3.4,-5.2,0,0,'#d8483c','#fff0d8','pot'); stall(1.4,-6.3,0,0,'#1f8f8f','#fff0d8',['#ff7a3a','#ffd24a','#8cc850','#d8384a']); crate(-1.2,-6.7,0,.7,.2); crate(-1.1,-6.8,.7,.55,.6); crate(3.7,-7.0,0,.65,.1)
 pots(-5.6,-3.4,0,7,.7); pots(4.9,4.6,0,5,.6); pots(9.6,-7.4,0,5,.6)
 tree(-5.0,3.6,0,2.4,1.25); lathe(-5.0,3.6,0,[(1.05,0),(1.05,.4),(.9,.44),(.86,.3),(0,.32)],['#b8684a','#e8dcc0','#e8dcc0','#5a8a3c'],'brick',30); OBST.append((-5,3.6,1.25,0)); flowers(-5,3.6,.36,.8,16)
@@ -397,6 +415,7 @@ def bunting(p,q,sag=.6):
     for i in range(n):
         a,b=P[i],P[i+1]; mb.q([a,b,(b[0],b[1],b[2]-.04),(a[0],a[1],a[2]-.04)],lin('#5a4030')); m=[(a[k]+b[k])/2 for k in range(3)]; mb.q([[a[k]+(b[k]-a[k])*.15 for k in range(3)],[a[k]+(b[k]-a[k])*.85 for k in range(3)],(m[0],m[1],m[2]-.42)],lin(cs[i%5]))
     mb.build('cloth')
+bunting=alto(bunting)
 if not LUTA: bunting((-8.4,-4.6,Z2+2.9),(-3.0,-2.6,2.7)); bunting((-3.0,-2.6,2.7),(5.2,-3.4,2.7),.5); bunting((4.7,2.0,2.7),(1.6,10.7,Z2+2.7),.6)
 
 flushballs()

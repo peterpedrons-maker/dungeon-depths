@@ -50,15 +50,14 @@ Testados todos os treinos possíveis, em quatro jeitos de cuidar: nos nove inici
 
 ## 3. A régua dos tamanhos
 
-Para o mundo não ficar estranho, cada fase tem um tamanho. `tools/mede.py` confere.
+**Decisão do Pedro: evoluir não faz crescer.** A forma nova é mais forte, mais bonita e mais detalhada, mas do **mesmo tamanho**; às vezes um pouquinho
+maior, nunca gigante. A diferença entre as fases se mostra em cor, chifre, asa, cauda, armadura e efeito, não em altura. `tools/mede.py` confere.
 
 | Quem | Altura no mapa |
 |---|---|
 | Pessoa | 54 a 61 pixels (uma porta tem 64) |
-| Broto | até 40, uns 2/3 de uma pessoa |
-| 1ª evolução | até 60, mais ou menos uma pessoa |
-| 2ª evolução | até 78 |
-| 3ª evolução e guardiões | até 90 |
+| Broto e bichinhos do mato | até 47 |
+| 1ª, 2ª e 3ª evolução, e guardiões | até 52 (mesmo corpo; os pixels a mais são chifre, orelha ou asa) |
 
 ## 4. O mundo (proposta)
 
