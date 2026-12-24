@@ -62,7 +62,7 @@ class Membro:
     def __init__(s,r): s.r=r
     def __enter__(s): s.v=s.r.mb; s.r.mb=s.v or s.r._novo(); return s.r
     def __exit__(s,*a): s.r.mb=s.v
-def render(rig,yaw,pisca=False):
+def render(rig,yaw,pisca=False,boca=False):
     c_,s_=cos(yaw),sin(yaw); V=np.array([[c_,s_,0],[s_*sin(PH),-c_*sin(PH),cos(PH)],[-s_*cos(PH),c_*cos(PH),sin(PH)]])
     N=CELL*SS; ps=sorted(rig.p,key=lambda P:P['mb']); D=np.zeros((len(ps),44)); u1=ESC*TAM[0]
     for q,P in zip(D,ps):
@@ -119,6 +119,7 @@ def render(rig,yaw,pisca=False):
         R_=RAMP[MATS[mm[y,x]]]; out[y,x,:3]=R_[tq[y,x]] if tq[y,x]>=0 else LINHA(R_[0]); out[y,x,3]=255
     # olhos
     for c,nn,kind in rig.eyes:
+        if boca and kind in('smile','mouth'): kind='aberta'
         p=V@c; q=V@nn; fx=q[2]; X0=p[0]+CELL/2; Y0=GY-p[1]; 
         if fx<.12: continue
         x,y=int(math.floor(X0)),int(math.floor(Y0))
@@ -154,7 +155,7 @@ EYES=dict( # [de frente, de lado]
  feraG=[['kkk.','ayka','.aaa'],['kkk','ayk','.aa']], geloG=[['kkk.','cwkc','.ccc'],['kkk','cwk','.cc']], brasaG=[['kkk.','ywky','.yyy'],['kkk','ywk','.yy']],
  doce=[['.kkk','kwwk','kwak','kaak','.yy.'],['kkk','kww','kwa','kaa','.y.']], calmo=[['.kkk','kwwk','kwpk','kppk','.cc.'],['kkk','kww','kwp','kpp','.c.']], ouro=[['yyyy','ywwk','ywkk','ykkk','.aa.'],['yyy','yww','ywk','ykk','.a.']],
  bravo=[['kk...','akkk.','.wak.','.aak.','..y..'],['kk..','kkkk','.wak','.aak','..y.']], frio=[['kk...','ckkk.','.wck.','.cck.','..b..'],['kk..','kkkk','.wck','.cck','..b.']], fogo=[['kk...','ykkk.','.wyk.','.yak.','..r..'],['kk..','kkkk','.wyk','.yak','..r.']],
- blush=[['hh'],['h']], nose=[['nn'],['n']], mouth=[['mm'],['m']], smile=[['m.m','.m.'],['m']])
+ aberta=[['kkkk','kmmk','krrk','.kk.'],['kkk','kmk','krk','.kk']], blush=[['hh'],['h']], nose=[['nn'],['n']], mouth=[['mm'],['m']], smile=[['m.m','.m.'],['m']])
 # ── texturas (em coordenadas do volume) ──
 def _solto(k,f): f.solto=k; return f   # textura de peças que se encostam mas continuam uma a uma (telhas, cachos)
 def strands(f=7,a=.9): return lambda u:a*np.sin(np.arctan2(u[...,0],u[...,1])*f+2*u[...,2])
