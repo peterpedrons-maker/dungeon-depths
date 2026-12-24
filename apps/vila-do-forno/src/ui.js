@@ -11,6 +11,7 @@ export const comIco = (n, t, cl = '') => { const e = el('span', 'comico ' + cl);
 // o painel de fala: com retrato, se quem fala é gente (fotos.gente devolve o retrato pelo nome)
 export const diz = (t, quem, ...mais) => { const r = quem ? fotos.gente?.(quem) : null, c = el('span', 'fala'); if (quem) c.append(el('b', '', quem + (r ? '' : ': '))); c.append(t, ...mais.map((m) => el('small', '', m))); msgEl.replaceChildren(...(r ? [r] : []), c); msgEl.classList.toggle('gente', !!r); if (r) som.toca('fala', { v: 0.9 }); };
 const dicaEl = el('p', 'dica'); dicaEl.hidden = true; menu.before(dicaEl); const dica = (t) => { dicaEl.hidden = !t; dicaEl.textContent = t ?? ''; };
+export const semPainel = () => { menu.className = ''; msgEl.replaceChildren(); };
 export const limpa = () => { menu.replaceChildren(); dica(); };
 export const msg = (...x) => { msgEl.classList.remove('gente'); msgEl.replaceChildren(...x); };
 // opção: { ico ícone, som efeito do clique, t título, s explicação, el elemento (a cor da beirada), custo fôlego, foto ou fotos = figuras, cl classe, v valor, nao desligada, barra 0..1 }

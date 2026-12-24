@@ -23,7 +23,7 @@ sozinho no aparelho.
   pixel a pixel. Ninguém é pintado por cima do que está na frente: quem passa atrás de uma
   árvore, casa ou barraca continua atrás, e **ela some inteira, ficando só o pé** (`pecas`, `refaz`). Volta quando a pessoa sai de trás.
   De um lugar para o outro se vai **andando** (`passagens`). Uma peça com `nome` é um portão: aberto, some de vez, com os obstáculos dele. Lugar com `escuro` é pintado à luz de quem anda, das piras e dos cogumelos.
-- `src/batalha.js`: a luta por cima do cenário, com o palco na tela inteira (`enche`, `cheia` e `postos`, em `mundo.js`; a classe `lutando` no CSS): as animações em `ANIM`, golpes, partículas, as etiquetas de cada bicho ( a fila das vezes, as escolhas, a evolução).
+- `src/batalha.js`: a luta por cima do cenário, com a câmera mais perto (`enche`, `cheia` e `postos`, em `mundo.js`; a classe `lutando` no CSS): as animações em `ANIM`, golpes, partículas, as etiquetas de cada bicho ( a fila das vezes, as escolhas, a evolução).
 - `src/mapa.js`: a aba Mapa (as regiões, os lugares, as nuvens e o zoom). O plano do mundo: `MUNDO.md`.
 - `src/som.js`: a música de cada lugar (continua de onde parou), a da luta, as vinhetas (a música abaixa enquanto tocam), o ambiente e os efeitos. Só liga no
   primeiro toque na tela, porque os navegadores exigem. Volumes em Menu → Som e o botão no canto do palco.
@@ -73,5 +73,5 @@ Mudou um lugar em `src/mapa.js`? Rode `node lugares.mjs` antes de refazer a maqu
 `node evolui.mjs` confere os caminhos da evolução; `python3 mede.py`, a régua dos tamanhos; `node comitiva.cjs`, se os companheiros guardam distância;
 `node mapa.cjs` abre a aba Mapa em vários momentos; `node viagem.cjs` faz a viagem a Nogueiral pelos botões e mede se tudo se alcança a pé;
 `node raizes.cjs` atravessa a masmorra inteira, das piras ao chefe, e mede o que se alcança a cada portão;
-`node som.cjs`, se a música, as vinhetas e os efeitos tocam na hora certa; `node some.cjs`, se o que está na frente some e depois volta igual. Com `npm run dev` no ar,
+`node som.cjs`, se a música, as vinhetas e os efeitos tocam na hora certa; `node visao.cjs` (e `node visao.cjs pe`, no celular), se em cada luta de cada lugar dá para ver todo mundo; `node some.cjs`, se o que está na frente some e depois volta igual. Com `npm run dev` no ar,
 `node joga.cjs comeco`, `lutas`, `nogueiral` e `celular` jogam pelos botões, do menu à evolução; as fotos saem em `/tmp`.

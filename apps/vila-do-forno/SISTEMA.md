@@ -10,6 +10,9 @@
 - **Evoluir não faz crescer:** mais forte, mais bonito e mais detalhado, do mesmo tamanho.
 - **Evoluiu, ficou evoluído para sempre.** Nada de evoluir no meio da luta.
 - Os adversários são **bichinhos fofos**, não objetos.
+- **Tudo em tela cheia:** andando, o cenário ocupa a tela, com o objetivo num canto, o time no outro e o botão de agir só quando há com quem. Na conversa a câmera
+  sobe, para quem fala não ficar atrás do painel.
+- **Na luta, nada tapa ninguém:** árvore, casa ou barraca que cubra um pedaço de qualquer um some, e ninguém é posto atrás de cerca ou cesto.
 - **A tela da luta:** o cenário ocupa a tela inteira; a vida fica no pé de cada bicho, o plano do adversário num balão em cima dele, e embaixo só uma barra fina
   de comandos, que some durante os golpes (o Pedro achou ruim a versão com seis fichas nos cantos e o painel grande).
 - **Na luta, um time fica de frente para o outro.** Música, efeitos sonoros e uma interface de RPG, com ícones.

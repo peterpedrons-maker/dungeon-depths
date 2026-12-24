@@ -1,7 +1,7 @@
 // A LUTA NO PRÓPRIO CENÁRIO: conta, um por um, os acontecimentos que saem de regras.js. Quem pinta os bichos é o mundo.js;
 // aqui ficam os golpes, as partículas, as fichas, a fila das vezes e as escolhas
 import * as R from './regras.js';
-import { el, ico, foto, diz, msg, limpa, escolhe, botoes, segue } from './ui.js';
+import { el, ico, foto, diz, msg, semPainel, limpa, escolhe, botoes, segue } from './ui.js';
 import { som } from './som.js';
 // a vozinha de cada Feito: uma das dez gravações, mais grave nos evoluídos
 export const voz = (fig, o = {}) => (fig === 37 ? som.toca('vozgrande', o) : som.toca('voz' + (1 + ((fig * 7) % 10)), { ...o, r: (o.r ?? 1) * (R.evoluida(fig) ? 0.84 : 1.04) * (0.96 + Math.random() * 0.08) }));
@@ -170,7 +170,7 @@ export function criaBatalha(arena, tela) {
     return p;
   };
   const luta = async (time, mato, itens, campo, heroi) => { // campo.monta() some com todo mundo e devolve os seis atores já no lugar
-    L = R.criaLuta(time, mato, itens); nums = []; pts = []; impactos = []; escuro = escuroQuer = congela = 0; mira = null; ativo = -1; apressa = false; limpa();
+    L = R.criaLuta(time, mato, itens); nums = []; pts = []; impactos = []; escuro = escuroQuer = congela = 0; mira = null; ativo = -1; apressa = false; limpa(); semPainel();
     const ns = [...new Set(mato.map((m) => R.MATO[m.id].nome))]; diz(campo.fala ?? `${ns.length > 1 ? ns.slice(0, -1).join(', ') + ' e ' + ns.at(-1) + ' querem' : `Três ${R.plural(ns[0])} querem`} brincar de luta!`);
     A = await campo.monta(L.u); A.forEach((a, k) => Object.assign(a, { k, nosso: k < 3, vida: L.u[k].vida, anim: L.u[k].vida > 0 ? 'parado' : 'cansado', t0: T - k * 0.21, quadro: 0, ox: 0, oy: 0, tx: 0, ty: 0, pressa: 13, branco: 0, some: 1, foi: false }));
     arena.hidden = false; montaFichas(); mostra(); for (const a of A) { estoura(a, 'luz', 8); if (a.vida > 0) { toca(a, 'pulinho'); voz(a.fig, { v: 0.6, t: 0.1 + a.k * 0.14, ...lado(a) }); } } await dorme(900); diz(`${R.vez(L).nome} é mais rápido e começa.`); await dorme(700);
