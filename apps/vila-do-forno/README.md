@@ -23,7 +23,7 @@ sozinho no aparelho.
   pixel a pixel. Ninguém é pintado por cima do que está na frente: quem passa atrás de uma
   árvore, casa ou barraca continua atrás, e **ela some inteira, ficando só o pé** (`pecas`, `refaz`). Volta quando a pessoa sai de trás.
   De um lugar para o outro se vai **andando** (`passagens`). Uma peça com `nome` é um portão: aberto, some de vez, com os obstáculos dele. Lugar com `escuro` é pintado à luz de quem anda, das piras e dos cogumelos.
-- `src/batalha.js`: a luta por cima do cenário (as animações em `ANIM`, golpes, partículas, fichas, a fila das vezes, as escolhas, a evolução).
+- `src/batalha.js`: a luta por cima do cenário, com o palco na tela inteira (`enche`, `cheia` e `postos`, em `mundo.js`; a classe `lutando` no CSS): as animações em `ANIM`, golpes, partículas, as etiquetas de cada bicho ( a fila das vezes, as escolhas, a evolução).
 - `src/mapa.js`: a aba Mapa (as regiões, os lugares, as nuvens e o zoom). O plano do mundo: `MUNDO.md`.
 - `src/som.js`: a música de cada lugar (continua de onde parou), a da luta, as vinhetas (a música abaixa enquanto tocam), o ambiente e os efeitos. Só liga no
   primeiro toque na tela, porque os navegadores exigem. Volumes em Menu → Som e o botão no canto do palco.

@@ -10,15 +10,17 @@ export const ico = (n, cl = '') => { const i = el('span', 'ico ' + cl), [x, y] =
 export const comIco = (n, t, cl = '') => { const e = el('span', 'comico ' + cl); e.append(ico(n), el('span', '', t)); return e; };
 // o painel de fala: com retrato, se quem fala é gente (fotos.gente devolve o retrato pelo nome)
 export const diz = (t, quem, ...mais) => { const r = quem ? fotos.gente?.(quem) : null, c = el('span', 'fala'); if (quem) c.append(el('b', '', quem + (r ? '' : ': '))); c.append(t, ...mais.map((m) => el('small', '', m))); msgEl.replaceChildren(...(r ? [r] : []), c); msgEl.classList.toggle('gente', !!r); if (r) som.toca('fala', { v: 0.9 }); };
-export const limpa = () => menu.replaceChildren();
+const dicaEl = el('p', 'dica'); dicaEl.hidden = true; menu.before(dicaEl); const dica = (t) => { dicaEl.hidden = !t; dicaEl.textContent = t ?? ''; };
+export const limpa = () => { menu.replaceChildren(); dica(); };
+export const msg = (...x) => { msgEl.classList.remove('gente'); msgEl.replaceChildren(...x); };
 // opção: { ico ícone, som efeito do clique, t título, s explicação, el elemento (a cor da beirada), custo fôlego, foto ou fotos = figuras, cl classe, v valor, nao desligada, barra 0..1 }
 export function botoes(ops, clique, cl = '') {
-  menu.className = cl;
+  menu.className = cl; dica();
   menu.replaceChildren(...ops.map((o, i) => {
     const b = el('button', o.cl ?? ''); b.type = 'button'; if (o.el) b.dataset.e = o.el; if (o.foto !== undefined) { b.append(foto(o.foto)); b.classList.add('comfoto'); } else if (o.ico) b.append(ico(o.ico, o.el ? 'placa' : '')); if (o.fotos) { const f = el('span', 'trio'); f.append(...o.fotos.map((x) => foto(x))); b.append(f); }
-    const d = el('span', 'txt'), t = el('strong', '', o.t); if (o.nv) t.append(el('i', 'nv', 'Nv ' + o.nv)); if (o.custo !== undefined) { const c = el('i', 'custo'); c.setAttribute('aria-label', o.custo ? `gasta ${o.custo} de fôlego` : 'devolve 2 de fôlego'); if (o.custo) c.append(...Array.from({ length: o.custo }, () => ico('folego', 'mini'))); else { c.textContent = '+2'; c.append(ico('folego', 'mini')); c.classList.add('mais'); } t.append(c); }
+    const d = el('span', 'txt'), t = el('strong', '', o.t); if (o.nv) t.append(el('i', 'nv', 'Nv ' + o.nv)); if (o.custo !== undefined) { const c = el('i', 'custo'); c.setAttribute('aria-label', o.custo ? `gasta ${o.custo} de fôlego` : 'devolve 2 de fôlego'); c.textContent = o.custo || '+2'; c.append(ico('folego', 'mini')); c.classList.toggle('mais', !o.custo); t.append(c); }
     d.append(t); if (o.barra !== undefined) { const v = el('span', 'vida'), n = el('span'); n.style.width = o.barra * 100 + '%'; n.dataset.n = o.barra > 0.5 ? 'a' : o.barra > 0.22 ? 'b' : 'c'; v.append(n); d.append(v); } if (o.s) d.append(el('small', '', o.s)); if (o.preco !== undefined) { const c = el('i', 'preco', String(o.preco)); c.prepend(ico('moeda', 'mini')); t.append(c); } b.append(d);
-    b.disabled = !!o.nao; if (o.preso !== undefined) b.setAttribute('aria-pressed', o.preso); b.dataset.k = i + 1; b.onclick = () => { som.toca(o.som ?? (o.v === null || o.ico === 'voltar' ? 'volta' : 'clica')); clique(o.v, b); }; b.onpointerenter = (e) => e.pointerType === 'mouse' && !b.disabled && som.toca('passa'); return b;
+    b.disabled = !!o.nao; if (o.preso !== undefined) b.setAttribute('aria-pressed', o.preso); b.dataset.k = i + 1; b.onclick = () => { som.toca(o.som ?? (o.v === null || o.ico === 'voltar' ? 'volta' : 'clica')); clique(o.v, b); }; b.onpointerenter = (e) => { if (e.pointerType !== 'mouse') return; if (o.dica) dica(o.dica); o.sobre?.(true); if (!b.disabled) som.toca('passa'); }; b.onpointerleave = () => { if (o.dica) dica(); o.sobre?.(false); }; if (o.dica) { b.onfocus = () => b.matches(':focus-visible') && dica(o.dica); b.onblur = () => dica(); } return b;
   }));
 }
 export const escolhe = (ops, cl) => new Promise((ok) => botoes(ops, (v) => { limpa(); ok(v); }, cl));

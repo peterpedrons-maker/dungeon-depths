@@ -10,6 +10,8 @@
 - **Evoluir não faz crescer:** mais forte, mais bonito e mais detalhado, do mesmo tamanho.
 - **Evoluiu, ficou evoluído para sempre.** Nada de evoluir no meio da luta.
 - Os adversários são **bichinhos fofos**, não objetos.
+- **A tela da luta:** o cenário ocupa a tela inteira; a vida fica no pé de cada bicho, o plano do adversário num balão em cima dele, e embaixo só uma barra fina
+  de comandos, que some durante os golpes (o Pedro achou ruim a versão com seis fichas nos cantos e o painel grande).
 - **Na luta, um time fica de frente para o outro.** Música, efeitos sonoros e uma interface de RPG, com ícones.
 - **Vai-se a todo lugar andando.** O mapa-múndi só guia; transporte mais rápido, talvez, bem mais para a frente.
 
@@ -17,7 +19,7 @@ O resto desta página são os detalhes, e pode mudar.
 
 ## A luta
 
-- **Status:** Vida, Força (golpes de corpo), Defesa, Rapidez e Saber (skills e cura). A faixa «Vez» mostra quem age nas próximas vezes; golpes pesados demoram mais para a vez voltar.
+- **Status:** Vida, Força (golpes de corpo), Defesa, Rapidez e Saber (skills e cura). As carinhas no alto mostram quem age nas próximas vezes; golpes pesados demoram mais para a vez voltar.
 - **O adversário avisa** o golpe e o alvo antes de agir. É daí que vem a estratégia: proteger quem vai apanhar, atrasar quem ia bater, derrubar antes.
 - **Fôlego** (0 a 6): o golpe simples devolve 2, os fortes gastam de 1 a 6. Proteger devolve 2 e corta o dano pela metade.
 - **Golpes** num só, nos três, num amigo ou no time inteiro: dano, cura, escudo, chamar os golpes para si, atrasar, ofuscar, acelerar.

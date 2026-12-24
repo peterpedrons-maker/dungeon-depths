@@ -1,7 +1,7 @@
 // A LUTA NO PRÓPRIO CENÁRIO: conta, um por um, os acontecimentos que saem de regras.js. Quem pinta os bichos é o mundo.js;
 // aqui ficam os golpes, as partículas, as fichas, a fila das vezes e as escolhas
 import * as R from './regras.js';
-import { el, ico, foto, diz, limpa, escolhe, botoes, segue } from './ui.js';
+import { el, ico, foto, diz, msg, limpa, escolhe, botoes, segue } from './ui.js';
 import { som } from './som.js';
 // a vozinha de cada Feito: uma das dez gravações, mais grave nos evoluídos
 export const voz = (fig, o = {}) => (fig === 37 ? som.toca('vozgrande', o) : som.toca('voz' + (1 + ((fig * 7) % 10)), { ...o, r: (o.r ?? 1) * (R.evoluida(fig) ? 0.84 : 1.04) * (0.96 + Math.random() * 0.08) }));
@@ -14,8 +14,8 @@ const ANIM = {
   cansado: [[24, 25, 26, 27], 0.3, true], alegre: [[28, 29, 30, 31, 32, 33], 0.085, true], pulinho: [[28, 29, 30, 31, 32, 33], 0.08, 'parado'], protege: [[34, 34, 34, 34, 35], 0.3, true],
 };
 export function criaBatalha(arena, tela) {
-  const ladoN = el('div', 'fichas nossa'), ladoD = el('div', 'fichas dele'), filaEl = el('div', 'fila'); arena.replaceChildren(ladoN, ladoD, filaEl);
-  let L = null, vel = 1, T = 0, treme = 0, clarao = 0, nums = [], pts = [], A = [], fichas = [], apressa = false, mira = null, ativo = -1, congela = 0, escuro = 0, escuroQuer = 0, impactos = [];
+  const filaEl = el('div', 'fila'), etiquetas = el('div', 'etiquetas'); arena.replaceChildren(etiquetas, filaEl);
+  let L = null, vel = 1, T = 0, treme = 0, clarao = 0, nums = [], pts = [], A = [], fichas = [], apressa = false, mira = null, foco = null, ativo = -1, congela = 0, escuro = 0, escuroQuer = 0, impactos = [];
   const toca = (a, n) => { a.anim = n; a.t0 = T; }, descansa = (u) => (u.vida <= 0 ? 'cansado' : u.ef.defende || u.ef.provoca ? 'protege' : 'parado');
   const dorme = (ms) => new Promise((ok) => setTimeout(ok, (apressa ? ms * 0.3 : ms) / vel));
   // cada ator é um bicho do mundo.js com: anim animação e quadro · branco clarão · some 0..1 · ox, oy deslocamento na tela · tx, ty para onde vai · x, y na tela
@@ -46,14 +46,14 @@ export function criaBatalha(arena, tela) {
     const r = Math.max(1, Math.round(p.r * (1 - k * 0.55))); g.fillRect(x - (r >> 1), y - (r >> 1), r, r); if (p.brilho && r > 3) { g.fillStyle = p.c[0]; g.fillRect(x - (r >> 1) + 1, y - (r >> 1) + 1, r >> 1, r >> 1); }
   };
   const porCima = (g, AW, AH) => { // depois que o mundo pintou o cenário e os bichos
-    g.textAlign = 'center'; g.lineJoin = 'round';
+    g.textAlign = 'center'; g.lineJoin = 'round'; if (L) segueBichos(AW);
     for (const a of A) {
       const u = L?.u[a.k]; if (!u || a.foi) continue;
       if (a.vida <= 0) { if (!u.nosso) continue; g.font = '16px "Jersey 15",monospace'; g.fillStyle = '#fff8d8'; g.strokeStyle = '#1c1024'; g.lineWidth = 3; for (const f of [0, 0.5]) { const z = (T * 0.5 + a.k * 0.3 + f) % 1; g.globalAlpha = 1 - z; g.strokeText('z', a.x + 14 + z * 8, a.y - 32 - z * 20); g.fillText('z', a.x + 14 + z * 8, a.y - 32 - z * 20); } g.globalAlpha = 1; continue; }
       if (u.ef.escudo || u.ef.defende || u.ef.provoca || u.ef.espelho) { const c = u.ef.espelho ? '#d8b0ff' : u.ef.provoca ? '#ffd84c' : '#a8f0ff', h = alto(a); g.strokeStyle = c; g.lineWidth = 2; g.globalAlpha = 0.6 + 0.3 * Math.sin(T * 4); g.beginPath(); g.ellipse(a.x, a.y - h * 0.42, h * 0.52, h * 0.58, 0, 0, 7); g.stroke(); g.fillStyle = c; g.globalAlpha *= 0.16; g.fill(); g.globalAlpha = 0.9; g.fillStyle = '#ffffff'; const q = T * 1.6; g.fillRect(Math.round(a.x + Math.cos(q) * h * 0.52), Math.round(a.y - h * 0.42 + Math.sin(q) * h * 0.58), 3, 3); g.globalAlpha = 1; }
       if (u.ef.forte && Math.random() < 0.12) pts.push({ x: a.x + (Math.random() - 0.5) * 30, y: a.y - 4, vx: 0, vy: -46, g: 0, t: 0, v: 0.6, r: 3, c: CORES.fogo }); if (u.ef.agil && Math.random() < 0.12) pts.push({ x: a.x - 14, y: a.y - Math.random() * 34, vx: -50, vy: 0, g: 0, t: 0, v: 0.3, r: 3, c: CORES.agua });
       if (u.ef.fraco) for (const f of [0, 2.1, 4.2]) { g.fillStyle = '#fff4b0'; const q = T * 4 + f; g.fillRect(Math.round(a.x + Math.cos(q) * 14) - 1, Math.round(a.y - alto(a) + Math.sin(q) * 5), 3, 3); }
-      if (a.k === ativo) seta(g, a.x, a.y - alto(a) - 5, '#ffd84c'); else if (mira?.includes(a.k)) seta(g, a.x, a.y - alto(a) - 5, u.nosso ? '#8cf09c' : '#ff7860');
+      if (a.k === ativo) seta(g, a.x, a.y - alto(a) - 5, '#ffd84c'); else if (mira?.includes(a.k)) { const so = foco === null || foco === a.k; seta(g, a.x, a.y - alto(a) - (u.nosso ? 5 : 26), u.nosso ? '#8cf09c' : '#ff7860'); if (so) { g.strokeStyle = u.nosso ? '#8cf09c' : '#ff7860'; g.lineWidth = 2; g.globalAlpha = 0.65 + 0.35 * Math.sin(T * 7); g.beginPath(); g.ellipse(a.x, a.y - 2, 24, 10, 0, 0, Math.PI); g.stroke(); g.globalAlpha = 1; } }
     }
     for (const p of pts) if (p.t >= 0) forma(g, p, p.t / p.v);
     for (const m of impactos) { // o clarão do choque: uma estrela de pontas finas e um risco
@@ -86,12 +86,19 @@ export function criaBatalha(arena, tela) {
   const lado = (a) => ({ p: (a.x / tela.width - 0.5) * 1.1 }), um = (n, k) => n + (1 + Math.floor(Math.random() * k));
 
   // ── fichas e a fila das vezes ──
-  const montaFichas = () => { fichas = L.u.map((u) => { const f = el('div', 'ficha'), nome = el('b'), nv = el('span'), barra = el('span', 'vida'), en = el('span'), num = el('small'), pe = el('div', 'pe'); f.dataset.e = u.el; barra.append(en); const t = el('div', 'topo'), i = ico(u.el, 'mini'); t.append(i, nome, nv); f.append(t, barra, pe); if (u.nosso) f.append(num); (u.nosso ? ladoN : ladoD).append(f); return { f, i, nome, nv, en, num, pe }; }); };
+  // cada bicho leva a sua etiqueta no pé (elemento, nome, vida; nos nossos, o fôlego) e, no adversário, um balão em cima com o que ele vai fazer e em quem
+  const montaFichas = () => { etiquetas.replaceChildren(); fichas = L.u.map((u) => { const f = el('div', 'etq ' + (u.nosso ? 'nosso' : 'dele')), nome = el('b'), nv = el('span', 'nv'), barra = el('span', 'vida'), en = el('span'), pe = el('div', 'pips'), bal = el('div', 'plano'), t = el('div', 'topo'), i = el('span'); barra.append(en); t.append(i, nome, nv); f.append(t, barra); if (u.nosso) f.append(pe); else etiquetas.append(bal); etiquetas.append(f); return { f, i, nome, nv, en, pe, bal }; }); };
+  const cor3 = (p) => (p > 0.5 ? 'a' : p > 0.22 ? 'b' : 'c'), alvoDe = (u) => { const x = R.GOLPES[u.plano.id], casco = L.u.find((o) => o.nosso && o.ef.provoca); return x.alvo === 'um' && casco ? casco : u.plano.alvo === null ? null : L.u[u.plano.alvo]; };
   const mostra = () => {
-    L.u.forEach((u, i) => { const f = fichas[i], a = A[i], p = Math.max(0, a.vida / u.max); f.nome.textContent = u.nome; f.nv.textContent = 'Nv ' + u.nivel; f.en.style.width = p * 100 + '%'; f.en.dataset.n = p > 0.5 ? 'a' : p > 0.22 ? 'b' : 'c'; f.num.textContent = `${a.vida}/${u.max}`; f.f.classList.toggle('fora', a.vida <= 0); f.f.classList.toggle('ja', i === ativo);
-      if (u.nosso) f.pe.replaceChildren(...Array.from({ length: R.FOLEGO_MAX }, (_, k) => ico('folego', 'mini' + (k < u.folego ? '' : ' vazio')))); else { const x = R.GOLPES[u.plano.id], b = u.plano.alvo === null ? null : L.u[u.plano.alvo], casco = L.u.find((o) => o.nosso && o.ef.provoca); f.pe.replaceChildren(...(a.vida <= 0 ? ['foi descansar'] : [ico(x.alvo === 'todos' ? 'tres' : !x.poder ? 'defesa' : x.custo || x.forte ? x.el : 'forca', 'mini'), `${x.nome} → ${x.alvo === 'todos' ? 'os três' : x.alvo === 'si' ? 'em si' : x.alvo === 'um' && casco ? casco.nome : b?.nome ?? ''}`])); f.pe.classList.toggle('forte', !!x.forte && a.vida > 0); } });
-    filaEl.replaceChildren(el('em', '', 'Vez'), ...(L.fim ? [] : R.fila(L)).map((u, i) => { const e = el('span', (u.nosso ? 'nosso' : 'dele') + (i ? '' : ' ja')), n = u.nome.match(/ (\d)$/)?.[1]; e.title = u.nome; e.append(foto(u.fig, 116)); if (n) e.append(el('b', '', n)); return e; }));
+    L.u.forEach((u, i) => { const f = fichas[i], a = A[i], p = Math.max(0, a.vida / u.max); f.i.replaceChildren(ico(u.el, 'mini')); f.nome.textContent = u.nome; f.nv.textContent = u.nivel; f.en.style.width = p * 100 + '%'; f.en.dataset.n = cor3(p); f.f.classList.toggle('fora', a.vida <= 0); f.f.classList.toggle('ja', i === ativo);
+      if (u.nosso) f.pe.replaceChildren(...Array.from({ length: R.FOLEGO_MAX }, (_, k) => el('i', k < u.folego ? 'c' : '')));
+      else { const x = R.GOLPES[u.plano.id], b = alvoDe(u), foi = a.vida <= 0; f.bal.hidden = f.f.hidden = foi; f.bal.title = foi ? '' : `${u.nome} vai usar ${x.nome} em ${x.alvo === 'todos' ? 'todos os três' : x.alvo === 'si' ? 'si' : b?.nome ?? ''}`; f.bal.classList.toggle('forte', !!x.forte); f.bal.replaceChildren(ico(!x.poder ? 'defesa' : x.custo || x.forte || x.alvo === 'todos' ? x.el : 'forca', 'mini'), ...(x.alvo === 'todos' ? L.u.filter((o) => o.nosso && o.vida > 0) : x.alvo === 'si' || !b ? [] : [b]).map((o) => foto(o.fig, 116))); } });
+    filaEl.replaceChildren(...(L.fim ? [] : R.fila(L)).slice(0, 7).map((u, i) => { const e = el('span', (u.nosso ? 'nosso' : 'dele') + (i ? '' : ' ja')), n = u.nome.match(/ (\d)$/)?.[1]; e.title = u.nome; e.append(foto(u.fig, 116)); if (n) e.append(el('b', '', n)); return e; }));
   };
+  // as etiquetas andam junto com os bichos, a cada quadro
+  const segueBichos = (AW) => { const k = tela.clientWidth / AW; A.forEach((a, i) => { const f = fichas[i]; if (!f || !a.x) return; const x = Math.round(a.x * k), pe = Math.round((a.y + 5) * k), al = a.foi ? 0 : a.some; f.f.style.transform = `translate(${x}px,${pe}px) translateX(-50%)`; f.f.style.opacity = al; if (!a.nosso) { f.bal.style.transform = `translate(${x}px,${Math.round((a.y - alto(a) - 5) * k)}px) translate(-50%,-100%)`; f.bal.style.opacity = al; } }); };
+  // o cartão de quem está na vez, à esquerda dos comandos
+  const cartao = (u) => { const c = el('span', 'quem'), t = el('span', 'txt'), l = el('b', '', u.nome), v = el('span', 'vida'), n = el('span'), f = el('span', 'folego'); l.append(' ', el('i', 'nv', 'Nv ' + u.nivel)); n.style.width = (u.vida / u.max) * 100 + '%'; n.dataset.n = cor3(u.vida / u.max); v.append(n); f.append(...Array.from({ length: R.FOLEGO_MAX }, (_, k) => ico('folego', 'mini' + (k < u.folego ? '' : ' vazio')))); f.setAttribute('aria-label', `fôlego ${u.folego} de ${R.FOLEGO_MAX}`); t.append(l, v, el('small', '', `${u.vida} / ${u.max}`), f); c.append(foto(u.fig, 116), t); msg(c); };
   const conta = async (ev) => {
     for (let i = 0; i < ev.length; i++) {
       const e = ev[i], a = A[e.k];
@@ -123,20 +130,20 @@ export function criaBatalha(arena, tela) {
 
   // ── as escolhas ──
   let clicado = null; tela.addEventListener('click', (ev) => { if (!L) return; apressa = true; if (!clicado) return; const r = tela.getBoundingClientRect(), x = ((ev.clientX - r.left) * tela.width) / r.width, y = ((ev.clientY - r.top) * tela.height) / r.height; let m = null; for (const a of A) { if (!clicado.ks.includes(a.k)) continue; const d = Math.hypot(a.x - x, a.y - 22 - y); if (d < 34 && (!m || d < m[0])) m = [d, a.k]; } if (m) clicado.f(m[1]); });
-  const aponta = (lista, sobre, titulo) => new Promise((ok) => {
-    mira = lista.map((u) => u.k); diz(titulo); const fim = (k) => { mira = null; clicado = null; limpa(); ok(k); }; clicado = { ks: mira, f: fim };
-    botoes([...lista.map((u) => ({ t: u.nome, s: sobre(u), el: u.el, barra: u.vida / u.max, foto: u.fig, v: u.k })), { t: 'Voltar', ico: 'voltar', cl: 'aux', v: null }], fim, 'tres');
+  const aponta = (lista, sobre, titulo, extra) => new Promise((ok) => {
+    mira = lista.map((u) => u.k); foco = null; diz(titulo, '', ...(extra ? [extra] : [])); const fim = (k) => { mira = foco = null; clicado = null; limpa(); ok(k); }; clicado = { ks: mira, f: fim };
+    botoes([...lista.map((u) => ({ t: u.nome, s: sobre(u), el: u.el, barra: u.vida / u.max, foto: u.fig, sobre: (q) => { foco = q ? u.k : null; }, v: u.k })), { t: 'Voltar', ico: 'voltar', cl: 'aux', v: null }], fim, 'alvo');
   });
   const minhaVez = async (u) => {
     let avisou = false;
     for (;;) {
-      mostra(); diz(`O que ${u.nome} faz?`); if (!avisou) { avisou = true; som.toca('vez'); }
-      const ops = u.golpes.map((id) => { const x = R.GOLPES[id]; return { t: x.nome, s: (x.poder ? `${R.ELEMENTOS[x.el].nome} ${x.poder}${x.alvo === 'todos' ? ' nos três' : ''}. ` : '') + x.diz, el: x.el, ico: x.el, custo: x.custo, nao: !R.podeUsar(u, id), v: { tipo: 'golpe', id } }; });
+      mostra(); cartao(u); if (!avisou) { avisou = true; som.toca('vez'); }
+      const ops = u.golpes.map((id) => { const x = R.GOLPES[id]; return { t: x.nome, s: x.poder ? `Dano ${x.poder}${x.alvo === 'todos' ? ' ×3' : ''}` : x.cura ? 'Cura' : 'Ajuda', dica: `${x.diz} ${x.custo ? `Gasta ${x.custo} de fôlego.` : 'Devolve 2 de fôlego.'}`, el: x.el, ico: x.el, custo: x.custo, nao: !R.podeUsar(u, id), v: { tipo: 'golpe', id } }; });
       const tem = Object.values(L.itens).reduce((a, b) => a + b, 0);
-      ops.push({ t: 'Proteger', s: 'Metade do dano até a próxima vez.', custo: 0, ico: 'defesa', cl: 'aux', v: { tipo: 'defender' } }, { t: 'Mochila', s: `${tem} ${tem === 1 ? 'item' : 'itens'}`, ico: 'mochila', cl: 'aux', nao: !tem, v: 'item' }, { t: 'Sair da luta', s: 'Volta para o caminho.', ico: 'sair', cl: 'aux', v: { tipo: 'fugir' } });
+      ops.push({ t: 'Proteger', dica: 'Metade do dano até a próxima vez, e devolve 2 de fôlego.', ico: 'defesa', cl: 'aux', v: { tipo: 'defender' } }, { t: 'Mochila', dica: `${tem} ${tem === 1 ? 'item' : 'itens'} para usar na luta.`, ico: 'mochila', cl: 'aux', nao: !tem, v: 'item' }, { t: 'Sair da luta', dica: 'Volta para o caminho, sem ganhar nada.', ico: 'sair', cl: 'aux', v: { tipo: 'fugir' } });
       let v = await escolhe(ops, 'golpes'); apressa = false;
-      if (v === 'item') { diz('O que usar?'); const id = await escolhe([...Object.entries(R.ITENS).map(([k, x]) => ({ t: `${x.nome} ×${L.itens[k] ?? 0}`, s: x.diz, ico: k, nao: !L.itens[k] || !R.alvosItem(L, k).length, v: k })), { t: 'Voltar', ico: 'voltar', cl: 'aux', v: null }], 'tres'); if (!id) continue; const k = await aponta(R.alvosItem(L, id), (o) => `${o.vida}/${o.max} · fôlego ${o.folego}`, 'Em quem?'); if (k === null) continue; v = { tipo: 'item', id, alvo: k }; }
-      if (v.tipo === 'golpe') { const lista = R.alvosDe(L, u, v.id), x = R.GOLPES[v.id]; if (lista) { let k = lista[0].k; if (lista.length > 1) k = await aponta(lista, (o) => (x.alvo === 'aliado' ? `${o.vida}/${o.max} de vida` : `${R.ELEMENTOS[o.el].nome}${{ 1.5: ' · forte contra ele!', 0.67: ' · ele resiste' }[R.encaixe(x.el, o.el)] ?? ''}`), `${x.nome}: em quem?`); if (k === null) continue; v.alvo = k; } }
+      if (v === 'item') { diz('O que usar?'); const id = await escolhe([...Object.entries(R.ITENS).map(([k, x]) => ({ t: `${x.nome} ×${L.itens[k] ?? 0}`, s: x.diz, ico: k, nao: !L.itens[k] || !R.alvosItem(L, k).length, v: k })), { t: 'Voltar', ico: 'voltar', cl: 'aux', v: null }], 'alvo'); if (!id) continue; const k = await aponta(R.alvosItem(L, id), (o) => `${o.vida}/${o.max} · fôlego ${o.folego}`, 'Em quem?'); if (k === null) continue; v = { tipo: 'item', id, alvo: k }; }
+      if (v.tipo === 'golpe') { const lista = R.alvosDe(L, u, v.id), x = R.GOLPES[v.id]; if (lista) { let k = lista[0].k; if (lista.length > 1) k = await aponta(lista, (o) => (x.alvo === 'aliado' ? `${o.vida}/${o.max} de vida` : `${R.ELEMENTOS[o.el].nome}${{ 1.5: ' · forte contra ele!', 0.67: ' · ele resiste' }[R.encaixe(x.el, o.el)] ?? ''}`), `${x.nome}: em quem?`, x.diz); if (k === null) continue; v.alvo = k; } }
       ativo = -1; await conta(R.age(L, v)); return;
     }
   };
@@ -150,7 +157,7 @@ export function criaBatalha(arena, tela) {
   const decide = async (a, u, antes) => {
     const v = R.viraria(u.ref); diz(`${antes} está pronto para evoluir!`, '', 'Quem evolui fica evoluído para sempre. Dá para esperar e treinar mais.');
     if (!(await escolhe([{ t: 'Evoluir agora', s: R.caminhos(u.ref)[0].id === v ? `Vai virar ${R.FORMAS[v].nome}` : 'Vai virar outra coisa...', ico: 'evoluir', cl: 'ouro acao', v: 1 }, { t: 'Esperar', s: 'Pergunto no próximo nível', ico: 'relogio', cl: 'aux', v: 0 }], 'tres'))) return;
-    R.evolui(u.ref); await evolucao(a, u.ref, antes); u.nome = R.nomeDe(u.ref); u.fig = R.figDe(u.ref); u.el = R.dados(u.ref).el; fichas[u.k].f.dataset.e = u.el; mostra(); const x = R.GOLPES[R.FORMAS[v].golpe]; diz(`${u.nome} aprendeu ${x.nome}!`, '', `${R.ELEMENTOS[u.el].nome} · ${R.FORMAS[v].papel}`); await segue('Continuar', x.diz);
+    R.evolui(u.ref); await evolucao(a, u.ref, antes); u.nome = R.nomeDe(u.ref); u.fig = R.figDe(u.ref); u.el = R.dados(u.ref).el; mostra(); const x = R.GOLPES[R.FORMAS[v].golpe]; diz(`${u.nome} aprendeu ${x.nome}!`, '', `${R.ELEMENTOS[u.el].nome} · ${R.FORMAS[v].papel}`); await segue('Continuar', x.diz);
   };
   const colhe = async () => {
     const p = R.premio(L), ns = L.u.filter((u) => u.nosso); R.contaLuta(L); R.guardaVida(L); for (const u of ns) { const a = A[u.k]; if (!u.vida) u.ref.vida = Math.round(u.max * 0.2); a.vida = R.vidaDe(u.ref); toca(a, 'alegre'); a.t0 -= a.k * 0.13; } ativo = -1; mostra(); // quem cansou levanta com um pouco de vida
@@ -166,7 +173,7 @@ export function criaBatalha(arena, tela) {
     L = R.criaLuta(time, mato, itens); nums = []; pts = []; impactos = []; escuro = escuroQuer = congela = 0; mira = null; ativo = -1; apressa = false; limpa();
     const ns = [...new Set(mato.map((m) => R.MATO[m.id].nome))]; diz(campo.fala ?? `${ns.length > 1 ? ns.slice(0, -1).join(', ') + ' e ' + ns.at(-1) + ' querem' : `Três ${R.plural(ns[0])} querem`} brincar de luta!`);
     A = await campo.monta(L.u); A.forEach((a, k) => Object.assign(a, { k, nosso: k < 3, vida: L.u[k].vida, anim: L.u[k].vida > 0 ? 'parado' : 'cansado', t0: T - k * 0.21, quadro: 0, ox: 0, oy: 0, tx: 0, ty: 0, pressa: 13, branco: 0, some: 1, foi: false }));
-    arena.hidden = false; ladoN.replaceChildren(); ladoD.replaceChildren(); montaFichas(); mostra(); for (const a of A) { estoura(a, 'luz', 8); if (a.vida > 0) { toca(a, 'pulinho'); voz(a.fig, { v: 0.6, t: 0.1 + a.k * 0.14, ...lado(a) }); } } await dorme(900); diz(`${R.vez(L).nome} é mais rápido e começa.`); await dorme(700);
+    arena.hidden = false; montaFichas(); mostra(); for (const a of A) { estoura(a, 'luz', 8); if (a.vida > 0) { toca(a, 'pulinho'); voz(a.fig, { v: 0.6, t: 0.1 + a.k * 0.14, ...lado(a) }); } } await dorme(900); diz(`${R.vez(L).nome} é mais rápido e começa.`); await dorme(700);
     while (!L.fim) { const u = R.vez(L); ativo = u.k; mostra(); if (u.nosso) await minhaVez(u); else { await dorme(260); ativo = -1; await conta(R.ageMato(L)); } }
     const como = L.fim; let p = null; if (como === 'venceu') p = await colhe(); else { R.contaLuta(L); R.guardaVida(L); if (como === 'perdeu') { som.musica(null, { s: 0.4 }); void som.vinheta('derrota'); diz(`Os três cansaram. ${heroi} leva todo mundo no colo para o Brás.`); await segue(); } }
     arena.hidden = true; L = null; A = []; return { como, moedas: p?.moedas ?? 0 };
