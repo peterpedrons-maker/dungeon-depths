@@ -2784,6 +2784,26 @@ A porta tem cinco linhas de chamas e pede **1 3 3 2 2**. O dado pousado numa pla
 
 Depois: a laje desce; suba a escada até o altar, faça o ritual (a linha 5, ATRAVESSAR, a face 6) e saia pela porta do oeste. O elevador de pedra sobe sozinho com quem pisa nele, até o corredor da beira.
 
+### Cap. 6, s1 — Papel em Pé, «Folha de Rosto» (a descoberta do Atravessar; faixa 2; `?cap6=1&ir=papelempe`; `tools/verify_c6_papelempe.mjs`)
+A porta diz **PLACA ACIMA**, sem marca. A placa está no alto da cela do sudoeste, com uma pedra em cima. Lâmina com frase se atravessa; a lisa, não.
+1. Com **NÃO (6)**, arremesse na lâmina em frente do patamar, desça e atravesse. Recolha o dado.
+2. Da cela do meio, risque a lâmina do oeste, atravesse e recolha.
+3. Arremesse o NÃO na **pedra** do alto: ela deixa de pesar, e a placa sobe.
+4. Troque para **DE NOVO (1)** e recolha: o eco segura a pedra riscada.
+5. Volte com o NÃO: risque a lâmina do oeste, passe, recolha; risque a do norte, passe, recolha.
+6. Na porta, **Tentar abrir**.
+- Riscar a frase da porta não abre: a Casa recusa. Quem para **dentro** de uma lâmina pode recolher o dado sem que ela se feche (encurta o caminho).
+
+### Cap. 6, s2 — Por um Triz, «Loja de Louça» (o dado e o Peso; faixa 4; `?cap6=1&ir=porumtriz`; `tools/verify_c6_porumtriz.mjs`)
+A porta, do outro lado do vão: **PLACA UM ABAIXO · PLACA DOIS ABAIXO · PLACA TRÊS ACIMA**. A riscada se desfaz; a queda fica.
+1. **Peso (2)** na placa UM; recolha com o **DE NOVO (1)** (o eco a segura, e a calha pende para o vão).
+2. **NÃO (6)** na prateleira de **baixo**: a pedra pequena vai para cima da lâmina do vão. Recolha com o **DE NOVO** (o eco passa para a prateleira).
+3. **NÃO** na lâmina do vão: a pequena cai nele. Recolha: a lâmina não volta em cima dela, e o vão fica aberto.
+4. **NÃO** na prateleira de **cima**: a grande cai na placa DOIS. Recolha.
+5. Na alcova do leste, **NÃO** na pedra da placa TRÊS; recolha com o **DE NOVO**.
+6. **Peso** na placa UM, e deixe o dado lá.
+7. Passe pelo vão, ao lado da pedra, e **Tente abrir**.
+
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
 | # | Quando | Glifo | Resposta certa (as outras opções) |

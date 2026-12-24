@@ -17,6 +17,7 @@
 import * as THREE from 'three';
 import { FOG_PARS, fogFade, fxClock, fxDim, share, withFog } from '../fx';
 import { ENTAO_FACE, entaoDeslizando, entaoEcoNasce, entaoEcoSumiu } from './entao';
+import { NAO_FACE, naoEcoNasce, naoEcoSumiu, naoNega } from './nao';
 import type { DieState, Room } from '../types';
 
 export interface EcoInit {
@@ -179,6 +180,7 @@ function desfaz() {
   old.mat.uniforms.uGone.value = t;
   oldHide = t + 0.8;
   now = null;
+  naoEcoSumiu(); // (docs/REGRAS_FACES.md §4: a riscada que ele segurava se desfaz com ele)
   entaoEcoSumiu(); // (docs/REGRAS_FACES.md §3.1, regra 4: o rastro que ele segurava se apaga com ele)
   cx?.sfx.echoGone?.(); // (o som dele se desfazendo, §200)
 }
@@ -194,6 +196,7 @@ export function ecoAoRecolher(): boolean {
   now = { room: cx.dieRoom, face: cx.thrownFace, pos: cx.dieP.clone(), born: t };
   nasceram++;
   if (now.face === ENTAO_FACE) entaoEcoNasce(); // (o eco do ENTÃO lembra o rastro inteiro)
+  if (now.face === NAO_FACE) naoEcoNasce(); // (o eco do NÃO segura a riscada)
   cur.pts.position.copy(cx.toW(cx.dieRoom, now.pos.clone()));
   // (só o giro em volta do eixo de cima: o número fica sempre na face de cima, como o dado o mostrava)
   ECO_E.setFromQuaternion(cx.worldDie.quaternion, 'YXZ');
@@ -214,10 +217,13 @@ export function ecoEm(idx: number): { here: boolean; face: number; pos: THREE.Ve
   if (old && old.pts.visible && fxClock.value > oldHide) old.pts.visible = false; // (o velho já se desfez)
   const aqui = !!now && now.room === idx;
   VISTO.here = aqui;
-  VISTO.face = aqui ? now!.face : 0;
+  VISTO.face = aqui && !naoNega(idx) ? now!.face : 0; // (docs/REGRAS_FACES.md §4.2: o eco riscado está ali e não faz nada)
   VISTO.pos = aqui ? now!.pos : FAR;
   return VISTO;
 }
+
+// (engine/nao.ts) o eco que está na sala `idx`, faça ele ou não
+export const ecoBruto = (idx: number) => (now && now.room === idx ? now : null);
 
 // a sala `idx` recomeçou (a recusa, o recomeçar da sala): o eco dela vai junto. Sem `idx`, qualquer eco (o jogo novo)
 export function ecoLimpar(idx?: number) {

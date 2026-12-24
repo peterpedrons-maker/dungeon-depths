@@ -273,6 +273,39 @@ print('── o orçamento ──')
 for k, v in ORC.items():
     print('  %-22s %d%s: %s' % (k, len(v), ' de %d' % PEDIDO[k] if k in PEDIDO else '', '; '.join('s%s %s' % (s, t) if s[0].isdigit() else '%s %s' % (s, t) for s, t in v)))
 
+# ══ NO JOGO (como o JOGO5 da planta do capítulo 5): as salas que já existem, com a caixa, a porta e a entrada nas coordenadas LOCAIS de cada uma ══
+rot4 = G5['rot4']
+ANTES = len(problems)
+JOGO6 = {  # a sala: (o nome no jogo, o giro, a origem no plano, a caixa local x0 x1 z0 z1, a porta, a entrada)
+    # (papel em pé; entra-se pelo LESTE, num patamar a +2 (-128), vindo do portão PEQUENO do abismo; sai-se pela parede do norte, no chão (-130). A
+    # fresta da lâmina lisa fica na parede do oeste, em z -2,5 (112,5 do mundo))
+    '1': ('Papel em Pé', 'N', (29.0, 115.0), (-7.0, 7.0, -18.0, 0.0), ('B', 0.0), ('R', -15.0)),
+    # (por um triz; entra-se pelo SUL, num patamar a +2 (-130), vindo da s1; sai-se pela parede do norte, no chão (-132), para a s3)
+    '2': ('Por um Triz', 'N', (28.0, 93.0), (-8.0, 8.0, -18.0, 0.0), ('B', -2.0), ('F', 1.0)),
+}
+for k, (nm, d, (ox, oy), (lx0, lx1, lz0, lz1), (es, ea), (ns, na)) in JOGO6.items():
+    r = C6[k]
+    P = lambda lx, lz: (ox + rot4(d, lx, lz)[0], oy + rot4(d, lx, lz)[1])
+    pts = [P(lx0, lz0), P(lx1, lz1)]
+    rect = (min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts))
+    if any(abs(a - b) > 0.01 for a, b in zip(rect, r.rect())):
+        warn('A SALA %s NO JOGO NÃO CAI NA CAIXA DA PLANTA: %s × %s' % (k, rect, r.rect()))
+    door = {'B': (ea, lz0), 'L': (lx0, ea), 'R': (lx1, ea), 'F': (ea, lz1)}[es]
+    ent = {'F': (na, lz1), 'L': (lx0, na), 'R': (lx1, na), 'B': (na, lz0)}[ns]
+    if math.dist(P(*door), r.door()[0]) > 0.01 or math.dist(P(*ent), r.entrance()[0]) > 0.01:
+        warn('A PORTA OU A ENTRADA DA SALA %s NO JOGO NÃO BATE COM A PLANTA: %s %s × %s %s' % (k, P(*door), P(*ent), r.door()[0], r.entrance()[0]))
+JS6 = os.path.join(HERE, '..', '..', 'src', 'scene', 'planta_cap6.json')
+print('── no jogo (src/scene/planta_cap6.json) ──')
+print('  ' + ', '.join('s%s %s' % (k, v[0]) for k, v in JOGO6.items()) + (' (caixas, portas e entradas batem com a planta)' if len(problems) == ANTES else ''))
+if len(problems) > ANTES:
+    print('\n'.join(problems[ANTES:]))
+else:
+    import json
+    with _open(JS6, 'w') as fh:  # (o 0 de cada sala é o chão dela; a aba do caderno é uma só, a do capítulo: L)
+        json.dump({'_': 'gerado por tools/planta/planta_cap6.py (não edite à mão)',
+                   'salas': [{'n': nm, 'd': d, 'x': ox, 'z': oy, 'andar': 'L', 'saida': [es, ea], 'entrada': [ns, na], 'y': C6[k].floor}
+                             for k, (nm, d, (ox, oy), _b, (es, ea), (ns, na)) in JOGO6.items()]}, fh, ensure_ascii=False, indent=1)
+
 if ONLY_CHECK or not OUT:
     sys.exit(1 if problems else 0)
 

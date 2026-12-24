@@ -9,6 +9,8 @@
 //  · ?cap4=1&ir=museu   (docs/cap4/puzzles.md §18) a volta à Biblioteca, na entrada do Museu dos Nomes, com a Troca na mão (a gema `museu`); e
 //    ?cap5=1&ir=seguir: a volta a «O Fogo que Corre» com o Deslizar (docs/cap5/puzzles.md §17)
 //    ?cap4=1&ir=museupeso, antes da Troca (só a folha p22, com o Peso)
+//  · ?cap6=1&ir=<sala>  uma sala do capítulo 6 (ir=papelempe, ir=porumtriz), com o 5 terminado e o Atravessar na mão. ?cap6=1&ir=abismo: diante do lago,
+//                       com o Atravessar também: o portão PEQUENO sobe para quem chega nele
 // É um jogo de teste: NADA vai para o aparelho (o espaço, os marcos, o caderno e as perguntas ficam só na memória, scene.ts), e o salvamento de
 // verdade do jogador fica como estava. Sem ?cap3=1, `IR` é null e nada daqui roda.
 import * as THREE from 'three';
@@ -17,7 +19,7 @@ import { METADES, metadeDe, mundo } from './constants';
 import { diary } from '../../story/diary';
 import { roomTitle } from '../../story/roomnames';
 import type { Text } from '../../i18n';
-import { CAP4, CAP5 } from '../plan';
+import { CAP4, CAP5, CAP6 } from '../plan';
 import type { Place } from '../place';
 import type { Room } from '../types';
 
@@ -102,9 +104,14 @@ export function irStart(cx: IrCtx, ir: string | null = new URLSearchParams(locat
   const cap4 = metadeDe(idx) === 1;
   if (cap4) for (const f of ['cap3', 'troca', 'passagem3'] as const) progress.set(f);
   // (?cap5=1&ir=<sala>) numa sala do capítulo 5: o 4 terminado e o Deslizar na mão (a face do capítulo 5)
-  const cap5 = cx.rooms[idx].chapter === 5;
+  // (?cap6=1&ir=<sala>) e numa do 6: também o 5 terminado e o Atravessar na mão
+  const cap6 = cx.rooms[idx].chapter === 6;
+  if (cap6) for (const f of ['atravessar', 'cap5', 'fim5'] as const) progress.set(f);
+  const cap5 = cap6 || cx.rooms[idx].chapter === 5;
   if (cap5) for (const f of ['cap4', 'fim4', 'deslizar'] as const) progress.set(f);
-  if (cx.hasDie) cx.applyFace(cap5 || seguir ? 5 : cap4 || key === 'museu' ? 4 : key === 'museupeso' ? 2 : 1); // (o Eco na mão: a face do capítulo 3; a Troca no capítulo 4)
+  // (?cap6=1&ir=abismo: o caminho do capítulo 6 começa no portão do fundo; o 5 já terminado)
+  if (CAP6 && key.endsWith('abismo')) for (const f of ['abismo5', 'atravessar', 'cap5', 'fim5'] as const) progress.set(f);
+  if (cx.hasDie) cx.applyFace(cap6 ? 6 : cap5 || seguir ? 5 : cap4 || key === 'museu' ? 4 : key === 'museupeso' ? 2 : 1); // (o Eco na mão: a face do capítulo 3; a Troca no capítulo 4)
   for (let i = 0; i < idx; i++) cx.announced.add(i);
   cx.announced.add(idx);
   diary.visitRoom(r.name);

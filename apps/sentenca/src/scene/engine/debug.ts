@@ -36,6 +36,7 @@ import type { SceneOptions, Tool } from './api';
 import { ESTADO0, RECUSAS } from './roomctx';
 import { trocaAoRecolher, trocaDebug, trocaToque } from './troca';
 import { entaoDebug, entaoEmpurra } from './entao';
+import { naoDebug } from './nao';
 
 // o que o trecho usa do createScene (getters e setters lá no scene.ts)
 export interface installDebugHooksCtx {
@@ -273,6 +274,7 @@ export function installDebugHooks(cx: installDebugHooksCtx) {
       // (docs/REGRAS_FACES.md §3) O DESLIZAR: os rastros, os pulsos e as paradas da sala; `entaoEmpurra(id)` = o empurrão para a parada, sem a mira
       entao: () => entaoDebug(),
       entaoEmpurra: (id: string) => entaoEmpurra(id),
+      nao: () => naoDebug(), // (docs/REGRAS_FACES.md §4) O ATRAVESSAR: o que o dado e o eco riscam, e o que não é agora
       // (§239) a VIAGEM de verdade, da sala de agora (a cabine, a descida, a troca, a chegada) e o estado dela
       viagem: (para = 1) => cx.viagemParte(cx.curRoom, para),
       viagemEstado: () => cx.viagemEstado(),

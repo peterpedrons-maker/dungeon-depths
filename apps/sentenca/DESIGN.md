@@ -13994,3 +13994,13 @@ Na tela, «Pé Ante Pé» e «Nó na Garganta». Links: `?cap5=1&ir=quasesemsom`
 - **O motor:** a ligação entre salas ganhou `quando` (só se desenha a outra sala quando ela pode ser vista). O alto do elevador caiu de 228 para 90 desenhos.
 - **Falta:** o aparelho de verdade, o toque na gema 4, o controle; a sala da gema 4 vista do meio pesa 534 desenhos e 104 mil triângulos (já passava do limite antes da gema).
 - **O caderno:** os altares dos capítulos 4 e 5 entraram em «Conversas»; `Conv.marco` acrescenta a entrada a quem já viveu a cena num jogo salvo de antes.
+
+## 294. O motor do Atravessar e as salas 1 e 2 do capítulo 6 (24/12; com `?cap6=1`)
+- **A regra pura** em `naoRegra.js`, usada pelo jogo e pelos verificadores; o motor em `engine/nao.ts`. O dado se crava na primeira coisa com escrita que
+  toca, quica no CONFIRMADO e na rocha, e fica até ser recolhido. Uma coisa é, não é, ou espera (há alguém ou uma pedra dentro dela). O eco segura uma
+  segunda riscada. Nada disso se salva; o que caiu é da sala e se salva com ela.
+- **s1 «Folha de Rosto»** (`Papel em Pé`): a descoberta, faixa 2. **s2 «Loja de Louça»** (`Por um Triz`): a queda fica, faixa 4 (`docs/cap6/puzzles.md`).
+- **O atalho achado e fechado:** na s2, a alcova das placas UM e TRÊS tem grade e teto porque a simulação de arremessos achou uma resposta por rebote.
+- **A entrada:** o portão PEQUENO do abismo, que sobe. Sem a chave ele é a parede com barras de sempre.
+- **Falta:** a arte, os ecos ralos, os sons próprios, o mapa do caderno; percorrer jogando do altar da s16 até o portão; toque e controle; cortar o rastro do
+  ENTÃO e o braseiro riscável (salas 9 e 10).

@@ -6,6 +6,7 @@ import PLANTA2 from './planta_cap2.json';
 import PLANTA3 from './planta_cap3.json'; // (§192: a do capítulo 3, por `planta_cap3.py`, só com ?cap3=1)
 import PLANTA4 from './planta_cap4.json'; // (§240: a do capítulo 4, por `planta_cap4.py`, só com ?cap4=1)
 import PLANTA5 from './planta_cap5.json'; // (a do capítulo 5, por `planta_cap5.py`, só com ?cap5=1)
+import PLANTA6 from './planta_cap6.json'; // (a do capítulo 6, por `planta_cap6.py`, só com ?cap6=1)
 import type { DoorSide, EntrySide } from './kit';
 import { DEMO } from '../demo';
 
@@ -29,7 +30,10 @@ export const CAP3 = DEMO ? false : CAP2 && Q.get('cap3') !== '0';
 export const CAP4 = DEMO ? false : CAP3 && Q.get('cap4') !== '0';
 // O CAPÍTULO 5 (a planta aprovada pelo Pedro em 23/12, docs/cap5/planta.md): EM FEITURA, só com ?cap5=1. As salas dele entram na metade B, depois da
 // s17 do capítulo 4; entra-se pelo portão do cais, em «Os Que Ficaram»
-export const CAP5 = DEMO ? false : CAP4 && Q.get('cap5') === '1';
+export const CAP5 = DEMO ? false : CAP4 && (Q.get('cap5') === '1' || Q.get('cap6') === '1');
+// O CAPÍTULO 6 (a planta aprovada pelo Pedro em 24/12, docs/cap6/planta.md): EM FEITURA, só com ?cap6=1, que liga também o 5. Entra-se pelo portão
+// PEQUENO, no fundo do abismo (rooms/c5abismo.ts)
+export const CAP6 = DEMO ? false : CAP5 && Q.get('cap6') === '1';
 // (o LINK DE TESTE do capítulo 3, engine/ir.ts: ?cap3=1&ir=rocha começa na Balança Grande resolvida, diante da porta; ?cap3=1&ir=<a sala> começa
 // numa sala. Um jogo de teste que não grava nada no aparelho)
 // (DESIGN.md §210) A SALA DO JUIZ (?ir=juiz, rooms/juizsala.ts): o corredor que se desfaz, o branco, o escuro e a revelação do Juiz, numa sala só,
@@ -50,9 +54,9 @@ interface Entry {
 }
 // (a planta do capítulo 2 foi aprovada pelo Pedro, DESIGN.md §125; fora só com ?cap2=0, o jogo antigo para teste)
 // (na demo, §224, as plantas dos capítulos 2 e 3 nem entram no pacote: a condição por extenso, que o Vite troca por `false` neste arquivo)
-const SALAS = [...(PLANTA as { salas: Entry[] }).salas, ...(import.meta.env.MODE !== 'demo' && CAP2 ? (PLANTA2 as { salas: Entry[] }).salas : []), ...(import.meta.env.MODE !== 'demo' && CAP3 ? (PLANTA3 as { salas: Entry[] }).salas : []), ...(import.meta.env.MODE !== 'demo' && CAP4 ? (PLANTA4 as { salas: Entry[] }).salas : []), ...(import.meta.env.MODE !== 'demo' && CAP5 ? (PLANTA5 as { salas: Entry[] }).salas : [])];
+const SALAS = [...(PLANTA as { salas: Entry[] }).salas, ...(import.meta.env.MODE !== 'demo' && CAP2 ? (PLANTA2 as { salas: Entry[] }).salas : []), ...(import.meta.env.MODE !== 'demo' && CAP3 ? (PLANTA3 as { salas: Entry[] }).salas : []), ...(import.meta.env.MODE !== 'demo' && CAP4 ? (PLANTA4 as { salas: Entry[] }).salas : []), ...(import.meta.env.MODE !== 'demo' && CAP5 ? (PLANTA5 as { salas: Entry[] }).salas : []), ...(import.meta.env.MODE !== 'demo' && CAP6 ? (PLANTA6 as { salas: Entry[] }).salas : [])];
 // (a folha «Autos» do caderno, docs/cap5/textos.md §7.5) as salas na ordem do caminho, um grupo por capítulo
-export const CAMINHO: string[][] = import.meta.env.MODE === 'demo' ? [] : [PLANTA, PLANTA2, PLANTA3, PLANTA4, PLANTA5].map((p) => (p as { salas: { n: string }[] }).salas.map((s) => s.n));
+export const CAMINHO: string[][] = import.meta.env.MODE === 'demo' ? [] : [PLANTA, PLANTA2, PLANTA3, PLANTA4, PLANTA5, ...(CAP6 ? [PLANTA6] : [])].map((p) => (p as { salas: { n: string }[] }).salas.map((s) => s.n));
 // PONTES: caminhos especiais entre duas salas, que passam por dentro de uma terceira (a Escadaria sai na passarela alta da Biblioteca e uma
 // ponte leva às salas do claustro). `via` = pontos do caminho depois da porta (plano); `aberto` = trechos [i, i+1] que são de outra sala (a
 // passarela: sem paredes, com parapeito); `ver` = as salas que ficam desenhadas enquanto o jogador está no caminho; `largura` do trecho aberto.
@@ -87,3 +91,5 @@ export const PLAN_ORIGIN = SALAS.find((e) => e.n === 'O Poço');
 
 // a sala é do capítulo 5? (o mapa do caderno: ele tem uma aba só dele, «K», porque fica na mesma altura do fundo da cidade)
 export const noAbismo = (name: string) => planPlace(name)?.andar === 'K';
+// (e o 6, a dele, «L»)
+export const nasLaminas = (name: string) => planPlace(name)?.andar === 'L';

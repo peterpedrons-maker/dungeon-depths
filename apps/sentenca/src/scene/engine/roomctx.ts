@@ -25,6 +25,7 @@ import { rumble } from '../../input/gamepad';
 import { ecoEm, ecoLimpar } from './eco';
 import { trocaEm, trocaLimpar } from './troca';
 import { entaoAconteceu, entaoEm, entaoLimpar } from './entao';
+import { naoEm, naoEspera, naoLimpar } from './nao';
 
 // (L3, DESIGN.md §159) o ESTADO DO COMEÇO de cada sala que declara `estado()` (gravado por world.ts logo depois de montá-la) e a conta das
 // recusas (testes: `__mdd.recusas()`); `difere` = a última recusa NÃO levou a sala ao estado do começo (o recomeçar esqueceu alguma coisa)
@@ -357,6 +358,7 @@ export function createRoomCtx(cx: RoomCtxCtx) {
           ecoLimpar(idx); // (§192: o eco é parte do que o jogador montou: vai junto, antes de a sala recomeçar)
           trocaLimpar(idx); // (docs/cap4/puzzles.md §M.5: e a marca da Troca, com a conta das trocas)
           entaoLimpar(idx); // (docs/REGRAS_FACES.md §3.3: e os dois rastros)
+          naoLimpar(idx); // (docs/REGRAS_FACES.md §4.6: e as duas riscadas)
           const antes = import.meta.env.DEV ? ESTADO0[idx] : undefined;
           if (r.recomecar) r.recomecar();
           else r.reset();
@@ -468,6 +470,19 @@ export function createRoomCtx(cx: RoomCtxCtx) {
         },
         aconteceu: (id) => entaoAconteceu(idx, id),
         limpar: () => entaoLimpar(idx),
+      },
+      // (docs/REGRAS_FACES.md §4) o Atravessar, visto desta sala (engine/nao.ts)
+      nao: {
+        get dado() {
+          return naoEm(idx).dado;
+        },
+        get eco() {
+          return naoEm(idx).eco;
+        },
+        riscada: (id) => naoEm(idx).riscada(id),
+        naoE: (id) => naoEm(idx).naoE(id),
+        espera: (id) => naoEspera(idx, id),
+        limpar: () => naoLimpar(idx),
       },
       chalk: {
         dotsOn: (o) =>

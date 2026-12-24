@@ -3,6 +3,9 @@
 import { T, tx, type Tx } from '../i18n';
 
 export const ROOM_NAMES: Record<string, Tx> = {
+  // ── CAPÍTULO 6 (narrador, docs/cap6/textos.md; as outras treze entram com as salas) ──
+  'Papel em Pé': T('Folha de Rosto', 'Title Page', 'Portada'), // (s1)
+  'Por um Triz': T('Loja de Louça', 'China Shop', 'Cristalería'), // (s2)
   // ── CAPÍTULO 5 (narrador, docs/cap5/textos.md) ──
   'Pedra Molhada': T('Piso Molhado', 'Wet Floor', 'Piso Mojado'),
   'Escorregão': T('Joelho Ralado', 'Skinned Knee', 'Rodilla Raspada'),

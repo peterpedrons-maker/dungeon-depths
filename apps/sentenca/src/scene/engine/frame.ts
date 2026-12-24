@@ -22,6 +22,7 @@ import { GEMS } from '../../story/gems';
 import { fxEye } from '../fx';
 import { trocaGuia, trocaTick, trocaVoo } from './troca';
 import { entaoSegura, entaoTick, entaoVoo } from './entao';
+import { naoSegura, naoTick, naoVoo } from './nao';
 import type { createDiaryBook } from '../../book/book3d';
 import type { Chalk } from '../chalk';
 import type { Connector } from '../connector';
@@ -707,6 +708,7 @@ export function createFrame(cx: FrameCtx) {
       // entra (engine/troca.ts; o dado volta sozinho para a mão)
       if (cx.thrownFace === 4) trocaGuia(dt, coarse ? 0.75 : 0.5);
       for (let i = 0; i < n && cx.dieState === 'flying'; i++) {
+        if (cx.thrownFace === 6 && naoVoo(dt / n)) break; // (docs/REGRAS_FACES.md §4: ele se crava na 1ª coisa riscável que toca)
         stepDie(dt / n);
         if (cx.thrownFace === 4 && trocaVoo()) break;
         if (cx.thrownFace === 5) entaoVoo(dt / n); // (docs/REGRAS_FACES.md §3: perto de uma parada, ele assenta nela)
@@ -773,7 +775,7 @@ export function createFrame(cx: FrameCtx) {
     } else if (cx.dieState === 'rest') {
       worldDie.quaternion.slerp(restQ, 1 - Math.exp(-dt * 12));
       toW(cx.dieRoom, dieP, worldDie.position);
-      if (cx.hasDie && !rooms[cx.dieRoom].holdsDie() && !entaoSegura() && !(import.meta.env.DEV && (globalThis as Record<string, unknown>).__semVolta)) {
+      if (cx.hasDie && !rooms[cx.dieRoom].holdsDie() && !entaoSegura() && !naoSegura() && !(import.meta.env.DEV && (globalThis as Record<string, unknown>).__semVolta)) {
         cx.restReturn += dt;
         if (cx.restReturn > 1.8) recall();
       }
@@ -808,6 +810,7 @@ export function createFrame(cx: FrameCtx) {
       dieShadowMat.opacity = Math.max(0, 1 - hgt / 3);
     } else dieShadow.visible = false;
     updateBurn(dt, cx.t);
+    naoTick(dt); // (o Atravessar: o que o dado e o eco riscam não é; o que volta espera ficar livre: engine/nao.ts)
     entaoTick(dt); // (o Deslizar: o dado que corre de parada em parada, o rastro e os pulsos: engine/entao.ts)
     trocaTick(dt); // (a marca da Troca segue a casa e some quando o jogador sai da sala; o quique volta; a troca à vista: engine/troca.ts)
     if (cx.mode === 'play' && !BENCH) {

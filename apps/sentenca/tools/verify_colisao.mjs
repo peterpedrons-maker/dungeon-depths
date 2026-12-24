@@ -13,6 +13,7 @@
 //   --cap5        (DESIGN.md §283) o mesmo que --cap4, com as salas do capítulo 5 montadas (?cap4=1&cap5=1)
 //   --volta4      (docs/cap4/puzzles.md §18) ?cap4=1 mas na METADE A, com o Peso, o Eco e a Troca: o Museu dos Nomes de volta e a porta do elevador
 //                 (a Biblioteca: --volta4 --sala 11)
+//   --cap6        o mesmo que --cap5, com as salas do capítulo 6 montadas (?cap6=1)
 //   --volta5      (docs/cap5/puzzles.md §17) o mesmo que --volta4, com ?cap5=1 e o Deslizar: o nicho da gema 4 (O Fogo que Corre: --volta5 --sala 20)
 // Sai com erro se alguma sala tiver buraco.
 import { createRequire } from 'node:module';
@@ -32,7 +33,8 @@ const ECO = args.includes('--eco'); // (§223) o marco `eco`: a mesa de luz da B
 const CAP3 = args.includes('--cap3'); // (§192) com as salas do capítulo 3 (só com ?cap3=1 enquanto não está publicado)
 const VOLTA5 = args.includes('--volta5');
 const VOLTA4 = VOLTA5 || args.includes('--volta4');
-const CAP5 = args.includes('--cap5'); // (§283) as salas do capítulo 5 (?cap4=1&cap5=1), na metade B junto com as do 4
+const CAP6 = args.includes('--cap6'); // as salas do capítulo 6 (?cap6=1, que liga também o 5), na metade B
+const CAP5 = CAP6 || args.includes('--cap5'); // (§283) as salas do capítulo 5 (?cap4=1&cap5=1), na metade B junto com as do 4
 const CAP4 = CAP5 || args.includes('--cap4'); // (§240) as salas do capítulo 4, na metade B (sem esta opção, só as da metade A: &cap4=0; o capítulo 4 é o padrão do jogo desde §280)
 let chromium;
 try {
@@ -48,7 +50,7 @@ await page.addInitScript((ECO_FLAG) => {
   localStorage.clear();
   localStorage.setItem('mdd-progress-v1', JSON.stringify({ flags: { intro: true, caiu: true, dado: true, caderno: true, fogo: true, passagem1: true, ...(ECO_FLAG ? { peso: true, eco: true } : {}), ...(ECO_FLAG >= 2 ? { troca: true, elevador: true } : {}), ...(ECO_FLAG === 3 ? { deslizar: true } : {}) }, burned: {} }));
 }, VOLTA5 ? 3 : VOLTA4 ? 2 : ECO);
-await page.goto(`${URL0}?titulo=0&intro=0&splash=0&cap2=1${CAP3 ? '&cap3=1' : ''}${CAP4 || VOLTA4 ? '&cap4=1' : '&cap4=0'}${CAP5 || VOLTA5 ? '&cap5=1' : ''}&lang=pt`, { waitUntil: 'networkidle' });
+await page.goto(`${URL0}?titulo=0&intro=0&splash=0&cap2=1${CAP3 ? '&cap3=1' : ''}${CAP4 || VOLTA4 ? '&cap4=1' : '&cap4=0'}${CAP5 || VOLTA5 ? '&cap5=1' : ''}${CAP6 ? '&cap6=1' : ''}&lang=pt`, { waitUntil: 'networkidle' });
 await page.waitForFunction(() => window.__mdd, null, { timeout: 180000 });
 await page.waitForTimeout(6000); // (os modelos 3D chegam depois)
 if (CAP4) {

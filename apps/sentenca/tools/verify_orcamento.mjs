@@ -125,5 +125,27 @@ tem(5, `toda sala da planta tem linha nesta conta${estranhas.length ? ` (sem lin
 if (CAP5_ABERTO) conta(5, 'salas na planta', salas5.length, 16);
 else console.log(`  (capítulo 5 em feitura, atrás de ?cap5=1: ${salas5.length} de 16 salas; ${falta5} coisas do orçamento por fazer)`);
 
+// ── o capítulo 6 (docs/cap6/planta.md §5), atrás de `?cap6=1`: as salas que já estão no jogo trazem a parte delas (senão falha); cada sala nova ganha as
+// linhas dela aqui, e a conta inteira (15 salas) passa a ser obrigatória quando a chave sair
+const salas6 = JSON.parse(le('scene/planta_cap6.json')).salas.map((s) => s.n);
+const CAP6_ABERTO = !/export const CAP6 = [^\n]*Q\.get\('cap6'\) === '1'/.test(le('scene/plan.ts'));
+const O6 = [
+  ['Papel em Pé', 'o cartão do capítulo, uma vez (s1)', 'c6papelempe', /ctx\.cartao\(6, 'open'\)/],
+  ['Papel em Pé', 'a fresta e a parede do fundo da s15 (s1)', 'c6papelempe', /"fresta": \{[^\n]*"fundo"/],
+  ['Papel em Pé', 'a água do abismo some numa trinca (s1)', 'c6papelempe', /"trinca"/],
+  ['Papel em Pé', 'ecos ralos que atravessam as lâminas (s1; do cenógrafo)', 'c6papelempe', null],
+  ['Por um Triz', 'os mesmos ecos (s2; do cenógrafo)', 'c6porumtriz', null],
+];
+let falta6 = 0;
+for (const [sala, nome, arq, prova] of O6) {
+  if (prova && salas6.includes(sala)) tem(6, nome, prova.test(semNota(le(`scene/rooms/${arq}.ts`))));
+  else if (CAP6_ABERTO) tem(6, nome, false);
+  else { falta6++; console.log(`· cap. 6 · falta fazer: ${nome}`); }
+}
+const semNome6 = salas6.filter((n) => !nomes.includes(`'${n}'`));
+tem(6, `nomes das salas em três idiomas${semNome6.length ? ` (faltam: ${semNome6.join(', ')})` : ''}`, semNome6.length === 0);
+if (CAP6_ABERTO) conta(6, 'salas na planta', salas6.length, 15);
+else console.log(`  (capítulo 6 em feitura, atrás de ?cap6=1: ${salas6.length} de 15 salas; destas, ${falta6} coisas do orçamento por fazer)`);
+
 console.log(falhou ? `\n${falhou} coisa(s) do orçamento faltando` : '\nO orçamento dos capítulos publicados está inteiro.');
 process.exit(falhou ? 1 : 0);

@@ -43,7 +43,8 @@ const sDe = (x: number, z: number) => {
 const BEIRA = 1.04; // (dali para a parede, a pedra de andar)
 
 // ══ ESCORREGAR ══
-export function descida(ab: Abismo) {
+// (`portao`, o capítulo 6: o chão da boca do portão PEQUENO, quando ela está aberta; null = não é dela)
+export function descida(ab: Abismo, portao?: (x: number, z: number, pes: number) => number | null) {
   let e: Escorrega | null = null;
   let sobe = -1; // (≥ 0: subindo na beirada)
   let solto = 0; // (s) recém-saído: a calha não o pega de novo
@@ -53,6 +54,8 @@ export function descida(ab: Abismo) {
     if (Math.abs(x - BOCAS.s13.c.x) < 0.95 && z > -1.0 && Math.abs(pes - AB.PARAPEITO) < 0.8) return AB.PARAPEITO;
     // (a porta do fundo e o corredor dela)
     if (x > 11.2 && x < 18 && Math.abs(z - BOCAS.s14.c.z) < 0.85 && pes < 1) return 0;
+    const p6 = portao?.(x, z, pes);
+    if (p6 != null) return p6;
     return ab.chao(x, z, pes);
   };
   const pega = (x: number, z: number, pes: number) => {

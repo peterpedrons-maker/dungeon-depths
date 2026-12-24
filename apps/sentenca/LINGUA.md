@@ -84,6 +84,8 @@ Lacuna (cap. 2, s12; narrador, 30/11).
   e aceitaria uma PERGUNTA (o Escrivão não deixa: a mão dela segura o giz). A linha 6 da acusação usa as duas leituras de NÃO:
   «VOCÊ NÃO DIZER NÃO BOATO» (`voce atravessar dizer atravessar boato`): o primeiro NÃO nega o verbo; o segundo é a palavra que ele não disse.
 - **NÃO não atravessa o confirmado:** uma frase que termina em CONFIRMADO não pode ser riscada. Só uma sentença sem a marca pode ser negada.
+  **No capítulo 6, a frase de uma porta pode vir sem marca nenhuma** (24/12): essa o dado risca, e riscada a porta não abre. A que leva CONFIRMADO, como em
+  todas desde a sala 8 do capítulo 1, faz o dado quicar. Nenhum texto do jogo chama a atenção para a marca que falta.
 - **«LANÇAR CASA»** não entra no quadro: é uma **frase nova**, embaixo, com o verbo primeiro, como as ordens do mundo (o final secreto).
 - Antes de virar puzzle, esta regra passa pelo `enigmista` (o capítulo 7 ainda não existe).
 

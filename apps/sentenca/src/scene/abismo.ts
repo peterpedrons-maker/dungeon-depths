@@ -1109,6 +1109,7 @@ function rochaDoAbismo(tex: THREE.Texture, U: LuzDoAbismo, brilho: number, o: { 
 export interface AbismoOpts {
   abertas?: BocaId[]; // as bocas que a sala continua por trás (sem o fundo escuro): o corredor ou a janela de verdade é dela
   tampas?: BocaId[]; // as que são passagem de verdade: o fundo escuro delas é uma peça à parte (`tampas`), que a sala esconde quando se está nela
+  portao?: boolean; // (o capítulo 6) a grade do portão PEQUENO é uma peça à parte (`grade`), que sobe
   semEspelho?: boolean; // (o orçamento é UM espelho por vez: quem olha de longe não precisa do de verdade)
 }
 export interface Abismo {
@@ -1122,6 +1123,7 @@ export interface Abismo {
   dispose(): void;
   pedra: THREE.Material; // a rocha do abismo com a luz dele: para as paredes da sala que dá para cá (nas coordenadas do abismo)
   tampas: Partial<Record<BocaId, THREE.Mesh>>;
+  grade: THREE.Mesh | null; // (com `portao`)
   partes: { rocha: THREE.Mesh; calha: THREE.Mesh; lago: THREE.Mesh };
 }
 
@@ -1206,7 +1208,7 @@ export function makeAbismo(kit: Kit, ctx: Ctx, o: AbismoOpts = {}): Abismo {
     ...painelDoOeste(doU, NICHOS.map((_, i) => ({ u: noU(NICHOS[i]), y: nicho(i).c.y }))),
     sobOPiso(bocaGeo(BOCA_DAGUA)),
     ...varandaGeo(),
-    ...gradeGeo(),
+    ...(o.portao ? [] : gradeGeo()),
   ];
   // o LÁBIO DA BEIRA: a borda do chão da s4 não tem mureta, tem uma quina redonda de tanto uso (uma mureta de 90 cm esconderia o lago inteiro)
   {
@@ -1242,7 +1244,8 @@ export function makeAbismo(kit: Kit, ctx: Ctx, o: AbismoOpts = {}): Abismo {
   const calha = new THREE.Mesh(cal.dentro, CALHA);
   const lisa = lajeDoMuro();
   const laje = new THREE.Mesh(lisa.g, rochaDoAbismo(lisa.tex, U, 30));
-  for (const m of [rocha, calha, laje]) {
+  const grade = o.portao ? new THREE.Mesh(juntaPedras(gradeGeo()), ROCHA) : null;
+  for (const m of [rocha, calha, laje, ...(grade ? [grade] : [])]) {
     // (fora de `kit.surfaces`: a mira do dado testaria 25 mil triângulos a cada quadro. A sala que precisar mirar aqui põe uma superfície simples dela)
     m.userData.noShadow = m.userData.noPlan = m.userData.noCollide = true;
     m.receiveShadow = true;
@@ -1347,6 +1350,7 @@ export function makeAbismo(kit: Kit, ctx: Ctx, o: AbismoOpts = {}): Abismo {
     dispose: () => lago.dispose(),
     pedra: ROCHA,
     tampas,
+    grade,
     partes: { rocha, calha, lago: lago.mesh },
   };
 }

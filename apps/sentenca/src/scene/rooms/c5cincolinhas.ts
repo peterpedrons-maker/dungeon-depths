@@ -22,6 +22,7 @@ import { andaLuz5, comeca5, luz5, TEMA5 } from './c5arte';
 import { arteCincoLinhas, copoGeo, fogos16, FRESTA16, lajeDasLinhas, pedra16, pocoDoElevador, sulcoDaLuz, TOCHAS16 } from './c5cincolinhasArte';
 import { aceita, corre, FACE, type Corrida5 } from '../cincoRegra';
 import { chapter } from '../../story/chapters';
+import { CAP6 } from '../plan';
 import type { Box, Ctx, Rect, Room } from '../types';
 import { T } from '../../i18n';
 
@@ -601,7 +602,7 @@ export function buildC5CincoLinhas(ctx: Ctx): Room {
       if (ctx.flag('cap5') && !ctx.flag('fim5') && aqui && pes > PC.alto - 0.3 && q.x < px0 + 0.1) {
         if ((fimT += dt) > 0.4) {
           ctx.milestone('fim5');
-          ctx.fimPorAgora?.(5);
+          if (!CAP6) ctx.fimPorAgora?.(5); // (com o capítulo 6, dali se volta ao portão do abismo)
         }
       } else fimT = 0;
     },

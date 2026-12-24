@@ -128,6 +128,21 @@ export interface Casa {
   corpo?(): THREE.Object3D[]; // o que é desta casa (o encaixe, a coisa nela): a auto-mira não conta como obstáculo entre o olho e o alvo
 }
 
+// (docs/REGRAS_FACES.md §4) O ATRAVESSAR (a face 6, NÃO; engine/nao.ts): uma coisa RISCÁVEL é o que foi dito (uma frase talhada, uma coisa com nome, o efeito
+// de uma face). A sala as declara (`Room.riscaveis`) e faz o que «não é» quer dizer nela; o motor crava o dado, conta o eco e a espera. Locais da sala.
+export interface Riscavel {
+  id: string;
+  caixa: Box; // o que o dado toca (a frase, ou a coisa inteira)
+  confirmado?: boolean; // termina em CONFIRMADO: o dado quica (o corpo dela tem de ser sólido)
+  solido?: Box[]; // o que tem de estar livre para ela voltar a ser (sem isto, volta na hora: uma frase na parede, um peso)
+  ocupado?(): boolean; // uma coisa da sala está dentro do `solido` (o jogador, o motor vê)
+  ativo?(): boolean; // existe agora (o peso numa placa vazia não existe)
+  alvo?: THREE.Vector3; // onde a mira gruda (só as pequenas: uma lâmina inteira não precisa)
+  corpo?(): THREE.Object3D[]; // o desenho dela (não esconde a si mesma da mira)
+  junto?(): THREE.Object3D[]; // o que está em volta dela e não disputa a mira (a pedra na prateleira, a mísula): a auto-mira gruda por cima disso
+  riscar(on: boolean): void; // true = deixou de ser; false = voltou
+}
+
 // (docs/REGRAS_FACES.md §3) O DESLIZAR (a face 5, ENTÃO; engine/entao.ts): uma PARADA é um lugar do chão polido em que o dado para. A sala declara
 // as paradas (`Room.paradas`) e é a dona do estado; o motor desliza o dado, desenha o rastro e leva o acontecimento de uma à outra (a regra é a de
 // `entaoRegra.js`). Pontos LOCAIS da sala.
@@ -277,6 +292,16 @@ export interface Ctx {
     aconteceu(id: string): void;
     limpar(): void;
   };
+  // (docs/REGRAS_FACES.md §4) O ATRAVESSAR, visto desta sala (engine/nao.ts): o que o dado risca e o que o eco segura riscado (null = nada); `riscada(id)`:
+  // o dado ou o eco está nela agora; `naoE(id)`: ela não é (riscada, ou esperando para voltar porque há algo dentro); `limpar()`: a sala recomeçou
+  nao: {
+    readonly dado: string | null;
+    readonly eco: string | null;
+    riscada(id: string): boolean;
+    naoE(id: string): boolean;
+    espera(id: string): void; // (um jogo carregado) ela já não é, porque há uma coisa da sala dentro dela
+    limpar(): void;
+  };
   chalk: {
     dotsOn(surface: THREE.Object3D): ChalkDot[];
     clear(surface: THREE.Object3D): number; // (DESIGN.md §139) a Casa apaga o giz desta superfície (devolve quantos pontinhos saíram)
@@ -361,6 +386,10 @@ export interface Room {
   // para cima. Devolve o caminho (locais da sala) e os metros, ou null se nada liga as duas (vale então a regra do polido)
   calha?(a: string, b: string): { pts: THREE.Vector3[]; m: number } | null;
   pressaDaLuz?(): number; // (só com o jogador na sala) quantas vezes mais depressa o tempo da cadeia corre agora (1 = o passo do dado)
+  // (docs/REGRAS_FACES.md §4) esta sala foi feita para o ATRAVESSAR (a face 6; engine/nao.ts): `riscaveis()` = o que nela foi dito (a lista pode ser
+  // fixa). Sem `nao`, o dado da face 6 é um dado comum
+  nao?: boolean;
+  riscaveis?(): Riscavel[];
   // (DESIGN.md §219) a sala do TUTORIAL GUIADO do Eco (a Vertigem): até o 1º eco do jogador (o marco `ecoTut`), o motor mostra o passo de agora
   // (pôr o dado de Peso numa placa, girar até o DE NOVO, recolher), lendo o estado real do dado e o `holdsDie()` da sala
   ecoTut?: boolean;

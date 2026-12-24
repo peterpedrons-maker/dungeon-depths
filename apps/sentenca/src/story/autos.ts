@@ -179,3 +179,10 @@ export const AUTOS_CAP5: Record<string, string> = {
   Ferrugem: 'forte', // (FORTE não está no painel da máquina; de fora: ACIMA, ABAIXO e tudo o que ela pede)
 };
 Object.assign(ROOM_AUTOS, AUTOS_CAP5);
+
+// OS AUTOS DO CAPÍTULO 6 (narrador, 24/12; docs/cap6/textos.md §4). FORA do friso, como os dos capítulos 3 a 5. (Só com ?cap6=1; as próximas entram com as salas)
+export const AUTOS_CAP6: Record<string, string> = {
+  'Papel em Pé': 'pequeno', // (já está a giz no portão do abismo; não é palavra da porta nem das lâminas)
+  'Por um Triz': 'livro', // (conferido pelo enigmista: não está em nenhuma frase da sala)
+};
+Object.assign(ROOM_AUTOS, AUTOS_CAP6);

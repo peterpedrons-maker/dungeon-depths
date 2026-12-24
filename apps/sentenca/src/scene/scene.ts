@@ -55,6 +55,7 @@ import { createRoomCtx } from './engine/roomctx';
 import { initEco } from './engine/eco';
 import { initTroca } from './engine/troca';
 import { entaoEmpurra, entaoMira, initEntao } from './engine/entao';
+import { initNao } from './engine/nao';
 import { createWorld } from './engine/world';
 import { createReading } from './engine/reading';
 import { BUDGET, SHADOWS, createLights } from './engine/lights';
@@ -541,6 +542,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     3: { speed: 8.5, up: 0.12, g: 16, e: 0.5, fr: 2.5 }, // Fogo: meio-termo
     4: { speed: 10, up: 0.1, g: 14, e: 0.35, fr: 3 }, // Troca (docs/cap4/puzzles.md §M.3, `fisica4` dos blocos SALA): leve e direto, alcança um gancho a 3 m de altura a ~5 m
     5: { speed: 8, up: 0.1, g: 22, e: 0.12, fr: 6 }, // Deslizar (docs/REGRAS_FACES.md §3.6): cai e fica, leve; quem desliza é o empurrão (engine/entao.ts)
+    6: { speed: 15, up: 0.03, g: 6, e: 0.35, fr: 4 }, // Atravessar (docs/REGRAS_FACES.md §4.4): voa reto e cai pouco (engine/nao.ts)
   };
   const R = 0.22;
   let dieRoll = 0;
@@ -812,6 +814,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   initEco(cx); // (§192) O ECO (engine/eco.ts): nasce quando o jogador recolhe o dado parado com a face DE NOVO na mão
   initTroca(cx); // (docs/cap4/puzzles.md §M) A TROCA (engine/troca.ts): o dado da face EM VEZ DE toca as casas das salas feitas para ela
 
+  initNao(cx); // (docs/REGRAS_FACES.md §4) O ATRAVESSAR (engine/nao.ts): o dado da face NÃO se crava no que foi dito, e aquilo não é
   initEntao(cx); // (docs/REGRAS_FACES.md §3) O DESLIZAR (engine/entao.ts): o dado da face ENTÃO corre de parada em parada e deixa o rastro
 
   // ── O ALTAR (DESIGN.md §77): o dado sai da mão, para na boca de um nicho da parede, vira para o jogador a face ainda selada e entra DEVAGAR;
@@ -1567,6 +1570,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   let chatN = 0;
   chatFn = (key: string) => {
     if (!hasDie || chatCool > 0 || busy() || dieState === 'returning' || performance.now() < talkUntil) return;
+    if (rooms[curRoom]?.chapter === 6) return; // (docs/cap6/textos.md §2.3: no capítulo «O Silêncio» o dado não puxa conversa)
     const lines = CHAT[key];
     if (!lines) return;
     chatter.say(lines[chatN++ % lines.length]);
