@@ -44,11 +44,15 @@ https://peterpedrons-maker.github.io/dungeon-depths/vila-do-forno/ · **Pedido d
 
 ## Refazer a arte (dentro de `tools/`)
 
-**Personagens** (Python com numpy e Pillow): `spr.py` é o "torno de sprites" (volumes → pixels) e `gente.py` tem cada personagem e a lista `FOLHAS`.
+**Personagens** (Python com numpy e Pillow): `corpo.c` é o **escultor** (precisa do `gcc`; compila sozinho): funde os volumes de um bicho num corpo só. `spr.py` transforma o corpo em pixels, e
+`gente.py` tem cada personagem e a lista `FOLHAS`. **Corpo inteiriço (pedido do Pedro):** o tronco é uma fila de volumes que se fundem (`lombo`), as pernas e os braços nascem dele
+(`quatro`, `dois`, `bracos`, com joelho, canela, pata e dedos), e barriga, meia ou máscara é **pintura na pele** (`r.P`), nunca outra bola encostada. `r.membro()` junta as peças de um mesmo
+membro, para uma perna não grudar na outra; `liga` diz quanto duas peças se fundem.
 
     python3 folha.py capim remanso        # folha.png, para conferir depressa
     python3 folhas.py                     # todas as folhas, ~5 min; ou só uma: python3 folhas.py mato
     ESC=2 python3 folhas.py retratos      # os retratos grandes
+    ESC=2 python3 rostos.py               # depois dos retratos: acerta o recorte dos rostos (ui.js) e a altura de cada um na luta (regras.js)
     python3 folhas.py junta mato2         # só as poses de luta dessa folha (com ESC=2, só os retratos), sem refazer as outras
 
 **Som** (Python com numpy, ffmpeg): `musica.py` tem as partituras, compostas para o jogo, e as toca com amostras de instrumentos (baixa sozinho as que faltam);
