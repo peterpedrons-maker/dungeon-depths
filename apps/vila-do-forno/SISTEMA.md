@@ -10,6 +10,7 @@
 - **Evoluir não faz crescer:** mais forte, mais bonito e mais detalhado, do mesmo tamanho.
 - **Evoluiu, ficou evoluído para sempre.** Nada de evoluir no meio da luta.
 - Os adversários são **bichinhos fofos**, não objetos.
+- **Vai-se a todo lugar andando.** O mapa-múndi só guia; transporte mais rápido, talvez, bem mais para a frente.
 
 O resto desta página são os detalhes, e pode mudar.
 

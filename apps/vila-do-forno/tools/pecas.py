@@ -44,7 +44,7 @@ for p,X,Y,cc,zz,m,q_ in L:
 A=np.zeros((y+alt,LA,4),'u1'); B=np.zeros((y+alt,LA,3),'u1'); S=[]
 for (x,y),(p,X,Y,cc,zz,m,q_) in zip(D,L):
     h,w=m.shape; A[y:y+h,x:x+w]=np.dstack([cc*m[...,None],m*255]); B[y:y+h,x:x+w]=junta16(zz)*m[...,None]; B[y:y+h,x:x+w,2][q_]=180;   # 180 = é só a linha do contorno
-    S.append([int(v) for v in (X,Y,w,h,x,y)]+[p['z'],round(float(p['pe']),2)])
+    S.append([int(v) for v in (X,Y,w,h,x,y)]+[p['z'],round(float(p['pe']),2)]+([p['nome']] if p.get('nome') else []))
 Image.fromarray(A).save(P+'_pecas.png',optimize=True); Image.fromarray(B).save(P+'_pecas_fundo.png',optimize=True)
 t=cresce(tem,1); k[~t]=0; o=junta16(zt); o[~t]=0; Image.fromarray(np.dstack([k,(t*255).astype('u1')])).save(P+'_tras.png'); Image.fromarray(o).save(P+'_tras_fundo.png')
 d=json.load(open(P+'.json')); d['pecas']=S; json.dump(d,open(P+'.json','w')); print('folha',A.shape,f'{t.mean()*100:.0f}% do mapa')

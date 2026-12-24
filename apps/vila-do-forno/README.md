@@ -22,13 +22,14 @@ sozinho no aparelho.
 - `src/mundo.js`: os lugares, quem anda neles, as conversas, a abertura (`abertura`), os grupos da estrada, o lugar da luta (`arena3x3`) e a pintura
   pixel a pixel. Ninguém é pintado por cima do que está na frente: quem passa atrás de uma
   árvore, casa ou barraca continua atrás, e **ela some inteira, ficando só o pé** (`pecas`, `refaz`). Volta quando a pessoa sai de trás.
+  De um lugar para o outro se vai **andando** (`passagens`). Uma peça com `nome` é um portão: aberto, some de vez, com os obstáculos dele. Lugar com `escuro` é pintado à luz de quem anda, das piras e dos cogumelos.
 - `src/batalha.js`: a luta por cima do cenário (as animações em `ANIM`, golpes, partículas, fichas, a fila das vezes, as escolhas, a evolução).
 - `src/mapa.js`: a aba Mapa (as regiões, os lugares, as nuvens e o zoom). O plano do mundo: `MUNDO.md`.
 - `src/janelas.js`: a criação do personagem e o menu (Time, Mochila, Personagem, Elementos). `src/ui.js`: o painel de botões. `src/estado.js`: o
   que fica guardado. `src/inicio.js`: carrega as imagens.
-- `public/`: `vila`, `estrada` e `nogueiral` (o último só se carrega quando a viagem chega perto; `.png` o cenário, `_fundo.png` a profundidade, `.json` os obstáculos, `_chao.png` onde dá para andar,
+- `public/`: `vila`, `estrada`, `nogueiral` e `raizes` (os dois últimos só se carregam quando a viagem chega perto; `.png` o cenário, `_fundo.png` a profundidade, `.json` os obstáculos, `_chao.png` onde dá para andar,
   `_tras` o chão sem nada alto e `_pecas` cada árvore, casa, poste e barraca separados, com a profundidade), as folhas de
-  sprites (`gente`, `feitos1` a `3`, `mato`, `mato2`: andar, correr e respirar em 8 direções; `acoes`: as poses da luta, uma linha por Feito), `mundo.png` e `nuvens.png` (o mapa-múndi), `retratos.png` e `tintas.json` (as cores da personalização).
+  sprites (`gente`, `feitos1` a `3`, `mato`, `mato2`, `mato3`: andar, correr e respirar em 8 direções; `acoes`: as poses da luta, uma linha por Feito), `mundo.png` e `nuvens.png` (o mapa-múndi), `retratos.png` e `tintas.json` (as cores da personalização).
 
 ## Refazer a arte (dentro de `tools/`)
 
@@ -39,7 +40,7 @@ sozinho no aparelho.
     ESC=2 python3 folhas.py retratos      # os retratos grandes
     python3 folhas.py junta mato2         # só as poses de luta dessa folha (com ESC=2, só os retratos), sem refazer as outras
 
-**Cenários** (Blender 4, Cycles): `vila.py`, `estrada.py` e `nogueiral.py` modelam tudo por código. A escala é de
+**Cenários** (Blender 4, Cycles): `vila.py`, `estrada.py`, `nogueiral.py` e `raizes.py` modelam tudo por código. A escala é de
 36 pixels por metro (`PPM` em `vila.py`, `src/mundo.js` e `src/inicio.js`, sempre iguais): uma pessoa tem ~1,8 m, uma porta 2,06 m e uma
 árvore da estrada ~4 a 5 m.
 
@@ -58,5 +59,6 @@ Mudou um lugar em `src/mapa.js`? Rode `node lugares.mjs` antes de refazer a maqu
 **Conferência:** `node simula.mjs` joga milhares de lutas sem tela e mede o equilíbrio (rode depois de mudar um número);
 `node evolui.mjs` confere os caminhos da evolução; `python3 mede.py`, a régua dos tamanhos; `node comitiva.cjs`, se os companheiros guardam distância;
 `node mapa.cjs` abre a aba Mapa em vários momentos; `node viagem.cjs` faz a viagem a Nogueiral pelos botões e mede se tudo se alcança a pé;
+`node raizes.cjs` atravessa a masmorra inteira, das piras ao chefe, e mede o que se alcança a cada portão;
 `node some.cjs`, se o que está na frente some e depois volta igual. Com `npm run dev` no ar,
 `node joga.cjs comeco`, `lutas`, `nogueiral` e `celular` jogam pelos botões, do menu à evolução; as fotos saem em `/tmp`.

@@ -5,6 +5,10 @@ Original, feito em maquete no gráfico do jogo (`tools/mundo.py`; no jogo, `src/
 **Pedido do Pedro:** mapa próprio · vários ambientes · **cada região com uma cidade principal e várias outras coisas** · um **continente afastado**, a que só se
 chega **navegando**, talvez com um Feito que tenha essa habilidade.
 
+**Aprovado pelo Pedro:** este mundo, com os 115 lugares. E uma regra: **o mapa-múndi serve só para o jogador se guiar.** Ele percorre tudo **andando**, de um mapa
+para o outro (`passagens`, em `src/mundo.js`): tocar numa região do mapa mostra o que há nela, e nunca leva até lá. Um transporte mais rápido pode se abrir bem mais para
+a frente; até lá, não. O barco do Cais Velho é só a travessia de um trecho de água, na beira do cais, e não um atalho.
+
 **O desenho.** Dois continentes e um punhado de ilhas. Na **ilha do Forno-Mãe**, a montanha fica no centro e aparece desde o primeiro mapa; a viagem dá a volta
 inteira nela e, de Bigorna, volta à vila e **fecha o círculo**. Aí se abre o mar, e **Lonjura**, do outro lado. O fim é voltar e subir a montanha.
 O que não se conhece fica debaixo de nuvens, que se afastam quando se chega.
@@ -65,5 +69,9 @@ Alguns Feitos, além de lutar, abrem caminho. Quem está no time ajuda; nenhuma 
 
 ## O que já está no jogo
 
-A Vila do Forno (com o Cais Velho), a Estrada do Barreiro (com a Cava de Barro e a Mata do Alto) e Nogueiral (com a Trilha dos Tocos e a Mata Funda; falta a masmorra As Raízes) e a aba **Mapa** do menu, com as nuvens. O Feito navegador só aparece
+A Vila do Forno (com o Cais Velho), a Estrada do Barreiro (com a Cava de Barro e a Mata do Alto) e Nogueiral (com a Trilha dos Tocos, a Mata Funda e a masmorra **As Raízes**, com o primeiro chefe) e a aba **Mapa** do menu, com as nuvens. O Feito navegador só aparece
 desenhado no mapa; ainda não é um bicho do jogo.
+
+**As Raízes** (`tools/raizes.py`): entra-se a pé pela porta no fundo da Mata Funda. É escura, e a luz vem de quem anda, dos cogumelos e das **três piras**: acender uma dá luz à sala e
+**afasta as raízes** que fecham um caminho, em sequência, até o ninho do **Tiritão**, a salamandra que bebia o calor do forno. Grupos do nível 14 ao 16; o chefe, no 17,
+com dois Tiriticos. Vencer acende o forno de Nogueiral de vez. No fundo, um túnel alagado dá para o brejo: é a saída para **Candeia**, a próxima região, ainda fechada.

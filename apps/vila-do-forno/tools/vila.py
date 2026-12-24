@@ -3,7 +3,7 @@ import bpy, math, random, sys, json
 from math import sin, cos, pi, sqrt, atan2
 import numpy as np
 A=sys.argv[sys.argv.index('--')+1:]
-SS=int(A[0]); SPP=int(A[1]); OUT=A[2]; SEM='sem' in A or 'chao' in A; CHAO='chao' in A; PECA=next((a for a in A if a[0]=='g' and a[1:].isdigit()),None); ALTO=[0]; PECAS={}; PE={}; LUTA=len(A)>3 and A[3]=='luta'   # 'sem' = a camada de trás: árvores, casas e postes não aparecem, mas continuam fazendo sombra ('chao' = sem a sombra também, para o que fica debaixo deles)
+SS=int(A[0]); SPP=int(A[1]); OUT=A[2]; SEM='sem' in A or 'chao' in A; CHAO='chao' in A; PECA=next((a for a in A if a[0]=='g' and a[1:].isdigit()),None); ALTO=[0]; PECAS={}; PE={}; NOME={}; LUTA=len(A)>3 and A[3]=='luta'   # 'sem' = a camada de trás: árvores, casas e postes não aparecem, mas continuam fazendo sombra ('chao' = sem a sombra também, para o que fica debaixo deles)
 #   # 'g0', 'g1'... = só as peças altas daquele grupo (as de um grupo nunca se cobrem na tela), com a sombra das outras; 'lista' = só escreve quais são as peças e quantos grupos há
 #   # 'luta' = o fundo da batalha: câmera baixa dentro da praça, sem as barracas
 W,H,PPM=1080,1020,36   # 36 pixels por metro: uma pessoa tem ~1,8 m, e a porta, 2,06 m
@@ -62,13 +62,13 @@ M=dict(plaster=mat('plaster',.9,.2,1.3), brick=mat('brick',.85,.16,1.2,tex='bric
  glaze=mat('glaze',.38,.1,2,coat=.5), wood=mat('wood',.75,.15,2,tex='wood'), plain=mat('plain',.7,.12,3), grass=mat('grass',.95,.35,1.4),
  leaf=mat('leaf',.8,.1,1), cloth=mat('cloth',.95,.08,3), glow=mat('glow',.6,0,emit=3.2), dark=mat('dark',.95,0), water=mat('water',.25,.12,.5))
 
-def nova(pe=.42):   # começa uma peça alta nova; pe = a altura (m) do que fica quando ela some
-    k=len(PECAS)+1; PECAS[k]=[]; PE[k]=pe; return k
+def nova(pe=.42,nome=None):   # começa uma peça alta nova; pe = a altura (m) do que fica quando ela some
+    k=len(PECAS)+1; PECAS[k]=[]; PE[k]=pe; nome and NOME.__setitem__(k,nome); return k
 def some(ob,alto):
     if alto: PECAS[alto].append(ob)
     if SEM and alto:
         ob.visible_camera=False
-        if CHAO: ob.visible_shadow=ob.visible_diffuse=ob.visible_glossy=False
+        if CHAO or alto in NOME: ob.visible_shadow=ob.visible_diffuse=ob.visible_glossy=False
 # ── malha com cor por face e UV em metros ──
 class MB:
     def __init__(s): s.v=[];s.f=[];s.c=[];s.uv=[]
@@ -445,7 +445,7 @@ for k,obs in PECAS.items():
     V_=[np.array([tuple(o.matrix_world@v.co) for v in o.data.vertices]) for o in obs if o.data.vertices]
     if not V_: continue
     V_=np.concatenate(V_); sx=W/2+(V_[:,0]+V_[:,1])/sqrt(2)*PPM; sy=H/2-(V_@up_-CY)*PPM; b=[int(sx.min())-3,int(sy.min())-3,int(sx.max())+4,int(sy.max())+4]; b=[max(0,b[0]),max(0,b[1]),min(W,b[2]),min(H,b[3])]
-    if b[0]<b[2] and b[1]<b[3]: L_.append(dict(id=k,caixa=b,z=round(float(V_[:,2].min()),2),pe=PE[k]))
+    if b[0]<b[2] and b[1]<b[3]: L_.append(dict(id=k,caixa=b,z=round(float(V_[:,2].min()),2),pe=PE[k],nome=NOME.get(k)))
 for p in sorted(L_,key=lambda p:-(p['caixa'][2]-p['caixa'][0])*(p['caixa'][3]-p['caixa'][1])):
     q=p['caixa']; usa={o['g'] for o in L_ if 'g' in o and o['caixa'][0]<q[2] and q[0]<o['caixa'][2] and o['caixa'][1]<q[3] and q[1]<o['caixa'][3]}; p['g']=next(i for i in range(99) if i not in usa)
 print('PECAS',len(L_),'GRUPOS',1+max(p['g'] for p in L_))

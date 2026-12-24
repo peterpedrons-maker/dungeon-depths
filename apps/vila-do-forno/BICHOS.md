@@ -15,7 +15,7 @@ horas, com chefes opcionais e segredos.
 | **Os seis juntos** | **24** | **36** | **24** | **6** | **6** | **96** |
 | Segredos, sem elemento | | | | | | 4 |
 
-Já desenhados: 30 (19 brotos e 11 1ªs evoluções). **Faltam 70:** cinco brotos, 25 1ªs, 24 2ªs, seis 3ªs, seis guardiões e quatro segredos.
+Já desenhados: 34 (21 brotos, 12 1ªs evoluções e o Tiritão, que ocupa a vaga de uma 2ª evolução de Água). **Faltam 66:** três brotos, 24 1ªs, 23 2ªs, seis 3ªs, seis guardiões e quatro segredos.
 
 **Os de Nogueiral** (nível 10 em diante; moram em Nogueiral e descem até o fim da Estrada do Barreiro):
 
@@ -28,7 +28,16 @@ Já desenhados: 30 (19 brotos e 11 1ªs evoluções). **Faltam 70:** cinco broto
 | Sapumelo | sapinho com um cogumelo de luz | Luz | broto | esporos: os três batem mais fraco |
 | Bicatoco | pica-pau de topete vermelho | Céu | broto | o mais rápido, bica muito |
 
-Falta decidir de quais brotos se chega a Galhardo e a Quebranoz, quando os bichos do mato puderem entrar no time.
+**Os das Raízes** (nível 14 em diante, no escuro):
+
+| Nome | O que é | Elemento | Fase | Jeito de lutar |
+|---|---|---|---|---|
+| Tiritico | salamandra que vive com frio | Água | broto | cutuca com o rabo e atrasa |
+| Besolume | besouro com uma lanterna no casco | Luz | broto | aguenta e ofusca |
+| Morcefolha | morcego de asas de folha | Céu | 1ª | rápido, morde e dá rasante |
+| Tiritão | a salamandra grande que bebe calor | Água | chefe | três golpes sempre na mesma ordem, para o jogador aprender |
+
+Falta decidir de quais brotos se chega a Galhardo, a Quebranoz e a Morcefolha, quando os bichos do mato puderem entrar no time.
 
 **Formas divididas.** Cada broto tem quatro caminhos; cada 1ª evolução, três; cada 2ª, dois. No esboço das ligações:
 
@@ -96,7 +105,7 @@ maior, nunca gigante. A diferença entre as fases se mostra em cor, chifre, asa,
 cascas de noz), a feira do Pinho e a **Nogueira-Mãe**, com o forno frio nas raízes; atrás do riacho, a mata funda. O caminho faz um **anel** com duas
 pontes. Grupos: trilha 10–11, mata funda 12–14. Entra quem tem um Feito evoluído, para empurrar o tronco da estrada. O gancho da história: a brasa
 acende o forno por um instante e apaga, porque alguma coisa embaixo bebe o calor; a **porta das Raízes**, no fundo da mata, é a entrada da masmorra
-(ainda não feita). Segredo: a roda de cogumelos, no canto de cima à esquerda.
+(`MUNDO.md`). Segredo: a roda de cogumelos, no canto de cima à esquerda.
 
 ## 5. A ordem de fazer
 

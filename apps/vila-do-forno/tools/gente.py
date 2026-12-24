@@ -356,6 +356,45 @@ def bicatoco(ph=0,w=1,t=0):   # pica-pau de topete vermelho, que bate na madeira
     r.C('must',(0,5.4,-1.2),(0,14.6,-3.0),2.3,.6,9,bright=.2); r.E('basalt',(0,8.2,-3.4),(1.4,3.2,.8),b=.6)
     for k in range(6): a=k/5; r.C('red',(0,4.2-a*8.4,4.6+1.4*sin(pi*a)),(0,1.8-a*13.4,12.2+2.4*sin(pi*a)-a*4.4+sin(t+k)*.3),2.8,.6,6,bright=.5 if k%2 else -.4)
     r.pop(); r.pop(); return r
+# ── OS BICHOS DAS RAÍZES, a masmorra de Nogueiral ──
+def salamandra(ph,w,t,G):   # Tiritico: salamandrinha que treme de frio. Tiritão, o chefe: bebeu o calor do forno, que brilha na barriga dele, e continua com frio
+    r=Rig(1.55 if G else 1.06); tr=sin(t*9)*.22+(sin(ph*3)*.15 if w else 0); b=abs(sin(ph))*.9*w+(sin(t)*.35 if not w else 0); P,Q=('blue','cyan') if G else ('cyan','porc')
+    for k in range(12): a=k/11; r.E(P,(sin(ph+a*3)*3.0*a*w+sin(t+a*2)*.9*a+tr*a,-6.0-a*12.0,4.6+a*a*5.5),(4.0-2.6*a,2.6,4.2-1.6*a),same=k>0,tex=bands(5,.4))
+    for k in range(6): a=k/5; r.C(Q,(sin(ph+a*3)*3.0*a*w,-7.0-a*9.5,8.0+a*a*5),(sin(ph+a*3)*3.0*a*w,-8.4-a*9.5,11.4+a*a*5-abs(a-.5)),1.3,.3,4,bright=.5)
+    for x,y,k in((-1,1,0),(1,1,pi),(-1,-1,pi),(1,-1,0)):
+        a=sin(ph+k)*.6*w; l=max(0,cos(ph+k))*1.4*w; r.C(P,(x*4.6,y*4.4,5.6+b),(x*7.0,y*4.8+a*5,1.8+l),2.3,1.7,5); [r.E(Q,(x*7.0+i*1.3,y*4.8+a*5+1.8-abs(i)*.4,1.1+l),(.9,1.5,.8)) for i in(-1,0,1)]
+    r.push((tr,0,b)); r.E(P,(0,-1.0,7.6),(6.6,9.0,5.2),tex=fur(5,.25)); r.E(Q,(0,.4,5.9),(5.4,8.2,4.0),b=.2)
+    if G: r.E('lava',(0,.6,6.3),(7.0,7.8,4.1),lit=True,b=.7+.5*sin(t)); r.E('gold',(0,3.4,5.6),(5.6,6.6,3.6),lit=True,b=1.0+.5*sin(t)); [r.C('porc',(s*x,y,11.4-abs(x)*.4),(s*x*1.5,y-1.0,16.0-abs(y)*.3),1.5,.3,5,bright=.7) for s in(-1,1) for x,y in((2.6,-1.0),(2.4,-4.6),(2.0,2.4))]
+    else: r.E('red',(0,5.6,9.2),(4.8,2.2,3.6),(-.3,0,0),tex=bands(6,1.4)); r.C('red',(2.6,7.0,7.6),(4.2,8.2,3.8+tr),1.5,.8,5)
+    r.push((tr*.6,9.0,12.4),(sin(ph*2)*.05*w,0,tr*.10)); R=np.array([8.6,7.2,6.4]); r.E(P,(0,0,0),R,lit=True,b=.3); r.E(Q,(0,2.4,-2.6),(7.2,5.4,3.6),k=.6,b=.2); r.eye((0,7.6,-2.4),(0,1,-.2),'mouth' if G else 'smile'); [r.E('boot',(s*1.3,7.3,-.4),(.5,.4,.4)) for s in(-1,1)]
+    for s in(-1,1):
+        n=np.array([s*.60,.78,.20]); r.eye(n*R,n,'calmo' if G else 'doce'); n=np.array([s*.80,.52,-.16]); r.eye(n*R,n,'blush')
+        for k,(z,q) in enumerate(((4.2,9.4),(1.0,10.6),(-2.2,8.6))):   # as brânquias, três plumas de cada lado
+            d=sin(t*1.3+k)*.7; A,B=(s*6.6,-1.6,z*.7),(s*(q+3.0),-4.4,z*1.5+2.0+d); r.C('rose' if not G else 'lav',A,B,1.5,.7,7,bright=.2); [r.C('pink' if not G else 'porc',tuple(np.array(A)*(1-j)+np.array(B)*j),tuple(np.array(A)*(1-j)+np.array(B)*j+np.array([s*.4,-.6,h_])),.85,.35,3,bright=.4) for j in(.45,.72,.98) for h_ in(2.4,-2.2)]
+    if G: r.C('porc',(-2.6,1.0,5.6),(-3.6,.4,10.4),1.4,.3,5,bright=.8); r.C('porc',(0,1.6,6.0),(0,1.0,12.0),1.7,.3,5,bright=.8); r.C('porc',(2.6,1.0,5.6),(3.6,.4,10.4),1.4,.3,5,bright=.8)
+    r.pop(); r.pop(); return r
+def tiritico(ph=0,w=1,t=0): return salamandra(ph,w,t,False)
+def tiritao(ph=0,w=1,t=0): return salamandra(ph,w,t,True)
+def besolume(ph=0,w=1,t=0):   # besourinho com um lampião atrás
+    r=Rig(1.06); b=abs(sin(ph))*1.2*w+(sin(t)*.35 if not w else 0)
+    for x in(-1,1):
+        for j,y in enumerate((4.6,.4,-3.8)): a=sin(ph+(0 if (x>0)==(j%2==0) else pi))*.6*w; r.C('boot',(x*4.6,y,6.4+b),(x*8.0,y+a*4,5.0+b),1.2,1.0,4,bright=.6); r.C('boot',(x*8.0,y+a*4,5.0+b),(x*8.8,y+a*5+.6,1.0),1.0,.8,4,bright=.6)
+    r.push((0,0,b)); r.E('glow',(0,-9.4,8.0),(5.0,5.4,4.8),lit=True,b=1.0+.6*sin(t),tex=bands(7,.8)); r.E('boot',(0,-.6,8.0),(6.4,8.2,4.6),b=.4)
+    for s in(-1,1): r.E('teal',(s*2.4,-2.4,10.2),(5.6,8.0,5.8),(0,s*.14,s*.05),b=.3,tex=lambda u:-2.2*(np.hypot(u[...,0]*1.0,(u[...,1]-.2)*1.2)<.32)+.3); 
+    r.C('gold',(0,5.0,13.8),(0,-9.6,12.2),.7,.6,8,bright=.4); r.push((0,8.2,10.2),(sin(ph*2)*.05*w,0,0)); R=np.array([6.8,6.0,5.8]); r.E('teal',(0,0,0),R,lit=True,b=.7); r.E('cream',(0,3.0,-1.6),(5.0,3.8,3.6),k=.6,b=.2); r.eye((0,6.6,-2.4),(0,1,-.1),'smile'); carinha(r,R,'doce',.54,.08)
+    for s in(-1,1): d=sin(t+s)*.6+sin(ph+s)*.8*w; r.C('boot',(s*2.4,.6,5.0),(s*4.6,2.4,9.8+d),.9,.7,6,bright=.8); r.E('glow',(s*4.8,2.6,10.8+d),1.7,b=1.0,lit=True)
+    r.C('gold',(0,4.2,3.8),(0,6.8,7.4),1.3,.5,5,bright=.4); r.pop(); r.pop(); return r
+def morcefolha(ph=0,w=1,t=0):   # morcego de asas de folha, que dorme pendurado e voa de cabeça para baixo por engano
+    r=Rig(1.12); q=t*1.0+ph; h=6.0+sin(q)*1.0; f=sin(q*2+.6)*.5; r.push((0,0,h),(0,sin(ph)*.06*w,0))
+    for s in(-1,1):
+        r.push((s*4.6,-1.6,12.0),(0,-s*(.10+f),0)); B=(s*15.0,-2.4,5.6); r.C('brown',(0,0,0),B,1.2,.7,8,bright=.6)
+        for k,(x,z,l) in enumerate(((3.6,1.0,5.0),(7.2,2.6,6.6),(10.8,4.0,6.0),(14.0,5.0,4.2))): r.E('leaf' if k%2 else 'green',(s*x,-2.0,z-l*.55),(2.7,.9,l*.86),(0,s*.10,0),b=.5,tex=lambda u:-1.5*(np.abs(u[...,0])<.13)-.5*(np.sin(u[...,2]*9+np.abs(u[...,0])*6)>.6))
+        r.pop()
+    for s in(-1,1): r.C('boot',(s*2.2,.4,3.6),(s*2.4,1.6,.4),1.1,.9,4,bright=.5)
+    r.E('plum',(0,0,9.4),(6.4,5.8,7.0),tex=fur(10,.5)); r.E('lav',(0,2.2,8.8),(4.6,4.2,5.4),tex=fur(9,.6),b=.2); [r.E('wool',(x,3.6-abs(x)*.3,14.2),(2.4,2.2,2.2),tex=fur(6,.6)) for x in(-4,-2,0,2,4)]
+    r.push((0,1.4,18.4),(sin(ph*2)*.05*w,0,0)); R=np.array([7.4,6.7,6.4]); r.E('plum',(0,0,0),R,lit=True,b=.5); r.E('lav',(0,4.4,-1.8),(4.4,3.0,3.0),k=.7,b=.3); r.E('boot',(0,7.4,-1.0),(1.3,.9,.9)); r.eye((0,7.6,-3.0),(0,1,-.2),'smile'); [r.C('cream',(s*1.3,7.2,-3.4),(s*1.4,7.4,-5.0),.6,.25,3,bright=.6) for s in(-1,1)]; carinha(r,R,'ouro',.52,.06)
+    for s in(-1,1): r.push((s*4.8,-.6,4.2),(0,s*.42,0)); r.E('green',(0,0,4.6),(3.3,1.2,6.4),b=.5,tex=lambda u:-1.5*(np.abs(u[...,0])<.12)); r.E('pink',(0,.8,3.6),(1.7,.8,4.2)); r.pop()
+    r.C('leaf',(0,1.0,5.8),(1.8,.4,9.8),1.5,.4,5,bright=.4); r.pop(); r.pop(); return r
 # ── O MENINO (as mesmas tintas da Lia, para a personalização trocar pele, cabelo e roupa) ──
 def nico(ph=0,w=1,t=0):
     r=Rig(); b=abs(sin(ph))*1.2*w+(sin(t)*.35 if not w else 0); amp=.62*w; r.push((0,0,b))
@@ -413,10 +452,11 @@ FOLHAS=dict(gente=[lia,nico,tome,bras,jatoba,pinho],
  feitos2=[telhinho,fornalho,capim,remanso,nuvelo,trovelao],    # o defensivo
  feitos3=[bolota,carvalhao,lumari,luzerna,tamico,fogareu],     # o equilibrado
  mato=[ourico,lontra,esquilo,toupeira,coruja,lebre],
- mato2=[galhim,galhardo,caranoz,quebranoz,sapumelo,bicatoco])   # a mata de Nogueiral: Galhardo e Quebranoz são 1ªs evoluções
-BICHOS=[f for n in('feitos1','feitos2','feitos3','mato','mato2') for f in FOLHAS[n]]
+ mato2=[galhim,galhardo,caranoz,quebranoz,sapumelo,bicatoco],   # a mata de Nogueiral: Galhardo e Quebranoz são 1ªs evoluções
+ mato3=[tiritico,tiritao,besolume,morcefolha])   # As Raízes: Tiritão é o chefe, o único fora da régua dos tamanhos
+BICHOS=[f for n in('feitos1','feitos2','feitos3','mato','mato2','mato3') for f in FOLHAS[n]]
 # ── A RÉGUA DOS TAMANHOS ── quanto cada figura cresce na célula do mapa, para todas caberem no mesmo padrão (em pixels):
 #   gente 54 a 61 de altura · os Feitos, em QUALQUER fase, têm quase o mesmo tamanho: até 45, e as evoluções no máximo 50 (pedido do Pedro:
 #   evoluir deixa mais forte e mais detalhado, não maior)
 # ao criar uma figura: ponha 1.0 aqui, desenhe, rode mede.py e acerte até ele aprovar
-ESCALA={'lia': 1.27, 'nico': 1.26, 'tome': 1.45, 'bras': 1.5, 'jatoba': 1.4, 'pinho': 1.42, 'vitral': 1.03, 'rosacea': 0.89, 'cobalto': 1.03, 'lazuli': 0.94, 'trisco': 1.18, 'trovisco': 1.04, 'telhinho': 1.27, 'fornalho': 0.88, 'capim': 1.23, 'remanso': 1.08, 'nuvelo': 1.28, 'trovelao': 1.0, 'bolota': 1.1, 'carvalhao': 0.83, 'lumari': 1.44, 'luzerna': 1.06, 'tamico': 1.12, 'fogareu': 0.89, 'ourico': 1.21, 'lontra': 1.18, 'esquilo': 1.12, 'toupeira': 1.25, 'coruja': 1.22, 'lebre': 1.13, 'galhim': 1.18, 'galhardo': 0.94, 'caranoz': 1.13, 'quebranoz': 1.1, 'sapumelo': 1.07, 'bicatoco': 1.14}
+ESCALA={'lia': 1.27, 'nico': 1.26, 'tome': 1.45, 'bras': 1.5, 'jatoba': 1.4, 'pinho': 1.42, 'vitral': 1.03, 'rosacea': 0.89, 'cobalto': 1.03, 'lazuli': 0.94, 'trisco': 1.18, 'trovisco': 1.04, 'telhinho': 1.27, 'fornalho': 0.88, 'capim': 1.23, 'remanso': 1.08, 'nuvelo': 1.28, 'trovelao': 1.0, 'bolota': 1.1, 'carvalhao': 0.83, 'lumari': 1.44, 'luzerna': 1.06, 'tamico': 1.12, 'fogareu': 0.89, 'ourico': 1.21, 'lontra': 1.18, 'esquilo': 1.12, 'toupeira': 1.25, 'coruja': 1.22, 'lebre': 1.13, 'galhim': 1.18, 'galhardo': 0.94, 'caranoz': 1.13, 'quebranoz': 1.1, 'sapumelo': 1.07, 'bicatoco': 1.14, 'tiritico': 1.15, 'tiritao': 1.2, 'besolume': 1.2, 'morcefolha': 1.09}

@@ -79,6 +79,11 @@ export const GOLPES = {
   investida: g('Investida', 'terra', 17, 0, 'um'), quebranoz: g('Quebra-Tudo', 'terra', 26, 0, 'um', '', { forte: 1, corpo: 1, efeito: 'fura', peso: 1.2 }),
   linguinha: g('Linguinha', 'luz', 14, 0, 'um', '', { peso: 0.9 }), esporos: g('Esporos de Luz', 'luz', 10, 0, 'todos', '', { forte: 1, efeito: 'fraco' }),
   toctoc: g('Toc-toc', 'ceu', 12, 0, 'um', '', { peso: 0.75 }), tamborilada: g('Tamborilada', 'ceu', 25, 0, 'um', '', { forte: 1 }),
+  // das Raízes, e do chefe
+  rabinho: g('Rabinho Gelado', 'agua', 13, 0, 'um', '', { peso: 0.85 }), friagem: g('Friagem', 'agua', 11, 0, 'um', '', { forte: 1, efeito: 'lento' }),
+  lanternada: g('Lanternada', 'luz', 15, 0, 'um'), farol: g('Farol', 'luz', 9, 0, 'todos', '', { forte: 1, efeito: 'fraco' }),
+  mordidinha: g('Mordidinha', 'ceu', 13, 0, 'um', '', { peso: 0.8 }), rasante: g('Voo Rasante', 'ceu', 24, 0, 'um', '', { forte: 1, corpo: 1 }),
+  abracofrio: g('Abraço Frio', 'agua', 17, 0, 'um'), arrepio: g('Arrepio', 'agua', 11, 0, 'todos', '', { forte: 1, efeito: 'lento' }), bebecalor: g('Bebe-Calor', 'agua', 24, 0, 'um', '', { forte: 1, efeito: 'suga', bebe: 0.03, peso: 1.15 }),
 };
 
 // n = vida, força, defesa, rapidez no nível 1; s = quanto sobe por nível; aprende[nível] = golpe; fig = o número da figura (folha×6 + linha; a evolução é a seguinte)
@@ -126,9 +131,15 @@ export const MATO = {
   quebranoz: { nome: 'Quebranoz', el: 'terra', fig: 33, n: [44, 12, 11, 8, 8], s: [6.0, 1.75, 1.45, 0.7, 1.4], golpes: ['investida', 'quebranoz'] },
   sapumelo: { nome: 'Sapumelo', el: 'luz', fig: 34, n: [38, 9, 9, 9, 11], s: [5.3, 1.5, 1.3, 0.8, 1.7], golpes: ['linguinha', 'esporos'] },
   bicatoco: { nome: 'Bicatoco', el: 'ceu', fig: 35, n: [34, 11, 8, 12, 10], s: [4.8, 1.6, 1.15, 1.05, 1.6], golpes: ['toctoc', 'tamborilada'] },
+  // As Raízes, a masmorra. Tiritão é o chefe: três golpes, sempre na mesma ordem
+  tiritico: { nome: 'Tiritico', el: 'agua', fig: 36, n: [36, 9, 9, 10, 11], s: [5, 1.4, 1.2, 0.95, 1.7], golpes: ['rabinho', 'friagem'] },
+  tiritao: { nome: 'Tiritão', el: 'agua', fig: 37, chefe: true, n: [120, 12, 11, 9, 13], s: [11.5, 1.6, 1.25, 0.7, 1.65], golpes: ['abracofrio', 'arrepio', 'bebecalor'] },
+  besolume: { nome: 'Besolume', el: 'luz', fig: 38, n: [40, 10, 11, 8, 11], s: [5.5, 1.5, 1.35, 0.8, 1.7], golpes: ['lanternada', 'farol'] },
+  morcefolha: { nome: 'Morcefolha', el: 'ceu', fig: 39, n: [38, 12, 8, 12, 10], s: [5.1, 1.7, 1.15, 1.1, 1.6], golpes: ['mordidinha', 'rasante'] },
 };
 export const evoluida = (fig) => fig > 5 && fig % 2 === 1 && ![25, 27, 29, 35].includes(fig); // as figuras que já evoluíram: um tiquinho maiores
 export const plural = (n) => (/m$/.test(n) ? n.slice(0, -1) + 'ns' : /[zs]$/.test(n) ? n : n + 's');
+export const alturaDe = (fig) => (fig === 37 ? 74 : evoluida(fig) ? 51 : 46); // em pixels, na luta
 export const ITENS = {
   fruta: { nome: 'Fruta doce', diz: 'Cura metade da vida de um amigo.', preco: 12 },
   cha: { nome: 'Chá de hortelã', diz: 'Devolve 4 de fôlego.', preco: 10 },
@@ -184,7 +195,7 @@ const diz = (L, tipo, o = {}) => L.eventos.push({ tipo, ...o });
 // o bichinho do mato já avisa o que vai fazer e em quem: dá para se preparar
 function planeja(L, u) {
   const [simples, forte] = u.golpes, ferido = vivos(L, false).filter((o) => o.vida < o.max * 0.65).sort((a, b) => a.vida / a.max - b.vida / b.max)[0];
-  let id = u.conta++ % 3 === 2 ? forte : simples; if (GOLPES[id].cura && !ferido) id = simples;
+  let id = u.golpes.length > 2 ? u.golpes[u.conta++ % u.golpes.length] : u.conta++ % 3 === 2 ? forte : simples; if (GOLPES[id].cura && !ferido) id = simples;
   const x = GOLPES[id], op = vivos(L, true); let alvo = null;
   if (x.alvo === 'aliado') alvo = ferido.k;
   else if (x.alvo === 'um' && op.length) alvo = op.map((o) => [o.k, (0.4 + L.sorte()) * encaixe(x.el, o.el) * (1.25 - (0.4 * o.vida) / o.max)]).sort((a, b) => b[1] - a[1])[0][0];
@@ -209,7 +220,7 @@ function golpeia(L, a, id, alvo) {
       const e = encaixe(x.el, b.el), n = Math.max(1, Math.round(previsto(a, b, id) * (0.93 + L.sorte() * 0.14))), esp = b.ef.espelho, meio = !!(b.ef.escudo || b.ef.provoca || b.ef.defende);
       delete b.ef.escudo; delete b.ef.espelho; fere(L, a, b, n, { forte: e > 1, resiste: e < 1, meio, el: x.el });
       if (esp && a.vida > 0) { diz(L, 'texto', { t: 'O Espelho devolve metade!' }); fere(L, b, a, Math.max(1, Math.round(n * 0.5)), { el: 'luz' }); }
-      if (x.efeito === 'suga' && a.vida > 0) cura(L, a, 0.2);
+      if (x.efeito === 'suga' && a.vida > 0) cura(L, a, x.bebe ?? 0.2);
       if (b.vida > 0 && x.efeito === 'lento') { b.t += espera(b, 0.45); diz(L, 'efeito', { k: b.k, t: 'atrasou' }); }
       if (b.vida > 0 && x.efeito === 'fraco') { b.ef.fraco = 2; diz(L, 'efeito', { k: b.k, t: 'ofuscado' }); }
     } else {

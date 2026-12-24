@@ -25,7 +25,7 @@ const PEDACOS = [['vila', -8.4, -5.9], ['estrada', -3.6, -4.6], ...REGIOES.filte
 
 export function paginaMapa({ estado, boneco, guarda }) {
   const c = el('canvas', 'mapa'), g = c.getContext('2d'), lista = el('div', 'regioes'), h = el('h2'), p = el('p'), ul = el('ul', 'lugares'), eu = el('canvas'); c.width = W; c.height = H; eu.width = eu.height = 96; boneco(eu, estado.heroi.fig, 0, 8);
-  const tudo = estado.foi.tudo, aberto = (id) => !!(tudo || estado.foi[id]), aberta = (q) => (q.de ?? [q.id]).some(aberto), sabe = (l) => !!(tudo || l[4]?.(estado)), EU = { vila: [-8.4, -5.9], estrada: [-3.4, -4.9], nogueiral: [1.1, -4.6] }[estado.lugar], minha = REGIOES.find((q) => (q.de ?? [q.id]).includes(estado.lugar));
+  const tudo = estado.foi.tudo, aberto = (id) => !!(tudo || estado.foi[id]), aberta = (q) => (q.de ?? [q.id]).some(aberto), sabe = (l) => !!(tudo || l[4]?.(estado)), EU = { vila: [-8.4, -5.9], estrada: [-3.4, -4.9], nogueiral: [1.1, -4.6], raizes: [-0.1, -2.75] }[estado.lugar], aqui = estado.lugar === 'raizes' ? 'nogueiral' : estado.lugar, minha = REGIOES.find((q) => (q.de ?? [q.id]).includes(aqui));
   let quem = null; const cam = [MW / 2, MH / 2, W / MW], novos = PEDACOS.filter((q) => estado.foi[q.id] && !estado.visto[q.id]).map((q) => q.id);
   c.setAttribute('role', 'img'); c.setAttribute('aria-label', `Mapa do mundo. Você conhece ${REGIOES.filter(aberta).map((q) => q.nome).join(', ')}.`);
   const mostra = () => {
