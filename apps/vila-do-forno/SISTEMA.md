@@ -52,6 +52,8 @@ Forte: dano × 1,5. Fraco: × 0,67.
 - Todo Feito tem um golpe simples, de corpo, e as habilidades dele. **Cada um dos 87 golpes tem animação, efeito e som próprios**: cabeçada, garras, bicadas, rolar,
   saltar e cair em cima, rasante, língua, mordida, abraço, sopro, girar, dançar... A tabela é `CENAS`, em `src/golpes.js`. **Golpe novo só entra com a cena dele**:
   `tools/golpes.cjs` reprova o que não tiver ou que repetir a de outro.
+- **Os membros agem:** quem bate ergue e desce a pata (ou o braço), quem morde abre a boca, quem sopra enche o peito, e todos correm com as pernas até o adversário. São 49 poses de gesto
+  por Feito, em `acoes2.png` (`acoes2`, em `tools/folhas.py`); o giro usa os oito lados do corpo, e quem passa depressa deixa um vulto. Quem leva um golpe forte é jogado para trás.
 - **Músicas de luta:** luta comum (`luta`), chefe (`chefe`) e, para quem é muito importante na história, uma só dele. O mascarado já tem a sua (`ivo`), e o Tiritão usa a de chefe.
 
 ### Depois da vitória (pedido do Pedro)

@@ -47,7 +47,7 @@ https://peterpedrons-maker.github.io/dungeon-depths/vila-do-forno/ · **Pedido d
 **Personagens** (Python com numpy e Pillow): `corpo.c` é o **escultor** (precisa do `gcc`; compila sozinho): funde os volumes de um bicho num corpo só. `spr.py` transforma o corpo em pixels, e
 `gente.py` tem cada personagem e a lista `FOLHAS`. **Corpo inteiriço (pedido do Pedro):** o tronco é uma fila de volumes que se fundem (`lombo`), as pernas e os braços nascem dele
 (`quatro`, `dois`, `bracos`, com joelho, canela, pata e dedos), e barriga, meia ou máscara é **pintura na pele** (`r.P`), nunca outra bola encostada. `r.membro()` junta as peças de um mesmo
-membro, para uma perna não grudar na outra; `liga` diz quanto duas peças se fundem.
+membro, para uma perna não grudar na outra; `liga` diz quanto duas peças se fundem. **Gestos** (`GESTO`): `mao`, `braco`, `asa`, `cab`, `boca` e `encolhe` mexem os membros numa pose de luta.
 
     python3 folha.py capim remanso        # folha.png, para conferir depressa
     python3 folhas.py                     # todas as folhas, ~5 min; ou só uma: python3 folhas.py mato
