@@ -113,7 +113,7 @@ export function lamina(kit: Kit, l: LaminaDef, seed: number, ocupado?: () => boo
       for (const lado of [-1, 1]) {
         const N = l.eixo === 'x' ? V(lado, 0, 0) : V(0, 0, lado);
         const em = (a: number) => (l.eixo === 'x' ? V(l.c + (lado * ESPESSURA) / 2, y, a) : V(a, y, l.c + (lado * ESPESSURA) / 2));
-        fios.push(luz.linha(em(l.de + 0.3), em(l.ate - 0.3), N, { forca: 1.15, alcance: 6, frases: n }));
+        fios.push(luz.linha(em(l.de + 0.3), em(l.ate - 0.3), N, { forca: l.palavras.at(-1) === 'conf' ? 1.45 : 1.75, alcance: 5.4, frases: n }));
       }
     }
   }

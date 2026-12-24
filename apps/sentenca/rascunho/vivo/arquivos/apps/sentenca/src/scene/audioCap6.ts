@@ -106,21 +106,16 @@ export function cap6(M: Mesa, key: string, v: number, pan: number) {
     case 'b_p2':
     case 'b_vao':
       M.abre(1.5);
-      P('grande', 1, 1, 0, 0.45);
+      P('grande', 0.88, 1, 0, 0.45);
       return;
   }
 }
 
 // O LUGAR (`lugar4`, chaves c6...): baixo, e nunca resposta a nada
-let ecos = 0;
 export function lugar6(M: Mesa, key: string, v: number, pan: number) {
-  if (key === 'c6eco') {
-    // UM ECO PASSA: cinco passos leves, de um lado para o outro, atrás da pedra; no terceiro ele ATRAVESSA uma folha (o passo clareia) e no quinto já entrou em outra.
-    // Duas idas em rodízio. Não é a bota de ninguém: é o passo de pedra do jogador, sem corpo
-    const s = ecos++ % 2 ? -1 : 1;
-    const lp = [480, 560, 1500, 1250, 460];
-    const g = [0.5, 0.75, 1, 0.9, 0.45];
-    for (let i = 0; i < 5; i++)
-      M.m(i % 2 ? 'step_stair_r' : 'step_stair_l', 0.21 * v * g[i], 0.86, lado(pan * 0.3 + s * (-0.7 + 0.35 * i), 0.8), { delay: i * 0.66 + (i === 2 ? 0.05 : 0), hp: 170, lp: lp[i], echo: 0.5 });
-  }
+  if (!key.startsWith('c6passo')) return;
+  // UM PASSO DE UM ECO (rooms/c6som.ts o chama quando o pé dele toca o chão): `L` = nada entre ele e quem ouve; `M` = atrás de uma folha. O pé, 0 ou 1. É o passo de pedra
+  // do jogador, sem corpo: não é a bota de ninguém
+  const atras = key[7] === 'M';
+  M.m(key.endsWith('1') ? 'step_stair_r' : 'step_stair_l', (atras ? 0.34 : 0.2) * v, 0.86, lado(pan, 0.8), { hp: 170, lp: atras ? 520 : 1500, echo: 0.4 });
 }

@@ -14,7 +14,7 @@ t=16.2; nota(t,'atravessa; atras da lamina a agua quase some, quando ela volta a
 t=21.5; nota(t,'o NAO na pedra da placa: ela para de pesar, a placa sobe, o contrapeso desce'); N(t,'crava'); N(t+.03,'some',0,1,False); o.append([t+.1,'play','plateUp']); C(t+.12,'contraDesce',.3)
 t=24.5; nota(t,'recolhido com o eco: o eco fica segurando a riscada'); o+=[[t,'faceMark','echo'],[t,'echoBorn']]; N(t,'eco'); 
 t=27; nota(t,'perto da fresta: o ar, e so ele'); s1(t,0,1); 
-t=31.5; nota(t,'um eco passa, atravessando as laminas (bem baixo)'); s1(t-1,0,.12); o.append([t,'play','lugar4',1,'c6eco',0])
+t=31.5; nota(t,'um eco passa, abafado, atravessa uma lamina, e se ouve melhor (bem baixo)'); s1(t-1,0,.12); o+=[[round(t+.62*i,3),'play','lugar4',[.35,.45,.6,.95,.85,.7,.3][i],'c6passo%s%d'%('MMMLLLM'[i],i%2),round(-.7+.22*i,2)] for i in range(7)]
 t=36; nota(t,'Sala 2: quase nada; o dado bate numa frase CONFIRMADA e quica')
 o.append([t,'ambient',{'wind':0,'size':.55,'drip':0,'dripPan':0,'calm':False,'paused':False,'chapter':6,'semMusica':True,'quarto':{'windTone':.1,'caverna':0}}]); o.append([t+1.5,'steps','stone',3,.6]); N(t+4,'conf'); o+=[[t+4.4,'nua',3]]
 t=42; nota(t,'a calha pende para o outro lado'); C(t,'calha',.3)

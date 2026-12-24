@@ -129,3 +129,16 @@ if (SO === 's3') {
   console.log(JSON.stringify(await page.evaluate(() => window.__mdd.nao())));
   await fim(page);
 }
+
+if (SO === 's4' || SO === 's5') {
+  const { page, vai } = SO === 's4' ? await abre('cap6=1&ir=porumtriz', 'Por um Triz') : await abre('cap6=1&ir=papelempe', 'Papel em Pé');
+  await vai(SO === 's4' ? -3 : 1, SO === 's4' ? -5.5 : -12.6, 0, 1.4, 0);
+  await page.waitForTimeout(18000);
+  const a = await page.evaluate(() => window.__mdd.audio()); console.log(a.log.join(' ')); await fim(page);
+}
+if (SO === 's6') {
+  const { page, vai } = await abre('cap6=1&ir=abismo', 'O Abismo');
+  await vai(-9.6, -6, -20, 1.6, -6, -0.5); await page.waitForTimeout(500);
+  await page.keyboard.down('w'); await page.waitForTimeout(1500); await page.keyboard.up('w'); await page.waitForTimeout(4500);
+  console.log(JSON.stringify(await page.evaluate(() => window.__mdd.state())).slice(0, 200)); await fim(page);
+}

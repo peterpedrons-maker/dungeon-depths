@@ -6,9 +6,10 @@
 //  3. VOLTAR: sem o dado e sem o eco, a coisa volta a ser; se há alguém (ou uma coisa da sala, `ocupado`) dentro dela, espera, e volta quando fica livre.
 //  4. NEGAR O ECO: o eco é riscável em toda sala destas: riscado, ele não faz (nem o que segurava uma riscada), sem se desfazer.
 //  5. A recusa, o recomeçar e a saída da sala levam tudo. Nada disto é salvo (como o dado e o eco); o que a riscada DERRUBOU é da sala.
-// O desenho (o risco e o contorno de pontos) é um esboço legível: o fino é do cenógrafo (NAO_COR). Os sons (`sfx.nao`): docs/cap6/som.md.
+// O desenho do risco: ../naoArte.ts; o da coisa que não é: a sala (rooms/c6arte.ts), ou, sem isso, um contorno de pontos (NAO_COR). Os sons (`sfx.nao`): docs/cap6/som.md.
 import * as THREE from 'three';
 import { pessoaDentro, primeira, segue, type Caixa6, type EstadoNao } from '../naoRegra';
+import { makeRisco, type Risco } from '../naoArte';
 import { ecoBruto } from './eco';
 import type { makePuffs } from '../puffs';
 import type { Sfx } from '../audio';
@@ -16,7 +17,7 @@ import type { NaoSom } from '../audioCap6';
 import type { Box, DieState, Riscavel, Room } from '../types';
 
 export const NAO_FACE = 6;
-export const NAO_COR = { risco: '#eef2f6', contorno: '#aeb6be' };
+export const NAO_COR = { contorno: '#aeb6be' };
 const ECO_ID = '_eco'; // (o eco, riscável em toda sala com `nao`)
 const VAZIO = '_vazio'; // (o eco do NÃO que ficou riscando o eco velho, que se desfez: não risca nada)
 const GENTE = { r: 0.3, h: 1.75 };
@@ -69,7 +70,7 @@ export const naoAlvos = (ri: number): Riscavel[] => coisas(ri).filter((c) => c.a
 const riscado = (ri: number, id: string) => (estados.get(ri)?.get(id) ?? 'e') !== 'e';
 
 // ── O DESENHO: por riscada (o dado, o eco), um risco de luz que corta a coisa; por coisa que não é, o contorno de pontos do que ela era ──
-const riscos: THREE.Mesh[] = [];
+const riscos: Risco[] = [];
 const contornos = new Map<string, THREE.LineSegments>();
 let contM: THREE.LineDashedMaterial | null = null;
 const solta = (m: THREE.Object3D) => {
@@ -84,25 +85,22 @@ export function initNao(o: NaoInit) {
   estados.clear();
   contornos.clear();
   conta = { crava: 0, quica: 0 };
-  const mat = new THREE.MeshBasicMaterial({ color: NAO_COR.risco, fog: true });
   contM = new THREE.LineDashedMaterial({ color: NAO_COR.contorno, dashSize: 0.05, gapSize: 0.13, fog: true });
   riscos.length = 0;
   for (let i = 0; i < 2; i++) {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat);
-    m.visible = false;
-    m.frustumCulled = false;
-    riscos.push(solta(m) as THREE.Mesh);
-    o.scene.add(m);
+    const r = makeRisco(i === 1);
+    solta(r.mesh);
+    riscos.push(r);
+    o.scene.add(r.mesh);
   }
   if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__nao = naoDebug;
 }
 const A = new THREE.Vector3();
 const B = new THREE.Vector3();
+const C = new THREE.Vector3();
 // o risco: na maior medida deitada da coisa, à altura do dado, de lado a lado (no máximo 3 m para cada lado dele) e um dedo para fora das duas faces
 function poeRisco(i: number, ri: number, c: Riscavel | undefined, p: THREE.Vector3) {
-  const m = riscos[i];
-  m.visible = !!c;
-  if (!c) return;
+  if (!c) return riscos[i].poe(null);
   const { min, max } = c.caixa;
   const emX = max.x - min.x >= max.z - min.z;
   A.set(emX ? Math.max(min.x, p.x - 3) : min.x - 0.03, p.y - 0.02, emX ? min.z - 0.03 : Math.max(min.z, p.z - 3));
@@ -110,8 +108,7 @@ function poeRisco(i: number, ri: number, c: Riscavel | undefined, p: THREE.Vecto
   // (os giros das salas são de 90°: a caixa do mundo é a caixa dos dois cantos)
   cx!.toW(ri, A);
   cx!.toW(ri, B);
-  m.position.copy(A).add(B).multiplyScalar(0.5);
-  m.scale.set(Math.abs(A.x - B.x), Math.abs(A.y - B.y), Math.abs(A.z - B.z));
+  riscos[i].poe(`${ri}:${c.id}`, A, B, cx!.toW(ri, p, C));
 }
 function poeContorno(ri: number, c: Riscavel, on: boolean) {
   const k = `${ri}:${c.id}`;
@@ -161,6 +158,7 @@ export function naoVoo(dt: number): boolean {
     if (faisca <= 0) {
       faisca = 0.25;
       conta.quica++;
+      c.quicou?.();
       soa('conf', ri, a);
       cx.toW(ri, B.copy(a));
       for (let i = 0; i < 5; i++) cx.puffs.ember(B, cx.dieV);
@@ -179,6 +177,13 @@ export function naoVoo(dt: number): boolean {
   soa('crava', ri, a);
   return true;
 }
+// (docs/cap6/som.md) o dado está sendo recolhido de uma coisa riscada (ou acabou de deixá-la com o eco): o assobio dele fica baixo, e se ouve a coisa voltar
+let largou = false;
+export function naoLarga() {
+  const r = largou || (!!dado && dado.id !== VAZIO);
+  largou = false;
+  return r;
+}
 export const naoSegura = () => !!dado; // (o dado cravado não volta sozinho para a mão)
 
 // ── O ECO (eco.ts) ──
@@ -190,6 +195,7 @@ export function naoEcoNasce() {
   if (!dado) return;
   eco = dado;
   dado = null;
+  largou = eco.id !== VAZIO;
   if (eco.id !== VAZIO) soa('eco', eco.room, cx!.dieP);
 }
 export const naoNega = (ri: number) => dado?.id === ECO_ID && dado.room === ri; // (o eco riscado não faz)

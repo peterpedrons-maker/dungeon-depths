@@ -388,7 +388,7 @@ interface Inst {
   bufs: Map<number, AudioBuffer>;
 }
 // as duas músicas têm cada uma a sua "faixa" (seco, reverberação e eco), com volume próprio: uma some enquanto a outra entra
-type LaneName = 'game' | 'title' | 'pro' | 'esc'; // ('pro' = o prólogo em mural, §238; 'esc' = o tema do Escrivão)
+type LaneName = 'game' | 'title' | 'pro' | 'esc' | 'nota'; // ('pro' = o prólogo em mural, §238; 'esc' = o tema do Escrivão; 'nota' = a nota do cartão do cap. 6, docs/cap6/som.md)
 interface Lane {
   dry: GainNode;
   verb: GainNode;
@@ -889,7 +889,7 @@ export class Sfx {
       echo.connect(this.mDelay);
       return { dry, verb, echo };
     };
-    this.lanes = { game: lane(), title: lane(), pro: lane(), esc: lane() };
+    this.lanes = { game: lane(), title: lane(), pro: lane(), esc: lane(), nota: lane() };
     // (docs/som_escrivao.md) entre a faixa do jogo e a mesa, um volume só do tema do Escrivão: a música recua e volta por aqui, e as frases dela seguem o
     // relógio delas por baixo, sem saber (o `laneTo` do jogo e este não se atropelam)
     const { game } = this.lanes;
@@ -1547,7 +1547,7 @@ export class Sfx {
         this.sample(pick(['throw1', 'throw2']), 0.9 * Math.min(1, 0.4 + v), rand(0.93, 1.07));
         break;
       case 'recall':
-        this.sample('recall', 0.85, rand(0.95, 1.05));
+        this.sample('recall', 0.85 * v, rand(0.95, 1.05));
         break;
       case 'catch':
         this.sample('catch', 0.9, rand(0.95, 1.05));
@@ -2014,7 +2014,8 @@ export class Sfx {
         cap5(this.mesa(), key ?? '', v, pan);
         break;
       case 'cap6':
-        cap6(this.mesa(), key ?? '', v, pan);
+        if (key === 'cartao') this.notaDoCartao();
+        else cap6(this.mesa(), key ?? '', v, pan);
         break;
       case 'lugar4':
         if (key && CORRE5[key]) {
@@ -2457,6 +2458,16 @@ export class Sfx {
       this.sample('bounce2', 0.42, 1.1, 0, 0.12, lado(pa), 3400);
       poe(0.3, 0.7, 0.005, lado(pa), 700);
     }
+  }
+  // «UM ZERO · O Silêncio» (docs/cap6/som.md): a última música até o altar da s15 é UMA nota, o Lá mais grave, que nasce do nada, fica e acaba (7 s, e a sala). As gravações têm 3 s:
+  // três arcadas da mesma nota, baixo, violoncelo, baixo, cada uma entrando enquanto a outra sai. É MÚSICA: vai pelo volume dela, e cala se ela está desligada
+  private notaDoCartao() {
+    if (!this.ac || this.mode !== 0) return;
+    this.laneTo('nota', 1, 0.01);
+    const t = this.ac.currentTime + 0.3;
+    this.note('contrabass', 33, t, 0.46, { fadeIn: 1.5, hold: 0.2, fadeOut: 1.35, verb: 0.7, lane: 'nota' });
+    this.note('cello', 33, t + 1.7, 0.38, { fadeIn: 1.35, hold: 0.55, fadeOut: 1.7, verb: 0.8, lane: 'nota' });
+    this.note('contrabass', 33, t + 3.65, 0.34, { fadeIn: 1.4, hold: 0, fadeOut: 1.7, verb: 1, lane: 'nota' });
   }
   // O ATRAVESSAR (engine/nao.ts; docs/cap6/som.md): o gesto da face (as misturas: audioCap6.ts). `corpo` = a coisa tem corpo, não é só um sentido
   nao(ev: NaoSom, pan = 0, v = 1, corpo = true) {
@@ -4539,7 +4550,8 @@ export class Sfx {
       // (uma sala em que o silêncio é a cena: a frase sai por baixo em uns 4 s, e a próxima só vem um tempo depois de o jogador sair dali)
       if (g.st !== 'rest') this.laneTo('game', 0, 1.3, now);
       g.st = 'rest';
-      g.until = Math.max(g.until, now + 14);
+      // (docs/cap6/som.md: no capítulo sem música, nada fica guardado da frase que ele cortou: quem volta para o abismo ou para a cidade ouve a de lá uns 14 s depois)
+      g.until = (this.amb.chapter ?? 1) >= 6 ? now + 14 : Math.max(g.until, now + 14);
       this.l2 = null;
       return;
     }

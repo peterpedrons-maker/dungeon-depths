@@ -22,7 +22,8 @@ export interface Ambience {
   quarto?: Partial<import('./ambience').ChapterRoom>;
   // (docs/cap5/som.md) uma cena que se acompanha de ouvido: enquanto for verdade, nada solto soa (a Casa não respira, nenhum `raros`)
   silencio?(): boolean;
-  // (docs/cap5/som.md) uma sala em que o silêncio é a cena: a música do capítulo sai ao entrar e só volta depois da saída (o tema do Escrivão é à parte)
+  // (docs/cap5/som.md) uma sala em que o silêncio é a cena: a música do capítulo sai ao entrar e só volta depois da saída (o tema do Escrivão é à parte).
+  // Um capítulo inteiro sem música: `SEM_MUSICA` (ambience.ts); nele, `false` aqui é a exceção
   semMusica?: boolean;
   // área livre / respiro: menos música (frases de uma volta só e silêncios mais longos), para o lugar falar sozinho (DESIGN.md §79)
   quiet?: boolean;
@@ -136,6 +137,7 @@ export interface Riscavel {
   confirmado?: boolean; // termina em CONFIRMADO: o dado quica (o corpo dela tem de ser sólido)
   solido?: Box[]; // o que tem de estar livre para ela voltar a ser (sem isto, volta na hora: uma frase na parede, um peso)
   ocupado?(): boolean; // uma coisa da sala está dentro do `solido` (o jogador, o motor vê)
+  quicou?(): void; // (confirmada) o dado do NÃO bateu nela agora e quicou
   ativo?(): boolean; // existe agora (o peso numa placa vazia não existe)
   alvo?: THREE.Vector3; // onde a mira gruda (só as pequenas: uma lâmina inteira não precisa)
   corpo?(): THREE.Object3D[]; // o desenho dela (não esconde a si mesma da mira)

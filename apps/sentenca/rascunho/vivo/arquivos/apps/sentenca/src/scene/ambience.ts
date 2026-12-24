@@ -77,6 +77,9 @@ export const CHAPTER_ROOM: Record<number, ChapterRoom> = {
   // folha devolve de perto, curto e sem brilho. O pouco que soa é de cada sala (a trinca e a fresta da s1), e a Casa não respira aqui (audio.ts)
   6: { windTone: 0.2, air: 0, trickle: 0, trickleNear: 0, dripBase: 0, dripEvery: [9, 20], dripFar: 0, bigDrips: 0, dripRate: [0.9, 1], iron: null, verbLP: 4200, sizeK: 0.8, nearK: 1, caverna: 0.004 },
 };
+// (docs/cap6/som.md; decisão do Pedro, 24/12) OS CAPÍTULOS SEM MÚSICA: toda sala deles e os corredores que dão nelas, sem a sala precisar dizer nada (engine/ambience.ts). A sala que
+// for exceção (o último altar, a s15) diz `ambience: { get semMusica() { return !altarAceso; } }`: quando der `false`, a música pode voltar
+export const SEM_MUSICA = new Set([6]);
 // AJUDA (docs/cap4/som.md): o quarto de um lugar MUDO, só com o fogo e os passos: nada pinga, nada corre, nem a caverna se ouve
 export const QUARTO_MUDO: Partial<ChapterRoom> = { air: 0, trickle: 0, trickleNear: 0, dripBase: 0, caverna: 0, windTone: 0.35 };
 export const chapterRoom = (ch = 1): ChapterRoom => CHAPTER_ROOM[ch] ?? CHAPTER_ROOM[Math.max(...Object.keys(CHAPTER_ROOM).map(Number).filter((k) => k <= ch))] ?? CHAPTER_ROOM[1];

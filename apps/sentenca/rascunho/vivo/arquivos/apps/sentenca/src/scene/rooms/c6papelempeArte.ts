@@ -41,12 +41,12 @@ export function comecaS1() {
   return {
     U,
     rocha: pedra6(U, { tom: 0.8 }),
-    lisa: pedra6(U, { liso: 1, tom: 1.05, amb: 0.26 }),
+    lisa: pedra6(U, { liso: 1, tom: 1.05, amb: 0.19 }),
     chao: pedra6(U, {
       chao: true, lajes: [1.5, 0.95], tom: 0.92,
       extra: '{ vec2 q = abs(P6.xz - vec2(3.7, -13.0)) - vec2(0.3, 4.9); ex6 -= 0.2 * (1.0 - smoothstep(0.0, 0.3, length(max(q, 0.0)) + 0.12 * (ru6(P6.xz * 5.0) - 0.5))); }',
     }),
-    degrau: pedra6(U, { tom: 1.18, amb: 0.34 }),
+    degrau: pedra6(U, { tom: 1.18, amb: 0.2 }),
     pecas: pedra6(U, { geo: true }),
   };
 }
@@ -118,7 +118,7 @@ export function frestaS1(kit: Kit, A: Mats, S: SalaS1) {
       M.face(ps, V(0, n, 0), n > 0 ? 1.15 : 0.7, ps.map((q) => [q.z / 4, q.x / 4]));
     }
   kit.group.add(M.malha(pedra6(A.U, { geo: true, lado: THREE.DoubleSide })));
-  A.U.linha(V(XB - 0.4, y0 + 0.4, zm), V(XB - 0.4, y1 - 0.4, zm), null, { forca: 1.9, alcance: 4.6 });
+  A.U.linha(V(XB - 0.4, y0 + 0.4, zm), V(XB - 0.4, y1 - 0.4, zm), null, { forca: 2.4, alcance: 4.8 });
   kit.group.add(paredeDoFundo(F, XB));
 }
 
@@ -160,13 +160,15 @@ function paredeDoFundo(F: SalaS1['fresta']['fundo'], XB: number) {
   const [yA, yB] = F.y;
   const passo = [1, 0.86, 1.5, 0.86, 1, 1.18, 0.86, 1.34, 0.86];
   let y = yA;
+  const sai = (k: number) => 0.14 + 0.62 * ((k * 0.618) % 1) * (k % 2 ? 1 : 0.55) + (passo[k % passo.length] > 1.3 ? 0.3 : 0);
   for (let k = 0; y < yB - 0.3; k++) {
-    const h = 0.84 * passo[k % passo.length];
+    const h = 1.12 * passo[k % passo.length];
     const li = (k * 3) % 8;
-    const P = prop[li] * h * 0.62; // (de quantos em quantos metros a linha se repete)
-    const alt = 0.62 * h * (CEL / (W / prop[li])); // (a célula inteira, com as margens)
+    const P = prop[li] * h * 0.68; // (de quantos em quantos metros a linha se repete)
+    const alt = 0.68 * h * (CEL / (W / prop[li])); // (a célula inteira, com as margens)
     const v0 = 1 - (li + 1) / 8;
-    const base = 0.16 + (k % 2 ? 0.5 : 0.1) * (0.5 + r()) + (passo[k % passo.length] > 1.3 ? 0.35 : 0);
+    const base = sai(k);
+    const topo = 0.8 - 0.62 * Math.max(0, Math.min(1, (sai(k + 1) - base) * 2.2)); // (a fiada de cima, mais para fora, faz sombra nesta)
     const des = r() * P;
     let z = zA;
     // o alto mais escuro: a parede não acaba, some
@@ -176,11 +178,11 @@ function paredeDoFundo(F: SalaS1['fresta']['fundo'], XB: number) {
       const b = zB - z - w < 0.6 ? zB : z + w;
       const x = F.x + base + (r() - 0.5) * 0.16;
       const [a0, a1, h0, h1] = [z + 0.015, b - 0.015, y + 0.05, y + h - 0.03];
-      const tom = (0.85 + r() * 0.3) * some;
+      const tom = (0.72 + r() * 0.5) * some;
       const U = (zz: number, yy: number): [number, number] => [-(zz + des) / P, v0 + ((yy - (y + h / 2)) / alt + 0.5) / 8];
-      quad([V(x, h0, a1), V(x, h0, a0), V(x, h1, a0), V(x, h1, a1)], [U(a1, h0), U(a0, h0), U(a0, h1), U(a1, h1)], 0.72, tom);
-      quad([V(x, h1, a1), V(x, h1, a0), V(F.x, h1, a0), V(F.x, h1, a1)], null, [1.5, 1.5, 0.7, 0.7], tom); // o alto da fiada, aceso pela linha de cima
-      quad([V(x, h0, a0), V(x, h0, a1), V(F.x, h0, a1), V(F.x, h0, a0)], null, 0.12, tom);
+      quad([V(x, h0, a1), V(x, h0, a0), V(x, h1, a0), V(x, h1, a1)], [U(a1, h0), U(a0, h0), U(a0, h1), U(a1, h1)], [0.86, 0.86, topo, topo], tom);
+      quad([V(x, h1, a1), V(x, h1, a0), V(F.x, h1, a0), V(F.x, h1, a1)], null, [1.7, 1.7, 0.6, 0.6], tom); // o alto da fiada, aceso pela linha de cima
+      quad([V(x, h0, a0), V(x, h0, a1), V(F.x, h0, a1), V(F.x, h0, a0)], null, 0.05, tom);
       for (const [zz, s] of [[a0, 1], [a1, -1]] as const) quad(s > 0 ? [V(F.x, h0, zz), V(x, h0, zz), V(x, h1, zz), V(F.x, h1, zz)] : [V(x, h0, zz), V(F.x, h0, zz), V(F.x, h1, zz), V(x, h1, zz)], null, 0.5, tom);
       z = b;
     }
@@ -195,7 +197,7 @@ function paredeDoFundo(F: SalaS1['fresta']['fundo'], XB: number) {
     const L = (t: number) => 0.95 * Math.exp(-t * 2.9);
     quad([V(X(u), yA, zA), V(X(v), yA, zA), V(X(v), yB, zA), V(X(u), yB, zA)], null, [L(u), L(v), L(v), L(u)], 0.8, 1);
     quad([V(X(v), yA, zB), V(X(u), yA, zB), V(X(u), yB, zB), V(X(v), yB, zB)], null, [L(v), L(u), L(u), L(v)], 0.8, 1);
-    quad([V(X(u), yB, zA), V(X(v), yB, zA), V(X(v), yB, zB), V(X(u), yB, zB)], null, [L(u) * 0.5, L(v) * 0.5, L(v) * 0.5, L(u) * 0.5], 0.7, 1);
+    quad([V(X(u), yB, zA), V(X(v), yB, zA), V(X(v), yB, zB), V(X(u), yB, zB)], null, [L(u) * 0.85, L(v) * 0.85, L(v) * 0.85, L(u) * 0.85], 0.8, 1);
   }
   const G = new THREE.BufferGeometry();
   G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -213,11 +215,11 @@ function paredeDoFundo(F: SalaS1['fresta']['fundo'], XB: number) {
           // (deitadas: as camadas da pedra correm com as linhas)
           vec2 q = vD.w > 0.5 ? vec2(vP.x + vP.z, vP.y) / vec2(4.0, 8.0) : vec2(vP.y + vP.x, vP.z) / vec2(4.0, 8.0);
           float t = texture2D(uTx, q).r;
-          float l = 0.2 * vD.y * t * vD.x;
+          float l = min(0.6 * vD.y * t * vD.x, 0.4);
           if (vD.z > 0.5) {
             float halo = texture2D(uAt, vU, 3.4).r;
             float a = texture2D(uAt, vU).r;
-            l += halo * 0.26 * vD.y;
+            l += halo * 0.3 * vD.y;
             l = mix(l, 0.95, smoothstep(0.16, 0.5, a));
           }
           // o ar entre aqui e lá, claro do que ela dá
@@ -253,8 +255,8 @@ export function aguaS1(kit: Kit, S: SalaS1, A: Mats) {
   g.setIndex(idx);
   g.computeVertexNormals();
   const surf = superficie(kit, {
-    geo: g, flow: [0, 0.55], turb: 0.42, scale: 1.7, foam: 0.06, edgeFoam: 0.12, width: 0.55,
-    deep: 0x0b0b0d, lit: 0x4c4c50, env: 0x2c2c30, foamColor: 0xd8d8d4, f0: 0.12, opacidade: 0.5, turva: 0.35, espelha: 0.35,
+    geo: g, flow: [0, 0.55], turb: 0.42, scale: 1.7, foam: 0.015, edgeFoam: 0.05, width: 0.55,
+    deep: 0x0b0b0d, lit: 0x4c4c50, env: 0x2c2c30, foamColor: 0x8a8a8c, f0: 0.12, opacidade: 0.45, turva: 0.35, espelha: 0.35,
     source: [(xa + xb) / 2, z0 + 0.16, 0.3, 0.7], borda: { x: (xa + xb) / 2, z: zf, len: 0.7, desce: 0.05 },
   });
   enfeite(surf.mesh);
@@ -323,6 +325,8 @@ export function misulaS1(A: Mats, S: SalaS1) {
   // (as juntas da frente: três fiadas, a de cima saliente um nada)
   M.caixa(x0 - 0.0, y - 0.16, z0 - 0.028, x1 + 0.028, y - 0.0, z1, { k: 1.42, q: 0.02, fundo: true });
   M.caixa(x0, y - 0.95, z0 - 0.02, x1 + 0.02, y - 0.86, z1, { k: 1.1, q: 0.02, fundo: true });
+  // (o claro que a réstia e a lisa devolvem: a pedra em cima dela se lê de baixo)
+  A.U.linha(V(x0 + 0.4, y + 0.7, z0 - 1.3), V(x1 - 0.4, y + 0.7, z0 - 1.3), null, { forca: 1.0, alcance: 4 });
   return M.malha(A.pecas);
 }
 export function correnteS1(L: number) {

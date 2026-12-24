@@ -10,13 +10,24 @@ import { ecoWalker, makeEco, type EcoPose } from '../ecos';
 import { fxClock, fxDim } from '../fx';
 import type { Inscription } from '../inscription';
 import type { Kit } from '../kit';
+import type { CorridorDress } from '../connector';
+import type { Ctx } from '../types';
 import { Malha, type Em } from './c5quasesemsomArte';
 
-export const NL = 16;
 export const NR = 8;
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 type Sh = Parameters<THREE.Material['onBeforeCompile']>[0];
 const f1 = (v: number) => v.toFixed(4);
+
+// A COR DE TODA PEDRA DAQUI: cinza; enquanto quem joga está no abismo (o portão e o que se vê por ele), o violeta de lá: aquela paleta não tem cinza, e o
+// cinza caía no marrom do fogo
+const TINTA = { value: new THREE.Vector3(0.985, 0.985, 1.05) };
+export const DO_ABISMO = { aqui: false, seVe: true }; // (quem joga está nele; da s1, ele se vê agora)
+export function tinge6(noAbismo: boolean) {
+  DO_ABISMO.aqui = noAbismo;
+  if (noAbismo) TINTA.value.set(0.93, 0.735, 1.72);
+  else TINTA.value.set(0.985, 0.985, 1.05);
+}
 
 // ══ A LUZ ══
 export interface Fio6 {
@@ -24,20 +35,25 @@ export interface Fio6 {
 }
 export class Luz6 {
   uInv = { value: new THREE.Matrix4() }; // do mundo para a sala
-  uLa = { value: Array.from({ length: NL }, () => new THREE.Vector4()) }; // o começo, e o alcance (m)
-  uLb = { value: Array.from({ length: NL }, () => new THREE.Vector4()) }; // o fim, e a força
-  uLn = { value: Array.from({ length: NL }, () => new THREE.Vector4()) }; // para onde ela olha (0 = para todo lado), e quantas frases há no trecho
+  uLa: { value: THREE.Vector4[] }; // o começo, e o alcance (m)
+  uLb: { value: THREE.Vector4[] }; // o fim, e a força
+  uLn: { value: THREE.Vector4[] }; // para onde ela olha (0 = para todo lado), e quantas frases há no trecho
   uRego = { value: Array.from({ length: NR }, () => new THREE.Vector4(0, 0, 0, 0)) }; // onde cada lâmina assenta no chão (x0, z0, x1, z1)
   uX = { value: new THREE.Vector4() }; // o que a sala quiser (o `extra` dela lê)
   extra = ''; // GLSL: a luz própria da sala, em toda pedra dela (soma em `ex6`)
   uDimA = fxDim as { value: number };
   uT = fxClock as { value: number };
   private n = 0;
+  // (`nl` = quantas linhas de luz cabem: é o laço do shader)
+  constructor(readonly nl = 16) {
+    const v = () => ({ value: Array.from({ length: nl }, () => new THREE.Vector4()) });
+    [this.uLa, this.uLb, this.uLn] = [v(), v(), v()];
+  }
   private nr = 0;
   // uma linha de luz de `a` a `b`, a 40 cm da face de normal `n`
   linha(a: THREE.Vector3, b: THREE.Vector3, n: THREE.Vector3 | null, o: { forca?: number; alcance?: number; frases?: number } = {}): Fio6 {
     const i = this.n++;
-    if (i >= NL) {
+    if (i >= this.nl) {
       console.error('c6arte: linhas de luz demais'); // i18n-ok
       return { liga() {} };
     }
@@ -61,7 +77,7 @@ export class Luz6 {
     this.uInv.value.copy(kit.group.matrixWorld).invert();
   }
   uniforms() {
-    return { uInv: this.uInv, uLa: this.uLa, uLb: this.uLb, uLn: this.uLn, uRego: this.uRego, uX: this.uX, uDimA: this.uDimA, uT: this.uT };
+    return { uInv: this.uInv, uLa: this.uLa, uLb: this.uLb, uLn: this.uLn, uRego: this.uRego, uX: this.uX, uDimA: this.uDimA, uT: this.uT, uTin: TINTA };
   }
 }
 
@@ -126,7 +142,7 @@ export function texturaFolhas() {
 const RUIDO = /* glsl */ `
   float h6(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
   float ru6(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h6(i), h6(i + vec2(1.0, 0.0)), f.x), mix(h6(i + vec2(0.0, 1.0)), h6(i + 1.0), f.x), f.y); }`;
-const LUZES = /* glsl */ `
+const LUZES = (NL: number) => /* glsl */ `
   uniform vec4 uLa[${NL}]; uniform vec4 uLb[${NL}]; uniform vec4 uLn[${NL}];
   float escrita6(vec3 P, vec3 N){
     float r = 0.0;
@@ -174,7 +190,7 @@ export function pedra6(U: Luz6, o: Pedra6 = {}) {
         float bj = max(1.0 - smoothstep(wl.x * 2.6, wl.x * 3.4 + fw.x, dl.x), 1.0 - smoothstep(wl.y * 2.6, wl.y * 3.4 + fw.y, dl.y));
         alb6 *= (0.84 + 0.3 * h6(floor(lj) + 0.5)) * (1.0 + 0.3 * bj) * (1.0 - 0.78 * j * min(1.0, 0.05 / max(fw.x, fw.y) + 0.35));
         // o pó: junta em manchas, e ninguém o varreu
-        alb6 = mix(alb6, 0.17 * uTom, smoothstep(0.5, 0.72, ru6(P6.xz * 0.8 + 3.0)) * 0.45 * (1.0 - j));
+        alb6 = mix(alb6, 0.26 * uTom, smoothstep(0.5, 0.72, ru6(P6.xz * 0.8 + 3.0)) * 0.45 * (1.0 - j));
       }`
     : '';
   const REGOS = o.chao
@@ -199,9 +215,9 @@ export function pedra6(U: Luz6, o: Pedra6 = {}) {
         '#include <common>',
         `#include <common>
         varying vec3 vP6; varying vec3 vG6; ${o.geo ? 'varying vec2 vT6; varying vec2 vU6;' : ''} ${o.desfaz ? DESFAZ_PARS : ''}
-        uniform mat4 uInv; uniform sampler2D uTx; uniform float uTom; uniform float uLis; uniform float uDimA; uniform float uT; uniform vec4 uRego[${NR}]; uniform vec4 uX;
+        uniform mat4 uInv; uniform sampler2D uTx; uniform float uTom; uniform float uLis; uniform float uDimA; uniform float uT; uniform vec4 uRego[${NR}]; uniform vec4 uX; uniform vec3 uTin;
         ${RUIDO}
-        ${LUZES}
+        ${LUZES(U.nl)}
         float degrau6(float i, float j){ float l = log2(max(i, 1e-5)) * 1.35 + j; float f = floor(l); return exp2((f + smoothstep(0.36, 0.64, l - f) - j) / 1.35); }`,
       )
       .replace(
@@ -214,7 +230,7 @@ export function pedra6(U: Luz6, o: Pedra6 = {}) {
         vec2 u6 = q6 / vec2(4.0, 8.0);
         vec2 dx6 = dFdx(u6), dy6 = dFdy(u6);
         vec4 t6 = textureGrad(uTx, u6, dx6, dy6);
-        float alb6 = 0.17 * tom6 * mix(t6.r, 0.78 + 0.05 * (ru6(q6 * 0.9) - 0.5), lis6);
+        float alb6 = 0.29 * tom6 * mix(t6.r, 0.78 + 0.05 * (ru6(q6 * 0.9) - 0.5), lis6);
         ${LAJES}
         ${REGOS}
         diffuseColor.rgb = vec3(alb6);`,
@@ -240,21 +256,22 @@ export function pedra6(U: Luz6, o: Pedra6 = {}) {
           float ex6 = 0.0;
           ${U.extra}
           ${o.extra ?? ''}
-          float amb = ${f1(o.amb ?? 0.3)} * (0.72 + 0.28 * N6.y) * mix(1.0, 0.3, smoothstep(${f1(al0)}, ${f1(al1)}, P6.y));
-          float de = dot(reflectedLight.directDiffuse, vec3(0.3, 0.55, 0.15)) / max(alb6, 0.004) * ${f1(o.luz ?? 0.5)};
+          float amb = ${f1(o.amb ?? 0.15)} * (0.72 + 0.28 * N6.y) * mix(1.0, 0.3, smoothstep(${f1(al0)}, ${f1(al1)}, P6.y));
+          float de = dot(reflectedLight.directDiffuse, vec3(0.3, 0.55, 0.15)) / max(alb6, 0.004) * ${f1(o.luz ?? 0.4)};
           float e6 = amb + escrita6(P6, N6) + ex6 + de;
-          e6 = degrau6(e6, 0.5 * (ru6(q6 * vec2(7.0, 2.4)) - 0.5) + 0.3 * (ru6(q6 * 21.0) - 0.5));
+          e6 = 1.75 * (1.0 - exp(-e6 / 1.75)); // (perto demais de uma frase, a pedra ainda é pedra: o desenho dela não se queima)
+          e6 = mix(degrau6(e6, 0.5 * (ru6(q6 * vec2(7.0, 2.4)) - 0.5) + 0.3 * (ru6(q6 * 21.0) - 0.5)), e6, lis6 * 0.85);
           v6 = alb6 * e6 * uDimA;
           ${o.desfaz ? 'v6 += frente6 * uDimA;' : ''}
         }`,
       )
       .replace(
         '#include <opaque_fragment>',
-        `{ float te = ${f1(o.teto ?? 0.42)}; v6 = te * (1.0 - exp(-v6 / te)); outgoingLight = vec3(v6 * 0.985, v6 * 0.985, v6 * 1.05); }
+        `{ float te = ${f1(o.teto ?? 0.43)}; v6 = min(v6, te); outgoingLight = v6 * uTin; }
         #include <opaque_fragment>`,
       );
   };
-  m.customProgramCacheKey = () => `pedra6|${JSON.stringify({ ...o, tom: 0, liso: 0, desfaz: !!o.desfaz })}|${U.extra}`;
+  m.customProgramCacheKey = () => `pedra6|${JSON.stringify({ ...o, tom: 0, liso: 0, desfaz: !!o.desfaz })}|${U.nl}|${U.extra}`;
   return m;
 }
 
@@ -381,14 +398,18 @@ export function medeFaces(g: THREE.BufferGeometry, w: number, h: number, d: numb
   return g;
 }
 // UMA PEDRA QUE SE RISCA (o peso de uma placa, uma prateleira): `forma` = a pedra inteira; riscada, fica a caixa dela em pontos
-export function pedraQueSome(U: Luz6, forma: THREE.BufferGeometry, w: number, h: number, d: number, o: Pedra6 = {}) {
+// (`passa` = ela sai do caminho (o dado, a mira): `pedra` vai no corpo da sala, e aqui ficam a cópia que se abre e os pontos)
+export function pedraQueSome(U: Luz6, forma: THREE.BufferGeometry, w: number, h: number, d: number, o: Pedra6 & { passa?: boolean } = {}) {
   const D = new Desfaz(Math.max(w, d), h);
   const g = new THREE.Group();
-  const pedra = new THREE.Mesh(medeFaces(forma, w, h, d), pedra6(U, { geo: true, ...o, desfaz: D }));
+  const { passa, ...oP } = o;
+  const pedra = new THREE.Mesh(medeFaces(forma, w, h, d), pedra6(U, { geo: true, ...oP, desfaz: D }));
+  const resto = passa ? enfeite(new THREE.Mesh(pedra.geometry, pedra.material)) : null;
+  if (resto) resto.visible = false;
   pedra.castShadow = pedra.receiveShadow = true;
   const pontos = pontosDoQueNaoE(D, medeFaces(new THREE.BoxGeometry(w, h, d).toNonIndexed(), w, h, d), { passo: 0.12, alto: 99 });
   pontos.visible = false;
-  g.add(pedra, pontos);
+  g.add(resto ?? pedra, pontos);
   g.userData.noPlan = true;
   pedra.userData.noPlan = true;
   return {
@@ -397,10 +418,12 @@ export function pedraQueSome(U: Luz6, forma: THREE.BufferGeometry, w: number, h:
     risca(on: boolean) {
       D.risca(on, on ? [D.w / 2, h / 2] : undefined);
       pontos.visible = true;
+      if (resto) resto.visible = on;
     },
     anda(dt: number) {
       if (!D.anda(dt)) return;
-      pedra.visible = !D.aberta;
+      if (!resto) pedra.visible = !D.aberta;
+      else if (D.aberta) resto.visible = false;
       pontos.visible = !D.inteira;
     },
   };
@@ -499,6 +522,7 @@ export interface Passo6 {
 }
 const DE_PE: EcoPose = { lean: 0.05, head: 0.16, armR: [0.05, 0.07, 0.14], armL: [0.05, 0.07, 0.14] };
 const PARADO: EcoPose = { lean: 0.02, head: 0.3, armR: [0.12, 0.05, 0.5], armL: [0.1, 0.05, 0.42] };
+const FORCA = 1.35; // (quase apagados, mas num capítulo claro: menos que isto e eles somem na pedra)
 export function ecoRalo(kit: Kit, o: { caminho: Passo6[]; vel?: number; espera?: number; comeca?: number; seed: number; y?: number }) {
   const vel = o.vel ?? 0.55;
   const C = o.caminho;
@@ -517,14 +541,17 @@ export function ecoRalo(kit: Kit, o: { caminho: Passo6[]; vel?: number; espera?:
     }
   });
   const TODO = T + (o.espera ?? 9);
-  const e = makeEco({ x: C[0].p[0], y: o.y ?? 0, z: C[0].p[1], yaw: 0, keys: [[0, DE_PE]], period: 8, n: 84, color: 0xd4d4d0, seed: o.seed, gain: 0.62 });
+  const e = makeEco({ x: C[0].p[0], y: o.y ?? 0, z: C[0].p[1], yaw: 0, keys: [[0, DE_PE]], period: 8, n: 120, color: 0xf0f0ee, seed: o.seed, gain: FORCA });
+  e.points.name = 'ecoRalo';
   kit.group.add(enfeite(e.points));
   const and = ecoWalker({ step: 0.34 });
   let t = o.comeca ?? 0;
   let yaw = 0;
   let mudo = false;
+  let pe = 0; // (docs/cap6/som.md: o pé que tocou o chão por último)
   return {
     points: e.points,
+    passo: null as null | ((p: THREE.Vector3, pe: number, k: number) => void), // (o som: a sala diz como soa um passo dele aqui; `k` = 0..1 aparecendo ou sumindo)
     anda(dt: number, agora: number, vivo: boolean) {
       if (!vivo) {
         if (!mudo) e.points.visible = false;
@@ -549,11 +576,66 @@ export function ecoRalo(kit: Kit, o: { caminho: Passo6[]; vel?: number; espera?:
       yaw = t < 0.2 ? quer : yaw + d * Math.min(1, dt * 2.2);
       and.update(x, z, yaw, dt);
       e.points.position.set(x, o.y ?? 0, z);
+      const f = Math.floor(and.phase * 2);
+      if (f !== pe && s.anda) this.passo?.(e.points.position, f, Math.min(1, t / 2.2, (T - t) / 2.2));
+      pe = f;
       e.points.rotation.y = yaw;
       e.gesto([[0, and.pose(s.anda ? DE_PE : PARADO)]], 8, true);
       e.update(agora);
       // (aparece e some nas pontas do caminho)
-      e.gain(0.62 * Math.min(1, t / 2.2, (T - t) / 2.2));
+      e.gain(FORCA * Math.min(1, t / 2.2, (T - t) / 2.2));
     },
   };
+}
+
+// (as paredes de folhas) os lugares que ficam de rocha lisa: [a0, h0, a1, h1]
+export const fora6 = (r: number[][]) => (a0: number, a1: number, h0: number, h1: number) => !r.some(([x0, y0, x1, y1]) => a1 > x0 && a0 < x1 && h1 > y0 && h0 < y1);
+
+// ══ O QUE SE VÊ POR UMA PORTA ══ (`ctx` = o da sala dona; os pontos nela) alguma das beiras está no quadro, ou quem olha está em cima dela?
+export function noQuadro(ctx: Ctx, pts: [number, number][], perto = 1.6) {
+  const { d } = ctx.aim();
+  const L = Math.hypot(d.x, d.z);
+  if (L < 0.35) return true; // (olhando para o chão ou para o teto)
+  const { x, z } = ctx.player.pos;
+  return pts.some(([a, b]) => {
+    const [u, v] = [a - x, b - z];
+    const D = Math.hypot(u, v);
+    return D < perto || (u * d.x + v * d.z) / (D * L) > 0.45;
+  });
+}
+
+// ══ OS CORREDORES do capítulo ══ de lâmina em lâmina: as mesmas folhas, o chão de lajes, e a luz que vem das duas pontas
+export function corredor6(): (pts: [number, number][], y: number) => CorridorDress {
+  return (pts, y) => ({
+    plain: true,
+    build(c) {
+      const U = new Luz6(4); // (o grupo do corredor fica na origem do mundo)
+      const geo = pedra6(U, { geo: true, amb: 0.13 });
+      const chao = pedra6(U, { lajes: [0.9, 0.95], tom: 0.95 });
+      const M = new Malha(6400 + Math.round(pts[0][0]));
+      const W = c.w / 2;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [a, b] = [pts[i], pts[i + 1]];
+        const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        if (L < 0.05) continue;
+        const [dx, dz] = [(b[0] - a[0]) / L, (b[1] - a[1]) / L];
+        const p = (u: number, h: number, lado: number) => V(a[0] + dx * u - dz * lado, y + h, a[1] + dz * u + dx * lado);
+        for (const s of [-1, 1]) paredeDeFolhas(M, (u, h, d) => p(u, h, s * (W - d)), 0, L, 0, c.h, { larg: 0.7, alt: 2.2, sai: 0.035 });
+        for (let u = 0; u < L - 0.01; ) {
+          const t = Math.min(L, u + 0.5 + M.r() * 0.6);
+          M.bloco([[u, -W], [t, -W], [t, W], [u, W]], -0.02, 0.01 + M.r() * 0.05, (q, l, d) => p(q, c.h - d, l), { k: 0.8, q: 0.02 });
+          u = t;
+        }
+        const g = new THREE.PlaneGeometry(dx ? L : 2 * W, dx ? 2 * W : L).rotateX(-Math.PI / 2).translate((a[0] + b[0]) / 2, y + 0.006, (a[1] + b[1]) / 2);
+        c.kit.group.add(enfeite(new THREE.Mesh(g, chao)));
+      }
+      for (const [i, s] of [[0, -1], [pts.length - 1, 1]] as const) {
+        const [q, o] = [pts[i], pts[i + (i ? -1 : 1)]];
+        const L = Math.hypot(q[0] - o[0], q[1] - o[1]) || 1;
+        const f = V(q[0] + ((q[0] - o[0]) / L) * 0.5, y + 0.5, q[1] + ((q[1] - o[1]) / L) * 0.5);
+        U.linha(f, f.clone().setY(y + 2.3), null, { forca: s > 0 ? 1.3 : 0.8, alcance: 3.2 });
+      }
+      c.kit.group.add(enfeite(M.malha(geo)));
+    },
+  });
 }

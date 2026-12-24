@@ -2014,7 +2014,8 @@ if want('c6_pedra'):
     cunha = np.tanh(1.7 * nrm(mix((nrm(q(p('boulder_drop.ogg'), 1.2, 55, 700, 0.3, 0.14)), 0.0, 0), (nrm(q(f'{BF}/bfh1_rock_hit_01.ogg', 0.62, 160, 2000, 0.14, 0.1)), 0, -4), (nrm(morde(0.95)), 0.1, -3),
                                   (nrm(morde(0.8)), 0.21, -4), (nrm(q(C1 + '/slam_02.ogg', 1.0, 70, 800, 0.22, 0.12)), 0.21, -7))))
     grande = np.tanh(1.9 * nrm(mix((nrm(q(p('boulder_drop.ogg'), 0.68, 32, 900, 0.95, 0.5)), 0, 0), (nrm(q(C1 + '/slam_02.ogg', 0.58, 45, 1300, 0.7, 0.4)), 0, -2), (nrm(q(f'{BF}/bfh1_rock_hit_01.ogg', 0.48, 130, 1800, 0.28, 0.2)), 0, -3),
-                                   (nrm(q(p('boulder_drop.ogg'), 0.8, 40, 500, 0.5, 0.3)), 0.17, -9), (nrm(grao(4, 0.8, 0.9)), 0.12, -17))))
+                                   (nrm(q(p('boulder_drop.ogg'), 0.8, 40, 500, 0.5, 0.3)), 0.17, -9), (nrm(grao(4, 0.8, 0.9)), 0.12, -17),
+                                   (nrm(q(p('boulder_drop.ogg'), 0.8, 170, 400, 0.85, 0.5)), 0, 0), (nrm(q(C1 + '/slam_04.ogg', 0.42, 160, 400, 0.5, 0.35)), 0, -4))))  # (o corpo dela no celular: 150 a 400 Hz, e longo)
     wr(at([(nrm(eixo), 0, -8), (nrm(elos), 0.03, -14), (nrm(chapa), 0.6, -6), (cut(nrm(corre), 0.9, 0.1), 0.95, -5), (cut(nrm(pousa), 0.42, 0.2), 1.95, -5), (cut(nrm(cai), 0.55, 0.25), 2.45, -3),
            (cut(nrm(cunha), 0.5, 0.1), 3.1, -2), (cut(nrm(grande), 1.15, 0.5), 3.9, -1)], 5.1), 'c6_pedra')
 # O PORTÃO «PEQUENO» (c6_portao.mp3, 3,5 s; a grade sobe em 2,6 s: devagar, depressa, devagar): a grade de pedra descola do fundo da água, a corrente dela corre lá dentro da rocha, a água

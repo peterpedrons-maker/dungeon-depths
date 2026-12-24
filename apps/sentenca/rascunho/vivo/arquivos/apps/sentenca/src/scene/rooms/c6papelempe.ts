@@ -15,8 +15,9 @@ import { solido } from './c4kit';
 import { stairs } from './shell';
 import { olhaPara } from './c5kit';
 import { comeca6, frase, lamina, mats6, TEMA6, type LaminaDef } from './c6kit';
-import { blocoBruto, enfeite, pedra6, pedraQueSome } from './c6arte';
+import { blocoBruto, corredor6, DO_ABISMO, enfeite, noQuadro, pedra6, pedraQueSome } from './c6arte';
 import { aguaS1, caixaS1, comecaS1, correnteS1, frestaS1, misulaS1, vidaS1 } from './c6papelempeArte';
+import { passosDosEcos } from './c6som';
 import type { Box, Ctx, Rect, Riscavel, Room } from '../types';
 import { T } from '../../i18n';
 
@@ -73,7 +74,7 @@ export function buildC6PapelEmPe(ctx: Ctx): Room {
   rects.push([X1, Z0, X1 + 0.45, PAT.z0, PAT.y], [X1, PAT.z1, X1 + 0.45, Z1, PAT.y]);
   const entrance = buildEntrance(kit, { x0: X0, x1: X1, z: Z1, y0: PAT.y, h: H - PAT.y, wallMat: M.rocha, uvScale: ST, thick: 0.45, frame: entryFrame('R', SALA.mundo.entrada.z, X0, X1, Z0, Z1) });
   const comS2 = !!planPlace('Por um Triz'); // i18n-ok (chave da planta)
-  const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 0, connected: comS2, wallMat: M.rocha, uvScale: ST, thick: 0.45, frame: doorFrame('B', SALA.mundo.saida.x, X0, X1, Z0, Z1) });
+  const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 0, connected: comS2, fria: true, wallMat: M.rocha, uvScale: ST, thick: 0.45, frame: doorFrame('B', SALA.mundo.saida.x, X0, X1, Z0, Z1) });
   argolaNaPorta(door);
 
   // ══ O PATAMAR (-128) e os degraus, para o sul ══
@@ -103,6 +104,7 @@ export function buildC6PapelEmPe(ctx: Ctx): Room {
   // ══ A ÁGUA do abismo: um fio que entra pela rocha e some numa trinca do chão, do lado de cá da primeira lâmina ══
   const agua = aguaS1(kit, SALA, A);
   const ecos = vidaS1(kit);
+  passosDosEcos(ctx, ecos, SALA.laminas); // (docs/cap6/som.md)
 
   // ══ AS LÂMINAS ══
   const laminas = (SALA.laminas as LaminaDef[]).map((l, i) => lamina(kit, l, 6100 + i * 20, undefined, A.U));
@@ -129,7 +131,7 @@ export function buildC6PapelEmPe(ctx: Ctx): Room {
   plate.force(true); // (a pedra já está nela)
   boxes.push(...plate.boxes);
   const [sw, sh, sd] = SALA.placa.pedra;
-  const pesa = pedraQueSome(A.U, blocoBruto(sw, sh, sd, 6131, { k: 1.55, camadas: 3 }), sw, sh, sd);
+  const pesa = pedraQueSome(A.U, blocoBruto(sw, sh, sd, 6131, { k: 1.8, camadas: 3 }), sw, sh, sd);
   const pedra = pesa.grupo;
   pedra.position.set(px, MY + sh / 2, pz);
   kit.group.add(pedra);
@@ -165,6 +167,7 @@ export function buildC6PapelEmPe(ctx: Ctx): Room {
     e.shadow = false;
   }
 
+  const longe = [...laminas.slice(1).map((l) => l.corpo), ...porta.corpo!(), ...nome.corpo!()];
   let abertaC = 0; // (a réstia da fresta passa pela lâmina do oeste quando ela não é)
   const luzDaC = (q: number, dt: number) => (abertaC += Math.sign(q - abertaC) * Math.min(Math.abs(q - abertaC), dt * 1.6));
   let solved = false;
@@ -197,16 +200,18 @@ export function buildC6PapelEmPe(ctx: Ctx): Room {
     // A ENTRADA vem do portão PEQUENO do abismo (c6portao.ts, dono do corredor), não da sala anterior da fila («Cinco Linhas»)
     linkedEntry: true,
     links: [{ id: 'portao6', at: { x: entrance.entry.x, z: entrance.entry.z, dx: 1, dz: 0 }, y: PAT.y }],
+    // (a s2 só se desenha pela porta aberta; ao norte da parede dela, a s1 não se vê mais)
+    vistaSeguinte: () => doorK > 0 && ctx.player.pos.z > Z0 - 14 && noQuadro(ctx, [[SALA.mundo.saida.x - 1, Z0], [SALA.mundo.saida.x + 1, Z0]]),
+    dressCorridor: corredor6(),
     start: V(X1 - 0.9, PAT.y, SALA.mundo.entrada.z),
     startYaw: Math.PI / 2, // (de frente para o oeste: a primeira lâmina)
     fog: { color: '#0a0a0c', near: 20, far: 44 },
     ambient: { color: 0x9a9aa2, intensity: 1.7 },
     boxes: [...boxes, ...kit.boxes],
     // (docs/cap6/som.md) O SILÊNCIO: a água que entra com o jogador some na trinca (é a última do jogo) e, para lá da primeira lâmina, quase não se ouve (enquanto a
-    // lâmina é: riscada, ela não abafa nada); o ar pela fresta; e, de longe em longe, um eco que passa. Sem música
+    // lâmina é: riscada, ela não abafa nada); o ar pela fresta; e os passos dos ecos (`ecos`, acima)
     ambience: {
       size: 0.62,
-      semMusica: true,
       get fontes() {
         const A = SALA.agua;
         const k = ctx.player.pos.x < SALA.laminas[0].c && !ctx.nao.naoE('A') ? 0.4 : 1;
@@ -217,7 +222,6 @@ export function buildC6PapelEmPe(ctx: Ctx): Room {
           { som: 'sopro' as const, x: X0 - 0.3, y: FY0, z: (FZ0 + FZ1) / 2, ate: [X0 - 0.3, FY1, (FZ0 + FZ1) / 2] as [number, number, number], r: 9, v: 0.5 },
         ];
       },
-      raros: [{ som: 'c6eco', cada: [38, 90] }],
     },
     surfaceAt: (x, z) => (x > SALA.agua.x[0] && x < SALA.agua.x[1] && z < SALA.agua.trinca ? 'wet' : 'stone'),
     eco: true,
@@ -257,7 +261,11 @@ export function buildC6PapelEmPe(ctx: Ctx): Room {
     update(dt, t) {
       kit.tick(dt, t);
       A.U.anda(kit);
+      // (o abismo só se desenha para quem o vê pela boca do patamar: a faixa do leste, ou a sala toda com a lâmina do caminho riscada)
+      DO_ABISMO.seVe = (ctx.player.pos.x > SALA.laminas[0].c - 0.4 || ctx.nao.naoE('A')) && Math.abs(ctx.player.pos.z - SALA.mundo.entrada.z) < 1 + (X1 - ctx.player.pos.x) * 1.1 && noQuadro(ctx, [[X1, SALA.mundo.entrada.z - 0.95], [X1, SALA.mundo.entrada.z + 0.95]], 0.6);
       for (const l of laminas) l.anda(dt);
+      // (de lá, só se vê até a primeira lâmina)
+      for (const o of longe) o.visible = !DO_ABISMO.aqui;
       pesa.anda(dt);
       A.U.uX.value.x = luzDaC(ctx.nao.naoE('C') ? 1 : 0, dt);
       agua.update();
@@ -279,6 +287,7 @@ export function buildC6PapelEmPe(ctx: Ctx): Room {
       if (!ctx.flag('cap6abre') && ctx.here() && !ctx.paused() && !naFresta() && (entrou += dt) > 6) {
         ctx.milestone('cap6abre');
         ctx.cartao(6, 'open');
+        ctx.sfx('cap6', 'cartao'); // (docs/cap6/som.md: uma nota, e depois nada)
       }
     },
     reset() {
