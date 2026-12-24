@@ -344,7 +344,7 @@ export function ligaMundo({ bg, busca, folhas, retratos, tintas }) {
   // a câmera desliza do mapa até o campo da luta (e de volta), chegando mais perto no caminho, sem cortar a cena
   const desliza = async (entra_) => {
     if (matchMedia('(prefers-reduced-motion:reduce)').matches) { enche(entra_); await luta.dorme(300); return; }
-    const de = [cam[0] + VW / 2, cam[1] + (VH - sobra) / 2]; if (entra_) { document.documentElement.classList.add('lutando'); barraH = BARRA[TELA()]; }
+    const de = [cam[0] + VW / 2, cam[1] + (VH - sobra) / 2]; if (entra_) { document.documentElement.classList.add('lutando'); barraH = BARRA[TELA()] * escalaUI(); }
     await new Promise((ok) => { voo = { t: 0, d: entra_ ? 0.85 : 0.55, de, entra: entra_, ok }; }); perto_ = entra_; document.documentElement.classList.toggle('lutando', entra_); primeira = true;
   };
   const encontra = async (gr) => {
@@ -429,10 +429,10 @@ export function ligaMundo({ bg, busca, folhas, retratos, tintas }) {
   const quadro = (a) => (a.corre ? 13 + (Math.floor(a.f) % 8) : a.fig === 20 || a.fig === 21 || a.anda || a.empurra ? Math.floor(a.f) % 8 : a.pisca > 0 ? 12 : 8 + (Math.floor(a.f / 2) % 4));
   let tinta = null, dtQ = 0; const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
   // o palco toma a tela toda: quantos pixels de cenário cabem, e quanto a interface tapa embaixo. Andando, a vista é mais larga que na luta
-  const cheia = (perto_, solto) => { const w = innerWidth, h = innerHeight, d = devicePixelRatio || 1, pe = h > w; const baixa = h < 480; let k = (perto_ ? (pe ? w / 335 : Math.min(w / 415, h / 266)) : pe ? w / 360 : baixa ? h / 250 : Math.min(w / 560, h / 330)) * d; if (perto_ ? k >= 2.6 && (w * d) / Math.round(k) >= 396 : !pe && k >= 1.75) k = Math.round(k); k = Math.max(k, (w * d) / M.W, (h * d) / M.H); if (solto) return [k, ((perto_ ? barraH : 0) * d) / k]; return [Math.min(M.W, Math.ceil((w * d) / k)), Math.min(M.H, Math.ceil((h * d) / k)), ((perto_ ? barraH : modo === 'menu' ? 0 : Math.max(tampa, pe ? 60 : 0)) * d) / k]; };
+  const cheia = (perto_, solto) => { const w = innerWidth, h = innerHeight, d = devicePixelRatio || 1, pe = h > w; const baixa = h < 480; let k = (perto_ ? (pe ? Math.min(w / 335, (h - barraH) / 270) : Math.min(w / 415, (h - barraH) / (baixa ? 176 : 210))) : pe ? w / 360 : baixa ? h / 250 : Math.min(w / 560, h / 330)) * d; if (perto_ ? k >= 1.9 && Math.abs(Math.round(k) - k) < k * 0.035 : !pe && k >= 1.75) k = Math.round(k); k = Math.max(k, (w * d) / M.W, (h * d) / M.H); if (solto) return [k, ((perto_ ? barraH : 0) * d) / k]; return [Math.min(M.W, Math.ceil((w * d) / k)), Math.min(M.H, Math.ceil((h * d) / k)), ((perto_ ? barraH : modo === 'menu' ? 0 : Math.max(tampa, pe ? 60 : 0)) * d) / k]; };
   const cimaDe = (vh = VH, so = sobra) => { const t = TELA(), l = LONGE(t) * 18, c = l + (t === 'dt' ? 68 : 86), b = l + (t === 'pc' ? 26 : 21); return c + Math.max(0, (vh - so - c - b) / 2); };
   let tampa = 0; { const q = $('painel'), mede = () => { tampa = Math.min(innerHeight * 0.62, q.offsetHeight); }; new ResizeObserver(mede).observe(q); } // quanto o painel de conversa cobre: a câmera sobe para quem fala continuar à vista
-  let barraH = 150, sobra = 0, cena = [], voo = null; const BARRA = { pe: 342, dt: 122, pc: 170 }, enche = (sim) => { perto_ = sim; veu = 1.25; document.documentElement.classList.toggle('lutando', sim); if (sim) barraH = BARRA[TELA()]; primeira = true; };
+  let barraH = 150, sobra = 0, cena = [], voo = null; const escalaUI = () => Number(getComputedStyle(document.documentElement).getPropertyValue('--z')) || 1, BARRA = { pe: 342, dt: 122, pc: 170 }, enche = (sim) => { perto_ = sim; veu = 1.25; document.documentElement.classList.toggle('lutando', sim); if (sim) barraH = BARRA[TELA()] * escalaUI(); primeira = true; };
   const MEIO = [[0, 4], [0, 14], [0, 24], [0, 34], [-9, 10], [9, 10], [-9, 24], [9, 24]], CORPO = [-32, -24, -16, -8, 0, 8, 16, 24, 32].flatMap((i) => [3, 10, 18, 26, 34, 42, 50, 58].map((h) => [i, h]));
   const estadoLugar = () => (M === LUGARES.vila ? 'vila' : estado.lugar);
   const CANECA = ['.kkkkk..', 'kwwwwwkk', 'kbccbk.k', 'kbcbbk.k', 'kbbbbkk.', 'kbbbak..', '.kkkk...'], CORC = { k: [28, 16, 36], w: [212, 238, 255], b: [70, 128, 214], c: [150, 200, 250], a: [44, 80, 160] };

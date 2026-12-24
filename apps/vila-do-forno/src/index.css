@@ -115,7 +115,7 @@ ul.golpes li .muda{grid-column:1/-1}.muda b{font-weight:400;margin-right:8px;whi
 @media(max-width:640px) and (orientation:portrait){#menu.tres strong:has(.preco){flex-wrap:wrap;gap:0 6px}#menu.tres strong .preco{flex-basis:100%;order:2;text-align:left;margin:0}}
 
 /* ═══ A INTERFACE (refeita): o time sempre no canto de baixo à esquerda, os comandos à direita, os botões do alto numa barra só ═══ */
-:root{--mold:0 0 0 2px #1c1024,0 0 0 4px #c87840,0 0 0 6px #1c1024;--fundo:linear-gradient(#0f4a55,#0a333d)}
+:root{--z:1;--mold:0 0 0 2px #1c1024,0 0 0 4px #c87840,0 0 0 6px #1c1024;--fundo:linear-gradient(#0f4a55,#0a333d)}
 .cara{image-rendering:pixelated}
 /* a ficha de cada um do time: no mapa são botões; na luta, só mostram */
 .equipe,#menu.mundo{position:fixed;left:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:1;display:flex;gap:19px}
@@ -143,7 +143,7 @@ ul.golpes li .muda{grid-column:1/-1}.muda b{font-weight:400;margin-right:8px;whi
 .etq.dele{width:126px;padding:3px 7px 6px;border-radius:6px;background:#082a33d8;box-shadow:0 0 0 2px #1c1024;text-shadow:none;font-size:19px}.etq.dele .nv{color:#f8d890}.etq.dele .vida{height:9px;border-width:1px;box-shadow:0 0 0 1px #1c1024;margin-top:3px}
 .etq.nosso{width:74px}.etq.nosso .vida{height:8px;border-width:1px;box-shadow:0 0 0 1px #1c1024;margin:2px 0 0}
 .plano{gap:4px;padding:3px 5px 3px 7px;border-radius:8px}.plano .foto{width:32px;height:32px;margin:0;border-radius:5px;background:#1c8c88}.plano .foto+.foto{margin-left:-12px;box-shadow:-2px 0 #fdf1d6}.plano .ico.mini{--t:11px}
-.lutando #painel,.lutando #painel:has(#menu:empty):not(:has(#menu.mundo)){left:auto;right:18px;bottom:max(18px,env(safe-area-inset-bottom));translate:0;width:min(860px,100vw - 634px);max-width:none;min-height:104px;margin:0;border:0;border-image:none;border-radius:7px;background:var(--fundo);box-shadow:var(--mold);padding:9px 11px 11px}
+.lutando #painel,.lutando #painel:has(#menu:empty):not(:has(#menu.mundo)){left:auto;right:18px;bottom:max(18px,env(safe-area-inset-bottom));translate:0;width:min(860px,100vw/var(--z) - 634px);max-width:none;min-height:104px;margin:0;border:0;border-image:none;border-radius:7px;background:var(--fundo);box-shadow:var(--mold);padding:9px 11px 11px}
 .lutando #painel:has(#menu:empty) #msg:not(.gente){display:grid;align-items:center;min-height:84px;text-align:left!important;font-size:26px!important;padding:0 8px}
 .lutando #painel:has(#menu.golpes:not(:empty)){display:block}.lutando #painel:has(#menu.golpes:not(:empty)) #msg{margin:0 0 7px 2px;font-size:20px;color:var(--gold)}
 .lutando #menu.golpes{grid-template-columns:repeat(3,minmax(0,1fr)) 46px 46px 46px;gap:6px;min-height:92px}
@@ -178,3 +178,11 @@ ul.golpes li .muda{grid-column:1/-1}.muda b{font-weight:400;margin-right:8px;whi
 @media(min-height:521px) and (min-width:641px){html:not(.toque) #menu.mundo .acao{bottom:112px}.lutando #menu.treino{grid-template-columns:repeat(3,minmax(0,1fr))}.lutando #menu.treino button{min-height:50px}}
 .etq.dele{width:142px}@media(max-width:640px) and (orientation:portrait){.etq.dele{width:98px}#menu.golpes .aux strong{font-size:17px}#menu.golpes .aux{gap:3px;padding:0 3px}}@media(max-height:520px) and (orientation:landscape){.etq.dele{width:60px}}
 .trio{gap:8px;margin-bottom:5px}.trio .foto{flex:0 1 64px;border-radius:6px;background:radial-gradient(circle at 50% 35%,#2c8c90,#0c3c46)}
+/* telas grandes: a interface cresce junto com o cenário (--z também é lido por mundo.js, para a câmera saber quanto a caixa cobre) */
+@media(min-width:1700px) and (min-height:860px){:root{--z:1.35}.equipe,.hud,.fila,.lutando #painel,#painel:not(:has(#menu.mundo)),#menu.mundo,#painel:has(#menu.mundo) #msg{zoom:var(--z)}.etq.dele{width:190px;font-size:26px;padding:5px 9px 8px}.etq .ico.mini{--t:12px}.etq .nv{font-size:20px}.etq.dele .vida{height:12px}.etq.nosso{width:104px}.etq.nosso .vida{height:11px}.plano .foto{width:44px;height:44px}.plano .ico.mini{--t:15px}}
+@media(min-width:641px) and (max-width:900px) and (min-height:521px){.lutando #menu.golpes{grid-template-columns:repeat(2,minmax(0,1fr)) 112px;grid-template-rows:repeat(6,20px)}.lutando #menu.golpes button:not(.aux):nth-child(n){grid-column:auto}.lutando #menu.golpes button:not(.aux):nth-child(-n+2){grid-row:1/3}.lutando #menu.golpes button:not(.aux):nth-child(n+3){grid-row:3/5}.lutando #menu.golpes button:not(.aux):nth-child(n+5){grid-row:5/7}.lutando #menu.golpes button:not(.aux):nth-child(2n+1){grid-column:1}.lutando #menu.golpes button:not(.aux):nth-child(2n){grid-column:2}}
+@media(max-width:740px) and (max-height:520px) and (orientation:landscape){.lutando #menu.golpes{grid-template-columns:repeat(3,minmax(0,1fr)) 34px 34px 34px;gap:5px 4px}#menu.golpes button:not(.aux) small{display:none}#menu.golpes strong{font-size:14px;white-space:normal}#menu.golpes .ico.placa{--t:8px!important}#menu.golpes .aux .ico{--t:11px}#menu.golpes .custo{bottom:auto;top:-5px;font-size:13px}}
+@media(max-width:640px) and (orientation:portrait){.fila{left:10px;top:14px;translate:0;gap:4px;padding:4px 6px}.fila span{width:29px}.fila .ja{width:37px;margin-right:2px}}
+@media(max-width:380px) and (orientation:portrait){.fila span:last-child{display:none}}
+@media(min-width:641px) and (max-width:900px) and (min-height:521px){.lutando #menu.golpes .aux:nth-last-child(n){grid-column:3}}
+@media(max-width:380px) and (orientation:portrait){#menu.golpes button:not(.aux) strong{font-size:17px}#menu.golpes .aux strong{font-size:15px}}
