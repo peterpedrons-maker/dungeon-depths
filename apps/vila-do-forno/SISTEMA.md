@@ -47,6 +47,21 @@ O resto desta página são os detalhes, e pode mudar.
 
 Forte: dano × 1,5. Fraco: × 0,67.
 
+### Cada golpe tem a sua cena (pedido do Pedro)
+
+- Todo Feito tem um golpe simples, de corpo, e as habilidades dele. **Cada um dos 87 golpes tem animação, efeito e som próprios**: cabeçada, garras, bicadas, rolar,
+  saltar e cair em cima, rasante, língua, mordida, abraço, sopro, girar, dançar... A tabela é `CENAS`, em `src/golpes.js`. **Golpe novo só entra com a cena dele**:
+  `tools/golpes.cjs` reprova o que não tiver ou que repetir a de outro.
+- **Músicas de luta:** luta comum (`luta`), chefe (`chefe`) e, para quem é muito importante na história, uma só dele. O mascarado já tem a sua (`ivo`), e o Tiritão usa a de chefe.
+
+### Depois da vitória (pedido do Pedro)
+
+O herói e o time se juntam no meio e comemoram, e abre o **resumo**: a experiência de cada um, com a barra enchendo e o selo de quem subiu de nível, as moedas e o que se achou.
+O primeiro toque termina a contagem; o segundo segue. Depois vêm o treino e a evolução, como antes.
+
+**O que se acha** (`achados`, em `regras.js`), numa luta comum: fruta 24%, chá 14%, mel 5% e, raro (7%), uma peça simples de equipamento que combina com o nível.
+O chefe e o mascarado não sorteiam nada: têm o prêmio deles, na conversa que vem depois.
+
 ## Os times
 
 | Time | Parceiros (elemento, papel) e a evolução óbvia |
