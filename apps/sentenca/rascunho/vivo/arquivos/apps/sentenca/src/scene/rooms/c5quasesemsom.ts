@@ -230,8 +230,8 @@ export function buildC5QuaseSemSom(ctx: Ctx): Room {
 
   // ══ OS ECOS QUE SÓ O REFLEXO TEM ══ parados, junto das paredes, de cabeça para baixo (nunca atrás de quem joga: nada aparece em cima)
   const ecos = ([[-5.9, -18.6, 0.9, 0.0], [5.6, -19.8, -0.7, 0.35], [-6.2, -5.0, 1.4, 0.2], [4.9, -2.2, -2.4, 0.1]] as const).map(([x, z, yaw, head], i) => {
-    const e = makeEco({ x, z, yaw, keys: [[0, { head, lean: 0.03, armL: [0.1, 0.05, 0.2], armR: [0.1, -0.05, 0.2] }], [0.5, { head: head + 0.05, lean: 0.04, armL: [0.12, 0.05, 0.22], armR: [0.1, -0.05, 0.2] }]], period: 9 + i, n: 220, gain: 1.7, seed: 6520 + i });
-    e.points.renderOrder = -2;
+    const e = makeEco({ x, z, yaw, keys: [[0, { head, lean: 0.03, armL: [0.1, 0.05, 0.2], armR: [0.1, -0.05, 0.2] }], [0.5, { head: head + 0.05, lean: 0.04, armL: [0.12, 0.05, 0.22], armR: [0.1, -0.05, 0.2] }]], period: 9 + i, n: 310, gain: 2.0, seed: 6520 + i });
+    // (a ordem fica a dos ecos, 6: os pontos são opacos e não escrevem fundo; antes das paredes do reflexo, elas os apagavam)
     esp.add(e.points);
     return e;
   });

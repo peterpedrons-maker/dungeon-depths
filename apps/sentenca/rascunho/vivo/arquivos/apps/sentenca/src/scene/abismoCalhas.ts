@@ -30,7 +30,7 @@ const SALIENTE = 0.3;
 // ══ O CANAL ══ o corte: (para fora da rocha, para cima no sentido da parede) e o tom da face que COMEÇA em cada ponto. A beira de fora é a grossa e a clara (é UMA linha que se lê, de frente e de cima); a de dentro fica na meia luz. 60 cm de alto, 45 para fora
 const PF: [number, number, number][] = [
   [-0.08, 0.25, 0.95], [0.04, 0.25, 1.3], [0.08, 0.2, 0.36], [0.1, 0.0, 0.24], [0.14, -0.1, 0.5], [0.24, -0.1, 0.24], [0.27, 0.0, 1.5],
-  [0.28, 0.05, CLARA * 1.15], [0.42, 0.05, CLARA * 1.15], [0.45, 0.01, CLARA], [0.45, -0.19, 1.35], [0.4, -0.25, 0.42], [0.16, -0.32, 0.3], [-0.08, -0.33, 0],
+  [0.28, 0.09, CLARA * 1.15], [0.42, 0.09, CLARA * 1.15], [0.45, 0.05, CLARA], [0.45, -0.24, 2.0], [0.41, -0.29, 0.42], [0.16, -0.33, 0.3], [-0.08, -0.34, 0],
 ];
 const MEIO: [number, number] = [0.2, -0.04]; // (para onde a quina de cada bloco se encolhe, na junta)
 const DENTES = [0.1, 0.02, 0.2, 0.34, 0.12, 0.3, 0.05, 0.26, 0.4, 0.3, 0.16, 0.08, 0.2, 0.1];
@@ -63,7 +63,7 @@ export function calhasLavradas(PISTA: Trecho[], doU: NaParede, partidas: string[
     type Anel = { m: number; e: number; lasca?: boolean; dente?: number; k: number }; // (`e` = quanto o corte se encolhe ali)
     const bloco = (s0: number, s1: number, o: { fim?: boolean; caco?: boolean; lasca?: number }) => {
       const [jd, jh, jk] = [(r() - 0.5) * 0.016 - 0.006, (r() - 0.5) * 0.016, 0.95 + r() * 0.1];
-      const as: Anel[] = [{ m: s0 + 0.01, e: 1, k: 0.8 }, { m: s0 + 0.045, e: 0, k: 1 }];
+      const as: Anel[] = [{ m: s0 + 0.01, e: 1, k: 0.88 }, { m: s0 + 0.045, e: 0, k: 1 }];
       if (o.lasca) as.push({ m: o.lasca - 0.12, e: 0, k: 1 }, { m: o.lasca - 0.05, e: 0, lasca: true, k: 0.62 }, { m: o.lasca + 0.07, e: 0, lasca: true, k: 0.62 }, { m: o.lasca + 0.12, e: 0, k: 1 });
       if (o.fim) as.push({ m: s1, e: 0, dente: o.caco ? 0.4 : 1, k: 1 });
       else as.push({ m: s1 - 0.045, e: 0, k: 1 }, { m: s1 - 0.01, e: 1, k: 1 });
@@ -78,7 +78,7 @@ export function calhasLavradas(PISTA: Trecho[], doU: NaParede, partidas: string[
       const u = t.ua + cu * (s0 + s1) * 0.5;
       for (let i = 0; i < as.length - 1; i++)
         for (let j = 0; j < PF.length - 1; j++) {
-          const k = claro(PF[j][2], u) * jk * Math.min(as[i].k, as[i + 1].e ? 0.8 : 1);
+          const k = claro(PF[j][2], u) * jk * Math.min(as[i].k, as[i + 1].e ? 0.88 : 1);
           const [A, B, C, D] = [P[i][j], P[i][j + 1], P[i + 1][j + 1], P[i + 1][j]];
           if (vira) quad(A, D, C, B, k);
           else quad(A, B, C, D, k);
@@ -150,8 +150,8 @@ export function calhasLavradas(PISTA: Trecho[], doU: NaParede, partidas: string[
     for (let i = 0; i < 4; i++) {
       const j = (i + 1) % 4;
       quad(G[i], G[j], I[j], I[i], k);
-      quad(I[i], I[j], S[j], S[i], 0.25);
-      tri(S[i], S[j], C, k * [0.2, 0.42, 1.25, 0.75][i]);
+      quad(I[i], I[j], S[j], S[i], 0.9);
+      tri(S[i], S[j], C, k * [0.34, 0.6, 1.2, 0.85][i]);
     }
   };
   const nos = new Map<string, { u: number; y: number; sai: number; entra: number }>();

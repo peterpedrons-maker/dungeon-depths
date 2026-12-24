@@ -36,7 +36,7 @@ async function caso(nome, { sala, x, z, feet, yaw = 0, resolvida = false, flags 
     JSON.stringify({ gems, rooms: [sala, ...done].flatMap((n) => Array.from({ length: 130 }, (_, k) => `Sala ${k + 1} · ${n}`)), strokes: [], stamps: [] }),
     JSON.stringify(Object.fromEntries(Array.from({ length: 40 }, (_, k) => [`q${k}`, { tries: 1, ok: true, wait: false }]))),
   ]);
-  const ate = (g, a, ms = 30000) => page.waitForFunction(g, a, { timeout: ms * 4, polling: 40 }).then(() => true, () => false);
+  const ate = (g, a, ms = 30000) => page.waitForFunction(g, a, { timeout: ms * 4, polling: 40 }).then(() => true, () => page.evaluate(g, a).then((x) => !!x, () => false)); // (a página parada a montar imagens: pergunta outra vez no fim)
   const pronto = async () => {
     await page.waitForFunction(() => window.__mdd?.entao && window.__mdd.boot().mode === 'play', null, { timeout: 90000 });
     await page.waitForTimeout(2500);
@@ -111,7 +111,7 @@ await caso('s16 no meio', { sala: S16, x: -3, z: -6.7, feet: -4 }, async ({ page
   const e0 = await est();
   fica(e0, S16, -3, -6.7, -4, 'carrega no lugar');
   await page.evaluate(() => { window.__mdd.face(3); window.__mdd.placeIn(window.__mdd.state().room, -3, -6.7, 0, -0.88, -4); });
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(2500); // (numa máquina lenta, a mira só vira no quadro seguinte)
   await page.keyboard.press('g');
   ok(await ate(() => window.__c5cinco().placas[0] !== '_', null, 12000), 'uma placa escrita');
   await page.keyboard.press('g');

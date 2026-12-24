@@ -136,10 +136,7 @@ export function buildC5FrioNosPes(ctx: Ctx): Room {
   const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 1, connected: comS4, wallMat: FUNDO, uvScale: ST, thick: 0.45, frame: doorFrame('F', SALA.mundo.saida.x, X0, X1, Z0, Z1) });
   const comS16 = !!planPlace('Cinco Linhas'); // i18n-ok (chave da planta)
   const RET5 = { x0: -0.05, x1: 0.25, z0: 3.25, z1: 5.0 }; // (o vão da parede do corredor 3→4, 75,3 a 77 no mundo)
-  const lajeRet = new THREE.Mesh(new THREE.BoxGeometry(RET5.x1 - RET5.x0 - 0.04, 3, RET5.z1 - RET5.z0 + 0.1), FUNDO);
-  lajeRet.position.set((RET5.x0 + RET5.x1) / 2, 1.5, (RET5.z0 + RET5.z1) / 2);
-  lajeRet.userData.noPlan = lajeRet.userData.noCollide = true;
-  if (comS16) kit.group.add(lajeRet);
+  let lajeRet: THREE.Object3D | undefined; // (é do corredor: a mesma pedra dele, com as juntas no mesmo lugar, rente à parede)
   argolaNaPorta(door);
 
   // ══ O PATAMAR, com o vão no pé (atrás, para o norte: só se vê de lá), e os degraus para o sul ══
@@ -493,7 +490,16 @@ export function buildC5FrioNosPes(ctx: Ctx): Room {
       ? (pts, _y, toRoom) => {
           const l = toRoom(new THREE.Vector3(pts[0][0], 0, pts[0][1])); // (a sala está no giro N: do local ao mundo, só se soma)
           const [ox, oz] = [pts[0][0] - l.x, pts[0][1] - l.z];
-          return { vaos: [[RET5.x0 - 0.05 + ox, RET5.z0 + oz, RET5.x1 + 0.05 + ox, RET5.z1 + oz]], build() {} };
+          return {
+            vaos: [[RET5.x0 - 0.05 + ox, RET5.z0 + oz, RET5.x1 + 0.05 + ox, RET5.z1 + oz]],
+            build({ kit: k, y, h }) {
+              const x1 = RET5.x1 - 0.02;
+              const m = k.box(x1 - RET5.x0, h, RET5.z1 - RET5.z0, k.brick([1, 1], 0.85, 71), (RET5.x0 + x1) / 2 + ox, y + h / 2, (RET5.z0 + RET5.z1) / 2 + oz);
+              m.userData.noPlan = m.userData.noCollide = true; // (a colisão dela é a da sala, enquanto está fechada)
+              m.visible = !ctx.flag('atravessar');
+              lajeRet = m;
+            },
+          };
         }
       : undefined,
     start: V(X0 + 0.8, PAT.y, SALA.mundo.entrada.z),
@@ -553,7 +559,7 @@ export function buildC5FrioNosPes(ctx: Ctx): Room {
     dieFloor: (x, z) => (noVao(x, z) ? 0 : groundY(x, z)),
     holdsDie: () => placa.holds() || !!noPrato(ctx.die.pos),
     update(dt, t) {
-      lajeRet.visible = !ctx.flag('atravessar');
+      if (lajeRet) lajeRet.visible = !ctx.flag('atravessar');
       relogio += dt;
       kit.tick(dt, t);
       andaLuz5(U, kit, t);

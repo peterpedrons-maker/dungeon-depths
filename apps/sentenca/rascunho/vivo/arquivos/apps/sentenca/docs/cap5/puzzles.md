@@ -1096,5 +1096,10 @@ Das 887.076 tentativas possíveis (todo rastro de até 9 paradas × as nove igni
 - A frente de cada braseiro livre até 1,1 m do centro dele (a parada do dado), e a vista da entrada para as nove plataformas.
 - A frase a giz em volta do título (x de -3 a 2, y 3,25) e o nicho (x 3,6, y 1,35), na parede da entrada, por dentro.
 
-### 17.8 O orçamento
+### 17.8 O que o motor ganhou
+- `Room.calha(a, b)` (`types.ts`, `engine/entao.ts`): paradas em alturas diferentes ligadas por um sulco; o dado, a fita de luz e o pulso seguem o caminho dele. Uma sala sem `calha` fica como era.
+- `FireExtra.volta` (`fire.ts`): uma sala de braseiros já resolvida que volta a servir. A recusa refaz só as peças, e a porta fica aberta.
+- Quem resolve a sala tendo já a face 5 vê os quatro cantos acesos, como sempre: a Casa só reabastece com o jogador fora dela, ou no jogo que volta.
+
+### 17.9 O orçamento
 Cumpre a gema 4 da planta (`gems.ts`, id `seguir`). A C5, a folha p18 e a solução do capítulo 1 não mudaram.

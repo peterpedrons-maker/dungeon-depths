@@ -1,5 +1,5 @@
 // A GEMA 4 DO CAPÍTULO 5 JOGADA (docs/cap5/puzzles.md §17), e a sala do capítulo 1 jogada inteira COM e SEM a chave: «O Fogo que Corre» tem de ser a mesma
-// para quem não tem a face 5. Precisa do servidor (sem HMR). Uso: node tools/verify_c5_gema4_jogo.mjs [--url http://127.0.0.1:5321/] [--so antiga|sem|volta] [--fotos pasta]
+// para quem não tem a face 5. Precisa do servidor (sem HMR). Uso: node tools/verify_c5_gema4_jogo.mjs [--url http://127.0.0.1:5321/] [--so antiga|sem|volta|salvo] [--fotos pasta]
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 let chromium;
@@ -34,10 +34,15 @@ async function abre(chave, flags, resolvida, gems = []) {
     JSON.stringify(Object.fromEntries(Array.from({ length: 40 }, (_, k) => [`q${k}`, { tries: 1, ok: true, wait: false }]))),
   ]);
   await page.goto(`${URL0}?${chave ? 'cap5=1&' : ''}titulo=0&splash=0&lang=pt`, { waitUntil: 'domcontentloaded' });
-  const pronto = async () => { await page.waitForFunction(() => window.__mdd?.entao && window.__mdd.boot().mode === 'play', null, { timeout: 120000 }); await page.waitForTimeout(3000); };
+  if (process.argv.includes('--console')) page.on('console', (m) => /error|warn/.test(m.type()) && console.log('   [console]', m.text().slice(0, 300)));
+  page.on('crash', () => console.log('  (a página caiu: falta de memória?)'));
+  const pronto = async () => {
+    await page.waitForFunction(() => window.__mdd?.entao && window.__mdd.boot().mode === 'play', null, { timeout: 200000 }).catch(async () => console.log('  (não chegou a jogar)', JSON.stringify(await page.evaluate(() => window.__mdd?.boot?.() ?? document.body.innerText.slice(0, 200))).slice(0, 600), erros.join(' | ')));
+    await page.waitForTimeout(3000);
+  };
   await pronto();
   if (FOTOS) await page.addStyleTag({ content: '.clicktoplay { display: none !important }' });
-  const ate = (f, a, ms = 40000) => page.waitForFunction(f, a, { timeout: ms * 4, polling: 40 }).then(() => true, () => false);
+  const ate = (f, a, ms = 40000) => page.waitForFunction(f, a, { timeout: ms * 4, polling: 40 }).then(() => true, () => page.evaluate(f, a).then((x) => !!x, () => false)); // (a página parada a montar imagens: pergunta outra vez no fim)
   const lit = () => page.evaluate((n) => window.__fires[n]().lit.map((b, i) => (b ? i : '')).join(''), SALA);
   const solto = () => ate(() => window.__mdd.quiz().why.dieState === 'hand', null, 30000);
   // o dado de Fogo na tigela do braseiro i
@@ -145,6 +150,24 @@ if (!SO || SO === 'volta') {
   await page.reload({ waitUntil: 'domcontentloaded' });
   await p.pronto();
   ok((await page.evaluate(() => window.__mdd.gemState().gems.includes('seguir'))) && (await resolvida(p)), 'salvo e recarregado: a gema fica, a sala resolvida');
+  ok(!p.erros.length, `sem erros no navegador ${p.erros.join(' | ').slice(0, 200)}`);
+  await p.cx.close();
+}
+if (!SO || SO === 'salvo') {
+  const p = await abre(true, DEPOIS, true, ['seguir']);
+  console.log('── a gema já pega, carregada e recarregada ──');
+  for (const v of ['carregada', 'recarregada']) {
+    if (v === 'recarregada') {
+      await p.page.evaluate(() => window.__mdd.save());
+      await p.page.waitForTimeout(3000);
+      await p.page.reload({ waitUntil: 'domcontentloaded' });
+      await p.pronto();
+    }
+    ok((await p.page.evaluate(() => window.__mdd.gemState().gems.includes('seguir'))) && (await resolvida(p)), `${v}: a gema fica, a sala resolvida`);
+    await p.vai(3.6, 0.2, 3.6, 1.35, 2);
+    await p.page.waitForTimeout(3000);
+    ok((await p.page.evaluate(() => window.__mdd.inv().prompt)) === null, `${v}: o nicho aberto e vazio, nada a pegar`);
+  }
   ok(!p.erros.length, `sem erros no navegador ${p.erros.join(' | ').slice(0, 200)}`);
   await p.cx.close();
 }

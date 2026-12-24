@@ -1014,7 +1014,7 @@ function rochaDoAbismo(tex: THREE.Texture, U: LuzDoAbismo, brilho: number, o: { 
           }
           // (a beira clara das calhas do dado, vista da beira a 30 m, fica com dois pontos de largura e a névoa a apaga: de longe ela é mais clara)
           float claraA = smoothstep(2.2, 2.9, vColor.r) * smoothstep(13.0, 27.0, length(vAbE - vAb));
-          diffuseColor.rgb *= 1.0 + 0.75 * claraA;
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15))) * vec3(1.0, 0.98, 0.94), 0.75 * claraA) * (1.0 + 0.5 * claraA); // (e menos violeta: o roxo vivo é só DELA)
           // A QUEDA: uma linha de luz fria em pé
           const vec3 qa = vec3(${QUEDA0.toArray().map((v) => v.toFixed(2)).join(',')});
           const vec3 qd = vec3(${QUEDA1.clone().sub(QUEDA0).toArray().map((v) => v.toFixed(2)).join(',')});
@@ -1318,7 +1318,7 @@ export function makeAbismo(kit: Kit, ctx: Ctx, o: AbismoOpts = {}): Abismo {
     update(_dt, t) {
       braseiros.forEach((b, i) => {
         b.update(t);
-        if (b.lit) chamas[i].scale.multiplyScalar(2.8); // (o `update` refaz o tamanho a cada quadro)
+        if (b.lit) chamas[i].scale.multiplyScalar(2.2); // (o `update` refaz o tamanho a cada quadro)
         if (b.lit) brasas[i].emissive.copy(BRASA);
         else brasas[i].emissive.setScalar(0);
       });

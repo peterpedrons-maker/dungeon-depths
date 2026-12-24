@@ -693,8 +693,8 @@ function fogoCorreExtra(api: FireExtraApi): FireExtra {
   }
   let seg = false;
   let rodou = false;
-  let aberto = !!nicho?.taken;
-  if (aberto) nicho!.open();
+  const jaTinha = !!nicho?.taken; // (a gema de outra visita: o nicho fica aberto e vazio)
+  let aberto = jaTinha;
   const v3 = (p: { x: number; y: number; z: number }, dy = 0) => new THREE.Vector3(p.x, p.y + dy, Z0 + p.z);
   const PARS: Parada[] = SEG
     ? Array.from({ length: 9 }, (_, i) => ({
@@ -732,6 +732,7 @@ function fogoCorreExtra(api: FireExtraApi): FireExtra {
       }
       rodou = true;
       nicho?.update(dt, t);
+      if (jaTinha) nicho!.slab.visible = false;
       const parada = () => api.solved() && !seg; // (a sala resolvida do capítulo 1: nada mais queima nem pega)
       gate.tick();
       C.update(dt, t);

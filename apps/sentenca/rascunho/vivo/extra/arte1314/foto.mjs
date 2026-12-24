@@ -12,7 +12,7 @@ p.on('console', (m) => (m.type() === 'error' || /Shader|VALIDATE/.test(m.text())
 await p.goto(`${process.env.BASE||"http://127.0.0.1:5321"}/?cap5=1&ir=${sala}&titulo=0&intro=0&splash=0&lang=pt`, { waitUntil: 'domcontentloaded' });
 await p.waitForFunction(() => window.__mdd?.entao && window.__mdd.boot().mode === 'play', null, { timeout: 90000 });
 if (process.env.NOTA) await p.evaluate((f) => f.split(',').forEach((x) => window.__mdd.setFlag(x)), process.env.NOTA);
-await p.evaluate(() => window.__c5abismo?.acende?.(true));
+if (!process.env.APAGA) await p.evaluate(() => window.__c5abismo?.acende?.(true));
 const firme = (n = 6, max = 25000) => p.evaluate(([N, M])=>new Promise(k=>{const t0=performance.now();let a=t0,n=0;const f=()=>{const t=performance.now();n=t-a<500?n+1:0;a=t;n>=N||t-t0>M?k():requestAnimationFrame(f)};requestAnimationFrame(f)}), [n, max]);
 if (!process.env.RAPIDO) await firme(8);
 if (!process.env.HUD) { await p.addStyleTag({ content: 'body *:not(canvas):not(:has(canvas)){visibility:hidden!important}' }); await p.evaluate(() => window.__mdd.noHud?.(true)); }

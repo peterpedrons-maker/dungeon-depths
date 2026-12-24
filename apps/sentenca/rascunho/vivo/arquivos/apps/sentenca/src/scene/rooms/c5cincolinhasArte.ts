@@ -40,7 +40,7 @@ export const BACIAS16 = [[0.65, 3.42, -13.78], [7.35, 3.42, -13.78], [-0.62, -1.
 export const TOCHAS16: [number, number, number, number, number][] = [[8.15, -0.7, -5.3, -1, 0], [8.15, -0.7, -11.2, -1, 0], [-8.15, 2.6, -7.6, 1, 0], [-8.15, 2.6, -14.4, 1, 0], [-2.4, 2.4, -21.95, 0, 1]];
 export const fogos16 = () =>
   fogos([
-    [BACIAS16[0][0] + 0.2, 3.7, -12.7, 7.4], [BACIAS16[1][0] - 0.8, 3.5, -12.7, 6.2], [BACIAS16[2][0], -0.6, BACIAS16[2][2], 3.0],
+    [BACIAS16[0][0] + 0.4, 3.1, -12.6, 8.4], [BACIAS16[1][0] - 0.8, 3.5, -12.7, 6.2], [BACIAS16[2][0], -0.6, BACIAS16[2][2], 3.0],
     ...TOCHAS16.map(([x, y, z, nx, nz]) => [x + nx * 0.25, y + 0.6, z + nz * 0.25, 3.8]),
   ]);
 
@@ -334,7 +334,7 @@ export function lajeDasLinhas(mat: THREE.Material, o: { x0: number; x1: number; 
   return m.malha(mat, true);
 }
 // um copo de pedra clara, com pé
-export const copoGeo = (x: number, y: number, z: number) => torno([[0.001, 0], [0.08, 0], [0.076, 0.016], [0.052, 0.026], [0.108, 0.05], [0.128, 0.09], [0.126, 0.142], [0.106, 0.14], [0.085, 0.1], [0.001, 0.09]], 10).translate(x, y, z);
+export const copoGeo = (x: number, y: number, z: number) => torno([[0.001, 0], [0.08, 0], [0.076, 0.016], [0.052, 0.028], [0.1, 0.052], [0.113, 0.09], [0.113, 0.165], [0.096, 0.163], [0.08, 0.11], [0.001, 0.1]], 10).translate(x, y, z);
 
 // ══ O SULCO ══ as beiras claras, o fundo escuro; em volta da luz que corre, ele acende (em degraus)
 export function sulcoDaLuz(U: Luz5, y: number, trechos: [number, number, number, number][]) {
