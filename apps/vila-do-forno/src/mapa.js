@@ -1,6 +1,7 @@
 // O mapa-múndi, no menu: o mundo em maquete (public/mundo.png, feito em tools/mundo.py) e, por cima, nuvens no que ainda não se conhece.
 // Cada pedaço se abre quando se chega nele. O topo do Forno-Mãe aparece desde o começo: é para lá que a viagem vai. O plano inteiro: MUNDO.md
 import { el, botao } from './ui.js';
+export const naImagem = (id) => P(...REGIOES.find((q) => q.id === id).c); // onde fica uma região, em pixels do mundo.png
 const MW = 1760, MH = 840, P = (a, b) => [880 + (a - 7.6) * 44, 420 - (b * 0.766 + 0.225) * 44]; // do mundo (leste, norte) para a imagem
 // lugares: [nome, tipo, leste, norte, quando se conhece, o que tranca]. tipo: c cidade · l lugar · m masmorra · s segredo · f trancado, para voltar mais tarde
 const E = (k) => (e) => e.foi[k], V = (k) => (e) => e.viu?.[k];
