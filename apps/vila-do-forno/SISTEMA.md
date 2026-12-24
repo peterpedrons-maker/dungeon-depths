@@ -83,6 +83,13 @@ O que a pesquisa mostrou nos RPGs de turno que funcionam, e como ficou no nosso 
 - **Na grama,** uns fiapos passam na frente do pé; na terra, some o contorno preto de baixo.
 - **O passo** tem o ritmo do tamanho da perna de cada um (`tools/passos.py`), para o pé não escorregar.
 
+### Os companheiros sabem seguir (pedido do Pedro)
+
+- Cada um tem um lugar na trilha de quem vai na frente. Ele **corta caminho** quando dá para ir reto; quando não dá, vai pela trilha; e, fora dela, **procura a volta** (`comitiva`, em `mundo.js`).
+- **Travou?** As pernas param (ninguém marcha parado), ele tenta outra volta e, em pouco mais de um segundo, **some numa poeirinha e aparece no lugar certo**. O mesmo se ficar muito para trás.
+- Se já está perto e só não cabe (alguém está no lugar dele), espera, sem sumir. Vale também para os grupos de adversários.
+- `tools/segue.cjs` passeia sozinho por quatro lugares e duas casas e reprova travamento, marcha parada, pulo à vista e sumiço demais.
+
 ### Cada golpe tem a sua cena (pedido do Pedro)
 
 - Todo Feito tem um golpe simples, de corpo, e as habilidades dele. **Cada um dos 87 golpes tem animação, efeito e som próprios**: cabeçada, garras, bicadas, rolar,
