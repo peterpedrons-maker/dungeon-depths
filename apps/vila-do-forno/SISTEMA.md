@@ -48,6 +48,13 @@ O resto desta página são os detalhes, e pode mudar.
 **O elemento é só um empurrãozinho (decisão do Pedro): dano 10% maior ou 10% menor.** Quem é bem mais fraco não ganha de quem é mais forte por causa do elemento, como
 acontece em Pokémon. O que decide é nível, treino, equipamento e estratégia. O "acertou em cheio" agora vem da força do golpe, não do elemento.
 
+### O nível é a base, mas não decide sozinho (decisão do Pedro)
+
+- Cada nível dá pouco mais da metade do que dava em atributos. O resto vem de **cuidar**: o treino escolhido, o equipamento, a evolução (+15%) e o **Laço**, que deixa tudo até 12% melhor.
+- O Laço sobe vencendo juntos, com fruta e com carinho no menu, e desce quando o Feito cansa.
+- A conta que guia: um contra um, um Feito bem cuidado e **3 níveis abaixo** ganha de um largado em uns 60% das vezes; **6 níveis abaixo**, quase nunca.
+- `tools/afina.mjs` acha a força dos adversários em cada altura; `tools/simula.mjs` confere.
+
 ### Cada golpe tem a sua cena (pedido do Pedro)
 
 - Todo Feito tem um golpe simples, de corpo, e as habilidades dele. **Cada um dos 87 golpes tem animação, efeito e som próprios**: cabeçada, garras, bicadas, rolar,
