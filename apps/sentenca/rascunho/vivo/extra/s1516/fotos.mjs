@@ -13,5 +13,5 @@ console.log('sala', i, JSON.stringify(await page.evaluate(h => { const { SALA, .
 let k = 0;
 for (const p of pontos.split(';')) { const [x,z,ax,ay,az,f=0] = p.split(',').map(Number);
   await page.evaluate(([i,x,z,a,b,c,f]) => window.__mdd.placeIn(i,x,z,Math.atan2(-(a-x),-(c-z)),Math.atan2(b-1.6-f,Math.hypot(a-x,c-z)),f),[i,x,z,ax,ay,az,f]);
-  await page.waitForTimeout(1800); await page.screenshot({ path: `${pre}${k++}.png` }); }
+  await page.waitForTimeout(1800); await page.evaluate(() => { for (const e of document.querySelectorAll('div,p,span')) if (/^(Clique para jogar|WASD anda)/.test(e.textContent.trim()) && e.textContent.length < 160) e.style.display = 'none'; }); await page.screenshot({ path: `${pre}${k++}.png` }); }
 await b.close();

@@ -1807,7 +1807,8 @@ const limpa = (d: Uint8Array) => {
   for (let i = 0; i < d.length; i += 4) d.set([FRESH[0], FRESH[1], FRESH[2], 0], i);
   return d;
 };
-const CAB = 1.7; // (a altura do meio da cabeça, no desenho; ela é o dobro da de sempre: a graça toda é o ZERO, e ele se lê da boca do tobogã)
+const VEZES = 1.7; // (a cabeça, em vezes a de sempre: os três pontos inteiros, sem o de baixo cair no peito)
+const CAB = 1.745; // (a altura do meio da cabeça, no desenho; ela é bem maior que a de sempre: a graça toda é o ZERO, e ele se lê da boca do tobogã)
 export const CAB_CORTA = CAB;
 export function makeContadorCorta(o: { origin: THREE.Vector3; u: THREE.Vector3; n: THREE.Vector3; esc: number; dir: 1 | -1 }): ContadorCorta {
   const data = limpa(new Uint8Array(QW * QH * 4));
@@ -1830,7 +1831,7 @@ export function makeContadorCorta(o: { origin: THREE.Vector3; u: THREE.Vector3; 
   // dois desenhos: contando (a mão erguida com os TRÊS dedos dos três pontos, o corpo para o lado dela) e, depois do corte, sem o que contar (os braços caídos, abertos).
   // A mesma semente: o risco que não muda de lugar é o MESMO risco; os dos braços se desfazem em pó e se riscam de novo
   const riscos = (p: Pose) => figure({ ...p, headless: true }, 7).map((s, i) => raster(s, 700 + i, 0.08 + hash(7, i) * 0.12, toPxConta, QW, QH));
-  const CONTA: Pose = { ...STAND, arm: [[0.42, 0.62], [1.05, 2.72]], leg: [[0.13, 0.05], [0.16, 0.02]], hand: 3 };
+  const CONTA: Pose = { ...STAND, arm: [[0.42, 0.62], [1.18, 2.2]], leg: [[0.13, 0.05], [0.16, 0.02]], hand: 3 };
   const corpo = riscos(CONTA);
   const nada = riscos({ ...CONTA, arm: [[0.5, 0.95], [0.5, 0.95]], hand: undefined });
   const chave = (r: RStroke) => r.s.pts.map((p) => p.map((v) => v.toFixed(3)).join()).join('|');
@@ -1839,14 +1840,15 @@ export function makeContadorCorta(o: { origin: THREE.Vector3; u: THREE.Vector3; 
   const novos = nada.filter((r) => braco(r) && !doConta.has(chave(r)));
   const [hx, hy] = toPxConta([STAND.head.dx, CAB]);
   const cabeca = (n: number) => headStrokes(n, 1, 0);
-  const CORTE = raster({ pts: [[-0.3, CAB - 0.24], [0.01, CAB + 0.01], [0.36, CAB + 0.22]], kind: 'r', part: 'head', dur: 0.2 }, 977, 0.02, toPxConta, QW, QH);
+  const CORTE = raster({ pts: [[-0.27, CAB - 0.2], [0.01, CAB + 0.01], [0.33, CAB + 0.2]], kind: 'r', part: 'head', dur: 0.2 }, 977, 0.02, toPxConta, QW, QH);
   const PASSO = 0.03;
   let nasce = Infinity;
   let tc = Infinity;
   let td = Infinity;
   let fim = false;
   const tone = [0, 0, 0];
-  const poe = (x: number, y: number, c: number[], k: number) => {
+  const poe = (px: number, py: number, c: number[], k: number) => {
+    const [x, y] = [Math.round(px), Math.round(py)];
     if (x < 0 || y < 0 || x >= QW || y >= QH) return;
     const q = (y * QW + x) * 4;
     data[q] = c[0] * k;
@@ -1913,10 +1915,10 @@ export function makeContadorCorta(o: { origin: THREE.Vector3; u: THREE.Vector3; 
       corpo.forEach((r, i) => risco(r, nasce + i * PASSO, 0.1, !braco(r) || doNada.has(chave(r)) ? Infinity : tc + 0.62, now));
       if (now > tc) novos.forEach((r, i) => risco(r, tc + 0.95 + i * 0.05, 0.12, Infinity, now));
       const ini = nasce + corpo.length * PASSO;
-      const [cx, cy] = [Math.round(hx) - HEAD_OFF * 2, Math.round(hy) - HEAD_OFF * 2];
-      cabeca(3).forEach((r, i) => risco(r, Math.min(ini + i * 0.06, tc - 0.05), 0.08, tc + 0.36, now, cx, cy, 2));
+      const [cx, cy] = [Math.round(hx) - HEAD_OFF * VEZES, Math.round(hy) - HEAD_OFF * VEZES];
+      cabeca(3).forEach((r, i) => risco(r, Math.min(ini + i * 0.06, tc - 0.05), 0.08, tc + 0.36, now, cx, cy, VEZES));
       risco(CORTE, tc, 0.2, tc + 0.4, now);
-      if (now < td) cabeca(0).forEach((r) => risco(r, tc + 0.42, 0.32, Infinity, now, cx, cy, 2)); // (deitado, o anel é o da ponta da linha)
+      if (now < td) cabeca(0).forEach((r) => risco(r, tc + 0.42, 0.32, Infinity, now, cx, cy, VEZES)); // (deitado, o anel é o da ponta da linha)
       tex.needsUpdate = true;
     },
   };
@@ -1936,7 +1938,7 @@ export function anelDeGiz(esc: number) {
   mat.alphaTest = 0.3;
   mat.fog = false;
   mat.side = THREE.DoubleSide;
-  return new THREE.Mesh(new THREE.PlaneGeometry((2 * N * esc) / PPM, (2 * N * esc) / PPM), mat);
+  return new THREE.Mesh(new THREE.PlaneGeometry((VEZES * N * esc) / PPM, (VEZES * N * esc) / PPM), mat);
 }
 // a LINHA comprida: `L` metros por `A` de alto (o desenho inteiro; a sala a mostra aos poucos). Os riscos do corpo entram espalhados e se juntam num só. O grão
 // está no alfa: subindo o `alphaTest`, ela se desfaz ponto a ponto, em pó

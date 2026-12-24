@@ -1008,7 +1008,7 @@ Não usa a `Sonda` nem uma segunda imagem: o reflexo é a mesma malha virada, so
 ## 16. s16 · «Cinco Linhas» (na tela, «Nó na Garganta») · o dado é a palavra · faixa 4 · o altar do Atravessar · `tools/verify_c5_cincolinhas.mjs`
 
 ### 16.1 O que se vê
-Um salão, com o altar no alto, atrás de um parapeito. No chão, **oito placas lisas** em fila, ligadas por um sulco, de uma alavanca até a porta. Na porta, cinco linhas: cinco copos de chama e, ao lado, IGUAL e um número: **1 3 3 2 2**. A verga: **TODOS DIZER VERDADE ENTÃO ABRIR CONFIRMADO**.
+Um salão, com o altar no alto, atrás de um parapeito. No chão, **oito placas lisas** em fila, ligadas por um sulco até a porta; o sulco começa numa alavanca, no meio do salão. Na porta, cinco linhas: cinco copos de chama e, ao lado, IGUAL e um número: **1 3 3 2 2**. A verga: **TODOS DIZER VERDADE ENTÃO ABRIR CONFIRMADO**.
 
 ### 16.2 As regras (`src/scene/cincoRegra.js`; todas se veem acontecer)
 1. O dado pousado numa placa deixa nela a palavra da face que ficou para cima. Outra face por cima a substitui.
@@ -1045,3 +1045,9 @@ A laje desce e uma escada atrás dela sobe ao altar. O ritual é o de sempre (`c
 
 ### 16.9 O lugar e o orçamento (mundo: x = 94,2 + x, y = 78 + z; o 0 da sala é -128)
 16,4 × 22 m, chão -132, teto -117. Entra-se pelo sul, a -130; sai-se pelo oeste, a -128. Cumpre: o altar, a linha 5, a face 6, o cartão e o elevador.
+
+## 17. A gema 4 · o segredo de volta em «O Fogo que Corre» (cap. 1, s20) · POR FAZER
+**O que a planta pede:** as canaletas viram calhas; o título dos autos daquela sala sempre foi SEGUIR.
+**O que se mediu nas canaletas de hoje:** há 29 descidas possíveis; nenhuma desenha uma palavra do léxico, e nenhuma junta dois dos cantos 0, 2 e 8, que só recebem. Um rastro que «escreve», como na C11, ali não existe: é preciso outra ideia.
+**Uma semente, sem prova:** os nove braseiros acesos no mesmo instante. Com o fogo sozinho, que só desce, parece não dar (a provar); o rastro de ENTÃO acrescenta um caminho que a pedra não tem.
+**O que falta para a construir:** as salas de braseiros (`firegrid.ts`) não sabem ter paradas do Deslizar; as plataformas estão em alturas diferentes; a sala está publicada e aprovada, e nada dela pode mudar para quem ainda não tem a face 5; e a volta a pé, do capítulo 5 à s20, precisa ser jogada.

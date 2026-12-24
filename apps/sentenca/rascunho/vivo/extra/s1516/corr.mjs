@@ -1,0 +1,15 @@
+import { createRequire } from 'node:module'; import { execSync } from 'node:child_process';
+const { chromium } = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
+const S='/tmp/claude-0/s/744101831698/scratchpad/s1516/f/';
+const b = await chromium.launch({ args: ['--use-gl=angle','--use-angle=swiftshader','--ignore-gpu-blocklist','--enable-unsafe-swiftshader','--mute-audio'] });
+const page = await b.newPage({ viewport: { width: 640, height: 360 } });
+page.on('pageerror', e => console.log('ERRO', e.message));
+await page.goto(`http://127.0.0.1:5321/?cap5=1&ir=frionospes&titulo=0&intro=0&splash=0&lang=pt`, { waitUntil: 'domcontentloaded' });
+await page.waitForFunction(() => window.__mdd?.entao && window.__mdd.boot().mode === 'play', null, { timeout: 90000 });
+await page.waitForTimeout(6000);
+const i = await page.evaluate(() => window.__mdd.rooms().findIndex(r => r.n.includes('Frio nos P')));
+let k=0;
+const f=async(x,z,yaw)=>{ await page.evaluate(([i,x,z,y])=>window.__mdd.placeIn(i,x,z,y,0,0),[i,x,z,yaw]); await page.waitForTimeout(1500); await page.evaluate(() => { for (const e of document.querySelectorAll('div,p,span')) if (/^(Clique para jogar|WASD anda)/.test(e.textContent.trim()) && e.textContent.length < 160) e.style.display = 'none'; }); await page.screenshot({path:`${S}co${k++}.png`}); };
+await f(-1,1.6,Math.PI); await f(-0.6,4.1,-Math.PI/2); await f(-0.9,4.1,Math.PI/2);
+await page.evaluate(()=>window.__mdd.setFlag('atravessar')); await f(-1.2,4.1,-Math.PI/2); await f(-1.6,4.1,Math.PI/2); await f(-1,5.2,Math.PI/2);
+await b.close();

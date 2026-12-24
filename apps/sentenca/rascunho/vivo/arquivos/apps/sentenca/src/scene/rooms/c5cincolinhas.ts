@@ -40,12 +40,13 @@ const SALA = {
   "porta": {"x0": 1.8, "x1": 6.2, "h": 3.7},
   "escada": {"x0": -5.0, "x1": 1.4, "n": 16},
   "placas": {"n": 8, "x0": -3.0, "passo": 1.25, "z": -8.0, "lado": 0.92},
-  "alavanca": [-4.25, -8.0],
+  "alavanca": [0.4, -5.2],
+  "sulco": [[0.4, -5.2], [-4.25, -5.2], [-4.25, -8.0]],
   "pede": [1, 3, 3, 2, 2],
   "linhas": {"y": [3.2, 2.62, 2.04, 1.46, 0.88], "copos": [2.42, 0.34], "igual": 4.3, "numero": 4.88, "conf": 5.46, "tam": 0.42, "vez": 2.02},
   "verga": ["todos", "dizer", "verdade", "seguir", "abrir", "conf"],
   "solucao": ["acender", "seguir", "acender", "acender", "denovo", "denovo", "trocar", "igual"],
-  "tempo": {"passo": 0.5, "porta": 1.4, "morre": 1.6, "laje": 2.4},
+  "tempo": {"chega": 1.6, "passo": 0.5, "porta": 1.4, "morre": 1.6, "laje": 2.4},
   "altar": {"z": -11.0, "w": 1.6, "d": 0.95, "h": 0.95},
   "poco": {"rect": [-15.7, -4.5, -12.2, -1.0], "alto": 24, "teto": 27, "parede": 0.3, "embaixo": [-3.5, -2.0], "emcima": [-2.6, -1.3], "h": 2.7, "vel": 2.0},
   "custo": {"placa": 5, "corrida": 12, "recusa": 6, "pensar": 2100}
@@ -171,7 +172,7 @@ export function buildC5CincoLinhas(ctx: Ctx): Room {
       copos.push(new THREE.CylinderGeometry(0.11, 0.06, 0.09, 8).translate(x, F + y - 0.14, FACE_LAJE + 0.12));
       const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.tallFrames[0], fog: false, alphaTest: 0.5, depthWrite: false }));
       s.center.set(0.5, 0);
-      s.scale.set(0.24, (0.24 * FLAME_H) / FLAME_W, 1);
+      s.scale.set(0.3, (0.3 * FLAME_H) / FLAME_W, 1);
       s.position.set(x, F + y - 0.12, FACE_LAJE + 0.13);
       s.userData.noCollide = s.userData.noPlan = true;
       s.visible = false;
@@ -194,8 +195,15 @@ export function buildC5CincoLinhas(ctx: Ctx): Room {
   // ══ AS OITO PLACAS, o sulco e a alavanca ══
   const L2 = PL.lado / 2;
   const [ax, az] = SALA.alavanca;
+  // (a alavanca fica no meio, diante da porta: quem a puxa vê a frase e as cinco linhas; a luz vai dela, pelo sulco, até a primeira placa)
+  const SU = SALA.sulco;
+  const CANTO = SU[2];
   const placasG: THREE.BufferGeometry[] = [];
-  const sulco: THREE.BufferGeometry[] = [new THREE.PlaneGeometry(PO.x1 - 0.2 - ax, 0.1).rotateX(-Math.PI / 2).translate((PO.x1 - 0.2 + ax) / 2, F + 0.006, PL.z), new THREE.PlaneGeometry(0.1, MU.z1 - PL.z).rotateX(-Math.PI / 2).rotateY(Math.PI).translate(PO.x1 - 0.2, F + 0.006, (MU.z1 + PL.z) / 2)];
+  const sulco: THREE.BufferGeometry[] = [new THREE.PlaneGeometry(PO.x1 - 0.2 - CANTO[0], 0.1).rotateX(-Math.PI / 2).translate((PO.x1 - 0.2 + CANTO[0]) / 2, F + 0.006, PL.z), new THREE.PlaneGeometry(0.1, MU.z1 - PL.z).rotateX(-Math.PI / 2).rotateY(Math.PI).translate(PO.x1 - 0.2, F + 0.006, (MU.z1 + PL.z) / 2)];
+  for (let k = 1; k < SU.length; k++) {
+    const [[a, b], [c, d]] = [SU[k - 1], SU[k]];
+    sulco.push(new THREE.PlaneGeometry(Math.abs(c - a) + 0.1, Math.abs(d - b) + 0.1).rotateX(-Math.PI / 2).translate((a + c) / 2, F + 0.005, (b + d) / 2));
+  }
   const placas = Array.from({ length: PL.n }, (_, i) => {
     const x = plX(i);
     placasG.push(cx(PL.lado, 0.06, PL.lado, x, F + 0.03, PL.z));
@@ -347,7 +355,7 @@ export function buildC5CincoLinhas(ctx: Ctx): Room {
     if (fase !== 'quieta' || solved || ctx.dark() > 0) return;
     R = corre(placas.map((p) => p.w));
     fase = 'corre'; // i18n-ok
-    tf = 0;
+    tf = -TP.chega;
     iP = -1;
     soa('alavanca', V(ax, F + 0.9, az));
   };
@@ -384,7 +392,12 @@ export function buildC5CincoLinhas(ctx: Ctx): Room {
   };
   // onde a luz está, para o passo `k` (a placa; depois do último, a porta)
   const alvoOrbe = (k: number) => {
-    if (!R || k < 0) return V(ax, F + 0.35, PL.z);
+    if (!R || k < 0) {
+      const u = Math.min(1, 1 + tf / TP.chega); // (da alavanca à primeira placa, pelo sulco)
+      const c = u < 0.62 ? 1 : 2;
+      const v = c === 1 ? u / 0.62 : (u - 0.62) / 0.38;
+      return V(THREE.MathUtils.lerp(SU[c - 1][0], SU[c][0], v), F + 0.35, THREE.MathUtils.lerp(SU[c - 1][1], SU[c][1], v));
+    }
     if (k < R.passos.length) return V(plX(R.passos[k].i), F + 0.35, PL.z);
     return V(PO.x1 - 0.2, F + 0.6, MU.z1 + 0.2);
   };
@@ -467,7 +480,7 @@ export function buildC5CincoLinhas(ctx: Ctx): Room {
       // ── a luz corre ──
       if (fase === 'corre' && R) {
         tf += dt;
-        const k = Math.min(R.passos.length, Math.floor(tf / TP.passo));
+        const k = Math.min(R.passos.length, Math.max(0, Math.floor(tf / TP.passo)));
         while (iP < k - 1) {
           iP++;
           const p = R.passos[iP];
@@ -477,7 +490,7 @@ export function buildC5CincoLinhas(ctx: Ctx): Room {
           soa(p.morre ? 'pequena' : p.w === 'acender' ? 'letra0' : 'letra1', V(p.w === 'acender' ? 3.2 : plX(p.i), F + (p.w === 'acender' ? 2 : 0.2), p.w === 'acender' ? MU.z1 : PL.z), 0.8);
         }
         // (a luz chega à placa e o passo acontece: ela já está a caminho da próxima)
-        const u = Math.min(1, (tf / TP.passo - k) * 1.6);
+        const u = THREE.MathUtils.clamp((tf / TP.passo - k) * 1.6, 0, 1);
         orbe.position.lerpVectors(alvoOrbe(k - 1), alvoOrbe(k), k < R.passos.length || !R.morreu ? u : 0);
         orbe.visible = !(R.morreu && k >= R.passos.length);
         if (k >= R.passos.length) {

@@ -420,7 +420,7 @@ export function cenaDescida(kit: Kit, ctx: Ctx, ab: Abismo, C: { espera: number;
   let sentou = false;
   return {
     emCena: () => f !== 'nada' && f !== 'fim' && (f !== 'vai' || alpha > 0),
-    fase: () => ({ f, s, desfaz }),
+    fase: () => ({ f, s, desfaz, rel }),
     // (o corpo dele: quem corre atrás não entra nele; ele vai sempre à frente. Quem escorrega antes de ele se sentar, apressa-o)
     frente: (sj: number) => {
       pressa = s < sj + 7;

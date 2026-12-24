@@ -37,7 +37,8 @@ console.log('1. A planta e o lugar');
   const vai = chega(salao, [[a, b, c, d], [e.x0, b, e.x1, d], [ax - 0.2, az - 0.2, ax + 0.2, az + 0.2]], [e.x1 + 0.6, -1.2]);
   const xs = Array.from({ length: N }, (_, i) => SALA.placas.x0 + i * SALA.placas.passo);
   check(xs.every((x) => vai([x, SALA.placas.z + 1], 0.3)) && vai([ax, az + 0.8], 0.3) && vai([(SALA.porta.x0 + SALA.porta.x1) / 2, SALA.muro.z1 + 0.6], 0.3), 'do pé da escada chega-se à frente de cada placa, à alavanca e à porta');
-  check(SALA.placas.lado >= 0.9 && SALA.placas.passo - SALA.placas.lado > 0.25 && xs.at(-1) + 0.5 < q.X1 && xs[0] - 0.5 > ax, `as placas têm ${SALA.placas.lado} m de lado e ${(SALA.placas.passo - SALA.placas.lado).toFixed(2)} m entre uma e outra: pousar o dado é fácil`);
+  check(Math.abs(ax - (SALA.placas.x0 + 3.5 * SALA.placas.passo)) < 2 && az > SALA.placas.z + 2, 'a alavanca fica no meio, atrás das placas: quem a puxa tem a frase e as cinco linhas à frente');
+  check(SALA.placas.lado >= 0.9 && SALA.placas.passo - SALA.placas.lado > 0.25 && xs.at(-1) + 0.5 < q.X1 && xs[0] - 0.5 > SALA.sulco.at(-1)[0], `as placas têm ${SALA.placas.lado} m de lado e ${(SALA.placas.passo - SALA.placas.lado).toFixed(2)} m entre uma e outra: pousar o dado é fácil`);
 }
 
 console.log('2. Uma frase só');

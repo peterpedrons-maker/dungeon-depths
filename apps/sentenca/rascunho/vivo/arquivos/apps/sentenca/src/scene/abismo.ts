@@ -970,6 +970,54 @@ export const NL = 5; // (as lamparinas que a pedra sente de uma vez)
 const CLARAO = 8; // (o clarão, em vezes a luz do braseiro)
 const QUEDA0 = V(0, -0.3, -21.4); // o pé da queda
 const QUEDA1 = V(0, 21, -25.4);
+// a textura das camadas (pedra5.ts) e o relevo dela
+const CAMADAS = `
+        // (cada volta de 4 m da textura anda para o lado: a repetição não se vê; a emenda cai na junta de dois estratos)
+        float altA; vec2 uvA = vMapUv + vec2(hA(vec2(floor(vMapUv.y), 3.0)), 0.0);
+        { vec4 tA = textureGrad(map, uvA, dFdx(vMapUv), dFdy(vMapUv)); altA = tA.a; diffuseColor.rgb *= tA.rgb; }`;
+const RELEVO = `
+          // o RELEVO das camadas (a altura está no alfa da textura)
+          {
+            vec2 dx = dFdx(vMapUv), dy = dFdy(vMapUv);
+            float hx = textureGrad(map, uvA + dx, dx, dy).a - altA, hy = textureGrad(map, uvA + dy, dx, dy).a - altA;
+            vec3 sx = dFdx(vAb), sy = dFdy(vAb);
+            vec3 r1 = cross(sy, nA), r2 = cross(nA, sx);
+            float det = dot(sx, r1);
+            nA = normalize(abs(det) * nA - sign(det) * (hx * r1 + hy * r2) * 0.16);
+          }`;
+const DE_PERTO = `
+            // A PEDRA DE PERTO: o grão fino
+            float finoA = clamp(texture2D(map, vMapUv * vec2(5.0, 3.0) + 0.37).g / 0.125, 0.45, 1.7);
+            diffuseColor.rgb *= mix(1.0, finoA, 0.35 * pertoA);`;
+const CALHA_MOLHADA = `
+            // A CALHA MOLHADA: a película que corre para baixo quebra o reflexo dos fogos, das lamparinas e da queda; e o fio d'água nos dois sulcos
+            float uA = (vMapUv.x - 0.5) * 4.0; float sA = vMapUv.y * 4.0;
+            float n1 = ruA(vec2(uA * 6.0, sA * 0.7 - uT * 3.2));
+            float n2 = ruA(vec2(uA * 13.0 + 3.0, sA * 1.9 - uT * 5.6));
+            float filme = smoothstep(0.38, 0.72, n1 * 0.6 + n2 * 0.4);
+            vec3 Rm = reflect(-olho, normalize(nA + vec3(n1 - 0.5, 0.0, n2 - 0.5) * 0.09));
+            float lh = max(length(Rm.xz), 0.05);
+            vec3 mo = vec3(0.0);
+            for (int i = 0; i < ${4 + NL}; i++) {
+              vec4 f7 = i < 4 ? uFogo[i] : uLamp[i - 4];
+              if (f7.w <= 0.0) continue;
+              vec3 F = f7.xyz - vAb;
+              float fh = max(length(F.xz), 0.05);
+              float la = 1.0 - dot(F.xz / fh, Rm.xz / lh);
+              float ve = F.y / fh - Rm.y / lh;
+              mo += vec3(0.95, 0.5, 0.18) * exp(-la * (i < 4 ? 260.0 : 130.0) - ve * ve * (i < 4 ? 2.2 : 1.6)) * (i < 4 ? min(0.8, f7.w * 0.008) : min(1.0, f7.w) * (1.0 - smoothstep(5.0, 11.0, fh)));
+            }
+            float ras = pow(1.0 - max(dot(nA, olho), 0.0), 3.0);
+            // (os riscos compridos do polimento partem o reflexo em fios)
+            mo *= (0.12 + 0.95 * filme) * smoothstep(0.3, 0.62, ruA(vec2(uA * 24.0, sA * 0.5)));
+            mo += uFrio * (ras * (0.05 + 0.5 * filme) + 0.10 * filme * smoothstep(0.55, 0.9, n2)) * (0.35 + 0.65 * exp(-dot(vAb.xz - vec2(0.0, -23.0), vAb.xz - vec2(0.0, -23.0)) * 0.02));
+            float sulA = 1.0 - smoothstep(0.02, 0.05, abs(abs(uA) - 0.4));
+            mo += uFrio * sulA * smoothstep(0.55, 0.95, ruA(vec2(sA * 1.3 - uT * 7.0, floor(uA) * 5.0))) * 0.75;
+            totalEmissiveRadiance += mo * uDimA * uDentro;`;
+const ESCORRE = `
+            // a parede que escorre, atrás da queda
+            float molA = exp(-vAb.x * vAb.x * 0.05) * smoothstep(-19.0, -23.0, vAb.z) * (1.0 - smoothstep(0.5, 0.85, abs(nA.y)));
+            totalEmissiveRadiance += uFrio * uDimA * molA * pertoA * 0.32 * smoothstep(0.62, 0.92, ruA(vec2(vAb.x * 7.0, vAb.y * 0.7 + uT * 2.2)));`;
 function rochaDoAbismo(tex: THREE.Texture, U: LuzDoAbismo, brilho: number, o: { spec?: number; forca?: number; cinza?: number; camadas?: boolean } = {}) {
   const { q, reduce } = aguaQual();
   const polida = q !== 'baixa';
@@ -1006,12 +1054,7 @@ function rochaDoAbismo(tex: THREE.Texture, U: LuzDoAbismo, brilho: number, o: { 
       )
       .replace(
         '#include <map_fragment>',
-        o.camadas
-          ? `
-        // (cada volta de 4 m da textura anda para o lado: a repetição não se vê; a emenda cai na junta de dois estratos)
-        float altA; vec2 uvA = vMapUv + vec2(hA(vec2(floor(vMapUv.y), 3.0)), 0.0);
-        { vec4 tA = textureGrad(map, uvA, dFdx(vMapUv), dFdy(vMapUv)); altA = tA.a; diffuseColor.rgb *= tA.rgb; }`
-          : '#include <map_fragment>',
+        o.camadas ? CAMADAS : '#include <map_fragment>',
       )
       .replace(
         '#include <lights_fragment_end>',
@@ -1030,24 +1073,12 @@ function rochaDoAbismo(tex: THREE.Texture, U: LuzDoAbismo, brilho: number, o: { 
         ${o.cinza ? `diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15))) * vec3(0.98, 0.94, 1.22), 0.8) * 1.2;` : ''}
         {
           vec3 nA = normalize(vAbN);
-          ${o.camadas && polida ? `
-          // o RELEVO das camadas (a altura está no alfa da textura)
-          {
-            vec2 dx = dFdx(vMapUv), dy = dFdy(vMapUv);
-            float hx = textureGrad(map, uvA + dx, dx, dy).a - altA, hy = textureGrad(map, uvA + dy, dx, dy).a - altA;
-            vec3 sx = dFdx(vAb), sy = dFdy(vAb);
-            vec3 r1 = cross(sy, nA), r2 = cross(nA, sx);
-            float det = dot(sx, r1);
-            nA = normalize(abs(det) * nA - sign(det) * (hx * r1 + hy * r2) * 0.16);
-          }` : ''}
+          ${o.camadas && polida ? RELEVO : ''}
           vec3 olho = normalize(vAbE - vAb);
           float pertoA = 0.0;
           if (uDentro > 0.0) {
             pertoA = uDentro * (1.0 - smoothstep(6.0, 20.0, length(vAbE - vAb)));
-            ${o.cinza ? '' : `
-            // A PEDRA DE PERTO: o grão fino
-            float finoA = clamp(texture2D(map, vMapUv * vec2(5.0, 3.0) + 0.37).g / 0.125, 0.45, 1.7);
-            diffuseColor.rgb *= mix(1.0, finoA, 0.35 * pertoA);`}
+            ${o.cinza ? '' : DE_PERTO}
           }
           // A QUEDA: uma linha de luz fria em pé
           const vec3 qa = vec3(${QUEDA0.toArray().map((v) => v.toFixed(2)).join(',')});
@@ -1093,34 +1124,7 @@ function rochaDoAbismo(tex: THREE.Texture, U: LuzDoAbismo, brilho: number, o: { 
           float sp = pow(max(dot(R, normalize(Ls)), 0.0), 42.0) * (1.0 - step(21.5, vAb.y) * step(0.6, nA.y)); // (o chão da beira fica acima da queda: não a espelha)
           totalEmissiveRadiance += uFrio * diffuseColor.rgb * sp * ${(o.forca ?? 1).toFixed(2)} * 2.2 / (1.0 + dot(Ls, Ls) * 0.006) * uDimA;
           if (uDentro > 0.0) {
-            ${o.cinza ? `
-            // A CALHA MOLHADA: a película que corre para baixo quebra o reflexo dos fogos, das lamparinas e da queda; e o fio d'água nos dois sulcos
-            float uA = (vMapUv.x - 0.5) * 4.0; float sA = vMapUv.y * 4.0;
-            float n1 = ruA(vec2(uA * 6.0, sA * 0.7 - uT * 3.2));
-            float n2 = ruA(vec2(uA * 13.0 + 3.0, sA * 1.9 - uT * 5.6));
-            float filme = smoothstep(0.38, 0.72, n1 * 0.6 + n2 * 0.4);
-            vec3 Rm = reflect(-olho, normalize(nA + vec3(n1 - 0.5, 0.0, n2 - 0.5) * 0.09));
-            float lh = max(length(Rm.xz), 0.05);
-            vec3 mo = vec3(0.0);
-            for (int i = 0; i < ${4 + NL}; i++) {
-              vec4 f7 = i < 4 ? uFogo[i] : uLamp[i - 4];
-              if (f7.w <= 0.0) continue;
-              vec3 F = f7.xyz - vAb;
-              float fh = max(length(F.xz), 0.05);
-              float la = 1.0 - dot(F.xz / fh, Rm.xz / lh);
-              float ve = F.y / fh - Rm.y / lh;
-              mo += vec3(0.95, 0.5, 0.18) * exp(-la * (i < 4 ? 260.0 : 130.0) - ve * ve * (i < 4 ? 2.2 : 1.6)) * (i < 4 ? min(0.8, f7.w * 0.008) : min(1.0, f7.w) * (1.0 - smoothstep(5.0, 11.0, fh)));
-            }
-            float ras = pow(1.0 - max(dot(nA, olho), 0.0), 3.0);
-            // (os riscos compridos do polimento partem o reflexo em fios)
-            mo *= (0.12 + 0.95 * filme) * smoothstep(0.3, 0.62, ruA(vec2(uA * 24.0, sA * 0.5)));
-            mo += uFrio * (ras * (0.05 + 0.5 * filme) + 0.10 * filme * smoothstep(0.55, 0.9, n2)) * (0.35 + 0.65 * exp(-dot(vAb.xz - vec2(0.0, -23.0), vAb.xz - vec2(0.0, -23.0)) * 0.02));
-            float sulA = 1.0 - smoothstep(0.02, 0.05, abs(abs(uA) - 0.4));
-            mo += uFrio * sulA * smoothstep(0.55, 0.95, ruA(vec2(sA * 1.3 - uT * 7.0, floor(uA) * 5.0))) * 0.75;
-            totalEmissiveRadiance += mo * uDimA * uDentro;` : `
-            // a parede que escorre, atrás da queda
-            float molA = exp(-vAb.x * vAb.x * 0.05) * smoothstep(-19.0, -23.0, vAb.z) * (1.0 - smoothstep(0.5, 0.85, abs(nA.y)));
-            totalEmissiveRadiance += uFrio * uDimA * molA * pertoA * 0.32 * smoothstep(0.62, 0.92, ruA(vec2(vAb.x * 7.0, vAb.y * 0.7 + uT * 2.2)));`}
+            ${o.cinza ? CALHA_MOLHADA : ESCORRE}
           }
           #endif
         }`,
@@ -1130,6 +1134,11 @@ function rochaDoAbismo(tex: THREE.Texture, U: LuzDoAbismo, brilho: number, o: { 
         float q = smoothstep(1.08, 1.4, outgoingLight.r / max(outgoingLight.b, 0.001));
         outgoingLight.g = max(outgoingLight.g, outgoingLight.r * 0.47 * q);
         outgoingLight.b = mix(outgoingLight.b, min(outgoingLight.b, outgoingLight.g * 0.55), q);
+        // (o fogo na pedra clara das calhas e das bacias passava do ouro e virava uma mancha branca e amarela: ali ele chega ao ouro e para)
+        {
+          float lQ = max(dot(outgoingLight, vec3(0.3, 0.55, 0.15)), 0.0001);
+          outgoingLight *= mix(1.0, 0.40 * (1.0 - exp(-lQ / 0.40)) / lQ, q);
+        }
         // (quem está dentro chega a um metro dos braseiros e das calhas claras: a pedra para no ouro, ou no lavanda, em vez de estourar; e o quase preto, que
         // no quente caía no vermelho DELE, volta ao violeta)
         if (uDentro > 0.0) {

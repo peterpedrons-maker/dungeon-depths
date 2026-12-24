@@ -1187,7 +1187,7 @@ async function s16() {
   };
   const puxa = async () => {
     await ate(() => window.__mdd.quiz().why.dieState === 'hand', null, 12000);
-    await vai(S.alavanca[0], S.alavanca[1] + 1.1, S.alavanca[0], F + 0.8, S.alavanca[1], F);
+    await vai(S.alavanca[0], S.alavanca[1] + 1.1, 1.6, F + 1.2, -14, F);
     if (!(await ate(() => window.__mdd.inv().prompt === 'Puxar a alavanca', null, 15000))) return false;
     await page.keyboard.press('e');
     return ate(() => window.__c5cinco().fase !== 'quieta', null, 8000);
@@ -1276,16 +1276,18 @@ async function s16() {
   ok((await pes()) > 23.5, 's16: no alto');
   await page.getByText('Continuar explorando').click();
   ok(await ate(() => !document.querySelector('.done'), null, 10000), 's16: «Continuar explorando»: o jogo segue');
-  // o corredor 3→4 (x 74 no mundo), e por ele à beira, a pé
+  // o corredor 3→4 (x 74 na planta, 20,2 m a oeste da origem da sala), e por ele à beira, a pé
   const olha = (yaw) => page.evaluate((y) => window.__mdd.look(y, 0), yaw);
   await olha(Math.PI / 2);
   await page.keyboard.down('w');
-  ok(await ate(() => window.__mdd.state().x < 74.3, null, 25000), 's16: do elevador ao corredor da beira');
+  ok(await ate((i) => window.__mdd.state().x < window.__mdd.w(i, -20.05, 0, 0)[0], i, 25000), 's16: do elevador ao corredor da beira');
   await page.keyboard.up('w');
   await foto('corredor');
   await olha(Math.PI);
   await page.keyboard.down('w');
-  ok(await ate(() => window.__mdd.rooms()[window.__mdd.state().room]?.n === 'A Beira', null, 30000), 's16: e chega-se à beira');
+  await ate((i) => window.__mdd.state().z > window.__mdd.w(i, 0, 0, -0.4)[2], i, 20000); // (o corredor dobra para o oeste)
+  await olha(Math.PI / 2);
+  ok(await ate(() => window.__mdd.rooms()[window.__mdd.state().room]?.n.includes('A Beira'), null, 60000), 's16: e chega-se à beira');
   await page.keyboard.up('w');
 // e a volta: o elevador, lá no alto, desce para buscar quem espera embaixo
   await page.evaluate((i) => window.__mdd.placeIn(i, -11.2, -2.75, Math.PI / 2, 0, 0), i);
