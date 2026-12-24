@@ -305,7 +305,7 @@ export function arteEncosta(kit: Kit, U: Luz5, M: Medidas10, boxes: Box[], rects
   const FORCA = 84;
   const luz = kit.light(fx + 0.1, 1.05, fz - 0.1, 0xffc496, FORCA);
   luz.shadow = true;
-  luz.ouve = 0.42; // (baixo e de perto: quem manda aqui é o silêncio; docs/cap5/som.md)
+  luz.ouve = 0.55; // (baixo e de perto: quem manda aqui é o silêncio; docs/cap5/som.md)
   // as fagulhas
   const NF = 7;
   const fag = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(NF * 3), 3)), new THREE.PointsMaterial({ color: 0xffb02e, size: 2, sizeAttenuation: false, transparent: true, opacity: 0.9, fog: false, depthWrite: false }));

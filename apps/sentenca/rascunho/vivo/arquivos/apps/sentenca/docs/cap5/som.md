@@ -377,6 +377,59 @@ O quarto mais quieto e mais seco do capítulo (medido: −45, contra −41 a −
 
 > Os quatro arquivos novos (`c5_relogio`, `c5_correntes`, `c5_murmurio`, `c5_assento`; 128 KB) são a 28ª leva, com dois downloads novos, os dois CC0. `AUDIO_VERSION` 33.
 
+## Sofá, s10: o fogo de chão (24/12; ligado; falta o ouvido do Pedro)
+
+- O fogo do chão não soava porque a luz dele é clara, e o motor só ouvia fogo laranja. Agora uma chama pode dizer quanto se ouve (`Emitter.ouve`, em `kit.ts`; `lights.ts`): esta, 0,55.
+- É o crepitar de sempre, baixo: no meio da sala é quase nada, e ao lado dele −37 LUFS. Nada mais mudou na s10.
+
+## Casa Cheia, s11 (24/12; ligada; falta o ouvido do Pedro)
+
+Uma casa seca e usada, com gente ocupada. **Ninguém fala:** a única voz do capítulo é a do Escrivão. Nenhum som diz quem falta nem que pedra está errada.
+
+| chave | o que é |
+|---|---|
+| `anda<pessoa><pé>` | o passo de um eco: pé macio, sem salto, com um fio de areia. Cada pessoa tem os dois pés dela, sempre os mesmos. O do jogador é claro e estala; este é escuro |
+| `le11` | a pedra se lê: a chama pequena pega. Sempre a mesma |
+| `alavanca`, a troca das palavras | as de sempre (a do capítulo 5 e a da Troca), já aprovadas |
+| `maos` + a porta | cinco mãos na pedra, quase juntas, e a porta de sempre |
+| `foi` | cada um se desfaz em pó, um depois do outro |
+| `c5pagina`, `c5pano11`, `c5pedrinhas`, `c5tear`, `c5cuia` (em `lugar4`, raros) | quem lê vira a página; quem espera ajeita a roupa; quem está curvado põe pedrinhas em fila; a lançadeira de um tear; uma cuia no chão. Cada som vem do lugar daquela pessoa |
+
+- **Cinco não viram barulho:** dois pés no mesmo instante são um só, e quanto mais gente anda, mais baixo cada passo. O volume cai com a distância.
+- **Com a alavanca embaixo,** a gente ocupada cala e a Casa não respira: só se ouve quem anda.
+- **Medido** (momentâneo, LUFS): passo perto −26 (o do jogador, −27), três vindo de longe −30 a −38, a pedra que se lê −28, as ocupações −33 a −38. O lugar, −41.
+
+## Lugar na Janela, s12 (24/12; ligada; falta o ouvido do Pedro)
+
+| chave de `cap5` | o que é |
+|---|---|
+| `lousa` | uma casa vira: dois toques de giz, os mesmos para ACIMA e ABAIXO |
+| `fresta`, `frestaFecha` | a pedra que tapa a saída sobe, ou desce. A do púlpito se ouve da lousa, longe |
+| `calha`, `no`, `paraP`, `tomba` | a calha pequena: o dado rolando, a quina da bifurcação, o braseiro, o tombo no chão |
+| `larga` | ele sai da mão no púlpito; a música e o lugar abrem espaço até o fim |
+| `calha` + `calhaL` | o mesmo rolar, perto e longe: some pela fresta em 1,6 s e passa a vir do abismo, mais baixo, mais escuro, com o eco |
+| `noL`, `paraL` | as bifurcações da parede que se vê, e ele parando no fundo |
+| `pega1` a `pega4` | **a descida cresce:** a cada braseiro o fogo pega longe e o abismo responde com uma voz a mais: o violoncelo; o contrabaixo; as cordas; o coro e um sino. Não resolve: quem resolve é a porta |
+| `ressoa` | por baixo, a rocha do abismo ronca mais a cada fogo |
+| `boca`, `vaozinho` | a pedra do tobogã sobe e o ar passa (com a porta de sempre); a laje da folha desce |
+
+- **O erro soa igual em todos os casos.** Até os 4,2 s o rolar vem sempre do mesmo lugar e **sem nenhuma bifurcação**: se elas soassem debaixo da janela, contava-se onde ele errou e quantas palavras são de lá. Depois,
+  1,5 s de nada, e a água, sempre no mesmo ponto (o som da beira, `dadoAgua`).
+- **`pega` conta quantos estão acesos, não qual.** É o que se vê da janela.
+- **Os braseiros do abismo** pegavam fogo com o som de um braseiro ao lado, e o dado reagia como se fosse ele. Agora só soam longe.
+- **O lugar:** na sala, o abismo é um grave atrás da pedra; na galeria a queda se abre e o vento cresce até a janela. Enquanto o dado desce, nada solto soa.
+- **Se mudar, refazer:** a porta da fresta (0,4 s), a boca (2,2 s), o vão da folha (1,2 s). A descida segue `parapeitoRegra.js`.
+- **Medido** (momentâneo, LUFS): o rolar −27 a −30; os quatro braseiros −24, −22, −21, −19; a água −25; a galeria −29, a sala −35 ou menos.
+
+**O que ficou fraco (s10 a s12)**
+- **Ninguém ouviu ainda.** O que está aqui foi medido.
+- **O rolar longe é escuro:** no alto-falante do celular pode ficar só o eco e os braseiros.
+- **O 4º braseiro já soa como chegada** 3,7 s antes de a boca abrir. Se tirar a força da porta, é só baixar o coro e o sino.
+- **`c5pagina` e `c5pedrinhas`** são os mais baixos da casa cheia.
+- **As pessoas não têm som quando esperam,** paradas longe do lugar delas.
+
+> Os três arquivos novos (`c5_gente`, `c5_calha`, `c5_descida`; 67 KB) são a 29ª leva, sem download novo. `AUDIO_VERSION` 34.
+
 ## Para depois
 
 - **Os ecos que escorregam na calha:** calados, como os outros ecos. Se passarem por cima do jogador, cabe o mesmo laço, abafado.

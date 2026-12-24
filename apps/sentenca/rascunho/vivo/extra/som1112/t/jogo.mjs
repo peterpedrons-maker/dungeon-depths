@@ -397,7 +397,7 @@ async function s6() {
   await foto('chegada');
 }
 // BOCA SECA: o achado de IR; as casas em branco (a recusa); uma resposta que chega à porta com o peso errado (a recusa apaga o giz e devolve as pedras); a certa
-const LEX = JSON.parse(readFileSync(new URL('../src/story/lexicon.json', import.meta.url), 'utf8'));
+const LEX = JSON.parse(readFileSync(new URL('file:///home/user/dungeon-depths/apps/sentenca/src/story/lexicon.json', import.meta.url), 'utf8'));
 const glifo = (id) => (Array.isArray(LEX) ? LEX : (LEX.words ?? Object.values(LEX).find(Array.isArray))).find((w) => w.id === id).g;
 async function s7() {
   const { page, i, ate, vai, foto } = await abre('bocaseca');

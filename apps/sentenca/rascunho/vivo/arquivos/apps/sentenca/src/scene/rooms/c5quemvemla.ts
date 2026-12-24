@@ -47,7 +47,7 @@ const SALA = {
     "1": {"nome": "n1", "p": [6.4, -12.4], "pedra": [7.3, -13.7, -1, 0], "diz": ["vir", "n3"]},
     "2": {"nome": "n2", "p": [7.3, -6.9], "pedra": [8.6, -6.3, -1, 0], "diz": ["ir", "n1"], "luz": "A"},
     "3": {"nome": "n3", "p": [-0.6, -18.4], "pedra": [0.7, -19.3, 0, 1], "diz": ["ir", "porta"], "fixa": true},
-    "4": {"nome": "n4", "p": [-1.0, -5.3], "pedra": [-2.3, -5.9, 0, 1], "diz": ["vir", "n5"], "luz": "P"},
+    "4": {"nome": "n4", "p": [-1.0, -5.3], "pedra": [-2.9, -5.6, 0, 1], "diz": ["vir", "n5"], "luz": "P"},
     "5": {"nome": "n5", "p": [4.3, -17.1], "pedra": [5.6, -18.0, 0, 1], "diz": ["vir", "n4"], "luz": "Q"}
   },
   "gente": {"a": "1", "b": "2", "c": "3", "d": "4", "e": "5"},
@@ -160,7 +160,7 @@ export function buildC5QuemVemLa(ctx: Ctx): Room {
     rects.push([x - w / 2, z - d / 2, x + w / 2, z + d / 2, 2.35]);
     const o = 0.156;
     nomes.push(kit.inscribe({ words: [LUG[l].nome], x: x + nx * o, y: 1.93, z: z + nz * o, nx, nz, size: 0.62, age: 0.05, seed: 6120 + +l }));
-    frase[l] = kit.inscribe({ words: LUG[l].fixa ? [...LUG[l].diz, 'conf'] : LUG[l].diz, x: x + nx * o, y: 1.0, z: z + nz * o, nx, nz, size: 0.5, age: 0.08, seed: 6130 + +l });
+    frase[l] = kit.inscribe({ words: LUG[l].fixa ? [...LUG[l].diz, 'conf'] : LUG[l].diz, x: x + nx * o, y: 1.0, z: z + nz * o, nx, nz, size: LUG[l].fixa ? 0.45 : 0.5, age: 0.08, seed: 6130 + +l });
   }
   const chamas = chamasDosLugares(kit, Object.fromEntries(IDS.map((l) => [l, [LUG[l].pedra[0], 2.36, LUG[l].pedra[1]] as const])));
   // a verga: o que a porta pede

@@ -8,7 +8,7 @@
 // A SOLUÇÃO: ACIMA ABAIXO ACIMA ACIMA ABAIXO ACIMA ABAIXO (o sul, visto da beira, na s4) ABAIXO ACIMA ABAIXO ACIMA (o oeste, visto dali).
 // O que ele escreveu fica escrito quando ele sai da sala; só o erro o apaga.
 import * as THREE from 'three';
-import { AB, bloco, BOCAS, bocaGeo, folhaGeo, fundoY, juntaPedras, pedraDoAbismo, type Boca } from '../abismo';
+import { AB, bloco, BOCAS, bocaGeo, folhaGeo, fundoY, juntaPedras, type Boca } from '../abismo';
 import { makeBrazier } from '../brazier';
 import { buildEntrance, entryFrame, Kit } from '../kit';
 import { makeInscription } from '../inscription';
@@ -17,7 +17,9 @@ import { Batch } from '../peso';
 import { ABISMO, descida, ENSAIO, NOS_ENSAIO, onde, T_AGUA, T_JULGA, T_PARTIDA, trilha, veredito, type Ponto, type Trilha } from '../parapeitoRegra';
 import { flameFrames } from '../textures';
 import { solido } from './c4kit';
-import { andaLuz5, chao5, comeca5, luz5, pisoCom, rocha5, TEMA5 } from './c5arte';
+import { andaLuz5, chao5, comeca5, curvas, luz5, pisoCom, rocha5, TEMA5 } from './c5arte';
+import { segura } from './c5bemenceradoArte';
+import { arteParapeito, beiraDeLonge, chaoDaGaleria, escadaDaGaleria, gotasDaJanela, pedraDaGaleria, pulpitoDaGaleria, rastroDeBrasa, tampaDaBoca, voltaDeDentro, pintaParapeito } from './c5parapeitoArte';
 import { dadoNoAbismo, FOGOS_S12 } from './c5abismo';
 import type { Box, Ctx, Painel, Rect, Room } from '../types';
 import { HER_PAGES } from '../../story/herpages';
@@ -68,9 +70,9 @@ export function buildC5Parapeito(ctx: Ctx): Room {
   comeca5();
   const kit = new Kit(TEMA5);
   const U = luz5({ frio: 1.4 });
-  const ROCHA = rocha5(U, { brilho: 1.2 });
-  const LISA = rocha5(U, { claro: 1.45, brilho: 1.2, sulcos: 0 });
-  const PEDRA = rocha5(U, { claro: 0.7, brilho: 0.7, sulcos: 0 });
+  const ROCHA = segura(rocha5(U, { brilho: 1.2 }), 0.3);
+  const LISA = segura(rocha5(U, { claro: 1.4, brilho: 1.0, sulcos: 0 }), 0.3);
+  const PEDRA = segura(rocha5(U, { claro: 0.66, brilho: 0.4, sulcos: 0 }), 0.12);
   const FUNDA = new THREE.MeshLambertMaterial({ color: 0x1a1724 });
   const FERRO = new THREE.MeshLambertMaterial({ color: 0x5d5866, emissive: 0x0c0b10 });
   const B = new Batch();
@@ -81,7 +83,7 @@ export function buildC5Parapeito(ctx: Ctx): Room {
   FOGOS_S12.quieto = true;
 
   // ══ A CASCA ══
-  kit.add(pisoCom(SALA.caixa, [], chao5(U, SALA.caixa, { paradas: [], faixas: [], larg: 0.9, seed: 6201 })));
+  kit.add(pisoCom(SALA.caixa, [], chao5(U, SALA.caixa, { paradas: [], faixas: [], larg: 0.9, seed: 6201, pinta: pintaParapeito([[3.4, -9.7, -5.5, -11.6, 1.5, 1.2], [2.6, -9.4, -1, -1.4, 1.3, 1], [-5.4, -11, -1.6, -1.6, 1.3, 1], [-3.6, -1.35, 1.6, -1.35, 1, 0.9]]) })));
   const teto = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0 + 1.2, Z1 - Z0 + 1.2).rotateX(Math.PI / 2), ROCHA);
   teto.position.set((X0 + X1) / 2, H, (Z0 + Z1) / 2);
   kit.add(teto);
@@ -120,7 +122,7 @@ export function buildC5Parapeito(ctx: Ctx): Room {
     if (solida) boxes.push({ min: G(x0, y0, z0), max: G(x1, y1, z1) });
     return bloco(x0, x1, y0, y1, z0, z1, k, 1.2);
   };
-  const ABIS = pedraDoAbismo();
+  const ABIS = pedraDaGaleria();
   const naGaleria = (gs: THREE.BufferGeometry[]) => {
     const m = new THREE.Mesh(juntaPedras(gs.map((g) => (g.index ? g.toNonIndexed() : g))), ABIS);
     m.position.set(AX, AY, AZ);
@@ -146,21 +148,19 @@ export function buildC5Parapeito(ctx: Ctx): Room {
   }
   boxes.push({ min: V(ARCO.x + 0.56, 1.88, zN - 0.04), max: V(a1, 2.25, zN + 0.06) }); // (o recorte da folha da parede passa um dedo para dentro da volta)
   const gal = naGaleria([
-    bloco(GAL.x0 - 0.3, GAL.x1 + 0.3, CHAO - 0.4, CHAO, -0.35, GAL.z1 + 0.45, 0.95, 0.9),
-    folhaGeo({ o: V(GAL.x0 - 0.2, CHAO - 0.1, GAL.z0), u: X, v: Y, lu: GAL.x1 - GAL.x0 + 0.4, lv: topo - CHAO + 0.2, cell: 0.35, amp: 0, furos, k: 0.8 }),
-    folhaGeo({ o: V(GAL.x1 + 0.2, CHAO - 0.1, GAL.z1), u: NEG(X), v: Y, lu: GAL.x1 - GAL.x0 + 0.4, lv: topo - CHAO + 0.2, cell: 0.35, amp: 0, furos: [arco], k: 0.8 }),
+    chaoDaGaleria(GAL.x0 - 0.3, GAL.x1 + 0.3, CHAO - 0.4, CHAO, -0.35, GAL.z1 + 0.45, 5.4, arco.c.x, ESC.xBaixo),
+    folhaGeo({ o: V(GAL.x0 - 0.2, CHAO - 0.1, GAL.z0), u: X, v: Y, lu: GAL.x1 - GAL.x0 + 0.4, lv: topo - CHAO + 0.2, cell: 0.35, amp: 0, furos, k: 0.5 }),
+    folhaGeo({ o: V(GAL.x1 + 0.2, CHAO - 0.1, GAL.z1), u: NEG(X), v: Y, lu: GAL.x1 - GAL.x0 + 0.4, lv: topo - CHAO + 0.2, cell: 0.35, amp: 0, furos: [arco], k: 0.72 }),
     folhaGeo({ o: V(GAL.x0, CHAO - 0.1, GAL.z1 + 0.1), u: NEG(Z), v: Y, lu: GAL.z1 - GAL.z0 + 0.2, lv: topo - CHAO + 0.2, cell: 0.7, amp: 0.1, seed: 42, k: 0.75 }),
     folhaGeo({ o: V(GAL.x1, CHAO - 0.1, GAL.z0 - 0.1), u: Z, v: Y, lu: GAL.z1 - GAL.z0 + 0.2, lv: topo - CHAO + 0.2, cell: 0.7, amp: 0.1, seed: 43, k: 0.75 }),
     folhaGeo({ o: V(GAL.ate - 0.05, GAL.teto, GAL.z0 - 0.1), u: X, v: Z, lu: GAL.x1 - GAL.ate + 0.3, lv: GAL.z1 - GAL.z0 + 0.3, cell: 0.7, amp: 0.1, seed: 44, k: 0.55 }),
     folhaGeo({ o: V(GAL.x0 - 0.2, topo, GAL.z0 - 0.1), u: X, v: Z, lu: GAL.ate - GAL.x0 + 0.3, lv: GAL.z1 - GAL.z0 + 0.3, cell: 0.7, amp: 0.1, seed: 45, k: 0.55 }),
     folhaGeo({ o: V(GAL.ate, GAL.teto - 0.1, GAL.z0 - 0.1), u: Z, v: Y, lu: GAL.z1 - GAL.z0 + 0.2, lv: topo - GAL.teto + 0.2, cell: 0.7, amp: 0, k: 0.6 }),
-    ...furos.map((b) => bocaGeo(b, true)),
+    ...furos.map(voltaDeDentro),
     bocaArco,
     // a escada, com o corrimão de pedra, e a massa do púlpito (com o vão pequeno na face do leste)
-    ...Array.from({ length: ESC.n - 1 }, (_, i) => i + 1).flatMap((k) => {
-      const y = CHAO + (alto * k) / ESC.n;
-      return [caixaG(degG(k), degG(k - 1), CHAO, y, ESC.z0, GAL.z1, 1.25), caixaG(degG(k), degG(k - 1), y, y + 0.4, ESC.z0 - 0.02, ESC.z0 + 0.12, 1.05)];
-    }),
+    // (as caixas são degrau por degrau, com 40 cm de corrimão: o desenho é o de `escadaDaGaleria`)
+    ...escadaDaGaleria({ xBaixo: ESC.xBaixo, xAlto: ESC.xAlto, n: ESC.n, z0: ESC.z0, z1: GAL.z1, chao: CHAO, alto }),
     caixaG(GAL.x0, ESC.xAlto, CHAO, PUL.y, ESC.z0, GAL.z1, 1.15),
     caixaG(GAL.x0, PUL.x1 - 0.6, CHAO, PUL.y, GAL.z0, ESC.z0, 1.15),
     caixaG(PUL.x1 - 0.6, PUL.x1, CHAO, VAO.y, GAL.z0, ESC.z0, 1.0),
@@ -169,10 +169,14 @@ export function buildC5Parapeito(ctx: Ctx): Room {
     caixaG(PUL.x1 - 0.6, PUL.x1, VAO.y, VAO.y + VAO.h, v1, ESC.z0, 1.0),
     caixaG(PUL.x1 - 0.14, PUL.x1, PUL.y, PUL.y + 0.55, GAL.z0, ESC.z0 + 0.1, 1.05),
     caixaG(ESC.xAlto, PUL.x1, PUL.y, PUL.y + 0.55, ESC.z0 - 0.02, ESC.z0 + 0.12, 1.05),
-    // a bacia do púlpito, no pé da fresta
-    caixaG(PUL.fresta[0] - 0.4, PUL.fresta[0] + 0.4, PUL.y, PUL.fresta[1] - 0.14, GAL.z0, GAL.z0 + 0.42, 1.5),
+    ...pulpitoDaGaleria({ x0: GAL.x0, x1: PUL.x1, xAlto: ESC.xAlto, y: PUL.y, z0: GAL.z0, z1: ESC.z0, fresta: [PUL.fresta[0], PUL.fresta[1]] }),
   ]);
   kit.add(gal);
+  for (let k = 1; k < ESC.n; k++) {
+    const y = CHAO + (alto * k) / ESC.n;
+    boxes.push({ min: G(degG(k), CHAO, ESC.z0), max: G(degG(k - 1), y, GAL.z1) }, { min: G(degG(k), y, ESC.z0 - 0.04), max: G(degG(k - 1), y + 0.5, ESC.z0 + 0.14) });
+  }
+  boxes.push({ min: G(PUL.fresta[0] - 0.4, PUL.y, GAL.z0), max: G(PUL.fresta[0] + 0.4, PUL.fresta[1] - 0.1, GAL.z0 + 0.46) });
   boxes.push({ min: G(GAL.x0 - 0.3, CHAO - 0.4, -0.35), max: G(GAL.x1 + 0.3, CHAO, GAL.z1 + 0.45) });
   // (até onde se anda: a 85 cm da face da rocha, docs/cap5/puzzles.md §12.8)
   const gx = (x: number) => x + AX;
@@ -206,13 +210,19 @@ export function buildC5Parapeito(ctx: Ctx): Room {
     m.userData.noCollide = true;
     barras.add(m);
   }
+  for (const y of [0.5, 1.75]) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(ARCO.w, 0.07, 0.035), FERRO);
+    m.position.set(ARCO.x, y, Z0 - 0.2);
+    m.userData.noCollide = true;
+    barras.add(m);
+  }
   kit.group.add(barras);
   const barrasBox: Box = { min: V(a0, 0, Z0 - 0.26), max: V(a1, ARCO.h, Z0 - 0.14) };
   boxes.push(barrasBox);
   kit.inscribe({ words: SALA.vergas.arco, x: ARCO.x, y: 3.35, z: Z0 + 0.012, nx: 0, nz: 1, size: 0.4, age: 0.1, seed: 6210 });
   // ══ A BOCA DO TOBOGÃ ══ (a s13) fechada com a pedra rente à face de dentro, até a sala se resolver
   const b13 = BOCAS.s13;
-  const tampa = naGaleria([bloco(b13.c.x - 1.4, b13.c.x + 1.4, CHAO, CHAO + 3.25, 0.12, 0.46, 1.2)]);
+  const tampa = naGaleria(tampaDaBoca(b13.c.x, CHAO));
   kit.group.add(tampa);
   kit.surfaces.push(tampa);
   kit.inscribe({ words: SALA.vergas.boca, x: gx(8.05), y: 4.05, z: gz(GAL.z0) + 0.012, nx: 0, nz: 1, size: 0.38, age: 0.1, seed: 6211 });
@@ -233,30 +243,23 @@ export function buildC5Parapeito(ctx: Ctx): Room {
   // ══ A CALHA PEQUENA ══ na parede do norte: tudo à vista
   for (const [a, b] of ENSAIO.calhas) {
     const [p, q] = [V(...NOS_ENSAIO[a]), V(...NOS_ENSAIO[b])];
-    if (ENSAIO.partidas.includes(b)) q.lerp(p, 0.1);
-    const L = p.distanceTo(q) + 0.12;
-    const m = new THREE.Mesh(new THREE.BoxGeometry(L, 0.09, 0.44), LISA);
-    m.position.copy(p).add(q).multiplyScalar(0.5).add(V(0, -0.16, -0.06));
-    m.rotation.z = Math.atan2(q.y - p.y, q.x - p.x);
-    B.add(m);
-    const beira = new THREE.Mesh(new THREE.BoxGeometry(L, 0.2, 0.07), LISA);
-    beira.position.copy(p).add(q).multiplyScalar(0.5).add(V(0, -0.12, 0.17));
-    beira.rotation.z = m.rotation.z;
-    B.add(beira);
+    // (o desenho é o de `calhaPequena`, em c5parapeitoArte.ts)
     for (let k = 0; k < 6; k++) {
       const [c, d] = [p.clone().lerp(q, k / 6), p.clone().lerp(q, (k + 1) / 6)];
       boxes.push({ min: V(Math.min(c.x, d.x) - 0.04, Math.min(c.y, d.y) - 0.24, Z0), max: V(Math.max(c.x, d.x) + 0.04, Math.max(c.y, d.y) - 0.04, Z0 + 0.5) });
     }
   }
   rects.push([-0.7, Z0, 5.9, Z0 + 0.55]);
+  const nLuz = kit.emitters.length;
   const bz = makeBrazier(kit, ctx, -0.35, Z0 + 0.42, false, 0.62);
+  for (const e of kit.emitters.slice(nLuz)) e.range = 6; // (sem sombra, a luz dele passava pela parede e manchava a moldura da janela)
   boxes.push({ min: V(-0.6, 0, Z0 + 0.17), max: V(-0.1, 0.72, Z0 + 0.67) });
 
   // ══ AS LOUSAS ══ uma casa por palavra: vazia, ACIMA, ABAIXO. Cada toque passa à seguinte
   let escreveu = -1e9;
   const lousa = (o: { n: number; x: number; y: number; passo: number }, z: number, nz: 1 | -1, seed: number, pode: () => boolean) => {
     const w = o.n * o.passo + 0.24;
-    B.stone(w, 0.86, 0.12, LISA, o.x, o.y, z + nz * 0.06);
+    B.stone(w, 0.86, 0.12, PEDRA, o.x, o.y, z + nz * 0.06);
     boxes.push({ min: V(o.x - w / 2, o.y - 0.43, Math.min(z, z + nz * 0.12)), max: V(o.x + w / 2, o.y + 0.43, Math.max(z, z + nz * 0.12)) });
     rects.push([o.x - w / 2, Math.min(z, z + nz * 0.12), o.x + w / 2, Math.max(z, z + nz * 0.12)]);
     const estado: Palavra[] = Array(o.n).fill(null);
@@ -347,10 +350,22 @@ export function buildC5Parapeito(ctx: Ctx): Room {
   kit.group.add(furo);
 
   // ══ A LUZ ══
-  kit.torch(X0 + 0.06, 3.3, -3.4, 1, 0, 0.4, 0xff9a3c, 9); // (curta: a luz não faz sombra, e passaria para a galeria)
+  kit.torch(ARCO.x, 2.75, Z1 - 0.06, 0, -1, 0.4, 0xff9a3c, 17); // (longe da galeria: a luz não faz sombra, e passaria pela parede)
+  kit.torch(3.5, 2.75, Z1 - 0.06, 0, -1, 2.1, 0xff9a3c, 17);
   kit.torch(X1 - 0.06, 3.6, -5.2, -1, 0, 1.3, 0xff9a3c, 18);
-  kit.torch(3.4, 3.4, Z1 - 0.06, 0, -1, 2.1, 0xff9a3c, 16);
-  kit.light(gx(1.2), 5.4, gz(2.4), 0xaeb4dc, 14);
+  // (o claro que entra pela janela: cai na parede de dentro, no chão e no pé da escada; a parede da janela, essa, fica em silhueta)
+  kit.light(gx(3.7), 13.7 + AY, gz(0.95), 0xaeb4dc, 9).range = 7;
+  const lustre = arteParapeito(kit, U, B, {
+    caixa: SALA.caixa, H, arco: ARCO,
+    lousas: [{ ...SALA.lousa, w: SALA.lousa.n * SALA.lousa.passo + 0.24, z: Z1, nz: -1 }, { ...SALA.lousinha, w: SALA.lousinha.n * SALA.lousinha.passo + 0.24, z: Z0, nz: 1 }],
+    calha: { x0: -0.62, x1: 6.05, y0: 0.2, y1: 2.72 },
+    G,
+    janela: { x0: BOCAS.s12.c.x - BOCAS.s12.w / 2, x1: BOCAS.s12.c.x + BOCAS.s12.w / 2, y: BOCAS.s12.c.y, z: GAL.z0 },
+  }, { rocha: ROCHA, clara: LISA, escura: PEDRA }, boxes, rects);
+  const brasas = rastroDeBrasa(kit);
+  const beira = beiraDeLonge(kit, G);
+  const gotas = gotasDaJanela(kit, [[2.3, 1], [4.1, 0], [5.35, 0.6]].map(([x, q]) => { const g = G(x, 15.72 + 0.1 * q, -0.24 - 0.06 * q); return { x: g.x, y: g.y, z: g.z, ate: AY }; }));
+  B.add(new THREE.Mesh(curvas(X0, X1, Z0, Z1, H, boxes, rects, { r: 0.8, alto: 2.1 }), ROCHA));
   B.flush(kit);
   kit.bake();
 
@@ -524,7 +539,7 @@ export function buildC5Parapeito(ctx: Ctx): Room {
     views: [{ room: 'O Abismo', box: [gx(jx0), BOCAS.s12.c.y + AY, gz(0) - 0.2, gx(b13.c.x + 1.3), BOCAS.s12.c.y + BOCAS.s12.h + AY, gz(GAL.z0)], quando: () => ctx.player.pos.z < Z0 + 0.4 || ctx.player.pos.x < 4 }], // i18n-ok (chave da planta)
     start: V(X1 - 1.0, PAT.y, SALA.mundo.entrada.z),
     startYaw: Math.PI / 2,
-    fog: { color: '#0a0814', near: 27, far: 39.2 },
+    fog: { color: '#0a0814', near: 21, far: 39.2 },
     ambient: { color: 0x6e6890, intensity: 1.5 },
     boxes: [...boxes, ...kit.boxes],
     surfaceAt: () => 'stone',
@@ -654,6 +669,12 @@ export function buildC5Parapeito(ctx: Ctx): Room {
         brilho.position.y += 0.42;
         brilho.material.map = FOGO[Math.floor(t * 9) % FOGO.length];
       }
+      // (a luz e as brasas dele só na parede do oeste, a que daqui se vê: do sul, nada chega à janela)
+      brasas.anda(brilho.visible && naMao.z < gz(-3.4) ? naMao : null, dt);
+      lustre.anda(t);
+      const olha = ctx.here() && ctx.player.pos.z < Z0 + 0.4;
+      gotas(dt, olha);
+      beira(t, olha);
       if (ensaiou && arcoK < 1) arcoK = Math.min(1, arcoK + dt / 1.4);
       if (solved && bocaK < 1) bocaK = Math.min(1, bocaK + dt / 2.2);
       if (vaoAberto && vaoK < 1) vaoK = Math.min(1, vaoK + dt / 1.2);

@@ -186,6 +186,7 @@ export function cenaSofa(kit: Kit, ctx: Ctx, C: SofaLugar) {
   let perto0 = 99;
   // (o COLO: os joelhos à frente e abertos, o pano caindo deles e não da cintura, os sapatos à vista: de frente lê-se sentado, não de pé)
   let sombraDe: [number, number, boolean] = [0, 0, false];
+  let sombraT = 0;
   const pose: ScribePose = { colo: { coxa: 0.5, abre: 0.8, pes: [0.24, 0.52], largo: [0.4, 0.54, 0.44], barra: 0, recosta: 0.1 } };
   const H = V(-0.17, 1.12, 0.4);
   const HA = V(0, 0, 0);
@@ -694,11 +695,15 @@ export function cenaSofa(kit: Kit, ctx: Ctx, C: SofaLugar) {
     update,
     presente: () => presente && !foi,
     acaba,
-    // (para a luz do fogo: desde a última vez, ele saiu do lugar ou mexeu o braço?)
-    mexeu: () => {
-      const [a, b] = [z * 40, H.x * 20 + H.y * 30];
-      if (Math.abs(a - sombraDe[0]) < 1 && Math.abs(b - sombraDe[1]) < 1 && presente === sombraDe[2]) return false;
-      sombraDe = [a, b, presente];
+    // (para a luz do fogo: desde a última sombra, ele saiu do lugar, ergueu ou baixou o braço, ou sumiu? Refazer o mapa custa a sala desenhada outra
+    // vez: no máximo sete por segundo, deslizando, e nenhuma com ele quieto ou só riscando)
+    mexeu: (dt: number) => {
+      sombraT += dt;
+      const braco = mao ? 1 : 0;
+      if (sombraT < 0.14 || (Math.abs(z - sombraDe[0]) < 0.04 && braco === sombraDe[1] && presente === sombraDe[2])) return false;
+      if (braco !== sombraDe[1] && sombraT < 0.5) return false; // (o braço leva meio segundo a chegar)
+      sombraDe = [z, braco, presente];
+      sombraT = 0;
       return true;
     },
     estado: () => ({ presente, pronto, ocupado, escreveu, z, zAlvo, lidas, pend, mudouT, naParede, ajuda, perto: perto(), dist: distSofa() }),

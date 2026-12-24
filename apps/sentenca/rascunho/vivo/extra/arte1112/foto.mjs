@@ -10,9 +10,9 @@ const p = await ct.newPage();
 p.on('pageerror', (e) => console.log('ERRO', e.message));
 p.on('console', (m) => (m.type() === 'error' || /Shader|VALIDATE/.test(m.text())) && !/404|ERR_/.test(m.text()) && console.log('console', m.text().slice(0, 900)));
 await p.goto(`http://127.0.0.1:5321/?cap5=1&ir=${sala}&titulo=0&intro=0&splash=0&lang=pt`, { waitUntil: 'domcontentloaded' });
-await p.waitForFunction(() => window.__mdd?.entao && window.__mdd.boot().mode === 'play', null, { timeout: 100000 });
+await p.waitForFunction(() => window.__mdd?.entao && window.__mdd.boot().mode === 'play', null, { timeout: 55000 });
 if (process.env.NOTA) await p.evaluate((f) => f.split(',').forEach((x) => window.__mdd.setFlag(x)), process.env.NOTA);
-await p.evaluate(()=>new Promise(k=>{const t0=performance.now();let a=t0,n=0;const f=()=>{const t=performance.now();n=t-a<500?n+1:0;a=t;n>=8||t-t0>40000?k():requestAnimationFrame(f)};requestAnimationFrame(f)}));
+await p.evaluate(()=>new Promise(k=>{const t0=performance.now();let a=t0,n=0;const f=()=>{const t=performance.now();n=t-a<500?n+1:0;a=t;n>=8||t-t0>25000?k():requestAnimationFrame(f)};requestAnimationFrame(f)}));
 if (!process.env.HUD) { await p.addStyleTag({ content: 'body *:not(canvas):not(:has(canvas)){visibility:hidden!important}' }); await p.evaluate(() => window.__mdd.noHud?.(true)); }
 const i = await p.evaluate(() => window.__mdd.state().room);
 for (const v of r) {

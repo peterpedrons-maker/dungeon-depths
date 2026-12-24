@@ -10,6 +10,7 @@ import { fxDim } from '../fx';
 import type { Kit } from '../kit';
 import { chainGeometry, type Batch } from '../peso';
 import { FLAME_H, FLAME_W } from '../textures';
+import { materia, type Materia } from '../materia';
 import type { Box, Rect } from '../types';
 import type { Telas5 } from './c5arte';
 import { segura } from './c5bemenceradoArte';
@@ -158,20 +159,73 @@ export function biombo(B: Batch, boxes: Box[], clara: THREE.Material, escura: TH
   return b.x + F; // (a face onde a palavra se talha)
 }
 
+// (madeira, couro e pano: no escuro eles caíam no vermelho da paleta, que é só DELA; com pouca luz, voltam ao violeta da sala)
+export function noEscuro(m: THREE.MeshLambertMaterial, tipo?: Materia) {
+  materia(m, tipo); // (a matéria primeiro: a sala não a veste num material que já tem conta própria)
+  const [antes, chave] = [m.onBeforeCompile, m.customProgramCacheKey()];
+  m.onBeforeCompile = (sh, r) => {
+    antes.call(m, sh, r);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', '{ float le = dot(outgoingLight, vec3(0.3, 0.55, 0.15)); outgoingLight = mix(outgoingLight, le * vec3(1.04, 0.9, 1.34), 0.92 * (1.0 - smoothstep(0.03, 0.14, le))); }\n#include <opaque_fragment>');
+  };
+  m.customProgramCacheKey = () => `noEscuro|${chave}`;
+  return m;
+}
+// O LUSTRE: um aro de ferro pendurado, com velas em volta. A luz é uma só, no meio delas
+export function lustreDeFerro(kit: Kit, x: number, y: number, z: number, teto: number, velas: number, forca: number, alcance?: number) {
+  const FERRO = segura(new THREE.MeshLambertMaterial({ color: 0x3a3444, emissive: 0x08070c }), 0.07); // (o aro fica colado na luz dele: sem o limite, estourava)
+  const CERA = segura(new THREE.MeshLambertMaterial({ color: 0xb4aba6, emissive: 0x2a2018 }), 0.3);
+  const fogo = new THREE.SpriteMaterial({ map: kit.tallFrames[0], fog: false, alphaTest: 0.5, depthWrite: false });
+  const fe: THREE.BufferGeometry[] = [new THREE.TorusGeometry(0.62, 0.035, 5, 18).rotateX(Math.PI / 2).translate(x, y, z)];
+  const ce: THREE.BufferGeometry[] = [];
+  const ss: THREE.Sprite[] = [];
+  for (let i = 0; i < velas; i++) {
+    const a = 0.4 + (i * Math.PI * 2) / velas;
+    const [px, pz] = [x + Math.cos(a) * 0.62, z + Math.sin(a) * 0.62];
+    fe.push(new THREE.CylinderGeometry(0.095, 0.04, 0.09, 8).translate(px, y + 0.05, pz), chainGeometry([V(px, y, pz), V(x, y + 1.1, z)], 0.17, 0.02));
+    ce.push(new THREE.CylinderGeometry(0.035, 0.04, 0.12, 6).translate(px, y + 0.13, pz));
+    const s = new THREE.Sprite(fogo);
+    s.scale.set(0.2, (0.2 * FLAME_H) / FLAME_W, 1);
+    s.center.set(0.5, 0);
+    s.position.set(px, y + 0.17, pz);
+    kit.group.add(s);
+    ss.push(s);
+  }
+  fe.push(chainGeometry([V(x, y + 1.1, z), V(x, teto, z)], 0.17, 0.028));
+  for (const [gs, mat] of [[fe, FERRO], [ce, CERA]] as const) {
+    for (const g of gs) for (const k of Object.keys(g.attributes)) if (!['position', 'normal'].includes(k)) g.deleteAttribute(k);
+    const m = new THREE.Mesh(mergeGeometries(gs.map((g) => (g.index ? g.toNonIndexed() : g)))!, mat);
+    m.userData.noCollide = m.userData.noPlan = m.userData.noShadow = true;
+    kit.group.add(m);
+  }
+  const brilho = kit.flameGlow(x, y + 0.25, z, 2.4);
+  const luz = kit.light(x, y - 0.2, z, 0xffc080, forca);
+  luz.shadow = true;
+  luz.ouve = 0.2;
+  if (alcance) luz.range = alcance;
+  return {
+    anda(t: number) {
+      const k = 1 + 0.04 * Math.sin(t * 3.7) + 0.03 * Math.sin(t * 9.1 + 1);
+      luz.intensity = forca * k;
+      fogo.map = kit.frame(t * 9 + 3, true);
+      ss.forEach((s, i) => (s.scale.y = ((0.2 * FLAME_H) / FLAME_W) * (0.95 + 0.07 * Math.sin(t * (7 + i) + i * 2))));
+      brilho.material.opacity = 0.2 * k * fxDim.value;
+    },
+  };
+}
 // ══ OS MÓVEIS ══
 const cx = (w: number, h: number, d: number, x: number, y: number, z: number) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
 const torno = (p: number[][], n = 9) => new THREE.LatheGeometry(p.map(([a, b]) => new THREE.Vector2(a, b)), n);
 const tigela = (r: number, h: number) => torno([[0.001, 0], [r * 0.45, 0], [r * 0.9, h * 0.55], [r, h], [r * 0.88, h * 0.98], [r * 0.7, h * 0.5], [0.001, h * 0.25]]);
 const jarro = (r: number, h: number) => torno([[0.001, 0], [r * 0.7, 0], [r, h * 0.35], [r * 0.85, h * 0.62], [r * 0.45, h * 0.8], [r * 0.55, h], [r * 0.4, h * 0.97], [0.001, h * 0.7]]);
 // uma manta dobrada: três voltas de pano, com a dobra redonda para a frente
-const dobrada = (w: number, h: number, d: number) => {
+export const dobrada = (w: number, h: number, d: number) => {
   const g = new THREE.CylinderGeometry(0.5, 0.5, 1, 10, 1).rotateZ(Math.PI / 2);
   const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) * w, Math.sign(p.getY(i)) * Math.min(0.5, Math.abs(p.getY(i)) * 1.35) * h + h / 2, p.getZ(i) * d);
   g.computeVertexNormals();
   return g;
 };
-const COR = { barro: 0x9a6a4c, barro2: 0x7a5544, osso: 0xb4aba6, la: 0x9c94b2, la2: 0x6b6486, ocre: 0x8a6a4a, couro: 0x5e4234, couro2: 0x45322c, tinta: 0x46415c, papel: 0xa89f98, breu: 0x14111c };
+const COR = { barro: 0x9a6a4c, barro2: 0x7a5544, osso: 0xb4aba6, la: 0x9c94b2, la2: 0x6b6486, ocre: 0x84685a, couro: 0x5e4234, couro2: 0x45322c, tinta: 0x46415c, papel: 0xa89f98, breu: 0x14111c };
 
 export interface MedidasCasa {
   caixa: Caixa;
@@ -183,11 +237,8 @@ export interface MedidasCasa {
 }
 export function arteCasaCheia(kit: Kit, B: Batch, M: MedidasCasa, R: { rocha: THREE.Material; clara: THREE.Material; escura: THREE.Material }, boxes: Box[], rects: Rect[]) {
   const { X0, X1, Z0, Z1 } = M.caixa;
-  const MADEIRA = new THREE.MeshLambertMaterial({ color: 0x604038, emissive: 0x0c0807 });
-  const FERRO = segura(new THREE.MeshLambertMaterial({ color: 0x3a3444, emissive: 0x08070c }), 0.07); // (o aro fica colado na luz dele: sem o limite, estourava)
-  FERRO.userData.materia = 'nada';
-  const COISAS = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, emissive: 0x07060b });
-  COISAS.userData.materia = 'claro';
+  const MADEIRA = noEscuro(new THREE.MeshLambertMaterial({ color: 0x664638, emissive: 0x0c0807 }));
+  const COISAS = noEscuro(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, emissive: 0x07060b }), 'claro');
   const mad: THREE.BufferGeometry[] = [];
   const coi: THREE.BufferGeometry[] = [];
   const limpa = (g: THREE.BufferGeometry, fica: string[]) => {
@@ -429,34 +480,8 @@ export function arteCasaCheia(kit: Kit, B: Batch, M: MedidasCasa, R: { rocha: TH
     boxes.push({ min: V(a - 0.06, 0.9, z0 - 0.06), max: V(b, 1.0, z1 + 0.06) });
   }
 
-  // ── O LUSTRE ── em cima da mesa: um aro de ferro, quatro chamas pequenas. É a luz de quem está em casa
-  const [lx, ly, lz] = [tx, 3.15, tz];
-  const fogo = new THREE.SpriteMaterial({ map: kit.tallFrames[0], fog: false, alphaTest: 0.5, depthWrite: false });
-  const velas: THREE.Sprite[] = [];
-  {
-    const fe: THREE.BufferGeometry[] = [new THREE.TorusGeometry(0.62, 0.035, 5, 18).rotateX(Math.PI / 2).translate(lx, ly, lz)];
-    for (let i = 0; i < 4; i++) {
-      const a = 0.4 + (i * Math.PI) / 2;
-      const [x, z] = [lx + Math.cos(a) * 0.62, lz + Math.sin(a) * 0.62];
-      fe.push(new THREE.CylinderGeometry(0.095, 0.04, 0.09, 8).translate(x, ly + 0.05, z), chainGeometry([V(x, ly, z), V(lx, ly + 1.1, lz)], 0.17, 0.02));
-      C_(new THREE.CylinderGeometry(0.035, 0.04, 0.12, 6).translate(x, ly + 0.13, z), COR.osso, 1.2);
-      const s = new THREE.Sprite(fogo);
-      s.scale.set(0.2, (0.2 * FLAME_H) / FLAME_W, 1);
-      s.center.set(0.5, 0);
-      s.position.set(x, ly + 0.17, z);
-      kit.group.add(s);
-      velas.push(s);
-    }
-    fe.push(chainGeometry([V(lx, ly + 1.1, lz), V(lx, M.H, lz)], 0.17, 0.028));
-    const m = new THREE.Mesh(mergeGeometries(fe.map((q) => limpa(q, ['position', 'normal'])))!, FERRO);
-    m.userData.noCollide = m.userData.noPlan = m.userData.noShadow = true;
-    kit.group.add(m);
-  }
-  const brilho = kit.flameGlow(lx, ly + 0.25, lz, 2.4);
-  const FORCA = 62;
-  const luz = kit.light(lx, ly - 0.2, lz, 0xffc080, FORCA);
-  luz.shadow = true;
-  luz.ouve = 0.2;
+  // ── O LUSTRE ── em cima da mesa: é a luz de quem está em casa
+  const lustre = lustreDeFerro(kit, tx, 3.15, tz, M.H, 4, 62);
 
   // ── junta tudo ──
   for (const [gs, m] of [[mad, MADEIRA], [coi, COISAS]] as const) {
@@ -465,13 +490,5 @@ export function arteCasaCheia(kit: Kit, B: Batch, M: MedidasCasa, R: { rocha: TH
     q.userData.noCollide = q.userData.noPlan = true; // (as caixas acima seguram o jogador e o dado)
     kit.group.add(q);
   }
-  return {
-    anda(t: number) {
-      const k = 1 + 0.04 * Math.sin(t * 3.7) + 0.03 * Math.sin(t * 9.1 + 1);
-      luz.intensity = FORCA * k;
-      fogo.map = kit.frame(t * 9 + 3, true);
-      velas.forEach((s, i) => (s.scale.y = ((0.2 * FLAME_H) / FLAME_W) * (0.95 + 0.07 * Math.sin(t * (7 + i) + i * 2))));
-      brilho.material.opacity = 0.2 * k * fxDim.value;
-    },
-  };
+  return lustre;
 }
