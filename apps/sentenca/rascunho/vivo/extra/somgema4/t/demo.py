@@ -20,6 +20,9 @@ t+=2; nota(t,'fogo na mao: um braseiro; o fogo desce pelas canaletas e a luz do 
 o.append([t,'play','ignite'])
 for i,a in enumerate(T0):
     if a>0: o.append([round(F+a,3),'play','spread',1])
+for a,b,x0,x1 in D['luz']:
+    o.append([round(F+a,3),'entao','parte',pn(x0),1])
+    if any(abs(b-q)<.01 for q in T0): o.append([round(F+b,3),'entao','chega',pn(x1),1])
 # a luz: um laco so, a media dos lados (como no motor)
 u=0
 while u<6.4:
