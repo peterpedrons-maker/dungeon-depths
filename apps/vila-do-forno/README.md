@@ -16,6 +16,11 @@ evoluem e a régua dos tamanhos: `BICHOS.md`.
 Setas, WASD ou o dedo na tela andam · Shift (ou o dedo longe do personagem) corre · Espaço ou o botão dourado conversa · M abre o menu · na luta, clique ou use os números. O jogo se guarda
 sozinho no aparelho.
 
+## No ar
+
+https://peterpedrons-maker.github.io/dungeon-depths/vila-do-forno/ · **Pedido do Pedro:** atualizar sempre este link, a cada versão testada, sem atrapalhar em nada o
+«Sentença». É só `bash tools/publica.sh` (com `ensaio`, só confere): ele leva apenas esta pasta para a branch principal, depois de montar tudo numa cópia limpa.
+
 ## Onde está cada coisa
 
 - `src/regras.js`: as regras, sem tela: elementos, golpes, parceiros, times, bichinhos do mato, itens, níveis. **Os números se mexem aqui.**
