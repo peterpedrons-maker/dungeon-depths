@@ -8,6 +8,7 @@
 //   'torta'   alguma casa não se lê: a leitura para nela (`ate`)
 //   'apaga'   a pergunta sobre a condenação: a manga leva tudo
 //   'esquece' a pergunta sobre a memória dele · 'desvia' quem ele é · 'fica' a oferta de ajuda
+//   'copia'   a frase que ele apagou ao chegar o jogador, igual: ele lê e pousa a mão no último símbolo
 //   'le'      qualquer outra coisa: ele lê, olha para o jogador, e não responde
 export const CASAS = 6;
 
@@ -31,7 +32,8 @@ export function entende(casas, lex) {
   const s = cheias.map((c) => c.id);
   const ate = cheias[cheias.length - 1].i;
   const tem = (id) => acha(s, simbolos(id, lex)) >= 0;
-  let faz = 'le';
+  const dele = ['eu', 'escrever', 'sentenca'].flatMap((x) => simbolos(x, lex));
+  let faz = s.length === dele.length && acha(s, dele) === 0 ? 'copia' : 'le';
   if (tem('condenar')) faz = 'apaga'; // (CONDENADO = CONDENAR + FEITO)
   else if (tem('voce') && tem('lembrar')) faz = 'esquece'; // (ESQUECER = LEMBRAR + O CONTRÁRIO)
   else if (tem('voce') && (tem('escrivao') || tem('quem') || (tem('alguem') && tem('perg')))) faz = 'desvia';

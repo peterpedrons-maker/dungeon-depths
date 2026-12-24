@@ -1,0 +1,14 @@
+import {abre} from './base.mjs';
+const pre=process.argv[2]; const so=process.argv[3];
+const o=await abre({w:960,h:540}); const {p,est,ate}=o;
+const v=async(n,x,z,ax,ay,az)=>{ if(so&&!so.split(',').includes(n))return; await p.evaluate(([i,x,z,y,q])=>window.__mdd.placeIn(i,x,z,y,q),[o.i,x,z,Math.atan2(-(ax-x),-(az-z)),Math.atan2(ay-1.6,Math.hypot(ax-x,az-z))]); await p.waitForTimeout(1300); await p.screenshot({path:`${pre}_${n}.png`}); const f=await p.evaluate(()=>window.__mdd.perf()); console.log(n,f.calls,Math.round(f.tris/1000)+'k')};
+await v('entrada',-7.6,-7,8.8,1.3,-9);
+await o.vai(6.4,-8.6,9,-8.2,-.05); console.log('pronto',await ate(e=>e.pronto,60000), JSON.stringify(await est()).slice(0,200));
+await v('frente',6.3,-7.4,8.55,.75,-5.75);
+await v('tresq',6.0,-5.9,8.55,.75,-5.75);
+await v('norte',7.3,-8.3,8.55,.7,-5.75);
+await v('longe',4.6,-9,8.55,.8,-6.2);
+await v('laje',6.0,-7,9,1.4,-7);
+await v('casa4',7.4,-9.2,9,1.5,-9.2);
+await v('manta',6.6,-10,8.6,.7,-11.9);
+await o.b.close();

@@ -13947,4 +13947,4 @@ onde se olha. `&de=beira|parapeito|fundo` escolhe onde se começa; `&aceso=1` ac
 - **A arte** (`rooms/c5bemenceradoArte.ts`, `rooms/c5encostaArte.ts`; `docs/cap5/arte.md`): o relógio limpo demais; e o único lugar do capítulo em que o fogo aquece a pedra, com o sofá
   gasto na forma de quem sentou. A pior vista da s9 (de volta para a entrada, com a s8 pela porta) ainda passa dos 200 desenhos.
 - **Os sons** (`docs/cap5/som.md`; `AUDIO_VERSION` 33): o murmúrio do Escrivão, sem melodia e sem palavras, é a voz que volta no capítulo 7.
-- **Falta:** o celular de verdade, o toque e o controle; o ouvido do Pedro para os sons.
+- **Aprovadas pelo Pedro** (23/12), sons incluídos. **Falta:** o celular de verdade, o toque e o controle.

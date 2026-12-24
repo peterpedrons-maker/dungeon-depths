@@ -726,7 +726,7 @@ achado de VIR. **Falta:** o pensamento e o título dos autos (`narrador`), a art
 
 ## 12. A pista da s12, vista da beira (s4) · para o `cenografo` · `tools/verify_c5_pista12.mjs`
 
-> 23/12. Só a pista (as calhas e os braseiros do abismo). A sala 12 em si se projeta depois. O desenho desenrolado das duas paredes: `docs/cap5/pista12.png`.
+> 23/12. A pista (as calhas e os braseiros do abismo), publicada. A sala que a cobra está nas seções 12.9 a 12.17, atrás de `?cap5=1`. O desenho desenrolado das duas paredes: `docs/cap5/pista12.png`.
 > Os números que valem são os do bloco CALHAS, no fim: o verificador os lê. `node tools/verify_c5_pista12.mjs --tabela` já os dá em `V(x, y, z)` do `abismo.ts`.
 
 ### 12.1 A ideia
@@ -776,8 +776,61 @@ Ao acaso, 1 em 2.048. Quem lê o oeste e adivinha o sul: 128 combinações, ~65 
 3. **As pontas partidas se leem partidas:** 50 cm de pedra lisa ou mais em volta de cada uma; nada embaixo que pareça a continuação.
 4. **Nenhuma marca** diz qual é a certa: nem desgaste, nem cor, nem brilho, nem eco escorregando por elas.
 5. **A boca do tobogã (s13) fica fechada**, com a pedra rente à face de dentro da galeria, até a s12 se resolver: de pé dentro dela se veria o sul. O peitoril da janela não se sobe, e ninguém chega a menos de 85 cm da face da rocha.
-6. **Os títulos ficam onde estão** (as calhas já desviam deles, das bocas e do tobogã). A galeria do parapeito precisa de teto mais alto na ponta oeste, para o púlpito (hoje 16,6 em `abismolab.ts`; precisa de 19,2 ali).
+6. **Os títulos ficam onde estão** (as calhas já desviam deles, das bocas e do tobogã). A galeria do parapeito precisa de teto mais alto na ponta oeste, para o púlpito (16,6 no resto; 19,2 ali: feito na sala, `SALA.galeria`; o `abismolab.ts`, que é só de teste, ficou com 16,6).
 7. Os braseiros continuam quatro (o shader do abismo tem quatro) e se veem apagados, os quatro, da beira.
+
+### 12.9 A SALA (s12 «Parapeito»; na tela, «Lugar na Janela») · faixa 3 · folha p43 · `tools/verify_c5_parapeito.mjs`
+
+> 23/12. Forma simples. A sala: `src/scene/rooms/c5parapeito.ts` (o bloco SALA é o que vale; a galeria vai nas coordenadas do abismo). A regra e a descida no tempo: `src/scene/parapeitoRegra.js`,
+> a mesma na sala, no abismo (que desenha as calhas destes pontos) e no verificador, que a confere contra o bloco CALHAS.
+
+**O que se vê.** Uma sala e, atrás de um arco com barras, a galeria: a janela larga, a boca do tobogã fechada por uma pedra, e uma escada que sobe a um púlpito.
+- **A calha pequena,** na parede da sala: duas bifurcações, dois caminhos partidos, um braseiro no fim; ao lado do começo dela, uma lousa de **duas** casas. No arco: «ACENDER UM BRASEIRO ENTÃO ABRIR CONFIRMADO».
+- **A lousa de onze casas,** na parede do sul, sem nada em volta.
+- **O púlpito:** a fresta, tapada por uma portinhola enquanto falta palavra. Por ela não se olha.
+- **Na galeria,** na boca do tobogã: «ACENDER QUATRO BRASEIRO ENTÃO ABRIR CONFIRMADO». No pé do púlpito, pequeno: «ACENDER UM BRASEIRO ENTÃO ABRIR CONFIRMADO».
+
+### 12.10 As regras (todas se veem na calha pequena)
+1. O dado desce sozinho. Em cada bifurcação **a que chega**, gasta a palavra seguinte: ACIMA, a saída de cima; ABAIXO, a de baixo. A bifurcação por onde não passa não gasta palavra.
+2. Numa ponta partida, cai. Com o **Fogo** virado para fora, acende todo braseiro por onde passa; com outra face, nenhum.
+3. **O julgamento:** quando o dado para lá embaixo, sempre aos 21,5 s. Quatro acesos: a boca se abre. Um só: abre-se o vão pequeno, e o fogo se apaga. Qualquer outra coisa: a Casa recusa e a lousa volta vazia.
+4. O que ele escreveu **fica escrito** quando ele sai da sala. Quem sai com o dado na calha perde o que escreveu, como no erro (senão seria um jeito de tentar de graça).
+
+### 12.11 A ideia, e as hipóteses que caem
+1. «A resposta está nesta sala.» Quatro das onze palavras estão. As outras sete são da parede **debaixo da janela**, a única que dali não se vê.
+2. «Aquilo que vi da beira era paisagem.» Era a pergunta, vista de frente, oito salas antes.
+3. «Vou escutar onde ele cai.» A queda se ouve sempre à mesma hora, e o dado, apagado, passa na água sempre pelo mesmo caminho.
+
+### 12.12 A solução
+A calha pequena: **ACIMA ABAIXO**. A lousa: **ACIMA ABAIXO ACIMA ACIMA ABAIXO ACIMA ABAIXO · ABAIXO ACIMA ABAIXO ACIMA** (o ponto separa o sul do oeste; na sala nada o marca).
+**O segredo (p43):** a mesma descida com a **oitava** palavra trocada para ACIMA. O dado passa por cima do B, do C e do D e só acende o A. Dá antes ou depois de resolver a sala; depois, os quatro voltam a arder.
+
+### 12.13 Os erros prováveis, e o que cada um mostra
+| o erro | o que acontece |
+|---|---|
+| tudo ACIMA, para ver no que dá | a água, longe, e nada nos braseiros: ele caiu antes de chegar à parede que se vê |
+| só o oeste, a partir da primeira casa | o mesmo: a primeira palavra já se gastou onde não se vê |
+| o sul certo, o oeste errado | o dado aparece, acende alguns e passa por cima dos outros: vê-se em qual bifurcação foi |
+| outra face para fora | ele passa pelos braseiros e nenhum pega |
+| a oitava trocada | um braseiro só: não é o que a boca pede, mas é o que o vão pequeno pede |
+
+### 12.14 A sorte (medida)
+1 em **2.048** (a porta), 1 em **1.024** (o segredo). Uma tentativa custa **48 s**: 13 de escrever, 5 até o púlpito, 23 de soltar e ver, 3 da recusa, 4 de volta. Quem lê o oeste e adivinha o sul: 128 filas, ~65 tentativas, **51 min**
+contra ~10 de pensar, voltar à beira e copiar: **5,1 vezes, no limite da régua (5)**. O julgamento aos 21,5 s é parte da conta: recusar logo depois da queda baixaria isso para 3,5. Nota: I 3 · O 2 · M 1 · Inf 3 · F 3 = **12, faixa 3**.
+
+### 12.15 As palavras
+Só já ensinadas: ACENDER, UM, QUATRO, BRASEIRO, ABRIR, CONFIRMADO, ENTÃO (a face 5), ACIMA e ABAIXO (s5). ALGUÉM, o título, não está em frase nenhuma.
+
+### 12.16 O que a arte não pode mudar (além de 12.8)
+1. **Nada na lousa separa sete de quatro,** nem conta as casas; nada liga a lousa à beira.
+2. **A calha pequena se vê inteira** do chão da sala e do patamar, com as pontas partidas à vista.
+3. **O limite de 85 cm** até a face da rocha, em toda a galeria, e a altura do teto (16,6; 19,2 no lado do púlpito, nas coordenadas do abismo).
+4. **O caminho do dado caído** na água (`BOIA`, na regra) e a hora dele: iguais para todo erro do sul.
+5. As frases do arco, da boca e do vão se leem de onde se está; a do vão, só da galeria.
+
+### 12.17 O lugar e o orçamento (mundo: x = 65,5 + x, y = 122 + z)
+A caixa da planta: 17 × 12 m, 8 de alto, chão a -117. Entra-se pelo leste, num patamar a +1, vindo da s11; sai-se pelo norte, pela boca do tobogã. A galeria cabe nos 4 m de rocha entre a sala e o abismo. **Feitos:** o dado que desce, a
+folha p43. **Falta:** a s13 (a boca se abre, mas por ela ainda não se passa; da beira, a boca segue desenhada fechada); a arte (`cenografo`); a queda longe, a calha e a portinhola (`sonoplasta`); a revisão da p43 e dos rótulos (`narrador`).
 
 <!-- CALHAS:s12 -->
 ```json

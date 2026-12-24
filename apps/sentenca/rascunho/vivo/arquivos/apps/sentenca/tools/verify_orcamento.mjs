@@ -80,7 +80,7 @@ tem(4, 'publicado (o padrão, sem ?cap4=1; a demo continua só com o capítulo 1
 // planta; null = fora do capítulo), a coisa, e a prova: o arquivo da sala e o que se procura nele, ou uma função. Sala nova: preencher a prova dela.
 const CAP5_ABERTO = !/export const CAP5 = [^\n]*Q\.get\('cap5'\) === '1'/.test(le('scene/plan.ts'));
 const salas5 = JSON.parse(le('scene/planta_cap5.json')).salas.map((s) => s.n);
-const TODAS5 = ['Pedra Molhada', 'Escorregão', 'Frio nos Pés', 'A Beira', 'Ferrugem', 'Água Parada', 'Boca Seca', 'Com Licença', 'Bem Encerado', 'Encosta', 'Quem Vem Lá', 's12', 's13', 's14', 's15', 's16']; // (o nome entra quando a sala entra)
+const TODAS5 = ['Pedra Molhada', 'Escorregão', 'Frio nos Pés', 'A Beira', 'Ferrugem', 'Água Parada', 'Boca Seca', 'Com Licença', 'Bem Encerado', 'Encosta', 'Quem Vem Lá', 'Parapeito', 's13', 's14', 's15', 's16']; // (o nome entra quando a sala entra)
 const O5 = [
   ['Pedra Molhada', 'o cartão «CINCO · A Ordem» (s1)', 'c5pedramolhada', /cartao\(5, 'open'\)/],
   ['Pedra Molhada', 'os ecos que escorregam em ordem (s1)', 'c5pedramolhada', /calhaDosEcos\(/],
@@ -106,7 +106,7 @@ const O5 = [
   ['Encosta', 'respiro: o Escrivão, 3ª vez, a conversa a giz (s10)', 'sofaCena', /entende\(/],
   ['Quem Vem Lá', 'ecos como peça: a gente que anda (s11)', 'c5quemvemla', /casacheiaRegra/], ['Quem Vem Lá', 'o eco dela com o dado, ao fundo, nunca peça (s11)', 'c5quemvemla', /dadoDela/],
   ['Quem Vem Lá', 'achado de VIR: o biombo diante da escada (s11)', 'c5quemvemla', /\(\['vir', 'ir'\] as const\)/],
-  ['s12', 'folha p43 (s12)'],
+  ['Parapeito', 'folha p43, o vão no pé do púlpito (s12)', 'c5parapeito', /"folha": "p43"/], ['Parapeito', 'o dado que desce o abismo, a pista vista da beira (s12)', 'c5parapeito', /from '\.\.\/parapeitoRegra'/],
   ['s13', 'o Escrivão, 4ª vez; o Contador (s13)'], ['s13', 'gema 2, o desvio da calha (s13)'],
   ['s14', 'achado de FOGO (s14)'], ['s14', 'folha p44 (s14)'],
   ['s15', 'gema 3, a constelação C11, só no reflexo (s15)'],

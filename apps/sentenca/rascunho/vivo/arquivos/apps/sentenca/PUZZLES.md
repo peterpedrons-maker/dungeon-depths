@@ -2673,6 +2673,15 @@ Qualquer outra chegada, a luz que se apaga ou «Tentar abrir»: a Casa recusa e 
 
 **A folha p42 (segredo, depois da nota):** a laje no pé do patamar, «TODOS IGUAL QUATRO ENTÃO ABRIR CONFIRMADO». Rastro: **alavanca, a, nicho, a, b, D, b, B, A, B, b, a**, e a alavanca. Quando a luz chega ao nicho com os quatro em QUATRO, a laje desce.
 
+### Cap. 5, s10 — Encosta, «Sofá» (respiro, sem puzzle; `tools/verify_c5_sofa.mjs`; `rooms/sofaCena.ts`)
+
+Não há o que resolver, e a saída está sempre aberta. O Escrivão escreve sentado; quando o jogador chega, ele apaga, corre para a ponta e deixa seis casas vazias. **Com o giz na mão**,
+o jogador escreve nelas e espera uns segundos: ele lê e responde na laje dele.
+
+- «VOCÊ QUEM ?» ou «VOCÊ ESCRIVÃO ?» → «VOCÊ LER». «VOCÊ LEMBRAR ?» → «EU ESQUECER».
+- «VOCÊ NOME ?» → nada (decisão do Pedro, 23/12). Letras do nosso alfabeto: ele olha e não lê.
+- Quem se afasta depois vê a mão dele escrever sozinha «cuidad». Quem sai da sala e volta acha o sofá vazio, com a palavra na parede.
+
 ### Cap. 5, s11 — Quem Vem Lá, «Casa Cheia» (a gente que anda; faixa 4; `tools/verify_c5_quemvemla.mjs`)
 
 Cada lugar tem um número (o disco) e uma pedra: **IR n** manda quem está ali para o n; **VIR n** chama quem está no n. A pedra se lê uma vez só, quando a luz chega ao lugar ou quando alguém chega a ele. A gente anda na metade do
@@ -2690,6 +2699,19 @@ passo da luz. A porta quer os cinco diante dela. O biombo da escada ensina VIR: 
 
 O 4 chama o 1; o 2 chama os dois; o 5 vai ao 3, e o 3 manda os dois à porta; a porta chama os três que esperavam no 2. É a única resposta: pelo caminho curto, o 2 chama antes de o 1 chegar ao 4, e fica um para trás.
 Se tudo para e falta alguém, a Casa recusa: cada um volta ao seu lugar, e as palavras, ao começo.
+
+### Cap. 5, s12 — Parapeito, «Lugar na Janela» (o dado que desce o abismo; faixa 3; folha p43; `tools/verify_c5_parapeito.mjs`)
+
+O dado desce sozinho pelas calhas. Em cada bifurcação a que chega, gasta a palavra seguinte da lousa: **ACIMA**, a saída de cima; **ABAIXO**, a de baixo. Com o Fogo para fora, acende os braseiros por onde passa. A boca do tobogã quer
+os **quatro**. Da janela se vê a parede do oeste (as quatro últimas palavras). As sete primeiras são da parede debaixo da janela, que só se vê de frente, da **beira** (s4): vale voltar lá, olhar e anotar. O que está escrito na lousa fica.
+
+1. **A calha pequena:** do patamar da entrada, escreva **ACIMA ABAIXO** na lousa de duas casas (cada toque troca a palavra), vire a face **Fogo** e solte o dado. O braseiro acende e o arco se abre.
+2. **A lousa de onze,** na parede do sul: **ACIMA · ABAIXO · ACIMA · ACIMA · ABAIXO · ACIMA · ABAIXO · ABAIXO · ACIMA · ABAIXO · ACIMA**.
+3. Passe o arco, suba a escada até o **púlpito** e, com o **Fogo** para fora, solte o dado. Desça à janela para ver: os quatro braseiros acendem um a um, e a boca do tobogã se abre.
+
+**A folha p43 (segredo):** o vão no pé do púlpito quer **um** braseiro só. Escreva a mesma fila com a **oitava** palavra trocada para **ACIMA** e solte o dado outra vez. Dá antes ou depois de resolver a sala.
+
+Errou no sul: ouve-se a água, sempre à mesma hora, e a Casa recusa. Errou no oeste: vê-se o dado passar longe de um braseiro. Nos dois casos a lousa volta vazia.
 
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).

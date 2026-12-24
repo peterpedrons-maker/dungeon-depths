@@ -856,6 +856,11 @@ pouco. As minhas letras ele não lê. Quando fui saindo, escreveu uma palavra na
 | «ele fala a minha língua» | ele faz com a própria palavra o que fez com as letras do jogador. Quem não escreveu letras vê só metade disso, e basta |
 | «há uma frase certa que abre alguma coisa» | a saída está aberta desde o começo, e nenhuma resposta muda nada na sala |
 
+**A leitura de fora (23/12, quatro capturas, sem nada ser contado):** a pessoa escreveria (sairia sem tentar: 7%). «Ele parou, foi para a ponta e me encara: agora é você.» A primeira
+coisa que tentaria é **copiar a frase que ele apagou**. O que incomodou: ele parado demais depois de dar lugar, e parecendo de pé. Dois consertos na cena, sem sinal novo:
+- o olhar à fila vazia (o 3º sinal) ganhou a mão: ele a estende para a fila e o capuz volta ao jogador. Repete a cada ~9 s enquanto a fila estiver vazia;
+- `eu escrever sentenca`, igual, ganhou reação (`copia`): ele lê, vai até ela, pousa a mão no último símbolo e fica um tempo olhando quem a copiou. Não responde nem apaga.
+
 ### 13.8 A prova de coerência
 
 | o que se vê | entrega | não entrega | força (`HISTORIA.md` E2) |

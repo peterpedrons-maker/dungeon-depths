@@ -55,10 +55,11 @@ export const veredito = (acesos) => (acesos === 4 ? 'quatro' : acesos === 1 ? 'u
 // ══ A DESCIDA NO TEMPO ══ (metros nas coordenadas do abismo: x = planta - 52, y = altura + 128, z = planta - 106)
 export const VEL = 2.45; // m/s
 export const T_PARTIDA = 4.2; // s: quem erra no sul chega sempre a esta hora à ponta partida...
-export const T_AGUA = 5.7; // ... e à água a esta, no mesmo lugar
+export const T_AGUA = 5.7; // ... e à água a esta
 export const T_JULGA = 21.5; // s: a Casa julga
-const CAIU = [-9.4, -0.42, -1.9]; // onde ele bate na água; a corrente o leva até a grade do canal
-const GRADE = [-11.3, -0.45, -5.6];
+// de quem caiu, o que se vê do parapeito: a água o leva pelo pé da parede, por trás do tobogã, e ele sai do outro lado, apagado, no meio do lago. O mesmo caminho e a
+// mesma hora para todo erro do sul
+const BOIA = [[7.5, [-10.8, -0.42, -3]], [10, [-11, -0.42, -9]], [12.8, [-10.7, -0.3, -16.6]], [15.4, [-7.2, -0.2, -17.6]], [T_JULGA - 1, [-3.2, -0.2, -16.4]]];
 const daPlanta = ([x, y, h]) => [x - 52, h + 128, y - 106];
 const FORA = 0.3; // (o dado corre na borda da calha, a 30 cm do plano da rocha)
 const CANTO_U = 8 + Math.PI * 2;
@@ -90,12 +91,13 @@ export function descida(tr) {
   if (tr.partida) {
     const k = (T_PARTIDA * VEL) / s;
     for (const p of pts) p[0] *= k;
+    // (cai rente à parede, onde do parapeito não se vê; quando a corrente o traz para a vista, já é no mesmo ponto e na mesma hora, venha de onde vier)
     const Q = pts[pts.length - 1][1];
     for (let j = 1; j <= 8; j++) {
       const u = j / 8;
-      pts.push([T_PARTIDA + (T_AGUA - T_PARTIDA) * u, [Q[0] + (CAIU[0] - Q[0]) * u, Q[1] + (CAIU[1] - Q[1]) * u * u, Q[2] + (CAIU[2] - Q[2]) * u], j === 8 ? 'agua' : undefined]);
+      pts.push([T_PARTIDA + (T_AGUA - T_PARTIDA) * u, [Q[0], Q[1] + (-0.42 - Q[1]) * u * u, Q[2]], j === 8 ? 'agua' : undefined]);
     }
-    pts.push([T_JULGA - 1, GRADE]);
+    pts.push(...BOIA);
   }
   return pts;
 }

@@ -15,6 +15,7 @@ import { makeInscription } from '../inscription';
 import { ST } from '../arch';
 import { Batch } from '../peso';
 import { ABISMO, descida, ENSAIO, NOS_ENSAIO, onde, T_AGUA, T_JULGA, trilha, veredito, type Ponto, type Trilha } from '../parapeitoRegra';
+import { flameFrames } from '../textures';
 import { solido } from './c4kit';
 import { andaLuz5, chao5, comeca5, luz5, pisoCom, rocha5, TEMA5 } from './c5arte';
 import { dadoNoAbismo, FOGOS_S12 } from './c5abismo';
@@ -128,6 +129,21 @@ export function buildC5Parapeito(ctx: Ctx): Room {
     return m;
   };
   const [v0, v1] = [VAO.z - VAO.w / 2, VAO.z + VAO.w / 2];
+  // (o avesso do aro do arco fica dentro da parede: da sala não se vê)
+  const bocaArco = bocaGeo(arco, true);
+  {
+    const p = bocaArco.attributes.position;
+    for (let k = 0; k < p.count; k++) p.setZ(k, Math.min(p.getZ(k), GAL.z1 + 0.42));
+  }
+  for (const [x0, y0, x1, y1] of [[a0 - 0.32, 0, a0 + 0.03, ARCO.h], [a1 - 0.03, 0, a1 + 0.32, ARCO.h], [a0, ARCO.h - 0.12, a1, ARCO.h + 0.3]])
+    boxes.push({ min: V(x0, y0, zN - 0.27), max: V(x1, y1, Z0) });
+  // (a volta do arco, em fatias: a curva é a de `meiaLargura`, abismo.ts)
+  for (let k = 0; k < 10; k++) {
+    const pe = ARCO.h * 0.42;
+    const y = (u: number) => pe + (ARCO.h - pe) * u;
+    const m = (ARCO.w / 2) * Math.sqrt(1 - ((k + 0.6) / 10) ** 2);
+    for (const [x0, x1] of [[a0, ARCO.x - m], [ARCO.x + m, a1]]) boxes.push({ min: V(x0, y(k / 10), zN - 0.27), max: V(x1, y((k + 1) / 10), Z0) });
+  }
   const gal = naGaleria([
     bloco(GAL.x0 - 0.3, GAL.x1 + 0.3, CHAO - 0.4, CHAO, -0.35, GAL.z1 + 0.45, 0.95, 0.9),
     folhaGeo({ o: V(GAL.x0 - 0.2, CHAO - 0.1, GAL.z0), u: X, v: Y, lu: GAL.x1 - GAL.x0 + 0.4, lv: topo - CHAO + 0.2, cell: 0.35, amp: 0, furos, k: 0.8 }),
@@ -138,7 +154,7 @@ export function buildC5Parapeito(ctx: Ctx): Room {
     folhaGeo({ o: V(GAL.x0 - 0.2, topo, GAL.z0 - 0.1), u: X, v: Z, lu: GAL.ate - GAL.x0 + 0.3, lv: GAL.z1 - GAL.z0 + 0.3, cell: 0.7, amp: 0.1, seed: 45, k: 0.55 }),
     folhaGeo({ o: V(GAL.ate, GAL.teto - 0.1, GAL.z0 - 0.1), u: Z, v: Y, lu: GAL.z1 - GAL.z0 + 0.2, lv: topo - GAL.teto + 0.2, cell: 0.7, amp: 0, k: 0.6 }),
     ...furos.map((b) => bocaGeo(b, true)),
-    bocaGeo(arco, true),
+    bocaArco,
     // a escada, com o corrimão de pedra, e a massa do púlpito (com o vão pequeno na face do leste)
     ...Array.from({ length: ESC.n - 1 }, (_, i) => i + 1).flatMap((k) => {
       const y = CHAO + (alto * k) / ESC.n;
@@ -204,7 +220,7 @@ export function buildC5Parapeito(ctx: Ctx): Room {
   kit.group.add(laje);
   const lajeBox: Box = { min: G(PUL.x1 - 0.12, VAO.y, v0), max: G(PUL.x1 - 0.02, VAO.y + VAO.h, v1) };
   boxes.push(lajeBox);
-  kit.inscribe({ words: SALA.vergas.vao, x: gx(PUL.x1) + 0.012, y: VAO.y + VAO.h + 0.42 + AY, z: gz(VAO.z), nx: 1, nz: 0, size: 0.2, age: 0.3, seed: 6212 });
+  kit.inscribe({ words: SALA.vergas.vao, x: gx(PUL.x1) + 0.012, y: VAO.y + VAO.h + 0.42 + AY, z: gz(VAO.z), nx: 1, nz: 0, size: 0.18, age: 0.3, seed: 6212 });
   const pg = HER_PAGES.find((p) => p.id === VAO.folha);
   let tomada = (diaryStore.get().pages ?? []).includes(VAO.folha);
   const folha = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.006, 0.19), new THREE.MeshLambertMaterial({ color: 0xb9b3a2 }));
@@ -226,9 +242,14 @@ export function buildC5Parapeito(ctx: Ctx): Room {
     beira.position.copy(p).add(q).multiplyScalar(0.5).add(V(0, -0.12, 0.17));
     beira.rotation.z = m.rotation.z;
     B.add(beira);
+    for (let k = 0; k < 6; k++) {
+      const [c, d] = [p.clone().lerp(q, k / 6), p.clone().lerp(q, (k + 1) / 6)];
+      boxes.push({ min: V(Math.min(c.x, d.x) - 0.04, Math.min(c.y, d.y) - 0.24, Z0), max: V(Math.max(c.x, d.x) + 0.04, Math.max(c.y, d.y) - 0.04, Z0 + 0.5) });
+    }
   }
   rects.push([-0.7, Z0, 5.9, Z0 + 0.55]);
   const bz = makeBrazier(kit, ctx, -0.35, Z0 + 0.42, false, 0.62);
+  boxes.push({ min: V(-0.6, 0, Z0 + 0.17), max: V(-0.1, 0.72, Z0 + 0.67) });
 
   // ══ AS LOUSAS ══ uma casa por palavra: vazia, ACIMA, ABAIXO. Cada toque passa à seguinte
   let escreveu = -1e9;
@@ -236,6 +257,7 @@ export function buildC5Parapeito(ctx: Ctx): Room {
     const w = o.n * o.passo + 0.24;
     B.stone(w, 0.86, 0.12, LISA, o.x, o.y, z + nz * 0.06);
     boxes.push({ min: V(o.x - w / 2, o.y - 0.43, Math.min(z, z + nz * 0.12)), max: V(o.x + w / 2, o.y + 0.43, Math.max(z, z + nz * 0.12)) });
+    rects.push([o.x - w / 2, Math.min(z, z + nz * 0.12), o.x + w / 2, Math.max(z, z + nz * 0.12)]);
     const estado: Palavra[] = Array(o.n).fill(null);
     const zf = z + nz * 0.125;
     const casas = estado.map((_, i) => {
@@ -267,7 +289,7 @@ export function buildC5Parapeito(ctx: Ctx): Room {
       center: (out) => out.set(o.x, o.y, zf),
       normal: V(0, 0, nz),
       span: 0.55,
-      largura: w / 2 + 0.15,
+      largura: o.n > 4 ? w / 2 - 0.2 : w / 2 + 0.15, // (a fila de onze enche a tela: no celular, ~45 px por casa)
       pick: 0.45,
       alvos: () => alvos,
       ativo: () => ctx.here() && pode(),
@@ -320,7 +342,7 @@ export function buildC5Parapeito(ctx: Ctx): Room {
   kit.group.add(furo);
 
   // ══ A LUZ ══
-  kit.torch(X0 + 0.06, 3.3, -6.2, 1, 0, 0.4, 0xff9a3c, 18);
+  kit.torch(X0 + 0.06, 3.3, -3.4, 1, 0, 0.4, 0xff9a3c, 9); // (curta: a luz não faz sombra, e passaria para a galeria)
   kit.torch(X1 - 0.06, 3.6, -5.2, -1, 0, 1.3, 0xff9a3c, 18);
   kit.torch(3.4, 3.4, Z1 - 0.06, 0, -1, 2.1, 0xff9a3c, 16);
   kit.light(gx(1.2), 5.4, gz(2.4), 0xaeb4dc, 14);
@@ -340,8 +362,10 @@ export function buildC5Parapeito(ctx: Ctx): Room {
   const rola = new THREE.Quaternion();
   const eixo = V(0, 0, 0);
   const antes = V(0, 0, 0);
-  // (o dado longe, no escuro: um ponto de luz que se acompanha a 25 m)
-  const brilho = new THREE.Sprite(new THREE.SpriteMaterial({ color: 0xffa040, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, map: bola() }));
+  // (o dado longe, no escuro: a chama que ele leva é o que se acompanha da janela)
+  const FOGO = flameFrames();
+  const brilho = new THREE.Sprite(new THREE.SpriteMaterial({ map: FOGO[0], fog: false, alphaTest: 0.5, depthWrite: false }));
+  brilho.scale.set(0.75, 1.1, 1);
   brilho.userData.noCollide = brilho.userData.noPlan = true;
   brilho.visible = false;
   kit.group.add(brilho);
@@ -581,13 +605,12 @@ export function buildC5Parapeito(ctx: Ctx): Room {
           if (d.t >= d.fim) julga(d);
         }
       }
-      const fora = !!desce && !desce.peq && desce.solto && naMao.z < gz(0.1);
-      brilho.visible = fora;
-      if (fora) {
-        const naAgua = desce!.tr.partida && desce!.t > T_AGUA;
+      // (com o Fogo para fora; na água ela se apaga)
+      brilho.visible = !!desce && !desce.peq && desce.solto && desce.fogo && naMao.z < gz(0.1) && !(desce.tr.partida && desce.t > T_AGUA);
+      if (brilho.visible) {
         brilho.position.copy(naMao);
-        brilho.material.color.setHex(naAgua ? 0x3a3a58 : desce!.fogo ? 0xffa040 : 0x8a88a8); // (na água, o fogo dele se apaga)
-        brilho.scale.setScalar(naAgua ? 0.5 : 0.9 + 0.12 * Math.sin(t * 17));
+        brilho.position.y += 0.42;
+        brilho.material.map = FOGO[Math.floor(t * 9) % FOGO.length];
       }
       if (ensaiou && arcoK < 1) arcoK = Math.min(1, arcoK + dt / 1.4);
       if (solved && bocaK < 1) bocaK = Math.min(1, bocaK + dt / 2.2);
@@ -621,17 +644,4 @@ export function buildC5Parapeito(ctx: Ctx): Room {
     lajeBox.max.y = lajeBox.min.y + VAO.h;
     folha.visible = !tomada && !!pg;
   }
-}
-
-function bola() {
-  const c = document.createElement('canvas');
-  c.width = c.height = 16;
-  const g = c.getContext('2d')!;
-  const r = g.createRadialGradient(8, 8, 0, 8, 8, 8);
-  r.addColorStop(0, '#fff');
-  r.addColorStop(0.35, '#888');
-  r.addColorStop(1, '#000');
-  g.fillStyle = r;
-  g.fillRect(0, 0, 16, 16);
-  return new THREE.CanvasTexture(c);
 }

@@ -325,7 +325,7 @@ A única sala seca do capítulo: ferro, corrente, brasa e pó. Nada diz se uma f
 
 > Os cinco arquivos novos (`c5_lamparina`, `c5_trilho`, `c5_laje`, `c5_polida`, `c5_baque`; 106 KB) são a 27ª leva, sem download novo. `AUDIO_VERSION` 32.
 
-## Bem Encerado, s9 (23/12; ligada; falta o ouvido do Pedro)
+## Bem Encerado, s9 (23/12; ligada; **aprovada pelo Pedro, 23/12**)
 
 Um lugar cuidado: seco, claro, de perto. **Todo dente soa igual e toda queda também:** nada diz se um número está certo, nem no fecho nem no nicho.
 
@@ -344,7 +344,7 @@ Um lugar cuidado: seco, claro, de perto. **Todo dente soa igual e toda queda tam
 - **Se mudar, refazer:** a laje do nicho (1,6 s). O resto segue o jogo.
 - **Medido** (momentâneo, LUFS): dente −30, queda −23, alavanca −24, laje −21, FORTE −29, FRACO −33, a volta embalada −25. O lugar, −43.
 
-## Sofá, s10 (23/12; ligada; falta o ouvido do Pedro)
+## Sofá, s10 (23/12; ligada; **aprovada pelo Pedro, 23/12**)
 
 O quarto mais quieto e mais seco do capítulo (medido: −45, contra −41 a −44 da s7). Nenhum tempo da cena mudou.
 

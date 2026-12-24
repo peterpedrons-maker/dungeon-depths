@@ -132,6 +132,7 @@ export function buildC5QuemVemLa(ctx: Ctx): Room {
   B.stone(PAT.x1 - PAT.x0, 0.6, 0.16, LISA, (PAT.x0 + PAT.x1) / 2, PAT.y + 0.3, PAT.z0 + 0.08);
   boxes.push({ min: V(PAT.x0, PAT.y, PAT.z0), max: V(PAT.x1, PAT.y + 0.6, PAT.z0 + 0.16) });
   rects.push([PAT.x0, PAT.z0, PAT.x1, PAT.z0 + 0.16]);
+  for (let k = 1; k < PAT.n; k++) rects.push([PAT.x1 + (k - 1) * PAT.passo, PAT.z0, PAT.x1 + k * PAT.passo, PAT.z0 + 0.08, PAT.y - k * sobe]); // (de baixo não se entra no degrau)
   const groundY = (x: number, z: number) => {
     if (z < PAT.z0) return 0;
     if (x <= PAT.x1) return PAT.y;
@@ -183,6 +184,7 @@ export function buildC5QuemVemLa(ctx: Ctx): Room {
   const figuras = (['vir', 'ir'] as const).map((w, i) => {
     const y = 1.5 - i * 1.15;
     B.stone(0.1, 0.09, comp - 0.16, LISA, BI.x - 0.05, y, (BI.z0 + BI.z1) / 2); // (o chão da casa)
+    boxes.push({ min: V(BI.x - 0.1, y - 0.045, BI.z0 + 0.08), max: V(BI.x, y + 0.045, BI.z1 - 0.08) });
     kit.inscribe({ words: [w], x: BI.x - 0.008, y: y + 0.52, z: BI.z0 + 0.5, nx: -1, nz: 0, size: 0.62, age: 0.05, seed: 6150 + i });
     const e = makeEco({ x: BI.x - 0.14, y: y + 0.05, z: BI.z0 + 1.05, yaw: 0, keys: [[0, DE_PE]], period: 6, n: 200, gain: 1.9, seed: 6160 + i });
     e.points.scale.setScalar(0.46);

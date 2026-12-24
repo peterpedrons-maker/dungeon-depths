@@ -1,6 +1,6 @@
 // AS SALAS DO CAPÍTULO 5 NO JOGO (?cap5=1): a solução de cada uma posta com o motor de verdade (engine/entao.ts) e a porta que abre; um erro que a
 // Casa recusa. PEDE SERVIDOR: npx vite --config vite.nohmr.config.ts --port 5321 --strictPort
-// Uso: node tools/verify_c5_jogo.mjs [--url http://127.0.0.1:5321/] [--fotos <pasta>] [--sala pedramolhada|escorregao|frionospes|ferrugem|aguaparada|bocaseca|comlicenca|bemencerado|quemvemla]. A prova de solução única é dos tools/verify_c5_<sala>.mjs.
+// Uso: node tools/verify_c5_jogo.mjs [--url http://127.0.0.1:5321/] [--fotos <pasta>] [--sala pedramolhada|escorregao|frionospes|ferrugem|aguaparada|bocaseca|comlicenca|bemencerado|quemvemla|parapeito]. A prova de solução única é dos tools/verify_c5_<sala>.mjs.
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -11,7 +11,7 @@ const opt = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] : undefined);
 const URL0 = opt('--url') ?? 'http://127.0.0.1:5321/';
 const FOTOS = opt('--fotos');
 const SO = opt('--sala');
-const NOME = { pedramolhada: 'Pedra Molhada', escorregao: 'Escorregão', frionospes: 'Frio nos Pés', ferrugem: 'Ferrugem', aguaparada: 'Água Parada', bocaseca: 'Boca Seca', comlicenca: 'Com Licença', bemencerado: 'Bem Encerado', quemvemla: 'Quem Vem Lá' };
+const NOME = { pedramolhada: 'Pedra Molhada', escorregao: 'Escorregão', frionospes: 'Frio nos Pés', ferrugem: 'Ferrugem', aguaparada: 'Água Parada', bocaseca: 'Boca Seca', comlicenca: 'Com Licença', bemencerado: 'Bem Encerado', quemvemla: 'Quem Vem Lá', parapeito: 'Parapeito' };
 let chromium;
 try {
   ({ chromium } = createRequire(import.meta.url)('playwright'));
@@ -655,7 +655,8 @@ async function s11() {
   const agora = (await quem()).pedras;
   ok(Object.entries(R).every(([l, d]) => agora[l].join() === d.join()), `s11: as pedras dizem a resposta (${Object.entries(R).map(([l, d]) => `${l} ${d.join(' ')}`).join(' · ')})`);
   await foto('pedra');
-  await ate(() => window.__mdd.quiz().why.dieState === 'hand');
+  if (await page.evaluate(() => window.__mdd.painel().on)) await page.keyboard.press('e');
+  await ate(() => window.__mdd.quiz().why.dieState === 'hand' && window.__mdd.painel().k === 0);
   ok(await rastro(S.solucao.rastro, P, [-1.6, -9.6]), 's11: o rastro da resposta');
   ok(await puxa(), 's11: a alavanca');
   n = await page.evaluate(() => window.__mdd.recusas().n);
@@ -686,7 +687,107 @@ async function s11() {
   await page.keyboard.up('w');
   ok(foi, 's11: do patamar, andando para o oeste, chega-se ao Sofá');
 }
-const FAZ = { pedramolhada: s1, escorregao: s2, frionospes: s3, ferrugem: s5, aguaparada: s6, bocaseca: s7, comlicenca: s8, bemencerado: s9, quemvemla: s11 };
+async function s12() {
+  const { page, i, ate, vai, foto } = await abre('parapeito', true);
+  const S = await page.evaluate(() => window.__c5parapeito().SALA);
+  const [AX, AY, AZ] = S.do_abismo;
+  const q = () => page.evaluate(() => { const { SALA, ...r } = window.__c5parapeito(); return r; });
+  await page.waitForTimeout(600);
+  await foto('entrada');
+  const aperta = async (rotulo) => {
+    if (!(await ate((r) => window.__mdd.inv().prompt === r, rotulo, 15000))) return false;
+    await page.keyboard.press('e');
+    return true;
+  };
+  // a lousa: E entra nela, um clique por casa (vazia → ACIMA → ABAIXO), E sai
+  const escreve = async (L, qual, quer, nome) => {
+    const nz = L.y > 2 ? 1 : -1;
+    await vai(L.x, nz > 0 ? -10.2 : -1.9, L.x, L.y, nz > 0 ? -12 : 0, nz > 0 ? 1 : 0);
+    if (!(await aperta('Tocar a lousa')) || !(await ate(() => window.__mdd.painel().on && window.__mdd.painel().k >= 1, null, 15000))) return false;
+    for (let k = 0; k < quer.length; k++)
+      for (let n = 0; n < 2; n++) {
+        const tem = (await page.evaluate((c) => window.__c5parapeito()[c], qual))[k];
+        if (tem === quer[k]) break;
+        const [x, y] = await page.evaluate((k) => window.__mdd.painel().tela(k), k);
+        await page.mouse.click(x, y);
+        if (!(await ate(([c, k, t]) => window.__c5parapeito()[c][k] !== t, [qual, k, tem], 8000))) return false;
+      }
+    if (nome) await foto(nome);
+    await page.keyboard.press('e');
+    await ate(() => window.__mdd.painel().k === 0, null, 10000);
+    return (await page.evaluate((c) => window.__c5parapeito()[c].join(), qual)) === quer.join();
+  };
+  const janela = () => vai(3.2 + AX, 0.95 + AZ, -12 + AX, 8 + AY, -9 + AZ);
+  const solta = async () => {
+    await ate(() => window.__mdd.quiz().why.dieState === 'hand');
+    await page.evaluate(() => window.__mdd.face(3));
+    await vai(S.pulpito.fresta[0] + AX, 1.35 + AZ, S.pulpito.fresta[0] + AX, S.pulpito.fresta[1] + AY, S.galeria.z0 + AZ, S.pulpito.y + AY);
+    return (await aperta('Soltar o dado')) && ate(() => window.__c5parapeito().descendo, null, 8000);
+  };
+  // a calha pequena
+  ok(await escreve(S.lousinha, 'pequena', S.ensaio, 'lousinha'), 's12: a lousa pequena se escreve casa por casa (ACIMA ABAIXO)');
+  await page.evaluate(() => window.__mdd.face(3));
+  await vai(5.7, -10.4, 5.5, 2.2, -11.7, 1);
+  await page.waitForTimeout(700);
+  ok(await aperta('Soltar o dado'), 's12: do patamar, solta-se o dado na calha pequena');
+  await vai(3.4, -7, 1.6, 1.4, -12);
+  await ate(() => window.__c5parapeito().t > 1.6);
+  await foto('calha');
+  ok(await ate(() => window.__c5parapeito().ensaiou && window.__c5parapeito().arco >= 1), 's12: ele acende o braseiro, e o arco se abre');
+  // a pé: pelo arco, e a escada inteira até o púlpito
+  await vai(-5.5, -10.6, -5.5, 1.6, -14);
+  await page.keyboard.down('w');
+  ok(await ate((i) => window.__mdd.state().z < window.__mdd.w(i, 0, 0, -13.2)[2], i, 25000), 's12: passa-se pelo arco a pé');
+  await page.keyboard.up('w');
+  await vai(6.75 + AX, 2.95 + AZ, -1 + AX, 6, 2.95 + AZ);
+  await page.keyboard.down('w');
+  ok(await ate((y) => window.__mdd.feet() > y, (await page.evaluate((i) => window.__mdd.w(i, 0, 0, 0)[1], i)) + 5.4, 40000), 's12: e sobe-se a escada até o púlpito');
+  await page.keyboard.up('w');
+  await foto('pulpito');
+  await janela();
+  await page.waitForTimeout(600);
+  await foto('janela');
+  // o erro: tudo ACIMA
+  ok(await escreve(S.lousa, 'palavras', Array(11).fill('acima')), 's12: a lousa de onze se escreve');
+  let n = await page.evaluate(() => window.__mdd.recusas().n);
+  ok(await solta(), 's12: do púlpito, solta-se o dado no abismo');
+  await janela();
+  ok(await ate((n) => window.__mdd.recusas().n > n, n, 90000), 's12: tudo ACIMA: a Casa recusa');
+  await page.waitForTimeout(800);
+  let e = await q();
+  ok(e.palavras.every((p) => !p) && e.acesos.every((a) => !a) && !e.resolvida && e.ensaiou, 's12: e a lousa volta vazia (a calha pequena fica feita)');
+  ok(!(await page.evaluate(() => window.__mdd.recusas().difere ?? false)), 's12: a sala voltou ao estado do começo');
+  // o que se escreveu fica quando se sai para olhar
+  ok(await escreve(S.lousa, 'palavras', S.resposta, 'lousa'), 's12: a resposta na lousa');
+  await page.evaluate((i) => window.__mdd.placeIn(i - 1, -6, -18, Math.PI / 2, 0), i);
+  await ate((i) => window.__mdd.state().room === i - 1, i, 20000);
+  await page.waitForTimeout(1200);
+  ok((await q()).palavras.join() === S.resposta.join(), 's12: quem sai da sala encontra escrito o que escreveu');
+  // a certa
+  n = await page.evaluate(() => window.__mdd.recusas().n);
+  ok(await solta(), 's12: a descida certa');
+  await janela();
+  await ate(() => window.__c5parapeito().t > 9.2, null, 60000);
+  await foto('descida');
+  ok((await q()).acesos.join() === 'true,true,false,false', 's12: aos 9 s ardem os dois primeiros braseiros');
+  ok(await ate(() => window.__c5parapeito().resolvida, null, 90000), 's12: os quatro acesos: a sala se resolve');
+  await foto('quatro');
+  ok((await page.evaluate(() => window.__mdd.recusas().n)) === n && (await q()).acesos.every(Boolean), 's12: sem recusa, e os quatro continuam a arder');
+  ok(await ate(() => window.__c5parapeito().boca >= 1, null, 30000), 's12: a boca do tobogã se abre');
+  await vai(6.2 + AX, 2.0 + AZ, 8 + AX, 1.2, 0 + AZ);
+  await page.waitForTimeout(500);
+  await foto('boca');
+  // o segredo: UM braseiro só (depois de resolvida também dá)
+  ok(await escreve(S.lousa, 'palavras', S.segredo), 's12: a outra descida: a oitava palavra trocada');
+  ok(await solta(), 's12: solta-se outra vez');
+  ok(await ate(() => window.__c5parapeito().vao >= 1, null, 90000), 's12: um braseiro só: o vão pequeno se abre');
+  ok((await q()).acesos.every(Boolean) && (await page.evaluate(() => window.__mdd.recusas().n)) === n, 's12: sem recusa, e os quatro voltam a arder');
+  await vai(S.pulpito.x1 + 1.0 + AX, S.vao.z + AZ, S.pulpito.x1 + AX, S.vao.y + 0.3 + AY, S.vao.z + AZ);
+  await page.waitForTimeout(500);
+  await foto('vao');
+  ok((await aperta('Pegar a folha')) && (await ate(() => window.__c5parapeito().tomada, null, 8000)), 's12: a folha p43');
+}
+const FAZ = { pedramolhada: s1, escorregao: s2, frionospes: s3, ferrugem: s5, aguaparada: s6, bocaseca: s7, comlicenca: s8, bemencerado: s9, quemvemla: s11, parapeito: s12 };
 if (SO) await FAZ[SO]();
 else {
   await Promise.all([s1(), s2()]);
@@ -696,6 +797,7 @@ else {
   await s8();
   await s9();
   await s11();
+  await s12();
 }
 ok(erros.length === 0, `sem erros no navegador ${erros.slice(0, 2).join(' | ')}`);
 await browser.close();

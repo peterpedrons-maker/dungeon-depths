@@ -45,7 +45,7 @@ type Passo = Generator<void, void, number>;
 
 export function cenaSofa(kit: Kit, ctx: Ctx, C: SofaLugar) {
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
-  const scribe = makeScribeRig();
+  const scribe = makeScribeRig({ colo: true });
   void scribe.ready.then((ok) => ok && adoptLayers(kit.group, scribe.group));
   scribe.group.scale.setScalar(ESC);
   scribe.setKey?.(true);
@@ -184,7 +184,8 @@ export function cenaSofa(kit: Kit, ctx: Ctx, C: SofaLugar) {
   let mudouT = 0;
   let recuo = 0;
   let perto0 = 99;
-  const pose: ScribePose = {};
+  // (o COLO: os joelhos à frente e abertos, o pano caindo deles e não da cintura, os sapatos à vista: de frente lê-se sentado, não de pé)
+  const pose: ScribePose = { colo: { coxa: 0.48, abre: 0.9, pes: [0.24, 0.5], largo: [0.34, 0.5, 0.46], barra: 0, vale: 0.12, recosta: 0.1 } };
   const H = V(-0.17, 1.12, 0.4);
   const HA = V(0, 0, 0);
   const tmp = V(0, 0, 0);
@@ -375,6 +376,17 @@ export function cenaSofa(kit: Kit, ctx: Ctx, C: SofaLugar) {
           som('c5gizPousa', toco.position, 1);
           olho = V(FACE, C.casas[0].c.y, (C.casas[cheias[0]].c.z + C.casas[cheias[cheias.length - 1]].c.z) / 2);
           yield* dura(6);
+        } else if (faz === 'copia') {
+          // (a frase que ele escrevia: vai até ela, pousa a mão no último símbolo e fica um tempo assim, olhando quem a copiou)
+          const c = naCasa(ate);
+          yield* dura(0.8);
+          yawQ = 0.3;
+          yield* desliza(c.z + 0.5);
+          som('c5maoNoGiz', c, 0.9);
+          yield* dura(1.4, (u) => (mao = V(FACE - 0.03, c.y - 0.03 * suave(u), c.z + 0.04 * suave(u))));
+          olho = null;
+          yield* dura(1.4);
+          yield* voltaPraPonta();
         } else {
           olho = null;
           yield* dura(1.5);
@@ -421,6 +433,19 @@ export function cenaSofa(kit: Kit, ctx: Ctx, C: SofaLugar) {
     yield* voltaPraPonta();
     olho = null;
     ocupado = false;
+  }
+
+  // o gesto de quem dá a vez: o capuz e a mão vão à fila vazia, e o capuz volta ao jogador (a mão fica um instante a mais)
+  function* oferece(): Passo {
+    const de = V(HX - 0.3, C.assento.y + 0.62, z - 0.3);
+    const ate = V(HX - 0.12, C.assento.y + 0.82, z - 0.62);
+    olho = V(FACE, C.casas[0].c.y, MEIO);
+    yield* dura(0.9, (u) => (mao = de.clone().lerp(ate, suave(u))));
+    yield* dura(0.7);
+    olho = null;
+    yield* dura(0.9);
+    mao = null;
+    yield* dura(0.4);
   }
 
   // ══ A CHEGADA ══
@@ -482,15 +507,12 @@ export function cenaSofa(kit: Kit, ctx: Ctx, C: SofaLugar) {
       yield* dura(3);
     }
     // 4 · olha a fila vazia; depois, o jogador
-    olho = V(FACE, C.casas[0].c.y, MEIO);
-    yield* dura(1);
-    olho = null;
-    yield* dura(0.6);
+    yield* oferece();
     pronto = true;
     ctx.milestone('sofa5');
   }
 
-  // ══ A ESPERA ══ sem prazo. De vez em quando, o capuz vai do jogador à fila e volta; nada mais insiste
+  // ══ A ESPERA ══ sem prazo. De vez em quando, a mão mostra a fila vazia outra vez; nada mais insiste
   function* roteiro(): Passo {
     if (!pronto) yield* chegada();
     let t = 0;
@@ -504,10 +526,8 @@ export function cenaSofa(kit: Kit, ctx: Ctx, C: SofaLugar) {
       } else if (pend && mudouT > 1.2 && !longe && (mudouT > 5 || recuo > 0.45 || naTela(cabeca(), 0.94))) {
         yield* leitura();
         t = 0;
-      } else if (t > 12 && !olho && lidas.every((q) => q === null)) {
-        olho = V(FACE, C.casas[0].c.y, MEIO);
-        yield* dura(1.6);
-        olho = null;
+      } else if (t > 9 && !olho && !longe && lidas.every((q) => q === null)) {
+        yield* oferece();
         t = 0;
       }
     }
@@ -649,11 +669,11 @@ export function cenaSofa(kit: Kit, ctx: Ctx, C: SofaLugar) {
     pose.headPitch = Math.max(-0.35, Math.min(0.6, (1.62 - o.y) / Math.max(0.7, Math.hypot(o.x, o.z))));
     pose.lean = 0;
     pose.hold = pose.rest = 1;
-    pose.restAt = [0.17, 1.1, 0.4];
+    pose.restAt = [0.2, 1.08, 0.35];
     if (mao) {
       const m = local(mao);
       HA.set(m.x, m.y, m.z);
-    } else HA.set(-0.15, 1.1, 0.38);
+    } else HA.set(-0.18, 1.08, 0.35);
     H.lerp(HA, 1 - Math.exp(-dt * (mao ? 8 : 4)));
     pose.holdAt = [H.x, H.y + (risca ? 0.012 * Math.sin(relogio * 21) * risca : 0), H.z];
     pose.grip = toco.visible ? 0 : 0.6;
