@@ -68,7 +68,7 @@ membro, para uma perna não grudar na outra; `liga` diz quanto duas peças se fu
 
 Na luta os Feitos ficam **um de frente para o outro**: as poses de `acoes.png` saem quase de perfil (`LADO`, em `folhas.py`).
 
-**Cenários** (Blender 4, Cycles): `vila.py`, `estrada.py`, `nogueiral.py`, `raizes.py` e `candeia.py` (o brejo e a cidade: `bash lugar.sh brejo candeia` refaz os dois, com as peças) modelam tudo por código. A escala é de
+**Cenários** (Blender 4, Cycles): `vila.py`, `estrada.py`, `nogueiral.py`, `raizes.py`, `torre.py` (com `torre_dentro.py`) e `candeia.py` (o brejo e a cidade: `bash lugar.sh brejo candeia` refaz os dois, com as peças) modelam tudo por código. A escala é de
 36 pixels por metro (`PPM` em `vila.py`, `src/mundo.js` e `src/inicio.js`, sempre iguais): uma pessoa tem ~1,8 m, uma porta 2,06 m e uma
 árvore da estrada ~4 a 5 m.
 
@@ -91,6 +91,9 @@ em `casas.py`, a entrada em `CASAS` e a porta em `PORTAS`. Quem vive só dentro 
 **Conferência:** `node simula.mjs` (ou `1`, `2`, `3` e `4` ao mesmo tempo, em uns 15 segundos) joga milhares de lutas sem tela e mede o equilíbrio (rode depois de mudar um número); `node afina.mjs` acha os números dos adversários para as metas de dificuldade;
 `node fases.mjs` confere a fase das criaturas em cada lugar, as de uma forma só, as variantes e o que cada uma deixa; `node formas.cjs`, o nível da base e o de cada forma, ganhar e trocar; `node evolui.mjs` confere os caminhos da evolução; `python3 mede.py`, a régua dos tamanhos; `node comitiva.cjs`, se os companheiros guardam distância;
 `node mapa.cjs` abre a aba Mapa em vários momentos; `node duelo.cjs` encontra o mascarado com os três times, perde, volta e vence; `node segue.cjs` passeia sozinho e confere se os companheiros seguem sem travar; `node pisa.cjs` confere que ninguém flutua (o pé de cada figura na linha do chão, em todos os quadros); `node peso.cjs` mede os quadros por segundo das skills mais cheias, também num celular simulado; `node estrategia.cjs` abala, derruba, bate em quem caiu e confere a prévia da fila e a 2ª fase do chefe; `node equipar.cjs [pc|pe]` prova os amuletos, compra, veste, tira e abre os seis baús; `node casas.cjs [pc|pe|dt]` entra em todas as casas, olha tudo e bate nas trancadas; `node viagem.cjs` faz a viagem a Nogueiral pelos botões e mede se tudo se alcança a pé;
+`node torre.cjs barco`, `torre` e `volta` (podem rodar ao mesmo tempo) jogam a Torre Afundada, das encomendas à Candeia-Mãe acesa, e medem o que se alcança a cada registro;
+`node solidos.cjs` refaz o mapa do que é sólido (rodar depois de redesenhar um lugar); `node anda.cjs` mede se o andar é liso e se ninguém atrapalha o herói;
+`node limites.cjs` confere que ninguém pisa em água funda, no vazio ou fora do cenário, em nenhum lugar (mapas em `/tmp/lim_*.png`: verde = por onde se anda);
 `node brejo.cjs` faz a viagem a Candeia (as três lamparinas, o portão, as conversas, a loja, as casas, os segredos) e mede o que se alcança;
 `node raizes.cjs` atravessa a masmorra inteira, das piras ao chefe, e mede o que se alcança a cada portão;
 `node golpes.cjs`, os 99 golpes um por um (fotos em `/tmp/gp_*.png`); `node vitoria.cjs`, a comemoração e o resumo em quatro telas; `node som.cjs`, se a música, as vinhetas e os efeitos tocam na hora certa; `node direcional.cjs`, o direcional do celular; `node telas.cjs`, a luta em onze tamanhos de tela (nada da interface cobre ninguém); `node visao.cjs` (e `node visao.cjs pe`, no celular), se em cada luta de cada lugar dá para ver todo mundo; `node some.cjs`, se o que está na frente some e depois volta igual. Com `npm run dev` no ar,

@@ -4,3 +4,4 @@ n,l=sys.argv[1],sys.argv[2]; P='../public/'+l; shutil.copy(n+'.png',P+'.png'); z
 d=json.load(open(n+'.exr.json')); c=n+'.exr_chao.npy'; tem=os.path.exists(c)
 if tem: Image.fromarray(np.load(c)).save(P+'_chao.png')
 json.dump(dict(obst=[[v if isinstance(v,str) else round(v,2) for v in o] for o in d['obst']],chao=tem,**({'lumes':d['lumes']} if 'lumes' in d else {}),**({k:d[k] for k in('a','b','redonda','porta','caixas')} if 'caixas' in d else {})),open(P+'.json','w')); print(l,z.min(),z.max(),len(d['obst']),tem)
+if tem: from margem import filtra; filtra(l)   # ninguém pisa onde não há chão desenhado

@@ -67,7 +67,7 @@ Força 12; ou Lazúli e Trovisco no nível 15. Por isso vale a pena treinar mais
 
 A **3ª evolução é rara** no time do jogador: além da nota, pede uma coisa da história ou de um chefe opcional. Quem não chega nela continua crescendo na 2ª.
 
-## 2. Como se evolui (já está no jogo, com as nove formas que existem)
+## 2. Como se evolui (já está no jogo, com nove primeiras formas e seis segundas)
 
 - **Cinco atributos:** Vida, Força (golpes de corpo), Defesa, Rapidez e Saber (skills e cura).
 - **Um treino por nível.** O jogador escolhe o atributo. São sete treinos até o nível 8.
@@ -76,6 +76,22 @@ A **3ª evolução é rara** no time do jogador: além da nota, pede uma coisa d
   óbvio ganha um empurrão. A partir do nível 8, vence a maior nota. Dá para adiar.
 - **As outras três formas** do mesmo Feito abrem depois, com pedidos maiores e uma forma já treinada. Cada uma tem o seu nível, de 1 a 99 (`SISTEMA.md`, «A base e as formas»).
 - **A página Caminhos**, no menu: o óbvio aparece com nome e desenho; os outros são sombras com uma dica, e mostram os pedidos quando a nota passa da metade.
+
+### As segundas evoluções (as seis primeiras, uma por elemento)
+
+Cada primeira forma leva a **duas** segundas, e cada segunda recebe **três** primeiras. Ela pede a forma de onde se vem no **nível 20** (o que acontece perto do nível 21 da base), muito treino em dois atributos e uma coisa do
+convívio. Aparece em Caminhos assim que se tem uma das formas que levam a ela. Começa no nível 1 e já é mais forte; do mesmo tamanho, muito mais enfeitada.
+
+| Segunda | Vem de | Pede | Golpe | O que é |
+|---|---|---|---|---|
+| **Solvitral** (Fogo) | Rosácea, Fogaréu, Luzerna | Saber 8, Força 3, 45 lutas | Sol Pleno | ave que carrega um sol de vitral nas costas |
+| **Maresia** (Água) | Lazúli, Remanso, Trovisco | Força 6, Rapidez 5, 45 lutas | Ressaca | cavalo-marinho de quatro patas, com crina de onda |
+| **Trovaurora** (Céu) | Trovisco, Trovelão, Lazúli | Rapidez 7, Saber 3, 45 lutas | Aurora Boreal | carneiro-dragão de nuvem, com galhada de raio |
+| **Vulcasco** (Terra) | Fornalho, Carvalhão, Fogaréu | Defesa 6, Força 3, cansar no máximo 6 | Erupção | vulcãozinho de pernas |
+| **Matriarvo** (Folha) | Carvalhão, Fornalho, Remanso | Vida 5, Defesa 4, Laço 60 | Mata Viva | urso que leva uma mata nas costas |
+| **Estelume** (Luz) | Luzerna, Trovelão, Rosácea | Saber 7, Vida 4, Laço 70 | Céu Aberto | a lanterna que virou céu |
+
+`node tools/evolui.mjs` confere as ligações e mede em que nível um time comum chega à primeira segunda (22 a 26).
 
 **Exemplo: o Cobalto**
 
@@ -132,5 +148,5 @@ acende o forno por um instante e apaga, porque alguma coisa embaixo bebe o calor
 ## 5. A ordem de fazer
 
 1. ~~O total, os atributos, a nota e a página Caminhos.~~ Feito.
-2. As 1ªs evoluções que faltam e as 2ªs dos três times de começo.
+2. ~~As 2ªs dos três times de começo (seis).~~ Feito. Faltam as outras 1ªs e 2ªs.
 3. Nogueiral, com os Feitos, os chefes e os segredos dele. Depois, uma região por vez.

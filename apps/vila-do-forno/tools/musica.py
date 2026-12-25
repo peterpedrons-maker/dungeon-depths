@@ -152,6 +152,24 @@ def candeia(): # a cidade das lanternas: uma valsa de sanfona. No começo da mel
     F.canta('music_box',A,0,.75,.2,1); F.canta('accordion',A,0,.4,-.1); F.canta('accordion',A2,8,.68,-.05); F.terça('clarinet',A2,8,.4,.25); F.canta('flute',B,16,.75,.12); F.canta('accordion',B,16,.3,-.2); F.canta('flute',C,24,.6,.15); F.canta('accordion',C,24,.6,-.1); F.canta('music_box',C,24,.3,.35,1)
     F.bate('acoustic_guitar_nylon',0,32,[(1,.8,.8),(2,.8,.65)],60,.38,-.3); F.arpejo('orchestral_harp',0,32,[(0,1.5,0),(.5,1.2,1),(1.5,1.2,3),(2.5,1,2)],62,.34,.35,.6); F.baixo('acoustic_bass',0,32,[(0,2.4,0)],.62,36); F.cama('string_ensemble_1',16,32,60,.17,.1)
     F.tambor('ganza',8,32,'..x.x.',.08,.3); F.tambor('perc2',16,32,'....o.|......',.08,-.35); return F
+def torre(): # a Torre Afundada: água pingando numa caixa de música parada. É a valsa de Candeia, mais lenta, que alguém esqueceu tocando lá embaixo
+    F=faixa('torre',84,3,'Dm Am Bb F | Gm Dm A A7 | Dm C Bb F | Gm A Dm Dm | F C.E Dm Bb | Gm Dm A7 Dm',molha=.9,sala=2.8,alto=.9)
+    A='F5/2 E5/1 | C5/3 | D5/1 F5 Bb5 | A5/2 -/1 | G5/1 Bb5/.5 A5 G5/1 | F5/1 D5 A4 | C#5/2 E5/1 | A4/2 -/1'
+    B='F5/1 G5 A5 | G5/1.5 E5/.5 C5/1 | D5/1 F5 A5 | C6/2 A5/1 | Bb5/1 A5/.5 G5 D5/1 | E5/1 C#5 A4 | D5/3 | -/3'
+    C='C5/1 F5/.5 G5 A5/1 | G5/1.5 F5/.5 E5/1 | D5/1 F5 A5 | Bb5/1.5 A5/.5 F5/1 | D5/1 G5 Bb5 | A5/1.5 F5/.5 D5/1 | C#5/1 E5 G5 | D5/3'
+    F.canta('vibraphone',A,0,.8,.1,0,.6); F.canta('clarinet',B,8,.72,-.1); F.canta('vibraphone',B,8,.35,.3,0,.6); F.canta('music_box',C,16,.85,.2,1,.8); F.canta('accordion',C,16,.26,-.25)
+    F.arpejo('orchestral_harp',0,24,[(0,1.6,0),(.5,1.4,2),(1.5,1.4,1),(2,1.2,3)],60,.36,-.3,.8); F.arpejo('celesta',0,24,[(1.5,1,4),(2.75,1,5)],72,.16,.45,.9); F.baixo('contrabass',0,24,[(0,2.6,0)],.5,36,0,.3); F.cama('voice_oohs',8,24,57,.16,.1); F.cama('string_ensemble_2',0,24,52,.14,-.1)
+    F.tambor('perc2',0,24,'....o.|.o....|....o.|..o..o',.09,.35); F.tambor('bumbo2',8,24,'x.....',.14); return F
+def miudo(): # O Afogado: a mesma valsa, agora enorme e furiosa. Três por quatro do começo ao fim: é a dança da Dona Cira, e só ele se lembra
+    F=faixa('miudo',184,3,'Dm Dm Bb Bb | Gm Gm A A7 | Dm C Bb F | Gm A Dm Dm | F C Dm Bb | Gm C F A7 | Bb C Dm Am | Gm A Dm A7',molha=.5,sala=1.8,alto=1.08)
+    A='D5/1 F5 A5 | G5/1.5 F5/.5 E5/1 | F5/1 Bb5 D6 | C6/1.5 Bb5/.5 A5/1 | Bb5/1 G5 D5 | E5/1 F5 G5 | A5/2 C#6/1 | E6/2 C#6/1'; A2='D6/1 A5 F5 | E5/1 G5 C6 | D6/1.5 C6/.5 Bb5/1 | A5/2 F5/1 | G5/1 Bb5 D6 | C#6/1 E6 A5 | D6/3 | -/3'
+    B='C5/1 F5/.5 G5 A5/1 | G5/1.5 F5/.5 E5/1 | D5/1 F5 A5 | Bb5/1.5 A5/.5 F5/1 | D6/1 C6/.5 Bb5 G5/1 | E5/1 G5 Bb5 | A5/1.5 G5/.5 F5/1 | E5/2 C#5/1'
+    C='F5/1 Bb5 D6 | E6/1.5 D6/.5 C6/1 | A5/1 D6 F6 | E6/1.5 C6/.5 A5/1 | Bb5/1 D6 G6 | F6/.5 E6 C#6/1 A5 | D6/3 | C#6/1 E6 G6'
+    F.canta('french_horn',A,0,.95,-.1); F.canta('trombone',A,0,.45,.2,-1); F.canta('trumpet',A2,8,.8,.05); F.terça('french_horn',A2,8,.5,-.25); F.canta('music_box',B,16,1.3,.2,1,.7); F.canta('accordion',B,16,.6,-.15); F.cama('choir_aahs',16,24,57,.2); F.canta('string_ensemble_1',C,24,.95,.1); F.canta('trumpet',C,24,.6,-.1); F.cama('choir_aahs',24,32,60,.24)
+    F.bate('string_ensemble_1',0,16,[(1,.7,.7),(2,.7,.6)],60,.4,-.2,.01); F.bate('accordion',16,24,[(1,.7,.6),(2,.7,.5)],60,.3,-.3,.01); F.bate('string_ensemble_1',24,32,[(1,.7,.8),(2,.7,.7)],60,.42,-.2,.01); F.arpejo('cello',0,32,[(0,.45,0),(.5,.4,1),(1,.45,2),(1.5,.4,1),(2,.45,2),(2.5,.4,1)],48,.36,.3,.05); F.baixo('contrabass',0,32,[(0,2.4,0)],.6,36); F.baixo('timpani',0,16,[(0,1,0),(2,.8,1)],.42,36); F.baixo('timpani',24,32,[(0,1,0),(2,.8,1)],.42,36)
+    F.tambor('bumbo',0,16,'x.....|x...x.',.40); F.tambor('caixa',0,16,'..x.x.|..x.xo',.20); F.tambor('chimbal',0,32,'x.x.x.',.08,.3); F.tambor('ganza',16,24,'..x.x.',.10,.3); F.tambor('bumbo',24,32,'x.....|x...x.',.42); F.tambor('caixa',24,32,'..x.x.|..x.xx',.22)
+    for k in(0,8,24): F.tambor('prato',k,k+1,'x.....',.18,.2)
+    return F
 def luta():
     F=faixa('luta',154,4,'Em Em C D | Em Em C B | Em Em C D | Em Em C B | C D Bm Em | C D G B | Am Am Em Em | Am C B B7',molha=.28,sala=.9,alto=1.05)
     A='E5/.5 G5 B5 E5 -/.5 G5 A5 B5 | D6/.75 B5/.25 A5/.5 G5 E5/1 -/1 | C5/.5 E5 G5 C5 -/.5 E5 G5 C6 | A5/.75 F#5/.25 D5/.5 F#5 A5/1 -/1 | E5/.5 G5 B5 E5 -/.5 G5 A5 B5 | E6/.75 D6/.25 B5/.5 A5 G5/1 B5 | C6/.5 B5 A5 G5 E5 G5 A5 C6 | B5/2 D#5/1 F#5'
@@ -199,7 +217,7 @@ def descanso():
     F=faixa('descanso',92,4,'G C.G G',False,2.0,.8,.85,1.4); F.canta('music_box','B5/.5 A5 G5 D5/1 G5/.5 A5/1 | C6/.5 B5 G5 E5/1 A5/.5 G5/1 | G5/3',0,.75); F.arpejo('orchestral_harp',0,2,[(0,2,0),(1,2,1),(2,2,2),(3,1,1)],62,.5,-.3,.8); F.bate('orchestral_harp',2,3,[(0,3,1)],62,.5,-.3,.07,.8); return F
 def nivel():
     F=faixa('nivel',150,4,'G',False,1.2,.5,1,.6); F.canta('glockenspiel','D5/.33 G5 B5 D6/1.5',0,.7,.2,1); F.canta('trumpet','D5/.33 G5 B5 D6/1.2',0,.5); F.bate('orchestral_harp',0,1,[(1,1.5,1)],67,.5,-.2,.02,.5); return F
-TODAS=[titulo,vila,estrada,nogueiral,raizes,brejo,candeia,luta,chefe,ivo,resumo,vitoria,evolui,derrota,descanso,nivel]
+TODAS=[titulo,vila,estrada,nogueiral,raizes,brejo,candeia,torre,miudo,luta,chefe,ivo,resumo,vitoria,evolui,derrota,descanso,nivel]
 if __name__=='__main__':
     os.makedirs(OUT,exist_ok=True); quer=sys.argv[2:]; F=[f() for f in TODAS if not quer or f.__name__ in quer]
     with ThreadPoolExecutor(16) as p: list(p.map(baixa,sorted({(e[0],e[3]) for f in F for e in f.ev if e[0] not in BAT})))

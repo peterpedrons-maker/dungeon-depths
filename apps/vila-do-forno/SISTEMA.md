@@ -85,6 +85,22 @@ O que a pesquisa mostrou nos RPGs de turno que funcionam, e como ficou no nosso 
 - **Na grama,** uns fiapos passam na frente do pé; na terra, some o contorno preto de baixo.
 - **O passo** tem o ritmo do tamanho da perna de cada um (`tools/passos.py`), para o pé não escorregar.
 
+### Só se pisa onde há chão (pedido do Pedro)
+
+Ninguém anda em rio, água funda, vazio ou fora do cenário: nem o herói, nem os companheiros, nem os adversários, nem quem a luta reposiciona. A única água em que se anda é a **rasa** do brejo, e ela se vê: os pés somem dentro
+dela, com uma ondinha em volta. Ao empacotar um cenário, `tools/margem.py` tira sozinho todo ponto sem chão desenhado embaixo; e `node tools/limites.cjs` percorre cada ponto que se alcança, em todos os lugares e casas, e confere
+com o desenho. Lugar novo só entra com os dois limpos.
+
+### O que parece sólido é sólido (pedido do Pedro)
+
+Cerca, poste, mureta, vaso, canteiro, móvel: ninguém passa por cima. `node tools/solidos.cjs` lê a profundidade do cenário, marca tudo que há entre o joelho e a cintura e grava `public/<lugar>_solido.png`. Planta mole (junco, alga,
+cortina de chorão) se atravessa: a lista fica em `tools/moles_<lugar>.json`. Ele mesmo confere que nenhum caminho fechou. **Rodar sempre depois de redesenhar um lugar.**
+
+### Andar é liso (pedido do Pedro: «parece que está pulando»)
+
+O corpo sobe e desce 2 pontos ao andar e 3 ao correr, e não mais: a perna estica para o pé ficar no chão, em vez de o corpo afundar. O boneco e a câmera arredondam juntos, a pose não pisca entre duas direções, e encostar num
+canto faz deslizar. **Companheiro nunca atrapalha:** se o herói vem na direção dele, sai para o lado; se ficar na frente, fica transparente. `node tools/anda.cjs` mede tudo isto.
+
 ### Os companheiros sabem seguir (pedido do Pedro)
 
 - Cada um tem um lugar na trilha de quem vai na frente. Ele **corta caminho** quando dá para ir reto; quando não dá, vai pela trilha; e, fora dela, **procura a volta** (`comitiva`, em `mundo.js`).
@@ -138,6 +154,7 @@ Cada Feito tem cinco lugares: **arma**, **cabeça**, **corpo** e **dois amuletos
 | Girino, em Candeia | Garras de anzol · Testeira de âncora · Fitas de lume (320) | Chapéu de chuva, Tiara de vaga-lume, Galochas vermelhas, Colete de cortiça, Laço de rede, Toco de vela, Óculos escuros (230 a 280) |
 | **Só as variantes deixam** | **Garras de musgo** (Brejardo) · **Testeira de crosta** (Quebralodo) · **Fitas da noite** (Morcenoite) | |
 | Só as criaturas deixam | | Conta verde (Folhiço), vermelha (Faísco), azul (Nenúfa, Tiritico), de âmbar (Folhipê, Morcefolha) |
+| Torre Afundada | | Elmo de escafandro (baú), Boia (O Afogado) e a **Pérola negra** (Nanquim, o chefe secreto) |
 | Baús, segredos e história | | Pena leve, Gorro, Raminho de hortelã, **Emenda de ouro**, **Potinho de luz**, Lenço azul (o mascarado), Cachecol do Tiritão |
 
 **Cada criatura deixa a sua peça** (`deixa`, em `MATO`): 4,5% por adversário vencido, 10% nas variantes, no máximo uma por luta.
@@ -151,6 +168,7 @@ reforçam um atributo. O mesmo amuleto não entra duas vezes no mesmo Feito.
 - **Cada forma** tem o seu nível, também de 1 a 99, e começa no 1. Em uso, ganha a mesma experiência que a base; guardada, espera.
 - **O que o nível da forma dá:** ele soma nos dois atributos que a forma pede, e o golpe dela ganha uma estrela (+10%) nos níveis 5, 15, 30, 50 e 75.
 - **A primeira forma** vem pela nota, a partir do nível 8 da base (`BICHOS.md`). **As outras três** abrem quando tudo o que pedem estiver cumprido: 1,5, 2 e 2,5 vezes os pedidos, e uma forma qualquer no nível 5, 12 e 20.
+- **As segundas evoluções** saem das primeiras: pedem uma delas no nível 20 e treino de verdade (`BICHOS.md`).
 - **Trocar** é no menu, em Caminhos, quando quiser, inclusive voltar para a base. Na luta, não.
 - A cada cinco vitórias, um "cansou" é perdoado: ninguém perde um caminho para sempre.
 - Os adversários continuam com um nível só. `node tools/formas.cjs` confere tudo isto.
@@ -190,6 +208,9 @@ A lógica é a de Digimon World 3: lá, uma criatura já evoluída aparece cedo 
 | Brejardo (verde e azul, Água) | Galhardo | brejo, 18–21 | Garras de musgo |
 | Quebralodo (verde-lodo, Terra) | Quebranoz | brejo, 17–21 | Testeira de crosta |
 | Morcenoite (roxa, Luz) | Morcefolha | Candeia, 20–21 | Fitas da noite |
+
+**Os da Torre Afundada (22–24):** Escafolume (mergulhador de lanterna), Jacandeia (o Jacandil crescido, com a cauda de candelabro), Caramparina (caramujo com uma lamparina no lugar da casca) e Medulume (água-viva que flutua). Cada um deixa uma
+peça: Concha azul, Couraça de brasa, Cúpula de abajur e Véu de medusa.
 
 ## A dificuldade
 

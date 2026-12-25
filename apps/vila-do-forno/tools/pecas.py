@@ -17,7 +17,8 @@ for i,n in enumerate(sorted(glob.glob(G+'_g?.png'))):
     for p in (p for p in J['pecas'] if p['g']==i):
         x0,y0,x1,y1=p['caixa']; s=np.s_[y0:y1,x0:x1]; m=zt[s]-z[s]>.12
         if m.sum()<12: continue
-        zz,cc=z[s].copy(),c[s].copy(); ve=m&(abs(z[s]-zf[s])<.3); u=ve&~fim[s]; cc[u]=f[s][u]; ruim+=(m&(zf[s]>z[s]+.6)).sum()
+        zz,cc=z[s].copy(),c[s].copy(); ve=m&(abs(z[s]-zf[s])<.3); u=ve&~fim[s]; baixa=str(p.get('nome')).startswith('agua') and p['nome']!='agua1'; cc[u]=cc[u] if baixa else f[s][u];   # a água de baixo guarda a própria cor: na frente ela ainda está coberta pela de cima
+        ruim+=(m&(zf[s]>z[s]+.6)).sum()
         # o que ficou escondido dentro da copa vizinha não pegou luz nenhuma: ali entra a folhagem iluminada da própria peça, copiada em bloco de um lugar ao lado
         lu=cc.mean(-1).astype(float); q=lambda v:np.asarray(Image.fromarray(np.pad(v,3,'edge').astype('f4')).resize((v.shape[1]//5+2,v.shape[0]//5+2),Image.BOX).resize((v.shape[1]+6,v.shape[0]+6),Image.BILINEAR))[3:-3,3:-3]; me=q(np.where(m,lu,0))/np.maximum(q(m*1.),.05); cla=u&(me>30); esc_=m&~ve&((me<.5*lu[u].mean() if u.any() else False)|(lu<14))
         if esc_.any() and cla.sum()>200:
@@ -32,7 +33,13 @@ for i,n in enumerate(sorted(glob.glob(G+'_g?.png'))):
                     if not ok.any(): break
                     cc[yy[ok],xx[ok]]=cc[yy[ok]+dy,xx[ok]+dx]; e_[yy[ok],xx[ok]]=False
                 if baixo and e_.any(): yy,xx=np.nonzero(e_); cc[yy,xx]=np.array([74,48,40])+((xx*7+yy*3)%5)[:,None]*4
-        o=cresce(ve,1)&~m&(zf[s]>z[s].min()); o&=fim[s]|(abs(f[s].astype(int)-k[s]).sum(-1)>40); cc[o]=f[s][o]; zz[o]=zf[s][o]-.01; q_=o; m=m|o   # a linha escura em volta sai junto com a peça
+        o=cresce(ve,1)&~m&(zf[s]>z[s].min()); o&=(not baixa)&(fim[s]|(abs(f[s].astype(int)-k[s]).sum(-1)>40)); 
+        if p.get('nome')=='agua1':   # pelas frestas dela se vê a água de baixo na sombra: esses pontos são dela, e somem com ela
+            for g2 in(1,2): c2,z2=cor(f'{G}_g{g2}')[s],prof(f'{G}_g{g2}')[s]; o|=cresce(m,9)&~m&(zt[s]-z2>.12)&(zt[s]-zf[s]>.1)&(zf[s]>z[s].min()-9)&(abs(f[s].astype(int)-c2).sum(-1)>36)
+            frente_=np.minimum(*[prof(f'{G}_g{g2}')[s] for g2 in(1,2)])-.02
+        cc[o]=f[s][o]; zz[o]=(np.minimum(zf[s]-.01,frente_) if p.get('nome')=='agua1' else zf[s]-.01)[o]; q_=o; m=m|o
+        if p.get('nome')=='agua1': k_=zz>zf[s]+.3; zz[k_]=(np.minimum(zf[s],frente_)-.02)[k_]   # a de cima está sempre na frente do que se vê por dentro dela
+          # a linha escura em volta sai junto com a peça
         ys,xs=np.where(m); a,b_,d,e=ys.min(),ys.max()+1,xs.min(),xs.max()+1; tem[s]|=m; L.append((p,x0+d,y0+a,cc[a:b_,d:e],zz[a:b_,d:e],m[a:b_,d:e],q_[a:b_,d:e]))
 # o que é alto na imagem da frente e nenhuma peça cobriu? (tem de ser quase nada)
 falta=(zt-zf>.3)&~tem; print(l,'peças',len(L),'· sem dono',falta.sum(),'· fora do lugar',ruim,'· pixels sem luz trocados',tr)

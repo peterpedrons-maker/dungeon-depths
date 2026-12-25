@@ -1,3 +1,4 @@
+import os
 from spr import *
 # ── A ANATOMIA ── cada bicho é UM corpo: o tronco são volumes fundidos (lombo), as patas nascem dele (quatro, dois, bracos), e barriga, meias e máscara são pintura na pele (r.P)
 esf=lambda x,z:np.array([x,math.sqrt(max(.05,1-x*x-z*z)),z])
@@ -10,6 +11,7 @@ def pata(r,m,c,q,dedos=3,garra=None):   # a pata, com os dedos marcados
         d=(i-(dedos-1)/2)*q*.62; r.E(m,(x+d,y+q*1.0-abs(d)*.18,z-q*.12),(q*.40,q*.48,q*.44),liga=.35)
         if garra: r.C(garra,(x+d,y+q*1.34-abs(d)*.2,z-q*.1),(x+d*1.12,y+q*1.85-abs(d)*.2,z-q*.42),q*.22,q*.08,liga=.3)
 PASSADA=[1.0]   # quanto o passo se alonga ao andar (folha.py)
+def firma(a): return 1-.22*(1-cos(a))   # a perna estica um pouco para o pé ficar no chão, em vez de o corpo inteiro afundar a cada passo (pedido do Pedro: «parece que está pulando»)
 def vai(k): return 2/pi*np.arcsin(np.clip(sin(k),-1,1))   # o pé que está no chão recua sempre a mesma medida por quadro: é o que o prende ao chão enquanto o corpo passa
 def quatro(r,b,ph,w,m,pe,sx,sy,z,ru,rd,q,passo=5,alto=2.0,meia=None,coxa=1.0,garra=None,dedos=3,cor=None):
     # quatro patas de verdade: ombro ou coxa, joelho que dobra, canela fina e a pata
@@ -24,7 +26,7 @@ def quatro(r,b,ph,w,m,pe,sx,sy,z,ru,rd,q,passo=5,alto=2.0,meia=None,coxa=1.0,gar
 def dois(r,hz,sp,m,pe,ph,amp,L,ru,rd,q,meia=None,dedos=3,sapato=False,abre=0):
     # duas pernas: coxa, joelho, canela e pé (ou sapato, com sola)
     for s in(-1,1):
-        k=ph+(0 if s>0 else pi); a=vai(k)*min(max(.80,amp),amp*PASSADA[0]); l=max(0,cos(k))*amp*3.2; H=(s*sp,0,hz); F=(s*(sp+abre),sin(a)*L,hz-cos(a)*L+l); J=((H[0]+F[0])/2+s*.2,(H[1]+F[1])/2+.5+l*.7,(H[2]+F[2])/2+l*.25)
+        k=ph+(0 if s>0 else pi); a=vai(k)*min(max(.80,amp),amp*PASSADA[0]); l=max(0,cos(k))*amp*3.2; H=(s*sp,0,hz); F=(s*(sp+abre),sin(a)*L,hz-firma(a)*L+l); J=((H[0]+F[0])/2+s*.2,(H[1]+F[1])/2+.5+l*.7,(H[2]+F[2])/2+l*.25)
         with r.membro():
             r.C(m,H,J,ru,(ru+rd)/2,tex=folds(6,.25) if sapato else None); r.C(m,J,F,(ru+rd)/2,rd)
             if sapato: r.C(pe,(F[0]*.99+J[0]*.01,F[1]*.72+J[1]*.28,F[2]*.72+J[2]*.28),(F[0],F[1],F[2]+q*.4),rd*1.14,rd*1.22); r.E(pe,(F[0],F[1]+q*.45,F[2]+q*.18),(q*.92,q*1.42,q*.74),liga=1.2); r.E('basalt',(F[0],F[1]+q*.45,F[2]-q*.36),(q*.94,q*1.46,q*.26),liga=.2)
@@ -62,7 +64,7 @@ def orelha(r,s,a,b,m,dentro,ra,rb,fundo=.8):   # orelha com o lado de dentro pin
 def legs(r,w,hip,sp,m,boot,L=9,rad=2.3,ph=0,amp=.0,foot=(2.5,3.6,2.1)):
     for s in(-1,1):
         a=vai(ph+(0 if s>0 else pi))*min(max(.80,amp),amp*PASSADA[0]); lift=max(0,cos(ph+(0 if s>0 else pi)))*amp*3.2
-        r.push((s*sp,0,hip)); fy,fz=sin(a)*L,-cos(a)*L+lift; r.C(m,(0,0,0),(0,fy*.8,fz*.72),rad+.25,rad,6,tex=folds()); r.C(boot,(0,fy*.75,fz*.68),(0,fy,fz+1.4),rad*.98,rad*1.02,4); r.E(boot,(0,fy+1.1,fz+1.5),foot); r.pop()
+        r.push((s*sp,0,hip)); fy,fz=sin(a)*L,-firma(a)*L+lift; r.C(m,(0,0,0),(0,fy*.8,fz*.72),rad+.25,rad,6,tex=folds()); r.C(boot,(0,fy*.75,fz*.68),(0,fy,fz+1.4),rad*.98,rad*1.02,4); r.E(boot,(0,fy+1.1,fz+1.5),foot); r.pop()
 def arms(r,sx,sz,up,hand,ph=0,amp=0,L=8,rad=1.9,hr=2.1,out=.28,bend=.25,cuff=None):
     for s in(-1,1):
         if FESTA[0]:
@@ -667,6 +669,8 @@ def pavio(ph=0,w=1,t=0):   # Pavio: um vaga-lume muito velho e muito educado, de
     r.push((0,1.2,24.6),(.10+GESTO.get('cab',0),0,sin(ph)*.03*w)); R=np.array([7.4,6.8,6.4]); r.E('boot',(0,0,0),R,lit=True,b=.7); r.E('cream',(0,1.4,-.8),(6.4,6.2,5.4),lit=True,b=.1,liga=1.2); [r.C('hairS',(s*.4,7.2,-2.6),(s*5.0,5.8,-4.4),1.3,.3,bright=.4,liga=.4) for s in(-1,1)]; [r.C('hairS',(s*4.8,5.4,3.2),(s*1.6,7.0,2.4),.9,.6,bright=.4,liga=.2) for s in(-1,1)]; r.E('brown',(0,7.4,-1.4),(1.0,.8,.8),liga=.2)
     for s in(-1,1): n=np.array([s*.46,.86,.02]); r.eye(np.array([0,1.4,-.8])+n*np.array([6.4,6.2,5.4]),n,'velho'); r.C('boot',(s*2.2,.6,5.4),(s*4.4,1.8,9.4),.8,.6,bright=.8); r.C('boot',(s*4.4,1.8,9.4),(s*7.4,3.4,9.0+sin(t+s)*.6),.6,.5,bright=.8); r.E('glow',(s*7.8,3.6,9.0+sin(t+s)*.6),1.2,b=.6,lit=True,liga=.2)
     r.E('basalt',(0,-.4,5.4),(6.4,6.2,1.0),b=.3,liga=.4); r.E('basalt',(0,-.6,6.0),(4.8,4.6,5.4),clip=[((0,0,-1),0)],b=.3,liga=.5); r.P('red',(0,-.6,6.8),(6,6,1.0),sobre='basalt'); r.pop(); r.pop(); return r
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'bichos_torre.py')).read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'bichos_segundas.py')).read())
 # cada folha tem seis personagens de 8 direções; o número do personagem no jogo é folha×6 + linha
 FOLHAS=dict(gente=[lia,nico,tome,bras,jatoba,pinho],
  feitos1=[vitral,rosacea,cobalto,lazuli,trisco,trovisco],      # o time ofensivo
@@ -677,10 +681,12 @@ FOLHAS=dict(gente=[lia,nico,tome,bras,jatoba,pinho],
  mato3=[tiritico,tiritao,besolume,morcefolha],
  gente2=[ivo,ola,filo,damiao,cira,anselmo],
  mato4=[axolume,taboruga,jacandil,libelim,sapolume,lodim],     # o brejo de Candeia
- gente3=[girino,nina,pavio])   # As Raízes: Tiritão é o chefe, o único fora da régua dos tamanhos
-BICHOS=[f for n in('feitos1','feitos2','feitos3','mato','mato2','mato3','mato4') for f in FOLHAS[n]]
+ gente3=[girino,nina,pavio],
+ mato5=[escafolume,jacandeia,caramparina,medulume,miudo,nanquim],     # a Torre Afundada
+ feitos4=[solvitral,maresia,trovaurora,vulcasco,matriarvo,estelume])   # as primeiras 2ªs evoluções do time   # As Raízes: Tiritão é o chefe, o único fora da régua dos tamanhos
+BICHOS=[f for n in('feitos1','feitos2','feitos3','mato','mato2','mato3','mato4','mato5','feitos4') for f in FOLHAS[n]]
 # ── A RÉGUA DOS TAMANHOS ── quanto cada figura cresce na célula do mapa, para todas caberem no mesmo padrão (em pixels):
 #   gente 54 a 61 de altura · os Feitos, em QUALQUER fase, têm quase o mesmo tamanho: até 45, e as evoluções no máximo 50 (pedido do Pedro:
 #   evoluir deixa mais forte e mais detalhado, não maior)
 # ao criar uma figura: ponha 1.0 aqui, desenhe, rode mede.py e acerte até ele aprovar
-ESCALA={'lia': 1.25, 'nico': 1.24, 'tome': 1.45, 'bras': 1.54, 'jatoba': 1.42, 'pinho': 1.4, 'vitral': 1.02, 'rosacea': 0.95, 'cobalto': 1.09, 'lazuli': 1.04, 'trisco': 1.2, 'trovisco': 1.1, 'telhinho': 1.25, 'fornalho': 0.9, 'capim': 1.23, 'remanso': 1.11, 'nuvelo': 1.23, 'trovelao': 1.04, 'bolota': 1.1, 'carvalhao': 0.85, 'lumari': 1.3, 'luzerna': 1.09, 'tamico': 1.13, 'fogareu': 0.95, 'ourico': 1.22, 'lontra': 1.22, 'esquilo': 1.12, 'toupeira': 1.31, 'coruja': 1.31, 'lebre': 1.14, 'galhim': 1.17, 'galhardo': 0.97, 'caranoz': 1.16, 'quebranoz': 1.17, 'sapumelo': 1.1, 'bicatoco': 1.22, 'tiritico': 1.14, 'tiritao': 1.21, 'besolume': 1.25, 'morcefolha': 1.13, 'ivo': 1.36, 'ola': 1.36, 'filo': 1.39, 'damiao': 1.42, 'axolume': 1.18, 'taboruga': 1.18, 'jacandil': 1.2, 'libelim': 1.32, 'sapolume': 1.15, 'lodim': 1.3, 'cira': 1.38, 'anselmo': 1.42, 'girino': 1.38, 'nina': 1.3, 'pavio': 1.2}
+ESCALA={'lia': 1.25, 'nico': 1.24, 'tome': 1.45, 'bras': 1.54, 'jatoba': 1.42, 'pinho': 1.4, 'vitral': 1.02, 'rosacea': 0.95, 'cobalto': 1.09, 'lazuli': 1.04, 'trisco': 1.2, 'trovisco': 1.1, 'telhinho': 1.25, 'fornalho': 0.9, 'capim': 1.23, 'remanso': 1.11, 'nuvelo': 1.23, 'trovelao': 1.04, 'bolota': 1.1, 'carvalhao': 0.85, 'lumari': 1.3, 'luzerna': 1.09, 'tamico': 1.13, 'fogareu': 0.95, 'ourico': 1.22, 'lontra': 1.22, 'esquilo': 1.12, 'toupeira': 1.31, 'coruja': 1.31, 'lebre': 1.14, 'galhim': 1.17, 'galhardo': 0.97, 'caranoz': 1.16, 'quebranoz': 1.17, 'sapumelo': 1.1, 'bicatoco': 1.22, 'tiritico': 1.14, 'tiritao': 1.21, 'besolume': 1.25, 'morcefolha': 1.13, 'ivo': 1.36, 'ola': 1.36, 'filo': 1.39, 'damiao': 1.42, 'axolume': 1.18, 'taboruga': 1.18, 'jacandil': 1.2, 'libelim': 1.32, 'sapolume': 1.15, 'lodim': 1.3, 'cira': 1.38, 'anselmo': 1.42, 'girino': 1.38, 'nina': 1.3, 'pavio': 1.2, 'escafolume': 1.19, 'jacandeia': 1.12, 'caramparina': 1.26, 'medulume': 1.42, 'miudo': 1.14, 'nanquim': 1.12, 'solvitral': 1.1, 'maresia': 1.19, 'trovaurora': 1.19, 'vulcasco': 1.27, 'matriarvo': 1.16, 'estelume': 1.1}

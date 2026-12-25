@@ -20,7 +20,7 @@ def acoes():
 # AS POSES COM GESTO (acoes2.png): 0-7 corre · 8-15 gira de verdade, uma volta · 16-20 patada (arma, alto, desce, fim, volta) · 21-24 morde (abre, bote, fecha, sacode) · 25-27 cabeçada ou bicada
 # 28-32 sopra (puxa o ar, cheio, solta, solta, fim) · 33-38 conjura (encolhe, ergue, segura, segura, lança, volta) · 39-44 dança · 45 bola · 46 no ar · 47 mergulho · 48 tomba
 def acoes2(f):
-    r=[]; p=-1 if lado(f)<4 else 1; l=-p; q=.35 if f.__name__=='tiritao' else 1   # p = o lado de quem está perto da tela
+    r=[]; p=-1 if lado(f)<4 else 1; l=-p; q=.35 if f.__name__ in('tiritao','miudo','nanquim') else 1   # p = o lado de quem está perto da tela
     def A(ph,w,t,rx=0,ry=0,rz=0,y=0,z=0,ex=1,ez=1,o=0,yaw=0,**g): r.append((f,ph,w,t,lado(f)+yaw,((rx,ry,rz),(0,y*q,z*q),(ex,ex,ez)),o,None,g))
     B=lambda a,b:{p:a,l:b}; M=lambda a,b=None:{p:a,**({l:b} if b else {})}
     for k in range(8): r.append((f,2*pi*k/8,1.45,0,lado(f)))
@@ -34,7 +34,7 @@ def acoes2(f):
     A(0,0,0,ex=1.0,ez=.86,z=1.5,cab=-.60,o=1,encolhe=1,braco=B(1.1,1.1)); A(-pi/2,1.2,0,rx=.24,z=3,y=1,ez=1.05,cab=.10,boca=1,braco=B(2.1,1.8),mao=M((7,7),(6,6)),asa=1.1); A(-pi/2,1.0,0,rx=-.46,z=4,y=2,cab=.35,braco=B(1.5,1.3),mao=M((7,2),(6,2)),asa=.2); A(pi/2,.9,0,rx=.46,ry=.24,y=-5,z=3.5,cab=.35,o=2,boca=1,braco=B(1.9,-.9),mao=M((3,7),(2,5)),asa=.9)
     return r
 LADO=1.6   # na luta, um de frente para o outro: quase de perfil (2 = perfil), com o rosto ainda à vista
-def lado(f): return 8-LADO if any(f in FOLHAS[n] for n in('mato','mato2','mato3','mato4')) else LADO
+def lado(f): return 8-LADO if any(f in FOLHAS[n] for n in('mato','mato2','mato3','mato4','mato5')) else LADO
 # a comemoração da menina e do menino, de frente: 0-7 pula com os dois braços · 8-11 soco no ar · 12-13 acena, para o fim
 def festa(f):
     r=[]; A=lambda ph,w,t,bd,be,g=0,z=0,ex=1,ez=1,o=0,rx=0,ry=0,yaw=.45: r.append((f,ph,w,t,yaw,((rx,ry,0),(0,0,z),(ex,ex,ez)),o,(bd,be,g)))

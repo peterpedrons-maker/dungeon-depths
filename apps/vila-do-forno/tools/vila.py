@@ -453,6 +453,10 @@ if PECA:
     ficam={p['id'] for p in L_ if p['g']==int(PECA[1:])}
     for k,obs in PECAS.items():
         for o in obs: o.visible_camera=k in ficam
+    ag_=[NOME[k] for k in ficam if str(NOME.get(k)).startswith('agua')]
+    for k,n_ in NOME.items():   # a água de baixo se desenha sem a de cima: quando ela aparece, a outra já desceu, e a luz chega
+        if ag_ and n_.startswith('agua') and n_<min(ag_):
+            for o in PECAS[k]: o.hide_render=True
 json.dump(dict(obst=OBST,ppm=PPM,W=W,H=H,cy=CY,pecas=L_),open(OUT+'.json','w'))
 if 'lista' in A: sys.exit()
 bpy.ops.render.render(write_still=True)

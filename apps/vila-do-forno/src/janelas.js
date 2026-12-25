@@ -18,6 +18,17 @@ export const criaHeroi = ({ boneco, pinteHeroi }) => abreJanela((j, fecha) => {
 
 const barra = (v, m, cl = '') => { const b = el('span', 'vida ' + cl), n = el('span'); n.style.width = Math.min(100, (100 * v) / m) + '%'; b.append(n); return b; };
 const hora = (s) => `${Math.floor(s / 3600)}h ${String(Math.floor(s / 60) % 60).padStart(2, '0')}min`;
+// o que se leva por causa da história: não se vende e não se gasta sozinho
+const IMPORTANTES = [
+  ['brasa', 'A Brasa', 'Nunca apaga. O Brás não quis dizer por quê.', () => true],
+  ['tabua', 'Terceira tábua', 'Tem opinião. Embaixo, riscado: «B + C, primeira dança».', (e) => e.barco.tabua && !e.barco.pronto],
+  ['breu', 'Breu do bom', 'Gruda em tudo, menos em Quebralodo.', (e) => e.barco.breu && !e.barco.pronto],
+  ['mapa', 'O caminho da torre', 'Três pedras à esquerda, a torta, e nunca a quarta.', (e) => e.barco.rota],
+  ['lata', 'Latinha de óleo', 'Para o que range, emperra ou reclama.', (e) => e.torre.lata],
+  ['jarra', 'Óleo do Farol', 'Pesado, dourado, e cheira a sábado. É para a Candeia-Mãe.', (e) => e.torre.chefe && !e.torre.oleo],
+  ['lente', 'Lente do Farol', 'Rachada bem no meio. Em Vidraça, sabem emendar.', (e) => e.torre.chefe],
+  ['chave', 'Chave da casa sem porta', 'Quando a porta aparecer, você já tem a chave.', (e) => e.torre.nanquim],
+];
 export const menuJogo = ({ estado, boneco, lugar, i = 0, aba: aba0 = 'Time', guarda }) => abreJanela((j, fecha) => {
   let aba = aba0, quem = i, item = null, lugarEq = 'cabeca'; const caixa = el('div', 'rpg'), nav = el('nav'), corpo = el('div', 'corpo');
   const PAG = {
@@ -45,17 +56,18 @@ export const menuJogo = ({ estado, boneco, lugar, i = 0, aba: aba0 = 'Time', gua
       const lista = el('div', 'trio-abas'); estado.time.forEach((f, k) => { const b = botao('', '', () => { quem = k; voz(R.figDe(f), { v: 0.7 }); mostra(); }); b.append(rosto(R.figDe(f)), el('span', '', R.nomeDe(f))); b.setAttribute('aria-pressed', k === quem); b.dataset.e = R.dados(f).el; lista.append(b); });
       const f = estado.time[quem], ul = el('ul', 'golpes caminhos'), tem = Object.keys(f.formas).length, v = tem ? f.forma : R.viraria(f), B = R.PARCEIROS[f.id], usar = (id) => (f.forma === id ? el('small', 'pede', 'em uso') : botao('Usar', 'mini', () => { R.usa(f, id); som.toca('ganhou'); voz(R.figDe(f), { t: 0.12 }); guarda(); mostra(); }, 'evoluir', null));
       if (tem) { const li = el('li', f.forma ? '' : 'hoje'), t = el('div'); li.dataset.e = B.el; t.append(el('b', '', B.nome), el('i', '', `nível ${f.nivel}`), barra(f.xp, R.xpPara(f.nivel), 'xp'), el('small', '', 'A base. Cresce sempre, em qualquer forma, e dá os treinos.'), usar(null)); li.append(foto(B.fig), t); ul.append(li); }
-      for (const c of R.caminhos(f)) {
+      const segs = R.segundas(f), linhaCaminho = (c) => {
         const x = R.FORMAS[c.id], li = el('li', c.id === v ? 'hoje' : ''), im = foto(x.fig), t = el('div'), mostraTudo = c.obvio || c.nota >= 0.5, sabe = c.obvio || c.minha; if (!sabe) im.classList.add('sombra'); else li.dataset.e = x.el;
         if (c.minha) { const q = f.formas[c.id]; t.append(el('b', '', x.nome), el('i', '', `nível ${q.nivel}`), barra(q.xp, R.xpPara(q.nivel), 'xp'), el('small', '', `${x.papel}. ${R.GOLPES[x.golpe].nome} ${'★'.repeat(R.estrelas(f, c.id))} · cresce em ${R.cresce(c.id).map(([k]) => R.PEDIDO[k]).join(' e ')}`), usar(c.id)); }
-        else { t.append(el('b', '', sabe ? x.nome : '???'), el('i', '', `${Math.floor(c.nota * 100)}%`), barra(c.nota, 1, 'xp'), el('small', '', x.dica)); if (mostraTudo) t.append(el('small', 'pede', c.pedidos.map((p) => `${R.PEDIDO[p.k]} ${p.k === 'cansou' ? `${p.pede} (cansou ${p.tem})` : `${Math.min(p.tem, p.pede)}/${p.pede}`}`).join(' · '))); }
-        li.append(im, t); ul.append(li);
-      }
-      corpo.replaceChildren(lista, el('p', '', tem ? 'A base e cada forma têm o seu próprio nível. A forma em uso ganha a mesma experiência que a base. As outras formas abrem quando tudo o que pedem estiver cumprido.' : 'A cada nível, um treino. A nota é a média do que já foi cumprido: vence a maior, a partir do nível ' + R.NV_EVOLUI + '. Se fosse hoje, seria o caminho marcado.'), ul);
+        else { t.append(el('b', '', sabe ? x.nome : '???'), el('i', '', `${Math.floor(c.nota * 100)}%`), barra(c.nota, 1, 'xp'), el('small', '', x.dica)); if (mostraTudo) t.append(el('small', 'pede', c.pedidos.map((p) => `${p.nome ?? R.PEDIDO[p.k]} ${p.k === 'cansou' ? `${p.pede} (cansou ${p.tem})` : `${Math.min(p.tem, p.pede)}/${p.pede}`}`).join(' · '))); }
+        li.append(im, t); return li;
+      };
+      ul.append(...R.caminhos(f).map(linhaCaminho)); const ul2 = el('ul', 'golpes caminhos'); ul2.append(...segs.map(linhaCaminho));
+      corpo.replaceChildren(lista, el('p', '', tem ? 'A base e cada forma têm o seu próprio nível. A forma em uso ganha a mesma experiência que a base. As outras formas abrem quando tudo o que pedem estiver cumprido.' : 'A cada nível, um treino. A nota é a média do que já foi cumprido: vence a maior, a partir do nível ' + R.NV_EVOLUI + '. Se fosse hoje, seria o caminho marcado.'), ul, ...(segs.length ? [el('h2', '', 'Segunda evolução'), ul2] : []));
     },
     Mochila() {
       const ul = el('ul', 'golpes'); for (const [id, x] of Object.entries(R.ITENS)) { const li = el('li'); li.append(comIco(id, x.nome), el('i', 'quanto', `×${estado.itens[id] ?? 0}`), el('small', '', x.diz)); if (!estado.itens[id]) li.classList.add('sem'); if (id === 'fruta' && estado.itens[id] && estado.time.some((f) => f.vida !== null)) li.append(botao(item ? 'Dar para quem?' : 'Usar', 'mini', () => { item = item ? null : id; mostra(); })); ul.append(li); }
-      corpo.replaceChildren(el('h2', '', 'Mochila'), comIco('moeda', `${estado.moedas} moedas`, 'grana'), ul); if (item) { const l = el('div', 'trio-abas'); for (const f of estado.time) { const b = botao('', '', () => { const n = R.vidaDe(f) + Math.round(R.vidaMax(f) / 2); f.vida = n >= R.vidaMax(f) ? null : n; estado.itens.fruta--; som.toca('come'); som.toca('bom', { t: 0.25 }); R.muda(f, 'laco', 2); item = null; guarda(); mostra(); }, null, null); b.disabled = f.vida === null; b.append(rosto(R.figDe(f)), el('span', '', `${R.nomeDe(f)} ${R.vidaDe(f)}/${R.vidaMax(f)}`)); l.append(b); } corpo.append(l); }
+      corpo.replaceChildren(el('h2', '', 'Mochila'), comIco('moeda', `${estado.moedas} moedas`, 'grana'), ul); const im = IMPORTANTES.filter(([, , , tem]) => tem(estado)); if (im.length) { const l = el('ul', 'golpes'); for (const [i, n, d] of im) { const li = el('li'); li.append(comIco(i, n), el('small', '', d)); l.append(li); } corpo.append(el('h2', '', 'Coisas importantes'), l); } if (item) { const l = el('div', 'trio-abas'); for (const f of estado.time) { const b = botao('', '', () => { const n = R.vidaDe(f) + Math.round(R.vidaMax(f) / 2); f.vida = n >= R.vidaMax(f) ? null : n; estado.itens.fruta--; som.toca('come'); som.toca('bom', { t: 0.25 }); R.muda(f, 'laco', 2); item = null; guarda(); mostra(); }, null, null); b.disabled = f.vida === null; b.append(rosto(R.figDe(f)), el('span', '', `${R.nomeDe(f)} ${R.vidaDe(f)}/${R.vidaMax(f)}`)); l.append(b); } corpo.append(l); }
     },
     Mapa() { corpo.replaceChildren(...paginaMapa({ estado, boneco, guarda })); },
     Personagem() { const c = el('canvas', 'boneco'); c.width = c.height = 96; boneco(c, estado.heroi.fig, 0, 8); const l = el('dl', 'dados'); for (const [a, b] of [['Lugar', lugar], ['Tempo de viagem', hora(estado.tempo)], ['Lutas vencidas', estado.vitorias], ['Moedas', estado.moedas], ['Leva', estado.forno ? 'o que sobrou da Brasa do Forno' : 'a Brasa do Forno, para Nogueiral']]) { const dt = el('dt'); dt.append(comIco({ Lugar: 'lugar', 'Tempo de viagem': 'relogio', 'Lutas vencidas': 'trofeu', Moedas: 'moeda', Leva: 'brasa' }[a], a)); l.append(dt, el('dd', '', String(b))); } const d = el('div', 'status'); d.append(c, el('h2', '', estado.heroi.nome), l); corpo.replaceChildren(d); },
