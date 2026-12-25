@@ -19,6 +19,7 @@ for (const q of quais.split(',')) {
       const mede = (sombra) => { const ts = []; for (let k = 0; k < 14; k++) { if (sombra) { sc.traverse((l) => { if (l.isLight && l.castShadow) l.shadow.needsUpdate = true; }); r.shadowMap.needsUpdate = true; } r.setRenderTarget(rt); r.clear(); const t = performance.now(); o.call(r, sc, cam); le(); ts.push(performance.now() - t); } return ts.sort((a, b) => a - b)[4]; };
       le(); const c0 = r.info.render.calls; o.call(r, sc, cam); const c = r.info.render.calls - c0;
       const q9 = window.__c6sombra?.quantos.value; let sem = 0; if (q9) { const x = q9.x; q9.x = 0; sem = +mede(false).toFixed(1); q9.x = x; }
+      if (window.__velha) { for (const m of window.__velha) m.visible = false; sem = +mede(false).toFixed(1); for (const m of window.__velha) m.visible = true; }
       ok({ semFogos: sem, px: [rt.width, rt.height], desenhos: c, ms: +mede(false).toFixed(1), comSombra: +mede(true).toFixed(1), luzesComSombra: (() => { let n = 0; sc.traverse((l) => { if (l.isLight && l.castShadow && l.intensity > 0) n++; }); return n; })() }); }; }));
   console.log(porta, q, JSON.stringify(r));
 }

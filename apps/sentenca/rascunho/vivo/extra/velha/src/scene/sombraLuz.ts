@@ -60,6 +60,7 @@ export class Sombra9 {
       ...o,
     });
     Object.assign(m.uniforms, { uF: this.fogos, uB: this.caixas, uQ: this.corpo, uK: this.forca, uO: this.origem });
+    ((globalThis as any).__velha ??= []).push(m);
     return share(m);
   }
   // a sombra deitada por cima de uma superfície (o chão, a faixa da parede)
