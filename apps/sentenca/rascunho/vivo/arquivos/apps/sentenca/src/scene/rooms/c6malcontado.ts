@@ -51,7 +51,7 @@ const SALA = {
   "rastros": [["S", "ma", "a1", "a2", "a3"], ["S", "mb", "b1", "b2", "b3"]],
   "laminas": [
     {"id": "v1", "eixo": "x", "c": 7.4, "de": -3.2, "ate": -0.6, "alto": 6, "palavras": ["eu", "fazer", "dado", "mem"]},
-    {"id": "v2", "eixo": "x", "c": -7.4, "de": -3.2, "ate": -0.6, "alto": 6, "palavras": ["ele", "ver", "todos", "boato"]},
+    {"id": "v2", "eixo": "x", "c": -7.4, "de": -3.2, "ate": -0.6, "alto": 6, "palavras": ["medo", "ir", "agora", "boato"]},
     {"id": "v3", "eixo": "z", "c": -0.35, "de": -5.6, "ate": -2.0, "alto": 6, "palavras": ["fogo", "ir", "escuro", "vir", "conf"]}
   ],
   "dados": [[-3.6, -14.6, 3.2, 0.5, 0.35], [1.4, -15.6, 3.8, -0.4, 0.2], [5.7, -13.4, 2.6, 0.9, -0.3], [0.2, -12.4, 1.8, 0.2, 0.5], [6.4, -16.6, 2.2, -0.7, 0.4], [-5.0, -12.0, 1.4, 1.2, -0.2]],
@@ -296,7 +296,7 @@ export function buildC6MalContado(ctx: Ctx): Room {
   return {
     chapter: 6,
     name: 'Mal Contado', // i18n-ok (a chave da sala: a tela traduz com roomTitle)
-    subtitle: T('Tudo aqui é grande demais.', 'Everything here is too big.', 'Aquí todo es demasiado grande.'), // (PROVISÓRIA: do narrador)
+    subtitle: T('Faltam flores.', 'No flowers.', 'Faltan flores.'), // (narrador, docs/cap6/textos.md §12: responde ao cemitério dela; nada das pedras, do sino nem dos dados)
     theme: TEMA6,
     group: kit.group,
     surfaces: kit.surfaces,

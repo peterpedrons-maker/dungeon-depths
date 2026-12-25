@@ -333,7 +333,7 @@ export function buildC6VistaCansada(ctx: Ctx): Room {
   return {
     chapter: 6,
     name: 'Vista Cansada', // i18n-ok (a chave da sala: a tela traduz com roomTitle)
-    subtitle: T('Fecho os olhos e ainda está claro.', 'I close my eyes and it is still bright.', 'Cierro los ojos y sigue habiendo luz.'), // (PROVISÓRIA: do narrador)
+    subtitle: T('Ar de quarto fechado.', 'Stuffy as a shut room.', 'Aire de cuarto cerrado.'), // (narrador, docs/cap6/textos.md §11: o clima; nada da luz, do escuro nem da parede)
     theme: TEMA6,
     group: kit.group,
     surfaces: kit.surfaces,
