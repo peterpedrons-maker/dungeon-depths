@@ -143,7 +143,7 @@ if B_:
 else:
     exec(open(D_+'/candeia_cidade.py').read())
 # ── os chorões: onde não tapam o caminho, as casas nem os lugares de luta ──
-VISTA=[(a,b,4.0,11) for a,b in GRUPOS]+[(p[0],p[1],1.7,7) for c,_ in CV for p in c[::3]]+[(a,b,r+.9,9) for a,b,r in DECKS]+[(a,b,c*.8,8) for a,b,c in FIX]
+VISTA=[(a,b,4.0,11) for a,b in GRUPOS]+[(p[0],p[1],1.7,7) for c,_ in CV for p in c[::3]]+[(a,b,r+.9,9) for a,b,r in DECKS]+[(a,b,c*.8,8) for a,b,c in FIX]+globals().get('VISTA_',[])
 tapa=lambda u,v:any(abs(u-a)<l and 0<b-v<f for a,b,l,f in VISTA); T=[]; t_=0
 while len(T)<(34 if B_ else 24) and t_<24000:
     t_+=1; u,v=R.uniform(-26,26),R.uniform(-33,30); f=ilha(u,v)

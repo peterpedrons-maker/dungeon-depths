@@ -213,7 +213,7 @@ export function ligaMundo({ bg, busca, folhas, retratos, tintas }) {
   // a memória do celular: ficam o lugar de agora, a vila e os dois últimos; os mais antigos se carregam de novo quando se volta a eles
   const larga = (nome) => { if (CASAS[nome]) return; const i = perto3.indexOf(nome); if (i >= 0) perto3.splice(i, 1); perto3.push(nome); for (const [n, q] of Object.entries(LUGARES)) if (q.cor && !q.interior && n !== 'vila' && n !== nome && !perto3.slice(-3).includes(n) && !(nome === 'brejo' && n === 'candeia')) { for (const k of ['cor', 'vivo', 'z', 'zv', 'tc', 'tz', 'pecas', 'agua', 'chao', 'casco', 'forno_', 'comBaus']) delete q[k]; busca.larga?.(n); } };
   // os portões de raiz são peças do cenário com nome: abertos, somem de vez e deixam de barrar
-  const aberto = (n) => { const r = estado[M.est ?? 'raizes']; if (M.est === 'brejo') return !!(r.p1 && r.p2 && r.p3); return n === 'portao1' ? r.p1 : n === 'portao2' ? r.p2 : n === 'portao3' ? r.p1 && r.p2 && r.p3 : false; };
+  const aberto = (n) => { if (n === 'sempre') return true; const r = estado[M.est ?? 'raizes']; if (M.est === 'brejo') return !!(r.p1 && r.p2 && r.p3); return n === 'portao1' ? r.p1 : n === 'portao2' ? r.p2 : n === 'portao3' ? r.p1 && r.p2 && r.p3 : false; };
   const abrePortoes = () => { if (!M.obst0) return; for (const p of M.pecas) if (p.nome) p.fora = !!aberto(p.nome); M.obst = M.obst0.filter((o) => !o[4] || !aberto(o[4])); };
   // ── as casas: a porta que abre, a trancada, quem mora ali e as coisas para olhar (casas.js) ──
   const some_ = async () => { for (let i = 1; i <= 8; i++) { veu = i / 7; await pausa(28); } veu = 1.2; }; // a tela escurece antes de trocar de cenário

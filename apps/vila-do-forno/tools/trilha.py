@@ -13,6 +13,10 @@ for i,(t,n,o) in enumerate(ms):
     b=le('m_'+n); a,f=(int(x*SR) for x in voltas[n]); fim=ms[i+1][0] if i+1<len(ms) else N/SR; so=(ms[i+1][2].get('s',.9)) if i+1<len(ms) else .1; k=int(t*SR); m=min(N-k,int((fim-t+so)*SR)); idx=a+np.arange(m)%(f-a); x=b[idx].copy(); x*=rampa(0,1,o.get('s',.9),m); c=int((fim-t)*SR)
     if c<m: x[c:]*=rampa(1,0,so,m-c)
     mus[k:k+m]+=x
+as_=[(e[0],e[2]) for e in log if e[1]=='ambiente']   # o ambiente do lugar, por baixo de tudo
+for i,(t,n) in enumerate(as_):
+    if not n: continue
+    b=le('a_'+n); a,f=(int(x*SR) for x in voltas['a_'+n]); fim=as_[i+1][0] if i+1<len(as_) else N/SR; k=int(t*SR); m=min(N-k,int((fim-t)*SR)); efe[k:k+m]+=b[a+np.arange(m)%(f-a)]*.9*rampa(0,1,1.2,m)
 for t,n,v in vs:
     k=int(t*SR); b=volta[n]; m=min(N-k,len(b)); g=np.interp(np.arange(m)/SR,[0,.2,max(.3,m/SR-.8),m/SR],[1,.12,.12,1])[:,None]; mus[k:k+m]=mus[k:k+m]*g+b[:m]*v
 for e in log:
