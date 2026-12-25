@@ -40,7 +40,7 @@ const DE_LA = ['galhim', 'sapumelo', 'caranoz', 'bicatoco'], LUGARES = {
       { nome: 'campo', nv: [1, 3], quem: ['ourico', 'lebre', 'lontra', 'coruja'], onde: [[-6, -19.5], [6.5, -13.5], [16.5, -20.5], [16, -10], [-21, -9.8]] },
       { nome: 'barreiro', nv: [4, 6], quem: ['toupeira', 'lontra', 'esquilo', 'ourico', 'coruja'], onde: [[-12, 0.4], [-4.4, 12.4], [-13, 17.6], [-20.6, 4.4]] },
       { nome: 'mata', nv: [7, 9], quem: ['esquilo', 'coruja', 'lebre', 'toupeira', 'ourico'], onde: [[9.4, 9.2], [5.2, 14.8], [12.6, 21]] },
-      { nome: 'tronco', nv: [10, 12], quem: [...DE_LA, ...DE_LA, 'galhardo', 'quebranoz'], onde: [[18.8, 14.6], [21.8, 17.6], [-2.4, 22.4]] }, // os que desceram de Nogueiral
+      { nome: 'tronco', nv: [10, 12], quem: [...DE_LA, 'galhardo', 'quebranoz'], onde: [[18.8, 14.6], [21.8, 17.6], [-2.4, 22.4]] }, // os que desceram de Nogueiral
     ],
   },
   nogueiral: {
@@ -48,15 +48,15 @@ const DE_LA = ['galhim', 'sapumelo', 'caranoz', 'bicatoco'], LUGARES = {
     passagens: [{ p: xy(-18.6, -29), r: 1.5, para: 'estrada', pos: xy(16.2, 20.4) }, { p: xy(10.5, 21.9), r: 1.2, para: 'raizes', se: (e) => e.raizes.aberta }],
     alt: altura,
     trechos: [
-      { nome: 'trilha', nv: [10, 11], quem: [...DE_LA, ...DE_LA, 'galhardo'], onde: [[-6.6, -21.4], [6.4, -20.4], [17, -12.6]] },
-      { nome: 'funda', nv: [12, 14], quem: [...DE_LA, 'galhardo', 'quebranoz', 'galhardo', 'quebranoz'], onde: [[21.4, 3.6], [6.6, 21.2], [17.4, 18.4], [-9.4, 15.6], [-16.6, 24]] },
+      { nome: 'trilha', nv: [10, 11], quem: [...DE_LA, 'galhardo', 'quebranoz'], onde: [[-6.6, -21.4], [6.4, -20.4], [17, -12.6]] },
+      { nome: 'funda', nv: [12, 14], quem: ['galhardo', 'quebranoz', 'galhardo', 'quebranoz', 'galhardo', 'quebranoz', 'galhim', 'caranoz', 'bicatoco'], onde: [[21.4, 3.6], [6.6, 21.2], [17.4, 18.4], [-9.4, 15.6], [-16.6, 24]] },
     ],
   },
   raizes: {
     nome: 'As Raízes', W: 1800, H: 1140, CY: 0, escuro: 0.36, inicio: xy(-17.6, -20.6), lampiao: xy(5.4, 2.0), descanso: 'Descansar no musgo morno', piras: [xy(-19.4, -3.4), xy(15.4, -14.6), xy(18.6, 15.4)], portoes: [xy(3.4, -15.8), xy(-2, -6.8), xy(1.3, 8.2)], toca: xy(1.4, 18.8), tunel: xy(1.0, 25.4), baus: [{ p: xy(-21.0, 12.1), k: 'b_raizes1', ganha: ['emenda', 1, 'Você guardou a Emenda de ouro, um amuleto raro.'] }, { p: xy(23.8, 15.3), k: 'b_raizes2', ganha: ['moedas', 90, 'Você guardou 90 moedas.'] }],
     alt: altura, passagens: [{ p: xy(-20.0, -20.8), r: 1.0, para: 'nogueiral', pos: xy(10.5, 19.2) }, { p: xy(1.0, 26.0), r: 1.2, para: 'brejo', se: (e) => e.raizes.chefe }],
     trechos: [
-      { nome: 'raizes', nv: [14, 16], quem: ['tiritico', 'besolume', 'morcefolha', 'tiritico', 'besolume', 'morcefolha', 'caranoz', 'sapumelo', 'quebranoz'], onde: [[-7.4, -13.4], [14.2, -17], [17.6, -0.8], [1.6, -0.6], [-14.4, 12.6]] },
+      { nome: 'raizes', nv: [14, 16], quem: ['morcefolha', 'quebranoz', 'galhardo', 'morcefolha', 'quebranoz', 'galhardo', 'tiritico', 'besolume', 'tiritico'], onde: [[-7.4, -13.4], [14.2, -17], [17.6, -0.8], [1.6, -0.6], [-14.4, 12.6]] },
     ],
   },
   brejo: {
@@ -78,7 +78,7 @@ const DE_LA = ['galhim', 'sapumelo', 'caranoz', 'bicatoco'], LUGARES = {
       { p: xy(-3.3, -0.6), r: 0.6, rot: 'Ver as lamparinas', falas: ['Lamparinas miúdas em volta da Candeia-Mãe, cada uma com um nome.', 'Três brilham mais que as outras: Anselmo, Nina, Cira. Foi você quem acendeu.'] },
       { p: xy(2.9, -8.4), r: 0.5, rot: 'Ler o caderno do Girino', falas: ['«Aniversários de que me lembrei esta semana: 42. Presentes que estou devendo: 42.»', 'Na linha de baixo: «vender mais lanternas».'] },
     ],
-    trechos: [{ nome: 'afogada', nv: [21, 22], quem: ['axolume', 'lodim', 'taboruga', 'libelim', 'sapolume', 'jacandil'], onde: [[-19, 13.2], [19.4, 11.6], [-11.4, 24.8]] }],
+    trechos: [{ nome: 'afogada', nv: [20, 21], quem: ['axolume', 'lodim', 'taboruga', 'libelim', 'sapolume', 'jacandil'], onde: [[-19, 13.2], [19.4, 11.6], [-11.4, 24.8]] }],
   },
 };
 Object.assign(LUGARES, CASAS); for (const [k, v] of Object.entries(PORTAS)) LUGARES[k].portas = v;
@@ -429,7 +429,7 @@ export function ligaMundo({ bg, busca, folhas, retratos, tintas }) {
     if (estado.lugar === 'vila') return estado.time.some((f) => R.vidaDe(f) < R.vidaMax(f)) ? 'O time está cansado. O Brás cuida deles.' : 'Leve a brasa até Nogueiral. O barco está no píer, do outro lado da ponte.';
     if (estado.lugar === 'raizes') { const n = ['p1', 'p2', 'p3'].filter((k) => estado.raizes[k]).length; return estado.raizes.chefe ? 'O calor voltou para Nogueiral. Atrás do ninho, um túnel desce para o brejo: é o caminho para Candeia.' : estado.time.every((f) => R.vidaDe(f) < R.vidaMax(f) * 0.5) ? 'O time está cansado. No meio das Raízes há um musgo morno, bom de descansar.' : n < 3 ? `Está escuro, e alguma coisa bebe o calor. Acenda as piras com a Brasa: ${n} de 3.` : 'O portão do meio se abriu. Alguém treme lá dentro.'; }
     if (estado.lugar === 'brejo') { const n = [0, 1, 2].filter(acesa).length; return estado.time.every((f) => R.vidaDe(f) < R.vidaMax(f) * 0.5) ? 'O time está cansado. Na ilha do meio há uma lanterna boa de descansar embaixo.' : n < 3 ? `Está quase noite no brejo. Acenda com a Brasa as três lamparinas que abrem a ponte: ${n} de 3.` : 'O portão se abriu. Candeia fica do outro lado da Ponte das Lamparinas.'; }
-    if (estado.lugar === 'candeia') return estado.time.some((f) => R.vidaDe(f) < R.vidaMax(f) * 0.5) ? 'O time está cansado. Dona Cira cuida deles, na praça.' : !estado.brejo.cira ? 'Procure quem cuida da Candeia-Mãe, a lamparina gigante, no meio da praça.' : !estado.brejo.torre ? 'Vá até o mirante, atrás da praça, e veja o que aconteceu com a torre.' : 'A torre espera, e o barco ainda não está pronto. Na Vila Afogada os grupos têm nível 21 e 22.';
+    if (estado.lugar === 'candeia') return estado.time.some((f) => R.vidaDe(f) < R.vidaMax(f) * 0.5) ? 'O time está cansado. Dona Cira cuida deles, na praça.' : !estado.brejo.cira ? 'Procure quem cuida da Candeia-Mãe, a lamparina gigante, no meio da praça.' : !estado.brejo.torre ? 'Vá até o mirante, atrás da praça, e veja o que aconteceu com a torre.' : 'A torre espera, e o barco ainda não está pronto. Na Vila Afogada os grupos têm nível 20 e 21.';
     if (estado.lugar === 'nogueiral' && estado.vivo) return 'O forno de Nogueiral voltou! A viagem segue pelas Raízes, no túnel atrás do ninho.';
     if (estado.lugar === 'nogueiral') return estado.time.some((f) => R.vidaDe(f) < R.vidaMax(f) * 0.5) ? 'O time está cansado. Dona Jatobá cuida deles, na praça.' : !estado.forno ? 'Siga a trilha até a vila e leve a brasa ao forno, nas raízes da árvore grande.' : !estado.porta ? 'Procure a porta das Raízes, no fundo da mata. Há duas pontes no riacho.' : !estado.raizes.aberta ? 'Volte à porta das Raízes com a Brasa.' : 'Entre nas Raízes e descubra quem está bebendo o calor. Lá os grupos têm nível 14 a 16.';
     if (nv < 4) return 'Treine no campo, antes da ponte. Encoste num grupo para brincar de luta.'; if (nv < 7) return 'Passe a ponte: no barreiro os grupos têm nível 4 a 6.'; return nv < R.NV_EVOLUI ? 'Falta pouco para a evolução. A mata, lá no alto, é nível 7 a 9.' : estado.tronco ? 'A trilha para Nogueiral está aberta, no alto da estrada.' : 'O time evoluiu! Agora dá para empurrar o tronco que fecha a trilha para Nogueiral.';

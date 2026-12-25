@@ -153,6 +153,22 @@ Os grupos de três andam à vista, com o nível em cima. Campo: nível 1 a 3; ba
 descansa no lampião ou retorna de barco. Vencer dá experiência igual para os três e moedas para a loja do Tomé (fruta, chá, mel). O Brás recupera o
 time de graça.
 
+## A fase dos adversários acompanha o lugar (decisão do Pedro)
+
+Lugar mais avançado tem adversário **mais evoluído**. Um inicial de nível 60 não faz sentido, e não existe. A regra está em `FASES` (`src/regras.js`), e `node tools/fases.mjs` confere todos os grupos do jogo:
+
+| Nível do lugar | Quem aparece |
+|---|---|
+| 1–9 | só iniciais |
+| 10–13 | iniciais e as primeiras 1ªs evoluções |
+| 14–16 | quase tudo 1ª evolução (inicial, no máximo um em três) |
+| 17–21 | só 1ª evolução |
+| 22–29 | entram as 2ªs evoluções, cada vez mais |
+| 30–37 | só 2ª evolução |
+| 38 em diante | 2ª e 3ª evolução; do 50 para cima, a 3ª é pelo menos metade |
+
+Um inicial só aparece num lugar avançado se for parte da história (os Tiriticos, ao lado do Tiritão). O time do mascarado segue a mesma tabela.
+
 ## A dificuldade
 
 **Pedido do Pedro:** lutas divertidas e desafiadoras; no começo, nada de dificuldade; conforme o jogo avança, ela tem de aparecer. A regra que seguimos: **difícil no automático, vencível com
@@ -165,11 +181,11 @@ no fim da linha mede sem equipamento: quem pensa ainda vence de 82 a 100%, e 67%
 | Barreiro, 4–6 | 100% | 88 a 97% | 57 a 66% |
 | **O mascarado**, 5–7 | 92 a 95% | 53 a 64% | 23 a 25% |
 | Mata, 7–9 | 100% | 85 a 89% | 56 a 61% |
-| Nogueiral, 10–13 | 100% | 75% | 65 a 67% |
-| As Raízes, 14–16 | 97% | 69 a 74% | 64 a 66% |
+| Nogueiral, 10–13 | 97 a 100% | 69 a 79% | 53 a 62% |
+| As Raízes, 14–16 | 97 a 99% | 64 a 69% | 56 a 59% |
 | **Tiritão**, no nível 17 | 97% | 45% | 60% |
-| Brejo Baixo, 17–20 | 99% | 57 a 60% | 57 a 60% |
-| Candeia, 21–22 | 99% | 57% | 60% |
+| Brejo Baixo, 17–20 | 96 a 99% | 62 a 64% | 59 a 65% |
+| Candeia, 20–21 | 100% | 60% | 59% |
 
 "Quem pensa" é um robô que imagina alguns desfechos antes de cada ação; uma pessoa atenta fica entre ele e quem só bate forte. O **Time Equilibrado** cresce um pouco mais por nível
 desde esta versão: é o que o jogo recomenda para começar, e era o que mais sofria no fim.

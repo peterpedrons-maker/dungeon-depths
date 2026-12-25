@@ -156,7 +156,7 @@ export const MATO = {
   bicatoco: { nome: 'Bicatoco', el: 'ceu', fig: 35, n: [34, 11, 8, 12, 10], s: [4.8, 1.6, 1.15, 1.05, 1.6], golpes: ['toctoc', 'tamborilada'] },
   // As Raízes, a masmorra. Tiritão é o chefe: três golpes, sempre na mesma ordem
   tiritico: { nome: 'Tiritico', el: 'agua', fig: 36, n: [36, 9, 9, 10, 11], s: [5, 1.4, 1.2, 0.95, 1.7], golpes: ['rabinho', 'friagem'] },
-  tiritao: { nome: 'Tiritão', el: 'agua', fig: 37, chefe: true, k: 0.9, n: [120, 12, 11, 9, 13], s: [11.5, 1.6, 1.25, 0.7, 1.65], golpes: ['abracofrio', 'arrepio', 'bebecalor'] },
+  tiritao: { nome: 'Tiritão', el: 'agua', fig: 37, chefe: true, k: 0.99, n: [120, 12, 11, 9, 13], s: [11.5, 1.6, 1.25, 0.7, 1.65], golpes: ['abracofrio', 'arrepio', 'bebecalor'] },
   besolume: { nome: 'Besolume', el: 'luz', fig: 38, n: [40, 10, 11, 8, 11], s: [5.5, 1.5, 1.35, 0.8, 1.7], golpes: ['lanternada', 'farol'] },
   morcefolha: { nome: 'Morcefolha', el: 'ceu', fig: 39, n: [38, 12, 8, 12, 10], s: [5.1, 1.7, 1.15, 1.1, 1.6], golpes: ['mordidinha', 'rasante'] },
   // Candeia, o brejo das luzes (nível 17 em diante): todos já na 1ª evolução
@@ -170,6 +170,10 @@ export const MATO = {
 export const linhaDe = (fig) => (fig >= 48 ? fig - 14 : fig - 6); // a linha de cada bicho nas folhas da luta e nos retratos (de 40 a 47 é gente, que não luta)
 export const ehGente = (fig) => fig < 6 || (fig > 41 && fig < 48) || fig > 53;
 export const evoluida = (fig) => (fig > 47 && fig < 54) || fig > 5 && fig < 40 && fig % 2 === 1 && ![25, 27, 29, 35].includes(fig); // as figuras que já evoluíram: um tiquinho maiores
+// A FASE DO BICHO ACOMPANHA O LUGAR (decisão do Pedro): lugar mais avançado tem adversário mais evoluído; inicial em nível alto não existe. tools/fases.mjs confere cada grupo do jogo.
+// [até o nível, fases que podem aparecer, quanto no máximo pode ser da fase mais baixa]. Fases: 0 inicial, 1, 2 e 3 evoluções
+export const FASES = [[9, [0], 1], [13, [0, 1], 0.7], [16, [0, 1], 0.34], [21, [1], 1], [29, [1, 2], 0.6], [37, [2], 1], [49, [2, 3], 0.8], [99, [2, 3], 0.5]];
+export const faseDe = (id) => MATO[id].fase ?? (MATO[id].chefe ? 2 : evoluida(MATO[id].fig) ? 1 : 0);
 export const plural = (n) => (/m$/.test(n) ? n.slice(0, -1) + 'ns' : /[zs]$/.test(n) ? n : n + 's');
 const TOPO = [43, 45, 37, 40, 42, 49, 32, 34, 35, 42, 31, 34, 44, 50, 49, 51, 35, 43, 29, 40, 41, 39, 39, 43, 44, 50, 37, 33, 36, 43, 32, 49, 29, 50, 38, 39, 35, 48, 36, 30];
 export const alturaDe = (fig) => TOPO[linhaDe(fig)] ?? 46; // em pixels, na luta: medida em cada desenho
@@ -244,7 +248,7 @@ export const evolui = (f) => { const v = f.vida === null ? null : f.vida / vidaM
 // ── a luta ── todo acontecimento vira uma linha em `eventos`, que a tela conta uma por uma
 const espera = (u, peso = 1) => (100 / (u.pressa * (u.ef.agil ? 1.4 : 1))) * peso;
 // A DIFICULDADE: no campo quase não dá para perder; dali em diante cada nível pesa mais, e eles escolhem melhor em quem bater (as metas: SISTEMA.md)
-const TABELA = [[1, 1], [3, 1.6], [4, 2.1], [6, 2.68], [8, 3.75], [9, 3.78], [11, 3.35], [13, 3.65], [14, 3.86], [16, 4.09], [18, 4.04], [20, 4.26], [22, 4.3]]; // nível, quanto os números deles crescem (achado por tools/afina.mjs)
+const TABELA = [[1, 1], [3, 1.6], [4, 2.1], [6, 2.68], [8, 3.75], [9, 3.78], [11, 3.35], [13, 3.36], [14, 3.46], [16, 3.5], [18, 4.04], [20, 4.26], [22, 4.3]]; // nível, quanto os números deles crescem (achado por tools/afina.mjs)
 const dureza = (nv) => { const T = globalThis.TABELA_ ?? TABELA, i = T.findIndex((t) => t[0] >= nv); if (i < 0) return T.at(-1)[1] + 0.05 * (nv - T.at(-1)[0]); if (i === 0) return T[0][1]; const [a, x] = T[i - 1], [b, y] = T[i]; return x + ((y - x) * (nv - a)) / (b - a); }, RIVAL = { ofensivo: 1.07, defensivo: 1.69, equilibrado: 1.74 }, rivalK = (id) => (globalThis.RIVAL_ ?? RIVAL)[Object.keys(TIMES).find((t) => TIMES[t].ids.includes(id))]; // cada time dele tem a sua força, para os três começos valerem o mesmo
 export function criaLuta(time, mato, itens = {}, sorte = Math.random) {
   const base = (x) => ({ ef: {}, folego: 0, ...x });

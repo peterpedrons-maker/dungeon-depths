@@ -80,4 +80,4 @@ com dois Tiriticos. Vencer acende o forno de Nogueiral de vez. No fundo, um tún
 - **Brejo Baixo:** nove ilhas ligadas por passarelas, com o Taboal, o Cais dos Sapos e a **Ponte das Lamparinas**, que só se abre com as **três lamparinas** acesas (de Anselmo, de Nina e de Cira). Grupos do nível 17 ao 20.
   Segredo: o **Poço dos Vaga-lumes**, a que se chega pisando nas vitórias-régias. Do outro lado da água, fechado, o **Santuário da Luz**.
 - **Candeia:** a cidade de palafitas em volta da **Candeia-Mãe**, a lamparina gigante que é o forno daqui. A venda do Girino, a casa da Dona Cira (que cuida do time) e a do Seu Anselmo se abrem. Em volta, a **Vila Afogada**, com
-  grupos do nível 21 e 22. Do mirante se vê a **Torre Afundada**, a próxima masmorra, ainda fechada; do cais, a **Casa sem Porta**.
+  grupos do nível 20 e 21. Do mirante se vê a **Torre Afundada**, a próxima masmorra, ainda fechada; do cais, a **Casa sem Porta**.

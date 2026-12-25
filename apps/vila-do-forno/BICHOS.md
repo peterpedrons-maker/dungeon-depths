@@ -60,7 +60,9 @@ Os bichos do mato **não entram no time** (decisão do Pedro). Galhardo, Quebran
 | 2ª evolução | 8 a 10 |
 | 3ª evolução | todos os 24, cada um pelo seu caminho |
 
-A **3ª evolução é rara**: além da nota, pede uma coisa da história ou de um chefe opcional. Quem não chega nela continua crescendo na 2ª.
+**No mato, a fase acompanha o lugar** (`SISTEMA.md`): quanto mais avançada a região, mais evoluídos os adversários. A Torre Afundada (22–24) já pede as primeiras 2ªs evoluções.
+
+A **3ª evolução é rara** no time do jogador: além da nota, pede uma coisa da história ou de um chefe opcional. Quem não chega nela continua crescendo na 2ª.
 
 ## 2. Como se evolui (já está no jogo, com as nove formas que existem)
 
