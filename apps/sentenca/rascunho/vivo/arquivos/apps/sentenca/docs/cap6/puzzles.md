@@ -818,7 +818,7 @@ O roteiro é o do narrador (`docs/cap6/textos.md` §15). O código: `src/scene/r
 - **Muda de verdade:** sem legenda, sem pergunta do dado, sem o pensamento que as outras folhas trazem (`src/App.tsx`, uma exceção para a p46).
 - **Da s13 não se vê ninguém na s14,** nem com a porta aberta. O corredor é reto, de 4 m, e a planta não dá para uma dobra: por isso foi ELE que mudou de lugar (§15). Provado com as duas bocas do corredor: a
   reta que passa mais perto dele fica a 0,19 m de um corpo de 0,5 m de raio.
-- **A laje é lisa** nas duas salas: tirei o emblema redondo que toda porta do jogo tem.
+- **A laje:** tirei nas duas salas o emblema redondo que toda porta do jogo tem; o encaixe dele ainda está pintado na textura (fica para a arte).
 - **O que a arte não pode mudar:** a porta fechada e a folha encostada nela; nenhuma marca, linha, eco ou pó; a largura das duas bocas do corredor (0,95 m para cada lado).
 
 ## 15. s14 · «Passo Curto» («Depois de Você») · cena, sem puzzle · `tools/verify_c6_limiar.mjs`
@@ -860,4 +860,8 @@ O roteiro é o do narrador (`docs/cap6/textos.md` §16). A sala: `src/scene/room
   A colisão, também resolvida, sem buraco. No toque e no controle (simulados), duas lâminas.
 - **A s12** (`--sala papeldeseda`): a tinta de cá e a soma de lá, a recusa que devolve as palavras, a gema inteira, o corpo dentro de uma terceira folha (CINCO CINCO, e o nicho fechado), a solução inteira (as trocas e os riscos com arremessos de verdade), a saída a pé, e a sala salva já resolvida. No toque
   e no controle (simulados): dois riscos, uma troca de palavra e a dos fogos. A colisão, sem buraco.
+- **A s13** (`--sala nemninguem`): sem a folha não se passa; o caderno que abre sozinho; a porta que espera e desce; a volta; a ida a pé à s12 e à s14; a s8 vazia depois dela; e o jogo guardado com a folha já no caderno.
+- **A s14** (`--sala passocurto`): a chegada a passo, a correr e com o dado longe; quem recua, quem sai da sala, quem corre por fora até à saída, quem está no lugar dele na parede (o jogador, e o dado); o jogo guardado antes
+  da frase, depois dela e depois de ele ir. O mais perto que os dois corpos ficam: 0,58 m. **As duas, no toque e no controle** (`verify_c6_maos.mjs --sala 'Passo Curto'`, simulados), de ponta a ponta; no toque, o caderno
+  fechou-se pelo gancho do teste, e não com o dedo. A colisão das duas, sem buraco.
 - **O motor do ENTÃO e o do NÃO**, depois de aprenderem o corte: `verify_entao_jogo.mjs`, `verify_nao_jogo.mjs` e uma sala do capítulo 5 (`verify_c5_jogo.mjs --sala ferrugem`).
