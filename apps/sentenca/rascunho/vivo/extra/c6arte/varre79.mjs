@@ -64,6 +64,10 @@ if (cena === 'corr67') for (let z = -0.8; z <= 7.2; z += 0.5) for (const l of [-
 // acabada de resolver, com a gente ainda a andar: da s7 e dos corredores (sala seguinte)
 if (cena === 's6anda') for (const z of [-15.6, -18.6, -12, 2.2, -17.2, -8, 0.8, -19.4, -4]) for (const l of [0, 0.5, -0.5]) passos.push([1, [0.25 + l, z, 0.25 - l * 2, z > 0 || z > -14 ? 2.2 : 3.4, -40, z < -14 ? 2 : 0]]);
 if (cena === 's2varre') { for (let z = -17; z <= -0.4; z += 1.85) for (const x of [-7, -4.6, -2.3, 0, 2.3, 4.6, 7]) passos.push([0, [x, z, 0, 1.8, 1, z > -2.1 ? 1 : 0]]); for (let z = 0.1; z < 3.9; z += 0.5) for (const x of [-0.6, 0, 0.6]) passos.push([0, [x, z, -x, 2.4, 14, 1]]); }
+// a s9 vista da s8 (pela porta do sul, x 6,5: IRP=lanofundo) e da s10 (IRP=malcontado); a s10 vista da s9 (IRP=vistacansada ABERTA=1)
+if (cena === 's9de8') { for (let x = -5; x <= 8; x += 1.9) for (const z of [-14, -10, -6.5, -3.5, -1.5]) passos.push([0, [x, z, 6.5 - (x - 6.5) * 0.4, 1.8, 6, 0]]); for (const l of [-0.6, 0, 0.6]) for (let z = -0.6; z <= 3.4; z += 0.5) passos.push([0, [6.5 + l, z, 6.5 - l * 2, 1.2, 9, 0]]); }
+if (cena === 's9de10') { for (let x = -6; x <= 7; x += 1.7) for (const [z, f] of [[-9.9, 1], [-7.4, 0], [-3, 0], [-1, 0]]) if (f === 0 || x > -5) passos.push([0, [x, z, 14, 2.2, -10 - (z + 10) * 0.4, f]]); for (const l of [-0.6, 0, 0.6]) for (let x = 7.4; x <= 11.4; x += 0.5) passos.push([0, [x, -10 + l, 20, 2.4, -10 - l * 2, 1]]); }
+if (cena === 's10de9') { for (let x = -7; x <= 7; x += 1.9) for (const z of [-15, -12, -9, -6, -2]) passos.push([0, [x, z, -14, 1.8, -10 - (z + 10) * 0.4, 0]]); for (const l of [-0.6, 0, 0.6]) for (let x = -7.2; x >= -11.4; x -= 0.5) passos.push([0, [x, -10 + l, -20, 1.6, -10 - l * 2, 0]]); }
 for (const [k, c] of passos) {
   await poe(k, c); await p.waitForTimeout(+(process.env.ESP || 120));
   const d = await compara(); (globalThis.M ??= []).push([d.desenhos[1], d.desenhos[0], k, ...c]); (globalThis.AND ??= []).push(await p.evaluate(() => window.__c6corrente?.().gente.filter((g) => g.anda).length ?? -1)); n++; soma += d.dif + d.arvore; pior = Math.max(pior, d.dif);

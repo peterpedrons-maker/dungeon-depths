@@ -5,7 +5,7 @@
 // Cai «acrescentar resolve»: o que falta num cocho só vem do que se deixa correr, e cada corrida traz junto o que não se quer. Um braço num cocho vazio não faz mal.
 // A SOLUÇÃO: primeiro o rastro do oeste (uma vez até a 2ª placa, uma vez inteiro), com o do leste cortado; depois o do leste (duas vezes só a 1ª placa, uma vez inteiro).
 // Quando não sobra pedra nenhuma, a Casa torna a encher: a máquina se vê trabalhar quantas vezes se quiser. O JULGAMENTO: a argola.
-// O CAMPO DOS DADOS DE PEDRA, ao norte da passarela: só o lugar e o volume. Graybox: a arte é do cenógrafo; os textos, do narrador.
+// O CAMPO DOS DADOS DE PEDRA fica ao norte da passarela. A arte está em c6malcontadoArte.ts (docs/cap6/arte.md); os textos são do narrador.
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
 import { floorPlane, ST } from '../arch';
@@ -14,9 +14,13 @@ import { planPlace } from '../plan';
 import { argolaNaPorta } from '../argola';
 import { makeEco } from '../ecos';
 import { aceita as querem, comeca, leva, vazia, type Braco } from '../contaRegra';
-import { c4Mats, solido } from './c4kit';
+import { solido } from './c4kit';
 import { olhaPara } from './c5kit';
-import { comeca6, frase, lamina, mats6, TEMA6, type LaminaDef } from './c6kit';
+import { pelaPorta } from './c6corte';
+import { corredor6, emCinza, noQuadro, pecasEmCinza } from './c6arte';
+import { bracosS10, caixaS10, calhaS10, campoS10, comecaS10, correnteS10, pesoS10, saidaS10 } from './c6malcontadoArte';
+import { Malha } from './c5quasesemsomArte';
+import { comeca6, frase, lamina, TEMA6, type LaminaDef } from './c6kit';
 import { arDoCampo, daMaquina, oPeso } from './c6som';
 import type { Box, Ctx, Parada, Rect, Riscavel, Room } from '../types';
 import { T } from '../../i18n';
@@ -98,29 +102,36 @@ function cheias(m: THREE.Mesh, l: number): Box[] {
 export function buildC6MalContado(ctx: Ctx): Room {
   comeca6();
   const kit = new Kit(TEMA6);
-  const M = mats6();
+  const A = comecaS10(SALA);
+  const M = { rocha: A.rocha };
+  kit.slab = kit.stone = A.degrau;
   const B = new Batch();
   const boxes: Box[] = [];
   const rects: Rect[] = [];
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
   // ══ O CHÃO, O TETO E AS PAREDES ══
-  kit.add(floorPlane(X0, X1, Z0, Z1, 0, c4Mats().slabs, 2 * ST));
+  kit.add(floorPlane(X0, X1, Z0, Z1, 0, A.chao, 2 * ST));
   {
     const c = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0 + 1.2, Z1 - Z0 + 1.2), M.rocha);
     c.rotation.x = Math.PI / 2;
     c.position.set((X0 + X1) / 2, H, (Z0 + Z1) / 2);
     kit.add(c);
   }
-  solido(B, M.rocha, boxes, rects, X0 - 0.6, 0, Z0 - 0.6, X1 + 0.6, H, Z0); // o norte
+  // o norte: para quem anda e para o dado, uma parede só; do lado do campo ela são três pilares, e o campo segue (a arte)
+  boxes.push({ min: V(X0 - 0.6, 0, Z0 - 0.6), max: V(X1 + 0.6, H, Z0) });
+  rects.push([X0 - 0.6, Z0 - 0.6, X1 + 0.6, Z0, H]);
+  B.stone(SALA.muro[2] - X0 + 0.6, H, 0.6, M.rocha, (X0 - 0.6 + SALA.muro[2]) / 2, H / 2, Z0 - 0.3);
+  B.stone(X1 + 0.6 - SALA.muro[2], H - 9.5, 0.6, M.rocha, (X1 + 0.6 + SALA.muro[2]) / 2, (H + 9.5) / 2, Z0 - 0.3);
   solido(B, M.rocha, boxes, rects, X0 - 0.6, 0, Z1, X1 + 0.6, H, Z1 + 0.6); // o sul
   solido(B, M.rocha, boxes, [], X1, 0, Z0, X1 + 0.45, PAS.y, Z1); // o pé da parede da entrada
   rects.push([X1, Z0, X1 + 0.45, PAS.z0, PAS.y], [X1, PAS.z1, X1 + 0.45, Z1, PAS.y]);
+  const dantes = kit.group.children.length;
   const entrance = buildEntrance(kit, { x0: X0, x1: X1, z: Z1, y0: PAS.y, h: H - PAS.y, wallMat: M.rocha, uvScale: ST, thick: 0.45, frame: entryFrame('R', SALA.mundo.entrada.z, X0, X1, Z0, Z1) });
   const comS11 = !!planPlace('Pescoço Duro'); // i18n-ok (chave da planta: sem a s11, o corredor acaba numa folha de pedra)
   const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 0, connected: comS11, fria: true, wallMat: M.rocha, uvScale: ST, thick: 0.45, frame: doorFrame('L', SALA.mundo.saida.z, X0, X1, Z0, Z1) });
   argolaNaPorta(door);
-  if (!comS11) B.stone(0.12, 2.4, 1.5, M.rocha, X0 - 3.05, 1.2, SALA.mundo.saida.z);
+  pecasEmCinza(kit.group.children.slice(dantes), 0.8, 0.4);
 
   // ══ A PASSARELA (-141) ══ da entrada, por cima da borda do campo, até os degraus do oeste; a mureta do lado do campo
   solido(B, kit.slab, boxes, rects, PAS.x0, 0, PAS.z0, PAS.x1, PAS.y, PAS.z1);
@@ -136,12 +147,11 @@ export function buildC6MalContado(ctx: Ctx): Room {
   solido(B, M.rocha, boxes, rects, SALA.muro[0], 0, SALA.muro[1], SALA.muro[2], 1.5, SALA.muro[3]);
   rects.push([SALA.campo[0], SALA.campo[1], SALA.campo[2], SALA.campo[3], 3]); // (ninguém desce ao campo)
 
-  // ══ O CAMPO DOS DADOS DE PEDRA ══ só o volume (o cenógrafo): blocos meio enterrados, tortos
+  // ══ O CAMPO DOS DADOS DE PEDRA ══ aqui, só o que o dado sente: um cubo cada um (a pedra que se vê, campoS10, cabe nele)
   for (const [x, z, l, ry, rz] of SALA.dados) {
-    const d = new THREE.Mesh(new THREE.BoxGeometry(l, l, l), M.clara);
+    const d = new THREE.Mesh(new THREE.BoxGeometry(l, l, l));
     d.position.set(x, l * 0.34, z);
     d.rotation.set(rz * 0.6, ry, rz);
-    kit.add(d);
     boxes.push(...cheias(d, l));
   }
 
@@ -149,8 +159,7 @@ export function buildC6MalContado(ctx: Ctx): Room {
   const L = SALA.cocho / 2;
   const falas = SALA.cochos.map((c, i) => {
     const [x, z] = c.p;
-    solido(B, M.lamina, boxes, rects, x - L, 0, z - L, x + L, c.alto, z + L);
-    for (const [a, b, w, d] of [[0, -1, 2 * L, 0.1], [0, 1, 2 * L, 0.1], [-1, 0, 0.1, 2 * L], [1, 0, 0.1, 2 * L]]) B.stone(w, 0.09, d, M.lamina, x + a * (L - 0.05), c.alto + 0.045, z + b * (L - 0.05));
+    solido(B, A.cocho, boxes, rects, x - L, 0, z - L, x + L, c.alto, z + L);
     return kit.inscribe({ words: [`n${c.diz}`, 'pedra'], x, y: Math.min(0.52, c.alto - 0.24), z: z - L - 0.014, nx: 0, nz: -1, size: 0.4, age: 0.06, seed: 7400 + i }); // i18n-ok (um id)
   });
   // as calhas de pedra: por onde cada braço leva a pedra (do lado da corrente; as que vão ao campo saem por trás, por baixo da passarela)
@@ -163,17 +172,12 @@ export function buildC6MalContado(ctx: Ctx): Room {
     return [V(a.p[0], a.alto + 0.2, a.p[1]), V(a.p[0] + s * 0.2, a.alto + 0.06, z), V(c.p[0] - s * 0.2, c.alto + 0.1, z), V(c.p[0], c.alto + 0.2, c.p[1])];
   };
   const rotas = BR.map(rota);
+  const calhas = new Malha(7540);
   BR.forEach((b, i) => {
     const [, p, q] = rotas[i];
     const m = p.clone().add(q).multiplyScalar(0.5);
-    const c = p.distanceTo(q);
     const deitada = b.para >= 0;
-    const calha = new THREE.Mesh(new THREE.BoxGeometry(deitada ? c : 0.24, 0.06, deitada ? 0.22 : c), M.rocha);
-    calha.position.copy(m).setY(m.y - PEDRA_R - 0.03);
-    if (deitada) calha.rotation.z = Math.atan2(q.y - p.y, q.x - p.x) * (q.x > p.x ? 1 : 1) + (q.x > p.x ? 0 : Math.PI);
-    else calha.rotation.x = Math.atan2(q.y - p.y, p.z - q.z);
-    calha.userData.noPlan = true;
-    kit.add(calha);
+    calhaS10(calhas, p, q, deitada ? 0.24 : 0.26, PEDRA_R + 0.01);
     // (inclinada: o dado bate nela aos pedaços)
     for (let k = 0; k < 10; k++) {
       const [a, e] = [p.clone().lerp(q, k / 10), p.clone().lerp(q, (k + 1) / 10)];
@@ -181,31 +185,35 @@ export function buildC6MalContado(ctx: Ctx): Room {
       boxes.push(deitada ? { min: V(Math.min(a.x, e.x), y[0], m.z - 0.11), max: V(Math.max(a.x, e.x), y[1], m.z + 0.11) } : { min: V(m.x - 0.12, y[0], Math.min(a.z, e.z)), max: V(m.x + 0.12, y[1], Math.max(a.z, e.z)) });
     }
     rects.push(deitada ? [Math.min(p.x, q.x), m.z - 0.12, Math.max(p.x, q.x), m.z + 0.12, 1.2] : [m.x - 0.13, PAS.z1, m.x + 0.13, p.z, 1.2]);
-    // a placa do braço, no chão, e a haste que vai dela ao cocho
-    B.stone(0.7, 0.05, 0.7, M.ferro, b.p[0], 0.025, b.p[1]);
-    const de = SALA.cochos[b.de].p;
-    B.stone(0.06, 0.04, de[1] + L - b.p[1] > 0 ? 0.1 : b.p[1] - de[1] - L, M.ferro, b.p[0], 0.03, (b.p[1] + de[1] + L) / 2);
   });
 
   // ══ O SINO DA CASA ══ um peso que desce pela coluna, devagar (o relógio que se vê), bate na placa e torna a subir
   const [sx, sz] = SALA.sino.p;
   const [px, pz] = SALA.sino.peso;
-  B.stone(0.9, 0.06, 0.9, M.ferro, sx, 0.03, sz);
-  solido(B, M.lamina, boxes, rects, px - 0.3, 0, pz - 0.15, px + 0.3, 4.6, pz + 0.3);
-  B.stone(0.12, 0.05, sz * -1 + pz, M.ferro, sx, 0.03, (sz + pz) / 2);
+  solido(B, M.rocha, boxes, rects, px - 0.3, 0, pz - 0.15, px + 0.3, 4.6, pz + 0.3);
   // a frase da porta
-  kit.inscribe({ words: SALA.verga, x: X0 + 0.03, y: 3.3, z: SALA.mundo.saida.z, nx: 1, nz: 0, size: 0.42, age: 0.05, seed: 7450 });
+  const verga = kit.inscribe({ words: SALA.verga, x: X0 + 0.03, y: 3.3, z: SALA.mundo.saida.z, nx: 1, nz: 0, size: 0.42, age: 0.05, seed: 7450 });
+  for (const q of verga.panels) emCinza(q.mat, 1.5);
+  A.U.daFrase(verga, { forca: 2.6, alcance: 3.6 });
   B.flush(kit);
   kit.bake();
+  caixaS10(kit, A, SALA);
+  campoS10(kit, A, SALA);
+  const bracos = bracosS10(kit, A, SALA);
+  const fim = comS11 ? null : saidaS10(kit, A, SALA);
+  if (fim) fim.visible = false;
 
   const solto = <T extends THREE.Object3D>(o: T): T => {
     o.userData.noPlan = o.userData.noCollide = true;
     kit.group.add(o);
     return o;
   };
-  const peso = solto(new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.5, 0.42), M.clara));
+  solto(calhas.malha(A.pecas));
+  const peso = solto(new THREE.Mesh(pesoS10(), A.peso));
+  const corrente = solto(new THREE.Mesh(correnteS10(4.2), A.ferro));
+  const ELO = corrente.geometry.attributes.position.count / Math.round(4.2 / 0.09);
   // as pedras: as que estão nos cochos, e as que vão a caminho
-  const pedraM = new THREE.MeshLambertMaterial({ color: 0xc9c6bb, emissive: 0x1c1c1b });
+  const pedraM = emCinza(new THREE.MeshLambertMaterial({ color: 0xc9c6bb, emissive: 0x3a3a38, flatShading: true }), 1.6, 0.75);
   const pedraG = new THREE.DodecahedronGeometry(PEDRA_R, 1);
   const MAX = 7;
   const lugar = (i: number, k: number) => {
@@ -215,19 +223,30 @@ export function buildC6MalContado(ctx: Ctx): Room {
   };
   const nosCochos = SALA.cochos.map((_, i) =>
     Array.from({ length: MAX }, (_, k) => {
-      const m = solto(new THREE.Mesh(pedraG, pedraM));
+      const m = new THREE.Object3D();
       m.position.copy(lugar(i, k));
       m.rotation.set(k, i, k * 2);
-      m.castShadow = true;
       return m;
     }),
   );
-  const viajam: { m: THREE.Mesh; r: THREE.Vector3[]; t: number; d: number; para: number }[] = [];
+  const viajam: { m: THREE.Object3D; r: THREE.Vector3[]; t: number; d: number; para: number }[] = [];
   const reserva = Array.from({ length: 10 }, () => {
-    const m = solto(new THREE.Mesh(pedraG, pedraM));
+    const m = new THREE.Object3D();
     m.visible = false;
     return m;
   });
+  // (todas num desenho só)
+  const TODAS = [...nosCochos.flat(), ...reserva];
+  const pedras = solto(new THREE.InstancedMesh(pedraG, pedraM, TODAS.length));
+  pedras.frustumCulled = false;
+  const NADA = new THREE.Matrix4().makeScale(0, 0, 0);
+  const assenta = () => {
+    TODAS.forEach((m, i) => {
+      if (m.visible) m.updateMatrix();
+      pedras.setMatrixAt(i, m.visible ? m.matrix : NADA);
+    });
+    pedras.instanceMatrix.needsUpdate = true;
+  };
 
   // ══ O ESTADO ══ `conta` muda na hora em que a luz chega; a pedra que se vê vai atrás
   let conta = comeca(SALA);
@@ -236,10 +255,15 @@ export function buildC6MalContado(ctx: Ctx): Room {
   let falta = SALA.sino.primeira; // (s até a próxima batida)
   let batidas = 0;
   let enche = -1; // (a Casa torna a encher)
-  const poe = () => conta.forEach((n, i) => nosCochos[i].forEach((m, k) => (m.visible = k < n - viajam.filter((v) => v.para === i).length)));
+  let suja = true;
+  const poe = () => {
+    conta.forEach((n, i) => nosCochos[i].forEach((m, k) => (m.visible = k < n - viajam.filter((v) => v.para === i).length)));
+    suja = true;
+  };
   poe();
   const age = (b: Braco & { p: number[] }, i: number) => {
     const n = leva(b, conta);
+    if (!solved) bracos.age(i);
     if (!n && !solved) ctx.sfx('lugar4', 'c6contaNada', V(b.p[0], 0, b.p[1]));
     if (!n || solved) return;
     conta = n;
@@ -269,23 +293,27 @@ export function buildC6MalContado(ctx: Ctx): Room {
   ];
 
   // ══ O QUE SE RISCA ══ os trechos da corrente (o motor os junta), o sino, o que cada cocho diz, e as lâminas da conversa
-  const laminas = (SALA.laminas as LaminaDef[]).map((l, i) => lamina(kit, l, 7460 + i * 20));
+  const laminas = (SALA.laminas as LaminaDef[]).map((l, i) => lamina(kit, l, 7460 + i * 20, undefined, A.U, { pele: A.pele }));
   boxes.push(...laminas.map((l) => l.box));
   const RISC: Riscavel[] = [
     { id: 'S', caixa: { min: V(sx - 0.3, 0, sz - 0.3), max: V(sx + 0.3, 0.14, sz + 0.3) }, alvo: V(sx, 0.1, sz), riscar: () => {} },
-    ...falas.map((ins, i) => frase(kit, `c${i}`, ins)), // i18n-ok (um id)
+    ...falas.map((ins, i) => frase(kit, `c${i}`, ins, { luz: A.U.daFrase(ins, { forca: 1.5, alcance: 1.5 }) })), // i18n-ok (um id)
     ...laminas.flatMap((l) => (l.risc ? [l.risc] : [])),
   ];
 
   // ══ A GENTE ══ parados, olhando o campo. Não fazem parte da conta
   const ecos = SALA.ecos.map(([x, z, yaw], i) => {
-    const e = makeEco({ x, z, yaw, keys: [[0, { lean: 0.03, head: 0.16, armR: [0.05, 0.05, 0.12], armL: [0.05, 0.05, 0.12] }], [0.5, { lean: 0.05, head: 0.2, armR: [0.05, 0.05, 0.12], armL: [0.05, 0.05, 0.12] }]], period: 9 + i, n: 210, color: 0xf0f0ee, gain: 2, seed: 7480 + i });
+    const e = makeEco({ x, z, yaw, keys: [[0, { lean: 0.03, head: 0.16, armR: [0.05, 0.05, 0.12], armL: [0.05, 0.05, 0.12] }], [0.5, { lean: 0.05, head: 0.2, armR: [0.05, 0.05, 0.12], armL: [0.05, 0.05, 0.12] }]], period: 9 + i, n: 210, color: 0xf0f0ee, gain: 1.5, seed: 7480 + i });
     e.points.position.y = i < 2 ? PAS.y : 0;
     kit.group.add(e.points);
     return e;
   });
 
-  for (const [x, y, z, k] of [[-4.5, 4.2, -3.6, 11], [3.6, 4.2, -3.6, 11], [0, 4.4, -7.6, 10], [-3, 6, -13, 12], [4, 6, -14, 12], [-7, 3.2, -14.6, 6]]) kit.light(x, y, z, 0xe6e4de, k).shadow = false;
+  // (as luzes de verdade: só para as pedras, a mão e o dado; a pedra da sala tem a dela)
+  for (const [x, y, z, k] of [[-3.6, 3.6, -5.2, 9], [3.6, 3.6, -5.2, 9], [0, 4.6, -11, 8]]) kit.light(x, y, z, 0xe6e6ea, k).shadow = false;
+
+  // O CORTE (c6corte.ts): da s9, pela porta, só o que a janela dela deixa ver
+  const daS9 = pelaPorta(kit, { eixo: 'x', c: X1, m: SALA.mundo.entrada.z, y: PAS.y, dir: -1 }, (o) => o === peso || o === corrente || o === pedras || o === fim || new THREE.Box3().setFromObject(o).getSize(V(0, 0, 0)).y > 6);
 
   const groundY = (x: number, z: number) => {
     if (z < PAS.z0 || z > PAS.z1 || x < DEG.x0) return 0;
@@ -317,6 +345,8 @@ export function buildC6MalContado(ctx: Ctx): Room {
     ambient: { color: 0x9a9aa2, intensity: 1.7 },
     boxes: [...boxes, ...kit.boxes],
     ambience: arDoCampo(SALA.ecos, PAS.y),
+    dressCorridor: corredor6(),
+    vistaSeguinte: () => doorK > 0 && noQuadro(ctx, [[X0, SALA.mundo.saida.z - 1], [X0, SALA.mundo.saida.z + 1]]),
     surfaceAt: () => 'stone',
     eco: true,
     nao: true,
@@ -376,7 +406,20 @@ export function buildC6MalContado(ctx: Ctx): Room {
           if (vazia(conta)) enche = SALA.sino.cada / 2; // (nada mais há para contar)
         }
       }
-      peso.position.set(px, 0.32 + 3.6 * cl(falta / SALA.sino.cada), pz - 0.36);
+      // O PESO: cai um dente a cada segundo e meio, e trava (o clique é o de `oPeso`). Bateu: fica meio segundo no chão, e a corrente o ergue em sete décimos (o som dela
+      // começa aí); o dente seguinte já o acha lá no alto
+      {
+        const d = SALA.sino.cada - falta;
+        const k = Math.floor(d / 1.5 + 1e-6);
+        const desce = 3.92 - 0.45 * (k + suave(cl((d - 1.5 * k - 1.25) / 0.25)));
+        const y = batidas && d < 1.2 ? 0.32 + (3.92 - 0.32) * suave(cl((d - 0.5) / 0.7)) : Math.max(0.32, desce);
+        peso.position.set(px, y, pz - 0.36);
+        corrente.position.set(px, y + 0.24, pz - 0.36);
+        corrente.geometry.setDrawRange(0, ELO * Math.max(0, Math.ceil((4.28 - y - 0.24) / 0.09)));
+      }
+      bracos.anda(dt);
+      if (suja || viajam.length) assenta();
+      suja = viajam.length > 0;
       for (let i = viajam.length - 1; i >= 0; i--) {
         const v = viajam[i];
         v.t += dt;
@@ -392,6 +435,10 @@ export function buildC6MalContado(ctx: Ctx): Room {
         poe();
       }
       for (const l of laminas) l.anda(dt);
+      if (fim) fim.visible = doorK > 0;
+      A.anda(kit);
+      const olho = ctx.aim().o;
+      daS9(olho, ctx.here());
       if (solved && doorK < 1) {
         doorK = Math.min(1, doorK + dt / 1.8);
         door.setOpen(doorK);
