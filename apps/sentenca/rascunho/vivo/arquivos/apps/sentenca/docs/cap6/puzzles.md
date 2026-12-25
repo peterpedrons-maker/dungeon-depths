@@ -685,6 +685,8 @@ alto  +######+------+      +######+
   meio, cada uma com o que guarda: o que têm em comum é só estar dentro). Todos os que vão à boca passam por ela.
   **Leitura às cegas dos esboços (25/12):** `e` 76% «dentro», `f` 20% (perdeu para «casa» e «abrigo»). Fica a `e`; no pote, em vez de três bolas (puxam para número), algo que não se conte.
 - **A boca** está tapada por uma lâmina com frase. Riscada, a pedra que ela segurava desce em degraus até à laje rasa do abismo, e **fica** (marco `boca6`). Desce-se ao lago, e volta-se por ali. Não se acerta nela de baixo, com o castelo de maneira nenhuma.
+- **A escada da boca:** sobe-se e desce-se do lago ao alto. Dos lados não se cai (a borda é a de tudo o que se pisa no abismo, cap. 5), passa-se por baixo onde é alta, e o pé é sólido. Colisão medida do lago e do alto, com ela caída: sem buraco, e do lago chega-se sempre ao alto
+  (`node tools/verify_colisao.mjs --cap6 --sala 91 --marco boca6 --de "-3,0,-4.4"`). A água funda não se pisa, como no cap. 5.
 - **A mesa dela** (segredo, só arte): do alto, uma cornija estreita vai pela parede do oeste até ao canto do sul, por cima do poço. A mesa está no canto. Vê-se da beira do alto, a 12 m, por quem olha para o outro lado do poço; nada a aponta.
 
 ### 12.7 Quem cai, e quem fica sem caminho
@@ -791,6 +793,8 @@ A argola alcança-se dos dois lados da fila sem riscar nada. A recusa devolve as
 - A folha acesa por trás tem de se ver acesa, e o talho de lá tem de se ver tanto como o de cá. Onde se sobrepõem, a luz **não** se soma: senão a palavra incha e não se lê.
 - As figuras: cinco livros dentro de uma sala; um dado e duas mesas. Contam-se de longe. O dado da figura não mostra cinco pontos.
 - Os braseiros atrás da fila, no vão entre duas folhas.
+- **Os desenhos** (medidos no quadro do celular, com a s11 à vista pela porta): eram 104 a 261, são **72 a 179**. O pior é o canto sudeste, a olhar a sala toda: 98 da s12 (as folhas 20, as frases uns 18, o nicho 5, os ecos 4; o resto, uns 50, são a porta com as cinco lâmpadas do aro, os braseiros, a entrada e as paredes), 44 da s11 pela porta, e 37 do dado, da mão e da imagem. Da fila, de perto, são 72 a 139.
+  Para ficar abaixo de 200, a arte pode acrescentar **até 20 desenhos** que se vejam desse canto. Trocar a pedra lisa por pedra trabalhada não conta, se ficar um desenho por material (`Batch`, `kit.bake`). De uma folha só se desenha o lado de onde se olha.
 
 ### 13.10 O orçamento
 **Feito:** a gema 3; os últimos ecos do jogo (quatro, dois de cada lado, a olhar as folhas). Sem folha, pensamento nem furo na planta.
@@ -818,6 +822,6 @@ as ensinadas, os 12 pares que dão palavra devolvem sempre a de cá (SALA com ME
 - **A s10** (`--sala malcontado`): a máquina sozinha, a recusa, as cinco batidas da solução com os cortes por arremesso e pelo eco, a máquina que para com a porta aberta, a saída a pé, e a sala salva já resolvida. A colisão, também resolvida.
 - **A s11** (`--sala pescoco`): um engano e a recusa que levanta o castelo, a subida inteira com o teclado e com arremessos de verdade, a corrente, a boca do abismo, a descida ao lago e a volta, o salto do alto para o poço, e a porta.
   A colisão, também resolvida, sem buraco. No toque e no controle (simulados), duas lâminas.
-- **A s12** (`--sala papeldeseda`): a tinta de cá e a soma de lá, a recusa que devolve as palavras, a gema inteira, a solução inteira (as trocas e os riscos com arremessos de verdade), a saída a pé, e a sala salva já resolvida. No toque
+- **A s12** (`--sala papeldeseda`): a tinta de cá e a soma de lá, a recusa que devolve as palavras, a gema inteira, o corpo dentro de uma terceira folha (CINCO CINCO, e o nicho fechado), a solução inteira (as trocas e os riscos com arremessos de verdade), a saída a pé, e a sala salva já resolvida. No toque
   e no controle (simulados): dois riscos, uma troca de palavra e a dos fogos. A colisão, sem buraco.
 - **O motor do ENTÃO e o do NÃO**, depois de aprenderem o corte: `verify_entao_jogo.mjs`, `verify_nao_jogo.mjs` e uma sala do capítulo 5 (`verify_c5_jogo.mjs --sala ferrugem`).

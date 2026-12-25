@@ -17,7 +17,7 @@ import { olhaPara } from './c5kit';
 import { corredor6, emCinza, noQuadro, pecasEmCinza } from './c6arte';
 import { pelaPorta, semCostas } from './c6corte';
 import { comeca6, lamina, TEMA6, type Lamina, type LaminaDef } from './c6kit';
-import { caixaS11, casteloS11, comecaS11, correnteS11, lajesS11, mesaS11, NB, poS11 } from './c6pescocoArte';
+import { caixaS11, casteloS11, comecaS11, correnteS11, deForaS11, lajesS11, mesaS11, NB, poS11 } from './c6pescocoArte';
 import { lajeDeDentro } from './c6pescocoDentro';
 import { ALTO_DA_S11 } from './c6boca';
 import { arDoCastelo } from './c6som';
@@ -230,8 +230,10 @@ export function buildC6Pescoco(ctx: Ctx): Room {
   caixaS11(kit, A, SALA);
   casteloS11(kit, A, SALA, J, planos);
   const puxa = correnteS11(kit, A, SALA);
+  const antesDoAlto = kit.group.children.length;
   lajeDeDentro(kit, { x: D.x, y: TOPO + D.y, z: Z0, palavra: 0.42 });
   mesaS11(kit, A, SALA);
+  const doAlto = kit.group.children.slice(antesDoAlto); // (a figura e a mesa: de baixo não se veem, e não se desenham)
 
   // ══ AS LAJES ══ doze blocos cada uma: deitada, um chão; tombada, uma escada; partida, nada
   const larg = (n: number) => XS[J.lajes[n].b] - XS[J.lajes[n].a];
@@ -355,6 +357,7 @@ export function buildC6Pescoco(ctx: Ctx): Room {
   const daS10 = pelaPorta(kit, { eixo: 'x', c: X1, m: SALA.mundo.entrada.z, y: PAT.y, dir: -1 }, solta);
   const daS12 = pelaPorta(kit, { eixo: 'z', c: Z1, m: SALA.mundo.saida.x, y: 0, dir: -1 }, solta);
   const costas = semCostas(kit);
+  const deFora = deForaS11(kit, SALA, [{ eixo: 'z', c: Z1, y: 0 }, { eixo: 'x', c: X1, y: PAT.y }]);
 
   let solved = false;
   let doorK = 0;
@@ -454,10 +457,13 @@ export function buildC6Pescoco(ctx: Ctx): Room {
       aBoca.anda(dt);
       po.anda();
       A.anda(kit);
+      const noAlto = ctx.here() && ctx.feetY() > TOPO - 5;
+      if (doAlto[0].visible !== noAlto) for (const o of doAlto) o.visible = noAlto;
       const olho = ctx.aim().o;
       daS10(olho, ctx.here());
       daS12(olho, ctx.here());
       costas(olho);
+      deFora(olho, ctx.here());
       if (abrindo || (solved && doorK < 1)) {
         doorK = Math.min(1, doorK + dt / 1.8);
         door.setOpen(doorK);

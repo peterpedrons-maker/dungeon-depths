@@ -298,7 +298,9 @@ O ar parado: a s10 -49. A máquina toda, uma volta inteira: -32 em média, e uns
 - **A máquina por 25 minutos:** a conta foi feita por medida, não por ouvido. Se cansar, abaixar primeiro o braço, depois os dentes.
 - **O peso volta ao alto de repente** no desenho de hoje; a corrente que o ergue soa 0,5 s depois do sino. Se o cenógrafo o fizer subir, combinar o tempo (`contaSino`).
 
-## 15. Salas 11 e 12 (25/12; falta o ouvido do Pedro)
+## 15. Salas 11 e 12 (25/12; aprovados pelo Pedro)
+
+> **Aprovado pelo Pedro em 25/12** (salas 11 e 12, a faixa `cap6_salas_11_e_12.mp3`). Não mexer sem ele pedir.
 
 Nenhum arquivo novo. Saíram os sons emprestados da s7 (a pedra que racha) e da s2 (a pedra no vão). As misturas estão em `audioCap6.ts`; o ar, em `rooms/c6som.ts` (`arDoCastelo`, `arDaSeda`, `asFolhas`).
 

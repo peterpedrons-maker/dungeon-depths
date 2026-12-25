@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { fxClock, fxDim, fxView } from '../fx';
 import { rng } from '../fundo';
-import type { Kit } from '../kit';
+import { DH, DW, type Kit } from '../kit';
 import { BAIXA_A, cai, CAIU, DEITADA, type Castelo } from '../cartasRegra';
 import { emCinza, enfeite, fora6, graos, lascas, Luz6, paredeDeFolhas, pedra6 } from './c6arte';
 import { Malha, type Em } from './c5quasesemsomArte';
@@ -65,7 +65,7 @@ export function comecaS11(S: SalaS11) {
       if (abs(k - q) > 1.5) return 0.0;
       return ab11(vao11(P.x), max(k, q));
     }`;
-  U.tapa = 's6 = passa11(P, N, a);';
+  U.tapa = 's6 = passa11(P, N, a);'; // i18n-ok
   // a luz da racha: de cima e da frente (a subida por metro para dentro: 1,28)
   U.pars = /* glsl */ `
     float racha11(vec3 P, vec3 N){
@@ -86,7 +86,7 @@ export function comecaS11(S: SalaS11) {
         if (P.z < ${n3(S.galeria.parede + 0.02)} && P.y > ${n3(topo - 0.1)}) v = P.x < ${n3(S.xs[1])} ? 0.5 : 0.0;
       }
       float meio = exp(-pow(P.x / 7.0, 2.0)) * (abs(P.x) > 7.8 ? 0.45 : 1.0) * mix(1.0, 0.55, smoothstep(-5.0, 0.0, P.z));
-      float d = 0.66 * max(N.y, 0.0) + 0.62 * max(N.z, 0.0) + 0.26 * abs(N.x) + 0.14 * max(-N.z, 0.0);
+      float d = mix(0.62, 0.46, smoothstep(16.0, 21.0, P.y)) * max(N.y, 0.0) + 0.62 * max(N.z, 0.0) + 0.26 * abs(N.x) + 0.14 * max(-N.z, 0.0);
       float volta = P.z < ${n3(ZF)} ? 0.2 * max(-N.y, 0.0) * exp(-(${n3(ZF)} - P.z) * 0.45) : 0.12 * max(-N.y, 0.0); // (o que o poço devolve, por baixo de cada andar)
       return 1.5 * alto * meio * (v * d + volta);
     }`;
@@ -108,6 +108,7 @@ export function comecaS11(S: SalaS11) {
     pecas: pedra6(U, { ...b, geo: true, tom: 0.95, amb: 0.055 }),
     degrau: pedra6(U, { ...b, tom: 1, amb: 0.055 }),
     ferro: pedra6(U, { ...b, geo: true, tom: 0.4, liso: 0.75, amb: 0.06 }),
+    argola: pedra6(U, { ...b, geo: true, tom: 0.75, liso: 0.85, amb: 0.16 }), // (o que a mão puxa, no canto de sombra)
     laje: deLaje(U, b),
     pele: { luz: 0, alto, tom: 1.2, amb: 0.085, extra: 'ex6 += beira11(P6, N6);' },
     anda(kit: Kit) {
@@ -434,18 +435,24 @@ export function correnteS11(kit: Kit, A: ArteS11, S: SalaS11) {
   M.caixa(xs - 0.12, 4.38, -0.26, xs + 0.12, 4.5, -0.05, { k: 1.6, q: 0.02, liso: 0.6, fundo: true });
   // no alto, a chapa da parede
   M.caixa(cx - 0.1, TOPO + 0.7, cz - 0.16, cx - 0.02, TOPO + 1.9, cz + 0.16, { k: 0.9, q: 0.015, liso: 0.6 });
-  kit.group.add(enfeite(M.malha(A.ferro)));
+  const teto = enfeite(M.malha(A.ferro));
+  teto.userData.corte = new THREE.Box3(V(S.xs[0], 4, -0.3), V(S.xs[4], H, 0)); // (o que está longe da porta está também no teto: de fora, conta o que está mais perto)
+  kit.group.add(teto);
   // as duas pontas, que correm quando se puxa: a do alto, com a argola; e a da porta
   const P = new Malha(7731);
-  elos(P, V(x0, TOPO + 1.42, cz), V(x0, H - 0.3 + 2 * PASSO, cz));
-  for (let i = 0; i < 8; i++) {
-    const t = (i / 8) * Math.PI * 2;
-    const [y, z] = [TOPO + 1.24 + 0.15 * Math.cos(t), cz + 0.15 * Math.sin(t)];
-    P.caixa(x0 - 0.028, y - 0.062, z - 0.062, x0 + 0.028, y + 0.062, z + 0.062, { k: 2.2, q: 0.018, liso: 0.7, fundo: true });
-  }
+  // (esta vê-se de perto, e puxa-se: elos abertos, de ferro torto, um de frente e outro de lado)
+  const aro = (y: number, ry: number, rl: number, g: number, de: boolean, m: number, k: number) => {
+    for (let i = 0; i < m; i++) {
+      const [a, b] = [i, i + 1].map((q) => ((q + 0.5) / m) * Math.PI * 2);
+      const c = ([[a, 1], [b, 1], [b, 0], [a, 0]] as const).map(([t, f]) => [(rl - g * (1 - f)) * Math.sin(t), (ry - g * (1 - f)) * Math.cos(t)] as [number, number]);
+      P.bloco(c, -g / 2, g / 2, (u, v, d) => (de ? V(x0 + d, y + v, cz + u) : V(x0 + u, y + v, cz + d)), { k: k * (Math.cos(a) > 0.2 ? 1.25 : 1), q: 0.008, lascas: 0, costas: true });
+    }
+  };
+  aro(TOPO + 1.2, 0.2, 0.2, 0.052, true, 12, 1.9);
+  for (let i = 0; TOPO + 1.44 + i * PASSO < H - 0.3 + 2 * PASSO; i++) aro(TOPO + 1.44 + i * PASSO, 0.13, 0.075, 0.036, i % 2 === 1, 8, i % 2 ? 1.7 : 1.35);
   const D = new Malha(7732);
   elos(D, V(xs, 4.3 - 2 * PASSO, -0.16), V(xs, H - 0.3, -0.16));
-  const [ga, gb] = [enfeite(P.malha(A.ferro)), enfeite(D.malha(A.ferro))];
+  const [ga, gb] = [enfeite(P.malha(A.argola)), enfeite(D.malha(A.ferro))];
   kit.group.add(ga, gb);
   return (k: number) => {
     const u = PASSO * 2 * k; // (dois elos: o desenho dela é o mesmo no fim)
@@ -601,6 +608,7 @@ export function lajesS11(kit: Kit, A: ArteS11, S: SalaS11, J: Castelo) {
   for (const a of [ap, an, al]) a.setUsage(THREE.DynamicDrawUsage);
   const mesh = enfeite(new THREE.Mesh(g, A.laje));
   mesh.frustumCulled = false;
+  mesh.userData.corte = new THREE.Box3(V(S.xs[0], S.base - 0.1, ZB), V(S.xs[4], Y(5) + 1, ZF)); // (a caixa que elas nunca passam)
   kit.group.add(mesh);
   kit.surfaces.push(mesh);
 
@@ -610,6 +618,7 @@ export function lajesS11(kit: Kit, A: ArteS11, S: SalaS11, J: Castelo) {
   const um = V(1, 1, 1);
   const [p, nn] = [V(0, 0, 0), V(0, 0, 0)];
   const suave = (u: number) => u * u * (3 - 2 * u);
+  const ha = J.lajes.map(() => false);
   const some = (v0: number, v1: number) => {
     for (let i = v0; i < v1; i++) ap.setXYZ(i, 0, -500, 0);
   };
@@ -661,6 +670,8 @@ export function lajesS11(kit: Kit, A: ArteS11, S: SalaS11, J: Castelo) {
           const u = (x - S.xs[l.a]) / (S.xs[l.b] - S.xs[l.a]);
           ap.setXYZ(i, x, chao[0] * (1 - u) + chao[1] * u + P0[i * 3 + 1] * cresce, P0[i * 3 + 2]);
         }
+      ha[n] = cresce > 0;
+      g.setDrawRange(0, ha.includes(true) ? Q[ha.lastIndexOf(true)].v1 : Q[0].v0); // (o entulho que ainda não há não se desenha)
       ap.needsUpdate = an.needsUpdate = al.needsUpdate = true;
     },
     // onde caem os pedaços da laje n, com as lajes em `L`: a altura em cada ponta
@@ -758,7 +769,7 @@ function desenhaFolhas(cv: HTMLCanvasElement) {
   const L = 256;
   [cv.width, cv.height] = [L * 4, L * 3];
   const g = cv.getContext('2d')!;
-  const palavra = { pt: 'escrevi', en: 'wrote', es: 'escribí' }[lang()] ?? 'escrevi'; // (a palavra da nota: HISTORIA.md F6, já aprovada; segue o idioma)
+  const palavra = { pt: 'escrevi', en: 'wrote', es: 'escribí' }[lang()] ?? 'escrevi'; // (a palavra da nota: HISTORIA.md F6, já aprovada; segue o idioma) // i18n-ok (o papel dela, nos três idiomas)
   const r = rng(7770);
   const tinta = '#08080a';
   for (let f = 0; f < FOLHAS; f++) {
@@ -921,4 +932,38 @@ export function mesaS11(kit: Kit, A: ArteS11, S: SalaS11) {
     tex.needsUpdate = true;
   };
   kit.group.add(papeis);
+}
+
+// ══ VISTA DE FORA ══ pela porta da s12 ou da s10, o que é alto (o castelo, a grade, a corrente) quase nunca cabe na janela da porta, e `pelaPorta` não o corta: tem mais de 7 m.
+// Aqui corta-se pela altura; e as placas dos dados de luz do aro da porta, de costas, também. (Pela camada: o `visible` é de quem os mexe)
+export function deForaS11(kit: Kit, S: SalaS11, portas: { eixo: 'x' | 'z'; c: number; y: number }[]) {
+  const F = 0.05;
+  const altos: { o: THREE.Object3D; c: THREE.Box3 }[] = [];
+  const placas: { o: THREE.Object3D; p: THREE.Vector3; n: THREE.Vector3 }[] = [];
+  kit.group.updateMatrixWorld(true);
+  const volta = kit.group.matrixWorld.clone().invert();
+  kit.group.traverse((q) => {
+    const o = q as THREE.Mesh;
+    if (!o.isMesh || Array.isArray(o.material)) return;
+    const m = volta.clone().multiply(o.matrixWorld);
+    const { position: pos, normal: nor } = o.geometry.attributes;
+    if (o.material.type === 'MeshBasicMaterial' && o.material.side === THREE.FrontSide && nor && pos.count <= 6) placas.push({ o, p: V(0, 0, 0).fromBufferAttribute(pos, 0).applyMatrix4(m), n: V(0, 0, 0).fromBufferAttribute(nor, 0).transformDirection(m) });
+    if (o.parent !== kit.group || (o as unknown as THREE.InstancedMesh).isInstancedMesh) return;
+    const c = (o.userData.corte as THREE.Box3 | undefined) ?? new THREE.Box3().setFromBufferAttribute(pos as THREE.BufferAttribute).applyMatrix4(m);
+    if (c.min.y > S.base - 0.2) altos.push({ o, c });
+  });
+  const poe = (o: THREE.Object3D, ve: boolean) => (ve ? o.layers.enable(0) : o.layers.disable(0));
+  return (olho: THREE.Vector3, dentro: boolean) => {
+    const P = dentro ? undefined : portas.find((q) => olho[q.eixo] - q.c > 0.6);
+    for (const { o, c } of altos) {
+      let ve = true;
+      if (P) {
+        const longe = olho[P.eixo] - P.c;
+        const k = (P.y + DH + DW + F - olho.y) / longe; // (quanto se sobe, por metro para dentro, no alto da janela)
+        ve = olho.y + Math.max(k * (olho[P.eixo] - c.max[P.eixo]), k * (olho[P.eixo] - c.min[P.eixo])) > c.min.y - F;
+      }
+      poe(o, ve);
+    }
+    for (const { o, p, n } of placas) poe(o, (olho.x - p.x) * n.x + (olho.y - p.y) * n.y + (olho.z - p.z) * n.z > -0.03);
+  };
 }
