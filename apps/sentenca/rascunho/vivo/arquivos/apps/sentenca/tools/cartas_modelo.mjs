@@ -55,18 +55,18 @@ const noAndar = (J, L, s, k) => (s[0] === 'r' ? [J.lajes[+s.slice(1)].k, J.lajes
 
 // ── TODAS AS SITUAÇÕES ── { L, D: a lâmina do dado, E: a do eco, W: a lâmina em cujo lugar ele está parado, s: onde ele está }
 const canon = (P, s) => [...regiao(P, s)].sort()[0];
-export function abre(J, de, meta, { max = 200000, semEco = false, G = GEO } = {}) {
+export function abre(J, de, meta, { max = 200000, semEco = false, semCair = false, G = GEO, passagem = passagens, vista = null } = {}) {
   const fora = (o) => [o.D, o.E, o.W && o.s[0] === 'd' ? o.W : null].filter(Boolean);
   // (as contas que se repetem)
   const mP = new Map();
   const mV = new Map();
   const passa = (L, f) => {
     const c = L.join('') + [...f].sort().join();
-    return mP.get(c) ?? (mP.set(c, passagens(J, L, f)), mP.get(c));
+    return mP.get(c) ?? (mP.set(c, passagem(J, L, f)), mP.get(c));
   };
   const ve = (L, f, s) => {
     const c = L.join('') + [...f].sort().join() + s;
-    return mV.get(c) ?? (mV.set(c, visiveis(J, L, f, s, G)), mV.get(c));
+    return mV.get(c) ?? (mV.set(c, vista ? vista(L, f, s) : visiveis(J, L, f, s, G)), mV.get(c));
   };
   const norma = (o) => {
     const L = assenta(J, o.L, fora(o));
@@ -131,8 +131,8 @@ export function abre(J, de, meta, { max = 200000, semEco = false, G = GEO } = {}
     }
     if (o.E) solta('desfaz o eco', { ...o, E: null }, o.E);
     if (o.W) for (const s of P.vai.get(o.s) ?? []) poe('sai', { ...o, W: null, s });
-    if (!o.W) for (const s of R) for (const q of P.quedas.get(s) ?? []) if (!R.has(q)) poe(`cai ${q}`, { ...o, s: q });
-    if (o.W) for (const q of P.quedas.get(o.s) ?? []) poe(`cai ${q}`, { ...o, W: null, s: q });
+    if (!o.W && !semCair) for (const s of R) for (const q of P.quedas.get(s) ?? []) if (!R.has(q)) poe(`cai ${q}`, { ...o, s: q });
+    if (o.W && !semCair) for (const q of P.quedas.get(o.s) ?? []) poe(`cai ${q}`, { ...o, W: null, s: q });
   }
   return { N, fins, cheio: N.length >= max };
 }
@@ -153,14 +153,14 @@ export function ordens({ N, fins }, v = vivos({ N, fins })) {
   return f(c(0));
 }
 // quem só sobe: risca sempre o que o deixa chegar mais alto (nos empates, ao acaso); chega?
-export function trepa({ N, fins }, J, rnd, vezes = 40) {
+export function trepa({ N, fins }, J, rnd, vezes = 40, passagem = passagens) {
   const F = new Set(fins);
   const sai = N.map(() => []);
   N.forEach((x, n) => { for (const [p, nome] of x.de) sai[p].push([nome, n]); });
   const alto = (n) => {
     const { o } = N[n];
     const f = [o.D, o.E].filter(Boolean);
-    return Math.max(...[...regiao(passagens(J, o.L, f), o.s)].map((s) => (s[0] === 'r' ? J.lajes[+s.slice(1)].k : +s.slice(1).split(',')[0])));
+    return Math.max(...[...regiao(passagem(J, o.L, f), o.s)].map((s) => (s[0] === 'p' ? -1 : s[0] === 'r' ? J.lajes[+s.slice(1)].k : +s.slice(1).split(',')[0])));
   };
   const mA = new Map();
   const A = (n) => mA.get(n) ?? (mA.set(n, alto(n)), mA.get(n));

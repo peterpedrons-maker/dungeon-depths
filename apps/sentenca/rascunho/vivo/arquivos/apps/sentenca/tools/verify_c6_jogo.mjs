@@ -1090,13 +1090,18 @@ async function pescoco() {
   const Y = (k) => 3.65 + k * 3.67;
   const Z = -14.2;
   const e = () => page.evaluate(() => window.__c6pescoco());
-  const onde = () => page.evaluate(() => { const s = window.__mdd.state(); return { x: s.x, z: s.z, pes: window.__mdd.feet() }; });
+  let [ox, oz] = [0, 0]; // (a origem da sala no mundo)
+  const onde = async () => { const o = await page.evaluate(() => { const s = window.__mdd.state(); return { x: s.x, z: s.z, pes: window.__mdd.feet() }; }); return { x: +(o.x - ox).toFixed(2), z: +(o.z - oz).toFixed(2), pes: o.pes }; };
   const lajes = async (c, m) => ok(await ate((c) => window.__c6pescoco().lajes === c && window.__c6pescoco().quieta, c, 20000), `s11: ${m} (${(await e()).lajes})`);
   // anda com o W de (x, z) para (a, c) até à condição sobre { x, z, pes } locais
   const ate3 = async (x, z, pes, a, c, cond, m) => {
     await vai(x, z, a, pes + 1.6, c, pes);
+    if (!ox) {
+      const o = await onde();
+      [ox, oz] = [o.x - x, o.z - z];
+    }
     await page.keyboard.down('w');
-    const foi = await ate(({ cond }) => { const w = window.__mdd.state(); return new Function('x', 'z', 'pes', `return ${cond}`)(w.x, w.z, window.__mdd.feet()); }, { cond }, 15000);
+    const foi = await ate(({ cond, o }) => { const w = window.__mdd.state(); return new Function('x', 'z', 'pes', `return ${cond}`)(w.x - o[0], w.z - o[1], window.__mdd.feet()); }, { cond, o: [ox, oz] }, 15000);
     await page.keyboard.up('w');
     await page.waitForTimeout(500);
     ok(foi, `s11: ${m} (${JSON.stringify(await onde())})`);
@@ -1168,9 +1173,17 @@ async function pescoco() {
   ok(await ate(() => window.__c6pescoco().boca === true), 's11: fica aberta');
   await vai(-1, -17, -1, Y(5) + 1.4, -30, Y(5));
   await page.keyboard.down('w');
-  ok(await ate(() => window.__mdd.state().name?.includes('Abismo') && window.__mdd.feet() < 0.2, null, 25000), 's11: desce-se por ela ao lago do abismo');
+  ok(await ate((i) => window.__mdd.state().room !== i && window.__mdd.feet() < 0.2, i, 25000), `s11: desce-se por ela ao lago do abismo (${JSON.stringify(await onde())})`);
   await page.keyboard.up('w');
+  await page.waitForTimeout(600);
   await foto('s11_lago');
+  // A VOLTA, e o salto para o poço
+  await page.evaluate(() => { const s = window.__mdd.state(); window.__mdd.look(0, 0); return s; });
+  await page.keyboard.down('s');
+  ok(await ate((i) => window.__mdd.state().room === i && window.__mdd.feet() > 21.9, i, 25000), 's11: e volta-se por ela');
+  await page.keyboard.up('s');
+  await ate3(-6.2, -12.6, Y(5), -4.6, 0, 'pes < 0.1', 'do alto salta-se para o poço, sem mal nenhum');
+  await ate3(0, -1.6, 0, 0, 5, 'z > 1.5', 'e a porta passa-se');
   await page.close();
 }
 const TODAS = { portao, papelempe, porumtriz, bocafechada, amaisnova, retrato, corrente, letramiuda, fundo, vistacansada, malcontado, pescoco, conto4, altar, salvo };

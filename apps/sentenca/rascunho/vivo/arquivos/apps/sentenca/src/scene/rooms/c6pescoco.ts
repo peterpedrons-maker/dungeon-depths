@@ -88,7 +88,9 @@ const noRet = (r: number[], x: number, z: number) => x >= r[0] && x <= r[2] && z
 export function buildC6Pescoco(ctx: Ctx): Room {
   comeca6();
   const kit = new Kit(TEMA6);
-  const M = mats6();
+  const cor = (c: number, e: number) => new THREE.MeshLambertMaterial({ color: c, emissive: e });
+  // (graybox: três tons, para se ver o que é rocha, o que é chão e o que tomba)
+  const M = { ...mats6(), clara: cor(0x5c5c62, 0x08080a), fundo: cor(0x2c2c30, 0x040405), laje: cor(0x9c9ca2, 0x141416) };
   const B = new Batch();
   const boxes: Box[] = [];
   const rects: Rect[] = [];
@@ -120,7 +122,7 @@ export function buildC6Pescoco(ctx: Ctx): Room {
 
   // ══ A ROCHA DO CASTELO ══ o pé, o fundo (em cima dele, a galeria), a subida da frente
   solido(B, M.rocha, boxes, rects, X0, 0, Z0, X1, SALA.base, ZF);
-  solido(B, M.rocha, boxes, rects, X0, SALA.base, Z0, X1, TOPO, ZB);
+  solido(B, M.fundo, boxes, rects, X0, SALA.base, Z0, X1, TOPO, ZB);
   rects[rects.length - 1] = [X0, Z0, X1, ZB, TOPO];
   solido(B, M.clara, boxes, rects, SX0, 0, SZ0, SX1, SALA.base, SZ1);
   const dp = (SX0 - SUB.pe) / SUB.n;
@@ -183,7 +185,7 @@ export function buildC6Pescoco(ctx: Ctx): Room {
   // ══ A CORNIJA e o canto do sul ══ (a mesa dela: segredo, só arte)
   for (const r of [COR.rect, COR.canto]) solido(B, M.clara, boxes, [], r[0], TOPO - 0.35, r[1], r[2], TOPO, r[3]);
   const [mx, mz] = COR.mesa;
-  solido(B, M.ferro, boxes, [], mx - 0.7, TOPO + 0.68, mz - 0.38, mx + 0.7, TOPO + 0.76, mz + 0.38);
+  solido(B, M.laje, boxes, [], mx - 0.7, TOPO + 0.68, mz - 0.38, mx + 0.7, TOPO + 0.76, mz + 0.38);
   for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) B.stone(0.08, 0.68, 0.08, M.ferro, mx + a * 0.6, TOPO + 0.34, mz + b * 0.3);
   B.stone(0.42, 0.012, 0.3, M.clara, mx - 0.2, TOPO + 0.77, mz);
   rects.push([mx - 0.7, mz - 0.38, mx + 0.7, mz + 0.38, TOPO + 0.8, TOPO]);
@@ -222,7 +224,7 @@ export function buildC6Pescoco(ctx: Ctx): Room {
   const [e0, e1, eh] = SALA.entrada;
   const vaos: { k: number; x0: number; x1: number; h: number }[] = [{ k: 0, x0: e0, x1: e1, h: eh }, ...SALA.janelas.map(([k, x0, x1]) => ({ k, x0, x1, h: 2.4 }))];
   const barras: [number, number, number][] = [];
-  for (let x = X0 + 0.35; x < X1; x += 0.7) {
+  for (let x = X0 + 0.5; x < X1; x += 1) {
     let y = SALA.base;
     for (const v of vaos.filter((q) => x > q.x0 && x < q.x1).sort((a, b) => a.k - b.k)) {
       if (Y(v.k) > y) barras.push([x, y, Y(v.k)]);
@@ -252,13 +254,13 @@ export function buildC6Pescoco(ctx: Ctx): Room {
   for (const [k, x0, x1] of SALA.janelas) solido(B, M.clara, boxes, [], x0, Y(k) - 0.3, ZF, x1, Y(k), ZF + 0.4); // (a soleira)
 
   // ══ A LUZ ══ (fria e pouca; a boa é do cenógrafo)
-  for (const [x, y, z, k] of [[2, 6, -5, 7], [-3, 13, -8, 8], [3, 20, -8, 8], [-6.5, 24.6, -13, 5]]) kit.light(x, y, z, 0xc8ccd4, k).shadow = false;
+  for (const [x, y, z, k] of [[1, 7, -5.5, 2.6], [-3, 13.5, -6, 3], [3, 20, -6, 3], [-3.5, 25, -8, 1.4]]) kit.light(x, y, z, 0xc8ccd4, k).shadow = false;
   B.flush(kit);
   kit.bake();
 
   // ══ AS LAJES ══ doze blocos cada uma: deitada, um chão; tombada, uma escada; partida, nada
   const larg = (n: number) => XS[J.lajes[n].b] - XS[J.lajes[n].a];
-  const inst = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), M.clara, J.lajes.length * NB);
+  const inst = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), M.laje, J.lajes.length * NB);
   inst.userData.noPlan = true;
   inst.frustumCulled = false;
   kit.group.add(inst);
@@ -389,7 +391,7 @@ export function buildC6Pescoco(ctx: Ctx): Room {
     start: V(X1 - 0.9, PAT.y, SALA.mundo.entrada.z),
     startYaw: Math.PI / 2 - 0.5, // (de frente para o castelo)
     fog: { color: '#0a0a0c', near: 24, far: 48 },
-    ambient: { color: 0x9a9aa2, intensity: 1.2 },
+    ambient: { color: 0xa4a4ac, intensity: 2.6 },
     boxes: [...boxes, ...kit.boxes],
     links: [{ id: 'boca6', at: { x: boca.x, z: Z0 - 0.45, dx: 0, dz: -1 }, y: TOPO }],
     dressCorridor: corredor6(),

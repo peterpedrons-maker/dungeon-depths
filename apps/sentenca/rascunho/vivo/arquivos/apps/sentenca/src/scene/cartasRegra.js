@@ -92,7 +92,7 @@ export function regiao(P, de) {
 }
 // onde fica quem estava em `s` depois de as lajes mudarem de L para M
 export function segue(J, L, M, s) {
-  if (s[0] === 'd') return s;
+  if (s[0] === 'd' || s[0] === 'p') return s; // (`p`: fora do castelo, no poço)
   if (s[0] === 'r') return M[+s.slice(1)] === CAIU ? cai(J, M, J.lajes[+s.slice(1)].k, J.lajes[+s.slice(1)].a) : s;
   const [k, i] = s.slice(1).split(',').map(Number);
   if (chao(J, M, k, i)) return s;
