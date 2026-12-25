@@ -167,6 +167,10 @@ const O6 = [
   ['Papel de Seda', 'a folha de dois lados e um risco só, com a Troca (s12)', 'c6papeldeseda', /abre\(SALA, agora\(\), SOMA\)/],
   ['Papel de Seda', 'a gema 3, de sala: a mesma frase dos dois lados (s12)', 'c6papeldeseda', /makeGemNiche\(kit, ctx[^\n]*SALA\.gema\)[^]*igual\(q, SOMA\)/],
   ['Papel de Seda', 'os últimos ecos do jogo (s12)', 'c6papeldeseda', /of SALA\.ecos|SALA\.ecos\.map/],
+  ['Nem Ninguém', 'a folha p46, encostada à porta (s13)', 'c6nemninguem', /"id": "p46"[^]*diary\.addPage\(F\.id\)/],
+  ['Nem Ninguém', 'o marco que esvazia a s8 (s13)', 'c6nemninguem', /milestone\('varal6fim'\)/],
+  ['Passo Curto', 'o Escrivão, 2ª aparição, frente a frente: VOCÊ ESCOLHER ? (s14)', 'limiarCena', /C6_LIMIAR\.fala[^]*makeScribeRig\([^]*milestone\('limiar6'\)/],
+  ['Passo Curto', 'o pensamento (s14)', 'limiarCena', /C6_LIMIAR\.pensa[^]*milestone\('limiar6viu'\)/],
 ];
 let falta6 = 0;
 for (const [sala, nome, arq, prova] of O6) {

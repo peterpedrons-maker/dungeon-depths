@@ -336,8 +336,7 @@ export function casteloS11(kit: Kit, A: ArteS11, S: SalaS11, J: Castelo, planos:
     }
   }
   // os lances: degraus tirados da própria rocha
-  for (const [k, , a, b, p, q] of S.lances) {
-    const n = 8;
+  for (const [k, , a, b, p, q, n] of S.lances) {
     for (let s = 0; s < n; s++) {
       const [u, v] = [p + ((q - p) * s) / n, p + ((q - p) * (s + 1)) / n];
       const y = Y(k) + (S.andar * (s + 1)) / n;

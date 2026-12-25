@@ -1,5 +1,7 @@
 # Capítulo 6 · Atravessar · a arte (quadro de estilo, proposta do `cenografo`)
 
+> **A arte da s12 «Papel de Seda» (tela «Última Chamada») APROVADA pelo Pedro (25/12, «Ficou ótimo»): não mexer.** Os sete tons quentes só desta sala ficam.
+
 > **Sala 11 aprovada pelo Pedro em 25/12** («Ficou ótimo, só tenha certeza das escadas não estarem bugadas»). As escadas foram simuladas a 60, 30 e 20 quadros (ninguém preso, sem pulo); os três lances da rocha ficam menos íngremes (enigmista).
 
 > **A arte da s6 «Corrente de Ar» e do elevador da s5 APROVADA pelo Pedro (24/12, «está ótimo»): não mexer.** O mural da s5, refeito, aprovado em 25/12: não mexer.
@@ -356,6 +358,7 @@ Código: `c6pescocoArte.ts` (a pedra, a luz, o castelo, as lajes, a corrente, a 
 - **O que é carta.** Lâminas e lajes são as únicas com a beira da frente clara: de baixo, é esse fio que desenha o castelo. Só a laje tem filete em volta; a lâmina não (moldura em volta de frase quer dizer confirmada).
 - **A luz** vem de uma racha no teto e entra pela frente de cada andar. É calculada na pedra e segue as lajes: onde uma caiu, a luz desce por ali. A luz de uma frase fica no andar dela.
 - **A laje tombada** abre em doze pedaços tortos, com lascas nos degraus; a que se parte solta-se pedaço a pedaço e deixa cacos encostados ao fundo, fora do caminho. O pó dura três segundos.
+- **Os três lances da rocha** (refeitos a 25/12, com o traçado de 12 degraus). Cada degrau tem a quina partida e gasta, mais no meio, onde se pisa; por baixo, um ventre só em rampa, bruto. A beira do buraco é pedra lascada. Leem-se pela beira: quina mais clara que o piso, piso mais claro que o espelho, sombra onde o piso encontra o degrau seguinte. É a luz do alto a descer pelos buracos, contada só dentro da pedra dos lances (`LANCES`): os andares, as lâminas e as paredes não mudaram. O de cima do leste fica um pouco abaixo dos outros, porque o andar dele é o mais escuro.
 - **A corrente** corre da argola do alto, pelo teto, até à caixa de ferro por cima da porta. Os elos do alto são abertos e a argola é mais clara: é o que a mão puxa.
 - **A figura de DENTRO.** Casa, pote e ovo em corte: invólucro no meio-tom, vão escuro, conteúdo claro. No pote, um monte de grão, que não se conta.
 - **A mesa dela** (canto sudoeste do alto). Da beira veem-se só uns papéis claros na parede. De perto, a palavra da nota, que se desfaz de folha em folha até ao glifo. Segue o idioma; nenhuma palavra nova.
@@ -399,7 +402,7 @@ Código: `c6papeldesedaArte.ts`. O bloco `SALA`, a regra, as colisões e os text
 | do canto sudeste (a pior) | 140 · 68,0 | 144 |
 | uma folha riscada, do fundo | 107 · 68,4 | |
 
-É a passada da cena, sem a do dado e da mão (mais uns 37, na conta do enigmista). Da 11, pela porta aberta, a s12 vê-se inteira por cima da folha baixa.
+É a passada da cena, sem a do dado e da mão (mais uns 37, na conta do enigmista). Da porta da 11 aberta, a olhar para a s12: 99 a 105.
 
 ## O que falta (s9 e s10)
 - **Aparelho de verdade:** a sombra ponto a ponto só foi medida em software.

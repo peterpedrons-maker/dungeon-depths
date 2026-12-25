@@ -46,8 +46,8 @@ async function maos(tipo) {
     const g = Storage.prototype.getItem;
     const r = JSON.stringify(Object.fromEntries(Array.from({ length: 40 }, (_, k) => [`q${k}`, { tries: 1, ok: true, wait: false }])));
     Storage.prototype.getItem = function (k) { return /quiz/.test(k) ? r : g.call(this, k); };
-    window.__pad = { on: false, b: new Array(16).fill(0) };
-    const real = () => (window.__pad.on ? [{ index: 0, id: 'teste', connected: true, mapping: 'standard', timestamp: performance.now(), axes: [0, 0, 0, 0], buttons: window.__pad.b.map((v) => ({ pressed: v > 0, touched: v > 0, value: v })) }] : []);
+    window.__pad = { on: false, b: new Array(16).fill(0), ax: [0, 0, 0, 0] };
+    const real = () => (window.__pad.on ? [{ index: 0, id: 'teste', connected: true, mapping: 'standard', timestamp: performance.now(), axes: window.__pad.ax, buttons: window.__pad.b.map((v) => ({ pressed: v > 0, touched: v > 0, value: v })) }] : []);
     navigator.getGamepads = real;
   });
   await page.goto(`${URL0}?cap6=1&ir=papelempe&titulo=0&intro=0&splash=0&lang=pt`, { waitUntil: 'domcontentloaded', timeout: 180000 });
@@ -74,8 +74,55 @@ async function maos(tipo) {
     const i = window.__mdd.rooms().findIndex((r) => r.n.endsWith(sala));
     window.__mdd.placeIn(i, x, z, Math.atan2(-(a - x), -(c - z)) + (t * Math.PI) / 180, Math.atan2(b - 1.6 - f, Math.hypot(a - x, c - z)), f);
   }, [sala, x, z, f, a, b, c, torto]);
+  // empurra o analógico (ou o dedo, na metade esquerda da tela) para a frente até `cond`
+  const cdp = toque ? await cx.newCDPSession(page) : null;
+  const emFrente = async (cond, arg, ms) => {
+    const v = page.viewportSize();
+    const pt = (y) => [{ x: v.width * 0.2, y }];
+    if (toque) {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pt(v.height * 0.7) });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pt(v.height * 0.7 - 70) });
+    } else await page.evaluate(() => void (window.__pad.ax = [0, -1, 0, 0]));
+    const r = await ate(cond, arg, ms);
+    if (toque) await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    else await page.evaluate(() => void (window.__pad.ax = [0, 0, 0, 0]));
+    return r;
+  };
+  // as salas sem puzzle, de ponta a ponta: a folha da s13 e a cena da s14 (docs/cap6/puzzles.md §§14 e 15)
+  const limiar = async () => {
+    await olha('Nem Ninguém', [-4.6, -6, 0], [-5.84, 0.13, -6]);
+    ok(await ate(() => window.__mdd.inv().prompt === 'Pegar a folha'), `${tipo}: a folha da s13 oferece-se`);
+    if (toque) await arremessa();
+    else await botao('a');
+    ok(await ate(() => window.__c6nem().fase === 'le'), `${tipo}: pega-se, e o caderno abre`);
+    await page.waitForTimeout(2500);
+    if (toque) await page.evaluate(() => window.__mdd.diary(false));
+    else await botao('b');
+    ok(await ate(() => window.__c6nem().fase === 'aberta'), `${tipo}: ${toque ? 'fechado ele' : 'B fecha-o'}, e a porta desce`);
+    await page.waitForTimeout(1200);
+    await olha('Nem Ninguém', [-4.4, -6, 0], [-12, 1.6, -6]);
+    ok(await emFrente(() => window.__mdd.rooms()[window.__mdd.state().room].n.endsWith('Passo Curto'), null, 40000), `${tipo}: passa-se para a s14`);
+    await olha('Passo Curto', [6.2, -9.6, 0], [3.5, 1.6, -13]);
+    ok(await emFrente(() => window.__c6passo().f !== 'espera', null, 40000), `${tipo}: anda-se até ele, e a cena começa`);
+    ok(await ate(() => window.__c6passo().f === 'fala', null, 60000), `${tipo}: ele escreve`);
+    for (let k = 0; k < 20 && (await page.evaluate(() => window.__c6passo().f === 'fala')); k++) {
+      if (toque) await page.touchscreen.tap(page.viewportSize().width / 2, page.viewportSize().height * 0.6);
+      else await botao('a');
+      await page.waitForTimeout(500);
+    }
+    ok(await page.evaluate(() => window.__mdd.flags().limiar6 === true), `${tipo}: ${toque ? 'um toque passa' : 'A passa'} a frase`);
+    ok(await ate(() => window.__c6passo().f === 'lado', null, 60000), `${tipo}: e ele sai do caminho`);
+    await olha('Passo Curto', [0.3, -10, 0], [0.3, 1.6, -15.5]);
+    const z0 = await page.evaluate(() => window.__mdd.state().z);
+    ok(await emFrente((z) => Math.abs(window.__mdd.state().z - z) > 4.4, z0, 30000), `${tipo}: anda-se até à saída`);
+    await ate(() => window.__mdd.quiz().why.dieState === 'hand', null, 15000);
+  };
   // o desvio: um pouco menos que o cone da auto-mira (9° no toque, 6° no resto)
   const torto = toque ? 7.5 : 5;
+  if (!opt('--sala') || opt('--sala') === 'Passo Curto') {
+    await limiar();
+    if (opt('--sala')) return void (await cx.close());
+  }
   for (const [sala, id, de, p] of ALVOS.filter(([s]) => !opt('--sala') || s === opt('--sala'))) {
     await ate(() => window.__mdd.quiz().why.dieState === 'hand');
     await page.evaluate(() => window.__mdd.face(6));
