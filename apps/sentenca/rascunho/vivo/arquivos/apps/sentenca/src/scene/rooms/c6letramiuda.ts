@@ -424,6 +424,7 @@ export function buildC6LetraMiuda(ctx: Ctx): Room {
 
   // ══ O QUE SE DESENHA ══ (docs/cap6/arte.md) da s6, só o que a porta dela deixa ver
   const daCorrente = pelaPorta(kit, { eixo: 'z', c: Z0, m: SALA.mundo.entrada.x, y: PAT.y, dir: 1 }, () => false);
+  const doFundo = pelaPorta(kit, { eixo: 'z', c: Z1, m: SALA.mundo.saida.x, y: 0, dir: -1 }, () => false); // (e da s8, para trás)
   const costas = semCostas(kit);
 
   const groundY = (x: number, z: number) => {
@@ -557,6 +558,7 @@ export function buildC6LetraMiuda(ctx: Ctx): Room {
       forro.visible = doorK > 0;
       const olho = ctx.aim().o;
       daCorrente(olho, ctx.here());
+      doFundo(olho, ctx.here());
       costas(olho);
       if (solved && doorK < 1) {
         doorK = Math.min(1, doorK + dt / 1.8);

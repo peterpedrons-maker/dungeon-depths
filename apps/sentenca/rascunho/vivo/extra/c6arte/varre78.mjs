@@ -37,6 +37,7 @@ else if (cena === 'vao') { for (const l of [-0.6, 0, 0.6]) { for (let x = 4.5; x
 // a s7 vista da s6 (k = 0) e a s8 vista da s7: pela porta do sul
 if (cena === 's7') { for (let x = -4.2; x <= 5.2; x += 1.3) for (const z of [-17, -13, -9, -6, -3.5, -1.6]) passos.push([0, [x, z, -0.25 - (x + 0.25) * 0.4, 1.8, 6, 0]]); for (const l of [-0.6, 0, 0.6]) for (let z = -0.6; z <= 3.4; z += 0.4) passos.push([0, [-0.25 + l, z, -0.25 - l * 2, 1.5, 9, 0]]); }
 if (cena === 's8') { for (let x = -5; x <= 3.6; x += 1.3) for (const z of [-15.8, -12, -9, -6, -3.5, -1.6]) passos.push([0, [x, z, 0.25 - (x - 0.25) * 0.4, 1.8, 6, 0]]); for (const l of [-0.6, 0, 0.6]) for (let z = -0.6; z <= 3.4; z += 0.4) passos.push([0, [0.25 + l, z, 0.25 - l * 2, 1.5, 9, 0]]); }
+if (cena === 'volta') { for (let x = -3; x <= 6; x += 1.5) for (const z of [-18.9, -16.6, -13.5, -11.2, -8, -4.5]) passos.push([0, [x, z, 0.5 + (x - 0.5) * -0.3, 2.6, -26, x > -0.9 && x < 1.9 && z < -18.5 ? 1 : 0]]); for (const l of [-0.6, 0, 0.6]) for (let z = -19.4; z >= -23.4; z -= 0.4) passos.push([0, [0.5 + l, z, 0.5 - l * 2, 2.6, -30, 1]]); }
 for (const [k, c] of passos) {
   await poe(k, c); await p.waitForTimeout(+(process.env.ESP || 120));
   const d = await compara(); (globalThis.M ??= []).push([d.desenhos[1], d.desenhos[0], k, ...c]); n++; soma += d.dif; pior = Math.max(pior, d.dif);

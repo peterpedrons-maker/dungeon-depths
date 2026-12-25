@@ -42,16 +42,19 @@ export function comecaS7(S: SalaS7) {
     const { x, y } = S.mundo.entrada;
     U.linha(V(x - 0.7, y + 2.9, S.caixa.Z0), V(x + 0.7, y + 2.9, S.caixa.Z0), V(0, 0, 1), { forca: 0.75, alcance: 3.6 });
   }
+  // (dentro de cada poço: o claro que desce; e no do fogo, o fogo)
+  const DENTRO = `{
+        float a = smoothstep(${n3(S.maquina.base)}, ${n3(S.maquina.boca)}, P6.y);
+        ex6 += mix(0.5, 1.15, a) * (0.42 + 1.15 * max(N6.y, 0.0) + 0.6 * max(N6.x, 0.0));`; // i18n-ok
+  const ARDE = `
+        vec3 l = ${FOGO} - P6; float d = max(length(l), 0.12);
+        ex6 += 1.7 * exp(-1.9 * d) * (0.35 + 0.65 * max(dot(N6, l / d), 0.0));`; // i18n-ok
+  const POCOS = S.pocos.map((p) => 'else if (abs(P6.z - (' + n3(p.z) + ')) < ' + n3(meio) + ' && P6.y > ' + n3(S.maquina.base - 0.01) + ') ' + DENTRO + (p.fogo ? ARDE : '') + '\n      }').join(' ');
   U.extra = /* glsl */ `
     if (P6.x < ${n3(mx1 - 0.015)} && P6.z > ${n3(mz0 - 0.02)}) {
       if (P6.y > ${n3(VERGA - 0.01)}) ex6 += P6.x < ${n3(mx0 + 0.1)} || (N6.y < -0.5 && P6.x < ${n3(mx1 - 0.35)}) ? 1.3 * mix(0.55, 1.0, ru6(P6.zy * vec2(0.7, 1.1))) : 0.5 * (0.3 + 0.7 * max(N6.y, 0.0));
       else if (P6.z > ${n3(mz1)} && P6.y > ${n3(S.quadro.alto + 0.1)}) ex6 += 1.1 * smoothstep(${n3(S.quadro.alto - 0.1)}, ${n3(VERGA + 0.1)}, P6.y); // (e o que escorre por trás da verga, para cima do quadro)
-      ${S.pocos.map((p) => `else if (abs(P6.z - (${n3(p.z)})) < ${n3(meio)} && P6.y > ${n3(S.maquina.base - 0.01)}) {
-        float a = smoothstep(${n3(S.maquina.base)}, ${n3(S.maquina.boca)}, P6.y);
-        ex6 += mix(0.5, 1.15, a) * (0.42 + 1.15 * max(N6.y, 0.0) + 0.6 * max(N6.x, 0.0));${p.fogo ? `
-        vec3 l = ${FOGO} - P6; float d = max(length(l), 0.12);
-        ex6 += 1.7 * exp(-1.9 * d) * (0.35 + 0.65 * max(dot(N6, l / d), 0.0));` : ''}
-      }`).join(' ')}
+      ${POCOS}
     }
     // (a frente dela, de cima para baixo: o que chega da escrita e do alto)
     else if (P6.x < ${n3(mx1 + 0.09)} && P6.z > ${n3(mz0 - 0.02)}) ex6 += 0.07 * smoothstep(-0.5, 5.5, P6.y) + 0.12 * max(N6.y, 0.0);
