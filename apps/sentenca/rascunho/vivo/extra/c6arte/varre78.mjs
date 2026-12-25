@@ -3,8 +3,9 @@ import { createRequire } from 'node:module';
 const { chromium } = createRequire('/home/user/dungeon-depths/apps/sentenca/tools/x.mjs')('playwright');
 const [pre, lista] = process.argv.slice(2);
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio'] });
-const p = await (await b.newContext({ viewport: { width: 960, height: 540 } })).newPage();
+const p = await (await b.newContext({ viewport: { width: +(process.env.VW || 960), height: +(process.env.VH || 540) } })).newPage();
 await p.addInitScript(() => { const g = Storage.prototype.getItem; const q = JSON.stringify(Object.fromEntries(Array.from({ length: 40 }, (_, k) => [`q${k}`, { tries: 1, ok: true, wait: false }]))); Storage.prototype.getItem = function (k) { return /quiz/.test(k) ? q : g.call(this, k); }; });
+if (process.env.QUAL !== '0') await p.addInitScript((q) => localStorage.setItem('mdd-config-v1', JSON.stringify({ quality: q, shadows: 'desligadas' })), process.env.QUAL ?? 'alta');
 p.on('pageerror', (e) => console.log('ERRO', e.message.slice(0, 400)));
 await p.goto(`http://127.0.0.1:5321/?cap6=1&ir=${process.env.IRP ?? 'corrente'}&titulo=0&intro=0&splash=0&lang=pt`, { waitUntil: 'domcontentloaded' });
 await p.waitForFunction(() => window.__mdd?.nao && window.__mdd.boot().mode === 'play', null, { timeout: 100000 });
@@ -23,13 +24,23 @@ const compara = () => p.evaluate(() => new Promise((ok) => { const T = window.__
     for (const g of W) { g.visible = true; g.updateMatrixWorld(true); } for (const g of L) g.layers.enable(0); const cb = outra(); const B = le(); const dif = de(A, B); for (const g of W) g.visible = false; for (const g of L) g.layers.disable(0);
     const quem = []; if (dif) { const fora = []; for (let k = 0; k < A.length; k += 4) if (A[k] !== B[k] || A[k + 1] !== B[k + 1] || A[k + 2] !== B[k + 2]) fora.push([(k / 4) % rt.width, Math.floor(k / 4 / rt.width), [A[k], A[k + 1], A[k + 2]].join('/') + '>' + [B[k], B[k + 1], B[k + 2]].join('/')]);
       for (const g of W) { g.visible = true; outra(); const d = de(A, le()); g.visible = false; if (d) { const b = g.children[0]; const bb = window.__caixa(b); quem.push([b.type, b.name, d, bb].join(' ')); } } quem.push(JSON.stringify(fora)); }
+    let arv = 0; { const pais = []; S.traverse((g) => { if (g.name === 'pelaPorta') pais.push(g); });
+      const ordem = new Map(); for (const g of pais) if (!ordem.has(g.parent)) ordem.set(g.parent, [...g.parent.children]);
+      const volta = pais.map((g) => [g, [...g.children], g.parent]); for (const [g, f, pai] of volta) { if (!g.visible) continue; const i = pai.children.indexOf(g); pai.children.splice(i, 1, ...f); for (const o of f) o.parent = pai; }
+      outra(); arv = de(A, le()); for (const [g, f, pai] of [...volta].reverse()) for (const o of f) o.parent = g; for (const [pai, l] of ordem) pai.children = l; }
     let luz = 0; for (let k = 0; k < A.length; k += 4) if (A[k] > 0) luz++;
-    ok({ quem, escondidas: W.length, costas: L.length, de: tot, dif, controle: ctl, desenhos: [cb, ca], px: rt.width * rt.height, luz, tipo: rt.texture.type }); }; }));
+    ok({ arvore: arv, quem, escondidas: W.length, costas: L.length, de: tot, dif, controle: ctl, desenhos: [cb, ca], px: rt.width * rt.height, luz, tipo: rt.texture.type }); }; }));
 await p.evaluate(() => { window.__caixa = (o) => { const m = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; o.traverse((q) => { if (!q.geometry) return; q.geometry.computeBoundingBox(); const b = q.geometry.boundingBox.clone().applyMatrix4(q.matrixWorld); m[0] = Math.min(m[0], b.min.x - 28); m[1] = Math.min(m[1], b.min.y + 132); m[2] = Math.min(m[2], b.min.z - 93); m[3] = Math.max(m[3], b.max.x - 28); m[4] = Math.max(m[4], b.max.y + 132); m[5] = Math.max(m[5], b.max.z - 93); }); return m.map((v) => v.toFixed(2)).join(','); }; });
 let ruim = 0, pior = 0, n = 0, soma = 0;
 const cena = process.argv[3] ?? 'varre';
 const passos = [];
 
+if (process.env.ANDA) { // (risca a lâmina de verdade, com o dado: a gente que espera diante dela começa a andar)
+  const [x, z, a, y, c] = process.env.ANDA.split(',').map(Number);
+  await p.evaluate(([i, x, z, a, y, c]) => window.__mdd.placeIn(i, x, z, Math.atan2(-(a - x), -(c - z)), Math.atan2(y - 1.6, Math.hypot(a - x, c - z)), 0), [i, x, z, a, y, c]);
+  await p.keyboard.press('6'); await p.waitForTimeout(500); await p.evaluate(() => window.__mdd.act());
+  await p.waitForFunction(() => window.__mdd.nao().dado, null, { timeout: 30000 }).catch(() => console.log('nao cravou'));
+  console.log('riscada', JSON.stringify(await p.evaluate(() => window.__mdd.nao().dado))); }
 if (process.env.ABERTA) { await p.evaluate((n) => window.__mdd.skipRoom(n), i); await p.waitForTimeout(3500); }
 if (cena === 'dela') { for (let x = -5.9; x <= 6; x += 1.7) for (const z of [-19, -16.8, -14, -11, -8.6, -5, -2]) passos.push([0, [x, z, -8, x < -4.6 && z < -12 ? 3 : 2.4, -14, x < -4.55 && z < -12.7 && z > -15.3 ? 2 : 0]]); }
 else if (cena === 'do') { for (let x = -6.4; x <= 6.6; x += 1.6) for (const z of [-16.8, -13, -10, -7.4, -4.6, -1.5]) passos.push([-1, [x, z, 9, 1.8, -10, x < -4.2 && z > -7 ? 1 : 0]]); }
@@ -38,11 +49,15 @@ else if (cena === 'vao') { for (const l of [-0.6, 0, 0.6]) { for (let x = 4.5; x
 if (cena === 's7') { for (let x = -4.2; x <= 5.2; x += 1.3) for (const z of [-17, -13, -9, -6, -3.5, -1.6]) passos.push([0, [x, z, -0.25 - (x + 0.25) * 0.4, 1.8, 6, 0]]); for (const l of [-0.6, 0, 0.6]) for (let z = -0.6; z <= 3.4; z += 0.4) passos.push([0, [-0.25 + l, z, -0.25 - l * 2, 1.5, 9, 0]]); }
 if (cena === 's8') { for (let x = -5; x <= 3.6; x += 1.3) for (const z of [-15.8, -12, -9, -6, -3.5, -1.6]) passos.push([0, [x, z, 0.25 - (x - 0.25) * 0.4, 1.8, 6, 0]]); for (const l of [-0.6, 0, 0.6]) for (let z = -0.6; z <= 3.4; z += 0.4) passos.push([0, [0.25 + l, z, 0.25 - l * 2, 1.5, 9, 0]]); }
 if (cena === 'volta') { for (let x = -3; x <= 6; x += 1.5) for (const z of [-18.9, -16.6, -13.5, -11.2, -8, -4.5]) passos.push([0, [x, z, 0.5 + (x - 0.5) * -0.3, 2.6, -26, x > -0.9 && x < 1.9 && z < -18.5 ? 1 : 0]]); for (const l of [-0.6, 0, 0.6]) for (let z = -19.4; z >= -23.4; z -= 0.4) passos.push([0, [0.5 + l, z, 0.5 - l * 2, 2.6, -30, 1]]); }
+// a s6 vista da s7 e do corredor 7-8 (sala da s7); e por dentro, com tudo como está
+if (cena === 's6fora') { for (let x = -4.8; x <= 3.8; x += 1.25) for (const z of [-15.8, -13.2, -10, -7, -4, -1.5]) passos.push([0, [x, z, 0.25 + (x - 0.25) * -0.3, 2.8, -26, x > -1.2 && x < 1.7 && z < -14 ? 2 : 0]]); for (const l of [-0.6, 0, 0.6]) { for (let z = -16.6; z >= -19.6; z -= 0.5) passos.push([0, [0.25 + l, z, 0.25 - l * 2, 3, -40, 2]]); for (let z = 0.4; z <= 3.6; z += 0.4) passos.push([0, [0.25 + l, z, 0.25 - l * 2, 2, -30, 0]]); } }
+if (cena === 's6dentro') { for (let x = -5.6; x <= 5.4; x += 1.85) for (const z of [-18, -14, -10, -6, -2]) for (const v of [-1, 1]) passos.push([0, [x, z, x * 0.3 + v, 1.8, z + v * 9, x < -4.6 && z === -14 ? 2 : 0]]); }
 for (const [k, c] of passos) {
   await poe(k, c); await p.waitForTimeout(+(process.env.ESP || 120));
-  const d = await compara(); (globalThis.M ??= []).push([d.desenhos[1], d.desenhos[0], k, ...c]); n++; soma += d.dif; pior = Math.max(pior, d.dif);
-  if (d.dif || d.controle || (n % 12 === 1) ) console.log(k, c.map((v) => v.toFixed(1)).join(','), JSON.stringify(d));
+  const d = await compara(); (globalThis.M ??= []).push([d.desenhos[1], d.desenhos[0], k, ...c]); (globalThis.AND ??= []).push(await p.evaluate(() => window.__c6corrente?.().gente.filter((g) => g.anda).length ?? -1)); n++; soma += d.dif + d.arvore; pior = Math.max(pior, d.dif);
+  if (d.dif || d.arvore || d.controle || (n % 12 === 1) ) console.log(k, c.map((v) => v.toFixed(1)).join(','), JSON.stringify(d));
 }
 console.log('mais pesadas (depois, antes)', JSON.stringify((globalThis.M ?? []).filter((m) => m[1] < 2000).sort((a, b) => b[0] - a[0]).slice(0, 5)));
 console.log('posicoes', n, 'pixels diferentes no total', soma, 'pior', pior);
+console.log('ecos a andar em cada posicao', (globalThis.AND ?? []).join(' '));
 await b.close();

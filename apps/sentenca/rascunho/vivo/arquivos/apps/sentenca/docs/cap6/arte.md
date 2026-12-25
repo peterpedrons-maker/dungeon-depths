@@ -2,6 +2,8 @@
 
 > **A arte da s6 «Corrente de Ar» e do elevador da s5 APROVADA pelo Pedro (24/12, «está ótimo»): não mexer.** O mural da s5, refeito, aprovado em 25/12: não mexer.
 
+> **A arte das salas 7 «Letra Miúda» e 8 «Lá no Fundo» APROVADA pelo Pedro (25/12): não mexer sem pedido dele.**
+
 > **APROVADO pelo Pedro (24/12):** a arte das salas 1 e 2 e do portão (v415) e a das salas 3 e 4 (v416). Não mexer sem pedido dele.
 
 > Só para ver: `?vitrine=cap6` (`src/scene/rooms/cap6estilo.ts`; peças comuns em `src/scene/fundo.ts`). Fora do jogo, sem puzzle, nada salvo.
@@ -232,9 +234,35 @@ peça que se mexe declara a caixa de onde nunca sai (`userData.corte`).
 **Intenção:** o respiro. Entra-se num quintal de roupa estendida, e a primeira pessoa que se encontra é ele, que aponta.
 - **As lâminas são lençóis.** As pregas só cavam a caixa que já lá estava, e são planas onde há escrita ou casas de giz. Cordas, pregadores, roupa miúda no alto, o tanque com água, a tábua de esfregar, a pedra de bater e pilhas
   de roupa dobrada. A luz vem de través, para as pregas se lerem.
+- **As lâminas dos dois** são planas só onde se escreve; por cima e por baixo têm pregas, e uma bainha cosida embaixo. A dele está mais na sombra do que as outras: o giz dele lê-se desde a porta, sem luz a mais.
 - **O caminho.** Quem andava direto até o meio via-a antes de ele apontar. Nenhuma lâmina alta resolvia sem tapar o vão entre os dois. Resolve-se com duas peças: o tanque, baixo (0,8 m), que se vê por cima e obriga a dar a volta
   diante dele; e a «fronha», uma folha ao lado da V3, que a tapa a quem segue para a saída. Nem ele nem ela têm luz a mais, e nenhuma distância da cena mudou.
 - **Medido** numa grade de lugares: antes, 3.628 lugares a mais de 3,3 m dele de onde ela se via sem se ter passado por ele; agora 18, todos a menos de 4,3 m, diante dele. O vão dele até ela é o mesmo (58 %).
   `verify_c6_fundo.mjs` ganhou esta prova, e conta as duas peças novas em todas as outras.
 - **Colisão acrescentada** (bloco `SALA`: `tanque` e `fronha`) e as caixas das pilhas de roupa.
 - **O giz da resposta** foi testado com entrada de verdade, e a mão a tremer até 9 mm: `tools/verify_c6_giz.mjs` (mouse, toque e controle).
+
+## O corte das vizinhas
+**Provado** desenhando o mesmo quadro com e sem o corte: 0 pontos diferentes em 81 posições na s6 (resolvida, a olhar para a s7), 75 na s7 (a olhar para a s8) e 75 na s8 (a olhar para trás). Depois da prova só mudaram o pano
+das duas lâminas (dentro das mesmas caixas), a cor das casas de giz e a força da faixa de leitura.
+
+## O custo (desenhos · mil triângulos)
+| vista | custo |
+|---|---|
+| s7, da entrada | 150 a 167 · 27 |
+| s7, da alavanca | 83 a 107 · 25 a 27 |
+| s7, o quadro | 55 a 71 · 22 |
+| s7, a olhar para o norte, com a s6 aberta atrás | 230 (155 são da s6) |
+| s6 resolvida, a olhar para a s7, no geral | menos de 200 (eram 326 a 347) |
+| s6 resolvida, o canto da entrada (z = −17), a pior de 81 posições | 234 |
+| s8, da porta | 113 · 48 |
+| s8, diante dele, com o vão | 116 · 48 |
+| s8, ela | 47 · 27 |
+| s8, o canto do sudeste, a mais pesada | 129 · 57 |
+| s7 aberta, a olhar para a s8, a pior de 75 posições | 207 |
+| s8, na soleira da porta, a olhar para trás | 285 a 311 (vê-se a s7 inteira e a s6) |
+
+## O que falta (s7 e s8)
+- **A s6 vista de trás.** Da s7, a olhar para o norte, e da soleira entre as duas salas, a conta passa de 200 por causa da s6. Resolve-se com um corte dentro de `c6corrente.ts`, que está aprovado e não foi tocado.
+- **Da porta da s8**, o que mais brilha é a frase do lençol do meio, e não ele. Ele lê-se, e mexe-se; e o tanque obriga a passar por ele.
+- Celular de verdade: não medido.

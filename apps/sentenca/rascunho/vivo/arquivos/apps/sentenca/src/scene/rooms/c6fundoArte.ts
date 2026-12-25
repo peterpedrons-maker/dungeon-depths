@@ -74,13 +74,13 @@ export const pregos = (L: number) => {
   const n = Math.max(2, Math.round(L / PRENDE) + 1);
   return Array.from({ length: n }, (_, i) => 0.09 + ((L - 0.18) * i) / (n - 1));
 };
-export function lencol(L: number, h: number, t: number, seed: number, liso: (u: number, y: number) => number, cava = 0.062) {
+export function lencol(L: number, h: number, t: number, seed: number, liso: (u: number, y: number) => number, cava = 0.062, fina = false) {
   const r = rng(seed);
   const [f0, f1, f2] = [r() * 6.28, r() * 6.28, r() * 6.28];
   const ps = pregos(L);
   const passo = ps[1] - ps[0];
   const nu = Math.max(6, Math.ceil(L / 0.085));
-  const vs = [0, 0.04, 0.09, 0.15, 0.21, 0.27, 0.33, 0.39, 0.45, 0.51, 0.58, 0.66, 0.74, 0.83, 0.91, 0.97, 1];
+  const vs = !fina ? [0, 0.05, 0.14, 0.24, 0.34, 0.44, 0.54, 0.64, 0.74, 0.84, 0.92, 0.97, 1] : [0, 0.04, 0.09, 0.15, 0.21, 0.27, 0.33, 0.39, 0.45, 0.51, 0.58, 0.66, 0.74, 0.83, 0.91, 0.97, 1];
   const nv = vs.length;
   const topo = (u: number) => {
     const k = Math.min(1, Math.max(0, ((u - ps[0]) / passo) % 1));
@@ -143,7 +143,7 @@ export function lencolDe(l: SalaS8['laminas'][number], seed: number, w: number, 
     if (q) return Math.max(...q.map((z) => suave(z[0] - 0.3, z[0], u) * (1 - suave(z[2], z[2] + 0.3, u)) * (z[1] ? suave(z[1] - 0.95, z[1], y) : 1) * (1 - suave(z[3], z[3] + 0.55, y))));
     return l.palavras.length ? 0.6 * suave(1.2, 1.5, y) * (1 - suave(2.3, 2.6, y)) : 0;
   };
-  const g = lencol(L, h, Math.min(w, d), seed, liso);
+  const g = lencol(L, h, Math.min(w, d), seed, liso, undefined, l.id in uso); // (as dos dois, com mais fileiras: a parte plana acaba a meio da altura)
   return l.eixo === 'x' ? g.rotateY(-Math.PI / 2) : g;
 }
 
