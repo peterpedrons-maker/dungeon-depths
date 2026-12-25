@@ -8,7 +8,7 @@ await p.addInitScript(() => { const g = Storage.prototype.getItem; const q = JSO
 if (process.env.QUAL !== '0') await p.addInitScript((q) => localStorage.setItem('mdd-config-v1', JSON.stringify({ quality: q, shadows: 'desligadas' })), process.env.QUAL ?? 'alta');
 p.on('pageerror', (e) => console.log('ERRO', e.message.slice(0, 400)));
 await p.goto(`http://127.0.0.1:5321/?cap6=1&ir=${process.env.IRP ?? 'corrente'}&titulo=0&intro=0&splash=0&lang=pt`, { waitUntil: 'domcontentloaded' });
-await p.waitForFunction(() => window.__mdd?.nao && window.__mdd.boot().mode === 'play', null, { timeout: 100000 });
+await p.waitForFunction(() => window.__mdd?.nao && window.__mdd.boot().mode === 'play', null, { timeout: 240000 });
 await p.waitForTimeout(6000);
 await p.addStyleTag({ content: 'body *:not(canvas):not(:has(canvas)){visibility:hidden!important}' });
 await p.evaluate(() => window.__mdd.noHud?.(true));
@@ -44,7 +44,7 @@ if (process.env.ANDA) { // (risca a lâmina de verdade, com o dado: a gente que 
   await p.keyboard.press('6'); await p.waitForTimeout(500); await p.evaluate(() => window.__mdd.act());
   await p.waitForFunction(() => window.__mdd.nao().dado, null, { timeout: 30000 }).catch(() => console.log('nao cravou'));
   console.log('riscada', JSON.stringify(await p.evaluate(() => window.__mdd.nao().dado))); }
-if (process.env.ABERTA) { await p.evaluate((n) => window.__mdd.skipRoom(n), i); await p.waitForTimeout(3500); }
+if (process.env.ABERTA) { await p.evaluate((n) => window.__mdd.skipRoom(n), i); await p.waitForTimeout(+(process.env.ABRE || 3500)); }
 if (cena === 'dela') { for (let x = -5.9; x <= 6; x += 1.7) for (const z of [-19, -16.8, -14, -11, -8.6, -5, -2]) passos.push([0, [x, z, -8, x < -4.6 && z < -12 ? 3 : 2.4, -14, x < -4.55 && z < -12.7 && z > -15.3 ? 2 : 0]]); }
 else if (cena === 'do') { for (let x = -6.4; x <= 6.6; x += 1.6) for (const z of [-16.8, -13, -10, -7.4, -4.6, -1.5]) passos.push([-1, [x, z, 9, 1.8, -10, x < -4.2 && z > -7 ? 1 : 0]]); }
 else if (cena === 'vao') { for (const l of [-0.6, 0, 0.6]) { for (let x = 4.5; x <= 7.6; x += 0.25) passos.push([-1, [x, -10 + l, 12, 1.8, -10 - l, 0]]); for (let x = -4.8; x >= -7.4; x -= 0.25) passos.push([0, [x, -14 + l, -12, 3, -14 - l, 2]]); } }
@@ -57,12 +57,15 @@ if (cena === 's6fora') { for (let x = -4.8; x <= 3.8; x += 1.25) for (const z of
 if (cena === 's6dentro') { for (let x = -5.6; x <= 5.4; x += 1.85) for (const z of [-18, -14, -10, -6, -2]) for (const v of [-1, 1]) passos.push([0, [x, z, x * 0.3 + v, 1.8, z + v * 9, x < -4.6 && z === -14 ? 2 : 0]]); }
 // posições e olhares sorteados na s7 e nos dois corredores, sempre para o norte
 if (cena === 'sorte') { let q = +(process.env.SEM || 1) * 7919; const r = () => (q = (q * 16807) % 2147483647) / 2147483647; const N = +(process.env.NP || 120); for (let k = 0; k < N; k++) { const t = r(); const [x, z, f] = t < 0.7 ? [-5.6 + r() * 10, -15.6 + r() * 15, 0] : t < 0.85 ? [-0.45 + r() * 1.4, -16.4 - r() * 5, 2] : [-0.45 + r() * 1.4, 0.4 + r() * 3.4, 0]; const g = (r() - 0.5) * 1.5; passos.push([0, [x, z, x + Math.sin(g) * 20, 1.6 + f + (r() - 0.35) * 5, z - Math.cos(g) * 20, x > -1.2 && x < 1.7 && z < -14 ? 2 : f]]); } }
+// acabada de resolver, com a gente ainda a andar: da s7 e dos corredores (sala seguinte)
+if (cena === 's6anda') for (const z of [-15.6, -18.6, -12, 2.2, -17.2, -8, 0.8, -19.4, -4]) for (const l of [0, 0.5, -0.5]) passos.push([1, [0.25 + l, z, 0.25 - l * 2, z > 0 || z > -14 ? 2.2 : 3.4, -40, z < -14 ? 2 : 0]]);
 for (const [k, c] of passos) {
   await poe(k, c); await p.waitForTimeout(+(process.env.ESP || 120));
   const d = await compara(); (globalThis.M ??= []).push([d.desenhos[1], d.desenhos[0], k, ...c]); (globalThis.AND ??= []).push(await p.evaluate(() => window.__c6corrente?.().gente.filter((g) => g.anda).length ?? -1)); n++; soma += d.dif + d.arvore; pior = Math.max(pior, d.dif);
   if (d.dif || d.arvore || d.controle || (n === 1) ) console.log(k, c.map((v) => v.toFixed(1)).join(','), JSON.stringify(d));
 }
 console.log('mais pesadas (depois, antes)', JSON.stringify((globalThis.M ?? []).filter((m) => m[1] < 2000).sort((a, b) => b[0] - a[0]).slice(0, 5)));
+for (const [nome, f] of [['dentro da sala', (z) => z > -15.9 && z < 0], ['corredor do norte', (z) => z <= -15.9], ['corredor do sul', (z) => z >= 0]]) { const l = (globalThis.M ?? []).filter((m) => m[1] < 2000 && f(m[4])).sort((a, b) => b[0] - a[0]); if (l.length) console.log(nome, l.length, 'pior', l[0].slice(0, 2).join(' (sem o corte, ') + ')', 'antes, no maximo', Math.max(...l.map((m) => m[1])), 'acima de 200:', l.filter((m) => m[0] > 200).length); }
 console.log('posicoes', n, 'pixels diferentes no total', soma, 'pior', pior);
 console.log('ecos a andar em cada posicao', (globalThis.AND ?? []).join(' '));
 await b.close();
