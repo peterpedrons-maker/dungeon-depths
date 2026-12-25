@@ -51,6 +51,7 @@ export function buildC6NemNinguem(ctx: Ctx): Room {
   const entrance = buildEntrance(kit, { x0: X0, x1: X1, z: Z1, h: H, wallMat: M.rocha, uvScale: ST, thick: 0.45, frame: entryFrame('R', SALA.mundo.entrada.z, X0, X1, Z0, Z1) });
   const comS14 = !!planPlace('Passo Curto'); // i18n-ok (chave da planta)
   const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 0, connected: comS14, fria: true, wallMat: M.rocha, uvScale: ST, thick: 0.45, frame: doorFrame('L', SALA.mundo.saida.z, X0, X1, Z0, Z1) });
+  door.slab.remove(door.slab.children[1]); // (o emblema das portas do jogo: aqui a laje é lisa, «nem desenho, nem marca»)
   pecasEmCinza(kit.group.children.slice(dantes), 0.8, 0.4);
 
   // ══ A LUZ ══ igual por toda parte, sem dizer de onde vem
@@ -60,7 +61,7 @@ export function buildC6NemNinguem(ctx: Ctx): Room {
   const F = SALA.folha;
   const pg = HER_PAGES.find((p) => p.id === F.id);
   const tem = () => (diaryStore.get().pages ?? []).includes(F.id);
-  const folha = new THREE.Mesh(new THREE.BoxGeometry(0.005, 0.26, 0.19), new THREE.MeshLambertMaterial({ color: 0xb9b3a2 }));
+  const folha = new THREE.Mesh(new THREE.BoxGeometry(0.005, 0.26, 0.19), new THREE.MeshBasicMaterial({ color: 0xc9c2ae }));
   folha.position.set(F.p[0], 0.126, F.p[1]);
   folha.rotation.z = 0.22; // (encostada: o alto na laje)
   folha.userData.noCollide = folha.userData.noPlan = true;

@@ -1,0 +1,3 @@
+set -e; S=/tmp/claude-0/s/744101831698/scratchpad; bash $S/monta.sh src/scene/engine/frame.ts public/sw.js src/scene/rooms/c6pescocoArte.ts docs/cap6/arte.md ROTEIRO.md
+cd /home/user/dungeon-depths; P=$S/pub/apps/sentenca; rm -rf $S/r421; mkdir $S/r421; git archive 603ae66 apps/sentenca/rascunho/vivo/arquivos/apps/sentenca | tar x -C $S/r421; cd $S/r421/apps/sentenca/rascunho/vivo/arquivos/apps/sentenca
+for f in $(find . -type f | sed 's#^\./##'); do case $f in ROTEIRO.md|docs/cap6/arte.md|src/scene/rooms/c6pescocoArte.ts) continue;; esac; mkdir -p $P/$(dirname $f); cp $f $P/$f; echo $f >> $S/pub/lista; done; wc -l < $S/pub/lista

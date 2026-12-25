@@ -2,13 +2,13 @@ import { createRequire } from 'node:module'; import { execSync } from 'node:chil
 const { chromium } = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
 const D = process.argv[2];
 const b = await chromium.launch({ args: ['--use-gl=angle','--use-angle=swiftshader','--ignore-gpu-blocklist','--enable-unsafe-swiftshader','--mute-audio'] });
-const p = await b.newPage({ viewport: { width: 800, height: 450 } });
+const p = await b.newPage({ viewport: { width: 640, height: 360 } });
 await p.goto('http://127.0.0.1:5321/?cap6=1&ir=nemninguem&titulo=0&intro=0&splash=0&lang=pt', { waitUntil: 'domcontentloaded' });
 await p.waitForFunction(() => window.__mdd?.nao && window.__mdd.boot().mode === 'play', null, { timeout: 240000 });
 await p.waitForTimeout(9000);
 await p.addStyleTag({ content: '.stage > *:not(canvas):not(.view){visibility:hidden}' });
 const vai = (n, x, z, a, y, c) => p.evaluate(([n, x, z, a, y, c]) => { const i = window.__mdd.rooms().findIndex((r) => r.n.endsWith(n)); window.__mdd.placeIn(i, x, z, Math.atan2(-(a - x), -(c - z)), Math.atan2(y - 1.6, Math.hypot(a - x, c - z)), 0); }, [n, x, z, a, y, c]);
-const foto = async (n) => { await p.waitForTimeout(1800); await p.screenshot({ path: `${D}/f_${n}.png` }); };
+const foto = async (n) => { await p.waitForTimeout(1800); await p.screenshot({ path: `${D}/f_${n}.png`, timeout: 200000 }); };
 await vai('Nem Ninguém', 5, -3, -6, 1, -6); await foto('s13_entrada');
 await vai('Nem Ninguém', -3.6, -6, -5.84, 0.4, -6); await foto('s13_folha');
 await vai('Passo Curto', 6.7, -9.5, 2.5, 1.5, -13.4); await foto('s14_entrada');

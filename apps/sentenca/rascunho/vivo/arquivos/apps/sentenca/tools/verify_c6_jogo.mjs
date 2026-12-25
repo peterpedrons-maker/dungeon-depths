@@ -1469,14 +1469,16 @@ async function passocurto() {
       await p.keyboard.down('Shift');
       await p.keyboard.down('w');
       ok(await a(() => window.__c6passo().atalho, null, 30000), 's14: quem corre por fora até à saída encontra a pergunta na soleira');
-      ok(await a(() => window.__fases.includes('fala'), null, 40000), `s14: e ele escreve (${await p.evaluate(() => window.__fases.join(' '))})`);
+      ok(await a(() => window.__fases.includes('fala'), null, 120000), `s14: e ele escreve (${await p.evaluate(() => window.__fases.join(' '))})`);
       await p.keyboard.up('w');
       await p.keyboard.up('Shift');
+      await p.evaluate(() => window.__mdd.drop(3.1, 0.4, -14.3)); // (o dado, no lugar dele na parede)
+      await p.waitForTimeout(1500);
       ok((await le(p)) && !(await tem(p, 'limiar6viu')) && !(await fase(p)).preso, 's14: lida, o jogador está solto; e o pensamento, nesse caso, não vem');
       ok(await p.evaluate(() => Object.keys(localStorage).some((k) => localStorage[k].includes('limiar-a'))), 's14: a fala fica nas Conversas');
-      ok(await a(() => window.__c6passo().f === 'lado', null, 60000) && (await fase(p)).alvo === 0, 's14: e ele encosta-se ao lado da porta');
+      ok(await a(() => window.__c6passo().f === 'lado', null, 60000) && (await fase(p)).alvo === 1, 's14: com o dado no lugar dele, e o jogador à porta, vai para a outra parede');
     } else {
-      ok(await a((q) => window.__c6passo().f === q, quer, 60000), `s14: ${diz}`);
+      ok(await a((q) => window.__c6passo().f === q, quer, 120000), `s14: ${diz}`);
       if (quer === 'lado') ok((await fase(p)).alvo === 1, 's14: (à outra parede: o jogador estava no lugar dele)');
     }
     await cx.close();

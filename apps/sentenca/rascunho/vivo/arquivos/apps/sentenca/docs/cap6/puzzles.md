@@ -818,6 +818,7 @@ O roteiro é o do narrador (`docs/cap6/textos.md` §15). O código: `src/scene/r
 - **Muda de verdade:** sem legenda, sem pergunta do dado, sem o pensamento que as outras folhas trazem (`src/App.tsx`, uma exceção para a p46).
 - **Da s13 não se vê ninguém na s14,** nem com a porta aberta. O corredor é reto, de 4 m, e a planta não dá para uma dobra: por isso foi ELE que mudou de lugar (§15). Provado com as duas bocas do corredor: a
   reta que passa mais perto dele fica a 0,19 m de um corpo de 0,5 m de raio.
+- **A laje é lisa** nas duas salas: tirei o emblema redondo que toda porta do jogo tem.
 - **O que a arte não pode mudar:** a porta fechada e a folha encostada nela; nenhuma marca, linha, eco ou pó; a largura das duas bocas do corredor (0,95 m para cada lado).
 
 ## 15. s14 · «Passo Curto» («Depois de Você») · cena, sem puzzle · `tools/verify_c6_limiar.mjs`

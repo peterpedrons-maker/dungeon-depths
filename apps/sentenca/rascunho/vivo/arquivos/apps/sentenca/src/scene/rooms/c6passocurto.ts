@@ -46,6 +46,7 @@ export function buildC6PassoCurto(ctx: Ctx): Room {
   const entrance = buildEntrance(kit, { x0: X0, x1: X1, z: Z1, h: H, wallMat: M.rocha, uvScale: ST, thick: 0.45, frame: entryFrame('R', SALA.mundo.entrada.z, X0, X1, Z0, Z1) });
   const comS15 = !!planPlace('Vinte Passos'); // i18n-ok (chave da planta: sem a s15, a porta não abre)
   const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 0, connected: comS15, fria: true, wallMat: M.rocha, uvScale: ST, thick: 0.45, frame: doorFrame('B', SALA.mundo.saida.x, X0, X1, Z0, Z1) });
+  door.slab.remove(door.slab.children[1]); // (o emblema das portas do jogo: aqui a laje é lisa, «nem desenho, nem marca»)
   pecasEmCinza(kit.group.children.slice(dantes), 0.8, 0.4);
 
   // ══ A LUZ ══

@@ -7,11 +7,11 @@ await p.waitForFunction(() => window.__mdd?.nao && window.__mdd.boot().mode === 
 await p.waitForTimeout(3000);
 const i = await p.evaluate(() => window.__mdd.state().room);
 await p.keyboard.press('6'); await p.waitForTimeout(500);
-for (const [n, x, z, yaw, pitch, f, ferr] of [['perto', -7.4, -12.4, 0, -0.35, 3.65], ['longe', -3, -12.6, 1.2, 0, 3.65], ['giz', -7.4, -12.4, 0, -0.35, 3.65, 'q']]) {
+for (const [n, x, z, yaw, pitch, f, face] of [['f6chao', 3, -13.5, 0.4, -0.75, 3.65, '6'], ['f6parede', -7.4, -14.4, 1.57, 0, 3.65, '6'], ['f6longe', 3, -13.5, 0.4, -0.2, 3.65, '6'], ['f3chao', 3, -13.5, 0.4, -0.75, 3.65, '3']]) {
+  await p.keyboard.press(face); await p.waitForTimeout(600);
   await p.evaluate(([i, x, z, y, q, f]) => window.__mdd.placeIn(i, x, z, y, q, f), [i, x, z, yaw, pitch, f]);
-  if (ferr) await p.keyboard.press(ferr);
   await p.waitForTimeout(1200);
-  console.log(n, JSON.stringify(await p.evaluate(() => [window.__mdd.hud(), window.__mdd.state().face, window.__mdd.state().tool])));
-  await p.screenshot({ path: `lances/roxo_${n}.png` });
+  console.log(n, JSON.stringify(await p.evaluate(() => [window.__mdd.hud().ghost, window.__mdd.state().face, window.__mdd.state().tool])));
+  await p.screenshot({ path: `lances/roxo_${n}.png`, timeout: 90000 });
 }
 await b.close();
