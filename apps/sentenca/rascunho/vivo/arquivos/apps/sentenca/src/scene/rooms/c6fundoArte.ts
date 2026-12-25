@@ -29,12 +29,19 @@ export interface SalaS8 {
 }
 
 // a luz de través, no pano; `k` = quanto
-const PANO = (k: number, lado = 'abs(vG6.x) > abs(vG6.z) ? -N6.z : N6.x') => /* glsl */ `{
+const PANO = (k: number, lado = 'abs(vG6.x) > abs(vG6.z) ? -N6.z : N6.x', funda = 1) => /* glsl */ `{
   float a = abs(N6.y) > 0.7 ? 0.5 : ${lado}; // (para que lado a prega se vira)
   float s = clamp(0.5 + 1.75 * a, 0.0, 1.0);
-  ex6 += ${n3(k)} * (0.3 + 1.15 * s * s * (3.0 - 2.0 * s)) * mix(0.72, 1.12, smoothstep(0.0, 3.4, P6.y)) * (0.9 + 0.2 * ru6(P6.xy * vec2(0.5, 0.4) + P6.z));
+  ex6 += ${n3(k)} * mix(0.875, 0.3 + 1.15 * s * s * (3.0 - 2.0 * s), ${n3(funda)}) * mix(0.72, 1.12, smoothstep(0.0, 3.4, P6.y)) * (0.9 + 0.2 * ru6(P6.xy * vec2(0.5, 0.4) + P6.z));
 }`;
 export const DOS_DOIS = ['K', 'ela'];
+// (as lâminas dos dois: mesmo esticado, o pano guarda a sombra larga das dobras; e a bainha, cosida embaixo)
+const DOBRAS = /* glsl */ `{
+  float w = 0.5 + 0.5 * sin(P6.x * 3.3 + 1.2 * sin(P6.x * 1.1 + 0.7) + 0.35 * P6.y) * (0.75 + 0.25 * sin(P6.x * 7.9 + P6.y * 0.5));
+  ex6 *= 0.6 + 0.62 * w;
+  float b = P6.y - 0.13;
+  ex6 *= 1.0 - 0.5 * step(abs(b), 0.012) + 0.12 * step(b, -0.012);
+}`;
 
 export function comecaS8(S: SalaS8) {
   const U = new Luz6(8);
@@ -51,7 +58,8 @@ export function comecaS8(S: SalaS8) {
     casa: pedra6(U, { tom: 1.5, liso: 0.9, amb: 0.1, extra: PANO(0.55) }), // (o caixilho das casas de giz)
     pecas: pedra6(U, { geo: true, amb: 0.09 }),
     alto: pedra6(U, { geo: true, amb: 0.03, relevo: 0.05, extra: PANO(0.3, 'dot(N6, vec3(0.935, 0.0, 0.354))'), lado: THREE.DoubleSide }),
-    pele: (id: string): Pedra6 => ({ tom: DOS_DOIS.includes(id) ? 1.25 : 1.7, liso: 0.82, relevo: DOS_DOIS.includes(id) ? 0.025 : 0.07, veios: undefined, extra: PANO(DOS_DOIS.includes(id) ? 0.46 : 0.6) }),
+    pele: (id: string): Pedra6 => ({ tom: id === 'K' ? 0.82 : DOS_DOIS.includes(id) ? 1.25 : 1.7, // (a dele, na sombra: o giz dele lê-se desde a porta)
+      liso: 0.82, relevo: DOS_DOIS.includes(id) ? 0.025 : 0.07, veios: undefined, extra: DOS_DOIS.includes(id) ? PANO(0.5, undefined, 0.85) + DOBRAS : PANO(0.6) }),
     anda(kit: Kit) {
       U.anda(kit);
     },
@@ -72,7 +80,7 @@ export function lencol(L: number, h: number, t: number, seed: number, liso: (u: 
   const ps = pregos(L);
   const passo = ps[1] - ps[0];
   const nu = Math.max(6, Math.ceil(L / 0.085));
-  const vs = [0, 0.05, 0.14, 0.24, 0.34, 0.44, 0.54, 0.64, 0.74, 0.84, 0.92, 0.97, 1];
+  const vs = [0, 0.04, 0.09, 0.15, 0.21, 0.27, 0.33, 0.39, 0.45, 0.51, 0.58, 0.66, 0.74, 0.83, 0.91, 0.97, 1];
   const nv = vs.length;
   const topo = (u: number) => {
     const k = Math.min(1, Math.max(0, ((u - ps[0]) / passo) % 1));
@@ -125,11 +133,14 @@ export function lencol(L: number, h: number, t: number, seed: number, liso: (u: 
 // o lençol de uma lâmina: plano onde se escreve
 export function lencolDe(l: SalaS8['laminas'][number], seed: number, w: number, h: number, d: number) {
   const L = Math.max(w, d);
-  // (K e a dela: planas em quase toda a altura de uma pessoa, na parte em que os dois riscam; as outras, na faixa da frase)
-  const uso: Record<string, [number, number]> = { K: [0.1, 4.2], ela: [1.7, 8.2] };
+  // (K e a dela: planas só onde os dois riscam, ou o jogador; as outras, na faixa da frase) [u0, y0, u1, y1]
+  const uso: Record<string, number[][]> = {
+    K: [[0.7, 0, 2.3, 2.15], [2.2, 1.1, 4.3, 1.95]], // (ele, e a frase que lhe fica ao lado)
+    ela: [[1.5, 0, 4.0, 1.65], [3.9, 1.05, 8.0, 1.85]], // (as fileiras e a resposta dela; as seis casas)
+  };
   const liso = (u: number, y: number) => {
     const q = uso[l.id];
-    if (q) return (1 - suave(2.5, 3.1, y)) * suave(q[0] - 0.5, q[0], u) * (1 - suave(q[1], q[1] + 0.3, u));
+    if (q) return Math.max(...q.map((z) => suave(z[0] - 0.3, z[0], u) * (1 - suave(z[2], z[2] + 0.3, u)) * (z[1] ? suave(z[1] - 0.95, z[1], y) : 1) * (1 - suave(z[3], z[3] + 0.55, y))));
     return l.palavras.length ? 0.6 * suave(1.2, 1.5, y) * (1 - suave(2.3, 2.6, y)) : 0;
   };
   const g = lencol(L, h, Math.min(w, d), seed, liso);

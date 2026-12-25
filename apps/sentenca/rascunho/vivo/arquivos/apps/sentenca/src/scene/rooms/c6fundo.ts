@@ -12,7 +12,7 @@ import { planPlace } from '../plan';
 import { c4Mats, solido } from './c4kit';
 import { casaPontos } from './c4casaPontos';
 import { stairs } from './shell';
-import { corredor6, noQuadro } from './c6arte';
+import { corredor6, emCinza, noQuadro } from './c6arte';
 import { pelaPorta, semCostas } from './c6corte';
 import { caixa, comeca6, lamina, TEMA6, type LaminaDef } from './c6kit';
 import { caixasDasPilhas, caixaS8, comecaS8, lencolDe, tanqueS8, varaisS8 } from './c6fundoArte';
@@ -94,6 +94,8 @@ export function buildC6Fundo(ctx: Ctx): Room {
 
   // ══ A FILA ══ seis casas de pontos na lâmina dela, à altura do braço de quem está de pé. À direita, a parede dela: o giz do jogador não pega ali
   const casas = SALA.fila.xs.map((x) => casaPontos(kit, B, M4, boxes, x, SALA.fila.y, SALA.ela.face, 0, -1));
+  const casa6 = emCinza((casas[0].mesh.material as THREE.Material).clone(), 0.95); // (a luz quente do dado na mão pintava as placas de castanho)
+  for (const c of casas) c.mesh.material = casa6;
   const corpo = caixa(SALA.corpo);
   boxes.push(corpo);
 

@@ -111,8 +111,7 @@ async function escreve(tipo) {
     ok(await ate(() => !!document.pointerLockElement, null, 8000), 'mouse: o primeiro clique prende o mouse');
     await vai(0);
     await page.keyboard.press('Tab');
-  }
-  else if (tipo === 'controle') {
+  } else if (tipo === 'controle') {
     await page.evaluate(() => void (window.__pad.b[2] = 1));
     await quadros(3);
     await page.evaluate(() => void (window.__pad.b[2] = 0));

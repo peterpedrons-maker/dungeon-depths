@@ -548,7 +548,7 @@ export function buildC6LetraMiuda(ctx: Ctx): Room {
         brilho[i] += ((agora ? 1 : acesa[i] ? 0.25 : 0) - brilho[i]) * Math.min(1, dt * (agora ? 14 : 5));
         const f = faixas[i];
         if (agora) f.scale.z = Math.max(0.01, LF * cl(lendo!.t / CLAREIA));
-        (f.material as THREE.MeshBasicMaterial).opacity = 0.32 * brilho[i];
+        (f.material as THREE.MeshBasicMaterial).opacity = 0.2 * brilho[i];
         f.visible = brilho[i] > 0.01;
       });
       for (const l of laminas) l.anda(dt);
