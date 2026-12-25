@@ -1,0 +1,30 @@
+✓ s12: a folha baixa do patamar
+✓ s12: atravessa-se
+✓ s12: a tinta de cá, a soma de lá (dado n2 n4 pedra n1 / n1 ? n5 ? livro)
+✓ s12: trocam-se duas palavras da mesma família (dado|chao n2|mesa n4|n3 pedra|livro n1|n1)
+✓ s12: a Casa recusa, e as palavras voltam
+✓ s12: um e quatro na mesma folha (dado|livro n2|mesa n4|n1 pedra|chao n1|n3)
+✓ s12: dois e três na outra (dado|livro n1|mesa n4|n1 pedra|chao n2|n3)
+✓ s12: e no meio uma soma que é palavra (dado|livro n1|pedra n4|n1 mesa|chao n2|n3)
+✓ s12: o Fogo acende o do fundo
+✓ s12: risca-se a primeira
+✓ s12: e a segunda, com o eco na outra
+✓ s12: TODOS VER IGUAL: o nicho abre (n5 sala n5 / n5 sala n5)
+✓ s12: a gema à mão
+✓ s12: a gema
+✓ s12: a recusa devolve as palavras e os fogos
+✓ s12: o chão e o dado, cada um para o lado do outro (chao|livro n2|mesa n4|n3 pedra|dado n1|n1)
+✓ s12: a mesa atrás do chão (chao|mesa n2|livro n4|n3 pedra|dado n1|n1)
+✓ s12: o livro à frente do dado, e a pedra na folha que sobra (chao|mesa n2|pedra n4|n3 livro|dado n1|n1)
+✓ s12: o dois atrás (chao|mesa n3|pedra n4|n2 livro|dado n1|n1)
+✓ s12: do três (chao|mesa n4|pedra n3|n2 livro|dado n1|n1)
+✓ s12: o fogo passa para o fundo (chao|mesa n4|pedra n3|n2 livro|dado n1|n1)
+✓ s12: a primeira que sobra
+✓ s12: a outra
+✓ s12: de cá sala n5 livro, de lá dado n2 mesa
+✓ s12: a porta abre
+✓ s12: e passa-se
+✓ s12, salva já resolvida: a porta aberta
+✓ sem erros no navegador 
+
+OK

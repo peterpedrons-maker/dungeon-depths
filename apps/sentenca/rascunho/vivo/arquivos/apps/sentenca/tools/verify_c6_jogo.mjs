@@ -1228,11 +1228,11 @@ async function papeldeseda() {
   await vai(1.4, -1.2, 1.4, 2.2, Z);
   await page.waitForTimeout(500);
   await foto('s12_de_la');
-  { const s = await e(); ok(s.e === 'chao n2 n4 mesa n1' && s.f === 'n1 ? n5 ? placa', `s12: a tinta de cá, a soma de lá (${s.e} / ${s.f})`); }
+  { const s = await e(); ok(s.e === 'dado n2 n4 pedra n1' && s.f === 'n1 ? n5 ? livro', `s12: a tinta de cá, a soma de lá (${s.e} / ${s.f})`); }
   // O ENGANO: a argola logo, com uma troca feita
   await troca('s1f', 's4f', 'trocam-se duas palavras da mesma família');
   await puxa();
-  ok(await ate(() => window.__c6seda().folhas === 'chao|coisa n2|chao n4|n3 mesa|caminho n1|n1' && !window.__c6seda().resolvida), 's12: a Casa recusa, e as palavras voltam');
+  ok(await ate(() => window.__c6seda().folhas === 'dado|livro n2|mesa n4|n3 pedra|chao n1|n1' && !window.__c6seda().resolvida), 's12: a Casa recusa, e as palavras voltam');
   await naMao();
   await page.waitForTimeout(3500);
   // O SEGREDO: um|quatro e dois|três nas pontas, uma soma qualquer no meio, os dois fogos
@@ -1259,19 +1259,19 @@ async function papeldeseda() {
   await page.waitForTimeout(3000);
   // A CERTA (a recusa põe tudo no começo)
   await puxa();
-  ok(await ate(() => window.__c6seda().folhas === 'chao|coisa n2|chao n4|n3 mesa|caminho n1|n1' && window.__c6seda().fogos === '10'), 's12: a recusa devolve as palavras e os fogos');
+  ok(await ate(() => window.__c6seda().folhas === 'dado|livro n2|mesa n4|n3 pedra|chao n1|n1' && window.__c6seda().fogos === '10'), 's12: a recusa devolve as palavras e os fogos');
   await naMao();
   await page.waitForTimeout(3500);
-  await troca('s1f', 's2f', 'a coisa vai para a folha que sobra');
-  await troca('s1f', 's4f', 'o caminho atrás do chão');
-  await troca('s4e', 's4f', 'a mesa atrás do outro chão');
+  await troca('s1e', 's4f', 'o chão e o dado, cada um para o lado do outro');
+  await troca('s1f', 's2f', 'a mesa atrás do chão');
+  await troca('s4e', 's2f', 'o livro à frente do dado, e a pedra na folha que sobra');
   await troca('s3f', 's2e', 'o dois atrás');
   await troca('s3e', 's2e', 'do três');
   await troca('fogo_e', 'fogo_f', 'o fogo passa para o fundo');
   await corta('s2', 'a primeira que sobra');
   await recolhe(1);
   await corta('s5', 'a outra');
-  { const s = await e(); ok(s.e === 'fogo n5 sala' && s.f === 'mesa n2 caminho' && s.aceita, `s12: de cá ${s.e}, de lá ${s.f}`); }
+  { const s = await e(); ok(s.e === 'sala n5 livro' && s.f === 'dado n2 mesa' && s.aceita, `s12: de cá ${s.e}, de lá ${s.f}`); }
   await vai(1.4, -11, 1.4, 2.4, Z);
   await page.waitForTimeout(500);
   await foto('s12_certa_ca');

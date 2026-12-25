@@ -14,6 +14,6 @@ for (const [n, x, z, a, y, c, pes = 0, faz] of JSON.parse(js)) {
   await p.waitForTimeout(2500);
   await p.evaluate(() => { for (const e of document.querySelectorAll('div')) if (/^Clique para jogar/.test(e.textContent ?? '') ) e.style.opacity = '0'; });
   await p.screenshot({ path: `${pasta}/${n}.png` });
-  console.log(n, JSON.stringify(await p.evaluate(() => window.__mdd.draws?.() ?? window.__mdd.perf?.() ?? null)));
+  console.log(n, JSON.stringify(await p.evaluate(() => window.__mdd.gfx?.()?.calls ?? window.__mdd.state?.().calls ?? null)));
 }
 await b.close();

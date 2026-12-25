@@ -18,10 +18,10 @@ const L = ['e', 'f'];
 
 console.log('── a soma dos talhos ──');
 {
-  for (const [a, b, c] of [['chao', 'mesa', 'sala'], ['chao', 'caminho', 'fogo'], ['chao', 'coisa', 'placa'], ['n3', 'n2', 'n5'], ['n4', 'n1', 'n5']]) ok(soma(a, b) === c, `${a} com ${b} por trás lê-se ${c}`);
+  for (const [a, b, c] of [['chao', 'mesa', 'sala'], ['livro', 'dado', 'livro'], ['n3', 'n2', 'n5'], ['n4', 'n1', 'n5']]) ok(soma(a, b) === c, `${a} com ${b} por trás lê-se ${c}`);
   const l0 = L.map((l) => leitura(comeco(S), l, soma));
   ok(l0[0].every((w, i) => w === S.folhas[i].e), `no começo, de quem entra: ${l0[0].join(' ')} (a tinta)`);
-  ok(l0[1].filter((w) => w && !S.folhas.some((q) => q.f === w)).length >= 2, `e do fundo, com o fogo atrás: ${l0[1].map((w) => w ?? 'riscos').join(' ')} (duas palavras que não estão escritas em lado nenhum)`);
+  ok(l0[1].filter((w) => w && !S.folhas.some((q) => q.f === w)).length >= 1, `e do fundo, com o fogo atrás: ${l0[1].map((w) => w ?? 'riscos').join(' ')} (o cinco não está escrito em lado nenhum)`);
 }
 
 // ── todas as arrumações ── a Troca só passa palavras da mesma família: cada lugar guarda a família dele
@@ -47,7 +47,7 @@ let tot = 0;
 const portas = new Map(); const segredos = new Map(); const so = { e: 0, f: 0 };
 const quem = { portas: new Set(), segredos: new Set() };
 // (o que também seria verdade diante das figuras, e a porta não aceita: tem de não ser possível fazer os dois lados com isto)
-const VERD = { e: new Set(['fogo n5 sala', 'n1 fogo n5 sala', 'n5 sala fogo', 'n5 sala n1 fogo']), f: new Set(['mesa n2 caminho', 'n1 mesa n2 caminho', 'n2 caminho mesa', 'n2 caminho n1 mesa']) };
+const VERD = { e: new Set(['sala n5 livro', 'n1 sala n5 livro', 'n5 livro sala', 'n5 livro n1 sala']), f: new Set(['dado n2 mesa', 'n1 dado n2 mesa', 'n2 mesa dado', 'n2 mesa n1 dado']) };
 let outras = 0, tinta5 = 0, umCorte = 0;
 for (const f of todas()) {
   tot++;
@@ -72,14 +72,14 @@ ok(umCorte === 0, 'com um corte só, não abre: o dado e o eco');
 console.log('── os enganos ──');
 {
   const E = (fo, fora, fogo) => ({ folhas: fo.map(([e, f]) => ({ e, f })), fora: fo.map((_, i) => fora.includes(i)), fogo });
-  const CERTA = [['chao', 'caminho'], ['n1', 'coisa'], ['n3', 'n2'], ['chao', 'mesa'], ['n1', 'n4']];
+  const CERTA = [['chao', 'mesa'], ['n1', 'pedra'], ['n3', 'n2'], ['livro', 'dado'], ['n1', 'n4']];
   const F = { e: false, f: true };
   ok(abre(S, E(CERTA, [1, 4], F), soma), 'a certa abre');
-  ok(!abre(S, E(CERTA, [1, 4], { e: true, f: true }), soma), 'os dois fogos acesos (o hábito): o lado do fundo também soma, e já não diz a mesa');
+  ok(!abre(S, E(CERTA, [1, 4], { e: true, f: true }), soma), 'os dois fogos acesos (o hábito): o lado do fundo também soma, e já não diz o dado nem a mesa');
   ok(!abre(S, E(CERTA, [1, 4], { e: true, f: false }), soma), 'o fogo do lado errado: não');
-  ok(!abre(S, E([['chao', 'mesa'], ['n1', 'coisa'], ['n3', 'n2'], ['chao', 'caminho'], ['n1', 'n4']], [1, 4], F), soma), 'a frase do fundo arrumada da esquerda para a direita de quem entra: do outro lado lê-se ao contrário');
-  ok(!abre(S, E([['chao', 'caminho'], ['n1', 'coisa'], ['n2', 'n3'], ['chao', 'mesa'], ['n1', 'n4']], [1, 4], F), soma), 'o três e o dois trocados de lado: não');
-  ok(!abre(S, E([['caminho', 'chao'], ['n1', 'coisa'], ['n3', 'n2'], ['mesa', 'chao'], ['n1', 'n4']], [1, 4], F), soma), 'só o lado da entrada certo: não');
+  ok(!abre(S, E([['chao', 'dado'], ['n1', 'pedra'], ['n3', 'n2'], ['livro', 'mesa'], ['n1', 'n4']], [1, 4], F), soma), 'a frase do fundo arrumada da esquerda para a direita de quem entra: do outro lado lê-se ao contrário');
+  ok(!abre(S, E([['chao', 'mesa'], ['n1', 'pedra'], ['n2', 'n3'], ['livro', 'dado'], ['n1', 'n4']], [1, 4], F), soma), 'o três e o dois trocados de lado: não');
+  ok(!abre(S, E([['mesa', 'chao'], ['n1', 'pedra'], ['n3', 'n2'], ['dado', 'livro'], ['n1', 'n4']], [1, 4], F), soma), 'só o lado da entrada certo: não');
   // riscar o fogo da entrada em vez de o trocar gasta um dos dois cortes
   ok(umCorte === 0, 'apagar o fogo da entrada com o NÃO gasta um corte, e sobra uma folha a mais');
 }

@@ -2,7 +2,7 @@
 // Cinco folhas finas em fila, com uma palavra talhada de cada lado. Com fogo ATRÁS da folha, o talho de lá brilha através, ao contrário, e soma-se ao de cá: lê-se uma
 // palavra só, que não está escrita em lado nenhum (sedaRegra.js). Por cima da fila, uma figura de cada lado; a porta quer que os dois lados digam a verdade.
 // Cai «o que risquei é o que estou lendo»: a folha tem dois lados e um risco só. Antes de riscar, junta-se nas mesmas folhas tudo o que sobra, dos dois lados (a Troca).
-// A SOLUÇÃO: FOGO CINCO SALA (de cá, com a luz de lá) e MESA DOIS CAMINHO (de lá, sem luz de cá): chão|caminho, três|dois, chão|mesa; as outras duas, riscadas (o dado e o eco).
+// A SOLUÇÃO: SALA CINCO LIVRO (de cá, com a luz de lá) e DADO DOIS MESA (de lá, sem luz de cá): chão|mesa, três|dois, livro|dado; as outras duas, riscadas (o dado e o eco).
 // O SEGREDO (a gema 3): TODOS VER IGUAL. Com os dois fogos, a mesma frase lida dos dois lados. O JULGAMENTO: a argola. Graybox; as frases são provisórias (o narrador).
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
@@ -36,16 +36,16 @@ const SALA = {
   "patamar": {"rect": [-1.6, -13.5, 1.6, -11.7], "y": 1, "degraus": {"n": 4, "fundo": 0.35}},
   "fila": {"z": -6.4, "larg": 1.6, "alto": 2.5, "grosso": 0.08, "letra": 0.8, "nivel": 1.5},
   "folhas": [
-    {"id": "s1", "x": 5.4, "e": "chao", "f": "coisa"},
-    {"id": "s2", "x": 3.4, "e": "n2", "f": "chao"},
+    {"id": "s1", "x": 5.4, "e": "dado", "f": "livro"},
+    {"id": "s2", "x": 3.4, "e": "n2", "f": "mesa"},
     {"id": "s3", "x": 1.4, "e": "n4", "f": "n3"},
-    {"id": "s4", "x": -0.6, "e": "mesa", "f": "caminho"},
+    {"id": "s4", "x": -0.6, "e": "pedra", "f": "chao"},
     {"id": "s5", "x": -2.6, "e": "n1", "f": "n1"}
   ],
   "fogo": {"e": true, "f": false},
   "braseiros": {"e": [2.4, -9.3], "f": [2.4, -3.3]},
   "viga": {"y0": 3.1, "y1": 4.8, "x0": -3.9, "x1": 6.7, "prof": 0.5, "pilar": 0.3},
-  "diz": {"e": ["fogo", "n5", "sala"], "f": ["mesa", "n2", "caminho"]},
+  "diz": {"e": ["sala", "n5", "livro"], "f": ["dado", "n2", "mesa"]},
   "laminas": [
     {"id": "entra", "eixo": "z", "c": -11.78, "de": -1.45, "ate": 1.45, "y0": 1, "alto": 1.3, "nivel": 0.8, "tamanho": 0.42, "vao": 0.3, "palavras": ["ninguem", "lembrar"]},
     {"id": "v1", "eixo": "x", "c": 7.5, "de": -5.0, "ate": -1.2, "alto": 6, "tamanho": 0.42, "vao": 0.15, "palavras": ["alguem", "vir", "depois", "conf"]}
@@ -106,7 +106,7 @@ export function buildC6PapelDeSeda(ctx: Ctx): Room {
     for (const x of [PAT.x0, PAT.x1 - 0.08]) rects.push([x, z, x + 0.08, z + DEG.fundo, y]);
   }
 
-  // ══ A VIGA ══ dois pilares e, por cima da fila, uma figura de cada lado: UM FOGO, CINCO SALAS (o da entrada); UMA MESA, com DOIS CAMINHOS em cima (o do fundo)
+  // ══ A VIGA ══ dois pilares e, por cima da fila, uma figura de cada lado: UMA SALA com CINCO LIVROS (o da entrada); UM DADO entre DUAS MESAS (o do fundo)
   const VG = SALA.viga;
   const [vz0, vz1] = [FI.z - VG.prof / 2, FI.z + VG.prof / 2];
   solido(B, M.rocha, boxes, [], VG.x0, VG.y0, vz0, VG.x1, VG.y1, vz1);
@@ -116,32 +116,26 @@ export function buildC6PapelDeSeda(ctx: Ctx): Room {
     const cy = (VG.y0 + VG.y1) / 2;
     // (u para a direita de quem olha)
     const poe = (l: Lado, u: number, v: number, w: number, h: number, m: THREE.Material, d = 0.06) => B.stone(w, h, d, m, cx + sinal(l) * u, cy + v, l === 'e' ? vz0 - d / 2 : vz1 + d / 2);
-    const roda = (l: Lado, u: number, v: number, w: number, h: number, a: number, m: THREE.Material, d: number) => {
-      const q = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
-      q.position.set(cx + sinal(l) * u, cy + v, l === 'e' ? vz0 - d / 2 : vz1 + d / 2);
-      q.rotation.z = sinal(l) * a;
-      kit.add(q);
-    };
     poe('e', 0, 0, 5.6, 1.5, M.funda, 0.02);
     poe('f', 0, 0, 5.6, 1.5, M.funda, 0.02);
-    // o fogo: a tigela e a chama
-    poe('e', 0, -0.52, 0.5, 0.12, M.relevo);
-    for (const [u, v, w, h] of [[0, -0.33, 0.36, 0.2], [0.02, -0.15, 0.24, 0.18], [-0.03, 0.0, 0.12, 0.16]]) poe('e', u, v, w, h, M.relevo);
-    // as cinco salas: quatro paredes e um vão
-    for (const u of [-2.2, -1.25, 1.25, 2.2, 0]) {
-      const v = u ? -0.1 : 0.42;
-      const L = u ? 0.72 : 0.5;
-      poe('e', u, v + L / 2, L, 0.09, M.relevo);
-      for (const s of [-1, 1]) {
-        poe('e', u + (s * L) / 2, v, 0.09, L + 0.09, M.relevo);
-        poe('e', u + s * L * 0.34, v - L / 2, L * 0.32, 0.09, M.relevo);
-      }
+    // a sala: as paredes, o teto e o vão da porta; dentro, cinco livros abertos
+    poe('e', 0, 0.62, 5.0, 0.1, M.relevo);
+    for (const s of [-1, 1]) {
+      poe('e', s * 2.45, 0, 0.1, 1.3, M.relevo);
+      poe('e', s * 1.45, -0.62, 2.1, 0.1, M.relevo);
     }
-    // a mesa: o tampo visto de cima, quatro pés; e os dois caminhos, por cima do tampo, de borda a borda
-    poe('f', 0, 0.18, 3.6, 0.8, M.relevo);
-    for (const u of [-1.65, 1.65]) poe('f', u, -0.45, 0.18, 0.5, M.relevo);
-    for (const u of [-1.2, 1.2]) poe('f', u, -0.36, 0.14, 0.32, M.relevo);
-    for (const u of [-0.85, 0.85]) for (const [k, s] of [[0, 1], [1, -1], [2, 1]]) roda('f', u + (k === 1 ? 0 : 0), 0.44 - k * 0.26, 0.2, 0.36, s * 0.6, M.funda, 0.1);
+    for (const u of [-1.8, -0.9, 0, 0.9, 1.8])
+      for (const s of [-1, 1]) {
+        poe('e', u + s * 0.17, 0.05, 0.29, 0.44, M.relevo);
+        for (const v of [0.14, 0.02]) poe('e', u + s * 0.17, v, 0.18, 0.045, M.funda, 0.075);
+      }
+    // as duas mesas, e o dado no meio, no chão
+    for (const u of [-1.6, 1.6]) {
+      poe('f', u, 0.2, 1.7, 0.16, M.relevo);
+      for (const s of [-1, 1]) poe('f', u + s * 0.66, -0.25, 0.16, 0.76, M.relevo);
+    }
+    poe('f', 0, -0.33, 0.6, 0.6, M.relevo);
+    poe('f', 0, -0.33, 0.15, 0.15, M.funda, 0.075);
   }
 
   // ══ OS DOIS FOGOS ══
@@ -162,10 +156,10 @@ export function buildC6PapelDeSeda(ctx: Ctx): Room {
 
   // ══ AS FOLHAS ══
   // A tinta de cada lado é uma inscrição de verdade (a Troca troca as palavras). Com fogo atrás, dois planos de luz por face: o talho de cá e o de lá, que atravessa
-  // (o mesmo desenho, visto por trás: ao contrário). A luz só soma: os dois talhos leem-se como um
+  // (o mesmo desenho, visto por trás: ao contrário). Onde os dois passam, fica o mais claro (e não a soma): o traço tem uma força só, e os dois talhos leem-se como um
   const est: Seda = comeco(SALA);
   const luzM = (t: THREE.Texture | null, side: THREE.Side) =>
-    new THREE.MeshBasicMaterial({ map: t, color: 0xd6d2c6, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 });
+    new THREE.MeshBasicMaterial({ map: t, color: 0xe6e1d4, transparent: true, alphaTest: 0.3, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, side, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 });
   const pele = LADOS.map(() => new THREE.MeshLambertMaterial({ color: 0x55555c, emissive: 0x000000 }));
   const folhas = SALA.folhas.map((d, i) => {
     const c = [d.x - FI.larg / 2, 0, FI.z - FI.grosso / 2, d.x + FI.larg / 2, FI.alto, FI.z + FI.grosso / 2];
@@ -233,7 +227,7 @@ export function buildC6PapelDeSeda(ctx: Ctx): Room {
           caixa: [q.c[0] + 0.1, 0.6, z[0], q.c[3] - 0.1, FI.alto - 0.1, z[1]],
           conteudo: () => est.folhas[i][l],
           ativa: () => !ctx.nao.naoE(q.d.id),
-          corpo: () => [q.corpo],
+          corpo: () => [q.ins[l].panels[0].mesh], // (a pedra não: ela esconde da mira o outro lado)
         };
       }),
     ),
@@ -248,16 +242,17 @@ export function buildC6PapelDeSeda(ctx: Ctx): Room {
     return { a: [folhas[i].ins[l].panels[0].mesh], b: [folhas[j].ins[m].panels[0].mesh] };
   };
   // volta tudo ao começo (por trocas: as palavras são sempre as mesmas dez)
-  const volta = () => {
-    const alvo = SALA.folhas.flatMap((d) => LADOS.map((l) => ({ id: `${d.id}${l}`, w: d[l] })));
+  const arruma = (palavras: { e: string; f: string }[], fogo: Record<Lado, boolean>) => {
+    const alvo = SALA.folhas.flatMap((d, i) => LADOS.map((l) => ({ id: `${d.id}${l}`, w: palavras[i][l] })));
     const w = (id: string) => est.folhas[onde(id)[0]][onde(id)[1]];
     alvo.forEach((q, k) => {
       if (w(q.id) === q.w) return;
       const r = alvo.slice(k + 1).find((s) => w(s.id) === q.w && s.w !== q.w) ?? alvo.slice(k + 1).find((s) => w(s.id) === q.w)!;
       passa(q.id, r.id);
     });
-    fogos.forEach((f, i) => f.poe(SALA.fogo[LADOS[i]]));
+    fogos.forEach((f, i) => f.poe(fogo[LADOS[i]]));
   };
+  const volta = () => arruma(SALA.folhas, SALA.fogo);
 
   // ══ OS ÚLTIMOS ECOS ══ dois de cada lado, a olhar as folhas. Não fazem parte da conta
   const ecos = SALA.ecos.map(([x, z, yaw], i) => {
@@ -277,6 +272,7 @@ export function buildC6PapelDeSeda(ctx: Ctx): Room {
   let gemaAberta = nicho.taken;
   const groundY = (x: number, z: number) => (x < PAT.x0 || x > PAT.x1 || z > FIM ? 0 : z <= PAT.z1 ? PAT.y : degrau(z));
   const estado = () => ({ folhas: est.folhas.map((q) => `${q.e}|${q.f}`).join(' '), fogos: fogos.map((f) => +f.aceso()).join(''), resolvida: solved, segredo: gemaAberta });
+  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__c6sedaPoe = arruma;
   if (import.meta.env.DEV)
     (globalThis as Record<string, unknown>).__c6seda = () => {
       const q = agora();
@@ -359,10 +355,10 @@ export function buildC6PapelDeSeda(ctx: Ctx): Room {
       const q = agora();
       // a luz: o que está atrás da folha acende o talho dos dois lados
       const nenhum = !q.fogo.e && !q.fogo.f;
-      for (const [i, l] of LADOS.entries()) pele[i].emissive.setHex(q.fogo[l === 'e' ? 'f' : 'e'] ? 0x2a211a : 0x000000);
+      for (const [i, l] of LADOS.entries()) pele[i].emissive.setHex(q.fogo[l === 'e' ? 'f' : 'e'] ? 0x4a3420 : 0x000000);
       for (const f of folhas) {
         for (const z of f.luzes) z.m.visible = q.fogo[z.em === 'e' ? 'f' : 'e'];
-        for (const l of LADOS) f.ins[l].panels[0].mat.color.setScalar(nenhum ? 0.25 : 1);
+        for (const l of LADOS) f.ins[l].panels[0].mat.color.setScalar(nenhum ? 0.25 : q.fogo[l === 'e' ? 'f' : 'e'] ? 0.5 : 1);
       }
       if (!gemaAberta && ctx.here() && ctx.dark() <= 0) {
         parado = igual(q, SOMA) ? parado + dt : 0;

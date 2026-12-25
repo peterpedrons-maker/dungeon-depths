@@ -711,6 +711,87 @@ alto  +######+------+      +######+
 ### 12.11 O orçamento
 **Feito:** o lugar do achado de DENTRO, a boca que abre por dentro com a volta, o lugar da mesa dela. Sem gema, folha, eco nem furo na planta. **Falta:** a figura do achado (a leitura às cegas) e a arte da mesa.
 
+## 13. s12 · «Papel de Seda» («Última Chamada») · frente e verso · faixa 4 · `tools/verify_c6_papeldeseda.mjs`
+A regra é `src/scene/sedaRegra.js` (a sala e o verificador usam a mesma): a soma sai dos traços do léxico, não de uma lista.
+
+### 13.1 O que se vê
+Entra-se pelo norte, num patamar, por trás de uma folha baixa. Ao meio da sala, cinco folhas de pedra muito finas, em fila, com uma palavra talhada de cada lado. Dá-se a volta à fila pelas duas pontas. De cada lado
+há um braseiro; só o da entrada arde. Por cima da fila, uma viga com uma figura de cada lado: na da entrada, **uma sala com cinco livros**; na do fundo, **um dado entre duas mesas**. No oeste, a porta: **DOIS DIZER VERDADE ENTÃO ABRIR PORTA CONFIRMADO**.
+
+| folha (da esquerda de quem entra) | 1ª | 2ª | 3ª | 4ª | 5ª |
+|---|---|---|---|---|---|
+| lado da entrada | dado | dois | quatro | pedra | um |
+| lado do fundo | livro | mesa | três | chão | um |
+
+### 13.2 A regra (toda à vista)
+1. Onde está talhada, a folha é tão fina que a luz passa. **Com fogo atrás dela**, vê-se também o talho do outro lado, ao contrário, e os dois juntos leem-se como **uma palavra só**. Sem fogo atrás, lê-se só o de cá.
+2. No começo, quem dá a volta lê CINCO na folha do meio, que de um lado diz QUATRO e do outro TRÊS. Nenhum cinco está escrito.
+3. A Troca passa palavras de folha para folha e de lado para lado (a família de sempre: coisa com coisa, número com número), e passa o fogo de um braseiro para o outro.
+4. O NÃO risca a folha **inteira**: os dois lados calam-se. Com o eco, duas folhas.
+
+### 13.3 As ideias, e a suposição que cai
+**A suposição que cai:** o que risquei é o que estou lendo. A folha tem dois lados e um risco só; e o que se lê nela pode não estar escrito em nenhum dos dois.
+- **SALA e CINCO não existem na sala.** Só se dizem somando.
+- **O outro lado precisa de não somar.** DADO e MESA têm de ser tinta. Logo, só um fogo, e do lado do fundo.
+- **Do outro lado lê-se ao contrário:** a primeira folha de cá é a última de lá.
+- **Antes de riscar, juntar o que sobra.** São quatro palavras a mais, e só dois riscos: têm de acabar nas mesmas duas folhas.
+
+### 13.4 A solução
+O raciocínio: de cá, SALA CINCO LIVRO. SALA é CHÃO com MESA atrás; CINCO, com DOIS atrás, é TRÊS; e atrás do LIVRO cabe o DADO sem o mudar. Lido do fundo, dá DADO DOIS MESA. As duas frases cabem nas mesmas três folhas, e só de uma maneira.
+1. Do patamar, risque a folha baixa, passe e recolha.
+2. Com o **EM VEZ DE (4)**, troque DADO (1ª, entrada) com CHÃO (4ª, fundo).
+3. Troque LIVRO (1ª, fundo) com MESA (2ª, fundo).
+4. Troque PEDRA (4ª, entrada) com LIVRO (2ª, fundo).
+5. Troque TRÊS (3ª, fundo) com DOIS (2ª, entrada).
+6. Troque QUATRO (3ª, entrada) com TRÊS (2ª, entrada).
+7. Troque o **fogo** da entrada com o braseiro apagado do fundo.
+8. Com o **NÃO (6)**, risque a **2ª** folha; passe-a para o eco com o **DE NOVO (1)**; com o dado, risque a **5ª**.
+9. De cá lê-se SALA CINCO LIVRO; de lá, DADO DOIS MESA. **Tente abrir.**
+
+Fica assim (entrada | fundo): chão | mesa · × · três | dois · livro | dado · ×. A ordem das trocas é livre.
+
+### 13.5 Os erros prováveis
+| o que faz | o que acontece |
+|---|---|
+| acende o segundo braseiro com o Fogo | o fundo também soma, e lê LIVRO CINCO SALA |
+| apaga o da entrada com o NÃO | gasta um dos dois riscos, e sobra uma folha a falar |
+| põe o DADO na 1ª folha, para o fundo começar por ele | do fundo, a 1ª é a última |
+| arruma um lado e depois o outro | cada troca de um lado muda o que se lê do outro |
+| risca as folhas que lhe sobram de cá | leva com elas uma palavra de que o outro lado precisa |
+
+### 13.6 A gema 3, de sala
+No nicho do sul: **TODOS VER IGUAL CONFIRMADO**. É preciso que a fila diga **o mesmo** lida de cá e de lá. Como de lá se lê ao contrário, a primeira e a última têm de ser iguais; e só o CINCO se faz de duas maneiras.
+1. Troque TRÊS (3ª, fundo) com UM (5ª, fundo); depois DOIS (2ª, entrada) com UM (5ª, entrada). Ficam quatro | um e dois | três.
+2. Troque PEDRA (4ª, entrada) com MESA (2ª, fundo): fica mesa | chão.
+3. **Acenda também** o braseiro do fundo, com o **Fogo (3)**.
+4. Risque a 1ª e a 2ª (o eco e o dado). Dos dois lados lê-se CINCO SALA CINCO, e o nicho abre.
+
+A gema pede os dois fogos, e a porta pede um. Faça-se a gema primeiro ou depois: com a porta aberta, a sala continua a mexer; se for antes, a argola põe tudo no começo.
+
+### 13.7 A sorte e a força bruta (medidas)
+- **345.600** maneiras de deixar a sala. Abrem **3**, que são uma só: o que sobra nas folhas riscadas não se lê.
+- **Ao acaso:** 1 em **115.200**. Quem já percebeu a luz e os dois riscos, e arruma as palavras ao acaso: 1 em **24.000**.
+- **À força:** ~1.500 h, contra ~25 min de pensar (os tempos são estimativas).
+- Acertar um lado não dá o outro: 384 maneiras acertam o da entrada, 144 o do fundo.
+- Nenhuma outra frase verdadeira diante das figuras cabe nos dois lados: a Casa não recusa quem disse a verdade.
+- A gema, ao acaso: 1 em 1.200.
+
+**A régua:** I 3 · O 3 · M 3 · Inf 2 · F 3 = **14**, faixa 4.
+
+### 13.8 Nunca preso
+A argola alcança-se dos dois lados da fila sem riscar nada. A recusa devolve as palavras e os fogos.
+
+### 13.9 O que a arte não pode mudar
+- As palavras à mesma altura e ao mesmo tamanho nos dois lados, e o centro de uma atrás do centro da outra: é o que faz os traços coincidirem.
+- A folha acesa por trás tem de se ver acesa, e o talho de lá tem de se ver tanto como o de cá. Onde se sobrepõem, a luz **não** se soma: senão a palavra incha e não se lê.
+- As figuras: cinco livros dentro de uma sala; um dado e duas mesas. Contam-se de longe. O dado da figura não mostra cinco pontos.
+- Os braseiros atrás da fila, no vão entre duas folhas.
+
+### 13.10 O orçamento
+**Feito:** a gema 3; os últimos ecos do jogo (quatro, dois de cada lado, a olhar as folhas). Sem folha, pensamento nem furo na planta.
+
+**CHÃO nunca foi ensinada** (nem CAMINHO). Está talhada numa folha, mas não se lê em nenhuma resposta: entra só pelos traços.
+
 ## 14. O que foi conferido jogando
 - **A caixa do pensamento da s4** (refeita com a linha gasta), medida em 844 × 390 e 740 × 360 (toque) e em 960 × 540: a última linha acaba a 71% da altura da tela, e a caixa começa a 80%.
 - **O caminho inteiro da entrada** (`verify_c6_jogo.mjs --sala altar`): a frase da s16, o altar, o NÃO no dado, o elevador sem a tela «continua», e, da porta da s14, a pé pelo lago até o
@@ -730,5 +811,7 @@ alto  +######+------+      +######+
   lousa furo a furo, a gema; e a sala salva já resolvida. A colisão, também resolvida, sem buraco.
 - **A s10** (`--sala malcontado`): a máquina sozinha, a recusa, as cinco batidas da solução com os cortes por arremesso e pelo eco, a máquina que para com a porta aberta, a saída a pé, e a sala salva já resolvida. A colisão, também resolvida.
 - **A s11** (`--sala pescoco`): um engano e a recusa que levanta o castelo, a subida inteira com o teclado e com arremessos de verdade, a corrente, a boca do abismo, a descida ao lago e a volta, o salto do alto para o poço, e a porta.
-  A colisão, também resolvida, sem buraco. No controle (simulado), duas lâminas; no toque, ainda não.
+  A colisão, também resolvida, sem buraco. No toque e no controle (simulados), duas lâminas.
+- **A s12** (`--sala papeldeseda`): a tinta de cá e a soma de lá, a recusa que devolve as palavras, a gema inteira, a solução inteira (as trocas e os riscos com arremessos de verdade), a saída a pé, e a sala salva já resolvida. No toque
+  e no controle (simulados): dois riscos, uma troca de palavra e a dos fogos. A colisão, sem buraco.
 - **O motor do ENTÃO e o do NÃO**, depois de aprenderem o corte: `verify_entao_jogo.mjs`, `verify_nao_jogo.mjs` e uma sala do capítulo 5 (`verify_c5_jogo.mjs --sala ferrugem`).
