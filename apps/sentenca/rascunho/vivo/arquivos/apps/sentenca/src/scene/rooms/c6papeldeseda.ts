@@ -13,6 +13,7 @@ import { Batch } from '../peso';
 import { planPlace } from '../plan';
 import { argolaNaPorta } from '../argola';
 import { makeBrazier } from '../brazier';
+import { onBrazierModel } from '../models';
 import { makeEco } from '../ecos';
 import { makeGemNiche } from '../firegrid';
 import { trocaPalavras, type Inscription } from '../inscription';
@@ -131,8 +132,9 @@ export function buildC6PapelDeSeda(ctx: Ctx): Room {
     // (o brilho no ar, em cinza e fraco: em laranja, na pedra escura, fazia quadrados castanhos)
     for (const o of kit.group.children.slice(antes)) if ((o as THREE.Sprite).isSprite && o.renderOrder === 3) (o as THREE.Sprite).material.color.set(0x5c5a58);
     // (as cinco brasas, num desenho só, como na s9)
-    // (e a pedra dele em cinza, como a das outras salas)
-    pecasEmCinza(kit.group.children.slice(antes).filter((o) => (o as THREE.Mesh).isMesh && (o as THREE.Mesh).geometry.type !== 'DodecahedronGeometry'), 0.9, 0.5);
+    // (e a pedra dele em cinza, como a das outras: contra a luz, ficava castanha. O modelo chega depois)
+    const pes = kit.group.children.slice(antes).filter((o) => o.type === 'Group');
+    onBrazierModel(() => pecasEmCinza(pes, 0.9, 0.5));
     const brasas = kit.group.children.slice(antes).filter((o) => (o as THREE.Mesh).geometry?.type === 'DodecahedronGeometry') as THREE.Mesh[];
     if (brasas.length) {
       const g = mergeGeometries(brasas.map((o) => (o.updateMatrix(), o.geometry.clone().applyMatrix4(o.matrix))));
@@ -383,13 +385,13 @@ export function buildC6PapelDeSeda(ctx: Ctx): Room {
           // (com fogo atrás, só a luz: os dois talhos saem do mesmo desenho, com a mesma força)
           const { mat } = f.ins[l].panels[0];
           mat.color.setScalar(nenhum ? 0.25 : 1);
-          mat.colorWrite = !q.fogo[l === 'e' ? 'f' : 'e'];
+          mat.visible = !q.fogo[l === 'e' ? 'f' : 'e'];
         }
         f.arte.anda(dt);
       }
       for (const g of figuras) g.m.visible = g.lado === deCa;
       for (const l of laminas) l.anda(dt);
-      A.anda(kit, LADOS.map((l) => +q.fogo[l]), folhas.map((f) => f.arte.D.k), t, 1 - ctx.dark());
+      A.anda(kit, LADOS.map((l) => +q.fogo[l]), folhas.map((f) => f.arte.D.k), t, 1 - ctx.dark(), ctx.here());
       if (!gemaAberta && ctx.here() && ctx.dark() <= 0) {
         parado = igual(q, SOMA) ? parado + dt : 0;
         if (parado > APAGA) {

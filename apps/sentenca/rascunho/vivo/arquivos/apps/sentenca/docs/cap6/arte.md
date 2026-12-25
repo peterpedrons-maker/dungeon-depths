@@ -380,24 +380,26 @@ Os triângulos da tabela, menos os da entrada, do alto, da figura e da mesa, sã
 
 ## s12 · Papel de Seda
 Código: `c6papeldesedaArte.ts`. O bloco `SALA`, a regra, as colisões e os textos não mudaram.
-**Intenção:** um quarto de pedra quieto, com cinco folhas de pé. A folha acesa é a única coisa quente da sala, e é para ela que se olha.
-- **A folha.** A mesma pedra dos dois lados, de beira lascada. Com fogo atrás, acende por dentro: o miolo claro, a beira e o pé mais grossos, fibras. Sem fogo atrás, é cinza. As cinco são iguais: a luz só diz onde está o fogo.
+**Intenção:** um quarto de pedra quieto, com cinco folhas de pé. A folha acesa é o que mais brilha na sala, e é para ela que se olha; o que chega dela às paredes e ao chão é morno e baixo.
+- **A folha** (refeita a 25/12: em dois castanhos chapados parecia couro). A mesma pedra dos dois lados, de beira lascada. Com fogo atrás, a luz nasce onde está a chama e cai em sete tons até à beira escura, pontilhados de um para o outro no próprio material; o último dedo, onde a pedra é um fio, volta a deixar passar luz. Os veios e as fibras são mais escuros contra a luz. A mancha mais clara está na linha entre o olho e a chama, por isso anda com quem anda, e treme de leve. As folhas longe do braseiro ficam mais apagadas. Em volta do talho a pedra é mais limpa e nunca passa do laranja, para a letra se ler igual em todas. Sem fogo atrás, é cinza.
+- **A paleta** é a do capítulo com sete tons a mais (`PALETTE_SEDA`, `fundo.ts`, chave 63): três entre a brasa e a chama, quatro de pedra morna. Só nesta sala (`Room.paleta`); as outras não mudam. É a exceção à regra de a paleta não mudar por sala.
 - **O talho.** Com fogo atrás, o de cá e o de lá são o mesmo desenho, com a mesma força, e onde se sobrepõem fica o mais claro dos dois (não a soma). A tinta não se desenha por baixo, para o de cá não ganhar contorno.
-- **A luz dos fogos é conta:** passa pelos vãos, quase nada através das folhas, e desenha a fila no chão e nas paredes. Riscada uma folha, a luz entra por ali. Nenhuma luz de verdade toca a pedra.
-- **As figuras da viga,** em relevo raso: cinco livros abertos numa sala em corte, com a porta num canto; um dado entre duas mesas (a face de um ponto; as outras lisas). A luz delas é a mesma com fogo e sem ele.
-- **Riscada,** a folha abre-se em onda e deixa a beira em pontos, como as lâminas. Os talhos não ficam.
+- **A luz dos fogos é conta:** passa pelos vãos, quase nada através das folhas, e desenha a fila no chão e nas paredes. Riscada uma folha, a luz entra por ali. Onde bate, a pedra aquece; para cima dos 4 ou 5 m volta ao cinza. Vista da 11, fica toda cinza (a paleta de lá não tem os tons mornos). Nenhuma luz de verdade toca a pedra.
+- **As figuras da viga,** no acabamento da laje de DENTRO (s11): altura de verdade, borda partida, campo picado. Cinco livros abertos, de páginas curvas, numa sala em corte de pedra em fiadas, com a porta num canto; um dado de quinas roladas entre duas mesas de tábua com veio (a face de um ponto; as outras lisas). A luz delas é a mesma com fogo e sem ele. Dos dois lados, cantaria picada com o filete liso em volta.
+- **O quarto:** a parede em folhas de rocha, um degrau partido em volta a uns 5 m, os estratos claros por cima dele (sem texto), o pé húmido, os riscos da água; no teto, quatro nervuras com lajes entre elas.
+- **Riscada,** a folha abre-se em onda, a partir de onde o dado entrou, em uns sete décimos de segundo, e deixa a beira em pontos, como as lâminas. O talho some logo no primeiro quadro.
 - **O que se gastou:** o chão, mais claro onde se fica em pé dos dois lados da fila e onde se dá a volta.
 - **Os ecos** têm quase o dobro dos pontos, para se lerem como gente parada. O lugar e o gesto são os mesmos.
 
 | vista | desenhos · mil triângulos (PC) | celular (844 × 390) |
 |---|---|---|
-| do patamar | 59 · 24,0 | 66 |
-| a fila, da entrada | 48 · 22,1 | 50 |
-| a fila, do fundo | 97 · 54,8 | 105 |
-| do canto sudeste (a pior) | 144 · 55,8 | 144 |
-| uma folha riscada, do fundo | 110 · 56,2 | |
+| do patamar | 60 · 40,2 | 67 |
+| a fila, da entrada | 49 · 38,2 | 50 |
+| a fila, do fundo | 93 · 66,9 | 104 |
+| do canto sudeste (a pior) | 140 · 68,0 | 144 |
+| uma folha riscada, do fundo | 107 · 68,4 | |
 
-É a passada da cena, sem a do dado e da mão. Do canto sudeste, 86 a 94 são da s12 (eram 89 na forma simples, no mesmo ponto).
+É a passada da cena, sem a do dado e da mão (mais uns 37, na conta do enigmista). Da 11, pela porta aberta, a s12 vê-se inteira por cima da folha baixa.
 
 ## O que falta (s9 e s10)
 - **Aparelho de verdade:** a sombra ponto a ponto só foi medida em software.
@@ -419,4 +421,6 @@ precisa. Nenhuma lâmina mudou de comprimento.
 
 ## O que falta (s12)
 - **Aparelho de verdade:** só medida em software.
-- **De longe, no celular,** os cinco livros contam-se bem, mas leem-se mais como placas claras do que como livros.
+- **As mesas, no celular:** a essa distância o veio da madeira não se vê; ficam o volume e o contorno.
+- **A folha mais longe do fogo** fica quase só em dois tons escuros.
+- **Ao entrar pela porta da 11,** a pedra morna aparece de uma vez, com a troca de paleta.

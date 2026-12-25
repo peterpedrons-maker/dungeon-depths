@@ -41,11 +41,12 @@ export function comecaS12(S: SalaS12) {
   U.linha = (a, b, n, o = {}) => linha(a, b, n, { ...o, forca: (o.forca ?? 1) * 0.4 });
   const fogo = { value: [S.braseiros.e, S.braseiros.f].map(([x, z]) => new THREE.Vector4(x, 1.45, z, 0)) }; // (w = quanto arde)
   const ha = { value: new Float32Array(S.folhas.length).fill(1) }; // quanto há de cada folha
-  U.mais = { uF12: fogo, uH12: ha };
+  const quente = { value: 1 }; // (só com quem joga cá dentro: vista da 11, a paleta é a do capítulo, e a pedra morna caía no dourado)
+  U.mais = { uF12: fogo, uH12: ha, uQ12: quente };
   const F = S.fila;
   const G = S.viga;
   U.pars = /* glsl */ `${PONTO}
-    uniform vec4 uF12[2]; uniform float uH12[${S.folhas.length}];
+    uniform float uQ12; uniform vec4 uF12[2]; uniform float uH12[${S.folhas.length}];
     // quanto da luz do fogo f chega a P: a fila (as folhas, a viga, os pilares) está no meio
     float fila12(vec3 f, vec3 P){
       float a = f.z - ${n3(F.z)}, b = P.z - ${n3(F.z)};
@@ -77,7 +78,7 @@ export function comecaS12(S: SalaS12) {
     const [antes, chave] = [m.onBeforeCompile.bind(m), m.customProgramCacheKey.bind(m)];
     m.onBeforeCompile = (sh, r) => {
       antes(sh, r);
-      sh.fragmentShader = sh.fragmentShader.replace('outgoingLight = v6 * uTin;', 'outgoingLight = v6 * uTin * (ponto12() < smoothstep(0.07, 0.2, fg12 + 0.05 * (ru6(P6.xz * 2.2 + P6.y * 1.6) - 0.5)) * smoothstep(6.6, 3.6, P6.y) ? vec3(1.52, 0.87, 0.5) : vec3(1.0));');
+      sh.fragmentShader = sh.fragmentShader.replace('outgoingLight = v6 * uTin;', 'outgoingLight = v6 * uTin * (ponto12() < uQ12 * smoothstep(0.07, 0.2, fg12 + 0.05 * (ru6(P6.xz * 2.2 + P6.y * 1.6) - 0.5)) * smoothstep(4.9, 2.9, P6.y) ? vec3(1.52, 0.87, 0.5) : vec3(1.0));');
     };
     m.customProgramCacheKey = () => `${chave()}|quente12`;
     return m;
@@ -105,7 +106,8 @@ export function comecaS12(S: SalaS12) {
     nicho: pedra6(U, { ...b, tom: 1.9, amb: 0.2 }), // (fica do lado escuro da sala, e tem de se achar)
     pele: { ...b, tom: 1.05, amb: 0.055 },
     // (`arde` = quanto arde cada fogo; `fora` = o que falta de cada folha, 0 a 1)
-    anda(kit: Kit, arde: number[], fora: number[], t: number, dim: number) {
+    anda(kit: Kit, arde: number[], fora: number[], t: number, dim: number, dentro: boolean) {
+      quente.value = dentro ? 1 : 0;
       arde.forEach((k, i) => (fogo.value[i].w = k * dim * (1 + 0.03 * Math.sin(t * 6.1 + i * 2.1) + 0.022 * Math.sin(t * 10.7 + i * 4.7))));
       fora.forEach((k, i) => (ha.value[i] = 1 - k));
       U.anda(kit);
@@ -159,7 +161,7 @@ export function folhaS12(kit: Kit, A: ArteS12, S: SalaS12, i: number) {
         vec2 ch = F12.xy + 0.05 * vec2(sin(uT * 5.3) + sin(uT * 8.9 + 1.0), sin(uT * 6.7 + 2.0));
         float r2 = dot(P6.xy - ch, P6.xy - ch), v2 = dot(P6.xy - ve, P6.xy - ve);
         float perto = 1.0 / (1.0 + 0.62 * r2);
-        float g = 1.0 + 4.35 * perto + 0.9 * exp(-v2 * 5.0) * (0.35 + 0.65 * perto);
+        float g = 1.0 + 4.7 * perto + 0.9 * exp(-v2 * 5.0) * (0.35 + 0.65 * perto);
         // a pedra: nuvens largas, veios que se dobram, e fibras finas; tudo mais escuro contra a luz
         vec2 dob = q12 + 0.34 * (vec2(ru6(q12 * 1.7 + ${n3(i * 7.3)}), ru6(q12 * 1.7 + ${n3(i * 7.3 + 40)})) - 0.5);
         float nuvem = ru6(dob * vec2(2.3, 1.5) + ${n3(i * 7.3)}) * 0.6 + ru6(dob * vec2(6.0, 3.6) + ${n3(i * 3.1 + 5)}) * 0.4;
@@ -167,7 +169,7 @@ export function folhaS12(kit: Kit, A: ArteS12, S: SalaS12, i: number) {
         float v_b = abs(2.0 * ru6(vec2(dob.x * 3.1 - 1.7 * dob.y, dob.y * 2.6 + 1.2 * dob.x) + ${n3(i * 5.9 + 30)}) - 1.0);
         float veio = max(smoothstep(0.075, 0.0, v_a), 0.65 * smoothstep(0.07, 0.0, v_b)) + 0.4 * smoothstep(0.3, 0.0, v_a);
         float fibra = ru6(vec2(dob.x * 26.0 + 9.0 * dob.y, dob.y * 3.0)) - 0.5;
-        float letra = smoothstep(0.95, 0.45, length(dq * vec2(1.0, 0.95))); // (em volta do talho a pedra é mais limpa)
+        float letra = smoothstep(1.2, 0.38, length(dq * vec2(1.0, 0.8)) + 0.7 * (nuvem - 0.5)); // (em volta do talho a pedra é mais limpa)
         g += (2.3 * (nuvem - 0.5) + 0.55 * fibra) * (1.0 - 0.55 * letra) - 1.05 * min(veio, 1.0) * (1.0 - 0.6 * letra);
         g += 0.35 * (ru6(q12 * 38.0) - 0.5);
         // a beira: a luz morre a chegar lá, e no último dedo, onde a pedra é um fio, passa outra vez
@@ -175,7 +177,7 @@ export function folhaS12(kit: Kit, A: ArteS12, S: SalaS12, i: number) {
         g -= 1.5 * smoothstep(0.3, 0.02, ent);
         g += 1.7 * smoothstep(0.045, 0.012, ent);
         if (!cara) g = 1.0 + 2.4 * perto + 1.2 * nuvem;
-        g = mix(g, min(g, 3.05), letra); // (e nunca tão clara que coma a letra)
+        g = mix(g, min(g, 3.12), letra); // (e nunca tão clara que coma a letra)
         g = clamp(g * (0.25 + 0.75 * F12.w), 0.0, 5.99);
         // a rampa da paleta, do escuro à chama, pontilhada entre um tom e o outro
         float gi = floor(g) + step(ponto12(), smoothstep(0.12, 0.88, fract(g)));
@@ -347,7 +349,7 @@ export function caixaS12(kit: Kit, A: ArteS12, S: SalaS12) {
   // ── a viga e os dois pilares ── três pedras compridas em cima de dois pés; a cornija, um fio só
   const G = S.viga;
   const [vz0, vz1] = [S.fila.z - G.prof / 2, S.fila.z + G.prof / 2];
-  const W = new Malha(7824);
+  const W = new Malha(7829);
   const [ca, cb] = [(G.x0 + G.x1) / 2 - FL / 2, (G.x0 + G.x1) / 2 + FL / 2];
   const [yv0, yv1] = [G.y0 + 0.004, G.y1 - 0.14];
   W.caixa(ca - 0.004, yv0, vz0 + 0.02, cb + 0.004, yv1, vz1 - 0.02, { k: 0.8, q: 0.02, fundo: true });
@@ -517,7 +519,7 @@ const mesa = (cx: number, s: number): Peca[] => [
     return h < TAB ? 0.8 * escuro(veio(x - cx + 0.85, h, s + 11)) : Math.abs(h - TAB - 0.036) < 0.0045 ? 0.5 : 1 - 0.2 * veio(x - cx + 0.85, h * 2.2, s + 17);
   } },
 ];
-const osso = (x: number, y: number) => 0.9 + 0.12 * vn(x * 7, y * 7) - (vn(x * 31 + 5, y * 31) > 0.86 ? 0.35 : 0); // (picado do uso)
+const osso = (x: number, y: number) => 0.9 + 0.12 * vn(x * 7, y * 7) - (vn(x * 31 + 5, y * 31) > 0.88 ? 0.2 : 0); // (picado do uso)
 // O DADO, pousado no chão entre as duas: de osso, as quinas roladas; a face de um ponto de frente
 const dado = (cx: number): Peca[] => {
   const [a, d] = [0.47, 0.16];
@@ -596,7 +598,7 @@ export function figurasS12(kit: Kit, A: ArteS12, S: SalaS12) {
         vec3 l9 = vec3(n9, sqrt(max(0.04, 1.0 - dot(n9, n9))));
         float fig = smoothstep(0.12, 0.2, mu.a) + step(mu.a, 0.05);
         float cz = 0.5 + 0.5 * sin((q9.y * 0.8 + q9.x * 0.6) * 88.0 + 5.0 * ru6(q9 * 5.0));
-        float bruto = (0.45 + 0.8 * t6.r) * (0.8 + 0.5 * cz * ru6(q9 * 3.0 + 4.0));
+        float bruto = (0.45 + 0.8 * t6.r) * (0.84 + 0.4 * cz * ru6(q9 * 3.0 + 4.0));
         alb6 = 0.36 * mu.b * 1.25 * mu.a * mix(bruto, 0.84 + 0.24 * t6.r, min(1.0, fig));
         float fr = max(dot(l9, normalize(vec3(0.42, 0.62, 0.66))), 0.0);
         ex6 = 0.3 * ex6 + 0.14 + 2.0 * fr * fr;

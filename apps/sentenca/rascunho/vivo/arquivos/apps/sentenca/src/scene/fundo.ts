@@ -54,9 +54,9 @@ export const PALETTE_CAP7 = [
 // (três da pedra e quatro dela acesa pela chama: sem esses, o arco perto do braseiro caía no vermelho do fogo)
 // (a cantaria lembrada perde a cor junto com a forma)
 export const PALETTE_CASA1 = [...PALETTE_CAP6, '#3a2a28', '#5a4540', '#7a5e54', '#8a5a44', '#b08060', '#7a3420', '#a05030'];
-// ÚLTIMA CHAMADA (cap. 6, s12): a do 6 com três tons entre a brasa e a chama, para a pedra fina que o fogo atravessa, e três de pedra morna, para a luz que passa pelos vãos dela. Só ali: nas outras
+// ÚLTIMA CHAMADA (cap. 6, s12): a do 6 com três tons entre a brasa e a chama, para a pedra fina que o fogo atravessa, e quatro de pedra morna, para a luz que passa pelos vãos dela. Só ali: nas outras
 // salas do capítulo a pedra perto do fogo continua a cair nos cinzas
-export const PALETTE_SEDA = [...PALETTE_CAP6, '#7c4424', '#c4702a', '#ffd46a', '#44302a', '#735943', '#9a785a'];
+export const PALETTE_SEDA = [...PALETTE_CAP6, '#7c4424', '#c4702a', '#ffd46a', '#44302a', '#64442c', '#735943', '#9a785a'];
 // (chaves das paletas das salas-quadro: 5, 6, 7 e, para a casa-frase, 61 e 62; nenhuma sala do jogo usa capítulo acima de 2)
 const OWN: Record<number, string[]> = { 5: PALETTE_CAP5, 6: PALETTE_CAP6, 7: PALETTE_CAP7, 61: PALETTE_CASA1, 62: PALETTE_CAP7, 63: PALETTE_SEDA };
 export function usePalette(ch: number) {

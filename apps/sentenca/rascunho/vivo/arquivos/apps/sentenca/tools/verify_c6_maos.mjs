@@ -34,7 +34,7 @@ const ALVOS = [
   ['Mal Contado', 'S', [0.5, -4.2, 0], [0.5, 0.1, -1.5]],
   ['Mal Contado', '_r3.2', [-3.35, -1.6, 0], [-3.35, 0.05, -4.4]],
   ['Pescoço Duro', 'l01', [2.6, -14.2, 3.65], [-5.6, 5.25, -14.2]],
-  ['Pescoço Duro', 'l11', [-6.9, -14.2, 7.32], [-5.6, 8.9, -14.2]],
+  ['Pescoço Duro', 'l11', [-7.4, -15.98, 7.32], [-5.6, 8.9, -15.6]], // (de onde o lance acaba; uma vez só: riscada, a laje pousa-lhe em cima, e ela já não volta)
   ['Papel de Seda', 's2', [3.4, -9.0, 0], [3.4, 1.4, -6.4]],
   ['Papel de Seda', 's5', [-2.6, -3.8, 0], [-2.6, 1.4, -6.4]],
 ];
