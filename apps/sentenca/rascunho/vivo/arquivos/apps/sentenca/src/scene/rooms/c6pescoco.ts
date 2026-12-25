@@ -18,13 +18,14 @@ import { corredor6, noQuadro } from './c6arte';
 import { pelaPorta, semCostas } from './c6corte';
 import { comeca6, lamina, mats6, TEMA6, type Lamina, type LaminaDef } from './c6kit';
 import { ALTO_DA_S11 } from './c6boca';
+import { arDoCastelo } from './c6som';
 import type { Box, Ctx, Rect, Riscavel, Room } from '../types';
 import { T } from '../../i18n';
 
 // ── A SALA (o verificador LÊ este bloco: JSON puro entre `const SALA = ` e `; // fim da SALA`; mude os dois juntos) ──
 // Coordenadas LOCAIS: x para o leste, z negativo para o norte; no mundo, x = 46 + x e y = 128 + z (src/scene/planta_cap6.json). y 0 = o chão (-143).
 // `castelo`: o corte da torre, de quem olha para o norte (cartasRegra.js); `xs` = onde está cada apoio; `base` = o chão do andar 0; `andar` = a altura de um; `z` = do fundo à
-// frente. `laminas` = l<andar><apoio>, com as frases (provisórias, menos l03 e l13; o narrador), e a da boca. `lances` = os degraus da rocha: [andar, vão, x0, x1, z do pé, z do alto]. `janelas` = por onde
+// frente. `laminas` = l<andar><apoio>, com as frases (docs/cap6/textos.md §13.1), e a da boca. `lances` = os degraus da rocha: [andar, vão, x0, x1, z do pé, z do alto]. `janelas` = por onde
 // se salta para o poço (só se sai: [andar, x0, x1]); `entrada` = o vão da frente por onde se entra.
 const SALA = {
   "sala": "Pescoço Duro",
@@ -46,19 +47,19 @@ const SALA = {
   "janelas": [[0,5.9,7.7],[1,5.9,7.7]],
   "subida": {"rect":[1.6,-12,4,-10.4],"pe":-5.1,"n":13},
   "laminas": [
-    {"id":"l01","eixo":"x","c":-5.6,"de":-16.38,"ate":-12.08,"y0":3.65,"alto":3.37,"nivel":1.75,"vao":0.2,"palavras":["pedra","acima"]},
+    {"id":"l01","eixo":"x","c":-5.6,"de":-16.38,"ate":-12.08,"y0":3.65,"alto":3.37,"nivel":1.75,"vao":0.2,"palavras":["eu","esperar","sino"]},
     {"id":"l03","eixo":"x","c":5.6,"de":-16.38,"ate":-12.08,"y0":3.65,"alto":3.37,"nivel":1.75,"vao":0.2,"palavras":["ele","acima","eu","abaixo"]},
-    {"id":"l11","eixo":"x","c":-5.6,"de":-16.38,"ate":-12.08,"y0":7.32,"alto":3.37,"nivel":1.75,"vao":0.2,"palavras":["eu","ficar","abaixo"]},
+    {"id":"l11","eixo":"x","c":-5.6,"de":-16.38,"ate":-12.08,"y0":7.32,"alto":3.37,"nivel":1.75,"vao":0.2,"palavras":["todos","ver","eu"]},
     {"id":"l13","eixo":"x","c":5.6,"de":-16.38,"ate":-12.08,"y0":7.32,"alto":3.37,"nivel":1.75,"vao":0.2,"palavras":["medo","ver","abaixo","boato"]},
-    {"id":"l21","eixo":"x","c":-5.6,"de":-16.38,"ate":-12.08,"y0":10.99,"alto":3.37,"nivel":1.75,"vao":0.2,"palavras":["todos","ir","acima"]},
-    {"id":"l22","eixo":"x","c":0,"de":-16.38,"ate":-12.08,"y0":10.99,"alto":3.37,"nivel":1.75,"vao":0.2,"palavras":["eu","esperar","abaixo"]},
-    {"id":"l32","eixo":"x","c":0,"de":-16.38,"ate":-12.08,"y0":14.66,"alto":3.37,"nivel":1.75,"vao":0.2,"palavras":["ninguem","ver","acima"]},
-    {"id":"l33","eixo":"x","c":5.6,"de":-16.38,"ate":-12.08,"y0":14.66,"alto":3.37,"nivel":1.75,"vao":0.2,"palavras":["alguem","cair","boato"]},
-    {"id":"l41","eixo":"x","c":-5.6,"de":-16.38,"ate":-12.08,"y0":18.33,"alto":3.37,"nivel":1.75,"vao":0.2,"palavras":["eu","ver","longe"]},
-    {"id":"l42","eixo":"x","c":0,"de":-16.38,"ate":-12.08,"y0":18.33,"alto":3.37,"nivel":1.75,"vao":0.2,"palavras":["ele","ir","acima"]},
+    {"id":"l21","eixo":"x","c":-5.6,"de":-16.38,"ate":-12.08,"y0":10.99,"alto":3.37,"nivel":1.75,"vao":0.2,"palavras":["eu","grande","agora"]},
+    {"id":"l22","eixo":"x","c":0,"de":-16.38,"ate":-12.08,"y0":10.99,"alto":3.37,"nivel":1.75,"vao":0.2,"palavras":["alguem","lembrar","eu"]},
+    {"id":"l32","eixo":"x","c":0,"de":-16.38,"ate":-12.08,"y0":14.66,"alto":3.37,"nivel":1.75,"vao":0.2,"palavras":["dizer","depois"]},
+    {"id":"l33","eixo":"x","c":5.6,"de":-16.38,"ate":-12.08,"y0":14.66,"alto":3.37,"nivel":1.75,"vao":0.2,"palavras":["ele","ir","mem"]},
+    {"id":"l41","eixo":"x","c":-5.6,"de":-16.38,"ate":-12.08,"y0":18.33,"alto":3.37,"nivel":1.75,"vao":0.2,"palavras":["alguem","vir"]},
+    {"id":"l42","eixo":"x","c":0,"de":-16.38,"ate":-12.08,"y0":18.33,"alto":3.37,"nivel":1.75,"vao":0.2,"palavras":["ninguem","dizer"]},
     {"id":"boca","eixo":"z","c":-17.88,"de":-2.3,"ate":0.3,"y0":22,"alto":3.2,"nivel":1.75,"vao":0.2,"palavras":["ninguem","dentro"]}
   ],
-  "porta": ["abrir","porta","acima","conf"],
+  "porta": ["acima","abrir","porta","conf"],
   "corrente": [-7.9,-13.4],
   "galeria": {"ate":0.6,"parede":-16.2},
   "boca": {"x":-1,"larg":2.6,"alto":3.2},
@@ -299,7 +300,9 @@ export function buildC6Pescoco(ctx: Ctx): Room {
       if (ja) a.q = [...alvoDe(e)];
       if (!ja) {
         const l = J.lajes[n];
-        ctx.sfx('cap6', e === CAIU ? 'leiQuebra' : 'b_vao', V((XS[l.a] + XS[l.b]) / 2, Y(l.k) - 1, (ZB + ZF) / 2));
+        const px = e === CAIU ? (XS[l.a] + XS[l.b]) / 2 : XS[e === BAIXA_A ? l.a : l.b]; // (de onde vem o som: a ponta que bate)
+        const q = ctx.player.pos;
+        ctx.sfx('cap6', e === CAIU ? 'lajeParte' : 'lajeTomba', V(px, Y(l.k) - 1, (ZB + ZF) / 2), 1 / (1 + (Math.hypot(px - q.x, Y(l.k) - 2 - ctx.feetY(), (ZB + ZF) / 2 - q.z) / 13) ** 2));
         ctx.shake(e === CAIU ? 0.5 : 0.35, 0.5);
       }
       poeLaje(n);
@@ -377,7 +380,7 @@ export function buildC6Pescoco(ctx: Ctx): Room {
   return {
     chapter: 6,
     name: 'Pescoço Duro', // i18n-ok (a chave da sala: a tela traduz com roomTitle)
-    subtitle: T('O teto ficou longe.', 'The ceiling got far.', 'El techo quedó lejos.'), // (provisória: o narrador)
+    subtitle: T('Sem elevador.', 'No elevator.', 'Sin ascensor.'), // (narrador, docs/cap6/textos.md §13: responde ao prédio dela; nada das lâminas nem do alto)
     theme: TEMA6,
     group: kit.group,
     surfaces: kit.surfaces,
@@ -396,6 +399,7 @@ export function buildC6Pescoco(ctx: Ctx): Room {
     links: [{ id: 'boca6', at: { x: boca.x, z: Z0 - 0.45, dx: 0, dz: -1 }, y: TOPO }],
     dressCorridor: corredor6(),
     vistaSeguinte: () => doorK > 0 && noQuadro(ctx, [[-1, Z1], [1, Z1]]),
+    ambience: arDoCastelo(ctx, TOPO, { x: boca.x, z: Z0 }, () => ctx.flag('boca6')),
     surfaceAt: () => 'stone',
     eco: true,
     nao: true,
@@ -419,7 +423,7 @@ export function buildC6Pescoco(ctx: Ctx): Room {
         use: () => {
           if (solved || ctx.dark() > 0) return;
           solved = abrindo = true;
-          ctx.sfx('door');
+          ctx.sfx('door', 'corrente', V(SALA.mundo.saida.x, 2, Z1));
         },
       },
     ],

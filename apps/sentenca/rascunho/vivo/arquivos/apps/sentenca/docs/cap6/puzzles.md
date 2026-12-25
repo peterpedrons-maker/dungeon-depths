@@ -628,7 +628,7 @@ A regra é `src/scene/cartasRegra.js` (a sala e o verificador usam a mesma); as 
 
 ### 12.1 O que se vê
 Entra-se pelo leste, num patamar, no fundo de um poço de 26 m. Contra a parede do norte, atrás de uma grade, está um castelo de cartas de pedra: cinco andares de lâminas em pé, com lajes deitadas em cima delas. Vê-se
-inteiro de baixo. Uma escada de pedra leva ao único vão da grade, no primeiro andar. Na parede do sul, a porta, com a argola, e por cima dela: **ABRIR PORTA ACIMA CONFIRMADO**. Uma corrente sobe da porta, corre pelo teto e
+inteiro de baixo. Uma escada de pedra leva ao único vão da grade, no primeiro andar. Na parede do sul, a porta, com a argola, e por cima dela: **ACIMA ABRIR PORTA CONFIRMADO**. Uma corrente sobe da porta, corre pelo teto e
 desce no alto do castelo.
 
 O corte, visto de frente (`l<andar><apoio>`; `|` lâmina com frase, `#` rocha, `n` arco, `ESC` degraus da rocha):
@@ -683,6 +683,7 @@ alto  +######+------+      +######+
 ### 12.6 O alto: a boca, DENTRO, a mesa dela
 - **A galeria.** No alto, atrás do castelo, um corredor de rocha leva à boca. Na parede dele está o lugar do **achado de DENTRO** (as silhuetas para ler às cegas: `docs/cap6/esbocos/e.png` e `f.png`; prefiro a `e`, três coisas abertas ao
   meio, cada uma com o que guarda: o que têm em comum é só estar dentro). Todos os que vão à boca passam por ela.
+  **Leitura às cegas dos esboços (25/12):** `e` 76% «dentro», `f` 20% (perdeu para «casa» e «abrigo»). Fica a `e`; no pote, em vez de três bolas (puxam para número), algo que não se conte.
 - **A boca** está tapada por uma lâmina com frase. Riscada, a pedra que ela segurava desce em degraus até à laje rasa do abismo, e **fica** (marco `boca6`). Desce-se ao lago, e volta-se por ali. Não se acerta nela de baixo, com o castelo de maneira nenhuma.
 - **A mesa dela** (segredo, só arte): do alto, uma cornija estreita vai pela parede do oeste até ao canto do sul, por cima do poço. A mesa está no canto. Vê-se da beira do alto, a 12 m, por quem olha para o outro lado do poço; nada a aponta.
 
@@ -716,39 +717,40 @@ A regra é `src/scene/sedaRegra.js` (a sala e o verificador usam a mesma): a som
 
 ### 13.1 O que se vê
 Entra-se pelo norte, num patamar, por trás de uma folha baixa. Ao meio da sala, cinco folhas de pedra muito finas, em fila, com uma palavra talhada de cada lado. Dá-se a volta à fila pelas duas pontas. De cada lado
-há um braseiro; só o da entrada arde. Por cima da fila, uma viga com uma figura de cada lado: na da entrada, **uma sala com cinco livros**; na do fundo, **um dado entre duas mesas**. No oeste, a porta: **DOIS DIZER VERDADE ENTÃO ABRIR PORTA CONFIRMADO**.
+há um braseiro; só o da entrada arde. Por cima da fila, uma viga com uma figura de cada lado: na da entrada, **uma sala com cinco livros**; na do fundo, **um dado entre duas mesas**. No oeste, a porta: **DIZER DOIS VERDADE ENTÃO ABRIR PORTA CONFIRMADO** (diga duas verdades: uma de cada lado).
 
 | folha (da esquerda de quem entra) | 1ª | 2ª | 3ª | 4ª | 5ª |
 |---|---|---|---|---|---|
-| lado da entrada | dado | dois | quatro | pedra | um |
-| lado do fundo | livro | mesa | três | chão | um |
+| lado da entrada | dado | dois | quatro | mesa | um |
+| lado do fundo | livro | sala | três | pedra | um |
 
 ### 13.2 A regra (toda à vista)
-1. Onde está talhada, a folha é tão fina que a luz passa. **Com fogo atrás dela**, vê-se também o talho do outro lado, ao contrário, e os dois juntos leem-se como **uma palavra só**. Sem fogo atrás, lê-se só o de cá.
-2. No começo, quem dá a volta lê CINCO na folha do meio, que de um lado diz QUATRO e do outro TRÊS. Nenhum cinco está escrito.
+1. Onde está talhada, a folha é tão fina que a luz passa. **Com fogo atrás dela**, vê-se também o talho do outro lado, ao contrário, e os dois juntos leem-se como **uma palavra só**: ou uma palavra nova, ou a de cá, quando a de lá cabe dentro dela, ou riscos que não são palavra. Sem fogo atrás, lê-se só o de cá.
+2. No começo, quem dá a volta lê CINCO na folha do meio, que de um lado diz QUATRO e do outro TRÊS. Nenhum cinco está escrito. E na primeira lê LIVRO, com um DADO atrás que não se nota.
 3. A Troca passa palavras de folha para folha e de lado para lado (a família de sempre: coisa com coisa, número com número), e passa o fogo de um braseiro para o outro.
 4. O NÃO risca a folha **inteira**: os dois lados calam-se. Com o eco, duas folhas.
 
 ### 13.3 As ideias, e a suposição que cai
 **A suposição que cai:** o que risquei é o que estou lendo. A folha tem dois lados e um risco só; e o que se lê nela pode não estar escrito em nenhum dos dois.
-- **SALA e CINCO não existem na sala.** Só se dizem somando.
+- **CINCO não existe na sala.** Só se diz somando, e para somar é preciso fogo atrás da fila inteira.
+- **Com fogo atrás, o resto da frase também soma.** SALA e LIVRO só se leem se a palavra de trás couber nelas: MESA cabe em SALA, DADO em LIVRO, PEDRA nas duas; ao contrário, não.
 - **O outro lado precisa de não somar.** DADO e MESA têm de ser tinta. Logo, só um fogo, e do lado do fundo.
 - **Do outro lado lê-se ao contrário:** a primeira folha de cá é a última de lá.
 - **Antes de riscar, juntar o que sobra.** São quatro palavras a mais, e só dois riscos: têm de acabar nas mesmas duas folhas.
 
 ### 13.4 A solução
-O raciocínio: de cá, SALA CINCO LIVRO. SALA é CHÃO com MESA atrás; CINCO, com DOIS atrás, é TRÊS; e atrás do LIVRO cabe o DADO sem o mudar. Lido do fundo, dá DADO DOIS MESA. As duas frases cabem nas mesmas três folhas, e só de uma maneira.
+O raciocínio: de cá, SALA CINCO LIVRO. Atrás da SALA cabe a MESA sem a mudar, e atrás do LIVRO cabe o DADO; CINCO, com DOIS atrás, é TRÊS. Lido do fundo, dá DADO DOIS MESA. As duas frases cabem nas mesmas três folhas, e só de uma maneira.
 1. Do patamar, risque a folha baixa, passe e recolha.
-2. Com o **EM VEZ DE (4)**, troque DADO (1ª, entrada) com CHÃO (4ª, fundo).
-3. Troque LIVRO (1ª, fundo) com MESA (2ª, fundo).
-4. Troque PEDRA (4ª, entrada) com LIVRO (2ª, fundo).
+2. Com o **EM VEZ DE (4)**, troque LIVRO (1ª, fundo) com MESA (4ª, entrada).
+3. Troque DADO (1ª, entrada) com SALA (2ª, fundo).
+4. Troque DADO (agora na 2ª, fundo) com PEDRA (4ª, fundo).
 5. Troque TRÊS (3ª, fundo) com DOIS (2ª, entrada).
 6. Troque QUATRO (3ª, entrada) com TRÊS (2ª, entrada).
 7. Troque o **fogo** da entrada com o braseiro apagado do fundo.
 8. Com o **NÃO (6)**, risque a **2ª** folha; passe-a para o eco com o **DE NOVO (1)**; com o dado, risque a **5ª**.
 9. De cá lê-se SALA CINCO LIVRO; de lá, DADO DOIS MESA. **Tente abrir.**
 
-Fica assim (entrada | fundo): chão | mesa · × · três | dois · livro | dado · ×. A ordem das trocas é livre.
+Fica assim (entrada | fundo): sala | mesa · × · três | dois · livro | dado · ×. A ordem das trocas é livre.
 
 ### 13.5 Os erros prováveis
 | o que faz | o que acontece |
@@ -762,7 +764,7 @@ Fica assim (entrada | fundo): chão | mesa · × · três | dois · livro | dado
 ### 13.6 A gema 3, de sala
 No nicho do sul: **TODOS VER IGUAL CONFIRMADO**. É preciso que a fila diga **o mesmo** lida de cá e de lá. Como de lá se lê ao contrário, a primeira e a última têm de ser iguais; e só o CINCO se faz de duas maneiras.
 1. Troque TRÊS (3ª, fundo) com UM (5ª, fundo); depois DOIS (2ª, entrada) com UM (5ª, entrada). Ficam quatro | um e dois | três.
-2. Troque PEDRA (4ª, entrada) com MESA (2ª, fundo): fica mesa | chão.
+2. Troque MESA (4ª, entrada) com SALA (2ª, fundo): fica sala | pedra, que dos dois lados se lê SALA.
 3. **Acenda também** o braseiro do fundo, com o **Fogo (3)**.
 4. Risque a 1ª e a 2ª (o eco e o dado). Dos dois lados lê-se CINCO SALA CINCO, e o nicho abre.
 
@@ -772,13 +774,16 @@ A gema pede os dois fogos, e a porta pede um. Faça-se a gema primeiro ou depois
 - **345.600** maneiras de deixar a sala. Abrem **3**, que são uma só: o que sobra nas folhas riscadas não se lê.
 - **Ao acaso:** 1 em **115.200**. Quem já percebeu a luz e os dois riscos, e arruma as palavras ao acaso: 1 em **24.000**.
 - **À força:** ~1.500 h, contra ~25 min de pensar (os tempos são estimativas).
-- Acertar um lado não dá o outro: 384 maneiras acertam o da entrada, 144 o do fundo.
+- Acertar um lado não dá o outro: 576 maneiras acertam o da entrada, 144 o do fundo.
 - Nenhuma outra frase verdadeira diante das figuras cabe nos dois lados: a Casa não recusa quem disse a verdade.
-- A gema, ao acaso: 1 em 1.200.
+- A gema, ao acaso: 1 em 900.
 
 **A régua:** I 3 · O 3 · M 3 · Inf 2 · F 3 = **14**, faixa 4.
 
 ### 13.8 Nunca preso
+**O corpo não é um terceiro risco.** Quem fica dentro de uma folha não a deixa voltar (a regra 4 do NÃO), e com o dado e o eco calava três; as duas que sobravam podiam dizer CINCO CINCO, e abriam o nicho (2.880 maneiras).
+A regra fecha-o: com uma folha à espera de voltar, a Casa não julga. O nicho e a porta esperam que a fila esteja acabada (provado, e jogado).
+
 A argola alcança-se dos dois lados da fila sem riscar nada. A recusa devolve as palavras e os fogos.
 
 ### 13.9 O que a arte não pode mudar
@@ -790,7 +795,8 @@ A argola alcança-se dos dois lados da fila sem riscar nada. A recusa devolve as
 ### 13.10 O orçamento
 **Feito:** a gema 3; os últimos ecos do jogo (quatro, dois de cada lado, a olhar as folhas). Sem folha, pensamento nem furo na planta.
 
-**CHÃO nunca foi ensinada** (nem CAMINHO). Está talhada numa folha, mas não se lê em nenhuma resposta: entra só pelos traços.
+**As palavras das folhas** já têm todas achado (`verify_c6_vocabulario.mjs` lê as dez). A versão de 25/12 tinha CHÃO, que nunca foi ensinada. O que se mediu: das palavras de coisa, só CHÃO faz com outra uma terceira (com MESA, SALA; com COISA, PLACA; com CAMINHO, FOGO). Entre
+as ensinadas, os 12 pares que dão palavra devolvem sempre a de cá (SALA com MESA ou PEDRA; LIVRO com DADO, PEDRA ou COISA; PLACA, DADO, GIZ, CHAVE e SINO com COISA; SINO com PLACA; BRASA com PEDRA). A sala passou a usar isso: a palavra de trás tem de caber na da frente. Só os números fazem ainda uma palavra que não está lá.
 
 ## 14. O que foi conferido jogando
 - **A caixa do pensamento da s4** (refeita com a linha gasta), medida em 844 × 390 e 740 × 360 (toque) e em 960 × 540: a última linha acaba a 71% da altura da tela, e a caixa começa a 80%.

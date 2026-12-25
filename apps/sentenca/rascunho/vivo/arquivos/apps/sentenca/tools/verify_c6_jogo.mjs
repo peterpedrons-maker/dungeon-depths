@@ -1228,11 +1228,11 @@ async function papeldeseda() {
   await vai(1.4, -1.2, 1.4, 2.2, Z);
   await page.waitForTimeout(500);
   await foto('s12_de_la');
-  { const s = await e(); ok(s.e === 'dado n2 n4 pedra n1' && s.f === 'n1 ? n5 ? livro', `s12: a tinta de cá, a soma de lá (${s.e} / ${s.f})`); }
+  { const s = await e(); ok(s.e === 'dado n2 n4 mesa n1' && s.f === 'n1 ? n5 ? livro', `s12: a tinta de cá, a soma de lá (${s.e} / ${s.f})`); }
   // O ENGANO: a argola logo, com uma troca feita
   await troca('s1f', 's4f', 'trocam-se duas palavras da mesma família');
   await puxa();
-  ok(await ate(() => window.__c6seda().folhas === 'dado|livro n2|mesa n4|n3 pedra|chao n1|n1' && !window.__c6seda().resolvida), 's12: a Casa recusa, e as palavras voltam');
+  ok(await ate(() => window.__c6seda().folhas === 'dado|livro n2|sala n4|n3 mesa|pedra n1|n1' && !window.__c6seda().resolvida), 's12: a Casa recusa, e as palavras voltam');
   await naMao();
   await page.waitForTimeout(3500);
   // O SEGREDO: um|quatro e dois|três nas pontas, uma soma qualquer no meio, os dois fogos
@@ -1246,6 +1246,23 @@ async function papeldeseda() {
   await page.evaluate(() => window.__mdd.act());
   ok(await ate(() => window.__c6seda().fogos === '11'), 's12: o Fogo acende o do fundo');
   await recolhe(3);
+  // O ATALHO QUE NÃO HÁ: o eco numa, o dado noutra, e o corpo dentro de uma terceira
+  await corta('s4', 'o eco vai para a quarta');
+  await recolhe(1);
+  await corta('s2', 'e o dado para a segunda');
+  await vai(3.8, -6.15, 5, 1.4, Z);
+  await recolhe(6);
+  ok(await ate(() => window.__c6seda().espera === '01000'), 's12: quem está dentro não a deixa voltar');
+  await vai(3.8, -6.15, 4.95, 1.4, -6.36);
+  await page.waitForTimeout(350);
+  await page.evaluate(() => window.__mdd.act());
+  ok(await ate(() => window.__c6seda().fora === '11010'), 's12: três folhas caladas, com o corpo numa');
+  await page.waitForTimeout(2500);
+  { const s = await e(); ok(s.e === 'n5 n5' && s.f === 'n5 n5' && !s.segredo, `s12: ${s.e} dos dois lados, e o nicho não abre`); }
+  await vai(1, -1.2, 0, 2, Z);
+  ok(await ate(() => window.__c6seda().fora === '10010'), 's12: sai-se dela, e ela volta');
+  await naMao().catch(() => 0);
+  await recolhe(6);
   await corta('s1', 'risca-se a primeira');
   await recolhe(1);
   await corta('s2', 'e a segunda, com o eco na outra');
@@ -1259,12 +1276,12 @@ async function papeldeseda() {
   await page.waitForTimeout(3000);
   // A CERTA (a recusa põe tudo no começo)
   await puxa();
-  ok(await ate(() => window.__c6seda().folhas === 'dado|livro n2|mesa n4|n3 pedra|chao n1|n1' && window.__c6seda().fogos === '10'), 's12: a recusa devolve as palavras e os fogos');
+  ok(await ate(() => window.__c6seda().folhas === 'dado|livro n2|sala n4|n3 mesa|pedra n1|n1' && window.__c6seda().fogos === '10'), 's12: a recusa devolve as palavras e os fogos');
   await naMao();
   await page.waitForTimeout(3500);
-  await troca('s1e', 's4f', 'o chão e o dado, cada um para o lado do outro');
-  await troca('s1f', 's2f', 'a mesa atrás do chão');
-  await troca('s4e', 's2f', 'o livro à frente do dado, e a pedra na folha que sobra');
+  await troca('s1f', 's4e', 'o livro e a mesa');
+  await troca('s1e', 's2f', 'a sala à frente da mesa');
+  await troca('s2f', 's4f', 'o dado atrás do livro, e a pedra na folha que sobra');
   await troca('s3f', 's2e', 'o dois atrás');
   await troca('s3e', 's2e', 'do três');
   await troca('fogo_e', 'fogo_f', 'o fogo passa para o fundo');

@@ -2,6 +2,7 @@ export type Lado = 'e' | 'f';
 export interface Seda {
   folhas: { e: string; f: string }[];
   fora: boolean[];
+  espera: boolean[];
   fogo: Record<Lado, boolean>;
 }
 export type Soma = (minha: string, deLa: string) => string | null;

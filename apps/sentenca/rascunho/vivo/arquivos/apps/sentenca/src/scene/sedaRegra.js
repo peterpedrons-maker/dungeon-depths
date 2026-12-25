@@ -1,7 +1,9 @@
 // A REGRA DA SEDA (cap. 6, s12; docs/cap6/puzzles.md §13). A sala (rooms/c6papeldeseda.ts) e o verificador (tools/verify_c6_papeldeseda.mjs) usam ESTA.
 // Uma folha tem uma palavra talhada de cada lado. Onde está talhada, é fina: com fogo ATRÁS dela, o talho de lá brilha através, ao contrário, e soma-se ao de cá.
 // Quem lê vê uma palavra só: os traços das duas. As folhas estão em fila, da esquerda para a direita de quem entra; do lado do fundo leem-se ao contrário.
-// Lados: 'e' = o da entrada, 'f' = o do fundo. Estado: { folhas: [{ e, f }], fora: [bool], fogo: { e: bool, f: bool } }.
+// Lados: 'e' = o da entrada, 'f' = o do fundo. Estado: { folhas: [{ e, f }], fora: [bool], espera: [bool], fogo: { e: bool, f: bool } }.
+// `espera` = ninguém a risca, mas há alguém dentro dela e ela ainda não voltou: não é riscada nem inteira. Com uma folha assim a fila está por acabar, e não se julga
+// (senão, dois riscos e o próprio corpo calavam três folhas, e as duas que ficam diziam CINCO CINCO)
 
 // ── os traços ── a grade dos glifos é de 3 × 3 (0 a 8); vista de trás, a coluna da esquerda é a da direita
 const VISTO = [2, 1, 0, 5, 4, 3, 8, 7, 6];
@@ -56,11 +58,12 @@ export function leitura(est, lado, soma) {
   return lado === 'e' ? o : o.reverse();
 }
 const mesma = (a, b) => a.length === b.length && a.every((w, i) => w !== null && w === b[i]);
+const acabada = (est) => !est.espera.some(Boolean);
 // a porta: de cada lado, as folhas dizem o que a figura por cima delas mostra
-export const abre = (S, est, soma) => mesma(leitura(est, 'e', soma), S.diz.e) && mesma(leitura(est, 'f', soma), S.diz.f);
+export const abre = (S, est, soma) => acabada(est) && mesma(leitura(est, 'e', soma), S.diz.e) && mesma(leitura(est, 'f', soma), S.diz.f);
 // o segredo: dos dois lados lê-se o mesmo
 export const igual = (est, soma) => {
   const a = leitura(est, 'e', soma);
-  return a.length > 1 && mesma(a, leitura(est, 'f', soma));
+  return acabada(est) && a.length > 1 && mesma(a, leitura(est, 'f', soma));
 };
-export const comeco = (S) => ({ folhas: S.folhas.map((q) => ({ e: q.e, f: q.f })), fora: S.folhas.map(() => false), fogo: { ...S.fogo } });
+export const comeco = (S) => ({ folhas: S.folhas.map((q) => ({ e: q.e, f: q.f })), fora: S.folhas.map(() => false), espera: S.folhas.map(() => false), fogo: { ...S.fogo } });

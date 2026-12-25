@@ -20,7 +20,7 @@ export function bocaDentro(kit: Kit, ctx: Ctx, ab: Abismo, boxes: Box[]) {
   const y1 = pe();
   const altura = (z: number) => B.c.y + ((y1 - B.c.y) * (z - Z.alto)) / (Z.pe - Z.alto);
   const inst = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0x45434f }), N);
-  inst.userData.noPlan = inst.userData.noCollide = true;
+  inst.userData.noPlan = true;
   inst.frustumCulled = false;
   kit.group.add(inst);
   const cs = Array.from({ length: N }, (): Box => ({ min: V(0, -500, 0), max: V(0, -499, 0) }));
@@ -67,7 +67,7 @@ export function bocaDentro(kit: Kit, ctx: Ctx, ab: Abismo, boxes: Box[]) {
       if (k < 0 && ctx.flag('boca6')) {
         // (acabada de abrir, cai; num jogo carregado, já caiu)
         k = ALTO_DA_S11.v ? 0 : 1;
-        if (!k) ctx.sfx('cap6', 'leiQuebra', V(B.c.x, 3, -3));
+        if (!k) ctx.sfx('cap6', 'bocaCai', V(B.c.x, 3, -3));
         if (ab.tampas.boca6) ab.tampas.boca6.visible = false;
         poe();
       } else if (k >= 0 && k < 1) {

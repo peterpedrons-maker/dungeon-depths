@@ -18,7 +18,7 @@ const L = ['e', 'f'];
 
 console.log('── a soma dos talhos ──');
 {
-  for (const [a, b, c] of [['chao', 'mesa', 'sala'], ['livro', 'dado', 'livro'], ['n3', 'n2', 'n5'], ['n4', 'n1', 'n5']]) ok(soma(a, b) === c, `${a} com ${b} por trás lê-se ${c}`);
+  for (const [a, b, c] of [['sala', 'mesa', 'sala'], ['livro', 'dado', 'livro'], ['n3', 'n2', 'n5'], ['n4', 'n1', 'n5']]) ok(soma(a, b) === c, `${a} com ${b} por trás lê-se ${c}`);
   const l0 = L.map((l) => leitura(comeco(S), l, soma));
   ok(l0[0].every((w, i) => w === S.folhas[i].e), `no começo, de quem entra: ${l0[0].join(' ')} (a tinta)`);
   ok(l0[1].filter((w) => w && !S.folhas.some((q) => q.f === w)).length >= 1, `e do fundo, com o fogo atrás: ${l0[1].map((w) => w ?? 'riscos').join(' ')} (o cinco não está escrito em lado nenhum)`);
@@ -33,7 +33,7 @@ const FORA = [[]];
 for (let i = 0; i < N; i++) FORA.push([i]);
 for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) FORA.push([i, j]);
 const LUZ = [{ e: true, f: false }, { e: false, f: true }, { e: true, f: true }];
-const est = { folhas: S.folhas.map(() => ({})), fora: Array(N).fill(false), fogo: {} };
+const est = { folhas: S.folhas.map(() => ({})), fora: Array(N).fill(false), espera: Array(N).fill(false), fogo: {} };
 const todas = function* () {
   const vai = function* (k) {
     if (k === POR.length) return yield;
@@ -71,15 +71,15 @@ ok(umCorte === 0, 'com um corte só, não abre: o dado e o eco');
 }
 console.log('── os enganos ──');
 {
-  const E = (fo, fora, fogo) => ({ folhas: fo.map(([e, f]) => ({ e, f })), fora: fo.map((_, i) => fora.includes(i)), fogo });
-  const CERTA = [['chao', 'mesa'], ['n1', 'pedra'], ['n3', 'n2'], ['livro', 'dado'], ['n1', 'n4']];
+  const E = (fo, fora, fogo) => ({ folhas: fo.map(([e, f]) => ({ e, f })), fora: fo.map((_, i) => fora.includes(i)), espera: fo.map(() => false), fogo });
+  const CERTA = [['sala', 'mesa'], ['n1', 'pedra'], ['n3', 'n2'], ['livro', 'dado'], ['n1', 'n4']];
   const F = { e: false, f: true };
   ok(abre(S, E(CERTA, [1, 4], F), soma), 'a certa abre');
   ok(!abre(S, E(CERTA, [1, 4], { e: true, f: true }), soma), 'os dois fogos acesos (o hábito): o lado do fundo também soma, e já não diz o dado nem a mesa');
   ok(!abre(S, E(CERTA, [1, 4], { e: true, f: false }), soma), 'o fogo do lado errado: não');
-  ok(!abre(S, E([['chao', 'dado'], ['n1', 'pedra'], ['n3', 'n2'], ['livro', 'mesa'], ['n1', 'n4']], [1, 4], F), soma), 'a frase do fundo arrumada da esquerda para a direita de quem entra: do outro lado lê-se ao contrário');
-  ok(!abre(S, E([['chao', 'mesa'], ['n1', 'pedra'], ['n2', 'n3'], ['livro', 'dado'], ['n1', 'n4']], [1, 4], F), soma), 'o três e o dois trocados de lado: não');
-  ok(!abre(S, E([['mesa', 'chao'], ['n1', 'pedra'], ['n3', 'n2'], ['dado', 'livro'], ['n1', 'n4']], [1, 4], F), soma), 'só o lado da entrada certo: não');
+  ok(!abre(S, E([['sala', 'dado'], ['n1', 'pedra'], ['n3', 'n2'], ['livro', 'mesa'], ['n1', 'n4']], [1, 4], F), soma), 'a frase do fundo arrumada da esquerda para a direita de quem entra: do outro lado lê-se ao contrário');
+  ok(!abre(S, E([['sala', 'mesa'], ['n1', 'pedra'], ['n2', 'n3'], ['livro', 'dado'], ['n1', 'n4']], [1, 4], F), soma), 'o três e o dois trocados de lado: não');
+  ok(!abre(S, E([['mesa', 'sala'], ['n1', 'pedra'], ['n3', 'n2'], ['dado', 'livro'], ['n1', 'n4']], [1, 4], F), soma), 'só o lado da entrada certo: não');
   // riscar o fogo da entrada em vez de o trocar gasta um dos dois cortes
   ok(umCorte === 0, 'apagar o fogo da entrada com o NÃO gasta um corte, e sobra uma folha a mais');
 }
@@ -108,6 +108,29 @@ console.log('── a sorte e a força bruta ──');
   // outra: já fez o lado da entrada
   console.log(`  o lado da entrada certo: ${so.e} maneiras; o do fundo: ${so.f}; os dois: ${nP}`);
   ok(so.e / nP >= 8 && so.f / nP >= 8, 'acertar um lado não dá o outro');
+}
+console.log('── o corpo dentro de uma folha ── (dois riscos, e quem está dentro de uma terceira, que por isso não volta)');
+{
+  let sem = 0, com = 0, porta = 0;
+  const vai = (k) => {
+    if (k < POR.length) return POR[k].p.forEach((p) => { POR[k].g.forEach((q, n) => (est.folhas[q.i][q.l] = p[n])); vai(k + 1); });
+    for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) for (let c = 0; c < N; c++) {
+      if (c === i || c === j) continue;
+      for (const z of LUZ) {
+        est.fogo = z;
+        for (let q = 0; q < N; q++) est.fora[q] = q === i || q === j || q === c;
+        est.espera.fill(false);
+        if (igual(est, soma)) sem++;
+        est.espera[c] = true;
+        if (igual(est, soma)) com++;
+        if (abre(S, est, soma)) porta++;
+      }
+    }
+  };
+  vai(0);
+  est.espera.fill(false);
+  ok(sem > 0, `se a folha à espera contasse como riscada, o nicho abria de ${sem} maneiras (CINCO CINCO)`);
+  ok(com === 0 && porta === 0, 'com uma folha à espera a Casa não julga: nem o nicho nem a porta abrem');
 }
 console.log('── o segredo ──');
 ok(nG > 0 && nG / tot <= 1 / 300, `${nG} de ${tot}: 1 em ${Math.round(tot / nG)}; dizem ${[...segredos.keys()].join(' / ')}`);

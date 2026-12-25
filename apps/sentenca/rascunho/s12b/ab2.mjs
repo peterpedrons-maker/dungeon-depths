@@ -1,0 +1,12 @@
+import { createRequire } from 'node:module'; import { execSync } from 'node:child_process';
+const { chromium } = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
+const b = await chromium.launch({ args: ['--use-gl=angle','--use-angle=swiftshader','--ignore-gpu-blocklist','--enable-unsafe-swiftshader','--mute-audio'] });
+const p = await b.newPage({ viewport: { width: 320, height: 180 } }); p.on('pageerror', (e) => console.log('ERRO', e.message));
+await p.route(/engine\/debug\.ts/, async (r) => { const x = await r.fetch(); const t = await x.text(); const u = t.replace(/return \(await import\(/, 'window.__ex = { extra, room: cx.rooms[i], b: cx.bounds[i] }; return (await import('); if (u === t) console.log('SEM TROCA'); await r.fulfill({ response: x, body: u }); });
+await p.goto('http://127.0.0.1:5321/?cap6=1&ir=pescoco&titulo=0&intro=0&splash=0&lang=pt', { waitUntil: 'domcontentloaded' });
+await p.waitForFunction(() => window.__mdd?.nao && window.__mdd.boot().mode === 'play', null, { timeout: 200000 }); await p.waitForTimeout(3000);
+const i = await p.evaluate(() => window.__mdd.rooms().findIndex((r) => JSON.stringify(r).includes('O Abismo')));
+await p.evaluate(() => window.__mdd.setFlag('boca6')); await p.evaluate((i) => window.__mdd.placeIn(i, -3, -4.4, 0, 0, 0), i); await p.waitForTimeout(3000);
+await p.evaluate((i) => window.__mdd.colisao(i, { start: [{ x: -3, y: 0, z: -4.4 }] }), i);
+console.log(JSON.stringify(await p.evaluate(() => { const { extra, room, b } = window.__ex; const perto = (R) => R.filter((r) => r[0] < -5.5 && r[2] > -8.5 && r[3] > -7 && r[1] < 3); const ch = []; for (let z = 0.4; z > -7.2; z -= 0.4) ch.push([+z.toFixed(1), +(room.groundY(-7, z, 7 - Math.max(0, -z - 0.3) * 1.13)).toFixed(2)]); return { extra: perto(extra), rects: perto(room.rects(3)), ch, b: [b.min, b.max], ent: room.entranceZ, doorZ: room.doorZ, start: room.start }; }), null, 0));
+await b.close();
