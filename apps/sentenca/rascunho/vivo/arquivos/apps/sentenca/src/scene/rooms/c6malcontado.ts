@@ -40,18 +40,18 @@ const SALA = {
   "cocho": 1.1,
   "bracos": [
     {"id": "a1", "de": 2, "para": 3, "p": [1.9, -4.4]},
-    {"id": "a2", "de": 1, "para": -1, "p": [5.0, -4.4]},
-    {"id": "a3", "de": 1, "para": 2, "p": [6.6, -4.4]},
+    {"id": "a2", "de": 1, "para": -1, "p": [4.7, -4.4]},
+    {"id": "a3", "de": 1, "para": 2, "p": [6.9, -4.4]},
     {"id": "b1", "de": 3, "para": -1, "p": [-1.9, -4.4]},
-    {"id": "b2", "de": 0, "para": 1, "p": [-5.0, -4.4]},
-    {"id": "b3", "de": 0, "para": 2, "p": [-6.6, -4.4]}
+    {"id": "b2", "de": 0, "para": 1, "p": [-4.8, -4.4]},
+    {"id": "b3", "de": 0, "para": 2, "p": [-7.0, -4.4]}
   ],
-  "sino": {"p": [0.5, -1.5], "cada": 12, "primeira": 5, "peso": [0.5, -0.45]},
+  "sino": {"p": [0.5, -1.5], "cada": 12, "primeira": 12, "peso": [0.5, -0.45]},
   "marcos": [{"id": "ma", "p": [1.9, -1.5]}, {"id": "mb", "p": [-1.9, -1.5]}],
   "rastros": [["S", "ma", "a1", "a2", "a3"], ["S", "mb", "b1", "b2", "b3"]],
   "laminas": [
-    {"id": "v1", "eixo": "x", "c": 7.4, "de": -3.4, "ate": -0.6, "alto": 6, "palavras": ["eu", "fazer", "dado", "mem"]},
-    {"id": "v2", "eixo": "x", "c": -7.4, "de": -3.4, "ate": -0.6, "alto": 6, "palavras": ["ele", "ver", "todos", "boato"]},
+    {"id": "v1", "eixo": "x", "c": 7.4, "de": -3.2, "ate": -0.6, "alto": 6, "palavras": ["eu", "fazer", "dado", "mem"]},
+    {"id": "v2", "eixo": "x", "c": -7.4, "de": -3.2, "ate": -0.6, "alto": 6, "palavras": ["ele", "ver", "todos", "boato"]},
     {"id": "v3", "eixo": "z", "c": -0.35, "de": -5.6, "ate": -2.0, "alto": 6, "palavras": ["fogo", "ir", "escuro", "vir", "conf"]}
   ],
   "dados": [[-3.6, -14.6, 3.2, 0.5, 0.35], [1.4, -15.6, 3.8, -0.4, 0.2], [5.7, -13.4, 2.6, 0.9, -0.3], [0.2, -12.4, 1.8, 0.2, 0.5], [6.4, -16.6, 2.2, -0.7, 0.4], [-5.0, -12.0, 1.4, 1.2, -0.2]],
@@ -66,6 +66,7 @@ const PAS = { x0: SALA.passarela.rect[0], z0: SALA.passarela.rect[1], x1: SALA.p
 const DEG = SALA.passarela.degraus;
 const BR = SALA.bracos as (Braco & { p: number[] })[];
 const PEDRA_R = 0.13;
+const CANO = 0.72; // (a calha que vai para o campo sai pelo lado do cocho: não passa na frente do que ele diz)
 const cl = (v: number) => Math.max(0, Math.min(1, v));
 const suave = (u: number) => u * u * (3 - 2 * u);
 
@@ -131,7 +132,7 @@ export function buildC6MalContado(ctx: Ctx): Room {
   // as calhas de pedra: por onde cada braço leva a pedra (do lado da corrente; as que vão ao campo saem por trás, por baixo da passarela)
   const rota = (b: Braco & { p: number[] }): THREE.Vector3[] => {
     const a = SALA.cochos[b.de];
-    if (b.para < 0) return [V(a.p[0], a.alto + 0.2, a.p[1]), V(a.p[0] + 0.32, a.alto + 0.02, a.p[1] - L - 0.1), V(a.p[0] + 0.32, 0.45, PAS.z1 + 0.1), V(a.p[0] + 0.32, 0.2, SALA.campo[3] - 0.5)];
+    if (b.para < 0) return [V(a.p[0], a.alto + 0.2, a.p[1]), V(a.p[0] + CANO, a.alto + 0.02, a.p[1] - L + 0.1), V(a.p[0] + CANO, 0.45, PAS.z1 + 0.1), V(a.p[0] + CANO, 0.2, SALA.campo[3] - 0.5)];
     const c = SALA.cochos[b.para];
     const z = a.p[1] + L + (b.id === 'b2' ? 0.42 : 0.16);
     const s = Math.sign(c.p[0] - a.p[0]);
@@ -266,7 +267,7 @@ export function buildC6MalContado(ctx: Ctx): Room {
   return {
     chapter: 6,
     name: 'Mal Contado', // i18n-ok (a chave da sala: a tela traduz com roomTitle)
-    subtitle: T('Aqui eu sou pequena.', 'I am small in here.', 'Aquí soy pequeña.'), // (PROVISÓRIA: do narrador)
+    subtitle: T('Tudo aqui é grande demais.', 'Everything here is too big.', 'Aquí todo es demasiado grande.'), // (PROVISÓRIA: do narrador)
     theme: TEMA6,
     group: kit.group,
     surfaces: kit.surfaces,

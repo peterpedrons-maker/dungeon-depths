@@ -1,6 +1,6 @@
 // AS SALAS DO CAPÍTULO 6 NO JOGO (?cap6=1): o portão do abismo, a solução de cada sala com o teclado e o arremesso de verdade (engine/nao.ts), a porta que
 // abre, e erros que a Casa recusa. PEDE SERVIDOR: npx vite --config vite.nohmr.config.ts --port 5321 --strictPort
-// Uso: node tools/verify_c6_jogo.mjs [--url http://127.0.0.1:5321/] [--fotos <pasta>] [--sala portao|papelempe|porumtriz|bocafechada|amaisnova|retrato|corrente|letramiuda|fundo|conto4|altar|salvo]. A prova da resposta única é dos
+// Uso: node tools/verify_c6_jogo.mjs [--url http://127.0.0.1:5321/] [--fotos <pasta>] [--sala portao|papelempe|porumtriz|bocafechada|amaisnova|retrato|corrente|letramiuda|fundo|vistacansada|malcontado|conto4|altar|salvo]. A prova da resposta única é dos
 // verificadores de cada sala (tools/verify_c6_*.mjs).
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
@@ -904,7 +904,180 @@ async function fundo() {
   await cx.close();
 }
 
-const TODAS = { portao, papelempe, porumtriz, bocafechada, amaisnova, retrato, corrente, letramiuda, fundo, conto4, altar, salvo };
+// s9, «Vista Cansada»: a parede vazia à luz, a sombra do corpo, a frase como foi escrita (recusada), a certa, e a gema da constelação C12
+async function vistacansada() {
+  const { page, ate, vai, foto, risca, recolhe, anda, naMao, face } = await abre('cap6=1&ir=vistacansada', 'Vista Cansada');
+  const e = () => page.evaluate(() => window.__c6vista());
+  const S = JSON.parse(readFileSync(new URL('../src/scene/rooms/c6vistacansada.ts', import.meta.url), 'utf8').match(/const SALA = (\{[\s\S]*?\n\}); \/\/ fim da SALA/)[1]);
+  // (a resposta; as paradas a contar de 0; cada coisa riscada, com o lugar de onde se arremessa)
+  const R = { biombos: [2, 0, 0], frio: [5.5, -11.4], riscados: [['v1', [1.6, -11.5]], ['f1', [-2, -10.4]]], gema: { biombos: [2, 1, 0], riscados: [['f2', [-2, -8.6]], ['f4', [5.6, -4]]], ve: [4.6, -10.6, -12.5] } };
+  await foto('s9_entrada');
+  await vai(-2.4, -9, -8, 1.5, -9);
+  await page.waitForTimeout(600);
+  await foto('s9_parede');
+  ok(!(await e()).semMim.length, `s9: no começo a parede não diz nada (${(await e()).semMim})`);
+  // empurra o biombo `i` até a parada `n`, sempre da ponta de trás
+  const empurra = async (i, n) => {
+    for (let k = 0; k < 6; k++) {
+      const o = +(await e()).biombos[i];
+      if (o === n) return true;
+      const r = S.biombos[i].paradas[o];
+      const v = r[2] - r[0] < r[3] - r[1];
+      const q = S.biombos[i].paradas[o + Math.sign(n - o)];
+      const s = Math.sign(v ? q[1] - r[1] : q[0] - r[0]);
+      const [cx, cz] = [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2];
+      const [px, pz] = v ? [cx, s > 0 ? r[1] - 0.6 : r[3] + 0.6] : [s > 0 ? r[0] - 0.6 : r[2] + 0.6, cz];
+      await vai(px, pz, cx, 1.3, cz);
+      if (!(await ate(() => window.__mdd.inv().prompt === 'Empurrar', null, 8000))) return false;
+      await page.keyboard.press('e');
+      if (!(await ate(([i, o]) => window.__c6vista().biombos[i] !== String(o), [i, o], 8000))) return false;
+      await page.waitForTimeout(1300);
+    }
+    return false;
+  };
+  const centro = (id) => {
+    const f = S.fogos.find((q) => q.id === id);
+    if (f) return [f.p[0], 1.2, f.p[1]];
+    const l = S.laminas.find((q) => q.id === id);
+    return l.eixo === 'x' ? [l.c, 1.8, (l.de + l.ate) / 2] : [(l.de + l.ate) / 2, 1.8, l.c];
+  };
+  const riscar = async (id, de) => {
+    const c = centro(id);
+    return risca(id, de[0], de[1], c[0], c[1], c[2]);
+  };
+  const argola = async () => {
+    await vai(-7, S.mundo.saida.z, -8, 1.3, S.mundo.saida.z);
+    await ate(() => window.__mdd.inv().prompt === 'Tentar abrir', null, 8000);
+  };
+  // O ERRO: a argola com a parede como está
+  await argola();
+  await empurra(0, R.biombos[0]);
+  await argola();
+  await page.keyboard.press('e');
+  const ini = S.biombos.map((b) => b.comeca).join('');
+  ok(await ate((c) => window.__c6vista().biombos === c, ini), 's9: a Casa recusa, e os biombos voltam ao lugar');
+  await naMao();
+  await page.waitForTimeout(3500);
+  // A CERTA
+  for (let i = 0; i < S.biombos.length; i++) ok(await empurra(i, R.biombos[i]), `s9: o biombo ${i + 1} na parada ${R.biombos[i] + 1}`);
+  if (R.frio) {
+    const f = centro('frio');
+    await face(3);
+    await vai(R.frio[0], R.frio[1], ...f);
+    await page.waitForTimeout(350);
+    await page.evaluate(() => window.__mdd.act());
+    ok(await ate(() => window.__c6vista().fogos.endsWith('1')), 's9: o braseiro frio aceso com o Fogo');
+    await ate(() => window.__mdd.quiz().why.dieState !== 'fly');
+    await recolhe(6);
+  }
+  ok(await riscar(R.riscados[0][0], R.riscados[0][1]), `s9: riscado ${R.riscados[0][0]}`);
+  await recolhe(1);
+  ok(await ate((id) => window.__mdd.nao().eco?.id === id, R.riscados[0][0]), 's9: que fica com o eco');
+  ok(await riscar(R.riscados[1][0], R.riscados[1][1]), `s9: e ${R.riscados[1][0]}, com o dado`);
+  await argola();
+  ok((await e()).aceita, `s9: diante da porta, a parede diz ${(await e()).dita.join(' ').toUpperCase()}`);
+  await foto('s9_porta');
+  await vai(-3.2, S.mundo.saida.z + 2.4, -8, 1.5, S.mundo.saida.z);
+  await page.waitForTimeout(500);
+  await foto('s9_frase');
+  await argola();
+  await page.keyboard.press('e');
+  ok(await ate(() => window.__c6vista().resolvida && window.__c6vista().porta >= 1), 's9: a porta abre');
+  ok(await anda(-7.2, S.mundo.saida.z, -14, S.mundo.saida.z, 2.4), 's9: passa-se por ela');
+  // A GEMA: os biombos e os fogos onde o 1º grupo se lê; e a lousa
+  ok(await ate(() => window.__c6vista().fogos.endsWith('0')), 's9: aberta a porta, o frio se apaga');
+  await recolhe(6);
+  for (let i = 0; i < S.biombos.length; i++) await empurra(i, R.gema.biombos[i]);
+  ok(await riscar(R.gema.riscados[0][0], R.gema.riscados[0][1]), `s9: riscado ${R.gema.riscados[0][0]}`);
+  if (R.gema.riscados[1]) {
+    await recolhe(1);
+    ok(await riscar(R.gema.riscados[1][0], R.gema.riscados[1][1]), `s9: e ${R.gema.riscados[1][0]}`);
+  }
+  await vai(R.gema.ve[0], R.gema.ve[1], 8, S.c12.y, R.gema.ve[2]);
+  await page.waitForTimeout(600);
+  await foto('s9_c12');
+  await vai(S.c12.lousa.x, -1.5, S.c12.lousa.x, S.c12.lousa.y, 0);
+  await ate(() => /lousa/i.test(window.__mdd.inv().prompt ?? ''));
+  await page.keyboard.press('e');
+  ok(await ate(() => window.__mdd.painel().on && window.__mdd.painel().k >= 1), 's9: a lousa abre em painel');
+  for (const [g, q] of S.c12.grupos.entries())
+    for (const k of q.pontos) {
+      const [x, y] = await page.evaluate((n) => window.__mdd.painel().tela(n), g * 9 + k);
+      await page.mouse.click(x, y);
+      ok(await ate(([g, k]) => window.__c6vista().furos[g].includes(k), [g, k], 8000), `s9: o furo ${k + 1} da ${g + 1}ª palavra`);
+    }
+  await foto('s9_lousa');
+  ok(await ate(() => window.__c6vista().segredo), 's9: os dois pontilhados certos: o nicho abre');
+  await page.keyboard.press('Escape');
+  await ate(() => window.__mdd.painel().k === 0);
+  await vai(S.c12.nicho[0], -1.5, S.c12.nicho[0], 1.45, 0);
+  ok(await ate(() => /gema/i.test(window.__mdd.inv().prompt ?? '')), 's9: a gema');
+  await page.keyboard.press('e');
+  ok(await ate(() => window.__c6vista().gema), 's9: que se pega');
+  await page.close();
+}
+
+// s10, «Mal Contado»: a máquina trabalha sozinha, um corte por engano que a Casa recusa, e a certa (com o sino riscado para respirar entre as batidas)
+async function malcontado() {
+  const { page, ate, vai, foto, risca, recolhe, anda, naMao } = await abre('cap6=1&ir=malcontado', 'Mal Contado');
+  const e = () => page.evaluate(() => window.__c6conta());
+  const S = JSON.parse(readFileSync(new URL('../src/scene/rooms/c6malcontado.ts', import.meta.url), 'utf8').match(/const SALA = (\{[\s\S]*?\n\}); \/\/ fim da SALA/)[1]);
+  const P = Object.fromEntries([['S', S.sino.p], ...S.marcos.map((m) => [m.id, m.p]), ...S.bracos.map((b) => [b.id, b.p])]);
+  // o trecho k do rastro r (0 = leste, 1 = oeste): de pé ao lado dele, olhando para o meio
+  const corta = (r, k) => {
+    const [a, b] = [P[S.rastros[r][k]], P[S.rastros[r][k + 1]]];
+    const [x, z] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    const deitado = Math.abs(a[1] - b[1]) < 0.1;
+    return risca(`_r${r + 2}.${k}`, deitado ? x : x + (r ? 1.6 : -1.2), deitado ? Math.min(-0.5, z + 1.7) : z, x, 0.05, z); // i18n-ok (um id)
+  };
+  const sino = () => risca('S', 0.5, -3.3, P.S[0], 0.08, P.S[1]);
+  const espera = async (c, m) => ok(await ate((c) => window.__c6conta().conta === c && !window.__c6conta().viajam, c, 60000), `s10: ${m} (${(await e()).conta})`);
+  const segura = async (id) => {
+    await recolhe(1);
+    ok(await ate((id) => window.__mdd.nao().eco?.id === id, id), `s10: o eco segura ${id}`);
+  };
+  await foto('s10_entrada');
+  await espera('2040', 'a máquina trabalha sozinha');
+  await foto('s10_patio');
+  // O ERRO: com as contas erradas, a Casa recusa, e tudo volta
+  await vai(-7, -15, -8, 1.3, -15);
+  await ate(() => window.__mdd.inv().prompt === 'Tentar abrir');
+  await page.keyboard.press('e');
+  await espera('4130', 'a Casa recusa, e a conta volta ao começo');
+  await naMao();
+  await page.waitForTimeout(3500); // (o escuro da recusa)
+  // A CERTA. O leste cortado na raiz (o eco), e o oeste depois da 2ª placa (o dado)
+  ok(await sino(), 's10: o sino riscado: nada corre');
+  await segura('S');
+  const n10 = await e();
+  ok(n10.conta === '4130', 's10: com o sino riscado, nenhuma pedra anda');
+  ok(await corta(0, 0), 's10: o rastro do leste cortado na raiz');
+  await segura('_r2.0');
+  ok(await corta(1, 3), 's10: o do oeste, depois da 2ª placa');
+  await foto('s10_cortes');
+  await espera('3230', 'uma pedra do 1º cocho para o 2º, e mais nada');
+  await recolhe(6);
+  await espera('1340', 'o oeste inteiro');
+  // agora o contrário: o oeste cortado na raiz, e o leste depois da 1ª placa
+  ok(await corta(1, 0), 's10: o rastro do oeste cortado na raiz');
+  await segura('_r3.0');
+  ok(await corta(0, 2), 's10: o do leste, depois da 1ª placa');
+  await espera('1331', 'a 1ª placa do leste');
+  await espera('1322', 'e outra vez');
+  await recolhe(6);
+  await espera('1123', 'o leste inteiro: cada cocho diz a verdade');
+  ok((await e()).aceita, 's10: a conta bate');
+  await vai(-7, -15, -8, 1.3, -15);
+  await ate(() => window.__mdd.inv().prompt === 'Tentar abrir');
+  await foto('s10_porta');
+  await page.keyboard.press('e');
+  ok(await ate(() => window.__c6conta().resolvida && window.__c6conta().porta >= 1), 's10: a porta abre');
+  await page.waitForTimeout(13000);
+  ok((await e()).conta === '1123', 's10: e a máquina para');
+  ok(await anda(-7.2, -15, -14, -15, 2.4), 's10: passa-se por ela');
+  await page.close();
+}
+const TODAS = { portao, papelempe, porumtriz, bocafechada, amaisnova, retrato, corrente, letramiuda, fundo, vistacansada, malcontado, conto4, altar, salvo };
 if (SO) await TODAS[SO]();
 else for (const f of Object.values(TODAS)) await f(); // (uma por vez: cada página monta a metade inteira do mundo)
 ok(erros.length === 0, `sem erros no navegador ${erros.slice(0, 2).join(' | ')}`);
