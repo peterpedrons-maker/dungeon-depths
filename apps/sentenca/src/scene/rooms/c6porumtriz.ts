@@ -50,11 +50,11 @@ const SALA = {
   "vao": {"x": [-3.7, -0.3], "z": [-11.5, -9], "alto": 4},
   "laminas": [
     {"id": "L", "eixo": "z", "c": -10.25, "de": -3.7, "ate": -0.3, "alto": 4, "palavras": ["vir", "agora"]},
-    {"id": "d1", "eixo": "x", "c": -6.6, "de": -5.6, "ate": -2.53, "alto": 4.6, "palavras": ["todos", "dizer", "verdade", "mem"]},
-    {"id": "d2", "eixo": "x", "c": -5.4, "de": -5.6, "ate": -2.53, "alto": 4.6, "palavras": ["eu", "ver", "ele", "mem"]},
+    {"id": "d1", "eixo": "x", "c": -6.6, "de": -5.6, "ate": -2.53, "alto": 4.6, "vao": 0.2, "palavras": ["todos", "dizer", "verdade", "mem"]},
+    {"id": "d2", "eixo": "x", "c": -5.4, "de": -5.6, "ate": -2.53, "alto": 4.6, "vao": 0.2, "palavras": ["eu", "ver", "ele", "mem"]},
     {"id": "d3", "eixo": "z", "c": -2.6, "de": -5.33, "ate": 2.4, "alto": 2.4, "nivel": 1.5, "palavras": ["esperar", "eu"]},
-    {"id": "d4", "eixo": "z", "c": -2.6, "de": -8, "ate": -6.67, "alto": 4.6, "palavras": ["dizer", "nome", "agora"]},
-    {"id": "C1", "eixo": "x", "c": -7.2, "de": -8.6, "ate": -6.2, "alto": 5, "palavras": ["tempo", "ir", "conf"]},
+    {"id": "d4", "eixo": "z", "c": -2.6, "de": -8, "ate": -6.67, "alto": 4.6, "tamanho": 0.3, "vao": 0.05, "palavras": ["dizer", "nome", "agora"]},
+    {"id": "C1", "eixo": "x", "c": -7.2, "de": -8.6, "ate": -6.2, "alto": 5, "vao": 0.3, "palavras": ["tempo", "ir", "conf"]},
     {"id": "C2", "eixo": "x", "c": 2.6, "de": -17, "ate": -12.8, "alto": 6, "palavras": ["sino", "dizer", "tempo", "conf"]}
   ],
   "prateleiras": [

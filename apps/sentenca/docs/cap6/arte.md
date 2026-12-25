@@ -296,6 +296,7 @@ Código: `c6sempreArte.ts` (o relevo e a luz); o lugar, a palavra e a colisão, 
 - **O que não mudou:** a laje, a caixa do dado, a palavra e o lugar dela, os dois lados do corredor.
 
 ## s9 · Vista Cansada
+> A arte da s9 e da s10: aprovada pelo Pedro em 25/12 (v419).
 Código: `c6vistacansadaArte.ts`; a sombra e a cal, em `src/scene/sombraLuz.ts`. O bloco `SALA`, a regra (`sombraRegra.js`), as colisões, os tempos e os textos não mudaram; o biombo corre nos mesmos 0,8 s.
 **Intenção:** um salão de leitura com as janelas muradas. A luz é a dos fogos, e o que importa é o que eles não alcançam.
 - **A sombra lê-se de que fogo vem.** Cada fogo pinta a pedra com a sua luz, que perde força com a distância e respira com a chama; onde dois se cruzam, a sombra tem dois tons, e cada uma aponta para o fogo dela.
@@ -350,3 +351,12 @@ ardem e o que tapa agora, nada onde a pedra está de costas para o fogo, e uma d
 ## O que falta (s9 e s10)
 - **Aparelho de verdade:** a sombra ponto a ponto só foi medida em software.
 - **De dentro da s9, com a porta da s10 aberta,** ao pé da parede do sul, veem-se três salas de uma vez, e cinco posições passam dos 200 desenhos.
+
+## As frases das lâminas cabem na pedra (25/12)
+O espaço entre as palavras é o de toda a escrita da Casa (0,55 símbolo), e a letra vai até 0,5 m: numa lâmina curta, a frase passava das pontas e ficava no ar. Cada lâmina aceita agora `vao` (o espaço) e `tamanho` (a letra), só quando
+precisa. Nenhuma lâmina mudou de comprimento.
+- **Primeiro o espaço, depois a letra.** Assim as lâminas que se leem juntas ficam com a mesma letra, sem mexer nas vizinhas: d1 e d2 (s2) com 0,2, como a d3 em 0,5 m; e4 (s3) com 0,1; D3 (s7) com 0,05; a do norte da s9 com 0,2.
+- **Só onde o espaço não chega:** a d4 (s2) tem 1,33 m de pedra e já tinha a letra menor de todas; desceu de 0,34 para 0,30 m, com 0,05 de espaço. As três da s10 têm 0,42 m e 0,15.
+- **A conta** está em `src/scene/laminaFrase.js`, a mesma para quem escreve (`c6kit.ts`) e para quem confere (`tools/verify_c6_frases.mjs`, sem servidor): 10 cm de pedra de cada lado, em todas as lâminas com frase do capítulo. Uma sala nova
+  entra sozinha.
+- **As que cabiam justas:** a C1 (s2) e a D4 (s7) ganharam `vao` 0,3 (15 e 20 cm de cada lado; a letra é a mesma). A V2 (s8), com 5 cm, ficou como estava: é a única exceção do verificador.

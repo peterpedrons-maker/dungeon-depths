@@ -7,6 +7,7 @@ import type { Kit } from '../kit';
 import type { Inscription } from '../inscription';
 import type { Box, Rect, Riscavel } from '../types';
 import { semONao } from '../caladoRegra';
+import { fraseDaLamina } from '../laminaFrase';
 import { Desfaz, emCinza, pedra6, pontosDoQueNaoE, type Fio6, type Luz6, type Pedra6 } from './c6arte';
 
 export const TEMA6 = 'lamina';
@@ -101,13 +102,12 @@ export function lamina(kit: Kit, l: LaminaDef, seed: number, ocupado?: () => boo
   // a frase, dos dois lados, repetida ao longo dela com um vão largo (docs/cap6/textos.md §3.1, regra 8)
   if (l.palavras.length) {
     const L = l.ate - l.de;
-    const S = l.tamanho ?? Math.min(0.5, (L * 0.85) / (l.palavras.length * 1.12));
-    const n = Math.max(1, Math.floor(L / (l.palavras.length * S * 1.12 + 2.4)));
+    const { letra: S, vezes: n, vao } = fraseDaLamina(l);
     for (let k = 0; k < n; k++) {
       const a = l.de + ((k + 0.5) * L) / n;
       for (const lado of [-1, 1]) {
         const p = l.eixo === 'x' ? [l.c + lado * (ESPESSURA / 2 + 0.012), a, lado, 0] : [a, l.c + lado * (ESPESSURA / 2 + 0.012), 0, lado];
-        const ins = kit.inscribe({ words: l.palavras, x: p[0], y: (l.y0 ?? 0) + (l.nivel ?? 1.9), z: p[1], nx: p[2], nz: p[3], size: S, vao: l.vao, age: 0.12, seed: seed + k * 2 + (lado > 0 ? 1 : 0) });
+        const ins = kit.inscribe({ words: l.palavras, x: p[0], y: (l.y0 ?? 0) + (l.nivel ?? 1.9), z: p[1], nx: p[2], nz: p[3], size: S, vao, age: 0.12, seed: seed + k * 2 + (lado > 0 ? 1 : 0) });
         if (luz) for (const q of ins.panels) letras.push(emCinza(q.mat, ...(o.letra ?? ([1.5] as const))));
         apagada(ins, corpo, some, !!luz, !!o.letra);
       }

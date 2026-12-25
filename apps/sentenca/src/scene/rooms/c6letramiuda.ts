@@ -55,8 +55,8 @@ const SALA = {
   "laminas": [
     {"id": "D1", "eixo": "x", "c": 4.4, "de": -12.6, "ate": -8.8, "alto": 6.5, "palavras": ["dado", "mentir", "boato"]},
     {"id": "D2", "eixo": "x", "c": 4.4, "de": -7.4, "ate": -1.8, "alto": 6.5, "palavras": ["todos", "dizer", "ninguem", "fazer"]},
-    {"id": "D3", "eixo": "z", "c": -10.7, "de": 4.47, "ate": 7.75, "alto": 6.5, "palavras": ["eu", "fazer", "ele", "mentir"]},
-    {"id": "D4", "eixo": "z", "c": -4.6, "de": 4.47, "ate": 7.75, "alto": 6.5, "palavras": ["dizer", "igual", "fazer", "conf"]}
+    {"id": "D3", "eixo": "z", "c": -10.7, "de": 4.47, "ate": 7.75, "alto": 6.5, "vao": 0.05, "palavras": ["eu", "fazer", "ele", "mentir"]},
+    {"id": "D4", "eixo": "z", "c": -4.6, "de": 4.47, "ate": 7.75, "alto": 6.5, "vao": 0.3, "palavras": ["dizer", "igual", "fazer", "conf"]}
   ],
   "verga": ["todos", "placa", "com", "pedra", "seguir", "abrir", "porta", "conf"],
   "solucao": [{"abre": "n", "fecha": "x"}, {"fecha": "x", "poe": "n"}, {"quebra": "x", "queima": "x"}, {"quebra": "x", "queima": "x"}],

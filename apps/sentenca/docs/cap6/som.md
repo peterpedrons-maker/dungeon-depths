@@ -257,7 +257,7 @@ O ar parado (LUFS médio): a s7 -56 (sem o fogo); a s8 -67, quase o silêncio da
 - **A mão no peito, o braço e o capuz** quase somem no celular. É de propósito que sejam pequenos, e tudo o que contam também se vê.
 - **O giz dela não para** enquanto se está longe: quem ficar muito tempo na sala o ouve o tempo todo. Se cansar, abaixar só o de longe.
 
-## 14. Salas 9 e 10 (25/12; falta o ouvido do Pedro)
+## 14. Salas 9 e 10 (25/12; aprovados pelo Pedro em 25/12)
 
 Nenhum arquivo novo: tudo é mistura do que o jogo já carrega (`cap6` e `lugar6` em `audioCap6.ts`; o ar em `rooms/c6som.ts`). Saíram os sons emprestados: o arrasto pesado no biombo, o
 `piece` (som de passo certo) na lousa e nos cochos, a placa do capítulo 1 a cada braço (fazia o dado se assustar de 2 em 2 segundos) e o sino do Contador.

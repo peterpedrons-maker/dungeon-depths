@@ -64,7 +64,7 @@ const SALA = {
     {"id": "e1", "eixo": "z", "c": -9.4, "de": -7.6, "ate": -4.0, "alto": 5, "palavras": ["pedra", "dizer", "nome", "boato"]},
     {"id": "e2", "eixo": "x", "c": 3.6, "de": -7.2, "ate": -2.4, "alto": 5, "palavras": ["ler", "livro", "depois"]},
     {"id": "e3", "eixo": "x", "c": -1.7, "de": -13.6, "ate": -10.0, "alto": 5, "palavras": ["alguem", "pegar", "livro", "boato"]},
-    {"id": "e4", "eixo": "x", "c": 1.7, "de": -13.6, "ate": -10.0, "alto": 5, "palavras": ["n2", "pequeno", "igual", "grande", "conf"]}
+    {"id": "e4", "eixo": "x", "c": 1.7, "de": -13.6, "ate": -10.0, "alto": 5, "vao": 0.1, "palavras": ["n2", "pequeno", "igual", "grande", "conf"]}
   ],
   "custo": {"arremesso": 6, "andar": 5, "eco": 4, "lousa": 8, "tentar": 14, "pensar": 900}
 }; // fim da SALA
