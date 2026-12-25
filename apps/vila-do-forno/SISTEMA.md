@@ -91,6 +91,16 @@ Ninguém anda em rio, água funda, vazio ou fora do cenário: nem o herói, nem 
 dela, com uma ondinha em volta. Ao empacotar um cenário, `tools/margem.py` tira sozinho todo ponto sem chão desenhado embaixo; e `node tools/limites.cjs` percorre cada ponto que se alcança, em todos os lugares e casas, e confere
 com o desenho. Lugar novo só entra com os dois limpos.
 
+### O que parece sólido é sólido (pedido do Pedro)
+
+Cerca, poste, mureta, vaso, canteiro, móvel: ninguém passa por cima. `node tools/solidos.cjs` lê a profundidade do cenário, marca tudo que há entre o joelho e a cintura e grava `public/<lugar>_solido.png`. Planta mole (junco, alga,
+cortina de chorão) se atravessa: a lista fica em `tools/moles_<lugar>.json`. Ele mesmo confere que nenhum caminho fechou. **Rodar sempre depois de redesenhar um lugar.**
+
+### Andar é liso (pedido do Pedro: «parece que está pulando»)
+
+O corpo sobe e desce 2 pontos ao andar e 3 ao correr, e não mais: a perna estica para o pé ficar no chão, em vez de o corpo afundar. O boneco e a câmera arredondam juntos, a pose não pisca entre duas direções, e encostar num
+canto faz deslizar. **Companheiro nunca atrapalha:** se o herói vem na direção dele, sai para o lado; se ficar na frente, fica transparente. `node tools/anda.cjs` mede tudo isto.
+
 ### Os companheiros sabem seguir (pedido do Pedro)
 
 - Cada um tem um lugar na trilha de quem vai na frente. Ele **corta caminho** quando dá para ir reto; quando não dá, vai pela trilha; e, fora dela, **procura a volta** (`comitiva`, em `mundo.js`).

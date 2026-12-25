@@ -119,7 +119,9 @@ def tablado(u,v,r):   # um tablado redondo de tábuas, sobre estacas
     for i in range(max(6,int(r*2.4))): a=2*pi*i/max(6,int(r*2.4)); x,y=xy(u+(r-.12)*cos(a),v+(r-.12)*sin(a)); mb=MB(); tubo(mb,(x,y,-1.6),(x,y,DZ-.08),.14,.13,lin('#5a4038'),8); mb.build('plain',True)
     mb=MB(); K=40; f=lambda q,j,z:(*xy(u+q*cos(2*pi*j/K),v+q*sin(2*pi*j/K)),z); [mb.q([f(r+.05,j,DZ-.22),f(r+.05,j+1,DZ-.22),f(r+.05,j+1,DZ+.03),f(r+.05,j,DZ+.03)],vary(lin('#6a4a3c'),.12)) or mb.q([f(r+.05,j,DZ+.03),f(r+.05,j+1,DZ+.03),f(r-.14,j+1,DZ+.03),f(r-.14,j,DZ+.03)],vary(lin('#9a7252'),.12)) for j in range(K)]; mb.build('plain')
 # ── as plantas do brejo ──
+MOLES=[]   # planta mole se atravessa (junco e cortina de chorão): solidos.cjs não faz parede com elas
 def taboas(u,v,n=12,r=.7,solo=None):   # as taboas: folhas compridas e a espiga marrom
+    MOLES.append((round(u,2),round(v,2),round(r+.45,2)))
     x,y=xy(u,v); z=(max(altura(u,v),AGUA-.1) if solo is None else solo); mb=MB()
     for i in range(n):
         a,q=R.uniform(0,2*pi),r*sqrt(R.random()); X,Y=x+q*cos(a),y+q*sin(a); h=R.uniform(1.0,1.9); in_=(R.uniform(-.28,.28),R.uniform(-.28,.28)); c=vary(mixc(lin(CP_[4]),lin(CP_[5]),R.random()),.14)
@@ -135,6 +137,7 @@ def regia(u,v,r,flor=False,z=AGUA+.03,borda=True):   # a vitória-régia: um pra
     if flor:
         mb=MB(); fx,fy=x+r*.35,y-r*.2; [mb.q([(fx+.05*cos(a),fy+.05*sin(a),z+.06),(fx+q*cos(a-.25),fy+q*sin(a-.25),z+h),(fx+q*1.35*cos(a),fy+q*1.35*sin(a),z+h*1.5),(fx+q*cos(a+.25),fy+q*sin(a+.25),z+h)],vary(lin(k_),.08)) for q,h,k_,o_ in((.26,.12,'#ff9ac8',0),(.16,.24,'#ffd0e4',.4)) for a in np.arange(7)*2*pi/7+o_]; mb.build('leaf'); ball((fx,fy,z+.20),.07,'#ffe07a','glow',1)
 def chorao(u,v,h=3.6,r=1.7):   # o chorão: tronco torto e as cortinas de folhas que caem até quase a água
+    MOLES.append((round(u,2),round(v,2),round(r+.9,2)))
     x,y=xy(u,v); z=max(altura(u,v),AGUA-.3)-.05; OBST.append((x,y,.48,max(z,0))); a0=R.uniform(0,2*pi); mb=MB(); p=[(x,y,z),(x+.22*cos(a0),y+.22*sin(a0),z+h*.35),(x+.05*cos(a0),y+.05*sin(a0),z+h*.7),(x+.3*cos(a0+1),y+.3*sin(a0+1),z+h)]; [tubo(mb,p[i],p[i+1],(.42,.30,.24)[i],(.30,.24,.16)[i],lin('#5e463e'),10) for i in range(3)]
     for k in range(6): a=k*pi/3+.3; tubo(mb,(x+.2*cos(a),y+.2*sin(a),z+.35),(x+.85*cos(a),y+.85*sin(a),z-.12),.17,.05,lin('#56403a'),7)
     T=p[3]; pontas=[]
@@ -235,7 +238,7 @@ for j in range(nv):
         elif f<.34: continue
         if v>28.5 or v<-31.5: continue
         m[j,i]=int(np.clip((h+3)/7*254+1,1,255))
-np.save(OUT+'_chao.npy',m); T_=V[V.index('\nflushballs()'):]
+json.dump(MOLES,open(D_+'/moles_'+('brejo' if B_ else 'candeia')+'.json','w')); np.save(OUT+'_chao.npy',m); T_=V[V.index('\nflushballs()'):]
 # o fim do dia: o resto do sol atrás da serra, o céu azul-violeta, e as lanternas mandando
 T_=T_.replace("sun.energy=4.6; sun.color=(1,.86,.66)","sun.energy=4.0; sun.color=(1,.66,.38)" if B_ else "sun.energy=2.15; sun.color=(.86,.70,.92)").replace("(.42,.58,1,1)","(.72,.50,.66,1)" if B_ else "(.30,.38,.80,1)").replace("inputs[1].default_value=.85","inputs[1].default_value=.80"); CY0=CY_; exec(T_)
 d=json.load(open(OUT+'.json')); d['lumes']=LUMES; json.dump(d,open(OUT+'.json','w'))

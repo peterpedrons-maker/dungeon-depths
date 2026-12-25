@@ -128,7 +128,9 @@ def janela_(t,s=1.25,zz=.75,co='#5cd8e8'):   # a janela em arco, na parede de fo
     a,b=xy((r-1.4)*cos(t),c+(r-1.4)*sin(t)); luz(a,b,z+1.5,44,(.45,.92,1),.6)
 [janela_(t) for t in JAN]
 # ── coisas do mar e do farol ──
+MOLES=[]   # coral, alga e craca se atravessam (solidos.cjs)
 def coral(u,v,s=1,c='#f07878'):
+    MOLES.append((round(u,2),round(v,2),.75))
     x,y=xy(u,v); z=Z(u,v); mb=MB(); cl=lin(c)
     def ramo(p,d,l,r_,k):
         q=tuple(p[i]+d[i]*l for i in range(3)); tubo(mb,p,q,r_,r_*.72,vary(cl,.1),7); k or ball(q,r_*.9,vary(mixc(cl,lin('#fff0e0'),.35),.05),'plain',1)
@@ -136,8 +138,10 @@ def coral(u,v,s=1,c='#f07878'):
     for i in range(4): a=i*1.6+u; ramo((x+.10*s*cos(a),y+.10*s*sin(a),z-.04),(lambda e:tuple(e/np.linalg.norm(e)))(np.array([.55*cos(a),.55*sin(a),1.0])),.42*s,.10*s,2)
     mb.build('plain',True); OBST.append((x,y,.36*s,z))
 def cracas(u,v,n=7,s=1):
+    MOLES.append((round(u,2),round(v,2),.75))
     x,y=xy(u,v); z=Z(u,v); [(lambda a,q,r_:lathe(x+q*cos(a),y+q*sin(a),z-.02,[(r_,0),(r_*.55,r_*1.1),(r_*.36,r_*1.1),(r_*.3,r_*.7),(.01,r_*.7)],[vary(lin('#e8e0cc'),.1)]*2+['#4a4650','#3a3640'],'plain',8,smooth=False))(R.uniform(0,6.28),R.uniform(0,.5)*s,R.uniform(.09,.20)*s) for _ in range(n)]
 def algas(u,v,n=7,h=1.1,c=('#1f7a5a','#7ac870')):
+    MOLES.append((round(u,2),round(v,2),.75))
     x,y=xy(u,v); z=Z(u,v); mb=MB()
     for _ in range(n):
         a,q=R.uniform(0,6.28),R.uniform(0,.34); X,Y=x+q*cos(a),y+q*sin(a); H_=h*R.uniform(.6,1.1); b=R.uniform(0,6.28); w=.085; fz=R.uniform(0,6); col=vary(mixc(lin(c[0]),lin(c[1]),R.random()),.12)
@@ -223,7 +227,7 @@ for j in range(nv):
     for i in range(nu):
         u,v=-28+i*q,-33+j*q
         if pisa_(u,v) and not any(hip(u-a,v-b)<c_ for a,b,c_ in BURACO): m[j,i]=int(np.clip((altura(u,v)+3)/7*254+1,1,255))
-np.save(OUT+'_chao.npy',m); T_=V[V.index('\nflushballs()'):]
+json.dump(MOLES,open(D_+'/moles_torre.json','w')); np.save(OUT+'_chao.npy',m); T_=V[V.index('\nflushballs()'):]
 # a luz: o dia entra pelo alto do farol, claro e quente, e o azul do fundo pelas janelas
 T_=T_.replace("sun.energy=4.6; sun.color=(1,.86,.66)","sun.energy=3.5; sun.color=(1,.90,.74)").replace("(.42,.58,1,1)","(.50,.72,.86,1)").replace("inputs[1].default_value=.85","inputs[1].default_value=.62"); CY0=CY_; exec(T_)
 d=json.load(open(OUT+'.json')); d['lumes']=LUMES; json.dump(d,open(OUT+'.json','w'))

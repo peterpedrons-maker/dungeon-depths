@@ -23,7 +23,9 @@ const lugar = async (n) => {
     return { x, y, w, h, cor, z: zp, lim, nome, viz: [], q: 0, n: 0, t: 0 };
   });
   for (const a of pecas) a.viz = pecas.filter((b) => b.x < a.x + a.w && a.x < b.x + b.w && b.y < a.y + a.h && a.y < b.y + b.h);
-  const cor = pix(i), r = { W, cor, vivo: cor.slice(), z, zv: z.slice(), tc, tz, pecas, agua, medeAgua, obst: d.obst, obst0: d.obst, lumes: d.lumes ?? undefined }; if (d.chao) { const c = await img(n + '_chao.png'), m = pix(c), a = new Uint8Array(c.width * c.height); for (let k = 0; k < a.length; k++) a[k] = m[k * 4]; r.chao = { w: c.width, h: c.height, d: a }; } return r;
+  const cor = pix(i), r = { W, cor, vivo: cor.slice(), z, zv: z.slice(), tc, tz, pecas, agua, medeAgua, obst: d.obst, obst0: d.obst, lumes: d.lumes ?? undefined }; if (d.chao) { const c = await img(n + '_chao.png'), m = pix(c), a = new Uint8Array(c.width * c.height); for (let k = 0; k < a.length; k++) a[k] = m[k * 4]; r.chao = { w: c.width, h: c.height, d: a }; }
+  if (!location.search.includes('semsolido')) { const c = await img(n + '_solido.png'), m = pix(c), a = new Uint8Array(c.width * c.height); for (let k = 0; k < a.length; k++) a[k] = m[k * 4] > 127 ? 1 : 0; r.solido = { w: c.width, h: c.height, d: a }; } // tudo o que parece sólido é sólido (tools/solidos.cjs)
+  return r;
 };
 // os lugares longe do começo só se carregam quando a viagem chega perto deles
 const guardados = {}, busca = (n) => (guardados[n] ??= lugar(n).catch((e) => { delete guardados[n]; throw e; }));

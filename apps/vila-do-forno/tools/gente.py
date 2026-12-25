@@ -11,6 +11,7 @@ def pata(r,m,c,q,dedos=3,garra=None):   # a pata, com os dedos marcados
         d=(i-(dedos-1)/2)*q*.62; r.E(m,(x+d,y+q*1.0-abs(d)*.18,z-q*.12),(q*.40,q*.48,q*.44),liga=.35)
         if garra: r.C(garra,(x+d,y+q*1.34-abs(d)*.2,z-q*.1),(x+d*1.12,y+q*1.85-abs(d)*.2,z-q*.42),q*.22,q*.08,liga=.3)
 PASSADA=[1.0]   # quanto o passo se alonga ao andar (folha.py)
+def firma(a): return 1-.22*(1-cos(a))   # a perna estica um pouco para o pé ficar no chão, em vez de o corpo inteiro afundar a cada passo (pedido do Pedro: «parece que está pulando»)
 def vai(k): return 2/pi*np.arcsin(np.clip(sin(k),-1,1))   # o pé que está no chão recua sempre a mesma medida por quadro: é o que o prende ao chão enquanto o corpo passa
 def quatro(r,b,ph,w,m,pe,sx,sy,z,ru,rd,q,passo=5,alto=2.0,meia=None,coxa=1.0,garra=None,dedos=3,cor=None):
     # quatro patas de verdade: ombro ou coxa, joelho que dobra, canela fina e a pata
@@ -25,7 +26,7 @@ def quatro(r,b,ph,w,m,pe,sx,sy,z,ru,rd,q,passo=5,alto=2.0,meia=None,coxa=1.0,gar
 def dois(r,hz,sp,m,pe,ph,amp,L,ru,rd,q,meia=None,dedos=3,sapato=False,abre=0):
     # duas pernas: coxa, joelho, canela e pé (ou sapato, com sola)
     for s in(-1,1):
-        k=ph+(0 if s>0 else pi); a=vai(k)*min(max(.80,amp),amp*PASSADA[0]); l=max(0,cos(k))*amp*3.2; H=(s*sp,0,hz); F=(s*(sp+abre),sin(a)*L,hz-cos(a)*L+l); J=((H[0]+F[0])/2+s*.2,(H[1]+F[1])/2+.5+l*.7,(H[2]+F[2])/2+l*.25)
+        k=ph+(0 if s>0 else pi); a=vai(k)*min(max(.80,amp),amp*PASSADA[0]); l=max(0,cos(k))*amp*3.2; H=(s*sp,0,hz); F=(s*(sp+abre),sin(a)*L,hz-firma(a)*L+l); J=((H[0]+F[0])/2+s*.2,(H[1]+F[1])/2+.5+l*.7,(H[2]+F[2])/2+l*.25)
         with r.membro():
             r.C(m,H,J,ru,(ru+rd)/2,tex=folds(6,.25) if sapato else None); r.C(m,J,F,(ru+rd)/2,rd)
             if sapato: r.C(pe,(F[0]*.99+J[0]*.01,F[1]*.72+J[1]*.28,F[2]*.72+J[2]*.28),(F[0],F[1],F[2]+q*.4),rd*1.14,rd*1.22); r.E(pe,(F[0],F[1]+q*.45,F[2]+q*.18),(q*.92,q*1.42,q*.74),liga=1.2); r.E('basalt',(F[0],F[1]+q*.45,F[2]-q*.36),(q*.94,q*1.46,q*.26),liga=.2)
@@ -63,7 +64,7 @@ def orelha(r,s,a,b,m,dentro,ra,rb,fundo=.8):   # orelha com o lado de dentro pin
 def legs(r,w,hip,sp,m,boot,L=9,rad=2.3,ph=0,amp=.0,foot=(2.5,3.6,2.1)):
     for s in(-1,1):
         a=vai(ph+(0 if s>0 else pi))*min(max(.80,amp),amp*PASSADA[0]); lift=max(0,cos(ph+(0 if s>0 else pi)))*amp*3.2
-        r.push((s*sp,0,hip)); fy,fz=sin(a)*L,-cos(a)*L+lift; r.C(m,(0,0,0),(0,fy*.8,fz*.72),rad+.25,rad,6,tex=folds()); r.C(boot,(0,fy*.75,fz*.68),(0,fy,fz+1.4),rad*.98,rad*1.02,4); r.E(boot,(0,fy+1.1,fz+1.5),foot); r.pop()
+        r.push((s*sp,0,hip)); fy,fz=sin(a)*L,-firma(a)*L+lift; r.C(m,(0,0,0),(0,fy*.8,fz*.72),rad+.25,rad,6,tex=folds()); r.C(boot,(0,fy*.75,fz*.68),(0,fy,fz+1.4),rad*.98,rad*1.02,4); r.E(boot,(0,fy+1.1,fz+1.5),foot); r.pop()
 def arms(r,sx,sz,up,hand,ph=0,amp=0,L=8,rad=1.9,hr=2.1,out=.28,bend=.25,cuff=None):
     for s in(-1,1):
         if FESTA[0]:
