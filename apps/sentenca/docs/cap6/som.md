@@ -257,6 +257,47 @@ O ar parado (LUFS médio): a s7 -56 (sem o fogo); a s8 -67, quase o silêncio da
 - **A mão no peito, o braço e o capuz** quase somem no celular. É de propósito que sejam pequenos, e tudo o que contam também se vê.
 - **O giz dela não para** enquanto se está longe: quem ficar muito tempo na sala o ouve o tempo todo. Se cansar, abaixar só o de longe.
 
-## 14. Em aberto
+## 14. Salas 9 e 10 (25/12; falta o ouvido do Pedro)
+
+Nenhum arquivo novo: tudo é mistura do que o jogo já carrega (`cap6` e `lugar6` em `audioCap6.ts`; o ar em `rooms/c6som.ts`). Saíram os sons emprestados: o arrasto pesado no biombo, o
+`piece` (som de passo certo) na lousa e nos cochos, a placa do capítulo 1 a cada braço (fazia o dado se assustar de 2 em 2 segundos) e o sino do Contador.
+
+**Sala 9, «Vista Cansada»: o fogo é o assunto**
+- **Cada braseiro no seu lugar** (`osFogos`): por cima do crepitar de sempre, que segue o fogo mais perto, cada um estala de onde está, sempre na altura dele. O que se cala deixa de estalar.
+- **Riscado:** depois do som da face, a chama é engolida. **Volta:** pega de novo, menor que um braseiro que se acende. **O frio** acende com o som de sempre; quando a porta acaba de abrir, encolhe
+  devagar e se apaga. No escuro da recusa, tudo muda sem som.
+- **O biombo** (0,8 s): só o grave da pedra lisa (83% abaixo de 500 Hz), nenhum arrasto; o fim é que conta: ela encosta e o trilho responde. Igual nos três e em todas as paradas.
+- **A lousa:** o tampão que sai solta e o furo soa oco; o que entra encosta. O nicho e a gema são os de sempre.
+
+**Sala 10, «Mal Contado»: a máquina que anda sozinha**
+- **O peso** é o relógio: um dente a cada 1,5 s, cada um um nada mais grave (de ouvido se sabe se falta muito). Baixo, mas no pátio inteiro e no campo.
+- **O sino baixo** é o bronze rachado do capítulo 2, uma oitava abaixo e abafado: curto e torto. O do Contador é claro, longo e bem mais forte.
+  Riscado, não é sino: só o peso que bate na pedra.
+- **A luz:** os rastros da Casa não têm a harpa nem a celesta do rastro do dado; só a pedra da placa que a recebe, o do leste mais agudo, o do oeste mais grave (`deslizar`, `r` > 1). O fio de luz é o de sempre.
+- **O braço** ergue e a pedra corre pela calha o tempo que ela leva; com o cocho vazio, o mesmo braço e nada na ponta. **No cocho**, um toque miúdo no meio das outras; **no campo**, ela cai longe, quica duas
+  vezes e o lugar fica com ela.
+- **Para não cansar:** da quarta batida em diante, tudo baixa aos poucos, até 70%; volta inteiro se ela ficou um minuto sem bater.
+- **A Casa enche:** as oito pedras, dos dois lados. **A porta abre:** a corrente fica frouxa, o peso assenta onde estava, e mais nada bate.
+- **O lugar:** alto, com um ar que passa por cima do campo; de longe em longe um dado grande assenta na terra, e um dos três parados se ajeita.
+- São chaves do lugar (`lugar4`, `c6conta...`), e não respostas da sala: carregar um jogo logo depois de um dente não toca o resolvido.
+
+| som (s9) | LUFS | som (s10) | LUFS |
+|---|---|---|---|
+| o biombo | -23 | o sino baixo (o do Contador: -14) | -25 |
+| o fogo que se cala / volta / esfria | -27 | um dente do peso | -36 |
+| um estalo de braseiro | -40 | a luz na placa | -32 |
+| o tampão: sai / entra | -32 / -34 | o braço com pedra / vazio | -32 / -34 |
+| | | a pedra no cocho / no campo | -32 / -27 |
+| | | a Casa enche / a máquina para | -26 / -26 |
+
+O ar parado: a s10 -49. A máquina toda, uma volta inteira: -32 em média, e uns -35 depois de baixar. (O passo na pedra: -28.)
+
+**O que pode estar fraco**
+- **O peso, no celular:** os dentes são baixos e graves; em lugar barulhento, conta-se pelo olho.
+- **Os estalos dos braseiros** mostram o lado, não se está na frente ou atrás. Sem fone, no alto-falante do celular, quase não se distingue de qual vêm.
+- **A máquina por 25 minutos:** a conta foi feita por medida, não por ouvido. Se cansar, abaixar primeiro o braço, depois os dentes.
+- **O peso volta ao alto de repente** no desenho de hoje; a corrente que o ergue soa 0,5 s depois do sino. Se o cenógrafo o fizer subir, combinar o tempo (`contaSino`).
+
+## 15. Em aberto
 - **O tema do Escrivão na s14.** Na s8 ele não toca (decisão do Pedro). Ele não obedece à regra da música: se uma sala o chamar, toca, como nas salas 10 e 15 do capítulo 5. Decidir quando a s14 existir:
   o tema de sempre, uma versão mais nua, ou nada.

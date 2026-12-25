@@ -186,7 +186,8 @@ export interface Pedra6 {
   lajes?: [number, number]; // um chão de lajes
   chao?: boolean; // com os regos das lâminas
   extra?: string; // GLSL: a luz própria da sala, em P6 e N6 (soma em `ex6`)
-  luz?: number; // quanto as luzes de verdade contam
+  luz?: number; // quanto as luzes de verdade contam (0 = nem se calculam)
+  lisa?: boolean; // a luz não vai em degraus (onde a sombra tem de ter a beira certa)
   teto?: number; // o mais claro que ela chega (linear)
   desfaz?: Desfaz; // a lâmina que se abre em onda
   lado?: THREE.Side;
@@ -305,7 +306,7 @@ export function pedra6(U: Luz6, o: Pedra6 = {}) {
           float de = dot(reflectedLight.directDiffuse, vec3(0.3, 0.55, 0.15)) / max(alb6, 0.004) * ${f1(o.luz ?? (o.macia ? 0.4 : 0.16))};
           float e6 = amb + ${o.muda ? '0.0' : 'escrita6(P6, N6)'} + ex6 + de;
           e6 = 1.75 * (1.0 - exp(-e6 / 1.75)); // (perto demais de uma frase, a pedra ainda é pedra: o desenho dela não se queima)
-          e6 = mix(degrau6(e6, 0.5 * (ru6(q6 * vec2(6.0, 3.2)) - 0.5) + 0.3 * (ru6(q6 * 21.0) - 0.5)), e6, lis6 * 0.85);
+          ${o.lisa ? 'e6 *= 0.93 + 0.14 * ru6(q6 * vec2(6.0, 3.2));' : 'e6 = mix(degrau6(e6, 0.5 * (ru6(q6 * vec2(6.0, 3.2)) - 0.5) + 0.3 * (ru6(q6 * 21.0) - 0.5)), e6, lis6 * 0.85);'}
           v6 = alb6 * e6 * uDimA;
           ${V_ ? VEIO_SOMA : ''}
           ${o.desfaz ? 'v6 += frente6 * uDimA;' : ''}
@@ -317,23 +318,53 @@ export function pedra6(U: Luz6, o: Pedra6 = {}) {
         #include <opaque_fragment>`,
       );
   };
+  // (sem as luzes de verdade: o laço delas e os mapas de sombra saem da conta)
+  if (o.luz === 0) {
+    const com = m.onBeforeCompile;
+    m.onBeforeCompile = (sh: Sh, r) => {
+      com.call(m, sh, r);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_begin>', '').replace('#include <lights_fragment_maps>', '').replace('#include <lights_fragment_end>', '');
+    };
+  }
+  m.userData.pedra6 = true;
   m.customProgramCacheKey = () => `pedra6|${JSON.stringify({ ...o, tom: 0, liso: 0, desfaz: !!o.desfaz, veios: !!o.veios })}|${U.nl}|${U.extra}`;
   return m;
 }
 
 // um material qualquer do jogo (uma escrita, a laje de uma placa) sai em cinza: a borda do traço caía no dourado, que é da escrita acesa
-export function emCinza<M extends THREE.Material>(m: M, ganho = 1): M {
-  if (m.userData.cinza6) return m;
+// (`teto` = o mais claro que chega: perto de um fogo, a cal de uma escrita estourava)
+export function emCinza<M extends THREE.Material>(m: M, ganho = 1, teto = 9): M {
+  if (m.userData.cinza6 || m.userData.pedra6) return m;
   m.userData.cinza6 = true;
   const antes = m.onBeforeCompile.bind(m);
   const chave = m.customProgramCacheKey.bind(m);
   m.onBeforeCompile = (sh, r) => {
     antes(sh, r);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `{ float l6 = dot(outgoingLight, vec3(0.3, 0.55, 0.15)) * ${f1(ganho)}; outgoingLight = vec3(l6, l6, l6 * 1.03); }\n#include <opaque_fragment>`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `{ float l6 = dot(outgoingLight, vec3(0.3, 0.55, 0.15)) * ${f1(ganho)};${teto < 9 ? ` l6 = ${f1(teto)} * (1.0 - exp(-l6 / ${f1(teto)}));` : ''} outgoingLight = vec3(l6, l6, l6 * 1.03); }\n#include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `${chave()}|c6${ganho}`;
+  m.customProgramCacheKey = () => `${chave()}|c6${ganho}|${teto}`;
   m.needsUpdate = true;
   return m;
+}
+// as peças do jogo inteiro (a porta, a argola, o arco da entrada) em cinza, só nesta sala: os materiais delas são de todas, por isso vão cópias
+export function pecasEmCinza(os: THREE.Object3D[], ganho = 1, teto = 9) {
+  const novo = new Map<THREE.Material, THREE.Material>();
+  const troca = (m: THREE.Material): THREE.Material => {
+    if (!((m as THREE.MeshLambertMaterial).isMeshLambertMaterial || (m as THREE.MeshBasicMaterial).isMeshBasicMaterial) || m.userData.pedra6 || m.blending !== THREE.NormalBlending) return m;
+    let n = novo.get(m);
+    if (!n) {
+      n = m.clone();
+      n.onBeforeCompile = m.onBeforeCompile;
+      n.customProgramCacheKey = m.customProgramCacheKey;
+      novo.set(m, emCinza(n, ganho, teto));
+    }
+    return n;
+  };
+  for (const o of os)
+    o.traverse((q) => {
+      const m = q as THREE.Mesh;
+      if (m.isMesh) m.material = Array.isArray(m.material) ? m.material.map(troca) : troca(m.material);
+    });
 }
 
 // ══ O QUE DEIXA DE SER ══ a onda parte de onde o dado entrou; `r` = até onde ela já abriu (m)

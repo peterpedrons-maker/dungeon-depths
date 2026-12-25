@@ -88,6 +88,7 @@ Fontes: `docs/CAPITULOS_4-7.md` §3 e `docs/ROTEIRO_CENAS_4-7.md` §3.
 | 6 | ecos como peça; **gema 1**, ecos e giz, no avesso de uma lâmina; ao resolver, o sino da 5ª história | enigmista, motor |
 | 7 | **achados** FECHAR e QUEBRAR, nas leis | enigmista, narrador |
 | 8 | **respiro 2**: o Contador fala uma vez sem número; o Escrivão ao fundo, 1ª vez; a 2ª conversa a giz; três pensamentos | narrador, motor |
+| 8 → 9 (corredor) | **achado de SEMPRE**, um friso com figura nas duas paredes (a porta da s9 pede NUNCA = NÃO + SEMPRE) | enigmista, cenógrafo |
 | 9 | **gema 2, a constelação C12**: feita dos pontos escuros, do que não está escrito | enigmista, cenógrafo |
 | 10 | ecos parados; o campo dos dados de pedra | cenógrafo |
 | 11 | **a mesa dela** (segredo, só arte), no alto, junto da boca; **achado de DENTRO**, que é o título da boca | enigmista, cenógrafo |
@@ -109,7 +110,7 @@ Fontes: `docs/CAPITULOS_4-7.md` §3 e `docs/ROTEIRO_CENAS_4-7.md` §3.
 | folhas | 2 | p45 (s5), p46 (s13) |
 | Escrivão | 2 aparições | s8, s14 |
 | perguntas do dado | 2 | NÃO, VIDA |
-| achados de palavra | CONDENADO, VIDA | s3, s5 (e SEM, FORA, FECHAR, QUEBRAR e DENTRO) |
+| achados de palavra | CONDENADO, VIDA | s3, s5 (e SEM, FORA, FECHAR, QUEBRAR, SEMPRE e DENTRO) |
 | pensamentos | até 8 | 7: s4, s5, três na s8, s14, s15 |
 | ecos | poucos; nenhum depois da s12 | s1, s2, s6, s10, s12 |
 

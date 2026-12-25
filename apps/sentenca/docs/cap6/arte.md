@@ -249,11 +249,18 @@ peça que se mexe declara a caixa de onde nunca sai (`userData.corte`).
   `c6corte.ts`). Os ecos e as lâminas nunca se cortam: são calculados e desenhados como antes.
 - **A exceção de raspão.** Uma marca vista quase de fio não se corta: o avanço de profundidade da escrita (`polygonOffset`) cresce sem limite nesse ângulo e põe um ou outro ponto dela por cima da parede. É um defeito antigo;
   ficou, para a imagem ser a mesma.
-- **Provado** a 1280 × 720, desenhando o mesmo quadro com e sem o corte. 0 pontos diferentes em:
+- **Provado** a 1280 × 720, com as sombras DESLIGADAS, desenhando o mesmo quadro com e sem o corte. 0 pontos diferentes em:
   - a s6 por dentro, 240 posições: nada riscado, L1 riscada (16 delas com três ecos a andar), a comprida riscada, e resolvida. Também contra a árvore de peças de antes dos cortes;
   - a s6 vista da s7, com a porta aberta: 600 posições e olhares sorteados, 27 logo depois de resolver, 90 com a s6 como estava à chegada;
   - a s6 vista da s5: 54 posições com ela resolvida, 54 com L1 riscada (11 com três ecos a andar), 54 com a comprida riscada;
   - a s7 vista da s6 (81), a s8 vista da s7 (75), a s7 vista da s8 (75), já com os últimos retoques das duas.
+- **A prova estava incompleta: faltavam as sombras.** Uma peça escondida também deixa de fazer sombra. Com sombras médias, a s7 resolvida dava até 637 pontos numa posição vista da s8. Saiu assim na v418.
+- **Resolvido sem escolher entre a sombra e os desenhos** (`src/scene/corteSombra.ts`): o three escolhe o que vai desenhar antes de refazer os mapas de sombra; a peça cortada volta só durante esse passo. A sombra fica certa e a
+  peça não custa desenho. Vale em qualquer nível de sombra. (No celular o padrão é «baixas», uma chama com sombra, e não «desligadas».) As lâminas altas da s7 continuam fora do corte, por um ponto que passava por uma junta da pedra.
+- **Provado outra vez, com sombras médias, sala resolvida, 0 pontos:** s7 vista da s8 (75) e da s6 (81), s8 vista da s7 (75) e da s9 (72), s2 vista da s3 (87 fechada, 87 aberta), s5 vista da s6 (56), s4 e s5 (54), s9 vista da s8 (62) e da
+  s10 (58), s10 vista da s9 (67). Com sombras desligadas: s7 vista da s6 (81) e da s8 (75). A s6 vista da s7 (90) só dá o ponto antigo da s5.
+- **Duas portas, dois cortes:** a s9 tem uma porta para a s8 e outra para a s10; só conta a do lado de quem olha. Sem isso, da s8, a porta da s10 escondia parte do friso (21 pontos numa posição).
+- **O corredor 6→7: tentado e desfeito.** Com a s6 resolvida, 0 pontos em 153 posições (de 251 desenhos no máximo para 203). Com nada riscado, 18 das 153 davam diferença (até 264 pontos). A regra era desfazer ao primeiro ponto.
 - **Dois pontos antigos, da s5:** uma posição no corredor 6→7 e uma no corredor 5→6 dão 1 ponto diferente cada. São peças da s5, pelo corte dela que já existia (`c6retrato.ts`), e não pelo novo. Não foi mexido.
 
 ## O custo (desenhos · mil triângulos)
@@ -263,17 +270,83 @@ peça que se mexe declara a caixa de onde nunca sai (`userData.corte`).
 | s7, da alavanca | 83 a 107 · 25 a 27 |
 | s7, o quadro | 55 a 71 · 22 |
 | s7, a olhar para o norte, com a s6 aberta atrás | 189 na pior de 42 posições (era 230) |
-| s6 resolvida, a olhar para a s7, no geral | menos de 200 (eram 326 a 347) |
-| s6 resolvida, o canto da entrada (z = −17), a pior de 81 posições | 234 |
+| s6 resolvida, a olhar para a s7, 46 posições | até 249, 30 delas acima de 200 (sem o corte, até 310; na v418, com a sombra errada, 202) |
+| s6 resolvida, o canto da entrada (z = −17), a pior de 8 posições | 275 (sem o corte, 347; na v418, 234) |
 | s8, da porta | 113 · 48 |
 | s8, diante dele, com o vão | 116 · 48 |
 | s8, ela | 47 · 27 |
 | s8, o canto do sudeste, a mais pesada | 129 · 57 |
 | s7 aberta, a olhar para a s8, a pior de 75 posições | 207 |
 | soleira entre a s7 e a s8, a olhar para trás | 205 a 235 (eram 285 a 311); cerca de 134 são da própria s7 |
-| corredor entre a s6 e a s7, a olhar para o norte | até 233: ali o jogo conta o jogador dentro da s6, e ela desenha-se inteira |
+| corredor entre a s6 e a s7, a olhar para o norte | até 251: ali o jogo conta o jogador dentro da s6, e ela desenha-se inteira |
 
 ## O que falta (s7 e s8)
-- **A soleira entre a s7 e a s8** continua um pouco acima de 200, pelo que se vê da própria s7. **O corredor entre a s6 e a s7** também: o mesmo corte serviria lá, mas não foi pedido.
+- **A soleira entre a s7 e a s8** continua um pouco acima de 200, pelo que se vê da própria s7. **O corredor entre a s6 e a s7** também: o corte foi tentado e desfeito. **A s6 resolvida, a olhar para a s7**, idem, desde que a sombra da máquina ficou certa.
 - **Da porta da s8**, o que mais brilha é a frase do lençol do meio, e não ele. Ele lê-se, e mexe-se; e o tanque obriga a passar por ele.
 - Celular de verdade: não medido.
+
+## O friso de SEMPRE (corredor da s8 para a s9)
+Código: `c6sempreArte.ts` (o relevo e a luz); o lugar, a palavra e a colisão, em `c6sempre.ts`. De `c6retratoMural.ts` usam-se as formas e o desenho da luz.
+- **A figura é a segunda.** A primeira (alguém a andar ao pé de uma pedra que se gasta, num friso de pontas partidas) estava bem talhada, mas lida às cegas deu CRESCER, ATRÁS e MAIS. A nova passou às cegas em esboço (SEMPRE em 1º, 55%).
+- **Cinco quadros inteiros.** Em todos, a mesma pessoa bate o mesmo pilão, sem mudar em nada; atrás dela, a mesma árvore passa de nua a brotos, a cheia, a perder as folhas, e a nua outra vez.
+- **O assunto é a pessoa, e vê-se pelo relevo e pelo tom:** ela e o pilão saem até 5 cm e são o mais claro da laje; a árvore tem 1 cm, e um terço do tom. À volta da pessoa o campo foi rebaixado, e a árvore não lhe toca.
+- **Um molde só** para os cinco: a mesma altura de pedra, a mesma luz. Uma túnica curta e cabelo curto; sem manto, nada que lembre o Escrivão.
+- **O pilão** reconhece-se pela boca larga e escura, a cintura fina, e a vara de cabeça grossa segura com as duas mãos.
+- **Os galhos são os mesmos nos cinco quadros.** Os brotos são pares de folhinhas abertas (nem flor, nem fruto); a queda tem a copa rala, meia despida, folhas no ar e um monte no chão, sem uma bola.
+- **O que não mudou:** a laje, a caixa do dado, a palavra e o lugar dela, os dois lados do corredor.
+
+## s9 · Vista Cansada
+Código: `c6vistacansadaArte.ts`; a sombra e a cal, em `src/scene/sombraLuz.ts`. O bloco `SALA`, a regra (`sombraRegra.js`), as colisões, os tempos e os textos não mudaram; o biombo corre nos mesmos 0,8 s.
+**Intenção:** um salão de leitura com as janelas muradas. A luz é a dos fogos, e o que importa é o que eles não alcançam.
+- **A sombra lê-se de que fogo vem.** Cada fogo pinta a pedra com a sua luz, que perde força com a distância e respira com a chama; onde dois se cruzam, a sombra tem dois tons, e cada uma aponta para o fogo dela.
+- **A cal** é o verde da paleta (`#7fffb0`), chapada e sem brilho. Antes caía no dourado, que é a cor da escrita acesa.
+- **O que estourava:** a pedra perto do fogo ia a branco e a vermelho, e a porta e a lousa também. Agora a luz não passa pelas luzes de verdade do motor: é a da regra, com um teto. Nada na sala é vermelho.
+- **As duas faixas irmãs.** A da porta e a do leste têm a mesma pedra alisada, a mesma altura, o mesmo peitoril e o mesmo remate, e nada mais na sala tem. Não há nelas risco, marca nem desenho.
+- **Os biombos** são lisos, com sapata de ferro; os trilhos veem-se de ponta a ponta. O frio lê-se como braseiro apagado: brasas frias, sem fuligem nova por cima.
+- **O que está alto fica encostado às paredes:** janelas, folhas e vigas. Nada novo entre um fogo e as paredes do oeste e do leste acima de 1,45 m.
+- **O fio de luz sobre a constelação** (z −13,09 a −13,00) foi fechado pelo `enigmista` em 25/12: a lâmina do norte passa agora 10 cm para lá do fogo f1 (docs/cap6/puzzles.md §10.5).
+- **O risco do vão da porta** (3 a 4 cm), do fogo do leste entre o 2º biombo e a lâmina do sul até ao vão da porta, era só de imagem: na
+  pedra, o que tapa conta meio centímetro mais (`FOLGA`, em `sombraLuz.ts`). A cal e a regra não mudaram.
+- **A frase da lâmina do norte cabe na pedra:** o espaço entre as palavras é um valor opcional da lâmina (`vao`, 0,2 em vez de 0,55 símbolo). As letras têm o tamanho das outras, com uns 18 cm de margem.
+
+## s10 · Mal Contado
+Código: `c6malcontadoArte.ts`. O bloco `SALA`, a regra, o relógio de 12 s, as colisões e os textos não mudaram.
+**Intenção:** o lugar grande do capítulo. Uma passarela entre uma máquina que conta mal e um campo de dados de pedra maiores do que uma pessoa.
+- **O campo.** Dados tombados, meio enterrados no pó, com as covas cavadas e as faces opostas a somar 7. A parede do norte passou a três pilares, e o campo segue mais 3,4 m para lá, até um claro frio com silhuetas (a colisão da parede
+  continua onde estava). Só pedra: nada os compara com coisa nenhuma.
+- **O que se conta.** As pedras dos cochos são o mais claro do pátio, em roda, sem se taparem. A calha tem beiras baixas, para não esconder o que o cocho diz.
+- **O que se segue.** Cada rastro é um rego aberto no chão até às três placas; de cada placa sai uma vareta até ao braço, e o braço tem uma garra em cada ponta, no cocho de onde tira e no cocho a que leva.
+- **O peso** está numa coluna com oito dentes e cai um dente a cada clique, nos últimos 0,25 s de cada 1,5 s. Bate no sino, fica 0,5 s no chão e **sobe à vista em 0,7 s** (de 0,5 a 1,2 s depois do sino), a tempo da batida seguinte.
+- **As frases das três lâminas cabem na pedra:** letra de 0,42 m e 0,15 símbolo entre as palavras, iguais nas três (`tamanho` e `vao`, opcionais por lâmina; sem eles, 0,5 e 0,55, como em todas as outras). Margem de 17 a 18 cm.
+- **A porta** dá para um fecho frio enquanto a s11 não existe.
+
+## O custo da s9 e da s10 (desenhos · mil triângulos)
+| vista | custo |
+|---|---|
+| s9, da entrada | 117 · 26,9 |
+| s9, a porta | 70 · 18,5 |
+| s9, a parede do leste | 23 · 17,8 |
+| s9, o meio | 50 · 21,6 |
+| s9, a frase certa, de perto | 64 · 18,5 |
+| s9, a frase certa, de longe | 148 · 66,1 |
+| s9, a constelação | 24 · 18,5 |
+| s9, aberta para a s10, a pior de 67 posições | 236 (sem o corte, 345; 5 posições passam de 200, todas a olhar da ponta do leste para a porta do oeste, com a s8 e a s10 à vista) |
+| s10, da entrada | 100 · 38,3 |
+| s10, o campo, da passarela | 47 · 49,5 |
+| s10, o pátio | 60 a 92 · 37,5 a 52,1 |
+| s10, o campo visto do oeste, com a porta da s9 | 104 · 56,1 |
+| s10, a pior de 58 posições, com a s9 à vista | 172 |
+| s8 vista da s9, a pior de 72 posições | 181 (sem o corte, 280) |
+
+**A sombra ponto a ponto, no celular.** Medido a 844 × 390, sombras baixas, desenho por software (o custo de uma passada da cena):
+| | s9 na forma simples | s9 agora | s6, s7 e s8 |
+|---|---|---|---|
+| a passada toda | 16 a 20 ms | 41 a 47 ms | 59 a 81 ms |
+| só a sombra e a luz dos fogos | 2 a 4 ms | 6 a 11 ms | |
+
+Não ficou mais barata do que era: antes a conta cobria só o chão e as duas faixas, e escurecia; agora é ela que ilumina a sala toda, no lugar das luzes do motor. Baixou-se o que dava sem mudar a regra: percorrem-se só os fogos que
+ardem e o que tapa agora, nada onde a pedra está de costas para o fogo, e uma divisão por fogo em vez de uma por caixa (de cerca de 11 para 9 ms). A sala fica, mesmo assim, abaixo das vizinhas.
+
+## O que falta (s9 e s10)
+- **Aparelho de verdade:** a sombra ponto a ponto só foi medida em software.
+- **De dentro da s9, com a porta da s10 aberta,** ao pé da parede do sul, veem-se três salas de uma vez, e cinco posições passam dos 200 desenhos.

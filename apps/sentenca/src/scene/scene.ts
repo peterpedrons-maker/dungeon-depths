@@ -5,6 +5,7 @@
 // variáveis daqui; o createScene continua sendo o dono do estado e do laço.
 
 import './luz'; // (primeiro: ajusta os pedaços de shader antes de qualquer material, §268)
+import { sombraDoQueSeCorta } from './corteSombra';
 import { aguaCena, sentinelaDaAgua } from './agua';
 import * as THREE from 'three';
 import { makePuffs } from './puffs';
@@ -256,6 +257,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.BasicShadowMap;
   renderer.shadowMap.autoUpdate = false;
+  sombraDoQueSeCorta(renderer); // (o que uma sala corta do desenho continua a fazer sombra)
 
   // sala (com textura de profundidade, usada pro contorno) e dado/pedra do HUD
   const rt = new THREE.WebGLRenderTarget(64, 64, {

@@ -3,7 +3,7 @@
 import { T, tx, type Tx } from '../i18n';
 
 export const ROOM_NAMES: Record<string, Tx> = {
-  // ── CAPÍTULO 6 (narrador, docs/cap6/textos.md; as outras sete entram com as salas) ──
+  // ── CAPÍTULO 6 (narrador, docs/cap6/textos.md; as outras cinco entram com as salas) ──
   'Papel em Pé': T('Folha de Rosto', 'Title Page', 'Portada'), // (s1)
   'Por um Triz': T('Loja de Louça', 'China Shop', 'Cristalería'), // (s2)
   'Boca Fechada': T('Bico Calado', "Mum's the Word", 'Punto en Boca'), // (s3)
@@ -12,6 +12,8 @@ export const ROOM_NAMES: Record<string, Tx> = {
   'Corrente de Ar': T('Horário de Visita', 'Visiting Hours', 'Horario de Visitas'), // (s6)
   'Letra Miúda': T('Letra Miúda', 'Fine Print', 'Letra Chica'), // (s7)
   'Lá no Fundo': T('Roupa no Varal', 'Laundry Day', 'Ropa Tendida'), // (s8)
+  'Vista Cansada': T('Dor de Cabeça', 'Headache', 'Dolor de Cabeza'), // (s9)
+  'Mal Contado': T('Cemitério de Elefantes', 'Elephant Graveyard', 'Cementerio de Elefantes'), // (s10)
   // ── CAPÍTULO 5 (narrador, docs/cap5/textos.md) ──
   'Pedra Molhada': T('Piso Molhado', 'Wet Floor', 'Piso Mojado'),
   'Escorregão': T('Joelho Ralado', 'Skinned Knee', 'Rodilla Raspada'),

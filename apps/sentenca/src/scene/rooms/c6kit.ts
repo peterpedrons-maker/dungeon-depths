@@ -38,6 +38,8 @@ export interface LaminaDef {
   alto: number;
   palavras: string[]; // [] = lisa: nunca foi dita
   nivel?: number; // a altura da escrita (m; padrão 1,9)
+  vao?: number; // o espaço entre as palavras, em símbolos (sem ele, o de toda a escrita da Casa: 0,55): para a frase que não caberia na pedra
+  tamanho?: number; // a altura das letras (m; sem ele, até 0,5, conforme o comprimento da pedra)
 }
 export const ESPESSURA = 0.14;
 export const caixaLamina = (l: LaminaDef): number[] => (l.eixo === 'x' ? [l.c - ESPESSURA / 2, l.y0 ?? 0, l.de, l.c + ESPESSURA / 2, (l.y0 ?? 0) + l.alto, l.ate] : [l.de, l.y0 ?? 0, l.c - ESPESSURA / 2, l.ate, (l.y0 ?? 0) + l.alto, l.c + ESPESSURA / 2]);
@@ -52,7 +54,7 @@ export interface Lamina {
 }
 // (chamar DEPOIS do `kit.bake()`: ela some inteira quando não é)
 // (`o`: a sala que veste as lâminas de outro jeito: a pele, e a forma, que não pode sair da caixa)
-export function lamina(kit: Kit, l: LaminaDef, seed: number, ocupado?: () => boolean, luz?: Luz6, o: { pele?: Pedra6; forma?: (w: number, h: number, d: number) => THREE.BufferGeometry } = {}): Lamina {
+export function lamina(kit: Kit, l: LaminaDef, seed: number, ocupado?: () => boolean, luz?: Luz6, o: { pele?: Pedra6; letra?: [number, number]; forma?: (w: number, h: number, d: number) => THREE.BufferGeometry } = {}): Lamina {
   const c = caixaLamina(l);
   const box = caixa(c);
   const solido = caixa(c);
@@ -99,15 +101,15 @@ export function lamina(kit: Kit, l: LaminaDef, seed: number, ocupado?: () => boo
   // a frase, dos dois lados, repetida ao longo dela com um vão largo (docs/cap6/textos.md §3.1, regra 8)
   if (l.palavras.length) {
     const L = l.ate - l.de;
-    const S = Math.min(0.5, (L * 0.85) / (l.palavras.length * 1.12));
+    const S = l.tamanho ?? Math.min(0.5, (L * 0.85) / (l.palavras.length * 1.12));
     const n = Math.max(1, Math.floor(L / (l.palavras.length * S * 1.12 + 2.4)));
     for (let k = 0; k < n; k++) {
       const a = l.de + ((k + 0.5) * L) / n;
       for (const lado of [-1, 1]) {
         const p = l.eixo === 'x' ? [l.c + lado * (ESPESSURA / 2 + 0.012), a, lado, 0] : [a, l.c + lado * (ESPESSURA / 2 + 0.012), 0, lado];
-        const ins = kit.inscribe({ words: l.palavras, x: p[0], y: (l.y0 ?? 0) + (l.nivel ?? 1.9), z: p[1], nx: p[2], nz: p[3], size: S, age: 0.12, seed: seed + k * 2 + (lado > 0 ? 1 : 0) });
-        if (luz) for (const q of ins.panels) letras.push(emCinza(q.mat, 1.5));
-        apagada(ins, corpo, some, !!luz);
+        const ins = kit.inscribe({ words: l.palavras, x: p[0], y: (l.y0 ?? 0) + (l.nivel ?? 1.9), z: p[1], nx: p[2], nz: p[3], size: S, vao: l.vao, age: 0.12, seed: seed + k * 2 + (lado > 0 ? 1 : 0) });
+        if (luz) for (const q of ins.panels) letras.push(emCinza(q.mat, ...(o.letra ?? ([1.5] as const))));
+        apagada(ins, corpo, some, !!luz, !!o.letra);
       }
     }
     if (luz) {
@@ -150,12 +152,14 @@ export function lamina(kit: Kit, l: LaminaDef, seed: number, ocupado?: () => boo
   return { id: l.id, risc, box, corpo, anda, rects: () => (e ? [[c[0], c[2], c[3], c[5], c[4], c[1] > 0.1 ? c[1] : undefined] as Rect] : []) };
 }
 // as malhas da frase vão com o corpo; a cópia escura fica no lugar dela enquanto a coisa não é
-export function apagada(ins: Inscription, corpo: THREE.Group, some: THREE.Group, cinza = false) {
+export function apagada(ins: Inscription, corpo: THREE.Group, some: THREE.Group, cinza = false, aoFogo = false) {
   for (const { mesh, mat } of ins.panels) {
     corpo.add(mesh);
     const m = new THREE.Mesh(mesh.geometry, mat.clone());
     (m.material as THREE.MeshLambertMaterial).color.multiplyScalar(0.35);
     (m.material as THREE.MeshLambertMaterial).emissive.multiplyScalar(0.15);
+    // (a cópia do material traz a marca de já estar em cinza, mas não a conta: à luz fria não se nota; ao pé do fogo, a marca saía castanha. Só onde a sala o pede, para as outras ficarem iguais)
+    if (aoFogo) (m.material as THREE.Material).userData.cinza6 = false;
     if (cinza) emCinza(m.material as THREE.MeshLambertMaterial);
     m.position.copy(mesh.position);
     m.quaternion.copy(mesh.quaternion);

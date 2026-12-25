@@ -2862,6 +2862,39 @@ Nada a resolver: a saída está aberta. Pare a menos de 6 m do Contador e olhe p
 sudoeste; a 3 m, para de escrever. Nas seis casas ao lado dela, a giz: **VOCÊ ESCREVER AGENTE** ou **VOCÊ QUEM** (NINGUÉM), **VOCÊ LEMBRAR** (EU ESQUECER), **VOCÊ VIVER** (devolve a pergunta), **VOCÊ NOME** (a mão fica no ar). Afaste-se 4,5 m e
 olhe a parede dela: a palavra que ela começa vira um ponto.
 
+### Cap. 6, s9 — Vista Cansada, «Dor de Cabeça» (luz e escuro; faixa 4; `?cap6=1&ir=vistacansada`; `tools/verify_c6_vistacansada.mjs`)
+A frase da porta foi escrita em cal na faixa lisa do oeste, dos dois lados dela: **ACENDER FOGO ENTÃO NUNCA** | porta | **ABRIR PORTA CONFIRMADO**. Só se lê, e só vale, onde nenhum fogo chega. NUNCA são duas metades, NÃO e SEMPRE (SEMPRE aprende-se no friso do corredor que vem da s8): o que abre é o NÃO à
+luz e o SEMPRE no escuro.
+
+A solução:
+1. Empurre os três biombos: o de perto da porta para a **3ª** parada a contar do norte; o do meio para a ponta do **oeste**; o do leste para a ponta do **norte**.
+2. Com o **FOGO (3)**, acenda o braseiro frio, no canto do nordeste.
+3. Com o **NÃO (6)**, risque a lâmina do norte (EU VER TODOS MEMÓRIA) e recolha com o **DE NOVO (1)**: o eco a segura.
+4. Com o **NÃO (6)**, risque o fogo do braseiro do norte, ao lado dessa lâmina.
+5. A parede diz **SEMPRE ABRIR PORTA CONFIRMADO**. **Tente abrir.**
+
+Por quê: juntar sombra faz a parede dizer NUNCA ABRIR PORTA CONFIRMADO, e a Casa recusa. Falta luz só em cima do NÃO, e nenhum dos quatro fogos acesos a dá: dá-a o que está frio, pela lâmina riscada.
+
+**A gema 2 (a constelação C12):** na parede do leste, também em cal, três linhas brancas partidas, em dois grupos. O que falta nas linhas são os pontos. Na lousa do sul (NINGUÉM DIZER NOME CONFIRMADO), tire os tampões onde a linha branca falta.
+1. O frio tem de estar apagado (aberta a porta, ele se apaga sozinho; antes dela, a argola recusa e o esfria).
+2. O grupo do norte: o biombo do meio na **2ª** parada (o do leste, em qualquer uma); risque o braseiro do meio da sala e o do leste. **Palavra da esquerda:** em cima, o furo da direita; no meio, o da esquerda; embaixo, o da esquerda.
+3. O grupo do sul: o biombo do meio na ponta do oeste; risque o braseiro do sul e o do leste. **Palavra da direita:** em cima, o da direita; no meio, o do centro e o da direita; embaixo, o da direita.
+4. O nicho ao lado se abre sozinho.
+
+### Cap. 6, s10 — Mal Contado, «Cemitério de Elefantes» (a corrente da Casa; faixa 4; `?cap6=1&ir=malcontado`; `tools/verify_c6_malcontado.mjs`)
+A porta: **QUATRO DIZER VERDADE ENTÃO ABRIR PORTA CONFIRMADO**. Cada um dos quatro cochos tem de ter as pedras que diz ter: **1, 1, 2 e 3** (do mais alto ao mais baixo); começam com 4, 1, 3 e 0. A cada batida do sino a luz corre por dois rastros, e cada
+placa leva uma pedra de um cocho para outro, ou para o campo. Só se pode cortar.
+- **Leste:** 3º → 4º · 2º → campo · 2º → 3º. **Oeste:** 4º → campo · 1º → 2º · 1º → 3º.
+
+A solução, em cinco batidas:
+1. Se a máquina já andou, puxe a argola (a recusa enche os cochos). Risque logo o **sino** com o **NÃO (6)** e recolha com o **DE NOVO (1)**: tudo para.
+2. Corte o rastro do **leste** junto do sino e passe-o para o eco; com o dado, corte o do **oeste** entre a 2ª e a 3ª placa. **Uma batida** (3, 2, 3, 0).
+3. Recolha o dado. **Uma batida** com o oeste inteiro (1, 3, 4, 0).
+4. Corte o rastro do **oeste** junto do sino e passe-o para o eco; com o dado, corte o do **leste** entre a 1ª e a 2ª placa. **Duas batidas** (1, 3, 2, 2).
+5. Recolha o dado. **Uma batida** com o leste inteiro: **1, 1, 2, 3**. Antes da seguinte, risque o sino ou vá à argola. **Tente abrir.**
+
+Por quê: o 4º só recebe do 3º, e a 1ª placa do oeste joga fora o que ele tiver. Com ele vazio ela não faz mal; por isso o oeste faz antes tudo o que tem a fazer.
+
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
 | # | Quando | Glifo | Resposta certa (as outras opções) |

@@ -30,6 +30,7 @@ export interface InscribeOpts {
   chalk?: boolean; // escrita A GIZ, à mão (os títulos dos autos, a acusação do altar): sem sulco, sem cal e sem brilho; branco frio e falhado
   longe?: number; // a grossura do traço (2 a 4; o comum é 2,5): (com `chalk`, cap. 5) giz para se ler a 30 m: o traço firme (as passadas quase no mesmo lugar, para os pontos e os anéis não se fecharem) e quase sem falhas
   lead?: boolean; // ornamento de ABERTURA: um losango talhado antes da 1ª palavra (marca onde a frase começa; não é palavra)
+  vao?: number; // o espaço entre as palavras, em símbolos (0,55 por omissão)
   raso?: boolean; // (cenógrafo, §246) TALHADO RASO, à mão, sem cal: o risco de quem não era pedreiro (o boato riscado na pedra). Sulco fino, o traço na cor da pedra raspada, falhado
 }
 
@@ -327,7 +328,7 @@ export function makeInscription(group: THREE.Group, o: InscribeOpts, surfaces: T
   const seed = o.seed ?? 7;
   const ry = Math.atan2(o.nx, o.nz);
   const pxm = size / CELL; // metros por pixel
-  const GAP = size * 0.55; // espaço entre palavras
+  const GAP = size * (o.vao ?? 0.55); // espaço entre palavras
 
   interface Item {
     id: string | null;

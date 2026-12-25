@@ -9,17 +9,20 @@
 //     próxima, no mesmo passo do dado; ao chegar, `disparar()`.
 //  4. DURA enquanto o dado está na ponta; recolhido, apaga (e os pulsos dele somem). Recolhido com o DE NOVO na mão, o ECO segura o rastro inteiro
 //     (eco.ts chama `entaoEcoNasce`): no máximo dois rastros, o do dado e o do eco. A recusa e o recomeçar da sala apagam os dois.
+//  4b. OS RASTROS DA CASA (`Room.rastrosDaCasa`): ligados desde sempre, na sala em que o jogador está. O CORTE: numa sala com `nao`, cada trecho de cada rastro se
+//     risca (`entaoCortes`, que nao.ts junta às coisas da sala): a luz não passa ali enquanto o dado (ou o eco) está nele. Sem `nao`, nada disto existe.
 //  5. O dado de ENTÃO não pesa nem acende: para a sala é um dado parado com a face 5 (as peças perguntam pela face 2 ou 3).
 // O tempo é o do jogo (`T`, somado a cada quadro: a pausa o para). O desenho (a fita de luz no chão, o pulso, os anéis) é um esboço legível: o fino é
 // do cenógrafo (ENTAO_COR); os sons (`sfx.entao`, `entaoCorre`, `entaoLuz`): docs/cap5/som.md.
 import * as THREE from 'three';
 import { FOG_PARS, fogFade, fxClock, fxDim, share, withFog } from '../fx';
-import { MAX_RASTRO, VEL, acontece, chega, empurrao, mesmaChegada, type Pulso, type Rastro } from '../entaoRegra';
+import { MAX_RASTRO, VEL, acontece, caixaDoTrecho, chega, empurrao, mesmaChegada, semCortados, type Pulso, type Rastro } from '../entaoRegra';
+import { naoEm, naoNega } from './nao';
 import type { EntaoSom } from '../audioCap5';
-import type { DieState, Parada, Room } from '../types';
+import type { DieState, Parada, Riscavel, Room } from '../types';
 
 export const ENTAO_FACE = 5;
-export const ENTAO_COR = { dado: '#b9a4ff', eco: '#cfcfb8', pulso: '#ffffff' };
+export const ENTAO_COR = { dado: '#b9a4ff', eco: '#cfcfb8', casa: '#d9d2bd', pulso: '#ffffff' };
 const RAIO = 0.45;
 const ALCANCE = 16; // de quão longe se mira uma parada para empurrar (m)
 
@@ -55,6 +58,10 @@ interface Fita {
 let cx: EntaoInit | null = null;
 let T = 0;
 const vivos: (Vivo | null)[] = [null, null]; // 0 = o do dado, 1 = o do eco
+// (os da Casa: os índices 2, 3... de `pulsos[].r`. Só os da sala em que o jogador está)
+let casa: { room: number; vs: Vivo[]; fitas: Fita[] } | null = null;
+const rastro = (r: number): Vivo | null => (r < 2 ? vivos[r] : (casa?.vs[r - 2] ?? null));
+const todos = (): (Vivo | null)[] => [...vivos, ...(casa?.vs ?? [])];
 let pulsos: Pulso[] = [];
 const antes = new Map<number, Map<string, boolean>>(); // sala → id → `ativa()` no último quadro (só as salas com um rastro vivo)
 const disparos = new Map<number, number>();
@@ -82,6 +89,7 @@ function fita(cor: string): Fita {
     uAte: { value: 0 },
     uSome: { value: 0 },
     uP: { value: new Array(PULSOS_FITA).fill(-99) },
+    uCorte: { value: new THREE.Vector4(-9, -9, -9, -9) }, // (os trechos riscados: do metro x ao y, do z ao w)
   });
   const mat = share(
     new THREE.ShaderMaterial({
@@ -91,7 +99,7 @@ function fita(cor: string): Fita {
       attribute vec2 aSU; varying vec2 vSU; varying float vF;
       void main(){ vSU = aSU; vec4 mv = modelViewMatrix * vec4(position, 1.0); vF = ${fogFade('-mv.z')}; gl_Position = projectionMatrix * mv; }`,
       fragmentShader: `
-      uniform float uT; uniform float uDim; uniform vec3 uCor; uniform vec3 uPulsoCor; uniform float uAte; uniform float uSome; uniform float uP[${PULSOS_FITA}];
+      uniform float uT; uniform float uDim; uniform vec3 uCor; uniform vec3 uPulsoCor; uniform float uAte; uniform float uSome; uniform float uP[${PULSOS_FITA}]; uniform vec4 uCorte;
       varying vec2 vSU; varying float vF;
       float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
       void main(){
@@ -107,6 +115,8 @@ function fita(cor: string): Fita {
         float on = a < 0.075 && d > 0.74 ? 0.85 : 0.0;
         // e um fio fraco no meio, pontilhado, para o caminho se ver inteiro
         if (a < 0.012 && fract(s / 0.08) < 0.5) on = max(on, 0.5);
+        // (riscado: dele só ficam uns pontos)
+        if ((s > uCorte.x && s < uCorte.y) || (s > uCorte.z && s < uCorte.w)) on = a < 0.02 && fract(s / 0.24) < 0.17 ? 0.4 : 0.0;
         float p = 0.0;
         for (int i = 0; i < ${PULSOS_FITA}; i++) {
           float k = uP[i] - s; // atrás da cabeça do pulso
@@ -230,6 +240,7 @@ export function initEntao(o: EntaoInit) {
   cx = o;
   T = 0;
   vivos[0] = vivos[1] = null;
+  casa = null;
   pulsos = [];
   antes.clear();
   disparos.clear();
@@ -285,9 +296,62 @@ function apaga(i: 0 | 1, som = true) {
     desliza = null;
   }
 }
+// ── OS DA CASA ── nascem com a sala em que ele entra, e somem com ela
+function daCasa() {
+  const ri = cx!.curRoom;
+  if (casa?.room === ri) return;
+  if (casa) {
+    pulsos = pulsos.filter((p) => p.r < 2);
+    for (const f of casa.fitas) {
+      cx!.scene.remove(f.m);
+      f.m.geometry.dispose();
+    }
+    casa = null;
+  }
+  const rs = cx!.rooms[ri]?.entao ? cx!.rooms[ri].rastrosDaCasa?.() : undefined;
+  if (!rs?.length) return;
+  casa = { room: ri, vs: [], fitas: [] };
+  for (const ids of rs) {
+    const ps = ids.map((id) => acha(ri, id)!.ponto);
+    const ds = ps.slice(1).map((p, k) => p.distanceTo(ps[k]));
+    const f = fita(ENTAO_COR.casa);
+    cx!.scene.add(f.m);
+    talha(f, ri, ps, ds);
+    casa.vs.push({ room: ri, ids: [...ids], ds });
+    casa.fitas.push(f);
+  }
+}
+// ── O CORTE ── (docs/REGRAS_FACES.md §3.2) o que se risca de cada rastro vivo da sala: um trecho de cada vez
+const idCorte = (r: number, k: number) => `_r${r}.${k}`;
+export function entaoCortes(ri: number): Riscavel[] {
+  const out: Riscavel[] = [];
+  todos().forEach((v, r) => {
+    if (!v || v.room !== ri) return;
+    for (let k = 0; k + 1 < v.ids.length; k++) {
+      const [a, b] = [acha(ri, v.ids[k])?.ponto, acha(ri, v.ids[k + 1])?.ponto];
+      if (!a || !b) continue;
+      const c = caixaDoTrecho(a, b);
+      out.push({
+        id: idCorte(r, k),
+        caixa: { min: new THREE.Vector3(c[0], c[1], c[2]), max: new THREE.Vector3(c[3], c[4], c[5]) },
+        alvo: new THREE.Vector3((c[0] + c[3]) / 2, a.y + 0.06, (c[2] + c[5]) / 2),
+        riscar: () => {},
+      });
+    }
+  });
+  return out;
+}
+const riscavel = (ri: number) => !!cx?.rooms[ri]?.nao;
+const cortado = (r: number, k: number) => {
+  const v = rastro(r);
+  return !!v && riscavel(v.room) && ((r === 1 && naoNega(v.room)) || naoEm(v.room).riscada(idCorte(r, k)));
+};
+const calada = (ri: number, id: string) => riscavel(ri) && naoEm(ri).riscada(id);
+
 // a sala `idx` recomeçou (a recusa, o recomeçar): os dois rastros dela se apagam e a conta zera. Sem `idx`, tudo (o jogo novo)
 export function entaoLimpar(idx?: number) {
   for (const i of [0, 1] as const) if (vivos[i] && (idx === undefined || vivos[i]!.room === idx)) apaga(i, false);
+  pulsos = pulsos.filter((p) => p.r < 2 || (idx !== undefined && casa?.room !== idx)); // (a luz que corria nos da Casa também se apaga)
   if (idx === undefined) {
     disparos.clear();
     antes.clear();
@@ -432,8 +496,9 @@ export function entaoEmpurra(id: string | null = mira): boolean {
 // ── A CADEIA ──
 const soma = (ri: number) => disparos.set(ri, (disparos.get(ri) ?? 0) + 1);
 function nasce(ri: number, id: string, t: number, som = true) {
-  const rs = vivos.map((v) => (v && v.room === ri ? v : null));
-  const novos = acontece(rs, id, t);
+  if (calada(ri, id)) return;
+  const rs = todos().map((v) => (v && v.room === ri ? v : null));
+  const novos = semCortados(acontece(rs, id, t), cortado);
   if (!novos.length) return;
   if (pulsos.length + novos.length > 200) return; // (uma trava: nenhuma sala chega perto)
   pulsos.push(...novos);
@@ -458,13 +523,14 @@ function corre() {
     }
     if (q < 0) return;
     const [p] = pulsos.splice(q, 1);
-    const v = vivos[p.r];
+    const v = rastro(p.r);
     if (!v) continue;
     const id = v.ids[p.k + 1];
+    if (calada(v.room, id)) continue;
     const pa = acha(v.room, id);
     if (!pa) continue;
     // (dois pulsos que chegam à mesma peça no mesmo instante são um só: ela acontece uma vez; sem isto, um rastro que volta sobre si dobrava a cada volta)
-    pulsos = pulsos.filter((o) => !mesmaChegada(o, p, vivos));
+    pulsos = pulsos.filter((o) => !mesmaChegada(o, p, todos()));
     const ch = chega(pa.tipo, pa.ativa?.() ?? false);
     if (ch === 'para') continue;
     if (pa.tipo !== 'marco') {
@@ -485,7 +551,7 @@ function corre() {
 // a vigia: a borda de desligada para ligada, nas salas com um rastro vivo (a sala que passa a ser vigiada começa pelo que ela é agora)
 function vigia() {
   const salas = new Set<number>();
-  for (const v of vivos) if (v) salas.add(v.room);
+  for (const v of todos()) if (v) salas.add(v.room);
   for (const ri of [...antes.keys()]) if (!salas.has(ri)) antes.delete(ri);
   for (const ri of salas) {
     let m = antes.get(ri);
@@ -507,7 +573,7 @@ function luzSoa() {
   let n = 0;
   let lado = 0;
   for (const p of pulsos) {
-    const v = vivos[p.r];
+    const v = rastro(p.r);
     if (!v || v.room !== cx!.curRoom) continue;
     const [a, b] = [acha(v.room, v.ids[p.k]), acha(v.room, v.ids[p.k + 1])];
     if (!a || !b) continue;
@@ -562,6 +628,8 @@ export function entaoTick(dt: number) {
     const p = acha(v.room, v.ids[v.ids.length - 1]);
     if (p) cx.dieP.x = p.ponto.x + (treme > 0 ? Math.sin(treme * 70) * 0.025 : 0);
   }
+  daCasa();
+  pulsos = semCortados(pulsos, cortado);
   vigia();
   corre();
   if (dt > 0) luzSoa();
@@ -570,11 +638,22 @@ export function entaoTick(dt: number) {
     miraT = 0.05;
     mira = procuraMira();
   }
-  for (const i of [0, 1] as const) {
-    const w = vivos[i];
-    const ps = fitas[i].u.uP.value as number[];
+  for (let i = 0; i < 2 + (casa?.vs.length ?? 0); i++) {
+    const w = rastro(i);
+    const u = (i < 2 ? fitas[i] : casa!.fitas[i - 2]).u;
+    const ps = u.uP.value as number[];
     ps.fill(-99);
     if (!w) continue;
+    if (riscavel(w.room)) {
+      const c = [-9, -9, -9, -9];
+      let m = 0;
+      for (let k = 0, s = 0; k < w.ds.length; s += w.ds[k++])
+        if (m < 4 && cortado(i, k)) {
+          c[m++] = s + 0.2;
+          c[m++] = s + w.ds[k] - 0.2;
+        }
+      (u.uCorte.value as THREE.Vector4).fromArray(c);
+    }
     let n = 0;
     for (const p of pulsos) {
       if (p.r !== i || n >= PULSOS_FITA) continue;
@@ -607,7 +686,7 @@ export const entaoEm = (idx: number) => ({
   rastro: vivos[0]?.room === idx ? vivos[0].ids : null,
   rastroEco: vivos[1]?.room === idx ? vivos[1].ids : null,
   disparos: disparos.get(idx) ?? 0,
-  luzes: pulsos.reduce((n, p) => n + (vivos[p.r]?.room === idx ? 1 : 0), 0),
+  luzes: pulsos.reduce((n, p) => n + (rastro(p.r)?.room === idx ? 1 : 0), 0),
 });
 
 // (testes: __mdd.entao())
@@ -616,6 +695,7 @@ export function entaoDebug() {
     T: +T.toFixed(3),
     dado: vivos[0] && { sala: vivos[0].room, ids: [...vivos[0].ids], ds: vivos[0].ds.map((d) => +d.toFixed(3)) },
     eco: vivos[1] && { sala: vivos[1].room, ids: [...vivos[1].ids], ds: vivos[1].ds.map((d) => +d.toFixed(3)) },
+    casa: casa && casa.vs.map((v) => ({ ids: [...v.ids], ds: v.ds.map((d) => +d.toFixed(3)) })),
     pulsos: pulsos.map((p) => ({ ...p })),
     deslizando: desliza && { id: desliza.id, feito: +desliza.feito.toFixed(2) },
     mira,

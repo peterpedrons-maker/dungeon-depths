@@ -37,6 +37,8 @@ export const GEMS: { id: string; chapter: number; room: string; where: string }[
   { id: 'seguir', chapter: 5, room: 'O Fogo que Corre', where: 'o nicho ao lado da entrada (cap. 1, a volta; só depois do Deslizar): a frase que o SEGUIR do alto da entrada começava, ACENDER UM ENTÃO ACENDER TODOS TEMPO; os nove braseiros ao mesmo tempo com um só da mão, o do meio da frente, e o dado empurrado canaleta acima até os três altos' },
   // (docs/cap6/puzzles.md §7) a 1ª do capítulo 6 (a «gema 1» da planta): a exceção, em «Corrente de Ar» (só com ?cap6=1)
   { id: 'visita', chapter: 6, room: 'Corrente de Ar', where: 'o canto atrás da lâmina baixa (cap. 6, s6): ela diz TODOS IR CONFIRMADO, e atrás dela mora um que não vai; entra-se pelo lado, com a comprida riscada, e no avesso a frase tem dois lugares para o giz: TODOS MENOS UM IR' },
+  // (docs/cap6/puzzles.md §10) a 2ª do capítulo 6 (a «gema 2» da planta): a constelação C12, em «Vista Cansada» (só com ?cap6=1)
+  { id: 'c12', chapter: 6, room: 'Vista Cansada', where: 'o nicho da parede sul (cap. 6, s9), a constelação C12: na parede do leste, em cal, três linhas brancas partidas, que só se veem no escuro; os pontos são o que não está escrito, e na lousa do nicho cada ponto é um furo sem tampão' },
 ];
 
 // quantas faces estão completas com n gemas

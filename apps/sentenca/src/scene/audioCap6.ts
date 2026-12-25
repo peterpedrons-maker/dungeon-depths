@@ -168,6 +168,69 @@ function maquina6(M: Mesa, key: string, vol: number, p: number) {
   }
 }
 
+// (s10, «Mal Contado») A MÁQUINA QUE CONTA. Anda sozinha, para sempre, a cada 12 s: tudo escuro e curto, e, depois de quatro batidas, um pouco mais baixo (volta inteiro se ela
+// ficou um minuto sem bater: ninguém ali). Cada som conta só o que se vê: o peso, a luz, o braço, a pedra. Nenhum sabe se a conta está certa.
+// (`lugar4`, chaves c6conta...: é o lugar que anda, não uma resposta ao jogador)
+const contas = new WeakMap<Mesa, { em: number; n: number }>();
+function maquina10(M: Mesa, key: string, vol: number, pan: number) {
+  let C = contas.get(M);
+  if (!C) contas.set(M, (C = { em: -99, n: 0 }));
+  const [que, n] = key.split('_');
+  if (que === 'contaSino' || que === 'contaSurdo') {
+    C.n = M.now - C.em > 60 ? 0 : C.n + 1;
+    C.em = M.now;
+  }
+  const v = vol * (1 - 0.3 * Math.max(0, Math.min(1, (C.n - 3) / 3)));
+  const p = lado(pan, 0.75);
+  switch (que) {
+    // o peso desce pela coluna: um dente a cada segundo e meio, cada um um nada mais grave que o de cima (de ouvido se sabe se falta muito). O de cima é o 0
+    case 'contaDente': {
+      const r = 1 - 0.035 * +n;
+      M.s('maq_tecla', 0.07 * v, 0.6 * r, 0, 0.35, p, 1500);
+      M.s('put1', (0.08 - 0.003 * +n) * v, 0.62 * r, 0.01, 0.35, p, 900);
+      return;
+    }
+    // o sino baixo: o bronze rachado, uma oitava abaixo e abafado. Curto e torto: não é o da praça, que é claro e canta. E a corrente ergue o peso
+    case 'contaSurdo': // (riscado, ele não é sino: o peso bate na pedra, e nada parte)
+    case 'contaSino':
+      if (que === 'contaSino') M.s('sino_rachado', 0.24 * v, 0.5, 0, 0.45, p, 1100);
+      M.s('c4_pedra', 0.12 * v, 0.62, 0, 0.3, p, 700);
+      M.t('chain_run', 0.05 * v, 0.72, 0.5, 0.35, p, 1200, 2.8, 0.8);
+      return;
+    // o braço ergue uma pedra (`n` = quantos décimos de segundo ela viaja) e ela corre pela calha
+    case 'contaBraco': {
+      const d = +n / 10;
+      M.s('locked', 0.085 * v, 0.72, 0, 0.25, p, 1500);
+      parte(M, 'c6_pedra', 'pousa', 0.1 * v, 1.9, 0.08, 0.25, p, 2600);
+      M.t('roll', 0.11 * v, 1.5, 0.2 * d, 0.3, p, 950, 0.4, 0.68 * d);
+      return;
+    }
+    // o cocho está vazio: o mesmo braço, e nada na ponta
+    case 'contaNada':
+      M.s('locked', 0.08 * v, 0.72, 0, 0.25, p, 1500);
+      M.s('maq_tecla', 0.05 * v, 0.95, 0.16, 0.25, p, 2200);
+      return;
+    case 'contaCocho': // no meio das outras: um toque de pedra miúda
+      parte(M, 'c6_pedra', 'pousa', 0.36 * v, 1.45, 0, 0.3, p, 3000);
+      M.s('conta', 0.1 * v, 0.6, 0.05, 0.3, p, 2200);
+      return;
+    case 'contaCampo': // no campo: longe das outras, na terra; quica duas vezes, e o lugar fica com ela
+      parte(M, 'c6_pedra', 'cai', 0.25 * v, 0.92, 0, 0.8, p, 1500);
+      parte(M, 'c6_pedra', 'pousa', 0.12 * v, 1.1, 0.36, 0.85, p, 1300);
+      parte(M, 'c6_pedra', 'pousa', 0.07 * v, 1.2, 0.6, 0.9, p, 1100);
+      M.s('step_rubble_l', 0.09 * v, 0.8, 0.08, 0.7, p, 1700);
+      return;
+    case 'contaEnche': // a Casa torna a encher: as oito pedras, dos dois lados
+      M.t('roll', 0.3 * v, 1.1, 0, 0.45, 0, 700, 0.4, 0.9);
+      for (let i = 0; i < 8; i++) parte(M, 'c6_pedra', 'pousa', (0.36 - 0.02 * i) * v, 1.3 + 0.12 * (i % 3), 0.1 + 0.11 * i, 0.4, [-0.55, -0.5, 0.2, -0.6, 0.55, 0.25, -0.5, 0.2][i], 2600);
+      return;
+    case 'contaPara': // a porta abriu: o peso assenta onde estava e a corrente fica frouxa. Dali em diante, nada mais bate
+      M.t('c5_correntes', 0.16 * v, 0.72, 0.9, 0.5, p, 1800, 1.8, 0.9);
+      M.s('c4_pedra', 0.22 * v, 0.56, 1.25, 0.5, p, 700);
+      return;
+  }
+}
+
 export function cap6(M: Mesa, key: string, v: number, pan: number) {
   if (key.startsWith('lei')) return maquina6(M, key, v, lado(pan, 0.65));
   const p = lado(pan, 0.65);
@@ -229,6 +292,33 @@ export function cap6(M: Mesa, key: string, v: number, pan: number) {
       M.n('voice_oohs', 57, 0.55, 0.085 * v, { fadeIn: 0.35, hold: 0.7, fadeOut: 1.5, verb: 0.7, pan: p - 0.25 });
       M.n('voice_oohs', 64, 0.95, 0.055 * v, { fadeIn: 0.35, hold: 0.5, fadeOut: 1.6, verb: 0.7, pan: p + 0.25 });
       return;
+    // ── s9 («Vista Cansada»): o biombo corre uma parada no trilho (0,8 s) e para. Só o grave da pedra lisa, sem arrasto; o fim é que conta: ela encosta, e o trilho de ferro responde
+    case 'biombo':
+      M.t('c5_polida', 0.24 * v, 0.62, 0, 0.3, p, 560, 0.4, 0.78);
+      M.t('roll', 0.15 * v, 0.8, 0.04, 0.3, p, 420, 0.4, 0.7);
+      P('grande', 0.24, 1.3, 0.72, 0.35, 1100, 0.6);
+      M.s('gate_sill', 0.07 * v, 0.72, 0.74, 0.35, p, 1100);
+      return;
+    // o fogo riscado: depois do som da face, a chama é engolida e a brasa se cala. Ao voltar ela pega de novo, menor que um braseiro que se acende: já estava lá
+    case 'fogoCala':
+      M.t('burnout', 0.28 * v, 0.8, 0.08, 0.15, p, 1800, 0.3, 0.55);
+      return;
+    case 'fogoVolta':
+      M.s('ignite_small', 0.27 * v, 0.84, 0.05, 0.3, p, 2600);
+      M.s('crackle', 0.15 * v, 0.95, 0.4, 0.3, p, 4200, 2.95, 0.6);
+      return;
+    case 'fogoMorre': // o frio torna a esfriar, com a porta já aberta: a chama encolhe devagar e um carvão estala
+      M.t('burnout', 0.26 * v, 0.7, 0, 0.35, p, 1900, 0.28, 1.4);
+      M.s('maq_tecla', 0.035 * v, 1.5, 1.5, 0.4, p, 2600);
+      return;
+    // a lousa: o tampão que sai do furo (solta, e o oco responde) e o que entra (encosta)
+    case 'tampaoTira':
+      M.s('put1', 0.2 * v, 1.5, 0, 0.15, p, 2600);
+      M.s('conta', 0.09 * v, 0.5, 0.03, 0.2, p, 1500);
+      return;
+    case 'tampaoPoe':
+      P('pousa', 0.42, 1.9, 0, 0.15, 2400);
+      return;
     // ── s2: a calha pende para o outro lado (0,6 s)
     case 'calha':
       P('calha', 0.55, 1);
@@ -268,11 +358,14 @@ export function cap6(M: Mesa, key: string, v: number, pan: number) {
   }
 }
 
+let brasas = 0;
+const ESTALOS = [3.06, 4.18, 0.29, 3.69, 1.09]; // (s: onde a gravação do fogo estala)
 let secos = 0;
 const andam = [0, 0];
 let gizes = 0;
 // O LUGAR (`lugar4`, chaves c6...): baixo, e nunca resposta a nada
 export function lugar6(M: Mesa, key: string, v: number, pan: number) {
+  if (key.startsWith('c6conta')) return maquina10(M, key.slice(2), v, pan);
   if (key === 'c6ouvido') {
     // (s3, «Meus ouvidos zumbem.») dentro de um dos cubículos, de longe em longe, quase no limite: um fio de vidro que cresce, fica um instante e some (4 s). Nunca é um laço
     const q = M.s('c4_brilho', 0.05 * v, 1.5, 0, 0, 0, 5200, 0.5, 4.4);
@@ -286,7 +379,19 @@ export function lugar6(M: Mesa, key: string, v: number, pan: number) {
     return;
   }
   const p = lado(pan, 0.7);
+  // ── (s9) cada braseiro estala no lugar dele, por cima do crepitar de todos; cada um na sua altura, sempre a mesma, e os estalos em rodízio
+  if (key.startsWith('c6brasa_')) {
+    const i = +key[8];
+    M.s('crackle', 0.3 * v, [0.84, 1, 0.92, 1.1, 0.76][i], 0, 0.25, lado(pan, 0.95), 4000, ESTALOS[brasas++ % ESTALOS.length], 0.34);
+    return;
+  }
   switch (key) {
+    // ── (s10) o campo: um dos dados grandes assenta na terra, muito fundo e longe
+    case 'c6campo':
+      M.s('boom', 0.035 * v, 0.6, 0, 0.8, p, 240);
+      parte(M, 'c6_pedra', 'grande', 0.05 * v, 0.62, 0.04, 0.95, p, 420);
+      M.s('step_rubble_r', 0.02 * v, 0.7, 0.5, 0.9, p, 1300);
+      return;
     // ── (s5) O ELEVADOR DA CIDADE (rooms/c6som.ts; o que corre são os laços `c6ferro`, `c6laje` e `c6contra`, audioCap5.ts). A corrente estica, a laje acorda
     case 'c6sai':
       M.abre(2);

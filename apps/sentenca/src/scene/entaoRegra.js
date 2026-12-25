@@ -77,3 +77,19 @@ export function chega(tipo, ligada) {
   if (ligada) return 'para';
   return tipo === 'instante' ? 'baque' : 'dispara';
 }
+
+// O CORTE (a face 6, NÃO, num rastro; docs/REGRAS_FACES.md §3.2 e §4.1, 2c). `cortado(r, k)` = o trecho k do rastro r está riscado agora; `calada(r, id)` =
+// a peça está riscada (ou, com o eco riscado, o rastro dele inteiro). A luz que está num trecho cortado se apaga, e nenhuma entra nele; a peça calada nem
+// recebe nem passa. Tirado o corte, a luz que se apagou não volta: só passa a que vier depois
+export const semCortados = (pulsos, cortado) => pulsos.filter((p) => !cortado(p.r, p.k));
+
+// a caixa do trecho de a até b que o dado do NÃO toca: ao longo dele quando é reto (em x ou em z), sem os 35 cm de cada ponta (as peças são dos dois trechos);
+// numa diagonal, um quadrado no meio
+export function caixaDoTrecho(a, b, meia = 0.3) {
+  const [dx, dz] = [Math.abs(b.x - a.x), Math.abs(b.z - a.z)];
+  const [mx, mz] = [(a.x + b.x) / 2, (a.z + b.z) / 2];
+  const reto = Math.min(dx, dz) < 0.05;
+  const hx = reto && dx > dz ? Math.max(0.2, dx / 2 - 0.35) : meia;
+  const hz = reto && dz > dx ? Math.max(0.2, dz / 2 - 0.35) : meia;
+  return [mx - hx, a.y - 0.05, mz - hz, mx + hx, a.y + 0.12, mz + hz];
+}

@@ -424,8 +424,10 @@ export function buildC6LetraMiuda(ctx: Ctx): Room {
   for (const [x, y, z, k] of [[-3, 4.2, -4, 6], [1.4, 4, -9, 6], [0.4, 5, -15.6, 5], [6, 4, -7.6, 5]]) kit.light(x, y, z, 0xe6e4de, k).shadow = false;
 
   // ══ O QUE SE DESENHA ══ (docs/cap6/arte.md) da s6, só o que a porta dela deixa ver
-  const daCorrente = pelaPorta(kit, { eixo: 'z', c: Z0, m: SALA.mundo.entrada.x, y: PAT.y, dir: 1 }, () => false);
-  const doFundo = pelaPorta(kit, { eixo: 'z', c: Z1, m: SALA.mundo.saida.x, y: 0, dir: -1 }, () => false); // (e da s8, para trás)
+  // (as lâminas ficam: têm quase a altura da sala, e por uma junta da pedra ainda davam um ponto)
+  const altas = (o: THREE.Object3D) => new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3()).y > 6;
+  const daCorrente = pelaPorta(kit, { eixo: 'z', c: Z0, m: SALA.mundo.entrada.x, y: PAT.y, dir: 1 }, altas);
+  const doFundo = pelaPorta(kit, { eixo: 'z', c: Z1, m: SALA.mundo.saida.x, y: 0, dir: -1 }, altas); // (e da s8, para trás)
   const costas = semCostas(kit);
 
   const groundY = (x: number, z: number) => {

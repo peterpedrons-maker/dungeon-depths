@@ -387,6 +387,9 @@ export interface Room {
   // estado, não); `polido` = o chão que escorrega: retângulos x0, z0, x1, z1, y (o y do chão). Sem `entao`, o dado da face 5 é um dado comum
   entao?: boolean;
   paradas?(): Parada[];
+  // (docs/REGRAS_FACES.md §3.2; capítulo 6, s10) OS RASTROS DA CASA: listas de paradas ligadas desde sempre. Não se recolhem nem se refazem; numa sala com `nao`,
+  // cada trecho (deles, e dos do jogador) é uma coisa riscável: engine/entao.ts
+  rastrosDaCasa?(): string[][];
   polido?: [number, number, number, number, number][];
   // (a gema 4 do cap. 5, em «O Fogo que Corre») as CALHAS: paradas em alturas diferentes ligadas por um sulco; o dado empurrado vai por ele, para baixo ou
   // para cima. Devolve o caminho (locais da sala) e os metros, ou null se nada liga as duas (vale então a regra do polido)

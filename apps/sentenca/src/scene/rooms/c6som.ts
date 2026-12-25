@@ -122,6 +122,57 @@ export function arDaVisita(ctx: Ctx, laminas: Folha[], canto: { x: number; z: nu
   };
 }
 
+// (s9) O FOGO É O ASSUNTO: além do crepitar de todos (engine/lights.ts), cada braseiro aceso estala no lugar dele, na altura dele; o que se risca, ou esfria, deixa de estalar.
+// `ouve()`, a cada quadro: o que se calou, o que voltou, o que esfriou sozinho (no escuro da Casa, nada)
+type Fogo = { b: { bowl: THREE.Vector3 }; arde(): boolean; aceso(): boolean };
+export function osFogos(ctx: Ctx, fogos: Fogo[]) {
+  const ardia = fogos.map((f) => f.arde());
+  const era = fogos.map((f) => f.aceso());
+  const ouve = () =>
+    fogos.forEach((f, i) => {
+      const [arde, aceso] = [f.arde(), f.aceso()];
+      const k = arde === ardia[i] ? '' : !arde ? (aceso ? 'fogoCala' : 'fogoMorre') : era[i] ? 'fogoVolta' : ''; // (o que o dado acende já tem o som dele)
+      ardia[i] = arde;
+      era[i] = aceso;
+      if (!k || ctx.dark() > 0 || !ctx.here()) return;
+      const q = ctx.player.pos;
+      ctx.sfx('cap6', k, f.b.bowl, 1 / (1 + (Math.hypot(f.b.bowl.x - q.x, f.b.bowl.z - q.z) / 11) ** 2));
+    });
+  const ar: Ambience = {
+    size: 0.6,
+    semMusica: true,
+    quiet: true,
+    quarto: { windTone: 0.05, caverna: 0, verbLP: 3600, sizeK: 0.9, nearK: 1, shaft: 0.14, shaftT: 0.08 },
+    raros: fogos.map((f, i) => ({ som: `c6brasa_${i}`, cada: [1.7 + 0.23 * i, 4.6 + 0.37 * i] as [number, number], x: f.b.bowl.x, y: f.b.bowl.y, z: f.b.bowl.z, r: 19, quando: f.arde })),
+  };
+  return { ouve, ar };
+}
+
+// (s10) O RELÓGIO: o peso desce pela coluna em 12 s, um dente a cada 1,5 s; ouve-se do pátio inteiro, e do campo, mais longe. `falta` = os segundos até a batida
+export function oPeso(ctx: Ctx, em: THREE.Vector3) {
+  let antes = -1;
+  return (falta: number) => {
+    const k = Math.floor((12 - falta) / 1.5 + 1e-6); // (0 = lá no alto)
+    if (k !== antes && k > 0 && k < 8 && antes >= 0) ctx.sfx('lugar4', `c6contaDente_${k - 1}`, em, daMaquina(ctx, em));
+    antes = k;
+  };
+}
+export const daMaquina = (ctx: Ctx, em: THREE.Vector3) => 1 / (1 + (Math.hypot(em.x - ctx.player.pos.x, em.z - ctx.player.pos.z) / 13) ** 2);
+// O LUGAR DELA: grande e alto. O ar passa por cima do campo dos dados, e de longe em longe um deles assenta na terra; os três parados se ajeitam, um de cada vez
+export function arDoCampo(ecos: number[][], y: number): Ambience {
+  return {
+    size: 0.85,
+    semMusica: true,
+    quiet: true,
+    quarto: { windTone: 0.08, caverna: 0.012, verbLP: 3000, sizeK: 1.1, nearK: 0.7, shaft: 0.24, shaftT: 0.12 },
+    fontes: [{ som: 'sopro', x: -6, y: 6, z: -15, ate: [8, 6, -15], r: 18, v: 0.18, lp: 800 }],
+    raros: [
+      { som: 'c6campo', cada: [38, 95], x: 2, y: 2, z: -15, r: 30 },
+      ...ecos.map(([x, z], i) => ({ som: 'c6canto', cada: [40 + 9 * i, 100 + 7 * i] as [number, number], x, y: i < 2 ? y + 0.6 : 0.6, z, r: 7 })),
+    ],
+  };
+}
+
 // (s7) O AR DA MÁQUINA: um recinto de pedra com um fogo só. Das três bocas desce um fio de ar, e o ferro das portinholas, morno, estala de longe em longe (nunca durante a leitura)
 export function arDasLeis(pocos: number[], x: number, parada: () => boolean): Ambience {
   return {

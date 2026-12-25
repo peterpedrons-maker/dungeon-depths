@@ -189,5 +189,7 @@ export const AUTOS_CAP6: Record<string, string> = {
   // (a s5, «Retrato», é respiro: sem título)
   'Letra Miúda': 'poder', // (não é palavra de nenhuma lei do banco: docs/cap6/textos.md §9.1. A s8, «Lá no Fundo», é respiro: sem título)
   'Corrente de Ar': 'com', // (a reserva, se na sala COM parecer mandar andar junto dos ecos: 'perto'; docs/cap6/textos.md §4)
+  'Vista Cansada': 'quente', // (conferido: não está em nenhuma frase da sala nem na lousa; tools/verify_c6_vistacansada.mjs)
+  'Mal Contado': 'grande', // (conferido: não está na porta, nos cochos nem nas lâminas; tools/verify_c6_malcontado.mjs)
 };
 Object.assign(ROOM_AUTOS, AUTOS_CAP6);

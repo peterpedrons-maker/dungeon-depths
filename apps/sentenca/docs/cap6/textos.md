@@ -39,7 +39,7 @@ As **chaves** continuam as da planta; muda só o que aparece na tela.
 - **Cemitério de Elefantes** precisa do campo dos dados de pedra. Se ele sair da s10, a reserva é **Quintal** · Backyard · Patio de Atrás.
 - **Outras reservas:** s1, Papel em Pé · Standing Paper · Papel de Pie. s14, Soleira · Doorstep · Umbral. s15, Ponto Final · Full Stop · Punto Final.
 - **De fora:** «Papel Aceita Tudo» (existe nas três línguas, mas diz por que uma frase se risca) e «Contracapa» na s15 (mandaria olhar o fundo do caderno, onde estão as gemas).
-- As legendas das salas 3 e 4 estão na §7.1, as das salas 5 e 6 na §8, e as das salas 7 e 8 na §9; as das salas 9 a 15 entram com cada sala, quando ela existir.
+- As legendas das salas 3 e 4 estão na §7.1, as das salas 5 e 6 na §8, as das salas 7 e 8 na §9, a da 9 na §11 e a da 10 na §12; as das salas 11 a 15 entram com cada sala, quando ela existir.
 
 ---
 
@@ -121,7 +121,7 @@ A tradução é só para os autores; na tela, só os glifos.
 | 27 | 9 | `eu ver todos mem` | Eu vi todos. | I saw them all. | Yo los vi a todos. |
 | 28 | 9 | `ninguem contar tempo` | Ninguém conta o tempo. | No one counts the time. | Nadie cuenta el tiempo. |
 | 29 | 10 | `eu fazer dado mem` | Eu fazia dados. | I made dice. | Yo hacía dados. |
-| 30 | 10 | `ele ver todos boato` | Dizem que ele vê todos. | They say he sees everyone. | Dicen que él ve a todos. |
+| 30 | 10 | `medo ir agora boato` | Dizem que agora o medo vai embora. | They say fear is leaving now. | Dicen que ahora el miedo se va. |
 | 31 | 11 | `ele acima eu abaixo` | Ele em cima, eu embaixo. | Him above, me below. | Él arriba, yo abajo. |
 | 32 | 11 | `medo ver abaixo boato` | Dizem que o medo olha para baixo. | They say fear looks down. | Dicen que el miedo mira hacia abajo. |
 | 33 | 12 | `ninguem lembrar` | Ninguém lembra. | No one remembers. | Nadie recuerda. |
@@ -547,3 +547,51 @@ Fiz eu; falta a de alguém de fora.
 | ela escreve sem parar, longe de todos | «ele a está denunciando» | fica. O braço baixa devagar, e ela não reage |
 | ela já não reage como no Sofá | «é a mesma cena outra vez» | não dá lugar, não apaga o que escrevia, não hesita; e no fim volta a escrever sem olhar para ele |
 | a mão quis escrever e fez um ponto | «o ponto é uma marca» | não tem risco embaixo: marca nenhuma é só um ponto |
+
+---
+
+## 11. A sala 9 · «Dor de Cabeça» (chave «Vista Cansada») · 25/12
+
+| | pt | en | es |
+|---|---|---|---|
+| legenda | Ar de quarto fechado. | Stuffy as a shut room. | Aire de cuarto cerrado. |
+
+- **A legenda** é o clima. A provisória («Fecho os olhos e ainda está claro.») falava da luz e do escuro, que são o puzzle.
+- **O título:** QUENTE. Não está na porta, nas lâminas nem na lousa. MAU continua de reserva.
+- **As lâminas:** `eu ver todos mem` e `ninguem contar tempo`, as da §3.2. Sem mudança.
+- **Pensamento e folha:** nenhum, como na planta. Não falta.
+- **Os rótulos:** «Empurrar» / «Push» / «Empujar» nos biombos; «Tocar a lousa» / «Touch the board» / «Tocar la pizarra»; «Pegar a gema» / «Take the gem» / «Tomar la gema»; «Tentar abrir». São os mesmos do resto do jogo.
+
+### 11.1 A frase da porta (do `enigmista`; sem mudança)
+`acender fogo seguir nunca abrir porta conf`: Acenda o fogo, então nunca abra a porta. A que abre: `sempre abrir porta conf`, Sempre abra a porta.
+- **A gramática está certa.** As duas metades são ordens; NUNCA e SEMPRE vêm antes do verbo, no lugar do NÃO. São 8 símbolos, mais que os 6 de costume, mas nunca se leem todos de uma vez.
+- **SEMPRE tem achado (25/12):** um friso com figura nas duas paredes do corredor da 8 para a 9, o único caminho até aqui (`src/scene/rooms/c6sempre.ts`; `puzzles.md` §10.0). Só a palavra SEMPRE: que NUNCA é o
+  avesso dela, ele deduz, como em SEM e FORA. `tools/verify_c6_vocabulario.mjs` exige o achado.
+  **A figura vai mudar:** lida às cegas em 25/12 (a pessoa que anda e a pedra que se gasta), deu CRESCER, ATRÁS e MAIS; SEMPRE não apareceu. Quatro esboços lidos por quem não sabia: a árvore que muda e a pessoa que não muda, **SEMPRE em 1º, 55%**
+  (escolhida: figuras grandes, uma faixa só); uma vez contra todas, em duas faixas, 62% (mas figuras de 24 cm, e não se sabe qual das faixas é a palavra); o anel fechado, 30%. **Talhada e lida outra vez na parede (25/12), por dois leitores novos: SEMPRE em 1º, 58%, na foto de PC e na do tamanho do celular** (ANO 13%). Aprovada no teste.
+
+### 11.2 A frase da lousa: trocada (25/12)
+`ninguem dizer nome conf` (Ninguém diz o nome). Era `escuro dizer nome conf`, que entregava a ideia da sala inteira a quem chegava. O nome é o que não está escrito: só se entende depois de achar as linhas partidas.
+O `enigmista` provou que a gema se deduz sem ESCURO (`puzzles.md` §10.5).
+
+---
+
+## 12. A sala 10 · «Cemitério de Elefantes» (chave «Mal Contado») · 25/12
+
+| | pt | en | es |
+|---|---|---|---|
+| legenda | Faltam flores. | No flowers. | Faltan flores. |
+
+- **A legenda** responde ao cemitério dela, com humor seco. A provisória («Tudo aqui é grande demais.») repetia o nome e o título.
+- **O título:** GRANDE. Não está na porta, nos cochos nem nas lâminas. VAZIO continua de reserva.
+- **As lâminas:** `eu fazer dado mem`, `medo ir agora boato` e `fogo ir escuro vir conf`.
+- **Troquei uma delas,** `ele ver todos boato` (Dizem que ele vê todos). Era minha, de antes de haver sala: ao lado dos dados gigantes, ELE pareceria um dado que vê todos, e daí à Casa é um passo (§5, nº 3). A nova continua o fio do medo: na s1 ele
+  «vem depois», aqui «vai embora agora», na s11 «olha para baixo». O mesmo número de palavras, e não é peça do puzzle.
+- **Pensamento e folha:** nenhum, como na planta. Não falta: qualquer frase dele diante dos dados os compararia com alguma coisa.
+- **Os rótulos:** só «Tentar abrir». O resto faz-se com o dado.
+
+### 12.1 A frase da porta (do `enigmista`; sem mudança)
+`n4 dizer verdade seguir abrir porta conf`: Quatro dizem a verdade, então abra a porta.
+- **A gramática passa, com uma folga.** Um número sozinho também pode ser nome («o QUATRO diz a verdade», `LINGUA.md`). Mas nenhum cocho tem nome, os cochos são quatro, e a porta da s6 já usa o número sozinho como quantidade.
+- **TODOS seria pior:** as lâminas também dizem coisas, e contariam.
+- **O que cada cocho diz** (`n1 pedra`, `n2 pedra`, `n3 pedra`): o número vem antes da coisa, e é quantidade. Certo.

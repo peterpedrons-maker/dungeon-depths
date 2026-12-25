@@ -3,6 +3,7 @@
 //    parede que corta a sala, e continua do outro lado até a porta. O resto é das frases.
 //  · A TORRE: um poço aberto na parede, com duas prateleiras que nada segura (só o que está escrito nelas), a pedra clara e a escura cintada de ferro.
 //  · A CALHA: um canal de pedra polida num eixo, com a corrente que vem da placa UM.
+import { cortaPeca } from '../corteSombra';
 import * as THREE from 'three';
 import { rng } from '../fundo';
 import { fxClock, fxDim } from '../fx';
@@ -369,7 +370,7 @@ export function soPelaPorta(kit: Kit, S: { mundo: { saida: { x: number } }; caix
   return (olho: THREE.Vector3, dentro: boolean) => {
     const [ex, ey, ez] = [olho.x, olho.y, olho.z];
     if (dentro || ez > zP - 0.6) {
-      for (const p of pecas) p.g.visible = true;
+      for (const p of pecas) cortaPeca(p.g, true);
       return;
     }
     // a janela, em inclinações: [x por metro, de e até; y por metro, de e até]
@@ -382,7 +383,7 @@ export function soPelaPorta(kit: Kit, S: { mundo: { saida: { x: number } }; caix
       const k = b[4] >= zR ? v : w;
       const [d0, d1] = [b[4] - ez, b[5] - ez];
       const cruza = (de: number, ate: number, e: number, m0: number, m1: number) => de <= ate && Math.min(e + de * d0, e + de * d1) <= m1 && Math.max(e + ate * d0, e + ate * d1) >= m0;
-      g.visible = cruza(k[0], k[1], ex, b[0], b[1]) && cruza(k[2], k[3], ey, b[2], b[3]);
+      cortaPeca(g, cruza(k[0], k[1], ex, b[0], b[1]) && cruza(k[2], k[3], ey, b[2], b[3]));
     }
   };
 }

@@ -232,7 +232,7 @@ ORC = {
     'folhas dela': [('5', 'p45, no caminho'), ('13', 'p46, no caminho')],
     'Escrivão': [('8', 'ao fundo, escrevendo'), ('14', 'frente a frente')],
     'perguntas do dado': [('3', 'NÃO (corredor 3→4)'), ('5', 'VIDA (corredor 5→6)')],
-    'achados de palavra': [('3', 'CONDENADO, e as palavras com NÃO dentro: SEM, FORA'), ('5', 'VIDA'), ('7', 'FECHAR e QUEBRAR'), ('11', 'DENTRO')],
+    'achados de palavra': [('3', 'CONDENADO, e as palavras com NÃO dentro: SEM, FORA'), ('5', 'VIDA'), ('7', 'FECHAR e QUEBRAR'), ('9', 'SEMPRE (corredor 8→9)'), ('11', 'DENTRO')],
     'respiros': [('5', ''), ('8', ''), ('13', '')],
     'momentos do Contador': [('8', 'fala pela única vez sem número'), ('5', 'o sino: a 4ª história, o Juiz (na cidade)'), ('6', 'o sino: a 5ª história, os cinco (na cidade)')],
     'ecos': [('1', 'ralos; atravessam as lâminas'), ('2', 'idem'), ('6', 'peça'), ('10', 'parados'), ('12', 'os últimos do jogo')],
@@ -294,6 +294,10 @@ JOGO6 = {  # a sala: (o nome no jogo, o giro, a origem no plano, a caixa local x
     '7': ('Letra Miúda', 'N', (77.75, 94.0), (-7.75, 7.75, -18.0, 0.0), ('F', 0.25), ('B', 0.25)),
     # (lá no fundo; entra-se pelo NORTE, num patamar a +1 (-138), vindo da s7; sai-se pela parede do sul, no chão (-139), para a s9)
     '8': ('Lá no Fundo', 'N', (77.5, 118.0), (-9.5, 9.5, -20.0, 0.0), ('F', 6.5), ('B', 0.5)),
+    # (vista cansada; entra-se pelo NORTE, num patamar a +2 (-139), vindo da s8; sai-se pela parede do oeste, no chão (-141), para a s10)
+    '9': ('Vista Cansada', 'N', (86.0, 140.0), (-8.0, 8.0, -18.0, 0.0), ('L', -10.0), ('B', -2.0)),
+    # (mal contado; entra-se pelo LESTE, numa passarela a +1 (-141), vindo da s9; sai-se pela parede do oeste, no chão (-142), para a s11)
+    '10': ('Mal Contado', 'N', (66.0, 140.0), (-8.0, 8.0, -18.0, 0.0), ('L', -15.0), ('R', -10.0)),
 }
 for k, (nm, d, (ox, oy), (lx0, lx1, lz0, lz1), (es, ea), (ns, na)) in JOGO6.items():
     r = C6[k]

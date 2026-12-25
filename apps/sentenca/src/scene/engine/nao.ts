@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import { pessoaDentro, primeira, segue, type Caixa6, type EstadoNao } from '../naoRegra';
 import { makeRisco, type Risco } from '../naoArte';
 import { ecoBruto } from './eco';
+import { entaoCortes } from './entao'; // (os trechos dos rastros do ENTÃO)
 import type { makePuffs } from '../puffs';
 import type { Sfx } from '../audio';
 import type { NaoSom } from '../audioCap6';
@@ -63,6 +64,7 @@ function coisas(ri: number): Riscavel[] {
   if (!r?.nao || !r.riscaveis) return [];
   const e = ecoBruto(ri);
   const out = r.riscaveis().filter((c) => c.ativo?.() ?? true);
+  if (r.entao) out.push(...entaoCortes(ri));
   if (e) out.push({ id: ECO_ID, caixa: { min: e.pos.clone().addScalar(-0.24), max: e.pos.clone().addScalar(0.24) }, alvo: e.pos, riscar: () => {} });
   return out;
 }

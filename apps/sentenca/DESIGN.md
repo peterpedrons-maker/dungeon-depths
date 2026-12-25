@@ -14041,3 +14041,21 @@ Na tela, «Pé Ante Pé» e «Nó na Garganta». Links: `?cap5=1&ir=quasesemsom`
 - **s8 «Lá no Fundo» («Roupa no Varal»), a cena:** o Contador e quem escreve no fundo têm roteiros independentes, salvos por pedaço; `varalRegra.js` acrescenta duas respostas à leitura do
   Sofá, sem tocar nela. Sem música. **A s13 tem de marcar `varal6fim`** (para eles irem embora de quem passou direto).
 - **A porta da s6** diz agora ABRIR CINCO: TODOS também eram os ecos.
+
+## 299. Capítulo 6, salas 9 e 10: a frase que só se lê no escuro e a corrente que só se corta (25/12; com `?cap6=1`)
+
+- **O NÃO corta o rastro do ENTÃO:** cada trecho entre duas paradas é uma coisa riscável, e a luz não passa dele (`engine/entao.ts`, `engine/nao.ts`, `entaoRegra.js`). `Room.rastrosDaCasa` dá
+  os rastros que são da Casa: o jogador não os recolhe nem os refaz. As salas que não o usam ficam como estavam.
+- **O braseiro que se risca** é `rooms/c6fogo.ts`: riscado, não arde; quando o dado sai, volta.
+- **s9 «Vista Cansada» («Dor de Cabeça»), faixa 4:** a sombra é regra. A mesma conta (`sombraRegra.js`) decide o que a parede diz e prova o puzzle; `sombraLuz.ts` faz-a na placa de vídeo, para
+  desenhar a sombra e a cal. A porta só abre com luz em cima de meia palavra. Gema 2, constelação C12: os pontos são o que não está escrito. Aberta a porta, o braseiro frio torna a
+  apagar-se, para a gema não se perder.
+- **s10 «Mal Contado» («Cemitério de Elefantes»), faixa 4:** uma máquina de quatro cochos (`contaRegra.js`) que o jogador só pode cortar; cinco batidas, sempre as mesmas. O campo dos dados de
+  pedra visto da passarela: ninguém os compara com a Casa.
+- **SEMPRE com figura** no corredor da 8 para a 9 (`rooms/c6sempre.ts`): NUNCA, na porta da s9, é NÃO + SEMPRE, e o jogo só tinha SEMPRE num título. O capítulo 6 ganhou o verificador de língua que
+  os capítulos 1 a 4 têm (`verify_c6_vocabulario.mjs`); o 5 ainda não tem um.
+- **A figura de SEMPRE** foi escolhida por leitura às cegas: a árvore passa pelas estações e a pessoa bate sempre o mesmo pilão (58% na parede, no PC e no celular; a primeira, o caminhante e a pedra
+  gasta, não dava SEMPRE a ninguém: `docs/cap6/textos.md` §11.1).
+- **A peça cortada continua a fazer sombra** (`corteSombra.ts`): o que o corte de desenhos esconde volta só enquanto se faz o mapa de sombra. Corrige o defeito da v418 na s7 (sombras a faltar vistas da s6 e da s8).
+- **A frase cabe na lâmina:** `tamanho` e `vao` opcionais por lâmina (`c6kit.ts`); usados na s9 e na s10.
+- **Falta:** medir a sombra da s9 num celular de verdade. Arte: `docs/cap6/arte.md`. Textos: `docs/cap6/textos.md` §§11 e 12; sons: `docs/cap6/som.md` §14. Verificadores: `verify_c6_vistacansada.mjs`, `verify_c6_malcontado.mjs`.

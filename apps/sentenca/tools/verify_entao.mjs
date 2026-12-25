@@ -5,7 +5,7 @@
 //      a alavanca no meio) e milhares de rastros sorteados, com a cadeia do jogo tocada quadro a quadro como o motor a toca;
 //   3. o custo: quantas luzes correm ao mesmo tempo no pior caso (a trava do motor é de 200).
 // Uso: node tools/verify_entao.mjs
-import { VEL, acontece, chega, empurrao, mesmaChegada } from '../src/scene/entaoRegra.js';
+import { VEL, acontece, caixaDoTrecho, chega, empurrao, mesmaChegada, semCortados } from '../src/scene/entaoRegra.js';
 import { V, cadeia, corridas, dados, desliza } from './entao_modelo.mjs';
 
 let fail = false;
@@ -198,6 +198,37 @@ console.log('3. Quantas luzes ao mesmo tempo (a trava do motor é de 200)');
   check(pior(reto, 30) < 200, `num chão de medidas inteiras (as salas do capítulo 5), um nó de marcos fica em ${pior(reto, 30)} luzes em 30 s`);
   note(`fora dele, um nó de laços de medidas que não se encaixam cresce sem parar: ${pior(t, 5)} em 5 s, ${pior(t, 10)} em 10 s (com as diagonais de um quadrado: ${pior(q, 10)}).`);
   note('A trava de 200 do motor joga fora luz de verdade nesse caso. Quem projetar: medidas inteiras, e o verificador da sala mede o pior rastro.');
+}
+// ══ 4. O CORTE ══ (cap. 6: o NÃO num trecho do rastro) riscado o trecho k, a luz não passa dele: o rastro vale como se acabasse na parada k (até a mesma coisa voltar mais adiante)
+console.log('4. O trecho riscado (o NÃO no rastro; docs/REGRAS_FACES.md §4.1)');
+{
+  const ras = [{ room: 0, ids: ['A', 'B', 'C', 'D', 'E'], ds: [2, 3, 2, 4] }, { room: 0, ids: ['A', 'F', 'G'], ds: [1, 5] }];
+  const corre = (cort) => {
+    let ps = semCortados(acontece(ras, 'A', 0), cort);
+    const out = [];
+    while (ps.length) {
+      ps.sort((a, b) => a.t - b.t);
+      const q = ps.shift();
+      const id = ras[q.r].ids[q.k + 1];
+      ps = ps.filter((o) => !mesmaChegada(o, q, ras));
+      out.push(id);
+      ps.push(...semCortados(acontece(ras, id, q.t), cort));
+    }
+    return out.sort().join('');
+  };
+  let mal = 0;
+  let n = 0;
+  for (let m = 0; m < 1 << 6; m++) {
+    const cortes = new Set([...Array(6)].flatMap((_, i) => (m & (1 << i) ? [i < 4 ? `0.${i}` : `1.${i - 4}`] : [])));
+    // (à mão: cada rastro vai até o primeiro corte dele)
+    const quer = ras.flatMap((r, i) => { const k = r.ds.findIndex((_, q) => cortes.has(`${i}.${q}`)); return r.ids.slice(1, k < 0 ? undefined : k + 1); }).sort().join('');
+    n++;
+    if (corre((r, k) => cortes.has(`${r}.${k}`)) !== quer) mal++;
+  }
+  check(mal === 0, `${n} jeitos de cortar dois rastros que saem da mesma coisa: cada um corre até o primeiro corte dele, e o outro não o sente`);
+  check(corre(() => false) === 'BCDEFG', 'sem corte nenhum, tudo como sempre');
+  const c = caixaDoTrecho({ x: 0, y: 0, z: 0 }, { x: 4, y: 0, z: 0 });
+  check(c[0] > 0.3 && c[3] < 3.7 && c[5] - c[2] >= 0.6 && c[2] < 0 && c[5] > 0, 'o alvo do trecho não toca nas paradas das pontas, e tem 0,6 m de largura');
 }
 console.log(fail ? '\nFALHOU' : '\nOK: a regra do jogo e o modelo de referência dizem o mesmo.');
 process.exit(fail ? 1 : 0);

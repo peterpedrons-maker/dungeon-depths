@@ -49,6 +49,12 @@ const noRelogio = (M: Mesa) => {
 
 export function deslizar(M: Mesa, ev: EntaoSom, pan: number, r: number) {
   const p = lado(pan, 0.7);
+  // (cap. 6, s10) os rastros DA CASA (2 = o do leste, 3 = o do oeste) correm sozinhos a cada 12 s: sem harpa e sem celesta, só a pedra da placa que recebe a luz, cada rastro na sua altura
+  if (r > 1) {
+    if (ev === 'chega') M.t('c5_chega', 0.15, r > 2 ? 0.56 : 0.75, 0, 0.25, lado(pan, 0.85), 2400, ...AT.peca);
+    if (ev === 'passa') M.t('c5_chega', 0.07, r > 2 ? 0.63 : 0.84, 0, 0.3, lado(pan, 0.85), 2400, ...AT.marco);
+    return;
+  }
   switch (ev) {
     case 'pousa':
       M.t('c5_dado', 0.62, 1, 0, 0.25, p, 0, ...AT.pousa);

@@ -155,6 +155,12 @@ const O6 = [
   ['Lá no Fundo', 'o Escrivão ao fundo, 1ª aparição (s8)', 'varalCena', /makeScribeRig\(/],
   ['Lá no Fundo', 'a 2ª conversa a giz (s8)', 'varalCena', /entende6\(/],
   ['Lá no Fundo', 'três pensamentos (s8)', 'varalCena', /C6_VARAL\.numero[^]*C6_VARAL\.ponto : C6_VARAL\.soPonto[^]*C6_VARAL\.fundo/],
+  ['Vista Cansada', 'o achado de SEMPRE, no corredor da s8 para a s9', 'c6vistacansada', /achadoSempre\(kit, SALA\.sempre/],
+  ['Vista Cansada', 'a frase que só se lê onde o fogo não está (s9)', 'c6vistacansada', /som\.cal\(q\.mat\.map\)[^]*abre\(FAIXA, luzes\(\)\)/],
+  ['Vista Cansada', 'a gema 2, a constelação C12, o que não está escrito (s9)', 'c6vistacansada', /makeGemNiche\(kit, ctx[^\n]*SALA\.gema\)[^]*fechaC12\(C12, furos\)/],
+  ['Mal Contado', 'a corrente da Casa, que só se corta (s10)', 'c6malcontado', /rastrosDaCasa: \(\) => SALA\.rastros/],
+  ['Mal Contado', 'os ecos parados (s10)', 'c6malcontado', /makeEco\(/],
+  ['Mal Contado', 'o campo dos dados de pedra, da passarela (s10)', 'c6malcontado', /of SALA\.dados\)/],
 ];
 let falta6 = 0;
 for (const [sala, nome, arq, prova] of O6) {

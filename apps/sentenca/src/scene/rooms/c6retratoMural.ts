@@ -43,11 +43,11 @@ const vn = (x: number, y: number) => {
 };
 
 // ── as formas: cada uma diz a altura num ponto (menos que zero = fora dela) ──
-type Forma = ((x: number, y: number) => number) & { ate?: [number, number, number, number] }; // (`ate`: a caixa dela, x0, y0, x1, y1: fora dali nem se pergunta)
+export type Forma = ((x: number, y: number) => number) & { ate?: [number, number, number, number] }; // (`ate`: a caixa dela, x0, y0, x1, y1: fora dali nem se pergunta)
 const FORA = -1;
-const cabe = (f: Forma, x0: number, y0: number, x1: number, y1: number): Forma => ((f.ate = [x0, y0, x1, y1]), f);
+export const cabe = (f: Forma, x0: number, y0: number, x1: number, y1: number): Forma => ((f.ate = [x0, y0, x1, y1]), f);
 // um membro: um tubo de grossura variável, achatado `k`, a `base` do fundo
-const tubo = (ps: C[], base: number, k = 0.8): Forma => cabe((x, y) => {
+export const tubo = (ps: C[], base: number, k = 0.8): Forma => cabe((x, y) => {
   let m = FORA;
   for (let i = 0; i < ps.length - 1; i++) {
     const [p, q] = [ps[i], ps[i + 1]];
@@ -59,7 +59,7 @@ const tubo = (ps: C[], base: number, k = 0.8): Forma => cabe((x, y) => {
   }
   return m;
 }, Math.min(...ps.map((q) => q[0] - q[2])), Math.min(...ps.map((q) => q[1] - q[2])), Math.max(...ps.map((q) => q[0] + q[2])), Math.max(...ps.map((q) => q[1] + q[2])));
-const ovo = (cx: number, cy: number, rx: number, ry: number, base: number, alto: number, giro = 0): Forma => {
+export const ovo = (cx: number, cy: number, rx: number, ry: number, base: number, alto: number, giro = 0): Forma => {
   const [c, s] = [Math.cos(giro), Math.sin(giro)];
   const R = Math.max(rx, ry);
   return cabe((x, y) => {
@@ -387,7 +387,8 @@ export const alturaEm = (A: Alturas, a: number, h: number) => {
 };
 // O DESENHO DA LUZ: em cada ponto, para onde a pedra olha (r, g), quanta luz lhe chega (b: os cantos escuros e a sombra que as coisas fazem com a luz da
 // palavra, que vem do lado dela) e o tom (a)
-export function luzDoMural(A: Alturas, luz: P): Uint8Array {
+// (`rente`: a luz vem de longe, com essa subida por metro, e não da palavra ao lado: a mesma em toda a pedra)
+export function luzDoMural(A: Alturas, luz: P, rente?: number): Uint8Array {
   const { w, h, z, ppm } = A;
   const o = new Uint8Array(w * h * 4);
   const at = (i: number, j: number) => z[cl(j, 0, h - 1) * w + cl(i, 0, w - 1)];
@@ -423,7 +424,7 @@ export function luzDoMural(A: Alturas, luz: P): Uint8Array {
       const [x, y] = [A.a0 + (i + 0.5) / ppm, A.h0 + (j + 0.5) / ppm];
       const [dx, dy] = [luz[0] - x, luz[1] - y];
       const D = Math.hypot(dx, dy) || 1;
-      const sobe = (0.5 - z[k]) / D;
+      const sobe = rente ?? (0.5 - z[k]) / D;
       let som = 0;
       for (let s = 1; s <= 22 && x < fim; s++) {
         const t = 0.012 * s * (1 + s * 0.09);

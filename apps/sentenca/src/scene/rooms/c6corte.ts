@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { DH, DW } from '../kit';
 import type { Kit } from '../kit';
+import { cortaPeca } from '../corteSombra';
 
 const F = 0.12; // a folga
 
@@ -32,7 +33,7 @@ export function pelaPorta(kit: Kit, P: { eixo: 'x' | 'z'; c: number; m: number; 
   return (olho: THREE.Vector3, dentro: boolean) => {
     const longe = P.dir * (P.c - olho[e0]); // (quanto falta para a parede da porta)
     if (dentro || longe < 0.6) {
-      for (const p of pecas) p.g.visible = true;
+      for (const p of pecas) cortaPeca(p.g, true);
       return;
     }
     // a janela, em inclinações: por metro para dentro, de quanto a quanto se vê
@@ -40,7 +41,7 @@ export function pelaPorta(kit: Kit, P: { eixo: 'x' | 'z'; c: number; m: number; 
     const cruza = (p: number[], e: number, m: number[], a: number, b: number) => Math.min(e + a * p[0], e + a * p[1]) <= m[1] && Math.max(e + b * p[0], e + b * p[1]) >= m[0];
     for (const p of pecas) {
       const d = [longe + p.d[0], longe + p.d[1]];
-      p.g.visible = cruza(d, olho[e1], p.z, z0, z1) && cruza(d, olho.y, p.y, y0, y1);
+      cortaPeca(p.g, cruza(d, olho[e1], p.z, z0, z1) && cruza(d, olho.y, p.y, y0, y1));
     }
   };
 }
