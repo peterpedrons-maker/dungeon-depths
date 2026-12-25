@@ -152,6 +152,7 @@ reforçam um atributo. O mesmo amuleto não entra duas vezes no mesmo Feito.
 - **Cada forma** tem o seu nível, também de 1 a 99, e começa no 1. Em uso, ganha a mesma experiência que a base; guardada, espera.
 - **O que o nível da forma dá:** ele soma nos dois atributos que a forma pede, e o golpe dela ganha uma estrela (+10%) nos níveis 5, 15, 30, 50 e 75.
 - **A primeira forma** vem pela nota, a partir do nível 8 da base (`BICHOS.md`). **As outras três** abrem quando tudo o que pedem estiver cumprido: 1,5, 2 e 2,5 vezes os pedidos, e uma forma qualquer no nível 5, 12 e 20.
+- **As segundas evoluções** saem das primeiras: pedem uma delas no nível 20 e treino de verdade (`BICHOS.md`).
 - **Trocar** é no menu, em Caminhos, quando quiser, inclusive voltar para a base. Na luta, não.
 - A cada cinco vitórias, um "cansou" é perdoado: ninguém perde um caminho para sempre.
 - Os adversários continuam com um nível só. `node tools/formas.cjs` confere tudo isto.

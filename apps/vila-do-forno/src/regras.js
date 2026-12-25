@@ -212,7 +212,7 @@ export const evoluida = (f, fig = base(f)) => (fig > 47 && fig < 54) || (fig > 5
 export const FASES = [[9, [0], 1], [13, [0, 1], 0.7], [16, [0, 1], 0.34], [21, [1], 1], [29, [1, 2], 0.6], [37, [2], 1], [49, [2, 3], 0.8], [99, [2, 3], 0.5]];
 export const faseDe = (id) => MATO[id].fase ?? 0, porteDe = (id) => MATO[id]?.porte ?? 1;
 export const plural = (n) => (/m$/.test(n) ? n.slice(0, -1) + 'ns' : /[zs]$/.test(n) ? n : n + 's');
-const TOPO = [43, 45, 37, 40, 42, 49, 32, 34, 35, 42, 31, 34, 44, 50, 49, 51, 35, 43, 29, 40, 41, 39, 39, 43, 44, 50, 37, 33, 36, 43, 32, 49, 29, 50, 38, 39, 35, 48, 36, 30, 40, 32, 36, 39, 49, 50];
+const TOPO = [43, 45, 37, 40, 42, 49, 32, 34, 35, 42, 31, 34, 44, 50, 49, 51, 35, 43, 29, 40, 41, 39, 39, 43, 44, 50, 37, 33, 36, 43, 32, 49, 29, 50, 38, 39, 35, 48, 36, 30, 40, 32, 36, 39, 49, 50, 41, 41, 45, 30, 38, 47];
 export const alturaDe = (fig) => TOPO[linhaDe(fig)] ?? 46; // em pixels, na luta: medida em cada desenho
 export const ITENS = {
   fruta: { nome: 'Fruta doce', diz: 'Cura metade da vida de um amigo.', preco: 12 },
