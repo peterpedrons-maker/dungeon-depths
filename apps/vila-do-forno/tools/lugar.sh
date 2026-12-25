@@ -4,5 +4,5 @@ cd "$(dirname "$0")"; T=${T:-$(mktemp -d)}; mkdir -p "$T"; b() { blender -b --fa
 for l in "$@"; do case $l in torre|raizes|nogueiral) R_=$l.py;; *) R_=candeia.py;; esac
   if [ -n "$RAPIDO" ]; then b 5 "$l" "$MAIS"; continue; fi
   [ -n "$SOPECAS" ] || b 36 "$l" && python3 empacota.py "$T/$l" "$l"; b 18 "${l}_t" sem; b 8 "${l}_u" chao; n=$(grep -o 'GRUPOS [0-9]*' "$T/$l.log" | cut -d' ' -f2); for ((g=0; g<n; g++)); do b 8 "${l}_p_g$g" "g$g"; done
-  python3 pecas.py "$l" "$T/$l" "$T/${l}_t" "$T/${l}_u" "$T/${l}_p"; echo "PRONTO $l"
+  python3 pecas.py "$l" "$T/$l" "$T/${l}_t" "$T/${l}_u" "$T/${l}_p"; [ "$l" = torre ] && python3 seca.py torre "$T/torre_t"; echo "PRONTO $l"
 done

@@ -85,6 +85,12 @@ O que a pesquisa mostrou nos RPGs de turno que funcionam, e como ficou no nosso 
 - **Na grama,** uns fiapos passam na frente do pé; na terra, some o contorno preto de baixo.
 - **O passo** tem o ritmo do tamanho da perna de cada um (`tools/passos.py`), para o pé não escorregar.
 
+### Só se pisa onde há chão (pedido do Pedro)
+
+Ninguém anda em rio, água funda, vazio ou fora do cenário: nem o herói, nem os companheiros, nem os adversários, nem quem a luta reposiciona. A única água em que se anda é a **rasa** do brejo, e ela se vê: os pés somem dentro
+dela, com uma ondinha em volta. Ao empacotar um cenário, `tools/margem.py` tira sozinho todo ponto sem chão desenhado embaixo; e `node tools/limites.cjs` percorre cada ponto que se alcança, em todos os lugares e casas, e confere
+com o desenho. Lugar novo só entra com os dois limpos.
+
 ### Os companheiros sabem seguir (pedido do Pedro)
 
 - Cada um tem um lugar na trilha de quem vai na frente. Ele **corta caminho** quando dá para ir reto; quando não dá, vai pela trilha; e, fora dela, **procura a volta** (`comitiva`, em `mundo.js`).

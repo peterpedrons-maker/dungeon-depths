@@ -52,7 +52,10 @@ else:   # a água do pôr do sol: rasa e dourada onde se anda, funda e roxa no r
         for j in range(-184,186):
             u,v=i*g_,j*g_; h=altura(u+.09,v+.09)
             if h>AGUA+.05: continue
-            n=ruido(u,v*1.6,.7); t=ss(-.36,-1.1,h) if False else min(1,max(0,(-.36-h)/.7)); mb.q([(*xy(u,v),AGUA),(*xy(u+g_,v),AGUA),(*xy(u+g_,v+g_),AGUA),(*xy(u,v+g_),AGUA)],vary(mixc(mixc(w1,w2,min(1,max(0,n*1.5-.25))),w3,t),.012))
+            fun_=lambda h_:min(1,max(0,(-.36-h_)/.7)); q_=[fun_(altura(u+a_,v+b_)) for a_ in(0,g_) for b_ in(0,g_)]; k_=4 if max(q_)-min(q_)>.06 else 1; s_=g_/k_; n=ruido(u,v*1.6,.7); vz=R.uniform(-.012,.012)   # na beirada da água funda, quadradinhos bem menores: a borda sai redonda
+            for a_ in range(k_):
+                for b_ in range(k_):
+                    x0,y0=u+a_*s_,v+b_*s_; t=fun_(altura(x0+s_/2,y0+s_/2)) if k_>1 else fun_(h); mb.q([(*xy(x0,y0),AGUA),(*xy(x0+s_,y0),AGUA),(*xy(x0+s_,y0+s_),AGUA),(*xy(x0,y0+s_),AGUA)],[c_*(1+vz) for c_ in mixc(mixc(w1,w2,min(1,max(0,n*1.5-.25))),w3,t)])
     mb.build('water',True); mb=MB()
     for _ in range(2600):   # os riscos de luz na água rasa, deitados como o sol
         u,v=R.uniform(-27,27),R.uniform(-31,30); h=altura(u,v)
