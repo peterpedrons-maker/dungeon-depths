@@ -132,11 +132,13 @@ quanto cada atributo sobe ou desce antes de trocar. Tudo em `EQUIPOS` (`src/regr
 |---|---|
 | Tomé, na Vila | Chapéu de palha, Gorro de lã, Lenço xadrez, Colete de juta, Sino de barro (40 a 80 moedas) |
 | Pinho, em Nogueiral | Faixa de corrida, Capacete de noz, Coroa de flores, Cinto de tora, Capa de folhas, Pena leve, Espelhinho (110 a 170) |
-| Baús escondidos, dois por lugar | Pena leve e Gorro (estrada) · Raminho de hortelã e 60 moedas (Nogueiral) · **Emenda de ouro** e 90 moedas (as Raízes) |
+| Girino, em Candeia | Chapéu de chuva, Tiara de vaga-lume, Galochas vermelhas, Colete de cortiça, Laço de rede, Toco de vela (240 a 280) |
+| Baús escondidos, dois por lugar | Pena leve e Gorro (estrada) · Raminho de hortelã e 60 moedas (Nogueiral) · **Emenda de ouro** e 90 moedas (as Raízes) · mel, chá e 290 moedas (Candeia) |
+| Segredo | **Potinho de luz** (Poço dos Vaga-lumes) |
 | Vitórias | Lenço azul (o mascarado) · Cachecol do Tiritão |
 
 Amuletos: o **Sino** dá 2 de fôlego no começo; a **Pena** adianta a primeira vez; o **Espelhinho** corta pela metade o primeiro golpe; a **Hortelã** cura um pouco a cada vez; a
-**Emenda de ouro** segura o Feito com 1 de vida, uma vez por luta.
+**Emenda de ouro** segura o Feito com 1 de vida, uma vez por luta; o **Toco de vela** devolve 2 de fôlego a quem derruba alguém; o **Potinho de luz** aumenta em um terço as curas que o Feito recebe.
 
 ## Os Feitos que desafiam (a fazer, mais para a frente)
 
@@ -165,7 +167,9 @@ no fim da linha mede sem equipamento: quem pensa ainda vence de 82 a 100%, e 67%
 | Mata, 7–9 | 100% | 85 a 89% | 56 a 61% |
 | Nogueiral, 10–13 | 100% | 75% | 65 a 67% |
 | As Raízes, 14–16 | 97% | 69 a 74% | 64 a 66% |
-| **Tiritão**, no nível 17 | 99% | 51% | 57% |
+| **Tiritão**, no nível 17 | 97% | 45% | 60% |
+| Brejo Baixo, 17–20 | 99% | 57 a 60% | 57 a 60% |
+| Candeia, 21–22 | 99% | 57% | 60% |
 
 "Quem pensa" é um robô que imagina alguns desfechos antes de cada ação; uma pessoa atenta fica entre ele e quem só bate forte. O **Time Equilibrado** cresce um pouco mais por nível
 desde esta versão: é o que o jogo recomenda para começar, e era o que mais sofria no fim.

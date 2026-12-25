@@ -34,7 +34,7 @@ def acoes2(f):
     A(0,0,0,ex=1.0,ez=.86,z=1.5,cab=-.60,o=1,encolhe=1,braco=B(1.1,1.1)); A(-pi/2,1.2,0,rx=.24,z=3,y=1,ez=1.05,cab=.10,boca=1,braco=B(2.1,1.8),mao=M((7,7),(6,6)),asa=1.1); A(-pi/2,1.0,0,rx=-.46,z=4,y=2,cab=.35,braco=B(1.5,1.3),mao=M((7,2),(6,2)),asa=.2); A(pi/2,.9,0,rx=.46,ry=.24,y=-5,z=3.5,cab=.35,o=2,boca=1,braco=B(1.9,-.9),mao=M((3,7),(2,5)),asa=.9)
     return r
 LADO=1.6   # na luta, um de frente para o outro: quase de perfil (2 = perfil), com o rosto ainda à vista
-def lado(f): return 8-LADO if any(f in FOLHAS[n] for n in('mato','mato2','mato3')) else LADO
+def lado(f): return 8-LADO if any(f in FOLHAS[n] for n in('mato','mato2','mato3','mato4')) else LADO
 # a comemoração da menina e do menino, de frente: 0-7 pula com os dois braços · 8-11 soco no ar · 12-13 acena, para o fim
 def festa(f):
     r=[]; A=lambda ph,w,t,bd,be,g=0,z=0,ex=1,ez=1,o=0,rx=0,ry=0,yaw=.45: r.append((f,ph,w,t,yaw,((rx,ry,0),(0,0,z),(ex,ex,ez)),o,(bd,be,g)))
@@ -51,6 +51,7 @@ if __name__=='__main__':
     if len(sys.argv)>2 and sys.argv[1]=='junta':   # python3 folhas.py junta mato2 → só as linhas dessa folha em acoes (ou, com ESC=2, em retratos), sem refazer o resto
         n=sys.argv[2]; l=BICHOS.index(FOLHAS[n][0]); BICHOS[:]=FOLHAS[n]; s='retratos' if ESC==2 else 'acoes'; c=5 if ESC==2 else 36; velha=Image.open(f'../public/{s}.png').convert('RGBA')
         cola([(f,0,0,2*pi*k/4,.9) if k<4 else (f,0,0,0,.9,None,1) for f in BICHOS for k in range(5)] if ESC==2 else [(f,ph,w,t,lado(f),p,o) for f in BICHOS for ph,w,t,p,o in acoes()],c,len(BICHOS),'_novo')
+        if ESC==1: v2=Image.open('../public/acoes2.png').convert('RGBA'); cola([j for f in BICHOS for j in acoes2(f)],49,len(BICHOS),'_novo2'); i2=Image.new('RGBA',(CELL*49,max(v2.height,CELL*(l+len(BICHOS))))); i2.paste(v2,(0,0)); i2.paste(Image.open('../public/_novo2.png'),(0,CELL*l)); i2.save('../public/acoes2.png'); os.remove('../public/_novo2.png'); print('acoes2',i2.size)
         im=Image.new('RGBA',(CELL*c,max(velha.height,CELL*(l+len(BICHOS))))); im.paste(velha,(0,0)); im.paste(Image.open('../public/_novo.png'),(0,CELL*l)); im.save(f'../public/{s}.png'); os.remove('../public/_novo.png'); print(s,im.size); sys.exit()
     q=sys.argv[1:] or [*FOLHAS,'acoes','acoes2']
     if ESC==2: cola([(f,0,0,2*pi*k/4,.62 if f in(lumari,luzerna) else .9) if k<4 else (f,0,0,0,.62 if f in(lumari,luzerna) else .9,None,1) for f in BICHOS for k in range(5)],5,len(BICHOS),'retratos'); sys.exit()

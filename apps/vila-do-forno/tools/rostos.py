@@ -6,5 +6,5 @@ def acha(f):
 if __name__=='__main__':
     im=np.array(Image.open('../public/retratos.png').convert('RGBA'))[...,3]>0; ac=np.array(Image.open('../public/acoes.png').convert('RGBA'))[...,3]>0; R=[]; T=[]
     for i,f in enumerate(BICHOS):
-        x,y=acha(f); L=60 if f.__name__=='tiritao' else 50 if FOLHAS and f.__name__ in('rosacea','lazuli','trovisco','fornalho','remanso','trovelao','carvalhao','luzerna','fogareu','galhardo','quebranoz') else 46; R.append([round(x),round(y),L]); T.append(int(82-np.nonzero(ac[i*96:i*96+96,:96].any(1))[0].min()))
+        x,y=acha(f); L=60 if f.__name__=='tiritao' else 50 if FOLHAS and f.__name__ in('rosacea','lazuli','trovisco','fornalho','remanso','trovelao','carvalhao','luzerna','fogareu','galhardo','quebranoz','axolume','taboruga','jacandil','libelim','sapolume','lodim') else 46; R.append([round(x),round(y),L]); T.append(int(82-np.nonzero(ac[i*96:i*96+96,:96].any(1))[0].min()))
     p='../src/ui.js'; s=open(p).read(); s=re.sub(r'const ROSTO = \[\[.*?\]\];','const ROSTO = '+repr(R)+';',s); open(p,'w').write(s); p='../src/regras.js'; s=open(p).read(); s=re.sub(r'const TOPO = \[.*?\];','const TOPO = '+repr(T)+';',s); open(p,'w').write(s); print(R,T)

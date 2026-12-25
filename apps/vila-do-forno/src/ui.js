@@ -1,13 +1,14 @@
 // O painel embaixo do palco, o mesmo em todo o jogo: uma frase e os botões
 import { som } from './som.js';
 import ICO from './ui/icones.json';
+import { linhaDe as linha } from './regras.js';
 export const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const msgEl = document.getElementById('msg'), menu = document.getElementById('menu');
 export const fotos = { folha: null, gente: null };
-export const foto = (fig, tam = 104) => { const c = el('canvas', 'foto'); c.width = c.height = tam; c.setAttribute('aria-hidden', 'true'); if (fotos.folha) c.getContext('2d').drawImage(fotos.folha, 76 - tam / 2, (fig - 6) * 152 + 138 - tam, tam, tam, 0, 0, tam, tam); return c; };
+export const foto = (fig, tam = 104) => { const c = el('canvas', 'foto'); c.width = c.height = tam; c.setAttribute('aria-hidden', 'true'); if (fotos.folha) c.getContext('2d').drawImage(fotos.folha, 76 - tam / 2, linha(fig) * 152 + 138 - tam, tam, tam, 0, 0, tam, tam); return c; };
 // só o rosto, para as fichas pequenas: onde ele fica em cada retrato (centro x, centro y, lado), da figura 6 à 39
-const ROSTO = [[86, 86, 46], [87, 81, 50], [91, 100, 46], [94, 97, 50], [81, 96, 46], [82, 92, 50], [90, 116, 46], [98, 107, 50], [89, 107, 46], [92, 103, 50], [89, 108, 46], [95, 101, 50], [80, 95, 46], [84, 81, 50], [78, 94, 46], [79, 86, 50], [79, 96, 46], [80, 92, 50], [87, 118, 46], [80, 93, 46], [80, 96, 46], [78, 105, 46], [82, 104, 46], [85, 103, 46], [88, 96, 46], [90, 91, 50], [90, 110, 46], [94, 111, 50], [81, 102, 46], [81, 92, 46], [91, 114, 46], [100, 106, 60], [89, 118, 46], [81, 85, 46]];
-export const rosto = (fig) => { const [x, y, l] = ROSTO[fig - 6], c = el('canvas', 'foto cara'); c.width = c.height = l; c.setAttribute('aria-hidden', 'true'); if (fotos.folha) c.getContext('2d').drawImage(fotos.folha, x - l / 2, (fig - 6) * 152 + y - l / 2, l, l, 0, 0, l, l); return c; };
+const ROSTO = [[86, 86, 46], [87, 81, 50], [91, 100, 46], [94, 97, 50], [81, 96, 46], [82, 92, 50], [90, 116, 46], [98, 107, 50], [89, 107, 46], [92, 103, 50], [89, 108, 46], [95, 101, 50], [80, 95, 46], [84, 81, 50], [78, 94, 46], [79, 86, 50], [79, 96, 46], [80, 92, 50], [87, 118, 46], [80, 93, 46], [80, 96, 46], [78, 105, 46], [82, 104, 46], [85, 103, 46], [88, 96, 46], [90, 91, 50], [90, 110, 46], [94, 111, 50], [81, 102, 46], [81, 92, 46], [91, 114, 46], [100, 106, 60], [89, 118, 46], [81, 85, 46], [91, 111, 50], [92, 117, 50], [86, 102, 50], [87, 90, 50], [82, 98, 50], [86, 102, 50]];
+export const rosto = (fig) => { const [x, y, l] = ROSTO[linha(fig)], c = el('canvas', 'foto cara'); c.width = c.height = l; c.setAttribute('aria-hidden', 'true'); if (fotos.folha) c.getContext('2d').drawImage(fotos.folha, x - l / 2, linha(fig) * 152 + y - l / 2, l, l, 0, 0, l, l); return c; };
 // um ícone da folha src/ui/icones.png (tools/icones.py); g = o dobro do tamanho
 export const ico = (n, cl = '') => { const i = el('span', 'ico ' + cl), [x, y] = ICO[n] ?? [0, 0]; i.setAttribute('aria-hidden', 'true'); i.style.setProperty('--x', x); i.style.setProperty('--y', y); return i; };
 export const comIco = (n, t, cl = '') => { const e = el('span', 'comico ' + cl); e.append(ico(n), el('span', '', t)); return e; };
