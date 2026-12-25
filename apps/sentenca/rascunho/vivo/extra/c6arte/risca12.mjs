@@ -1,0 +1,11 @@
+import { createRequire } from 'node:module';
+const { chromium } = createRequire('/home/user/dungeon-depths/apps/sentenca/tools/x.mjs')('playwright');
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio'] });
+const p = await (await b.newContext({ viewport: { width: 1920, height: 1080 } })).newPage();
+p.on('pageerror', (e) => console.log('ERRO', e.message.slice(0, 300)));
+p.on('console', (m) => m.type() === 'error' && console.log('CONSOLE', m.text().slice(0, 400)));
+await p.goto('http://127.0.0.1:5321/?cap6=1&ir=papeldeseda&titulo=0&intro=0&splash=0&lang=pt', { waitUntil: 'domcontentloaded' });
+await p.waitForFunction(() => window.__mdd?.nao && window.__mdd.boot().mode === 'play', null, { timeout: 200000 });
+await p.waitForTimeout(3500);
+console.log(await p.evaluate(() => Object.keys(window.__mdd.nao()).join(' ')).catch((e) => e.message));
+await b.close();

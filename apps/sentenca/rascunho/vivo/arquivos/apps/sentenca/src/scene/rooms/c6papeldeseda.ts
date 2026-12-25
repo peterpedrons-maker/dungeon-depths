@@ -3,7 +3,8 @@
 // palavra só, que não está escrita em lado nenhum (sedaRegra.js). Por cima da fila, uma figura de cada lado; a porta quer que os dois lados digam a verdade.
 // Cai «o que risquei é o que estou lendo»: a folha tem dois lados e um risco só. Antes de riscar, junta-se nas mesmas folhas tudo o que sobra, dos dois lados (a Troca).
 // A SOLUÇÃO: SALA CINCO LIVRO (de cá, com a luz de lá) e DADO DOIS MESA (de lá, sem luz de cá): sala|mesa, três|dois, livro|dado; as outras duas, riscadas (o dado e o eco).
-// O SEGREDO (a gema 3): TODOS VER IGUAL. Com os dois fogos, a mesma frase lida dos dois lados. O JULGAMENTO: a argola. Graybox; as frases: docs/cap6/textos.md §14.
+// O SEGREDO (a gema 3): TODOS VER IGUAL. Com os dois fogos, a mesma frase lida dos dois lados. O JULGAMENTO: a argola. As frases: docs/cap6/textos.md §14.
+// A ARTE está em c6papeldesedaArte.ts (as folhas, a luz dos fogos, a caixa, as figuras da viga): docs/cap6/arte.md.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
@@ -20,10 +21,11 @@ import { abre, comeco, fazSoma, igual, leitura, type Lado, type Seda } from '../
 import { solido } from './c4kit';
 import { olhaPara } from './c5kit';
 import { pelaPorta, semCostas } from './c6corte';
-import { corredor6, noQuadro } from './c6arte';
+import { corredor6, emCinza, noQuadro, pecasEmCinza } from './c6arte';
 import { fogo6 } from './c6fogo';
 import { arDaSeda, asFolhas } from './c6som';
-import { caixa, comeca6, lamina, mats6, TEMA6, type LaminaDef } from './c6kit';
+import { caixaS12, comecaS12, figurasS12, folhaS12 } from './c6papeldesedaArte';
+import { caixa, comeca6, lamina, TEMA6, type LaminaDef } from './c6kit';
 import type { Box, Casa, Ctx, Rect, Riscavel, Room } from '../types';
 import { T } from '../../i18n';
 
@@ -75,78 +77,57 @@ const APAGA = 0.9; // s: a mesma frase dos dois lados, parada
 export function buildC6PapelDeSeda(ctx: Ctx): Room {
   comeca6();
   const kit = new Kit(TEMA6);
-  const cor = (c: number, e: number) => new THREE.MeshLambertMaterial({ color: c, emissive: e });
-  const M = { ...mats6(), clara: cor(0x5c5c62, 0x08080a), relevo: cor(0xa8a8ae, 0x1c1c20), funda: cor(0x2c2c30, 0x040405) };
+  const A = comecaS12(SALA);
+  const M = { rocha: A.rocha };
+  kit.slab = kit.stone = A.degrau;
+  const semDesenho = new Batch(); // (o que a arte desenha: daqui ficam só as caixas)
   const B = new Batch();
   const boxes: Box[] = [];
   const rects: Rect[] = [];
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
   // ══ A CAIXA ══
-  kit.add(floorPlane(X0, X1, Z0, Z1, 0, M.rocha, 2 * ST));
-  B.stone(X1 - X0 + 1.2, 0.3, Z1 - Z0 + 1.2, M.rocha, 0, H + 0.15, (Z0 + Z1) / 2);
+  kit.add(floorPlane(X0, X1, Z0, Z1, 0, A.chao, 2 * ST)); // (o teto é da arte)
   solido(B, M.rocha, boxes, rects, X1, 0, Z0 - 0.45, X1 + 0.6, H, Z1 + 0.6); // o leste
   solido(B, M.rocha, boxes, rects, X0 - 0.6, 0, Z1, X1, H, Z1 + 0.6); // o sul
   solido(B, M.rocha, boxes, [], X0, 0, Z0 - 0.45, X1, PAT.y, Z0); // (o pé da parede da entrada)
   rects.push([X0, Z0 - 0.45, PAT.x0, Z0, PAT.y], [PAT.x1, Z0 - 0.45, X1, Z0, PAT.y]);
+  const dantes = kit.group.children.length;
   const entrance = buildEntrance(kit, { x0: X0, x1: X1, z: Z1, y0: PAT.y, h: H - PAT.y, wallMat: M.rocha, uvScale: ST, thick: 0.45, frame: entryFrame('B', SALA.mundo.entrada.x, X0, X1, Z0, Z1) });
   const comS13 = !!planPlace('Nem Ninguém'); // i18n-ok (chave da planta: sem a s13, o corredor acaba numa folha de pedra)
   const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 0, connected: comS13, fria: true, wallMat: M.rocha, uvScale: ST, thick: 0.45, frame: doorFrame('L', SALA.mundo.saida.z, X0, X1, Z0, Z1) });
   argolaNaPorta(door);
+  pecasEmCinza(kit.group.children.slice(dantes), 0.8, 0.4);
   if (!comS13) B.stone(0.12, 2.4, 1.5, M.rocha, X0 - 3.05, 1.2, SALA.mundo.saida.z);
-  kit.inscribe({ words: SALA.verga, x: X0 + 0.014, y: 3.3, z: SALA.mundo.saida.z, nx: 1, nz: 0, size: 0.42, age: 0.06, seed: 7700 });
+  const verga = kit.inscribe({ words: SALA.verga, x: X0 + 0.014, y: 3.3, z: SALA.mundo.saida.z, nx: 1, nz: 0, size: 0.42, age: 0.06, seed: 7700 });
 
   // ══ O PATAMAR ══ a mureta dos dois lados; na frente, a folha baixa (por cima dela vê-se a sala)
-  solido(B, M.clara, boxes, rects, PAT.x0, 0, PAT.z0, PAT.x1, PAT.y, PAT.z1);
-  for (const x of [PAT.x0, PAT.x1 - 0.15]) solido(B, M.clara, boxes, [], x, PAT.y, PAT.z0, x + 0.15, PAT.y + 0.9, PAT.z1);
+  solido(semDesenho, M.rocha, boxes, rects, PAT.x0, 0, PAT.z0, PAT.x1, PAT.y, PAT.z1);
+  for (const x of [PAT.x0, PAT.x1 - 0.15]) solido(semDesenho, M.rocha, boxes, [], x, PAT.y, PAT.z0, x + 0.15, PAT.y + 0.9, PAT.z1);
   rects.push([PAT.x0, PAT.z0, PAT.x0 + 0.15, PAT.z1, PAT.y + 1.8], [PAT.x1 - 0.15, PAT.z0, PAT.x1, PAT.z1, PAT.y + 1.8]);
   const FIM = PAT.z1 + DEG.n * DEG.fundo;
   const degrau = (z: number) => PAT.y * (1 - (Math.floor((z - PAT.z1) / DEG.fundo) + 1) / (DEG.n + 1));
   for (let k = 0; k < DEG.n; k++) {
     const z = PAT.z1 + k * DEG.fundo;
     const y = degrau(z + 0.01);
-    solido(B, M.clara, boxes, [], PAT.x0, 0, z, PAT.x1, y, z + DEG.fundo);
+    solido(semDesenho, M.rocha, boxes, [], PAT.x0, 0, z, PAT.x1, y, z + DEG.fundo);
     for (const x of [PAT.x0, PAT.x1 - 0.08]) rects.push([x, z, x + 0.08, z + DEG.fundo, y]);
   }
 
   // ══ A VIGA ══ dois pilares e, por cima da fila, uma figura de cada lado: UMA SALA com CINCO LIVROS (o da entrada); UM DADO entre DUAS MESAS (o do fundo)
   const VG = SALA.viga;
   const [vz0, vz1] = [FI.z - VG.prof / 2, FI.z + VG.prof / 2];
-  solido(B, M.rocha, boxes, [], VG.x0, VG.y0, vz0, VG.x1, VG.y1, vz1);
-  for (const x of [VG.x0, VG.x1 - VG.pilar]) solido(B, M.rocha, boxes, rects, x, 0, vz0, x + VG.pilar, VG.y0, vz1);
-  {
-    const cx = (VG.x0 + VG.x1) / 2;
-    const cy = (VG.y0 + VG.y1) / 2;
-    // (u para a direita de quem olha)
-    const poe = (l: Lado, u: number, v: number, w: number, h: number, m: THREE.Material, d = 0.06) => B.stone(w, h, d, m, cx + sinal(l) * u, cy + v, l === 'e' ? vz0 - d / 2 : vz1 + d / 2);
-    poe('e', 0, 0, 5.6, 1.5, M.funda, 0.02);
-    poe('f', 0, 0, 5.6, 1.5, M.funda, 0.02);
-    // a sala: as paredes, o teto e o vão da porta; dentro, cinco livros abertos
-    poe('e', 0, 0.62, 5.0, 0.1, M.relevo);
-    for (const s of [-1, 1]) {
-      poe('e', s * 2.45, 0, 0.1, 1.3, M.relevo);
-      poe('e', s * 1.45, -0.62, 2.1, 0.1, M.relevo);
-    }
-    for (const u of [-1.8, -0.9, 0, 0.9, 1.8])
-      for (const s of [-1, 1]) {
-        poe('e', u + s * 0.17, 0.05, 0.29, 0.44, M.relevo);
-        for (const v of [0.14, 0.02]) poe('e', u + s * 0.17, v, 0.18, 0.045, M.funda, 0.075);
-      }
-    // as duas mesas, e o dado no meio, no chão
-    for (const u of [-1.6, 1.6]) {
-      poe('f', u, 0.2, 1.7, 0.16, M.relevo);
-      for (const s of [-1, 1]) poe('f', u + s * 0.66, -0.25, 0.16, 0.76, M.relevo);
-    }
-    poe('f', 0, -0.33, 0.6, 0.6, M.relevo);
-    poe('f', 0, -0.33, 0.15, 0.15, M.funda, 0.075);
-  }
+  solido(semDesenho, M.rocha, boxes, [], VG.x0, VG.y0, vz0, VG.x1, VG.y1, vz1);
+  for (const x of [VG.x0, VG.x1 - VG.pilar]) solido(semDesenho, M.rocha, boxes, rects, x, 0, vz0, x + VG.pilar, VG.y0, vz1);
 
   // ══ OS DOIS FOGOS ══
   const bras = LADOS.map((l) => {
     const [x, z] = SALA.braseiros[l];
     const antes = kit.group.children.length;
-    const b = makeBrazier(kit, ctx, x, z, SALA.fogo[l], 1);
+    const b = makeBrazier(kit, ctx, x, z, SALA.fogo[l], 1, 0, 0.01, 0.55); // (a poça de luz do braseiro, não: a luz no chão é a da conta)
     boxes.push(...b.boxes);
+    // (o brilho no ar, em cinza e fraco: em laranja, na pedra escura, fazia quadrados castanhos)
+    for (const o of kit.group.children.slice(antes)) if ((o as THREE.Sprite).isSprite && o.renderOrder === 3) (o as THREE.Sprite).material.color.set(0x5c5a58);
     // (as cinco brasas, num desenho só, como na s9)
     const brasas = kit.group.children.slice(antes).filter((o) => (o as THREE.Mesh).geometry?.type === 'DodecahedronGeometry') as THREE.Mesh[];
     if (brasas.length) {
@@ -161,8 +142,12 @@ export function buildC6PapelDeSeda(ctx: Ctx): Room {
   });
   const fogos = LADOS.map((l, i) => fogo6(ctx, `fogo_${l}`, bras[i]));
 
+  for (const l of kit.emitters) l.shadow = false; // (nem a sombra de verdade: a pedra não a vê, e custava)
+
   // ══ O NICHO ══
+  kit.stone = A.nicho;
   const nicho = makeGemNiche(kit, ctx, SALA.nicho[0], SALA.nicho[1], SALA.nicho[2], 0, -1, undefined, SALA.gema);
+  kit.stone = A.degrau;
   {
     // (a moldura e o pé do nicho, que não se mexem, num desenho só)
     const g = nicho.slab.parent!;
@@ -175,39 +160,35 @@ export function buildC6PapelDeSeda(ctx: Ctx): Room {
       fixas[0].rotation.set(0, 0, 0);
     }
   }
-  kit.inscribe({ words: SALA.segredo, x: SALA.nicho[0], y: 2.5, z: Z1 - 0.014, nx: 0, nz: -1, size: 0.36, age: 0.1, seed: 7720 });
+  const segredo = kit.inscribe({ words: SALA.segredo, x: SALA.nicho[0], y: 2.5, z: Z1 - 0.014, nx: 0, nz: -1, size: 0.36, age: 0.1, seed: 7720 });
 
+  for (const q of [...verga.panels, ...segredo.panels]) emCinza(q.mat, 1.9, 1.6);
   B.flush(kit);
   kit.bake();
+  caixaS12(kit, A, SALA);
+  const figuras = figurasS12(kit, A, SALA);
+  A.U.daFrase(verga, { forca: 1.7 });
+  A.U.daFrase(segredo, { forca: 3.4, alcance: 3.8 });
 
   // ══ AS FOLHAS ══
   // A tinta de cada lado é uma inscrição de verdade (a Troca troca as palavras). Com fogo atrás, dois planos de luz por face: o talho de cá e o de lá, que atravessa
   // (o mesmo desenho, visto por trás: ao contrário). Onde os dois passam, fica o mais claro (e não a soma): o traço tem uma força só, e os dois talhos leem-se como um
   const est: Seda = comeco(SALA);
   const luzM = (t: THREE.Texture | null, side: THREE.Side) =>
-    new THREE.MeshBasicMaterial({ map: t, color: 0xe6e1d4, transparent: true, alphaTest: 0.3, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, side, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 });
-  const pele = LADOS.map(() => new THREE.MeshLambertMaterial({ color: 0x55555c, emissive: 0x000000 }));
+    new THREE.MeshBasicMaterial({ map: t, color: 0xf6f3ec, transparent: true, alphaTest: 0.3, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, side, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 });
   const folhas = SALA.folhas.map((d, i) => {
     const c = [d.x - FI.larg / 2, 0, FI.z - FI.grosso / 2, d.x + FI.larg / 2, FI.alto, FI.z + FI.grosso / 2];
     const corpo = new THREE.Group();
     const some = new THREE.Group();
     kit.group.add(corpo, some);
-    const pedras: { m: THREE.Mesh; l: Lado }[] = [];
-    for (const l of LADOS) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(FI.larg, FI.alto, FI.grosso / 2), pele[l === 'e' ? 0 : 1]);
-      m.position.set(d.x, FI.alto / 2, FI.z + (sinal(l) * FI.grosso) / 4);
-      m.userData.noPlan = true;
-      corpo.add(m);
-      kit.surfaces.push(m);
-      pedras.push({ m, l });
-    }
-    const nada = new THREE.Mesh(new THREE.BoxGeometry(FI.larg, FI.alto, FI.grosso), M.nada);
-    nada.position.set(d.x, FI.alto / 2, FI.z);
-    nada.userData.noPlan = nada.userData.noCollide = nada.userData.noShadow = true;
-    some.add(nada);
+    const arte = folhaS12(kit, A, SALA, i);
+    corpo.add(arte.pedra);
+    kit.surfaces.push(arte.pedra);
+    some.add(...arte.some);
     some.visible = false;
     const face = (l: Lado) => FI.z + sinal(l) * (FI.grosso / 2 + 0.012);
     const ins = Object.fromEntries(LADOS.map((l) => [l, kit.inscribe({ words: [d[l]], x: d.x, y: FI.nivel, z: face(l), nx: 0, nz: sinal(l), size: FI.letra, age: 0.03, seed: 7740 + i * 2 + (l === 'e' ? 0 : 1) })])) as Record<Lado, Inscription>;
+    for (const l of LADOS) emCinza(ins[l].panels[0].mat, 1.7, 1.6);
     const luzes = LADOS.flatMap((de) =>
       LADOS.map((em) => {
         const p = ins[de].panels[0];
@@ -228,10 +209,10 @@ export function buildC6PapelDeSeda(ctx: Ctx): Room {
       box.min.y = on ? 0 : -500;
       box.max.y = on ? FI.alto : -499.99;
     };
-    const risc: Riscavel = { id: d.id, fina: true, caixa: caixa(c), solido: [caixa(c)], corpo: () => [corpo], riscar: (on) => poe(!on) };
-    return { d, c, ins, luzes, pedras, box, risc, corpo };
+    const risc: Riscavel = { id: d.id, fina: true, caixa: caixa(c), solido: [caixa(c)], corpo: () => [corpo], semPontos: true, espera: (on) => arte.D.espera(on), riscar: (on, onde) => (poe(!on), arte.risca(on, onde)) };
+    return { d, c, ins, luzes, arte, box, risc, corpo };
   });
-  const laminas = (SALA.laminas as LaminaDef[]).map((l, i) => lamina(kit, l, 7780 + i * 20));
+  const laminas = (SALA.laminas as LaminaDef[]).map((l, i) => lamina(kit, l, 7780 + i * 20, undefined, A.U, { pele: A.pele, letra: [1.7, 1.6] }));
   boxes.push(...folhas.map((q) => q.box), ...laminas.map((l) => l.box));
   const RISC: Riscavel[] = [...folhas.map((q) => q.risc), ...fogos.map((f) => f.risc), ...laminas.flatMap((l) => (l.risc ? [l.risc] : []))];
 
@@ -287,7 +268,7 @@ export function buildC6PapelDeSeda(ctx: Ctx): Room {
 
   // ══ OS ÚLTIMOS ECOS ══ dois de cada lado, a olhar as folhas. Não fazem parte da conta
   const ecos = SALA.ecos.map(([x, z, yaw], i) => {
-    const e = makeEco({ x, z, yaw, keys: [[0, { lean: 0.02, head: -0.06, armR: [0.05, 0.05, 0.12], armL: [0.05, 0.05, 0.12] }], [0.5, { lean: 0.05, head: 0.02, armR: [0.05, 0.05, 0.12], armL: [0.05, 0.05, 0.12] }]], period: 10 + i, n: 130, seed: 91 + i });
+    const e = makeEco({ x, z, yaw, keys: [[0, { lean: 0.02, head: -0.06, armR: [0.05, 0.05, 0.12], armL: [0.05, 0.05, 0.12] }], [0.5, { lean: 0.05, head: 0.02, armR: [0.05, 0.05, 0.12], armL: [0.05, 0.05, 0.12] }]], period: 10 + i, n: 240, color: 0xf0f0ee, seed: 91 + i });
     kit.group.add(e.points);
     return e;
   });
@@ -391,12 +372,19 @@ export function buildC6PapelDeSeda(ctx: Ctx): Room {
       // a luz: o que está atrás da folha acende o talho dos dois lados
       const deCa: Lado = ctx.aim().o.z < FI.z ? 'e' : 'f'; // (o lado de onde se olha: do outro, nada da folha chega à tela)
       const nenhum = !q.fogo.e && !q.fogo.f;
-      for (const [i, l] of LADOS.entries()) pele[i].emissive.setHex(q.fogo[l === 'e' ? 'f' : 'e'] ? 0x4a3420 : 0x000000);
       for (const f of folhas) {
         for (const z of f.luzes) z.m.visible = z.em === deCa && q.fogo[z.em === 'e' ? 'f' : 'e'];
-        for (const z of f.pedras) z.m.visible = z.l === deCa;
-        for (const l of LADOS) f.ins[l].panels[0].mat.color.setScalar(nenhum ? 0.25 : q.fogo[l === 'e' ? 'f' : 'e'] ? 0.5 : 1);
+        for (const l of LADOS) {
+          // (com fogo atrás, só a luz: os dois talhos saem do mesmo desenho, com a mesma força)
+          const { mat } = f.ins[l].panels[0];
+          mat.color.setScalar(nenhum ? 0.25 : 1);
+          mat.colorWrite = !q.fogo[l === 'e' ? 'f' : 'e'];
+        }
+        f.arte.anda(dt);
       }
+      for (const g of figuras) g.m.visible = g.lado === deCa;
+      for (const l of laminas) l.anda(dt);
+      A.anda(kit, LADOS.map((l) => +q.fogo[l]), folhas.map((f) => f.arte.D.k), t, 1 - ctx.dark());
       if (!gemaAberta && ctx.here() && ctx.dark() <= 0) {
         parado = igual(q, SOMA) ? parado + dt : 0;
         if (parado > APAGA) {

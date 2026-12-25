@@ -683,7 +683,7 @@ alto  +######+------+      +######+
 ### 12.6 O alto: a boca, DENTRO, a mesa dela
 - **A galeria.** No alto, atrás do castelo, um corredor de rocha leva à boca. Na parede dele está o lugar do **achado de DENTRO** (as silhuetas para ler às cegas: `docs/cap6/esbocos/e.png` e `f.png`; prefiro a `e`, três coisas abertas ao
   meio, cada uma com o que guarda: o que têm em comum é só estar dentro). Todos os que vão à boca passam por ela.
-  **Leitura às cegas dos esboços (25/12):** `e` 76% «dentro», `f` 20% (perdeu para «casa» e «abrigo»). Fica a `e`; no pote, em vez de três bolas (puxam para número), algo que não se conte.
+  **Leitura às cegas dos esboços (25/12):** `e` 76% «dentro», `f` 20% (perdeu para «casa» e «abrigo»). Fica a `e`; no pote, em vez de três bolas (puxam para número), algo que não se conte. **Na parede (25/12):** 85% no PC, 84% no celular.
 - **A boca** está tapada por uma lâmina com frase. Riscada, a pedra que ela segurava desce em degraus até à laje rasa do abismo, e **fica** (marco `boca6`). Desce-se ao lago, e volta-se por ali. Não se acerta nela de baixo, com o castelo de maneira nenhuma.
 - **A escada da boca:** sobe-se e desce-se do lago ao alto. Dos lados não se cai (a borda é a de tudo o que se pisa no abismo, cap. 5), passa-se por baixo onde é alta, e o pé é sólido. Colisão medida do lago e do alto, com ela caída: sem buraco, e do lago chega-se sempre ao alto
   (`node tools/verify_colisao.mjs --cap6 --sala 91 --marco boca6 --de "-3,0,-4.4"`). A água funda não se pisa, como no cap. 5.
