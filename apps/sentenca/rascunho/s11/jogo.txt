@@ -1,0 +1,37 @@
+✓ s11: a subida da frente ({"x":1.92,"z":-11.2,"pes":3.65})
+✓ s11: entra-se no castelo ({"x":2.8,"z":-13.24,"pes":3.65})
+✓ s11: o engano: a lâmina da direita
+✓ s11: a laje de cima perde a ponta e fica escada (200000)
+✓ s11: a Casa recusa, e o castelo volta a ficar em pé (000000)
+✓ s11: por baixo do arco, a lâmina do oeste
+✓ s11: passa-se por ela ({"x":-6.27,"z":-14.2,"pes":3.65})
+✓ s11: o lance da rocha ({"x":-7.4,"z":-15.87,"pes":7.32})
+✓ s11: a lâmina do 1º andar
+✓ s11: a laje desce a ponta do oeste (010000)
+✓ s11: sobe-se por ela ({"x":-0.37,"z":-14.2,"pes":10.75})
+✓ s11: do alto dela, a lâmina de lá
+✓ s11: a laje de cima, sem pé nem chão, parte-se (013000)
+✓ s11: a lâmina do meio
+✓ s11: passa-se, e cai-se um andar ({"x":2.67,"z":-14.2,"pes":7.32})
+✓ s11: a lâmina do meio volta (013000)
+✓ s11: a lâmina do leste
+✓ s11: para a coluna do leste ({"x":6.21,"z":-14.2,"pes":7.32})
+✓ s11: o lance de trás ({"x":7.4,"z":-16.1,"pes":10.99})
+✓ s11: o lance da frente ({"x":7.4,"z":-12.33,"pes":14.66})
+✓ s11: a lâmina do 3º andar
+✓ s11: a laje do leste fica escada (013020)
+✓ s11: sobe-se por ela ({"x":0.39,"z":-14.2,"pes":18.07})
+✓ s11: a do 4º
+✓ s11: a última laje desce, e é a última escada (013022)
+✓ s11: o alto ({"x":-6.27,"z":-14.2,"pes":22})
+✓ s11: a corrente abre a porta cá de baixo
+✓ s11: a lâmina da boca
+✓ s11: fica aberta
+✓ s11: desce-se por ela ao lago do abismo ({"x":-1,"z":-28.49,"pes":-0.46})
+✓ s11: e volta-se por ela
+✓ s11: do alto salta-se para o poço, sem mal nenhum ({"x":-5.36,"z":-5.97,"pes":0})
+✓ s11: e a porta passa-se ({"x":0,"z":1.76,"pes":0})
+✓ s11, salva já resolvida: a porta aberta, as três escadas no lugar, e a boca aberta
+✓ sem erros no navegador 
+
+OK

@@ -123,7 +123,7 @@ export function buildC6Pescoco(ctx: Ctx): Room {
   // ══ A ROCHA DO CASTELO ══ o pé, o fundo (em cima dele, a galeria), a subida da frente
   solido(B, M.rocha, boxes, rects, X0, 0, Z0, X1, SALA.base, ZF);
   solido(B, M.fundo, boxes, rects, X0, SALA.base, Z0, X1, TOPO, ZB);
-  rects[rects.length - 1] = [X0, Z0, X1, ZB, TOPO];
+  rects.push([X0, Z0, X1, ZB, TOPO]); // (o `solido` só faz muro do que começa no chão)
   solido(B, M.clara, boxes, rects, SX0, 0, SZ0, SX1, SALA.base, SZ1);
   const dp = (SX0 - SUB.pe) / SUB.n;
   for (let k = 0; k < SUB.n; k++) solido(B, M.clara, boxes, rects, SX0 - (k + 1) * dp, 0, SZ0, SX0 - k * dp, SALA.base * (1 - (k + 1) / (SUB.n + 1)), SZ1);
@@ -279,7 +279,7 @@ export function buildC6Pescoco(ctx: Ctx): Room {
       const x = XS[l.a] + (i + 0.5) * w;
       const y = Y(l.k) - desceu(n, (i + 0.5) / NB) * SALA.andar - anima[n].some * (6 + ((i * 7) % 5));
       const ha = L[n] !== CAIU || anima[n].k < 1;
-      m4.makeScale(ha ? w - 0.015 : 0, ha ? SALA.laje : 0, ha ? ZF - ZB - 0.1 : 0).setPosition(x, y - SALA.laje / 2, (ZB + ZF) / 2);
+      m4.makeScale(ha ? w - 0.015 : 0, ha ? SALA.laje : 0, ha ? ZF - ZB - 0.1 : 0).setPosition(x, ha ? y - SALA.laje / 2 : -500, (ZB + ZF) / 2);
       inst.setMatrixAt(n * NB + i, m4);
       const c = caixasL[n][i];
       const solida = L[n] !== CAIU;

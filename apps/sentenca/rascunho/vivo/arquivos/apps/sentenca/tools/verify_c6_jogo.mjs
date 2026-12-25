@@ -1,6 +1,6 @@
 // AS SALAS DO CAPÍTULO 6 NO JOGO (?cap6=1): o portão do abismo, a solução de cada sala com o teclado e o arremesso de verdade (engine/nao.ts), a porta que
 // abre, e erros que a Casa recusa. PEDE SERVIDOR: npx vite --config vite.nohmr.config.ts --port 5321 --strictPort
-// Uso: node tools/verify_c6_jogo.mjs [--url http://127.0.0.1:5321/] [--fotos <pasta>] [--sala portao|papelempe|porumtriz|bocafechada|amaisnova|retrato|corrente|letramiuda|fundo|vistacansada|malcontado|pescoco|conto4|altar|salvo]. A prova da resposta única é dos
+// Uso: node tools/verify_c6_jogo.mjs [--url http://127.0.0.1:5321/] [--fotos <pasta>] [--sala portao|papelempe|porumtriz|bocafechada|amaisnova|retrato|corrente|letramiuda|fundo|vistacansada|malcontado|pescoco|papeldeseda|conto4|altar|salvo]. A prova da resposta única é dos
 // verificadores de cada sala (tools/verify_c6_*.mjs).
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
@@ -1185,8 +1185,108 @@ async function pescoco() {
   await ate3(-6.2, -12.6, Y(5), -4.6, 0, 'pes < 0.1', 'do alto salta-se para o poço, sem mal nenhum');
   await ate3(0, -1.6, 0, 0, 5, 'z > 1.5', 'e a porta passa-se');
   await page.close();
+  const { page: p, cx, ate: q } = await salva('Pescoço Duro', { room: i, x: 0, z: -4, solvedHere: true }, [...MARCOS, 'cidade6', 'vida6', 'visita6', 'boca6']);
+  ok(await q(() => { const s = window.__c6pescoco(); return s.porta >= 1 && s.lajes === '013022' && s.boca && window.__mdd.nao().estados.some((x) => x.coisas.l11 && x.coisas.l33 && x.coisas.l42 && x.coisas.boca); }), 's11, salva já resolvida: a porta aberta, as três escadas no lugar, e a boca aberta');
+  await cx.close();
 }
-const TODAS = { portao, papelempe, porumtriz, bocafechada, amaisnova, retrato, corrente, letramiuda, fundo, vistacansada, malcontado, pescoco, conto4, altar, salvo };
+// s12, «Papel de Seda»: as somas do começo, a recusa que devolve as palavras e os fogos, o segredo (os dois fogos, a mesma frase dos dois lados), a solução, a saída, e a sala salva
+async function papeldeseda() {
+  const { page, i, ate, vai, naMao, foto, face, risca, recolhe, anda } = await abre('cap6=1&ir=papeldeseda', 'Papel de Seda');
+  const X = { s1: 5.4, s2: 3.4, s3: 1.4, s4: -0.6, s5: -2.6 };
+  const Z = -6.4;
+  const e = () => page.evaluate(() => window.__c6seda());
+  const toca = async (casa) => {
+    await naMao();
+    const n0 = await page.evaluate(() => JSON.stringify([window.__c6seda().folhas, window.__c6seda().fogos]));
+    await face(4);
+    if (casa.startsWith('fogo')) await vai(2.4, casa === 'fogo_e' ? -11.2 : -1.6, 2.4, 1.2, casa === 'fogo_e' ? -9.3 : -3.3);
+    else await vai(X[casa.slice(0, 2)], Z + (casa.at(-1) === 'e' ? -2.2 : 2.2), X[casa.slice(0, 2)], 1.5, Z);
+    await page.waitForTimeout(350);
+    await page.evaluate(() => window.__mdd.act());
+    await ate(() => window.__mdd.quiz().why.dieState !== 'hand', null, 4000);
+    await naMao();
+    return n0;
+  };
+  const troca = async (a, b, m) => {
+    await toca(a);
+    const n0 = await toca(b);
+    ok(await ate((n) => JSON.stringify([window.__c6seda().folhas, window.__c6seda().fogos]) !== n, n0, 6000), `s12: ${m} (${(await e()).folhas})`);
+  };
+  const corta = async (s, m) => ok(await risca(s, X[s], Z - 2.4, X[s], 1.4, Z), `s12: ${m}`);
+  const puxa = async () => {
+    await vai(-6.9, -6.5, -8, 1.3, -6.5);
+    await ate(() => window.__mdd.inv().prompt === 'Tentar abrir', null, 8000);
+    await page.keyboard.press('e');
+  };
+  await foto('s12_entrada');
+  ok(await risca('entra', 0, -12.8, 0, 1.7, -11.78, 1), 's12: a folha baixa do patamar');
+  ok(await anda(0, -12.6, 0, -8, 1.6), 's12: atravessa-se');
+  await recolhe(6);
+  await vai(1.4, -11, 1.4, 2.2, Z);
+  await page.waitForTimeout(500);
+  await foto('s12_de_ca');
+  await vai(1.4, -1.2, 1.4, 2.2, Z);
+  await page.waitForTimeout(500);
+  await foto('s12_de_la');
+  { const s = await e(); ok(s.e === 'chao n2 n4 mesa n1' && s.f === 'n1 ? n5 ? placa', `s12: a tinta de cá, a soma de lá (${s.e} / ${s.f})`); }
+  // O ENGANO: a argola logo, com uma troca feita
+  await troca('s1f', 's4f', 'trocam-se duas palavras da mesma família');
+  await puxa();
+  ok(await ate(() => window.__c6seda().folhas === 'chao|coisa n2|chao n4|n3 mesa|caminho n1|n1' && !window.__c6seda().resolvida), 's12: a Casa recusa, e as palavras voltam');
+  await naMao();
+  await page.waitForTimeout(3500);
+  // O SEGREDO: um|quatro e dois|três nas pontas, uma soma qualquer no meio, os dois fogos
+  await troca('s3f', 's5f', 'um e quatro na mesma folha');
+  await troca('s2e', 's5e', 'dois e três na outra');
+  await troca('s4e', 's2f', 'e no meio uma soma que é palavra');
+  await naMao();
+  await face(3);
+  await vai(2.4, -1.6, 2.4, 1.2, -3.3);
+  await page.waitForTimeout(350);
+  await page.evaluate(() => window.__mdd.act());
+  ok(await ate(() => window.__c6seda().fogos === '11'), 's12: o Fogo acende o do fundo');
+  await recolhe(3);
+  await corta('s1', 'risca-se a primeira');
+  await recolhe(1);
+  await corta('s2', 'e a segunda, com o eco na outra');
+  ok(await ate(() => window.__c6seda().segredo), `s12: TODOS VER IGUAL: o nicho abre (${(await e()).e} / ${(await e()).f})`);
+  await vai(1, -1.2, 0, 2, Z);
+  await foto('s12_segredo');
+  await vai(-5.6, -1.5, -5.6, 1.4, 0);
+  ok(await ate(() => window.__mdd.inv().prompt === 'Pegar a gema', null, 15000), 's12: a gema à mão');
+  await page.keyboard.press('e');
+  ok(await ate(() => window.__c6seda().gema), 's12: a gema');
+  await page.waitForTimeout(3000);
+  // A CERTA (a recusa põe tudo no começo)
+  await puxa();
+  ok(await ate(() => window.__c6seda().folhas === 'chao|coisa n2|chao n4|n3 mesa|caminho n1|n1' && window.__c6seda().fogos === '10'), 's12: a recusa devolve as palavras e os fogos');
+  await naMao();
+  await page.waitForTimeout(3500);
+  await troca('s1f', 's2f', 'a coisa vai para a folha que sobra');
+  await troca('s1f', 's4f', 'o caminho atrás do chão');
+  await troca('s4e', 's4f', 'a mesa atrás do outro chão');
+  await troca('s3f', 's2e', 'o dois atrás');
+  await troca('s3e', 's2e', 'do três');
+  await troca('fogo_e', 'fogo_f', 'o fogo passa para o fundo');
+  await corta('s2', 'a primeira que sobra');
+  await recolhe(1);
+  await corta('s5', 'a outra');
+  { const s = await e(); ok(s.e === 'fogo n5 sala' && s.f === 'mesa n2 caminho' && s.aceita, `s12: de cá ${s.e}, de lá ${s.f}`); }
+  await vai(1.4, -11, 1.4, 2.4, Z);
+  await page.waitForTimeout(500);
+  await foto('s12_certa_ca');
+  await vai(1.4, -1.2, 1.4, 2.4, Z);
+  await page.waitForTimeout(500);
+  await foto('s12_certa_la');
+  await puxa();
+  ok(await ate(() => window.__c6seda().resolvida && window.__c6seda().porta >= 1), 's12: a porta abre');
+  ok(await anda(-7, -6.5, -12, -6.5, 1.8), 's12: e passa-se');
+  await page.close();
+  const { page: p, cx, ate: q } = await salva('Papel de Seda', { room: i, x: -5, z: -9, solvedHere: true }, [...MARCOS, 'cidade6', 'vida6', 'visita6', 'boca6']);
+  ok(await q(() => window.__c6seda().porta >= 1 && window.__c6seda().resolvida), 's12, salva já resolvida: a porta aberta');
+  await cx.close();
+}
+const TODAS = { portao, papelempe, porumtriz, bocafechada, amaisnova, retrato, corrente, letramiuda, fundo, vistacansada, malcontado, pescoco, papeldeseda, conto4, altar, salvo };
 if (SO) await TODAS[SO]();
 else for (const f of Object.values(TODAS)) await f(); // (uma por vez: cada página monta a metade inteira do mundo)
 ok(erros.length === 0, `sem erros no navegador ${erros.slice(0, 2).join(' | ')}`);
