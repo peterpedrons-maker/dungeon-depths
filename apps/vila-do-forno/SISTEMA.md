@@ -138,6 +138,7 @@ Cada Feito tem cinco lugares: **arma**, **cabeça**, **corpo** e **dois amuletos
 | Girino, em Candeia | Garras de anzol · Testeira de âncora · Fitas de lume (320) | Chapéu de chuva, Tiara de vaga-lume, Galochas vermelhas, Colete de cortiça, Laço de rede, Toco de vela, Óculos escuros (230 a 280) |
 | **Só as variantes deixam** | **Garras de musgo** (Brejardo) · **Testeira de crosta** (Quebralodo) · **Fitas da noite** (Morcenoite) | |
 | Só as criaturas deixam | | Conta verde (Folhiço), vermelha (Faísco), azul (Nenúfa, Tiritico), de âmbar (Folhipê, Morcefolha) |
+| Torre Afundada | | Elmo de escafandro (baú), Boia (O Afogado) e a **Pérola negra** (Nanquim, o chefe secreto) |
 | Baús, segredos e história | | Pena leve, Gorro, Raminho de hortelã, **Emenda de ouro**, **Potinho de luz**, Lenço azul (o mascarado), Cachecol do Tiritão |
 
 **Cada criatura deixa a sua peça** (`deixa`, em `MATO`): 4,5% por adversário vencido, 10% nas variantes, no máximo uma por luta.
@@ -190,6 +191,9 @@ A lógica é a de Digimon World 3: lá, uma criatura já evoluída aparece cedo 
 | Brejardo (verde e azul, Água) | Galhardo | brejo, 18–21 | Garras de musgo |
 | Quebralodo (verde-lodo, Terra) | Quebranoz | brejo, 17–21 | Testeira de crosta |
 | Morcenoite (roxa, Luz) | Morcefolha | Candeia, 20–21 | Fitas da noite |
+
+**Os da Torre Afundada (22–24):** Escafolume (mergulhador de lanterna), Jacandeia (o Jacandil crescido, com a cauda de candelabro), Caramparina (caramujo com uma lamparina no lugar da casca) e Medulume (água-viva que flutua). Cada um deixa uma
+peça: Concha azul, Couraça de brasa, Cúpula de abajur e Véu de medusa.
 
 ## A dificuldade
 

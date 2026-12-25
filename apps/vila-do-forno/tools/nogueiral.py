@@ -17,7 +17,7 @@ def altura(u,v):
     h-=1.25*(1-ss(.8,1.9,dist(u,v,RP)))                                                   # o riacho
     if v>27: h+=2.9*ss(27,28.6,v+.5*sin(u*.6))                                            # o paredão do fundo
     return h
-s_=E[E.index('# ── o chão: uma malha'):E.index('# ── o cais e o barco')]; s_=s_.replace("'#3c8036','#8cbc48'","'#2e6c38','#7eb24a'").replace("'#b88050','#dcb078'","'#a8744a','#d0a26c'"); s_=s_.replace('if br<7.0:','if math.hypot(u-PRACA[0],(v-PRACA[1])/1.05)<6.2+(n-.5)*1.2: c=mixc(te1,te2,min(1,n*1.1))\n        elif br<7.0:'); exec(s_)
+s_=E[E.index('# ── o chão: uma malha'):E.index('# ── o cais e o barco')]; s_=s_.replace("'#3c8036','#8cbc48'","'#8a4a26','#dc9440'").replace("'#b88050','#dcb078'","'#5c3e38','#947058'"); s_=s_.replace('if br<7.0:','if math.hypot(u-PRACA[0],(v-PRACA[1])/1.05)<6.2+(n-.5)*1.2: c=mixc(te1,te2,min(1,n*1.1))\n        elif br<7.0:'); exec(s_)
 # ── peças da mata ──
 MAD,MAD2='#7a5236','#a87848'
 def tubo(mb,p,q,r0,r1,c,k=10):
@@ -102,7 +102,7 @@ mb.build('glaze'); mb=MB(); [leaves(mb,(fx+1.5*cos(a),fy+1.5*sin(a),z+h_),.5,46,
 for a in(-2.35,.78): lx,ly=x+3.3*cos(a),y+3.3*sin(a); mb=MB(); tubo(mb,(lx,ly,z+7.2),(lx,ly,z+3.9),.025,.025,lin('#4a3a30'),5); mb.build('plain'); ball((lx,ly,z+3.7),.26,'#ffc060','glow'); lathe(lx,ly,z+3.86,[(.3,0),(.16,.16),(.03,.26)],'#3a8a5a','glaze',12)
 ALTO[0]=0; [ball((fx+1.9*cos(A0)+R.uniform(-.7,.7),fy+1.9*sin(A0)+R.uniform(-.7,.7),z+.12),R.uniform(.08,.16),R.choice(['#5a5258','#3c363e','#8a8088']),'plain',1) for _ in range(16)]   # cinza fria na boca do forno
 # ── as casas da vila ──
-G1_,G2_=('#2a6a42','#8cc85a'),('#a8501c','#f0a83c'); T3=('#1a6a6a','#4cc0a8')
+G1_,G2_=('#2a6a42','#8cc85a'),('#5a3c7c','#a884d0'); T3=('#1a6a6a','#4cc0a8')
 casa_tronco(-15.6,-6.4,1.75,2.9,S,[(F,1.7,True),(F+.75,1.75,True)],G2_); casa_tronco(-15.4,2.6,1.6,3.3,F+.2,[(S-.1,1.7,True),(S-.1,2.75,False)],G1_,'#8a4a2c')
 casa_tronco(2.9,-1.6,1.55,2.8,F-.1,[(S,1.6,True)],T3,'#a8501c'); casa_tronco(8.7,-2.8,1.9,3.1,F,[(S,1.7,True),(F+.8,1.8,True)],G2_,'#2c6a78')
 casa_noz(-14.4,-13.0,1.75,S-.1,[(F-.05,1.15,True)]); casa_noz(-20.6,-1.0,1.7,S-.2,[(F,1.1,True)],'#2c6a78','#a8743e'); casa_noz(2.6,-14.2,1.65,F+.25,[(S,1.1,True)],'#6b4a9a')
@@ -153,14 +153,32 @@ GRUPOS=[(-6.6,-21.4),(6.4,-20.4),(17.0,-12.6),(6.6,21.2),(17.4,18.4),(-9.4,15.6)
 VISTA=[(-15.6,-6.4,3.4,8),(-15.4,2.6,3.2,8),(2.9,-1.6,3.2,8),(8.7,-2.8,3.4,8),(-14.4,-13,3.2,7),(-20.6,-1,3,7),(2.6,-14.2,3.2,7),(MAE[0],MAE[1]-1,5,8),(PRACA[0],PRACA[1]-3,7.4,8),(-.6,-9.8,3,7),(*RODA,3.6,6),(10.5,24,4,8),(0,6,2.4,8),(15.1,-1,2.4,8)]+[(a,b,3.8,10) for a,b in GRUPOS]+[(a,b,1.5,6) for a,b in CP[::4]]+[(a,b,1.6,6) for a,b in CP2[::4]]
 tapa=lambda u,v:any(abs(u-a)<l and 0<b-v<f for a,b,l,f in VISTA)
 T=[]; dentro_=lambda u,v:(v-Z(u,v)*0)<31 and abs(u)<29 and v>-36
-fixos=[(-15.6,-6.4,4),(-15.4,2.6,4),(2.9,-1.6,3.6),(8.7,-2.8,4.2),(-14.4,-13,4),(-20.6,-1,4),(2.6,-14.2,4),(*MAE,7.5),(*RODA,4.4),(10.5,25.4,5.0),(-19.4,-14.6,3.4),(-19,-8.6,3),(4.8,12.8,2.6),(-6,20,2.8),(21,14,2.8),(15.2,23.4,2.4),(-13.2,14.8,2.4),(22.4,23.4,2.4)]
-CORES_=(('#1f5a38','#8cc24a'),)*5+(('#2a6a34','#b4d850'),)*2+(('#8a4a1c','#f0b040'),)
+fixos=[(-15.6,-6.4,4),(-15.4,2.6,4),(2.9,-1.6,3.6),(8.7,-2.8,4.2),(-14.4,-13,4),(-20.6,-1,4),(2.6,-14.2,4),(*MAE,7.5),(*RODA,4.4),(10.5,25.4,5.0),(-19.4,-14.6,3.4),(-19,-8.6,3),(4.8,12.8,2.6),(-6,20,2.8),(21,14,2.8),(15.2,23.4,2.4),(-13.2,14.8,2.4),(22.4,23.4,2.4),(-22.6,8.8,4.4),(20.6,-10.6,4.4),(6.2,22.4,4.0),(-.6,-14.6,4.6),(-9.4,-16.0,3.4),(2.8,-19,3.4)]
+CORES_=(('#8a3c1c','#f0a038'),)*4+(('#7a2420','#e05c34'),)*3+(('#9a6a1c','#f8d050'),)*3+(('#5c2438','#c85068'),)
+def gigante(u,v,h,r,cs):   # uma nogueira velha de outono: tronco de casca que três pessoas não abraçam, raízes que saem do chão, copa em andares
+    x,y=xy(u,v); z=Z(u,v)-.08; b=r*.27; OBST.append((x,y,b*1.45,z)); casca(x,y,z,lambda t,k:b*(1+.95*math.exp(-k*h*1.7)*(.45+.55*sin(5*t+u))-.34*k),h,R.choice(['#6a4a3e','#7a5644','#5c4038']),34,14,.07,11)
+    mb=MB(); a0=R.uniform(0,6)
+    for k in range(6): a=a0+k*pi/3; L_=b*R.uniform(2.2,3.4); p=[(x+b*.9*cos(a),y+b*.9*sin(a),z+b*.75),(x+L_*.55*cos(a+.12),y+L_*.55*sin(a+.12),z+b*.30),(x+L_*cos(a+.3),y+L_*sin(a+.3),z-.10)]; tubo(mb,p[0],p[1],b*.36,b*.25,lin('#6a4a3e'),8); tubo(mb,p[1],p[2],b*.25,b*.10,lin('#6a4a3e'),8)
+    C=[]
+    for k in range(6): a=a0+k*pi/3+.4; e=r*R.uniform(.52,.66); q=(x+e*cos(a),y+e*sin(a),z+h+R.uniform(-.1,.5)+.5*(k%2)); tubo(mb,(x+b*.4*cos(a),y+b*.4*sin(a),z+h*.74),q,b*.42,b*.2,lin('#6a4a3e'),7); C.append((q,r*R.uniform(.44,.54)))
+    mb.build('plain',True); C+=[((x,y,z+h+r*.55),r*.62),((x+.2,y-.2,z+h+r*1.02),r*.42)]; mb=MB()
+    for c,q in C: ball(c,q*.86,cs[0],'leaf'); leaves(mb,c,q,int(190*q*q)+40,cs,.19,.8)
+    mb.build('leaf')
+gigante=alto(gigante,.5)
+def tronco_(u,v,a,L,r):   # um gigante caído, oco, com cogumelos em cima
+    x,y=xy(u,v); z=Z(u,v)+r*.72; c=lin('#6a4a40'); mb=MB(); K=20; n=int(L/.5); d=(cos(a),sin(a)); f=lambda i,j,q:(x+d[0]*(i/n-.5)*L-d[1]*q*cos(2*pi*j/K),y+d[1]*(i/n-.5)*L+d[0]*q*cos(2*pi*j/K),z+q*sin(2*pi*j/K))
+    for i in range(n):
+        for j in range(K): e=lambda i,j:r*(1+.06*sin(9*2*pi*j/K+i*.6)+.05*sin(i*1.3)); mb.q([f(i,j,e(i,j)),f(i,j+1,e(i,j+1)),f(i+1,j+1,e(i+1,j+1)),f(i+1,j,e(i+1,j))][::-1],vary(mixc(c,lin('#7a8a3a'),.65*max(0,sin(2*pi*j/K))*(ruido(i*.5,j*.3+u,.9)>.45)),.12)); mb.q([f(i,j,r*.72),f(i,j+1,r*.72),f(i+1,j+1,r*.72),f(i+1,j,r*.72)],lin('#3a2620'))
+    for i in(0,n): [mb.q([f(i,j,r*.72),f(i,j+1,r*.72),f(i,j+1,r),f(i,j,r)][::(1 if i else -1)],vary(lin('#d0a070'),.1)) for j in range(K)]
+    mb.build('plain'); [OBST.append((x+d[0]*q,y+d[1]*q,r*1.02,Z(u,v))) for q in np.arange(-L/2+.4,L/2,r*.9)]; [ball((x+d[0]*q-d[1]*.2,y+d[1]*q+d[0]*.2,z+r*1.02),R.uniform(.14,.26),R.choice(['#f0e2c8','#e8a05c']),'plain',1) for q in np.arange(-L/3,L/3,.5)]
+tronco_=alto(tronco_)
+for a in((-22.6,8.8,.55,5.2,.95),(20.6,-10.6,pi/2+.25,4.8,.9),(6.2,22.4,.35,4.4,.8)): tronco_(*a)
 t_=0
-while len(T)<64 and t_<30000:
-    t_+=1; u,v=R.uniform(-28,28),R.uniform(-34,29.5); f=v>12 or v<-24 or abs(u)>22; m=3.5 if f else 4.4
-    if not dentro_(u,v) or tapa(u,v) or min(dist(u,v,CP),99)<2.5 or dist(u,v,RP)<2.6 or math.hypot(u-PRACA[0],v-PRACA[1])<8.4: continue
-    if any(math.hypot(u-a,v-b)<4.7 for a,b in GRUPOS) or any(math.hypot(u-a,v-b)<c for a,b,c in fixos) or any(math.hypot(u-a,v-b)<m for a,b in T): continue
-    T.append((u,v)); c=R.choice(CORES_); arv(u,v,R.uniform(2.6,3.2) if f else R.uniform(2.4,2.8),R.uniform(1.35,1.7) if f else R.uniform(1.2,1.45),c,'#c8a050' if R.random()<.35 else None)
+while len(T)<34 and t_<30000:
+    t_+=1; u,v=R.uniform(-28,28),R.uniform(-34,29.5); f=v>12 or v<-24 or abs(u)>22; m=5.0 if f else 6.2
+    if not dentro_(u,v) or tapa(u,v) or min(dist(u,v,CP),99)<3.1 or dist(u,v,RP)<2.6 or math.hypot(u-PRACA[0],v-PRACA[1])<8.4: continue
+    if any(math.hypot(u-a,v-b)<5.2 for a,b in GRUPOS) or any(math.hypot(u-a,v-b)<c for a,b,c in fixos) or any(math.hypot(u-a,v-b)<m for a,b in T): continue
+    T.append((u,v)); c=R.choice(CORES_); gigante(u,v,R.uniform(4.2,5.2) if f else R.uniform(3.6,4.4),R.uniform(2.7,3.4) if f else R.uniform(2.3,2.8),c)
 print('ARVORES',len(T))
 def livre_(u,v,k=1.6): return dist(u,v,CP)>k and dist(u,v,RP)>1.9 and math.hypot(u-PRACA[0],v-PRACA[1])>6.4 and not any(math.hypot(u-a,v-b)<c-1.4 for a,b,c in fixos) and not any(math.hypot(u-a,v-b)<2.6 for a,b in GRUPOS)
 n=0
@@ -177,18 +195,18 @@ mb=MB()
 for _ in range(330):
     u,v=R.uniform(-28,28),R.uniform(-34,28)
     if not livre_(u,v,1.7): continue
-    x,y=xy(u,v); z=Z(u,v); L_=R.uniform(.35,.62); c=mixc(lin('#2f7a44'),lin('#8cc85a'),R.random())
+    x,y=xy(u,v); z=Z(u,v); L_=R.uniform(.35,.62); c=mixc(lin('#8a5a28'),lin('#e0a840'),R.random())
     for k in range(7):
         a=2*pi*k/7+R.random()*.4; w=.09; p=lambda q,h,s:(x+q*cos(a)-s*sin(a),y+q*sin(a)+s*cos(a),z+h); mb.q([p(.03,.05,-.03),p(L_*.55,L_*.62,-w),p(L_*.55,L_*.62,w),p(.03,.05,.03)],vary(c,.12)); mb.q([p(L_*.55,L_*.62,-w),p(L_,L_*.42,0),p(L_,L_*.42,0),p(L_*.55,L_*.62,w)],vary(c,.12))
 for _ in range(5200):
     u,v=R.uniform(-28,28),R.uniform(-34,29)
     if not livre_(u,v,1.7): continue
     x,y=xy(u,v); z=Z(u,v)
-    for k in range(4): a=R.uniform(0,2*pi); q=.08; h=R.uniform(.12,.3); mb.q([(x+q*cos(a),y+q*sin(a),z),(x-q*cos(a),y-q*sin(a),z),(x+.12*sin(a),y+.12*cos(a),z+h)],vary(mixc(lin('#2f7a3c'),lin('#a4d050'),R.random()),.15))
-for _ in range(1500):
+    for k in range(4): a=R.uniform(0,2*pi); q=.08; h=R.uniform(.12,.3); mb.q([(x+q*cos(a),y+q*sin(a),z),(x-q*cos(a),y-q*sin(a),z),(x+.12*sin(a),y+.12*cos(a),z+h)],vary(mixc(lin('#a8602c'),lin('#f0b84c'),R.random()),.15))
+for _ in range(5200):
     u,v=R.uniform(-28,28),R.uniform(-34,29)
     if dist(u,v,RP)<1.6: continue
-    x,y=xy(u,v); z=Z(u,v)+.05; a=R.uniform(0,2*pi); q=R.uniform(.08,.15); mb.q([(x+q*cos(a),y+q*sin(a),z),(x-q*.5*sin(a),y+q*.5*cos(a),z+.03),(x-q*cos(a),y-q*sin(a),z),(x+q*.5*sin(a),y-q*.5*cos(a),z)],vary(lin(R.choice(['#d89030','#c86a28','#e8b848','#a8c04a'])),.15))
+    x,y=xy(u,v); z=Z(u,v)+.05; a=R.uniform(0,2*pi); q=R.uniform(.08,.15); mb.q([(x+q*cos(a),y+q*sin(a),z),(x-q*.5*sin(a),y+q*.5*cos(a),z+.03),(x-q*cos(a),y-q*sin(a),z),(x+q*.5*sin(a),y-q*.5*cos(a),z)],vary(lin(R.choice(['#e09838','#c8582c','#f0c050','#a83c30','#d87830'])),.15))
 mb.build('leaf')
 for _ in range(64):
     u,v=R.uniform(-27,27),R.uniform(-32,26)
@@ -208,4 +226,5 @@ for j in range(nv):
         if s==2 or (not s and dist(u,v,RP)<1.45) or h<-.4 or v>26.4 or v<-31: continue
         m[j,i]=int(np.clip((h+3)/7*254+1,1,255))
 np.save(OUT+'_chao.npy',m)
-CY0=CY_; exec(V[V.index('\nflushballs()'):])
+# a tarde de outono: sol baixo e cor de mel, sombra roxa
+T_=V[V.index('\nflushballs()'):].replace('sun.energy=4.6; sun.color=(1,.86,.66)','sun.energy=4.5; sun.color=(1,.76,.46)').replace('(.42,.58,1,1)','(.56,.46,.78,1)').replace('inputs[1].default_value=.85','inputs[1].default_value=.72'); CY0=CY_; exec(T_)

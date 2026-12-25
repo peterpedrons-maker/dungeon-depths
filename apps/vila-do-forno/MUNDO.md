@@ -69,15 +69,50 @@ Alguns Feitos, além de lutar, abrem caminho. Quem está no time ajuda; nenhuma 
 
 ## O que já está no jogo
 
-A Vila do Forno (com o Cais Velho), a Estrada do Barreiro (com a Cava de Barro e a Mata do Alto) e Nogueiral (com a Trilha dos Tocos, a Mata Funda e a masmorra **As Raízes**, com o primeiro chefe), **Candeia** (o Brejo Baixo e a cidade) e a aba **Mapa** do menu, com as nuvens. O Feito navegador só aparece
+A Vila do Forno (com o Cais Velho), a Estrada do Barreiro (com a Cava de Barro e a Mata do Alto) e Nogueiral (com a Trilha dos Tocos, a Mata Funda e a masmorra **As Raízes**, com o primeiro chefe), **Candeia** (o Brejo Baixo, a cidade e a masmorra **Torre Afundada**) e a aba **Mapa** do menu, com as nuvens. O Feito navegador só aparece
 desenhado no mapa; ainda não é um bicho do jogo.
 
-**As Raízes** (`tools/raizes.py`): entra-se a pé pela porta no fundo da Mata Funda. É escura, e a luz vem de quem anda, dos cogumelos e das **três piras**: acender uma dá luz à sala e
-**afasta as raízes** que fecham um caminho, em sequência, até o ninho do **Tiritão**, a salamandra que bebia o calor do forno. Grupos do nível 14 ao 16; o chefe, no 17,
-com dois Tiriticos. Vencer acende o forno de Nogueiral de vez. No fundo, um túnel alagado dá para o brejo: é a saída para **Candeia**.
+### Cada lugar com a sua cara (decisão do Pedro)
 
-**Candeia** (`tools/candeia.py` e `tools/candeia_cidade.py`; `bash tools/lugar.sh brejo candeia` refaz tudo). Anoitece o tempo todo: água, chorões, taboas, vaga-lumes e lanternas. São dois mapas ligados a pé.
-- **Brejo Baixo:** nove ilhas ligadas por passarelas, com o Taboal, o Cais dos Sapos e a **Ponte das Lamparinas**, que só se abre com as **três lamparinas** acesas (de Anselmo, de Nina e de Cira). Grupos do nível 17 ao 20.
+«Você está fazendo todas as regiões iguais, isso está ruim.» Dois lugares nunca repetem **a forma do chão, a hora do dia e as cores** ao mesmo tempo. Antes de desenhar um lugar novo, preencher a linha dele aqui e
+comparar com as vizinhas; se três colunas parecem com outra linha, mudar o plano.
+
+| Lugar | A forma do chão | Hora e luz | Cores | Como se anda |
+|---|---|---|---|---|
+| Vila do Forno ● | praça à beira do mar | manhã | telha, creme, mar | ruas |
+| Estrada do Barreiro ● | campo aberto, rio | dia claro | verde e barro | em linha, com desvios |
+| Nogueiral ● | mata de nogueiras gigantes, troncos caídos | outono, sol de mel | cobre, ouro, telhado roxo | clareiras entre troncos |
+| As Raízes ● | toca cavada na terra, salas e túneis | escuro, luz quente que se acende | terra, brasa, cogumelo | salas em sequência |
+| Brejo Baixo ● | pântano contínuo, água rasa | fim de tarde | ouro, oliva, coral | por dentro da água |
+| Candeia ● | cidade de palafitas | noite, lanternas | azul, anil, âmbar | pontes e tablados |
+| Torre Afundada ● | poço redondo de quatro andares | luz verde de dentro da água | creme e vermelho, verde-água | em espiral, para baixo |
+| Vidraça | dunas e cânion de vidro; ruas estreitas entre paredes altas | meio-dia, sem sombra | areia, vitral | por cima e por baixo das pontes de pedra |
+| Alta Lã | montanha em degraus, nuvem no lugar do chão | aurora, vento | branco, lilás, verde-aurora | subindo |
+| Bigorna | cidade dentro de uma cratera, trilhos e elevadores | noite vermelha de forja | ferro, lava, cobre | plataformas que se movem |
+| Lonjura (Corália, Ventania, Breu) | fundo do mar, ilhas no ar, caverna sem luz | três horas diferentes | coral; céu; preto com fósforo | mergulho, vento, tato |
+| Forno-Mãe | a montanha oca | sem hora | cinza e brasa | tudo o que se aprendeu |
+
+### Masmorra é um pedaço da história (decisão do Pedro)
+
+Ninguém entra numa masmorra «porque ela está ali». A corrente é a dos RPGs de PS1: **a cidade tem um problema → as pessoas pedem coisas → a masmorra guarda a peça que falta → o chefe está com ela → volta-se à cidade, e
+a cidade muda → a peça aponta a próxima região**. Dá para voltar e treinar, mas o motivo de ir é a história. O que é opcional é **chefe secreto, muito forte**, com um prêmio que não se acha em outro lugar.
+
+| Região | O problema | O que se junta | A peça, com o chefe | O que muda na volta |
+|---|---|---|---|---|
+| Nogueiral ● | o forno não acende | três piras | o calor (Tiritão) | o forno acende; o túnel leva ao brejo |
+| Candeia ● | a Candeia-Mãe se apaga, e todos choram | tábua, breu e o caminho | o Óleo do Farol (O Afogado) | ninguém mais chora; a lente rachada aponta Vidraça |
+
+**As Raízes** (`tools/raizes.py`): entra-se a pé pela porta no fundo da Mata Funda. É uma toca cavada na terra, seca e escura, e a luz vem de quem anda, dos cogumelos e das **três piras**: acender uma dá luz à sala e
+**afasta as raízes** que fecham um caminho, em sequência, até o ninho do **Tiritão**, a salamandra que bebia o calor do forno. Grupos do nível 14 ao 16; o chefe, no 17,
+com dois Tiriticos. Vencer acende o forno de Nogueiral de vez. No fundo, um túnel dá para o brejo: é a saída para **Candeia**.
+
+**Candeia** (`tools/candeia.py` e `tools/candeia_cidade.py`; `bash tools/lugar.sh brejo candeia` refaz tudo). São dois mapas ligados a pé: o brejo no fim da tarde, a cidade à noite.
+- **Brejo Baixo:** um pântano dourado, onde se anda com a água na canela, com o Taboal, o Cais dos Sapos e a **Ponte das Lamparinas**, que só se abre com as **três lamparinas** acesas (de Anselmo, de Nina e de Cira). Grupos do nível 17 ao 20.
   Segredo: o **Poço dos Vaga-lumes**, a que se chega pisando nas vitórias-régias. Do outro lado da água, fechado, o **Santuário da Luz**.
 - **Candeia:** a cidade de palafitas em volta da **Candeia-Mãe**, a lamparina gigante que é o forno daqui. A venda do Girino, a casa da Dona Cira (que cuida do time) e a do Seu Anselmo se abrem. Em volta, a **Vila Afogada**, com
-  grupos do nível 20 e 21. Do mirante se vê a **Torre Afundada**, a próxima masmorra, ainda fechada; do cais, a **Casa sem Porta**.
+  grupos do nível 20 e 21. Do mirante se vê a **Torre Afundada**; do cais, a **Casa sem Porta**.
+
+**Torre Afundada** (`tools/torre.py` e `tools/torre_dentro.py`): o farol de Candeia por dentro, um poço de quatro andares cheio de água. Só se chega de barco, e o barco do Seu Anselmo precisa de **tábua** (Dona Cira), **breu**
+(três Quebralodos, na Vila Afogada) e **o caminho** (Girino). Lá, **três registros** esvaziam a torre, um andar por vez: o amarelo está à mão; o azul, emperrado, pede a latinha de óleo da caldeira; o vermelho tem três guardas.
+Em cada andar que seca aparecem outro caminho, outro baú e outro pedaço da vida do faroleiro. No fundo, **O Afogado** (nível 25). Grupos do 22 ao 24. Depois dele, o Óleo do Farol volta para a Candeia-Mãe.
+Segredo: três portas soltas, encostadas na parede. Batendo na do meio, sai **Nanquim** (nível 40), que guarda as chaves das portas que não existem mais. É o primeiro **chefe secreto**, e não é para agora.
