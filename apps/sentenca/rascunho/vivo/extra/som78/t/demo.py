@@ -1,65 +1,43 @@
 from lib import *
-import math
-o=[[0,'vol',1,0,1],amb(0,7)]; R=[]
-nota=lambda t,s:R.append((t,s))
-# ── SALA 7 ── o jogador em (2,-9), virado para o leste (norte = esquerda)
-px,pz=2,-9
-pn=lambda x,z:round((z-pz)/math.hypot(x-px,z-pz),2)
-o.append([.6,'steps','stone',4,.55]); nota(.6,'sala 7: o quarto seco, quatro passos')
-# o achado (no patamar, virado para o sul; a lamparina se afasta ate TRES)
-t=3.2; nota(t,'o achado de IR: a palavra, a lamparina solta, vai embora ate TRES, para e se apaga la; a chama nova pega aqui')
-lg=lambda d:1/(1+(max(0,d-1.5)/4)**1.3)
-o+=[P(t,'letra0',.2),P(t+.7,'solta',.35,.6)]
-D=(-4.5-.25+15)/2.4
-for i in range(int(D/.03)):
-    d=2+2.4*i*.03; o.append(P(round(t+.7+i*.03,3),'trilhoP',.45*2/d+.1,lg(d)))
-f=t+.7+D; o+=[P(f,'chega',.15,lg(12.2)),P(f+1.2,'pequena',.15,lg(12.2)),P(f+2.0,'pega',.45)]
-# a corrida: a pedra ZERO, a QUATRO, e o fim (a porta)
-def le(t,z,n=6):
-    for k in range(n): o.append(P(round(t+.32*k+.01,3),'letra0' if k%3==0 else 'letra1',pn(7.6,z)))
-def pedra(t,z,sobe): le(t,z); o.append(P(t+1.94,'laje',pn(8,sobe))); return t+2.37
-def vai(t,a,b):
-    global o
-    d=abs(b-a)/3.2; o+=corre(t,d,'trilho',pn(6.95,a),pn(6.95,b)); o.append(P(round(t+d,3),'chega',pn(6.95,b))); return t+d
-t=f+3.3; nota(t,'a argola solta a lamparina; ela le a pedra ZERO (seis palavras), uma pedra sobe na corrente, ela roda ate a QUATRO, le, outra pedra sobe')
-o+=[P(t,'argola',pn(8,-16)),P(t,'solta',pn(6.95,-6.4))]
-t=pedra(t,-6.4,-10.8); t=vai(t,-6.4,-2); t=pedra(t,-2,-6.4)
-nota(t,'(corte) o fim da corrida: a lamparina chega a porta e a porta de sempre abre')
-t=vai(t+.2,-13,-16); o.append(P(t+.05,'door',0,1,'door')); 
-t+=3.4; nota(t,'a corrida errada: tres palavras e a luz morre (sempre assim), e a recusa de sempre')
-o+=[P(t,'argola',pn(8,-16)),P(t,'solta',pn(6.95,-6.4))]; le(t,-6.4,3); o+=[P(t+.96,'morre',pn(6.95,-6.4)),P(t+.96+1.15,'error',0,1,'error')]
-# ── SALA 8 ── de frente para o sul do tabuleiro
-t+=4.3; o.append(amb(t,8,5)); nota(t,'sala 8: o quarto polido e o abismo na janela; dois passos')
-o.append([t+.4,'steps','stone',2,.55]); t+=2.0
-nota(t,'a mao na grande: treme e nao sai'); o.append(P(t,'treme1',0)); t+=1.1
-def corrida(t,seq):
-    for k,d,a,b,fim in seq: 
-        d=d*1.5/6.5; o.extend(corre(round(t,3),d,k,a,b)); t+=d
-        if fim: o.append(P(round(t,3),fim,b))
-    return t
-nota(t,'a leve sai da mao, escorrega, bate na grande: a leve para, a grande segue e encosta'); o.append(P(t,'sai0',.6)); t=corrida(t,[('polida0',3,.6,-.3,'passa01'),('polida1',1,-.35,-.6,'para1')]); t+=1.1
-nota(t,'duas encostadas: empurra-se a leve, ela fica, a grande anda seis lajes'); o.append(P(t,'passa01',-.4)); t=corrida(t+.02,[('polida1',6,-.4,-.1,'para1')]); t+=1.1
-nota(t,'leve em leve'); o.append(P(t,'sai0',-.5)); t=corrida(t,[('polida0',3,-.5,.2,'passa00'),('polida0',2,.25,.7,'para0')]); t+=1.1
-nota(t,'o baque na pedra da porta: ela corre de lado, e o vao fica livre'); o.append(P(t,'passa02',.1)); t=corrida(t+.02,[('polida2',1,.15,.3,'vao')]); t+=2.4
-# ── A CENA ── o jogador em (2,-4), virado para o leste
-px,pz=2,-4
-o.append(amb(t,8,8)); o.append([t,'vol',1,.75,1]); nota(t,'a cena: o tema do Escrivao (a musica ligada so daqui em diante)')
-o.append([t,'esc','perto',4.2]); V=t+4.2; nota(V,'ele se vira, o Contador se risca, o tema se desfaz')
-o.append([V,'esc','calado',1.6+8.98/.847+4.5]); o.append(P(V,'anel',pn(7.5,-1.25),.6*.55,'ecoFala'))
-A=V+1.6; pts=[(4.95,-1),(6.35,-3),(6.5,-7.5),(7.5,-8.6),(8.9,-8.6)]
-def onde(m):
-    for a,b in zip(pts,pts[1:]):
-        L=math.dist(a,b)
-        if m<=L: return a[0]+(b[0]-a[0])*m/L,a[1]+(b[1]-a[1])*m/L
-        m-=L
-    return pts[-1]
-nota(A+.7,'catorze passos: o pe e o giz; no 12o a laje abre')
-for n in range(1,15):
-    s=A+n*.708; x,z=onde(n*.6); cz=-1.25-max(0,n-3)*.559; per=max(0,1-math.hypot(px-7.5,pz-cz)/14)
-    o+=[P(round(s,3),'escPasso',pn(x,z),1.25,'lugar4'),P(round(s,3),'ponto',pn(7.5,cz),.4+.3*per,'ecoFala')]
-    if n==12: o.append(P(round(s,3),'c5lajeAbre',pn(7.5,-8.6),.55,'lugar4'))
-F=A+(8.98)/.847; o.append(P(F,'c5lajeFecha',pn(7.5,-8.6),.7,'lugar4')); nota(F,'a laje fecha atras dele: a pedra e o trinco')
-Z=A+14*.708+4; o.append(P(Z,'po',pn(7.5,-7.4),2.2,'ecoFala')); nota(Z,'o Contador se desfaz em po; o silencio; a musica volta')
-fim=F+4.5+5.5
-print('total',round(fim,1)); [print('%5.1f  %s'%q) for q in R]
-bota('demo.json',{'demo':{'secs':round(fim,1),'ops':sorted(o,key=lambda q:q[0])}})
+P=lambda t,n,g=.6:[t,'steps','stone',n,g]
+o=[V,[0,'ambient',a7],G,[0,'fire',.12,-.35],P(.5,4),L(4,'c6ferroFrio',1,-.3)]
+m=lambda n,t:print(n,int(t//60),round(t%60,1))
+t=5.5;m('1a leitura (sozinha)',t);q,t=le(t,(),[(0,1),(2,1)],[0,2],[0,2],[(0,'leiNaPorta'),(2,'leiNaPorta')]);o+=q
+t+=1.5;m('risca QUEBRAR',t);o+=[[r3(t),'nao','crava',.25,1,False],[r3(t+.03),'nao','some',.25,1,False]]
+t+=2.2;m('alavanca, 2 caladas',t);o.append(C(t,'leiPuxa',1,.1));q,t=le(t,(1,2),[(0,1),(2,1)],[],[0,2],[(0,'leiNaPorta'),(2,'leiNaPorta')]);o+=q
+t+=1.2;m('alavanca, FECHAR calada; rola',t);o.append(C(t,'leiPuxa',1,.1));q,t=le(t,(1,2,3),[(0,0),(2,0)],[],[],[(0,'leiRola'),(2,'leiRola')])
+for k in(0,1):q.append(C(q[0][0]+.4+.12*k+.68,'leiRola',1,PZ[2*k]))
+o+=q
+t+=2;m('S8 porta',t);s=t;o+=[[s,'ambient',a8],[s,'fire',0,0]]
+o+=[P(s+1.2,5),P(s+7,4)]
+giz=[] # (t0,t1,d,livre,pan)
+def dela(t0,t1,d,l,pan):
+    t=t0;n=0
+    while t<t1:
+        o.append(L(t,'c6gizL' if l else 'c6gizM',dist(d),pan) if d>=4.5 else L(t,'c5gizPonto',.8,pan)); n+=1; t+=.35+(.85 if n%6==0 else 0)
+dela(s,s+9,19,False,-.1)
+k=s+9.6;m('Contador vira',k);dela(s+9,k+31.5,16.7,True,-.35)
+pc=.05
+t=k+.8;o.append(E(t,'po',.9,pc));t+=1.2;m('a cabeca vira palavra',t)
+for i in range(4):
+    o+=[E(t+.17*j,'ponto',.9,pc) for j in range(4)]; o.append(L(t+.9,'c6traco',.9,pc-.15)); t+=1.2
+t+=2.6;m('dedos',t)
+for i in range(5):o.append(L(t,'c6dedo',.9,pc+.1));t+=.8
+m('peito',t);o.append(L(t,'c6peito',.9,pc));t+=2.2;m('fecha',t);o+=[L(t,'c6maoFecha',.9,pc),E(t+.5,'anel',.9,pc)];t+=1.8
+m('aponta',t);o.append(L(t,'c6braco',.9,pc-.1));t+=5;o.append(L(t,'c6baixa',.9,pc));print('fim dele',t-k)
+w=t+1.5;dela(k+31.5,w+1.5,14,True,-.2) if w+1.5>k+31.5 else None
+m('anda ate ela',w);o.append(P(w,14,.55));dela(max(w+1.5,k+31.5),w+3.5,10,True,-.1);dela(w+3.5,w+5.2,7,True,0);dela(w+5.2,w+7.6,4.2,True,0)
+t=w+8;m('para',t);o.append(L(t,'c6pano',1,-.1))
+t+=5;m('le',t);o+=[L(t+.45*i,'c5murmura',1,-.1) for i in range(3)];t+=1.35+2.4;m('responde',t)
+for i in range(12):o.append(L(t+.35*i,'c5gizPonto',.8,.1))
+t+=6;m('afasta',t);o.append(P(t,4));t+=3.2;m('o ponto',t);o.append(L(t,'c6pano',.8,-.05));t+=.8;o.append(L(t,'c5gizCurva',1,-.05));t+=1.6;o.append(L(t,'c6gizCalca',1,-.05));t+=1.4;o.append(L(t,'c6capuz',1,-.1));t+=2.4
+m('volta as fileiras',t);dela(t,t+5,7,True,-.1);t+=5.5;m('foram-se',t);o.append(L(t+2,'c6lencol',1,.3));t+=5;m('fim',t)
+json.dump({'faixa':{'secs':t,'ops':sorted(o,key=lambda q:q[0])}},open('demo.json','w'))
+S['faixa']={'secs':t,'ops':sorted(o,key=lambda q:q[0])}
+a=a8;tk=lambda k,v,n=9:[L(.3+.35*i,k,v) for i in range(n)]
+solo('giz_6m',a8,*tk('c6gizL',dist(6)),secs=4);solo('giz_17L',a8,*tk('c6gizL',dist(17)),secs=4);solo('giz_porta',a8,*tk('c6gizM',dist(19)),secs=4)
+for k in('leiPuxa','leiLe_0','leiLe_4','leiMuda_1','leiFecha_1','leiAbre_1','leiQuebra','leiVem','leiNaPorta','leiNaPlaca','leiRola'):solo(k,a7,C(.3,k),secs=2.5)
+for k in('c6braco','c6capuz','c6gizCalca','c6lencol','c5gizCurva'):solo(k,a8,L(.3,k),secs=2.5)
+solo('ponto',a8,E(.3,'ponto'),secs=2);solo('po',a8,E(.3,'po'),secs=3)
+solo('fundo7',a7,secs=20,dry=False); solo('fundo8',a8,secs=20,dry=False)
+json.dump(S,open('d.json','w'))

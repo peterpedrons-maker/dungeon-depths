@@ -1447,6 +1447,13 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
     return {
       vaos: [[c.x0 - 0.05 + ox, c.z0 + oz, c.x1 + 0.05 + ox, c.z1 + oz]],
       build({ kit: k, y, h }) {
+        // (as manchas de umidade que o corredor pôs nesta parede: no vão, ficavam no ar)
+        for (const o of [...k.group.children]) {
+          const q = o as THREE.Mesh;
+          if (!q.isMesh || Array.isArray(q.material) || !q.material.transparent) continue;
+          const p = new THREE.Box3().setFromObject(q).getCenter(new THREE.Vector3());
+          if (Math.abs(p.x - c.x0 - ox) < 0.25 && p.z > c.z0 + oz - 0.9 && p.z < c.z1 + oz + 0.9) k.group.remove(q);
+        }
         const x1 = c.x1 - 0.02;
         const m = k.box(x1 - c.x0, h, c.z1 - c.z0, k.brick([1, 1], 0.85, 71), (c.x0 + x1) / 2 + ox, y + h / 2, (c.z0 + c.z1) / 2 + oz);
         m.userData.noPlan = m.userData.noCollide = true; // (a colisão dela é a da sala, enquanto está fechada)

@@ -348,7 +348,7 @@ Tudo está no código (`C6_RETRATO` e `C6_CORRENTE` em `src/story/c6textos.ts`);
 
 ## 9. As salas 7, «Letra Miúda», e 8, «Roupa no Varal» (chave «Lá no Fundo») · 24/12
 
-No código: os nomes, o título da s7 e os textos (`C6_LEIS` e `C6_VARAL`, em `src/story/c6textos.ts`). O resto espera as salas.
+No código: os nomes, o título da s7 e os textos (`C6_LEIS` e `C6_VARAL`, em `src/story/c6textos.ts`). As duas salas já se jogam em forma simples (`c6letramiuda.ts`; `c6fundo.ts` e `varalCena.ts`), com estes textos.
 
 | s | legenda pt | en | es |
 |---|---|---|---|
@@ -361,40 +361,38 @@ No código: os nomes, o título da s7 e os textos (`C6_LEIS` e `C6_VARAL`, em `s
 - **As lâminas que não são lei:** riscam-se `dado mentir boato`, `todos dizer ninguem fazer` e `eu fazer ele mentir`; não se risca `dizer igual fazer conf`. **A `contar todos` saiu:** começa pelo verbo, e aqui pareceria uma lei. A nova diz
   «todos dizem, ninguém faz», ao lado de «dizer é fazer».
 - **Como se separa uma lei de uma conversa:** a lei começa pelo verbo e tem a coisa dela à vista; a conversa começa por alguém. Leis num quadro só, juntas; conversas nas lâminas.
+- **O rótulo da alavanca:** «Puxar a alavanca» / «Pull the lever» / «Tirar de la palanca», como em todas as alavancas do capítulo 5. Em espanhol, «Tirar» sozinho também é «jogar fora»; «tirar de» só pode ser puxar.
 
 ### 9.2 Como se aprendem FECHAR e QUEBRAR
-Nenhuma figura: **a lei age diante dele.** E uma regra só, para todas: quando a Casa vai cumprir uma lei, **a linha dela clareia da primeira à última palavra (0,4 s), e só então a coisa acontece.** É assim que ele sabe qual frase
-fez o quê. Não diz nada da solução.
+Nenhuma figura: **a lei age diante dele.** Quando a Casa vai cumprir uma lei, a linha dela clareia, e só então a coisa acontece. É assim que ele sabe qual frase fez o quê.
+**A primeira leitura a Casa faz sozinha,** quando ele chega ao chão, e tudo acaba como começou: ele vê as cinco leis cumpridas antes de mexer em qualquer uma.
 
 | palavra | o que ele vê | por que não se confunde |
 |---|---|---|
-| **FECHAR** | Entra com as portinhas da máquina abertas. A linha `fechar todos porta` clareia, e elas batem, uma depois da outra. Se a riscar, abrem; se tirar o dado, batem outra vez | PORTA e TODOS já se leem, e só falta uma palavra. O desenho ajuda: ABRIR são dois riscos em pé, afastados; FECHAR, os mesmos dois, encostados. As duas têm de estar no mesmo quadro |
-| **QUEBRAR** | Uma pedra inteira desce por uma calha e assenta. A linha clareia, **uma racha em degrau corre pela pedra**, e ela cai em duas. Os pedaços rolam para uma vala, e desce outra. Se riscar a lei, a pedra seguinte fica inteira | A racha tem a forma do glifo (três riscos em degrau). **Sem martelo:** com ele, a palavra seria BATER. E a pedra tem de assentar antes de rachar: se rachasse ao chegar, seria CAIR |
+| **FECHAR** | A linha `fechar todos porta` clareia, e as portinholas abertas batem | PORTA e TODOS já se leem, e só falta uma palavra. ABRIR está no mesmo quadro: são dois riscos em pé, afastados; FECHAR, os mesmos dois, encostados |
+| **QUEBRAR** | As pedras já estão nas placas. A linha `quebrar todos pedra` clareia, uma racha em degrau corre por elas, e elas se partem | A racha tem a forma do glifo. **Sem martelo:** com ele, a palavra seria BATER. E a pedra já estava parada: se rachasse ao chegar, seria CAIR |
 
-- **A pedra já quebrada não se refaz** quando a lei é riscada (`REGRAS_FACES.md` §4.1, regra 5). Só a seguinte escapa.
-- **O que isto paga:** FECHAR nas duas grades do capítulo 3, e o título QUEBRAR de Dominó (cap. 4).
+**O que isto paga:** FECHAR nas duas grades do capítulo 3, e o título QUEBRAR de Dominó (cap. 4).
 
-### 9.3 O banco de leis (o `enigmista` escolhe, corta e muda os números)
-Todas sem marca: riscam-se inteiras. Palavras já ensinadas, mais as duas.
+### 9.3 As leis e a porta, como ficaram no jogo
+O quadro, de cima para baixo (é a ordem em que a Casa lê). **As leis são a máquina:** trocar uma palavra muda o puzzle e a prova (`docs/cap6/puzzles.md` §8; `tools/verify_c6_letramiuda.mjs`).
 
-| nº | glifos (ids) | leitura | briga com | NÃO dentro |
-|---|---|---|---|---|
-| 1 | `fechar todos porta` | Feche todas as portas. | 2, 3 | |
-| 2 | `abrir porta n2` | Abra a porta DOIS. | 1, 8 | |
-| 3 | `quebrar pedra seguir abrir porta n3` | Quebre a pedra, então abra a porta TRÊS. | 1; e 5, que quer a pedra inteira | |
-| 4 | `quebrar todos pedra` | Quebre todas as pedras. | 5, 9 | |
-| 5 | `colocar pedra acima placa` | Ponha uma pedra em cima da placa. | 3, 4, 9 | |
-| 6 | `quebrar placa sem pedra` | Quebre a placa sem pedra. | ajuda-se com a 5; com a 4 por cima, a placa quebra | **SEM** → COM: quebre a placa com pedra |
-| 7 | `acender todos brasa` | Acenda todos os braseiros. | muda o que a 8 fecha, se ela for lida pelo fogo | |
-| 8 | `fechar porta sem brasa` | Feche a porta sem braseiro. | 2 | **SEM** → COM: feche a porta com braseiro |
-| 9 | `colocar pedra fora` | Ponha a pedra do lado de fora. | 5 | **FORA** → DENTRO: ponha a pedra do lado de dentro |
-| 10 | `contar n3 seguir fechar porta n1` | Conte até três, então feche a porta UM. | com qualquer uma que abra a UM | |
+| nº | glifos (ids) | leitura | sem o NÃO de dentro |
+|---|---|---|---|
+| 1 | `abrir porta sem fogo` | Abra a porta sem fogo. | abra a porta com fogo |
+| 2 | `quebrar todos pedra` | Quebre todas as pedras. | |
+| 3 | `quebrar pedra com fogo` (debaixo da portinhola do quadro) | Quebre a pedra com fogo. | |
+| 4 | `fechar todos porta` | Feche todas as portas. | |
+| 5 | `colocar pedra acima porta sem fogo` | Ponha a pedra em cima da porta sem fogo. | ponha a pedra em cima da porta com fogo |
 
-- **Só SEM e FORA têm um NÃO dentro,** e só nas leis 6, 8 e 9. FECHAR, QUEBRAR e ABRIR não têm. Tirar o NÃO de dentro gasta uma das duas riscadas, e **a lei vira do avesso em vez de calar**: pode ser a ideia que segura a sala.
-- **NUNCA também tem** (NÃO + SEMPRE), mas SEMPRE ainda não tem achado. Não usar.
-- **Como mostrar duas leis que brigam:** a coisa fica no meio, tremendo (a porta entreaberta que vai e volta). Não é preciso inventar qual manda. **O `enigmista` decide.**
-- **Duas leituras a vigiar:** na 6, «sem pedra» pode ser «sem usar pedra»; o que a placa faz desfaz a dúvida. Na 9, FORA de onde tem de se ver: um cercado, uma caixa.
-- **Fora do banco:** DADO e VOCÊ numa lei (uma ordem sobre o dado passaria por dica), ESCOLHER, LANÇAR, SENTENÇA e CONDENADO. E nenhuma lei com CASA.
+**A porta da sala:** `todos placa com pedra seguir abrir porta conf` (Todas as placas com pedra, então abra a porta).
+
+Revisão das frases (24/12): nenhuma troca.
+- **A 3 tem duas leituras,** «a pedra que está com fogo» e «quebre-a usando fogo». As duas apontam para a mesma pedra.
+- **PORTA, nas leis, são as portinholas** (as três da máquina e a do quadro); na verga, é a porta da sala. Quem lê a 1 pode esperar que a saída, que também não tem fogo, se abra. A primeira leitura mostra que não. Ajuda se quadro e
+  máquina parecerem uma peça só, longe da saída (pedido ao `cenografo`).
+- **A frase da porta tem 8 símbolos,** mais que os 6 de costume. Todas as palavras já foram ensinadas, e ela fica à vista o tempo todo.
+- **Do banco de dez leis que esteve aqui** ficaram a 2 e a 4; as outras três são do `enigmista`. Continua fora de qualquer lei: DADO, VOCÊ, CASA, ESCOLHER, LANÇAR, SENTENÇA, CONDENADO e NUNCA (SEMPRE ainda não tem achado).
 
 ---
 

@@ -421,6 +421,7 @@ estiver calada. E, para a pedra ficar lá na leitura seguinte, as **duas** de QU
 De todas as 23 situações se chega ao fim, sem recusa. A pé, tudo se alcança sem riscar nada. O dado cravado na terceira lei continua a voltar à mão com a portinhola fechada por cima.
 
 ### 8.9 O que a arte não pode mudar
+- **O quadro das leis e a máquina têm de se ler como uma peça só, longe da saída:** nas leis, PORTA são as portinholas; na frase da porta, é a saída (narrador, 24/12).
 - As cinco linhas do quadro inteiras à vista a partir da alavanca, na mesma ordem e na mesma parede; a terceira escondida só pela portinhola.
 - Ver, da alavanca, os três poços: a portinhola aberta ou fechada, a pedra em cima dela, a pedra na placa, a pedra rachada, e qual tem fogo. **Um fogo só.**
 - A linha clareia **antes** de a coisa acontecer, uma lei de cada vez.
@@ -447,7 +448,7 @@ parado no fim do pedaço. O dela: escreve; para com ele a 3 m; conversa; e, uma 
 
 | escreve-se | ela |
 |---|---|
-| VOCÊ e ESCRIVÃO, ou VOCÊ e QUEM | NINGUÉM |
+| VOCÊ e ESCRIVÃO, ou VOCÊ e QUEM | VOCÊ LER |
 | VOCÊ e LEMBRAR ou ESQUECER | EU ESQUECER, sem hesitar |
 | VOCÊ e VIVER ou VIDA | devolve a pergunta |
 | VOCÊ e NOME | a mão fica no ar, e desce |
@@ -478,3 +479,7 @@ UM ZERO, LANÇAR, CASA com DADO, ELE, NÃO, BOATO e CONFIRMADO caem todos em «q
   vem buscar, em cima e embaixo; o poço que não se entra com ela longe; e o jogo salvo no meio da viagem e no alto.
 - **A s6** (`--sala corrente`): o erro de abrir a 1 sem pressa, a recusa que devolve os seis, a solução inteira com arremessos de verdade, a gema, e a sala salva já resolvida. No toque e
   no controle (simulados), a comprida e a 3. A colisão das duas, sem buraco, com a s6 também resolvida.
+- **A s7** (`--sala letramiuda`): a leitura que a Casa faz sozinha, o risco que não pega na lei tapada, o par óbvio, a recusa, o dado recolhido no meio de uma leitura, a solução inteira com arremessos de verdade, a saída a pé, e a sala
+  salva já resolvida. **Diante da alavanca, o botão do dado puxa** (é a regra do jogo todo: o que está à mão vem primeiro); para recolher o dado, um passo para o lado.
+- **A s8** (`--sala fundo`): a cena dele com quem se afasta no meio e com quem não olha; o dado que quica nela; três frases a giz escritas ponto a ponto (VIVER, LEMBRAR, NOME); o ponto; a saída; a volta à sala vazia; e o jogo salvo depois
+  da frase.

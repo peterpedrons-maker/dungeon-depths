@@ -20,7 +20,7 @@ export const C6_CORRENTE = {
   ficam: [['todos', 'ir', 'conf']], // (com a marca: o dado quica)
 };
 
-// s7, «Letra Miúda» (docs/cap6/textos.md §9). Nenhum pensamento. As LEIS são da sala (o banco: §9.3); estas são as lâminas que só conversam, e por isso começam por alguém, não pelo verbo
+// s7, «Letra Miúda» (docs/cap6/textos.md §9). Nenhum pensamento. As LEIS são da sala (as cinco: §9.3); estas são as lâminas que só conversam, e por isso começam por alguém, não pelo verbo
 export const C6_LEIS = {
   legenda: T('Muita conversa.', 'A lot of talk.', 'Mucha charla.'),
   riscam: [['dado', 'mentir', 'boato'], ['todos', 'dizer', 'ninguem', 'fazer'], ['eu', 'fazer', 'ele', 'mentir']],

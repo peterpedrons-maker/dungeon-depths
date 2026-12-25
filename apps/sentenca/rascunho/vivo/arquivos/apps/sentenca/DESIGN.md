@@ -14023,3 +14023,21 @@ Na tela, «Pé Ante Pé» e «Nó na Garganta». Links: `?cap5=1&ir=quasesemsom`
   NÃO (o que volta espera que não haja ninguém dentro), aplicada a eles. A regra está em `src/scene/visitaRegra.js`, usada pela sala e pelo verificador (`verify_c6_corrente.mjs`: uma
   resposta só em 873 mil situações). A gema 1 fica no avesso da lâmina que não se risca.
 - **Os sinos** da 4ª e da 5ª história esperam nos marcos `cidade6` (o elevador aberto) e `visita6` (a s6 resolvida); quem os lê entra com os filmes.
+
+## 297. A 4ª história do Contador no jogo, «Perguntar Não Ofende» (24/12; com `?cap6=1`)
+
+- **Quando:** o marco `cidade6` (o elevador da s5) a chama; `conto4` a encerra. `conto.pendente()` só a oferece com a chave do capítulo 6, e sempre depois da 3ª. O sino toca quatro
+  vezes no alto do elevador e outra vez na cidade, sem pensamento: o jogador já sabe o que é.
+- **O fecho só dela:** ao voltar do filme, a mão do Contador está no ponto do desenho e o solta (gesto `ponto`, `contador.ts`), e cada eco da roda dá um passo atrás, porque eles também
+  leem. O jogador fica livre. O quarto desenho é menor (1,12 m) e fica ao lado dele, dentro da moldura, porque a mão tem de o alcançar.
+- **O caderno:** cinco folhas (`conto4-a` a `e`), com gravuras tiradas do filme. A vitrine dos filmes (`?vitrine=conto`) deixou de gravar marcos.
+- **Conferência:** `verify_c6_jogo.mjs --sala conto4`.
+
+## 298. Capítulo 6, salas 7 e 8 em forma simples: a máquina de leis e a 2ª conversa a giz (24/12; com `?cap6=1`)
+
+- **s7 «Letra Miúda», faixa 4:** a alavanca faz a Casa ler o quadro de cinco leis de cima para baixo, e o que a máquina fez fica para a leitura seguinte. Enquanto ela lê, o quadro não se
+  risca (sem isso resolvia-se em 2 leituras). Riscar o NÃO de dentro de SEM vira a lei do avesso. FECHAR e QUEBRAR aprendem-se na primeira leitura, que a Casa faz sozinha e que acaba
+  como começou. A regra está em `leisRegra.js`, usada pela sala e pelo verificador (`verify_c6_letramiuda.mjs`).
+- **s8 «Lá no Fundo» («Roupa no Varal»), a cena:** o Contador e quem escreve no fundo têm roteiros independentes, salvos por pedaço; `varalRegra.js` acrescenta duas respostas à leitura do
+  Sofá, sem tocar nela. Sem música. **A s13 tem de marcar `varal6fim`** (para eles irem embora de quem passou direto).
+- **A porta da s6** diz agora ABRIR CINCO: TODOS também eram os ecos.

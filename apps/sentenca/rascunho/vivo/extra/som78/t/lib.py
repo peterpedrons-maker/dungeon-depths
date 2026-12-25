@@ -1,15 +1,30 @@
 import json
-Q7={'air':0,'trickle':0,'trickleNear':0,'dripBase':0,'dripEvery':[60,120],'dripFar':1,'windTone':.5,'verbLP':3000,'sizeK':.7,'nearK':1.25,'caverna':.02}
-Q8={'trickle':0,'trickleNear':0,'dripBase':.04,'dripEvery':[14,30],'dripFar':.9,'windTone':.5,'verbLP':8200,'nearK':1.3}
-def amb(t,sala,dn=8.0,pan=0,**k):
-    q={7:Q7,8:Q8}[sala]; a={'wind':0,'size':{7:.48,8:.66}[sala],'drip':0,'dripPan':0,'calm':True,'paused':False,'chapter':5,'quarto':q,'fala':False}
-    if sala==8:
-        nq=max(0,1-(dn+2)/30); ns=max(0,1-(dn+.8)/13)
-        a['fontes']={'queda':{'v':.22*nq**1.4,'pan':pan,'lp':420},**({'sopro':{'v':.5*ns**1.4,'pan':pan,'lp':900}} if ns>0 else {})}
-    a.update(k); return [t,'ambient',a]
-P=lambda t,key,pan=0,v=1,n='cap5':[t,'play',n,v,key,pan]
-def corre(t0,d,key,p0,p1,v0=1,v1=None,dt=.03):
-    v1=v0 if v1 is None else v1; o=[]; k=0
-    while k*dt<d: u=k*dt/d; o.append(P(round(t0+k*dt,3),key,p0+(p1-p0)*u,v0+(v1-v0)*u)); k+=1
-    return o
-def bota(f,d): json.dump(d,open(f,'w'))
+base={'semMusica':True,'fontes':{},'wind':0,'drip':0,'dripPan':0,'calm':False,'paused':False,'chapter':6}
+a7=dict(base,size=.46,fontes={'sopro':{'v':.14*(1-7/10)**1.4 if 0 else .05,'pan':-.4,'lp':900}},quarto={'windTone':.06,'caverna':0,'verbLP':3400,'sizeK':.8,'nearK':1,'shaft':.12,'shaftT':.09})
+a8=dict(base,size=.52,quiet=True,quarto={'windTone':.03,'caverna':0,'verbLP':5000,'sizeK':1,'nearK':1,'shaft':.18,'shaftT':.06})
+V=[0,'vol',1,1,1]; G=[0,'scene','game']; r3=lambda t:round(t,3)
+L=lambda t,k,v=1,p=0:[r3(t),'play','lugar4',round(v,3),k,p]
+C=lambda t,k,v=1,p=0:[r3(t),'play','cap6',round(v,3),k,p]
+E=lambda t,k,v=1,p=0:[r3(t),'play','ecoFala',v,k,p]
+PZ=[-.1,-.3,-.5]; PQ=.25
+DUR=[1.15,1.15,1.15,.85,1.35]
+def le(t,muda,abre,quebra,fecha,poe,fogo=0,tampa=True): # listas de pocos: abre=[(i,cai?)], quebra=[i], fecha=[i], poe=[(i,'porta'|'placa')]
+    o=[]; ini=t; T=[]
+    for i in range(5):
+        T.append(t); m=i in muda; o.append(C(t,('leiMuda_' if m else 'leiLe_')+str(i),1,PQ))
+        t+=.3 if m else .4+DUR[i]
+    if 0 not in muda:
+        for k,(i,c) in enumerate(abre):
+            o.append(C(T[0]+.41+.12*k,f'leiAbre_{i}',1,PZ[i]))
+            if c:o.append(C(T[0]+.4+.12*k+.68,'leiNaPlaca',1,PZ[i]))
+        if tampa:o.append(C(T[0]+.4,'leiAbre_3',1,PQ))
+    if 1 not in muda:o+=[C(T[1]+.4,'leiQuebra',1,PZ[i]) for i in quebra]
+    if 3 not in muda:
+        o+=[C(T[3]+.41+.12*k,f'leiFecha_{i}',1,PZ[i]) for k,i in enumerate(fecha)]
+        if tampa:o.append(C(T[3]+.4,'leiFecha_3',1,PQ))
+    for k,(i,q) in enumerate(poe):
+        o.append(C(T[4]+.41+.12*k,'leiVem',1,PZ[i])); o.append(C(T[4]+.86+.12*k+(.5 if q!='leiNaPorta' else 0),q,1,PZ[i]))
+    return o,t
+S={}
+def solo(n,a,*o,secs=3,dry=True,extra=()): S[n]={'secs':secs,'dry':dry,'ops':[V,[0,'ambient',a],G,*o]}
+dist=lambda d,l=True:1/(1+(d-4.5)/22)

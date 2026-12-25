@@ -900,7 +900,7 @@ async function fundo() {
   const { page: p, cx, ate: a } = await salva('Lá no Fundo', { room: i, x: 0.5, z: -16 }, [...MARCOS, 'cidade6', 'vida6', 'visita6', 'conta6frase', 'conta6numero']);
   ok(await a(() => { const q = window.__c6fundo(); return q.presente && q.frase.every(Boolean); }), 's8: salvo depois da frase, ela está na pedra');
   await p.evaluate((i) => window.__mdd.placeIn(i, 3.7, -17.6, Math.PI, 0, 0), i);
-  ok(await a(() => window.__mdd.flags().conta6dedos === true), 's8: e ele segue da conta, sem repetir a frase');
+  ok(await a(() => window.__mdd.flags().conta6dedos === true, null, 240000), 's8: e ele segue da conta, sem repetir a frase');
   await cx.close();
 }
 

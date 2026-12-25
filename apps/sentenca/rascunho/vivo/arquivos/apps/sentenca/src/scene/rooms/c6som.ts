@@ -121,3 +121,37 @@ export function arDaVisita(ctx: Ctx, laminas: Folha[], canto: { x: number; z: nu
     ],
   };
 }
+
+// (s7) O AR DA MÁQUINA: um recinto de pedra com um fogo só. Das três bocas desce um fio de ar, e o ferro das portinholas, morno, estala de longe em longe (nunca durante a leitura)
+export function arDasLeis(pocos: number[], x: number, parada: () => boolean): Ambience {
+  return {
+    size: 0.46,
+    quarto: { windTone: 0.06, caverna: 0, verbLP: 3400, sizeK: 0.8, nearK: 1, shaft: 0.12, shaftT: 0.09 },
+    fontes: [{ som: 'sopro', x, y: 5.4, z: pocos[0], ate: [x, 5.4, pocos[pocos.length - 1]], r: 10, v: 0.14 }],
+    raros: [{ som: 'c6ferroFrio', cada: [32, 80], x, y: 3.2, z: pocos[1], r: 15, quando: parada }],
+  };
+}
+
+// (s8) O VARAL: com os dois ali, nada soa além deles (o giz dela é o que se ouve do lugar). Depois que se vão, falta o giz: só uma lâmina que assenta, raro
+export function arDoVaral(aqui: () => boolean): Ambience {
+  return {
+    size: 0.52,
+    quiet: true,
+    semMusica: true,
+    silencio: aqui,
+    quarto: { windTone: 0.03, caverna: 0, verbLP: 5000, sizeK: 1, nearK: 1, shaft: 0.18, shaftT: 0.06 },
+    raros: [{ som: 'c6lencol', cada: [35, 90] }],
+  };
+}
+// O GIZ DELA. Até 4,5 m, o do Sofá, igual. Dali para longe ele chega pela sala, mais baixo e mais escuro, e ainda se ouve da porta, a 19 m; as lâminas no meio (`livre` = nenhuma) o
+// abafam um pouco mais
+export function gizDeLonge(ctx: Ctx, livre: (x: number, z: number) => boolean) {
+  return (at: THREE.Vector3) => {
+    const q = ctx.player.pos;
+    if (!ctx.here()) return;
+    const d = Math.hypot(at.x - q.x, at.z - q.z);
+    if (d < 4.5) return ctx.sfx('lugar4', 'c5gizPonto', at, 0.8);
+    const l = livre(q.x, q.z);
+    ctx.sfx('lugar4', l ? 'c6gizL' : 'c6gizM', at, 1 / (1 + (d - 4.5) / 22));
+  };
+}

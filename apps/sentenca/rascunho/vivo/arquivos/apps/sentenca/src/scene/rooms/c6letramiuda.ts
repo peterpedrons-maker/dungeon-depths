@@ -19,6 +19,7 @@ import { c4Mats, solido } from './c4kit';
 import { stairs } from './shell';
 import { alavanca, olhaPara } from './c5kit';
 import { comeca6, frase, lamina, mats6, naoDeDentro, TEMA6, type LaminaDef } from './c6kit';
+import { arDasLeis } from './c6som';
 import type { Box, Ctx, Rect, Riscavel, Room } from '../types';
 import { C6_LEIS } from '../../story/c6textos';
 import { T } from '../../i18n';
@@ -229,8 +230,9 @@ export function buildC6LetraMiuda(ctx: Ctx): Room {
   let doorK = 0;
   let anim: { t: number; d: number; f: (u: number) => void; fim?: () => void }[] = [];
   const move = (atraso: number, d: number, f: (u: number) => void, fim?: () => void) => anim.push({ t: -atraso, d, f, fim });
-  const soa = (s: 'doorClose' | 'stoneFall' | 'piece' | 'latchOpen' | 'stoneSlide' | 'plateDown' | 'chainRun', z: number) => {
-    if (ctx.here()) ctx.sfx(s, undefined, V(px, 2.2, z));
+  // (docs/cap6/som.md: as chaves `lei...` de audioCap6.ts)
+  const soa = (s: string, z: number, x = px, y = 2.2) => {
+    if (ctx.here()) ctx.sfx('cap6', s, V(x, y, z));
   };
   const inteira = (p: Pedra, on: boolean) => {
     p.g.visible = on;
@@ -258,7 +260,7 @@ export function buildC6LetraMiuda(ctx: Ctx): Room {
   poe();
   const quebra = (p: Pedra, z: number) => {
     p.racha.visible = true;
-    soa('piece', z);
+    soa('leiQuebra', z);
     move(0.4, 0.55, (u) => {
       const k = suave(u);
       p.racha.visible = false;
@@ -272,13 +274,12 @@ export function buildC6LetraMiuda(ctx: Ctx): Room {
   const larga = (i: number, atraso: number, havia: boolean) => {
     const q = pedras[i];
     move(atraso, 0.5, (u) => (q.cima.g.position.y = yCima + (yPlaca + (havia ? PED : 0) - yCima) * u * u), () => {
-      soa('stoneFall', q.z);
+      soa(havia ? 'leiRola' : 'leiNaPlaca', q.z);
       if (!havia) {
         inteira(q.cima, false);
         q.cima.g.position.y = yCima;
         inteira(q.placa, true);
         placas[i].position.y = MQ.placa - 0.05;
-        soa('plateDown', q.z);
         return;
       }
       move(0, 0.45, (u) => {
@@ -305,8 +306,7 @@ export function buildC6LetraMiuda(ctx: Ctx): Room {
         const at = 0.12 * k++;
         move(at, 0.01, () => {
           portas[i].quer = p.porta ? 1 : 0;
-          soa(p.porta ? 'latchOpen' : 'doorClose', z); // (batem uma depois da outra)
-        });
+        }, () => soa(`${p.porta ? 'leiAbre' : 'leiFecha'}_${i}`, z)); // (batem uma depois da outra)
         if (p.porta && a.cima) larga(i, at + 0.18, a.placa);
       }
       if (lei.faz === 'quebrar') {
@@ -322,15 +322,15 @@ export function buildC6LetraMiuda(ctx: Ctx): Room {
         q.g.position.set(mx0 + 0.3, yCima + 0.5, z);
         move(at, 0.01, () => {
           inteira(q, true);
-          soa('stoneSlide', z);
-        });
+        }, () => soa('leiVem', z));
         move(at, 0.45, (u) => q.g.position.set(mx0 + 0.3 + (px - mx0 - 0.3) * suave(u), yCima + 0.5 * (1 - u * u), z));
         if (a.porta) larga(i, at + 0.45, a.placa);
+        else move(at + 0.45, 0.01, () => {}, () => soa('leiNaPorta', z));
       }
     });
     if (mundo.tampa !== antes.tampa) {
       tampa.quer = mundo.tampa ? 1 : 0;
-      if (ctx.here()) ctx.sfx(mundo.tampa ? 'latchOpen' : 'doorClose', undefined, V(Q.rect[2], Q.ys[iTampa], Q.z));
+      soa(mundo.tampa ? 'leiAbre_3' : 'leiFecha_3', Q.z, Q.rect[2], Q.ys[iTampa]);
     }
   };
   const vale = (lei: Lei, riscos: Riscos, fogo: boolean) => {
@@ -356,6 +356,7 @@ export function buildC6LetraMiuda(ctx: Ctx): Room {
     lendo.t += dt;
     const lei = LEIS[lendo.i];
     const muda = !dita(lei, lendo.riscos);
+    if (lendo.t <= dt) soa(`${muda ? 'leiMuda' : 'leiLe'}_${lendo.i}`, Q.z, Q.rect[2], Q.ys[lendo.i]);
     if (!muda && !lendo.fez && lendo.t >= CLAREIA) {
       lendo.fez = true;
       cumpre(lei, lendo.riscos);
@@ -432,7 +433,7 @@ export function buildC6LetraMiuda(ctx: Ctx): Room {
     fog: { color: '#0a0a0c', near: 20, far: 44 },
     ambient: { color: 0x9a9aa2, intensity: 1.7 },
     boxes: [...boxes, ...kit.boxes],
-    ambience: { size: 0.6 },
+    ambience: arDasLeis(SALA.pocos.map((p) => p.z), px, () => !lendo),
     surfaceAt: () => 'stone',
     eco: true,
     nao: true,
@@ -442,13 +443,13 @@ export function buildC6LetraMiuda(ctx: Ctx): Room {
       {
         pos: V(SALA.alavanca[0], 1, SALA.alavanca[1]),
         r: 1.7,
-        label: T('Puxar', 'Pull', 'Tirar'),
+        label: T('Puxar a alavanca', 'Pull the lever', 'Tirar de la palanca'),
         enabled: () => !lendo && !solved,
         use: () => {
           if (lendo || solved || ctx.dark() > 0) return;
           viuUma = true;
           comecaLer();
-          ctx.sfx('chainRun');
+          soa('leiPuxa', SALA.alavanca[1], SALA.alavanca[0], 1);
         },
       },
       {

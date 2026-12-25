@@ -13,6 +13,7 @@ import { adoptLayers } from '../models';
 import { entende6 } from '../varalRegra';
 import { lerPontos } from '../gizPontos';
 import { CASA_F, CASA_S, type CasaPontos } from './c4casaPontos';
+import { gizDeLonge } from './c6som';
 import { makeContadorConta } from './contador';
 import { diary } from '../../story/diary';
 import { WORDS } from '../../story/lexicon';
@@ -115,6 +116,8 @@ export function cenaVaral(kit: Kit, ctx: Ctx, C: VaralLugar) {
   const bate = (k: 'ponto' | 'anel' | 'po', p = CABECA) => {
     if (ctx.here()) ctx.sfx('ecoFala', k, p, 0.4 + 0.6 * Math.max(0, 1 - dista(K.x, K.z) / 16));
   };
+  // (o que ele mexe em si, a giz: docs/cap6/som.md)
+  const mexe = (k: string, p = MAO) => som(k, p, 0.4 + 0.6 * Math.max(0, 1 - dista(K.x, K.z) / 16));
   const pertoDele = () => ctx.here() && dista(K.x, K.z) < 6 && cos(CABECA) > 0.8 && C.livre(ctx.player.pos.x, ctx.player.pos.z, K.x, K.z - 0.3);
   // (entre um pedaço e outro: quem se afastou, ou não o vê há 3 s, encontra-o parado; de volta, segue daqui)
   function* esperaPerto(): Passo {
@@ -153,7 +156,7 @@ export function cenaVaral(kit: Kit, ctx: Ctx, C: VaralLugar) {
         a.reveal();
         yield* dura(0.2);
         b.hidden = false;
-        som('c5gizPonto', b.center, 0.7);
+        mexe('c6traco', b.center);
         yield* dura(0.3, (u) => {
           b.setReveal(0, u);
           a.setReveal(0, 1 - u);
@@ -176,16 +179,18 @@ export function cenaVaral(kit: Kit, ctx: Ctx, C: VaralLugar) {
       for (let i = 0; i < 5; i++) {
         dedos[i].visible = true;
         giz.numero([+C6_VARAL.dedos[i].slice(1)], rel, true);
-        bate('ponto', MAO);
+        mexe('c6dedo');
         yield* dura(0.8);
       }
       // 6 · a mão aberta no próprio peito
       giz.gesto('toca', rel);
+      mexe('c6peito', PEITO);
       yield* dura(0.5, (u) => mao.position.lerpVectors(MAO, PEITO, suave(u)));
       mao.rotation.z = 0.9;
       yield* dura(1.7);
       // 7 · acabaram os dedos: fecha-a
       giz.gesto('peito', rel);
+      mexe('c6maoFecha', PEITO);
       yield* dura(0.5, (u) => dedos.forEach((d, i) => (d.visible = u < (i + 1) / 6)));
       giz.numero(C6_VARAL.aponta.map((n) => +n.slice(1)), rel, true);
       bate('anel');
@@ -197,12 +202,13 @@ export function cenaVaral(kit: Kit, ctx: Ctx, C: VaralLugar) {
     while (!ctx.flag('conta6')) {
       giz.gesto('aponta1', rel);
       aponta = true;
-      bate('ponto', MAO);
+      mexe('c6braco');
       yield* dura(1.2);
       let t = 0;
       while (t < 8 && !ctx.flag('conta6')) t += yield;
       if (ctx.flag('conta6')) yield* dura(1.4);
       giz.gesto('olhaD', rel);
+      mexe('c6baixa');
       aponta = false;
       if (ctx.flag('conta6')) break;
       while (dista(K.x, K.z) < 6.5 && foraT < 3) yield; // (só quem se afasta, ou lhe vira as costas, e volta o vê apontar outra vez)
@@ -359,6 +365,7 @@ export function cenaVaral(kit: Kit, ctx: Ctx, C: VaralLugar) {
   const longeDaFila = () => Math.min(distEla(), Math.hypot(ctx.player.pos.z - E.face, Math.max(0, C.casas[C.casas.length - 1].c.x - ctx.player.pos.x, ctx.player.pos.x - C.casas[0].c.x)));
   const chegou = () => ctx.here() && distEla() < 3 && !ui.diaryOpen();
 
+  const risco = gizDeLonge(ctx, (x, z) => C.livre(x, z, E.x, E.z - 0.4)); // (o giz dela: de perto, o do Sofá; de longe, pela sala)
   function* escreve(ins: Inscription, i: number, n: number, para?: () => boolean): Passo {
     const m = ins.panels[i].mesh;
     const larg = (m.geometry as THREE.PlaneGeometry).parameters.width;
@@ -372,7 +379,7 @@ export function cenaVaral(kit: Kit, ctx: Ctx, C: VaralLugar) {
       ins.setReveal(i, v);
       mw = V(m.position.x + larg / 2 - larg * v, m.position.y + 0.03 * Math.sin(relogio * 9), Z);
       const q = Math.floor(v * n * 3);
-      if (q !== k) (k = q), som('c5gizPonto', mw, 0.8);
+      if (q !== k) (k = q), risco(mw);
     }
     risca = 0;
   }
@@ -440,9 +447,11 @@ export function cenaVaral(kit: Kit, ctx: Ctx, C: VaralLugar) {
           yield* dura(0.6);
           olho = V(R.x, R.y, Z);
           mw = V(R.x + 0.4, R.y, Z - 0.05);
+          som('c6pano', mw, 0.7);
           yield* dura(0.9);
           yield* dura(2.5);
           mw = null;
+          som('c6pano', V(E.x, 0.9, E.z), 0.8);
           yield* dura(1);
         } else if (faz === 'apaga') {
           yield* dura(1.2);
@@ -479,15 +488,17 @@ export function cenaVaral(kit: Kit, ctx: Ctx, C: VaralLugar) {
     toco.visible = false;
     const p = V(C.ponto[0], C.ponto[1], Z);
     olho = p;
+    som('c6pano', p, 0.8);
     yield* dura(0.8, () => (mw = V(p.x - 0.08, p.y + 0.08, Z - 0.03)));
     som('c5gizCurva', p, 1);
     risca = 0.4;
     yield* dura(1.6, (u) => (mw = curva(u)));
     risca = 0;
-    som('c5gizPonto', p, 1);
+    som('c6gizCalca', p, 1);
     yield* dura(1.4, (u) => (mw = curva(1 + Math.min(1, u * 2))));
     mw = V(p.x + 0.1, p.y - 0.12, Z - 0.04);
     ctx.milestone('varal6ponto');
+    som('c6capuz', cabeca(), 1);
     yield* dura(2.0);
     mw = null;
     ocupada = false;
@@ -511,6 +522,7 @@ export function cenaVaral(kit: Kit, ctx: Ctx, C: VaralLugar) {
       yield* dura(0.5);
       mw = null;
       olho = null;
+      som('c6pano', V(E.x, 0.9, E.z), 1);
       yield* dura(1.1);
       const meio = V((C.casas[0].c.x + C.casas[5].c.x) / 2, C.casas[0].c.y, Z);
       olho = meio;

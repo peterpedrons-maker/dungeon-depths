@@ -91,7 +91,85 @@ function peca(M: Mesa, qual: string, paradas: number, v: number, p: number) {
   }
 }
 
+// (s7, «Letra Miúda») A MÁQUINA DE LEIS. Toca dezenas de vezes: tudo curto, escuro, sem repique; e, puxada a alavanca várias vezes seguidas, ela vai um pouco mais baixo
+// (até 70%), e volta inteira depois de um minuto parada. Nenhum som muda com o que o jogador riscou certo ou errado: só conta o que se vê mexer
+const leis = new WeakMap<Mesa, { em: number; n: number; quebra: number; k: number }>();
+function maquina6(M: Mesa, key: string, vol: number, p: number) {
+  let L = leis.get(M);
+  if (!L) leis.set(M, (L = { em: -99, n: 0, quebra: -9, k: 0 }));
+  const [que, n] = key.split('_');
+  const i = +(n ?? 0);
+  if (que === 'leiPuxa') {
+    L.n = M.now - L.em > 60 ? 0 : L.n + 1;
+    L.em = M.now;
+  }
+  const v = 0.72 * vol * Math.max(0.7, 1 - 0.06 * L.n);
+  switch (que) {
+    case 'leiPuxa': // a alavanca desce e trava; atrás da pedra, uns elos correm
+      M.abre(1.2);
+      M.s('c5_alavanca', 0.5 * v, 0.92, 0, 0.25, p, 3600);
+      M.t('chain_run', 0.15 * v, 0.8, 0.12, 0.4, p, 1500, 2.8, 0.5);
+      return;
+    // A CASA LÊ UMA LINHA, de cima para baixo: cada uma um pouco mais grave que a de cima. A que é: um toque cheio na pedra, e a luz que corre pelas palavras (0,4 s).
+    // A que não é: o mesmo compasso, a pedra oca, e nada corre
+    case 'leiLe':
+    case 'leiMuda': {
+      const r = [1.14, 1.07, 1, 0.94, 0.88][i] ?? 1;
+      if (que === 'leiMuda') {
+        parte(M, 'c6_nao', 'nua', 0.37 * v, 0.82 * r, 0, 0.18, p, 1100);
+        return;
+      }
+      M.s('put1', 0.35 * v, 0.56 * r, 0, 0.3, p, 1700);
+      M.s('conta', 0.1 * v, 0.5 * r, 0, 0.3, p, 1600);
+      for (let k = 0; k < 4; k++) M.t('c5_lamparina', (0.05 + 0.016 * k) * v, 0.92 * r, 0.06 + 0.09 * k, 0.4, p, 3000, 1.35, 0.19);
+      return;
+    }
+    // as duas folhas de ferro se encontram no meio (0,14 s depois de soltas); a do quadro (3) é menor. E, ao abrir, a lingueta solta e cada uma encosta do seu lado (0,3 s)
+    case 'leiFecha': {
+      const r = [1.06, 0.96, 0.88, 1.36][i] ?? 1;
+      M.s('gate_sill', 0.3 * v, 1.15 * r, 0.11, 0.3, p, 2600);
+      M.s('locked', 0.26 * v, 0.6 * r, 0.12, 0.3, p, 1400);
+      return;
+    }
+    case 'leiAbre': {
+      const r = [1.06, 0.96, 0.88, 1.36][i] ?? 1;
+      M.s('latch_open', 0.26 * v, 0.92 * r, 0, 0.3, p, 2800);
+      M.s('gate_sill', 0.1 * v, 1.5 * r, 0.27, 0.3, p - 0.06, 2000);
+      M.s('gate_sill', 0.08 * v, 1.62 * r, 0.3, 0.3, p + 0.06, 2000);
+      return;
+    }
+    // a racha corre pela pedra em três degraus; aos 0,4 s ela se desfaz em duas, e os pedaços somem na vala. Duas ou três de uma vez são um som só, mais largo
+    case 'leiQuebra': {
+      const j = M.now - L.quebra < 0.09 ? ++L.k : (L.k = 0);
+      L.quebra = M.now;
+      const g = v * [1, 0.6, 0.45][Math.min(2, j)];
+      const d = 0.03 * j;
+      for (const [k, t] of [0, 0.09, 0.2].entries()) parte(M, 'c6_pedra', 'pousa', (0.24 + 0.07 * k) * g, 1.75 - 0.2 * k, d + t, 0.2, p, 2600, 0.11);
+      parte(M, 'c6_pedra', 'cai', 0.42 * g, 0.94, d + 0.44, 0.3, p, 1500);
+      M.s('c4_entulho', 0.2 * g, 1.2, d + 0.46, 0.3, p, 2400, 0.15, 0.75);
+      return;
+    }
+    // uma pedra vem da boca de trás (0,45 s): só o grave dela correndo
+    case 'leiVem':
+      parte(M, 'c6_pedra', 'corre', 0.2 * v, 0.9, 0, 0.25, p, 900, 0.46);
+      return;
+    case 'leiNaPorta': // pousa em cima da portinhola fechada: pedra em ferro oco, e a chapa responde
+      parte(M, 'c6_pedra', 'pousa', 0.34 * v, 0.92, 0, 0.3, p, 1500);
+      M.t('c5_bola', 0.3 * v, 0.62, 0, 0.35, p, 1500, 0, 0.5);
+      return;
+    case 'leiNaPlaca': // cai até a placa: pedra em pedra, e a placa cede. Seco, no fundo do poço
+      parte(M, 'c6_pedra', 'cai', 0.6 * v, 0.84, 0, 0.35, p, 1300);
+      M.s('plate_down', 0.24 * v, 0.88, 0.04, 0.3, p, 1300);
+      return;
+    case 'leiRola': // a placa já tem uma: bate nela e rola para a vala
+      parte(M, 'c6_pedra', 'pousa', 0.4 * v, 0.8, 0, 0.3, p, 1700);
+      M.t('roll', 0.2 * v, 1.05, 0.08, 0.35, p, 900, 0.4, 0.42);
+      return;
+  }
+}
+
 export function cap6(M: Mesa, key: string, v: number, pan: number) {
+  if (key.startsWith('lei')) return maquina6(M, key, v, lado(pan, 0.65));
   const p = lado(pan, 0.65);
   if (key.startsWith('peca_')) {
     const [, qual, n] = key.split('_');
@@ -192,6 +270,7 @@ export function cap6(M: Mesa, key: string, v: number, pan: number) {
 
 let secos = 0;
 const andam = [0, 0];
+let gizes = 0;
 // O LUGAR (`lugar4`, chaves c6...): baixo, e nunca resposta a nada
 export function lugar6(M: Mesa, key: string, v: number, pan: number) {
   if (key === 'c6ouvido') {
@@ -234,6 +313,54 @@ export function lugar6(M: Mesa, key: string, v: number, pan: number) {
         M.s('conta', 0.075 * v, 0.62, 0, 0.12, p, 2200);
         M.s('conta', 0.03 * v, 0.74, 0.09, 0.12, p, 2000);
       }
+      return;
+    // ── (s7) o ferro das portinholas, morno do fogo, estala uma vez
+    case 'c6ferroFrio':
+      M.s('maq_tecla', 0.06 * v, 0.72, 0, 0.35, p, 2200);
+      return;
+    // ── (s8, «Roupa no Varal») O GIZ DELA, DE LONGE: o mesmo toque de perto (`c5gizPonto`), que chega pela sala: `L` = pelo vão, `M` = com lâminas no meio
+    case 'c6gizL':
+    case 'c6gizM': {
+      const k = gizes++ % 3;
+      M.m('chalk1', [0.25, 0.2, 0.28][k] * v, [0.84, 0.9, 0.7][k], p, { off: 0.3, dur: [0.09, 0.09, 0.13][k], hp: 240, lp: key === 'c6gizM' ? 1500 : 2300, sala: 0.55 });
+      return;
+    }
+    case 'c6gizCalca': // o giz calca o ponto, uma vez: bate, e gira no lugar
+      M.s('chalk1', 0.27 * v, 0.62, 0, 0.25, p, 2200, 0.3, 0.14);
+      M.s('erase', 0.05 * v, 0.66, 0.1, 0.25, p, 1500, 0.1, 0.4);
+      return;
+    case 'c6pano': // o pano dela: as mãos que descem ao colo, a que se ergue. E o pó da barra
+      M.t('c5_gente', 0.13 * v, 0.86, 0, 0.25, p, 1700, 3.5, 0.6);
+      M.s('step_rubble_l', 0.02 * v, 2.3, 0.3, 0.3, p, 2800);
+      return;
+    case 'c6capuz': // o capuz que se inclina ou se ergue: menos ainda
+      M.t('c5_gente', 0.07 * v, 0.98, 0, 0.25, p, 1500, 3.5, 0.5);
+      return;
+    // O CONTADOR é giz velho na pedra: o que ele mexe em si é o mesmo giz da cabeça (`ecoFala`). Um traço que ele deixa na lâmina; um dedo que se abre; a mão no peito; os cinco que se
+    // apagam ao fechar; o braço que se estica até a beira, e que baixa
+    case 'c6traco':
+      M.s('chalk1', 0.26 * v, 0.96, 0, 0.2, p, 3400, 0.3, 0.07);
+      M.t('chalk2', 0.17 * v, 0.84, 0.04, 0.2, p, 2600, 0.02, 0.26);
+      return;
+    case 'c6dedo':
+      M.s('chalk1', 0.3 * v, 0.78, 0, 0.2, p, 3200, 0.3, 0.1);
+      return;
+    case 'c6peito':
+      M.s('chalk1', 0.16 * v, 0.56, 0.45, 0.2, p, 1500, 0.3, 0.14);
+      M.s('erase', 0.05 * v, 0.7, 0.47, 0.2, p, 1500, 0.1, 0.3);
+      return;
+    case 'c6maoFecha':
+      for (let i = 0; i < 5; i++) M.s('chalk1', (0.13 - 0.01 * i) * v, 0.98 - 0.04 * i, 0.083 * (i + 1), 0.2, p, 2300, 0.3, 0.05);
+      return;
+    case 'c6braco':
+      M.t('chalk2', 0.1 * v, 0.62, 0, 0.3, p, 1300, 0.02, 0.5);
+      return;
+    case 'c6baixa':
+      M.m('erase', 0.08 * v, 0.7, p, { off: 0.05, dur: 0.8, hp: 400, lp: 2200, sala: 0.25 });
+      return;
+    // e depois que os dois se vão: de longe em longe, uma lâmina pendurada assenta
+    case 'c6lencol':
+      parte(M, 'c6_nao', 'nua', 0.07 * v, 0.55, 0, 0.7, p, 700);
       return;
     // ── (s6) o eco do canto, que não vai: ele se ajeita. Um pano, quase nada
     case 'c6canto':

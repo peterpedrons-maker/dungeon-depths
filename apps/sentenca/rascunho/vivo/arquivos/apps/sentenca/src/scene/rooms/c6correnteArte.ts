@@ -191,22 +191,27 @@ export const poseS6 = (d: number) => (d > 0 ? { espera: ESPERA_, palma: PALMA, f
 export function sombraS6(geo: THREE.BufferGeometry, atraves: boolean) {
   const k = { value: 0.013 };
   const uH = { value: 270 };
+  const uPerto = { value: 0 }; // (a menos de uns passos: largos e de beira macia, sem contorno, senão cada ponto virava uma conta)
   const m = new THREE.ShaderMaterial({
-    uniforms: { uK: k, uH },
+    uniforms: { uK: k, uH, uPerto },
     depthTest: !atraves,
     depthWrite: !atraves,
     blending: THREE.CustomBlending,
     blendEquation: THREE.MinEquation,
     blendSrc: THREE.OneFactor,
     blendDst: THREE.OneFactor,
-    vertexShader: 'uniform float uH; void main(){ vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); vec4 m = modelViewMatrix * vec4(0.0, 1.0, 0.0, 1.0); m.z -= 0.2; m = projectionMatrix * m; gl_Position = vec4(p.xy, m.z / m.w * p.w, p.w); gl_PointSize = clamp(mix(0.05, 0.128, smoothstep(1.0, 4.5, p.w)) * projectionMatrix[1][1] * 0.5 * uH / p.w, 1.0, 90.0); }', // (a profundidade é uma só, a do meio dele: sem riscos por dentro),
-    fragmentShader: 'uniform float uK; void main(){ vec2 q = gl_PointCoord - 0.5; if (dot(q, q) > 0.25) discard; gl_FragColor = vec4(vec3(uK), 1.0); }',
+    vertexShader: 'uniform float uH; uniform float uPerto; void main(){ vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); vec4 m = modelViewMatrix * vec4(0.0, 1.0, 0.0, 1.0); m.z -= 0.2; m = projectionMatrix * m; gl_Position = vec4(p.xy, m.z / m.w * p.w, p.w); gl_PointSize = clamp(mix(mix(0.092, 0.128, smoothstep(1.8, 5.0, p.w)), 0.21, uPerto) * projectionMatrix[1][1] * 0.5 * uH / p.w, 1.0, 160.0); }', // (a profundidade é uma só, a do meio dele: sem riscos por dentro),
+    fragmentShader: 'uniform float uK; uniform float uPerto; void main(){ vec2 q = gl_PointCoord - 0.5; float d = length(q) * 2.0; if (d > 1.0) discard; gl_FragColor = vec4(vec3(uK + uPerto * 0.55 * pow(d, 6.0)), 1.0); }',
   });
   const p = enfeite(new THREE.Points(geo, m));
   p.frustumCulled = false;
   p.renderOrder = atraves ? 4 : 5; // (depois da pedra, antes das luzes dele)
-  p.onBeforeRender = (r) => {
+  const meio = new THREE.Vector3();
+  p.onBeforeRender = (r, _s, cam) => {
     uH.value = r.getRenderTarget()?.height ?? 270;
+    if (atraves) return;
+    uPerto.value = cam.position.distanceTo(meio.setFromMatrixPosition(p.matrixWorld)) < 2.7 ? 1 : 0;
+    m.depthWrite = !uPerto.value;
   };
   return { p, k };
 }

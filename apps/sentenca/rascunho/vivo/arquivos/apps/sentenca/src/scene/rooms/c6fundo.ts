@@ -11,6 +11,7 @@ import { c4Mats, solido } from './c4kit';
 import { casaPontos } from './c4casaPontos';
 import { stairs } from './shell';
 import { caixa, comeca6, lamina, mats6, TEMA6, type LaminaDef } from './c6kit';
+import { arDoVaral } from './c6som';
 import { cenaVaral } from './varalCena';
 import type { Box, Ctx, Rect, Riscavel, Room } from '../types';
 import { C6_VARAL } from '../../story/c6textos';
@@ -142,7 +143,7 @@ export function buildC6Fundo(ctx: Ctx): Room {
     fog: { color: '#0c0c0e', near: 22, far: 46 },
     ambient: { color: 0xa2a2a8, intensity: 1.8 },
     boxes: [...boxes, ...kit.boxes],
-    ambience: { size: 0.5, quiet: true, semMusica: true },
+    ambience: arDoVaral(() => cena.presente()),
     surfaceAt: () => 'stone',
     eco: true,
     nao: true,
@@ -171,6 +172,7 @@ export function buildC6Fundo(ctx: Ctx): Room {
       for (const l of laminas) l.anda(dt);
     },
     reset() {
+      ctx.eco.clear();
       ctx.nao.limpar();
     },
     isSolved: () => true, // (nada a resolver: a saída está aberta desde o começo)
