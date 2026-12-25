@@ -51,7 +51,10 @@ de onde veio. Quando o jogador acende o forno, ela não lembra que cantiga era. 
 
 **O que o jogador faz em Candeia, sem saber** ●: para abrir a ponte, acende três lamparinas. Em cada chama ouve, por um instante, a lembrança de alguém. Depois, «só o fogo». Quando chega à cidade, onde todo mundo chora de tanto lembrar,
 três pessoas estão ótimas: Seu Anselmo não sabe quem tinha de voltar, Nina tem o bolso cheio de biscoito de gato, Dona Cira está descalça e com os pés doendo. Pavio sabe, ajuda, e avisa: «você vai me odiar assim mesmo».
-**O que falta contar:** O Afogado engoliu a torre e o óleo; vencê-lo faz a Candeia-Mãe arder inteira, e a cidade toda para de chorar no mesmo minuto. É para ser lindo e errado.
+**A Torre Afundada** ●: o farol era de **Bento**, o marido da Dona Cira. O peixe que «engoliu a torre» é o Feito dele, **Miúdo**, que era do tamanho de uma caneca. Quando Bento morreu, ninguém contou ao peixe. A última coisa que
+ouviu foi «segura a luz até eu voltar», e ele segurou: cresceu com a saudade, fechou-se em volta do óleo e afundou a torre com ele. Vencido, entrega o **Óleo do Farol** e a **Lente** rachada, e vai junto para a cidade.
+**A volta** ●: o óleo entra na Candeia-Mãe, ela arde inteira, e a cidade toda para de chorar no mesmo minuto. Alguém olha o lenço molhado e não sabe de quem é. Dona Cira acha o peixe feioso, e simpático; ele a reconhece, ela não. Pavio
+só diz: «eu avisei que você ia me odiar». É lindo e errado, e é a primeira vez que o jogador pode desconfiar do Preço. A luz da torre, de novo acesa, bate em alguma coisa que brilha nas dunas: **Vidraça**, onde a lente se emenda.
 
 ## 5. Alva, a vilã
 
@@ -75,7 +78,7 @@ Olária não lembrava mais quem era, e não havia ninguém para dizer como seria
 |---|---|---|---|
 | **Ato 1: o frio** | **Costa do Barro** ● 1–10 | De madrugada, alguém tenta apagar o forno da vila, e deixa uma caneca. A viagem começa. O mascarado desafia na estrada | **Ivo** ● |
 | | **Nogueiral** ● 10–17 | O forno morto, a cantiga da Jatobá, a salamandra que não esquenta | **Tiritão** ● |
-| | **Candeia** ● 17–24 | O brejo onde cada lamparina é a saudade de alguém. As pessoas estão se lembrando de coisas demais, e choram pela rua. Pavio ajuda e avisa: «você vai me odiar depois» | **O Afogado**, um peixe enorme que engoliu a torre |
+| | **Candeia** ● 17–24 | O brejo onde cada lamparina é a saudade de alguém. As pessoas estão se lembrando de coisas demais, e choram pela rua. Pavio ajuda e avisa: «você vai me odiar depois» | **O Afogado** ●, um peixe enorme que engoliu a torre |
 | **Ato 2: a verdade** | **Vidraça** 24–30 | **A virada.** Os vitrais mostram do que cada Feito nasceu. O jogador põe a Brasa na luz e vê um menino. Ivo tira a máscara | **Ivo** sem máscara |
 | | **Alta Lã** 30–36 | O herói sabe de tudo, e cada Feito do time pergunta: «e eu, sou de quem?». Retalho rouba um dos três. Resgate no Ninho da Nuvem | **Retalho** |
 | | **Bigorna** 36–42 | Os mestres sabiam. Brás confessa. A Guilda quer abafar tudo, e tranca o porto | **Ferrugem** |

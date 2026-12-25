@@ -7,7 +7,7 @@ import { criaGolpes, CENAS } from './golpes.js';
 import { FORMAS } from './formas.js';
 import { luz } from './efeitos.js';
 // a vozinha de cada Feito: uma das dez gravações, mais grave nos evoluídos
-export const voz = (fig, o = {}) => (fig === 37 ? som.toca('vozgrande', o) : som.toca('voz' + (1 + ((fig * 7) % 10)), { ...o, r: (o.r ?? 1) * (R.evoluida(fig) ? 0.84 : 1.04) * (0.96 + Math.random() * 0.08) }));
+export const voz = (fig, o = {}) => (R.grande(fig) ? som.toca('vozgrande', { ...o, r: (o.r ?? 1) * ({ 64: 0.72, 65: 1.25 }[fig] ?? 1) }) : som.toca('voz' + (1 + ((fig * 7) % 10)), { ...o, r: (o.r ?? 1) * (R.evoluida(fig) ? 0.84 : 1.04) * (0.96 + Math.random() * 0.08) }));
 export const CORES = { terra: ['#ffe0b0', '#e09a5c', '#b8683a', '#7c3c2c'], folha: ['#f0ffb0', '#a8e060', '#54a044', '#2c6038'], luz: ['#fffbe0', '#ffe884', '#ffc850', '#c89cff'], fogo: ['#fff0a0', '#ffc83c', '#ff8a24', '#f0501c', '#a82c20'], agua: ['#d4f8ff', '#7cdcff', '#48a8f0', '#3c78e0', '#2c50b8'], ceu: ['#ffffff', '#fffbc0', '#a8d0ff', '#6080e0'] };
 
 // as animações da folha acoes.png: quadros, segundos por quadro e o que vem depois (true = repete, nome = emenda, nada = segura o último)
@@ -216,7 +216,7 @@ export function criaBatalha(arena, tela) {
   const vira = async (a, u, antes) => { await evolucao(a, u.ref, antes); u.nome = R.nomeDe(u.ref); u.fig = R.figDe(u.ref); u.el = R.dados(u.ref).el; u.max = R.vidaMax(u.ref); a.vida = R.vidaDe(u.ref); mostra(); };
   // uma forma a mais: ela é dele; usar agora ou depois, no menu
   const outraForma = async (a, u, id) => {
-    const antes = u.nome, x = R.FORMAS[id]; R.ganhaForma(u.ref, id); void som.vinheta('nivel'); brilha(a, 'luz', 60); toca(a, 'alegre'); diz(`${antes} descobriu outra forma: ${x.nome}!`, '', `${R.ELEMENTOS[x.el].nome} · ${x.papel}. Cada forma tem o seu nível, e dá para trocar no menu, em Caminhos.`);
+    const antes = u.nome, x = R.FORMAS[id]; R.ganhaForma(u.ref, id); void som.vinheta('nivel'); brilha(a, 'luz', 60); toca(a, 'alegre'); diz(x.fase === 2 ? `${antes} chegou à segunda evolução: ${x.nome}!` : `${antes} descobriu outra forma: ${x.nome}!`, '', `${R.ELEMENTOS[x.el].nome} · ${x.papel}. Cada forma tem o seu nível, e dá para trocar no menu, em Caminhos.`);
     const v = await escolhe([{ t: `Usar ${x.nome}`, s: `Começa no nível 1. Golpe: ${R.GOLPES[x.golpe].nome}`, ico: 'evoluir', cl: 'ouro acao', v: 1 }, { t: `Continuar como ${antes}`, s: 'Troco depois, no menu', ico: 'relogio', cl: 'aux', v: 0 }], 'tres'); if (v) { R.usa(u.ref, id); await vira(a, u, antes); } toca(a, 'parado');
   };
   // ── a festa e o resumo: quanto cada um ganhou, as moedas e o que se achou ──

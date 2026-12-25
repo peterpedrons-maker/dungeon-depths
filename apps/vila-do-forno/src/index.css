@@ -119,7 +119,7 @@ ul.golpes li .muda{grid-column:1/-1}.muda b{font-weight:400;margin-right:8px;whi
 .cara{image-rendering:pixelated}
 /* a ficha de cada um do time: no mapa são botões; na luta, só mostram */
 .equipe,#menu.mundo{position:fixed;left:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:1;display:flex;gap:19px}
-.cartao,#menu.mundo button:not(.acao){position:relative;display:grid;grid-template-columns:62px 92px;gap:8px;align-items:center;width:auto;min-height:0;padding:5px 9px 5px 5px;border:0;border-image:none;border-radius:7px;background:var(--fundo);box-shadow:var(--mold);font:400 20px/1 var(--px);color:var(--ink);opacity:1;transition:translate .16s}
+.cartao,#menu.mundo button:not(.acao){position:relative;display:grid;grid-template-columns:62px minmax(92px,max-content);gap:8px;align-items:center;width:auto;min-height:0;padding:5px 9px 5px 5px;border:0;border-image:none;border-radius:7px;background:var(--fundo);box-shadow:var(--mold);font:400 20px/1 var(--px);color:var(--ink);opacity:1;transition:translate .16s}
 .cartao .moldura,#menu.mundo button:not(.acao) .cara{display:block;width:62px;height:62px;border-radius:5px;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--e,#4ca4a8) 62%,#0c3c46),color-mix(in srgb,var(--e,#4ca4a8) 22%,#082a33) 78%);box-shadow:inset 0 0 0 2px #1c102480}
 .cartao .cara{width:62px;height:62px}
 .cartao .topo{display:flex;justify-content:space-between;align-items:baseline;gap:6px}.cartao b{font-weight:400;font-size:21px;white-space:nowrap}.cartao .nv,#menu.mundo .nv{font-size:15px;color:#f8d890}
@@ -153,7 +153,7 @@ ul.golpes li .muda{grid-column:1/-1}.muda b{font-weight:400;margin-right:8px;whi
 .lutando .dica{left:0;translate:0;bottom:calc(100% + 14px);max-width:360px;text-align:left}
 .lutando #menu.alvo button{min-height:62px}.lutando #menu .foto{width:52px;height:52px;border-radius:5px;background:#082a3380}
 .trio-abas .cara{width:46px;height:46px;border-radius:5px;background:color-mix(in srgb,var(--e,#4ca4a8) 34%,#082a33)}
-@media(max-width:1180px) and (min-width:641px) and (min-height:521px){.equipe{flex-direction:column;gap:9px}.equipe .cartao{grid-template-columns:44px 92px;padding:3px 8px 3px 3px}.equipe .moldura,.equipe .cara{width:44px!important;height:44px!important}.equipe .num{display:none}.lutando #painel,.lutando #painel:has(#menu:empty):not(:has(#menu.mundo)){width:calc(100vw - 226px)}.cartao.ja{translate:8px 0}}
+@media(max-width:1180px) and (min-width:641px) and (min-height:521px){.equipe{flex-direction:column;gap:9px}.equipe .cartao{grid-template-columns:44px minmax(92px,max-content);padding:3px 8px 3px 3px}.equipe .moldura,.equipe .cara{width:44px!important;height:44px!important}.equipe .num{display:none}.lutando #painel,.lutando #painel:has(#menu:empty):not(:has(#menu.mundo)){width:calc(100vw - 226px)}.cartao.ja{translate:8px 0}}
 /* celular em pé: a fileira do time em cima da caixa de comandos, tudo na largura da tela */
 @media(max-width:640px) and (orientation:portrait){
 .equipe,#menu.mundo,.toque #menu.mundo{left:10px;right:10px;gap:9px;bottom:max(12px,env(safe-area-inset-bottom))}.cartao,#menu.mundo button:not(.acao){flex:1;display:grid;grid-template-columns:40px minmax(0,1fr);gap:5px;padding:4px 6px 4px 4px}.cartao .moldura,.cartao .cara,#menu.mundo button:not(.acao) .cara{width:40px;height:40px}
