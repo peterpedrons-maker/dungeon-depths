@@ -28,6 +28,7 @@ https://peterpedrons-maker.github.io/dungeon-depths/vila-do-forno/ · **Pedido d
   pixel a pixel. Ninguém é pintado por cima do que está na frente: quem passa atrás de uma
   árvore, casa ou barraca continua atrás, e **ela some inteira, ficando só o pé** (`pecas`, `refaz`). Volta quando a pessoa sai de trás.
   De um lugar para o outro se vai **andando** (`passagens`). Uma peça com `nome` é um portão: aberto, some de vez, com os obstáculos dele. Lugar com `escuro` é pintado à luz de quem anda, das piras e dos cogumelos.
+- `src/tons.js`: as cores das variantes. A figura 131 é a 31 no tom 1; a paleta muda, e a folha é a mesma.
 - `src/batalha.js`: a luta por cima do cenário, com a câmera mais perto (`enche`, `cheia` e `postos`, em `mundo.js`; a classe `lutando` no CSS): as animações em `ANIM`, golpes, partículas, as etiquetas de cada bicho ( a fila das vezes, as escolhas, a evolução).
 - `src/mapa.js`: a aba Mapa (as regiões, os lugares, as nuvens e o zoom). O plano do mundo: `MUNDO.md`.
 - `src/som.js`: a música de cada lugar (continua de onde parou), a da luta, as vinhetas (a música abaixa enquanto tocam), o ambiente e os efeitos. Só liga no
@@ -88,7 +89,7 @@ Mudou um lugar em `src/mapa.js`? Rode `node lugares.mjs` antes de refazer a maqu
 em `casas.py`, a entrada em `CASAS` e a porta em `PORTAS`. Quem vive só dentro de casa (Dona Filó, Seu Damião) está na folha `gente2`.
 
 **Conferência:** `node simula.mjs` (ou `1`, `2`, `3` e `4` ao mesmo tempo, em uns 15 segundos) joga milhares de lutas sem tela e mede o equilíbrio (rode depois de mudar um número); `node afina.mjs` acha os números dos adversários para as metas de dificuldade;
-`node fases.mjs` confere que nenhum lugar avançado tem inicial no mato; `node evolui.mjs` confere os caminhos da evolução; `python3 mede.py`, a régua dos tamanhos; `node comitiva.cjs`, se os companheiros guardam distância;
+`node fases.mjs` confere a fase das criaturas em cada lugar, as de uma forma só, as variantes e o que cada uma deixa; `node formas.cjs`, o nível da base e o de cada forma, ganhar e trocar; `node evolui.mjs` confere os caminhos da evolução; `python3 mede.py`, a régua dos tamanhos; `node comitiva.cjs`, se os companheiros guardam distância;
 `node mapa.cjs` abre a aba Mapa em vários momentos; `node duelo.cjs` encontra o mascarado com os três times, perde, volta e vence; `node segue.cjs` passeia sozinho e confere se os companheiros seguem sem travar; `node pisa.cjs` confere que ninguém flutua (o pé de cada figura na linha do chão, em todos os quadros); `node peso.cjs` mede os quadros por segundo das skills mais cheias, também num celular simulado; `node estrategia.cjs` abala, derruba, bate em quem caiu e confere a prévia da fila e a 2ª fase do chefe; `node equipar.cjs [pc|pe]` prova os amuletos, compra, veste, tira e abre os seis baús; `node casas.cjs [pc|pe|dt]` entra em todas as casas, olha tudo e bate nas trancadas; `node viagem.cjs` faz a viagem a Nogueiral pelos botões e mede se tudo se alcança a pé;
 `node brejo.cjs` faz a viagem a Candeia (as três lamparinas, o portão, as conversas, a loja, as casas, os segredos) e mede o que se alcança;
 `node raizes.cjs` atravessa a masmorra inteira, das piras ao chefe, e mede o que se alcança a cada portão;

@@ -176,7 +176,7 @@ ul.golpes li .muda{grid-column:1/-1}.muda b{font-weight:400;margin-right:8px;whi
 @media(max-width:640px) and (orientation:portrait){.equipe,#menu.mundo,.toque #menu.mundo{gap:14px;left:14px;right:14px}.etq.dele .nv{display:none}}
 @media(max-height:520px) and (orientation:landscape){:root{--mold:0 0 0 2px #1c1024,0 0 0 3px #c87840,0 0 0 5px #1c1024}.equipe{gap:9px}#menu.mundo{gap:14px}.etq.dele{width:60px;padding:0;background:none;box-shadow:none}.etq.dele .topo{display:none}.etq.dele .vida{height:7px;margin:1px 0 0}}
 @media(min-height:521px) and (min-width:641px){html:not(.toque) #menu.mundo .acao{bottom:112px}.lutando #menu.treino{grid-template-columns:repeat(3,minmax(0,1fr))}.lutando #menu.treino button{min-height:50px}}
-.etq.dele{width:142px}@media(max-width:640px) and (orientation:portrait){.etq.dele{width:98px}#menu.golpes .aux strong{font-size:17px}#menu.golpes .aux{gap:3px;padding:0 3px}}@media(max-height:520px) and (orientation:landscape){.etq.dele{width:60px}}
+.etq.dele{width:158px}@media(max-width:640px) and (orientation:portrait){.etq.dele{width:98px}#menu.golpes .aux strong{font-size:17px}#menu.golpes .aux{gap:3px;padding:0 3px}}@media(max-height:520px) and (orientation:landscape){.etq.dele{width:60px}}
 .trio{gap:8px;margin-bottom:5px}.trio .foto{flex:0 1 64px;border-radius:6px;background:radial-gradient(circle at 50% 35%,#2c8c90,#0c3c46)}
 /* telas grandes: a interface cresce junto com o cenário (--z também é lido por mundo.js, para a câmera saber quanto a caixa cobre) */
 @media(min-width:1700px) and (min-height:860px){:root{--z:1.35}.equipe,.hud,.fila,.lutando #painel,#painel:not(:has(#menu.mundo)),#menu.mundo,#painel:has(#menu.mundo) #msg{zoom:var(--z)}.etq.dele{width:190px;font-size:26px;padding:5px 9px 8px}.etq .ico.mini{--t:12px}.etq .nv{font-size:20px}.etq.dele .vida{height:12px}.etq.nosso{width:104px}.etq.nosso .vida{height:11px}.plano .foto{width:44px;height:44px}.plano .ico.mini{--t:15px}}
@@ -221,3 +221,4 @@ ul.golpes li .muda{grid-column:1/-1}.muda b{font-weight:400;margin-right:8px;whi
 @media(max-width:640px) and (orientation:portrait){.conselho{top:68px;font-size:14px}}@media(max-height:520px) and (orientation:landscape){.conselho{top:52px;max-width:186px;font-size:12.5px;line-height:1.22;padding:4px 7px 5px}}
 #menu.golpes button:not(.aux) small:has(.ico){padding-right:26px;text-overflow:clip}
 .cartao b.longo{font-size:.86em;letter-spacing:-.3px}
+#janela .vagas{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:900px){#janela .vagas{grid-template-columns:repeat(6,minmax(0,1fr))}#janela .vagas button{grid-column:span 2}#janela .vagas button:nth-child(n+4){grid-column:span 3}}
