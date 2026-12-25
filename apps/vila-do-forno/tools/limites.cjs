@@ -2,7 +2,7 @@
 // Uso (com o jogo no ar): node tools/limites.cjs [url] [so=vila,brejo]. Mapas em /tmp/lim_<lugar>.png (verde = pisa certo, vermelho = pisa no vazio ou na água funda; vale olhar)
 const { chromium } = require('playwright'), so = process.argv.find((a) => a.startsWith('so='))?.slice(3).split(',');
 (async () => {
-  const b = await chromium.launch(), er = []; let ruim = 0; const L = ['vila', 'estrada', 'nogueiral', 'raizes', 'brejo', 'candeia', 'torre', 'casa_heroi', 'casa_bras', 'casa_tome', 'casa_cira', 'casa_anselmo'].filter((l) => !so || so.includes(l));
+  const b = await chromium.launch(), er = []; let ruim = 0; const L = ['vila', 'estrada', 'nogueiral', 'raizes', 'brejo', 'candeia', 'torre', 'casa_heroi', 'casa_tome', 'casa_ola', 'casa_pier', 'casa_forno', 'casa_jatoba', 'casa_pinho', 'casa_cira', 'casa_anselmo'].filter((l) => !so || so.includes(l));
   const um = async (lugar) => {
     const p = await b.newPage({ viewport: { width: 640, height: 400 } }); p.setDefaultTimeout(60000); p.on('pageerror', (e) => er.push(lugar + ': ' + e.message)); await p.goto(process.argv.find((a) => a.startsWith('http')) ?? 'http://127.0.0.1:5198/');
     await p.evaluate((l) => localStorage.setItem('vila-do-forno-v3', JSON.stringify({ heroi: { fig: 0, nome: 'Lia', pele: 'skinD', cabelo: 'hairS', roupa: 'teal' }, time: ['telhinho', 'nuvelo', 'vitral'].map((id) => ({ id, nivel: 22 })), itens: {}, moedas: 0, lugar: l, pos: null, ivo: 1, forno: true, tronco: true, vivo: true, raizes: { aberta: true, p1: true, p2: true, p3: true, chefe: true }, brejo: { p1: true, p2: true, p3: true, cira: true, torre: true }, barco: { pediu: true, pronto: true }, torre: { p1: true, lata: true, p2: true, p3: true, guarda: true }, vitorias: 9, tempo: 99, foi: { vila: 1 } })), lugar);

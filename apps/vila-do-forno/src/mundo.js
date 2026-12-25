@@ -12,7 +12,7 @@ import { CASAS, PORTAS } from './casas.js';
 
 const PPM = 36, C = 96, CHAO = 82, R2 = Math.SQRT2, $ = (i) => document.getElementById(i);
 // figura = folha×6 + linha. [raio do corpo, meia largura da sombra]
-const VOA = new Set([20, 21, 39, 51, 63]); // estes voam: a sombra fica no chão, e o corpo não
+const VOA = new Set([20, 21, 39, 51, 63, 71]); // estes voam: a sombra fica no chão, e o corpo não
 const GORDO = { 0: [0.25, 13], 1: [0.25, 13], 2: [0.25, 14], 3: [0.3, 17], 37: [0.62, 27], 64: [0.62, 30], 65: [0.6, 25], 42: [0.25, 14], 43: [0.25, 14] }, corpo = (fig, f = raiz_(fig)) => GORDO[f] ?? (R.evoluida(f) ? [0.28, 16] : [0.26, 14]); // gente · evoluídos · os outros
 const dentro = (x, y, a, b, c, d) => x >= a && x <= b && y >= c && y <= d, xy = (u, v) => [(u - v) / R2, (u + v) / R2];
 
@@ -66,7 +66,7 @@ const DE_LA = ['galhim', 'sapumelo', 'caranoz', 'bicatoco'], LUGARES = {
     alt: altura, passagens: [{ p: xy(-20.6, -22.3), r: 0.9, para: 'raizes', pos: xy(1.0, 23.4) }, { p: xy(2.0, 26.9), r: 1.3, para: 'candeia' }],
     trechos: [
       { nome: 'baixo', nv: [17, 18], quem: ['axolume', 'lodim', 'libelim', 'taboruga', 'quebralodo'], onde: [[-3, -21.6], [15.4, -20.6]] },
-      { nome: 'taboal', nv: [18, 18], quem: ['taboruga', 'libelim', 'lodim', 'axolume', 'brejardo'], onde: [[-17.2, -4.8]] },
+      { nome: 'taboal', nv: [18, 18], quem: ['taboruga', 'libelim', 'lodim', 'axolume', 'brejardo'], onde: [[-16.0, -2.2]] },
       { nome: 'cais', nv: [19, 19], quem: ['sapolume', 'axolume', 'jacandil', 'libelim'], onde: [[18.2, -3.8]] },
       { nome: 'alto', nv: [19, 20], quem: ['axolume', 'lodim', 'taboruga', 'libelim', 'sapolume', 'jacandil', 'brejardo'], onde: [[-14.6, 12.6], [16.4, 12.6]] },
     ],

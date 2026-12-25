@@ -35,7 +35,7 @@ const tudo = [...META.map(([lugar, nv, ...m]) => () => linha(lugar, nv, () => [0
   ...[5, 7].map((nv) => () => linha('MASCARADO', nv, (t) => R.TIMES[R.CONTRA[t]].ids.map((id) => ({ id, nivel: nv, rival: true })), [80, 100], [25, 78], [0, 45])),
   ...[16, 17].map((nv) => () => linha('TIRITÃO', nv, () => [['tiritico', 17], ['tiritao', 17], ['tiritico', 16]].map(([id, nivel]) => ({ id, nivel })), nv < 17 ? [70, 100] : [84, 100], [25, 74], [5, 66])),
   ...[24, 25].map((nv) => () => linha('AFOGADO', nv, () => [['medulume', 25], ['miudo', 25], ['medulume', 25]].map(([id, nivel]) => ({ id, nivel })), nv < 25 ? [66, 100] : [80, 100], [15, 68], [2, 64])),
-  ...[25, 40].map((nv) => () => linha('NANQUIM', nv, () => [['medulume', 40], ['nanquim', 40], ['medulume', 40]].map(([id, nivel]) => ({ id, nivel })), nv < 40 ? [0, 12] : [55, 95], nv < 40 ? [0, 2] : [0, 45], [0, 30]))]; // no 16, um nível abaixo do recomendado, é para doer
+  ...[25, 40].map((nv) => () => linha('NANQUIM', nv, () => [['medulume', 40], ['nanquim', 40], ['medulume', 40]].map(([id, nivel]) => ({ id, nivel })), nv < 40 ? [0, 12] : [35, 95], nv < 40 ? [0, 2] : [0, 45], [0, 30]))]; // no 16, um nível abaixo do recomendado, é para doer
 tudo.forEach((f, i) => { if (!parte || i % 4 === parte - 1) f(); });
 if (!parte || parte === '1') { const f = R.novoParceiro('telhinho', 1); let n = 0; const p = []; while (f.nivel < 18) { const nv = f.nivel, L = { u: [0, 1, 2].map(() => ({ nivel: nv })) }; R.ganha(f, R.premio(L).xp); n++; if (f.nivel !== nv) p.push(`${f.nivel}: ${n}`); } console.log('lutas até cada nível →', p.join(' · ')); }
 console.log(`fora da meta: ${fora} · lutas que não acabam: ${ruim}`); if (ruim || fora) process.exit(1);

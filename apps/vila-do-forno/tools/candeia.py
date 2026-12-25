@@ -25,6 +25,21 @@ def ilha(u,v):   # > 0 dentro de uma ilha, em metros até a beirada (mais ou men
     for a,b,p,q in ILHAS: f=max(f,(1-math.hypot((u-a)/p,(v-b)/q))*min(p,q)+n)
     for a,b in SEGREDO: f=max(f,-3)
     return f
+def firme(u,v,c): return ilha(u,v)>.30 or any(math.hypot(u-A_,v-B)<r_-.2 for A_,B,r_ in DECKS) or any(dist(u,v,cc)<ww-.15 for cc,ww in CV if cc is not c)
+def estica(p,w):   # toda ponte chega: a ponta avança até os dois cantos dela estarem em terra firme, num tablado ou noutra ponte (pedido do Pedro)
+    c=curva(p); s0=(c[1]-c[0])/hyp_(*(c[1]-c[0])); s1=(c[-1]-c[-2])/hyp_(*(c[-1]-c[-2])); r=[]
+    eu_=next(cc for cc,_ in CV if len(cc)==len(c) and abs(cc-c).max()<1e-6)
+    for q,d in((c[0],-s0),(c[-1],s1)):
+        k=0
+        while k<3.2 and not all(firme(q[0]+d[0]*(k-.2)-d[1]*t*w,q[1]+d[1]*(k-.2)+d[0]*t*w,eu_) for t in(-1,-.5,0,.5,1)): k+=.1
+        r.append(k)
+    print('ponte',tuple(p[0]),tuple(p[-1]),'estica',[round(x,1) for x in r]); P_=[tuple(q) for q in p]
+    if max(r)>=3.2: print('PONTE SEM CHÃO',p[0],p[-1])
+    if .05<r[0]<3.2: P_[0]=tuple(np.array(c[0])-s0*r[0])
+    if .05<r[1]<3.2: P_[-1]=tuple(np.array(c[-1])+s1*r[1])
+    return P_
+hyp_=math.hypot
+if not B_: CV=[(curva(estica(p,w)),w) for p,w in PASS]
 def passa(u,v,k=0): return any(dist(u,v,c)<w-k for c,w in CV) or any(math.hypot(u-a,v-b)<r-k for a,b,r in DECKS)
 def longe(u,v): return min([dist(u,v,c)-w for c,w in CV+RT]+[math.hypot(u-a,v-b)-r for a,b,r in DECKS])   # quanto falta até a madeira mais perto
 def rio(u,v): return abs(v-(19.5+.5*sin(u*.35)))-1.35   # o rio fundo que corta o brejo: só a ponte passa (e as folhas grandes, para quem procura)
