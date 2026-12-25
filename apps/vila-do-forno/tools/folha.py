@@ -2,7 +2,7 @@
 import sys; from gente import *
 from multiprocessing import Pool
 def pose(r=(0,0,0),d=(0,0,0),e=(1,1,1)): POSE[0],POSE[1],POSE[2]=r,d,e
-VOA={'lumari','luzerna','morcefolha'}   # estes voam: não pisam no chão
+VOA={'lumari','luzerna','morcefolha','libelim'}   # estes voam: não pisam no chão
 def planta(r,alto=0): # O PÉ NO CHÃO: desce (ou sobe) o corpo inteiro até o ponto mais baixo encostar. Antes, quem balançava ao andar ou respirar levantava os pés junto, e parecia flutuar
     z=min((P['c'][2]-np.linalg.norm(P['A'][2])) if P['t']==0 else min(P['a'][2]-P['ra'],P['bb'][2]-P['rb']) for P in r.p); d=np.array([0,0,alto-z])
     for P in r.p:

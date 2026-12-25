@@ -1,4 +1,4 @@
-// Os 87 golpes, um por um, no próprio jogo: todo golpe tem a sua cena (nenhuma repetida), ninguém fica torto nem longe do lugar depois, e nenhum demora demais. Uso (com o jogo no ar): node tools/golpes.cjs [url]. Folhas de fotos em /tmp/gp_*.png (uma linha por golpe)
+// Os 99 golpes, um por um, no próprio jogo: todo golpe tem a sua cena (nenhuma repetida), ninguém fica torto nem longe do lugar depois, e nenhum demora demais. Uso (com o jogo no ar): node tools/golpes.cjs [url]. Folhas de fotos em /tmp/gp_*.png (uma linha por golpe)
 const { chromium } = require('playwright'), fs = require('fs'), PG = 4;
 (async () => {
   const b = await chromium.launch(), er = []; let ruim = 0; const url = process.argv[2] ?? 'http://127.0.0.1:5198/', so = process.argv[3]?.split(',');
