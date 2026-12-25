@@ -220,6 +220,43 @@ O ar parado (LUFS médio): a s5 -56; no alto do elevador -36; a s6 -52, e -47 ao
 - **Os passos antes de entrar** duram pouco para quem passa correndo: o corredor tem 4 m.
 - **O encontro** é o mais arriscado: as duas vozes podem soar a prêmio, e a sala não quer dizer que foi a coisa certa. Se incomodar, tirar só as vozes: ficam o ar e os panos.
 
-## 13. Em aberto
-- **O tema do Escrivão nas s8 e s14.** Ele não obedece à regra da música: se uma sala o chamar, toca, como nas salas 10 e 15 do capítulo 5. Decidir quando essas salas existirem: o
-  tema de sempre, uma versão mais nua, ou nada.
+## 13. Salas 7 e 8 (25/12; sons APROVADOS pelo Pedro, 25/12; não mexer)
+Sem música, sem o tema do Escrivão e sem arquivo novo: só gravações que o jogo já tem (`audioCap6.ts`, `maquina6` e `lugar6`; `rooms/c6som.ts`).
+
+**Sala 7, «Letra Miúda»: a máquina de leis** (chaves `lei...`)
+- **A Casa lê uma linha:** um toque cheio na pedra, e a luz que corre pelas palavras. **A linha riscada:** o mesmo compasso, a pedra oca, e nada corre. Cada linha é um pouco mais grave que a de cima, e
+  quem está de costas sabe em qual a Casa vai. A lei virada do avesso (SEM que diz COM) soa como qualquer lei que age.
+- **O que a máquina faz** só soa quando algo se mexe: as portinholas batem uma depois da outra (a do quadro é menor e mais aguda); a pedra racha em três estalos e, 0,4 s depois, se desfaz; a que chega
+  corre pela boca de trás; em cima da portinhola fechada, ferro oco; na placa, pedra seca no fundo do poço; se a placa já tem uma, bate e rola.
+- **Para não cansar:** tudo curto e escuro. Puxando a alavanca várias vezes seguidas, a máquina vai baixando até 70%, e volta inteira depois de um minuto parada.
+- **O ar:** recinto fechado, um fio de ar que desce das bocas, e o ferro morno que estala a cada 32 a 80 s, nunca durante a leitura. A tigela de fogo crepita como todo fogo do jogo.
+- Saíram os sons emprestados, entre eles o `piece`, que é de passo certo e tocava quando a pedra rachava.
+
+**Sala 8, «Roupa no Varal»: a cena**
+- **O giz dela** (`gizDeLonge`): até 4,5 m é o do Sofá, igual. Dali para longe chega pela sala, mais baixo e mais escuro, e ainda se ouve da porta, a 19 m; com lâminas no meio, mais abafado. Só para quando ela
+  lê, no ponto, e quando o jogador chega.
+- **O Contador** é todo do giz da cabeça dele (`ecoFala`): os pontos batidos; um traço para cada palavra que fica na pedra; um toque igual para cada dedo; a mão no peito; os cinco que se apagam ao fechar; o
+  braço que se estica, e que baixa. O toque dele é mais claro e mais cheio que o dela.
+- **A conversa** usa os sons do Sofá (murmúrio, giz, manga, giz pousado, mão no giz).
+- **O pano dela:** quando para, quando ergue a mão e não escreve, antes do ponto; e o capuz que se inclina para ele. O ponto é a curva do Sofá, e depois o giz calca, uma vez.
+- **O lugar:** com os dois ali, nada soa além deles. Depois que se vão, falta o giz: só uma lâmina que assenta, a cada 35 a 90 s.
+
+| som (s7) | LUFS | som (s8) | LUFS |
+|---|---|---|---|
+| a linha lida / a riscada | -28 / -34 | o giz dela: perto / pelo vão, 17 m / da porta | -32 / -36 / -40 |
+| a alavanca | -26 | o Contador: ponto / traço / dedo | -31 / -30 / -32 |
+| fecha / abre | -24 / -27 | peito / fecha a mão / braço | -38 / -40 / -39 |
+| racha e se desfaz | -24 | o pano / o capuz | -37 / -43 |
+| chega / em cima da portinhola / na placa / rola | -31 / -24 / -21 / -31 | a curva / o ponto calcado | -33 / -32 |
+
+O ar parado (LUFS médio): a s7 -56 (sem o fogo); a s8 -67, quase o silêncio da s4. (O passo do jogador na pedra: -28.)
+
+**O que pode estar fraco**
+- **A linha riscada** é o som mais baixo da máquina: longe do quadro ou no celular, pode passar despercebida.
+- **A pedra na placa e a que se desfaz** são graves; no celular ficam só os estalos.
+- **A mão no peito, o braço e o capuz** quase somem no celular. É de propósito que sejam pequenos, e tudo o que contam também se vê.
+- **O giz dela não para** enquanto se está longe: quem ficar muito tempo na sala o ouve o tempo todo. Se cansar, abaixar só o de longe.
+
+## 14. Em aberto
+- **O tema do Escrivão na s14.** Na s8 ele não toca (decisão do Pedro). Ele não obedece à regra da música: se uma sala o chamar, toca, como nas salas 10 e 15 do capítulo 5. Decidir quando a s14 existir:
+  o tema de sempre, uma versão mais nua, ou nada.

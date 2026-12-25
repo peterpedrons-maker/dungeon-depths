@@ -1,5 +1,7 @@
 # Capítulo 6 · Atravessar · a arte (quadro de estilo, proposta do `cenografo`)
 
+> **A arte da s6 «Corrente de Ar» e do elevador da s5 APROVADA pelo Pedro (24/12, «está ótimo»): não mexer.** O mural da s5 está em retoque (a criança e os rostos).
+
 > **APROVADO pelo Pedro (24/12):** a arte das salas 1 e 2 e do portão (v415) e a das salas 3 e 4 (v416). Não mexer sem pedido dele.
 
 > Só para ver: `?vitrine=cap6` (`src/scene/rooms/cap6estilo.ts`; peças comuns em `src/scene/fundo.ts`). Fora do jogo, sem puzzle, nada salvo.
@@ -165,13 +167,16 @@ Código: s5 em `c6retratoMural.ts` (a conta do relevo, sem three.js) e `c6retrat
 
 ## s5 · Natureza-Morta
 **Intenção:** um lugar onde nada anda. O olho entra, atravessa o escuro e pára na única coisa clara: três nichos e uma palavra.
-- **O mural.** A mesma pessoa três vezes, de frente, em três nichos IGUAIS. A mesma roupa, do mesmo tamanho: sobra na pequena, assenta na grande, sobra outra vez na velha. O mesmo gesto, a mão no peito. Os pontos do corpo
-  vão ficando: nenhum na pequena, 16 na grande, 26 na velha. E, aos pés das três, a mesma jarra, a mesma tigela e o mesmo copo, que não mudam. Relevo de verdade (3,4 cm), com luz de lado que vem da palavra. Uma pessoa só, sem sol,
-  lua nem ninguém deitado: nada ali ensina DIA, TEMPO ou MORTE.
+- **O mural.** A mesma pessoa três vezes, de frente, em três nichos IGUAIS, e em pé nas três. A mesma roupa, do mesmo tamanho: na pequena, a gola cai de um ombro, a manga passa da mão e dobra-se, a barra arrasta-se para um lado;
+  na grande assenta; na velha volta a sobrar. O mesmo gesto, a mão no peito. **O mesmo rosto:** o cabelo de risca ao meio, a cair até o queixo, com um remoinho no alto que nunca assentou, e o nariz direito; na pequena, a cabeça é
+  grande para o corpo (quatro e pouco de altura) e os olhos também; na velha, o cabelo está branco e as pálpebras pesam. Os pontos do corpo vão ficando: nenhum na pequena, 16 na grande, 26 na velha, e no rosto ficam na testa, nas faces
+  e no queixo, longe dos olhos e da boca. Aos pés das três, a mesma jarra, a mesma tigela e o mesmo copo, que não mudam. Relevo de verdade (3,4 cm), com luz de lado que vem da palavra. Uma pessoa só, sem sol, lua nem ninguém deitado:
+  nada ali ensina DIA, TEMPO ou MORTE.
 - **O elevador.** O poço tem idade: folhas, lajes finas, rocha bruta com um veio, um banco escuro, cantaria, a parede da cidade com duas janelas acesas. O cinza fica embaixo; o quente aparece nos últimos treze metros. As correntes
   têm elos e correm com a laje e com o contrapeso.
 - **O vão do cais.** Moldura de duas ombreiras e verga; dentro, o corredor em cantaria quente e, no fundo, o contrapeso e as correntes. O corredor do cais punha uma mancha de umidade nessa parede: com a laje fora, ela
-  ficava no ar, no meio do vão; `vesteCid6` tira-a (`c4osqueficaram.ts`, só com o capítulo 6).
+  ficava no ar, no meio do vão; `vesteCid6` tira-a (`c4osqueficaram.ts`, só com o capítulo 6). E as paredes do
+  corredor de cima acabavam no mesmo plano da do cais, com outra pedra: a um palmo da moldura a textura trocava. Agora recuam 4 cm para dentro dela, e a parede é a de sempre, pedra por pedra.
 
 ## s6 · Horário de Visita
 **Intenção:** uma fila de corredores com uma pedra no meio, e gente dos dois lados com a mão nela. A primeira obrigação é ler onde cada um está.
@@ -200,3 +205,11 @@ desenha a s5. Só o desenho. **Provado** desenhando o mesmo quadro com e sem o c
 | s6, resolvida, um par, com a s5 e a s7 à vista | 298 · 22,2 (cerca de 90 são da s7) |
 | s6, resolvida, a porta | 262 · 15,5 (cerca de 170 são da s7) |
 | s6, resolvida, o canto do noroeste, a pior de 56 posições | 363 · 23,2 (sem a s7, cerca de 195) |
+
+## O que falta (s5 e s6)
+- **A s7 vista da s6.** Com a porta da s6 aberta, a s7 (ainda em forma simples) soma 90 a 170 desenhos e a vista passa de 200. Quando ela tiver arte, leva o corte dela, como a s2 e a s5 (`c6corte.ts` serve de modelo; a porta dela é no norte).
+- **O corredor 4→5.** Os primeiros metros, do lado da s4, são o vestido genérico, em pedra lisa. A s4 está aprovada e não foi tocada: basta uma linha nela, `dressCorridor: corredor6()`.
+- **De muito perto** (menos de um metro e meio), um eco é uma nuvem escura com luzes, e não uma figura. A partir de dois metros é gente.
+- **Da entrada da s6**, em quina, a lâmina comprida ocupa quase todo o quadro: vê-se gente do outro lado, mas a fila de corredores só se entende depois de a passar.
+- **O vão do cais** lê-se com as cores do capítulo 5 enquanto o jogador está no corredor do cais, e com as do 6 ao entrar no de cima: o marrom vira cinza e ocre nessa passagem.
+- Celular de verdade: não medido. O laço das linhas de luz corre 14 vezes por ponto na s6 e 10 na s5, mais seis luzes de gente na s6.

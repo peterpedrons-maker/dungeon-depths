@@ -113,9 +113,12 @@ export function muralS5(kit: Kit, A: ArteS5, S: SalaS5) {
       N6 = normalize(vec3(n, sqrt(max(0.04, 1.0 - dot(n, n)))));
       alb6 = 0.43 * mu.a * mu.b * 1.25 * (0.86 + 0.2 * t6.r);
       // a luz da palavra corre rente à parede e pega de lado em tudo o que sai dela: nas três, com a mesma força (é o que dá corpo às figuras)
+      // (só dentro dos nichos: a laje em volta tem a luz dela)
+      float oco = 0.0;
+      ${cx.map((c) => `{ float u = (P6.x - ${n3(c)}) / ${n3(NICHO.w / 2)}; oco = max(oco, step(abs(u), 1.0) * step(P6.y, ${n3(NICHO.h1)} - ${n3(NICHO.flecha)} * u * u) * step(${n3(PEANHA.h0)}, P6.y)); }`).join('\n      ')} // i18n-ok
       vec3 lm = normalize(vec3(0.72, 0.42, 0.42));
       float fr = max(dot(N6, lm), 0.0);
-      ex6 += (0.12 + 2.5 * fr * fr) * smoothstep(-6.5, 0.5, P6.x) * step(0.4, 1.0 - step(0.6, mu.a) * step(mu.a, 0.7));
+      ex6 += (0.12 + 2.5 * fr * fr) * smoothstep(-6.5, 0.5, P6.x) * oco;
     } else alb6 *= 0.6;`;
   const mat = com(pedra6(A.U, { liso: 1, amb: 0.1, extra: DESENHO }), 'uMu', 'sampler2D', { value: t });
 
@@ -523,6 +526,24 @@ export function corredorDaCidade(): (pts: [number, number][], y: number) => Corr
         const [dx, dz] = [(b[0] - a[0]) / L, (b[1] - a[1]) / L];
         const p = (u: number, h: number, l: number) => V(a[0] + dx * u - dz * l, y + h, a[1] + dz * u + dx * l);
         for (const s of [-1, 1]) for (const [h0, h1, e] of [[0, 0.7, 0.34], [0.7, 1.25, 0.26], [1.25, 1.95, 0.36], [1.95, 2.42, 0.27]]) M.ret(L - 0.34 - e, L - 0.34, h0, h1, -0.02, 0.075, (u, h, d) => p(u, h, s * (W - d)), { k: 1.12, q: 0.02 });
+        // (as paredes deste corredor acabavam no mesmo plano da parede do cais, com outra pedra, e trocavam-lhe a textura a um palmo da moldura: recuam para dentro dela)
+        const v = V(0, 0, 0);
+        c.kit.group.updateMatrixWorld(true);
+        for (const o of c.kit.group.children) {
+          const q = o as THREE.Mesh;
+          if (!q.isMesh) continue;
+          const P = q.geometry.attributes.position;
+          for (let i = 0; i < P.count; i++) {
+            v.fromBufferAttribute(P, i).applyMatrix4(q.matrixWorld);
+            const [ex, ez] = [v.x - b[0], v.z - b[1]];
+            const lado = Math.abs(ez * dx - ex * dz);
+            if (Math.abs(ex * dx + ez * dz) > 0.01 || (lado < W - 0.01 && v.y < y + c.h - 0.01)) continue;
+            v.x -= dx * 0.04;
+            v.z -= dz * 0.04;
+            q.worldToLocal(v);
+            P.setXYZ(i, v.x, v.y, v.z);
+          }
+        }
         M.bloco([[L - 0.72, -W], [L - 0.34, -W], [L - 0.34, W], [L - 0.72, W]], -0.02, 0.2, (u, l, d) => p(u, c.h - d, l), { k: 1.1, q: 0.03 });
       }
       const [q, o] = [pts[0], pts[1]];

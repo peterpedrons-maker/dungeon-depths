@@ -5,7 +5,7 @@ m=lambda n,t:print(n,int(t//60),round(t%60,1))
 t=5.5;m('1a leitura (sozinha)',t);q,t=le(t,(),[(0,1),(2,1)],[0,2],[0,2],[(0,'leiNaPorta'),(2,'leiNaPorta')]);o+=q
 t+=1.5;m('risca QUEBRAR',t);o+=[[r3(t),'nao','crava',.25,1,False],[r3(t+.03),'nao','some',.25,1,False]]
 t+=2.2;m('alavanca, 2 caladas',t);o.append(C(t,'leiPuxa',1,.1));q,t=le(t,(1,2),[(0,1),(2,1)],[],[0,2],[(0,'leiNaPorta'),(2,'leiNaPorta')]);o+=q
-t+=1.2;m('alavanca, FECHAR calada; rola',t);o.append(C(t,'leiPuxa',1,.1));q,t=le(t,(1,2,3),[(0,0),(2,0)],[],[],[(0,'leiRola'),(2,'leiRola')])
+t+=1.2;m('alavanca outra vez: rola',t);o.append(C(t,'leiPuxa',1,.1));q,t=le(t,(1,2),[(0,0),(2,0)],[],[0,2],[(0,'leiNaPorta'),(2,'leiNaPorta')])
 for k in(0,1):q.append(C(q[0][0]+.4+.12*k+.68,'leiRola',1,PZ[2*k]))
 o+=q
 t+=2;m('S8 porta',t);s=t;o+=[[s,'ambient',a8],[s,'fire',0,0]]
@@ -40,4 +40,4 @@ for k in('leiPuxa','leiLe_0','leiLe_4','leiMuda_1','leiFecha_1','leiAbre_1','lei
 for k in('c6braco','c6capuz','c6gizCalca','c6lencol','c5gizCurva'):solo(k,a8,L(.3,k),secs=2.5)
 solo('ponto',a8,E(.3,'ponto'),secs=2);solo('po',a8,E(.3,'po'),secs=3)
 solo('fundo7',a7,secs=20,dry=False); solo('fundo8',a8,secs=20,dry=False)
-json.dump(S,open('d.json','w'))
+json.dump(S if __import__('sys').argv[1:]==[] else {'faixa':S['faixa']},open('d.json' if __import__('sys').argv[1:]==[] else 'f.json','w'))
