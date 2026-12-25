@@ -304,7 +304,10 @@ Código: `c6vistacansadaArte.ts`; a sombra e a cal, em `src/scene/sombraLuz.ts`.
 - **As duas faixas irmãs.** A da porta e a do leste têm a mesma pedra alisada, a mesma altura, o mesmo peitoril e o mesmo remate, e nada mais na sala tem. Não há nelas risco, marca nem desenho.
 - **Os biombos** são lisos, com sapata de ferro; os trilhos veem-se de ponta a ponta. O frio lê-se como braseiro apagado: brasas frias, sem fuligem nova por cima.
 - **O que está alto fica encostado às paredes:** janelas, folhas e vigas. Nada novo entre um fogo e as paredes do oeste e do leste acima de 1,45 m.
-- **Um fio de luz que não é da arte.** No lugar da constelação, a regra deixa passar 8 cm da luz do f1, em z −13,08 a −13,00: uma risca clara, a pique, corta as três linhas brancas. Pode ler-se como mais uma falha. Não foi mexido.
+- **O fio de luz sobre a constelação** (z −13,09 a −13,00) foi fechado pelo `enigmista` em 25/12: a lâmina do norte passa agora 10 cm para lá do fogo f1 (docs/cap6/puzzles.md §10.5).
+- **O fio de luz da constelação** já não existe: a lâmina do norte ficou 10 cm mais comprida (`puzzles.md` §10.5). O outro risco, de 3 a 4 cm, do fogo do leste entre o 2º biombo e a lâmina do sul até ao vão da porta, era só de imagem: na
+  pedra, o que tapa conta meio centímetro mais (`FOLGA`, em `sombraLuz.ts`). A cal e a regra não mudaram.
+- **A frase da lâmina do norte cabe na pedra:** o espaço entre as palavras é um valor opcional da lâmina (`vao`, 0,2 em vez de 0,55 símbolo). As letras têm o tamanho das outras, com uns 18 cm de margem.
 
 ## s10 · Mal Contado
 Código: `c6malcontadoArte.ts`. O bloco `SALA`, a regra, o relógio de 12 s, as colisões e os textos não mudaram.

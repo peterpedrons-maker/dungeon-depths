@@ -94,6 +94,42 @@ console.log(`· ${cfg.length} arranjos × ${LUG.length} lugares diante da porta`
 const comLugar = res.map((q) => LUG.map((_, j) => diz(q.a.reduce((m, v, i) => m | (v & ~mE[j][i]), 0n))));
 const abre = res.map((q, n) => ({ q, n, de: comLugar[n].filter((d) => d === PEDE).length })).filter((x) => x.de);
 
+// ══ A LUZ NA PAREDE, EXATA ══ (os sete pontos por símbolo da regra não veem um fio estreito: em 25/12 passavam 9 cm de luz por cima da constelação.) O que cada caixa tapa,
+// de um fogo, é um pedaço seguido da parede; o que sobra é luz. `gasta` = quanto se tira a cada ponta de cada sombra (a prova com folga)
+const JUNTAS = [Math.min(...FIXAS.map((r) => r[0])), PAT[1], Math.max(...FIXAS.map((r) => r[2])), PAT[3]]; // (o patamar e os degraus altos são um corpo só, como na placa de vídeo)
+const sombraNa = (r, [fx, fz], wx) => {
+  const D = Math.abs(wx - fx);
+  const [a, b] = [r[0], r[2]].map((x) => (x - fx) * Math.sign(wx - fx)).sort((p, q) => p - q);
+  if (b <= 1e-6 || a >= D) return null;
+  const zs = [Math.max(a, 1e-6), Math.min(b, D)].flatMap((d) => [r[1], r[3]].map((z) => fz + ((z - fz) * D) / d));
+  return [Math.min(...zs), Math.max(...zs)];
+};
+const luzNa = (k, wx, A, B, gasta = 0) => {
+  const caixas = [JUNTAS, ...LAM.filter((_, i) => !k.r.includes(`l${i}`)), ...k.b.map((v, i) => S.biombos[i].paradas[v])];
+  const luz = [];
+  S.fogos.forEach((f, i) => {
+    if ((i === frio && !k.c) || k.r.includes(`f${i}`)) return;
+    let z = A;
+    for (const [a, b] of caixas.map((r) => sombraNa(r, f.p, wx)).filter(Boolean).map(([a, b]) => [a + gasta, b - gasta]).filter(([a, b]) => b > a).sort((p, q) => p[0] - q[0])) {
+      if (a > z) luz.push([z, Math.min(a, B)]);
+      z = Math.max(z, b);
+      if (z >= B) break;
+    }
+    if (z < B) luz.push([z, B]);
+  });
+  const u = [];
+  for (const q of luz.filter(([a, b]) => b > a).sort((p, q) => p[0] - q[0])) {
+    const l = u.at(-1);
+    if (l && q[0] <= l[1]) l[1] = Math.max(l[1], q[1]);
+    else u.push([...q]);
+  }
+  return u;
+};
+// o fio mais fino que se vê: um ponto da imagem (câmara de 66 graus, 360 linhas no modo fino) a 1,5 m, que é de onde um grupo ainda cabe inteiro no quadro
+const FIO = (2 * 1.5 * Math.tan((33 * Math.PI) / 180)) / 360;
+const GRAO = 0.03; // (e o grão em que a pedra arredonda a sombra: sombraLuz.ts)
+console.log(`· o fio de luz mais fino que se vê: ${(FIO * 1000).toFixed(0)} mm; aqui não se aceita nenhum, nem com cada sombra ${GRAO * 100} cm mais curta em cada ponta`);
+
 console.log('── a resposta ──');
 {
   if (!process.argv.includes('--curto')) for (const x of abre) console.log(`  · ${nome(x.q.k)}: de ${x.de} dos ${LUG.length} lugares`);
@@ -110,6 +146,15 @@ console.log('── a resposta ──');
   check(com > 0, 'quem só procura o escuro chega a NUNCA ABRIR PORTA CONFIRMADO, e a Casa recusa');
 }
 const SOL = abre[0]?.q;
+{
+  // a frase, sem fio nenhum: em nenhum arranjo a regra diz «escuro» de um símbolo que tenha luz em cima
+  const m = FX.letra / 2;
+  let fio = 0;
+  for (const q of res) SIM.forEach(({ z }, i) => { if (!(q.sem & W[i]) && luzNa(q.k, FX.x, z - m, z + m).length) fio++; });
+  check(fio === 0, `em nenhum dos ${res.length} arranjos sobra um fio de luz em cima de um símbolo que a regra dá por escuro (${fio})`);
+  const ditos = SIM.filter((_, i) => SOL && !(SOL.sem & W[i]));
+  check(!!SOL && ditos.length === 4 && ditos.every(({ z }) => !luzNa(SOL.k, FX.x, z - m, z + m, GRAO).length), 'com a resposta, as quatro palavras estão inteiras no escuro, com folga');
+}
 console.log('── cada peça é necessária ──');
 if (SOL) {
   const ini = S.biombos.map((b) => b.comeca);
@@ -207,7 +252,29 @@ console.log('── a constelação C12 (a gema 2) ──');
   const larg = 3.3 * C.passo;
   const L = (k) => ({ fogos: S.fogos.filter((_, i) => !((i === frio && !k.c) || k.r.includes(`f${i}`))).map((f) => f.p), caixas: [...FIXAS, ...LAM.filter((_, i) => !k.r.includes(`l${i}`)), ...k.b.map((v, i) => S.biombos[i].paradas[v])], corpo: null });
   const vis = C.grupos.map(() => []);
-  for (const q of res) C.grupos.forEach((g, i) => escuro(L(q.k), ex, g.z, larg) === 1 && vis[i].push(q));
+  // (lê-se um grupo quando as três linhas, de ponta a ponta, não têm luz nenhuma em cima)
+  const meia = 1.62 * C.passo;
+  const luzG = (k, g, gasta) => luzNa(k, ex, g.z - meia, g.z + meia, gasta);
+  for (const q of res) C.grupos.forEach((g, i) => !luzG(q.k, g).length && vis[i].push(q));
+  {
+    const quase = res.flatMap((q) => C.grupos.filter((g) => escuro(L(q.k), ex, g.z, larg) === 1 && luzG(q.k, g).length).map((g) => `${g.w}: ${nome(q.k)}`));
+    check(!quase.length, `nenhum fio de luz corta um grupo que pareça no escuro${quase.length ? ` (${quase.length}: ${quase[0]})` : ''}`);
+    // uma luz estreita, com o escuro dos dois lados, dentro das linhas: lia-se como mais uma falha
+    const fios = res.flatMap((q) => C.grupos.flatMap((g) => luzG(q.k, g).filter(([a, b]) => a > g.z - meia && b < g.z + meia && b - a < C.passo).map(([a, b]) => `${g.w}, z ${a.toFixed(2)} a ${b.toFixed(2)}, ${nome(q.k)}`)));
+    check(!fios.length, `em nenhum dos ${res.length} arranjos há uma risca de luz entre dois escuros dentro das linhas${fios.length ? ` (${fios.length}: ${fios[0]})` : ''}`);
+    check(vis.every((v, i) => v.length && v.every((q) => !luzG(q.k, C.grupos[i], GRAO).length)), 'e as leituras aguentam a folga');
+    // o desenho centrado no escuro: as duas margens, dentro da faixa lisa
+    C.grupos.forEach((g, i) => {
+      const mg = vis[i].map((q) => {
+        const u = luzNa(q.k, ex, C.faixa[0], C.faixa[1]);
+        return [g.z - meia - Math.max(C.faixa[0], ...u.filter((l) => l[1] <= g.z).map((l) => l[1])), Math.min(C.faixa[1], ...u.filter((l) => l[0] >= g.z).map((l) => l[0])) - g.z - meia];
+      });
+      const [n, s] = [Math.min(...mg.map((v) => v[0])), Math.min(...mg.map((v) => v[1]))];
+      check(Math.min(n, s) >= 0.25, `o grupo ${i + 1} tem escuro dos dois lados: pelo menos ${n.toFixed(2)} m ao norte e ${s.toFixed(2)} m ao sul`);
+    });
+  }
+  const daNota = [[[0, 1, 0], 'f1,f3'], [[0, 0, 0], 'f2,f3']]; // (a leitura escrita em docs/cap6/puzzles.md §10.5; o 1º biombo não conta)
+  check(daNota.every(([b, r], i) => S.biombos[0].paradas.every((_, v) => vis[i].some((q) => !q.k.c && q.k.r.join() === r && q.k.b.join() === [v, b[1], b[2]].join()))), 'as duas leituras das notas continuam a valer, com o 1º biombo em qualquer parada');
   check(vis.every((v) => v.some((q) => !q.k.c)) && /if \(doorK >= 1\) fogos\.forEach\(\(f, i\) => !SALA\.fogos\[i\]\.aceso && f\.poe\(false\)\)/.test(codigo), 'resolver a porta antes não perde a gema: os dois grupos se leem com o frio apagado, e, aberta a porta, ele se apaga sozinho');
   if (!process.argv.includes('--curto')) C.grupos.forEach((g, i) => console.log(`  · grupo ${i + 1}, por exemplo: ${vis[i].slice(0, 2).map((q) => nome(q.k)).join(' · ')}`));
   C.grupos.forEach((g, i) => check(vis[i].length >= 10, `o grupo ${i + 1} fica todo no escuro em ${vis[i].length} dos ${res.length} arranjos`));

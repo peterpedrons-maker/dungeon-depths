@@ -32,7 +32,7 @@ import { T } from '../../i18n';
 // ── A SALA (o verificador LÊ este bloco: JSON puro entre `const SALA = ` e `; // fim da SALA`; mude os dois juntos) ──
 // Coordenadas LOCAIS: x para o leste, z negativo para o norte; no mundo, x = 86 + x e y = 140 + z (src/scene/planta_cap6.json). y 0 = o chão (-141).
 // `faixa` = a linha da porta (de quem olha para o oeste, da esquerda para a direita); `fogos` = os acesos; `frio` = o que está apagado; `biombos` = as paradas de cada um
-// (x0, z0, x1, z1) e em qual começa; `argola` = de onde se abre a porta (o verificador experimenta todos esses lugares).
+// (x0, z0, x1, z1) e em qual começa; `laminas` = a do norte (v1) passa 10 cm para lá do fogo f1: rente a ele, sobrava um fio de luz em cima da constelação; `argola` = de onde se abre a porta (o verificador experimenta todos esses lugares).
 const SALA = {
   "sala": "Vista Cansada",
   "planta": {"nivel":-141,"largura":16,"comprimento":18,"teto":9.5},
@@ -55,11 +55,11 @@ const SALA = {
     {"id":"b3","comeca":3,"paradas":[[3.35,-14.45,3.65,-13.05],[3.35,-12.95,3.65,-11.55],[3.35,-11.45,3.65,-10.05],[3.35,-9.95,3.65,-8.55]]}
   ],
   "laminas": [
-    {"id":"v1","eixo":"x","c":-0.5,"de":-13,"ate":-10,"alto":5,"palavras":["eu","ver","todos","mem"]},
+    {"id":"v1","eixo":"x","c":-0.5,"de":-13.1,"ate":-10,"alto":5,"vao":0.2,"palavras":["eu","ver","todos","mem"]},
     {"id":"v2","eixo":"x","c":-3.5,"de":-8,"ate":-4,"alto":5,"palavras":["ninguem","contar","tempo"]}
   ],
   "argola": {"r":1.6,"de":[[-7.3,-10],[-6.6,-10],[-7.2,-9.4],[-7.2,-10.6],[-6.5,-9.5],[-6.5,-10.5]]},
-  "c12": {"faixa":[-13.9,-1],"y":1.6,"passo":0.45,"falha":0.2,"titulo":["ninguem","dizer","nome","conf"],"lousa":{"x":4.6,"y":1.35,"larg":2.2,"vao":1.14,"passo":0.27,"furo":0.075},"nicho":[6.9,1.45,-0.02],"grupos":[{"w":"escrever","pontos":[2,3,6],"z":-12.5},{"w":"som","pontos":[2,4,5,8],"z":-6.2}]},
+  "c12": {"faixa":[-13.9,-1],"y":1.6,"passo":0.45,"falha":0.2,"titulo":["ninguem","dizer","nome","conf"],"lousa":{"x":4.6,"y":1.35,"larg":2.2,"vao":1.14,"passo":0.27,"furo":0.075},"nicho":[6.9,1.45,-0.02],"grupos":[{"w":"escrever","pontos":[2,3,6],"z":-12.6},{"w":"som","pontos":[2,4,5,8],"z":-6.5}]},
   "gema": "c12",
   "custo": {"empurrar":3,"riscar":4,"acender":5,"tentar":18,"pensar":1500}
 }; // fim da SALA

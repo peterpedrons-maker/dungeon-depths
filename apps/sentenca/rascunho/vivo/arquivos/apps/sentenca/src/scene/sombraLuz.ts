@@ -8,9 +8,11 @@ import { CORPO, type Luzes } from './sombraRegra';
 
 const NF = 6;
 const NB = 8;
+const FOLGA = 0.005; // (só na pedra: o que tapa conta meio centímetro mais. Fecha o risco de 3 cm que passava entre dois biombos para o vão da porta; a cal e a regra não mudam)
 export class Sombra9 {
   readonly fogos = { value: Array.from({ length: NF }, () => new THREE.Vector3(0, 0, 0)) }; // x, z, quanto arde (0 a 1)
   readonly caixas = { value: Array.from({ length: NB }, () => new THREE.Vector4(99, 99, 99, 99)) };
+  readonly naPedraCaixas = { value: Array.from({ length: NB }, () => new THREE.Vector4(99, 99, 99, 99)) }; // (as mesmas, com a folga)
   readonly alturas = { value: new Float32Array(NB).fill(2.6) }; // (a sala diz a altura do que tapa, na ordem das caixas; menos de 2,6 conta como 2,6)
   readonly corpo = { value: new THREE.Vector3(0, 0, 0) };
   readonly quantos = { value: new THREE.Vector2(0, 0) }; // quantos fogos ardem, quantas caixas há
@@ -26,7 +28,11 @@ export class Sombra9 {
       this.fogos.value[n++].set(f[0], f[1], f[2]);
     });
     this.quantos.value.set(n, L.caixas.length);
-    this.caixas.value.forEach((v, i) => (L.caixas[i] ? v.fromArray(L.caixas[i]) : v.set(99, 99, 99, 99)));
+    this.caixas.value.forEach((v, i) => {
+      if (L.caixas[i]) v.fromArray(L.caixas[i]);
+      else v.set(99, 99, 99, 99);
+      this.naPedraCaixas.value[i].set(v.x - FOLGA, v.y - FOLGA, v.z + FOLGA, v.w + FOLGA);
+    });
     this.corpo.value.set(L.corpo?.[0] ?? 0, L.corpo?.[1] ?? 0, L.corpo ? 1 : 0);
   }
   // a conta: `luz9(p)` = a luz que chega ao ponto p (x, z), e a que chegaria sem nada na frente
@@ -84,7 +90,7 @@ export class Sombra9 {
       return s;
     }`;
   naPedra() {
-    return { uF: this.fogos, uB: this.caixas, uQ: this.corpo, uNb: this.quantos, uVi: this.vivo, uH: this.alturas };
+    return { uF: this.fogos, uB: this.naPedraCaixas, uQ: this.corpo, uNb: this.quantos, uVi: this.vivo, uH: this.alturas };
   }
   private static PARS = /* glsl */ `
     ${FOG_PARS}

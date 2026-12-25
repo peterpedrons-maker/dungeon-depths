@@ -510,10 +510,15 @@ Paradas dos biombos, a contar da ponta do norte (o 1º e o 3º, que correm de no
 ### 10.5 A gema 2: a constelação C12
 Na parede do **leste**, outra faixa lisa, também em cal: três linhas brancas, partidas em alguns lugares, em dois grupos. Na parede do sul, uma lousa com duas palavras de nove furos, todos tapados de branco, e por cima **NINGUÉM DIZER
 NOME CONFIRMADO**. **O que não está escrito são os pontos:** onde a linha branca falta, o furo fica sem tampão.
-- O **1º grupo** (o do norte) lê-se com o 2º biombo na 2ª parada, o 3º na 1ª, e riscados o braseiro do meio (−2; −6,5) e o do leste (3,5; −4). Tire os tampões: em cima, **o da direita**; no meio, **o da esquerda**; embaixo, **o da esquerda**.
+- O **1º grupo** (o do norte) lê-se com o 2º biombo na 2ª parada (o 3º, em qualquer uma), e riscados o braseiro do meio (−2; −6,5) e o do leste (3,5; −4). Tire os tampões: em cima, **o da direita**; no meio, **o da esquerda**; embaixo, **o da esquerda**.
 - O **2º grupo** lê-se com o 2º biombo na 1ª parada, e riscados o do sul (−1; −3) e o do leste. Tire os tampões: em cima, **o da direita**; no meio, **o do centro e o da direita**; embaixo, **o da direita**.
 - **A frase da lousa** era ESCURO DIZER NOME CONFIRMADO, e dizia onde se lê (o `narrador`, 25/12). Sem ela, a gema acha-se pelo que se vê: a faixa do leste é irmã da outra; quem vai da escada direto à lousa descobre com a própria sombra
   até 71 % de um dos grupos; as falhas caem em três linhas e três colunas, como os furos; há dois grupos e duas palavras. E NINGUÉM DIZER NOME diz a coisa certa: o nome é o que não está escrito.
+- **Sem fio de luz (25/12).** O fogo do norte (f1) estava rente à ponta da lâmina do norte: entre a sombra dela e a do 3º biombo sobravam 9 cm de luz, a pique sobre o 1º grupo, que parecia mais uma falha. A regra não o via, porque
+  mede sete pontos por símbolo. A lâmina passou a ter mais 10 cm para o norte (de −13 para −13,1), e as duas sombras cruzam-se com folga. Os dois grupos andaram uns centímetros para o meio do escuro (−12,5 → −12,6; −6,2 → −6,5; ao 2º
+  faltavam 2 mm de escuro numa ponta). O 1º grupo tem pelo menos 0,37 m de escuro de cada lado, e o 2º, 0,30 m.
+- **A prova, no verificador:** a luz na parede é medida exata, em pedaços seguidos. Em nenhum dos 4.080 arranjos há risca de luz entre dois escuros dentro das linhas, nem luz sobre um símbolo da porta que a regra dê por escuro. O fio
+  mais fino que se vê tem 5 mm (um ponto da imagem, no modo fino, a 1,5 m); não se aceita nenhum, e as leituras e a resposta da porta aguentam cada sombra 3 cm mais curta em cada ponta.
 - Os dois certos, o nicho ao lado abre-se sozinho. A lousa abre em painel (toque, mouse, direcional).
 - **Uma coisa não dá a outra:** com a porta resolvida nenhum dos grupos se vê inteiro, nem no começo. Aberta a porta, o braseiro frio torna a apagar-se: quem resolve a porta antes não perde a gema.
 
@@ -541,6 +546,7 @@ Nos 80 arranjos dos biombos, com as lâminas de pé, vai-se à porta, a cada bra
 ### 10.9 O que a arte não pode mudar
 - O lugar e a largura de tudo o que tapa a luz, dos braseiros e da faixa: a resposta é geometria. Nada novo entre um fogo e a parede do oeste ou do leste acima de 1,45 m.
 - **Nenhuma outra luz forte:** o jogador tem de ver de que fogo vem cada sombra, no chão e nas faixas.
+- A lâmina do norte passa 10 cm para lá do fogo que está ao lado dela: rente a ele, volta o fio de luz sobre a constelação (§10.5).
 - As duas faixas (a do oeste e a do leste) com a mesma cara: é por serem irmãs que ele procura letra na segunda.
 - As faixas lisas, sem nada escrito nem desenhado; os biombos lisos (com escrita seriam riscáveis).
 - Os trilhos à vista de ponta a ponta. O frio lê-se como braseiro apagado, não como enfeite.

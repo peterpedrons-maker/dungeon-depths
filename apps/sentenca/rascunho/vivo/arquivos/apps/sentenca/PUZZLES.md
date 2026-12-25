@@ -2877,7 +2877,7 @@ Por quê: juntar sombra faz a parede dizer NUNCA ABRIR PORTA CONFIRMADO, e a Cas
 
 **A gema 2 (a constelação C12):** na parede do leste, também em cal, três linhas brancas partidas, em dois grupos. O que falta nas linhas são os pontos. Na lousa do sul (NINGUÉM DIZER NOME CONFIRMADO), tire os tampões onde a linha branca falta.
 1. O frio tem de estar apagado (aberta a porta, ele se apaga sozinho; antes dela, a argola recusa e o esfria).
-2. O grupo do norte: o biombo do meio na **2ª** parada, o do leste na ponta do norte; risque o braseiro do meio da sala e o do leste. **Palavra da esquerda:** em cima, o furo da direita; no meio, o da esquerda; embaixo, o da esquerda.
+2. O grupo do norte: o biombo do meio na **2ª** parada (o do leste, em qualquer uma); risque o braseiro do meio da sala e o do leste. **Palavra da esquerda:** em cima, o furo da direita; no meio, o da esquerda; embaixo, o da esquerda.
 3. O grupo do sul: o biombo do meio na ponta do oeste; risque o braseiro do sul e o do leste. **Palavra da direita:** em cima, o da direita; no meio, o do centro e o da direita; embaixo, o da direita.
 4. O nicho ao lado se abre sozinho.
 

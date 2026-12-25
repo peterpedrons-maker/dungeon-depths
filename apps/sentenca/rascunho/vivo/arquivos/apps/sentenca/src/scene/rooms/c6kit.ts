@@ -38,6 +38,7 @@ export interface LaminaDef {
   alto: number;
   palavras: string[]; // [] = lisa: nunca foi dita
   nivel?: number; // a altura da escrita (m; padrão 1,9)
+  vao?: number; // o espaço entre as palavras, em símbolos (sem ele, o de toda a escrita da Casa: 0,55): para a frase que não caberia na pedra
 }
 export const ESPESSURA = 0.14;
 export const caixaLamina = (l: LaminaDef): number[] => (l.eixo === 'x' ? [l.c - ESPESSURA / 2, l.y0 ?? 0, l.de, l.c + ESPESSURA / 2, (l.y0 ?? 0) + l.alto, l.ate] : [l.de, l.y0 ?? 0, l.c - ESPESSURA / 2, l.ate, (l.y0 ?? 0) + l.alto, l.c + ESPESSURA / 2]);
@@ -105,7 +106,7 @@ export function lamina(kit: Kit, l: LaminaDef, seed: number, ocupado?: () => boo
       const a = l.de + ((k + 0.5) * L) / n;
       for (const lado of [-1, 1]) {
         const p = l.eixo === 'x' ? [l.c + lado * (ESPESSURA / 2 + 0.012), a, lado, 0] : [a, l.c + lado * (ESPESSURA / 2 + 0.012), 0, lado];
-        const ins = kit.inscribe({ words: l.palavras, x: p[0], y: (l.y0 ?? 0) + (l.nivel ?? 1.9), z: p[1], nx: p[2], nz: p[3], size: S, age: 0.12, seed: seed + k * 2 + (lado > 0 ? 1 : 0) });
+        const ins = kit.inscribe({ words: l.palavras, x: p[0], y: (l.y0 ?? 0) + (l.nivel ?? 1.9), z: p[1], nx: p[2], nz: p[3], size: S, vao: l.vao, age: 0.12, seed: seed + k * 2 + (lado > 0 ? 1 : 0) });
         if (luz) for (const q of ins.panels) letras.push(emCinza(q.mat, ...(o.letra ?? ([1.5] as const))));
         apagada(ins, corpo, some, !!luz);
       }

@@ -910,7 +910,7 @@ async function vistacansada() {
   const e = () => page.evaluate(() => window.__c6vista());
   const S = JSON.parse(readFileSync(new URL('../src/scene/rooms/c6vistacansada.ts', import.meta.url), 'utf8').match(/const SALA = (\{[\s\S]*?\n\}); \/\/ fim da SALA/)[1]);
   // (a resposta; as paradas a contar de 0; cada coisa riscada, com o lugar de onde se arremessa)
-  const R = { biombos: [2, 0, 0], frio: [5.5, -11.4], riscados: [['v1', [1.6, -11.5]], ['f1', [-2, -10.4]]], gema: { biombos: [2, 1, 0], riscados: [['f2', [-2, -8.6]], ['f4', [5.6, -4]]], ve: [4.6, -10.6, -12.5] } };
+  const R = { biombos: [2, 0, 0], frio: [5.5, -11.4], riscados: [['v1', [1.6, -11.5]], ['f1', [-2, -10.4]]], gema: { biombos: [2, 1, 0], riscados: [['f2', [-2, -8.6]], ['f4', [5.6, -4]]], ve: [4.6, -10.6, -12.6] } };
   await foto('s9_entrada');
   // o achado de SEMPRE, no corredor que vem da s8: lê-se de quem chega
   await vai(-2, -22.6, -2.4, 3.4, -18, 2);
