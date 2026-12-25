@@ -305,7 +305,7 @@ Código: `c6vistacansadaArte.ts`; a sombra e a cal, em `src/scene/sombraLuz.ts`.
 - **Os biombos** são lisos, com sapata de ferro; os trilhos veem-se de ponta a ponta. O frio lê-se como braseiro apagado: brasas frias, sem fuligem nova por cima.
 - **O que está alto fica encostado às paredes:** janelas, folhas e vigas. Nada novo entre um fogo e as paredes do oeste e do leste acima de 1,45 m.
 - **O fio de luz sobre a constelação** (z −13,09 a −13,00) foi fechado pelo `enigmista` em 25/12: a lâmina do norte passa agora 10 cm para lá do fogo f1 (docs/cap6/puzzles.md §10.5).
-- **O fio de luz da constelação** já não existe: a lâmina do norte ficou 10 cm mais comprida (`puzzles.md` §10.5). O outro risco, de 3 a 4 cm, do fogo do leste entre o 2º biombo e a lâmina do sul até ao vão da porta, era só de imagem: na
+- **O risco do vão da porta** (3 a 4 cm), do fogo do leste entre o 2º biombo e a lâmina do sul até ao vão da porta, era só de imagem: na
   pedra, o que tapa conta meio centímetro mais (`FOLGA`, em `sombraLuz.ts`). A cal e a regra não mudaram.
 - **A frase da lâmina do norte cabe na pedra:** o espaço entre as palavras é um valor opcional da lâmina (`vao`, 0,2 em vez de 0,55 símbolo). As letras têm o tamanho das outras, com uns 18 cm de margem.
 
@@ -317,6 +317,7 @@ Código: `c6malcontadoArte.ts`. O bloco `SALA`, a regra, o relógio de 12 s, as 
 - **O que se conta.** As pedras dos cochos são o mais claro do pátio, em roda, sem se taparem. A calha tem beiras baixas, para não esconder o que o cocho diz.
 - **O que se segue.** Cada rastro é um rego aberto no chão até às três placas; de cada placa sai uma vareta até ao braço, e o braço tem uma garra em cada ponta, no cocho de onde tira e no cocho a que leva.
 - **O peso** está numa coluna com oito dentes e cai um dente a cada clique, nos últimos 0,25 s de cada 1,5 s. Bate no sino, fica 0,5 s no chão e **sobe à vista em 0,7 s** (de 0,5 a 1,2 s depois do sino), a tempo da batida seguinte.
+- **As frases das três lâminas cabem na pedra:** letra de 0,42 m e 0,15 símbolo entre as palavras, iguais nas três (`tamanho` e `vao`, opcionais por lâmina; sem eles, 0,5 e 0,55, como em todas as outras). Margem de 17 a 18 cm.
 - **A porta** dá para um fecho frio enquanto a s11 não existe.
 
 ## O custo da s9 e da s10 (desenhos · mil triângulos)
