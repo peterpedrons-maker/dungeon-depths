@@ -28,6 +28,7 @@ export interface SalaS7 {
 const VERGA = 5.22;
 const FRISO = 6.34;
 const EIXO = { d: 1.2, y: 5.76 };
+const RODA = 0.37; // (o raio das rodas das leis)
 const FERRO = 0.34;
 
 export function comecaS7(S: SalaS7) {
@@ -138,6 +139,18 @@ export function caixaS7(kit: Kit, A: ArteS7, S: SalaS7) {
 }
 
 // ══ A MÁQUINA ══ `d` = a distância da parede do oeste. O corpo fica dentro da caixa dela (c6letramiuda.ts); o que passa são as quinas, uns centímetros
+// o que é sólido por cima do quadro (para o dado; ninguém chega lá a pé): a verga, o eixo com as rodas e o friso, com as medidas do desenho. Entre uma e outra não cabe um
+// dado, e nenhuma faz beirada à frente da de baixo: ele não tem onde pousar. (Por cima dos poços, o bloco da máquina já vai até o teto)
+export function vergaS7(S: SalaS7) {
+  const [x0, , x1, z0] = S.maquina.rect;
+  const de = (a: number, y0: number, b: number, y1: number) => ({ min: V(a, y0, z0), max: V(b, y1, S.caixa.Z1) });
+  return [
+    de(x0 + 0.46, S.maquina.boca, x1 + 0.04, VERGA),
+    de(x0, EIXO.y - RODA, x0 + EIXO.d + RODA, EIXO.y + RODA), // (até à parede do fundo: atrás das rodas não há onde ele fique)
+    de(x1 - 0.2, FRISO, x1 + 0.04, S.planta.teto),
+    de(x0, S.quadro.alto, S.quadro.rect[2], S.planta.teto), // (e a fenda das hastes, no plano do quadro: no topo dele, estreito, e atrás da verga, o dado pousava)
+  ];
+}
 export function maquinaS7(kit: Kit, A: ArteS7, S: SalaS7) {
   const [mx0, mz0, mx1, mz1] = S.maquina.rect;
   const { base, porta, boca, largura } = S.maquina;
@@ -260,7 +273,7 @@ export function maquinaS7(kit: Kit, A: ArteS7, S: SalaS7) {
   const zm = (mz0 + Z1) / 2;
   const zl = LEIS_Z(S);
   const partes = [comTom(new THREE.CylinderGeometry(0.06, 0.06, L, 8).rotateX(Math.PI / 2), FERRO * 1.6)];
-  for (const z of zl) partes.push(comTom(roda(0.37, 10, 0.12).translate(0, 0, z - zm), FERRO * 1.25));
+  for (const z of zl) partes.push(comTom(roda(RODA, 10, 0.12).translate(0, 0, z - zm), FERRO * 1.25));
   for (const p of S.pocos) partes.push(comTom(roda(0.4, 12, 0.24).translate(0, 0, p.z - zm), FERRO * 1.25), comTom(new THREE.CylinderGeometry(0.15, 0.15, 0.9, 10).rotateX(Math.PI / 2).translate(0, 0, p.z - zm), FERRO));
   const eixo = enfeite(new THREE.Mesh(mergeGeometries(partes)!, A.maquina));
   eixo.position.set(mx0 + EIXO.d, EIXO.y, zm);

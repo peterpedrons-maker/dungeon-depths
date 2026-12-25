@@ -1,0 +1,384 @@
+// CAPÍTULO 6 · SALA 10 · MAL CONTADO (na tela «Cemitério de Elefantes»; docs/cap6/puzzles.md §11; docs/cap6/planta.md; PUZZLES.md; `tools/verify_c6_malcontado.mjs`).
+// A CORRENTE DA CASA: um sino que toca sozinho e dois rastros do ENTÃO, ligados desde sempre (`Room.rastrosDaCasa`, engine/entao.ts). A luz corre por eles e, em cada
+// placa, um braço leva uma pedra de um cocho para outro, ou para o campo. Não se refaz, não se acrescenta: só se corta (o NÃO num trecho; com o eco, dois cortes).
+// Cada cocho tem escrito quantas pedras há nele. É mentira: a máquina passa sempre do ponto. A porta quer que os quatro digam a verdade.
+// Cai «acrescentar resolve»: o que falta num cocho só vem do que se deixa correr, e cada corrida traz junto o que não se quer. Um braço num cocho vazio não faz mal.
+// A SOLUÇÃO: primeiro o rastro do oeste (uma vez até a 2ª placa, uma vez inteiro), com o do leste cortado; depois o do leste (duas vezes só a 1ª placa, uma vez inteiro).
+// Quando não sobra pedra nenhuma, a Casa torna a encher: a máquina se vê trabalhar quantas vezes se quiser. O JULGAMENTO: a argola.
+// O CAMPO DOS DADOS DE PEDRA, ao norte da passarela: só o lugar e o volume. Graybox: a arte é do cenógrafo; os textos, do narrador.
+import * as THREE from 'three';
+import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
+import { floorPlane, ST } from '../arch';
+import { Batch } from '../peso';
+import { planPlace } from '../plan';
+import { argolaNaPorta } from '../argola';
+import { makeEco } from '../ecos';
+import { aceita as querem, comeca, leva, vazia, type Braco } from '../contaRegra';
+import { c4Mats, solido } from './c4kit';
+import { olhaPara } from './c5kit';
+import { comeca6, frase, lamina, mats6, TEMA6, type LaminaDef } from './c6kit';
+import type { Box, Ctx, Parada, Rect, Riscavel, Room } from '../types';
+import { T } from '../../i18n';
+
+// ── A SALA (o verificador LÊ este bloco: JSON puro entre `const SALA = ` e `; // fim da SALA`; mude os dois juntos) ──
+// Coordenadas LOCAIS: x para o leste, z negativo para o norte; no mundo, x = 66 + x e y = 140 + z (src/scene/planta_cap6.json). y 0 = o chão (-142).
+// `cochos` = quantas pedras `tem` no começo e quantas `diz`; `bracos` = de onde e para onde (os cochos por índice; -1 = o campo); `rastros` = a ordem da luz.
+const SALA = {
+  "sala": "Mal Contado",
+  "planta": {"nivel": -142, "largura": 16, "comprimento": 18, "teto": 16},
+  "caixa": {"X0": -8, "X1": 8, "Z0": -18, "Z1": 0},
+  "mundo": {"origem": [66, 140], "entrada": {"parede": "L", "z": -10, "y": 1}, "saida": {"parede": "O", "z": -15, "y": 0}},
+  "passarela": {"rect": [-5.4, -10.8, 8, -9.0], "y": 1, "degraus": {"x0": -6.6, "n": 5}},
+  "muro": [-6.4, -18, -6.2, -10.8],
+  "campo": [-6.2, -18, 8, -10.9],
+  "cochos": [
+    {"p": [-5.6, -6.4], "alto": 1.1, "tem": 4, "diz": 1},
+    {"p": [5.6, -6.4], "alto": 0.95, "tem": 1, "diz": 1},
+    {"p": [1.9, -6.4], "alto": 0.8, "tem": 3, "diz": 2},
+    {"p": [-1.9, -6.4], "alto": 0.65, "tem": 0, "diz": 3}
+  ],
+  "cocho": 1.1,
+  "bracos": [
+    {"id": "a1", "de": 2, "para": 3, "p": [1.9, -4.4]},
+    {"id": "a2", "de": 1, "para": -1, "p": [5.0, -4.4]},
+    {"id": "a3", "de": 1, "para": 2, "p": [6.6, -4.4]},
+    {"id": "b1", "de": 3, "para": -1, "p": [-1.9, -4.4]},
+    {"id": "b2", "de": 0, "para": 1, "p": [-5.0, -4.4]},
+    {"id": "b3", "de": 0, "para": 2, "p": [-6.6, -4.4]}
+  ],
+  "sino": {"p": [0.5, -1.5], "cada": 12, "primeira": 5, "peso": [0.5, -0.45]},
+  "marcos": [{"id": "ma", "p": [1.9, -1.5]}, {"id": "mb", "p": [-1.9, -1.5]}],
+  "rastros": [["S", "ma", "a1", "a2", "a3"], ["S", "mb", "b1", "b2", "b3"]],
+  "laminas": [
+    {"id": "v1", "eixo": "x", "c": 7.4, "de": -3.4, "ate": -0.6, "alto": 6, "palavras": ["eu", "fazer", "dado", "mem"]},
+    {"id": "v2", "eixo": "x", "c": -7.4, "de": -3.4, "ate": -0.6, "alto": 6, "palavras": ["ele", "ver", "todos", "boato"]},
+    {"id": "v3", "eixo": "z", "c": -0.35, "de": -5.6, "ate": -2.0, "alto": 6, "palavras": ["fogo", "ir", "escuro", "vir", "conf"]}
+  ],
+  "dados": [[-3.6, -14.6, 3.2, 0.5, 0.35], [1.4, -15.6, 3.8, -0.4, 0.2], [5.7, -13.4, 2.6, 0.9, -0.3], [0.2, -12.4, 1.8, 0.2, 0.5], [6.4, -16.6, 2.2, -0.7, 0.4], [-5.0, -12.0, 1.4, 1.2, -0.2]],
+  "ecos": [[-4.2, -10.35, 0], [2.7, -10.35, 0], [-7.0, -16.9, -1.57]],
+  "verga": ["n4", "dizer", "verdade", "seguir", "abrir", "porta", "conf"],
+  "custo": {"batida": 12, "corte": 5, "recomeca": 20, "tentar": 14, "pensar": 1500}
+}; // fim da SALA
+
+const { X0, X1, Z0, Z1 } = SALA.caixa;
+const H = SALA.planta.teto;
+const PAS = { x0: SALA.passarela.rect[0], z0: SALA.passarela.rect[1], x1: SALA.passarela.rect[2], z1: SALA.passarela.rect[3], y: SALA.passarela.y };
+const DEG = SALA.passarela.degraus;
+const BR = SALA.bracos as (Braco & { p: number[] })[];
+const PEDRA_R = 0.13;
+const cl = (v: number) => Math.max(0, Math.min(1, v));
+const suave = (u: number) => u * u * (3 - 2 * u);
+
+export function buildC6MalContado(ctx: Ctx): Room {
+  comeca6();
+  const kit = new Kit(TEMA6);
+  const M = mats6();
+  const B = new Batch();
+  const boxes: Box[] = [];
+  const rects: Rect[] = [];
+  const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+
+  // ══ O CHÃO, O TETO E AS PAREDES ══
+  kit.add(floorPlane(X0, X1, Z0, Z1, 0, c4Mats().slabs, 2 * ST));
+  {
+    const c = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0 + 1.2, Z1 - Z0 + 1.2), M.rocha);
+    c.rotation.x = Math.PI / 2;
+    c.position.set((X0 + X1) / 2, H, (Z0 + Z1) / 2);
+    kit.add(c);
+  }
+  solido(B, M.rocha, boxes, rects, X0 - 0.6, 0, Z0 - 0.6, X1 + 0.6, H, Z0); // o norte
+  solido(B, M.rocha, boxes, rects, X0 - 0.6, 0, Z1, X1 + 0.6, H, Z1 + 0.6); // o sul
+  solido(B, M.rocha, boxes, [], X1, 0, Z0, X1 + 0.45, PAS.y, Z1); // o pé da parede da entrada
+  rects.push([X1, Z0, X1 + 0.45, PAS.z0, PAS.y], [X1, PAS.z1, X1 + 0.45, Z1, PAS.y]);
+  const entrance = buildEntrance(kit, { x0: X0, x1: X1, z: Z1, y0: PAS.y, h: H - PAS.y, wallMat: M.rocha, uvScale: ST, thick: 0.45, frame: entryFrame('R', SALA.mundo.entrada.z, X0, X1, Z0, Z1) });
+  const comS11 = !!planPlace('Pescoço Duro'); // i18n-ok (chave da planta: sem a s11, o corredor acaba numa folha de pedra)
+  const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 0, connected: comS11, fria: true, wallMat: M.rocha, uvScale: ST, thick: 0.45, frame: doorFrame('L', SALA.mundo.saida.z, X0, X1, Z0, Z1) });
+  argolaNaPorta(door);
+  if (!comS11) B.stone(0.12, 2.4, 1.5, M.rocha, X0 - 3.05, 1.2, SALA.mundo.saida.z);
+
+  // ══ A PASSARELA (-141) ══ da entrada, por cima da borda do campo, até os degraus do oeste; a mureta do lado do campo
+  solido(B, kit.slab, boxes, rects, PAS.x0, 0, PAS.z0, PAS.x1, PAS.y, PAS.z1);
+  const passo = (PAS.x0 - DEG.x0) / DEG.n;
+  for (let k = 0; k < DEG.n; k++) {
+    const y = ((k + 1) * PAS.y) / DEG.n;
+    const x = DEG.x0 + k * passo;
+    solido(B, kit.slab, boxes, [], x, 0, PAS.z0, x + passo, y, PAS.z1);
+    for (const z of [PAS.z0, PAS.z1 - 0.08]) rects.push([x, z, x + passo, z + 0.08, y]);
+  }
+  solido(B, M.rocha, boxes, [], PAS.x0, PAS.y, PAS.z0, PAS.x1, PAS.y + 0.5, PAS.z0 + 0.14);
+  rects.push([PAS.x0, PAS.z0, PAS.x1, PAS.z0 + 0.14, PAS.y + 1.8]);
+  solido(B, M.rocha, boxes, rects, SALA.muro[0], 0, SALA.muro[1], SALA.muro[2], 1.5, SALA.muro[3]);
+  rects.push([SALA.campo[0], SALA.campo[1], SALA.campo[2], SALA.campo[3], 3]); // (ninguém desce ao campo)
+
+  // ══ O CAMPO DOS DADOS DE PEDRA ══ só o volume (o cenógrafo): blocos meio enterrados, tortos
+  for (const [x, z, l, ry, rz] of SALA.dados) {
+    const d = new THREE.Mesh(new THREE.BoxGeometry(l, l, l), M.clara);
+    d.position.set(x, l * 0.34, z);
+    d.rotation.set(rz * 0.6, ry, rz);
+    kit.add(d);
+    const h = l * 0.46;
+    boxes.push({ min: V(x - h, 0, z - h), max: V(x + h, l * 0.8, z + h) });
+  }
+
+  // ══ OS COCHOS ══ em cima de um pé cada um, do mais alto ao mais baixo; no pé, do lado da passarela, o que ele diz
+  const L = SALA.cocho / 2;
+  const falas = SALA.cochos.map((c, i) => {
+    const [x, z] = c.p;
+    solido(B, M.lamina, boxes, rects, x - L, 0, z - L, x + L, c.alto, z + L);
+    for (const [a, b, w, d] of [[0, -1, 2 * L, 0.1], [0, 1, 2 * L, 0.1], [-1, 0, 0.1, 2 * L], [1, 0, 0.1, 2 * L]]) B.stone(w, 0.09, d, M.lamina, x + a * (L - 0.05), c.alto + 0.045, z + b * (L - 0.05));
+    return kit.inscribe({ words: [`n${c.diz}`, 'pedra'], x, y: Math.min(0.52, c.alto - 0.24), z: z - L - 0.014, nx: 0, nz: -1, size: 0.4, age: 0.06, seed: 7400 + i }); // i18n-ok (um id)
+  });
+  // as calhas de pedra: por onde cada braço leva a pedra (do lado da corrente; as que vão ao campo saem por trás, por baixo da passarela)
+  const rota = (b: Braco & { p: number[] }): THREE.Vector3[] => {
+    const a = SALA.cochos[b.de];
+    if (b.para < 0) return [V(a.p[0], a.alto + 0.2, a.p[1]), V(a.p[0] + 0.32, a.alto + 0.02, a.p[1] - L - 0.1), V(a.p[0] + 0.32, 0.45, PAS.z1 + 0.1), V(a.p[0] + 0.32, 0.2, SALA.campo[3] - 0.5)];
+    const c = SALA.cochos[b.para];
+    const z = a.p[1] + L + (b.id === 'b2' ? 0.42 : 0.16);
+    const s = Math.sign(c.p[0] - a.p[0]);
+    return [V(a.p[0], a.alto + 0.2, a.p[1]), V(a.p[0] + s * 0.2, a.alto + 0.06, z), V(c.p[0] - s * 0.2, c.alto + 0.1, z), V(c.p[0], c.alto + 0.2, c.p[1])];
+  };
+  const rotas = BR.map(rota);
+  BR.forEach((b, i) => {
+    const [, p, q] = rotas[i];
+    const m = p.clone().add(q).multiplyScalar(0.5);
+    const c = p.distanceTo(q);
+    const deitada = b.para >= 0;
+    const calha = new THREE.Mesh(new THREE.BoxGeometry(deitada ? c : 0.24, 0.06, deitada ? 0.22 : c), M.rocha);
+    calha.position.copy(m).setY(m.y - PEDRA_R - 0.03);
+    if (deitada) calha.rotation.z = Math.atan2(q.y - p.y, q.x - p.x) * (q.x > p.x ? 1 : 1) + (q.x > p.x ? 0 : Math.PI);
+    else calha.rotation.x = Math.atan2(q.y - p.y, p.z - q.z);
+    calha.userData.noPlan = true;
+    kit.add(calha);
+    rects.push(deitada ? [Math.min(p.x, q.x), m.z - 0.12, Math.max(p.x, q.x), m.z + 0.12, 1.2] : [m.x - 0.13, PAS.z1, m.x + 0.13, p.z, 1.2]);
+    // a placa do braço, no chão, e a haste que vai dela ao cocho
+    B.stone(0.7, 0.05, 0.7, M.ferro, b.p[0], 0.025, b.p[1]);
+    const de = SALA.cochos[b.de].p;
+    B.stone(0.06, 0.04, de[1] + L - b.p[1] > 0 ? 0.1 : b.p[1] - de[1] - L, M.ferro, b.p[0], 0.03, (b.p[1] + de[1] + L) / 2);
+  });
+
+  // ══ O SINO DA CASA ══ um peso que desce pela coluna, devagar (o relógio que se vê), bate na placa e torna a subir
+  const [sx, sz] = SALA.sino.p;
+  const [px, pz] = SALA.sino.peso;
+  B.stone(0.9, 0.06, 0.9, M.ferro, sx, 0.03, sz);
+  solido(B, M.lamina, boxes, rects, px - 0.3, 0, pz - 0.15, px + 0.3, 4.6, pz + 0.3);
+  B.stone(0.12, 0.05, sz * -1 + pz, M.ferro, sx, 0.03, (sz + pz) / 2);
+  // a frase da porta
+  kit.inscribe({ words: SALA.verga, x: X0 + 0.03, y: 3.3, z: SALA.mundo.saida.z, nx: 1, nz: 0, size: 0.42, age: 0.05, seed: 7450 });
+  B.flush(kit);
+  kit.bake();
+
+  const solto = <T extends THREE.Object3D>(o: T): T => {
+    o.userData.noPlan = o.userData.noCollide = true;
+    kit.group.add(o);
+    return o;
+  };
+  const peso = solto(new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.5, 0.42), M.clara));
+  // as pedras: as que estão nos cochos, e as que vão a caminho
+  const pedraM = new THREE.MeshLambertMaterial({ color: 0xc9c6bb, emissive: 0x1c1c1b });
+  const pedraG = new THREE.DodecahedronGeometry(PEDRA_R, 1);
+  const MAX = 7;
+  const lugar = (i: number, k: number) => {
+    const c = SALA.cochos[i];
+    // (duas fileiras de três, e a sétima em cima: contam-se de longe)
+    return k < 6 ? V(c.p[0] + ((k % 3) - 1) * 0.31, c.alto + PEDRA_R + 0.01, c.p[1] + (k < 3 ? 0.17 : -0.17)) : V(c.p[0], c.alto + PEDRA_R * 2.6, c.p[1]);
+  };
+  const nosCochos = SALA.cochos.map((_, i) =>
+    Array.from({ length: MAX }, (_, k) => {
+      const m = solto(new THREE.Mesh(pedraG, pedraM));
+      m.position.copy(lugar(i, k));
+      m.rotation.set(k, i, k * 2);
+      m.castShadow = true;
+      return m;
+    }),
+  );
+  const viajam: { m: THREE.Mesh; r: THREE.Vector3[]; t: number; d: number; para: number }[] = [];
+  const reserva = Array.from({ length: 10 }, () => {
+    const m = solto(new THREE.Mesh(pedraG, pedraM));
+    m.visible = false;
+    return m;
+  });
+
+  // ══ O ESTADO ══ `conta` muda na hora em que a luz chega; a pedra que se vê vai atrás
+  let conta = comeca(SALA);
+  let solved = false;
+  let doorK = 0;
+  let falta = SALA.sino.primeira; // (s até a próxima batida)
+  let batidas = 0;
+  let enche = -1; // (a Casa torna a encher)
+  const poe = () => conta.forEach((n, i) => nosCochos[i].forEach((m, k) => (m.visible = k < n - viajam.filter((v) => v.para === i).length)));
+  poe();
+  const age = (b: Braco & { p: number[] }, i: number) => {
+    const n = leva(b, conta);
+    ctx.sfx('plate', undefined, V(b.p[0], 0, b.p[1]));
+    if (!n || solved) return;
+    conta = n;
+    const m = reserva.find((q) => !q.visible);
+    if (m) {
+      m.visible = true;
+      m.position.copy(rotas[i][0]);
+      viajam.push({ m, r: rotas[i], t: 0, d: b.para < 0 ? 1.2 : 0.5 + rotas[i][1].distanceTo(rotas[i][2]) / 9, para: b.para });
+    }
+    poe();
+  };
+  const volta = () => {
+    for (const v of viajam.splice(0)) v.m.visible = false;
+    conta = comeca(SALA);
+    falta = SALA.sino.primeira;
+    enche = -1;
+    ctx.entao.limpar();
+    poe();
+  };
+
+  // ══ A CORRENTE ══ (os rastros, a luz e o corte são do motor: engine/entao.ts)
+  const PAR: Parada[] = [
+    { id: 'S', tipo: 'instante', ponto: V(sx, 0.06, sz) },
+    ...SALA.marcos.map((m): Parada => ({ id: m.id, tipo: 'marco', ponto: V(m.p[0], 0.0, m.p[1]) })),
+    ...BR.map((b, i): Parada => ({ id: b.id, tipo: 'instante', ponto: V(b.p[0], 0.05, b.p[1]), disparar: () => age(b, i) })),
+  ];
+
+  // ══ O QUE SE RISCA ══ os trechos da corrente (o motor os junta), o sino, o que cada cocho diz, e as lâminas da conversa
+  const laminas = (SALA.laminas as LaminaDef[]).map((l, i) => lamina(kit, l, 7460 + i * 20));
+  boxes.push(...laminas.map((l) => l.box));
+  const RISC: Riscavel[] = [
+    { id: 'S', caixa: { min: V(sx - 0.3, 0, sz - 0.3), max: V(sx + 0.3, 0.14, sz + 0.3) }, alvo: V(sx, 0.1, sz), riscar: () => {} },
+    ...falas.map((ins, i) => frase(kit, `c${i}`, ins)), // i18n-ok (um id)
+    ...laminas.flatMap((l) => (l.risc ? [l.risc] : [])),
+  ];
+
+  // ══ A GENTE ══ parados, olhando o campo. Não fazem parte da conta
+  const ecos = SALA.ecos.map(([x, z, yaw], i) => {
+    const e = makeEco({ x, z, yaw, keys: [[0, { lean: 0.03, head: 0.16, armR: [0.05, 0.05, 0.12], armL: [0.05, 0.05, 0.12] }], [0.5, { lean: 0.05, head: 0.2, armR: [0.05, 0.05, 0.12], armL: [0.05, 0.05, 0.12] }]], period: 9 + i, n: 210, color: 0xf0f0ee, gain: 2, seed: 7480 + i });
+    e.points.position.y = i < 2 ? PAS.y : 0;
+    kit.group.add(e.points);
+    return e;
+  });
+
+  for (const [x, y, z, k] of [[-4.5, 4.2, -3.6, 11], [3.6, 4.2, -3.6, 11], [0, 4.4, -7.6, 10], [-3, 6, -13, 12], [4, 6, -14, 12], [-7, 3.2, -14.6, 6]]) kit.light(x, y, z, 0xe6e4de, k).shadow = false;
+
+  const groundY = (x: number, z: number) => {
+    if (z < PAS.z0 || z > PAS.z1 || x < DEG.x0) return 0;
+    return x >= PAS.x0 ? PAS.y : Math.min(PAS.y, ((Math.floor((x - DEG.x0) / passo) + 1) * PAS.y) / DEG.n);
+  };
+  const calado = (i: number) => ctx.nao.naoE(`c${i}`); // i18n-ok (um id)
+  const estado = () => ({ conta: conta.join(''), resolvida: solved });
+  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__c6conta = () => ({ ...estado(), falta: +falta.toFixed(2), batidas, aceita: querem(SALA, conta, calado), porta: doorK, viajam: viajam.length });
+
+  return {
+    chapter: 6,
+    name: 'Mal Contado', // i18n-ok (a chave da sala: a tela traduz com roomTitle)
+    subtitle: T('Aqui eu sou pequena.', 'I am small in here.', 'Aquí soy pequeña.'), // (PROVISÓRIA: do narrador)
+    theme: TEMA6,
+    group: kit.group,
+    surfaces: kit.surfaces,
+    emitters: kit.emitters,
+    inscriptions: kit.inscriptions,
+    doorZ: Z0,
+    entranceZ: Z1,
+    entranceY: PAS.y,
+    exit: door.exit,
+    entry: entrance.entry,
+    start: V(X1 - 0.9, PAS.y, SALA.mundo.entrada.z),
+    startYaw: Math.PI / 2, // (de frente para o oeste)
+    fog: { color: '#0a0a0c', near: 20, far: 44 },
+    ambient: { color: 0x9a9aa2, intensity: 1.7 },
+    boxes: [...boxes, ...kit.boxes],
+    ambience: { size: () => 0.8, semMusica: true, quiet: true },
+    surfaceAt: () => 'stone',
+    eco: true,
+    nao: true,
+    entao: true, // (o dado do ENTÃO assenta nas placas e não sai do lugar: o chão aqui não é polido)
+    paradas: () => PAR,
+    rastrosDaCasa: () => SALA.rastros,
+    riscaveis: () => RISC,
+    autoAim: { raio: 9, chega: (_p, face) => face === 6 || face === 5 },
+    interactables: [
+      {
+        pos: V(X0, 1.3, SALA.mundo.saida.z),
+        r: 1.8,
+        label: T('Tentar abrir', 'Try to open', 'Intentar abrir'),
+        enabled: () => !solved && olhaPara(ctx, -1, 0),
+        use: () => {
+          if (solved || ctx.dark() > 0) return;
+          if (querem(SALA, conta, calado)) {
+            solved = true;
+            ctx.sfx('door');
+          } else ctx.recusa();
+        },
+      },
+    ],
+    rects: () => [...rects, ...laminas.flatMap((l) => l.rects()), ...kit.rects, ...door.rects(doorK > 0.9), ...entrance.rects()],
+    clampDie(p, vel, e, R) {
+      const bb = (axis: 'x' | 'y' | 'z', v: number, sgn: 1 | -1) => {
+        p[axis] = v;
+        if (sgn * vel[axis] < 0) vel[axis] = -vel[axis] * e;
+      };
+      if (p.y > H - R) bb('y', H - R, -1);
+      if (p.x < X0 + R) bb('x', X0 + R, 1);
+      else if (p.x > X1 - R) bb('x', X1 - R, -1);
+      if (p.z < Z0 + R) bb('z', Z0 + R, 1);
+      else if (p.z > Z1 - R) bb('z', Z1 - R, -1);
+    },
+    groundY,
+    dieFloor: groundY,
+    holdsDie: () => false,
+    update(dt, t) {
+      kit.tick(dt, t);
+      for (const e of ecos) e.update(t);
+      if (ctx.dark() <= 0 && ctx.here() && !solved) {
+        falta -= dt;
+        if (enche >= 0 && (enche -= dt) <= 0) {
+          enche = -1;
+          conta = comeca(SALA);
+          poe();
+          ctx.sfx('stoneFall', undefined, V(0, 1, SALA.cochos[0].p[1]));
+        }
+        if (falta <= 0) {
+          falta += SALA.sino.cada;
+          batidas++;
+          ctx.sfx('sino', undefined, V(px, 1, pz));
+          ctx.entao.aconteceu('S');
+          if (vazia(conta)) enche = SALA.sino.cada / 2; // (nada mais há para contar)
+        }
+      }
+      peso.position.set(px, 0.32 + 3.6 * cl(falta / SALA.sino.cada), pz - 0.36);
+      for (let i = viajam.length - 1; i >= 0; i--) {
+        const v = viajam[i];
+        v.t += dt;
+        const u = cl(v.t / v.d);
+        // (o braço a ergue, a calha a leva, e ela cai no outro)
+        const s = u < 0.2 ? [0, u / 0.2] : u < 0.85 ? [1, suave((u - 0.2) / 0.65)] : [2, (u - 0.85) / 0.15];
+        v.m.position.lerpVectors(v.r[s[0]], v.r[s[0] + 1], s[1]);
+        v.m.rotation.x += dt * 9;
+        if (u < 1) continue;
+        v.m.visible = false;
+        viajam.splice(i, 1);
+        ctx.sfx(v.para < 0 ? 'stoneFall' : 'piece', undefined, v.r[3], v.para < 0 ? 1 : 0.6);
+        poe();
+      }
+      for (const l of laminas) l.anda(dt);
+      if (solved && doorK < 1) {
+        doorK = Math.min(1, doorK + dt / 1.8);
+        door.setOpen(doorK);
+      }
+    },
+    reset() {
+      ctx.eco.clear();
+      ctx.nao.limpar();
+      volta();
+    },
+    recomecar() {
+      if (!solved) volta();
+    },
+    estado,
+    skip() {
+      solved = true;
+      for (const v of viajam.splice(0)) v.m.visible = false;
+      conta = SALA.cochos.map((c) => c.diz);
+      poe();
+      doorK = 1;
+      door.setOpen(1);
+    },
+    isSolved: () => solved,
+    dispose() {},
+  };
+}

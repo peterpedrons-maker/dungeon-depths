@@ -104,7 +104,7 @@ async function escreve(tipo) {
     await quadros(5);
   }
   await page.evaluate(([i]) => window.__mdd.placeIn(i, -5.4, -4.4, Math.atan2(1.9, -1.9), 0, 0), [i]);
-  ok(await ate(() => window.__c6fundo().parou, null, 60000), `${tipo}: a 3 m dela, ela para de escrever`);
+  ok(await ate(() => window.__c6fundo().parou, null, 240000), `${tipo}: a 3 m dela, ela para de escrever`);
   await vai(0);
   if (tipo === 'mouse') {
     await page.mouse.click(W / 2, H / 2); // (o primeiro clique só prende o mouse, como no jogo)

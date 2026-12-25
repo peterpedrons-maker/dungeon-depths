@@ -243,8 +243,15 @@ peça que se mexe declara a caixa de onde nunca sai (`userData.corte`).
 - **O giz da resposta** foi testado com entrada de verdade, e a mão a tremer até 9 mm: `tools/verify_c6_giz.mjs` (mouse, toque e controle).
 
 ## O corte das vizinhas
-**Provado** desenhando o mesmo quadro com e sem o corte: 0 pontos diferentes em 81 posições na s6 (resolvida, a olhar para a s7), 75 na s7 (a olhar para a s8) e 75 na s8 (a olhar para trás). Depois da prova só mudaram o pano
-das duas lâminas (dentro das mesmas caixas), a cor das casas de giz e a força da faixa de leitura.
+- **A s6 vista de trás** (autorizado; `c6corrente.ts`, só o desenho): a porta do sul dela tem o mesmo corte das outras (`pelaPorta`), e as marcas das palavras de uma lâmina riscada cortam-se uma a uma (`marcasPelaPorta`, em
+  `c6corte.ts`). Os ecos e as lâminas nunca se cortam: são calculados e desenhados como antes.
+- **A exceção de raspão.** Uma marca vista quase de fio não se corta: o avanço de profundidade da escrita (`polygonOffset`) cresce sem limite nesse ângulo e põe um ou outro ponto dela por cima da parede. É um defeito antigo;
+  ficou, para a imagem ser a mesma.
+- **Provado** a 1280 × 720, desenhando o mesmo quadro com e sem o corte. 0 pontos diferentes em:
+  - a s6 por dentro, 240 posições: nada riscado, L1 riscada (16 delas com três ecos a andar), a comprida riscada, e resolvida. Também contra a árvore de peças de antes dos cortes;
+  - a s6 vista da s7, com a porta aberta: 600 posições e olhares sorteados, 27 logo depois de resolver, 90 com a s6 como estava à chegada;
+  - a s7 vista da s6 (81), a s8 vista da s7 (75), a s7 vista da s8 (75), já com os últimos retoques das duas.
+- **Um ponto antigo, da s5:** na grelha de 90 posições da s7 para o norte, uma, no corredor 6→7, dá 1 ponto diferente, na beira da imagem. É uma peça da s5, pelo corte dela que já existia (`c6retrato.ts`). Não foi mexido.
 
 ## O custo (desenhos · mil triângulos)
 | vista | custo |
@@ -252,7 +259,7 @@ das duas lâminas (dentro das mesmas caixas), a cor das casas de giz e a força 
 | s7, da entrada | 150 a 167 · 27 |
 | s7, da alavanca | 83 a 107 · 25 a 27 |
 | s7, o quadro | 55 a 71 · 22 |
-| s7, a olhar para o norte, com a s6 aberta atrás | 230 (155 são da s6) |
+| s7, a olhar para o norte, com a s6 aberta atrás | 189 na pior de 42 posições (era 230) |
 | s6 resolvida, a olhar para a s7, no geral | menos de 200 (eram 326 a 347) |
 | s6 resolvida, o canto da entrada (z = −17), a pior de 81 posições | 234 |
 | s8, da porta | 113 · 48 |
@@ -260,9 +267,10 @@ das duas lâminas (dentro das mesmas caixas), a cor das casas de giz e a força 
 | s8, ela | 47 · 27 |
 | s8, o canto do sudeste, a mais pesada | 129 · 57 |
 | s7 aberta, a olhar para a s8, a pior de 75 posições | 207 |
-| s8, na soleira da porta, a olhar para trás | 285 a 311 (vê-se a s7 inteira e a s6) |
+| soleira entre a s7 e a s8, a olhar para trás | 205 a 235 (eram 285 a 311); cerca de 134 são da própria s7 |
+| corredor entre a s6 e a s7, a olhar para o norte | até 233: ali o jogo conta o jogador dentro da s6, e ela desenha-se inteira |
 
 ## O que falta (s7 e s8)
-- **A s6 vista de trás.** Da s7, a olhar para o norte, e da soleira entre as duas salas, a conta passa de 200 por causa da s6. Resolve-se com um corte dentro de `c6corrente.ts`, que está aprovado e não foi tocado.
+- **A soleira entre a s7 e a s8** continua um pouco acima de 200, pelo que se vê da própria s7. **O corredor entre a s6 e a s7** também: o mesmo corte serviria lá, mas não foi pedido.
 - **Da porta da s8**, o que mais brilha é a frase do lençol do meio, e não ele. Ele lê-se, e mexe-se; e o tanque obriga a passar por ele.
 - Celular de verdade: não medido.

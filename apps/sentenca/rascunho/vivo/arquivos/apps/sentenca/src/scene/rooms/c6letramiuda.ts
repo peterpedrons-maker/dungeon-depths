@@ -21,7 +21,7 @@ import { alavanca, olhaPara } from './c5kit';
 import { corredor6, emCinza, noQuadro } from './c6arte';
 import { pelaPorta, semCostas } from './c6corte';
 import { comeca6, frase, lamina, naoDeDentro, TEMA6, type LaminaDef } from './c6kit';
-import { caixaS7, comecaS7, folhaS7, maquinaS7, meiaPedra, placaS7, saida78 } from './c6letramiudaArte';
+import { caixaS7, comecaS7, folhaS7, maquinaS7, meiaPedra, placaS7, saida78, vergaS7 } from './c6letramiudaArte';
 import { arDasLeis } from './c6som';
 import type { Box, Ctx, Rect, Riscavel, Room } from '../types';
 import { C6_LEIS } from '../../story/c6textos';
@@ -125,6 +125,7 @@ export function buildC6LetraMiuda(ctx: Ctx): Room {
   solido(semDesenho, M.rocha, boxes, rects, Q.rect[0], 0.8, Q.rect[1], Q.rect[2], Q.alto, Q.rect[3]);
   // (a laje do quadro vai do canto da sala à máquina: as linhas compridas passavam da beira dela, no ar. Ali ninguém cabe; o dado bate nela)
   for (const [a, b] of [[mz1, Q.rect[1]], [Q.rect[3], Z1]]) boxes.push({ min: V(Q.rect[0], 0.8, a), max: V(Q.rect[2], Q.alto, b) });
+  boxes.push(...vergaS7(SALA)); // (a verga, o eixo com as rodas e o friso, por cima do quadro: o dado atravessava-os)
   rects.push([Q.rect[0], Q.rect[1], Q.rect[2], Q.rect[3]]);
   const linhas = SALA.leis.map((l, i) => kit.inscribe({ words: l.palavras, x: Q.rect[2] + 0.014, y: Q.ys[i], z: Q.z, nx: 1, nz: 0, size: Q.letra, age: 0.06, seed: 6900 + i }));
   // a frase da porta
