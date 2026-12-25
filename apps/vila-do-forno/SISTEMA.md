@@ -9,7 +9,9 @@
   frente (a árvore, a casa) some inteiro e deixa só o pé, sem que ninguém seja pintado por cima. Nada de outra tela.
 - Os bichinhos têm status, e **o mais rápido age primeiro**. Cada um tem golpes próprios e aprende outros com o nível.
 - **Evoluir não faz crescer:** mais forte, mais bonito e mais detalhado, do mesmo tamanho.
-- **Evoluiu, ficou evoluído para sempre.** Nada de evoluir no meio da luta.
+- **As formas ganhas são para sempre.** Nada de evoluir no meio da luta.
+- **A base e cada forma têm o seu próprio nível, de 1 a 99** (como em Digimon World 3). A forma em uso cresce junto com a base; troca-se de forma no menu.
+- **As criaturas, as evoluções e os equipamentos seguem a lógica de Digimon World 3** (as regras dele, com criaturas, nomes, mapas e números nossos).
 - Os adversários são **bichinhos fofos**, não objetos.
 - **Tudo em tela cheia:** andando, o cenário ocupa a tela, com o objetivo num canto, o time no outro e o botão de agir só quando há com quem. Na conversa a câmera
   sobe, para quem fala não ficar atrás do painel.
@@ -125,20 +127,33 @@ nível 8, umas 15 lutas).
 
 ## Os equipamentos (no jogo)
 
-Cada Feito tem três lugares: **cabeça**, **corpo** e **amuleto**. Cabeça e corpo mudam os números; o amuleto muda o jeito de lutar. Põe-se no menu, em **Equipar**, que mostra
-quanto cada atributo sobe ou desce antes de trocar. Tudo em `EQUIPOS` (`src/regras.js`).
+Cada Feito tem cinco lugares: **arma**, **cabeça**, **corpo** e **dois amuletos**. Põe-se no menu, em **Equipar**, que mostra quanto cada atributo sobe ou desce antes de trocar. Tudo em `EQUIPOS` (`src/regras.js`).
 
-| Onde | Peças |
-|---|---|
-| Tomé, na Vila | Chapéu de palha, Gorro de lã, Lenço xadrez, Colete de juta, Sino de barro (40 a 80 moedas) |
-| Pinho, em Nogueiral | Faixa de corrida, Capacete de noz, Coroa de flores, Cinto de tora, Capa de folhas, Pena leve, Espelhinho (110 a 170) |
-| Girino, em Candeia | Chapéu de chuva, Tiara de vaga-lume, Galochas vermelhas, Colete de cortiça, Laço de rede, Toco de vela (240 a 280) |
-| Baús escondidos, dois por lugar | Pena leve e Gorro (estrada) · Raminho de hortelã e 60 moedas (Nogueiral) · **Emenda de ouro** e 90 moedas (as Raízes) · mel, chá e 290 moedas (Candeia) |
-| Segredo | **Potinho de luz** (Poço dos Vaga-lumes) |
-| Vitórias | Lenço azul (o mascarado) · Cachecol do Tiritão |
+**A arma pede o corpo certo:** patas (Cobalto, Trisco, Bolota, Tamico), testa (Telhinho, Capim, Nuvelo) ou asas (Vitral, Lumari). Conta a base, e não a forma. A loja diz quem do time pode usar.
 
-Amuletos: o **Sino** dá 2 de fôlego no começo; a **Pena** adianta a primeira vez; o **Espelhinho** corta pela metade o primeiro golpe; a **Hortelã** cura um pouco a cada vez; a
-**Emenda de ouro** segura o Feito com 1 de vida, uma vez por luta; o **Toco de vela** devolve 2 de fôlego a quem derruba alguém; o **Potinho de luz** aumenta em um terço as curas que o Feito recebe.
+| Onde | Armas (patas · testa · asas) | O resto |
+|---|---|---|
+| Tomé, na Vila | Luva de couro · Testeira de pano · Fita de algodão (70) | Chapéu de palha, Gorro de lã, Lenço xadrez, Colete de juta, Sino de barro (40 a 80) |
+| Pinho, em Nogueiral | Garras de pinho · Testeira de tora · Fitas trançadas (180) | Faixa de corrida, Capacete de noz, Coroa de flores, Cinto de tora, Capa de folhas, Pena leve, Espelhinho, Semente de chumbo (110 a 190) |
+| Girino, em Candeia | Garras de anzol · Testeira de âncora · Fitas de lume (320) | Chapéu de chuva, Tiara de vaga-lume, Galochas vermelhas, Colete de cortiça, Laço de rede, Toco de vela, Óculos escuros (230 a 280) |
+| **Só as variantes deixam** | **Garras de musgo** (Brejardo) · **Testeira de crosta** (Quebralodo) · **Fitas da noite** (Morcenoite) | |
+| Só as criaturas deixam | | Conta verde (Folhiço), vermelha (Faísco), azul (Nenúfa, Tiritico), de âmbar (Folhipê, Morcefolha) |
+| Baús, segredos e história | | Pena leve, Gorro, Raminho de hortelã, **Emenda de ouro**, **Potinho de luz**, Lenço azul (o mascarado), Cachecol do Tiritão |
+
+**Cada criatura deixa a sua peça** (`deixa`, em `MATO`): 4,5% por adversário vencido, 10% nas variantes, no máximo uma por luta.
+
+**Amuletos**, três tipos: os que mudam a luta (Sino, Pena, Espelhinho, Hortelã, Emenda de ouro, Toco de vela, Potinho de luz), os que **protegem** (a Semente de chumbo impede o atraso; os Óculos escuros, a ofuscada) e as **contas**, que
+reforçam um atributo. O mesmo amuleto não entra duas vezes no mesmo Feito.
+
+## A base e as formas (no jogo)
+
+- **A base** (Cobalto, Vitral...) vai do nível 1 ao **99**. Dá os atributos, um treino por nível e os cinco golpes de sempre. Cresce em qualquer forma.
+- **Cada forma** tem o seu nível, também de 1 a 99, e começa no 1. Em uso, ganha a mesma experiência que a base; guardada, espera.
+- **O que o nível da forma dá:** ele soma nos dois atributos que a forma pede, e o golpe dela ganha uma estrela (+10%) nos níveis 5, 15, 30, 50 e 75.
+- **A primeira forma** vem pela nota, a partir do nível 8 da base (`BICHOS.md`). **As outras três** abrem quando tudo o que pedem estiver cumprido: 1,5, 2 e 2,5 vezes os pedidos, e uma forma qualquer no nível 5, 12 e 20.
+- **Trocar** é no menu, em Caminhos, quando quiser, inclusive voltar para a base. Na luta, não.
+- A cada cinco vitórias, um "cansou" é perdoado: ninguém perde um caminho para sempre.
+- Os adversários continuam com um nível só. `node tools/formas.cjs` confere tudo isto.
 
 ## Os Feitos que desafiam (a fazer, mais para a frente)
 
@@ -153,21 +168,28 @@ Os grupos de três andam à vista, com o nível em cima. Campo: nível 1 a 3; ba
 descansa no lampião ou retorna de barco. Vencer dá experiência igual para os três e moedas para a loja do Tomé (fruta, chá, mel). O Brás recupera o
 time de graça.
 
-## A fase dos adversários acompanha o lugar (decisão do Pedro)
+## As criaturas do mato: a fase é da criatura, a força é do lugar (decisão do Pedro)
 
-Lugar mais avançado tem adversário **mais evoluído**. Um inicial de nível 60 não faz sentido, e não existe. A regra está em `FASES` (`src/regras.js`), e `node tools/fases.mjs` confere todos os grupos do jogo:
+A lógica é a de Digimon World 3: lá, uma criatura já evoluída aparece cedo e vale o mesmo que as iniciais vizinhas, e a mesma criatura volta mais forte, de outra cor, com outro prêmio. No nosso:
 
-| Nível do lugar | Quem aparece |
+- **Quem evolui segue a janela do lugar.** Nada de inicial de nível 60: até o 9, inicial; 10–16, inicial e 1ª; 17–21, 1ª; 22–29, 1ª e 2ª; 30–37, 2ª; do 38 em diante, 2ª e 3ª.
+- **Quem tem uma forma só** nasce e fica na sua fase, seja a inicial, a 1ª ou a 2ª. Pode morar em qualquer lugar, e **a fase não a faz mais forte** (só o `porte` dela, de 0,94 a 1,1). Das que ficam atrás da janela, no máximo uma em cada três.
+- **Variantes:** a mesma criatura, de outra cor (`src/tons.js`), com nome, elemento, golpe e prêmio próprios.
+- Do nível 7 em diante, todo lugar mistura pelo menos duas fases. `node tools/fases.mjs` confere tudo.
+
+| Uma forma só | Fase em que fica |
 |---|---|
-| 1–9 | só iniciais |
-| 10–13 | iniciais e as primeiras 1ªs evoluções |
-| 14–16 | quase tudo 1ª evolução (inicial, no máximo um em três) |
-| 17–21 | só 1ª evolução |
-| 22–29 | entram as 2ªs evoluções, cada vez mais |
-| 30–37 | só 2ª evolução |
-| 38 em diante | 2ª e 3ª evolução; do 50 para cima, a 3ª é pelo menos metade |
+| Toupim, Sapumelo, Lodim | inicial |
+| Bicatoco, Besolume | 1ª evolução |
+| Morcefolha, Libelim, Taboruga | 2ª evolução (a Morcefolha já aparece na mata, no nível 7) |
 
-Um inicial só aparece num lugar avançado se for parte da história (os Tiriticos, ao lado do Tiritão). O time do mascarado segue a mesma tabela.
+| Variante | De quem | Onde | Deixa |
+|---|---|---|---|
+| Folhipê (rosa, Luz) | Folhiço | mata da estrada, 7–9 | Conta de âmbar |
+| Toupinza (cinza, Terra) | Toupim | as Raízes, 14–16 | Semente de chumbo |
+| Brejardo (verde e azul, Água) | Galhardo | brejo, 18–21 | Garras de musgo |
+| Quebralodo (verde-lodo, Terra) | Quebranoz | brejo, 17–21 | Testeira de crosta |
+| Morcenoite (roxa, Luz) | Morcefolha | Candeia, 20–21 | Fitas da noite |
 
 ## A dificuldade
 

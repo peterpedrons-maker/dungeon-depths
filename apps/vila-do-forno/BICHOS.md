@@ -3,7 +3,7 @@
 O jogo é original: os bichinhos, os nomes, os números e o mundo são nossos. As contas desta página são conferidas por `tools/evolui.mjs`.
 
 **Aprovado pelo Pedro:** 100 Feitos no total · a evolução é a **média de vários resultados**, não só do atributo maior · sempre há um **caminho meio óbvio** ·
-**até três evoluções** (a terceira, só às vezes) · formas lá na frente a que **vários iniciais** podem chegar · evoluiu, fica evoluído · um RPG de muitas
+**até três evoluções** (a terceira, só às vezes) · formas lá na frente a que **vários iniciais** podem chegar · a forma ganha é para sempre · um RPG de muitas
 horas, com chefes opcionais e segredos.
 
 ## 1. O total: 100
@@ -62,6 +62,9 @@ Os bichos do mato **não entram no time** (decisão do Pedro). Galhardo, Quebran
 
 **No mato, a fase acompanha o lugar** (`SISTEMA.md`): quanto mais avançada a região, mais evoluídos os adversários. A Torre Afundada (22–24) já pede as primeiras 2ªs evoluções.
 
+**O que as 2ªs e as 3ªs vão pedir** (a fazer, junto com o desenho delas; a lógica é a de Digimon World 3): o **nível de uma forma** mais um atributo bem treinado, ou o nível de **duas formas** ao mesmo tempo. Por exemplo: Lazúli no nível 20 e
+Força 12; ou Lazúli e Trovisco no nível 15. Por isso vale a pena treinar mais de uma forma. Elas também terão o seu nível, de 1 a 99.
+
 A **3ª evolução é rara** no time do jogador: além da nota, pede uma coisa da história ou de um chefe opcional. Quem não chega nela continua crescendo na 2ª.
 
 ## 2. Como se evolui (já está no jogo, com as nove formas que existem)
@@ -71,6 +74,7 @@ A **3ª evolução é rara** no time do jogador: além da nota, pede uma coisa d
 - **O convívio também conta:** lutas vencidas, vezes que cansou e o **Laço** (vencer juntos, fruta, carinho no menu).
 - **A nota.** Cada forma pede dois atributos, em treinos, e uma coisa do convívio. A nota é a **média** do quanto já foi cumprido de cada pedido, e o caminho
   óbvio ganha um empurrão. A partir do nível 8, vence a maior nota. Dá para adiar.
+- **As outras três formas** do mesmo Feito abrem depois, com pedidos maiores e uma forma já treinada. Cada uma tem o seu nível, de 1 a 99 (`SISTEMA.md`, «A base e as formas»).
 - **A página Caminhos**, no menu: o óbvio aparece com nome e desenho; os outros são sombras com uma dica, e mostram os pedidos quando a nota passa da metade.
 
 **Exemplo: o Cobalto**

@@ -201,25 +201,31 @@ export function criaBatalha(arena, tela) {
       ativo = -1; avisoEl.hidden = true; await conta(R.age(L, v)); return;
     }
   };
-  const evolucao = async (a, f, antes) => { // para sempre: quem evoluiu fica evoluído
+  const evolucao = async (a, f, antes) => { // as formas ganhas são para sempre
     diz(`${antes} está brilhando...`); void som.vinheta('evolui'); const de = a.fig, para = R.figDe(f); toca(a, 'junta'); escuroQuer = 0.6; a.tx = a.ty = 0; poe({ f: 'anel', x: a.x, y: a.y, r: 60, v: 0.8, c: CORES.luz });
     for (let i = 0; i < 20; i++) { a.fig = i % 2 ? para : de; a.branco = 9; for (let j = 0; j < 7; j++) { const k = Math.random() * 6.283; pts.push({ x: a.x + Math.cos(k) * 56, y: a.y - 24 + Math.sin(k) * 42, vx: -Math.cos(k) * 130, vy: -Math.sin(k) * 100, g: 0, t: 0, v: 0.4, r: 3, c: CORES.luz }); } await dorme(300 - i * 9); }
-    a.fig = para; a.branco = 0; voz(para, { t: 0.5 }); clarao = 1; treme = 0.5; estoura(a, 'luz', 90); for (let q = 0; q < 12; q++) poe({ f: 'estrela', x: a.x + rd(46), y: meio(a) + rd(40), r: 14, t: -q * 0.06, v: 0.45, c: ['#ffffff', '#fff4b0', '#ffd860'] }); escuroQuer = 0; toca(a, 'alegre'); diz(`${antes} evoluiu! Agora é ${R.nomeDe(f)}!`); await segue('Que lindo!'); toca(a, 'parado');
+    a.fig = para; a.branco = 0; voz(para, { t: 0.5 }); clarao = 1; treme = 0.5; estoura(a, 'luz', 90); for (let q = 0; q < 12; q++) poe({ f: 'estrela', x: a.x + rd(46), y: meio(a) + rd(40), r: 14, t: -q * 0.06, v: 0.45, c: ['#ffffff', '#fff4b0', '#ffd860'] }); escuroQuer = 0; toca(a, 'alegre'); diz(`${antes} evoluiu! Agora é ${R.nomeDe(f)}!`, '', `${R.nomeDe(f)} começa no nível 1 e cresce enquanto estiver em uso.`); await segue('Que lindo!'); toca(a, 'parado');
   };
   // cada nível dá um treino: é ele que desenha o caminho da evolução
-  const treino = async (f) => { while (f.pontos > 0) { const hoje = R.FORMAS[f.forma ?? R.viraria(f)].nome; diz(`O que ${R.nomeDe(f)} vai treinar?`, '', f.forma ? '' : `Do jeito que está, viraria ${R.caminhos(f)[0].id === R.viraria(f) ? hoje : 'uma forma ainda desconhecida'}. Veja os caminhos no menu.`); const n = R.numeros(f).map(Math.round), i = await escolhe(R.STATUS.map((t, k) => ({ t: `${t} ${n[k]}`, s: `+${R.TREINO[k]} · ${['aguenta mais', 'golpes de corpo', 'leva menos dano', 'age antes', 'skills e cura'][k]} · treinou ${f.treino[k]}`, ico: R.ICO_STATUS[k], som: 'treina', v: k })), 'tres treino'); R.treina(f, i); } };
+  const treino = async (f) => { while (f.pontos > 0) { const hoje = R.FORMAS[R.viraria(f)].nome; diz(`O que ${R.nomeDe(f)} vai treinar?`, '', f.forma ? 'O treino também abre formas novas. Veja os caminhos no menu.' : `Do jeito que está, viraria ${R.caminhos(f)[0].id === R.viraria(f) ? hoje : 'uma forma ainda desconhecida'}. Veja os caminhos no menu.`); const n = R.numeros(f).map(Math.round), i = await escolhe(R.STATUS.map((t, k) => ({ t: `${t} ${n[k]}`, s: `+${R.TREINO[k]} · ${['aguenta mais', 'golpes de corpo', 'leva menos dano', 'age antes', 'skills e cura'][k]} · treinou ${f.treino[k]}`, ico: R.ICO_STATUS[k], som: 'treina', v: k })), 'tres treino'); R.treina(f, i); } };
   const decide = async (a, u, antes) => {
-    const v = R.viraria(u.ref); diz(`${antes} está pronto para evoluir!`, '', 'Quem evolui fica evoluído para sempre. Dá para esperar e treinar mais.');
+    const v = R.viraria(u.ref); diz(`${antes} está pronto para evoluir!`, '', 'A forma que ele ganhar é dele para sempre. Dá para esperar e treinar mais.');
     if (!(await escolhe([{ t: 'Evoluir agora', s: R.caminhos(u.ref)[0].id === v ? `Vai virar ${R.FORMAS[v].nome}` : 'Vai virar outra coisa...', ico: 'evoluir', cl: 'ouro acao', v: 1 }, { t: 'Esperar', s: 'Pergunto no próximo nível', ico: 'relogio', cl: 'aux', v: 0 }], 'tres'))) return;
-    R.evolui(u.ref); await evolucao(a, u.ref, antes); u.nome = R.nomeDe(u.ref); u.fig = R.figDe(u.ref); u.el = R.dados(u.ref).el; mostra(); const x = R.GOLPES[R.FORMAS[v].golpe]; diz(`${u.nome} aprendeu ${x.nome}!`, '', `${R.ELEMENTOS[u.el].nome} · ${R.FORMAS[v].papel}`); await segue('Continuar', x.diz);
+    R.evolui(u.ref); await vira(a, u, antes); const x = R.GOLPES[R.FORMAS[v].golpe]; diz(`${u.nome} aprendeu ${x.nome}!`, '', `${R.ELEMENTOS[u.el].nome} · ${R.FORMAS[v].papel}`); await segue('Continuar', x.diz);
+  };
+  const vira = async (a, u, antes) => { await evolucao(a, u.ref, antes); u.nome = R.nomeDe(u.ref); u.fig = R.figDe(u.ref); u.el = R.dados(u.ref).el; u.max = R.vidaMax(u.ref); a.vida = R.vidaDe(u.ref); mostra(); };
+  // uma forma a mais: ela é dele; usar agora ou depois, no menu
+  const outraForma = async (a, u, id) => {
+    const antes = u.nome, x = R.FORMAS[id]; R.ganhaForma(u.ref, id); void som.vinheta('nivel'); brilha(a, 'luz', 60); toca(a, 'alegre'); diz(`${antes} descobriu outra forma: ${x.nome}!`, '', `${R.ELEMENTOS[x.el].nome} · ${x.papel}. Cada forma tem o seu nível, e dá para trocar no menu, em Caminhos.`);
+    const v = await escolhe([{ t: `Usar ${x.nome}`, s: `Começa no nível 1. Golpe: ${R.GOLPES[x.golpe].nome}`, ico: 'evoluir', cl: 'ouro acao', v: 1 }, { t: `Continuar como ${antes}`, s: 'Troco depois, no menu', ico: 'relogio', cl: 'aux', v: 0 }], 'tres'); if (v) { R.usa(u.ref, id); await vira(a, u, antes); } toca(a, 'parado');
   };
   // ── a festa e o resumo: quanto cada um ganhou, as moedas e o que se achou ──
   const resumo = async (p, ns, achou, extra) => {
     const cx = el('div', 'resumo'), tit = el('b', 'titulo', 'Vitória!'), linhas = el('div', 'linhas'), ganhos = el('div', 'ganhos'), passos_ = []; let pronto = false;
     for (const u of ns) {
       const c = el('div', 'quem'), cara = el('span', 'moldura'), tx = el('span', 'txt'), topo = el('span', 'topo'), nome = el('b', '', u.nome), nv = el('i', 'nv', 'Nv ' + u.nivel), mais = el('i', 'mais', '+0'), barra = el('span', 'vida xp'), en = el('span'), falta = el('small'), sobe = el('span', 'sobe', 'Subiu de nível!'); c.dataset.e = u.el; cara.append(rosto(u.fig)); barra.append(en); topo.append(nome, nv); tx.append(topo, barra, falta); c.append(cara, tx, mais, sobe); linhas.append(c); sobe.hidden = true;
-      let n = u.ref.nivel, x = u.ref.xp, antes = 0; const pinta = () => { en.style.width = Math.min(100, (x / R.xpPara(n)) * 100) + '%'; falta.textContent = `faltam ${Math.max(0, Math.ceil(R.xpPara(n) - x))} para o nível ${n + 1}`; nv.textContent = 'Nv ' + n; }; pinta();
-      passos_.push((q) => { const agora = Math.round(p.xp * q); x += agora - antes; antes = agora; mais.textContent = `+${agora} exp.`; while (x >= R.xpPara(n)) { x -= R.xpPara(n); n++; if (sobe.hidden) { sobe.hidden = false; c.classList.add('subiu'); som.toca('ganhou', { v: 0.8 }); toca(A[u.k], 'pulinho'); brilha(A[u.k], 'luz', 30); } } pinta(); });
+      let n = u.ref.nivel, x = u.ref.xp, antes = 0; const q0 = u.ref.formas?.[u.ref.forma]; let nf = q0?.nivel ?? 0, xf = q0?.xp ?? 0; const pinta = () => { en.style.width = Math.min(100, (x / R.xpPara(n)) * 100) + '%'; falta.textContent = (n < R.NV_MAX ? `faltam ${Math.max(0, Math.ceil(R.xpPara(n) - x))} para o nível ${n + 1}` : 'nível máximo') + (nf ? ` · forma nível ${nf}` : ''); nv.textContent = 'Nv ' + n; }; pinta();
+      passos_.push((q) => { const agora = Math.round(p.xp * q); x += agora - antes; xf += agora - antes; antes = agora; while (nf && nf < R.NV_MAX && xf >= R.xpPara(nf)) xf -= R.xpPara(nf++); mais.textContent = `+${agora} exp.`; while (n < R.NV_MAX && x >= R.xpPara(n)) { x -= R.xpPara(n); n++; if (sobe.hidden) { sobe.hidden = false; c.classList.add('subiu'); som.toca('ganhou', { v: 0.8 }); toca(A[u.k], 'pulinho'); brilha(A[u.k], 'luz', 30); } } pinta(); });
     }
     const moeda = el('span', 'ganho'), mo = el('b', '', '+0'); moeda.append(ico('moeda'), mo, ' moedas'); ganhos.append(moeda); passos_.push((q) => { mo.textContent = '+' + Math.round(p.moedas * q); });
     const caixas = achou.map((o) => { const e = R.EQUIPOS[o.id], g = el('span', 'ganho novo' + (e ? ' raro' : '')); g.append(ico(o.id), el('b', '', (e ?? R.ITENS[o.id]).nome), e ? el('small', '', R.textoEq(o.id) || e.diz) : ''); g.hidden = true; ganhos.append(g); return g; }); if (!achou.length) { const n = el('span', 'ganho nada', extra ?? 'Nenhum item desta vez.'); n.hidden = true; ganhos.append(n); caixas.push(n); }
@@ -235,9 +241,14 @@ export function criaBatalha(arena, tela) {
     som.musica(null, { s: 0.25 }); void som.vinheta('vitoria'); const tm = setTimeout(() => { if (L) som.musica('resumo', { s: 0.8, doComeco: true }); }, 7200); diz('Vocês venceram!'); apressa = false; arena.classList.add('festa'); await campo.festeja?.(); // o time corre para perto do herói, e todos pulam juntos
     for (const u of ns) { const a = A[u.k]; toca(a, 'festa'); a.t0 = T; voz(a.fig, { v: 0.6, t: a.k * 0.14, ...lado(a) }); } confete(); await dorme(1900); await resumo(p, ns, achou, campo.premio); for (const a of A) if (a.nosso) toca(a, 'parado'); campo.sossega?.();
     for (const u of ns) {
-      const antes = u.nome, v0 = R.numeros(u.ref).map(Math.round), r = R.ganha(u.ref, p.xp); if (!r.niveis) continue; const a = A[u.k], v1 = R.numeros(u.ref).map(Math.round); toca(a, 'alegre'); void som.vinheta('nivel'); voz(a.fig, { t: 0.35 }); brilha(a, 'luz', 40); u.nivel = u.ref.nivel; u.max = R.vidaMax(u.ref); a.vida = R.vidaDe(u.ref); mostra();
+      const antes = u.nome, v0 = R.numeros(u.ref).map(Math.round), r = R.ganha(u.ref, p.xp), a = A[u.k]; u.max = R.vidaMax(u.ref); a.vida = R.vidaDe(u.ref);
+      if (r.niveis) {
+      const v1 = R.numeros(u.ref).map(Math.round); toca(a, 'alegre'); void som.vinheta('nivel'); voz(a.fig, { t: 0.35 }); brilha(a, 'luz', 40); u.nivel = u.ref.nivel; u.max = R.vidaMax(u.ref); a.vida = R.vidaDe(u.ref); mostra();
       const novos = r.aprendeu; diz(`${antes} chegou ao nível ${u.ref.nivel}!`, '', R.STATUS.map((n, i) => `${n} ${v0[i]} → ${v1[i]}`).join(' · ')); await segue('Continuar', novos.length ? 'Aprendeu ' + novos.map((id) => R.GOLPES[id].nome).join(' e ') : undefined); toca(a, 'parado');
       await treino(u.ref); if (!u.ref.forma && u.ref.nivel >= R.NV_EVOLUI) await decide(a, u, antes); u.max = R.vidaMax(u.ref); a.vida = R.vidaDe(u.ref); mostra();
+      }
+      if (r.estrela) { const x = R.GOLPES[R.FORMAS[u.ref.forma].golpe]; brilha(a, 'luz', 40); som.toca('bom'); diz(`${u.nome}, a forma, chegou ao nível ${R.nivelForma(u.ref)}!`, '', `${x.nome} ficou mais forte: ${'★'.repeat(R.estrelas(u.ref))}`); await segue(); }
+      for (const id of R.abertas(u.ref).slice(0, 1)) await outraForma(a, u, id); // uma por luta
     }
     clearTimeout(tm); arena.classList.remove('festa'); return { ...p, achou };
   };

@@ -1,4 +1,5 @@
 // O mundo da Vila do Forno: os lugares, quem anda neles, as conversas, os grupos do mato e a pintura pixel a pixel (ver README.md)
+import { base as raiz_, tomDe, tinge as tinta_ } from './tons.js';
 import * as R from './regras.js';
 import { som } from './som.js';
 import { criaBatalha, voz } from './batalha.js';
@@ -12,7 +13,7 @@ import { CASAS, PORTAS } from './casas.js';
 const PPM = 36, C = 96, CHAO = 82, R2 = Math.SQRT2, $ = (i) => document.getElementById(i);
 // figura = folha×6 + linha. [raio do corpo, meia largura da sombra]
 const VOA = new Set([20, 21, 39, 51]); // estes voam: a sombra fica no chão, e o corpo não
-const GORDO = { 0: [0.25, 13], 1: [0.25, 13], 2: [0.25, 14], 3: [0.3, 17], 37: [0.62, 27], 42: [0.25, 14], 43: [0.25, 14] }, corpo = (f) => GORDO[f] ?? (R.evoluida(f) ? [0.28, 16] : [0.26, 14]); // gente · evoluídos · os outros
+const GORDO = { 0: [0.25, 13], 1: [0.25, 13], 2: [0.25, 14], 3: [0.3, 17], 37: [0.62, 27], 42: [0.25, 14], 43: [0.25, 14] }, corpo = (fig, f = raiz_(fig)) => GORDO[f] ?? (R.evoluida(f) ? [0.28, 16] : [0.26, 14]); // gente · evoluídos · os outros
 const dentro = (x, y, a, b, c, d) => x >= a && x <= b && y >= c && y <= d, xy = (u, v) => [(u - v) / R2, (u + v) / R2];
 
 function altura(x, y) { const m = this.chao, i = ((x + y) / R2 + 28) / 0.25, j = ((y - x) / R2 + 33) / 0.25, a = Math.floor(i), b = Math.floor(j); if (a < 0 || b < 0 || a >= m.w - 1 || b >= m.h - 1 || !m.d[Math.round(j) * m.w + Math.round(i)]) return null; let s = 0, p = 0; for (const [q, r] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const v = m.d[(b + r) * m.w + a + q]; if (!v) continue; const k = (q ? i - a : 1 - i + a) * (r ? j - b : 1 - j + b) + 1e-6; s += v * k; p += k; } return ((s / p - 1) / 254) * 7 - 3; } // a altura do chão, lida do mapa do lugar (0 = não dá para andar)
@@ -39,7 +40,7 @@ const DE_LA = ['galhim', 'sapumelo', 'caranoz', 'bicatoco'], LUGARES = {
     trechos: [
       { nome: 'campo', nv: [1, 3], quem: ['ourico', 'lebre', 'lontra', 'coruja'], onde: [[-6, -19.5], [6.5, -13.5], [16.5, -20.5], [16, -10], [-21, -9.8]] },
       { nome: 'barreiro', nv: [4, 6], quem: ['toupeira', 'lontra', 'esquilo', 'ourico', 'coruja'], onde: [[-12, 0.4], [-4.4, 12.4], [-13, 17.6], [-20.6, 4.4]] },
-      { nome: 'mata', nv: [7, 9], quem: ['esquilo', 'coruja', 'lebre', 'toupeira', 'ourico'], onde: [[9.4, 9.2], [5.2, 14.8], [12.6, 21]] },
+      { nome: 'mata', nv: [7, 9], quem: ['esquilo', 'coruja', 'lebre', 'toupeira', 'folhipe', 'morcefolha'], onde: [[9.4, 9.2], [5.2, 14.8], [12.6, 21]] },
       { nome: 'tronco', nv: [10, 12], quem: [...DE_LA, 'galhardo', 'quebranoz'], onde: [[18.8, 14.6], [21.8, 17.6], [-2.4, 22.4]] }, // os que desceram de Nogueiral
     ],
   },
@@ -56,7 +57,7 @@ const DE_LA = ['galhim', 'sapumelo', 'caranoz', 'bicatoco'], LUGARES = {
     nome: 'As Raízes', W: 1800, H: 1140, CY: 0, escuro: 0.36, inicio: xy(-17.6, -20.6), lampiao: xy(5.4, 2.0), descanso: 'Descansar no musgo morno', piras: [xy(-19.4, -3.4), xy(15.4, -14.6), xy(18.6, 15.4)], portoes: [xy(3.4, -15.8), xy(-2, -6.8), xy(1.3, 8.2)], toca: xy(1.4, 18.8), tunel: xy(1.0, 25.4), baus: [{ p: xy(-21.0, 12.1), k: 'b_raizes1', ganha: ['emenda', 1, 'Você guardou a Emenda de ouro, um amuleto raro.'] }, { p: xy(23.8, 15.3), k: 'b_raizes2', ganha: ['moedas', 90, 'Você guardou 90 moedas.'] }],
     alt: altura, passagens: [{ p: xy(-20.0, -20.8), r: 1.0, para: 'nogueiral', pos: xy(10.5, 19.2) }, { p: xy(1.0, 26.0), r: 1.2, para: 'brejo', se: (e) => e.raizes.chefe }],
     trechos: [
-      { nome: 'raizes', nv: [14, 16], quem: ['morcefolha', 'quebranoz', 'galhardo', 'morcefolha', 'quebranoz', 'galhardo', 'tiritico', 'besolume', 'tiritico'], onde: [[-7.4, -13.4], [14.2, -17], [17.6, -0.8], [1.6, -0.6], [-14.4, 12.6]] },
+      { nome: 'raizes', nv: [14, 16], quem: ['morcefolha', 'quebranoz', 'galhardo', 'morcefolha', 'quebranoz', 'besolume', 'tiritico', 'toupinza', 'tiritico'], onde: [[-7.4, -13.4], [14.2, -17], [17.6, -0.8], [1.6, -0.6], [-14.4, 12.6]] },
     ],
   },
   brejo: {
@@ -64,10 +65,10 @@ const DE_LA = ['galhim', 'sapumelo', 'caranoz', 'bicatoco'], LUGARES = {
     baus: [{ p: xy(-19.0, 15.6), k: 'b_brejo1', ganha: ['moedas', 130, 'Você guardou 130 moedas.'] }, { p: xy(21.0, -17.6), k: 'b_brejo2', ganha: ['mel', 2, 'Você guardou 2 potes de mel.'] }],
     alt: altura, passagens: [{ p: xy(-20.6, -22.3), r: 0.9, para: 'raizes', pos: xy(1.0, 23.4) }, { p: xy(2.0, 26.9), r: 1.3, para: 'candeia' }],
     trechos: [
-      { nome: 'baixo', nv: [17, 18], quem: ['axolume', 'lodim', 'libelim', 'taboruga', 'lodim'], onde: [[-3, -21.6], [15.4, -20.6]] },
-      { nome: 'taboal', nv: [18, 18], quem: ['taboruga', 'libelim', 'lodim', 'axolume', 'taboruga'], onde: [[-17.2, -4.8]] },
-      { nome: 'cais', nv: [19, 19], quem: ['sapolume', 'axolume', 'jacandil', 'sapolume'], onde: [[18.2, -3.8]] },
-      { nome: 'alto', nv: [19, 20], quem: ['axolume', 'lodim', 'taboruga', 'libelim', 'sapolume', 'jacandil'], onde: [[-14.6, 12.6], [16.4, 12.6]] },
+      { nome: 'baixo', nv: [17, 18], quem: ['axolume', 'lodim', 'libelim', 'taboruga', 'quebralodo'], onde: [[-3, -21.6], [15.4, -20.6]] },
+      { nome: 'taboal', nv: [18, 18], quem: ['taboruga', 'libelim', 'lodim', 'axolume', 'brejardo'], onde: [[-17.2, -4.8]] },
+      { nome: 'cais', nv: [19, 19], quem: ['sapolume', 'axolume', 'jacandil', 'libelim'], onde: [[18.2, -3.8]] },
+      { nome: 'alto', nv: [19, 20], quem: ['axolume', 'lodim', 'taboruga', 'libelim', 'sapolume', 'jacandil', 'brejardo'], onde: [[-14.6, 12.6], [16.4, 12.6]] },
     ],
   },
   candeia: {
@@ -78,7 +79,7 @@ const DE_LA = ['galhim', 'sapumelo', 'caranoz', 'bicatoco'], LUGARES = {
       { p: xy(-3.3, -0.6), r: 0.6, rot: 'Ver as lamparinas', falas: ['Lamparinas miúdas em volta da Candeia-Mãe, cada uma com um nome.', 'Três brilham mais que as outras: Anselmo, Nina, Cira. Foi você quem acendeu.'] },
       { p: xy(2.9, -8.4), r: 0.5, rot: 'Ler o caderno do Girino', falas: ['«Aniversários de que me lembrei esta semana: 42. Presentes que estou devendo: 42.»', 'Na linha de baixo: «vender mais lanternas».'] },
     ],
-    trechos: [{ nome: 'afogada', nv: [20, 21], quem: ['axolume', 'lodim', 'taboruga', 'libelim', 'sapolume', 'jacandil'], onde: [[-19, 13.2], [19.4, 11.6], [-11.4, 24.8]] }],
+    trechos: [{ nome: 'afogada', nv: [20, 21], quem: ['axolume', 'taboruga', 'libelim', 'sapolume', 'jacandil', 'morcenoite', 'quebralodo', 'brejardo'], onde: [[-19, 13.2], [19.4, 11.6], [-11.4, 24.8]] }],
   },
 };
 Object.assign(LUGARES, CASAS); for (const [k, v] of Object.entries(PORTAS)) LUGARES[k].portas = v;
@@ -92,9 +93,11 @@ export function ligaMundo({ bg, busca, folhas, retratos, tintas }) {
   for (const [k, m] of Object.entries(LUGARES)) Object.assign(m, bg[k]);
   const proj = (x, y, z) => [M.W / 2 + (PPM * (x + y)) / R2, M.H / 2 - PPM * (((y - x) / R2) * 0.5 + z * 0.8660254 - M.CY)];
 
+  // a paleta de cada figura: a do herói tem a tinta dele, e a das variantes, o tom delas
+  const palDe = (F, fig) => { if (fig < 2) return F.palH; const tom = tomDe(fig); if (!tom) return F.pal; F.tons ??= {}; if (!F.tons[tom]) { const p = (F.tons[tom] = F.pal.slice()); for (let i = 3; i < p.length; i += 3) [p[i], p[i + 1], p[i + 2]] = tinta_(tom, p[i], p[i + 1], p[i + 2]); } return F.tons[tom]; };
   // a tinta do herói: troca pele, cabelo e roupa na paleta da folha (os pixels não mudam)
   const LINHA = [10, 5, 18], pinteHeroi = (h) => { for (const f of [folhas[0], folhas.at(-2)]) tinge(f, h); }, tinge = (f, h) => { const de = { skinD: h.pele, hairS: h.cabelo, teal: h.roupa }, m = new Map(), k3 = (c) => (Math.round(c[0]) << 16) | (Math.round(c[1]) << 8) | Math.round(c[2]); for (const [a, b] of Object.entries(de)) { tintas[a].forEach((c, i) => m.set(k3(c), tintas[b][i])); const x = tintas[a][0], y = tintas[b][0]; m.set(k3(x.map((v, i) => v * 0.3 + LINHA[i])), y.map((v, i) => v * 0.3 + LINHA[i])); } f.palH = f.pal.slice(); for (let i = 3; i < f.pal.length; i += 3) { const n = m.get((f.pal[i] << 16) | (f.pal[i + 1] << 8) | f.pal[i + 2]); if (n) for (let q = 0; q < 3; q++) f.palH[i + q] = n[q]; } };
-  const boneco = (c, fig, d, q) => { const g2 = c.getContext('2d'), id = g2.createImageData(C, C), f = folhas[(fig / 6) | 0], P = fig < 2 ? f.palH : f.pal; for (let j = 0; j < C; j++) for (let i = 0; i < C; i++) { const n = f.ix[((fig % 6) * 8 + d) * C * f.w + j * f.w + q * C + i]; if (!n) continue; const e = (j * C + i) * 4; id.data[e] = P[n * 3]; id.data[e + 1] = P[n * 3 + 1]; id.data[e + 2] = P[n * 3 + 2]; id.data[e + 3] = 255; } g2.putImageData(id, 0, 0); };
+  const boneco = (c, fig, d, q) => { const g2 = c.getContext('2d'), id = g2.createImageData(C, C), f = folhas[(raiz_(fig) / 6) | 0], P = palDe(f, fig); for (let j = 0; j < C; j++) for (let i = 0; i < C; i++) { const n = f.ix[((raiz_(fig) % 6) * 8 + d) * C * f.w + j * f.w + q * C + i]; if (!n) continue; const e = (j * C + i) * 4; id.data[e] = P[n * 3]; id.data[e + 1] = P[n * 3 + 1]; id.data[e + 2] = P[n * 3 + 2]; id.data[e + 3] = 255; } g2.putImageData(id, 0, 0); };
   pinteHeroi(estado.heroi);
   // o retrato de quem fala, recortado do próprio boneco
   const GENTE = { Tomé: 2, Brás: 3, 'Dona Jatobá': 4, Pinho: 5, 'Dona Olá': 43, Mascarado: 42, 'Dona Filó': 44, 'Seu Damião': 45, 'Dona Cira': 46, 'Seu Anselmo': 47, Girino: 54, Nina: 55, Pavio: 56 };
@@ -108,7 +111,7 @@ export function ligaMundo({ bg, busca, folhas, retratos, tintas }) {
   let passada = 0; const NOBREJO = () => estado.lugar === 'brejo' || estado.lugar === 'candeia', acesa = (i) => !!estado[M.est ?? 'raizes'][`p${i + 1}`]; // as piras das Raízes e as lamparinas do brejo guardam o seu estado cada uma no seu lugar
 
   // ── andar ── o ritmo das pernas sai do tamanho do passo de cada um (tools/passos.py): enquanto o corpo passa, o pé fica no mesmo lugar do chão
-  const cadencia = (a) => { const p = PASSOS[a.fig] ?? [4, 5.5], v = a.empurra && !a.anda ? 1.4 : a.v ?? 3; return a.corre ? Math.max(14, Math.min(22, (v * PPM) / p[1])) : Math.max(5, Math.min(17.5, (v * PPM) / p[0])); };
+  const cadencia = (a) => { const p = PASSOS[raiz_(a.fig)] ?? [4, 5.5], v = a.empurra && !a.anda ? 1.4 : a.v ?? 3; return a.corre ? Math.max(14, Math.min(22, (v * PPM) / p[1])) : Math.max(5, Math.min(17.5, (v * PPM) / p[0])); };
   const visivel = (x, y, z) => { const [a, b] = proj(x, y, z); return a > 12 && a < M.W - 12 && b > 40 && b < M.H - 6; };
   const pode = (a, x, y) => { const z = M.alt(x, y); if (z === null || Math.abs(z - a.z) > 0.36 || !visivel(x, y, z)) return null; for (const o of M.obst) if (Math.abs(o[3] - z) < 1 && Math.hypot(x - o[0], y - o[1]) < o[2] + a.r && Math.hypot(x - o[0], y - o[1]) < Math.hypot(a.x - o[0], a.y - o[1])) return null; return z; };
   const cria = (fig, [x, y], d = 0, o = {}) => ({ fig, x, y, z: M.alt(x, y) ?? 0, r: corpo(fig)[0], some: 1, d, f: Math.random() * 8, anda: false, t: Math.random() * 2, vx: 0, vy: 0, casa: [x, y], solto: 1.8, ...o });
@@ -203,7 +206,7 @@ export function ligaMundo({ bg, busca, folhas, retratos, tintas }) {
     }
     if (nome === 'raizes' && estado.raizes.chefe) void busca('brejo').catch(() => 0); if (nome === 'brejo') void busca('candeia').catch(() => 0);
     if (nome === 'nogueiral' && estado.forno) void busca('raizes').catch(() => 0);
-    if (nome === 'estrada' && estado.time.some((f) => f.forma || f.nivel > 6)) void busca('nogueiral').catch(() => 0); // já vai buscando a próxima vila
+    if (nome === 'estrada' && estado.time.some((f) => Object.keys(f.formas).length || f.nivel > 6)) void busca('nogueiral').catch(() => 0); // já vai buscando a próxima vila
     placa.textContent = M.nome; placa.classList.remove('some'); void placa.offsetWidth; placa.classList.add('some'); veu = 1;
   };
   const entra = async (nome, pos) => { // como `vai`, mas busca o lugar se ele ainda não veio
@@ -242,13 +245,14 @@ export function ligaMundo({ bg, busca, folhas, retratos, tintas }) {
   // ── conversas ──
   const bras = async () => { const cansado = estado.time.some((f) => f.vida !== null); descansa(); guarda(); if (cansado) void som.vinheta('descanso'); diz(cansado ? 'Sopa quente e cobertor. Pronto, todo mundo novo!' : 'Todos bem-dispostos! O barco está no píer, do outro lado da ponte.', 'Brás'); await segue(); };
   // as lojas: o balcão de sempre, e as peças que cada um vende
-  const PECAS = { Tomé: ['palha', 'gorro', 'lenco', 'colete', 'sino'], Pinho: ['faixa', 'noz', 'flores', 'cinto', 'folhas', 'pena', 'espelhinho'], Girino: ['chuva', 'tiara', 'galocha', 'cortica', 'rede', 'toco'] };
-  const lojaPecas = async (quem) => {
-    let f = quem === 'Tomé' ? 'Tudo usado só uma vez. Por mim. Para testar.' : quem === 'Girino' ? 'Peça de brejo: não enferruja, não afunda e quase não chora.' : 'Peça boa, feita na mata! Prove antes de levar. Ou leve antes de provar.';
-    for (;;) { diz(f, quem, `Você tem ${estado.moedas} moedas.`); const v = await escolhe([...PECAS[quem].map((id) => { const x = R.EQUIPOS[id], usa = estado.time.filter((q) => q.equip[x.em] === id).length; return { t: x.nome, ico: id, preco: x.preco, som: 'moedas', s: `${R.LUGAR_EQ[x.em]}. ${R.textoEq(id) || x.diz}${x.mais ? '.' : ''}${(estado.equip[id] ?? 0) + usa ? ` Você tem ${(estado.equip[id] ?? 0) + usa}.` : ''}`, nao: estado.moedas < x.preco, v: id }; }), { t: 'Voltar ao balcão', ico: 'voltar', cl: 'aux', v: null }], 'tres'); if (!v) return; estado.moedas -= R.EQUIPOS[v].preco; estado.equip[v] = (estado.equip[v] ?? 0) + 1; guarda(); f = `${R.EQUIPOS[v].nome}! Para usar, abra o Menu, em Equipar.`; }
+  const PECAS = { Tomé: ['palha', 'gorro', 'lenco', 'colete', 'sino'], Pinho: ['faixa', 'noz', 'flores', 'cinto', 'folhas', 'pena', 'espelhinho', 'chumbo'], Girino: ['chuva', 'tiara', 'galocha', 'cortica', 'rede', 'toco', 'oculos'] };
+  const ARMAS = { Tomé: ['luva', 'testeira', 'fita'], Pinho: ['garra', 'tora', 'trama'], Girino: ['anzol', 'ancora', 'lume'] };
+  const lojaPecas = async (quem, armas) => {
+    let f = armas ? (quem === 'Tomé' ? 'Cada arma pede um corpo. Já vi ovelha de garra. Não foi bonito.' : quem === 'Girino' ? 'Arma de brejo! Quem fez foi o seu Anselmo, com sobra de pescaria.' : 'Escolha pelo corpo de quem vai usar: pata, testa ou asa.') : quem === 'Tomé' ? 'Tudo usado só uma vez. Por mim. Para testar.' : quem === 'Girino' ? 'Peça de brejo: não enferruja, não afunda e quase não chora.' : 'Peça boa, feita na mata! Prove antes de levar. Ou leve antes de provar.';
+    for (;;) { diz(f, quem, `Você tem ${estado.moedas} moedas.`); const v = await escolhe([...(armas ? ARMAS : PECAS)[quem].map((id) => { const x = R.EQUIPOS[id], tem = (estado.equip[id] ?? 0) + estado.time.filter((q) => Object.values(q.equip).includes(id)).length, meus = x.tipo && estado.time.filter((q) => R.TIPO_ARMA[x.tipo].includes(q.id)).map(R.nomeDe); return { t: x.nome, ico: id, preco: x.preco, som: 'moedas', s: `${x.tipo ? (meus.length ? `Para ${meus.join(' e ')}. ` : 'Ninguém do seu time usa. ') : R.LUGAR_EQ[x.em] + '. '}${R.textoEq(id) || x.diz}${x.mais ? '.' : ''}${tem ? ` Você tem ${tem}.` : ''}`, nao: estado.moedas < x.preco, v: id }; }), { t: 'Voltar ao balcão', ico: 'voltar', cl: 'aux', v: null }], 'tres'); if (!v) return; estado.moedas -= R.EQUIPOS[v].preco; estado.equip[v] = (estado.equip[v] ?? 0) + 1; guarda(); f = `${R.EQUIPOS[v].nome}! Para usar, abra o Menu, em Equipar.`; }
   };
   const loja = async (quem, f) => {
-    for (;;) { diz(f, quem, `Você tem ${estado.moedas} moedas.`); const v = await escolhe([...Object.entries(R.ITENS).map(([id, x]) => ({ t: x.nome, ico: id, preco: x.preco, som: 'moedas', s: `${x.diz} Na mochila: ${estado.itens[id] ?? 0}`, nao: estado.moedas < x.preco, v: id })), { t: 'Ver equipamentos', ico: 'equipar', s: 'Chapéus, lenços e amuletos para o time.', v: '!' }, { t: 'Até logo', ico: 'voltar', cl: 'aux', v: null }], 'tres'); if (!v) return; if (v === '!') { await lojaPecas(quem); f = 'Mais alguma coisa?'; continue; } estado.moedas -= R.ITENS[v].preco; estado.itens[v] = (estado.itens[v] ?? 0) + 1; guarda(); f = 'Boa escolha! Mais alguma coisa?'; }
+    for (;;) { diz(f, quem, `Você tem ${estado.moedas} moedas.`); const v = await escolhe([...Object.entries(R.ITENS).map(([id, x]) => ({ t: x.nome, ico: id, preco: x.preco, som: 'moedas', s: `${x.diz} Na mochila: ${estado.itens[id] ?? 0}`, nao: estado.moedas < x.preco, v: id })), { t: 'Ver armas', ico: 'luva', s: 'Uma para cada tipo de corpo: patas, testa ou asas.', v: '?' }, { t: 'Ver equipamentos', ico: 'equipar', s: 'Chapéus, lenços e amuletos para o time.', v: '!' }, { t: 'Até logo', ico: 'voltar', cl: 'aux', v: null }], 'tres'); if (!v) return; if (v === '!' || v === '?') { await lojaPecas(quem, v === '?'); f = 'Mais alguma coisa?'; continue; } estado.moedas -= R.ITENS[v].preco; estado.itens[v] = (estado.itens[v] ?? 0) + 1; guarda(); f = 'Boa escolha! Mais alguma coisa?'; }
   };
   const tome = () => loja('Tomé', 'Fruta, chá e mel, tudo fresco. Só não me pergunte o caminho de volta.');
   const jatoba = async () => {
@@ -364,7 +368,7 @@ export function ligaMundo({ bg, busca, folhas, retratos, tintas }) {
   const barco = async () => { const la = estado.lugar === 'vila' ? 'estrada' : 'vila'; diz(la === 'vila' ? 'Voltar de barco para a vila?' : 'Atravessar para a Estrada do Barreiro?'); if (await escolhe([{ t: 'Embarcar', ico: 'barco', som: 'barco', cl: 'acao', v: 1 }, { t: 'Ficar', ico: 'voltar', cl: 'aux', v: 0 }], 'tres')) { if (await entra(la, la === 'vila' ? [14.4, -5.4] : null)) guarda(); } };
   const lampiao = async () => { diz('A luz é boa e a grama é macia. Descansar aqui?', '', 'O time se recupera, e os bichinhos do mato voltam para os lugares deles.'); if (await escolhe([{ t: 'Descansar', ico: 'descansar', cl: 'acao', v: 1 }, { t: 'Agora não', ico: 'voltar', cl: 'aux', v: 0 }], 'tres')) { void som.vinheta('descanso'); descansa(); nasce(); veu = 1; guarda(); } };
   const tronco = async () => {
-    const f = estado.time.find((x) => x.forma); if (!f && !estado.tronco) { diz('Nogueiral fica adiante, mas um tronco fechou o caminho. Você empurra, e ele nem se mexe.', estado.heroi.nome, 'Com a força de um Feito evoluído, talvez.'); await segue(); return; }
+    const f = estado.time.find((x) => Object.keys(x.formas).length); if (!f && !estado.tronco) { diz('Nogueiral fica adiante, mas um tronco fechou o caminho. Você empurra, e ele nem se mexe.', estado.heroi.nome, 'Com a força de um Feito evoluído, talvez.'); await segue(); return; }
     if (!estado.tronco) { diz(`${R.nomeDe(f)} põe o ombro no tronco. Você empurra junto. Ele range, rola um palmo, e abre uma passagem.`); som.toca('rola'); await segue(); estado.tronco = true; guarda(); }
     await passa(M.passagens[0]);
   };
@@ -441,7 +445,7 @@ export function ligaMundo({ bg, busca, folhas, retratos, tintas }) {
     botoes([...estado.time.map((f, i) => ({ t: R.nomeDe(f), nv: f.nivel, foto: R.figDe(f), barra: R.vidaDe(f) / R.vidaMax(f), s: `${R.vidaDe(f)}/${R.vidaMax(f)}`, el: R.dados(f).el, v: i })), ...(perto ? [{ t: perto.rot, s: document.documentElement.classList.contains('toque') ? '' : 'Espaço, ou clique aqui', ico: ICO_DE.find(([q]) => q.test(perto.rot))[1], cl: 'acao ouro', v: 'acao' }] : [])], (v) => { if (v === 'acao') void faz(perto?.fala, perto); else void faz(() => abreMenu(v)); }, 'mundo');
   };
   const faz = async (f, quem) => { if (!f || !livre) return; livre = false; pintaHud(); tec.clear(); dedo = null; for (const a of [eu, ...parceiros]) a.anda = false; if (quem?.fig !== undefined) { vira(quem, eu); vira(eu, quem); } limpa(); await f(); if (modo === 'mundo') { livre = true; painel(true); } };
-  const abreMenu = async (i, aba) => { const v = await menuJogo({ estado, boneco, lugar: M.nome, i, aba, guarda }); pintaHud(); if (v === 'inicio') { estado.pos = [eu.x, eu.y]; guarda(); void menu(); } };
+  const abreMenu = async (i, aba) => { const v = await menuJogo({ estado, boneco, lugar: M.nome, i, aba, guarda }); for (const b of parceiros) if (b.ref && b.fig !== R.figDe(b.ref)) { b.fig = R.figDe(b.ref); b.r = corpo(b.fig)[0]; } pintaHud(); if (v === 'inicio') { estado.pos = [eu.x, eu.y]; guarda(); void menu(); } };
   addEventListener('keydown', (e) => { if (e.code === 'KeyM' && livre && !e.repeat && !e.ctrlKey && !e.metaKey) { e.preventDefault(); void faz(() => abreMenu(0)); } });
 
   // ── a luta, aqui mesmo: acha um lugar limpo, some com todo mundo e põe cada um na posição ──
@@ -563,7 +567,7 @@ export function ligaMundo({ bg, busca, folhas, retratos, tintas }) {
   const BAU = [['...kkkkkkkkkkkk...', '..kwyoooooooywk...', '.kwoyoooooooyook..', '.kooyoooooooyook..', '.kooyoooooooyook..', 'kkkkkkkkkkkkkkkkk.', 'kddyddkyykddydddk.', 'kooyookyykooyoook.', 'kooyoookkoooyoook.', 'kooyooooooooyoook.', 'kddydddddddddyddk.', '.kkkkkkkkkkkkkkk..'], ['..kkkkkkkkkkkkk...', '.kddyddddddddydk..', '.kddyddddddddydk..', '.kkkkkkkkkkkkkkk..', 'knnnnnnnnnnnnnnnk.', 'knnnnnnnnnnnnnnnk.', 'kkkkkkkkkkkkkkkkk.', 'kooyoooooooyooook.', 'kooyoooooooyooook.', 'kooyoooooooyooook.', 'kddydddddddyddddk.', '.kkkkkkkkkkkkkkk..']], CORB = { k: [28, 16, 36], w: [232, 164, 104], o: [184, 108, 56], d: [124, 66, 40], y: [255, 206, 74], n: [44, 24, 40] };
   const sacode = (i) => { const n = Math.floor(T * 22) * 2 + i; return ((Math.sin(n * 127.1) * 43758.5) % 1); }; // o tremor anda em passos, 22 por segundo
   // ── O PÉ NO CHÃO ── a figura de um sprite que se vai pintar: folha, começo do quadro e se está espelhada
-  const figura = (b) => { const t = b.at, fig = t?.fig ?? b.fig, fe = b === eu && eu.festa != null, F = t ? folhas.at(t.quadro >= 100 ? -3 : -1) : fe ? folhas.at(-2) : folhas[(fig / 6) | 0]; return [F, (t ? (t.quadro ?? 0) % 100 : fe ? FESTA[Math.floor((T - eu.festa) * 17.6 * luta.vel) % FESTA.length] : quadro(b)) * C, (t ? R.linhaDe(fig) : fe ? fig : (fig % 6) * 8 + b.d) * C, !!t && (b.vira ?? false) !== !!b.espelho]; };
+  const figura = (b) => { const t = b.at, fig = t?.fig ?? b.fig, fe = b === eu && eu.festa != null, F = t ? folhas.at(t.quadro >= 100 ? -3 : -1) : fe ? folhas.at(-2) : folhas[(raiz_(fig) / 6) | 0]; return [F, (t ? (t.quadro ?? 0) % 100 : fe ? FESTA[Math.floor((T - eu.festa) * 17.6 * luta.vel) % FESTA.length] : quadro(b)) * C, (t ? R.linhaDe(fig) : fe ? fig : (raiz_(fig) % 6) * 8 + b.d) * C, !!t && (b.vira ?? false) !== !!b.espelho]; };
   // onde cada quadro encosta no chão: `baixo` = a última linha pintada de cada coluna, se for pé; `pes` = [meio, linha, metade da largura] de cada pé; `fatias` = [linha, começo, fim] do corpo, para a sombra
   const apoios = new Map(), apoio = (F, fx, fy) => {
     F.n ??= folhas.indexOf(F); const k = F.n * 1e8 + fy * 1e4 + fx; let a = apoios.get(k); if (a) return a; const b = new Int16Array(C).fill(-1); let m = 0; for (let i = 0; i < C; i++) for (let j = C - 1; j >= 40; j--) if (F.ix[(fy + j) * F.w + fx + i]) { b[i] = j; if (j > m) m = j; break; }
@@ -577,7 +581,7 @@ export function ligaMundo({ bg, busca, folhas, retratos, tintas }) {
   const sombras = (o, ord, X, Y, esc) => {
     const { W, zv: Z } = M, sol = !M.interior && !M.escuro && !noite; if (!masc || masc.length !== VW * VH) { masc = new Uint8Array(VW * VH); tocados = new Int32Array(VW * VH); } nt = 0;
     for (const [b, bx, by] of ord) {
-      const t = b.at, [F, fx, fy, inv] = figura(b), al = b.some * (t?.some ?? 1); if (al < 0.05) continue; const voa = VOA.has(t?.fig ?? b.fig), pulo = (t?.pulo ?? 0) + (b.salta ? Math.round(Math.abs(Math.sin(T * 5 + b.fig)) * 6) : 0), cx = Math.round(bx), cy = Math.round(by), base = 100 - (0.6123724 * (b.x - b.y) + 0.5 * b.z), A = apoio(F, fx, fy);
+      const t = b.at, [F, fx, fy, inv] = figura(b), al = b.some * (t?.some ?? 1); if (al < 0.05) continue; const voa = VOA.has(raiz_(t?.fig ?? b.fig)), pulo = (t?.pulo ?? 0) + (b.salta ? Math.round(Math.abs(Math.sin(T * 5 + b.fig)) * 6) : 0), cx = Math.round(bx), cy = Math.round(by), base = 100 - (0.6123724 * (b.x - b.y) + 0.5 * b.z), A = apoio(F, fx, fy);
       const pinga = (wx, wy, v, folga = 0.3) => { const p = wx - X, q = wy - Y; if (p < 0 || q < 0 || p >= VW || q >= VH) return; const d = base + ((cy - wy) / (PPM * 0.5)) * 0.8660254, z = Z[wy * W + wx]; if (z < d - folga || z > d + 0.7) return; const e = q * VW + p, u = masc[e]; if (v > u) { masc[e] = v; if (!u && masc[e]) tocados[nt++] = e; } };
       // cada linha do corpo vira uma fatia redonda deitada no chão: a sombra tem o volume dele, e não só o recorte
       if (sol) for (const [j, i0, i1] of A.fatias) { const h = Math.max(0, PISO - j) + pulo, m = (i0 + i1) / 2, l = (i1 - i0 + 1) / 2, r = Math.max(1.2, l * 0.4 * Math.min(1, h / 9)), x = cx - C / 2 + (inv ? C - 1 - m : m) + h * SOL[0], y = cy + Math.max(j, PISO) - CHAO - h * SOL[1] - r * 0.5; for (let q = -Math.ceil(r); q <= r; q++) { const w = l * Math.sqrt(Math.max(0, 1 - (q / (r + 0.3)) ** 2)), wy = Math.round(y + q); if (wy < Y || wy >= Y + VH) continue; const d = base + ((cy - wy) / (PPM * 0.5)) * 0.8660254, a = Math.max(X, Math.round(x - w)), f = Math.min(X + VW - 1, x + w), lz = wy * W, le = (wy - Y) * VW - X; for (let wx = a; wx <= f; wx++) { const e = le + wx; if (masc[e]) continue; const z = Z[lz + wx]; if (z < d - 0.3 || z > d + 0.7 || (al < 1 && ((wx * 7 + wy * 3) & 7) / 8 >= al)) continue; masc[e] = 150; tocados[nt++] = e; } } }
@@ -632,11 +636,11 @@ export function ligaMundo({ bg, busca, folhas, retratos, tintas }) {
     if (caneca) { const [a, b] = proj(caneca[0], caneca[1], M.alt(caneca[0], caneca[1]) ?? 0); CANECA.forEach((l, j) => [...l].forEach((c, i) => { const p = Math.round(a) - 4 + i - X, q = Math.round(b) - 6 + j - Y; if (c !== '.' && p >= 0 && q >= 0 && p < VW && q < VH) poe(o, q * VW + p, ...CORC[c], 1); })); }
     for (const f of po) { const [a, b] = proj(f.x, f.y, f.z), k = f.t / 0.45, r = 1 + Math.round(k * 2); for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const p = Math.round(a + f.s) + i - X, q = Math.round(b - k * 5) + j - Y; if (i * i + j * j > r * r || p < 0 || q < 0 || p >= VW || q >= VH) continue; poe(o, q * VW + p, 240, 224, 190, 0.55 * (1 - k)); } }
     for (const [b, bx, by] of ord) {
-      const t = b.at, fig = t?.fig ?? b.fig, fe = b === eu && eu.festa != null, F = t ? folhas.at(t.quadro >= 100 ? -3 : -1) : fe ? folhas.at(-2) : folhas[(fig / 6) | 0], P = fig < 2 ? F.palH : F.pal, sm = b.some * (t?.some ?? 1), claro = t?.branco > 0 && (t.branco > 1 || Math.floor(T * 22) % 2), pulo = (t?.pulo ?? 0) + (b.salta ? Math.round(Math.abs(Math.sin(T * 5 + fig)) * 6) : 0), ox = Math.round(bx) - C / 2, oy = Math.round(by) - CHAO - pulo, noChao = pulo < 3 && !VOA.has(fig), fx = (t ? (t.quadro ?? 0) % 100 : fe ? FESTA[Math.floor((T - eu.festa) * 17.6 * luta.vel) % FESTA.length] : quadro(b)) * C, fy = (t ? R.linhaDe(fig) : fe ? fig : (fig % 6) * 8 + b.d) * C, base = 100 - (0.6123724 * (b.x - b.y) + 0.5 * b.z); let vistos = 0, tapados = 0;
+      const t = b.at, fig = t?.fig ?? b.fig, fe = b === eu && eu.festa != null, F = t ? folhas.at(t.quadro >= 100 ? -3 : -1) : fe ? folhas.at(-2) : folhas[(raiz_(fig) / 6) | 0], P = palDe(F, fig), sm = b.some * (t?.some ?? 1), claro = t?.branco > 0 && (t.branco > 1 || Math.floor(T * 22) % 2), pulo = (t?.pulo ?? 0) + (b.salta ? Math.round(Math.abs(Math.sin(T * 5 + fig)) * 6) : 0), ox = Math.round(bx) - C / 2, oy = Math.round(by) - CHAO - pulo, noChao = pulo < 3 && !VOA.has(raiz_(fig)), fx = (t ? (t.quadro ?? 0) % 100 : fe ? FESTA[Math.floor((T - eu.festa) * 17.6 * luta.vel) % FESTA.length] : quadro(b)) * C, fy = (t ? R.linhaDe(fig) : fe ? fig : (raiz_(fig) % 6) * 8 + b.d) * C, base = 100 - (0.6123724 * (b.x - b.y) + 0.5 * b.z); let vistos = 0, tapados = 0;
       const inv = !!t && (b.vira ?? false) !== !!b.espelho;
       for (const v of t?.vulto ?? []) { // o vulto de quem passa depressa: o mesmo desenho, em pontinhos claros que somem
         const k = 1 - v.t / 0.17, G = folhas.at(v.quadro >= 100 ? -3 : -1), gx = (v.quadro % 100) * C, ex = (inv ? -1 : 1) * (Math.abs(v.ex) < 0.1 ? 0.1 : v.ex), co = Math.cos(v.gi), se = Math.sin(v.gi), hc = R.alturaDe(fig) * 0.44 * v.ey, cx = Math.round(bx - t.ox + v.ox), cy = Math.round(by - t.oy + v.oy) - v.pulo;
-        for (let j = -78; j <= 22; j++) for (let i = -56; i <= 56; i++) { if ((cx + i + cy + j) & 1 || BAYER4[(((cy + j) & 3) << 2) | ((cx + i) & 3)] / 16 > k * 0.9) continue; const u = i + 0.5, w = j + 0.5 + hc, x = (u * co + w * se) / ex + C / 2, y = (-u * se + w * co - hc) / v.ey + CHAO; if (x < 0 || y < 0 || x >= C || y >= C) continue; const n = G.ix[(fy + Math.floor(y)) * G.w + gx + Math.floor(x)]; if (!n) continue; const p = cx + i - X, q = cy + j - Y; if (p < 0 || q < 0 || p >= VW || q >= VH) continue; const e = (q * VW + p) * 4, c = G.pal; o[e] = o[e] * 0.3 + c[n * 3] * 0.35 + 88; o[e + 1] = o[e + 1] * 0.3 + c[n * 3 + 1] * 0.35 + 88; o[e + 2] = o[e + 2] * 0.3 + c[n * 3 + 2] * 0.35 + 88; }
+        for (let j = -78; j <= 22; j++) for (let i = -56; i <= 56; i++) { if ((cx + i + cy + j) & 1 || BAYER4[(((cy + j) & 3) << 2) | ((cx + i) & 3)] / 16 > k * 0.9) continue; const u = i + 0.5, w = j + 0.5 + hc, x = (u * co + w * se) / ex + C / 2, y = (-u * se + w * co - hc) / v.ey + CHAO; if (x < 0 || y < 0 || x >= C || y >= C) continue; const n = G.ix[(fy + Math.floor(y)) * G.w + gx + Math.floor(x)]; if (!n) continue; const p = cx + i - X, q = cy + j - Y; if (p < 0 || q < 0 || p >= VW || q >= VH) continue; const e = (q * VW + p) * 4, c = palDe(G, fig); o[e] = o[e] * 0.3 + c[n * 3] * 0.35 + 88; o[e + 1] = o[e + 1] * 0.3 + c[n * 3 + 1] * 0.35 + 88; o[e + 2] = o[e + 2] * 0.3 + c[n * 3 + 2] * 0.35 + 88; }
       }
       if (t && (t.gi || t.ex !== 1 || t.ey !== 1)) { // o corpo gira, estica ou vira: cada ponto da tela busca o seu ponto no desenho (o pé é o eixo do tamanho; a barriga, o do giro)
         const ex = (inv ? -1 : 1) * (Math.abs(t.ex) < 0.1 ? 0.1 : t.ex), ey = t.ey, co = Math.cos(t.gi), se = Math.sin(t.gi), hc = R.alturaDe(fig) * 0.44 * ey, cx = Math.round(bx), cy = Math.round(by) - pulo, R0 = 66;
