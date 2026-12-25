@@ -3,7 +3,8 @@
 // e quanto custa testar. E a constelação C12.
 // Uso: node tools/verify_c6_vistacansada.mjs [--curto] (sem a lista)
 import { readFileSync } from 'node:fs';
-import { chega as anda, vocabulario } from './entao_modelo.mjs';
+import { confere } from './c6_lingua.mjs';
+import { chega as anda } from './entao_modelo.mjs';
 import { lerSala6, min, planta6 } from './nao_modelo.mjs';
 import { dita, escuro, fechaC12, simbolos, tapa, tapaCorpo } from '../src/scene/sombraRegra.js';
 
@@ -213,20 +214,44 @@ console.log('── a constelação C12 (a gema 2) ──');
   if (SOL) check(C.grupos.every((g, i) => !vis[i].includes(SOL)), 'com a porta resolvida, nenhum dos dois se vê inteiro: uma coisa não dá a outra');
   const ini = res.find((q) => q.k.b.every((v, i) => v === S.biombos[i].comeca) && !q.k.r.length && !q.k.c);
   check(C.grupos.every((g, i) => !vis[i].includes(ini)), 'nem no começo');
+  // sem a palavra ESCURO na lousa, a gema tem de se achar pelo que se vê: a sombra do corpo, no caminho da escada à lousa, mostra um pedaço das linhas
+  {
+    const p0 = [DEG.xLow + 0.4, (PAT[1] + PAT[3]) / 2];
+    const p1 = [C.lousa.x, Z1 - 1.2];
+    let mais = 0;
+    for (let t = 0; t <= 1; t += 0.01) {
+      const q = [p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t];
+      mais = Math.max(mais, ...C.grupos.map((g) => escuro({ ...L(ini.k), corpo: q }, ex, g.z, larg)));
+    }
+    check(mais >= 0.4, `no começo, de quem vai da escada direto à lousa, a sombra do próprio corpo descobre ${Math.round(mais * 100)} % de um dos grupos: a faixa do leste mostra-se sozinha`);
+  }
   check(fechaC12(C, C.grupos.map((g) => new Set(g.pontos))) && !fechaC12(C, C.grupos.map((g) => new Set([0, 1, 2, 3, 4, 5, 6, 7, 8].filter((n) => !g.pontos.includes(n))))) && !fechaC12(C, [...C.grupos].reverse().map((g) => new Set(g.pontos))), 'a lousa quer os pontos (não o que está escrito) e nesta ordem');
   check(true, `ao acaso, uma lousa em ${(2 ** 18).toLocaleString('pt-BR')}; por dois glifos quaisquer do léxico, uma em ~${(100 * 99).toLocaleString('pt-BR')}`);
   check(Math.abs(C.grupos[0].z - C.grupos[1].z) >= larg + 0.6 && C.grupos.every((g) => g.z - larg / 2 > C.faixa[0] && g.z + larg / 2 < C.faixa[1]), 'os dois grupos cabem na faixa, separados');
 }
 console.log('── as palavras ──');
 {
-  const V = vocabulario();
-  // (ENTÃO e FOGO são faces do dado; NUNCA e SEMPRE, a s3 deste capítulo os ensina, um dentro do outro)
+  // (a lista e as provas: tools/c6_lingua.mjs; NUNCA lê-se quando se leem as duas metades, NÃO e SEMPRE)
   const usa = [...new Set([...S.faixa.palavras.map((p) => p.w), 'sempre', ...S.c12.titulo])];
-  const falta = usa.filter((w) => !['seguir', 'fogo', 'nunca', 'sempre'].includes(w) && !V.get(w)?.fortes);
-  check(!falta.length, `toda palavra da porta e da lousa já foi ensinada: ${usa.join(', ')}${falta.length ? ` (faltam ${falta})` : ''}`);
+  const desta = (sem) => confere(sem).find((s) => s.sala.startsWith('s9'));
+  check(!desta().falta.length && usa.every((w) => desta().pede.includes(w)), `toda palavra da porta e da lousa já foi ensinada: ${usa.join(', ')}${desta().falta.length ? ` (faltam ${desta().falta})` : ''}`);
+  check(desta('sempre').falta.join() === 'nunca,sempre', 'e é o achado do corredor que ensina SEMPRE: sem ele, faltariam SEMPRE e NUNCA');
+  // O ACHADO: no corredor da s8, que é o único caminho, antes da porta desta sala, à altura dos olhos, nas duas paredes
+  const A = S.sempre;
+  const s8 = planta6('Lá no Fundo');
+  const s9 = planta6('Vista Cansada');
+  const fim8 = s8.z - s9.z; // (a parede do sul da s8 é o 0 dela)
+  check(A.z[0] >= fim8 && A.z[1] <= Z0 - 0.45 && A.paredes.join() === [S.mundo.entrada.x - 0.95, S.mundo.entrada.x + 0.95].join() && A.chao === S.patamar.y, `está no corredor entre as duas salas (z ${A.z.join(' a ')}, a s8 acaba em ${fim8}), nas duas paredes, à vista de quem vem e de quem volta`);
+  const [h0, h1] = [A.base, A.letra[0] + A.letra[1] * 0.65];
+  check(h0 > 0.6 && h1 < 2.65 && Math.abs((h0 + h1) / 2 - 1.62) < 0.25 && A.letra[0] - A.letra[1] / 2 > A.base + A.alto + 0.08 && A.letra[1] >= 0.4, `à altura dos olhos: do chão, de ${h0} a ${h1.toFixed(2)} m, com a letra de ${A.letra[1]} m`);
+  const larg = A.pedra.length * A.quadro;
+  check(A.pedra.length >= 5 && larg > A.z[1] - A.z[0] + 0.3 && A.pedra.every((h, i) => !i || h < A.pedra[i - 1]) && A.pedra.at(-1) === 0, 'o friso sai cortado nas duas pontas (não acaba); a pedra gasta-se até sumir, e quem anda é igual em todos');
+  const arte = readFileSync(new URL('../src/scene/rooms/c6sempre.ts', import.meta.url), 'utf8').split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
+  check((arte.match(/words:/g) ?? []).length === 1 && /words: \[S\.palavra\]/.test(arte) && !/nunca|atravessar|light\(|fogo|brasa/i.test(arte), 'ali só há uma palavra, e nem NÃO, nem NUNCA, nem luz, nem fogo');
+  check(S.c12.titulo.join(' ') === 'ninguem dizer nome conf' && !S.c12.titulo.some((w) => ['escuro', 'luz', 'fogo', 'ver', 'ler', 'lugar', 'atras'].includes(w)), 'a frase da lousa não diz onde nem como se lê');
   const todas = [...usa, ...S.laminas.flatMap((l) => l.palavras)];
   check(!todas.some((w) => ['quente', 'lancar', 'casa', 'voce', 'perg', 'denovo', 'crime', 'pena', 'condenado', 'sentenca', 'escrivao'].includes(w)), 'nem QUENTE (o título), nem LANÇAR, CASA, VOCÊ ou o que é da acusação');
-  check(/ctx\.eco\.clear\(\)/.test(codigo) && /ctx\.nao\.limpar\(\)/.test(codigo) && /semMusica: true/.test(codigo), 'a sala limpa o eco e o NÃO ao recomeçar, e não tem música');
+  check(/ctx\.eco\.clear\(\)/.test(codigo) && /ctx\.nao\.limpar\(\)/.test(codigo) && /ambience: /.test(codigo) && /export (function|const) osFogos\b[^]*?semMusica: true/.test(readFileSync(new URL('../src/scene/rooms/c6som.ts', import.meta.url), 'utf8')), 'a sala limpa o eco e o NÃO ao recomeçar, e não tem música');
 }
 console.log('── a régua ── I 3 · O 3 · M 2 · Inf 3 · F 3 = 14, faixa 4');
 console.log(fail ? '\nFALHOU' : '\nOK');

@@ -207,7 +207,7 @@ console.log('── as palavras ──');
   const falta = usa.filter((w) => w !== 'seguir' && !V.get(w)?.fortes); // (ENTÃO é a face 5)
   check(!falta.length, `toda palavra da porta e dos cochos já foi ensinada: ${usa.join(', ')}${falta.length ? ` (faltam ${falta})` : ''}`);
   check(!usa.includes('grande') && !usa.includes('lancar') && !usa.includes('casa') && !S.laminas.some((l) => l.palavras.includes('lancar') || l.palavras.includes('casa')), 'nem GRANDE (o título), nem LANÇAR, nem CASA');
-  check(/nao: true/.test(codigo) && /ctx\.eco\.clear\(\)/.test(codigo) && /semMusica: true/.test(codigo), 'a sala limpa o eco e o NÃO ao recomeçar, e não tem música');
+  check(/nao: true/.test(codigo) && /ctx\.eco\.clear\(\)/.test(codigo) && /ambience: /.test(codigo) && /export (function|const) arDoCampo\b[^]*?semMusica: true/.test(readFileSync(new URL('../src/scene/rooms/c6som.ts', import.meta.url), 'utf8')), 'a sala limpa o eco e o NÃO ao recomeçar, e não tem música');
 }
 console.log(`── a régua ── I 3 · O 2 · M 3 · Inf 2 · F 3 = 13, faixa 4`);
 console.log(fail ? '\nFALHOU' : '\nOK');

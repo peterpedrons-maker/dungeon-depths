@@ -232,7 +232,7 @@ ORC = {
     'folhas dela': [('5', 'p45, no caminho'), ('13', 'p46, no caminho')],
     'Escrivão': [('8', 'ao fundo, escrevendo'), ('14', 'frente a frente')],
     'perguntas do dado': [('3', 'NÃO (corredor 3→4)'), ('5', 'VIDA (corredor 5→6)')],
-    'achados de palavra': [('3', 'CONDENADO, e as palavras com NÃO dentro: SEM, FORA'), ('5', 'VIDA'), ('7', 'FECHAR e QUEBRAR'), ('11', 'DENTRO')],
+    'achados de palavra': [('3', 'CONDENADO, e as palavras com NÃO dentro: SEM, FORA'), ('5', 'VIDA'), ('7', 'FECHAR e QUEBRAR'), ('9', 'SEMPRE (corredor 8→9)'), ('11', 'DENTRO')],
     'respiros': [('5', ''), ('8', ''), ('13', '')],
     'momentos do Contador': [('8', 'fala pela única vez sem número'), ('5', 'o sino: a 4ª história, o Juiz (na cidade)'), ('6', 'o sino: a 5ª história, os cinco (na cidade)')],
     'ecos': [('1', 'ralos; atravessam as lâminas'), ('2', 'idem'), ('6', 'peça'), ('10', 'parados'), ('12', 'os últimos do jogo')],

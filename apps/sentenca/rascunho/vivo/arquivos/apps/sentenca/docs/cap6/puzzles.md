@@ -470,6 +470,14 @@ UM ZERO, LANÇAR, CASA com DADO, ELE, NÃO, BOATO e CONFIRMADO caem todos em «q
 - Nenhuma luz mais forte nela: quem a mostra é o dedo dele.
 
 ## 10. s9 · «Vista Cansada» («Dor de Cabeça») · luz e escuro · faixa 4 · `tools/verify_c6_vistacansada.mjs`
+### 10.0 Antes dela: o achado de SEMPRE, no corredor da s8 para a s9
+A porta pede NUNCA = NÃO + SEMPRE, e SEMPRE nunca tinha sido ensinada (o `narrador`, 25/12). Agora há um friso em relevo, igual nas duas paredes do corredor (`rooms/c6sempre.ts`), com a palavra **SEMPRE** por cima.
+- **A figura:** alguém anda, o mesmo passo em todos os quadros, no sentido de quem vai para a s9. Ao lado dele, uma pedra em pé gasta-se de quadro em quadro, até não haver nada. O friso sai cortado nas duas pontas: não começa nem acaba.
+- **Por que não só três quadros iguais** (a proposta do `narrador`): iguais, também poderiam dizer IGUAL ou MUITOS. Com a pedra a gastar-se, vê-se que o tempo passa e que aquilo não muda. O gesto é andar, e IR ele já sabe ler: a palavra não é o gesto.
+- **Vê-se sempre:** o corredor é o único caminho, tem 1,9 m de largura, e o friso está dos dois lados, à altura dos olhos, para quem vem e para quem volta.
+- **Não mostra** o NÃO, nem NUNCA, nem luz, nem fogo. Que NUNCA é o avesso, ele deduz, como fez com SEM e FORA na s3. O dado quica nele, como no mural da s5.
+- **O que a arte não pode mudar:** quem anda, igual em todos os quadros; a pedra cada vez menor, pela ordem do caminho; os quadros cortados nas pontas; uma palavra só; a laje a sair 6 cm da parede, por cima do revestimento do corredor da s8 (com menos, a palavra some de frente). A pessoa é qualquer um: nada nela lembra o Escrivão.
+
 A conta da sombra é um arquivo só (`src/scene/sombraRegra.js`), usado pela sala e pelo verificador; `src/scene/sombraLuz.ts` faz a mesma conta na placa de vídeo, para desenhar a sombra e a cal.
 
 ### 10.1 O que se vê
@@ -500,10 +508,12 @@ Paradas dos biombos, a contar da ponta do norte (o 1º e o 3º, que correm de no
 5. A parede diz **SEMPRE ABRIR PORTA CONFIRMADO**. **Tente abrir.**
 
 ### 10.5 A gema 2: a constelação C12
-Na parede do **leste**, outra faixa lisa, também em cal: três linhas brancas, partidas em alguns lugares, em dois grupos. Na parede do sul, uma lousa com duas palavras de nove furos, todos tapados de branco, e por cima **ESCURO DIZER
+Na parede do **leste**, outra faixa lisa, também em cal: três linhas brancas, partidas em alguns lugares, em dois grupos. Na parede do sul, uma lousa com duas palavras de nove furos, todos tapados de branco, e por cima **NINGUÉM DIZER
 NOME CONFIRMADO**. **O que não está escrito são os pontos:** onde a linha branca falta, o furo fica sem tampão.
 - O **1º grupo** (o do norte) lê-se com o 2º biombo na 2ª parada, o 3º na 1ª, e riscados o braseiro do meio (−2; −6,5) e o do leste (3,5; −4). Tire os tampões: em cima, **o da direita**; no meio, **o da esquerda**; embaixo, **o da esquerda**.
 - O **2º grupo** lê-se com o 2º biombo na 1ª parada, e riscados o do sul (−1; −3) e o do leste. Tire os tampões: em cima, **o da direita**; no meio, **o do centro e o da direita**; embaixo, **o da direita**.
+- **A frase da lousa** era ESCURO DIZER NOME CONFIRMADO, e dizia onde se lê (o `narrador`, 25/12). Sem ela, a gema acha-se pelo que se vê: a faixa do leste é irmã da outra; quem vai da escada direto à lousa descobre com a própria sombra
+  até 71 % de um dos grupos; as falhas caem em três linhas e três colunas, como os furos; há dois grupos e duas palavras. E NINGUÉM DIZER NOME diz a coisa certa: o nome é o que não está escrito.
 - Os dois certos, o nicho ao lado abre-se sozinho. A lousa abre em painel (toque, mouse, direcional).
 - **Uma coisa não dá a outra:** com a porta resolvida nenhum dos grupos se vê inteiro, nem no começo. Aberta a porta, o braseiro frio torna a apagar-se: quem resolve a porta antes não perde a gema.
 
@@ -531,11 +541,12 @@ Nos 80 arranjos dos biombos, com as lâminas de pé, vai-se à porta, a cada bra
 ### 10.9 O que a arte não pode mudar
 - O lugar e a largura de tudo o que tapa a luz, dos braseiros e da faixa: a resposta é geometria. Nada novo entre um fogo e a parede do oeste ou do leste acima de 1,45 m.
 - **Nenhuma outra luz forte:** o jogador tem de ver de que fogo vem cada sombra, no chão e nas faixas.
+- As duas faixas (a do oeste e a do leste) com a mesma cara: é por serem irmãs que ele procura letra na segunda.
 - As faixas lisas, sem nada escrito nem desenhado; os biombos lisos (com escrita seriam riscáveis).
 - Os trilhos à vista de ponta a ponta. O frio lê-se como braseiro apagado, não como enfeite.
 
 ### 10.10 O orçamento
-**Feito:** a gema 2 (C12); a frase que só se lê onde o fogo não está; o braseiro que se risca (`rooms/c6fogo.ts`), pronto para outras salas. A planta não lhe dá folha, furo nem pensamento.
+**Feito:** o achado de SEMPRE, no corredor da s8; a gema 2 (C12); a frase que só se lê onde o fogo não está; o braseiro que se risca (`rooms/c6fogo.ts`), pronto para outras salas. A planta não lhe dá folha, furo nem pensamento.
 
 ## 11. s10 · «Mal Contado» («Cemitério de Elefantes») · a corrente da Casa · faixa 4 · `tools/verify_c6_malcontado.mjs`
 A conta é `src/scene/contaRegra.js`; a luz que corre é a do ENTÃO (`entaoRegra.js`), com o corte do §0.

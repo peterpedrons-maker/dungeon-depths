@@ -7,7 +7,7 @@ const p = await (await b.newContext({ viewport: { width: +(process.env.VW || 960
 await p.addInitScript(() => { const g = Storage.prototype.getItem; const q = JSON.stringify(Object.fromEntries(Array.from({ length: 40 }, (_, k) => [`q${k}`, { tries: 1, ok: true, wait: false }]))); Storage.prototype.getItem = function (k) { return /quiz/.test(k) ? q : g.call(this, k); }; });
 if (process.env.QUAL !== '0') await p.addInitScript((q) => localStorage.setItem('mdd-config-v1', JSON.stringify({ quality: q, shadows: (window.__q2 ?? 'altas') })), process.env.QUAL ?? 'alta');
 p.on('pageerror', (e) => console.log('ERRO', e.message.slice(0, 400)));
-await p.goto(`http://127.0.0.1:5351/?cap6=1&ir=${process.env.IRP ?? 'corrente'}&titulo=0&intro=0&splash=0&lang=pt`, { waitUntil: 'domcontentloaded' });
+await p.goto(`http://127.0.0.1:5321/?cap6=1&ir=${process.env.IRP ?? 'corrente'}&titulo=0&intro=0&splash=0&lang=pt`, { waitUntil: 'domcontentloaded' });
 await p.waitForFunction(() => window.__mdd?.nao && window.__mdd.boot().mode === 'play', null, { timeout: 240000 });
 await p.waitForTimeout(6000);
 await p.addStyleTag({ content: 'body *:not(canvas):not(:has(canvas)){visibility:hidden!important}' });

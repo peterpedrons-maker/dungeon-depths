@@ -17,6 +17,7 @@ import { aceita as querem, comeca, leva, vazia, type Braco } from '../contaRegra
 import { c4Mats, solido } from './c4kit';
 import { olhaPara } from './c5kit';
 import { comeca6, frase, lamina, mats6, TEMA6, type LaminaDef } from './c6kit';
+import { arDoCampo, daMaquina, oPeso } from './c6som';
 import type { Box, Ctx, Parada, Rect, Riscavel, Room } from '../types';
 import { T } from '../../i18n';
 
@@ -239,7 +240,7 @@ export function buildC6MalContado(ctx: Ctx): Room {
   poe();
   const age = (b: Braco & { p: number[] }, i: number) => {
     const n = leva(b, conta);
-    ctx.sfx('plate', undefined, V(b.p[0], 0, b.p[1]));
+    if (!n && !solved) ctx.sfx('lugar4', 'c6contaNada', V(b.p[0], 0, b.p[1]));
     if (!n || solved) return;
     conta = n;
     const m = reserva.find((q) => !q.visible);
@@ -247,6 +248,7 @@ export function buildC6MalContado(ctx: Ctx): Room {
       m.visible = true;
       m.position.copy(rotas[i][0]);
       viajam.push({ m, r: rotas[i], t: 0, d: b.para < 0 ? 1.2 : 0.5 + rotas[i][1].distanceTo(rotas[i][2]) / 9, para: b.para });
+      ctx.sfx('lugar4', `c6contaBraco_${Math.round(10 * viajam[viajam.length - 1].d)}`, V(b.p[0], 0, b.p[1]));
     }
     poe();
   };
@@ -289,6 +291,8 @@ export function buildC6MalContado(ctx: Ctx): Room {
     if (z < PAS.z0 || z > PAS.z1 || x < DEG.x0) return 0;
     return x >= PAS.x0 ? PAS.y : Math.min(PAS.y, ((Math.floor((x - DEG.x0) / passo) + 1) * PAS.y) / DEG.n);
   };
+  const torre = V(px, 1, pz);
+  const dente = oPeso(ctx, torre);
   const calado = (i: number) => ctx.nao.naoE(`c${i}`); // i18n-ok (um id)
   const estado = () => ({ conta: conta.join(''), resolvida: solved });
   if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__c6conta = () => ({ ...estado(), falta: +falta.toFixed(2), batidas, aceita: querem(SALA, conta, calado), porta: doorK, viajam: viajam.length });
@@ -312,7 +316,7 @@ export function buildC6MalContado(ctx: Ctx): Room {
     fog: { color: '#0a0a0c', near: 20, far: 44 },
     ambient: { color: 0x9a9aa2, intensity: 1.7 },
     boxes: [...boxes, ...kit.boxes],
-    ambience: { size: () => 0.8, semMusica: true, quiet: true },
+    ambience: arDoCampo(SALA.ecos, PAS.y),
     surfaceAt: () => 'stone',
     eco: true,
     nao: true,
@@ -332,6 +336,7 @@ export function buildC6MalContado(ctx: Ctx): Room {
           if (querem(SALA, conta, calado)) {
             solved = true;
             ctx.sfx('door');
+            ctx.sfx('lugar4', 'c6contaPara', torre, daMaquina(ctx, torre));
           } else ctx.recusa();
         },
       },
@@ -360,12 +365,13 @@ export function buildC6MalContado(ctx: Ctx): Room {
           enche = -1;
           conta = comeca(SALA);
           poe();
-          ctx.sfx('stoneFall', undefined, V(0, 1, SALA.cochos[0].p[1]));
+          ctx.sfx('lugar4', 'c6contaEnche');
         }
+        dente(falta);
         if (falta <= 0) {
           falta += SALA.sino.cada;
           batidas++;
-          ctx.sfx('sino', undefined, V(px, 1, pz));
+          ctx.sfx('lugar4', ctx.nao.naoE('S') ? 'c6contaSurdo' : 'c6contaSino', torre, daMaquina(ctx, torre));
           ctx.entao.aconteceu('S');
           if (vazia(conta)) enche = SALA.sino.cada / 2; // (nada mais há para contar)
         }
@@ -382,7 +388,7 @@ export function buildC6MalContado(ctx: Ctx): Room {
         if (u < 1) continue;
         v.m.visible = false;
         viajam.splice(i, 1);
-        ctx.sfx(v.para < 0 ? 'stoneFall' : 'piece', undefined, v.r[3], v.para < 0 ? 1 : 0.6);
+        ctx.sfx('lugar4', v.para < 0 ? 'c6contaCampo' : 'c6contaCocho', v.r[3]);
         poe();
       }
       for (const l of laminas) l.anda(dt);

@@ -2863,7 +2863,7 @@ sudoeste; a 3 m, para de escrever. Nas seis casas ao lado dela, a giz: **VOCÊ E
 olhe a parede dela: a palavra que ela começa vira um ponto.
 
 ### Cap. 6, s9 — Vista Cansada, «Dor de Cabeça» (luz e escuro; faixa 4; `?cap6=1&ir=vistacansada`; `tools/verify_c6_vistacansada.mjs`)
-A frase da porta foi escrita em cal na faixa lisa do oeste, dos dois lados dela: **ACENDER FOGO ENTÃO NUNCA** | porta | **ABRIR PORTA CONFIRMADO**. Só se lê, e só vale, onde nenhum fogo chega. NUNCA são duas metades, NÃO e SEMPRE: o que abre é o NÃO à
+A frase da porta foi escrita em cal na faixa lisa do oeste, dos dois lados dela: **ACENDER FOGO ENTÃO NUNCA** | porta | **ABRIR PORTA CONFIRMADO**. Só se lê, e só vale, onde nenhum fogo chega. NUNCA são duas metades, NÃO e SEMPRE (SEMPRE aprende-se no friso do corredor que vem da s8): o que abre é o NÃO à
 luz e o SEMPRE no escuro.
 
 A solução:
@@ -2875,7 +2875,7 @@ A solução:
 
 Por quê: juntar sombra faz a parede dizer NUNCA ABRIR PORTA CONFIRMADO, e a Casa recusa. Falta luz só em cima do NÃO, e nenhum dos quatro fogos acesos a dá: dá-a o que está frio, pela lâmina riscada.
 
-**A gema 2 (a constelação C12):** na parede do leste, também em cal, três linhas brancas partidas, em dois grupos. O que falta nas linhas são os pontos. Na lousa do sul (ESCURO DIZER NOME CONFIRMADO), tire os tampões onde a linha branca falta.
+**A gema 2 (a constelação C12):** na parede do leste, também em cal, três linhas brancas partidas, em dois grupos. O que falta nas linhas são os pontos. Na lousa do sul (NINGUÉM DIZER NOME CONFIRMADO), tire os tampões onde a linha branca falta.
 1. O frio tem de estar apagado (aberta a porta, ele se apaga sozinho; antes dela, a argola recusa e o esfria).
 2. O grupo do norte: o biombo do meio na **2ª** parada, o do leste na ponta do norte; risque o braseiro do meio da sala e o do leste. **Palavra da esquerda:** em cima, o furo da direita; no meio, o da esquerda; embaixo, o da esquerda.
 3. O grupo do sul: o biombo do meio na ponta do oeste; risque o braseiro do sul e o do leste. **Palavra da direita:** em cima, o da direita; no meio, o do centro e o da direita; embaixo, o da direita.

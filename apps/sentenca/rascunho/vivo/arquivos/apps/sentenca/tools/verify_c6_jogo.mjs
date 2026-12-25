@@ -912,6 +912,9 @@ async function vistacansada() {
   // (a resposta; as paradas a contar de 0; cada coisa riscada, com o lugar de onde se arremessa)
   const R = { biombos: [2, 0, 0], frio: [5.5, -11.4], riscados: [['v1', [1.6, -11.5]], ['f1', [-2, -10.4]]], gema: { biombos: [2, 1, 0], riscados: [['f2', [-2, -8.6]], ['f4', [5.6, -4]]], ve: [4.6, -10.6, -12.5] } };
   await foto('s9_entrada');
+  // o achado de SEMPRE, no corredor que vem da s8: lê-se de quem chega
+  await vai(-2, -22.6, -2.4, 3.4, -18, 2);
+  ok(await ate((i) => window.__mdd.inscriptions()[i].some((q) => q.w === 'sempre' && q.read), i), 's9: no corredor, SEMPRE lê-se');
   await vai(-2.4, -9, -8, 1.5, -9);
   await page.waitForTimeout(600);
   await foto('s9_parede');

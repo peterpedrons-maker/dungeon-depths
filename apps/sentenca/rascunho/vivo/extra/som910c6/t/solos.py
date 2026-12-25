@@ -1,0 +1,16 @@
+from lib import *
+for k in('biombo','fogoCala','fogoVolta','fogoMorre','tampaoTira','tampaoPoe'):solo(k,a9,C(.3,k),secs=3)
+for i in range(5):solo(f'brasa{i}',a9,L(.3,f'c6brasa_{i}',.6),secs=1.5)
+solo('fundo9_perto',a9,[0,'fire',.6,0],secs=14,dry=False);solo('fundo9_longe',a9,[0,'fire',.2,0],secs=14,dry=False)
+solo('fundo10',a10,secs=20,dry=False)
+for k in('Dente_0','Dente_6','Sino','Braco_9','Braco_17','Nada','Cocho','Campo','Enche','Para'):solo('conta'+k,a10,L(.3,'c6conta'+k),secs=4)
+solo('c6campo',a10,L(.3,'c6campo'),secs=4)
+for r in(2,3):solo(f'chega{r}',a10,[.3,'entao','chega',0,r],secs=2);solo(f'passa{r}',a10,[.3,'entao','passa',0,r],secs=2)
+solo('chega0',a10,[.3,'entao','chega',0,0],secs=2)
+solo('luz',a10,[.3,'luz',3,0,0],secs=4)
+solo('sinoContador',a10,[.3,'play','sino',1,'a1',0],secs=5)
+solo('passo',a10,[.3,'steps','stone',2,.5],secs=2)
+o,c=ciclo(.5,[4,1,3,0]);solo('ciclo1',a10,*o,secs=13,dry=False)
+json.dump(S,open('solos.json','w'));print(len(S))
+A=[k for k in S if k not in('brasa2','brasa3','brasa4','contaBraco_17','fundo9_longe')]
+json.dump({k:S[k] for k in A[:17]},open('sa.json','w'));json.dump({k:S[k] for k in A[17:]},open('sb.json','w'))

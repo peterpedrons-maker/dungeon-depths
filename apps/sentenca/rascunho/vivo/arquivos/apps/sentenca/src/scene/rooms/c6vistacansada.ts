@@ -20,6 +20,8 @@ import { c4Mats, solido } from './c4kit';
 import { olhaPara } from './c5kit';
 import { comeca6, lamina, mats6, TEMA6, type LaminaDef } from './c6kit';
 import { fogo6 } from './c6fogo';
+import { achadoSempre, type Sempre } from './c6sempre';
+import { osFogos } from './c6som';
 import type { Box, Ctx, Interactable, Painel, PainelAlvo, Rect, Riscavel, Room } from '../types';
 import { T } from '../../i18n';
 
@@ -33,6 +35,7 @@ const SALA = {
   "caixa": {"X0":-8,"X1":8,"Z0":-18,"Z1":0},
   "mundo": {"origem":[86,140],"entrada":{"parede":"N","x":-2,"y":2},"saida":{"parede":"O","z":-10,"y":0}},
   "patamar": {"rect":[-3.4,-18,-0.6,-16],"y":2,"degraus":{"xLow":3.4,"n":9}},
+  "sempre": {"palavra":"sempre","paredes":[-2.95,-1.05],"z":[-21.35,-18.95],"chao":2,"base":0.7,"alto":0.72,"quadro":0.6,"pedra":[0.6,0.56,0.36,0.1,0],"letra":[1.86,0.42]},
   "faixa": {"y":1.5,"letra":0.7,"palavras":[{"w":"acender","z":-1.6},{"w":"fogo","z":-3.5},{"w":"seguir","z":-5.4},{"w":"nunca","z":-7.4},{"w":"abrir","z":-12.1},{"w":"porta","z":-14},{"w":"conf","z":-15.9}]},
   "fogos": [
     {"id":"f1","p":[-2,-13],"aceso":true},
@@ -52,7 +55,7 @@ const SALA = {
     {"id":"v2","eixo":"x","c":-3.5,"de":-8,"ate":-4,"alto":5,"palavras":["ninguem","contar","tempo"]}
   ],
   "argola": {"r":1.6,"de":[[-7.3,-10],[-6.6,-10],[-7.2,-9.4],[-7.2,-10.6],[-6.5,-9.5],[-6.5,-10.5]]},
-  "c12": {"faixa":[-13.9,-1],"y":1.6,"passo":0.45,"falha":0.2,"titulo":["escuro","dizer","nome","conf"],"lousa":{"x":4.6,"y":1.35,"larg":2.2,"vao":1.14,"passo":0.27,"furo":0.075},"nicho":[6.9,1.45,-0.02],"grupos":[{"w":"escrever","pontos":[2,3,6],"z":-12.5},{"w":"som","pontos":[2,4,5,8],"z":-6.2}]},
+  "c12": {"faixa":[-13.9,-1],"y":1.6,"passo":0.45,"falha":0.2,"titulo":["ninguem","dizer","nome","conf"],"lousa":{"x":4.6,"y":1.35,"larg":2.2,"vao":1.14,"passo":0.27,"furo":0.075},"nicho":[6.9,1.45,-0.02],"grupos":[{"w":"escrever","pontos":[2,3,6],"z":-12.5},{"w":"som","pontos":[2,4,5,8],"z":-6.2}]},
   "gema": "c12",
   "custo": {"empurrar":3,"riscar":4,"acender":5,"tentar":18,"pensar":1500}
 }; // fim da SALA
@@ -103,6 +106,9 @@ export function buildC6VistaCansada(ctx: Ctx): Room {
     solido(B, kit.slab, boxes, [], x, 0, PAT.z0, x + dp, y, PAT.z1);
     rects.push([x, PAT.z1 - 0.08, x + dp, PAT.z1, y]);
   }
+
+  // ══ O ACHADO DE SEMPRE ══ no corredor que vem da s8, antes da porta: a frase desta sala pede a palavra (c6sempre.ts)
+  boxes.push(...achadoSempre(kit, SALA.sempre as Sempre, M.rocha, M.clara, 7380));
 
   // ══ AS FAIXAS LISAS ══ a do oeste, dos dois lados da porta (a linha dela), e a do leste (as três linhas brancas)
   const faixaZ: [number, number][] = [[SALA.mundo.saida.z + 1.15, Z1 - 0.3], [Z0 + 0.3, SALA.mundo.saida.z - 1.15]];
@@ -243,7 +249,7 @@ export function buildC6VistaCansada(ctx: Ctx): Room {
       b.de = b.onde;
       b.onde += s;
       b.k = 0;
-      ctx.sfx('heavyDrag', undefined, V(b.g.position.x, 0.5, b.g.position.z));
+      ctx.sfx('cap6', 'biombo', V(b.g.position.x, 0.5, b.g.position.z));
     },
   }));
 
@@ -297,7 +303,7 @@ export function buildC6VistaCansada(ctx: Ctx): Room {
       else furos[g].add(k);
       tampas[g][k].visible = !furos[g].has(k);
       parado = 0;
-      ctx.sfx('piece', undefined, furoP(g, k), 0.7);
+      ctx.sfx('cap6', furos[g].has(k) ? 'tampaoTira' : 'tampaoPoe', furoP(g, k));
     },
     maoFora: true,
   };
@@ -323,6 +329,7 @@ export function buildC6VistaCansada(ctx: Ctx): Room {
   const estado = () => ({ biombos: biombos.map((b) => b.onde).join(''), fogos: fogos.map((f) => +f.aceso()).join(''), resolvida: solved, segredo: gemaAberta });
   if (import.meta.env.DEV)
     (globalThis as Record<string, unknown>).__c6vista = () => ({ ...estado(), arde: fogos.map((f) => +f.arde()).join(''), dita: dita(FAIXA, luzes()), semMim: dita(FAIXA, luzes(false)), aceita: abre(FAIXA, luzes()), porta: doorK, furos: furos.map((f) => [...f]), gema: nicho.taken });
+  const somDoFogo = osFogos(ctx, fogos);
   const lidos = simbolos(FAIXA).map(() => 0);
   if (import.meta.env.DEV)
     (globalThis as Record<string, unknown>).__c6vistaPoe = (onde: number[], frio: boolean) => {
@@ -349,7 +356,7 @@ export function buildC6VistaCansada(ctx: Ctx): Room {
     fog: { color: '#0a0a0c', near: 20, far: 44 },
     ambient: { color: 0x9a9aa2, intensity: 1.1 },
     boxes: [...boxes, ...kit.boxes],
-    ambience: { size: () => 0.6, semMusica: true, quiet: true },
+    ambience: somDoFogo.ar,
     surfaceAt: () => 'stone',
     eco: true,
     nao: true,
@@ -390,6 +397,7 @@ export function buildC6VistaCansada(ctx: Ctx): Room {
     update(dt, t) {
       kit.tick(dt, t);
       for (const f of fogos) f.toque();
+      somDoFogo.ouve();
       for (const b of fogosB) b.update(t);
       for (const b of biombos)
         if (b.k < 1) {
