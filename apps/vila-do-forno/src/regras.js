@@ -156,7 +156,7 @@ export const MATO = {
   bicatoco: { nome: 'Bicatoco', el: 'ceu', fig: 35, n: [34, 11, 8, 12, 10], s: [4.8, 1.6, 1.15, 1.05, 1.6], golpes: ['toctoc', 'tamborilada'] },
   // As Raízes, a masmorra. Tiritão é o chefe: três golpes, sempre na mesma ordem
   tiritico: { nome: 'Tiritico', el: 'agua', fig: 36, n: [36, 9, 9, 10, 11], s: [5, 1.4, 1.2, 0.95, 1.7], golpes: ['rabinho', 'friagem'] },
-  tiritao: { nome: 'Tiritão', el: 'agua', fig: 37, chefe: true, k: 0.99, n: [120, 12, 11, 9, 13], s: [11.5, 1.6, 1.25, 0.7, 1.65], golpes: ['abracofrio', 'arrepio', 'bebecalor'] },
+  tiritao: { nome: 'Tiritão', el: 'agua', fig: 37, chefe: true, k: 1.01, n: [120, 12, 11, 9, 13], s: [11.5, 1.6, 1.25, 0.7, 1.65], golpes: ['abracofrio', 'arrepio', 'bebecalor'] },
   besolume: { nome: 'Besolume', el: 'luz', fig: 38, n: [40, 10, 11, 8, 11], s: [5.5, 1.5, 1.35, 0.8, 1.7], golpes: ['lanternada', 'farol'] },
   morcefolha: { nome: 'Morcefolha', el: 'ceu', fig: 39, n: [38, 12, 8, 12, 10], s: [5.1, 1.7, 1.15, 1.1, 1.6], golpes: ['mordidinha', 'rasante'] },
   // Candeia, o brejo das luzes (nível 17 em diante): todos já na 1ª evolução

@@ -376,7 +376,7 @@ export function ligaMundo({ bg, busca, folhas, retratos, tintas }) {
     brejo: [[xy(2, 3), 1900, 'O túnel acaba em água. Adiante, uma ponte comprida, cheia de lanternas. Está fechada.'], [xy(-17.2, -4.8), 1300, 'Não é dia nem noite. Aqui parece que é sempre a mesma hora.']],
     candeia: [[xy(0, 0.6), 2000, 'Uma cidade inteira em cima da água. No meio dela, uma lamparina do tamanho de uma casa.'], [xy(-13.6, -11), 1500, 'Tem um barulho no ar que parece chuva. Não é chuva.']],
   };
-  const chega = async (n) => { if (!CHEGA[n] || estado.viu['chegou_' + n]) return; estado.viu = { ...estado.viu, ['chegou_' + n]: 1 }; guarda(); await pausa(900); for (const [p, ms, t] of CHEGA[n]) { await olhaPara(p, ms); await diga(t); } olho = null; await pausa(500); };
+  const chega = async (n) => { if (!CHEGA[n] || estado.viu['chegou_' + n]) return; estado.viu = { ...estado.viu, ['chegou_' + n]: 1 }; guarda(); semPainel(); await pausa(900); for (const [p, ms, t] of CHEGA[n]) { await olhaPara(p, ms); await diga(t); } olho = null; await pausa(500); };
 
   // ── cenas: os personagens andam sozinhos, por um roteiro ──
   const anda = (a, pontos, v = 3.4) => new Promise((ok) => { if (pular) { const p = pontos.at(-1); [a.x, a.y] = p; a.z = M.alt(...p) ?? a.z; a.anda = false; ok(); return; } a.rota = { p: pontos.map((x) => [...x]), v, ok, t: 0 }; });
