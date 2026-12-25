@@ -134,6 +134,7 @@ export function buildC6Fundo(ctx: Ctx): Room {
   const antes = kit.group.children.length;
   const cena = cenaVaral(kit, ctx, { sala: SALA.sala, contador: SALA.contador, ela: SALA.ela, fileiras: SALA.fileiras, resposta: SALA.resposta, ponto: SALA.ponto, casas, corpo, livre });
   if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__c6fundoLimpa = () => casas.forEach((c) => ctx.chalk.clear(c.mesh));
+  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__c6fundoGiz = () => casas.map((c) => ctx.chalk.dotsOn(c.mesh).map((d) => [+((d.x - c.c.x) * c.r.x + (d.z - c.c.z) * c.r.z).toFixed(3), +(d.y - c.c.y).toFixed(3)]));
   if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__c6fundo = () => ({ ...cena.estado(), casas: casas.map((c) => ({ c: c.c.toArray(), n: c.n.toArray(), r: c.r.toArray() })) });
 
   // ══ O QUE SE DESENHA ══ (docs/cap6/arte.md) da s7, só o que a porta dela deixa ver

@@ -81,16 +81,20 @@ async function escreve(tipo) {
         // (com o mouse preso, o que conta é quanto ele andou: o acontecimento vai direto, senão a janela de teste o cortava na beira)
         await page.evaluate(([x, y]) => window.__mdd.three().renderer.domElement.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse', pointerId: 1, movementX: x, movementY: y })), [a[0] / 0.0022, -a[1] / 0.0022]);
       } else await page.evaluate((v) => void (window.__pad.a = [0, 0, ...v]), a.map((v, q) => (q ? -1 : 1) * Math.sign(v) * Math.min(0.75, Math.max(0.22, Math.sqrt(Math.abs(v)) * 1.5)) * (Math.abs(v) > 0.004 ? 1 : 0)));
-      await quadros(1);
+      await quadros(2); // (o quadro do jogo tem de passar entre uma medida e outra)
     }
     if (tipo === 'controle') await page.evaluate(() => void (window.__pad.a = [0, 0, 0, 0]));
-    await quadros(1);
+    await quadros(2);
   };
   const giz = async (on, k, p) => {
     if (toque) {
       const [x, y] = px((await onde(k, p)).n);
       await cdp.send('Input.dispatchTouchEvent', on ? { type: 'touchStart', touchPoints: [{ x, y, id: 1 }] } : { type: 'touchEnd', touchPoints: [] });
-    } else if (tipo === 'mouse') await (on ? page.mouse.down() : page.mouse.up());
+    } else if (tipo === 'mouse') {
+      // (com o mouse preso, o botão também vai direto: o ponteiro virtual do navegador de teste salta para onde estava antes, e virava o olhar)
+      if (await preso()) await page.evaluate((t) => window.__mdd.three().renderer.domElement.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerType: 'mouse', pointerId: 1, button: 0 })), on ? 'pointerdown' : 'pointerup');
+      else await (on ? page.mouse.down() : page.mouse.up());
+    }
     else await page.evaluate((v) => void (window.__pad.b[7] = v), on ? 1 : 0);
     await quadros(2);
   };
@@ -99,9 +103,15 @@ async function escreve(tipo) {
     await page.evaluate(() => { window.__pad.on = true; window.dispatchEvent(new Event('gamepadconnected')); });
     await quadros(5);
   }
+  await page.evaluate(([i]) => window.__mdd.placeIn(i, -5.4, -4.4, Math.atan2(1.9, -1.9), 0, 0), [i]);
+  ok(await ate(() => window.__c6fundo().parou, null, 60000), `${tipo}: a 3 m dela, ela para de escrever`);
   await vai(0);
-  await ate(() => window.__c6fundo().parou, null, 40000); // (ela para para ele)
-  if (tipo === 'mouse') await page.keyboard.press('Tab');
+  if (tipo === 'mouse') {
+    await page.mouse.click(W / 2, H / 2); // (o primeiro clique só prende o mouse, como no jogo)
+    ok(await ate(() => !!document.pointerLockElement, null, 8000), 'mouse: o primeiro clique prende o mouse');
+    await vai(0);
+    await page.keyboard.press('Tab');
+  }
   else if (tipo === 'controle') {
     await page.evaluate(() => void (window.__pad.b[2] = 1));
     await quadros(3);
@@ -131,6 +141,7 @@ async function escreve(tipo) {
       if (!leu) {
         if (opt('--fotos')) await page.screenshot({ path: `${opt('--fotos')}/giz_${tipo}_falha.png`, timeout: 120000 });
         console.log(`  (${tipo}: na ${vez + 1}ª vez, a casa ${k + 1} leu «${await page.evaluate((k) => window.__c6fundo().lidas[k], k)}»)`);
+        if (process.env.DIZ) console.log(JSON.stringify(await page.evaluate((k) => window.__c6fundoGiz()[k], k)));
         await page.evaluate(() => window.__c6fundoLimpa());
         if (k) break;
       }
