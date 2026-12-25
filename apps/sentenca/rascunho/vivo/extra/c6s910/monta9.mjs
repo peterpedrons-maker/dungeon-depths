@@ -19,7 +19,7 @@ const S = {
   biombos: g.p.map((p, i) => ({ id: `b${i + 1}`, comeca: com[i], paradas: p.stops.map((s) => s.map((v) => +v.toFixed(2))) })),
   laminas: [lam(g.l[0], 'v1', ['eu', 'ver', 'todos', 'mem']), lam(g.l[1], 'v2', ['ninguem', 'contar', 'tempo'])],
   argola: { r: 1.6, de: [[-7.3, -10], [-6.6, -10], [-7.2, -9.4], [-7.2, -10.6], [-6.5, -9.5], [-6.5, -10.5]] },
-  c12: { faixa: [-13.9, -1], y: 1.6, passo: 0.45, falha: 0.2, titulo: ['escuro', 'dizer', 'nome', 'conf'], lousa: { x: 4.6, y: 1.35, larg: 1.9, vao: 0.92, passo: 0.27, furo: 0.075 }, nicho: [6.9, 1.45, -0.02], grupos: [{ w: 'escrever', pontos: [2, 3, 6], z: c12z[0] }, { w: 'som', pontos: [2, 4, 5, 8], z: c12z[1] }] },
+  c12: { faixa: [-13.9, -1], y: 1.6, passo: 0.45, falha: 0.2, titulo: ['escuro', 'dizer', 'nome', 'conf'], lousa: { x: 4.6, y: 1.35, larg: 2.2, vao: 1.14, passo: 0.27, furo: 0.075 }, nicho: [6.9, 1.45, -0.02], grupos: [{ w: 'escrever', pontos: [2, 3, 6], z: c12z[0] }, { w: 'som', pontos: [2, 4, 5, 8], z: c12z[1] }] },
   gema: 'c12',
   custo: { empurrar: 3, riscar: 4, acender: 5, tentar: 18, pensar: 1500 },
 };

@@ -1,0 +1,124 @@
+// O TOQUE E O CONTROLE nas salas de puzzle do capítulo 6 (?cap6=1), por simulação: um celular (toque de verdade nos botões da tela) e um controle (o Gamepad API
+// imitado), mirando TORTO de propósito, e a auto-mira tem de levar o dado ao alvo. Os alvos pequenos: a pedra do alto (s1), a prateleira e a pedra da TRÊS (s2), o NÃO
+// de dentro da palavra e a lousa (s3). PEDE SERVIDOR. Uso: node tools/verify_c6_maos.mjs [--url http://127.0.0.1:5321/] [--so toque|controle]
+import { createRequire } from 'node:module';
+import { execSync } from 'node:child_process';
+const args = process.argv.slice(2);
+const opt = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] : undefined);
+const URL0 = opt('--url') ?? 'http://127.0.0.1:5321/';
+let chromium;
+try {
+  ({ chromium } = createRequire(import.meta.url)('playwright'));
+} catch {
+  ({ chromium } = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright'));
+}
+let fail = 0;
+const ok = (c, m) => {
+  console.log(`${c ? '✓' : '✗'} ${m}`);
+  if (!c) fail++;
+};
+const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--mute-audio'] });
+// [sala, o que se risca, de onde (x, z, a altura dos pés), o ponto do alvo]
+const ALVOS = [
+  ['Papel em Pé', 'peso', [-4.7, -6.4, 0], [-4.7, 5.45, -1.65]],
+  ['Por um Triz', 'Q1', [-1.4, -4.4, 0], [1.05, 6.75, -8.97]],
+  ['Por um Triz', 'peso3', [5.8, -6, 0], [3.5, 0.75, -7.1]],
+  ['Boca Fechada', 'f1b.nao', [-4.6, -3, 0], [-8, 2.0, -3.21]],
+  ['Boca Fechada', 'f3a.nao', [5.7, -13.6, 0], [5.36, 2.95, -18]],
+  ['Corrente de Ar', 'V', [-5, -14, 2], [-3.6, 2.6, -14]],
+  ['Corrente de Ar', 'L3', [3, -5.4, 0], [3, 1.9, -8]],
+  ['Letra Miúda', 'abre.nao', [-3.2, -2.81, 0], [-7.49, 3.75, -2.81]],
+  ['Letra Miúda', 'poe.nao', [-3.2, -3.66, 0], [-7.49, 1.27, -3.66]],
+  ['Letra Miúda', 'fecha', [-3.2, -1.8, 0], [-7.49, 1.89, -1.8]],
+  ['Vista Cansada', 'f3', [1.9, -3, 0], [-1, 1.2, -3]],
+  ['Mal Contado', 'S', [0.5, -4.2, 0], [0.5, 0.1, -1.5]],
+  ['Mal Contado', '_r3.2', [-3.35, -1.6, 0], [-3.35, 0.05, -4.4]],
+];
+async function maos(tipo) {
+  const toque = tipo === 'toque';
+  const cx = await browser.newContext(toque ? { viewport: { width: 640, height: 300 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 } : { viewport: { width: 320, height: 180 } });
+  const page = await cx.newPage();
+  await page.addInitScript(() => {
+    const g = Storage.prototype.getItem;
+    const r = JSON.stringify(Object.fromEntries(Array.from({ length: 40 }, (_, k) => [`q${k}`, { tries: 1, ok: true, wait: false }])));
+    Storage.prototype.getItem = function (k) { return /quiz/.test(k) ? r : g.call(this, k); };
+    window.__pad = { on: false, b: new Array(16).fill(0) };
+    const real = () => (window.__pad.on ? [{ index: 0, id: 'teste', connected: true, mapping: 'standard', timestamp: performance.now(), axes: [0, 0, 0, 0], buttons: window.__pad.b.map((v) => ({ pressed: v > 0, touched: v > 0, value: v })) }] : []);
+    navigator.getGamepads = real;
+  });
+  await page.goto(`${URL0}?cap6=1&ir=papelempe&titulo=0&intro=0&splash=0&lang=pt`, { waitUntil: 'domcontentloaded', timeout: 180000 });
+  await page.waitForFunction(() => window.__mdd?.nao && window.__mdd.boot().mode === 'play' && window.__c6boca, null, { timeout: 240000 });
+  const ate = (f, arg, ms = 40000) => page.waitForFunction(f, arg, { timeout: ms, polling: 50 }).then(() => true, () => false);
+  const NB = { a: 0, b: 1, rt: 7, up: 12, down: 13, left: 14, right: 15 };
+  const quadros = (n) => page.evaluate((n) => new Promise((f) => { let k = 0; const r = () => (++k >= n ? f() : requestAnimationFrame(r)); requestAnimationFrame(r); }), n);
+  const botao = async (b) => {
+    await page.evaluate((i) => void (window.__pad.b[i] = 1), NB[b]);
+    await quadros(3);
+    await page.evaluate((i) => void (window.__pad.b[i] = 0), NB[b]);
+    await quadros(3);
+  };
+  if (!toque) {
+    await page.evaluate(() => { window.__pad.on = true; window.dispatchEvent(new Event('gamepadconnected')); });
+    await quadros(5);
+  }
+  const arremessa = async () => {
+    if (!toque) return botao('rt');
+    const b = await page.locator('.touchbtns .btn-throw').boundingBox({ timeout: 30000 });
+    await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
+  };
+  const olha = (sala, [x, z, f], [a, b, c], torto = 0) => page.evaluate(([sala, x, z, f, a, b, c, t]) => {
+    const i = window.__mdd.rooms().findIndex((r) => r.n.endsWith(sala));
+    window.__mdd.placeIn(i, x, z, Math.atan2(-(a - x), -(c - z)) + (t * Math.PI) / 180, Math.atan2(b - 1.6 - f, Math.hypot(a - x, c - z)), f);
+  }, [sala, x, z, f, a, b, c, torto]);
+  // o desvio: um pouco menos que o cone da auto-mira (9° no toque, 6° no resto)
+  const torto = toque ? 7.5 : 5;
+  for (const [sala, id, de, p] of ALVOS) {
+    await ate(() => window.__mdd.quiz().why.dieState === 'hand');
+    await page.evaluate(() => window.__mdd.face(6));
+    if (sala === 'Letra Miúda') { // (ali, a Casa lê o quadro uma vez antes de deixar riscar)
+      await olha(sala, de, p, 0);
+      await ate(() => window.__c6letra().leituras > 0, null, 150000);
+    }
+    let foi = false;
+    for (const t of [torto, -torto]) {
+      await olha(sala, de, p, t);
+      await quadros(14);
+      await arremessa();
+      foi = await ate((id) => window.__mdd.nao().dado?.id === id, id, 15000);
+      if (foi) break;
+      await page.evaluate(() => window.__mdd.quiz().why.dieState !== 'hand' && window.__mdd.act());
+      await ate(() => window.__mdd.quiz().why.dieState === 'hand', null, 15000);
+    }
+    ok(foi, `${tipo}: ${sala}, mirando ${torto}° ao lado, o dado se crava em ${id}`);
+    if (foi) await arremessa(); // (o mesmo botão recolhe)
+    ok(await ate(() => window.__mdd.quiz().why.dieState === 'hand', null, 15000), `${tipo}: e o mesmo botão o recolhe`);
+  }
+  // a lousa da s3: entrar, tocar uma casa, sair
+  await olha('Boca Fechada', [6, -4.3, 0], [8, 1.6, -4.3]);
+  await ate(() => /lousa/i.test(window.__mdd.inv().prompt ?? ''));
+  if (toque) await arremessa();
+  else await botao('a');
+  ok(await ate(() => window.__mdd.painel().on && window.__mdd.painel().k >= 1), `${tipo}: a lousa abre`);
+  if (toque) {
+    const [x, y] = await page.evaluate(() => window.__mdd.painel().tela(0));
+    await page.touchscreen.tap(x, y);
+    ok(await ate(() => window.__c6boca().onde[0] === '1'), 'toque: um toque leva a MESA para a sala UM');
+  } else {
+    const antes = await page.evaluate(() => window.__c6boca().onde);
+    await botao('up');
+    await botao('up');
+    await botao('left');
+    await botao('a');
+    await botao('down');
+    await botao('a');
+    const dep = await page.evaluate(() => window.__c6boca().onde);
+    ok([...dep].filter((c, i) => c !== antes[i]).length >= 1, `controle: o direcional anda de casa em casa e A move as pedras (${antes} → ${dep})`);
+    await botao('b');
+    ok(await ate(() => window.__mdd.painel().k === 0), 'controle: B sai');
+  }
+  await cx.close();
+}
+for (const t of ['toque', 'controle']) if (!opt('--so') || opt('--so') === t) await maos(t);
+await browser.close();
+console.log(fail ? `\n${fail} FALHA(S)` : '\nOK');
+process.exit(fail ? 1 : 0);

@@ -223,12 +223,14 @@ peça que se mexe declara a caixa de onde nunca sai (`userData.corte`).
 
 ## s7 · Letra Miúda
 **Intenção:** uma casa de máquinas. As leis são uma peça da máquina, e não um papel pregado ao lado dela.
-- **Uma peça só.** Um embasamento, pilares com cintas de ferro e uma verga única passam por cima do quadro e dos cinco poços. O quadro são cinco lajes, de ponta a ponta. Da alavanca à máquina corre um rego no chão. Por cima, uma
+- **Uma peça só.** Um embasamento, pilares com cintas de ferro e uma verga única passam por cima do quadro e dos três poços. O quadro são cinco lajes, de ponta a ponta. Da alavanca à máquina corre um rego no chão. Por cima, uma
   boca escura com um eixo e oito rodas dentadas, que rodam enquanto a Casa lê, e cinco hastes, uma por lei, que descem quando a lei se cumpre.
 - **Nada denuncia a escolha.** A linha riscada só se vê riscada. As rodas, as hastes e a luz andam igual com a lei certa e com a errada, até o ponto em que a leitura pára.
 - **A pedra que racha.** As duas metades encaixam em degrau, no mesmo desenho do glifo.
 - **Luz.** Um poço só é quente, o do fogo. O resto é frio e desce de cima, para o fundo de cada poço se ver.
 - **Colisão acrescentada:** duas caixas, só para o dado, tapam os vãos dos lados do quadro. A quinta linha passava da beira dele e ficava no ar. Os tempos, a regra e o bloco `SALA` não mudaram.
+- **Por cima do quadro** (só para o dado, com as medidas do desenho: `vergaS7`): a verga, o eixo com as rodas, o friso, e a fenda das hastes, no plano do quadro. O dado atravessava-os. Entre uma peça e outra não cabe um dado, e nenhuma
+  faz beirada: em 60 mil lançamentos simulados com a física do jogo, nenhum pousou em cima. A pontaria da lei 1, inteira e no NÃO dela, dá o mesmo de antes nos dez lugares medidos.
 
 ## s8 · Roupa no Varal
 **Intenção:** o respiro. Entra-se num quintal de roupa estendida, e a primeira pessoa que se encontra é ele, que aponta.
@@ -250,8 +252,9 @@ peça que se mexe declara a caixa de onde nunca sai (`userData.corte`).
 - **Provado** a 1280 × 720, desenhando o mesmo quadro com e sem o corte. 0 pontos diferentes em:
   - a s6 por dentro, 240 posições: nada riscado, L1 riscada (16 delas com três ecos a andar), a comprida riscada, e resolvida. Também contra a árvore de peças de antes dos cortes;
   - a s6 vista da s7, com a porta aberta: 600 posições e olhares sorteados, 27 logo depois de resolver, 90 com a s6 como estava à chegada;
+  - a s6 vista da s5: 54 posições com ela resolvida, 54 com L1 riscada (11 com três ecos a andar), 54 com a comprida riscada;
   - a s7 vista da s6 (81), a s8 vista da s7 (75), a s7 vista da s8 (75), já com os últimos retoques das duas.
-- **Um ponto antigo, da s5:** na grelha de 90 posições da s7 para o norte, uma, no corredor 6→7, dá 1 ponto diferente, na beira da imagem. É uma peça da s5, pelo corte dela que já existia (`c6retrato.ts`). Não foi mexido.
+- **Dois pontos antigos, da s5:** uma posição no corredor 6→7 e uma no corredor 5→6 dão 1 ponto diferente cada. São peças da s5, pelo corte dela que já existia (`c6retrato.ts`), e não pelo novo. Não foi mexido.
 
 ## O custo (desenhos · mil triângulos)
 | vista | custo |

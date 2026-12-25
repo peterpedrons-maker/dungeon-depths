@@ -75,9 +75,9 @@ export class Sombra9 {
     return this.faz(
       /* glsl */ `uniform vec3 uCor; ${mapa ? 'uniform sampler2D uMapa;' : ''}
       void main(){
-        float a = ${mapa ? 'texture2D(uMapa, vU).a' : '1.0'};
+        ${mapa ? 'vec4 m = texture2D(uMapa, vU); float a = m.a * step(0.42, dot(m.rgb, vec3(0.34))); // (só o risco claro; o sulco em volta, não)' : 'float a = 1.0;'}
         if (a < 0.35 || luz9(vL.xz).x > 0.004) discard;
-        gl_FragColor = vec4(uCor * ${fogFade('vD')} * uK, 1.0);
+        gl_FragColor = vec4(uCor * 1.9 * ${fogFade('vD')} * uK, 1.0); // (o tom é do cenógrafo; tem de se ler a 10 m)
       }`,
       { uCor: { value: CAL_COLOR.clone() }, ...(mapa ? { uMapa: { value: mapa } } : {}) },
       { transparent: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -5 },

@@ -906,7 +906,7 @@ async function fundo() {
 
 // s9, «Vista Cansada»: a parede vazia à luz, a sombra do corpo, a frase como foi escrita (recusada), a certa, e a gema da constelação C12
 async function vistacansada() {
-  const { page, ate, vai, foto, risca, recolhe, anda, naMao, face } = await abre('cap6=1&ir=vistacansada', 'Vista Cansada');
+  const { page, i, ate, vai, foto, risca, recolhe, anda, naMao, face } = await abre('cap6=1&ir=vistacansada', 'Vista Cansada');
   const e = () => page.evaluate(() => window.__c6vista());
   const S = JSON.parse(readFileSync(new URL('../src/scene/rooms/c6vistacansada.ts', import.meta.url), 'utf8').match(/const SALA = (\{[\s\S]*?\n\}); \/\/ fim da SALA/)[1]);
   // (a resposta; as paradas a contar de 0; cada coisa riscada, com o lugar de onde se arremessa)
@@ -967,8 +967,7 @@ async function vistacansada() {
     await page.waitForTimeout(350);
     await page.evaluate(() => window.__mdd.act());
     ok(await ate(() => window.__c6vista().fogos.endsWith('1')), 's9: o braseiro frio aceso com o Fogo');
-    await ate(() => window.__mdd.quiz().why.dieState !== 'fly');
-    await recolhe(6);
+    await naMao(); // (o do Fogo volta sozinho)
   }
   ok(await riscar(R.riscados[0][0], R.riscados[0][1]), `s9: riscado ${R.riscados[0][0]}`);
   await recolhe(1);
@@ -1008,18 +1007,20 @@ async function vistacansada() {
     }
   await foto('s9_lousa');
   ok(await ate(() => window.__c6vista().segredo), 's9: os dois pontilhados certos: o nicho abre');
-  await page.keyboard.press('Escape');
-  await ate(() => window.__mdd.painel().k === 0);
+  ok(await ate(() => window.__mdd.painel().k === 0), 's9: e o painel fecha-se sozinho');
   await vai(S.c12.nicho[0], -1.5, S.c12.nicho[0], 1.45, 0);
   ok(await ate(() => /gema/i.test(window.__mdd.inv().prompt ?? '')), 's9: a gema');
   await page.keyboard.press('e');
   ok(await ate(() => window.__c6vista().gema), 's9: que se pega');
   await page.close();
+  const { page: p, cx, ate: q } = await salva('Vista Cansada', { room: i, x: -5, z: -6, solvedHere: true }, [...MARCOS, 'cidade6', 'vida6', 'visita6']);
+  ok(await q((c) => window.__c6vista().porta >= 1 && window.__c6vista().biombos === c && window.__c6vista().arde === '11110', ini), 's9, salva já resolvida: a porta aberta, e o resto como no começo');
+  await cx.close();
 }
 
 // s10, «Mal Contado»: a máquina trabalha sozinha, um corte por engano que a Casa recusa, e a certa (com o sino riscado para respirar entre as batidas)
 async function malcontado() {
-  const { page, ate, vai, foto, risca, recolhe, anda, naMao } = await abre('cap6=1&ir=malcontado', 'Mal Contado');
+  const { page, i, ate, vai, foto, risca, recolhe, anda, naMao } = await abre('cap6=1&ir=malcontado', 'Mal Contado');
   const e = () => page.evaluate(() => window.__c6conta());
   const S = JSON.parse(readFileSync(new URL('../src/scene/rooms/c6malcontado.ts', import.meta.url), 'utf8').match(/const SALA = (\{[\s\S]*?\n\}); \/\/ fim da SALA/)[1]);
   const P = Object.fromEntries([['S', S.sino.p], ...S.marcos.map((m) => [m.id, m.p]), ...S.bracos.map((b) => [b.id, b.p])]);
@@ -1076,6 +1077,9 @@ async function malcontado() {
   ok((await e()).conta === '1123', 's10: e a máquina para');
   ok(await anda(-7.2, -15, -14, -15, 2.4), 's10: passa-se por ela');
   await page.close();
+  const { page: p, cx, ate: q } = await salva('Mal Contado', { room: i, x: -7, z: -12, solvedHere: true }, [...MARCOS, 'cidade6', 'vida6', 'visita6']);
+  ok(await q(() => window.__c6conta().porta >= 1 && window.__c6conta().conta === '1123'), 's10, salva já resolvida: a porta aberta, e a conta certa');
+  await cx.close();
 }
 const TODAS = { portao, papelempe, porumtriz, bocafechada, amaisnova, retrato, corrente, letramiuda, fundo, vistacansada, malcontado, conto4, altar, salvo };
 if (SO) await TODAS[SO]();

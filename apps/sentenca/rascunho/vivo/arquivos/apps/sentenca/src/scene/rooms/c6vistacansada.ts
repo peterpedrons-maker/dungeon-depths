@@ -52,7 +52,7 @@ const SALA = {
     {"id":"v2","eixo":"x","c":-3.5,"de":-8,"ate":-4,"alto":5,"palavras":["ninguem","contar","tempo"]}
   ],
   "argola": {"r":1.6,"de":[[-7.3,-10],[-6.6,-10],[-7.2,-9.4],[-7.2,-10.6],[-6.5,-9.5],[-6.5,-10.5]]},
-  "c12": {"faixa":[-13.9,-1],"y":1.6,"passo":0.45,"falha":0.2,"titulo":["escuro","dizer","nome","conf"],"lousa":{"x":4.6,"y":1.35,"larg":1.9,"vao":0.92,"passo":0.27,"furo":0.075},"nicho":[6.9,1.45,-0.02],"grupos":[{"w":"escrever","pontos":[2,3,6],"z":-12.5},{"w":"som","pontos":[2,4,5,8],"z":-6.2}]},
+  "c12": {"faixa":[-13.9,-1],"y":1.6,"passo":0.45,"falha":0.2,"titulo":["escuro","dizer","nome","conf"],"lousa":{"x":4.6,"y":1.35,"larg":2.2,"vao":1.14,"passo":0.27,"furo":0.075},"nicho":[6.9,1.45,-0.02],"grupos":[{"w":"escrever","pontos":[2,3,6],"z":-12.5},{"w":"som","pontos":[2,4,5,8],"z":-6.2}]},
   "gema": "c12",
   "custo": {"empurrar":3,"riscar":4,"acender":5,"tentar":18,"pensar":1500}
 }; // fim da SALA
@@ -194,7 +194,7 @@ export function buildC6VistaCansada(ctx: Ctx): Room {
     const p = b.paradas;
     const r = p[b.comeca];
     const g = new THREE.Group();
-    const m = new THREE.Mesh(new THREE.BoxGeometry(r[2] - r[0], SALA.biomboAlto, r[3] - r[1]), M.clara);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(r[2] - r[0], SALA.biomboAlto, r[3] - r[1]), M.rocha);
     m.position.y = SALA.biomboAlto / 2;
     g.add(m);
     g.userData.noPlan = true;
@@ -324,6 +324,11 @@ export function buildC6VistaCansada(ctx: Ctx): Room {
   if (import.meta.env.DEV)
     (globalThis as Record<string, unknown>).__c6vista = () => ({ ...estado(), arde: fogos.map((f) => +f.arde()).join(''), dita: dita(FAIXA, luzes()), semMim: dita(FAIXA, luzes(false)), aceita: abre(FAIXA, luzes()), porta: doorK, furos: furos.map((f) => [...f]), gema: nicho.taken });
   const lidos = simbolos(FAIXA).map(() => 0);
+  if (import.meta.env.DEV)
+    (globalThis as Record<string, unknown>).__c6vistaPoe = (onde: number[], frio: boolean) => {
+      biombos.forEach((b, i) => ((b.onde = b.de = onde[i]), (b.k = 1), poeBiombo(b)));
+      fogos[SALA.fogos.findIndex((f) => !f.aceso)].poe(frio);
+    };
 
   return {
     chapter: 6,
