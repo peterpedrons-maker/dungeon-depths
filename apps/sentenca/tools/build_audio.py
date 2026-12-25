@@ -2034,6 +2034,21 @@ if want('c6_portao'):
     wr(at([(nrm(q(C1 + '/slam_04.ogg', 0.7, 60, 900, 0.3, 0.2)), 0, -6), (nrm(solta), 0.02, -9), (nrm(corr), 0, -13), (nrm(peso), 0, -10), (nrm(esc), 0.3, -15), (nrm(trava), 2.6, -1),
            (nrm(gota(21.78, 0.95)), 2.86, -13), (nrm(gota(28.49, 1.1)), 3.07, -16)], 3.45), 'c6_portao')
 
+# ══ 33ª leva: A 4ª HISTÓRIA DO CONTADOR («Perguntar Não Ofende», docs/cap6/som.md): nada novo para baixar ══════════════════
+# A GENTE DO JUIZ (juiz_gente.mp3, seis partes). 0: a cidade PUXA O AR e o segura (0,95 s); 1,05: SOLTA (1,7 s; mikeask, a mesma pessoa em sete alturas); 2,85: o LIVRO no chão, e uma
+# folha que assenta (Kenney); 3,5: o riso DELA (Nocturnal_Vanguard/AuraVoice); 4,7: o DELE (Supergeek), seis sílabas; 6,15: a FOLHA na rua, três saltos (rubberduck, papel)
+if want('juiz_gente'):
+    AR = lambda a, d, r, f1, f2: fade(rd(p('breathing_tired.wav'), a, d, 'aresample=44100,' + rate(r, 'highpass=f=450,lowpass=f=3800')), f1, f2)
+    PU = lambda r: level(AR(0.12, 0.8 * r, r, 0, 0), 0.12, 0.9)[:int(0.8 * SR)] * np.linspace(0, 1, int(0.8 * SR))[:int(0.8 * SR)] ** 1.3  # (cresce até a parada)
+    P = [(nrm(fade(PU(r), 0, 0.05)), t, g) for r, t, g in ((0.62, 0.0, 0), (0.7, 0.04, -2), (0.78, 0.08, -3), (0.56, 0.02, -3), (0.86, 0.1, -6))]
+    S = [(nrm(AR(1.27, 0.5, r, 0.06, 0.32)), 1.05 + t, g) for r, t, g in ((0.8, 0.0, 0), (0.92, 0.16, -2), (1.05, 0.36, -4), (0.74, 0.5, -3), (1.16, 0.62, -7), (0.86, 0.8, -6), (0.98, 0.98, -9))]
+    liv = lambda n, r, lp: nrm(fade(atk(rd(K + f'/{n}.ogg', af=rate(r, f'highpass=f=70,lowpass=f={lp}'))), 0, 0.08))
+    L = [(liv('bookPlace1', 0.8, 4200), 2.85, 0), (liv('bookPlace3', 0.72, 1600), 2.86, -4), (liv('bookFlip3', 0.9, 5200), 3.02, -13)]
+    ela = fade(rd(p('group_giggling.ogg'), 0.08, 1.05, rate(1.0, 'highpass=f=220,lowpass=f=3600')), 0.02, 0.35)[:int(1.1 * SR)]
+    ele = fade(rd(p('ogalaughter.ogg'), 9.86, 1.32, 'highpass=f=110,lowpass=f=3000'), 0.02, 0.35)[:int(1.35 * SR)]
+    fo = lambda n, r: nrm(fade(rd(p('x', '100-CC0-SFX_0', f'paper_0{n}.ogg'), af=rate(r, 'highpass=f=500,lowpass=f=4200')), 0.03, 0.12))
+    F = [(fo('3', 1.25), 6.15, -4), (fo('2', 1.35), 6.55, 0), (fo('3', 1.45), 6.95, -7)]
+    wr(at(P + S + L + [(nrm(ela), 3.5, -2), (nrm(ele), 4.7, 0)] + F, 7.3), 'juiz_gente')
 # instrumentos reais: uma nota a cada 3 semitons, tocada com playbackRate pra cobrir o resto (o nome de cada nota: `name`, na 9ª leva)
 INST = {
     'cello': (36, 66),          # C2..F#4  graves longos (as duas de cima, Mib 4 e Fá# 4: o violoncelo que sobe na troca de lugar do capítulo 4)

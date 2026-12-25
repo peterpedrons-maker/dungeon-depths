@@ -41,7 +41,7 @@ export type RenderOp =
   | [number, 'pro', ProEvento, number?]
   | [number, 'proCena', ProCena]
   | [number, 'proFx', string] // (§261) um som de dentro do filme
-  | [number, 'conto', 1 | 2 | 3, ProEvento, number?] // (docs/cap4/som.md) um evento do filme do Contador (os sons dele: 'proFx'; a parede: 'proCena')
+  | [number, 'conto', 1 | 2 | 3 | 4, ProEvento, number?] // (docs/cap4/som.md) um evento do filme do Contador (os sons dele: 'proFx'; a parede: 'proCena')
   // os volumes da aba Áudio (geral, música, efeitos): para gravar só a música ou só os efeitos
   | [number, 'vol', number, number, number]
   // (§239) a viagem entre as metades: um evento do motor ('parte', 'grade', 'tranco', 'desce', 'para', 'segue', 'chega') e o caminho da cabine

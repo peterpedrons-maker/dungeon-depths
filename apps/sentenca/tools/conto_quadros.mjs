@@ -1,6 +1,6 @@
-// OS QUADROS DOS FILMES DO CONTADOR (src/ui/conto/contosvivos.ts), numa folha só, sem jogar até a praça (`?vitrine=conto&h=1|2|3`; precisa do servidor de
+// OS QUADROS DOS FILMES DO CONTADOR (src/ui/conto/contosvivos.ts), numa folha só, sem jogar até a praça (`?vitrine=conto&h=1|2|3|4`; precisa do servidor de
 // desenvolvimento: PORTA=5321). Planos a partir de 1.   Uso: node tools/conto_quadros.mjs <saida.png> <h> <plano@t,t,t> ...   (COL=3 muda as colunas)
-// Na 3ª história o número é o do ROTEIRO (`nr` na lista), enquanto ela não está inteira. TAM=960x540 muda o tamanho de cada quadro na folha.
+// Na 3ª e na 4ª história o número é o do ROTEIRO (`nr` na lista), enquanto elas não estão inteiras. TAM=960x540 muda o tamanho de cada quadro na folha.
 import { createRequire } from 'node:module';
 const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
 import { execFileSync } from 'node:child_process';

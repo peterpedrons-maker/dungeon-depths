@@ -140,6 +140,21 @@ const O6 = [
   ['Boca Fechada', 'a pergunta NÃO no corredor 3→4 (q25)', '../../story/quiz', /word: 'atravessar', right: 'não'[^\n]*room: 'Boca Fechada', at: 'after'/],
   ['A Mais Nova', 'a sentença dela, confirmada linha por linha menos a última (s4)', 'c6amaisnova', /"giz": \["voce", "condenado", "perg"\]/],
   ['A Mais Nova', '«A dela tem a marca.», uma vez (s4)', 'c6amaisnova', /ctx\.milestone\('dela6'\)[^]*C6_DELA/],
+  ['Retrato', 'o achado de VIDA, no mural das três idades (s5)', 'c6retrato', /words: C6_RETRATO\.mural/],
+  ['Retrato', 'a folha p45 e o pensamento depois dela (s5)', 'c6retrato', /milestone\('vida6'\)[^]*C6_RETRATO\.pergunta[^]*addPage\(SALA\.folha\.id\)/],
+  ['Retrato', 'o elevador da cidade, aberto para sempre (s5)', 'c6retrato', /id: 'cidade6'[^\n]*own: true/],
+  ['Retrato', 'o sino da cidade toca, quatro vezes, no alto do elevador (s5)', 'c6retrato', /sinoChama\(ctx, 4,/],
+  ['Retrato', 'a 4ª história do Contador, «Perguntar Não Ofende» (o elevador da s5 → a cidade)', '../../story/conto', /4: 'cidade6'/],
+  ['Retrato', 'as cinco folhas da 4ª história no caderno', '../../story/conversas', /id: 'conto4-a'[^]*id: 'conto4-e'/],
+  ['Retrato', 'a pergunta VIDA no corredor 5→6 (q26)', '../../story/quiz', /word: 'vida', right: 'vida'[^\n]*room: 'Retrato', at: 'after'/],
+  ['Corrente de Ar', 'os ecos como peça (s6)', 'c6corrente', /from '\.\.\/visitaRegra'/],
+  ['Corrente de Ar', 'a gema 1, no avesso de uma lâmina (s6)', 'c6corrente', /makeGemNiche\(kit, ctx[^\n]*SALA\.gema\)/],
+  ['Corrente de Ar', 'o gancho do sino da 5ª história (s6)', 'c6corrente', /milestone\('visita6'\)/],
+  ['Letra Miúda', 'os achados de FECHAR e de QUEBRAR: a lei age antes de ele riscar (s7)', 'c6letramiuda', /"fechar", "todos", "porta"[^]*if \(!viuUma[^]*comecaLer\(\)/],
+  ['Lá no Fundo', 'o Contador fala uma vez sem número (s8)', 'varalCena', /C6_VARAL\.cabeca[^]*milestone\('conta6frase'\)/],
+  ['Lá no Fundo', 'o Escrivão ao fundo, 1ª aparição (s8)', 'varalCena', /makeScribeRig\(/],
+  ['Lá no Fundo', 'a 2ª conversa a giz (s8)', 'varalCena', /entende6\(/],
+  ['Lá no Fundo', 'três pensamentos (s8)', 'varalCena', /C6_VARAL\.numero[^]*C6_VARAL\.ponto : C6_VARAL\.soPonto[^]*C6_VARAL\.fundo/],
 ];
 let falta6 = 0;
 for (const [sala, nome, arq, prova] of O6) {

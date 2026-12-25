@@ -203,6 +203,8 @@ const RECORTES = {
   'conto1-a': [0, 0, 1240], 'conto1-b': [230, 60, 1040], 'conto1-c': [200, 40, 1000], 'conto1-d': [0, 0, 1240], 'conto1-e': [140, 0, 1100],
   'conto2-a': [0, 40, 1160], 'conto2-b': [40, 20, 1200], 'conto2-c': [0, 40, 1160], 'conto2-d': [130, 20, 1100], 'conto2-e': [180, 90, 1040],
   'conto3-a': [150, 120, 1000], 'conto3-b': [130, 200, 1020], 'conto3-c': [0, 60, 1240], 'conto3-d': [0, 14, 1240],
+  // (a 4ª, cap. 6: quadros de 1920×1080 dos planos 2, 4, 6, 10 e 12: o dado na quina, a parede e a cidade que chega, o dado parado, a rua que se abre, ele e o dado)
+  'conto4-a': [300, 90, 1560], 'conto4-b': [80, 230, 1100], 'conto4-c': [390, 165, 1470], 'conto4-d': [180, 180, 1560], 'conto4-e': [240, 270, 1500],
   'pro-1': [0, 60, 1280], 'pro-2': [0, 60, 1280], 'pro-3': [0, 20, 1280], 'pro-4': [0, 40, 1280],
 };
 async function gravura(page, png, rec) {

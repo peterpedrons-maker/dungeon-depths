@@ -138,6 +138,10 @@ export const CORRE5: Record<string, readonly ['trilho' | 'polida' | 'assento' | 
   desce17: ['calha', 0.32, 1.04, 3200],
   sobe17: ['calha', 0.35, 0.8, 1900],
   contra16: ['trilho', 0.3, 0.52, 1500], // (s16) o contrapeso passando pela pedra do elevador: ferro na calha dele
+  // (cap. 6, s5: o elevador da cidade, docs/cap6/som.md; rooms/c6som.ts os chama) as correntes, a laje e o contrapeso que cruza: mais fundos e escuros que os da s16
+  c6ferro: ['elev', 0.24, 0.68, 1150],
+  c6laje: ['polida', 0.2, 0.48, 520],
+  c6contra: ['trilho', 0.2, 0.44, 1200],
   ele13: ['assento', 0.3, 0.92, 2000], // o Escrivão, na frente: o mesmo pano da s10. `v` = perto e depressa
 };
 // os sons que param os laços na hora: a que bateu tem de calar antes de a outra sair

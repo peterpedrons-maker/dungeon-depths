@@ -61,7 +61,7 @@ export default function FilmeScreen() {
   useEffect(() => {
     const F = CONTOS[n];
     const quadros: CFrame[] = [
-      { items: border(), line: [], draw: RISCA, vivo: (t) => riscando(F.planos[0].f(0, 0), (t / RISCA) ** 1.4) },
+      { items: border(), line: [], draw: RISCA, vivo: (t) => (F.abre ? F.abre(t) : riscando(F.planos[0].f(0, 0), (t / RISCA) ** 1.4)) },
       { items: border(), line: [], draw: 0.2, vivo: () => F.fim() },
     ];
     const parede = makeConto(quadros, { braseiros: true });
@@ -250,7 +250,7 @@ export default function FilmeScreen() {
       } else return;
       if (st.current.p !== 'filme') linha = -1;
       if (import.meta.env.DEV) (window as unknown as { __conto?: unknown }).__conto = { fase: st.current.p, pl, pt };
-      som?.cena({ fogo: naTela || !imagem ? [0, 0] : [1, 1], vento: 0, giz: { f: 0, on: s.p === 'risca' && s.t < RISCA - 0.15 && Math.sin(s.t * 13) > -0.75, x: 0.5 + 0.3 * Math.sin(s.t * 5.3), y: 0.5 + 0.2 * Math.sin(s.t * 8.1), n: Math.floor(s.t * 6), dots: 0, leg: 0, legX: 0.5, wipe: false } });
+      som?.cena({ fogo: naTela || !imagem ? [0, 0] : [1, 1], vento: 0, giz: { f: 0, on: s.p === 'risca' && (F.giz ? F.giz(s.t) : s.t < RISCA - 0.15 && Math.sin(s.t * 13) > -0.75), x: 0.5 + 0.3 * Math.sin(s.t * 5.3), y: 0.5 + 0.2 * Math.sin(s.t * 8.1), n: Math.floor(s.t * 6), dots: 0, leg: 0, legX: 0.5, wipe: false } });
       if (naTela && st.current.p === 'filme') {
         const q = Math.floor(pt * (man ? QPS : qps) + 1e-6);
         if (q !== pintado) {
@@ -281,13 +281,22 @@ export default function FilmeScreen() {
         cg.fillStyle = '#05040a';
         cg.fillRect(0, 0, W, H);
         cg.drawImage(parede.canvas, cx - px * z, cy - py * z, W * z, H * z);
-        const mostra = Math.max(0, Math.min(1, (e - 0.55) / 0.4));
+        const mostra = Math.max(0, Math.min(1, F.volta && s.p === 'volta' ? (e - 0.2) / 0.3 : F.abre && s.p === 'entra' ? (e > 0.3 ? 1 : 0) : (e - 0.55) / 0.4));
         if (mostra > 0) {
           if (s.p === 'entra') planoDe(0, 0);
-          else tela.pinta(F.fim(), Math.floor(s.t * 12));
+          else tela.pinta(F.volta ? F.volta(e) : F.fim(), Math.floor(s.t * 12));
           const zt = (c.sc * z) / q.sc;
           cg.globalAlpha = Math.round(mostra * 6) / 6;
+          const furo = !!F.abre && s.p === 'entra'; // (a 4ª: a cena abre-se por dentro do ponto de giz, um círculo que cresce)
+          if (furo) {
+            const r = Math.round(3.8 * c.sc * z + (Math.hypot(W, H) * 0.62 - 3.8 * c.sc) * ((e - 0.3) / 0.68) ** 2.2);
+            cg.save();
+            cg.beginPath();
+            for (let y = -r; y <= r; y++) cg.rect(Math.round(cx) - Math.round(Math.sqrt(r * r - y * y)), Math.round(cy) + y, 2 * Math.round(Math.sqrt(r * r - y * y)), 1);
+            cg.clip();
+          }
           cg.drawImage(tela.canvas, cx - (W / 2) * zt, cy - ty * zt, W * zt, H * zt);
+          if (furo) cg.restore();
           cg.globalAlpha = 1;
         }
       } else {

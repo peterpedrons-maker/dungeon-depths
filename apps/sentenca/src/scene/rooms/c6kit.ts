@@ -6,6 +6,7 @@ import { strataTexture, usePalette } from '../fundo';
 import type { Kit } from '../kit';
 import type { Inscription } from '../inscription';
 import type { Box, Rect, Riscavel } from '../types';
+import { semONao } from '../caladoRegra';
 import { Desfaz, emCinza, pedra6, pontosDoQueNaoE, type Fio6, type Luz6 } from './c6arte';
 
 export const TEMA6 = 'lamina';
@@ -183,6 +184,50 @@ export function frase(kit: Kit, id: string, ins: Inscription, o: { confirmado?: 
       some.visible = on;
       o.luz?.liga(on ? 0 : 1);
       o.riscar?.(on);
+    },
+  };
+}
+// O NÃO DE DENTRO DA PALAVRA `p` de uma frase (SEM = NÃO + COM; docs/cap6/puzzles.md §4.1), para as salas depois da s3 (a s3 tem o dela, com a arte): riscado, some
+// o primeiro símbolo (fica a cópia escura), e a leitura e o caderno leem a palavra que sobra. `corpo` = o grupo da frase (`frase(...).corpo()[0]`)
+export function naoDeDentro(id: string, ins: Inscription, p: number, corpo: THREE.Object3D, muda?: (on: boolean) => void): Riscavel {
+  const q = ins.panels[p];
+  const inteira = q.mesh.geometry as THREE.PlaneGeometry;
+  const { width: w, height: h } = inteira.parameters;
+  const metade = (k: 0 | 1) => {
+    const g = new THREE.PlaneGeometry(w / 2, h).translate(((k - 0.5) * w) / 2, 0, 0);
+    const uv = g.attributes.uv as THREE.BufferAttribute;
+    for (let i = 0; i < uv.count; i++) uv.setX(i, (uv.getX(i) + k) / 2);
+    return g;
+  };
+  const resto = metade(1);
+  const escuro = q.mat.clone();
+  escuro.userData = {};
+  escuro.color.multiplyScalar(0.35);
+  escuro.emissive.multiplyScalar(0.15);
+  const apagado = new THREE.Mesh(metade(0), escuro);
+  apagado.position.copy(q.mesh.position);
+  apagado.quaternion.copy(q.mesh.quaternion);
+  apagado.visible = false;
+  apagado.userData.noPlan = apagado.userData.noCollide = apagado.userData.noShadow = true;
+  corpo.add(apagado);
+  const palavra = q.id!;
+  const nua = semONao(palavra)!;
+  const i = ins.words.indexOf(palavra);
+  const c = V(-w / 4, 0, 0).applyQuaternion(q.mesh.quaternion).add(q.mesh.position);
+  const nx = Math.abs(ins.normal.x) > 0.5;
+  const m = V(nx ? 0.14 : w / 4, h / 2, nx ? w / 4 : 0.14);
+  return {
+    id,
+    caixa: { min: c.clone().sub(m), max: c.clone().add(m) },
+    pedaco: true,
+    alvo: c.clone(),
+    corpo: () => [corpo],
+    riscar(on) {
+      q.mesh.geometry = on ? resto : inteira;
+      q.id = on ? nua : palavra;
+      ins.words[i] = q.id;
+      apagado.visible = on;
+      muda?.(on);
     },
   };
 }

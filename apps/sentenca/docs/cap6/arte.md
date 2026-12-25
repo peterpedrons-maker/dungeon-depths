@@ -1,5 +1,7 @@
 # Capítulo 6 · Atravessar · a arte (quadro de estilo, proposta do `cenografo`)
 
+> **A arte da s6 «Corrente de Ar» e do elevador da s5 APROVADA pelo Pedro (24/12, «está ótimo»): não mexer.** O mural da s5, refeito, aprovado em 25/12: não mexer.
+
 > **APROVADO pelo Pedro (24/12):** a arte das salas 1 e 2 e do portão (v415) e a das salas 3 e 4 (v416). Não mexer sem pedido dele.
 
 > Só para ver: `?vitrine=cap6` (`src/scene/rooms/cap6estilo.ts`; peças comuns em `src/scene/fundo.ts`). Fora do jogo, sem puzzle, nada salvo.
@@ -157,3 +159,57 @@ andando pela porta nos dois sentidos (52 quadros). Em 170 posições ao acaso, 5
 - Da entrada da s3, as três fachadas são escuras: a diferença entre elas só se lê bem a meio da sala.
 - No celular, a esta altura de imagem, os glifos mais cheios da tábua fecham-se de longe; a dois ou três metros leem-se. Os nomes das salas, na lousa, também só se leem bem de perto ou no painel.
 - Celular de verdade: não medido (o laço das linhas de luz corre 16 vezes por ponto na s3, 8 na s4).
+
+# «Natureza-Morta» (s5, chave «Retrato») e «Horário de Visita» (s6, chave «Corrente de Ar») · 24/12
+
+Código: s5 em `c6retratoMural.ts` (a conta do relevo, sem three.js) e `c6retratoArte.ts`; s6 em `c6correnteArte.ts`; o corte das vizinhas em `c6corte.ts`. O acréscimo no comum (`c6arte.ts`) é neutro:
+`Luz6.pars` e `Luz6.mais`, para uma sala declarar um uniforme próprio. Os blocos `SALA`, as regras e as colisões não mudaram.
+
+## s5 · Natureza-Morta
+**Intenção:** um lugar onde nada anda. O olho entra, atravessa o escuro e pára na única coisa clara: três nichos e uma palavra.
+- **O mural.** A mesma pessoa três vezes, de frente, em três nichos IGUAIS, e em pé nas três. A mesma roupa, do mesmo tamanho: na pequena, a gola cai de um ombro, a manga passa da mão e dobra-se, a barra arrasta-se para um lado;
+  na grande assenta; na velha volta a sobrar. O mesmo gesto, a mão no peito. **O mesmo rosto:** o cabelo de risca ao meio, a cair até o queixo, com um remoinho no alto que nunca assentou, e o nariz direito; na pequena, a cabeça é
+  grande para o corpo (quatro e pouco de altura) e os olhos também; na velha, o cabelo está branco e as pálpebras pesam. Os pontos do corpo vão ficando: nenhum na pequena, 16 na grande, 26 na velha, e no rosto ficam na testa, nas faces
+  e no queixo, longe dos olhos e da boca. Aos pés das três, a mesma jarra, a mesma tigela e o mesmo copo, que não mudam. Relevo de verdade (3,4 cm), com luz de lado que vem da palavra. Uma pessoa só, sem sol, lua nem ninguém deitado:
+  nada ali ensina DIA, TEMPO ou MORTE.
+- **O elevador.** O poço tem idade: folhas, lajes finas, rocha bruta com um veio, um banco escuro, cantaria, a parede da cidade com duas janelas acesas. O cinza fica embaixo; o quente aparece nos últimos treze metros. As correntes
+  têm elos e correm com a laje e com o contrapeso.
+- **O vão do cais.** Moldura de duas ombreiras e verga; dentro, o corredor em cantaria quente e, no fundo, o contrapeso e as correntes. O corredor do cais punha uma mancha de umidade nessa parede: com a laje fora, ela
+  ficava no ar, no meio do vão; `vesteCid6` tira-a (`c4osqueficaram.ts`, só com o capítulo 6). E as paredes do
+  corredor de cima acabavam no mesmo plano da do cais, com outra pedra: a um palmo da moldura a textura trocava. Agora recuam 4 cm para dentro dela, e a parede é a de sempre, pedra por pedra.
+
+## s6 · Horário de Visita
+**Intenção:** uma fila de corredores com uma pedra no meio, e gente dos dois lados com a mão nela. A primeira obrigação é ler onde cada um está.
+- **De que lado está cada um.** Quem não tem pedra entre ele e o olho é um corpo: uma silhueta escura e inteira, cheia de luzes, com o chão aceso à frente dos pés, para onde olha. Quem está atrás de uma pedra é só
+  luz: pontos sem chão, mais fracos a cada pedra no meio (1, 2, 3 ou mais), e nunca somem. A luz de cada um pára na lâmina: não passa para o outro lado. Vale igual para todos e todas: não marca lâmina «presa» nenhuma.
+- **Andando ou à espera.** Quem espera tem a mão na pedra, à altura do peito; quem anda tem os braços soltos. O chão tem três trilhas gastas e uma cova dos dois lados de cada lâmina.
+- **O encontro.** A mão que estava na pedra acha a outra mão; só depois as duas cabeças baixam, perto. A luz dos dois junta-se numa mancha só no chão. Sem abraço.
+- **O canto do que não vai.** A lâmina baixa tem a pedra das outras. A luz de quem está sentado passa por cima dela, e é isso que se vê de fora. Os dois lugares do giz ficam livres.
+- A escrita daqui brilha 30% menos na pedra do que nas outras salas, para a gente não sumir contra ela. O desenho não depende do texto de nenhuma lâmina.
+
+## O corte das vizinhas (`c6corte.ts`)
+`pelaPortaX`: de uma sala vista de fora, só se desenham as peças que a janela da porta deixa ver. `semCostas`: um glifo de costas para o olho não gasta desenho. E, enquanto a lâmina comprida da s6 é, quem está para lá dela não
+desenha a s5. Só o desenho. **Provado** desenhando o mesmo quadro com e sem o corte: 0 pontos diferentes em 56 posições na s6 (resolvida, tudo aberto) e 54 na s5.
+
+## O custo (desenhos · mil triângulos)
+| vista | custo |
+|---|---|
+| s5, da entrada | 90 · 21,1 |
+| s5, o mural | 22 · 12,8 |
+| s5, o corredor do elevador | 27 · 8,3 |
+| s5, a subir | 29 a 33 · 24 a 29 |
+| s5, a pior de 54 posições, com a s6 à vista | 132 (sem o corte, 179) |
+| o vão, visto do corredor do cais | 115 · 129,8 (fechado, 108 · 108,7; a sala do cap. 5 e a cidade são quase tudo) |
+| s6, da entrada | 105 · 8,0 |
+| s6, do sul | 88 · 7,3 |
+| s6, resolvida, um par, com a s5 e a s7 à vista | 298 · 22,2 (cerca de 90 são da s7) |
+| s6, resolvida, a porta | 262 · 15,5 (cerca de 170 são da s7) |
+| s6, resolvida, o canto do noroeste, a pior de 56 posições | 363 · 23,2 (sem a s7, cerca de 195) |
+
+## O que falta (s5 e s6)
+- **A s7 vista da s6.** Com a porta da s6 aberta, a s7 (ainda em forma simples) soma 90 a 170 desenhos e a vista passa de 200. Quando ela tiver arte, leva o corte dela, como a s2 e a s5 (`c6corte.ts` serve de modelo; a porta dela é no norte).
+- **O corredor 4→5.** Os primeiros metros, do lado da s4, são o vestido genérico, em pedra lisa. A s4 está aprovada e não foi tocada: basta uma linha nela, `dressCorridor: corredor6()`.
+- **De muito perto** (menos de um metro e meio), um eco é uma nuvem escura com luzes, e não uma figura. A partir de dois metros é gente.
+- **Da entrada da s6**, em quina, a lâmina comprida ocupa quase todo o quadro: vê-se gente do outro lado, mas a fila de corredores só se entende depois de a passar.
+- **O vão do cais** lê-se com as cores do capítulo 5 enquanto o jogador está no corredor do cais, e com as do 6 ao entrar no de cima: o marrom vira cinza e ocre nessa passagem.
+- Celular de verdade: não medido. O laço das linhas de luz corre 14 vezes por ponto na s6 e 10 na s5, mais seis luzes de gente na s6.

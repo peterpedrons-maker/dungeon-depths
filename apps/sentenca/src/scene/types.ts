@@ -216,7 +216,7 @@ export interface Ctx {
   emprestaDado(segue: ((o: { p: THREE.Vector3; q: THREE.Quaternion; s: number }) => void) | null, chega?: () => void): boolean;
   calaDado(secs: number): void; // o dado não puxa conversa por `secs` segundos (e o balão que estiver na tela some)
   faceQ(n: number): THREE.Quaternion; // o giro que vira a face `n` para +z
-  conto?(n: 1 | 2 | 3, done: () => void): void; // a história `n` do Contador, em filme a giz por cima do jogo (story/conto.ts); `done` = acabou ou foi pulada
+  conto?(n: 1 | 2 | 3 | 4, done: () => void): void; // a história `n` do Contador, em filme a giz por cima do jogo (story/conto.ts); `done` = acabou ou foi pulada
   cartao(n: number, qual?: 'open' | 'close'): void; // o cartão de FECHO do capítulo `n` por cima do jogo (sem travar): a saída da última sala, quando não há passagem
   fimPorAgora?(n: number): void; // (§280) o capítulo `n` é o último que existe: a tela «continua», com «Continuar explorando» (o jogo segue de onde parou)
   viaja?(): boolean; // (§271) entra na cabine desta sala (`cabines[0]`): a viagem para a outra metade. false = agora não dá

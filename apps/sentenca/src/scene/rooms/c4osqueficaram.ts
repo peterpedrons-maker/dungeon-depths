@@ -28,7 +28,7 @@ import { cidadeNomes } from '../cidadeNomes';
 import { fineDust, lightShaft } from '../fx';
 import { WORDS } from '../../story/lexicon';
 import { diary, diaryStore } from '../../story/diary';
-import { CAP5, planPlace } from '../plan';
+import { CAP5, CAP6, planPlace } from '../plan';
 import { HER_PAGES } from '../../story/herpages';
 import type { Box, Ctx, Interactable, Rect, Room } from '../types';
 import { T } from '../../i18n';
@@ -38,7 +38,7 @@ import { makeContadorConta, toothFromBumps } from './contador';
 import { contadorConta } from './c4historia';
 import { CONTO_FLAG } from '../../story/conto';
 import { muralTexture } from '../muralgiz';
-import { MURAL_H, MURAL_W, muralBaldes, muralBoca, muralCidade } from '../muralHistorias';
+import { MURAL4_H, MURAL4_PONTO, MURAL4_W, MURAL_H, MURAL_W, muralBaldes, muralBoca, muralCidade, muralPergunta } from '../muralHistorias';
 import { contaMoradores, type QuemSome } from './c4conta'; // (a cena do Contador e os ecos que somem)
 import { aguaCidade, arteCidade, cabineElevador, juntaAtlas } from './c4cidadeArte'; // (§255) a arte da cidade e a água que corre
 
@@ -336,6 +336,10 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
   rects.push([RU[0], RU[3] - 0.35, ESC_CAIS.x0, RU[3] - 0.05, undefined, -1]);
   // o PORTÃO do capítulo 5 (a parede sul do cais): fechado, sem argola; a água passa por baixo dele para o escuro
   const PC = SALA.portao_cap5.p;
+  // A BOCA DO ELEVADOR DA CIDADE (?cap6=1; rooms/c6retrato.ts): o corredor do portão do capítulo 5 tem um vão na parede do leste, fechado por uma laje até o elevador
+  // ser aberto por baixo. Sem a sala «Retrato» na planta, o corredor é o de sempre
+  const CID6 = CAP6 && planPlace('Retrato') ? { x0: PC[0] + DW, x1: PC[0] + DW + 0.3, z0: CA[3] + 1.05, z1: CA[3] + 2.95 } : null; // i18n-ok (chave da planta)
+  let lajeCid: THREE.Object3D | undefined;
   {
     const w = 2.4;
     const h = 3.4;
@@ -368,6 +372,7 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
         caixa.min.y = YC + g.position.y;
         caixa.max.y = YC + h + g.position.y;
       });
+      if (CID6) upd.push(() => void (lajeCid && (lajeCid.visible = !ctx.flag('cidade6'))));
       // A PASSARELA: três lajes por cima da água, do caminho do cais ao portão (a água passa por baixo delas)
       for (const [i, z0] of [-2.3, -1.52, -0.74].entries()) B.stone(2.66, 0.14, 0.72, M.collar, PC[0] + 0.02 * (i - 1), YC - 0.05, z0 + 0.36);
     }
@@ -1087,12 +1092,17 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
     ];
     // (quem desce para ouvir: os cinco da praça e cinco das janelas)
     const descem = [...perto.filter((pe) => /^(M1|M2|K1|S1|A1)$/.test(pe.k)).map((pe) => (v: number) => pe.fig.some(v)), ...[0, 4, 8, 12, 16].map((i) => (v: number) => longe.some(i, v))];
-    // o que ele deixou riscado: um desenho por história contada, no alto do muro dele, um de cada lado; o da 3ª (cap. 5), fora da moldura, à esquerda
+    // o que ele deixou riscado: um desenho por história contada, no alto do muro dele, um de cada lado; o da 3ª (cap. 5), fora da moldura, à esquerda;
+    // o da 4ª (cap. 6), menor, à esquerda dele, ao alcance da mão: o ponto do desenho cai no dedo (contador.ts, o gesto `ponto`)
     const LM = 1.58;
-    const riscos = ([1, 2, 3] as const).map((n) => {
-      const tex = muralTexture(n === 1 ? muralCidade() : n === 2 ? muralBoca() : muralBaldes(), { w: MURAL_W, h: MURAL_H, ppu: 1.7, seed: 1700 + n, fundo: 'nada', tone: 0.95, traco: 2 });
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(LM, (LM * MURAL_H) / MURAL_W), new THREE.MeshLambertMaterial({ map: tex, transparent: true, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -2 }));
-      m.position.set(X1 - 0.045, n === 3 ? 2.3 : 2.98, cz + (n === 3 ? -2.75 : n === 1 ? -0.82 : 0.82));
+    const DEDO: [number, number] = [-1.07, 1.4]; // (o ponto: ao longo do muro, a partir dele, e a altura)
+    const L4 = 1.12;
+    const riscos = (CAP6 ? ([1, 2, 3, 4] as const) : ([1, 2, 3] as const)).map((n) => {
+      const [w, h, larg] = n === 4 ? [MURAL4_W, MURAL4_H, L4] : [MURAL_W, MURAL_H, LM];
+      const tex = muralTexture(n === 1 ? muralCidade() : n === 2 ? muralBoca() : n === 3 ? muralBaldes() : muralPergunta(), { w, h, ppu: 1.7, seed: 1700 + n, fundo: 'nada', tone: n === 4 ? 1 : 0.95, traco: 2 });
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(larg, (larg * h) / w), new THREE.MeshLambertMaterial({ map: tex, transparent: true, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -2 }));
+      if (n === 4) m.position.set(X1 - 0.045, DEDO[1] + (MURAL4_PONTO[1] / MURAL4_H - 0.5) * ((L4 * h) / w), cz + DEDO[0] + (0.5 - MURAL4_PONTO[0] / MURAL4_W) * L4);
+      else m.position.set(X1 - 0.045, n === 3 ? 2.3 : 2.98, cz + (n === 3 ? -2.75 : n === 1 ? -0.82 : 0.82));
       m.rotation.y = -Math.PI / 2;
       m.userData.noCollide = true;
       m.userData.noPlan = true;
@@ -1101,13 +1111,14 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
       kit.group.add(m);
       return m;
     });
-    const historia = contadorConta({ ctx, pai: kit.group, p: V(X1, cy, cz), sino: V(SALA.sino.p[0], 2.6, SALA.sino.p[1]), longe: descem });
-    return { ...contaMoradores({ ctx, contador, p: V(X1, cy, cz), ecos, calado: historia.calado }), historia, riscos };
+    const historia = contadorConta({ ctx, pai: kit.group, p: V(X1, cy, cz), sino: V(SALA.sino.p[0], 2.6, SALA.sino.p[1]), longe: descem, dedo: (no) => contagem.dedo(no) });
+    const contagem = contaMoradores({ ctx, contador, p: V(X1, cy, cz), ecos, calado: historia.calado });
+    return { ...contagem, historia, riscos };
   })();
   interactables.push(...conta.historia.interactables);
   upd.push((dt, t) => {
     conta.historia.update(dt, t);
-    conta.riscos.forEach((m, i) => (m.visible = ctx.flag(CONTO_FLAG[(i + 1) as 1 | 2 | 3])));
+    conta.riscos.forEach((m, i) => (m.visible = ctx.flag(CONTO_FLAG[(i + 1) as 1 | 2 | 3 | 4])));
     conta.update(dt);
   });
   // (§280) O FIM, POR ENQUANTO: com o capítulo fechado (o altar), a tela «continua» vem uma vez, 3 s depois de os ecos da 2ª história irem embora, ou
@@ -1408,6 +1419,7 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
       CF,
       ecos: { perto: perto.length, longe: longe.n, pontosLonge: longe.pontos },
       conta: conta.estado(),
+      riscos: conta.riscos.map((m) => m.visible),
     });
 
   // ══ O CHÃO: a escada das fachadas (pelos pés: os lances ficam uns em cima dos outros), as pontes e o cais ══
@@ -1427,6 +1439,29 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
     return 0;
   };
 
+  // (o corredor do portão, com o vão da boca do elevador da cidade; o molde é o da beira, rooms/c5frionospes.ts: a sala está no giro N, só se soma)
+  const vesteCid6: NonNullable<NonNullable<Room['links']>[number]['dress']> = (pts, _y, toRoom) => {
+    const c = CID6!;
+    const l = toRoom(new THREE.Vector3(pts[0][0], 0, pts[0][1]));
+    const [ox, oz] = [pts[0][0] - l.x, pts[0][1] - l.z];
+    return {
+      vaos: [[c.x0 - 0.05 + ox, c.z0 + oz, c.x1 + 0.05 + ox, c.z1 + oz]],
+      build({ kit: k, y, h }) {
+        // (as manchas de umidade que o corredor pôs nesta parede: no vão, ficavam no ar)
+        for (const o of [...k.group.children]) {
+          const q = o as THREE.Mesh;
+          if (!q.isMesh || Array.isArray(q.material) || !q.material.transparent) continue;
+          const p = new THREE.Box3().setFromObject(q).getCenter(new THREE.Vector3());
+          if (Math.abs(p.x - c.x0 - ox) < 0.25 && p.z > c.z0 + oz - 0.9 && p.z < c.z1 + oz + 0.9) k.group.remove(q);
+        }
+        const x1 = c.x1 - 0.02;
+        const m = k.box(x1 - c.x0, h, c.z1 - c.z0, k.brick([1, 1], 0.85, 71), (c.x0 + x1) / 2 + ox, y + h / 2, (c.z0 + c.z1) / 2 + oz);
+        m.userData.noPlan = m.userData.noCollide = true; // (a colisão dela é a da sala, enquanto está fechada)
+        m.visible = !ctx.flag('cidade6');
+        lajeCid = m;
+      },
+    };
+  };
   return {
     chapter: 4,
     // (§271) o elevador da cidade à Biblioteca: a cabine do motor para aqui
@@ -1470,11 +1505,12 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
       raros: [{ som: 'escrita', cada: [9, 24], v: 0.55 }, { som: 'furo', cada: [25, 55], x: FX, z: FZ, r: 13 }],
     },
     autoAim: { raio: 7 },
-    rects: () => [...rects, ...kit.rects, ...door.rects(true), ...entrance.rects(), ...(CAP5 && portao5() < 0.75 ? [[SALA.portao_cap5.p[0] - 1.2, CA[3] - 0.1, SALA.portao_cap5.p[0] + 1.2, CA[3]] as Rect] : []), ...(comS17 && voltaK < 0.7 ? [[RU[0] - 0.6, SALA.volta_altar.p[1] - DW, RU[0] + 0.12, SALA.volta_altar.p[1] + DW] as Rect] : [])],
+    rects: () => [...rects, ...kit.rects, ...door.rects(true), ...entrance.rects(), ...(CAP5 && portao5() < 0.75 ? [[SALA.portao_cap5.p[0] - 1.2, CA[3] - 0.1, SALA.portao_cap5.p[0] + 1.2, CA[3]] as Rect] : []), ...(CID6 && !ctx.flag('cidade6') ? [[CID6.x0, CID6.z0, CID6.x1, CID6.z1] as Rect] : []), ...(comS17 && voltaK < 0.7 ? [[RU[0] - 0.6, SALA.volta_altar.p[1] - DW, RU[0] + 0.12, SALA.volta_altar.p[1] + DW] as Rect] : [])],
     // (a volta do altar: o corredor é da s17, a dona da ligação)
     links: [
       ...(comS17 ? [{ id: 'altar-rua', at: { x: RU[0] - 0.6, z: SALA.volta_altar.p[1], dx: -1, dz: 0 }, y: 0 }] : []),
-      ...(CAP5 ? [{ id: 'cais-cap5', at: { x: SALA.portao_cap5.p[0], z: CA[3] + 0.6, dx: 0, dz: 1 }, y: YC, own: true }] : []), // (o portão do capítulo 5: rooms/c5pedramolhada.ts)
+      ...(CAP5 ? [{ id: 'cais-cap5', at: { x: SALA.portao_cap5.p[0], z: CA[3] + 0.6, dx: 0, dz: 1 }, y: YC, own: true, dress: CID6 ? vesteCid6 : undefined }] : []), // (o portão do capítulo 5: rooms/c5pedramolhada.ts)
+      ...(CID6 ? [{ id: 'cidade6', at: { x: CID6.x0, z: (CID6.z0 + CID6.z1) / 2, dx: 1, dz: 0 }, y: YC }] : []), // (o elevador da cidade: rooms/c6retrato.ts, a dona)
     ],
     clampDie(p, vel, e, Rd) {
       placaDoSino(p);

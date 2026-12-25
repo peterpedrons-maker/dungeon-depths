@@ -1,6 +1,6 @@
 // GRAVA UM FILME DO CONTADOR inteiro, quadro a quadro (24/s), em 4 navegadores ao mesmo tempo (~2 min; PORTA=5321, o servidor de desenvolvimento).
-//   node tools/conto_video.mjs <1|2|3> <pasta dos quadros>   · o som: tools/conto_audio.mjs (a faixa começa 1 s antes do filme) · juntar: ffmpeg
-//   PLANO=6 node tools/conto_video.mjs 3 <pasta>   · só um plano, num navegador só (na 3ª história, o número é o do roteiro)
+//   node tools/conto_video.mjs <1|2|3|4> <pasta dos quadros>   · o som: tools/conto_audio.mjs (a faixa começa 1 s antes do filme) · juntar: ffmpeg
+//   PLANO=6 node tools/conto_video.mjs 3 <pasta>   · só um plano, num navegador só (na 3ª e na 4ª história, o número é o do roteiro)
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');

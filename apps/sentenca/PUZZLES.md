@@ -2818,6 +2818,50 @@ TRÊS, está na UM, e a chave está sem ele: mesa, chave e dado estão na DOIS. 
 ### Cap. 6, s4 — A Mais Nova, «Quarto de Hóspedes» (cena, sem puzzle; `?cap6=1&ir=amaisnova`; `tools/verify_c6_amaisnova.mjs`)
 Nada a resolver: a saída está aberta. O dado quica em toda a tábua. Depois de quicar numa linha (ou de a olhar por um tempo), vem o pensamento «A dela tem a marca.».
 
+### Cap. 6, s5 — Retrato, «Natureza-Morta» (respiro, sem puzzle; `?cap6=1&ir=retrato`; `tools/verify_c6_retrato.mjs`)
+Nada a resolver: a saída está aberta. A folha p45 está ao pé do mural; lida, e fechado o caderno, vem o pensamento. As duas lâminas riscam-se e não fecham nada. **O elevador da cidade:** no
+canto do noroeste, fique em cima da laje; ela sobe 35 m e abre para sempre o vão no corredor entre o cais da cidade e a s1 do capítulo 5. Ela vem buscar quem espera em qualquer dos dois andares.
+
+### Cap. 6, s6 — Corrente de Ar, «Horário de Visita» (os ecos como peça; faixa 3; `?cap6=1&ir=corrente`; `tools/verify_c6_corrente.mjs`)
+A porta: **ABRIR CINCO ENTÃO ABRIR PORTA CONFIRMADO**. Cinco lâminas abertas ao mesmo tempo, e só dois riscos. Do fundo para a porta: a 1, a 2, a 3 e a 4; e a comprida, ao longo da entrada.
+Os seis ecos também passam pelo que se risca, dão meia-volta na parede, e **dois que se dão de frente no lugar de uma lâmina ficam, e ela não volta mais**.
+1. Do patamar, **NÃO (6)** na comprida. Passe para entre a 1 e a 2 e recolha.
+2. Risque a **1** e recolha **logo**, antes de os três voltarem (5 s). Ficam presos atrás dela.
+3. Risque a **2**, espere todos pararem, recolha.
+4. Risque a **1**: o par do oeste se acha nela. Espere os outros dois descerem até a 2, recolha.
+5. Pela comprida e pelo corredor, vá para entre a 2 e a 3. Risque a **3** e recolha antes de o do leste voltar da parede da porta (12 s).
+6. Risque a **2**: o par do meio se acha nela. Espere, recolha.
+7. Risque a **3**: o par do leste se acha nela. Recolha.
+8. Risque a **4** e recolha com o **DE NOVO (1)**: o eco a segura.
+9. Risque a **comprida** com o dado e deixe-o lá. **Tente abrir**.
+
+Por quê: dois riscos e três pares fazem cinco. O par do oeste nunca se dá de frente na 4, e pela comprida ninguém anda: essas duas ficam para o dado e o eco. Nas outras
+três, só serve o oeste na 1, o meio na 2 e o leste na 3. Para um de cada
+par vir do norte, os três da 1 têm de ficar presos atrás dela: por isso se recolhe logo.
+
+**A gema 1:** a lâmina baixa do canto do sudoeste diz TODOS IR CONFIRMADO, e atrás dela mora um que não vai. Com a comprida riscada, entre no canto pelo lado, ao sul da 4. No avesso, escreva a
+giz nos dois lugares lisos: **MENOS** e **UM** (TODOS MENOS UM IR). O nicho se abre. Não mexe na porta.
+
+### Cap. 6, s7 — Letra Miúda (a máquina de leis; faixa 4; `?cap6=1&ir=letramiuda`; `tools/verify_c6_letramiuda.mjs`)
+A porta: **TODOS PLACA COM PEDRA ENTÃO ABRIR PORTA CONFIRMADO**. Três poços, cada um com uma portinhola, e uma pedra tem de ficar inteira na placa de cada um. O do meio tem fogo. A alavanca faz a Casa ler as cinco leis do quadro, de
+cima para baixo; ele risca duas de cada vez (o dado e o eco), e o que a máquina fez fica de uma leitura para a outra.
+1. **ABRIR PORTA SEM FOGO** · 2. **QUEBRAR TODOS PEDRA** · 3. **QUEBRAR PEDRA COM FOGO** (debaixo de uma portinhola) · 4. **FECHAR TODOS PORTA** · 5. **COLOCAR PEDRA ACIMA PORTA SEM FOGO**
+
+A solução, em quatro leituras:
+1. Risque a lei 4 inteira com o **NÃO (6)** e recolha com o **DE NOVO (1)**. Com o dado, risque só o **NÃO de dentro do SEM** da lei 1. **Puxe.** A portinhola do fogo abre e fica aberta.
+2. Recolha o dado e risque o **NÃO de dentro do SEM** da lei 5 (a 4 continua com o eco). **Puxe.** A pedra cai na placa do fogo. A portinhola do quadro fica aberta.
+3. Recolha os dois. Risque a lei 2 e a lei 3, uma com cada. **Puxe.** As portinholas se fecham, e uma pedra pousa em cima de cada um dos outros dois poços.
+4. Sem mexer em nada, **puxe** outra vez. As duas pedras caem nas placas.
+5. **Tente abrir.**
+
+Por quê: calar logo as que quebram enche duas placas, mas nenhuma lei leva pedra ao fogo. É preciso virar duas do avesso: a que abre (para abrir a do fogo) e a que coloca (para mandar a pedra para lá), com a de FECHAR calada, ou a do fogo bate
+antes. A pedra do fogo escapa porque a lei que a põe é a última do quadro. Só então vale calar as que quebram, e a segunda delas só se alcança com a portinhola do quadro aberta.
+
+### Cap. 6, s8 — Lá no Fundo, «Roupa no Varal» (cena, sem puzzle; `?cap6=1&ir=lanofundo`; `tools/verify_c6_fundo.mjs`)
+Nada a resolver: a saída está aberta. Pare a menos de 6 m do Contador e olhe para ele: a cabeça diz EU ESCREVER AGENTE MEMÓRIA (eu fui escrivão), ele conta cinco dedos, bate no peito e aponta. Olhe para onde ele aponta. Ela está no canto do
+sudoeste; a 3 m, para de escrever. Nas seis casas ao lado dela, a giz: **VOCÊ ESCREVER AGENTE** ou **VOCÊ QUEM** (NINGUÉM), **VOCÊ LEMBRAR** (EU ESQUECER), **VOCÊ VIVER** (devolve a pergunta), **VOCÊ NOME** (a mão fica no ar). Afaste-se 4,5 m e
+olhe a parede dela: a palavra que ela começa vira um ponto.
+
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
 | # | Quando | Glifo | Resposta certa (as outras opções) |

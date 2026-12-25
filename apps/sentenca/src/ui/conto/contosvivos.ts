@@ -3,7 +3,8 @@
 // plano; a mesma linha em planos seguidos = ela fica na tela, já dita). A tela que toca isto: FilmeScreen.tsx.
 import { HISTORIA1, HISTORIA2 } from '../../story/c4contador';
 import { HISTORIA3 } from '../../story/c5contador';
-import type { FilmeN } from '../../story/conto';
+import { HISTORIA4 } from '../../story/c6contador';
+import type { ContoN } from '../../story/conto';
 import { aLuzDesce, naoHaFogo } from './baldes';
 import { aFilaNoMuro, oReflexo } from './baldes2';
 import { aPalavraVem, oClarao } from './baldes3';
@@ -15,6 +16,12 @@ import { aSubida, aTabua, doisNos } from './noitefeita';
 import { aTrava, oQuadroGira } from './noitefeita2';
 import { aAgua, aguaVolta, elaPartiu, osDedos, quebrada, seco } from './noitecanal';
 import { aColher, aEspera, aManha, asCabecas, casaNaCova, oPreto } from './noitefeita3';
+import { oPontoDesce } from './perguntar';
+import { aEsperaDoBarulho } from './perguntar2';
+import { ninguemJoga } from './perguntar3';
+import { aFraseNaParede, aManta, aPalavraEncolhe, aPalavraQueFica, aPracaVazia, asMaosVazias, oLivro, oPontoEmCima, sobrouEle, T0P } from './perguntar4';
+import { oDadoCai, oDadoEspera } from './perguntar5';
+import { aMarcaNova, oCaminhoAberto, perguntarAUmaPedra } from './perguntar6';
 import type { Plano } from './prologovivo';
 import { HORA, type VCena } from './vivo';
 
@@ -24,6 +31,9 @@ export interface Filme {
   planos: PlanoConto[];
   dur: number;
   fim: () => VCena; // o desenho que fica na parede quando o filme acaba
+  abre?: (t: number) => VCena; // (a 4ª) o que ele risca na parede antes de começar, em vez do primeiro quadro; e a tela entra pelo ponto
+  giz?: (t: number) => boolean; // (idem) quando o giz toca a parede, nessa abertura (o som)
+  volta?: (e: number) => VCena; // (idem) na volta à parede: `e` 1 → 0, do último quadro ao desenho que fica
 }
 const monta = (linhas: string[][], lista: PlanoConto[], fim: () => VCena): Filme => {
   let soma = 0;
@@ -90,8 +100,27 @@ const LISTA3: PlanoConto[] = [
   { nr: 13, d: 7.5, f: oReflexo, ato: 5, sons: [[0.8, 'c3ajoelha'], [1.6, 'c3despeja'], [4.5, 'c3vazio'], [5.8, 'c3inteiros']] }, // 13 a palavra refletida no canal: a água a quebra, e ela se refaz
 ];
 
-export const CONTOS: Record<FilmeN, Filme> = {
+// ══ 4 · O JUIZ («Perguntar Não Ofende», cap. 6; docs/cap6/historia4.md) ══ por enquanto, os três planos de prova (`nr` = o número do roteiro); sem som. `?vitrine=conto&h=4`
+const LISTA4: PlanoConto[] = [
+  { nr: 1, d: 5.0, f: asMaosVazias, ato: 0, sons: [[0, 'c4rua'], [1.45, 'c4escapa']] }, // 1 as mãos vazias, a barriga quadrada
+  { nr: 2, d: 5.5, f: oDadoCai, ato: 0, leg: [0, 3.0], sons: [[0, 'c4rola'], [1.2, 'c4quina'], [2.4, 'c4cai']] }, // 2 o dado na quina; o ponto cai com ele
+  { nr: 3, d: 4.5, f: oLivro, ato: 0, leg: [0, 0, 1.5], sons: [[1.62, 'c4livro'], [2.05, 'c4ri'], [3.05, 'c4leem']] }, // 3 o livro escorrega
+  { nr: 4, d: 5.5, f: aFraseNaParede, ato: 1, sons: [[0.4, 'c4chegam'], [1.5, 'c4glifo'], [1.8, 'c4glifo'], [2.15, 'c4glifo'], [3.34, 'c4glifo']] }, // 4 o balão da 3ª história vira giz na parede
+  { nr: 5, d: 6.5, f: aEsperaDoBarulho, ato: 1, sons: [[1.0, 'c4puxa'], [1.8, 'c4alto'], [5.2, 'c4posto']] }, // 5 a cidade de frente, à espera do barulho
+  { nr: 6, d: 4.5, f: oDadoEspera, ato: 1, leg: [1, 1.2] }, // 6 o dado espera
+  { nr: 7, d: 5.5, f: aMarcaNova, ato: 2, sons: [[1.4, 'c4parte'], [3.2, 'c4viram']] }, // 7 o ponto parte-se em dois; viram-se para a Casa
+  { nr: 8, d: 5.0, f: perguntarAUmaPedra, ato: 2, sons: [[0, 'c4vento'], [0.7, 'c4folha'], [3.4, 'c4fio'], [4.45, 'c4atras']] }, // 8 nada; um fio de pó
+  { nr: 9, d: 5.5, f: oPontoDesce, ato: 2, sons: [[1.8, 'c4voce'], [3.78, 'c4junta']] }, // 9 ALGUÉM vira VOCÊ
+  { nr: 10, d: 6.5, f: oCaminhoAberto, ato: 3, leg: [2, 1.0, 5.0], sons: [[1.3, 'c4recuam'], [3.33, 'c4vem']] }, // 10 a cidade abre-se; ele vem contente
+  { nr: 11, d: 5.0, f: sobrouEle, ato: 3, sons: [[1.0, 'c4pousa']] }, // 11 sobrou ele; as mãos vazias
+  { nr: 12, d: 7.0, f: ninguemJoga, ato: 4, sons: [[0.8, 'c4toca'], [1.28, 'c4toca'], [1.76, 'c4toca'], [4.4, 'c4degrau']] }, // 12 ele empurra o dado; ninguém o joga; a marca desce assim mesmo
+  { nr: 13, d: 5.0, f: aManta, ato: 4, sons: [[0.55, 'c4po'], [2.42, 'c4manta'], [2.85, 'c4alivio'], [3.35, 'c4vao']] }, // 13 desfaz-se; a manta cai vazia
+  { nr: 14, d: 8.0, f: aPalavraQueFica, ato: 5, sons: [[0.62, 'c4dobra'], [2.4, 'c4olha'], [2.95, 'c4foge'], [5.0, 'c4fim']] }, // 14 a palavra fica, e vem até nós
+];
+
+export const CONTOS: Record<ContoN, Filme> = {
   1: monta(HISTORIA1, LISTA1, cidadeComCasa),
   2: monta(HISTORIA2, LISTA2, casaNaCova),
   3: monta(HISTORIA3, LISTA3, aFilaNoMuro),
+  4: { ...monta(HISTORIA4, LISTA4, aPracaVazia), abre: oPontoEmCima, giz: (t) => (t > T0P.risca - 0.05 && t < T0P.chega) || (t > T0P.ponto - 0.03 && t < T0P.ponto + 0.1), volta: aPalavraEncolhe },
 };

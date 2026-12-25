@@ -41,6 +41,8 @@ export class Luz6 {
   uRego = { value: Array.from({ length: NR }, () => new THREE.Vector4(0, 0, 0, 0)) }; // onde cada lâmina assenta no chão (x0, z0, x1, z1)
   uX = { value: new THREE.Vector4() }; // o que a sala quiser (o `extra` dela lê)
   extra = ''; // GLSL: a luz própria da sala, em toda pedra dela (soma em `ex6`)
+  pars = ''; // GLSL: o que o `extra` precisa ter declarado; e os uniformes disso
+  mais: Record<string, { value: unknown }> = {};
   uDimA = fxDim as { value: number };
   uT = fxClock as { value: number };
   private n = 0;
@@ -77,7 +79,7 @@ export class Luz6 {
     this.uInv.value.copy(kit.group.matrixWorld).invert();
   }
   uniforms() {
-    return { uInv: this.uInv, uLa: this.uLa, uLb: this.uLb, uLn: this.uLn, uRego: this.uRego, uX: this.uX, uDimA: this.uDimA, uT: this.uT, uTin: TINTA };
+    return { uInv: this.uInv, uLa: this.uLa, uLb: this.uLb, uLn: this.uLn, uRego: this.uRego, uX: this.uX, uDimA: this.uDimA, uT: this.uT, uTin: TINTA, ...this.mais };
   }
 }
 
@@ -259,7 +261,7 @@ export function pedra6(U: Luz6, o: Pedra6 = {}) {
         varying vec3 vP6; varying vec3 vG6; ${o.geo ? 'varying vec2 vT6; varying vec2 vU6;' : ''} ${o.desfaz ? DESFAZ_PARS : ''}
         uniform mat4 uInv; uniform sampler2D uTx; uniform float uTom; uniform float uLis; uniform float uDimA; uniform float uT; uniform vec4 uRego[${NR}]; uniform vec4 uX; uniform vec3 uTin;
         ${RUIDO}
-        ${LUZES(U.nl, o.macia)}
+        ${LUZES(U.nl, o.macia)}${U.pars}
         ${o.veios ? VEIOS : ''}
         float degrau6(float i, float j){ float l = log2(max(i, 1e-5)) * 1.35 + j; float f = floor(l); return exp2((f + smoothstep(0.36, 0.64, l - f) - j) / 1.35); }`,
       )

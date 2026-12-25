@@ -379,6 +379,12 @@ EFEITOS SONOROS (todos CC0 / domínio público, via OpenGameArt.org)
     1 e 2, Wood and metal) e o pedregulho de themightyglider (Moving Boulder).
     c6_pedra.mp3 (a calha e as duas pedras de «Por um Triz»): os mesmos, com o ferro de bmaczero (Mechanical Sounds) e o guincho de bart (Winch).
     c6_portao.mp3 (o portão PEQUENO do abismo): os mesmos, com a água do rubberduck, as gotas de ceoxblackj (Water drops) e a bola de boliche do qubodup.
+  - 33ª leva (24/12), a 4ª história do Contador, «Perguntar Não Ofende» (docs/cap6/som.md): nada novo para baixar, só gravações dos pacotes CC0 acima.
+    juiz_gente.mp3: a cidade que puxa o ar e o solta (Breathing Tired, de mikeask, em várias alturas), o livro no chão (RPG Sounds, da Kenney), o riso dela
+    (Group giggling, de Nocturnal_Vanguard / AuraVoice), o dele (Do you remember laughter?, de Supergeek) e a folha na rua (papel do 100 CC0 SFX, de
+    rubberduck). A música: os instrumentos do FluidR3_GM.
+  - As salas 5 a 8 do capítulo 6 (docs/cap6/som.md): nenhum arquivo novo. O elevador, a cidade, os passos e o encontro dos ecos, a máquina de leis, o giz e o pano da s8 são
+    misturas, no motor, de gravações já creditadas acima; as duas vozes do encontro são do FluidR3_GM.
   - Os instrumentos do FluidR3_GM que se apagam sozinhos (celesta, pizzicato, marimba, tímpano, sinos) perderam o silêncio do fim (`aparar`, em tools/build_audio.py).
 
 Os arquivos foram recortados, filtrados, sobrepostos, emendados em laço,

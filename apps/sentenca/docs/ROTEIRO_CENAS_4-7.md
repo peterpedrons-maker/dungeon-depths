@@ -659,6 +659,7 @@ Medida: 9 / 11 / 10. O dado quer pousar (B7); relê a p12. Não diz qual fim, n�
   O mais perto que o jogo chega de «era ela».
 
 ### C6.2 · s5, respiro 1 · VIDA · caminho
+> **24/12:** o fim da folha e o pensamento mudaram. Vale `docs/cap6/textos.md` §8.1; o texto abaixo é o rascunho.
 - **Vê-se:** um mural com figura: a mesma pessoa pequena (lisa), grande, velha (os pontos aparecendo com a idade, MUNDO §12), e o glifo VIDA. É o
   achado (canal forte); a folha p45, ao lado, só o lê. **Recomendo o mural** em vez de um desenho na folha: as folhas não levam imagem hoje (o
   motor teria de ganhar isso).
@@ -678,6 +679,7 @@ Medida: 9 / 11 / 10. O dado quer pousar (B7); relê a p12. Não diz qual fim, n�
   Sem sujeito (nem «ele» nem «ela»). **Pergunta do dado:** VIDA, no corredor s5→s6.
 
 ### C6.3 · s8, respiro 2 · o Contador e ela ao fundo · caminho
+> **24/12:** a cena, pronta para montar, está em `docs/cap6/textos.md` §10 (o pensamento nº 1 mudou, e há duas respostas novas). O texto abaixo é o rascunho.
 - **Vê-se:** o Contador numa lâmina perto da entrada. Ao fundo, longe, ela sentada contra uma lâmina, escrevendo.
 - **O Contador, a última conta** (E3, a confirmação): pela 1ª e única vez a cabeça não é número. Os pontos se refazem em glifos, um por vez (todo
   glifo cabe na grade 3 × 3 da cabeça, `LINGUA.md`):

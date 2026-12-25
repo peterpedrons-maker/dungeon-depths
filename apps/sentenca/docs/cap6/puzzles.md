@@ -1,4 +1,4 @@
-# Capítulo 6 · Atravessar · os puzzles (projeto do `enigmista`): o motor, s1 «Papel em Pé» («Folha de Rosto»), s2 «Por um Triz» («Loja de Louça»), s3 «Boca Fechada» («Bico Calado») e s4 «A Mais Nova» («Quarto de Hóspedes»)
+# Capítulo 6 · Atravessar · os puzzles (projeto do `enigmista`): o motor, s1 «Papel em Pé» («Folha de Rosto»), s2 «Por um Triz» («Loja de Louça»), s3 «Boca Fechada» («Bico Calado»), s4 «A Mais Nova» («Quarto de Hóspedes»), s5 «Retrato» («Natureza-Morta»), s6 «Corrente de Ar» («Horário de Visita»), s7 «Letra Miúda» e s8 «Lá no Fundo» («Roupa no Varal»)
 
 > 24/12. As duas primeiras salas da face 6 (NÃO), em graybox, atrás de `?cap6=1`. A regra: `docs/REGRAS_FACES.md` §4; a planta: `docs/cap6/planta.md`; a
 > régua: `docs/DIFICULDADE.md`; os textos: `docs/cap6/textos.md` (do `narrador`). As provas: `node tools/verify_nao.mjs` (a regra),
@@ -240,10 +240,246 @@ As frases dos estratos 12, 13, 14 e C3 estão nas quatro lâminas. **A 11 (EU CO
   reconheça, em distância nenhuma, com a marca inteira; a última linha a giz; o caminho em volta; nada que aponte para a marca.
 - **Falta** (outros agentes): a cena, o dado que olha muito tempo, a luz, o som.
 
-## 6. O que foi conferido jogando
+## 6. s5 · «Retrato» · respiro, sem puzzle · `tools/verify_c6_retrato.mjs`
+Entra-se pelo oeste, num terraço 1 m acima do chão que vai até o canto do noroeste. Quatro degraus baixos descem para a sala. A saída, no leste, está aberta.
+
+### 6.1 O que há
+- **O mural**, na parede do norte: a mesma pessoa pequena, grande e velha, e o glifo **VIDA** ao lado. É o achado da palavra (graybox: três figuras chatas).
+- **A folha p45**, ao pé dele. Lida a folha e fechado o caderno, o pensamento «Foi a primeira coisa que me perguntaram.», uma vez no jogo (marco `vida6`).
+- **Duas lâminas** na metade do sul, uma baixa (EU PEQUENO MEMÓRIA) e uma até o teto (ELE GRANDE AGORA). Riscam-se e não fecham nada; ficam a mais de 10 m do mural.
+- **A pergunta VIDA (q26)** já está ligada ao corredor 5→6.
+
+### 6.2 O elevador da cidade
+No canto do noroeste do terraço, um corredor curto e uma laje de 3 m num poço. Sobe 35 m, de -133 a -98, em 15 s, e dá num corredor de 8,5 m até o corredor do cais (entre a cidade e
+a s1 do capítulo 5). A regra é a do elevador da s16 do capítulo 5:
+- sai sozinha com quem fica em cima 0,9 s; chegada, só sai de novo depois de ele descer dela;
+- vem buscar quem espera à boca do poço, em qualquer dos dois andares;
+- o vão do andar em que ela não está não se passa, nem de fora nem de dentro: não há como cair no poço;
+- **na primeira subida**, a 5 m do alto, a laje que tapa o vão no corredor do cais sai do caminho, para sempre. É o marco `cidade6`, que se salva;
+- salvo no meio da viagem, volta-se em cima da laje, e ela segue.
+
+**O gancho da 4ª história** é esse mesmo marco: `story/conto.ts` ainda não o lê, e nada toca.
+**Onde se lê, no lado da cidade, que ali é um elevador:** do vão do corredor do cais, em linha reta, vê-se a boca do poço com luz quente, as duas correntes na vertical e a pedra clara do
+contrapeso, parada na altura dos olhos, que desce quando a laje sobe. Antes de aberto, o vão é parede lisa.
+**No motor:** a ligação `cidade6` é da s5; a ponta de cima e a laje estão em `c4osqueficaram.ts`, só com `?cap6=1` e a s5 na planta. Tudo na mesma metade do mundo.
+
+### 6.3 O que a arte não pode mudar
+- O poço, os dois vãos (1,9 m) e a altura das duas pontas; nada sólido em cima da laje.
+- A linha de vista do corredor do cais até as correntes e o contrapeso.
+- Uma pessoa só no mural, sem sol, lua nem ninguém deitado (`textos.md` §8.1).
+
+## 7. s6 · «Corrente de Ar» · os ecos como peça · faixa 3 · `tools/verify_c6_corrente.mjs`
+A regra deles é um arquivo só (`src/scene/visitaRegra.js`), usado pela sala e pelo verificador.
+
+### 7.1 O que se vê
+Entra-se pelo oeste, 2 m acima do chão, num corredor comprido. Uma lâmina corre ao longo dele, de ponta a ponta (a **comprida**). Atrás dela, a sala é cortada por quatro lâminas
+atravessadas, do fundo para a porta: a **1**, a **2**, a **3** (só no meio e no leste) e a **4** (só no oeste). A porta é no sul: **ABRIR CINCO ENTÃO ABRIR PORTA CONFIRMADO**.
+CINCO, e não TODOS: a lâmina baixa do canto (a do segredo) tem a marca, não se risca e não conta. As que se riscam são cinco, e nada mais na sala é cinco (seis ecos, três faixas, dois riscos).
+
+**Seis ecos**, dois por faixa (oeste, meio, leste), cada um parado com a mão numa lâmina. Veem-se também através da pedra, mais fracos.
+
+| faixa | no começo |
+|---|---|
+| oeste | um ao sul da 1; outro ao sul da 2 |
+| meio | um ao sul da 1; outro ao sul da 3 |
+| leste | um ao sul da 1; outro ao **norte** da 3 |
+
+### 7.2 A regra deles (toda à vista)
+1. Anda em linha reta. Diante de uma lâmina, para e espera.
+2. A lâmina deixa de ser: ele passa, e vai até a próxima. Quando ela volta, ficou do outro lado.
+3. Diante da parede da sala, dá meia-volta.
+4. **Dois que se dão de frente param, e ficam.** Se foi no lugar de uma lâmina, ela não volta mais: há gente nela (`REGRAS_FACES.md` §4.1, regra 4).
+
+Não têm corpo para o jogador: nenhum tapa uma passagem.
+
+### 7.3 As ideias, e as suposições que caem
+- **«Só eu atravesso».** Eles também passam, e ficam presos do outro lado.
+- **«A parede sempre volta».** As cinco têm de estar abertas ao mesmo tempo, e ele só risca duas. As outras três, quem segura é a gente.
+- **O tempo de recolher faz parte da resposta.** Recolher logo prende os três atrás da 1; esperar que todos parem os devolve ao lugar.
+
+### 7.4 A solução
+O raciocínio: cinco lâminas, dois riscos: três ficam com a gente, uma por par.
+- **O par do oeste nunca se dá de frente na 4:** um deles teria de passar pelo outro. Então a 4, que só tem gente do oeste, é de um risco. A comprida, onde ninguém anda, é do outro.
+- **A 1, a 2 e a 3 são dos três pares.** Cada uma que se abre para um par mexe também com os outros. Só uma repartição sobra, em escada: o oeste na 1, o meio na 2, o leste na 3.
+- **Para se darem de frente, um de cada par vem do norte:** os três que esperam na 1 têm de passar e ficar presos lá atrás.
+
+1. Do patamar, **NÃO (6)** na comprida; passe por ela para entre a 1 e a 2, e recolha.
+2. Risque a **1** e recolha **logo** (antes de os três voltarem da parede do fundo: 5 s). Ficam presos atrás dela, virados para cá.
+3. Risque a **2** e espere todos pararem: o do oeste sobe até a 1. Recolha.
+4. Risque a **1**: o par do oeste se acha no lugar dela, e ela não volta mais. Os outros dois descem até a 2. Recolha.
+5. Saia pela comprida, siga pelo corredor e entre de novo entre a 2 e a 3. Risque a **3** e recolha antes de o do leste voltar da parede da porta (12 s): o do meio sobe até a 2, e o do
+   leste fica ao sul da 3.
+6. Risque a **2**: o par do meio se acha nela, e o do leste desce até a 3. Recolha.
+7. Risque a **3**: o par do leste se acha nela.
+8. Risque a **4** e recolha com o **DE NOVO (1)**: o eco a segura.
+9. Risque a **comprida** com o dado e deixe-o lá. **Tente abrir.**
+
+### 7.5 Os erros prováveis
+| o que faz | o que acontece |
+|---|---|
+| abre a 1 e espera | os três passam, dão a volta e voltam ao lugar: nada mudou |
+| começa pela 2 | os dois do oeste ficam lado a lado, do mesmo lado da 1, e andam juntos dali em diante |
+| abre a 3 sem pressa | o do leste volta para o norte dela: a faixa do leste fica como estava |
+| deixa dois se acharem longe das lâminas | param no meio da sala, e aquele par já não segura nada: só recomeçando |
+| tenta a porta com quatro abertas | a Casa recusa, e cada um volta ao seu lugar |
+
+### 7.6 A sorte e a força bruta (medidas)
+- **Um fim só** serve: 873.085 situações vistas (o dado, o eco, o jogador de pé dentro de uma lâmina e recolher a qualquer hora). A ordem calma mais curta também é uma só: **1, 2, 1, 3, 2, 3**.
+- **Ao acaso:** seis lances quaisquer, com tempos quaisquer, acertam cerca de 1 vez em 1.000 (há 972 ordens de seis).
+- **À força, já sabendo todas as regras** e anotando tudo: 438 situações antes da que serve, cerca de **5,8 h**, contra ~25 min de pensar (14 vezes; os tempos por lance são estimativas).
+- **As meias-ideias:** quem acha que os ecos são enfeite abre 2 de 5; quem entende tudo e só recolhe depois de todos pararem chega a 4 de 5, e nunca a 5.
+- **As janelas:** 5 s no passo 2 e 12 s no passo 5; as outras não têm pressa. A âncora é a própria gente, que se vê andar.
+
+**A régua:** I 3 · O 2 · M 3 · Inf 1 · F 3 = **12**, faixa 3, no alto dela. (O objetivo está escrito na porta, por isso O 2.)
+
+### 7.7 Nunca preso
+A comprida dá para todas as celas e risca-se de qualquer uma; as outras também. O corredor da entrada liga tudo. Se um par se perdeu, a porta recusa e a sala recomeça.
+
+### 7.8 A gema 1 (o segredo)
+No canto do sudoeste, no fim do corredor da entrada, uma lâmina baixa com a marca: **TODOS IR CONFIRMADO**. O dado quica nela. Atrás, através da pedra, vê-se um sétimo eco, sentado: esse
+não vai a lugar nenhum. A frase não é verdade.
+1. Entre no canto pelo lado: com a **comprida** riscada, da faixa do oeste, ao sul da 4.
+2. No avesso, a mesma frase tem dois lugares lisos: **TODOS ▢ ▢ IR CONFIRMADO**. Escreva a giz **MENOS UM** (também servem MENOS ELE e MENOS ALGUÉM).
+3. Ele aponta para o nicho, e o nicho se abre.
+
+A porta não olha para o segredo, nem o segredo para a porta; errar as palavras não recomeça a sala (ele só faz que não com a cabeça). São 174 × 174 pares de palavras para 3 que servem.
+A forma já foi vista: na s1 há uma lâmina com MENOS UM.
+
+### 7.9 O orçamento
+**Feito:** os ecos como peça, a gema 1, o gancho do sino da 5ª história (marco `visita6`, ao abrir a porta; nada o lê ainda).
+**Uma lâmina a mais que em `textos.md` §3.4:** são cinco riscáveis, e o narrador deu quatro frases. A quinta frase, a da comprida, já é dele: EU LEMBRAR MESA.
+
+### 7.10 O que a arte não pode mudar
+- O lugar das cinco lâminas, dos dois batentes e das três faixas; as faixas livres de qualquer coisa sólida.
+- **Ver os seis, sempre, através das lâminas:** é a informação toda da sala. Com a pedra opaca, o puzzle vira adivinhação.
+- Ver para que lado cada um está virado, e a mão na lâmina em que espera.
+- Nada que marque uma lâmina «presa» por um par além dos dois nela.
+- A lâmina baixa com a mesma cara das que têm a marca; os dois lugares do avesso à altura do braço, sem nada na frente.
+
+## 8. s7 · «Letra Miúda» · a máquina de leis · faixa 4 · `tools/verify_c6_letramiuda.mjs`
+A regra é um arquivo só (`src/scene/leisRegra.js`), usado pela sala e pelo verificador.
+
+### 8.1 O que se vê
+Entra-se pelo norte, 2 m acima do chão. Na parede do oeste, um quadro com cinco leis e, ao lado, uma máquina de três poços atrás de uma grade. Cada poço tem uma portinhola de duas folhas a meia
+altura, uma tigela por baixo dela e uma placa no fundo; no do meio a tigela tem fogo. O quadro também tem uma portinhola, por cima da terceira lei. No leste, quatro lâminas com conversas, que não são leis.
+Uma alavanca no chão. A porta é no sul: **TODOS PLACA COM PEDRA ENTÃO ABRIR PORTA CONFIRMADO**.
+
+| | a lei | o que faz |
+|---|---|---|
+| 1 | ABRIR PORTA SEM FOGO | abre as portinholas que não têm fogo: o 1º e o 3º poço, e a do quadro. O que está em cima cai na placa |
+| 2 | QUEBRAR TODOS PEDRA | racha toda pedra que não esteja atrás de uma portinhola fechada |
+| 3 | QUEBRAR PEDRA COM FOGO | racha a pedra pousada no poço do fogo |
+| 4 | FECHAR TODOS PORTA | fecha tudo o que está aberto |
+| 5 | COLOCAR PEDRA ACIMA PORTA SEM FOGO | solta uma pedra em cima das portas sem fogo; com a portinhola aberta, a pedra cai direto na placa |
+
+### 8.2 A regra (toda à vista)
+1. Puxa-se a alavanca, e a Casa lê o quadro **de cima para baixo**. A linha clareia, e só então a coisa acontece.
+2. Uma lei riscada inteira não se lê. Riscado só o **NÃO de dentro de SEM**, a lei se lê ao contrário: COM.
+3. **Uma lei debaixo da portinhola fechada não se risca.** Também não se lê a olho, mas a Casa a cumpre do mesmo jeito.
+4. **Enquanto a Casa lê, o quadro está parado:** o dado quica nele, e o que estava riscado só volta quando a leitura acaba.
+5. O que a máquina fez fica feito de uma leitura para a outra.
+
+### 8.3 FECHAR e QUEBRAR
+A primeira leitura a Casa faz sozinha, quando ele chega ao chão, antes de riscar seja o que for. As portinholas abrem e a FECHAR as fecha; as pedras caem nas placas e a QUEBRAR as racha em degrau; a última
+lei põe outras no lugar, e **tudo acaba como começou**. A máquina gira em falso, e ele pode vê-la quantas vezes quiser. Isso ensina as duas palavras e não mostra nada da resposta: nenhum estado novo aparece.
+
+### 8.4 As ideias, e as suposições que caem
+- **«Riscar a lei que me atrapalha».** As que quebram são as que atrapalham. Riscá-las desde o começo enche duas placas, e a do fogo nunca: a única lei que trabalha para ela está escrita ao contrário.
+- **«A resposta é um par».** Nenhum par, por mais que se puxe, serve. São três leituras diferentes, e o mundo guarda o que cada uma fez.
+- **«A lei que fecha é minha inimiga».** Primeiro ela se cala, para o poço do fogo ficar aberto; depois é preciso que ela fale, ou não há onde pousar as pedras da última leitura.
+- **Quem fala por último ganha.** A de COLOCAR vem depois das que quebram: a pedra que ela põe no fogo já não ouve ninguém naquela leitura.
+
+### 8.5 A solução
+O raciocínio, da frente para trás: a pedra do fogo é a difícil. Para ela chegar lá, a portinhola do fogo tem de estar aberta e a lei de COLOCAR tem de dizer COM FOGO. Uma portinhola só fica aberta se a de FECHAR
+estiver calada. E, para a pedra ficar lá na leitura seguinte, as **duas** de QUEBRAR têm de estar caladas; a terceira só se alcança com a portinhola do quadro aberta.
+
+1. Na de FECHAR, o **NÃO (6)**; recolha com o **DE NOVO (1)**. Outra vez o **NÃO (6)**, no NÃO de dentro do SEM da **primeira** lei. **Puxe.** A do fogo abre, e fica aberta.
+2. Recolha o dado (a de FECHAR continua com o eco) e risque o NÃO de dentro do SEM da **última**. **Puxe.** A pedra cai na placa do fogo, depois de as de QUEBRAR já terem falado. A portinhola do quadro fica aberta.
+3. Recolha os dois. Risque a de **QUEBRAR TODOS** com um e a de **QUEBRAR COM FOGO** com o outro, pela portinhola aberta. **Puxe.** Tudo se fecha, a pedra do fogo fica, e há uma pedra em cima de cada um dos outros dois.
+4. Não mexa em nada. **Puxe.** As duas caem nas placas, e ninguém as quebra.
+5. **Tente abrir.**
+
+### 8.6 Os erros prováveis
+| o que faz | o que acontece |
+|---|---|
+| cala a de QUEBRAR TODOS e puxa | duas placas cheias; a do fogo, vazia, por mais que puxe |
+| cala as que quebram logo | não consegue: a terceira está debaixo da portinhola fechada |
+| vira a de ABRIR, sem calar a de FECHAR | a do fogo abre e bate outra vez |
+| vira as duas (a de ABRIR e a de COLOCAR) | a pedra pousa em cima da portinhola do fogo, já fechada: ali não serve |
+| puxa outra vez depois do passo 2, sem trocar os riscos | a pedra do fogo racha, e cai outra no lugar: tudo igual |
+| tenta a porta com duas placas | a Casa recusa, e a máquina volta ao começo |
+
+### 8.7 A sorte e a força bruta (medidas)
+- **23 situações** da máquina e 27 jeitos de riscar. A resposta mais curta tem **4 leituras e é uma só**; toda resposta, curta ou comprida, acaba na mesma situação.
+- **Ao acaso:** 1 em 291.600 em quatro leituras; 1 em 29.356 em doze. Muito abaixo do limite da régua (1 em 1.000), e da s6.
+- **À força, já sabendo as regras** e anotando tudo: 506 provas em média, cerca de **5,9 h**, contra ~25 min de pensar (**14 vezes**; os tempos por prova são estimativas).
+- **As meias-ideias não chegam** (cada uma provada): só leis inteiras; um risco só; sem virar a primeira; sem virar a última; a de FECHAR sempre calada, ou nunca; qualquer das que quebram sempre calada; um par fixo.
+
+**A régua:** I 3 · O 2 · M 3 · Inf 2 · F 3 = **13**, faixa 4, no pé dela. (O objetivo está escrito na porta, por isso O 2.)
+
+### 8.8 Nunca preso
+De todas as 23 situações se chega ao fim, sem recusa. A pé, tudo se alcança sem riscar nada. O dado cravado na terceira lei continua a voltar à mão com a portinhola fechada por cima.
+
+### 8.9 O que a arte não pode mudar
+- **O quadro das leis e a máquina têm de se ler como uma peça só, longe da saída:** nas leis, PORTA são as portinholas; na frase da porta, é a saída (narrador, 24/12).
+- As cinco linhas do quadro inteiras à vista a partir da alavanca, na mesma ordem e na mesma parede; a terceira escondida só pela portinhola.
+- Ver, da alavanca, os três poços: a portinhola aberta ou fechada, a pedra em cima dela, a pedra na placa, a pedra rachada, e qual tem fogo. **Um fogo só.**
+- A linha clareia **antes** de a coisa acontecer, uma lei de cada vez.
+- As duas folhas da portinhola, encostadas e afastadas: é o desenho de FECHAR e de ABRIR. A racha em degrau: é o de QUEBRAR.
+- A portinhola do quadro com a mesma cara das outras: a lei de ABRIR PORTA SEM FOGO abre-a também, e é por isso que ele pode contar com ela.
+- Nada mais na sala que se pareça com portinhola, placa ou fogo.
+
+### 8.10 O orçamento
+**Feito:** os achados de FECHAR e de QUEBRAR (pagam as grades do capítulo 3 e o título de Dominó). A sala não tem gema, folha nem furo na planta.
+
+## 9. s8 · «Lá no Fundo» («Roupa no Varal») · cena, sem puzzle · `tools/verify_c6_fundo.mjs`
+A cena de `docs/cap6/textos.md` §10, inteira. O código: `rooms/c6fundo.ts` (o lugar), `rooms/varalCena.ts` (os dois roteiros) e `src/scene/varalRegra.js` (o que ela entende do giz: a leitura do Sofá, sem mudar a de lá, com
+duas respostas a mais).
+
+### 9.1 O lugar
+- **Da porta não se vê ninguém no fundo** (1.254 olhares do patamar e dos degraus medidos, nenhum). Vê-se o Contador, à esquerda.
+- **Do lugar do Contador, um vão de 16,7 m vai até ela.** Quem está diante dele já a tem no canto da tela.
+- A lâmina dele e a dela são lisas: o dado quica nos dois. Das outras quatro, três se riscam e uma tem a marca; nada na cena depende delas.
+- **A saída está aberta desde o começo,** e chega-se a ela sem passar a menos de 3 m dela.
+
+### 9.2 Os roteiros
+Os dois não esperam um pelo outro. O dele tem três pedaços (a frase, a conta, o gesto), 18,6 s da cabeça que vira ao braço esticado; cada pedaço acabado fica salvo. Quem se afasta mais de 10 m, ou não o vê por 3 s, encontra-o
+parado no fim do pedaço. O dela: escreve; para com ele a 3 m; conversa; e, uma vez no jogo, quando ele se afasta, faz o ponto.
+
+| escreve-se | ela |
+|---|---|
+| VOCÊ e ESCRIVÃO, ou VOCÊ e QUEM | VOCÊ LER |
+| VOCÊ e LEMBRAR ou ESQUECER | EU ESQUECER, sem hesitar |
+| VOCÊ e VIVER ou VIDA | devolve a pergunta |
+| VOCÊ e NOME | a mão fica no ar, e desce |
+| CONDENADO | apaga |
+| AJUDAR | pousa o giz, e fica |
+| qualquer outra coisa | lê, olha, e nada |
+
+UM ZERO, LANÇAR, CASA com DADO, ELE, NÃO, BOATO e CONFIRMADO caem todos em «qualquer outra coisa», com o mesmo tempo: nenhuma reação empurra um final.
+
+### 9.3 Os marcos
+`conta6frase`, `conta6dedos` (a conta acabou; não estava no pedido, e guarda o segundo pedaço), `conta6`, `varal6`, `varal6ponto`, `varal6fim`; e os dos pensamentos: `conta6numero`, `varal6fundo`, `varal6soponto`.
+**Para a s13:** quem passou direto deixa os dois à espera. Ao entrar nela, basta `ctx.milestone('varal6fim')`: a s8 lê o marco e os tira.
+
+### 9.4 O que a arte não pode mudar
+- O lugar das seis lâminas, e o vão entre a do meio e a do oeste.
+- O corpo dela, sentada no chão, e a parede dela a seu lado. As casas à altura do braço, sem nada na frente, e nada que as aponte.
+- Ele na pedra lisa, com a frase ao lado; a mão aberta do lado de fora do corpo, à altura da cabeça.
+- Nenhuma luz mais forte nela: quem a mostra é o dedo dele.
+
+## 10. O que foi conferido jogando
 - **A caixa do pensamento da s4** (refeita com a linha gasta), medida em 844 × 390 e 740 × 360 (toque) e em 960 × 540: a última linha acaba a 71% da altura da tela, e a caixa começa a 80%.
 - **O caminho inteiro da entrada** (`verify_c6_jogo.mjs --sala altar`): a frase da s16, o altar, o NÃO no dado, o elevador sem a tela «continua», e, da porta da s14, a pé pelo lago até o
   portão, que sobe sem recarregar o jogo. **De um salto, sem andar:** o trecho entre o alto do elevador e a porta da s14.
 - **O toque e o controle** (`verify_c6_maos.mjs`, simulados): mirando 7,5° ao lado no toque e 5° no controle, o dado chega aos alvos pequenos da s1, da s2 e da s3; a lousa
   abre, move e fecha. Um lado do desvio basta para passar no teste: do outro lado pode haver outro alvo mais perto. Falta a mão de verdade num aparelho.
 - **As duas salas novas** (`--sala bocafechada`, `--sala amaisnova`): a solução, o erro do dado que fica cravado, a recusa que devolve tudo, o pensamento e a saída.
+- **A s5** (`--sala retrato`): a folha, o caderno e o pensamento; as duas lâminas; **o elevador a pé**, para cima, pelos dois corredores até o cais da cidade, de volta e para baixo; a laje que
+  vem buscar, em cima e embaixo; o poço que não se entra com ela longe; e o jogo salvo no meio da viagem e no alto.
+- **A s6** (`--sala corrente`): o erro de abrir a 1 sem pressa, a recusa que devolve os seis, a solução inteira com arremessos de verdade, a gema, e a sala salva já resolvida. No toque e
+  no controle (simulados), a comprida e a 3. A colisão das duas, sem buraco, com a s6 também resolvida.
+- **A s7** (`--sala letramiuda`): a leitura que a Casa faz sozinha, o risco que não pega na lei tapada, o par óbvio, a recusa, o dado recolhido no meio de uma leitura, a solução inteira com arremessos de verdade, a saída a pé, e a sala
+  salva já resolvida. **Diante da alavanca, o botão do dado puxa** (é a regra do jogo todo: o que está à mão vem primeiro); para recolher o dado, um passo para o lado.
+- **A s8** (`--sala fundo`): a cena dele com quem se afasta no meio e com quem não olha; o dado que quica nela; três frases a giz escritas ponto a ponto (VIVER, LEMBRAR, NOME); o ponto; a saída; a volta à sala vazia; e o jogo salvo depois
+  da frase.

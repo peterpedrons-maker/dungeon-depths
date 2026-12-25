@@ -15,6 +15,8 @@ import { T, type Tx } from '../i18n';
 import { HISTORIA1, HISTORIA1_TITULO, HISTORIA2, HISTORIA2_TITULO } from './c4contador';
 import { HISTORIA3, HISTORIA3_BALAO1, HISTORIA3_BALAO2, HISTORIA3_TITULO } from './c5contador';
 import { C5_LICENCA, C5_SOFA } from './c5textos';
+import { HISTORIA4, HISTORIA4_PAREDE, HISTORIA4_TITULO } from './c6contador';
+import { C6_VARAL } from './c6textos';
 import type { Flag } from './progress';
 
 export interface ConvPart {
@@ -185,6 +187,34 @@ export const CONVERSAS: Conv[] = [
     depois: false,
     marco: 'atravessar',
     parts: [{ id: 'atravessar-a', sala: 'Cinco Linhas', falas: [['eu', 'dentro'], ['voce', 'esperar'], ['atravessar']] }],
+  },
+  // ── capítulo 6: a 4ª história dele, na mesma praça (docs/cap6/historia4.md, seção 10): as três linhas dele e o que ficou na parede ──
+  {
+    id: 'conto4',
+    cap: 6,
+    lugar: 'Os Que Ficaram',
+    titulo: HISTORIA4_TITULO,
+    depois: false,
+    parts: [
+      { id: 'conto4-a', sala: '—', falas: [HISTORIA4[0]] },
+      { id: 'conto4-b', sala: '—', falas: [HISTORIA4_PAREDE.casa] },
+      { id: 'conto4-c', sala: '—', falas: [HISTORIA4[1]] },
+      { id: 'conto4-d', sala: '—', falas: [HISTORIA4_PAREDE.pergunta, HISTORIA4[2]] },
+      { id: 'conto4-e', sala: '—', falas: [HISTORIA4_PAREDE.fim] },
+    ],
+  },
+  // «Roupa no Varal»: a frase do Contador e o que ela respondeu a giz (docs/cap6/textos.md §10.6; rooms/varalCena.ts). Os números dele, não
+  {
+    id: 'varal',
+    cap: 6,
+    lugar: 'Lá no Fundo',
+    depois: false,
+    parts: [
+      { id: 'varal-a', sala: 'Lá no Fundo', falas: [C6_VARAL.cabeca] },
+      { id: 'varal-b', sala: 'Lá no Fundo', falas: [C6_VARAL.desvia] },
+      { id: 'varal-c', sala: 'Lá no Fundo', falas: [C6_VARAL.esquece] },
+      { id: 'varal-d', sala: 'Lá no Fundo', falas: [C6_VARAL.devolve] },
+    ],
   },
 ];
 

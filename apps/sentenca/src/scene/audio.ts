@@ -12,7 +12,7 @@ import { phrase3, PROG3 } from './music3';
 import { phrase4, PROG4 } from './music4';
 import { phrase5 } from './music5';
 import { proPhrase, type ProSecao } from './musicPrologo';
-import { CONTO_INST, deixaConto } from './musicConto';
+import { CONTO_INST, deixaConto, instDoConto } from './musicConto';
 import { ESC_MODO, ESC_TRECHO, trechoEscrivao, type ModoEscrivao } from './musicEscrivao';
 
 export type SfxName =
@@ -248,7 +248,7 @@ const sstep = (a: number, b: number, x: number) => {
 const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
 
 // Muda quando qualquer arquivo de áudio é trocado: força o navegador/PWA a baixar de novo
-const AUDIO_VERSION = 37;
+const AUDIO_VERSION = 38;
 // quanto duravam as notas antes de o silêncio do fim sair dos arquivos (tools/build_audio.py, `aparar`): o envelope da música conta com isto
 const NOTA_DUR: Record<string, number> = { celesta: 3.128875, pizzicato_strings: 3.128875, timpani: 3.128875, tubular_bells: 3.128875, orchestral_harp: 3.128875, marimba: 1.4 };
 
@@ -305,10 +305,11 @@ const CONTO_GAIN = 1.36;
 const CACO: [number, number][] = [[0, 0.5], [0.6, 1.3], [2.0, 0.8]];
 // (as partes do baldes_quarto.mp3 e do baldes_agua.mp3, da 3ª história: os mesmos tempos de tools/build_audio.py)
 const QUARTO = { dorme: [0, 2.6], treme: [2.7, 1.2], porta: [4.0, 0.5], palha: [4.6, 1.2] } as const;
+const JUIZ = { puxa: [0, 0.95], solta: [1.05, 1.7], livro: [2.85, 0.55], ela: [3.5, 1.1], ele: [4.7, 1.35], folha: [6.15, 1.15] } as const; // (juiz_gente.mp3, a 4ª)
 const BALDE = { entra: [0, 0.78], sai: [0.85, 0.82], pedra: [1.75, 0.62], balanca: [2.45, 0.95], vira: [3.45, 2.9] } as const;
 // (e as deixas em que os sons compridos não somem: AFASTAM-SE, abafando, nesta constante de tempo)
-const CONTO_LONGE: Record<string, number> = { c1sombra: 0.6, c2longe: 0.8, c2seca: 0.2, q5: 0.4 }; // (`q5`: só a 3ª história tem o ato 5)
-const CONTO_VIVE: Record<string, string[]> = { c1rua: ['c1tijolo'], c1murmurio: ['balao'], c1arrasta: ['c1corda', 'c1arrasta', 'c1martelos'], c1corda: ['c1arrasta'], c1criancas: ['q4'], vento: ['c1criancas'], c1riso: ['q1'], c2canal: ['c2pes', 'c2comporta'], c2dentro: ['c2boca'], c2passaros: ['q4', 'c2cabecas'], c2volta: ['q4', 'c2festa'], c2festa: ['c2colher'], c2abre: [], c1porta: [], c1rola: [], c1martelos: [], c1traco: ['q3'], c3dorme: ['c3clarao'], c3sobem: ['q2'], c3vento: ['c3encosta', 'c3tira', 'c3deixa', 'c3palmas'], c3corre: ['c3trinca'], c3volta: [], c3praca: ['c3fala', 'c3cheio', 'c3passam', 'c3baixa'] };
+const CONTO_LONGE: Record<string, number> = { c1sombra: 0.6, c2longe: 0.8, c2seca: 0.2, q5: 0.4 }; // (`q5`: a 3ª e a 4ª têm o ato 5)
+const CONTO_VIVE: Record<string, string[]> = { c1rua: ['c1tijolo'], c1murmurio: ['balao'], c1arrasta: ['c1corda', 'c1arrasta', 'c1martelos'], c1corda: ['c1arrasta'], c1criancas: ['q4'], vento: ['c1criancas'], c1riso: ['q1'], c2canal: ['c2pes', 'c2comporta'], c2dentro: ['c2boca'], c2passaros: ['q4', 'c2cabecas'], c2volta: ['q4', 'c2festa'], c2festa: ['c2colher'], c2abre: [], c1porta: [], c1rola: [], c1martelos: [], c1traco: ['q3'], c3dorme: ['c3clarao'], c3sobem: ['q2'], c3vento: ['c3encosta', 'c3tira', 'c3deixa', 'c3palmas'], c3corre: ['c3trinca'], c3volta: [], c3praca: ['c3fala', 'c3cheio', 'c3passam', 'c3baixa'], c4rua: [], c4rola: ['c4quina'], c4vento: ['c4folha', 'c4fio', 'c4atras'], c4vem: [] };
 // (§230) os arquivos de duas partes: onde começa a 2ª (s) — a portinha fechando, a língua parando, a tampa do alçapão batendo em pé
 const ARM_CLOSE = 0.9;
 const LINGUA_STOP = 1.2;
@@ -635,7 +636,7 @@ export class Sfx {
   private proCrk = [0, 0];
   // (as histórias do Contador) qual está tocando (0 = nenhuma); o trecho de agora (cada um tem a saída dele, que se fecha quando o próximo entra), a batida
   // dele, quantas vezes cada deixa já veio neste ato, a deixa que espera os instrumentos, e os sons compridos que ainda soam
-  private contoN: 0 | 1 | 2 | 3 = 0;
+  private contoN: 0 | 1 | 2 | 3 | 4 = 0;
   private contoTrecho: { out: Lane; notas: NoteHandle[]; fecho?: boolean }[] = [];
   private contoT0 = 0;
   private contoPulso = 0;
@@ -1178,7 +1179,7 @@ export class Sfx {
     const gen = ++this.ch2Gen;
     for (const name of this.rawInst.keys()) {
       if (CH_INST[name] === want) void this.ch2Decode(name, gen);
-      else if (!this.contoN || !CONTO_INST.includes(name)) delete this.inst[name]; // (as notas que ainda soam seguram o som delas até o fim; o filme do Contador segura os dele)
+      else if (!this.contoN || !instDoConto(this.contoN).includes(name)) delete this.inst[name]; // (as notas que ainda soam seguram o som delas até o fim; o filme do Contador segura os dele)
     }
   }
   private async ch2Decode(name: string, gen: number) {
@@ -3390,7 +3391,7 @@ export class Sfx {
   // ── AS HISTÓRIAS DO CONTADOR (story/conto.ts; docs/cap4/som.md, «Os filmes do Contador») ──
   // As portas são as do prólogo (o mundo calado, a faixa 'pro', a saída `proOut`, o giz e o fogo da parede em `prologoCena`); a música é de cada uma
   // (musicConto.ts), chamada por DEIXAS: o ato ('quadro') e os sons de dentro dos planos, que entram por `proFx`. Nada aqui tem relógio próprio
-  conto(n: 1 | 2 | 3, ev: ProEvento, k = 0) {
+  conto(n: 1 | 2 | 3 | 4, ev: ProEvento, k = 0) {
     if (ev === 'prepara' || ev === 'achado') {
       if (this.contoN !== n) {
         this.contoN = n;
@@ -3427,7 +3428,7 @@ export class Sfx {
   // os instrumentos dos capítulos (pizzicato, clarinete, trompa, corne-inglês): os bytes já estão aqui; decodificam no véu e na parede (~5 s antes da 1ª nota)
   private contoInst(on: boolean) {
     if (!this.real) return;
-    for (const nome of CONTO_INST) {
+    for (const nome of instDoConto(on ? this.contoN : 4)) {
       const raw = this.rawInst.get(nome);
       if (!raw) continue;
       if (!on) {
@@ -3506,7 +3507,7 @@ export class Sfx {
     }
     const d = deixaConto(this.contoN, this.proQ, nome, Math.max(1, vez));
     if (!d) return;
-    if (!CONTO_INST.every((i) => this.inst[i])) {
+    if (!instDoConto(this.contoN).every((i) => this.inst[i])) {
       if (!d.soma) this.contoPend = nome; // (os instrumentos ainda chegando: entra assim que estiverem prontos, `prologoCena`)
       return;
     }
@@ -3537,7 +3538,7 @@ export class Sfx {
   // Baixos, como lá: a música manda
   private contoFx(nome: string): boolean {
     this.contoDeixa(nome);
-    if (!/^c[123]/.test(nome)) return false; // (`c1…`, `c2…`, `c3…`)
+    if (!/^c[1234]/.test(nome)) return false; // (`c1…` a `c4…`)
     const s = (n: string, vol: number, rate = 1, delay = 0, verb = 0.2, pan = 0, lp = 0, dur = 0, off = 0) => {
       const h = this.sample(n, vol, rate, delay, verb, pan, lp, off, dur, false, true);
       if (h) this.contoV.push({ nome, ...h, t: this.ac!.currentTime + delay });
@@ -3546,6 +3547,7 @@ export class Sfx {
     const r = rand(0.96, 1.04);
     const quarto = (k: keyof typeof QUARTO, vol: number, rate = 1, delay = 0, verb = 0.2, pan = 0, lp = 0) => s('baldes_quarto', vol, rate, delay, verb, pan, lp, QUARTO[k][1] / rate, QUARTO[k][0]);
     const balde = (k: keyof typeof BALDE, vol: number, rate = 1, delay = 0, verb = 0.2, pan = 0, lp = 0, dur = 0) => s('baldes_agua', vol, rate, delay, verb, pan, lp, dur || BALDE[k][1] / rate, BALDE[k][0]);
+    const juiz = (k: keyof typeof JUIZ, vol: number, rate = 1, delay = 0, verb = 0.2, pan = 0, lp = 0) => s('juiz_gente', vol, rate, delay, verb, pan, lp, JUIZ[k][1] / rate, JUIZ[k][0]);
     const caco = (k: number, vol: number, rate: number, verb: number, pan = 0) => s('conto_caco', vol, rate, 0, verb, pan, 0, CACO[k][1] / rate, CACO[k][0]);
     // (um som comprido que chega aos poucos)
     const surge = (h: { g: GainNode } | null, secs: number) => {
@@ -3671,6 +3673,54 @@ export class Sfx {
       case 'c3baixa': balde('balanca', 0.08, 0.8, 0.1, 0.2, 0, 2400); break;
       case 'c3ajoelha': s('swap1', 0.07, 0.8, 0, 0.15, -0.15, 2400); s('land', 0.06, 0.85, 0.12, 0.2, -0.15, 1500, 0.3); break;
       case 'c3despeja': balde('vira', 0.16, 1, 0, 0.25, 0); break;
+      // ── a 4ª história («Perguntar Não Ofende», docs/cap6/som.md) ── os planos 5, 6 e 8 são silêncio: a respiração, um dado posto na pedra, vento. O dado vai pela laje aos toques
+      // a rua, e o pé dela, no contratempo da frase, até ela se inclinar para a barriga dele
+      case 'c4rua':
+        s('conto_rua', 0.05, 1, 0, 0.12);
+        [0.334, 1.003, 1.671, 2.34, 3.008].forEach((t, i) => s('step_stone_l', i < 4 ? 0.13 + 0.012 * i : 0.07, 1.12, t, 0.12, 0.35, 2600));
+        break;
+      case 'c4escapa': s('swap1', 0.06, 1.1, 0.05, 0.12, -0.15, 2600); s('swap2', 0.11, 0.9, 0.7, 0.12, -0.15, 2400); s('put2', 0.09, 0.7, 0.71, 0.12, -0.15, 1200); break;
+      case 'c4rola': s('roll', 0.18, 1.15, 0, 0.15, 0.25, 4600, 0.85); [0, 0.185, 0.405, 0.78].forEach((t, i) => s('bounce4', 0.11 - i * 0.018, 1.2 - i * 0.06, t, 0.15, 0.35 - i * 0.1, 4600, 0.15)); break;
+      case 'c4quina': break;
+      case 'c4cai': s('bounce3', 0.34, 0.9, 0, 0.3, 0, 5000); s('put2', 0.16, 0.8, 0.01, 0.2, 0, 3200); s('put1', 0.12, 1.5, 0.005, 0.2, -0.1, 5200); break; // (o dado e o ponto, num toque só)
+      case 'c4livro': juiz('livro', 0.42, 1, 0, 0.2, 0.05); break;
+      case 'c4ri': juiz('ela', 0.13, 1, 0, 0.25, 0.25); juiz('ele', 0.12, 1, 0.32, 0.25, -0.2); break;
+      case 'c4leem': s('book_open', 0.2, 1, 0, 0.15, 0.05, 5000); s('book_flip2', 0.17, 1, 0.5, 0.15, 0.1, 5000); for (let i = 0; i < 4; i++) s(i % 2 ? 'step_stone_l' : 'step_stone_r', 0.07 - i * 0.012, 1, 0.25 + i * 0.33, 0.25, 0.15 + i * 0.12, 2400); break;
+      // a cidade chega, pelos dois lados, fila por fila
+      case 'c4chegam':
+        for (let i = 0; i < 22; i++) s(['step_stone_l', 'step_rubble_r', 'step_stone_r', 'step_rubble_l'][i % 4], 0.03 + 0.003 * Math.min(i, 14), 0.78 + ((i * 7) % 5) * 0.045, i * 0.2 + ((i * 3) % 4) * 0.035, 0.4, (i % 2 ? 1 : -1) * (0.8 - i * 0.025), 1500 + i * 40);
+        break;
+      case 'c4glifo': { const k = this.contoVez.get(nome) ?? 1; s('put1', 0.11 + 0.012 * k, 1.35 - 0.06 * k, 0, 0.25, -0.35 + 0.2 * k, 4200); break; }
+      // todos puxam o ar, e o seguram
+      case 'c4puxa': juiz('puxa', 0.13, 1, 0, 0.12); break;
+      // UM DADO POSTO NA PEDRA: o som mais miúdo do filme, sozinho
+      case 'c4posto': s('bounce3', 0.2, 0.86, 0, 0.12, 0, 3600, 0.16); s('put2', 0.08, 0.9, 0.012, 0.1, 0, 2600); break;
+      case 'c4parte': s('put1', 0.13, 1.4, 0, 0.25, -0.7, 4600); s('put1', 0.13, 1.5, 0.1, 0.25, 0.7, 4600); break;
+      case 'c4viram': [0, 0.42, 0.92, 1.2, 1.52].forEach((t, i) => s(i % 2 ? 'swap2' : 'swap1', 0.08 - i * 0.006, 0.9 + (i % 3) * 0.1, t, 0.2, [-0.6, 0.6, -0.4, 0.1, 0.5][i], 2800)); break;
+      case 'c4vento': surge(s('gust', 0.11, 0.62, 0, 0.35, -0.25, 1500), 0.9); surge(s('gust', 0.1, 0.72, 2.5, 0.35, 0.25, 1700), 0.05); break;
+      case 'c4folha': [0, 0.885, 1.77, 2.66].forEach((t, i) => s('juiz_gente', 0.11 - i * 0.01, 1 + 0.06 * (i % 3), t, 0.3, -0.7 + i * 0.45, 3800, 0.36, JUIZ.folha[0] + 0.4 * (i % 3))); break; // (os saltos dela)
+      case 'c4fio': [0, 0.13, 0.3, 0.44, 0.7, 1.0].forEach((t, i) => s(i % 2 ? 'step_rubble_l' : 'step_rubble_r', 0.075 - i * 0.008, 1.7 + (i % 3) * 0.15, t, 0.75, 0.2, 2400)); break;
+      case 'c4atras': s('step_stone_r', 0.08, 0.85, 0, 0.25, -0.35, 2200); break;
+      // o toque que não é de giz: é pedra, grande, longe da mão de todos
+      case 'c4voce': s('boom', 0.26, 0.62, 0, 0.7, 0, 300); s('bounce1', 0.26, 0.42, 0, 0.6, 0, 900); s('step_rubble_l', 0.06, 1.5, 0.2, 0.4, -0.1, 2600); break;
+      case 'c4junta': s('put1', 0.13, 1.5, 0.42, 0.25, 0, 4600); break;
+      // uma fila dá um passo atrás; a segunda; e a cidade se abre ao meio
+      case 'c4recuam':
+        for (let f = 0; f < 4; f++) for (let i = 0; i < 6; i++) s(i % 2 ? 'step_stone_l' : 'step_rubble_r', 0.085 - 0.017 * f, 0.8 + ((i * 5 + f) % 4) * 0.05, 0.24 + f * 0.5 + (i > 2 ? 0.47 : 0) + (i % 3) * 0.1, 0.3 + 0.08 * f, (i % 2 ? 1 : -1) * (0.15 + 0.1 * i), 2200 - 250 * f);
+        break;
+      case 'c4vem': for (let i = 0; i < 7; i++) s(i % 2 ? 'step_stone_l' : 'step_stone_r', 0.055 + 0.012 * i, 1.02, 0.796 + i * 0.383, 0.25, i % 2 ? 0.06 : -0.06, 2200 + 150 * i); break;
+      case 'c4pousa': s('step_stair_l', 0.3, 0.8, 0, 0.3, -0.06, 1900); s('step_stair_r', 0.2, 0.84, 0.05, 0.3, 0.06, 1900); break;
+      // o dado, empurrado: três toques, cada um mais adiante
+      case 'c4toca': { const k = Math.min(3, this.contoVez.get(nome) ?? 1); s('put2', 0.13 + 0.02 * k, 0.95 - 0.06 * k, 0, 0.18, -0.25 + 0.2 * k, 3000); s('bounce4', 0.08, 0.95, 0.09, 0.18, -0.2 + 0.2 * k, 3200, 0.13); break; }
+      // o cinzel, uma vez (a deixa vem 0,2 s antes); e o pó no ombro dele
+      case 'c4degrau': s('conto_cinzel', 0.5, 0.92, 0.2, 0.45, -0.1, 4600, 0.42); [0.75, 0.95, 1.25].forEach((t, i) => s(i % 2 ? 'step_rubble_l' : 'step_rubble_r', 0.05 - i * 0.012, 1.8, t, 0.3, 0, 3200)); break;
+      case 'c4po': [0, 0.14, 0.3, 0.48, 0.7, 0.98].forEach((t, i) => s(i % 2 ? 'step_rubble_l' : 'step_rubble_r', 0.1 - i * 0.013, 1.6 + (i % 3) * 0.2, 1.05 + t, 0.35, (i % 2 ? 1 : -1) * 0.08 * i, 3400)); break;
+      case 'c4manta': s('c4_pano', 0.22, 0.85, 0, 0.25, 0, 2200, 0.5); s('land', 0.12, 0.9, 0.05, 0.25, 0, 1300, 0.35); break;
+      case 'c4alivio': juiz('solta', 0.15, 1, 0, 0.2); break;
+      case 'c4vao': for (let i = 0; i < 14; i++) s(i % 2 ? 'step_rubble_l' : 'step_stone_r', 0.055 - i * 0.002, 0.8 + ((i * 5) % 4) * 0.04, i * 0.21 + (i % 3) * 0.04, 0.4, (i % 2 ? 1 : -1) * (0.2 + i * 0.045), 1800 - i * 50); break;
+      case 'c4dobra': s('swap1', 0.12, 0.9, 0, 0.15, -0.1, 3200); s('swap2', 0.1, 0.95, 1.13, 0.15, 0.05, 3200); break;
+      // vai embora depressa
+      case 'c4foge': for (let i = 0; i < 9; i++) s(i % 2 ? 'step_stone_l' : 'step_stone_r', 0.1 * Math.pow(0.82, i), 1.08, i * 0.27, 0.25 + i * 0.05, 0.1 + i * 0.07, 2600 - i * 180); break;
       case 'c3vazio': s('put2', 0.16, 0.62, 0, 0.3, -0.2, 2000); s('bounce3', 0.07, 0.7, 0.01, 0.3, -0.2, 1500); break;
     }
     return true;

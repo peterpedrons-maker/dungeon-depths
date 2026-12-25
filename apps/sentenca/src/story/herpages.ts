@@ -2,7 +2,7 @@
 // Algumas folhas foram ARRANCADAS e estão espalhadas pela Casa; achadas, voltam para o lugar. Na voz dela (às vezes certa, às vezes não), nos três
 // idiomas (src/i18n.ts): o inglês e o espanhol são a voz dela em cada língua, não tradução palavra por palavra.
 import { T, type Tx } from '../i18n';
-import { CAP2, CAP3, CAP4, CAP5 } from '../scene/plan';
+import { CAP2, CAP3, CAP4, CAP5, CAP6 } from '../scene/plan';
 
 // (cada folha: no máximo 13 linhas de 16 letras na página, NOS TRÊS IDIOMAS; o que passa disso é cortado. Se não couber, enxugar a tradução, nunca o português)
 export interface HerPage {
@@ -726,6 +726,24 @@ export const HER_PAGES: HerPage[] = [
           T('Às vezes o dado me olha como quem espera.', "Sometimes the die looks at me like it's waiting.", 'A veces el dado me mira como quien espera.'),
           T('Deve querer que isto acabe.', 'It must want this to be over.', 'Debe de querer que esto termine.'),
           T('Não sei se para mim ou para ele.', "For me or for it, I can't tell.", 'No sé si para mí o para él.'),
+        ]
+      : [],
+  },
+  // ── CAPÍTULO 6 (docs/cap6/planta.md §7: p45 e p46, as duas no caminho). Só com `?cap6=1` (`CAP6`).
+  {
+    id: 'p45',
+    // onde: 'Natureza-Morta (a chave «Retrato», cap. 6, s5): no caminho, ao pé do mural das três idades'
+    // (docs/cap6/textos.md §8.1; só depois da nota. O achado de VIDA é o MURAL; a folha só o lê, com um «acho» que está certo. O fio da p11, o corpo que não sente
+    // o tempo (HISTORIA.md B1). Do rascunho mudou a última linha: três «nem» seguidos são a forma da p46, no mesmo capítulo. Medida: 12 / 13 / 13 linhas de 16 letras)
+    body: CAP6
+      ? [
+          T(
+            'Na parede, um símbolo e um desenho: a mesma pessoa pequena, grande, velha.',
+            'On the wall, a symbol and a drawing: one person small, grown, old.',
+            'En la pared, un símbolo y un dibujo: la misma persona chica, grande, vieja.',
+          ),
+          T('Acho que é vida.', "I think it's life.", 'Creo que es vida.'),
+          T('A minha parou quando eu caí. Fome, sono, idade: nada.', 'Mine stopped when I fell. Hunger, sleep, age: nothing.', 'La mía se detuvo cuando caí. Hambre, sueño, edad: nada.'),
         ]
       : [],
   },

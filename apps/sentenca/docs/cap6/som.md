@@ -3,7 +3,7 @@
 > **APROVADO pelo Pedro (24/12):** os sons do Atravessar, do portão PEQUENO, das salas 1 a 4 e a nota do cartão. Não mexer sem pedido dele.
 
 > **Decisão do Pedro (24/12): o capítulo 6 não tem música até o último altar (s15).** Uma nota só, longa e baixa, no cartão «UM ZERO · O Silêncio»;
-> depois, só o som do lugar, sala por sala; a música volta no altar da s15. Vale para toda sala do capítulo.
+> depois, só o som do lugar, sala por sala; a música volta no altar da s15. **O tema do Escrivão não toca na s8** (Pedro, 24/12); fica guardado para a s14. Vale para toda sala do capítulo.
 
 Sonoplasta, 24/12. A face ATRAVESSAR (o NÃO), o portão PEQUENO e as salas 1 e 2, atrás de `?cap6=1`. Medido pela sonoplasta e aprovado de ouvido pelo Pedro.
 Onde está: `src/scene/audioCap6.ts` (as misturas), `src/scene/audio.ts` (`nao`, `naoVoa`, `cap6`), `src/scene/ambience.ts` (o quarto do capítulo),
@@ -115,6 +115,148 @@ O ar parado, já assentado (LUFS médio): a s3 -56, dentro de uma salinha -62, a
 
 **O que pode estar fraco:** o fio do ouvido some no celular e com barulho em volta; o pó do pedaço também é baixo. O dado que assenta é grave, e no celular fica fraco.
 
-## 11. Em aberto
-- **O tema do Escrivão nas s8 e s14.** Ele não obedece à regra da música: se uma sala o chamar, toca, como nas salas 10 e 15 do capítulo 5. Decidir quando essas salas existirem: o
-  tema de sempre, uma versão mais nua, ou nada.
+## 11. A 4ª história do Contador, «Perguntar Não Ofende» (música e sons APROVADOS pelo Pedro, 24/12; não mexer)
+Da família das três primeiras: a mesma orquestra gravada, a mesma sala, e cada som de plano é uma deixa (nenhum relógio próprio). A música está em `src/scene/musicConto.ts`
+(`historia4`), os efeitos em `audio.ts` (`contoFx`, os `c4…`). O roteiro: `historia4.md`.
+
+**A frase** (`J`) são seis notas de quem se faz de inocente, que descem e param no SI, um degrau acima do LÁ, onde ela acaba. O degrau é o ponto da parede:
+
+| plano | a nota | o grave | como soa |
+|---|---|---|---|
+| 2 (2,4 s) | si → lá | desce com ela, mi → lá | acabou, e é uma piada |
+| 7 (1,4 s) | o si se parte em si bemol, à esquerda, e dó, à direita | nenhum | os dois pontos |
+| 9 (1,8 s) | nenhuma | entra num si bemol: o chão mudou | outra mão |
+| 12 (4,6 s) | si bemol → lá | fica no si bemol | acabou, e está errado |
+| 14 (5,0 s) | si bemol → lá | desce enfim, si bemol → lá | acabou de verdade, em Lá menor |
+
+| ato | planos | o que se ouve |
+|---|---|---|
+| 0 | 1 a 3 | a rua de dia, em Lá maior. O pé dela bate no contratempo, no passo do desenho (0,668 s). O livro escorrega no fagote, meio-tom a meio-tom, e um jeito de anca o põe no lugar. No 3, a frase recomeça e o livro no chão a corta; o fagote confessa em duas notas; ela ri, ele ri, e saem lendo em duas vozes |
+| 1 | 4 a 6 | a mesma frase, mais de duas vezes mais lenta, uma voz por fila que chega. Quando as cabeças param no alto, só o si, que morre sozinho. A cidade puxa o ar e o segura; aos 5,2 s, um dado posto na pedra; no plano 6, nada |
+| 2 | 7 a 9 | os dois pontos; as cabeças que se viram; vento, uma folha, um fio de pó; o grave de pedra |
+| 3 | 10 e 11 | por cima dele, a frase do começo, no passo de quem vem contente; os calcanhares a cortam no degrau |
+| 4 | 12 e 13 | três toques na laje e silêncio; o cinzel, uma vez; depois a frase desfeita, seis notas cada vez mais longe uma da outra |
+| 5 | 14 | a harpa sozinha, com um fio daquele grave; aos 5,0 s, o acorde |
+
+**A lista dos sons, para os planos (`sons` na `LISTA4`, `contosvivos.ts`):**
+
+| plano | ato | sons |
+|---|---|---|
+| 1 | 0 | `[[0, 'c4rua'], [1.45, 'c4escapa']]` |
+| 2 | 0 | `[[0, 'c4rola'], [1.2, 'c4quina'], [2.4, 'c4cai']]` |
+| 3 | 0 | `[[1.62, 'c4livro'], [2.05, 'c4ri'], [3.05, 'c4leem']]` |
+| 4 | 1 | `[[0.4, 'c4chegam'], [1.5, 'c4glifo'], [1.8, 'c4glifo'], [2.15, 'c4glifo'], [3.34, 'c4glifo']]` |
+| 5 | 1 | `[[1.0, 'c4puxa'], [1.8, 'c4alto'], [5.2, 'c4posto']]` |
+| 6 | 1 | nenhum |
+| 7 | 2 | `[[1.4, 'c4parte'], [3.2, 'c4viram']]` |
+| 8 | 2 | `[[0, 'c4vento'], [0.7, 'c4folha'], [3.4, 'c4fio'], [4.45, 'c4atras']]` |
+| 9 | 2 | `[[1.8, 'c4voce'], [3.78, 'c4junta']]` |
+| 10 | 3 | `[[1.3, 'c4recuam'], [3.33, 'c4vem']]` |
+| 11 | 3 | `[[1.0, 'c4pousa']]` |
+| 12 | 4 | `[[0.8, 'c4toca'], [1.28, 'c4toca'], [1.76, 'c4toca'], [4.4, 'c4degrau']]` |
+| 13 | 4 | `[[0.55, 'c4po'], [2.42, 'c4manta'], [2.85, 'c4alivio'], [3.35, 'c4vao']]` |
+| 14 | 5 | `[[0.62, 'c4dobra'], [2.4, 'c4olha'], [2.95, 'c4foge'], [5.0, 'c4fim']]` |
+
+- Os tempos são os do desenho (`T1P`…`T14P`, `perguntar*.ts`). **No 10, `c4vem` tem de vir aos 3,33 s:** a frase anda no passo dele (dois pés por batida, 0,766 s) e leva 3,8 s até o
+  degrau; os calcanhares a cortam lá, 1,0 s dentro do plano 11. Se um dos dois planos mudar de tempo, refazer.
+- `c4junta` vem 0,42 s antes de os pontos se juntarem, e `c4degrau` 0,2 s antes de o ponto pousar: o som cai no instante certo.
+- **Só efeito** (tirar não mexe na música): `c4rua`, `c4ri`, `c4leem`, `c4chegam`, `c4glifo`, `c4puxa`, `c4posto`, `c4folha`, `c4fio`, `c4atras`, `c4toca`, `c4manta`, `c4alivio`, `c4vao`,
+  `c4dobra`, `c4foge`. Os outros carregam um trecho da partitura.
+- **O fagote** só entra neste filme (`instDoConto`); os outros três usam a lista de sempre.
+- A parede de abertura usa o giz de sempre, que segue o traço; a música põe ali só o si, sozinho.
+
+**Medido** (`HISTORIA=4 node tools/conto_audio.mjs <saida> musica,efeitos,tudo`):
+
+| | música | efeitos | juntos | pico |
+|---|---|---|---|---|
+| história 4 | −26,9 | −39,2 | −26,9 | −8,1 dB |
+| as outras três | −26,7 a −27,2 | −35,7 a −39,7 | −26,4 a −27,0 | |
+
+- **O final:** desce no máximo 2,0 dB a cada 0,25 s até −50 dB, sem degrau, e some uns 7 s depois do fim do filme.
+- **Os silêncios:** nenhuma nota dos 22,3 aos 32,9 s; o si acaba perto dos 26 s. No plano 8, só vento, folha e pó.
+- **Os filmes antigos e o prólogo saem iguais:** diferença máxima de 1 em 32 768 (as histórias 1 e 2 e o prólogo inteiros; da 3, a música).
+- Planos 30 % mais longos, 20 % mais curtos, pulados, o último pulado e Esc: a música nunca fica sem fim.
+
+**O arquivo:** `juiz_gente.mp3` (59 KB), 33ª leva de `tools/build_audio.py`; nada novo para baixar.
+
+**O que pode estar fraco**
+- **O grave dos planos 9 a 11** quase some no celular; ficam o toque e a frase, e o erro do plano 12 depende também dele (por isso a trompa, o violoncelo e as vozes o dobram mais acima).
+- **A respiração** vem de uma pessoa só, em várias alturas: pode soar mais a sopro que a multidão.
+- **O riso dele** é de uma gravação antiga, abafada.
+- **O silêncio dos planos 5 e 6** é total: quem estiver sem fone pode achar que o som falhou. É o que o roteiro pede.
+
+## 12. Salas 5 e 6 (24/12; sons APROVADOS pelo Pedro, 24/12; não mexer)
+Sem música e sem arquivo novo: tudo sai das gravações que o jogo já tem (`audioCap6.ts`, `rooms/c6som.ts`; os três laços do elevador, em `CORRE5` de `audioCap5.ts`).
+
+**Sala 5, «Natureza-Morta»**
+- **O ar** é seco e de perto, como papel: reverberação curta e abafada (a da s4 é comprida e clara). De longe em longe (26 a 65 s) uma folha de rocha estala, ou uns grãos escorrem dela (`c6seco`).
+- **O elevador da cidade** (`somDoElevador`, a cada quadro, com a altura da laje): a corrente estica e a laje acorda (`c6sai`); corre em dois laços escuros que seguem a velocidade dela
+  (`c6ferro`, `c6laje`); no meio do poço o contrapeso cruza (`c6contra`, `c6cruza`); assenta, e a corrente ainda balança (`c6para`). Quem espera no outro andar a ouve chegar de longe.
+- **A cidade chega com a altura:** a água dela, a caverna, alguém que escreve a giz, pés de areia. Entra a uns 10 m do alto, e a laje fica mais leve ali para ela aparecer; descendo, some. A
+  água, a caverna e o giz são as mesmas gravações da cidade. Nenhum sino: ele é o sinal das histórias do Contador.
+- **Na 1ª subida**, a laje do corredor se recolhe na parede (`elevAbre`, 1,3 s). O dado e o controle reagem como a uma porta.
+
+**Sala 6, «Horário de Visita»**
+- **A legenda, «Passos que não são meus.»:** parados, os seis não fazem som nenhum, e quem entra só os acha parados. Por isso os passos se ouvem **antes** de entrar, da porta do leste da s5 e no
+  corredor: dois andam lá dentro, e param no instante em que se cruza a porta. Só enquanto ninguém andou na frente do jogador e a sala não está resolvida.
+- **Os passos dos seis** saem de onde cada um está, no instante em que o pé toca o chão, até 21 m; ouvem-se os dois mais perto **dos que andam**. (Com a regra da s1, quem esperava parado mais
+  perto calava quem andava.) Só soam depois de uma lâmina riscada: enquanto se pensa, nada.
+- **Dois se acham no lugar de uma lâmina** (`acham`): o ar que se prende, dois panos que se encostam, o ar que se solta, e duas vozes baixas, uma quinta. É igual em todos os encontros.
+- **O eco do canto** se ajeita a cada 38 a 85 s, até 7 m (`c6canto`). Os gestos de resposta dele são calados.
+- **O ar encanado:** um fio por cima das lâminas, e um pouco mais por onde uma deixou de ser.
+- As lâminas, a porta, a recusa e a gema usam os sons de sempre.
+
+| som | LUFS | som | LUFS |
+|---|---|---|---|
+| a laje sai / corre / assenta | -19 / -27 a -33 / -21 | dois se acham | -28 |
+| o contrapeso cruza | -24 | passo de um eco a 4 m / a 8 m, atrás de uma lâmina | -35 / -41 |
+| a laje do corredor | -23 | passos antes de entrar | -33 |
+| a folha de rocha | -39 | o eco do canto | -41 |
+
+O ar parado (LUFS médio): a s5 -56; no alto do elevador -36; a s6 -52, e -47 ao lado de uma lâmina aberta. (O passo do jogador na pedra: -28.)
+
+**O que pode estar fraco**
+- **No celular,** a laje correndo e o ar encanado são graves e quase somem; o eco do canto também.
+- **Os passos antes de entrar** duram pouco para quem passa correndo: o corredor tem 4 m.
+- **O encontro** é o mais arriscado: as duas vozes podem soar a prêmio, e a sala não quer dizer que foi a coisa certa. Se incomodar, tirar só as vozes: ficam o ar e os panos.
+
+## 13. Salas 7 e 8 (25/12; sons APROVADOS pelo Pedro, 25/12; não mexer)
+Sem música, sem o tema do Escrivão e sem arquivo novo: só gravações que o jogo já tem (`audioCap6.ts`, `maquina6` e `lugar6`; `rooms/c6som.ts`).
+
+**Sala 7, «Letra Miúda»: a máquina de leis** (chaves `lei...`)
+- **A Casa lê uma linha:** um toque cheio na pedra, e a luz que corre pelas palavras. **A linha riscada:** o mesmo compasso, a pedra oca, e nada corre. Cada linha é um pouco mais grave que a de cima, e
+  quem está de costas sabe em qual a Casa vai. A lei virada do avesso (SEM que diz COM) soa como qualquer lei que age.
+- **O que a máquina faz** só soa quando algo se mexe: as portinholas batem uma depois da outra (a do quadro é menor e mais aguda); a pedra racha em três estalos e, 0,4 s depois, se desfaz; a que chega
+  corre pela boca de trás; em cima da portinhola fechada, ferro oco; na placa, pedra seca no fundo do poço; se a placa já tem uma, bate e rola.
+- **Para não cansar:** tudo curto e escuro. Puxando a alavanca várias vezes seguidas, a máquina vai baixando até 70%, e volta inteira depois de um minuto parada.
+- **O ar:** recinto fechado, um fio de ar que desce das bocas, e o ferro morno que estala a cada 32 a 80 s, nunca durante a leitura. A tigela de fogo crepita como todo fogo do jogo.
+- Saíram os sons emprestados, entre eles o `piece`, que é de passo certo e tocava quando a pedra rachava.
+
+**Sala 8, «Roupa no Varal»: a cena**
+- **O giz dela** (`gizDeLonge`): até 4,5 m é o do Sofá, igual. Dali para longe chega pela sala, mais baixo e mais escuro, e ainda se ouve da porta, a 19 m; com lâminas no meio, mais abafado. Só para quando ela
+  lê, no ponto, e quando o jogador chega.
+- **O Contador** é todo do giz da cabeça dele (`ecoFala`): os pontos batidos; um traço para cada palavra que fica na pedra; um toque igual para cada dedo; a mão no peito; os cinco que se apagam ao fechar; o
+  braço que se estica, e que baixa. O toque dele é mais claro e mais cheio que o dela.
+- **A conversa** usa os sons do Sofá (murmúrio, giz, manga, giz pousado, mão no giz).
+- **O pano dela:** quando para, quando ergue a mão e não escreve, antes do ponto; e o capuz que se inclina para ele. O ponto é a curva do Sofá, e depois o giz calca, uma vez.
+- **O lugar:** com os dois ali, nada soa além deles. Depois que se vão, falta o giz: só uma lâmina que assenta, a cada 35 a 90 s.
+
+| som (s7) | LUFS | som (s8) | LUFS |
+|---|---|---|---|
+| a linha lida / a riscada | -28 / -34 | o giz dela: perto / pelo vão, 17 m / da porta | -32 / -36 / -40 |
+| a alavanca | -26 | o Contador: ponto / traço / dedo | -31 / -30 / -32 |
+| fecha / abre | -24 / -27 | peito / fecha a mão / braço | -38 / -40 / -39 |
+| racha e se desfaz | -24 | o pano / o capuz | -37 / -43 |
+| chega / em cima da portinhola / na placa / rola | -31 / -24 / -21 / -31 | a curva / o ponto calcado | -33 / -32 |
+
+O ar parado (LUFS médio): a s7 -56 (sem o fogo); a s8 -67, quase o silêncio da s4. (O passo do jogador na pedra: -28.)
+
+**O que pode estar fraco**
+- **A linha riscada** é o som mais baixo da máquina: longe do quadro ou no celular, pode passar despercebida.
+- **A pedra na placa e a que se desfaz** são graves; no celular ficam só os estalos.
+- **A mão no peito, o braço e o capuz** quase somem no celular. É de propósito que sejam pequenos, e tudo o que contam também se vê.
+- **O giz dela não para** enquanto se está longe: quem ficar muito tempo na sala o ouve o tempo todo. Se cansar, abaixar só o de longe.
+
+## 14. Em aberto
+- **O tema do Escrivão na s14.** Na s8 ele não toca (decisão do Pedro). Ele não obedece à regra da música: se uma sala o chamar, toca, como nas salas 10 e 15 do capítulo 5. Decidir quando a s14 existir:
+  o tema de sempre, uma versão mais nua, ou nada.

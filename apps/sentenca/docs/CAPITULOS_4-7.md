@@ -280,7 +280,7 @@ A **21ª gema** (a última que o jogador achar, onde for) faz o dado do fundo do
 **6.8 Ecos.** Poucos e ralos (a escada das formas: quanto mais fundo, menos pontos). Ecos que **atravessam** as lâminas (o NÃO). **Nenhum depois da
 s12** (a s13 diz «nem ninguém»).
 
-**6.9 O Contador: s8, a última vez.** `eu escrivao mem` (a única frase sem número que ele diz no jogo); conta nos dedos UM a CINCO; aponta para o
+**6.9 O Contador: s8, a última vez.** `eu escrivao mem` (a única vez que a cabeça dele é palavra e não número); conta nos dedos UM a CINCO; aponta para o
 fundo: `n1 n0`. Lá está ela. **Sem pensamento** (a conta é do jogador). Paga a ponta 6 (p23 «duzentas e poucas», o 216, a contagem).
 
 **6.10 Pontas da revisão que caem aqui.** 6 (a conta, s8); 7 («VOCÊ VIVER ?», s5); 12 (a s13 relida depois da nota; a frase do relato que a nota

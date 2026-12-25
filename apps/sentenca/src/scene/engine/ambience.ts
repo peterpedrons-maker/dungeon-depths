@@ -82,7 +82,7 @@ export function createAmbience(cx: AmbienceCtx) {
     rs.forEach((q, n) => {
       if (ms < raroEm[n]) return;
       if (!calm || (q.quando && !q.quando())) {
-        raroEm[n] = ms + 3000 + Math.random() * 4000;
+        raroEm[n] = ms + Math.min(3000 + Math.random() * 4000, q.cada[1] * 1000); // (o que é mais frequente que isso, como um passo, não espera tanto)
         return;
       }
       raroEm[n] = ms + (q.cada[0] + Math.random() * (q.cada[1] - q.cada[0])) * 1000;

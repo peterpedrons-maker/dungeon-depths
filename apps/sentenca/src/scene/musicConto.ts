@@ -28,11 +28,18 @@ export const TEMA_SOMBRA: [number, number][] = [[69, 1], [72, 1], [74, 2], [72, 
 
 // os instrumentos que os filmes usam (os de um capítulo só são decodificados quando o filme começa e soltos quando ele acaba)
 export const CONTO_INST = ['contrabass', 'cello', 'orchestral_harp', 'celesta', 'flute', 'string_ensemble_1', 'voice_oohs', 'choir_aahs', 'tubular_bells', 'timpani', 'clarinet', 'pizzicato_strings', 'french_horn', 'english_horn'];
+// (a 4ª tem um a mais: o fagote, a voz do homem da barriga quadrada)
+export const instDoConto = (n: number) => (n === 4 ? [...CONTO_INST, 'bassoon'] : CONTO_INST);
 
 type O = Note2['o'];
 
 // `nome` = 'abre' (o desenho cresce na parede), `q` + ato, ou o som do plano; `vez` = quantas vezes ele já soou neste ato (1 = a primeira)
-export function deixaConto(n: 1 | 2 | 3, ato: number, nome: string, vez: number): DeixaConto | null {
+export function deixaConto(n: 1 | 2 | 3 | 4, ato: number, nome: string, vez: number): DeixaConto | null {
+  if (n === 4) {
+    const d = historia4(nome);
+    for (const q of d?.notas ?? []) q.vol *= NIVEL4;
+    return d;
+  }
   if (n === 3) {
     const d = historia3(nome, vez);
     for (const q of d?.notas ?? []) q.vol *= 1.14; // (o nível das duas primeiras, medido)
@@ -941,6 +948,233 @@ function historia3(nome: string, vez: number): DeixaConto | null {
       harpa(82, 1.95, 0.13, 0.3, 2.6);
       cel(86, 3.0, 0.05, 0.35);
       return { notas: out, solta: 0.8, fecho: true };
+    }
+  }
+  return null;
+}
+
+// ══ A HISTÓRIA 4 · «PERGUNTAR NÃO OFENDE» ══ (docs/cap6/historia4.md; docs/cap6/som.md) UMA FRASE QUE PARA NUM DEGRAU: seis notas de quem se faz de inocente, que descem e param no
+// SI, um degrau acima do lá, onde a frase acaba. O último degrau é o ponto que desce na parede. Com o dado (plano 2) a nota e o grave descem juntos, e é uma piada. Na 2ª vez (12) o degrau
+// já é o SI BEMOL, e o grave também está nele: a nota desce sozinha, e soa errado. Só no fim (14) o grave desce também
+const J: [number, number][] = [[76, 2 / 3], [76, 1 / 3], [78, 1], [76, 1], [73, 1], [74, 2 / 3], [73, 1 / 3]]; // (cinco batidas; depois, o degrau)
+const JM: [number, number][] = [[76, 2 / 3], [76, 1 / 3], [77, 1], [76, 1], [72, 1], [74, 2 / 3], [72, 1 / 3]]; // (de noite)
+const PE4 = 0.6684; // o pé dela, batendo (`bate`, ui/conto/perguntar4.ts: 2π/9,4): ele cai no contratempo da frase
+const ANDA4 = 0.766; // o passo do da manta, contente (`fase`, ui/conto/perguntar6.ts): dois pés por batida
+const NIVEL4 = 1.14; // (o nível das outras três, medido)
+
+function historia4(nome: string): DeixaConto | null {
+  const { out, n, long, pad, ressoa, canta, pizz, harpa, cel, timp } = oficina();
+  const soma = { notas: out, soma: true };
+  const b = PE4;
+  const fag = (m: number, t: number, vol: number, hold = 0.12, pan = -0.15) => n(t, 'bassoon', m, vol, { fadeIn: 0.012, hold, fadeOut: 0.16, verb: 0.35, pan });
+  // o chão da comédia: o fagote e o pizzicato no pé, a harpa no contratempo
+  const chao = (t: number, r: number, q: number, h: number[], v = 1, p = b) => {
+    fag(r, t, 0.34 * v);
+    pizz(r, t, 0.55 * v);
+    pizz(q, t + p, 0.42 * v, 0.1);
+    for (const u of [2 / 3, 5 / 3]) h.forEach((m, i) => harpa(m, t + u * p, 0.17 * v, 0.3 + i * 0.12, 0.4));
+  };
+  switch (nome) {
+    // o ponto fica sozinho no alto da parede: a nota do degrau, sozinha
+    case 'abre':
+      long('contrabass', 45, 0, 3.4, 0.24, { fadeIn: 1.0, verb: 0.5 });
+      pad('voice_oohs', [57, 64], 0, 3.2, 0.17, 1.1);
+      harpa(71, 1.1, 0.26, 0, 2.0);
+      return { notas: out, solta: 0.3 };
+
+    // ══ ATO 0 · o dado que dizia a verdade ══ em Lá maior
+    // uma batida, e a frase, de mãos vazias; para no degrau, e o pé dela é que continua
+    case 'q0':
+      chao(0, 45, 52, [61, 64]);
+      chao(2 * b, 45, 52, [61, 64]);
+      chao(4 * b, 40, 47, [62, 68]);
+      fag(40, 6 * b, 0.3);
+      pizz(40, 6 * b, 0.5);
+      canta('clarinet', J, b, b, 0.32, { pan: -0.2, solto: 0.22, verb: 0.45 });
+      long('clarinet', 71, 6 * b, 6 * b + 7, 0.26, { fadeIn: 0.04, pan: -0.2, verb: 0.5 });
+      return { notas: out, solta: 0.8 };
+    // o livro escorrega por baixo da roupa (o fagote, de meio em meio tom), e um jeito de anca o põe no lugar (0,7 s depois)
+    case 'c4escapa':
+      [57, 56, 55, 54].forEach((m, i) => fag(m, 0.08 + i * 0.13, 0.3 - i * 0.02, 0.06));
+      fag(57, 0.7, 0.42, 0.07);
+      pizz(57, 0.7, 0.5, -0.1, 0.4);
+      return soma;
+    // o dado rola: a nota não sai do lugar; por cima, um trinado que perde força com ele
+    case 'c4rola':
+      long('clarinet', 71, 0, 7, 0.24, { fadeIn: 0.12, pan: -0.2, verb: 0.5 });
+      long('contrabass', 40, 0, 6, 0.26, { fadeIn: 0.1, verb: 0.4 });
+      [0, 0.07, 0.15, 0.24, 0.35, 0.48, 0.63, 0.8].forEach((t, i) => harpa(i % 2 ? 71 : 73, t, 0.26 - i * 0.018, 0.4 - i * 0.06, 0.35));
+      for (let k = 0; k < 9; k++) timp(40, k * 0.1, 0.13 - k * 0.008, 0.2);
+      return { notas: out, solta: 0.25 };
+    // na quina: só ela, um fio
+    case 'c4quina':
+      long('clarinet', 71, 0, 7, 0.13, { fadeIn: 0.1, pan: -0.1, verb: 0.75 });
+      return { notas: out, solta: 0.1 };
+    // caiu, e o ponto com ele: a nota desce o degrau, o grave desce com ela. E a frase recomeça, com a maior cara de pau
+    case 'c4cai': {
+      n(0, 'clarinet', 69, 0.36, { fadeIn: 0.01, hold: 0.42, fadeOut: 0.3, verb: 0.5, pan: -0.15 });
+      fag(45, 0, 0.42, 0.3);
+      n(0, 'contrabass', 33, 0.42, { fadeIn: 0.01, hold: 0.35, fadeOut: 0.5, verb: 0.4 });
+      timp(45, 0, 0.24, 0.8);
+      [45, 57].forEach((m) => pizz(m, 0, 0.6, 0, 0.45));
+      [57, 61, 64, 69, 73, 76].forEach((m, i) => harpa(m, 0.01 + i * 0.022, 0.27 - i * 0.015, -0.2 + i * 0.1, 1.0));
+      const c: [number, number, number[]][] = [[45, 52, [61, 64]], [38, 45, [62, 66]], [45, 52, [61, 64]], [40, 47, [62, 68]]];
+      canta('clarinet', J, b, b, 0.31, { pan: -0.2, solto: 0.26, verb: 0.45 });
+      c.slice(0, 3).forEach(([r, q, h], i) => chao((1 + 2 * i) * b, r, q, h, 0.85));
+      long('clarinet', 71, 6 * b, 6 * b + 7, 0.25, { fadeIn: 0.04, pan: -0.2, verb: 0.5 });
+      pizz(40, 6 * b, 0.5);
+      return { notas: out, solta: 0.05 };
+    }
+    // o livro no chão: a frase engole a última nota. O fagote confessa. E os dois saem lendo, cada um numa voz
+    case 'c4livro': {
+      fag(52, 0.2, 0.4, 0.06);
+      fag(45, 0.37, 0.46, 0.2);
+      pizz(45, 0.37, 0.5, 0, 0.45);
+      const p = 0.34;
+      const t = 1.05;
+      canta('flute', [[76, 1], [73, 1], [74, 2 / 3], [73, 1 / 3], [71, 1], [69, 2]], t, p, 0.27, { pan: 0.25, solto: 0.05, verb: 0.5 });
+      canta('clarinet', [[73, 1], [69, 1], [71, 2 / 3], [69, 1 / 3], [68, 1], [64, 2]], t, p, 0.22, { pan: -0.25, solto: 0.05, verb: 0.5 });
+      chao(t, 45, 52, [61, 64], 0.85, p);
+      chao(t + 2 * p, 38, 40, [62, 68], 0.85, p);
+      const f = t + 4 * p;
+      [45, 57].forEach((m) => pizz(m, f, 0.55, 0, 0.5));
+      fag(45, f, 0.38, 0.25);
+      [57, 61, 64, 69].forEach((m, i) => harpa(m, f + i * 0.03, 0.22, -0.1 + i * 0.1, 1.2));
+      return { notas: out, solta: 0.04 };
+    }
+
+    // ══ ATO 1 · a acusação grande, e o barulho que não vem ══ a mesma frase, em Lá menor, quase três vezes mais lenta; uma voz por fila que chega
+    case 'q1': {
+      const p = 1.4;
+      const t = 0.3;
+      const na = (k: number) => t + k * p;
+      canta('cello', [...JM, [60, 3]].map(([m, u], i): [number, number] => [i < 7 ? m - 24 : 48, u]), t, p, 0.32, { pan: -0.15, solto: 0.02, verb: 0.7 });
+      canta('french_horn', [...JM.slice(2), [72, 3]] as [number, number][], na(1), p, 0.3, { oit: -1, pan: 0.3, solto: 0.02, verb: 0.75 });
+      canta('clarinet', [...JM.slice(4), [72, 3]] as [number, number][], na(3), p, 0.2, { oit: -1, pan: -0.35, solto: 0.02, verb: 0.7 });
+      ([[33, 0, 1], [38, 1, 2], [33, 2, 3], [41, 3, 4], [38, 4, 8]] as [number, number, number][]).forEach(([m, u, w], i) => {
+        long('contrabass', m, na(u), na(w) + 0.25, 0.17 + 0.06 * i, { fadeIn: 0.25, verb: 0.5 });
+        timp(m < 36 ? m + 12 : m, na(u), 0.07 + 0.045 * i, 1.6);
+      });
+      ([[[57, 60], 2, 3], [[57, 60], 3, 4], [[57, 62], 4, 8]] as [number[], number, number][]).forEach(([h, u, w], i) => pad('voice_oohs', h, na(u), na(w) + 0.3, 0.15 + 0.03 * i, 0.7));
+      ([[[60, 65, 69], 3, 4], [[62, 65, 69], 4, 8]] as [number[], number, number][]).forEach(([h, u, w], i) => pad('string_ensemble_1', h, na(u), na(w) + 0.3, 0.12 + 0.05 * i, 0.8));
+      pad('choir_aahs', [62, 65], na(4), na(8), 0.17, 1.0);
+      for (let k = 0; k < 16; k++) timp(38, na(4) + (k * p) / 16, 0.03 + k * 0.009, 0.3);
+      return { notas: out, solta: 0.9 };
+    }
+    // as cabeças param no alto: tudo cala, menos a nota do degrau, sozinha, até acabar. (Depois, nada, até o fim do plano 6)
+    case 'c4alto':
+      harpa(71, 0, 0.3, 0, 2.0);
+      harpa(59, 0, 0.2, 0, 2.0);
+      ressoa('cello', 59, 0, 0.27, 2.5, 0.7, { fadeIn: 0.02, pan: -0.15, verb: 0.6 });
+      ressoa('clarinet', 71, 0, 0.26, 2.5, 0.7, { fadeIn: 0.02, pan: 0.1, verb: 0.6 });
+      return { notas: out, solta: 0.05 };
+
+    // ══ ATO 2 · a pergunta, e a resposta ══
+    case 'q2':
+      return { notas: out, solta: 0.4 };
+    // o ponto se parte em dois: a nota do degrau também, meio-tom para cada lado
+    case 'c4parte':
+      ([[70, 0, -0.75], [72, 0.1, 0.75]] as const).forEach(([m, t, p]) => {
+        harpa(m, t, 0.38, p, 2.2);
+        pizz(m - 12, t, 0.42, p, 0.7);
+      });
+      return soma;
+    // as cabeças, uma por uma: de um lado, do outro, e a pergunta vai embora com elas
+    case 'c4viram':
+      ([[58, 0, -0.6], [60, 0.42, 0.6], [58, 0.92, -0.45], [60, 1.52, 0.45]] as const).forEach(([m, t, p], i) => harpa(m, t, 0.3 - i * 0.05, p, 1.4));
+      return soma;
+    // a Casa: nenhuma nota
+    case 'c4vento':
+      return { notas: out, solta: 0.7 };
+    // o ponto de ALGUÉM desce: um grave que não é de ninguém. O chão já não é o lá: é o si bemol. (Fica até ele pousar os calcanhares)
+    case 'c4voce':
+      timp(46, 0, 0.3, 3.0);
+      timp(41, 0, 0.12, 2.6);
+      long('contrabass', 34, 0, 20, 0.31, { fadeIn: 0.03, verb: 0.65 });
+      long('contrabass', 46, 0.1, 20, 0.11, { fadeIn: 0.6, verb: 0.65 });
+      long('cello', 46, 0.3, 20, 0.12, { fadeIn: 1.0, pan: -0.2 });
+      return { notas: out, solta: 0.3 };
+    // os dois pontos juntam-se: as duas notas numa só
+    case 'c4junta':
+      harpa(70, 0.0, 0.17, -0.6, 0.6);
+      harpa(72, 0.03, 0.17, 0.6, 0.6);
+      harpa(70, 0.42, 0.28, 0, 2.2);
+      cel(82, 0.42, 0.14, 0);
+      return soma;
+
+    // ══ ATO 3 · ele vem contente ══ (`q3` não tem nota: o grave continua)
+    // a cidade se abre: duas vozes, uma por fila que recua
+    case 'c4recuam':
+      long('voice_oohs', 58, 0, 9, 0.14, { fadeIn: 0.8, pan: -0.45 });
+      long('voice_oohs', 65, 0.9, 9, 0.13, { fadeIn: 0.8, pan: 0.45 });
+      return soma;
+    // a frase do começo, no clarinete, no passo dele. Por cima daquele grave ela flutua
+    case 'c4vem':
+      canta('clarinet', JM, 0, ANDA4, 0.5, { pan: 0.05, solto: 0.24, verb: 0.5 });
+      [58, 53, 58, 53, 58].forEach((m, i) => pizz(m, i * ANDA4, 0.36, i % 2 ? 0.2 : -0.1, 0.45));
+      long('clarinet', 70, 5 * ANDA4, 5 * ANDA4 + 7, 0.28, { fadeIn: 0.04, pan: 0.05, verb: 0.55 });
+      return soma;
+    // os calcanhares pousam: a frase para ali. O grave se apaga sozinho
+    case 'c4pousa':
+      pizz(46, 0, 0.5, 0, 0.5);
+      ressoa('contrabass', 34, 0, 0.36, 4.0, 1.1, { fadeIn: 0.03, verb: 0.65 }, 1.3175);
+      return { notas: out, solta: 0.09 };
+
+    // ══ ATO 4 · ninguém joga ══ nada, até o ponto descer
+    case 'q4':
+      return { notas: out, solta: 0.5 };
+    // (a deixa vem 0,2 s antes do toque: a nota do degrau, e ela desce) O grave não a acompanha: fica no si bemol, e o lá não tem onde pousar
+    case 'c4degrau': {
+      const t = 0.17;
+      for (const [inst, m, v] of [['clarinet', 70, 0.3], ['cello', 58, 0.3]] as const) n(0, inst, m, v, { fadeIn: 0.015, hold: 0.12, fadeOut: 0.07, verb: 0.4 });
+      ressoa('clarinet', 69, t, 0.5, 5, 2.6, { fadeIn: 0.015, pan: 0.15 });
+      ressoa('cello', 57, t, 0.5, 5, 2.6, { fadeIn: 0.015, pan: -0.15 });
+      ressoa('string_ensemble_1', 69, t, 0.22, 5, 2.6, { fadeIn: 0.03, pan: 0.3 });
+      timp(46, t, 0.32, 3.0);
+      ressoa('contrabass', 34, t, 0.38, 5, 2.2, { fadeIn: 0.015, verb: 0.7 }, 1.3175);
+      ressoa('french_horn', 46, t, 0.28, 5, 2.0, { fadeIn: 0.03, pan: -0.3 });
+      ressoa('voice_oohs', 58, t, 0.24, 5, 2.0, { fadeIn: 0.06, pan: 0.35 });
+      long('contrabass', 34, 4, 22, 0.17, { fadeIn: 1.5, verb: 0.7 });
+      return { notas: out, solta: 0.3 };
+    }
+    // ele se desfaz: a frase também, nota por nota, cada vez mais longe uma da outra; não chega ao degrau
+    case 'c4po':
+      ([[76, 0.05], [76, 0.4], [77, 0.9], [76, 1.55], [72, 2.35], [74, 3.35]] as const).forEach(([m, t], i) => {
+        harpa(m, t, 0.32 - i * 0.04, (i % 2 ? 0.1 : -0.1) * (1 + i), 1.8);
+        cel(m + 12, t + 0.02, 0.1 - i * 0.013, (i % 2 ? 0.15 : -0.15) * (1 + i));
+      });
+      return soma;
+
+    // ══ ATO 5 · a palavra que fica ══ a harpa, com a da trança; por baixo, um fio daquele grave
+    case 'q5':
+      long('contrabass', 34, 0, 16, 0.17, { fadeIn: 0.8, verb: 0.7 });
+      harpa(46, 0.1, 0.26, -0.2, 2.6);
+      harpa(53, 0.55, 0.17, -0.1, 2.2);
+      {
+        let t = 0.15;
+        for (const [m, u] of JM) harpa(m, t, 0.3, 0.05, 1.5), (t += u * 0.45);
+      }
+      return { notas: out, solta: 1.6 };
+    // ela olha: o degrau. E ele fica
+    case 'c4olha':
+      harpa(70, 0.02, 0.34, 0.05, 2.6);
+      harpa(58, 0.02, 0.2, -0.05, 2.6);
+      harpa(46, 1.75, 0.22, -0.2, 1.6);
+      harpa(70, 1.78, 0.2, 0.05, 1.4);
+      return soma;
+    // a palavra, de frente: o degrau desce, e o grave desce com ele. Um ataque só, em Lá menor inteiro, que ressoa sozinho por cima da parede
+    case 'c4fim':
+    case 'fecho': {
+      timp(45, 0, 0.22, 2.8);
+      [45, 52, 57, 60, 64, 69, 72, 76].forEach((m, i) => harpa(m, i * 0.06, 0.33 - i * 0.012, -0.35 + i * 0.1, 3.0));
+      n(0.02, 'tubular_bells', 69, 0.1, { fadeIn: 0.005, fadeOut: 3.0, verb: 1, pan: 0.2 });
+      ressoa('contrabass', 33, 0, 0.36, 7, 2.4, { verb: 0.8 }, 1.3175);
+      ressoa('contrabass', 45, 0, 0.3, 7, 2.4, { verb: 0.8 }, 1.3175);
+      ressoa('cello', 52, 0.02, 0.24, 7, 2.4, { fadeIn: 0.12, pan: -0.25 }, 1.2675);
+      [57, 60, 64].forEach((m, i) => ressoa('string_ensemble_1', m, 0.03 + i * 0.03, 0.18, 7, 2.4, { fadeIn: 0.18, pan: -0.3 + i * 0.3 }));
+      [57, 64].forEach((m, i) => ressoa('voice_oohs', m, 0.05, 0.24, 7, 2.4, { fadeIn: 0.25, pan: i ? 0.3 : -0.3 }));
+      ressoa('clarinet', 69, 0, 0.22, 6, 2.0, { fadeIn: 0.05, pan: 0.1, echo: 0.15 });
+      return { notas: out, solta: 0.7, fecho: true };
     }
   }
   return null;

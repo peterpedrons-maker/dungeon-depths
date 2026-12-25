@@ -847,7 +847,7 @@ folhas muda.
   | A dela tem a marca. | Hers has the mark. | La de ella tiene la marca. |
 - **s5, respiro 1:** VIDA no caminho (a palavra; o puzzle é do `enigmista`). Com ela, «VOCÊ VIVER ?» se lê.
 - **s6 a s7:** puzzles.
-- **s8, respiro 2, o Contador uma última vez:** `eu escrivao mem` («EU ESCRIVÃO MEMÓRIA»: "fui Escrivão; não sou mais"), a única frase sem número
+- **s8, respiro 2, o Contador uma última vez:** `eu escrivao mem` («EU ESCRIVÃO MEMÓRIA»: "fui Escrivão; não sou mais"), a única vez que a CABEÇA dele é palavra e não número (nas histórias da cidade ele já conta com palavras)
   que ele diz no jogo (a cabeça dele vira glifo: todo glifo cabe na grade 3 × 3 dos pontos). Depois conta nos dedos, UM a CINCO, toca o próprio
   peito no cinco, e aponta para o fundo: `n1 n0`. Lá está ela, sentada, escrevendo. Ali fica a 2ª e última conversa a giz.
 - **s9 a s12:** puzzles. Segredo em s11: **a mesa dela** (onde ela escreve agora, perto do centro): folhas em que tentou escrever "escrevi" muitas

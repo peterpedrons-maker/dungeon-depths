@@ -96,6 +96,9 @@ export const QUIZ: QuizDef[] = [
   // com ele (docs/ROTEIRO_CENAS_4-7.md), DEFINITIVAS (narrador, 24/12; docs/cap6/textos.md §7.4): «sem» e «fora» são as palavras de onde ele acabou de tirar o NÃO; «nunca»,
   // a que se confunde com ele só pelo sentido. «atravessar» fica de fora: é a outra leitura do glifo
   { id: 'q25', word: 'atravessar', right: 'não', wrong: ['nunca', 'sem', 'fora'], when: { room: 'Boca Fechada', at: 'after' } }, // i18n-ok (chaves)
+  // VIDA (cap. 6, s5), no corredor 5→6 (narrador, 24/12; docs/cap6/textos.md §8.1): o achado é o mural da mesma pessoa em três idades. «tempo» e «dia» são o que lê quem viu
+  // as idades passarem e não a pessoa; «morte», o fim da mesma fila. «viver» fica de fora: é o verbo feito com ela, e seria injusto
+  { id: 'q26', word: 'vida', right: 'vida', wrong: ['morte', 'tempo', 'dia'], when: { room: 'Retrato', at: 'after' } }, // i18n-ok (chaves)
 ];
 
 export const IDK = 'não sei'; // i18n-ok (chave; a tela mostra MEAN[IDK])
@@ -135,6 +138,10 @@ const MEAN: Record<string, Tx> = {
   nunca: T('nunca', 'never', 'nunca'),
   sem: T('sem', 'without', 'sin'),
   fora: T('fora', 'outside', 'fuera'),
+  vida: T('vida', 'life', 'vida'), // (q26)
+  morte: T('morte', 'death', 'muerte'),
+  tempo: T('tempo', 'time', 'tiempo'),
+  dia: T('dia', 'day', 'día'),
   e: T('e', 'and', 'y'), // (q22: a ligação)
   mentir: T('mentir', 'lie', 'mentir'), // (o verbo; nunca aparece junto da «mentira» nas opções)
   dizer: T('dizer', 'say', 'decir'),

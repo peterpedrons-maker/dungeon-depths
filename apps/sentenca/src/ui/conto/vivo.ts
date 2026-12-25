@@ -170,9 +170,9 @@ function escorre(fundo: Int8Array, f: Int8Array, W: number, H: number, u: number
   }
 }
 
-export function pintaVivo(tone: Int8Array, W: number, H: number, cena: VCena, q: { bx: number; by: number; sc: number; cheia?: boolean }, passo: number) {
+export function pintaVivo(tone: Int8Array, W: number, H: number, cena: VCena, q: { bx: number; by: number; sc: number; cheia?: boolean }, passo: number, vazio = -2) {
   const { bx, by, sc } = q;
-  tone.fill(-2);
+  tone.fill(vazio);
   // (o desenho não passa por cima da moldura)
   // (`cheia`: sem moldura, a tela inteira)
   const X0 = q.cheia ? 0 : Math.max(0, Math.round(bx + 3.8 * sc));
@@ -386,6 +386,42 @@ export function pintaVivo(tone: Int8Array, W: number, H: number, cena: VCena, q:
   }
 }
 
+// (a 4ª história) o que não se mexe pinta-se UMA vez, numa folha à parte, e depois só se copia (com o que apaga e o que é transparente): a cidade de fundo, a gente parada
+const FOLHAS = new Map<string, { W: number; H: number; D: Int8Array }>();
+export const congela = (chave: string, g: () => VGrupo[]): VPix => {
+  let D: Int8Array | null = null;
+  return (X, Y, Q) => {
+    if (!D) {
+      let f = FOLHAS.get(chave);
+      if (!f || f.W !== Q.W || f.H !== Q.H) {
+        f = { W: Q.W, H: Q.H, D: new Int8Array(Q.W * Q.H) };
+        pintaVivo(f.D, Q.W, Q.H, { g: g() }, { bx: Q.bx, by: Q.by, sc: Q.sc, cheia: true }, 0, NADA);
+        FOLHAS.set(chave, f);
+      }
+      D = f.D;
+    }
+    return D[Y * Q.W + X];
+  };
+};
+
+// (idem) uma camada que se mexe devagar (a gente ao fundo): repinta-se só quando `n` muda; o resto do tempo, copia-se. Cada camada guarda só a última folha
+const CAMADAS = new Map<string, { n: number; W: number; H: number; D: Int8Array }>();
+export const camada = (chave: string, n: number, g: () => VGrupo[]): VPix => {
+  let D: Int8Array | null = null;
+  return (X, Y, Q) => {
+    if (!D) {
+      let f = CAMADAS.get(chave);
+      if (!f || f.n !== n || f.W !== Q.W || f.H !== Q.H) {
+        f = { n, W: Q.W, H: Q.H, D: f && f.W === Q.W && f.H === Q.H ? f.D : new Int8Array(Q.W * Q.H) };
+        pintaVivo(f.D, Q.W, Q.H, { g: g() }, { bx: Q.bx, by: Q.by, sc: Q.sc, cheia: true }, n, NADA);
+        CAMADAS.set(chave, f);
+      }
+      D = f.D;
+    }
+    return D[Y * Q.W + X];
+  };
+};
+
 // o desenho sendo RISCADO: só a parte `u` (0..1) dele, na ordem (do fundo para a frente), pelo comprimento dos traços
 export function riscando(c: VCena, u: number): VCena {
   if (u >= 1) return c;
@@ -480,6 +516,17 @@ export interface Roupa {
   ri?: number; // 0..1: ri (a boca aberta, os olhos apertados)
   pisca1?: -1 | 1; // de frente: só este olho fechado
   aberta?: boolean; // de perto: as mãos espalmadas, os dedos separados
+  sobe?: number; // −1..1, de frente: a cabeça se ergue (1 = olha para o alto, −1 = para baixo, para as mãos de alguém); sem isto, a de sempre (a 4ª história do Contador)
+  cotovelo?: boolean; // o cotovelo redondo, quando o braço se dobra muito; (idem)
+  trancaAtras?: boolean; // de frente e de perto: a trança sai de trás do pescoço, e não da face; (idem)
+  mantaCaida?: boolean; // de lado e de perto: a manta cai redonda do ombro de trás, sem quina; (idem)
+  yaw?: number; // para onde a CABEÇA olha, em graus (0 = para nós, 90 = a direita, −90 = a esquerda, 180 = de costas): roda com continuidade; manda no lugar de `vira`; (idem)
+  olhar?: [number, number]; // de frente: as meninas dos olhos vão para o lado e para baixo (−1..1), com o branco à vista; (idem)
+  pontas?: number; // 0..1: na ponta dos pés; (idem)
+  dentes?: boolean; // de frente, com `ri`: o sorriso de orelha a orelha, os dentes todos; (idem)
+  semPiscar?: boolean; // (idem)
+  vira?: -1 | 0 | 1 | 2; // só a cabeça olha para este lado; o corpo fica como `rosto` diz (olhar por cima do ombro); (idem)
+  soBracos?: boolean; // só os braços (o corpo está atrás de uma mesa, e as mãos por cima dela); (idem)
   barba?: boolean; // a barba curta, escura (o vizinho, na 2ª história do Contador)
   serio?: boolean; // de frente: a boca reta e apertada, as sobrancelhas baixas (concentrado, preocupado)
   rosto?: -1 | 0 | 1 | 2; // de perto: para onde olha (−1 esquerda, 0 para nós, 1 direita, 2 de costas); sem isto, a cabeça cheia (de longe)

@@ -1329,7 +1329,7 @@ export function makeContadorVivo(o: { origin: THREE.Vector3; u: THREE.Vector3; n
 //    contando de um em um, o número inteiro tem de ler de longe, e a fileira torta nunca lê como olhos (DIRECAO_DE_ARTE.md §10.4);
 //  · `esc`: maior que gente, porque se lê do outro lado da praça.
 // Quem conduz é a sala (rooms/c4conta.ts): `gesto`, `numero`, `cai`, `rabisco`, `lembra` marcam o que muda e quando; `paint` só desenha.
-export type GestoConta = 'calmo' | 'aponta0' | 'aponta1' | 'aponta2' | 'raiva0' | 'raiva1' | 'olhaE' | 'olhaD' | 'peito' | 'toca' | 'feliz' | 'pula';
+export type GestoConta = 'calmo' | 'aponta0' | 'aponta1' | 'aponta2' | 'raiva0' | 'raiva1' | 'olhaE' | 'olhaD' | 'peito' | 'toca' | 'feliz' | 'pula' | 'ponto';
 const GESTOS: Record<GestoConta, Pose> = {
   calmo: STAND,
   // (aponta a cidade, uma fileira de seis de cada vez: no alto, em frente, do outro lado)
@@ -1345,6 +1345,7 @@ const GESTOS: Record<GestoConta, Pose> = {
   toca: { ...STAND, arm: [[0.4, 0.2], [0.62, -1.95]], head: { dx: 0.0, dy: -0.07, tilt: -0.3 } },
   feliz: { ...COUNT, lean: 0.12, head: { dx: -0.1, tilt: 0.5 } }, // (o contente da parede do cap. 3, o mesmo desenho)
   pula: { ...COUNT, lean: 0.06, by: 0.07, arm: [[1.2, 2.95], [1.2, 2.95]], leg: [[0.3, -0.1], [0.3, -0.1]], head: { dx: -0.05, dy: 0.02, tilt: 0.5 } },
+  ponto: { ...STAND, lean: 0.24, arm: [[1.0, 1.1], [0.3, 0.05]], head: { dx: -0.2, dy: -0.03, tilt: 0.47 } }, // (a 4ª história: o dedo no ponto do desenho, à esquerda dele)
 };
 const QX0 = -1.02; // o quadro dele (metros do desenho, antes da escala)
 const QX1 = 1.02;

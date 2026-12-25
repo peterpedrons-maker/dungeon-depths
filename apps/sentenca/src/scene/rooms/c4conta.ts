@@ -203,6 +203,7 @@ export function contaMoradores(o: { ctx: Ctx; contador: ContadorConta; p: THREE.
     }
   }
   const it = laco();
+  let dedo = false; // (a 4ª história acabou de ser contada: a cena do dedo no ponto ainda se pinta, com ele calado)
   let espera = 0;
   let pintou = -1;
 
@@ -211,10 +212,29 @@ export function contaMoradores(o: { ctx: Ctx; contador: ContadorConta; p: THREE.
 
   const cena = {
     estado: () => ({ comecou, volta, n, some: ativo?.e.k ?? null, t: +agora.toFixed(2), pensou, ms: +C.ms().toFixed(3) }),
+    // (docs/cap6/historia4.md §4) o dedo no ponto do desenho que ele acabou de deixar; e o tira
+    dedo(no: boolean) {
+      dedo = !no;
+      if (!no) return C.gesto('calmo', agora + 0.7);
+      C.gesto('ponto', agora, 'ja');
+      agora += 0.6;
+      C.paint(agora);
+    },
     update(dt: number) {
       if (dt <= 0) return;
       anda(dt);
-      if (o.calado?.()) return; // (há uma história para contar: c4historia.ts)
+      if (o.calado?.()) {
+        // (há uma história para contar: c4historia.ts)
+        if (dedo) {
+          agora += dt;
+          if (Math.floor(agora * 24) !== pintou && C.vivo(agora - 0.1)) {
+            pintou = Math.floor(agora * 24);
+            C.paint(agora);
+          }
+        }
+        return;
+      }
+      dedo = false;
       if (!ctx.here() || ctx.paused()) return;
       const q = ctx.player.pos;
       longe = Math.hypot(q.x - P.x, q.z - P.z);
@@ -247,8 +267,8 @@ export function contaMoradores(o: { ctx: Ctx; contador: ContadorConta; p: THREE.
     },
   };
   if (!import.meta.env.DEV) return cena;
-  // (testes, capturas: `__conta.para = true` segura a cena; `__conta.vai(s)` anda `s` segundos de uma vez)
-  const teste = { para: false, vai: (s: number) => { for (let k = 0; k < s; k += 0.04) cena.update(0.04); return cena.estado(); } };
+  // (testes, capturas: `__conta.para = true` segura a cena; `__conta.vai(s)` anda `s` segundos de uma vez; `__conta.dedo(true)` põe o dedo dele no ponto)
+  const teste = { para: false, dedo: cena.dedo, vai: (s: number) => { for (let k = 0; k < s; k += 0.04) cena.update(0.04); return cena.estado(); } };
   (globalThis as Record<string, unknown>).__conta = teste;
   return { ...cena, update: (dt: number) => void (teste.para || cena.update(dt)) };
 }

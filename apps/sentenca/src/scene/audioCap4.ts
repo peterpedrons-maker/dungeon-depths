@@ -24,7 +24,7 @@ export const C4_FILES = ['c4_troca', 'c4_pedra', 'c4_tabua', 'c4_viga', 'c4_ferr
   // (as da 1ª história do Contador, musicConto.ts e audio.ts `contoFx`)
   'conto_rua', 'conto_murmurio', 'conto_criancas', 'conto_riso', 'conto_caco', 'conto_cinzel',
   // (e as da 2ª)
-  'conto_festa', 'conto_passaros', 'conto_casa',
+  'conto_festa', 'juiz_gente', 'conto_passaros', 'conto_casa',
   // (e as do capítulo 5, na mesma metade do mundo: audioCap5.ts)
   'c5_desliza', 'c5_dado', 'c5_chega', 'c5_apaga', 'c5_alavanca', 'c5_pedra', 'c5_tampa', 'c5_longe', 'c5_cacho', 'c5_balanca', 'c5_ferro', 'c5_bola', 'c5_rola', 'c5_folha',
   'c5_lamparina', 'c5_trilho', 'c5_laje', 'c5_polida', 'c5_baque', 'c5_relogio', 'c5_correntes', 'c5_murmurio', 'c5_assento', 'c5_gente', 'c5_calha', 'c5_descida', 'c5_lago', 'c5_cinza', 'step_raso_l', 'step_raso_r',

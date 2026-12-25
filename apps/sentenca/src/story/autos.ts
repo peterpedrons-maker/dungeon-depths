@@ -186,5 +186,8 @@ export const AUTOS_CAP6: Record<string, string> = {
   'Por um Triz': 'livro', // (conferido pelo enigmista: não está em nenhuma frase da sala)
   'Boca Fechada': 'pensar', // (conferido pelo enigmista: não está em nenhuma frase da sala, e DENTRO, a metade dele, não entrega nada: docs/cap6/puzzles.md §4.7)
   'A Mais Nova': 'outro',
+  // (a s5, «Retrato», é respiro: sem título)
+  'Letra Miúda': 'poder', // (não é palavra de nenhuma lei do banco: docs/cap6/textos.md §9.1. A s8, «Lá no Fundo», é respiro: sem título)
+  'Corrente de Ar': 'com', // (a reserva, se na sala COM parecer mandar andar junto dos ecos: 'perto'; docs/cap6/textos.md §4)
 };
 Object.assign(ROOM_AUTOS, AUTOS_CAP6);

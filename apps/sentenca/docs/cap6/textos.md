@@ -1,6 +1,6 @@
 # Capítulo 6 · Atravessar · os textos (narrador)
 
-> Só texto. No jogo, por enquanto, só duas linhas: os nomes das salas 1 e 2, em `src/story/roomnames.ts`. Fontes: `docs/cap6/planta.md` (aprovada em 24/12), `docs/ROTEIRO_CENAS_4-7.md` §3,
+> Só texto. No jogo, os das salas 1 a 4 (aprovados pelo Pedro em 24/12); no código, à espera das salas, os da 5 e da 6 (`src/story/c6textos.ts`). Fontes: `docs/cap6/planta.md` (aprovada em 24/12), `docs/ROTEIRO_CENAS_4-7.md` §3,
 > `docs/REGRAS_FACES.md` §4, `docs/cap5/textos.md` (o molde), `HISTORIA.md` F6 e E2.
 
 ## 1. Os nomes das 15 salas · 24/12
@@ -39,7 +39,7 @@ As **chaves** continuam as da planta; muda só o que aparece na tela.
 - **Cemitério de Elefantes** precisa do campo dos dados de pedra. Se ele sair da s10, a reserva é **Quintal** · Backyard · Patio de Atrás.
 - **Outras reservas:** s1, Papel em Pé · Standing Paper · Papel de Pie. s14, Soleira · Doorstep · Umbral. s15, Ponto Final · Full Stop · Punto Final.
 - **De fora:** «Papel Aceita Tudo» (existe nas três línguas, mas diz por que uma frase se risca) e «Contracapa» na s15 (mandaria olhar o fundo do caderno, onde estão as gemas).
-- As legendas das salas 3 e 4 estão na §7.1; as das salas 5 a 15 entram com cada sala, quando ela existir.
+- As legendas das salas 3 e 4 estão na §7.1, as das salas 5 e 6 na §8, e as das salas 7 e 8 na §9; as das salas 9 a 15 entram com cada sala, quando ela existir.
 
 ---
 
@@ -83,11 +83,11 @@ As linhas brancas das lâminas são o que a Casa ouviu dizer em mil anos. A luz 
 3. **Nenhum VOCÊ.** Quem diz VOCÊ neste capítulo é a tábua dela, o Escrivão e a linha 6.
 4. **Nenhuma PERGUNTA.** A marca fica para a tábua dela (s4), a história do Juiz e a fala da s14.
 5. **Fora também:** CASA, ACENDER, SENTENÇA, CONDENADO, CRIME, PENA, JULGAR, ESCRIVÃO, ESCOLHER, LANÇAR, DE NOVO, NÃO, e NUNCA, SEM e FORA (o NÃO dentro de uma palavra é a descoberta da s3).
-6. **BOATO só a partir da s3,** e pouco (6 de 32): as linhas da acusação terminam nele, e riscá-lo não pode virar costume.
+6. **BOATO só a partir da s3,** e pouco (6 de 33): as linhas da acusação terminam nele, e riscá-lo não pode virar costume.
 7. **Só palavras já ensinadas** até o fim do capítulo 5, por um canal forte. Conferido por programa.
 8. **Uma frase por lâmina,** repetida ao longo dela se faltar comprimento, com um vão largo entre as cópias. Nunca duas frases na mesma linha.
 
-### 3.2 As que se riscam (32)
+### 3.2 As que se riscam (33)
 A tradução é só para os autores; na tela, só os glifos.
 
 | nº | sala | glifos (ids) | pt | en | es |
@@ -111,8 +111,9 @@ A tradução é só para os autores; na tela, só os glifos.
 | 18 | 6 | `eu esperar ele` | Eu espero por ele. | I wait for him. | Yo lo espero. |
 | 19 | 6 | `ninguem ver eu` | Ninguém me vê. | No one sees me. | Nadie me ve. |
 | 20 | 6 | `tempo ir eu esperar` | O tempo vai, eu espero. | Time goes, I wait. | El tiempo se va, yo espero. |
+| 34 | 6 | `eu lembrar mesa` | Eu me lembro da mesa. | I remember the table. | Yo recuerdo la mesa. |
 | 21 | 7 | `dado mentir boato` | Dizem que o dado mente. | They say the die lies. | Dicen que el dado miente. |
-| 22 | 7 | `contar todos` | Conte todos. | Count everyone. | Cuenta a todos. |
+| 22 | 7 | `todos dizer ninguem fazer` | Todos dizem, ninguém faz. | Everyone says, no one does. | Todos dicen, nadie hace. |
 | 23 | 7 | `eu fazer ele mentir` | Eu faço, ele mente. | I do it, he lies. | Yo hago, él miente. |
 | 24 | 8 | `eu lembrar nome` | Eu lembro o nome. | I remember the name. | Yo recuerdo el nombre. |
 | 25 | 8 | `escuro pegar pequeno boato` | Dizem que o escuro pega os pequenos. | They say the dark takes the little ones. | Dicen que la oscuridad se lleva a los pequeños. |
@@ -142,7 +143,7 @@ A tradução é só para os autores; na tela, só os glifos.
 
 | sala | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| riscam-se | 5 | 5 | 3 | 0 | 2 | 4 | 3 | 3 | 2 | 2 | 2 | 1 | 0 | 0 |
+| riscam-se | 5 | 5 | 3 | 0 | 2 | 5 | 3 | 3 | 2 | 2 | 2 | 1 | 0 | 0 |
 | não se riscam | 0 | 2 | 1 | 0 | 0 | 1 | 1 | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
 
 - **A 11 saiu** (`eu contar n5 sino mem`): SINO é peça da lousa da s3. Os números das outras ficam.
@@ -297,3 +298,252 @@ Uma certa só. «Atravessar» não é opção: também estaria certa. Nada adian
 | SEM | duas pessoas longe uma da outra; sem o NÃO, juntam-se | LONGE e PERTO, tanto quanto SEM e COM | **uma pessoa e um livro.** Com SEM, as mãos vazias e o livro no chão, na outra ponta; com COM, o livro nos braços dela. Nada de MESA, CHAVE, GIZ, SINO ou DADO, que são do puzzle. Nem vulto em pontos, que é MEMÓRIA |
 | FORA | alguém ao lado de uma casa; sem o NÃO, entra | FORA e DENTRO | **certa.** Só um telhado: com dois pés e uma verga, a casa parece uma PORTA |
 | CONDENADO | alguém atrás de grades, um dedo que aponta | «preso» e «acusado»: os que apontam já são o relevo de CRIME (cap. 2) | trocar o dedo pela **balança do relevo de JULGAR** (cap. 2), por cima da cela: julgado e preso, que é como a palavra se escreve |
+
+---
+
+## 8. As salas 5, «Natureza-Morta» (chave «Retrato»), e 6, «Horário de Visita» (chave «Corrente de Ar») · 24/12
+
+Tudo está no código (`C6_RETRATO` e `C6_CORRENTE` em `src/story/c6textos.ts`); falta cada sala chamar.
+
+| s | legenda pt | en | es |
+|---|---|---|---|
+| 5 | Seco como papel. | Dry as paper. | Seco como papel. |
+| 6 | Passos que não são meus. | Footsteps, not mine. | Pasos que no son míos. |
+
+### 8.1 A sala 5
+- **A legenda** é o ar do capítulo, depois do molhado do 5. Não fala do mural, do elevador nem do sino.
+- **O achado de VIDA é o mural:** a mesma pessoa pequena, grande e velha, e o glifo `vida` ao lado. O que tem de se ver: é **uma** pessoa só (a mesma roupa, os mesmos pontos do corpo, cada vez mais). Sem sol nem lua por
+  cima, que ensinariam DIA ou TEMPO; sem ninguém deitado no fim, que ensinaria MORTE.
+- **A folha p45** (`herpages.ts`), no caminho, ao pé do mural. Medida: 12 / 13 / 13 linhas.
+
+| pt | en | es |
+|---|---|---|
+| Na parede, um símbolo e um desenho: a mesma pessoa pequena, grande, velha. / Acho que é vida. / A minha parou quando eu caí. Fome, sono, idade: nada. | On the wall, a symbol and a drawing: one person small, grown, old. / I think it's life. / Mine stopped when I fell. Hunger, sleep, age: nothing. | En la pared, un símbolo y un dibujo: la misma persona chica, grande, vieja. / Creo que es vida. / La mía se detuvo cuando caí. Hambre, sueño, edad: nada. |
+
+- **O pensamento,** uma vez, ao fechar a folha (o marco `vida6`):
+
+| pt | en | es |
+|---|---|---|
+| Foi a primeira coisa que me perguntaram. | It's the first thing I was asked. | Fue lo primero que me preguntaron. |
+
+- **As duas frases que se riscam:** `eu pequeno mem` e `ele grande agora` (§3.2, 15 e 16). Longe do mural, para não parecerem a legenda dele.
+- **A pergunta VIDA (q26),** no corredor 5→6: certa, vida; erradas, morte, tempo, dia. «Viver» não é opção: também estaria certa pela metade.
+- **Sem título** (respiro). **O elevador e o sino:** nenhum texto.
+
+**O que mudei do rascunho** (`docs/ROTEIRO_CENAS_4-7.md`, C6.2):
+1. **O pensamento.** Era «A primeira pergunta: se eu estava vivo.», que traduz `voce viver perg` inteiro. O jogo nunca traduz uma fala do mundo. A nova só manda a memória ao Poço, e quem quiser relê a fala nas Conversas e a lê sozinho.
+2. **O fim da folha.** «Nem fome, nem sono, nem idade» tem a mesma forma da p46 («nem marca, nem ninguém»), e as duas são as únicas folhas do capítulo.
+3. **Em espanhol,** «se paró» também é «se levantou»: ficou «se detuvo».
+
+### 8.2 A sala 6
+- **A legenda** responde ao nome dela pelo ouvido, e é o par de «Só os meus passos.» (cap. 5). Não diz de quem são. **Pede da sala:** ouvir os passos dos ecos perto da entrada (`passosDosEcos`, em `c6som.ts`).
+  Reserva, se não se ouvirem: «Ninguém veio por mim.» · «Nobody came for me.» · «Nadie vino por mí.»
+- **As lâminas:** riscam-se `alguem vir alguem ir`, `eu esperar ele`, `ninguem ver eu`, `tempo ir eu esperar` e, na comprida, `eu lembrar mesa`; não se risca `todos ir conf` (§3.2, 17 a 20 e 34, e C4). A da comprida não tem VIR nem IR: ali ninguém anda, e a frase pareceria falar da gente.
+- **A porta:** `abrir n5 seguir abrir porta conf` (abra cinco, então abra a porta). Era `abrir todos …`: nesta sala TODOS também são os seis ecos (`todos ir conf`), e a lâmina baixa com a marca, que não se abre, entraria na conta. CINCO só pode ser as lâminas. As frases do puzzle são do `enigmista` e têm preferência: se faltar
+  lâmina, sai primeiro a 20, depois a 18.
+- **O título:** COM (`com`), em `autos.ts`. Se, com a sala pronta, parecer mandar andar junto dos ecos, a reserva é PERTO (`perto`).
+- **Nenhum pensamento,** e nada ao tocar o sino da 5ª história.
+
+---
+
+## 9. As salas 7, «Letra Miúda», e 8, «Roupa no Varal» (chave «Lá no Fundo») · 24/12
+
+No código: os nomes, o título da s7 e os textos (`C6_LEIS` e `C6_VARAL`, em `src/story/c6textos.ts`). As duas salas já se jogam em forma simples (`c6letramiuda.ts`; `c6fundo.ts` e `varalCena.ts`), com estes textos.
+
+| s | legenda pt | en | es |
+|---|---|---|---|
+| 7 | Muita conversa. | A lot of talk. | Mucha charla. |
+| 8 | Parecem lençóis. É pedra. | They look like sheets. It's stone. | Parecen sábanas. Son piedra. |
+
+### 9.1 A sala 7: as leis
+- **A legenda** é o cansaço de quem recebe um contrato, no capítulo do silêncio. Não diz que são leis nem que brigam.
+- **O título:** PODER (`poder`). Não é palavra de nenhuma lei daqui. Reserva: VAZIO (que é também a reserva da s10: só uma das duas).
+- **As lâminas que não são lei:** riscam-se `dado mentir boato`, `todos dizer ninguem fazer` e `eu fazer ele mentir`; não se risca `dizer igual fazer conf`. **A `contar todos` saiu:** começa pelo verbo, e aqui pareceria uma lei. A nova diz
+  «todos dizem, ninguém faz», ao lado de «dizer é fazer».
+- **Como se separa uma lei de uma conversa:** a lei começa pelo verbo e tem a coisa dela à vista; a conversa começa por alguém. Leis num quadro só, juntas; conversas nas lâminas.
+- **O rótulo da alavanca:** «Puxar a alavanca» / «Pull the lever» / «Tirar de la palanca», como em todas as alavancas do capítulo 5. Em espanhol, «Tirar» sozinho também é «jogar fora»; «tirar de» só pode ser puxar.
+
+### 9.2 Como se aprendem FECHAR e QUEBRAR
+Nenhuma figura: **a lei age diante dele.** Quando a Casa vai cumprir uma lei, a linha dela clareia, e só então a coisa acontece. É assim que ele sabe qual frase fez o quê.
+**A primeira leitura a Casa faz sozinha,** quando ele chega ao chão, e tudo acaba como começou: ele vê as cinco leis cumpridas antes de mexer em qualquer uma.
+
+| palavra | o que ele vê | por que não se confunde |
+|---|---|---|
+| **FECHAR** | A linha `fechar todos porta` clareia, e as portinholas abertas batem | PORTA e TODOS já se leem, e só falta uma palavra. ABRIR está no mesmo quadro: são dois riscos em pé, afastados; FECHAR, os mesmos dois, encostados |
+| **QUEBRAR** | As pedras já estão nas placas. A linha `quebrar todos pedra` clareia, uma racha em degrau corre por elas, e elas se partem | A racha tem a forma do glifo. **Sem martelo:** com ele, a palavra seria BATER. E a pedra já estava parada: se rachasse ao chegar, seria CAIR |
+
+**O que isto paga:** FECHAR nas duas grades do capítulo 3, e o título QUEBRAR de Dominó (cap. 4).
+
+### 9.3 As leis e a porta, como ficaram no jogo
+O quadro, de cima para baixo (é a ordem em que a Casa lê). **As leis são a máquina:** trocar uma palavra muda o puzzle e a prova (`docs/cap6/puzzles.md` §8; `tools/verify_c6_letramiuda.mjs`).
+
+| nº | glifos (ids) | leitura | sem o NÃO de dentro |
+|---|---|---|---|
+| 1 | `abrir porta sem fogo` | Abra a porta sem fogo. | abra a porta com fogo |
+| 2 | `quebrar todos pedra` | Quebre todas as pedras. | |
+| 3 | `quebrar pedra com fogo` (debaixo da portinhola do quadro) | Quebre a pedra com fogo. | |
+| 4 | `fechar todos porta` | Feche todas as portas. | |
+| 5 | `colocar pedra acima porta sem fogo` | Ponha a pedra em cima da porta sem fogo. | ponha a pedra em cima da porta com fogo |
+
+**A porta da sala:** `todos placa com pedra seguir abrir porta conf` (Todas as placas com pedra, então abra a porta).
+
+Revisão das frases (24/12): nenhuma troca.
+- **A 3 tem duas leituras,** «a pedra que está com fogo» e «quebre-a usando fogo». As duas apontam para a mesma pedra.
+- **PORTA, nas leis, são as portinholas** (as três da máquina e a do quadro); na verga, é a porta da sala. Quem lê a 1 pode esperar que a saída, que também não tem fogo, se abra. A primeira leitura mostra que não. Ajuda se quadro e
+  máquina parecerem uma peça só, longe da saída (pedido ao `cenografo`).
+- **A frase da porta tem 8 símbolos,** mais que os 6 de costume. Todas as palavras já foram ensinadas, e ela fica à vista o tempo todo.
+- **Do banco de dez leis que esteve aqui** ficaram a 2 e a 4; as outras três são do `enigmista`. Continua fora de qualquer lei: DADO, VOCÊ, CASA, ESCOLHER, LANÇAR, SENTENÇA, CONDENADO e NUNCA (SEMPRE ainda não tem achado).
+
+---
+
+## 10. A sala 8 · «Roupa no Varal» · a cena, pronta para montar · 24/12
+
+> **Aprovado pelo Pedro (24/12):** a cena; **sem música aqui** (o tema do Escrivão fica para a s14); as duas respostas novas da conversa a giz (VIVER devolvida; NOME, o giz erguido e a mão no ar, sem resposta).
+
+**O que a cena tem de deixar:** o Contador já foi o que ela é agora. A conta é o jogador quem faz.
+**O tom:** uma casa em dia de roupa lavada. Ninguém faz barulho. Só o giz.
+**O jogador nunca perde o controle,** como no Sofá: sem faixas, sem câmera, sem trava, sem balão. A saída está aberta desde o começo.
+
+### 10.1 O lugar (o desenho é do `cenografo`)
+Medidas na caixa da planta (19 × 20 m, teto 7): entra-se pelo norte, 1 m acima do chão, e sai-se pelo sul, à esquerda de quem entra.
+
+| o quê | onde (x para o leste, z para o sul, a partir da porta de entrada) | para quê |
+|---|---|---|
+| as lâminas claras | três ou quatro, em pé, como lençóis num varal, de través | tapam o fundo: da porta não se vê ninguém |
+| **a lâmina do Contador** | (4; 5), à esquerda de quem entra, a caminho da saída. **Lisa** | ele está nela do começo ao fim |
+| **o vão** | entre duas lâminas, do lugar do Contador até o canto oposto, em linha reta | só dali se vê o fundo |
+| **ela** | (-7,5; 17,5), o canto mais longe das duas portas, sentada **no chão**, contra uma lâmina **lisa** | a uns 17 m dele; ninguém passa por ela para sair |
+| **a fila** | seis casas de pontos, como as do Sofá, na lâmina dela, a 1,45 m do chão, à esquerda dela | de pé, alcançam-se todas, e o capuz não as tapa |
+| **a parede dela** | à direita da fila, 1,6 m lisos, na altura de quem está sentado | onde ela escreve; o giz do jogador não pega ali |
+
+- **As duas lâminas são lisas** para ninguém riscar a parede do Contador nem as costas dela: do que não tem escrita, o dado quica.
+- **As conversas nas outras lâminas** (§3.2, 24 a 26, e C6): `eu lembrar nome` é a mais perto dela; `eu ir depois`, a da saída; `n1 mais n1 igual n2 conf`, a vizinha da do Contador (a dele é lisa).
+- **De longe:** uma forma escura no claro, dois quadradinhos acesos virados para a pedra, uma mão que anda.
+- **De perto:** a barra do manto já não tem beira, acaba em pó no chão. O giz dela é um toco. Onde a mão passa, fica branco.
+- **O que ela escreve:** `eu escrever`, uma vez embaixo da outra, em fileiras iguais que já vão até o chão. É o que a mão faz sozinha. Sem marca, e sem demorar no fim das fileiras.
+
+### 10.2 O Contador
+**Ao entrar:** ele está de lado, virado para o fundo, a cabeça num `n0` pálido. Não conta. O giz dela já se ouve, longe, antes de se ver qualquer coisa.
+**O gatilho:** o jogador a 6 m dele, com ele na tela por 0,5 s, sem nada aberto.
+
+| nº | s | o que se vê e o que se ouve |
+|---|---|---|
+| 1 | 0,8 | Vira a cabeça para o jogador |
+| 2 | 1,2 | Os pontos da cabeça se soltam e caem. Fica só o contorno, vazio |
+| 3 | 4 × 1,2 | **Os pontos se refazem em glifo**, batidos um a um: `eu`; depois `escrever` e `agente`, que são ESCRIVÃO; depois a marca `mem`. **Cada um, ao sair da cabeça, fica riscado a giz na lâmina**, ao lado dele, em fila |
+| 4 | 2,6 | A cabeça vazia outra vez. Ele espera, como quem espera uma resposta. **Pensamento nº 1**, aos 0,6 s |
+| 5 | 5 × 0,8 | Ergue a mão fechada e abre um dedo de cada vez. Na cabeça: `n1` `n2` `n3` `n4` `n5` |
+| 6 | 2,2 | No cinco, a mão aberta vem ao **próprio peito**, e fica |
+| 7 | 1,8 | Olha a mão: acabaram os dedos. **Fecha-a.** Na cabeça, dois algarismos lado a lado: `n1` `n0` |
+| 8 | 1,2 | O braço se estica pela lâmina, até a beira, e **aponta para o vão** |
+| 9 | até 8,0 | Não se mexe. Espera o jogador olhar. **Pensamento nº 2**, 0,6 s depois de ela estar na tela (0,6 s seguidos, vista pelo vão) |
+| 10 | 1,5 | Baixa o braço. Fica virado para lá, com `n1` `n0` na cabeça. Não conta mais |
+
+- **18,6 s até apontar.** Entre um passo e outro, só o giz dela, que não para.
+- **A frase fica na lâmina:** `eu escrivao mem`. Quem piscou ainda a lê, e quem ainda não lê MEMÓRIA pode voltar a ela.
+- **Nenhum desenho dos cinco,** nem capuz ao lado de cada dedo: os cinco com figura são da 5ª história. Aqui bastam a palavra, os dedos e o peito.
+- **Ele nunca aponta para o jogador,** nem no fim: um dedo dele para o jogador diria quem vem depois.
+
+### 10.3 Ela, e a 2ª conversa a giz
+**O gatilho:** o jogador a 3 m, sem nada aberto. A mão para no meio de um símbolo. O capuz sobe para ele. As mãos descem ao colo. **Ela não apaga nem chega para o lado:** a fila já está livre. Olha a fila; olha o jogador; espera, sem prazo.
+
+**As regras são as do Sofá** (`docs/cap5/textos.md` §13.3): quando é a vez dela, como lê, o murmúrio, as frases que valem umas pelas outras. Para responder, ela limpa com a manga a última fileira e escreve no lugar.
+
+| o que ele escreve | o que ela faz | s |
+|---|---|---|
+| `voce escrivao perg` | `voce ler`, como no Sofá | 1,8 + 0,9 + 3,2 |
+| `voce lembrar perg` | `eu esquecer`. **Sem parar antes do último risco:** desta vez, não hesita | 1,8 + 0,6 + 3,4 |
+| `voce condenado perg` | apaga tudo com a manga, sem escrever | 9,5 |
+| `eu ajudar voce` | larga o giz; as mãos vazias; fica olhando a frase | 1,8 + 7,0 |
+| **nova:** `voce viver perg` (vale também VOCÊ e VIDA) | Lê. O silêncio mais comprido (2,4). Escreve embaixo a mesma frase: **`voce viver perg`** | 1,8 + 2,4 + 4,2 |
+| **nova:** `voce nome perg` (vale também VOCÊ, NOME e QUEM) | Lê. Ergue o giz até o lugar da resposta. **A mão fica ali** (2,5). Desce sem riscar | 1,8 + 5,0 |
+| letras ou desenho | olha, encosta a mão no giz, como no Sofá | 8,2 |
+| qualquer outra coisa | lê até o fim. Olha para o jogador (1,5). Não escreve | |
+
+- **Por que as duas novas:** VIDA acaba de ser ensinada, e devolver a ela a primeira pergunta do jogo é o que o jogador atento vai tentar. Ela só sabe passar a pergunta adiante. NOME é o fio da p26.
+- **Sem reação especial, de propósito:** `n1 n0`, LANÇAR, CASA com DADO, ELE, NÃO, BOATO e CONFIRMADO. São «qualquer outra coisa», no mesmo tempo que as outras: meio segundo a mais seria um sim.
+- **Nenhum aceno, nenhum dedo, nenhuma mão aberta para o jogador.**
+
+**O fim,** uma vez no jogo: ela já o viu chegar, não está lendo nem escrevendo, e ele está a mais de 4,5 m.
+
+| nº | s | o que se vê e o que se ouve |
+|---|---|---|
+| 11 | 0,8 | Vira-se para a pedra e ergue o giz |
+| 12 | 1,6 | **O giz arrasta em curva,** o mesmo som do Sofá: o começo de um «c». A curva não abre: continua, dá a volta e **se fecha num ponto** |
+| 13 | 1,4 | A mão não sai dali. O giz calca o ponto, uma vez |
+| 14 | 2,0 | O capuz se inclina para o ponto. Não encosta a mão |
+| 15 | | Volta às fileiras: `eu escrever`. Desta vez não olha para ele |
+
+**Pensamento nº 3:** depois do passo 14, com o ponto no meio da tela por 0,8 s, a menos de 7 m; se não olhou então, quando olhar.
+
+### 10.4 Os três pensamentos
+
+| nº | pt | en | es |
+|---|---|---|---|
+| 1 | Isso não é número. | That's not a number. | Eso no es un número. |
+| 2 | Continua escrevendo, lá no fundo. | Still writing, back there. | Sigue escribiendo, allá al fondo. |
+| 3 | Desta vez, só um ponto. | Only a dot, this time. | Esta vez, solo un punto. |
+| 3, para quem não viu a palavra do Sofá (sem o marco `sofa5faltou`) | Só um ponto. | Just a dot. | Solo un punto. |
+
+Sem travar, um de cada vez, uma vez no jogo. Nenhum outro: nem sobre a frase dele, nem sobre os dedos, nem sobre o seis.
+
+### 10.5 O dado
+- **Com o Contador:** olha para a cabeça dele, como já fazia. Quando ele aponta, o dado olha para onde o braço vai, **junto** com o jogador, e não antes.
+- **Com ela:** à vista e a menos de 9 m, o olhar fica nela. A menos de 3 m, recua um pouco na mão. Quieto o tempo todo: sem balão, sem cochilo, sem cara nova (`HISTORIA.md` E4).
+- **`eu lembrar ele` não se diz aqui,** mesmo a quem passou direto pela s8 e pelo Sofá: no capítulo O Silêncio o dado não puxa conversa.
+
+### 10.6 Quem sai no meio, volta ou não ouviu as histórias
+
+| o jogador faz | acontece |
+|---|---|
+| sai de perto do Contador no meio (mais de 10 m, ou fora da tela por 3 s) | ele acaba o que está fazendo (a frase, a conta ou o gesto) e para. De volta, recomeça desse pedaço. A frase já riscada fica |
+| vai primeiro até ela | a conversa é a mesma. O Contador espera. Na volta, conta e aponta; ela já escreve outra vez, e o nº 2 continua certo |
+| olha para ela antes de ele apontar | nada. O nº 2 só depois do dedo |
+| não olha para onde ele aponta | aos 8 s ele baixa o braço. Se o jogador voltar a 6 m, aponta de novo (só o gesto, sem a conta), até ele olhar |
+| passa direto para a s9 | os dois esperam. Vão-se quando ele entra na s13 |
+| viu tudo e vai para a s9 | os dois se vão com ele fora da sala |
+| volta depois | na lâmina dele, `eu escrivao mem`; na dela, as fileiras, o ponto, a última resposta e o pó no chão. As casas ainda aceitam giz; ninguém lê |
+| recarrega no meio | cada pedaço acabado está salvo; o que estava no meio recomeça |
+| joga o dado num deles | quica |
+| nunca subiu à cidade | a cena basta: ESCRIVÃO se lê desde a Biblioteca. O sino continua a chamar, e as histórias 4 e 5 contam-se do mesmo jeito depois |
+| já ouviu a 5ª | reconhece os cinco. Nada na cena muda |
+| sobe à cidade com esta cena por fazer | o Contador está lá, no muro dele, como sempre: ele anda por dentro das paredes. Nunca os dois à vista |
+
+**Os marcos,** quando a sala entrar: `conta6frase`, `conta6` (apontou e ele olhou), `varal6` (ela parou para ele), `varal6ponto`, `varal6fim`; e um por pensamento.
+**No caderno (Conversas):** `eu escrivao mem`, e as respostas dela, como as do Sofá. Os números, não.
+
+### 10.7 O silêncio
+Nenhuma música, como no capítulo. Ouve-se o giz dela, desde a porta: é o que leva o ouvido até o fundo antes do dedo. Ele só para quando ela lê, e no ponto.
+**O tema dela aqui (decisão do Pedro). Recomendo que não toque.** O giz já é o tema dela nesta sala, e a música diria com emoção o que o dedo dele acabou de apontar em silêncio. Guardá-lo para a s14, frente a frente.
+
+### 10.8 O que se pode deduzir, e o que não se diz
+
+| o que se vê | entrega | não entrega |
+|---|---|---|
+| `eu escrivao mem` | ele escrevia, e já não escreve | o quê, nem por que parou |
+| cinco dedos, e o peito | houve cinco, e ele é o quinto | quem foram os outros (5ª história; cap. 7) |
+| `n1` `n0`, e o dedo | depois dele, ela | que alguém vem depois dela |
+| a pergunta devolvida | ela passa perguntas adiante | que foi uma pergunta que a prendeu (já se sabe pela nota) |
+| o ponto | a palavra acabou | |
+
+- **Nunca aqui:** «seis» ou «sexto» em palavra; «a próxima»; o jogador como mais um da conta; nada do lugar vazio no fim da sentença dele; nada da Casa como dado.
+- **Contra o que já está no jogo:** a tábua dela (s4) só diz que a dela tem a marca, e nada aqui fala de marcas de sentença. A conversa não repete a palavra do Sofá. Ela continua **sentada**, abaixo dele: a primeira vez da altura dele é a s14.
+
+### 10.9 O que muda do rascunho (`docs/ROTEIRO_CENAS_4-7.md`, C6.3)
+1. **O pensamento nº 1.** «Ele falou. Sem número.» já não é verdade: nas histórias da cidade ele conta com palavras desde o capítulo 4. O que só acontece aqui é **a cabeça** virar palavra, e ele falar de si. O novo vale para quem ouviu as
+   histórias e para quem não ouviu. Onde os documentos dizem «a única frase sem número que ele diz no jogo», leia-se «a única da cabeça dele».
+2. **A frase fica riscada na lâmina.** Quatro glifos que passam e somem, uma vez só, seriam perdidos por quem piscasse.
+3. **A mão que se fecha.** No rascunho ele só apontava. Agora o seis se vê: acabaram os dedos. É a p15 («acho que aqui o seis não existe»).
+4. **O que ela escreve** tem texto: `eu escrever`. Prepara a mesa dela (s11), onde tenta «escrevi» em letras.
+5. **Duas respostas novas** (VIVER e NOME), e `eu esquecer` sem hesitar.
+6. **O nº 3 tem uma segunda forma,** para quem não viu a primeira palavra.
+
+### 10.10 A leitura às cegas
+Fiz eu; falta a de alguém de fora.
+
+| o que se entende sem ler | o engano possível | o que faço com ele |
+|---|---|---|
+| o dos números disse uma coisa diferente, contou até si mesmo e mostrou alguém | «está contando dedos» | a mão no peito, e a frase que fica ao lado |
+| ela escreve sem parar, longe de todos | «ele a está denunciando» | fica. O braço baixa devagar, e ela não reage |
+| ela já não reage como no Sofá | «é a mesma cena outra vez» | não dá lugar, não apaga o que escrevia, não hesita; e no fim volta a escrever sem olhar para ele |
+| a mão quis escrever e fez um ponto | «o ponto é uma marca» | não tem risco embaixo: marca nenhuma é só um ponto |

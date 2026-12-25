@@ -1,4 +1,4 @@
-// AS FAIXAS DO FILME DO CONTADOR (docs/cap4/som.md, «Os filmes do Contador»): grava a história 1 (ou, com HISTORIA=2 ou 3, a outra) com o motor de som de verdade (src/scene/audioRender.ts),
+// AS FAIXAS DO FILME DO CONTADOR (docs/cap4/som.md, «Os filmes do Contador»): grava a história 1 (ou, com HISTORIA=2, 3 ou 4, a outra) com o motor de som de verdade (src/scene/audioRender.ts),
 // com os tempos que a LISTA1 tiver agora (src/ui/conto/contosvivos.ts). Pede o servidor (npx vite --port 5317;
 // outro: SERVIDOR=http://...). A história 2, enquanto a LISTA2 for rascunho, usa os tempos do roteiro (LISTA2, abaixo); a 3,
 // enquanto a LISTA3 não tiver os sons, os tempos firmes dela (docs/cap5/historia_estrela.md, seção 9): a LISTA3 daqui.
@@ -45,7 +45,24 @@ const LISTA3 = [
   [5.0, 4, [[0.8, 'c3cheio'], [1.6, 'c3passam'], [3.6, 'c3baixa']]], // 12 o balde cheio
   [7.5, 5, [[0.8, 'c3ajoelha'], [1.6, 'c3despeja'], [4.5, 'c3vazio'], [5.8, 'c3inteiros']]], // 13 a palavra na água
 ].map(([d, ato, sons]) => ({ d, ato, sons }));
-const H = process.env.HISTORIA === '3' ? 3 : process.env.HISTORIA === '2' ? 2 : 1;
+// a história 4 (docs/cap6/historia4.md §3; docs/cap6/som.md): até a LISTA4 ter os catorze planos com os sons
+const LISTA4 = [
+  [5.0, 0, [[0, 'c4rua'], [1.45, 'c4escapa']]], // 1 as mãos vazias
+  [5.5, 0, [[0, 'c4rola'], [1.2, 'c4quina'], [2.4, 'c4cai']]], // 2 o dado, e o ponto com ele
+  [4.5, 0, [[1.62, 'c4livro'], [2.05, 'c4ri'], [3.05, 'c4leem']]], // 3 o livro
+  [5.5, 1, [[0.4, 'c4chegam'], [1.5, 'c4glifo'], [1.8, 'c4glifo'], [2.15, 'c4glifo'], [3.34, 'c4glifo']]], // 4 a acusação grande
+  [6.5, 1, [[1.0, 'c4puxa'], [1.8, 'c4alto'], [5.2, 'c4posto']]], // 5 o barulho que não vem
+  [4.5, 1, []], // 6 nada
+  [5.5, 2, [[1.4, 'c4parte'], [3.2, 'c4viram']]], // 7 a pergunta
+  [5.0, 2, [[0, 'c4vento'], [0.7, 'c4folha'], [3.4, 'c4fio'], [4.45, 'c4atras']]], // 8 a Casa
+  [5.5, 2, [[1.8, 'c4voce'], [3.78, 'c4junta']]], // 9 o ponto desce
+  [6.5, 3, [[1.3, 'c4recuam'], [3.33, 'c4vem']]], // 10 a cidade se abre
+  [5.0, 3, [[1.0, 'c4pousa']]], // 11 as mãos vazias, outra vez
+  [7.0, 4, [[0.8, 'c4toca'], [1.28, 'c4toca'], [1.76, 'c4toca'], [4.4, 'c4degrau']]], // 12 ninguém joga
+  [5.0, 4, [[0.55, 'c4po'], [2.42, 'c4manta'], [2.85, 'c4alivio'], [3.35, 'c4vao']]], // 13 a manta
+  [8.0, 5, [[0.62, 'c4dobra'], [2.4, 'c4olha'], [2.95, 'c4foge'], [5.0, 'c4fim']]], // 14 a palavra que fica
+].map(([d, ato, sons]) => ({ d, ato, sons }));
+const H = process.env.HISTORIA === '4' ? 4 : process.env.HISTORIA === '3' ? 3 : process.env.HISTORIA === '2' ? 2 : 1;
 const SERV = process.env.SERVIDOR ?? 'http://127.0.0.1:5317';
 const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--autoplay-policy=no-user-gesture-required', '--mute-audio'] });
 const p = await (await b.newContext()).newPage();
@@ -54,19 +71,19 @@ p.on('pageerror', (e) => erros.push(e.message));
 await p.goto(SERV + '/index.html?nada', { waitUntil: 'commit' }).catch(() => {});
 await p.route('**/vazia', (r) => r.fulfill({ contentType: 'text/html', body: '<html></html>' }));
 await p.goto(SERV + '/vazia');
-const E = await p.evaluate(async ([cams, esc, variante, H, lista2, lista3]) => {
+const E = await p.evaluate(async ([cams, esc, variante, H, lista2, lista3, lista4]) => {
   window.__semente = (a) => (Math.random = () => ((a = (a * 1664525 + 1013904223) >>> 0), a / 4294967296));
   const { renderAudio } = await import('/src/scene/audioRender.ts');
   const C = await import('/src/ui/conto/contosvivos.ts');
   const P = await import('/src/ui/conto/prologovivo.ts');
-  const giz = (t) => ({ f: 0, on: t >= 0 && t < 2.45 && Math.sin(t * 13) > -0.75, x: 0.5 + 0.3 * Math.sin(t * 5.3), y: 0.5 + 0.2 * Math.sin(t * 8.1), n: Math.floor(t * 6), dots: 0, leg: 0, legX: 0.5, wipe: false });
+  const giz = (t) => ({ f: 0, on: t >= 0 && (C.CONTOS[H].giz ? C.CONTOS[H].giz(t) : t < 2.45 && Math.sin(t * 13) > -0.75), x: 0.5 + 0.3 * Math.sin(t * 5.3), y: 0.5 + 0.2 * Math.sin(t * 8.1), n: Math.floor(t * 6), dots: 0, leg: 0, legX: 0.5, wipe: false });
   const res = {}; let info = null;
   for (const cam of cams.split(',')) {
     window.__semente(7);
     const ops = [];
     if (cam === 'sino') { res[cam] = await renderAudio(25, [[0, 'vol', 0.8, 0, 0.8], [0, 'ambient', { chapter: 4, size: 0.8 }], [0.5, 'play', 'sino', 0.55, 'a1', 0.3], [8, 'play', 'sino', 0.9, 'a1', 0.1], [16, 'play', 'sino', 0.55, 'c2', 0.3]], 48000, true); info = {}; continue; }
     const pro = cam.startsWith('pro');
-    const planos = (pro ? P.PLANOS : H === 2 && C.CONTOS[2].planos.length < 5 ? lista2 : H === 3 && !C.CONTOS[3].planos.some((q) => q.sons) ? lista3 : C.CONTOS[H].planos).map((q) => ({ ...q, d: pro ? q.d : q.d * esc }));
+    const planos = (pro ? P.PLANOS : H === 2 && C.CONTOS[2].planos.length < 5 ? lista2 : H === 3 && !C.CONTOS[3].planos.some((q) => q.sons) ? lista3 : H === 4 && !C.CONTOS[4]?.planos.some((q) => q.sons) ? lista4 : C.CONTOS[H].planos).map((q) => ({ ...q, d: pro ? q.d : q.d * esc }));
     const nome = cam.replace('pro_', '');
     ops.push([0, 'vol', 0.8, nome === 'efeitos' ? 0 : 0.6, nome === 'musica' ? 0 : 0.8]);
     const T0 = pro ? 1 : 1 + 5.5;
@@ -87,13 +104,13 @@ const E = await p.evaluate(async ([cams, esc, variante, H, lista2, lista3]) => {
     });
     const fim = t;
     if (!pro) { for (let u = 0; u < 4.6; u += 1 / 24) ops.push([fim + u, 'proCena', { fogo: u < 4 && variante !== 'filme' ? [1, 1] : [0, 0], vento: 0, giz: giz(9) }]); ops.push([fim + 4.6, 'conto', H, 'fim']); }
-    const secs = fim + (pro ? 1 : H === 3 ? 8.5 : 6.5);
+    const secs = fim + (pro ? 1 : H >= 3 ? 8.5 : 6.5);
     info = { T0, fim, secs, marcas };
     if (variante === 'esc') { const k = T0 + 48; ops.splice(0, ops.length, ...ops.filter((o) => o[0] < k)); ops.push([k, 'conto', H, 'pular'], [k + 1.3, 'conto', H, 'fim']); }
     res[cam] = await renderAudio(secs, ops, 48000, true);
   }
   return { res, info };
-}, [cam, +esc, variante, H, LISTA2, LISTA3]);
+}, [cam, +esc, variante, H, LISTA2, LISTA3, LISTA4]);
 for (const [k, v] of Object.entries(E.res)) writeFileSync(`${out}_${k}.wav`, Buffer.from(v, 'base64'));
 console.log(JSON.stringify(E.info), 'erros', erros.slice(0, 4));
 await b.close(); process.exit(0);

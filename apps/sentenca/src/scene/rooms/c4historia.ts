@@ -1,10 +1,12 @@
 // O CONTADOR CONTA (cap. 4, s10 «Os Que Ficaram»; docs/cap4/historias_contador.md; ROTEIRO.md «A CHEGADA DEPOIS DO SINO»). Só cena, nada trava o
 // caminho: quem não volta à praça não perde nada que o puzzle peça.
 //  · O SINO (`sinoChama`): toca de longe, tantas badaladas quanto o número da história, na sala onde o jogador acabou de fazer o que o chama (a porta
-//    da s11; a face nova na s17) e outra vez ao entrar na cidade. A 3ª (cap. 5) é chamada da beira do abismo, sem pensamento (rooms/c5beira.ts).
+//    da s11; a face nova na s17) e outra vez ao entrar na cidade. A 3ª (cap. 5) é chamada da beira do abismo, sem pensamento (rooms/c5beira.ts);
+//    a 4ª (cap. 6), do alto do elevador da cidade, também sem (rooms/c6retrato.ts).
 //  · A PRAÇA: os ecos já estão REUNIDOS em meia roda diante do Contador (os da praça e os das janelas desceram; os das três casas ficam: a gema deles não
 //    pode depender disto). A cidade continua com trinta e cinco. Ao chegar perto, as faixas de cinema e um olhar para eles; então «Ouvir».
 //  · O FILME (`ctx.conto`). Depois, eles vão embora um a um, os lugares deles voltam a ter gente, e ele volta a contar a cidade.
+//    Na 4ª (docs/cap6/historia4.md §4) ele ainda está com o dedo no ponto do desenho, e o tira; e os da roda dão um passo atrás antes de ir.
 import * as THREE from 'three';
 import type { Ctx, Interactable } from '../types';
 import { conto, type ContoN } from '../../story/conto';
@@ -15,6 +17,10 @@ import { makeEco, type Eco, type EcoPose } from '../ecos';
 
 // o sino, ouvido da sala onde ele chama. Uma vez por visita (e de novo num jogo recarregado antes da história: é o lembrete)
 let pensouSino = false;
+let sinoFora = -1e9; // (ms) quando ele chamou de longe para a 4ª: as quatro badaladas levam 10 s, e a da cidade espera por elas
+const anota = (n: ContoN, onde: string) => {
+  if (import.meta.env.DEV) ((globalThis as unknown as Record<string, unknown[]>).__sinos ??= []).push(`a${n} ${onde}`); // (testes)
+};
 export function sinoChama(ctx: Ctx, n: ContoN, de: THREE.Vector3, espera = 4, fora = false) {
   const perto = () => fora || ctx.here(); // (`fora`: o jogador já saiu da sala, pelo corredor)
   let t = 0;
@@ -26,6 +32,8 @@ export function sinoChama(ctx: Ctx, n: ContoN, de: THREE.Vector3, espera = 4, fo
     if ((t += dt) < espera) return;
     tocou = true;
     ctx.sfx('sino', `a${n}`, de, 0.55);
+    anota(n, 'fora');
+    if (n === 4) return void (sinoFora = performance.now()); // (o caderno já sabe o que é: nenhum pensamento, roteiro §5)
     if (!pensouSino) {
       pensouSino = true;
       pensa = 2.6;
@@ -38,7 +46,7 @@ const PERTO = 13; // (m) a cena de chegada
 const SOME = 1.5; // (s) cada um se solta e apaga
 const OUVINTES = 10;
 
-export function contadorConta(o: { ctx: Ctx; pai: THREE.Object3D; p: THREE.Vector3; sino: THREE.Vector3; longe: ((v: number) => void)[] }) {
+export function contadorConta(o: { ctx: Ctx; pai: THREE.Object3D; p: THREE.Vector3; sino: THREE.Vector3; longe: ((v: number) => void)[]; dedo?: (no: boolean) => void }) {
   const { ctx, p: P } = o;
   // ── a meia roda: duas filas, com uma passagem no meio para o jogador; cada um olha para ele, de um jeito ──
   const poses: EcoPose[] = [
@@ -47,7 +55,7 @@ export function contadorConta(o: { ctx: Ctx; pai: THREE.Object3D; p: THREE.Vecto
     { crouch: 1, lean: 0.25, head: -0.25, armR: [0.7, 0.1, 0.5], armL: [0.7, 0.1, 0.5] },
     { lean: 0.1, head: 0.12, armR: [0.1, 0.1, 0.2], armL: [1.1, 0.1, 1.2] },
   ];
-  const quem: { fig: Eco; v: number; sai: number }[] = [];
+  const quem: { fig: Eco; v: number; sai: number; base: EcoPose; x: number; z: number }[] = [];
   for (let i = 0; i < OUVINTES; i++) {
     const fila = i < 4 ? 0 : 1;
     const k = fila ? i - 4 : i;
@@ -63,7 +71,7 @@ export function contadorConta(o: { ctx: Ctx; pai: THREE.Object3D; p: THREE.Vecto
     fig.points.userData.noCollide = true;
     fig.points.userData.noPlan = true;
     o.pai.add(fig.points);
-    quem.push({ fig, v: 1, sai: -1 });
+    quem.push({ fig, v: 1, sai: -1, base, x, z });
   }
 
   type Fase = 'nada' | 'reunidos' | 'olha' | 'livre' | 'filme' | 'dispersa';
@@ -94,6 +102,31 @@ export function contadorConta(o: { ctx: Ctx; pai: THREE.Object3D; p: THREE.Vecto
     f = 'dispersa';
     t = 0;
     quem.forEach((q, i) => (q.sai = 1.2 + i * 0.75 + ((i * 7) % 5) * 0.12));
+    if (n === 4) recua();
+  };
+  // ── o fecho da 4ª: ele tira o dedo, e cada um dá UM passo atrás, no seu tempo (os agachados só recuam o corpo), antes de ir embora ──
+  const passos: { q: (typeof quem)[number]; em: number; deu: boolean }[] = [];
+  const recua = () => {
+    o.dedo?.(false);
+    quem.forEach((q, i) => {
+      q.sai += 2.2;
+      passos.push({ q, em: 0.5 + ((i * 7) % 10) * 0.055, deu: false });
+    });
+  };
+  const andaPassos = () => {
+    for (const s of passos) {
+      const u = (t - s.em) / 0.7;
+      if (u < 0) continue;
+      const { base: b, x, z, fig } = s.q;
+      if (!s.deu) {
+        s.deu = true;
+        const L = 60; // (s) o laço do gesto: longo, para o passo ser um só
+        const fica: EcoPose = { ...b, lean: (b.lean ?? 0) - (b.crouch ? 0.22 : 0.05) };
+        fig.gesto(b.crouch ? [[0, b], [0.6 / L, fica], [0.9, fica]] : [[0, b], [0.3 / L, { ...fica, legL: [-0.42, 0.3], bob: -0.02 }], [0.5 / L, { ...fica, legR: [0.22, 0.12], bob: -0.01 }], [0.8 / L, fica], [0.9, fica]], L, true);
+      }
+      const r = 1 + (THREE.MathUtils.smoothstep(u, 0, 1) * (b.crouch ? 0.1 : 0.38)) / Math.hypot(x - P.x, z - P.z);
+      fig.points.position.set(P.x + (x - P.x) * r, fig.points.position.y, P.z + (z - P.z) * r);
+    }
   };
   const v = new THREE.Vector3();
 
@@ -107,6 +140,7 @@ export function contadorConta(o: { ctx: Ctx; pai: THREE.Object3D; p: THREE.Vecto
         if (n === null || !ctx.conto) return;
         f = 'filme';
         ctx.calaDado(240);
+        if (n === 4) o.dedo?.(true);
         ctx.conto(n, dispersa);
       },
     },
@@ -116,7 +150,7 @@ export function contadorConta(o: { ctx: Ctx; pai: THREE.Object3D; p: THREE.Vecto
     interactables,
     // (ele não conta a cidade enquanto tem uma história para contar)
     calado: () => f !== 'nada',
-    estado: () => ({ f, n, t: +t.toFixed(2), some: quem.map((q) => +q.v.toFixed(2)) }),
+    estado: () => ({ f, n, t: +t.toFixed(2), some: quem.map((q) => +q.v.toFixed(2)), raio: quem.map((q) => +Math.hypot(q.fig.points.position.x - P.x, q.fig.points.position.z - P.z).toFixed(2)) }),
     update(dt: number, tempo: number) {
       const aqui = ctx.here();
       const d = Math.hypot(ctx.player.pos.x - P.x, ctx.player.pos.z - P.z);
@@ -126,10 +160,11 @@ export function contadorConta(o: { ctx: Ctx; pai: THREE.Object3D; p: THREE.Vecto
       if (aqui && d < 24) for (const q of quem) if (q.fig.points.visible) q.fig.update(tempo);
       if (f === 'reunidos') {
         if (!aqui) return void (badalou = false);
-        if (!badalou && !ctx.paused() && (t += dt) > 1.2) {
+        if (!badalou && !ctx.paused() && (t += dt) > 1.2 && (n !== 4 || performance.now() - sinoFora > 12000)) {
           badalou = true;
           t = 0;
           ctx.sfx('sino', `a${n}`, o.sino, 0.9);
+          anota(n!, 'praca');
         }
         const a = ctx.aim();
         v.copy(P).sub(a.o).normalize();
@@ -146,10 +181,11 @@ export function contadorConta(o: { ctx: Ctx; pai: THREE.Object3D; p: THREE.Vecto
         if (t >= ENTRA && preso) {
           solta();
           f = 'livre';
-          if (n !== 3) ctx.say([{ who: 'thought', text: CONTADOR_PENSA.reunidos }], { block: false }); // (na 3ª ele já sabe por que estão ali: docs/cap5/textos.md §5)
+          if (n === 1 || n === 2) ctx.say([{ who: 'thought', text: CONTADOR_PENSA.reunidos }], { block: false }); // (na 3ª ele já sabe por que estão ali: docs/cap5/textos.md §5; na 4ª, também: docs/cap6/historia4.md §5)
         }
       } else if (f === 'dispersa') {
         t += dt;
+        andaPassos();
         let resta = 0;
         quem.forEach((q, i) => {
           if (q.v >= 1) return;

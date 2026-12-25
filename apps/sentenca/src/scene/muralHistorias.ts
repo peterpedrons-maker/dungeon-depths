@@ -1,6 +1,7 @@
 // O QUE FICA NO MURO DA PRAÇA depois de cada história do Contador (docs/cap4/historias_contador.md, «A parede, fechando»): na 1ª, a cidade com a Casa
 // atrás; na 2ª, ao lado, a Casa de volta à cova, vista de cima, com a boca do UM; na 3ª (cap. 5), à esquerda das duas, a
-// Casa partida e a fila que volta com os baldes cheios. Riscados pelo mesmo pincel dos murais (muralgiz.ts), e ficam para sempre.
+// Casa partida e a fila que volta com os baldes cheios; na 4ª (cap. 6), embaixo, ao alcance da mão dele, a parede com o
+// ponto no risco e a mesa com o dado parado. Riscados pelo mesmo pincel dos murais (muralgiz.ts), e ficam para sempre.
 import { circle, sun, type CItem } from './muralgiz';
 
 export const MURAL_W = 60;
@@ -90,4 +91,27 @@ export function muralBaldes(): CItem[] {
     );
   }
   return itens;
+}
+// a parede, com o risco e o ponto já nele, e a mesa com o dado em cima (o que ficou do filme, ui/conto/perguntar*.ts). Menor que os outros (o vão ao
+// lado dele é estreito) e de poucos traços, para se ler de longe do mesmo jeito
+export const MURAL4_W = 42;
+export const MURAL4_H = 32;
+export const MURAL4_PONTO: P = [21, 8.4]; // (onde ele põe o dedo)
+export function muralPergunta(): CItem[] {
+  const [px, py] = MURAL4_PONTO;
+  const [cx, gy, l, h, q] = [21, 29.4, 6.6, 7.2, 2.5]; // (o dado: o pé da quina da frente, a meia largura, a altura e quanto se vê do topo)
+  return [
+    { p: [[10, 17.4], [1.6, 17.4], [1.6, 1.4], [40.4, 1.4], [40.4, 17.4], [32, 17.4]], w: 3 }, // (a parede)
+    { p: [[px - 9, py], [px + 9, py]], w: 3 },
+    { dot: [px - 9.4, py, 2.1] },
+    { dot: [px + 9.4, py, 2.1] },
+    { dot: [px, py, 3.7] },
+    { p: [[11.6, 21.6], [7.6, 21.6], [1.8, 30.8], [40.2, 30.8], [34.4, 21.6], [30.4, 21.6]], w: 3 }, // (a mesa)
+    { p: [[cx - l, gy - q - h], [cx - l, gy - q], [cx, gy], [cx + l, gy - q], [cx + l, gy - q - h], [cx, gy - h], [cx - l, gy - q - h], [cx, gy - h - 2 * q], [cx + l, gy - q - h]] },
+    { p: [[cx, gy - h], [cx, gy]] },
+    { dot: [cx, gy - h - q, 1.1] },
+    { dot: [cx - 4.7, gy - 7.0, 0.85] },
+    { dot: [cx - 1.9, gy - 3.2, 0.85] },
+    ...[0.22, 0.5, 0.78].map((k): CItem => ({ dot: [cx + l * k, gy - q * k - h * (1 - k), 0.85] })),
+  ];
 }

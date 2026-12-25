@@ -47,9 +47,12 @@ import { DEMO } from './demo';
 // (DESIGN.md §221) o sistema da interface: os tokens e as duas superfícies (pedra e papel); vem DEPOIS do CSS dos componentes, para valer sobre eles
 import './ui/hud.css';
 
-// (?vitrine=conto&h=1|2|3: as histórias do Contador direto na tela, sem jogar até a praça; mudo, fora da demo)
+// (?vitrine=conto&h=1|2|3|4: as histórias do Contador direto na tela, sem jogar até a praça; mudo, fora da demo)
 const CONTO = import.meta.env.MODE !== 'demo' && new URLSearchParams(location.search).get('vitrine') === 'conto';
-if (CONTO) contoStore.set({ n: new URLSearchParams(location.search).get('h') === '3' ? 3 : new URLSearchParams(location.search).get('h') === '2' ? 2 : 1, done: () => {} });
+if (CONTO) {
+  const h = Number(new URLSearchParams(location.search).get('h'));
+  contoStore.set({ prova: true, n: h === 2 || h === 3 || h === 4 ? h : 1, done: () => {} });
+}
 const FilmeScreen = lazy(() => import('./ui/conto/FilmeScreen')); // (as histórias do Contador, cap. 4)
 const PrologoScreen = lazy(() => import('./ui/conto/PrologoScreen')); // (o prólogo em mural, antes da abertura: DESIGN.md §233)
 

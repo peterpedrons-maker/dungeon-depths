@@ -65,6 +65,7 @@ interface Parte {
   dep?: VItem[]; // os detalhes por cima dela
   nos?: number[][]; // [x, y, raio]: perto daqui, sem fio (as juntas)
   mudo?: boolean; // sem fio nenhum
+  br?: boolean; // é de um braço (`soBracos`)
 }
 const dentroDe = (p: number[], q: number[][]) => {
   let c = false;
@@ -112,6 +113,8 @@ const alcanca = (o: number[], alvo: number[], l1: number, l2: number, lado: numb
 };
 
 export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {}, maos?: number[][]): VItem[] {
+  const chao0 = gy; // (`pontas`: na ponta dos pés, o corpo sobe e os dedos ficam no chão)
+  if (o.pontas) gy -= 0.036 * h * o.pontas;
   const kid = !!o.crianca;
   const k = kid ? 0.88 : 1;
   const c1 = 0.245 * h * k;
@@ -129,7 +132,7 @@ export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {},
   const peso = Math.sin(T0 * 0.62) * viv;
   p = { ...p, be: [p.be[0] + 1.8 * Math.sin(T0 * 1.1) * viv, p.be[1] + 3.2 * Math.sin(T0 * 1.1 - 0.7) * viv], bd: [p.bd[0] - 1.8 * Math.sin(T0 * 1.05 + 1) * viv, p.bd[1] - 3.2 * Math.sin(T0 * 1.05 + 0.3) * viv], inc: (p.inc ?? 0) + 0.9 * peso, cab: (p.cab ?? 0) + (2.2 * Math.sin(T0 * 0.83 + 2) + 1.2 * Math.sin(T0 * 1.9)) * viv };
   const ri = o.ri ?? 0;
-  const pisca = ri > 0.45 || cl(o.chora ?? 0) > 0.6 || T0 % 3.9 < 0.13 || (sd > 20 && T0 % 3.9 > 0.3 && T0 % 3.9 < 0.42);
+  const pisca = o.semPiscar ? cl(o.chora ?? 0) > 0.6 : ri > 0.45 || cl(o.chora ?? 0) > 0.6 || T0 % 3.9 < 0.13 || (sd > 20 && T0 % 3.9 > 0.3 && T0 % 3.9 < 0.42);
   const piscaT = pisca;
   const v = (o.vento ?? 0) + 0.035 * Math.sin(T0 * 2.3);
   const s = o.saia ?? 0.06;
@@ -181,6 +184,7 @@ export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {},
     const ar = cl((gy - 0.03 * h - b[1]) / (0.06 * h));
     const g = d * 90 * G - (d > 0 ? 1 : -1) * ar * 0.5 + f * 0.5 * ar;
     const aberto = pes ? 1 : 0.62;
+    if (o.pontas) return [tubo([[...a, 0.05 * h], [...t(0.5, a, j), 0.043 * h], [...j, 0.031 * h], [...t(0.3, j, b), 0.034 * h], [...t(0.72, j, b), 0.024 * h], [...b, 0.019 * h]]), tubo([[b[0], b[1] + 0.008 * h, 0.0205 * h], [b[0] + lado * 0.006 * h, mix(b[1], chao0, 0.6), 0.019 * h], [b[0] + lado * mix(0.036, 0.012, o.pontas) * h, chao0 - 0.013 * h, 0.0165 * h]])];
     const calc = [b[0] - Math.sin(g) * 0.012 * h, b[1] + 0.012 * h];
     const ponta = [b[0] + Math.sin(g) * 0.058 * h * aberto, b[1] + 0.017 * h + Math.max(-0.02 * h, Math.cos(g) * 0.05 * h) * ar];
     return [
@@ -221,6 +225,7 @@ export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {},
   const manga = 0.6;
   const braco = (q: number[][], ang: number, lado: number, longe: boolean) => {
     const ap = lado > 0 ? o.dedoE : o.dedoD; // (aponta)
+    const n0 = ps.length;
     const [a, j, b] = q;
     const sua = lado > 0 ? o.maoE : o.maoD;
     const m = (u: number, c: number[], d: number[]) => [mix(c[0], d[0], u), mix(c[1], d[1], u)];
@@ -247,7 +252,7 @@ export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {},
     if (h > 24 && !sua && !ap && !o.aberta && !(lado > 0 && o.semMaoE)) for (const c of [-1, 0, 1]) dd.push({ p: [at(0.047, c * 0.0095), at(0.064, c * 0.0092)], apaga: true, fino: true });
     if (h > 24 && ap) for (const c of [-0.0118, -0.0022]) dd.push({ p: [at(0.036, c), at(0.055, c)], apaga: true, fino: h < 60, e: 0.004 * h });
     const bra = ap ? [0.0285, 0.0265, 0.0215, 0.0205, 0.0125] : [0.027, 0.0265, 0.0225, 0.0245, 0.0155]; // (o que aponta afina do ombro ao pulso)
-    pele([tubo([[...m(0.42, a, j), bra[0] * h], [...m(0.6, a, j), bra[1] * h], [...j, bra[2] * h], [...m(0.28, j, b), bra[3] * h], [...b, bra[4] * h]]), ...mao], longe, dd, [[a[0], a[1], 0.07 * h]]);
+    pele([tubo([[...m(0.42, a, j), bra[0] * h], [...m(0.6, a, j), bra[1] * h], [...j, bra[2] * h], [...m(0.28, j, b), bra[3] * h], [...b, bra[4] * h]]), ...(o.cotovelo ? [(d: number) => roda(j[0], j[1], 0.026 * h + d, 12)] : []), ...mao], longe, dd, [[a[0], a[1], 0.07 * h]]);
     // a manga, larga, que balança
     const f = m(manga, a, j);
     const dn = [j[1] - a[1], -(j[0] - a[0])].map((c) => c / ((lado > 0 ? o.cotE : o.cotD) ? Math.hypot(j[0] - a[0], j[1] - a[1]) || 1 : l1));
@@ -263,9 +268,12 @@ export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {},
     if (o.manta) {
       const n0 = w(gira([-lado * 0.03 * h, -tr - 0.012 * h], inc));
       const c = [[...n0, 0.03 * h], [mix(n0[0], a[0], 0.75), mix(n0[1], a[1], 0.75) - 0.006 * h, 0.04 * h], [...m(0.2, a, j), 0.046 * h], [...m(0.62, a, j), 0.05 * h]];
-      const ls: VItem[] = [0.12, 0.34, 0.56].map((q): VItem => ({ p: [m(q, a, j).map((v2, k) => v2 - dn[k] * 0.052 * h), m(q + 0.05, a, j), m(q, a, j).map((v2, k) => v2 + dn[k] * 0.052 * h)], c: true, apaga: true, fino: h < 20, e: 0.015 * h }));
-      ps.push({ fs: [tubo(c)], k: longe ? 0.7 : 0.92, dep: ls, mudo: true });
+      const lm = (o.mantaCaida ? 0.041 : 0.052) * h;
+      const ls: VItem[] = [0.12, 0.34, 0.56].map((q): VItem => ({ p: [m(q, a, j).map((v2, k) => v2 - dn[k] * lm), m(q + 0.05, a, j), m(q, a, j).map((v2, k) => v2 + dn[k] * lm)], c: true, apaga: true, fino: h < 20, e: 0.015 * h }));
+      const om = [mix(n0[0], a[0], 0.72), mix(n0[1], a[1], 0.72) + 0.008 * h, 0.043 * h]; // (`mantaCaida`: o ombro redondo, onde o pano dobra)
+      ps.push({ fs: o.mantaCaida ? [tubo([c[0], om]), (d: number) => roda(om[0], om[1], om[2] + d, 16), tubo([om, c[3]])] : [tubo(c)], k: longe ? 0.7 : 0.92, dep: ls, mudo: true });
     }
+    for (let k = n0; k < ps.length; k++) ps[k].br = true;
   };
   if (maos) {
     const pt = (b: number[], a: number): P2 => [b[0] + Math.sin(a * G) * 0.036 * h, b[1] + Math.cos(a * G) * 0.036 * h];
@@ -334,7 +342,7 @@ export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {},
     const ba = -T + 0.27; // (até onde ela desce)
     const vv = v * 0.1;
     const abas: number[][][] = l
-      ? [[[0.036 * l, -T - 0.03], [-0.05 * l, -T - 0.022], [-0.112 * l, -T + 0.03], [-0.13 * l + vv * 0.4, -T + 0.14], [-0.142 * l + vv, ba + 0.02], [-0.03 * l + vv * 0.6, ba + 0.035], [0.012 * l, -T + 0.15], [0.05 * l, -T + 0.03]]]
+      ? [[[0.036 * l, -T - 0.03], [-0.05 * l, -T - 0.022], ...(o.mantaCaida ? [[-0.078 * l, -T - 0.006], [-0.098 * l, -T + 0.022], [-0.113 * l, -T + 0.066]] : [[-0.112 * l, -T + 0.03]]), [-0.13 * l + vv * 0.4, -T + 0.14], [-0.142 * l + vv, ba + 0.02], [-0.03 * l + vv * 0.6, ba + 0.035], [0.012 * l, -T + 0.15], [0.05 * l, -T + 0.03]]]
       : face === 2
         ? [[[-0.03, -T - 0.03], [-0.105, -T - 0.004], [-0.14, -T + 0.06], [-0.146 + vv * 0.5, ba], [vv * 0.7, ba + 0.03], [0.146 + vv, ba], [0.14, -T + 0.06], [0.105, -T - 0.004], [0.03, -T - 0.03]]]
         : [-1, 1].map((q) => [[0.026 * q, -T - 0.03], [0.1 * q, -T - 0.006], [0.135 * q, -T + 0.06], [0.138 * q + vv * 0.6, ba], [0.062 * q + vv * 0.6, ba + 0.02], [0.05 * q, -T + 0.12]]);
@@ -354,21 +362,35 @@ export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {},
   }
   // ── a cabeça ──
   const ro: VItem[] = [];
+  const iCab = ps.length;
   const pasmo = o.pasmo ?? 0;
   const ca = pe + inc * 0.5;
   const at = (a: number, b: number): number[] => { const q = gira([a * HR, b * HR], ca); return [hx + q[0], hy + q[1]]; };
   const P = (q: number[][], l = 1) => q.map(([a, b]) => at(a * l, b));
   const cabelo = (q: number[][], l = 1) => ps.push({ fs: [chapa(P(q, l), 1)], k: 0.14, t: 0, mudo: true, dep: (fios = []) });
   let fios: VItem[] = [];
+  // (a 4ª história do Contador) A CABEÇA QUE SE ERGUE, vista de frente: o rosto sobe por ela acima, a franja recua, as orelhas descem e aparece o queixo por
+  // baixo; de olhos no chão, o contrário. Sem `sobe`, nada disto existe
+  const S0 = o.sobe ?? 0;
+  const fy = (b: number) => (S0 > 0 ? b - 0.3 * S0 * (1 + 0.15 * b) : b - 0.24 * S0 * (1 - 0.45 * Math.max(0, b)));
+  // (idem) A CABEÇA QUE RODA (`yaw`): os olhos, o nariz, a boca e a franja correm por ela à volta, como numa bola; a orelha de cá aparece, a de lá some
+  const yw = o.yaw === undefined ? null : Math.abs(o.yaw) < 50 ? 0 : Math.abs(o.yaw) < 128 ? (o.yaw > 0 ? 1 : -1) : 2;
+  const th = yw === 0 ? o.yaw! * G : 0;
+  const Ya = th ? (a: number) => 0.8 * Math.sin(cl(Math.asin(cl(a / 0.8, -1, 1)) + th, -Math.PI / 2, Math.PI / 2)) : (a: number) => a;
+  const PF = S0 || th ? (q: number[][], l = 1) => P(q.map(([a, b]) => [Ya(a * l), S0 ? fy(b) : b])) : P;
+  const PY = th ? (q: number[][], l = 1) => P(q.map(([a, b]) => [Ya(a * l), b])) : P;
+  const emV = (q: number[][]) => (th ? q.map(([a, b]) => (Math.abs(a) > 0.8 || b < -0.9 ? [a, b] : [Ya(a), b])) : q);
+  const franja = (q: number[][]) => (S0 ? q.map(([a, b]) => (b < -0.62 ? [a, b * (1 - 0.02 * S0)] : [a, Math.max(-0.98, b - (S0 > 0 ? 0.19 : 0.16) * S0)])) : q);
+  const franjaB = (q: number[][]) => (S0 ? q.map(([a, b]) => [a, b > 0.9 ? b - 0.03 * S0 : fy(b)]) : q);
   const fio = (q: number[][], l = 1, t = 1): VItem => ({ p: P(q, l), c: true, fino: true, t });
   // (a barba: escura como o cabelo, com a boca clara no meio)
   const barba = (q: number[][], l: number, boca: number[][]) => ro.push({ f: chapa(P(q, l), 1)(0), k: 0 }, { f: chapa(P(q, l), 1)(0), k: 0.14, t: 0 }, ...(h > 24 ? [{ p: P(boca, l), c: true, e: 0.06 * HR } as VItem] : []));
   if (h < 7) {
     ps.push({ fs: [chapa(P([[0, -1.1], [0.7, -0.8], [0.8, 0], [0.5, 0.8], [0, 1.05], [-0.5, 0.8], [-0.8, 0], [-0.7, -0.8]]), 0)], k: 0.97, mudo: true });
   } else {
-    const F = face ?? (pes as -1 | 0 | 1);
+    const F = o.vira ?? yw ?? face ?? (pes as -1 | 0 | 1);
     if (F === 0 || F === 2) {
-      ps.push({ fs: [-1, 1].map((l) => tubo([[...at(l * 0.8, -0.08), HR * 0.12], [...at(l * 0.78, 0.2), HR * 0.09]])), k: 0.8, mudo: true });
+      ps.push({ fs: (th ? [th > 0 ? -1 : 1].filter(() => Math.abs(th) < 0.3) : [-1, 1]).map((l) => tubo([[...at(l * 0.8, -0.08 + 0.2 * S0), HR * 0.12], [...at(l * 0.78, 0.2 + 0.2 * S0), HR * 0.09]])), k: 0.8, mudo: true });
       const oval = [[0, -1.02], [0.5, -0.9], [0.77, -0.45], [0.79, 0.05], [0.68, 0.5], [0.36, 0.92], [0, 1.03], [-0.36, 0.92], [-0.68, 0.5], [-0.79, 0.05], [-0.77, -0.45], [-0.5, -0.9]];
       ps.push({ fs: [chapa(P(oval), 1)], k: 0.92, dep: ro });
       if (F === 2) {
@@ -376,21 +398,25 @@ export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {},
         cabelo([[0, -1.1], [0.56, -0.98], [0.86, -0.45], [0.86, 0.1], [0.66, 0.55], [0.3, 0.74], [0, 0.68], [-0.3, 0.74], [-0.66, 0.55], [-0.86, 0.1], [-0.86, -0.45], [-0.56, -0.98]]);
         if (perto) for (const m of [-0.62, -0.36, -0.12, 0.14, 0.38, 0.62]) fios.push(fio([[0.08 + m * 0.15, -0.8], [m * 1.05, -0.35], [m * 1.02, 0.2], [m * 0.8, 0.6 - Math.abs(m) * 0.2]]));
       } else {
-        cabelo([[0, -1.12], [0.56, -1.0], [0.88, -0.5], [0.87, 0.12], [0.74, 0.1], [0.66, -0.3], [0.34, -0.56], [0.02, -0.46], [-0.36, -0.58], [-0.68, -0.28], [-0.74, 0.1], [-0.87, 0.12], [-0.88, -0.5], [-0.56, -1.0]]);
-        if (perto) for (const f of [[[0.05, -1.05], [0.45, -0.85], [0.78, -0.3]], [[0.05, -1.05], [0.25, -0.8], [0.52, -0.52]], [[0, -1.05], [-0.4, -0.86], [-0.78, -0.3]], [[0, -1.05], [-0.22, -0.8], [-0.5, -0.55]]]) fios.push(fio(f));
+        cabelo(emV(franja([[0, -1.12], [0.56, -1.0], [0.88, -0.5], [0.87, 0.12], [0.74, 0.1], [0.66, -0.3], [0.34, -0.56], [0.02, -0.46], [-0.36, -0.58], [-0.68, -0.28], [-0.74, 0.1], [-0.87, 0.12], [-0.88, -0.5], [-0.56, -1.0]])));
+        if (perto) for (const f of [[[0.05, -1.05], [0.45, -0.85], [0.78, -0.3]], [[0.05, -1.05], [0.25, -0.8], [0.52, -0.52]], [[0, -1.05], [-0.4, -0.86], [-0.78, -0.3]], [[0, -1.05], [-0.22, -0.8], [-0.5, -0.55]]]) fios.push(fio(emV(franja(f))));
+        if (Math.abs(th) >= 0.3) { const e = -0.8 * Math.sign(th) * Math.cos(th); ps.push({ fs: [tubo([[...at(e, -0.06 + 0.2 * S0), HR * 0.13], [...at(e * 0.97, 0.2 + 0.2 * S0), HR * 0.09]])], k: 0.84, mudo: true, dep: [{ p: P([[e, -0.08 + 0.2 * S0], [e * 0.9, 0.04 + 0.2 * S0], [e * 0.98, 0.14 + 0.2 * S0]]), c: true, apaga: true, fino: true }] }); }
+        if (S0 > 0.15 && h > 20) { const k = cl((S0 - 0.15) / 0.5); ro.push({ f: P([[-0.8, 0.3], [-0.6, 0.55], [-0.3, 1 - 0.2 * k], [0, 1.03 - 0.17 * k], [0.3, 1 - 0.2 * k], [0.6, 0.55], [0.8, 0.3], [0.68, 0.6], [0.4, 0.95], [0, 1.06], [-0.4, 0.95], [-0.68, 0.6]]), k: 0.62, x: true }); } // (por baixo do queixo, a sombra)
+        if (o.sobe !== undefined && S0 <= 0.15 && h > 60) ro.push({ p: P([[-0.66, 0.56], [-0.36, 0.95], [0, 1.05], [0.36, 0.95], [0.66, 0.56]]), c: true, apaga: true, fino: true }); // (o queixo, por diante do pescoço)
         if (h > 20) for (const l of [-1, 1]) {
           const pisca = o.pisca1 ? o.pisca1 === l : piscaT;
           const br = pisca ? 0.1 : 0; // (piscando, a pálpebra desce)
           // o olho, a sobrancelha
-          ro.push({ p: P([[0.17, 0.02 + br * 0.6], [0.3, -0.04 + br * 1.4], [0.43, 0.03 + br * 0.4]], l), c: true, apaga: true, e: Math.max(0.26, 0.085 * HR) });
-          if (h > 34) ro.push({ f: roda(...(at(l * 0.3, 0.03) as [number, number]), HR * (pisca ? 0.01 : 0.065), 8), k: 0 }, { p: P(o.serio ? [[0.11, -0.135], [0.29, -0.2], [0.48, -0.155]] : [[0.13, -0.17], [0.3, -0.24], [0.48, -0.16]], l), c: true, apaga: true, e: (o.serio ? 0.065 : 0.05) * HR });
+          ro.push({ p: PF([[0.17, 0.02 + br * 0.6], [0.3, -0.04 + br * 1.4], [0.43, 0.03 + br * 0.4]], l), c: true, apaga: true, e: Math.max(0.26, 0.085 * HR) });
+          if (((o.sobe !== undefined && h > 60) || o.olhar) && !pisca) ro.push({ f: chapa(PF([[0.12, 0.05], [0.2, -0.07], [0.38, -0.08], [0.48, 0.03], [0.37, 0.13], [0.22, 0.13]], l), 1)(0), k: 0 }, { f: chapa(PF([[0.16, 0.05], [0.23, -0.02], [0.37, -0.03], [0.44, 0.04], [0.36, 0.1], [0.23, 0.1]], l), 1)(0), k: 1, t: 3 }); // (o branco do olho: vê-se para onde olha)
+          if (h > 34) ro.push({ f: roda(...(at(Ya(l * 0.3 + 0.1 * (o.olhar?.[0] ?? 0)), (S0 ? fy(0.03) - 0.045 * S0 : 0.03) + 0.07 * (o.olhar?.[1] ?? 0)) as [number, number]), HR * (pisca ? 0.01 : 0.065), 8), k: 0 }, { p: PF(o.serio ? [[0.11, -0.135], [0.29, -0.2], [0.48, -0.155]] : [[0.13, -0.17], [0.3, -0.24], [0.48, -0.16]], l), c: true, apaga: true, e: (o.serio ? 0.065 : 0.05) * HR });
         }
-        if (o.barba) barba([[-0.82, 0.02], [-0.76, 0.52], [-0.46, 0.98], [0, 1.17], [0.46, 0.98], [0.76, 0.52], [0.82, 0.02], [0.66, 0.2], [0.5, 0.42], [0.22, 0.4], [0, 0.45], [-0.22, 0.4], [-0.5, 0.42], [-0.66, 0.2]], 1, [[-0.18, 0.62], [0, 0.6], [0.18, 0.62]]);
-        if (h > 34) ro.push({ p: P([[0.03, 0.08], [0.09, 0.3], [-0.03, 0.34]]), c: true, apaga: true, fino: h < 60, e: 0.035 * HR });
-        if (h > 14 && pasmo > 0.2) ro.push({ f: roda(...(at(0, 0.6) as [number, number]), HR * 0.17, 12, HR * 0.24 * pasmo), k: 0 }, ...[-1, 1].map((l): VItem => ({ p: P([[0.13, -0.27], [0.3, -0.37], [0.48, -0.25]], l), c: true, apaga: true, e: 0.06 * HR })));
-        else if (h > 20 && ri > 0.2) ro.push({ f: chapa(P([[-0.32, 0.5], [0, 0.56], [0.32, 0.5], [0.2, 0.5 + 0.26 * ri], [-0.2, 0.5 + 0.26 * ri]]), 1)(0), k: 0 });
-        else if (h > 34 && o.serio) ro.push({ p: P([[-0.17, 0.6], [0, 0.575], [0.17, 0.6]]), c: true, apaga: true, e: 0.06 * HR });
-        else if (h > 34) ro.push({ p: P([[-0.18, 0.58], [0, 0.61], [0.18, 0.57]]), c: true, apaga: true, e: 0.05 * HR }, { p: P([[-0.08, 0.72], [0.08, 0.72]]), apaga: true, fino: true });
+        if (o.barba) barba(emV(franjaB([[-0.82, 0.02], [-0.76, 0.52], [-0.46, 0.98], [0, 1.17], [0.46, 0.98], [0.76, 0.52], [0.82, 0.02], [0.66, 0.2], [0.5, 0.42], [0.22, 0.4], [0, 0.45], [-0.22, 0.4], [-0.5, 0.42], [-0.66, 0.2]])), 1, th ? [[Ya(-0.18), fy(0.62)], [Ya(0), fy(0.6)], [Ya(0.18), fy(0.62)]] : S0 ? [[-0.18, fy(0.62)], [0, fy(0.6)], [0.18, fy(0.62)]] : [[-0.18, 0.62], [0, 0.6], [0.18, 0.62]]);
+        if (h > 34) ro.push({ p: th ? PF([[0.03, 0.08]]).concat(P([[Ya(0.05) + 0.26 * Math.sin(th), fy(0.28)], [Ya(-0.02), fy(0.35)]])) : PF([[0.03, 0.08], [0.09, 0.3], [-0.03, 0.34]]), c: true, apaga: true, fino: h < 60, e: 0.035 * HR });
+        if (h > 14 && pasmo > 0.2) ro.push({ f: roda(...(at(Ya(0), S0 ? fy(0.6) : 0.6) as [number, number]), HR * 0.17, 12, HR * 0.24 * pasmo), k: 0 }, ...[-1, 1].map((l): VItem => ({ p: PF([[0.13, -0.27], [0.3, -0.37], [0.48, -0.25]], l), c: true, apaga: true, e: 0.06 * HR })));
+        else if (h > 20 && ri > 0.2) ro.push({ f: chapa(PY([[-0.32, 0.5], [0, 0.56], [0.32, 0.5], [0.2, 0.5 + 0.26 * ri], [-0.2, 0.5 + 0.26 * ri]]), 1)(0), k: 0 }, ...(o.dentes ? [{ f: PY([[-0.42, 0.42], [-0.2, 0.52], [0, 0.55], [0.2, 0.52], [0.42, 0.42], [0.3, 0.68], [0, 0.78], [-0.3, 0.68]]), k: 0 }, { f: PY([[-0.33, 0.49], [0, 0.6], [0.33, 0.49], [0.24, 0.63], [0, 0.69], [-0.24, 0.63]]), k: 1, t: 3 }] as VItem[] : []));
+        else if (h > 34 && o.serio) ro.push({ p: PF([[-0.17, 0.6], [0, 0.575], [0.17, 0.6]]), c: true, apaga: true, e: 0.06 * HR });
+        else if (h > 34) ro.push({ p: PF([[-0.18, 0.58], [0, 0.61], [0.18, 0.57]]), c: true, apaga: true, e: 0.05 * HR }, { p: PF([[-0.08, 0.72], [0.08, 0.72]]), apaga: true, fino: true });
       }
     } else {
       // de lado (três quartos): a testa, o nariz, a boca, o queixo, a orelha
@@ -413,7 +439,7 @@ export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {},
     // os penteados
     const lc = F === 1 || F === -1 ? -F : 0;
     if (o.cabelo === 'coque') {
-      const c = o.coqueAlto ? at(lc * 0.12, -1.3) : at(lc * 0.86, lc ? -0.62 : F === 2 ? -0.86 : -1.24);
+      const c = th ? (o.coqueAlto ? at(-0.12 * Math.sin(th), -1.3) : at(-0.86 * Math.sin(th), mix(-1.24, -0.62, Math.abs(Math.sin(th))))) : o.coqueAlto ? at(lc * 0.12, -1.3) : at(lc * 0.86, lc ? -0.62 : F === 2 ? -0.86 : -1.24);
       ps.push({ fs: [(d) => roda(c[0], c[1], HR * 0.36 + d, 12, HR * 0.33 + d)], k: 0.14, t: 0, mudo: true, dep: (fios = []) });
       if (perto) fios.push({ p: [[c[0] - HR * 0.2, c[1] + HR * 0.1], [c[0], c[1] - HR * 0.18], [c[0] + HR * 0.2, c[1] + HR * 0.08]], c: true, fino: true });
     }
@@ -450,10 +476,10 @@ export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {},
     // a trança comprida: nasce na nuca e cai pelas costas (de lado, atrás do ombro; de frente, por cima de um ombro)
     const F = face ?? (pes as -1 | 0 | 1);
     const lc = F === 1 || F === -1 ? -F : 0;
-    const c = lc ? at(lc * 0.7, 0.3) : F === 2 ? at(0, 0.6) : at(0.72, 0.5);
+    const c = o.yaw !== undefined && o.rosto === 2 ? at(-0.72 * Math.sin((o.yaw * Math.PI) / 180), 0.6) : lc ? at(lc * 0.7, 0.3) : F === 2 ? at(0, 0.6) : o.trancaAtras ? at(0.62, 0.35) : at(0.72, 0.5);
     const n = 12;
-    const q = Array.from({ length: n + 1 }, (_, k) => { const u = k / n; return [c[0] + (lc * (0.25 + 1.05 * Math.sin(u * 2.4)) * Math.min(1, u * 5) + (F === 0 ? 0.3 : 0) * Math.sin(u * 2.2) + v * 1.5 * u * u + 0.1 * Math.sin(T0 * 2.1 - u * 3) * u) * HR, c[1] + u * 4.3 * HR, HR * (0.3 - 0.11 * u) * (1 + 0.16 * Math.sin(u * 8 * Math.PI))]; });
-    ps.push({ fs: [tubo(q)], k: 0.16, t: 0, mudo: true, dep: (fios = []) });
+    const q = Array.from({ length: n + 1 }, (_, k) => { const u = k / n; return [c[0] + (lc * (0.25 + 1.05 * Math.sin(u * 2.4)) * Math.min(1, u * 5) + (F === 0 ? (o.trancaAtras ? 0.75 : 0.3) : 0) * Math.sin(u * 2.2) + v * 1.5 * u * u + 0.1 * Math.sin(T0 * 2.1 - u * 3) * u) * HR, c[1] + u * 4.3 * HR, HR * (0.3 - 0.11 * u) * (1 + 0.16 * Math.sin(u * 8 * Math.PI))]; });
+    ps.splice(o.trancaAtras ? iCab : ps.length, 0, { fs: [tubo(q)], k: 0.16, t: 0, mudo: true, dep: (fios = []) });
     const bt = tubo(q)(0);
     if (perto) {
       fios.push({ p: [...bt, bt[0]], fino: true, t: 1 });
@@ -470,7 +496,7 @@ export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {},
     if (h > 9) jd.push({ p: [[hx - 0.062 * h, y - 0.065 * h], [hx, y - 0.058 * h], [hx + 0.062 * h, y - 0.065 * h]], c: true, apaga: true, fino: h < 24, e: 0.008 * h });
     if (h > 24) jd.push({ p: Array.from({ length: 9 }, (_, n) => [hx + (-0.058 + n * 0.0145) * h, y - (n % 2 ? 0.088 : 0.078) * h]), apaga: true, e: 0.005 * h });
   }
-  return corpoSo(ps, E, perto ? E * 0.9 : 0.12, perto, 0.0045 * h);
+  return corpoSo(o.soBracos ? ps.filter((q) => q.br) : ps, E, perto ? E * 0.9 : 0.12, perto, 0.0045 * h);
 }
 
 // ── DE COSTAS, DE PERTO ── a nuca, as orelhas, o pescoço que se abre nos ombros, o manto bordado. (x, y) = o meio da cabeça; `R` = o tamanho dela

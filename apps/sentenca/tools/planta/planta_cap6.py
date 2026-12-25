@@ -286,6 +286,14 @@ JOGO6 = {  # a sala: (o nome no jogo, o giro, a origem no plano, a caixa local x
     '3': ('Boca Fechada', 'N', (26.0, 71.0), (-8.0, 8.0, -18.0, 0.0), ('R', -9.0), ('F', 0.0)),
     # (a mais nova; entra-se pelo OESTE, vindo da s3; sai-se pela parede do leste, para a s5; tudo no chão (-133))
     '4': ('A Mais Nova', 'N', (44.0, 68.0), (-6.0, 6.0, -12.0, 0.0), ('R', -4.0), ('L', -6.0)),
+    # (retrato; entra-se pelo OESTE, num patamar a +1 (-133), vindo da s4; sai-se pela parede do leste, no chão (-134), para a s6)
+    '5': ('Retrato', 'N', (61.0, 68.0), (-7.0, 7.0, -18.0, 0.0), ('R', -10.0), ('L', -4.0)),
+    # (corrente de ar; entra-se pelo OESTE, num patamar a +2 (-134), vindo da s5; sai-se pela parede do sul, no chão (-136), para a s7)
+    '6': ('Corrente de Ar', 'N', (78.25, 72.0), (-6.25, 6.25, -20.0, 0.0), ('F', -0.25), ('L', -14.0)),
+    # (letra miúda; entra-se pelo NORTE, num patamar a +2 (-136), vindo da s6; sai-se pela parede do sul, no chão (-138), para a s8)
+    '7': ('Letra Miúda', 'N', (77.75, 94.0), (-7.75, 7.75, -18.0, 0.0), ('F', 0.25), ('B', 0.25)),
+    # (lá no fundo; entra-se pelo NORTE, num patamar a +1 (-138), vindo da s7; sai-se pela parede do sul, no chão (-139), para a s9)
+    '8': ('Lá no Fundo', 'N', (77.5, 118.0), (-9.5, 9.5, -20.0, 0.0), ('F', 6.5), ('B', 0.5)),
 }
 for k, (nm, d, (ox, oy), (lx0, lx1, lz0, lz1), (es, ea), (ns, na)) in JOGO6.items():
     r = C6[k]
