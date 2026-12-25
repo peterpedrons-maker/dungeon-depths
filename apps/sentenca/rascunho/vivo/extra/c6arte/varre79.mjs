@@ -5,7 +5,7 @@ const [pre, lista] = process.argv.slice(2);
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio'] });
 const p = await (await b.newContext({ viewport: { width: +(process.env.VW || 960), height: +(process.env.VH || 540) } })).newPage();
 await p.addInitScript(() => { const g = Storage.prototype.getItem; const q = JSON.stringify(Object.fromEntries(Array.from({ length: 40 }, (_, k) => [`q${k}`, { tries: 1, ok: true, wait: false }]))); Storage.prototype.getItem = function (k) { return /quiz/.test(k) ? q : g.call(this, k); }; });
-if (process.env.QUAL !== '0') await p.addInitScript((q) => localStorage.setItem('mdd-config-v1', JSON.stringify({ quality: q, shadows: 'medias' })), process.env.QUAL ?? 'alta');
+if (process.env.QUAL !== '0') await p.addInitScript(([q, s]) => localStorage.setItem('mdd-config-v1', JSON.stringify({ quality: q, shadows: s })), [process.env.QUAL ?? 'alta', process.env.SOMB ?? 'medias']);
 p.on('pageerror', (e) => console.log('ERRO', e.message.slice(0, 400)));
 await p.goto(`http://127.0.0.1:5321/?cap6=1&ir=${process.env.IRP ?? 'corrente'}&titulo=0&intro=0&splash=0&lang=pt`, { waitUntil: 'domcontentloaded' });
 await p.waitForFunction(() => window.__mdd?.nao && window.__mdd.boot().mode === 'play', null, { timeout: 240000 });
@@ -63,6 +63,7 @@ if (cena === 'sorte') { let q = +(process.env.SEM || 1) * 7919; const r = () => 
 if (cena === 'corr67') for (let z = -0.8; z <= 7.2; z += 0.5) for (const l of [-0.65, 0, 0.65]) for (const g of [0, 0.55, -0.55]) passos.push([0, [-0.25 + l, z, -0.25 + l + Math.sin(g) * 20, 2.2, z - Math.cos(g) * 20, 0]]);
 // acabada de resolver, com a gente ainda a andar: da s7 e dos corredores (sala seguinte)
 if (cena === 's6anda') for (const z of [-15.6, -18.6, -12, 2.2, -17.2, -8, 0.8, -19.4, -4]) for (const l of [0, 0.5, -0.5]) passos.push([1, [0.25 + l, z, 0.25 - l * 2, z > 0 || z > -14 ? 2.2 : 3.4, -40, z < -14 ? 2 : 0]]);
+if (cena === 's2varre') { for (let z = -17; z <= -0.4; z += 1.85) for (const x of [-7, -4.6, -2.3, 0, 2.3, 4.6, 7]) passos.push([0, [x, z, 0, 1.8, 1, z > -2.1 ? 1 : 0]]); for (let z = 0.1; z < 3.9; z += 0.5) for (const x of [-0.6, 0, 0.6]) passos.push([0, [x, z, -x, 2.4, 14, 1]]); }
 for (const [k, c] of passos) {
   await poe(k, c); await p.waitForTimeout(+(process.env.ESP || 120));
   const d = await compara(); (globalThis.M ??= []).push([d.desenhos[1], d.desenhos[0], k, ...c]); (globalThis.AND ??= []).push(await p.evaluate(() => window.__c6corrente?.().gente.filter((g) => g.anda).length ?? -1)); n++; soma += d.dif + d.arvore; pior = Math.max(pior, d.dif);

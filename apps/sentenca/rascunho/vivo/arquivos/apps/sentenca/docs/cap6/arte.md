@@ -281,3 +281,12 @@ peça que se mexe declara a caixa de onde nunca sai (`userData.corte`).
 - **A soleira entre a s7 e a s8** continua um pouco acima de 200, pelo que se vê da própria s7. **O corredor entre a s6 e a s7** também: o corte foi tentado e desfeito. **A s6 resolvida, a olhar para a s7**, idem, desde que a sombra da máquina ficou certa.
 - **Da porta da s8**, o que mais brilha é a frase do lençol do meio, e não ele. Ele lê-se, e mexe-se; e o tanque obriga a passar por ele.
 - Celular de verdade: não medido.
+
+## O friso de SEMPRE (corredor da s8 para a s9)
+Código: `c6sempreArte.ts` (o relevo e a luz); o lugar, a palavra e a colisão, em `c6sempre.ts`. De `c6retratoMural.ts` usam-se as formas e o desenho da luz (só passaram a exportar-se, e a luz ganhou um ângulo fixo opcional).
+- **A intenção:** ler-se de relance, no escuro: figuras claras num campo escuro, e nada mais claro do que elas a não ser a palavra.
+- **É um pedaço de um friso maior.** A laje está partida nas duas pontas, e a fratura corta quem anda pelo corpo. O chão em que se anda corre de uma ponta à outra.
+- **Quem anda é um molde só:** a mesma altura de pedra, a mesma sombra e a mesma luz em todos os quadros. Uma túnica curta e cabelo curto; do rosto, só o nariz, que diz para onde ele vai; sem manto, nada na mão.
+- **A pedra** tem três cintas talhadas, sempre às mesmas alturas, e perde-as de cima para baixo; o que se solta fica no chão. É um tom mais escura do que a pessoa.
+- **O que não mudou:** os quadros, a ordem, as alturas da pedra, a palavra, a laje a 6,5 cm da parede e a caixa do dado. Dentro de cada quadro, a pessoa andou 7 cm para o meio (senão, da última ficava só uma mão).
+- **Custo:** 2 desenhos e 6,9 mil triângulos, as duas paredes juntas. De frente, a vista toda tem 158 desenhos e 46 mil triângulos; da s8, 233 desenhos e 33 mil, com as salas ainda na forma simples.

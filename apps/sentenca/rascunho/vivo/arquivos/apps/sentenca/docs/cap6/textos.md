@@ -567,6 +567,8 @@ Fiz eu; falta a de alguém de fora.
 - **A gramática está certa.** As duas metades são ordens; NUNCA e SEMPRE vêm antes do verbo, no lugar do NÃO. São 8 símbolos, mais que os 6 de costume, mas nunca se leem todos de uma vez.
 - **SEMPRE tem achado (25/12):** um friso com figura nas duas paredes do corredor da 8 para a 9, o único caminho até aqui (`src/scene/rooms/c6sempre.ts`; `puzzles.md` §10.0). Só a palavra SEMPRE: que NUNCA é o
   avesso dela, ele deduz, como em SEM e FORA. `tools/verify_c6_vocabulario.mjs` exige o achado.
+  **A figura vai mudar:** lida às cegas em 25/12 (a pessoa que anda e a pedra que se gasta), deu CRESCER, ATRÁS e MAIS; SEMPRE não apareceu. Quatro esboços lidos por quem não sabia: a árvore que muda e a pessoa que não muda, **SEMPRE em 1º, 55%**
+  (escolhida: figuras grandes, uma faixa só); uma vez contra todas, em duas faixas, 62% (mas figuras de 24 cm, e não se sabe qual das faixas é a palavra); o anel fechado, 30%. Falta talhar e ler outra vez, na parede.
 
 ### 11.2 A frase da lousa: trocada (25/12)
 `ninguem dizer nome conf` (Ninguém diz o nome). Era `escuro dizer nome conf`, que entregava a ideia da sala inteira a quem chegava. O nome é o que não está escrito: só se entende depois de achar as linhas partidas.

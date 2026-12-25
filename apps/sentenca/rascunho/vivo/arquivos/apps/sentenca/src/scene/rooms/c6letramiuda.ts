@@ -136,14 +136,12 @@ export function buildC6LetraMiuda(ctx: Ctx): Room {
   }
   B.flush(kit);
   const alav = alavanca(kit, boxes, rects, SALA.alavanca[0], SALA.alavanca[1], -1);
-  const ferros = new Set<THREE.Object3D>(); // (as peças das três bacias)
   let frias: THREE.Object3D[] = []; // (o modelo da bacia chega depois: nas que não têm fogo, o ferro dela sai em cinza, para nada nelas parecer brasa)
   const bacias = SALA.pocos.map((p) => {
     const n = kit.group.children.length;
     const b = makeBrazier(kit, ctx, mx0 + 0.42, p.z + 0.52, !!p.fogo, 0.5, MQ.base, 0.8, 0.5);
     const caixaDela = new THREE.Box3(V(mx0, MQ.base - 0.1, p.z - 0.2), V(mx1, 2.6, p.z + 1.1));
     for (const o of kit.group.children.slice(n)) if (!o.children.length && !(o as THREE.Mesh).isMesh) o.userData.corte = caixaDela;
-    for (const o of kit.group.children.slice(n)) ferros.add(o);
     if (!p.fogo) frias.push(...kit.group.children.slice(n).filter((o) => !(o as THREE.Mesh).isMesh && !o.children.length && !(o as THREE.Light).isLight));
     return b;
   });
@@ -426,10 +424,10 @@ export function buildC6LetraMiuda(ctx: Ctx): Room {
   for (const [x, y, z, k] of [[-3, 4.2, -4, 6], [1.4, 4, -9, 6], [0.4, 5, -15.6, 5], [6, 4, -7.6, 5]]) kit.light(x, y, z, 0xe6e4de, k).shadow = false;
 
   // ══ O QUE SE DESENHA ══ (docs/cap6/arte.md) da s6, só o que a porta dela deixa ver
-  // (a máquina fica sempre: o fogo dela faz sombra, e uma peça escondida deixaria de a fazer na parede que se vê. As lâminas também, que por uma junta da pedra ainda dão um ponto)
-  const daMaquina = (o: THREE.Object3D) => o === moveis || ferros.has(o) || new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3()).y > 6;
-  const daCorrente = pelaPorta(kit, { eixo: 'z', c: Z0, m: SALA.mundo.entrada.x, y: PAT.y, dir: 1 }, daMaquina);
-  const doFundo = pelaPorta(kit, { eixo: 'z', c: Z1, m: SALA.mundo.saida.x, y: 0, dir: -1 }, daMaquina); // (e da s8, para trás)
+  // (as lâminas ficam: têm quase a altura da sala, e por uma junta da pedra ainda davam um ponto)
+  const altas = (o: THREE.Object3D) => new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3()).y > 6;
+  const daCorrente = pelaPorta(kit, { eixo: 'z', c: Z0, m: SALA.mundo.entrada.x, y: PAT.y, dir: 1 }, altas);
+  const doFundo = pelaPorta(kit, { eixo: 'z', c: Z1, m: SALA.mundo.saida.x, y: 0, dir: -1 }, altas); // (e da s8, para trás)
   const costas = semCostas(kit);
 
   const groundY = (x: number, z: number) => {
