@@ -161,6 +161,12 @@ const O6 = [
   ['Mal Contado', 'a corrente da Casa, que só se corta (s10)', 'c6malcontado', /rastrosDaCasa: \(\) => SALA\.rastros/],
   ['Mal Contado', 'os ecos parados (s10)', 'c6malcontado', /makeEco\(/],
   ['Mal Contado', 'o campo dos dados de pedra, da passarela (s10)', 'c6malcontado', /of SALA\.dados\)/],
+  ['Pescoço Duro', 'o achado de DENTRO, ao pé da boca (s11; falta a leitura às cegas da figura)', 'c6pescoco', /kit\.inscribe\(\{ words: \[D\.palavra\]/],
+  ['Pescoço Duro', 'a boca do abismo abre por dentro, e desce ao lago (s11)', 'c6boca', /ctx\.flag\('boca6'\)[^]*aberta/],
+  ['Pescoço Duro', 'a mesa dela, no canto do alto (s11; faltam as folhas, que são arte)', 'c6pescoco', /COR\.mesa/],
+  ['Papel de Seda', 'a folha de dois lados e um risco só, com a Troca (s12)', 'c6papeldeseda', /abre\(SALA, agora\(\), SOMA\)/],
+  ['Papel de Seda', 'a gema 3, de sala: a mesma frase dos dois lados (s12)', 'c6papeldeseda', /makeGemNiche\(kit, ctx[^\n]*SALA\.gema\)[^]*igual\(q, SOMA\)/],
+  ['Papel de Seda', 'os últimos ecos do jogo (s12)', 'c6papeldeseda', /of SALA\.ecos|SALA\.ecos\.map/],
 ];
 let falta6 = 0;
 for (const [sala, nome, arq, prova] of O6) {

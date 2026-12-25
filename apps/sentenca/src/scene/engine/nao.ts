@@ -232,7 +232,7 @@ function atualiza(ri: number) {
     if ((antes === 'e') !== (dep === 'e')) c.riscar(dep !== 'e', dep !== 'e' ? (dado?.room === ri && dado.id === c.id ? cx!.dieP : ecoBruto(ri)?.pos) : undefined);
     c.espera?.(dep === 'espera');
     poeContorno(ri, c, dep !== 'e');
-    if (dep !== 'nao' || antes === 'e') soa(dep === 'e' ? (c.pedaco ? 'voltaPedaco' : 'volta') : dep !== 'nao' ? 'espera' : c.pedaco ? 'somePedaco' : 'some', ri, c.caixa.min.clone().lerp(c.caixa.max, 0.5), !!c.solido?.length);
+    if (dep !== 'nao' || antes === 'e') soa(dep === 'e' ? (c.pedaco ? 'voltaPedaco' : c.fina ? 'voltaFina' : 'volta') : dep !== 'nao' ? 'espera' : c.pedaco ? 'somePedaco' : c.fina ? 'someFina' : 'some', ri, c.caixa.min.clone().lerp(c.caixa.max, 0.5), !!c.solido?.length);
   }
   if (!m.size) estados.delete(ri);
 }

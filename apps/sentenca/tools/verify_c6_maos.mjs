@@ -33,6 +33,10 @@ const ALVOS = [
   ['Vista Cansada', 'f3', [1.9, -3, 0], [-1, 1.2, -3]],
   ['Mal Contado', 'S', [0.5, -4.2, 0], [0.5, 0.1, -1.5]],
   ['Mal Contado', '_r3.2', [-3.35, -1.6, 0], [-3.35, 0.05, -4.4]],
+  ['Pescoço Duro', 'l01', [2.6, -14.2, 3.65], [-5.6, 5.25, -14.2]],
+  ['Pescoço Duro', 'l11', [-7.4, -15.98, 7.32], [-5.6, 8.9, -15.6]], // (de onde o lance acaba; uma vez só: riscada, a laje pousa-lhe em cima, e ela já não volta)
+  ['Papel de Seda', 's2', [3.4, -9.0, 0], [3.4, 1.4, -6.4]],
+  ['Papel de Seda', 's5', [-2.6, -3.8, 0], [-2.6, 1.4, -6.4]],
 ];
 async function maos(tipo) {
   const toque = tipo === 'toque';
@@ -92,6 +96,24 @@ async function maos(tipo) {
     ok(foi, `${tipo}: ${sala}, mirando ${torto}° ao lado, o dado se crava em ${id}`);
     if (foi) await arremessa(); // (o mesmo botão recolhe)
     ok(await ate(() => window.__mdd.quiz().why.dieState === 'hand', null, 15000), `${tipo}: e o mesmo botão o recolhe`);
+  }
+  // a s12: a Troca numa palavra e noutra, e nos dois fogos
+  if (!opt('--sala') || opt('--sala') === 'Papel de Seda') {
+    await page.evaluate(() => window.__mdd.face(4));
+    for (const [a, b, de, p, de2, p2] of [['s1e', 's4e', [5.4, -8.8, 0], [5.4, 1.5, -6.4], [-0.6, -8.8, 0], [-0.6, 1.5, -6.4]], ['fogo_e', 'fogo_f', [2.4, -11.4, 0], [2.4, 1.1, -9.3], [2.4, -1.2, 0], [2.4, 1.1, -3.3]]]) {
+      const n = await page.evaluate(() => window.__mdd.troca().feitas);
+      await olha('Papel de Seda', de, p, torto);
+      await quadros(14);
+      await arremessa();
+      ok(await ate((a) => window.__mdd.troca().marca?.casa === a, a, 15000), `${tipo}: Papel de Seda, a ${torto}° ao lado, marca-se ${a}`);
+      await ate(() => window.__mdd.quiz().why.dieState === 'hand', null, 15000);
+      await olha('Papel de Seda', de2, p2, -torto);
+      await quadros(14);
+      await arremessa();
+      ok(await ate((n) => window.__mdd.troca().feitas > n, n, 15000), `${tipo}: e troca-se com ${b}`);
+      await ate(() => window.__mdd.quiz().why.dieState === 'hand', null, 15000);
+    }
+    if (opt('--sala')) return void (await cx.close());
   }
   // a s9: empurrar um biombo, e um furo na lousa da gema
   await olha('Vista Cansada', [-5, -15, 0], [-5, 1.3, -13.5]);

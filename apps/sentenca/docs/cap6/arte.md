@@ -1,5 +1,9 @@
 # Capítulo 6 · Atravessar · a arte (quadro de estilo, proposta do `cenografo`)
 
+> **A arte da s12 «Papel de Seda» (tela «Última Chamada») APROVADA pelo Pedro (25/12, «Ficou ótimo»): não mexer.** Os sete tons quentes só desta sala ficam.
+
+> **Sala 11 aprovada pelo Pedro em 25/12** («Ficou ótimo, só tenha certeza das escadas não estarem bugadas»). As escadas foram simuladas a 60, 30 e 20 quadros (ninguém preso, sem pulo); os três lances da rocha ficam menos íngremes (enigmista).
+
 > **A arte da s6 «Corrente de Ar» e do elevador da s5 APROVADA pelo Pedro (24/12, «está ótimo»): não mexer.** O mural da s5, refeito, aprovado em 25/12: não mexer.
 
 > **A arte das salas 7 «Letra Miúda» e 8 «Lá no Fundo» APROVADA pelo Pedro (25/12): não mexer sem pedido dele.**
@@ -348,6 +352,58 @@ Código: `c6malcontadoArte.ts`. O bloco `SALA`, a regra, o relógio de 12 s, as 
 Não ficou mais barata do que era: antes a conta cobria só o chão e as duas faixas, e escurecia; agora é ela que ilumina a sala toda, no lugar das luzes do motor. Baixou-se o que dava sem mudar a regra: percorrem-se só os fogos que
 ardem e o que tapa agora, nada onde a pedra está de costas para o fogo, e uma divisão por fogo em vez de uma por caixa (de cerca de 11 para 9 ms). A sala fica, mesmo assim, abaixo das vizinhas.
 
+## s11 · Pescoço Duro
+Código: `c6pescocoArte.ts` (a pedra, a luz, o castelo, as lajes, a corrente, a mesa), `c6pescocoDentro.ts` (a figura), `c6boca.ts` (a escada do lado do abismo). O bloco `SALA`, a regra, as colisões e os textos não mudaram.
+**Intenção:** um castelo de cartas de pedra, visto de baixo e subido por dentro. O olho tem de separar três coisas a qualquer distância: a **rocha** (cortada em blocos, escura), a **carta** (lisa, clara, com filete) e a **escrita**.
+- **O que é carta.** Lâminas e lajes são as únicas com a beira da frente clara: de baixo, é esse fio que desenha o castelo. Só a laje tem filete em volta; a lâmina não (moldura em volta de frase quer dizer confirmada).
+- **A luz** vem de uma racha no teto e entra pela frente de cada andar. É calculada na pedra e segue as lajes: onde uma caiu, a luz desce por ali. A luz de uma frase fica no andar dela.
+- **A laje tombada** abre em doze pedaços tortos, com lascas nos degraus; a que se parte solta-se pedaço a pedaço e deixa cacos encostados ao fundo, fora do caminho. O pó dura três segundos.
+- **Os três lances da rocha** (refeitos a 25/12, com o traçado de 12 degraus). Cada degrau tem a quina partida e gasta, mais no meio, onde se pisa; por baixo, um ventre só em rampa, bruto. A beira do buraco é pedra lascada. Leem-se pela beira: quina mais clara que o piso, piso mais claro que o espelho, sombra onde o piso encontra o degrau seguinte. É a luz do alto a descer pelos buracos, contada só dentro da pedra dos lances (`LANCES`): os andares, as lâminas e as paredes não mudaram. O de cima do leste fica um pouco abaixo dos outros, porque o andar dele é o mais escuro.
+- **A corrente** corre da argola do alto, pelo teto, até à caixa de ferro por cima da porta. Os elos do alto são abertos e a argola é mais clara: é o que a mão puxa.
+- **A figura de DENTRO.** Casa, pote e ovo em corte: invólucro no meio-tom, vão escuro, conteúdo claro. No pote, um monte de grão, que não se conta.
+- **A mesa dela** (canto sudoeste do alto). Da beira veem-se só uns papéis claros na parede. De perto, a palavra da nota, que se desfaz de folha em folha até ao glifo. Segue o idioma; nenhuma palavra nova.
+- **A escada da boca** é a pedra do abismo, em vinte pedaços de beira partida, com o entulho dos dois lados do pé.
+- **O corte.** A figura e a mesa só se desenham de perto do alto; o entulho, só depois de haver; de fora, o que é alto corta-se pela janela da porta (`deForaS11`).
+- **Em `c6arte.ts`:** `Luz6` ganhou `antes` e `tapa`, vazios em todas as outras salas (o shader delas não muda).
+
+| vista | desenhos · mil triângulos (960 × 540) | celular (844 × 390) |
+|---|---|---|
+| da entrada | 73 · 45,8 | 74 |
+| o castelo, do poço | 78 · 55,7 | 78 |
+| a porta, com a s10 aberta | 142 · 86,0 | 164 |
+| a subida | 118 · 84,5 | 126 |
+| os andares | 31 a 56 · 48 a 57 | 31 |
+| do alto, o poço inteiro (a pior medida) | 201 · 81,6 | 205 |
+| a galeria e a figura | 25 a 29 · 47 a 50 | 27 a 29 |
+| a mesa | 22 · 31,5 | 22 |
+| a boca aberta, com o abismo | 61 · 113,1 | 80 |
+| a s11 vista da s12 (só a parte dela) | 28 a 34 (eram 39 a 44) | |
+
+Os triângulos da tabela, menos os da entrada, do alto, da figura e da mesa, são de antes do corte do entulho e do alto: agora são menos.
+
+## s12 · Papel de Seda
+Código: `c6papeldesedaArte.ts`. O bloco `SALA`, a regra, as colisões e os textos não mudaram.
+**Intenção:** um quarto de pedra quieto, com cinco folhas de pé. A folha acesa é o que mais brilha na sala, e é para ela que se olha; o que chega dela às paredes e ao chão é morno e baixo.
+- **A folha** (refeita a 25/12: em dois castanhos chapados parecia couro). A mesma pedra dos dois lados, de beira lascada. Com fogo atrás, a luz nasce onde está a chama e cai em sete tons até à beira escura, pontilhados de um para o outro no próprio material; o último dedo, onde a pedra é um fio, volta a deixar passar luz. Os veios e as fibras são mais escuros contra a luz. A mancha mais clara está na linha entre o olho e a chama, por isso anda com quem anda, e treme de leve. As folhas longe do braseiro ficam mais apagadas. Em volta do talho a pedra é mais limpa e nunca passa do laranja, para a letra se ler igual em todas. Sem fogo atrás, é cinza.
+- **A paleta** é a do capítulo com sete tons a mais (`PALETTE_SEDA`, `fundo.ts`, chave 63): três entre a brasa e a chama, quatro de pedra morna. Só nesta sala (`Room.paleta`); as outras não mudam. É a exceção à regra de a paleta não mudar por sala.
+- **O talho.** Com fogo atrás, o de cá e o de lá são o mesmo desenho, com a mesma força, e onde se sobrepõem fica o mais claro dos dois (não a soma). A tinta não se desenha por baixo, para o de cá não ganhar contorno.
+- **A luz dos fogos é conta:** passa pelos vãos, quase nada através das folhas, e desenha a fila no chão e nas paredes. Riscada uma folha, a luz entra por ali. Onde bate, a pedra aquece; para cima dos 4 ou 5 m volta ao cinza. Vista da 11, fica toda cinza (a paleta de lá não tem os tons mornos). Nenhuma luz de verdade toca a pedra.
+- **As figuras da viga,** no acabamento da laje de DENTRO (s11): altura de verdade, borda partida, campo picado. Cinco livros abertos, de páginas curvas, numa sala em corte de pedra em fiadas, com a porta num canto; um dado de quinas roladas entre duas mesas de tábua com veio (a face de um ponto; as outras lisas). A luz delas é a mesma com fogo e sem ele. Dos dois lados, cantaria picada com o filete liso em volta.
+- **O quarto:** a parede em folhas de rocha, um degrau partido em volta a uns 5 m, os estratos claros por cima dele (sem texto), o pé húmido, os riscos da água; no teto, quatro nervuras com lajes entre elas.
+- **Riscada,** a folha abre-se em onda, a partir de onde o dado entrou, em uns sete décimos de segundo, e deixa a beira em pontos, como as lâminas. O talho some logo no primeiro quadro.
+- **O que se gastou:** o chão, mais claro onde se fica em pé dos dois lados da fila e onde se dá a volta.
+- **Os ecos** têm quase o dobro dos pontos, para se lerem como gente parada. O lugar e o gesto são os mesmos.
+
+| vista | desenhos · mil triângulos (PC) | celular (844 × 390) |
+|---|---|---|
+| do patamar | 60 · 40,2 | 67 |
+| a fila, da entrada | 49 · 38,2 | 50 |
+| a fila, do fundo | 93 · 66,9 | 104 |
+| do canto sudeste (a pior) | 140 · 68,0 | 144 |
+| uma folha riscada, do fundo | 107 · 68,4 | |
+
+É a passada da cena, sem a do dado e da mão (mais uns 37, na conta do enigmista). Da porta da 11 aberta, a olhar para a s12: 99 a 105.
+
 ## O que falta (s9 e s10)
 - **Aparelho de verdade:** a sombra ponto a ponto só foi medida em software.
 - **De dentro da s9, com a porta da s10 aberta,** ao pé da parede do sul, veem-se três salas de uma vez, e cinco posições passam dos 200 desenhos.
@@ -360,3 +416,14 @@ precisa. Nenhuma lâmina mudou de comprimento.
 - **A conta** está em `src/scene/laminaFrase.js`, a mesma para quem escreve (`c6kit.ts`) e para quem confere (`tools/verify_c6_frases.mjs`, sem servidor): 10 cm de pedra de cada lado, em todas as lâminas com frase do capítulo. Uma sala nova
   entra sozinha.
 - **As que cabiam justas:** a C1 (s2) e a D4 (s7) ganharam `vao` 0,3 (15 e 20 cm de cada lado; a letra é a mesma). A V2 (s8), com 5 cm, ficou como estava: é a única exceção do verificador.
+
+## O que falta (s11)
+- **Do alto, a olhar o poço todo,** a s10 e a s11 juntas dão 201 a 205 desenhos.
+- **Aparelho de verdade:** a sala só foi medida em software; o shader da luz percorre 24 linhas de luz.
+- **A grade** quase não se vê contra o escuro dos andares, do poço: lê-se de perto.
+
+## O que falta (s12)
+- **Aparelho de verdade:** só medida em software.
+- **As mesas, no celular:** a essa distância o veio da madeira não se vê; ficam o volume e o contorno.
+- **A folha mais longe do fogo** fica quase só em dois tons escuros.
+- **Ao entrar pela porta da 11,** a pedra morna aparece de uma vez, com a troca de paleta.

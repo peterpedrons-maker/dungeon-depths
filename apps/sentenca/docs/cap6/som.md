@@ -298,6 +298,41 @@ O ar parado: a s10 -49. A máquina toda, uma volta inteira: -32 em média, e uns
 - **A máquina por 25 minutos:** a conta foi feita por medida, não por ouvido. Se cansar, abaixar primeiro o braço, depois os dentes.
 - **O peso volta ao alto de repente** no desenho de hoje; a corrente que o ergue soa 0,5 s depois do sino. Se o cenógrafo o fizer subir, combinar o tempo (`contaSino`).
 
-## 15. Em aberto
+## 15. Salas 11 e 12 (25/12; aprovados pelo Pedro)
+
+> **Aprovado pelo Pedro em 25/12** (salas 11 e 12, a faixa `cap6_salas_11_e_12.mp3`). Não mexer sem ele pedir.
+
+Nenhum arquivo novo. Saíram os sons emprestados da s7 (a pedra que racha) e da s2 (a pedra no vão). As misturas estão em `audioCap6.ts`; o ar, em `rooms/c6som.ts` (`arDoCastelo`, `arDaSeda`, `asFolhas`).
+
+**Sala 11, «Pescoço Duro»: o peso e a altura**
+- **A laje que tomba** (0,9 s): geme, desce como uma ponte e bate com a ponta, com o som vindo de onde ela bateu; pedrinhas escorrem. É o maior baque da sala. Mais baixo de longe.
+- **A que se parte** é outra coisa: três estalos, e os pedaços que caem cada vez mais fundo, no escuro. Nenhum baque inteiro, porque não fica laje nenhuma. Nem um nem outro diz se foi o certo.
+- **A corrente** (`door` `corrente`): o puxão na mão, os elos que correm pelo teto, cada vez mais longe, e, 1,4 s depois, a porta de sempre, abafada, 22 m abaixo. O dado e o jogo reagem como em toda porta.
+- **A boca:** a pedra desliza para fora, assenta em degraus (de 1,0 a 1,6 s, com o desenho), a última na água; a onda chega à outra margem. A escada fica.
+- **O lugar muda com a altura:** no fundo, abafado e quase calado; subindo, a sala se abre e começa a ventar. Aberta a boca, entram por ela a queda d'água e o ar do abismo, no nível de lá (-32 contra -31): não
+  há degrau ao atravessar. De baixo, de longe em longe, uma lâmina estala lá em cima.
+
+**Sala 12, «Papel de Seda»: a pedra fina**
+- **A folha riscada** é a laje de sempre, mais aguda, curta e leve (`Riscavel.fina`; `someFina` e `voltaFina`). O dado se crava com o som de sempre.
+- **O fogo que passa para trás das folhas:** cada folha que está lá estala ao aquecer, na altura dela, sempre a mesma, e um fio de luz se abre e se vai. Igual com qualquer palavra e dos dois lados. Quando a luz sai,
+  três toques menores, sem o fio. O fogo que a Troca leva tem o som da Troca; riscado e de volta, os da s9.
+- **O lugar:** um fogo que estala devagar, e quatro que de longe em longe se ajeitam, com o mesmo pano das outras salas. Nada diz que são os últimos.
+
+| som (s11) | LUFS | som (s12) | LUFS |
+|---|---|---|---|
+| a laje que tomba | -16 | a folha some / volta (a lâmina: -24 / -22) | -32 / -29 |
+| a que se parte | -21 | as folhas acendem | -32 |
+| a corrente e a porta (a porta de perto: -10) | -20 | a luz sai | -41 |
+| a pedra da boca | -18 | | |
+| uma lâmina estala no alto | -40 | | |
+
+O ar parado: a s11 -61 no fundo, -43 no alto, -32 na boca aberta; a s12 -66, sem o fogo.
+
+**O que pode estar fraco**
+- **A corrente** adianta o desenho: a porta começa a abrir na hora, e o som dela chega 1,4 s depois. De cima não se vê; quem saltasse logo ouviria o fim dela.
+- **No celular,** a laje que tomba perde o grave: ficam o golpe e as pedrinhas. A folha que some é curta e baixa.
+- **O vento do alto** quase dobra quando a boca abre. É de propósito; se incomodar quem fica por ali, abaixar `naBoca`.
+
+## 16. Em aberto
 - **O tema do Escrivão na s14.** Na s8 ele não toca (decisão do Pedro). Ele não obedece à regra da música: se uma sala o chamar, toca, como nas salas 10 e 15 do capítulo 5. Decidir quando a s14 existir:
   o tema de sempre, uma versão mais nua, ou nada.

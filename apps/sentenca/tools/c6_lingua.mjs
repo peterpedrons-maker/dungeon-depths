@@ -31,6 +31,8 @@ export const CAP6 = [
   { sala: 'o corredor da s8 para a s9', arq: 'c6vistacansada', ensina: { sempre: /achadoSempre\(kit, SALA\.sempre/ }, pede: () => [] },
   { sala: 's9 Vista Cansada', arq: 'c6vistacansada', ensina: {}, pede: (S) => [...S.faixa.palavras.map((p) => p.w), 'sempre', ...S.c12.titulo] },
   { sala: 's10 Mal Contado', arq: 'c6malcontado', ensina: {}, pede: (S) => [...S.verga, ...S.cochos.map((c) => `n${c.diz}`), 'pedra'] },
+  { sala: 's11 Pescoço Duro', arq: 'c6pescoco', ensina: {}, pede: (S) => S.porta },
+  { sala: 's12 Papel de Seda', arq: 'c6papeldeseda', ensina: {}, pede: (S) => [...S.verga, ...S.segredo, ...S.diz.e, ...S.diz.f, ...S.folhas.flatMap((q) => [q.e, q.f])] }, // (e as dez palavras das folhas, também as que sobram: o jogador não sabe quais servem)
 ];
 // o que falta em cada sala: [{ sala, pede, falta }]. `sem`: um achado que se finge não haver (para provar que ele é preciso)
 export function confere(sem = null) {

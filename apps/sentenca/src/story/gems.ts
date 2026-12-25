@@ -39,6 +39,8 @@ export const GEMS: { id: string; chapter: number; room: string; where: string }[
   { id: 'visita', chapter: 6, room: 'Corrente de Ar', where: 'o canto atrás da lâmina baixa (cap. 6, s6): ela diz TODOS IR CONFIRMADO, e atrás dela mora um que não vai; entra-se pelo lado, com a comprida riscada, e no avesso a frase tem dois lugares para o giz: TODOS MENOS UM IR' },
   // (docs/cap6/puzzles.md §10) a 2ª do capítulo 6 (a «gema 2» da planta): a constelação C12, em «Vista Cansada» (só com ?cap6=1)
   { id: 'c12', chapter: 6, room: 'Vista Cansada', where: 'o nicho da parede sul (cap. 6, s9), a constelação C12: na parede do leste, em cal, três linhas brancas partidas, que só se veem no escuro; os pontos são o que não está escrito, e na lousa do nicho cada ponto é um furo sem tampão' },
+  // (docs/cap6/puzzles.md §13) a 3ª do capítulo 6 (a «gema 3» da planta), de sala: em «Papel de Seda» (só com ?cap6=1)
+  { id: 'seda', chapter: 6, room: 'Papel de Seda', where: 'o nicho da parede sul (cap. 6, s12): TODOS VER IGUAL; com os dois fogos acesos, a mesma frase lida dos dois lados da fila (o cinco nas duas pontas, feito de um e quatro e de dois e três, e SALA no meio), e as outras duas folhas riscadas' },
 ];
 
 // quantas faces estão completas com n gemas

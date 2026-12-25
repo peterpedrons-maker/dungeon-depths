@@ -651,7 +651,11 @@ export function installDebugHooks(cx: installDebugHooksCtx) {
               const b = pl.toLocal(new THREE.Vector3(r[2], 0, r[3]));
               extra.push([Math.min(a.x, b.x), Math.min(a.z, b.z), Math.max(a.x, b.x), Math.max(a.z, b.z), r[4] === undefined ? undefined : r[4] - pl.pos.y, r[5] === undefined ? undefined : r[5] - pl.pos.y]);
             }
-        return (await import('../colcheck')).collisionCheck(cx.rooms[i], cx.bounds[i], { ...o, extra });
+        const { collisionCheck } = await import('../colcheck');
+        const pes0 = cx.feetY;
+        const r = collisionCheck(cx.rooms[i], cx.bounds[i], { ...o, extra, pes: (F) => void (cx.feetY = pl.pos.y + F) });
+        cx.feetY = pes0;
+        return r;
       },
       save: () => cx.saveGame(),
       darkLevel: () => cx.darkK,

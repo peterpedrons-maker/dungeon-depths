@@ -6,7 +6,7 @@
 import { chapterRoom, type ChapterRoom } from './ambience';
 import { A_TOA, A_TOA_ESPERA, C4_AT, C4_FILES, cap4, lugar4, type Mesa } from './audioCap4';
 import { barra5, cap5, CORRE5, deslizar, longe5, lugar5, PARA5, type EntaoSom } from './audioCap5';
-import { cap6, lugar6, nao, nua, type NaoSom } from './audioCap6';
+import { cap6, lugar6, nao, nua, portaDeBaixo, type NaoSom } from './audioCap6';
 import { phrase2, type Note2 } from './music2';
 import { phrase3, PROG3 } from './music3';
 import { phrase4, PROG4 } from './music4';
@@ -2104,6 +2104,10 @@ export class Sfx {
           this.sample('step_rubble_l', 0.12 * v, 1.25, 0.35, 0.45, p * 0.8, 3600);
           this.sample('step_rubble_r', 0.09 * v, 1.45, 0.75, 0.45, p, 3600);
           this.sample('settle', 0.2 * v, 0.9, 1.45, 0.55, p, 2400);
+          break;
+        }
+        if (key === 'corrente') {
+          portaDeBaixo(this.mesa(), v, pan); // (cap. 6, s11: a corrente corre pelo teto, e a mesma porta abre, 22 m abaixo; docs/cap6/som.md)
           break;
         }
         this.sample('door_open', 1, 0.95, 0, 0.35);

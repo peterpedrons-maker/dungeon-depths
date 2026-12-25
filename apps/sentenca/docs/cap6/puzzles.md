@@ -623,7 +623,191 @@ Das contas sem saída, a argola faz recomeçar, e fica no mesmo pátio. Entre a 
 ### 11.9 O orçamento
 **Feito:** a máquina que só se corta; os três ecos parados; o lugar e o volume do campo dos dados de pedra. Sem gema, folha, furo nem pensamento na planta.
 
-## 12. O que foi conferido jogando
+## 12. s11 · «Pescoço Duro» («Arranha-Céu») · labirinto em pé · faixa 4 · `tools/verify_c6_pescoco.mjs`
+A regra é `src/scene/cartasRegra.js` (a sala e o verificador usam a mesma); as contas, `tools/cartas_modelo.mjs`; a boca do lado do abismo, `src/scene/rooms/c6boca.ts`.
+
+### 12.1 O que se vê
+Entra-se pelo leste, num patamar, no fundo de um poço de 26 m. Contra a parede do norte, atrás de uma grade, está um castelo de cartas de pedra: cinco andares de lâminas em pé, com lajes deitadas em cima delas. Vê-se
+inteiro de baixo. Uma escada de pedra leva ao único vão da grade, no primeiro andar. Na parede do sul, a porta, com a argola, e por cima dela: **ACIMA ABRIR PORTA CONFIRMADO**. Uma corrente sobe da porta, corre pelo teto e
+desce no alto do castelo.
+
+O corte, visto de frente (`l<andar><apoio>`; `|` lâmina com frase, `#` rocha, `n` arco, `ESC` degraus da rocha):
+
+```
+          oeste                        leste
+alto  +######+------+      +######+
+4     #      |      |             #      l41  l42
+      +      +------+------+######+
+3     #      n      |      |      #      l32  l33
+      +      +------+      +######+
+2     #      |      |        ESC  #      l21  l22
+      +      +------+      +######+
+1     #      |      #      | ESC  #      l11  l13
+      +######+      +------+######+
+0     # ESC  |      n      |      #      l01  l03
+      +######+######+######+######+
+                       entra-se aqui
+```
+
+### 12.2 A regra (toda à vista)
+1. Uma laje fica deitada enquanto tem as duas pontas em cima de alguma coisa.
+2. Perdida **uma**, essa ponta desce ao chão do andar de baixo, e a laje fica uma **escada**. A lâmina que a segurava já não volta: há pedra no lugar dela.
+3. Perdidas as duas, ou sem chão onde a ponta pousar, ela **parte-se**, e fica o buraco.
+4. O que tombou fica tombado (a regra 5 do NÃO). Uma laje nunca esmaga ninguém: empurra quem está debaixo para o lado que ficou alto.
+
+### 12.3 As ideias, e a suposição que cai
+**A suposição que cai:** abrir um lado é de graça. Cada parede é também um pé, e o que se derruba é a única escada que há.
+- **De que lado se bate.** Bater na lâmina de debaixo da laje fecha-lhe o caminho na cara; do outro lado, dá-lhe um degrau.
+- **Uma escada tapa outra.** A laje de cima, meio caída, fecha o alto da de baixo: tem de cair inteira, e para isso tem de se lhe tirar o chão antes.
+- **Descer também é caminho.** A meio da subida é preciso deixar-se cair um andar.
+
+### 12.4 A solução
+1. Do vão da entrada, por baixo do arco, risque a lâmina do oeste (**l01**). Passe, recolha, e suba os degraus da rocha ao 1º andar.
+2. Risque **l11**, à sua frente. A laje de cima desce a ponta para os seus pés. Recolha e suba por ela até quase ao fim.
+3. Vire-se para trás e risque **l21**. A laje de cima, sem pé e sem chão onde pousar, parte-se. Recolha.
+4. Risque **l22**, ao seu lado, e passe: do outro lado não há chão, e cai-se **um andar**, em cima da laje do leste. Recolha.
+5. Risque **l13** e passe para a coluna do leste. Recolha. Suba os dois lances da rocha, ao 3º andar.
+6. Risque **l33**: a laje do leste desce a ponta para si. Recolha e suba.
+7. No alto dela, risque **l42**: a última laje desce a ponta. Recolha e suba ao alto.
+8. **Puxe a corrente.** A porta cá de baixo abre. Desce-se de um salto pela beira da frente, ou pela boca do abismo (§12.6).
+
+### 12.5 Os erros prováveis
+| o que faz | o que acontece |
+|---|---|
+| risca a da direita da entrada (l03), que é a que está à mão | a laje do leste cai para esse lado, e a passagem do passo 4 já não tem onde pousar |
+| risca l22 antes de l21 | a laje de cima fica meio caída, e tapa o alto da escada em que ele está, até lhe tirar também a outra ponta |
+| risca sempre o que o leva mais alto agora | nunca chega ao alto |
+| não quer derrubar nada | fica no 1º andar |
+| nunca se deixa cair | não há caminho |
+
+### 12.6 O alto: a boca, DENTRO, a mesa dela
+- **A galeria.** No alto, atrás do castelo, um corredor de rocha leva à boca. Na parede dele está o lugar do **achado de DENTRO** (as silhuetas para ler às cegas: `docs/cap6/esbocos/e.png` e `f.png`; prefiro a `e`, três coisas abertas ao
+  meio, cada uma com o que guarda: o que têm em comum é só estar dentro). Todos os que vão à boca passam por ela.
+  **Leitura às cegas dos esboços (25/12):** `e` 76% «dentro», `f` 20% (perdeu para «casa» e «abrigo»). Fica a `e`; no pote, em vez de três bolas (puxam para número), algo que não se conte. **Na parede (25/12):** 85% no PC, 84% no celular.
+- **A boca** está tapada por uma lâmina com frase. Riscada, a pedra que ela segurava desce em degraus até à laje rasa do abismo, e **fica** (marco `boca6`). Desce-se ao lago, e volta-se por ali. Não se acerta nela de baixo, com o castelo de maneira nenhuma.
+- **A escada da boca:** sobe-se e desce-se do lago ao alto. Dos lados não se cai (a borda é a de tudo o que se pisa no abismo, cap. 5), passa-se por baixo onde é alta, e o pé é sólido. Colisão medida do lago e do alto, com ela caída: sem buraco, e do lago chega-se sempre ao alto
+  (`node tools/verify_colisao.mjs --cap6 --sala 91 --marco boca6 --de "-3,0,-4.4"`). A água funda não se pisa, como no cap. 5.
+- **A mesa dela** (segredo, só arte): do alto, uma cornija estreita vai pela parede do oeste até ao canto do sul, por cima do poço. A mesa está no canto. Vê-se da beira do alto, a 12 m, por quem olha para o outro lado do poço; nada a aponta.
+
+### 12.7 Quem cai, e quem fica sem caminho
+- Cair não castiga: aterra-se, e tudo o que se derrubou fica como está. Dentro do castelo cai-se um ou poucos andares; do alto, 22 m, para o poço. **Nenhuma queda leva ao alto** (provado).
+- Na coluna do leste há duas aberturas na grade, sem escada por fora (a do chão e a do 1º andar): salta-se para o poço, e não se volta por elas. **De todas as 8.735 situações se desce à argola** (provado).
+- A argola recusa enquanto a corrente não se puxou, e a recusa levanta o castelo inteiro.
+
+### 12.8 A sorte e a força bruta (medidas)
+- **8.735 situações**, 87 maneiras de ficar o castelo. **Uma só** deixa chegar ao alto; só 411 situações ainda têm saída.
+- Sete riscadas, em 4 ordens (só troca o que não se toca). As outras três lâminas servem para se enganar.
+- **Ao acaso**, de um castelo inteiro até não haver mais caminho: 1 em **1.235**. **À força**, a jogar ao acaso e a recomeçar: ~1.500 h, contra ~20 min de pensar. (Os tempos por gesto são estimativas.)
+- O eco não é preciso; ajuda a deixar uma lâmina aberta atrás de si.
+
+**A régua:** I 3 · O 3 · M 2 · Inf 2 · F 3 = **13**, faixa 4, no pé dela.
+
+### 12.9 A mira
+**Não é preciso mirar para cima.** Cada lâmina da solução acerta-se do andar dela ou do de baixo, a 7,3 m no máximo e com a mira inclinada 21° no máximo (medido nas caixas da sala); o alvo é a pedra inteira, 4,3 × 3,4 m. Atirar do poço para cima não abre outro caminho.
+
+### 12.10 O que a arte não pode mudar
+- O corte: os apoios, os andares, os vãos, as medidas do bloco `SALA`. Nenhuma laje pode parecer rocha, nem rocha laje: hoje são três tons de cinza.
+- Do poço vê-se o castelo inteiro pela grade: que lâmina segura que laje, e o que já tombou.
+- Os três lances da rocha (`lances`): 48,9°, 12 degraus de 30,6 × 26,7 cm, 0,55 m de patamar em cima. O buraco do andar de cima só está sobre a parte alta; por baixo da outra passa a cabeça (1,94 m). Os dois do leste correm um por cima do outro, os dois para o fundo: chega-se em cima, volta-se à frente pelo corredor, e sobe-se o outro.
+- Os buracos por onde passam os lances, os arcos (2 m de vão) e as duas aberturas da grade: por eles passa o dado, e a prova conta com isso.
+- A parede entre a galeria e o castelo, inteira até ao teto: é ela que não deixa acertar na boca de baixo.
+
+### 12.11 O orçamento
+**Feito:** o lugar do achado de DENTRO, a boca que abre por dentro com a volta, o lugar da mesa dela. Sem gema, folha, eco nem furo na planta. **Falta:** a figura do achado (a leitura às cegas) e a arte da mesa.
+
+### 12.12 As escadas, andadas (`tools/verify_c6_escadas.mjs`)
+Pede servidor. Repete o andar do motor nos chãos, muros e bordas da sala, a 60, 30 e 20 quadros, a passo e a correr: os três lances, a subida da frente, o patamar, as seis lajes tombadas para os dois lados, o caminho inteiro da solução com as esquinas, as beiras dos três buracos (rente, e um passo a mais), e a escada da boca do abismo com o lago.
+Falha se alguém fica preso, se cai ao descer andando, se dá um pulo ao subir, ou se a pedra que se vê foge do que se pisa mais do que um degrau. Com `--so lances|lajes1|lajes2|frente|solucao|buracos|boca` corre uma parte.
+
+## 13. s12 · «Papel de Seda» («Última Chamada») · frente e verso · faixa 4 · `tools/verify_c6_papeldeseda.mjs`
+A regra é `src/scene/sedaRegra.js` (a sala e o verificador usam a mesma): a soma sai dos traços do léxico, não de uma lista.
+
+### 13.1 O que se vê
+Entra-se pelo norte, num patamar, por trás de uma folha baixa. Ao meio da sala, cinco folhas de pedra muito finas, em fila, com uma palavra talhada de cada lado. Dá-se a volta à fila pelas duas pontas. De cada lado
+há um braseiro; só o da entrada arde. Por cima da fila, uma viga com uma figura de cada lado: na da entrada, **uma sala com cinco livros**; na do fundo, **um dado entre duas mesas**. No oeste, a porta: **DIZER DOIS VERDADE ENTÃO ABRIR PORTA CONFIRMADO** (diga duas verdades: uma de cada lado).
+
+| folha (da esquerda de quem entra) | 1ª | 2ª | 3ª | 4ª | 5ª |
+|---|---|---|---|---|---|
+| lado da entrada | dado | dois | quatro | mesa | um |
+| lado do fundo | livro | sala | três | pedra | um |
+
+### 13.2 A regra (toda à vista)
+1. Onde está talhada, a folha é tão fina que a luz passa. **Com fogo atrás dela**, vê-se também o talho do outro lado, ao contrário, e os dois juntos leem-se como **uma palavra só**: ou uma palavra nova, ou a de cá, quando a de lá cabe dentro dela, ou riscos que não são palavra. Sem fogo atrás, lê-se só o de cá.
+2. No começo, quem dá a volta lê CINCO na folha do meio, que de um lado diz QUATRO e do outro TRÊS. Nenhum cinco está escrito. E na primeira lê LIVRO, com um DADO atrás que não se nota.
+3. A Troca passa palavras de folha para folha e de lado para lado (a família de sempre: coisa com coisa, número com número), e passa o fogo de um braseiro para o outro.
+4. O NÃO risca a folha **inteira**: os dois lados calam-se. Com o eco, duas folhas.
+
+### 13.3 As ideias, e a suposição que cai
+**A suposição que cai:** o que risquei é o que estou lendo. A folha tem dois lados e um risco só; e o que se lê nela pode não estar escrito em nenhum dos dois.
+- **CINCO não existe na sala.** Só se diz somando, e para somar é preciso fogo atrás da fila inteira.
+- **Com fogo atrás, o resto da frase também soma.** SALA e LIVRO só se leem se a palavra de trás couber nelas: MESA cabe em SALA, DADO em LIVRO, PEDRA nas duas; ao contrário, não.
+- **O outro lado precisa de não somar.** DADO e MESA têm de ser tinta. Logo, só um fogo, e do lado do fundo.
+- **Do outro lado lê-se ao contrário:** a primeira folha de cá é a última de lá.
+- **Antes de riscar, juntar o que sobra.** São quatro palavras a mais, e só dois riscos: têm de acabar nas mesmas duas folhas.
+
+### 13.4 A solução
+O raciocínio: de cá, SALA CINCO LIVRO. Atrás da SALA cabe a MESA sem a mudar, e atrás do LIVRO cabe o DADO; CINCO, com DOIS atrás, é TRÊS. Lido do fundo, dá DADO DOIS MESA. As duas frases cabem nas mesmas três folhas, e só de uma maneira.
+1. Do patamar, risque a folha baixa, passe e recolha.
+2. Com o **EM VEZ DE (4)**, troque LIVRO (1ª, fundo) com MESA (4ª, entrada).
+3. Troque DADO (1ª, entrada) com SALA (2ª, fundo).
+4. Troque DADO (agora na 2ª, fundo) com PEDRA (4ª, fundo).
+5. Troque TRÊS (3ª, fundo) com DOIS (2ª, entrada).
+6. Troque QUATRO (3ª, entrada) com TRÊS (2ª, entrada).
+7. Troque o **fogo** da entrada com o braseiro apagado do fundo.
+8. Com o **NÃO (6)**, risque a **2ª** folha; passe-a para o eco com o **DE NOVO (1)**; com o dado, risque a **5ª**.
+9. De cá lê-se SALA CINCO LIVRO; de lá, DADO DOIS MESA. **Tente abrir.**
+
+Fica assim (entrada | fundo): sala | mesa · × · três | dois · livro | dado · ×. A ordem das trocas é livre.
+
+### 13.5 Os erros prováveis
+| o que faz | o que acontece |
+|---|---|
+| acende o segundo braseiro com o Fogo | o fundo também soma, e lê LIVRO CINCO SALA |
+| apaga o da entrada com o NÃO | gasta um dos dois riscos, e sobra uma folha a falar |
+| põe o DADO na 1ª folha, para o fundo começar por ele | do fundo, a 1ª é a última |
+| arruma um lado e depois o outro | cada troca de um lado muda o que se lê do outro |
+| risca as folhas que lhe sobram de cá | leva com elas uma palavra de que o outro lado precisa |
+
+### 13.6 A gema 3, de sala
+No nicho do sul: **TODOS VER IGUAL CONFIRMADO**. É preciso que a fila diga **o mesmo** lida de cá e de lá. Como de lá se lê ao contrário, a primeira e a última têm de ser iguais; e só o CINCO se faz de duas maneiras.
+1. Troque TRÊS (3ª, fundo) com UM (5ª, fundo); depois DOIS (2ª, entrada) com UM (5ª, entrada). Ficam quatro | um e dois | três.
+2. Troque MESA (4ª, entrada) com SALA (2ª, fundo): fica sala | pedra, que dos dois lados se lê SALA.
+3. **Acenda também** o braseiro do fundo, com o **Fogo (3)**.
+4. Risque a 1ª e a 2ª (o eco e o dado). Dos dois lados lê-se CINCO SALA CINCO, e o nicho abre.
+
+A gema pede os dois fogos, e a porta pede um. Faça-se a gema primeiro ou depois: com a porta aberta, a sala continua a mexer; se for antes, a argola põe tudo no começo.
+
+### 13.7 A sorte e a força bruta (medidas)
+- **345.600** maneiras de deixar a sala. Abrem **3**, que são uma só: o que sobra nas folhas riscadas não se lê.
+- **Ao acaso:** 1 em **115.200**. Quem já percebeu a luz e os dois riscos, e arruma as palavras ao acaso: 1 em **24.000**.
+- **À força:** ~1.500 h, contra ~25 min de pensar (os tempos são estimativas).
+- Acertar um lado não dá o outro: 576 maneiras acertam o da entrada, 144 o do fundo.
+- Nenhuma outra frase verdadeira diante das figuras cabe nos dois lados: a Casa não recusa quem disse a verdade.
+- A gema, ao acaso: 1 em 900.
+
+**A régua:** I 3 · O 3 · M 3 · Inf 2 · F 3 = **14**, faixa 4.
+
+### 13.8 Nunca preso
+**O corpo não é um terceiro risco.** Quem fica dentro de uma folha não a deixa voltar (a regra 4 do NÃO), e com o dado e o eco calava três; as duas que sobravam podiam dizer CINCO CINCO, e abriam o nicho (2.880 maneiras).
+A regra fecha-o: com uma folha à espera de voltar, a Casa não julga. O nicho e a porta esperam que a fila esteja acabada (provado, e jogado).
+
+A argola alcança-se dos dois lados da fila sem riscar nada. A recusa devolve as palavras e os fogos.
+
+### 13.9 O que a arte não pode mudar
+- As palavras à mesma altura e ao mesmo tamanho nos dois lados, e o centro de uma atrás do centro da outra: é o que faz os traços coincidirem.
+- A folha acesa por trás tem de se ver acesa, e o talho de lá tem de se ver tanto como o de cá. Onde se sobrepõem, a luz **não** se soma: senão a palavra incha e não se lê.
+- As figuras: cinco livros dentro de uma sala; um dado e duas mesas. Contam-se de longe. O dado da figura não mostra cinco pontos.
+- Os braseiros atrás da fila, no vão entre duas folhas.
+- **Os desenhos** (medidos no quadro do celular, com a s11 à vista pela porta): eram 104 a 261, são **72 a 179**. O pior é o canto sudeste, a olhar a sala toda: 98 da s12 (as folhas 20, as frases uns 18, o nicho 5, os ecos 4; o resto, uns 50, são a porta com as cinco lâmpadas do aro, os braseiros, a entrada e as paredes), 44 da s11 pela porta, e 37 do dado, da mão e da imagem. Da fila, de perto, são 72 a 139.
+  Para ficar abaixo de 200, a arte pode acrescentar **até 20 desenhos** que se vejam desse canto. Trocar a pedra lisa por pedra trabalhada não conta, se ficar um desenho por material (`Batch`, `kit.bake`). De uma folha só se desenha o lado de onde se olha.
+
+### 13.10 O orçamento
+**Feito:** a gema 3; os últimos ecos do jogo (quatro, dois de cada lado, a olhar as folhas). Sem folha, pensamento nem furo na planta.
+
+**As palavras das folhas** já têm todas achado (`verify_c6_vocabulario.mjs` lê as dez). A versão de 25/12 tinha CHÃO, que nunca foi ensinada. O que se mediu: das palavras de coisa, só CHÃO faz com outra uma terceira (com MESA, SALA; com COISA, PLACA; com CAMINHO, FOGO). Entre
+as ensinadas, os 12 pares que dão palavra devolvem sempre a de cá (SALA com MESA ou PEDRA; LIVRO com DADO, PEDRA ou COISA; PLACA, DADO, GIZ, CHAVE e SINO com COISA; SINO com PLACA; BRASA com PEDRA). A sala passou a usar isso: a palavra de trás tem de caber na da frente. Só os números fazem ainda uma palavra que não está lá.
+
+## 14. O que foi conferido jogando
 - **A caixa do pensamento da s4** (refeita com a linha gasta), medida em 844 × 390 e 740 × 360 (toque) e em 960 × 540: a última linha acaba a 71% da altura da tela, e a caixa começa a 80%.
 - **O caminho inteiro da entrada** (`verify_c6_jogo.mjs --sala altar`): a frase da s16, o altar, o NÃO no dado, o elevador sem a tela «continua», e, da porta da s14, a pé pelo lago até o
   portão, que sobe sem recarregar o jogo. **De um salto, sem andar:** o trecho entre o alto do elevador e a porta da s14.
@@ -641,4 +825,8 @@ Das contas sem saída, a argola faz recomeçar, e fica no mesmo pátio. Entre a 
 - **A s9** (`--sala vistacansada`): a parede vazia à luz, a recusa que devolve os biombos, a solução inteira (três biombos empurrados, o frio aceso com o Fogo, duas riscadas com arremessos de verdade), a saída a pé; depois, a constelação e a
   lousa furo a furo, a gema; e a sala salva já resolvida. A colisão, também resolvida, sem buraco.
 - **A s10** (`--sala malcontado`): a máquina sozinha, a recusa, as cinco batidas da solução com os cortes por arremesso e pelo eco, a máquina que para com a porta aberta, a saída a pé, e a sala salva já resolvida. A colisão, também resolvida.
+- **A s11** (`--sala pescoco`): um engano e a recusa que levanta o castelo, a subida inteira com o teclado e com arremessos de verdade, a corrente, a boca do abismo, a descida ao lago e a volta, o salto do alto para o poço, e a porta.
+  A colisão, também resolvida, sem buraco. No toque e no controle (simulados), duas lâminas.
+- **A s12** (`--sala papeldeseda`): a tinta de cá e a soma de lá, a recusa que devolve as palavras, a gema inteira, o corpo dentro de uma terceira folha (CINCO CINCO, e o nicho fechado), a solução inteira (as trocas e os riscos com arremessos de verdade), a saída a pé, e a sala salva já resolvida. No toque
+  e no controle (simulados): dois riscos, uma troca de palavra e a dos fogos. A colisão, sem buraco.
 - **O motor do ENTÃO e o do NÃO**, depois de aprenderem o corte: `verify_entao_jogo.mjs`, `verify_nao_jogo.mjs` e uma sala do capítulo 5 (`verify_c5_jogo.mjs --sala ferrugem`).

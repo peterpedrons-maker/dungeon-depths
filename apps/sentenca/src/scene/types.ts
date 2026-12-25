@@ -144,6 +144,7 @@ export interface Riscavel {
   junto?(): THREE.Object3D[]; // o que está em volta dela e não disputa a mira (a pedra na prateleira, a mísula): a auto-mira gruda por cima disso
   riscar(on: boolean, onde?: THREE.Vector3): void; // true = deixou de ser (`onde` = por onde o dado ou o eco entrou, na sala); false = voltou
   espera?(on: boolean): void; // (o desenho) ninguém mais a risca, mas há alguém dentro: ela ainda não voltou
+  fina?: boolean; // (docs/cap6/som.md) uma folha de pedra fina, e não uma lâmina: o som dela é mais leve
   pedaco?: boolean; // (docs/cap6/som.md) é só um pedaço do que está dito (o NÃO de dentro da palavra): o som dela é outro, menor
   semPontos?: boolean; // a sala desenha o que sobra dela; o motor não põe o contorno de pontos
 }

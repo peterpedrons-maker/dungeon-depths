@@ -193,6 +193,7 @@ export function createAmbience(cx: AmbienceCtx) {
     // termina no âmbar do Tribunal)
     4: [new THREE.Vector3(0.94, 1.01, 1.03), new THREE.Vector3(0.96, 1.01, 1.01)],
     6: [new THREE.Vector3(1, 1, 1), new THREE.Vector3(1, 1, 1)], // (o capítulo 6 quase não tem cor: o banho do 1 levava os cinzas dele para o roxo)
+    63: [new THREE.Vector3(1, 1, 1), new THREE.Vector3(1, 1, 1)], // (a paleta da s12 do capítulo 6, «Papel de Seda», fundo.ts)
   };
   let lutCh = 1;
   let lutMixOn = false;

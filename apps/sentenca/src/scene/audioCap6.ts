@@ -20,7 +20,7 @@ const parte = (M: Mesa, arq: 'c6_nao' | 'c6_pedra', q: keyof typeof AT, vol: num
 // CONFIRMADO; 'eco' = o eco ficou segurando a riscada. `v` = pela distância; `corpo` = a coisa tem corpo (uma lâmina, uma prateleira), ou é só o que
 // uma frase ou um peso queria dizer
 // (s3) 'somePedaco' e 'voltaPedaco' = só o NÃO de dentro da palavra: a frase continua dita
-export type NaoSom = 'crava' | 'some' | 'volta' | 'espera' | 'conf' | 'eco' | 'somePedaco' | 'voltaPedaco';
+export type NaoSom = 'crava' | 'some' | 'volta' | 'espera' | 'conf' | 'eco' | 'somePedaco' | 'voltaPedaco' | 'someFina' | 'voltaFina'; // (s12: as duas últimas, uma folha fina)
 export function nao(M: Mesa, ev: NaoSom, pan: number, v: number, corpo: boolean) {
   const p = lado(pan, 0.7);
   const k = corpo ? 1 : 0.45;
@@ -45,6 +45,14 @@ export function nao(M: Mesa, ev: NaoSom, pan: number, v: number, corpo: boolean)
       return;
     case 'voltaPedaco':
       parte(M, 'c6_nao', 'volta', 0.44 * v, 2.1, 0, 0.3, p);
+      return;
+    // (s12) uma FOLHA FINA: a mesma laje, mais aguda, curta e leve, sem o corpo grave; a que volta ainda soa um instante, como um prato fino
+    case 'someFina':
+      parte(M, 'c6_nao', 'some', 0.42 * v, 1.62, 0.09, 0, p);
+      return;
+    case 'voltaFina':
+      parte(M, 'c6_nao', 'volta', 0.42 * v, 1.62, 0, 0.3, p);
+      M.s('conta', 0.07 * v, 1.15, 0.02, 0.45, p, 3600);
       return;
     case 'espera':
       parte(M, 'c6_nao', 'espera', 0.75 * v, 1, 0, 0.12, p);
@@ -231,6 +239,17 @@ function maquina10(M: Mesa, key: string, vol: number, pan: number) {
   }
 }
 
+// (s11) a corrente puxada no alto: os elos correm pelo teto, da mão até a parede do sul, cada vez mais longe; um instante, e a porta de sempre abre, 22 m abaixo. `pan` = o lado da porta
+export function portaDeBaixo(M: Mesa, v: number, pan: number) {
+  const p = lado(pan, 0.7);
+  M.abre(3.6);
+  M.t('c5_correntes', 0.3 * v, 0.95, 0, 0.3, 0, 3600, 1.8, 0.7);
+  for (let k = 0; k < 6; k++) M.t('chain_run', (0.3 - 0.038 * k) * v, 0.92 - 0.02 * k, 0.18 + 0.19 * k, 0.3 + 0.11 * k, (p * k) / 5, 3400 - 480 * k, 1.9 + 0.45 * k, 0.3);
+  M.s('locked', 0.16 * v, 0.6, 1.36, 0.9, p, 900);
+  M.s('door_open', 0.42 * v, 0.88, 1.42, 0.95, p, 1100);
+  M.n('cello', 36, 1.6, 0.24 * v, { verb: 0.9, pan: p * 0.5 });
+}
+
 export function cap6(M: Mesa, key: string, v: number, pan: number) {
   if (key.startsWith('lei')) return maquina6(M, key, v, lado(pan, 0.65));
   const p = lado(pan, 0.65);
@@ -291,6 +310,53 @@ export function cap6(M: Mesa, key: string, v: number, pan: number) {
       M.t('juiz_gente', 0.13 * v, 1.1, 0.86, 0.5, p + 0.06, 1700, 1.05, 1.4);
       M.n('voice_oohs', 57, 0.55, 0.085 * v, { fadeIn: 0.35, hold: 0.7, fadeOut: 1.5, verb: 0.7, pan: p - 0.25 });
       M.n('voice_oohs', 64, 0.95, 0.055 * v, { fadeIn: 0.35, hold: 0.5, fadeOut: 1.6, verb: 0.7, pan: p + 0.25 });
+      return;
+    // ── s11 («Pescoço Duro»): uma laje de 5,6 m perde uma ponta (0,9 s): geme, desce como uma ponte e bate no andar de baixo; o castelo inteiro responde, e ela fica
+    case 'lajeTomba':
+      M.abre(2);
+      M.t('c4_viga', 0.3 * v, 0.8, 0, 0.35, p, 900, 0.4, 0.8);
+      M.t('roll', 0.2 * v, 0.7, 0.1, 0.35, p, 420, 0.4, 0.72);
+      P('grande', 0.52, 0.8, 0.8, 0.5);
+      M.s('boom', 0.24 * v, 0.72, 0.8, 0.5, p, 260);
+      P('pousa', 0.3, 0.75, 0.83, 0.45, 2200);
+      M.s('step_rubble_l', 0.08 * v, 1.1, 1.1, 0.5, p, 2600);
+      M.s('step_rubble_r', 0.05 * v, 1.3, 1.45, 0.55, p, 2400);
+      return;
+    // e a que perdeu as duas: racha de um lado ao outro, e os pedaços vão-se no escuro, cada um mais fundo. Nada bate inteiro: não fica laje nenhuma
+    case 'lajeParte':
+      M.abre(2);
+      for (const [k, t] of [0, 0.08, 0.19].entries()) P('pousa', 0.42 - 0.05 * k, 1.5 - 0.18 * k, t, 0.3, 3200, 0.14);
+      M.s('c4_entulho', 0.24 * v, 0.95, 0.22, 0.45, p, 2400);
+      for (let k = 0; k < 5; k++) P('cai', 0.36 - 0.055 * k, 1.12 - 0.07 * k, 0.5 + 0.17 * k + 0.02 * k * k, 0.4 + 0.12 * k, 2200 - 340 * k);
+      return;
+    // a boca do abismo, vista de dentro: a pedra que a lâmina segurava desliza para fora, desce em degraus (o 1º assenta aos 1,0 s, o último, na água, aos 1,6) e fica
+    case 'bocaCai':
+      M.abre(3);
+      P('grande', 0.4, 0.95, 0, 0.5, 900);
+      M.t('roll', 0.3 * v, 0.72, 0.15, 0.55, p, 500, 0.4, 1.35);
+      for (let k = 0; k < 7; k++) P(k % 2 ? 'cai' : 'pousa', 0.46 - 0.035 * k, 1 - 0.045 * k, 1 + 0.1 * k, 0.4 + 0.09 * k, 2400 - 230 * k);
+      M.s('boom', 0.22 * v, 0.7, 1.58, 0.8, p, 240, 0, 9, true);
+      M.t('c5_lago', 0.24 * v, 0.72, 1.58, 0.9, p, 1700, 0.8, 1.25);
+      M.s('c5_longe', 0.2 * v, 0.85, 2.5, 1, p, 1800, 2.28, 1.6, true); // (e a onda bate na outra margem)
+      return;
+    // ── s12 («Papel de Seda»): o fogo está agora atrás das folhas. Cada uma, fina como é, estala ao aquecer, na altura dela, sempre a mesma; por baixo, um fio de luz que se abre e se
+    // vai. É igual com qualquer palavra, qualquer lado: só diz que a luz atravessou. Quando ela sai, a pedra esfria: menos, e sem o fio
+    case 'folhaLuz':
+      M.t('c4_brilho', 0.1 * v, 1.12, 0.12, 0.5, p, 2600, 2.4, 1.7);
+      return;
+    case 'folhaAcende_0':
+    case 'folhaAcende_1':
+    case 'folhaAcende_2':
+    case 'folhaAcende_3':
+    case 'folhaAcende_4': {
+      const i = +key[12];
+      const t = 0.14 + [0.21, 0, 0.34, 0.12, 0.29][i];
+      M.s('conta', 0.12 * v, [1.02, 0.9, 1.1, 0.96, 0.84][i], t, 0.35, p, 3800);
+      parte(M, 'c6_nao', 'nua', 0.09 * v, [2.3, 2.05, 2.5, 2.2, 1.95][i], t, 0.35, p, 4200);
+      return;
+    }
+    case 'folhaApaga':
+      for (let k = 0; k < 3; k++) M.s('conta', (0.06 - 0.015 * k) * v, 0.8 - 0.06 * k, 0.1 + 0.19 * k, 0.35, p + 0.2 * (k - 1), 2200);
       return;
     // ── s9 («Vista Cansada»): o biombo corre uma parada no trilho (0,8 s) e para. Só o grave da pedra lisa, sem arrasto; o fim é que conta: ela encosta, e o trilho de ferro responde
     case 'biombo':
@@ -386,6 +452,11 @@ export function lugar6(M: Mesa, key: string, v: number, pan: number) {
     return;
   }
   switch (key) {
+    // ── (s11) o castelo de cartas: uma lâmina em pé, lá em cima, estala debaixo do peso que segura
+    case 'c6carta':
+      parte(M, 'c6_nao', 'nua', 0.1 * v, 0.6, 0, 0.8, p, 800);
+      M.s('maq_tecla', 0.03 * v, 0.55, 0.12, 0.8, p, 1400);
+      return;
     // ── (s10) o campo: um dos dados grandes assenta na terra, muito fundo e longe
     case 'c6campo':
       M.s('boom', 0.035 * v, 0.6, 0, 0.8, p, 240);

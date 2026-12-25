@@ -125,13 +125,14 @@ export function arDaVisita(ctx: Ctx, laminas: Folha[], canto: { x: number; z: nu
 // (s9) O FOGO É O ASSUNTO: além do crepitar de todos (engine/lights.ts), cada braseiro aceso estala no lugar dele, na altura dele; o que se risca, ou esfria, deixa de estalar.
 // `ouve()`, a cada quadro: o que se calou, o que voltou, o que esfriou sozinho (no escuro da Casa, nada)
 type Fogo = { b: { bowl: THREE.Vector3 }; arde(): boolean; aceso(): boolean };
-export function osFogos(ctx: Ctx, fogos: Fogo[]) {
+// (`leva` = nesta sala a Troca leva o fogo de um para o outro, e já tem o som dela: aqui nenhum esfria sozinho)
+export function osFogos(ctx: Ctx, fogos: Fogo[], leva = false) {
   const ardia = fogos.map((f) => f.arde());
   const era = fogos.map((f) => f.aceso());
   const ouve = () =>
     fogos.forEach((f, i) => {
       const [arde, aceso] = [f.arde(), f.aceso()];
-      const k = arde === ardia[i] ? '' : !arde ? (aceso ? 'fogoCala' : 'fogoMorre') : era[i] ? 'fogoVolta' : ''; // (o que o dado acende já tem o som dele)
+      const k = arde === ardia[i] ? '' : !arde ? (aceso ? 'fogoCala' : leva ? '' : 'fogoMorre') : era[i] ? 'fogoVolta' : ''; // (o que o dado acende já tem o som dele)
       ardia[i] = arde;
       era[i] = aceso;
       if (!k || ctx.dark() > 0 || !ctx.here()) return;
@@ -170,6 +171,65 @@ export function arDoCampo(ecos: number[][], y: number): Ambience {
       { som: 'c6campo', cada: [38, 95], x: 2, y: 2, z: -15, r: 30 },
       ...ecos.map(([x, z], i) => ({ som: 'c6canto', cada: [40 + 9 * i, 100 + 7 * i] as [number, number], x, y: i < 2 ? y + 0.6 : 0.6, z, r: 7 })),
     ],
+  };
+}
+
+// (s11) O POÇO DE 26 m: o som do lugar muda com a altura. No fundo, abafado, e a pedra devolve cada passo; subindo, a sala se abre e começa a ventar; no alto, a boca do abismo. Aberta, por
+// ela entram a queda d'água e o ar de lá, no nível de lá: quem sai por ela já os estava ouvindo. `boca` = onde ela está
+export function arDoCastelo(ctx: Ctx, topo: number, boca: { x: number; z: number }, aberta: () => boolean): Ambience {
+  const N = 11;
+  const h01 = (f: number) => Math.max(0, Math.min(1, f / topo));
+  const quartos = Array.from({ length: N + 1 }, (_, i) => {
+    const u = i / N;
+    return { windTone: 0.05 + 0.17 * u * u, caverna: 0.02 * u * u, verbLP: 1700 + 2900 * u, sizeK: 0.85 + 0.3 * u, nearK: 1 - 0.3 * u, shaft: 0.42 - 0.22 * u, shaftT: 0.13 };
+  });
+  const naBoca = (x: number, z: number, f: number) => (aberta() ? Math.max(0, 1 - Math.hypot(x - boca.x, z - boca.z, f - topo) / 9) : 0);
+  return {
+    size: (_x, _z, f) => 0.42 + 0.48 * h01(f),
+    semMusica: true,
+    quiet: true,
+    get quarto() {
+      return quartos[Math.round(h01(ctx.feetY()) * N)];
+    },
+    wind: (x, z, f) => 0.1 * Math.max(0, (h01(f) - 0.4) / 0.6) ** 1.5 + 0.06 * naBoca(x, z, f),
+    get fontes() {
+      return [
+        { som: 'sopro' as const, x: boca.x, y: topo + 2, z: boca.z, r: 20, v: aberta() ? 0.4 : 0.2 },
+        ...(aberta() ? [{ som: 'queda' as const, x: boca.x, y: topo + 1.5, z: boca.z, r: 15, v: 0.3, lp: 2200 }] : []),
+      ];
+    },
+    raros: [{ som: 'c6carta', cada: [30, 80], x: 0, y: topo - 4, z: boca.z + 4, r: 34, quando: () => ctx.feetY() < topo - 3 }],
+  };
+}
+
+// (s12) AS FOLHAS FINAS: a mais quieta das salas com fogo. Um fogo só, que estala devagar, e os que olham, que de longe em longe se ajeitam, cada um de onde está: como em qualquer outra sala
+// `ouve(fogo atrás de um lado?, folhas riscadas)`, a cada quadro: a luz que passou para trás das folhas, ou que saiu de lá
+export function arDaSeda(ecos: number[][], fogos: Fogo[]): Ambience {
+  return {
+    size: 0.46,
+    semMusica: true,
+    quiet: true,
+    quarto: { windTone: 0.03, caverna: 0, verbLP: 4400, sizeK: 0.9, nearK: 1, shaft: 0.14, shaftT: 0.07 },
+    raros: [
+      ...fogos.map((f, i) => ({ som: `c6brasa_${i}`, cada: [2.6 + 0.4 * i, 7.5 + i] as [number, number], x: f.b.bowl.x, y: f.b.bowl.y, z: f.b.bowl.z, r: 17, quando: f.arde })),
+      ...ecos.map(([x, z], i) => ({ som: 'c6canto', cada: [42 + 9 * i, 105 + 8 * i] as [number, number], x, y: 0.6, z, r: 8 })),
+    ],
+  };
+}
+export function asFolhas(ctx: Ctx, fogos: Fogo[], onde: THREE.Vector3[]) {
+  const de = osFogos(ctx, fogos, true);
+  let antes = fogos.map((f) => f.arde());
+  const longe = (p: THREE.Vector3) => 1 / (1 + (Math.hypot(p.x - ctx.player.pos.x, p.z - ctx.player.pos.z) / 9) ** 2);
+  return (fora: boolean[]) => {
+    de.ouve();
+    const agora = fogos.map((f) => f.arde());
+    const [sobe, desce] = [agora.some((v, i) => v && !antes[i]), agora.some((v, i) => !v && antes[i])];
+    antes = agora;
+    if ((!sobe && !desce) || ctx.dark() > 0 || !ctx.here()) return;
+    const meio = onde[onde.length >> 1];
+    if (!sobe) return ctx.sfx('cap6', 'folhaApaga', meio, longe(meio));
+    ctx.sfx('cap6', 'folhaLuz', meio, longe(meio));
+    onde.forEach((p, i) => !fora[i] && ctx.sfx('cap6', `folhaAcende_${i}`, p, longe(p)));
   };
 }
 

@@ -2895,6 +2895,39 @@ A solução, em cinco batidas:
 
 Por quê: o 4º só recebe do 3º, e a 1ª placa do oeste joga fora o que ele tiver. Com ele vazio ela não faz mal; por isso o oeste faz antes tudo o que tem a fazer.
 
+### Cap. 6, s11 — Pescoço Duro, «Arranha-Céu» (o castelo de cartas; faixa 4; `?cap6=1&ir=pescoco`; `tools/verify_c6_pescoco.mjs`)
+A porta: **ACIMA ABRIR PORTA CONFIRMADO**. Ela abre por uma corrente, no alto do castelo. Riscar uma lâmina abre a passagem **e** larga a laje que ela segurava: sem uma ponta, a laje fica uma escada; sem as duas, parte-se. O que cai não volta.
+
+A solução (o NÃO, face 6; recolha o dado depois de cada passo):
+1. Suba a escada de fora e entre. Risque a lâmina do **oeste**, por baixo do arco, passe, e suba os degraus ao **1º andar**.
+2. Risque a lâmina à sua frente. A laje desce para os seus pés: suba por ela, sem sair do alto.
+3. Vire-se **para trás** e risque a lâmina de lá. A laje de cima parte-se.
+4. Risque a lâmina ao seu lado, no alto da escada, e passe. **Cai-se um andar**, em cima da outra laje. É de propósito.
+5. Risque a lâmina do **leste**, passe, e suba os dois lances de degraus.
+6. No **3º andar**, risque a lâmina à sua frente. A laje desce para si: suba.
+7. No alto dela, risque a lâmina à sua frente. A última laje desce: suba.
+8. **Puxe a corrente.** Salte para o poço pela beira da frente: a porta está aberta.
+
+Por quê: cada parede segura um chão, e o que se derruba é a única escada. A laje do passo 3 tem de cair inteira: meio caída, taparia o alto da escada em que se está. Quem fica sem caminho desce pelas aberturas da coluna do leste e tenta a porta: a recusa levanta tudo.
+
+No alto, também: a **boca «DENTRO»** do abismo (risque a lâmina dela: a pedra que segurava vira escada até ao lago, e fica) e, pela cornija do oeste, a **mesa dela**.
+
+### Cap. 6, s12 — Papel de Seda, «Última Chamada» (a folha de dois lados; faixa 4; `?cap6=1&ir=papeldeseda`; `tools/verify_c6_papeldeseda.mjs`)
+A porta: **DIZER DOIS VERDADE ENTÃO ABRIR PORTA CONFIRMADO** (diga duas verdades). Os dois lados da fila têm de dizer o que a figura por cima mostra: na entrada, **SALA CINCO LIVRO**; no fundo, **DADO DOIS MESA**. Com fogo **atrás** da folha, o talho do outro lado aparece através, e os dois juntos leem-se como uma palavra só.
+As folhas, da esquerda de quem entra (entrada | fundo): dado | livro · dois | sala · quatro | três · mesa | pedra · um | um.
+
+A solução:
+1. Risque a folha baixa do patamar com o **NÃO (6)**, passe, e recolha.
+2. Com o **EM VEZ DE (4)**, cinco trocas: **LIVRO com MESA**; **DADO com SALA**; **DADO com PEDRA**; **TRÊS com DOIS**; **QUATRO com TRÊS**.
+   Tem de ficar: **sala | mesa** · um número e pedra · **três | dois** · **livro | dado** · um e outro número.
+3. Ainda com a Troca, passe o **fogo** do braseiro da entrada para o do fundo. Só um arde.
+4. Com o **NÃO (6)**, risque a **2ª** folha e passe-a para o eco com o **DE NOVO (1)**. Com o dado, risque a **5ª**.
+5. **Tente abrir.**
+
+Por quê: CINCO não está escrito em lado nenhum; só se faz somando (três com dois atrás), e para isso é preciso o fogo do fundo. Com ele, a SALA e o LIVRO também levam a palavra de trás: a MESA cabe na SALA, e o DADO no LIVRO, sem as mudar. O fundo tem de ler só a tinta, por isso não há fogo na entrada. E o risco cala os dois lados: as palavras que sobram têm de estar juntas em duas folhas.
+
+**A gema** (no nicho do sul: TODOS VER IGUAL): do começo, troque o TRÊS do fundo com o UM do fundo da 5ª, o DOIS com o UM da entrada da 5ª, e a MESA com a SALA; acenda **também** o braseiro do fundo com o **Fogo (3)**; risque a 1ª e a 2ª. Dos dois lados lê-se CINCO SALA CINCO.
+
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
 | # | Quando | Glifo | Resposta certa (as outras opções) |

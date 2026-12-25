@@ -11,6 +11,7 @@ import { usePalette } from '../fundo';
 import { makeInscription } from '../inscription';
 import { Kit } from '../kit';
 import { CAP6, planPlace } from '../plan';
+import { bocaDentro } from './c6boca';
 import { portaoPequeno } from './c6portao';
 import type { Box, Ctx, Room } from '../types';
 import { T } from '../../i18n';
@@ -72,7 +73,8 @@ export function buildC5Abismo(ctx: Ctx): Room {
   const kit = new Kit('crypt');
   kit.lively = true;
   const com6 = CAP6 && !!planPlace('Papel em Pé'); // i18n-ok (a chave da sala; sem ?cap6=1, o portão PEQUENO é uma parede com barras, como sempre)
-  const ab = makeAbismo(kit, ctx, { abertas: ['s6'], tampas: com6 ? ['s13', 's14', 's12', 'portao6'] : ['s13', 's14', 's12'], portao: com6 }); // (a porta no fim da varanda dá mesmo na s6)
+  const comBoca = CAP6 && !!planPlace('Pescoço Duro'); // i18n-ok (a chave da sala; sem ela, a boca «DENTRO» é o fundo escuro de sempre)
+  const ab = makeAbismo(kit, ctx, { abertas: ['s6'], tampas: com6 ? ['s13', 's14', 's12', 'portao6', ...(comBoca ? (['boca6'] as const) : [])] : ['s13', 's14', 's12'], portao: com6 }); // (a porta no fim da varanda dá mesmo na s6)
   for (const [id, palavra] of Object.entries(AUTOS_ABISMO) as [BocaId, string][]) {
     const { p, n, h } = TITULOS[id];
     const ins = makeInscription(kit.group, { words: [palavra], x: p.x + n[0] * 0.07, y: p.y, z: p.z + n[1] * 0.07, nx: n[0], nz: n[1], size: CELULA[id] ?? h * 0.95, age: 0.15, seed: 5400 + id.length * 7, chalk: true, longe: TRACO[id] ?? 3.3 }, []);
@@ -107,7 +109,8 @@ export function buildC5Abismo(ctx: Ctx): Room {
   // ══ A DESCIDA ══
   const boxes: Box[] = [];
   const p6 = com6 ? portaoPequeno(kit, ctx, ab, boxes) : null;
-  const calha = descida(ab, p6?.chao);
+  const b6 = comBoca ? bocaDentro(kit, ctx, ab, boxes) : null;
+  const calha = descida(ab, p6 && b6 ? (x, z, pes) => p6.chao(x, z, pes) ?? b6.chao(x, z, pes) : p6?.chao);
   const pinta = riscos(kit, ab, SALA.riscos);
   const cena = cenaDescida(kit, ctx, ab, SALA.cena as Parameters<typeof cenaDescida>[3]);
   kit.bake();
@@ -159,8 +162,9 @@ export function buildC5Abismo(ctx: Ctx): Room {
     fog: { color: '#0a0814', near: 27, far: 39.2 },
     ambient: { color: 0x6e6890, intensity: 1.0 },
     boxes: [...boxes, ...kit.boxes],
-    rects: () => p6?.rects() ?? [],
-    links: p6 ? [p6.link] : undefined,
+    rects: () => [...(p6?.rects() ?? []), ...(b6?.rects() ?? [])],
+    links: p6 ? [p6.link, ...(b6 ? [b6.link] : [])] : undefined,
+    ritmo: b6 ? (x, z, pes) => (b6.sobe(x, z, pes) ? 0.6 : 1) : undefined,
     ambience: lugarDoAbismo(() => !!calha.indo() || cena.emCena()),
     surfaceAt: (x, z) => (fundoY(x, z) < AB.AGUA ? 'water' : 'stone'),
     onStep(_k, x, z) {
@@ -177,6 +181,7 @@ export function buildC5Abismo(ctx: Ctx): Room {
     update(dt, t) {
       kit.tick(dt, t);
       p6?.update(dt);
+      b6?.update(dt);
       FOGOS_S12.on.forEach((on, i) => {
         if (on !== fogos[i]) ab.acende(i, (fogos[i] = on), FOGOS_S12.quieto);
       });

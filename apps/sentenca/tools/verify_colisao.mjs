@@ -15,6 +15,8 @@
 //                 (a Biblioteca: --volta4 --sala 11)
 //   --cap6        o mesmo que --cap5, com as salas do capítulo 6 montadas (?cap6=1)
 //   --volta5      (docs/cap5/puzzles.md §17) o mesmo que --volta4, com ?cap5=1 e o Deslizar: o nicho da gema 4 (O Fogo que Corre: --volta5 --sala 20)
+//   --marco M     com o marco M já dado (docs/cap6: `--marco boca6 --sala 91`, a escada da boca do abismo), e o jogador lá, para a sala se arrumar
+//   --de x,y,z    o jogador começa ali (local da sala), e não na entrada
 // Sai com erro se alguma sala tiver buraco.
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
@@ -31,6 +33,8 @@ const G = opt('--grao') ? +opt('--grao') : undefined; // (o tamanho do montinho,
 const URL0 = opt('--url') ?? process.env.COLISAO_URL ?? 'http://127.0.0.1:5313/';
 const ECO = args.includes('--eco'); // (§223) o marco `eco`: a mesa de luz da Biblioteca só existe depois dele
 const CAP3 = args.includes('--cap3'); // (§192) com as salas do capítulo 3 (só com ?cap3=1 enquanto não está publicado)
+const MARCO = opt('--marco');
+const DE = opt('--de')?.split(',').map(Number);
 const VOLTA5 = args.includes('--volta5');
 const VOLTA4 = VOLTA5 || args.includes('--volta4');
 const CAP6 = args.includes('--cap6'); // as salas do capítulo 6 (?cap6=1, que liga também o 5), na metade B
@@ -59,6 +63,10 @@ if (CAP4) {
   await page.waitForFunction(() => window.__mdd.metade().metade === 1 && !window.__mdd.metade().trocando, null, { timeout: 120000 });
   await page.waitForTimeout(3000);
 }
+if (MARCO) {
+  await page.evaluate(([m, i]) => (window.__mdd.setFlag(m), i && window.__mdd.goto(i - 1)), [MARCO, ONLY]);
+  await page.waitForTimeout(3500);
+}
 const rooms = await page.evaluate(() => window.__mdd.rooms().map((r) => r.n));
 let bad = 0;
 const run = async (label, solved = false) => {
@@ -75,7 +83,7 @@ const run = async (label, solved = false) => {
       }, i);
       await page.waitForTimeout(3500);
     }
-    const r = await page.evaluate(([k, g]) => window.__mdd.colisao(k, { G: g }), [i, G]);
+    const r = await page.evaluate(([k, g, de]) => window.__mdd.colisao(k, { G: g, ...(de ? { start: [{ x: de[0], y: de[1], z: de[2] }] } : {}) }), [i, G, DE]);
     bad += r.player.length + r.die.length;
     console.log(`${rooms[i].slice(0, 35).padEnd(36)}${String(r.cells).padStart(8)} casas ${String(r.player.length).padStart(6)} ${String(r.die.length).padStart(5)}   (${String(r.dieLow.length).padStart(3)})        ${r.ms}`);
     if (DETAIL)

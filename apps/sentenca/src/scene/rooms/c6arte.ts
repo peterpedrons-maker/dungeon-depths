@@ -42,6 +42,8 @@ export class Luz6 {
   uX = { value: new THREE.Vector4() }; // o que a sala quiser (o `extra` dela lê)
   extra = ''; // GLSL: a luz própria da sala, em toda pedra dela (soma em `ex6`)
   pars = ''; // GLSL: o que o `extra` precisa ter declarado; e os uniformes disso
+  antes = ''; // GLSL: o que o `tapa` precisa ter declarado
+  tapa = ''; // GLSL: dentro do laço das linhas de luz, antes da conta: `s6 = ` quanto desta linha (de `a`) chega ao ponto (P, N): os andares da s11
   mais: Record<string, { value: unknown }> = {};
   uDimA = fxDim as { value: number };
   uT = fxClock as { value: number };
@@ -157,7 +159,7 @@ const RUIDO = /* glsl */ `
   float h6(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
   float ru6(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h6(i), h6(i + vec2(1.0, 0.0)), f.x), mix(h6(i + vec2(0.0, 1.0)), h6(i + 1.0), f.x), f.y); }`;
 // (`macia`: a queda larga, a do portão; nas salas ela é curta: perto da frase é claro, a dois metros já é escuro)
-const LUZES = (NL: number, macia = false) => /* glsl */ `
+const LUZES = (NL: number, macia = false, tapa = '') => /* glsl */ `
   uniform vec4 uLa[${NL}]; uniform vec4 uLb[${NL}]; uniform vec4 uLn[${NL}];
   float escrita6(vec3 P, vec3 N){
     float r = 0.0;
@@ -166,13 +168,14 @@ const LUZES = (NL: number, macia = false) => /* glsl */ `
       if (uLb[i].w < 0.002) continue;
       vec3 a = uLa[i].xyz, ab = uLb[i].xyz - a, q = P - a;
       if (dot(q, uLn[i].xyz) < -0.475) continue; // (a lâmina tapa a luz para o lado de lá)
+      ${tapa ? `float s6 = 1.0; ${tapa} if (s6 < 0.01) continue;` : ''}
       float t = clamp(dot(q, ab) / max(dot(ab, ab), 1e-4), 0.0, 1.0);
       vec3 l = ab * t - q;
       float d = max(length(l), 0.05);
       ${macia ? '' : 'd *= d > 0.7 ? mix(1.0, ji, min(1.0, d - 0.7)) : 1.0;'}
       float s = max(0.0, 1.0 - d / uLa[i].w);
       float m = uLn[i].w > 0.5 ? 0.22 + 0.78 * smoothstep(0.1, 0.9, abs(sin(3.14159 * t * uLn[i].w))) : 1.0;
-      r += ${macia ? 's * s' : 's * exp(-0.92 * d)'} * m * uLb[i].w * (0.26 + 0.74 * max(dot(N, normalize(l)), 0.0));
+      r += ${macia ? 's * s' : 's * exp(-0.92 * d)'} * m * uLb[i].w${tapa ? ' * s6' : ''} * (0.26 + 0.74 * max(dot(N, normalize(l)), 0.0));
     }
     return r;
   }`;
@@ -262,7 +265,7 @@ export function pedra6(U: Luz6, o: Pedra6 = {}) {
         varying vec3 vP6; varying vec3 vG6; ${o.geo ? 'varying vec2 vT6; varying vec2 vU6;' : ''} ${o.desfaz ? DESFAZ_PARS : ''}
         uniform mat4 uInv; uniform sampler2D uTx; uniform float uTom; uniform float uLis; uniform float uDimA; uniform float uT; uniform vec4 uRego[${NR}]; uniform vec4 uX; uniform vec3 uTin;
         ${RUIDO}
-        ${LUZES(U.nl, o.macia)}${U.pars}
+        ${U.antes}${LUZES(U.nl, o.macia, U.tapa)}${U.pars}
         ${o.veios ? VEIOS : ''}
         float degrau6(float i, float j){ float l = log2(max(i, 1e-5)) * 1.35 + j; float f = floor(l); return exp2((f + smoothstep(0.36, 0.64, l - f) - j) / 1.35); }`,
       )
@@ -327,7 +330,7 @@ export function pedra6(U: Luz6, o: Pedra6 = {}) {
     };
   }
   m.userData.pedra6 = true;
-  m.customProgramCacheKey = () => `pedra6|${JSON.stringify({ ...o, tom: 0, liso: 0, desfaz: !!o.desfaz, veios: !!o.veios })}|${U.nl}|${U.extra}`;
+  m.customProgramCacheKey = () => `pedra6|${JSON.stringify({ ...o, tom: 0, liso: 0, desfaz: !!o.desfaz, veios: !!o.veios })}|${U.nl}|${U.extra}${U.tapa}`;
   return m;
 }
 

@@ -39,7 +39,7 @@ As **chaves** continuam as da planta; muda só o que aparece na tela.
 - **Cemitério de Elefantes** precisa do campo dos dados de pedra. Se ele sair da s10, a reserva é **Quintal** · Backyard · Patio de Atrás.
 - **Outras reservas:** s1, Papel em Pé · Standing Paper · Papel de Pie. s14, Soleira · Doorstep · Umbral. s15, Ponto Final · Full Stop · Punto Final.
 - **De fora:** «Papel Aceita Tudo» (existe nas três línguas, mas diz por que uma frase se risca) e «Contracapa» na s15 (mandaria olhar o fundo do caderno, onde estão as gemas).
-- As legendas das salas 3 e 4 estão na §7.1, as das salas 5 e 6 na §8, as das salas 7 e 8 na §9, a da 9 na §11 e a da 10 na §12; as das salas 11 a 15 entram com cada sala, quando ela existir.
+- As legendas das salas 3 e 4 estão na §7.1, as das salas 5 e 6 na §8, as das salas 7 e 8 na §9, a da 9 na §11, a da 10 na §12, a da 11 na §13 e a da 12 na §14; as das salas 13 a 15 entram com cada sala, quando ela existir.
 
 ---
 
@@ -143,9 +143,10 @@ A tradução é só para os autores; na tela, só os glifos.
 
 | sala | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| riscam-se | 5 | 5 | 3 | 0 | 2 | 5 | 3 | 3 | 2 | 2 | 2 | 1 | 0 | 0 |
+| riscam-se | 5 | 5 | 3 | 0 | 2 | 5 | 3 | 3 | 2 | 2 | 11 | 1 | 0 | 0 |
 | não se riscam | 0 | 2 | 1 | 0 | 0 | 1 | 1 | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
 
+- **A s11 tem 11** (o castelo tem dez lâminas, e a boca uma): as duas daqui e as nove da §13.1. O que rareia ali são as palavras, andar a andar.
 - **A 11 saiu** (`eu contar n5 sino mem`): SINO é peça da lousa da s3. Os números das outras ficam.
 - **A s4 é lisa:** só a tábua dela. **A s13 e a s14, lisas e mudas:** nem uma linha, para a folha p46 ser verdade.
 - **A s5 prepara a s8:** `eu pequeno mem` (eu era pequeno) tem a forma do que o Contador diz lá, `eu escrivao mem`. E, ao lado do mural da mesma pessoa em três idades, as duas frases da sala se entendem.
@@ -595,3 +596,68 @@ O `enigmista` provou que a gema se deduz sem ESCURO (`puzzles.md` §10.5).
 - **A gramática passa, com uma folga.** Um número sozinho também pode ser nome («o QUATRO diz a verdade», `LINGUA.md`). Mas nenhum cocho tem nome, os cochos são quatro, e a porta da s6 já usa o número sozinho como quantidade.
 - **TODOS seria pior:** as lâminas também dizem coisas, e contariam.
 - **O que cada cocho diz** (`n1 pedra`, `n2 pedra`, `n3 pedra`): o número vem antes da coisa, e é quantidade. Certo.
+
+---
+
+## 13. A sala 11 · «Arranha-Céu» (chave «Pescoço Duro») · 25/12
+
+| | pt | en | es |
+|---|---|---|---|
+| legenda | Sem elevador. | No elevator. | Sin ascensor. |
+
+- **A legenda** responde ao prédio dela, com humor seco. Só diz o que se vê da entrada: uma torre. Reserva: «Nenhuma janela.» / «Not one window.» / «Ni una ventana.»
+- **O título:** DENTRO. A s3 o ensina (o relevo de FORA, sem o NÃO). Não está na porta. É o mesmo da boca do abismo, que dá para o alto desta sala.
+- **Pensamento e folha:** nenhum, como na planta. A mesa dela é só arte: nem uma palavra por cima.
+- **Os rótulos:** «Puxar a corrente» / «Pull the chain» / «Tirar de la cadena» e «Tentar abrir». Certos.
+
+### 13.1 As lâminas do castelo
+Um prédio de paredes finas: ouve-se um pouco de cada andar. **Quanto mais alto, menos palavras,** até quase nada.
+
+| lâmina | andar | glifos (ids) | pt | en | es |
+|---|---|---|---|---|---|
+| l01 | 0 | `eu esperar sino` | Eu espero o sino. | I wait for the bell. | Yo espero la campana. |
+| l03 | 0 | `ele acima eu abaixo` (a 31) | Ele em cima, eu embaixo. | Him above, me below. | Él arriba, yo abajo. |
+| l11 | 1 | `todos ver eu` | Todos me veem. | Everyone sees me. | Todos me ven. |
+| l13 | 1 | `medo ver abaixo boato` (a 32) | Dizem que o medo olha para baixo. | They say fear looks down. | Dicen que el miedo mira hacia abajo. |
+| l21 | 2 | `eu grande agora` | Agora eu sou grande. | I am big now. | Ahora yo soy grande. |
+| l22 | 2 | `alguem lembrar eu` | Alguém se lembra de mim. | Someone remembers me. | Alguien se acuerda de mí. |
+| l32 | 3 | `dizer depois` | Diga depois. | Tell me later. | Dilo después. |
+| l33 | 3 | `ele ir mem` | Ele foi embora. | He left. | Él se fue. |
+| l41 | 4 | `alguem vir` | Alguém vem. | Someone is coming. | Alguien viene. |
+| l42 | 4 | `ninguem dizer` | Ninguém diz. | No one says. | Nadie dice. |
+| boca | o alto | `ninguem dentro` (fica) | Ninguém dentro. | No one inside. | Nadie dentro. |
+
+- **Saíram ACIMA, ABAIXO, IR ACIMA, CAIR e PEDRA das oito que faltavam.** No meio de uma torre pareceriam instruções, e `pedra acima` dizia o que a lâmina segura. Só a 31 e a 32, já aprovadas, falam de alto e baixo.
+- **LONGE e FICAR** também saíram: só foram títulos, sem achado.
+- **Quem sobe pelo caminho certo** lê por último `ninguem dizer` e `ninguem dentro`; na s12, a primeira é `ninguem lembrar`. O silêncio chega aos poucos, sem ninguém o anunciar.
+
+### 13.2 A porta
+`acima abrir porta conf`: Lá em cima abre a porta. Era `abrir porta acima conf`, com as mesmas palavras.
+**Por que mudei:** o que vem depois da coisa diz qual delas é («PEGAR PEDRA PEQUENO», a pequena; `LINGUA.md`). A antiga lia-se «abra a porta de cima», e há mesmo uma abertura no alto, a boca, que não é a porta. A nova tem a forma de
+«PLACA ABRIR PORTA CONFIRMADO»: quem abre vem primeiro.
+
+---
+
+## 14. A sala 12 · «Última Chamada» (chave «Papel de Seda») · 25/12
+
+| | pt | en | es |
+|---|---|---|---|
+| legenda | Todos de pé. | Standing room only. | Todos de pie. |
+
+- **A legenda** são os quatro que estão lá, parados. Conversa com a de Todos Contra Mim (cap. 3, «Todos sentados. Menos eu.»). A provisória («Falem um de cada vez.») encostava nos dois lados que falam.
+- **O título:** DEPOIS (cap. 1, os Nichos). Não está nas folhas, na porta nem no nicho; a ordem das trocas é livre, e por isso não engana. Está numa lâmina de conversa (C8), e fica: o que os autos dizem, ali a Casa confirma. PERTO sai da
+  reserva, porque ainda não tem achado.
+- **As lâminas:** `ninguem lembrar` (a da entrada) e `alguem vir depois conf`, as da §3. Sem mudança.
+- **As palavras das cinco folhas** são o puzzle, do `enigmista`.
+- **Pensamento e folha:** nenhum, como na planta.
+
+### 14.1 A porta
+`dizer n2 verdade seguir abrir porta conf`: Diga duas verdades, então abra a porta. Era `n2 dizer verdade ...`, com as mesmas palavras.
+**Por que mudei:** DOIS está talhado numa folha desta sala, e um número sozinho também é nome: lia-se «o DOIS diz a verdade». Antes da coisa, só pode ser quantidade.
+
+### 14.2 O nicho da gema
+`todos ver igual conf`: Todos veem igual. Fica como estava. TODOS são também os quatro parados, dois de cada lado das folhas.
+
+### 14.3 Os últimos ecos: nenhum texto
+A cena não pede nada. Nem pensamento, nem aviso, nem fala do dado: qualquer frase ali faria o jogador reparar neles, e daí a perguntar por quê é um passo. Que não há mais nenhum, ele descobre na s13, sozinho. A quem fizer a arte e o som: nenhum
+gesto de despedida.

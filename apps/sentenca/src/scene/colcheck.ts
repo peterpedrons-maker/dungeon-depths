@@ -62,7 +62,7 @@ function solidMaterial(m: THREE.Material | undefined): string | null {
   return null;
 }
 
-export function collisionCheck(room: Room, bounds: THREE.Box3, o: { start?: THREE.Vector3[]; G?: number; extra?: Rect[]; trace?: [number, number] } = {}): ColReport {
+export function collisionCheck(room: Room, bounds: THREE.Box3, o: { start?: THREE.Vector3[]; G?: number; extra?: Rect[]; trace?: [number, number]; pes?: (F: number) => void } = {}): ColReport {
   const t0 = performance.now();
   const X0 = bounds.min.x - 0.5;
   const Z0 = bounds.min.z - 0.5;
@@ -119,6 +119,7 @@ export function collisionCheck(room: Room, bounds: THREE.Box3, o: { start?: THRE
         if (dx * dx + dz * dz < (PR - 0.02) * (PR - 0.02)) return true;
       }
     if (room.clampPlayer) {
+      o.pes?.(F); // (a borda de algumas salas depende da altura dos pés, e lê-a do jogador: `ctx.feetY()`)
       cp.set(x, F + 1.6, z);
       room.clampPlayer(cp);
       if (Math.abs(cp.x - x) + Math.abs(cp.z - z) > 0.02) return true;

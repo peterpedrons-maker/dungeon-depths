@@ -191,5 +191,7 @@ export const AUTOS_CAP6: Record<string, string> = {
   'Corrente de Ar': 'com', // (a reserva, se na sala COM parecer mandar andar junto dos ecos: 'perto'; docs/cap6/textos.md §4)
   'Vista Cansada': 'quente', // (conferido: não está em nenhuma frase da sala nem na lousa; tools/verify_c6_vistacansada.mjs)
   'Mal Contado': 'grande', // (conferido: não está na porta, nos cochos nem nas lâminas; tools/verify_c6_malcontado.mjs)
+  'Pescoço Duro': 'dentro', // (o mesmo da boca do abismo, que dá para o alto dela; não é palavra da porta. A s3 o ensina; docs/cap6/textos.md §13)
+  'Papel de Seda': 'depois', // (fecha ANTES e AGORA, do cap. 2; não é palavra das folhas, da porta nem do nicho; docs/cap6/textos.md §14)
 };
 Object.assign(ROOM_AUTOS, AUTOS_CAP6);
