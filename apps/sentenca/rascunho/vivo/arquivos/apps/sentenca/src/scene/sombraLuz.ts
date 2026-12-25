@@ -1,5 +1,5 @@
 // A LUZ E A SOMBRA DA S9 DO CAPÍTULO 6, NA PLACA DE VÍDEO (docs/cap6/puzzles.md §10): a mesma conta de sombraRegra.js, ponto a ponto, com os mesmos números. Os
-// três desenhos que dependem dela: a sombra no chão e nas faixas da parede (`vestir`), e a cal, que só aparece onde nenhum fogo chega (`cal`).
+// dois desenhos que dependem dela: a luz dos fogos na pedra, e a cal, que só aparece onde nenhum fogo chega (`cal`).
 // A LUZ DOS FOGOS na pedra (`NA_PEDRA`, para o `extra` da Luz6) é a mesma conta: não há outra sombra na sala, e nenhuma luz de verdade a desmente (docs/cap6/arte.md).
 // O custo: cada ponto só percorre os fogos que ardem e o que tapa agora (`uNf`, `uNb`), e nem isso onde a face está de costas para o fogo.
 import * as THREE from 'three';
@@ -32,10 +32,11 @@ export class Sombra9 {
   // a conta: `luz9(p)` = a luz que chega ao ponto p (x, z), e a que chegaria sem nada na frente
   static readonly CONTA = /* glsl */ `
     uniform vec3 uF[${NF}]; uniform vec4 uB[${NB}]; uniform vec3 uQ; uniform vec2 uNb;
-    bool tapa9(vec4 r, vec2 a, vec2 d, out float t0){
-      vec2 e = vec2(abs(d.x) < 1e-5 ? 1e-5 : d.x, abs(d.y) < 1e-5 ? 1e-5 : d.y);
-      vec2 u = (r.xy - a) / e, v = (r.zw - a) / e;
-      vec2 lo = min(u, v), hi = max(u, v);
+    // (a divisão é uma só por fogo; o resto são contas de somar e multiplicar)
+    vec4 inv9(vec2 d){ return (1.0 / vec2(abs(d.x) < 1e-5 ? 1e-5 : d.x, abs(d.y) < 1e-5 ? 1e-5 : d.y)).xyxy; }
+    bool tapa9(vec4 r, vec4 a, vec4 v, out float t0){
+      vec4 w = (r - a) * v;
+      vec2 lo = min(w.xy, w.zw), hi = max(w.xy, w.zw);
       t0 = max(max(lo.x, lo.y), 0.0);
       return t0 <= min(min(hi.x, hi.y), 1.0);
     }
@@ -49,7 +50,8 @@ export class Sombra9 {
         s.y += k;
         bool t = false;
         float t0;
-        for (int j = 0; j < nb; j++) if (tapa9(uB[j], a, d, t0)) { t = true; break; }
+        vec4 aa = a.xyxy, v = inv9(d);
+        for (int j = 0; j < nb; j++) if (tapa9(uB[j], aa, v, t0)) { t = true; break; }
         if (!t && uQ.z > 0.5) t = distance(uQ.xy, a + d * corpo9(a, d)) < ${CORPO.toFixed(2)};
         if (!t) s.x += k;
       }
@@ -72,7 +74,8 @@ export class Sombra9 {
         vec2 a = uF[i].xy, d = p - a;
         bool t = false;
         float t0;
-        for (int j = 0; j < nb; j++) if (tapa9(uB[j], a, d, t0) && (P.y < 2.6 || 1.35 + (P.y - 1.35) * t0 < uH[j])) { t = true; break; }
+        vec4 aa = a.xyxy, v = inv9(d);
+        for (int j = 0; j < nb; j++) if (tapa9(uB[j], aa, v, t0) && (P.y < 2.6 || 1.35 + (P.y - 1.35) * t0 < uH[j])) { t = true; break; }
         if (!t && uQ.z > 0.5) { float u = corpo9(a, d); t = distance(uQ.xy, a + d * u) < ${CORPO.toFixed(2)} && (P.y < 2.6 || 1.35 + (P.y - 1.35) * u < 2.6); }
         if (t) continue;
         float q = dot(l, l);
@@ -103,14 +106,6 @@ export class Sombra9 {
     });
     Object.assign(m.uniforms, { uF: this.fogos, uB: this.caixas, uQ: this.corpo, uNb: this.quantos, uK: this.forca, uO: this.origem });
     return share(m);
-  }
-  // a sombra deitada por cima de uma superfície (o chão, a faixa da parede)
-  sobre(forca: number) {
-    return this.faz(
-      /* glsl */ `void main(){ vec2 s = luz9(grao9(vL.xz)); float a = ${forca.toFixed(2)} * (1.0 - s.x / max(s.y, 0.05)) * ${fogFade('vD')}; if (a < 0.01) discard; gl_FragColor = vec4(0.015, 0.015, 0.02, a); }`,
-      {},
-      { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 },
-    );
   }
   // a cal: onde nenhum fogo chega. `mapa` = o desenho (a palavra talhada); sem ele, a malha inteira
   cal(mapa: THREE.Texture | null) {

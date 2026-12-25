@@ -244,8 +244,9 @@ console.log('── as palavras ──');
   check(A.z[0] >= fim8 && A.z[1] <= Z0 - 0.45 && A.paredes.join() === [S.mundo.entrada.x - 0.95, S.mundo.entrada.x + 0.95].join() && A.chao === S.patamar.y, `está no corredor entre as duas salas (z ${A.z.join(' a ')}, a s8 acaba em ${fim8}), nas duas paredes, à vista de quem vem e de quem volta`);
   const [h0, h1] = [A.base, A.letra[0] + A.letra[1] * 0.65];
   check(h0 > 0.6 && h1 < 2.65 && Math.abs((h0 + h1) / 2 - 1.62) < 0.25 && A.letra[0] - A.letra[1] / 2 > A.base + A.alto + 0.08 && A.letra[1] >= 0.4, `à altura dos olhos: do chão, de ${h0} a ${h1.toFixed(2)} m, com a letra de ${A.letra[1]} m`);
-  const larg = A.pedra.length * A.quadro;
-  check(A.pedra.length >= 5 && larg > A.z[1] - A.z[0] + 0.3 && A.pedra.every((h, i) => !i || h < A.pedra[i - 1]) && A.pedra.at(-1) === 0, 'o friso sai cortado nas duas pontas (não acaba); a pedra gasta-se até sumir, e quem anda é igual em todos');
+  // (a figura de 25/12: a mesma pessoa ao pilão nos cinco quadros; o que muda é a árvore atrás dela, e o ano dá a volta)
+  const larg = A.arvore.length * A.quadro;
+  check(A.arvore.join() === 'nua,brotos,cheia,cai,nua' && larg <= A.z[1] - A.z[0] - 0.04, `os cinco quadros inteiros na laje (${larg.toFixed(2)} de ${(A.z[1] - A.z[0]).toFixed(2)} m); a árvore dá a volta ao ano (${A.arvore.join(', ')}), e quem bate o pilão é igual em todos`);
   const arte = readFileSync(new URL('../src/scene/rooms/c6sempre.ts', import.meta.url), 'utf8').split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
   check((arte.match(/words:/g) ?? []).length === 1 && /words: \[S\.palavra\]/.test(arte) && !/nunca|atravessar|light\(|fogo|brasa/i.test(arte), 'ali só há uma palavra, e nem NÃO, nem NUNCA, nem luz, nem fogo');
   check(S.c12.titulo.join(' ') === 'ninguem dizer nome conf' && !S.c12.titulo.some((w) => ['escuro', 'luz', 'fogo', 'ver', 'ler', 'lugar', 'atras'].includes(w)), 'a frase da lousa não diz onde nem como se lê');

@@ -317,11 +317,32 @@ Código: `c6malcontadoArte.ts`. O bloco `SALA`, a regra, o relógio de 12 s, as 
 - **A porta** dá para um fecho frio enquanto a s11 não existe.
 
 ## O custo da s9 e da s10 (desenhos · mil triângulos)
-CUSTOS910
+| vista | custo |
+|---|---|
+| s9, da entrada | 117 · 26,9 |
+| s9, a porta | 70 · 18,5 |
+| s9, a parede do leste | 23 · 17,8 |
+| s9, o meio | 50 · 21,6 |
+| s9, a frase certa, de perto | 64 · 18,5 |
+| s9, a frase certa, de longe | 148 · 66,1 |
+| s9, a constelação | 24 · 18,5 |
+| s9, aberta para a s10, a pior de 67 posições | 236 (sem o corte, 345; 5 posições passam de 200, todas a olhar da ponta do leste para a porta do oeste, com a s8 e a s10 à vista) |
+| s10, da entrada | 100 · 38,3 |
+| s10, o campo, da passarela | 47 · 49,5 |
+| s10, o pátio | 60 a 92 · 37,5 a 52,1 |
+| s10, o campo visto do oeste, com a porta da s9 | 104 · 56,1 |
+| s10, a pior de 58 posições, com a s9 à vista | 172 |
+| s8 vista da s9, a pior de 72 posições | 181 (sem o corte, 280) |
 
 **A sombra ponto a ponto, no celular.** Medido a 844 × 390, sombras baixas, desenho por software (o custo de uma passada da cena):
-TEMPOS910
+| | s9 na forma simples | s9 agora | s6, s7 e s8 |
+|---|---|---|---|
+| a passada toda | 16 a 20 ms | 41 a 47 ms | 59 a 81 ms |
+| só a sombra e a luz dos fogos | 2 a 4 ms | 6 a 11 ms | |
+
+Não ficou mais barata do que era: antes a conta cobria só o chão e as duas faixas, e escurecia; agora é ela que ilumina a sala toda, no lugar das luzes do motor. Baixou-se o que dava sem mudar a regra: percorrem-se só os fogos que
+ardem e o que tapa agora, nada onde a pedra está de costas para o fogo, e uma divisão por fogo em vez de uma por caixa (de cerca de 11 para 9 ms). A sala fica, mesmo assim, abaixo das vizinhas.
 
 ## O que falta (s9 e s10)
 - **Aparelho de verdade:** a sombra ponto a ponto só foi medida em software.
-- **De dentro da s9, com a porta da s10 aberta,** ao pé da parede do sul, veem-se três salas de uma vez.
+- **De dentro da s9, com a porta da s10 aberta,** ao pé da parede do sul, veem-se três salas de uma vez, e cinco posições passam dos 200 desenhos.
