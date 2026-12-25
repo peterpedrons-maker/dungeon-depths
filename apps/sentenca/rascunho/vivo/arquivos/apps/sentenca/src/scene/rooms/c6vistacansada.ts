@@ -108,7 +108,7 @@ export function buildC6VistaCansada(ctx: Ctx): Room {
   }
 
   // ══ O ACHADO DE SEMPRE ══ no corredor que vem da s8, antes da porta: a frase desta sala pede a palavra (c6sempre.ts)
-  boxes.push(...achadoSempre(kit, SALA.sempre as Sempre, M.rocha, M.clara, 7380));
+  boxes.push(...achadoSempre(kit, SALA.sempre as Sempre, 7380));
 
   // ══ AS FAIXAS LISAS ══ a do oeste, dos dois lados da porta (a linha dela), e a do leste (as três linhas brancas)
   const faixaZ: [number, number][] = [[SALA.mundo.saida.z + 1.15, Z1 - 0.3], [Z0 + 0.3, SALA.mundo.saida.z - 1.15]];

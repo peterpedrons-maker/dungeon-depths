@@ -565,16 +565,12 @@ Fiz eu; falta a de alguém de fora.
 ### 11.1 A frase da porta (do `enigmista`; sem mudança)
 `acender fogo seguir nunca abrir porta conf`: Acenda o fogo, então nunca abra a porta. A que abre: `sempre abrir porta conf`, Sempre abra a porta.
 - **A gramática está certa.** As duas metades são ordens; NUNCA e SEMPRE vêm antes do verbo, no lugar do NÃO. São 8 símbolos, mais que os 6 de costume, mas nunca se leem todos de uma vez.
-- **NUNCA e SEMPRE ainda não têm achado.** Nenhuma sala antes desta mostra a palavra NUNCA. SEMPRE só foi o título de Ninguém em Casa (cap. 3), sem figura. O verificador as deixa passar dizendo que a s3 as ensina, mas a s3 só tem SEM e FORA.
-  O NÃO reconhece-se; o que sobra, não. **A decidir com o `enigmista`,** antes de o capítulo abrir. Proposta: um relevo com figura de SEMPRE no corredor da 8 para a 9, com a mesma pessoa fazendo a mesma coisa em três quadros iguais. Só SEMPRE:
-  o NÃO na frente, ele já sabe tirar e pôr desde a s3.
+- **SEMPRE tem achado (25/12):** um friso com figura nas duas paredes do corredor da 8 para a 9, o único caminho até aqui (`src/scene/rooms/c6sempre.ts`; `puzzles.md` §10.0). Só a palavra SEMPRE: que NUNCA é o
+  avesso dela, ele deduz, como em SEM e FORA. `tools/verify_c6_vocabulario.mjs` exige o achado.
 
-### 11.2 A frase da lousa: proponho trocar
-No jogo: `escuro dizer nome conf` (O escuro diz o nome). A gramática está certa e as palavras já se leem.
-- **Diz demais.** A porta não mostra frase nenhuma, e quem chega procura onde ler. Encontra uma afirmação com CONFIRMADO: é no escuro que se lê. É a ideia da sala inteira, e não só a da gema. A sombra do corpo dele já a mostra, de graça.
-- **Proposta: `ninguem dizer nome conf`** (Ninguém diz o nome). Troca só a primeira palavra e continua a ser verdade: o nome é o que não está escrito. Só se entende depois de achar as linhas partidas.
-- **Reserva: `n2 nome conf`** (Dois nomes), que só diz o que cabe na lousa.
-- O `enigmista` decide: tem de ver se a gema ainda se acha sem a palavra ESCURO. As duas faixas lisas, os dois grupos e as duas palavras da lousa continuam à vista.
+### 11.2 A frase da lousa: trocada (25/12)
+`ninguem dizer nome conf` (Ninguém diz o nome). Era `escuro dizer nome conf`, que entregava a ideia da sala inteira a quem chegava. O nome é o que não está escrito: só se entende depois de achar as linhas partidas.
+O `enigmista` provou que a gema se deduz sem ESCURO (`puzzles.md` §10.5).
 
 ---
 

@@ -14052,4 +14052,6 @@ Na tela, «Pé Ante Pé» e «Nó na Garganta». Links: `?cap5=1&ir=quasesemsom`
   apagar-se, para a gema não se perder.
 - **s10 «Mal Contado» («Cemitério de Elefantes»), faixa 4:** uma máquina de quatro cochos (`contaRegra.js`) que o jogador só pode cortar; cinco batidas, sempre as mesmas. O campo dos dados de
   pedra visto da passarela: ninguém os compara com a Casa.
-- **Falta:** textos, sons, arte, e medir a sombra da s9 no celular. Verificadores: `verify_c6_vistacansada.mjs`, `verify_c6_malcontado.mjs`.
+- **SEMPRE com figura** no corredor da 8 para a 9 (`rooms/c6sempre.ts`): NUNCA, na porta da s9, é NÃO + SEMPRE, e o jogo só tinha SEMPRE num título. O capítulo 6 ganhou o verificador de língua que
+  os capítulos 1 a 4 têm (`verify_c6_vocabulario.mjs`); o 5 ainda não tem um.
+- **Falta:** a arte, e medir a sombra da s9 no celular. Textos: `docs/cap6/textos.md` §§11 e 12; sons: `docs/cap6/som.md` §14. Verificadores: `verify_c6_vistacansada.mjs`, `verify_c6_malcontado.mjs`.
