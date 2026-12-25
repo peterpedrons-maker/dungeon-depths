@@ -1127,7 +1127,7 @@ async function pescoco() {
   ok(await risca('l01', 3, Z, -5.6, Y(0) + 1.6, Z, Y(0)), 's11: por baixo do arco, a lâmina do oeste');
   await ate3(-4.8, Z, Y(0), -8, Z, 'x < -6', 'passa-se por ela');
   await recolhe(6);
-  await ate3(-7.4, -13.4, Y(0), -7.4, -18, `pes > ${Y(1) - 0.05}`, 'o lance da rocha');
+  await ate3(-7.4, -12.4, Y(0), -7.4, -18, `pes > ${Y(1) - 0.05}`, 'o lance da rocha');
   ok(await risca('l11', -6.3, Z, -5.6, Y(1) + 1.6, Z, Y(1)), 's11: a lâmina do 1º andar');
   await lajes('010000', 'a laje desce a ponta do oeste');
   await foto('s11_escada');
@@ -1144,8 +1144,8 @@ async function pescoco() {
   ok(await risca('l13', 3, Z, 5.6, Y(1) + 1.6, Z, Y(1)), 's11: a lâmina do leste');
   await ate3(4.8, Z, Y(1), 9, Z, 'x > 6', 'para a coluna do leste');
   await recolhe(6);
-  await ate3(7.4, -14.1, Y(1), 7.4, -18, `pes > ${Y(2) - 0.05}`, 'o lance de trás');
-  await ate3(7.4, -14.3, Y(2), 7.4, 0, `pes > ${Y(3) - 0.05}`, 'o lance da frente');
+  await ate3(7.4, -12.4, Y(1), 7.4, -18, `pes > ${Y(2) - 0.05}`, 'o lance de baixo');
+  await ate3(7.4, -12.4, Y(2), 7.4, -18, `pes > ${Y(3) - 0.05}`, 'o de cima');
   ok(await risca('l33', 6.3, Z, 5.6, Y(3) + 1.6, Z, Y(3)), 's11: a lâmina do 3º andar');
   await lajes('013020', 'a laje do leste fica escada');
   await recolhe(6);

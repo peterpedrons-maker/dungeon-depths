@@ -32,14 +32,14 @@ for (const [k, i] of J.fixos) {
   const poe = (x0, x1, z0, z1) => x1 - x0 > 0.01 && z1 - z0 > 0.01 && fixas.push([x0, Y(k) - S.laje, z0, x1, Y(k), z1]);
   if (!f) poe(XS[i], XS[i + 1], ZB, ZF);
   else {
-    const [, , a, b, p, q] = f;
-    poe(XS[i], a, ZB, ZF), poe(b, XS[i + 1], ZB, ZF), poe(a, b, ZB, Math.min(p, q)), poe(a, b, Math.max(p, q), ZF);
+    const [, , a, b, , q, , h] = f;
+    poe(XS[i], a, ZB, ZF), poe(b, XS[i + 1], ZB, ZF), poe(a, b, ZB, Math.min(h, q)), poe(a, b, Math.max(h, q), ZF);
   }
 }
 const noLance = ([k, , , , p, q], z) => Y(k) + (S.andar * (z - p)) / (q - p);
-for (const l of S.lances) for (let s = 0; s < 8; s++) {
-  const [u, v] = [l[4] + ((l[5] - l[4]) * s) / 8, l[4] + ((l[5] - l[4]) * (s + 1)) / 8];
-  fixas.push([l[2], Y(l[0]) + (S.andar * (s + 1)) / 8 - 0.5, Math.min(u, v), l[3], Y(l[0]) + (S.andar * (s + 1)) / 8, Math.max(u, v)]);
+for (const l of S.lances) for (let s = 0; s < l[6]; s++) {
+  const [u, v] = [l[4] + ((l[5] - l[4]) * s) / l[6], l[4] + ((l[5] - l[4]) * (s + 1)) / l[6]];
+  fixas.push([l[2], Y(l[0]) + (S.andar * (s + 1)) / l[6] - 0.5, Math.min(u, v), l[3], Y(l[0]) + (S.andar * (s + 1)) / l[6], Math.max(u, v)]);
 }
 J.el.forEach((l, k) => l.forEach((t, j) => {
   const [x, y1] = [XS[j + 1], Y(k + 1) - S.laje];
@@ -78,7 +78,7 @@ const olhos = (L, s) => {
     const [k, i] = s.slice(1).split(',').map(Number);
     const o = [];
     for (const u of [0.12, 0.5, 0.88]) for (const z of zs) o.push([XS[i] + (XS[i + 1] - XS[i]) * u, Y(k) + 1.6, z]);
-    for (const l of S.lances) if (l[1] === i && (l[0] === k || l[0] === k - 1)) for (const u of [0.25, 0.5, 0.75]) o.push([(l[2] + l[3]) / 2, noLance(l, l[4] + (l[5] - l[4]) * u) + 1.6, l[4] + (l[5] - l[4]) * u]);
+    for (const l of S.lances) if (l[1] === i && (l[0] === k || l[0] === k - 1)) for (const u of [0.1, 0.25, 0.4, 0.5, 0.6, 0.75, 0.9]) o.push([(l[2] + l[3]) / 2, noLance(l, l[4] + (l[5] - l[4]) * u) + 1.6, l[4] + (l[5] - l[4]) * u]);
     return o;
   }
   if (s[0] === 'd') {
@@ -153,6 +153,13 @@ console.log('── a planta ──');
   check(p && p.x === S.mundo.origem[0] && p.z === S.mundo.origem[1] && p.y === S.planta.nivel, 'a sala está onde a planta a pôs');
   check(Math.abs(TOPO - 22) < 0.01, `o alto fica a ${TOPO.toFixed(2)} m do chão, à altura da boca do abismo (-121)`);
   check(S.laminas.filter((l) => l.id !== 'boca').every((l) => { const [k, b] = [+l.id[1], +l.id[2]]; return J.el[k][b - 1] === 'r' && l.c === XS[b] && Math.abs(l.y0 - Y(k)) < 0.011; }) && S.laminas.length === RISC.length + 1, `as ${RISC.length} lâminas do bloco são as do corte, no lugar delas`);
+}
+for (const [k, , a, b, p, q, n, f] of S.lances) {
+  const [corre, sobe] = [Math.abs(q - p), S.andar / n];
+  const cabeca = S.andar - S.laje - (S.andar * Math.abs(f - p)) / corre;
+  const [cima, pe] = [Math.min(q - ZB, ZF - q), Math.min(p - ZB, ZF - p)];
+  const graus = (Math.atan2(S.andar, corre) * 180) / Math.PI;
+  check(graus <= 50 && sobe <= 0.32 && cabeca >= 1.72 && cima >= 0.5 && pe >= 0.5 && b - a >= 1.2, `o lance do ${k}º andar: ${graus.toFixed(1)}°, ${n} degraus de ${(sobe * 100).toFixed(1)} × ${((corre / n) * 100).toFixed(1)} cm; à cabeça ficam ${cabeca.toFixed(2)} m, em cima ${cima.toFixed(2)} m, ao pé ${pe.toFixed(2)} m`);
 }
 console.log('── a solução ──');
 const T = abre(J, 'p', meta, { max: 400000, passagem, vista });

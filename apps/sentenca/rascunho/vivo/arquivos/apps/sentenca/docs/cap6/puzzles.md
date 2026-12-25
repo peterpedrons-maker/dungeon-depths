@@ -708,11 +708,16 @@ alto  +######+------+      +######+
 ### 12.10 O que a arte não pode mudar
 - O corte: os apoios, os andares, os vãos, as medidas do bloco `SALA`. Nenhuma laje pode parecer rocha, nem rocha laje: hoje são três tons de cinza.
 - Do poço vê-se o castelo inteiro pela grade: que lâmina segura que laje, e o que já tombou.
+- Os três lances da rocha (`lances`): 48,9°, 12 degraus de 30,6 × 26,7 cm, 0,55 m de patamar em cima. O buraco do andar de cima só está sobre a parte alta; por baixo da outra passa a cabeça (1,94 m). Os dois do leste correm um por cima do outro, os dois para o fundo: chega-se em cima, volta-se à frente pelo corredor, e sobe-se o outro.
 - Os buracos por onde passam os lances, os arcos (2 m de vão) e as duas aberturas da grade: por eles passa o dado, e a prova conta com isso.
 - A parede entre a galeria e o castelo, inteira até ao teto: é ela que não deixa acertar na boca de baixo.
 
 ### 12.11 O orçamento
 **Feito:** o lugar do achado de DENTRO, a boca que abre por dentro com a volta, o lugar da mesa dela. Sem gema, folha, eco nem furo na planta. **Falta:** a figura do achado (a leitura às cegas) e a arte da mesa.
+
+### 12.12 As escadas, andadas (`tools/verify_c6_escadas.mjs`)
+Pede servidor. Repete o andar do motor nos chãos, muros e bordas da sala, a 60, 30 e 20 quadros, a passo e a correr: os três lances, a subida da frente, o patamar, as seis lajes tombadas para os dois lados, o caminho inteiro da solução com as esquinas, as beiras dos três buracos (rente, e um passo a mais), e a escada da boca do abismo com o lago.
+Falha se alguém fica preso, se cai ao descer andando, se dá um pulo ao subir, ou se a pedra que se vê foge do que se pisa mais do que um degrau. Com `--so lances|lajes1|lajes2|frente|solucao|buracos|boca` corre uma parte.
 
 ## 13. s12 · «Papel de Seda» («Última Chamada») · frente e verso · faixa 4 · `tools/verify_c6_papeldeseda.mjs`
 A regra é `src/scene/sedaRegra.js` (a sala e o verificador usam a mesma): a soma sai dos traços do léxico, não de uma lista.

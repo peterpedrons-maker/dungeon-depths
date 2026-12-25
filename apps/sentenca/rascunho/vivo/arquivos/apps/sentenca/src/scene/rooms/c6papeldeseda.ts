@@ -18,6 +18,7 @@ import { makeGemNiche } from '../firegrid';
 import { trocaPalavras, type Inscription } from '../inscription';
 import { WORDS } from '../../story/lexicon';
 import { abre, comeco, fazSoma, igual, leitura, type Lado, type Seda } from '../sedaRegra';
+import { usePalette } from '../fundo';
 import { solido } from './c4kit';
 import { olhaPara } from './c5kit';
 import { pelaPorta, semCostas } from './c6corte';
@@ -76,6 +77,7 @@ const APAGA = 0.9; // s: a mesma frase dos dois lados, parada
 
 export function buildC6PapelDeSeda(ctx: Ctx): Room {
   comeca6();
+  const PALETA = { de: usePalette(63), para: 63, k: 0 };
   const kit = new Kit(TEMA6);
   const A = comecaS12(SALA);
   const M = { rocha: A.rocha };
@@ -129,6 +131,8 @@ export function buildC6PapelDeSeda(ctx: Ctx): Room {
     // (o brilho no ar, em cinza e fraco: em laranja, na pedra escura, fazia quadrados castanhos)
     for (const o of kit.group.children.slice(antes)) if ((o as THREE.Sprite).isSprite && o.renderOrder === 3) (o as THREE.Sprite).material.color.set(0x5c5a58);
     // (as cinco brasas, num desenho só, como na s9)
+    // (e a pedra dele em cinza, como a das outras salas)
+    pecasEmCinza(kit.group.children.slice(antes).filter((o) => (o as THREE.Mesh).isMesh && (o as THREE.Mesh).geometry.type !== 'DodecahedronGeometry'), 0.9, 0.5);
     const brasas = kit.group.children.slice(antes).filter((o) => (o as THREE.Mesh).geometry?.type === 'DodecahedronGeometry') as THREE.Mesh[];
     if (brasas.length) {
       const g = mergeGeometries(brasas.map((o) => (o.updateMatrix(), o.geometry.clone().applyMatrix4(o.matrix))));
@@ -295,6 +299,7 @@ export function buildC6PapelDeSeda(ctx: Ctx): Room {
 
   return {
     chapter: 6,
+    paleta: () => PALETA, // (arte: os tons do fogo na pedra fina)
     name: 'Papel de Seda', // i18n-ok (a chave da sala: a tela traduz com roomTitle)
     subtitle: T('Todos de pé.', 'Standing room only.', 'Todos de pie.'), // (narrador, docs/cap6/textos.md §14: os que estão lá; nada das folhas nem do que vem depois)
     theme: TEMA6,

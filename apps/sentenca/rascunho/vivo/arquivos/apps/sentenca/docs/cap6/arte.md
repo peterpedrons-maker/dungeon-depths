@@ -1,5 +1,7 @@
 # Capítulo 6 · Atravessar · a arte (quadro de estilo, proposta do `cenografo`)
 
+> **Sala 11 aprovada pelo Pedro em 25/12** («Ficou ótimo, só tenha certeza das escadas não estarem bugadas»). As escadas foram simuladas a 60, 30 e 20 quadros (ninguém preso, sem pulo); os três lances da rocha ficam menos íngremes (enigmista).
+
 > **A arte da s6 «Corrente de Ar» e do elevador da s5 APROVADA pelo Pedro (24/12, «está ótimo»): não mexer.** O mural da s5, refeito, aprovado em 25/12: não mexer.
 
 > **A arte das salas 7 «Letra Miúda» e 8 «Lá no Fundo» APROVADA pelo Pedro (25/12): não mexer sem pedido dele.**
@@ -376,6 +378,27 @@ Código: `c6pescocoArte.ts` (a pedra, a luz, o castelo, as lajes, a corrente, a 
 
 Os triângulos da tabela, menos os da entrada, do alto, da figura e da mesa, são de antes do corte do entulho e do alto: agora são menos.
 
+## s12 · Papel de Seda
+Código: `c6papeldesedaArte.ts`. O bloco `SALA`, a regra, as colisões e os textos não mudaram.
+**Intenção:** um quarto de pedra quieto, com cinco folhas de pé. A folha acesa é a única coisa quente da sala, e é para ela que se olha.
+- **A folha.** A mesma pedra dos dois lados, de beira lascada. Com fogo atrás, acende por dentro: o miolo claro, a beira e o pé mais grossos, fibras. Sem fogo atrás, é cinza. As cinco são iguais: a luz só diz onde está o fogo.
+- **O talho.** Com fogo atrás, o de cá e o de lá são o mesmo desenho, com a mesma força, e onde se sobrepõem fica o mais claro dos dois (não a soma). A tinta não se desenha por baixo, para o de cá não ganhar contorno.
+- **A luz dos fogos é conta:** passa pelos vãos, quase nada através das folhas, e desenha a fila no chão e nas paredes. Riscada uma folha, a luz entra por ali. Nenhuma luz de verdade toca a pedra.
+- **As figuras da viga,** em relevo raso: cinco livros abertos numa sala em corte, com a porta num canto; um dado entre duas mesas (a face de um ponto; as outras lisas). A luz delas é a mesma com fogo e sem ele.
+- **Riscada,** a folha abre-se em onda e deixa a beira em pontos, como as lâminas. Os talhos não ficam.
+- **O que se gastou:** o chão, mais claro onde se fica em pé dos dois lados da fila e onde se dá a volta.
+- **Os ecos** têm quase o dobro dos pontos, para se lerem como gente parada. O lugar e o gesto são os mesmos.
+
+| vista | desenhos · mil triângulos (PC) | celular (844 × 390) |
+|---|---|---|
+| do patamar | 59 · 24,0 | 66 |
+| a fila, da entrada | 48 · 22,1 | 50 |
+| a fila, do fundo | 97 · 54,8 | 105 |
+| do canto sudeste (a pior) | 144 · 55,8 | 144 |
+| uma folha riscada, do fundo | 110 · 56,2 | |
+
+É a passada da cena, sem a do dado e da mão. Do canto sudeste, 86 a 94 são da s12 (eram 89 na forma simples, no mesmo ponto).
+
 ## O que falta (s9 e s10)
 - **Aparelho de verdade:** a sombra ponto a ponto só foi medida em software.
 - **De dentro da s9, com a porta da s10 aberta,** ao pé da parede do sul, veem-se três salas de uma vez, e cinco posições passam dos 200 desenhos.
@@ -393,3 +416,7 @@ precisa. Nenhuma lâmina mudou de comprimento.
 - **Do alto, a olhar o poço todo,** a s10 e a s11 juntas dão 201 a 205 desenhos.
 - **Aparelho de verdade:** a sala só foi medida em software; o shader da luz percorre 24 linhas de luz.
 - **A grade** quase não se vê contra o escuro dos andares, do poço: lê-se de perto.
+
+## O que falta (s12)
+- **Aparelho de verdade:** só medida em software.
+- **De longe, no celular,** os cinco livros contam-se bem, mas leem-se mais como placas claras do que como livros.

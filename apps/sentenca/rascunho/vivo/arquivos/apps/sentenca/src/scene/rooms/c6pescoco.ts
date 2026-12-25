@@ -27,7 +27,7 @@ import { T } from '../../i18n';
 // ── A SALA (o verificador LÊ este bloco: JSON puro entre `const SALA = ` e `; // fim da SALA`; mude os dois juntos) ──
 // Coordenadas LOCAIS: x para o leste, z negativo para o norte; no mundo, x = 46 + x e y = 128 + z (src/scene/planta_cap6.json). y 0 = o chão (-143).
 // `castelo`: o corte da torre, de quem olha para o norte (cartasRegra.js); `xs` = onde está cada apoio; `base` = o chão do andar 0; `andar` = a altura de um; `z` = do fundo à
-// frente. `laminas` = l<andar><apoio>, com as frases (docs/cap6/textos.md §13.1), e a da boca. `lances` = os degraus da rocha: [andar, vão, x0, x1, z do pé, z do alto]. `janelas` = por onde
+// frente. `laminas` = l<andar><apoio>, com as frases (docs/cap6/textos.md §13.1), e a da boca. `lances` = os degraus da rocha: [andar, vão, x0, x1, z do pé, z do alto, quantos degraus, onde começa o buraco do andar de cima] (os dois do leste, um por cima do outro). `janelas` = por onde
 // se salta para o poço (só se sai: [andar, x0, x1]); `entrada` = o vão da frente por onde se entra.
 const SALA = {
   "sala": "Pescoço Duro",
@@ -44,7 +44,7 @@ const SALA = {
   },
   "xs": [-8,-5.6,0,5.6,8], "base": 3.65, "andar": 3.67, "z": [-16.4,-12], "laje": 0.3,
   "final": [0,1,3,0,2,2],
-  "lances": [[0,0,-8,-6.8,-14.2,-15.8],[1,3,6.8,8,-14.6,-16],[2,3,6.8,8,-13.8,-12.4]],
+  "lances": [[0,0,-8,-6.8,-12.65,-15.85,12,-13.9],[1,3,6.8,8,-12.65,-15.85,12,-13.9],[2,3,6.8,8,-12.65,-15.85,12,-13.9]],
   "entrada": [2,3.6,2.8],
   "janelas": [[0,5.9,7.7],[1,5.9,7.7]],
   "subida": {"rect":[1.6,-12,4,-10.4],"pe":-5.1,"n":13},
@@ -147,16 +147,15 @@ export function buildC6Pescoco(ctx: Ctx): Room {
     };
     if (!furo) P(XS[i], XS[i + 1], ZB, ZF);
     else {
-      const [, , a, b, p, q] = furo;
-      const [z0, z1] = [Math.min(p, q), Math.max(p, q)];
+      const [, , a, b, , q, , f] = furo; // (só por cima da parte alta: na de baixo passa a cabeça)
+      const [z0, z1] = [Math.min(f, q), Math.max(f, q)];
       P(XS[i], a, ZB, ZF);
       P(b, XS[i + 1], ZB, ZF);
       P(a, b, ZB, z0);
       P(a, b, z1, ZF);
     }
   }
-  const lances = SALA.lances.map(([k, , a, b, p, q]) => {
-    const n = 8;
+  const lances = SALA.lances.map(([k, , a, b, p, q, n]) => {
     for (let s = 0; s < n; s++) {
       const [u, v] = [p + ((q - p) * s) / n, p + ((q - p) * (s + 1)) / n];
       const y = Y(k) + (SALA.andar * (s + 1)) / n;
@@ -419,7 +418,7 @@ export function buildC6Pescoco(ctx: Ctx): Room {
     rects: () => [...rects, ...grade, ...lams.flatMap((l) => l.rects()), ...aBoca.rects(), ...kit.rects, ...door.rects(doorK > 0.9), ...entrance.rects()],
     clampPlayer: prende,
     leva: (dt, _q, x, z, pes) => empurra(dt, x, z, pes),
-    ritmo: (x, z, pes) => (z <= ZF && z >= ZB && lances.some((l) => x >= l.a && x <= l.b && z >= l.z0 && z <= l.z1 && Math.abs(l.y(z) - pes) < 0.7) ? 0.45 : 1),
+    ritmo: (x, z, pes) => (z <= ZF && z >= ZB && lances.some((l) => x >= l.a && x <= l.b && z >= l.z0 && z <= l.z1 && Math.abs(l.y(z) - pes) < 0.7) ? 0.6 : 1),
     clampDie(p, vel, e, R) {
       const bate = (axis: 'x' | 'y' | 'z', v: number, sgn: 1 | -1) => {
         p[axis] = v;
