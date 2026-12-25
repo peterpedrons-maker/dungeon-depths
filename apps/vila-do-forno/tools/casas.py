@@ -1,6 +1,6 @@
 # O INTERIOR DAS CASAS (cenário original), uma sala por vez, aberta na frente como uma casa de boneca
 #   blender -b --factory-startup -P casas.py -- 2 48 $PWD/k.exr casa=heroi && python3 post.py k.exr 2 k && python3 empacota.py k casa_heroi
-#   (ou `bash casas.sh`, que faz todas). As salas: heroi, tome, ola, pier, forno, jatoba, pinho
+#   (ou `bash casas.sh`, que faz todas). As salas: heroi, tome, ola, pier, forno, jatoba, pinho, cira, anselmo
 # A sala é um retângulo alinhado com o mundo: x de -a a a, y de -b a b. As paredes do fundo são a da ESQUERDA ('e', em x=-a) e a da DIREITA ('d', em y=b).
 # A porta fica na frente, no lado para onde a casa olha lá fora: 'S' (x=a) ou 'F' (y=-b). CAIXAS = onde não se pisa.
 import sys,os
@@ -78,6 +78,7 @@ def prateleira(w,p,z,L,itens='pot',n=5,c='#8a5a38'):
         elif itens=='livro': [bw(w,q-.09+k*.06,.06,z+.07,.05,.2,R.uniform(.22,.32),R.choice(['#b8405a','#1f8f8f','#6b4a9a','#d98a2b','#2c66a8']),bev=.008) for k in range(4)]
         elif itens=='porc': pot(x,y,z+.07,s*1.05,'#f2f4fa','#4a78d0',False)
         elif itens=='bicho': bicho(x,y,z+.07,.5)
+        elif itens=='lume': c_=R.choice(['#b8583a','#2c66a8','#6b4a9a','#1f8f8f','#c8a050']); lathe(x,y,z+.07,[(.05,0),(.09,.05),(.085,.10),(.04,.12)],c_,'glaze',10); aceso_=(i*7+int(p*10))%5!=2; ball((x,y,z+.23),.045,'#ffb040' if aceso_ else '#3a2a30','glow' if aceso_ else 'plain',1)
 def bicho(x,y,z,s=1,c='#c08a50'): lathe(x,y,z,[(.18*s,0),(.22*s,.2*s),(.14*s,.4*s)],c,'plain',10); ball((x,y,z+.52*s),.20*s,c,'plain'); [ball((x+q*.11*s,y+q*.11*s,z+.72*s),.07*s,c,'plain') for q in(-1,1)]; [ball((x+.13*s+q*.06*s,y-.13*s+q*.06*s,z+.55*s),.032*s,'#2a1c24','plain',1) for q in(-1,1)]
 def arandela(w,p,z=1.85): x,y,_=P(w,p,.2,z); bw(w,p,0,z-.1,.12,.2,.08,'#3c4a5a',bev=.01); ball((x,y,z+.1),.14,'#ffc060','glow'); luz(*P(w,p,.55,z)[:2],z+.1,20)
 def ervas(w,p,z,L,n=6):
@@ -232,8 +233,39 @@ elif QUAL=='pinho':
     janela('e',-.75,1.25,.95,.9,'#6b4a9a'); prateleira('d',-1.7,1.72,1.4,'mel',5); estante('d',.35,1.25,1.95,('mel','pot','pot')); fogao('d',1.95,'#6b4a9a','#f4e0b0'); arandela('d',-.6)
     for x,y,s in((-2.75,-1.75,1),(-2.2,-2.35,.8),(-2.8,-2.5,.7),(-2.15,-1.75,.55)): ball((x,y,.30*s),.33*s,'#b8834c'); ball((x,y,.60*s),.12*s,'#8cc84a')   # as nozes do estoque
     caixa(-3.1,-1.85,-2.8,-1.45); tapete(.6,-.4,2.5,1.9,'#6b4a9a','#f4e0b0'); h=mesaq(.6,-.4,1.3,.9,c='#b8834c'); box(.45,-.35,h,.42,.32,.03,'#f4ecd8',a=.2,bev=.01); box(.45,-.35,h+.03,.02,.3,.012,'#b8405a',a=.2,bev=0); [lathe(.95+k*.10,-.6+k*.05,h,[(.045,0),(.045,.02*(k+2)),(.01,.02*(k+2))],'#f0c040','glaze',10) for k in range(3)]; vela(.9,-.15,h,12); banco(-.5,-.4,'#8cc84a'); banco(1.7,-.6,'#8cc84a'); cesto(2.85,-1.2,['#b8834c','#c89a5c'],.28); saco(2.8,.35,'#c8a878')
+elif QUAL=='cira':
+    sala(4.1,3.5,('F',.8),'#9a6a4a','#c89a8a','#2c5a78',madeira='#5a3a34',tom='#6e4a3c')
+    # a parede das lamparinas: uma para cada pessoa de Candeia, com o nome embaixo
+    for k,z in enumerate((1.12,1.52,1.92)): prateleira('e',-1.0,z,3.4,'lume',9,'#7a5038')
+    for z in(1.12,1.52,1.92): [quad('e',-1.0+(i-4)*3.2/9,z+.005,.17,.055,.345,'#e8d8a8') for i in range(9)]
+    luz(-3.0,-1.0,1.6,34,(1,.56,.22),.6); bw('e',-1.0,.02,0,3.3,.5,.78,'#8a5a3c',bev=.03,bate=True); [lathe(*P('e',-2.2+k*.55,.28,0)[:2],.78,[(.09,0),(.12,.10),(.06,.2),(.07,.24)],c,'glaze',12) for k,c in enumerate(('#c8a050','#b8583a','#2c66a8','#c8a050','#6b4a9a'))]
+    cama('e',2.35,'#d8683c','#f0d080',True); arandela('e',1.35)
+    fogao('d',-1.1,'#2c66a8','#f0e2c0'); janela('d',.55,1.25,1.05,.95,'#d8683c','#5a78c8'); bw('d',.55,.02,0,1.5,.6,.72,'#8a5a3c',bev=.03,bate=True); [prato(*P('d',.10+k*.42,.32,0)[:2],.72,co='#e8b060') for k in range(3)]
+    quadro('d',1.75,1.35,.62,.72,'#3a4a6a',[(-.08,.12,.12,.34,'#e87c4a'),(.09,.12,.13,.40,'#e8dcc0'),(0,.02,.5,.08,'#6a8ac0')]); vassoura('d',2.35)
+    # os dois pares de sapatos de dançar, embaixo da janela
+    for k,(x,c,q) in enumerate(((2.45,'#d8483c',.9),(3.15,'#3a3040',1.15))): [box(x+t*.13,2.95,0,.10*q,.30*q,.10*q,c,bev=.04) for t in(-1,1)]
+    caixa(2.2,3.4,2.75,3.2); barril(3.6,1.55,'#7a5a3c'); barril(3.6,.75,'#7a5a3c')
+    redondo(.8,-.5,1.55,('#d8683c','#f0dcb0','#2c66a8','#f0dcb0','#c8a050')); h=mesa(.8,-.5,.74,'#9a6a44',toalha='#f0dcb0'); prato(.62,-.45,h,co='#e8b060'); vela(1.05,-.7,h,22); caneca(.95,-.2,h,'#d8683c'); banco(-.25,-.8,'#d8683c'); banco(1.75,.1,'#2c66a8'); planta(-3.55,-3.0,.26,('#1f5a4a','#8ab85a'),'#c8a050')
+elif QUAL=='anselmo':
+    sala(3.6,3.1,('F',.2),'#8a6a50','#8aa8a8','#3a6a78',madeira='#4a3a38',tom='#5a4640')
+    # duas camas, uma em cima da outra: a de baixo desarrumada, a de cima pequena e lisinha
+    cama('e',1.95,'#3a7a8a','#e8dcc0',False); [box(*P('e',1.95+s*.66,q,0)[:2],0,.09,.09,1.75,'#6a4a3c',bev=.02) for s in(-1,1) for q in(.08,2.1)]; bw('e',1.95,.06,1.32,1.3,2.05,.12,'#7a5642',bev=.03); bw('e',1.95,.10,1.44,1.16,1.95,.13,'#e8dcc8','cloth',bev=.05); bw('e',1.95,.62,1.50,1.2,1.42,.12,'#e8c050','cloth',bev=.05); bw('e',1.95,.18,1.55,.7,.36,.12,'#f4ecd8','cloth',bev=.05)
+    janela('e',-.35,1.25,.95,.9,'#3a7a8a','#5a78c8')
+    # a rede na parede e as duas varas: a grande e a pequena
+    mb=MB(); f=lambda s_,z:P('e',-1.95+s_,.07,z)
+    for i in range(8): s_=-.75+i*.19; tubo(mb,f(s_,2.1),f(min(.75,s_+.55),1.05),.012,.012,lin('#c8d0b0'),4); tubo(mb,f(s_,1.05),f(min(.75,s_+.55),2.1),.012,.012,lin('#c8d0b0'),4)
+    tubo(mb,f(-.85,2.12),f(.85,2.12),.03,.03,lin('#7a5642'),6); [ball(f(-.7+k*.35,1.02),.055,'#d8683c','plain',1) for k in range(5)]
+    q=P('d',2.75,.25,0); tubo(mb,(q[0],q[1],0),(q[0]+.1,q[1]+.18,2.35),.025,.015,lin('#9a6a44'),6); q=P('d',2.45,.25,0); tubo(mb,(q[0],q[1],0),(q[0]+.06,q[1]+.18,1.25),.022,.014,lin('#d8a050'),6); mb.build('plain')
+    fogao('d',-.85,'#3a6a78','#e8dcc0'); prateleira('d',.45,1.6,1.1,'pot',4); quadro('d',1.55,1.3,.8,.6,'#6a9ac8',[(0,.05,.7,.14,'#2c5a78'),(-.02,.16,.36,.08,'#c8683c'),(.02,.24,.04,.24,'#e8dcc0'),(.1,.26,.14,.16,'#f4ecd8')]); arandela('e',.62)
+    h=mesaq(.55,.0,1.6,1.0,c='#8a6048'); caixa(-.25,1.35,-.5,.5)
+    # o barquinho em cima da mesa, com o nome pintado
+    mb=MB(); n=10; sec=[]
+    for i in range(n+1): t=i/n*2-1; w=.17*(1-abs(t)**2.4)+.01; zt=.14+.10*abs(t)**3; X=.55+t*.46; sec.append([(X,-w,h+zt),(X*.94+.033,-w*.5,h+.02),(X*.94+.033,w*.5,h+.02),(X,w,h+zt)])
+    for s_,t_ in zip(sec,sec[1:]): [mb.q([s_[k],t_[k],t_[k+1],s_[k+1]],vary(lin('#c8683c' if k!=1 else '#7a5236'),.08)) for k in range(3)]
+    mb.build('plain'); lathe(.50,0,h+.05,[(.014,0),(.010,.62)],'#8a5a38','plain',6); mb=MB(); mb.q([(.50,0,h+.16),(.86,.05,h+.18),(.50,0,h+.62)],lin('#f4ecd8')); mb.build('cloth'); box(.0,-.36,h,.13,.05,.05,'#f0c050',bev=.01); banco(-.55,.05,'#3a7a8a'); banco(1.75,-.1,'#e8c050',.34)
+    barril(3.15,-1.1); cesto(3.1,-2.0,['#8ab0c0','#a8c8d0'],.30); saco(-3.1,-2.55,'#c8b890'); bau(2.95,1.2,pi/2,'#6a5a50'); vela(.95,.28,h,18)
 
 flushballs()
 # ── a luz de dentro: o sol entra pela frente aberta, morno e mais fraco; o fogo e as velas fazem o resto ──
-T_=V[V.index('\nflushballs()')+13:]; T_=T_.replace("sun.energy=4.6; sun.color=(1,.86,.66); sun.angle=.035",f"sun.energy={2.2 if QUAL=='forno' else 3.5}; sun.color=(1,.84,.64); sun.angle=.22").replace("(.42,.58,1,1)","(.62,.62,.86,1)").replace("inputs[1].default_value=.85",f"inputs[1].default_value={.55 if QUAL=='forno' else .86}"); CY0=CY_
+NOITE=QUAL in('cira','anselmo'); T_=V[V.index('\nflushballs()')+13:]; T_=T_.replace("sun.energy=4.6; sun.color=(1,.86,.66); sun.angle=.035",f"sun.energy={1.5 if NOITE else 2.2 if QUAL=='forno' else 3.5}; sun.color={(.74,.72,1) if NOITE else (1,.84,.64)}; sun.angle=.22").replace("(.42,.58,1,1)","(.62,.62,.86,1)").replace("inputs[1].default_value=.85",f"inputs[1].default_value={.68 if NOITE else .55 if QUAL=='forno' else .86}"); CY0=CY_
 T_=T_.replace("1+max(p['g'] for p in L_)","0"); i=T_.index("json.dump(dict(obst=OBST"); T_=T_[:i]+"json.dump(dict(obst=[],a=a,b=b,redonda=REDONDA,porta=PORTA,caixas=CAIXAS,W=W,H=H,cy=CY),open(OUT+'.json','w'))\n"+T_[T_.index("\n",i)+1:]; exec(T_)

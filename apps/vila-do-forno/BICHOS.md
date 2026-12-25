@@ -15,7 +15,7 @@ horas, com chefes opcionais e segredos.
 | **Os seis juntos** | **24** | **36** | **24** | **6** | **6** | **96** |
 | Segredos, sem elemento | | | | | | 4 |
 
-Já desenhados: 34 (21 brotos, 12 1ªs evoluções e o Tiritão, que ocupa a vaga de uma 2ª evolução de Água). **Faltam 66:** três brotos, 24 1ªs, 23 2ªs, seis 3ªs, seis guardiões e quatro segredos.
+Já desenhados: 40 (21 brotos, 18 1ªs evoluções e o Tiritão, que ocupa a vaga de uma 2ª evolução de Água). **Faltam 60:** três brotos, 18 1ªs, 23 2ªs, seis 3ªs, seis guardiões e quatro segredos.
 
 **Os de Nogueiral** (nível 10 em diante; moram em Nogueiral e descem até o fim da Estrada do Barreiro):
 
@@ -37,6 +37,19 @@ Já desenhados: 34 (21 brotos, 12 1ªs evoluções e o Tiritão, que ocupa a vag
 | Morcefolha | morcego de asas de folha | Céu | 1ª | rápido, morde e dá rasante |
 | Tiritão | a salamandra grande que bebe calor | Água | chefe | três golpes sempre na mesma ordem, para o jogador aprender |
 
+**Os do brejo de Candeia** (nível 17 em diante, todos já na 1ª evolução):
+
+| Nome | O que é | Elemento | Jeito de lutar |
+|---|---|---|---|
+| Axolume | axolote que acende as brânquias quando fica curioso | Água | cura um amigo |
+| Taboruga | cágado com um pedaço de brejo no casco | Folha | lento, aguenta, atrasa os três |
+| Jacandil | jacarezinho de rabo aceso, que não apaga nem debaixo d'água | Fogo | morde e atira fogo |
+| Libelim | libélula de asas de vitral fino | Céu | a mais rápida, pega os três |
+| Sapolume | sapo de papo-lanterna e coroa de cogumelos (o Sapumelo crescido) | Luz | coaxa luz: os três batem mais fraco |
+| Lodim | peixinho de lama que anda nas barbatanas | Terra | cospe lodo e atrasa |
+
+**Pavio**, o vaga-lume velho da história, já aparece no brejo e na cidade, e não luta.
+
 Os bichos do mato **não entram no time** (decisão do Pedro). Galhardo, Quebranoz e Morcefolha podem virar formas de quem já viaja; falta decidir de quem.
 
 **Formas divididas.** Cada broto tem quatro caminhos; cada 1ª evolução, três; cada 2ª, dois. No esboço das ligações:
@@ -47,7 +60,9 @@ Os bichos do mato **não entram no time** (decisão do Pedro). Galhardo, Quebran
 | 2ª evolução | 8 a 10 |
 | 3ª evolução | todos os 24, cada um pelo seu caminho |
 
-A **3ª evolução é rara**: além da nota, pede uma coisa da história ou de um chefe opcional. Quem não chega nela continua crescendo na 2ª.
+**No mato, a fase acompanha o lugar** (`SISTEMA.md`): quanto mais avançada a região, mais evoluídos os adversários. A Torre Afundada (22–24) já pede as primeiras 2ªs evoluções.
+
+A **3ª evolução é rara** no time do jogador: além da nota, pede uma coisa da história ou de um chefe opcional. Quem não chega nela continua crescendo na 2ª.
 
 ## 2. Como se evolui (já está no jogo, com as nove formas que existem)
 

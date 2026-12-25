@@ -69,9 +69,15 @@ Alguns Feitos, além de lutar, abrem caminho. Quem está no time ajuda; nenhuma 
 
 ## O que já está no jogo
 
-A Vila do Forno (com o Cais Velho), a Estrada do Barreiro (com a Cava de Barro e a Mata do Alto) e Nogueiral (com a Trilha dos Tocos, a Mata Funda e a masmorra **As Raízes**, com o primeiro chefe) e a aba **Mapa** do menu, com as nuvens. O Feito navegador só aparece
+A Vila do Forno (com o Cais Velho), a Estrada do Barreiro (com a Cava de Barro e a Mata do Alto) e Nogueiral (com a Trilha dos Tocos, a Mata Funda e a masmorra **As Raízes**, com o primeiro chefe), **Candeia** (o Brejo Baixo e a cidade) e a aba **Mapa** do menu, com as nuvens. O Feito navegador só aparece
 desenhado no mapa; ainda não é um bicho do jogo.
 
 **As Raízes** (`tools/raizes.py`): entra-se a pé pela porta no fundo da Mata Funda. É escura, e a luz vem de quem anda, dos cogumelos e das **três piras**: acender uma dá luz à sala e
 **afasta as raízes** que fecham um caminho, em sequência, até o ninho do **Tiritão**, a salamandra que bebia o calor do forno. Grupos do nível 14 ao 16; o chefe, no 17,
-com dois Tiriticos. Vencer acende o forno de Nogueiral de vez. No fundo, um túnel alagado dá para o brejo: é a saída para **Candeia**, a próxima região, ainda fechada.
+com dois Tiriticos. Vencer acende o forno de Nogueiral de vez. No fundo, um túnel alagado dá para o brejo: é a saída para **Candeia**.
+
+**Candeia** (`tools/candeia.py` e `tools/candeia_cidade.py`; `bash tools/lugar.sh brejo candeia` refaz tudo). Anoitece o tempo todo: água, chorões, taboas, vaga-lumes e lanternas. São dois mapas ligados a pé.
+- **Brejo Baixo:** nove ilhas ligadas por passarelas, com o Taboal, o Cais dos Sapos e a **Ponte das Lamparinas**, que só se abre com as **três lamparinas** acesas (de Anselmo, de Nina e de Cira). Grupos do nível 17 ao 20.
+  Segredo: o **Poço dos Vaga-lumes**, a que se chega pisando nas vitórias-régias. Do outro lado da água, fechado, o **Santuário da Luz**.
+- **Candeia:** a cidade de palafitas em volta da **Candeia-Mãe**, a lamparina gigante que é o forno daqui. A venda do Girino, a casa da Dona Cira (que cuida do time) e a do Seu Anselmo se abrem. Em volta, a **Vila Afogada**, com
+  grupos do nível 20 e 21. Do mirante se vê a **Torre Afundada**, a próxima masmorra, ainda fechada; do cais, a **Casa sem Porta**.

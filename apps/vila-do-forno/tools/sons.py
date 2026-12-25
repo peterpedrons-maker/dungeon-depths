@@ -65,7 +65,15 @@ def ladrilha(p,seg,r=1):
 def ambientes():
     F=grav('oga:Forest_Ambience'); S=28; n=S*SR; mata=F[SR*4:SR*4+n]; mar=nivel(filtra(grav('oga:VistulaShort_0')[SR*3:SR*3+n],1500),.035); fg=nivel(ladrilha('oga:fire-1',S,1.0),.03); g=grav('oga:water_drops')[SR*2:SR*2+n]; g=np.pad(g,(0,max(0,n-len(g))))
     eco=np.random.default_rng(2).standard_normal(int(2.2*SR))*np.exp(-np.arange(int(2.2*SR))/SR*2.6); m=n+len(eco); g=np.fft.irfft(np.fft.rfft(g,m)*np.fft.rfft(filtra(eco,2600),m),m)[:n]
-    return dict(vila=nivel(mata,.03)+mar*.8+fg*.35,estrada=nivel(mata,.045)+mar*.25,nogueiral=nivel(filtra(mata,4200),.05)+nivel(filtra(grav('oga:VistulaShort_0')[SR*3:SR*3+n],2600,500),.012),raizes=nivel(ladrilha('laco:ambient_01',S,.8),.035)+nivel(g,.022)+nivel(filtra(grav('oga:VistulaShort_0')[SR*3:SR*3+n],700),.018))
+    # o brejo de noite: água encostando nas estacas, grilos ao longe e, de vez em quando, um sapo que responde a outro
+    rs=np.random.default_rng(11); agua=nivel(ladrilha('agua:loop_water_01',S,.8),.02); gr=np.zeros(n); tt=np.arange(n)/SR
+    for f0,ta,fa in((4150,.62,0),(4480,.81,.3),(3890,1.13,.55)): pul=(np.sin(2*np.pi*(tt/ta+fa))>.35)*(.5+.5*np.sin(2*np.pi*31*tt)); gr+=np.sin(2*np.pi*f0*tt)*np.convolve(pul,np.ones(400)/400,'same')*(.6+.4*np.sin(2*np.pi*tt/(S/3)+fa*9))
+    sapos=np.zeros(n)
+    for k in range(15):
+        x=camada('bicho:'+('burp_01','burp_02','burble_01')[k%3],1,(1.5,1.25,.8)[k%3]*rs.uniform(.92,1.08),dur=.5,lo=1500)[1]; p=int((k+rs.uniform(.1,.8))*n/15.6); v=rs.uniform(.25,1)
+        for e in range(rs.integers(1,4)): q=p+int(e*.42*SR); m_=min(len(x),n-q); sapos[q:q+max(0,m_)]+=x[:max(0,m_)]*v*(1-.2*e) if m_>0 else 0
+    noite=nivel(gr,.007)+nivel(sapos,.010)
+    return dict(vila=nivel(mata,.03)+mar*.8+fg*.35,brejo=agua+noite,candeia=agua*1.2+noite*.6+fg*.2,estrada=nivel(mata,.045)+mar*.25,nogueiral=nivel(filtra(mata,4200),.05)+nivel(filtra(grav('oga:VistulaShort_0')[SR*3:SR*3+n],2600,500),.012),raizes=nivel(ladrilha('laco:ambient_01',S,.8),.035)+nivel(g,.022)+nivel(filtra(grav('oga:VistulaShort_0')[SR*3:SR*3+n],700),.018))
 def mp3(x,p,br): subprocess.run(['ffmpeg','-y','-v','error','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-c:a','libmp3lame','-b:a',br,p],input=x.astype(np.float32).tobytes(),check=True); print(os.path.basename(p),round(len(x)/SR,1),'s',os.path.getsize(p)//1024,'KB')
 if __name__=='__main__':
     os.makedirs(OUT,exist_ok=True); json_={}; tudo=[np.zeros(int(.2*SR))]; t=.2

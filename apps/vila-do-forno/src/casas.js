@@ -86,6 +86,29 @@ export const CASAS = {
       { p: [0.35, 2.3], r: 0.35, rot: 'Ver os potes', falas: ['Potes de mel com o nome de quem vai comprar. Um deles já tem o seu.'] },
     ],
   }),
+  // ── Candeia ──
+  casa_cira: casa('A casa da Dona Cira', 'candeia', [-9.06, -13.72], ['F', 0.8, 3.5], {
+    lumes: [[-3.4, -1.0, 1.6, 0.3, 120], [-1.1, 2.3, 0.5, 0.26, 80]],
+    coisas: [
+      { p: [-3.4, -1.0], r: 1.3, rot: 'Ver as lamparinas', falas: ['Uma parede de lamparinas miúdas. Embaixo de cada uma, um nome escrito à mão.', 'Cinco estão apagadas. São as casas em que se chora mais alto.', 'No fim da última fila há uma sem nome. Está limpa, com óleo até a boca.'] },
+      { p: [2.8, 2.95], r: 0.5, rot: 'Ver os sapatos', falas: ['Dois pares de sapatos de dançar. Os vermelhos estão gastos na ponta.', 'Os pretos, bem maiores, estão gastos no calcanhar. Dona Cira usa como peso de porta.'] },
+      { p: [1.75, 3.2], r: 0.3, rot: 'Ver o retrato', falas: ['Duas pessoas num cais, de mãos dadas. O pintor caprichou nela.', 'Dele, só pintou as costas. Ou alguém virou.'] },
+      { p: [0.55, 3.0], r: 0.6, rot: 'Ver os bolinhos', k: 'bolinhos', falas: ['Bolinho de taboa. Tem gosto de pão que tomou chuva, e é bom.'], antes: ['Bolinhos de taboa, ainda mornos. Um potinho de mel do lado, e a letra de Dona Cira: «leve, estou de olho».'], ganha: ['mel', 1, 'Você guardou 1 pote de mel.'] },
+      { p: [-1.7, 2.35], r: 0.3, rot: 'Ver a cama', falas: ['Uma cama larga demais para uma pessoa. Ela dorme bem na beirada.'], dorme: true },
+      { p: [0.8, -0.5], r: 0.8, rot: 'Ver a mesa', falas: ['Pavios, tesoura e um caderno: «Hoje, trinta anos de Candeia acesa. Devia ter festa. Não lembro com quem.»'] },
+    ],
+  }),
+  casa_anselmo: casa('A casa do Seu Anselmo', 'candeia', [17.395, -0.86], ['F', 0.2, 3.1], {
+    lumes: [[-0.85, 1.9, 0.5, 0.26, 80]],
+    coisas: [
+      { p: [0.55, 0], r: 0.85, rot: 'Ver o barquinho', falas: ['Um barquinho de madeira, com a vela costurada à mão. Na proa, em letra torta: «Volta Logo».', 'A letra é de criança.'] },
+      { p: [-1.3, 1.95], r: 0.3, rot: 'Ver as camas', falas: ['A de baixo está um ninho. A de cima é pequena, com o cobertor amarelo esticado sem uma ruga.'], dorme: true },
+      { p: [2.6, 2.7], r: 0.4, rot: 'Ver as varas', falas: ['Duas varas de pescar. A pequena tem uma fita amarrada na ponta, para não perder.'] },
+      { p: [-3.2, -1.95], r: 0.6, rot: 'Ver a rede', falas: ['A rede tem mais remendo do que rede. Seu Anselmo diz que ela conhece cada peixe pelo nome.'] },
+      { p: [2.95, 1.2], r: 0.45, rot: 'Abrir o baú', k: 'bau_anselmo', falas: ['Uma capa de chuva amarela, de criança. Serviria na Nina, se fosse um pouco maior.'], antes: ['Uma capa de chuva amarela, de criança. No bolso, três frutas doces embrulhadas para viagem.'], ganha: ['fruta', 3, 'Você guardou 3 frutas doces.'] },
+      { p: [1.55, 2.8], r: 0.3, rot: 'Ver o quadro', falas: ['Um barco no meio do azul, bem pequeno. Quem olha de perto vê duas pessoas nele.', 'Quem olha de longe vê uma só.'] },
+    ],
+  }),
 };
 // ── as portas, vistas de fora: a que abre leva a uma casa; a trancada responde alguma coisa ──
 const porta = (x, y, r, a) => [x + (r + 0.45) * Math.cos(a), y + (r + 0.45) * Math.sin(a)], uv = (u, v, r, a) => porta((u - v) / R2, (u + v) / R2, r, a);
@@ -97,5 +120,10 @@ export const PORTAS = {
   nogueiral: [
     { p: uv(-15.6, -6.4, 1.75, 0), para: 'casa_jatoba', rot: 'Entrar na casa da Dona Jatobá' }, { p: uv(2.6, -14.2, 1.65, F + 0.25), para: 'casa_pinho', rot: 'Entrar na casa do Pinho' },
     { p: uv(-15.4, 2.6, 1.6, F + 0.2), diz: 'Trancada. Do outro lado alguém ronca feito um serrote.' }, { p: uv(2.9, -1.6, 1.55, F - 0.1), diz: 'Ninguém em casa. Na porta, uma plaquinha: «Volto quando as folhas caírem.»' }, { p: uv(8.7, -2.8, 1.9, F), diz: 'O tapete diz «bem-vindos». A fechadura não concorda.' }, { p: uv(-14.4, -13, 1.75, -0.1), diz: 'Você bate, e a noz inteira faz toc. Ninguém em casa.' }, { p: uv(-20.6, -1, 1.7, -0.2), diz: 'Trancada. Pela fresta saem um cheiro de castanha e uma risadinha.' },
+  ],
+  candeia: [
+    { p: uv(-14.4, -1.2, 1.85, F + 0.1), para: 'casa_cira', rot: 'Entrar na casa da Dona Cira' }, { p: uv(13.6, -11.0, 1.85, F), para: 'casa_anselmo', rot: 'Entrar na casa do Seu Anselmo' },
+    { p: uv(-13.6, -12.2, 1.7, -0.1), diz: 'Alguém soluça lá dentro: «A receita... era canela! Era canela o tempo todo!»' }, { p: uv(14.6, 1.8, 1.75, F - 0.05), diz: 'Você bate. Uma voz fanha responde: «Agora não. Estou me lembrando do meu primeiro cachorro. E do segundo.»' },
+    { p: uv(-9.4, 12.4, 1.7, 0), diz: 'Trancada. Na porta, uma lista: «coisas que esqueci». Está quase toda riscada.' }, { p: uv(8.6, 13.6, 1.7, F + 0.1), diz: 'Ninguém atende. Lá dentro, alguém assobia a mesma música, para, e começa de novo.' },
   ],
 };

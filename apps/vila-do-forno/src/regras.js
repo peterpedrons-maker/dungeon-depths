@@ -86,6 +86,13 @@ export const GOLPES = {
   lanternada: g('Lanternada', 'luz', 15, 0, 'um'), farol: g('Farol', 'luz', 9, 0, 'todos', '', { forte: 1, efeito: 'fraco' }),
   mordidinha: g('Mordidinha', 'ceu', 13, 0, 'um', '', { peso: 0.8 }), rasante: g('Voo Rasante', 'ceu', 24, 0, 'um', '', { forte: 1, corpo: 1 }),
   abracofrio: g('Abraço Frio', 'agua', 17, 0, 'um'), arrepio: g('Arrepio', 'agua', 11, 0, 'todos', '', { forte: 1, efeito: 'lento' }), bebecalor: g('Bebe-Calor', 'agua', 24, 0, 'um', '', { forte: 1, efeito: 'suga', bebe: 0.03, peso: 1.15 }),
+  // do brejo de Candeia
+  beijobolha: g('Beijo de Bolha', 'agua', 15, 0, 'um'), regenera: g('Regenera', 'agua', 0, 0, 'aliado', '', { forte: 1, cura: 0.18 }),
+  cascada: g('Cascada', 'folha', 17, 0, 'um', '', { peso: 1.1 }), taboal: g('Taboal', 'folha', 11, 0, 'todos', '', { forte: 1, efeito: 'lento', peso: 1.15 }),
+  bocada: g('Bocada', 'fogo', 17, 0, 'um'), velaacesa: g('Vela Acesa', 'fogo', 25, 0, 'um', '', { forte: 1 }),
+  zunido: g('Zunido', 'ceu', 12, 0, 'um', '', { peso: 0.75 }), giroazul: g('Giro Azul', 'ceu', 12, 0, 'todos', '', { forte: 1 }),
+  papada: g('Papada', 'luz', 16, 0, 'um'), coaxo: g('Coaxo de Luz', 'luz', 10, 0, 'todos', '', { forte: 1, efeito: 'fraco' }),
+  lodada: g('Lodada', 'terra', 15, 0, 'um', '', { peso: 0.9 }), cuspelodo: g('Cuspe de Lodo', 'terra', 20, 0, 'um', '', { forte: 1, efeito: 'lento' }),
 };
 
 // O EQUILÍBRIO (SISTEMA.md): o golpe simples, o que atrapalha (atrasa, ofusca) e o que fura a defesa (2) ABALAM; o golpe forte aproveita. Sem equilíbrio, o adversário cai:
@@ -149,14 +156,27 @@ export const MATO = {
   bicatoco: { nome: 'Bicatoco', el: 'ceu', fig: 35, n: [34, 11, 8, 12, 10], s: [4.8, 1.6, 1.15, 1.05, 1.6], golpes: ['toctoc', 'tamborilada'] },
   // As Raízes, a masmorra. Tiritão é o chefe: três golpes, sempre na mesma ordem
   tiritico: { nome: 'Tiritico', el: 'agua', fig: 36, n: [36, 9, 9, 10, 11], s: [5, 1.4, 1.2, 0.95, 1.7], golpes: ['rabinho', 'friagem'] },
-  tiritao: { nome: 'Tiritão', el: 'agua', fig: 37, chefe: true, n: [120, 12, 11, 9, 13], s: [11.5, 1.6, 1.25, 0.7, 1.65], golpes: ['abracofrio', 'arrepio', 'bebecalor'] },
+  tiritao: { nome: 'Tiritão', el: 'agua', fig: 37, chefe: true, k: 1.01, n: [120, 12, 11, 9, 13], s: [11.5, 1.6, 1.25, 0.7, 1.65], golpes: ['abracofrio', 'arrepio', 'bebecalor'] },
   besolume: { nome: 'Besolume', el: 'luz', fig: 38, n: [40, 10, 11, 8, 11], s: [5.5, 1.5, 1.35, 0.8, 1.7], golpes: ['lanternada', 'farol'] },
   morcefolha: { nome: 'Morcefolha', el: 'ceu', fig: 39, n: [38, 12, 8, 12, 10], s: [5.1, 1.7, 1.15, 1.1, 1.6], golpes: ['mordidinha', 'rasante'] },
+  // Candeia, o brejo das luzes (nível 17 em diante): todos já na 1ª evolução
+  axolume: { nome: 'Axolume', el: 'agua', fig: 48, n: [44, 10, 10, 10, 11], s: [5.4, 1.5, 1.25, 0.9, 1.7], golpes: ['beijobolha', 'regenera'] },
+  taboruga: { nome: 'Taboruga', el: 'folha', fig: 49, n: [50, 11, 12, 7, 10], s: [6.2, 1.55, 1.55, 0.65, 1.55], golpes: ['cascada', 'taboal'] },
+  jacandil: { nome: 'Jacandil', el: 'fogo', fig: 50, n: [42, 12, 10, 10, 11], s: [5.5, 1.7, 1.3, 0.9, 1.7], golpes: ['bocada', 'velaacesa'] },
+  libelim: { nome: 'Libelim', el: 'ceu', fig: 51, n: [36, 11, 8, 13, 10], s: [4.8, 1.6, 1.1, 1.15, 1.6], golpes: ['zunido', 'giroazul'] },
+  sapolume: { nome: 'Sapolume', el: 'luz', fig: 52, n: [44, 10, 10, 9, 12], s: [5.6, 1.5, 1.3, 0.8, 1.75], golpes: ['papada', 'coaxo'] },
+  lodim: { nome: 'Lodim', el: 'terra', fig: 53, n: [40, 11, 10, 11, 10], s: [5.2, 1.6, 1.25, 0.95, 1.55], golpes: ['lodada', 'cuspelodo'] },
 };
-export const evoluida = (fig) => fig > 5 && fig < 40 && fig % 2 === 1 && ![25, 27, 29, 35].includes(fig); // as figuras que já evoluíram: um tiquinho maiores
+export const linhaDe = (fig) => (fig >= 48 ? fig - 14 : fig - 6); // a linha de cada bicho nas folhas da luta e nos retratos (de 40 a 47 é gente, que não luta)
+export const ehGente = (fig) => fig < 6 || (fig > 41 && fig < 48) || fig > 53;
+export const evoluida = (fig) => (fig > 47 && fig < 54) || fig > 5 && fig < 40 && fig % 2 === 1 && ![25, 27, 29, 35].includes(fig); // as figuras que já evoluíram: um tiquinho maiores
+// A FASE DO BICHO ACOMPANHA O LUGAR (decisão do Pedro): lugar mais avançado tem adversário mais evoluído; inicial em nível alto não existe. tools/fases.mjs confere cada grupo do jogo.
+// [até o nível, fases que podem aparecer, quanto no máximo pode ser da fase mais baixa]. Fases: 0 inicial, 1, 2 e 3 evoluções
+export const FASES = [[9, [0], 1], [13, [0, 1], 0.7], [16, [0, 1], 0.34], [21, [1], 1], [29, [1, 2], 0.6], [37, [2], 1], [49, [2, 3], 0.8], [99, [2, 3], 0.5]];
+export const faseDe = (id) => MATO[id].fase ?? (MATO[id].chefe ? 2 : evoluida(MATO[id].fig) ? 1 : 0);
 export const plural = (n) => (/m$/.test(n) ? n.slice(0, -1) + 'ns' : /[zs]$/.test(n) ? n : n + 's');
-const TOPO = [43, 45, 37, 39, 41, 48, 31, 33, 34, 42, 30, 34, 43, 48, 49, 51, 34, 42, 28, 39, 41, 38, 39, 43, 44, 50, 36, 33, 36, 43, 32, 49, 29, 50];
-export const alturaDe = (fig) => TOPO[fig - 6] ?? 46; // em pixels, na luta: medida em cada desenho
+const TOPO = [43, 45, 37, 40, 42, 49, 32, 34, 35, 42, 31, 34, 44, 50, 49, 51, 35, 43, 29, 40, 41, 39, 39, 43, 44, 50, 37, 33, 36, 43, 32, 49, 29, 50, 38, 39, 35, 48, 36, 30];
+export const alturaDe = (fig) => TOPO[linhaDe(fig)] ?? 46; // em pixels, na luta: medida em cada desenho
 export const ITENS = {
   fruta: { nome: 'Fruta doce', diz: 'Cura metade da vida de um amigo.', preco: 12 },
   cha: { nome: 'Chá de hortelã', diz: 'Devolve 4 de fôlego.', preco: 10 },
@@ -178,10 +198,17 @@ export const EQUIPOS = {
   cinto: { nome: 'Cinto de tora', em: 'corpo', mais: { forca: 6 }, preco: 150, diz: 'Feito por Dona Jatobá, com fivela e tudo.' },
   folhas: { nome: 'Capa de folhas', em: 'corpo', mais: { defesa: 4, saber: 4 }, preco: 160, diz: 'Faz barulhinho de mata quando anda.' },
   cachecol: { nome: 'Cachecol do Tiritão', em: 'corpo', mais: { vida: 30, defesa: 5 }, diz: 'Ele não precisa mais. Fez questão de dar.' },
+  chuva: { nome: 'Chapéu de chuva', em: 'cabeca', mais: { defesa: 8, vida: 24 }, preco: 240, diz: 'A água escorre e cai em quem está atrás.' },
+  tiara: { nome: 'Tiara de vaga-lume', em: 'cabeca', mais: { saber: 11 }, preco: 260, diz: 'Pisca quando a ideia é boa.' },
+  galocha: { nome: 'Galochas vermelhas', em: 'corpo', mais: { rapidez: 3, defesa: 4 }, preco: 250, diz: 'Quatro, para quem tem quatro patas.' },
+  cortica: { nome: 'Colete de cortiça', em: 'corpo', mais: { defesa: 8, saber: 6 }, preco: 270, diz: 'Quem usa não afunda. Nem de tristeza.' },
+  rede: { nome: 'Laço de rede', em: 'corpo', mais: { forca: 11 }, preco: 270, diz: 'Seu Anselmo jura que já segurou uma baleia.' },
   sino: { nome: 'Sino de barro', em: 'amuleto', faz: 'sino', preco: 80, diz: 'Começa a luta com 2 a mais de fôlego.' },
   pena: { nome: 'Pena leve', em: 'amuleto', faz: 'pena', preco: 110, diz: 'A primeira vez na luta chega bem mais cedo.' },
   espelhinho: { nome: 'Espelhinho', em: 'amuleto', faz: 'espelhinho', preco: 170, diz: 'O primeiro golpe que recebe tem metade da força.' },
   hortela: { nome: 'Raminho de hortelã', em: 'amuleto', faz: 'hortela', diz: 'Recupera um pouco de vida toda vez que age.' },
+  toco: { nome: 'Toco de vela', em: 'amuleto', faz: 'toco', preco: 280, diz: 'Quando derruba alguém, recupera 2 de fôlego.' },
+  potinho: { nome: 'Potinho de luz', em: 'amuleto', faz: 'potinho', diz: 'As curas que recebe valem um terço a mais.' },
   emenda: { nome: 'Emenda de ouro', em: 'amuleto', faz: 'emenda', diz: 'Uma vez por luta, em vez de cansar, aguenta com 1 de vida.' },
 };
 export const textoEq = (id) => Object.entries(EQUIPOS[id].mais ?? {}).map(([k, v]) => `+${v} ${STATUS[ATRIB.indexOf(k)]}`).join(', ');
@@ -221,12 +248,13 @@ export const evolui = (f) => { const v = f.vida === null ? null : f.vida / vidaM
 // ── a luta ── todo acontecimento vira uma linha em `eventos`, que a tela conta uma por uma
 const espera = (u, peso = 1) => (100 / (u.pressa * (u.ef.agil ? 1.4 : 1))) * peso;
 // A DIFICULDADE: no campo quase não dá para perder; dali em diante cada nível pesa mais, e eles escolhem melhor em quem bater (as metas: SISTEMA.md)
-const TABELA = [[1, 1], [3, 1.6], [4, 2.1], [6, 2.68], [8, 3.75], [9, 3.78], [11, 3.35], [13, 3.65], [14, 3.86], [16, 4.09], [17, 3.68]]; // nível, quanto os números deles crescem (achado por tools/afina.mjs)
+const TABELA = [[1, 1], [3, 1.6], [4, 2.1], [6, 2.68], [8, 3.75], [9, 3.78], [11, 3.35], [13, 3.36], [14, 3.46], [16, 3.5], [18, 4.04], [20, 4.26], [22, 4.3]]; // nível, quanto os números deles crescem (achado por tools/afina.mjs)
 const dureza = (nv) => { const T = globalThis.TABELA_ ?? TABELA, i = T.findIndex((t) => t[0] >= nv); if (i < 0) return T.at(-1)[1] + 0.05 * (nv - T.at(-1)[0]); if (i === 0) return T[0][1]; const [a, x] = T[i - 1], [b, y] = T[i]; return x + ((y - x) * (nv - a)) / (b - a); }, RIVAL = { ofensivo: 1.07, defensivo: 1.69, equilibrado: 1.74 }, rivalK = (id) => (globalThis.RIVAL_ ?? RIVAL)[Object.keys(TIMES).find((t) => TIMES[t].ids.includes(id))]; // cada time dele tem a sua força, para os três começos valerem o mesmo
 export function criaLuta(time, mato, itens = {}, sorte = Math.random) {
   const base = (x) => ({ ef: {}, folego: 0, ...x });
   const nossos = time.map((f, i) => { const [, forca, defesa, pressa, saber] = numeros(f); return base({ k: i, nosso: true, ref: f, nome: nomeDe(f), el: dados(f).el, fig: figDe(f), nivel: f.nivel, max: vidaMax(f), vida: vidaDe(f), forca, defesa, pressa, saber, golpes: f.golpes, folego: amuleto(f) === 'sino' ? 4 : 2, am: amuleto(f), ef: amuleto(f) === 'espelhinho' ? { escudo: 1 } : {} }); });
-  const deles = mato.map((m, i) => { const p = PARCEIROS[m.id], fo = m.rival && m.nivel >= NV_EVOLUI + 1 ? FORMAS[p.caminhos[0]] : null, d = m.rival ? { ...p, ...(fo && { nome: fo.nome, el: fo.el, fig: fo.fig }), golpes: DELE[m.id] } : MATO[m.id], k = m.rival ? rivalK(m.id) * (fo ? JEITO : 1) * (1 + 0.09 * Math.max(0, m.nivel - 5)) : dureza(m.nivel); return base({ k: 3 + i, nosso: false, id: m.id, nome: d.nome, el: d.el, fig: d.fig, nivel: m.nivel, max: Math.round(val(d, m.nivel, 0) * k), vida: Math.round(val(d, m.nivel, 0) * k), forca: val(d, m.nivel, 1) * k, rival: !!m.rival, defesa: val(d, m.nivel, 2), pressa: val(d, m.nivel, 3), saber: val(d, m.nivel, 4) * k, golpes: d.golpes, conta: i }); });
+  const chefia = (globalThis.CHEFE_ ?? mato.map((m) => MATO[m.id]?.k ?? 1).reduce((a, b) => a * b, 1)); // o chefe tem a sua conta, separada da tabela dos níveis
+  const deles = mato.map((m, i) => { const p = PARCEIROS[m.id], fo = m.rival && m.nivel >= NV_EVOLUI + 1 ? FORMAS[p.caminhos[0]] : null, d = m.rival ? { ...p, ...(fo && { nome: fo.nome, el: fo.el, fig: fo.fig }), golpes: DELE[m.id] } : MATO[m.id], k = m.rival ? rivalK(m.id) * (fo ? JEITO : 1) * (1 + 0.09 * Math.max(0, m.nivel - 5)) : dureza(m.nivel) * chefia; return base({ k: 3 + i, nosso: false, id: m.id, nome: d.nome, el: d.el, fig: d.fig, nivel: m.nivel, max: Math.round(val(d, m.nivel, 0) * k), vida: Math.round(val(d, m.nivel, 0) * k), forca: val(d, m.nivel, 1) * k, rival: !!m.rival, defesa: val(d, m.nivel, 2), pressa: val(d, m.nivel, 3), saber: val(d, m.nivel, 4) * k, golpes: d.golpes, conta: i }); });
   // dois iguais ganham um número no nome
   for (const u of deles) { const ig = deles.filter((o) => o.id === u.id); if (ig.length > 1) u.rotulo = `${u.nome} ${ig.indexOf(u) + 1}`; } for (const u of deles) if (u.rotulo) u.nome = u.rotulo;
   const L = { u: [...nossos, ...deles], itens, sorte, eventos: [], fim: null, n: 0 };
@@ -287,8 +315,9 @@ function desequilibra(L, a, b, n) {
   b.firme = Math.max(0, b.firme - n); diz(L, 'abala', { k: b.k, firme: b.firme }); if (b.firme) return;
   b.ef = { tombado: 1, ...(b.ef.fraco && { fraco: b.ef.fraco }) }; b.t = Math.max(b.t, a.t) + espera(b, 0.35); if (b.firmeza < 6) b.firmeza++;
   diz(L, 'tomba', { k: b.k, nome: b.nome, perdeu: pesado(b, b.plano.id) || !GOLPES[b.plano.id].poder ? GOLPES[b.plano.id].nome : null });
+  if (a.am === 'toco' && a.vida > 0) { a.folego = Math.min(FOLEGO_MAX, a.folego + 2); diz(L, 'efeito', { k: a.k, t: '+2 de fôlego!', bom: true }); }
 }
-function cura(L, u, q) { q *= L.n > 90 ? Math.max(0.1, 1 - (L.n - 90) / 60) : 1; const c = Math.min(u.max - u.vida, Math.round(u.max * q)); u.vida += c; diz(L, 'cura', { k: u.k, n: c, vida: u.vida }); }
+function cura(L, u, q) { if (u.am === 'potinho') q *= 1.33; q *= L.n > 90 ? Math.max(0.1, 1 - (L.n - 90) / 60) : 1; const c = Math.min(u.max - u.vida, Math.round(u.max * q)); u.vida += c; diz(L, 'cura', { k: u.k, n: c, vida: u.vida }); }
 function comeca(u) { delete u.ef.provoca; delete u.ef.defende; } // o que dura até a vez de novo
 function termina(L, u, peso) {
   L.n++; if (u.am === 'hortela' && u.vida > 0 && u.vida < u.max) cura(L, u, 0.05);

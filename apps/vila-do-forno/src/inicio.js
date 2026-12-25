@@ -4,7 +4,7 @@ import { CASAS } from './casas.js';
 import { usaFolha } from './efeitos.js';
 const img = (s) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('faltou ' + s)); i.src = s; });
 const pix = (i) => { const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const k = c.getContext('2d', { willReadFrequently: true }); k.drawImage(i, 0, 0); return k.getImageData(0, 0, i.width, i.height).data; };
-const LUG = { vila: [1080, 1020, 5, (x, y, z) => { const canal = x > 6.05 && x < 7.55; return Math.abs(z + 1) < 0.035 || (canal && ((Math.abs(z + 0.42) < 0.04 && y < 8.4) || (Math.abs(z - 2.05) < 0.05 && y > 9))); }], estrada: [1800, 1140, 0, (x, y, z) => Math.abs(z + 0.72) < 0.035], nogueiral: [1800, 1140, 1, (x, y, z) => Math.abs(z + 0.72) < 0.035], raizes: [1800, 1140, 0, (x, y, z) => Math.abs(z + 4.6) < 0.05] };
+const LUG = { vila: [1080, 1020, 5, (x, y, z) => { const canal = x > 6.05 && x < 7.55; return Math.abs(z + 1) < 0.035 || (canal && ((Math.abs(z + 0.42) < 0.04 && y < 8.4) || (Math.abs(z - 2.05) < 0.05 && y > 9))); }], estrada: [1800, 1140, 0, (x, y, z) => Math.abs(z + 0.72) < 0.035], nogueiral: [1800, 1140, 1, (x, y, z) => Math.abs(z + 0.72) < 0.035], raizes: [1800, 1140, 0, (x, y, z) => Math.abs(z + 4.6) < 0.05], brejo: [1800, 1140, 0, (x, y, z) => Math.abs(z + 0.72) < 0.035], candeia: [1800, 1140, 1, (x, y, z) => Math.abs(z + 0.72) < 0.035] };
 for (const n of Object.keys(CASAS)) LUG[n] = [800, 800, 0.9, () => false];
 const lugar = async (n) => {
   const [W, H, CY, molha] = LUG[n], [i, p, d] = await Promise.all([img(n + '.png'), img(n + '_fundo.png'), fetch(n + '.json').then((r) => r.json())]), dd = pix(p), z = new Float32Array(W * H), px = [], xs = [], ys = [], linha = new Int32Array(H + 1); // a água em listas simples, com o começo de cada linha: só se percorre o que está na tela
@@ -20,14 +20,15 @@ const lugar = async (n) => {
     return { x, y, w, h, cor, z: zp, lim, nome, viz: [], q: 0, n: 0, t: 0 };
   });
   for (const a of pecas) a.viz = pecas.filter((b) => b.x < a.x + a.w && a.x < b.x + b.w && b.y < a.y + a.h && a.y < b.y + b.h);
-  const cor = pix(i), r = { W, cor, vivo: cor.slice(), z, zv: z.slice(), tc, tz, pecas, agua, obst: d.obst, obst0: d.obst }; if (d.chao) { const c = await img(n + '_chao.png'), m = pix(c), a = new Uint8Array(c.width * c.height); for (let k = 0; k < a.length; k++) a[k] = m[k * 4]; r.chao = { w: c.width, h: c.height, d: a }; } return r;
+  const cor = pix(i), r = { W, cor, vivo: cor.slice(), z, zv: z.slice(), tc, tz, pecas, agua, obst: d.obst, obst0: d.obst, lumes: d.lumes ?? undefined }; if (d.chao) { const c = await img(n + '_chao.png'), m = pix(c), a = new Uint8Array(c.width * c.height); for (let k = 0; k < a.length; k++) a[k] = m[k * 4]; r.chao = { w: c.width, h: c.height, d: a }; } return r;
 };
 // os lugares longe do começo só se carregam quando a viagem chega perto deles
 const guardados = {}, busca = (n) => (guardados[n] ??= lugar(n).catch((e) => { delete guardados[n]; throw e; }));
+busca.larga = (n) => { delete guardados[n]; };
 // uma folha de sprites vira um índice por pixel e uma paleta: leve na memória, e dá para trocar as tintas do herói
 const indexa = (im) => { const d = pix(im), w = im.width, ix = new Uint16Array(w * im.height), pal = [0, 0, 0], m = new Map(); for (let k = 0; k < ix.length; k++) { if (d[k * 4 + 3] < 128) continue; const c = (d[k * 4] << 16) | (d[k * 4 + 1] << 8) | d[k * 4 + 2]; let n = m.get(c); if (!n) { n = pal.length / 3; m.set(c, n); pal.push(c >> 16, (c >> 8) & 255, c & 255); } ix[k] = n; } return { w, ix, pal: Float32Array.from(pal) }; };
 try {
-  const [vila, estrada, retratos, tintas, fx, , ...fs] = await Promise.all([lugar('vila'), lugar('estrada'), img('retratos.png'), fetch('tintas.json').then((r) => r.json()), img('efeitos.png'), document.fonts?.load('20px "Jersey 15"').catch(() => 0), ...['gente', 'feitos1', 'feitos2', 'feitos3', 'mato', 'mato2', 'mato3', 'gente2', 'acoes2', 'festa', 'acoes'].map((n) => img(n + '.png'))]);
+  const [vila, estrada, retratos, tintas, fx, , ...fs] = await Promise.all([lugar('vila'), lugar('estrada'), img('retratos.png'), fetch('tintas.json').then((r) => r.json()), img('efeitos.png'), document.fonts?.load('20px "Jersey 15"').catch(() => 0), ...['gente', 'feitos1', 'feitos2', 'feitos3', 'mato', 'mato2', 'mato3', 'gente2', 'mato4', 'gente3', 'acoes2', 'festa', 'acoes'].map((n) => img(n + '.png'))]);
   usaFolha(fx); const folhas = []; for (const f of fs) { folhas.push(indexa(f)); await new Promise((r) => setTimeout(r)); }
   document.getElementById('erro').remove(); globalThis.vila = ligaMundo({ bg: { vila, estrada }, busca, folhas, retratos, tintas });
 } catch (e) { const p = document.getElementById('erro'); if (p) p.textContent = 'Não consegui carregar o jogo. Recarregue a página.'; console.error(e); }
