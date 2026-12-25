@@ -1,12 +1,13 @@
 // O ACHADO DE SEMPRE (cap. 6, no corredor da s8 para a s9; docs/cap6/puzzles.md §10.0): um friso igual nas duas paredes, com a palavra por cima.
-// Alguém anda, o mesmo passo em todos os quadros, para onde o corredor vai; a pedra em pé ao lado dele gasta-se de quadro em quadro, até não haver nada. O friso não começa nem
-// acaba: os quadros das duas pontas saem cortados pela beira da laje. Tudo muda, e aquilo não: SEMPRE.
+// Cinco quadros inteiros. Em todos, a mesma pessoa bate o mesmo pilão, sem mudar em nada; atrás dela, a mesma árvore, rasa e apagada, passa de nua a brotos, a cheia, a perder as
+// folhas, e a nua outra vez. O ano dá a volta inteira, e aquilo não muda: SEMPRE. (A 1ª figura, alguém a andar ao pé de uma pedra que se gasta, lia-se CRESCER, ATRÁS ou MAIS.)
 // Não mostra o NÃO nem NUNCA (quem os junta é o jogador), nem luz, nem fogo. A arte (o relevo e a luz dele) é c6sempreArte.ts; o que não muda são os quadros, a ordem e a palavra.
 import * as THREE from 'three';
 import type { Kit } from '../kit';
 import type { Box } from '../types';
 import { frisoDeSempre } from './c6sempreArte';
 
+export type Fase = 'nua' | 'brotos' | 'cheia' | 'cai';
 export interface Sempre {
   palavra: string;
   paredes: number[]; // os dois x (a do oeste e a do leste)
@@ -15,7 +16,7 @@ export interface Sempre {
   base: number; // do chão ao pé dos quadros
   alto: number;
   quadro: number; // a largura de cada um
-  pedra: number[]; // a altura da pedra, quadro a quadro (o 1º e o último, cortados)
+  arvore: Fase[]; // como está a árvore, quadro a quadro
   letra: [number, number]; // a altura do meio dela, e o tamanho
 }
 // a laje sai mais que as folhas de pedra com que a arte da s8 veste o corredor (até 3 cm e pouco): com menos, a palavra some atrás delas, de frente

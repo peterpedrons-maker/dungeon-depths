@@ -67,6 +67,7 @@ if (cena === 's2varre') { for (let z = -17; z <= -0.4; z += 1.85) for (const x o
 // a s9 vista da s8 (pela porta do sul, x 6,5: IRP=lanofundo) e da s10 (IRP=malcontado); a s10 vista da s9 (IRP=vistacansada ABERTA=1)
 if (cena === 's9de8') { for (let x = -5; x <= 8; x += 1.9) for (const z of [-14, -10, -6.5, -3.5, -1.5]) passos.push([0, [x, z, 6.5 - (x - 6.5) * 0.4, 1.8, 6, 0]]); for (const l of [-0.6, 0, 0.6]) for (let z = -0.6; z <= 3.4; z += 0.5) passos.push([0, [6.5 + l, z, 6.5 - l * 2, 1.2, 9, 0]]); }
 if (cena === 's9de10') { for (let x = -6; x <= 7; x += 1.7) for (const [z, f] of [[-9.9, 1], [-7.4, 0], [-3, 0], [-1, 0]]) if (f === 0 || x > -5) passos.push([0, [x, z, 14, 2.2, -10 - (z + 10) * 0.4, f]]); for (const l of [-0.6, 0, 0.6]) for (let x = 7.4; x <= 11.4; x += 0.5) passos.push([0, [x, -10 + l, 20, 2.4, -10 - l * 2, 1]]); }
+if (cena === 's8de9') { for (let x = -7; x <= 7; x += 1.75) for (const z of [-15.5, -12, -8.5, -5, -1.5]) passos.push([0, [x, z, -2 - (x + 2) * 0.3, 3, -26, 0]]); for (const l of [-0.6, 0, 0.6]) for (let z = -17.2; z >= -21.6; z -= 0.5) passos.push([0, [-2 + l, z, -2 - l * 2, 3.2, -30, 2]]); }
 if (cena === 's10de9') { for (let x = -7; x <= 7; x += 1.9) for (const z of [-15, -12, -9, -6, -2]) passos.push([0, [x, z, -14, 1.8, -10 - (z + 10) * 0.4, 0]]); for (const l of [-0.6, 0, 0.6]) for (let x = -7.2; x >= -11.4; x -= 0.5) passos.push([0, [x, -10 + l, -20, 1.6, -10 - l * 2, 0]]); }
 for (const [k, c] of passos) {
   await poe(k, c); await p.waitForTimeout(+(process.env.ESP || 120));

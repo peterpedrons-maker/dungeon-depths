@@ -39,7 +39,7 @@ const SALA = {
   "caixa": {"X0":-8,"X1":8,"Z0":-18,"Z1":0},
   "mundo": {"origem":[86,140],"entrada":{"parede":"N","x":-2,"y":2},"saida":{"parede":"O","z":-10,"y":0}},
   "patamar": {"rect":[-3.4,-18,-0.6,-16],"y":2,"degraus":{"xLow":3.4,"n":9}},
-  "sempre": {"palavra":"sempre","paredes":[-2.95,-1.05],"z":[-21.35,-18.95],"chao":2,"base":0.7,"alto":0.72,"quadro":0.6,"pedra":[0.6,0.56,0.36,0.1,0],"letra":[1.86,0.42]},
+  "sempre": {"palavra":"sempre","paredes":[-2.95,-1.05],"z":[-21.35,-18.95],"chao":2,"base":0.7,"alto":0.72,"quadro":0.466,"arvore":["nua","brotos","cheia","cai","nua"],"letra":[1.86,0.42]},
   "faixa": {"y":1.5,"letra":0.7,"palavras":[{"w":"acender","z":-1.6},{"w":"fogo","z":-3.5},{"w":"seguir","z":-5.4},{"w":"nunca","z":-7.4},{"w":"abrir","z":-12.1},{"w":"porta","z":-14},{"w":"conf","z":-15.9}]},
   "fogos": [
     {"id":"f1","p":[-2,-13],"aceso":true},
@@ -427,7 +427,7 @@ export function buildC6VistaCansada(ctx: Ctx): Room {
       A.anda(kit);
       const olho = ctx.aim().o;
       daS8(olho, ctx.here());
-      daS10(olho, ctx.here());
+      daS10(olho, ctx.here() || olho.z < Z0); // (de quem está na s8, só conta a porta da s8)
       // (o que ele já viu inteiro entra no caderno, como toda escrita)
       linha.forEach((ins, i) => {
         const e = escuro(L, FAIXA.x, F.palavras[i].z, F.letra * (F.palavras[i].w === 'nunca' ? 2 : 1)); // i18n-ok (um id)

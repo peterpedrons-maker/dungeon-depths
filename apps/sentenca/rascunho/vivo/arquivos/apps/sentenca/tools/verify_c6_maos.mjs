@@ -1,6 +1,6 @@
 // O TOQUE E O CONTROLE nas salas de puzzle do capítulo 6 (?cap6=1), por simulação: um celular (toque de verdade nos botões da tela) e um controle (o Gamepad API
 // imitado), mirando TORTO de propósito, e a auto-mira tem de levar o dado ao alvo. Os alvos pequenos: a pedra do alto (s1), a prateleira e a pedra da TRÊS (s2), o NÃO
-// de dentro da palavra e a lousa (s3). PEDE SERVIDOR. Uso: node tools/verify_c6_maos.mjs [--url http://127.0.0.1:5321/] [--so toque|controle]
+// de dentro da palavra e a lousa (s3). PEDE SERVIDOR. Uso: node tools/verify_c6_maos.mjs [--url http://127.0.0.1:5321/] [--so toque|controle] [--sala 'Vista Cansada']
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 const args = process.argv.slice(2);
@@ -72,7 +72,7 @@ async function maos(tipo) {
   }, [sala, x, z, f, a, b, c, torto]);
   // o desvio: um pouco menos que o cone da auto-mira (9° no toque, 6° no resto)
   const torto = toque ? 7.5 : 5;
-  for (const [sala, id, de, p] of ALVOS) {
+  for (const [sala, id, de, p] of ALVOS.filter(([s]) => !opt('--sala') || s === opt('--sala'))) {
     await ate(() => window.__mdd.quiz().why.dieState === 'hand');
     await page.evaluate(() => window.__mdd.face(6));
     if (sala === 'Letra Miúda') { // (ali, a Casa lê o quadro uma vez antes de deixar riscar)
@@ -93,6 +93,34 @@ async function maos(tipo) {
     if (foi) await arremessa(); // (o mesmo botão recolhe)
     ok(await ate(() => window.__mdd.quiz().why.dieState === 'hand', null, 15000), `${tipo}: e o mesmo botão o recolhe`);
   }
+  // a s9: empurrar um biombo, e um furo na lousa da gema
+  await olha('Vista Cansada', [-5, -15, 0], [-5, 1.3, -13.5]);
+  await ate(() => window.__mdd.inv().prompt === 'Empurrar');
+  const b9 = await page.evaluate(() => window.__c6vista().biombos);
+  if (toque) await arremessa();
+  else await botao('a');
+  ok(await ate((b) => window.__c6vista().biombos !== b, b9), `${tipo}: Vista Cansada, o biombo corre`);
+  await olha('Vista Cansada', [4.6, -1.5, 0], [4.6, 1.35, 0]);
+  await ate(() => /lousa/i.test(window.__mdd.inv().prompt ?? ''));
+  if (toque) await arremessa();
+  else await botao('a');
+  ok(await ate(() => window.__mdd.painel().on && window.__mdd.painel().k >= 1), `${tipo}: a lousa da gema abre`);
+  const furos9 = () => page.evaluate(() => window.__c6vista().furos.flat().length);
+  if (toque) {
+    const [x, y] = await page.evaluate(() => window.__mdd.painel().tela(4));
+    await page.touchscreen.tap(x, y);
+    ok(await ate(() => window.__c6vista().furos[0].includes(4)), 'toque: um toque abre o furo tocado');
+    const s = await page.locator('button.main[aria-label]').first().boundingBox({ timeout: 30000 });
+    await page.touchscreen.tap(s.x + s.width / 2, s.y + s.height / 2);
+  } else {
+    await botao('down');
+    await botao('right');
+    await botao('a');
+    ok(await ate(() => window.__c6vista().furos.flat().length === 1), `controle: o direcional anda de furo em furo e A abre-o (${await furos9()})`);
+    await botao('b');
+  }
+  ok(await ate(() => window.__mdd.painel().k === 0), `${tipo}: e sai-se dela`);
+  if (opt('--sala')) return void (await cx.close());
   // a lousa da s3: entrar, tocar uma casa, sair
   await olha('Boca Fechada', [6, -4.3, 0], [8, 1.6, -4.3]);
   await ate(() => /lousa/i.test(window.__mdd.inv().prompt ?? ''));

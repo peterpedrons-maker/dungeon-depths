@@ -472,11 +472,11 @@ UM ZERO, LANÇAR, CASA com DADO, ELE, NÃO, BOATO e CONFIRMADO caem todos em «q
 ## 10. s9 · «Vista Cansada» («Dor de Cabeça») · luz e escuro · faixa 4 · `tools/verify_c6_vistacansada.mjs`
 ### 10.0 Antes dela: o achado de SEMPRE, no corredor da s8 para a s9
 A porta pede NUNCA = NÃO + SEMPRE, e SEMPRE nunca tinha sido ensinada (o `narrador`, 25/12). Agora há um friso em relevo, igual nas duas paredes do corredor (`rooms/c6sempre.ts`), com a palavra **SEMPRE** por cima.
-- **A figura:** alguém anda, o mesmo passo em todos os quadros, no sentido de quem vai para a s9. Ao lado dele, uma pedra em pé gasta-se de quadro em quadro, até não haver nada. O friso sai cortado nas duas pontas: não começa nem acaba.
-- **Por que não só três quadros iguais** (a proposta do `narrador`): iguais, também poderiam dizer IGUAL ou MUITOS. Com a pedra a gastar-se, vê-se que o tempo passa e que aquilo não muda. O gesto é andar, e IR ele já sabe ler: a palavra não é o gesto.
+- **A figura:** cinco quadros inteiros. Em todos, a mesma pessoa bate o mesmo pilão, sem mudar em nada; atrás dela, a mesma árvore, rasa e apagada, passa de nua a brotos, a cheia, a perder as folhas, e a nua outra vez.
+- **Por que esta:** só quadros iguais também poderiam dizer IGUAL ou MUITOS; com a árvore, vê-se que o ano dá a volta e que aquilo não muda. É a segunda figura: a primeira (alguém a andar ao pé de uma pedra que se gasta) lia-se às cegas CRESCER, ATRÁS ou MAIS. Esta passou em esboço, com SEMPRE em 1º (55%).
 - **Vê-se sempre:** o corredor é o único caminho, tem 1,9 m de largura, e o friso está dos dois lados, à altura dos olhos, para quem vem e para quem volta.
 - **Não mostra** o NÃO, nem NUNCA, nem luz, nem fogo. Que NUNCA é o avesso, ele deduz, como fez com SEM e FORA na s3. O dado quica nele, como no mural da s5.
-- **O que a arte não pode mudar:** quem anda, igual em todos os quadros; a pedra cada vez menor, pela ordem do caminho; os quadros cortados nas pontas; uma palavra só; a laje a sair 6 cm da parede, por cima do revestimento do corredor da s8 (com menos, a palavra some de frente). A pessoa é qualquer um: nada nela lembra o Escrivão.
+- **O que a arte não pode mudar:** a pessoa e o pilão, iguais nos cinco quadros e bem mais claros e altos do que a árvore; a árvore, por esta ordem (nua, brotos, cheia, a perder as folhas, nua), sem nada que pareça flor ou fruto; os cinco quadros inteiros; uma palavra só; a laje a sair 6 cm da parede, por cima do revestimento do corredor da s8 (com menos, a palavra some de frente). A pessoa é qualquer um: nada nela lembra o Escrivão.
 
 A conta da sombra é um arquivo só (`src/scene/sombraRegra.js`), usado pela sala e pelo verificador; `src/scene/sombraLuz.ts` faz a mesma conta na placa de vídeo, para desenhar a sombra e a cal.
 
