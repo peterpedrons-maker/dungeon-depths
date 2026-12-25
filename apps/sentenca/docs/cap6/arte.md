@@ -2,6 +2,8 @@
 
 > **A arte da s6 «Corrente de Ar» e do elevador da s5 APROVADA pelo Pedro (24/12, «está ótimo»): não mexer.** O mural da s5, refeito, aprovado em 25/12: não mexer.
 
+> **A arte das salas 7 «Letra Miúda» e 8 «Lá no Fundo» APROVADA pelo Pedro (25/12): não mexer sem pedido dele.**
+
 > **APROVADO pelo Pedro (24/12):** a arte das salas 1 e 2 e do portão (v415) e a das salas 3 e 4 (v416). Não mexer sem pedido dele.
 
 > Só para ver: `?vitrine=cap6` (`src/scene/rooms/cap6estilo.ts`; peças comuns em `src/scene/fundo.ts`). Fora do jogo, sem puzzle, nada salvo.
@@ -213,3 +215,65 @@ desenha a s5. Só o desenho. **Provado** desenhando o mesmo quadro com e sem o c
 - **Da entrada da s6**, em quina, a lâmina comprida ocupa quase todo o quadro: vê-se gente do outro lado, mas a fila de corredores só se entende depois de a passar.
 - **O vão do cais** lê-se com as cores do capítulo 5 enquanto o jogador está no corredor do cais, e com as do 6 ao entrar no de cima: o marrom vira cinza e ocre nessa passagem.
 - Celular de verdade: não medido. O laço das linhas de luz corre 14 vezes por ponto na s6 e 10 na s5, mais seis luzes de gente na s6.
+
+# «Letra Miúda» (s7) e «Roupa no Varal» (s8, chave «Lá no Fundo») · 25/12
+
+Código: `c6letramiudaArte.ts` e `c6fundoArte.ts`. No comum, dois acréscimos neutros: em `c6kit.ts`, uma lâmina aceita forma e pedra próprias; em `c6corte.ts`, o corte das vizinhas serve para portas nos dois eixos, e uma
+peça que se mexe declara a caixa de onde nunca sai (`userData.corte`).
+
+## s7 · Letra Miúda
+**Intenção:** uma casa de máquinas. As leis são uma peça da máquina, e não um papel pregado ao lado dela.
+- **Uma peça só.** Um embasamento, pilares com cintas de ferro e uma verga única passam por cima do quadro e dos três poços. O quadro são cinco lajes, de ponta a ponta. Da alavanca à máquina corre um rego no chão. Por cima, uma
+  boca escura com um eixo e oito rodas dentadas, que rodam enquanto a Casa lê, e cinco hastes, uma por lei, que descem quando a lei se cumpre.
+- **Nada denuncia a escolha.** A linha riscada só se vê riscada. As rodas, as hastes e a luz andam igual com a lei certa e com a errada, até o ponto em que a leitura pára.
+- **A pedra que racha.** As duas metades encaixam em degrau, no mesmo desenho do glifo.
+- **Luz.** Um poço só é quente, o do fogo. O resto é frio e desce de cima, para o fundo de cada poço se ver.
+- **Colisão acrescentada:** duas caixas, só para o dado, tapam os vãos dos lados do quadro. A quinta linha passava da beira dele e ficava no ar. Os tempos, a regra e o bloco `SALA` não mudaram.
+- **Por cima do quadro** (só para o dado, com as medidas do desenho: `vergaS7`): a verga, o eixo com as rodas, o friso, e a fenda das hastes, no plano do quadro. O dado atravessava-os. Entre uma peça e outra não cabe um dado, e nenhuma
+  faz beirada: em 60 mil lançamentos simulados com a física do jogo, nenhum pousou em cima. A pontaria da lei 1, inteira e no NÃO dela, dá o mesmo de antes nos dez lugares medidos.
+
+## s8 · Roupa no Varal
+**Intenção:** o respiro. Entra-se num quintal de roupa estendida, e a primeira pessoa que se encontra é ele, que aponta.
+- **As lâminas são lençóis.** As pregas só cavam a caixa que já lá estava, e são planas onde há escrita ou casas de giz. Cordas, pregadores, roupa miúda no alto, o tanque com água, a tábua de esfregar, a pedra de bater e pilhas
+  de roupa dobrada. A luz vem de través, para as pregas se lerem.
+- **As lâminas dos dois** são planas só onde se escreve; por cima e por baixo têm pregas, e uma bainha cosida embaixo. A dele está mais na sombra do que as outras: o giz dele lê-se desde a porta, sem luz a mais.
+- **O caminho.** Quem andava direto até o meio via-a antes de ele apontar. Nenhuma lâmina alta resolvia sem tapar o vão entre os dois. Resolve-se com duas peças: o tanque, baixo (0,8 m), que se vê por cima e obriga a dar a volta
+  diante dele; e a «fronha», uma folha ao lado da V3, que a tapa a quem segue para a saída. Nem ele nem ela têm luz a mais, e nenhuma distância da cena mudou.
+- **Medido** numa grade de lugares: antes, 3.628 lugares a mais de 3,3 m dele de onde ela se via sem se ter passado por ele; agora 18, todos a menos de 4,3 m, diante dele. O vão dele até ela é o mesmo (58 %).
+  `verify_c6_fundo.mjs` ganhou esta prova, e conta as duas peças novas em todas as outras.
+- **Colisão acrescentada** (bloco `SALA`: `tanque` e `fronha`) e as caixas das pilhas de roupa.
+- **O giz da resposta** foi testado com entrada de verdade, e a mão a tremer até 9 mm: `tools/verify_c6_giz.mjs` (mouse, toque e controle).
+
+## O corte das vizinhas
+- **A s6 vista de trás** (autorizado; `c6corrente.ts`, só o desenho): a porta do sul dela tem o mesmo corte das outras (`pelaPorta`), e as marcas das palavras de uma lâmina riscada cortam-se uma a uma (`marcasPelaPorta`, em
+  `c6corte.ts`). Os ecos e as lâminas nunca se cortam: são calculados e desenhados como antes.
+- **A exceção de raspão.** Uma marca vista quase de fio não se corta: o avanço de profundidade da escrita (`polygonOffset`) cresce sem limite nesse ângulo e põe um ou outro ponto dela por cima da parede. É um defeito antigo;
+  ficou, para a imagem ser a mesma.
+- **Provado** a 1280 × 720, desenhando o mesmo quadro com e sem o corte. 0 pontos diferentes em:
+  - a s6 por dentro, 240 posições: nada riscado, L1 riscada (16 delas com três ecos a andar), a comprida riscada, e resolvida. Também contra a árvore de peças de antes dos cortes;
+  - a s6 vista da s7, com a porta aberta: 600 posições e olhares sorteados, 27 logo depois de resolver, 90 com a s6 como estava à chegada;
+  - a s6 vista da s5: 54 posições com ela resolvida, 54 com L1 riscada (11 com três ecos a andar), 54 com a comprida riscada;
+  - a s7 vista da s6 (81), a s8 vista da s7 (75), a s7 vista da s8 (75), já com os últimos retoques das duas.
+- **Dois pontos antigos, da s5:** uma posição no corredor 6→7 e uma no corredor 5→6 dão 1 ponto diferente cada. São peças da s5, pelo corte dela que já existia (`c6retrato.ts`), e não pelo novo. Não foi mexido.
+
+## O custo (desenhos · mil triângulos)
+| vista | custo |
+|---|---|
+| s7, da entrada | 150 a 167 · 27 |
+| s7, da alavanca | 83 a 107 · 25 a 27 |
+| s7, o quadro | 55 a 71 · 22 |
+| s7, a olhar para o norte, com a s6 aberta atrás | 189 na pior de 42 posições (era 230) |
+| s6 resolvida, a olhar para a s7, no geral | menos de 200 (eram 326 a 347) |
+| s6 resolvida, o canto da entrada (z = −17), a pior de 81 posições | 234 |
+| s8, da porta | 113 · 48 |
+| s8, diante dele, com o vão | 116 · 48 |
+| s8, ela | 47 · 27 |
+| s8, o canto do sudeste, a mais pesada | 129 · 57 |
+| s7 aberta, a olhar para a s8, a pior de 75 posições | 207 |
+| soleira entre a s7 e a s8, a olhar para trás | 205 a 235 (eram 285 a 311); cerca de 134 são da própria s7 |
+| corredor entre a s6 e a s7, a olhar para o norte | até 233: ali o jogo conta o jogador dentro da s6, e ela desenha-se inteira |
+
+## O que falta (s7 e s8)
+- **A soleira entre a s7 e a s8** continua um pouco acima de 200, pelo que se vê da própria s7. **O corredor entre a s6 e a s7** também: o mesmo corte serviria lá, mas não foi pedido.
+- **Da porta da s8**, o que mais brilha é a frase do lençol do meio, e não ele. Ele lê-se, e mexe-se; e o tanque obriga a passar por ele.
+- Celular de verdade: não medido.

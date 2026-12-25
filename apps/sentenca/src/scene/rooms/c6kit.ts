@@ -7,7 +7,7 @@ import type { Kit } from '../kit';
 import type { Inscription } from '../inscription';
 import type { Box, Rect, Riscavel } from '../types';
 import { semONao } from '../caladoRegra';
-import { Desfaz, emCinza, pedra6, pontosDoQueNaoE, type Fio6, type Luz6 } from './c6arte';
+import { Desfaz, emCinza, pedra6, pontosDoQueNaoE, type Fio6, type Luz6, type Pedra6 } from './c6arte';
 
 export const TEMA6 = 'lamina';
 export function comeca6() {
@@ -51,14 +51,15 @@ export interface Lamina {
   anda(dt: number): void; // (com a arte) a onda que a desfaz e a refaz, e a luz da frase
 }
 // (chamar DEPOIS do `kit.bake()`: ela some inteira quando não é)
-export function lamina(kit: Kit, l: LaminaDef, seed: number, ocupado?: () => boolean, luz?: Luz6): Lamina {
+// (`o`: a sala que veste as lâminas de outro jeito: a pele, e a forma, que não pode sair da caixa)
+export function lamina(kit: Kit, l: LaminaDef, seed: number, ocupado?: () => boolean, luz?: Luz6, o: { pele?: Pedra6; forma?: (w: number, h: number, d: number) => THREE.BufferGeometry } = {}): Lamina {
   const c = caixaLamina(l);
   const box = caixa(c);
   const solido = caixa(c);
   const [w, h, d] = [c[3] - c[0], c[4] - c[1], c[5] - c[2]];
   const corpo = new THREE.Group();
-  const geo = new THREE.BoxGeometry(w, h, d);
-  {
+  const geo = o.forma?.(w, h, d) ?? new THREE.BoxGeometry(w, h, d);
+  if (!o.forma) {
     const uv = geo.attributes.uv as THREE.BufferAttribute;
     const L = Math.max(w, d);
     for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (L / 2), uv.getY(i) * (h / 2));
@@ -69,7 +70,7 @@ export function lamina(kit: Kit, l: LaminaDef, seed: number, ocupado?: () => boo
     const p = geo.attributes.position as THREE.BufferAttribute;
     geo.setAttribute('aQ', new THREE.Float32BufferAttribute(Array.from({ length: p.count }, (_, i) => [(l.eixo === 'x' ? p.getZ(i) : p.getX(i)) + D.w / 2, p.getY(i) + h / 2]).flat(), 2));
   }
-  const pele = luz && D ? pedra6(luz, { desfaz: D, tom: l.palavras.at(-1) === 'conf' ? 0.82 : 1, veios: { v: new THREE.Vector2((l.y0 ?? 0) + (l.nivel ?? 1.9) - 0.75, (l.y0 ?? 0) + (l.nivel ?? 1.9) + 0.75), k: 1 } }) : mats6().lamina;
+  const pele = luz && D ? pedra6(luz, { desfaz: D, tom: l.palavras.at(-1) === 'conf' ? 0.82 : 1, veios: { v: new THREE.Vector2((l.y0 ?? 0) + (l.nivel ?? 1.9) - 0.75, (l.y0 ?? 0) + (l.nivel ?? 1.9) + 0.75), k: 1 }, ...o.pele }) : mats6().lamina;
   const folha = new THREE.Mesh(geo, pele);
   folha.position.set((c[0] + c[3]) / 2, (c[1] + c[4]) / 2, (c[2] + c[5]) / 2);
   folha.userData.noPlan = true;

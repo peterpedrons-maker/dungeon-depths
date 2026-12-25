@@ -16,7 +16,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const TUDO = args.includes('--tudo');
 const RAPIDO = args.includes('--rapido');
-const SERVIDOR = new Set(['verify_colisao.mjs', 'verify_gema.mjs', 'verify_desempenho.mjs', 'verify_relatorios.mjs', 'verify_recusa.mjs', 'verify_automira.mjs', 'verify_metades.mjs', 'verify_entao_jogo.mjs', 'verify_c5_jogo.mjs', 'verify_nao_jogo.mjs', 'verify_c6_jogo.mjs', 'verify_c6_maos.mjs', 'verify_c5_salvo.mjs', 'verify_c5_gema4_jogo.mjs']);
+const SERVIDOR = new Set(['verify_colisao.mjs', 'verify_gema.mjs', 'verify_desempenho.mjs', 'verify_relatorios.mjs', 'verify_recusa.mjs', 'verify_automira.mjs', 'verify_metades.mjs', 'verify_entao_jogo.mjs', 'verify_c5_jogo.mjs', 'verify_nao_jogo.mjs', 'verify_c6_jogo.mjs', 'verify_c6_maos.mjs', 'verify_c6_giz.mjs', 'verify_c5_salvo.mjs', 'verify_c5_gema4_jogo.mjs']);
 const PORTA = 5317;
 
 const falhas = [];
@@ -74,6 +74,7 @@ if (TUDO) {
     await roda('verify_nao_jogo.mjs', 'node', ['tools/verify_nao_jogo.mjs', '--url', url]); // (o Atravessar no jogo, na sala de teste)
     await roda('verify_c6_jogo.mjs', 'node', ['tools/verify_c6_jogo.mjs', '--url', url]); // (o portão do abismo e as salas do capítulo 6)
     await roda('verify_c6_maos.mjs', 'node', ['tools/verify_c6_maos.mjs', '--url', url]); // (o toque e o controle nas salas do capítulo 6)
+    await roda('verify_c6_giz.mjs', 'node', ['tools/verify_c6_giz.mjs', '--url', url]); // (o giz com ela, no mouse, no toque e no controle)
     await roda('verify_c5_gema4_jogo.mjs', 'node', ['tools/verify_c5_gema4_jogo.mjs', '--url', url]); // (a gema 4, e a sala do cap. 1 igual com e sem a chave)
     await roda('verify_c5_salvo.mjs', 'node', ['tools/verify_c5_salvo.mjs', '--url', url]); // (o jogo salvo e recarregado nas s15 e s16)
     // (as duas metades do mundo: a troca nos dois sentidos; DESIGN.md §234)

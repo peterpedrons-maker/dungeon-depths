@@ -733,7 +733,7 @@ async function letramiuda() {
   const puxa = async () => {
     const n = (await e()).leituras;
     await vai(S.alavanca[0] + 1.05, S.alavanca[1], S.alavanca[0], 1, S.alavanca[1]);
-    await ate(() => window.__mdd.inv().prompt === 'Puxar', null, 12000);
+    await ate(() => window.__mdd.inv().prompt === 'Puxar a alavanca', null, 12000);
     await page.keyboard.press('e');
     await ate(() => window.__c6letra().lendo);
     await vai(1.6, -9, -7, 2.4, -6.5); // (longe da alavanca: ali, a ação do dado é puxar)
@@ -770,7 +770,7 @@ async function letramiuda() {
   ok(await risque('poe.nao'), 's7: 2ª leitura: o dado passa para o NÃO da de COLOCAR; a de FECHAR continua com o eco');
   // com a leitura correndo, o dado recolhido não devolve a palavra
   await vai(S.alavanca[0] + 1.05, S.alavanca[1], S.alavanca[0], 1, S.alavanca[1]);
-  await ate(() => window.__mdd.inv().prompt === 'Puxar', null, 12000);
+  await ate(() => window.__mdd.inv().prompt === 'Puxar a alavanca', null, 12000);
   await page.keyboard.press('e');
   await ate(() => window.__c6letra().lendo);
   await vai(1.6, -9, -7, 2.4, -6.5);

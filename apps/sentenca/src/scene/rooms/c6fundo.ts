@@ -1,7 +1,9 @@
 // CAPÍTULO 6 · SALA 8 · LÁ NO FUNDO (na tela «Roupa no Varal»; docs/cap6/textos.md §10; docs/cap6/puzzles.md §9; docs/cap6/planta.md). RESPIRO 2, sem puzzle: a cena do
 // Contador e dela (./varalCena.ts), e a 2ª conversa a giz. A saída está aberta desde o começo.
 // O LUGAR: lâminas claras em pé, como lençóis num varal. Da porta não se vê ninguém; do lugar do Contador, um vão vai até o canto mais longe. As lâminas dos dois são
-// LISAS (nunca foram ditas): o dado quica nelas. Nada aponta a fila de casas nem o vão. Graybox: a arte é do cenógrafo; os textos, do narrador.
+// LISAS (nunca foram ditas): o dado quica nelas. Nada aponta a fila de casas nem o vão.
+// O CAMINHO (docs/cap6/arte.md): o `tanque`, baixo, vai da ponta da lâmina dele à do oeste: quem entra passa diante dele antes de chegar ao meio da sala, de onde ela já se
+// vê; e a `fronha`, ao lado da V3, tapa-a a quem segue dali para a saída. O vão dele até ela fica igual. A arte: c6fundoArte.ts; os textos, do narrador.
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
 import { floorPlane, ST } from '../arch';
@@ -10,7 +12,11 @@ import { planPlace } from '../plan';
 import { c4Mats, solido } from './c4kit';
 import { casaPontos } from './c4casaPontos';
 import { stairs } from './shell';
-import { caixa, comeca6, lamina, mats6, TEMA6, type LaminaDef } from './c6kit';
+import { corredor6, emCinza, noQuadro } from './c6arte';
+import { pelaPorta, semCostas } from './c6corte';
+import { caixa, comeca6, lamina, TEMA6, type LaminaDef } from './c6kit';
+import { caixasDasPilhas, caixaS8, comecaS8, lencolDe, tanqueS8, varaisS8 } from './c6fundoArte';
+import { saida78 } from './c6letramiudaArte';
 import { arDoVaral } from './c6som';
 import { cenaVaral } from './varalCena';
 import type { Box, Ctx, Rect, Riscavel, Room } from '../types';
@@ -32,6 +38,8 @@ const SALA = {
     {"id": "V3", "eixo": "z", "c": -6.4, "de": -1.6, "ate": 3.2, "alto": 4.6, "palavras": ["eu", "lembrar", "nome"]},
     {"id": "V4", "eixo": "x", "c": 4.2, "de": -5.2, "ate": -1.2, "alto": 4.2, "palavras": ["eu", "ir", "depois"]}
   ],
+  "tanque": {"alto": 0.8, "rects": [[-1.1, -15.05, 2.53, -14.15], [-1.5, -14.15, -0.7, -12.07]]},
+  "fronha": {"id": "fronha", "eixo": "z", "c": -6.4, "de": -3.5, "ate": -1.6, "alto": 3.3, "palavras": []},
   "contador": {"x": 4.1, "z": -14.67, "esc": 1.0, "frase": [5.85, 1.5]},
   "ela": {"x": -7.35, "z": -2.5, "face": -1.97},
   "fila": {"xs": [-2.0, -2.6, -3.2, -3.8, -4.4, -5.0], "y": 1.45},
@@ -49,15 +57,18 @@ const DEG = SALA.patamar.degraus;
 export function buildC6Fundo(ctx: Ctx): Room {
   comeca6();
   const kit = new Kit(TEMA6);
-  const M = mats6();
-  const M4 = c4Mats();
+  const A = comecaS8(SALA);
+  const M = { rocha: A.rocha };
+  kit.slab = kit.stone = A.degrau;
+  const M4 = { ...c4Mats(), collar: A.casa as unknown as THREE.MeshLambertMaterial }; // (o caixilho das casas, na pedra daqui: o bronze dele caía no dourado)
   const B = new Batch();
+  const semDesenho = new Batch(); // (o que a arte desenha: daqui ficam só as caixas)
   const boxes: Box[] = [];
   const rects: Rect[] = [];
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
   // ══ O CHÃO, O TETO E AS PAREDES ══
-  kit.add(floorPlane(X0, X1, Z0, Z1, 0, M4.slabs, 2 * ST));
+  kit.add(floorPlane(X0, X1, Z0, Z1, 0, A.chao, 2 * ST));
   {
     const c = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0 + 1.2, Z1 - Z0 + 1.2), M.rocha);
     c.rotation.x = Math.PI / 2;
@@ -71,10 +82,9 @@ export function buildC6Fundo(ctx: Ctx): Room {
   const entrance = buildEntrance(kit, { x0: X0, x1: X1, z: Z1, y0: PAT.y, h: H - PAT.y, wallMat: M.rocha, uvScale: ST, thick: 0.45, frame: entryFrame('B', SALA.mundo.entrada.x, X0, X1, Z0, Z1) });
   const comS9 = !!planPlace('Vista Cansada'); // i18n-ok (chave da planta: sem a s9, o corredor acaba numa folha de pedra, no escuro)
   const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 0, connected: comS9, fria: true, wallMat: M.rocha, uvScale: ST, thick: 0.45, frame: doorFrame('F', SALA.mundo.saida.x, X0, X1, Z0, Z1) });
-  if (!comS9) B.stone(1.5, 2.4, 0.12, M.lamina, SALA.mundo.saida.x, 1.2, Z1 + 3.05);
 
   // ══ O PATAMAR (-138) e os degraus, para o sul ══
-  solido(B, kit.slab, boxes, rects, PAT.x0, 0, PAT.z0, PAT.x1, PAT.y, PAT.z1);
+  solido(B, A.chao, boxes, rects, PAT.x0, 0, PAT.z0, PAT.x1, PAT.y, PAT.z1);
   boxes.push(...stairs(kit, { x0: PAT.x0, x1: PAT.x1, zLow: DEG.zLow, zHigh: PAT.z1, yHigh: PAT.y, n: DEG.n }));
   const dp = (DEG.zLow - PAT.z1) / DEG.n;
   for (let k = 0; k < DEG.n; k++) {
@@ -84,16 +94,26 @@ export function buildC6Fundo(ctx: Ctx): Room {
 
   // ══ A FILA ══ seis casas de pontos na lâmina dela, à altura do braço de quem está de pé. À direita, a parede dela: o giz do jogador não pega ali
   const casas = SALA.fila.xs.map((x) => casaPontos(kit, B, M4, boxes, x, SALA.fila.y, SALA.ela.face, 0, -1));
+  const casa6 = emCinza((casas[0].mesh.material as THREE.Material).clone(), 0.95); // (a luz quente do dado na mão pintava as placas de castanho)
+  for (const c of casas) c.mesh.material = casa6;
   const corpo = caixa(SALA.corpo);
   boxes.push(corpo);
 
   // ══ A LUZ ══
   for (const [x, y, z, k] of [[0.6, 4.6, -16.2, 11], [4.4, 3.8, -17.4, 11], [-5.6, 4.4, -15.8, 8], [7, 4.4, -12.4, 7], [1.4, 4.6, -9.4, 9], [-5.6, 4.6, -8.6, 9], [-6.6, 3.6, -4.6, 11], [-2.6, 3.8, -4.2, 9], [6.8, 4.2, -5.6, 9], [6.6, 3.8, -1.8, 7]]) kit.light(x, y, z, 0xf0eee6, k).shadow = false;
 
+  // ══ O TANQUE ══ o de lavar e a pedra de bater, à altura da cinta: vê-se por cima
+  for (const [x0, z0, x1, z1] of SALA.tanque.rects) solido(semDesenho, A.rocha, boxes, rects, x0, 0, z0, x1, SALA.tanque.alto, z1);
+  boxes.push(...caixasDasPilhas(SALA));
+
   B.flush(kit);
   kit.bake();
+  caixaS8(kit, A, SALA);
+  tanqueS8(kit, A, SALA);
+  varaisS8(kit, A, SALA);
+  saida78(kit, A, SALA, !comS9);
 
-  const laminas = (SALA.laminas as LaminaDef[]).map((l, i) => lamina(kit, l, 7000 + i * 20));
+  const laminas = ([...SALA.laminas, SALA.fronha] as LaminaDef[]).map((l, i) => lamina(kit, l, 7000 + i * 20, undefined, A.U, { pele: A.pele(l.id), forma: (w, h, d) => lencolDe(l, 7230 + i, w, h, d) }));
   boxes.push(...laminas.map((l) => l.box));
   const RISC: Riscavel[] = laminas.flatMap((l) => (l.risc ? [l.risc] : []));
   // vê-se de a até b (no chão), pelas lâminas que são agora?
@@ -113,9 +133,25 @@ export function buildC6Fundo(ctx: Ctx): Room {
         return t0 < t1;
       }),
     );
+  const antes = kit.group.children.length;
   const cena = cenaVaral(kit, ctx, { sala: SALA.sala, contador: SALA.contador, ela: SALA.ela, fileiras: SALA.fileiras, resposta: SALA.resposta, ponto: SALA.ponto, casas, corpo, livre });
   if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__c6fundoLimpa = () => casas.forEach((c) => ctx.chalk.clear(c.mesh));
+  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__c6fundoGiz = () => casas.map((c) => ctx.chalk.dotsOn(c.mesh).map((d) => [+((d.x - c.c.x) * c.r.x + (d.z - c.c.z) * c.r.z).toFixed(3), +(d.y - c.c.y).toFixed(3)]));
   if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__c6fundo = () => ({ ...cena.estado(), casas: casas.map((c) => ({ c: c.c.toArray(), n: c.n.toArray(), r: c.r.toArray() })) });
+
+  // ══ O QUE SE DESENHA ══ (docs/cap6/arte.md) da s7, só o que a porta dela deixa ver
+  {
+    // (os dois mexem-se, e o corpo dela chega depois: cada um pela caixa de onde nunca sai)
+    const [K, E] = [SALA.contador, SALA.ela];
+    const dele = new THREE.Box3(V(K.x - 2.2, 0, K.z - 0.9), V(K.x + 2.2, 3.2, K.z + 0.1));
+    const dela = new THREE.Box3(V(E.x - 1.6, 0, E.z - 1.6), V(E.x + 1.6, 2.4, E.face + 0.2));
+    kit.group.children.slice(antes).forEach((o, i) => {
+      if (!i || (!(o as THREE.Mesh).isMesh && o.children.length === 5)) o.userData.corte = dele;
+      else if (!(o as THREE.Mesh).isMesh) o.userData.corte = dela;
+    });
+  }
+  const daMiuda = pelaPorta(kit, { eixo: 'z', c: Z0, m: SALA.mundo.entrada.x, y: PAT.y, dir: 1 }, () => false);
+  const costas = semCostas(kit);
 
   const groundY = (x: number, z: number) => {
     if (x < PAT.x0 || x > PAT.x1 || z >= DEG.zLow) return 0;
@@ -138,6 +174,8 @@ export function buildC6Fundo(ctx: Ctx): Room {
     entranceY: PAT.y,
     exit: door.exit,
     entry: entrance.entry,
+    vistaSeguinte: () => noQuadro(ctx, [[SALA.mundo.saida.x - 1, Z1], [SALA.mundo.saida.x + 1, Z1]]),
+    dressCorridor: corredor6(),
     start: V(SALA.mundo.entrada.x, PAT.y, Z0 + 0.9),
     startYaw: Math.PI, // (de frente para o sul)
     fog: { color: '#0c0c0e', near: 22, far: 46 },
@@ -170,6 +208,10 @@ export function buildC6Fundo(ctx: Ctx): Room {
       kit.tick(dt, t);
       cena.update(dt, t);
       for (const l of laminas) l.anda(dt);
+      A.anda(kit);
+      const olho = ctx.aim().o;
+      daMiuda(olho, ctx.here());
+      costas(olho);
     },
     reset() {
       ctx.eco.clear();

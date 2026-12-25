@@ -5,7 +5,7 @@
 // Só se riscam duas coisas de cada vez (o dado e o eco). Enquanto a Casa lê, o quadro está parado: o que ela vai ler não se risca, e o que não leu não volta.
 // A SOLUÇÃO: [o NÃO de ABRIR ... SEM FOGO, e FECHAR]; [FECHAR, e o NÃO de COLOCAR ... SEM FOGO]; [as duas de QUEBRAR]; outra vez [as duas de QUEBRAR].
 // O JULGAMENTO: a argola. As três placas com pedra; senão, a recusa, e a máquina volta ao começo.
-// Graybox: a arte é do cenógrafo; os textos, do narrador.
+// A arte: c6letramiudaArte.ts (docs/cap6/arte.md); os textos, do narrador.
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
 import { floorPlane, ST } from '../arch';
@@ -15,10 +15,13 @@ import { argolaNaPorta } from '../argola';
 import { makeBrazier } from '../brazier';
 import { aceita as querem, comeca, dita, umaLei, type Diz, type Faz, type Lei, type Mundo, type Riscos } from '../leisRegra';
 import { semONao } from '../caladoRegra';
-import { c4Mats, solido } from './c4kit';
+import { solido } from './c4kit';
 import { stairs } from './shell';
 import { alavanca, olhaPara } from './c5kit';
-import { comeca6, frase, lamina, mats6, naoDeDentro, TEMA6, type LaminaDef } from './c6kit';
+import { corredor6, emCinza, noQuadro } from './c6arte';
+import { pelaPorta, semCostas } from './c6corte';
+import { comeca6, frase, lamina, naoDeDentro, TEMA6, type LaminaDef } from './c6kit';
+import { caixaS7, comecaS7, folhaS7, maquinaS7, meiaPedra, placaS7, saida78, vergaS7 } from './c6letramiudaArte';
 import { arDasLeis } from './c6som';
 import type { Box, Ctx, Rect, Riscavel, Room } from '../types';
 import { C6_LEIS } from '../../story/c6textos';
@@ -78,16 +81,17 @@ const cl = (u: number) => Math.max(0, Math.min(1, u));
 export function buildC6LetraMiuda(ctx: Ctx): Room {
   comeca6();
   const kit = new Kit(TEMA6);
-  const M = mats6();
+  const A = comecaS7(SALA);
+  const M = { rocha: A.rocha };
+  kit.slab = kit.stone = A.degrau;
   const B = new Batch();
-  const FUNDO = new THREE.MeshLambertMaterial({ color: 0x18181b });
-  const PEDRA = new THREE.MeshLambertMaterial({ color: 0xb4b2aa, emissive: 0x1a1a1a });
+  const semDesenho = new Batch(); // (o que a arte desenha: daqui ficam só as caixas)
   const boxes: Box[] = [];
   const rects: Rect[] = [];
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
   // ══ O CHÃO, O TETO E AS PAREDES ══
-  kit.add(floorPlane(X0, X1, Z0, Z1, 0, c4Mats().slabs, 2 * ST));
+  kit.add(floorPlane(X0, X1, Z0, Z1, 0, A.chao, 2 * ST));
   {
     const c = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0 + 1.2, Z1 - Z0 + 1.2), M.rocha);
     c.rotation.x = Math.PI / 2;
@@ -102,10 +106,9 @@ export function buildC6LetraMiuda(ctx: Ctx): Room {
   const comS8 = !!planPlace('Lá no Fundo'); // i18n-ok (chave da planta: sem a s8, o corredor acaba numa folha de pedra)
   const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 0, connected: comS8, fria: true, wallMat: M.rocha, uvScale: ST, thick: 0.45, frame: doorFrame('F', SALA.mundo.saida.x, X0, X1, Z0, Z1) });
   argolaNaPorta(door);
-  if (!comS8) B.stone(1.5, 2.4, 0.12, M.rocha, SALA.mundo.saida.x, 1.2, Z1 + 3.05);
 
   // ══ O PATAMAR (-136) e os degraus, para o sul ══
-  solido(B, kit.slab, boxes, rects, PAT.x0, 0, PAT.z0, PAT.x1, PAT.y, PAT.z1);
+  solido(B, A.chao, boxes, rects, PAT.x0, 0, PAT.z0, PAT.x1, PAT.y, PAT.z1);
   boxes.push(...stairs(kit, { x0: PAT.x0, x1: PAT.x1, zLow: DEG.zLow, zHigh: PAT.z1, yHigh: PAT.y, n: DEG.n }));
   const dp = (DEG.zLow - PAT.z1) / DEG.n;
   for (let k = 0; k < DEG.n; k++) {
@@ -115,34 +118,47 @@ export function buildC6LetraMiuda(ctx: Ctx): Room {
 
   // ══ A MÁQUINA ══ três poços no mesmo bloco de pedra: a boca por onde a Casa põe a pedra, a portinhola, a placa; e a bacia do fogo, acesa num só
   const [mx0, mz0, mx1, mz1] = MQ.rect;
-  const meio = MQ.largura / 2;
-  const muros = [mz1, ...SALA.pocos.flatMap((p) => [p.z + meio, p.z - meio]), mz0];
-  for (let i = 0; i < muros.length; i += 2) B.stone(mx1 - mx0, H, muros[i] - muros[i + 1], M.lamina, (mx0 + mx1) / 2, H / 2, (muros[i] + muros[i + 1]) / 2);
-  B.stone(mx1 - mx0, MQ.base, mz1 - mz0, M.lamina, (mx0 + mx1) / 2, MQ.base / 2, (mz0 + mz1) / 2);
-  B.stone(mx1 - mx0, H - MQ.boca, mz1 - mz0, M.lamina, (mx0 + mx1) / 2, (H + MQ.boca) / 2, (mz0 + mz1) / 2);
   boxes.push({ min: V(mx0, 0, mz0), max: V(mx1, H, mz1) }); // (a grade é um sólido só: nem o dado nem a mão entram)
   rects.push([mx0, mz0, mx1, mz1]);
-  for (const p of SALA.pocos) {
-    for (let k = 1; k < 5; k++) B.stone(0.03, MQ.boca - MQ.base, 0.03, M.ferro, mx1 - 0.04, (MQ.boca + MQ.base) / 2, p.z - meio + (k * MQ.largura) / 5);
-    B.stone(0.05, 0.05, MQ.largura, M.ferro, mx1 - 0.04, 2.3, p.z);
-    B.stone(0.04, MQ.boca - MQ.base, MQ.largura, FUNDO, mx0 + 0.02, (MQ.boca + MQ.base) / 2, p.z);
-  }
 
   // ══ O QUADRO ══
-  solido(B, M.lamina, boxes, rects, Q.rect[0], 0.8, Q.rect[1], Q.rect[2], Q.alto, Q.rect[3]);
+  solido(semDesenho, M.rocha, boxes, rects, Q.rect[0], 0.8, Q.rect[1], Q.rect[2], Q.alto, Q.rect[3]);
+  // (a laje do quadro vai do canto da sala à máquina: as linhas compridas passavam da beira dela, no ar. Ali ninguém cabe; o dado bate nela)
+  for (const [a, b] of [[mz1, Q.rect[1]], [Q.rect[3], Z1]]) boxes.push({ min: V(Q.rect[0], 0.8, a), max: V(Q.rect[2], Q.alto, b) });
+  boxes.push(...vergaS7(SALA)); // (a verga, o eixo com as rodas e o friso, por cima do quadro: o dado atravessava-os)
   rects.push([Q.rect[0], Q.rect[1], Q.rect[2], Q.rect[3]]);
   const linhas = SALA.leis.map((l, i) => kit.inscribe({ words: l.palavras, x: Q.rect[2] + 0.014, y: Q.ys[i], z: Q.z, nx: 1, nz: 0, size: Q.letra, age: 0.06, seed: 6900 + i }));
   // a frase da porta
-  kit.inscribe({ words: SALA.verga, x: SALA.mundo.saida.x, y: 3.5, z: Z1 - 0.03, nx: 0, nz: -1, size: 0.42, age: 0.05, seed: 6950 });
+  {
+    const ins = kit.inscribe({ words: SALA.verga, x: SALA.mundo.saida.x, y: 3.5, z: Z1 - 0.03, nx: 0, nz: -1, size: 0.42, age: 0.05, seed: 6950 });
+    A.U.daFrase(ins, { forca: 1.7, alcance: 4.4 });
+    for (const q of ins.panels) emCinza(q.mat, 1.5);
+  }
   B.flush(kit);
   const alav = alavanca(kit, boxes, rects, SALA.alavanca[0], SALA.alavanca[1], -1);
-  const bacias = SALA.pocos.map((p) => makeBrazier(kit, ctx, mx0 + 0.42, p.z + 0.52, !!p.fogo, 0.5, MQ.base, 0.8, 0.5));
+  let frias: THREE.Object3D[] = []; // (o modelo da bacia chega depois: nas que não têm fogo, o ferro dela sai em cinza, para nada nelas parecer brasa)
+  const bacias = SALA.pocos.map((p) => {
+    const n = kit.group.children.length;
+    const b = makeBrazier(kit, ctx, mx0 + 0.42, p.z + 0.52, !!p.fogo, 0.5, MQ.base, 0.8, 0.5);
+    const caixaDela = new THREE.Box3(V(mx0, MQ.base - 0.1, p.z - 0.2), V(mx1, 2.6, p.z + 1.1));
+    for (const o of kit.group.children.slice(n)) if (!o.children.length && !(o as THREE.Mesh).isMesh) o.userData.corte = caixaDela;
+    if (!p.fogo) frias.push(...kit.group.children.slice(n).filter((o) => !(o as THREE.Mesh).isMesh && !o.children.length && !(o as THREE.Light).isLight));
+    return b;
+  });
+  for (const g of alav.corpo()) g.userData.corte = new THREE.Box3(V(SALA.alavanca[0] - 1.2, 0, SALA.alavanca[1] - 0.4), V(SALA.alavanca[0] + 1.2, 1.5, SALA.alavanca[1] + 0.4));
+  for (const g of alav.corpo()) g.traverse((o) => (o as THREE.Mesh).isMesh && emCinza((o as THREE.Mesh).material as THREE.Material, 1.5));
   kit.bake();
+  const maquina = maquinaS7(kit, A, SALA);
+  caixaS7(kit, A, SALA);
+  const forro = saida78(kit, A, SALA, !comS8);
 
   // ══ AS PORTINHOLAS ══ duas folhas que se afastam para os lados e se juntam no meio (ABRIR e FECHAR são os mesmos dois riscos, longe e perto)
+  const moveis = new THREE.Group(); // (o que se mexe não sai desta caixa: serve para o desenho visto da s6)
+  moveis.userData.corte = new THREE.Box3(V(mx0 - 0.6, 0.4, mz0 - 0.5), V(mx1 + 0.3, H, Z1 + 2.2));
+  kit.group.add(moveis);
   const solto = <T extends THREE.Object3D>(o: T): T => {
     o.userData.noPlan = o.userData.noCollide = true;
-    kit.group.add(o);
+    moveis.add(o);
     return o;
   };
   interface Porta {
@@ -154,9 +170,8 @@ export function buildC6LetraMiuda(ctx: Ctx): Room {
   }
   const portinhola = (x: number, y: number, z: number, larg: number, fundo: number, alto: number): Porta => {
     const folhas = [1, -1].map((s) => {
-      const f = solto(new THREE.Mesh(new THREE.BoxGeometry(fundo, alto, larg / 2 - 0.015), M.ferro));
+      const f = solto(folhaS7(A, fundo, alto, larg / 2 - 0.015, s, 7120 + s, alto > 0.4));
       f.position.set(x, y, z + (s * larg) / 4);
-      f.castShadow = true;
       return f;
     });
     return { folhas, z, larg, k: 0, quer: 0 };
@@ -167,15 +182,24 @@ export function buildC6LetraMiuda(ctx: Ctx): Room {
   // a luz da leitura: uma faixa atrás das palavras, da primeira à última (debaixo da portinhola fechada, sai pelas frestas)
   const LF = Q.rect[3] - Q.rect[1] - 0.3;
   const faixas = SALA.leis.map((_, i) => {
-    const m = solto(new THREE.Mesh(new THREE.PlaneGeometry(1, 0.66).rotateY(Math.PI / 2).translate(0, 0, -0.5), new THREE.MeshBasicMaterial({ color: 0xffe6b4, transparent: true, opacity: 0, depthWrite: false })));
+    const m = solto(new THREE.Mesh(new THREE.PlaneGeometry(1, 0.66).rotateY(Math.PI / 2).translate(0, 0, -0.5), new THREE.MeshBasicMaterial({ color: 0xf0eee8, transparent: true, opacity: 0, depthWrite: false })));
     m.position.set(Q.rect[2] + 0.007, Q.ys[i], Q.z + LF / 2);
     return m;
   });
-  const poePorta = (p: Porta) => p.folhas.forEach((f, i) => (f.position.z = p.z + (i ? -1 : 1) * (p.larg / 4 + (p.k * p.larg) / 2)));
+  // (a folha entra no pilar; nos dois das pontas, que são estreitos, a parte que já não se vê encolhe lá dentro)
+  const poePorta = (p: Porta) =>
+    p.folhas.forEach((f, i) => {
+      const s = i ? -1 : 1;
+      const meia = p.larg / 2 - 0.015;
+      const perto = p.z + s * (0.0075 + (p.k * p.larg) / 2);
+      const cabe = p === tampa ? meia : Math.min(meia, s * ((s > 0 ? mz1 : mz0) - perto) - 0.05);
+      f.scale.z = cabe / meia;
+      f.position.z = perto + (s * cabe) / 2;
+    });
 
   // ══ AS PLACAS E AS PEDRAS ══
   const placas = SALA.pocos.map((p) => {
-    const m = solto(new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.12, 1.0), M.lamina));
+    const m = solto(placaS7(A, 7130));
     m.position.set(mx1 - 0.62, MQ.placa, p.z - 0.28);
     return m;
   });
@@ -188,7 +212,7 @@ export function buildC6LetraMiuda(ctx: Ctx): Room {
   // a racha em degrau (três riscos, como no glifo) corta a pedra em duas
   const rachaG = (() => {
     const s = new THREE.Shape();
-    const e = 0.035;
+    const e = 0.042;
     const p: [number, number][] = [[-0.12, PED / 2], [-0.12, 0.13], [0.0, 0.13], [0.0, -0.13], [0.12, -0.13], [0.12, -PED / 2]];
     p.forEach(([a, b], i) => (i ? s.lineTo(a - e, b - (i > 0 && i < 5 ? e : 0)) : s.moveTo(a - e, b)));
     [...p].reverse().forEach(([a, b], i) => s.lineTo(a + e, b + (i > 0 && i < 5 ? e : 0)));
@@ -197,10 +221,8 @@ export function buildC6LetraMiuda(ctx: Ctx): Room {
   const escuro = new THREE.MeshBasicMaterial({ color: 0x050506, side: THREE.DoubleSide });
   const pedra = (): Pedra => {
     const g = solto(new THREE.Group());
-    const meia = (s: number) => {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(PED, PED, PED / 2), PEDRA);
-      m.position.z = (s * PED) / 4;
-      m.castShadow = true;
+    const meia = (s: 1 | -1) => {
+      const m = meiaPedra(A, PED, s, 7140); // (as duas, no lugar delas, encaixam em degrau)
       g.add(m);
       return m;
     };
@@ -236,8 +258,8 @@ export function buildC6LetraMiuda(ctx: Ctx): Room {
   };
   const inteira = (p: Pedra, on: boolean) => {
     p.g.visible = on;
-    p.a.position.set(0, 0, PED / 4);
-    p.b.position.set(0, 0, -PED / 4);
+    p.a.position.set(0, 0, 0);
+    p.b.position.set(0, 0, 0);
     p.a.scale.setScalar(1);
     p.b.scale.setScalar(1);
     p.racha.visible = false;
@@ -264,8 +286,8 @@ export function buildC6LetraMiuda(ctx: Ctx): Room {
     move(0.4, 0.55, (u) => {
       const k = suave(u);
       p.racha.visible = false;
-      p.a.position.set(0, -0.25 * k, PED / 4 + 0.35 * k);
-      p.b.position.set(0, -0.25 * k, -PED / 4 - 0.35 * k);
+      p.a.position.set(0, -0.25 * k, (0.35 + PED / 4) * k); // (cada metade cai para o lado dela e encolhe)
+      p.b.position.set(0, -0.25 * k, -(0.35 + PED / 4) * k);
       p.a.scale.setScalar(1 - k);
       p.b.scale.setScalar(1 - k);
     }, () => inteira(p, false));
@@ -370,12 +392,14 @@ export function buildC6LetraMiuda(ctx: Ctx): Room {
   };
 
   // ══ O QUE SE RISCA ══ cada lei, e o NÃO de dentro das duas que o têm. Enquanto a Casa lê, a que ela vai cumprir faz o dado quicar, e a que não era só volta no fim
-  const laminas = (SALA.laminas as LaminaDef[]).map((l, i) => lamina(kit, l, 6920 + i * 20));
+  const laminas = (SALA.laminas as LaminaDef[]).map((l, i) => lamina(kit, l, 6920 + i * 20, undefined, A.U));
   boxes.push(...laminas.map((l) => l.box));
   const RISC: Riscavel[] = [];
+  const dita7 = LEIS.map(() => 1); // (a luz de cada linha: apagada com o NÃO nela, tapada pela portinhola, mais forte quando a Casa a lê)
+  const fios = linhas.map((ins) => A.U.daFrase(ins, { forca: 0.62, alcance: 2.9 }));
   linhas.forEach((ins, i) => {
     const id = LEIS[i].id;
-    const f = frase(kit, id, ins);
+    const f = frase(kit, id, ins, { luz: { liga: (k) => void (dita7[i] = k) } });
     f.alvo = ins.panels[0].mesh.position.clone();
     const seLe = () => i !== iTampa || tampa.k > 0.6 || ctx.nao.naoE(id);
     f.ativo = seLe;
@@ -397,7 +421,12 @@ export function buildC6LetraMiuda(ctx: Ctx): Room {
   RISC.push(...laminas.flatMap((l) => (l.risc ? [l.risc] : [])));
 
   // ══ A LUZ ══
-  for (const [x, y, z, k] of [[-4.6, 5.2, -2.7, 12], [-4.9, 3.4, -6.8, 6], [-4.9, 3.4, -9.45, 6], [-4.9, 3.4, -12.1, 6], [1.4, 4.6, -4, 11], [1.4, 4.6, -10, 10], [0.4, 5, -15.6, 9], [6, 4.4, -7.6, 8], [6, 4.4, -2.4, 7], [6, 4.4, -14, 7]]) kit.light(x, y, z, 0xe6e4de, k).shadow = false;
+  for (const [x, y, z, k] of [[-3, 4.2, -4, 6], [1.4, 4, -9, 6], [0.4, 5, -15.6, 5], [6, 4, -7.6, 5]]) kit.light(x, y, z, 0xe6e4de, k).shadow = false;
+
+  // ══ O QUE SE DESENHA ══ (docs/cap6/arte.md) da s6, só o que a porta dela deixa ver
+  const daCorrente = pelaPorta(kit, { eixo: 'z', c: Z0, m: SALA.mundo.entrada.x, y: PAT.y, dir: 1 }, () => false);
+  const doFundo = pelaPorta(kit, { eixo: 'z', c: Z1, m: SALA.mundo.saida.x, y: 0, dir: -1 }, () => false); // (e da s8, para trás)
+  const costas = semCostas(kit);
 
   const groundY = (x: number, z: number) => {
     if (x < PAT.x0 || x > PAT.x1 || z >= DEG.zLow) return 0;
@@ -428,6 +457,8 @@ export function buildC6LetraMiuda(ctx: Ctx): Room {
     entranceY: PAT.y,
     exit: door.exit,
     entry: entrance.entry,
+    vistaSeguinte: () => doorK > 0 && noQuadro(ctx, [[SALA.mundo.saida.x - 1, Z1], [SALA.mundo.saida.x + 1, Z1]]),
+    dressCorridor: corredor6(),
     start: V(SALA.mundo.entrada.x, PAT.y, Z0 + 0.9),
     startYaw: Math.PI, // (de frente para o sul)
     fog: { color: '#0a0a0c', near: 20, far: 44 },
@@ -484,6 +515,10 @@ export function buildC6LetraMiuda(ctx: Ctx): Room {
     update(dt, t) {
       kit.tick(dt, t);
       for (const b of bacias) b.update(t);
+      if (frias.some((o) => o.children.length)) {
+        for (const o of frias) o.traverse((q) => (q as THREE.Mesh).isMesh && ((q as THREE.Mesh).material = emCinza(((q as THREE.Mesh).material as THREE.Material).clone())));
+        frias = [];
+      }
       if (ctx.dark() <= 0) {
         // (a primeira leitura a Casa faz sozinha, quando ele chega ao chão com a máquina à vista: o mundo acaba como estava)
         if (!viuUma && !solved && ctx.here() && ctx.feetY() < 0.3 && ctx.nao.dado === null && ctx.nao.eco === null) {
@@ -514,9 +549,18 @@ export function buildC6LetraMiuda(ctx: Ctx): Room {
         brilho[i] += ((agora ? 1 : acesa[i] ? 0.25 : 0) - brilho[i]) * Math.min(1, dt * (agora ? 14 : 5));
         const f = faixas[i];
         if (agora) f.scale.z = Math.max(0.01, LF * cl(lendo!.t / CLAREIA));
-        (f.material as THREE.MeshBasicMaterial).opacity = 0.32 * brilho[i];
+        (f.material as THREE.MeshBasicMaterial).opacity = 0.2 * brilho[i];
+        f.visible = brilho[i] > 0.01;
       });
       for (const l of laminas) l.anda(dt);
+      fios.forEach((f, i) => f.liga(dita7[i] * (i === iTampa ? tampa.k : 1) * (1 + 1.1 * brilho[i])));
+      maquina.anda(dt, !!lendo, (i) => !!lendo && acesa[i] && (lendo.i > i || lendo.fez));
+      A.anda(kit);
+      forro.visible = doorK > 0;
+      const olho = ctx.aim().o;
+      daCorrente(olho, ctx.here());
+      doFundo(olho, ctx.here());
+      costas(olho);
       if (solved && doorK < 1) {
         doorK = Math.min(1, doorK + dt / 1.8);
         door.setOpen(doorK);

@@ -23,7 +23,7 @@ import { CASA_F, CASA_S, casaPontos } from './c4casaPontos';
 import { stairs } from './shell';
 import { olhaPara } from './c5kit';
 import { comeca6, lamina, TEMA6, type LaminaDef } from './c6kit';
-import { pelaPortaX, semCostas } from './c6corte';
+import { marcasPelaPorta, pelaPorta, pelaPortaX, semCostas } from './c6corte';
 import { corredor6, emCinza, noQuadro } from './c6arte';
 import { caixaS6, comecaS6, DA_COMPRIDA, luzDaGente, paraLaS6, pedrasNoMeio, poseS6, remateS6, saidaS6, sombraS6 } from './c6correnteArte';
 import { arDaVisita, passosDosEcos } from './c6som';
@@ -221,6 +221,8 @@ export function buildC6Corrente(ctx: Ctx): Room {
   const aberta = (id: string) => ctx.nao.naoE(id);
   const fechada = (id: string) => !aberta(id);
   const doRetrato = pelaPortaX(kit, { x: X0, z: SALA.mundo.entrada.z, y: PAT.y, dir: 1 }, () => false); // (vista da s5)
+  const SUL = { eixo: 'z', c: Z1, m: SALA.mundo.saida.x, y: 0, dir: -1 } as const; // (e da s7, para trás)
+  const [daMiuda, marcasDaMiuda] = [pelaPorta(kit, SUL, () => false), marcasPelaPorta(kit, SUL)];
   const costas = semCostas(kit);
   const paraLa = paraLaS6(kit, SALA); // (da s5, a comprida tapa tudo isto)
   DA_COMPRIDA.tapa = () => ctx.here() && ctx.player.pos.x > SALA.laminas[0].c + 0.3 && fechada('V');
@@ -380,6 +382,8 @@ export function buildC6Corrente(ctx: Ctx): Room {
       paraLa.visible = ctx.here() || q.x > X0 - 0.6 || !fechada('V');
       A.anda(kit);
       doRetrato(olho, ctx.here());
+      daMiuda(olho, ctx.here());
+      marcasDaMiuda(olho, ctx.here());
       costas(olho);
       le(dt);
       nicho.update(dt, t);

@@ -24,9 +24,10 @@ console.log('── o lugar ──');
   const j = planta6('Lá no Fundo');
   check(!!j && j.x === S.mundo.origem[0] && j.z === S.mundo.origem[1] && j.y === S.planta.nivel && j.saida.join() === `F,${S.mundo.saida.x}` && j.entrada.join() === `B,${S.mundo.entrada.x}`, 'a origem, o nível, a entrada e a porta batem com a planta');
 }
-const cx = S.laminas.map((l) => (l.eixo === 'x' ? [l.c - 0.07, l.de, l.c + 0.07, l.ate] : [l.de, l.c - 0.07, l.ate, l.c + 0.07]));
+// (a fronha, uma folha a mais ao lado da V3, tapa como as outras; o tanque é baixo: só fecha a passagem)
+const cx = [...S.laminas, S.fronha].map((l) => (l.eixo === 'x' ? [l.c - 0.07, l.de, l.c + 0.07, l.ate] : [l.de, l.c - 0.07, l.ate, l.c + 0.07]));
 const livre = (a, b, menos = []) => !cx.some((c, i) => {
-  if (menos.includes(S.laminas[i].id)) return false;
+  if (menos.includes([...S.laminas, S.fronha][i].id)) return false;
   let [t0, t1] = [0, 1];
   for (const k of [0, 1]) {
     const d = b[k] - a[k];
@@ -61,11 +62,20 @@ const ELE = [S.contador.x, S.contador.z];
 }
 {
   const corpo = [S.corpo[0], S.corpo[2], S.corpo[3], S.corpo[5]];
-  const r = chega(S.caixa, [...cx, corpo], [S.mundo.entrada.x, S.patamar.degraus.zLow + 0.8]);
+  const TQ = S.tanque.rects;
+  const r = chega(S.caixa, [...cx, ...TQ, corpo], [S.mundo.entrada.x, S.patamar.degraus.zLow + 0.8]);
   const f = S.fila;
   check(r([S.mundo.saida.x, -0.7]), 'a saída se alcança a pé, sem riscar nada');
-  const longe = chega(S.caixa, [...cx, [ELA[0] - 3, ELA[1] - 3, ELA[0] + 3, ELA[1] + 3]], [S.mundo.entrada.x, S.patamar.degraus.zLow + 0.8]);
+  const longe = chega(S.caixa, [...cx, ...TQ, [ELA[0] - 3, ELA[1] - 3, ELA[0] + 3, ELA[1] + 3]], [S.mundo.entrada.x, S.patamar.degraus.zLow + 0.8]);
   check(longe([S.mundo.saida.x, -0.7]), 'e sem passar a menos de 3 m dela');
+  // O CAMINHO: quem ainda não passou diante dele (não cruzou a linha que sai dele para o norte) só a vê de perto dele
+  {
+    check(S.tanque.alto < 1 && TQ.every((t) => t[1] - S.patamar.degraus.zLow > 2), 'o tanque vê-se por cima, e fica a mais de 2 m do pé da escada');
+    const antes = chega(S.caixa, [...cx, ...TQ, corpo, [ELE[0] - 0.1, S.caixa.Z0, ELE[0] + 0.1, ELE[1] + 0.07]], [S.mundo.entrada.x, S.patamar.degraus.zLow + 0.8]);
+    let [vem, longeDele] = [0, 0];
+    for (let x = S.caixa.X0 + 0.3; x < S.caixa.X1; x += 0.2) for (let z = S.caixa.Z0 + 0.3; z < S.caixa.Z1; z += 0.2) if (antes([x, z]) && [ELA, [S.corpo[0], S.corpo[2]], [S.corpo[3], S.corpo[2]]].some((c) => livre([x, z], c))) (vem++, Math.hypot(x - ELE[0], z - ELE[1]) > 4.6 && longeDele++);
+    check(!longeDele, `antes de passar diante dele, ela só se vê a menos de 4,6 m dele (${vem} lugares; mais longe, ${longeDele})`);
+  }
   check(f.xs.length === CASAS && f.xs.every((x) => r([x, S.ela.face - 0.9])), 'de pé, chega-se diante das seis casas');
   check(f.y >= 1.2 && f.y <= 1.7 && Math.min(...f.xs) - 0.25 > S.corpo[3], 'à altura do braço, e o corpo dela não tapa nenhuma');
   const l = (n) => S.laminas.find((q) => q.id === n);
