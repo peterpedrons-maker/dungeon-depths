@@ -5,8 +5,9 @@
 // O JULGAMENTO: a argola, com a parede como ela está NAQUELA hora, com ele ali: o corpo de quem abre também faz sombra.
 // Com tudo no lugar e o frio apagado, a parede diz NUNCA ABRIR PORTA CONFIRMADO: para calar o NÃO, ACENDE-SE.
 // A GEMA (a constelação C12): na parede do leste, também em cal, três linhas brancas partidas. O que não está escrito são os pontos.
-// Graybox: a arte é do cenógrafo; os textos, do narrador.
+// A arte está em c6vistacansadaArte.ts (docs/cap6/arte.md); os textos são do narrador.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
 import { floorPlane, ST } from '../arch';
 import { Batch } from '../peso';
@@ -16,9 +17,12 @@ import { makeBrazier } from '../brazier';
 import { makeGemNiche } from '../firegrid';
 import { abre, dita, escuro, fechaC12, simbolos, type Luzes } from '../sombraRegra';
 import { Sombra9 } from '../sombraLuz';
-import { c4Mats, solido } from './c4kit';
+import { solido } from './c4kit';
 import { olhaPara } from './c5kit';
-import { comeca6, lamina, mats6, TEMA6, type LaminaDef } from './c6kit';
+import { pelaPorta } from './c6corte';
+import { corredor6, emCinza, noQuadro, pecasEmCinza } from './c6arte';
+import { biomboS9, caixaS9, comecaS9, trilhosS9 } from './c6vistacansadaArte';
+import { comeca6, lamina, TEMA6, type LaminaDef } from './c6kit';
 import { fogo6 } from './c6fogo';
 import { achadoSempre, type Sempre } from './c6sempre';
 import { osFogos } from './c6som';
@@ -28,14 +32,14 @@ import { T } from '../../i18n';
 // ── A SALA (o verificador LÊ este bloco: JSON puro entre `const SALA = ` e `; // fim da SALA`; mude os dois juntos) ──
 // Coordenadas LOCAIS: x para o leste, z negativo para o norte; no mundo, x = 86 + x e y = 140 + z (src/scene/planta_cap6.json). y 0 = o chão (-141).
 // `faixa` = a linha da porta (de quem olha para o oeste, da esquerda para a direita); `fogos` = os acesos; `frio` = o que está apagado; `biombos` = as paradas de cada um
-// (x0, z0, x1, z1) e em qual começa; `argola` = de onde se abre a porta (o verificador experimenta todos esses lugares).
+// (x0, z0, x1, z1) e em qual começa; `laminas` = a do norte (v1) passa 10 cm para lá do fogo f1: rente a ele, sobrava um fio de luz em cima da constelação; `argola` = de onde se abre a porta (o verificador experimenta todos esses lugares).
 const SALA = {
   "sala": "Vista Cansada",
   "planta": {"nivel":-141,"largura":16,"comprimento":18,"teto":9.5},
   "caixa": {"X0":-8,"X1":8,"Z0":-18,"Z1":0},
   "mundo": {"origem":[86,140],"entrada":{"parede":"N","x":-2,"y":2},"saida":{"parede":"O","z":-10,"y":0}},
   "patamar": {"rect":[-3.4,-18,-0.6,-16],"y":2,"degraus":{"xLow":3.4,"n":9}},
-  "sempre": {"palavra":"sempre","paredes":[-2.95,-1.05],"z":[-21.35,-18.95],"chao":2,"base":0.7,"alto":0.72,"quadro":0.6,"pedra":[0.6,0.56,0.36,0.1,0],"letra":[1.86,0.42]},
+  "sempre": {"palavra":"sempre","paredes":[-2.95,-1.05],"z":[-21.35,-18.95],"chao":2,"base":0.7,"alto":0.72,"quadro":0.466,"arvore":["nua","brotos","cheia","cai","nua"],"letra":[1.86,0.42]},
   "faixa": {"y":1.5,"letra":0.7,"palavras":[{"w":"acender","z":-1.6},{"w":"fogo","z":-3.5},{"w":"seguir","z":-5.4},{"w":"nunca","z":-7.4},{"w":"abrir","z":-12.1},{"w":"porta","z":-14},{"w":"conf","z":-15.9}]},
   "fogos": [
     {"id":"f1","p":[-2,-13],"aceso":true},
@@ -51,11 +55,11 @@ const SALA = {
     {"id":"b3","comeca":3,"paradas":[[3.35,-14.45,3.65,-13.05],[3.35,-12.95,3.65,-11.55],[3.35,-11.45,3.65,-10.05],[3.35,-9.95,3.65,-8.55]]}
   ],
   "laminas": [
-    {"id":"v1","eixo":"x","c":-0.5,"de":-13,"ate":-10,"alto":5,"palavras":["eu","ver","todos","mem"]},
+    {"id":"v1","eixo":"x","c":-0.5,"de":-13.1,"ate":-10,"alto":5,"vao":0.2,"palavras":["eu","ver","todos","mem"]},
     {"id":"v2","eixo":"x","c":-3.5,"de":-8,"ate":-4,"alto":5,"palavras":["ninguem","contar","tempo"]}
   ],
   "argola": {"r":1.6,"de":[[-7.3,-10],[-6.6,-10],[-7.2,-9.4],[-7.2,-10.6],[-6.5,-9.5],[-6.5,-10.5]]},
-  "c12": {"faixa":[-13.9,-1],"y":1.6,"passo":0.45,"falha":0.2,"titulo":["ninguem","dizer","nome","conf"],"lousa":{"x":4.6,"y":1.35,"larg":2.2,"vao":1.14,"passo":0.27,"furo":0.075},"nicho":[6.9,1.45,-0.02],"grupos":[{"w":"escrever","pontos":[2,3,6],"z":-12.5},{"w":"som","pontos":[2,4,5,8],"z":-6.2}]},
+  "c12": {"faixa":[-13.9,-1],"y":1.6,"passo":0.45,"falha":0.2,"titulo":["ninguem","dizer","nome","conf"],"lousa":{"x":4.6,"y":1.35,"larg":2.2,"vao":1.14,"passo":0.27,"furo":0.075},"nicho":[6.9,1.45,-0.02],"grupos":[{"w":"escrever","pontos":[2,3,6],"z":-12.6},{"w":"som","pontos":[2,4,5,8],"z":-6.5}]},
   "gema": "c12",
   "custo": {"empurrar":3,"riscar":4,"acender":5,"tentar":18,"pensar":1500}
 }; // fim da SALA
@@ -72,29 +76,27 @@ const suave = (u: number) => u * u * (3 - 2 * u);
 export function buildC6VistaCansada(ctx: Ctx): Room {
   comeca6();
   const kit = new Kit(TEMA6);
-  const M = mats6();
+  const som = new Sombra9();
+  const A = comecaS9(SALA, som);
+  const M = { rocha: A.rocha };
+  kit.slab = kit.stone = A.degrau;
   const B = new Batch();
   const boxes: Box[] = [];
   const rects: Rect[] = [];
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
-  const som = new Sombra9();
 
   // ══ O CHÃO, O TETO E AS PAREDES ══
-  kit.add(floorPlane(X0, X1, Z0, Z1, 0, c4Mats().slabs, 2 * ST));
-  {
-    const c = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0 + 1.2, Z1 - Z0 + 1.2), M.rocha);
-    c.rotation.x = Math.PI / 2;
-    c.position.set((X0 + X1) / 2, H, (Z0 + Z1) / 2);
-    kit.add(c);
-  }
+  kit.add(floorPlane(X0, X1, Z0, Z1, 0, A.chao, 2 * ST)); // (o teto é da arte)
   solido(B, M.rocha, boxes, rects, X1, 0, Z0 - 0.6, X1 + 0.6, H, Z1 + 0.6); // o leste
   solido(B, M.rocha, boxes, rects, X0 - 0.6, 0, Z1, X1 + 0.6, H, Z1 + 0.6); // o sul
   solido(B, M.rocha, boxes, [], X0, 0, Z0 - 0.45, X1, PAT.y, Z0); // o pé da parede da entrada
   rects.push([X0, Z0 - 0.45, PAT.x0, Z0, PAT.y], [PAT.x1, Z0 - 0.45, X1, Z0, PAT.y]);
+  const dantes = kit.group.children.length;
   const entrance = buildEntrance(kit, { x0: X0, x1: X1, z: Z1, y0: PAT.y, h: H - PAT.y, wallMat: M.rocha, uvScale: ST, thick: 0.45, frame: entryFrame('B', SALA.mundo.entrada.x, X0, X1, Z0, Z1) });
   const comS10 = !!planPlace('Mal Contado'); // i18n-ok (chave da planta: sem a s10, o corredor acaba numa folha de pedra)
   const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 0, connected: comS10, fria: true, wallMat: M.rocha, uvScale: ST, thick: 0.45, frame: doorFrame('L', SALA.mundo.saida.z, X0, X1, Z0, Z1) });
   argolaNaPorta(door);
+  pecasEmCinza(kit.group.children.slice(dantes), 0.8, 0.4);
   if (!comS10) B.stone(0.12, 2.4, 1.5, M.rocha, X0 - 3.05, 1.2, SALA.mundo.saida.z);
 
   // ══ O PATAMAR (-139) e os degraus, para o leste ══
@@ -112,13 +114,13 @@ export function buildC6VistaCansada(ctx: Ctx): Room {
 
   // ══ AS FAIXAS LISAS ══ a do oeste, dos dois lados da porta (a linha dela), e a do leste (as três linhas brancas)
   const faixaZ: [number, number][] = [[SALA.mundo.saida.z + 1.15, Z1 - 0.3], [Z0 + 0.3, SALA.mundo.saida.z - 1.15]];
-  for (const [a, b] of faixaZ) B.stone(0.1, 1.3, b - a, M.clara, X0 + 0.0, F.y, (a + b) / 2);
+  for (const [a, b] of faixaZ) B.stone(0.1, 1.3, b - a, A.faixa, X0 + 0.0, F.y, (a + b) / 2);
   const [ez0, ez1] = C12.faixa;
-  B.stone(0.1, 1.7, ez1 - ez0, M.clara, X1, C12.y, (ez0 + ez1) / 2);
+  B.stone(0.1, 1.7, ez1 - ez0, A.faixa, X1, C12.y, (ez0 + ez1) / 2);
 
   // ══ A LOUSA DO NICHO ══ (na parede do sul) duas palavras de nove furos, cada furo com o seu tampão branco: tira-se o tampão, fica um ponto escuro
   const LO = C12.lousa;
-  const laje = new THREE.Mesh(new THREE.BoxGeometry(LO.larg, 1.1, 0.08), M.lamina);
+  const laje = new THREE.Mesh(new THREE.BoxGeometry(LO.larg, 1.1, 0.08), A.lousa);
   laje.position.set(LO.x, LO.y, Z1 - 0.04);
   laje.userData.noPlan = true;
   kit.group.add(laje);
@@ -126,12 +128,30 @@ export function buildC6VistaCansada(ctx: Ctx): Room {
   boxes.push({ min: V(LO.x - LO.larg / 2, LO.y - 0.55, Z1 - 0.08), max: V(LO.x + LO.larg / 2, LO.y + 0.55, Z1) });
   // (de quem olha para o sul: a esquerda é o leste)
   const furoP = (g: number, k: number) => V(LO.x + (0.5 - g) * LO.vao - ((k % 3) - 1) * LO.passo, LO.y + (1 - Math.floor(k / 3)) * LO.passo, Z1 - 0.08);
-  kit.inscribe({ words: C12.titulo, x: LO.x, y: LO.y + 0.86, z: Z1 - 0.014, nx: 0, nz: -1, size: 0.3, age: 0.2, seed: 7360 });
+  const titulo = kit.inscribe({ words: C12.titulo, x: LO.x, y: LO.y + 0.86, z: Z1 - 0.014, nx: 0, nz: -1, size: 0.3, age: 0.2, seed: 7360 });
   const nicho = makeGemNiche(kit, ctx, C12.nicho[0], C12.nicho[1], C12.nicho[2], 0, -1, undefined, SALA.gema);
 
   B.flush(kit);
-  const fogosB = SALA.fogos.map((f) => makeBrazier(kit, ctx, f.p[0], f.p[1], f.aceso, 1, 0, 1.4, 0.55));
+  const fogosB = SALA.fogos.map((f) => {
+    const n = kit.group.children.length;
+    const b = makeBrazier(kit, ctx, f.p[0], f.p[1], f.aceso, 1, 0, 0.01, 0.55);
+    const meus = kit.group.children.slice(n);
+    // (as cinco brasas, num desenho só; e o lugar do braseiro, para o corte: o modelo dele chega depois)
+    const brasas = meus.filter((o) => (o as THREE.Mesh).geometry?.type === 'DodecahedronGeometry') as THREE.Mesh[];
+    if (brasas.length) {
+      const g = mergeGeometries(brasas.map((o) => (o.updateMatrix(), o.geometry.clone().applyMatrix4(o.matrix))));
+      for (const o of brasas.slice(1)) kit.group.remove(o);
+      brasas[0].geometry = g;
+      brasas[0].position.set(0, 0, 0);
+    }
+    for (const o of meus) o.userData.corte = new THREE.Box3(V(f.p[0] - 0.5, 0, f.p[1] - 0.5), V(f.p[0] + 0.5, 2.4, f.p[1] + 0.5));
+    return b;
+  }); // (a poça de luz do braseiro, não: a luz no chão é a da regra)
+  for (const l of kit.emitters) l.shadow = false; // (nem a sombra de verdade: a pedra não a vê, e custava seis desenhos da sala por chama)
+  for (const q of titulo.panels) emCinza(q.mat, 1.2, 0.8);
   kit.bake();
+  caixaS9(kit, A, SALA, { oeste: faixaZ, alto: 1.3, leste: C12.faixa, altoL: 1.7 });
+  trilhosS9(kit, A, SALA);
   boxes.push(...fogosB.flatMap((b) => b.boxes));
   const fogos = SALA.fogos.map((f, i) => fogo6(ctx, f.id, fogosB[i]));
 
@@ -140,20 +160,7 @@ export function buildC6VistaCansada(ctx: Ctx): Room {
     kit.group.add(o);
     return o;
   };
-  // ══ A SOMBRA, no chão e nas faixas; e A CAL ══
-  {
-    const ch = solto(new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0, Z1 - Z0).rotateX(-Math.PI / 2), som.sobre(0.62)));
-    ch.position.set((X0 + X1) / 2, 0.012, (Z0 + Z1) / 2);
-    ch.renderOrder = 1;
-    for (const [a, b] of faixaZ) {
-      const p = solto(new THREE.Mesh(new THREE.PlaneGeometry(b - a, 1.3).rotateY(Math.PI / 2), som.sobre(0.86)));
-      p.position.set(X0 + 0.054, F.y, (a + b) / 2);
-      p.renderOrder = 1;
-    }
-    const p = solto(new THREE.Mesh(new THREE.PlaneGeometry(ez1 - ez0, 1.7).rotateY(-Math.PI / 2), som.sobre(0.86)));
-    p.position.set(X1 - 0.054, C12.y, (ez0 + ez1) / 2);
-    p.renderOrder = 1;
-  }
+  // ══ A CAL ══ (a sombra está na pedra: c6vistacansadaArte.ts)
   const linha = F.palavras.map(({ w, z }, i) => {
     const ins = kit.inscribe({ words: [w], x: X0 + 0.07, y: F.y, z, nx: 1, nz: 0, size: F.letra, age: 0.04, seed: 7300 + i, hidden: true });
     for (const q of ins.panels) {
@@ -165,6 +172,7 @@ export function buildC6VistaCansada(ctx: Ctx): Room {
   // as três linhas brancas: cada uma se parte onde há um ponto
   {
     const cal = som.cal(null);
+    const tracos: THREE.BufferGeometry[] = [];
     const T1 = C12.passo;
     for (const g of C12.grupos)
       for (let l = 0; l < 3; l++) {
@@ -176,13 +184,12 @@ export function buildC6VistaCansada(ctx: Ctx): Room {
         for (const c of [...cortes, -1]) {
           const b = c < 0 ? g.z + 1.62 * T1 : col(c) - C12.falha / 2;
           if (b - a > 0.02) {
-            const m = solto(new THREE.Mesh(new THREE.PlaneGeometry(b - a, 0.045).rotateY(-Math.PI / 2), cal));
-            m.position.set(X1 - 0.07, y, (a + b) / 2);
-            m.renderOrder = 2;
+            tracos.push(new THREE.PlaneGeometry(b - a, 0.045).rotateY(-Math.PI / 2).translate(X1 - 0.07, y, (a + b) / 2));
           }
           a = c < 0 ? b : col(c) + C12.falha / 2;
         }
       }
+    solto(new THREE.Mesh(mergeGeometries(tracos), cal)).renderOrder = 2;
   }
 
   // ══ OS BIOMBOS ══ folhas lisas de pedra num trilho: empurram-se para longe de quem empurra, uma parada de cada vez
@@ -196,21 +203,18 @@ export function buildC6VistaCansada(ctx: Ctx): Room {
     r: number[];
     eixoZ: boolean;
   }
-  const biombos: Biombo[] = SALA.biombos.map((b) => {
+  const biombos: Biombo[] = SALA.biombos.map((b, i) => {
     const p = b.paradas;
     const r = p[b.comeca];
     const g = new THREE.Group();
-    const m = new THREE.Mesh(new THREE.BoxGeometry(r[2] - r[0], SALA.biomboAlto, r[3] - r[1]), M.rocha);
+    const m = new THREE.Mesh(biomboS9(r[2] - r[0], SALA.biomboAlto, r[3] - r[1], 7310 + i), A.biombo);
     m.position.y = SALA.biomboAlto / 2;
     g.add(m);
     g.userData.noPlan = true;
+    g.userData.corte = new THREE.Box3(V(Math.min(...p.map((q) => q[0])), 0, Math.min(...p.map((q) => q[1]))), V(Math.max(...p.map((q) => q[2])), SALA.biomboAlto, Math.max(...p.map((q) => q[3]))));
     kit.group.add(g);
     kit.surfaces.push(m);
     const eixoZ = Math.abs(p[1][1] - p[0][1]) > 0.01;
-    // (o trilho, no chão)
-    const [u, v] = [p[0], p[p.length - 1]];
-    const t = solto(new THREE.Mesh(new THREE.BoxGeometry(eixoZ ? 0.08 : v[2] - u[0], 0.02, eixoZ ? Math.max(u[3], v[3]) - Math.min(u[1], v[1]) : 0.08), M.ferro));
-    t.position.set((Math.min(u[0], v[0]) + Math.max(u[2], v[2])) / 2, 0.012, (Math.min(u[1], v[1]) + Math.max(u[3], v[3])) / 2);
     return { g, box: { min: V(0, 0, 0), max: V(0, 0, 0) }, p, onde: b.comeca, de: b.comeca, k: 1, r: [...r], eixoZ };
   });
   const poeBiombo = (b: Biombo) => {
@@ -254,13 +258,17 @@ export function buildC6VistaCansada(ctx: Ctx): Room {
   }));
 
   // ══ O QUE SE RISCA ══ o fogo de cada braseiro e as duas lâminas (a frase da porta é CONFIRMADA e é cal: o dado bate na parede)
-  const laminas = (SALA.laminas as LaminaDef[]).map((l, i) => lamina(kit, l, 7320 + i * 20));
+  const laminas = (SALA.laminas as LaminaDef[]).map((l, i) => lamina(kit, l, 7320 + i * 20, undefined, A.U, { pele: A.pele, letra: [1.2, 0.8] }));
   boxes.push(...laminas.map((l) => l.box));
   const RISC: Riscavel[] = [...fogos.map((f) => f.risc), ...laminas.flatMap((l) => (l.risc ? [l.risc] : []))];
 
   // ══ A CONTA ══
   const FIXAS = [[PAT.x0, PAT.z0, PAT.x1, PAT.z1], ...Array.from({ length: DEG.n }, (_, k) => [PAT.x1 + k * dp, PAT.z0, PAT.x1 + (k + 1) * dp, PAT.z1, PAT.y - ((k + 1) * PAT.y) / (DEG.n + 1)]).filter((r) => r[4] >= TAPA_ALTO).map((r) => r.slice(0, 4))];
   const LAMR = (SALA.laminas as LaminaDef[]).map((l) => (l.eixo === 'x' ? [l.c - 0.07, l.de, l.c + 0.07, l.ate] : [l.de, l.c - 0.07, l.ate, l.c + 0.07]));
+  // (na placa, o patamar e os dois degraus altos são uma caixa só, que é o que são juntos; cada caixa com a altura dela)
+  const JUNTAS = [Math.min(...FIXAS.map((r) => r[0])), PAT.z0, Math.max(...FIXAS.map((r) => r[2])), PAT.z1];
+  const naPlaca = (L: Luzes): Luzes => ({ ...L, caixas: [JUNTAS, ...L.caixas.slice(FIXAS.length)] });
+  SALA.laminas.forEach((l, i) => (som.alturas.value[1 + biombos.length + i] = l.alto));
   const luzes = (corpo = true): Luzes => {
     const q = ctx.player.pos;
     return {
@@ -275,17 +283,18 @@ export function buildC6VistaCansada(ctx: Ctx): Room {
   const furos: Set<number>[] = C12.grupos.map(() => new Set());
   const tampaG = new THREE.CylinderGeometry(LO.furo, LO.furo, 0.05, 12).rotateX(Math.PI / 2);
   const fundoM = new THREE.MeshBasicMaterial({ color: 0x030304 });
-  const tampaM = new THREE.MeshLambertMaterial({ color: 0xe4e4e0, emissive: 0x3a3a38 });
-  const tampas = furos.map((_, g) =>
-    Array.from({ length: 9 }, (_, k) => {
-      const p = furoP(g, k);
-      const f = solto(new THREE.Mesh(new THREE.CircleGeometry(LO.furo, 14).rotateY(Math.PI), fundoM));
-      f.position.copy(p).setZ(p.z - 0.004);
-      const t = solto(new THREE.Mesh(tampaG, tampaM));
-      t.position.copy(p).setZ(p.z - 0.02);
-      return t;
-    }),
-  );
+  const tampaM = emCinza(new THREE.MeshLambertMaterial({ color: 0xe4e4e0, emissive: 0x3a3a38 }));
+  // (dois desenhos: os dezoito furos, e os tampões que estão neles)
+  const FUROS = furos.flatMap((_, g) => Array.from({ length: 9 }, (_, k) => furoP(g, k)));
+  solto(new THREE.Mesh(mergeGeometries(FUROS.map((p) => new THREE.CircleGeometry(LO.furo, 14).rotateY(Math.PI).translate(p.x, p.y, p.z - 0.004))), fundoM));
+  const tampas = solto(new THREE.InstancedMesh(tampaG, tampaM, FUROS.length));
+  const poeTampa = (g: number, k: number, on: boolean) => {
+    const p = FUROS[g * 9 + k];
+    tampas.setMatrixAt(g * 9 + k, on ? new THREE.Matrix4().makeTranslation(p.x, p.y, p.z - 0.02) : new THREE.Matrix4().makeScale(0, 0, 0));
+    tampas.instanceMatrix.needsUpdate = true;
+  };
+  FUROS.forEach((_, i) => poeTampa((i / 9) | 0, i % 9, true));
+  tampas.computeBoundingSphere();
   const alvos: PainelAlvo[] = furos.flatMap((_, g) => Array.from({ length: 9 }, (_, k) => ({ p: furoP(g, k), n: V(0, 0, -1) })));
   let gemaAberta = nicho.taken;
   let parado = 0;
@@ -301,7 +310,7 @@ export function buildC6VistaCansada(ctx: Ctx): Room {
       const [g, k] = [(i / 9) | 0, i % 9];
       if (furos[g].has(k)) furos[g].delete(k);
       else furos[g].add(k);
-      tampas[g][k].visible = !furos[g].has(k);
+      poeTampa(g, k, !furos[g].has(k));
       parado = 0;
       ctx.sfx('cap6', furos[g].has(k) ? 'tampaoTira' : 'tampaoPoe', furoP(g, k));
     },
@@ -311,6 +320,11 @@ export function buildC6VistaCansada(ctx: Ctx): Room {
 
   // ══ A LUZ ══ (a dos braseiros é a de verdade; estas, fracas e frias, só para o alto da sala não sumir)
   for (const [x, y, z, k] of [[-4, 6, -5, 4], [4, 6, -13, 4]]) kit.light(x, y, z, 0xc8ccd4, k).shadow = false;
+
+  // O CORTE (c6corte.ts): de fora, por cada uma das duas portas, só se desenha o que a janela dela deixa ver
+  const altas = (o: THREE.Object3D) => new THREE.Box3().setFromObject(o).getSize(V(0, 0, 0)).y > 6;
+  const daS8 = pelaPorta(kit, { eixo: 'z', c: Z0, m: SALA.mundo.entrada.x, y: PAT.y, dir: 1 }, altas);
+  const daS10 = pelaPorta(kit, { eixo: 'x', c: X0, m: SALA.mundo.saida.z, y: 0, dir: 1 }, altas);
 
   let solved = false;
   let doorK = 0;
@@ -329,6 +343,7 @@ export function buildC6VistaCansada(ctx: Ctx): Room {
   const estado = () => ({ biombos: biombos.map((b) => b.onde).join(''), fogos: fogos.map((f) => +f.aceso()).join(''), resolvida: solved, segredo: gemaAberta });
   if (import.meta.env.DEV)
     (globalThis as Record<string, unknown>).__c6vista = () => ({ ...estado(), arde: fogos.map((f) => +f.arde()).join(''), dita: dita(FAIXA, luzes()), semMim: dita(FAIXA, luzes(false)), aceita: abre(FAIXA, luzes()), porta: doorK, furos: furos.map((f) => [...f]), gema: nicho.taken });
+  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__c6sombra = som;
   const somDoFogo = osFogos(ctx, fogos);
   const lidos = simbolos(FAIXA).map(() => 0);
   if (import.meta.env.DEV)
@@ -357,6 +372,8 @@ export function buildC6VistaCansada(ctx: Ctx): Room {
     ambient: { color: 0x9a9aa2, intensity: 1.1 },
     boxes: [...boxes, ...kit.boxes],
     ambience: somDoFogo.ar,
+    dressCorridor: corredor6(),
+    vistaSeguinte: () => doorK > 0 && noQuadro(ctx, [[X0, SALA.mundo.saida.z - 1], [X0, SALA.mundo.saida.z + 1]]),
     surfaceAt: () => 'stone',
     eco: true,
     nao: true,
@@ -406,7 +423,11 @@ export function buildC6VistaCansada(ctx: Ctx): Room {
         }
       kit.group.getWorldPosition(som.origem.value);
       const L = luzes();
-      som.poe(SALA.fogos.map((f, i) => [f.p[0], f.p[1], fogos[i].arde() ? 1 - ctx.dark() : 0]), L);
+      som.poe(SALA.fogos.map((f, i) => [f.p[0], f.p[1], fogos[i].arde() ? 1 - ctx.dark() : 0]), naPlaca(L), t);
+      A.anda(kit);
+      const olho = ctx.aim().o;
+      daS8(olho, ctx.here());
+      daS10(olho, ctx.here() || olho.z < Z0); // (de quem está na s8, só conta a porta da s8)
       // (o que ele já viu inteiro entra no caderno, como toda escrita)
       linha.forEach((ins, i) => {
         const e = escuro(L, FAIXA.x, F.palavras[i].z, F.letra * (F.palavras[i].w === 'nunca' ? 2 : 1)); // i18n-ok (um id)

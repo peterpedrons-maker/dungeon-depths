@@ -151,6 +151,7 @@ export function buildC6Fundo(ctx: Ctx): Room {
     });
   }
   const daMiuda = pelaPorta(kit, { eixo: 'z', c: Z0, m: SALA.mundo.entrada.x, y: PAT.y, dir: 1 }, () => false);
+  const daVista = pelaPorta(kit, { eixo: 'z', c: Z1, m: SALA.mundo.saida.x, y: 0, dir: -1 }, () => false); // (e da s9, pela porta do sul)
   const costas = semCostas(kit);
 
   const groundY = (x: number, z: number) => {
@@ -211,6 +212,7 @@ export function buildC6Fundo(ctx: Ctx): Room {
       A.anda(kit);
       const olho = ctx.aim().o;
       daMiuda(olho, ctx.here());
+      daVista(olho, ctx.here());
       costas(olho);
     },
     reset() {
