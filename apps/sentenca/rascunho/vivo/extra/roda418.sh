@@ -2,7 +2,7 @@ S=/tmp/claude-0/s/744101831698/scratchpad; cd $S/pub/apps/sentenca; rm -f $S/rod
 r(){ n=$1; shift; timeout 900 "$@" > $S/l8_$n.log 2>&1; echo "saida $?" >> $S/l8_$n.log; }
 ( r verificar npm run verificar; r build npx vite build --outDir $S/pubdist --emptyOutDir; echo ok > $S/l8_A.fim ) &
 A=$!
-npx vite --config vite.nohmr.config.ts --port 5341 --strictPort --host 127.0.0.1 > $S/v5341.log 2>&1 &
+node node_modules/vite/bin/vite.js --config vite.nohmr.config.ts --port 5341 --strictPort --host 127.0.0.1 > $S/v5341.log 2>&1 &
 V=$!; for i in $(seq 30); do curl -s -o /dev/null -m 2 http://127.0.0.1:5341/ && break; sleep 1; done
 U="--url http://127.0.0.1:5341/"
 for s in corrente letramiuda fundo; do r $s node tools/verify_c6_jogo.mjs $U --sala $s; done

@@ -621,3 +621,7 @@ Das contas sem saída, a argola faz recomeçar, e fica no mesmo pátio. Entre a 
   salva já resolvida. **Diante da alavanca, o botão do dado puxa** (é a regra do jogo todo: o que está à mão vem primeiro); para recolher o dado, um passo para o lado.
 - **A s8** (`--sala fundo`): a cena dele com quem se afasta no meio e com quem não olha; o dado que quica nela; três frases a giz escritas ponto a ponto (VIVER, LEMBRAR, NOME); o ponto; a saída; a volta à sala vazia; e o jogo salvo depois
   da frase.
+- **A s9** (`--sala vistacansada`): a parede vazia à luz, a recusa que devolve os biombos, a solução inteira (três biombos empurrados, o frio aceso com o Fogo, duas riscadas com arremessos de verdade), a saída a pé; depois, a constelação e a
+  lousa furo a furo, a gema; e a sala salva já resolvida. A colisão, também resolvida, sem buraco.
+- **A s10** (`--sala malcontado`): a máquina sozinha, a recusa, as cinco batidas da solução com os cortes por arremesso e pelo eco, a máquina que para com a porta aberta, a saída a pé, e a sala salva já resolvida. A colisão, também resolvida.
+- **O motor do ENTÃO e o do NÃO**, depois de aprenderem o corte: `verify_entao_jogo.mjs`, `verify_nao_jogo.mjs` e uma sala do capítulo 5 (`verify_c5_jogo.mjs --sala ferrugem`).

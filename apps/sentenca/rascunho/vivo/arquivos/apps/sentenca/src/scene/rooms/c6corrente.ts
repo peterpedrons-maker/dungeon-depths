@@ -382,8 +382,8 @@ export function buildC6Corrente(ctx: Ctx): Room {
       paraLa.visible = ctx.here() || q.x > X0 - 0.6 || !fechada('V');
       A.anda(kit);
       doRetrato(olho, ctx.here());
-      daMiuda(olho, false); // (também do corredor do sul, que ainda conta como esta sala; do lado de cá da porta, nada se corta)
-      marcasDaMiuda(olho, false);
+      daMiuda(olho, ctx.here());
+      marcasDaMiuda(olho, ctx.here());
       costas(olho);
       le(dt);
       nicho.update(dt, t);

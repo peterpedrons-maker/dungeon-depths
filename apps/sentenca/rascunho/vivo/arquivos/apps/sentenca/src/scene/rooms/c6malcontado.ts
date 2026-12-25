@@ -69,6 +69,30 @@ const PEDRA_R = 0.13;
 const CANO = 0.72; // (a calha que vai para o campo sai pelo lado do cocho: não passa na frente do que ele diz)
 const cl = (v: number) => Math.max(0, Math.min(1, v));
 const suave = (u: number) => u * u * (3 - 2 * u);
+// um cubo torto, para o dado bater nele: fatias retas, cada uma do tamanho do que há do cubo nela
+function cheias(m: THREE.Mesh, l: number): Box[] {
+  m.updateMatrix();
+  const inv = m.matrix.clone().invert();
+  const b = new THREE.Box3().setFromBufferAttribute(m.geometry.getAttribute('position') as THREE.BufferAttribute).applyMatrix4(m.matrix);
+  const [NX, NY, NZ, SUB] = [6, 5, 40, 4];
+  const p = new THREE.Vector3();
+  const out: Box[] = [];
+  const y0 = Math.max(0, b.min.y);
+  const [dx, dy, dz] = [(b.max.x - b.min.x) / NX, (b.max.y - y0) / NY, (b.max.z - b.min.z) / NZ];
+  for (let i = 0; i < NX; i++)
+    for (let j = 0; j < NY; j++) {
+      let [z0, z1] = [Infinity, -Infinity];
+      for (let u = 0; u <= SUB; u++)
+        for (let v = 0; v <= SUB; v++)
+          for (let k = 0; k <= NZ; k++) {
+            const z = b.min.z + k * dz;
+            p.set(b.min.x + (i + u / SUB) * dx, y0 + (j + v / SUB) * dy, z).applyMatrix4(inv);
+            if (Math.max(Math.abs(p.x), Math.abs(p.y), Math.abs(p.z)) <= l / 2 + 0.03) [z0, z1] = [Math.min(z0, z), Math.max(z1, z)];
+          }
+      if (z1 > z0) out.push({ min: new THREE.Vector3(b.min.x + i * dx, y0 + j * dy, z0), max: new THREE.Vector3(b.min.x + (i + 1) * dx, y0 + (j + 1) * dy, z1) });
+    }
+  return out;
+}
 
 export function buildC6MalContado(ctx: Ctx): Room {
   comeca6();
@@ -117,8 +141,7 @@ export function buildC6MalContado(ctx: Ctx): Room {
     d.position.set(x, l * 0.34, z);
     d.rotation.set(rz * 0.6, ry, rz);
     kit.add(d);
-    const h = l * 0.46;
-    boxes.push({ min: V(x - h, 0, z - h), max: V(x + h, l * 0.8, z + h) });
+    boxes.push(...cheias(d, l));
   }
 
   // ══ OS COCHOS ══ em cima de um pé cada um, do mais alto ao mais baixo; no pé, do lado da passarela, o que ele diz
@@ -150,6 +173,12 @@ export function buildC6MalContado(ctx: Ctx): Room {
     else calha.rotation.x = Math.atan2(q.y - p.y, p.z - q.z);
     calha.userData.noPlan = true;
     kit.add(calha);
+    // (inclinada: o dado bate nela aos pedaços)
+    for (let k = 0; k < 10; k++) {
+      const [a, e] = [p.clone().lerp(q, k / 10), p.clone().lerp(q, (k + 1) / 10)];
+      const y = [Math.min(a.y, e.y) - PEDRA_R - 0.07, Math.max(a.y, e.y) - PEDRA_R + 0.01];
+      boxes.push(deitada ? { min: V(Math.min(a.x, e.x), y[0], m.z - 0.11), max: V(Math.max(a.x, e.x), y[1], m.z + 0.11) } : { min: V(m.x - 0.12, y[0], Math.min(a.z, e.z)), max: V(m.x + 0.12, y[1], Math.max(a.z, e.z)) });
+    }
     rects.push(deitada ? [Math.min(p.x, q.x), m.z - 0.12, Math.max(p.x, q.x), m.z + 0.12, 1.2] : [m.x - 0.13, PAS.z1, m.x + 0.13, p.z, 1.2]);
     // a placa do braço, no chão, e a haste que vai dela ao cocho
     B.stone(0.7, 0.05, 0.7, M.ferro, b.p[0], 0.025, b.p[1]);
