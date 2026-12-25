@@ -89,8 +89,10 @@ export function marcasPelaPorta(kit: Kit, P: { eixo: 'x' | 'z'; c: number; m: nu
     const tudo = dentro || longe < 0.6;
     const [z0, z1, y0, y1] = [P.m - DW - F - olho[e1], P.m + DW + F - olho[e1], P.y - F - olho.y, P.y + DH + DW + F - olho.y].map((v) => v / longe);
     for (const { o, c, p, n } of marcas) {
-      let ve = tudo;
-      if (!ve && (olho.x - p.x) * n.x + (olho.y - p.y) * n.y + (olho.z - p.z) * n.z > -0.03) {
+      const fora = (olho.x - p.x) * n.x + (olho.y - p.y) * n.y + (olho.z - p.z) * n.z; // (quanto o olho está para a frente da placa)
+      // (vista de raspão, fica: o `polygonOffset` da escrita cresce sem limite de fio, e põe um ponto ou outro dela por cima da parede. A imagem tem de ser a mesma)
+      let ve = tudo || Math.abs(fora) < 0.08 * p.distanceTo(olho);
+      if (!ve && fora > 0) {
         const [a, b] = P.dir > 0 ? [c.min[e0] - olho[e0], c.max[e0] - olho[e0]] : [olho[e0] - c.max[e0], olho[e0] - c.min[e0]];
         ve = Math.min(z0 * a, z0 * b) <= c.max[e1] + F - olho[e1] && Math.max(z1 * a, z1 * b) >= c.min[e1] - F - olho[e1] && Math.min(y0 * a, y0 * b) <= c.max.y + F - olho.y && Math.max(y1 * a, y1 * b) >= c.min.y - F - olho.y;
       }

@@ -5,7 +5,7 @@ const b = await chromium.launch({ args: ['--use-gl=angle','--use-angle=swiftshad
 const p = await b.newPage({ viewport: { width: 800, height: 450 } });
 p.on('pageerror', e => console.log('ERRO', e.message));
 await p.addInitScript(() => { const g = Storage.prototype.getItem; const r = JSON.stringify(Object.fromEntries(Array.from({ length: 40 }, (_, k) => [`q${k}`, { tries: 1, ok: true, wait: false }]))); Storage.prototype.getItem = function (k) { return /quiz/.test(k) ? r : g.call(this, k); }; });
-await p.goto(`http://127.0.0.1:5321/?${busca}&titulo=0&intro=0&splash=0&lang=pt`, { waitUntil: 'domcontentloaded' });
+await p.goto(`${process.env.BASE ?? "http://127.0.0.1:5321/"}?${busca}&titulo=0&intro=0&splash=0&lang=pt`, { waitUntil: 'domcontentloaded' });
 await p.waitForFunction(() => window.__mdd?.nao && window.__mdd.boot().mode === 'play', null, { timeout: 200000 });
 await p.evaluate(() => new Promise((ok) => { const t0 = performance.now(); let ant = t0, bons = 0; const f = () => { const t = performance.now(); bons = t - ant < 350 ? bons + 1 : 0; ant = t; if (bons >= 12 || t - t0 > 90000) ok(); else requestAnimationFrame(f); }; requestAnimationFrame(f); }));
 await p.evaluate(() => { const f = () => document.querySelectorAll('div').forEach((d) => { if (/^Clique para jogar|^WASD anda . clique/.test(d.textContent) && d.textContent.length < 160) d.style.display = 'none'; }); f(); setInterval(f, 100); });

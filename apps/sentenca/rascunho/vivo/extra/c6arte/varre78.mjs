@@ -23,7 +23,9 @@ const compara = () => p.evaluate(() => new Promise((ok) => { const T = window.__
     const A = le(); const ca = outra(); const ctl = de(A, le()); const W = []; S.traverse((g) => { if (g.name === 'pelaPorta' && !g.visible) W.push(g); }); const L = []; S.traverse((g) => { if (g.isMesh && g.layers.mask === 0) L.push(g); }); let tot = 0; S.traverse((g) => { if (g.name === 'pelaPorta') tot++; });
     for (const g of W) { g.visible = true; g.updateMatrixWorld(true); } for (const g of L) g.layers.enable(0); const cb = outra(); const B = le(); const dif = de(A, B); for (const g of W) g.visible = false; for (const g of L) g.layers.disable(0);
     const quem = []; if (dif) { const fora = []; for (let k = 0; k < A.length; k += 4) if (A[k] !== B[k] || A[k + 1] !== B[k + 1] || A[k + 2] !== B[k + 2]) fora.push([(k / 4) % rt.width, Math.floor(k / 4 / rt.width), [A[k], A[k + 1], A[k + 2]].join('/') + '>' + [B[k], B[k + 1], B[k + 2]].join('/')]);
-      for (const g of W) { g.visible = true; outra(); const d = de(A, le()); g.visible = false; if (d) { const b = g.children[0]; const bb = window.__caixa(b); quem.push([b.type, b.name, d, bb].join(' ')); } } quem.push(JSON.stringify(fora)); }
+      const nomes = new Map(T.rooms.map((q) => [q.group, q.name])); const sala = (o) => { while (o && !nomes.has(o)) o = o.parent; return nomes.get(o); };
+      for (const g of L) { g.layers.enable(0); outra(); const d = de(A, le()); g.layers.disable(0); if (d) quem.push(['CAMADA', sala(g), g.renderOrder, d, window.__caixa(g), g.getWorldPosition(new T.camera.position.constructor()).toArray().map((v) => v.toFixed(2))].join(' ')); }
+      for (const g of W) { g.visible = true; outra(); const d = de(A, le()); g.visible = false; if (d) { const b = g.children[0]; const bb = window.__caixa(b); quem.push([sala(g), b.type, b.name, d, bb, [b.children.length, b.geometry?.attributes.position.count, b.material?.type, b.material?.name].join('/')].join(' ')); } } quem.push(JSON.stringify(fora)); }
     let arv = 0; { const pais = []; S.traverse((g) => { if (g.name === 'pelaPorta') pais.push(g); });
       const ordem = new Map(); for (const g of pais) if (!ordem.has(g.parent)) ordem.set(g.parent, [...g.parent.children]);
       const volta = pais.map((g) => [g, [...g.children], g.parent]); for (const [g, f, pai] of volta) { if (!g.visible) continue; const i = pai.children.indexOf(g); pai.children.splice(i, 1, ...f); for (const o of f) o.parent = pai; }
@@ -34,6 +36,7 @@ await p.evaluate(() => { window.__caixa = (o) => { const m = [1e9, 1e9, 1e9, -1e
 let ruim = 0, pior = 0, n = 0, soma = 0;
 const cena = process.argv[3] ?? 'varre';
 const passos = [];
+if (process.env.SO) for (const q of process.env.SO.split(' ')) passos.push([0, q.split(',').map(Number)]);
 
 if (process.env.ANDA) { // (risca a lâmina de verdade, com o dado: a gente que espera diante dela começa a andar)
   const [x, z, a, y, c] = process.env.ANDA.split(',').map(Number);
@@ -52,10 +55,12 @@ if (cena === 'volta') { for (let x = -3; x <= 6; x += 1.5) for (const z of [-18.
 // a s6 vista da s7 e do corredor 7-8 (sala da s7); e por dentro, com tudo como está
 if (cena === 's6fora') { for (let x = -4.8; x <= 3.8; x += 1.25) for (const z of [-15.8, -13.2, -10, -7, -4, -1.5]) passos.push([0, [x, z, 0.25 + (x - 0.25) * -0.3, 2.8, -26, x > -1.2 && x < 1.7 && z < -14 ? 2 : 0]]); for (const l of [-0.6, 0, 0.6]) { for (let z = -16.6; z >= -19.6; z -= 0.5) passos.push([0, [0.25 + l, z, 0.25 - l * 2, 3, -40, 2]]); for (let z = 0.4; z <= 3.6; z += 0.4) passos.push([0, [0.25 + l, z, 0.25 - l * 2, 2, -30, 0]]); } }
 if (cena === 's6dentro') { for (let x = -5.6; x <= 5.4; x += 1.85) for (const z of [-18, -14, -10, -6, -2]) for (const v of [-1, 1]) passos.push([0, [x, z, x * 0.3 + v, 1.8, z + v * 9, x < -4.6 && z === -14 ? 2 : 0]]); }
+// posições e olhares sorteados na s7 e nos dois corredores, sempre para o norte
+if (cena === 'sorte') { let q = +(process.env.SEM || 1) * 7919; const r = () => (q = (q * 16807) % 2147483647) / 2147483647; const N = +(process.env.NP || 120); for (let k = 0; k < N; k++) { const t = r(); const [x, z, f] = t < 0.7 ? [-5.6 + r() * 10, -15.6 + r() * 15, 0] : t < 0.85 ? [-0.45 + r() * 1.4, -16.4 - r() * 5, 2] : [-0.45 + r() * 1.4, 0.4 + r() * 3.4, 0]; const g = (r() - 0.5) * 1.5; passos.push([0, [x, z, x + Math.sin(g) * 20, 1.6 + f + (r() - 0.35) * 5, z - Math.cos(g) * 20, x > -1.2 && x < 1.7 && z < -14 ? 2 : f]]); } }
 for (const [k, c] of passos) {
   await poe(k, c); await p.waitForTimeout(+(process.env.ESP || 120));
   const d = await compara(); (globalThis.M ??= []).push([d.desenhos[1], d.desenhos[0], k, ...c]); (globalThis.AND ??= []).push(await p.evaluate(() => window.__c6corrente?.().gente.filter((g) => g.anda).length ?? -1)); n++; soma += d.dif + d.arvore; pior = Math.max(pior, d.dif);
-  if (d.dif || d.arvore || d.controle || (n % 12 === 1) ) console.log(k, c.map((v) => v.toFixed(1)).join(','), JSON.stringify(d));
+  if (d.dif || d.arvore || d.controle || (n === 1) ) console.log(k, c.map((v) => v.toFixed(1)).join(','), JSON.stringify(d));
 }
 console.log('mais pesadas (depois, antes)', JSON.stringify((globalThis.M ?? []).filter((m) => m[1] < 2000).sort((a, b) => b[0] - a[0]).slice(0, 5)));
 console.log('posicoes', n, 'pixels diferentes no total', soma, 'pior', pior);
