@@ -24,3 +24,4 @@ export function assenta(J: Castelo, L: number[], fora: string[]): number[];
 export function passagens(J: Castelo, L: number[], fora: string[]): Passagens;
 export function regiao(P: Passagens, de: string): Set<string>;
 export function segue(J: Castelo, L: number[], M: number[], s: string): string;
+export function cai(J: Castelo, L: number[], k: number, i: number): string;

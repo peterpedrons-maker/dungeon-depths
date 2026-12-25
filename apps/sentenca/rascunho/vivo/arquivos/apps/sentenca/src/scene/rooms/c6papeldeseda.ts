@@ -5,6 +5,7 @@
 // A SOLUÇÃO: SALA CINCO LIVRO (de cá, com a luz de lá) e DADO DOIS MESA (de lá, sem luz de cá): sala|mesa, três|dois, livro|dado; as outras duas, riscadas (o dado e o eco).
 // O SEGREDO (a gema 3): TODOS VER IGUAL. Com os dois fogos, a mesma frase lida dos dois lados. O JULGAMENTO: a argola. Graybox; as frases: docs/cap6/textos.md §14.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
 import { floorPlane, ST } from '../arch';
 import { Batch } from '../peso';
@@ -18,7 +19,7 @@ import { WORDS } from '../../story/lexicon';
 import { abre, comeco, fazSoma, igual, leitura, type Lado, type Seda } from '../sedaRegra';
 import { solido } from './c4kit';
 import { olhaPara } from './c5kit';
-import { pelaPorta } from './c6corte';
+import { pelaPorta, semCostas } from './c6corte';
 import { corredor6, noQuadro } from './c6arte';
 import { fogo6 } from './c6fogo';
 import { arDaSeda, asFolhas } from './c6som';
@@ -143,14 +144,37 @@ export function buildC6PapelDeSeda(ctx: Ctx): Room {
   // ══ OS DOIS FOGOS ══
   const bras = LADOS.map((l) => {
     const [x, z] = SALA.braseiros[l];
+    const antes = kit.group.children.length;
     const b = makeBrazier(kit, ctx, x, z, SALA.fogo[l], 1);
     boxes.push(...b.boxes);
+    // (as cinco brasas, num desenho só, como na s9)
+    const brasas = kit.group.children.slice(antes).filter((o) => (o as THREE.Mesh).geometry?.type === 'DodecahedronGeometry') as THREE.Mesh[];
+    if (brasas.length) {
+      const g = mergeGeometries(brasas.map((o) => (o.updateMatrix(), o.geometry.clone().applyMatrix4(o.matrix))));
+      for (const o of brasas.slice(1)) kit.group.remove(o);
+      brasas[0].geometry = g;
+      brasas[0].position.set(0, 0, 0);
+      brasas[0].rotation.set(0, 0, 0);
+      brasas[0].scale.setScalar(1);
+    }
     return b;
   });
   const fogos = LADOS.map((l, i) => fogo6(ctx, `fogo_${l}`, bras[i]));
 
   // ══ O NICHO ══
   const nicho = makeGemNiche(kit, ctx, SALA.nicho[0], SALA.nicho[1], SALA.nicho[2], 0, -1, undefined, SALA.gema);
+  {
+    // (a moldura e o pé do nicho, que não se mexem, num desenho só)
+    const g = nicho.slab.parent!;
+    const fixas = g.children.filter((o) => o !== nicho.slab && (o as THREE.Mesh).isMesh && (o as THREE.Mesh).material === nicho.slab.material) as THREE.Mesh[];
+    if (fixas.length > 1) {
+      const geo = mergeGeometries(fixas.map((o) => (o.updateMatrix(), o.geometry.clone().applyMatrix4(o.matrix))));
+      for (const o of fixas.slice(1)) g.remove(o);
+      fixas[0].geometry = geo;
+      fixas[0].position.set(0, 0, 0);
+      fixas[0].rotation.set(0, 0, 0);
+    }
+  }
   kit.inscribe({ words: SALA.segredo, x: SALA.nicho[0], y: 2.5, z: Z1 - 0.014, nx: 0, nz: -1, size: 0.36, age: 0.1, seed: 7720 });
 
   B.flush(kit);
@@ -168,12 +192,14 @@ export function buildC6PapelDeSeda(ctx: Ctx): Room {
     const corpo = new THREE.Group();
     const some = new THREE.Group();
     kit.group.add(corpo, some);
+    const pedras: { m: THREE.Mesh; l: Lado }[] = [];
     for (const l of LADOS) {
       const m = new THREE.Mesh(new THREE.BoxGeometry(FI.larg, FI.alto, FI.grosso / 2), pele[l === 'e' ? 0 : 1]);
       m.position.set(d.x, FI.alto / 2, FI.z + (sinal(l) * FI.grosso) / 4);
       m.userData.noPlan = true;
       corpo.add(m);
       kit.surfaces.push(m);
+      pedras.push({ m, l });
     }
     const nada = new THREE.Mesh(new THREE.BoxGeometry(FI.larg, FI.alto, FI.grosso), M.nada);
     nada.position.set(d.x, FI.alto / 2, FI.z);
@@ -203,7 +229,7 @@ export function buildC6PapelDeSeda(ctx: Ctx): Room {
       box.max.y = on ? FI.alto : -499.99;
     };
     const risc: Riscavel = { id: d.id, fina: true, caixa: caixa(c), solido: [caixa(c)], corpo: () => [corpo], riscar: (on) => poe(!on) };
-    return { d, c, ins, luzes, box, risc, corpo };
+    return { d, c, ins, luzes, pedras, box, risc, corpo };
   });
   const laminas = (SALA.laminas as LaminaDef[]).map((l, i) => lamina(kit, l, 7780 + i * 20));
   boxes.push(...folhas.map((q) => q.box), ...laminas.map((l) => l.box));
@@ -270,6 +296,7 @@ export function buildC6PapelDeSeda(ctx: Ctx): Room {
 
   const altas = (o: THREE.Object3D) => new THREE.Box3().setFromObject(o).getSize(V(0, 0, 0)).y > 4;
   const daS11 = pelaPorta(kit, { eixo: 'z', c: Z0, m: SALA.mundo.entrada.x, y: PAT.y, dir: 1 }, altas);
+  const costas = semCostas(kit);
 
   const somDasFolhas = asFolhas(ctx, fogos, SALA.folhas.map((d) => V(d.x, FI.nivel, FI.z)));
   let solved = false;
@@ -362,10 +389,12 @@ export function buildC6PapelDeSeda(ctx: Ctx): Room {
       const q = agora();
       somDasFolhas(q.fora);
       // a luz: o que está atrás da folha acende o talho dos dois lados
+      const deCa: Lado = ctx.aim().o.z < FI.z ? 'e' : 'f'; // (o lado de onde se olha: do outro, nada da folha chega à tela)
       const nenhum = !q.fogo.e && !q.fogo.f;
       for (const [i, l] of LADOS.entries()) pele[i].emissive.setHex(q.fogo[l === 'e' ? 'f' : 'e'] ? 0x4a3420 : 0x000000);
       for (const f of folhas) {
-        for (const z of f.luzes) z.m.visible = q.fogo[z.em === 'e' ? 'f' : 'e'];
+        for (const z of f.luzes) z.m.visible = z.em === deCa && q.fogo[z.em === 'e' ? 'f' : 'e'];
+        for (const z of f.pedras) z.m.visible = z.l === deCa;
         for (const l of LADOS) f.ins[l].panels[0].mat.color.setScalar(nenhum ? 0.25 : q.fogo[l === 'e' ? 'f' : 'e'] ? 0.5 : 1);
       }
       if (!gemaAberta && ctx.here() && ctx.dark() <= 0) {
@@ -376,6 +405,7 @@ export function buildC6PapelDeSeda(ctx: Ctx): Room {
         }
       }
       nicho.update(dt, t);
+      costas(ctx.aim().o);
       daS11(ctx.aim().o, ctx.here());
       if (solved && doorK < 1) {
         doorK = Math.min(1, doorK + dt / 1.8);

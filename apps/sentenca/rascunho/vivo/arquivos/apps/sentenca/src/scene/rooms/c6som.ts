@@ -181,7 +181,7 @@ export function arDoCastelo(ctx: Ctx, topo: number, boca: { x: number; z: number
   const h01 = (f: number) => Math.max(0, Math.min(1, f / topo));
   const quartos = Array.from({ length: N + 1 }, (_, i) => {
     const u = i / N;
-    return { windTone: 0.05 + 0.3 * u * u, caverna: 0.03 * u * u, verbLP: 1700 + 2900 * u, sizeK: 0.85 + 0.3 * u, nearK: 1 - 0.3 * u, shaft: 0.42 - 0.22 * u, shaftT: 0.13 };
+    return { windTone: 0.05 + 0.17 * u * u, caverna: 0.02 * u * u, verbLP: 1700 + 2900 * u, sizeK: 0.85 + 0.3 * u, nearK: 1 - 0.3 * u, shaft: 0.42 - 0.22 * u, shaftT: 0.13 };
   });
   const naBoca = (x: number, z: number, f: number) => (aberta() ? Math.max(0, 1 - Math.hypot(x - boca.x, z - boca.z, f - topo) / 9) : 0);
   return {
@@ -191,10 +191,10 @@ export function arDoCastelo(ctx: Ctx, topo: number, boca: { x: number; z: number
     get quarto() {
       return quartos[Math.round(h01(ctx.feetY()) * N)];
     },
-    wind: (x, z, f) => 0.2 * Math.max(0, (h01(f) - 0.4) / 0.6) ** 1.5 + 0.12 * naBoca(x, z, f),
+    wind: (x, z, f) => 0.1 * Math.max(0, (h01(f) - 0.4) / 0.6) ** 1.5 + 0.06 * naBoca(x, z, f),
     get fontes() {
       return [
-        { som: 'sopro' as const, x: boca.x, y: topo + 2, z: boca.z, r: 20, v: aberta() ? 0.6 : 0.22 },
+        { som: 'sopro' as const, x: boca.x, y: topo + 2, z: boca.z, r: 20, v: aberta() ? 0.4 : 0.2 },
         ...(aberta() ? [{ som: 'queda' as const, x: boca.x, y: topo + 1.5, z: boca.z, r: 15, v: 0.3, lp: 2200 }] : []),
       ];
     },

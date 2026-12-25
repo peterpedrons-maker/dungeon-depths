@@ -48,10 +48,10 @@ export function nao(M: Mesa, ev: NaoSom, pan: number, v: number, corpo: boolean)
       return;
     // (s12) uma FOLHA FINA: a mesma laje, mais aguda, curta e leve, sem o corpo grave; a que volta ainda soa um instante, como um prato fino
     case 'someFina':
-      M.m('c6_nao', 0.6 * v, 1.62, p, { delay: 0.09, off: AT.some[0], dur: AT.some[1] / 1.62, hp: 260, lp: 5200 });
+      parte(M, 'c6_nao', 'some', 0.42 * v, 1.62, 0.09, 0, p);
       return;
     case 'voltaFina':
-      M.m('c6_nao', 0.6 * v, 1.62, p, { off: AT.volta[0], dur: AT.volta[1] / 1.62, hp: 260, lp: 5200, sala: 0.3 });
+      parte(M, 'c6_nao', 'volta', 0.42 * v, 1.62, 0, 0.3, p);
       M.s('conta', 0.07 * v, 1.15, 0.02, 0.45, p, 3600);
       return;
     case 'espera':
@@ -246,8 +246,8 @@ export function portaDeBaixo(M: Mesa, v: number, pan: number) {
   M.t('c5_correntes', 0.3 * v, 0.95, 0, 0.3, 0, 3600, 1.8, 0.7);
   for (let k = 0; k < 6; k++) M.t('chain_run', (0.3 - 0.038 * k) * v, 0.92 - 0.02 * k, 0.18 + 0.19 * k, 0.3 + 0.11 * k, (p * k) / 5, 3400 - 480 * k, 1.9 + 0.45 * k, 0.3);
   M.s('locked', 0.16 * v, 0.6, 1.36, 0.9, p, 900);
-  M.s('door_open', 0.6 * v, 0.88, 1.42, 0.95, p, 1100);
-  M.n('cello', 36, 1.6, 0.3 * v, { verb: 0.9, pan: p * 0.5 });
+  M.s('door_open', 0.42 * v, 0.88, 1.42, 0.95, p, 1100);
+  M.n('cello', 36, 1.6, 0.24 * v, { verb: 0.9, pan: p * 0.5 });
 }
 
 export function cap6(M: Mesa, key: string, v: number, pan: number) {
@@ -316,8 +316,8 @@ export function cap6(M: Mesa, key: string, v: number, pan: number) {
       M.abre(2);
       M.t('c4_viga', 0.3 * v, 0.8, 0, 0.35, p, 900, 0.4, 0.8);
       M.t('roll', 0.2 * v, 0.7, 0.1, 0.35, p, 420, 0.4, 0.72);
-      P('grande', 0.62, 0.8, 0.8, 0.5);
-      M.s('boom', 0.3 * v, 0.72, 0.8, 0.5, p, 260);
+      P('grande', 0.52, 0.8, 0.8, 0.5);
+      M.s('boom', 0.24 * v, 0.72, 0.8, 0.5, p, 260);
       P('pousa', 0.3, 0.75, 0.83, 0.45, 2200);
       M.s('step_rubble_l', 0.08 * v, 1.1, 1.1, 0.5, p, 2600);
       M.s('step_rubble_r', 0.05 * v, 1.3, 1.45, 0.55, p, 2400);
@@ -349,7 +349,7 @@ export function cap6(M: Mesa, key: string, v: number, pan: number) {
     case 'folhaAcende_2':
     case 'folhaAcende_3':
     case 'folhaAcende_4': {
-      const i = +key[13];
+      const i = +key[12];
       const t = 0.14 + [0.21, 0, 0.34, 0.12, 0.29][i];
       M.s('conta', 0.12 * v, [1.02, 0.9, 1.1, 0.96, 0.84][i], t, 0.35, p, 3800);
       parte(M, 'c6_nao', 'nua', 0.09 * v, [2.3, 2.05, 2.5, 2.2, 1.95][i], t, 0.35, p, 4200);

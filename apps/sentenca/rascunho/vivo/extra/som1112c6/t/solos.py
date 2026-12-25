@@ -8,3 +8,8 @@ for e in('some','volta','someFina','voltaFina'):solo(e,a12,[.3,'nao',e,0,1,1],se
 json.dump(S,open('s2.json','w'));S.clear()
 solo('ar0',a11(0),secs=12,dry=False);solo('ar11',a11(11),secs=12,dry=False);solo('ar22',a11(22),secs=12,dry=False);solo('arboca',a11(22,1,True),secs=12,dry=False);solo('ar12',a12,secs=12,dry=False)
 json.dump(S,open('s3.json','w'))
+S.clear()
+D=lambda n:max(0,1-n)
+solo('abismo',dict(base,quiet=False,semMusica=True,chapter=5,size=1,wind=.18,fontes={'queda':{'v':1.05*(1-25/40)**1.4,'pan':0,'lp':900+6600*(.375)**2},'sopro':{'v':.95*(1-13/21)**1.4,'pan':0,'lp':900+6600*.145}},quarto={'windTone':.5,'caverna':.085}),secs=16,dry=False)
+solo('ar22',a11(22),secs=16,dry=False);solo('arboca',a11(22,1,True),secs=16,dry=False);solo('ar12',a12,secs=16,dry=False);solo('ar0',a11(0),secs=16,dry=False)
+json.dump(S,open('s4.json','w'))
