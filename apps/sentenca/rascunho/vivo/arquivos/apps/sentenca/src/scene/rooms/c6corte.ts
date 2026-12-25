@@ -7,7 +7,11 @@ import type { Kit } from '../kit';
 const F = 0.12; // a folga
 
 // `dir`: para que lado, em x, fica a sala de quem olha pela porta (+1: a porta é a do oeste); `solta`: o que se mexe, e nunca se corta
-export function pelaPortaX(kit: Kit, P: { x: number; z: number; y: number; dir: 1 | -1 }, solta: (o: THREE.Object3D) => boolean) {
+export const pelaPortaX = (kit: Kit, P: { x: number; z: number; y: number; dir: 1 | -1 }, solta: (o: THREE.Object3D) => boolean) => pelaPorta(kit, { eixo: 'x', c: P.x, m: P.z, y: P.y, dir: P.dir }, solta);
+// (uma peça que se mexe, ou que só chega depois, corta-se pela caixa que ela nunca passa: `userData.corte`, na sala)
+// a porta em qualquer parede: no plano `eixo` = `c`, com o meio dela em `m` no outro eixo
+export function pelaPorta(kit: Kit, P: { eixo: 'x' | 'z'; c: number; m: number; y: number; dir: 1 | -1 }, solta: (o: THREE.Object3D) => boolean) {
+  const [e0, e1] = P.eixo === 'x' ? (['x', 'z'] as const) : (['z', 'x'] as const);
   const pecas: { g: THREE.Group; d: [number, number]; z: [number, number]; y: [number, number] }[] = [];
   kit.group.updateMatrixWorld(true);
   const volta = kit.group.matrixWorld.clone().invert();
@@ -15,28 +19,28 @@ export function pelaPortaX(kit: Kit, P: { x: number; z: number; y: number; dir: 
     let fica = solta(o);
     o.traverse((q) => void (fica ||= !!(q as THREE.Light).isLight || !!(q as THREE.Points).isPoints || !!(q as THREE.Sprite).isSprite));
     if (fica) continue;
-    const c = new THREE.Box3().setFromObject(o).applyMatrix4(volta);
-    const perto = P.dir > 0 ? c.min.x - P.x : P.x - c.max.x;
+    const c = (o.userData.corte as THREE.Box3 | undefined) ?? new THREE.Box3().setFromObject(o).applyMatrix4(volta);
+    const perto = P.dir > 0 ? c.min[e0] - P.c : P.c - c.max[e0];
     // (fica também o que atravessa a parede da porta, e as malhas da altura da sala, que por uma junta da pedra ainda davam um ponto na tela)
     if (c.isEmpty() || perto < -0.05 || c.max.y - c.min.y > 7) continue;
     const g = new THREE.Group();
     g.name = 'pelaPorta';
     g.add(o);
     kit.group.add(g);
-    pecas.push({ g, d: [perto, P.dir > 0 ? c.max.x - P.x : P.x - c.min.x], z: [c.min.z - F, c.max.z + F], y: [c.min.y - F, c.max.y + F] });
+    pecas.push({ g, d: [perto, P.dir > 0 ? c.max[e0] - P.c : P.c - c.min[e0]], z: [c.min[e1] - F, c.max[e1] + F], y: [c.min.y - F, c.max.y + F] });
   }
   return (olho: THREE.Vector3, dentro: boolean) => {
-    const longe = P.dir * (P.x - olho.x); // (quanto falta para a parede da porta)
+    const longe = P.dir * (P.c - olho[e0]); // (quanto falta para a parede da porta)
     if (dentro || longe < 0.6) {
       for (const p of pecas) p.g.visible = true;
       return;
     }
     // a janela, em inclinações: por metro para dentro, de quanto a quanto se vê
-    const [z0, z1, y0, y1] = [P.z - DW - F - olho.z, P.z + DW + F - olho.z, P.y - F - olho.y, P.y + DH + DW + F - olho.y].map((v) => v / longe);
+    const [z0, z1, y0, y1] = [P.m - DW - F - olho[e1], P.m + DW + F - olho[e1], P.y - F - olho.y, P.y + DH + DW + F - olho.y].map((v) => v / longe);
     const cruza = (p: number[], e: number, m: number[], a: number, b: number) => Math.min(e + a * p[0], e + a * p[1]) <= m[1] && Math.max(e + b * p[0], e + b * p[1]) >= m[0];
     for (const p of pecas) {
       const d = [longe + p.d[0], longe + p.d[1]];
-      p.g.visible = cruza(d, olho.z, p.z, z0, z1) && cruza(d, olho.y, p.y, y0, y1);
+      p.g.visible = cruza(d, olho[e1], p.z, z0, z1) && cruza(d, olho.y, p.y, y0, y1);
     }
   };
 }
