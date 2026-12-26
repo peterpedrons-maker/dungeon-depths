@@ -88,6 +88,15 @@ Decisão do Pedro (16/12): para o jogo não pesar mais a cada capítulo, o mundo
    rode `node tools/bake_mapa.mjs` quando entrar sala nova ou uma mudar de lugar ou de tamanho; `DESIGN.md` §275). Dentro de cada metade, as salas longe continuam dormindo no
    celular (`DESIGN.md` §227).
 
+## ATÉ O FIM DO JOGO, SEM PEDIR AUTORIZAÇÃO (sentenca)
+
+Pedido do Pedro (26/12): «Quando você acabar de fazer as salas, quero que já faça os finais, e tudo mais, não precisa me pedir autorização de nada. Vai fazendo tudo até ficar
+pronto.» Por isso, daqui em diante (o resto do capítulo 6, o capítulo 7, os finais, o epílogo, o fecho dos capítulos 5 a 7):
+1. **não parar à espera de aprovação** (planta, puzzle, arte, texto, som, filme, tirar a chave de teste de um capítulo): decidir pela recomendação do agente e pelo que ele já aprovou, registrar, publicar e
+   seguir. Mostrar o que ficou pronto (imagem, vídeo, faixa, link), sem pergunta que trave o trabalho; se ele pedir uma mudança, ela passa à frente;
+2. **as regras de qualidade continuam todas**: o mapa antes das salas (com a prova dos furos e o orçamento inteiro), o `enigmista` com o verificador dele, os três idiomas, as conferências, nunca baixar o nível;
+3. **continua a precisar da palavra dele** só o que não é fazer o jogo: reescrever a história do git ou mudar o repositório para privado, apagar trabalho, gastar dinheiro, contas e senhas, anunciar fora do jogo.
+
 ## Decisões de detalhe (sentenca)
 
 Pedido do Pedro (30/11): nas decisões de detalhe que os agentes levantam (nomes, subtítulos, títulos dos autos, um texto de parede, um ajuste de
