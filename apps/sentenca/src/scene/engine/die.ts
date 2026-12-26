@@ -227,7 +227,7 @@ export interface DieThrowCtx {
   readonly handWorld: (out: THREE.Vector3) => THREE.Vector3;
   readonly hasDie: boolean;
   readonly inExitCorridor: (r: Room, p: THREE.Vector3, d0?: number, d1?: number, w?: number) => boolean;
-  readonly interact: () => boolean;
+  readonly interact: (tiro?: boolean) => boolean;
   readonly moveVel: THREE.Vector3;
   readonly ndc0: THREE.Vector2;
   readonly nearSurfaces: () => THREE.Object3D[];
@@ -441,8 +441,9 @@ export function createDieThrow(cx: DieThrowCtx) {
     }
   };
 
-  const action = () => {
-    if (cx.interact()) return; // algo ao alcance (a porta, o giz no chão)? usa isso em vez de arremessar
+  // `tiro`: veio do clique, do Espaço ou do botão de arremessar, que atiram o dado (e não da tecla de agir)
+  const action = (tiro = false) => {
+    if (cx.interact(tiro)) return; // algo ao alcance (a porta, o giz no chão)? usa isso em vez de arremessar
     if (!cx.hasDie || cx.tool !== 'die') return;
     if (cx.dieState === 'hand') throwDie();
     else {

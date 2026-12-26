@@ -23,7 +23,7 @@ export interface SceneOptions {
   onDie?: (state: 'hand' | 'flying' | 'rest') => void;
   onTool?: (tool: Tool) => void;
   onLook?: (s: 'locked' | 'free' | 'denied') => void; // mouse capturado, solto ou negado (PC)
-  onPrompt?: (label: string | null) => void; // algo ao alcance para interagir ("Tentar abrir")
+  onPrompt?: (label: string | null, separado?: boolean) => void; // algo ao alcance para interagir ("Tentar abrir")
   onFireAim?: (on: boolean) => void; // a mira (face de Fogo) está sobre algo que o Fogo acende: a mira vira o ícone de acender
   onInventory?: (inv: { die: boolean; chalk: boolean }) => void; // o que o jogador já tem nas mãos
   title?: boolean; // começa na TELA INICIAL (a câmera olha o poço de baixo; o jogo só começa com begin())
@@ -39,7 +39,7 @@ export interface SceneOptions {
 
 export interface SceneApi {
   playUi(name: 'uiblip' | 'uiopen' | 'uiclose' | 'uinew' | 'write' | 'uiflip' | 'voz', v?: number, key?: string): void; // sons da interface (conversa e diário; 'voz' = a fala de longe num poço, §214)
-  action(): void; // arremessa ou recolhe
+  action(tiro?: boolean): void; // arremessa ou recolhe
   place(): void; // posiciona o dado com cuidado onde a mira aponta
   rotate(): void; // próxima face
   swapTool(): void; // troca entre dado e giz na mão principal

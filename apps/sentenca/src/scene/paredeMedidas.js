@@ -71,6 +71,14 @@ const cheio = (pts, i) => {
   return (n(0, 0.05).at(-1) ?? 0) >= Math.max(6, 1.5 * (lado[lado.length >> 1] ?? 3) + 0.5);
 };
 
+// O RESTO: o que a borracha deixou, ou um toque sem querer. Até quatro grãos no mesmo sítio não são escrita (o ponto cheio mais pequeno tem dezoito): a casa conta como vazia, e um cisco na casa
+// de cima não estraga o que se escreveu certo embaixo
+export const RESTO = { graos: 4, larg: 0.06 };
+export function resto(pts) {
+  if (!pts.length || pts.length > RESTO.graos) return false;
+  return [0, 1].every((e) => Math.max(...pts.map((p) => p[e])) - Math.min(...pts.map((p) => p[e])) < RESTO.larg);
+}
+
 // `pts`: [u, v] em metros, do meio da casa. `id` = o símbolo (ou null: não se lê); `quase` = é a PERGUNTA com um só dos dois pontos
 export function leCasa7(pts, lex) {
   if (!pts.length) return { id: null, quase: false };
@@ -148,6 +156,9 @@ export function traca(q) {
 }
 // o que já está riscado numa casa, no modo do painel (para continuar o que se começou à mão)
 export function doGiz(pts, lex) {
+  // (um símbolo já lido entra direito: à mão livre, um traço torto perdia linhas ao reabrir)
+  const w = lex.find((q) => q.g && q.id === (pts.length ? leCasa7(pts, lex).id : null));
+  if (w) pts = desenhar({ ...w.g, p: [...new Set([...w.g.p, ...(w.g.ring || [])])] }, S, F);
   const r = lerPontos(pts, S, F, lex, true);
   const pontas = new Set(r.linhas.flatMap((k) => k.split(',').map(Number)));
   const m = { full: 'TRBL', U: 'RBL', N: 'TRL', R: 'TBL', L: 'TRB', V: 'RL', '': '' }[r.moldura] ?? '';

@@ -17,12 +17,12 @@ export function relevo(x: number, z: number) {
   return passa(r, 4.2, 16) * (0.9 * noise3(x * 0.07, z * 0.07, 2, 4) - 0.25) + passa(r, 12, 24) * 0.7 * noise3(x * 0.11, z * 0.11, 6, 9) - 0.02;
 }
 // o vento em ondas: a mesma conta no chão e no capim, para a mancha clara e o capim deitado andarem juntos
-const ONDA = `uniform float uT;
+export const ONDA = `uniform float uT;
 float onda(vec2 p){ float n = sin(dot(p, vec2(0.40, 0.16)) - uT * 1.55 + 1.3 * sin(p.y * 0.21 + uT * 0.2) + 0.9 * sin(p.x * 0.13 - p.y * 0.17));
   return smoothstep(0.2, 1.0, n) * (0.6 + 0.4 * sin(p.x * 0.31 + p.y * 0.47 + uT * 0.37)); }`;
 
 // uma tela em arco à volta de quem olha: `pinta` recebe o azimute (graus) e a altura (m) de cada ponto e devolve a cor, ou null para o vazio
-function arco(raio: number, y0: number, y1: number, abre: number, W: number, H: number, pinta: (az: number, y: number, px: number, py: number) => string | null) {
+export function arco(raio: number, y0: number, y1: number, abre: number, W: number, H: number, pinta: (az: number, y: number, px: number, py: number) => string | null) {
   const k = document.createElement('canvas');
   k.width = W;
   k.height = H;
@@ -45,11 +45,11 @@ function abgr(h: string) {
   }
   return v;
 }
-function tinta(W: number, H: number) {
+export function tinta(W: number, H: number) {
   const d = new ImageData(W, H);
   return { p: new Uint32Array(d.data.buffer), poe: (k: HTMLCanvasElement) => k.getContext('2d')!.putImageData(d, 0, 0) };
 }
-function tela(raio: number, y0: number, y1: number, abre: number, k: HTMLCanvasElement, transp = false) {
+export function tela(raio: number, y0: number, y1: number, abre: number, k: HTMLCanvasElement, transp = false) {
   const geo = new THREE.CylinderGeometry(raio, raio, y1 - y0, 48, 1, true, Math.PI - (abre * RAD) / 2, abre * RAD).translate(0, (y0 + y1) / 2, 0);
   const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: pxTex(k, false), side: THREE.BackSide, fog: false, ...(transp ? { transparent: true, depthWrite: false } : { alphaTest: 0.5 }) }));
   m.frustumCulled = false;
@@ -262,20 +262,20 @@ function chao() {
 
 // ══ O CAPIM E AS FLORES ══ cartões num só desenho por camada; `aV` diz qual das figuras da folha
 // a névoa do verde: a do ar é azul e, misturada, a paleta devolvia cinza e lilás; aqui puxa para o verde. `k` = quanto pesa (a árvore ao longe perde-se menos do que o chão: quer-se o recorte)
-const nevoaVerde = (sh: { fragmentShader: string }, k: number) =>
+export const nevoaVerde = (sh: { fragmentShader: string }, k: number) =>
   void (sh.fragmentShader = sh.fragmentShader.replace(
     '#include <fog_fragment>',
     THREE.ShaderChunk.fog_fragment.replace('gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor,', `fogFactor *= ${k.toFixed(2)};\n\tgl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor * vec3( 0.80, 0.97, 0.66 ),`),
   ));
 // (as plantas não escrevem profundidade: o contorno do jogo riscava de preto cada folha. Por isso desenham-se de longe para perto, as camadas pela `ordem`)
-function plantas(ordem: number, k: HTMLCanvasElement, figuras: number, w: number, h: number, lugares: { x: number; z: number; e: number; gira: number; c: THREE.Color; v: number }[], dobra: number) {
+export function plantas(ordem: number, k: HTMLCanvasElement, figuras: number, w: number, h: number, lugares: { x: number; z: number; e: number; gira: number; c: THREE.Color; v: number }[], dobra: number, alto = relevo, nevoa = nevoaVerde) {
   lugares.sort((a, b) => Math.hypot(b.x, b.z) - Math.hypot(a.x, a.z));
   const geo = new THREE.PlaneGeometry(w, h).translate(0, h / 2, 0);
   geo.setAttribute('aV', new THREE.InstancedBufferAttribute(new Float32Array(lugares.map((l) => l.v)), 1));
   const mat = new THREE.MeshBasicMaterial({ map: pxTex(k, false), alphaTest: 0.5, side: THREE.DoubleSide, transparent: true, depthWrite: false });
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uT = uT;
-    nevoaVerde(sh, 0.9);
+    nevoa(sh, 0.9);
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>\nattribute float aV; varying float vO;\n${ONDA}`)
       .replace('#include <uv_vertex>', `#include <uv_vertex>\nvMapUv.x = (vMapUv.x + aV) / ${figuras.toFixed(1)};`)
@@ -289,20 +289,20 @@ function plantas(ordem: number, k: HTMLCanvasElement, figuras: number, w: number
       .replace('#include <common>', '#include <common>\nvarying float vO;')
       .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.35 + vec3(0.16, 0.15, 0.04), vO);');
   };
-  mat.customProgramCacheKey = () => `finais-planta ${figuras} ${h} ${dobra}`; // (os números estão escritos no programa)
+  mat.customProgramCacheKey = () => `finais-planta ${figuras} ${h} ${dobra}${nevoa === nevoaVerde ? '' : ' a'}`; // (os números estão escritos no programa)
   const im = new THREE.InstancedMesh(geo, mat, lugares.length);
   const m = new THREE.Matrix4();
   const q = new THREE.Quaternion();
   const Y = V(0, 1, 0);
   lugares.forEach((l, i) => {
-    im.setMatrixAt(i, m.compose(V(l.x, relevo(l.x, l.z) - 0.03, l.z), q.setFromAxisAngle(Y, l.gira), V(l.e, l.e, l.e)));
+    im.setMatrixAt(i, m.compose(V(l.x, alto(l.x, l.z) - 0.03, l.z), q.setFromAxisAngle(Y, l.gira), V(l.e, l.e, l.e)));
     im.setColorAt(i, l.c);
   });
   im.frustumCulled = false;
   im.renderOrder = ordem;
   return im;
 }
-function folha(w: number, h: number, n: number, desenha: (x: CanvasRenderingContext2D, i: number) => void) {
+export function folha(w: number, h: number, n: number, desenha: (x: CanvasRenderingContext2D, i: number) => void) {
   const k = document.createElement('canvas');
   k.width = w * n;
   k.height = h;
@@ -319,8 +319,8 @@ function folha(w: number, h: number, n: number, desenha: (x: CanvasRenderingCont
   return k;
 }
 // uma folha de erva: curva, mais escura ao pé e clara na ponta
-const erva = (x: CanvasRenderingContext2D, x0: number, H: number, alt: number, cai: number, larg: number, claro: number) => {
-  const T = ['#3c4a2a', '#586a35', '#7a8a45', '#a0a95c', '#c8c680', '#e6dfa6'];
+export const erva = (x: CanvasRenderingContext2D, x0: number, H: number, alt: number, cai: number, larg: number, claro: number, tons?: string[]) => {
+  const T = tons ?? ['#3c4a2a', '#586a35', '#7a8a45', '#a0a95c', '#c8c680', '#e6dfa6'];
   for (let y = 0; y < alt; y++) {
     const u = y / alt;
     x.fillStyle = T[limita(Math.floor(u * 2.6 + claro), 0, 5)];

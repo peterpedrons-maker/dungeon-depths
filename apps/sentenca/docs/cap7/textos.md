@@ -95,7 +95,7 @@
 
 ### 4.2 Como a parede lê
 - **A casa vazia** aceita um símbolo. **Embaixo,** onde o giz encosta nasce uma fila de casas, sempre com mais uma à frente, para quem quiser escrever. Assim escreve-se sem mira fina, e nada diz quantas palavras cabem nem que há alguma coisa a escrever ali.
-- **Ela só lê quando ele baixa o giz** ou se afasta um passo. Enquanto a mão está na pedra, a parede espera: BOATO e CONFIRMADO diferem num ponto, e ninguém escolhe por engano.
+- **Ela só lê quando ele grava** («Gravar»; 26/12). Guardar o giz ou recuar para ler não respondem, a frase fica à espera: BOATO e CONFIRMADO diferem num ponto, e ninguém escolhe por engano.
 - **Ler é sempre igual:** a frase clareia símbolo a símbolo, com o murmúrio, no mesmo tempo. Só depois do último símbolo é que há resposta.
 - **A frase é giz:** o dado quica nela e na casa vazia com qualquer face, NÃO incluída. O final escreve-se.
 
@@ -151,7 +151,7 @@ O único toque dela no jogo inteiro. Não é um final, e acontece todas as vezes
 ## 5. Os finais
 **A mão do giz é o fio que diz se ela ficou livre.** A 5ª história e Roupa no Varal já mostraram que a mão escreve sozinha e volta sempre para a parede. Em cada final, ela **larga o giz e a mão não volta.** Não é preciso saber mais nada.
 **E a Casa responde cada vez com um movimento só,** que se entende em três segundos: no Cumprir, **a escrita volta a ser pedra**; no Absolver, **um risco atravessa tudo**; no Repetir, **tudo recomeça**; no secreto, **tudo rola e pára**.
-**O começo é igual nos três** (4,5 s): ele baixa o giz; a frase clareia, `voce`, `condenado`, e a palavra dele; um segundo inteiro de nada. Faixas em cima e embaixo. Pode-se pular com o de sempre, menos o último plano.
+**O começo é igual nos três** (4,5 s): ele grava; a frase clareia, `voce`, `condenado`, e a palavra dele; um segundo inteiro de nada. Faixas em cima e embaixo. Pode-se pular com o de sempre, menos o último plano.
 
 ### 5.1 Cumprir · `voce condenado conf`
 **O que se sente:** paz, e o preço dela.

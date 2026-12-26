@@ -251,7 +251,7 @@ export function createAmbience(cx: AmbienceCtx) {
     const inCh = chRooms.get(ch) ?? [];
     const k = inCh.indexOf(cx.curRoom);
     const f = inCh.length > 1 ? Math.max(0, k) / (inCh.length - 1) : 0;
-    const [ga, gb] = GRADES[ch] ?? GRADES[1];
+    const [ga, gb] = GRADES[ch] ?? GRADES[ch - 80] ?? GRADES[1];
     gradeT.lerpVectors(ga, gb, f);
     (postMat.uniforms.uGrade.value as THREE.Vector3).lerp(gradeT, Math.min(1, Math.max(dt, 0.001) * 0.6));
   };

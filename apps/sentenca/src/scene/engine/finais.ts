@@ -44,6 +44,8 @@ export interface FinaisCtx {
   palMix: { de: number; para: number; k: number } | null;
   semMao: boolean;
   readonly poeAr: () => void; // aplica o ar JÁ (o corte e a cor no mesmo quadro)
+  readonly rt: THREE.WebGLRenderTarget; // a imagem da sala, antes do pós-processo
+  readonly lutFor: (ch: number) => THREE.Data3DTexture;
   readonly renderer: THREE.WebGLRenderer;
   readonly mode: string;
   readonly quente: () => boolean; // a placa de vídeo já preparou o mundo (só depois disto se prepara o palco)
@@ -58,6 +60,9 @@ export interface Ar {
   luz: number; // a cor da luz de todo lado
   forca: number;
   paleta: number;
+  traco?: number; // o contorno escuro das coisas (1 = o do jogo)
+  vaza?: number; // quanto a luz forte vaza para os vizinhos (1 = o do jogo)
+  contato?: number; // a sombra de contato que o pós-processo põe em tudo (1 = a do jogo; 0 = nenhuma, para uma coisa filmada fora da escala dela)
 }
 
 // o que um plano tem na mão, a cada quadro
@@ -100,6 +105,8 @@ export interface Palco {
   tira(o: THREE.Object3D): void;
   readonly cenas: { readonly g: THREE.Group }[]; // os cenários montados (finais/base.ts `Cena`): só um à vista de cada vez
   comum<T>(nome: string, faz: () => Passo<T>): Passo<T>; // uma peça que mais de um final usa: monta-se uma vez, antes de se saber qual é
+  ensaia(c: { readonly g: THREE.Group }, de: THREE.Vector3, olha: THREE.Vector3): void; // desenha um cenário uma vez às escondidas (coordenadas dele), para o corte para ele não travar
+  paleta(n: number): void; // faz já a tabela de cor desta paleta (a primeira vez que se usa custa um quadro inteiro)
   frio(o: THREE.Object3D): void; // (mudou-se o programa de uma peça já pronta: aquece-se outra vez)
 }
 // UM FINAL MONTA-SE AOS POUCOS (engine/preparo.ts): dá primeiro os planos, e depois, a cada peça pronta, o número do primeiro plano que AINDA não se pode mostrar. O que os finais têm em
@@ -169,6 +176,35 @@ export function createFinais(cx: FinaisCtx) {
         return comuns.get(nome) as never;
       },
       frio: (o) => aq.frio(o),
+      paleta: (n) => cx.renderer.initTexture(cx.lutFor(n)),
+      ensaia(c, de, olha) {
+        if (obra?.pressa) return;
+        // como há de aparecer: a mesma cena, a mesma câmera, a mesma imagem (o quadro que vem a seguir desenha-se por cima, ninguém o vê), e as sombras também
+        const [K, R] = [cx.camera, cx.renderer];
+        const era = { f: K.fov, p: K.position.clone(), q: K.quaternion.clone(), v: grupo.visible, cs: grupo.children.map((o) => o.visible) };
+        grupo.visible = true;
+        for (const o of grupo.children) o.visible = o === c.g;
+        K.position.copy(de).add(c.g.position).add(LONGE);
+        K.fov = 125; // (o que está em volta também: a câmera anda e roda)
+        K.updateProjectionMatrix();
+        K.lookAt(olha.clone().add(c.g.position).add(LONGE));
+        for (const o of cx.scene.children) if ((o as THREE.PointLight).isPointLight && o.castShadow) (o as THREE.PointLight).shadow.needsUpdate = true;
+        R.shadowMap.needsUpdate = true;
+        R.setRenderTarget(cx.rt);
+        try {
+          R.render(cx.scene, K);
+        } catch {
+          /* (prepara-se na primeira vez que aparecer) */
+        }
+        R.setRenderTarget(null);
+        K.fov = era.f;
+        K.updateProjectionMatrix();
+        K.position.copy(era.p);
+        K.quaternion.copy(era.q);
+        grupo.visible = era.v;
+        grupo.children.forEach((o, k) => (o.visible = era.cs[k]));
+        corte = true; // (as sombras eram as do outro cenário: refazem-se já)
+      },
       grupo,
       O: LONGE.clone(),
       monta(constroi, x = 0, y = 0, z = 0) {

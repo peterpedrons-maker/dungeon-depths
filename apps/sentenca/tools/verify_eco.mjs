@@ -39,8 +39,8 @@ const before = (code, anchor) => {
   const i = code.indexOf(anchor);
   return i >= 0 && /ecoAoRecolher\(\)/.test(code.slice(Math.max(0, i - 220), i));
 };
-const actBody = DIE.slice(DIE.indexOf('const action = () => {'), DIE.indexOf('const selectFace'));
-const placeBody = DIE.slice(DIE.indexOf('const place = () => {'), DIE.indexOf('const action = () => {'));
+const actBody = DIE.slice(DIE.indexOf('const action = ('), DIE.indexOf('const selectFace'));
+const placeBody = DIE.slice(DIE.indexOf('const place = () => {'), DIE.indexOf('const action = ('));
 check(/ecoAoRecolher\(\);\s*recall\(\);/.test(actBody), 'AGIR (clique, espaço, o botão do celular) com o dado lá fora: o eco antes de recolher');
 check(/ecoAoRecolher\(\);\s*recall\(\);/.test(placeBody), 'o botão de posicionar (G) com o dado lá fora: o eco antes de recolher');
 check(/ecoAoRecolher\(\);[^\n]*\n\s*cx\.recall\(\);/.test(INPUT), 'a tecla E com o dado lá fora: o eco antes de recolher');

@@ -1,5 +1,5 @@
 // A PAREDE LISA, JOGADA (cap. 7, s3; docs/cap7/textos.md §4): escreve-se a giz, à mão livre e na lousa-painel (mouse, toque, controle), e vê-se o que a parede faz. PEDE SERVIDOR.
-// Uso: node tools/verify_c7_jogo.mjs [--url http://127.0.0.1:5321/] [--so conf|nao|denovo|lancar|pergunta|desbota|dedo|rato|volta|recarrega] [--fotos <pasta>]
+// Uso: node tools/verify_c7_jogo.mjs [--url http://127.0.0.1:5321/] [--so conf|nao|denovo|lancar|pergunta|desbota|dedo|rato|lousa|semquerer|semquererdedo|volta|recarrega] [--fotos <pasta>]
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
@@ -117,7 +117,13 @@ async function abre({ gemas = [], marcos = [], toque = false, salvo = false, tit
     await st.evaluate((e) => e.remove());
   };
   const aviso = () => ate(() => window.__mdd.hud().prompt, null, 120000); // (o aviso de ação na tela)
-  return { cx, page, i, est, quadros, ate, vai, giz, ndc, risca, encosta, foto, aviso, joga, reve: (n) => void (i = n) };
+  // «Gravar», com a tecla de agir: é a única coisa que faz a parede ler
+  const grava = async () => {
+    const ha = await ate(() => window.__mdd.hud().prompt === 'Gravar', null, 120000);
+    if (!ha) ok(false, 'o aviso «Gravar» não veio: ' + (await page.evaluate(() => JSON.stringify([window.__mdd.hud().prompt, window.__c7parede().fase, window.__c7parede().lidas]))));
+    await page.keyboard.press('e');
+  };
+  return { grava, cx, page, i, est, quadros, ate, vai, giz, ndc, risca, encosta, foto, aviso, joga, reve: (n) => void (i = n) };
 }
 const fimDe = (id) => [(id) => window.__mdd.fim()?.id === id, id, 300000]; // (numa máquina cheia o relógio do jogo anda devagar)
 
@@ -135,8 +141,22 @@ const CASOS = {
     ok((await j.est()).fase === 'livre', 'com o giz na mão, a parede espera');
     await j.foto('conf');
     if (fail) console.log('  ', JSON.stringify(await j.est()));
+    // guardar o giz, recuar para ler, atirar o dado e recolhê-lo: nada disso responde
     await j.giz(false);
-    ok(await j.ate(() => window.__c7parede().fase === 'le', null, 120000), 'ele baixa o giz: a parede lê');
+    await j.vai(0, 1.6, 4);
+    await j.page.waitForTimeout(3000);
+    const q = await j.est();
+    ok(q.fase === 'livre' && q.lidas[0] === 'conf' && q.pend, 'guardado o giz e quatro metros atrás, a frase continua à espera');
+    await j.vai(0, 1.6, 2);
+    ok(await j.ate(() => window.__mdd.hud().prompt === 'Gravar'), 'perto da parede, com o dado na mão, o aviso «Gravar»');
+    await j.page.keyboard.press('Space');
+    ok(await j.ate(() => window.__mdd.state().dieState !== 'hand'), 'o Espaço atira o dado, não grava');
+    ok(await j.ate(() => window.__mdd.state().dieState === 'rest' && window.__mdd.hud().prompt !== 'Gravar'), 'com o dado lá fora, a tecla de agir é a de o recolher');
+    await j.page.keyboard.press('e');
+    ok(await j.ate(() => window.__mdd.state().dieState === 'hand'), 'e recolhe-o');
+    ok((await j.est()).fase === 'livre' && (await j.est()).lidas[0] === 'conf', 'e a frase continua à espera');
+    await j.grava();
+    ok(await j.ate(() => window.__c7parede().fase === 'le' || window.__mdd.fim(), null, 120000), '«Gravar», e a parede lê');
     ok(await j.ate(...fimDe('conf')), 'o final CUMPRIR começa');
     await j.cx.close();
   },
@@ -274,7 +294,7 @@ const CASOS = {
       await j.vai(0, 1.1, 3);
       await j.page.waitForTimeout(400);
       await j.foto('lancar');
-      await j.giz(false);
+      await j.grava();
       if (quer === 'lancar') ok(await j.ate(...fimDe('lancar')), `com as ${n} gemas, e CONFIRMADO por hábito: o final começa`);
       else {
         ok(await j.ate(() => window.__c7parede().fase === 'cai', null, 120000), `com ${n} gemas, a mesma frase desbota`);
@@ -307,9 +327,38 @@ const CASOS = {
     await vez(1);
     await j.risca(0, 'denovo');
     if (!ok((await j.est()).lidas[0] === 'denovo', 'logo a seguir pode escrever outra coisa')) (await j.foto('pergunta'), console.log(JSON.stringify(await j.est())));
+    // DE NOVO em cima, com «Gravar» à vista, e a PERGUNTA embaixo: a tecla no mesmo instante em que ela se fecha, e com a mão dela no giz, não grava o que sobra
+    ok(await j.ate(() => window.__mdd.hud().prompt === 'Gravar'), 'com DE NOVO em cima, «Gravar» está à vista');
+    ok(await j.encosta(-1.5, 0.7), 'embaixo, outra casa');
+    const c = (await j.est()).casas[1];
+    await j.vai(c[0], c[1] + 0.5, 1.9); // (a mira por cima da casa, na pedra: o aviso é «Gravar», e a casa está na tela)
+    ok(await j.ate(() => window.__mdd.hud().prompt === 'Gravar'), 'e «Gravar» continua à vista');
+    const ts = desenhar(g('perg'), CASA7.s, CASA7.f).map(([u, v]) => [c[0] + u, c[1] + v]).reduce((a, p) => (a.length && Math.hypot(p[0] - a.at(-1).at(-1)[0], p[1] - a.at(-1).at(-1)[1]) < 0.05 ? a.at(-1).push(p) : a.push([p]), a), []);
+    const ns = [];
+    for (const t of ts) ns.push(await j.ndc(t));
+    const r = await j.page.evaluate(async (ns) => {
+      const E = () => { for (const t of ['keydown', 'keyup']) window.dispatchEvent(new KeyboardEvent(t, { key: 'e', code: 'KeyE', bubbles: true })); };
+      const quadro = () => new Promise((f) => requestAnimationFrame(f));
+      const antes = window.__mdd.hud().prompt;
+      const n = window.__c7parede().maos;
+      for (const t of ns) window.__mdd.stroke(t);
+      E();
+      const t0 = performance.now();
+      while (window.__c7parede().maos === n && performance.now() - t0 < 120000) await quadro();
+      let visto = 0;
+      while (window.__c7parede().fase === 'mao' && performance.now() - t0 < 240000) E(), await quadro(), window.__c7parede().fase === 'mao' && window.__mdd.hud().prompt === 'Gravar' && visto++;
+      return { antes, maos: window.__c7parede().maos - n, visto };
+    }, ns);
+    ok(r.maos === 1 && r.antes === 'Gravar', `a tecla no instante em que a PERGUNTA se fecha: a mão dela desce (o aviso era ${r.antes})`);
+    ok(r.visto <= 1, `com a mão dela no giz, «Gravar» não está à vista (${r.visto})`);
+    await j.page.waitForTimeout(3000);
+    const w = await j.est();
+    ok(w.fase === 'livre' && w.lidas[0] === 'denovo' && w.lidas.slice(1).every((x) => x === null) && !(await j.page.evaluate(() => window.__mdd.fim())), `ela apagou só a PERGUNTA; DE NOVO fica, à espera (${w.fase}, ${w.lidas.slice(0, 3)})`);
+    await j.grava();
+    ok(await j.ate(...fimDe('denovo')), 'e só «Gravar», outra vez, dá o final');
     await j.cx.close();
   },
-  // DESBOTAR: outra marca, um risco solto, afastar-se um passo, sair a meio; e o dado quica com o NÃO
+  // DESBOTAR: outra marca, um risco solto, recuar um passo, sair a meio; e o dado quica com o NÃO
   async desbota() {
     const j = await abre();
     const lisa = () => j.ate(() => { const q = window.__c7parede(); return q.fase === 'livre' && !q.graos && !q.pend && q.lidas.every((x) => x === null) && !q.soltos; }, null, 120000);
@@ -323,13 +372,16 @@ const CASOS = {
     ok((await j.est()).lidas[0] === 'boato', 'a casa lê BOATO');
     const c = (await j.est()).casas[0];
     await j.vai(c[0], 1.6, 2.8);
-    ok(await j.ate(() => window.__c7parede().fase === 'cai', null, 120000), 'com o giz na mão, afastar-se um passo também faz a parede ler; BOATO desbota');
+    await j.page.waitForTimeout(2500);
+    ok((await j.est()).fase === 'livre' && (await j.est()).lidas[0] === 'boato', 'um passo atrás, com o giz na mão: a parede espera');
+    await j.grava();
+    ok(await j.ate(() => window.__c7parede().fase === 'cai', null, 120000), '«Gravar», e BOATO desbota');
     await j.foto('desbota');
     ok(await lisa(), 'a casa volta a estar vazia');
     const t1 = await tempo();
     await j.giz(true);
     await j.risca(0, 'mem');
-    await j.giz(false);
+    await j.grava();
     await j.ate(() => window.__c7parede().fase === 'cai', null, 120000);
     ok(await lisa(), 'MEMÓRIA desbota');
     const t2 = await tempo();
@@ -341,18 +393,19 @@ const CASOS = {
     await j.quadros(5);
     await j.page.evaluate((n) => window.__mdd.stroke(n), await j.ndc([[-4.8, 1.6], [-4.7, 1.7], [-4.6, 1.8], [-4.4, 1.6]]));
     ok(await j.ate(() => window.__c7parede().soltos > 3, null, 120000), 'um risco solto fica na pedra');
-    await j.giz(false);
+    await j.grava();
     ok(await lisa(), 'e desbota');
     // sair a meio
     await j.giz(true);
     await j.risca(0, 'conf');
     await j.page.evaluate((i) => window.__mdd.placeIn(i - 1, 0, 0, 0, 0, 0), j.i);
-    ok(await lisa(), 'quem escreve e sai sem baixar o giz: desbota atrás dele');
+    ok(await lisa(), 'quem escreve e sai sem gravar: desbota atrás dele');
     ok(await j.page.evaluate(() => !window.__mdd.fim()), 'e não há final');
     // o dado, com o NÃO, na casa e na frase
     await j.giz(false);
-    for (const [x, y] of [[c[0], c[1]], [-1.2, 1.62]]) {
-      await j.vai(x, y, 2.5);
+    // (na casa, de mais longe: a menos de 3,2 m, com a mira nela, a ação abre a lousa, também com o dado na mão)
+    for (const [x, y, longe] of [[c[0], c[1], 3.9], [-1.2, 1.62, 2.5]]) {
+      await j.vai(x, y, longe);
       await j.page.waitForTimeout(500);
       await j.page.keyboard.press('6');
       await j.page.waitForTimeout(400);
@@ -373,7 +426,7 @@ const CASOS = {
     ok(await j.page.evaluate(() => { let v = null; window.__mdd.three().scene.traverse((o) => o.name === 'monte-conf' && (v = o.visible)); return v; }), 'com um final já visto, há um montinho de pó');
     await j.cx.close();
   },
-  // O DEDO (o giz contínuo de verdade, a arrastar): embaixo, o risco pára onde a casa nasce; na casa, a mão levanta-se entre os traços e a parede espera; guardar o giz é baixá-lo
+  // O DEDO (o giz contínuo de verdade, a arrastar): embaixo, o risco pára onde a casa nasce; na casa, a mão levanta-se entre os traços e a parede espera; guardar o giz não responde: responde o aviso «Gravar»
   async dedo() {
     const j = await abre({ toque: true });
     const cdp = await j.cx.newCDPSession(j.page);
@@ -409,7 +462,15 @@ const CASOS = {
     ok((await j.est()).fase === 'livre', 'com o giz na mão e o dedo no ar, a parede espera');
     const b = await j.page.locator('.soap-swap').first().boundingBox({ timeout: 60000 });
     await j.page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
-    ok(await j.ate(...fimDe('conf')), 'guardado o giz, no botão dele: a parede lê, e o final começa');
+    ok(await j.ate(() => window.__mdd.state().tool === 'die'), 'o botão dele guarda o giz');
+    await j.page.waitForTimeout(2500);
+    ok((await j.est()).fase === 'livre' && (await j.est()).lidas[0] === 'conf', 'guardado o giz, a frase continua à espera');
+    ok(await j.ate(() => window.__mdd.hud().prompt === 'Gravar'), 'e o aviso «Gravar» está à vista');
+    const at = j.page.locator('.touchbtns .btn-throw').first();
+    ok((await at.innerText()).trim() !== 'Gravar' && /remessar|hrow/i.test((await at.getAttribute('aria-label')) ?? ''), `o botão de baixo continua a ser o de arremessar (${await at.getAttribute('aria-label')})`);
+    const p = await j.page.locator('.prompt').first().boundingBox({ timeout: 60000 });
+    await j.page.touchscreen.tap(p.x + p.width / 2, p.y + p.height / 2);
+    ok(await j.ate(...fimDe('conf')), 'tocar nele: a parede lê, e o final começa');
     await j.cx.close();
   },
   // LANÇAR casa a casa na lousa-painel, com o link que dá as 21 (&gemas=21): sair de uma lousa de baixo não faz a parede ler o que ainda está a meio
@@ -507,9 +568,128 @@ const CASOS = {
       await j.foto(`rato_${id}`);
       ok((await j.est()).fase === 'livre', 'com o giz na mão, a parede espera');
       await j.page.keyboard.press('Tab');
-      ok(await j.ate(...fimDe(id)), `guardado o giz, o final começa (${id}${gemas.length ? `, com as ${gemas.length} e sem CONFIRMADO` : ''})`);
+      await j.page.waitForTimeout(2000);
+      ok((await j.est()).fase === 'livre', 'guardado o giz, também');
+      await j.grava();
+      ok(await j.ate(...fimDe(id)), `«Gravar», e o final começa (${id}${gemas.length ? `, com as ${gemas.length} e sem CONFIRMADO` : ''})`);
       await j.cx.close();
     }
+  },
+  // SEM QUERER, no PC: E, E a fechar a lousa; o caderno a meio da frase; um cisco na casa de cima; e quem volta com a 21ª gema
+  async semquerer() {
+    const j = await abre({ gemas: GEMAS.slice(0, -1) });
+    const NAO = [1, 7, 7, 2, 6];
+    const abreLousa = async () => {
+      const c = (await j.est()).casas[0];
+      await j.vai(c[0], c[1]);
+      await j.aviso();
+      await j.page.keyboard.press('e');
+      const foi = await j.ate(() => window.__c7parede().aberta === 0 && window.__mdd.painel().k >= 1);
+      return foi;
+    };
+    await j.giz(true);
+    ok(await abreLousa(), 'a lousa abre-se');
+    for (const k of NAO) {
+      await j.page.mouse.click(...(await j.page.evaluate((k) => window.__mdd.painel().tela(k), k)));
+      await j.quadros(4);
+    }
+    ok(await j.ate(() => window.__c7parede().lidas[0] === 'atravessar'), 'NÃO, na casa de cima');
+    // cinco E seguidos, um a cada quadro ou dois, até a câmera voltar ao lugar e um pouco depois: nenhum grava
+    const r = await j.page.evaluate(async () => {
+      const e = (t) => window.dispatchEvent(new KeyboardEvent(t, { key: 'e', code: 'KeyE', bubbles: true }));
+      const quadro = () => new Promise((f) => requestAnimationFrame(f));
+      e('keydown'), e('keyup');
+      const v = [];
+      const t0 = performance.now();
+      while (window.__mdd.painel().k > 0 && performance.now() - t0 < 60000) await quadro();
+      for (let n = 0; n < 2; n++) e('keydown'), e('keyup'), await quadro(), v.push([window.__c7parede().fase, window.__mdd.hud().prompt]);
+      return v;
+    });
+    ok(r.every(([f, p]) => f === 'livre' && p !== 'Gravar'), `E, E, E ao fechar a lousa não grava (${JSON.stringify(r)})`);
+    ok(await j.ate(() => window.__mdd.hud().prompt === 'Gravar', null, 60000), 'um instante depois, o aviso «Gravar»');
+    ok((await j.est()).fase === 'livre' && (await j.est()).lidas[0] === 'atravessar', 'e a parede continua à espera');
+    // o caderno a meio da frase (para ver como se escreve uma palavra)
+    await j.page.keyboard.press('j');
+    ok(await j.ate(() => window.__mdd.gemState().book), 'o caderno abre-se');
+    await j.page.waitForTimeout(2500);
+    ok((await j.est()).fase === 'livre', 'com o caderno na mão, a parede espera');
+    await j.page.keyboard.press('j');
+    ok(await j.ate(() => !window.__mdd.gemState().book), 'e fecha-se');
+    await j.page.waitForTimeout(2500);
+    ok((await j.est()).fase === 'livre' && (await j.est()).lidas[0] === 'atravessar', 'fechado o caderno, também');
+    // sai, junta a que falta, e volta: as duas casas esperam
+    await j.page.evaluate((i) => window.__mdd.placeIn(i - 1, 0, 0, 0, 0, 0), j.i);
+    await j.quadros(6);
+    await j.page.evaluate(async (g) => (await import('/src/story/diary.ts')).diary.addGem(g), GEMAS.at(-1));
+    await j.vai(0, 1.6, 3);
+    await j.quadros(6);
+    const q = await j.est();
+    ok(q.gemas && q.nascidas === 2 && q.lidas.every((x) => x === null), `quem volta com a 21ª encontra as duas casas, vazias (${q.nascidas})`);
+    // um toque só na casa de cima não estraga LANÇAR embaixo
+    await j.giz(true);
+    const c = q.casas[0];
+    await j.vai(c[0], c[1]);
+    await j.quadros(5);
+    await j.page.evaluate((n) => window.__mdd.stroke(n), await j.ndc([[c[0] + 0.12, c[1] - 0.1]]));
+    await j.quadros(12);
+    await j.risca(1, 'ir');
+    await j.risca(2, 'dado');
+    const w = await j.est();
+    ok(w.lidas[0] === null && w.lidas[1] === 'ir' && w.lidas[2] === 'dado', `um toque na casa de cima, e LANÇAR embaixo (${w.lidas.slice(0, 3)})`);
+    ok(await j.ate(() => window.__mdd.hud().prompt === 'Gravar', null, 60000), 'o aviso «Gravar»');
+    await j.page.keyboard.press('e');
+    ok(await j.ate(...fimDe('lancar')), 'e o final secreto começa');
+    await j.cx.close();
+  },
+  // SEM QUERER, no dedo: dois toques em «Voltar» não gravam; tocar num símbolo feito reabre a casa, e troca-se
+  async semquererdedo() {
+    const j = await abre({ toque: true });
+    const { width: W, height: H } = j.page.viewportSize();
+    const c = (await j.est()).casas[0];
+    const naLousa = async () => {
+      const [[x, y]] = await j.ndc([[c[0] + 0.05, c[1] - 0.05]]);
+      await j.page.touchscreen.tap(((x + 1) / 2) * W, ((1 - y) / 2) * H);
+      return j.ate(() => window.__c7parede().aberta === 0 && window.__mdd.painel().k >= 1);
+    };
+    const toca = async (ks) => {
+      for (const k of ks) await j.page.touchscreen.tap(...(await j.page.evaluate((k) => window.__mdd.painel().tela(k), k))), await j.quadros(4);
+    };
+    await j.vai(c[0], c[1]);
+    await j.quadros(6);
+    ok(await naLousa(), 'dedo: a lousa abre-se');
+    await toca([1, 7, 7, 2, 6]);
+    ok(await j.ate(() => window.__c7parede().lidas[0] === 'atravessar'), 'NÃO');
+    const v = await j.page.locator('.touchbtns button[aria-label="Voltar"]').first().boundingBox({ timeout: 60000 });
+    const [vx, vy] = [v.x + v.width / 2, v.y + v.height / 2];
+    // o segundo toque, logo que a lousa se fecha, no que estiver nesse sítio da tela
+    const r = await j.page.evaluate(async ([x, y]) => {
+      const toque = () => document.elementFromPoint(x, y)?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch', pointerId: 5, clientX: x, clientY: y }));
+      const solta = () => document.elementFromPoint(x, y)?.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, pointerType: 'touch', pointerId: 5, clientX: x, clientY: y }));
+      toque(), solta();
+      const t0 = performance.now();
+      while (window.__mdd.painel().k > 0 && performance.now() - t0 < 60000) await new Promise((f) => requestAnimationFrame(f));
+      const e = document.elementFromPoint(x, y);
+      toque(), solta();
+      return [e?.closest('button')?.getAttribute('aria-label') ?? null, window.__c7parede().fase];
+    }, [vx, vy]);
+    await j.quadros(4);
+    ok(r[0] !== 'Gravar' && (await j.est()).fase === 'livre', `dois toques em «Voltar» não gravam (no lugar dele: ${r[0]})`);
+    ok(await j.ate(() => window.__mdd.hud().prompt === 'Gravar', null, 60000), 'um instante depois, «Gravar»');
+    ok((await j.est()).lidas[0] === 'atravessar', 'e o NÃO continua lá');
+    const f = await j.page.locator('.touchbtns button[aria-label="Gravar"]').first().boundingBox({ timeout: 60000 });
+    ok(f.y + f.height < v.y - v.height * 0.9, `fora da lousa, «Gravar» também fica longe do sítio de «Voltar» (${Math.round(v.y - f.y - f.height)} px)`);
+    if (FOTOS) await j.page.screenshot({ path: `${FOTOS}/c7_foradalousa.png`, timeout: 120000 });
+    ok(await naLousa(), 'tocar no símbolo feito reabre a casa');
+    await toca([1, 7, 7, 2, 6, 6, 7, 7, 6, 6]);
+    ok(await j.ate(() => window.__c7parede().lidas[0] === null), 'os mesmos toques apagam-no');
+    await toca([0, 2, 6, 8]);
+    ok(await j.ate(() => window.__c7parede().lidas[0] === 'denovo'), 'e escreve-se DE NOVO');
+    const b = await j.page.locator('.touchbtns button[aria-label="Gravar"]').first().boundingBox({ timeout: 60000 });
+    ok(v.y - (b.y + b.height) >= v.height, `entre «Gravar» e «Voltar» cabe um botão inteiro (${Math.round(v.y - b.y - b.height)} px, para ${Math.round(v.height)})`);
+    if (FOTOS) await j.page.screenshot({ path: `${FOTOS}/c7_semquererdedo.png`, timeout: 120000 });
+    await j.page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
+    ok(await j.ate(...fimDe('denovo')), '«Gravar», e o final começa');
+    await j.cx.close();
   },
   // A VOLTA: um jogo salvo de verdade. Cada final, pulado com a tecla; o cartão, os créditos; «Continuar»: a parede com a casa vazia, os montinhos dos finais vistos, e mais nada mudado; e o seguinte
   async volta() {
@@ -537,10 +717,9 @@ const CASOS = {
       j.reve(await j.page.evaluate(() => window.__mdd.state().room));
       await j.giz(true);
       if (id === 'lancar') {
-        await j.encosta(-1.7, 0.7);
         for (const [k, w] of ['ir', 'dado', 'sala', 'muitos'].entries()) await j.risca(k + 1, w);
       } else await j.risca(0, { conf: 'conf', nao: 'atravessar', denovo: 'denovo' }[id]);
-      await j.giz(false);
+      await j.grava();
       ok(await j.ate(...fimDe(id)), `${id}: o final começa`);
       await j.ate(() => window.__mdd.fim()?.i >= 1, null, 300000);
       const p0 = await j.page.evaluate(() => window.__mdd.fim());
@@ -604,7 +783,7 @@ const CASOS = {
     await j.giz(true);
     await j.risca(0, 'conf');
     ok((await j.est()).lidas[0] === 'conf', 'e escreve-se outra vez');
-    await j.giz(false);
+    await j.grava();
     await j.ate(...fimDe('conf'));
     await j.ate(() => window.__mdd.fim()?.i >= 1, null, 300000);
     await lisa('recarregar com o final a meio');

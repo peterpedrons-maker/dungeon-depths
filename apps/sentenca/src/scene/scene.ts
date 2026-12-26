@@ -1059,7 +1059,9 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     get ar() { return arDaCena; }, set ar(v) { arDaCena = v; },
     get palMix() { return palMix; }, set palMix(v) { palMix = v; },
     get semMao() { return devNoHud; }, set semMao(v) { devNoHud = v; },
-    poeAr: () => (blendAtmosphere(0, true), shapeLight()),
+    poeAr: () => (blendAtmosphere(0, true), shapeLight(), void (postMat.uniforms.uContato.value = arDaCena?.contato ?? 1), void (postMat.uniforms.uTraco.value = arDaCena?.traco ?? 1), void (postMat.uniforms.uVaza.value = arDaCena?.vaza ?? 1)),
+    rt,
+    lutFor,
     renderer,
     get mode() { return mode; },
     quente: () => warmState === 'done',
@@ -1531,6 +1533,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
           const d = Math.hypot(toIns.x, toIns.z);
           if (d > it.r || lookDir.dot(toIns.normalize()) < 0.3) continue;
           if (it.depois) {
+            if (tool === 'die' && dieState !== 'hand') continue; // (com o dado lá fora, a tecla de agir recolhe-o)
             depois = it;
             continue;
           }
@@ -1557,7 +1560,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     const label: string | null = best && (pinned || !hudQuiet()) ? tx((best as Interactable).label) : null;
     if (label !== promptLabel) {
       promptLabel = label;
-      opts.onPrompt?.(label);
+      opts.onPrompt?.(label, !!best?.depois);
     }
   };
   // ── MIRA DE FOGO: com a face de Fogo na mão, a mira sobre uma frase acendível ao alcance a realça (a sala desenha o contorno) e vira o ícone
@@ -1606,8 +1609,9 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     return new THREE.Vector3((dx / X) * h, speed * Math.sin(th), (dz / X) * h);
   };
 
-  const interact = (): boolean => {
+  const interact = (tiro = false): boolean => {
     if (!nearest || busy()) return false;
+    if (tiro && nearest.depois) return false; // (o clique, o Espaço e o botão de arremessar só atiram: «Gravar» é a tecla de agir, ou o aviso no toque)
     const it = nearest;
     sfx.play('uiblip', 1);
     it.use();

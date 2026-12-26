@@ -13,7 +13,7 @@ import { pad, padGame, padRoute, synthHold, type Btn } from '../../input/gamepad
 
 // o que o trecho usa do createScene (getters e setters lá no scene.ts)
 export interface InputCtx {
-  readonly action: () => void;
+  readonly action: (tiro?: boolean) => void;
   readonly book: ReturnType<typeof createDiaryBook>;
   readonly brush: { active: boolean; erase: boolean; id: number; ndc: THREE.Vector2; mouse: boolean; };
   readonly burn: null | { t: number; dur: number };
@@ -85,7 +85,7 @@ export function createInput(cx: InputCtx) {
     if (/^[1-6]$/.test(k)) cx.hasDie && cx.selectFace(Number(k));
     else if (k === ' ' || k === 'f') {
       e.preventDefault();
-      cx.action();
+      cx.action(true);
     } else if (k === 'e') {
       if (!cx.interact() && cx.hasDie) {
         // (docs/cap4/puzzles.md §M.3, regra 6) com o dado NA MÃO e uma marca da Troca pendente, recolher desfaz a marca (o «cancelar» de longe)
@@ -338,7 +338,7 @@ export function createInput(cx: InputCtx) {
     if (e.pointerId === lookId) {
       lookId = -1;
       if (lockClick) lockClick = false; // esse clique só capturou o mouse
-      else if (e.pointerType === 'mouse' && e.type === 'pointerup' && !moved && performance.now() - downT < 350) cx.action();
+      else if (e.pointerType === 'mouse' && e.type === 'pointerup' && !moved && performance.now() - downT < 350) cx.action(true);
     }
     if (lockClick && e.pointerType === 'mouse' && e.button === 0) lockClick = false;
     if (e.pointerId === stickId) {
@@ -347,7 +347,7 @@ export function createInput(cx: InputCtx) {
       cx.stickY = 0;
       emitStick(false);
     }
-    if (l && e.type === 'pointerup' && performance.now() - l.t < 400 && !cx.busy() && !cx.painel.painelAny() && l.c.p.ativo()) cx.painel.enter(l.c);
+    if (l && e.type === 'pointerup' && performance.now() - l.t < 400 && !cx.busy() && !cx.painel.painelAny() && l.c.p.ativo(true)) cx.painel.enter(l.c);
   };
   const onContext = (e: Event) => e.preventDefault();
   cx.canvas.addEventListener('contextmenu', onContext);

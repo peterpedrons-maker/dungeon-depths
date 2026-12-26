@@ -236,6 +236,7 @@ export default function App() {
   // o que o jogador já tem nas mãos (começa sem nada) e o que está ao alcance pra interagir
   const [inv, setInv] = useState({ die: false, chalk: false });
   const [prompt, setPrompt] = useState<string | null>(null);
+  const [separado, setSeparado] = useState(false); // («Gravar»: no toque não fica no botão de agir nem no de arremessar, que se apertam sem olhar)
   const [painel, setPainel] = useState(false); // (§184, ?painel=1) a lousa-painel aberta
   const [painelDica, setPainelDica] = useState<PainelDica | null>(null); // (§203) a dica própria do painel aberto (a porta de «Ninguém em Casa»)
   const [fireAim, setFireAim] = useState(false); // a mira está sobre uma frase que o Fogo acende
@@ -441,7 +442,7 @@ export default function App() {
       onDie: (st) => setDieOut(st !== 'hand'),
       onTool: setTool,
       onLook: setLook,
-      onPrompt: setPrompt,
+      onPrompt: (l, s) => (setPrompt(l), setSeparado(!!s)),
       onPainel: (on, dica) => {
         setPainel(on);
         setPainelDica(on ? (dica ?? null) : null);
@@ -695,6 +696,7 @@ export default function App() {
           )}
           {painelDica?.grava && (
             <button
+              className="btn-grava"
               onPointerDown={(e) => {
                 e.preventDefault();
                 sceneRef.current?.painelGrava();
@@ -745,9 +747,9 @@ export default function App() {
       {/* (26/12: com o GIZ na mão também há o que fazer (abrir a lousa, gravar), e o celular não tinha onde apertar) */}
       {!complete && !inMenu && !painel && (!inv.die || tool === 'chalk') && prompt && !speaking && (
         <div className="touchbtns">
-          <button className="btn-throw main" onPointerDown={(e) => { e.preventDefault(); sceneRef.current?.action(); }} aria-label={prompt}>
-            <span className="ico"><PixelIcon name={actionIcon(prompt)} size={32} /></span>
-            <span>{tx(A.act)}</span>
+          <button className={separado ? 'btn-grava fora' : 'btn-throw main'} onPointerDown={(e) => { e.preventDefault(); sceneRef.current?.action(); }} aria-label={prompt}>
+            <span className="ico"><PixelIcon name={separado ? 'confirmar' : actionIcon(prompt)} size={separado ? 48 : 32} grid={separado ? 24 : undefined} /></span>
+            <span>{separado ? prompt : tx(A.act)}</span>
           </button>
         </div>
       )}
@@ -783,13 +785,13 @@ export default function App() {
             className="btn-throw main"
             onPointerDown={(e) => {
               e.preventDefault();
-              sceneRef.current?.action();
+              sceneRef.current?.action(true);
             }}
             aria-label={dieOut ? tx(ecoRecall ? A.recallEcoDie : A.recallDie) : tx(A.throwDie)}
           >
-            <span className="ico">{prompt ? <PixelIcon name={actionIcon(prompt)} size={32} /> : <PixelIcon name={dieOut ? 'recolher' : 'arremessar'} size={48} grid={24} />}</span>
+            <span className="ico">{prompt && !separado ? <PixelIcon name={actionIcon(prompt)} size={32} /> : <PixelIcon name={dieOut ? 'recolher' : 'arremessar'} size={48} grid={24} />}</span>
             {/* (§219) com o DE NOVO na mão e o dado parado numa sala que ecoa: «RECOLHER» e, embaixo, «DEIXA O ECO» */}
-            <span className={!prompt && ecoRecall ? 'two' : undefined}>{prompt ? tx(A.act) : dieOut ? tx(A.recall) : tx(A.throw)}{!prompt && ecoRecall && (<><br />{tx(A.recallEcoLine)}</>)}</span>
+            <span className={!prompt && ecoRecall ? 'two' : undefined}>{prompt && !separado ? tx(A.act) : dieOut ? tx(A.recall) : tx(A.throw)}{!prompt && ecoRecall && (<><br />{tx(A.recallEcoLine)}</>)}</span>
           </button>
         </div>
       )}
@@ -847,8 +849,12 @@ export default function App() {
       {/* (Pedro, 26/12: com «Gravar» a cena começa com o giz na mão, e a faixa de olhar ficava por cima dela; some em todo momento de roteiro, como a mira) */}
       {!painel && tool === 'chalk' && !complete && !inMenu && !cine && !uis.bars && !uis.bookOut && !speaking && (
         <div className="lookzone" aria-hidden="true">
-          <span><PixelIcon name="olhar" size={32} /></span>
-          <span>{tx(A.look)}</span>
+          {!(prompt && separado) && ( // (o olho ficava por baixo do botão «Gravar»; a faixa continua a olhar)
+            <>
+              <span><PixelIcon name="olhar" size={32} /></span>
+              <span>{tx(A.look)}</span>
+            </>
+          )}
         </div>
       )}
 

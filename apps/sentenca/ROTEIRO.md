@@ -3,7 +3,7 @@
 Uma página só, para não se perder. **Atualizar a cada commit de sala ou decisão.** O detalhe de cada coisa mora no documento dela
 (mapa abaixo); aqui fica só o estado e o próximo passo.
 
-Última atualização: 26/12 (o capítulo 7 e os quatro finais no link de teste, v428).
+Última atualização: 26/12 (v436: o final secreto refeito, `DESIGN.md` §315, e «Gravar», §309; os capítulos 5 a 7 completos, atrás das chaves).
 
 ## O jogo em três linhas
 Puzzle de masmorra 3D em primeira pessoa, pixel art. O jogador está condenado por uma sentença escrita numa língua inventada (os Contáveis) e
@@ -17,9 +17,9 @@ Sete capítulos, um por face do dado, ~110 salas, 6 a 8 h; cada capítulo termin
 | 2 | Peso (IGUAL) | pesa 2 nas balanças, placas, rodas e cestos; o giz chega no meio | 18 | **publicado** (08/12, sem chave na URL, `DESIGN.md` §182); arte, textos e sons de todas as salas feitos; falta o Pedro jogar |
 | 3 | Eco (DE NOVO) | **deixa um eco** que continua fazendo o que ele fazia (decidido pelo Pedro, 30/11; as regras: `DESIGN.md` §192) | 17 | **PUBLICADO em 15/12 (pedido do Pedro), sem chave na URL; `?cap3=0` volta ao jogo de antes. Faltam as gemas 2 e 3 (em feitura) e o Pedro jogar.** Histórico: a planta aprovada; a descida D (§191); o motor do Eco e as salas s1 «Vertigem» e s2 «Temos Visita» (§192); s3 «Sem Resposta» e s4 «Domingo» (§195); a s5 «A Varanda», o 1º respiro (§194), e a ponte 5→6 (§198); a s6 «Do Lado de Lá» (só língua) e a s7 «Arrepio» (a conversa com o eco pelo giz) (§201); a s8 «Ninguém em Casa», a porta-puzzle (§199); a s9 «Pela Metade», o eco no ar (§204); a s11 «Pendurada», a cabine e o cesto do contrapeso (o eco do outro lado da roda; §205; `?cap3=1&ir=pendurada`; a ficha do ábaco da s10 em §205.1) |
 | 4 | Troca (EM VEZ DE) | troca o estado de duas coisas ou duas palavras numa frase | 17 | **PUBLICADO (23/12, v401; `DESIGN.md` §280)**, sem chave na URL (`?cap4=0`, só para teste, volta ao jogo que acaba no 3): as 17 salas, a viagem 3→4, a cidade dos ecos, as duas histórias do Contador e o altar do Deslizar; a conta provada por `tools/verify_orcamento.mjs`; no fim, a tela «Continua no capítulo cinco», com «Continuar explorando» |
-| 5 | Deslizar (ENTÃO) | define a ordem (A dispara B); a nota dela | 16 | **em feitura, atrás de `?cap5=1`** (`DESIGN.md` §§281–288): planta aprovada; s1 a s6 prontas e no ar atrás da chave (v406); a pista da s12 já está nas paredes do abismo; **s5 «Ferro-Velho» completa** (puzzle, arte, sons; §287; sons aprovados pelo Pedro em 23/12); **s6 (a cena da nota)** completa: a cena, a arte, os sons e duas leituras às cegas por agentes que não conheciam a história (§286; `docs/cap5/textos.md` §7.7); a varanda até ela com o som do abismo (aprovado pelo Pedro em 23/12); **o filme da estrela aprovado e no jogo** (§288: sino na s4 → a praça da cidade) |
-| 6 | Atravessar (NÃO) | nega: apaga o efeito de outra face | 15 | por fazer |
-| 7 | o veredito | a descida, o Juiz, a parede lisa; três finais e o secreto «LANÇAR CASA» | 3 | por fazer |
+| 5 | Deslizar (ENTÃO) | define a ordem (A dispara B); a nota dela | 16 | **completo, atrás de `?cap5=1`** (`DESIGN.md` §§281–293) |
+| 6 | Atravessar (NÃO) | nega: apaga o efeito de outra face | 15 | **completo, atrás de `?cap6=1`** (`DESIGN.md` §§294–304 e §311) |
+| 7 | o veredito | a descida, o Juiz, a parede lisa; três finais e o secreto «LANÇAR» | 3 | **completo, atrás de `?cap7=1`** (§§305–315) |
 
 Orçamento por capítulo (folhas dela, gemas, furos, aparições do Escrivão): `HISTORIA.md` parte F0. A acusação: `HISTORIA.md` parte C.
 
@@ -170,7 +170,7 @@ auto-mira das casas, o ✕, a troca à vista, `ctx.troca`, `__mdd.troca()`. Os s
   celular de verdade, montar só a metade certa ao abrir um jogo salvo (menos um terço da espera), e abrir os capítulos 5, 6 e 7 ao público.
   **A MÃO DO ESCRIVÃO (Pedro, 26/12, à frente de tudo):** ele jogou o final Cumprir e emocionou-se com a música e a cena (**Cumprir aprovado**). Pediu, para todas as vezes em que ele aparece, dedos
   separados e o pulso a virar como o de uma pessoa. **Feito (v433, `DESIGN.md` §307):** a mão nova em todas as cenas, com o verificador `verify_escrivao_mao`.
-  **Os finais, pelo Pedro (26/12):** Cumprir é o melhor; Absolver «ótimo»; **Repetir** refeito pelas salas do jogo, «ficou perfeito» (v433, §310). **O secreto vai ser refeito (aprovado; `docs/cap7/secreto.md`):** a ideia dele é o jogador
+  **Os finais, pelo Pedro (26/12):** Cumprir é o melhor; Absolver «ótimo»; **Repetir** refeito pelas salas do jogo, «ficou perfeito» (v433, §310). **O secreto, refeito (v436, `docs/cap7/secreto.md`, `DESIGN.md` §315; vídeo mandado ao Pedro):** a ideia dele é o jogador
   arremessar o dado, tudo girar em volta enquanto ele está no ar, o dado cair, trincar e quebrar com o cenário, entrar luz e ver-se o lado de fora. Com os cuidados: quem quebra é o dado das gemas (o companheiro fica inteiro), a Casa
   abre-se em cruz como o desenho do caderno, amanhece lá fora, com o manto do Escrivão dobrado, a chave, a folha e, ao longe, quem espera; saem o Contador, as três portas e a queda no Poço.
   **Os dois portões de FECHAR do capítulo 3 abrem com o NÃO** (v433, `?cap6=1`; `docs/cap6/puzzles.md` §19, `DESIGN.md` §311): a escada de serviço do poço liga o fundo à ponte 5→6. Falta o `bake_mapa`, ao abrir o capítulo 6.

@@ -43,3 +43,12 @@ export function leParede({ casa = null, fila = [], gemas = false }, lex) {
     }
   return out('desbota');
 }
+
+// as 21, todas: `ids` = as gemas do jogo, `tem` = se ele tem aquela. Uma lista que não seja a das 21 nunca abre o secreto
+export const temTodas = (ids, tem) => ids.length === GEMAS && new Set(ids).size === GEMAS && ids.every((q) => tem(q));
+
+// o que se leu em cada casa (0 = a de cima; null = vazia), no modo de `leParede`. `cheias` = as casas de baixo que têm giz. Sem nada em casa nenhuma (só riscos na pedra), há giz e não se lê
+export function daLousa(lidas) {
+  const cheias = lidas.flatMap((q, i) => (i && q !== null ? [i] : []));
+  return { casa: lidas[0], fila: lidas[0] === null && !cheias.length ? [''] : cheias.map((i) => lidas[i]), cheias };
+}

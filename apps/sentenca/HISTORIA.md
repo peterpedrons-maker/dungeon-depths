@@ -909,7 +909,7 @@ o jogador fez, custa achar tudo, e os três da gramática continuam completos se
   escrever uma das três.
 - **Com as gemas e sem a palavra:** ele vê um dos três finais (pedido do Pedro).
 - **A dica das gemas:** quando a 21ª gema entra, a cena da gema termina com o dado inteiro do fundo do caderno balançando uma vez, como quem quer
-  rolar. Demonstração; ninguém diz nada.
+  rolar. Demonstração; ninguém diz nada. (feito em 26/12, `DESIGN.md` §313)
 - **A cena:** ele escreve; o dado sai da mão e entra no quadro vazio; lá em cima, o giz dela cai e quebra; o dado do fundo do caderno sai do livro, a
   cruz se dobra e vira um cubo, ele racha, a luz vaza pelos 21 furos; ele rola e **para no UM**; a câmera entra no furo do UM, que é o Poço do começo;
   branco; o jogador cai dentro do poço de novo. **A boca está vazia** (decidido pelo Pedro): nem Escrivão na mureta, nem «VOCÊ VIVER ?», nem dado

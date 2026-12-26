@@ -45,7 +45,8 @@ export function criaAquecedor(cx: Placa) {
   let subidas = new WeakSet<THREE.Texture>();
   let nascidos: Frio[] = [];
   let atrasados: Frio[] = [];
-  const alvo = new THREE.WebGLRenderTarget(16, 16); // (o programa de quem desenha para uma imagem não é o de quem desenha para a tela)
+  // (igual à imagem da sala, scene.ts `rt`: para a placa, desenhar para outro formato é outro programa, e o primeiro quadro de cada peça pagava-o outra vez)
+  const alvo = new THREE.WebGLRenderTarget(16, 16, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, type: THREE.HalfFloatType, depthTexture: Object.assign(new THREE.DepthTexture(16, 16), { type: THREE.UnsignedIntType }) });
   const cena = new THREE.Scene();
   const props = (cx.renderer as unknown as { properties: { get(o: unknown): { currentProgram?: { isReady(): boolean } } } }).properties;
   const pronto = (f: Frio) => performance.now() - f.desde > TARDE || matsDe(f.o).every((m) => compilados.has(m) && (props.get(m).currentProgram?.isReady() ?? true));

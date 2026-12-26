@@ -277,7 +277,7 @@ export function createPainel(cx: PainelCtx) {
     if (!hit) return null;
     for (let o: THREE.Object3D | null = hit.object; o; o = o.parent) {
       const p = o.userData.painel as Painel | undefined;
-      if (p) return p.ativo() && shown(o) ? { room: ri, p } : null;
+      if (p) return p.ativo(em !== cx.ndc0) && shown(o) ? { room: ri, p } : null;
     }
     return null;
   };

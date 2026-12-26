@@ -14169,8 +14169,13 @@ O que ele disse: a mão «não tem dedos individuais» e «de vez em quando, vir
 ## 309. «Gravar», e o final secreto em dois símbolos (26/12, pedido do Pedro)
 - **O que ele disse:** «esse monte de passo é muita coisa, mesmo para um final secreto»; e, do giz: «você já ensinou alguma vez que ele tem que guardar o giz para que seja validado? Poderia ser: escreve, aí confirma, gravar». Não: nenhuma
   sala o ensinava. Era uma regra só da parede lisa, e uma mecânica escondida.
-- **Gravar:** com um símbolo feito, a ação à mão passa a ser «Gravar». Na lousa é um botão (o toque, o clique, Enter, X no controle); fora dela, a tecla de agir. Guardar o giz ou dar um passo atrás continuam a valer. Sair da lousa deixou de
-  responder: quem volta atrás não respondeu. A proteção contra a escolha sem querer fica (BOATO e CONFIRMADO diferem por um ponto). No motor: `Painel.grava`, `PainelDica.grava` e `Interactable.depois` (`types.ts`).
+- **Gravar:** com alguma coisa escrita, a ação à mão passa a ser «Gravar». Na lousa é um botão (o toque, o clique, Enter, X no controle); fora dela, perto da parede, a tecla de agir, com o giz ou com o dado na mão.
+- **Só «Gravar» grava.** Guardar o giz, recuar para ler e sair da lousa não respondem: a frase fica à espera, e só desbota se ele sair da sala. Ninguém recebe um final sem o querer. A proteção contra a escolha sem querer fica (BOATO e CONFIRMADO diferem por um ponto). No motor: `Painel.grava`, `PainelDica.grava` e `Interactable.depois` (`types.ts`).
+- **Sem querer:** ao fechar a lousa, «Gravar» só aparece 0,9 s depois, porque a mesma tecla fecha e grava. O clique, o Espaço e o botão de arremessar atiram sempre o dado, e com o dado lá fora a tecla de agir recolhe-o. No celular, «Gravar»
+  tem um sítio só dele, com mais de um botão de espaço até «Voltar»; com o dado na mão, é o próprio aviso. No controle, X não faz nada nas outras lousas, por isso só tem este sentido.
+- **Se a mão dela apaga uma PERGUNTA,** o «Gravar» de antes não vale para o que sobrou: grava-se outra vez.
+- **Corrigir:** um cisco de até quatro grãos conta como casa vazia; no toque, o dedo num símbolo já feito reabre a casa. As duas casas das 21 gemas põem-se a cada entrada na sala.
+- **As provas:** `verify_c7_parede --so lousa` (a regra) e `verify_c7_jogo --so conf|pergunta|dedo|semquerer|semquererdedo` (jogado).
 - **O secreto:** escreve-se LANÇAR (IR, DADO), que é a ordem inteira: na sala só há uma coisa para lançar. LANÇAR CASA continua a valer. Com as 21 gemas, duas casas já esperam embaixo da frase; sem elas, a pedra é lisa e a mesma frase desbota.
   A sorte: 1 em 14 641 com dois símbolos ao acaso, e só depois das 21.
 - **Uma lousa só:** as casas de baixo abrem-se juntas, e o giz passa de uma à outra. Antes era sair e entrar em cada uma.
@@ -14202,3 +14207,28 @@ O Pedro: «reduzir os créditos… mais orgânicos, porque tem muita escrita que
 - **O veredito** está no meio da tela preta, maior, e o preto antes dele caiu para 1 s. O som começa com ele (`som('veredito', s)`, `music7.ts`, `veredito7`): a pancada quando o
   nome entra, uma nota por palavra (a pergunta do Escrivão, que no jogo fica no ar), e a palavra do jogador responde, diferente em cada final. Os créditos seguem-se sem corte:
   é uma peça só. Registro: `docs/cap7/som.md`.
+
+## 313. A 21ª gema: o dado do caderno balança uma vez (26/12)
+
+A revisão do `enigmista` achou que nada ligava as gemas à parede lisa: quem escrevia LANÇAR com 20 gemas via a ideia certa desbotar como um erro. A pista já estava prevista no
+`HISTORIA.md` G3 e nunca tinha sido feita. Quando a 21ª gema encaixa, a cena dela é a inteira, e no fim a cruz solta-se do couro, inclina-se 5° sobre a quina de baixo, hesita e cai de
+volta no lugar com o som de um dado (`gemRola`): quer rolar. Sem texto nenhum. Tempos e ângulo: `RODA` e `rodaEm` em `src/scene/gemscene.ts`; o desenho: `tombaCruz` em
+`src/book/bookart.ts` (pixel a pixel, com o vazio e a sombra dela no couro). Nas outras 20 gemas, nada muda.
+
+## 314. O balão do dado nos finais já não pisca (26/12, pedido do Pedro)
+
+Nas cenas dos finais, o balão do dado aparecia num quadro e sumia no outro. Dois donos escreviam o lugar dele (`--die-x`, `--die-y`, `--die-up`): a cena (`finais.ts`, `balao`), em cima do dado que se vê, e o
+HUD (`diehud.ts`, `publishDieScreen`), em cima do dado da mão, que ali está escondido mas continuava a balançar. Agora, com a câmera solta e a mão fora da imagem, o HUD cala-se.
+
+## 315. O final secreto, refeito (26/12, ideia do Pedro, aprovada por ele; com `?cap7=1`; v436)
+
+Roteiro: `docs/cap7/secreto.md`. Código: `src/scene/finais/lancar.ts` e, por plano, `cubo.ts`, `maoJogador.ts`, `arremesso.ts`, `noAr.ts`, `queda.ts`, `casaAberta.ts` e `amanhece.ts`.
+
+Doze planos num movimento só: a cruz do caderno dobra-se num dado, a mão de quem joga agarra-o e arremessa-o, e tudo gira em volta do dado parado (a parede, três salas, o lugar do Juiz e o Escrivão, que larga o giz).
+Cai no UM, e é o único momento parado do filme. A mesma trinca abre-se no dado e na parede; o companheiro cai inteiro. As paredes da Casa tombam para fora e, vistas de cima, são a cruz do caderno, com a luz a cobrir o
+SEIS. Lá fora amanhece: o manto dobrado, a chave, a folha, as pegadas, e alguém que espera.
+
+- **Cortes sem travar:** cada lugar do arremesso desenha-se uma vez às escondidas antes (`Palco.ensaia`): os cortes desceram de 1 a 2 s para 0,15 a 0,3 s, com a placa simulada. Alguns ainda chegam a 2,5 vezes o quadro
+  normal daquela sala: medir num aparelho de verdade. O aparelho fraco monta duas salas em vez de três.
+- **O ar de um plano** pode dizer quanto há de sombra de contato, de contorno e de brilho (`contato`, `traco`, `vaza`), e `paletaComDado` põe os vermelhos do dado na paleta de cada lugar. Sem pedido, vale o valor do jogo.
+- **Os outros três finais** ficaram iguais (comparados com a v434).

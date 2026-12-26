@@ -38,7 +38,7 @@ export const PARADAS: Parada[] = [
 // NO APARELHO FRACO, quatro salas em vez de seis: menos um terço de memória, e menos duas montagens a meio da cena. O recuo dura o mesmo, os cortes caem em trocas de acorde da música
 // (que tem seis), e cada sala continua a durar menos do que a anterior
 const FRACO = [{ sala: 0, tempos: 2 }, { sala: 1, tempos: 2 }, { sala: 3, tempos: 1 }, { sala: 5, tempos: 1 }];
-const fraco = () => {
+export const fraco = () => {
   const n = navigator as Navigator & { deviceMemory?: number };
   return configStore.get().quality === 'baixa' || (matchMedia('(pointer: coarse)').matches && (n.deviceMemory ?? 8) <= 4);
 };

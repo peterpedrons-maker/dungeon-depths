@@ -74,6 +74,7 @@ export function createPost(cx: PostCtx) {
     return tex;
   };
   const lutTex = buildLut(PALETTE);
+  PALETTES[1] ??= PALETTE; // (para quem a quer com mais umas cores: fundo.ts, paletaComDado)
   const lutCache = new Map<number, THREE.Data3DTexture>([[1, lutTex]]);
   const lutFor = (ch: number) => {
     let t = lutCache.get(ch);
@@ -103,11 +104,14 @@ export function createPost(cx: PostCtx) {
       uBloom: { value: 1 },
       uBright: { value: 1 },
       uGlowK: { value: 0.16 },
+      uVaza: { value: 1 }, // (as cenas dos finais: quanto a luz forte vaza; 1 = o do jogo)
       uBlur: { value: 0 },
       uFocus: { value: 1 },
       tSnap: { value: cx.rtSnap.texture },
       uDis: { value: -1 },
       uAO: { value: 1 },
+      uContato: { value: 1 },
+      uTraco: { value: 1 },
       uLisa: { value: 0 }, // (Room.lisa: a pedra que se desenha com alfa 0 não recebe a sombra de contato nem o contorno)
       uTan: { value: new THREE.Vector2(1, 1) },
       tBack: { value: null as THREE.Texture | null },
@@ -143,11 +147,14 @@ export function createPost(cx: PostCtx) {
       uniform float uBloom;
       uniform float uBright;
       uniform float uGlowK;
+      uniform float uVaza;
       uniform float uBlur; // profundidade de campo da tela inicial: o chão em volta do dado nítido, o resto da sala desfocado
       uniform float uFocus; // a distância (m) em que está o dado (o plano em foco)
       uniform sampler2D tSnap;
       uniform float uDis; // transição em pontilhado: < 0 desligada; 0..1 = quanto da imagem nova já apareceu
       uniform float uLisa;
+      uniform float uTraco; // (os finais: quanto do contorno fica neste plano; 1 = todo)
+      uniform float uContato; // (os finais: quanto dessa oclusão fica neste plano; 1 = toda)
       uniform float uAO; // força da oclusão de ambiente (0 = desligada)
       uniform vec2 uTan; // tangente da metade do campo de visão (x, y): para voltar da tela à posição no espaço da câmera
       uniform float uShoulder;
@@ -185,7 +192,7 @@ export function createPost(cx: PostCtx) {
       // OCLUSÃO DE AMBIENTE (DESIGN.md §66): a luz que vem "de todo lado" chega menos nos cantos, embaixo dos objetos, entre as pedras e onde
       // um objeto encosta no outro. Oito amostras num disco de ~0,5 m em volta do ponto (girado pelo pontilhado: o ruído vira dither da paleta).
       float ambientOccK(vec2 uv, vec2 o, float k);
-      float ambientOcc(vec2 uv, vec2 o){ return ambientOccK(uv, o, uAO); }
+      float ambientOcc(vec2 uv, vec2 o){ return ambientOccK(uv, o, uAO * uContato); }
       float ambientOccK(vec2 uv, vec2 o, float k){
         uv = (floor(uv * uRes) + 0.5) / uRes;
         float d0 = texture2D(tDepth, uv).r;
@@ -305,6 +312,7 @@ export function createPost(cx: PostCtx) {
         float lx = invZ(vUv - vec2(o.x, 0.0)) + invZ(vUv + vec2(o.x, 0.0)) - 2.0 * ic;
         float ly = invZ(vUv - vec2(0.0, o.y)) + invZ(vUv + vec2(0.0, o.y)) - 2.0 * ic;
         float edge = step(0.1 * ic + 0.025, max(lx, ly)) * (hud.a > 0.5 ? 1.0 : 1.0 - min(1.0, uBlur * 0.5 * coc));
+        edge *= uTraco;
         edge *= 1.0 - min(1.0, hzF * 1.4); // (dentro da névoa o contorno some junto: o que está longe vira silhueta macia, não desenho a traço)
         if (uLisa > 0.5 && edge > 0.0 && hud.a < 0.5) {
           // (Room.lisa) entre pedra e pedra, nenhum traço; em volta de quem está na sala, o de sempre
@@ -324,7 +332,7 @@ export function createPost(cx: PostCtx) {
             vec3 sm = texture2D(tRoom, vUv + vec2(cos(a), sin(a)) * o * 2.5).rgb;
             glow += max(sm - 0.7, 0.0);
           }
-          c += glow * uGlowK;
+          c += glow * uGlowK * uVaza;
         }
         c *= uBright;
         if (hud.a < 0.5) c *= uGrade;

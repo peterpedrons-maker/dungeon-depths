@@ -2,6 +2,8 @@
 import type { lerPontos } from './gizPontos';
 export const CASA7: { s: number; f: number; passo: number };
 export function leCasa7(pts: [number, number][], lex: Parameters<typeof lerPontos>[3]): { id: string | null; quase: boolean };
+export const RESTO: { graos: number; larg: number };
+export function resto(pts: [number, number][]): boolean;
 export interface Ligado {
   linhas: string[];
   pontos: number[];
