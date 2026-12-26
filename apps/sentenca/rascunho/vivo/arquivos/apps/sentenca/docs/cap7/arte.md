@@ -59,7 +59,7 @@ ele fala, eles **acendem** (o brilho quase dobra) e erguem o rosto para a estela
 losango, o pó, a paleta do cap. 7. **Não testado:** desempenho medido no celular (abri uma vez a 844×390 com toque: roda e os ecos leem
 ainda melhor, os pixels são maiores).
 
-**Ideia do Pedro para depois (10/12):** quando o Juiz fala, a luz sobre o trono se MEXE junto com a fala, em pulsos irregulares no ritmo de cada símbolo talhado, como uma boca abstrata, sem virar rosto. Fazer quando a sala do Juiz for construída (cap. 7).
+**Ideia do Pedro para depois (10/12):** quando o Juiz fala, a luz sobre o trono se MEXE junto com a fala, em pulsos irregulares no ritmo de cada símbolo talhado, como uma boca abstrata, sem virar rosto. Fazer quando a sala do Juiz for construída (cap. 7). **Feita em 26/12, com a leitura das sete linhas («Cadeira Cativa», abaixo).**
 
 ---
 
@@ -82,6 +82,27 @@ certos; a luz ao fundo da volta faz o mesmo (`perto7`).
 **«Cadeira Cativa».** A concha, a cátedra e a respiração aprovadas no §210, com a luz no meio da sala, as duas marcas iguais e apagadas, e duas bocas cortadas na mesma pedra. A do poente está fechada pela
 própria pedra e abre-se da altura em que a última linha entrou, para cima e para baixo. Os três ecos partilham um banco da mesma pedra. A chegada é um branco que cresce pela distância à luz (a
 mesma conta nas duas salas, `brancoEm`), 0,9 s de branco, o escuro, e a luz que volta.
+
+*As sete linhas passam pela estela* (pedido do Pedro, 26/12: passavam baixas e soltas, e não se percebia a relação com a cadeira). Cada uma sai da boca por onde ele entrou, sobe pela esquerda, assenta na pedra clara do
+espaldar por cima do risco do §210 (`RULE_Y`), acende símbolo a símbolo com o traço de luz de qualquer palavra talhada (`makeWordGlow`), fica inteira acesa, apaga, solta-se a giz e entra na parede do lado. Vem em duas
+filas (as primeiras palavras em cima), com símbolos de 2,15 m, iguais nas sete: numa fila só teriam metade do tamanho e não se liam no telefone. No ar é uma fita só, com a fila de baixo à frente.
+
+*A leitura.* A luz por cima da cadeira dá um pulso por símbolo, de força e duração desiguais (por semente), e o losango clareia com ela, como quem lê em silêncio. A força média é a mesma em todas as linhas: nenhuma palavra
+pesa mais do que outra, para não ser pista da parede final. Ele não fala (as duas marcas ficam apagadas), os ecos não levantam a cabeça, e a respiração só volta depois de tudo. O código é da sala (`c7juizArte.ts`,
+`FilaDaEstela` em `c7escrita.ts`); o quadro do §210 não mudou.
+
+| `TEMPO7` | s | o quê |
+|---|---|---|
+| `nada` | 2 | na luz, antes da 1ª linha |
+| `passo` | 6 | de uma linha à seguinte |
+| `vem` | 4,4 | da boca à estela |
+| `simbolo` | 0,36 | cada símbolo a acender (quatro ou cinco por linha) |
+| `inteira` | 1,2 | a linha toda acesa |
+| `apaga` | 0,9 | apaga, ainda na pedra |
+| `vai` | 3,8 | da estela à parede do lado |
+| `abre` / `pensa` | 2,4 / 1,5 | a parede abre-se; o pensamento dele |
+
+Ao todo, cerca de 50 s até a última entrar. A seguinte já vem no ar quando a outra parte. Sair pára tudo onde está, e voltar retoma.
 
 **Para os finais:** `concha7`, `bocaLisa7`, `mudos7` e `pedraLisa7` montam-se sozinhos em qualquer grupo; `LinhaQuePassa` põe uma frase a giz a andar por um caminho.
 

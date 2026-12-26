@@ -14139,3 +14139,11 @@ quatro têm em comum começa ao entrar na parede lisa; o resto, quando a parede 
 - **A gramática da parede** está em `paredeRegra.js`, a leitura do giz em `paredeMedidas.js` e a cena em `paredeCena.ts`. A casa de cima responde antes da fila; embaixo só vale a ordem LANÇAR CASA, com a casa
   vazia e as 21 gemas. O leitor tolerante compara o desenho inteiro com cada símbolo, porque a diferença entre CONFIRMADO e BOATO é um fim do jogo. Até ao fim do segundo de nada, tudo é tratado igual.
   Provado em `verify_c7_parede.mjs` (5,3 milhões de frases) e jogado em `verify_c7_jogo.mjs`.
+
+### Os finais não esperam por ninguém (26/12)
+Lida a parede, a cena começa com o que houver: passados 3 s, o que falta monta-se de uma vez, e uma peça cujo programa a placa de vídeo ainda não acabou não se desenha até estar
+pronta (desenhá-la antes parava o jogo inteiro até a fila da placa acabar). Com um final a correr, o mundo deixa de se preparar. Uma peça que falha não para a cena: mostram-se os
+planos que existem e vêm os créditos. A parede dos finais usa as mesmas funções e medidas da sala (beiral, luz, chão, frase, `SALA.mureta.y`), para o corte não se notar.
+
+### A mureta a 2,1 m e o braço de verdade (26/12, pedido do Pedro)
+A 3,1 m, o braço dele tinha de esticar para chegar à casa. A mureta desceu até ele alcançar com o corpo aprovado, debruçado. Regra do projeto: nenhum corpo estica (`CLAUDE.md`).

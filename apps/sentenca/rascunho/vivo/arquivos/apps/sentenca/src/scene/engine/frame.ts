@@ -305,6 +305,7 @@ export interface FrameCtx {
   readonly tmpAxis: THREE.Vector3;
   readonly tmpQ: THREE.Quaternion;
   readonly tmpV: THREE.Vector3;
+  readonly bounds: THREE.Box3[];
   readonly toL: (i: number, v: THREE.Vector3, out?: THREE.Vector3) => THREE.Vector3;
   readonly tool: Tool;
   readonly toW: (i: number, v: THREE.Vector3, out?: THREE.Vector3) => THREE.Vector3;

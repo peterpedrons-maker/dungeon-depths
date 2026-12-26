@@ -50,7 +50,7 @@ const final: Final = function* (cx, palco) {
         falou = 0;
       },
       quadro(q) {
-        ordem.luz.forEach((m, i) => m.color.copy(ACESA).multiplyScalar(0.55 + 0.45 * passa(q.t, 0.7 + i * 0.9, 1.3 + i * 0.9)));
+        ordem.luz.forEach((m, i) => m.color.copy(ACESA).multiplyScalar(0.78 + 0.22 * passa(q.t, 0.7 + i * 0.9, 1.3 + i * 0.9)));
         vez(0, q.t > 0.7, () => q.som('le'));
         vez(1, q.t > 1.6, () => q.som('le', 1.1));
         P.c.cam(q, V(0.25 - 0.2 * q.u, 1.5, 3.05 - 0.2 * macio(q.u)), V(0.05, 1.32, 0), 48);

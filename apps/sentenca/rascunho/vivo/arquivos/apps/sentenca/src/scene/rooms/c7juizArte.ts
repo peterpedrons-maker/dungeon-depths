@@ -2,7 +2,8 @@
 //  · A CONCHA: a pedra lisa da sala aprovada (juizsala.ts, DESIGN.md §210), fechada, com duas bocas: a garganta por onde se chega e, no lado do poente, a que só se abre no fim. As curvas são as mesmas.
 //  · A CÁTEDRA, as duas marcas (as duas apagadas, iguais) e a respiração são as de `makeJuizSet` (juiz.ts), com a luz do Poço no meio da sala.
 //  · A CHEGADA: na garganta tudo clareia até o branco; de repente, o escuro; e a luz volta devagar, já na concha.
-//  · AS SETE LINHAS passam, a giz, por diante da cadeira, e entram na parede do lado. A última abre-a. O Juiz não faz nada, e ninguém levanta a cabeça.
+//  · AS SETE LINHAS sobem, a giz, até a pedra clara do espaldar; cada uma assenta em cima do risco, acende símbolo a símbolo, apaga, solta-se e entra na parede do lado. A última abre-a. A luz
+//    por cima da cadeira mexe-se com a leitura; o Juiz não diz nada, e ninguém levanta a cabeça.
 // Para os finais: `concha7`, `bocaLisa7` e `mudos7` montam-se sozinhos em qualquer grupo.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
@@ -10,9 +11,11 @@ import { worldUV } from '../fundo';
 import { makeEco, type Eco, type EcoPose } from '../ecos';
 import { makeInscription } from '../inscription';
 import { C7_JUIZ, C7_LINHAS } from '../../story/c7textos';
+import { glyphsOf } from '../../story/lexicon';
 import { COVE, ZW, smoothTexture } from './cap7estilo';
-import { exhaleAt, makeJuizSet } from './juiz';
-import { brancoEm, Faixas, farol7, LinhaQuePassa } from './c7escrita';
+import { BACK as ESTELA, exhaleAt, makeJuizSet, MOUTH, RULE_Y } from './juiz';
+import { brancoEm, Faixas, farol7, FilaDaEstela } from './c7escrita';
+import { PER_GLYPH } from '../firefx';
 import { somDasLinhas } from './c7som';
 import type { Kit } from '../kit';
 import type { Box, Ctx, Rect } from '../types';
@@ -231,29 +234,52 @@ export function sentado7(rects: Rect[], boxes: Box[]) {
     }
 }
 
-// ══ O CAMINHO DAS LINHAS ══ da boca por onde ele veio, pela esquerda dele, por diante da cadeira, até a parede do lado. Quem está na luz lê-as sempre da esquerda para a direita
-const CURVA = new THREE.CatmullRomCurve3([V(0, 3.4, BACK + 2.4), V(-1.2, 3.2, 8.2), V(-6.2, 2.5, 4.2), V(-7.4, 2.2, -1.2), V(-4.8, 2.15, -5.2), V(0, 2.15, -6.2), V(4.8, 2.15, -5.6), V(10, 2.0, -3.4), V(16.5, 1.75, -0.8), V(20.5, BOCA7.y, 0), V(23.1, BOCA7.y, 0)], false, 'centripetal');
-CURVA.arcLengthDivisions = 400;
-const L_CAMINHO = CURVA.getLength();
-const S_FRENTE = (() => {
-  // (o ponto do caminho que passa pelo meio da cadeira)
-  let [m, s] = [1e9, 0];
-  for (let i = 0; i <= 200; i++) {
-    const p = CURVA.getPointAt(i / 200);
-    if (p.z < -5 && Math.abs(p.x) < m) [m, s] = [Math.abs(p.x), (i / 200) * L_CAMINHO];
+// ══ O CAMINHO DAS LINHAS ══ da boca por onde ele veio, pela esquerda dele, a subir, até a pedra clara do espaldar (a ESTELA: o risco do §210); dali para a parede do lado. Quem está na luz
+// lê-as sempre da esquerda para a direita. Cada linha vem numa fita só e assenta em DUAS filas em cima do risco (as primeiras palavras em cima): numa só, cada símbolo teria metade do tamanho
+const Z_ESTELA = ESTELA.f + 0.05;
+const Y_FILA = [RULE_Y + 4.15, RULE_Y + 1.4]; // o meio da fila de cima, e o da de baixo
+const caminhoDe = (y: number) => {
+  const c = new THREE.CatmullRomCurve3(
+    [V(0, 3.4, BACK + 2.4), V(-1.4, 3.5, 8.3), V(-6.4, 4.4, 3.4), V(-9.4, 6.4, -3.4), V(-8.2, y - 1.6, -9.2), V(-5.7, y - 0.1, -11.7), V(-3.8, y, Z_ESTELA), V(-2.5, y, Z_ESTELA), V(-1.2, y, Z_ESTELA), V(0, y, Z_ESTELA), V(1.2, y, Z_ESTELA), V(2.5, y, Z_ESTELA), V(3.8, y, Z_ESTELA), V(5.7, y - 0.1, -11.7), V(9.4, y - 2, -9.2), V(15.2, 5.6, -5.2), V(20.2, 2.5, -1.5), V(BOCA7.x + 0.6, BOCA7.y, 0)],
+    false,
+    'centripetal',
+  );
+  c.arcLengthDivisions = 500;
+  const L = c.getLength();
+  let [m, S] = [1e9, 0];
+  for (let i = 0; i <= 600; i++) {
+    const p = c.getPointAt(i / 600);
+    if (p.z < -12 && Math.abs(p.x) < m) [m, S] = [Math.abs(p.x), (i / 600) * L];
   }
-  return s;
-})();
-// OS TEMPOS (s): cada linha chega em `vem`, para `para` diante da cadeira e segue em `vai`; a seguinte sai da boca `passo` s depois
-export const TEMPO7 = { nada: 2, passo: 4, vem: 4.2, para: 0.5, vai: 3.6, abre: 2.4, pensa: 1.5, volta: 2.6, branco: 0.9 };
-const ondeVai = (t: number, len: number) => {
-  // (o começo da linha: chega a abrandar, para com o meio dela no meio da cadeira, e parte a acelerar)
+  return { L, S, em: (s: number, p: THREE.Vector3) => void c.getPointAt(Math.max(0, Math.min(1, s / L)), p) };
+};
+// OS TEMPOS (s). Cada linha: voa (`vem`); assenta; acende, um símbolo a cada `simbolo`; fica inteira acesa (`inteira`); apaga (`apaga`); solta-se a giz e vai (`vai`). A seguinte sai da boca `passo` s
+// depois da anterior: vem a caminho enquanto a outra parte. A última abre a parede (`abre`)
+export const TEMPO7 = { nada: 2, passo: 6, vem: 4.4, simbolo: 0.36, inteira: 1.2, apaga: 0.9, vai: 3.8, abre: 2.4, pensa: 1.5, volta: 2.6, branco: 0.9 };
+// (de cada linha, em segundos desde que saiu da boca) quando assenta, quando está toda acesa, quando começa a apagar, quando parte, e quando acaba de entrar na parede
+export const marcos7 = (n: number) => {
   const T = TEMPO7;
-  const s0 = -len;
-  const s1 = S_FRENTE - len / 2;
-  if (t < T.vem) return s0 + (s1 - s0) * (1 - Math.pow(1 - t / T.vem, 2.2));
-  if (t < T.vem + T.para) return s1;
-  return s1 + (L_CAMINHO - s1) * Math.pow(Math.min(1, (t - T.vem - T.para) / T.vai), 1.9);
+  const toda = T.vem + n * T.simbolo;
+  return { assenta: T.vem, toda, apaga: toda + T.inteira, parte: toda + T.inteira + T.apaga, fim: toda + T.inteira + T.apaga + T.vai };
+};
+// A LEITURA: a luz por cima da cadeira, um pulso por símbolo, de força e duração desiguais, como quem lê em silêncio e move a boca. As forças de cada linha têm sempre a mesma média (nenhuma palavra
+// pesa mais do que outra: `voce condenado` lê-se como todas)
+const SIMBOLOS = C7_LINHAS.map((l) => l.reduce((a, w) => a + glyphsOf(w).length, 0));
+const PULSOS = SIMBOLOS.map((n, i) => {
+  let k = 4099 + i * 733;
+  const rnd = () => ((k = (k * 16807) % 2147483647) & 0xffff) / 0x10000;
+  rnd();
+  const f = Array.from({ length: n }, () => 0.35 + 0.65 * rnd());
+  const media = f.reduce((a, b) => a + b, 0) / f.length;
+  return f.map((v) => ({ f: (v / media) * 0.68, atraso: 0.02 + 0.09 * rnd(), sobe: 0.05 + 0.06 * rnd(), cai: 0.2 + 0.24 * rnd() }));
+});
+const pulsoEm = (i: number, u: number) => {
+  let v = 0;
+  PULSOS[i].forEach((p, j) => {
+    const d = u - TEMPO7.vem - j * TEMPO7.simbolo - p.atraso;
+    if (d > 0) v = Math.max(v, p.f * (d < p.sobe ? d / p.sobe : Math.max(0, 1 - (d - p.sobe) / p.cai) ** 1.4));
+  });
+  return v;
 };
 
 type Fase = 'branco' | 'cheio' | 'escuro' | 'concha';
@@ -326,9 +352,27 @@ export function arteJuiz7(kit: Kit, ctx: Ctx, boxes: Box[], rects: Rect[]) {
   luzTitulo.range = 6;
 
   // ══ AS SETE LINHAS ══
-  const linhas = C7_LINHAS.map((l) => new LinhaQuePassa(l, 0.96));
-  for (const l of linhas) raiz.add(l.mesh);
-  const caminho = (s: number, p: THREE.Vector3) => void CURVA.getPointAt(Math.max(0, Math.min(1, s / L_CAMINHO)), p);
+  const via = Y_FILA.map(caminhoDe);
+  const linhas = C7_LINHAS.map((l, i) => {
+    const meio = Math.ceil(l.length / 2);
+    const filas = [l.slice(0, meio), l.slice(meio)].map((w, f) => new FilaDaEstela(raiz, w, Y_FILA[f], Z_ESTELA, 7300 + i * 40 + f * 20));
+    return { n: SIMBOLOS[i], corte: filas[0].n, filas, m: marcos7(SIMBOLOS[i]) };
+  });
+  // onde vai o meio da fila `f`, `u` s depois de a linha sair da boca. No ar é uma fita só, com as últimas palavras à frente (lê-se da esquerda para a direita): a fila de baixo vai à frente da de cima
+  const AR = 0.5; // (o tamanho dela no ar)
+  const ondeVai = (l: (typeof linhas)[number], f: number, u: number) => {
+    const { S, L } = via[f];
+    const [a, b] = l.filas;
+    const atras = f === 0 ? ((a.larga + b.larga) / 2 + 0.7) * AR : 0;
+    const ini = -(b.larga / 2) * AR - 0.1;
+    let d: number; // (a distância ao meio da estela)
+    if (u < T.vem) d = (ini - S) * Math.pow(1 - u / T.vem, 1.75);
+    else if (u < l.m.parte) d = 0;
+    else d = (L - S + (a.larga + b.larga) * AR + 0.8) * Math.pow((u - l.m.parte) / T.vai, 1.5);
+    const longe = ss(Math.abs(d), 0, 7);
+    d -= atras * longe;
+    return { s: S + d, k: 1 - (1 - AR) * ss(Math.abs(d), 0.8, 9), solta: 0.7 * ss(Math.abs(d), 0.02, 1.4), vivo: longe };
+  };
   // o pó que cada uma larga ao entrar na parede
   const NP = 90;
   const pPos = new Float32Array(NP * 3);
@@ -339,8 +383,14 @@ export function arteJuiz7(kit: Kit, ctx: Ctx, boxes: Box[], rects: Rect[]) {
   po.userData.noCollide = po.userData.noPlan = true;
   raiz.add(po);
   let pi = 0;
-  const solta = (n: number) => {
+  const solta = (n: number, daEstela = 0) => {
     for (let i = 0; i < n; i++, pi = (pi + 1) % NP) {
+      if (daEstela) {
+        pPos.set([(Math.random() - 0.5) * daEstela, RULE_Y + 0.3 + Math.random() * 4, Z_ESTELA + 0.1], pi * 3);
+        pVel.splice(pi * 3, 3, Math.random() * 0.5, Math.random() * 0.2, 0.15 + Math.random() * 0.5);
+        pVida[pi] = 0;
+        continue;
+      }
       pPos.set([22.55 - Math.random() * 0.1, BOCA7.y + (Math.random() - 0.5) * 0.5, (Math.random() - 0.5) * 0.3], pi * 3);
       pVel.splice(pi * 3, 3, -Math.random() * 0.7, (Math.random() - 0.3) * 0.6, (Math.random() - 0.5) * 0.7);
       pVida[pi] = 0;
@@ -360,14 +410,50 @@ export function arteJuiz7(kit: Kit, ctx: Ctx, boxes: Box[], rects: Rect[]) {
   let abre = feito ? 1 : 0;
   let calou = feito ? 99 : -1; // (s desde que a parede acabou de se abrir)
   let pensou = feito;
-  const FIM = 6 * T.passo + T.vem + T.para + T.vai;
+  const FIM = 6 * T.passo + marcos7(SIMBOLOS[6]).fim;
   const meio = V(0, 0, 0);
+  // a luz da leitura: por cima da cadeira, fria e clara, e a que a linha acesa deixa na pedra em volta
+  const leitura = kit.light(0, MOUTH.y + 1.2, ESTELA.f + 2.6, 0xf4efe2, 0);
+  leitura.range = 9;
+  const acesa = kit.light(0, RULE_Y + 2.4, ESTELA.f + 1.9, 0xffc870, 0);
+  acesa.range = 8;
+  let le = 0; // (0..1) o pulso de agora
   const VEU: [number, number, number, number] = [1, 1, 1, 0];
   let veu = 0;
   boca.abre(abre);
-  const som = somDasLinhas(ctx, T);
+  const som = somDasLinhas(ctx, { vem: T.vem, para: 4 * T.simbolo + T.inteira + T.apaga, vai: T.vai });
   const PAREDE7 = V(BOCA7.x, BOCA7.y, 0);
   const dentro = (z: number) => z < BACK + 1.2;
+
+  // as linhas, `dt` s depois do quadro de antes (com ele fora, `dt` = 0: tudo fica como estava)
+  const passam = (dt: number, t: number) => {
+    le = 0;
+    let brilho = 0;
+    linhas.forEach((l, i) => {
+      const u = tl - i * T.passo;
+      const on = u > 0 && u < l.m.fim;
+      if (!on) {
+        for (const f of l.filas) f.some();
+        return;
+      }
+      const naPedra = u > T.vem - 0.05 && u < l.m.parte + 0.4;
+      l.filas.forEach((f, j) => {
+        const q = ondeVai(l, j, u);
+        f.poe(q.s, via[j].L, q.k, q.solta, q.vivo, via[j].em, t);
+        const i0 = j ? l.corte : 0;
+        f.acende((k) => (u >= T.vem + (i0 + k) * T.simbolo && u < l.m.apaga ? 1 : 0), naPedra, dt, t, PER_GLYPH / (T.simbolo * 0.92));
+        if (j === 1) {
+          const naParede = q.s + (f.larga * q.k) / 2 > via[1].L;
+          som.linha(i, u, naParede, PAREDE7);
+        }
+        if (dt > 0 && q.s + (f.larga * q.k) / 2 > via[j].L && q.s - (f.larga * q.k) / 2 < via[j].L && Math.random() < dt * 40) solta(1);
+      });
+      if (dt > 0 && u >= l.m.parte && u - dt < l.m.parte) solta(16, 6);
+      le = Math.max(le, pulsoEm(i, u));
+      brilho = Math.max(brilho, Math.min(1, Math.max(0, (u - T.vem) / (l.n * T.simbolo))) * (1 - ss(u, l.m.apaga, l.m.apaga + 0.7)));
+    });
+    acesa.intensity = 9 * brilho;
+  };
 
   return {
     set,
@@ -377,7 +463,15 @@ export function arteJuiz7(kit: Kit, ctx: Ctx, boxes: Box[], rects: Rect[]) {
     fechado: () => fase === 'escuro',
     veu: () => (veu > 0.002 ? ((VEU[3] = veu), VEU) : null),
     // (os testes) as linhas, aos `s` segundos
-    linhasEm: (s: number) => void ((fase = 'concha'), (luz = 1), (veu = 0), (chegou = 99), (tl = s)),
+    linhasEm(s: number) {
+      fase = 'concha';
+      luz = 1;
+      veu = 0;
+      chegou = 99;
+      tl = Math.max(0, s - 4);
+      while (tl < s) (tl += 0.05), passam(0.05, 0);
+    },
+    marcos: marcos7,
     // (os testes e a volta de um jogo salvo) tudo feito
     pronto() {
       feito = pensou = true;
@@ -385,7 +479,8 @@ export function arteJuiz7(kit: Kit, ctx: Ctx, boxes: Box[], rects: Rect[]) {
       luz = abre = 1;
       calou = 99;
       veu = 0;
-      for (const l of linhas) l.mesh.visible = false;
+      for (const l of linhas) for (const f of l.filas) f.some();
+      le = acesa.intensity = 0;
       boca.abre(1);
     },
     update(dt: number, t: number) {
@@ -425,26 +520,17 @@ export function arteJuiz7(kit: Kit, ctx: Ctx, boxes: Box[], rects: Rect[]) {
             if (chegou > T.nada) tl += dt;
           }
         }
-        linhas.forEach((l, i) => {
-          const u = tl - i * T.passo;
-          const on = u > 0 && u < T.vem + T.para + T.vai;
-          l.mesh.visible = on;
-          if (!on) return;
-          const s = ondeVai(u, l.len);
-          l.poe(s, L_CAMINHO, caminho, t);
-          som.linha(i, u, s + l.len > L_CAMINHO, PAREDE7);
-          if (s + l.len > L_CAMINHO && Math.random() < dt * 40) solta(1);
-        });
-        // o dado segue com os olhos a que vai à frente da cadeira, sem parar em marca nenhuma
+        passam(anda && chegou > T.nada ? dt : 0, t);
+        // o dado segue com os olhos a que está a ser lida, ou a que vem a caminho, sem parar em marca nenhuma
         if (tl > 0 && tl < FIM && anda) {
-          const i = Math.max(0, Math.min(6, Math.floor((tl - 1.2) / T.passo)));
-          const u = tl - i * T.passo;
-          caminho(ondeVai(Math.max(0, u), linhas[i].len) + linhas[i].len / 2, meio);
+          const i = Math.max(0, Math.min(6, Math.floor((tl - 2) / T.passo)));
+          const q = ondeVai(linhas[i], 1, Math.max(0, tl - i * T.passo));
+          via[1].em(q.s, meio);
           ctx.dieLook(meio, 0.4);
         }
         // ── a última entra, e a parede abre-se por onde ela entrou ──
         if (tl > FIM - 0.35 && abre < 1) {
-          if (abre === 0) solta(NP), som.abre(PAREDE7);
+          if (abre === 0) (le = 0), solta(NP), som.abre(PAREDE7);
           abre = Math.min(1, abre + dt / T.abre);
           boca.abre(ss(abre, 0, 1));
         }
@@ -475,10 +561,11 @@ export function arteJuiz7(kit: Kit, ctx: Ctx, boxes: Box[], rects: Rect[]) {
       const rise = luz <= 0 || luz >= 1 ? -50 : -0.4 + 30 * luz * luz;
       const resp = feito && calou > 3 ? undefined : 0;
       if (resp === undefined && calou < 99) som.respira(exhaleAt(t));
-      set.update(dt, t, { E: -1, breath: resp ?? null, bt: t, puff: resp === undefined ? undefined : 0, luz: L, rise, edge: 0.5 * (luz > 0 && luz < 1 ? 1 - L : 0) });
+      set.update(dt, t, { E: -1, breath: resp === undefined ? null : 0.95 * le, bt: t, puff: resp === undefined ? undefined : 0, luz: L, rise, edge: 0.5 * (luz > 0 && luz < 1 ? 1 - L : 0) });
       if (feito && calou < 99) calou += dt;
       mudos.update(t, L);
-      larga.intensity = 44 * L;
+      leitura.intensity = 34 * le * L;
+      larga.intensity = 44 * L * (1 + 0.1 * le);
       saida.intensity = 9 * ss(abre, 0, 1);
       // (de quem ainda desce, só se vê a garganta e a luz ao fundo: a concha é uma surpresa)
       const fora = !eu && p.z > GARGANTA7.z1 - 0.5;
