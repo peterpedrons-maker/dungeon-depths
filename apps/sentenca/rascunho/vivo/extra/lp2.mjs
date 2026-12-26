@@ -1,0 +1,13 @@
+import { readFileSync } from 'node:fs';
+const D='/home/user/dungeon-depths/apps/sentenca/';
+const { desenhar } = await import(D+'src/scene/gizPontos.js');
+const { CASA7, leCasa7 } = await import(D+'src/scene/paredeMedidas.js');
+const L=JSON.parse(readFileSync(D+'src/story/lexicon.json','utf8'));const lex=Array.isArray(L)?L:L.words;
+const S=CASA7.s,F=CASA7.f;const g=id=>lex.find(w=>w.id===id).g;
+const d=(id)=>{const w=g(id);return desenhar({...w,p:[...new Set([...w.p,...(w.ring??[])])]},S,F)};
+const Q=['conf','atravessar','denovo','perg','ir','dado','boato','sala','muitos'];
+console.time('a');
+for(let i=0;i<Q.length;i++)for(let j=i+1;j<Q.length;j++)console.log(Q[i],'+',Q[j],leCasa7([...d(Q[i]),...d(Q[j])],lex).id);
+console.timeEnd('a');
+const gl=lex.filter(w=>w.g).map(w=>w.id);
+console.log('ponto cheio',desenhar({p:[4]},S,F).length,'grãos;', gl.map(i=>[d(i).length,i]).sort((a,b)=>a[0]-b[0]).slice(0,5).join(' '));

@@ -4,7 +4,8 @@
 .final-tela.branco .final-pag { color: #2b2733; text-shadow: none; }
 .final-tela.branco .final-pag h3 { color: #6b5320; }
 .final-mural { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
-.final-janela { position: absolute; left: 5vw; top: 0; bottom: 0; width: min(calc(440px * var(--ui)), 42vw); display: flex; align-items: center; }
+/* (o mural encosta-se à direita e tem a altura da tela: o que sobra à esquerda são 100vw − 118vh) */
+.final-janela { position: absolute; left: 3vw; top: 0; bottom: 0; width: max(28vw, min(calc(440px * var(--ui)), calc(94vw - 118vh))); display: flex; align-items: center; }
 /* uma página: risca-se da esquerda para a direita (--vem) e o giz sai pelo mesmo lado (--vai) */
 .final-pag { width: 100%; text-align: center; text-shadow: 2px 2px 0 #05040a;
   -webkit-mask-image: linear-gradient(90deg, transparent var(--vai), #000 calc(var(--vai) + 20%)), linear-gradient(90deg, #000 calc(var(--vem) - 20%), transparent var(--vem));
@@ -13,6 +14,11 @@
 .final-pag .logo { justify-content: center; margin-bottom: 26px; }
 .final-pag h3 { margin: 0 0 18px; font-size: var(--fl); font-weight: normal; color: var(--gold); }
 .final-pag p { margin: 0 0 12px; font-size: var(--fm); line-height: 1.45; }
-.final-pag small { display: block; margin-top: 16px; font-size: var(--fs, 14px); opacity: 0.65; }
+.final-pag small { display: block; margin-top: 16px; font-size: calc(var(--fm) * 0.8); line-height: 1.4; opacity: 0.7; }
 .final-glifo { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 28px; }
 .final-tela.f-fim { transition: background 1.2s; background: #000; }
+/* o veredito está sozinho no preto: no meio da tela, e maior que os outros cartões */
+.final-tela .chcard { padding-top: 0; justify-content: center; }
+.final-tela .chcard-band { background: none; gap: calc(26px * var(--ui, 1)); }
+.final-tela .chcard-title { font-size: calc(var(--fl) * 1.45); letter-spacing: 0.1em; }
+@media (max-aspect-ratio: 19/10) { .final-pag .logo { zoom: 0.68; } } /* (na tela 16:9 sobra menos preto à esquerda) */

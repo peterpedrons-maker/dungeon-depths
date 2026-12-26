@@ -46,9 +46,9 @@ var init_define_import_meta_env = __esm({
   }
 });
 
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/node_modules/react/cjs/react.development.js
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/node_modules/react/cjs/react.development.js
 var require_react_development = __commonJS({
-  "../../../../../../../home/user/dungeon-depths/apps/sentenca/node_modules/react/cjs/react.development.js"(exports, module) {
+  "../../../../../../home/user/dungeon-depths/apps/sentenca/node_modules/react/cjs/react.development.js"(exports, module) {
     "use strict";
     init_define_import_meta_env();
     (function() {
@@ -1044,9 +1044,9 @@ var require_react_development = __commonJS({
   }
 });
 
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/node_modules/react/index.js
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/node_modules/react/index.js
 var require_react = __commonJS({
-  "../../../../../../../home/user/dungeon-depths/apps/sentenca/node_modules/react/index.js"(exports, module) {
+  "../../../../../../home/user/dungeon-depths/apps/sentenca/node_modules/react/index.js"(exports, module) {
     "use strict";
     init_define_import_meta_env();
     if (false) {
@@ -1057,16 +1057,16 @@ var require_react = __commonJS({
   }
 });
 
-// ../nwa/ent.ts
+// ../cap7som/nwa/ent.ts
 init_define_import_meta_env();
 
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/audioRender.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/audioRender.ts
 init_define_import_meta_env();
 
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/audio.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/audio.ts
 init_define_import_meta_env();
 
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/ambience.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/ambience.ts
 init_define_import_meta_env();
 var CHAPTER_ROOM = {
   // 1 · Fogo: a borda, catacumba seca, com luz de fora; é o som de sempre (DESIGN.md §60)
@@ -1094,7 +1094,7 @@ var CHAPTER_ROOM = {
 };
 var chapterRoom = (ch = 1) => CHAPTER_ROOM[ch] ?? CHAPTER_ROOM[Math.max(...Object.keys(CHAPTER_ROOM).map(Number).filter((k) => k <= ch))] ?? CHAPTER_ROOM[1];
 
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/audioCap4.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/audioCap4.ts
 init_define_import_meta_env();
 var C4_FILES = [
   "c4_troca",
@@ -1621,7 +1621,7 @@ function lugar4(M, key, v, pan) {
   }
 }
 
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/audioCap5.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/audioCap5.ts
 init_define_import_meta_env();
 var AT = {
   pousa: [0, 0.4],
@@ -2493,7 +2493,7 @@ function lugar5(M, key, v, pan) {
   }
 }
 
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/audioCap6.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/audioCap6.ts
 init_define_import_meta_env();
 var AT2 = {
   crava: [0, 0.32],
@@ -3107,7 +3107,7 @@ function lugar6(M, key, v, pan) {
   M.m(key.endsWith("1") ? "step_stair_r" : "step_stair_l", (atras ? 0.34 : 0.2) * v, 0.86, lado2(pan, 0.8), { hp: 170, lp: atras ? 520 : 1500, echo: 0.4 });
 }
 
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/audioCap7.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/audioCap7.ts
 init_define_import_meta_env();
 var lado3 = (pan, k) => Math.max(-1, Math.min(1, pan)) * k;
 var manga = 0;
@@ -3288,265 +3288,4344 @@ function lugar7(M, key, v, pan) {
   }
 }
 
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/audioFim7.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/audioFim7.ts
 init_define_import_meta_env();
-var RESPIRA = { puxa: [0, 1.05], solta: [1.15, 1.35] };
-var toque2 = (M, v, t, p, k, verb = 0.25, lp = 2600) => M.s("chalk1", [0.24, 0.19, 0.27][k % 3] * v, [0.84, 0.9, 0.72][k % 3], t, verb, p, lp, 0.3, [0.085, 0.085, 0.12][k % 3]);
-var po2 = (M, v, t, dur, p = 0, n = 7) => {
-  for (let i = 0; i < n; i++) M.s(i % 2 ? "step_rubble_r" : "step_rubble_l", 0.085 * v * (1 - 0.7 * i / n), 1.9 + 0.09 * (i * 5 % 7), t + dur * Math.pow(i / n, 1.15), 0.3, p + 0.06 * (i % 3 - 1), 3e3);
-};
-var pousaGiz = (M, v, p = 0.05) => {
-  M.s("chalk1", 0.5 * v, 0.62, 0, 0.3, p, 2300, 0.3, 0.1);
-  M.s("put1", 0.12 * v, 1.25, 0.01, 0.3, p, 1900);
-  M.s("chalk1", 0.26 * v, 0.74, 0.13, 0.3, p, 2300, 0.3, 0.08);
-  M.s("chalk1", 0.12 * v, 0.7, 0.21, 0.3, p, 2e3, 0.3, 0.07);
-};
-var respira = (M, t, v) => {
-  M.s("c7_respira", 0.21 * v, 1, t, 0, 0, 0, RESPIRA.puxa[0], RESPIRA.puxa[1]);
-  M.s("c7_respira", 0.18 * v, 1, t + 1.35, 0, 0, 0, RESPIRA.solta[0], RESPIRA.solta[1]);
-};
-var passaros = (M, t, v, r, p) => M.s("conto_passaros", 0.17 * v, r, t, 0.3, p, 5200);
-function sonsFim7(M, id, k, v, solta) {
-  switch (`${id}.${k}`) {
-    // ══ CUMPRIR ══
-    case "conf.confirmado":
-      M.s("ignite_small", 0.24 * v, 0.72, 0, 0.7, 0.2, 2200);
-      M.s("put1", 0.2 * v, 0.5, 0, 0.8, 0.2, 700);
-      return;
-    case "conf.marca":
-      M.s("put2", 0.3 * v, 0.55, 0, 0.4, 0, 900);
-      M.m("erase", 0.08 * v, 0.6, 0, { off: 0.05, dur: 1.2, hp: 250, lp: 1700, sala: 0.2 });
-      return;
-    case "conf.degrau":
-      M.s("c4_pedra", 0.3 * v, 0.8, 0, 0.4, 0, 1700);
-      M.s("put1", 0.34 * v, 0.62, 0.42, 0.4, 0, 1200);
-      return;
-    case "conf.pedra":
-      M.s("settle", 0.42 * v, 0.7, 0, 0.6, 0, 900);
-      M.s("boom", 0.22 * v, 0.75, 0.1, 0.9, 0, 260);
-      po2(M, 1.1 * v, 0.15, 1.6, 0, 7);
-      return;
-    case "conf.giz":
-      pousaGiz(M, v);
-      return;
-    case "conf.passos":
-      [0.62, 1.2, 1.79, 2.4, 3.05, 3.8].forEach((t, i) => M.s("esc_passo", [0.15, 0.18, 0.21, 0.24, 0.25, 0.17][i] * v, 0.95 + i % 2 * 0.05, t, 0.35, 0.65 - 0.1 * i, 1900, i % 2 ? 0.5 : 0, 0.28));
-      M.s("c4_pano", 0.09 * v, 0.95, 3.75, 0.25, 0.12, 1800, 1, 0.7);
-      return;
-    case "conf.volta":
-      [0.05, 1.85, 3.7, 5.5].forEach((t, i) => {
-        M.s("c4_pedra", (0.26 + 0.05 * i) * v, 0.66 - 0.05 * i, t - (i ? 0.12 : 0), 0.7, i % 2 ? 0.45 : -0.45, 1400);
-        M.s("settle", (0.3 + 0.08 * i) * v, 0.72 - 0.05 * i, t, 0.7, i % 2 ? 0.3 : -0.3, 800);
-      });
-      M.s("boom", 0.4 * v, 0.7, 5.5, 1, 0, 300);
-      M.t("heavy_drag", 0.13 * v, 0.5, 0.2, 0.7, 0, 420, 0, 5);
-      po2(M, 1.4 * v, 5.7, 1.4, 0, 8);
-      return;
-    case "conf.clique":
-      M.s("latch", 0.42 * v, 0.8, 0, 0.35, 0, 2800);
-      M.s("pan_stop", 0.16 * v, 0.8, 0.02, 0.4, 0, 1500);
-      return;
-    case "conf.cinza":
-      [0, 1.35, 2.7, 4.05, 5.4].forEach((t, i) => M.m("c5_cinza", 0.3 * v, 0.82 + 0.05 * (i % 2), -0.1 + 0.06 * i, { delay: t, off: 2.65, dur: 1.15, hp: 160, lp: 2e3, sala: 0.15 }));
-      return;
-    case "conf.conta":
-      toque2(M, 1.1 * v, 0, 0.35, 0, 0.5);
-      toque2(M, 0.9 * v, 0.24, 0.35, 1, 0.5);
-      return;
-    // ══ ABSOLVER ══
-    case "nao.boato":
-      M.s("ignite_small", 0.24 * v, 0.88, 0, 0.7, -0.15, 2600);
-      return;
-    case "nao.apagam":
-      M.s("burnout", 0.26 * v, 0.8, 0, 0.7, -0.15, 1500);
-      M.s("burnout", 0.18 * v, 0.7, 0.12, 0.7, 0.3, 1300);
-      return;
-    case "nao.risco":
-      [0.5, 1.15, 1.75, 2.3, 2.75, 3.15, 3.5].forEach((t, i) => M.t("pro_giz", (0.16 + 0.018 * i) * v, 0.6 + 0.045 * i, t, 0.35, -0.4 + 0.05 * i, 1500 + 130 * i, [0.7, 2.45, 0.8, 2.6, 0.75, 2.5, 0.9][i], 0.72));
-      return;
-    case "nao.atravessa":
-      M.t("c5_relogio", 0.34 * v, 1, 0.1, 0.8, 0, 1500, 1.6, 1.9);
-      M.s("gust", 0.24 * v, 0.7, 1.1, 0.8, 0, 1500);
-      po2(M, 1 * v, 2.3, 2.2, -0.2, 9);
-      return;
-    case "nao.apaga":
-      M.s("burnout", 0.13 * v, 1.05, 0, 0.3, 0, 1500);
-      M.s("put1", 0.14 * v, 0.8, 1.6, 0.3, 0, 1300);
-      return;
-    case "nao.desfaz":
-      po2(M, 1.5 * v, 0, 3, 0.05, 12);
-      return;
-    case "nao.manto":
-      M.t("c4_pano", 0.36 * v, 0.62, 0, 0.35, 0.05, 1900, C4_AT.tunica[0], C4_AT.tunica[1] / 0.62 - 0.05);
-      M.t("c4_pano", 0.3 * v, 0.7, 1.2, 0.35, 0.05, 1700, C4_AT.manga[0], C4_AT.manga[1] / 0.7 - 0.05);
-      M.s("c4_pano", 0.26 * v, 0.55, 2.5, 0.35, 0.05, 1300, 1, 1.1);
-      return;
-    case "nao.chave":
-      [[0, 0.5, 0.92], [0.34, 0.27, 1], [0.54, 0.16, 1.08], [0.64, 0.09, 1.04]].forEach(([t, g, r]) => {
-        M.s("latch", g * v, r, t, 0.55, 0.05, 3600);
-        M.s("bounce1", 0.35 * g * v, 1.5, t, 0.4, 0.05, 2400);
-      });
-      return;
-    case "nao.sobe":
-      for (let i = 0; i < 17; i++) {
-        const u = i / 17;
-        const f = (1 - u) * (1 - u);
-        M.s(i % 2 ? "step_stair_r" : "step_stair_l", 0.22 * f * v, 0.95, 0.35 + i * 0.52, 0.4, 0, 2e3);
-        toque2(M, 0.7 * Math.sin(Math.PI * Math.min(1, u * 1.15)) * v, 0.36 + i * 0.52, i % 2 ? 0.1 : -0.1, i, 0.3, 2e3);
-      }
-      return;
-    case "nao.fora":
-      M.s("gust", 0.2 * v, 0.9, 0.1, 0, -0.3, 2600);
-      passaros(M, 1.5, v, 1, 0.4);
-      return;
-    case "nao.vento":
-      M.s("gust", 0.24 * v, 1, 0.75, 0, -0.35, 2800);
-      M.s("gust", 0.2 * v, 1.1, 4.1, 0, 0.3, 2800);
-      passaros(M, 7.2, 0.8 * v, 0.96, -0.5);
-      return;
-    case "nao.folha":
-      M.t("c5_folha", 0.2 * v, 1, 0, 0.05, 0.05, 3600, 0.4, 1.5);
-      M.s("latch", 0.05 * v, 1.1, 0.9, 0.05, 0.1, 2600);
-      return;
-    // ══ REPETIR ══
-    case "denovo.escreve":
-      for (let i = 0, t = 0; i < 6 && t < 2.6; t += 0.95 * Math.pow(0.8, i++)) M.t("pro_giz", (0.17 + 0.01 * i) * v, 0.72 + 0.05 * i, t, 0.25, -0.1 + 0.05 * i, 1900, [0.7, 2.45, 0.8][i % 3], Math.max(0.24, 0.8 * Math.pow(0.8, i)));
-      return;
-    case "denovo.linhas":
-      for (let i = 0; i < 7; i++) {
-        M.s("gust", 0.12 * v, 1.25 + 0.04 * i, 0.32 * i, 0.4, 0.6 - 0.15 * i, 1500);
-        M.m("c5_murmurio", 0.13 * v, 1.12, 0.4 - 0.12 * i, { delay: 0.32 * i, off: 0.9 * i, dur: 0.5, hp: 250, lp: 2600, sala: 0.5 });
-      }
-      return;
-    case "denovo.paratras":
-      [0.42, 0.89, 1.27, 1.54, 1.81, 2.04, 2.27, 2.48, 2.68, 2.87].forEach((t, i) => {
-        M.s("door_shut", (0.2 + 0.012 * i) * v, 0.86 + 0.05 * i, t, 0.35, i % 2 ? 0.4 : -0.4, 1700, 0, 0.5);
-        if (i % 2) M.s("burnout", 0.16 * v, 0.9 + 0.05 * i, t - 0.12, 0.35, -0.4, 1700, 0, 0.5);
-        else M.s("latch_shut", 0.16 * v, 0.8 + 0.03 * i, t + 0.02, 0.35, 0.4, 1700);
-      });
-      return;
-    case "denovo.giz":
-      pousaGiz(M, 0.9 * v);
-      return;
-    case "denovo.pega":
-      M.s("catch", 0.34 * v, 0.95, 0, 0.3, 0, 2600);
-      return;
-    case "denovo.cai":
-      M.s("sweep", 0.4 * v, 0.7, 0, 0.7, 0, 1800, 0, 0, true);
-      M.s("gust", 0.3 * v, 0.75, 0.2, 0.8, 0, 1100, 0, 0, true);
-      return;
-    case "denovo.baque":
-      M.s("land", 0.7 * v, 0.6, 0, 0.8, 0, 0, 0, 0, true);
-      M.s("boom", 0.3 * v, 0.8, 0.01, 0.8, 0, 300);
-      respira(M, 2.6, 0.55 * v);
-      return;
-    case "denovo.sacode":
-      for (let i = 0; i < 12; i++) M.s(i % 2 ? "bounce1" : "bounce3", (0.11 + 8e-3 * i) * v, 1.25 + 0.07 * (i * 5 % 4), i * 0.19 + 0.02 * (i % 3), 0.4, i % 2 ? 0.08 : -0.08, 1700, 0, 0.16);
-      return;
-    case "denovo.lanca":
-      M.s("throw1", 0.42 * v, 0.85, 0, 0.5, 0, 2600);
-      M.t("gust", 0.16 * v, 1.2, 0.5, 0.3, 0, 1600, 0, 2.6);
-      return;
-    case "denovo.bate":
-      [["bounce3", 0, 0.85, 0.8], ["bounce1", 0.24, 0.62, 0.92], ["bounce3", 0.41, 0.46, 0.98]].forEach(([n, t, g, r]) => solta(M.s(n, g * v, r, t, 0.12, 0, 4200)?.g));
-      M.s("land", 0.3 * v, 0.9, 0, 0.12, 0, 700);
-      return;
-    case "denovo.rola":
-      for (let i = 0, t = 0; t < 3.4; i++) {
-        solta(M.s(["bounce1", "bounce3", "bounce2", "bounce4"][i % 4], (0.56 - 0.016 * i) * v, 0.95 + 0.05 * (i * 3 % 4), t, 0.1, -0.35 + 0.05 * i, 3400, 0, 0.3)?.g);
-        t += 0.11 + 0.034 * i;
-      }
-      solta(M.t("c5_rola", 0.2 * v, 0.9, 0, 0.1, -0.1, 900, 0, 2.3)?.g);
-      return;
-    // ══ O SECRETO ══
-    case "lancar.le":
-      M.s("ignite_small", 0.13 * v, 0.7, 0, 0.4, 0, 1700);
-      return;
-    case "lancar.mexe":
-      M.s("bounce1", 0.1 * v, 1.3, 0, 0.15, -0.1, 1800, 0, 0.15);
-      M.s("bounce3", 0.07 * v, 1.4, 0.2, 0.15, -0.1, 1800, 0, 0.15);
-      return;
-    case "lancar.salta":
-      M.s("throw2", 0.22 * v, 1.05, 0, 0.2, 0, 2400);
-      return;
-    case "lancar.encaixa":
-      M.s("put1", 0.5 * v, 0.72, 0, 0.35, 0.15, 1900);
-      M.s("c5_dado", 0.4 * v, 0.9, 0.01, 0.35, 0.15, 2400, 0, 0.4);
-      return;
-    case "lancar.parte":
-      M.s("chalk2", 0.4 * v, 0.8, 0, 0.35, 0, 2900, 0, 0.2);
-      M.s("put1", 0.22 * v, 1.35, 0, 0.35, 0, 2400);
-      toque2(M, 1 * v, 0.4, -0.15, 1, 0.3);
-      toque2(M, 0.8 * v, 0.44, 0.2, 0, 0.3);
-      toque2(M, 0.4 * v, 0.62, 0.22, 2, 0.3);
-      return;
-    case "lancar.po":
-      po2(M, 1.6 * v, 0, 1.8, 0.1, 12);
-      return;
-    case "lancar.portas":
-      [0.4, 2.6, 4.85].forEach((t, i) => (M.m("erase", 0.07 * v, 0.6 - 0.03 * i, 0, { delay: t, off: 0.05, dur: 1.2, hp: 250, lp: 1600, sala: 0.4 }), po2(M, 0.9 * v, t + 0.1, 1.1, 0, 5)));
-      return;
-    case "lancar.caderno":
-      M.s("book_open", 0.42 * v, 0.7, 0.3, 0.3, 0, 2600);
-      M.t("book_flip2", 0.3 * v, 0.72, 0.75, 0.3, 0.1, 2600, 0, 0.9);
-      M.t("book_flip3", 0.26 * v, 0.66, 2, 0.3, -0.1, 2400, 0, 0.9);
-      return;
-    case "lancar.dobra":
-      [0.5, 1.1, 1.7, 2.3, 2.9, 3.4].forEach((t, i) => {
-        const u = i / 5;
-        M.s("book_flip2", 0.24 * (1 - u) * v, 0.7, t - 0.2, 0.4, i % 2 ? 0.3 : -0.3, 2200, 0, 0.6);
-        M.s("put2", (0.2 + 0.3 * u) * v, 0.7 - 0.25 * u, t, 0.5, i % 2 ? 0.15 : -0.15, 1700 - 900 * u);
-      });
-      return;
-    case "lancar.racha":
-      M.s("c4_viga", 0.42 * v, 0.62, 0, 0.6, 0, 1500);
-      M.s("c4_pedra", 0.4 * v, 0.5, 0.05, 0.7, 0.1, 1300);
-      M.s("boom", 0.5 * v, 0.7, 0.02, 1, 0, 320);
-      po2(M, 1.4 * v, 0.2, 1.8, 0, 9);
-      return;
-    case "lancar.batida":
-      M.s("door_shut", 0.57 * v, 0.62, 0, 0.7, 0, 1300);
-      M.s("boom", 0.49 * v, 0.7, 0, 1, 0, 420);
-      M.s("land", 0.33 * v, 0.5, 0, 0.8, 0, 900);
-      M.s("c4_pedra", 0.45 * v, 0.6, 0.03, 0.6, 0, 1800);
-      po2(M, 1.3 * v, 0.12, 0.9, 0, 6);
-      return;
-    case "lancar.queda":
-      M.s("gust", 0.34 * v, 0.62, 0, 0.4, 0, 1e3);
-      M.s("gust", 0.26 * v, 0.55, 2.2, 0.4, 0, 700);
-      return;
-    case "lancar.respira":
-      respira(M, 0.7, 1.1 * v);
-      respira(M, 4, 0.85 * v);
-      respira(M, 7.9, 0.7 * v);
-      respira(M, 12.1, 0.55 * v);
-      passaros(M, 16.2, 0.34 * v, 0.9, 0.3);
-      return;
-    case "lancar.pula":
-      respira(M, 0.8, 0.85 * v);
-      respira(M, 5, 0.7 * v);
-      respira(M, 9.6, 0.55 * v);
-      passaros(M, 10.8, 0.34 * v, 0.9, 0.3);
-      return;
+
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/finais/lancarTempos.ts
+init_define_import_meta_env();
+var PLANOS = [
+  ["le", 3.6],
+  // a parede lê LANÇAR
+  ["salta", 5],
+  // o companheiro entra na casa vazia
+  ["caderno", 4],
+  // as 21 gemas
+  ["cubo", 5.5],
+  // as faces fecham-se; o dado vem parar à frente dele
+  ["mao", 7],
+  // a mão dele: fecha, sente o peso, arremessa
+  ["ar", 15],
+  // no ar: tudo gira
+  ["cai", 6.5],
+  // bate, quica, pára no UM
+  ["cala", 1.6],
+  // silêncio
+  ["trinca", 6.5],
+  // a mesma trinca, no dado e na parede
+  ["abre", 9],
+  // as paredes caem para fora: a cruz
+  ["fora", 8],
+  // o lado de fora, a amanhecer
+  ["folha", 15]
+  // o último plano
+];
+var DUR = Object.fromEntries(PLANOS);
+var SOLTA = 5.6;
+var LUGARES = [0, 2.6, 4.9, 7.1, 9.2, 11.6];
+var PAREDES = [0.8, 2.6, 4.2];
+var PESSOA = 9.5;
+
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/music7.ts
+init_define_import_meta_env();
+
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/finais/recuoTempos.ts
+init_define_import_meta_env();
+var RECUO = [2.6, 2.1, 1.8, 1.5, 1.25, 1.05];
+
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/story/final.ts
+init_define_import_meta_env();
+
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/story/store.ts
+init_define_import_meta_env();
+var import_react = __toESM(require_react(), 1);
+function createStore(initial) {
+  let state = initial;
+  const subs = /* @__PURE__ */ new Set();
+  return {
+    get: () => state,
+    set(next) {
+      const v = typeof next === "function" ? next(state) : next;
+      if (Object.is(v, state)) return;
+      state = v;
+      subs.forEach((f) => f());
+    },
+    subscribe(fn) {
+      subs.add(fn);
+      return () => {
+        subs.delete(fn);
+      };
+    }
+  };
+}
+
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/story/final.ts
+var finalStore = createStore(null);
+var PRETO_S = 1;
+
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/story/chapters.ts
+init_define_import_meta_env();
+
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/i18n.ts
+init_define_import_meta_env();
+
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/story/config.ts
+init_define_import_meta_env();
+
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/story/bootguard.ts
+init_define_import_meta_env();
+var K = "mdd-bootguard";
+var Q = typeof location !== "undefined" ? new URLSearchParams(location.search) : new URLSearchParams();
+var TEST = ["lab", "vitrine", "bench", "admin", "ir"].some((k) => Q.has(k)) || Q.get("seguro") === "0";
+var fails = 0;
+if (!TEST) {
+  try {
+    const j = JSON.parse(localStorage.getItem(K) ?? "null");
+    if (j && typeof j.t === "number" && Date.now() - j.t < 30 * 6e4) fails = (j.n ?? 0) + 1;
+    localStorage.setItem(K, JSON.stringify({ n: fails, t: Date.now() }));
+  } catch {
   }
 }
-var Q = (windTone, verbLP = 4200, mais = {}) => ({ windTone, air: 0, trickle: 0, trickleNear: 0, dripBase: 0, caverna: 0, sizeK: 1, nearK: 1, verbLP, ...mais });
-var base = { wind: 0, drip: 0, dripPan: 0, calm: false, paused: false };
-var PAREDE = { ...base, size: 0.42, quarto: Q(0.35) };
-var CONCHA = { ...base, size: 1, quarto: Q(0.7, 5200, { sizeK: 1.35, nearK: 0.5, shaft: 0.32, shaftT: 0.27 }) };
-var NADA = { ...base, size: 0.3, quarto: Q(0) };
-var POCO = { ...base, wind: 0.14, size: 0.85, drip: 0.22, dripPan: 0.4, quarto: Q(0.6, 4200, { sizeK: 1.1, shaft: 0.3, shaftT: 0.2 }) };
-var FORA = { ...base, wind: 0.42, size: 0.08, quarto: Q(0, 6e3, { sizeK: 0.12, nearK: 0.15 }) };
-var AR_FIM7 = {
-  conf: { comeca: CONCHA, marca: PAREDE, volta: { ...base, size: 0.9, quarto: Q(0.8) }, clique: { ...base, size: 0.7, quarto: Q(0.5) }, fogo: { ...base, size: 0.55, fogo: 0.5, quarto: Q(0.4) } },
-  nao: { comeca: CONCHA, risco: PAREDE, atravessa: CONCHA, apaga: PAREDE, sobe: { ...base, wind: 0.2, size: 0.7, quarto: Q(0.4) }, fora: FORA, vento: FORA, pula: FORA },
-  denovo: { comeca: NADA, escreve: PAREDE, linhas: CONCHA, paratras: { ...base, wind: 0.24, size: 0.7, quarto: Q(0.6) }, giz: PAREDE, cai: { ...base, wind: 0.5, size: 0.9, quarto: Q(0.6) }, baque: POCO, sacode: POCO, bate: NADA, pula: POCO },
-  lancar: { comeca: { ...PAREDE, quarto: Q(0.8) }, portas: { ...base, size: 0.6, quarto: Q(0.9) }, caderno: { ...base, size: 0.5, quarto: Q(1) }, racha: { ...base, size: 0.9, quarto: Q(1) }, silencio: NADA, queda: { ...base, wind: 0.3, size: 0.8, quarto: Q(0) }, respira: NADA, pula: NADA }
+var done = TEST;
+var bootGuard = {
+  // a abertura anterior não terminou (ou ?seguro=1, para testar)
+  safe: Q.get("seguro") === "1" || fails >= 1,
+  fails,
+  // a abertura terminou bem: a marca sai
+  ok() {
+    if (done) return;
+    done = true;
+    try {
+      localStorage.removeItem(K);
+    } catch {
+    }
+  }
 };
-var FUNDO7 = { casa: 73.4, racha: 98, batidas: [92.5, 82.4, 73.4, 61.7, 55] };
 
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/music7.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/lang.ts
 init_define_import_meta_env();
+var T = (pt, en, es) => ({ pt, en, es });
+function guessLang() {
+  const l = (typeof navigator !== "undefined" ? navigator.language || "pt" : "pt").toLowerCase();
+  if (l.startsWith("pt")) return "pt";
+  if (l.startsWith("es")) return "es";
+  return "en";
+}
+
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/story/config.ts
+var KEY = "mdd-config-v1";
+var DEFAULT_KEYS = {
+  frente: "w",
+  tras: "s",
+  esquerda: "a",
+  direita: "d",
+  correr: "shift",
+  agir: "e",
+  posicionar: "g",
+  diario: "j",
+  reiniciar: "r"
+};
+var ACTION_LABEL = {
+  frente: T("Andar para a frente", "Move forward", "Avanzar"),
+  tras: T("Andar para tr\xE1s", "Move back", "Retroceder"),
+  esquerda: T("Andar para a esquerda", "Move left", "Moverse a la izquierda"),
+  direita: T("Andar para a direita", "Move right", "Moverse a la derecha"),
+  correr: T("Correr", "Run", "Correr"),
+  agir: T("Agir / recolher o dado", "Act / recall the die", "Actuar / recoger el dado"),
+  posicionar: T("Posicionar o dado", "Place the die", "Colocar el dado"),
+  diario: T("Abrir o caderno", "Open the notebook", "Abrir el cuaderno"),
+  reiniciar: T("Reiniciar a sala", "Restart the room", "Reiniciar la sala")
+};
+var COARSE_DEV = typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches;
+var DEFAULT_CONFIG = {
+  volMaster: 8,
+  volMusic: 6,
+  volSfx: 8,
+  // O PERFIL DO CELULAR (DESIGN.md §144): no celular (toque) a qualidade começa em "média" (menos luzes de verdade, sem oclusão de ambiente) e as
+  // sombras em "baixas" (uma chama com sombra, sem a sombra da luz principal da sala); no PC, tudo alto como sempre
+  quality: COARSE_DEV ? "media" : "alta",
+  shadows: COARSE_DEV ? "baixas" : "altas",
+  pixel: "medio",
+  brightness: 0,
+  fov: 95,
+  fpsCap: 0,
+  fullscreen: true,
+  // (Pedro, 15/12: também no celular; o 1º toque pede a tela cheia e, no Android, trava deitado)
+  mouseSens: 5,
+  touchSens: 5,
+  invertY: false,
+  vibration: true,
+  padSens: 5,
+  padInvertY: false,
+  padVibration: true,
+  keys: { ...DEFAULT_KEYS },
+  uiSize: 100,
+  textSpeed: "normal",
+  reduceFlash: false,
+  reduceMotion: false,
+  highContrast: false,
+  crosshair: true,
+  glyphNotes: false,
+  lang: guessLang(),
+  langChosen: false,
+  errReports: true,
+  imageAuto: 1
+};
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const j = JSON.parse(raw);
+      if (!j.shadows && j.quality === "baixa") j.shadows = "desligadas";
+      if (!j.shadows && j.quality === "media") j.shadows = "medias";
+      if (COARSE_DEV && j.imageAuto !== 1) {
+        if ((j.quality ?? "alta") === "alta" && (j.shadows ?? "medias") === "medias") {
+          j.quality = "media";
+          j.shadows = "baixas";
+        }
+        j.imageAuto = 1;
+        try {
+          localStorage.setItem(KEY, JSON.stringify({ ...j }));
+        } catch {
+        }
+      }
+      return { ...DEFAULT_CONFIG, ...j, keys: { ...DEFAULT_KEYS, ...j.keys ?? {} } };
+    }
+    const a = Number(localStorage.getItem("mdd-audio"));
+    if (a === 1) return { ...DEFAULT_CONFIG, volMusic: 0 };
+    if (a === 2) return { ...DEFAULT_CONFIG, volMaster: 0 };
+  } catch {
+  }
+  return { ...DEFAULT_CONFIG, keys: { ...DEFAULT_KEYS } };
+}
+var firstConfig = (c) => bootGuard.safe ? { ...c, quality: "baixa", shadows: "desligadas" } : c;
+var configStore = createStore(firstConfig(load()));
+var BENCH = typeof location !== "undefined" && new URLSearchParams(location.search).has("bench");
+configStore.subscribe(() => {
+  if (BENCH || bootGuard.safe) return;
+  try {
+    localStorage.setItem(KEY, JSON.stringify(configStore.get()));
+  } catch {
+  }
+});
+var KEY_NAMES = {
+  " ": T("Espa\xE7o", "Space", "Espacio"),
+  shift: T("Shift", "Shift", "May\xFAs"),
+  control: T("Ctrl", "Ctrl", "Ctrl"),
+  alt: T("Alt", "Alt", "Alt"),
+  tab: T("Tab", "Tab", "Tab"),
+  enter: T("Enter", "Enter", "Intro"),
+  arrowup: T("Seta p/ cima", "Up arrow", "Flecha arriba"),
+  arrowdown: T("Seta p/ baixo", "Down arrow", "Flecha abajo"),
+  arrowleft: T("Seta esq.", "Left arrow", "Flecha izq."),
+  arrowright: T("Seta dir.", "Right arrow", "Flecha der."),
+  backspace: T("Apagar", "Backspace", "Retroceso")
+};
+
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/story/writing.ts
+init_define_import_meta_env();
+
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/story/lexicon.ts
+init_define_import_meta_env();
+
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/story/lexicon.json
+var lexicon_default = [
+  {
+    id: "n0",
+    pt: "zero",
+    en: "zero",
+    fam: "numero",
+    cap: 1,
+    lote: 1,
+    g: {
+      F: "",
+      s: 0,
+      p: [],
+      ring: [
+        4
+      ],
+      big: [],
+      l: []
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "n1",
+    pt: "um",
+    en: "one",
+    fam: "numero",
+    cap: 1,
+    lote: 1,
+    g: {
+      F: "",
+      s: 0,
+      p: [
+        4
+      ],
+      ring: [],
+      big: [],
+      l: []
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "n2",
+    pt: "dois",
+    en: "two",
+    fam: "numero",
+    cap: 1,
+    lote: 1,
+    g: {
+      F: "",
+      s: 0,
+      p: [
+        0,
+        8
+      ],
+      ring: [],
+      big: [],
+      l: []
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "n3",
+    pt: "tr\xEAs",
+    en: "three",
+    fam: "numero",
+    cap: 1,
+    lote: 1,
+    g: {
+      F: "",
+      s: 0,
+      p: [
+        0,
+        4,
+        8
+      ],
+      ring: [],
+      big: [],
+      l: []
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "n4",
+    pt: "quatro",
+    en: "four",
+    fam: "numero",
+    cap: 1,
+    lote: 1,
+    g: {
+      F: "",
+      s: 0,
+      p: [
+        0,
+        2,
+        6,
+        8
+      ],
+      ring: [],
+      big: [],
+      l: []
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "n5",
+    pt: "cinco",
+    en: "five",
+    fam: "numero",
+    cap: 1,
+    lote: 1,
+    g: {
+      F: "",
+      s: 0,
+      p: [
+        0,
+        2,
+        4,
+        6,
+        8
+      ],
+      ring: [],
+      big: [],
+      l: []
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "todos",
+    pt: "todos",
+    en: "all",
+    fam: "numero",
+    cap: 1,
+    lote: 1,
+    g: {
+      F: "",
+      s: 0,
+      p: [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      ring: [],
+      big: [],
+      l: []
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "mais",
+    pt: "mais",
+    en: "more",
+    fam: "numero",
+    cap: 1,
+    lote: 1,
+    g: {
+      F: "",
+      s: 0,
+      p: [
+        1,
+        3,
+        4,
+        5,
+        7
+      ],
+      ring: [],
+      big: [],
+      l: []
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "menos",
+    pt: "menos",
+    en: "less",
+    fam: "numero",
+    cap: 1,
+    lote: 1,
+    g: {
+      F: "",
+      s: 0,
+      p: [
+        3,
+        4,
+        5
+      ],
+      ring: [],
+      big: [],
+      l: []
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "conf",
+    pt: "confirmado",
+    en: "confirmed",
+    fam: "marca",
+    cap: 1,
+    lote: 1,
+    g: {
+      F: "",
+      s: 0,
+      p: [
+        3,
+        4,
+        5
+      ],
+      ring: [],
+      big: [
+        4
+      ],
+      l: [
+        [
+          3,
+          5
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "boato",
+    pt: "boato",
+    en: "rumor",
+    fam: "marca",
+    cap: 1,
+    lote: 1,
+    g: {
+      F: "",
+      s: 0,
+      p: [
+        1,
+        3,
+        5
+      ],
+      ring: [],
+      big: [
+        1
+      ],
+      l: [
+        [
+          3,
+          5
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "mem",
+    pt: "mem\xF3ria (marca)",
+    en: "was true, no longer",
+    fam: "marca",
+    cap: 5,
+    lote: 1,
+    g: {
+      F: "",
+      s: 0,
+      p: [
+        3,
+        5,
+        7
+      ],
+      ring: [],
+      big: [
+        7
+      ],
+      l: [
+        [
+          3,
+          5
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "perg",
+    pt: "pergunta",
+    en: "question",
+    fam: "marca",
+    cap: 1,
+    lote: 1,
+    g: {
+      F: "",
+      s: 0,
+      p: [
+        0,
+        2,
+        3,
+        5
+      ],
+      ring: [],
+      big: [
+        0,
+        2
+      ],
+      l: [
+        [
+          3,
+          5
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "agente",
+    pt: "-dor (quem faz)",
+    en: "doer",
+    fam: "mod",
+    cap: 3,
+    lote: 1,
+    g: {
+      F: "",
+      s: 1,
+      p: [
+        1
+      ],
+      ring: [],
+      big: [],
+      l: []
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "resultado",
+    pt: "-do (o que foi feito)",
+    en: "done to",
+    fam: "mod",
+    cap: 3,
+    lote: 1,
+    g: {
+      F: "",
+      s: 1,
+      p: [
+        6,
+        8
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          6,
+          8
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "oposto",
+    pt: "o contr\xE1rio",
+    en: "opposite",
+    fam: "mod",
+    cap: 3,
+    lote: 1,
+    g: {
+      F: "",
+      s: 1,
+      p: [
+        0,
+        3
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          0,
+          3
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "muitos",
+    pt: "muitos",
+    en: "many",
+    fam: "mod",
+    cap: 1,
+    lote: 1,
+    g: {
+      F: "",
+      s: 1,
+      p: [
+        2,
+        5
+      ],
+      ring: [],
+      big: [],
+      l: []
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "lugar",
+    pt: "lugar de",
+    en: "place of",
+    fam: "mod",
+    cap: 4,
+    lote: 1,
+    g: {
+      F: "",
+      s: 1,
+      p: [
+        5,
+        7,
+        8
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          5,
+          8
+        ],
+        [
+          7,
+          8
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "acender",
+    pt: "acender",
+    en: "ignite",
+    fam: "verbo",
+    cap: 1,
+    lote: 1,
+    g: {
+      F: "",
+      s: 0,
+      p: [
+        1,
+        6,
+        8
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          1,
+          6
+        ],
+        [
+          1,
+          8
+        ],
+        [
+          6,
+          8
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "igual",
+    pt: "igual / pesar",
+    en: "equal / weigh",
+    fam: "verbo",
+    cap: 1,
+    lote: 1,
+    g: {
+      F: "",
+      s: 0,
+      p: [
+        0,
+        2,
+        6,
+        8
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          0,
+          2
+        ],
+        [
+          6,
+          8
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "denovo",
+    pt: "de novo",
+    en: "again",
+    fam: "verbo",
+    cap: 2,
+    lote: 1,
+    g: {
+      F: "",
+      s: 0,
+      p: [
+        0,
+        2,
+        6,
+        8
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          0,
+          2
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          6,
+          8
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "trocar",
+    pt: "em vez de",
+    en: "instead of",
+    fam: "verbo",
+    cap: 3,
+    lote: 1,
+    g: {
+      F: "",
+      s: 0,
+      p: [
+        0,
+        2,
+        6,
+        8
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          0,
+          8
+        ],
+        [
+          2,
+          6
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "seguir",
+    pt: "ent\xE3o / seguir",
+    en: "then / follow",
+    fam: "verbo",
+    cap: 5,
+    lote: 1,
+    g: {
+      F: "",
+      s: 0,
+      p: [
+        1,
+        3,
+        5,
+        7
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          1,
+          5
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          5,
+          7
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "atravessar",
+    pt: "atravessar / n\xE3o",
+    en: "cross / not",
+    fam: "verbo",
+    cap: 6,
+    lote: 1,
+    g: {
+      F: "",
+      s: 0,
+      p: [
+        1,
+        2,
+        6,
+        7
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          1,
+          7
+        ],
+        [
+          2,
+          6
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "ver",
+    pt: "ver",
+    en: "see",
+    fam: "verbo",
+    cap: 3,
+    lote: 1,
+    g: {
+      F: "",
+      s: 0,
+      p: [
+        1,
+        3,
+        4,
+        5,
+        7
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          3,
+          7
+        ],
+        [
+          5,
+          7
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "dizer",
+    pt: "dizer",
+    en: "say",
+    fam: "verbo",
+    cap: 1,
+    lote: 1,
+    g: {
+      F: "",
+      s: 0,
+      p: [
+        2,
+        4,
+        5,
+        8
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          2,
+          4
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          4,
+          8
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "escrever",
+    pt: "escrever",
+    en: "write",
+    fam: "verbo",
+    cap: 1,
+    lote: 1,
+    g: {
+      F: "",
+      s: 0,
+      p: [
+        2,
+        3,
+        6
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          2,
+          6
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "ir",
+    pt: "ir",
+    en: "go",
+    fam: "verbo",
+    cap: 5,
+    lote: 1,
+    g: {
+      F: "",
+      s: 0,
+      p: [
+        1,
+        3,
+        5,
+        7
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          7
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "vir",
+    pt: "vir",
+    en: "come",
+    fam: "verbo",
+    cap: 5,
+    lote: 1,
+    g: {
+      F: "",
+      s: 0,
+      p: [
+        1,
+        3,
+        5,
+        7
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          1,
+          7
+        ],
+        [
+          3,
+          7
+        ],
+        [
+          5,
+          7
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "pegar",
+    pt: "pegar",
+    en: "take",
+    fam: "verbo",
+    cap: 1,
+    lote: 1,
+    g: {
+      F: "",
+      s: 0,
+      p: [
+        0,
+        2,
+        7
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          0,
+          7
+        ],
+        [
+          2,
+          7
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "colocar",
+    pt: "colocar",
+    en: "place",
+    fam: "verbo",
+    cap: 2,
+    lote: 1,
+    g: {
+      F: "",
+      s: 0,
+      p: [
+        3,
+        4,
+        5,
+        7
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          7
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "abrir",
+    pt: "abrir",
+    en: "open",
+    fam: "verbo",
+    cap: 1,
+    lote: 1,
+    g: {
+      F: "",
+      s: 0,
+      p: [
+        0,
+        2,
+        6,
+        8
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          0,
+          6
+        ],
+        [
+          2,
+          8
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "fechar",
+    pt: "fechar",
+    en: "close",
+    fam: "verbo",
+    cap: 6,
+    lote: 1,
+    g: {
+      F: "",
+      s: 0,
+      p: [
+        1,
+        2,
+        7,
+        8
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          1,
+          7
+        ],
+        [
+          2,
+          8
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "quebrar",
+    pt: "quebrar",
+    en: "break",
+    fam: "verbo",
+    cap: 6,
+    lote: 1,
+    g: {
+      F: "",
+      s: 0,
+      p: [
+        1,
+        4,
+        5,
+        8
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          1,
+          4
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          8
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "prender",
+    pt: "prender",
+    en: "bind",
+    fam: "verbo",
+    cap: 7,
+    lote: 1,
+    g: {
+      F: "",
+      s: 0,
+      p: [
+        1,
+        6,
+        7
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          1,
+          7
+        ],
+        [
+          6,
+          7
+        ]
+      ]
+    },
+    uso: "historia"
+  },
+  {
+    id: "dar",
+    pt: "dar",
+    en: "give",
+    fam: "verbo",
+    cap: 4,
+    lote: 1,
+    g: {
+      F: "",
+      s: 0,
+      p: [
+        3,
+        5,
+        8
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          3,
+          5
+        ],
+        [
+          5,
+          8
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "contar",
+    pt: "contar",
+    en: "count",
+    fam: "verbo",
+    cap: 2,
+    lote: 1,
+    g: {
+      F: "",
+      s: 0,
+      p: [
+        0,
+        1,
+        5,
+        6,
+        7
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          0,
+          6
+        ],
+        [
+          1,
+          7
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "julgar",
+    pt: "julgar",
+    en: "judge",
+    fam: "verbo",
+    cap: 2,
+    lote: 1,
+    g: {
+      F: "",
+      s: 0,
+      p: [
+        1,
+        3,
+        5,
+        7
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          1,
+          7
+        ],
+        [
+          3,
+          5
+        ]
+      ]
+    },
+    uso: "historia"
+  },
+  {
+    id: "querer",
+    pt: "querer",
+    en: "want",
+    fam: "verbo",
+    cap: 7,
+    lote: 1,
+    g: {
+      F: "",
+      s: 0,
+      p: [
+        4,
+        5,
+        6
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          4,
+          5
+        ],
+        [
+          4,
+          6
+        ]
+      ]
+    },
+    uso: "historia"
+  },
+  {
+    id: "ler",
+    pt: "ler",
+    en: "read",
+    fam: "verbo",
+    cap: 1,
+    lote: 1,
+    c: [
+      "escrever",
+      "oposto"
+    ],
+    uso: "puzzle"
+  },
+  {
+    id: "saber",
+    pt: "saber",
+    en: "know",
+    fam: "verbo",
+    cap: 3,
+    lote: 1,
+    c: [
+      "ver",
+      "conf"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "lembrar",
+    pt: "lembrar",
+    en: "remember",
+    fam: "verbo",
+    cap: 5,
+    lote: 1,
+    c: [
+      "ver",
+      "mem"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "esquecer",
+    pt: "esquecer",
+    en: "forget",
+    fam: "verbo",
+    cap: 5,
+    lote: 1,
+    c: [
+      "lembrar",
+      "oposto"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "mentir",
+    pt: "mentir",
+    en: "lie",
+    fam: "verbo",
+    cap: 1,
+    lote: 1,
+    c: [
+      "dizer",
+      "boato"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "escolher",
+    pt: "escolher",
+    en: "choose",
+    fam: "verbo",
+    cap: 4,
+    lote: 1,
+    c: [
+      "pegar",
+      "trocar"
+    ],
+    uso: "puzzle"
+  },
+  {
+    id: "libertar",
+    pt: "libertar",
+    en: "free",
+    fam: "verbo",
+    cap: 7,
+    lote: 1,
+    c: [
+      "prender",
+      "oposto"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "absolver",
+    pt: "absolver",
+    en: "absolve",
+    fam: "verbo",
+    cap: 7,
+    lote: 1,
+    c: [
+      "julgar",
+      "oposto"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "condenar",
+    pt: "condenar",
+    en: "condemn",
+    fam: "verbo",
+    cap: 7,
+    lote: 1,
+    c: [
+      "julgar",
+      "prender"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "brasa",
+    pt: "braseiro",
+    en: "brazier",
+    fam: "coisa",
+    cap: 1,
+    lote: 1,
+    g: {
+      F: "full",
+      s: 0,
+      p: [
+        3,
+        5,
+        7
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          3,
+          7
+        ],
+        [
+          5,
+          7
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "porta",
+    pt: "porta",
+    en: "door",
+    fam: "coisa",
+    cap: 1,
+    lote: 1,
+    g: {
+      F: "full",
+      s: 0,
+      p: [
+        1,
+        3,
+        5,
+        6,
+        8
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          5,
+          8
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "chao",
+    pt: "ch\xE3o",
+    en: "floor",
+    fam: "coisa",
+    cap: 1,
+    lote: 1,
+    g: {
+      F: "full",
+      s: 0,
+      p: [
+        6,
+        8
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          6,
+          8
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "placa",
+    pt: "placa",
+    en: "plate",
+    fam: "coisa",
+    cap: 2,
+    lote: 1,
+    g: {
+      F: "full",
+      s: 0,
+      p: [
+        4,
+        6,
+        8
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          6,
+          8
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "dado",
+    pt: "dado",
+    en: "die",
+    fam: "coisa",
+    cap: 1,
+    lote: 1,
+    g: {
+      F: "full",
+      s: 0,
+      p: [
+        0,
+        2,
+        4,
+        6,
+        8
+      ],
+      ring: [],
+      big: [],
+      l: []
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "giz",
+    pt: "giz",
+    en: "chalk",
+    fam: "coisa",
+    cap: 1,
+    lote: 1,
+    g: {
+      F: "full",
+      s: 0,
+      p: [
+        2,
+        6
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          2,
+          6
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "parede",
+    pt: "parede",
+    en: "wall",
+    fam: "coisa",
+    cap: 2,
+    lote: 1,
+    g: {
+      F: "full",
+      s: 0,
+      p: [
+        1,
+        7
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          1,
+          7
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "pedra",
+    pt: "pedra",
+    en: "stone",
+    fam: "coisa",
+    cap: 2,
+    lote: 1,
+    g: {
+      F: "full",
+      s: 0,
+      p: [
+        3,
+        5,
+        7
+      ],
+      ring: [],
+      big: [],
+      l: []
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "fogo",
+    pt: "fogo",
+    en: "fire",
+    fam: "coisa",
+    cap: 5,
+    lote: 1,
+    g: {
+      F: "full",
+      s: 0,
+      p: [
+        1,
+        6,
+        8
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          1,
+          6
+        ],
+        [
+          1,
+          8
+        ],
+        [
+          6,
+          8
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "luz",
+    pt: "luz",
+    en: "light",
+    fam: "coisa",
+    cap: 1,
+    lote: 1,
+    g: {
+      F: "full",
+      s: 0,
+      p: [
+        1,
+        3,
+        5,
+        7
+      ],
+      ring: [
+        4
+      ],
+      big: [],
+      l: []
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "livro",
+    pt: "livro",
+    en: "book",
+    fam: "coisa",
+    cap: 1,
+    lote: 1,
+    g: {
+      F: "full",
+      s: 0,
+      p: [
+        0,
+        1,
+        2,
+        6,
+        7,
+        8
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          0,
+          6
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          2,
+          8
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "mesa",
+    pt: "mesa",
+    en: "table",
+    fam: "coisa",
+    cap: 1,
+    lote: 1,
+    g: {
+      F: "full",
+      s: 0,
+      p: [
+        0,
+        2,
+        6,
+        8
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          6
+        ],
+        [
+          2,
+          8
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "espelho",
+    pt: "espelho",
+    en: "mirror",
+    fam: "coisa",
+    cap: 4,
+    lote: 1,
+    g: {
+      F: "full",
+      s: 0,
+      p: [
+        1,
+        2,
+        7
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          1,
+          7
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "chave",
+    pt: "chave",
+    en: "key",
+    fam: "coisa",
+    cap: 1,
+    lote: 1,
+    g: {
+      F: "full",
+      s: 0,
+      p: [
+        4,
+        7,
+        8
+      ],
+      ring: [
+        1
+      ],
+      big: [],
+      l: [
+        [
+          1,
+          4
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          7,
+          8
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "altar",
+    pt: "altar",
+    en: "altar",
+    fam: "coisa",
+    cap: 4,
+    lote: 1,
+    g: {
+      F: "full",
+      s: 0,
+      p: [
+        3,
+        4,
+        5,
+        7
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          7
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "agua",
+    pt: "\xE1gua",
+    en: "water",
+    fam: "coisa",
+    cap: 6,
+    lote: 1,
+    g: {
+      F: "full",
+      s: 0,
+      p: [
+        0,
+        2,
+        3,
+        4,
+        5
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          2,
+          5
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "poco",
+    pt: "po\xE7o",
+    en: "well",
+    fam: "coisa",
+    cap: 6,
+    lote: 1,
+    g: {
+      F: "full",
+      s: 0,
+      p: [
+        0,
+        2,
+        6,
+        8
+      ],
+      ring: [
+        4
+      ],
+      big: [],
+      l: []
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "caminho",
+    pt: "caminho",
+    en: "path",
+    fam: "coisa",
+    cap: 5,
+    lote: 1,
+    g: {
+      F: "full",
+      s: 0,
+      p: [
+        1,
+        6,
+        8
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          1,
+          6
+        ],
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "trilho",
+    pt: "trilho",
+    en: "rail",
+    fam: "coisa",
+    cap: 5,
+    lote: 1,
+    g: {
+      F: "full",
+      s: 0,
+      p: [
+        0,
+        2,
+        3,
+        5,
+        6,
+        8
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          0,
+          6
+        ],
+        [
+          2,
+          8
+        ],
+        [
+          3,
+          5
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "ponte",
+    pt: "ponte",
+    en: "bridge",
+    fam: "coisa",
+    cap: 5,
+    lote: 1,
+    g: {
+      F: "full",
+      s: 0,
+      p: [
+        3,
+        5,
+        6,
+        8
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          3,
+          5
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          5,
+          8
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "sala",
+    pt: "sala",
+    en: "room",
+    fam: "coisa",
+    cap: 1,
+    lote: 1,
+    g: {
+      F: "full",
+      s: 0,
+      p: [
+        0,
+        2,
+        6,
+        8
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          6
+        ],
+        [
+          2,
+          8
+        ],
+        [
+          6,
+          8
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "sino",
+    pt: "sino",
+    en: "bell",
+    fam: "coisa",
+    cap: 1,
+    lote: 1,
+    g: {
+      F: "full",
+      s: 0,
+      p: [
+        1,
+        4,
+        6,
+        8
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          1,
+          4
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          8
+        ],
+        [
+          6,
+          8
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "voce",
+    pt: "voc\xEA",
+    en: "you",
+    fam: "ser",
+    cap: 1,
+    lote: 1,
+    g: {
+      F: "U",
+      s: 0,
+      p: [
+        4
+      ],
+      ring: [],
+      big: [],
+      l: []
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "alguem",
+    pt: "algu\xE9m",
+    en: "someone",
+    fam: "ser",
+    cap: 3,
+    lote: 1,
+    g: {
+      F: "U",
+      s: 0,
+      p: [
+        1
+      ],
+      ring: [],
+      big: [],
+      l: []
+    },
+    uso: "historia"
+  },
+  {
+    id: "contaveis",
+    pt: "os Cont\xE1veis",
+    en: "the Countables",
+    fam: "ser",
+    cap: 1,
+    lote: 1,
+    g: {
+      F: "U",
+      s: 0,
+      p: [
+        3,
+        4,
+        5
+      ],
+      ring: [],
+      big: [],
+      l: []
+    },
+    uso: "historia"
+  },
+  {
+    id: "eco",
+    pt: "eco",
+    en: "echo",
+    fam: "ser",
+    cap: 3,
+    lote: 1,
+    g: {
+      F: "U",
+      s: 0,
+      p: [],
+      ring: [
+        4
+      ],
+      big: [],
+      l: []
+    },
+    uso: "historia"
+  },
+  {
+    id: "escrivao",
+    pt: "o Escriv\xE3o",
+    en: "the Scribe",
+    fam: "ser",
+    cap: 1,
+    lote: 1,
+    c: [
+      "escrever",
+      "agente"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "juiz",
+    pt: "juiz",
+    en: "judge",
+    fam: "ser",
+    cap: 7,
+    lote: 1,
+    c: [
+      "julgar",
+      "agente"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "condenado",
+    pt: "condenado",
+    en: "condemned",
+    fam: "ser",
+    cap: 6,
+    lote: 1,
+    c: [
+      "condenar",
+      "resultado"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "boatodado",
+    pt: "o Boato (o dado)",
+    en: "the Rumor (the die)",
+    fam: "ser",
+    cap: 1,
+    lote: 1,
+    c: [
+      "dado",
+      "boato"
+    ],
+    uso: "puzzle"
+  },
+  {
+    id: "ninguem",
+    pt: "ningu\xE9m",
+    en: "no one",
+    fam: "ser",
+    cap: 3,
+    lote: 1,
+    c: [
+      "alguem",
+      "n0"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "verdade",
+    pt: "verdade",
+    en: "truth",
+    fam: "conceito",
+    cap: 1,
+    lote: 1,
+    g: {
+      F: "N",
+      s: 0,
+      p: [
+        3,
+        4,
+        5
+      ],
+      ring: [],
+      big: [
+        4
+      ],
+      l: [
+        [
+          3,
+          5
+        ]
+      ]
+    },
+    uso: "historia"
+  },
+  {
+    id: "mentira",
+    pt: "mentira",
+    en: "falsehood",
+    fam: "conceito",
+    cap: 3,
+    lote: 1,
+    g: {
+      F: "N",
+      s: 0,
+      p: [
+        1,
+        3,
+        5
+      ],
+      ring: [],
+      big: [
+        1
+      ],
+      l: [
+        [
+          3,
+          5
+        ]
+      ]
+    },
+    uso: "historia"
+  },
+  {
+    id: "duvida",
+    pt: "d\xFAvida",
+    en: "doubt",
+    fam: "conceito",
+    cap: 3,
+    lote: 1,
+    g: {
+      F: "N",
+      s: 0,
+      p: [
+        0,
+        2,
+        3,
+        5
+      ],
+      ring: [],
+      big: [
+        0,
+        2
+      ],
+      l: [
+        [
+          3,
+          5
+        ]
+      ]
+    },
+    uso: "historia"
+  },
+  {
+    id: "memoria",
+    pt: "mem\xF3ria",
+    en: "memory",
+    fam: "conceito",
+    cap: 5,
+    lote: 1,
+    g: {
+      F: "N",
+      s: 0,
+      p: [
+        3,
+        5,
+        7
+      ],
+      ring: [],
+      big: [
+        7
+      ],
+      l: [
+        [
+          3,
+          5
+        ]
+      ]
+    },
+    uso: "historia"
+  },
+  {
+    id: "acaso",
+    pt: "acaso",
+    en: "chance",
+    fam: "conceito",
+    cap: 3,
+    lote: 1,
+    g: {
+      F: "N",
+      s: 0,
+      p: [
+        0,
+        5,
+        7
+      ],
+      ring: [],
+      big: [],
+      l: []
+    },
+    uso: "historia"
+  },
+  {
+    id: "ordem",
+    pt: "ordem",
+    en: "order",
+    fam: "conceito",
+    cap: 1,
+    lote: 1,
+    g: {
+      F: "N",
+      s: 0,
+      p: [
+        0,
+        1,
+        2
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          0,
+          2
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "escolha",
+    pt: "escolha",
+    en: "choice",
+    fam: "conceito",
+    cap: 4,
+    lote: 1,
+    g: {
+      F: "N",
+      s: 0,
+      p: [
+        0,
+        2,
+        7
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          0,
+          7
+        ],
+        [
+          2,
+          7
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "tempo",
+    pt: "tempo",
+    en: "time",
+    fam: "conceito",
+    cap: 1,
+    lote: 1,
+    g: {
+      F: "N",
+      s: 0,
+      p: [
+        0,
+        2,
+        6,
+        8
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          8
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          6,
+          8
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "nome",
+    pt: "nome",
+    en: "name",
+    fam: "conceito",
+    cap: 2,
+    lote: 1,
+    g: {
+      F: "N",
+      s: 0,
+      p: [
+        3,
+        4,
+        5,
+        7
+      ],
+      ring: [],
+      big: [],
+      l: []
+    },
+    uso: "historia"
+  },
+  {
+    id: "crime",
+    pt: "crime",
+    en: "crime",
+    fam: "conceito",
+    cap: 2,
+    lote: 1,
+    g: {
+      F: "N",
+      s: 0,
+      p: [
+        0,
+        4,
+        8
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          0,
+          4
+        ],
+        [
+          4,
+          8
+        ]
+      ]
+    },
+    uso: "historia"
+  },
+  {
+    id: "sentenca",
+    pt: "senten\xE7a",
+    en: "sentence",
+    fam: "conceito",
+    cap: 1,
+    lote: 1,
+    g: {
+      F: "N",
+      s: 0,
+      p: [
+        0,
+        2,
+        3,
+        5,
+        6,
+        8
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          0,
+          2
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          6,
+          8
+        ]
+      ]
+    },
+    uso: "historia"
+  },
+  {
+    id: "pena",
+    pt: "pena",
+    en: "penalty",
+    fam: "conceito",
+    cap: 2,
+    lote: 1,
+    g: {
+      F: "N",
+      s: 0,
+      p: [
+        0,
+        6,
+        8
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          0,
+          6
+        ],
+        [
+          6,
+          8
+        ]
+      ]
+    },
+    uso: "historia"
+  },
+  {
+    id: "medo",
+    pt: "medo",
+    en: "fear",
+    fam: "conceito",
+    cap: 4,
+    lote: 1,
+    g: {
+      F: "N",
+      s: 0,
+      p: [
+        1,
+        3,
+        5,
+        7
+      ],
+      ring: [],
+      big: [],
+      l: []
+    },
+    uso: "historia"
+  },
+  {
+    id: "liberdade",
+    pt: "liberdade",
+    en: "freedom",
+    fam: "conceito",
+    cap: 7,
+    lote: 1,
+    g: {
+      F: "N",
+      s: 0,
+      p: [
+        1,
+        6,
+        8
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          1,
+          6
+        ],
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    uso: "historia"
+  },
+  {
+    id: "vida",
+    pt: "vida",
+    en: "life",
+    fam: "conceito",
+    cap: 6,
+    lote: 1,
+    g: {
+      F: "N",
+      s: 0,
+      p: [
+        3,
+        4,
+        5,
+        7
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          4,
+          7
+        ]
+      ]
+    },
+    uso: "historia"
+  },
+  {
+    id: "morte",
+    pt: "morte",
+    en: "death",
+    fam: "conceito",
+    cap: 6,
+    lote: 1,
+    g: {
+      F: "N",
+      s: 0,
+      p: [
+        1,
+        3,
+        5,
+        7
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          1,
+          7
+        ],
+        [
+          3,
+          5
+        ]
+      ]
+    },
+    uso: "historia"
+  },
+  {
+    id: "lei",
+    pt: "lei",
+    en: "law",
+    fam: "conceito",
+    cap: 7,
+    lote: 1,
+    g: {
+      F: "N",
+      s: 0,
+      p: [
+        0,
+        2,
+        3,
+        5,
+        6,
+        8
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          0,
+          6
+        ],
+        [
+          2,
+          8
+        ]
+      ]
+    },
+    uso: "historia"
+  },
+  {
+    id: "culpa",
+    pt: "culpa",
+    en: "guilt",
+    fam: "conceito",
+    cap: 7,
+    lote: 1,
+    g: {
+      F: "N",
+      s: 0,
+      p: [
+        4,
+        6,
+        7,
+        8
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          4,
+          7
+        ],
+        [
+          6,
+          8
+        ]
+      ]
+    },
+    uso: "historia"
+  },
+  {
+    id: "se",
+    pt: "se",
+    en: "if",
+    fam: "ligacao",
+    cap: 2,
+    lote: 1,
+    g: {
+      F: "R",
+      s: 0,
+      p: [
+        4
+      ],
+      ring: [],
+      big: [],
+      l: []
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "e",
+    pt: "e",
+    en: "and",
+    fam: "ligacao",
+    cap: 2,
+    lote: 1,
+    g: {
+      F: "R",
+      s: 0,
+      p: [
+        3,
+        5
+      ],
+      ring: [],
+      big: [],
+      l: []
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "com",
+    pt: "com",
+    en: "with",
+    fam: "ligacao",
+    cap: 4,
+    lote: 1,
+    g: {
+      F: "R",
+      s: 0,
+      p: [
+        3,
+        5
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          3,
+          5
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "ou",
+    pt: "ou",
+    en: "or",
+    fam: "ligacao",
+    cap: 4,
+    lote: 1,
+    g: {
+      F: "R",
+      s: 0,
+      p: [
+        1,
+        7
+      ],
+      ring: [],
+      big: [],
+      l: []
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "porque",
+    pt: "porque",
+    en: "because",
+    fam: "ligacao",
+    cap: 5,
+    lote: 1,
+    g: {
+      F: "R",
+      s: 0,
+      p: [
+        3,
+        4,
+        5
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          3,
+          4
+        ]
+      ]
+    },
+    uso: "historia"
+  },
+  {
+    id: "para",
+    pt: "para",
+    en: "toward",
+    fam: "ligacao",
+    cap: 5,
+    lote: 1,
+    g: {
+      F: "R",
+      s: 0,
+      p: [
+        1,
+        3,
+        5,
+        7
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          1,
+          5
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          5,
+          7
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "sem",
+    pt: "sem",
+    en: "without",
+    fam: "ligacao",
+    cap: 6,
+    lote: 1,
+    c: [
+      "atravessar",
+      "com"
+    ],
+    uso: "puzzle"
+  },
+  {
+    id: "agora",
+    pt: "agora",
+    en: "now",
+    fam: "posicao",
+    cap: 1,
+    lote: 1,
+    g: {
+      F: "L",
+      s: 0,
+      p: [
+        4
+      ],
+      ring: [],
+      big: [],
+      l: []
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "antes",
+    pt: "antes",
+    en: "before",
+    fam: "posicao",
+    cap: 1,
+    lote: 1,
+    g: {
+      F: "L",
+      s: 0,
+      p: [
+        3
+      ],
+      ring: [],
+      big: [],
+      l: []
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "depois",
+    pt: "depois",
+    en: "after",
+    fam: "posicao",
+    cap: 1,
+    lote: 1,
+    g: {
+      F: "L",
+      s: 0,
+      p: [
+        5
+      ],
+      ring: [],
+      big: [],
+      l: []
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "sempre",
+    pt: "sempre",
+    en: "always",
+    fam: "posicao",
+    cap: 3,
+    lote: 1,
+    g: {
+      F: "L",
+      s: 0,
+      p: [
+        3,
+        5
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          3,
+          5
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "acima",
+    pt: "acima",
+    en: "above",
+    fam: "posicao",
+    cap: 5,
+    lote: 1,
+    g: {
+      F: "L",
+      s: 0,
+      p: [
+        1
+      ],
+      ring: [],
+      big: [],
+      l: []
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "abaixo",
+    pt: "abaixo",
+    en: "below",
+    fam: "posicao",
+    cap: 5,
+    lote: 1,
+    g: {
+      F: "L",
+      s: 0,
+      p: [
+        7
+      ],
+      ring: [],
+      big: [],
+      l: []
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "dentro",
+    pt: "dentro",
+    en: "inside",
+    fam: "posicao",
+    cap: 6,
+    lote: 1,
+    g: {
+      F: "L",
+      s: 0,
+      p: [],
+      ring: [
+        4
+      ],
+      big: [],
+      l: []
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "perto",
+    pt: "perto",
+    en: "near",
+    fam: "posicao",
+    cap: 5,
+    lote: 1,
+    g: {
+      F: "L",
+      s: 0,
+      p: [
+        3,
+        4
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          3,
+          4
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "longe",
+    pt: "longe",
+    en: "far",
+    fam: "posicao",
+    cap: 5,
+    lote: 1,
+    g: {
+      F: "L",
+      s: 0,
+      p: [
+        3,
+        5
+      ],
+      ring: [],
+      big: [],
+      l: []
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "nunca",
+    pt: "nunca",
+    en: "never",
+    fam: "posicao",
+    cap: 3,
+    lote: 1,
+    c: [
+      "atravessar",
+      "sempre"
+    ],
+    uso: "puzzle"
+  },
+  {
+    id: "fora",
+    pt: "fora",
+    en: "outside",
+    fam: "posicao",
+    cap: 6,
+    lote: 1,
+    c: [
+      "atravessar",
+      "dentro"
+    ],
+    uso: "puzzle"
+  },
+  {
+    id: "eu",
+    pt: "eu",
+    en: "I",
+    fam: "ser",
+    cap: 2,
+    lote: 2,
+    g: {
+      F: "U",
+      s: 0,
+      p: [
+        7
+      ],
+      ring: [],
+      big: [],
+      l: []
+    },
+    uso: "historia"
+  },
+  {
+    id: "ele",
+    pt: "ele / ela",
+    en: "he / she",
+    fam: "ser",
+    cap: 3,
+    lote: 2,
+    g: {
+      F: "U",
+      s: 0,
+      p: [
+        5
+      ],
+      ring: [],
+      big: [],
+      l: []
+    },
+    uso: "historia"
+  },
+  {
+    id: "nos",
+    pt: "n\xF3s",
+    en: "we",
+    fam: "ser",
+    cap: 3,
+    lote: 2,
+    g: {
+      F: "U",
+      s: 0,
+      p: [
+        4,
+        7
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          4,
+          7
+        ]
+      ]
+    },
+    uso: "historia"
+  },
+  {
+    id: "amigo",
+    pt: "amigo",
+    en: "friend",
+    fam: "ser",
+    cap: 4,
+    lote: 2,
+    g: {
+      F: "U",
+      s: 0,
+      p: [
+        3,
+        5
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          3,
+          5
+        ]
+      ]
+    },
+    uso: "historia"
+  },
+  {
+    id: "coisa",
+    pt: "coisa",
+    en: "thing",
+    fam: "coisa",
+    cap: 2,
+    lote: 2,
+    g: {
+      F: "full",
+      s: 0,
+      p: [
+        4
+      ],
+      ring: [],
+      big: [],
+      l: []
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "mundo",
+    pt: "mundo",
+    en: "world",
+    fam: "coisa",
+    cap: 5,
+    lote: 2,
+    c: [
+      "todos",
+      "coisa"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "casa",
+    pt: "casa",
+    en: "house",
+    fam: "coisa",
+    cap: 1,
+    lote: 2,
+    c: [
+      "sala",
+      "muitos"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "palavra",
+    pt: "palavra",
+    en: "word",
+    fam: "coisa",
+    cap: 3,
+    lote: 2,
+    c: [
+      "dizer",
+      "resultado"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "quem",
+    pt: "quem",
+    en: "who",
+    fam: "ser",
+    cap: 3,
+    lote: 2,
+    c: [
+      "alguem",
+      "perg"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "oque",
+    pt: "o qu\xEA",
+    en: "what",
+    fam: "coisa",
+    cap: 3,
+    lote: 2,
+    c: [
+      "coisa",
+      "perg"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "onde",
+    pt: "onde",
+    en: "where",
+    fam: "posicao",
+    cap: 3,
+    lote: 2,
+    c: [
+      "lugar",
+      "perg"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "porquep",
+    pt: "por qu\xEA",
+    en: "why",
+    fam: "ligacao",
+    cap: 3,
+    lote: 2,
+    c: [
+      "porque",
+      "perg"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "quando",
+    pt: "quando",
+    en: "when",
+    fam: "posicao",
+    cap: 3,
+    lote: 2,
+    c: [
+      "tempo",
+      "perg"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "primeiro",
+    pt: "primeiro",
+    en: "first",
+    fam: "qualidade",
+    cap: 2,
+    lote: 2,
+    g: {
+      F: "V",
+      s: 0,
+      p: [
+        1
+      ],
+      ring: [],
+      big: [],
+      l: []
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "ultimo",
+    pt: "\xFAltimo",
+    en: "last",
+    fam: "qualidade",
+    cap: 7,
+    lote: 2,
+    g: {
+      F: "V",
+      s: 0,
+      p: [
+        7
+      ],
+      ring: [],
+      big: [],
+      l: []
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "grande",
+    pt: "grande",
+    en: "big",
+    fam: "qualidade",
+    cap: 1,
+    lote: 2,
+    g: {
+      F: "V",
+      s: 0,
+      p: [
+        0,
+        2,
+        6,
+        8
+      ],
+      ring: [],
+      big: [],
+      l: []
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "pequeno",
+    pt: "pequeno",
+    en: "small",
+    fam: "qualidade",
+    cap: 1,
+    lote: 2,
+    g: {
+      F: "V",
+      s: 0,
+      p: [
+        4
+      ],
+      ring: [],
+      big: [],
+      l: []
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "novo",
+    pt: "novo",
+    en: "new",
+    fam: "qualidade",
+    cap: 3,
+    lote: 2,
+    g: {
+      F: "V",
+      s: 0,
+      p: [
+        1,
+        4
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          1,
+          4
+        ]
+      ]
+    },
+    uso: "historia"
+  },
+  {
+    id: "velho",
+    pt: "velho",
+    en: "old",
+    fam: "qualidade",
+    cap: 3,
+    lote: 2,
+    g: {
+      F: "V",
+      s: 0,
+      p: [
+        4,
+        7
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          4,
+          7
+        ]
+      ]
+    },
+    uso: "historia"
+  },
+  {
+    id: "bom",
+    pt: "bom",
+    en: "good",
+    fam: "qualidade",
+    cap: 4,
+    lote: 2,
+    g: {
+      F: "V",
+      s: 0,
+      p: [
+        2,
+        3,
+        7
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          2,
+          7
+        ],
+        [
+          3,
+          7
+        ]
+      ]
+    },
+    uso: "historia"
+  },
+  {
+    id: "mau",
+    pt: "mau",
+    en: "bad",
+    fam: "qualidade",
+    cap: 4,
+    lote: 2,
+    c: [
+      "bom",
+      "oposto"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "outro",
+    pt: "outro",
+    en: "other",
+    fam: "qualidade",
+    cap: 4,
+    lote: 2,
+    g: {
+      F: "V",
+      s: 0,
+      p: [
+        3,
+        5
+      ],
+      ring: [],
+      big: [],
+      l: []
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "vazio",
+    pt: "vazio",
+    en: "empty",
+    fam: "qualidade",
+    cap: 2,
+    lote: 2,
+    g: {
+      F: "V",
+      s: 0,
+      p: [],
+      ring: [
+        4
+      ],
+      big: [],
+      l: []
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "fazer",
+    pt: "fazer",
+    en: "do / make",
+    fam: "verbo",
+    cap: 2,
+    lote: 2,
+    g: {
+      F: "",
+      s: 0,
+      p: [
+        0,
+        2,
+        4,
+        8
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          0,
+          4
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          4,
+          8
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "ter",
+    pt: "ter",
+    en: "have",
+    fam: "verbo",
+    cap: 4,
+    lote: 2,
+    g: {
+      F: "",
+      s: 0,
+      p: [
+        0,
+        4,
+        6
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          0,
+          4
+        ],
+        [
+          4,
+          6
+        ]
+      ]
+    },
+    uso: "historia"
+  },
+  {
+    id: "poder",
+    pt: "poder",
+    en: "can",
+    fam: "verbo",
+    cap: 4,
+    lote: 2,
+    g: {
+      F: "",
+      s: 0,
+      p: [
+        2,
+        4,
+        8
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          2,
+          4
+        ],
+        [
+          4,
+          8
+        ]
+      ]
+    },
+    uso: "historia"
+  },
+  {
+    id: "cair",
+    pt: "cair",
+    en: "fall",
+    fam: "verbo",
+    cap: 5,
+    lote: 2,
+    g: {
+      F: "",
+      s: 0,
+      p: [
+        2,
+        5,
+        7,
+        8
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          2,
+          5
+        ],
+        [
+          5,
+          8
+        ],
+        [
+          7,
+          8
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "voltar",
+    pt: "voltar",
+    en: "return",
+    fam: "verbo",
+    cap: 5,
+    lote: 2,
+    g: {
+      F: "",
+      s: 0,
+      p: [
+        1,
+        3,
+        5,
+        7
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          1,
+          3
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          3,
+          7
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "ficar",
+    pt: "ficar",
+    en: "stay",
+    fam: "verbo",
+    cap: 3,
+    lote: 2,
+    g: {
+      F: "",
+      s: 0,
+      p: [
+        3,
+        5
+      ],
+      ring: [
+        4
+      ],
+      big: [],
+      l: [
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          5
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "dever",
+    pt: "dever",
+    en: "must",
+    fam: "verbo",
+    cap: 7,
+    lote: 2,
+    c: [
+      "seguir",
+      "lei"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "ajudar",
+    pt: "ajudar",
+    en: "help",
+    fam: "verbo",
+    cap: 4,
+    lote: 2,
+    c: [
+      "dar",
+      "com"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "esperar",
+    pt: "esperar",
+    en: "wait",
+    fam: "verbo",
+    cap: 2,
+    lote: 2,
+    c: [
+      "ficar",
+      "depois"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "viver",
+    pt: "viver",
+    en: "live",
+    fam: "verbo",
+    cap: 6,
+    lote: 2,
+    c: [
+      "igual",
+      "vida"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "morrer",
+    pt: "morrer",
+    en: "die",
+    fam: "verbo",
+    cap: 6,
+    lote: 2,
+    c: [
+      "igual",
+      "morte"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "pensar",
+    pt: "pensar",
+    en: "think",
+    fam: "verbo",
+    cap: 3,
+    lote: 2,
+    c: [
+      "dizer",
+      "dentro"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "sentir",
+    pt: "sentir",
+    en: "feel",
+    fam: "verbo",
+    cap: 4,
+    lote: 2,
+    c: [
+      "pegar",
+      "dentro"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "lancar",
+    pt: "lan\xE7ar",
+    en: "throw / cast",
+    fam: "verbo",
+    cap: 3,
+    lote: 2,
+    c: [
+      "ir",
+      "dado"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "pousar",
+    pt: "pousar",
+    en: "land",
+    fam: "verbo",
+    cap: 2,
+    lote: 2,
+    c: [
+      "vir",
+      "chao"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "esperanca",
+    pt: "esperan\xE7a",
+    en: "hope",
+    fam: "conceito",
+    cap: 6,
+    lote: 2,
+    c: [
+      "querer",
+      "depois"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "tristeza",
+    pt: "tristeza",
+    en: "sadness",
+    fam: "conceito",
+    cap: 6,
+    lote: 2,
+    c: [
+      "vida",
+      "menos"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "alegria",
+    pt: "alegria",
+    en: "joy",
+    fam: "conceito",
+    cap: 6,
+    lote: 2,
+    c: [
+      "vida",
+      "mais"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "saudade",
+    pt: "saudade",
+    en: "longing",
+    fam: "conceito",
+    cap: 6,
+    lote: 2,
+    c: [
+      "memoria",
+      "querer"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "raiva",
+    pt: "raiva",
+    en: "anger",
+    fam: "conceito",
+    cap: 6,
+    lote: 2,
+    c: [
+      "fogo",
+      "medo"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "quente",
+    pt: "quente",
+    en: "hot",
+    fam: "qualidade",
+    cap: 2,
+    lote: 3,
+    g: {
+      F: "V",
+      s: 0,
+      p: [
+        1,
+        6,
+        8
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          1,
+          6
+        ],
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "frio",
+    pt: "frio",
+    en: "cold",
+    fam: "qualidade",
+    cap: 2,
+    lote: 3,
+    c: [
+      "quente",
+      "oposto"
+    ],
+    uso: "puzzle"
+  },
+  {
+    id: "forte",
+    pt: "forte",
+    en: "strong",
+    fam: "qualidade",
+    cap: 5,
+    lote: 3,
+    g: {
+      F: "V",
+      s: 0,
+      p: [
+        1,
+        3,
+        5,
+        7
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          1,
+          7
+        ],
+        [
+          3,
+          5
+        ]
+      ]
+    },
+    uso: "historia"
+  },
+  {
+    id: "fraco",
+    pt: "fraco",
+    en: "weak",
+    fam: "qualidade",
+    cap: 5,
+    lote: 3,
+    c: [
+      "forte",
+      "oposto"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "escuro",
+    pt: "escuro",
+    en: "dark",
+    fam: "qualidade",
+    cap: 1,
+    lote: 3,
+    c: [
+      "luz",
+      "oposto"
+    ],
+    uso: "puzzle"
+  },
+  {
+    id: "som",
+    pt: "som",
+    en: "sound",
+    fam: "conceito",
+    cap: 3,
+    lote: 3,
+    g: {
+      F: "N",
+      s: 0,
+      p: [
+        2,
+        4,
+        5,
+        8
+      ],
+      ring: [],
+      big: [],
+      l: [
+        [
+          2,
+          4
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          4,
+          8
+        ]
+      ]
+    },
+    uso: "puzzle"
+  },
+  {
+    id: "silencio",
+    pt: "sil\xEAncio",
+    en: "silence",
+    fam: "conceito",
+    cap: 3,
+    lote: 3,
+    c: [
+      "som",
+      "oposto"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "dia",
+    pt: "dia",
+    en: "day",
+    fam: "conceito",
+    cap: 3,
+    lote: 3,
+    c: [
+      "luz",
+      "tempo"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "noite",
+    pt: "noite",
+    en: "night",
+    fam: "conceito",
+    cap: 3,
+    lote: 3,
+    c: [
+      "escuro",
+      "tempo"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "segredo",
+    pt: "segredo",
+    en: "secret",
+    fam: "conceito",
+    cap: 4,
+    lote: 3,
+    c: [
+      "palavra",
+      "dentro"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "mestre",
+    pt: "mestre",
+    en: "master",
+    fam: "ser",
+    cap: 4,
+    lote: 3,
+    c: [
+      "saber",
+      "agente"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "pai",
+    pt: "pai",
+    en: "father",
+    fam: "ser",
+    cap: 4,
+    lote: 3,
+    c: [
+      "alguem",
+      "velho"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "filho",
+    pt: "filho",
+    en: "child",
+    fam: "ser",
+    cap: 4,
+    lote: 3,
+    c: [
+      "alguem",
+      "novo"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "achar",
+    pt: "achar",
+    en: "find",
+    fam: "verbo",
+    cap: 3,
+    lote: 3,
+    c: [
+      "ver",
+      "pegar"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "perder",
+    pt: "perder",
+    en: "lose",
+    fam: "verbo",
+    cap: 3,
+    lote: 3,
+    c: [
+      "achar",
+      "oposto"
+    ],
+    uso: "historia"
+  },
+  {
+    id: "ouvir",
+    pt: "ouvir",
+    en: "hear",
+    fam: "verbo",
+    cap: 3,
+    lote: 3,
+    c: [
+      "pegar",
+      "som"
+    ],
+    uso: "historia"
+  }
+];
+
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/story/lexicon.ts
+var WORDS = lexicon_default;
+var LEX = Object.fromEntries(WORDS.map((w) => [w.id, w]));
+function glyphsOf(id) {
+  const w = LEX[id];
+  if (!w) return [];
+  if (w.g) return [w.g];
+  return (w.c ?? []).flatMap(glyphsOf);
+}
+
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/story/writing.ts
+var PART_MS = 950;
+var LINGER_MS = 3600;
+var applySpeed = () => {
+  const k = { lenta: 1.5, normal: 1, rapida: 0.6 }[configStore.get().textSpeed];
+  PART_MS = Math.round(950 * k);
+  LINGER_MS = Math.round(3600 * Math.max(1, k));
+};
+applySpeed();
+configStore.subscribe(applySpeed);
+var wordMs = (id) => Math.max(1, glyphsOf(id).length) * PART_MS + 150;
+
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/story/chapters.ts
+var CHAPTERS = [
+  { n: 1, num: ["n1"], title: T("O Ato", "The Act", "El Acto"), line: ["voce", "acender", "casa", "boato"] },
+  { n: 2, num: ["n2"], title: T("A Medida", "The Measure", "La Medida"), line: ["pena", "igual", "crime", "boato"] },
+  { n: 3, num: ["n3"], title: T("As Testemunhas", "The Witnesses", "Los Testigos"), line: ["voce", "acender", "denovo", "boato"] },
+  { n: 4, num: ["n4"], title: T("O Nome", "The Name", "El Nombre"), line: ["trocar", "alguem", "voce", "boato"] },
+  { n: 5, num: ["n5"], title: T("A Ordem", "The Order", "El Orden"), line: ["sentenca", "seguir", "fogo", "boato"] },
+  { n: 6, num: ["n1", "n0"], title: T("O Sil\xEAncio", "The Silence", "El Silencio"), line: ["voce", "atravessar", "dizer", "atravessar", "boato"] },
+  { n: 7, num: ["n1", "n1"], title: T("O Veredito", "The Verdict", "El Veredicto"), line: ["voce", "condenado"] }
+];
+var CARD_LINE = 1500;
+
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/story/c7textos.ts
+init_define_import_meta_env();
+var C7_DESCIDA = {
+  conta: 35,
+  // até onde o Contador conta (n5 n5, um a menos da conta redonda); se faltar muro, 11 (n1 n5). Nunca 5, 6 nem 7
+  parou: T("Parou de contar.", "He stopped counting.", "Dej\xF3 de contar."),
+  // só para quem olhou para ele (marco `contou7`)
+  mureta: T("Como no primeiro dia.", "Like the first day.", "Como el primer d\xEDa."),
+  // quando a vê, até a meia volta (marco `mureta7`)
+  // as oito coisas da volta que deixam no lugar a palavra que são; `prender` e `lei` são achados
+  coisas: ["porta", "mesa", "livro", "sino", "placa", "pedra", "prender", "lei"]
+};
+var C7_LINHAS = [
+  ["voce", "acender", "casa", "boato"],
+  ["pena", "igual", "crime", "boato"],
+  ["voce", "acender", "denovo", "boato"],
+  ["trocar", "alguem", "voce", "boato"],
+  ["sentenca", "seguir", "fogo", "boato"],
+  ["voce", "atravessar", "dizer", "atravessar", "boato"],
+  ["voce", "condenado"]
+];
+var C7_JUIZ = T("Era isto que a voz lia.", "This is what the voice was reading.", "Esto era lo que le\xEDa la voz.");
+var C7_PAREDE = {
+  frase: ["voce", "condenado"],
+  // e uma casa vazia
+  ordem: ["lancar"],
+  // embaixo, com as 21 gemas (`lancar casa` também vale; e CONFIRMADO no fim de uma ou de outra: a marca cai primeiro)
+  mao: T("N\xE3o pesa nada. E n\xE3o solta.", "It weighs nothing. And it won't let go.", "No pesa nada. Y no suelta.")
+  // (a mão dela no giz, só na 1ª vez: marco `pergunta7`)
+};
+var C7_FINS = {
+  conf: { marca: ["conf"], dado: ["eu", "pousar"], pensa: T("Fico.", "I'm staying.", "Me quedo."), cinza: ["eu", "escrever", "mem"] },
+  nao: { marca: ["atravessar"], dado: ["voce", "ir"], pensa: T("\xC9 de manh\xE3.", "It's morning.", "Es de ma\xF1ana.") },
+  denovo: { marca: ["denovo"], dado: ["eu", "vir", "depois"], pensa: T("Sim.", "Yes.", "S\xED."), poco: [["voce", "viver", "perg"], ["eu", "dar", "dado"], ["voce", "ler"]] },
+  lancar: { marca: [] }
+  // nenhuma palavra: nem do dado, nem dele
+};
+var C7_FOLHA = T(
+  "Acordei embaixo da luz.\nDesta vez ningu\xE9m leu nada para mim.",
+  "I woke under the light.\nThis time no one read me anything.",
+  "Despert\xE9 debajo de la luz.\nEsta vez nadie me ley\xF3 nada."
+);
+var C7_CREDITOS = [
+  T("Um jogo da Cinco Riscos", "A game by Cinco Riscos", "Un juego de Cinco Riscos"),
+  T("A quem deixou os seus sons para qualquer um usar, obrigado.", "To everyone who left their sounds for anyone to use, thank you.", "A quienes dejaron sus sonidos para que cualquiera los use, gracias.")
+];
+
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/music7.ts
 var Folha = class {
   out = [];
   n(t, inst, midi, vol, o = {}) {
@@ -3737,14 +7816,14 @@ function absolver(k) {
   }
   return null;
 }
-var POCO2 = [69, 74, 76, 77];
+var POCO = [69, 74, 76, 77];
 function repetir(k) {
   const F = new Folha();
   switch (k) {
     case "escreve":
       for (let i = 0, t = 0; i < 7 && t < 2.85; i++) {
         const d = Math.max(0.16, 0.95 * Math.pow(0.8, i));
-        POCO2.forEach((m, j) => {
+        POCO.forEach((m, j) => {
           F.n(t + j * d / 4, "orchestral_harp", m, 0.3 + 0.03 * i, { fadeIn: 4e-3, fadeOut: 0.7, verb: 0.5, pan: -0.4 + 0.27 * j });
           if (i > 1) F.n(t + j * d / 4, "pizzicato_strings", m - 24, 0.34 + 0.04 * i, { fadeIn: 3e-3, fadeOut: 0.3, verb: 0.35, pan: 0.3 });
         });
@@ -3765,15 +7844,24 @@ function repetir(k) {
       return { notas: F.lista };
     }
     case "paratras": {
-      F.chao(33, 0, 2.7, 0.6);
-      const E = [57, 61, 64, 69, 61, 64, 69, 73, 64, 69, 73, 76, 69, 73, 76, 81, 73, 76, 81, 85];
-      E.forEach((m, i) => {
-        const t = 2.8 * Math.pow(i / 20, 0.86);
-        F.n(t, "orchestral_harp", m, 0.3 + 8e-3 * i, { fadeIn: 4e-3, fadeOut: 0.8, verb: 0.5, pan: i % 2 ? 0.4 : -0.4 });
-        if (m < 76) F.n(t, "pizzicato_strings", m - 12, 0.5, { fadeIn: 3e-3, fadeOut: 0.25, verb: 0.35, pan: i % 2 ? -0.3 : 0.3 });
+      const D = RECUO;
+      const AC = [[50, 57, 62, 65, 69], [48, 57, 60, 65, 69], [46, 58, 62, 65, 70], [55, 58, 62, 67, 70], [56, 59, 62, 65, 71], [57, 61, 64, 69, 73]];
+      const BX = [38, 36, 34, 31, 32, 33];
+      let t0 = 0;
+      D.forEach((d, k2) => {
+        const c = AC[k2];
+        const n = Math.round(d / (0.235 - 0.027 * k2));
+        for (let i = 0; i < n; i++) {
+          const t = t0 + d * i / n;
+          const m = c[1 + i % 4] + 12 * (Math.floor(i / 4) % 2) + (k2 > 3 ? 12 : 0);
+          F.n(t, "orchestral_harp", m, 0.27 + 0.022 * k2, { fadeIn: 4e-3, fadeOut: 0.8, verb: 0.5, pan: i % 2 ? 0.4 : -0.4 });
+          if (i % 2 === 0) F.n(t, "pizzicato_strings", c[i / 2 % 4], 0.36 + 0.035 * k2, { fadeIn: 3e-3, fadeOut: 0.25, verb: 0.35, pan: i % 4 ? -0.3 : 0.3 });
+        }
+        F.n(t0, "contrabass", BX[k2], 0.44 + 0.03 * k2, { fadeIn: 0.02, hold: Math.max(0.1, d - 0.45), fadeOut: 0.4, verb: 0.4 });
+        for (const [j, m] of [c[1], c[2], c[3]].entries()) F.n(t0, "string_ensemble_1", m, 0.16 + 0.045 * k2, { fadeIn: 0.35, hold: Math.max(0.05, d - 0.6), fadeOut: 0.45, verb: 0.6, pan: (j - 1) * 0.4 });
+        if (k2 > 3) for (let i = 0, m = Math.round(d / 0.13); i < m; i++) F.n(t0 + d * i / m, "timpani", 45, 0.1 + 0.05 * (k2 - 4) + 0.012 * i, { fadeIn: 5e-3, fadeOut: 0.25, verb: 0.5 });
+        t0 += d;
       });
-      [57, 61, 64].forEach((m, j) => F.n(0, "string_ensemble_1", m, 0.38, { fadeIn: 1.9, hold: 0.4, fadeOut: 0.5, verb: 0.6, pan: (j - 1) * 0.4 }));
-      for (let i = 0; i < 9; i++) F.n(1.35 + i * 0.165, "timpani", 45, 0.1 + 0.028 * i, { fadeIn: 5e-3, fadeOut: 0.25, verb: 0.5 });
       return { notas: F.lista };
     }
     case "giz":
@@ -3825,60 +7913,125 @@ function repetir(k) {
   }
   return null;
 }
-var trecho7 = (id, k) => id === "conf" ? cumprir(k) : id === "nao" ? absolver(k) : id === "denovo" ? repetir(k) : null;
-var TEMPOS7 = 118;
-var TOM = [[57, "orchestral_harp", 12], [50, "bassoon", 0], [55, "clarinet", 12], [60, "english_horn", 0], [53, "cello", 0]];
+var trecho7 = (id, k, n = 0) => id === "conf" ? cumprir(k) : id === "nao" ? absolver(k) : id === "denovo" ? repetir(k) : secreto(k, n);
+var PULSO7 = 0.84;
+var palavras7 = (cor) => {
+  let t = CARD_LINE / 1e3;
+  return [...[...C7_PAREDE.frase, ...C7_FINS[cor].marca].map((g) => (t += wordMs(g) / 1e3, t - wordMs(g) / 1e3)), t];
+};
+function acompanha(F, cor, b, t, ms, s, forte = 1) {
+  if (cor === "conf") {
+    for (let i = 0; i < 4; i++) F.n(t + i * b, "orchestral_harp", ms[(3 - i) % ms.length] + 12, 0.17 * forte, { fadeIn: 4e-3, fadeOut: 1.1, verb: 0.6, pan: 0.35 - 0.2 * i });
+    F.cravo(t + 2 * b, ms[2 % ms.length] + 12, 0.13 * forte, -0.35);
+  } else if (cor === "nao") for (let i = 0; i < 8; i++) F.n(t + i * b / 2, "orchestral_harp", ms[i % ms.length] + 12 * Math.floor(i / ms.length), 0.15 * forte, { fadeIn: 4e-3, fadeOut: 1.1, verb: 0.65, pan: -0.4 + 0.1 * i });
+  else for (let i = 0; i < 8; i++) {
+    F.n(t + i * b / 2, "pizzicato_strings", ms[[0, 2, 1, 2, 0, 1, 2, 1][i] % ms.length], (i % 4 ? 0.26 : 0.36) * forte, { fadeIn: 3e-3, fadeOut: 0.28, verb: 0.35, pan: i % 2 ? 0.35 : -0.1 });
+    if (i % 2) F.n(t + i * b / 2, "orchestral_harp", ms[(i >> 1) % ms.length] + 12, 0.13 * forte, { fadeIn: 4e-3, fadeOut: 0.7, verb: 0.5, pan: -0.35 });
+  }
+  if (s >= 2) for (const i of [0, 1, 3]) F.n(t + i * 4 / 6 * b, "marimba", ms[i % ms.length] + 12, 0.15 * forte, { fadeIn: 3e-3, fadeOut: 0.4, verb: 0.45, pan: 0.45 });
+  if (s === 1 || s >= 4) for (const i of [0, 2]) F.n(t + i * b, "pizzicato_strings", ms[i ? 1 : 0] - 12, 0.34 * forte, { fadeIn: 3e-3, fadeOut: 0.5, verb: 0.4, pan: -0.25 });
+  if (s >= 3) F.n(t, "vibraphone", ms[ms.length - 1] + 12, 0.15 * forte, { fadeIn: 0.05, fadeOut: 1.4, verb: 0.7, pan: -0.45 });
+}
+function veredito7(cor, secs) {
+  const F = new Folha();
+  const [voce, cond, dele, escrita] = palavras7(cor);
+  const b = PULSO7;
+  const H = 0.25;
+  const pancada = (t, m, v) => {
+    F.n(t, "timpani", m, v, { fadeIn: 4e-3, fadeOut: 2.2, verb: 0.9 });
+    F.n(t, "orchestral_harp", 33, 0.9 * v, { fadeIn: 4e-3, fadeOut: 2, verb: 0.7, pan: -0.15 });
+  };
+  const grave = (t, m, ate, v) => {
+    F.n(t, "french_horn", m, 0.62 * v, { fadeIn: 0.05, hold: Math.max(0.2, ate - t - 0.5), fadeOut: 0.8, verb: 0.75, pan: 0.25 });
+    F.n(t, "cello", m, 0.8 * v, { fadeIn: 0.05, hold: Math.max(0.2, ate - t - 0.5), fadeOut: 0.8, verb: 0.6, pan: -0.25 });
+    F.n(t, "string_ensemble_1", m + 12, 0.34 * v, { fadeIn: 0.1, hold: Math.max(0.2, ate - t - 0.5), fadeOut: 0.9, verb: 0.8, pan: 0.1 });
+  };
+  pancada(H, 45, 0.5);
+  F.n(H, "tubular_bells", 57, 0.3, { fadeIn: 4e-3, fadeOut: 3.4, verb: 1, pan: 0.1 });
+  F.chao(33, H, dele, 0.72, 1.15);
+  grave(H, 45, voce + 0.3, 0.6);
+  grave(voce, 52, cond + 0.2, 0.62);
+  F.n(voce, "timpani", 45, 0.2, { fadeIn: 5e-3, fadeOut: 1.4, verb: 0.8 });
+  F.cravo(voce, 76, 0.24);
+  grave(cond, 53, dele, 0.76);
+  F.n(cond, "timpani", 45, 0.32, { fadeIn: 5e-3, fadeOut: 1.6, verb: 0.8 });
+  F.n(cond, "tubular_bells", 57, 0.17, { fadeIn: 4e-3, fadeOut: 2.4, verb: 1, pan: 0.1 });
+  F.cravo(cond, 77, 0.28);
+  F.n(cond + 0.5, "string_ensemble_1", 57, 0.24, { fadeIn: Math.max(0.3, dele - cond - 0.7), fadeOut: 0.4, verb: 0.7, pan: -0.4 });
+  F.n(cond + 0.5, "string_ensemble_1", 60, 0.24, { fadeIn: Math.max(0.3, dele - cond - 0.7), fadeOut: 0.4, verb: 0.7, pan: 0.4 });
+  for (let i = 0; i < 9; i++) F.n(dele - 0.99 + 0.11 * i, "timpani", 45, 0.06 + 0.024 * i, { fadeIn: 4e-3, fadeOut: 0.3, verb: 0.6 });
+  const fica = Math.max(escrita + 1, secs - 4 * b);
+  const [bx, ac, nota] = { conf: [33, [57, 61, 64], 76], nao: [36, [55, 60, 64], 79], denovo: [38, [57, 62, 66], 78] }[cor];
+  pancada(dele, cor === "nao" ? 48 : cor === "denovo" ? 38 : 45, 0.72);
+  F.n(dele, "tubular_bells", nota - 12, 0.3, { fadeIn: 4e-3, fadeOut: 3.6, verb: 1, pan: -0.1 });
+  F.chao(bx, dele, fica, 0.9, 0.5);
+  grave(dele, nota - 24, fica - 0.6, 1.05);
+  F.colchao("string_ensemble_1", ac, dele, fica, 0.44, 0.5);
+  F.colchao(cor === "nao" ? "voice_oohs" : "choir_aahs", ac, dele, fica, cor === "nao" ? 0.34 : 0.2, 0.4);
+  F.n(dele, "string_ensemble_1", nota, 0.4, { fadeIn: 0.05, hold: 1.4, fadeOut: 1.4, verb: 0.8, pan: 0.15 });
+  F.n(dele, "flute", nota, 0.3, { fadeIn: 0.05, hold: 1.4, fadeOut: 1.2, verb: 0.75, pan: 0.2 });
+  if (cor === "conf") F.cravo(dele, 76, 0.4);
+  if (cor === "denovo") F.n(dele, "glockenspiel", 90, 0.14, { fadeIn: 3e-3, fadeOut: 1.6, verb: 0.9 });
+  [...ac, ...ac.map((m) => m + 12), ac[0] + 24].forEach((m, i) => F.n(escrita + 0.09 * i, "orchestral_harp", m, 0.3 - 0.012 * i, { fadeIn: 4e-3, fadeOut: 1.6, verb: 0.75, echo: 0.12, pan: -0.3 + 0.1 * i }));
+  F.n(escrita + 0.63, "celesta", ac[0] + 24, 0.13, { fadeIn: 4e-3, fadeOut: 1.4, verb: 0.9, echo: 0.2 });
+  F.chao(28, fica, secs, 0.5, 1.1);
+  F.colchao("string_ensemble_1", [56, 62, 64], fica, secs - 0.4, 0.24, 1.2);
+  acompanha(F, cor, (secs - fica) / 4, fica, [56, 59, 62, 64], 0, 1.15);
+  F.canta(fica, "cello", [[59, 1], [62, 1], [60, 1], [59, 1]].map(([m, d]) => [m, d * (secs - fica) / 4]), 0.42, { pan: -0.15 });
+  F.n(secs - 0.5 * b, "timpani", 40, 0.14, { fadeIn: 5e-3, fadeOut: 0.5, verb: 0.6 });
+  return F.lista;
+}
 function creditos7(cor, secs) {
   const F = new Folha();
-  const b = Math.max(0.56, Math.min(0.98, secs / TEMPOS7));
+  const N = [44, 52, 68].reduce((a, n) => Math.abs(secs / n - 0.86) < Math.abs(secs / a - 0.86) ? n : a);
+  const b = Math.max(0.6, Math.min(1.05, secs / N));
   const V = (x) => x.map(([m, d]) => [m, d * b]);
-  const fundo = (t2, ms, s, forte = 1) => {
-    if (cor === "conf") {
-      for (let i = 0; i < 4; i++) F.n(t2 + i * b, "orchestral_harp", ms[(3 - i) % ms.length] + 12, 0.17 * forte, { fadeIn: 4e-3, fadeOut: 1.1, verb: 0.6, pan: 0.35 - 0.2 * i });
-      F.cravo(t2 + 2 * b, ms[2 % ms.length] + 12, 0.13 * forte, -0.35);
-    } else if (cor === "nao") for (let i = 0; i < 8; i++) F.n(t2 + i * b / 2, "orchestral_harp", ms[i % ms.length] + 12 * Math.floor(i / ms.length), 0.15 * forte, { fadeIn: 4e-3, fadeOut: 1.1, verb: 0.65, pan: -0.4 + 0.1 * i });
-    else for (let i = 0; i < 8; i++) {
-      F.n(t2 + i * b / 2, "pizzicato_strings", ms[[0, 2, 1, 2, 0, 1, 2, 1][i] % ms.length], (i % 4 ? 0.26 : 0.36) * forte, { fadeIn: 3e-3, fadeOut: 0.28, verb: 0.35, pan: i % 2 ? 0.35 : -0.1 });
-      if (i % 2) F.n(t2 + i * b / 2, "orchestral_harp", ms[(i >> 1) % ms.length] + 12, 0.13 * forte, { fadeIn: 4e-3, fadeOut: 0.7, verb: 0.5, pan: -0.35 });
-    }
-    if (s >= 2) for (const i of [0, 1, 3]) F.n(t2 + i * 4 / 6 * b, "marimba", ms[i % ms.length] + 12, 0.15 * forte, { fadeIn: 3e-3, fadeOut: 0.4, verb: 0.45, pan: 0.45 });
-    if (s === 1 || s >= 4) for (const i of [0, 2]) F.n(t2 + i * b, "pizzicato_strings", ms[i ? 1 : 0] - 12, 0.34 * forte, { fadeIn: 3e-3, fadeOut: 0.5, verb: 0.4, pan: -0.25 });
-    if (s >= 3) F.n(t2, "vibraphone", ms[ms.length - 1] + 12, 0.15 * forte, { fadeIn: 0.05, fadeOut: 1.4, verb: 0.7, pan: -0.45 });
-  };
   const ar = cor === "nao" ? "voice_oohs" : "string_ensemble_1";
-  let t = 2 * b;
-  F.chao(45, 0, t, 0.3);
-  TOM.forEach(([T2, quem, oit], s) => {
-    const baixo = T2 > 53 ? T2 - 24 : T2 - 12;
-    const par = s % 2;
-    const H = [[0, [0, 3, 7]], par ? [5, [0, 5, 8]] : [-4, [0, 3, 8]], [3, [-2, 3, 7]], [0, s < 4 ? [-2, 4, 7] : [0, 4, 7]]];
-    H.forEach(([r, c], k) => {
-      const a = t + 4 * k * b;
-      F.chao(baixo + (r > 4 ? r - 12 : r) + (baixo + r < 28 ? 12 : 0), a, a + 4 * b, 0.36 + 0.02 * s);
-      const pad = c.map((m) => T2 + m + (T2 < 52 ? 12 : 0));
-      F.colchao(ar, pad, a, a + 4 * b, (cor === "conf" ? 0.2 : 0.17) + 0.012 * s);
-      fundo(a, pad, s);
-    });
-    const tema = [[-5, 1], [0, 1], [2, 1], [3, 3], [2, 1], [0, 1], [3, 1], [5, 1], [7, 2], [8, 1], [7, 1], [4, 2]];
-    const o = s ? { pan: 0.12 * (par ? 1 : -1), verb: 0.6 } : { fadeIn: 4e-3, hold: void 0, fadeOut: 1.4, verb: 0.65, echo: 0.15, pan: 0.05 };
-    F.canta(t, quem, V(tema.map(([m, d]) => [T2 + oit + m, d])), [0.5, 0.52, 0.42, 0.42, 0.6][s], o);
-    if (s === 0) F.canta(t, "celesta", V(tema.map(([m, d]) => [T2 + 24 + m, d])), 0.1, { fadeIn: 4e-3, hold: void 0, fadeOut: 1, verb: 0.8, echo: 0.2, pan: 0.25 });
-    if (s === 2) F.canta(t + 3 * b, "clarinet", V([[T2 + 7, 1], [T2 + 12, 1], [T2 + 14, 1], [T2 + 15, 2]]), 0.15, { verb: 1, pan: -0.5 });
-    if (s === 3) F.canta(t, "cello", V([[T2 - 9, 2], [T2 - 7, 1], [T2 - 5, 3], [T2 - 7, 1], [T2 - 9, 1], [T2 - 9, 2], [T2 - 5, 2], [T2 - 4, 2], [T2 - 8, 2]]), 0.3, { pan: 0.3 });
-    if (s === 4) F.canta(t, "flute", V(tema.map(([m, d]) => [T2 + 24 + m, d])), 0.26, { pan: 0.3, echo: 0.12 });
-    if (s && cor === "conf") F.n(t, "timpani", [45, 38, 43, 36, 41][s], 0.16 + 0.02 * s, { fadeIn: 6e-3, fadeOut: 1.2, verb: 0.7 });
-    if (s && cor === "denovo") F.n(t, "glockenspiel", T2 + (T2 < 52 ? 36 : 24), 0.07, { fadeIn: 3e-3, fadeOut: 1.2, verb: 0.9 });
-    if (s && cor === "nao") F.harpa(t, [T2, T2 + 7, T2 + 12, T2 + 15, T2 + 19], b / 4, 0.18, -0.3);
-    t += 16 * b;
-  });
-  t += 4 * b;
+  let t = 0;
+  const leito = (H, s, forte = 1) => {
+    let a = t;
+    for (const [r, c, d = 4] of H) {
+      F.chao(r, a, a + d * b, (0.38 + 0.02 * s) * forte);
+      F.colchao(ar, c, a, a + d * b, ((cor === "conf" ? 0.2 : 0.17) + 0.012 * s) * forte);
+      if (d === 4) acompanha(F, cor, b, a, c, s, forte);
+      else for (let i = 0; i < d; i++) F.n(a + i * b, "orchestral_harp", c[i % c.length] + 12, 0.16 * forte, { fadeIn: 4e-3, fadeOut: 1, verb: 0.6, pan: 0.2 });
+      a += d * b;
+    }
+    if (cor === "conf") F.n(t, "timpani", s ? 38 : 45, 0.18, { fadeIn: 6e-3, fadeOut: 1.2, verb: 0.7 });
+    if (cor === "denovo") F.n(t, "glockenspiel", s ? 86 : 81, 0.07, { fadeIn: 3e-3, fadeOut: 1.2, verb: 0.9 });
+    return a;
+  };
+  const harpa = { fadeIn: 4e-3, hold: void 0, fadeOut: 1.4, verb: 0.65, echo: 0.15, pan: 0.05 };
+  const A1 = [[64, 1], [69, 1], [71, 1], [72, 3], [71, 1], [69, 1]];
+  const inteiro = N > 44;
+  const A = inteiro ? [...A1, [72, 1], [74, 1], [76, 2], [77, 1], [76, 1], [73, 2]] : A1;
+  F.canta(t, "orchestral_harp", V(A), 0.54, harpa);
+  F.canta(t, "celesta", V(A.map(([m, d]) => [m + 12, d])), 0.1, { ...harpa, fadeOut: 1, verb: 0.8, echo: 0.2, pan: 0.25 });
+  t = leito(inteiro ? [[33, [57, 60, 64]], [41, [57, 60, 65]], [36, [55, 60, 64]], [33, [55, 61, 64]]] : [[33, [57, 60, 64]], [41, [57, 60, 65], 2], [33, [55, 61, 64], 2]], 0, 1.1);
+  const Bs = [
+    ["bassoon", [[45, 1], [50, 1], [52, 1], [53, 1.5]], 0.54, -0.2],
+    ["clarinet", [[65, 2], [64, 1], [62, 1]], 0.46, 0.25],
+    ["english_horn", [[65, 1], [67, 1], [69, 2]], 0.46, -0.1]
+  ];
+  const porta = N > 52 ? [[58, 1], [57, 1], [54, 2]] : cor === "denovo" ? [[55, 1], [54, 1], [52, 2]] : [[53, 1], [52, 1], [56, 2]];
+  Bs.forEach(([q, v, f, pan], k) => F.canta(t + 4 * k * b, q, V(v), f, { pan, verb: 0.6 }));
+  F.canta(t + 12 * b, "cello", V(porta), 0.6, { pan: -0.2 });
+  F.canta(t + 12 * b, "flute", V(porta.map(([m, d]) => [m + 24, d])), 0.28, { pan: 0.3, echo: 0.12 });
+  if (cor === "nao") F.harpa(t, [50, 57, 62, 65, 69], b / 4, 0.18, -0.3);
+  t = leito([[38, [57, 62, 65]], [34, [58, 62, 65]], [29, [57, 60, 65]], N > 52 ? [38, [57, 60, 66]] : cor === "denovo" ? [33, [55, 61, 64]] : [28, [56, 62, 64]]], 2);
+  if (N > 52) {
+    F.canta(t, "clarinet", V([[62, 1], [67, 1], [69, 1], [70, 3], [69, 1], [67, 1], [70, 1], [72, 1], [74, 2], ...cor === "denovo" ? [[76, 1], [74, 1], [73, 2]] : [[77, 1], [74, 1], [71, 2]]]), 0.44, { pan: 0.15, verb: 0.6 });
+    F.canta(t, "cello", V([[55, 3], [53, 1], [51, 4], [50, 2], [53, 2], [cor === "denovo" ? 49 : 50, 4]]), 0.34, { pan: -0.3 });
+    t = leito([[31, [55, 58, 62]], [39, [55, 58, 63]], [34, [58, 62, 65]], cor === "denovo" ? [33, [55, 61, 64]] : [28, [56, 62, 64]]], 3);
+  }
+  t += 2 * b;
   const parte2 = (H, canto, baixoCanto, forte) => {
     H.forEach(([r, c], k) => {
       const a = t + 4 * k * b;
       F.chao(r, a, a + 4 * b, 0.5 * forte);
       F.colchao("string_ensemble_1", c, a, a + 4 * b, 0.27 * forte);
       if (cor === "nao") F.colchao("voice_oohs", c, a, a + 4 * b, 0.18 * forte);
-      fundo(a, c, 5, 1.15);
+      acompanha(F, cor, b, a, c, 5, 1.15);
       F.n(a, "timpani", r < 36 ? r + 12 : r > 47 ? r - 12 : r, (k ? 0.16 : 0.28) * forte, { fadeIn: 6e-3, fadeOut: 1.1, verb: 0.65 });
     });
     F.canta(t, "flute", V(canto), 0.42 * forte, { pan: 0.25, echo: 0.1 });
@@ -3887,15 +8040,14 @@ function creditos7(cor, secs) {
     F.canta(t, "cello", V(baixoCanto), 0.46 * forte, { pan: -0.3 });
     t += 16 * b;
   };
-  const A = [[76, 1], [81, 1], [83, 1], [84, 3], [83, 1], [81, 1]];
-  const G = A.map(([m, d]) => [m - 24, d]);
-  const re = cor === "denovo";
-  parte2([[33, [57, 60, 64]], [41, [57, 60, 65]], [36, [55, 60, 64]], re ? [33, [57, 61, 67]] : [40, [56, 59, 64]]], [...A, [84, 1], [86, 1], [88, 2], [89, 1], [88, 1], [re ? 85 : 83, 2]], [...G, [60, 1], [59, 1], [55, 2], [57, 1], [59, 1], [re ? 57 : 56, 2]], 0.92);
-  if (cor === "conf") parte2([[41, [57, 60, 65]], [40, [57, 60, 64]], [38, [57, 62, 65]], [28, [56, 59, 64]]], [...A, [77, 1], [81, 1], [86, 2], [84, 1], [83, 1], [80, 2]], [...G, [53, 1], [57, 1], [62, 2], [60, 1], [59, 1], [56, 2]], 1.05);
-  else if (cor === "nao") parte2([[41, [57, 60, 65]], [43, [59, 62, 67]], [45, [57, 60, 64]], [43, [59, 62, 65]]], [...A, [84, 1], [83, 1], [81, 2], [79, 1], [81, 1], [83, 2]], [...G, [57, 1], [59, 1], [60, 2], [59, 1], [57, 1], [55, 2]], 1.05);
+  const T1 = [[76, 1], [81, 1], [83, 1], [84, 3], [83, 1], [81, 1]];
+  const G = T1.map(([m, d]) => [m - 24, d]);
+  if (cor === "conf") parte2([[33, [57, 60, 64]], [41, [57, 60, 65]], [38, [57, 62, 65]], [28, [56, 59, 64]]], [...T1, [77, 1], [81, 1], [86, 2], [84, 1], [83, 1], [80, 2]], [...G, [53, 1], [57, 1], [62, 2], [60, 1], [59, 1], [56, 2]], 1.05);
+  else if (cor === "nao") parte2([[33, [57, 60, 64]], [41, [57, 60, 65]], [45, [57, 60, 64]], [43, [59, 62, 65]]], [...T1, [84, 1], [83, 1], [81, 2], [79, 1], [81, 1], [83, 2]], [...G, [57, 1], [59, 1], [60, 2], [59, 1], [57, 1], [55, 2]], 1.05);
   else parte2([[38, [57, 62, 66]], [43, [59, 62, 67]], [35, [59, 62, 66]], [33, [57, 61, 67]]], [[69, 1], [74, 1], [76, 1], [78, 1], [79, 1], [81, 3], [83, 1], [81, 1], [78, 2], [79, 1], [78, 1], [76, 2]], [[57, 1], [62, 1], [64, 1], [66, 1], [67, 1], [62, 3], [59, 1], [57, 1], [54, 2], [55, 1], [54, 1], [57, 2]], 1.05);
   const D = { conf: [56, 59, 64], nao: [59, 62, 65], denovo: [57, 61, 64] }[cor];
-  F.colchao("string_ensemble_1", D, t, t + 2.4, 0.2, 0.5);
+  F.colchao("string_ensemble_1", D, t, t + 2 * b, 0.2, 0.5);
+  F.chao(cor === "conf" ? 28 : cor === "nao" ? 31 : 33, t, t + 2 * b, 0.3, 0.7);
   return F.lista;
 }
 function fecho7(cor, k) {
@@ -3917,17 +8069,483 @@ function fecho7(cor, k) {
   if (k === 2) F.n(0, "cello", notas[2] - 24, 0.34, { fadeIn: 0.2, hold: 1.2, fadeOut: 1.5, verb: 0.7 });
   return F.lista;
 }
+var LANCA7 = 5;
+var depois = (a, s) => a.map((q) => ({ ...q, t: q.t + s }));
+var CAI7 = 1.5;
+var RODA = [57, 59, 61, 63, 65, 67];
+function secreto(k, n) {
+  const F = new Folha();
+  switch (k) {
+    case "mao.lanca": {
+      const d = DUR.mao - LANCA7;
+      F.n(SOLTA - LANCA7, "timpani", 45, 0.42, { fadeIn: 4e-3, fadeOut: 1.2, verb: 0.7 });
+      F.n(SOLTA - LANCA7, "pizzicato_strings", 45, 0.7, { fadeIn: 3e-3, fadeOut: 0.5, verb: 0.4 });
+      [45, 52, 57, 60, 64, 69, 72, 76, 81, 84].forEach((m, i) => F.n(d * Math.pow(i / 10, 0.85), "orchestral_harp", m, 0.26 + 0.016 * i, { fadeIn: 4e-3, fadeOut: 0.9, verb: 0.6, pan: -0.5 + 0.1 * i }));
+      F.colchao("string_ensemble_1", [57, 64], 0.3, d, 0.2, 1.4);
+      return { notas: [...F.lista, ...depois(secreto("ar", 0).notas, d)] };
+    }
+    case "ar":
+    case "ar.lugar": {
+      const i = k === "ar" ? 0 : Math.min(5, n + 1);
+      const D = (LUGARES[i + 1] ?? DUR.ar) - LUGARES[i];
+      const u = D / 8;
+      const T2 = RODA[i];
+      const roda = (t2, m, v, a) => F.n(t2, "orchestral_harp", m, v, { fadeIn: 4e-3, fadeOut: 0.7, verb: 0.5, pan: 0.75 * Math.sin(a) });
+      if (i < 5) {
+        const desenho = [0, 7, 12, 15, 19, 15, 12, 7];
+        for (let j = 0; j < 32; j++) roda(j * u / 2, T2 + desenho[j % 8], (j % 8 ? 0.2 : 0.28) + 0.016 * i, Math.PI * 2 * j / 16);
+        const tema = [[-5, 1], [0, 1], [2, 1], [3, 3], [2, 1], [0, 1]].map(([m, d]) => [T2 + m, d * u]);
+        const em = (oit) => tema.map(([m, d]) => [m + oit, d]);
+        const o = (pan) => ({ pan, verb: 0.55, echo: 0.1 });
+        if (i === 0) F.canta(0, "flute", em(12), 0.46, o(0.1));
+        else if (i === 1) F.canta(0, "bassoon", em(0), 0.52, o(-0.15)), F.canta(0, "flute", em(12), 0.2, o(0.3));
+        else if (i === 2) F.canta(0, "clarinet", em(12), 0.44, o(0.2));
+        else if (i === 3) F.canta(0, "english_horn", em(12), 0.44, o(-0.1)), F.canta(0, "cello", em(0), 0.3, o(-0.35));
+        else F.canta(0, "french_horn", em(0), 0.58, o(0.15)), F.canta(0, "string_ensemble_1", em(12), 0.3, o(-0.2)), F.canta(0, "cello", em(-12), 0.46, o(-0.3));
+        F.colchao("string_ensemble_1", [T2, T2 + 3, T2 + 7], 0, 2 * D, 0.12 + 0.035 * i);
+        for (const q of [0, 3, 6]) F.n(q * u, "pizzicato_strings", T2 - (q ? 12 : 24) + (q === 3 ? 7 : 0), 0.44 + 0.04 * i, { fadeIn: 3e-3, fadeOut: 0.4, verb: 0.35, pan: -0.1 });
+        F.n(0, "contrabass", T2 - 24, 0.34 + 0.05 * i, { fadeIn: 0.04, hold: D - 0.6, fadeOut: 0.6, verb: 0.4 });
+        if (i) F.n(0, "timpani", T2 - 12 > 48 ? T2 - 24 : T2 - 12, 0.1 + 0.05 * i, { fadeIn: 5e-3, fadeOut: 0.9, verb: 0.6 });
+        if (i === 3) F.n(0, "marimba", T2 + 12, 0.16, { fadeIn: 3e-3, fadeOut: 0.4, verb: 0.5, pan: 0.4 });
+        return { notas: F.lista, corta: 0.2 };
+      }
+      let t = 0;
+      for (let j = 0; t < D - 0.1; t += 0.13 + 0.02 * j, j++) roda(t, T2 + [0, 7, 12, 15, 19, 15, 12, 7][j % 8], 0.25 - 8e-3 * j, Math.PI * 2 * j / 16);
+      F.colchao("string_ensemble_1", [67, 70, 74], 0, D, 0.16, 0.7);
+      F.colchao("voice_oohs", [67, 74], 0, D, 0.13, 0.7);
+      [[0.12, 67], [0.95, 74], [1.6, 75], [2.45, 73]].forEach(([a, m]) => {
+        F.cravo(a * D / 3.4, m, 0.62);
+        F.n(a * D / 3.4, "celesta", m + 12, 0.1, { fadeIn: 4e-3, fadeOut: 1, verb: 0.9, echo: 0.2 });
+      });
+      return { notas: F.lista, corta: 0.2 };
+    }
+    case "cai":
+      return n ? null : { notas: [], corta: 0.05 };
+    case "trinca": {
+      const m = [69, 64, 76, 61][n % 4];
+      F.colchao("string_ensemble_1", [m], 0, 5.2, 0.12 + 0.02 * n, 1.5);
+      F.n(0, "vibraphone", m + (m > 67 ? 0 : 12), 0.12, { fadeIn: 0.02, fadeOut: 2, verb: 0.9, pan: n % 2 ? 0.3 : -0.3 });
+      return { notas: F.lista };
+    }
+    case "cairdado":
+      F.n(0.75, "celesta", 81, 0.24, { fadeIn: 4e-3, fadeOut: 1, verb: 0.7 });
+      F.n(1.1, "celesta", 85, 0.22, { fadeIn: 4e-3, fadeOut: 1.3, verb: 0.8, echo: 0.2 });
+      return { notas: F.lista };
+    case "parede": {
+      const i = Math.min(2, n);
+      const D = (PAREDES[i + 1] ?? DUR.abre) - PAREDES[i];
+      const [bx, ac] = [[38, [57, 62, 66]], [35, [59, 62, 66]], [40, [59, 64, 68]]][i];
+      F.chao(bx, 0, D, 0.5 + 0.08 * i, i === 2 ? 0.6 : 1);
+      F.colchao("string_ensemble_1", ac, 0, D, 0.3 + 0.05 * i, i === 2 ? 0.7 : 1.2);
+      F.colchao("voice_oohs", ac, 0, D, 0.16 + 0.05 * i, i === 2 ? 0.7 : 1.2);
+      F.n(CAI7, "timpani", bx, 0.32 + 0.07 * i, { fadeIn: 5e-3, fadeOut: 1.6, verb: 0.8 });
+      F.canta(0, "french_horn", [[[57, 0.5], [62, 0.5]], [[59, 0.5], [66, 0.5]], [[64, 0.34], [68, 0.3], [71, 0.36]]][i].map(([m, d]) => [m, d * D]), 0.44 + 0.05 * i, { pan: 0.2 });
+      if (i === 2) F.harpa(D * 0.45, [52, 59, 64, 68, 71, 76, 80, 83], D * 0.06, 0.26, -0.3, 0.98);
+      return { notas: F.lista };
+    }
+    case "fora": {
+      if (n) return null;
+      const u = DUR.fora / 10;
+      F.chao(33, 0, 6 * u, 0.4);
+      F.chao(30, 6 * u, 10 * u, 0.38);
+      F.colchao("string_ensemble_1", [57, 61, 64], 0, 6 * u, 0.24);
+      F.colchao("string_ensemble_1", [57, 61, 66], 6 * u, 10 * u, 0.22);
+      F.harpa(0, [57, 64, 69, 73, 76, 81], 0.14, 0.34, -0.3, 0.95);
+      F.canta(2 * u, "cello", [[52, 1], [57, 1], [59, 1], [61, 3], [59, 1], [57, 1.4]].map(([m, d]) => [m, d * u]), 0.6, { pan: -0.12 });
+      for (const [q, m] of [[2, 69], [3, 73], [4, 76], [6, 66], [7, 69], [8, 73], [9, 78]]) F.n(q * u, "orchestral_harp", m, 0.17, { fadeIn: 4e-3, fadeOut: 1.4, verb: 0.7, pan: 0.3 });
+      return { notas: [...F.lista, ...depois(secreto("folha", 0).notas, DUR.fora)], corta: 1.4 };
+    }
+    case "pula":
+    case "folha": {
+      if (k === "folha" && n) return null;
+      const u = PESSOA / 10;
+      const FIM = DUR.folha + PRETO_S;
+      F.chao(38, 0, 4 * u, 0.36);
+      F.colchao("string_ensemble_1", [57, 62, 66], 0, 4 * u, 0.2);
+      F.chao(33, 4 * u, PESSOA, 0.36, 0.6);
+      F.colchao("string_ensemble_1", [57, 61, 64], 4 * u, PESSOA, 0.2, 0.6);
+      F.canta(0, "cello", [[61, 1], [62, 1], [64, 2], [66, 1], [64, 1], [61, 2.4]].map(([m, d]) => [m, d * u]), 0.56, { pan: -0.12 });
+      for (const [q, m] of [[0, 69], [1, 74], [2, 78], [4, 69], [5, 73], [6, 76], [8, 81]]) F.n(q * u, "orchestral_harp", m, 0.16, { fadeIn: 4e-3, fadeOut: 1.4, verb: 0.7, pan: 0.3 });
+      const w = (FIM - PESSOA) / 8;
+      const P = PESSOA;
+      F.canta(P, "flute", [[76, 1], [81, 1], [83, 1], [85, 3], [83, 1], [81, 1.1]].map(([m, d]) => [m, d * w]), 0.44, { pan: 0.22, echo: 0.12 });
+      F.chao(30, P, P + 4 * w, 0.36);
+      F.colchao("string_ensemble_1", [57, 61, 66], P, P + 4 * w, 0.2);
+      F.chao(28, P + 4 * w, FIM, 0.4);
+      F.colchao("string_ensemble_1", [57, 59, 64], P + 4 * w, P + 6 * w, 0.22);
+      F.colchao("string_ensemble_1", [56, 62, 64], P + 6 * w, FIM, 0.24, 1.2);
+      F.canta(P + 3 * w, "cello", [[57, 1], [59, 2], [56, 2.2]].map(([m, d]) => [m, d * w]), 0.4, { pan: -0.2 });
+      for (let j = 0; j < 8; j++) F.n(P + j * w, "orchestral_harp", [66, 69, 73, 78, 64, 71, 68, 74][j], 0.18, { fadeIn: 4e-3, fadeOut: 1.3, verb: 0.7, pan: -0.3 + 0.08 * j });
+      return { notas: F.lista, corta: 0.5 };
+    }
+  }
+  return null;
+}
 function creditosSecretos(secs) {
   const F = new Folha();
-  const t0 = Math.max(6, secs * 0.42);
-  [[0, 64], [1.15, 69], [2.3, 71], [3.45, 72], [6.4, 74], [7.7, 76]].forEach(([t, m], i) => {
-    F.n(t0 + t, "orchestral_harp", m, 0.44 - 0.02 * i, { fadeIn: 4e-3, fadeOut: 1.8, verb: 0.8, echo: 0.15, pan: -0.1 });
-    if (i === 3 || i === 5) F.n(t0 + t + 0.02, "orchestral_harp", m - 12, 0.2, { fadeIn: 4e-3, fadeOut: 1.8, verb: 0.8, pan: 0.1 });
-  });
+  const b = Math.max(0.6, Math.min(1.15, secs / 44));
+  const V = (x) => x.map(([m, d]) => [m, d * b]);
+  let t = 0;
+  const leito = (H, v, coro) => {
+    H.forEach(([r, c], k) => {
+      const a = t + 4 * k * b;
+      F.chao(r, a, a + 4 * b, 0.42 * v);
+      F.colchao("string_ensemble_1", c, a, a + 4 * b, 0.22 * v);
+      if (coro) F.colchao("voice_oohs", c, a, a + 4 * b, coro);
+      for (let i = 0; i < 8; i++) F.n(a + i * b / 2, "orchestral_harp", c[i % 3] + 12 * (Math.floor(i / 3) % 2) + (i > 5 ? 12 : 0), 0.15 * v, { fadeIn: 4e-3, fadeOut: 1.1, verb: 0.65, pan: -0.4 + 0.1 * i });
+    });
+  };
+  const tema = [[64, 1], [69, 1], [71, 1], [73, 3], [71, 1], [69, 1], [73, 1], [74, 1], [76, 2], [78, 1], [76, 1], [73, 2]];
+  leito([[33, [57, 61, 64]], [30, [57, 61, 66]], [38, [57, 62, 66]], [33, [57, 61, 67]]], 1, 0);
+  F.canta(t, "flute", V(tema.map(([m, d]) => [m + 12, d])), 0.4, { pan: 0.22, echo: 0.1 });
+  F.canta(t, "cello", V([[57, 3], [61, 3], [57, 2], [57, 2], [62, 2], [61, 4]]), 0.44, { pan: -0.22 });
+  t += 16 * b;
+  leito([[38, [57, 62, 66]], [35, [59, 62, 66]], [31, [59, 62, 67]], [40, [56, 62, 64]]], 1.25, 0.16);
+  const alto = [[69, 1], [74, 1], [76, 1], [78, 3], [76, 1], [74, 1], [78, 1], [79, 1], [81, 2], [80, 1], [78, 1], [76, 2]];
+  F.canta(t, "string_ensemble_1", V(alto.map(([m, d]) => [m - 12, d])), 0.42, { pan: -0.1 });
+  F.canta(t, "flute", V(alto), 0.42, { pan: 0.25, echo: 0.1 });
+  F.canta(t, "french_horn", V([[57, 3], [62, 3], [59, 2], [62, 2], [59, 2], [59, 2], [56, 2]]), 0.42, { pan: 0.3 });
+  F.canta(t, "cello", V(alto.map(([m, d]) => [m - 24, d])), 0.5, { pan: -0.25 });
+  F.n(t, "timpani", 38, 0.2, { fadeIn: 6e-3, fadeOut: 1.3, verb: 0.8 });
+  F.n(t + 12 * b, "timpani", 40, 0.18, { fadeIn: 6e-3, fadeOut: 1.3, verb: 0.8 });
+  t += 16 * b;
+  leito([[33, [57, 61, 64]], [38, [57, 62, 66]]], 0.95, 0.08);
+  F.canta(t, "flute", V([[76, 1], [81, 1], [83, 1], [85, 3], [86, 1], [83, 1], [88, 4.5]]), 0.38, { pan: 0.2, echo: 0.12 });
+  F.canta(t, "cello", V([[52, 1], [57, 1], [59, 1], [61, 3], [62, 1], [59, 1], [64, 4.5]]), 0.5, { pan: -0.2 });
+  t += 8 * b;
+  F.chao(33, t, t + 3 * b, 0.42, 0.5);
+  F.colchao("string_ensemble_1", [57, 61, 64], t, t + 3 * b, 0.22, 0.45);
+  F.harpa(t, [45, 52, 57, 61, 64, 69, 73, 76, 81], 0.13, 0.34, -0.35, 0.96);
+  F.n(t + 1.3, "celesta", 88, 0.14, { fadeIn: 4e-3, fadeOut: 1.6, verb: 0.9, echo: 0.2 });
+  F.n(t, "timpani", 45, 0.13, { fadeIn: 6e-3, fadeOut: 1.4, verb: 0.8 });
+  for (const q of F.out) q.vol *= 0.8;
   return F.lista;
 }
 
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/music2.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/audioFim7.ts
+var RESPIRA = { puxa: [0, 1.05], solta: [1.15, 1.35] };
+var toque2 = (M, v, t, p, k, verb = 0.25, lp = 2600) => M.s("chalk1", [0.24, 0.19, 0.27][k % 3] * v, [0.84, 0.9, 0.72][k % 3], t, verb, p, lp, 0.3, [0.085, 0.085, 0.12][k % 3]);
+var po2 = (M, v, t, dur, p = 0, n = 7) => {
+  for (let i = 0; i < n; i++) M.s(i % 2 ? "step_rubble_r" : "step_rubble_l", 0.085 * v * (1 - 0.7 * i / n), 1.9 + 0.09 * (i * 5 % 7), t + dur * Math.pow(i / n, 1.15), 0.3, p + 0.06 * (i % 3 - 1), 3e3);
+};
+var pousaGiz = (M, v, p = 0.05) => {
+  M.s("chalk1", 0.5 * v, 0.62, 0, 0.3, p, 2300, 0.3, 0.1);
+  M.s("put1", 0.12 * v, 1.25, 0.01, 0.3, p, 1900);
+  M.s("chalk1", 0.26 * v, 0.74, 0.13, 0.3, p, 2300, 0.3, 0.08);
+  M.s("chalk1", 0.12 * v, 0.7, 0.21, 0.3, p, 2e3, 0.3, 0.07);
+};
+var respira = (M, t, v) => {
+  M.s("c7_respira", 0.21 * v, 1, t, 0, 0, 0, RESPIRA.puxa[0], RESPIRA.puxa[1]);
+  M.s("c7_respira", 0.18 * v, 1, t + 1.35, 0, 0, 0, RESPIRA.solta[0], RESPIRA.solta[1]);
+};
+var passaros = (M, t, v, r, p) => M.s("conto_passaros", 0.17 * v, r, t, 0.3, p, 5200);
+var ultimo7 = (M, d) => {
+  M.t("c5_folha", 0.12, 1, d + 1.2, 0.03, 0.1, 3e3, 0.4, 1.3);
+  M.s("gust", 0.16, 0.95, d + 3.2, 0, 0.3, 2600);
+  passaros(M, d + 6.3, 0.6, 0.94, -0.5);
+  passaros(M, d + 13, 0.5, 1.05, 0.3);
+};
+function sonsFim7(M, id, k, v, solta, n = 0) {
+  switch (`${id}.${k}`) {
+    // ══ O CARTÃO DO VEREDITO, igual nos três ══ (`v` = quanto ele dura): a porta mais pesada do jogo, quando o nome entra; e outra vez, maior, com a palavra dele. (A música: music7.ts, `veredito7`)
+    case "conf.veredito":
+    case "nao.veredito":
+    case "denovo.veredito":
+      [[0.25, 0.75], [palavras7(id)[2], 1]].forEach(([t, f]) => {
+        M.s("boom", 0.62 * f, 0.58, t, 1, 0, 340);
+        M.s("door_shut", 0.42 * f, 0.5, t, 0.9, 0, 800);
+        M.s("land", 0.26 * f, 0.42, t, 0.9, 0, 500);
+      });
+      return;
+    // ══ CUMPRIR ══
+    case "conf.confirmado":
+      M.s("ignite_small", 0.24 * v, 0.72, 0, 0.7, 0.2, 2200);
+      M.s("put1", 0.2 * v, 0.5, 0, 0.8, 0.2, 700);
+      return;
+    case "conf.marca":
+      M.s("put2", 0.3 * v, 0.55, 0, 0.4, 0, 900);
+      M.m("erase", 0.08 * v, 0.6, 0, { off: 0.05, dur: 1.2, hp: 250, lp: 1700, sala: 0.2 });
+      return;
+    case "conf.degrau":
+      M.s("c4_pedra", 0.3 * v, 0.8, 0, 0.4, 0, 1700);
+      M.s("put1", 0.34 * v, 0.62, 0.42, 0.4, 0, 1200);
+      return;
+    case "conf.pedra":
+      M.s("settle", 0.42 * v, 0.7, 0, 0.6, 0, 900);
+      M.s("boom", 0.22 * v, 0.75, 0.1, 0.9, 0, 260);
+      po2(M, 1.1 * v, 0.15, 1.6, 0, 7);
+      return;
+    case "conf.giz":
+      pousaGiz(M, v);
+      return;
+    case "conf.passos":
+      [0.62, 1.2, 1.79, 2.4, 3.05, 3.8].forEach((t, i) => M.s("esc_passo", [0.15, 0.18, 0.21, 0.24, 0.25, 0.17][i] * v, 0.95 + i % 2 * 0.05, t, 0.35, 0.65 - 0.1 * i, 1900, i % 2 ? 0.5 : 0, 0.28));
+      M.s("c4_pano", 0.09 * v, 0.95, 3.75, 0.25, 0.12, 1800, 1, 0.7);
+      return;
+    case "conf.volta":
+      [0.05, 1.85, 3.7, 5.5].forEach((t, i) => {
+        M.s("c4_pedra", (0.26 + 0.05 * i) * v, 0.66 - 0.05 * i, t - (i ? 0.12 : 0), 0.7, i % 2 ? 0.45 : -0.45, 1400);
+        M.s("settle", (0.3 + 0.08 * i) * v, 0.72 - 0.05 * i, t, 0.7, i % 2 ? 0.3 : -0.3, 800);
+      });
+      M.s("boom", 0.4 * v, 0.7, 5.5, 1, 0, 300);
+      M.t("heavy_drag", 0.13 * v, 0.5, 0.2, 0.7, 0, 420, 0, 5);
+      po2(M, 1.4 * v, 5.7, 1.4, 0, 8);
+      return;
+    case "conf.clique":
+      M.s("latch", 0.42 * v, 0.8, 0, 0.35, 0, 2800);
+      M.s("pan_stop", 0.16 * v, 0.8, 0.02, 0.4, 0, 1500);
+      return;
+    case "conf.cinza":
+      [0, 1.35, 2.7, 4.05, 5.4].forEach((t, i) => M.m("c5_cinza", 0.3 * v, 0.82 + 0.05 * (i % 2), -0.1 + 0.06 * i, { delay: t, off: 2.65, dur: 1.15, hp: 160, lp: 2e3, sala: 0.15 }));
+      return;
+    case "conf.conta":
+      toque2(M, 1.1 * v, 0, 0.35, 0, 0.5);
+      toque2(M, 0.9 * v, 0.24, 0.35, 1, 0.5);
+      return;
+    // ══ ABSOLVER ══
+    case "nao.boato":
+      M.s("ignite_small", 0.24 * v, 0.88, 0, 0.7, -0.15, 2600);
+      return;
+    case "nao.apagam":
+      M.s("burnout", 0.26 * v, 0.8, 0, 0.7, -0.15, 1500);
+      M.s("burnout", 0.18 * v, 0.7, 0.12, 0.7, 0.3, 1300);
+      return;
+    case "nao.risco":
+      [0.5, 1.15, 1.75, 2.3, 2.75, 3.15, 3.5].forEach((t, i) => M.t("pro_giz", (0.16 + 0.018 * i) * v, 0.6 + 0.045 * i, t, 0.35, -0.4 + 0.05 * i, 1500 + 130 * i, [0.7, 2.45, 0.8, 2.6, 0.75, 2.5, 0.9][i], 0.72));
+      return;
+    case "nao.atravessa":
+      M.t("c5_relogio", 0.34 * v, 1, 0.1, 0.8, 0, 1500, 1.6, 1.9);
+      M.s("gust", 0.24 * v, 0.7, 1.1, 0.8, 0, 1500);
+      po2(M, 1 * v, 2.3, 2.2, -0.2, 9);
+      return;
+    case "nao.apaga":
+      M.s("burnout", 0.13 * v, 1.05, 0, 0.3, 0, 1500);
+      M.s("put1", 0.14 * v, 0.8, 1.6, 0.3, 0, 1300);
+      return;
+    case "nao.desfaz":
+      po2(M, 1.5 * v, 0, 3, 0.05, 12);
+      return;
+    case "nao.manto":
+      M.t("c4_pano", 0.36 * v, 0.62, 0, 0.35, 0.05, 1900, C4_AT.tunica[0], C4_AT.tunica[1] / 0.62 - 0.05);
+      M.t("c4_pano", 0.3 * v, 0.7, 1.2, 0.35, 0.05, 1700, C4_AT.manga[0], C4_AT.manga[1] / 0.7 - 0.05);
+      M.s("c4_pano", 0.26 * v, 0.55, 2.5, 0.35, 0.05, 1300, 1, 1.1);
+      return;
+    case "nao.chave":
+      [[0, 0.5, 0.92], [0.34, 0.27, 1], [0.54, 0.16, 1.08], [0.64, 0.09, 1.04]].forEach(([t, g, r]) => {
+        M.s("latch", g * v, r, t, 0.55, 0.05, 3600);
+        M.s("bounce1", 0.35 * g * v, 1.5, t, 0.4, 0.05, 2400);
+      });
+      return;
+    case "nao.sobe":
+      for (let i = 0; i < 17; i++) {
+        const u = i / 17;
+        const f = (1 - u) * (1 - u);
+        M.s(i % 2 ? "step_stair_r" : "step_stair_l", 0.22 * f * v, 0.95, 0.35 + i * 0.52, 0.4, 0, 2e3);
+        toque2(M, 0.7 * Math.sin(Math.PI * Math.min(1, u * 1.15)) * v, 0.36 + i * 0.52, i % 2 ? 0.1 : -0.1, i, 0.3, 2e3);
+      }
+      return;
+    case "nao.fora":
+      M.s("gust", 0.2 * v, 0.9, 0.1, 0, -0.3, 2600);
+      passaros(M, 1.5, v, 1, 0.4);
+      return;
+    case "nao.vento":
+      M.s("gust", 0.24 * v, 1, 0.75, 0, -0.35, 2800);
+      M.s("gust", 0.2 * v, 1.1, 4.1, 0, 0.3, 2800);
+      passaros(M, 7.2, 0.8 * v, 0.96, -0.5);
+      return;
+    case "nao.folha":
+      M.t("c5_folha", 0.2 * v, 1, 0, 0.05, 0.05, 3600, 0.4, 1.5);
+      M.s("latch", 0.05 * v, 1.1, 0.9, 0.05, 0.1, 2600);
+      return;
+    // ══ REPETIR ══
+    case "denovo.escreve":
+      for (let i = 0, t = 0; i < 6 && t < 2.6; t += 0.95 * Math.pow(0.8, i++)) M.t("pro_giz", (0.17 + 0.01 * i) * v, 0.72 + 0.05 * i, t, 0.25, -0.1 + 0.05 * i, 1900, [0.7, 2.45, 0.8][i % 3], Math.max(0.24, 0.8 * Math.pow(0.8, i)));
+      return;
+    case "denovo.linhas":
+      for (let i = 0; i < 7; i++) {
+        M.s("gust", 0.12 * v, 1.25 + 0.04 * i, 0.32 * i, 0.4, 0.6 - 0.15 * i, 1500);
+        M.m("c5_murmurio", 0.13 * v, 1.12, 0.4 - 0.12 * i, { delay: 0.32 * i, off: 0.9 * i, dur: 0.5, hp: 250, lp: 2600, sala: 0.5 });
+      }
+      return;
+    case "denovo.paratras":
+      RECUO.reduce((t, d, i) => (M.s("gust", (0.12 + 0.03 * i) * v, 0.95 + 0.09 * i, t, 0.35, i % 2 ? 0.45 : -0.45, 1800), t + d), 0);
+      return;
+    case "denovo.laje":
+      M.s("door_shut", 0.62 * v, 0.95, 0, 0.35);
+      return;
+    case "denovo.giz":
+      pousaGiz(M, 0.9 * v);
+      return;
+    case "denovo.pega":
+      M.s("catch", 0.34 * v, 0.95, 0, 0.3, 0, 2600);
+      return;
+    case "denovo.cai":
+      M.s("sweep", 0.4 * v, 0.7, 0, 0.7, 0, 1800, 0, 0, true);
+      M.s("gust", 0.3 * v, 0.75, 0.2, 0.8, 0, 1100, 0, 0, true);
+      return;
+    case "denovo.baque":
+      M.s("land", 0.7 * v, 0.6, 0, 0.8, 0, 0, 0, 0, true);
+      M.s("boom", 0.3 * v, 0.8, 0.01, 0.8, 0, 300);
+      respira(M, 2.6, 0.55 * v);
+      return;
+    case "denovo.sacode":
+      for (let i = 0; i < 12; i++) M.s(i % 2 ? "bounce1" : "bounce3", (0.11 + 8e-3 * i) * v, 1.25 + 0.07 * (i * 5 % 4), i * 0.19 + 0.02 * (i % 3), 0.4, i % 2 ? 0.08 : -0.08, 1700, 0, 0.16);
+      return;
+    case "denovo.lanca":
+      M.s("throw1", 0.42 * v, 0.85, 0, 0.5, 0, 2600);
+      M.t("gust", 0.16 * v, 1.2, 0.5, 0.3, 0, 1600, 0, 2.6);
+      return;
+    case "denovo.bate":
+      [["bounce3", 0, 0.85, 0.8], ["bounce1", 0.24, 0.62, 0.92], ["bounce3", 0.41, 0.46, 0.98]].forEach(([n2, t, g, r]) => solta(M.s(n2, g * v, r, t, 0.12, 0, 4200)?.g));
+      M.s("land", 0.3 * v, 0.9, 0, 0.12, 0, 700);
+      return;
+    case "denovo.rola":
+      for (let i = 0, t = 0; t < 3.4; i++) {
+        solta(M.s(["bounce1", "bounce3", "bounce2", "bounce4"][i % 4], (0.56 - 0.016 * i) * v, 0.95 + 0.05 * (i * 3 % 4), t, 0.1, -0.35 + 0.05 * i, 3400, 0, 0.3)?.g);
+        t += 0.11 + 0.034 * i;
+      }
+      solta(M.t("c5_rola", 0.2 * v, 0.9, 0, 0.1, -0.1, 900, 0, 2.3)?.g);
+      return;
+    // ══ O SECRETO ══
+    case "lancar.le":
+      M.s("ignite_small", 0.13 * v, 0.7, 0, 0.4, 0, 1700);
+      return;
+    case "lancar.mexe":
+      M.s("bounce1", 0.1 * v, 1.3, 0, 0.15, -0.1, 1800, 0, 0.15);
+      M.s("bounce3", 0.07 * v, 1.4, 0.2, 0.15, -0.1, 1800, 0, 0.15);
+      return;
+    case "lancar.salta":
+      M.s("throw2", 0.22 * v, 1.05, 0, 0.2, 0, 2400);
+      return;
+    case "lancar.encaixa":
+      M.s("put1", 0.5 * v, 0.72, 0, 0.35, 0.15, 1900);
+      M.s("c5_dado", 0.4 * v, 0.9, 0.01, 0.35, 0.15, 2400, 0, 0.4);
+      return;
+    case "lancar.caderno":
+      M.s("book_open", 0.42 * v, 0.7, 0.3, 0.3, 0, 2600);
+      M.t("book_flip2", 0.3 * v, 0.72, 0.75, 0.3, 0.1, 2600, 0, 0.9);
+      M.t("book_flip3", 0.26 * v, 0.66, 2, 0.3, -0.1, 2400, 0, 0.9);
+      return;
+    case "lancar.dobra":
+      [0.5, 1.1, 1.7, 2.3, 2.9, 3.4].forEach((t, i) => {
+        const u = i / 5;
+        M.s("book_flip2", 0.24 * (1 - u) * v, 0.7, t - 0.2, 0.4, i % 2 ? 0.3 : -0.3, 2200, 0, 0.6);
+        M.s("put2", (0.2 + 0.3 * u) * v, 0.7 - 0.25 * u, t, 0.5, i % 2 ? 0.15 : -0.15, 1700 - 900 * u);
+      });
+      return;
+    case "lancar.mao.fecha":
+      M.s("catch", 0.42 * v, 0.82, 0, 0.15, 0.05, 2200);
+      M.s("put1", 0.2 * v, 0.8, 0.01, 0.15, 0.05, 1200);
+      [0.12, 0.22, 0.31].forEach((t, i) => M.s("catch", 0.08 * v, 0.95 + 0.06 * i, t, 0.12, 0.05, 1600));
+      return;
+    case "lancar.mao.lanca":
+      M.t("c4_pano", 0.13 * v, 1.05, 0, 0.1, 0.15, 1800, C4_AT.manga[0], 0.6);
+      M.s("throw1", 0.5 * v, 0.8, SOLTA - LANCA7 - 0.05, 0.35, 0, 2600);
+      M.s("gust", 0.2 * v, 1.1, SOLTA - LANCA7 + 0.1, 0.5, 0, 1500);
+      M.s("gust", 0.17, 1.15, DUR.mao - LANCA7, 0.4, -0.6, 1500);
+      return;
+    case "lancar.ar.lugar": {
+      const q = Math.min(5, n + 1);
+      M.s("gust", 0.17 + 0.012 * q, 1.15 + 0.05 * q, 0, 0.4, q % 2 ? 0.6 : -0.6, 1500);
+      if (q > 0 && q < 4) M.s("book_flip2", 0.12, 0.7 + 0.08 * q, 0.5, 0.5, 0.4, 1900, 0, 0.7), M.s("c2_chain_far", 0.07, 1.1, 0.9, 0.7, -0.4, 1500, 0, 1.2);
+      if (q === 4) M.s("burnout", 0.24, 0.75, 0.9, 0.7, -0.35, 1500), M.s("burnout", 0.24, 0.72, 1.35, 0.7, 0.35, 1500);
+      if (q === 5) M.t("c4_pano", 0.26, 0.5, 0.3, 0.5, 0.1, 1500, C4_AT.tunica[0], 1.7);
+      if (q === 5) M.s("gust", 0.3, 1.3, DUR.ar - LUGARES[5], 0.1, 0, 1700, 0.55, 0.6);
+      return;
+    }
+    case "lancar.cai": {
+      const f = [1, 0.62, 0.42, 0.28, 0.2][Math.min(4, n)];
+      M.s(n % 2 ? "bounce1" : "bounce3", 0.95 * f, 0.75 + 0.05 * n, 0, 0.55, 0.05 * (n % 2 ? 1 : -1), 3600);
+      M.s("put2", 0.6 * f, 0.62, 0, 0.5, 0, 1300);
+      M.s("boom", 0.5 * f * f, 0.75, 0, 1, 0, 340);
+      if (!n) M.s("door_shut", 0.32, 0.55, 0, 0.8, 0, 900);
+      return;
+    }
+    case "lancar.parte":
+      M.s("chalk2", 0.5 * v, 0.8, 0, 0.35, 0.3, 2900, 0, 0.2);
+      M.s("put1", 0.24 * v, 1.35, 0, 0.35, 0.3, 2400);
+      toque2(M, 1.1 * v, 0.4, 0.2, 1, 0.3);
+      toque2(M, 0.8 * v, 0.46, 0.42, 0, 0.3);
+      toque2(M, 0.4 * v, 0.66, 0.44, 2, 0.3);
+      return;
+    case "lancar.para":
+      M.s("bounce1", 0.34 * v, 0.82, 0, 0.3, 0, 2400);
+      M.s("put2", 0.26 * v, 0.7, 0, 0.3, 0, 1100);
+      return;
+    case "lancar.trinca": {
+      const g = n % 2 === 1;
+      M.s("casa_risco", 0.35 + 0.05 * n, g ? 0.62 : 1.15, 0, g ? 0.8 : 0.3, g ? 0.2 : 0, g ? 1700 : 3e3);
+      M.s("c4_pedra", 0.31 + 0.05 * n, g ? 0.55 : 1.25, 0.02, g ? 0.8 : 0.3, g ? -0.2 : 0, g ? 1400 : 2600);
+      if (g) M.s("boom", 0.26 + 0.04 * n, 0.8, 0.02, 1, 0, 300);
+      po2(M, g ? 1.3 : 0.7, 0.15, g ? 1.4 : 0.6, 0, g ? 8 : 4);
+      return;
+    }
+    case "lancar.cairdado":
+      [[0, 0.5, "bounce3"], [0.24, 0.3, "bounce1"], [0.41, 0.18, "bounce2"], [0.52, 0.1, "bounce1"]].forEach(([t, g, q], i) => M.s(q, g * v, 1.12 + 0.05 * i, t, 0.3, -0.15 + 0.03 * i, 3400));
+      return;
+    case "lancar.racha":
+      M.s("c4_viga", 0.34 * v, 0.8, 0, 0.5, 0, 1700);
+      M.s("c4_pedra", 0.5 * v, 0.8, 0.02, 0.5, 0, 2e3);
+      M.s("boom", 0.44 * v, 0.75, 0.02, 1, 0, 320);
+      [0.05, 0.13, 0.2, 0.31, 0.45, 0.62, 0.84].forEach((t, i) => M.s(i % 2 ? "gem1" : "gem2", (0.13 - 0.012 * i) * v, 0.9 + 0.08 * (i * 3 % 5), t, 0.6, -0.4 + 0.13 * i, 3800));
+      po2(M, 1.4 * v, 0.2, 1.6, 0, 9);
+      return;
+    case "lancar.parede": {
+      const q = Math.min(2, n);
+      const verb = 0.7 - 0.28 * q;
+      const lados = q === 1 ? [-0.6, 0.6] : [0];
+      lados.forEach((p, i) => {
+        const t = CAI7 + 0.16 * i;
+        const f = lados.length > 1 ? 0.75 : 1;
+        M.t("heavy_drag", 0.2 * f, 0.55, 0.1 * i, verb, p, 700, 0, t);
+        M.s("c4_viga", 0.26 * f, 0.6, 0.05 + 0.1 * i, verb, p, 1300);
+        M.s("door_shut", 0.54 * f, 0.46, t, verb, p, 1200);
+        M.s("boom", 0.56 * f, 0.62, t, 1 - 0.3 * q, p * 0.5, 360);
+        M.s("stone_fall", 0.34 * f, 0.7, t + 0.05, verb, p, 1700);
+        M.s("gust", (0.2 + 0.05 * q) * f, 0.9, t, 0.2, p, 2e3);
+      });
+      if (q === 2) M.s("door_shut", 0.5, 0.38, CAI7 + 0.35, 0.2, 0, 900);
+      return;
+    }
+    case "lancar.fora":
+      if (n) return;
+      M.s("gust", 0.2, 0.9, 0.2, 0, -0.35, 2600);
+      M.s("gust", 0.16, 1.05, 4.4, 0, 0.35, 2600);
+      passaros(M, 2.6, 0.7, 1, 0.45);
+      ultimo7(M, DUR.fora);
+      return;
+    case "lancar.pula":
+      ultimo7(M, 0);
+      return;
+  }
+}
+var Q2 = (windTone, verbLP = 4200, mais = {}) => ({ windTone, air: 0, trickle: 0, trickleNear: 0, dripBase: 0, caverna: 0, sizeK: 1, nearK: 1, verbLP, ...mais });
+var base = { wind: 0, drip: 0, dripPan: 0, calm: false, paused: false };
+var PAREDE = { ...base, size: 0.42, quarto: Q2(0.35) };
+var CONCHA = { ...base, size: 1, quarto: Q2(0.7, 5200, { sizeK: 1.35, nearK: 0.5, shaft: 0.32, shaftT: 0.27 }) };
+var NADA = { ...base, size: 0.3, quarto: Q2(0) };
+var POCO2 = { ...base, wind: 0.14, size: 0.85, drip: 0.22, dripPan: 0.4, quarto: Q2(0.6, 4200, { sizeK: 1.1, shaft: 0.3, shaftT: 0.2 }) };
+var FORA = { ...base, wind: 0.42, size: 0.08, quarto: Q2(0, 6e3, { sizeK: 0.12, nearK: 0.15 }) };
+var AR_FIM7 = {
+  conf: { comeca: CONCHA, marca: PAREDE, volta: { ...base, size: 0.9, quarto: Q2(0.8) }, clique: { ...base, size: 0.7, quarto: Q2(0.5) }, fogo: { ...base, size: 0.55, fogo: 0.5, quarto: Q2(0.4) } },
+  nao: { comeca: CONCHA, risco: PAREDE, atravessa: CONCHA, apaga: PAREDE, sobe: { ...base, wind: 0.2, size: 0.7, quarto: Q2(0.4) }, fora: FORA, vento: FORA, pula: FORA },
+  denovo: { comeca: NADA, escreve: PAREDE, linhas: CONCHA, paratras: { ...base, wind: 0.24, size: 0.7, quarto: Q2(0.6) }, giz: PAREDE, cai: { ...base, wind: 0.5, size: 0.9, quarto: Q2(0.6) }, baque: POCO2, sacode: POCO2, bate: NADA, pula: POCO2 },
+  lancar: {
+    comeca: { ...PAREDE, quarto: Q2(0.8) },
+    caderno: { ...base, size: 0.5, quarto: Q2(1) },
+    "mao.fecha": { ...PAREDE, quarto: Q2(1) },
+    "mao.lanca": { ...base, wind: 0.32, size: 0.9, quarto: Q2(0.8) },
+    cai: { ...base, wind: 0, size: 0.75, quarto: Q2(0.6) },
+    para: NADA,
+    trinca: { ...base, size: 0.8, quarto: Q2(0) },
+    parede: { ...base, wind: 0.2, size: 0.5, quarto: Q2(0) },
+    fora: FORA,
+    pula: FORA
+  }
+};
+var FUNDO7 = { casa: 73.4, racha: 98, batidas: [92.5, 82.4, 73.4, 61.7, 55] };
+
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/music2.ts
 init_define_import_meta_env();
 var PROG2 = [
   { root: 38, fifth: 45, pad: [50, 53, 57], scale: [50, 53, 55, 57, 60, 62] },
@@ -4006,7 +8624,7 @@ function phrase2(cycles, rnd = Math.random) {
   return { notes: out.sort((a, b) => a.t - b.t), len: tc + 14 };
 }
 
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/music3.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/music3.ts
 init_define_import_meta_env();
 var SLOT = 0.7;
 var BAR = 6 * SLOT;
@@ -4111,7 +8729,7 @@ function phrase3(cycles, rnd = Math.random) {
   return { notes: out.sort((a, b) => a.t - b.t), len: tc + 14 };
 }
 
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/music4.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/music4.ts
 init_define_import_meta_env();
 var CHORD4 = 18;
 var PROG4 = [
@@ -4202,7 +8820,7 @@ function phrase4(cycles, rnd = Math.random) {
   return { notes: out.sort((a, b) => a.t - b.t), len: tc + 14 };
 }
 
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/music5.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/music5.ts
 init_define_import_meta_env();
 var CHORD5 = 14;
 var DESCIDA5 = [
@@ -4302,7 +8920,7 @@ function phrase5(rnd = Math.random) {
   return { notes: out.sort((a, b) => a.t - b.t), len: tf + 7.5 };
 }
 
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/music6.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/music6.ts
 init_define_import_meta_env();
 var ESCADA6 = [33, 40, 45, 48, 50, 52, 53, 55, 57, 59, 60, 62, 64, 65, 67, 69, 71, 72, 74, 76];
 function fileira6(i, n, chao) {
@@ -4394,7 +9012,7 @@ function volta6() {
   return { notes: out.sort((a, b) => a.t - b.t), len: tf + 13 };
 }
 
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/musicPrologo.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/musicPrologo.ts
 init_define_import_meta_env();
 function proPhrase(sec) {
   const out = [];
@@ -4634,7 +9252,7 @@ function proPhrase(sec) {
   return out;
 }
 
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/musicConto.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/musicConto.ts
 init_define_import_meta_env();
 var PULSO = 0.65;
 var TEMA = [[69, 1], [72, 1], [74, 2], [72, 1], [69, 1], [67, 2]];
@@ -5733,7 +10351,7 @@ function historia4(nome) {
   }
   return null;
 }
-var RODA = [[55, 1], [58, 1], [57, 1], [62, 2], [60, 1], [58, 1], [60, 1], [57, 1], [54, 3]];
+var RODA2 = [[55, 1], [58, 1], [57, 1], [62, 2], [60, 1], [58, 1], [60, 1], [57, 1], [54, 3]];
 var NIVEL5 = 1.24;
 function historia5(nome) {
   const { out, n, long, pad, ressoa, canta, pizz, harpa, cel, timp } = oficina();
@@ -5761,7 +10379,7 @@ function historia5(nome) {
     // ══ ATO 1 · o violoncelo ══ o manto cai-lhe nos ombros, e está quente
     case "c5veste": {
       const b = 0.58;
-      canta("cello", RODA, 0, b, 0.42, { pan: -0.1, solto: 0.06, verb: 0.55 });
+      canta("cello", RODA2, 0, b, 0.42, { pan: -0.1, solto: 0.06, verb: 0.55 });
       [[43, 0], [46, 1], [48, 2], [50, 3]].forEach(([m, k]) => long("contrabass", m - 12, k * 3 * b, (k + 1) * 3 * b + 0.2, 0.24, { fadeIn: 0.3, verb: 0.5 }));
       pad("string_ensemble_1", [55, 58, 62], 0.1, 3 * b + 0.2, 0.13, 0.9);
       pad("string_ensemble_1", [53, 58, 62], 3 * b, 6 * b + 0.2, 0.13, 0.5);
@@ -5806,7 +10424,7 @@ function historia5(nome) {
     // ══ ATO 2 · o clarinete ══ a roda, inteira enfim, no passo das botas; e o segundo toque no ombro corta-a
     case "c5botas": {
       const b = 0.48;
-      canta("cello", RODA, 0, b, 0.42, { pan: -0.15, solto: 0.08, verb: 0.45 });
+      canta("cello", RODA2, 0, b, 0.42, { pan: -0.15, solto: 0.08, verb: 0.45 });
       valsa(0, b, 0, 4, 0.9);
       timp(43, 0, 0.12, 0.6);
       return { notas: out, solta: 0.2 };
@@ -5820,7 +10438,7 @@ function historia5(nome) {
       return { notas: out, solta: 0.3 };
     case "c5risca9": {
       const b = 0.5;
-      canta("clarinet", RODA, 0, b, 0.42, { pan: 0.1, solto: 0.08, verb: 0.45 });
+      canta("clarinet", RODA2, 0, b, 0.42, { pan: 0.1, solto: 0.08, verb: 0.45 });
       valsa(0, b, 0, 4, 0.8);
       [55, 58, 62].forEach((m, i) => harpa(m, i * 0.03, 0.2, 0.1 * i, 1.2));
       [70, 74, 77, 82].forEach((m, i) => harpa(m, 2.22 + i * 0.07, 0.17, 0.2 + i * 0.05, 0.8));
@@ -5833,7 +10451,7 @@ function historia5(nome) {
     // de pontinhos: a mesma roda na celesta, fria e muito lenta; à volta dela, um ponto aqui, outro ali, dos pés para cima. Não chega ao fim
     case "c5pontos": {
       let t = 0;
-      for (const [m, d] of RODA.slice(0, 6)) cel(m + 24, t, 0.27, 0.05), t += d * 0.66;
+      for (const [m, d] of RODA2.slice(0, 6)) cel(m + 24, t, 0.27, 0.05), t += d * 0.66;
       [79, 86, 82, 91, 87, 94, 89, 91, 96, 94].forEach((m, i) => cel(m, 0.17 + i * 0.147, 0.07 + i % 3 * 0.012, (i % 2 ? 1 : -1) * (0.2 + 0.05 * i)));
       long("contrabass", 43, 0.1, 6, 0.15, { fadeIn: 1, verb: 0.7 });
       pad("string_ensemble_1", [67, 70], 0.3, 6, 0.05, 1.4);
@@ -5842,7 +10460,7 @@ function historia5(nome) {
     // ══ ATO 3 · o corne-inglês, a trompa ══ cada vez mais depressa; os de antes, por baixo
     case "c5tamancos": {
       const b = 0.375;
-      canta("clarinet", RODA, 0, b, 0.38, { pan: 0.15, solto: 0.08, verb: 0.4 });
+      canta("clarinet", RODA2, 0, b, 0.38, { pan: 0.15, solto: 0.08, verb: 0.4 });
       valsa(0, b, 0, 4, 0.85);
       canta("cello", [[55, 3], [58, 3], [60, 3]], 0, b, 0.15, { pan: -0.3, solto: 0.05 });
       return { notas: out, solta: 0.35 };
@@ -5852,7 +10470,7 @@ function historia5(nome) {
       return { notas: out, solta: 0.3 };
     case "c5risca11": {
       const b = 0.24;
-      canta("english_horn", RODA, 0, b, 0.36, { oit: 1, pan: -0.15, solto: 0.05, verb: 0.35 });
+      canta("english_horn", RODA2, 0, b, 0.36, { oit: 1, pan: -0.15, solto: 0.05, verb: 0.35 });
       canta("clarinet", [[55, 3], [58, 1], [57, 1], [58, 1], [55, 1], [58, 1], [60, 1], [57, 3]], 0, b, 0.2, { pan: 0.3, solto: 0.05, verb: 0.35 });
       valsa(0, b, 0, 4, 0.85, 0.8);
       return { notas: out, solta: 0.08 };
@@ -5863,7 +10481,7 @@ function historia5(nome) {
     // a trompa, e o começo da roda a entrar nos outros, um por compasso; e os cinco dedos caem nas batidas
     case "c5risca12": {
       const b = 0.2958;
-      canta("french_horn", RODA, 0, b, 0.46, { pan: 0.1, solto: 0.05, verb: 0.5 });
+      canta("french_horn", RODA2, 0, b, 0.46, { pan: 0.1, solto: 0.05, verb: 0.5 });
       canta("english_horn", [[70, 1], [74, 1], [72, 1], [70, 3], [69, 3]], 3 * b, b, 0.17, { pan: -0.3, solto: 0.05 });
       canta("clarinet", [[63, 1], [67, 1], [65, 1], [66, 3]], 6 * b, b, 0.19, { pan: 0.35, solto: 0.05 });
       canta("cello", [[50, 1], [54, 1], [57, 1]], 9 * b, b, 0.24, { pan: -0.2, solto: 0.05 });
@@ -5877,10 +10495,10 @@ function historia5(nome) {
     // ══ ATO 4 · todos, a única vez ══ a parede não acaba. Para de repente, na nota antes da última
     case "c5recua": {
       const b = 0.4042;
-      canta("french_horn", RODA, 0, b, 0.52, { pan: 0.15, solto: 0.04, verb: 0.6 });
-      canta("english_horn", RODA, 0, b, 0.26, { oit: 1, pan: -0.25, solto: 0.04, verb: 0.55 });
-      canta("string_ensemble_1", RODA, 0, b, 0.34, { oit: 1, pan: 0, solto: 0.03, verb: 0.7 });
-      canta("flute", RODA, 0, b, 0.2, { oit: 2, pan: 0.3, solto: 0.05, verb: 0.6 });
+      canta("french_horn", RODA2, 0, b, 0.52, { pan: 0.15, solto: 0.04, verb: 0.6 });
+      canta("english_horn", RODA2, 0, b, 0.26, { oit: 1, pan: -0.25, solto: 0.04, verb: 0.55 });
+      canta("string_ensemble_1", RODA2, 0, b, 0.34, { oit: 1, pan: 0, solto: 0.03, verb: 0.7 });
+      canta("flute", RODA2, 0, b, 0.2, { oit: 2, pan: 0.3, solto: 0.05, verb: 0.6 });
       canta("cello", [[43, 3], [46, 1], [50, 1], [48, 1], [48, 3], [50, 1], [54, 1], [57, 1]], 0, b, 0.36, { pan: -0.2, solto: 0.04 });
       canta("clarinet", [[62, 3], [65, 3], [63, 1], [67, 1], [65, 1], [66, 3]], 0, b, 0.2, { pan: 0.35, solto: 0.04 });
       CHAO.forEach(([r, x, y], k) => {
@@ -5896,7 +10514,7 @@ function historia5(nome) {
     }
     // ══ ATO 5 · só a trompa e o giz ══ a roda, devagar; o fá sustenido acaba com o último risco, e não vem mais nada
     case "q5":
-      canta("french_horn", RODA.slice(0, 8), 0.02, 0.6, 0.34, { pan: 0.05, solto: 0.05, verb: 0.5 });
+      canta("french_horn", RODA2.slice(0, 8), 0.02, 0.6, 0.34, { pan: 0.05, solto: 0.05, verb: 0.5 });
       n(5.42, "french_horn", 54, 0.34, { fadeIn: 0.06, hold: 0.72, fadeOut: 0.14, verb: 0.4, pan: 0.05 });
       return { notas: out, solta: 0.09 };
     case "c5fica":
@@ -5917,7 +10535,7 @@ function historia5(nome) {
   return null;
 }
 
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/gizConto5.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/gizConto5.ts
 init_define_import_meta_env();
 var MAOS5 = [
   { toque: [0.24, 0.86, 0.085, 2900], corre: [0.3, 0.7, 1600, 0.36] },
@@ -5968,7 +10586,7 @@ var GIZ5 = {
 };
 var TROCA5 = { 11: [5e3, 3], 12: [2e3, 4] };
 
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/musicEscrivao.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/musicEscrivao.ts
 init_define_import_meta_env();
 var ESC_MODO = {
   longe: { v: 0.72, verb: 1.35 },
@@ -6017,7 +10635,7 @@ function trechoEscrivao(i, modo, capitulo) {
   return out.sort((x, y) => x.t - y.t);
 }
 
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/audio.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/audio.ts
 var FONTES = ["queda", "canal", "rio", "brilho", "bica", "sopro"];
 var FONTE_VOL = { queda: 0.36, canal: 0.2, rio: 0.2, brilho: 0.18, bica: 0.36, sopro: 0.23 };
 var rand = (a, b) => a + Math.random() * (b - a);
@@ -9110,27 +13728,29 @@ var Sfx = class {
     this.dbg(`fim7:${id}.${k}`);
     if (k === "comeca" || !this.f7) {
       this.fim7Larga(0.1);
-      this.f7 = { id, ar: { ...this.amb }, fila: [], soa: [], corta: [], dia: Infinity, ant: now };
+      this.f7 = { id, ar: { ...this.amb }, fila: [], soa: [], corta: [], dia: Infinity, ant: now, vez: {} };
       this.laneTo("game", 0, 0.4);
       this.laneTo("fim", 1, 0.02);
       if (id === "lancar" && k !== "pula") this.fundo7Liga(now);
     }
     this.fim7Inst(true);
     const f = this.f7;
+    const n = f.vez[k] = (f.vez[k] ?? -1) + 1;
     const cred = k === "creditos";
     const ar = cred ? id === "lancar" ? AR_FIM7.nao.fora : AR_FIM7.denovo.bate : k === "fim" ? AR_FIM7.denovo.bate : AR_FIM7[id][k];
     if (ar) f.ar = { ...f.ar, fogo: 0, fontes: void 0, dark: 0, semMusica: true, quiet: true, chapter: 7, ...ar };
     if (this.mode === 0) {
-      const T2 = k === "pula" ? { notas: [], corta: 0.5 } : k === "glifo" && id !== "lancar" ? { notas: fecho7(id, -1), corta: 0.7 } : k.startsWith("palavra") && id !== "lancar" ? { notas: fecho7(id, +k.slice(7)) } : k === "rolo" ? { notas: id === "lancar" ? creditosSecretos(v) : creditos7(id, v), corta: 1.2 } : trecho7(id, k);
+      const T2 = k === "pula" && id !== "lancar" ? { notas: [], corta: 0.5 } : k === "glifo" && id !== "lancar" ? { notas: fecho7(id, -1), corta: 0.7 } : k.startsWith("palavra") && id !== "lancar" ? { notas: fecho7(id, +k.slice(7)) } : k === "veredito" && id !== "lancar" ? { notas: veredito7(id, v), corta: 0.9 } : k === "rolo" ? id === "lancar" ? { notas: creditosSecretos(v) } : { notas: creditos7(id, v) } : k === "folha" || k === "ar" ? null : trecho7(id, k, n);
       if (T2?.corta) this.fim7Corta(T2.corta, now);
       if (T2?.notas.length) f.fila.push({ at: now + 0.02, i: 0, L: T2.notas });
       this.fim7Tick(now);
     }
     if (this.mode === 2) return;
     if (id === "lancar") {
-      if (k === "fundo") this.fundo7Vai(FUNDO7.racha, 0.5, 1.25);
-      else if (k === "batida") this.fundo7Vai(FUNDO7.batidas[Math.min(4, this.fundoN++)], 0.25, 1);
-      else if (k === "silencio" || k === "pula") this.fundo7Vai(0, 0.03, 0);
+      if (k === "mao.lanca") this.fundo7Vai(FUNDO7.racha, 0.9, 1.25);
+      else if (k === "cai") this.fundo7Vai(FUNDO7.batidas[Math.min(4, this.fundoN++)], 0.2, 1);
+      else if (k === "para" || k === "cala" || k === "parede" || k === "pula") this.fundo7Vai(0, 0.03, 0);
+      if (k === "cala") this.contoSeca(1);
       if (cred) f.dia = now + 1.5;
     }
     if (k === "corta") {
@@ -9139,7 +13759,7 @@ var Sfx = class {
       this.contoSeca(1.5);
     }
     if (k === "fim") f.dia = Infinity;
-    sonsFim7(this.mesa(), id, k, v, (g) => void (g && f.corta.push(g)));
+    sonsFim7(this.mesa(), id, k, v, (g) => void (g && f.corta.push(g)), n);
   }
   fundoN = 0;
   // o que soa some em `dur` s; o que ainda não soou já não soa
@@ -11450,7 +16070,7 @@ var Sfx = class {
   }
 };
 
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/audioRender.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/audioRender.ts
 async function renderAudio(secs, ops, sr = 48e3, dry = false) {
   const oac = new OfflineAudioContext(2, Math.ceil(secs * sr), sr);
   const s = new Sfx();
@@ -11676,7 +16296,7 @@ function wavB64(b) {
   return btoa(bin);
 }
 
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/rooms/c7som.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/rooms/c7som.ts
 var c7som_exports = {};
 __export(c7som_exports, {
   arDaDescida: () => arDaDescida,
@@ -11687,10 +16307,10 @@ __export(c7som_exports, {
 });
 init_define_import_meta_env();
 
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/node_modules/three/build/three.module.js
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/node_modules/three/build/three.module.js
 init_define_import_meta_env();
 
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/node_modules/three/build/three.core.js
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/node_modules/three/build/three.core.js
 init_define_import_meta_env();
 var REVISION = "187";
 var PCFShadowMap = 1;
@@ -21053,7 +25673,7 @@ if (typeof window !== "undefined") {
   }
 }
 
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/node_modules/three/build/three.module.js
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/node_modules/three/build/three.module.js
 var alphahash_fragment = "#ifdef USE_ALPHAHASH\n	if ( diffuseColor.a < getAlphaHashThreshold( vPosition ) ) discard;\n#endif";
 var alphahash_pars_fragment = "#ifdef USE_ALPHAHASH\n	const float ALPHA_HASH_SCALE = 0.05;\n	float hash2D( vec2 value ) {\n		return fract( 1.0e4 * sin( 17.0 * value.x + 0.1 * value.y ) * ( 0.1 + abs( sin( 13.0 * value.y + value.x ) ) ) );\n	}\n	float hash3D( vec3 value ) {\n		return hash2D( vec2( hash2D( value.xy ), value.z ) );\n	}\n	float getAlphaHashThreshold( vec3 position ) {\n		float maxDeriv = max(\n			length( dFdx( position.xyz ) ),\n			length( dFdy( position.xyz ) )\n		);\n		float pixScale = 1.0 / ( ALPHA_HASH_SCALE * maxDeriv );\n		vec2 pixScales = vec2(\n			exp2( floor( log2( pixScale ) ) ),\n			exp2( ceil( log2( pixScale ) ) )\n		);\n		vec2 alpha = vec2(\n			hash3D( floor( pixScales.x * position.xyz ) ),\n			hash3D( floor( pixScales.y * position.xyz ) )\n		);\n		float lerpFactor = fract( log2( pixScale ) );\n		float x = ( 1.0 - lerpFactor ) * alpha.x + lerpFactor * alpha.y;\n		float a = min( lerpFactor, 1.0 - lerpFactor );\n		vec3 cases = vec3(\n			x * x / ( 2.0 * a * ( 1.0 - a ) ),\n			( x - 0.5 * a ) / ( 1.0 - a ),\n			1.0 - ( ( 1.0 - x ) * ( 1.0 - x ) / ( 2.0 * a * ( 1.0 - a ) ) )\n		);\n		float threshold = ( x < ( 1.0 - a ) )\n			? ( ( x < a ) ? cases.x : cases.y )\n			: cases.z;\n		return clamp( threshold , 1.0e-6, 1.0 );\n	}\n#endif";
 var alphamap_fragment = "#ifdef USE_ALPHAMAP\n	diffuseColor.a *= texture2D( alphaMap, vAlphaMapUv ).g;\n#endif";
@@ -22349,4043 +26969,11 @@ var DATA = new Uint16Array([
   1183
 ]);
 
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/fundo.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/fundo.ts
 init_define_import_meta_env();
 
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/book/font.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/book/font.ts
 init_define_import_meta_env();
-
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/story/lexicon.ts
-init_define_import_meta_env();
-
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/story/lexicon.json
-var lexicon_default = [
-  {
-    id: "n0",
-    pt: "zero",
-    en: "zero",
-    fam: "numero",
-    cap: 1,
-    lote: 1,
-    g: {
-      F: "",
-      s: 0,
-      p: [],
-      ring: [
-        4
-      ],
-      big: [],
-      l: []
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "n1",
-    pt: "um",
-    en: "one",
-    fam: "numero",
-    cap: 1,
-    lote: 1,
-    g: {
-      F: "",
-      s: 0,
-      p: [
-        4
-      ],
-      ring: [],
-      big: [],
-      l: []
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "n2",
-    pt: "dois",
-    en: "two",
-    fam: "numero",
-    cap: 1,
-    lote: 1,
-    g: {
-      F: "",
-      s: 0,
-      p: [
-        0,
-        8
-      ],
-      ring: [],
-      big: [],
-      l: []
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "n3",
-    pt: "tr\xEAs",
-    en: "three",
-    fam: "numero",
-    cap: 1,
-    lote: 1,
-    g: {
-      F: "",
-      s: 0,
-      p: [
-        0,
-        4,
-        8
-      ],
-      ring: [],
-      big: [],
-      l: []
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "n4",
-    pt: "quatro",
-    en: "four",
-    fam: "numero",
-    cap: 1,
-    lote: 1,
-    g: {
-      F: "",
-      s: 0,
-      p: [
-        0,
-        2,
-        6,
-        8
-      ],
-      ring: [],
-      big: [],
-      l: []
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "n5",
-    pt: "cinco",
-    en: "five",
-    fam: "numero",
-    cap: 1,
-    lote: 1,
-    g: {
-      F: "",
-      s: 0,
-      p: [
-        0,
-        2,
-        4,
-        6,
-        8
-      ],
-      ring: [],
-      big: [],
-      l: []
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "todos",
-    pt: "todos",
-    en: "all",
-    fam: "numero",
-    cap: 1,
-    lote: 1,
-    g: {
-      F: "",
-      s: 0,
-      p: [
-        0,
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8
-      ],
-      ring: [],
-      big: [],
-      l: []
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "mais",
-    pt: "mais",
-    en: "more",
-    fam: "numero",
-    cap: 1,
-    lote: 1,
-    g: {
-      F: "",
-      s: 0,
-      p: [
-        1,
-        3,
-        4,
-        5,
-        7
-      ],
-      ring: [],
-      big: [],
-      l: []
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "menos",
-    pt: "menos",
-    en: "less",
-    fam: "numero",
-    cap: 1,
-    lote: 1,
-    g: {
-      F: "",
-      s: 0,
-      p: [
-        3,
-        4,
-        5
-      ],
-      ring: [],
-      big: [],
-      l: []
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "conf",
-    pt: "confirmado",
-    en: "confirmed",
-    fam: "marca",
-    cap: 1,
-    lote: 1,
-    g: {
-      F: "",
-      s: 0,
-      p: [
-        3,
-        4,
-        5
-      ],
-      ring: [],
-      big: [
-        4
-      ],
-      l: [
-        [
-          3,
-          5
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "boato",
-    pt: "boato",
-    en: "rumor",
-    fam: "marca",
-    cap: 1,
-    lote: 1,
-    g: {
-      F: "",
-      s: 0,
-      p: [
-        1,
-        3,
-        5
-      ],
-      ring: [],
-      big: [
-        1
-      ],
-      l: [
-        [
-          3,
-          5
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "mem",
-    pt: "mem\xF3ria (marca)",
-    en: "was true, no longer",
-    fam: "marca",
-    cap: 5,
-    lote: 1,
-    g: {
-      F: "",
-      s: 0,
-      p: [
-        3,
-        5,
-        7
-      ],
-      ring: [],
-      big: [
-        7
-      ],
-      l: [
-        [
-          3,
-          5
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "perg",
-    pt: "pergunta",
-    en: "question",
-    fam: "marca",
-    cap: 1,
-    lote: 1,
-    g: {
-      F: "",
-      s: 0,
-      p: [
-        0,
-        2,
-        3,
-        5
-      ],
-      ring: [],
-      big: [
-        0,
-        2
-      ],
-      l: [
-        [
-          3,
-          5
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "agente",
-    pt: "-dor (quem faz)",
-    en: "doer",
-    fam: "mod",
-    cap: 3,
-    lote: 1,
-    g: {
-      F: "",
-      s: 1,
-      p: [
-        1
-      ],
-      ring: [],
-      big: [],
-      l: []
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "resultado",
-    pt: "-do (o que foi feito)",
-    en: "done to",
-    fam: "mod",
-    cap: 3,
-    lote: 1,
-    g: {
-      F: "",
-      s: 1,
-      p: [
-        6,
-        8
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          6,
-          8
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "oposto",
-    pt: "o contr\xE1rio",
-    en: "opposite",
-    fam: "mod",
-    cap: 3,
-    lote: 1,
-    g: {
-      F: "",
-      s: 1,
-      p: [
-        0,
-        3
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          0,
-          3
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "muitos",
-    pt: "muitos",
-    en: "many",
-    fam: "mod",
-    cap: 1,
-    lote: 1,
-    g: {
-      F: "",
-      s: 1,
-      p: [
-        2,
-        5
-      ],
-      ring: [],
-      big: [],
-      l: []
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "lugar",
-    pt: "lugar de",
-    en: "place of",
-    fam: "mod",
-    cap: 4,
-    lote: 1,
-    g: {
-      F: "",
-      s: 1,
-      p: [
-        5,
-        7,
-        8
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          5,
-          8
-        ],
-        [
-          7,
-          8
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "acender",
-    pt: "acender",
-    en: "ignite",
-    fam: "verbo",
-    cap: 1,
-    lote: 1,
-    g: {
-      F: "",
-      s: 0,
-      p: [
-        1,
-        6,
-        8
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          1,
-          6
-        ],
-        [
-          1,
-          8
-        ],
-        [
-          6,
-          8
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "igual",
-    pt: "igual / pesar",
-    en: "equal / weigh",
-    fam: "verbo",
-    cap: 1,
-    lote: 1,
-    g: {
-      F: "",
-      s: 0,
-      p: [
-        0,
-        2,
-        6,
-        8
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          0,
-          2
-        ],
-        [
-          6,
-          8
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "denovo",
-    pt: "de novo",
-    en: "again",
-    fam: "verbo",
-    cap: 2,
-    lote: 1,
-    g: {
-      F: "",
-      s: 0,
-      p: [
-        0,
-        2,
-        6,
-        8
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          0,
-          2
-        ],
-        [
-          2,
-          6
-        ],
-        [
-          6,
-          8
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "trocar",
-    pt: "em vez de",
-    en: "instead of",
-    fam: "verbo",
-    cap: 3,
-    lote: 1,
-    g: {
-      F: "",
-      s: 0,
-      p: [
-        0,
-        2,
-        6,
-        8
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          0,
-          8
-        ],
-        [
-          2,
-          6
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "seguir",
-    pt: "ent\xE3o / seguir",
-    en: "then / follow",
-    fam: "verbo",
-    cap: 5,
-    lote: 1,
-    g: {
-      F: "",
-      s: 0,
-      p: [
-        1,
-        3,
-        5,
-        7
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          1,
-          5
-        ],
-        [
-          3,
-          5
-        ],
-        [
-          5,
-          7
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "atravessar",
-    pt: "atravessar / n\xE3o",
-    en: "cross / not",
-    fam: "verbo",
-    cap: 6,
-    lote: 1,
-    g: {
-      F: "",
-      s: 0,
-      p: [
-        1,
-        2,
-        6,
-        7
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          1,
-          7
-        ],
-        [
-          2,
-          6
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "ver",
-    pt: "ver",
-    en: "see",
-    fam: "verbo",
-    cap: 3,
-    lote: 1,
-    g: {
-      F: "",
-      s: 0,
-      p: [
-        1,
-        3,
-        4,
-        5,
-        7
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          1,
-          3
-        ],
-        [
-          1,
-          5
-        ],
-        [
-          3,
-          7
-        ],
-        [
-          5,
-          7
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "dizer",
-    pt: "dizer",
-    en: "say",
-    fam: "verbo",
-    cap: 1,
-    lote: 1,
-    g: {
-      F: "",
-      s: 0,
-      p: [
-        2,
-        4,
-        5,
-        8
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          2,
-          4
-        ],
-        [
-          4,
-          5
-        ],
-        [
-          4,
-          8
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "escrever",
-    pt: "escrever",
-    en: "write",
-    fam: "verbo",
-    cap: 1,
-    lote: 1,
-    g: {
-      F: "",
-      s: 0,
-      p: [
-        2,
-        3,
-        6
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          2,
-          6
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "ir",
-    pt: "ir",
-    en: "go",
-    fam: "verbo",
-    cap: 5,
-    lote: 1,
-    g: {
-      F: "",
-      s: 0,
-      p: [
-        1,
-        3,
-        5,
-        7
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          1,
-          3
-        ],
-        [
-          1,
-          5
-        ],
-        [
-          1,
-          7
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "vir",
-    pt: "vir",
-    en: "come",
-    fam: "verbo",
-    cap: 5,
-    lote: 1,
-    g: {
-      F: "",
-      s: 0,
-      p: [
-        1,
-        3,
-        5,
-        7
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          1,
-          7
-        ],
-        [
-          3,
-          7
-        ],
-        [
-          5,
-          7
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "pegar",
-    pt: "pegar",
-    en: "take",
-    fam: "verbo",
-    cap: 1,
-    lote: 1,
-    g: {
-      F: "",
-      s: 0,
-      p: [
-        0,
-        2,
-        7
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          0,
-          7
-        ],
-        [
-          2,
-          7
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "colocar",
-    pt: "colocar",
-    en: "place",
-    fam: "verbo",
-    cap: 2,
-    lote: 1,
-    g: {
-      F: "",
-      s: 0,
-      p: [
-        3,
-        4,
-        5,
-        7
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          3,
-          5
-        ],
-        [
-          4,
-          7
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "abrir",
-    pt: "abrir",
-    en: "open",
-    fam: "verbo",
-    cap: 1,
-    lote: 1,
-    g: {
-      F: "",
-      s: 0,
-      p: [
-        0,
-        2,
-        6,
-        8
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          0,
-          6
-        ],
-        [
-          2,
-          8
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "fechar",
-    pt: "fechar",
-    en: "close",
-    fam: "verbo",
-    cap: 6,
-    lote: 1,
-    g: {
-      F: "",
-      s: 0,
-      p: [
-        1,
-        2,
-        7,
-        8
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          1,
-          7
-        ],
-        [
-          2,
-          8
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "quebrar",
-    pt: "quebrar",
-    en: "break",
-    fam: "verbo",
-    cap: 6,
-    lote: 1,
-    g: {
-      F: "",
-      s: 0,
-      p: [
-        1,
-        4,
-        5,
-        8
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          1,
-          4
-        ],
-        [
-          4,
-          5
-        ],
-        [
-          5,
-          8
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "prender",
-    pt: "prender",
-    en: "bind",
-    fam: "verbo",
-    cap: 7,
-    lote: 1,
-    g: {
-      F: "",
-      s: 0,
-      p: [
-        1,
-        6,
-        7
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          1,
-          7
-        ],
-        [
-          6,
-          7
-        ]
-      ]
-    },
-    uso: "historia"
-  },
-  {
-    id: "dar",
-    pt: "dar",
-    en: "give",
-    fam: "verbo",
-    cap: 4,
-    lote: 1,
-    g: {
-      F: "",
-      s: 0,
-      p: [
-        3,
-        5,
-        8
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          3,
-          5
-        ],
-        [
-          5,
-          8
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "contar",
-    pt: "contar",
-    en: "count",
-    fam: "verbo",
-    cap: 2,
-    lote: 1,
-    g: {
-      F: "",
-      s: 0,
-      p: [
-        0,
-        1,
-        5,
-        6,
-        7
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          0,
-          6
-        ],
-        [
-          1,
-          7
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "julgar",
-    pt: "julgar",
-    en: "judge",
-    fam: "verbo",
-    cap: 2,
-    lote: 1,
-    g: {
-      F: "",
-      s: 0,
-      p: [
-        1,
-        3,
-        5,
-        7
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          1,
-          7
-        ],
-        [
-          3,
-          5
-        ]
-      ]
-    },
-    uso: "historia"
-  },
-  {
-    id: "querer",
-    pt: "querer",
-    en: "want",
-    fam: "verbo",
-    cap: 7,
-    lote: 1,
-    g: {
-      F: "",
-      s: 0,
-      p: [
-        4,
-        5,
-        6
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          4,
-          5
-        ],
-        [
-          4,
-          6
-        ]
-      ]
-    },
-    uso: "historia"
-  },
-  {
-    id: "ler",
-    pt: "ler",
-    en: "read",
-    fam: "verbo",
-    cap: 1,
-    lote: 1,
-    c: [
-      "escrever",
-      "oposto"
-    ],
-    uso: "puzzle"
-  },
-  {
-    id: "saber",
-    pt: "saber",
-    en: "know",
-    fam: "verbo",
-    cap: 3,
-    lote: 1,
-    c: [
-      "ver",
-      "conf"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "lembrar",
-    pt: "lembrar",
-    en: "remember",
-    fam: "verbo",
-    cap: 5,
-    lote: 1,
-    c: [
-      "ver",
-      "mem"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "esquecer",
-    pt: "esquecer",
-    en: "forget",
-    fam: "verbo",
-    cap: 5,
-    lote: 1,
-    c: [
-      "lembrar",
-      "oposto"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "mentir",
-    pt: "mentir",
-    en: "lie",
-    fam: "verbo",
-    cap: 1,
-    lote: 1,
-    c: [
-      "dizer",
-      "boato"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "escolher",
-    pt: "escolher",
-    en: "choose",
-    fam: "verbo",
-    cap: 4,
-    lote: 1,
-    c: [
-      "pegar",
-      "trocar"
-    ],
-    uso: "puzzle"
-  },
-  {
-    id: "libertar",
-    pt: "libertar",
-    en: "free",
-    fam: "verbo",
-    cap: 7,
-    lote: 1,
-    c: [
-      "prender",
-      "oposto"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "absolver",
-    pt: "absolver",
-    en: "absolve",
-    fam: "verbo",
-    cap: 7,
-    lote: 1,
-    c: [
-      "julgar",
-      "oposto"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "condenar",
-    pt: "condenar",
-    en: "condemn",
-    fam: "verbo",
-    cap: 7,
-    lote: 1,
-    c: [
-      "julgar",
-      "prender"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "brasa",
-    pt: "braseiro",
-    en: "brazier",
-    fam: "coisa",
-    cap: 1,
-    lote: 1,
-    g: {
-      F: "full",
-      s: 0,
-      p: [
-        3,
-        5,
-        7
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          3,
-          7
-        ],
-        [
-          5,
-          7
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "porta",
-    pt: "porta",
-    en: "door",
-    fam: "coisa",
-    cap: 1,
-    lote: 1,
-    g: {
-      F: "full",
-      s: 0,
-      p: [
-        1,
-        3,
-        5,
-        6,
-        8
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          1,
-          3
-        ],
-        [
-          1,
-          5
-        ],
-        [
-          3,
-          6
-        ],
-        [
-          5,
-          8
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "chao",
-    pt: "ch\xE3o",
-    en: "floor",
-    fam: "coisa",
-    cap: 1,
-    lote: 1,
-    g: {
-      F: "full",
-      s: 0,
-      p: [
-        6,
-        8
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          6,
-          8
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "placa",
-    pt: "placa",
-    en: "plate",
-    fam: "coisa",
-    cap: 2,
-    lote: 1,
-    g: {
-      F: "full",
-      s: 0,
-      p: [
-        4,
-        6,
-        8
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          6,
-          8
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "dado",
-    pt: "dado",
-    en: "die",
-    fam: "coisa",
-    cap: 1,
-    lote: 1,
-    g: {
-      F: "full",
-      s: 0,
-      p: [
-        0,
-        2,
-        4,
-        6,
-        8
-      ],
-      ring: [],
-      big: [],
-      l: []
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "giz",
-    pt: "giz",
-    en: "chalk",
-    fam: "coisa",
-    cap: 1,
-    lote: 1,
-    g: {
-      F: "full",
-      s: 0,
-      p: [
-        2,
-        6
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          2,
-          6
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "parede",
-    pt: "parede",
-    en: "wall",
-    fam: "coisa",
-    cap: 2,
-    lote: 1,
-    g: {
-      F: "full",
-      s: 0,
-      p: [
-        1,
-        7
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          1,
-          7
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "pedra",
-    pt: "pedra",
-    en: "stone",
-    fam: "coisa",
-    cap: 2,
-    lote: 1,
-    g: {
-      F: "full",
-      s: 0,
-      p: [
-        3,
-        5,
-        7
-      ],
-      ring: [],
-      big: [],
-      l: []
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "fogo",
-    pt: "fogo",
-    en: "fire",
-    fam: "coisa",
-    cap: 5,
-    lote: 1,
-    g: {
-      F: "full",
-      s: 0,
-      p: [
-        1,
-        6,
-        8
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          1,
-          6
-        ],
-        [
-          1,
-          8
-        ],
-        [
-          6,
-          8
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "luz",
-    pt: "luz",
-    en: "light",
-    fam: "coisa",
-    cap: 1,
-    lote: 1,
-    g: {
-      F: "full",
-      s: 0,
-      p: [
-        1,
-        3,
-        5,
-        7
-      ],
-      ring: [
-        4
-      ],
-      big: [],
-      l: []
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "livro",
-    pt: "livro",
-    en: "book",
-    fam: "coisa",
-    cap: 1,
-    lote: 1,
-    g: {
-      F: "full",
-      s: 0,
-      p: [
-        0,
-        1,
-        2,
-        6,
-        7,
-        8
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          0,
-          6
-        ],
-        [
-          1,
-          7
-        ],
-        [
-          2,
-          8
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "mesa",
-    pt: "mesa",
-    en: "table",
-    fam: "coisa",
-    cap: 1,
-    lote: 1,
-    g: {
-      F: "full",
-      s: 0,
-      p: [
-        0,
-        2,
-        6,
-        8
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          0,
-          2
-        ],
-        [
-          0,
-          6
-        ],
-        [
-          2,
-          8
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "espelho",
-    pt: "espelho",
-    en: "mirror",
-    fam: "coisa",
-    cap: 4,
-    lote: 1,
-    g: {
-      F: "full",
-      s: 0,
-      p: [
-        1,
-        2,
-        7
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          1,
-          7
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "chave",
-    pt: "chave",
-    en: "key",
-    fam: "coisa",
-    cap: 1,
-    lote: 1,
-    g: {
-      F: "full",
-      s: 0,
-      p: [
-        4,
-        7,
-        8
-      ],
-      ring: [
-        1
-      ],
-      big: [],
-      l: [
-        [
-          1,
-          4
-        ],
-        [
-          4,
-          7
-        ],
-        [
-          7,
-          8
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "altar",
-    pt: "altar",
-    en: "altar",
-    fam: "coisa",
-    cap: 4,
-    lote: 1,
-    g: {
-      F: "full",
-      s: 0,
-      p: [
-        3,
-        4,
-        5,
-        7
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          3,
-          5
-        ],
-        [
-          4,
-          7
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "agua",
-    pt: "\xE1gua",
-    en: "water",
-    fam: "coisa",
-    cap: 6,
-    lote: 1,
-    g: {
-      F: "full",
-      s: 0,
-      p: [
-        0,
-        2,
-        3,
-        4,
-        5
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          0,
-          3
-        ],
-        [
-          0,
-          4
-        ],
-        [
-          2,
-          4
-        ],
-        [
-          2,
-          5
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "poco",
-    pt: "po\xE7o",
-    en: "well",
-    fam: "coisa",
-    cap: 6,
-    lote: 1,
-    g: {
-      F: "full",
-      s: 0,
-      p: [
-        0,
-        2,
-        6,
-        8
-      ],
-      ring: [
-        4
-      ],
-      big: [],
-      l: []
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "caminho",
-    pt: "caminho",
-    en: "path",
-    fam: "coisa",
-    cap: 5,
-    lote: 1,
-    g: {
-      F: "full",
-      s: 0,
-      p: [
-        1,
-        6,
-        8
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          1,
-          6
-        ],
-        [
-          1,
-          8
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "trilho",
-    pt: "trilho",
-    en: "rail",
-    fam: "coisa",
-    cap: 5,
-    lote: 1,
-    g: {
-      F: "full",
-      s: 0,
-      p: [
-        0,
-        2,
-        3,
-        5,
-        6,
-        8
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          0,
-          6
-        ],
-        [
-          2,
-          8
-        ],
-        [
-          3,
-          5
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "ponte",
-    pt: "ponte",
-    en: "bridge",
-    fam: "coisa",
-    cap: 5,
-    lote: 1,
-    g: {
-      F: "full",
-      s: 0,
-      p: [
-        3,
-        5,
-        6,
-        8
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          3,
-          5
-        ],
-        [
-          3,
-          6
-        ],
-        [
-          5,
-          8
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "sala",
-    pt: "sala",
-    en: "room",
-    fam: "coisa",
-    cap: 1,
-    lote: 1,
-    g: {
-      F: "full",
-      s: 0,
-      p: [
-        0,
-        2,
-        6,
-        8
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          0,
-          2
-        ],
-        [
-          0,
-          6
-        ],
-        [
-          2,
-          8
-        ],
-        [
-          6,
-          8
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "sino",
-    pt: "sino",
-    en: "bell",
-    fam: "coisa",
-    cap: 1,
-    lote: 1,
-    g: {
-      F: "full",
-      s: 0,
-      p: [
-        1,
-        4,
-        6,
-        8
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          1,
-          4
-        ],
-        [
-          4,
-          6
-        ],
-        [
-          4,
-          8
-        ],
-        [
-          6,
-          8
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "voce",
-    pt: "voc\xEA",
-    en: "you",
-    fam: "ser",
-    cap: 1,
-    lote: 1,
-    g: {
-      F: "U",
-      s: 0,
-      p: [
-        4
-      ],
-      ring: [],
-      big: [],
-      l: []
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "alguem",
-    pt: "algu\xE9m",
-    en: "someone",
-    fam: "ser",
-    cap: 3,
-    lote: 1,
-    g: {
-      F: "U",
-      s: 0,
-      p: [
-        1
-      ],
-      ring: [],
-      big: [],
-      l: []
-    },
-    uso: "historia"
-  },
-  {
-    id: "contaveis",
-    pt: "os Cont\xE1veis",
-    en: "the Countables",
-    fam: "ser",
-    cap: 1,
-    lote: 1,
-    g: {
-      F: "U",
-      s: 0,
-      p: [
-        3,
-        4,
-        5
-      ],
-      ring: [],
-      big: [],
-      l: []
-    },
-    uso: "historia"
-  },
-  {
-    id: "eco",
-    pt: "eco",
-    en: "echo",
-    fam: "ser",
-    cap: 3,
-    lote: 1,
-    g: {
-      F: "U",
-      s: 0,
-      p: [],
-      ring: [
-        4
-      ],
-      big: [],
-      l: []
-    },
-    uso: "historia"
-  },
-  {
-    id: "escrivao",
-    pt: "o Escriv\xE3o",
-    en: "the Scribe",
-    fam: "ser",
-    cap: 1,
-    lote: 1,
-    c: [
-      "escrever",
-      "agente"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "juiz",
-    pt: "juiz",
-    en: "judge",
-    fam: "ser",
-    cap: 7,
-    lote: 1,
-    c: [
-      "julgar",
-      "agente"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "condenado",
-    pt: "condenado",
-    en: "condemned",
-    fam: "ser",
-    cap: 6,
-    lote: 1,
-    c: [
-      "condenar",
-      "resultado"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "boatodado",
-    pt: "o Boato (o dado)",
-    en: "the Rumor (the die)",
-    fam: "ser",
-    cap: 1,
-    lote: 1,
-    c: [
-      "dado",
-      "boato"
-    ],
-    uso: "puzzle"
-  },
-  {
-    id: "ninguem",
-    pt: "ningu\xE9m",
-    en: "no one",
-    fam: "ser",
-    cap: 3,
-    lote: 1,
-    c: [
-      "alguem",
-      "n0"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "verdade",
-    pt: "verdade",
-    en: "truth",
-    fam: "conceito",
-    cap: 1,
-    lote: 1,
-    g: {
-      F: "N",
-      s: 0,
-      p: [
-        3,
-        4,
-        5
-      ],
-      ring: [],
-      big: [
-        4
-      ],
-      l: [
-        [
-          3,
-          5
-        ]
-      ]
-    },
-    uso: "historia"
-  },
-  {
-    id: "mentira",
-    pt: "mentira",
-    en: "falsehood",
-    fam: "conceito",
-    cap: 3,
-    lote: 1,
-    g: {
-      F: "N",
-      s: 0,
-      p: [
-        1,
-        3,
-        5
-      ],
-      ring: [],
-      big: [
-        1
-      ],
-      l: [
-        [
-          3,
-          5
-        ]
-      ]
-    },
-    uso: "historia"
-  },
-  {
-    id: "duvida",
-    pt: "d\xFAvida",
-    en: "doubt",
-    fam: "conceito",
-    cap: 3,
-    lote: 1,
-    g: {
-      F: "N",
-      s: 0,
-      p: [
-        0,
-        2,
-        3,
-        5
-      ],
-      ring: [],
-      big: [
-        0,
-        2
-      ],
-      l: [
-        [
-          3,
-          5
-        ]
-      ]
-    },
-    uso: "historia"
-  },
-  {
-    id: "memoria",
-    pt: "mem\xF3ria",
-    en: "memory",
-    fam: "conceito",
-    cap: 5,
-    lote: 1,
-    g: {
-      F: "N",
-      s: 0,
-      p: [
-        3,
-        5,
-        7
-      ],
-      ring: [],
-      big: [
-        7
-      ],
-      l: [
-        [
-          3,
-          5
-        ]
-      ]
-    },
-    uso: "historia"
-  },
-  {
-    id: "acaso",
-    pt: "acaso",
-    en: "chance",
-    fam: "conceito",
-    cap: 3,
-    lote: 1,
-    g: {
-      F: "N",
-      s: 0,
-      p: [
-        0,
-        5,
-        7
-      ],
-      ring: [],
-      big: [],
-      l: []
-    },
-    uso: "historia"
-  },
-  {
-    id: "ordem",
-    pt: "ordem",
-    en: "order",
-    fam: "conceito",
-    cap: 1,
-    lote: 1,
-    g: {
-      F: "N",
-      s: 0,
-      p: [
-        0,
-        1,
-        2
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          0,
-          2
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "escolha",
-    pt: "escolha",
-    en: "choice",
-    fam: "conceito",
-    cap: 4,
-    lote: 1,
-    g: {
-      F: "N",
-      s: 0,
-      p: [
-        0,
-        2,
-        7
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          0,
-          7
-        ],
-        [
-          2,
-          7
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "tempo",
-    pt: "tempo",
-    en: "time",
-    fam: "conceito",
-    cap: 1,
-    lote: 1,
-    g: {
-      F: "N",
-      s: 0,
-      p: [
-        0,
-        2,
-        6,
-        8
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          0,
-          2
-        ],
-        [
-          0,
-          8
-        ],
-        [
-          2,
-          6
-        ],
-        [
-          6,
-          8
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "nome",
-    pt: "nome",
-    en: "name",
-    fam: "conceito",
-    cap: 2,
-    lote: 1,
-    g: {
-      F: "N",
-      s: 0,
-      p: [
-        3,
-        4,
-        5,
-        7
-      ],
-      ring: [],
-      big: [],
-      l: []
-    },
-    uso: "historia"
-  },
-  {
-    id: "crime",
-    pt: "crime",
-    en: "crime",
-    fam: "conceito",
-    cap: 2,
-    lote: 1,
-    g: {
-      F: "N",
-      s: 0,
-      p: [
-        0,
-        4,
-        8
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          0,
-          4
-        ],
-        [
-          4,
-          8
-        ]
-      ]
-    },
-    uso: "historia"
-  },
-  {
-    id: "sentenca",
-    pt: "senten\xE7a",
-    en: "sentence",
-    fam: "conceito",
-    cap: 1,
-    lote: 1,
-    g: {
-      F: "N",
-      s: 0,
-      p: [
-        0,
-        2,
-        3,
-        5,
-        6,
-        8
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          0,
-          2
-        ],
-        [
-          3,
-          5
-        ],
-        [
-          6,
-          8
-        ]
-      ]
-    },
-    uso: "historia"
-  },
-  {
-    id: "pena",
-    pt: "pena",
-    en: "penalty",
-    fam: "conceito",
-    cap: 2,
-    lote: 1,
-    g: {
-      F: "N",
-      s: 0,
-      p: [
-        0,
-        6,
-        8
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          0,
-          6
-        ],
-        [
-          6,
-          8
-        ]
-      ]
-    },
-    uso: "historia"
-  },
-  {
-    id: "medo",
-    pt: "medo",
-    en: "fear",
-    fam: "conceito",
-    cap: 4,
-    lote: 1,
-    g: {
-      F: "N",
-      s: 0,
-      p: [
-        1,
-        3,
-        5,
-        7
-      ],
-      ring: [],
-      big: [],
-      l: []
-    },
-    uso: "historia"
-  },
-  {
-    id: "liberdade",
-    pt: "liberdade",
-    en: "freedom",
-    fam: "conceito",
-    cap: 7,
-    lote: 1,
-    g: {
-      F: "N",
-      s: 0,
-      p: [
-        1,
-        6,
-        8
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          1,
-          6
-        ],
-        [
-          1,
-          8
-        ]
-      ]
-    },
-    uso: "historia"
-  },
-  {
-    id: "vida",
-    pt: "vida",
-    en: "life",
-    fam: "conceito",
-    cap: 6,
-    lote: 1,
-    g: {
-      F: "N",
-      s: 0,
-      p: [
-        3,
-        4,
-        5,
-        7
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          3,
-          4
-        ],
-        [
-          4,
-          5
-        ],
-        [
-          4,
-          7
-        ]
-      ]
-    },
-    uso: "historia"
-  },
-  {
-    id: "morte",
-    pt: "morte",
-    en: "death",
-    fam: "conceito",
-    cap: 6,
-    lote: 1,
-    g: {
-      F: "N",
-      s: 0,
-      p: [
-        1,
-        3,
-        5,
-        7
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          1,
-          7
-        ],
-        [
-          3,
-          5
-        ]
-      ]
-    },
-    uso: "historia"
-  },
-  {
-    id: "lei",
-    pt: "lei",
-    en: "law",
-    fam: "conceito",
-    cap: 7,
-    lote: 1,
-    g: {
-      F: "N",
-      s: 0,
-      p: [
-        0,
-        2,
-        3,
-        5,
-        6,
-        8
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          0,
-          6
-        ],
-        [
-          2,
-          8
-        ]
-      ]
-    },
-    uso: "historia"
-  },
-  {
-    id: "culpa",
-    pt: "culpa",
-    en: "guilt",
-    fam: "conceito",
-    cap: 7,
-    lote: 1,
-    g: {
-      F: "N",
-      s: 0,
-      p: [
-        4,
-        6,
-        7,
-        8
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          4,
-          7
-        ],
-        [
-          6,
-          8
-        ]
-      ]
-    },
-    uso: "historia"
-  },
-  {
-    id: "se",
-    pt: "se",
-    en: "if",
-    fam: "ligacao",
-    cap: 2,
-    lote: 1,
-    g: {
-      F: "R",
-      s: 0,
-      p: [
-        4
-      ],
-      ring: [],
-      big: [],
-      l: []
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "e",
-    pt: "e",
-    en: "and",
-    fam: "ligacao",
-    cap: 2,
-    lote: 1,
-    g: {
-      F: "R",
-      s: 0,
-      p: [
-        3,
-        5
-      ],
-      ring: [],
-      big: [],
-      l: []
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "com",
-    pt: "com",
-    en: "with",
-    fam: "ligacao",
-    cap: 4,
-    lote: 1,
-    g: {
-      F: "R",
-      s: 0,
-      p: [
-        3,
-        5
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          3,
-          5
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "ou",
-    pt: "ou",
-    en: "or",
-    fam: "ligacao",
-    cap: 4,
-    lote: 1,
-    g: {
-      F: "R",
-      s: 0,
-      p: [
-        1,
-        7
-      ],
-      ring: [],
-      big: [],
-      l: []
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "porque",
-    pt: "porque",
-    en: "because",
-    fam: "ligacao",
-    cap: 5,
-    lote: 1,
-    g: {
-      F: "R",
-      s: 0,
-      p: [
-        3,
-        4,
-        5
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          3,
-          4
-        ]
-      ]
-    },
-    uso: "historia"
-  },
-  {
-    id: "para",
-    pt: "para",
-    en: "toward",
-    fam: "ligacao",
-    cap: 5,
-    lote: 1,
-    g: {
-      F: "R",
-      s: 0,
-      p: [
-        1,
-        3,
-        5,
-        7
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          1,
-          5
-        ],
-        [
-          3,
-          5
-        ],
-        [
-          5,
-          7
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "sem",
-    pt: "sem",
-    en: "without",
-    fam: "ligacao",
-    cap: 6,
-    lote: 1,
-    c: [
-      "atravessar",
-      "com"
-    ],
-    uso: "puzzle"
-  },
-  {
-    id: "agora",
-    pt: "agora",
-    en: "now",
-    fam: "posicao",
-    cap: 1,
-    lote: 1,
-    g: {
-      F: "L",
-      s: 0,
-      p: [
-        4
-      ],
-      ring: [],
-      big: [],
-      l: []
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "antes",
-    pt: "antes",
-    en: "before",
-    fam: "posicao",
-    cap: 1,
-    lote: 1,
-    g: {
-      F: "L",
-      s: 0,
-      p: [
-        3
-      ],
-      ring: [],
-      big: [],
-      l: []
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "depois",
-    pt: "depois",
-    en: "after",
-    fam: "posicao",
-    cap: 1,
-    lote: 1,
-    g: {
-      F: "L",
-      s: 0,
-      p: [
-        5
-      ],
-      ring: [],
-      big: [],
-      l: []
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "sempre",
-    pt: "sempre",
-    en: "always",
-    fam: "posicao",
-    cap: 3,
-    lote: 1,
-    g: {
-      F: "L",
-      s: 0,
-      p: [
-        3,
-        5
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          3,
-          5
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "acima",
-    pt: "acima",
-    en: "above",
-    fam: "posicao",
-    cap: 5,
-    lote: 1,
-    g: {
-      F: "L",
-      s: 0,
-      p: [
-        1
-      ],
-      ring: [],
-      big: [],
-      l: []
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "abaixo",
-    pt: "abaixo",
-    en: "below",
-    fam: "posicao",
-    cap: 5,
-    lote: 1,
-    g: {
-      F: "L",
-      s: 0,
-      p: [
-        7
-      ],
-      ring: [],
-      big: [],
-      l: []
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "dentro",
-    pt: "dentro",
-    en: "inside",
-    fam: "posicao",
-    cap: 6,
-    lote: 1,
-    g: {
-      F: "L",
-      s: 0,
-      p: [],
-      ring: [
-        4
-      ],
-      big: [],
-      l: []
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "perto",
-    pt: "perto",
-    en: "near",
-    fam: "posicao",
-    cap: 5,
-    lote: 1,
-    g: {
-      F: "L",
-      s: 0,
-      p: [
-        3,
-        4
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          3,
-          4
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "longe",
-    pt: "longe",
-    en: "far",
-    fam: "posicao",
-    cap: 5,
-    lote: 1,
-    g: {
-      F: "L",
-      s: 0,
-      p: [
-        3,
-        5
-      ],
-      ring: [],
-      big: [],
-      l: []
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "nunca",
-    pt: "nunca",
-    en: "never",
-    fam: "posicao",
-    cap: 3,
-    lote: 1,
-    c: [
-      "atravessar",
-      "sempre"
-    ],
-    uso: "puzzle"
-  },
-  {
-    id: "fora",
-    pt: "fora",
-    en: "outside",
-    fam: "posicao",
-    cap: 6,
-    lote: 1,
-    c: [
-      "atravessar",
-      "dentro"
-    ],
-    uso: "puzzle"
-  },
-  {
-    id: "eu",
-    pt: "eu",
-    en: "I",
-    fam: "ser",
-    cap: 2,
-    lote: 2,
-    g: {
-      F: "U",
-      s: 0,
-      p: [
-        7
-      ],
-      ring: [],
-      big: [],
-      l: []
-    },
-    uso: "historia"
-  },
-  {
-    id: "ele",
-    pt: "ele / ela",
-    en: "he / she",
-    fam: "ser",
-    cap: 3,
-    lote: 2,
-    g: {
-      F: "U",
-      s: 0,
-      p: [
-        5
-      ],
-      ring: [],
-      big: [],
-      l: []
-    },
-    uso: "historia"
-  },
-  {
-    id: "nos",
-    pt: "n\xF3s",
-    en: "we",
-    fam: "ser",
-    cap: 3,
-    lote: 2,
-    g: {
-      F: "U",
-      s: 0,
-      p: [
-        4,
-        7
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          4,
-          7
-        ]
-      ]
-    },
-    uso: "historia"
-  },
-  {
-    id: "amigo",
-    pt: "amigo",
-    en: "friend",
-    fam: "ser",
-    cap: 4,
-    lote: 2,
-    g: {
-      F: "U",
-      s: 0,
-      p: [
-        3,
-        5
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          3,
-          5
-        ]
-      ]
-    },
-    uso: "historia"
-  },
-  {
-    id: "coisa",
-    pt: "coisa",
-    en: "thing",
-    fam: "coisa",
-    cap: 2,
-    lote: 2,
-    g: {
-      F: "full",
-      s: 0,
-      p: [
-        4
-      ],
-      ring: [],
-      big: [],
-      l: []
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "mundo",
-    pt: "mundo",
-    en: "world",
-    fam: "coisa",
-    cap: 5,
-    lote: 2,
-    c: [
-      "todos",
-      "coisa"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "casa",
-    pt: "casa",
-    en: "house",
-    fam: "coisa",
-    cap: 1,
-    lote: 2,
-    c: [
-      "sala",
-      "muitos"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "palavra",
-    pt: "palavra",
-    en: "word",
-    fam: "coisa",
-    cap: 3,
-    lote: 2,
-    c: [
-      "dizer",
-      "resultado"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "quem",
-    pt: "quem",
-    en: "who",
-    fam: "ser",
-    cap: 3,
-    lote: 2,
-    c: [
-      "alguem",
-      "perg"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "oque",
-    pt: "o qu\xEA",
-    en: "what",
-    fam: "coisa",
-    cap: 3,
-    lote: 2,
-    c: [
-      "coisa",
-      "perg"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "onde",
-    pt: "onde",
-    en: "where",
-    fam: "posicao",
-    cap: 3,
-    lote: 2,
-    c: [
-      "lugar",
-      "perg"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "porquep",
-    pt: "por qu\xEA",
-    en: "why",
-    fam: "ligacao",
-    cap: 3,
-    lote: 2,
-    c: [
-      "porque",
-      "perg"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "quando",
-    pt: "quando",
-    en: "when",
-    fam: "posicao",
-    cap: 3,
-    lote: 2,
-    c: [
-      "tempo",
-      "perg"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "primeiro",
-    pt: "primeiro",
-    en: "first",
-    fam: "qualidade",
-    cap: 2,
-    lote: 2,
-    g: {
-      F: "V",
-      s: 0,
-      p: [
-        1
-      ],
-      ring: [],
-      big: [],
-      l: []
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "ultimo",
-    pt: "\xFAltimo",
-    en: "last",
-    fam: "qualidade",
-    cap: 7,
-    lote: 2,
-    g: {
-      F: "V",
-      s: 0,
-      p: [
-        7
-      ],
-      ring: [],
-      big: [],
-      l: []
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "grande",
-    pt: "grande",
-    en: "big",
-    fam: "qualidade",
-    cap: 1,
-    lote: 2,
-    g: {
-      F: "V",
-      s: 0,
-      p: [
-        0,
-        2,
-        6,
-        8
-      ],
-      ring: [],
-      big: [],
-      l: []
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "pequeno",
-    pt: "pequeno",
-    en: "small",
-    fam: "qualidade",
-    cap: 1,
-    lote: 2,
-    g: {
-      F: "V",
-      s: 0,
-      p: [
-        4
-      ],
-      ring: [],
-      big: [],
-      l: []
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "novo",
-    pt: "novo",
-    en: "new",
-    fam: "qualidade",
-    cap: 3,
-    lote: 2,
-    g: {
-      F: "V",
-      s: 0,
-      p: [
-        1,
-        4
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          1,
-          4
-        ]
-      ]
-    },
-    uso: "historia"
-  },
-  {
-    id: "velho",
-    pt: "velho",
-    en: "old",
-    fam: "qualidade",
-    cap: 3,
-    lote: 2,
-    g: {
-      F: "V",
-      s: 0,
-      p: [
-        4,
-        7
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          4,
-          7
-        ]
-      ]
-    },
-    uso: "historia"
-  },
-  {
-    id: "bom",
-    pt: "bom",
-    en: "good",
-    fam: "qualidade",
-    cap: 4,
-    lote: 2,
-    g: {
-      F: "V",
-      s: 0,
-      p: [
-        2,
-        3,
-        7
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          2,
-          7
-        ],
-        [
-          3,
-          7
-        ]
-      ]
-    },
-    uso: "historia"
-  },
-  {
-    id: "mau",
-    pt: "mau",
-    en: "bad",
-    fam: "qualidade",
-    cap: 4,
-    lote: 2,
-    c: [
-      "bom",
-      "oposto"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "outro",
-    pt: "outro",
-    en: "other",
-    fam: "qualidade",
-    cap: 4,
-    lote: 2,
-    g: {
-      F: "V",
-      s: 0,
-      p: [
-        3,
-        5
-      ],
-      ring: [],
-      big: [],
-      l: []
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "vazio",
-    pt: "vazio",
-    en: "empty",
-    fam: "qualidade",
-    cap: 2,
-    lote: 2,
-    g: {
-      F: "V",
-      s: 0,
-      p: [],
-      ring: [
-        4
-      ],
-      big: [],
-      l: []
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "fazer",
-    pt: "fazer",
-    en: "do / make",
-    fam: "verbo",
-    cap: 2,
-    lote: 2,
-    g: {
-      F: "",
-      s: 0,
-      p: [
-        0,
-        2,
-        4,
-        8
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          0,
-          4
-        ],
-        [
-          2,
-          4
-        ],
-        [
-          4,
-          8
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "ter",
-    pt: "ter",
-    en: "have",
-    fam: "verbo",
-    cap: 4,
-    lote: 2,
-    g: {
-      F: "",
-      s: 0,
-      p: [
-        0,
-        4,
-        6
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          0,
-          4
-        ],
-        [
-          4,
-          6
-        ]
-      ]
-    },
-    uso: "historia"
-  },
-  {
-    id: "poder",
-    pt: "poder",
-    en: "can",
-    fam: "verbo",
-    cap: 4,
-    lote: 2,
-    g: {
-      F: "",
-      s: 0,
-      p: [
-        2,
-        4,
-        8
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          2,
-          4
-        ],
-        [
-          4,
-          8
-        ]
-      ]
-    },
-    uso: "historia"
-  },
-  {
-    id: "cair",
-    pt: "cair",
-    en: "fall",
-    fam: "verbo",
-    cap: 5,
-    lote: 2,
-    g: {
-      F: "",
-      s: 0,
-      p: [
-        2,
-        5,
-        7,
-        8
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          2,
-          5
-        ],
-        [
-          5,
-          8
-        ],
-        [
-          7,
-          8
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "voltar",
-    pt: "voltar",
-    en: "return",
-    fam: "verbo",
-    cap: 5,
-    lote: 2,
-    g: {
-      F: "",
-      s: 0,
-      p: [
-        1,
-        3,
-        5,
-        7
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          1,
-          3
-        ],
-        [
-          3,
-          5
-        ],
-        [
-          3,
-          7
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "ficar",
-    pt: "ficar",
-    en: "stay",
-    fam: "verbo",
-    cap: 3,
-    lote: 2,
-    g: {
-      F: "",
-      s: 0,
-      p: [
-        3,
-        5
-      ],
-      ring: [
-        4
-      ],
-      big: [],
-      l: [
-        [
-          3,
-          4
-        ],
-        [
-          4,
-          5
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "dever",
-    pt: "dever",
-    en: "must",
-    fam: "verbo",
-    cap: 7,
-    lote: 2,
-    c: [
-      "seguir",
-      "lei"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "ajudar",
-    pt: "ajudar",
-    en: "help",
-    fam: "verbo",
-    cap: 4,
-    lote: 2,
-    c: [
-      "dar",
-      "com"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "esperar",
-    pt: "esperar",
-    en: "wait",
-    fam: "verbo",
-    cap: 2,
-    lote: 2,
-    c: [
-      "ficar",
-      "depois"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "viver",
-    pt: "viver",
-    en: "live",
-    fam: "verbo",
-    cap: 6,
-    lote: 2,
-    c: [
-      "igual",
-      "vida"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "morrer",
-    pt: "morrer",
-    en: "die",
-    fam: "verbo",
-    cap: 6,
-    lote: 2,
-    c: [
-      "igual",
-      "morte"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "pensar",
-    pt: "pensar",
-    en: "think",
-    fam: "verbo",
-    cap: 3,
-    lote: 2,
-    c: [
-      "dizer",
-      "dentro"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "sentir",
-    pt: "sentir",
-    en: "feel",
-    fam: "verbo",
-    cap: 4,
-    lote: 2,
-    c: [
-      "pegar",
-      "dentro"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "lancar",
-    pt: "lan\xE7ar",
-    en: "throw / cast",
-    fam: "verbo",
-    cap: 3,
-    lote: 2,
-    c: [
-      "ir",
-      "dado"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "pousar",
-    pt: "pousar",
-    en: "land",
-    fam: "verbo",
-    cap: 2,
-    lote: 2,
-    c: [
-      "vir",
-      "chao"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "esperanca",
-    pt: "esperan\xE7a",
-    en: "hope",
-    fam: "conceito",
-    cap: 6,
-    lote: 2,
-    c: [
-      "querer",
-      "depois"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "tristeza",
-    pt: "tristeza",
-    en: "sadness",
-    fam: "conceito",
-    cap: 6,
-    lote: 2,
-    c: [
-      "vida",
-      "menos"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "alegria",
-    pt: "alegria",
-    en: "joy",
-    fam: "conceito",
-    cap: 6,
-    lote: 2,
-    c: [
-      "vida",
-      "mais"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "saudade",
-    pt: "saudade",
-    en: "longing",
-    fam: "conceito",
-    cap: 6,
-    lote: 2,
-    c: [
-      "memoria",
-      "querer"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "raiva",
-    pt: "raiva",
-    en: "anger",
-    fam: "conceito",
-    cap: 6,
-    lote: 2,
-    c: [
-      "fogo",
-      "medo"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "quente",
-    pt: "quente",
-    en: "hot",
-    fam: "qualidade",
-    cap: 2,
-    lote: 3,
-    g: {
-      F: "V",
-      s: 0,
-      p: [
-        1,
-        6,
-        8
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          1,
-          6
-        ],
-        [
-          1,
-          8
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "frio",
-    pt: "frio",
-    en: "cold",
-    fam: "qualidade",
-    cap: 2,
-    lote: 3,
-    c: [
-      "quente",
-      "oposto"
-    ],
-    uso: "puzzle"
-  },
-  {
-    id: "forte",
-    pt: "forte",
-    en: "strong",
-    fam: "qualidade",
-    cap: 5,
-    lote: 3,
-    g: {
-      F: "V",
-      s: 0,
-      p: [
-        1,
-        3,
-        5,
-        7
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          1,
-          7
-        ],
-        [
-          3,
-          5
-        ]
-      ]
-    },
-    uso: "historia"
-  },
-  {
-    id: "fraco",
-    pt: "fraco",
-    en: "weak",
-    fam: "qualidade",
-    cap: 5,
-    lote: 3,
-    c: [
-      "forte",
-      "oposto"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "escuro",
-    pt: "escuro",
-    en: "dark",
-    fam: "qualidade",
-    cap: 1,
-    lote: 3,
-    c: [
-      "luz",
-      "oposto"
-    ],
-    uso: "puzzle"
-  },
-  {
-    id: "som",
-    pt: "som",
-    en: "sound",
-    fam: "conceito",
-    cap: 3,
-    lote: 3,
-    g: {
-      F: "N",
-      s: 0,
-      p: [
-        2,
-        4,
-        5,
-        8
-      ],
-      ring: [],
-      big: [],
-      l: [
-        [
-          2,
-          4
-        ],
-        [
-          4,
-          5
-        ],
-        [
-          4,
-          8
-        ]
-      ]
-    },
-    uso: "puzzle"
-  },
-  {
-    id: "silencio",
-    pt: "sil\xEAncio",
-    en: "silence",
-    fam: "conceito",
-    cap: 3,
-    lote: 3,
-    c: [
-      "som",
-      "oposto"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "dia",
-    pt: "dia",
-    en: "day",
-    fam: "conceito",
-    cap: 3,
-    lote: 3,
-    c: [
-      "luz",
-      "tempo"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "noite",
-    pt: "noite",
-    en: "night",
-    fam: "conceito",
-    cap: 3,
-    lote: 3,
-    c: [
-      "escuro",
-      "tempo"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "segredo",
-    pt: "segredo",
-    en: "secret",
-    fam: "conceito",
-    cap: 4,
-    lote: 3,
-    c: [
-      "palavra",
-      "dentro"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "mestre",
-    pt: "mestre",
-    en: "master",
-    fam: "ser",
-    cap: 4,
-    lote: 3,
-    c: [
-      "saber",
-      "agente"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "pai",
-    pt: "pai",
-    en: "father",
-    fam: "ser",
-    cap: 4,
-    lote: 3,
-    c: [
-      "alguem",
-      "velho"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "filho",
-    pt: "filho",
-    en: "child",
-    fam: "ser",
-    cap: 4,
-    lote: 3,
-    c: [
-      "alguem",
-      "novo"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "achar",
-    pt: "achar",
-    en: "find",
-    fam: "verbo",
-    cap: 3,
-    lote: 3,
-    c: [
-      "ver",
-      "pegar"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "perder",
-    pt: "perder",
-    en: "lose",
-    fam: "verbo",
-    cap: 3,
-    lote: 3,
-    c: [
-      "achar",
-      "oposto"
-    ],
-    uso: "historia"
-  },
-  {
-    id: "ouvir",
-    pt: "ouvir",
-    en: "hear",
-    fam: "verbo",
-    cap: 3,
-    lote: 3,
-    c: [
-      "pegar",
-      "som"
-    ],
-    uso: "historia"
-  }
-];
-
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/story/lexicon.ts
-var WORDS = lexicon_default;
-var LEX = Object.fromEntries(WORDS.map((w) => [w.id, w]));
-function glyphsOf(id) {
-  const w = LEX[id];
-  if (!w) return [];
-  if (w.g) return [w.g];
-  return (w.c ?? []).flatMap(glyphsOf);
-}
-
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/book/font.ts
 var COMPOSED = {};
 var add = (base2, list, acc) => [...list].forEach((c, i) => COMPOSED[c] = [base2[i] ?? base2[0], acc]);
 add("aeiou", "\xE1\xE9\xED\xF3\xFA", "acute");
@@ -26400,14 +26988,14 @@ add("c", "\xE7", "cedil");
 add("C", "\xC7", "cedil");
 add("u", "\xFC", "uml");
 
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/palettes.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/palettes.ts
 init_define_import_meta_env();
 
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/fx.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/fx.ts
 init_define_import_meta_env();
 var fxEye = new Vector3();
 
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/fundo.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/fundo.ts
 var FIXED = [
   // o FOGO
   "#5a1a10",
@@ -26505,6 +27093,7 @@ var PALETTE_LEMBRA = [
   "#7c729c"
 ];
 var PALETTE_BRASEIRO = [...PALETTE_LEMBRA.filter((c) => !["#141b2a", "#263350", "#42557a", "#7088ac"].includes(c)), "#2e2350", "#3a2d66", "#6a559c"];
+var PALETTE_MAO = [...PALETTE_BRANCO, "#38221c", "#5e3c30", "#855a46", "#b07e62", "#d2a488", "#ecccb6"];
 function glyphSeq(words) {
   const out = [];
   words.forEach((w, i) => {
@@ -26514,250 +27103,22 @@ function glyphSeq(words) {
   return out;
 }
 
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/story/c7textos.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/rooms/c7escrita.ts
 init_define_import_meta_env();
 
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/i18n.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/firefx.ts
 init_define_import_meta_env();
 
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/story/config.ts
-init_define_import_meta_env();
-
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/story/store.ts
-init_define_import_meta_env();
-var import_react = __toESM(require_react(), 1);
-function createStore(initial) {
-  let state = initial;
-  const subs = /* @__PURE__ */ new Set();
-  return {
-    get: () => state,
-    set(next) {
-      const v = typeof next === "function" ? next(state) : next;
-      if (Object.is(v, state)) return;
-      state = v;
-      subs.forEach((f) => f());
-    },
-    subscribe(fn) {
-      subs.add(fn);
-      return () => {
-        subs.delete(fn);
-      };
-    }
-  };
-}
-
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/story/bootguard.ts
-init_define_import_meta_env();
-var K = "mdd-bootguard";
-var Q2 = typeof location !== "undefined" ? new URLSearchParams(location.search) : new URLSearchParams();
-var TEST = ["lab", "vitrine", "bench", "admin", "ir"].some((k) => Q2.has(k)) || Q2.get("seguro") === "0";
-var fails = 0;
-if (!TEST) {
-  try {
-    const j = JSON.parse(localStorage.getItem(K) ?? "null");
-    if (j && typeof j.t === "number" && Date.now() - j.t < 30 * 6e4) fails = (j.n ?? 0) + 1;
-    localStorage.setItem(K, JSON.stringify({ n: fails, t: Date.now() }));
-  } catch {
-  }
-}
-var done = TEST;
-var bootGuard = {
-  // a abertura anterior não terminou (ou ?seguro=1, para testar)
-  safe: Q2.get("seguro") === "1" || fails >= 1,
-  fails,
-  // a abertura terminou bem: a marca sai
-  ok() {
-    if (done) return;
-    done = true;
-    try {
-      localStorage.removeItem(K);
-    } catch {
-    }
-  }
-};
-
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/lang.ts
-init_define_import_meta_env();
-var T = (pt, en, es) => ({ pt, en, es });
-function guessLang() {
-  const l = (typeof navigator !== "undefined" ? navigator.language || "pt" : "pt").toLowerCase();
-  if (l.startsWith("pt")) return "pt";
-  if (l.startsWith("es")) return "es";
-  return "en";
-}
-
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/story/config.ts
-var KEY = "mdd-config-v1";
-var DEFAULT_KEYS = {
-  frente: "w",
-  tras: "s",
-  esquerda: "a",
-  direita: "d",
-  correr: "shift",
-  agir: "e",
-  posicionar: "g",
-  diario: "j",
-  reiniciar: "r"
-};
-var ACTION_LABEL = {
-  frente: T("Andar para a frente", "Move forward", "Avanzar"),
-  tras: T("Andar para tr\xE1s", "Move back", "Retroceder"),
-  esquerda: T("Andar para a esquerda", "Move left", "Moverse a la izquierda"),
-  direita: T("Andar para a direita", "Move right", "Moverse a la derecha"),
-  correr: T("Correr", "Run", "Correr"),
-  agir: T("Agir / recolher o dado", "Act / recall the die", "Actuar / recoger el dado"),
-  posicionar: T("Posicionar o dado", "Place the die", "Colocar el dado"),
-  diario: T("Abrir o caderno", "Open the notebook", "Abrir el cuaderno"),
-  reiniciar: T("Reiniciar a sala", "Restart the room", "Reiniciar la sala")
-};
-var COARSE_DEV = typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches;
-var DEFAULT_CONFIG = {
-  volMaster: 8,
-  volMusic: 6,
-  volSfx: 8,
-  // O PERFIL DO CELULAR (DESIGN.md §144): no celular (toque) a qualidade começa em "média" (menos luzes de verdade, sem oclusão de ambiente) e as
-  // sombras em "baixas" (uma chama com sombra, sem a sombra da luz principal da sala); no PC, tudo alto como sempre
-  quality: COARSE_DEV ? "media" : "alta",
-  shadows: COARSE_DEV ? "baixas" : "altas",
-  pixel: "medio",
-  brightness: 0,
-  fov: 95,
-  fpsCap: 0,
-  fullscreen: true,
-  // (Pedro, 15/12: também no celular; o 1º toque pede a tela cheia e, no Android, trava deitado)
-  mouseSens: 5,
-  touchSens: 5,
-  invertY: false,
-  vibration: true,
-  padSens: 5,
-  padInvertY: false,
-  padVibration: true,
-  keys: { ...DEFAULT_KEYS },
-  uiSize: 100,
-  textSpeed: "normal",
-  reduceFlash: false,
-  reduceMotion: false,
-  highContrast: false,
-  crosshair: true,
-  glyphNotes: false,
-  lang: guessLang(),
-  langChosen: false,
-  errReports: true,
-  imageAuto: 1
-};
-function load() {
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) {
-      const j = JSON.parse(raw);
-      if (!j.shadows && j.quality === "baixa") j.shadows = "desligadas";
-      if (!j.shadows && j.quality === "media") j.shadows = "medias";
-      if (COARSE_DEV && j.imageAuto !== 1) {
-        if ((j.quality ?? "alta") === "alta" && (j.shadows ?? "medias") === "medias") {
-          j.quality = "media";
-          j.shadows = "baixas";
-        }
-        j.imageAuto = 1;
-        try {
-          localStorage.setItem(KEY, JSON.stringify({ ...j }));
-        } catch {
-        }
-      }
-      return { ...DEFAULT_CONFIG, ...j, keys: { ...DEFAULT_KEYS, ...j.keys ?? {} } };
-    }
-    const a = Number(localStorage.getItem("mdd-audio"));
-    if (a === 1) return { ...DEFAULT_CONFIG, volMusic: 0 };
-    if (a === 2) return { ...DEFAULT_CONFIG, volMaster: 0 };
-  } catch {
-  }
-  return { ...DEFAULT_CONFIG, keys: { ...DEFAULT_KEYS } };
-}
-var firstConfig = (c) => bootGuard.safe ? { ...c, quality: "baixa", shadows: "desligadas" } : c;
-var configStore = createStore(firstConfig(load()));
-var BENCH = typeof location !== "undefined" && new URLSearchParams(location.search).has("bench");
-configStore.subscribe(() => {
-  if (BENCH || bootGuard.safe) return;
-  try {
-    localStorage.setItem(KEY, JSON.stringify(configStore.get()));
-  } catch {
-  }
-});
-var KEY_NAMES = {
-  " ": T("Espa\xE7o", "Space", "Espacio"),
-  shift: T("Shift", "Shift", "May\xFAs"),
-  control: T("Ctrl", "Ctrl", "Ctrl"),
-  alt: T("Alt", "Alt", "Alt"),
-  tab: T("Tab", "Tab", "Tab"),
-  enter: T("Enter", "Enter", "Intro"),
-  arrowup: T("Seta p/ cima", "Up arrow", "Flecha arriba"),
-  arrowdown: T("Seta p/ baixo", "Down arrow", "Flecha abajo"),
-  arrowleft: T("Seta esq.", "Left arrow", "Flecha izq."),
-  arrowright: T("Seta dir.", "Right arrow", "Flecha der."),
-  backspace: T("Apagar", "Backspace", "Retroceso")
-};
-
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/story/c7textos.ts
-var C7_DESCIDA = {
-  conta: 35,
-  // até onde o Contador conta (n5 n5, um a menos da conta redonda); se faltar muro, 11 (n1 n5). Nunca 5, 6 nem 7
-  parou: T("Parou de contar.", "He stopped counting.", "Dej\xF3 de contar."),
-  // só para quem olhou para ele (marco `contou7`)
-  mureta: T("Como no primeiro dia.", "Like the first day.", "Como el primer d\xEDa."),
-  // quando a vê, até a meia volta (marco `mureta7`)
-  // as oito coisas da volta que deixam no lugar a palavra que são; `prender` e `lei` são achados
-  coisas: ["porta", "mesa", "livro", "sino", "placa", "pedra", "prender", "lei"]
-};
-var C7_LINHAS = [
-  ["voce", "acender", "casa", "boato"],
-  ["pena", "igual", "crime", "boato"],
-  ["voce", "acender", "denovo", "boato"],
-  ["trocar", "alguem", "voce", "boato"],
-  ["sentenca", "seguir", "fogo", "boato"],
-  ["voce", "atravessar", "dizer", "atravessar", "boato"],
-  ["voce", "condenado"]
-];
-var C7_JUIZ = T("Era isto que a voz lia.", "This is what the voice was reading.", "Esto era lo que le\xEDa la voz.");
-var C7_PAREDE = {
-  frase: ["voce", "condenado"],
-  // e uma casa vazia
-  ordem: ["lancar", "casa"],
-  // embaixo, com as 21 gemas (`lancar casa conf` também vale: a marca cai primeiro)
-  mao: T("N\xE3o pesa nada. E n\xE3o solta.", "It weighs nothing. And it won't let go.", "No pesa nada. Y no suelta.")
-  // (a mão dela no giz, só na 1ª vez: marco `pergunta7`)
-};
-var C7_FINS = {
-  conf: { marca: ["conf"], dado: ["eu", "pousar"], pensa: T("Fico.", "I'm staying.", "Me quedo."), cinza: ["eu", "escrever", "mem"] },
-  nao: { marca: ["atravessar"], dado: ["voce", "ir"], pensa: T("\xC9 de manh\xE3.", "It's morning.", "Es de ma\xF1ana.") },
-  denovo: { marca: ["denovo"], dado: ["eu", "vir", "depois"], pensa: T("Sim.", "Yes.", "S\xED."), poco: [["voce", "viver", "perg"], ["eu", "dar", "dado"], ["voce", "ler"]] },
-  lancar: { marca: [] }
-  // nenhuma palavra: nem do dado, nem dele
-};
-var C7_FOLHA = T(
-  "Acordei embaixo da luz.\nDesta vez ningu\xE9m leu nada para mim.",
-  "I woke under the light.\nThis time no one read me anything.",
-  "Despert\xE9 debajo de la luz.\nEsta vez nadie me ley\xF3 nada."
-);
-var C7_CREDITOS = [
-  T("Um jogo da Cinco Riscos", "A game by Cinco Riscos", "Un juego de Cinco Riscos"),
-  T("A quem deixou os seus sons para qualquer um usar, obrigado.", "To everyone who left their sounds for anyone to use, thank you.", "A quienes dejaron sus sonidos para que cualquiera los use, gracias.")
-];
-
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/rooms/c7escrita.ts
-init_define_import_meta_env();
-
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/firefx.ts
-init_define_import_meta_env();
-
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/glyphcell.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/glyphcell.ts
 init_define_import_meta_env();
 var CELL = 96;
 var GLYPH_SIZE = CELL / 0.86 * 0.94;
 
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/rooms/c7escrita.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/rooms/c7escrita.ts
 var ss = MathUtils.smoothstep;
 var brancoEm = (d) => Math.pow(1 - ss(d, 21, 37), 1.5);
 
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/rooms/c7som.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/rooms/c7som.ts
 var ss2 = MathUtils.smoothstep;
 var lerp2 = MathUtils.lerp;
 var CAMPOS = ["windTone", "air", "trickle", "trickleNear", "dripBase", "dripFar", "bigDrips", "verbLP", "sizeK", "nearK", "caverna"];

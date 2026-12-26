@@ -89,7 +89,7 @@ export interface Painel {
   largura?: number; // (§223, o ábaco) a meia largura, quando ela não é a `span` (uma peça larga e baixa: enquadra-se pela que pedir mais)
   pick: number; // m: o toque vale para a casa mais perto, até esta distância
   alvos(): PainelAlvo[];
-  ativo(): boolean; // false = não se entra agora (a lousa adormecida, escondida)
+  ativo(dedo?: boolean): boolean; // false = não se entra agora (a lousa adormecida, escondida); `dedo` = pergunta-o um toque na própria lousa, e não a mira
   // (DESIGN.md §199, a porta-puzzle de «Ninguém em Casa») um painel de LIGAR PONTOS: o toque é da sala (o dado não vai até a casa); `i` = o
   // índice do alvo tocado em `alvos()`. E o aviso para entrar nele (sem ele, «Tocar a lousa»)
   // (§17 do cap. 4: a porta que mistura blocos que giram e palavras que se trocam) devolver `false` = este alvo é do dado: ele vai até lá, como sem `toque`

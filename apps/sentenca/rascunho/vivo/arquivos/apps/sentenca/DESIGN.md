@@ -14192,3 +14192,13 @@ O que ele disse: a mão «não tem dedos individuais» e «de vez em quando, vir
   com um estado só. Uma ligação `vertical` pode ter o seu próprio marco no mapa (`se`).
 - Para quem volta com o NÃO, a travessia do Escrivão na ponte não acontece.
 - **A conferência:** `tools/verify_c6_portoes.mjs` (a regra) e `tools/verify_c6_portoes_jogo.mjs` (jogado).
+
+## 312. Créditos curtos e o som do veredito (26/12, pedido do Pedro)
+
+O Pedro: «reduzir os créditos… mais orgânicos, porque tem muita escrita que às vezes embaralha»; «durante o veredito… fica muito silêncio… seria impactante ter um som».
+- **Créditos em páginas** (`ui/final/FinalScreen.tsx`, `PAGINAS`): cinco páginas curtas, uma de cada vez, ao lado do mural e nunca por cima dele; cada uma vem e vai como giz
+  (máscara, `--vem`/`--vai`). Os tempos estão em `story/final.ts`; ao todo ≈ 37 s (antes 90 a 106). Todos os autores continuam lá, com as licenças que pedem menção; a lista
+  inteira, com os links, fica em Créditos, na tela inicial. As páginas do autor e de quem testou aparecem sozinhas quando `AUTOR` e `TESTADORES` tiverem nomes.
+- **O veredito** está no meio da tela preta, maior, e o preto antes dele caiu para 1 s. O som começa com ele (`som('veredito', s)`, `music7.ts`, `veredito7`): a pancada quando o
+  nome entra, uma nota por palavra (a pergunta do Escrivão, que no jogo fica no ar), e a palavra do jogador responde, diferente em cada final. Os créditos seguem-se sem corte:
+  é uma peça só. Registro: `docs/cap7/som.md`.
