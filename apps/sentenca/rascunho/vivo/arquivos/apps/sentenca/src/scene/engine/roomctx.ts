@@ -394,6 +394,7 @@ export function createRoomCtx(cx: RoomCtxCtx) {
       },
       dark: () => cx.darkK,
       musica: (on) => cx.sfx.silence(on ? 0 : Infinity), // (§210)
+      musicaDoAltar: (ev, i, n) => cx.sfx.musicaDoAltar(ev, i, n), // (docs/cap6/som.md §17)
       temaEscrivao: (modo) => void (ctx.here() && cx.sfx.escrivao(modo)), // (docs/som_escrivao.md)
       shake: (k, secs = 0.3, hold = 0) => {
         cx.shakeK = k;

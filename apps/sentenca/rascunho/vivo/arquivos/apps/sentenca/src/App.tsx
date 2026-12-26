@@ -104,6 +104,7 @@ const A = {
   demoThanks: T('Obrigado por jogar a demo de SENTENÇA', 'Thank you for playing the SENTENÇA demo', 'Gracias por jugar la demo de SENTENÇA'), // (a VERSÃO DEMO, DESIGN.md §224; o nome do jogo não se traduz)
   contTitle: T('Continua no capítulo cinco', 'To be continued in chapter five', 'Continúa en el capítulo cinco'), // (o último capítulo que existe; DESIGN.md §280)
   contTitle6: T('Continua no capítulo seis', 'To be continued in chapter six', 'Continúa en el capítulo seis'), // (o mesmo, no alto do elevador de pedra: docs/cap5/puzzles.md §16)
+  contTitle7: T('Continua no capítulo sete', 'To be continued in chapter seven', 'Continúa en el capítulo siete'), // (o mesmo, atrás da porta da luz: docs/cap6/textos.md §17.9)
   contKeep: T('Continuar explorando', 'Keep exploring', 'Seguir explorando'),
   gemFound: T('Você achou todas as gemas escondidas.', 'You found every hidden gem.', 'Encontraste todas las gemas escondidas.'), // (só quando achou todas as do capítulo; narrador, DESIGN.md §161)
   gemsLeft: T('Ainda havia gemas escondidas pelo caminho.', 'There were still gems hidden along the way.', 'Aún quedaban gemas escondidas por el camino.'),
@@ -871,7 +872,7 @@ export default function App() {
         <div className={chCard ? 'done over-card' : 'done'}>
           {/* a tábua de pedra do kit (DESIGN.md §155) */}
           <DemoEnd
-            title={tx(DEMO ? A.demoThanks : complete.segue ? (complete.cap === 5 ? A.contTitle6 : A.contTitle) : A.demoEnd)}
+            title={tx(DEMO ? A.demoThanks : complete.segue ? (complete.cap === 6 ? A.contTitle7 : complete.cap === 5 ? A.contTitle6 : A.contTitle) : A.demoEnd)}
             text={complete.gem ? tx(A.gemFound) : tx(A.gemsLeft)}
             credits={tx(A.credits)}
             toTitle={tx(A.toTitle)}

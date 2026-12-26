@@ -307,6 +307,9 @@ JOGO6 = {  # a sala: (o nome no jogo, o giro, a origem no plano, a caixa local x
     '13': ('Nem Ninguém', 'N', (28.0, 142.0), (-6.0, 6.0, -12.0, 0.0), ('L', -6.0), ('R', -3.0)),
     # (passo curto; entra-se pelo LESTE, vindo da s13; sai-se pela parede do norte, para a s15; tudo no chão (-144))
     '14': ('Passo Curto', 'N', (10.7, 145.5), (-7.3, 7.3, -15.5, 0.0), ('B', 0.3), ('R', -9.5)),
+    # (vinte passos; entra-se pelo SUL, num patamar a +1 (-144), vindo da s14; a porta da luz fica na parede do norte, no chão (-145). A volta à s1 sai pela parede do
+    # leste, a +15 (-130), em z -13,5)
+    '15': ('Vinte Passos', 'N', (10.7, 126.0), (-7.3, 7.3, -16.0, 0.0), ('B', 3.8), ('F', 0.3)),
 }
 for k, (nm, d, (ox, oy), (lx0, lx1, lz0, lz1), (es, ea), (ns, na)) in JOGO6.items():
     r = C6[k]

@@ -1,14 +1,15 @@
 // O MODELO DA SALA 15 DO CAPÍTULO 6, «Vinte Passos» (só o PROJETO: não há sala ainda; docs/cap6/s15_projeto.md).
 //   node tools/vintepassos_modelo.mjs
 //
-// A ideia: cada degrau escrito diz «X EM VEZ DE Y», e quem passa por ele, a subir OU a descer, faz as pedras X e Y da porta trocarem de lugar. Por
-// isso subir e descer devolve sempre a porta igual. A porta pede a troca FOGO/ESCURO, que nenhuma frase da sala diz.
+// A ideia: cada arco escrito diz «X EM VEZ DE Y», e quem passa por baixo dele, a subir OU a descer, faz as pedras X e Y da porta trocarem de lugar.
+// Por isso subir e descer devolve sempre a porta igual. A porta pede a troca FOGO/ESCURO, que nenhuma frase da sala diz.
 //
 // O caminho: o patamar (a laje do CONFIRMADO) ·d1· o descanso ·d2· o alto. Voltar à laje com a porta diferente de como estava É o julgamento.
-//   d1  DIZER ✕ TEMPO  CONFIRMADO, com a lamparina apagada (no escuro o degrau não tem escrita: não diz nada)
-//   d2  TEMPO ✕ SINO   (sem marca)
-//   longe  TEMPO ✕ ESCURO CONFIRMADO, numa pedra onde ninguém pisa; uma calha polida vai do d1 até ela
-//   estela  FOGO ✕ SINO  (sem marca), no chão, ao pé da porta
+//   d1  o 1º arco: DIZER ✕ TEMPO CONFIRMADO, com a lamparina apagada (no escuro o arco não tem escrita: não diz nada)
+//   d2  o 2º arco: TEMPO ✕ SINO (sem marca)
+//   longe  o arco entaipado: TEMPO ✕ ESCURO CONFIRMADO; ninguém passa por ele; o chão polido do patamar vai do d1 até ele
+//   estela  FOGO ✕ SINO (sem marca), no chão, ao pé da porta
+// A FILA: a Casa ouve uma frase de cada vez (a do arco e, a seguir, a do pulso dela). Sem isso, quem corre fura o puzzle (provado embaixo).
 // Tudo o que as regras das faces deixam fazer está aqui, mesmo o que não serve (docs/REGRAS_FACES.md; engine/eco.ts, regras 1 a 5).
 const PAL = ['dizer', 'tempo', 'sino', 'escuro', 'fogo']; // as cinco que mudam; IR e VIR nunca saem do lugar
 const FAM = { dizer: 'verbo', tempo: 'conceito', sino: 'coisa', escuro: 'qualidade', fogo: 'coisa', pedra: 'coisa' };
@@ -40,9 +41,10 @@ function passa(s, k, o) {
   if (k === 0) {
     if (!s.f || s.d === 'NL' || (s.e === 'NL' && ecoVale)) return; // no escuro não diz nada
     troca(s, DI, TE);
+    // (dois rastros iguais, o do dado e o do eco: os pulsos chegam juntos e valem um só; engine/entao.ts, `mesmaChegada`)
     if (rastro(s)) {
-      const n = (s.d === 'R' ? 1 : 0) + (s.e === 'R' && s.d !== 'NO' ? 1 : 0);
-      for (let i = 0; i < n; i++) if (o.atraso) s.q = Math.min(2, s.q + 1); else longe(s);
+      if (o.atraso) s.q = Math.min(2, s.q + 1);
+      else longe(s);
     }
   } else {
     if (s.d === 'N2' || (s.e === 'N2' && ecoVale)) return;
@@ -83,7 +85,7 @@ function gestos(s, o) {
   }
   if (tem('Peso') && (s.p === 0 || o.pesoDeLonge)) for (let x = 0; x < 5; x++) if (livre('P' + x)) add('Peso em ' + PAL[x].toUpperCase(), (n) => (n.d = 'P' + x));
   if (tem('ENTÃO')) {
-    if (livre('R')) add('ENTÃO do d1 até a pedra de longe', (n) => (n.d = 'R'));
+    if (livre('R')) add('ENTÃO do d1 até o arco entaipado', (n) => (n.d = 'R'));
     if (livre('V')) add('ENTÃO ao contrário', (n) => (n.d = 'V'));
   }
   if (tem('Fogo') && !s.f && s.e !== 'NL') add('Fogo na lamparina', (n) => (n.f = 1));
@@ -171,6 +173,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   for (const [nome, o] of [
     ['o Peso posto na porta de cima da escada', { pesoDeLonge: true }],
     ['a estela alcançada de cima da escada', { estelaDeLonge: true }],
+    // (o 1º e o 3º casos são os que a construção tem de impedir)
     ['SEM a fila: o jogador anda enquanto o pulso corre', { atraso: 'longo' }],
     ['COM a fila: a Casa ouve uma frase de cada vez', { atraso: 'fila' }],
     ['os alcances de verdade (o d2 só se toca da escada; a estela, do chão)', { real: true }],
@@ -178,6 +181,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const r = varre(o).fins.get(alvoG);
     const falta = FACES.filter((x) => varre({ ...o, sem: [x] }).fins.has(alvoG));
     console.log(`  · ${nome}: ${r?.d} gestos; faces que passariam a sobrar: ${falta.join(', ') || 'nenhuma'}`);
+    if (o.real || o.atraso === 'fila') diz(!!r && !falta.length, 'aqui as seis faces têm de ser precisas');
   }
 
   // ── o que se vê e o que cada erro dá ──
@@ -185,22 +189,26 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const em = LUGARES.map((_, l) => PAL[g.indexOf(l)].toUpperCase());
     return `${em[0]} IR ${em[1]} VIR / ${em[2]} ${em[3]} ${em[4]}`;
   };
-  const corre = (nomes) => {
+  const corre = (nomes, o = {}) => {
     let s = inicio({});
     const vistas = [];
     for (const nm of nomes) {
-      const g = gestos(s, {}).find(([a]) => a === nm);
+      const g = gestos(s, o).find(([a]) => a === nm);
       if (!g) return { falta: nm };
       s = g[1];
       vistas.push([nm, texto(s.g)]);
     }
     return { s, vistas, j: julga(s) };
   };
-  const [PE, DN, FG, RA, T1, T2, S1, S2, RE, N2, D2, D1] = ['Peso em DIZER', 'recolhe com DE NOVO', 'Fogo na lamparina', 'ENTÃO do d1 até a pedra de longe', 'Troca: marca SINO (d2)', 'Troca com FOGO (estela)', 'sobe o d1', 'sobe o d2', 'recolhe', 'NÃO no d2', 'desce o d2', 'desce o d1'];
+  const [PE, DN, FG, RA, T1, T2, S1, S2, RE, N2, D2, D1] = ['Peso em DIZER', 'recolhe com DE NOVO', 'Fogo na lamparina', 'ENTÃO do d1 até o arco entaipado', 'Troca: marca SINO (d2)', 'Troca com FOGO (estela)', 'sobe o d1', 'sobe o d2', 'recolhe', 'NÃO no d2', 'desce o d2', 'desce o d1'];
   const certa = [PE, DN, FG, T1, T2, RA, S1, S2, RE, N2, D2, RE, RA, D1];
   console.log('A solução, com a porta a cada passo (começo: ' + texto(COMECO) + '):');
   for (const [a, b] of corre(certa).vistas) console.log(`    ${a.padEnd(34)} ${b}`);
   diz(corre(certa).j === 'abre', 'a solução escrita abre a porta');
+  // (a ordem do docs/cap6/s15_projeto.md §5, com os alcances de verdade, e a mesma ideia com a riscada na subida)
+  const [M1, M2] = ['Troca: marca FOGO (estela)', 'Troca com SINO (d2)'];
+  diz(corre([PE, DN, M1, FG, RA, S1, RE, M2, S2, N2, D2, RE, RA, D1], { real: true }).j === 'abre', 'a ordem do projeto, com os alcances de verdade, abre a porta');
+  diz(corre([PE, DN, M1, FG, RA, S1, RE, M2, N2, S2, RE, D2, RA, D1], { real: true }).j === 'abre', 'riscando na subida em vez de na descida, também abre');
   console.log('Os erros prováveis (a porta ao voltar à laje):');
   for (const [nome, seq] of [
     ['só subir e descer', [S1, S2, D2, D1]],

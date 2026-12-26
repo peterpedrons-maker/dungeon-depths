@@ -11,6 +11,7 @@ import { phrase2, type Note2 } from './music2';
 import { phrase3, PROG3 } from './music3';
 import { phrase4, PROG4 } from './music4';
 import { phrase5 } from './music5';
+import { fileira6, volta6 } from './music6';
 import { proPhrase, type ProSecao } from './musicPrologo';
 import { CONTO_INST, deixaConto, instDoConto } from './musicConto';
 import { ESC_MODO, ESC_TRECHO, trechoEscrivao, type ModoEscrivao } from './musicEscrivao';
@@ -389,7 +390,7 @@ interface Inst {
   bufs: Map<number, AudioBuffer>;
 }
 // as duas músicas têm cada uma a sua "faixa" (seco, reverberação e eco), com volume próprio: uma some enquanto a outra entra
-type LaneName = 'game' | 'title' | 'pro' | 'esc' | 'nota'; // ('pro' = o prólogo em mural, §238; 'esc' = o tema do Escrivão; 'nota' = a nota do cartão do cap. 6, docs/cap6/som.md)
+type LaneName = 'game' | 'title' | 'pro' | 'esc' | 'nota' | 'volta'; // ('volta' = a do último altar do cap. 6, music6.ts) ('pro' = o prólogo em mural, §238; 'esc' = o tema do Escrivão; 'nota' = a nota do cartão do cap. 6, docs/cap6/som.md)
 interface Lane {
   dry: GainNode;
   verb: GainNode;
@@ -890,7 +891,7 @@ export class Sfx {
       echo.connect(this.mDelay);
       return { dry, verb, echo };
     };
-    this.lanes = { game: lane(), title: lane(), pro: lane(), esc: lane(), nota: lane() };
+    this.lanes = { game: lane(), title: lane(), pro: lane(), esc: lane(), nota: lane(), volta: lane() };
     // (docs/som_escrivao.md) entre a faixa do jogo e a mesa, um volume só do tema do Escrivão: a música recua e volta por aqui, e as frases dela seguem o
     // relógio delas por baixo, sem saber (o `laneTo` do jogo e este não se atropelam)
     const { game } = this.lanes;
@@ -4522,6 +4523,7 @@ export class Sfx {
     if (this.mode !== 0) return;
     this.titleMusic(now);
     this.gameMusic(now);
+    this.voltaTick(now);
     this.escTick(now);
   }
 
@@ -4612,7 +4614,8 @@ export class Sfx {
     if (this.real) this.ch2Inst(this.musicScene === 'game' ? musicCh(this.l2 ? this.phraseCh : (this.amb.chapter ?? 1)) : 0);
     if (this.musicScene !== 'game' || !this.inst.cello || this.inst.cello.bufs.size === 0) return;
     const g = this.gm;
-    if (this.amb.semMusica) {
+    if (this.amb.semMusica || this.amb.chapter === 6) {
+      // (o capítulo 6 só tem a música do último altar, que tem a sua faixa: sem isto, uma sala dele com `semMusica: false` tocaria a do 5, por cima dela)
       // (uma sala em que o silêncio é a cena: a frase sai por baixo em uns 4 s, e a próxima só vem um tempo depois de o jogador sair dali)
       if (g.st !== 'rest') this.laneTo('game', 0, 1.3, now);
       g.st = 'rest';
@@ -4769,6 +4772,51 @@ export class Sfx {
     this.echoTime(0.52);
     // volta devagar: ~10 s até o volume cheio
     this.laneTo('game', 1, 3.5);
+  }
+
+  // ── A MÚSICA DO ÚLTIMO ALTAR DO CAPÍTULO 6 (music6.ts; docs/cap6/som.md §17) ──
+  // A sala dá as deixas: `fileira` (a fileira i de n saiu da parede: a nota dela toca NESTE instante) e `abre` (a fresta alarga: a peça segue sozinha até o fim dela). Tem a sua
+  // faixa: a regra do capítulo (`semMusica`) continua a calar a música de sempre. Acaba uma vez só, no fim escrito, ou se desfaz se o jogador sai do capítulo ou volta à tela inicial
+  private voltaV = { on: false, chao: -9, at: 0, i: 0, notas: null as Note2[] | null, soa: [] as NoteHandle[] };
+  musicaDoAltar(ev: 'fileira' | 'abre', i = 0, n = 20) {
+    const V = this.voltaV;
+    if (!this.ac || this.mode !== 0 || this.musicScene !== 'game') return;
+    const now = this.ac.currentTime;
+    if (!V.on || (ev === 'fileira' && i === 0)) {
+      Object.assign(V, { on: true, chao: -9, notas: null, i: 0 });
+      this.echoTime(0.8); // (duas fileiras)
+      this.laneTo('volta', 1, 0.01);
+    }
+    if (ev === 'abre') {
+      if (V.notas) return;
+      Object.assign(V, { notas: volta6().notes, i: 0, at: now + 0.03 });
+      return this.voltaTick(now);
+    }
+    const f = fileira6(i, n, now - V.chao);
+    if (f.arco) V.chao = now;
+    for (const q of f.notes) this.voltaNota(q, now + 0.01 + q.t);
+  }
+  private voltaNota(q: Note2, t: number) {
+    const h = this.note(q.inst, q.midi, t, q.vol, { ...q.o, lane: 'volta' });
+    if (h) this.voltaV.soa.push(h);
+  }
+  private voltaTick(now: number) {
+    const V = this.voltaV;
+    if (!V.on) return;
+    if ((this.amb.chapter ?? 1) !== 6 || this.musicScene !== 'game') {
+      V.on = false;
+      V.notas = null;
+      this.laneTo('volta', 0, 1.3);
+      for (const h of V.soa) if (h.t > now + 0.3) h.s.stop(h.t); // (o que ia soar já não soa)
+      V.soa = [];
+      return;
+    }
+    V.soa = V.soa.filter((h) => h.t > now - 0.1);
+    const L = V.notas;
+    if (!L) return;
+    if (V.i < L.length && V.at + L[V.i].t < now - 0.5) V.at = now + 0.2 - L[V.i].t; // (a música esteve desligada: segue daqui)
+    while (V.i < L.length && V.at + L[V.i].t < now + 1) this.voltaNota(L[V.i], V.at + L[V.i++].t);
+    if (V.i >= L.length) V.on = false; // (o fim está escrito: as últimas notas se apagam sozinhas)
   }
 
   // o fim de uma frase da música do jogo, ou a saída por um puzzle resolvido

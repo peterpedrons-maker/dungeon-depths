@@ -16,7 +16,7 @@ import { HISTORIA1, HISTORIA1_TITULO, HISTORIA2, HISTORIA2_TITULO } from './c4co
 import { HISTORIA3, HISTORIA3_BALAO1, HISTORIA3_BALAO2, HISTORIA3_TITULO } from './c5contador';
 import { C5_LICENCA, C5_SOFA } from './c5textos';
 import { HISTORIA4, HISTORIA4_PAREDE, HISTORIA4_TITULO } from './c6contador';
-import { C6_LIMIAR, C6_VARAL } from './c6textos';
+import { C6_LIMIAR, C6_PASSOS, C6_VARAL } from './c6textos';
 import type { Flag } from './progress';
 
 export interface ConvPart {
@@ -218,6 +218,16 @@ export const CONVERSAS: Conv[] = [
   },
   // «Depois de Você»: a última fala do Escrivão para ele (docs/cap6/textos.md §16.6; rooms/limiarCena.ts)
   { id: 'limiar', cap: 6, lugar: 'Passo Curto', depois: false, parts: [{ id: 'limiar-a', sala: 'Passo Curto', falas: [C6_LIMIAR.fala] }] },
+  // o último altar: o que o dado diz antes de entrar (na volta não diz nada) e, no lugar da palavra nova, a linha 6 (docs/cap6/textos.md §17.8). A linha não é uma fala:
+  // a sala chama `diary.hearTalk(C6_PASSOS.linha, 'Vinte Passos')` quando ela se lê
+  {
+    id: 'silencio',
+    cap: 6,
+    lugar: 'Vinte Passos',
+    depois: false,
+    marco: 'cap6',
+    parts: [{ id: 'silencio-a', sala: 'Vinte Passos', falas: C6_PASSOS.dado }, { id: 'silencio-b', sala: 'Vinte Passos', falas: [C6_PASSOS.linha] }],
+  },
 ];
 
 // «Sala 4 · O Fio de Fogo» → «O Fio de Fogo»

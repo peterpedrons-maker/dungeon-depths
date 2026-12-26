@@ -1,0 +1,216 @@
+// O QUE VEM DEPOIS DA PORTA da s15 (docs/cap6/puzzles.md §16.8; docs/cap6/textos.md §17.7), em forma simples: OS VINTE LANCES que saem da parede escrita e sobem os 15 m até à
+// fresta, e a VOLTA à s1 por ela (a abertura nesta sala, o corredor de 4 m; a abertura do lado da s1 é a de c6papelempe.ts, com o mesmo marco `cap6`).
+// Os lances encostam-se a três paredes da metade do norte: a de trás do muro (1 a 4), a do oeste (5 a 8) e a do norte (9 a 20, por cima da porta da luz, a 12 m). Cada um tem a
+// altura da sua fileira (0,75 m) e leva na frente a frase dela. 38 graus.
+import * as THREE from 'three';
+import type { CorridorDress } from '../connector';
+import type { Kit } from '../kit';
+import type { Box, Rect } from '../types';
+import { FIADA, folhaDaParede, fraseDaFileira } from './c6parede';
+import { enfeite } from './c6arte';
+import { mats6 } from './c6kit';
+
+const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+export interface SalaEscada {
+  n: number; // vinte
+  corre: number; // o comprimento de cada lance (m)
+  degraus: number; // por lance
+  beira: number; // a altura da beira de fora
+  tramos: { lances: number[]; eixo: string; de: number; dir: number; dentro: number; fora: number }[]; // `dentro` = a parede; `fora` = a beira
+  patamares: { depois: number; rect: number[]; y: number }[];
+}
+interface Piso {
+  r: [number, number, number, number];
+  y: number;
+  k: number; // o lance dele
+}
+
+export function osVinteLances(kit: Kit, S: SalaEscada, chao: THREE.Material) {
+  const pisos: Piso[] = [];
+  const caixas: { b: Box; k: number; y0: number; y1: number }[] = [];
+  const barras: { r: Rect; k: number }[] = [];
+  const lances: { k: number; meio: THREE.Vector3 }[] = [];
+  const pos: number[] = [];
+  const nor: number[] = [];
+  const kk: number[] = [];
+  const dd: number[] = [];
+  const letras = { pos: [] as number[], uv: [] as number[], kk: [] as number[], dd: [] as number[] };
+  const F = folhaDaParede();
+  // um bloco do lance `k`; recolhido, está achatado contra a parede (`plano` no eixo `e`)
+  const bloco = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, k: number, e: 'x' | 'z', plano: number) => {
+    const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0).toNonIndexed();
+    const p = g.attributes.position;
+    const n = g.attributes.normal;
+    for (let i = 0; i < p.count; i++) {
+      const v = V(p.getX(i) + (x0 + x1) / 2, p.getY(i) + (y0 + y1) / 2, p.getZ(i) + (z0 + z1) / 2);
+      pos.push(v.x, v.y, v.z);
+      nor.push(n.getX(i), n.getY(i), n.getZ(i));
+      kk.push(k);
+      dd.push(e === 'x' ? v.x - plano : 0, 0, e === 'z' ? v.z - plano : 0);
+    }
+    g.dispose();
+  };
+  for (const T of S.tramos) {
+    const e = T.eixo === 'x' ? 'z' : 'x'; // (corre em x: sai da parede em z)
+    T.lances.forEach((k, i) => {
+      const yb = (k - 1) * FIADA;
+      const c = (u: number) => T.de + T.dir * (i * S.corre + u);
+      const ret = (u0: number, u1: number, a: number, b: number): [number, number, number, number] => {
+        const [p, q] = [Math.min(c(u0), c(u1)), Math.max(c(u0), c(u1))];
+        const [m, n] = [Math.min(a, b), Math.max(a, b)];
+        return T.eixo === 'x' ? [p, m, q, n] : [m, p, n, q];
+      };
+      const passo = S.corre / S.degraus;
+      for (let j = 0; j < S.degraus; j++) {
+        const y = +(yb + (FIADA / S.degraus) * (j + 1)).toFixed(4);
+        const r = ret(j * passo, (j + 1) * passo, T.dentro, T.fora);
+        pisos.push({ r, y, k });
+        bloco(r[0], yb - 0.1, r[1], r[2], y, r[3], k, e, T.dentro);
+        caixas.push({ b: { min: V(r[0], -500, r[1]), max: V(r[2], -499.9, r[3]) }, k, y0: yb - 0.1, y1: y });
+      }
+      // a beira de fora
+      const s = Math.sign(T.fora - T.dentro);
+      const b = ret(0, S.corre, T.fora - s * 0.12, T.fora);
+      bloco(b[0], yb - 0.1, b[1], b[2], yb + FIADA + S.beira, b[3], k, e, T.dentro);
+      caixas.push({ b: { min: V(b[0], -500, b[1]), max: V(b[2], -499.9, b[3]) }, k, y0: yb - 0.1, y1: yb + FIADA + S.beira });
+      barras.push({ r: [...b, yb + FIADA + 0.9, yb + 0.3], k });
+      // (quem está no chão não entra por baixo dos primeiros; quem está em cima deles não é barrado)
+      const inteiro = ret(0, S.corre, T.dentro, T.fora);
+      if (yb > 0.5) barras.push({ r: [...inteiro, yb - 0.15, yb - 1.4], k });
+      const [x, z] = [(inteiro[0] + inteiro[2]) / 2, (inteiro[1] + inteiro[3]) / 2];
+      lances.push({ k, meio: V(x, yb + FIADA, z) });
+      // a frase da fileira, inteira, na face de fora
+      const li = F.linha.get(fraseDaFileira(k).join())!;
+      const larg = F.cheio[li];
+      const h = Math.min(0.42, ((S.corre - 0.08) / (larg * F.periodo[li])) * 0.54);
+      const w = (h / 0.54) * larg * F.periodo[li];
+      const v0 = 1 - (li + 1) / 8;
+      // (`w` da esquerda para a direita de quem lê, de fora)
+      const dirL = T.eixo === 'x' ? s : -s;
+      const m = c(S.corre / 2);
+      const yy = yb + 0.42;
+      const canto = (a: number, y: number) => (T.eixo === 'x' ? V(m + dirL * a, y, T.fora + s * 0.006) : V(T.fora + s * 0.006, y, m + dirL * a));
+      const q = [canto(-w / 2, yy - h / 2), canto(w / 2, yy - h / 2), canto(w / 2, yy + h / 2), canto(-w / 2, yy + h / 2)];
+      const uv = [[0, 0], [larg, 0], [larg, 1], [0, 1]].map(([a, b2]) => [a, v0 + ((b2 - 0.5) * F.alt[li] + 0.5) / 8]);
+      for (const t of [0, 1, 2, 0, 2, 3]) {
+        letras.pos.push(...q[t].toArray());
+        letras.uv.push(...uv[t]);
+        letras.kk.push(k);
+        letras.dd.push(e === 'x' ? q[t].x - T.dentro : 0, 0, e === 'z' ? q[t].z - T.dentro : 0);
+      }
+    });
+  }
+  for (const p of S.patamares) {
+    const [x0, z0, x1, z1] = p.rect;
+    const ultimo = S.tramos.find((t) => t.lances.includes(p.depois))!;
+    const e = ultimo.eixo === 'x' ? 'z' : 'x';
+    pisos.push({ r: [x0, z0, x1, z1], y: p.y, k: p.depois });
+    bloco(x0, p.y - 0.5, z0, x1, p.y, z1, p.depois, e, ultimo.dentro);
+    caixas.push({ b: { min: V(x0, -500, z0), max: V(x1, -499.9, z1) }, k: p.depois, y0: p.y - 0.5, y1: p.y });
+    barras.push({ r: [x0, z0, x1, z1, p.y - 0.3, p.y - 1.8], k: p.depois });
+  }
+  // (o último patamar, à boca da fresta: a beira dos dois lados abertos)
+  {
+    const p = S.patamares[S.patamares.length - 1];
+    const T = S.tramos[S.tramos.length - 1];
+    const [x0, , x1, z1] = p.rect;
+    for (const r of [[x0, T.fora, x0 + 0.12, z1], [x0, z1 - 0.12, x1, z1]] as [number, number, number, number][]) {
+      bloco(r[0], p.y - 0.5, r[1], r[2], p.y + S.beira, r[3], p.depois, 'z', T.dentro);
+      barras.push({ r: [...r, p.y + 0.9, p.y - 0.2], k: p.depois });
+      caixas.push({ b: { min: V(r[0], -500, r[1]), max: V(r[2], -499.9, r[3]) }, k: p.depois, y0: p.y - 0.5, y1: p.y + S.beira });
+    }
+  }
+  // ── O DESENHO: um para as pedras, um para a escrita; cada lance sai da parede quando `uK` chega a ele ──
+  const uK = { value: 0 };
+  const SAI = 'attribute float aK; attribute vec3 aSai; uniform float uK;';
+  const MEXE = 'float ks = clamp(uK - aK + 1.0, 0.0, 1.0); ks = ks * ks * (3.0 - 2.0 * ks); transformed -= aSai * (1.0 - ks);';
+  const geo = (p: number[], k: number[], d: number[]) => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+    g.setAttribute('aK', new THREE.Float32BufferAttribute(k, 1));
+    g.setAttribute('aSai', new THREE.Float32BufferAttribute(d, 3));
+    return g;
+  };
+  const poe = (m: THREE.Material) => {
+    m.onBeforeCompile = (s) => {
+      s.uniforms.uK = uK;
+      s.vertexShader = `${SAI}\n${s.vertexShader}`.replace('#include <begin_vertex>', `#include <begin_vertex>\n${MEXE}`);
+    };
+    m.customProgramCacheKey = () => 'lances15'; // i18n-ok (chave)
+    return m;
+  };
+  const gP = geo(pos, kk, dd);
+  gP.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  const pedra = new THREE.Mesh(gP, poe(chao.clone()));
+  const gL = geo(letras.pos, letras.kk, letras.dd);
+  gL.setAttribute('uv', new THREE.Float32BufferAttribute(letras.uv, 2));
+  const tinta = new THREE.Mesh(gL, poe(new THREE.MeshBasicMaterial({ alphaMap: F.t, color: 0xf2eee4, transparent: true, alphaTest: 0.3, depthWrite: false })));
+  for (const m of [pedra, tinta]) {
+    enfeite(m);
+    m.visible = false;
+    kit.group.add(m);
+  }
+  let fora = 0; // quantos já saíram (inteiros; a fração está a sair)
+  const poeFora = (k: number) => {
+    fora = k;
+    uK.value = k;
+    pedra.visible = tinta.visible = k > 0;
+    for (const c of caixas) {
+      const on = c.k <= k + 1e-6;
+      c.b.min.y = on ? c.y0 : -500;
+      c.b.max.y = on ? c.y1 : -499.9;
+    }
+  };
+  return {
+    boxes: caixas.map((c) => c.b),
+    lances,
+    poeFora,
+    fora: () => fora,
+    // o piso em cima dos lances (null = nenhum): o mais alto a que um passo chega
+    piso(x: number, z: number, pes: number): Piso | null {
+      if (fora <= 0) return null;
+      let m: Piso | null = null;
+      for (const p of pisos) if (p.k <= fora + 1e-6 && x >= p.r[0] && x <= p.r[2] && z >= p.r[1] && z <= p.r[3] && p.y <= pes + 0.35 && (!m || p.y > m.y)) m = p;
+      return m;
+    },
+    rects: () => barras.filter((b) => b.k <= fora + 1e-6).map((b) => b.r),
+  };
+}
+
+// O CORREDOR DA VOLTA (4 m, da s15 à s1): só existe com o marco. Vai na ligação (`Room.links`), que é desta sala; `on()` liga o desenho
+export function corredorDaVolta(alto: number) {
+  let g: THREE.Group | null = null;
+  let quer = false;
+  return {
+    mostra(on: boolean) {
+      quer = on;
+      if (g) g.visible = on;
+    },
+    dress: (pts: [number, number][], y: number): CorridorDress => ({
+      plain: true,
+      bare: true,
+      build(c) {
+        const grupo = (g = new THREE.Group());
+        grupo.visible = quer;
+        const W = c.w / 2;
+        const M = mats6();
+        const [a, b] = [pts[0], pts[pts.length - 1]];
+        const [x0, x1] = [Math.min(a[0], b[0]) - 0.02, Math.max(a[0], b[0]) + 0.02];
+        const z = a[1];
+        const p = (w: number, h: number, d: number, x: number, yy: number, zz: number, mat: THREE.Material) => {
+          const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+          m.position.set(x, yy, zz);
+          grupo.add(m);
+        };
+        const L = x1 - x0;
+        p(L, 0.2, 2 * W, (x0 + x1) / 2, y - 0.1, z, M.clara);
+        for (const s of [-1, 1]) {
+          p(L, alto, 0.2, (x0 + x1) / 2, y + alto / 2, z + s * (W + 0.1), M.rocha);
+          c.rects.push([x0, z + s * (W + 0.1) - 0.1, x1, z + s * (W + 0.1) + 0.1]);
+        }
+        p(L, 0.2, 2 * W, (x0 + x1) / 2, y + alto + 0.1, z, M.rocha);
+        c.kit.group.add(grupo);
+      },
+    }),
+  };
+}

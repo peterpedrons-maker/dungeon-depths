@@ -54,8 +54,7 @@ Até aqui ele herdava o do 5, com água escorrendo e pingando. Agora: nenhuma á
 Casa não toca no capítulo 6.
 **A regra da música** (`SEM_MUSICA`, `ambience.ts`; `engine/ambience.ts`): toda sala do capítulo 6 e todo corredor que dá nela calam a música. Nenhuma sala precisa dizer nada.
 - **Entrar:** a música do abismo sai em uns 4 s, já no corredor do portão. **Voltar** ao abismo ou à cidade: uns 14 s de silêncio, e a música de lá começa uma frase nova.
-- **A exceção da s15:** a sala diz `ambience: { get semMusica() { return !altarAceso; } }`; quando der `false`, a música pode voltar. Ainda não há música composta para
-  esse momento: hoje tocaria a do capítulo 5.
+- **A s15 não é exceção:** a música do altar tem a sua faixa (§17), e a regra continua a calar a de sempre. O motor agora garante isso no capítulo 6 inteiro, mesmo que a sala diga `semMusica: false`.
 
 ## 7. Medidas (LUFS momentâneo máximo, sozinhos)
 Para comparar: a porta de sempre -10, um passo na pedra -28.
@@ -371,5 +370,38 @@ Nenhum arquivo novo. As misturas estão em `audioCap6.ts` (`c6folha`, `c6lajeFun
 - **No celular,** o pano, a mão que desce e o dado que se encolhe podem sumir.
 - **A volta dos passos na s13** é forte de propósito. Se parecer banheiro, baixar `passos` de 12 para 8 (`arDaFolha`).
 
-## 17. Em aberto
+## 17. A música do último altar, «Voltou Igual» (s15; 26/12; falta o ouvido do Pedro)
+> **A música do último altar APROVADA pelo Pedro (26/12, «A música está ótima!»): não mexer.**
+
+
+A primeira música em quinze salas. Nenhum arquivo novo. A peça está em `src/scene/music6.ts`; o gancho, em `audio.ts` (`musicaDoAltar`).
+
+**A ideia: a música faz o que a parede faz.** O altar não deu nada; a parede dá um caminho, e o caminho vai dar à sala 1.
+- **Volta ao tom do capítulo 1.** Cada capítulo desceu uma quinta (Lá, Ré, Sol, Dó, Fá). Aqui, Lá outra vez.
+- **A 1ª fileira é a nota do cartão,** o Lá mais grave. E a peça acaba nela, sozinha.
+- **A escada:** uma nota de harpa por fileira, sempre a subir, até o mi. As do acorde ficam a soar, como as fileiras que ficam de fora.
+- **A fresta alarga:** Fá maior com a sétima, claro e sem descanso, e o tema do jogo inteiro. Cantam a flauta e o violoncelo, juntos: na música do capítulo 5 eles se revezavam.
+- **Os degraus:** o chão sobe um grau por acorde. No capítulo 5 descia. As três notas que lá caíam aqui sobem.
+- **Voltou igual:** o tema volta duas vezes, com as mesmas notas; só o chão embaixo é outro. Na última, o violoncelo está sozinho.
+- **Não é vitória nem aviso:** sem cadência, sem tímpano, sem subir de volume; o último acorde é uma quinta vazia, nem maior nem menor.
+- **Não tocam os sinos nem a celesta,** que são do altar que dá, nem o cravo, que é do Escrivão.
+
+**O gancho (para a sala)**
+- `ctx.musicaDoAltar?.('fileira', i, n)`: no quadro em que a fileira `i` (de 0) de `n` sai. A nota toca nesse instante.
+- `ctx.musicaDoAltar?.('abre')`: uma vez, quando a fresta começa a alargar. O resto toca sozinho.
+- **De 12 a 20 fileiras:** com menos de vinte, a escada salta degraus e chega sempre ao mesmo mi. Não há relógio: fileiras mais depressa, mais devagar ou paradas não a desacertam.
+- **Quem carrega o jogo** com tudo aberto não a ouve: não chamar nada.
+- **Só soa no capítulo 6.** Quem sai dele a desfaz em uns 4 s. Acabada, fica o silêncio do capítulo; não repete.
+- **Volume:** é o da música, sempre o mesmo pela escada, pela sala 1 e pela porta da luz. O narrador pedia que baixasse na sala 1; deixei igual, para não haver queda sem motivo.
+
+**O altar, antes: não acrescentar nada.** Ficam os sons de pedra dos outros altares, iguais, e tira-se só o `altarGlow`. É por o resto ser igual que se ouve o que falta. O dado sai sem som próprio.
+
+**Medido:** −21 LUFS, um pouco acima da música do capítulo 1 (−23). Da última arcada até −50 dB, nunca cai mais de 3 dB em 0,25 s; some em uns 10 s. Da 1ª fileira ao fim, 1min45.
+
+**O que pode estar fraco**
+- **Ela quase não muda de volume:** o que cresce é a altura e quem canta. Se parecer pouco para a espera, dar mais flauta e cordas no Dó.
+- **No celular** some o Lá grave da 1ª fileira e do fim; fica a oitava de cima, na harpa e no violoncelo.
+- **As fileiras** ainda não têm som de pedra: entram com os outros sons da s15, e terão de ficar embaixo da nota.
+
+## 18. Em aberto
 - **O tema do Escrivão na s14:** com ou sem. As duas faixas estão feitas (§16).

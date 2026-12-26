@@ -46,7 +46,7 @@ export function buildC6NemNinguem(ctx: Ctx): Room {
     portas: [{ parede: 'O', c: SALA.mundo.saida.z }, { parede: 'L', c: SALA.mundo.entrada.z }],
     // a janela está por cima da entrada, nas costas de quem chega, e a página de luz cai aos pés da porta de saída, dobrada entre o chão e a laje
     janela: { parede: 'L', a0: -4.83, a1: -1.17, y0: 3.3, y1: 5.45, sobe: 0.34, desvia: 0.25, balanca: 0.02 },
-    clara: 0.2,
+    clara: 0.26,
     folha: SALA.folha.p,
   });
   const M = { rocha: A.pedra };

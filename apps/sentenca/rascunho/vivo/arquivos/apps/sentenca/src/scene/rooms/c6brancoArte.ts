@@ -61,7 +61,7 @@ export function comecaBranca(S: SalaBranca) {
     const p = S.portas[i];
     const [d, a] = p.parede === 'N' ? [`P.z - ${n3(Z0)}`, 'P.x'] : p.parede === 'O' ? [`P.x - ${n3(X0)}`, 'P.z'] : [`${n3(X1)} - P.x`, 'P.z'];
     // (o vão: a laje escura; aberto, o corredor, mais escuro ainda)
-    return `if (${d} < 0.02) { vec2 q = vec2(abs(${a} - ${n3(p.c)}), P.y); float r = q.y > ${n3(DH)} ? length(q - vec2(0.0, ${n3(DH)})) : q.x; if (r < ${n3(DW)}) tom *= ${i === 0 ? '(P.y > 2.7 * (1.0 - uAb) ? 0.12 : 0.2)' : '0.16'}; }`;
+    return `if (${d} < 0.02) { vec2 q = vec2(abs(${a} - ${n3(p.c)}), P.y); float r = q.y > ${n3(DH)} ? length(q - vec2(0.0, ${n3(DH)})) : q.x; tom *= mix(1.0, ${i === 0 ? '(P.y > 2.7 * (1.0 - uAb) ? 0.12 : 0.2)' : '0.12'}, smoothstep(${n3(DW)} + sv, ${n3(DW)} - sv, r)); }`;
   };
   const PARS = /* glsl */ `
     varying vec3 vPB; varying vec3 vNB; uniform mat4 uInvB; uniform vec3 uLz; uniform vec4 uCp[3]; uniform float uAb; uniform float uFo; uniform float uFz; uniform float uDimA; uniform float uTm;
@@ -77,6 +77,7 @@ export function comecaBranca(S: SalaBranca) {
       return max(r * step(y, 1.6), 0.125 * sqrt(max(0.0, 1.0 - h * h)));
     }
     // quanto dos corpos está entre P e o que há para o lado L (sem = quem não conta)
+    float sv = 0.0; // (no espelho, as beiras desmancham-se com a distância)
     float corpos(vec3 P, vec3 L, float sem){
       float s = 1.0;
       for (int i = 0; i < 3; i++) {
@@ -87,21 +88,23 @@ export function comecaBranca(S: SalaBranca) {
         if (t < 0.0) continue;
         float y = P.y + L.y * t - q.z;
         if (y > 1.95 || y < -0.3) continue;
-        float r = vulto(y, q.w), w = 0.012 + 0.012 * t;
+        float r = vulto(y, q.w), w = 0.012 + 0.012 * t + sv;
         s *= 1.0 - smoothstep(r + w, r - w, length(a - L.xz * t)) * step(0.004, r);
       }
       return s;
     }
     float janelaB(vec3 P){
       float t = ${leste ? `(${n3(X1)} - P.x) / uLz.x` : `(${n3(Z1)} - P.z) / uLz.z`};
-      float a = ${leste ? 'P.z + uLz.z * t' : 'P.x + uLz.x * t'}, y = P.y + uLz.y * t, w = 0.01 + 0.006 * t;
+      float a = ${leste ? 'P.z + uLz.z * t' : 'P.x + uLz.x * t'}, y = P.y + uLz.y * t, w = 0.01 + 0.006 * t + sv;
       return smoothstep(${n3(J.a0)} - w, ${n3(J.a0)} + w, a) * smoothstep(${n3(J.a1)} + w, ${n3(J.a1)} - w, a) * smoothstep(${n3(J.y0)} - w, ${n3(J.y0)} + w, y) * smoothstep(${n3(J.y1)} + w, ${n3(J.y1)} - w, y);
     }
     float claro(vec3 P, vec3 N){
       vec3 n = abs(N);
       // nos cantos chega menos luz de toda parte: devagar, em metros
-      float ao = (1.0 - 0.2 * (1.0 - n.y) * exp(-P.y * 1.5)) * (1.0 - 0.26 * (1.0 - n.y) * exp(-(${n3(S.teto)} - P.y) * 0.8));
-      ao *= (1.0 - 0.2 * (1.0 - n.x) * (exp(-(P.x - ${n3(X0)}) * 0.9) + exp(-(${n3(X1)} - P.x) * 0.9))) * (1.0 - 0.2 * (1.0 - n.z) * (exp(-(P.z - ${n3(Z0)}) * 0.9) + exp(-(${n3(Z1)} - P.z) * 0.9)));
+      vec3 c0 = max(P - vec3(${n3(X0)}, 0.0, ${n3(Z0)}), 0.0), c1 = max(vec3(${n3(X1)}, ${n3(S.teto)}, ${n3(Z1)}) - P, 0.0);
+      vec3 c3 = vec3(max(exp(-c0.x * 0.9), exp(-c1.x * 0.9)), max(0.75 * exp(-c0.y * 1.5), exp(-c1.y * 0.8)), max(exp(-c0.z * 0.9), exp(-c1.z * 0.9))) * (1.0 - n);
+      c3 *= c3; c3 *= c3;
+      float ao = 1.0 - 0.26 * sqrt(sqrt(c3.x + c3.y + c3.z));
       float e = ${n3(S.clara)} * (0.86 + 0.14 * N.y) * ao;
       vec3 l = vec3(${n3(meio.x)}, ${n3(meio.y)}, ${n3(meio.z)}) - P; float d2 = dot(l, l); l /= sqrt(d2);
       e += uFz * 0.5 * (0.25 + 0.75 * max(dot(N, l), 0.0)) * (0.35 + 0.65 * max(${leste ? 'l.x' : 'l.z'}, 0.0)) / (1.0 + d2 * ${n3(1.6 / areaJ)});
@@ -110,7 +113,7 @@ export function comecaBranca(S: SalaBranca) {
       float c = dot(N, uLz);
       if (c > 0.0) e += uFz * 0.42 * mix(0.85, 1.0, c) * smoothstep(0.0, 0.12, c) * janelaB(P) * corpos(P, uLz, 9.0);
       // rente ao pé de cada um, a sombra do contato
-      for (int i = 0; i < 3; i++) if (uCp[i].w > 0.5 && uCp[i].w != 2.0) e *= 1.0 - 0.4 * n.y * exp(-max(length(P.xz - uCp[i].xy) - 0.2, 0.0) * 7.0) * step(P.y, 0.4);
+      for (int i = 0; i < 3; i++) if (uCp[i].w > 0.5 && uCp[i].w != 2.0) e *= 1.0 - 0.3 * n.y * exp(-max(length(P.xz - uCp[i].xy) - 0.2, 0.0) * 7.0) * step(P.y, 0.4);
       ${S.folha ? `{ vec3 q = (P - vec3(${n3(S.folha[0])}, 0.1, ${n3(S.folha[1])})) / vec3(0.13, 0.17, 0.14); e *= 1.0 - 0.4 * uFo * exp(-dot(q, q)); }` : ''}
       return e;
     }
@@ -123,10 +126,12 @@ export function comecaBranca(S: SalaBranca) {
       vec3 M = t == t3.x ? vec3(-sign(R.x), 0.0, 0.0) : t == t3.y ? vec3(0.0, -sign(R.y), 0.0) : vec3(0.0, 0.0, -sign(R.z));
       vec3 H = P + R * t;
       float tom = 0.86;
+      sv = 0.02 + 0.045 * t;
       { vec3 P = H; ${S.portas.map((_, i) => porta(i)).join(' ')} }
       float e = claro(H, M) * tom;
       ${leste ? `if (H.x > ${n3(X1 - 0.02)} && H.z > ${n3(J.a0)} && H.z < ${n3(J.a1)}` : `if (H.z > ${n3(Z1 - 0.02)} && H.x > ${n3(J.a0)} && H.x < ${n3(J.a1)}`} && H.y > ${n3(J.y0)} && H.y < ${n3(J.y1)}) e = uFz;
       e *= mix(0.3, 1.0, corpos(P, R, 2.0));
+      sv = 0.0;
       float F = pow(1.0 - max(dot(-v, N), 0.0), 3.0);
       return (0.03 + 0.5 * F) * e;
     }`;
@@ -328,7 +333,7 @@ export function folhaDela(A: ArteBranca) {
   return enfeite(new THREE.Mesh(g, A.papel));
 }
 
-// O PÓ que ele deixa (s14): onde a barra do manto tocou o chão, e mais nada
+// O PÓ que ele deixa (s14): onde a barra do manto se demorou, e mais nada
 export function poDele(x: number, z: number) {
   const m = new THREE.ShaderMaterial({
     uniforms: { uDim: fxDim },
@@ -338,13 +343,14 @@ export function poDele(x: number, z: number) {
     fragmentShader: /* glsl */ `
       varying vec2 vQ; uniform float uDim; ${RUIDO}
       void main(){
-        float a = atan(vQ.y, vQ.x), d = length(vQ) + 0.07 * (rB(vec2(a * 2.2 + 7.0, 1.0)) - 0.5) + 0.05 * (rB(vQ * 9.0) - 0.5);
-        // a barra fez um anel, mais cheio de um lado; dentro, pouco; fora, os grãos que se espalharam
-        float anel = exp(-pow((d - 0.31) / 0.055, 2.0)) * (0.45 + 0.75 * rB(vec2(a * 1.6 + 3.0, 5.0)));
-        float k = anel + 0.3 * smoothstep(0.34, 0.1, d) * rB(vQ * 7.0) + 0.24 * smoothstep(0.72, 0.3, d);
+        // onde ele se demorou a mexer os pés: uma mancha sem forma, mais cheia para um lado, que se desfaz em grãos (nunca um anel: pareceria uma marca)
+        vec2 q = vQ + 0.16 * (vec2(rB(vQ * 4.0 + 2.0), rB(vQ * 4.0 + 11.0)) - 0.5);
+        float d = length(q * vec2(1.0, 1.25) - vec2(0.05, -0.03));
+        float n = 0.55 * rB(vQ * 6.5 + 3.0) + 0.45 * rB(vQ * 17.0);
+        float k = smoothstep(0.5, 0.1, d) * (0.2 + 0.95 * smoothstep(0.3, 0.75, n)) + 0.13 * smoothstep(0.75, 0.2, d);
         float g = hB(floor(vQ / 0.014)), h = hB(floor(vQ / 0.03) + 9.0);
-        if (max(g, h * 0.93) > k * 1.05) discard;
-        gl_FragColor = vec4(vec3(0.045 + 0.13 * hB(floor(vQ / 0.014) + 4.0)) * uDim, 1.0);
+        if (max(g, h * 0.93) > k) discard;
+        gl_FragColor = vec4(vec3(0.12 + 0.17 * hB(floor(vQ / 0.014) + 4.0)) * uDim, 1.0);
         #include <colorspace_fragment>
       }`,
   });
