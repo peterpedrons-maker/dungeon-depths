@@ -1190,7 +1190,7 @@ function historia4(nome: string): DeixaConto | null {
 // O TOQUE NO OMBRO corta-a sempre no mesmo lugar, no DÓ do terceiro compasso. Silêncio. E é o MANTO que a termina: enquanto passa de uns ombros para os outros, dó, lá, FÁ SUSTENIDO; e o
 // sol, onde ela acaba e recomeça, cai quando o giz torna a tocar na parede. No plano 14 ela para no fá sustenido, com o giz. Falta uma nota: a harpa dá-a quando o Contador fecha a mão.
 const RODA: [number, number][] = [[55, 1], [58, 1], [57, 1], [62, 2], [60, 1], [58, 1], [60, 1], [57, 1], [54, 3]]; // (doze batidas; depois, o sol)
-const NIVEL5 = 1.14;
+const NIVEL5 = 1.24;
 
 function historia5(nome: string): DeixaConto | null {
   const { out, n, long, pad, ressoa, canta, pizz, harpa, cel, timp } = oficina();
@@ -1232,7 +1232,7 @@ function historia5(nome: string): DeixaConto | null {
     case 'c5prende': {
       let t = 0;
       ([[0.46, 1], [0.4, 0.95], [0.42, 0.85], [0.46, 0.74], [0.52, 0.6], [0.6, 0.45]] as const).forEach(([b, v], i) => {
-        canta('cello', [[55, 1], [58, 1], [57, 1]], t, b, 0.38 * v, { pan: -0.1, solto: 0.1, verb: 0.5 });
+        canta('cello', [[55, 1], [58, 1], [57, 1]], t, b, 0.32 * v, { pan: -0.1, solto: 0.1, verb: 0.5 });
         pizz(i % 2 ? 38 : 43, t, 0.4 * v);
         t += 3 * b;
       });
@@ -1242,7 +1242,7 @@ function historia5(nome: string): DeixaConto | null {
     }
     // a palavra sai pelo buraquinho: um degrau de harpa por palmo de luz (2,7 s)
     case 'c5sobe':
-      [55, 58, 62, 67, 70, 74, 79, 82].forEach((m, i) => harpa(m, i * 0.36, 0.16 + 0.008 * i, -0.2 + i * 0.05, 1.3));
+      [55, 58, 62, 67, 70, 74, 79, 82].forEach((m, i) => harpa(m, i * 0.36, 0.13 + 0.006 * i, -0.2 + i * 0.05, 1.3));
       cel(91, 2.72, 0.1, 0.1);
       return { notas: out, soma: true };
     // passam por ele: quase nada, e acaba antes de ela parar
@@ -1252,12 +1252,12 @@ function historia5(nome: string): DeixaConto | null {
       return { notas: out, solta: 1.2 };
     // outra palavra sobe, e outra. Ninguém vem
     case 'c5luz':
-      canta('cello', [[55, 1], [58, 1], [57, 1.6]], 0, 0.3, 0.26, { pan: -0.05, solto: 0.08, verb: 0.7 });
+      canta('cello', [[55, 1], [58, 1], [57, 1.6]], 0, 0.3, 0.21, { pan: -0.05, solto: 0.08, verb: 0.7 });
       [67, 70, 74].forEach((m, i) => harpa(m, i * 0.3, 0.13, 0.1 + i * 0.08, 1.2));
       return { notas: out, soma: true };
     case 'c5vazia':
-      long('contrabass', 38, 0, 6, 0.24, { fadeIn: 0.7, verb: 0.6 });
-      long('cello', 54, 0.4, 6, 0.13, { fadeIn: 1.0, verb: 0.75 });
+      long('contrabass', 38, 0, 6, 0.17, { fadeIn: 0.7, verb: 0.6 });
+      long('cello', 54, 0.4, 6, 0.09, { fadeIn: 1.0, verb: 0.75 });
       return { notas: out, soma: true };
     // a bota
     case 'c5bota':

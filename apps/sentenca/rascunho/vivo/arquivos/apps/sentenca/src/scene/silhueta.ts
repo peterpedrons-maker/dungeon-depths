@@ -1,4 +1,4 @@
-// A SOMBRA DE GENTE NAS SALAS BRANCAS (c6brancoArte.ts; DESIGN.md §313): o recorte de um corpo, visto de onde vem a luz, numa imagem pequena que a pedra lê. A luz da janela
+// A SOMBRA DE GENTE NAS SALAS BRANCAS (c6brancoArte.ts; DESIGN.md §303): o recorte de um corpo, visto de onde vem a luz, numa imagem pequena que a pedra lê. A luz da janela
 // é paralela, por isso um recorte só serve para o chão, a parede e a porta: cada ponto procura-se nele ao longo da luz. A beira é nítida nos pés e desmancha-se com a distância
 // (os níveis menores da imagem). Um desenho barato por corpo e por quadro, sem mapa de sombra.
 import * as THREE from 'three';

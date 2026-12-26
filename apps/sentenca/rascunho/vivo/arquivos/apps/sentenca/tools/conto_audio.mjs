@@ -109,7 +109,7 @@ const E = await p.evaluate(async ([cams, esc, variante, H, lista2, lista3, lista
     });
     const fim = t;
     if (!pro) { for (let u = 0; u < 4.6; u += 1 / 24) ops.push([fim + u, 'proCena', { fogo: u < 4 && variante !== 'filme' ? [1, 1] : cinco && u < 4 ? [0.001, 0.001] : [0, 0], vento: 0, giz: giz(9) }]); ops.push([fim + 4.6, 'conto', H, 'fim']); }
-    const secs = fim + (pro ? 1 : H >= 3 ? 8.5 : 6.5);
+    const secs = fim + (pro ? 1 : H === 5 ? 12 : H >= 3 ? 8.5 : 6.5);
     info = { T0, fim, secs, marcas };
     if (variante === 'esc') { const k = T0 + 48; ops.splice(0, ops.length, ...ops.filter((o) => o[0] < k)); ops.push([k, 'conto', H, 'pular'], [k + 1.3, 'conto', H, 'fim']); }
     res[cam] = await renderAudio(secs, ops, 48000, true);

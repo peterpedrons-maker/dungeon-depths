@@ -143,7 +143,7 @@ export function osVinteLances(kit: Kit, S: SalaEscada, A: ArteS15) {
   const gP = M.geo();
   gP.setAttribute('aK', new THREE.Float32BufferAttribute(kk, 1));
   gP.setAttribute('aSai', new THREE.Float32BufferAttribute(dd, 3));
-  const pedra = new THREE.Mesh(gP, poe(pedra6(A.U, { geo: true, luz: 0, alto: [30, 60], tom: 1.15, amb: 0.3 })));
+  const pedra = new THREE.Mesh(gP, poe(pedra6(A.U, { geo: true, luz: 0, alto: [30, 60], tom: 1.15, amb: 0.2 })));
   const gL = geo(letras.pos, letras.kk, letras.dd);
   gL.setAttribute('uv', new THREE.Float32BufferAttribute(letras.uv, 2));
   const tinta = new THREE.Mesh(gL, poe(new THREE.MeshBasicMaterial({ alphaMap: F.t, color: 0xf2eee4, transparent: true, alphaTest: 0.3, depthWrite: false })));

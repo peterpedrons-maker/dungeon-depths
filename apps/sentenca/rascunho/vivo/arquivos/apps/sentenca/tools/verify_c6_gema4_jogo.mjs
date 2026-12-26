@@ -422,7 +422,7 @@ if (quer('caminho')) {
   await page.keyboard.press('e');
   // (o tempo da viagem, no relógio do jogo: cada imagem vale no máximo 0,05 s)
   await page.evaluate(() => { window.__viagem = 0; let u = performance.now(); const q = () => { const n = performance.now(); if (window.__mdd.viagemEstado()) window.__viagem += Math.min(0.05, (n - u) / 1000); u = n; requestAnimationFrame(q); }; q(); });
-  const fim = Date.now() + 280000;
+  const fim = Date.now() + 600000; // (a metade a montar-se, num computador cheio)
   while (Date.now() < fim) { const v = await page.evaluate(() => [window.__mdd.viagemEstado(), window.__mdd.metade().metade, window.__viagem]); viagem = v[2]; if (v[1] === 0 && !v[0]?.fase) break; await page.waitForTimeout(200); }
   ok((await sala()) === 'A Biblioteca', `a viagem até à Biblioteca (${viagem ? `${viagem.toFixed(0)} s` : JSON.stringify(await page.evaluate(() => window.__mdd.viagemEstado()))})`);
   await page.waitForTimeout(2500);

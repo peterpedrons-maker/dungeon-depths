@@ -966,7 +966,7 @@ Andado com a tecla W, a passo (`verify_c6_gema4_jogo.mjs --so caminho`; tempo do
 |---|---|
 | da s12 à s5, para trás: as sete portas passam-se, os degraus também | 37 s |
 | da s5 à cabine da Biblioteca (o elevador da cidade incluído) | 32 s |
-| a viagem na cabine | 14 s |
+| a viagem na cabine | 10 a 18 s |
 | da Biblioteca ao Arquivo, pela porta nova e pela gaiola da s9 | 33 s |
 | **desde a s5; desde a s12** | **1 min 20 s; 2 min** |
 

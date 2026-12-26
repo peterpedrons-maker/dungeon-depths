@@ -1,4 +1,4 @@
-// O CORPO DE QUEM JOGA (pedido do Pedro, 26/12: «a sombra do personagem [...] tem que melhorar bastante»; DESIGN.md §313): ninguém o vê, só a SOMBRA dele, em todas as
+// O CORPO DE QUEM JOGA (pedido do Pedro, 26/12: «a sombra do personagem [...] tem que melhorar bastante»; DESIGN.md §303): ninguém o vê, só a SOMBRA dele, em todas as
 // luzes que projetam sombra e nas salas brancas do capítulo 6. Antes era um cilindro com uma bola em cima. Agora é gente: a cabeça de perfil certo, o cabelo curto, a
 // túnica de manga curta até o meio da coxa (a dos condenados dos filmes), os braços, as pernas e os pés, no passo que se ouve. O dado vai na mão direita, à altura do peito.
 // Uma malha só, com os pontos refeitos no processador quando a pose muda (uns 700: nada). Não conta para puzzle nenhum: na s9 do capítulo 6, onde a sombra é a resposta, a regra é

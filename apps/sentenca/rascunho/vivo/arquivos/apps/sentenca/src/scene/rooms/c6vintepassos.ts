@@ -228,7 +228,7 @@ export function buildC6VintePassos(ctx: Ctx): Room {
 
   // ══ A LAMPARINA do 1º arco (apagada) ══
   const nBras = kit.group.children.length;
-  const bras = makeBrazier(kit, ctx, SALA.lamparina[0], SALA.lamparina[1], false, 0.62, PY, 1.2, 0.6);
+  const bras = makeBrazier(kit, ctx, SALA.lamparina[0], SALA.lamparina[1], false, 0.62, PY, 0.01, 0.6); // (sem a poça laranja dele: a luz no chão é a da conta)
   boxes.push(...bras.boxes);
   {
     const pes = kit.group.children.slice(nBras);

@@ -6,9 +6,9 @@ type Traco = [number, number]; // (ms no plano: de quando a quando a ponta anda)
 export interface Mao5 { toque: [number, number, number, number]; corre: [number, number, number, number] }
 export const MAOS5: Mao5[] = [
   { toque: [0.24, 0.86, 0.085, 2900], corre: [0.3, 0.7, 1600, 0.36] }, // 1º: a pauta certa, igual ao de sempre
-  { toque: [0.21, 1.0, 0.075, 3300], corre: [0.27, 0.78, 1800, 0.3] }, // 2º, na ponta dos pés: mais leve e mais agudo
+  { toque: [0.25, 0.95, 0.075, 2500], corre: [0.3, 0.78, 1700, 0.3] }, // 2º, na ponta dos pés: mais leve e mais agudo
   { toque: [0.2, 0.74, 0.1, 2500], corre: [0.36, 0.62, 1450, 0.5] }, // 3º, o alto: traços compridos e deitados, quase sem bater
-  { toque: [0.2, 1.24, 0.05, 3900], corre: [0.17, 0.95, 2100, 0.18] }, // 4º, a pequena: picadinho, miúdo
+  { toque: [0.22, 1.2, 0.05, 3000], corre: [0.17, 0.95, 2100, 0.18] }, // 4º, a pequena: picadinho, miúdo
   { toque: [0.34, 0.62, 0.13, 2200], corre: [0.4, 0.56, 1300, 0.46] }, // 5º, o largo: grosso e macio
 ];
 // os traços, medidos nos quadros do filme (12 por segundo). Os planos 1, 2 e 10 não mostram a mão: é a escrita de quem não se vê
@@ -33,20 +33,20 @@ const TRACOS: Record<number, Traco[]> = {
 // a mão (0 a 4), e de onde se ouve: [volume, brilho (vezes o da mão), sala, lado], do começo ao fim do plano
 export type Longe5 = [number, number, number, number];
 export const GIZ5: Record<number, { mao: number; tr: Traco[]; de: Longe5; ate: Longe5; dur: number }> = {
-  1: { mao: 0, tr: rotina(5500), de: [0.24, 0.4, 0.9, 0.55], ate: [0.34, 0.5, 0.8, 0.55], dur: 5500 },
-  2: { mao: 0, tr: rotina(6200).filter(([a]) => a < 5500), de: [0.36, 0.5, 0.75, 0.55], ate: [1.0, 0.95, 0.3, 0.4], dur: 5500 },
+  1: { mao: 0, tr: rotina(5500), de: [0.34, 0.4, 0.9, 0.55], ate: [0.46, 0.5, 0.8, 0.55], dur: 5500 },
+  2: { mao: 0, tr: rotina(6200).filter(([a]) => a < 5500), de: [0.48, 0.5, 0.75, 0.55], ate: [1.2, 0.95, 0.3, 0.4], dur: 5500 },
   3: { mao: 0, tr: [], de: [0, 1, 0, 0], ate: [0, 1, 0, 0], dur: 1 }, // ninguém: a mudança de plano cala-o a meio de um traço
-  4: { mao: 1, tr: TRACOS[4], de: [1.15, 1, 0.2, 0.15], ate: [1.15, 1, 0.2, 0.15], dur: 6500 },
-  5: { mao: 1, tr: TRACOS[5], de: [0.9, 1, 0.25, 0.25], ate: [0.6, 0.75, 0.45, 0.3], dur: 4500 },
-  6: { mao: 1, tr: TRACOS[6], de: [0.75, 0.9, 0.3, 0.15], ate: [1.05, 1, 0.22, 0.2], dur: 7500 },
-  7: { mao: 1, tr: TRACOS[7], de: [0.6, 0.75, 0.5, 0.45], ate: [0.6, 0.75, 0.5, 0.45], dur: 5000 },
-  8: { mao: 1, tr: TRACOS[8], de: [0.95, 1, 0.25, 0.3], ate: [1.1, 1, 0.2, 0.25], dur: 5000 },
-  9: { mao: 2, tr: TRACOS[9], de: [1.1, 1, 0.2, 0.2], ate: [1.1, 1, 0.2, 0.2], dur: 5500 },
-  10: { mao: 2, tr: rotina(5500, 2900, 1.18), de: [0.75, 0.9, 0.35, -0.3], ate: [0.3, 0.55, 0.8, -0.55], dur: 5500 },
-  11: { mao: 2, tr: TRACOS[11], de: [0.95, 1, 0.25, 0.2], ate: [1.05, 1, 0.2, 0.25], dur: 6000 },
-  12: { mao: 3, tr: TRACOS[12], de: [1.1, 1, 0.2, 0.15], ate: [1.0, 1, 0.3, -0.35], dur: 4500 },
-  13: { mao: 4, tr: TRACOS[13], de: [1.1, 1, 0.2, 0.2], ate: [0.3, 0.45, 1, 0.5], dur: 6000 },
-  14: { mao: 4, tr: TRACOS[14], de: [1.0, 1.1, 0.12, 0.3], ate: [1.15, 1.15, 0.08, 0.35], dur: 7500 },
+  4: { mao: 1, tr: TRACOS[4], de: [1.35, 1, 0.2, 0.15], ate: [1.35, 1, 0.2, 0.15], dur: 6500 },
+  5: { mao: 1, tr: TRACOS[5], de: [1.6, 1, 0.25, 0.25], ate: [1.35, 0.75, 0.45, 0.3], dur: 4500 },
+  6: { mao: 1, tr: TRACOS[6], de: [1.2, 0.9, 0.3, 0.15], ate: [1.4, 1, 0.22, 0.2], dur: 7500 },
+  7: { mao: 1, tr: TRACOS[7], de: [1.35, 0.75, 0.5, 0.45], ate: [1.35, 0.75, 0.5, 0.45], dur: 5000 },
+  8: { mao: 1, tr: TRACOS[8], de: [1.5, 1, 0.25, 0.3], ate: [1.6, 1, 0.2, 0.25], dur: 5000 },
+  9: { mao: 2, tr: TRACOS[9], de: [1.5, 1, 0.2, 0.2], ate: [1.5, 1, 0.2, 0.2], dur: 5500 },
+  10: { mao: 2, tr: rotina(5500, 2900, 1.18), de: [1.45, 0.9, 0.35, -0.3], ate: [0.85, 0.55, 0.8, -0.55], dur: 5500 },
+  11: { mao: 2, tr: TRACOS[11], de: [1.5, 1, 0.25, 0.2], ate: [1.6, 1, 0.2, 0.25], dur: 6000 },
+  12: { mao: 3, tr: TRACOS[12], de: [1.7, 1, 0.2, 0.15], ate: [1.7, 1, 0.3, -0.35], dur: 4500 },
+  13: { mao: 4, tr: TRACOS[13], de: [1.8, 1, 0.2, 0.2], ate: [0.75, 0.45, 1, 0.5], dur: 6000 },
+  14: { mao: 4, tr: TRACOS[14], de: [1.15, 1.1, 0.12, 0.3], ate: [1.35, 1.15, 0.08, 0.35], dur: 7500 },
 };
 // no 11 e no 12 o giz recomeça já na mão de quem chegou
 export const TROCA5: Record<number, [number, number]> = { 11: [5000, 3], 12: [2000, 4] };

@@ -107,7 +107,10 @@ export function irStart(cx: IrCtx, ir: string | null = new URLSearchParams(locat
   if (cap4) for (const f of ['cap3', 'troca', 'passagem3'] as const) progress.set(f);
   // (?cap5=1&ir=<sala>) numa sala do capítulo 5: o 4 terminado e o Deslizar na mão (a face do capítulo 5)
   // (?cap6=1&ir=<sala>) e numa do 6: também o 5 terminado e o Atravessar na mão
-  const cap6 = cx.rooms[idx].chapter === 6;
+  // (?cap7=1&ir=<sala>) e numa do 7: também o 6 terminado, com o último altar
+  const cap7 = cx.rooms[idx].chapter === 7;
+  if (cap7) for (const f of ['cidade6', 'varal6fim', 'limiar6viu', 'limiar6', 'limiar6foi', 'cap6', 'fim6'] as const) progress.set(f);
+  const cap6 = cap7 || cx.rooms[idx].chapter === 6;
   if (cap6) for (const f of ['atravessar', 'cap5', 'fim5'] as const) progress.set(f);
   if (cap6 && bare(r.name) === 'Vinte Passos') for (const f of ['limiar6viu', 'limiar6', 'limiar6foi'] as const) progress.set(f); // (a s14 já vazia: ele já lá não está)
   const cap5 = cap6 || cx.rooms[idx].chapter === 5;

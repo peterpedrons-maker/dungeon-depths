@@ -4730,7 +4730,7 @@ export class Sfx {
     if (this.real) this.ch2Inst(this.musicScene === 'game' ? musicCh(this.l2 ? this.phraseCh : (this.amb.chapter ?? 1)) : 0);
     if (this.musicScene !== 'game' || !this.inst.cello || this.inst.cello.bufs.size === 0) return;
     const g = this.gm;
-    if (this.amb.semMusica || this.amb.chapter === 6) {
+    if (this.amb.semMusica || (this.amb.chapter ?? 1) >= 6) {
       // (o capítulo 6 só tem a música do último altar, que tem a sua faixa: sem isto, uma sala dele com `semMusica: false` tocaria a do 5, por cima dela)
       // (uma sala em que o silêncio é a cena: a frase sai por baixo em uns 4 s, e a próxima só vem um tempo depois de o jogador sair dali)
       if (g.st !== 'rest') this.laneTo('game', 0, 1.3, now);
