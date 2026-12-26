@@ -9,13 +9,26 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { diary, diaryStore } from '../story/diary';
 import { facesDone } from '../story/gems';
 
-type Sfx = 'gemShine' | 'gemBreak' | 'gemSet' | 'gemFace';
+type Sfx = 'gemShine' | 'gemBreak' | 'gemSet' | 'gemFace' | 'gemRola';
 export interface GemBook {
   present(on: boolean, fast?: boolean): void;
-  board(o: null | { n: number; flash: number; fk: number }): void;
+  board(o: null | { n: number; flash: number; fk: number; roda?: number }): void;
   socketWorld(k: number, out: THREE.Vector3): THREE.Vector3;
   opened(): number;
 }
+
+// O ACENO DO DADO (HISTORIA.md G3; DESIGN.md §313): a 21ª gema enche o dado do fundo do caderno, e ele balança uma vez, como quem quer rolar.
+// É a única pista que liga as gemas ao gesto de lançar; ninguém diz nada. `t` = segundos desde o encaixe; devolve o ângulo da cruz
+const TODAS = 21;
+const RODA = { ergue: 1.5, alto: 2.4, cai: 2.85, bate: 3.15, volta: 3.65, fim: 4.5 };
+const rodaEm = (t: number) => {
+  const R = RODA;
+  if (t < R.ergue || t > R.volta) return 0;
+  if (t < R.alto) return 0.09 * (1 - (1 - (t - R.ergue) / (R.alto - R.ergue)) ** 2);
+  if (t < R.cai) return 0.09 + 0.004 * Math.sin((t - R.alto) * 14); // (na ponta, sem se decidir)
+  if (t < R.bate) return 0.09 * (1 - ((t - R.cai) / (R.bate - R.cai)) ** 2);
+  return -0.022 * Math.sin(((t - R.bate) / (R.volta - R.bate)) * Math.PI);
+};
 
 const N = 96; // grãos do pó de luz
 const ease = (u: number) => u * u * (3 - 2 * u);
@@ -94,6 +107,7 @@ export function makeGemScene(env: { scene: THREE.Scene; cam: THREE.PerspectiveCa
     T: { fly: number; shine: number; squeeze: number; burst: number; spread: number; travel: number; hold: number; book: number };
     landed: boolean;
     closed: boolean;
+    bateu?: boolean; // (o aceno: a cruz já caiu no lugar)
     onDone?: () => void;
   } = null;
   let skip = false;
@@ -127,6 +141,8 @@ export function makeGemScene(env: { scene: THREE.Scene; cam: THREE.PerspectiveCa
       if (s) return;
       const from = new THREE.Vector3(ndc.x, ndc.y, 0.5).unproject(env.cam).sub(env.cam.position).normalize();
       from.multiplyScalar(1.3 / Math.max(0.2, -from.z)).add(env.cam.position);
+      const ultima = withBook && (diaryStore.get().gems ?? []).length === TODAS - 1; // (a 21ª: a cena inteira, e o aceno no fim)
+      first ||= ultima;
       s = {
         id,
         t: 0,
@@ -134,7 +150,7 @@ export function makeGemScene(env: { scene: THREE.Scene; cam: THREE.PerspectiveCa
         first,
         withBook,
         from,
-        T: timesOf(first),
+        T: ultima ? { ...timesOf(true), hold: RODA.fim } : timesOf(first),
         landed: false,
         closed: false,
         onDone,
@@ -294,7 +310,9 @@ export function makeGemScene(env: { scene: THREE.Scene; cam: THREE.PerspectiveCa
       // o encaixe: o anel de luz abre e some
       if (s.landed && s.withBook) {
         const fk = clamp01((t - doneT) / 0.7);
-        env.book.board({ n: s.k + 1, flash: s.k, fk });
+        const roda = s.k + 1 === TODAS ? rodaEm(t - doneT) : 0;
+        env.book.board({ n: s.k + 1, flash: s.k, fk, roda });
+        if (s.k + 1 === TODAS && !s.bateu && !s.closed && t - doneT >= RODA.bate) (s.bateu = true), env.sfx('gemRola');
       }
       // depois de um tempo, o caderno volta para a bolsa e a cena acaba quando ele estiver guardado
       if (s.landed && t >= doneT + T.hold && !s.closed) {

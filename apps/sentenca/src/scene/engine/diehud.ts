@@ -34,7 +34,9 @@ export interface DieHudCtx {
   readonly burnHeat: number;
   readonly camera: THREE.PerspectiveCamera;
   chatCool: number;
+  readonly cineCam: object | null;
   readonly curRoom: number;
+  readonly devNoHud: boolean;
   readonly dieCine: number;
   readonly dieCineTarget: number;
   dieCssX: number;
@@ -281,6 +283,11 @@ export function createDieHud(cx: DieHudCtx) {
   // posição do dado na tela, em % da janela (o balão de fala se centra nela)
   let dieUp = 19;
   const publishDieScreen = () => {
+    // nas cenas dos finais o dado da mão não está na imagem, e quem põe o balão é a cena (finais.ts, `balao`): os dois a escrever o lugar dele faziam-no piscar
+    if (cx.cineCam && cx.devNoHud) {
+      cx.dieCssX = cx.dieCssY = dieUp = -1e3; // (quando a mão voltar, escreve-se tudo de novo)
+      return;
+    }
     // de onde o balão de fala sai: do dado da mão, ou (antes de o jogador pegá-lo) do dado caído no chão
     let x: number;
     let y: number;

@@ -535,8 +535,46 @@ const disc = (ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, 
       ctx.fillRect(cx + dx, cy + dy, 1, 1);
     }
 };
-// `n` gemas já no lugar; `flash` = o furo que acabou de receber a sua (o brilho dura `fk` de 0 a 1)
-export function drawGemBoard(ctx: CanvasRenderingContext2D, n: number, flash = -1, fk = 1) {
+// O ACENO DA 21ª GEMA (HISTORIA.md G3; DESIGN.md §313): com o dado inteiro, a cruz solta-se do couro e balança uma vez, como quem quer rolar.
+// `roda` = o ângulo (radianos); ela gira na quina de baixo do lado para onde tomba, e no couro fica o vazio dela
+let tombo: HTMLCanvasElement | null = null;
+function tombaCruz(ctx: CanvasRenderingContext2D, roda: number) {
+  tombo ??= document.createElement('canvas');
+  tombo.width = BOARD_W;
+  tombo.height = BOARD_H;
+  tombo.getContext('2d')!.drawImage(ctx.canvas, 0, 0);
+  ctx.fillStyle = 'rgb(24,8,5)';
+  for (const f in NET) ctx.fillRect(faceXY(+f).x, faceXY(+f).y, NET_S + 1, NET_S + 1);
+  const pe = faceXY(5);
+  const cx = pe.x + (roda > 0 ? NET_S : 0);
+  const cy = pe.y + NET_S;
+  const c = Math.cos(roda);
+  const s = Math.sin(roda);
+  // pixel a pixel, lido de volta (sem o borrão do canvas girado): `sombra` primeiro, um pouco para baixo, e a cruz por cima
+  const src = tombo.getContext('2d')!.getImageData(0, 0, BOARD_W, BOARD_H);
+  const out = ctx.getImageData(0, 0, BOARD_W, BOARD_H);
+  // (a cruz é um poste, a coluna do meio, e os braços, a linha do 3, 2 e 4)
+  const X1 = NET_X + NET_S;
+  const Y1 = NET_Y + NET_S;
+  const dentro = (x: number, y: number) =>
+    (x >= X1 && x <= X1 + NET_S && y >= NET_Y && y <= NET_Y + 4 * NET_S) || (y >= Y1 && y <= Y1 + NET_S && x >= NET_X && x <= NET_X + 3 * NET_S);
+  const alto = Math.min(3, Math.round(Math.abs(roda) * 40));
+  for (const [dx, dy, sombra] of [[alto, alto, true], [0, 0, false]] as const)
+    for (let y = 0; y < BOARD_H; y++)
+      for (let x = 0; x < BOARD_W; x++) {
+        const px = x - dx - cx;
+        const py = y - dy - cy;
+        const sx = Math.round(cx + px * c + py * s);
+        const sy = Math.round(cy - px * s + py * c);
+        if (!dentro(sx, sy)) continue;
+        const i = (y * BOARD_W + x) * 4;
+        const j = (sy * BOARD_W + sx) * 4;
+        for (let k = 0; k < 3; k++) out.data[i + k] = sombra ? out.data[i + k] * 0.45 : Math.min(255, src.data[j + k] * 1.12);
+      }
+  ctx.putImageData(out, 0, 0);
+}
+// `n` gemas já no lugar; `flash` = o furo que acabou de receber a sua (o brilho dura `fk` de 0 a 1); `roda` = o aceno da última gema
+export function drawGemBoard(ctx: CanvasRenderingContext2D, n: number, flash = -1, fk = 1, roda = 0) {
   const W = BOARD_W;
   const H = BOARD_H;
   leatherOnce(ctx, W, H, 331);
@@ -607,4 +645,5 @@ export function drawGemBoard(ctx: CanvasRenderingContext2D, n: number, flash = -
     const a = (1 - fk) * 0.9;
     disc(ctx, x, y, Math.ceil(r) + 1, (_dx, _dy, d2) => (Math.abs(Math.sqrt(d2) - r) < 0.8 ? `rgba(200,250,255,${a})` : null));
   }
+  if (roda) tombaCruz(ctx, roda);
 }

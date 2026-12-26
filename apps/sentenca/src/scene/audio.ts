@@ -62,6 +62,7 @@ export type SfxName =
   | 'gemBreak'
   | 'gemSet'
   | 'gemFace'
+  | 'gemRola'
   // o altar do Tribunal (DESIGN.md §77): a pedra racha; a pedra é empurrada e desce; o dado desliza para dentro; a pedra fecha; a luz lá dentro;
   // a pedra abre de novo
   | 'altarCrack'
@@ -1684,6 +1685,12 @@ export class Sfx {
         break;
       case 'gemFace':
         [72, 76, 79].forEach((m, i) => this.fxNote('tubular_bells', m, 0.3, 0.35 + i * 0.22, 0.9));
+        break;
+      // o aceno da 21ª gema (§313): o dado do fundo do caderno cai de volta no lugar, e assenta
+      case 'gemRola':
+        this.sample('bounce1', 0.5, 0.8, 0, 0.35);
+        this.sample('bounce4', 0.22, 0.95, 0.24, 0.3);
+        this.sample('bounce4', 0.1, 1.1, 0.42, 0.3);
         break;
       // O ALTAR (§77), só com as gravações que o jogo já tem: pedra (o pilar, a laje da porta, o baque), o dado (pousar, rolar) e os
       // instrumentos reais. Racha: um estalo grave e pedrinhas. Empurrar: a pedra arrasta para dentro e desce. O dado desliza devagar.

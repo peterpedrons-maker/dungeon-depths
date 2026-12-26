@@ -173,14 +173,14 @@ export function createDiaryBook(env: BookEnv) {
   inner.add(board);
   let boardKey = '';
   // `n` gemas à mostra (na cena da gema, a nova só entra quando encaixa); `flash` = o furo que brilha, `fk` de 0 a 1
-  const drawBoard = (n: number, flash = -1, fk = 1) => {
-    const key = `${n}|${flash}|${fk < 1 ? Math.round(fk * 20) : 'x'}`;
+  const drawBoard = (n: number, flash = -1, fk = 1, roda = 0) => {
+    const key = `${n}|${flash}|${fk < 1 ? Math.round(fk * 20) : 'x'}|${Math.round(roda * 400)}`;
     if (key === boardKey) return;
     boardKey = key;
-    drawGemBoard(boardCtx, n, flash, fk);
+    drawGemBoard(boardCtx, n, flash, fk, roda);
     boardTex.needsUpdate = true;
   };
-  let boardOverride: null | { n: number; flash: number; fk: number } = null;
+  let boardOverride: null | { n: number; flash: number; fk: number; roda?: number } = null;
 
   // folhas que viram (articuladas no lombo). Virar UMA página usa uma folha; pular para outra parte do caderno (pelo índice) vira um MAÇO de
   // uma vez, em leque: a 1ª folha leva a página de onde se sai, a última traz a página aonde se chega, e as do meio são papel em branco
@@ -1101,7 +1101,7 @@ export function createDiaryBook(env: BookEnv) {
       presenting = on;
     },
     // o que a placa mostra durante a cena (null = as gemas do caderno)
-    board(o: null | { n: number; flash: number; fk: number }) {
+    board(o: null | { n: number; flash: number; fk: number; roda?: number }) {
       boardOverride = o;
     },
     opened: () => T,
@@ -1385,7 +1385,7 @@ export function createDiaryBook(env: BookEnv) {
         else if (gutter.visible) setGutterLeft((flip ? flip.lo : view.spread) === 0);
         if (showBoard) {
           const o = boardOverride;
-          drawBoard(o ? o.n : (dState().gems ?? []).length, o ? o.flash : -1, o ? o.fk : 1);
+          drawBoard(o ? o.n : (dState().gems ?? []).length, o ? o.flash : -1, o ? o.fk : 1, o?.roda ?? 0);
         }
       }
       // virada de página
