@@ -5,8 +5,9 @@ import { drawText, LINE, wrap } from '../../book/font';
 import { HER_PAGES, HER_RELATO } from '../../story/herpages';
 import { tx } from '../../i18n';
 import { masonry, reliefMat, ST } from '../arch';
-import { fbm, noise3, pxTex, usePalette } from '../fundo';
+import { noise3, pxTex, usePalette } from '../fundo';
 import type { Ar, Palco } from '../engine/finais';
+import { fazCampo } from './campo';
 import { acaso, Cena, fazChave, fazDado, passa, V } from './base';
 
 export const AR_MANHA: Ar = { cor: 0xd3e3ea, perto: 9, longe: 46, luz: 0xc3d4e2, forca: 1.5, paleta: 72 };
@@ -20,117 +21,6 @@ export function lugarFora(palco: Palco, todas: Cena[]) {
   const g = c.g;
   const lam = (o: THREE.MeshLambertMaterialParameters) => new THREE.MeshLambertMaterial(o);
 
-  // ── o céu: claro embaixo, azul em cima, e o sol baixo de um lado (o próprio disco fica fora do quadro: vê-se a claridade) ──
-  {
-    const k = document.createElement('canvas');
-    const [SW, SH] = [900, 300];
-    k.width = SW;
-    k.height = SH;
-    const x2 = k.getContext('2d')!;
-    const cores = ['#92b1c6', '#92b1c6', '#b4cddb', '#b4cddb', '#d3e3ea', '#ecf2f0', '#f0deb4'];
-    for (let y = 0; y < SH; y++)
-      for (let x = 0; x < SW; x++) {
-        const h = y / SH; // 0 no alto, 1 no horizonte
-        const a = Math.min(x, SW - x) / SW; // (dá a volta sem emenda)
-        const sol = Math.exp(-(((x / SW - 0.69) / 0.1) ** 2));
-        // nuvens compridas e finas, deitadas, mais apertadas junto ao horizonte
-        const n = fbm(a * 15, h * 13 + 3 * h * h, 3, 5, 4);
-        const nuvem = Math.max(0, n * 1.6 - 0.22) * passa(h, 0.15, 0.5) * (1 - passa(h, 0.8, 0.96));
-        const v = h * 5.1 + sol * 1.7 * passa(h, 0.3, 1) + nuvem * 3.4;
-        x2.fillStyle = cores[Math.max(0, Math.min(6, Math.round(v)))];
-        x2.fillRect(x, y, 1, 1);
-      }
-    const t = pxTex(k, false);
-    t.wrapS = THREE.RepeatWrapping;
-    const ceu = new THREE.Mesh(new THREE.SphereGeometry(38, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2 + 0.06), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, fog: false, depthWrite: false }));
-    ceu.renderOrder = -2;
-    ceu.position.y = -1;
-    g.add(ceu);
-  }
-  // ── o campo: ondula, com carreiros de capim mais claro onde o vento o deita ──
-  {
-    const k = document.createElement('canvas');
-    k.width = k.height = 128;
-    const x2 = k.getContext('2d')!;
-    const tons = ['#3c4a2a', '#586a35', '#586a35', '#7a8a45', '#7a8a45', '#a0a95c'];
-    for (let y = 0; y < 128; y++)
-      for (let x = 0; x < 128; x++) {
-        const v = 2.4 + 2.2 * noise3(x * 0.09, y * 0.09, 1, 3) + (acaso(x * 131 + y) - 0.5) * 2.4;
-        x2.fillStyle = tons[Math.max(0, Math.min(5, Math.round(v)))];
-        x2.fillRect(x, y, 1, 1);
-      }
-    const t = pxTex(k);
-    const geo = new THREE.PlaneGeometry(76, 76, 56, 56).rotateX(-Math.PI / 2);
-    const p = geo.attributes.position as THREE.BufferAttribute;
-    const uv = geo.attributes.uv as THREE.BufferAttribute;
-    for (let i = 0; i < p.count; i++) {
-      p.setY(i, relevo(p.getX(i), p.getZ(i)));
-      uv.setXY(i, p.getX(i) / 5, p.getZ(i) / 5);
-    }
-    geo.computeVertexNormals();
-    g.add(new THREE.Mesh(geo, lam({ map: t })));
-    // o capim, em tufos: mais alto para longe do pátio, a dar com o vento
-    const f = document.createElement('canvas');
-    f.width = 32;
-    f.height = 24;
-    const h = f.getContext('2d')!;
-    for (let i = 0; i < 20; i++) {
-      const x0 = 2 + acaso(i, 1) * 28;
-      const alt = 9 + acaso(i, 2) * 14;
-      const cai = (acaso(i, 3) - 0.35) * 8;
-      h.fillStyle = ['#586a35', '#7a8a45', '#a0a95c', '#c8c680', '#e6dfa6'][Math.floor(acaso(i, 4) * 5)];
-      for (let y = 0; y < alt; y++) h.fillRect(Math.round(x0 + cai * (y / alt) ** 2), 23 - y, 1, 1);
-    }
-    const N = 1500;
-    const mat = lam({ map: pxTex(f, false), alphaTest: 0.5, side: THREE.DoubleSide, emissive: 0x2c331c });
-    mat.onBeforeCompile = (sh) => {
-      sh.uniforms.uT = uT;
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uT;').replace(
-        '#include <begin_vertex>',
-        `#include <begin_vertex>
-         { vec4 o = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0); float v = sin(uT * 1.5 - o.x * 0.35 + o.z * 0.22) * 0.6 + sin(uT * 3.7 + o.x * 1.7) * 0.25 + 0.5;
-           transformed.x += position.y * position.y * 0.55 * v; }`,
-      );
-    };
-    const tufo = new THREE.PlaneGeometry(1.1, 0.8).translate(0, 0.38, 0);
-    const im = new THREE.InstancedMesh(tufo, mat, N);
-    const m = new THREE.Matrix4();
-    const q = new THREE.Quaternion();
-    for (let i = 0; i < N; i++) {
-      const a = acaso(i, 11) * 6.283;
-      const r = 5.2 + 27 * Math.sqrt(acaso(i, 12));
-      const [x, z] = [Math.cos(a) * r, Math.sin(a) * r];
-      const e = (0.5 + acaso(i, 13) * 0.8) * (0.55 + 0.45 * passa(r, 5, 9));
-      m.compose(V(x, relevo(x, z) - 0.03, z), q.setFromAxisAngle(V(0, 1, 0), (acaso(i, 14) - 0.5) * 1.5), V(e, e, e));
-      im.setMatrixAt(i, m);
-    }
-    im.frustumCulled = false;
-    g.add(im);
-    // ao longe: duas linhas de colinas e umas árvores, só recortes na claridade
-    for (const [raio, cor, amp, base, s] of [[36, 0xb4cddb, 2.4, 1.4, 5], [33, 0x92b1c6, 1.6, 0.4, 9]] as const) {
-      const pos: number[] = [];
-      const idx: number[] = [];
-      for (let i = 0; i <= 120; i++) {
-        const a = (i / 120) * 6.283;
-        const y = base + amp * (0.5 + 0.7 * noise3(Math.cos(a) * 2.2, Math.sin(a) * 2.2, s, s));
-        pos.push(Math.cos(a) * raio, -2, Math.sin(a) * raio, Math.cos(a) * raio, y, Math.sin(a) * raio);
-        if (i < 120) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 2, i * 2 + 1, i * 2 + 3);
-      }
-      const geo2 = new THREE.BufferGeometry();
-      geo2.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-      geo2.setIndex(idx);
-      const me = new THREE.Mesh(geo2, new THREE.MeshBasicMaterial({ color: cor, side: THREE.DoubleSide, fog: false }));
-      me.renderOrder = -1;
-      g.add(me);
-    }
-    const copa = lam({ color: 0x3c4a2a, emissive: 0x4a5a44, flatShading: true });
-    const tronco = lam({ color: 0x3a2418 });
-    for (const [x, z, e] of [[-9.5, -21, 1.5], [-12, -23, 1.1], [13.5, -24, 1.25], [21, -13, 1.2], [-22, 4, 1.4]]) {
-      const y = relevo(x, z);
-      g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.1 * e, 0.17 * e, 2.2 * e, 6).translate(x, y + 1.0 * e, z), tronco));
-      for (const [dx, dy, dz, r] of [[0, 2.7, 0, 1.15], [0.75, 2.3, 0.2, 0.75], [-0.75, 2.4, -0.2, 0.8]]) g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(r * e, 1).translate(x + dx * e, y + dy * e, z + dz * e), copa));
-    }
-  }
   // ── o pátio: a pedra velha ao sol ──
   const pedra = reliefMat(masonry({ rows: [18, 26], blocks: [26, 50], seed: 3701, theme: 'ruin' }), 2.4, 0xfff4dc);
   const uvM = (geo: THREE.BufferGeometry, su: number, sv: number) => {
@@ -213,22 +103,20 @@ export function lugarFora(palco: Palco, todas: Cena[]) {
   dado.g.rotation.y = 0.62; // (o TRÊS em cima, o DOIS e o UM dos lados)
   mesa.add(dado.g);
   c.pronta();
+  const longe = new THREE.Group(); // (fora do `bake`: quase tudo ali se mexe)
+  g.add(longe);
+  const pecas = fazCampo(longe);
+  let campo = pecas.next();
+  while (!campo.done) campo = pecas.next();
+  const anda = campo.value;
   return {
     c,
     mesa,
     cad,
     dado,
     sol,
-    anda(t: number) {
-      uT.value = t;
-    },
+    anda,
   };
-}
-const uT = { value: 0 };
-// o terreno: raso no pátio, e depois ondas largas
-function relevo(x: number, z: number) {
-  const r = Math.hypot(x, z);
-  return passa(r, 4.2, 16) * (0.9 * noise3(x * 0.07, z * 0.07, 2, 4) - 0.25) - 0.02;
 }
 
 // uma página do caderno dela, com a letra de sempre (book/font.ts)

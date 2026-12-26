@@ -140,7 +140,7 @@ export function createFinais(cx: FinaisCtx) {
       l.pai.updateWorldMatrix(true, false);
       l.m.pos.copy(l.e.pos).applyMatrix4(l.pai.matrixWorld);
       l.m.jit.copy(l.e.jit);
-      [l.m.color, l.m.intensity, l.m.range, l.m.shadow, l.m.ouve] = [l.e.color, l.e.intensity, l.e.range, l.e.shadow, l.e.ouve];
+      [l.m.color, l.m.intensity, l.m.range, l.m.shadow, l.m.ouve, l.m.sombraDe] = [l.e.color, l.e.intensity, l.e.range, l.e.shadow, l.e.ouve, l.e.sombraDe];
       l.m.mexe = true; // (nas cenas alguém se mexe sempre: a sombra é refeita no rodízio)
       vistas.push(l.m);
     }

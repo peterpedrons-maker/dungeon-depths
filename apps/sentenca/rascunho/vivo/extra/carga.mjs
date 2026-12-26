@@ -4,7 +4,7 @@ import http from 'http'; import { readFileSync, existsSync, statSync } from 'fs'
 const D = process.env.DIST || '/tmp/claude-0/s/744101831698/scratchpad/pubdist';
 const M = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.wasm': 'application/wasm', '.svg': 'image/svg+xml' };
 const sv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]).replace(/^\/dungeon-depths\/sentenca/, ''); if (p === '/' || !p) p = '/index.html'; const f = join(D, p); if (!existsSync(f) || statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': M[extname(f)] || 'application/octet-stream' }); r.end(readFileSync(f)); }).listen(0);
-const U = `http://127.0.0.1:${sv.address().port}/dungeon-depths/sentenca/`;
+const U = "http://127.0.0.1:5341/";
 for (const [n, q] of [['metade A', ''], ['B hoje (cap 4)', 'ir=pedrasolta'], ['B com 5, 6 e 7', 'cap7=1&ir=pedrasolta']]) {
   const b = await chromium.launch({ args: ['--enable-precise-memory-info', '--js-flags=--expose-gc'] });
   const p = await (await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true })).newPage();

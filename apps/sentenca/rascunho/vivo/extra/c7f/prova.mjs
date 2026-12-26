@@ -49,7 +49,7 @@ async function abre({ gemas = [], marcos = [], toque = false } = {}) {
   await page.waitForTimeout(1500);
   const i = await page.evaluate(() => window.__mdd.state().room);
   const est = () => page.evaluate(() => window.__c7parede());
-  const ate = (f, arg, ms = 30000) => page.waitForFunction(f, arg, { timeout: ms, polling: 50 }).then(() => true, () => false);
+  const ate = (f, arg, ms = 120000) => page.waitForFunction(f, arg, { timeout: ms, polling: 50 }).then(() => true, () => false);
   const vai = (x, y, d = 1.6) => page.evaluate(([i, x, y, d]) => window.__mdd.placeIn(i, x, -14 + d, 0, Math.atan2(y - 1.6, d), 0), [i, x, y, d]);
   // (por quadros e não por tempo: numa máquina cheia passam poucos)
   const quadros = (n) => page.evaluate((n) => new Promise((f) => { let k = 0; const r = () => (++k >= n ? f() : requestAnimationFrame(r)); requestAnimationFrame(r); }), n);
@@ -78,36 +78,37 @@ async function abre({ gemas = [], marcos = [], toque = false } = {}) {
     await quadros(5);
     const n = await ndc([[x, y], [x + 0.03, y]]);
     await page.evaluate((n) => window.__mdd.stroke(n), n);
-    return ate(() => window.__c7parede().nascidas === 1);
+    const nasceu = await ate(() => window.__c7parede().nascidas === 1, null, 120000);
+    if (!nasceu) console.log('  ', JSON.stringify(await est()));
+    return nasceu;
   };
-  const foto = async (n) => FOTOS && page.screenshot({ path: `${FOTOS}/c7_${n}.png`, timeout: 120000 });
-  // da hora em que ele baixa o giz: quanto a parede leva em cada parte (no relógio do jogo da página)
-  const mede = () => page.evaluate(() => {
-    window.__tempos = [];
-    let f = '';
-    const t0 = performance.now();
-    const r = () => {
-      const q = window.__c7parede();
-      const k = q.fase + (q.fase === 'le' && Math.min(...q.halos) > 0.74 ? '' : '');
-      if (k !== f) window.__tempos.push([(f = k), Math.round(performance.now() - t0)]);
-      requestAnimationFrame(r);
-    };
-    r();
-  });
-  return { cx, page, i, est, quadros, ate, vai, giz, ndc, risca, encosta, foto, mede };
+  // (só o jogo, sem as placas por cima)
+  const foto = async (n) => {
+    if (!FOTOS) return;
+    const st = await page.addStyleTag({ content: 'body *:not(:has(canvas)):not(canvas) { visibility: hidden !important; }' });
+    await page.screenshot({ path: `${FOTOS}/c7_${n}.png`, timeout: 120000 });
+    await st.evaluate((e) => e.remove());
+  };
+  const aviso = () => ate(() => window.__mdd.hud().prompt, null, 120000); // (o aviso de ação na tela)
+  return { cx, page, i, est, quadros, ate, vai, giz, ndc, risca, encosta, foto, aviso };
 }
-const fimDe = (id) => [(id) => window.__mdd.fim()?.id === id, id, 60000];
+const fimDe = (id) => [(id) => window.__mdd.fim()?.id === id, id, 300000]; // (numa máquina cheia o relógio do jogo anda devagar)
 
 const CASOS = { async x() {
   const j = await abre();
-  const d = async (n) => console.log(n, JSON.stringify(await j.est()), JSON.stringify(await j.page.evaluate(() => { const s = window.__mdd.state(); return [s.tool, s.room, s.marks, s.x, s.z, window.__mdd.boot().mode]; })));
-  await d('ini'); await j.giz(true); await d('giz');
+  await j.giz(true);
   const c = (await j.est()).casas[0];
-  await j.vai(c[0], c[1]); await j.quadros(5);
-  console.log(JSON.stringify(await j.ndc([[c[0], c[1]], [c[0]+.17, c[1]]])));
-  await d('vai');
-  await j.risca(0, 'conf'); await d('risca'); await j.foto('x');
-  await j.quadros(10); await d('fim');
+  await j.vai(c[0], c[1]); console.log(await j.aviso());
+  await j.page.keyboard.press('e');
+  await j.ate(() => window.__mdd.painel().k >= 1);
+  await j.page.evaluate(() => { window.__ev = []; for (const t of ['pointerdown', 'pointerup', 'mousedown']) window.addEventListener(t, (e) => window.__ev.push([t, e.target.tagName + '.' + e.target.className, e.clientX, e.clientY, e.button, e.pointerType]), true); });
+  for (const k of [0, 4, 8]) {
+    const xy = await j.page.evaluate((k) => window.__mdd.painel().tela(k), k);
+    await j.page.mouse.click(...xy);
+    await j.quadros(5);
+    console.log(k, JSON.stringify(xy), JSON.stringify((await j.est()).lig), JSON.stringify(await j.page.evaluate(() => [window.__ev.splice(0), window.__mdd.painel(), window.__c7parede().aberta])));
+  }
+  await j.foto('x');
   await j.cx.close();
 } };
 const so = opt('--so');

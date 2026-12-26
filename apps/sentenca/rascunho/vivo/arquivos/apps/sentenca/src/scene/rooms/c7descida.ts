@@ -68,6 +68,9 @@ export function buildC7Descida(ctx: Ctx): Room {
   solido(B, M, boxes, [], PX0 - E, H, PZ0 - 1, PX1 + E, H + 0.3, SALA.alcova[3] + E);
   rects.push([lx - lr, lz - lr * 0.42, lx + lr, lz + lr * 0.42], [lx - lr * 0.8, lz - lr * 0.8, lx + lr * 0.8, lz + lr * 0.8], [lx - lr * 0.42, lz - lr, lx + lr * 0.42, lz + lr]); // o furo: não se cai nele
   const entrance = buildEntrance(kit, { x0: -DW - 0.5, x1: PX1, z: PZ1, h: 6, wallMat: pedra7(), uvScale: ST, thick: 0.45, frame: entryFrame('F', 0, -DW - 0.5, PX1, PZ0, PZ1) });
+  // (o patamar está mesmo por cima da sala do Juiz: o que barra aqui não barra lá em baixo)
+  const daqui = (r: Rect): Rect => [r[0], r[1], r[2], r[3], r[4] ?? H, -3];
+  rects.splice(0, rects.length, ...rects.map(daqui));
   // os dois lances: os degraus, as paredes e o teto em rampa
   const caixa = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) => B.stone(x1 - x0, y1 - y0, z1 - z0, M, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
   const lance = (x0: number, x1: number, z0: number, z1: number, n: number, y0: number, y1: number) => {
@@ -129,6 +132,7 @@ export function buildC7Descida(ctx: Ctx): Room {
     entranceZ: PZ1,
     exit: { x: (W.x[0] + W.x[1]) / 2, z: W.z1, dx: 0, dz: 1 }, // (não é uma parede: o pé da volta, virado para o sul)
     exitDy: FUNDO,
+    fora: (_x, z, pes) => z > Z_SAI && pes < FUNDO / 2, // (por baixo do patamar é a sala do Juiz)
     caixa: [PX0, FUNDO, mz0, PX1, SALA.alto, PZ1],
     entry: entrance.entry,
     mapRects: [SALA.patamar, SALA.alcova, [I.x[0], I.z1, I.x[1], PZ0], SALA.meia, [W.x[0], W.z0, W.x[1], W.z1]] as Rect[],
@@ -147,7 +151,7 @@ export function buildC7Descida(ctx: Ctx): Room {
     nao: true,
     riscaveis: () => [],
     interactables: [],
-    rects: () => [...rects, ...kit.rects, ...entrance.rects()],
+    rects: () => [...rects, ...kit.rects, ...entrance.rects().map(daqui)],
     clampDie(p, v, k, R) {
       const y = pisoDaDescida(p.x, p.z);
       if (p.y < y + R) {

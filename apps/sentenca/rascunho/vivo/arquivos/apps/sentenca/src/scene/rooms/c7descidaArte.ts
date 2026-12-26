@@ -423,7 +423,7 @@ export function arteDescida7(kit: Kit, ctx: Ctx, S: Descida7, boxes: Box[], rect
     const yb = yI(zb - 0.42) + 0.42;
     M.caixa(LAV, X - 0.05, yb - 1.1, zb - 0.5, X + 0.92, yb - 0.1, zb + 0.5);
     M.caixa(LAV, X - 0.05, yb - 0.1, zb - 0.56, X + 0.98, yb, zb + 0.56);
-    rects.push([X, zb - 0.56, X + 0.98, zb + 0.56, yb + 1.2]);
+    rects.push([X, zb - 0.56, X + 0.98, zb + 0.56, yb + 1.2, yb - 2.2]);
     boxes.push({ min: V(X, yb - 1.2, zb - 0.56), max: V(X + 0.98, yb, zb + 0.56) });
     const n0 = g.children.length;
     const n1 = kit.rects.length;

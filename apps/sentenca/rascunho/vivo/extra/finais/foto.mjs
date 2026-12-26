@@ -15,7 +15,7 @@ try {
   pg.on('pageerror', (e) => logs.push('ERRO ' + e.message.slice(0, 300)));
   pg.on('console', (m) => m.type() === 'error' && logs.push('console ' + m.text().slice(0, 300)));
   const t0 = Date.now();
-  await pg.goto('http://127.0.0.1:5321/?cap7=1&ir=paredelisa&titulo=0&intro=0&splash=0&lang=pt', { timeout: 180000 });
+  await pg.goto('http://127.0.0.1:5346/?cap7=1&ir=paredelisa&titulo=0&intro=0&splash=0&lang=pt', { timeout: 180000 });
   await pg.waitForFunction(() => window.__mdd?.fim && window.__mdd.state?.(), null, { timeout: 180000 });
   await pg.waitForTimeout(4000);
   console.log('jogo', Date.now() - t0);

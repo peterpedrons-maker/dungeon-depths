@@ -265,6 +265,7 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
   let ultimo = ''; // (testes) a última resposta
   let relogio = 0;
   const tempos: [string, number][] = []; // (testes) quando começou cada parte, no relógio da sala
+  let naMao = -1; // a casa em que ela tem a mão
   let maos = 0; // (testes) quantas vezes ela desceu a mão
   function* dura(s: number, f?: (u: number) => void): Passo {
     for (let t = 0; t < s; ) {
@@ -356,6 +357,7 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
     maos++;
     ctx.chalk.larga();
     const c = casas[i];
+    naMao = i;
     tira([{ o: c.mesh, k: 0 }]);
     lidas[i] = null;
     chaves[i] = '';
@@ -383,7 +385,9 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
     const n = V(0, 0, 1);
     const cov = (k: number) => V(c.c.x + ((k % 3) - 1) * CASA7.s, c.c.y + (1 - Math.floor(k / 3)) * CASA7.s, c.c.z);
     const lado = (k: number) => V(c.c.x + [0, F, 0, -F][k], c.c.y + [F, 0, -F, 0][k], c.c.z);
-    const alvos = (): PainelAlvo[] => Array.from({ length: 13 }, (_, k) => ({ p: k < 9 ? cov(k) : lado(k - 9), n }));
+    // (sempre os mesmos treze: o motor procura o alvo tocado nesta lista; só o lugar deles muda, com a casa)
+    const treze: PainelAlvo[] = Array.from({ length: 13 }, () => ({ p: V(0, 0, 0), n }));
+    const alvos = () => (treze.forEach((a, k) => a.p.copy(k < 9 ? cov(k) : lado(k - 9))), treze);
     const painel: Painel = {
       center: (out) => out.copy(c.c),
       normal: n,
@@ -473,7 +477,8 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
       if (ctx.chalk.riscando) ctx.chalk.larga();
       if (ctx.chalk.revision !== rev) {
         rev = ctx.chalk.revision;
-        for (const o of [...casas.map((c) => c.mesh as THREE.Object3D), pedra]) if (fase !== 'mao' && ctx.chalk.dotsOn(o).length) ctx.chalk.clear(o);
+        // (com a mão dela, só na casa que ela tem: o resto do que ele escreveu fica)
+        for (const o of fase === 'mao' ? [casas[naMao].mesh] : [...casas.map((c) => c.mesh), pedra]) if (ctx.chalk.dotsOn(o).length) ctx.chalk.clear(o);
       }
       if (!para) relogio += dt;
       if (fase === 'mao') mao.update(dt);
