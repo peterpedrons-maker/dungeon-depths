@@ -32,6 +32,7 @@ try {
       console.log('final', fim, Date.now() - t1);
     }
     const i = await pg.evaluate(([n, s]) => { const m = window.__mdd; const e = m.fim(); const i = /^\d+$/.test(n) ? +n : e.planos.findIndex((x) => x[0] === n); m.fim(undefined, i, +s, true); return i; }, [n, s ?? '0.1']);
+    await pg.waitForFunction((i) => window.__mdd.fim()?.i === i, i, { timeout: 600000 });
     await pg.waitForTimeout(+(op.espera ?? 700));
     const f = `${D}${saida}_${out.length}.png`;
     await pg.screenshot({ path: f, timeout: 180000 });

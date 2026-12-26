@@ -19,7 +19,7 @@ try {
     const sc = new THREE.Scene(); sc.fog = new THREE.Fog(AR_MANHA.cor, AR_MANHA.perto, AR_MANHA.longe); sc.background = new THREE.Color(AR_MANHA.cor);
     sc.add(new THREE.AmbientLight(AR_MANHA.luz, AR_MANHA.forca));
     const O = new THREE.Vector3(); const grupo = new THREE.Group(); sc.add(grupo);
-    const palco = { grupo, O, acende(es) { for (const e of es) { const l = new THREE.PointLight(e.color, e.intensity, e.range, 2); l.position.copy(e.pos); if (e.shadow) { l.castShadow = true; l.shadow.mapSize.set(512, 512); l.shadow.bias = -0.006; l.shadow.normalBias = 0.05; } sc.add(l); } } };
+    const palco = { grupo, O, cenas: [], acende(es) { for (const e of es) { const l = new THREE.PointLight(e.color, e.intensity, e.range, 2); l.position.copy(e.pos); if (e.shadow) { l.castShadow = true; l.shadow.mapSize.set(512, 512); l.shadow.bias = -0.006; l.shadow.normalBias = 0.05; } sc.add(l); } } };
     const t0 = performance.now(); let X = lugarFora(palco, []); if (X.next) { let r = X.next(); while (!r.done) r = X.next(); X = r.value; } const ms = performance.now() - t0;
     X.c.g.visible = true;
     const re = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true }); re.setSize(W, H, false); re.shadowMap.enabled = true;

@@ -1,0 +1,4 @@
+console.warn = () => {}; import { abre } from './abre.mjs'; import { gancho } from './gancho.mjs';
+const { W, M } = await abre({ pacote: process.argv[2], cel: process.argv[3] === 'cel', ir: 'papelempe' }); gancho(); const T = M.three(); for (let k = 0; k < 20; k++) W.quadro();
+const por = {}; for (const r of T.rooms) (por[r.chapter] ??= []).push(r.group); console.log('tudo', window.__tex([T.scene]).join()); for (const c in por) console.log('cap', c, por[c].length, window.__tex(por[c]).join());
+let g = 0, b = 0; const v = new Set(); T.scene.traverse((o) => { const G = o.geometry; if (!G || v.has(G)) return; v.add(G); g++; for (const k in G.attributes) { const a = G.attributes[k].array ?? G.attributes[k].data?.array; if (a && !v.has(a)) { v.add(a); b += a.byteLength; } } if (G.index) b += G.index.array.byteLength; }); console.log('geometrias', g, (b / 1048576).toFixed(1) + ' MB'); process.exit(0);

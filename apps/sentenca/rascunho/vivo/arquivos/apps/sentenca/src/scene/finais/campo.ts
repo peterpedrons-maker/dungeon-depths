@@ -274,6 +274,7 @@ function plantas(ordem: number, k: HTMLCanvasElement, figuras: number, w: number
       .replace('#include <common>', '#include <common>\nvarying float vO;')
       .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.35 + vec3(0.16, 0.15, 0.04), vO);');
   };
+  mat.customProgramCacheKey = () => `finais-planta ${figuras} ${h} ${dobra}`; // (os números estão escritos no programa)
   const im = new THREE.InstancedMesh(geo, mat, lugares.length);
   const m = new THREE.Matrix4();
   const q = new THREE.Quaternion();

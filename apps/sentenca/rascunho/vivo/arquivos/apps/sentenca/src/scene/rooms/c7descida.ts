@@ -108,7 +108,7 @@ export function buildC7Descida(ctx: Ctx): Room {
   solido(B, M, boxes, [], W.x[0] - E, FUNDO + SALA.teto, W.z1, W.x[1] + E, FUNDO + SALA.teto + 0.3, Z_SAI);
   // o que barra o jogador fora do caminho (em planta os dois lances não se cruzam: basta o desenho do chão)
   rects.push([I.x[1], I.z1 - 5, I.x[1] + E, PZ0], [W.x[1], I.z1, I.x[0], PZ0 - 0.9], [W.x[0] - E, mz0 - E, W.x[0], Z_SAI], [mx0 - E, mz0 - E, mx1 + E, mz0]);
-  const arte = arteDescida7(kit, ctx, { ...SALA, sai: Z_SAI, piso: pisoDaDescida }, boxes);
+  const arte = arteDescida7(kit, ctx, { ...SALA, sai: Z_SAI, piso: pisoDaDescida }, boxes, rects);
   const cena = cenaDescida7(kit, ctx, { muro: { x: PX1, z0: -3 }, mureta: V((I.x[0] + I.x[1]) / 2, 6.24, PZ1 + 0.22), piso: pisoDaDescida, onde: arte.onde });
   if (ctx.flag('juiz7')) arte.soltaTudo();
   const som = somDaDescida(ctx, SALA, arte.onde, pisoDaDescida, arte.coisas);

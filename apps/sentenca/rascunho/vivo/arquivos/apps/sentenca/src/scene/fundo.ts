@@ -73,6 +73,8 @@ export const PALETTE_LEMBRA = [
   '#1c3a34', '#3a7466', '#7cc4aa',
   '#262036', '#463e60', '#7c729c',
 ];
+// O BRASEIRO (o último plano do final Cumprir): a da descida sem os quatro azuis, que apanhavam o manto dela à luz do fogo, e com três roxos dele, do fundo da dobra ao pano aceso
+export const PALETTE_BRASEIRO = [...PALETTE_LEMBRA.filter((c) => !['#141b2a', '#263350', '#42557a', '#7088ac'].includes(c)), '#2e2350', '#3a2d66', '#6a559c'];
 // A MANHÃ (o final Absolver): a única luz de dia do jogo. Sem o roxo dela nem o verde da cal: o céu, o capim, a pedra ao sol, o couro e o papel, e o dado (que é só um dado)
 export const PALETTE_MANHA = [
   '#000000', '#16161a', '#2c2a2c', '#46423f', '#645e58', '#857d73', '#a89f91', '#c9c1b1', '#e6e0d2', '#ffffff',
@@ -81,7 +83,7 @@ export const PALETTE_MANHA = [
   '#3a2418', '#5e3b24', '#8a5a34', '#b98a58', '#dcbc84', '#f0deb4',
   '#5a1a10', '#a8321a', '#ff5a1f', '#ffb02e', '#d4ac4e', '#2a2438', '#43386a',
 ];
-const OWN: Record<number, string[]> = { 72: PALETTE_MANHA, 71: PALETTE_LEMBRA, 5: PALETTE_CAP5, 6: PALETTE_CAP6, 7: PALETTE_CAP7, 61: PALETTE_CASA1, 62: PALETTE_CAP7, 63: PALETTE_SEDA, 64: PALETTE_BRANCO, 65: PALETTE_BRANCO13 };
+const OWN: Record<number, string[]> = { 73: PALETTE_BRASEIRO, 72: PALETTE_MANHA, 71: PALETTE_LEMBRA, 5: PALETTE_CAP5, 6: PALETTE_CAP6, 7: PALETTE_CAP7, 61: PALETTE_CASA1, 62: PALETTE_CAP7, 63: PALETTE_SEDA, 64: PALETTE_BRANCO, 65: PALETTE_BRANCO13 };
 export function usePalette(ch: number) {
   if (!PALETTES[ch] && OWN[ch]) PALETTES[ch] = OWN[ch];
   return ch;

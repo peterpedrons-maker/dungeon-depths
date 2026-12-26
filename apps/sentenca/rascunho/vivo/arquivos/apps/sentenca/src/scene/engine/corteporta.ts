@@ -13,6 +13,7 @@ export interface Boca { x: number; y: number; z: number; dx: number; dz: number 
 export interface Passagem { a: number; b: number; box: THREE.Box3; quando?: () => boolean; bocas?: Boca[]; janela?: boolean; varanda?: Boca }
 
 const F = 0.25; // a folga à volta da boca (m)
+const LADO = 0.6; // e a dos lados da porta: atrás da guarnição há vãos mais largos que ela
 const GRAO = 0.8; // e a mais dos halos, que não têm tamanho certo
 type Peca = THREE.Mesh | THREE.Points | THREE.Sprite;
 interface Ficha { o: Peca; g: THREE.BufferGeometry; c: THREE.Vector3; e: THREE.Vector3; v: number; solta: boolean }
@@ -69,7 +70,7 @@ export function cortaPelasPortas(cx: { readonly rooms: Room[]; readonly portals:
     const falta = (b.x - olho.x) * dx + (b.z - olho.z) * dz;
     if (falta < 0.6) return null; // (já na boca, ou para lá dela)
     const canto = (l: number, y: number, v: THREE.Vector3) => v.set(b.x - dz * l - olho.x, (espelho === null ? b.y + y : 2 * espelho - b.y - y) - olho.y, b.z + dx * l - olho.z);
-    const [w, h] = [DW + F, DH + DW + F];
+    const [w, h] = [DW + LADO, DH + DW + F];
     const c = [canto(-w, -F, new THREE.Vector3()), canto(w, -F, new THREE.Vector3()), canto(w, h, new THREE.Vector3()), canto(-w, h, new THREE.Vector3())];
     canto(0, 1.3, p0);
     const lados = c.map((q, i) => {

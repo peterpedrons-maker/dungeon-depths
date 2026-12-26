@@ -160,13 +160,16 @@ const CASOS = {
         await bt(0); // A: Escrever
         ok(await j.ate(() => window.__c7parede().aberta === 0, null, 120000), 'controle: A abre a lousa-painel');
         await j.ate(() => window.__mdd.painel().k >= 1);
-        // o anel começa no meio (a covinha 4)
-        let [x, y] = [1, 1];
-        await bt(12), await bt(13); // (o primeiro toque no direcional acorda o anel)
+        // (a olhar para o anel, como quem joga: anda uma covinha, vê onde está, anda outra)
+        const onde = () => j.page.evaluate(() => window.__mdd.painel().foco);
         const foco = async (k) => {
-          const [tx, ty] = [k % 3, Math.floor(k / 3)];
-          while (y !== ty) await bt(y < ty ? 13 : 12), (y += y < ty ? 1 : -1);
-          while (x !== tx) await bt(x < tx ? 15 : 14), (x += x < tx ? 1 : -1);
+          for (let v = 0; v < 30; v++) {
+            const f = await onde();
+            if (f === k) return;
+            if (f < 0 || f > 8) await bt(f === 9 ? 13 : f === 10 ? 14 : f === 11 ? 12 : 15);
+            else if (Math.floor(f / 3) !== Math.floor(k / 3)) await bt(f < k ? 13 : 12);
+            else await bt(f < k ? 15 : 14);
+          }
         };
         for (const k of passos) await foco(k), await bt(0);
         const leu = await j.ate(() => window.__c7parede().lidas[0] === 'denovo', null, 120000);

@@ -15,7 +15,7 @@ import { makeInscription, type Inscription } from '../inscription';
 import { C7_DESCIDA, C7_LINHAS } from '../../story/c7textos';
 import { CAL7, Faixas, farol7, perto7 } from './c7escrita';
 import type { Kit } from '../kit';
-import type { Box, Ctx } from '../types';
+import type { Box, Ctx, Rect } from '../types';
 
 const ss = THREE.MathUtils.smoothstep;
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -77,15 +77,18 @@ function metros(g: THREE.BufferGeometry, k = 1 / ST) {
   return g;
 }
 // menos cor: a mesma pedra, com a cor a ir-se
-function menosCor<M extends THREE.Material>(m: M, sat: number, tom: [number, number, number] = [1, 1, 1]): M {
-  const T = `vec3(${tom.map((v) => v.toFixed(3)).join(', ')})`;
+function menosCor<M extends THREE.Material>(m: M, sat: number, tom: P3 = [1, 1, 1]): M {
   const antes = m.onBeforeCompile.bind(m);
   const chave = m.customProgramCacheKey.bind(m);
+  const uMc = { value: new THREE.Vector4(...tom, sat) }; // (num uniform: um programa só para todas as pedras)
   m.onBeforeCompile = (sh, r) => {
     antes(sh, r);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `outgoingLight = mix(vec3(dot(outgoingLight, vec3(0.3, 0.55, 0.15))), outgoingLight, ${sat.toFixed(3)}) * ${T};\n#include <opaque_fragment>`);
+    sh.uniforms.uMc = uMc;
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform vec4 uMc;')
+      .replace('#include <opaque_fragment>', 'outgoingLight = mix(vec3(dot(outgoingLight, vec3(0.3, 0.55, 0.15))), outgoingLight, uMc.w) * uMc.xyz;\n#include <opaque_fragment>');
   };
-  m.customProgramCacheKey = () => `${chave()}|mc${sat}|${T}`;
+  m.customProgramCacheKey = () => `${chave()}|mc`;
   return m;
 }
 const lam = (cor: number, em = 0) => new THREE.MeshLambertMaterial({ color: cor, emissive: em });
@@ -93,7 +96,7 @@ const lam = (cor: number, em = 0) => new THREE.MeshLambertMaterial({ color: cor,
 // a pedra do Poço do primeiro dia (a do patamar e a da porta por onde se entra)
 let poco: THREE.Material | null = null;
 export const pedra7 = () => (poco ??= reliefMat(masonry({ rows: [22, 32], blocks: [44, 84], seed: 7301, theme: 'ruin', cracks: 0.2 }), 4));
-export function arteDescida7(kit: Kit, ctx: Ctx, S: Descida7, boxes: Box[]) {
+export function arteDescida7(kit: Kit, ctx: Ctx, S: Descida7, boxes: Box[], rects: Rect[]) {
   const [PX0, PZ0, PX1, PZ1] = S.patamar;
   const [, , AX1, AZ1] = S.alcova;
   const { ida: I, volta: W } = S;
@@ -391,12 +394,12 @@ export function arteDescida7(kit: Kit, ctx: Ctx, S: Descida7, boxes: Box[]) {
     const MAD2 = menosCor(lam(0x443830), 0.7);
     const FER = lam(0x2c2c32);
     // (o último muro inteiro: a parede do nascente é uma só, do patamar até onde ele deixa de contar)
-    // (no do poente, um nicho para o braseiro: fora do caminho, que é a linha direita da porta)
+    // (no do poente, um nicho raso para o braseiro: vê-se logo da porta, e quem desce a direito desvia-se dele sem parar)
     const zb = zT(0.26);
     const yb = yI(zb - 0.42) + 0.42;
-    muros(PAR, PZ0 - 0.3, zb + 0.6, 2.9, [-1]);
-    muros(PAR, zb - 0.6, zT(1), 2.9, [-1]);
-    M.poe(PAR, varre([[I.x[0], 2.4], [I.x[0], 2.95]], zb + 0.6, zb - 0.6, 40, { direito: true, liso: true }));
+    muros(PAR, PZ0 - 0.3, zb + 0.8, 2.9, [-1]);
+    muros(PAR, zb - 0.8, zT(1), 2.9, [-1]);
+    M.poe(PAR, varre([[I.x[0], 2.4], [I.x[0], 2.95]], zb + 0.8, zb - 0.8, 40, { direito: true, liso: true }));
     M.poe(ABO, varre(arcoP(HW, 2.9, 12), PZ0 - 0.4, zT(1), 1.4, { liso: true }));
     moldura(PAR, LAV, zT(1), { semLeste: true });
     // uma costela a meio
@@ -423,14 +426,19 @@ export function arteDescida7(kit: Kit, ctx: Ctx, S: Descida7, boxes: Box[]) {
     M.poe(FER, new THREE.TorusGeometry(0.09, 0.022, 5, 10).rotateY(Math.PI / 2).translate(X + 0.1, yp + 0.95, zp + 0.42));
     degraus(menosCor(lajes('crypt', 7314), 1, M1), 0, 7315);
     M.caixa(CHAO0, I.x[0] - 0.3, -0.5, I.z0, I.x[1] + 0.3, 0, PZ0 + 0.01);
-    M.caixa(LAV, X - 1.1, yb - 1.3, zb - 0.62, X + 0.02, yb - 0.12, zb + 0.62);
-    M.caixa(LAV, X - 1.1, yb - 0.12, zb - 0.74, X + 0.1, yb, zb + 0.74); // (o peitoril)
-    for (const q of [-1, 1]) for (let h = 0; h < 4; h++) M.caixa(LAV, X - 1.0, yb + h * 0.49, zb + q * 0.69 - 0.11 - (h % 2) * 0.03, X + 0.07, yb + h * 0.49 + 0.48, zb + q * 0.69 + 0.11 + (h % 2) * 0.03);
-    M.caixa(LAV, X - 1.0, yb + 1.96, zb - 0.86, X + 0.09, yb + 2.46, zb + 0.86); // (a verga)
-    M.caixa(PAR, X - 1.12, yb, zb - 0.7, X - 0.96, yb + 2, zb + 0.7);
+    M.caixa(LAV, X - 0.9, yb - 1.4, zb - 0.44, X + 0.56, yb - 0.12, zb + 0.44); // (a mísula, que desce até o degrau)
+    M.caixa(LAV, X - 0.9, yb - 0.6, zb - 0.82, X + 0.02, yb - 0.12, zb + 0.82);
+    M.caixa(LAV, X - 0.9, yb - 0.12, zb - 0.94, X + 0.1, yb, zb + 0.94); // (o peitoril)
+    M.caixa(LAV, X + 0.1, yb - 0.12, zb - 0.52, X + 0.66, yb, zb + 0.52);
+    for (const q of [-1, 1]) for (let h = 0; h < 4; h++) M.caixa(LAV, X - 0.8, yb + h * 0.49, zb + q * 0.89 - 0.11 - (h % 2) * 0.03, X + 0.07, yb + h * 0.49 + 0.48, zb + q * 0.89 + 0.11 + (h % 2) * 0.03);
+    M.caixa(LAV, X - 0.8, yb + 1.96, zb - 1.06, X + 0.09, yb + 2.46, zb + 1.06); // (a verga)
+    M.caixa(PAR, X - 0.92, yb, zb - 0.9, X - 0.76, yb + 2, zb + 0.9);
+    // (em cunha: quem vem encostado escorrega para o meio da escada)
+    for (const [x, d] of [[-0.12, 1.0], [0, 0.88], [0.12, 0.76], [0.24, 0.64], [0.36, 0.52], [0.46, 0.4]]) rects.push([X - 0.5, zb - d, x, zb + d, yb + 1.2, yb - 2.4]);
+    boxes.push({ min: V(X, yb - 1.4, zb - 0.52), max: V(X + 0.66, yb, zb + 0.52) });
     const n0 = g.children.length;
     const n1 = kit.rects.length;
-    braseiro = makeBrazier(kit, ctx, X - 0.36, zb, true, 0.92, yb, 0.5, 0.95);
+    braseiro = makeBrazier(kit, ctx, X + 0.28, zb, true, 0.92, yb, 0.5, 0.95);
     kit.rects.splice(n1);
     kit.soot(X + 0.1, yb + 2.5, zb, 1, 0, 1.1, 1.5);
     for (const o of g.children.slice(n0)) trechos[0].add(o);

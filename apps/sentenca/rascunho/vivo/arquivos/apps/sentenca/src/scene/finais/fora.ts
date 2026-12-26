@@ -15,14 +15,15 @@ const R0 = 1.2;
 const R1 = 1.63;
 const ALTO = 0.8;
 
-export function lugarFora(palco: Palco, todas: Cena[]) {
+export function* lugarFora(palco: Palco) {
   usePalette(72);
-  const c = new Cena(palco, todas);
+  const c = new Cena(palco, palco.cenas);
   const g = c.g;
   const lam = (o: THREE.MeshLambertMaterialParameters) => new THREE.MeshLambertMaterial(o);
 
   // ── o pátio: a pedra velha ao sol ──
   const pedra = reliefMat(masonry({ rows: [18, 26], blocks: [26, 50], seed: 3701, theme: 'ruin' }), 2.4, 0xfff4dc);
+  yield;
   const uvM = (geo: THREE.BufferGeometry, su: number, sv: number) => {
     const uv = geo.attributes.uv as THREE.BufferAttribute;
     for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * su, uv.getY(i) * sv);
@@ -87,7 +88,9 @@ export function lugarFora(palco: Palco, todas: Cena[]) {
   const mesa = new THREE.Group();
   mesa.position.set(0, ALTO, (R0 + R1) / 2);
   g.add(mesa);
+  yield;
   const cad = fazCaderno();
+  yield;
   cad.g.position.set(-0.06, 0.012, 0);
   cad.g.rotation.y = 0.05;
   mesa.add(cad.g);
@@ -105,10 +108,7 @@ export function lugarFora(palco: Palco, todas: Cena[]) {
   c.pronta();
   const longe = new THREE.Group(); // (fora do `bake`: quase tudo ali se mexe)
   g.add(longe);
-  const pecas = fazCampo(longe);
-  let campo = pecas.next();
-  while (!campo.done) campo = pecas.next();
-  const anda = campo.value;
+  const anda = yield* fazCampo(longe);
   return {
     c,
     mesa,

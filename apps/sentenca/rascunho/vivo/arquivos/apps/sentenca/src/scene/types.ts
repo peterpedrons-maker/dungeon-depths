@@ -223,6 +223,7 @@ export interface Ctx {
   faceQ(n: number): THREE.Quaternion; // o giro que vira a face `n` para +z
   conto?(n: 1 | 2 | 3 | 4 | 5, done: () => void): void; // a história `n` do Contador, em filme a giz por cima do jogo (story/conto.ts); `done` = acabou ou foi pulada
   cartao(n: number, qual?: 'open' | 'close'): void; // o cartão de FECHO do capítulo `n` por cima do jogo (sem travar): a saída da última sala, quando não há passagem
+  fimVem?(id: import('../story/c7textos').FimId): void; // (a mesma parede, ainda a ler) já se sabe qual é: o motor monta a cena por trás, em fatias, sem nada à vista (engine/preparo.ts)
   fim?(id: import('../story/c7textos').FimId): void; // (cap. 7, s3) a parede leu um final: a cena, os créditos e a volta à tela inicial (engine/finais.ts)
   fimPorAgora?(n: number): void; // (§280) o capítulo `n` é o último que existe: a tela «continua», com «Continuar explorando» (o jogo segue de onde parou)
   viaja?(): boolean; // (§271) entra na cabine desta sala (`cabines[0]`): a viagem para a outra metade. false = agora não dá
