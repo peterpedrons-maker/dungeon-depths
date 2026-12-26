@@ -12,6 +12,7 @@ import { diary } from '../../story/diary';
 import { ui } from '../../story/ui';
 import { C6_LIMIAR } from '../../story/c6textos';
 import { noQuadro } from './c6arte';
+import { poDele } from './c6brancoArte';
 import type { ScribePose } from '../scribe';
 import type { Kit } from '../kit';
 import type { Box, Ctx, Rect } from '../types';
@@ -47,16 +48,8 @@ export function cenaLimiar(kit: Kit, ctx: Ctx, C: LimiarLugar) {
   scribe.setKey?.(true);
   kit.group.add(scribe.group);
 
-  // o pó de onde ele esteve parado: só se vê quando ele já não está (forma simples; o desenho é do cenógrafo)
-  const po = new THREE.Group();
-  const poMat = new THREE.MeshBasicMaterial({ color: 0x8d8b88, transparent: true, opacity: 0.34, depthWrite: false });
-  for (let k = 0; k < 22; k++) {
-    const [a, r] = [k * 2.4, 0.42 * Math.sqrt((k + 0.5) / 22)];
-    const g = new THREE.Mesh(new THREE.CircleGeometry(0.05 + 0.045 * Math.abs(Math.sin(k * 5.1)), 6).rotateX(-Math.PI / 2), poMat);
-    g.position.set(C.espera[0] + Math.cos(a) * r, 0.012 + k * 0.0003, C.espera[1] + Math.sin(a) * r);
-    g.userData.noCollide = g.userData.noPlan = true;
-    po.add(g);
-  }
+  // o pó de onde ele esteve parado: só se vê quando ele já não está (o desenho: c6brancoArte.ts)
+  const po = poDele(C.espera[0], C.espera[1]);
   po.visible = false;
   kit.group.add(po);
 
@@ -148,6 +141,7 @@ export function cenaLimiar(kit: Kit, ctx: Ctx, C: LimiarLugar) {
   };
   // a frase acabou: o marco, e a página das Conversas
   const dita = () => {
+    som('lugar4', 'c6maoDesce', 1.1, 1);
     ctx.milestone('limiar6');
     diary.hearTalk(FRASE, 'Passo Curto'); // i18n-ok (a chave da sala)
   };
@@ -255,7 +249,7 @@ export function cenaLimiar(kit: Kit, ctx: Ctx, C: LimiarLugar) {
       if (longe) t = Math.min(t, 0.1);
       else if (t > 0.3 && !recuou) {
         recuou = true;
-        if (ctx.die.state === 'hand') ctx.dieReact('recua');
+        if (ctx.die.state === 'hand') ctx.dieReact('recua'), ctx.sfx('lugar4', 'c6dadoRecua');
       }
       if (t > TEMPO.recuo) {
         som('lugar4', 'c6pano', 1.1, 0.8);
@@ -270,7 +264,7 @@ export function cenaLimiar(kit: Kit, ctx: Ctx, C: LimiarLugar) {
         if (tmp.copy(c).sub(o).normalize().dot(d) < 0.86) ctx.lookAt(c, 0.8);
         quando('fala');
         segura(false); // (daqui, é a frase que o segura)
-        diz({ who: 'escrivao', glyphs: FRASE }, true, () => {
+        diz({ who: 'escrivao', glyphs: FRASE, voz: 'ar' }, true, () => {
           dita();
           if (f === 'fala') quando('cala');
         });
@@ -305,7 +299,7 @@ export function cenaLimiar(kit: Kit, ctx: Ctx, C: LimiarLugar) {
       const [dx, dz] = [a[0] - s.x, a[1] - s.z];
       const d = Math.hypot(dx, dz);
       const quer = Math.atan2(dx, dz);
-      if (d < 0.04) quando('encosta');
+      if (d < 0.04) som('lugar4', 'c6capuz', 1.1, 1), quando('encosta');
       else if (barra(a)) {
         barrado += passa;
         if (barrado > 2.5 && folga(C.lados[1 - alvo]) > 0.62) { // (com os dois caminhos tapados, espera parado)
@@ -326,13 +320,14 @@ export function cenaLimiar(kit: Kit, ctx: Ctx, C: LimiarLugar) {
       if (pousos !== pousos0) som('lugar4', 'escPasso', 0, 1);
       pousos0 = pousos;
     } else if (f === 'encosta') {
-      if (vira(passa, C.frente, 3) < 0.03 || t > 3) quando('lado');
+      if (vira(passa, C.frente, 3) < 0.03 || t > 3) som('lugar4', 'c6encosta', 1.1, 1), quando('lado');
     }
     // (com ele à parede, passa-se rente: o dado encolhe-se outra vez)
     if (dist > 3.8) recuou = false;
     else if (f === 'lado' && dist < 2.6 && !recuou && ctx.here() && ctx.die.state === 'hand') {
       recuou = true;
       ctx.dieReact('recua');
+      ctx.sfx('lugar4', 'c6dadoRecua');
     }
 
     // a mão do giz, no ar, enquanto escreve

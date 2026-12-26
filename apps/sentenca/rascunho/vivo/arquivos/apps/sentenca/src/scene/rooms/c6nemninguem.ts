@@ -6,13 +6,16 @@
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
 import { floorPlane, ST } from '../arch';
+import { usePalette } from '../fundo';
 import { Batch } from '../peso';
 import { planPlace } from '../plan';
 import { ui, uiStore } from '../../story/ui';
 import { ARCH_TOP } from '../kit';
 import { solido } from './c4kit';
-import { corredor6, noQuadro, pecasEmCinza } from './c6arte';
-import { comeca6, mats6, TEMA6 } from './c6kit';
+import { noQuadro } from './c6arte';
+import { comecaBranca, corredorLiso, folhaDaSala, folhaDela, portasLisas } from './c6brancoArte';
+import { arDaFolha } from './c6som';
+import { comeca6, TEMA6 } from './c6kit';
 import { diary, diaryStore } from '../../story/diary';
 import { HER_PAGES } from '../../story/herpages';
 import type { Box, Ctx, Rect, Room } from '../types';
@@ -36,7 +39,17 @@ const H = SALA.planta.teto;
 export function buildC6NemNinguem(ctx: Ctx): Room {
   comeca6();
   const kit = new Kit(TEMA6);
-  const M = mats6();
+  const PALETA = { de: usePalette(64), para: 64, k: 0 };
+  const A = comecaBranca({
+    caixa: SALA.caixa,
+    teto: H,
+    portas: [{ parede: 'O', c: SALA.mundo.saida.z }, { parede: 'L', c: SALA.mundo.entrada.z }],
+    // a janela está por cima da entrada, nas costas de quem chega, e a página de luz cai aos pés da porta de saída, dobrada entre o chão e a laje
+    janela: { parede: 'L', a0: -4.83, a1: -1.17, y0: 3.3, y1: 5.45, sobe: 0.34, desvia: 0.25, balanca: 0.02 },
+    clara: 0.2,
+    folha: SALA.folha.p,
+  });
+  const M = { rocha: A.pedra };
   const B = new Batch();
   const boxes: Box[] = [];
   const rects: Rect[] = [];
@@ -52,22 +65,22 @@ export function buildC6NemNinguem(ctx: Ctx): Room {
   const comS14 = !!planPlace('Passo Curto'); // i18n-ok (chave da planta)
   const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 0, connected: comS14, fria: true, wallMat: M.rocha, uvScale: ST, thick: 0.45, frame: doorFrame('L', SALA.mundo.saida.z, X0, X1, Z0, Z1) });
   door.slab.remove(door.slab.children[1]); // (o emblema das portas do jogo: aqui a laje é lisa, «nem desenho, nem marca»)
-  pecasEmCinza(kit.group.children.slice(dantes), 0.8, 0.4);
+  portasLisas(A, kit.group.children.slice(dantes), door.slab);
 
-  // ══ A LUZ ══ igual por toda parte, sem dizer de onde vem
+  // ══ A LUZ ══ a da pedra é conta (c6brancoArte.ts); estas são só para o dado e a mão
   for (const [x, z] of [[-3, -3], [3, -3], [-3, -9], [3, -9]]) kit.light(x, 4.2, z, 0xe2e2e8, 12).shadow = false;
 
   // ══ A FOLHA ══
   const F = SALA.folha;
   const pg = HER_PAGES.find((p) => p.id === F.id);
   const tem = () => (diaryStore.get().pages ?? []).includes(F.id);
-  const folha = new THREE.Mesh(new THREE.BoxGeometry(0.005, 0.26, 0.19), new THREE.MeshBasicMaterial({ color: 0xc9c2ae }));
+  const folha = folhaDela(A);
   folha.position.set(F.p[0], 0.126, F.p[1]);
   folha.rotation.z = 0.22; // (encostada: o alto na laje)
-  folha.userData.noCollide = folha.userData.noPlan = true;
 
   B.flush(kit);
   kit.bake();
+  folhaDaSala(kit, A, 1301, 30);
   kit.group.add(folha);
   // a laje desce (o `setOpen` do kit ergue-a: aqui, o mesmo curso para baixo)
   let porta = 0;
@@ -98,13 +111,14 @@ export function buildC6NemNinguem(ctx: Ctx): Room {
     exit: door.exit,
     entry: entrance.entry,
     vistaSeguinte: () => porta > 0 && noQuadro(ctx, [[X0, SALA.mundo.saida.z - 1], [X0, SALA.mundo.saida.z + 1]]),
-    dressCorridor: corredor6(),
+    paleta: () => PALETA, // (arte: mais cinzas, para a pedra polida)
+    dressCorridor: corredorLiso(),
     start: V(X1 - 0.9, 0, SALA.mundo.entrada.z),
     startYaw: Math.PI / 2, // (de frente para o oeste)
     fog: { color: '#0c0c0e', near: 20, far: 44 },
     ambient: { color: 0xa2a2a8, intensity: 1.8 },
     boxes: [...boxes, ...kit.boxes],
-    ambience: { size: 0.4, quiet: true, semMusica: true, silencio: () => true, quarto: { windTone: 0, caverna: 0, dripBase: 0 } }, // (nada: o que o silêncio tem é do sonoplasta)
+    ambience: arDaFolha(),
     surfaceAt: () => 'stone',
     eco: true, // (o do dado, que é do jogador; os de gente acabaram na s12)
     nao: true,
@@ -116,7 +130,7 @@ export function buildC6NemNinguem(ctx: Ctx): Room {
         label: T('Pegar a folha', 'Take the page', 'Tomar la hoja'),
         enabled: () => fase === 'folha' && folha.visible,
         use() {
-          ctx.sfx('gem');
+          ctx.sfx('lugar4', 'c6folha', V(F.p[0], 0.3, F.p[1]));
           fase = 'pega';
           tf = 0;
         },
@@ -150,20 +164,27 @@ export function buildC6NemNinguem(ctx: Ctx): Room {
         fase = 'le';
         tf = 0;
       } else if (fase === 'le') {
-        if (tf < 0.4 || ui.diaryOpen() || uiStore.get().bookOut) return ctx.calaDado(3);
+        if (tf < 0.4 || ui.diaryOpen() || uiStore.get().bookOut) {
+          folha.visible = false;
+          A.temFolha.value = 0;
+          return ctx.calaDado(3);
+        }
         fase = 'desce';
         tf = -TEMPO.cala;
         soou = false;
       } else if (fase === 'desce') {
         if (tf > 0 && !soou) {
           soou = true;
-          ctx.sfx('door', undefined, V(X0, 1.5, SALA.mundo.saida.z));
+          ctx.sfx('lugar4', 'c6lajeFunda', V(X0, 1.5, SALA.mundo.saida.z));
         }
         const u = Math.max(0, Math.min(1, tf / TEMPO.desce));
         poePorta(u * u * (3 - 2 * u));
         if (u >= 1) fase = 'aberta';
       }
       folha.visible = fase === 'folha' && !tem();
+      A.temFolha.value = folha.visible ? 1 : 0;
+      A.aberta.value = porta;
+      A.anda(kit, ctx, t);
       if (!ctx.here()) return;
       ctx.calaDado(3);
       if (!ctx.flag('varal6fim')) ctx.milestone('varal6fim');

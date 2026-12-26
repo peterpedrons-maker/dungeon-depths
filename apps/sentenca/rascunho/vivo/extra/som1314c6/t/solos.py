@@ -1,0 +1,11 @@
+from lib import *
+# (3 s antes, para a sala assentar)
+for n,a in(('p12',a12),('p13',a13),('p14',a14)): solo(n,a,[6,'steps','stone',4,.55],secs=11)
+solo('folha',a13,L(6,'c6folha',1,0),secs=9);solo('laje',a13,L(6,'c6lajeFunda',1,0),secs=11)
+solo('ar13',a13,secs=16,dry=False);solo('ar14',a14,secs=16,dry=False)
+json.dump(S,open('s1.json','w'));S.clear()
+for k in('c6maoDesce','c6pano','c6encosta','c6capuz','c6dadoRecua','c5gizPonto'): solo(k,a14,L(6,k),secs=9)
+solo('passos',a14,*[L(6+.62*i,'escPasso') for i in range(4)],secs=11)
+solo('voz',a14,*[[r3(6+.15*i),'play','voz',1,'ar'] for i in range(28)],secs=12)
+solo('write',a14,*[[r3(6+.15*i),'play','write',1] for i in range(28)],secs=12)
+json.dump(S,open('s2.json','w'))

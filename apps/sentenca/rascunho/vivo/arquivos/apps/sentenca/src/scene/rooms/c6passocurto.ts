@@ -6,11 +6,14 @@
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
 import { floorPlane, ST } from '../arch';
+import { usePalette } from '../fundo';
 import { Batch } from '../peso';
 import { planPlace } from '../plan';
 import { solido } from './c4kit';
-import { corredor6, noQuadro, pecasEmCinza } from './c6arte';
-import { comeca6, mats6, TEMA6 } from './c6kit';
+import { noQuadro } from './c6arte';
+import { comecaBranca, corredorLiso, folhaDaSala, portasLisas } from './c6brancoArte';
+import { arDoLimiar } from './c6som';
+import { comeca6, TEMA6 } from './c6kit';
 import { cenaLimiar } from './limiarCena';
 import { C6_LIMIAR } from '../../story/c6textos';
 import type { Box, Ctx, Rect, Room } from '../types';
@@ -31,7 +34,16 @@ const H = SALA.planta.teto;
 export function buildC6PassoCurto(ctx: Ctx): Room {
   comeca6();
   const kit = new Kit(TEMA6);
-  const M = mats6();
+  const PALETA = { de: usePalette(64), para: 64, k: 0 };
+  const A = comecaBranca({
+    caixa: SALA.caixa,
+    teto: H,
+    portas: [{ parede: 'N', c: SALA.mundo.saida.x }, { parede: 'L', c: SALA.mundo.entrada.z }],
+    // a janela é a parede do sul quase toda; a luz passa por cima da sala vazia e apanha os dois, com a parede do fundo clara até à altura deles
+    janela: { parede: 'S', a0: -3.4, a1: 6.8, y0: 3.35, y1: 7.35, sobe: 0.36, desvia: 0.05, balanca: 0.008 },
+    clara: 0.15,
+  });
+  const M = { rocha: A.pedra };
   const B = new Batch();
   const boxes: Box[] = [];
   const rects: Rect[] = [];
@@ -47,17 +59,19 @@ export function buildC6PassoCurto(ctx: Ctx): Room {
   const comS15 = !!planPlace('Vinte Passos'); // i18n-ok (chave da planta: sem a s15, a porta não abre)
   const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 0, connected: comS15, fria: true, wallMat: M.rocha, uvScale: ST, thick: 0.45, frame: doorFrame('B', SALA.mundo.saida.x, X0, X1, Z0, Z1) });
   door.slab.remove(door.slab.children[1]); // (o emblema das portas do jogo: aqui a laje é lisa, «nem desenho, nem marca»)
-  pecasEmCinza(kit.group.children.slice(dantes), 0.8, 0.4);
+  portasLisas(A, kit.group.children.slice(dantes), door.slab);
 
-  // ══ A LUZ ══
+  // ══ A LUZ ══ a da pedra é conta (c6brancoArte.ts); estas são as dele, do dado e da mão
   for (const [x, y, z, k] of [[2.6, 4.4, -10.2, 22], [-3.4, 4.6, -11.6, 14], [3.6, 4.8, -4.4, 12], [-3.6, 4.8, -4.4, 10], [0.3, 3.6, -13.6, 8]]) kit.light(x, y, z, 0xe2e2e8, k).shadow = false;
   B.flush(kit);
   kit.bake();
+  folhaDaSala(kit, A, 1401, 44);
 
   const cena = cenaLimiar(kit, ctx, SALA.ele);
   boxes.push(cena.corpo);
   const doorK = comS15 ? 1 : 0;
   door.setOpen(doorK);
+  A.aberta.value = doorK;
   if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__c6passo = () => ({ ...cena.estado(), porta: doorK, SALA });
 
   return {
@@ -75,13 +89,14 @@ export function buildC6PassoCurto(ctx: Ctx): Room {
     exit: door.exit,
     entry: entrance.entry,
     vistaSeguinte: () => doorK > 0 && noQuadro(ctx, [[SALA.mundo.saida.x - 1, Z0], [SALA.mundo.saida.x + 1, Z0]]),
-    dressCorridor: corredor6(),
+    paleta: () => PALETA, // (arte: mais cinzas, para a pedra polida)
+    dressCorridor: corredorLiso(),
     start: V(X1 - 0.9, 0, SALA.mundo.entrada.z),
     startYaw: Math.PI / 2, // (de frente para o oeste)
     fog: { color: '#0c0c0e', near: 22, far: 46 },
     ambient: { color: 0xa2a2a8, intensity: 1.8 },
     boxes: [...boxes, ...kit.boxes],
-    ambience: { size: 0.5, quiet: true, semMusica: true, silencio: () => cena.presente(), quarto: { windTone: 0, caverna: 0, dripBase: 0 } },
+    ambience: arDoLimiar(() => cena.presente()),
     surfaceAt: () => 'stone',
     eco: true,
     nao: true,
@@ -106,6 +121,7 @@ export function buildC6PassoCurto(ctx: Ctx): Room {
     update(dt, t) {
       kit.tick(dt, t);
       cena.update(dt, t);
+      A.anda(kit, ctx, t, cena.presente() ? cena.estado() : null);
     },
     reset() {
       ctx.eco.clear();
