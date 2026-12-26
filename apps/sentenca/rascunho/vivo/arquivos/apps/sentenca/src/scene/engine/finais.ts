@@ -44,6 +44,7 @@ export interface FinaisCtx {
   palMix: { de: number; para: number; k: number } | null;
   semMao: boolean;
   readonly poeAr: () => void; // aplica o ar JÁ (o corte e a cor no mesmo quadro)
+  readonly lutFor: (ch: number) => THREE.Data3DTexture;
   readonly renderer: THREE.WebGLRenderer;
   readonly mode: string;
   readonly quente: () => boolean; // a placa de vídeo já preparou o mundo (só depois disto se prepara o palco)
@@ -58,6 +59,7 @@ export interface Ar {
   luz: number; // a cor da luz de todo lado
   forca: number;
   paleta: number;
+  traco?: number; // o contorno escuro das coisas (1 = o do jogo)
   contato?: number; // a sombra de contato que o pós-processo põe em tudo (1 = a do jogo; 0 = nenhuma, para uma coisa filmada fora da escala dela)
 }
 
@@ -101,6 +103,8 @@ export interface Palco {
   tira(o: THREE.Object3D): void;
   readonly cenas: { readonly g: THREE.Group }[]; // os cenários montados (finais/base.ts `Cena`): só um à vista de cada vez
   comum<T>(nome: string, faz: () => Passo<T>): Passo<T>; // uma peça que mais de um final usa: monta-se uma vez, antes de se saber qual é
+  ensaia(c: { readonly g: THREE.Group }, de: THREE.Vector3, olha: THREE.Vector3): void; // desenha um cenário uma vez às escondidas (coordenadas dele), para o corte para ele não travar
+  paleta(n: number): void; // faz já a tabela de cor desta paleta (a primeira vez que se usa custa um quadro inteiro)
   frio(o: THREE.Object3D): void; // (mudou-se o programa de uma peça já pronta: aquece-se outra vez)
 }
 // UM FINAL MONTA-SE AOS POUCOS (engine/preparo.ts): dá primeiro os planos, e depois, a cada peça pronta, o número do primeiro plano que AINDA não se pode mostrar. O que os finais têm em
@@ -140,7 +144,7 @@ export function createFinais(cx: FinaisCtx) {
       l.pai.updateWorldMatrix(true, false);
       l.m.pos.copy(l.e.pos).applyMatrix4(l.pai.matrixWorld);
       l.m.jit.copy(l.e.jit);
-      [l.m.color, l.m.intensity, l.m.range, l.m.shadow, l.m.ouve, l.m.sombraDe] = [l.e.color, l.e.intensity, l.e.range, l.e.shadow, l.e.ouve, l.e.sombraDe];
+      [l.m.color, l.m.intensity, l.m.range, l.m.shadow, l.m.ouve, l.m.sombraDe, l.m.sombraAte] = [l.e.color, l.e.intensity, l.e.range, l.e.shadow, l.e.ouve, l.e.sombraDe, l.e.sombraAte];
       l.m.mexe = true; // (nas cenas alguém se mexe sempre: a sombra é refeita no rodízio)
       vistas.push(l.m);
     }
@@ -170,6 +174,12 @@ export function createFinais(cx: FinaisCtx) {
         return comuns.get(nome) as never;
       },
       frio: (o) => aq.frio(o),
+      paleta: (n) => cx.renderer.initTexture(cx.lutFor(n)),
+      ensaia(c, de, olha) {
+        if (obra?.pressa) return;
+        const no = (v: THREE.Vector3) => v.clone().add(c.g.position).add(LONGE);
+        aq.ensaia(grupo, c.g, no(de), no(olha));
+      },
       grupo,
       O: LONGE.clone(),
       monta(constroi, x = 0, y = 0, z = 0) {

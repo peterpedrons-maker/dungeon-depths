@@ -10,8 +10,9 @@ import { poeVelas } from '../velas';
 import { applyShadowFlags } from '../engine/shadowflags';
 import { makeEco, type Eco } from '../ecos';
 import { configStore } from '../../story/config';
-import { pxTex } from '../fundo';
+import { paletaComDado, pxTex } from '../fundo';
 import { acaso, Cena, entre, limita, passa, V } from './base';
+import { makeCorpo, type Corpo } from '../corpo';
 import { DUR, LUGARES } from './lancarTempos';
 import type { fazDadoGemas } from './cubo';
 
@@ -37,6 +38,7 @@ export interface Lugar {
   perto?: number; // (m) a que distância fica o dado
   luz?: number; // quanto o dado alumia
   tomba?: number; // (graus) o que a imagem já vem virada, por cima do giro
+  sombra?: { luz: number; a: number; corpo: number }; // a sombra dele (corpo.ts), a atravessar o lugar: a força da luz que a faz, e a que distância da câmera estão ela e ele (m)
   entra?(q: Quadro): void;
   anda?(q: Quadro, s: number): void; // `s`: segundos neste lugar
 }
@@ -172,6 +174,7 @@ export function* salaNoAr(palco: Palco, faz: RoomBuilder, forca = 1): Generator<
 export function fazNoAr(cx: FinaisCtx, palco: Palco, gemas: ReturnType<typeof fazDadoGemas>, lugares: (Lugar | undefined)[]) {
   const D = gemas.g;
   const luzes = new Map<Lugar, Emitter>();
+  const sombras = new Map<Lugar, { luz: Emitter; corpo: Corpo; g: THREE.Group }>();
   let agora = -1;
   const olha = V();
   const onde = V();
@@ -187,7 +190,20 @@ export function fazNoAr(cx: FinaisCtx, palco: Palco, gemas: ReturnType<typeof fa
       const x = l.c.kit.light(0, 0, 0, 0xffeccc, 0);
       x.range = 7;
       luzes.set(l, x);
-      return x;
+      if (!l.sombra) return [x];
+      // ele também está no ar: ninguém o vê, só a sombra, que passa pelas paredes
+      const luz = l.c.kit.light(0, 0, 0, 0xfff0d8, 0);
+      luz.range = 16;
+      luz.shadow = true;
+      luz.sombraDe = 0.3;
+      const corpo = makeCorpo(new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide }));
+      const g = new THREE.Group();
+      corpo.malha.position.y = -1; // (roda pelo meio do corpo)
+      corpo.malha.castShadow = true;
+      g.add(corpo.malha);
+      l.c.g.add(g);
+      sombras.set(l, { luz, corpo, g });
+      return [x, luz];
     },
     entra() {
       agora = -1;
@@ -209,7 +225,7 @@ export function fazNoAr(cx: FinaisCtx, palco: Palco, gemas: ReturnType<typeof fa
         agora = n;
         l.c.mostra();
         palco.corta();
-        q.ar(l.ar);
+        q.ar({ ...l.ar, paleta: paletaComDado(l.ar.paleta) });
         l.entra?.(q);
         if (n) q.som('ar.lugar', n);
       }
@@ -238,6 +254,16 @@ export function fazNoAr(cx: FinaisCtx, palco: Palco, gemas: ReturnType<typeof fa
       if (x) {
         x.pos.copy(no).addScaledVector(frente, 0.5).addScaledVector(alto, -0.9);
         x.intensity = l.luz ?? 4;
+      }
+      const so = sombras.get(l);
+      if (so) {
+        // a luz já passado o dado (que assim não a apanha na cara), ele adiante (ninguém o vê), a passar de um lado ao outro, de braços e pernas soltos
+        lado.crossVectors(frente, alto.set(0, 1, 0)).normalize();
+        so.luz.pos.copy(onde).addScaledVector(frente, l.sombra!.a).addScaledVector(alto, 0.9);
+        so.luz.intensity = l.sombra!.luz;
+        so.corpo.update(Math.max(1e-3, q.dt), { yaw: 0, pitch: 0.2, bob: 0.9 + 1.4 * s, amp: 0.8, dado: false });
+        so.g.position.copy(onde).addScaledVector(frente, l.sombra!.corpo).addScaledVector(lado, entre(2.2, -2.2, u)).addScaledVector(alto, 0.8 - 0.4 * u);
+        so.g.rotation.set(0.35 + 0.3 * u, Math.atan2(-frente.x, -frente.z) + 0.9, 1.1 * u - 0.7);
       }
       if (n === lugares.length - 1) q.veu(0, passa(t, DUR.ar - 0.25, DUR.ar));
     },

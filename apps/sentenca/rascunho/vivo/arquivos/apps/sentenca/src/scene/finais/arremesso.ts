@@ -24,6 +24,9 @@ const POUSA = 1.95;
 const GRAU = Math.PI / 180;
 const OLHO = V(0, 1.66, 4.66);
 
+// a imagem com que o plano da mão começa, medida a partir do meio do dado: o cubo que se dobra (cubo.ts) acaba nela
+export const NA_CHEGADA = { t: 4.4, giro: NO_AR_GIRO, olho: OLHO.clone().sub(NO_AR).add(V(0, -0.03, 0)), olha: V(0, -0.0335, 0), fov: 44 };
+
 // por onde vai o dado enquanto está na mão: [segundo, x, y, z, a inclinação da mão (+ = a ponta dos dedos para cima)]; `lanca`: chega-se ali a ganhar velocidade
 const VAI: [number, number, number, number, number, 'macio' | 'lanca'][] = [
   [POUSA, NO_AR.x, NO_AR.y, NO_AR.z, 20, 'macio'],
@@ -73,7 +76,8 @@ export function fazArremesso(P: LugarParede, mao: MaoJogador, gemas: ReturnType<
       if (!v) furos.intensity = borda.intensity = 0;
     },
     // onde está o dado neste segundo (para o plano seguinte começar no mesmo sítio)
-    anda(q: Quadro) {
+    // (`q.t` negativo: ainda no plano do cubo, o dado parado no ar à espera; `corta`: é aqui que se passa de um para o outro)
+    anda(q: Quadro, corta = q.t === 0) {
       const t = q.t;
       g.visible = true;
       const D = gemas.g;
@@ -134,7 +138,7 @@ export function fazArremesso(P: LugarParede, mao: MaoJogador, gemas: ReturnType<
       const s = Math.max(0, t - SOLTA);
       segue.set(0, NO_AR.y - 0.02, NO_AR.z).lerp(D.position, 0.3 + 0.7 * passa(s, 0, 0.5));
       if (t < SOLTA) segue.lerp(NO_AR, 0.35);
-      P.c.cam(q, OLHO.clone().add(V(0, 0.02 * Math.sin(t * 1.1), -0.1 * passa(t, 0, 3))), segue, 44 + 6 * passa(t, 4.3, 5.7) - 11 * passa(t, 5.7, 7), t === 0, 0.5);
+      P.c.cam(q, OLHO.clone().add(V(0, 0.02 * Math.sin(t * 1.1), -0.1 * passa(t, 0, 3))), segue, 44 + 6 * passa(t, 4.3, 5.7) - 11 * passa(t, 5.7, 7), corta, 0.5);
     },
   };
 }

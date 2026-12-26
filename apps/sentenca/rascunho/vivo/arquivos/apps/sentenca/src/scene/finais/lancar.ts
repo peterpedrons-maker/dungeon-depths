@@ -3,20 +3,27 @@
 import * as THREE from 'three';
 import type { Final, Plano } from '../engine/finais';
 import { C7_FOLHA, C7_PAREDE } from '../../story/c7textos';
+import { configStore } from '../../story/config';
 import { drawText, wrap } from '../../book/font';
 import { tx } from '../../i18n';
-import { pxTex, usePalette } from '../fundo';
+import { paletaComDado, pxTex, usePalette } from '../fundo';
 import { buildRespiro4 } from '../rooms/respiro4';
 import { buildC2BalancaGrande } from '../rooms/c2balancagrande';
 import { buildC4OsQueFicaram } from '../rooms/c4osqueficaram';
-import { acaso, entre, fazChave, fazDado, limita, macio, passa, V } from './base';
-import { fazCadernoCubo, fazDadoGemas, fazRola } from './cubo';
-import { fazArremesso } from './arremesso';
+import { acaso, type Cena, entre, fazDado, limita, macio, passa, V } from './base';
+import { fazCadernoCubo, fazDadoGemas } from './cubo';
+import { fazArremesso, NA_CHEGADA } from './arremesso';
+import { fraco } from './recuo';
+import { solta } from '../engine/preparo';
 import { fazMaoJogador } from './maoJogador';
 import { fazEcosSoltos, fazNoAr, fazSoltas, salaNoAr, type Lugar } from './noAr';
-import { AR_AMANHECE, encosta, fazCasaAberta } from './casaAberta';
+import { fazLaFora } from './amanhece';
+import { AR_AMANHECE, fazCasaAberta } from './casaAberta';
 import { ACESA, AR, comGiz, FRASE_Y, gizNaMao, lugarJuiz, lugarParede, MURETA, NA_MURETA, noMuro, poeFrase, poeOrdem } from './lugares';
-import { DUR, PAREDES } from './lancarTempos';
+import { fazQueda } from './queda';
+import { BATIDAS, DUR, PAREDES, PAROU } from './lancarTempos';
+
+const CHEGA = 4.4; // (s, no plano do cubo) o dado fechado está diante dele: a parede começa a sair do escuro
 
 const final: Final = function* (cx, palco) {
   const J = yield* palco.comum('juiz', () => lugarJuiz(palco));
@@ -28,12 +35,25 @@ const final: Final = function* (cx, palco) {
   P.c.g.add(dado.g);
   // (dentro da casa da frase, a dormir: como ficou no fim do plano 2)
   const naCasa = () => {
+    P.c.g.add(dado.g);
     dado.g.visible = true;
     dado.g.position.set(vaga.x, vaga.y, 0.045);
     dado.g.rotation.set(0, 0, 0);
     dado.g.scale.setScalar(0.36);
     dado.olha({ ex: 0, ey: 1, by: 1, expr: 'sono', closed: true });
   };
+  // diante dele: o dado das gemas no ar, e a mão que há de vir
+  const NO_AR_DELE = { ...AR.parede, paleta: usePalette(74), contato: 0 };
+  let chegou = false;
+  const naParede = () => {
+    P.c.mostra();
+    P.ela.group.visible = P.giz.visible = false;
+    naCasa();
+    P.c.g.add(gemas.g);
+    gemas.g.visible = true;
+    A.esconde(true);
+  };
+  const AR_QUEDA = { ...AR.parede, forca: 0.26, paleta: usePalette(76), contato: 0.6 };
   let falou = 0;
   const vez = (n: number, sim: boolean, f: () => void) => {
     if (falou === n && sim) (falou++, f());
@@ -47,7 +67,7 @@ const final: Final = function* (cx, palco) {
       palco: true,
       entra(q) {
         P.c.mostra();
-        P.ela.group.visible = P.giz.visible = dado.g.visible = false;
+        P.pe.visible = P.ela.group.visible = P.giz.visible = dado.g.visible = false;
         q.ar(AR.parede);
         q.veu(0, 0);
         falou = 0;
@@ -121,9 +141,23 @@ const final: Final = function* (cx, palco) {
       palco: true,
       entra(q) {
         D.c.mostra();
+        gemas.g.visible = false;
         q.som('dobra');
+        chegou = false;
       },
-      quadro: (q) => D.dobra(q),
+      quadro(q) {
+        if (q.t < CHEGA) return D.dobra(q, NA_CHEGADA);
+        // o dado já está diante dele, e a parede sai do escuro atrás: a mesma imagem com que o plano da mão começa
+        const corta = !chegou;
+        if (corta) {
+          chegou = true;
+          palco.corta();
+          naParede();
+        }
+        const k = macio(limita((q.t - CHEGA) / (DUR.cubo - CHEGA - 0.05), 0, 1));
+        q.ar({ ...NO_AR_DELE, perto: entre(2.35, NO_AR_DELE.perto, k * k), longe: entre(2.6, NO_AR_DELE.longe, k * k) });
+        A.anda({ ...q, t: q.t - DUR.cubo }, corta);
+      },
     },
     {
       // 5. A MÃO DELE
@@ -132,13 +166,8 @@ const final: Final = function* (cx, palco) {
       palco: true,
       entra(q) {
         falou = 0;
-        P.c.mostra();
-        P.ela.group.visible = P.giz.visible = false;
-        naCasa();
-        P.c.g.add(gemas.g);
-        gemas.g.visible = true;
-        A.esconde(true);
-        q.ar({ ...AR.parede, paleta: usePalette(74), contato: 0 });
+        naParede();
+        q.ar(NO_AR_DELE);
       },
       quadro(q) {
         A.anda(q);
@@ -152,25 +181,73 @@ const final: Final = function* (cx, palco) {
       nome: 'ar',
       dur: DUR.ar,
       palco: true,
-      entra: () => (A.esconde(false), (gemas.g.visible = true), N.entra()),
+      entra: () => (A.esconde(false), mao.toca(null), (gemas.g.visible = true), N.entra()),
       quadro: (q) => N.anda(q),
-      sai: () => (N.sai(), gemas.g.removeFromParent()),
+      sai() {
+        N.sai();
+        gemas.g.removeFromParent();
+        // as três salas já não voltam: a memória delas também não
+        for (const c of salas.splice(0)) {
+          lugares.forEach((l, n) => n && l?.c === c && (lugares[n] = undefined));
+          palco.cenas.splice(palco.cenas.indexOf(c), 1);
+          palco.tira(c.g);
+          solta(c.g, cx.scene.children);
+        }
+      },
     },
     {
-      // 7. bate, quica, e pára com o UM para cima (EM BRUTO: é ainda o cubo grande de antes)
+      // 7. bate, quica, fica em cima de uma aresta, e pára com o UM para cima
       nome: 'cai',
       dur: DUR.cai,
       palco: true,
       entra(q) {
-        gemas.g.removeFromParent();
-        R.c.mostra();
+        falou = 0;
+        naCasa();
+        Q.entra();
         q.veu(0, 0);
-        q.ar({ cor: 0x020203, perto: 9, longe: 34, luz: 0x8a8a96, forca: 0.42, paleta: 64 });
+        q.ar(AR_QUEDA);
       },
-      quadro: (q) => R.anda(q, 1 + q.t * 1.7, q.t === 0),
+      quadro(q) {
+        Q.cai(q);
+        // (as pancadas, com o giz a partir-se na primeira; e o silêncio)
+        BATIDAS.forEach((b, i) => vez(i, q.t >= b, () => (q.som('cai', i + 1), i || q.som('parte'))));
+        vez(BATIDAS.length, q.t >= PAROU, () => q.som('para'));
+      },
+      sai: () => Q.some(),
     },
-    { nome: 'cala', dur: DUR.cala, palco: true, quadro: (q) => R.anda(q, 13, false) },
-    { nome: 'trinca', dur: DUR.trinca, palco: true, quadro: (q) => R.anda(q, 13, false) },
+    {
+      // 8. nada se mexe
+      nome: 'cala',
+      dur: DUR.cala,
+      palco: true,
+      entra(q) {
+        naCasa();
+        Q.entra();
+        q.ar(AR_QUEDA);
+      },
+      quadro: (q) => Q.cala(q),
+      sai: () => Q.some(),
+    },
+    {
+      // 9. a mesma trinca, no dado e na parede; o companheiro cai inteiro; e o dado das gemas parte-se
+      nome: 'trinca',
+      dur: DUR.trinca,
+      palco: true,
+      entra(q) {
+        falou = 0;
+        naCasa();
+        Q.entra();
+        q.ar(AR_QUEDA);
+      },
+      quadro(q) {
+        Q.trinca(q);
+        const { t1, parede1, t2, t4, chao, parte } = Q.H;
+        [t1, parede1, t2, t4].forEach((h, i) => vez(i, q.t >= h, () => q.som('trinca', i + 1)));
+        vez(4, q.t >= chao, () => q.som('cairdado'));
+        vez(5, q.t >= parte, () => q.som('racha'));
+      },
+      sai: () => Q.some(),
+    },
     {
       // 10. A CASA ABRE-SE
       nome: 'abre',
@@ -180,57 +257,46 @@ const final: Final = function* (cx, palco) {
         falou = 0;
         gemas.g.removeFromParent();
         H.c.mostra();
-        q.veu(0, 0);
         q.ar(AR_AMANHECE);
       },
       quadro(q) {
         H.abre(q);
+        q.veu(0xfff4dc, (configStore.get().reduceFlash ? 0.35 : 1) * (1 - passa(q.t, 0, 0.55))); // (o clarão do dado que se partiu)
         for (let n = 0; n < 3; n++) vez(n, q.t >= PAREDES[n], () => q.som('parede', n + 1));
       },
       sai: () => void cx.camera.up.set(0, 1, 0),
     },
     {
-      // 11. o lado de fora (EM BRUTO)
+      // 11. o lado de fora
       nome: 'fora',
       dur: DUR.fora,
       palco: true,
       entra(q) {
         H.c.mostra();
+        q.veu(0, 0);
         q.ar(AR_AMANHECE);
         q.som('fora');
       },
-      quadro(q) {
-        H.poe(99);
-        H.vento(q.t + 70);
-        H.noSitio(0, 0);
-        H.c.cam(q, V(-1.5, 1.7, 1 + 0.4 * q.u), V(0.5, 2.6, 12), 60);
-      },
+      quadro: (q) => F.fora(q),
+      sai: () => F.esconde(),
     },
     {
-      // 12. O ÚLTIMO PLANO (EM BRUTO): a folha e a chave na erva
+      // 12. O ÚLTIMO PLANO: o manto dobrado, a chave, a folha; as pegadas; e alguém
       nome: 'folha',
       dur: DUR.folha,
       palco: true,
       entra(q) {
         H.c.mostra();
-        q.ar(AR_AMANHECE);
         q.veu(0, 0);
+        q.ar({ ...AR_AMANHECE, forca: 1.15, traco: 0.2, contato: 0.35 });
       },
-      quadro(q) {
-        const t = q.t;
-        H.poe(99);
-        H.vento(t + 80);
-        H.noSitio(ali.x, 0);
-        const sobe = macio(limita((t - 7) / 3.4, 0, 1));
-        H.c.cam(q, V(ali.x, ali.y + entre(0.95, 1.6, sobe), ali.z - 0.75), V(ali.x, ali.y, ali.z).lerp(V(ali.x - 1, 6, 40), sobe), entre(40, 46, sobe));
-        q.veu(0xffffff, passa(t, DUR.folha - 1.4, DUR.folha - 0.2));
-      },
+      quadro: (q) => F.folha(q),
     },
   ];
   yield planos;
   yield 2;
   const D = yield* fazCadernoCubo(palco);
-  yield 4;
+  yield 3;
   // ── a mão dele e o dado das gemas ──
   usePalette(74);
   const mao = yield* fazMaoJogador();
@@ -240,15 +306,16 @@ const final: Final = function* (cx, palco) {
   yield;
   const A = fazArremesso(P, mao, gemas);
   A.esconde(false);
+  palco.acende(A.luzes, P.c.g);
+  yield 5;
   // ── no ar: a parede, três salas, a do Juiz, e ela ──
   const lugares: (Lugar | undefined)[] = [];
+  const salas: Cena[] = [];
   const N = fazNoAr(cx, palco, gemas, lugares);
   const noAr = (n: number, l: Lugar) => {
-    const e = N.alumia(l);
-    palco.acende([e], l.c.g);
+    palco.acende(N.alumia(l), l.c.g);
     lugares[n] = l;
   };
-  palco.acende(A.luzes, P.c.g);
   const larga = V();
   const gira = new THREE.Quaternion();
   noAr(0, {
@@ -261,7 +328,15 @@ const final: Final = function* (cx, palco) {
       P.ela.group.visible = P.giz.visible = false;
       naCasa();
     },
+    // (a sombra dele na parede: também já não toca no chão)
+    anda(q, s) {
+      P.pe.visible = true;
+      P.pe.position.set(entre(-1.9, -0.2, s / 2.6), 0.25 + 0.42 * s, 2.5);
+      P.pe.rotation.set(0.15 * s, 0.4, 0.2 - 0.32 * s);
+      P.corpo.update(Math.max(1e-3, q.dt), { yaw: 0, pitch: 0.2, bob: 0.9 + 1.4 * s, amp: 0.8, dado: false });
+    },
   });
+  P.pe.visible = false;
   const soltasJ = fazSoltas(J.c, V(0, 5, 7), V(0, 0, -1), { que: ['papel', 'giz'], n: 14, r0: 2.4, r1: 5, longe: [2, 9], semente: 5 });
   noAr(4, {
     c: J.c,
@@ -290,9 +365,10 @@ const final: Final = function* (cx, palco) {
     olha: V(-1.1, MURETA + 0.95, -0.3),
     olha2: V(-1.12, MURETA + 1.42, -0.3),
     fov: 58,
-    perto: 1.35,
+    perto: 1.95,
     luz: 3,
     entra() {
+      P.pe.visible = false;
       P.ela.group.visible = P.giz.visible = true;
       naCasa();
       noMuro(P);
@@ -313,48 +389,65 @@ const final: Final = function* (cx, palco) {
         gira.copy(P.giz.quaternion);
       } else {
         const v = s - 1.1;
-        P.giz.position.copy(larga).add(V(-0.11 * v, 0.1 * v, 0.1 * v));
+        P.giz.position.copy(larga).add(V(-0.5 * v, 0.17 * v, 0.2 * v)); // (fica para trás, sozinho contra o escuro)
         P.giz.quaternion.setFromAxisAngle(V(0.4, 0.2, 1).normalize(), 0.9 * v).multiply(gira);
       }
     },
   });
+  // (cada lugar desenha-se uma vez às escondidas, para o corte para ele não custar nada)
+  const ensaia = (n: number) => {
+    const l = lugares[n]!;
+    palco.paleta(paletaComDado(l.ar.paleta));
+    palco.ensaia(l.c, l.de, l.olha);
+  };
   yield 5;
+  for (const n of [74, 75, 76]) (palco.paleta(usePalette(n)), yield);
+  ensaia(0);
+  yield;
+  {
+    // (com ela à vista; o plano que está a correr não dá por isso)
+    const era = [P.ela.group.visible, P.giz.visible];
+    P.ela.group.visible = P.giz.visible = true;
+    ensaia(5);
+    [P.ela.group.visible, P.giz.visible] = era;
+  }
+  J.conf.set(true, true);
+  J.boato.set(true, true);
+  ensaia(4);
+  yield;
+  // no aparelho fraco são duas salas: a primeira vê-se de dois sítios, e a cena dura o mesmo
   const S = [
-    { n: 1, faz: buildRespiro4, de: V(0.6, 3.6, -2.4), ate: V(0.4, 4.2, -3.0), olha: V(2.6, 6.2, -7.6), forca: 1, que: ['papel', 'livro', 'papel'] as const },
-    { n: 2, faz: buildC2BalancaGrande, de: V(0, 6, 0), ate: V(0, 6.6, -1), olha: V(0, 5.4, -8), forca: 1.1, que: ['peso', 'peso', 'papel'] as const },
-    { n: 3, faz: buildC4OsQueFicaram, de: V(2.8, 7.4, -55), ate: V(2.4, 8, -53.6), olha: V(2.2, 5.6, -46), forca: 1.7, que: ['papel', 'livro'] as const },
+    { n: 1, faz: buildRespiro4, de: V(0.6, 3.6, -2.4), ate: V(0.4, 4.2, -3.0), olha: V(2.6, 6.2, -7.6), forca: 1, sombra: undefined, que: ['papel', 'livro', 'papel'] as const },
+    { n: 2, faz: buildC2BalancaGrande, de: V(0, 6, 0), ate: V(0, 6.6, -1), olha: V(0, 5.4, -8), forca: 1.1, sombra: { luz: 190, a: 7.5, corpo: 11 }, que: ['peso', 'peso', 'papel'] as const },
+    { n: 3, faz: buildC4OsQueFicaram, de: V(2.8, 7.4, -55), ate: V(2.4, 8, -53.6), olha: V(2.2, 5.6, -46), forca: 1.7, sombra: { luz: 150, a: 7, corpo: 10.2 }, que: ['papel', 'livro'] as const },
   ];
+  const duas = fraco();
   for (const s of S) {
+    if (duas && s.n === 2) continue;
     const { c, ar } = yield* salaNoAr(palco, s.faz, s.forca);
+    salas.push(c);
     const { de, ate, olha } = s;
     const eixo = olha.clone().sub(de).normalize();
-    const soltas = fazSoltas(c, de, eixo, { que: [...s.que], n: 16, r0: 1.3, r1: 3.4, longe: [2.4, 8], semente: s.n * 11 });
+    const soltas = fazSoltas(c, de, eixo, { que: [...s.que], n: duas ? 9 : 16, r0: 1.3, r1: 3.4, longe: [2.4, 8], semente: s.n * 11 });
     // (na cidade, os ecos também largam o chão)
     const ecos = s.n === 3 ? fazEcosSoltos(c, [[-1.0, 6.2, -49.8, 0.4], [5.4, 7.4, -49, -0.7], [3.6, 4.4, -48.4, 2.6], [0.2, 9.4, -47.6, 1.4]]) : null;
-    noAr(s.n, { c, ar, de, ate, olha, anda: (q, t) => (soltas(t), ecos?.(q.t, t)) });
+    noAr(s.n, { c, ar, de, ate, olha, sombra: s.sombra, anda: (q, t) => (soltas(t), ecos?.(q.t, t)) });
+    if (duas && s.n === 1) noAr(2, { c, ar, de: V(-0.6, 4.6, -4.4), ate: V(-0.2, 4.4, -3.6), olha: V(-3.4, 3.0, 0.6), anda: (_q, t) => soltas(t + 3) });
+    yield 5;
+    ensaia(s.n);
     yield;
   }
   if (import.meta.env.DEV) (window as unknown as { __ar?: unknown }).__ar = { lugares, THREE }; // (só na oficina: escolher de onde se vê cada sala)
   yield 6;
-  const R = yield* fazRola(palco);
+  const Q = fazQueda(palco, P, gemas, dado, vaga);
+  Q.some();
   yield 9;
   const H = yield* fazCasaAberta(cx, palco);
-  yield 11;
-  // ── a folha e a chave, na erva, ao pé da pedra do CINCO ──
-  const ali = V(-1.2, 0, 13.2);
-  ali.y = encosta(ali.x, ali.z) + 0.05;
-  const folha = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.4, 8, 6).rotateX(-Math.PI / 2).rotateY(Math.PI), new THREE.MeshLambertMaterial({ map: papelDela(), side: THREE.DoubleSide, color: 0xd8d0cc }));
-  {
-    const p = folha.geometry.attributes.position as THREE.BufferAttribute;
-    for (let i = 0; i < p.count; i++) p.setY(i, 0.012 + 0.02 * Math.pow(Math.abs(p.getX(i)) / 0.23, 3) + 0.012 * Math.pow(Math.max(0, p.getZ(i)) / 0.2, 2));
-    folha.geometry.computeVertexNormals();
-  }
-  folha.position.copy(ali);
-  folha.receiveShadow = true;
-  const chave = fazChave(true);
-  chave.scale.setScalar(0.62);
-  chave.position.copy(ali).add(V(0.4, 0.05, 0));
-  H.c.g.add(folha, chave);
+  yield 10;
+  const F = fazLaFora(H, dado, papelDela());
+  F.esconde();
+  palco.acende([F.lume], H.c.g);
+  yield 12;
 };
 export default final;
 

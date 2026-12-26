@@ -4,6 +4,7 @@ const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsaf
 const page = await b.newPage({ viewport: { width: 480, height: 270 } });
 page.on('pageerror', (e) => console.log('erro', e.message.slice(0, 300)));
 page.on('console', (m) => m.type() === 'error' && console.log('console', m.text().slice(0, 300)));
+if (process.env.CFG) await page.addInitScript((c) => localStorage.setItem('mdd-config-v1', c), process.env.CFG);
 await page.goto('http://127.0.0.1:5321/?cap7=1&ir=paredelisa&titulo=0&intro=0&splash=0&lang=pt', { waitUntil: 'domcontentloaded' });
 await page.waitForFunction(() => window.__mdd?.boot && window.__mdd.boot().mode === 'play', null, { timeout: 240000 });
 await page.evaluate(() => {
@@ -12,12 +13,19 @@ await page.evaluate(() => {
   void window.__mdd.fim('lancar');
 });
 await page.waitForFunction(() => window.__mdd.fim()?.planos?.length > 5, null, { timeout: 200000 });
-await page.evaluate(() => void window.__mdd.fim(undefined, 4, 0));
-await page.waitForFunction(() => window.__mdd.fim()?.i === 4, null, { timeout: 280000 });
-await page.evaluate(() => { const L = (window.__L = []); let a = performance.now(); const f = () => { const n = performance.now(); const e = window.__mdd.fim(); L.push([e.plano, e.t, Math.round(n - a), window.__c.prog, window.__c.tex, window.__c.buf]); a = n; if (e.i < 6) requestAnimationFrame(f); else window.__fim = 1; }; f(); });
-await page.waitForFunction(() => window.__fim, null, { timeout: 400000 });
-const L = await page.evaluate(() => window.__L);
-const ar = L.filter((x) => x[0] === 'ar');
-console.log('quadros', L.length, 'mediana ms', ar.map((x) => x[2]).sort((a, b) => a - b)[ar.length >> 1]);
-for (const c of [0, 2.6, 4.9, 7.1, 9.2, 11.6]) { const i = ar.findIndex((x) => x[1] >= c); console.log(c, JSON.stringify(ar.slice(Math.max(0, i - 2), i + 4))); }
+await page.evaluate(() => void window.__mdd.fim(undefined, 0, 1, true));
+await page.waitForFunction(() => window.__mdd.fimPreparo()?.acabou, null, { timeout: 300000 });
+console.log('montado', JSON.stringify(await page.evaluate(() => { const p = window.__mdd.fimPreparo(); return { ms: p.ms, maior: p.maior, lentas: p.lentas.sort((a, b) => b[1] - a[1]).slice(0, 14) }; })));
+
+await page.evaluate(() => { const o = WebGL2RenderingContext.prototype.linkProgram; window.__novos = []; WebGL2RenderingContext.prototype.linkProgram = function (p) { const sh = this.getAttachedShaders(p).map((s) => this.getShaderSource(s)); const n = /SHADER_NAME (\S*)/.exec(sh[0])?.[1]; const d = sh.map((x) => [...x.matchAll(/^#define (\S+)(.*)$/gm)].map((m) => m[1] + m[2]).filter((x) => /USE_|NUM_|FOG|DOUBLE|FLAT/.test(x)).join(' ')).join(' | '); window.__novos.push([window.__mdd.fim()?.t, n, d.slice(0, 400)]); return o.call(this, p); }; });
+for (const volta of [1, 2]) {
+  await page.evaluate(() => void window.__mdd.fim(undefined, 5, 0));
+  await page.waitForFunction(() => window.__mdd.fim()?.i === 5 && window.__mdd.fim().t < 1, null, { timeout: 280000 });
+  await page.evaluate(() => { window.__fim = 0; const L = (window.__L = []); let a = performance.now(); const f = () => { const n = performance.now(); const e = window.__mdd.fim(); L.push([e.t, Math.round(n - a), window.__c.prog, window.__c.tex, window.__c.buf]); a = n; if (e.i === 5 && e.t < 13) requestAnimationFrame(f); else window.__fim = 1; }; f(); });
+  await page.waitForFunction(() => window.__fim, null, { timeout: 400000 });
+  const L = await page.evaluate(() => window.__L);
+  const med = L.map((x) => x[1]).sort((a, b) => a - b)[L.length >> 1];
+  console.log('volta', volta, 'quadros', L.length, 'mediana', med, 'acima do dobro', JSON.stringify(L.filter((x) => x[1] > 2.5 * med)));
+}
+for (const x of await page.evaluate(() => window.__novos)) console.log(JSON.stringify(x));
 await b.close();

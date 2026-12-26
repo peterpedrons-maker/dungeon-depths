@@ -1,0 +1,13 @@
+import { createRequire } from 'node:module';
+const { chromium } = createRequire('/home/user/dungeon-depths/apps/sentenca/')('playwright');
+const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+const page = await b.newPage({ viewport: { width: 320, height: 180 } });
+await page.goto('http://127.0.0.1:5321/?cap7=1&ir=paredelisa&titulo=0&intro=0&splash=0&lang=pt', { waitUntil: 'domcontentloaded' });
+await page.waitForFunction(() => window.__mdd?.boot && window.__mdd.boot().mode === 'play', null, { timeout: 240000 });
+await page.evaluate(() => void window.__mdd.fim('lancar'));
+await page.waitForFunction(() => window.__ar?.lugares?.[3], null, { timeout: 200000 });
+console.log(JSON.stringify(await page.evaluate(() => { const { lugares, THREE } = window.__ar; const o = {}; for (const n of [1, 2, 3]) { const l = lugares[n]; l.c.g.updateWorldMatrix(true, true); const M = l.c.g.matrixWorld; o[n] = [];
+ const f = l.olha.clone().sub(l.de).normalize(); const s = new THREE.Vector3().crossVectors(f, new THREE.Vector3(0, 1, 0)).normalize(); const a = new THREE.Vector3().crossVectors(s, f);
+ const vis = l.c.g.visible; l.c.g.visible = true;
+ for (const v of [0.35, 0, -0.35]) { const lin = []; for (const h of [-0.6, -0.3, 0, 0.3, 0.6]) { const d = f.clone().addScaledVector(s, h).addScaledVector(a, v).normalize(); const r = new THREE.Raycaster(l.de.clone().applyMatrix4(M), d, 1.2, 30); r.layers.enableAll(); const ms = []; l.c.g.traverse((x) => x.isMesh && !x.isSkinnedMesh && x.material?.colorWrite !== false && x.visible && ms.push(x)); const i = r.intersectObjects(ms, false)[0]; lin.push(i ? +i.distance.toFixed(1) : null); } o[n].push(lin); } l.c.g.visible = vis; } return o; })));
+await b.close();

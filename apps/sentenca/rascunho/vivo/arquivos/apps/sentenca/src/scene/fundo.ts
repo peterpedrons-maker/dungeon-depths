@@ -93,10 +93,20 @@ export const PALETTE_AMANHECE = [
   '#4a3d42', '#6e5a58', '#94796e', '#c09c86', '#d8b496', '#e6c4a2',
   '#5a1a10', '#a8321a', '#ff5a1f', '#ffb02e', '#a87a28', '#d4ac4e', '#2a2050', '#4a3a7a', '#7a5ab0', '#4a1020', '#a02840',
 ];
-const OWN: Record<number, string[]> = { 75: PALETTE_AMANHECE, 74: PALETTE_MAO, 73: PALETTE_BRASEIRO, 72: PALETTE_MANHA, 71: PALETTE_LEMBRA, 5: PALETTE_CAP5, 6: PALETTE_CAP6, 7: PALETTE_CAP7, 61: PALETTE_CASA1, 62: PALETTE_CAP7, 63: PALETTE_SEDA, 64: PALETTE_BRANCO, 65: PALETTE_BRANCO13 };
+// A QUEDA (o final secreto): os cinzas das salas lisas sem o marfim, que punha uma nódoa creme onde a luz do dado bate na pedra; e os vermelhos dele
+const PALETTE_QUEDA = [...PALETTE_BRANCO.filter((c) => c !== '#d6cbb0' && c !== '#efebe0'), '#3c1210', '#7c2016', '#e8e8ee'];
+const OWN: Record<number, string[]> = { 76: PALETTE_QUEDA, 75: PALETTE_AMANHECE, 74: PALETTE_MAO, 73: PALETTE_BRASEIRO, 72: PALETTE_MANHA, 71: PALETTE_LEMBRA, 5: PALETTE_CAP5, 6: PALETTE_CAP6, 7: PALETTE_CAP7, 61: PALETTE_CASA1, 62: PALETTE_CAP7, 63: PALETTE_SEDA, 64: PALETTE_BRANCO, 65: PALETTE_BRANCO13 };
 export function usePalette(ch: number) {
   if (!PALETTES[ch] && OWN[ch]) PALETTES[ch] = OWN[ch];
   return ch;
+}
+
+// NO AR (o final secreto): a paleta de cada lugar mais os vermelhos e o ouro do dado das gemas, para ele ser o mesmo em todos (chaves 80 + a do lugar)
+const DO_DADO = ['#3c1210', '#5a1a10', '#7c2016', '#a8321a', '#a87a28', '#d4ac4e'];
+export function paletaComDado(ch: number) {
+  usePalette(ch);
+  PALETTES[80 + ch] ??= [...new Set([...(PALETTES[ch] ?? PALETTES[1]), ...DO_DADO])];
+  return 80 + ch;
 }
 
 // ══ RUÍDO ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════

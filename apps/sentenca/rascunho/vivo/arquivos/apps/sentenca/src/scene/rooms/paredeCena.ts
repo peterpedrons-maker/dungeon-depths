@@ -1,6 +1,6 @@
 // A ESCRITA NA PAREDE LISA (cap. 7, s3; docs/cap7/textos.md §4). O que se escreve, como a parede lê e o desbotar; o que ela RESPONDE está em paredeRegra.js e como se lê o giz, em
 // paredeMedidas.js (provados em tools/verify_c7_parede.mjs). Três coisas não podem mudar, porque são a sala:
-//   · a parede só lê quando ele baixa o giz ou se afasta um passo: enquanto a mão está na pedra, espera;
+//   · a parede só lê quando ele GRAVA; guardar o giz, recuar para ler ou sair da lousa não respondem: a frase fica, à espera;
 //   · até ao fim do segundo de nada, tudo o que se escreve é tratado igual, no mesmo tempo: nem o som, nem a luz, nem ela, nem o dado dizem que uma frase está perto ou longe;
 //   · desbotar não é recusar: sem mensagem, sem som de erro, sem escuro.
 // Ganchos: `ctx.fim(id)` (a cena do final) e `maoDela` / `maoVem` (a mão dela na PERGUNTA; aqui, um provisório que só espera e apaga).
@@ -370,7 +370,7 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
     pend = false;
   };
 
-  // ══ A PERGUNTA ══ não espera que ele baixe o giz
+  // ══ A PERGUNTA ══ não espera que ele grave
   let pergT = 0;
   let vindo = false;
   let pensa = false;
@@ -407,8 +407,8 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
     mao.fecha(covinha(c, 2), primeira, { apaga: (v) => ((u = v), pinta()), fala: () => pensamento(C7_PAREDE.mao, 'pergunta7') }, fim);
   };
 
-  // ══ GRAVAR ══ (Pedro, 26/12: «escreve, e confirma»; em nenhuma outra sala se guarda o giz para valer) dentro da lousa, um botão; fora dela, a tecla de agir. Guardar o giz ou dar um
-  // passo atrás continuam a valer; só sair da lousa, não: quem volta atrás não respondeu
+  // ══ GRAVAR ══ (Pedro, 26/12: «escreve, e confirma»; em nenhuma outra sala se guarda o giz para valer) dentro da lousa, um botão; fora dela, a tecla de agir. Guardar o giz, dar
+  // um passo atrás e sair da lousa não gravam: ninguém recebe um final sem o querer
   const GRAVAR = T('Gravar', 'Carve', 'Grabar');
   let gravou = false;
   const PAUSA = 0.9; // (s) ao fechar a lousa, «Gravar» só vem depois disto: a tecla que a fecha (E) e o botão («Voltar») são os mesmos que gravam, e dois toques seguidos davam um final
@@ -418,8 +418,8 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
     r: 4.5,
     depois: true,
     label: GRAVAR,
-    enabled: () => fase === 'livre' && aberta < 0 && fechou >= PAUSA && pend && !ctx.chalk.riscando && ctx.chalk.naMao && lidas.some(Boolean),
-    use: () => void (gravou = true),
+    enabled: () => fase === 'livre' && aberta < 0 && fechou >= PAUSA && pend && !ctx.chalk.riscando, // (com o giz ou com o dado na mão, haja o que houver escrito)
+    use: () => void (gravou = fase === 'livre'),
   };
 
   // ══ LIGAR OS PONTOS ══ a lousa-painel de cada casa: no PC, no toque e no controle, sem mira fina
@@ -504,8 +504,6 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
   let rev = -1;
   let revT = 0;
   let pend = false; // há giz que a parede ainda não leu
-  let baixou = false;
-  let dRisco = 0; // a que distância da parede estava ele no último risco
   let entrou = false;
   let naSala = false;
   // o que se escreveu espera a leitura; e há sempre mais uma casa à frente da última escrita
@@ -563,14 +561,8 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
       if (fase !== 'mao' && !para && cena?.next(dt).done) cena = null;
       return;
     }
-    const dist = ctx.player.pos.z - Z;
-    if (ctx.chalk.riscando || aberta >= 0) dRisco = dist;
     revT += dt;
     if (ctx.chalk.revision !== rev) {
-      if (ctx.chalk.naMao) {
-        baixou = false; // (está a escrever, daqui)
-        dRisco = dist;
-      }
       // a primeira vez que o giz encosta embaixo: o toque vira a casa (o risco pára ali; o próximo já é dentro dela)
       const vazia = lidas.slice(1).every((q) => q === null) && fila.slice(0, nascidas).every((c) => !ctx.chalk.dotsOn(c.mesh).length);
       const p = vazia && !espera ? ctx.chalk.dotsOn(pedra).find((d) => d.y < ZONA) : undefined;
@@ -598,10 +590,8 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
       mao.vem(covinha(casas[[...quaseEm][0]], 2));
       som('c7manga', casas[[...quaseEm][0]].c, 1);
     } else if (!quase && vindo) (vindo = false), mao.volta?.(), som('c7mangaVai', casas[0].c, 1);
-    // baixou o giz, ou afastou-se um passo: a parede lê
-    if (!ctx.chalk.naMao && aberta < 0) baixou = true;
-    if (ctx.chalk.riscando) baixou = false;
-    if (pend && !para && aberta < 0 && !ctx.chalk.riscando && (gravou || baixou || dist > dRisco + 0.8)) {
+    // gravou: a parede lê
+    if (pend && !para && aberta < 0 && !ctx.chalk.riscando && gravou) {
       gravou = false;
       leTudo();
       rev = ctx.chalk.revision;
@@ -610,7 +600,7 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
       cena = parede();
       cena.next(0);
     }
-    if (!pend) baixou = gravou = false;
+    if (!pend) gravou = false;
   };
   const reset = () => {
     mao.para();

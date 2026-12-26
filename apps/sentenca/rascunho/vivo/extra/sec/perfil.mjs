@@ -1,0 +1,30 @@
+import { createRequire } from 'node:module';
+const { chromium } = createRequire('/home/user/dungeon-depths/apps/sentenca/')('playwright');
+const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+const page = await b.newPage({ viewport: { width: 480, height: 270 } });
+page.on('pageerror', (e) => console.log('erro', e.message.slice(0, 300)));
+await page.goto('http://127.0.0.1:5321/?cap7=1&ir=paredelisa&titulo=0&intro=0&splash=0&lang=pt', { waitUntil: 'domcontentloaded' });
+await page.waitForFunction(() => window.__mdd?.boot && window.__mdd.boot().mode === 'play', null, { timeout: 240000 });
+await page.evaluate(() => void window.__mdd.fim('lancar'));
+await page.waitForFunction(() => window.__mdd.fim()?.planos?.length > 5, null, { timeout: 200000 });
+await page.evaluate(() => void window.__mdd.fim(undefined, 0, 1, true));
+await page.waitForFunction(() => window.__mdd.fimPreparo()?.acabou, null, { timeout: 300000 });
+console.log('montado', JSON.stringify(await page.evaluate(() => { const p = window.__mdd.fimPreparo(); return { ms: p.ms, maior: p.maior, lentas: p.lentas.sort((a, b) => b[1] - a[1]).slice(0, 14) }; })));
+await page.evaluate(() => void window.__mdd.fim(undefined, 4, 5));
+await page.waitForFunction(() => window.__mdd.fim()?.i === 4, null, { timeout: 280000 });
+await page.evaluate(() => { const L = (window.__L = []); let a = performance.now(); const f = () => { const n = performance.now(); const e = window.__mdd.fim(); L.push([e.plano, e.t, Math.round(n - a), n]); a = n; if (e.i < 6) requestAnimationFrame(f); else window.__fim = 1; }; f(); });
+const c = await page.context().newCDPSession(page);
+await c.send('Profiler.enable'); await c.send('Profiler.setSamplingInterval', { interval: 500 });
+await c.send('Profiler.start');
+await page.waitForFunction(() => window.__fim, null, { timeout: 300000 });
+const { profile } = await c.send('Profiler.stop');
+const L = await page.evaluate(() => window.__L);
+console.log(JSON.stringify(L.filter((x) => x[2] > 250)));
+const N = new Map(profile.nodes.map((n) => [n.id, n])); const pai = new Map(); for (const n of profile.nodes) for (const k of n.children ?? []) pai.set(k, n.id);
+// por janela de tempo: os troços parados mais longos (a mesma folha)
+let t = profile.startTime; const tr = []; let at = null;
+profile.samples.forEach((s, i) => { t += profile.timeDeltas[i]; if (at && at.s === s) at.d += profile.timeDeltas[i]; else { at = { s, d: profile.timeDeltas[i] }; tr.push(at); } });
+const nome = (id) => { const o = []; for (let k = id; k && o.length < 9; k = pai.get(k)) { const f = N.get(k).callFrame; o.push(`${f.functionName || '?'}:${f.lineNumber}`); } return o.join(' < '); };
+const soma = new Map(); for (const x of tr) if (x.d > 20000) { const k = nome(x.s); soma.set(k, (soma.get(k) ?? 0) + x.d / 1000); }
+for (const [k, v] of [...soma].sort((a, b) => b[1] - a[1]).slice(0, 14)) console.log(Math.round(v), k);
+await b.close();
