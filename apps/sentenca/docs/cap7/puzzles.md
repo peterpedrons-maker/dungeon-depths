@@ -1,0 +1,55 @@
+# Capítulo 7 · O Veredito · a Parede Lisa (projeto do `enigmista`)
+
+> 26/12, atrás de `?cap7=1` (`?cap7=1&ir=paredelisa`). Os textos: `docs/cap7/textos.md` §4 e §5 (do `narrador`); a planta: `docs/cap7/planta.md`. As provas: `node tools/verify_c7_parede.mjs` (a regra, a sorte e a
+> legibilidade) e, no navegador, `tools/verify_c7_jogo.mjs --so <caso>`. As salas 1 e 2 (a Descida, o Juiz) não têm puzzle.
+
+## 1. A sala 3 · «De Cara para a Parede»
+Não é um puzzle: é a pergunta do jogo. Não há resposta certa nem errada entre as três da casa de cima, e nada na sala diz que há uma quarta embaixo.
+
+### 1.1 As quatro respostas
+Em cima: VOCÊ CONDENADO e uma casa vazia. Escreve-se com o giz e guarda-se o giz (ou dá-se um passo atrás, ou sai-se do painel).
+
+| escreve-se | onde | final |
+|---|---|---|
+| CONFIRMADO | na casa vazia | Cumprir (`conf`) |
+| NÃO | na casa vazia | Absolver (`nao`) |
+| DE NOVO | na casa vazia | Repetir (`denovo`) |
+| LANÇAR CASA (IR, DADO, SALA, MUITOS), com ou sem CONFIRMADO no fim | embaixo, com a casa de cima vazia e as 21 gemas | o secreto (`lancar`) |
+| PERGUNTA, sozinha ou dentro de outra palavra | em qualquer casa | nenhum: a mão dela desce antes de a parede ler |
+| qualquer outra coisa | | desbota |
+
+### 1.2 A gramática (`src/scene/paredeRegra.js`), e o que se decidiu
+- A casa de cima responde primeiro. Se ela responde, o que está embaixo não conta.
+- FICAR escreve-se igual a CONFIRMADO, e a frase diz o mesmo: Cumprir.
+- Copiar embaixo a sentença inteira, com resposta, é outra frase: a de cima continua sem marca. Desbota.
+- LANÇAR CASA é uma ordem, com o verbo primeiro. CASA LANÇAR e VOCÊ LANÇAR CASA são afirmações: desbotam.
+- CONFIRMADO no fim da ordem é o hábito de todas as portas: a marca cai sozinha e a ordem vale. BOATO, NÃO e DE NOVO mudam o que ela diz: desbotam.
+- A ordem pede a casa de cima vazia: é lá que o dado entra.
+- Uma casa que não se lê pára a leitura.
+- Sem as 21 gemas, LANÇAR CASA desbota como qualquer outra, no mesmo tempo. Nada diz a ninguém que esteve perto.
+
+### 1.3 Escrever sem mira fina
+- À mão livre (rato, dedo, controle), ou na lousa-painel («Escrever»): toca-se numa covinha e noutra e nasce a linha; duas vezes na mesma, o ponto cheio; num lado, o lado. Repetir tira.
+- Embaixo, onde o giz encosta nasce uma casa e o risco pára ali; há sempre mais uma à frente da última escrita, até 12.
+- A parede só lê com o giz fora da mão. O aro fraco de uma casa diz que ali se lê um símbolo, qualquer um.
+- `src/scene/paredeMedidas.js`: a casa é maior que a do capítulo 4 (passo de 0,17 m), e há dois leitores, o de sempre e um tolerante, que ajeita o desenho inteiro e o compara com cada símbolo.
+
+### 1.4 O que foi medido
+| | |
+|---|---|
+| os 121 símbolos na casa | 3 respondem, 1 é a PERGUNTA, 117 desbotam |
+| as 5 298 474 frases de 1 a 3 palavras embaixo, com as 21 | só as que se escrevem LANÇAR CASA, com ou sem CONFIRMADO |
+| LANÇAR CASA ao acaso | 1 em 30 276 (duas palavras do caderno); 1 em 214 milhões (quatro símbolos) |
+| quem já sabe que CASA é uma das duas, e em que lugar | 1 em 174, a quatro símbolos por tentativa |
+| traço torto de 1,5 cm em cada ponta | os dez símbolos que contam leem-se em 98% ou mais |
+| CONFIRMADO lido como BOATO, ou ao contrário | nunca, até 3 cm |
+| ler, com o segundo de nada; cair | 3,4 s; 2,5 s, igual para tudo |
+
+### 1.5 Salvar
+Ao entrar, o marco `parede7`. O que está escrito não se guarda: quem sai ou recarrega encontra a casa vazia. Um final só fica visto (`fimconf`, `fimnao`, `fimdenovo`, `fimlancar`) no começo do último plano. «Continuar» volta
+à parede, com um montinho de pó por final visto.
+
+### 1.6 O que a arte e o som não podem mudar
+- Até ao fim do segundo de nada, tudo o que se escreve é tratado igual: luz, som, ela e o dado.
+- Desbotar não é recusar: sem mensagem, sem som de erro, sem escuro.
+- As casas ficam onde estão e do tamanho que têm (`CASA7`); a pedra lisa, livre até 1,26 m do chão.

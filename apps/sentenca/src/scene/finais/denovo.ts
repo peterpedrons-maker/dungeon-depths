@@ -1,7 +1,7 @@
 // O FINAL «Repetir» (docs/cap7/textos.md §5.3), plano a plano. Vertigem, e depois um sorriso. A Casa responde com um movimento só: TUDO RECOMEÇA. Do baque em diante é a abertura
 // (engine/opening.ts) outra vez: o mesmo chão, os mesmos olhos, a mesma boca de luz, as mesmas poses dela. O que muda: ele lê, o giz está pousado, e a mão LANÇA em vez de largar.
 import * as THREE from 'three';
-import type { Final, Quadro } from '../engine/finais';
+import type { Final, Palco, Plano, Quadro } from '../engine/finais';
 import { C7_FINS, C7_LINHAS } from '../../story/c7textos';
 import { masonry, reliefMat, stoneBox } from '../arch';
 import { pxTex } from '../fundo';
@@ -9,60 +9,27 @@ import { fineDust } from '../fx';
 import { LinhaQuePassa } from '../rooms/c7escrita';
 import type { Inscription } from '../inscription';
 import { acelera, Cena, clarao, entre, fazDado, fazGiz, limita, macio, passa, pisca, V } from './base';
-import { AR, FRASE_Y, gizNaMao, LETRA, lugarJuiz, lugarParede, lugarPoco, MURETA } from './lugares';
+import { AR, FRASE_Y, GIZ_Z, gizNaMao, LETRA, lugarJuiz, lugarParede, lugarPoco, MURETA, NA_MURETA, noMuro, poeFrase } from './lugares';
 
 const T = C7_FINS.denovo;
 // (a abertura: onde ela estende a mão, e o tamanho do dado na mão dela)
 const HOLD_AT: [number, number, number] = [-0.5, 1.4, 1.25];
 const NA_MAO = 0.22;
 
-const final: Final = (cx, palco) => {
-  const cenas: Cena[] = [];
-  const J = lugarJuiz(palco, cenas);
-  const P = lugarParede(palco, cenas, 'denovo');
-  const O = lugarPoco(palco, cenas);
+const final: Final = function* (cx, palco) {
+  const J = yield* palco.comum('juiz', () => lugarJuiz(palco));
+  const P = yield* palco.comum('parede', () => lugarParede(palco));
+  poeFrase(P, 'denovo');
+  yield;
 
   // ── o dado na parede: na mão dele, e depois na dela ──
   const dado = fazDado();
   P.c.g.add(dado.g);
 
-  // ── a frase que se escreve outra vez, e outra: por baixo, e depois em toda a parede ──
   const copias: Inscription[] = [];
-  for (const [cxs, y0] of [[0, 1], [-2.75, 0], [2.75, 0], [-5, 0], [5, 0]] as [number, number][])
-    for (let k = y0; k < 7; k++) {
-      const y = cxs === 0 ? FRASE_Y - 0.42 * k : FRASE_Y + 0.84 - 0.42 * k;
-      if (y < 0.24) continue;
-      copias.push(P.c.kit.inscribe({ words: ['voce', 'condenado', 'denovo'], x: cxs * 0.92, y, z: 0.006, nx: 0, nz: 1, size: LETRA, age: 0.05, seed: 4711 + copias.length, hidden: true, chalk: true }));
-    }
-
-  // ── as sete linhas que voltam a sair pela boca por onde entraram: o mesmo caminho da sala (rooms/c7juizArte.ts), de trás para a frente ──
-  const linhas = C7_LINHAS.map((l) => {
-    const m = new LinhaQuePassa(l);
-    J.c.g.add(m.mesh);
-    return m;
-  });
+  const linhas: LinhaQuePassa[] = [];
   const CURVA = new THREE.CatmullRomCurve3([V(-3.5, 2.7, 9.6), V(-6.0, 2.5, 4.2), V(-6.9, 2.15, -1.6), V(-4.2, 2.1, -6.3), V(0, 2.1, -7.4), V(4.4, 2.1, -6.6), V(10, 2.0, -3.6), V(16.5, 1.75, -0.8), V(20.5, 1.6, 0), V(23.4, 1.6, 0)]);
   const COMPR = CURVA.getLength();
-
-  // ── as portas e os braseiros que passam para trás ──
-  const R = fazRecuo(palco, cenas);
-  // ── a queda ──
-  const Q = fazQueda(palco, cenas);
-
-  // ── lá em cima, no Poço: o dado na mão dela, o giz pousado na mureta, a chave que apanha a luz ──
-  const ela = O.ela!;
-  const dela = fazDado({ cima: 3, frente: 2 });
-  dela.brilho(3);
-  semNevoa(dela.g);
-  O.c.g.add(dela.g);
-  const pousado = fazGiz(0.3); // (atravessado na borda, com a ponta de fora: é o que se vê de baixo)
-  semNevoa(pousado);
-  pousado.scale.setScalar(1.4);
-  const raio = V(0.95, 0, 0.31).normalize();
-  pousado.quaternion.setFromUnitVectors(V(0, 1, 0), V(0.86, 0, 0.6).normalize());
-  pousado.position.copy(O.W).addScaledVector(raio, 1.17).add(V(0, 0.83, 0));
-  O.c.g.add(pousado);
-  const po = nuvemDePo(O.c, V(O.sh.x, 0.1, O.sh.z));
 
   const cab = V();
   const mao = V();
@@ -84,7 +51,7 @@ const final: Final = (cx, palco) => {
   const giro = new THREE.Quaternion();
   const EIXO = V();
 
-  return [
+  const planos: Plano[] = [
     {
       // 1. as duas marcas apagam-se. Nada: é a única resposta sem som
       nome: 'juiz',
@@ -197,6 +164,8 @@ const final: Final = (cx, palco) => {
         P.c.mostra();
         P.ela.group.visible = P.giz.visible = dado.g.visible = true;
         dado.g.scale.setScalar(NA_MAO);
+        noMuro(P);
+        P.ela.assenta?.();
         q.ar(AR.parede);
       },
       quadro(q) {
@@ -209,10 +178,9 @@ const final: Final = (cx, palco) => {
           headPitch: entre(0.35, 0.6, vai),
           headYaw: entre(-0.15, 0, vai),
           rest: 1,
-          ledgeY: 0.8,
-          press: 0.15,
+          ...NA_MURETA,
           hold: 1,
-          holdAt: [entre(entre(-0.3, -0.42, pousa), -0.18, vai), entre(entre(1.25, 0.9, pousa), 0.72, vai) + 0.22 * Math.sin(Math.PI * passa(t, 1.5, 2.6)), entre(0.62, 0.95, vai)],
+          holdAt: [entre(entre(-0.3, -0.42, pousa), -0.18, vai), entre(entre(1.25, 0.9, pousa), 0.8, vai) + 0.22 * Math.sin(Math.PI * passa(t, 1.5, 2.6)), entre(0.36, 0.68, vai)],
           grip: Math.max(1 - larga, passa(t, 3.7, 4.1)),
           open: larga * (1 - passa(t, 3.7, 4.1)),
         });
@@ -221,7 +189,7 @@ const final: Final = (cx, palco) => {
           de.copy(P.giz.position);
         } else {
           const u = passa(t, 1.35, 1.5);
-          P.giz.position.set(de.x, entre(de.y, MURETA + 0.024, u), entre(de.z, 0.03, u));
+          P.giz.position.set(de.x, entre(de.y, MURETA + 0.024, u), entre(de.z, GIZ_Z, u));
           P.giz.rotation.set(0, 0.2, Math.PI / 2);
         }
         q.t - q.dt < 1.42 && q.t >= 1.42 && q.som('giz');
@@ -234,7 +202,7 @@ const final: Final = (cx, palco) => {
         dado.g.visible = t > 2.1;
         pisca(dado, t, { ey: -1, by: -1, expr: 'alegria' });
         q.t - q.dt < 3.8 && q.t >= 3.8 && q.som('pega');
-        P.c.cam(q, V(0.75 - 0.2 * q.u, 1.75, 3.5 - 0.35 * macio(q.u)), V(0.02, 3.36, -0.35), 36);
+        P.c.cam(q, V(0.75 - 0.2 * q.u, 1.75, 3.5 - 0.35 * macio(q.u)), V(0.02, MURETA + 0.26, -0.35), 36);
       },
     },
     {
@@ -408,17 +376,66 @@ const final: Final = (cx, palco) => {
     dela.g.scale.setScalar(NA_MAO);
     pisca(dela, performance.now() / 1000, { by: -1, expr: 'curioso' }, 1.3);
   }
+  yield planos;
+  yield 2;
+
+  // ── a frase que se escreve outra vez, e outra: por baixo, e depois em toda a parede ──
+  // (mais miúdas do que a primeira, para caberem entre o chão e o beiral)
+  for (const [x, y0] of [[-1, 2], [1, 2], [-3.1, 0], [3.1, 0], [-5.05, 0], [5.05, 0]] as [number, number][])
+    for (let k = y0; k < 5; k++) {
+      const y = FRASE_Y - 0.32 * k;
+      copias.push(P.c.kit.inscribe({ words: ['voce', 'condenado', 'denovo'], x, y, z: 0.006, nx: 0, nz: 1, size: LETRA, age: 0.05, seed: 4711 + copias.length, hidden: true, chalk: true }));
+      for (const p of copias[copias.length - 1].panels) (p.mat.color.setRGB(0.86, 0.9, 1), p.mat.emissive.set(0xaab4c6), (p.mat.emissiveIntensity = 0.75)); // (a cal da sala)
+      yield;
+    }
+  yield 3;
+  // ── as sete linhas que voltam a sair pela boca por onde entraram: o mesmo caminho da sala (rooms/c7juizArte.ts), de trás para a frente ──
+  for (const l of C7_LINHAS) {
+    const m = new LinhaQuePassa(l);
+    m.mesh.visible = false;
+    J.c.g.add(m.mesh);
+    linhas.push(m);
+    yield;
+  }
+  yield 4;
+
+  // ── as portas e os braseiros que passam para trás ──
+  const R = yield* fazRecuo(palco);
+  yield 6;
+  // ── a queda ──
+  const Q = yield* fazQueda(palco);
+  yield 7;
+
+  // ── lá em cima, no Poço: o dado na mão dela, o giz pousado na mureta, a chave que apanha a luz ──
+  const O = yield* lugarPoco(palco);
+  const ela = O.ela!;
+  const dela = fazDado({ cima: 3, frente: 2 });
+  dela.brilho(3);
+  semNevoa(dela.g);
+  O.c.g.add(dela.g);
+  const pousado = fazGiz(0.3); // (atravessado na borda, com a ponta de fora: é o que se vê de baixo)
+  semNevoa(pousado);
+  pousado.scale.setScalar(1.4);
+  const raio = V(0.95, 0, 0.31).normalize();
+  pousado.quaternion.setFromUnitVectors(V(0, 1, 0), V(0.86, 0, 0.6).normalize());
+  pousado.position.copy(O.W).addScaledVector(raio, 1.17).add(V(0, 0.83, 0));
+  O.c.g.add(pousado);
+  const po = nuvemDePo(O.c, V(O.sh.x, 0.1, O.sh.z));
 };
 export default final;
 
 // ══ O RECUO ══ uma fila de portais, cada um de uma pedra da Casa, com as duas folhas e um braseiro de cada lado. Anda-se de costas por ela, cada vez mais depressa: as folhas batem atrás
 // de quem passou e os braseiros apagam-se
-function fazRecuo(palco: Parameters<Final>[1], cenas: Cena[]) {
-  const c = new Cena(palco, cenas, 'ruin');
+function* fazRecuo(palco: Palco) {
+  const c = new Cena(palco, palco.cenas, 'ruin');
   const VAO = 5.2;
   const N = 11;
   const temas = ['ruin', 'umida', 'crypt', 'ember', 'moss', 'frost'];
-  const mats = temas.map((tema, i) => reliefMat(masonry({ rows: [18, 26], blocks: [30, 54], seed: 3300 + i, theme: tema })));
+  const mats: THREE.MeshLambertMaterial[] = [];
+  for (const [i, tema] of temas.entries()) {
+    mats.push(reliefMat(masonry({ rows: [18, 26], blocks: [30, 54], seed: 3300 + i, theme: tema })));
+    yield;
+  }
   const pau = new THREE.MeshLambertMaterial({ map: tabuas() });
   const ferro = new THREE.MeshLambertMaterial({ color: 0x2c2a30 });
   const vaos: { z: number; fl: THREE.Group[]; br: { x: number; fogo: THREE.Sprite; aura: THREE.Sprite }[]; luz: ReturnType<typeof c.kit.light> }[] = [];
@@ -467,6 +484,7 @@ function fazRecuo(palco: Parameters<Final>[1], cenas: Cena[]) {
     const luz = c.kit.light(0, 1.9, z - VAO + 1.7, 0xffc890, 24);
     luz.range = 7.5;
     vaos.push({ z, fl, br, luz });
+    if (i % 3 === 2) yield;
   }
   c.pronta();
   const FIM = -VAO * (N - 1) + 1;
@@ -496,11 +514,12 @@ function fazRecuo(palco: Parameters<Final>[1], cenas: Cena[]) {
 }
 
 // ══ A QUEDA ══ o tubo do Poço visto por quem cai de costas: o círculo de luz encolhe até ser um ponto. `ela`: ninguém na boca
-export function fazQueda(palco: Parameters<Final>[1], cenas: Cena[], cor = 0xe8ecf6) {
-  const c = new Cena(palco, cenas);
+export function* fazQueda(palco: Palco, cor = 0xe8ecf6) {
+  const c = new Cena(palco, palco.cenas);
   const R = 0.62; // (à escala: o motor não vê além de 40 m)
   const H = 39.5;
   const t = masonry({ rows: [18, 26], blocks: [30, 54], seed: 3390, theme: 'ruin' });
+  yield;
   // a luz entra por cima e gasta-se na descida: a pedra perto da boca é clara, depois só o rebordo das fiadas
   const m = new THREE.MeshBasicMaterial({ map: t.map, side: THREE.BackSide, vertexColors: true, fog: false });
   const g = new THREE.CylinderGeometry(R, R, H, 24, 60, true).translate(0, -H / 2, 0);

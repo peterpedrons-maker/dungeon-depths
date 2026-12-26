@@ -130,6 +130,9 @@ o que mudou para `apps/sentenca/rascunho/vivo/` no GitHub, sem publicar o jogo (
 (2) publicar cada parte assim que ela passa nos testes, em vez de juntar várias; (3) quem publica segura a trava (`flock /tmp/rascunho.lock`), para
 o último commit do envio ser o do jogo; (4) depois de um reinício, olhar primeiro `apps/sentenca/rascunho/`.
 
+Pedido do Pedro (26/12): **o corpo do Escrivão (ou de qualquer personagem) nunca estica nem se deforma** para alcançar uma coisa. Se o braço não chega, muda-se o lugar, a altura ou a pose
+do corpo inteiro; o comprimento do braço, da manga e da mão é sempre o do modelo aprovado. Conferir de perto, de longe e de lado antes de mostrar.
+
 ## Subagentes do projeto
 
 - **`narrador`** (`.claude/agents/narrador.md`): roteirista/narrador de «Sentença». Use para escrever e revisar pensamentos do jogador,

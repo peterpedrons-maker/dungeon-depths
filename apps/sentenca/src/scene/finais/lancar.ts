@@ -1,6 +1,6 @@
 // O QUARTO FINAL (docs/cap7/textos.md §5.4), plano a plano. Nenhum pensamento, nenhuma fala. A Casa responde com um movimento só: TUDO ROLA, E PÁRA.
 import * as THREE from 'three';
-import type { Final, Palco, Quadro } from '../engine/finais';
+import type { Final, Palco, Plano, Quadro } from '../engine/finais';
 import { C7_FOLHA, C7_PAREDE } from '../../story/c7textos';
 import { AUTOS_CAP5, AUTOS_CAP6, ROOM_AUTOS } from '../../story/autos';
 import { drawText, wrap } from '../../book/font';
@@ -12,22 +12,14 @@ import { makeContadorConta } from '../rooms/contador';
 import { acaso, Cena, entre, fazChave, fazDado, fazGiz, limita, macio, passa, V } from './base';
 import { BATE, fazCadernoCubo, fazRola } from './cubo';
 import { fazQueda, tabuas } from './denovo';
-import { AR, FRASE_Y, gizNaMao, LETRA, lugarJuiz, lugarParede, lugarPoco, MURETA } from './lugares';
+import { ACESA, AR, FRASE_Y, gizNaMao, lugarJuiz, lugarParede, lugarPoco, MURETA, NA_MURETA, noMuro, poeFrase, poeOrdem } from './lugares';
 
-const final: Final = (cx, palco) => {
-  const cenas: Cena[] = [];
-  const J = lugarJuiz(palco, cenas);
-  const P = lugarParede(palco, cenas, null);
-  const K = fazPortas(palco, cenas);
-  const D = fazCadernoCubo(palco, cenas);
-  const R = fazRola(palco, cenas);
-  const Q = fazQueda(palco, cenas);
-  const O = lugarPoco(palco, cenas, { ela: false });
-  O.sala.skip?.(); // (a porta do Poço está aberta, ao fundo)
-
+const final: Final = function* (cx, palco) {
+  const J = yield* palco.comum('juiz', () => lugarJuiz(palco));
+  const P = yield* palco.comum('parede', () => lugarParede(palco));
+  const { vaga } = poeFrase(P, null);
   // ── a parede: a frase com a casa vazia; por baixo, as duas palavras dele ──
-  const ordem = P.c.kit.inscribe({ words: C7_PAREDE.ordem, x: 0.1, y: FRASE_Y - 0.62, z: 0.006, nx: 0, nz: 1, size: LETRA, age: 0.05, seed: 4790, chalk: true });
-  const vaga = P.frase.panels[P.frase.panels.length - 1].mesh.position.clone();
+  const ordem = poeOrdem(P, C7_PAREDE.ordem, -0.1, FRASE_Y - 0.78);
   const dado = fazDado();
   P.c.g.add(dado.g);
   // ── o giz que se parte ──
@@ -37,40 +29,13 @@ const final: Final = (cx, palco) => {
     P.c.g.add(g);
     return g;
   });
-  // ── a folha e a chave, no chão do Poço ──
-  const folha = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.4, 8, 6).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: papelDela(), side: THREE.DoubleSide, color: 0xb0a8b4, transparent: true })); // (desenhada depois da coluna de luz, que senão lhe lavava a letra)
-  folha.renderOrder = 6;
-  {
-    const p = folha.geometry.attributes.position as THREE.BufferAttribute;
-    for (let i = 0; i < p.count; i++) p.setY(i, 0.012 + 0.02 * Math.pow(Math.abs(p.getX(i)) / 0.23, 3) + 0.012 * Math.pow(Math.max(0, p.getZ(i)) / 0.2, 2));
-    folha.geometry.computeVertexNormals();
-  }
-  const ali = V(O.olhos.x - 0.02, 0, O.olhos.z - 0.62);
-  folha.position.copy(ali).add(V(0.02, 0.004, 0));
-  folha.rotation.y = 0.07;
-  folha.receiveShadow = true;
-  const chave = fazChave(true);
-  chave.scale.setScalar(0.62);
-  chave.position.copy(ali).add(V(-0.38, 0.02, 0.05));
-  chave.rotation.y = 1.15;
-  O.c.g.add(folha, chave);
-  const luzFolha = O.c.kit.light(ali.x + 0.5, 1.9, ali.z + 0.9, 0xe6ecfa, 1.6);
-  luzFolha.range = 4;
-  palco.acende([luzFolha], O.c.g);
-
-  // o branco que cresce: a luz redonda, a abrir-se até encher tudo
-  const branco = new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, transparent: true, depthFunc: THREE.AlwaysDepth }));
-  branco.renderOrder = 999;
-  branco.visible = false;
-  O.c.g.add(branco);
-
   let falou = 0;
   const vez = (n: number, sim: boolean, f: () => void) => {
     if (falou === n && sim) (falou++, f());
   };
   const larga = V();
 
-  return [
+  const planos: Plano[] = [
     {
       // 1. a parede lê o que está embaixo. Um segundo de nada
       nome: 'le',
@@ -85,10 +50,10 @@ const final: Final = (cx, palco) => {
         falou = 0;
       },
       quadro(q) {
-        ordem.panels.forEach((p, i) => p.mat.emissive.setScalar(0.42 + 0.58 * passa(q.t, 0.7 + i * 0.9, 1.3 + i * 0.9)));
+        ordem.luz.forEach((m, i) => m.color.copy(ACESA).multiplyScalar(0.78 + 0.22 * passa(q.t, 0.7 + i * 0.9, 1.3 + i * 0.9)));
         vez(0, q.t > 0.7, () => q.som('le'));
         vez(1, q.t > 1.6, () => q.som('le', 1.1));
-        P.c.cam(q, V(0.25 - 0.2 * q.u, 1.5, 2.75 - 0.2 * macio(q.u)), V(0.05, 1.32, 0), 48);
+        P.c.cam(q, V(0.25 - 0.2 * q.u, 1.5, 3.05 - 0.2 * macio(q.u)), V(0.05, 1.32, 0), 48);
       },
     },
     {
@@ -114,7 +79,7 @@ const final: Final = (cx, palco) => {
         dado.g.position.lerpVectors(mao, fim, u);
         dado.g.position.y += 0.72 * u * (1 - u) - 0.05 * agacha + 0.05 * Math.max(0, Math.sin((t - 0.4) * 9)) * acorda * (1 - passa(t, 0.8, 1.2));
         const bate = t - 3.45;
-        const tam = entre(0.22, 0.27, u) * (1 + (bate > 0 ? 0.12 * Math.exp(-bate * 9) * Math.cos(bate * 30) : 0));
+        const tam = entre(0.22, 0.36, u) * (1 + (bate > 0 ? 0.12 * Math.exp(-bate * 9) * Math.cos(bate * 30) : 0));
         dado.g.scale.set(tam * (1 + 0.1 * agacha), tam * (1 - 0.16 * agacha), tam);
         // olha para a parede, volta-se para ele, e salta às arrecuas (o rosto sempre para nós)
         const vira = passa(t, 1.0, 1.5);
@@ -142,14 +107,15 @@ const final: Final = (cx, palco) => {
       entra(q) {
         P.c.mostra();
         P.ela.group.visible = P.giz.visible = true;
-        P.ela.group.position.set(0.15, MURETA - 0.8, -0.62);
+        noMuro(P);
+        P.ela.assenta?.();
         falou = 0;
         void q;
       },
       quadro(q) {
         const t = q.t;
         const abre = passa(t, 1.1, 1.5);
-        P.ela.pose(q, { lean: 0.75, headPitch: 0.62, rest: 1, ledgeY: 0.8, press: 0.15, hold: 1, holdAt: [-0.28, 1.02 + 0.015 * Math.sin(t * 1.7), 0.98], grip: 1 - abre, open: abre });
+        P.ela.pose(q, { lean: 0.75, headPitch: 0.62, rest: 1, ...NA_MURETA, hold: 1, holdAt: [-0.28, 1.02 + 0.015 * Math.sin(t * 1.7), 0.69], grip: 1 - abre, open: abre });
         const T0 = 1.35;
         const T1 = T0 + 0.8;
         if (t < T0) {
@@ -174,7 +140,7 @@ const final: Final = (cx, palco) => {
         });
         vez(0, t >= T1, () => q.som('parte'));
         const s = macio(limita((t - T0 - 0.05) / 1.05, 0, 1));
-        P.c.cam(q, V(-0.35 + 0.15 * s, entre(1.8, 1.05, s), entre(3.3, 2.55, s)), V(entre(-0.02, -0.12, s), entre(3.3, 0.06, s), entre(-0.2, 0.68, s)), entre(40, 36, s));
+        P.c.cam(q, V(-0.35 + 0.15 * s, entre(1.8, 1.05, s), entre(3.3, 2.55, s)), V(entre(-0.02, -0.12, s), entre(MURETA + 0.2, 0.06, s), entre(-0.2, 0.68, s)), entre(40, 36, s));
       },
     },
     {
@@ -353,6 +319,45 @@ const final: Final = (cx, palco) => {
       },
     },
   ];
+  yield planos;
+  yield 4;
+  const K = yield* fazPortas(palco);
+  yield 6;
+  const D = yield* fazCadernoCubo(palco);
+  yield 8;
+  const R = yield* fazRola(palco);
+  yield 10;
+  const Q = yield* fazQueda(palco);
+  yield 11;
+  const O = yield* lugarPoco(palco, { ela: false });
+  O.sala.skip?.(); // (a porta do Poço está aberta, ao fundo)
+
+  // ── a folha e a chave, no chão do Poço ──
+  const folha = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.4, 8, 6).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: papelDela(), side: THREE.DoubleSide, color: 0xb0a8b4, transparent: true })); // (desenhada depois da coluna de luz, que senão lhe lavava a letra)
+  folha.renderOrder = 6;
+  {
+    const p = folha.geometry.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < p.count; i++) p.setY(i, 0.012 + 0.02 * Math.pow(Math.abs(p.getX(i)) / 0.23, 3) + 0.012 * Math.pow(Math.max(0, p.getZ(i)) / 0.2, 2));
+    folha.geometry.computeVertexNormals();
+  }
+  const ali = V(O.olhos.x - 0.02, 0, O.olhos.z - 0.62);
+  folha.position.copy(ali).add(V(0.02, 0.004, 0));
+  folha.rotation.y = 0.07;
+  folha.receiveShadow = true;
+  const chave = fazChave(true);
+  chave.scale.setScalar(0.62);
+  chave.position.copy(ali).add(V(-0.38, 0.02, 0.05));
+  chave.rotation.y = 1.15;
+  O.c.g.add(folha, chave);
+  const luzFolha = O.c.kit.light(ali.x + 0.5, 1.9, ali.z + 0.9, 0xe6ecfa, 1.6);
+  luzFolha.range = 4;
+  palco.acende([luzFolha], O.c.g);
+
+  // o branco que cresce: a luz redonda, a abrir-se até encher tudo
+  const branco = new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, transparent: true, depthFunc: THREE.AlwaysDepth }));
+  branco.renderOrder = 999;
+  branco.visible = false;
+  O.c.g.add(branco);
 };
 export default final;
 
@@ -372,16 +377,18 @@ function papelDela() {
 }
 
 // ══ TRÊS PORTAS E UM MURO ══ um corredor sem fim no escuro: por cima de cada porta, o nome dela a giz (os títulos dos autos, story/autos.ts). A pedra é a do capítulo de cada uma
-function fazPortas(palco: Palco, cenas: Cena[]) {
+function* fazPortas(palco: Palco) {
   usePalette(64);
-  const c = new Cena(palco, cenas);
+  const c = new Cena(palco, palco.cenas);
   const g = c.g;
   const VAO = 6.4;
+  yield;
   const tipos = [
     { m: reliefMat(masonry({ rows: [18, 26], blocks: [30, 54], seed: 3801, theme: 'ruin' })), w: ROOM_AUTOS['A Ponte de Madeira'] },
     { m: new THREE.MeshLambertMaterial({ map: smoothTexture(781, 120), color: 0x8a84a8 }), w: AUTOS_CAP5['Com Licença'] },
     { m: new THREE.MeshLambertMaterial({ map: smoothTexture(783, 165), color: 0xc8c8cc }), w: AUTOS_CAP6['Vinte Passos'] },
   ];
+  yield;
   const pau = new THREE.MeshLambertMaterial({ map: tabuas() });
   pau.color.setRGB(1.0, 1.08, 1.3); // (em cinzas, como o resto: o lugar já não tem cor)
   const ferro = new THREE.MeshLambertMaterial({ color: 0x2c2a30 });
@@ -411,6 +418,7 @@ function fazPortas(palco: Palco, cenas: Cena[]) {
     g.add(arg);
     return c.kit.inscribe({ words: [w], x, y: 3.5, z: 0.012, nx: 0, nz: 1, size: 0.62, age: 0.1, seed: 3810 + i, chalk: true, longe: 3 });
   });
+  yield;
   // entre uma porta e outra, um contraforte (a emenda das três pedras); e o corredor segue para os dois lados
   for (let i = 0; i <= 3; i++) {
     const me = stoneBox(0.7, 5, 0.5, tipos[Math.min(2, i)].m, (i - 0.5) * VAO, 2.5, 0.1);
@@ -426,6 +434,7 @@ function fazPortas(palco: Palco, cenas: Cena[]) {
   const muro = new THREE.Mesh(new THREE.BoxGeometry(10, 6, 0.4).translate(MX, 3, -0.2), new THREE.MeshLambertMaterial({ map: smoothTexture(733, 165), color: 0x8a8a92 }));
   muro.receiveShadow = true;
   g.add(muro);
+  yield;
   const conta = makeContadorConta({ origin: V(MX, 0.7, 0.01), u: V(1, 0, 0), n: V(0, 0, 1), esc: 1, tooth: (a, w) => acaso(Math.floor(a * 9), Math.floor(w * 9)) });
   g.add(conta.mesh);
   const luz = c.kit.light(0, 3.4, 2.6, 0xe6e6ea, 34);

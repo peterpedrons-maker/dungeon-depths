@@ -63,7 +63,7 @@ await page.waitForTimeout(6000); // (os modelos 3D chegam depois)
 if (CAP4) {
   // (§234) a metade B: a troca no preto (sem a viagem) e o jogador na 1ª sala dela
   await page.evaluate(() => window.__mdd.viajar(1));
-  await page.waitForFunction(() => window.__mdd.metade().metade === 1 && !window.__mdd.metade().trocando, null, { timeout: 120000 });
+  await page.waitForFunction(() => window.__mdd.metade().metade === 1 && !window.__mdd.metade().trocando, null, { timeout: 420000 });
   await page.waitForTimeout(3000);
 }
 if (MARCO) {

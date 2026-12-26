@@ -1,6 +1,6 @@
 // O FINAL «Cumprir» (docs/cap7/textos.md §5.1), plano a plano. Paz, e o preço dela. A Casa responde com um movimento só: A ESCRITA VOLTA A SER PEDRA.
 import * as THREE from 'three';
-import type { Final, Palco, Quadro } from '../engine/finais';
+import type { Final, Palco, Plano, Quadro } from '../engine/finais';
 import { C7_FINS } from '../../story/c7textos';
 import { drawGlyphPart } from '../../book/font';
 import { makeBrazier } from '../brazier';
@@ -15,17 +15,15 @@ import { makeContadorConta } from '../rooms/contador';
 import { SENTA_Y } from '../scribeRig';
 import { blobShadowTexture } from '../textures';
 import { Cena, entre, fazChave, fazDado, limita, macio, passa, pisca, V } from './base';
-import { AR, fazEla, gizNaMao, lugarJuiz, lugarParede, MURETA } from './lugares';
+import { AR, fazEla, GIZ_Z, gizNaMao, lugarJuiz, lugarParede, MURETA, NA_MURETA, noMuro, poeFrase } from './lugares';
 
 const T = C7_FINS.conf;
 
-const final: Final = (_cx, palco) => {
-  const cenas: Cena[] = [];
-  const J = lugarJuiz(palco, cenas);
-  const P = lugarParede(palco, cenas, 'conf');
-  const G = fazVolta(palco, cenas);
-  const M = fazMuseu(palco, cenas);
-  const F = fazFogo(palco, cenas);
+const final: Final = function* (_cx, palco) {
+  const J = yield* palco.comum('juiz', () => lugarJuiz(palco));
+  const P = yield* palco.comum('parede', () => lugarParede(palco));
+  poeFrase(P, 'conf');
+  yield;
 
   const dado = fazDado();
   P.c.g.add(dado.g);
@@ -39,7 +37,7 @@ const final: Final = (_cx, palco) => {
   const luzDaParede = P.luz.pos.clone();
   const forcaDaParede = P.luz.intensity;
 
-  return [
+  const planos: Plano[] = [
     {
       // 1. CONFIRMADO acende
       nome: 'juiz',
@@ -122,7 +120,8 @@ const final: Final = (_cx, palco) => {
         P.c.mostra();
         P.ela.group.visible = P.giz.visible = true;
         P.ela.group.rotation.y = 0;
-        P.ela.group.position.set(0.15, MURETA - 0.8, -0.62);
+        noMuro(P);
+        P.ela.assenta?.();
         dado.g.visible = false;
         falou = 0;
         void q;
@@ -134,18 +133,17 @@ const final: Final = (_cx, palco) => {
         const ergue = passa(t, 3.0, 3.6);
         const baixa = passa(t, 4.5, 5.2);
         const vai = Math.max(0, t - 5.0);
-        P.ela.group.position.x = 0.15 + 0.62 * vai * Math.min(1, vai * 1.4);
+        noMuro(P, 0.15 + 0.62 * vai * Math.min(1, vai * 1.4), 0.34 * passa(t, 4.4, 5.4)); // (afasta-se da pedra ao virar-se)
         P.ela.group.rotation.y = 1.45 * passa(t, 4.7, 5.5);
         P.ela.pose(q, {
           walk: 0.62 * passa(t, 5, 5.5),
-          lean: entre(entre(0.3, 0.6, pousa), 0.2, Math.max(baixa, ergue * 0.6)) * (1 - passa(t, 4.6, 5.2)),
+          lean: entre(entre(0.54, 0.62, pousa), 0.52, Math.max(baixa, ergue * 0.6)) * (1 - passa(t, 4.6, 5.2)),
           headPitch: entre(entre(0.42, 0.55, pousa), 0.2, ergue),
           headYaw: entre(-0.3, 0, ergue),
           rest: 1 - passa(t, 4.3, 4.9),
-          ledgeY: 0.8,
-          press: 0.15,
+          ...NA_MURETA,
           hold: 1 - baixa,
-          holdAt: [entre(entre(-0.2, -0.4, pousa), -0.3, ergue), entre(entre(1.38, 0.9, pousa), 1.22, ergue), entre(entre(0.5, 0.64, pousa), 0.6, ergue)],
+          holdAt: [entre(entre(-0.34, -0.4, pousa), -0.32, ergue), entre(entre(1.2, 0.9, pousa), 1.16, ergue), entre(entre(0.52, 0.34, pousa), 0.46, ergue)],
           grip: 1 - larga,
           open: larga,
         });
@@ -154,11 +152,11 @@ const final: Final = (_cx, palco) => {
           largado.copy(P.giz.position);
         } else {
           const u = passa(t, 2.62, 2.76);
-          P.giz.position.set(largado.x, entre(largado.y, MURETA + 0.024, u), entre(largado.z, 0.03, u));
+          P.giz.position.set(largado.x, entre(largado.y, MURETA + 0.024, u), entre(largado.z, GIZ_Z, u));
           P.giz.rotation.set(0, 0.2, Math.PI / 2);
         }
         vez(0, t > 2.68, () => q.som('giz'));
-        P.c.cam(q, V(0.7, 1.75 + 0.2 * macio(q.u), 3.4 - 0.45 * macio(q.u)), V(0.08, 3.46, -0.35), 34);
+        P.c.cam(q, V(0.7, 1.75 + 0.2 * macio(q.u), 3.4 - 0.45 * macio(q.u)), V(0.08, MURETA + 0.36, -0.35), 34);
       },
     },
     {
@@ -211,13 +209,20 @@ const final: Final = (_cx, palco) => {
     { nome: 'museu', dur: 9, palco: true, entra: (q) => M.entra(q), quadro: (q) => M.anda(q) },
     { nome: 'braseiro', dur: 16, palco: true, entra: (q) => F.entra(q), quadro: (q) => F.anda(q) },
   ];
+  yield planos;
+  yield 5;
+  const G = yield* fazVolta(palco);
+  yield 6;
+  const M = yield* fazMuseu(palco);
+  yield 7;
+  const F = yield* fazFogo(palco);
 };
 export default final;
 
 // ══ A GALERIA DA VOLTA ══ a peça da Casa que se desfaz (rooms/casafrase.ts), ao contrário: o avanço dela recua até a pedra estar toda no lugar
-function fazVolta(palco: Palco, cenas: Cena[]) {
+function* fazVolta(palco: Palco) {
   usePalette(61);
-  const c = new Cena(palco, cenas);
+  const c = new Cena(palco, palco.cenas);
   let P = 1.5;
   const olho = V(0.3, 1.6, 2.2);
   const casa = makeCasaFrase(c.kit, palco.mudo(), { mover: true, P: () => P, cam: () => olho });
@@ -235,11 +240,12 @@ function fazVolta(palco: Palco, cenas: Cena[]) {
 
 // ══ O MUSEU ══ o pedestal que tem o nome CHAVE e não tem a coisa. As medidas e a balança são as de rooms/bibMuseu.ts: sem a coisa, o nome pesa e desce, e o prato fica no ar, torto;
 // com ela, os dois ficam a par
-function fazMuseu(palco: Palco, cenas: Cena[]) {
+function* fazMuseu(palco: Palco) {
   usePalette(6);
-  const c = new Cena(palco, cenas);
+  const c = new Cena(palco, palco.cenas);
   const k = c.kit;
   const M = matsMuseu(k);
+  yield;
   const B = new Batch();
   const NIVEL = 0.92;
   pedestal(B, M, 0, 0, 1, 1);
@@ -249,6 +255,7 @@ function fazMuseu(palco: Palco, cenas: Cena[]) {
   const la = lapide(k, M, L, 1, 1);
   k.group.add(la.g);
   makeInscription(la.g, { words: ['chave'], x: 0, y: 0, z: 0.3, nx: 0, nz: 1, size: 0.24, age: 0.12, seed: 332, frame: true }, []);
+  yield;
   // a ala: chão, parede do fundo e mais pedestais na sombra, cada um com a sua coisa que não se distingue
   const chao = new THREE.Mesh(new THREE.PlaneGeometry(14, 12).rotateX(-Math.PI / 2), k.floorMat([4, 4]));
   chao.receiveShadow = true;
@@ -318,9 +325,9 @@ function fazMuseu(palco: Palco, cenas: Cena[]) {
 }
 
 // ══ O FOGO ══ o patamar à beira da luz (a descida do capítulo 7), o braseiro, ela sentada no chão à direita, o dado de pedra entre os dois
-function fazFogo(palco: Palco, cenas: Cena[]) {
-  usePalette(71);
-  const c = new Cena(palco, cenas);
+function* fazFogo(palco: Palco) {
+  usePalette(73);
+  const c = new Cena(palco, palco.cenas);
   const k = c.kit;
   const S = new THREE.MeshLambertMaterial({ map: smoothTexture(731, 150), color: 0x57575e });
   const S2 = new THREE.MeshLambertMaterial({ map: smoothTexture(733, 165), color: 0x4a4a52 });
@@ -339,6 +346,7 @@ function fazFogo(palco: Palco, cenas: Cena[]) {
   fria.range = 7;
   const braz = makeBrazier(k, palco.mudo(), 0.1, -1.15, true);
   const fogo = k.emitters[k.emitters.length - 1];
+  yield;
   // a cinza espalhada ao pé do braseiro, e as três palavras que o dedo abre nela
   const CW = 192;
   const CH = 72;
@@ -428,7 +436,7 @@ function fazFogo(palco: Palco, cenas: Cena[]) {
       ultimo = -1;
       conta.gesto('olhaD', 0, 'ja');
       conta.numero([], 0);
-      q.ar({ cor: 0x040405, perto: 6, longe: 26, luz: 0x8f8f9c, forca: 0.3, paleta: 71 });
+      q.ar({ cor: 0x040405, perto: 6, longe: 26, luz: 0x8f8f9c, forca: 0.3, paleta: 73 });
       q.som('fogo');
     },
     anda(q: Quadro) {

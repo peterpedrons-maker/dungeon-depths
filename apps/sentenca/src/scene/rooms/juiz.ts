@@ -39,15 +39,15 @@ const CLARA = import.meta.env.DEV && new URLSearchParams(location.search).has('c
 // ══ A CÁTEDRA (x simétrico; o fundo encosta na parede lisa, z = ZW) ══
 export const D1 = { f: -9.4, h: 1.0, w: 10.8 }; // o 1º degrau
 const D2 = { f: -10.0, h: 2.0, w: 10.0 }; // o 2º degrau (o estrado)
-const SEAT = { f: -11.2, lip: -10.75, top: 5.6, w: 3.7 }; // o bloco do assento (recuado) e a laje de cima, que sobra na frente (a sombra embaixo)
+export const SEAT = { f: -11.2, lip: -10.75, top: 5.6, w: 3.7 }; // o bloco do assento (recuado) e a laje de cima, que sobra na frente (a sombra embaixo)
 const ARM = { f: -10.6, top: 7.5, x0: 3.7, x1: 8.8 }; // a frente do braço (onde fica a marca); por cima ele sobe em rampa até a estela
 // a ESTELA (o espaldar): sobe até se perder no escuro, estreitando um pouco (de ±4,7 m no assento a ±3,85 m lá em cima); atrás dela, uma laje
 // mais larga e mais baixa (o espaldar em duas camadas: a silhueta em degraus contra a concha)
-const BACK = { f: -12.8, w: 4.7, y0: 5.0, top: 41, taper: 0.82 };
+export const BACK = { f: -12.8, w: 4.7, y0: 5.0, top: 41, taper: 0.82 };
 const SLAB = { f: -13.6, w: 6.7, top: 31, taper: 0.8 };
 const backHalf = (y: number) => BACK.w * (1 - (1 - BACK.taper) * THREE.MathUtils.clamp((y - BACK.y0) / (BACK.top - BACK.y0), 0, 1));
 export const MOUTH = { y: 7.45, s: 1.7 }; // a boca: o losango (centro, lado)
-const RULE_Y = 10.0; // o risco onde a linha assenta (a haste sobe 1,75 m da boca até ele)
+export const RULE_Y = 10.0; // o risco onde a linha assenta (a haste sobe 1,75 m da boca até ele)
 const MARK = 6.4; // o painel das marcas (o desenho ocupa ~4,4 m dele: cabe na frente do braço)
 const MARK_Y = 4.95;
 const ARM_TAPER = 0.3; // o braço estreita para cima pelo lado de fora (o pé largo, a cabeça estreita: talude de monumento, não almofada)

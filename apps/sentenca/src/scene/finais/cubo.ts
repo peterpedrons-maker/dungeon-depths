@@ -91,9 +91,9 @@ function peles(quadro: HTMLCanvasElement, racha: { value: number }, luz: { value
 }
 
 // ══ O CADERNO E A DOBRA ══
-export function fazCadernoCubo(palco: Palco, todas: Cena[]) {
+export function* fazCadernoCubo(palco: Palco) {
   usePalette(1);
-  const c = new Cena(palco, todas);
+  const c = new Cena(palco, palco.cenas);
   const g = c.g;
   const U = 0.01; // (um pixel da capa = 1 cm)
   const quadro = document.createElement('canvas');
@@ -121,6 +121,7 @@ export function fazCadernoCubo(palco: Palco, todas: Cena[]) {
       for (let j = 0; j < LADO; j++) for (let i = 0; i < LADO; i++) (x.fillStyle = acaso(i * 41 + j, f) < 0.2 ? '#2a0f0a' : '#1c0906'), x.fillRect(a + i, b + j, 1, 1);
     }
   }
+  yield;
   const tQ = pxTex(quadro, false);
   const tO = pxTex(oco, false);
   const fundo = new THREE.MeshLambertMaterial({ map: tQ });
@@ -134,6 +135,7 @@ export function fazCadernoCubo(palco: Palco, todas: Cena[]) {
   lombo.position.set(-W / 2 - 0.03, 0, 0.01);
   livro.add(lombo);
   const [pE, pD] = [HER_RELATO[HER_RELATO.length - 1], HER_PAGES.find((p) => p.id === 'nota')!.body].map((b, i) => folhaDela(b.map((p) => tx(p)), i === 0));
+  yield;
   const escrita = (map: THREE.Texture) => new THREE.MeshLambertMaterial({ map, color: 0xb4a898 });
   const mio = new THREE.Mesh(new THREE.BoxGeometry(W - 0.02, H - 0.03, 0.16).translate(W / 2 + 0.03, 0, 0.09), [papel, papel, papel, papel, papel, escrita(pE)]);
   const cpF = new THREE.Mesh(new THREE.BoxGeometry(W + 0.06, H + 0.06, 0.05).translate(W / 2 + 0.03, 0, 0.2), couro);
@@ -150,6 +152,7 @@ export function fazCadernoCubo(palco: Palco, todas: Cena[]) {
     return p;
   });
 
+  yield;
   // a cruz: as faces penduradas umas nas outras pelas dobradiças
   const racha = { value: 0 };
   const acesa = { value: 0 };
@@ -263,9 +266,9 @@ const X = V(1, 0, 0);
 const Z = V(0, 0, 1);
 export const BATE = [1.0, 2.75, 4.7, 6.3, 9.15]; // (os segundos em que ele bate no chão)
 const COMECA = [0.0, 1.55, 3.3, 5.2, 6.75];
-export function fazRola(palco: Palco, todas: Cena[]) {
+export function* fazRola(palco: Palco) {
   usePalette(64);
-  const c = new Cena(palco, todas);
+  const c = new Cena(palco, palco.cenas);
   const g = c.g;
   const quadro = document.createElement('canvas');
   quadro.width = BOARD_W;
@@ -275,6 +278,7 @@ export function fazRola(palco: Palco, todas: Cena[]) {
   const luz = { value: 1 };
   const p = peles(quadro, racha, luz, true).map((x) => x.mat);
   for (const m of p) m.color.setRGB(1.5, 1.45, 1.4);
+  yield;
   const cubo = new THREE.Group();
   g.add(cubo);
   // (a caixa do Three: +x, −x, +y, −y, +z, −z)
@@ -298,6 +302,7 @@ export function fazRola(palco: Palco, todas: Cena[]) {
   cubo.add(new THREE.Mesh(poco, parede));
   const fim = new THREE.Mesh(new THREE.CircleGeometry(RF * 1.02, 20).rotateX(-HP).translate(0, -L * 0.47, 0), new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false }));
   cubo.add(fim);
+  yield;
   // o chão: a mesma pedra lisa, sem fim, e o que ela devolve da luz
   const chao = new THREE.PlaneGeometry(90, 90).rotateX(-HP);
   const uv = chao.attributes.uv as THREE.BufferAttribute;

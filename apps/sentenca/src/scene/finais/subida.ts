@@ -14,10 +14,11 @@ const RI = 2.15;
 const RO = 3.75;
 const RP = 5.6; // a parede
 
-export function fazSubida(palco: Palco, todas: Cena[]) {
-  const c = new Cena(palco, todas);
+export function* fazSubida(palco: Palco) {
+  const c = new Cena(palco, palco.cenas);
   const g = c.g;
   const M = new THREE.MeshLambertMaterial({ map: smoothTexture(761, 176) });
+  yield;
   // os degraus: cunhas soltas no ar, com a beira de dentro acesa pelo risco
   const ponto = (r: number, a: number, y: number) => V(Math.cos(a) * r, y, -Math.sin(a) * r);
   const forma = (() => {
@@ -43,6 +44,7 @@ export function fazSubida(palco: Palco, todas: Cena[]) {
   const risco = fazRisco(pts, 0.05, { passo: 0.1, semente: 11 });
   risco.ate(1);
   g.add(risco.m);
+  yield;
   // a coluna de luz
   lightShaft(g, V(0, 34, 0), V(0, -4, 0), 1.7, 1.7, 0xf6f4ec, 0.32);
   fineDust(g, V(0, 18, 0), V(0, -2, 0), 1.4, 1.4, 420, 0xffffff);
@@ -54,6 +56,7 @@ export function fazSubida(palco: Palco, todas: Cena[]) {
     for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 12, uv.getY(i) * 4);
   }
   g.add(pedra);
+  yield;
   const aneis: { m: THREE.Mesh; y: number }[] = [];
   let k = 0;
   for (let y = -1.6; y < 13.5; y += 0.46, k++) {

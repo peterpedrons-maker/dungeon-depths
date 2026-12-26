@@ -77,6 +77,8 @@
 
 (As leituras são só para os autores.) **Pensamento:** Era isto que a voz lia. · This is what the voice was reading. · Esto era lo que leía la voz.
 
+- **MUDANÇA (Pedro, 26/12):** as sete linhas já não passam baixas, por diante da cadeira: sobem e **acendem na pedra clara do espaldar**, símbolo a símbolo, como no trailer, e a luz sobre a cadeira
+  pulsa irregular com a leitura (a ideia dele de 10/12). Ele **lê em silêncio**, não fala: a escrita é a sentença do jogador, e o Juiz só tem as duas marcas. O pulso não distingue palavra nenhuma.
 - **O Juiz não faz nada.** Nenhuma marca acende com nenhuma linha, nem com as que têm BOATO: qualquer reação dele agora seria dica. **As duas marcas iguais** (o quadro de teste tinha CONFIRMADO acesa: aqui não).
 - **O dado** acompanha as linhas com os olhos, à mesma velocidade, sem parar em nenhuma marca. Calado.
 - **Ele pode andar** enquanto elas passam. Se sair, param; de volta, seguem da linha em que estavam. Depois da primeira vez, a parede está aberta e a sala, muda.

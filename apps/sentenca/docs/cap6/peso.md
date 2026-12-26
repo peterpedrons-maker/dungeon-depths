@@ -4,7 +4,7 @@ A pior vista de cada sala, contada por `renderer.info` (nunca por milissegundos)
 A s15 («Vinte Passos») ficou de fora da medição (está noutras mãos); o corte vale lá também, e só se conferiu que não lhe tira nada.
 
 **Em uma linha:** nas 8 022 vistas medidas dentro das salas, as que passam do teto da casa (200 desenhos) caíram de **721 para 80** no PC e de **889 para 101** no
-celular. A pior vista dos dois capítulos é de 366 desenhos; a do capítulo 4, que está publicado, é de 825.
+celular. A pior vista dos dois capítulos é de 366 desenhos. O capítulo 4 tem a sua tabela mais abaixo.
 
 ## A tabela
 
@@ -57,7 +57,7 @@ PC: 1280×720, qualidade alta, sombras altas. Celular: 844×390, qualidade médi
 |---|---|---|---|---|---|---|
 | O Arquivo Alto | 1231 · 146 | **579 · 123** | 1334 · 152 | **594 · 125** | 1184 · 136 → 535 · 94 | 181 · 24 |
 
-### A referência: o capítulo 4, público (não se mexeu nele)
+### O capítulo 4 antes de se mexer nele
 
 | sala | PC | celular | texturas (nº · MB) |
 |---|---|---|---|
@@ -116,10 +116,64 @@ PC: 1280×720, qualidade alta, sombras altas. Celular: 844×390, qualidade médi
 - **Atlas de texturas:** as texturas dos capítulos 5 e 6 ocupam menos do que as do 4. O que separa os desenhos são os materiais (relevo, brilho, regras de luz), não as imagens.
 - **Os mapas de sombra:** logo depois de um salto de lugar chegam a 763 desenhos num quadro. É passageiro e não mudou.
 
-## O que fica proposto
+## O capítulo 4 (26/12, depois de publicado o resto)
 
-O capítulo 4 tem as vistas mais pesadas do jogo (Os Que Ficaram 825 · 650, Portas Iguais 647 · 454, Verde 610, Quatro Linhas 579 · 470). O mesmo corte serve lá, sala a sala, com
-`cortaVizinhas`. Não se mexeu porque é jogo público e pede a mesma prova em cada sala.
+O corte vale agora do capítulo 4 em diante, sem exceção de sala. Nas 5 286 vistas da grelha, as que passam de 200 desenhos caíram de **1 443 para 456** no PC e de **1 348 para 230** no
+celular. Cada casa: desenhos · mil triângulos, a pior vista (dois piores separados).
+
+| sala | PC, antes | PC, depois | celular, antes | celular, depois | mediana depois (PC) |
+|---|---|---|---|---|---|
+| Pedra Solta | 251 · 89 | **171 · 74** | 255 · 78 | **177 · 63** | 82 |
+| A Obra Parada | 308 · 124 | **225 · 111** | 342 · 115 | **251 · 106** | 103 |
+| Colunas Deitadas | 275 · 109 | **190 · 101** | 293 · 102 | **200 · 86** | 93 |
+| A Nave | 261 · 131 | **174 · 109** | 282 · 116 | **181 · 108** | 78 |
+| Onde a Água Cai | 323 · 102 | **175 · 81** | 374 · 92 | **211 · 73** | 77 |
+| Por Cima das Casas | 467 · 313 | **354 · 226** | 418 · 174 | **282 · 159** | 128 |
+| O Pátio Partido | 438 · 80 | **251 · 71** | 465 · 65 | **263 · 56** | 98 |
+| Entulho | 365 · 95 | **232 · 90** | 397 · 80 | **241 · 74** | 83 |
+| A Pedra Mais Velha | 426 · 314 | **219 · 183** | 337 · 173 | **228 · 148** | 98 |
+| Os Que Ficaram | 639 · 516 | **426 · 362** | 354 · 232 | **278 · 191** | 162 |
+| Portas Iguais | 647 · 454 | **407 · 351** | 362 · 212 | **259 · 196** | 105 |
+| Sem Nome | 280 · 143 | **209 · 133** | 294 · 126 | **211 · 117** | 100 |
+| Debaixo do Templo | 218 · 118 | **156 · 116** | 223 · 113 | **158 · 111** | 78 |
+| Verde | 610 · 201 | **303 · 169** | 314 · 82 | **185 · 76** | 101 |
+| Embaixo do Rio | 251 · 96 | **178 · 77** | 259 · 88 | **183 · 70** | 95 |
+| Céu Pequeno | 322 · 137 | **263 · 128** | 361 · 121 | **271 · 113** | 87 |
+| Quatro Linhas | 579 · 470 | **368 · 405** | 355 · 223 | **283 · 203** | 114 |
+
+De «Os Que Ficaram» conta-se a sala resolvida: logo depois de um salto, com a porta fechada, há quadros isolados mais pesados (1 055 antes, 749 agora no PC; 506 e 442 no celular). Não
+se mediu de onde vêm; também lá estavam antes.
+
+**O que se mexeu, além do corte:**
+- **o reflexo da água** (`agua.ts`, `corteporta.ts`; só PC, qualidade alta): desenha só o que cabe na janela da própria água na tela, com folga para a ondulação, e, se a água é da sala
+  vizinha, no que a porta deixa ver dela. Se nem um canto da água está à vista, não há reflexo nenhum. Vale também nos capítulos 5 e 6;
+- **de costas para a passagem** nada da outra sala se desenha (só com o olho dentro da própria sala e fora da caixa da outra);
+- **os grãos e a névoa** cortam-se pela esfera que quem os fez já declarou, e não pela caixa dos pontos (o shader leva-os para longe);
+- **o cascalho do pé das paredes** (`pe.ts`): na cidade eram duas malhas de 77 m, 79 mil dos 133 mil triângulos da sala; vão em oito pedaços (`fatias.ts`);
+- **o pano da porta de «A Nave»** fica sempre desenhado: vê-se de «Onde a Água Cai» por uma fresta da rocha, ao lado do corredor (`userData.fica`).
+
+**A prova** (a mesma imagem com e sem o corte, no mesmo instante, ponto a ponto; 102 480 pontos por vista no PC):
+- PC, capítulo 4: 161 vistas (as piores, as que mais aliviam e todas as suspeitas). Só 3 diferem: 2, 3 e 27 pontos, e a de 27 já dá 26 entre dois desenhos iguais;
+- celular emulado, capítulo 4: 102 vistas, 2 diferem (1 ponto; e 7, com 7 no controle);
+- sem os capítulos 5 a 7, como o público o tem hoje: 34 vistas no PC, 1 difere (2 pontos);
+- PC, capítulos 5 e 6, por causa do reflexo: 144 vistas. 126 iguais; 14 mudam de 1 a 80 pontos, em frestas; 4 têm a câmera fora do mundo;
+- o cascalho em pedaços contra o cascalho inteiro: 67 vistas, 66 iguais; na outra, 40 pontos, e o controle dela dá 43.
+- Colisão de «A Nave» e de «Os Que Ficaram»: nenhum buraco. O corte em si custa menos de 0,2 ms por quadro no PC de teste.
+
+**O que fica acima de 200:** «Os Que Ficaram», «Portas Iguais», «Quatro Linhas» e «Por Cima das Casas» veem a cidade, por dentro ou por uma porta, e no PC ela aparece duas vezes (o canal
+espelha-a). Em algumas vistas a porta deixa passar uma sala que depois um pilar ou a volta do corredor tapa: o corte não sabe disso. Baixar mais pedia mexer no que se vê.
+
+## Abrir o jogo na metade de baixo: onde vai o tempo (só medido, nada mexido)
+
+Perfil do processador no navegador do servidor, celular emulado (844×390, placa por programa), entrando pelo link de teste `?ir=pedrasolta`, uma corrida de cada: **21,7 s** só com o
+capítulo 4 e **30,7 s** com os capítulos 5 a 7. (Os 37 s e 57 s de antes foram medidos com a máquina ocupada.) Os três maiores custos, nos 30,7 s:
+1. **montar a metade de cima para logo a deitar fora: 9,9 s.** O `buildWorld` monta sempre a metade A no arranque, e só depois se troca para a B. É tempo igual com ou sem os capítulos novos,
+   e acontece também a quem abre um jogo salvo na metade de baixo (`engine/boot.ts`, `trocaAgora`);
+2. **montar as salas dos capítulos 5 a 7: 10,5 s a mais** (a metade de baixo passa de 3,3 s para 13,8 s; as oficinas dela e a pedra comum contam-se na primeira sala que as pede).
+   A mais cara é «Retrato», 1,9 s, quase tudo o mural (`muralS5`, 1,5 s só na luz dele); depois «O Abismo» 0,8 s e «Papel de Seda» 0,7 s;
+3. **escrever as inscrições em textura: 3,7 s** (`makeInscription`, todas as salas das duas metades). Parte deste tempo já está nos dois primeiros.
+
+A conferência das faces coplanares (`fixCoplanar`) vem logo a seguir, com 2,8 s.
 
 ## Como se mediu
 

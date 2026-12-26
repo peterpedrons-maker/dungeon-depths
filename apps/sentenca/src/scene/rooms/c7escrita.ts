@@ -3,7 +3,10 @@
 import * as THREE from 'three';
 import { drawGlyphPart } from '../../book/font';
 import { C7_LINHAS } from '../../story/c7textos';
+import { glyphsOf } from '../../story/lexicon';
+import { makeWordGlow } from '../firefx';
 import { glyphSeq, pxTex } from '../fundo';
+import { CELL, GLYPH_SIZE, PAD } from '../glyphcell';
 
 const ss = THREE.MathUtils.smoothstep;
 export const CAL7 = '#f1ebd9';
@@ -120,6 +123,94 @@ export class LinhaQuePassa {
       a.setXYZ(i * 2 + 1, p.x, y + this.h / 2, p.z);
     }
     a.needsUpdate = true;
+  }
+}
+
+// UMA FILA QUE ASSENTA NA ESTELA (s2): os símbolos dela a giz, numa fita que vem pelo ar, para direita e lisa na pedra, e acende símbolo a símbolo com o mesmo traço de luz de qualquer palavra
+// talhada (firefx.ts). `CEL` = o tamanho de um símbolo na pedra (m)
+export const CEL = 2.15;
+const VAO = 0.36; // (em células) entre duas palavras; os símbolos da mesma palavra vão juntos
+export class FilaDaEstela {
+  mesh: THREE.Mesh;
+  larga: number; // (m, na pedra)
+  ini: number[] = []; // o 1º símbolo de cada palavra (a contar desta fila)
+  n = 0; // quantos símbolos
+  private N = 40;
+  private luzes: ReturnType<typeof makeWordGlow>[] = [];
+  private grupo = new THREE.Group();
+  private p = new THREE.Vector3();
+  // `y`, `z` = o meio da fila na pedra
+  constructor(raiz: THREE.Object3D, palavras: string[], y: number, z: number, seed: number) {
+    const H = CELL + 2 * PAD;
+    const defs = palavras.map(glyphsOf);
+    const x0: number[] = []; // (em células) onde começa cada palavra
+    let un = 0;
+    for (const d of defs) {
+      this.ini.push(this.n);
+      this.n += d.length;
+      x0.push(un);
+      un += d.length + VAO;
+    }
+    un -= VAO;
+    const c = document.createElement('canvas');
+    c.width = Math.round(un * CELL + 2 * PAD);
+    c.height = H;
+    const g = c.getContext('2d')!;
+    const todos = defs.flatMap((d, i) => d.map((def, j) => ({ def, x: PAD + (x0[i] + j + 0.5) * CELL })));
+    // (primeiro todas as sombras: a de um símbolo não cobre o traço do vizinho)
+    for (const q of todos) drawGlyphPart(g, q.def, q.x, H / 2, GLYPH_SIZE, 'rgba(12,12,14,0.9)', 1, 12); // (lê-se diante da pedra clara)
+    for (const q of todos) drawGlyphPart(g, q.def, q.x, H / 2, GLYPH_SIZE, CAL7, 1, 6);
+    const alto = (H / CELL) * CEL;
+    this.larga = (c.width / CELL) * CEL;
+    const geo = new THREE.BufferGeometry();
+    const [uv, idx]: number[][] = [[], []];
+    for (let i = 0; i <= this.N; i++) {
+      uv.push(i / this.N, 0, i / this.N, 1);
+      if (i < this.N) idx.push(i * 2, i * 2 + 2, i * 2 + 1, i * 2 + 1, i * 2 + 2, i * 2 + 3);
+    }
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array((this.N + 1) * 6), 3).setUsage(THREE.DynamicDrawUsage));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    geo.setIndex(idx);
+    this.alto = alto;
+    this.mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: pxTex(c, false), alphaTest: 0.35, side: THREE.DoubleSide }));
+    this.mesh.frustumCulled = this.mesh.visible = false;
+    this.mesh.userData.noCollide = this.mesh.userData.noPlan = true;
+    this.grupo.position.set(0, y, z + 0.012);
+    this.grupo.visible = false;
+    raiz.add(this.mesh, this.grupo);
+    palavras.forEach((w, i) => {
+      const m = defs[i].length;
+      const base = new THREE.Mesh(new THREE.PlaneGeometry(((m * CELL + 2 * PAD) / CELL) * CEL, alto));
+      base.visible = false;
+      base.position.x = ((PAD + (x0[i] + m / 2) * CELL - c.width / 2) / CELL) * CEL;
+      this.grupo.add(base);
+      this.luzes.push(makeWordGlow(base, w, new THREE.Vector3(0, 0, 1), seed + i * 7, true));
+    });
+    this.grupo.traverse((o) => (o.userData.noCollide = o.userData.noPlan = o.userData.noShadow = true));
+  }
+  private alto: number;
+  some() {
+    this.mesh.visible = this.grupo.visible = false;
+  }
+  // o meio da fita a `s` m do começo do caminho; `k` = o tamanho dela (1 = o da pedra); `solta` = quanto está fora da pedra (m); `vivo` = 0 parada na pedra, 1 a respirar no ar
+  poe(s: number, L: number, k: number, solta: number, vivo: number, caminho: (s: number, p: THREE.Vector3) => void, t: number) {
+    const a = this.mesh.geometry.attributes.position as THREE.BufferAttribute;
+    const p = this.p;
+    const h = (this.alto * k) / 2;
+    for (let i = 0; i <= this.N; i++) {
+      const q = s + (i / this.N - 0.5) * this.larga * k;
+      caminho(Math.max(0, Math.min(L, q)), p);
+      const y = p.y + vivo * 0.06 * Math.sin(t * 1.1 + q * 0.5);
+      a.setXYZ(i * 2, p.x, y - h, p.z + solta);
+      a.setXYZ(i * 2 + 1, p.x, y + h, p.z + solta);
+    }
+    a.needsUpdate = true;
+    this.mesh.visible = true;
+  }
+  // `aceso(k)` = 0..1, pelo 1º símbolo de cada palavra; `ritmo` = quanto mais devagar do que o Fogo do jogador a luz escreve
+  acende(aceso: (i: number) => number, na: boolean, dt: number, t: number, ritmo: number) {
+    this.grupo.visible = na;
+    if (na) this.luzes.forEach((l, i) => l.update(aceso(this.ini[i]), true, dt * ritmo, t));
   }
 }
 

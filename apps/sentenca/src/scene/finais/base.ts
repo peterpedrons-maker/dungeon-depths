@@ -21,8 +21,8 @@ export const macio = (u: number) => u * u * u * (u * (u * 6 - 15) + 10); // (par
 export class Cena {
   readonly kit: Kit;
   readonly g: THREE.Group;
-  private readonly todas: Cena[];
-  constructor(private readonly palco: Palco, todas: Cena[], tema = 'crypt') {
+  private readonly todas: Palco['cenas'];
+  constructor(private readonly palco: Palco, todas: Palco['cenas'], tema = 'crypt') {
     this.kit = new Kit(tema);
     this.kit.lively = true;
     this.g = this.kit.group;

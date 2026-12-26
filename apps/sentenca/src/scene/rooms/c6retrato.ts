@@ -254,6 +254,7 @@ export function buildC6Retrato(ctx: Ctx): Room {
     inscriptions: kit.inscriptions,
     doorZ: Z0,
     entranceZ: Z1,
+    fora: (x, z) => x < X0 - 0.5 && z > EL.rect[3] + 1, // (o poço do elevador alarga a planta para o oeste, por cima da sala de antes: ali já é A Mais Nova)
     entranceY: TE.y,
     exit: door.exit,
     entry: entrance.entry,

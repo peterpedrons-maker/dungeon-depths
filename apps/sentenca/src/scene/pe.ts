@@ -177,6 +177,10 @@ export function poePe(grupo: THREE.Object3D, chave: string, tema: string) {
     const m = new THREE.Mesh(geo, mat);
     m.userData.pe = m.userData.noCollide = m.userData.noPlan = m.userData.noShadow = m.userData.semMateria = true; // (rasteira: sem colisão, fora da planta e sem sombra própria)
     m.receiveShadow = true;
+    // (na cidade o lote tem 77 m e dezenas de milhares de triângulos: vai em pedaços, e de cada ponto só se paga o que está no quadro; fatias.ts)
+    geo.computeBoundingBox();
+    const t = geo.boundingBox!.getSize(new THREE.Vector3());
+    if (Math.max(t.x, t.z) > 40 && geo.index!.count > 45000) m.userData.fatias = [Math.ceil(t.x / 40), 1, Math.ceil(t.z / 20)];
     grupo.add(m);
   };
   bota(g, terra(tema));

@@ -103,6 +103,7 @@ export function cenaDescida7(kit: Kit, ctx: Ctx, C: Cena7) {
   }
   let viu = 0;
   let foi = ctx.flag('mureta7');
+  let tema = 0; // (s) o tema dela, ao longe, uma vez só: a pergunta inteira, e cala (musicEscrivao.ts)
   const PEITO = V(0, 0, 0);
 
   return {
@@ -114,6 +115,10 @@ export function cenaDescida7(kit: Kit, ctx: Ctx, C: Cena7) {
       const cima = q === 'patamar' || q === 'ida';
       // ── o Escrivão ──
       dele.visible = cima && !ctx.flag('parede7');
+      if (tema > 0 && dele.visible) {
+        if (!ctx.paused()) tema -= dt;
+        ctx.temaEscrivao?.('longe');
+      }
       if (dele.visible) {
         perto7(dele, C.mureta, p);
         scribe.animate(dt, t, { lean: 0.45, headPitch: 1.1, rest: 1, ledgeY: 0.64, press: 0.2 });
@@ -123,6 +128,7 @@ export function cenaDescida7(kit: Kit, ctx: Ctx, C: Cena7) {
           viu = olha(Math.max(0.12, Math.min(0.3, 2.4 / perto)), 90) && (q === 'patamar' ? p.z < -2.5 : true) ? viu + dt : 0;
           if (viu > 0.6) {
             foi = true;
+            tema = 11;
             if (ctx.milestone('mureta7')) ctx.say([{ who: 'thought', text: C7_DESCIDA.mureta }], { block: false });
           }
         }
@@ -145,7 +151,9 @@ export function cenaDescida7(kit: Kit, ctx: Ctx, C: Cena7) {
       if (ctx.paused()) return;
       if (nasceu < 0) {
         nasceu = t;
-        livre = t + anda.risca(t) + 0.6;
+        const d = anda.risca(t);
+        livre = t + d + 0.6;
+        conta7('lugar4', `c7risca_${Math.round(d * 100)}`);
       }
       alvo.set(C.muro.x, y + 1.3, C.muro.z0 + anda.a);
       const ve = olha(0.5, 11);
@@ -181,14 +189,14 @@ export function cenaDescida7(kit: Kit, ctx: Ctx, C: Cena7) {
         const passa = (s: number, f: () => void) => {
           if (tf >= s && tf - dt < s) f();
         };
-        passa(0.7, () => conta.gesto('baixa', t));
-        passa(2.0, () => conta.gesto('apaga0', t));
+        passa(0.7, () => (conta.gesto('baixa', t), conta7('lugar4', 'c6baixa')));
+        passa(2.0, () => (conta.gesto('apaga0', t), conta7('lugar4', 'c7apaga_2')));
         passa(2.45, () => {
           conta.gesto('apaga1', t);
           conta.numero([], t, true);
           conta7('lugar4', 'c7apaga_0');
         });
-        passa(2.95, () => conta.gesto('apaga0', t));
+        passa(2.95, () => (conta.gesto('apaga0', t), conta7('lugar4', 'c7apaga_2')));
         passa(3.4, () => (conta.gesto('apaga1', t), conta7('lugar4', 'c7apaga_1')));
         passa(4.0, () => (conta.gesto('baixa', t), conta7('lugar4', 'c6baixa')));
         conta.paint(t);

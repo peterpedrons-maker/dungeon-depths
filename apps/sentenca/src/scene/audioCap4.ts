@@ -17,6 +17,7 @@ export interface Mesa {
   n(inst: string, midi: number, delay: number, vol: number, o: { fadeIn?: number; hold?: number; fadeOut?: number; verb?: number; pan?: number }): void;
   musica(depth: number, hold: number, release: number): void; // a música abre espaço
   abre(secs: number): void; // o ambiente baixa por uns segundos
+  corta(secs: number, delay?: number): void; // o ambiente cala-se de repente, por inteiro (cap. 7)
 }
 
 // as gravações que só este capítulo usa: baixadas com as outras, DECODIFICADAS só quando o jogador está na metade de baixo do mundo (audio.ts, `c4Tick`)

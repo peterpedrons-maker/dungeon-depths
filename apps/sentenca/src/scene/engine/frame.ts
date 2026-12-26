@@ -305,6 +305,7 @@ export interface FrameCtx {
   readonly tmpAxis: THREE.Vector3;
   readonly tmpQ: THREE.Quaternion;
   readonly tmpV: THREE.Vector3;
+  readonly bounds: THREE.Box3[];
   readonly toL: (i: number, v: THREE.Vector3, out?: THREE.Vector3) => THREE.Vector3;
   readonly tool: Tool;
   readonly toW: (i: number, v: THREE.Vector3, out?: THREE.Vector3) => THREE.Vector3;
@@ -941,12 +942,12 @@ export function createFrame(cx: FrameCtx) {
     }
     const aim = cx.dieState === 'hand' && cx.tool === 'die' && !quiet ? aimCache : null;
     // some quando o ponto está colado na câmera (o fantasma tamparia a tela toda)
-    ghost.visible = !!aim && aim.p.distanceTo(camera.position) > 1.1 && !cx.devNoHud && cx.darkK < 0.3 && !(import.meta.env.DEV && (globalThis as Record<string, unknown>).__semMira); // (no escuro, a marca some: não cobre a cal; `__semMira`: o trailer)
+    ghost.visible = !!aim && !rooms[cx.curRoom]?.semMira && aim.p.distanceTo(camera.position) > 1.1 && !cx.devNoHud && cx.darkK < 0.3 && !(import.meta.env.DEV && (globalThis as Record<string, unknown>).__semMira); // (no escuro, a marca some: não cobre a cal; `__semMira`: o trailer)
     if (aim) {
       ghost.position.copy(aim.p).addScaledVector(aim.n, R + 0.02);
       ghost.rotation.y = cx.t * 0.8;
       // (a cor da face, não a da luz da mão: na face 4 a luz é lavada, §241; no capítulo 6, cinza claro: a paleta de lá não tem as cores das faces e o fantasma virava um quadrado roxo)
-      ghostMat.color.set(rooms[cx.curRoom]?.chapter === 6 ? '#d8d8d8' : (FACES[cx.face - 1]?.color ?? '#ffffff'));
+      ghostMat.color.set((rooms[cx.curRoom]?.chapter ?? 1) >= 6 ? '#d8d8d8' : (FACES[cx.face - 1]?.color ?? '#ffffff'));
     }
 
     // ── mãos (dado e giz trocam de lugar com um deslize suave) ──
@@ -1091,7 +1092,7 @@ export function createFrame(cx: FrameCtx) {
         gemFx.abort();
       }
       const hide = book.update(dt > 0 ? wallDt : 0, cx.t);
-      gizBaixo += ((cx.emprestimo ? 1 : 0) - gizBaixo) * (1 - Math.exp(-dt * 5)); // (cap. 4: com o dado na mão do Escrivão, o giz desce e não cobre a cena)
+      gizBaixo += ((cx.emprestimo || cx.rooms[cx.curRoom]?.gizFora?.() ? 1 : 0) - gizBaixo) * (1 - Math.exp(-dt * 5)); // (cap. 4: com o dado na mão do Escrivão, o giz desce e não cobre a cena)
       if (gizBaixo > 0.002) soapGroup.position.y -= gizBaixo * 0.95;
       if (hide > 0) {
         dieGroup.position.y -= hide * 0.95; // dado e giz saem da frente enquanto o livro está na mão

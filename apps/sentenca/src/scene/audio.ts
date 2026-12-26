@@ -589,6 +589,7 @@ export class Sfx {
   private stepHist: { t: number; b: AudioBuffer; rate: number; cut: number; vol: number; side: 'l' | 'r' }[] = [];
   private foot = 0; // pé esquerdo / direito (alternam sempre na mesma ordem)
   private duckUntil = 0; // até quando o ambiente fica mais baixo (uma porta, um erro)
+  private corte = [0, 0]; // (cap. 7) de quando a quando o ar do lugar se CALA de vez, em seco
   private lastStep = 0;
   // giz
   private scratchNext = 0;
@@ -2647,6 +2648,11 @@ export class Sfx {
       n: (inst, midi, delay, vol, o) => void this.note(inst, midi, this.ac!.currentTime + delay, vol, { ...o, toMusic: false }),
       musica: (d, h, rel) => this.duckMusic(d, h, rel),
       abre: (secs) => void (this.duckUntil = Math.max(this.duckUntil, this.ac!.currentTime + secs)),
+      corta: (secs, delay = 0) => {
+        const t = this.ac!.currentTime + delay;
+        this.corte = [t, t + secs];
+        this.paramAt = 0;
+      },
     });
     M.now = this.ac!.currentTime;
     return M;
@@ -4648,7 +4654,8 @@ export class Sfx {
     const a = this.f7 ? this.f7.ar : this.amb; // (num final, a cena manda no ar)
     const on = this.mode !== 2 && this.loaded > 0;
     // o ambiente abre espaço para o que importa: pausa, porta, erro, o escuro (baixa por ~1,6 s)
-    const duck = (a.paused ? 0.45 : 1) * (now < this.duckUntil ? 0.5 : 1);
+    const mudo = now > this.corte[0] - 0.1 && now < this.corte[1];
+    const duck = mudo ? 0 : (a.paused ? 0.45 : 1) * (now < this.duckUntil ? 0.5 : 1);
     // no SILÊNCIO da música (§79) o ambiente sobe ~2,5 dB, devagar: os passos, o vento, as gotas e o fogo ficam na frente
     const resting = this.mode === 0 && this.musicScene === 'game' && (this.gm.st === 'rest' || (this.gm.st === 'fade' && this.gm.faded));
     this.ambBoost += ((resting ? 1.33 : 1) - this.ambBoost) * Math.min(1, dt * 0.25);
@@ -4687,7 +4694,7 @@ export class Sfx {
       if (this.windG) this.windG.gain.setTargetAtTime(on ? 0.38 * Math.pow(w, 1.3) * duck * boost * wm * vw : 0, now, 0.25);
       if (this.windLP) this.windLP.frequency.setTargetAtTime((350 + 4200 * w * w) * (0.8 + 0.3 * wm), now, 0.3);
       // o ar da sala: sempre um fio, um pouco mais presente nas salas grandes e onde venta
-      if (this.toneG) this.toneG.gain.setTargetAtTime(on ? (0.06 + 0.05 * this.sizeLevel + 0.08 * w) * duck * (1 + (boost - 1) * 0.7) * (0.85 + 0.15 * wm) * this.qTone * vw : 0, now, 0.4);
+      if (this.toneG) this.toneG.gain.setTargetAtTime(on ? (0.06 + 0.05 * this.sizeLevel + 0.08 * w) * duck * (1 + (boost - 1) * 0.7) * (0.85 + 0.15 * wm) * this.qTone * vw : 0, mudo ? Math.max(now, this.corte[0]) : now, mudo ? 0.02 : 0.4);
       this.setSpace(this.sizeLevel);
       // o quarto do capítulo 2: o ar funda (um rio do outro lado da pedra, só o grave; mais presente nas salas grandes) e a água escorrendo
       // (um fio em toda a sala; perto de onde pinga, sobe, abre o agudo e vem do lado da gota). Nem um nem outro abaixa muito no "abrir
@@ -4708,7 +4715,7 @@ export class Sfx {
       this.aguaTick(now);
       this.trilhaTick(now);
       this.entaoTick(now);
-      this.c4Fontes(now, amb, on);
+      this.c4Fontes(now, amb, on && !mudo);
       const fl = this.fireLevel;
       if (this.fireG) this.fireG.gain.setTargetAtTime(this.mode === 2 ? 0 : fl * 0.95 * duck * Math.sqrt(boost), now, 0.1);
       if (this.fireLP) this.fireLP.frequency.setTargetAtTime(900 + 6000 * fl * fl, now, 0.15);
@@ -4877,7 +4884,8 @@ export class Sfx {
     }
     const M = ESC_MODO[this.escModo];
     const abre = now < this.duckUntil ? 0.5 : this.amb.fala ? 0.55 : 1;
-    this.escVol(ESC_GAIN * M.v * abre * (this.amb.paused ? 0.6 : 1), abre < 1 ? 0.12 : 0.6);
+    const silencio = this.amb.chapter === 7 ? 0.48 : 1; // (na descida não há música nem quase som: o mesmo tema, mais longe ainda)
+    this.escVol(ESC_GAIN * M.v * silencio * abre * (this.amb.paused ? 0.6 : 1), abre < 1 ? 0.12 : 0.6);
     if (this.escIni + ESC_TRECHO < now - 1) this.escIni = now + 0.2 - ESC_TRECHO; // (a música esteve desligada: segue daqui)
     // (as notas são agendadas só 0,6 s à frente: quando ele some, quase nada fica por tocar)
     for (;;) {

@@ -59,7 +59,7 @@ ele fala, eles **acendem** (o brilho quase dobra) e erguem o rosto para a estela
 losango, o pó, a paleta do cap. 7. **Não testado:** desempenho medido no celular (abri uma vez a 844×390 com toque: roda e os ecos leem
 ainda melhor, os pixels são maiores).
 
-**Ideia do Pedro para depois (10/12):** quando o Juiz fala, a luz sobre o trono se MEXE junto com a fala, em pulsos irregulares no ritmo de cada símbolo talhado, como uma boca abstrata, sem virar rosto. Fazer quando a sala do Juiz for construída (cap. 7).
+**Ideia do Pedro para depois (10/12):** quando o Juiz fala, a luz sobre o trono se MEXE junto com a fala, em pulsos irregulares no ritmo de cada símbolo talhado, como uma boca abstrata, sem virar rosto. Fazer quando a sala do Juiz for construída (cap. 7). **Feita em 26/12, com a leitura das sete linhas («Cadeira Cativa», abaixo).**
 
 ---
 
@@ -83,5 +83,51 @@ certos; a luz ao fundo da volta faz o mesmo (`perto7`).
 própria pedra e abre-se da altura em que a última linha entrou, para cima e para baixo. Os três ecos partilham um banco da mesma pedra. A chegada é um branco que cresce pela distância à luz (a
 mesma conta nas duas salas, `brancoEm`), 0,9 s de branco, o escuro, e a luz que volta.
 
+*As sete linhas passam pela estela* (pedido do Pedro, 26/12: passavam baixas e soltas, e não se percebia a relação com a cadeira). Cada uma sai da boca por onde ele entrou, sobe pela esquerda, assenta na pedra clara do
+espaldar por cima do risco do §210 (`RULE_Y`), acende símbolo a símbolo com o traço de luz de qualquer palavra talhada (`makeWordGlow`), fica inteira acesa, apaga, solta-se a giz e entra na parede do lado. Vem em duas
+filas (as primeiras palavras em cima), com símbolos de 2,15 m, iguais nas sete: numa fila só teriam metade do tamanho e não se liam no telefone. No ar é uma fita só, com a fila de baixo à frente.
+
+*A leitura.* A luz por cima da cadeira dá um pulso por símbolo, de força e duração desiguais (por semente), e o losango clareia com ela, como quem lê em silêncio. A força média é a mesma em todas as linhas: nenhuma palavra
+pesa mais do que outra, para não ser pista da parede final. Ele não fala (as duas marcas ficam apagadas), os ecos não levantam a cabeça, e a respiração só volta depois de tudo. O código é da sala (`c7juizArte.ts`,
+`FilaDaEstela` em `c7escrita.ts`); o quadro do §210 não mudou.
+
+| `TEMPO7` | s | o quê |
+|---|---|---|
+| `nada` | 2 | na luz, antes da 1ª linha |
+| `passo` | 6 | de uma linha à seguinte |
+| `vem` | 4,4 | da boca à estela |
+| `simbolo` | 0,36 | cada símbolo a acender (quatro ou cinco por linha) |
+| `inteira` | 1,2 | a linha toda acesa |
+| `apaga` | 0,9 | apaga, ainda na pedra |
+| `vai` | 3,8 | da estela à parede do lado |
+| `abre` / `pensa` | 2,4 / 1,5 | a parede abre-se; o pensamento dele |
+
+Ao todo, cerca de 50 s até a última entrar. A seguinte já vem no ar quando a outra parte. Sair pára tudo onde está, e voltar retoma.
+
 **Para os finais:** `concha7`, `bocaLisa7`, `mudos7` e `pedraLisa7` montam-se sozinhos em qualquer grupo; `LinhaQuePassa` põe uma frase a giz a andar por um caminho.
 
+**O que barra na descida** mede-se na própria pedra: `arteDescida7` lê as malhas da ida e, de 0,4 em 0,4 m, faz as caixas do jogador e do dado com o que sai do muro (cristais, molduras, cintas, rocha). Quem
+mexer nas peças não precisa de refazer caixas à mão. O braseiro está num nicho do muro do poente, fora da linha entre a porta e a boca da ida.
+
+**«A Parede Lisa»** (`rooms/c7paredeArte.ts`). A pedra lisa e mais nada: dois muros altos, o chão gasto no meio, e ao fundo a parede em que se escreve, que acaba aos 2,1 m numa mureta com ela atrás, ao alcance do braço dela. O
+enquadramento, a pedra e a paleta (64) são os do plano dos finais, que começa aqui. A luz vem da entrada, pelas costas: a sombra dele cai na pedra em que ele escreve; outra, fraca, desce do alto pela pedra e morre para os lados.
+A mureta tem um beiral fino (sai 5 cm, 10 cm de alto) e a sombra dele, e o chão devolve um pouco da parede. O cubo claro que mostra onde o dado vai pousar não aparece nas três salas (`Room.semMira`): na pedra lisa parecia uma mancha. *A casa vazia* é a mesma pedra, com o
+quadrado e as nove covinhas riscados fino (`pedraDaCasa`). *O giz* é branco-frio nesta sala (`ctx.chalk.tinta`); o que a parede lê fica dourado, símbolo a símbolo, a frase incluída, e cai em pó branco: igual para
+tudo o que se escreva. *Os montinhos* são pó de giz (`monteDePo`), iguais em tudo menos no acaso.
+
+**A mão dela** (`rooms/maoDela.ts`). É o corpo aprovado inteiro (`scribeRig.ts`), sem peça nenhuma a mais e sem nada que estique: corre até à casa, dobra a cintura sobre o beiral, o ombro direito desce, a outra
+mão segura-se no alto da mureta, e o braço chega à pedra porque ela está ao alcance dele. (A 1ª versão tinha a mureta a 3,1 m e uma manga solta que se esticava até lá; o Pedro reprovou-a, com razão.)
+
+| medida | valor | de onde vem |
+|---|---|---|
+| ombro–cotovelo, cotovelo–punho, punho–pontas | 27,8 cm, 26,7 cm, cerca de 26 cm | do `escrivao.glb` |
+| ombro, de pé e debruçado (acima do chão dele) | 1,38 m; de 0,99 m (pontos) a 0,75 m (o mais baixo) | medido na pose |
+| alto da mureta (`SALA.mureta.y`) | 2,10 m | o ombro debruçado menos o braço, com o cotovelo dobrado, dá o giz a 1,62–1,79 m |
+| chão dele | 1,35 m: `CINTURA` = 0,75 m abaixo do alto | a mureta dá-lhe pela cintura |
+| meio do corpo | `RECUO` = 0,33 m atrás da face da parede | a barriga encosta à pedra |
+| mureta e beiral | 17 cm de espessura; `BEIRAL` = 5 cm para fora, `GROSSO` = 10 cm de alto | o braço desce por fora, sem tocar a moldura da casa |
+
+O corpo fica 42 cm à direita da casa: vê-se a cara, o braço e a mão, e a frase fica livre. Abaixo de 1,68 m (`ALCANCE`; a fila de baixo) ele não chega: debruça-se até ao limite, faz o gesto no ar, o giz do jogador não sai
+da mão dele, e a palavra apaga-se. A mão pára à flor da pedra (medida nos pontos dela, em cada quadro). A luva é a mesma, com mais luz só nesta sala. O giz dela fica pousado no beiral enquanto a mão desce. Os cinco dedos
+abrem-se um de cada vez: nesta cópia do corpo cada um tem os seus ossos (`makeScribeRig({ dedos: true })`); a forma da mão não muda. A pose ganhou campos opcionais (`curva`, `tomba`, `parapeito`, `punho`, `cotovelo`,
+`cadaDedo`, `direto`; `scribe.ts`), que mais nenhuma sala usa. Enquanto ela o segura, o giz do jogador sai do canto da tela (`Room.gizFora`). Fica na pedra uma mancha clara.

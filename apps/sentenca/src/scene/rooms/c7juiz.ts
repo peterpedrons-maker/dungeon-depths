@@ -7,7 +7,7 @@ import { usePalette } from '../fundo';
 import { Batch } from '../peso';
 import { solido } from './c4kit';
 import { comeca6, TEMA6 } from './c6kit';
-import { arteJuiz7, BOCA7 } from './c7juizArte';
+import { arteJuiz7, BOCA7, PE_DADO7 } from './c7juizArte';
 import { NOMES7 } from './c7nomes';
 import { arDoJuiz } from './c7som';
 import type { Box, Ctx, Rect, Room } from '../types';
@@ -44,13 +44,14 @@ export function buildC7Juiz(ctx: Ctx): Room {
   kit.bake();
   if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__juiz7 = arte; // (os testes)
   // a boca do lado, enquanto é parede
-  const PAREDE: Box = { min: new THREE.Vector3(BOCA7.x - 3.2, 0, -S.meia), max: new THREE.Vector3(BOCA7.x + E, 12, S.meia) };
+  const PAREDE: Box = { min: new THREE.Vector3(BOCA7.x - 2.4, 0, -S.meia), max: new THREE.Vector3(BOCA7.x + E, 12, S.meia) };
   const fechada = PAREDE.max.y;
   boxes.push(PAREDE);
   const ROOM_AR = { fog: { color: '#020203', near: 18, far: 66 }, ambient: { color: 0x8a8a92, intensity: 0.34 } };
 
   return {
     chapter: 7,
+    semMira: true,
     name: NOMES7[2],
     subtitle: T('Ninguém levanta a cabeça.', 'No one looks up.', 'Nadie levanta la cabeza.'),
     quieta: true,
@@ -91,7 +92,7 @@ export function buildC7Juiz(ctx: Ctx): Room {
         if (v.y < 0) v.y = -v.y * k;
       }
       if (p.z > C.z1 || (p.x > BOCA7.x - 0.4 && arte.aberta())) return;
-      const q = arte.prende(p.x, p.z, R);
+      const q = arte.prende(p.x, p.z, R, PE_DADO7);
       if (!q) return;
       [p.x, p.z] = q;
       const vn = v.x * q[2] + v.z * q[3];

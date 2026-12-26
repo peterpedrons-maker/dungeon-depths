@@ -607,6 +607,7 @@ export interface CorpoDoPano {
   chaoY: number; // a altura do chão (mundo)
   press?: number;
   banco?: [number, number]; // [altura do assento, a beira da frente dele (z, nas coordenadas dele)], em metros
+  parapeito?: [number, number]; // [o alto, a face de fora]
   colo?: Colo;
   palma: number;
   dado: THREE.Object3D; // onde fica o dado, na mão direita
@@ -1159,13 +1160,33 @@ export class Pano {
       }
     }
   }
+  // um parapeito que ele passa com o braço: o pano assenta em cima, ou pende da face de fora; nunca fica por dentro da pedra
+  private porForaDoMuro(F: Folha, f: number) {
+    const { x } = F;
+    const { bs, bc, bx, bz, press, muro, fora } = this.onde;
+    if (fora > 1e8) return;
+    for (let i = F.presas * F.N * 3; i < x.length; i += 3) {
+      const sobe = muro + f - x[i + 1];
+      if (sobe <= 0) continue;
+      const z = (x[i] - bx) * bs + (x[i + 2] - bz) * bc;
+      const sai = fora + f - z;
+      if (sai <= 0 || z < press) continue;
+      if (sobe < sai) {
+        x[i + 1] += sobe;
+        this.atrito(F, i);
+      } else {
+        x[i] += sai * bs;
+        x[i + 2] += sai * bc;
+      }
+    }
+  }
   // lã em cima de pedra: o que encosta quase não escorrega
   private atrito(F: Folha, i: number) {
     const g = F.leva === 1 && F.durou > 1e-6 ? 0.25 / F.durou : 0;
     F.v[i] = F.v[i] * 0.75 + (F.kN[i] - F.k0[i]) * g;
     F.v[i + 2] = F.v[i + 2] * 0.75 + (F.kN[i + 2] - F.k0[i + 2]) * g;
   }
-  private onde = { banco: -1e9, beira: 0, bs: 0, bc: 1, bx: 0, bz: 0, press: 1e9, muro: 0 };
+  private onde = { banco: -1e9, beira: 0, bs: 0, bc: 1, bx: 0, bz: 0, press: 1e9, muro: 0, fora: 1e9 };
   // a manga por fora da saia e do peito: cada ponto olha o pedaço de saia mais perto dele
   private porFora(F: Folha, folga: number) {
     const B = this.B;
@@ -1233,7 +1254,8 @@ export class Pano {
     O.banco = c.banco ? (c.chaoY + c.banco[0]) * is : -1e9;
     O.beira = c.banco ? c.banco[1] * is : 0;
     O.press = c.press === undefined ? 1e9 : c.press;
-    O.muro = gy + 0.9;
+    O.muro = gy + (c.parapeito ? c.parapeito[0] : 0.9);
+    O.fora = c.parapeito ? c.parapeito[1] : 1e9;
     const chao = c.chaoY * is;
     this.veste(c, is);
     this.golaI.copy(this.mat.Spine2).invert();
@@ -1321,6 +1343,7 @@ export class Pano {
         F.empurra(this.mao[l], 0.03);
         if (l === 1) F.empurra(this.dado, 0.03);
         if (this.onde.banco > -1e8) this.lugar(F, 0.02, chao, 0.02);
+        this.porForaDoMuro(F, 0.015);
         F.fecha(h, corre);
       }
       this.separa(h);
@@ -1336,6 +1359,7 @@ export class Pano {
         C.empurra(this.cotovelo[l], 0.02);
       }
       this.colarinho();
+      this.porForaDoMuro(C, 0.015);
       C.fecha(h, corre);
     }
     A.quadros();

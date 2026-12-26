@@ -14124,3 +14124,26 @@ o de sempre; quando o manto cai, é o próprio pano dela que desce vazio. No sec
 longe da câmera, com o seis sempre do lado que não se vê, até parar com o UM para cima; o ponto é um furo, e o furo é o Poço. Nas cenas, a luz do dado da mão apaga-se, porque manchava de vermelho tudo
 o que estava perto. A luz do plano das duas sombras diz a que distância a sombra começa (`Emitter.sombraDe`); sem isso, no mapa pequeno do celular, a sombra desaparecia. O som de cada um, e a música dos
 créditos que passa por todos os capítulos: `docs/cap7/som.md`.
+
+**Os finais sem espera, e a manhã.** O palco dos finais monta-se em fatias (`engine/preparo.ts`): cada peça é um gerador, e depois compila-se, sobem as imagens e desenha-se uma vez onde ninguém vê. O que os
+quatro têm em comum começa ao entrar na parede lisa; o resto, quando a parede já sabe o que leu. Cada final diz até que plano já está pronto. Se ele se afasta, a memória volta. A paisagem do Absolver
+(`finais/campo.ts`) não usa luz de verdade nas plantas nem no céu: o sol está pintado. O capim não escreve profundidade, porque o contorno do jogo riscava cada folha de preto.
+
+## 306. A arte do capítulo 7 (26/12; com `?cap7=1`)
+
+- **«Sem Corrimão»:** seis trechos, cada um com menos cor (paleta 71, que passa à 7), e uma volta em que a cantaria se desfaz em escrita. **«Cadeira Cativa»:** a concha e a cátedra do §210, com as sete
+  linhas a passar. **A Parede Lisa:** a pedra do plano dos finais, com a luz pelas costas; o giz é branco-frio e só doura quando a parede lê, igual para tudo o que se escreva.
+- **A mão dela** (`rooms/maoDela.ts`) é a do `escrivao.glb`, dobrada na CPU, sem atravessar a pedra. O corpo aprovado não mudou.
+- **No motor:** `Room.fora` (a sala diz que um ponto não é dela, para salas uma por cima da outra), `Room.semMira` (sem o cubo da mira), `Room.gizFora` (o giz sai do canto da tela), `ctx.chalk.tinta` (a cor do
+  giz na sala) e, nos retângulos de colisão, um 6º valor (por baixo dele não barram).
+- **A gramática da parede** está em `paredeRegra.js`, a leitura do giz em `paredeMedidas.js` e a cena em `paredeCena.ts`. A casa de cima responde antes da fila; embaixo só vale a ordem LANÇAR CASA, com a casa
+  vazia e as 21 gemas. O leitor tolerante compara o desenho inteiro com cada símbolo, porque a diferença entre CONFIRMADO e BOATO é um fim do jogo. Até ao fim do segundo de nada, tudo é tratado igual.
+  Provado em `verify_c7_parede.mjs` (5,3 milhões de frases) e jogado em `verify_c7_jogo.mjs`.
+
+### Os finais não esperam por ninguém (26/12)
+Lida a parede, a cena começa com o que houver: passados 3 s, o que falta monta-se de uma vez, e uma peça cujo programa a placa de vídeo ainda não acabou não se desenha até estar
+pronta (desenhá-la antes parava o jogo inteiro até a fila da placa acabar). Com um final a correr, o mundo deixa de se preparar. Uma peça que falha não para a cena: mostram-se os
+planos que existem e vêm os créditos. A parede dos finais usa as mesmas funções e medidas da sala (beiral, luz, chão, frase, `SALA.mureta.y`), para o corte não se notar.
+
+### A mureta a 2,1 m e o braço de verdade (26/12, pedido do Pedro)
+A 3,1 m, o braço dele tinha de esticar para chegar à casa. A mureta desceu até ele alcançar com o corpo aprovado, debruçado. Regra do projeto: nenhum corpo estica (`CLAUDE.md`).

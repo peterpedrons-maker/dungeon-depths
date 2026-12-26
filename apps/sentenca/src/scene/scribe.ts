@@ -35,6 +35,15 @@ export interface ScribePose {
   palma?: number; // 0..1 a palma da mão direita para cima (oferecendo, ou mostrando o dado)
   banco?: [number, number]; // onde ele senta: a altura do assento acima do chão, e a beira da frente dele, em m à frente do quadril (negativo: atrás); só de costas para ele: a beira gira com quem senta
   peito?: number; // sentado, o quanto o peito se vira além do quadril (rad): as pernas ficam onde estão
+  // (cap. 7, a Parede Lisa: ele debruça-se num parapeito e chega com a mão à pedra, por fora; sem isto, tudo como sempre)
+  curva?: number; // o quanto o tronco dobra a mais, na cintura (rad)
+  tomba?: number; // o ombro direito desce, o esquerdo sobe (rad)
+  parapeito?: [number, number]; // o alto dele, e a face de fora, à frente do corpo (m, local): o pano passa por cima, e a manga pende do lado de fora
+  punho?: { dedos: [number, number, number]; palma: [number, number, number]; peso: number }; // para onde apontam os dedos e olha a palma da mão direita (local)
+  espalma?: boolean; // a mão esquerda pousada fica deitada na pedra (sem isto, os dedos seguem o antebraço, para baixo)
+  direto?: boolean; // o pulso, a dobra e o passo vão ao que se pede sem atraso (quem chama já os leva macios)
+  cotovelo?: [number, number, number]; // com `hold`: para que lado o cotovelo dobra (um ponto, local)
+  cadaDedo?: number[]; // 0..1, do indicador ao mindinho e o polegar (só com `dedos` no corpo)
   colo?: Colo; // (só o sentado do Sofá, cap. 5: sem isto, tudo como sempre)
 }
 
@@ -55,6 +64,7 @@ export interface Scribe {
   animate(dt: number, t: number, pose: ScribePose): void;
   hand: THREE.Object3D; // a palma da mão direita (onde o dado fica)
   head: THREE.Object3D; // o capuz (para a câmera mirar)
+  assenta?(): void; // a cena corta: o quadro seguinte já nasce na pose pedida, sem o corpo a caminho dela
   setKey?(on: boolean): void; // a chave no cinto: escondida até o capítulo 4 (HISTORIA.md)
 }
 

@@ -77,15 +77,18 @@ function metros(g: THREE.BufferGeometry, k = 1 / ST) {
   return g;
 }
 // menos cor: a mesma pedra, com a cor a ir-se
-function menosCor<M extends THREE.Material>(m: M, sat: number, tom: [number, number, number] = [1, 1, 1]): M {
-  const T = `vec3(${tom.map((v) => v.toFixed(3)).join(', ')})`;
+function menosCor<M extends THREE.Material>(m: M, sat: number, tom: P3 = [1, 1, 1]): M {
   const antes = m.onBeforeCompile.bind(m);
   const chave = m.customProgramCacheKey.bind(m);
+  const uMc = { value: new THREE.Vector4(...tom, sat) }; // (num uniform: um programa só para todas as pedras)
   m.onBeforeCompile = (sh, r) => {
     antes(sh, r);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `outgoingLight = mix(vec3(dot(outgoingLight, vec3(0.3, 0.55, 0.15))), outgoingLight, ${sat.toFixed(3)}) * ${T};\n#include <opaque_fragment>`);
+    sh.uniforms.uMc = uMc;
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform vec4 uMc;')
+      .replace('#include <opaque_fragment>', 'outgoingLight = mix(vec3(dot(outgoingLight, vec3(0.3, 0.55, 0.15))), outgoingLight, uMc.w) * uMc.xyz;\n#include <opaque_fragment>');
   };
-  m.customProgramCacheKey = () => `${chave()}|mc${sat}|${T}`;
+  m.customProgramCacheKey = () => `${chave()}|mc`;
   return m;
 }
 const lam = (cor: number, em = 0) => new THREE.MeshLambertMaterial({ color: cor, emissive: em });
@@ -160,7 +163,8 @@ export function arteDescida7(kit: Kit, ctx: Ctx, S: Descida7, boxes: Box[], rect
     parede(POCO, 'z', AZ1, PX0, AX1, 0, H, -1);
     parede(POCO, 'x', AX1, PZ1, AZ1, 0, H, -1);
     parede(POCO, 'x', PX1, PZ0, PZ1, 0, H, -1);
-    parede(POCO, 'z', PZ0, PX0, PX1, -0.4, H, 1, [arco(CX, -0.39, HW - 0.12, 3.09)]);
+    parede(POCO, 'z', PZ0, PX0, I.x[0] - 0.1, 0, H, 1);
+    parede(POCO, 'z', PZ0, I.x[0] - 0.1, PX1, -0.4, H, 1, [arco(CX, -0.39, HW - 0.12, 3.09)]);
     // o sul: por cima da porta, a mureta
     parede(POCO, 'z', PZ1, AX1, -1.45, 0, 6, -1);
     parede(POCO, 'z', PZ1, AX1, PX1, 6, H, -1, [arco(CX, 6.2, 1.35, 1.9)]);
@@ -391,7 +395,12 @@ export function arteDescida7(kit: Kit, ctx: Ctx, S: Descida7, boxes: Box[], rect
     const MAD2 = menosCor(lam(0x443830), 0.7);
     const FER = lam(0x2c2c32);
     // (o último muro inteiro: a parede do nascente é uma só, do patamar até onde ele deixa de contar)
-    muros(PAR, PZ0 - 0.3, zT(1), 2.9, [-1]);
+    // (no do poente, um nicho raso para o braseiro: vê-se logo da porta, e quem desce a direito desvia-se dele sem parar)
+    const zb = zT(0.26);
+    const yb = yI(zb - 0.42) + 0.42;
+    muros(PAR, PZ0 - 0.3, zb + 0.8, 2.9, [-1]);
+    muros(PAR, zb - 0.8, zT(1), 2.9, [-1]);
+    M.poe(PAR, varre([[I.x[0], 2.4], [I.x[0], 2.95]], zb + 0.8, zb - 0.8, 40, { direito: true, liso: true }));
     M.poe(ABO, varre(arcoP(HW, 2.9, 12), PZ0 - 0.4, zT(1), 1.4, { liso: true }));
     moldura(PAR, LAV, zT(1), { semLeste: true });
     // uma costela a meio
@@ -418,20 +427,24 @@ export function arteDescida7(kit: Kit, ctx: Ctx, S: Descida7, boxes: Box[], rect
     M.poe(FER, new THREE.TorusGeometry(0.09, 0.022, 5, 10).rotateY(Math.PI / 2).translate(X + 0.1, yp + 0.95, zp + 0.42));
     degraus(menosCor(lajes('crypt', 7314), 1, M1), 0, 7315);
     M.caixa(CHAO0, I.x[0] - 0.3, -0.5, I.z0, I.x[1] + 0.3, 0, PZ0 + 0.01);
-    // as lajes do braseiro: um patim no degrau, de nível
-    const zb = zT(0.26);
-    const yb = yI(zb - 0.42) + 0.42;
-    M.caixa(LAV, X - 0.05, yb - 1.1, zb - 0.5, X + 0.92, yb - 0.1, zb + 0.5);
-    M.caixa(LAV, X - 0.05, yb - 0.1, zb - 0.56, X + 0.98, yb, zb + 0.56);
-    rects.push([X, zb - 0.56, X + 0.98, zb + 0.56, yb + 1.2, yb - 2.2]);
-    boxes.push({ min: V(X, yb - 1.2, zb - 0.56), max: V(X + 0.98, yb, zb + 0.56) });
+    M.caixa(LAV, X - 0.9, yb - 1.4, zb - 0.44, X + 0.56, yb - 0.12, zb + 0.44); // (a mísula, que desce até o degrau)
+    M.caixa(LAV, X - 0.9, yb - 0.6, zb - 0.82, X + 0.02, yb - 0.12, zb + 0.82);
+    M.caixa(LAV, X - 0.9, yb - 0.12, zb - 0.94, X + 0.1, yb, zb + 0.94); // (o peitoril)
+    M.caixa(LAV, X + 0.1, yb - 0.12, zb - 0.52, X + 0.66, yb, zb + 0.52);
+    for (const q of [-1, 1]) for (let h = 0; h < 4; h++) M.caixa(LAV, X - 0.8, yb + h * 0.49, zb + q * 0.89 - 0.11 - (h % 2) * 0.03, X + 0.07, yb + h * 0.49 + 0.48, zb + q * 0.89 + 0.11 + (h % 2) * 0.03);
+    M.caixa(LAV, X - 0.8, yb + 1.96, zb - 1.06, X + 0.09, yb + 2.46, zb + 1.06); // (a verga)
+    M.caixa(PAR, X - 0.92, yb, zb - 0.9, X - 0.76, yb + 2, zb + 0.9);
+    // (em cunha: quem vem encostado escorrega para o meio da escada)
+    for (const [x, d] of [[-0.12, 1.0], [0, 0.88], [0.12, 0.76], [0.24, 0.64], [0.36, 0.52], [0.46, 0.4]]) rects.push([X - 0.5, zb - d, x, zb + d, yb + 1.2, yb - 2.4]);
+    boxes.push({ min: V(X, yb - 1.4, zb - 0.52), max: V(X + 0.66, yb, zb + 0.52) }, { min: V(X, yb, zb - 0.3), max: V(X + 0.58, yb + 0.95, zb + 0.3) });
     const n0 = g.children.length;
     const n1 = kit.rects.length;
-    braseiro = makeBrazier(kit, ctx, X + 0.48, zb, true, 0.92, yb, 0.5, 0.95);
+    braseiro = makeBrazier(kit, ctx, X + 0.28, zb, true, 0.92, yb, 0.5, 1.3);
     kit.rects.splice(n1);
-    kit.soot(X + 0.02, yb + 2.5, zb, 1, 0, 1.1, 1.9);
+    kit.soot(X + 0.1, yb + 2.5, zb, 1, 0, 1.1, 1.5);
     for (const o of g.children.slice(n0)) trechos[0].add(o);
-    luzT(0, 0.72, CX, 3.4, 0xffb27a, 9);
+    luzT(0, 0.2, CX + 0.6, 2.9, 0xffb27a, 10);
+    luzT(0, 0.72, CX, 3.2, 0xffb27a, 12);
     M.larga(trechos[0]);
     // o muro dele
     const n = new Monte();
@@ -571,10 +584,10 @@ export function arteDescida7(kit: Kit, ctx: Ctx, S: Descida7, boxes: Box[], rect
       for (const w of [b, c]) M.poe(i % 3 ? CRI : CRI2, w.toNonIndexed().applyQuaternion(q).translate(px, py, pz));
       }
     };
-    cacho(x0 - 0.25, 1.1, 3.16, 1, 0.5, 1.15, 1);
+    cacho(x0 - 0.35, 0.9, 3.16, 0.35, 1, 1.1, 1);
     cacho(x1 + 0.3, 2.4, 3.3, -1, 0.1, 1.2, 2);
     cacho(x0 - 0.2, 3.0, 3.52, 1, -0.3, 0.9, 3);
-    cacho(x1 + 0.2, 0.7, 3.78, -1, 0.7, 1.25, 4);
+    cacho(x1 + 0.35, 0.6, 3.78, -0.35, 1, 1.2, 4);
     cacho(CX - 0.5, 5.0, 3.86, 0.1, -1, 1.1, 5);
     // o arco sozinho
     moldura(LAV, LAV, zT(3.42), { sozinho: true });
@@ -716,6 +729,94 @@ export function arteDescida7(kit: Kit, ctx: Ctx, S: Descida7, boxes: Box[], rect
     em.range = 9;
     em.shadow = false;
     M.larga(trechos[5]);
+  }
+
+  // ══ O QUE SAI DA PAREDE ══ (molduras, cintas, cristais, a rocha) barra o jogador e o dado pelo que sai: mede-se na própria pedra, em faixas ao longo da descida
+  {
+    const DZ = 0.4;
+    const DH = 0.8;
+    const NZ = Math.ceil(LI / DZ);
+    const NH = 5;
+    const sai = [0, 1].map(() => new Float32Array(NZ * NH)); // (quanto sai, em cada faixa e altura)
+    const rente = [0, 1].map(() => new Float32Array(NZ)); // (o que mal sai do chão só pára o dado)
+    const [a, b, c, q, ab, ac] = Array.from({ length: 6 }, () => new THREE.Vector3());
+    const conta = (x: number, y: number, z: number) => {
+      if (z > I.z0 || z < I.z1 || x < I.x[0] || x > I.x[1]) return;
+      const h = y - yI(z);
+      if (h < 0.09 || h >= NH * DH) return;
+      const lado = x < CX ? 0 : 1;
+      const w = lado ? I.x[1] - x : x - I.x[0];
+      if (w > 1.7 || w < 0.03) return;
+      const n = Math.min(NZ - 1, Math.floor((I.z0 - z) / DZ));
+      if (h < 0.18) return void (w < 0.7 && (rente[lado][n] = Math.max(rente[lado][n], w)));
+      const k = n * NH + Math.floor(h / DH);
+      if (w > sai[lado][k]) sai[lado][k] = w;
+    };
+    for (const o of trechos)
+      for (const m of o.children as THREE.Mesh[]) {
+        if (!m.isMesh || m.userData.noCollide || !m.geometry?.attributes.position || !m.geometry.attributes.uv) continue;
+        const p = m.geometry.attributes.position as THREE.BufferAttribute;
+        const ix = m.geometry.index;
+        const n = ix ? ix.count : p.count;
+        for (let i = 0; i < n; i += 3) {
+          const [i0, i1, i2] = ix ? [ix.getX(i), ix.getX(i + 1), ix.getX(i + 2)] : [i, i + 1, i + 2];
+          a.fromBufferAttribute(p, i0);
+          b.fromBufferAttribute(p, i1);
+          c.fromBufferAttribute(p, i2);
+          if (Math.max(a.x, b.x, c.x) < I.x[0] + 0.03 || Math.min(a.x, b.x, c.x) > I.x[1] - 0.03) continue;
+          const u = Math.min(40, Math.ceil(ab.subVectors(b, a).length() / 0.12));
+          const v = Math.min(40, Math.ceil(ac.subVectors(c, a).length() / 0.12));
+          for (let j = 0; j <= u; j++)
+            for (let k = 0; k <= v; k++) {
+              if (j / u + k / v > 1.0001) break;
+              q.copy(a).addScaledVector(ab, j / u).addScaledVector(ac, k / v);
+              conta(q.x, q.y, q.z);
+            }
+        }
+      }
+    // (faixas seguidas que saem quase o mesmo, numa caixa só, até 2,4 m de comprimento: a escada desce)
+    const junta = (v: (k: number) => number, faz: (k0: number, k1: number, w: number) => void) => {
+      let k0 = 0;
+      let w = 0;
+      for (let k = 0; k <= NZ; k++) {
+        const x = k < NZ ? (v(k) > 0 ? Math.ceil(v(k) / 0.06 + 0.6) * 0.06 : 0) : -1;
+        if (x === w && k - k0 < 6) continue;
+        if (w > 0) faz(k0, k, w);
+        k0 = k;
+        w = x;
+      }
+    };
+    for (const l of [0, 1]) {
+      const S = sai[l];
+      const X = (w: number) => (l ? [I.x[1] - w, I.x[1] + 0.3] : [I.x[0] - 0.3, I.x[0] + w]);
+      const fogo = (k: number) => !l && Math.abs(I.z0 - (k + 0.5) * DZ - zT(0.26)) < 1.2; // (o braseiro já tem a cunha dele)
+      junta((k) => fogo(k) ? 0 : Math.max(S[k * NH], S[k * NH + 1], S[k * NH + 2] > 0 ? Math.min(0.5, S[k * NH + 2]) : 0), (k0, k1, w) => {
+        const [x0, x1] = X(Math.min(w, 0.75));
+        const [z0, z1] = [I.z0 - k1 * DZ, I.z0 - k0 * DZ];
+        rects.push([x0, z0, x1, z1, yI(z1) + 2.4, yI(z0) - 2.4]);
+      });
+      for (let h = 0; h < NH; h++)
+        junta((k) => (h ? S[k * NH + h] : Math.max(S[k * NH], rente[l][k])), (k0, k1, w) => {
+          const [x0, x1] = X(w);
+          const [z0, z1] = [I.z0 - k1 * DZ, I.z0 - k0 * DZ];
+          boxes.push({ min: V(x0, yI(z0) + h * DH, z0), max: V(x1, yI(z1) + (h + 1) * DH, z1) });
+        });
+    }
+    // o patamar: as pilastras, a boca da ida, o muro da porta; e o arco da volta
+    const poe = (x0: number, z0: number, x1: number, z1: number, y0 = 0, h = 3) => {
+      rects.push([x0, z0, x1, z1, y0 + h, y0 - 3]);
+      boxes.push({ min: V(x0, y0 - 0.5, z0), max: V(x1, y0 + 8.4, z1) });
+    };
+    for (const z of [-10.55, -7.1, -3.65]) poe(PX0 - 0.3, z - 0.24, PX0 + 0.16, z + 0.24);
+    for (const x of [-4.2, -0.62]) poe(x - 0.24, PZ0 - 0.3, x + 0.24, PZ0 + 0.16);
+    poe(I.x[0] - 0.36, PZ0 - 0.55, I.x[0] + 0.12, PZ0 + 0.12);
+    poe(I.x[1] - 0.12, PZ0 - 0.56, I.x[1] + 0.3, PZ0);
+    boxes.push({ min: V(1, 0, PZ1), max: V(PX1, S.alto, PZ1 + 0.5) }, { min: V(AX1, 0, PZ1), max: V(-1, S.alto, PZ1 + 0.5) }, { min: V(-1, 2.7, PZ1), max: V(1, 6, PZ1 + 0.5) }, { min: V(0.5, 0, PZ1 + 0.05), max: V(1, 2.7, PZ1 + 0.5) }, { min: V(-1, 0, PZ1 + 0.05), max: V(-0.5, 2.7, PZ1 + 0.5) });
+    for (const s of [-1, 1]) {
+      const x = CW + s * (HW + 0.1);
+      rects.push([x - 0.22, S.meia[3] - 0.18, x + 0.22, S.meia[3] + 0.38, MEIO + 3, MEIO - 3]);
+      boxes.push({ min: V(x - 0.22, MEIO - 0.4, S.meia[3] - 0.18), max: V(x + 0.22, MEIO + 3, S.meia[3] + 0.38) });
+    }
   }
 
   // ══════════════════════════════ A VOLTA ══════════════════════════════
@@ -1143,7 +1244,7 @@ function coisa7(kit: Kit, gV: THREE.Group, n: Nicho7, id: string, i: number) {
     yc = 0.95;
     tam = 0.9;
     cx(1.2, 0.18, 0.62, 0, 0.09, Z, PED2);
-    poe(new THREE.IcosahedronGeometry(0.46, 1).scale(1.1, 0.92, 0.72).translate(0, 0.6, Z), PED);
+    poe(new THREE.DodecahedronGeometry(0.5).rotateZ(0.35).rotateY(0.5).scale(1.12, 0.86, 0.72).translate(0, 0.6, Z), PED);
     poe(new THREE.IcosahedronGeometry(0.17, 0).scale(1.2, 0.8, 1).translate(0.46, 0.28, Z + 0.16), PED2);
   } else if (id === 'prender') {
     // (a corrente com a argola: chumbada no alto, caída, e a argola aberta no fim)
@@ -1170,7 +1271,7 @@ function coisa7(kit: Kit, gV: THREE.Group, n: Nicho7, id: string, i: number) {
   }
   const geo = mergeGeometries(gs)!;
   const uK = { value: 0 };
-  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x26262a });
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x36363a });
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uK = uK;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vC7;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvC7 = position;');

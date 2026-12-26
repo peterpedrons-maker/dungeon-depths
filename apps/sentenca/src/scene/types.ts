@@ -223,6 +223,7 @@ export interface Ctx {
   faceQ(n: number): THREE.Quaternion; // o giro que vira a face `n` para +z
   conto?(n: 1 | 2 | 3 | 4 | 5, done: () => void): void; // a história `n` do Contador, em filme a giz por cima do jogo (story/conto.ts); `done` = acabou ou foi pulada
   cartao(n: number, qual?: 'open' | 'close'): void; // o cartão de FECHO do capítulo `n` por cima do jogo (sem travar): a saída da última sala, quando não há passagem
+  fimVem?(id: import('../story/c7textos').FimId): void; // (a mesma parede, ainda a ler) já se sabe qual é: o motor monta a cena por trás, em fatias, sem nada à vista (engine/preparo.ts)
   fim?(id: import('../story/c7textos').FimId): void; // (cap. 7, s3) a parede leu um final: a cena, os créditos e a volta à tela inicial (engine/finais.ts)
   fimPorAgora?(n: number): void; // (§280) o capítulo `n` é o último que existe: a tela «continua», com «Continuar explorando» (o jogo segue de onde parou)
   viaja?(): boolean; // (§271) entra na cabine desta sala (`cabines[0]`): a viagem para a outra metade. false = agora não dá
@@ -325,6 +326,7 @@ export interface Ctx {
     readonly riscando: boolean;
     larga(): void;
     poe(surface: THREE.Object3D, pts: THREE.Vector3[], n: THREE.Vector3): void;
+    tinta(cor: number | null): void; // a cor do giz dele enquanto está nesta sala (null: a de sempre)
   };
 }
 
@@ -465,6 +467,7 @@ export interface Room {
   // (DESIGN.md §209) a faixa de altura (local, dos pés) em que esta sala vale para o motor saber onde está o jogador (`roomAt`): duas salas uma
   // em cima da outra, ligadas por um alçapão, dividem a coluna dele no plano do piso (abaixo, a de baixo; acima, a de cima)
   faixaY?: { min?: number; max?: number };
+  fora?(x: number, z: number, pes: number): boolean; // (docs/cap7) um lugar que cabe na `caixa` da sala e não é dela: a sala do Juiz, por baixo do patamar da descida
   // (DESIGN.md §209) a velocidade do passo do jogador neste ponto (local; `feet` = os pés, local), 1 = a de sempre: os degraus de mão (uma subida
   // íngreme de verdade, como uma rampa) sobem devagar
   ritmo?(x: number, z: number, feet: number): number;
@@ -477,7 +480,7 @@ export interface Room {
   // (docs/cap6/peso.md) a saída desta sala não é uma porta comum: `boca` = a boca dela é mais larga que uma porta (só a entrada da seguinte corta a vista); `varanda` = o
   // caminho até a seguinte é aberto dos lados, e quem está nele vê as vizinhas sem ser por porta nenhuma: ali nada se corta (engine/corteporta.ts)
   saidaLarga?: 'boca' | 'varanda';
-  // antes do capítulo 5: as vizinhas (pelo nome) de que, estando nesta sala, só se desenha o que a porta deixa ver (do 5 em diante são todas)
+  // antes do capítulo 4: as vizinhas (pelo nome) de que, estando nesta sala, só se desenha o que a porta deixa ver (do 4 em diante são todas)
   cortaVizinhas?: string[];
   // (DESIGN.md §136) a entrada desta sala NÃO vem da porta da sala anterior na lista: vem por uma das `links` (o Arquivo Alto, que se entra pela
   // porta alta da Biblioteca, depois da s9). O motor não faz o corredor da fila entre as duas, nem a passagem, nem o caminho no mapa
@@ -493,6 +496,8 @@ export interface Room {
   veu?(): [number, number, number, number] | null;
   // (DESIGN.md §210) A MÃO DESCE PARA O CANTO (0..1, a sala suaviza): o dado da mão sai da frente do que se tem de ver inteiro, como na lousa-painel
   // (o Juiz na revelação)
+  semMira?: boolean; // (cap. 7) o cubo claro que mostra onde o dado vai pousar não aparece: não há onde o usar, e na pedra lisa lia-se como uma mancha
+  gizFora?(): boolean; // (cap. 7, s3) o giz sai da mão dele: está noutra
   maoNoCanto?(): number;
   // (DESIGN.md §191) depois de montar o mundo, o motor diz se há uma sala depois desta na lista (a descida do capítulo 3 tampa a boca do túnel
   // enquanto a sala seguinte não existe)

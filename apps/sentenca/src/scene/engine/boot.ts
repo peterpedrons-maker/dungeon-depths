@@ -52,6 +52,7 @@ export interface BootCtx {
   readonly fadeMat: THREE.MeshBasicMaterial;
   feetY: number;
   readonly gemFx: ReturnType<typeof makeGemScene>;
+  readonly finais: { ativo(): boolean };
   goT: number;
   hasChalk: boolean;
   hasDie: boolean;
@@ -706,7 +707,7 @@ export function createBoot(cx: BootCtx) {
       Promise.all([job.catch(() => undefined), bookJob])
         .catch(() => undefined)
         .finally(() => {
-          fullWarm();
+          if (!cx.finais.ativo()) fullWarm(); // (um final já pedido: o mundo não volta a ver-se, e este quadro trava a cena)
           // (no celular, o quadro de tudo subiu as texturas de todas as salas: as das salas longe saem da placa no 1º quadro de jogo)
           if (VRAM) cx.vramRoom = -1;
           cx.warmState = 'done';
@@ -748,7 +749,7 @@ export function createBoot(cx: BootCtx) {
         cx.scene.children.forEach((c) => !roomGroups.has(c) && c.traverse(look));
       }
     }
-    if (!texQueue.length) return;
+    if (!texQueue.length || cx.finais.ativo()) return;
     // (§144: nada sobe para a placa no meio da cena da gema nem com o caderno na mão)
     if (cx.gemFx.active() || cx.book.isOut()) return;
     const budget = cx.mode === 'load' ? 12 : cx.mode === 'title' ? 6 : 2; // (na tela inicial o dado ainda se mexe: menos de uma vez)

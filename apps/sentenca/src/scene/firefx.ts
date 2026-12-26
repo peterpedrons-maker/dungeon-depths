@@ -50,7 +50,13 @@ export function softCapsule() {
 // o símbolo ACESO, até a fração `f` da escrita: o traço dourado no desenho exato do glifo (da largura do sulco) e, em volta dele, um brilho
 // macio e estreito (camadas cada vez mais largas e mais fracas) que segue o traço. Estreito de propósito: os glifos têm traços curtos e
 // pontinhos próximos, e um brilho largo os junta.
-export function drawGlowGlyph(g: CanvasRenderingContext2D, def: GlyphDef, cx: number, cy: number, f: number) {
+// `fino`: só o traço, da largura do giz, sem o halo à volta (a estela do Juiz, lida de longe: num símbolo cheio, como CASA, o halo tapava os vãos)
+export function drawGlowGlyph(g: CanvasRenderingContext2D, def: GlyphDef, cx: number, cy: number, f: number, fino = false) {
+  if (fino) {
+    drawGlyphPart(g, def, cx, cy, GLYPH_SIZE, '#e8b84e', f, 6);
+    drawGlyphPart(g, def, cx, cy, GLYPH_SIZE, '#f6dc96', f, 0);
+    return;
+  }
   drawGlyphPart(g, def, cx, cy, GLYPH_SIZE, 'rgba(255,205,120,0.05)', f, 13);
   drawGlyphPart(g, def, cx, cy, GLYPH_SIZE, 'rgba(255,210,130,0.08)', f, 10);
   drawGlyphPart(g, def, cx, cy, GLYPH_SIZE, 'rgba(255,215,140,0.12)', f, 7);
@@ -167,7 +173,7 @@ export function glowColor(c: THREE.Color, hot: number, k = 1) {
 export interface WordGlow {
   update(fire: number, visible: boolean, dt: number, t: number): void;
 }
-export function makeWordGlow(mesh: THREE.Mesh, id: string, normal: THREE.Vector3, seed: number): WordGlow {
+export function makeWordGlow(mesh: THREE.Mesh, id: string, normal: THREE.Vector3, seed: number, fino = false): WordGlow {
   const parent = mesh.parent!;
   const defs = glyphsOf(id);
   const parts = Math.max(1, defs.length);
@@ -212,7 +218,7 @@ export function makeWordGlow(mesh: THREE.Mesh, id: string, normal: THREE.Vector3
     });
     if (!dirty) return;
     g2.clearRect(0, 0, W, H);
-    defs.forEach((def, j) => fs[j] > 0 && drawGlowGlyph(g2, def, PAD + CELL * (j + 0.5), PAD + CELL / 2, fs[j]));
+    defs.forEach((def, j) => fs[j] > 0 && drawGlowGlyph(g2, def, PAD + CELL * (j + 0.5), PAD + CELL / 2, fs[j], fino));
     tex.needsUpdate = true;
   };
   return {

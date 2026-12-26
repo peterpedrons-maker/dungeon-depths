@@ -565,6 +565,7 @@ export function createWorld(cx: WorldCtx) {
       if (fy < b.min.y - 2 || fy > b.max.y + 1) continue;
       // (§209: duas salas ligadas por um alçapão dividem a coluna dele no plano do piso)
       if (r.faixaY && ((r.faixaY.min !== undefined && fy < r.faixaY.min) || (r.faixaY.max !== undefined && fy > r.faixaY.max))) continue;
+      if (r.fora?.(rA.x, rA.z, fy)) continue;
       // o corredor da porta (em qualquer parede) é da sala
       if (inExitCorridor(r, rA)) {
         if (hit < 0 || near(i) > near(hit)) hit = i;

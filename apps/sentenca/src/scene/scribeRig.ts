@@ -249,6 +249,7 @@ const _v1 = new THREE.Vector3();
 const _v2 = new THREE.Vector3();
 const _v3 = new THREE.Vector3();
 const _v4 = new THREE.Vector3();
+const _q4 = new THREE.Quaternion();
 const _q1 = new THREE.Quaternion();
 const _q2 = new THREE.Quaternion();
 const _q3 = new THREE.Quaternion();
@@ -269,11 +270,12 @@ interface MaoOsso {
   cot: THREE.Bone;
   base: THREE.Quaternion; // (da base dedos/palma ao osso)
   dedos: { b: THREE.Bone; q: THREE.Quaternion; eixo: THREE.Vector3; k: number }[];
+  soltos?: { b: THREE.Bone; q: THREE.Quaternion; eixo: THREE.Vector3; k: number }[][]; // (com `dedos`) cada dedo da mão direita, e o polegar
 }
 
 // `wind`: brisa nos lugares abertos (0 a 1), mexe a roupa mesmo parado
 // `colo`: para as cenas que passam `pose.colo` (o Sofá, cap. 5): a luz no colo e a sombra do joelho para baixo
-export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean } = {}): Scribe & { ready: Promise<boolean>; pousos?: () => number; pernas?: () => [THREE.Vector3, THREE.Vector3, number][]; tecido?: () => Pano | null; maoLivre?: () => number } {
+export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean; dedos?: boolean } = {}): Scribe & { ready: Promise<boolean>; pousos?: () => number; pernas?: () => [THREE.Vector3, THREE.Vector3, number][]; tecido?: () => Pano | null; maoLivre?: () => number } {
   const fallback = makeScribe();
   // (personagem: a conferência de colisão não o mede como objeto; cada sala põe a caixa dele onde ele está, DESIGN.md §124)
   fallback.group.userData.noCollide = true;
@@ -365,6 +367,7 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean 
   let scrib = 0;
   let voltaT = 0;
   let chegou = 0; // há quantos quadros ele está aqui (0: acabou de aparecer, ou a cena o trocou de lugar)
+  let pediu = false; // (`assenta`: só quem o chama tem as mãos já no sítio no 1º quadro; nas outras cenas, tudo como sempre)
   let gx0 = 0;
   let gz0 = 0;
   let gyaw0 = 0;
@@ -431,6 +434,7 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean 
       };
     };
     const maos = { L: medeMao('Left'), R: medeMao('Right') };
+    if (o.dedos && corpoM) maos.R.soltos = soltaDedos(corpoM, b);
     // os panos (o arquivo diz, em `extras`, o eixo de cada braço)
     const braco = (corpoM as THREE.SkinnedMesh | null)?.userData.braco as Record<'L' | 'R', number[][]> | undefined;
     let tecido: Pano | null = null;
@@ -633,6 +637,7 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean 
     }
     const vai = (m: Mola, alvo: number, w: number) => (chegou === 0 ? m.poe(alvo) : m.passo(alvo, w, dt));
     const anda0 = pose.walk ?? 0;
+    if (pose.direto) M.lean.poe(Math.min(1, pose.lean ?? 0));
     const lean = vai(M.lean, Math.min(1, pose.lean ?? 0), 3.2);
     vai(M.headYaw, pose.headYaw ?? 0, 5.2);
     vai(M.headPitch, pose.headPitch ?? 0, 5.2);
@@ -678,7 +683,8 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean 
     passos.lado = pose.colo?.pes[0] ?? PE_X;
     passos.frente = PE_Z + ((pose.colo?.pes[1] ?? 0.4) - PE_Z) * suave(sit * 1.3); // (sentado, os pés vêm para baixo dos joelhos)
     passos.passo(dt, gx, gz, gyaw, sc, anda0);
-    const wW = M.wW.passo(passos.anda ? THREE.MathUtils.clamp(Math.max(anda0, Math.hypot(passos.vx, passos.vz)) / 0.45, 0, 1) : 0, 5.5, dt);
+    let wW = M.wW.passo(passos.anda ? THREE.MathUtils.clamp(Math.max(anda0, Math.hypot(passos.vx, passos.vz)) / 0.45, 0, 1) : 0, 5.5, dt);
+    if (pose.direto) M.wW.poe((wW = THREE.MathUtils.clamp(anda0 / 0.45, 0, 1)));
     const [pL, pR] = passos.pes;
     const noAr = (pL.u >= 0 ? 1 : 0) - (pR.u >= 0 ? 1 : 0); // +1: o esquerdo no ar (o peso vai para o direito, −x)
 
@@ -714,6 +720,16 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean 
       giraMundo(b.Spine1, Y, 0.4 * vira);
       giraMundo(b.Spine2, X, 0.3 * dobra - 0.012 * ar);
       giraMundo(b.Spine2, Y, 0.6 * vira);
+      if (pose.curva) {
+        giraMundo(b.Spine, X, 0.4 * pose.curva);
+        giraMundo(b.Spine1, X, 0.35 * pose.curva);
+        giraMundo(b.Spine2, X, 0.25 * pose.curva);
+      }
+      if (pose.tomba) {
+        Z.set(Math.sin(gyaw + gQ), 0, Math.cos(gyaw + gQ));
+        giraMundo(b.Spine1, Z, 0.5 * pose.tomba);
+        giraMundo(b.Spine2, Z, 0.5 * pose.tomba);
+      }
       // a cabeça: no eixo do corpo (de lado = vira, para baixo = inclina); parado, o olhar passeia um pouco
       const solta = (1 - 0.6 * lean) * (1 - 0.5 * wW);
       const cy = gC - gP + M.headYaw.x - M.peitoYaw.x + 0.045 * ruido(t * 0.24, 51) * solta;
@@ -752,7 +768,7 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean 
       if (w > 0.002) {
         if (pose.restAt) _v2.set(pose.restAt[0], pose.restAt[1], pose.restAt[2]);
         else _v2.set(0.22, pose.ledgeY ?? 0.86, (pose.press ?? 0.12) + 0.14);
-        if (w < 0.02) maoE.poe(_v2);
+        if (w < 0.02 || (pediu && chegou === 1)) maoE.poe(_v2);
         _v2.copy(maoE.passo(_v2, 11, dt));
         noMundo(_v2);
         _v1.lerp(_v2, w);
@@ -764,8 +780,9 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean 
         _v1.setFromMatrixPosition(rig.maos.L.mao.matrixWorld).sub(_v2.setFromMatrixPosition(rig.maos.L.cot.matrixWorld)).normalize();
         _v1.y *= 0.35;
         _v1.y -= 0.12;
+        if (pose.espalma) _v1.set(S + 0.3 * C, -0.03, C - 0.3 * S); // (para a frente e um pouco para fora, esteja o cotovelo onde estiver)
         _v1.normalize();
-        viraMao(rig.maos.L, _v1, _v2.set(0, -1, 0), 0.85 * w);
+        viraMao(rig.maos.L, _v1, _v2.set(0, -1, 0), (pose.espalma ? 1 : 0.85) * w);
       }
     }
     // a mão DIREITA: junto do corpo; para dentro do manto (back), à frente (reach), erguida (raise); e o que a cena mandar (write, hold)
@@ -795,7 +812,8 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean 
         _v4.set(q ? q[0] : -0.15, q ? q[1] : 1.05, q ? q[2] : 1.0);
         _v2.lerp(_v4, k);
         if (Math.max(wr, h) < 0.02) maoD.poe(_v2);
-        _v2.copy(maoD.passo(_v2, 11, dt));
+        if (pose.direto || (pediu && chegou === 1)) maoD.poe(_v2);
+        else _v2.copy(maoD.passo(_v2, 11, dt));
         // ESCREVER (DESIGN.md §114): risca curto, vai e volta; levanta o giz de vez em quando, respira, e volta a riscar
         const ritmo = suave(1.35 + 1.6 * Math.sin(t * 0.9) + 0.5 * ruido(t * 0.7, 61));
         scrib += dt * (0.25 + ritmo);
@@ -805,6 +823,7 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean 
         _v2.z += 0.02 * Math.cos(scrib * 5.9) * risca - 0.035 * (1 - ritmo) * wr * (1 - k);
         noMundo(_v2);
         _v4.set(-0.9, 0.5 - 0.3 * k, -0.35 + 0.55 * k);
+        if (pose.cotovelo) _v4.fromArray(pose.cotovelo);
         noMundo(_v4);
         const w2 = Math.max(wr, h);
         const m = w2 / Math.max(1e-6, w2 + w * (1 - w2));
@@ -826,10 +845,15 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean 
         _v2.set(0, 1, 0).addScaledVector(_v1, 0.12);
         viraMao(rig.maos.R, _v1, _v2, p);
       }
+      if (pose.punho) {
+        giroMundo(group, _q4);
+        viraMao(rig.maos.R, _v1.fromArray(pose.punho.dedos).applyQuaternion(_q4).normalize(), _v2.fromArray(pose.punho.palma).applyQuaternion(_q4).normalize(), pose.punho.peso);
+      }
       const mole = 0.42 + 0.05 * ruido(t * 0.3, 71);
       const abre = M.open.x;
       fecha(rig.maos.R, THREE.MathUtils.lerp(THREE.MathUtils.lerp(mole, 0.2, p), 0.95, M.grip.x) * (1 - abre) + abre * (p > 0.5 ? 0.12 : -0.05));
-      fecha(rig.maos.L, THREE.MathUtils.lerp(mole + 0.05 * ruido(t * 0.27, 73), 0.24, M.rest.x));
+      if (pose.cadaDedo && rig.maos.R.soltos) rig.maos.R.soltos.forEach((d, i) => d.forEach((j) => j.b.quaternion.copy(j.q).multiply(_q1.setFromAxisAngle(j.eixo, pose.cadaDedo![i] * j.k))));
+      fecha(rig.maos.L, THREE.MathUtils.lerp(mole + 0.05 * ruido(t * 0.27, 73), pose.espalma ? 0 : 0.24, M.rest.x));
       // abrir: a palma se inclina para fora
       if (abre > 0.01) {
         giroMundo(group, _q1);
@@ -846,6 +870,7 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean 
         _v4.copy(M3.x).applyAxisAngle(Y, gyaw);
         rig.pano.foraDaMao(l, _v4, _v1);
         _v1.applyAxisAngle(Y, -gyaw);
+        if (l === 0 && pose.espalma) _v1.y = Math.max(0, _v1.y) + (1 - M.rest.x) * Math.min(0, _v1.y); // (pousada na pedra: sai para o lado, nunca para baixo)
         if (chegou < 8) M3.poe(_v1);
         else M3.passo(_v1, 32, dt);
         if (M3.x.lengthSq() < 1e-6) continue;
@@ -876,6 +901,7 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean 
         corpoP.chaoY = chaoY;
         corpoP.press = pose.press;
         corpoP.banco = pose.banco;
+        corpoP.parapeito = pose.parapeito;
         corpoP.colo = pose.colo;
         senta.value = chaoY + (pose.banco?.[0] ?? 0.46);
         corpoP.palma = Math.max(M.palma.x, M.reach.x);
@@ -902,6 +928,10 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean 
     head,
     ready,
     animate,
+    assenta() {
+      chegou = 0;
+      pediu = true;
+    },
     pousos: () => passos.pousos,
     tecido: () => rig?.pano ?? null,
     maoLivre: () => maoLivre.value as number,
@@ -925,6 +955,108 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean 
       if (keyMesh) keyMesh.visible = on;
     },
   };
+}
+
+// CADA DEDO POR SI (cap. 7, s3: a mão abre-se um dedo de cada vez). No arquivo os quatro dedos vão num osso só, e o polegar com a palma; no modelo são peças soltas. Aqui cada um ganha os seus
+// ossos, no mesmo sítio dos do arquivo: a forma e o tamanho não mudam. Só na cópia deste corpo (a geometria é clonada)
+function soltaDedos(m: THREE.SkinnedMesh, b: Record<string, THREE.Bone>) {
+  const braco = (m.userData.braco as Record<'R', number[][]> | undefined)?.R.map((q) => new THREE.Vector3(q[0], q[1], q[2]));
+  if (!braco) return undefined;
+  const [O, D, E1, E2] = braco;
+  const geo = (m.geometry = m.geometry.clone());
+  const cam = (geo.attributes._camada ?? geo.attributes._CAMADA) as THREE.BufferAttribute;
+  const mao = b.RightHand;
+  const ossos = m.skeleton.bones.slice();
+  const inversas = m.skeleton.boneInverses.slice();
+  // (os pontos do arquivo não estão em metros: o que os leva à pose de ligação, pelo osso da mão)
+  const liga = mao.matrixWorld.clone().multiply(inversas[ossos.indexOf(mao)]);
+  const eixo = new THREE.Vector3().crossVectors(D, E1).normalize();
+  const novo = (pai: THREE.Bone, em: THREE.Vector3, k: number) => {
+    const n = new THREE.Bone();
+    pai.updateWorldMatrix(true, false);
+    n.position.copy(em).applyMatrix4(_m.copy(pai.matrixWorld).invert());
+    // (o osso nasce com o giro do da mão: o eixo da dobra passa para as coordenadas dele)
+    pai.add(n);
+    n.updateMatrixWorld(true);
+    ossos.push(n);
+    inversas.push(n.matrixWorld.clone().invert().multiply(liga));
+    return { b: n, q: n.quaternion.clone(), eixo: eixo.clone().applyQuaternion(giroMundo(n, new THREE.Quaternion()).invert()), k };
+  };
+  const em = (a: number, e: number, f: number) => new THREE.Vector3().copy(O).addScaledVector(D, a).addScaledVector(E1, e).addScaledVector(E2, f);
+  const LADO = [-0.044, -0.0155, 0.0155, 0.0455];
+  const D0 = ossos.length;
+  const dedos = LADO.map((f) => {
+    const j1 = novo(mao, em(0.672, 0, f), 1.08);
+    return [j1, novo(j1.b, em(0.722, 0, f), 1.45)];
+  });
+  const T0 = ossos.length;
+  // (o polegar fecha-se por cima do que a mão segura: roda à volta do comprido da mão, e um pouco para a palma)
+  const pol = novo(mao, em(0.575, 0.012, -0.052), 0.95);
+  pol.eixo = D.clone().multiplyScalar(-0.85).addScaledVector(eixo, 0.4).normalize().applyQuaternion(giroMundo(pol.b, new THREE.Quaternion()).invert());
+  const N = cam.count;
+  const si = new Uint16Array(N * 4);
+  const sw = new Float32Array(N * 4);
+  const v = new THREE.Vector3();
+  m.skeleton.update();
+  // (as peças: pontos ligados por triângulos; cada dedo é uma)
+  const chave = new Map<string, number>();
+  const pai = new Int32Array(N);
+  const p = geo.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < N; i++) {
+    const k = `${p.getX(i).toFixed(4)},${p.getY(i).toFixed(4)},${p.getZ(i).toFixed(4)}`;
+    pai[i] = chave.get(k) ?? (chave.set(k, i), i);
+  }
+  const raiz = (i: number) => {
+    while (pai[i] !== i) i = pai[i];
+    return i;
+  };
+  const ix = geo.index!;
+  const local: [number, number, number][] = [];
+  for (let i = 0; i < N; i++) {
+    for (let c = 0; c < 4; c++) {
+      si[i * 4 + c] = geo.attributes.skinIndex.getComponent(i, c);
+      sw[i * 4 + c] = geo.attributes.skinWeight.getComponent(i, c);
+    }
+    m.getVertexPosition(i, v).applyMatrix4(m.matrixWorld).sub(O);
+    local.push([v.dot(D), v.dot(E1), v.dot(E2)]);
+  }
+  const daMao = (i: number) => cam.getX(i) < -3.5 && local[i][0] > 0.54 && Math.abs(local[i][2]) < 0.2 && Math.abs(local[i][1]) < 0.1;
+  for (let t = 0; t < ix.count; t += 3) {
+    const [q, r, s] = [ix.getX(t), ix.getX(t + 1), ix.getX(t + 2)];
+    if (!daMao(q) || !daMao(r) || !daMao(s)) continue;
+    pai[raiz(r)] = raiz(q);
+    pai[raiz(s)] = raiz(q);
+  }
+  const cx = new Map<number, { a0: number; f: number; n: number }>();
+  for (let i = 0; i < N; i++)
+    if (daMao(i)) {
+      const c = cx.get(raiz(i)) ?? { a0: 9, f: 0, n: 0 };
+      c.a0 = Math.min(c.a0, local[i][0]);
+      c.f += local[i][2];
+      c.n++;
+      cx.set(raiz(i), c);
+    }
+  for (let i = 0; i < N; i++) {
+    if (!daMao(i)) continue;
+    const c = cx.get(raiz(i))!;
+    const f = c.f / c.n;
+    let osso = -1;
+    let resto = 0;
+    if (f < -0.07) osso = T0;
+    else if (c.a0 > 0.667) {
+      const d = LADO.reduce((m2, l, k) => (Math.abs(l - f) < Math.abs(LADO[m2] - f) ? k : m2), 0);
+      osso = D0 + d * 2;
+      resto = THREE.MathUtils.clamp((local[i][0] - 0.715) / 0.014, 0, 1);
+    }
+    if (osso < 0) continue;
+    si.set([osso, osso === T0 ? osso : osso + 1, 0, 0], i * 4);
+    sw.set([1 - resto, resto, 0, 0], i * 4);
+  }
+  geo.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4));
+  geo.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
+  m.bind(new THREE.Skeleton(ossos, inversas), m.bindMatrix);
+  m.updateMatrixWorld(true); // (o `bind` desfaz a inversa que a pele usa; o pano mede-se logo a seguir)
+  return [...dedos, [pol]];
 }
 
 // a sombra de contato (uma textura e um plano para todos): o borrão em degraus de pixel, mais escuro embaixo da barra

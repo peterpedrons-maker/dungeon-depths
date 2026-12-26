@@ -120,6 +120,14 @@ export function buildC4Nave(ctx: Ctx): Room {
   const comS5 = !!planPlace('Onde a Água Cai'); // i18n-ok (chave da planta: com a s5, a porta dá no corredor de 12 m até ela, §249)
   const door = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 2, connected: comS5, wallMat: M.dressed, uvScale: ST, thick: 0.45, frame: doorFrame('B', SALA.mundo.saida.x, X0, X1, Z0, Z1) });
   argolaNaPorta(door); // (§245) a argola: esta porta julga («Tentar abrir»)
+  // (o pano da parede da porta vê-se da sala seguinte por uma fresta da rocha, ao lado do corredor e não por ele: fica sempre desenhado, corteporta.ts)
+  for (const o of door.slab.parent!.children) {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh) continue;
+    m.geometry.computeBoundingBox();
+    const b = m.geometry.boundingBox!;
+    if (b.max.x - b.min.x > 15) m.userData.fica = () => true;
+  }
 
   // O PATAMAR da entrada (+2), a escada que desce à nave e a que sobe à galeria
   solido(B, M.dressed, boxes, [], PAT.x0, 0, PAT.z0, X1, PAT.y, Z1);

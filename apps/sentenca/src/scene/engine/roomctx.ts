@@ -87,7 +87,7 @@ export interface RoomCtxCtx {
   readonly recall: () => void;
   readonly resetDie: () => void;
   readonly rooms: Room[];
-  readonly finais: { comeca(id: import('../../story/c7textos').FimId): void };
+  readonly finais: { comeca(id: import('../../story/c7textos').FimId): void; prepara(id: import('../../story/c7textos').FimId): void };
   roomSkip: { room: number; f: () => void } | null;
   saveIn: number;
   readonly saySay: (glyphs: string[], o?: { pic?: string; delay?: number; joy?: boolean; }) => void;
@@ -248,6 +248,7 @@ export function createRoomCtx(cx: RoomCtxCtx) {
           { ev: (e, k) => cx.sfx.conto(n, e, k), cena: (c) => cx.sfx.prologoCena(c), fx: (k) => cx.sfx.proFx(k), destrava: () => cx.sfx.unlock() },
         );
       },
+      fimVem: (id) => cx.finais.prepara(id),
       fim: (id) => cx.finais.comeca(id),
       cartao: (n, qual = 'close') => cx.showCard(n, qual),
       fimPorAgora: (n) => {
@@ -515,6 +516,7 @@ export function createRoomCtx(cx: RoomCtxCtx) {
           cx.brush.active = false;
           cx.chalk.beginStroke();
         },
+        tinta: (cor) => void (cx.chalk.mesh.material as THREE.MeshBasicMaterial).color.set(cor ?? 0xf0ecdc),
         poe: (o, pts, n) => {
           const [nx, ny, nz] = pl.dirToWorld(gn.copy(n)).toArray();
           cx.chalk.poe(pts.map((p) => ({ x: pl.toWorld(gp.copy(p)).x, y: gp.y, z: gp.z, nx, ny, nz, s: o.id })));

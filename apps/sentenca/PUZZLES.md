@@ -3139,3 +3139,12 @@ talhados sem marca nem moldura: `dizer` · `igual` · `fazer`. O jogador já lê
 mão. O dado pergunta por ela no corredor depois de «A Lousa de Giz» (q27: fazer / dizer / acender / escrever). Não muda nenhuma solução: a
 porta da s6 continua pedindo DIZER, e o segredo do Fio (cap. 1) continua pedindo o soquete frio e a ignição única (o relevo só dá o lema).
 
+## Capítulo 7, sala 3 · A Parede Lisa («De Cara para a Parede»; 26/12, atrás de `?cap7=1`)
+
+Não é um puzzle: são os finais do jogo. A ficha inteira: `docs/cap7/puzzles.md`. Na parede está VOCÊ CONDENADO e uma casa vazia.
+
+1. Pegue no giz. Escreva à mão livre na casa, ou chegue perto e use «Escrever», que abre a casa para ligar os pontos.
+2. A parede só lê quando ele guarda o giz, sai do painel ou dá um passo atrás.
+3. Na casa vazia: **CONFIRMADO** é Cumprir, **NÃO** é Absolver, **DE NOVO** é Repetir.
+4. **O final secreto:** com as 21 gemas e a casa de cima vazia, encoste o giz na pedra lisa, embaixo. Nasce uma fila de casas. Escreva **LANÇAR CASA**, um símbolo em cada: IR, DADO, SALA, MUITOS. Com CONFIRMADO no fim também vale.
+5. A PERGUNTA chama a mão dela, que a apaga. Tudo o resto desbota, sempre igual.

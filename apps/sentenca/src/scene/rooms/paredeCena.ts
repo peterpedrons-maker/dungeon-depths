@@ -15,8 +15,9 @@ import type { Kit } from '../kit';
 import { Batch } from '../peso';
 import { CASA7, doGiz, leCasa7, toca, traca, type Ligado } from '../paredeMedidas';
 import { leParede } from '../paredeRegra';
-import { CASA_S, casaPontos, covinha, PALAVRA_SIZE, type CasaPontos } from './c4casaPontos';
+import { CASA_F, CASA_S, casaPontos, covinha, PALAVRA_SIZE, type CasaPontos } from './c4casaPontos';
 import type { C4Mats } from './c4kit';
+import { monteDePo, pedraDaCasa } from './c7paredeArte';
 import type { Box, Ctx, Painel, PainelAlvo } from '../types';
 
 const LEX = WORDS as unknown as Parameters<typeof leCasa7>[1];
@@ -27,6 +28,9 @@ const ZONA = 1.26; // abaixo disto, na pedra lisa, o giz faz nascer a fila
 export const T_LE = 0.45; // (s) cada símbolo que a parede lê
 export const T_NADA = 1;
 export const T_CAI = 2.5; // com o segundo de nada, os 3,5 s do desbotar
+// o giz: branco-frio enquanto a parede não leu; o que ela lê fica dourado, símbolo a símbolo (a escrita que a Casa acende); e cai em pó branco
+const FRIO = 0xc9d3ea;
+const LIDO = 0xf2c458;
 type Passo = Generator<void, void, number>;
 
 // A MÃO DELA (textos.md §4.4), o provisório: o tempo e o que se apaga estão certos; a manga e a mão são do cenógrafo. `p` = onde está o giz (local da sala); `apaga(u)`, 0 a 1: os
@@ -34,6 +38,7 @@ type Passo = Generator<void, void, number>;
 export interface MaoDela {
   vem(p: THREE.Vector3): void; // da segunda vez em diante, no primeiro dos dois pontos: já vem a caminho
   fecha(p: THREE.Vector3, primeira: boolean, o: { apaga(u: number): void; fala(): void }, fim: () => void): void;
+  volta?(): void; // afinal não era a palavra: a mão que vinha recolhe-se
   update(dt: number): void;
   para(): void; // ele saiu da sala a meio
 }
@@ -65,6 +70,8 @@ export interface ParedeLugar {
   z: number; // a face da parede
   x0: number;
   x1: number;
+  alto?: number; // (m) até onde vai a laje do giz: por baixo do beiral da mureta
+  frase: number; // a altura do meio da frase (e da casa de cima)
   M: THREE.MeshLambertMaterial; // a pedra dela
   boxes: Box[];
   mao?: MaoDela;
@@ -85,22 +92,26 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
   };
 
   // ══ A PEDRA LISA ══ uma laje só dela, para o giz (as outras paredes são outra superfície)
-  const pedra = new THREE.Mesh(new THREE.BoxGeometry(C.x1 - C.x0, 3, 0.02), C.M);
-  pedra.position.set((C.x0 + C.x1) / 2, 1.5, Z + FR / 2);
+  const ALTO = C.alto ?? 3;
+  const pedra = new THREE.Mesh(new THREE.BoxGeometry(C.x1 - C.x0, ALTO, 0.02), C.M);
+  pedra.position.set((C.x0 + C.x1) / 2, ALTO / 2, Z + FR / 2);
   pedra.userData.noShadow = true;
   kit.add(pedra);
+  C.boxes.push({ min: V(C.x0, 0, Z), max: V(C.x1, ALTO, Z + FR) });
 
   // ══ A FRASE E A CASA VAZIA ══
-  const Y = 1.62;
+  const Y = C.frase;
   const TAM = PALAVRA_SIZE * K;
   const frase = kit.inscribe({ words: [...C7_PAREDE.frase], x: -0.5, y: Y, z: Z + FR + 0.004, nx: 0, nz: 1, size: TAM, age: 0.1, seed: 7301, chalk: true, longe: 3.2 });
   const larg = (m: THREE.Mesh) => (m.geometry as THREE.PlaneGeometry).parameters.width;
-  for (const p of frase.panels) (p.mat.color.setRGB(0.62, 0.66, 0.74), p.mat.emissive.set(0x7c8694));
+  for (const p of frase.panels) (p.mat.color.setRGB(0.86, 0.9, 1), p.mat.emissive.set(0xaab4c6));
   const ult = frase.panels[frase.panels.length - 1].mesh;
   const CX = ult.position.x + larg(ult) / 2 + 0.16 + F;
   const casa = (x: number, y: number, colar: boolean) => {
     const c = casaPontos(kit, new Batch(), { collar: C.M } as unknown as C4Mats, [], x, y, Z + FR, 0, 1);
     c.mesh.scale.set(K, K, 1);
+    const lisa = pedraDaCasa(CASA_F, CASA_S);
+    c.mesh.material = [C.M, C.M, C.M, C.M, lisa, C.M]; // (a mesma pedra da parede: a casa é só um rebaixo fino)
     if (colar) {
       const o = F + 0.075;
       const b = new Batch();
@@ -116,6 +127,7 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
   C.boxes.push({ min: V(CX - F - 0.1, Y - F - 0.1, Z), max: V(CX + F + 0.1, Y + F + 0.1, Z + 0.08) });
   const LONGE = -60;
   const fila = Array.from({ length: QUANTAS }, () => casa(0, LONGE, false)); // (por nascer)
+  for (const c of fila) c.mesh.userData.noCollide = true; // (rentes à parede; e, por nascer, longe de tudo)
   const casas = [cima, ...fila]; // 0 = a de cima
   for (const c of casas) c.mesh.updateMatrixWorld();
 
@@ -193,7 +205,8 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
   const po = solta(new THREE.Mesh(new THREE.BufferGeometry(), poMat));
   po.frustumCulled = false;
   po.renderOrder = 5;
-  const COR = new THREE.Color(0xf0ecdc);
+  const COR = new THREE.Color(FRIO);
+  const OURO = new THREE.Color(LIDO);
   const tira = (de: { o: THREE.Object3D; k: number }[]) => {
     for (const { o, k } of de) {
       for (const d of ctx.chalk.dotsOn(o)) graos.push({ x: d.x, y: d.y, z: d.z + 0.012, k, r: Math.abs(Math.sin(d.x * 127.1 + d.y * 311.7) * 43758.5) % 1 });
@@ -221,7 +234,7 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
       const t = Math.max(0, queda(g));
       const y = g.y - 0.5 * 5 * t * t;
       const vivo = y > 0.02 && t < 0.75;
-      const l = g.k < 0 ? 0 : claro(g.k);
+      const l = g.k < 0 ? 0 : claro(g.k) * Math.max(0, 1 - t / 0.25); // (solto, volta a ser pó)
       const h = vivo ? 0.021 * (1 + 0.35 * l) * (1 - 0.6 * Math.min(1, t / 0.75)) : 0;
       const x = g.x + (g.r - 0.5) * 0.12 * t;
       const z = g.z + t * 0.05 * g.r;
@@ -229,7 +242,7 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
       p.setXYZ(i * 4 + 1, x + h, y - h, z);
       p.setXYZ(i * 4 + 2, x + h, y + h, z);
       p.setXYZ(i * 4 + 3, x - h, y + h, z);
-      for (let v = 0; v < 4; v++) c.setXYZ(i * 4 + v, COR.r + (1 - COR.r) * l, COR.g + (1 - COR.g) * l, COR.b + (1.05 - COR.b) * l);
+      for (let v = 0; v < 4; v++) c.setXYZ(i * 4 + v, COR.r + (OURO.r - COR.r) * l, COR.g + (OURO.g - COR.g) * l, COR.b + (OURO.b - COR.b) * l);
     });
     p.needsUpdate = c.needsUpdate = true;
   };
@@ -241,7 +254,7 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
     claro = () => 0;
   };
 
-  // A FRASE TAMBÉM CLAREIA, símbolo a símbolo: por cima de cada um, a mesma escrita outra vez, a somar
+  // A FRASE TAMBÉM CLAREIA, símbolo a símbolo: por cima de cada um, a mesma escrita outra vez, em dourado
   const halos: THREE.MeshBasicMaterial[] = [];
   for (const p of frase.panels) {
     const g = p.mesh.geometry as THREE.PlaneGeometry;
@@ -251,9 +264,10 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
       const q = new THREE.PlaneGeometry(w, g.parameters.height);
       const uv = q.getAttribute('uv') as THREE.BufferAttribute;
       for (let v = 0; v < uv.count; v++) uv.setX(v, (i + uv.getX(v)) / n);
-      const m = new THREE.MeshBasicMaterial({ map: p.mat.map, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+      const m = new THREE.MeshBasicMaterial({ map: p.mat.map, color: LIDO, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -10 });
       const o = solta(new THREE.Mesh(q, m));
       o.position.copy(p.mesh.position).add(V(-larg(p.mesh) / 2 + w * (i + 0.5), 0, 0.004));
+      o.renderOrder = 4;
       halos.push(m);
     }
   }
@@ -265,6 +279,7 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
   let ultimo = ''; // (testes) a última resposta
   let relogio = 0;
   const tempos: [string, number][] = []; // (testes) quando começou cada parte, no relógio da sala
+  let naMao = -1; // a casa em que ela tem a mão
   let maos = 0; // (testes) quantas vezes ela desceu a mão
   function* dura(s: number, f?: (u: number) => void): Passo {
     for (let t = 0; t < s; ) {
@@ -297,12 +312,13 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
     const seq = [...(r.casa ? [0] : []), ...cheias.slice(0, r.fila)];
     tira([...casas.map((c, i) => ({ o: c.mesh as THREE.Object3D, k: seq.indexOf(i) })), { o: pedra, k: -1 }]);
     lidas = casas.map(() => null);
+    if (r.faz === 'conf' || r.faz === 'nao' || r.faz === 'denovo' || r.faz === 'lancar') ctx.fimVem?.(r.faz); // (o motor começa a montar a cena por trás; nada se vê nem se ouve)
     // símbolo a símbolo, com o murmúrio; tudo no mesmo tempo, diga o que disser
     const n = NF + seq.length;
     for (let i = 0; i < n; i++) {
       som('c5murmura', i < NF ? V(-0.5, Y, Z) : casas[seq[i - NF]].c, 1);
       yield* dura(T_LE, (u) => {
-        if (i < NF) halos[i].opacity = 0.75 * u;
+        if (i < NF) halos[i].opacity = u;
         else {
           claro = (k) => (k < i - NF ? 1 : k === i - NF ? u : 0);
           pinta();
@@ -325,7 +341,7 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
     som('c7desbota', V(0, 1.1, Z), 1);
     yield* cai(
       () => true,
-      (u) => halos.forEach((m) => (m.opacity = 0.75 * Math.max(0, 1 - u * 1.6))),
+      (u) => halos.forEach((m) => (m.opacity = Math.max(0, 1 - u * 1.6))),
     );
     acaba();
   }
@@ -356,6 +372,7 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
     maos++;
     ctx.chalk.larga();
     const c = casas[i];
+    naMao = i;
     tira([{ o: c.mesh, k: 0 }]);
     lidas[i] = null;
     chaves[i] = '';
@@ -368,6 +385,7 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
     queda = (g) => (u > quando(g) ? 9 : 0);
     const fim = () => {
       semGraos();
+      if (ctx.chalk.dotsOn(c.mesh).length) ctx.chalk.clear(c.mesh); // (o que ele ainda riscou com a mão dela no giz)
       fase = 'livre';
       pend = haGiz();
     };
@@ -377,13 +395,15 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
   // ══ LIGAR OS PONTOS ══ a lousa-painel de cada casa: no PC, no toque e no controle, sem mira fina
   let aberta = -1;
   let lig: Ligado = { linhas: [], pontos: [], lados: [], de: -1 };
-  const marca = solta(new THREE.Mesh(new THREE.RingGeometry(0.03, 0.042, 4), new THREE.MeshBasicMaterial({ color: 0xf0ecdc, transparent: true, opacity: 0.9, depthWrite: false })));
+  const marca = solta(new THREE.Mesh(new THREE.RingGeometry(0.03, 0.042, 4), new THREE.MeshBasicMaterial({ color: FRIO, transparent: true, opacity: 0.9, depthWrite: false })));
   marca.visible = false;
   casas.forEach((c, i) => {
     const n = V(0, 0, 1);
     const cov = (k: number) => V(c.c.x + ((k % 3) - 1) * CASA7.s, c.c.y + (1 - Math.floor(k / 3)) * CASA7.s, c.c.z);
     const lado = (k: number) => V(c.c.x + [0, F, 0, -F][k], c.c.y + [F, 0, -F, 0][k], c.c.z);
-    const alvos = (): PainelAlvo[] => Array.from({ length: 13 }, (_, k) => ({ p: k < 9 ? cov(k) : lado(k - 9), n }));
+    // (sempre os mesmos treze: o motor procura o alvo tocado nesta lista; só o lugar deles muda, com a casa)
+    const treze: PainelAlvo[] = Array.from({ length: 13 }, () => ({ p: V(0, 0, 0), n }));
+    const alvos = () => (treze.forEach((a, k) => a.p.copy(k < 9 ? cov(k) : lado(k - 9))), treze);
     const painel: Painel = {
       center: (out) => out.copy(c.c),
       normal: n,
@@ -419,14 +439,11 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
     c.mesh.userData.painel = painel;
   });
 
-  // ══ OS MONTINHOS DE PÓ ══ um por final já visto: o que sobrou da outra vez (a forma é do cenógrafo)
+  // ══ OS MONTINHOS DE PÓ ══ um por final já visto: o que sobrou da outra vez
   const montes = (['conf', 'nao', 'denovo', 'lancar'] as const).map((id, i) => {
     const g = solta(new THREE.Group());
     g.name = `monte-${id}`;
-    const m = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.07, 7), new THREE.MeshLambertMaterial({ color: 0xd8d6d2 }));
-    m.position.y = 0.035;
-    m.userData.noCollide = m.userData.noPlan = true;
-    g.add(m);
+    g.add(monteDePo(i));
     g.position.set(CX + [-0.05, 0.42, -0.5, 0.85][i], 0, Z + [0.22, 0.3, 0.34, 0.2][i]);
     return { g, marco: `fim${id}` as Flag };
   });
@@ -459,9 +476,11 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
       mao.para();
       acaba();
     }
+    if (aqui !== naSala) ctx.chalk.tinta(aqui ? FRIO : null);
     if (aqui && !naSala) for (const m of montes) m.g.visible = ctx.flag(m.marco);
     naSala = aqui;
     if (!aqui) return;
+    mao.update(dt); // (também com ele a escrever: a mão que já vem a caminho)
     const para = ctx.paused() && !pensa && fase !== 'mao' && aberta < 0;
     aros.forEach((m, i) => {
       const q = m.material as THREE.MeshBasicMaterial;
@@ -473,11 +492,11 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
       if (ctx.chalk.riscando) ctx.chalk.larga();
       if (ctx.chalk.revision !== rev) {
         rev = ctx.chalk.revision;
-        for (const o of [...casas.map((c) => c.mesh as THREE.Object3D), pedra]) if (fase !== 'mao' && ctx.chalk.dotsOn(o).length) ctx.chalk.clear(o);
+        // (com a mão dela, só na casa que ela tem: o resto do que ele escreveu fica)
+        for (const o of fase === 'mao' ? [casas[naMao].mesh] : [...casas.map((c) => c.mesh), pedra]) if (ctx.chalk.dotsOn(o).length) ctx.chalk.clear(o);
       }
       if (!para) relogio += dt;
-      if (fase === 'mao') mao.update(dt);
-      else if (!para) if (cena?.next(dt).done) cena = null;
+      if (fase !== 'mao' && !para && cena?.next(dt).done) cena = null;
       return;
     }
     const dist = ctx.player.pos.z - Z;
@@ -514,7 +533,7 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
       vindo = true;
       mao.vem(covinha(casas[[...quaseEm][0]], 2));
       som('c7manga', casas[[...quaseEm][0]].c, 1);
-    } else if (!quase) vindo = false;
+    } else if (!quase && vindo) (vindo = false), mao.volta?.(), som('c7mangaVai', casas[0].c, 1);
     // baixou o giz, ou afastou-se um passo: a parede lê
     if (!ctx.chalk.naMao && aberta < 0) baixou = true;
     if (ctx.chalk.riscando) baixou = false;

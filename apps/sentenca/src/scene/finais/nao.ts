@@ -1,31 +1,32 @@
 // O FINAL «Absolver» (docs/cap7/textos.md §5.2), plano a plano. Ar, e falta de quem não veio. A Casa responde com um movimento só: UM RISCO ATRAVESSA TUDO.
 import * as THREE from 'three';
-import type { Final } from '../engine/finais';
+import type { Final, Plano, Quadro } from '../engine/finais';
+import { chega } from '../engine/preparo';
 import { C7_FINS } from '../../story/c7textos';
 import { fazQuedaDoPano } from './manto';
-import { acaso, Cena, clarao, entre, fazChave, fazDado, fazPo, fazRisco, limita, macio, passa, pisca, V } from './base';
+import { acaso, clarao, entre, fazChave, fazDado, fazPo, fazRisco, limita, macio, passa, pisca, V } from './base';
 import { AR_MANHA, lugarFora } from './fora';
-import { AR, FRASE_Y, gizNaMao, lugarJuiz, lugarParede, MURETA } from './lugares';
+import { AR, BEIRAL, FRASE_Y, gizNaMao, lugarJuiz, lugarParede, MURETA, MURO, NA_MURETA, noMuro, poeFrase } from './lugares';
 import { fazSubida } from './subida';
 
 const T = C7_FINS.nao;
 
-const final: Final = (_cx, palco) => {
-  const cenas: Cena[] = [];
-  const J = lugarJuiz(palco, cenas);
-  const P = lugarParede(palco, cenas, 'atravessar');
-  const S = fazSubida(palco, cenas);
-  const X = lugarFora(palco, cenas);
+const final: Final = function* (_cx, palco) {
+  const J = yield* palco.comum('juiz', () => lugarJuiz(palco));
+  const P = yield* palco.comum('parede', () => lugarParede(palco));
+  const { vaga } = poeFrase(P, 'atravessar');
+  yield;
 
   // ── o risco na parede: da palavra dele, por cima da frase inteira, até o canto, e pela outra parede ──
   const n0 = V(0, 0, 1);
   const n1 = V(1, 0, 0);
+  const CANTO = Math.min(FRASE_Y + 0.42, MURETA - 0.42); // (por baixo do beiral)
   const rp = fazRisco(
     [
-      { p: V(1.15, FRASE_Y - 0.05, 0.014), n: n0 },
-      { p: V(-1.4, FRASE_Y + 0.05, 0.014), n: n0 },
-      { p: V(-5.985, FRASE_Y + 0.42, 0.014), n: n0 },
-      { p: V(-5.985, FRASE_Y + 0.42, 0.014), n: n1 },
+      { p: V(vaga.x, FRASE_Y - 0.05, 0.085), n: n0 },
+      { p: V(-1.4, FRASE_Y + 0.05, 0.022), n: n0 },
+      { p: V(-5.985, CANTO, 0.014), n: n0 },
+      { p: V(-5.985, CANTO, 0.014), n: n1 },
       { p: V(-5.985, FRASE_Y + 1.15, 9), n: n1 },
     ],
     0.075,
@@ -37,6 +38,7 @@ const final: Final = (_cx, palco) => {
   const luzRisco = P.c.kit.light(0, 2, 1, 0xf6f6f0, 0);
   luzRisco.range = 6;
   palco.acende([luzRisco], P.c.g);
+  yield;
   // ── e na sala do Juiz: vem do chão, sobe pela cátedra e pela concha, e corta a coluna de luz ──
   const rj = fazRisco([{ p: V(-15, 0.6, -3.2), n: n0 }, { p: V(-7.5, 2.6, -3.2), n: n0 }, { p: V(3.5, 6.6, -3.2), n: n0 }, { p: V(17, 14.5, -3.2), n: n0 }], 0.16, { passo: 0.16, semente: 9 });
   J.c.g.add(rj.m);
@@ -55,13 +57,17 @@ const final: Final = (_cx, palco) => {
   P.c.g.add(dado.g);
   const chave = fazChave();
   P.c.g.add(chave);
+  ((chave.children[0] as THREE.Mesh).material as THREE.MeshLambertMaterial).emissive.set(0x8c8a96); // (o chão é claro: ela tem de ser o que há de mais claro nele)
+  const forcaDaParede = P.luz.intensity;
   const O = palco.O;
-  const cai = fazQuedaDoPano(O.y + MURETA, O.z + 0.05, O.x + 0.15);
-  void P.ela.ready.then(() => cai.liga(P.ela.group));
+  const cai = fazQuedaDoPano(O.y + MURETA, O.z + BEIRAL, O.x + 0.15, BEIRAL + MURO);
+  yield* chega(P.ela.ready);
+  cai.liga(P.ela.group);
+  palco.frio(P.ela.group); // (o pano dela passa a saber cair: outro programa)
   const po = fazPo(520);
   P.c.g.add(po.p);
   const noAr: THREE.Object3D[] = []; // o que nela não é pano (os olhos, o halo): some antes
-  const luzDela = P.c.kit.light(-0.5, 6.4, 1.6, 0xfaf6ea, 0);
+  const luzDela = P.c.kit.light(-0.5, MURETA + 3.3, 1.6, 0xfaf6ea, 0);
   luzDela.range = 8;
   palco.acende([luzDela], P.c.g);
 
@@ -71,20 +77,19 @@ const final: Final = (_cx, palco) => {
   };
   const CLARO = { ...AR.parede, luz: 0xb4b4b8, forca: 0.5 };
   // ela e o que cai dela, do começo do plano 5 ao fim do 6 (`t` corre pelos dois)
-  const poeEla = (q: Parameters<NonNullable<ReturnType<Final>[number]['quadro']>>[0], t: number) => {
+  const poeEla = (q: Quadro, t: number) => {
     const desfaz = passa(t, 0.5, 1.5);
     const vira = passa(t, 1.7, 2.7);
     const ergue = passa(t, 3.9, 5.0);
     const queda = limita((t - 5.5) / 3.6, 0, 1);
     P.ela.pose(q, {
-      lean: 0.3 * (1 - ergue),
-      headPitch: entre(entre(0.4, 0.62, vira), -0.62, ergue),
+      lean: entre(0.54, 0.46, ergue),
+      headPitch: entre(entre(0.36, 0.58, vira), -0.8, ergue),
       headYaw: entre(-0.28, -0.1, ergue),
       rest: 1,
-      ledgeY: 0.8,
-      press: 0.15,
+      ...NA_MURETA,
       hold: 1,
-      holdAt: [entre(-0.2, -0.16, vira), entre(entre(1.34, 1.24, vira), 1.12, ergue), 0.52],
+      holdAt: [entre(-0.33, -0.24, vira), entre(entre(1.2, 1.16, vira), 1.12, ergue), 0.52],
       grip: 1 - Math.max(desfaz * 0.4, vira),
       open: vira,
       palma: vira,
@@ -116,14 +121,14 @@ const final: Final = (_cx, palco) => {
         const a = acaso(i, 5) * 6.283;
         const r = (0.1 + 0.2 * (1 - h)) * Math.sqrt(acaso(i, 6));
         const sobe = 0.18 * s + 0.2 * s * s * (0.6 + 0.6 * acaso(i, 7));
-        po.poe(i, 0.15 + Math.cos(a + s * 0.5) * r * (1 + 0.35 * s) + 0.1 * s * s * 0.3, MURETA - 0.1 + 1.45 * h + sobe, -0.55 + Math.sin(a + s * 0.5) * r * (1 + 0.35 * s) + 0.12 * s);
+        po.poe(i, 0.15 + Math.cos(a + s * 0.5) * r * (1 + 0.35 * s) + 0.1 * s * s * 0.3, MURETA - 0.1 + 1.45 * h + sobe, -0.28 + Math.sin(a + s * 0.5) * r * (1 + 0.35 * s) + 0.12 * s);
       }
     }
     po.vai();
     luzDela.intensity = 26 * passa(t, 3.4, 5.2);
   };
 
-  return [
+  const planos: Plano[] = [
     {
       // 1. BOATO acende, e apaga-se com ele a outra
       nome: 'juiz',
@@ -254,7 +259,8 @@ const final: Final = (_cx, palco) => {
         P.c.mostra();
         dado.g.visible = pontaP.visible = chave.visible = false;
         P.ela.group.visible = P.giz.visible = po.p.visible = true;
-        P.ela.group.position.set(0.15, MURETA - 0.8, -0.62);
+        noMuro(P);
+        P.ela.assenta?.();
         P.ela.setKey?.(true);
         cai.k.value = 0;
         q.ar(CLARO);
@@ -265,7 +271,7 @@ const final: Final = (_cx, palco) => {
         vez(1, q.t > 5.5, () => q.som('manto'));
         poeEla(q, q.t);
         const s = macio(q.u);
-        P.c.cam(q, V(entre(0.85, 0.5, s), entre(1.8, 2.1, s), entre(3.4, 3.15, s)), V(0.1, entre(3.5, 3.7, s), -0.35), entre(36, 42, s));
+        P.c.cam(q, V(entre(0.85, 0.5, s), entre(1.8, 2.1, s), entre(3.4, 3.15, s)), V(0.1, entre(MURETA + 0.4, MURETA + 0.6, s), -0.35), entre(36, 42, s));
       },
     },
     {
@@ -277,6 +283,7 @@ const final: Final = (_cx, palco) => {
         P.c.mostra();
         P.ela.group.visible = true;
         chave.visible = true;
+        dado.g.visible = pontaP.visible = false;
         falou = 0;
         void q;
       },
@@ -284,7 +291,7 @@ const final: Final = (_cx, palco) => {
         const t = q.t;
         poeEla(q, 10.5 + t);
         // cai (0,55 s de nada antes), bate, salta duas vezes e pára
-        const z = (u: number) => entre(0.12, 1.75, u);
+        const z = (u: number) => entre(BEIRAL + 0.07, 1.75, u);
         const T0 = 0.55;
         const T1 = T0 + Math.sqrt((2 * (MURETA - 0.05)) / 9.8);
         let y = MURETA;
@@ -314,8 +321,11 @@ const final: Final = (_cx, palco) => {
         chave.rotation.set(entre(g, 0, fim) * (t > T0 ? 1 : 0), 0.7 + g * 0.22, entre(g * 0.4, 0, fim));
         vez(0, t > T1, () => q.som('chave'));
         const s = macio(passa(t, T0 + 0.1, T1 + 0.5));
-        P.c.cam(q, V(-0.12 + 0.1 * s, entre(1.75, 1.35, s), entre(3.35, 3.0, s)), V(0.15, entre(3.1, 0.05, s), entre(-0.1, 1.55, s)), 46);
+        P.luz.intensity = forcaDaParede * (1 - 0.72 * s); // (a sala apaga-se à volta da chave)
+        q.ar({ ...CLARO, forca: entre(CLARO.forca, 0.26, s) });
+        P.c.cam(q, V(-0.12 + 0.1 * s, entre(1.75, 1.35, s), entre(3.35, 3.0, s)), V(0.15, entre(MURETA, 0.05, s), entre(-0.1, 1.55, s)), 46);
       },
+      sai: () => void (P.luz.intensity = forcaDaParede),
     },
     {
       // 7. o risco abriu degraus à volta da coluna de luz. Ele sobe. À frente, sempre um pouco acima, o pó. Em volta a Casa é escrita, depois risco, depois nada
@@ -385,6 +395,11 @@ const final: Final = (_cx, palco) => {
       },
     },
   ];
+  yield planos;
+  yield 6;
+  const S = yield* fazSubida(palco);
+  yield 7;
+  const X = yield* lugarFora(palco);
 };
 export default final;
 

@@ -120,6 +120,7 @@ export function buildC7Descida(ctx: Ctx): Room {
 
   return {
     chapter: 7,
+    semMira: true,
     name: NOMES7[1],
     subtitle: T('Ainda tem degrau.', 'There are still steps.', 'Todavía hay escalones.'),
     quieta: true,
@@ -132,6 +133,7 @@ export function buildC7Descida(ctx: Ctx): Room {
     entranceZ: PZ1,
     exit: { x: (W.x[0] + W.x[1]) / 2, z: W.z1, dx: 0, dz: 1 }, // (não é uma parede: o pé da volta, virado para o sul)
     exitDy: FUNDO,
+    fora: (_x, z, pes) => z > Z_SAI && pes < FUNDO / 2, // (por baixo do patamar é a sala do Juiz)
     caixa: [PX0, FUNDO, mz0, PX1, SALA.alto, PZ1],
     entry: entrance.entry,
     mapRects: [SALA.patamar, SALA.alcova, [I.x[0], I.z1, I.x[1], PZ0], SALA.meia, [W.x[0], W.z0, W.x[1], W.z1]] as Rect[],
