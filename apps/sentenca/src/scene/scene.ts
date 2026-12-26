@@ -1061,6 +1061,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     get semMao() { return devNoHud; }, set semMao(v) { devNoHud = v; },
     poeAr: () => (blendAtmosphere(0, true), shapeLight()),
     renderer,
+    comSombra: () => void (cx.shadowCfg.n || buildLightPools(configStore.get().quality, 'baixas')), // (as duas sombras na parede, no «Cumprir», SÃO o plano)
   });
   // nas CENAS o jogador não olha em volta (a câmera é da cena) e a mira some: abertura, o dado falando no centro, cenas travadas, o caderno achado
   const lookLocked = () => pinned || holds > 0 || intro !== null || camTween !== null || dieCine > 0.5 || ui.bookCall() || gemFx.active() || altar !== null || passage !== null;

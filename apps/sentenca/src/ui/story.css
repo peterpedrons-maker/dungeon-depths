@@ -55,6 +55,7 @@
 @keyframes toast { 0% { opacity: 0; transform: translate(-50%, -10px); } 8%, 82% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
 
 /* botão do diário no canto */
+:root[data-final] .hudbtns { display: none; } /* (nas cenas dos finais não há botões: finais.ts) */
 .hudbtns button.diary-btn { position: relative; display: flex; align-items: center; justify-content: center; padding: 0; }
 .hudbtns .badge { position: absolute; right: -5px; top: -5px; min-width: 15px; height: 15px; padding: 0 3px; box-sizing: border-box;
   font-size: var(--fs); line-height: 11px;  color: #1a1208; background: #ffd36b; border: 2px solid #05040a; }

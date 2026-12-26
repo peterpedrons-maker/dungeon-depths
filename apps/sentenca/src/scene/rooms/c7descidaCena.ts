@@ -22,7 +22,7 @@ export interface Cena7 {
   onde(x: number, z: number): string;
 }
 const PASSO = 0.6; // (m por passo contado: os 35 cabem no muro inteiro)
-const ESC = 1.12;
+const ESC = 1.36; // (maior do que ele costuma ser: lê-se de lado, a andar)
 
 export function cenaDescida7(kit: Kit, ctx: Ctx, C: Cena7) {
   // ══ O CONTADOR ══
@@ -33,6 +33,9 @@ export function cenaDescida7(kit: Kit, ctx: Ctx, C: Cena7) {
   for (const m of [anda.mesh, conta.mesh]) {
     m.userData.noCollide = m.userData.noPlan = true;
     m.frustumCulled = false;
+    const mat = m.material as THREE.MeshLambertMaterial;
+    if (mat.map) mat.map.minFilter = THREE.LinearFilter; // (de longe o risco afina, em vez de se partir em pontos)
+    mat.emissive.setHex(0xd2d2cc);
     kit.group.add(m);
   }
   conta.mesh.visible = false;

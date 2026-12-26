@@ -170,6 +170,7 @@ const final: Final = (_cx, palco) => {
         P.c.mostra();
         P.ela.group.visible = true;
         P.giz.visible = true;
+        dado.g.visible = false;
         P.luz.pos.set(0.15, 1.95, 10.5);
         P.luz.intensity = 150;
         P.pe.position.set(-0.62, 0, 3.2);
@@ -334,7 +335,7 @@ function fazFogo(palco: Palco, cenas: Cena[]) {
   // a coluna de luz, ali ao lado, para lá da beira
   lightShaft(k.group, V(-6.4, 14, -2.2), V(-6.4, -9, -2.2), 1.7, 1.7, 0xf2efe6, 0.2);
   fineDust(k.group, V(-6.4, 7, -2.2), V(-6.4, -3, -2.2), 1.4, 1.4, 170, 0xf2efe6);
-  const fria = k.light(-5.0, 2.6, -1.4, 0xe8e6de, 15);
+  const fria = k.light(-5.0, 2.6, -1.4, 0xe8e6f0, 26);
   fria.range = 7;
   const braz = makeBrazier(k, palco.mudo(), 0.1, -1.15, true);
   const fogo = k.emitters[k.emitters.length - 1];
@@ -364,7 +365,7 @@ function fazFogo(palco: Palco, cenas: Cena[]) {
       }
   }
   const tex = pxTex(cv, false);
-  const cinza = new THREE.Mesh(new THREE.PlaneGeometry(LARG, ALT).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: tex, color: 0x6c7484, transparent: true, alphaTest: 0.4, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
+  const cinza = new THREE.Mesh(new THREE.PlaneGeometry(LARG, ALT).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: tex, color: 0xa6aab4, transparent: true, alphaTest: 0.4, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
   cinza.position.copy(CENTRO);
   cinza.receiveShadow = true;
   k.group.add(cinza);

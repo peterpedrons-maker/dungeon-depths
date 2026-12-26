@@ -181,7 +181,7 @@ export function lugarFora(palco: Palco, todas: Cena[]) {
     k.width = k.height = 64;
     const x2 = k.getContext('2d')!;
     for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) (x2.fillStyle = ['#e6e0d2', '#ffffff', '#ecf2f0', '#ffffff'][Math.floor(acaso(x * 67 + y, 9) * 4)]), x2.fillRect(x, y, 1, 1);
-    const m = new THREE.Mesh(disco, lam({ map: pxTex(k), color: 0x8f8f8c, emissive: 0x3a3a38 }));
+    const m = new THREE.Mesh(disco, lam({ map: pxTex(k), color: 0xb0b0ae, emissive: 0x4a4a48 }));
     m.position.y = ALTO - 0.17;
     m.receiveShadow = true;
     g.add(m);
@@ -201,12 +201,10 @@ export function lugarFora(palco: Palco, todas: Cena[]) {
   cad.g.position.set(-0.06, 0.012, 0);
   cad.g.rotation.y = 0.05;
   mesa.add(cad.g);
-  const chave = fazChave();
+  const chave = fazChave(true);
   chave.scale.setScalar(0.46);
   chave.position.set(0.075, 0.034, 0.105);
   chave.rotation.set(0, 0.24, 0);
-  // (ao sol, o ferro é escuro)
-  chave.traverse((o) => o instanceof THREE.Mesh && ((o.material as THREE.MeshLambertMaterial).color.setHex(0x3c3a42), (o.material as THREE.MeshLambertMaterial).emissive.setHex(0)));
   mesa.add(chave);
   const dado = fazDado({ semRosto: true });
   dado.brilho(0.12);
@@ -269,7 +267,7 @@ function fazCaderno() {
   const A = (L * PH) / PW;
   const g = new THREE.Group();
   const couro = new THREE.MeshLambertMaterial({ color: 0x5e3b24, emissive: 0x1a0f08 });
-  const miolo = new THREE.MeshLambertMaterial({ color: 0x8a7650 });
+  const miolo = new THREE.MeshLambertMaterial({ color: 0xc4a878 });
   for (const s of [-1, 1]) {
     const capa = new THREE.Mesh(new THREE.BoxGeometry(L + 0.012, 0.008, A + 0.016).translate((s * (L + 0.008)) / 2, 0.002, 0), couro);
     capa.castShadow = capa.receiveShadow = true;
@@ -280,7 +278,7 @@ function fazCaderno() {
   const nota = HER_PAGES.find((p) => p.id === 'nota')!;
   const pag = (map: THREE.Texture, s: number) => {
     const geo = new THREE.PlaneGeometry(L, A, 10, 8).rotateX(-Math.PI / 2).translate((s * L) / 2, 0, 0);
-    const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide, color: 0x77736c }));
+    const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide, color: 0xf0ece4, emissive: 0x2a2620 }));
     m.castShadow = m.receiveShadow = true;
     m.frustumCulled = false;
     g.add(m);

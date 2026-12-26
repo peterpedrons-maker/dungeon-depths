@@ -18,6 +18,7 @@ export interface Trecho7 {
 class Folha {
   out: Note2[] = [];
   n(t: number, inst: string, midi: number, vol: number, o: O = {}) {
+    if (midi > (inst === 'pizzicato_strings' ? 65 : inst === 'orchestral_harp' ? 88 : 127)) midi -= 12; // (acima disto a gravação já não soa ao instrumento)
     this.out.push({ t, inst, midi, vol, o });
   }
   // uma voz que canta: [nota, duração]

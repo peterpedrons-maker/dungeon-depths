@@ -141,11 +141,13 @@ export function sonsFim7(M: Mesa, id: Fim7, k: string, v: number, solta: Solta) 
         M.m('c5_murmurio', 0.13 * v, 1.12, 0.4 - 0.12 * i, { delay: 0.32 * i, off: 0.9 * i, dur: 0.5, hp: 250, lp: 2600, sala: 0.5 });
       }
       return;
-    case 'denovo.paratras': { // portas que se fecham e braseiros que se apagam, cada vez mais depressa
-      const S = [['door_shut', 0.3, 0.9], ['burnout', 0.22, 1], ['c4_pedra', 0.26, 0.9], ['door_shut', 0.3, 1.02], ['burnout', 0.22, 1.12], ['latch_shut', 0.24, 0.8], ['door_shut', 0.32, 1.15], ['c4_pedra', 0.28, 1.05], ['burnout', 0.22, 1.25], ['door_shut', 0.34, 1.28], ['plate_up', 0.24, 1], ['door_shut', 0.36, 1.4]] as const;
-      S.forEach(([n, g, r], i) => M.s(n, g * 0.8 * v, r, 2.7 * Math.pow(i / S.length, 0.8), 0.35, i % 2 ? 0.5 : -0.5, 1700, 0, 0.5));
+    case 'denovo.paratras': // as folhas de cada portal batem-se atrás de quem passou, e os braseiros dele apagam-se (os segundos em que cada uma fecha: finais/denovo.ts, `fazRecuo`)
+      [0.42, 0.89, 1.27, 1.54, 1.81, 2.04, 2.27, 2.48, 2.68, 2.87].forEach((t, i) => {
+        M.s('door_shut', (0.2 + 0.012 * i) * v, 0.86 + 0.05 * i, t, 0.35, i % 2 ? 0.4 : -0.4, 1700, 0, 0.5);
+        if (i % 2) M.s('burnout', 0.16 * v, 0.9 + 0.05 * i, t - 0.12, 0.35, -0.4, 1700, 0, 0.5);
+        else M.s('latch_shut', 0.16 * v, 0.8 + 0.03 * i, t + 0.02, 0.35, 0.4, 1700);
+      });
       return;
-    }
     case 'denovo.giz':
       pousaGiz(M, 0.9 * v);
       return;

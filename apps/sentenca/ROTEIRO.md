@@ -162,8 +162,10 @@ auto-mira das casas, o ✕, a troca à vista, `ctx.troca`, `__mdd.troca()`. Os s
   e as frases das lâminas estão escritos (`docs/cap6/textos.md`); na tela, a 1 é «Folha de Rosto» e a 2, «Loja de Louça».
   **Feito (24/12):** os altares dos caps. 4 e 5 em «Conversas» (quem já passou do altar os recebe ao carregar, pelo `marco`).
   **A sombra de quem joga (26/12, v423, pedido do Pedro):** refeita no jogo inteiro com corpo de gente (`DESIGN.md` §303).
-  **A SALA 15 DO CAPÍTULO 6, «Fim da Linha» (26/12, v424):** puzzle, altar, os vinte lances, a volta à s1 e a porta da luz com a arte acabada (`docs/cap6/arte.md`). **Falta no 6:** ler a porta do 2º lance
-  num celular, a arte da gema 4, a 5ª história no ar.
+  **A SALA 15 DO CAPÍTULO 6, «Fim da Linha» (26/12, v424):** puzzle, altar, os vinte lances, a volta à s1 e a porta da luz com a arte acabada (`docs/cap6/arte.md`). **A gema 4** (O Arquivo Alto,
+  com o NÃO), a 5ª história do Contador e a porta que se lê da escada: feitas e no ar atrás da chave (v425 e v426, `DESIGN.md` §304). **O capítulo 6 está completo;** falta vê-lo num celular de verdade.
+  **O CAPÍTULO 7 E OS FINAIS (26/12, atrás de `?cap7=1`):** as cenas dos quatro finais correm até aos créditos (`DESIGN.md` §305), com som e música (`docs/cap7/som.md`). Em feitura: a arte das s1 e s2, a
+  parede lisa (s3), a paisagem do Absolver e a espera antes da cena. Depois: a conta dos três capítulos, o mapa e abrir o 5, o 6 e o 7 ao público.
   **ATÉ O FIM SEM PEDIR AUTORIZAÇÃO (Pedro, 26/12; `CLAUDE.md`):** as salas que faltam, os finais e tudo o resto, até o jogo ficar pronto.
   **O CAPÍTULO 7, «O Veredito»:** a planta das 3 salas, por baixo do Poço (`docs/cap7/planta.md`, `planta_cap7.png`, `tools/planta/planta_cap7.py --checar`), e o guião inteiro
   com os quatro finais e os créditos (`docs/cap7/textos.md`). **Em feitura:** as salas (atrás de `?cap7=1`), a escrita na parede, as cenas dos finais.

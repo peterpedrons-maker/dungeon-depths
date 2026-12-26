@@ -60,3 +60,28 @@ losango, o pó, a paleta do cap. 7. **Não testado:** desempenho medido no celul
 ainda melhor, os pixels são maiores).
 
 **Ideia do Pedro para depois (10/12):** quando o Juiz fala, a luz sobre o trono se MEXE junto com a fala, em pulsos irregulares no ritmo de cada símbolo talhado, como uma boca abstrata, sem virar rosto. Fazer quando a sala do Juiz for construída (cap. 7).
+
+---
+
+## As salas (26/12): «Sem Corrimão» e «Cadeira Cativa»
+
+Código: `rooms/c7descidaArte.ts` (a pedra), `rooms/c7descidaCena.ts` (o Contador e o Escrivão), `rooms/c7juizArte.ts` (a concha e as linhas), `rooms/c7escrita.ts` (a escrita a giz comum às
+duas). A planta, as passagens e as caixas em que se bate continuam em `c7descida.ts` e `c7juiz.ts`.
+
+**«Sem Corrimão».** *O patamar* é a pedra do Poço do primeiro dia: a coluna de luz entra por um furo redondo no teto, atravessa outro no chão, com um aro raso e sem mureta, e segue por um tubo
+que clareia para baixo. *A ida*, seis trechos com arcos entre eles, e em cada um menos cor: a cantaria morna com o braseiro e a porta de madeira; os lintéis grossos com a balança, as correntes
+e o contrapeso; as frestas azuis e um eco que escuta; a caverna com os cristais, um arco sozinho e a casa de alguém; a rocha polida com a gota; as folhas de pedra em pé, uma já só contorno.
+*A volta* é uma galeria de cantaria que se solta: cada bloco acorda na junta, larga o símbolo que tem na face e escurece; por trás correm as seis linhas dele, e os degraus de escrita pisam-se.
+As contas são da placa (um número só, até onde ele já andou), e o que se desfez não se refaz. *As oito coisas* ficam de pé sozinhas quando o muro delas se vai, e a 2 m dele cada uma vira a
+palavra que é. A cor tem paleta própria (71, em `fundo.ts`), que se mistura com a do capítulo da metade da ida para baixo.
+
+**O Contador** vai no muro do nascente e conta um passo a cada 0,6 m, para os 35 caberem no muro inteiro; se o jogador corre, dá dois de uma vez. **O Escrivão** está num vão por cima da porta: a
+escada é paralela à linha de vista, e por isso ele se vê de qualquer degrau. Para lá de 34 m (o jogo só desenha 40) ele e a claridade dele são trazidos para perto, na direção e no tamanho
+certos; a luz ao fundo da volta faz o mesmo (`perto7`).
+
+**«Cadeira Cativa».** A concha, a cátedra e a respiração aprovadas no §210, com a luz no meio da sala, as duas marcas iguais e apagadas, e duas bocas cortadas na mesma pedra. A do poente está fechada pela
+própria pedra e abre-se da altura em que a última linha entrou, para cima e para baixo. Os três ecos partilham um banco da mesma pedra. A chegada é um branco que cresce pela distância à luz (a
+mesma conta nas duas salas, `brancoEm`), 0,9 s de branco, o escuro, e a luz que volta.
+
+**Para os finais:** `concha7`, `bocaLisa7`, `mudos7` e `pedraLisa7` montam-se sozinhos em qualquer grupo; `LinhaQuePassa` põe uma frase a giz a andar por um caminho.
+

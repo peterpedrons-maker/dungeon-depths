@@ -14105,3 +14105,22 @@ mesma altura. Mas era um cilindro com uma bola em cima (§58), e nas salas branc
   a porta. O do Escrivão é o modelo dele, com o manto e o capuz a mexer. A beira é nítida nos pés e larga ao longe. Na sombra a claridade espalhada também baixa 20%, para ela se ler no branco. O
   dado no chão e o reflexo no polido ficam na conta de antes. A sala desenha os recortes em `Room.antesDoQuadro(renderer)`.
 - **Não mexe em puzzle nenhum:** na s9 do capítulo 6, onde a sombra é a resposta, vale a conta de `sombraRegra.js` (o corpo é um círculo de 26 cm), que ficou igual.
+
+## 304. A gema 4 do capítulo 6 e a porta que se lê da escada (26/12; com `?cap6=1`)
+
+- **A gema 4 é a volta ao Arquivo Alto** (cap. 2, s10): a resposta velha passa a ser o fim de um caminho de quatro paragens, julgadas juntas. A sala só muda com a chave, o NÃO, a s10 resolvida e o
+  jogador fora dela; a porta e a s10 resolvida nunca se desfazem. A cabeça da laje passa por cima da pedra da lei para se ver da balança. Quem já adivinhou o fim acerta 1 em 10: aceite.
+- **A arte:** a laje é uma tábua do arquivo do tamanho de uma porta, riscada onde roça, com uma lingueta de ferro que cai no dente a cada entalhe; o nicho nas costas, com a tábua que arde.
+- **O vão da passarela do giz** (tinha 66 cm para um corpo de 60) alargou-se para 89 cm, com a ponta da mureta partida, só para quem volta com o Atravessar.
+- **A porta da s15 lê-se da escada:** parado e com a mira nela, o campo de visão fecha em 0,5 s até a pedra mais longe ter cerca de 16 pontos (no celular, 46° a 60°; no PC, quase nada) e volta ao
+  andar. É o `Room.campo` (`types.ts`, consultado no `frame.ts`): quem não o usa fica igual.
+- **Fraco:** da metade de cima do 2º lance as pedras veem-se de lado, e aí o zoom não resolve.
+
+## 305. As cenas dos quatro finais (26/12; com `?cap7=1`)
+
+Cada final é uma lista de planos (`src/scene/finais/`) num palco longe do mundo, com a sala do Juiz, a parede lisa e o Poço montados outra vez para a câmera andar livre. Cada um tem um movimento só:
+no Cumprir a escrita volta a ser pedra; no Absolver um risco atravessa tudo; no Repetir tudo anda para trás até à abertura, com os mesmos enquadramentos; no secreto tudo rola, e para. O corpo dela é
+o de sempre; quando o manto cai, é o próprio pano dela que desce vazio. No secreto, a cruz das 21 gemas sai da capa do caderno, dobra-se (a face de baixo primeiro, o UM por último), racha e rola para
+longe da câmera, com o seis sempre do lado que não se vê, até parar com o UM para cima; o ponto é um furo, e o furo é o Poço. Nas cenas, a luz do dado da mão apaga-se, porque manchava de vermelho tudo
+o que estava perto. A luz do plano das duas sombras diz a que distância a sombra começa (`Emitter.sombraDe`); sem isso, no mapa pequeno do celular, a sombra desaparecia. O som de cada um, e a música dos
+créditos que passa por todos os capítulos: `docs/cap7/som.md`.

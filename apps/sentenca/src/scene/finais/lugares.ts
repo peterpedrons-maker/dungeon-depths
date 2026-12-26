@@ -68,6 +68,7 @@ export function lugarParede(palco: Palco, todas: Cena[], marca: string | null, o
   // a luz do Poço, das costas; e a que devolve o chão
   const luz = c.kit.light(0.7, 4.7, 6.4, 0xf4f2ea, 64);
   luz.range = 15;
+  luz.sombraDe = 2;
   luz.shadow = true;
   const ela = fazEla(c);
   ela.group.position.set(0.15, MURETA - 0.8, -0.62);

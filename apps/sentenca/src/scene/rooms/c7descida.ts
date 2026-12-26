@@ -68,6 +68,9 @@ export function buildC7Descida(ctx: Ctx): Room {
   solido(B, M, boxes, [], PX0 - E, H, PZ0 - 1, PX1 + E, H + 0.3, SALA.alcova[3] + E);
   rects.push([lx - lr, lz - lr * 0.42, lx + lr, lz + lr * 0.42], [lx - lr * 0.8, lz - lr * 0.8, lx + lr * 0.8, lz + lr * 0.8], [lx - lr * 0.42, lz - lr, lx + lr * 0.42, lz + lr]); // o furo: não se cai nele
   const entrance = buildEntrance(kit, { x0: -DW - 0.5, x1: PX1, z: PZ1, h: 6, wallMat: pedra7(), uvScale: ST, thick: 0.45, frame: entryFrame('F', 0, -DW - 0.5, PX1, PZ0, PZ1) });
+  // (o patamar está mesmo por cima da sala do Juiz: o que barra aqui não barra lá em baixo)
+  const daqui = (r: Rect): Rect => [r[0], r[1], r[2], r[3], r[4] ?? H, -3];
+  rects.splice(0, rects.length, ...rects.map(daqui));
   // os dois lances: os degraus, as paredes e o teto em rampa
   const caixa = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) => B.stone(x1 - x0, y1 - y0, z1 - z0, M, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
   const lance = (x0: number, x1: number, z0: number, z1: number, n: number, y0: number, y1: number) => {
@@ -106,7 +109,7 @@ export function buildC7Descida(ctx: Ctx): Room {
   // o que barra o jogador fora do caminho (em planta os dois lances não se cruzam: basta o desenho do chão)
   rects.push([I.x[1], I.z1 - 5, I.x[1] + E, PZ0], [W.x[1], I.z1, I.x[0], PZ0 - 0.9], [W.x[0] - E, mz0 - E, W.x[0], Z_SAI], [mx0 - E, mz0 - E, mx1 + E, mz0]);
   const arte = arteDescida7(kit, ctx, { ...SALA, sai: Z_SAI, piso: pisoDaDescida }, boxes, rects);
-  const cena = cenaDescida7(kit, ctx, { muro: { x: PX1, z0: -3.6 }, mureta: V((I.x[0] + I.x[1]) / 2, 6.24, PZ1 + 0.22), piso: pisoDaDescida, onde: arte.onde });
+  const cena = cenaDescida7(kit, ctx, { muro: { x: PX1, z0: -3 }, mureta: V((I.x[0] + I.x[1]) / 2, 6.24, PZ1 + 0.22), piso: pisoDaDescida, onde: arte.onde });
   if (ctx.flag('juiz7')) arte.soltaTudo();
   const som = somDaDescida(ctx, SALA, arte.onde, pisoDaDescida, arte.coisas);
   if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__descida7 = { arte, cena }; // (os testes)
@@ -147,7 +150,7 @@ export function buildC7Descida(ctx: Ctx): Room {
     nao: true,
     riscaveis: () => [],
     interactables: [],
-    rects: () => [...rects, ...kit.rects, ...entrance.rects()],
+    rects: () => [...rects, ...kit.rects, ...entrance.rects().map(daqui)],
     clampDie(p, v, k, R) {
       const y = pisoDaDescida(p.x, p.z);
       if (p.y < y + R) {

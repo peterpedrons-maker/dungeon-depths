@@ -78,6 +78,7 @@ export function buildC5PedraMolhada(ctx: Ctx): Room {
   const M = c4Mats();
   comeca5();
   const kit = new Kit(TEMA5);
+  kit.brasasJuntas = true;
   const U = luz5({ agua: SALA.sulco });
   const ROCHA = rocha5(U, { lavra: [-13.5, -7] }); // (em blocos perto da cidade; gasta e lisa do outro lado da grade)
   const PRANCHA = [0x8a7058, 0x74604e].map((color) => new THREE.MeshLambertMaterial({ color, emissive: 0x14110f }));

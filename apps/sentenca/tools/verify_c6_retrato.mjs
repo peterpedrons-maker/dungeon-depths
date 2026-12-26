@@ -86,7 +86,7 @@ console.log('3. O respiro');
   check(/!tomada/.test(p) && /newPage === SALA\.folha\.id/.test(p) && /milestone\('vida6'\)/.test(p) && (codigo.match(/ctx\.say\(/g) ?? []).length === 1, 'o pensamento vem uma vez, só depois de a folha ter sido lida e o caderno fechado');
   const frases = [...txt.match(/riscam: \[\[[^\n]*?\]\]/)[0].matchAll(/\['([^\]]*)'\]/g)].map((m) => m[1].replace(/'/g, '').replace(/, /g, ' '));
   check(frases.join('|') === S.laminas.map((l) => l.palavras.join(' ')).join('|'), `as duas lâminas dizem as frases do narrador (${frases.join('; ')})`);
-  check(/isSolved: \(\) => true/.test(codigo) && !/recusa\(/.test(codigo) && (codigo.match(/sinoChama\(/g) ?? []).length === 1 && /sinoChama\(ctx, 4,/.test(codigo), 'sem puzzle: a saída aberta, nada recusa; e o sino da cidade, no alto do elevador, só chama para a 4ª história');
+  check(/isSolved: \(\) => true/.test(codigo) && !/recusa\(/.test(codigo) && (codigo.match(/sinoChama\(/g) ?? []).length === 2 && /sinoChama\(ctx, 4,/.test(codigo) && /sinoChama\(ctx, 5,/.test(codigo), 'sem puzzle: a saída aberta, nada recusa; e o sino da cidade, no alto do elevador, só chama para a 4ª e a 5ª histórias');
 }
 console.log(fail ? '\nFALHOU' : '\nOK');
 process.exit(fail ? 1 : 0);

@@ -120,6 +120,7 @@ export class Emitter {
   mexe = false; // (a sala põe em true quando um personagem que ela move saiu do lugar: a sombra é refeita uma vez, e o motor o apaga)
   jit = new THREE.Vector3();
   range = 11; // alcance da luz (m): ela some suave até aqui
+  sombraDe?: number; // a que distância da luz começa a sombra dela (m; 0,08 sem isto). Uma luz LONGE do que ilumina precisa disto: senão, no mapa pequeno do celular, a sombra perde-se
   ouve?: number; // (docs/cap5/som.md) quanto este fogo se OUVE de perto (1 = um braseiro). Sem isto, o motor decide pela cor: só o laranja crepita
   lit = 0; // (o motor escreve) quanto de luz de verdade esta chama tem agora: 0 = nenhuma (só o brilho falso)
   // o AR QUENTE (DESIGN.md §100): o pé da coluna de ar que treme em cima desta chama (local da sala) e a meia largura dela (m). Só os braseiros
@@ -166,6 +167,7 @@ export class Kit {
   // o que as tochas de ENFEITE têm de respeitar (DESIGN.md §67): [ponto, distância mínima da chama]. Tochas dos puzzles, lousas e braseiros
   // se registram aqui; as escritas entram sozinhas (kit.inscriptions). No `bake`, a tocha que estiver perto demais desliza pela parede.
   keepClear: [THREE.Vector3, number][] = [];
+  brasasJuntas = false; // (docs/cap6/peso.md) as cinco brasas de cada braseiro num desenho só, nas salas com muitos braseiros
   private poolTex: THREE.Texture | null = null;
   private flicker = true;
   // lively: chamas mais vivas (a luz oscila de verdade e o ponto de luz treme alguns cm: com as luzes de sombra, a sombra dança)

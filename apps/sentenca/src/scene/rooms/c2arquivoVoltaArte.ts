@@ -143,6 +143,18 @@ export function lajeArte(L: MedidasVolta, M: PesoMats) {
     x += w;
   }
   g.add(new THREE.Mesh(mergeGeometries(monte)!, po));
+  // (e o mesmo pó a escorrer pela frente da cabeça: do lado da balança ela só tem a luz fraca dos lampiões)
+  const [fw, fh] = [2 * (m - d) - 0.02, 1.0];
+  const vela = tela(Math.round(fw * 53), Math.round(fh * 53), (t) => {
+    const [W, H] = [Math.round(fw * 53), Math.round(fh * 53)];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) (t.fillStyle = `rgba(214,220,212,${((r() < 0.8 ? 0.46 : 0.3) - 0.2 * (y / H)).toFixed(2)})`), t.fillRect(x, y, 1, 1);
+  });
+  const vm = new THREE.MeshLambertMaterial({ map: vela, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+  vm.color.multiplyScalar(1.8);
+  const frente = new THREE.Mesh(new THREE.PlaneGeometry(fw, fh), vm);
+  frente.position.set(L.x, L.topo - fh / 2 - 0.02, L.ZL + L.grossa / 2 + 0.002);
+  frente.renderOrder = 2;
+  g.add(frente);
   return g;
 }
 
@@ -172,7 +184,8 @@ export function trilhosArte(kit: Kit, g: THREE.Group, L: MedidasVolta, M: PesoMa
       B.add(c);
     }
   }
-  // no pé da estela, de um lado e do outro, tábuas do arquivo que ninguém tornou a pôr na estante (pilhas baixas, dentro do pé dela: nada muda onde se anda)
+  // no pé da estela, de um lado e do outro, tábuas do arquivo que ninguém tornou a pôr na estante (pilhas baixas, em cima do pé dela)
+  const pilhas: [number, number][] = []; // (o meio e a altura: a barreira delas)
   for (const [x, n] of [[-1.5, 5], [0.98, 3]]) {
     let y = 0.2;
     for (let k = 0; k < n; k++) {
@@ -180,6 +193,7 @@ export function trilhosArte(kit: Kit, g: THREE.Group, L: MedidasVolta, M: PesoMa
       B.stone(w, h, 0.12 + r() * 0.03, k % 2 ? M.dressed : clara, L.x + x + (r() - 0.5) * 0.1, y + h / 2, L.Z - 0.08);
       y += h + 0.006;
     }
+    pilhas.push([L.x + x, y]);
   }
   const antes = kit.group.children.length;
   B.flush(kit);
@@ -206,7 +220,7 @@ export function trilhosArte(kit: Kit, g: THREE.Group, L: MedidasVolta, M: PesoMa
     g.add(p);
     return { p, s };
   });
-  return { poe: (k: number) => linguas.forEach(({ p, s }) => (p.rotation.z = -s * 0.85 * (1 - k))) };
+  return { pilhas, poe: (k: number) => linguas.forEach(({ p, s }) => (p.rotation.z = -s * 0.85 * (1 - k))) };
 }
 
 // ══ DENTRO DO NICHO ══ a gema pousada em tábuas do arquivo, e uma de pé atrás; devolve também a tábua de boato que o fecha e a cinza dela

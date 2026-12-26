@@ -423,7 +423,7 @@ export function arteDescida7(kit: Kit, ctx: Ctx, S: Descida7, boxes: Box[], rect
     const yb = yI(zb - 0.42) + 0.42;
     M.caixa(LAV, X - 0.05, yb - 1.1, zb - 0.5, X + 0.92, yb - 0.1, zb + 0.5);
     M.caixa(LAV, X - 0.05, yb - 0.1, zb - 0.56, X + 0.98, yb, zb + 0.56);
-    rects.push([X, zb - 0.56, X + 0.98, zb + 0.56, yb + 1.2]);
+    rects.push([X, zb - 0.56, X + 0.98, zb + 0.56, yb + 1.2, yb - 2.2]);
     boxes.push({ min: V(X, yb - 1.2, zb - 0.56), max: V(X + 0.98, yb, zb + 0.56) });
     const n0 = g.children.length;
     const n1 = kit.rects.length;
@@ -436,6 +436,10 @@ export function arteDescida7(kit: Kit, ctx: Ctx, S: Descida7, boxes: Box[], rect
     // o muro dele
     const n = new Monte();
     n.poe(POCO, varre([[I.x[1], -0.6], [I.x[1], 2.95]], PZ0 + 0.02, zT(1.42), 40, { direito: true, liso: true }));
+    // a cinta de pedra no arranque da abóbada, que desce com a escada (e, do lado do muro dele, segue até onde ele acaba)
+    const cinta = (x: number, s: number, z1: number) => n.poe(LAV, varre([[x, 2.98], [x - s * 0.13, 2.94], [x - s * 0.13, 2.8], [x - s * 0.02, 2.7]], PZ0 - 0.3, z1, 1.6));
+    cinta(I.x[0], -1, zT(1) + 0.3);
+    cinta(I.x[1], 1, zT(1.42) + 0.2);
     n.larga(trechos[0]);
   }
   var braseiro!: ReturnType<typeof makeBrazier>; // eslint-disable-line no-var
@@ -718,7 +722,7 @@ export function arteDescida7(kit: Kit, ctx: Ctx, S: Descida7, boxes: Box[], rect
   const gV = grupo('volta');
   const GAL = galeria7(gV, { CW, HW, z0: W.z0, z1: W.z1, sai: S.sai, yW, SW, degraus: W.degraus, piso: S.piso, MEIO, FUNDO });
   const nas = GAL.nichos.map((n, i) => coisa7(kit, gV, n, C7_DESCIDA.coisas[i], i));
-  for (const [u, f] of [[3, 9], [12, 9], [21, 8], [30, 7]]) {
+  for (const [u, f] of [[3, 11], [12, 13], [21, 12], [30, 11]]) {
     const z = W.z0 + u;
     const e = kit.light(CW, yW(z) + 3.3, z, 0xdfdfe4, f);
     e.range = 9;
@@ -1144,7 +1148,7 @@ function coisa7(kit: Kit, gV: THREE.Group, n: Nicho7, id: string, i: number) {
   } else if (id === 'prender') {
     // (a corrente com a argola: chumbada no alto, caída, e a argola aberta no fim)
     yc = 1.2;
-    tam = 1.0;
+    tam = 1.35;
     cx(0.34, 0.34, 0.09, 0, 1.92, Z - 0.26, FER);
     poe(new THREE.TorusGeometry(0.12, 0.032, 6, 12).translate(0, 1.82, Z - 0.17), 0x74757e);
     for (let k = 0; k < 7; k++) poe(new THREE.TorusGeometry(0.085, 0.028, 5, 10).scale(0.72, 1.2, 1).rotateY(k % 2 ? 0.25 : Math.PI / 2 + 0.25).translate(Math.sin(k * 0.5) * 0.03, 1.62 - k * 0.155, Z - 0.14 + k * 0.01), k % 2 ? 0x74757e : 0x62636b);
@@ -1191,7 +1195,11 @@ function coisa7(kit: Kit, gV: THREE.Group, n: Nicho7, id: string, i: number) {
   const ins: Inscription = makeInscription(gV, { words: [id], x: n.x + n.lado * 0.3, y: n.y + yc, z: n.z, nx: nn.x, nz: nn.z, size: tam, age: 0.08, seed: 7380 + i, hidden: true, chalk: true, longe: 3 }, []);
   ins.chalk = true;
   kit.inscriptions.push(ins);
-  for (const p of ins.panels) p.mesh.userData.noCollide = p.mesh.userData.noPlan = true;
+  for (const p of ins.panels) {
+    p.mesh.userData.noCollide = p.mesh.userData.noPlan = true;
+    p.mat.color.setScalar(1.25); // (a palavra dele, no meio das outras: a mais clara do lugar)
+    p.mat.emissive.setHex(0xb8b4a8);
+  }
   let k = 0;
   const poeK = () => {
     uK.value = k;

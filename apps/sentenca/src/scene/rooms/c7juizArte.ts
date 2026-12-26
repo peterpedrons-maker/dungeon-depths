@@ -114,7 +114,10 @@ export function pedraLisa7(claro = 150, seed = 701) {
 }
 export function concha7(g: THREE.Object3D, STONE: THREE.Material, saida = 3.2) {
   const poe = (geo: THREE.BufferGeometry, uv = true) => {
-    if (uv) worldUV(geo, 3);
+    if (uv) {
+      geo.computeVertexNormals(); // (as ombreiras são espelhadas: a normal segue a face, e não a matriz)
+      worldUV(geo, 3);
+    }
     const m = new THREE.Mesh(geo, STONE);
     g.add(m);
     return m;
@@ -301,6 +304,7 @@ export function arteJuiz7(kit: Kit, ctx: Ctx, boxes: Box[], rects: Rect[]) {
   // ══ O TÍTULO DOS AUTOS ══ `juiz`, a giz, por cima da boca por onde se entra (lê-se da concha, olhando para trás)
   const titulo = makeInscription(g, { words: ['juiz'], x: 0, y: GARGANTA7.h + 1.45, z: BACK - 0.03, nx: 0, nz: -1, size: 1.9, age: 0.15, seed: 7210, chalk: true, longe: 3 }, []);
   titulo.chalk = titulo.autos = true;
+  for (const p of titulo.panels) p.mat.emissive.setHex(0x8a8a88);
   kit.inscriptions.push(titulo);
   const luzTitulo = kit.light(0, GARGANTA7.h + 1.2, BACK - 2.6, 0xd8d8de, 0);
   luzTitulo.range = 6;
@@ -463,7 +467,7 @@ export function arteJuiz7(kit: Kit, ctx: Ctx, boxes: Box[], rects: Rect[]) {
       const fora = !eu && p.z > GARGANTA7.z1 - 0.5;
       for (const o of casa) o.visible = !fora && fase !== 'branco' && fase !== 'cheio';
       banco.intensity = 5 * L;
-      luzTitulo.intensity = 13 * L;
+      luzTitulo.intensity = 7 * L;
       ESC.color.set(eu ? 0x020203 : 0x0a0a0c);
     },
     ar(room: { fog: { near: number; far: number }; ambient: { intensity: number } }) {

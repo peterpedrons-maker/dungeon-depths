@@ -420,7 +420,7 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
   });
 
   // ══ OS MONTINHOS DE PÓ ══ um por final já visto: o que sobrou da outra vez (a forma é do cenógrafo)
-  (['conf', 'nao', 'denovo', 'lancar'] as const).forEach((id, i) => {
+  const montes = (['conf', 'nao', 'denovo', 'lancar'] as const).map((id, i) => {
     const g = solta(new THREE.Group());
     g.name = `monte-${id}`;
     const m = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.07, 7), new THREE.MeshLambertMaterial({ color: 0xd8d6d2 }));
@@ -428,7 +428,7 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
     m.userData.noCollide = m.userData.noPlan = true;
     g.add(m);
     g.position.set(CX + [-0.05, 0.42, -0.5, 0.85][i], 0, Z + [0.22, 0.3, 0.34, 0.2][i]);
-    g.visible = ctx.flag(`fim${id}` as Flag);
+    return { g, marco: `fim${id}` as Flag };
   });
 
   // ══ A CADA QUADRO ══
@@ -459,6 +459,7 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
       mao.para();
       acaba();
     }
+    if (aqui && !naSala) for (const m of montes) m.g.visible = ctx.flag(m.marco);
     naSala = aqui;
     if (!aqui) return;
     const para = ctx.paused() && !pensa && fase !== 'mao' && aberta < 0;

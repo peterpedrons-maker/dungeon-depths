@@ -216,6 +216,9 @@ export function createLights(cx: LightsCtx) {
       sl.w = Math.min(1, sl.w);
       // o mapa da sombra só é refeito quando precisa: luz recém-chegada, ou o jogador/o dado se mexeram perto dela (parado, custo zero)
       posW(sl.room, sl.em.pos, sl.light.position);
+      const cam = sl.light.shadow.camera as THREE.PerspectiveCamera;
+      const perto = sl.em.sombraDe ?? 0.08;
+      if (cam.near !== perto) (cam.near = perto), cam.updateProjectionMatrix();
       const near = sl.light.position.distanceToSquared(cx.body.position) < 100 || sl.light.position.distanceToSquared(cx.worldDie.position) < 100;
       const moved = near && (sl.pose !== cx.corpo.versao() || sl.lastBody.distanceToSquared(cx.body.position) > 0.0025 || sl.lastDie.distanceToSquared(cx.worldDie.position) > 0.0025);
       // (`mexe`: a sala avisa que alguém que ela move, um personagem, saiu do lugar; sem isto a sombra dele ficava parada na parede)

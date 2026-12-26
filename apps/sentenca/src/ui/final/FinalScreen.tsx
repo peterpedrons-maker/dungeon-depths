@@ -19,7 +19,8 @@ const AUTOR = ''; // (o nome que o Pedro quiser; vazio = a linha não aparece)
 const PRIMEIROS = T('Quem jogou primeiro', 'First to play', 'Quienes jugaron primero');
 const TESTADORES: string[] = []; // (idem)
 const som = (k: string, v = 1) => finalStore.get()?.som?.(k, v); // (docs/cap7/som.md)
-const VEL = 22; // px de interface por segundo, a subir (uns 85 s: o mural tem tempo de se desenhar, e segurar uma tecla acelera)
+const VEL = 22; // px de interface por segundo, a subir (segurar uma tecla acelera)
+const DURA = [90, 106]; // e, em segundos, o mínimo e o máximo que eles duram: o texto tem outra altura em cada tela, e a música acaba com eles (docs/cap7/som.md)
 
 export default function FinalScreen({ id, fim }: { id: FimId; fim: () => void }) {
   useLang();
@@ -48,7 +49,9 @@ export default function FinalScreen({ id, fim }: { id: FimId; fim: () => void })
     if (fase !== 'creditos') return;
     const el = rolo.current!;
     const m = criaMural(tela.current!, id);
-    som('rolo', (innerHeight + el.offsetHeight) / (VEL * (parseFloat(getComputedStyle(el).getPropertyValue('--ui')) || 1))); // (quanto vai durar: a música acaba com ele)
+    const altura = () => innerHeight + el.offsetHeight;
+    const secs = Math.min(DURA[1], Math.max(DURA[0], altura() / (VEL * (parseFloat(getComputedStyle(el).getPropertyValue('--ui')) || 1))));
+    som('rolo', secs);
     let raf = 0;
     let y = 0;
     let ant = performance.now();
@@ -61,9 +64,8 @@ export default function FinalScreen({ id, fim }: { id: FimId; fim: () => void })
       const dt = Math.min(0.1, (agora - ant) / 1000);
       ant = agora;
       const pad = navigator.getGamepads?.().some((g) => g?.buttons[0]?.pressed);
-      const ui = parseFloat(getComputedStyle(el).getPropertyValue('--ui')) || 1;
-      y += dt * VEL * ui * (depressa || pad ? 6 : 1);
-      const total = innerHeight + el.offsetHeight;
+      const total = altura();
+      y += ((dt * total) / secs) * (depressa || pad ? 6 : 1);
       el.style.transform = `translateY(${-y}px)`;
       m.quadro(agora / 1000, Math.min(1, y / total));
       if (y >= total) return setFase(secreto ? 'fim' : 'glifo');

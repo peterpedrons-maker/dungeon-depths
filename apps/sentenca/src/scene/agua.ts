@@ -13,6 +13,7 @@
 // superfície está à vista e perto; a sonda custa seis desenhos pequenos UMA vez (quando o jogador chega perto). As qualidades: alta = tudo;
 // média e celular = a sonda, menos vapor e borrifo; baixa = a sonda, sem os fios da frente do véu, o mínimo de vapor. «Reduzir movimento»: a água continua correndo (é o mundo), mas sem o cintilar e com menos borrifo.
 import * as THREE from 'three';
+import { corteDoReflexo } from './engine/corteporta';
 import { configStore } from '../story/config';
 import { BAYER4, FOG_PARS, fogFade, fxClock, share, withFog } from './fx';
 import type { Emitter, Kit } from './kit';
@@ -222,7 +223,9 @@ export class Espelho {
     renderer.setRenderTarget(this.rt);
     renderer.state.buffers.depth.setMask(true);
     renderer.clear();
+    corteDoReflexo.antes(cam);
     renderer.render(scene, cam);
+    corteDoReflexo.volta();
     renderer.shadowMap.autoUpdate = sh;
     renderer.setRenderTarget(cur);
     for (const x of this.malhas) x.visible = true;

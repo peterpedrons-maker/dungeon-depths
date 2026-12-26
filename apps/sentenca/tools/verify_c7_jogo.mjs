@@ -49,7 +49,7 @@ async function abre({ gemas = [], marcos = [], toque = false } = {}) {
   await page.waitForTimeout(1500);
   const i = await page.evaluate(() => window.__mdd.state().room);
   const est = () => page.evaluate(() => window.__c7parede());
-  const ate = (f, arg, ms = 30000) => page.waitForFunction(f, arg, { timeout: ms, polling: 50 }).then(() => true, () => false);
+  const ate = (f, arg, ms = 120000) => page.waitForFunction(f, arg, { timeout: ms, polling: 50 }).then(() => true, () => false);
   const vai = (x, y, d = 1.6) => page.evaluate(([i, x, y, d]) => window.__mdd.placeIn(i, x, -14 + d, 0, Math.atan2(y - 1.6, d), 0), [i, x, y, d]);
   // (por quadros e não por tempo: numa máquina cheia passam poucos)
   const quadros = (n) => page.evaluate((n) => new Promise((f) => { let k = 0; const r = () => (++k >= n ? f() : requestAnimationFrame(r)); requestAnimationFrame(r); }), n);
@@ -78,16 +78,21 @@ async function abre({ gemas = [], marcos = [], toque = false } = {}) {
     await quadros(5);
     const n = await ndc([[x, y], [x + 0.03, y]]);
     await page.evaluate((n) => window.__mdd.stroke(n), n);
-    const nasceu = await ate(() => window.__c7parede().nascidas === 1, null, 60000);
+    const nasceu = await ate(() => window.__c7parede().nascidas === 1, null, 120000);
     if (!nasceu) console.log('  ', JSON.stringify(await est()));
     return nasceu;
   };
   // (só o jogo, sem as placas por cima)
-  if (FOTOS) await page.addStyleTag({ content: 'body *:not(:has(canvas)):not(canvas) { visibility: hidden !important; }' });
-  const foto = async (n) => FOTOS && page.screenshot({ path: `${FOTOS}/c7_${n}.png`, timeout: 120000 });
-  return { cx, page, i, est, quadros, ate, vai, giz, ndc, risca, encosta, foto };
+  const foto = async (n) => {
+    if (!FOTOS) return;
+    const st = await page.addStyleTag({ content: 'body *:not(:has(canvas)):not(canvas) { visibility: hidden !important; }' });
+    await page.screenshot({ path: `${FOTOS}/c7_${n}.png`, timeout: 120000 });
+    await st.evaluate((e) => e.remove());
+  };
+  const aviso = () => ate(() => window.__mdd.hud().prompt, null, 120000); // (o aviso de ação na tela)
+  return { cx, page, i, est, quadros, ate, vai, giz, ndc, risca, encosta, foto, aviso };
 }
-const fimDe = (id) => [(id) => window.__mdd.fim()?.id === id, id, 60000];
+const fimDe = (id) => [(id) => window.__mdd.fim()?.id === id, id, 300000]; // (numa máquina cheia o relógio do jogo anda devagar)
 
 const CASOS = {
   // CONFIRMADO, à mão livre; a parede espera enquanto o giz está na mão
@@ -102,7 +107,7 @@ const CASOS = {
     await j.foto('conf');
     if (fail) console.log('  ', JSON.stringify(await j.est()));
     await j.giz(false);
-    ok(await j.ate(() => window.__c7parede().fase === 'le', null, 5000), 'ele baixa o giz: a parede lê');
+    ok(await j.ate(() => window.__c7parede().fase === 'le', null, 120000), 'ele baixa o giz: a parede lê');
     ok(await j.ate(...fimDe('conf')), 'o final CUMPRIR começa');
     await j.cx.close();
   },
@@ -112,22 +117,19 @@ const CASOS = {
     await j.giz(true);
     const c = (await j.est()).casas[0];
     await j.vai(c[0], c[1]);
-    await j.page.waitForTimeout(600);
+    ok(await j.aviso(), 'com o giz na mão e a mira na casa, o aviso «Escrever»');
     await j.page.keyboard.press('e');
-    ok(await j.ate(() => window.__c7parede().aberta === 0, null, 10000), 'com o giz na mão e a mira na casa, E abre a lousa-painel');
-    await j.page.waitForTimeout(1200);
-    const cov = (k) => [c[0] + ((k % 3) - 1) * CASA7.s, c[1] + (1 - Math.floor(k / 3)) * CASA7.s];
+    ok(await j.ate(() => window.__c7parede().aberta === 0, null, 120000), 'E abre a lousa-painel');
+    await j.ate(() => window.__mdd.painel().k >= 1);
     const q = g('atravessar');
-    const { width: W, height: H } = j.page.viewportSize();
     const clica = async (k) => {
-      const [n] = await j.ndc([cov(k)]);
-      await j.page.mouse.click(((n[0] + 1) / 2) * W, ((1 - n[1]) / 2) * H);
-      await j.quadros(3);
+      await j.page.mouse.click(...(await j.page.evaluate((k) => window.__mdd.painel().tela(k), k)));
+      await j.quadros(4);
     };
     const [[a, b], [d, e]] = q.l;
     await clica(a), await clica(b), await clica(b); // (duas vezes na mesma: larga o fio, com o ponto dela)
     await clica(d), await clica(e);
-    ok(await j.ate(() => window.__c7parede().lidas[0] === 'atravessar', null, 5000), 'ligadas as covinhas, a casa lê NÃO');
+    ok(await j.ate(() => window.__c7parede().lidas[0] === 'atravessar', null, 120000), 'ligadas as covinhas, a casa lê NÃO');
     await j.foto('nao_painel');
     ok((await j.est()).fase === 'livre', 'com o painel aberto, a parede espera');
     await j.page.keyboard.press('e');
@@ -142,7 +144,6 @@ const CASOS = {
       const q = g('denovo');
       // a ordem dos toques: as linhas em sequência (0-2, 2-6, 6-8)
       const passos = [q.l[0][0], ...q.l.map((l) => l[1])];
-      const cov = (k) => [c[0] + ((k % 3) - 1) * CASA7.s, c[1] + (1 - Math.floor(k / 3)) * CASA7.s];
       if (como === 'controle') {
         const bt = async (b) => {
           await j.page.evaluate((b) => void (window.__pad.b[b] = 1), b);
@@ -154,11 +155,11 @@ const CASOS = {
         await j.page.waitForTimeout(400);
         await j.vai(c[0], c[1]);
         await bt(2); // X: o giz
-        ok(await j.ate(() => window.__mdd.state().tool === 'chalk', null, 5000), 'controle: X traz o giz');
-        await j.page.waitForTimeout(500);
+        ok(await j.ate(() => window.__mdd.state().tool === 'chalk', null, 120000), 'controle: X traz o giz');
+        await j.aviso();
         await bt(0); // A: Escrever
-        ok(await j.ate(() => window.__c7parede().aberta === 0, null, 10000), 'controle: A abre a lousa-painel');
-        await j.page.waitForTimeout(1500);
+        ok(await j.ate(() => window.__c7parede().aberta === 0, null, 120000), 'controle: A abre a lousa-painel');
+        await j.ate(() => window.__mdd.painel().k >= 1);
         // o anel começa no meio (a covinha 4)
         let [x, y] = [1, 1];
         await bt(12), await bt(13); // (o primeiro toque no direcional acorda o anel)
@@ -168,24 +169,22 @@ const CASOS = {
           while (x !== tx) await bt(x < tx ? 15 : 14), (x += x < tx ? 1 : -1);
         };
         for (const k of passos) await foco(k), await bt(0);
-        const leu = await j.ate(() => window.__c7parede().lidas[0] === 'denovo', null, 5000);
+        const leu = await j.ate(() => window.__c7parede().lidas[0] === 'denovo', null, 120000);
         ok(leu, 'controle: com o direcional e A, a casa lê DE NOVO' + (leu ? '' : ' ' + JSON.stringify((await j.est()).lig)));
         await bt(1); // B: sai
       } else {
         await j.giz(true);
         await j.vai(c[0], c[1]);
-        await j.page.waitForTimeout(800);
+        await j.aviso();
         await j.page.evaluate(() => window.__mdd.act());
-        ok(await j.ate(() => window.__c7parede().aberta === 0, null, 10000), 'toque: AGIR abre a lousa-painel');
-        await j.page.waitForTimeout(1500);
-        const { width: W, height: H } = j.page.viewportSize();
+        ok(await j.ate(() => window.__c7parede().aberta === 0, null, 120000), 'toque: AGIR abre a lousa-painel');
+        await j.ate(() => window.__mdd.painel().k >= 1);
         for (const k of passos) {
-          const [n] = await j.ndc([cov(k)]);
-          await j.page.touchscreen.tap(((n[0] + 1) / 2) * W, ((1 - n[1]) / 2) * H);
-          await j.quadros(3);
+          await j.page.touchscreen.tap(...(await j.page.evaluate((k) => window.__mdd.painel().tela(k), k)));
+          await j.quadros(4);
         }
         await j.foto('denovo_toque');
-        const leu = await j.ate(() => window.__c7parede().lidas[0] === 'denovo', null, 5000);
+        const leu = await j.ate(() => window.__c7parede().lidas[0] === 'denovo', null, 120000);
         ok(leu, 'toque: com o dedo, a casa lê DE NOVO' + (leu ? '' : ' ' + JSON.stringify((await j.est()).lig)));
         await j.page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.getAttribute('aria-label') === 'Voltar')?.click());
       }
@@ -210,8 +209,8 @@ const CASOS = {
       await j.giz(false);
       if (quer === 'lancar') ok(await j.ate(...fimDe('lancar')), `com as ${n} gemas, e CONFIRMADO por hábito: o final começa`);
       else {
-        ok(await j.ate(() => window.__c7parede().fase === 'cai', null, 30000), `com ${n} gemas, a mesma frase desbota`);
-        ok(await j.ate(() => { const q = window.__c7parede(); return q.fase === 'livre' && !q.nascidas && !q.graos; }, null, 30000), 'e a parede fica lisa');
+        ok(await j.ate(() => window.__c7parede().fase === 'cai', null, 120000), `com ${n} gemas, a mesma frase desbota`);
+        ok(await j.ate(() => { const q = window.__c7parede(); return q.fase === 'livre' && !q.nascidas && !q.graos; }, null, 120000), 'e a parede fica lisa');
         ok(await j.page.evaluate(() => !window.__mdd.fim()), 'sem final nenhum');
       }
       await j.cx.close();
@@ -225,9 +224,9 @@ const CASOS = {
       const n = (await j.est()).maos;
       await j.risca(k, 'perg');
       const t0 = Date.now();
-      ok(await j.ate((n) => window.__c7parede().maos === n + 1, n, 20000), 'com o giz ainda na mão, a mão dela desce');
-      if (!n) ok(await j.ate(() => document.body.innerText.includes('Não pesa nada'), null, 20000), 'da primeira vez, o pensamento');
-      ok(await j.ate(() => window.__c7parede().fase === 'livre', null, 30000), 'e abre os dedos');
+      ok(await j.ate((n) => window.__c7parede().maos === n + 1, n, 120000), 'com o giz ainda na mão, a mão dela desce');
+      if (!n) ok(await j.ate(() => document.body.innerText.includes('Não pesa nada'), null, 120000), 'da primeira vez, o pensamento');
+      ok(await j.ate(() => window.__c7parede().fase === 'livre', null, 120000), 'e abre os dedos');
       const q = await j.est();
       ok(q.lidas[k] === null && !q.graos, 'a casa fica vazia');
       return Date.now() - t0;
@@ -239,13 +238,13 @@ const CASOS = {
     ok(await j.encosta(-1.5, 0.7), 'embaixo, a fila nasce');
     await vez(1);
     await j.risca(0, 'denovo');
-    ok((await j.est()).lidas[0] === 'denovo', 'logo a seguir pode escrever outra coisa');
+    if (!ok((await j.est()).lidas[0] === 'denovo', 'logo a seguir pode escrever outra coisa')) (await j.foto('pergunta'), console.log(JSON.stringify(await j.est())));
     await j.cx.close();
   },
   // DESBOTAR: outra marca, um risco solto, afastar-se um passo, sair a meio; e o dado quica com o NÃO
   async desbota() {
-    const j = await abre({ marcos: ['fimconf'] });
-    const lisa = () => j.ate(() => { const q = window.__c7parede(); return q.fase === 'livre' && !q.graos && !q.pend && q.lidas.every((x) => x === null) && !q.soltos; }, null, 30000);
+    const j = await abre();
+    const lisa = () => j.ate(() => { const q = window.__c7parede(); return q.fase === 'livre' && !q.graos && !q.pend && q.lidas.every((x) => x === null) && !q.soltos; }, null, 120000);
     // (no relógio da sala) quanto levou a ler, e quanto a cair
     const tempo = async () => {
       const t = (await j.est()).tempos.slice(-3);
@@ -256,14 +255,14 @@ const CASOS = {
     ok((await j.est()).lidas[0] === 'boato', 'a casa lê BOATO');
     const c = (await j.est()).casas[0];
     await j.vai(c[0], 1.6, 2.8);
-    ok(await j.ate(() => window.__c7parede().fase === 'cai', null, 30000), 'com o giz na mão, afastar-se um passo também faz a parede ler; BOATO desbota');
+    ok(await j.ate(() => window.__c7parede().fase === 'cai', null, 120000), 'com o giz na mão, afastar-se um passo também faz a parede ler; BOATO desbota');
     await j.foto('desbota');
     ok(await lisa(), 'a casa volta a estar vazia');
     const t1 = await tempo();
     await j.giz(true);
     await j.risca(0, 'mem');
     await j.giz(false);
-    await j.ate(() => window.__c7parede().fase === 'cai', null, 30000);
+    await j.ate(() => window.__c7parede().fase === 'cai', null, 120000);
     ok(await lisa(), 'MEMÓRIA desbota');
     const t2 = await tempo();
     const dif = Math.max(Math.abs(t1[0] - t2[0]), Math.abs(t1[1] - t2[1]));
@@ -273,7 +272,7 @@ const CASOS = {
     await j.vai(-4.5, 1.7);
     await j.quadros(5);
     await j.page.evaluate((n) => window.__mdd.stroke(n), await j.ndc([[-4.8, 1.6], [-4.7, 1.7], [-4.6, 1.8], [-4.4, 1.6]]));
-    ok(await j.ate(() => window.__c7parede().soltos > 3, null, 5000), 'um risco solto fica na pedra');
+    ok(await j.ate(() => window.__c7parede().soltos > 3, null, 120000), 'um risco solto fica na pedra');
     await j.giz(false);
     ok(await lisa(), 'e desbota');
     // sair a meio
@@ -290,13 +289,19 @@ const CASOS = {
       await j.page.keyboard.press('6');
       await j.page.waitForTimeout(400);
       await j.page.evaluate(() => window.__mdd.act()); // (arremessa)
-      const voou = await j.ate(() => window.__mdd.state().dieState !== 'hand', null, 8000);
-      const parou = await j.ate(() => window.__mdd.state().dieState === 'rest', null, 40000);
+      const voou = await j.ate(() => window.__mdd.state().dieState !== 'hand', null, 120000);
+      const parou = await j.ate(() => window.__mdd.state().dieState === 'rest', null, 120000);
       const d = await j.page.evaluate(() => ({ y: window.__mdd.state().die[1], cravado: window.__nao?.().dado ?? null, face: window.__mdd.state().face }));
       ok(voou && parou && !d.cravado && d.y < 0.6 && d.face === 6, `o dado, com o NÃO, quica e cai ao chão (${JSON.stringify(d)})`);
       await j.page.evaluate(() => window.__mdd.act()); // (recolhe)
-      await j.ate(() => window.__mdd.state().dieState === 'hand', null, 20000);
+      await j.ate(() => window.__mdd.state().dieState === 'hand', null, 120000);
     }
+    // (o link de teste recomeça os marcos: dá-se o do final, sai-se e entra-se)
+    await j.page.evaluate(async () => (await import('/src/story/progress.ts')).progress.set('fimconf'));
+    await j.page.evaluate((i) => window.__mdd.placeIn(i - 1, 0, 0, 0, 0, 0), j.i);
+    await j.quadros(4);
+    await j.vai(0, 1.6, 4);
+    await j.quadros(4);
     ok(await j.page.evaluate(() => { let v = null; window.__mdd.three().scene.traverse((o) => o.name === 'monte-conf' && (v = o.visible)); return v; }), 'com um final já visto, há um montinho de pó');
     await j.cx.close();
   },

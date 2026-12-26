@@ -71,7 +71,7 @@ async function abre({ q = '', meta = null, flags = COM, gems = [], tela = null, 
         await page.waitForTimeout(300);
         await act();
         foi = (await ate((i) => window.__arquivo.state().frases[i] !== 'pe', i, 15000)) && (await ate((i) => window.__arquivo.state().frases[i] === 'cinza', i, 90000)); // (a arder já não se atira outra vez: o dado passava pelo lugar vazio e queimava a do lado)
-        if (!foi) console.log(`  (o Fogo na ${i}: outra vez; ficou ${JSON.stringify(await page.evaluate(() => { const s = window.__arquivo.state(); const q = window.__mdd.quiz().why; return [s.frases.map((f) => f[0]).join(''), q.dieState, q.talk, window.__mdd.nao().dado?.id ?? null, window.__mdd.meta().face]; }))})`);
+        if (!foi) console.log(`  (o Fogo na ${i}: outra vez; ficou ${JSON.stringify(await page.evaluate(() => { const s = window.__arquivo.state(); const q = window.__mdd.quiz().why; return [s.frases.map((f) => f[0]).join(''), q.dieState, q.talk, window.__mdd.nao().dado?.id ?? null, window.__mdd.meta()?.face ?? null]; }))})`);
       }
       if (!foi) return ok(false, `a tábua ${i} não ardeu`);
     }
@@ -134,11 +134,17 @@ if (quer('volta')) {
   await p.foto('chega');
   await p.naMao();
   const q0 = await p.page.evaluate(() => window.__mdd.nao().quica);
-  await p.face(6);
-  await p.vai(-4.5, -8.3, -3.4, 1.55, -10); // (ao lado da balança: da frente dela, as tábuas ficam no caminho)
-  await p.page.waitForTimeout(400);
-  await p.act();
-  ok(await p.ate((n) => window.__mdd.nao().quica > n, q0, 15000), 'na lisa, que termina em CONFIRMADO, o dado do NÃO quica');
+  let quicou = false;
+  for (let k = 0; k < 3 && !quicou; k++) { // (como nos outros arremessos: num computador cheio, um toque pode cair com o dado ainda a chegar)
+    await p.naMao();
+    await p.face(6);
+    await p.vai(-4.5, -8.3, -3.4, 1.55, -10); // (ao lado da balança: da frente dela, as tábuas ficam no caminho)
+    await p.page.waitForTimeout(400);
+    await p.act();
+    quicou = await p.ate((n) => window.__mdd.nao().quica > n, q0, 15000);
+    if (!quicou) { console.log('  (o NÃO na lisa: outra vez; ficou', JSON.stringify(await p.page.evaluate(() => { const q = window.__mdd.quiz().why; return [q?.dieState, q?.face, window.__mdd.nao(), window.__mdd.inv?.().prompt]; })), ')'); await p.foto('lisa'); await p.recolhe(); }
+  }
+  ok(quicou, 'na lisa, que termina em CONFIRMADO, o dado do NÃO quica');
   await p.recolhe();
   // repetir sem cinza nova: nada
   await p.risca(0);

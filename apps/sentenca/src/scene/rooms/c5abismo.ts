@@ -154,6 +154,7 @@ export function buildC5Abismo(ctx: Ctx): Room {
     entranceY: AB.PARAPEITO,
     // (a sala seguinte só se desenha para quem está diante da porta do fundo, e esta, dela, só de cima do patamar: de longe, a porta é um corredor escuro)
     vistaSeguinte: perto14,
+    saidaLarga: 'boca',
     exit: { x: AB.X1, z: -12, dx: 1, dz: 0 },
     entry: { x: 8, z: 0, dx: 0, dz: -1 },
     start: V(8, AB.PARAPEITO, -0.6),
