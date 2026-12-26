@@ -197,6 +197,7 @@ export function buildC6NemNinguem(ctx: Ctx): Room {
       ctx.calaDado(3);
       if (!ctx.flag('varal6fim')) ctx.milestone('varal6fim');
     },
+    antesDoQuadro: (r) => A.recorta(r),
     reset() {
       ctx.eco.clear();
       ctx.nao.limpar();

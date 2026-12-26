@@ -344,6 +344,8 @@ export function cenaLimiar(kit: Kit, ctx: Ctx, C: LimiarLugar) {
 
   return {
     corpo,
+    figura: scribe.group,
+    pronta: scribe.ready,
     update,
     presente: () => f !== 'fim',
     passou: () => f === 'encosta' || f === 'lado' || f === 'fim', // (o caminho está livre)

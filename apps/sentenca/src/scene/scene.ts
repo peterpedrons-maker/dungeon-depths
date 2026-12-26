@@ -86,7 +86,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     get announced() { return announced; }, get applyActive() { return applyActive; }, get applyFace() { return applyFace; },
     get arcTo() { return arcTo; }, get autoWalk() { return autoWalk; }, set autoWalk(v) { autoWalk = v; }, get begin() { return begin; },
     get benchCam() { return benchCam; }, get blendAtmosphere() { return blendAtmosphere; }, get bob() { return bob; }, set bob(v) { bob = v; },
-    get bobAmp() { return bobAmp; }, set bobAmp(v) { bobAmp = v; }, get body() { return body; }, get book() { return book; },
+    get bobAmp() { return bobAmp; }, set bobAmp(v) { bobAmp = v; }, get body() { return body; }, get corpo() { return corpo; }, get book() { return book; },
     get bookCanvas() { return bookCanvas; }, get bookRenderer() { return bookRenderer; }, get bookScene() { return bookScene; },
     get bookShown() { return bookShown; }, set bookShown(v) { bookShown = v; }, get bookSkip() { return bookSkip; },
     set bookSkip(v) { bookSkip = v; }, get booting() { return booting; }, set booting(v) { booting = v; }, get bootTick() { return bootTick; },
@@ -377,7 +377,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   let spinHold = 9;
   // ── O DADO: AS MALHAS E O HUD (engine/diehud.ts) ──
   const {
-    dieMats, dieScene, key, fill, dieCam, dieGroup, dieHolder, TB, dieOnScreen, titleRim, worldDie, worldModel, dieShadowMat, dieShadow, body,
+    dieMats, dieScene, key, fill, dieCam, dieGroup, dieHolder, TB, dieOnScreen, titleRim, worldDie, worldModel, dieShadowMat, dieShadow, body, corpo,
     ghostMat, ghost, tilt, targetQ, curQ, wobble, wobbleEuler, Y_AXIS, faceQ, tiltNow, idQ, lifeQ, computeTarget, rostoP, life, dieNdc, lookedPos,
     lifeTarget, talkingNow, saySay, publishDieScreen, SKETCH_WORDS, SKETCH_MAX, SKETCH_SPIN, sketchCount, SK_IN1, SK_LIFE, endSketch, sketchP,
     showSketch, updateMats, applyFace, FACE_UP, FRONT, FACE_N_LOCAL, FACE_N, nW, updateRostos, unsubProgress, unsubDiaryFaces, spinSnap, flash: faceFlash, flashFace,
@@ -712,7 +712,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   let budget = BUDGET.alta;
   let shadowCfg = SHADOWS.altas;
   let slots: Slot[] = [];
-  let sslots: (Slot & { fresh: boolean; lastBody: THREE.Vector3; lastDie: THREE.Vector3 })[] = [];
+  let sslots: (Slot & { fresh: boolean; lastBody: THREE.Vector3; lastDie: THREE.Vector3; pose?: number })[] = [];
   let shadowsDirty = false;
   const { buildLightPools, updateLights } = createLights(cx);
 

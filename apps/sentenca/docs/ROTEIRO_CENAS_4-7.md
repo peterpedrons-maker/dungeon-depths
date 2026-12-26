@@ -753,6 +753,8 @@ Medida: 9 / 11 / 10. O dado quer pousar (B7); relê a p12. Não diz qual fim, n�
 
 ## 4. Capítulo 7 · O veredito · «VOCÊ CONDENADO ▢» · 3 salas
 
+> **26/12:** o capítulo inteiro, com os quatro finais, está em `docs/cap7/textos.md`. O texto abaixo é o rascunho.
+
 ### C7.0 · a abertura
 - O cartão «UM UM · O Veredito».
 

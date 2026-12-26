@@ -1141,6 +1141,16 @@ A história nunca trava um puzzle.
 - **A boca do poço tem três versões:** um vulto (a abertura), a cidade inteira (a história 2), ninguém (o final secreto, G3).
 - Força 0 (E2): nada do Escrivão, do Juiz, da estrela nem do boato. LANÇAR não se lê; o gesto se vê.
 
+### K5. O capítulo 7 e os finais, em cena (narrador, 26/12; `docs/cap7/textos.md`)
+Os finais de G não mudam. O que se acrescentou, pela autorização do Pedro de 26/12 (`CLAUDE.md`, «ATÉ O FIM DO JOGO»):
+- **As salas:** Sem Corrimão, Cadeira Cativa, De Cara para a Parede. A terceira não tem legenda. Não há 6ª história do Contador: ele conta até `n5 n5`, um a menos da conta redonda, e apaga a cabeça.
+- **Como se vê que ela ficou livre:** larga o giz e **a mão não volta** para a parede. Nenhum final a mostra feita de pontos: virar eco é o que sucede a quem responde a uma sentença falsa.
+- **Uma frase do dado por final:** `eu pousar` (Cumprir), `voce ir` (Absolver), `eu vir depois` (Repetir); no secreto, nada. Antes disso, cala-se o capítulo todo.
+- **Os pensamentos dos finais:** «Fico.», «É de manhã.», «Sim.»; no secreto, nenhum. Na PERGUNTA, «Não pesa nada. E não solta.».
+- **Cumprir:** ela escreve na cinza `eu escrever mem` («escrevi», a palavra em que o relato parou). **Absolver:** a chave segura a página da nota. **Repetir:** ela pousa o giz, sacode o dado e lança.
+- **`lancar casa conf`** também vale: a marca cai primeiro. Sem as 21 gemas, a frase desbota como qualquer outra, sem sinal nenhum.
+- **As duas marcas do Juiz** têm a mesma luz até a resposta. **O cartão de fecho** vem depois do final, com a palavra dele; no secreto, não vem. **Os créditos** sobem por cima de um mural a giz de cada final e acabam em `voce ler conf` (menos no secreto).
+
 ## Parte L. Decisões em aberto
 1. **Os ecos mudos e o Juiz na escada das formas.** Os mudos (2º a 4º) são mais novos que o Juiz e já não falam; o Juiz, mais antigo, ainda tem as duas
    marcas. Proposta para os autores: as marcas ficaram com ele porque foram as primeiras palavras do povo dele e a mentira que ele talhou (B2); a

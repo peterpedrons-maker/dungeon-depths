@@ -14091,3 +14091,17 @@ lances até a fresta da sala 1, que só alarga com o marco `cap6`; a porta da lu
 A música «Voltou Igual» (`music6.ts`, aprovada pelo Pedro) entra com a 1ª fileira: é a primeira do capítulo.
 
 **Faixa 5** entrou na régua (`docs/DIFICULDADE.md`).
+
+## 303. A sombra de quem joga (26/12; no jogo todo)
+
+Pedro, depois de andar nas salas 13 e 14 do capítulo 6: «a sombra do personagem, se for de fato ter, tem que melhorar bastante». A sombra fica: na s13 é a única coisa na sala, na s14 são duas, da
+mesma altura. Mas era um cilindro com uma bola em cima (§58), e nas salas brancas um pino liso; a do Escrivão, um pino de capuz, sem braços nem pano.
+
+- **O corpo** (`src/scene/corpo.ts`): gente. Cabeça de perfil certo e cabelo curto, túnica de manga curta até o meio da coxa (a dos condenados dos filmes), braços, pernas, pés; 1,76 m, os olhos na
+  altura da câmera. Uma malha só, ~800 pontos refeitos no processador. O passo é o que se ouve (`cx.bob`: um passo a cada 1,7 m), as pernas seguem o lado para onde se anda (de ré e de lado também);
+  parado, a cabeça vira primeiro e o tronco vem atrás; a cabeça segue o olhar para cima e para baixo; o dado vai na mão direita, e o braço estica quando ele é lançado. Ninguém o vê: só a sombra.
+- **Nas luzes com sombra** (tochas, a luz principal da sala, no jogo todo) é ele que projeta. O mapa refaz-se também quando a pose muda sem sair do lugar (`versao()`), nunca só por virar a cabeça (§106).
+- **Nas salas brancas** (`src/scene/silhueta.ts`, `c6brancoArte.ts`): a luz da janela é paralela, por isso um recorte de cada corpo, visto de onde ela vem (256 × 256), serve para o chão, a parede e
+  a porta. O do Escrivão é o modelo dele, com o manto e o capuz a mexer. A beira é nítida nos pés e larga ao longe. Na sombra a claridade espalhada também baixa 20%, para ela se ler no branco. O
+  dado no chão e o reflexo no polido ficam na conta de antes. A sala desenha os recortes em `Room.antesDoQuadro(renderer)`.
+- **Não mexe em puzzle nenhum:** na s9 do capítulo 6, onde a sombra é a resposta, vale a conta de `sombraRegra.js` (o corpo é um círculo de 26 cm), que ficou igual.

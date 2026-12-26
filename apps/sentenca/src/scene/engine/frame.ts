@@ -37,6 +37,7 @@ import type { SketchKind } from '../sketch';
 import type { dieSketchBlend } from '../dietex';
 import { dieFaceHud, type EcoTut } from '../../story/dieface';
 import { ECO_FACE } from './eco';
+import type { Corpo } from '../corpo';
 
 // o que o trecho usa do createScene (getters e setters lá no scene.ts)
 export interface FrameCtx {
@@ -71,6 +72,7 @@ export interface FrameCtx {
   bob: number;
   bobAmp: number;
   readonly body: THREE.Group;
+  readonly corpo: Corpo;
   readonly book: ReturnType<typeof createDiaryBook>;
   readonly bookCanvas: HTMLCanvasElement;
   readonly bookRenderer: THREE.WebGLRenderer;
@@ -432,6 +434,7 @@ export function createFrame(cx: FrameCtx) {
   let rsFrames = 0;
   let rsRoom = -1;
   const rsBody = new THREE.Vector3();
+  let rsPose = -1;
   const rsDie = new THREE.Vector3();
   // SÓ DESENHAR A SALA VIZINHA QUANDO DÁ PARA VÊ-LA (DESIGN.md §106). O motor desenha a sala do jogador e as duas vizinhas; atrás das paredes, a
   // vizinha não aparece, mas cada peça dela ainda custava uma ordem de desenho (no Claustro, a vizinha tinha o dobro de peças do próprio
@@ -1089,7 +1092,7 @@ export function createFrame(cx: FrameCtx) {
     }
 
     body.position.set(pos.x, cx.feetY, pos.z);
-    body.rotation.y = cx.yaw;
+    cx.corpo.update(dt, { yaw: cx.yaw, pitch: cx.pitch, bob: cx.bob, amp: cx.bobAmp, dado: cx.hasDie && cx.dieState === 'hand' });
     // A SOMBRA DA LUZ PRINCIPAL DA SALA (a fresta, o furo do teto; DESIGN.md §106) era refeita TODO quadro: a sala inteira desenhada de
     // novo para o mapa, mesmo com tudo parado (e era aí, girando a câmera parado, que o quadro escapava). Agora: quando o jogador ou o dado
     // se mexem (a cada 2 quadros: a sombra dele acompanha a 30 por segundo), ao chegar na sala, e, de garantia, 10 vezes por segundo (o que se
@@ -1098,12 +1101,13 @@ export function createFrame(cx: FrameCtx) {
     const rsl = cx.shadowsOn ? rooms[cx.curRoom]?.shadowLight : undefined;
     if (rsl) {
       rsFrames++;
-      const moved = rsBody.distanceToSquared(body.position) > 0.0004 || rsDie.distanceToSquared(worldDie.position) > 0.0004;
+      const moved = rsPose !== cx.corpo.versao() || rsBody.distanceToSquared(body.position) > 0.0004 || rsDie.distanceToSquared(worldDie.position) > 0.0004;
       if (rsRoom !== cx.curRoom || rsl.shadow.needsUpdate || (moved && rsFrames >= 2) || rsFrames >= 6) {
         rsl.shadow.needsUpdate = true;
         roomShadow = true;
         rsRoom = cx.curRoom;
         rsFrames = 0;
+        rsPose = cx.corpo.versao();
         rsBody.copy(body.position);
         rsDie.copy(worldDie.position);
       }
@@ -1138,6 +1142,7 @@ export function createFrame(cx: FrameCtx) {
     if (PROBE) pf.logic = pr - p0;
     const progs0 = renderer.info.programs?.length ?? 0;
     const tex0 = renderer.info.memory.textures;
+    rooms[cx.curRoom]?.antesDoQuadro?.(renderer);
     renderer.setRenderTarget(rt);
     renderer.setClearColor(cx.fogColor, 1);
     renderer.clear();

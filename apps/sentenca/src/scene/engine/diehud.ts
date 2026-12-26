@@ -20,6 +20,7 @@ import { progressStore } from '../../story/progress';
 import { faceWord } from '../../story/faceglyph';
 import { createFaceFlash, FIRE_FRAMES } from './faceflash';
 import { dieFaceHud } from '../../story/dieface';
+import { makeCorpo } from '../corpo';
 import type { Sfx } from '../audio';
 import type { DieState, Room } from '../types';
 import type { Opening } from '../kit';
@@ -152,17 +153,10 @@ export function createDieHud(cx: DieHudCtx) {
   dieShadow.renderOrder = 3;
   dieShadow.visible = false;
   scene.add(dieShadow);
-  // o CORPO do jogador para as sombras: invisível (não pinta nada), mas projeta a sombra dele quando há uma luz que projeta sombra
-  const bodyMat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+  // o CORPO do jogador para as sombras: invisível (não pinta nada), mas projeta a sombra dele quando há uma luz que projeta sombra (corpo.ts)
+  const corpo = makeCorpo(new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide }));
   const body = new THREE.Group();
-  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 1.3, 8), bodyMat);
-  torso.position.y = 0.75;
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 6), bodyMat);
-  head.position.y = 1.55;
-  for (const m of [torso, head]) {
-    m.castShadow = true;
-    body.add(m);
-  }
+  body.add(corpo.malha);
   scene.add(body);
   // "fantasma" do dado: mostra onde ele ficaria se for posicionado
   const ghostMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35, depthWrite: false, fog: false });
@@ -632,5 +626,5 @@ export function createDieHud(cx: DieHudCtx) {
   buildRostos();
   curQ.copy(targetQ);
   const spinSnap = (x: number) => Math.PI + Math.round((x - Math.PI) / (Math.PI / 2)) * (Math.PI / 2);
-  return { dieMats, dieScene, key, fill, dieCam, dieGroup, dieHolder, TB, dieOnScreen, titleRim, worldDie, worldModel, dieShadowMat, dieShadow, body, ghostMat, ghost, tilt, targetQ, curQ, wobble, wobbleEuler, Y_AXIS, faceQ, tiltNow, idQ, lifeQ, computeTarget, rostoP, life, dieNdc, lookedPos, lifeTarget, talkingNow, saySay, publishDieScreen, SKETCH_WORDS, SKETCH_MAX, SKETCH_SPIN, sketchCount, SK_IN1, SK_LIFE, endSketch, sketchP, showSketch, updateMats, applyFace, FACE_UP, FRONT, FACE_N_LOCAL, FACE_N, nW, updateRostos, unsubProgress, unsubDiaryFaces, spinSnap, flash, flashFace };
+  return { dieMats, dieScene, key, fill, dieCam, dieGroup, dieHolder, TB, dieOnScreen, titleRim, worldDie, worldModel, dieShadowMat, dieShadow, body, corpo, ghostMat, ghost, tilt, targetQ, curQ, wobble, wobbleEuler, Y_AXIS, faceQ, tiltNow, idQ, lifeQ, computeTarget, rostoP, life, dieNdc, lookedPos, lifeTarget, talkingNow, saySay, publishDieScreen, SKETCH_WORDS, SKETCH_MAX, SKETCH_SPIN, sketchCount, SK_IN1, SK_LIFE, endSketch, sketchP, showSketch, updateMats, applyFace, FACE_UP, FRONT, FACE_N_LOCAL, FACE_N, nW, updateRostos, unsubProgress, unsubDiaryFaces, spinSnap, flash, flashFace };
 }

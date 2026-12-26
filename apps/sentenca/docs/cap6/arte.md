@@ -1,5 +1,8 @@
 # Capítulo 6 · Atravessar · a arte (quadro de estilo, proposta do `cenografo`)
 
+> **A sombra de quem joga (26/12, pedido do Pedro: «tem que melhorar bastante»):** refeita no jogo inteiro com um corpo de gente que anda (`src/scene/corpo.ts`) e, nas
+> salas 13 e 14, com o recorte de verdade dele e do Escrivão (`src/scene/silhueta.ts`; `DESIGN.md` §303). A luz e o resto das duas salas não mudaram.
+
 > **A arte da s12 «Papel de Seda» (tela «Última Chamada») APROVADA pelo Pedro (25/12, «Ficou ótimo»): não mexer.** Os sete tons quentes só desta sala ficam.
 
 > **Sala 11 aprovada pelo Pedro em 25/12** («Ficou ótimo, só tenha certeza das escadas não estarem bugadas»). As escadas foram simuladas a 60, 30 e 20 quadros (ninguém preso, sem pulo); os três lances da rocha ficam menos íngremes (enigmista).

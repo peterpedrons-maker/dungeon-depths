@@ -6,6 +6,7 @@ import { lightEnv, type Emitter } from '../kit';
 import { configStore } from '../../story/config';
 import type { Room } from '../types';
 import type { Slot } from './kinds';
+import type { Corpo } from '../corpo';
 
 // quantas luzes por qualidade (Configurações → Imagem)
 export const BUDGET: Record<string, { pool: number }> = {
@@ -28,6 +29,7 @@ export const SHADOWS: Record<string, { n: number; size: number; pcf: boolean; ra
 export interface LightsCtx {
   readonly activeRooms: Set<number>;
   readonly body: THREE.Group<THREE.Object3DEventMap>;
+  readonly corpo: Corpo;
   budget: { pool: number; };
   readonly camera: THREE.PerspectiveCamera;
   readonly lightScale: () => number;
@@ -39,7 +41,7 @@ export interface LightsCtx {
   shadowCfg: { n: number; size: number; pcf: boolean; radius: number; room: number; perFrame: number; ao: number; };
   shadowsDirty: boolean;
   slots: Slot[];
-  sslots: (Slot & { fresh: boolean; lastBody: THREE.Vector3; lastDie: THREE.Vector3 })[];
+  sslots: (Slot & { fresh: boolean; lastBody: THREE.Vector3; lastDie: THREE.Vector3; pose?: number })[];
   readonly toW: (i: number, v: THREE.Vector3, out?: THREE.Vector3) => THREE.Vector3;
   readonly worldDie: THREE.Group<THREE.Object3DEventMap>;
   // (§239) as luzes da VIAGEM (a lanterna da cabine e o líquen do poço; posição no MUNDO): entram no mesmo rodízio das chamas das salas, sem
@@ -211,12 +213,13 @@ export function createLights(cx: LightsCtx) {
       // o mapa da sombra só é refeito quando precisa: luz recém-chegada, ou o jogador/o dado se mexeram perto dela (parado, custo zero)
       posW(sl.room, sl.em.pos, sl.light.position);
       const near = sl.light.position.distanceToSquared(cx.body.position) < 100 || sl.light.position.distanceToSquared(cx.worldDie.position) < 100;
-      const moved = near && (sl.lastBody.distanceToSquared(cx.body.position) > 0.0025 || sl.lastDie.distanceToSquared(cx.worldDie.position) > 0.0025);
+      const moved = near && (sl.pose !== cx.corpo.versao() || sl.lastBody.distanceToSquared(cx.body.position) > 0.0025 || sl.lastDie.distanceToSquared(cx.worldDie.position) > 0.0025);
       // (`mexe`: a sala avisa que alguém que ela move, um personagem, saiu do lugar; sem isto a sombra dele ficava parada na parede)
       if (sl.fresh || ((moved || sl.em.mexe) && (k - turn0 + SHADOW_POOL) % SHADOW_POOL < cx.shadowCfg.perFrame)) {
         sl.light.shadow.needsUpdate = true;
         sl.fresh = false;
         sl.em.mexe = false;
+        sl.pose = cx.corpo.versao();
         sl.lastBody.copy(cx.body.position);
         sl.lastDie.copy(cx.worldDie.position);
         cx.shadowsDirty = true;
