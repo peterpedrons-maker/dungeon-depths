@@ -149,7 +149,7 @@ export const QUARTO = DEMO ? 0 : Number(new URLSearchParams(location.search).get
 const ESTILOS_MEIO: Record<string, RoomBuilder> = { cap3: buildCap3Estilo, cap4: buildCap4Estilo, contador: buildContador, conto: buildContador, ecoconversa: buildEcoConversa, escrivao: buildEscrivaoDesenho, trailerfrase: buildTrailerFrase, agua: buildAguaEstilo, entao: buildEntaoLab, nao: buildNaoLab, abismo: buildAbismoLab };
 // (?vitrine=cap2: a SALA-QUADRO DE ESTILO do capítulo 2, rooms/cap2estilo.ts; fora do jogo, só para ver o visual: docs/cap2/arte.md)
 // (?vitrine=cap5, cap6, cap7, casafrase: as dos capítulos fundos, rooms/estilosFundo.ts; docs/cap5/arte.md e seguintes, docs/casa_frase.md)
-// (?ir=juiz: A SALA DO JUIZ, rooms/juizsala.ts; DESIGN.md §210: uma sala só, fora da planta e sem salvar)
+// (?ir=juizprova: A SALA DO JUIZ, rooms/juizsala.ts; DESIGN.md §210: uma sala só, fora da planta e sem salvar)
 // (A DEMO, §224: só a lista do jogo, e nela só o capítulo 1; as salas de teste, as vitrines e os outros capítulos ficam fora do pacote)
 // (a condição escrita por extenso, e não `DEMO`: o Vite a troca por `true`/`false` no próprio arquivo, antes de o Rollup decidir o que entra)
 export const BUILDERS: RoomBuilder[] = import.meta.env.MODE === 'demo' ? MAIN_BUILDERS() : JUIZ ? [buildJuizSala] : VITRINE ? [new URLSearchParams(location.search).get('vitrine') === 'cap2' ? buildCap2Estilo : ESTILOS_FUNDO[new URLSearchParams(location.search).get('vitrine') ?? ''] ?? ESTILOS_MEIO[new URLSearchParams(location.search).get('vitrine') ?? ''] ?? buildVitrine] : LAB ? [buildLab] : MAIN_BUILDERS();

@@ -1,0 +1,141 @@
+// OS LUGARES DAS CENAS DOS FINAIS que mais de um final usa: a parede lisa com ela por cima, a sala do Juiz e o Poço. Cada um é uma `Cena` do palco (base.ts), com liberdade de câmera; as salas
+// de verdade não se mexem. As medidas da parede são as da sala 3 do capítulo 7 (rooms/c7parede.ts): o alto da mureta a 3,1 m, a luz do Poço pelas costas de quem lê.
+import * as THREE from 'three';
+import { makeScribeRig } from '../scribeRig';
+import { shellGeo, smoothTexture, ZW } from '../rooms/cap7estilo';
+import { makeJuizSet } from '../rooms/juiz';
+import { buildVestibulo } from '../rooms/vestibulo';
+import { usePalette, worldUV } from '../fundo';
+import { makeCorpo } from '../corpo';
+import type { Ar, Palco, Quadro } from '../engine/finais';
+import type { ScribePose } from '../scribe';
+import { Cena, fazGiz, V } from './base';
+
+// ── os ares ──
+export const AR = {
+  juiz: { cor: 0x020203, perto: 18, longe: 66, luz: 0x8a8a92, forca: 0.3, paleta: 7 },
+  parede: { cor: 0x050506, perto: 14, longe: 44, luz: 0x9a9aa4, forca: 0.26, paleta: 7 },
+  preto: { cor: 0x000000, perto: 6, longe: 40, luz: 0x9a9aa4, forca: 0.3, paleta: 7 },
+} satisfies Record<string, Ar>;
+
+// ══ ELA ══ o corpo de sempre, com a chave no cinto. `poe` diz a pose a cada quadro
+export function fazEla(c: Cena, o: { vento?: number; contraluz?: boolean; chave?: boolean } = {}) {
+  const r = makeScribeRig({ fog: !o.contraluz, wind: o.vento ?? 0 });
+  r.setKey?.(o.chave ?? true);
+  c.g.add(r.group);
+  if (o.contraluz)
+    void r.ready.then(() =>
+      r.group.traverse((x) => {
+        // (como na abertura: contra o céu, o pano perde metade do brilho próprio e vira quase silhueta)
+        const m = (x as THREE.Mesh).material;
+        if (m instanceof THREE.MeshLambertMaterial && m.emissiveMap) m.emissiveIntensity = 0.12;
+      }),
+    );
+  return {
+    ...r,
+    pose(q: Quadro, p: ScribePose) {
+      r.animate(Math.max(1e-4, q.dt), q.t + 40, p);
+    },
+  };
+}
+
+// ══ A PAREDE LISA ══ (0;0;0) é o pé da parede, no meio; a parede olha para +z e ela está em cima, atrás da mureta. A luz do Poço vem de +z, de longe
+export const MURETA = 3.1;
+export const FRASE_Y = 1.62;
+export const LETRA = 0.36;
+export function lugarParede(palco: Palco, todas: Cena[], marca: string | null, o: { gente?: boolean } = {}) {
+  usePalette(7);
+  const c = new Cena(palco, todas);
+  const M = new THREE.MeshLambertMaterial({ map: smoothTexture(711, 176) });
+  const M2 = new THREE.MeshLambertMaterial({ map: smoothTexture(713, 150), color: 0x6a6a72 }); // (atrás dela, mais escuro: a figura solta-se)
+  const cx = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, m = M) => {
+    const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0).translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+    worldUV(g, 3);
+    const me = new THREE.Mesh(g, m);
+    me.receiveShadow = me.castShadow = true;
+    c.kit.add(me);
+    return me;
+  };
+  const face = cx(-6, 0, -0.43, 6, MURETA - 0.1, 0); // a parede, até o alto da mureta
+  cx(-6, MURETA - 0.1, -0.47, 6, MURETA, 0.05); // a capa dela
+  cx(-6, 0, -4.4, 6, MURETA - 0.8, -0.43, M2); // o chão lá de cima
+  cx(-6, 0, -5, 6, 10, -4.4, M2);
+  for (const s of [-1, 1]) cx(s < 0 ? -6.6 : 6, 0, -5, s < 0 ? -6 : 6.6, 10, 16, M2);
+  cx(-6.6, -0.4, -5, 6.6, 0, 16, M2);
+  // a frase, a giz, com a palavra dele
+  const frase = c.kit.inscribe({ words: ['voce', 'condenado', ...(marca ? [marca] : [null])], x: 0, y: FRASE_Y, z: 0.006, nx: 0, nz: 1, size: LETRA, age: 0.05, seed: 4711, chalk: true });
+  // a luz do Poço, das costas; e a que devolve o chão
+  const luz = c.kit.light(0.7, 4.7, 6.4, 0xf4f2ea, 88);
+  luz.range = 17;
+  luz.shadow = true;
+  const ela = fazEla(c);
+  ela.group.position.set(0.15, MURETA - 0.8, -0.62);
+  const giz = fazGiz();
+  c.g.add(giz);
+  // a sombra dele na parede: o corpo de sempre (corpo.ts), que ninguém vê, entre a luz e a pedra
+  const corpo = makeCorpo(new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide }));
+  const pe = new THREE.Group();
+  pe.add(corpo.malha);
+  pe.visible = o.gente ?? true;
+  c.g.add(pe);
+  pe.position.set(-0.75, 0, 2.6);
+  c.pronta();
+  return { c, face, frase, luz, ela, giz, corpo, pe, M, M2 };
+}
+export type LugarParede = ReturnType<typeof lugarParede>;
+// o giz na mão direita dela (a ponta para a frente e para baixo)
+const _p = V();
+export function gizNaMao(L: { c: Cena; ela: ReturnType<typeof fazEla>; giz: THREE.Group }) {
+  L.ela.hand.updateWorldMatrix(true, false);
+  L.giz.position.copy(L.c.g.worldToLocal(L.ela.hand.getWorldPosition(_p)));
+  L.giz.position.y -= 0.045;
+  L.giz.rotation.set(1.15, 0.3, 0);
+}
+
+// ══ A SALA DO JUIZ ══ a concha e a cátedra aprovadas (rooms/juiz.ts); as marcas acendem e apagam quando o plano manda
+export function lugarJuiz(palco: Palco, todas: Cena[]) {
+  usePalette(7);
+  const c = new Cena(palco, todas);
+  const S = new THREE.MeshLambertMaterial({ map: smoothTexture(701, 150), side: THREE.DoubleSide });
+  const chao = new THREE.PlaneGeometry(70, 50).rotateX(-Math.PI / 2).translate(0, 0, ZW + 24.5);
+  worldUV(chao, 3);
+  c.kit.add(new THREE.Mesh(chao, S));
+  c.kit.add(new THREE.Mesh(shellGeo(), S));
+  const set = makeJuizSet(c.kit, { ela: false });
+  const [conf, boato] = set.marks;
+  // a luz de cada marca na pedra em volta
+  const lc = c.kit.light(-5.9, 4.9, -8.4, 0xffc870, 0);
+  const lb = c.kit.light(5.9, 4.9, -8.4, 0xffc870, 0);
+  lc.range = lb.range = 9;
+  c.pronta();
+  return {
+    c,
+    set,
+    conf,
+    boato,
+    // `sopro` 0..1: a luz marfim do assento; `luz` a do Poço; `ecos` 0..1 à vista
+    anda(q: Quadro, o: { sopro?: number; luz?: number; ecos?: number; fala?: number } = {}) {
+      set.update(q.dt, q.t + 20, { E: -1, breath: o.sopro ?? 0.2, puff: 0, luz: o.luz ?? 1, ecos: o.ecos ?? 1, snap: true });
+      lc.intensity = 30 * conf.level();
+      lb.intensity = 30 * boato.level();
+    },
+  };
+}
+
+// ══ O POÇO ══ a sala 1 do jogo e a boca lá em cima (rooms/vestibulo.ts), com ela na mureta. Os olhos dele e os enquadramentos são os da abertura (engine/opening.ts)
+const RIM_OUT = 1.63;
+export function lugarPoco(palco: Palco, todas: Cena[], o: { ela?: boolean } = {}) {
+  const c = new Cena(palco, todas);
+  const sala = palco.monta((ctx) => buildVestibulo(ctx, 1));
+  palco.grupo.remove(sala.group);
+  c.g.add(sala.group);
+  const ela = o.ela === false ? null : fazEla(c, { vento: 0.7, contraluz: true });
+  const W = sala.wellTop!.clone();
+  const sh = sala.shaft!.clone().setY(sala.shaft!.y - 2.5);
+  if (ela) {
+    ela.group.position.set(W.x, W.y, W.z + RIM_OUT + 0.12);
+    ela.group.rotation.y = Math.PI;
+  }
+  const ar: Ar = { cor: new THREE.Color(sala.fog.color).getHex(), perto: sala.fog.near, longe: sala.fog.far, luz: sala.ambient.color, forca: sala.ambient.intensity, paleta: 1 };
+  return { c, sala, ela, W, sh, ar, olhos: V(sh.x + 0.1, 1.6, sh.z - 0.45), press: 0.11 };
+}

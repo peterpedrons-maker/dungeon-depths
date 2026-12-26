@@ -31,6 +31,8 @@ import { reports } from '../story/relatorios';
 import { configStore } from '../story/config';
 import { saves } from '../story/save';
 import { createMetades } from './engine/metades';
+import { convsFromMarcos } from '../story/conversas';
+import { createFinais } from './engine/finais';
 import { createViagem } from './engine/viagem';
 import { layoutWorld, setWorld } from '../story/worldmap';
 import type { SketchKind } from './sketch';
@@ -81,7 +83,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     get altarTick() { return altarTick; }, get empresta() { return empresta; }, get emprestimo() { return emprestimo; }, get emprestimoTick() { return emprestimoTick; }, get ambient() { return ambient; }, get ambientSound() { return ambientSound; },
     get animFrom() { return animFrom; }, get animT() { return animT; }, set animT(v) { animT = v; }, get animTo() { return animTo; },
     get realWorld() { return realWorld; }, get mapaCru() { return mapaCru; }, get montaSala() { return montaSala; }, get desmontaSala() { return desmontaSala; }, get ligaTudo() { return ligaTudo; }, get ehFantasma() { return ehFantasma; },
-    get chaoViagem() { return viagem.chao; }, get viagemTick() { return viagem.tick; }, get viagemParte() { return viagem.parte; }, get viagemCabine() { return viagem.parteDaCabine; }, get showCard() { return showCard; }, get cardLeft() { return cardLeft; }, get viagemEstado() { return viagem.estado; }, get viagemFechada() { return viagem.fechada; }, get luzesViagem() { return viagem.luzes; },
+    get finais() { return finais; }, get chaoViagem() { return viagem.chao; }, get viagemTick() { return viagem.tick; }, get viagemParte() { return viagem.parte; }, get viagemCabine() { return viagem.parteDaCabine; }, get showCard() { return showCard; }, get cardLeft() { return cardLeft; }, get viagemEstado() { return viagem.estado; }, get viagemFechada() { return viagem.fechada; }, get luzesViagem() { return () => finais.luzes() ?? viagem.luzes(); },
     get memNaChegada() { return memNaChegada; }, get filaDaPlaca() { return filaDaPlaca; }, get trocaAgora() { return metades.agora; }, get trocando() { return metades.trocando; }, get trocaPasso() { return metades.passo; }, get viajarTeste() { return viajarTeste; }, get foraDaMetade() { return foraDaMetade; },
     get announced() { return announced; }, get applyActive() { return applyActive; }, get applyFace() { return applyFace; },
     get arcTo() { return arcTo; }, get autoWalk() { return autoWalk; }, set autoWalk(v) { autoWalk = v; }, get begin() { return begin; },
@@ -775,7 +777,19 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   let stageK = progress.stage(); // suavizado: a mudança acontece ao longo de alguns segundos
   let inscGlow = 0;
   let outsideAtmo = false; // abertura: os planos de FORA do poço têm o próprio ar (névoa pálida da madrugada, mais luz)
+  let arDaCena: import('./engine/finais').Ar | null = null; // (os finais) o ar do plano à vista, no lugar do da sala
   const blendAtmosphere = (dt: number, snap = false) => {
+    if (arDaCena) {
+      const f = scene.fog as THREE.Fog;
+      f.color.setHex(arDaCena.cor);
+      f.near = arDaCena.perto;
+      f.far = arDaCena.longe;
+      ambient.color.setHex(arDaCena.luz);
+      ambient.intensity = arDaCena.forca;
+      fogColor = '#' + f.color.getHexString();
+      postMat.uniforms.uEdgeFog.value.set(f.near + 1, f.far * 0.85, 1);
+      return;
+    }
     if (outsideAtmo) {
       const f = scene.fog as THREE.Fog;
       // A NEBLINA (pedido do Pedro, DESIGN.md §99): clara e fechada, como em Silent Hill. A 8 m já não se vê nada: nem ruína, nem torre, nem
@@ -1030,6 +1044,24 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     cartao: (n) => showCard(n, 'open'),
     visita: (n) => diary.visitRoom(n),
   });
+  // ── OS FINAIS (engine/finais.ts; docs/cap7/textos.md §5): a parede lisa pede, a cena corre plano a plano ──
+  const finais = createFinais({
+    rooms, places, scene, camera, sfx, fadeMat, fadeQuad,
+    get curRoom() { return curRoom; },
+    get cineCam() { return cineCam; }, set cineCam(v) { cineCam = v; },
+    get fovCine() { return fovCine; }, set fovCine(v) { fovCine = v; },
+    get holds() { return holds; }, set holds(v) { holds = v; },
+    get saveIn() { return saveIn; }, set saveIn(v) { saveIn = v; },
+    get roomSkip() { return roomSkip; }, set roomSkip(v) { roomSkip = v; },
+    say: (g, o) => saySay(g, o),
+    makeCtx: (i) => makeCtx(i),
+    saveGame: (f) => saveGame(f),
+    get ar() { return arDaCena; }, set ar(v) { arDaCena = v; },
+    get palMix() { return palMix; }, set palMix(v) { palMix = v; },
+    get semMao() { return devNoHud; }, set semMao(v) { devNoHud = v; },
+    poeAr: () => (blendAtmosphere(0, true), shapeLight()),
+    renderer,
+  });
   // nas CENAS o jogador não olha em volta (a câmera é da cena) e a mira some: abertura, o dado falando no centro, cenas travadas, o caderno achado
   const lookLocked = () => pinned || holds > 0 || intro !== null || camTween !== null || dieCine > 0.5 || ui.bookCall() || gemFx.active() || altar !== null || passage !== null;
   let cineWas: boolean | null = null; // (null: avisa a interface já no 1º quadro)
@@ -1052,6 +1084,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     // (§209) o alçapão do atalho aberto: o mapa do caderno ganha a ligação
     // (§284) a tampa do atalho da s1 do capítulo 5: salva como uma porta que abriu
     if (f === 'atalho5') saveIn = Math.min(saveIn, 1.4);
+    if (f === 'juiz7' || f === 'parede7') diary.hearParts(convsFromMarcos((m) => m === f)); // (cap. 7: o que ele leu fica nas Conversas)
     if (f === 'alcapao' && PLANTA_ON && (DEMO || new URLSearchParams(location.search).get('demo') !== 'mapa')) setWorld(realWorld());
   };
 

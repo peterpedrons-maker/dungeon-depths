@@ -84,9 +84,16 @@ export interface VCena {
 export type Vivo = (t: number, passo: number) => VCena;
 
 // (o grão do giz de cada pixel, calculado uma vez por tamanho de tela: o tom do traço, −9 = falha; o do cheio; e o limiar do cheio)
-let GRAO: { W: number; H: number; tr: Int8Array; ch: Int8Array; li: Float32Array; ld: Float32Array; po: Uint8Array } | null = null;
+interface Grao { W: number; H: number; tr: Int8Array; ch: Int8Array; li: Float32Array; ld: Float32Array; po: Uint8Array }
+let GRAO: Grao | null = null;
+// (os murais dos créditos, ui/final/mural.ts, pintam cada pessoa numa folha pequena: guardam-se `n` tamanhos; nos filmes, um só)
+let GRAOS: Grao[] = [];
+let quantosGraos = 1;
+export const guardaGraos = (n: number) => { quantosGraos = n; if (n < 2) { GRAOS = []; GRAO = null; } };
 const grao = (W: number, H: number) => {
   if (GRAO && GRAO.W === W && GRAO.H === H) return GRAO;
+  const ja = GRAOS.find((q) => q.W === W && q.H === H);
+  if (ja) return (GRAO = ja);
   const n = W * H;
   const G = { W, H, tr: new Int8Array(n), ch: new Int8Array(n), li: new Float32Array(n), ld: new Float32Array(n), po: new Uint8Array(n) };
   for (let y = 0, i = 0; y < H; y++)
@@ -100,6 +107,7 @@ const grao = (W: number, H: number) => {
       const h2 = hash(x * 31, y * 17);
       G.po[i] = h2 < 0.0125 ? 1 : h2 < 0.05 ? 2 : 0;
     }
+  if (quantosGraos > 1) GRAOS = [...GRAOS.slice(1 - quantosGraos), G];
   return (GRAO = G);
 };
 

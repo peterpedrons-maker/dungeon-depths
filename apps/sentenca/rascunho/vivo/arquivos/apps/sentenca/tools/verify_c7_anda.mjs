@@ -50,6 +50,11 @@ const anda = async (rota, nome) => {
     );
     ok(res.d < 0.6 && (y === undefined || Math.abs(res.p.pes - y) < 0.05), `${nome}: ${r + 1}ª sala (${x}; ${z}), pés ${res.p.pes.toFixed(2)}, falta ${res.d.toFixed(2)} m, ${res.s.toFixed(1)} s`);
     if (FOTOS) await page.screenshot({ path: `${FOTOS}/${nome}_${r}_${x}_${z}.png`, timeout: 120000 });
+    // na sala do Juiz, a parede do poente só se abre depois das sete linhas (c7juizArte.ts): ele fica ao pé da luz até lá
+    if (nome === 'ida' && r === 1 && x === 3.4) {
+      const abriu = await page.waitForFunction(() => window.__juiz7?.aberta(), null, { timeout: 240000, polling: 500 }).then(() => true, () => false);
+      ok(abriu, 'as sete linhas passaram e a parede abriu-se');
+    }
     if (res.d >= 0.6) return;
   }
 };

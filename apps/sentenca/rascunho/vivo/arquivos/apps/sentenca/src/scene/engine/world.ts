@@ -221,7 +221,7 @@ export function createWorld(cx: WorldCtx) {
     cx.rooms[i] = room;
     marcaEstado0(i, room); // (L3, DESIGN.md §159) o estado do começo, para conferir o recomeçar depois de uma recusa
     cx.lutFor(room.chapter ?? 1); // (a paleta do capítulo já fica pronta no carregamento: nada de engasgo ao cruzar de um capítulo para o outro)
-    if (room.chapter === 6 && room.paleta) cx.lutFor(room.paleta(0, 0, 0).de); // (a s12 tem uns tons só dela)
+    if ((room.chapter === 6 || room.chapter === 7) && room.paleta) cx.lutFor(room.paleta(0, 0, 0).de); // (a s12 tem uns tons só dela)
     autosDa(room, i);
   };
   // DESMONTAR UMA SALA: sai da cena, solta o que é dela e deixa o fantasma no lugar

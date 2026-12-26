@@ -41,7 +41,7 @@ export const CAP7 = DEMO ? false : CAP6 && Q.get('cap7') === '1';
 // numa sala. Um jogo de teste que não grava nada no aparelho)
 // (DESIGN.md §210) A SALA DO JUIZ (?ir=juiz, rooms/juizsala.ts): o corredor que se desfaz, o branco, o escuro e a revelação do Juiz, numa sala só,
 // FORA da planta (o capítulo 7 ainda não tem mapa: CLAUDE.md, «o mapa vem antes»). Um jogo de teste: nada gravado, nenhum furo, gema ou salvo
-export const JUIZ = DEMO ? false : Q.get('ir') === 'juiz';
+export const JUIZ = DEMO ? false : Q.get('ir') === 'juizprova'; // (era ?ir=juiz: o nome ficou para a sala de verdade, a s2 do capítulo 7)
 export const IR = DEMO ? null : CAP3 && !JUIZ ? (Q.get('ir') ?? '').trim().toLowerCase() || null : null;
 export const PLANTA_ON = DEMO ? true : !Q.has('lab') && !Q.has('vitrine') && !JUIZ && Q.get('planta') !== '0';
 

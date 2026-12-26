@@ -1,5 +1,5 @@
 // CAPÍTULO 7 · SALA 1 · A DESCIDA (docs/cap7/planta.md): sem puzzle. O patamar com a coluna de luz do furo do UM ao lado, a ida de 59 m de costas para ela, a meia volta e a volta,
-// que chega por baixo dela. Forma simples do motor: o chão, os degraus, o que barra e o que segura o dado. A arte (a Casa que se lembra e se desfaz em frase) é do cenógrafo.
+// que chega por baixo dela. Aqui ficam a planta, o que barra e o que segura o dado; o que se vê (a Casa que se lembra e se desfaz em frase): c7descidaArte.ts; o Contador e o Escrivão: c7descidaCena.ts.
 import * as THREE from 'three';
 import { buildEntrance, CORRIDOR, DW, entryFrame, Kit } from '../kit';
 import { ST } from '../arch';
@@ -7,6 +7,9 @@ import { usePalette } from '../fundo';
 import { Batch } from '../peso';
 import { solido } from './c4kit';
 import { comeca6, TEMA6 } from './c6kit';
+import { arteDescida7, pedra7 } from './c7descidaArte';
+import { cenaDescida7 } from './c7descidaCena';
+import { brancoEm } from './c7escrita';
 import { NOMES7 } from './c7nomes';
 import type { Box, Ctx, Rect, Room } from '../types';
 import { T } from '../../i18n';
@@ -40,23 +43,20 @@ export function pisoDaDescida(x: number, z: number) {
   return z >= W.z1 ? FUNDO : degrau((z - W.z0) / LW, W.degraus, MEIO, FUNDO);
 }
 
-export function buildC7Descida(_ctx: Ctx): Room {
+export function buildC7Descida(ctx: Ctx): Room {
   comeca6();
   const kit = new Kit(TEMA6);
-  const PALETA = { de: usePalette(7), para: 7, k: 0 };
+  usePalette(7);
+  const PALETA = { de: usePalette(71), para: 7, k: 0 }; // (a Casa lembra-se em cores, cada vez menos)
   const M = new THREE.MeshLambertMaterial({ color: 0x8a8890 });
-  const B = new Batch();
+  const B = new Batch(); // (só as caixas em que se bate: a pedra que se vê é a da arte)
   const boxes: Box[] = [];
   const rects: Rect[] = [];
+  let abre = 0; // (o tempo dentro da sala, até o cartão)
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
   const E = 0.6;
   // o patamar (com o furo da luz) e a alcova
   const [lx, lz, lr] = [SALA.luz.p[0], SALA.luz.p[1], SALA.luz.r];
-  const forma = new THREE.Shape([[PX0, PZ0], [PX1, PZ0], [PX1, PZ1], [SALA.alcova[2], PZ1], [SALA.alcova[2], SALA.alcova[3]], [PX0, SALA.alcova[3]]].map(([x, z]) => new THREE.Vector2(x, -z)));
-  forma.holes.push(new THREE.Path().absarc(lx, -lz, lr, 0, Math.PI * 2, true));
-  const chao = new THREE.Mesh(new THREE.ShapeGeometry(forma, 32), M);
-  chao.rotation.x = -Math.PI / 2;
-  kit.add(chao);
   const H = SALA.alto;
   solido(B, M, boxes, rects, PX0 - E, 0, PZ0 - 1, PX0, H, SALA.alcova[3] + E); // o oeste
   solido(B, M, boxes, rects, PX0, 0, SALA.alcova[3], SALA.alcova[2], H, SALA.alcova[3] + E); // o fundo da alcova
@@ -66,7 +66,7 @@ export function buildC7Descida(_ctx: Ctx): Room {
   solido(B, M, boxes, [], I.x[0], SALA.teto, PZ0 - 1, PX1, H, PZ0); // por cima da boca
   solido(B, M, boxes, [], PX0 - E, H, PZ0 - 1, PX1 + E, H + 0.3, SALA.alcova[3] + E);
   rects.push([lx - lr, lz - lr * 0.42, lx + lr, lz + lr * 0.42], [lx - lr * 0.8, lz - lr * 0.8, lx + lr * 0.8, lz + lr * 0.8], [lx - lr * 0.42, lz - lr, lx + lr * 0.42, lz + lr]); // o furo: não se cai nele
-  const entrance = buildEntrance(kit, { x0: -DW - 0.5, x1: PX1, z: PZ1, h: H, wallMat: M, uvScale: ST, thick: 0.45, frame: entryFrame('F', 0, -DW - 0.5, PX1, PZ0, PZ1) });
+  const entrance = buildEntrance(kit, { x0: -DW - 0.5, x1: PX1, z: PZ1, h: 6, wallMat: pedra7(), uvScale: ST, thick: 0.45, frame: entryFrame('F', 0, -DW - 0.5, PX1, PZ0, PZ1) });
   // os dois lances: os degraus, as paredes e o teto em rampa
   const caixa = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) => B.stone(x1 - x0, y1 - y0, z1 - z0, M, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
   const lance = (x0: number, x1: number, z0: number, z1: number, n: number, y0: number, y1: number) => {
@@ -104,11 +104,13 @@ export function buildC7Descida(_ctx: Ctx): Room {
   solido(B, M, boxes, [], W.x[0] - E, FUNDO + SALA.teto, W.z1, W.x[1] + E, FUNDO + SALA.teto + 0.3, Z_SAI);
   // o que barra o jogador fora do caminho (em planta os dois lances não se cruzam: basta o desenho do chão)
   rects.push([I.x[1], I.z1 - 5, I.x[1] + E, PZ0], [W.x[1], I.z1, I.x[0], PZ0 - 0.9], [W.x[0] - E, mz0 - E, W.x[0], Z_SAI], [mx0 - E, mz0 - E, mx1 + E, mz0]);
-  // luz de trabalho (a de verdade é do cenógrafo)
-  kit.light(lx, 6, lz, 0xf4f2e8, 60).shadow = false;
-  for (let i = 0; i < 6; i++) kit.light(2, pisoDaDescida(2, I.z0 - LI * ((i + 0.5) / 6)) + 3.4, I.z0 - LI * ((i + 0.5) / 6), 0xe8e4da, 14).shadow = false;
-  for (let i = 0; i < 4; i++) kit.light(-5.05, pisoDaDescida(-5.05, W.z0 + LW * ((i + 0.5) / 4)) + 3.4, W.z0 + LW * ((i + 0.5) / 4), 0xe2e2e8, 14).shadow = false;
-  B.flush(kit);
+  const arte = arteDescida7(kit, ctx, { ...SALA, sai: Z_SAI, piso: pisoDaDescida }, boxes, rects);
+  const cena = cenaDescida7(kit, ctx, { muro: { x: PX1, z0: -3.6 }, mureta: V((I.x[0] + I.x[1]) / 2, 6.02, PZ1 + 0.22), piso: pisoDaDescida, onde: arte.onde });
+  if (ctx.flag('juiz7')) arte.soltaTudo();
+  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__descida7 = { arte, cena }; // (os testes)
+  const AR = { fog: { color: '#0a0a0c', near: 14, far: 44 }, ambient: { color: 0xa2a2a8, intensity: 0.8 } };
+  let veu = 0;
+  const VEU: [number, number, number, number] = [1, 1, 1, 0];
   kit.bake();
 
   return {
@@ -132,8 +134,9 @@ export function buildC7Descida(_ctx: Ctx): Room {
     paleta: () => PALETA,
     start: V(0, 0, -1.2),
     startYaw: 0,
-    fog: { color: '#0a0a0c', near: 20, far: 60 },
-    ambient: { color: 0xa2a2a8, intensity: 1.2 },
+    fog: AR.fog,
+    ambient: AR.ambient,
+    veu: () => (veu > 0.002 ? ((VEU[3] = veu), VEU) : null),
     boxes: [...boxes, ...kit.boxes],
     surfaceAt: () => 'stone',
     eco: true,
@@ -154,10 +157,27 @@ export function buildC7Descida(_ctx: Ctx): Room {
     semPergunta: () => true,
     update(dt, t) {
       kit.tick(dt, t);
+      arte.update(dt, t);
+      cena.update(dt, t);
+      const p = ctx.player.pos;
+      const q = arte.onde(p.x, p.z);
+      // a cor acaba com a ida; o ar fecha-se um pouco lá dentro; e, no fim da volta, o branco (a conta segue na garganta do Juiz)
+      const u = q === 'patamar' ? 0 : q === 'ida' ? (I.z0 - p.z) / LI : 1;
+      PALETA.k = Math.max(0, Math.min(1, (u - 0.45) / 0.5));
+      const f = Math.min(1, u * 8);
+      AR.fog.near = 14 - 6 * f;
+      AR.fog.far = 44 - 6 * f;
+      AR.ambient.intensity = 0.8 - 0.2 * f;
+      veu = ctx.here() && q === 'volta' && !ctx.flag('juiz7') ? brancoEm(lz - p.z) : 0;
+      // o cartão do capítulo, uns 6 s depois de ele entrar (docs/cap7/textos.md §1)
+      if (!ctx.flag('cap7abre') && ctx.here() && !ctx.paused() && (abre += dt) > 6) {
+        ctx.milestone('cap7abre');
+        ctx.cartao(7, 'open');
+      }
     },
     reset() {},
     isSolved: () => true,
-    skip() {},
+    skip: () => arte.soltaTudo(),
     dispose() {},
   };
 }

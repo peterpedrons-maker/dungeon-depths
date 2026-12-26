@@ -1,13 +1,13 @@
 // CAPÍTULO 7 · SALA 2 · O JUIZ (docs/cap7/planta.md). O (0;0) é o meio da luz do Poço e o -z é o sul do mundo, o rumo da cátedra: as mesmas coordenadas de juizsala.ts (?ir=juiz,
 // DESIGN.md §210). A garganta (z 26,15 a 10) é onde tudo fica branco e depois escuro; a concha vai de z 10 a -14; a parede do oeste do mundo (x +23) abre depois das sete linhas.
-// Forma simples do motor: o chão, o que barra e as passagens. A concha, a cátedra e a revelação entram com o cenógrafo.
+// Aqui ficam a planta, o que barra e as passagens; o que se vê e a cena das sete linhas: c7juizArte.ts.
 import * as THREE from 'three';
 import { CORRIDOR, Kit } from '../kit';
-import { floorPlane, ST } from '../arch';
 import { usePalette } from '../fundo';
 import { Batch } from '../peso';
 import { solido } from './c4kit';
 import { comeca6, TEMA6 } from './c6kit';
+import { arteJuiz7, BOCA7 } from './c7juizArte';
 import { NOMES7 } from './c7nomes';
 import type { Box, Ctx, Rect, Room } from '../types';
 import { T } from '../../i18n';
@@ -26,14 +26,11 @@ export function buildC7Juiz(ctx: Ctx): Room {
   const kit = new Kit(TEMA6);
   const PALETA = { de: usePalette(7), para: 7, k: 0 };
   const M = new THREE.MeshLambertMaterial({ color: 0x9a98a0 });
-  const B = new Batch();
+  const B = new Batch(); // (só as caixas: a pedra que se vê é a da arte)
   const boxes: Box[] = [];
   const rects: Rect[] = [];
   const { garganta: G, concha: C, saida: S } = SALA;
   const E = 0.6;
-  kit.add(floorPlane(-C.x, C.x, C.z0, C.z1, 0, M, 2 * ST));
-  kit.add(floorPlane(-G.meia, G.meia, C.z1, G.z1, 0, M, 2 * ST));
-  kit.add(floorPlane(C.x, C.x + CORRIDOR, -S.meia, S.meia, 0, M, 2 * ST));
   for (const s of [-1, 1]) {
     solido(B, M, boxes, rects, s < 0 ? -G.meia - E : G.meia, 0, C.z1, s < 0 ? -G.meia : G.meia + E, 5.4, G.z1);
     solido(B, M, boxes, rects, s < 0 ? -C.x - E : G.meia, 0, C.z1, s < 0 ? -G.meia : C.x + E, 12, C.z1 + E);
@@ -42,10 +39,14 @@ export function buildC7Juiz(ctx: Ctx): Room {
   }
   solido(B, M, boxes, rects, -C.x - E, 0, C.z0 - E, C.x + E, 12, C.z0);
   solido(B, M, boxes, rects, -C.x - E, 0, C.z0, -C.x, 12, C.z1);
-  kit.light(0, 9, 0, 0xf4f2e8, 90).shadow = false;
-  B.flush(kit);
+  const arte = arteJuiz7(kit, ctx, boxes, rects);
   kit.bake();
-  void ctx;
+  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__juiz7 = arte; // (os testes)
+  // a boca do lado, enquanto é parede
+  const PAREDE: Box = { min: new THREE.Vector3(BOCA7.x - 3.2, 0, -S.meia), max: new THREE.Vector3(BOCA7.x + E, 12, S.meia) };
+  const fechada = PAREDE.max.y;
+  boxes.push(PAREDE);
+  const ROOM_AR = { fog: { color: '#020203', near: 18, far: 66 }, ambient: { color: 0x8a8a92, intensity: 0.34 } };
 
   return {
     chapter: 7,
@@ -66,8 +67,12 @@ export function buildC7Juiz(ctx: Ctx): Room {
     paleta: () => PALETA,
     start: new THREE.Vector3(0, 0, G.z1 - 0.6),
     startYaw: 0,
-    fog: { color: '#0a0a0c', near: 24, far: 70 },
-    ambient: { color: 0xa2a2a8, intensity: 1.2 },
+    fog: ROOM_AR.fog,
+    ambient: ROOM_AR.ambient,
+    ritmo: arte.ritmo,
+    veu: arte.veu,
+    ambience: { size: () => 1, quiet: true },
+    vistaSeguinte: arte.aberta,
     boxes: [...boxes, ...kit.boxes],
     surfaceAt: () => 'stone',
     eco: true,
@@ -75,17 +80,36 @@ export function buildC7Juiz(ctx: Ctx): Room {
     riscaveis: () => [],
     interactables: [],
     rects: () => [...rects, ...kit.rects],
-    clampDie() {},
+    clampPlayer(p) {
+      const q = arte.prende(p.x, p.z, 0.3);
+      if (q) [p.x, p.z] = q;
+    },
+    clampDie(p, v, k, R) {
+      if (p.y < R) {
+        p.y = R;
+        if (v.y < 0) v.y = -v.y * k;
+      }
+      if (p.z > C.z1 || (p.x > BOCA7.x - 0.4 && arte.aberta())) return;
+      const q = arte.prende(p.x, p.z, R);
+      if (!q) return;
+      [p.x, p.z] = q;
+      const vn = v.x * q[2] + v.z * q[3];
+      if (vn < 0) (v.x -= (1 + k) * vn * q[2]), (v.z -= (1 + k) * vn * q[3]);
+    },
     groundY: () => 0,
     dieFloor: () => 0,
     holdsDie: () => false,
     semPergunta: () => true,
     update(dt, t) {
       kit.tick(dt, t);
+      arte.update(dt, t);
+      arte.ar(ROOM_AR);
+      PAREDE.max.y = arte.aberta() ? -1 : fechada;
+      PAREDE.min.y = arte.aberta() ? -2 : 0;
     },
     reset() {},
     isSolved: () => true,
-    skip() {},
+    skip: () => arte.pronto(),
     dispose() {},
   };
 }

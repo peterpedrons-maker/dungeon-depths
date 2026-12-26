@@ -199,5 +199,29 @@ tem(6, `nomes das salas em três idiomas${semNome6.length ? ` (faltam: ${semNome
 if (CAP6_ABERTO) conta(6, 'salas na planta', salas6.length, 15);
 else console.log(`  (capítulo 6 em feitura, atrás de ?cap6=1: ${salas6.length} de 15 salas; destas, ${falta6} coisas do orçamento por fazer)`);
 
+// ── o capítulo 7 (docs/cap7/planta.md), atrás de `?cap7=1`: três salas, nenhum puzzle, dois achados e quatro finais; a conta passa a obrigatória quando a chave sair
+const CAP7_ABERTO = !/export const CAP7 = [^\n]*Q\.get\('cap7'\) === '1'/.test(le('scene/plan.ts'));
+const le7 = (f) => { try { return le(f); } catch { return ''; } };
+const [D7, J7, P7] = ['c7descida', 'c7juiz', 'c7parede'].map((n) => le7(`scene/rooms/${n}.ts`) + le7(`scene/rooms/${n}Arte.ts`));
+const planos = (id) => (le7(`scene/finais/${id}.ts`).match(/quadro(\(|:)|entra(\(|:)/g) ?? []).length;
+let falta7 = 0;
+for (const [nome, c] of [
+  ['o cartão de abertura (s1)', /cartao\(7, 'open'\)/.test(D7)],
+  ['o Contador conta os passos e para (s1)', /contou7/.test(D7)],
+  ['o Escrivão na mureta, contra a luz (s1)', /mureta7/.test(D7)],
+  ['o achado de PRENDER (s1)', /prender/.test(D7)],
+  ['o achado de LEI (s1)', /['"]lei['"]/.test(D7)],
+  ['as sete linhas passam diante do Juiz (s2)', /C7_LINHAS/.test(J7) && /juiz7/.test(J7)],
+  ['a escrita na parede lisa pede um final (s3)', /ctx\.fim\?*\.*\(/.test(P7)],
+  ['a mão dela na pergunta (s3)', /pergunta7/.test(P7)],
+  ...[['conf', 'Cumprir'], ['nao', 'Absolver'], ['denovo', 'Repetir'], ['lancar', 'o secreto']].map(([id, n]) => [`o final «${n}», com a cena dele`, planos(id) > 4]),
+  ['os créditos e o último glifo', /C7_ULTIMO/.test(le7('ui/final/FinalScreen.tsx'))],
+  ['as Conversas do capítulo e dos finais', /'fim-lancar'/.test(le('story/conversas.ts'))],
+]) {
+  if (c || CAP7_ABERTO) tem(7, nome, c);
+  else { falta7++; console.log(`· cap. 7 · falta fazer: ${nome}`); }
+}
+if (!CAP7_ABERTO) console.log(`  (capítulo 7 em feitura, atrás de ?cap7=1; ${falta7} coisas do orçamento por fazer)`);
+
 console.log(falhou ? `\n${falhou} coisa(s) do orçamento faltando` : '\nO orçamento dos capítulos publicados está inteiro.');
 process.exit(falhou ? 1 : 0);

@@ -204,6 +204,7 @@ export interface FrameCtx {
   readonly passageSkippable: () => boolean;
   readonly passageTick: (dt: number) => void;
   readonly viagemTick: (dt: number) => void; // (§239)
+  readonly finais: { tick(dt: number, t: number): void; noPalco(): boolean };
   readonly viagemFechada: () => boolean; // (§239) a cabine dentro do poço fechado: nenhuma sala precisa ser desenhada
   readonly passRoll: number;
   pickup: (() => void) | null;
@@ -451,7 +452,7 @@ export function createFrame(cx: FrameCtx) {
     for (const c of connectors) if (c.from === cx.curRoom) for (const k of c.see) seeing.add(k);
     // (§239) dentro do poço da viagem só o poço aparece: as salas (a de partida saindo, a de chegada entrando) ficam fora da vista, e a placa
     // desenha pouco enquanto a troca trabalha
-    if (cx.viagemFechada()) {
+    if (cx.viagemFechada() || cx.finais.noPalco()) {
       activeRooms.forEach((i) => setCulled(i, true));
       return;
     }
@@ -650,6 +651,7 @@ export function createFrame(cx: FrameCtx) {
     camera.position.set(pos.x + shX * Math.cos(cx.yaw), pos.y + bobY - cx.introDrop + shY, pos.z - shX * Math.sin(cx.yaw));
     camera.rotation.set(cx.pitch + shR, cx.yaw, cx.introRoll + cx.passRoll + shR * 0.6);
     cx.painel.frame(dt); // (§184, ?painel=1) a câmera desliza até a lousa-painel e volta
+    cx.finais.tick(dt, cx.t); // (os finais do jogo: a câmera, o véu e o palco)
     if (cx.cineCam && !cx.benchCam) {
       // câmera de cinema (cena da abertura): solta do jogador
       camera.position.copy(cx.cineCam.pos);

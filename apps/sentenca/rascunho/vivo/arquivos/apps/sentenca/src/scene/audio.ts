@@ -3413,6 +3413,8 @@ export class Sfx {
   // ── AS HISTÓRIAS DO CONTADOR (story/conto.ts; docs/cap4/som.md, «Os filmes do Contador») ──
   // As portas são as do prólogo (o mundo calado, a faixa 'pro', a saída `proOut`, o giz e o fogo da parede em `prologoCena`); a música é de cada uma
   // (musicConto.ts), chamada por DEIXAS: o ato ('quadro') e os sons de dentro dos planos, que entram por `proFx`. Nada aqui tem relógio próprio
+  // OS FINAIS (engine/finais.ts): `k` = 'comeca', o nome do plano ou um som de dentro dele, 'creditos'. (O sonoplasta veste)
+  final?(id: 'conf' | 'nao' | 'denovo' | 'lancar', k: string, v: number): void;
   conto(n: 1 | 2 | 3 | 4 | 5, ev: ProEvento, k = 0) {
     if (ev === 'prepara' || ev === 'achado') {
       if (this.contoN !== n) {
@@ -3443,6 +3445,13 @@ export class Sfx {
     if (ev === 'pular') this.contoSolta(0.5, 0, true);
     if (ev === 'fim') {
       this.contoSolta(0.6); // (o último acorde não: ele acaba de soar sozinho, já com a cidade de volta)
+      if (this.contoN === 5 && this.ac) {
+        // (a 5ª acaba numa nota só, que leva uns 8 s a apagar-se: a Casa, a rajada e a gota, vencidas durante o filme, esperam por ela)
+        const t = this.ac.currentTime + 7;
+        this.nextBreath = Math.max(this.nextBreath, t + 12);
+        this.nextGust = Math.max(this.nextGust, t + 4);
+        this.nextDrip = Math.max(this.nextDrip, t);
+      }
       this.contoN = 0;
       this.contoInst(false);
     }
@@ -3804,7 +3813,7 @@ export class Sfx {
       // a sombra: três passos de qualquer pessoa, atrás de nós, abafados; e o braço dela não se ouve
       case 'c5sombra': [1.65, 2.6, 3.56].forEach((t, i) => s(i % 2 ? 'step_stone_r' : 'step_stone_l', 0.12 + 0.03 * i, 0.92, t, 0.5 - 0.1 * i, -0.25, 1100 + 150 * i)); break;
       // O GIZ CALA-SE: a sala também
-      case 'c5fica': this.contoSeca(1.4); break;
+      case 'c5fica': this.contoSeca(2.6); break;
       case 'c3vazio': s('put2', 0.16, 0.62, 0, 0.3, -0.2, 2000); s('bounce3', 0.07, 0.7, 0.01, 0.3, -0.2, 1500); break;
     }
     return true;

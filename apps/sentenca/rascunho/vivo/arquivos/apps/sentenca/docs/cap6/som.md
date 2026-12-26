@@ -442,7 +442,7 @@ Nenhum arquivo novo. As misturas estão em `src/scene/audioCap6.ts`; quem as cha
 - **O «resolvido» de sempre toca junto com a porta** e cobre parte da pedra lisa a descer. Os dois juntos chegam ao teto do volume por um instante, como na porta comum (e menos que nela).
 
 ## 19. A 5ª história do Contador, «Tamanho Único» (música e sons; 26/12; falta o ouvido do Pedro)
-Da família das quatro primeiras: os mesmos instrumentos, a mesma sala, e cada som de plano é uma deixa. Nenhum arquivo novo. **O filme ainda não está ligado ao jogo.**
+Da família das quatro primeiras: os mesmos instrumentos, a mesma sala, e cada som de plano é uma deixa. Nenhum arquivo novo. O filme está ligado ao jogo (o sino `a5` e o marco `visita6`).
 A música está em `src/scene/musicConto.ts` (`historia5`); o giz, em `src/scene/gizConto5.ts`; os outros sons, em `audio.ts` (`contoFx`, os `c5…`); a lista por plano, em `src/ui/conto/filme5.ts` (`sons`).
 
 **O giz: cada traço que se vê tem o seu som,** no instante dele, medido nos quadros. É o giz macio do Sofá: um toque quando a ponta encosta e, nos traços compridos, o giz a correr, escuro.
@@ -483,7 +483,17 @@ A música está em `src/scene/musicConto.ts` (`historia5`); o giz, em `src/scene
 
 **Para gravar outra vez:** `HISTORIA=5 node tools/conto_audio.mjs <saida> tudo,musica,efeitos 1 filme`.
 
-**Quando for ligado ao jogo:** a última nota vem 1,95 s depois de a parede voltar (`fecho`); se a mão do Contador se fechar noutro instante, mudar esse número. E a tela tem de a deixar soar.
+**No jogo:** a última nota vem 1,95 s depois de a parede voltar (`fecho`), quando o Contador fecha a mão na tela; se isso mudar no desenho, muda-se esse número. Na volta à cidade, a gota, a rajada e o respirar da Casa esperam 7 s ou mais, para não caírem em cima dela.
+
+**O sino que chama (`a5`):** o mesmo da praça, cinco badaladas inteiras, uma a cada 2,6 s, cada vez um pouco mais baixas (-24 a -27 dB de outra sala, -20 a -23 na cidade). A última cai aos 10,4 s; a da cidade espera 14 s pela de fora, por isso nunca se misturam.
+
+**Medido (gravação inteira, sem o ganho do vídeo):** juntos -27,7 LUFS, pico -10 dB; a música -27,8; os sons -35,4. O giz quase não tem nada acima de 4,5 kHz (1% ou menos).
+
+**O que pode estar fraco:**
+- nos planos 5, 7, 10 e 13 a música cobre parte do giz; num celular ele pode sumir;
+- o giz do 2º é o mais claro dos cinco;
+- os três segundos sem nada do 14 podem parecer uma falha a quem ouve sem fones;
+- todos param de repente na passagem do 13 para o 14 (é o que o roteiro pede).
 
 ## 20. Em aberto
 - **O tema do Escrivão na s14:** fica sem (26/12). As duas faixas estão feitas (§16), se o Pedro mudar de ideia.

@@ -1,5 +1,5 @@
-// «TAMANHO ÚNICO», a 5ª história do Contador, inteira (docs/cap6/historia5.md): os catorze planos, com a legenda. AINDA NÃO ESTÁ LIGADA AO JOGO (nem aqui em contosvivos.ts, nem em
-// story/conto.ts, nem ao sino): só depois de o Pedro a ver com som. Para a ligar: `CONTOS[5] = FILME5`.
+// «TAMANHO ÚNICO», a 5ª história do Contador, inteira (docs/cap6/historia5.md): os catorze planos, com a legenda. Quem a chama: story/conto.ts (o marco `visita6`, depois de ele
+// ter visto a 4ª e saído da cidade); quem a passa: FilmeScreen.tsx.
 import { HISTORIA5 } from '../../story/c6contador';
 import type { Filme, PlanoConto } from './contosvivos';
 import { pano4, vesteOManto } from './tamanho';
