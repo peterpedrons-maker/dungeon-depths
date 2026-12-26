@@ -184,7 +184,8 @@ export function buildC6VintePassos(ctx: Ctx): Room {
   const cxF = ES.leste.x; // (o canto de dentro)
   // a guarda é VAZADA: da escada, a porta vê-se por baixo da barra (cheia, tapava-a do 2º lance inteiro: tools/verify_c6_escadas.mjs mede-o); a barreira é a mesma
   const guarda = (x0: number, z0: number, x1: number, z1: number, pes: number) => {
-    solido(B, M.rocha, boxes, [], x0, pes + ES.parapeito - 0.07, z0, x1, pes + ES.parapeito, z1);
+    const [ex, ez] = x1 - x0 > z1 - z0 || x1 - x0 > 0.2 ? [0, (z1 - z0) / 2 - 0.03] : [(x1 - x0) / 2 - 0.03, 0];
+    solido(B, M.rocha, boxes, [], x0 + ex, pes + ES.parapeito - 0.06, z0 + ez, x1 - ex, pes + ES.parapeito, z1 - ez);
     rects.push([x0, z0, x1, z1]);
   };
   const poste = (x: number, z: number, pes: number) => solido(B, M.rocha, boxes, [], x, 0, z, x + 0.07, pes + ES.parapeito, z + 0.07);
@@ -241,6 +242,7 @@ export function buildC6VintePassos(ctx: Ctx): Room {
   });
   altar.begin(false);
   boxes.push(...altar.boxes);
+  boxes.push(caixa(SALA.altar.x0, 0.3, SALA.altar.z - 0.22, SALA.altar.x0 + 0.1, 0.76, SALA.altar.z + 0.22)); // (o fundo do nicho: aqui o altar não encosta em parede)
   rects.push(...altar.rects.map((r) => [r[0], r[1], r[2], r[3], 1.6] as Rect));
 
   // a tampa da fresta: o que sai do caminho quando ela alarga

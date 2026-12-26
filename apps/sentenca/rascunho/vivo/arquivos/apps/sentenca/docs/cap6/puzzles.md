@@ -850,7 +850,7 @@ mesma, e o pulso do ENTÃO parte. Voltar à laje é o julgamento: igual ao come�
 ### 16.2 As três garantias (sem elas o puzzle fura; cada uma tem o seu teste)
 1. **A Casa ouve uma frase de cada vez.** Fila: arco (0,55 s), o pulso dele até chegar, a laje (0,75 s), o julgamento. Sem ela, quem corre abre a porta em 10 gestos, sem Peso, Eco nem NÃO.
 2. **O Peso só se pousa na porta de perto.** Arremessado, bate no plano das pedras e cai; a mira não gruda nelas; da escada são 6,7 m, e pousa-se até 3,2 m. Sem isto, o NÃO sobra.
-3. **Não se sai da escada sem passar pelos arcos.** Parapeito de 1 m, sem falha, conferido a andar em `verify_c6_escadas.mjs --so passos`.
+3. **Não se sai da escada sem passar pelos arcos.** Uma guarda de 0,8 m, vazada mas sem falha (a barreira é inteira), conferida a andar em `verify_c6_escadas.mjs --so passos`.
 
 ### 16.3 As medidas
 | | |
@@ -872,6 +872,9 @@ Só a porta tem a lousa-painel («Tocar a porta»): uma pedra, um toque. Com o P
 ### 16.6 A parede e os lances
 As fileiras têm 0,75 m, e as vinte viram vinte lances de 0,75 m: 15 m, da pedra do chão à soleira da fresta, a 38°. Acima da vigésima, a parede repete-as até o teto. As duas da porta leem-se do chão, a 1,9 e a 3,4 m.
 
+### 16.6b Os desenhos
+Medidos no PC, a 960 × 540: 113 da entrada, 114 na pior vista da escada, 77 com os lances de fora. A parede escrita é um desenho só; os vinte lances, dois; as sete pedras, catorze.
+
 ### 16.7 Depois da porta
 O altar racha quando ele passa a porta. O dado volta com a mesma face. Os tempos são os de `textos.md` §17.7. As deixas da música: `ctx.musicaDoAltar('fileira', i, 20)` e `('abre')` (`docs/cap6/som.md` §17). Os marcos: `cap6`, gravado
 quando o dado volta à mão (quem carregar depois encontra tudo aberto), e `fim6`, quando a tela «continua» já apareceu.
@@ -880,7 +883,8 @@ quando o dado volta à mão (quem carregar depois encontra tudo aberto), e `fim6
 Com `cap6`, e só com ele, a fresta da s1 alarga para 1,9 × 7 m a partir do chão, e um corredor de 3 m liga as duas. Antes, a s1 é a que o Pedro aprovou, peça por peça. No mapa do caderno a ligação só aparece com o marco.
 
 ### 16.9 O que a arte não pode mudar
-- As vergas dos arcos e as letras delas, dos dois lados; o vão entre a laje e os arcos; o parapeito, que não pode subir (tapa a porta) nem baixar (salta-se).
+- As vergas dos arcos e as letras delas, dos dois lados; o vão entre a laje e os arcos.
+- **A guarda da escada é vazada, e os pés dos arcos são finos.** Cheia, a guarda tapava a porta do 2º lance inteiro, e sem ver a troca não há puzzle. O verificador mede-o: das 54 posições na escada, em 50 veem-se seis ou sete pedras; na pior, quatro.
 - As pedras da porta soltas e claras contra o ferro: é a troca delas, vista da escada, que ensina a sala.
 - O CONFIRMADO da moldura às escuras até a porta abrir. Nenhuma fileira da parede mais clara, maior ou mais gasta que as outras.
 - O altar à vista do alto da escada, por cima do muro, sem rachas antes de ele passar.

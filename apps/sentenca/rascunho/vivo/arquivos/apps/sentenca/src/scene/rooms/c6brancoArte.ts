@@ -327,6 +327,14 @@ export function folhaDaSala(kit: Kit, A: ArteBranca, seed: number, nGraos: numbe
     m.position.x = X1 - E;
     kit.group.add(m);
   }
+  // a soleira da saída: o chão da sala acaba 3 mm abaixo do do corredor, e pela fresta via-se uma fila de pontos escuros
+  {
+    const p = A.S.portas[0];
+    const n = p.parede === 'N';
+    const m = enfeite(new THREE.Mesh(new THREE.PlaneGeometry(n ? 2 * DW : 0.45, n ? 0.45 : 2 * DW).rotateX(-Math.PI / 2), A.pedra));
+    m.position.set(n ? p.c : X0 - 0.16, 0.005, n ? Z0 - 0.16 : p.c);
+    kit.group.add(m);
+  }
   // a janela: a lâmina de pedra por onde a luz passa, rente à parede
   const w = new THREE.Mesh(new THREE.PlaneGeometry(J.a1 - J.a0, J.y1 - J.y0), A.janela);
   if (J.parede === 'L') {

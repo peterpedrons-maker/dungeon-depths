@@ -54,7 +54,7 @@ async function abre(busca, nome) {
   const ate = (f, arg, ms = 30000) => page.waitForFunction(f, arg, { timeout: ms, polling: 30 }).then(() => true, () => false);
   const vai = (x, z, a, b, c, feet = 0) => page.evaluate(([i, x, z, a, b, c, feet]) => window.__mdd.placeIn(i, x, z, Math.atan2(-(a - x), -(c - z)), Math.atan2(b - 1.6 - feet, Math.hypot(a - x, c - z)), feet), [i, x, z, a, b, c, feet]);
   const naMao = () => ate(() => window.__mdd.quiz().why.dieState === 'hand');
-  const foto = (n) => FOTOS && page.screenshot({ path: `${FOTOS}/c6_${n}.png` });
+  const foto = (n) => FOTOS && page.screenshot({ path: `${FOTOS}/c6_${n}.png`, timeout: 120000 });
   const face = async (f) => {
     await page.keyboard.press(String(f));
     await page.waitForTimeout(450);
@@ -1668,6 +1668,7 @@ async function vintepassos(soFim) {
   ok(await segue([[0.9, -0.95]]), 's15: 10. passa-se o 1º arco');
   ok(await ate((c) => window.__c6vinte().resolvida && window.__c6vinte().porta === c, CERTA, 30000), `s15: a porta diz «${CERTA}», e abre (${Math.round((Date.now() - t0) / 1000)} s de relógio neste computador)`);
   ok(await ate(() => window.__c6vinte().desce >= 1, null, 30000), 's15: a folha desce');
+  await recolhe(5); // (o ENTÃO ficou no arco de longe)
   await fim();
 }
 // só o fim, com a porta já aberta (mais curto)
@@ -1728,14 +1729,20 @@ async function depoisDaPorta({ page, i, ate, vai, foto, naMao, segue, v, S, LIB,
   await foto('s15_continua');
   ok(/cap[ií]tulo sete/i.test(await page.evaluate(() => document.body.innerText)), 's15: «Continua no capítulo sete»');
   // guardado e carregado
-  await passossalvo();
+  await page.close();
+  await passossalvo(i);
 }
 // a s15 guardada: na escada, por resolver (a descida desfaz a subida); com a porta aberta, antes do altar; e depois dele
-async function passossalvo() {
+async function passossalvo(room) {
+  if (room === undefined) {
+    const { page, i } = await abre('cap6=1&ir=vintepassos', 'Vinte Passos');
+    room = i;
+    await page.close();
+  }
   const M6 = [...MARCOS, 'boca6', 'vida6', 'cidade6', 'visita6', 'varal6fim', 'limiar6viu', 'limiar6', 'limiar6foi'];
   const v = (p) => p.evaluate(() => { const { SALA, ...o } = window.__c6vinte(); return { ...o, pes: window.__mdd.feet(), s1: window.__mdd.flags().cap6 === true }; });
   {
-    const { page, cx, ate } = await salva('Vinte Passos', { x: 6.4, z: -3, feet: 3.45 }, M6);
+    const { page, cx, ate } = await salva('Vinte Passos', { room, x: 6.4, z: -3, feet: 3.45 }, M6);
     const e = await v(page);
     ok(!e.resolvida && e.pes > 2.7 && e.p === 2 && e.porta === 'escuro ir fogo vir tempo dizer sino', `s15, guardada no meio da escada: a porta está como a subida a deixa (${e.porta})`);
     await page.evaluate(() => { window.__q = window.__mdd.recusas().n; });
@@ -1750,7 +1757,7 @@ async function passossalvo() {
     await cx.close();
   }
   for (const [marcos, diz] of [[M6, 'antes do altar'], [[...M6, 'cap6', 'fim6'], 'depois do altar']]) {
-    const { page, cx, ate } = await salva('Vinte Passos', { x: 0.3, z: -6, solvedHere: true, done: ['Papel em Pé', 'Vinte Passos'] }, marcos);
+    const { page, cx, ate } = await salva('Vinte Passos', { room, x: 0.3, z: -6, solvedHere: true, done: ['Papel em Pé', 'Vinte Passos'] }, marcos);
     await ate(() => window.__c6vinte().desce >= 1, null, 20000);
     await page.waitForTimeout(1500);
     const e = await v(page);

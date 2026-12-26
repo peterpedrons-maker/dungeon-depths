@@ -421,13 +421,16 @@ Código: `c6brancoArte.ts` (as duas). Os blocos `SALA`, a cena, os textos e as c
 |---|---|---|
 | s13, da entrada | 34 | 35 |
 | s13, a folha | 31 | 31 |
-| s13, a porta aberta | 52 | |
+| s13, a porta aberta | 53 | |
 | s13, a olhar para trás, com a s12 | 99 | 100 |
 | s14, da entrada, com a s15 à vista | 130 | 130 |
 | s14, frente a frente | 125 | 127 |
 | s14, do canto do sudoeste (a pior) | 159 | 159 |
 
 Na s14, uns 100 são da s15 em forma simples, que se desenha pela porta aberta; sozinha, ficava entre 25 e 55.
+- **O aro** solta-se da parede por uma sombra feita na conta do material (no celular não há a de contato do motor). A parede da entrada e a soleira da saída têm uma folha por cima, 3 a 5 mm à frente: pelas emendas com o corredor viam-se pontos escuros.
+- **Por ver num aparelho:** com a s15 aberta, a parede escrita dela (`c6parede.ts`) deixa às vezes um a três pixels escuros por cima da parede da s14, que mudam ao mexer a câmera 1 cm. A parede da s14 está inteira ali; o mais provável são os lados das fileiras vistos de topo, no renderizador por software dos testes.
+- **As Conversas:** `limiar-a` e `varal-a` a `varal-d` feitos com `tools/conversas_quadros.mjs`, como os outros.
 
 ## O que falta (s9 e s10)
 - **Aparelho de verdade:** a sombra ponto a ponto só foi medida em software.
