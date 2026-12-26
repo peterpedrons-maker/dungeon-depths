@@ -21,8 +21,8 @@ const pousaGiz = (M: Mesa, v: number, p = 0.05) => {
 };
 // uma respiração calma dele, por dentro
 const respira = (M: Mesa, t: number, v: number) => {
-  M.s('c7_respira', 0.5 * v, 1, t, 0, 0, 0, RESPIRA.puxa[0], RESPIRA.puxa[1]);
-  M.s('c7_respira', 0.42 * v, 1, t + 1.35, 0, 0, 0, RESPIRA.solta[0], RESPIRA.solta[1]);
+  M.s('c7_respira', 0.21 * v, 1, t, 0, 0, 0, RESPIRA.puxa[0], RESPIRA.puxa[1]);
+  M.s('c7_respira', 0.18 * v, 1, t + 1.35, 0, 0, 0, RESPIRA.solta[0], RESPIRA.solta[1]);
 };
 const passaros = (M: Mesa, t: number, v: number, r: number, p: number) => M.s('conto_passaros', 0.17 * v, r, t, 0.3, p, 5200);
 
@@ -157,7 +157,7 @@ export function sonsFim7(M: Mesa, id: Fim7, k: string, v: number, solta: Solta) 
       M.s('gust', 0.3 * v, 0.75, 0.2, 0.8, 0, 1100, 0, 0, true);
       return;
     case 'denovo.baque': // e a pancada grave no chão, a mesma
-      M.s('land', 0.9 * v, 0.6, 0, 0.8, 0, 0, 0, 0, true);
+      M.s('land', 0.7 * v, 0.6, 0, 0.8, 0, 0, 0, 0, true);
       M.s('boom', 0.3 * v, 0.8, 0.01, 0.8, 0, 300);
       respira(M, 2.6, 0.55 * v);
       return;
@@ -169,12 +169,12 @@ export function sonsFim7(M: Mesa, id: Fim7, k: string, v: number, solta: Solta) 
       M.t('gust', 0.16 * v, 1.2, 0.5, 0.3, 0, 1600, 0, 2.6);
       return;
     case 'denovo.bate': // no preto: a pedra, perto. Três saltos
-      [['bounce3', 0, 0.75, 0.8], ['bounce1', 0.24, 0.5, 0.92], ['bounce3', 0.41, 0.32, 0.98]].forEach(([n, t, g, r]) => solta(M.s(n as string, (g as number) * v, r as number, t as number, 0.12, 0, 4200)?.g));
+      [['bounce3', 0, 0.85, 0.8], ['bounce1', 0.24, 0.62, 0.92], ['bounce3', 0.41, 0.46, 0.98]].forEach(([n, t, g, r]) => solta(M.s(n as string, (g as number) * v, r as number, t as number, 0.12, 0, 4200)?.g));
       M.s('land', 0.3 * v, 0.9, 0, 0.12, 0, 700);
       return;
     case 'denovo.rola': // rola, e rola mais devagar: as quinas, uma a uma, cada vez mais espaçadas. A última que se ouve não é a última
       for (let i = 0, t = 0; t < 3.4; i++) {
-        solta(M.s(['bounce1', 'bounce3', 'bounce2', 'bounce4'][i % 4], (0.36 - 0.012 * i) * v, 0.95 + 0.05 * ((i * 3) % 4), t, 0.1, -0.35 + 0.05 * i, 3400, 0, 0.3)?.g);
+        solta(M.s(['bounce1', 'bounce3', 'bounce2', 'bounce4'][i % 4], (0.56 - 0.016 * i) * v, 0.95 + 0.05 * ((i * 3) % 4), t, 0.1, -0.35 + 0.05 * i, 3400, 0, 0.3)?.g);
         t += 0.11 + 0.034 * i;
       }
       solta(M.t('c5_rola', 0.2 * v, 0.9, 0, 0.1, -0.1, 900, 0, 2.3)?.g);
@@ -227,10 +227,10 @@ export function sonsFim7(M: Mesa, id: Fim7, k: string, v: number, solta: Solta) 
       po(M, 1.4 * v, 0.2, 1.8, 0, 9);
       return;
     case 'lancar.batida': // a Casa inteira cai sobre um lado, e uma sala treme com ela
-      M.s('door_shut', 0.8 * v, 0.5, 0, 0.7, 0, 520);
-      M.s('boom', 0.85 * v, 0.62, 0, 1, 0, 260);
-      M.s('land', 0.55 * v, 0.42, 0, 0.8, 0, 600);
-      M.s('c4_pedra', 0.24 * v, 0.55, 0.03, 0.6, 0, 1200);
+      M.s('door_shut', 0.57 * v, 0.62, 0, 0.7, 0, 1300);
+      M.s('boom', 0.49 * v, 0.7, 0, 1, 0, 420);
+      M.s('land', 0.33 * v, 0.5, 0, 0.8, 0, 900);
+      M.s('c4_pedra', 0.45 * v, 0.6, 0.03, 0.6, 0, 1800);
       po(M, 1.3 * v, 0.12, 0.9, 0, 6);
       return;
     case 'lancar.queda': // e ele cai, outra vez, e ninguém o empurrou: só ar

@@ -495,6 +495,18 @@ precisa. Nenhuma lâmina mudou de comprimento.
 - **Ao entrar pela porta da 11,** a pedra morna aparece de uma vez, com a troca de paleta.
 
 ## O que falta (s15)
-- **As letras da porta no celular, do 2º lance:** uma pedra tem 9 a 10 pontos de altura no ecrã. As setas distinguem-se; SINO, DIZER e TEMPO, que têm todas moldura, leem-se com atenção. Mais do que isto só com pedras maiores ou mais perto.
+- **As letras da porta, do 2º lance (feito, 26/12):** eram 9 a 10 pontos por pedra no celular. Agora, com ele parado e a mira na porta, o campo de visão fecha em meio segundo até a pedra mais longe ter 16,5 pontos de altura, e volta (0,3 s) ao andar ou ao desviar os olhos. É o `Room.campo` (`types.ts`, `frame.ts`), que a sala responde a cada quadro (`c6vintepassos.ts`, `LE`): conta com as linhas que a imagem tem agora, por isso fecha mais num celular lento e quase nada no PC. Mexe só no campo: a mira, a auto-mira (em graus) e o alcance não mudam. Da metade de cima do 2º lance as pedras veem-se de esguelha, e aí o que falta é largura: lê-se do patamar, do 1º lance e do começo do 2º.
 - **O corrimão** passa por cima de uma pedra da porta em parte do 2º lance; um passo resolve.
 - **Aparelho de verdade:** só medida em software.
+
+## A gema 4 · a volta a «O Arquivo Alto» (cap. 2, só com `?cap6=1` e o NÃO; 26/12)
+
+`src/scene/rooms/c2arquivoVoltaArte.ts` (as formas); a regra, as medidas e o que se toca continuam em `c2arquivoVolta.ts`. A paleta é a da sala, a do capítulo 2.
+- **A intenção:** é uma peça de arquivo como as outras, uma tábua de pedra, só que do tamanho de uma porta. Vê-se de longe que desce; de perto, porquê.
+- **A laje:** uma pedra só, sem juntas, de quinas quebradas, mais clara e mais fria que os trilhos. Riscada a prumo nas beiras, onde roça. Em cima dela, uma beira de pó claro, que escorre pela frente: é o que se vê da balança, contra a viga.
+- **Os trilhos:** três blocos cada um, juntas calçadas de ferro. No alto, uma lingueta de ferro cai no dente quando a laje assenta, e segura-a. Os dentes são chatos por baixo e inclinados por cima.
+- **O que se mexe:** a cada entalhe, pó da cabeça e dos trilhos (um desenho, 2,4 s).
+- **O nicho:** a gema pousa em tábuas do arquivo, com duas de pé atrás. A tábua de madeira tem o veio das doze; a arder, tem chama e luz, e deixa cinza. A luz da gema é 30 % da de sempre: entre dois trilhos, a pedra estourava em branco. Nenhuma luz ali antes de a tábua sair.
+- **No pé da estela:** duas pilhas baixas de tábuas, dentro do pé dela. A colisão é a mesma.
+- **Papéis:** nenhum. O arquivo dos Contáveis é de pedra e madeira; papel, nesta Casa, só o dela.
+- **A passarela da Biblioteca** (`bibGiz.ts`): os 66 cm ao lado da mureta do giz são o único caminho para o Arquivo, por isso não se taparam, alargaram-se: com o Atravessar, a ponta da mureta está partida e a passagem tem 89 cm. Sem a chave, é a de sempre.

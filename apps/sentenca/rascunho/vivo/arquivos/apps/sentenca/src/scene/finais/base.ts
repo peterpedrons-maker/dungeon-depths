@@ -90,13 +90,14 @@ export function fazDado(o: { cima?: number; frente?: number; semRosto?: boolean 
   const cima = o.cima ?? 3;
   const frente = o.frente ?? 2;
   const uPedra = { value: 0 };
+  let luz = 1;
   const some = (m: THREE.MeshLambertMaterial) => {
     m.onBeforeCompile = (sh) => {
       sh.uniforms.uPedra = uPedra;
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', '#include <common>\nuniform float uPedra;')
         .replace('#include <map_fragment>', `#include <map_fragment>
-          { float l = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.88, 0.91, 1.0) * (0.17 + min(l, 0.55) * 0.36), uPedra); }`)
+          { float l = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.88, 0.91, 1.0) * (0.13 + min(l, 0.4) * 0.3), uPedra); }`)
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= 1.0 - uPedra;');
     };
     m.customProgramCacheKey = () => 'finais-dado';
@@ -193,8 +194,15 @@ export function fazDado(o: { cima?: number; frente?: number; semRosto?: boolean 
     },
     rosto: (p) => blend?.set(p),
     marca,
-    pedra: (k) => void (uPedra.value = k),
-    brilho: (k) => mats.forEach((m) => (m.emissiveIntensity = 0.5 * k)),
+    pedra(k) {
+      uPedra.value = k;
+      mats.forEach((m) => (m.emissiveIntensity = 0.5 * luz * (1 - k)));
+      cravo.emissiveIntensity = 0.6 * (1 - k);
+    },
+    brilho(k) {
+      luz = k;
+      mats.forEach((m) => (m.emissiveIntensity = 0.5 * k * (1 - uPedra.value)));
+    },
   };
 }
 type G = NonNullable<(typeof LEX)[string]['g']>;
@@ -222,8 +230,9 @@ export function fazGiz(l = 0.17) {
 }
 
 // ══ A CHAVE ══ a dela: a mesma de ferro do Museu (rooms/biblioteca.ts), deitada ao longo de x, com o anel do lado de −x
-export function fazChave() {
-  const ferro = new THREE.MeshLambertMaterial({ color: 0xb8b6c0, emissive: 0x34323a });
+// `claro`: debaixo de uma luz forte o ferro tem de ser escuro, senão estoura
+export function fazChave(claro = false) {
+  const ferro = new THREE.MeshLambertMaterial(claro ? { color: 0x3c3a42 } : { color: 0xb8b6c0, emissive: 0x34323a });
   const g = new THREE.Group();
   const poe = (geo: THREE.BufferGeometry, x: number, y = 0, z = 0, rx = 0, rz = 0) => {
     const m = new THREE.Mesh(geo, ferro);

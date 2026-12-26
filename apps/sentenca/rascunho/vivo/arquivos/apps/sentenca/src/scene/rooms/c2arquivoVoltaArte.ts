@@ -3,6 +3,7 @@
 // entre dois trilhos. Quem a segura em cada entalhe são duas linguetas de ferro; onde ela roçou, a pedra está riscada; o pó de anos está em cima dela e cai quando ela desce.
 // Dentro do nicho, a gema está pousada em tábuas do arquivo. Nada aqui tem luz própria antes de a tábua de madeira sair.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Kit } from '../kit';
 import { Batch, type PesoMats } from '../peso';
 import { ST } from '../arch';
@@ -100,7 +101,7 @@ export function lajeArte(L: MedidasVolta, M: PesoMats) {
   const geo = porMetro(new THREE.ExtrudeGeometry(sh, { depth: L.grossa - 2 * q, bevelEnabled: true, bevelThickness: q, bevelSize: q, bevelOffset: -q, bevelSegments: 1, curveSegments: 1 }));
   geo.translate(L.x, 0, L.ZL - L.grossa / 2 + q);
   const clara = M.mono.clone(); // (uma pedra só, sem juntas; mais clara que a viga do teto atrás dela: é a silhueta da cabeça que se lê da balança)
-  clara.color.setRGB(2.7, 2.95, 3.2); // (e mais fria que os trilhos: à luz das tochas, tudo o resto fica castanho)
+  clara.color.setRGB(3.0, 3.35, 3.7); // (e mais fria que os trilhos: à luz das tochas, tudo o resto fica castanho)
   const pedra = new THREE.Mesh(geo, clara);
   pedra.castShadow = pedra.receiveShadow = true;
   g.add(pedra);
@@ -130,6 +131,30 @@ export function lajeArte(L: MedidasVolta, M: PesoMats) {
   costas.position.set(L.x, L.pe + 0.03, L.ZL - L.grossa / 2 - 0.002);
   costas.renderOrder = 2;
   g.add(costas);
+  // o pó de anos em cima dela: uma beira clara, a única coisa clara contra a viga; é por ela que se vê, da balança, a cabeça descer
+  const po = new THREE.MeshLambertMaterial({ color: 0xc9ccbe });
+  po.color.multiplyScalar(1.7);
+  const r = sorte(5407);
+  const monte: THREE.BufferGeometry[] = [];
+  for (let x = -m + 0.02; x < m - 0.03; ) {
+    const w = Math.min(m - 0.02 - x, 0.1 + r() * 0.16);
+    const h = 0.02 + r() * 0.022;
+    monte.push(new THREE.BoxGeometry(w, h, L.grossa - 0.03).translate(L.x + x + w / 2, L.topo + h / 2 - 0.004, L.ZL));
+    x += w;
+  }
+  g.add(new THREE.Mesh(mergeGeometries(monte)!, po));
+  // (e o mesmo pó a escorrer pela frente da cabeça: do lado da balança ela só tem a luz fraca dos lampiões)
+  const [fw, fh] = [2 * (m - d) - 0.02, 1.0];
+  const vela = tela(Math.round(fw * 53), Math.round(fh * 53), (t) => {
+    const [W, H] = [Math.round(fw * 53), Math.round(fh * 53)];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) (t.fillStyle = `rgba(214,220,212,${((r() < 0.8 ? 0.46 : 0.3) - 0.2 * (y / H)).toFixed(2)})`), t.fillRect(x, y, 1, 1);
+  });
+  const vm = new THREE.MeshLambertMaterial({ map: vela, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+  vm.color.multiplyScalar(1.8);
+  const frente = new THREE.Mesh(new THREE.PlaneGeometry(fw, fh), vm);
+  frente.position.set(L.x, L.topo - fh / 2 - 0.02, L.ZL + L.grossa / 2 + 0.002);
+  frente.renderOrder = 2;
+  g.add(frente);
   return g;
 }
 
@@ -218,7 +243,7 @@ export function nichoArte(nicho: THREE.Group, L: MedidasVolta, a: MatsVolta, TB:
   mete(0.36, 0.04, 0.2, pilha, 0.01, -0.294, 0.16, 0.1);
   mete(0.2, 0.46, 0.035, face, 0.235, -0.18, 0.06, 0, 0.09);
   mete(0.13, 0.36, 0.035, face, -0.275, -0.23, 0.05, 0, -0.06);
-  const tabua = new THREE.Mesh(a.geoMadeira(TB.w, TB.h, TB.e), a.madeira);
+  const tabua = new THREE.Mesh(a.geoMadeira(TB.w, TB.h, TB.e), escura(a.madeira, 1.7)); // (mais clara que as doze: aqui não chega o lampião das bacias)
   tabua.rotation.y = Math.PI;
   tabua.position.set(L.x, L.nicho, TB.z);
   const cinza = new THREE.Mesh(a.geoCinza(TB.w, 0.3, 0.1), a.cinza);

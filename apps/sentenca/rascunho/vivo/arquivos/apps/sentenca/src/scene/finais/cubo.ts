@@ -49,9 +49,9 @@ function peles(quadro: HTMLCanvasElement, racha: { value: number }, luz: { value
         if (acaso(i, f + n) < 0.05 && w > 1) risco(x, y, a + (acaso(i, 3) < 0.5 ? 0.9 : -0.9), Math.round(n * 0.45), t + i / 90, w - 1);
       }
     };
-    risco(2, N * acaso(f, 1), 0.2, 74, 0, 3);
-    risco(N * acaso(f, 2), 2, 1.5, 60, 0.1, 3);
-    if (f > 1) risco(N - 3, N * (0.3 + 0.5 * acaso(f, 3)), 3.3, 46, 0.25, 2); // (na face do UM, só o ponto dele)
+    if (f === 1) (risco(2, 6, 0.9, 24, 0, 3), risco(N - 3, N - 9, 4.0, 20, 0.1, 3)); // (na face do UM só se partem as quinas: o que se vê é o ponto)
+    else (risco(2, N * acaso(f, 1), 0.2, 74, 0, 3), risco(N * acaso(f, 2), 2, 1.5, 60, 0.1, 3));
+    if (f > 1) risco(N - 3, N * (0.3 + 0.5 * acaso(f, 3)), 3.3, 46, 0.25, 2);
     // os furos (no verde): por eles sai a luz
     for (let k = 0; k < f; k++) {
       const p = gemSocketPx(face0(f) + k);
@@ -272,6 +272,7 @@ export function fazRola(palco: Palco, todas: Cena[]) {
   const racha = { value: 0.74 };
   const luz = { value: 1 };
   const p = peles(quadro, racha, luz, true).map((x) => x.mat);
+  for (const m of p) m.color.setRGB(1.5, 1.45, 1.4);
   const cubo = new THREE.Group();
   g.add(cubo);
   // (a caixa do Three: +x, −x, +y, −y, +z, −z)
@@ -308,6 +309,8 @@ export function fazRola(palco: Palco, todas: Cena[]) {
   furos.range = 11;
   const lado = c.kit.light(0, 1.5, 0, 0xfff0cc, 0);
   lado.range = 9;
+  const topo = c.kit.light(0, 6, 0, 0xf2efe6, 0); // (no fim: a face de cima)
+  topo.range = 6.5;
   // o pó de cada batida
   const N = 260;
   const pos = new Float32Array(N * 3).fill(-99);
@@ -390,6 +393,8 @@ export function fazRola(palco: Palco, todas: Cena[]) {
     furos.intensity = 15;
     lado.pos.set(d.x - 0.6, 1.2, d.z + 3.1);
     lado.intensity = 7;
+    topo.pos.set(d.x + 1.2, 6.4, d.z + 1.6);
+    topo.intensity = 46 * passa(t, 8.8, 10.6);
     cima.pos.set(d.x + 4.2, 8, d.z + 7.5);
     cima.intensity = entre(130, 150, passa(t, 8.6, 10.5));
   };
@@ -406,7 +411,7 @@ export function fazRola(palco: Palco, todas: Cena[]) {
       const sobe = macio(limita((t - 7.4) / 4.4, 0, 1));
       const tr = tremor(t) * 0.09;
       segue.set(x, entre(1.55, 1.5, sobe) + tr * Math.sin(t * 71), z);
-      c.cam(q, V(x + entre(5.6, 4.9, sobe) + tr * Math.sin(t * 57), entre(1.15, 7.0, sobe) + tr * Math.sin(t * 63), z + entre(7.4, 6.4, sobe)), segue, entre(46, 40, sobe), corta, 0.8);
+      c.cam(q, V(x + entre(5.6, 4.9, sobe) + tr * Math.sin(t * 57), entre(1.15, 8.0, sobe) + tr * Math.sin(t * 63), z + entre(7.4, 6.4, sobe)), segue, entre(46, 40, sobe), corta, 0.8);
     },
     // a câmera desce para o ponto, e o ponto é um furo
     desce(q: Quadro) {
@@ -415,7 +420,7 @@ export function fazRola(palco: Palco, todas: Cena[]) {
       luzes(20);
       const s = macio(limita(q.t / 2.6, 0, 1));
       const u = limita((q.t - 1.9) / 2.7, 0, 1);
-      const y = entre(entre(7.0, 7.8, s), 1.0, Math.pow(u, 2.0));
+      const y = entre(entre(8.0, 7.8, s), 1.0, Math.pow(u, 2.0));
       const px = entre(4.9, 0, s);
       const pz = entre(6.4, 0.02, s);
       const vira = 0.5 * q.t;

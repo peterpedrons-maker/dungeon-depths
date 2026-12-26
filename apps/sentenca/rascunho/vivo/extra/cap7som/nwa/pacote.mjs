@@ -3266,8 +3266,8 @@ var pousaGiz = (M, v, p = 0.05) => {
   M.s("chalk1", 0.12 * v, 0.7, 0.21, 0.3, p, 2e3, 0.3, 0.07);
 };
 var respira = (M, t, v) => {
-  M.s("c7_respira", 0.5 * v, 1, t, 0, 0, 0, RESPIRA.puxa[0], RESPIRA.puxa[1]);
-  M.s("c7_respira", 0.42 * v, 1, t + 1.35, 0, 0, 0, RESPIRA.solta[0], RESPIRA.solta[1]);
+  M.s("c7_respira", 0.21 * v, 1, t, 0, 0, 0, RESPIRA.puxa[0], RESPIRA.puxa[1]);
+  M.s("c7_respira", 0.18 * v, 1, t + 1.35, 0, 0, 0, RESPIRA.solta[0], RESPIRA.solta[1]);
 };
 var passaros = (M, t, v, r, p) => M.s("conto_passaros", 0.17 * v, r, t, 0.3, p, 5200);
 function sonsFim7(M, id, k, v, solta) {
@@ -3398,7 +3398,7 @@ function sonsFim7(M, id, k, v, solta) {
       M.s("gust", 0.3 * v, 0.75, 0.2, 0.8, 0, 1100, 0, 0, true);
       return;
     case "denovo.baque":
-      M.s("land", 0.9 * v, 0.6, 0, 0.8, 0, 0, 0, 0, true);
+      M.s("land", 0.7 * v, 0.6, 0, 0.8, 0, 0, 0, 0, true);
       M.s("boom", 0.3 * v, 0.8, 0.01, 0.8, 0, 300);
       respira(M, 2.6, 0.55 * v);
       return;
@@ -3410,12 +3410,12 @@ function sonsFim7(M, id, k, v, solta) {
       M.t("gust", 0.16 * v, 1.2, 0.5, 0.3, 0, 1600, 0, 2.6);
       return;
     case "denovo.bate":
-      [["bounce3", 0, 0.75, 0.8], ["bounce1", 0.24, 0.5, 0.92], ["bounce3", 0.41, 0.32, 0.98]].forEach(([n, t, g, r]) => solta(M.s(n, g * v, r, t, 0.12, 0, 4200)?.g));
+      [["bounce3", 0, 0.85, 0.8], ["bounce1", 0.24, 0.62, 0.92], ["bounce3", 0.41, 0.46, 0.98]].forEach(([n, t, g, r]) => solta(M.s(n, g * v, r, t, 0.12, 0, 4200)?.g));
       M.s("land", 0.3 * v, 0.9, 0, 0.12, 0, 700);
       return;
     case "denovo.rola":
       for (let i = 0, t = 0; t < 3.4; i++) {
-        solta(M.s(["bounce1", "bounce3", "bounce2", "bounce4"][i % 4], (0.36 - 0.012 * i) * v, 0.95 + 0.05 * (i * 3 % 4), t, 0.1, -0.35 + 0.05 * i, 3400, 0, 0.3)?.g);
+        solta(M.s(["bounce1", "bounce3", "bounce2", "bounce4"][i % 4], (0.56 - 0.016 * i) * v, 0.95 + 0.05 * (i * 3 % 4), t, 0.1, -0.35 + 0.05 * i, 3400, 0, 0.3)?.g);
         t += 0.11 + 0.034 * i;
       }
       solta(M.t("c5_rola", 0.2 * v, 0.9, 0, 0.1, -0.1, 900, 0, 2.3)?.g);
@@ -3467,10 +3467,10 @@ function sonsFim7(M, id, k, v, solta) {
       po2(M, 1.4 * v, 0.2, 1.8, 0, 9);
       return;
     case "lancar.batida":
-      M.s("door_shut", 0.8 * v, 0.5, 0, 0.7, 0, 520);
-      M.s("boom", 0.85 * v, 0.62, 0, 1, 0, 260);
-      M.s("land", 0.55 * v, 0.42, 0, 0.8, 0, 600);
-      M.s("c4_pedra", 0.24 * v, 0.55, 0.03, 0.6, 0, 1200);
+      M.s("door_shut", 0.57 * v, 0.62, 0, 0.7, 0, 1300);
+      M.s("boom", 0.49 * v, 0.7, 0, 1, 0, 420);
+      M.s("land", 0.33 * v, 0.5, 0, 0.8, 0, 900);
+      M.s("c4_pedra", 0.45 * v, 0.6, 0.03, 0.6, 0, 1800);
       po2(M, 1.3 * v, 0.12, 0.9, 0, 6);
       return;
     case "lancar.queda":
@@ -3512,6 +3512,7 @@ init_define_import_meta_env();
 var Folha = class {
   out = [];
   n(t, inst, midi, vol, o = {}) {
+    if (midi > (inst === "pizzicato_strings" ? 65 : inst === "orchestral_harp" ? 88 : 127)) midi -= 12;
     this.out.push({ t, inst, midi, vol, o });
   }
   // uma voz que canta: [nota, duração]
@@ -3850,7 +3851,8 @@ function creditos7(cor, secs) {
   };
   const A = [[76, 1], [81, 1], [83, 1], [84, 3], [83, 1], [81, 1]];
   const G = A.map(([m, d]) => [m - 24, d]);
-  parte2([[33, [57, 60, 64]], [41, [57, 60, 65]], [36, [55, 60, 64]], [40, [56, 59, 64]]], [...A, [84, 1], [86, 1], [88, 2], [89, 1], [88, 1], [83, 2]], [...G, [60, 1], [59, 1], [55, 2], [57, 1], [59, 1], [56, 2]], 0.92);
+  const re = cor === "denovo";
+  parte2([[33, [57, 60, 64]], [41, [57, 60, 65]], [36, [55, 60, 64]], re ? [33, [57, 61, 67]] : [40, [56, 59, 64]]], [...A, [84, 1], [86, 1], [88, 2], [89, 1], [88, 1], [re ? 85 : 83, 2]], [...G, [60, 1], [59, 1], [55, 2], [57, 1], [59, 1], [re ? 57 : 56, 2]], 0.92);
   if (cor === "conf") parte2([[41, [57, 60, 65]], [40, [57, 60, 64]], [38, [57, 62, 65]], [28, [56, 59, 64]]], [...A, [77, 1], [81, 1], [86, 2], [84, 1], [83, 1], [80, 2]], [...G, [53, 1], [57, 1], [62, 2], [60, 1], [59, 1], [56, 2]], 1.05);
   else if (cor === "nao") parte2([[41, [57, 60, 65]], [43, [59, 62, 67]], [45, [57, 60, 64]], [43, [59, 62, 65]]], [...A, [84, 1], [83, 1], [81, 2], [79, 1], [81, 1], [83, 2]], [...G, [57, 1], [59, 1], [60, 2], [59, 1], [57, 1], [55, 2]], 1.05);
   else parte2([[38, [57, 62, 66]], [43, [59, 62, 67]], [35, [59, 62, 66]], [33, [57, 61, 67]]], [[69, 1], [74, 1], [76, 1], [78, 1], [79, 1], [81, 3], [83, 1], [81, 1], [78, 2], [79, 1], [78, 1], [76, 2]], [[57, 1], [62, 1], [64, 1], [66, 1], [67, 1], [62, 3], [59, 1], [57, 1], [54, 2], [55, 1], [54, 1], [57, 2]], 1.05);
@@ -6123,7 +6125,7 @@ var VG_ABRE = 2.3;
 var VG_CREAK = [0.1, 0.27, 0.44, 0.58, 0.76, 0.9];
 var PRO_RISCA = [[0, 0.4], [0.5, 0.45], [1.1, 0.62]];
 var PRO_GAIN = 1.25;
-var FIM7_GAIN = 1;
+var FIM7_GAIN = 2.1;
 var FUNDO7_VOL = 3;
 var PRO_INST = ["contrabass", "voice_oohs", "orchestral_harp", "celesta", "flute", "string_ensemble_1", "tubular_bells", "timpani", "cello", "blown_bottle"];
 var CONTO_GAIN = 1.36;
@@ -9152,7 +9154,7 @@ var Sfx = class {
       }
     }
   }
-  // O FUNDO DA CASA, que se ouve enfim: o mesmo laço de vento grave de sempre (`toneG`), a passar por três filtros muito estreitos, que lhe acham uma nota
+  // O FUNDO DA CASA, que se ouve enfim: o mesmo laço de vento grave de sempre (`toneG`), a passar por quatro filtros muito estreitos, que lhe acham uma nota
   fundo7Liga(now) {
     const b = this.buf.get("wind");
     if (!b || this.fundo7) return;
@@ -9163,13 +9165,13 @@ var Sfx = class {
     s.playbackRate.value = 0.62;
     const g = ac.createGain();
     g.gain.value = 0;
-    const f = [1, 2, 3].map((n) => {
+    const f = [1, 2, 3, 4].map((n) => {
       const q = ac.createBiquadFilter();
       q.type = "bandpass";
       q.Q.value = 22 + 6 * n;
       q.frequency.value = FUNDO7.casa * n;
       const v = ac.createGain();
-      v.gain.value = [1, 0.8, 0.55][n - 1];
+      v.gain.value = [0.8, 0.85, 0.75, 0.6][n - 1];
       s.connect(q).connect(v).connect(g);
       return q;
     });

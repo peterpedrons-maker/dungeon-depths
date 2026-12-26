@@ -22,7 +22,7 @@ export async function abre({ porta = 5390, cel = false, ir, cap = 6, semDesenho 
   await p.evaluate(gancho);
   return { b, p };
 }
-function gancho() {
+export function gancho() {
   const M = window.__mdd, T = M.three(), r = T.renderer, S = T.scene;
   const G = (window.__G = { mundo: [0, 0], sombra: [0, 0], n: 0, quem: null });
   let dentro = 0;

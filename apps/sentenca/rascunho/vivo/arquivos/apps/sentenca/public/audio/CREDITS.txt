@@ -387,6 +387,9 @@ EFEITOS SONOROS (todos CC0 / domínio público, via OpenGameArt.org)
     misturas, no motor, de gravações já creditadas acima; as duas vozes do encontro são do FluidR3_GM, e a música do último altar (s15, src/scene/music6.ts) também, toda.
   - A 5ª história do Contador, «Tamanho Único» (docs/cap6/som.md): nenhum arquivo novo. A música é toda do FluidR3_GM; o giz, os panos, os pés, o banco e os tamancos são misturas, no
     motor, de gravações já creditadas acima.
+  - O capítulo 7 e os quatro finais (docs/cap7/som.md): um arquivo novo, c7_respira.mp3 (a respiração do jogador, no fundo do Poço e no final secreto): Breathing Tired, de mikeask
+    (https://opengameart.org/content/breathing-tired), CC0, já citada acima, mais lenta e sem o agudo. O resto são misturas, no próprio jogo, de gravações já citadas. A música dos finais e dos
+    créditos é toda do FluidR3_GM.
   - Os instrumentos do FluidR3_GM que se apagam sozinhos (celesta, pizzicato, marimba, tímpano, sinos) perderam o silêncio do fim (`aparar`, em tools/build_audio.py).
 
 Os arquivos foram recortados, filtrados, sobrepostos, emendados em laço,

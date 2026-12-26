@@ -263,6 +263,8 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
   let cena: Passo | null = null;
   let fase: 'livre' | 'le' | 'cai' | 'mao' | 'fim' = 'livre';
   let ultimo = ''; // (testes) a última resposta
+  let relogio = 0;
+  const tempos: [string, number][] = []; // (testes) quando começou cada parte, no relógio da sala
   let maos = 0; // (testes) quantas vezes ela desceu a mão
   function* dura(s: number, f?: (u: number) => void): Passo {
     for (let t = 0; t < s; ) {
@@ -291,6 +293,7 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
     const r = leParede({ casa: lidas[0], fila: nada ? [''] : cheias.map((i) => lidas[i]), gemas: gemas() }, LEX);
     ultimo = r.faz;
     fase = 'le';
+    tempos.push(['le', relogio]);
     const seq = [...(r.casa ? [0] : []), ...cheias.slice(0, r.fila)];
     tira([...casas.map((c, i) => ({ o: c.mesh as THREE.Object3D, k: seq.indexOf(i) })), { o: pedra, k: -1 }]);
     lidas = casas.map(() => null);
@@ -318,6 +321,7 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
       return;
     }
     fase = 'cai';
+    tempos.push(['cai', relogio]);
     som('c7desbota', V(0, 1.1, Z), 1);
     yield* cai(
       () => true,
@@ -326,6 +330,7 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
     acaba();
   }
   const acaba = () => {
+    if (fase === 'cai') tempos.push(['lisa', relogio]);
     semGraos();
     halos.forEach((m) => (m.opacity = 0));
     limpa();
@@ -469,6 +474,7 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
         rev = ctx.chalk.revision;
         for (const o of [...casas.map((c) => c.mesh as THREE.Object3D), pedra]) if (fase !== 'mao' && ctx.chalk.dotsOn(o).length) ctx.chalk.clear(o);
       }
+      if (!para) relogio += dt;
       if (fase === 'mao') mao.update(dt);
       else if (!para) if (cena?.next(dt).done) cena = null;
       return;
@@ -528,7 +534,7 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
 
   if (import.meta.env.DEV)
     (window as unknown as Record<string, unknown>).__c7parede = () => ({
-      fase, ultimo, maos, lidas: [...lidas], nascidas, soltos, pend, aberta, lig, graos: graos.length, halos: halos.map((m) => +m.opacity.toFixed(2)), gemas: gemas(),
+      fase, ultimo, maos, tempos, lidas: [...lidas], nascidas, soltos, pend, aberta, lig, graos: graos.length, halos: halos.map((m) => +m.opacity.toFixed(2)), gemas: gemas(),
       casas: casas.slice(0, nascidas + 1).map((c) => [c.c.x, c.c.y, c.c.z]), casa7: CASA7,
     });
   return { update, reset, pedra, frase };

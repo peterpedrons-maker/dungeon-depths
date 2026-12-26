@@ -303,7 +303,7 @@ const PRO_RISCA: [number, number][] = [[0, 0.4], [0.5, 0.45], [1.1, 0.62]];
 // (§238) o volume da faixa da música do prólogo (rala como a da tela inicial; medido na faixa de demonstração)
 const PRO_GAIN = 1.25;
 // (docs/cap7/som.md) o volume da música dos finais, e o do fundo da Casa no secreto
-const FIM7_GAIN = 1;
+const FIM7_GAIN = 2.1;
 const FUNDO7_VOL = 3;
 // (§238) os instrumentos da música do prólogo (uma seção só entra com todos eles prontos)
 const PRO_INST = ['contrabass', 'voice_oohs', 'orchestral_harp', 'celesta', 'flute', 'string_ensemble_1', 'tubular_bells', 'timpani', 'cello', 'blown_bottle'];
@@ -3537,7 +3537,7 @@ export class Sfx {
       }
     }
   }
-  // O FUNDO DA CASA, que se ouve enfim: o mesmo laço de vento grave de sempre (`toneG`), a passar por três filtros muito estreitos, que lhe acham uma nota
+  // O FUNDO DA CASA, que se ouve enfim: o mesmo laço de vento grave de sempre (`toneG`), a passar por quatro filtros muito estreitos, que lhe acham uma nota
   private fundo7Liga(now: number) {
     const b = this.buf.get('wind');
     if (!b || this.fundo7) return;
@@ -3548,13 +3548,13 @@ export class Sfx {
     s.playbackRate.value = 0.62;
     const g = ac.createGain();
     g.gain.value = 0;
-    const f = [1, 2, 3].map((n) => {
+    const f = [1, 2, 3, 4].map((n) => {
       const q = ac.createBiquadFilter();
       q.type = 'bandpass';
       q.Q.value = 22 + 6 * n;
       q.frequency.value = FUNDO7.casa * n;
       const v = ac.createGain();
-      v.gain.value = [1, 0.8, 0.55][n - 1];
+      v.gain.value = [0.8, 0.85, 0.75, 0.6][n - 1];
       s.connect(q).connect(v).connect(g);
       return q;
     });

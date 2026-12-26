@@ -85,20 +85,7 @@ async function abre({ gemas = [], marcos = [], toque = false } = {}) {
   // (só o jogo, sem as placas por cima)
   if (FOTOS) await page.addStyleTag({ content: 'body *:not(:has(canvas)):not(canvas) { visibility: hidden !important; }' });
   const foto = async (n) => FOTOS && page.screenshot({ path: `${FOTOS}/c7_${n}.png`, timeout: 120000 });
-  // da hora em que ele baixa o giz: quanto a parede leva em cada parte (no relógio do jogo da página)
-  const mede = () => page.evaluate(() => {
-    window.__tempos = [];
-    let f = '';
-    const t0 = performance.now();
-    const r = () => {
-      const q = window.__c7parede();
-      const k = q.fase + (q.fase === 'le' && Math.min(...q.halos) > 0.74 ? '' : '');
-      if (k !== f) window.__tempos.push([(f = k), Math.round(performance.now() - t0)]);
-      requestAnimationFrame(r);
-    };
-    r();
-  });
-  return { cx, page, i, est, quadros, ate, vai, giz, ndc, risca, encosta, foto, mede };
+  return { cx, page, i, est, quadros, ate, vai, giz, ndc, risca, encosta, foto };
 }
 const fimDe = (id) => [(id) => window.__mdd.fim()?.id === id, id, 60000];
 
@@ -259,15 +246,14 @@ const CASOS = {
   async desbota() {
     const j = await abre({ marcos: ['fimconf'] });
     const lisa = () => j.ate(() => { const q = window.__c7parede(); return q.fase === 'livre' && !q.graos && !q.pend && q.lidas.every((x) => x === null) && !q.soltos; }, null, 30000);
+    // (no relógio da sala) quanto levou a ler, e quanto a cair
     const tempo = async () => {
-      const t = await j.page.evaluate(() => window.__tempos);
-      const le = t.findIndex((q) => q[0] === 'le');
-      return t[le + 1] && t[le + 2] ? [t[le + 1][1] - t[le][1], t[le + 2][1] - t[le + 1][1]] : null;
+      const t = (await j.est()).tempos.slice(-3);
+      return t.map((q) => q[0]).join() === 'le,cai,lisa' ? [t[1][1] - t[0][1], t[2][1] - t[1][1]] : [0, 0];
     };
     await j.giz(true);
     await j.risca(0, 'boato');
     ok((await j.est()).lidas[0] === 'boato', 'a casa lê BOATO');
-    await j.mede();
     const c = (await j.est()).casas[0];
     await j.vai(c[0], 1.6, 2.8);
     ok(await j.ate(() => window.__c7parede().fase === 'cai', null, 30000), 'com o giz na mão, afastar-se um passo também faz a parede ler; BOATO desbota');
@@ -276,12 +262,12 @@ const CASOS = {
     const t1 = await tempo();
     await j.giz(true);
     await j.risca(0, 'mem');
-    await j.mede();
     await j.giz(false);
     await j.ate(() => window.__c7parede().fase === 'cai', null, 30000);
     ok(await lisa(), 'MEMÓRIA desbota');
     const t2 = await tempo();
-    ok(t1 && t2 && Math.abs(t1[1] - t2[1]) < 700, `no mesmo tempo (a cair: ${t1?.[1]} e ${t2?.[1]} ms)`);
+    const dif = Math.max(Math.abs(t1[0] - t2[0]), Math.abs(t1[1] - t2[1]));
+    ok(t1[0] > 2 && dif < 0.6, `no mesmo tempo (a ler e o segundo de nada: ${t1[0].toFixed(1)} e ${t2[0].toFixed(1)} s; a cair: ${t1[1].toFixed(1)} e ${t2[1].toFixed(1)} s)`);
     // um risco solto, ao lado da frase
     await j.giz(true);
     await j.vai(-4.5, 1.7);
@@ -306,7 +292,7 @@ const CASOS = {
       await j.page.evaluate(() => window.__mdd.act()); // (arremessa)
       const voou = await j.ate(() => window.__mdd.state().dieState !== 'hand', null, 8000);
       const parou = await j.ate(() => window.__mdd.state().dieState === 'rest', null, 40000);
-      const d = await j.page.evaluate((i) => ({ y: window.__mdd.state().die[1] - window.__mdd.w(i, 0, 0, -13)[1], cravado: window.__nao?.().dado ?? null, face: window.__mdd.state().face }), j.i);
+      const d = await j.page.evaluate(() => ({ y: window.__mdd.state().die[1], cravado: window.__nao?.().dado ?? null, face: window.__mdd.state().face }));
       ok(voou && parou && !d.cravado && d.y < 0.6 && d.face === 6, `o dado, com o NÃO, quica e cai ao chão (${JSON.stringify(d)})`);
       await j.page.evaluate(() => window.__mdd.act()); // (recolhe)
       await j.ate(() => window.__mdd.state().dieState === 'hand', null, 20000);
