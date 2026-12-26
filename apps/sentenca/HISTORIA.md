@@ -898,6 +898,10 @@ o jogador fez, custa achar tudo, e os três da gramática continuam completos se
 
 ### G3. O final secreto «LANÇAR CASA» (absorve o antigo epílogo das 21 gemas)
 
+> **26/12, A CENA MUDOU (ideia do Pedro, aprovada por ele; `docs/cap7/secreto.md` manda sobre o que está aqui embaixo):** o jogador **arremessa** o dado das gemas; com ele no ar, tudo gira; ele pára no **UM**, trinca e quebra, e a Casa com ele:
+> as paredes caem para fora, em cruz, e amanhece. **Já não há queda no Poço.** No chão, o manto dobrado, a chave, a folha (a mesma) e pegadas; no alto da encosta, a pessoa que escreveu as folhas, livre, espera por ele. É o único final em que os
+> dois saem. O UM para cima, o SEIS embaixo e nunca mostrado, e as 21 gemas continuam iguais.
+
 > **26/12 (Pedro: quatro símbolos eram passo demais):** na parede escreve-se só **LANÇAR** (IR, DADO). O nome do final, entre os autores, fica; escrever LANÇAR CASA continua a valer.
 - **O que pede:** as **21 gemas** (o dado do fundo do caderno inteiro) **e** a palavra **LANÇAR** (achada nos segredos; G4). CASA o jogador já sabe:
   está no caminho principal. E a ideia, que ninguém **diz**: a Casa é um dado e pode ser lançada. Que ela é um dado, os desenhos mostram (a abertura, os filmes do cap. 4, os furos, as faces no mapa, as gemas); que falta lançá-la, ninguém dá.

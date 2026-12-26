@@ -1,10 +1,11 @@
 // OS SONS DOS QUATRO FINAIS (sonoplasta; docs/cap7/som.md): o que se passa nos planos de scene/finais/*.ts, por DEIXA (`q.som('nome')`), e o AR de cada lugar. A música: music7.ts.
 // Só gravações que o jogo já tinha, e uma nova: a respiração dele (c7_respira.mp3), que só o final secreto ouve.
-// Três regras: em REPETIR o Juiz não faz som nenhum, e o dado que rola é cortado antes de parar; no SECRETO não há música até ao branco, e o fundo da Casa (que esteve no jogo inteiro)
-// ouve-se enfim, muda de altura quando ela racha, desce a cada batida, e acaba quando ela pára.
+// Três regras: em REPETIR o Juiz não faz som nenhum, e o dado que rola é cortado antes de parar; no SECRETO não há música até ele arremessar, e o fundo da Casa (que esteve no jogo inteiro)
+// ouve-se enfim, sobe quando o dado vai no ar, desce a cada pancada, e acaba quando o dado pára com o UM para cima.
 import { C4_AT, type Mesa } from './audioCap4';
 import type { AmbientState } from './audio';
-import type { Fim7 } from './music7';
+import { DUR, LUGARES, SOLTA } from './finais/lancarTempos';
+import { CAI7, LANCA7, palavras7, type Fim7 } from './music7';
 import { RECUO } from './finais/recuoTempos';
 
 export const RESPIRA = { puxa: [0, 1.05], solta: [1.15, 1.35] } as const; // (c7_respira.mp3)
@@ -28,8 +29,27 @@ const respira = (M: Mesa, t: number, v: number) => {
 const passaros = (M: Mesa, t: number, v: number, r: number, p: number) => M.s('conto_passaros', 0.17 * v, r, t, 0.3, p, 5200);
 
 type Solta = (g: GainNode | undefined) => void; // (o que uma deixa depois precisa de cortar)
-export function sonsFim7(M: Mesa, id: Fim7, k: string, v: number, solta: Solta) {
+// o último plano do secreto: a folha na erva, o vento, e os pássaros
+const ultimo7 = (M: Mesa, d: number) => {
+  M.t('c5_folha', 0.12, 1, d + 1.2, 0.03, 0.1, 3000, 0.4, 1.3);
+  M.s('gust', 0.16, 0.95, d + 3.2, 0, 0.3, 2600);
+  passaros(M, d + 6.3, 0.6, 0.94, -0.5);
+  passaros(M, d + 13, 0.5, 1.05, 0.3);
+};
+// `n` = a quantas vezes já veio esta deixa (0, 1, 2...): no secreto, 'cai', 'trinca', 'parede' e 'ar.lugar' repetem-se (o que elas trazem em `v` é só um número de ordem)
+export function sonsFim7(M: Mesa, id: Fim7, k: string, v: number, solta: Solta, n = 0) {
   switch (`${id}.${k}`) {
+    // ══ O CARTÃO DO VEREDITO, igual nos três ══ (`v` = quanto ele dura): a porta mais pesada do jogo, quando o nome entra; e outra vez, maior, com a palavra dele. (A música: music7.ts, `veredito7`)
+    case 'conf.veredito':
+    case 'nao.veredito':
+    case 'denovo.veredito':
+      [[0.25, 0.75], [palavras7(id as 'conf')[2], 1]].forEach(([t, f]) => {
+        M.s('boom', 0.62 * f, 0.58, t, 1, 0, 340);
+        M.s('door_shut', 0.42 * f, 0.5, t, 0.9, 0, 800);
+        M.s('land', 0.26 * f, 0.42, t, 0.9, 0, 500);
+      });
+      return;
+
     // ══ CUMPRIR ══
     case 'conf.confirmado':
       M.s('ignite_small', 0.24 * v, 0.72, 0, 0.7, 0.2, 2200);
@@ -197,19 +217,6 @@ export function sonsFim7(M: Mesa, id: Fim7, k: string, v: number, solta: Solta) 
       M.s('put1', 0.5 * v, 0.72, 0, 0.35, 0.15, 1900);
       M.s('c5_dado', 0.4 * v, 0.9, 0.01, 0.35, 0.15, 2400, 0, 0.4);
       return;
-    case 'lancar.parte': // o giz dela no chão: parte-se em dois
-      M.s('chalk2', 0.4 * v, 0.8, 0, 0.35, 0, 2900, 0, 0.2);
-      M.s('put1', 0.22 * v, 1.35, 0, 0.35, 0, 2400);
-      toque(M, 1 * v, 0.4, -0.15, 1, 0.3);
-      toque(M, 0.8 * v, 0.44, 0.2, 0, 0.3);
-      toque(M, 0.4 * v, 0.62, 0.22, 2, 0.3);
-      return;
-    case 'lancar.po': // o Contador perde o giz
-      po(M, 1.6 * v, 0, 1.8, 0.1, 12);
-      return;
-    case 'lancar.portas': // três nomes que desbotam
-      [0.4, 2.6, 4.85].forEach((t, i) => (M.m('erase', 0.07 * v, 0.6 - 0.03 * i, 0, { delay: t, off: 0.05, dur: 1.2, hp: 250, lp: 1600, sala: 0.4 }), po(M, 0.9 * v, t + 0.1, 1.1, 0, 5)));
-      return;
     case 'lancar.caderno':
       M.s('book_open', 0.42 * v, 0.7, 0.3, 0.3, 0, 2600);
       M.t('book_flip2', 0.3 * v, 0.72, 0.75, 0.3, 0.1, 2600, 0, 0.9);
@@ -222,35 +229,89 @@ export function sonsFim7(M: Mesa, id: Fim7, k: string, v: number, solta: Solta) 
         M.s('put2', (0.2 + 0.3 * u) * v, 0.7 - 0.25 * u, t, 0.5, i % 2 ? 0.15 : -0.15, 1700 - 900 * u);
       });
       return;
-    case 'lancar.racha':
-      M.s('c4_viga', 0.42 * v, 0.62, 0, 0.6, 0, 1500);
-      M.s('c4_pedra', 0.4 * v, 0.5, 0.05, 0.7, 0.1, 1300);
-      M.s('boom', 0.5 * v, 0.7, 0.02, 1, 0, 320);
-      po(M, 1.4 * v, 0.2, 1.8, 0, 9);
+    case 'lancar.mao.fecha': // assenta na palma, e os dedos fecham-se
+      M.s('catch', 0.42 * v, 0.82, 0, 0.15, 0.05, 2200);
+      M.s('put1', 0.2 * v, 0.8, 0.01, 0.15, 0.05, 1200);
+      [0.12, 0.22, 0.31].forEach((t, i) => M.s('catch', 0.08 * v, 0.95 + 0.06 * i, t, 0.12, 0.05, 1600));
       return;
-    case 'lancar.batida': // a Casa inteira cai sobre um lado, e uma sala treme com ela
-      M.s('door_shut', 0.57 * v, 0.62, 0, 0.7, 0, 1300);
-      M.s('boom', 0.49 * v, 0.7, 0, 1, 0, 420);
-      M.s('land', 0.33 * v, 0.5, 0, 0.8, 0, 900);
-      M.s('c4_pedra', 0.45 * v, 0.6, 0.03, 0.6, 0, 1800);
-      po(M, 1.3 * v, 0.12, 0.9, 0, 6);
+    case 'lancar.mao.lanca':
+      M.t('c4_pano', 0.13 * v, 1.05, 0, 0.1, 0.15, 1800, C4_AT.manga[0], 0.6);
+      M.s('throw1', 0.5 * v, 0.8, SOLTA - LANCA7 - 0.05, 0.35, 0, 2600);
+      M.s('gust', 0.2 * v, 1.1, SOLTA - LANCA7 + 0.1, 0.5, 0, 1500);
+      M.s('gust', 0.17, 1.15, DUR.mao - LANCA7, 0.4, -0.6, 1500); // (o primeiro lugar)
       return;
-    case 'lancar.queda': // e ele cai, outra vez, e ninguém o empurrou: só ar
-      M.s('gust', 0.34 * v, 0.62, 0, 0.4, 0, 1000);
-      M.s('gust', 0.26 * v, 0.55, 2.2, 0.4, 0, 700);
+    case 'lancar.ar.lugar': { // cada lugar que passa: o ar dá a volta. No Juiz, as duas marcas apagam-se; na mureta, o manto perde o peso
+      const q = Math.min(5, n + 1);
+      M.s('gust', 0.17 + 0.012 * q, 1.15 + 0.05 * q, 0, 0.4, q % 2 ? 0.6 : -0.6, 1500);
+      if (q > 0 && q < 4) (M.s('book_flip2', 0.12, 0.7 + 0.08 * q, 0.5, 0.5, 0.4, 1900, 0, 0.7), M.s('c2_chain_far', 0.07, 1.1, 0.9, 0.7, -0.4, 1500, 0, 1.2));
+      if (q === 4) (M.s('burnout', 0.24, 0.75, 0.9, 0.7, -0.35, 1500), M.s('burnout', 0.24, 0.72, 1.35, 0.7, 0.35, 1500));
+      if (q === 5) M.t('c4_pano', 0.26, 0.5, 0.3, 0.5, 0.1, 1500, C4_AT.tunica[0], 1.7);
+      if (q === 5) M.s('gust', 0.3, 1.3, DUR.ar - LUGARES[5], 0.1, 0, 1700, 0.55, 0.6); // (e a queda: só o ar)
       return;
-    case 'lancar.respira': // nem um som além dele. Cada uma mais calma
-      respira(M, 0.7, 1.1 * v);
-      respira(M, 4.0, 0.85 * v);
-      respira(M, 7.9, 0.7 * v);
-      respira(M, 12.1, 0.55 * v);
-      passaros(M, 16.2, 0.34 * v, 0.9, 0.3); // (lá em cima, na luz)
+    }
+    case 'lancar.cai': { // a pancada e os quiques, cada um mais pequeno
+      const f = [1, 0.62, 0.42, 0.28, 0.2][Math.min(4, n)];
+      M.s(n % 2 ? 'bounce1' : 'bounce3', 0.95 * f, 0.75 + 0.05 * n, 0, 0.55, 0.05 * (n % 2 ? 1 : -1), 3600);
+      M.s('put2', 0.6 * f, 0.62, 0, 0.5, 0, 1300);
+      M.s('boom', 0.5 * f * f, 0.75, 0, 1, 0, 340);
+      if (!n) M.s('door_shut', 0.32, 0.55, 0, 0.8, 0, 900);
       return;
-    case 'lancar.pula': // (quem passou à frente: já na folha)
-      respira(M, 0.8, 0.85 * v);
-      respira(M, 5, 0.7 * v);
-      respira(M, 9.6, 0.55 * v);
-      passaros(M, 10.8, 0.34 * v, 0.9, 0.3);
+    }
+    case 'lancar.parte': // o giz dele: bate no chão no mesmo instante, e parte-se em dois
+      M.s('chalk2', 0.5 * v, 0.8, 0, 0.35, 0.3, 2900, 0, 0.2);
+      M.s('put1', 0.24 * v, 1.35, 0, 0.35, 0.3, 2400);
+      toque(M, 1.1 * v, 0.4, 0.2, 1, 0.3);
+      toque(M, 0.8 * v, 0.46, 0.42, 0, 0.3);
+      toque(M, 0.4 * v, 0.66, 0.44, 2, 0.3);
+      return;
+    case 'lancar.para': // a última aresta cai: o UM para cima. E o fundo da Casa, que esteve ali o jogo inteiro, já não está
+      M.s('bounce1', 0.34 * v, 0.82, 0, 0.3, 0, 2400);
+      M.s('put2', 0.26 * v, 0.7, 0, 0.3, 0, 1100);
+      return;
+    case 'lancar.trinca': { // um estalo seco de pedra, no dado; e o mesmo, enorme, na parede. Cada um mais fundo
+      const g = n % 2 === 1;
+      M.s('casa_risco', 0.35 + 0.05 * n, g ? 0.62 : 1.15, 0, g ? 0.8 : 0.3, g ? 0.2 : 0, g ? 1700 : 3000);
+      M.s('c4_pedra', 0.31 + 0.05 * n, g ? 0.55 : 1.25, 0.02, g ? 0.8 : 0.3, g ? -0.2 : 0, g ? 1400 : 2600);
+      if (g) M.s('boom', 0.26 + 0.04 * n, 0.8, 0.02, 1, 0, 300);
+      po(M, g ? 1.3 : 0.7, 0.15, g ? 1.4 : 0.6, 0, g ? 8 : 4);
+      return;
+    }
+    case 'lancar.cairdado': // o companheiro cai da casa dele, inteiro, e vem parar ao pé
+      ([[0, 0.5, 'bounce3'], [0.24, 0.3, 'bounce1'], [0.41, 0.18, 'bounce2'], [0.52, 0.1, 'bounce1']] as [number, number, string][]).forEach(([t, g, q], i) => M.s(q, g * v, 1.12 + 0.05 * i, t, 0.3, -0.15 + 0.03 * i, 3400));
+      return;
+    case 'lancar.racha': // o dado das gemas abre-se: pedra, e vinte e um vidros pequenos
+      M.s('c4_viga', 0.34 * v, 0.8, 0, 0.5, 0, 1700);
+      M.s('c4_pedra', 0.5 * v, 0.8, 0.02, 0.5, 0, 2000);
+      M.s('boom', 0.44 * v, 0.75, 0.02, 1, 0, 320);
+      [0.05, 0.13, 0.2, 0.31, 0.45, 0.62, 0.84].forEach((t, i) => M.s(i % 2 ? 'gem1' : 'gem2', (0.13 - 0.012 * i) * v, 0.9 + 0.08 * ((i * 3) % 5), t, 0.6, -0.4 + 0.13 * i, 3800));
+      po(M, 1.4 * v, 0.2, 1.6, 0, 9);
+      return;
+    case 'lancar.parede': { // uma parede da Casa inteira cai para fora: o gemido, e a pancada na erva (sem sala nenhuma a devolvê-la: cada uma mais ao ar livre)
+      const q = Math.min(2, n);
+      const verb = 0.7 - 0.28 * q;
+      const lados = q === 1 ? [-0.6, 0.6] : [0];
+      lados.forEach((p, i) => {
+        const t = CAI7 + 0.16 * i;
+        const f = lados.length > 1 ? 0.75 : 1;
+        M.t('heavy_drag', 0.2 * f, 0.55, 0.1 * i, verb, p, 700, 0, t);
+        M.s('c4_viga', 0.26 * f, 0.6, 0.05 + 0.1 * i, verb, p, 1300);
+        M.s('door_shut', 0.54 * f, 0.46, t, verb, p, 1200);
+        M.s('boom', 0.56 * f, 0.62, t, 1 - 0.3 * q, p * 0.5, 360);
+        M.s('stone_fall', 0.34 * f, 0.7, t + 0.05, verb, p, 1700);
+        M.s('gust', (0.2 + 0.05 * q) * f, 0.9, t, 0.2, p, 2000); // (e o ar de fora, que entra)
+      });
+      if (q === 2) M.s('door_shut', 0.5, 0.38, CAI7 + 0.35, 0.2, 0, 900); // (com o teto)
+      return;
+    }
+    case 'lancar.fora': // a manhã: vento na erva, e o primeiro pássaro
+      if (n) return;
+      M.s('gust', 0.2, 0.9, 0.2, 0, -0.35, 2600);
+      M.s('gust', 0.16, 1.05, 4.4, 0, 0.35, 2600);
+      passaros(M, 2.6, 0.7, 1, 0.45);
+      ultimo7(M, DUR.fora);
+      return;
+    case 'lancar.pula':
+      ultimo7(M, 0);
       return;
   }
 }
@@ -268,7 +329,10 @@ export const AR_FIM7: Record<Fim7, Record<string, Ar>> = {
   conf: { comeca: CONCHA, marca: PAREDE, volta: { ...base, size: 0.9, quarto: Q(0.8) }, clique: { ...base, size: 0.7, quarto: Q(0.5) }, fogo: { ...base, size: 0.55, fogo: 0.5, quarto: Q(0.4) } },
   nao: { comeca: CONCHA, risco: PAREDE, atravessa: CONCHA, apaga: PAREDE, sobe: { ...base, wind: 0.2, size: 0.7, quarto: Q(0.4) }, fora: FORA, vento: FORA, pula: FORA },
   denovo: { comeca: NADA, escreve: PAREDE, linhas: CONCHA, paratras: { ...base, wind: 0.24, size: 0.7, quarto: Q(0.6) }, giz: PAREDE, cai: { ...base, wind: 0.5, size: 0.9, quarto: Q(0.6) }, baque: POCO, sacode: POCO, bate: NADA, pula: POCO },
-  lancar: { comeca: { ...PAREDE, quarto: Q(0.8) }, portas: { ...base, size: 0.6, quarto: Q(0.9) }, caderno: { ...base, size: 0.5, quarto: Q(1) }, racha: { ...base, size: 0.9, quarto: Q(1) }, silencio: NADA, queda: { ...base, wind: 0.3, size: 0.8, quarto: Q(0) }, respira: NADA, pula: NADA },
+  lancar: {
+    comeca: { ...PAREDE, quarto: Q(0.8) }, caderno: { ...base, size: 0.5, quarto: Q(1) }, 'mao.fecha': { ...PAREDE, quarto: Q(1) }, 'mao.lanca': { ...base, wind: 0.32, size: 0.9, quarto: Q(0.8) }, cai: { ...base, wind: 0, size: 0.75, quarto: Q(0.6) },
+    para: NADA, trinca: { ...base, size: 0.8, quarto: Q(0) }, parede: { ...base, wind: 0.2, size: 0.5, quarto: Q(0) }, fora: FORA, pula: FORA,
+  },
 };
-// O FUNDO DA CASA, no secreto (Hz): começa como sempre esteve; sobe quando ela racha; e cada batida deixa-o mais abaixo, até acabar
+// O FUNDO DA CASA, no secreto (Hz): começa como sempre esteve; sobe quando o dado vai no ar; e cada pancada deixa-o mais abaixo, até ele parar com o UM para cima
 export const FUNDO7 = { casa: 73.4, racha: 98, batidas: [92.5, 82.4, 73.4, 61.7, 55] } as const;

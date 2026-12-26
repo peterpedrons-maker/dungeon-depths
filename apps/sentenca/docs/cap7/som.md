@@ -35,14 +35,29 @@ manda `rolo` (com quantos segundos vai durar), `glifo`, `palavra0..2` e `fim`. O
   passo à frente dele. Lá fora a música cala-se. No caderno o violoncelo diz o tema, e onde ela respondia não vem ninguém. Acaba.
 - **Repetir (acaba em Ré maior).** «O Poço». O Juiz não faz som. O tema escreve-se por cima de si próprio, cada vez mais depressa, e cai. No fundo, a mesma pergunta do primeiro dia; ele diz
   «Sim.», e a nota que nunca se resolvia sobe. A mão sacode, lança, e o tema acaba num acorde aberto. No preto, só o dado, **cortado antes de parar**.
-- **Secreto.** Nenhuma música. O fundo da Casa cresce devagar até se ouvir como uma nota; sobe quando ela racha; desce a cada batida; e acaba quando ela pára. Depois, silêncio de verdade, e a
-  respiração dele.
+- **Secreto** (versão de 26/12, `docs/cap7/secreto.md`). Nem uma nota até ele arremessar; só o fundo da Casa. **No ar**, o começo do tema, uma vez por lugar, em roda (a harpa dá uma volta aos
+  ouvidos em cada um), sempre um tom acima e na voz de outro capítulo: flauta, fagote, clarinete, corne-inglês, trompas no Juiz. No Escrivão a roda perde o peso, e o cravo diz a pergunta de
+  sempre, que pára na quarta nota: um dó sustenido. A queda corta tudo. Pancadas; o UM para cima; **silêncio de verdade** (nem cauda, nem o fundo da Casa). Cada trinca acende uma nota, cada
+  parede que cai abre um acorde. E lá fora está o **Lá maior: o dó sustenido da pergunta é a terceira dele.** O violoncelo diz o tema (ele); quando se vê quem espera, **a flauta responde**, a voz que no
+  Absolver não vem. Seguem as duas pelos créditos, sem corte.
 
-## 5. Os créditos
-Uma peça só, com três cores. É a viagem inteira: o tema do jogo no tom de cada capítulo e na voz dele (harpa, fagote, clarinete, corne-inglês, violoncelo com flauta), e o que cada um trouxe
-fica a tocar por baixo dos seguintes. No capítulo 6, silêncio. E depois todos. A cor: Cumprir tem o cravo e desce até ao Lá maior; Absolver tem o coro e vai dar ao Dó; Repetir belisca as cordas
-e vai dar ao Ré. Os créditos duram agora entre 90 e 106 s em qualquer tela (antes iam de 68 s no PC a 116 s no celular), a peça estica ou encolhe para acabar com eles, e **o último acorde só chega com o último glifo**, uma nota por palavra. Quem apressa os créditos ouve o mesmo fecho.
-No secreto: o vento, o dia, um pássaro de vez em quando, e uma vez a harpa sozinha com o tema, que em vez de voltar para baixo sobe.
+### As deixas do secreto (para quem faz a imagem)
+**Os planos não mandam o nome deles, e não é preciso.** Por ordem: `le` (2 vezes), `mexe`, `salta`, `encaixa`, `caderno`, `dobra`, `mao.fecha`, `mao.lanca` (aos 5 s do plano, `LANCA7`; traz já o primeiro lugar),
+`ar.lugar` (5 vezes: do segundo lugar ao Escrivão), `cai` (**só nas pancadas**, uma por cada `BATIDAS`; nunca à entrada do plano), `parte`, `para` (o silêncio começa aqui), `trinca` (uma por estalo, no dado e na
+parede à vez), `cairdado`, `racha`, `parede` (3 vezes, quando ela **começa** a cair; a pancada vem 1,5 s depois, `CAI7` = `TOMBA`), `fora` (traz já o último plano). O número que elas trazem não se usa: o som conta as vezes.
+
+## 5. O veredito e os créditos
+**Uma peça só** (Pedro, 26/12: «se durante o veredito já começar a tocar a música dos créditos, ficaria melhor... seria impactante»). `veredito` traz a duração do cartão; as horas das palavras saem das mesmas
+contas do desenho (`palavras7`: `CARD_LINE`, `wordMs`), por isso acompanham a velocidade do texto.
+- **O nome entra (0,25 s):** a porta mais pesada do jogo, o timbale, um sino e o Lá mais fundo.
+- **Uma nota por palavra, e é a pergunta do Escrivão:** VOCÊ (mi), CONDENADO (fá). A quarta nota, no jogo, parou sempre no ar. **Aqui é a palavra DELE, a pancada maior, e cada final responde com outra:**
+  Cumprir desce ao mi (Lá maior), Repetir sobe ao fá sustenido (Ré maior), Absolver sobe ao sol (Dó maior).
+- O acorde fica; nos últimos quatro tempos entra a dominante, já no passo dos créditos, e eles começam no tempo forte. Nada é cortado na passagem.
+
+**Os créditos** duram agora o que as páginas somarem (`ROLO_S`, uns 37 s). Mudou a forma, não o andamento: meio tema no Lá do Poço (harpa); o tema no Ré, a passar de mão em mão (fagote, clarinete,
+corne-inglês, violoncelo com flauta); dois tempos de nada, o sexto capítulo; e todos. Com mais páginas entra o tema inteiro ao princípio (até uns 50 s), e daí em diante mais uma quinta. As cores são as de
+sempre, e **o último acorde continua a chegar com o último glifo**, uma nota por palavra (`fecho7`, igual).
+No secreto não há cartão: os créditos seguem o amanhecer, as duas vozes juntas, e as últimas notas, em vez de voltarem para baixo, sobem. Acabam por si.
 
 ## 6. Conferido e por conferir
 - **Os tempos da arte (26/12), contados no jogo, no navegador, sem erro de página.** Descida: o risco do Contador à entrada (1,45 s); os toques dele; o fim aos 0,70, 2,02, 2,47, 2,94, 3,39 e 4,00 s;

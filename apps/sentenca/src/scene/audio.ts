@@ -9,7 +9,7 @@ import { barra5, cap5, CORRE5, deslizar, longe5, lugar5, PARA5, type EntaoSom } 
 import { cap6, lugar6, nao, nua, portaDeBaixo, portaNoMuro, type NaoSom } from './audioCap6';
 import { lugar7 } from './audioCap7';
 import { AR_FIM7, FUNDO7, sonsFim7 } from './audioFim7';
-import { creditos7, creditosSecretos, fecho7, trecho7, type Fim7 } from './music7';
+import { creditos7, creditosSecretos, fecho7, trecho7, veredito7, type Fim7 } from './music7';
 import { phrase2, type Note2 } from './music2';
 import { phrase3, PROG3 } from './music3';
 import { phrase4, PROG4 } from './music4';
@@ -3440,7 +3440,7 @@ export class Sfx {
   // (musicConto.ts), chamada por DEIXAS: o ato ('quadro') e os sons de dentro dos planos, que entram por `proFx`. Nada aqui tem relógio próprio
   // OS FINAIS (engine/finais.ts): `k` = 'comeca', o nome do plano ou um som de dentro dele, 'creditos'. (O sonoplasta veste)
   // `rolo` (v = quantos segundos eles vão durar), `glifo`, `palavra0`.., `fim`: ui/final/FinalScreen.tsx; `pula`: quem segurou para pular
-  private f7: null | { id: Fim7; ar: AmbientState & { fogo?: number }; fila: { at: number; i: number; L: Note2[] }[]; soa: NoteHandle[]; corta: GainNode[]; dia: number; ant: number } = null;
+  private f7: null | { id: Fim7; ar: AmbientState & { fogo?: number }; fila: { at: number; i: number; L: Note2[] }[]; soa: NoteHandle[]; corta: GainNode[]; dia: number; ant: number; vez: Record<string, number> } = null;
   private fundo7: null | { s: AudioBufferSourceNode; f: BiquadFilterNode[]; g: GainNode } = null;
   final(id: Fim7, k: string, v: number) {
     const ac = this.ac;
@@ -3449,20 +3449,22 @@ export class Sfx {
     this.dbg(`fim7:${id}.${k}`);
     if (k === 'comeca' || !this.f7) {
       this.fim7Larga(0.1);
-      this.f7 = { id, ar: { ...this.amb }, fila: [], soa: [], corta: [], dia: Infinity, ant: now };
+      this.f7 = { id, ar: { ...this.amb }, fila: [], soa: [], corta: [], dia: Infinity, ant: now, vez: {} };
       this.laneTo('game', 0, 0.4);
       this.laneTo('fim', 1, 0.02);
       if (id === 'lancar' && k !== 'pula') this.fundo7Liga(now);
     }
     this.fim7Inst(true); // (o que ainda não tinha chegado)
     const f = this.f7;
+    const n = (f.vez[k] = (f.vez[k] ?? -1) + 1); // (o secreto: 'cai', 'trinca', 'parede' e 'ar.lugar' vêm várias vezes)
     const cred = k === 'creditos';
     const ar = cred ? (id === 'lancar' ? AR_FIM7.nao.fora : AR_FIM7.denovo.bate) : k === 'fim' ? AR_FIM7.denovo.bate : AR_FIM7[id][k];
     if (ar) f.ar = { ...f.ar, fogo: 0, fontes: undefined, dark: 0, semMusica: true, quiet: true, chapter: 7, ...ar };
     // a música
     if (this.mode === 0) {
-      const T = k === 'pula' ? { notas: [], corta: 0.5 } : k === 'glifo' && id !== 'lancar' ? { notas: fecho7(id, -1), corta: 0.7 } : k.startsWith('palavra') && id !== 'lancar' ? { notas: fecho7(id, +k.slice(7)) }
-        : k === 'rolo' ? { notas: id === 'lancar' ? creditosSecretos(v) : creditos7(id, v), corta: 1.2 } : trecho7(id, k);
+      const T = k === 'pula' && id !== 'lancar' ? { notas: [], corta: 0.5 } : k === 'glifo' && id !== 'lancar' ? { notas: fecho7(id, -1), corta: 0.7 } : k.startsWith('palavra') && id !== 'lancar' ? { notas: fecho7(id, +k.slice(7)) }
+        : k === 'veredito' && id !== 'lancar' ? { notas: veredito7(id, v), corta: 0.9 } // (o cartão; os créditos seguem-se sem cortar nada: são a mesma peça)
+        : k === 'rolo' ? (id === 'lancar' ? { notas: creditosSecretos(v) } : { notas: creditos7(id, v) }) : k === 'folha' || k === 'ar' ? null : trecho7(id, k, n); // (no secreto, essas duas já vêm com 'fora' e com 'mao.lanca')
       if (T?.corta) this.fim7Corta(T.corta, now);
       if (T?.notas.length) f.fila.push({ at: now + 0.02, i: 0, L: T.notas });
       this.fim7Tick(now);
@@ -3470,9 +3472,10 @@ export class Sfx {
     if (this.mode === 2) return;
     // o secreto: o fundo da Casa
     if (id === 'lancar') {
-      if (k === 'fundo') this.fundo7Vai(FUNDO7.racha, 0.5, 1.25);
-      else if (k === 'batida') this.fundo7Vai(FUNDO7.batidas[Math.min(4, this.fundoN++)], 0.25, 1);
-      else if (k === 'silencio' || k === 'pula') this.fundo7Vai(0, 0.03, 0);
+      if (k === 'mao.lanca') this.fundo7Vai(FUNDO7.racha, 0.9, 1.25);
+      else if (k === 'cai') this.fundo7Vai(FUNDO7.batidas[Math.min(4, this.fundoN++)], 0.2, 1);
+      else if (k === 'para' || k === 'cala' || k === 'parede' || k === 'pula') this.fundo7Vai(0, 0.03, 0);
+      if (k === 'cala') this.contoSeca(1); // (silêncio verdadeiro: nem a cauda)
       if (cred) f.dia = now + 1.5;
     }
     if (k === 'corta') {
@@ -3482,7 +3485,7 @@ export class Sfx {
       this.contoSeca(1.5);
     }
     if (k === 'fim') f.dia = Infinity;
-    sonsFim7(this.mesa(), id, k, v, (g) => void (g && f.corta.push(g)));
+    sonsFim7(this.mesa(), id, k, v, (g) => void (g && f.corta.push(g)), n);
   }
   private fundoN = 0;
   // o que soa some em `dur` s; o que ainda não soou já não soa
