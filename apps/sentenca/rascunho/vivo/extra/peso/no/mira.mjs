@@ -1,0 +1,15 @@
+// por onde, no plano de cada porta, se vê a sala vizinha: [lado min, lado max, altura min, altura max] no mundo, em relação ao meio e ao chão da porta
+console.warn = () => {}; import { abre } from './abre.mjs'; import { gancho } from './gancho.mjs'; import { olha, Z, D, LARG, ALT } from './ve.mjs';
+const [pac, ap, ir, filtro, passo = 1.6, NY = 8] = process.argv.slice(2); const { W, M } = await abre({ pacote: pac, cel: ap === 'cel', ir }); gancho();
+const T = M.three(), G = window.__G; const re = new RegExp(filtro); const anda = async (n) => { for (let k = 0; k < n; k++) { W.quadro(); if (k % 10 === 9) await W.dorme(2); } };
+const P = M.paths(); const nomes = new Map(T.rooms.map((r, i) => [r.group, i])); const sala = (o) => { while (o && !nomes.has(o)) o = o.parent; return o ? nomes.get(o) : -1; };
+const R = {}; const poe = (ch, l, y) => { const r = (R[ch] ??= { n: 0, b: [1e9, -1e9, 1e9, -1e9], h: {} }); r.n++; r.b[0] = Math.min(r.b[0], l); r.b[1] = Math.max(r.b[1], l); r.b[2] = Math.min(r.b[2], y); r.b[3] = Math.max(r.b[3], y); if (Math.abs(l) > 0.97 || y < -0.05 || y > 2.7) r.h.fora = (r.h.fora ?? 0) + 1; };
+for (let i = 0; i < T.rooms.length; i++) { const nome = T.rooms[i].name; if (!nome || !re.test(`${T.rooms[i].chapter}:${nome}`) || /Vinte Passos/.test(nome)) continue;
+  M.skipRoom(i); M.goto(i); await anda(130); const pts = window.__chao(i, +passo);
+  for (const [x, z, f] of pts) for (let k = 0; k < +NY; k++) { M.placeIn(i, x, z, (k * 2 * Math.PI) / NY, -0.02, f); W.quadro(); W.quadro(); G.quem = []; W.quadro(); const L = G.quem; G.quem = null; const cur = M.state().room; olha(L); const S = L.map((q) => sala(q[0]));
+    const cam = T.camera, e = cam.matrixWorld.elements, ty = Math.tan((cam.fov * Math.PI) / 360), tx = ty * cam.aspect; const E = [e[12], e[13], e[14]];
+    for (let j = 0; j < D.length; j += 3) { const d = D[j]; if (d < 0) continue; const s = S[d]; if (s === -1 || s === cur || Math.abs(s - cur) !== 1) continue; const pq = P[Math.min(s, cur)]; if (!pq) continue;
+      const u = (((j % LARG) + 0.5) / LARG * 2 - 1) * tx, v = (1 - ((j / LARG | 0) + 0.5) / ALT * 2) * ty, w = 1 / Z[j]; const q = [0, 1, 2].map((c) => E[c] + (e[c] * u + e[4 + c] * v - e[8 + c]) * w); const sg = s > cur ? 1 : -1;
+      for (const [nb, p, dr, rec] of [['porta', pq.door, pq.out, 1.2], ['saida', pq.door, pq.out, 0], ['entra', pq.ent, pq.in, 0]]) { const px = p[0] - dr[0] * rec, pz = p[2] - dr[1] * rec; const a = ((E[0] - px) * dr[0] + (E[2] - pz) * dr[1]) * sg, b = ((q[0] - px) * dr[0] + (q[2] - pz) * dr[1]) * sg; if (a > -0.6 || b < 0) continue; const t = -a / (b - a); const X = E[0] + (q[0] - E[0]) * t, Y = E[1] + (q[1] - E[1]) * t, ZZ = E[2] + (q[2] - E[2]) * t; poe(`${Math.min(s, cur)}>${Math.min(s, cur) + 1} ${nb} ${sg > 0 ? 'ida' : 'volta'}`, (X - px) * -dr[1] + (ZZ - pz) * dr[0], Y - p[1]); } } }
+  console.log('feito', nome); }
+for (const [k, r] of Object.entries(R).sort()) { const a = +k.split('>')[0]; console.log(k.padEnd(20), T.rooms[a].name.slice(5, 24).padEnd(20), r.n, r.b.map((v) => v.toFixed(2)).join('  '), 'fora', r.h.fora ?? 0); } process.exit(0);

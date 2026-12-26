@@ -38,6 +38,7 @@ import type { dieSketchBlend } from '../dietex';
 import { dieFaceHud, type EcoTut } from '../../story/dieface';
 import { ECO_FACE } from './eco';
 import type { Corpo } from '../corpo';
+import { cortaPelasPortas, type Passagem } from './corteporta';
 
 // o que o trecho usa do createScene (getters e setters lá no scene.ts)
 export interface FrameCtx {
@@ -210,7 +211,8 @@ export interface FrameCtx {
   pickup: (() => void) | null;
   pitch: number;
   playTime: number;
-  readonly portals: { a: number; b: number; box: THREE.Box3; quando?: () => boolean }[];
+  readonly portals: Passagem[];
+  readonly culledRooms: Set<number>;
   readonly pos: THREE.Vector3;
   readonly postCam: THREE.OrthographicCamera;
   readonly postMat: THREE.ShaderMaterial;
@@ -472,6 +474,8 @@ export function createFrame(cx: FrameCtx) {
       setCulled(i, linked ? !vis : false);
     });
   };
+  const cortePorta = cortaPelasPortas(cx);
+  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__cortePorta = cortePorta.estado; // (testes: `.on = false` desliga)
   let stillYaw = 0;
   let stillPitch = 0;
   const PROBE = import.meta.env.DEV ? ((globalThis as Record<string, unknown>).__probe = (globalThis as Record<string, unknown>).__probe ?? []) as Record<string, number | string>[] : null;
@@ -1149,7 +1153,9 @@ export function createFrame(cx: FrameCtx) {
     renderer.setRenderTarget(rt);
     renderer.setClearColor(cx.fogColor, 1);
     renderer.clear();
+    cortePorta.antes(camera); // (da vizinha, só o que a porta deixa ver: engine/corteporta.ts)
     renderer.render(scene, camera);
+    cortePorta.volta();
     if (PROBE) {
       pf.render = performance.now() - pr;
       pf.newProgs = (renderer.info.programs?.length ?? 0) - progs0;

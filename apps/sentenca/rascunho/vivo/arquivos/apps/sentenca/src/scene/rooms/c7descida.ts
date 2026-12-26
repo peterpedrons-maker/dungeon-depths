@@ -180,7 +180,9 @@ export function buildC7Descida(ctx: Ctx): Room {
         ctx.cartao(7, 'open');
       }
     },
-    reset() {},
+    reset() {
+      ctx.eco.clear();
+    },
     isSolved: () => true,
     skip: () => arte.soltaTudo(),
     dispose() {},

@@ -39,5 +39,5 @@ manda `rolo` (com quantos segundos vai durar), `glifo`, `palavra0..2` e `fim`. O
 ## 5. Os créditos
 Uma peça só, com três cores. É a viagem inteira: o tema do jogo no tom de cada capítulo e na voz dele (harpa, fagote, clarinete, corne-inglês, violoncelo com flauta), e o que cada um trouxe
 fica a tocar por baixo dos seguintes. No capítulo 6, silêncio. E depois todos. A cor: Cumprir tem o cravo e desce até ao Lá maior; Absolver tem o coro e vai dar ao Dó; Repetir belisca as cordas
-e vai dar ao Ré. A peça estica ou encolhe para acabar com os créditos, e **o último acorde só chega com o último glifo**, uma nota por palavra. Quem apressa os créditos ouve o mesmo fecho.
+e vai dar ao Ré. Os créditos duram agora entre 90 e 106 s em qualquer tela (antes iam de 68 s no PC a 116 s no celular), a peça estica ou encolhe para acabar com eles, e **o último acorde só chega com o último glifo**, uma nota por palavra. Quem apressa os créditos ouve o mesmo fecho.
 No secreto: o vento, o dia, um pássaro de vez em quando, e uma vez a harpa sozinha com o tema, que em vez de voltar para baixo sobe.

@@ -6946,7 +6946,7 @@ var Sfx = class {
     const gen = ++this.ch2Gen;
     for (const name of this.rawInst.keys()) {
       if (CH_INST[name] === want) void this.ch2Decode(name, gen);
-      else if (!this.contoN || !instDoConto(this.contoN).includes(name)) delete this.inst[name];
+      else if (!this.f7 && (!this.contoN || !instDoConto(this.contoN).includes(name))) delete this.inst[name];
     }
   }
   async ch2Decode(name, gen) {
@@ -9066,11 +9066,11 @@ var Sfx = class {
     if (k === "comeca" || !this.f7) {
       this.fim7Larga(0.1);
       this.f7 = { id, ar: { ...this.amb }, fila: [], soa: [], corta: [], dia: Infinity, ant: now };
-      this.fim7Inst(true);
       this.laneTo("game", 0, 0.4);
       this.laneTo("fim", 1, 0.02);
       if (id === "lancar" && k !== "pula") this.fundo7Liga(now);
     }
+    this.fim7Inst(true);
     const f = this.f7;
     const cred = k === "creditos";
     const ar = cred ? id === "lancar" ? AR_FIM7.nao.fora : AR_FIM7.denovo.bate : k === "fim" ? AR_FIM7.denovo.bate : AR_FIM7[id][k];
@@ -9140,16 +9140,21 @@ var Sfx = class {
     this.fim7Inst(false);
   }
   // os instrumentos dos capítulos: todos (os bytes já estão aqui)
+  f7Pede = /* @__PURE__ */ new Set();
   fim7Inst(on) {
     if (!this.real) return;
     for (const [nome, raw] of this.rawInst) {
       if (!on) {
         if (CH_INST[nome] !== this.ch2Want) delete this.inst[nome];
-      } else if (!this.inst[nome]) {
+      } else if (!this.inst[nome] && raw.size && !this.f7Pede.has(nome)) {
+        this.f7Pede.add(nome);
         const inst = { notes: [...raw.keys()].sort((a, b) => a - b), bufs: /* @__PURE__ */ new Map() };
-        void Promise.all([...raw].map(async ([m, bytes]) => void inst.bufs.set(m, await this.ctx.decodeAudioData(bytes.slice(0))))).then(
-          () => void (this.f7 && (this.inst[nome] = inst)),
-          () => void 0
+        void Promise.all([...raw].map(async ([m, bytes]) => {
+          const b = await this.ctx.decodeAudioData(bytes.slice(0)).catch(() => null);
+          if (b) inst.bufs.set(m, b);
+        })).then(
+          () => void (this.f7Pede.delete(nome), this.f7 && (this.inst[nome] = inst)),
+          () => void this.f7Pede.delete(nome)
         );
       }
     }

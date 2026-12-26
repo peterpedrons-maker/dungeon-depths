@@ -28,7 +28,7 @@ try {
       const t1 = Date.now();
       atual = fim;
       await pg.evaluate((f) => void window.__mdd.fim(f), fim);
-      await pg.waitForFunction((f) => { const s = window.__mdd.fim(); return s && s.id === f && s.i >= 0; }, fim, { timeout: 180000 });
+      await pg.waitForFunction((f) => { const s = window.__mdd.fim(); return s && s.id === f && s.i >= 0; }, fim, { timeout: 600000 });
       console.log('final', fim, Date.now() - t1);
     }
     const i = await pg.evaluate(([n, s]) => { const m = window.__mdd; const e = m.fim(); const i = /^\d+$/.test(n) ? +n : e.planos.findIndex((x) => x[0] === n); m.fim(undefined, i, +s, true); return i; }, [n, s ?? '0.1']);

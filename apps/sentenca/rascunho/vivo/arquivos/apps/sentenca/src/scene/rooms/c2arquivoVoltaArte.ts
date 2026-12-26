@@ -184,7 +184,8 @@ export function trilhosArte(kit: Kit, g: THREE.Group, L: MedidasVolta, M: PesoMa
       B.add(c);
     }
   }
-  // no pé da estela, de um lado e do outro, tábuas do arquivo que ninguém tornou a pôr na estante (pilhas baixas, dentro do pé dela: nada muda onde se anda)
+  // no pé da estela, de um lado e do outro, tábuas do arquivo que ninguém tornou a pôr na estante (pilhas baixas, em cima do pé dela)
+  const pilhas: [number, number][] = []; // (o meio e a altura: a barreira delas)
   for (const [x, n] of [[-1.5, 5], [0.98, 3]]) {
     let y = 0.2;
     for (let k = 0; k < n; k++) {
@@ -192,6 +193,7 @@ export function trilhosArte(kit: Kit, g: THREE.Group, L: MedidasVolta, M: PesoMa
       B.stone(w, h, 0.12 + r() * 0.03, k % 2 ? M.dressed : clara, L.x + x + (r() - 0.5) * 0.1, y + h / 2, L.Z - 0.08);
       y += h + 0.006;
     }
+    pilhas.push([L.x + x, y]);
   }
   const antes = kit.group.children.length;
   B.flush(kit);
@@ -218,7 +220,7 @@ export function trilhosArte(kit: Kit, g: THREE.Group, L: MedidasVolta, M: PesoMa
     g.add(p);
     return { p, s };
   });
-  return { poe: (k: number) => linguas.forEach(({ p, s }) => (p.rotation.z = -s * 0.85 * (1 - k))) };
+  return { pilhas, poe: (k: number) => linguas.forEach(({ p, s }) => (p.rotation.z = -s * 0.85 * (1 - k))) };
 }
 
 // ══ DENTRO DO NICHO ══ a gema pousada em tábuas do arquivo, e uma de pé atrás; devolve também a tábua de boato que o fecha e a cinza dela

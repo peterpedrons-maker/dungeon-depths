@@ -12,7 +12,7 @@ const P = {
 const ops = [[0, 'ambient', { wind: 0, size: 0.42, drip: 0, dripPan: 0, calm: false, paused: false, semMusica: true, quiet: true, chapter: 7 }]]; const marcas = []; let t = 0.5;
 if (que === 'cena') { ops.push([t, 'final', id, 'comeca']); for (const [n, d, S] of P) { marcas.push([+t.toFixed(2), n]); for (const [e, k, v] of S) ops.push([t + e, 'final', id, k, v ?? 1]); t += d; } ops.push([t, 'final', id, 'creditos']); marcas.push([t, 'fim']); t += id === 'conf' ? 7 : 5; }
 else {
-  const R = +(process.env.ROLO ?? 85), corre = +(process.env.CORRE ?? 1e9); ops.push([t, 'final', id, 'comeca'], [t + 0.05, 'final', id, 'creditos'], [t + 1, 'final', id, 'rolo', R]); const g = t + 1 + Math.min(R, corre); marcas.push([t + 1, 'rolo'], [g, 'glifo']);
+  const R = +(process.env.ROLO ?? 92), corre = +(process.env.CORRE ?? 1e9); ops.push([t, 'final', id, 'comeca'], [t + 0.05, 'final', id, 'creditos'], [t + 1, 'final', id, 'rolo', R]); const g = t + 1 + Math.min(R, corre); marcas.push([t + 1, 'rolo'], [g, 'glifo']);
   if (id !== 'lancar') { ops.push([g, 'final', id, 'glifo']); [1.2, 2.2, 3.1].forEach((d, k) => ops.push([g + d, 'final', id, 'palavra' + k])); t = g + 13; } else { ops.push([g, 'final', id, 'fim']); t = g + 3; }
 }
 const f = `${out}/${id}_${que}.wav`; await grava(f, { secs: t, ops, dry: dry === 'dry' }); writeFileSync(f + '.json', JSON.stringify(marcas)); console.log('PRONTO', f, t.toFixed(1)); process.exit(0);

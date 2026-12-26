@@ -507,6 +507,6 @@ precisa. Nenhuma lâmina mudou de comprimento.
 - **Os trilhos:** três blocos cada um, juntas calçadas de ferro. No alto, uma lingueta de ferro cai no dente quando a laje assenta, e segura-a. Os dentes são chatos por baixo e inclinados por cima.
 - **O que se mexe:** a cada entalhe, pó da cabeça e dos trilhos (um desenho, 2,4 s).
 - **O nicho:** a gema pousa em tábuas do arquivo, com duas de pé atrás. A tábua de madeira tem o veio das doze; a arder, tem chama e luz, e deixa cinza. A luz da gema é 30 % da de sempre: entre dois trilhos, a pedra estourava em branco. Nenhuma luz ali antes de a tábua sair.
-- **No pé da estela:** duas pilhas baixas de tábuas, dentro do pé dela. A colisão é a mesma.
+- **No pé da estela:** duas pilhas baixas de tábuas, em cima do pé dela, com a barreira delas (16 cm; longe da laje e do caminho).
 - **Papéis:** nenhum. O arquivo dos Contáveis é de pedra e madeira; papel, nesta Casa, só o dela.
 - **A passarela da Biblioteca** (`bibGiz.ts`): os 66 cm ao lado da mureta do giz são o único caminho para o Arquivo, por isso não se taparam, alargaram-se: com o Atravessar, a ponta da mureta está partida e a passagem tem 89 cm. Sem a chave, é a de sempre.

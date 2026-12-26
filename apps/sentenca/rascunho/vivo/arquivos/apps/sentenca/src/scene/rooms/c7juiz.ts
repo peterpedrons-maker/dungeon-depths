@@ -108,7 +108,9 @@ export function buildC7Juiz(ctx: Ctx): Room {
       PAREDE.max.y = arte.aberta() ? -1 : fechada;
       PAREDE.min.y = arte.aberta() ? -2 : 0;
     },
-    reset() {},
+    reset() {
+      ctx.eco.clear();
+    },
     isSolved: () => true,
     skip: () => arte.pronto(),
     dispose() {},

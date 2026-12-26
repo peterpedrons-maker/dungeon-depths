@@ -104,7 +104,7 @@ export function makeVoltaArquivo(o: VoltaDeps): VoltaArquivo {
 
   // ══ O QUE SE TOCA ══
   const caixaCheia: Box = { min: V(L.x - PX - 0.13, 0, ZL - L.grossa / 2 - 0.02), max: V(L.x + PX + 0.13, 4.2, Z) };
-  const caixas: Box[] = Array.from({ length: 7 }, () => ({ min: V(0, -50, 0), max: V(0, -50, 0) }));
+  const caixas: Box[] = Array.from({ length: 9 }, () => ({ min: V(0, -50, 0), max: V(0, -50, 0) }));
   const frente = Z - (L.folga + L.grossa + 0.2); // (os trilhos saem um palmo à frente da laje)
   const poeCaixas = () => {
     const some = (b: Box) => (b.min.set(0, -50, 0), b.max.set(0, -50, 0));
@@ -112,6 +112,7 @@ export function makeVoltaArquivo(o: VoltaDeps): VoltaArquivo {
     if (!g.visible) return;
     const { min, max } = caixaCheia;
     [-1, 1].forEach((s, k) => (caixas[5 + k].min.set(L.x + s * PX - 0.13, 0, frente), caixas[5 + k].max.set(L.x + s * PX + 0.13, 3, Z)));
+    lingua.pilhas.forEach(([x, y], k) => (caixas[7 + k].min.set(x - 0.3, 0, Z - 0.16), caixas[7 + k].max.set(x + 0.3, y, Z)));
     if (!aberta) return void (caixas[0].min.copy(min), caixas[0].max.copy(max));
     const [jx, jy] = L.vao;
     const q = [[min.x, min.y, L.x - jx, max.y], [L.x + jx, min.y, max.x, max.y], [L.x - jx, min.y, L.x + jx, L.nicho - jy], [L.x - jx, L.nicho + jy, L.x + jx, max.y]];
@@ -360,7 +361,7 @@ export function makeVoltaArquivo(o: VoltaDeps): VoltaArquivo {
     },
     riscaveis: () => (acordada ? riscs : []),
     boxes: caixas,
-    rects: () => (g.visible ? [[caixaCheia.min.x, frente, caixaCheia.max.x, Z]] : []),
+    rects: () => (g.visible ? [[caixaCheia.min.x, frente, caixaCheia.max.x, Z], ...lingua.pilhas.map(([x]) => [x - 0.3, Z - 0.16, x + 0.3, Z] as Rect)] : []),
     interactables: [{ ...niche.interactable, enabled: () => aberta && !vista && tampaFora() && niche.interactable.enabled() }],
     estado: () => ({ acordada, aberta, vista, naHora, entalhes: ds.length, laje: +laK.toFixed(2), descansos: ds, julga: +julga.toFixed(2), tampa: tampaFora() }),
   };

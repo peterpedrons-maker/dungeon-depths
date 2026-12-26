@@ -87,7 +87,10 @@ export function buildC7Parede(ctx: Ctx): Room {
       kit.tick(dt, t);
       cena.update(dt);
     },
-    reset: () => cena.reset(),
+    reset() {
+      ctx.eco.clear();
+      cena.reset();
+    },
     isSolved: () => false,
     skip() {},
     dispose() {},

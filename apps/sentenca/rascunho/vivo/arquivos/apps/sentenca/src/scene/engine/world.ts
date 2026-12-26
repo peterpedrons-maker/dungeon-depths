@@ -24,6 +24,7 @@ import { progress } from '../../story/progress';
 
 import { metadeDe, mundo, SALAS } from './constants';
 import { marcaEstado0 } from './roomctx';
+import type { Boca, Passagem } from './corteporta';
 
 // (§275) uma metade do mundo para o mapa do caderno, em metros do mundo
 interface MapaCru {
@@ -78,7 +79,7 @@ export function createWorld(cx: WorldCtx) {
   const connectors: Connector[] = [];
   // AS PASSAGENS ENTRE SALAS VIZINHAS (DESIGN.md §106): a porta de saída de uma sala, o corredor e a entrada da seguinte, numa caixa. A sala
   // vizinha só se vê por ela; se a caixa está fora do campo de visão (ou além da névoa), a sala vizinha não é desenhada naquele quadro
-  const portals: { a: number; b: number; box: THREE.Box3; quando?: () => boolean }[] = [];
+  const portals: Passagem[] = [];
   // (§209) as ligações por alçapão (sem corredor): para o mapa
   const alcapoes: { a: number; b: number; pts: XZ[]; ya: number; yb: number; aberta?: () => boolean }[] = [];
   // o corredor de ligação em que está um ponto (`y` = a altura dele: pés, ou o ponto da mira)
@@ -285,7 +286,9 @@ export function createWorld(cx: WorldCtx) {
           new THREE.Vector3(Math.min(door[0], ent[0]) - 1.6, Math.min(y0, yb) - 0.5, Math.min(door[1], ent[1]) - 1.6),
           new THREE.Vector3(Math.max(door[0], ent[0]) + 1.6, Math.max(y0, yb) + 4.2, Math.max(door[1], ent[1]) + 1.6),
         );
-        portals.push({ a: i, b: i + 1, box, quando: a.vistaSeguinte });
+        // (as bocas: a porta de A e a entrada de B, no sentido de A para B; engine/corteporta.ts)
+        const bocas: Boca[] = [{ x: door[0], y: y0, z: door[1], dx: Math.round(da.x), dz: Math.round(da.z) }, { x: ent[0], y: yb, z: ent[1], dx: Math.round(db.x), dz: Math.round(db.z) }];
+        portals.push({ a: i, b: i + 1, box, quando: a.vistaSeguinte, bocas });
       }
       // uma PONTE (plan.ts): o caminho passa pelos pontos dela (pela passarela da Biblioteca) antes de seguir até a entrada
       const pn = PONTES.find((p) => p.de === bare(a.name));
