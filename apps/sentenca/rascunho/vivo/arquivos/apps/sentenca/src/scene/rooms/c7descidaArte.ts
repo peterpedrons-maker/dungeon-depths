@@ -15,7 +15,7 @@ import { makeInscription, type Inscription } from '../inscription';
 import { C7_DESCIDA, C7_LINHAS } from '../../story/c7textos';
 import { CAL7, Faixas, farol7, perto7 } from './c7escrita';
 import type { Kit } from '../kit';
-import type { Box, Ctx, Rect } from '../types';
+import type { Box, Ctx } from '../types';
 
 const ss = THREE.MathUtils.smoothstep;
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -93,7 +93,7 @@ const lam = (cor: number, em = 0) => new THREE.MeshLambertMaterial({ color: cor,
 // a pedra do Poço do primeiro dia (a do patamar e a da porta por onde se entra)
 let poco: THREE.Material | null = null;
 export const pedra7 = () => (poco ??= reliefMat(masonry({ rows: [22, 32], blocks: [44, 84], seed: 7301, theme: 'ruin', cracks: 0.2 }), 4));
-export function arteDescida7(kit: Kit, ctx: Ctx, S: Descida7, boxes: Box[], rects: Rect[]) {
+export function arteDescida7(kit: Kit, ctx: Ctx, S: Descida7, boxes: Box[]) {
   const [PX0, PZ0, PX1, PZ1] = S.patamar;
   const [, , AX1, AZ1] = S.alcova;
   const { ida: I, volta: W } = S;
@@ -391,7 +391,12 @@ export function arteDescida7(kit: Kit, ctx: Ctx, S: Descida7, boxes: Box[], rect
     const MAD2 = menosCor(lam(0x443830), 0.7);
     const FER = lam(0x2c2c32);
     // (o último muro inteiro: a parede do nascente é uma só, do patamar até onde ele deixa de contar)
-    muros(PAR, PZ0 - 0.3, zT(1), 2.9, [-1]);
+    // (no do poente, um nicho para o braseiro: fora do caminho, que é a linha direita da porta)
+    const zb = zT(0.26);
+    const yb = yI(zb - 0.42) + 0.42;
+    muros(PAR, PZ0 - 0.3, zb + 0.6, 2.9, [-1]);
+    muros(PAR, zb - 0.6, zT(1), 2.9, [-1]);
+    M.poe(PAR, varre([[I.x[0], 2.4], [I.x[0], 2.95]], zb + 0.6, zb - 0.6, 40, { direito: true, liso: true }));
     M.poe(ABO, varre(arcoP(HW, 2.9, 12), PZ0 - 0.4, zT(1), 1.4, { liso: true }));
     moldura(PAR, LAV, zT(1), { semLeste: true });
     // uma costela a meio
@@ -418,18 +423,16 @@ export function arteDescida7(kit: Kit, ctx: Ctx, S: Descida7, boxes: Box[], rect
     M.poe(FER, new THREE.TorusGeometry(0.09, 0.022, 5, 10).rotateY(Math.PI / 2).translate(X + 0.1, yp + 0.95, zp + 0.42));
     degraus(menosCor(lajes('crypt', 7314), 1, M1), 0, 7315);
     M.caixa(CHAO0, I.x[0] - 0.3, -0.5, I.z0, I.x[1] + 0.3, 0, PZ0 + 0.01);
-    // as lajes do braseiro: um patim no degrau, de nível
-    const zb = zT(0.26);
-    const yb = yI(zb - 0.42) + 0.42;
-    M.caixa(LAV, X - 0.05, yb - 1.1, zb - 0.5, X + 0.92, yb - 0.1, zb + 0.5);
-    M.caixa(LAV, X - 0.05, yb - 0.1, zb - 0.56, X + 0.98, yb, zb + 0.56);
-    rects.push([X, zb - 0.56, X + 0.98, zb + 0.56, yb + 1.2, yb - 2.2]);
-    boxes.push({ min: V(X, yb - 1.2, zb - 0.56), max: V(X + 0.98, yb, zb + 0.56) });
+    M.caixa(LAV, X - 1.1, yb - 1.3, zb - 0.62, X + 0.02, yb - 0.12, zb + 0.62);
+    M.caixa(LAV, X - 1.1, yb - 0.12, zb - 0.74, X + 0.1, yb, zb + 0.74); // (o peitoril)
+    for (const q of [-1, 1]) for (let h = 0; h < 4; h++) M.caixa(LAV, X - 1.0, yb + h * 0.49, zb + q * 0.69 - 0.11 - (h % 2) * 0.03, X + 0.07, yb + h * 0.49 + 0.48, zb + q * 0.69 + 0.11 + (h % 2) * 0.03);
+    M.caixa(LAV, X - 1.0, yb + 1.96, zb - 0.86, X + 0.09, yb + 2.46, zb + 0.86); // (a verga)
+    M.caixa(PAR, X - 1.12, yb, zb - 0.7, X - 0.96, yb + 2, zb + 0.7);
     const n0 = g.children.length;
     const n1 = kit.rects.length;
-    braseiro = makeBrazier(kit, ctx, X + 0.48, zb, true, 0.92, yb, 0.5, 0.95);
+    braseiro = makeBrazier(kit, ctx, X - 0.36, zb, true, 0.92, yb, 0.5, 0.95);
     kit.rects.splice(n1);
-    kit.soot(X + 0.02, yb + 2.5, zb, 1, 0, 1.1, 1.9);
+    kit.soot(X + 0.1, yb + 2.5, zb, 1, 0, 1.1, 1.5);
     for (const o of g.children.slice(n0)) trechos[0].add(o);
     luzT(0, 0.72, CX, 3.4, 0xffb27a, 9);
     M.larga(trechos[0]);
@@ -1143,7 +1146,7 @@ function coisa7(kit: Kit, gV: THREE.Group, n: Nicho7, id: string, i: number) {
     yc = 0.95;
     tam = 0.9;
     cx(1.2, 0.18, 0.62, 0, 0.09, Z, PED2);
-    poe(new THREE.IcosahedronGeometry(0.46, 1).scale(1.1, 0.92, 0.72).translate(0, 0.6, Z), PED);
+    poe(new THREE.DodecahedronGeometry(0.5).rotateZ(0.35).rotateY(0.5).scale(1.12, 0.86, 0.72).translate(0, 0.6, Z), PED);
     poe(new THREE.IcosahedronGeometry(0.17, 0).scale(1.2, 0.8, 1).translate(0.46, 0.28, Z + 0.16), PED2);
   } else if (id === 'prender') {
     // (a corrente com a argola: chumbada no alto, caída, e a argola aberta no fim)
@@ -1170,7 +1173,7 @@ function coisa7(kit: Kit, gV: THREE.Group, n: Nicho7, id: string, i: number) {
   }
   const geo = mergeGeometries(gs)!;
   const uK = { value: 0 };
-  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x26262a });
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x36363a });
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uK = uK;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vC7;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvC7 = position;');

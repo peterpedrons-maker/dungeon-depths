@@ -465,6 +465,7 @@ export interface Room {
   // (DESIGN.md §209) a faixa de altura (local, dos pés) em que esta sala vale para o motor saber onde está o jogador (`roomAt`): duas salas uma
   // em cima da outra, ligadas por um alçapão, dividem a coluna dele no plano do piso (abaixo, a de baixo; acima, a de cima)
   faixaY?: { min?: number; max?: number };
+  fora?(x: number, z: number, pes: number): boolean; // (docs/cap7) um lugar que cabe na `caixa` da sala e não é dela: a sala do Juiz, por baixo do patamar da descida
   // (DESIGN.md §209) a velocidade do passo do jogador neste ponto (local; `feet` = os pés, local), 1 = a de sempre: os degraus de mão (uma subida
   // íngreme de verdade, como uma rampa) sobem devagar
   ritmo?(x: number, z: number, feet: number): number;

@@ -1,5 +1,5 @@
 // A PAREDE LISA, JOGADA (cap. 7, s3; docs/cap7/textos.md §4): escreve-se a giz, à mão livre e na lousa-painel (mouse, toque, controle), e vê-se o que a parede faz. PEDE SERVIDOR.
-// Uso: node tools/verify_c7_jogo.mjs [--url http://127.0.0.1:5321/] [--so conf|nao|denovo|lancar|pergunta|desbota] [--fotos <pasta>]
+// Uso: node tools/verify_c7_jogo.mjs [--url http://127.0.0.1:5321/] [--so conf|nao|denovo|lancar|pergunta|desbota|dedo] [--fotos <pasta>]
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
@@ -186,7 +186,8 @@ const CASOS = {
         await j.foto('denovo_toque');
         const leu = await j.ate(() => window.__c7parede().lidas[0] === 'denovo', null, 120000);
         ok(leu, 'toque: com o dedo, a casa lê DE NOVO' + (leu ? '' : ' ' + JSON.stringify((await j.est()).lig)));
-        await j.page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.getAttribute('aria-label') === 'Voltar')?.click());
+        const v = await j.page.locator('button.main[aria-label]').first().boundingBox({ timeout: 60000 }); // («Voltar»)
+        await j.page.touchscreen.tap(v.x + v.width / 2, v.y + v.height / 2);
       }
       ok(await j.ate(...fimDe('denovo')), `${como}: fechado o painel, o final REPETIR começa`);
       await j.cx.close();
@@ -303,6 +304,45 @@ const CASOS = {
     await j.vai(0, 1.6, 4);
     await j.quadros(4);
     ok(await j.page.evaluate(() => { let v = null; window.__mdd.three().scene.traverse((o) => o.name === 'monte-conf' && (v = o.visible)); return v; }), 'com um final já visto, há um montinho de pó');
+    await j.cx.close();
+  },
+  // O DEDO (o giz contínuo de verdade, a arrastar): embaixo, o risco pára onde a casa nasce; na casa, a mão levanta-se entre os traços e a parede espera; guardar o giz é baixá-lo
+  async dedo() {
+    const j = await abre({ toque: true });
+    const cdp = await j.cx.newCDPSession(j.page);
+    const { width: W, height: H } = j.page.viewportSize();
+    const arrasta = async (pts) => {
+      const n = (await j.ndc(pts)).map(([x, y]) => ({ x: ((x + 1) / 2) * W, y: ((1 - y) / 2) * H, id: 1 }));
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [n[0]] });
+      await j.quadros(2);
+      for (const p of n.slice(1)) {
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [p] });
+        await j.quadros(1);
+      }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await j.quadros(3);
+    };
+    const linha = ([x0, y0], [x1, y1]) => Array.from({ length: 9 }, (_, k) => [x0 + ((x1 - x0) * k) / 8, y0 + ((y1 - y0) * k) / 8]);
+    await j.giz(true);
+    await j.vai(-1.5, 0.8);
+    await j.quadros(6);
+    await arrasta(linha([-1.5, 0.75], [-1.0, 0.75]));
+    ok(await j.ate(() => window.__c7parede().nascidas === 1), 'dedo: onde o giz encosta, nasce uma casa');
+    const q0 = await j.est();
+    ok(q0.lidas[1] === null && !q0.soltos && !q0.pend, 'e o risco que a fez nascer pára ali: a casa nasce vazia');
+    const c = q0.casas[0];
+    await j.vai(c[0], c[1], 1.5);
+    await j.quadros(6);
+    const s = CASA7.s;
+    await arrasta(linha([c[0] - s, c[1] + 0.012], [c[0] + s, c[1] - 0.012]));
+    await arrasta(Array.from({ length: 12 }, (_, k) => [c[0] + 0.004 + 0.022 * Math.cos(k), c[1] + 0.022 * Math.sin(k)]));
+    ok(await j.ate(() => window.__c7parede().lidas[0] === 'conf'), 'uma linha e um rabisco no meio, com o dedo: a casa lê CONFIRMADO');
+    await j.foto('dedo');
+    await j.page.waitForTimeout(2500);
+    ok((await j.est()).fase === 'livre', 'com o giz na mão e o dedo no ar, a parede espera');
+    const b = await j.page.locator('.soap-swap').first().boundingBox({ timeout: 60000 });
+    await j.page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
+    ok(await j.ate(...fimDe('conf')), 'guardado o giz, no botão dele: a parede lê, e o final começa');
     await j.cx.close();
   },
 };

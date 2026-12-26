@@ -223,7 +223,7 @@ export class Espelho {
     renderer.setRenderTarget(this.rt);
     renderer.state.buffers.depth.setMask(true);
     renderer.clear();
-    corteDoReflexo.antes(cam);
+    corteDoReflexo.antes(cam, m, this.p.y);
     renderer.render(scene, cam);
     corteDoReflexo.volta();
     renderer.shadowMap.autoUpdate = sh;

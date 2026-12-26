@@ -85,7 +85,7 @@ function nuvens() {
   k.height = H;
   const x = k.getContext('2d')!;
   const pm = W / (ABRE * RAD * R); // pontos por metro
-  const TOM = ['#aebdca', '#c2cfd9', '#d3e3ea', '#ecf2f0', '#ffffff', '#ffe9bf'];
+  const TOM = ['#b4cddb', '#bccfe0', '#d3e3ea', '#ecf2f0', '#ffffff', '#ffe9bf'];
   // [azimute, altura da base, largura, altura (m), semente]
   for (const [az, y, w, h, s] of [
     [-62, 9, 15, 5.4, 1], [-27, 7.6, 17, 6.2, 2], [-7, 12.6, 8, 2.6, 3], [13, 6.4, 10, 3.6, 4], [44, 9.4, 17, 6, 5], [76, 7, 13, 4.6, 6], [-44, 5.2, 7, 2, 7], [27, 12.8, 6, 1.8, 8],
@@ -103,19 +103,24 @@ function nuvens() {
     }
     for (let j = Math.floor(-hh * 1.3); j <= 2; j++)
       for (let i = Math.floor(-hw * 1.2); i <= hw * 1.2; i++) {
-        let z = -1;
-        let [nx, ny] = [0, 0];
+        let [peso, nx, ny] = [0, 0, 0];
         const t = 1 + 0.16 * noise3(i * 0.16, j * 0.16, s, 7);
         for (const [bx, by, br] of bolas) {
           const r = br * t;
           const q = r * r - (i - bx) ** 2 - (j - by) ** 2;
-          if (q > 0 && Math.sqrt(q) + br * 0.3 > z) (z = Math.sqrt(q) + br * 0.3), (nx = (i - bx) / r), (ny = (j - by) / r);
+          if (q <= 0) continue;
+          const w = Math.exp((Math.sqrt(q) + br * 0.3) / (hh * 0.055)); // (as bolas fundem-se: manda a que está mais à frente)
+          peso += w;
+          nx += (w * (i - bx)) / r;
+          ny += (w * (j - by)) / r;
         }
-        if (z < 0 || j > 0.7 * noise3(i * 0.1, 0, s, 3) * 3) continue;
+        nx /= peso || 1;
+        ny /= peso || 1;
+        if (!peso || j > 0.7 * noise3(i * 0.1, 0, s, 3) * 3) continue;
         const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
         const altura = -j / hh; // 0 na base
         const l = 0.42 * nx * lado + 0.5 * -ny + 0.2 * nz + 0.62 * altura + 0.1 * noise3(i * 0.3, j * 0.3, s, 5);
-        const borda = nz < 0.42 && nx * lado - ny * 0.8 > 0.35;
+        const borda = nz < 0.5 && nx * lado - ny * 0.8 > 0.32;
         const n = borda && altura > 0.2 ? 5 : l < 0.16 ? 0 : l < 0.32 ? 1 : l < 0.5 ? 2 : l < 0.74 ? 3 : 4;
         x.fillStyle = TOM[n];
         x.fillRect(Math.round(cx + i), Math.round(base + j), 1, 1);
@@ -128,7 +133,7 @@ function nuvens() {
       const u = i / ((w / 2) * pm);
       const e = (1 - u * u) * 3.4 * (0.6 + 0.5 * noise3(i * 0.08, s, 0, 11));
       for (let j = Math.round(-e); j < e * 0.6; j++) {
-        x.fillStyle = j > e * 0.1 ? (perto ? '#ffe9bf' : '#ecf2f0') : perto ? '#ecd3a4' : '#c2cfd9';
+        x.fillStyle = j > e * 0.1 ? (perto ? '#ffe9bf' : '#ecf2f0') : perto ? '#ecd3a4' : '#bccfe0';
         x.fillRect(Math.round((0.5 - az / ABRE) * W + i), Math.round(((Y1 - y) / (Y1 - Y0)) * H + j), 1, 1);
       }
     }
@@ -140,29 +145,43 @@ function nuvens() {
 
 // ══ AS COLINAS ══ quatro planos, cada um mais claro; a crista tem mato e o lado do sol debruado, e o pé perde-se na névoa
 function colinas(g: THREE.Group) {
-  const ABRE = 240;
   const T: { r: number; base: number; amp: number; f: number; s: number; tons: string[]; mato: number; W: number }[] = [
-    { r: 35.4, base: 3.3, amp: 2.3, f: 0.045, s: 5, tons: ['#d3e3ea', '#b4cddb', '#b4cddb', '#c4d8e2', '#d3e3ea', '#ecf2f0'], mato: 0, W: 768 },
-    { r: 34.2, base: 2.2, amp: 1.7, f: 0.06, s: 9, tons: ['#d8e4dc', '#92b1c6', '#9cb9c6', '#b4cddb', '#d3e3ea', '#ecf2f0'], mato: 0.12, W: 900 },
-    { r: 33, base: 1.25, amp: 1.2, f: 0.075, s: 14, tons: ['#dfe3c0', '#7f9c98', '#8faaa4', '#a9c0bc', '#d3e3ea', '#ecf2f0'], mato: 0.3, W: 1024 },
-    { r: 31.6, base: 0.55, amp: 0.75, f: 0.1, s: 21, tons: ['#d8d49a', '#6d8468', '#7d9474', '#9db09a', '#c9d8d0', '#ecf2f0'], mato: 0.5, W: 1024 },
+    { r: 35.4, base: 3.2, amp: 2.4, f: 2.4, s: 5, tons: ['#ecf2f0', '#b4cddb', '#b4cddb', '#bccfe0', '#d3e3ea', '#ecf2f0'], mato: 0, W: 1100 },
+    { r: 34.2, base: 2.2, amp: 1.8, f: 3.2, s: 9, tons: ['#d3e3ea', '#92b1c6', '#92b1c6', '#b4cddb', '#d3e3ea', '#ecf2f0'], mato: 0.16, W: 1300 },
+    { r: 33, base: 1.25, amp: 1.25, f: 4, s: 14, tons: ['#bccb92', '#7f9c98', '#7f9c98', '#9fbdb8', '#d3e3ea', '#ecf2f0'], mato: 0.36, W: 1500 },
+    { r: 31.6, base: 0.5, amp: 0.8, f: 5, s: 21, tons: ['#c8c680', '#6f8260', '#7d9474', '#9fbdb8', '#d3e3ea', '#ecf2f0'], mato: 0.62, W: 1700 },
   ];
   T.forEach((c, n) => {
-    const y1 = c.base + c.amp + 1.4;
-    const H = Math.round(((y1 + 2) / (ABRE * RAD * c.r)) * c.W);
+    const y1 = c.base + c.amp + 1.2;
+    const passo = (Math.PI * 2 * c.r) / c.W; // (m) um ponto
+    const H = Math.ceil((y1 + 2) / passo);
     const crista = Array.from({ length: c.W + 3 }, (_, i) => {
-      const az = (0.5 - i / c.W) * ABRE;
-      const m = noise3(az * 0.9, c.s, 3, 31);
-      const bosque = m > 0.05 ? passa(m, 0.05, 0.4) * c.mato * (0.7 + 0.9 * Math.abs(noise3(az * 3.1, c.s, 1, 13)) + 0.5 * Math.abs(noise3(az * 7.3, c.s, 5, 17))) : 0;
-      return c.base + c.amp * fbm(az * c.f, c.s, 0, c.s, 3) * 0.9 + bosque;
+      const a = ((0.5 - i / c.W) % 1) * Math.PI * 2;
+      return c.base + c.amp * fbm(Math.cos(a) * c.f, Math.sin(a) * c.f, 0, c.s, 3) * 0.9;
     });
-    const m = arco(c.r, -2, y1, ABRE, c.W, H, (_az, y, i) => {
+    // o mato da crista: copas redondas, em bosques com clareiras
+    const chao = crista.slice();
+    if (c.mato)
+      for (let k = 0; k < c.W / 5; k++) {
+        const i0 = Math.floor(acaso(k, c.s + 50) * c.W);
+        const a = (i0 / c.W) * Math.PI * 2;
+        if (noise3(Math.cos(a) * 4, Math.sin(a) * 4, c.s, 31) < 0.02) continue;
+        const rr = c.mato * (0.35 + 1.0 * acaso(k, c.s + 51) ** 1.6);
+        const w = Math.ceil(rr / passo);
+        for (let d = -w; d <= w; d++) {
+          const i = i0 + d;
+          if (i < 0 || i > c.W + 2) continue;
+          const u = (d * passo) / rr;
+          if (Math.abs(u) < 1) crista[i] = Math.max(crista[i], chao[Math.max(0, Math.min(c.W + 2, i0))] - rr * 0.25 + rr * 1.15 * Math.sqrt(1 - u * u));
+        }
+      }
+    const m = arco(c.r, -2, y1, 360, c.W, H, (_az, y, i) => {
       const alto = crista[i + 1];
       if (y > alto) return null;
       const f = alto - y;
-      const passo = (y1 + 2) / H;
-      if (f < passo * 1.6 && crista[i] < alto + passo * 0.4 && i % 7 !== 3) return c.tons[0]; // (a direita de quem olha é i − 1: desce para o sol)
-      const pe = limita((f + 0.25 * noise3(i * 0.05, y * 1.6, n, 41)) / (c.base * 0.55 + 0.9), 0, 1);
+      if (f < passo * 1.6 && crista[i] < alto - passo * 0.2) return c.tons[0]; // (o lado do sol, que desce para a direita de quem olha: i − 1)
+      const a = (i / c.W) * Math.PI * 2;
+      const pe = limita((f + 0.3 * noise3(Math.cos(a) * 9, Math.sin(a) * 9, y * 1.6 + n * 7, 41)) / (c.base * 0.55 + 0.9), 0, 1);
       return c.tons[Math.min(5, 1 + Math.floor(pe * 4.6))];
     });
     m.renderOrder = -2 + n * 0.1;
@@ -214,9 +233,10 @@ function chao() {
     uv.setXY(i, p.getX(i) / 5, p.getZ(i) / 5);
   }
   geo.computeVertexNormals();
-  const mat = new THREE.MeshLambertMaterial({ map: pxTex(k), emissive: 0x1a2010 });
+  const mat = new THREE.MeshLambertMaterial({ map: pxTex(k), emissive: 0x2a3418 });
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uT = uT;
+    nevoaVerde(sh, 0.9);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vChao;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvChao = position.xz;');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>\nvarying vec2 vChao;\n${ONDA}`)
@@ -226,12 +246,21 @@ function chao() {
 }
 
 // ══ O CAPIM E AS FLORES ══ cartões num só desenho por camada; `aV` diz qual das figuras da folha
-function plantas(k: HTMLCanvasElement, figuras: number, w: number, h: number, lugares: { x: number; z: number; e: number; gira: number; c: THREE.Color; v: number }[], dobra: number) {
+// a névoa do verde: a do ar é azul e, misturada, a paleta devolvia cinza e lilás; aqui puxa para o verde. `k` = quanto pesa (a árvore ao longe perde-se menos do que o chão: quer-se o recorte)
+const nevoaVerde = (sh: { fragmentShader: string }, k: number) =>
+  void (sh.fragmentShader = sh.fragmentShader.replace(
+    '#include <fog_fragment>',
+    THREE.ShaderChunk.fog_fragment.replace('gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor,', `fogFactor *= ${k.toFixed(2)};\n\tgl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor * vec3( 0.80, 0.97, 0.66 ),`),
+  ));
+// (as plantas não escrevem profundidade: o contorno do jogo riscava de preto cada folha. Por isso desenham-se de longe para perto, as camadas pela `ordem`)
+function plantas(ordem: number, k: HTMLCanvasElement, figuras: number, w: number, h: number, lugares: { x: number; z: number; e: number; gira: number; c: THREE.Color; v: number }[], dobra: number) {
+  lugares.sort((a, b) => Math.hypot(b.x, b.z) - Math.hypot(a.x, a.z));
   const geo = new THREE.PlaneGeometry(w, h).translate(0, h / 2, 0);
   geo.setAttribute('aV', new THREE.InstancedBufferAttribute(new Float32Array(lugares.map((l) => l.v)), 1));
-  const mat = new THREE.MeshBasicMaterial({ map: pxTex(k, false), alphaTest: 0.5, side: THREE.DoubleSide });
+  const mat = new THREE.MeshBasicMaterial({ map: pxTex(k, false), alphaTest: 0.5, side: THREE.DoubleSide, transparent: true, depthWrite: false });
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uT = uT;
+    nevoaVerde(sh, 0.9);
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>\nattribute float aV; varying float vO;\n${ONDA}`)
       .replace('#include <uv_vertex>', `#include <uv_vertex>\nvMapUv.x = (vMapUv.x + aV) / ${figuras.toFixed(1)};`)
@@ -243,7 +272,7 @@ function plantas(k: HTMLCanvasElement, figuras: number, w: number, h: number, lu
       );
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying float vO;')
-      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.3 + vec3(0.12, 0.11, 0.03), vO);');
+      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.35 + vec3(0.16, 0.15, 0.04), vO);');
   };
   const im = new THREE.InstancedMesh(geo, mat, lugares.length);
   const m = new THREE.Matrix4();
@@ -254,6 +283,7 @@ function plantas(k: HTMLCanvasElement, figuras: number, w: number, h: number, lu
     im.setColorAt(i, l.c);
   });
   im.frustumCulled = false;
+  im.renderOrder = ordem;
   return im;
 }
 function folha(w: number, h: number, n: number, desenha: (x: CanvasRenderingContext2D, i: number) => void) {
@@ -292,7 +322,7 @@ const roda = (n: number, r0: number, r1: number, s: number) =>
 const doLugar = (x: number, z: number, i: number) => {
   const m = 0.5 + 0.5 * noise3(x * 0.16, z * 0.16, 4, 6);
   const s = Math.exp(-(((Math.atan2(x, -z) / RAD - SOL_AZ) / 45) ** 2));
-  const v = 0.78 + 0.34 * m + 0.14 * (acaso(i, 77) - 0.5) + 0.12 * s;
+  const v = 0.82 + 0.5 * m + 0.14 * (acaso(i, 77) - 0.5) + 0.12 * s;
   return new THREE.Color(v * (1 + 0.14 * s), v, v * (0.95 - 0.1 * s));
 };
 export function capim(g: THREE.Group) {
@@ -300,15 +330,15 @@ export function capim(g: THREE.Group) {
     for (let i = 0; i < 26; i++) erva(x, 5 + acaso(i, v + 1) * 38, 40, 12 + acaso(i, v + 5) * (v === 2 ? 26 : 20), (acaso(i, v + 9) - 0.35) * 13, acaso(i, v + 13) < 0.35 ? 2 : 1, acaso(i, v + 17) * 2.6);
     if (v === 2) for (const [a, b] of [[14, 4], [27, 7], [36, 3]]) (x.fillStyle = '#c8c680'), x.fillRect(a, b, 1, 34), (x.fillStyle = '#e6dfa6'), x.fillRect(a - 1, b, 3, 6), x.fillRect(a, b - 2, 1, 2); // (as espigas)
   });
-  g.add(plantas(perto, 3, 1.05, 0.86, roda(1150, 4.95, 10.5, 21).map(({ x, z, r, a, i }) => ({ x, z, e: (0.5 + 0.55 * acaso(i, 25)) * (0.5 + 0.5 * passa(r, 4.9, 7)), gira: -a + (acaso(i, 26) - 0.5) * 1.3, c: doLugar(x, z, i), v: acaso(i, 27) < 0.12 ? 2 : i % 2 })), 0.34));
+  g.add(plantas(5, perto, 3, 1.05, 0.86, roda(1150, 4.95, 10.5, 21).map(({ x, z, r, a, i }) => ({ x, z, e: (0.5 + 0.55 * acaso(i, 25)) * (0.5 + 0.5 * passa(r, 4.9, 7)), gira: -a + (acaso(i, 26) - 0.5) * 1.3, c: doLugar(x, z, i), v: acaso(i, 27) < 0.12 ? 2 : i % 2 })), 0.34));
   const meio = folha(64, 28, 2, (x, v) => {
     for (let i = 0; i < 46; i++) erva(x, 3 + acaso(i, v + 31) * 58, 28, 8 + acaso(i, v + 35) * 17, (acaso(i, v + 39) - 0.35) * 8, 1, 0.5 + acaso(i, v + 43) * 2.6);
   });
-  g.add(plantas(meio, 2, 1.9, 0.8, roda(1250, 10, 20, 41).map(({ x, z, a, i }) => ({ x, z, e: 0.62 + 0.5 * acaso(i, 45), gira: -a + (acaso(i, 46) - 0.5) * 0.7, c: doLugar(x, z, i), v: i % 2 })), 0.3));
+  g.add(plantas(3, meio, 2, 1.9, 0.8, roda(1250, 10, 20, 41).map(({ x, z, a, i }) => ({ x, z, e: 0.62 + 0.5 * acaso(i, 45), gira: -a + (acaso(i, 46) - 0.5) * 0.7, c: doLugar(x, z, i), v: i % 2 })), 0.3));
   const longe = folha(96, 16, 2, (x, v) => {
     for (let i = 0; i < 110; i++) erva(x, 1 + acaso(i, v + 51) * 93, 16, 5 + acaso(i, v + 55) * 10, (acaso(i, v + 59) - 0.3) * 4, 1, 1.2 + acaso(i, v + 63) * 2.4);
   });
-  g.add(plantas(longe, 2, 3.6, 0.62, roda(620, 19, 31, 61).map(({ x, z, a, i }) => ({ x, z, e: 0.7 + 0.6 * acaso(i, 65), gira: -a + (acaso(i, 66) - 0.5) * 0.4, c: doLugar(x, z, i), v: i % 2 })), 0.16));
+  g.add(plantas(2, longe, 2, 3.6, 0.62, roda(620, 19, 31, 61).map(({ x, z, a, i }) => ({ x, z, e: 0.7 + 0.6 * acaso(i, 65), gira: -a + (acaso(i, 66) - 0.5) * 0.4, c: doLugar(x, z, i), v: i % 2 })), 0.16));
   // as flores: raras, em manchas; brancas, amarelas, lilases
   const flor = folha(9, 24, 3, (x, v) => {
     x.fillStyle = '#586a35';
@@ -321,7 +351,7 @@ export function capim(g: THREE.Group) {
     if (v === 0) (x.fillStyle = '#e6c04e'), x.fillRect(4, 3, 1, 1);
   });
   const onde = roda(900, 5.2, 19, 81).filter(({ x, z, i }) => noise3(x * 0.3, z * 0.3, 2, 19) > 0.26 + 0.5 * acaso(i, 85));
-  g.add(plantas(flor, 3, 0.2, 0.52, onde.map(({ x, z, a, i }) => ({ x, z, e: 0.9 + 0.45 * acaso(i, 86), gira: -a, c: cor(0xffffff), v: noise3(x * 0.13, z * 0.13, 9, 23) > 0.12 ? 0 : noise3(x * 0.17, z * 0.17, 5, 29) > 0 ? 1 : 2 })), 0.2));
+  g.add(plantas(6, flor, 3, 0.2, 0.52, onde.map(({ x, z, a, i }) => ({ x, z, e: 0.9 + 0.45 * acaso(i, 86), gira: -a, c: cor(0xffffff), v: noise3(x * 0.13, z * 0.13, 9, 23) > 0.12 ? 0 : noise3(x * 0.17, z * 0.17, 5, 29) > 0 ? 1 : 2 })), 0.2));
 }
 
 // ══ AS ÁRVORES ══ os galhos partem-se e nas pontas nascem as nuvens de folhas; a copa inteira tem um lado do sol
@@ -334,7 +364,7 @@ const FORMAS: Record<'carvalho' | 'esguia' | 'torta', Forma> = {
 export function arvores(g: THREE.Group, onde: { f: keyof typeof FORMAS; x: number; z: number; e: number; s: number; perto?: boolean }[]) {
   const [lp, lc, li]: number[][] = [[], [], []]; // a lenha
   const [fp, fc, fu, fi]: number[][] = [[], [], [], []]; // as folhas
-  const RAMPA = ['#28301f', '#3c4a2a', '#4a5a30', '#586a35', '#7a8a45', '#a0a95c', '#c8c680', '#e6dfa6'].map(cor);
+  const RAMPA = ['#2f4020', '#3d5228', '#4a6230', '#5f7a38', '#7f9648', '#a6b67c', '#c8c680', '#ece4b0'].map(cor);
   const LENHA = ['#2c2a2c', '#3a2418', '#645e58', '#a89f91'].map(cor);
   const eixo = V(0, 1, 0);
   for (const o of onde) {
@@ -377,7 +407,7 @@ export function arvores(g: THREE.Group, onde: { f: keyof typeof FORMAS; x: numbe
         galho(a, q.normalize(), len * F.anda * (0.8 + 0.35 * sorte()), r * 0.6, falta - 1);
       }
     };
-    const y0 = relevo(o.x, o.z) - 0.1;
+    const y0 = relevo(o.x, o.z) - 0.3;
     galho(V(o.x, y0, o.z), V((sorte() - 0.5) * 0.15 + F.vento * 0.3, 1, 0).normalize(), F.alto * o.e, F.r * o.e, F.vezes);
     // a caixa da copa, para a luz do conjunto
     const cx = new THREE.Box3().setFromPoints(bolas.map((b) => b.p)).expandByScalar(F.bola * o.e);
@@ -416,7 +446,9 @@ export function arvores(g: THREE.Group, onde: { f: keyof typeof FORMAS; x: numbe
     b.setIndex(i);
     return b;
   };
-  g.add(new THREE.Mesh(geo(lp, lc, li), new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })));
+  const lenha = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  lenha.onBeforeCompile = (sh) => nevoaVerde(sh, 0.28);
+  g.add(new THREE.Mesh(geo(lp, lc, li), lenha));
   const tufo = folha(32, 32, 1, (x) => {
     for (let i = 0; i < 46; i++) {
       const a = acaso(i, 91) * 6.283;
@@ -429,6 +461,7 @@ export function arvores(g: THREE.Group, onde: { f: keyof typeof FORMAS; x: numbe
   const mat = new THREE.MeshBasicMaterial({ map: pxTex(tufo, false), alphaTest: 0.45, vertexColors: true, side: THREE.DoubleSide });
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uT = uT;
+    nevoaVerde(sh, 0.28);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uT;').replace(
       '#include <begin_vertex>',
       '#include <begin_vertex>\n{ float b = sin(uT * 1.3 + position.x * 0.6 + position.z * 0.4) + 0.5 * sin(uT * 2.9 + position.y * 2.1 + position.x); transformed.x += 0.035 * b * max(0.0, position.y - 1.2); transformed.y += 0.02 * b; }',
@@ -452,8 +485,8 @@ function passaros(g: THREE.Group) {
       const y = 6.2 + [0, 0.75, -0.35][i] + 0.35 * Math.sin(t * 0.23 + i * 2);
       const z = -25 + i * 0.8;
       const bate = passa((s * 0.23) % 1, 0.05, 0.15) * (1 - passa((s * 0.23) % 1, 0.5, 0.6));
-      const a = 0.16 + bate * 0.62 * Math.sin(s * 8.5);
-      const e = 0.62 - i * 0.05;
+      const a = 0.34 + bate * 0.62 * Math.sin(s * 8.5);
+      const e = 0.74 - i * 0.06;
       let n = i * 12;
       const tri = (...v: number[]) => { for (let k = 0; k < 9; k += 3) p.setXYZ(n++, x + v[k] * e, y + v[k + 1] * e, z + v[k + 2] * e); };
       for (const l of [-1, 1]) {

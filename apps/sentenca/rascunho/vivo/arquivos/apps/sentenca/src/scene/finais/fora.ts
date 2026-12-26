@@ -8,7 +8,7 @@ import { masonry, reliefMat, ST } from '../arch';
 import { noise3, pxTex, usePalette } from '../fundo';
 import type { Ar, Palco } from '../engine/finais';
 import { fazCampo } from './campo';
-import { acaso, Cena, fazChave, fazDado, passa, V } from './base';
+import { acaso, Cena, fazChave, fazDado, passa } from './base';
 
 export const AR_MANHA: Ar = { cor: 0xd3e3ea, perto: 9, longe: 46, luz: 0xc3d4e2, forca: 1.5, paleta: 72 };
 const R0 = 1.2;
@@ -71,7 +71,7 @@ export function lugarFora(palco: Palco, todas: Cena[]) {
     k.width = k.height = 64;
     const x2 = k.getContext('2d')!;
     for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) (x2.fillStyle = ['#e6e0d2', '#ffffff', '#ecf2f0', '#ffffff'][Math.floor(acaso(x * 67 + y, 9) * 4)]), x2.fillRect(x, y, 1, 1);
-    const m = new THREE.Mesh(disco, lam({ map: pxTex(k), color: 0xb0b0ae, emissive: 0x4a4a48 }));
+    const m = new THREE.Mesh(disco, lam({ map: pxTex(k), color: 0xb6ae9e, emissive: 0x4c4840 }));
     m.position.y = ALTO - 0.17;
     m.receiveShadow = true;
     g.add(m);

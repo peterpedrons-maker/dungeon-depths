@@ -370,6 +370,7 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
     queda = (g) => (u > quando(g) ? 9 : 0);
     const fim = () => {
       semGraos();
+      if (ctx.chalk.dotsOn(c.mesh).length) ctx.chalk.clear(c.mesh); // (o que ele ainda riscou com a mão dela no giz)
       fase = 'livre';
       pend = haGiz();
     };
