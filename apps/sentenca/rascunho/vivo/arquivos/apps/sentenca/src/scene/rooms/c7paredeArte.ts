@@ -108,11 +108,11 @@ export function arteParede7(kit: Kit, ctx: Ctx, L: LugarParede7) {
       t += dt;
       // (a luz fica longe da parede: a sala é que avisa quando a sombra dele, ou a dela, se mexeu)
       sombraT -= dt;
-      if (sombraT <= 0 && (mao.visivel() || andou.distanceToSquared(ctx.player.pos) > 1e-4 || (passo = (passo + 1) % 4) === 0)) {
-        sombraT = 0.066;
+      if (sombraT <= 0 && (mao.visivel() || andou.distanceToSquared(ctx.player.pos) > 1e-4 || (passo = (passo + 1) % 10) === 0)) {
         andou.copy(ctx.player.pos);
         luz.mexe = true;
       }
+      if (sombraT <= 0) sombraT = 0.1;
       const P = r.group.position;
       // ela corre ao longo da mureta quando ele escreve a palavra; e volta devagar
       const quer = chama === null ? CASA_X : THREE.MathUtils.clamp(chama + 0.2, x0 + 0.5, x1 - 0.5);
