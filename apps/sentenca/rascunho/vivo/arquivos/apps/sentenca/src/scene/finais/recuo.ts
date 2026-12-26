@@ -15,6 +15,7 @@ import { buildC3Visita } from '../rooms/c3visita';
 import { buildC4Nave } from '../rooms/c4nave';
 import { buildC5FrioNosPes } from '../rooms/c5frionospes';
 import { buildC6PapelEmPe } from '../rooms/c6papelempe';
+import { configStore } from '../../story/config';
 import { RECUO } from './recuoTempos';
 import { acelera, Cena, entre, limita, V } from './base';
 
@@ -23,17 +24,34 @@ interface Parada {
   meio: [number, number, number?][]; // por onde se passa, da porta para a entrada (x, z e a altura do chão; locais da sala). Traçado com raios contra as malhas, com 0,4 m de folga
   luz?: number; // (a luz de todo lado, vezes a da sala)
   vela: number; // a cor da luz que vem da volta do corredor, atrás da porta
-  grade?: number; // (a Lousa) a que distância da porta, no caminho, a grade da sala lhe cai à frente
+  grade?: number; // (a Lousa) a quantos metros do fim a grade da sala lhe cai à frente dos olhos: já passou por baixo dela
 }
 // da mais funda para a mais antiga, cada vez mais depressa
 export const PARADAS: Parada[] = [
   { faz: buildC6PapelEmPe, vela: 0xdfe4ee, meio: [[3, -14], [3, -11.5], [4.5, -10.5], [5.5, -11, 0.5]] },
   { faz: buildC5FrioNosPes, vela: 0xb7a2ff, meio: [[-1.5, -3.5], [-4.5, -6.5], [-6.5, -8.5, 0.3], [-6.5, -12, 2.7]] },
   { faz: buildC4Nave, vela: 0x7fe0c0, meio: [[1.6, -21.6], [3.5, -19], [3.5, -13], [3.5, -5.8]] },
-  { faz: buildC3Visita, vela: 0xffb45a, meio: [[-2.5, -5], [-1, -1.5]] },
+  { faz: buildC3Visita, vela: 0xffb45a, meio: [[-4, -8.6], [-1.5, -6.5], [-1, -1.5]] },
   { faz: buildC2Arquivo, vela: 0xffb45a, meio: [[-4.8, -8], [-2.4, -5.2]] },
-  { faz: buildLousa, vela: 0xff9a48, grade: 99, meio: [[-2, -6], [-0.8, -4], [-0.8, -2]] },
+  { faz: buildLousa, vela: 0xff9a48, grade: 3.2, meio: [[-2, -6], [-0.8, -4], [-0.8, -2]] },
 ];
+// NO APARELHO FRACO, quatro salas em vez de seis: menos um terço de memória, e menos duas montagens a meio da cena. O recuo dura o mesmo, os cortes caem em trocas de acorde da música
+// (que tem seis), e cada sala continua a durar menos do que a anterior
+const FRACO = [{ sala: 0, tempos: 2 }, { sala: 1, tempos: 2 }, { sala: 3, tempos: 1 }, { sala: 5, tempos: 1 }];
+const fraco = () => {
+  const n = navigator as Navigator & { deviceMemory?: number };
+  return configStore.get().quality === 'baixa' || (matchMedia('(pointer: coarse)').matches && (n.deviceMemory ?? 8) <= 4);
+};
+interface Trecho {
+  p: Parada;
+  dur: number;
+}
+let trechos: Trecho[] | null = null; // (decide-se uma vez: os planos e a montagem têm de contar o mesmo)
+export const recuo = (): Trecho[] => {
+  if (trechos) return trechos;
+  let k = 0;
+  return (trechos = (fraco() ? FRACO : PARADAS.map((_, i) => ({ sala: i, tempos: 1 }))).map(({ sala, tempos }) => ({ p: PARADAS[sala], dur: RECUO.slice(k, (k += tempos)).reduce((a, b) => a + b, 0) })));
+};
 const OLHOS = 1.6;
 const PUXA = 3.6; // m: olha-se para o ponto do caminho que já ficou esta distância à frente
 
@@ -44,25 +62,30 @@ interface Sala {
 }
 
 export function* fazRecuo(palco: Palco, salas: (Sala | undefined)[]) {
-  for (const [i, p] of PARADAS.entries()) {
+  const todos = recuo();
+  for (const [i, { p }] of todos.entries()) {
     const c = new Cena(palco, palco.cenas);
+    // (em fatias: uma sala inteira de uma vez parava a cena que está a correr)
     const r = palco.monta((ctx) => {
       const s = p.faz(ctx);
       s.skip?.(); // (já resolvida, como ele a deixou: a porta aberta, a porta-lousa recolhida, a grade em cima)
-      const nome = s.name.replace(/^Sala \d+ · /, '');
-      const de = s.entry ?? { x: 0, z: s.entranceZ, dx: 0, dz: -1 };
-      const ate = s.exit ?? { x: 0, z: s.doorZ, dx: 0, dz: -1 };
-      vesteMateria(s.group);
-      if (!s.group.userData.ownShadows) applyShadowFlags(s.group);
-      poePe(s.group, nome, s.theme ?? 'crypt');
-      poeVelas(s.group, nome, s.emitters, [de, ate]);
       return s;
     });
     palco.grupo.remove(r.group);
     c.g.add(r.group);
     yield;
+    const nome = r.name.replace(/^Sala \d+ · /, '');
+    vesteMateria(r.group);
+    if (!r.group.userData.ownShadows) applyShadowFlags(r.group);
+    yield;
+    poePe(r.group, nome, r.theme ?? 'crypt');
+    yield;
     const en: Opening = r.entry ?? { x: 0, z: r.entranceZ, dx: 0, dz: -1 };
     const ex: Opening = r.exit ?? { x: 0, z: r.doorZ, dx: 0, dz: -1 };
+    const era = r.emitters.length;
+    poeVelas(r.group, nome, r.emitters, [en, ex]);
+    palco.acende(r.emitters.slice(era), r.group);
+    yield;
     const y0 = r.exitDy ?? 0;
     const y1 = r.entranceY ?? 0;
     // o corredor por onde ele vem: segue mais um pouco e dobra; a luz está depois da volta, e só se vê a pedra que ela apanha
@@ -85,7 +108,7 @@ export function* fazRecuo(palco: Palco, salas: (Sala | undefined)[]) {
     const olha = V();
     let bateu = false;
     let fechou = false;
-    if (import.meta.env.DEV) ((window as unknown as { __recuo?: unknown[] }).__recuo ??= [])[i] = { r, en, ex, y0, y1, pts, curva, THREE }; // (só na oficina: para traçar e provar o caminho)
+    if (import.meta.env.DEV) ((window as unknown as { __recuo?: unknown[] }).__recuo ??= [])[i] = { L, r, en, ex, y0, y1, pts, curva, THREE }; // (só na oficina: para traçar e provar o caminho)
     salas[i] = {
       c,
       ar: { cor: new THREE.Color(r.fog.color).getHex(), perto: r.fog.near, longe: r.fog.far, luz: r.ambient.color, forca: r.ambient.intensity * (p.luz ?? 1), paleta: r.chapter ?? 1 },
@@ -107,20 +130,20 @@ export function* fazRecuo(palco: Palco, salas: (Sala | undefined)[]) {
           q.som('laje', 0.75 + 0.05 * i);
         }
         if (p.grade) {
-          const g = limita((s - p.grade) / 1.1, 0, 1);
+          const g = limita((s - (L - p.grade)) / 1.7, 0, 1);
           grade?.(1 - acelera(g));
           if (g >= 1 && !fechou) (fechou = true), q.som('laje', 0.7);
         }
-        c.cam(q, pos, olha, entre(66, 80, i / (PARADAS.length - 1)) + 5 * q.u);
+        c.cam(q, pos, olha, entre(66, 80, i / (todos.length - 1)) + 5 * q.u);
       },
     };
     yield i;
   }
 }
 export const planosDoRecuo = (salas: (Sala | undefined)[]): Plano[] =>
-  PARADAS.map((_, i) => ({
+  recuo().map(({ dur }, i) => ({
     nome: i ? `paratras${i + 1}` : 'paratras',
-    dur: RECUO[i],
+    dur,
     palco: true,
     entra(q) {
       const s = salas[i]!;

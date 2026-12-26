@@ -7,6 +7,7 @@ const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsaf
 const page = await b.newPage({ viewport: { width: +W, height: +H }, hasTouch: !!touch, isMobile: !!touch });
 page.on('pageerror', (e) => console.log('erro', e.message.slice(0, 300)));
 page.on('console', (m) => m.type() === 'error' && console.log('console', m.text().slice(0, 300)));
+if (process.env.BAIXA) await page.addInitScript(() => localStorage.setItem('mdd-config-v1', JSON.stringify({ quality: 'baixa', shadows: 'desligadas' })));
 await page.goto('http://127.0.0.1:5321/?cap7=1&ir=paredelisa&titulo=0&intro=0&splash=0&lang=pt', { waitUntil: 'domcontentloaded' });
 await page.waitForFunction(() => window.__mdd?.boot && window.__mdd.boot().mode === 'play', null, { timeout: 240000 });
 await page.evaluate(() => void window.__mdd.fim('denovo'));

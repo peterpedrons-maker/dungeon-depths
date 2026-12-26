@@ -111,6 +111,15 @@ export const VIRA = {
   papel: { dedos: [0.06, 0.62, 0.78], palma: [0.16, 0.72, -0.62], peso: 1 }, // a folha de pé, para ele a ler
   risca: { dedos: [0.12, -0.78, 0.62], palma: [0.05, -0.62, -0.78], peso: 1 }, // o dedo para o chão
 } satisfies Record<string, Vira>;
+// UMA CAIXA EM CIMA DA PALMA (metade do lado = `m`), e a mão a inclinar-se até ela escorregar pelos dedos (`tomba`, 0..1; o giro da caixa é `tomba * TOMBA`, no eixo x dele)
+export const TOMBA = 0.9;
+export function naPalma(m: number, tomba = 0): { p: Tres; vira: Vira } {
+  const a = tomba * TOMBA;
+  const [s, c] = [Math.sin(a), Math.cos(a)];
+  const h = 0.084 + m;
+  const d = 0.01 + 0.09 * tomba;
+  return { p: [0, h * c - d * s - 0.055, h * s + d * c], vira: { dedos: [0.12, -s, c], palma: [0, c, s], peso: 1 } };
+}
 export const COTOVELO_FORA: Tres = [-1.2, 1.3, -0.3]; // sentado, do colo à parede: o cotovelo sai por fora, à altura do ombro (por baixo, a meio caminho, ele chicoteava)
 export const espelho = (v: Vira): Vira => ({ dedos: [-v.dedos[0], v.dedos[1], v.dedos[2]], palma: [-v.palma[0], v.palma[1], v.palma[2]], peso: v.peso });
 export const comPeso = (v: Vira, k: number): Vira => ({ ...v, peso: v.peso * k });

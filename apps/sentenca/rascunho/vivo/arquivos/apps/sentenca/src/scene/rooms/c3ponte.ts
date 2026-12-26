@@ -274,7 +274,7 @@ export function buildPonte(kit: Kit, M: C3Mats, o: { comPoco: boolean; x0: numbe
       boxes.push(barra);
       portao = makePortao({ ctx: o.ctx, kit, sala: 'varanda', id: 'alto', folha, barra, ferro: M.iron, seed: 6994 });
       // (as beiras do patamar: a do poço, a parede e a quina da rocha)
-      rects.push(rect(-20.85, zp - 0.3, -20.4, zq, 1.1, 0), rect(-22.9, zp, P.xb, zq, 1.1, 0), rect(P.xb - 0.1, zp - 0.13, -22.1, zp + 0.37, 1.1, 0));
+      rects.push(rect(-20.85, zp - 0.3, -20.4, zq, 1.1, 0), rect(-22.9, zp, P.xb, zq, 1.1, 0), rect(P.xb - 0.1, zp - 0.13, -22.1, zp + 0.37, 1.1, 0), rect(P.xb - 0.1, zp + 0.37, -21.9, zp + 0.9, 1.1, 0));
     } else boxes.push(box(-22.5, -0.6, Z - DECK, -20.85, 0, Z - DECK - 1.22));
   }
 

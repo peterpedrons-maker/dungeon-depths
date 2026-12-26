@@ -32,7 +32,7 @@ import { CAP6, planDoors } from '../plan';
 import { c3Mats } from './c3kit';
 import { gotas, gotasBatem } from './c3miudos';
 import { PONTE, POCO } from './c3ponte';
-import { makePortao, palavraDoPortao, pilarDoPe, type Portao } from './c3portoes'; // (docs/cap6/puzzles.md §19: a volta com o NÃO, só com ?cap6=1)
+import { corrimao, makePortao, palavraDoPortao, pilarDoPe, type Portao } from './c3portoes'; // (docs/cap6/puzzles.md §19: a volta com o NÃO, só com ?cap6=1)
 import { degrau, naEscada, noPatamar, PATAMAR, prende } from '../escadaRegra';
 import type { Box, Ctx, Interactable, Rect, Room, Surface } from '../types';
 import { diary, diaryStore } from '../../story/diary';
@@ -84,6 +84,7 @@ export function buildC3SempreEmbaixo(ctx: Ctx): Room {
   const kit = new Kit('eco');
   kit.lively = true;
   const B = new Batch(); // a cantaria de baixo (na planta da sala)
+  const ferros = new Batch(); // (o corrimão da escada de serviço, só na volta com o NÃO)
   const BR = new Batch(); // o alto do poço (fora da planta)
   const boxes: Box[] = [];
   const rects: Rect[] = [];
@@ -217,6 +218,21 @@ export function buildC3SempreEmbaixo(ctx: Ctx): Room {
     const [xe] = pol(a0, RR);
     rock.push(rockSheet({ origin: V(xw - 0.05, BASE - 0.1, -1.0), u: V(1, 0, 0), v: V(0, 1, 0), lu: VX(PONTE.xa) - xw + 0.1, lv: H - BASE + 0.5, cell: 0.6, amp: 0.25, seed: 1420, pin: (s, t) => Math.min(1, s / 0.5, t / 1.2) }));
     rock.push(rockSheet({ origin: V(X0 - 0.05, BASE - 0.1, -1.0), u: V(1, 0, 0), v: V(0, 1, 0), lu: xe - X0 + 0.1, lv: H - BASE + 0.5, cell: 0.6, amp: 0.2, seed: 1421, pin: (_s, t) => Math.min(1, t / 1.2) }));
+    // (na volta com o NÃO anda-se rente a ela) O FUNDO DAS FENDAS: as folhas da rocha não se tocam em toda a altura, e pelas emendas via-se o vazio (a maior, à esquerda de quem desce do
+    // patamar). Atrás delas, mais rocha: uma volta 45 cm para dentro e, na quina da boca, uma folha de través
+    if (CAP6) {
+      const fundo = (ax: number, az: number, bx: number, bz: number, seed: number) => {
+        const lu = Math.hypot(bx - ax, bz - az);
+        rockAlto.push(rockSheet({ origin: V(ax, BASE - 0.1, az), u: V((bx - ax) / lu, 0, (bz - az) / lu), v: V(0, 1, 0), lu, lv: H - BASE + 0.5, cell: 0.9, amp: 0.05, freq: 0.9, seed }));
+      };
+      fundo(-5.3, -0.9, -4.85, -1.5, 1431);
+      const f0 = 158 * deg;
+      for (let k = 0; k < NS; k++) {
+        const [x0, z0] = pol(f0 + ((a1 - 5 * deg - f0) * k) / NS, RR + 0.5);
+        const [x1, z1] = pol(f0 + ((a1 - 5 * deg - f0) * (k + 1)) / NS, RR + 0.5);
+        fundo(x0, z0, x1, z1, 1432); // (o mesmo sorteio: as emendas destas encontram-se)
+      }
+    }
     // o TETO (ao sul da boca; o da boca é da ponte), com o furo; calmo junto do aro
     rockAlto.push(
       rockSheet({
@@ -411,6 +427,7 @@ export function buildC3SempreEmbaixo(ctx: Ctx): Room {
       folha.add(...BG.flush(kit));
       kit.group.add(folha);
       const pl = pilarDoPe(B, M.dressed);
+      corrimao(ferros);
       boxes.push(...pl.boxes);
       rects.push(pl.rect);
       pilar = pl.rect;
@@ -529,6 +546,7 @@ export function buildC3SempreEmbaixo(ctx: Ctx): Room {
 
   B.flush(kit);
   for (const m of BR.flush(kit, false)) m.userData.noPlan = true;
+  for (const m of ferros.flush(kit, false)) m.userData.noPlan = m.userData.noCollide = true;
   {
     // (o alto: a mesma rocha, com o frio do céu assado; a 20 m do jogador a luz de verdade de lá se apaga, §64, e o alto do poço ficava preto)
     const frio = patina(new THREE.MeshLambertMaterial({ map: M.rock.map, bumpMap: M.rock.bumpMap, bumpScale: M.rock.bumpScale, color: M.rock.color.getHex(), emissive: 0x6a84c0, emissiveMap: M.rock.map, emissiveIntensity: 0.55 }));

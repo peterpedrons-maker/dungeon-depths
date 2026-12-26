@@ -14152,10 +14152,13 @@ A 3,1 m, o braço dele tinha de esticar para chegar à casa. A mureta desceu at�
 
 O que ele disse: a mão «não tem dedos individuais» e «de vez em quando, vira de um jeito meio estranho». Vale para todas as aparições 3D (os filmes a giz ficaram como estavam).
 - **A mão** (`scribeMao.ts`): quatro dedos com três juntas e um polegar oponível, até 3/4 da altura da cabeça. A primeira versão tinha dedos finos e parecia de osso; ficaram 23% mais grossos, com o punho a acompanhar.
-  Em repouso, cada dedo dobra um tanto diferente, para se lerem separados de longe. É mais clara do que a pedra e do que o avesso da manga (`scribeRig.ts`): em cinza, perdia-se nos dois.
+  Em repouso, cada dedo dobra um tanto diferente, para se lerem separados de longe. A cor é um cinza neutro com brilho próprio e um teto (`scribeRig.ts`): clareia no escuro, onde se perdia, e não estoura na luz, onde passava por giz; em lilás, a paleta do capítulo 7 arredondava-a para um violeta vivo.
 - **As formas** (`FORMAS`): cada uso tem a sua (solta, pousada, palma, giz, giz grosso, aponta, papel, dado, esfrega, punho, larga, abraça, plana). O dedo que toca numa coisa (dado, giz, pedra, haste) trava nela, junta a junta.
 - **O pulso** (`Pulso`): dobra até 70°, para os lados até 30°, giro até 85°, com metade do giro no antebraço. Quando o gesto pede mais, é o COTOVELO que roda até a mão caber. Contada do corpo, nenhuma mão vira a mais de 10 rad/s (18 na Parede Lisa).
 - **O objeto vai com a mão:** a âncora `hand` gira com a mão verdadeira; o dado, o giz e a folha prendem-se a ela, e não a um ponto no ar.
+- **A abertura:** o dado vem agora em cima da palma, e não por baixo dela. De baixo, que é de onde o jogador olha, ele tapava a mão inteira. No fim a mão inclina-se e ele escorrega pelos dedos (`naPalma`); cai no
+  mesmo instante de antes. No final Repetir fica por baixo da palma, porque ali o rosto dele olha para o jogador.
+- **A nota:** a folha está presa entre o polegar e os quatro dedos, que se veem na frente dela, com o alto inclinado para quem olha de baixo.
 - **As cenas:** cada uma pede o que quer («palma na pedra», «giz na parede»: `naPedra`, `contraPedra`, `doLado`) e os tempos não mudaram. Na descida do Juiz ele debruça-se mais: a mão pairava 13 cm acima da pedra.
 - **O pano** (`scribePano.ts`): a manga segue o antebraço, e já não a mão. Um ponto que vai e vem entre dois apoios perde o passo e assenta (a manga e o capuz tremiam contra o braço debruçado); com a mão parada, a manga segue-a com calma.
 - **A conferência:** `tools/verify_escrivao_mao.mjs` corre as 24 cenas (`tools/escrivao_cenas.mjs`) e a Parede Lisa com o código dela: ângulos, saltos, comprimento do braço, dedo dobrado para trás, dedo dentro do que segura.

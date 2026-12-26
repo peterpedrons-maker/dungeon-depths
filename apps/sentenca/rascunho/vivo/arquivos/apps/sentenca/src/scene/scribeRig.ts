@@ -61,7 +61,8 @@ const PANO_LUZ = `
 		float esF = 1.0 - abs(dot(normal, normalize(vViewPosition)));
 		float esCima = 0.45 + 0.55 * clamp(dot((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, normal) + 0.35, 0.0, 1.0);
 		float esLum = smoothstep(0.004, 0.03, dot(diffuseColor.rgb, vec3(0.333)));
-		outgoingLight += vec3(0.30, 0.27, 0.56) * emissive.r * smoothstep(0.52, 0.86, esF) * esCima * esLum * (abs(vEsMao) > 0.001 ? 0.25 : 1.0);
+		outgoingLight += vec3(0.30, 0.27, 0.56) * emissive.r * smoothstep(0.52, 0.86, esF) * esCima * esLum * (abs(vEsMao) > 0.001 ? 0.1 : 1.0);
+		if (abs(vEsMao) > 0.001) outgoingLight /= 1.0 + dot(outgoingLight, vec3(0.3, 0.59, 0.11)) / 0.5; // (a mão clareia no escuro, e não estoura na luz: branca, passava por giz)
 		#ifdef ESC_COLO
 		{
 			// (sentado de frente para quem olha, só a luz separa o colo da queda do pano: em cima das coxas ela bate, do joelho para baixo escurece)
@@ -129,7 +130,7 @@ const pano = (sh: THREE.WebGLProgramParametersWithUniforms, some: THREE.IUniform
   sh.fragmentShader = sh.fragmentShader
     .replace('#include <common>', `#include <common>\n${PANO_PARS}`)
     .replace('#include <map_fragment>', `#include <map_fragment>\n${PANO_MAPA}`)
-    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\tif (abs(vEsMao) > 0.001) { totalEmissiveRadiance *= vec3(2.7, 2.75, 2.6); diffuseColor.rgb *= vec3(1.2, 1.25, 1.12); } // (a luva, mais clara do que a pedra e do que o preto da manga)\n\ttotalEmissiveRadiance *= 1.0 + vEsMao;')
+    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\tif (abs(vEsMao) > 0.001) { totalEmissiveRadiance *= vec3(4.8, 5.2, 3.6); diffuseColor.rgb *= vec3(1.15, 1.28, 0.82); } // (a luva, mais clara do que a pedra e do que o preto da manga)\n\ttotalEmissiveRadiance *= 1.0 + vEsMao;')
     .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${PANO_NORMAL}`)
     .replace('#include <opaque_fragment>', `${PANO_LUZ}\n#include <opaque_fragment>`);
 };

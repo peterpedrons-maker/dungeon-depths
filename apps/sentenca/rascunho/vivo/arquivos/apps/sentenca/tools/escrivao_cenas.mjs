@@ -9,7 +9,7 @@ import { CENAS as DO_PANO } from './verify_escrivao_pano.mjs';
 // (os gestos, as pinças e as contas de onde vai o pulso são os do jogo: src/scene/scribeMao.ts)
 const dir = mkdtempSync(join(tmpdir(), 'mao-'));
 writeFileSync(join(dir, 'm.mjs'), (await (await rolldown({ input: join(fileURLToPath(new URL('..', import.meta.url)), 'src/scene/scribeMao.ts'), platform: 'browser', logLevel: 'silent' })).generate({ format: 'esm' })).output[0].code);
-export const { VIRA, COTOVELO_FORA, comPeso, contraPedra, doLado, espelho, naPedra, pulsoDe, DEDOS } = await import(pathToFileURL(join(dir, 'm.mjs')).href);
+export const { VIRA, COTOVELO_FORA, comPeso, contraPedra, doLado, espelho, naPalma, naPedra, pulsoDe, TOMBA, DEDOS } = await import(pathToFileURL(join(dir, 'm.mjs')).href);
 rmSync(dir, { recursive: true, force: true });
 const PAREDE = contraPedra([0, 0, 1], 'giz');
 const comGiz = (k = 1) => ({ forma: k > 0.5 ? 'gizGrosso' : 'larga', vira: comPeso(VIRA.giz, k) });
@@ -41,9 +41,11 @@ export const CENAS = {
     else if (t < 12.5) S.pose = { lean: 1.05, rest: 1, headPitch: 0.5 };
     else S.pose = { lean: 0, rest: 0, headPitch: 0.1 };
     Object.assign(S.pose, POCO);
-    const tem = t >= 5 && t < 8.12;
-    if (S.pose.hold) S.pose.maos = { D: comDado(0.11, undefined, tem ? 1 : 0) };
-    if (S.pose.hold) S.pose.maos.D.vira = comPeso(VIRA.porCima, S.pose.hold);
+    if (S.pose.hold) {
+      const tem = t >= 5 && t < 8.12, tb = t < 8 ? passa(t, 7.2, 8.1) : 1, { p, vira } = naPalma(0.11, tb), g = tb * TOMBA / 2;
+      S.pose.holdAt = [HOLD[0], 1.24, HOLD[2]];
+      S.pose.maos = { D: { forma: tem ? 'palma' : 'larga', vira: comPeso(vira, S.pose.hold), leva: tem ? { p, q: q3(Math.sin(g), 0, 0, Math.cos(g)), meio: 0.11 } : undefined } };
+    }
   } },
   'Os Nichos (atravessa a grade)': { de: 'rooms/respiro1.ts', dur: 6, f: (S, t) => { S.z = 0.89 * t; S.pose = { walk: 8 / 9, headYaw: Math.sin(t * 6) * 0.2 }; } },
   'A Mais Nova (respiro 3)': { de: 'rooms/respiro3.ts', dur: 7, f: (S, t) => { const up = lim((t - 4) * 1.6); S.pose = { lean: 1 - 0.8 * up, rest: 1 - up, press: 0.52, ledgeY: 0.489, write: 1 - up, writeAt: pulsoDe([-0.06, 0.501, 0.76], contraPedra([0, 0, 1], 'giz', 1), 'giz'), headPitch: 0.25 * (1 - up) }; } },

@@ -844,7 +844,8 @@ export default function App() {
         </div>
       )}
 
-      {!painel && tool === 'chalk' && !complete && (
+      {/* (Pedro, 26/12: com «Gravar» a cena começa com o giz na mão, e a faixa de olhar ficava por cima dela; some em todo momento de roteiro, como a mira) */}
+      {!painel && tool === 'chalk' && !complete && !inMenu && !cine && !uis.bars && !uis.bookOut && !speaking && (
         <div className="lookzone" aria-hidden="true">
           <span><PixelIcon name="olhar" size={32} /></span>
           <span>{tx(A.look)}</span>

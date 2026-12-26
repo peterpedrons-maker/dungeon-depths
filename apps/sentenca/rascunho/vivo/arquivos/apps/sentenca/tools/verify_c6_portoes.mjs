@@ -59,6 +59,32 @@ const dono = (x, z, pes) => [noPatamar(x, z, pes) && 'varanda', naEscada(x, z, p
   ok(mal === 0, 'no chão, nas escadas de baixo e nos dois patamares, a sala é a de sempre');
 }
 
+console.log('── o corrimão não passa à frente das palavras ──');
+{
+  // (o que é só desenho também conta para os olhos: de cada lugar da escada a até 3 m, o fio do olhar e a largura do dado passam ao lado do ferro)
+  const K = Function(`return ${PORT.match(/const CORRIMAO = (\{[^}]+\}); \/\/ fim do CORRIMAO/)[1]}`)();
+  const rad = Math.PI / 180;
+  const em = (k, h) => { const a = (E.a1 - DA * (k + 0.5)) * rad; return [E.cx + K.raio * Math.cos(a), E.yBot + DEG * (k + 1) + h, E.cz + K.raio * Math.sin(a)]; };
+  const paus = [];
+  for (let k = K.de; k < K.ate; k++) paus.push([em(k, K.alto), em(k + 1, K.alto)]);
+  for (let k = K.de; k <= K.ate; k += 3) paus.push([em(k, 0), em(k, K.alto)]);
+  const mais = (a, b, t) => a.map((q, i) => q + (b[i] - q) * t);
+  const dist = (a, b, [c, d]) => { let m = 9; for (let u = 0; u <= 1; u += 0.05) { const p = mais(c, d, u); let [lo, hi] = [0, 1]; for (let n = 0; n < 30; n++) { const [x, y] = [lo + (hi - lo) / 3, hi - (hi - lo) / 3]; Math.hypot(...mais(a, b, x).map((q, i) => q - p[i])) < Math.hypot(...mais(a, b, y).map((q, i) => q - p[i])) ? (hi = y) : (lo = x); } m = Math.min(m, Math.hypot(...mais(a, b, lo).map((q, i) => q - p[i]))); } return m; };
+  for (const [id, P] of Object.entries(PORTOES)) {
+    let [n, pior] = [0, 9];
+    const alvo = [P.palavra.x, P.palavra.y, P.palavra.faces[P.dentro > 0 ? 1 : 0]];
+    for (let t = E.a0; t < E.a1; t += 2) for (const r of [E.ri + BEIRA, 4.7, 4.98]) {
+      const [x, z] = [E.cx + r * Math.cos(t * rad), E.cz + r * Math.sin(t * rad)];
+      const pes = E.yBot + DEG * Math.max(1, Math.ceil((E.a1 - t) / DA));
+      if (Math.abs(pes - P.vao[1]) > 3 || Math.hypot(x - alvo[0], z - alvo[2]) > 3 || (z - alvo[2]) * P.dentro < 0.3) continue;
+      n++;
+      for (const h of [1.45, 1.6]) for (const q of paus) pior = Math.min(pior, dist([x, pes + h, z], alvo, q));
+    }
+    ok(n > 10 && pior > 0.16 + 0.03, `${id}: ${n} lugares da escada, e o ferro nunca a menos de ${(pior * 100).toFixed(0)} cm do caminho`);
+  }
+  ok(K.raio < E.ri + BEIRA - 0.08, 'e fica do lado de fora dos pés');
+}
+
 console.log('── a palavra alcança-se dos dois lados ──');
 for (const [id, P] of Object.entries(PORTOES)) {
   const c = P.palavra.caixa;

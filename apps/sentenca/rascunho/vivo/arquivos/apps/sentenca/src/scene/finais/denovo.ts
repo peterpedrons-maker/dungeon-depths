@@ -9,7 +9,7 @@ import { fineDust } from '../fx';
 import { LinhaQuePassa } from '../rooms/c7escrita';
 import type { Inscription } from '../inscription';
 import { acelera, Cena, clarao, entre, fazDado, fazGiz, limita, macio, passa, pisca, V } from './base';
-import { fazRecuo, PARADAS, planosDoRecuo } from './recuo';
+import { fazRecuo, planosDoRecuo, recuo } from './recuo';
 import { AR, comDado, comGiz, FRASE_Y, GIZ_Z, gizNaMao, SOB_A_PALMA, LETRA, lugarJuiz, lugarParede, lugarPoco, MURETA, NA_MURETA, noMuro, poeFrase } from './lugares';
 
 const T = C7_FINS.denovo;
@@ -405,7 +405,7 @@ const final: Final = function* (cx, palco) {
 
   // ── as salas do caminho de volta: a cada uma que fica pronta, mais um plano se pode mostrar ──
   for (const i of fazRecuo(palco, salas)) yield i === undefined ? undefined : 5 + i;
-  const N = PARADAS.length;
+  const N = recuo().length;
   yield 5 + N;
   // ── a queda ──
   const Q = yield* fazQueda(palco);
