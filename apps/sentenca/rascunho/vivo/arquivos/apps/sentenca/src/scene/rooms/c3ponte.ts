@@ -27,7 +27,7 @@ import { stainTexture } from '../textures';
 import type { C3Mats } from './c3kit';
 import { CAP6 } from '../plan';
 import { DESVIO, noPatamar, PATAMAR } from '../escadaRegra';
-import { makePortao, type Portao } from './c3portoes'; // (docs/cap6/puzzles.md §20: só com ?cap6=1)
+import { makePortao, type Portao } from './c3portoes'; // (docs/cap6/puzzles.md §19: só com ?cap6=1)
 import type { Box, Ctx, Interactable, Rect } from '../types';
 
 // ── as medidas (locais da Varanda; o caminho é o da planta: a porta em (78; 123) no plano, para o leste até (98; 123) e para o norte até a entrada

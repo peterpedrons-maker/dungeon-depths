@@ -1,0 +1,36 @@
+// uma cena do jogo de verdade, com o relógio virtual do trailer. node film.mjs <cena> <porta> [passo de foto: 1 = todos]
+import { createRequire } from 'node:module'; import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'; import { spawn } from 'node:child_process';
+const A = '/home/user/dungeon-depths/apps/sentenca/'; const { chromium } = createRequire(A + 'tools/x.mjs')('playwright');
+const [cena, porta = '5351', sep = '1', dir = 'seg'] = process.argv.slice(2); const PASSO = +sep; const D = '/tmp/claude-0/s/744101831698/scratchpad/mao/';
+const M5 = ['nota5', 'nota5caiu', 'sofa5'];
+const C = {
+  poco: { url: '', prog: { intro: true }, async prep(j) { await j.ev(() => { const m = window.__mdd; m.placeIn(0, 0, 0, 0, 0); }); const l = await j.ev(() => window.__mdd.interactables()); console.log(JSON.stringify(l)); const p = l.find((q) => q.on) ?? l[0]; await j.ev((p) => window.__mdd.placeIn(0, p.p[0], p.p[2] + 1.2, 0, 0), p); await j.anda(6); console.log('usa', await j.ev(() => window.__mdd.interact())); await j.ate(() => window.__mdd.opening().ph >= 6, 1500, true); }, n: 7 * 24 },
+  conf: { url: 'cap7=1&ir=paredelisa&gemas=21', fim: ['conf', 'giz', 0], n: 6 * 24 },
+  denovo: { url: 'cap7=1&ir=paredelisa&gemas=21', fim: ['denovo', 'giz', 0], n: 6.5 * 24 },
+  sofa: { url: 'cap5=1&ir=encosta', prog5: true, async prep(j) { await j.ev(() => { const m = window.__mdd, i = m.state().room; window.__i = i; m.placeIn(i, 6.2, -7.2, -1.25, -0.02); }); await j.anda(110); console.log(JSON.stringify(await j.ev(() => { const { casas, ...e } = window.__c5sofa(); return e; }))); }, n: 9 * 24, cam: { olho: [6.5, 1.5, -5.4], alvo: [8.5, 1.05, -6.6], fov: 52 } },
+  nota: { url: 'cap5=1&ir=aguaparada', async prep(j) { await j.ev(() => { const m = window.__mdd, i = m.state().room; window.__i = i; m.placeIn(i, 6.2, -14.2, -0.35, 0.2); }); await j.anda(20); }, n: 7 * 24, cam: { olho: [7.6, 5.0, -8.5], alvo: [8.88, 5.12, -6.6], fov: 34 } },
+  parede: { url: 'cap7=1&ir=paredelisa', async prep(j) { await j.risca(); }, n: 8 * 24 },
+};
+const c = C[cena];
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio'] });
+const cx = await b.newContext({ viewport: { width: 960, height: 540 } }); await cx.addInitScript({ content: readFileSync(A + 'tools/trailer/vt.js', 'utf8') });
+if (c.prog) await cx.addInitScript((f) => { localStorage.clear(); localStorage.setItem('mdd-progress-v1', JSON.stringify({ flags: f, burned: {} })); }, c.prog);
+if (c.prog5) await cx.addInitScript((ms) => { const ler = Storage.prototype.getItem; Storage.prototype.getItem = function (k) { const v = ler.call(this, k); if (/progress/.test(k)) { const q = JSON.parse(v ?? '{"flags":{},"burned":{}}'); for (const m of ms) q.flags[m] = true; return JSON.stringify(q); } return v; }; }, ['nota5', 'nota5caiu']);
+const p = await cx.newPage(); p.on('pageerror', (e) => console.log('ERRO', e.message.slice(0, 300)));
+await p.goto(`http://127.0.0.1:${porta}/?${c.url}&titulo=0&intro=0&splash=0&lang=pt`, { waitUntil: 'domcontentloaded', timeout: 200000 });
+await p.waitForFunction(() => window.__mdd?.boot && window.__mdd.boot().mode === 'play', null, { timeout: 400000 }); await p.waitForTimeout(2500);
+const ev = (f, a) => p.evaluate(f, a);
+await p.addStyleTag({ content: 'body *:not(canvas):not(:has(canvas)){visibility:hidden!important}' });
+const j = { ev, async anda(n) { for (let i = 0; i < n; i++) await ev(() => window.__vtStep(1000 / 24)); }, async ate(f, max, enter) { for (let i = 0; i < max; i++) { if (await ev(f)) return console.log('chegou', i); await j.anda(1); if (i % 150 === 149) console.log(i, JSON.stringify(await ev(() => [window.__mdd.opening().ph, document.body.innerText.slice(0, 80)]))); if (enter && i % 24 === 23) await p.keyboard.press('Enter'); } console.log('NÃO CHEGOU', JSON.stringify(await ev(() => window.__mdd.opening?.()))); },
+  async risca() {
+    const { CASA7 } = await import(A + 'src/scene/paredeMedidas.js'); const { desenhar } = await import(A + 'src/scene/gizPontos.js'); const raw = JSON.parse(readFileSync(A + 'src/story/lexicon.json', 'utf8')); const g = (raw.words ?? raw).find((w) => w.id === 'perg').g; let sem = 11; const acaso = () => (sem = (sem * 16807) % 2147483647) / 2147483647;
+    const i = await ev(() => window.__mdd.state().room); const c = (await ev(() => window.__c7parede())).casas[0]; const vai = (d, dx = 0) => ev(([i, x, y, d]) => window.__mdd.placeIn(i, x, -14 + d, 0, Math.atan2(y - 1.6, d), 0), [i, c[0] + dx, c[1], d]);
+    await ev(() => window.__mdd.tool('chalk')); await vai(1.6); await this.anda(8); const pts = desenhar(g, CASA7.s, CASA7.f, 0.006, acaso).map(([u, v]) => [c[0] + u, c[1] + v]); const tr = []; pts.forEach((q, j) => (j && Math.hypot(q[0] - pts[j - 1][0], q[1] - pts[j - 1][1]) < 0.05 ? tr.at(-1).push(q) : tr.push([q])));
+    for (const t of tr) { const n = await ev(([i, t]) => t.map(([x, y]) => window.__mdd.ndc(...window.__mdd.w(i, x, y, -13.97))), [i, t]); await ev((n) => window.__mdd.stroke(n), n); await this.anda(3); }
+    await ev(([i, x, y]) => window.__mdd.placeIn(i, x + 0.35, -14 + 2.1, 0.12, Math.atan2(y + 0.15 - 1.6, 2.1), 0), [i, c[0], c[1]]); for (let k = 0; k < 400 && !(await ev(() => window.__c7parede().maos)); k++) await this.anda(1); console.log(JSON.stringify(await ev(() => { const q = window.__c7parede(); return [q.maos, q.fase, q.lidas]; }))); } };
+if (c.fim) { await ev((f) => window.__mdd.fim(f), c.fim[0]); await p.waitForFunction(() => window.__mdd.fim()?.i >= 0, null, { timeout: 300000 }); const P = await ev(() => window.__mdd.fim().planos.map((x) => x[0])); await ev(([i, t]) => window.__mdd.fim(undefined, i, t, false), [P.indexOf(c.fim[1]), c.fim[2]]); }
+await ev(() => window.__vtStart()); if (c.prep) await c.prep(j); 
+if (c.cam) await ev((cam) => { const T = window.__mdd.three(), rm = T.rooms[window.__i], q = (v) => rm.group.localToWorld(new (rm.group.position.constructor)(...v)); const o = q(cam.olho), a = q(cam.alvo), orig = T.renderer.render; const some = []; T.scene.traverse((q) => { if (/^(hand|held|viewmodel)/i.test(q.name)) some.push(q); }); console.log('some', some.length); T.renderer.render = function (s, k) { if (s === T.scene) { k.fov = cam.fov; k.updateProjectionMatrix(); k.position.copy(o); k.lookAt(a); k.updateMatrixWorld(true); } if (s !== T.scene && k.isPerspectiveCamera) return; return orig.call(this, s, k); }; }, c.cam);
+mkdirSync(D + dir, { recursive: true }); let ff = null; if (PASSO === 1) ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', '24', '-c:v', 'png', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '14', '-pix_fmt', 'yuv420p', `${D}${dir}/${cena}.mp4`]);
+const t0 = Date.now(); for (let f = 0; f < c.n; f++) { await j.anda(1); if (f % PASSO) continue; const im = await p.screenshot({ type: 'png', timeout: 120000 }); if (ff) { if (!ff.stdin.write(im)) await new Promise((r) => ff.stdin.once('drain', r)); } else writeFileSync(`${D}${dir}/${cena}_${String(f).padStart(3, '0')}.png`, im); }
+if (ff) await new Promise((r) => { ff.on('close', r); ff.stdin.end(); }); console.log(cena, 'feito', ((Date.now() - t0) / 1000).toFixed(0), 's'); await b.close();

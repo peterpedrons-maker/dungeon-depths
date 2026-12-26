@@ -8,7 +8,7 @@
 //                       (Fogo, Peso, Eco e Troca).
 //  · ?cap4=1&ir=museu   (docs/cap4/puzzles.md §18) a volta à Biblioteca, na entrada do Museu dos Nomes, com a Troca na mão (a gema `museu`); e
 //    ?cap5=1&ir=seguir: a volta a «O Fogo que Corre» com o Deslizar (docs/cap5/puzzles.md §17); ?cap6=1&ir=arquivo6: a volta a «O Arquivo Alto» com o Atravessar
-//    ?cap6=1&ir=escada3 (ou ir=ponte3): os portões da escada de serviço do poço do capítulo 3, o do pé (ou o do alto), com o Atravessar (docs/cap6/puzzles.md §20)
+//    ?cap6=1&ir=escada3 (ou ir=ponte3): os portões da escada de serviço do poço do capítulo 3, o do pé (ou o do alto), com o Atravessar (docs/cap6/puzzles.md §19)
 //    ?cap4=1&ir=museupeso, antes da Troca (só a folha p22, com o Peso)
 //  · ?cap6=1&ir=<sala>  uma sala do capítulo 6 (ir=papelempe, ir=porumtriz, ir=bocafechada, ir=amaisnova... ir=vintepassos, esta com o limiar já passado), com o 5 terminado e o Atravessar na mão. ?cap6=1&ir=abismo: diante do lago,
 //                       com o Atravessar também: o portão PEQUENO sobe para quem chega nele
@@ -68,7 +68,7 @@ export function irStart(cx: IrCtx, ir: string | null = new URLSearchParams(locat
   const museu = CAP4 && (key === 'museu' || key === 'museupeso');
   const seguir = CAP5 && key === 'seguir'; // (a gema 4 do cap. 5: O Fogo que Corre já resolvida, com o Deslizar na mão; os marcos já vêm do `irFlags`)
   const arquivo6 = CAP6 && key === 'arquivo6'; // (a gema 4 do cap. 6: O Arquivo Alto já resolvido, com o Atravessar na mão; docs/cap6/gema4.md)
-  // (os portões da escada de serviço do poço, com o Atravessar na mão: diante do do pé, e na ponte, diante do do alto; docs/cap6/puzzles.md §20)
+  // (os portões da escada de serviço do poço, com o Atravessar na mão: diante do do pé, e na ponte, diante do do alto; docs/cap6/puzzles.md §19)
   const escada3 = CAP6 && (key === 'escada3' || key === 'ponte3');
   let idx = escada3 ? cx.rooms.findIndex((r) => bare(r.name) === (key === 'ponte3' ? 'A Varanda' : 'Sempre Embaixo da Luz')) : arquivo6 ? cx.rooms.findIndex((r) => bare(r.name) === 'O Arquivo Alto') : seguir ? cx.rooms.findIndex((r) => bare(r.name) === 'O Fogo que Corre') : museu ? cx.rooms.findIndex((r) => bare(r.name) === 'A Biblioteca') : rocha ? cx.rooms.findIndex((r) => bare(r.name) === 'A Balança Grande') : cx.rooms.findIndex((r) => chaveDe(r.name) === key); // i18n-ok (a chave da sala)
   if (idx < 0 && !rocha) idx = cx.rooms.findIndex((r) => chaveDe(r.name).includes(key));

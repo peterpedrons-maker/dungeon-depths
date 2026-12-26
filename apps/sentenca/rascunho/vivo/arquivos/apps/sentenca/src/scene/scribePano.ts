@@ -334,15 +334,20 @@ class Folha {
   // para o outro lado, a outra regra a devolvia, e o pano parado se balançava sozinho para sempre
   // E quem INVERTE o sentido de um passo para o outro está sendo jogado entre duas regras que passam do ponto: anda meio passo (e meio do meio), até
   // parar no lugar em que as duas se equilibram; seguindo em frente, volta logo ao passo inteiro
+  manso = false; // (as mangas e a capa)
   fecha(h: number, corre: number) {
     const { x, p, v, u, g } = this;
     const ih = 1 / h;
-    const volta = 1.06 + 0.06 * lim((corre - 0.08) / 0.1, 0, 1);
+    // (com ele quieto, um ponto que vai e vem entre dois apoios perde o passo e assenta: a manga e o capuz tremiam contra o braço debruçado)
+    // (a saia, não: em quem se senta, ela tem de assentar depressa, ou a túnica fura o casaco)
+    const volta = this.manso ? 1.015 + 0.105 * lim((corre - 0.12) / 0.1, 0, 1) : 1.06 + 0.06 * lim((corre - 0.08) / 0.1, 0, 1);
+    const chao = this.manso ? 0.01 : 0.04;
+    const perde = this.manso ? 0.3 : 0.5;
     for (let i = this.presas * this.N * 3; i < x.length; i += 3) {
       const sx = x[i] - p[i];
       const sy = x[i + 1] - p[i + 1];
       const sz = x[i + 2] - p[i + 2];
-      const w = (g[i / 3] = sx * u[i] + sy * u[i + 1] + sz * u[i + 2] < 0 ? Math.max(0.04, g[i / 3] * 0.5) : Math.min(1, g[i / 3] * volta));
+      const w = (g[i / 3] = sx * u[i] + sy * u[i + 1] + sz * u[i + 2] < 0 ? Math.max(chao, g[i / 3] * perde) : Math.min(1, g[i / 3] * volta));
       x[i] = p[i] + (u[i] = sx * w);
       x[i + 1] = p[i + 1] + (u[i + 1] = sy * w);
       x[i + 2] = p[i + 2] + (u[i + 2] = sz * w);
@@ -1280,7 +1285,7 @@ export class Pano {
       // (as mangas também, enquanto a mão descansa; ela anda, a manga vai junto na hora)
       const { bN, b0 } = this.ante[l];
       const v = dt > 1e-5 ? Math.hypot(bN[0] - b0[0], bN[1] - b0[1], bN[2] - b0[2]) / dt : 0;
-      this.calmaM[l] = this.calma < 1 ? 1 - Math.exp(-(5 + 100 * Math.max(0, v - 0.03)) * dt) : 1;
+      this.calmaM[l] = nasceu ? 1 : 1 - Math.exp(-(5 + (c.colo ? 100 : 400) * Math.max(0, v - 0.03)) * dt);
     }
     this.escreve(c, is, nasceu ? 1 : 1 - Math.exp(-6 * dt), nasceu ? 1 : 1 - Math.exp((3 * this.colo - 6) * dt));
   }
@@ -1299,6 +1304,7 @@ export class Pano {
     const grosso = c.colo ? 25 * this.colo : 0; // (com `colo`, o pano parado em cima dos joelhos quase não anda)
     const w = c.vento * (0.6 + 0.4 * Math.sin(t * 1.7) * Math.sin(t * 0.63)) * 1.6;
     for (const f of this.folhas) f.durou = durou;
+    C.manso = S[0].manso = S[1].manso = true;
     A.quanto = B.quanto = this.colo;
     A.leva = B.leva = c.colo ? 1 : 0.75; // (deslizando sentado, a saia vai com ele)
     let corre = 0;

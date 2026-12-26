@@ -16,7 +16,7 @@ const i0 = pl.findIndex((p) => p[0] === 'paratras');
 for (const k of quais) {
   for (const f of [0.06, 0.3, 0.6, 0.92]) {
     const t0 = Date.now();
-    await page.evaluate(([i, t]) => void window.__mdd.fim(undefined, i, t), [i0 + k, pl[i0 + k][1] * f]);
+    await page.evaluate(([i, t]) => void window.__mdd.fim(undefined, i, t, true), [i0 + k, pl[i0 + k][1] * f]);
     await page.waitForFunction((i) => window.__mdd.fim()?.i === i, i0 + k, { timeout: 200000 });
     await page.waitForTimeout(900);
     await page.screenshot({ path: `/tmp/claude-0/s/744101831698/scratchpad/rec/r${k}_${Math.round(f * 100)}.png`, timeout: 180000 });

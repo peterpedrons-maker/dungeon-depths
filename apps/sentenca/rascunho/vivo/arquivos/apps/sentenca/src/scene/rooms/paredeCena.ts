@@ -448,8 +448,8 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
       },
       pick: 0.09,
       alvos: () => naLousa().flatMap((k) => trezes[k]()),
-      // (com um símbolo já feito, a ação à mão passa a ser «Gravar», e a casa não se volta a abrir)
-      ativo: () => fase === 'livre' && (aberta === i || ((i === 0 || i <= nascidas) && ctx.chalk.naMao && !lidas[i])),
+      // (com um símbolo já feito, a ação à mão passa a ser «Gravar», e a casa não se volta a abrir; com o dado na mão também se abre: a lousa pega no giz)
+      ativo: () => fase === 'livre' && (aberta === i || ((i === 0 || i <= nascidas) && !lidas[i])),
       giz: true,
       maoFora: true,
       aberto(on) {

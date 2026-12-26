@@ -638,7 +638,7 @@ export default function App() {
 
       {/* AVISO DE AÇÃO (INTERFACE.md §4): a TECLA (de pedra, com a letra na fonte do jogo) + o ÍCONE da ação + o texto curto */}
       {prompt && !speaking && !inMenu && (
-        <Plate name="aviso-acao" className="prompt">
+        <Plate name="aviso-acao" className="prompt" toca={coarse ? () => sceneRef.current?.action() : undefined}>
           <KeyHint className="hint-pc" k={keyName(cfg.keys.agir)} pad="a" />
           <PixelIcon name={actionIcon(prompt)} size={32} />
           <span>{prompt}</span>
@@ -742,7 +742,8 @@ export default function App() {
         </Plate>
       )}
 
-      {!complete && !inMenu && !inv.die && prompt && !speaking && (
+      {/* (26/12: com o GIZ na mão também há o que fazer (abrir a lousa, gravar), e o celular não tinha onde apertar) */}
+      {!complete && !inMenu && !painel && (!inv.die || tool === 'chalk') && prompt && !speaking && (
         <div className="touchbtns">
           <button className="btn-throw main" onPointerDown={(e) => { e.preventDefault(); sceneRef.current?.action(); }} aria-label={prompt}>
             <span className="ico"><PixelIcon name={actionIcon(prompt)} size={32} /></span>

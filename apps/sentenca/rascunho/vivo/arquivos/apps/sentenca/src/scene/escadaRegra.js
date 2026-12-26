@@ -1,4 +1,4 @@
-// A ESCADA DE SERVIÇO DO POÇO (capítulo 3) DE VOLTA COM O NÃO (docs/cap6/puzzles.md §20), pura: sem Three.js, sem o motor. Quem a usa:
+// A ESCADA DE SERVIÇO DO POÇO (capítulo 3) DE VOLTA COM O NÃO (docs/cap6/puzzles.md §19), pura: sem Three.js, sem o motor. Quem a usa:
 // rooms/c3portoes.ts (o jogo) e tools/verify_c6_portoes.mjs. Só com ?cap6=1. Tudo nas coordenadas de «Sempre Embaixo da Luz» (y 0 = o chão do poço);
 // a ponte, da Varanda, está em x = 17 + x dela, z = 44 + z dela, y = 18 + y dela.
 //
@@ -17,8 +17,8 @@ export const DESVIO = { x: 17, y: 18, z: 44 }; // (da Varanda para cá)
 export const PORTOES = {
   pe: {
     vao: [-5.3, 2, -2.78, -4.3, 3.95, -2.62],
-    pilar: [-4.3, 0, -2.87, -3.96, 3.62, -2.53],
-    palavra: { caixa: [-4.32, 3.02, -2.91, -3.94, 3.62, -2.49], x: -4.13, y: 3.32, faces: [-2.87, -2.53] },
+    pilar: [-4.2, 0, -2.87, -3.86, 3.62, -2.53],
+    palavra: { caixa: [-4.25, 3.02, -2.95, -3.81, 3.62, -2.45], x: -4.03, y: 3.32, faces: [-2.87, -2.53] },
     trinco: [-5.12, 3.0, -2.4],
     dentro: 1, // (o lado da escada: z maior que o do portão)
   },
@@ -61,7 +61,7 @@ export function naEscada(x, z, pes) {
 // o lugar mais perto de (x, z) em que se anda na escada: entre a beira de dentro e a parede
 export function prende(x, z, pes) {
   const r = raio(x, z);
-  const max = (pes < ESPIRAL.base + 0.2 ? ESPIRAL.rb : ESPIRAL.ra) - CORPO;
+  const max = (pes < 2.7 ? ESPIRAL.rb : pes < ESPIRAL.base + 0.2 ? ESPIRAL.rb - 0.15 : ESPIRAL.ra) - CORPO; // (acima do portão, a fiada e a cornija do tambor saem 15 cm)
   const min = ESPIRAL.ri + BEIRA;
   const k = r < min ? min / r : r > max ? max / r : 1;
   return [ESPIRAL.cx + (x - ESPIRAL.cx) * k, ESPIRAL.cz + (z - ESPIRAL.cz) * k];

@@ -9,7 +9,7 @@ import { poePe } from '../pe';
 import { poeVelas } from '../velas';
 import { applyShadowFlags } from '../engine/shadowflags';
 import { buildLousa } from '../rooms/lousa';
-import { buildC2Pratos } from '../rooms/c2pratos';
+import { buildC2Arquivo } from '../rooms/c2arquivo';
 import { buildC3Visita } from '../rooms/c3visita';
 import { buildC4Nave } from '../rooms/c4nave';
 import { buildC5FrioNosPes } from '../rooms/c5frionospes';
@@ -19,17 +19,17 @@ import { acelera, Cena, entre, limita, V } from './base';
 
 interface Parada {
   faz: RoomBuilder;
-  meio: [number, number, number?][]; // por onde se passa, da porta para a entrada (x, z e a altura do chão; locais da sala)
+  meio: [number, number, number?][]; // por onde se passa, da porta para a entrada (x, z e a altura do chão; locais da sala). Traçado com raios contra as malhas, com 0,4 m de folga
   luz?: number; // (a luz de todo lado, vezes a da sala)
 }
 // da mais funda para a mais antiga, cada vez mais depressa
 export const PARADAS: Parada[] = [
-  { faz: buildC6PapelEmPe, meio: [] },
-  { faz: buildC5FrioNosPes, meio: [] },
-  { faz: buildC4Nave, meio: [] },
-  { faz: buildC3Visita, meio: [] },
-  { faz: buildC2Pratos, meio: [] },
-  { faz: buildLousa, meio: [] },
+  { faz: buildC6PapelEmPe, meio: [[3, -14], [3, -11.5], [4.5, -10.5], [5.5, -11, 0.5]] },
+  { faz: buildC5FrioNosPes, meio: [[-1.5, -3.5], [-4.5, -6.5], [-6.5, -8.5, 0.3], [-6.5, -12, 2.7]] },
+  { faz: buildC4Nave, meio: [[1.6, -21.6], [3.5, -19], [3.5, -13], [3.5, -5.8]] },
+  { faz: buildC3Visita, meio: [[-2.5, -5], [-1, -1.5]] },
+  { faz: buildC2Arquivo, meio: [[-4.8, -8], [-2.4, -5.2]] },
+  { faz: buildLousa, meio: [[-2, -6], [-0.8, -4], [-0.8, -2]] },
 ];
 const OLHOS = 1.6;
 const PUXA = 3.6; // m: olha-se para o ponto do caminho que já ficou esta distância à frente
@@ -71,6 +71,7 @@ export function* fazRecuo(palco: Palco, salas: (Sala | undefined)[]) {
     const pos = V();
     const olha = V();
     let bateu = false;
+    if (import.meta.env.DEV) ((window as unknown as { __recuo?: unknown[] }).__recuo ??= [])[i] = { r, en, ex, y0, y1, pts, curva, THREE }; // (só na oficina: para traçar e provar o caminho)
     salas[i] = {
       c,
       ar: { cor: new THREE.Color(r.fog.color).getHex(), perto: r.fog.near, longe: r.fog.far, luz: r.ambient.color, forca: r.ambient.intensity * (p.luz ?? 1), paleta: r.chapter ?? 1 },

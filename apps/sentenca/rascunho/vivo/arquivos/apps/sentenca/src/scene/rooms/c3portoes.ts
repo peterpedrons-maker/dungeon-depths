@@ -1,4 +1,4 @@
-// OS DOIS PORTÕES DA ESCADA DE SERVIÇO DO POÇO, DE VOLTA COM O NÃO (docs/cap6/puzzles.md §20; docs/REGRAS_FACES.md §7). Só com ?cap6=1.
+// OS DOIS PORTÕES DA ESCADA DE SERVIÇO DO POÇO, DE VOLTA COM O NÃO (docs/cap6/puzzles.md §19; docs/REGRAS_FACES.md §7). Só com ?cap6=1.
 // O do PÉ é de «Sempre Embaixo da Luz» (rooms/c3sempreembaixo.ts); o do ALTO, da ponte 5→6, que a Varanda monta (rooms/c3ponte.ts). A regra e as medidas:
 // ../escadaRegra.js. Aqui: o pilar com FECHAR talhado nas duas faces, a folha que corre para dentro da parede, o trinco do lado da escada e a coisa riscável.
 // O estado é um só, visto das duas salas: o dado é da sala de quem o arremessa, e o portão do alto se risca da ponte e dos últimos degraus.
@@ -125,10 +125,10 @@ export function makePortao(o: { ctx: Ctx; kit: Kit; sala: Sala; id: PortaoId; fo
 }
 
 // o PILAR do pé (o do alto é o pedestal da balaustrada, que já lá estava): o mesmo desenho, plinto, fuste e capitel
-export function pilarDoPe(B: Batch, pedra: THREE.Material): { box: Box; rect: Rect } {
+export function pilarDoPe(B: Batch, pedra: THREE.Material): { boxes: Box[]; rect: Rect } {
   const [x0, y0, z0, x1, y1, z1] = PORTOES.pe.pilar;
   const [x, z] = [(x0 + x1) / 2, (z0 + z1) / 2];
   B.stone(x1 - x0, y1 - y0 - 0.1, z1 - z0, pedra, x, (y0 + y1 - 0.1) / 2, z);
   B.stone(x1 - x0 + 0.08, 0.1, z1 - z0 + 0.1, pedra, x, y1 - 0.05, z);
-  return { box: cx3('poco', PORTOES.pe.pilar), rect: [x0 + 0.12, z0, x1, z1] };
+  return { boxes: [cx3('poco', PORTOES.pe.pilar), cx3('poco', [x0 - 0.04, y1 - 0.1, z0 - 0.05, x1 + 0.04, y1, z1 + 0.05])], rect: [x0, z0, x1, z1, y1] };
 }

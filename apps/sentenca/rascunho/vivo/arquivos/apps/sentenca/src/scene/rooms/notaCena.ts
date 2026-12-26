@@ -124,9 +124,11 @@ export function cenaNota(kit: Kit, ctx: Ctx, C: NotaLugar) {
     luz(0.3, 0.3); // (a racha de luz bate em cheio nele: sem isto a folha estoura em branco e as linhas somem)
     scribe.hand.getWorldPosition(papel.position);
     kit.group.worldToLocal(papel.position);
-    papel.position.y += 0.1;
-    papel.rotation.set(0, s.yaw + Math.PI, 0, 'YXZ');
-    papel.rotateX(0.35);
+    // (pela beira de baixo, entre o polegar, que fica do lado dele, e os quatro dedos, do lado de quem olha)
+    const [px, py, pz] = [0.005, 0.134, 0.016];
+    papel.position.add(V(px * Math.cos(s.yaw) + pz * Math.sin(s.yaw), py, -px * Math.sin(s.yaw) + pz * Math.cos(s.yaw)));
+    papel.rotation.set(0, s.yaw + Math.PI + 0.32, 0, 'YXZ');
+    papel.rotateX(-0.2);
     papel.rotateZ(vira * Math.PI);
   };
   const noChao = () => {

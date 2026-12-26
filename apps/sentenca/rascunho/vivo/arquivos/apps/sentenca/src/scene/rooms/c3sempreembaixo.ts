@@ -32,7 +32,7 @@ import { CAP6, planDoors } from '../plan';
 import { c3Mats } from './c3kit';
 import { gotas, gotasBatem } from './c3miudos';
 import { PONTE, POCO } from './c3ponte';
-import { makePortao, palavraDoPortao, pilarDoPe, type Portao } from './c3portoes'; // (docs/cap6/puzzles.md §20: a volta com o NÃO, só com ?cap6=1)
+import { makePortao, palavraDoPortao, pilarDoPe, type Portao } from './c3portoes'; // (docs/cap6/puzzles.md §19: a volta com o NÃO, só com ?cap6=1)
 import { degrau, naEscada, noPatamar, PATAMAR, prende } from '../escadaRegra';
 import type { Box, Ctx, Interactable, Rect, Room, Surface } from '../types';
 import { diary, diaryStore } from '../../story/diary';
@@ -88,6 +88,7 @@ export function buildC3SempreEmbaixo(ctx: Ctx): Room {
   const boxes: Box[] = [];
   const rects: Rect[] = [];
   const upd: ((dt: number, t: number) => void)[] = [];
+  let pilar: Rect | null = null;
   let portao: Portao | null = null; // (?cap6=1) o portão do pé da escada de serviço
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
   const box = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number): Box => ({ min: V(Math.min(x0, x1), y0, Math.min(z0, z1)), max: V(Math.max(x0, x1), y1, Math.max(z0, z1)) });
@@ -410,8 +411,9 @@ export function buildC3SempreEmbaixo(ctx: Ctx): Room {
       folha.add(...BG.flush(kit));
       kit.group.add(folha);
       const pl = pilarDoPe(B, M.dressed);
-      boxes.push(pl.box);
+      boxes.push(...pl.boxes);
       rects.push(pl.rect);
+      pilar = pl.rect;
       portao = makePortao({ ctx, kit, sala: 'poco', id: 'pe', folha, barra, ferro: M.iron, seed: 6990 });
       upd.push((dt) => portao!.update(dt));
       boxes.push(box(PATAMAR.x0, PATAMAR.y - 0.6, PATAMAR.z0, PATAMAR.x1, PATAMAR.y, PATAMAR.z1)); // (o patamar do alto, da ponte: o dado de quem está nos últimos degraus)
@@ -602,7 +604,7 @@ export function buildC3SempreEmbaixo(ctx: Ctx): Room {
     if (fase === 'espera') {
       // depois da luz, a caminho do banco (de onde a ponte se vê), ou um tempo depois de chegar ao chão
       const passou = here && feet < 0.6 && p.z < C.z - LUZ_R + 0.2;
-      // (docs/cap6/puzzles.md §20) quem volta com o NÃO pode subir à ponte pela escada em 12 s, e dava com ele a meio dela: para esse, ele já passou
+      // (docs/cap6/puzzles.md §19) quem volta com o NÃO pode subir à ponte pela escada em 12 s, e dava com ele a meio dela: para esse, ele já passou
       const volta = CAP6 && ctx.flag('atravessar');
       if (!volta && (passou || (here && tChao >= 0 && t - tChao > 16))) {
         fase = 'voz';
@@ -743,7 +745,7 @@ export function buildC3SempreEmbaixo(ctx: Ctx): Room {
       : {}),
     surfaceAt,
     rects: (pes?: number) => {
-      if (portao && pes !== undefined && sobe(pes)) return portao.rects(); // (na escada, só o portão: a beira e a parede são do `clampPlayer`; o resto da sala fica embaixo)
+      if (portao && pes !== undefined && sobe(pes)) return [...portao.rects(), ...(pilar ? [pilar] : [])]; // (na escada, só o portão e o pilar dele: a beira e a parede são do `clampPlayer`; o resto da sala fica embaixo)
       return [...rects, ...(portao?.rects() ?? []), ...kit.rects, ...entrance.rects(), ...door.rects(!fechada)];
     },
     clampPlayer(p) {

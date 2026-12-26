@@ -546,7 +546,7 @@ export function buildC3Varanda(ctx: Ctx): Room {
   // A PONTE 5→6 e A BOCA DO POÇO (rooms/c3ponte.ts, DESIGN.md §200): esta sala veste o corredor da porta dela, que atravessa a boca do poço até a
   // s6. A ponte, o túnel de lá e as faces da boca ficam sempre; o poço redondo, a luz e o fundo (s14) saem sozinhos quando a s14 entrar na planta
   const ponte = buildPonte(kit, M, { comPoco, x0: X0, ctx });
-  const fecharDaPonte = CAP6 ? palavraDoPortao(ctx, 'varanda', 'alto') : null; // (docs/cap6/puzzles.md §20)
+  const fecharDaPonte = CAP6 ? palavraDoPortao(ctx, 'varanda', 'alto') : null; // (docs/cap6/puzzles.md §19)
   upd.push((dt, t) => ponte.update(dt, t));
   // A BRUMA que sobe do fundo, em duas camadas que andam devagar (vistas de frente, de quem olha o outro lado)
   const mist: THREE.Texture[] = [];
@@ -741,7 +741,7 @@ export function buildC3Varanda(ctx: Ctx): Room {
     entry: entrance.entry,
     // (sem a s4 na planta, a entrada não vem da sala anterior da fila: sem corredor, e tampada)
     linkedEntry: !comDomingo,
-    // (docs/cap6/puzzles.md §20, só com ?cap6=1) o portão da escada de serviço na ponte, com FECHAR, e o patamar dele, que é desta sala
+    // (docs/cap6/puzzles.md §19, só com ?cap6=1) o portão da escada de serviço na ponte, com FECHAR, e o patamar dele, que é desta sala
     ...(fecharDaPonte
       ? {
           nao: true,

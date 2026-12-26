@@ -1,0 +1,16 @@
+import { createRequire } from 'node:module';
+const { chromium, devices } = createRequire('/home/user/dungeon-depths/apps/sentenca/')('playwright');
+const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+const cx = await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+const p = await cx.newPage();
+await p.goto('http://127.0.0.1:5341/?cap7=1&ir=paredelisa&gemas=21&titulo=0&intro=0&splash=0&lang=pt', { waitUntil: 'domcontentloaded' });
+await p.waitForFunction(() => window.__mdd?.boot && window.__mdd.boot().mode === 'play' && window.__c7parede, null, { timeout: 400000 });
+await p.waitForTimeout(6000);
+const i = await p.evaluate(() => window.__mdd.state().room), c = (await p.evaluate(() => window.__c7parede())).casas[1];
+await p.evaluate(([i, x, y]) => (window.__mdd.tool('chalk'), window.__mdd.placeIn(i, x, -12.3, 0, Math.atan2(y - 1.6, 1.7), 0)), [i, c[0], c[1]]);
+await p.waitForFunction(() => window.__mdd.hud().prompt, null, { timeout: 100000 }); await p.waitForTimeout(1500);
+await p.screenshot({ path: '/tmp/claude-0/s/744101831698/scratchpad/seg/f/cel1.png', timeout: 180000 });
+await p.touchscreen.tap(422, 195);
+await p.waitForFunction(() => window.__mdd.painel().k >= 1, null, { timeout: 100000 }); await p.waitForTimeout(800);
+await p.screenshot({ path: '/tmp/claude-0/s/744101831698/scratchpad/seg/f/cel2.png', timeout: 180000 });
+await b.close();

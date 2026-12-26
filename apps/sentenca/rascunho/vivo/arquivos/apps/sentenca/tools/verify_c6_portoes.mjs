@@ -1,4 +1,4 @@
-// OS DOIS PORTÕES DE FECHAR DO CAPÍTULO 3, na volta com o NÃO (docs/cap6/puzzles.md §20). A regra e as medidas são as do jogo (src/scene/escadaRegra.js e
+// OS DOIS PORTÕES DE FECHAR DO CAPÍTULO 3, na volta com o NÃO (docs/cap6/puzzles.md §19). A regra e as medidas são as do jogo (src/scene/escadaRegra.js e
 // src/scene/naoRegra.js). Prova: a escada anda-se de ponta a ponta sem saltos nem buracos; cada ponto dela é de uma sala só; a palavra alcança-se dos dois
 // lados de cada portão; sem o NÃO nada se abre; nunca se fica preso, seja qual for a ordem; e nada disto existe sem a chave. Sem dependências.
 // Uso: node tools/verify_c6_portoes.mjs

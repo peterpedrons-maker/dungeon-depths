@@ -1,4 +1,4 @@
-// OS DOIS PORTÕES DE FECHAR DO CAPÍTULO 3, JOGADOS com o teclado (docs/cap6/puzzles.md §20). PEDE SERVIDOR (sem HMR).
+// OS DOIS PORTÕES DE FECHAR DO CAPÍTULO 3, JOGADOS com o teclado (docs/cap6/puzzles.md §19). PEDE SERVIDOR (sem HMR).
 //  pe       do fundo do poço: fechado, não passa; riscado, abre; o dado na mão, fecha; preso pelo trinco; a escada inteira a pé; o do alto; a ponte; o mapa
 //  ponte    da ponte para baixo, sem usar o trinco: o portão espera por quem está no vão, fecha atrás, e de dentro abre-se outra vez
 //  salvo    guardado no meio da escada com os dois fechados: volta-se ao mesmo degrau, e sai-se; e com os dois presos, continuam abertos
@@ -95,7 +95,7 @@ async function abre({ q = 'cap6=1&ir=escada3&', meta = null, flags = COM, url = 
   const face = async (f) => { await page.keyboard.press(String(f)); await page.waitForTimeout(400); };
   const act = () => page.evaluate(() => window.__mdd.act());
   const recolhe = async () => { if (await page.evaluate(() => window.__mdd.quiz().why.dieState !== 'hand')) await act(); return naMao(); };
-  const PAL = { pe: [-4.13, 3.32, [-2.87, -2.53]], alto: [-3.7, 18.62, [-0.25, 0.03]] };
+  const PAL = { pe: [-4.03, 3.32, [-2.87, -2.53]], alto: [-3.7, 18.62, [-0.25, 0.03]] };
   const risca = async (id, torto = 0) => {
     const [x, y, f] = PAL[id];
     for (let k = 0; k < 3; k++) {
@@ -242,7 +242,7 @@ if (quer('sem')) {
   for (const f of [3, 2, 1, 4, 5]) {
     await p.naMao();
     await p.face(f);
-    await p.olha(POCO, -4.13, 3.32, -2.87);
+    await p.olha(POCO, -4.03, 3.32, -2.87);
     await p.page.waitForTimeout(300);
     await p.act();
     await p.page.waitForTimeout(2500);

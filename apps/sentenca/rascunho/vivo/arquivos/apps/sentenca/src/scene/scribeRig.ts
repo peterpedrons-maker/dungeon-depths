@@ -129,7 +129,7 @@ const pano = (sh: THREE.WebGLProgramParametersWithUniforms, some: THREE.IUniform
   sh.fragmentShader = sh.fragmentShader
     .replace('#include <common>', `#include <common>\n${PANO_PARS}`)
     .replace('#include <map_fragment>', `#include <map_fragment>\n${PANO_MAPA}`)
-    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\tif (abs(vEsMao) > 0.001) { totalEmissiveRadiance *= vec3(3.3, 3.15, 3.55); diffuseColor.rgb *= vec3(1.75, 1.7, 1.85); } // (a luva, mais clara do que a pedra e do que o preto da manga)\n\ttotalEmissiveRadiance *= 1.0 + vEsMao;')
+    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\tif (abs(vEsMao) > 0.001) { totalEmissiveRadiance *= vec3(2.7, 2.75, 2.6); diffuseColor.rgb *= vec3(1.2, 1.25, 1.12); } // (a luva, mais clara do que a pedra e do que o preto da manga)\n\ttotalEmissiveRadiance *= 1.0 + vEsMao;')
     .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${PANO_NORMAL}`)
     .replace('#include <opaque_fragment>', `${PANO_LUZ}\n#include <opaque_fragment>`);
 };
@@ -710,7 +710,7 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean 
     const wW0 = M.wW.x;
     let wW = M.wW.passo(passos.anda ? THREE.MathUtils.clamp(Math.max(anda0, Math.hypot(passos.vx, passos.vz)) / 0.45, 0, 1) : 0, 5.5, dt);
     // (`direto`: a cena manda no passo; mesmo assim o corpo endireita-se para correr em meia dúzia de quadros, e não num)
-    if (pose.direto) M.wW.poe((wW = wW0 + THREE.MathUtils.clamp(THREE.MathUtils.clamp(anda0 / 0.45, 0, 1) - wW0, -8 * dt, 6 * dt)));
+    if (pose.direto) M.wW.poe((wW = wW0 + THREE.MathUtils.clamp(THREE.MathUtils.clamp(anda0 / 0.65, 0, 1) - wW0, -9 * dt, 6 * dt)));
     const [pL, pR] = passos.pes;
     const noAr = (pL.u >= 0 ? 1 : 0) - (pR.u >= 0 ? 1 : 0); // +1: o esquerdo no ar (o peso vai para o direito, −x)
 

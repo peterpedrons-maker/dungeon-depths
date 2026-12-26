@@ -108,7 +108,7 @@ export const VIRA = {
   porCima: { dedos: [0.12, -0.06, 1], palma: [0, -1, -0.06], peso: 1 }, // a palma para baixo, sobre o que segura
   joelho: { dedos: [0.12, -0.3, 1], palma: [0.1, -1, -0.3], peso: 1 },
   giz: { dedos: [0.3, -0.05, 0.95], palma: [0.93, -0.3, -0.25], peso: 1 }, // o giz deitado, à frente do peito
-  papel: { dedos: [0.42, 0.62, 0.66], palma: [-0.15, 0.72, -0.62], peso: 1 }, // a folha de pé, para ele a ler
+  papel: { dedos: [0.06, 0.62, 0.78], palma: [0.16, 0.72, -0.62], peso: 1 }, // a folha de pé, para ele a ler
   risca: { dedos: [0.12, -0.78, 0.62], palma: [0.05, -0.62, -0.78], peso: 1 }, // o dedo para o chão
 } satisfies Record<string, Vira>;
 export const COTOVELO_FORA: Tres = [-1.2, 1.3, -0.3]; // sentado, do colo à parede: o cotovelo sai por fora, à altura do ombro (por baixo, a meio caminho, ele chicoteava)
@@ -569,13 +569,16 @@ export interface Pede {
   palma: THREE.Vector3; // para onde ela olha
   peso: number;
 }
+const VIRA_MAX = 18; // rad/s
+const _cima = new THREE.Vector3(0, 1, 0);
 export class Pulso {
+  private yaw0 = 0;
   dobra = new Mola();
   lado = new Mola();
   giro = new Mola();
   cotovelo = new Mola(); // (o quanto o cotovelo rodou, para a mão não ter de se partir)
   // (a referência da palma sai do plano do cotovelo; com o braço quase direito, ela girava mais depressa do que uma mão)
-  readonly memo = new Memoria(4, 0.45);
+  readonly memo = new Memoria(4, 0.38);
   readonly R = new THREE.Quaternion(); // o giro da mão no mundo, a contar da pose de ligação
   private liga: THREE.Matrix4;
   private q0: THREE.Quaternion;
@@ -689,6 +692,14 @@ export class Pulso {
     _y.crossVectors(_F, _x).multiplyScalar(db).addScaledVector(_a.crossVectors(_F, _z), ld);
     const th = _y.length();
     if (th > 1e-6) _R.premultiply(_q2.setFromAxisAngle(_y.multiplyScalar(1 / th), th));
+    // (e nunca mais depressa do que uma mão, contada a partir do corpo: quando ele se atira para a pedra, o antebraço vira de repente e levava-a consigo)
+    _q2.setFromAxisAngle(_cima, o.yaw - this.yaw0);
+    this.yaw0 = o.yaw;
+    if (!o.ja && dt > 1e-6) {
+      const de = this.R.premultiply(_q2);
+      const anda = de.angleTo(_R);
+      if (anda > VIRA_MAX * dt) _R.copy(de.slerp(_R, (VIRA_MAX * dt) / anda));
+    }
     this.R.copy(_R);
     poeGiro(this.h.pulso, _q2.copy(_R).multiply(this.q0), 1);
   }
