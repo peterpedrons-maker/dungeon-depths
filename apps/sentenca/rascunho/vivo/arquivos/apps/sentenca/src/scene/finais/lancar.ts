@@ -12,7 +12,7 @@ import { makeContadorConta } from '../rooms/contador';
 import { acaso, Cena, entre, fazChave, fazDado, fazGiz, limita, macio, passa, V } from './base';
 import { BATE, fazCadernoCubo, fazRola } from './cubo';
 import { fazQueda, tabuas } from './denovo';
-import { BEIRAL, ACESA, AR, CINTURA, FRASE_Y, gizNaMao, lugarJuiz, lugarParede, lugarPoco, MURETA, poeFrase, poeOrdem } from './lugares';
+import { ACESA, AR, FRASE_Y, gizNaMao, lugarJuiz, lugarParede, lugarPoco, MURETA, NA_MURETA, noMuro, poeFrase, poeOrdem } from './lugares';
 
 const final: Final = function* (cx, palco) {
   const J = yield* palco.comum('juiz', () => lugarJuiz(palco));
@@ -107,14 +107,15 @@ const final: Final = function* (cx, palco) {
       entra(q) {
         P.c.mostra();
         P.ela.group.visible = P.giz.visible = true;
-        P.ela.group.position.set(0.15, MURETA - CINTURA, -0.62);
+        noMuro(P);
+        P.ela.assenta?.();
         falou = 0;
         void q;
       },
       quadro(q) {
         const t = q.t;
         const abre = passa(t, 1.1, 1.5);
-        P.ela.pose(q, { lean: 0.75, headPitch: 0.62, rest: 1, ledgeY: CINTURA, parapeito: [CINTURA, 0.62 + BEIRAL], press: 0.15, hold: 1, holdAt: [-0.28, 1.02 + 0.015 * Math.sin(t * 1.7), 0.98], grip: 1 - abre, open: abre });
+        P.ela.pose(q, { lean: 0.75, headPitch: 0.62, rest: 1, ...NA_MURETA, hold: 1, holdAt: [-0.28, 1.02 + 0.015 * Math.sin(t * 1.7), 0.69], grip: 1 - abre, open: abre });
         const T0 = 1.35;
         const T1 = T0 + 0.8;
         if (t < T0) {

@@ -14,7 +14,7 @@ export const pedraParede7 = () => new THREE.MeshLambertMaterial({ map: smoothTex
 export { BEIRAL, CINTURA, RECUO }; // (as do corpo dela: maoDela.ts)
 export const GROSSO = 0.1; // (m) o beiral, do alto à parte de baixo: fino, para não tocar a moldura da casa
 
-const MURO = 0.17; // (m) a espessura da mureta: ela chega-se à frente até à pedra
+export const MURO = 0.17; // (m) a espessura da mureta: ela chega-se à frente até à pedra
 
 export interface LugarParede7 {
   x0: number;

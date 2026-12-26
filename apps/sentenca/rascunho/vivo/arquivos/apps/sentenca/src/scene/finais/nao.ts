@@ -6,7 +6,7 @@ import { C7_FINS } from '../../story/c7textos';
 import { fazQuedaDoPano } from './manto';
 import { acaso, clarao, entre, fazChave, fazDado, fazPo, fazRisco, limita, macio, passa, pisca, V } from './base';
 import { AR_MANHA, lugarFora } from './fora';
-import { AR, BEIRAL, CINTURA, FRASE_Y, gizNaMao, lugarJuiz, lugarParede, MURETA, poeFrase } from './lugares';
+import { AR, BEIRAL, FRASE_Y, gizNaMao, lugarJuiz, lugarParede, MURETA, MURO, NA_MURETA, noMuro, poeFrase } from './lugares';
 import { fazSubida } from './subida';
 
 const T = C7_FINS.nao;
@@ -60,7 +60,7 @@ const final: Final = function* (_cx, palco) {
   ((chave.children[0] as THREE.Mesh).material as THREE.MeshLambertMaterial).emissive.set(0x8c8a96); // (o chão é claro: ela tem de ser o que há de mais claro nele)
   const forcaDaParede = P.luz.intensity;
   const O = palco.O;
-  const cai = fazQuedaDoPano(O.y + MURETA, O.z + BEIRAL, O.x + 0.15);
+  const cai = fazQuedaDoPano(O.y + MURETA, O.z + BEIRAL, O.x + 0.15, BEIRAL + MURO);
   yield* chega(P.ela.ready);
   cai.liga(P.ela.group);
   palco.frio(P.ela.group); // (o pano dela passa a saber cair: outro programa)
@@ -83,14 +83,13 @@ const final: Final = function* (_cx, palco) {
     const ergue = passa(t, 3.9, 5.0);
     const queda = limita((t - 5.5) / 3.6, 0, 1);
     P.ela.pose(q, {
-      lean: 0.3 * (1 - ergue),
+      lean: entre(0.45, 0.24, ergue),
       headPitch: entre(entre(0.4, 0.62, vira), -0.62, ergue),
       headYaw: entre(-0.28, -0.1, ergue),
       rest: 1,
-      ledgeY: CINTURA,
-      press: 0.15,
+      ...NA_MURETA,
       hold: 1,
-      holdAt: [entre(-0.2, -0.16, vira), entre(entre(1.34, 1.24, vira), 1.12, ergue), 0.52],
+      holdAt: [entre(-0.33, -0.24, vira), entre(entre(1.2, 1.16, vira), 1.12, ergue), 0.52],
       grip: 1 - Math.max(desfaz * 0.4, vira),
       open: vira,
       palma: vira,
@@ -122,7 +121,7 @@ const final: Final = function* (_cx, palco) {
         const a = acaso(i, 5) * 6.283;
         const r = (0.1 + 0.2 * (1 - h)) * Math.sqrt(acaso(i, 6));
         const sobe = 0.18 * s + 0.2 * s * s * (0.6 + 0.6 * acaso(i, 7));
-        po.poe(i, 0.15 + Math.cos(a + s * 0.5) * r * (1 + 0.35 * s) + 0.1 * s * s * 0.3, MURETA - 0.1 + 1.45 * h + sobe, -0.55 + Math.sin(a + s * 0.5) * r * (1 + 0.35 * s) + 0.12 * s);
+        po.poe(i, 0.15 + Math.cos(a + s * 0.5) * r * (1 + 0.35 * s) + 0.1 * s * s * 0.3, MURETA - 0.1 + 1.45 * h + sobe, -0.28 + Math.sin(a + s * 0.5) * r * (1 + 0.35 * s) + 0.12 * s);
       }
     }
     po.vai();
@@ -260,7 +259,8 @@ const final: Final = function* (_cx, palco) {
         P.c.mostra();
         dado.g.visible = pontaP.visible = chave.visible = false;
         P.ela.group.visible = P.giz.visible = po.p.visible = true;
-        P.ela.group.position.set(0.15, MURETA - CINTURA, -0.62);
+        noMuro(P);
+        P.ela.assenta?.();
         P.ela.setKey?.(true);
         cai.k.value = 0;
         q.ar(CLARO);

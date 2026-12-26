@@ -184,7 +184,7 @@ export class FilaDaEstela {
       base.visible = false;
       base.position.x = ((PAD + (x0[i] + m / 2) * CELL - c.width / 2) / CELL) * CEL;
       this.grupo.add(base);
-      this.luzes.push(makeWordGlow(base, w, new THREE.Vector3(0, 0, 1), seed + i * 7));
+      this.luzes.push(makeWordGlow(base, w, new THREE.Vector3(0, 0, 1), seed + i * 7, true));
     });
     this.grupo.traverse((o) => (o.userData.noCollide = o.userData.noPlan = o.userData.noShadow = true));
   }

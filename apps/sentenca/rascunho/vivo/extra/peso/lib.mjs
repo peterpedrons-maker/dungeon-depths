@@ -14,7 +14,7 @@ export async function abre({ porta = 5390, cel = false, ir, cap = 6, semDesenho 
     window.__noCatchUp = true; window.__semDesenho = false;
     if (sd) for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'drawRangeElements']) { const o = WebGL2RenderingContext.prototype[n]; WebGL2RenderingContext.prototype[n] = function (...a) { if (!window.__semDesenho) o.apply(this, a); }; }
   }, [cel ? { quality: 'media', shadows: 'baixas', ...config } : { quality: 'alta', shadows: 'altas', ...config }, semDesenho]);
-  await p.goto(`http://127.0.0.1:${porta}/?cap6=1&ir=${ir}&titulo=0&intro=0&splash=0&lang=pt`, { waitUntil: 'domcontentloaded' });
+  await p.goto(`http://127.0.0.1:${porta}/?${process.env.CAPS ?? "cap6=1"}&ir=${ir}&titulo=0&intro=0&splash=0&lang=pt`, { waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => window.__mdd?.nao && window.__mdd.boot().mode === 'play', null, { timeout: 240000 });
   await p.evaluate(() => { window.__semDesenho = true; });
   await p.waitForTimeout(4000);

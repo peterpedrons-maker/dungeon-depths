@@ -5,7 +5,7 @@ import { makeScribeRig } from '../scribeRig';
 import { smoothTexture } from '../rooms/cap7estilo';
 import { bocaLisa7, concha7, mudos7, pedraLisa7 } from '../rooms/c7juizArte';
 import { makeJuizSet } from '../rooms/juiz';
-import { BEIRAL, beiralParede7, CINTURA, chaoGasto7, luzAlta7, pedraDaCasa, pedraParede7 } from '../rooms/c7paredeArte';
+import { BEIRAL, beiralParede7, CINTURA, chaoGasto7, luzAlta7, MURO, pedraDaCasa, pedraParede7, RECUO } from '../rooms/c7paredeArte';
 import { CASA_F, CASA_S, PALAVRA_SIZE } from '../rooms/c4casaPontos';
 import { SALA as PAREDE } from '../rooms/c7parede';
 import { CASA7 } from '../paredeMedidas';
@@ -26,6 +26,7 @@ export const AR = {
 } satisfies Record<string, Ar>;
 
 // ══ ELA ══ o corpo de sempre, com a chave no cinto. `poe` diz a pose a cada quadro
+const PULSO_ALTO = 0.099; // (m) do pulso à pedra, com a mão deitada nela
 export function fazEla(c: Cena, o: { vento?: number; contraluz?: boolean; chave?: boolean } = {}) {
   const r = makeScribeRig({ fog: !o.contraluz, wind: o.vento ?? 0 });
   r.setKey?.(o.chave ?? true);
@@ -40,7 +41,13 @@ export function fazEla(c: Cena, o: { vento?: number; contraluz?: boolean; chave?
     );
   return {
     ...r,
+    // (a mão esquerda no alto da mureta: mais para o lado quanto mais ela se debruça, fora do peito; e por cima da beira quando a tira)
     pose(q: Quadro, p: ScribePose) {
+      if (p.espalma) {
+        const d = THREE.MathUtils.clamp(((p.lean ?? 0) - 0.45) / 0.5, 0, 1);
+        const w = p.rest ?? 0;
+        p = { ...p, restAt: [0.25 + 0.33 * d, CINTURA + PULSO_ALTO + 0.5 * w * (1 - w), 0.2 + 0.16 * d - 0.12 * (1 - w)] };
+      }
       r.animate(Math.max(1e-4, q.dt), q.t + 40, p);
     },
   };
@@ -49,9 +56,19 @@ export function fazEla(c: Cena, o: { vento?: number; contraluz?: boolean; chave?
 // ══ A PAREDE LISA ══ (0;0;0) é o pé da parede, no meio; a parede olha para +z e ela está em cima, atrás da mureta. A luz do Poço vem de +z, de longe
 // (as alturas são as da SALA, rooms/c7parede.ts: mudando lá, os quatro finais seguem. Os planos medem-se a partir de MURETA)
 export const MURETA = PAREDE.mureta.y;
-export const FRASE_Y = (PAREDE as { frase?: { y: number } }).frase?.y ?? 1.62;
+export const FRASE_Y = PAREDE.frase.y;
 export const LETRA = 0.28; // (as frases que se escrevem sozinhas; a de cima e a dele têm o tamanho das da sala)
-export { BEIRAL, CINTURA };
+export { BEIRAL, CINTURA, MURO };
+export const GIZ_Z = (BEIRAL - MURO) / 2; // (o giz pousado: ao meio do alto da mureta)
+// o que a pose leva quando ela está ali: o pano fica do lado dela da pedra (ou passa por cima), e a mão esquerda pousa espalmada no alto
+export const NA_MURETA: Pick<ScribePose, 'ledgeY' | 'press' | 'parapeito' | 'espalma'> = {
+  ledgeY: CINTURA,
+  press: RECUO - MURO,
+  parapeito: [CINTURA, RECUO + BEIRAL],
+  espalma: true,
+};
+// ela atrás da mureta, no sítio em que está na sala
+export const noMuro = (L: { ela: { group: THREE.Group } }, x = 0.15, recua = 0) => L.ela.group.position.set(x, MURETA - CINTURA, -RECUO - recua);
 export function* lugarParede(palco: Palco) {
   const todas = palco.cenas;
   usePalette(64);
@@ -66,10 +83,10 @@ export function* lugarParede(palco: Palco) {
     c.kit.add(me);
     return me;
   };
-  const face = cx(-6, 0, -0.43, 6, MURETA - 0.06, 0); // a parede, até o alto da mureta; o beiral, o reflexo do chão e o gasto dos pés são os da sala
+  const face = cx(-6, 0, -MURO, 6, MURETA - 0.06, 0); // a parede, até o alto da mureta; o beiral, o reflexo do chão e o gasto dos pés são os da sala
   beiralParede7(c.kit, { x0: -6, x1: 6, z0: 0, Y: MURETA, M });
   chaoGasto7(c.kit, 0, 14);
-  cx(-6, 0, -4.4, 6, MURETA - CINTURA, -0.43, M2); // o chão lá de cima
+  cx(-6, 0, -4.4, 6, MURETA - CINTURA, -MURO, M2); // o chão lá de cima
   cx(-6, 0, -5, 6, 10, -4.4, M2);
   for (const s of [-1, 1]) cx(s < 0 ? -6.6 : 6, 0, -5, s < 0 ? -6 : 6.6, 10, 16, M);
   cx(-6.6, -0.4, -5, 6.6, 0, 16, M);
@@ -82,7 +99,8 @@ export function* lugarParede(palco: Palco) {
   luzAlta7(c.kit, 0);
   const ela = fazEla(c);
   yield* chega(ela.ready);
-  ela.group.position.set(0.15, MURETA - CINTURA, -0.62);
+  for (const o of ela.group.children) if ((o as THREE.Mesh).isMesh) o.visible = false; // (a sombra de contato aos pés dela saía da pedra do lado de cá)
+  noMuro({ ela });
   const giz = fazGiz();
   c.g.add(giz);
   // a sombra dele na parede: o corpo de sempre (corpo.ts), que ninguém vê, entre a luz e a pedra

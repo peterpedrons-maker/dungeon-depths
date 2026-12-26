@@ -71,6 +71,7 @@ export interface ParedeLugar {
   x0: number;
   x1: number;
   alto?: number; // (m) até onde vai a laje do giz: por baixo do beiral da mureta
+  frase: number; // a altura do meio da frase (e da casa de cima)
   M: THREE.MeshLambertMaterial; // a pedra dela
   boxes: Box[];
   mao?: MaoDela;
@@ -99,7 +100,7 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
   C.boxes.push({ min: V(C.x0, 0, Z), max: V(C.x1, ALTO, Z + FR) });
 
   // ══ A FRASE E A CASA VAZIA ══
-  const Y = 1.62;
+  const Y = C.frase;
   const TAM = PALAVRA_SIZE * K;
   const frase = kit.inscribe({ words: [...C7_PAREDE.frase], x: -0.5, y: Y, z: Z + FR + 0.004, nx: 0, nz: 1, size: TAM, age: 0.1, seed: 7301, chalk: true, longe: 3.2 });
   const larg = (m: THREE.Mesh) => (m.geometry as THREE.PlaneGeometry).parameters.width;

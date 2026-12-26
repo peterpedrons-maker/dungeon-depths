@@ -767,7 +767,7 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean;
       if (w > 0.002) {
         if (pose.restAt) _v2.set(pose.restAt[0], pose.restAt[1], pose.restAt[2]);
         else _v2.set(0.22, pose.ledgeY ?? 0.86, (pose.press ?? 0.12) + 0.14);
-        if (w < 0.02) maoE.poe(_v2);
+        if (w < 0.02 || chegou === 1) maoE.poe(_v2);
         _v2.copy(maoE.passo(_v2, 11, dt));
         noMundo(_v2);
         _v1.lerp(_v2, w);
@@ -779,8 +779,9 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean;
         _v1.setFromMatrixPosition(rig.maos.L.mao.matrixWorld).sub(_v2.setFromMatrixPosition(rig.maos.L.cot.matrixWorld)).normalize();
         _v1.y *= 0.35;
         _v1.y -= 0.12;
+        if (pose.espalma) _v1.set(S + 0.3 * C, -0.03, C - 0.3 * S); // (para a frente e um pouco para fora, esteja o cotovelo onde estiver)
         _v1.normalize();
-        viraMao(rig.maos.L, _v1, _v2.set(0, -1, 0), 0.85 * w);
+        viraMao(rig.maos.L, _v1, _v2.set(0, -1, 0), (pose.espalma ? 1 : 0.85) * w);
       }
     }
     // a mão DIREITA: junto do corpo; para dentro do manto (back), à frente (reach), erguida (raise); e o que a cena mandar (write, hold)
@@ -810,7 +811,7 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean;
         _v4.set(q ? q[0] : -0.15, q ? q[1] : 1.05, q ? q[2] : 1.0);
         _v2.lerp(_v4, k);
         if (Math.max(wr, h) < 0.02) maoD.poe(_v2);
-        if (pose.direto) maoD.poe(_v2);
+        if (pose.direto || chegou === 1) maoD.poe(_v2);
         else _v2.copy(maoD.passo(_v2, 11, dt));
         // ESCREVER (DESIGN.md §114): risca curto, vai e volta; levanta o giz de vez em quando, respira, e volta a riscar
         const ritmo = suave(1.35 + 1.6 * Math.sin(t * 0.9) + 0.5 * ruido(t * 0.7, 61));
@@ -868,6 +869,7 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean;
         _v4.copy(M3.x).applyAxisAngle(Y, gyaw);
         rig.pano.foraDaMao(l, _v4, _v1);
         _v1.applyAxisAngle(Y, -gyaw);
+        if (l === 0 && pose.espalma) _v1.y = Math.max(0, _v1.y) + (1 - M.rest.x) * Math.min(0, _v1.y); // (pousada na pedra: sai para o lado, nunca para baixo)
         if (chegou < 8) M3.poe(_v1);
         else M3.passo(_v1, 32, dt);
         if (M3.x.lengthSq() < 1e-6) continue;
@@ -925,6 +927,7 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean;
     head,
     ready,
     animate,
+    assenta: () => void (chegou = 0),
     pousos: () => passos.pousos,
     tecido: () => rig?.pano ?? null,
     maoLivre: () => maoLivre.value as number,

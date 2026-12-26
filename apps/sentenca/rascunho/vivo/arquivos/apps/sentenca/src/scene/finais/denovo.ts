@@ -9,7 +9,7 @@ import { fineDust } from '../fx';
 import { LinhaQuePassa } from '../rooms/c7escrita';
 import type { Inscription } from '../inscription';
 import { acelera, Cena, clarao, entre, fazDado, fazGiz, limita, macio, passa, pisca, V } from './base';
-import { BEIRAL, AR, CINTURA, FRASE_Y, gizNaMao, LETRA, lugarJuiz, lugarParede, lugarPoco, MURETA, poeFrase } from './lugares';
+import { AR, FRASE_Y, GIZ_Z, gizNaMao, LETRA, lugarJuiz, lugarParede, lugarPoco, MURETA, NA_MURETA, noMuro, poeFrase } from './lugares';
 
 const T = C7_FINS.denovo;
 // (a abertura: onde ela estende a mão, e o tamanho do dado na mão dela)
@@ -164,6 +164,8 @@ const final: Final = function* (cx, palco) {
         P.c.mostra();
         P.ela.group.visible = P.giz.visible = dado.g.visible = true;
         dado.g.scale.setScalar(NA_MAO);
+        noMuro(P);
+        P.ela.assenta?.();
         q.ar(AR.parede);
       },
       quadro(q) {
@@ -176,10 +178,9 @@ const final: Final = function* (cx, palco) {
           headPitch: entre(0.35, 0.6, vai),
           headYaw: entre(-0.15, 0, vai),
           rest: 1,
-          ledgeY: CINTURA, parapeito: [CINTURA, 0.62 + BEIRAL],
-          press: 0.15,
+          ...NA_MURETA,
           hold: 1,
-          holdAt: [entre(entre(-0.3, -0.42, pousa), -0.18, vai), entre(entre(1.25, 0.9, pousa), 0.72, vai) + 0.22 * Math.sin(Math.PI * passa(t, 1.5, 2.6)), entre(0.62, 0.95, vai)],
+          holdAt: [entre(entre(-0.3, -0.42, pousa), -0.18, vai), entre(entre(1.25, 0.9, pousa), 0.8, vai) + 0.22 * Math.sin(Math.PI * passa(t, 1.5, 2.6)), entre(0.36, 0.68, vai)],
           grip: Math.max(1 - larga, passa(t, 3.7, 4.1)),
           open: larga * (1 - passa(t, 3.7, 4.1)),
         });
@@ -188,7 +189,7 @@ const final: Final = function* (cx, palco) {
           de.copy(P.giz.position);
         } else {
           const u = passa(t, 1.35, 1.5);
-          P.giz.position.set(de.x, entre(de.y, MURETA + 0.024, u), entre(de.z, 0.03, u));
+          P.giz.position.set(de.x, entre(de.y, MURETA + 0.024, u), entre(de.z, GIZ_Z, u));
           P.giz.rotation.set(0, 0.2, Math.PI / 2);
         }
         q.t - q.dt < 1.42 && q.t >= 1.42 && q.som('giz');

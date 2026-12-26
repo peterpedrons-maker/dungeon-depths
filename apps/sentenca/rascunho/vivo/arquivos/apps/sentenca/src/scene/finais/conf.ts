@@ -15,7 +15,7 @@ import { makeContadorConta } from '../rooms/contador';
 import { SENTA_Y } from '../scribeRig';
 import { blobShadowTexture } from '../textures';
 import { Cena, entre, fazChave, fazDado, limita, macio, passa, pisca, V } from './base';
-import { BEIRAL, AR, CINTURA, fazEla, gizNaMao, lugarJuiz, lugarParede, MURETA, poeFrase } from './lugares';
+import { AR, fazEla, GIZ_Z, gizNaMao, lugarJuiz, lugarParede, MURETA, NA_MURETA, noMuro, poeFrase } from './lugares';
 
 const T = C7_FINS.conf;
 
@@ -120,7 +120,8 @@ const final: Final = function* (_cx, palco) {
         P.c.mostra();
         P.ela.group.visible = P.giz.visible = true;
         P.ela.group.rotation.y = 0;
-        P.ela.group.position.set(0.15, MURETA - CINTURA, -0.62);
+        noMuro(P);
+        P.ela.assenta?.();
         dado.g.visible = false;
         falou = 0;
         void q;
@@ -132,18 +133,17 @@ const final: Final = function* (_cx, palco) {
         const ergue = passa(t, 3.0, 3.6);
         const baixa = passa(t, 4.5, 5.2);
         const vai = Math.max(0, t - 5.0);
-        P.ela.group.position.x = 0.15 + 0.62 * vai * Math.min(1, vai * 1.4);
+        noMuro(P, 0.15 + 0.62 * vai * Math.min(1, vai * 1.4), 0.34 * passa(t, 4.4, 5.4)); // (afasta-se da pedra ao virar-se)
         P.ela.group.rotation.y = 1.45 * passa(t, 4.7, 5.5);
         P.ela.pose(q, {
           walk: 0.62 * passa(t, 5, 5.5),
-          lean: entre(entre(0.3, 0.6, pousa), 0.2, Math.max(baixa, ergue * 0.6)) * (1 - passa(t, 4.6, 5.2)),
+          lean: entre(entre(0.45, 0.6, pousa), 0.42, Math.max(baixa, ergue * 0.6)) * (1 - passa(t, 4.6, 5.2)),
           headPitch: entre(entre(0.42, 0.55, pousa), 0.2, ergue),
           headYaw: entre(-0.3, 0, ergue),
           rest: 1 - passa(t, 4.3, 4.9),
-          ledgeY: CINTURA, parapeito: [CINTURA, 0.62 + BEIRAL],
-          press: 0.15,
+          ...NA_MURETA,
           hold: 1 - baixa,
-          holdAt: [entre(entre(-0.2, -0.4, pousa), -0.3, ergue), entre(entre(1.38, 0.9, pousa), 1.22, ergue), entre(entre(0.5, 0.64, pousa), 0.6, ergue)],
+          holdAt: [entre(entre(-0.34, -0.4, pousa), -0.32, ergue), entre(entre(1.2, 0.9, pousa), 1.16, ergue), entre(entre(0.52, 0.34, pousa), 0.46, ergue)],
           grip: 1 - larga,
           open: larga,
         });
@@ -152,7 +152,7 @@ const final: Final = function* (_cx, palco) {
           largado.copy(P.giz.position);
         } else {
           const u = passa(t, 2.62, 2.76);
-          P.giz.position.set(largado.x, entre(largado.y, MURETA + 0.024, u), entre(largado.z, 0.03, u));
+          P.giz.position.set(largado.x, entre(largado.y, MURETA + 0.024, u), entre(largado.z, GIZ_Z, u));
           P.giz.rotation.set(0, 0.2, Math.PI / 2);
         }
         vez(0, t > 2.68, () => q.som('giz'));
