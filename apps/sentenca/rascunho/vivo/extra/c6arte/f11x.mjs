@@ -8,7 +8,7 @@ const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftsha
 const p = await (await b.newContext({ viewport: { width: +(process.env.VW || 960), height: +(process.env.VH || 540) }, hasTouch: !!process.env.TOQUE, isMobile: !!process.env.TOQUE })).newPage();
 await p.addInitScript(() => { const g = Storage.prototype.getItem; const q = JSON.stringify(Object.fromEntries(Array.from({ length: 40 }, (_, k) => [`q${k}`, { tries: 1, ok: true, wait: false }]))); Storage.prototype.getItem = function (k) { return /quiz/.test(k) ? q : g.call(this, k); }; });
 p.on('pageerror', (e) => console.log('ERRO', e.message.slice(0, 600)));
-p.on('console', (m) => m.type() === 'error' && console.log('CONSOLE', m.text().slice(0, 900)));
+p.on('console', (m) => m.type() === 'error' && console.log('CONSOLE', m.text().slice(0, 260)));
 await p.goto(`http://127.0.0.1:${process.env.PORTA || 5321}/?cap6=1&ir=${sala}&titulo=0&intro=0&splash=0&lang=pt`, { waitUntil: 'domcontentloaded' });
 await p.waitForFunction(() => window.__mdd?.nao && window.__mdd.boot().mode === 'play', null, { timeout: 200000 });
 await p.waitForTimeout(3500);

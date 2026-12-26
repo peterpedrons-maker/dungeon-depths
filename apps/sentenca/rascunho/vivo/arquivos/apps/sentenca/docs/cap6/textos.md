@@ -676,9 +676,9 @@ gesto de despedida.
 |---|---|---|
 | **a porta de saída** | na parede do oeste. Uma laje lisa: sem argola, sem frase, sem moldura que brilhe | fechada até a folha ser lida. Por ela se veria a s14 |
 | **a folha** | **em pé, encostada na porta**, no meio dela, no chão | é a única coisa da sala, e está onde ele vai passar: não se procura |
-| o resto | parede, chão e teto lisos. Luz igual por todo lado | a folha tem de ser verdade |
+| o resto | parede, chão e teto lisos e claros, sem quinas. A luz entra de um lado só, rasa, por uma lâmina de pedra ao lado da entrada, e corre o chão até a porta | a folha tem de ser verdade |
 
-**O que não há:** estrato, eco, gema, título, giz dela, pó, marca no chão, pensamento, balão do dado, aviso (só o rótulo da folha). O dado quica em tudo.
+**O que não há:** estrato, eco, gema, título, giz dela, pó ou marca no chão, pensamento, balão do dado, aviso (só o rótulo da folha). O dado quica em tudo.
 
 ### 15.2 A legenda: nenhuma
 O nome aparece sozinho: «Deu Branco», e embaixo nada. É a única sala do jogo assim, e o nome já é a piada. A tela aceita (`subtitle: ''`: sem texto, a linha não se desenha). **Reserva,** se parecer defeito: «Só parede.» / «Just walls.» / «Solo paredes.»

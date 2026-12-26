@@ -406,26 +406,27 @@ Código: `c6papeldesedaArte.ts`. O bloco `SALA`, a regra, as colisões e os text
 
 ## s13 · Nem Ninguém e s14 · Passo Curto · as duas lisas (26/12)
 Código: `c6brancoArte.ts` (as duas). Os blocos `SALA`, a cena, os textos e as colisões não mudaram.
-**Intenção:** a Casa ficou sem palavras. Depois da s12, quente e cheia de letra, uma sala que é uma folha em branco. **A imagem da s13:** uma página de luz dobrada aos pés da porta, a folha dela no meio, e a sombra do jogador a chegar lá antes dele. **A da s14:** duas sombras do mesmo tamanho, lado a lado.
+**Intenção:** a Casa ficou sem palavras. Depois da s12, quente e cheia de letra, uma sala que é uma folha em branco. **A imagem da s13:** um choque de branco, e uma estrada de luz que corre o chão todo até a porta, a única coisa escura. Quem pisa nela vê a própria sombra chegar lá antes. **A da s14:** duas sombras do mesmo tamanho, lado a lado.
 - **Uma pedra só,** polida, sem junta, estrato nem marca. O chão sobe e vira parede (raio 0,35 m), a parede vira a outra e vira teto (0,5 m). As arestas que há são as das portas e a da janela. Junto das portas a curva desfaz-se, para o vão cair a direito.
-- **A luz** vem de um lado só, de uma lâmina de pedra translúcida rente à parede (o dado quica nela, como na parede). Na s13 está por cima da entrada, nas costas de quem chega. Na s14 é quase toda a parede do sul, e a beira de cima da luz na parede do fundo fica à altura dos dois. Anda devagar (uns dois minutos por volta) e nunca muda de lugar.
+- **A luz** vem de um lado só, de uma lâmina de pedra translúcida rente à parede (o dado quica nela, como na parede). Na s13 é uma página em pé ao lado da entrada (3,15 × 5 m), nas costas de quem chega: a luz entra rasa (cai 0,17 m por metro), corre o chão e acaba numa página inteira, com a porta dentro. O ar dentro dela vê-se um pouco (conta no material: quanto do olhar passa por dentro da luz). Na s14 é quase toda a parede do sul, e a beira de cima da luz na parede do fundo fica à altura dos dois. Anda devagar (uns dois minutos por volta) e nunca muda de lugar.
 - **As sombras são conta:** o raio de cada ponto até à janela, cortado por ele, pelo jogador e pelo dado. Só o corpo dele de pé: a mão erguida não faz sombra.
 - **O reflexo** no chão é a caixa da sala (paredes, portas, janela, ele), na conta do material, e desmancha-se com a distância. Nenhuma passada a mais.
-- **A porta** é uma laje escura e lisa, sem o encaixe pintado, sem lâmpadas no aro e sem a pedra da chave. É a única coisa escura da s13, e a folha, a única de cor de papel: a pedra nunca chega ao creme.
-- **A paleta** é a do 6 com seis cinzas a mais e sem o cinza morno (`PALETTE_BRANCO`, chave 64), só nestas duas. A segunda exceção à regra, depois da s12.
+- **A porta** é uma laje escura e lisa, sem o encaixe pintado, sem lâmpadas no aro e sem a pedra da chave. É a única coisa escura da s13, e a folha, a única de cor de papel: a pedra nunca chega ao creme. A folha é maior que as outras dela (0,26 × 0,36 m) e tem um vinco ao meio: com 0,19 × 0,26, do outro lado da sala era um quadradinho.
+- **A paleta** é a do 6 com seis cinzas a mais e sem o cinza morno (`PALETTE_BRANCO`, chave 64), só nestas duas; a s13 tem ainda dois claros e o papel na sombra (chave 65). A segunda exceção à regra, depois da s12.
+- **Sem quinas:** a 2,6 m de cada quina a pedra começa a virar-se para a outra, na conta da luz, e a sombra de contato e o contorno do motor não tocam nela (`Room.lisa`: a pedra desenha-se com alfa 0, e o pós-processo salta-a; ele e o dado continuam a tê-los). Nas outras salas nada muda.
 - **O pó dele** (s14): uma mancha rala sem forma. Em anel parecia uma marca.
 - **A poeira no ar:** poucos grãos, só dentro da luz, quase parados.
 - **As luzes de verdade** ficaram como estavam: só servem a ele, ao dado e à mão.
 
 | vista | desenhos (PC) | celular (844 × 390) |
 |---|---|---|
-| s13, da entrada | 34 | 35 |
+| s13, da entrada | 36 | 36 |
 | s13, a folha | 31 | 31 |
 | s13, a porta aberta | 53 | |
-| s13, a olhar para trás, com a s12 | 99 | 100 |
-| s14, da entrada, com a s15 à vista | 130 | 130 |
-| s14, frente a frente | 125 | 127 |
-| s14, do canto do sudoeste (a pior) | 159 | 159 |
+| s13, a olhar para trás, com a s12 | 100 | 100 |
+| s14, da entrada, com a s15 à vista | 131 | 131 |
+| s14, frente a frente | 126 | 127 |
+| s14, do canto do sudoeste (a pior) | 161 | 161 |
 
 Na s14, uns 100 são da s15 em forma simples, que se desenha pela porta aberta; sozinha, ficava entre 25 e 55.
 - **O aro** solta-se da parede por uma sombra feita na conta do material (no celular não há a de contato do motor). A parede da entrada e a soleira da saída têm uma folha por cima, 3 a 5 mm à frente: pelas emendas com o corredor viam-se pontos escuros.

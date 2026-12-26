@@ -1,6 +1,6 @@
 // A ARTE DE «DEU BRANCO» (cap. 6, s13, chave «Nem Ninguém») E DE «DEPOIS DE VOCÊ» (s14, chave «Passo Curto»); docs/cap6/arte.md. As duas salas lisas e mudas.
 //  · A SALA É UMA FOLHA: uma pedra só, polida, sem junta nem estrato. O chão sobe e vira parede, a parede vira teto. As únicas arestas são as das portas e a da janela.
-//  · A LUZ É UMA PÁGINA: entra por uma lâmina de pedra translúcida, no alto de um lado só, e cai inteira, de beiras retas, no chão e na parede. Muda devagar.
+//  · A LUZ É UMA PÁGINA: entra por uma lâmina de pedra translúcida, de um lado só, e cai inteira, de beiras retas, no chão e na parede. Muda devagar.
 //  · QUEM ESTÁ NELA FAZ SOMBRA, de verdade: o raio de cada ponto até a janela é cortado pelos corpos. Na s13 há uma sombra só, a do jogador; na s14, duas, do mesmo tamanho.
 //  · O REFLEXO é o da caixa da sala (as paredes, a porta, a janela), na conta do material: nenhuma passada a mais.
 import * as THREE from 'three';
@@ -27,6 +27,13 @@ export interface SalaBranca {
   janela: { parede: 'L' | 'S'; a0: number; a1: number; y0: number; y1: number; sobe: number; desvia: number; balanca: number };
   clara: number; // a luz que há em toda parte
   folha?: number[]; // onde está a folha dela (x, z)
+  // o branco de cada uma (sem nada: o da s14)
+  sol?: number; // a força da luz direta
+  cimo?: number; // o mais claro a que a pedra chega (a folha dela fica acima)
+  tomLaje?: number;
+  tomJanela?: number;
+  ar?: number; // o quanto o ar dentro da luz se vê
+  polido?: number; // a força do reflexo
 }
 interface Peca {
   tom?: number;
@@ -79,6 +86,10 @@ export function comecaBranca(S: SalaBranca) {
   const NA_JANELA = leste ? `if (H.x > ${n3(X1 - 0.02)} && H.z > ${n3(J.a0)} && H.z < ${n3(J.a1)}` : `if (H.z > ${n3(Z1 - 0.02)} && H.x > ${n3(J.a0)} && H.x < ${n3(J.a1)}`;
   const NOS_AROS = S.portas.map((_, i) => aro(i)).join('\n      ');
   const NAS_PORTAS = S.portas.map((_, i) => porta(i)).join(' ');
+  const CAIXA_A = `vec3(${n3(X0)}, 0.0, ${n3(Z0)})`;
+  const CAIXA_B = `vec3(${n3(X1)}, ${n3(S.teto)}, ${n3(Z1)})`;
+  // a folha dela no espelho do chão: um papel claro ao pé da laje
+  const FOLHA_NO_ESPELHO = S.folha ? `if (uFo > 0.5 && H.x < ${n3(X0 + 0.02)}) tom = mix(tom, 1.5, smoothstep(0.13 + sv * 0.4, 0.13 - sv * 0.4, abs(H.z - ${n3(S.folha[1])})) * smoothstep(0.34 + sv * 0.4, 0.34 - sv * 0.4, H.y));` : '';
   const PARS = /* glsl */ `
     varying vec3 vPB; varying vec3 vNB; uniform mat4 uInvB; uniform vec3 uLz; uniform vec4 uCp[3]; uniform float uAb; uniform float uFo; uniform float uFz; uniform float uDimA; uniform float uTm;
     ${RUIDO}
@@ -115,21 +126,21 @@ export function comecaBranca(S: SalaBranca) {
       return smoothstep(${n3(J.a0)} - w, ${n3(J.a0)} + w, a) * smoothstep(${n3(J.a1)} + w, ${n3(J.a1)} - w, a) * smoothstep(${n3(J.y0)} - w, ${n3(J.y0)} + w, y) * smoothstep(${n3(J.y1)} + w, ${n3(J.y1)} - w, y);
     }
     float claro(vec3 P, vec3 N){
-      vec3 n = abs(N);
-      // nos cantos chega menos luz de toda parte: devagar, em metros
-      vec3 c0 = max(P - vec3(${n3(X0)}, 0.0, ${n3(Z0)}), 0.0), c1 = max(vec3(${n3(X1)}, ${n3(S.teto)}, ${n3(Z1)}) - P, 0.0);
-      vec3 c3 = vec3(max(exp(-c0.x * 0.9), exp(-c1.x * 0.9)), max(0.75 * exp(-c0.y * 1.5), exp(-c1.y * 0.8)), max(exp(-c0.z * 0.9), exp(-c1.z * 0.9))) * (1.0 - n);
-      c3 *= c3; c3 *= c3;
-      float ao = 1.0 - 0.26 * sqrt(sqrt(c3.x + c3.y + c3.z));
-      float e = ${n3(S.clara)} * (0.86 + 0.14 * N.y) * ao;
+      // a sala não tem quinas: perto de cada uma, a pedra vira-se devagar para a outra, ao longo de metros, e a luz vira com ela
+      vec3 Nr = N, n = abs(N);
+      vec3 g0 = 1.0 - smoothstep(0.0, 2.6, P - ${CAIXA_A}), g1 = 1.0 - smoothstep(0.0, 2.6, ${CAIXA_B} - P);
+      vec3 m = g0 * g0 - g1 * g1;
+      float ml = length(m);
+      if (ml > 0.01) N = normalize(mix(N, m / ml, smoothstep(0.2, 0.5, dot(N, m / ml))));
+      float e = ${n3(S.clara)} * (0.9 + 0.1 * N.y);
       vec3 l = vec3(${n3(meio.x)}, ${n3(meio.y)}, ${n3(meio.z)}) - P; float d2 = dot(l, l); l /= sqrt(d2);
       e += uFz * 0.5 * (0.25 + 0.75 * max(dot(N, l), 0.0)) * (0.35 + 0.65 * max(${DE_FRENTE}, 0.0)) / (1.0 + d2 * ${n3(1.6 / areaJ)});
       l = vec3(${n3(chega.x)}, ${n3(chega.y)}, ${n3(chega.z)}) - P; d2 = dot(l, l); l /= sqrt(max(d2, 0.01));
       e += uFz * 0.3 * (0.35 + 0.65 * max(dot(N, l), 0.0)) / (1.0 + d2 * 0.06);
-      float c = dot(N, uLz);
-      if (c > 0.0) e += uFz * 0.42 * mix(0.85, 1.0, c) * smoothstep(0.0, 0.12, c) * janelaB(P) * corpos(P, uLz, 9.0);
+      float c = dot(Nr, uLz);
+      if (c > 0.0) e += uFz * ${n3(S.sol ?? 0.42)} * mix(0.85, 1.0, c) * smoothstep(0.0, 0.12, c) * janelaB(P) * corpos(P, uLz, 9.0);
       // rente ao pé de cada um, a sombra do contato
-      for (int i = 0; i < 3; i++) if (uCp[i].w > 0.5 && uCp[i].w != 2.0) e *= 1.0 - 0.3 * n.y * exp(-max(length(P.xz - uCp[i].xy) - 0.2, 0.0) * 7.0) * step(P.y, 0.4);
+      for (int i = 0; i < 3; i++) if (uCp[i].w > 0.5 && uCp[i].w != 2.0) e *= 1.0 - 0.45 * abs(Nr.y) * exp(-max(length(P.xz - uCp[i].xy) - 0.2, 0.0) * 7.0) * step(P.y, 0.4);
       ${PE_DA_FOLHA}
       ${NOS_AROS}
       return e;
@@ -144,21 +155,36 @@ export function comecaBranca(S: SalaBranca) {
       vec3 H = P + R * t;
       float tom = 0.86;
       sv = 0.02 + 0.045 * t;
-      { vec3 P = H; ${NAS_PORTAS} }
+      { vec3 P = H; ${NAS_PORTAS} ${FOLHA_NO_ESPELHO} }
       float e = claro(H, M) * tom;
       ${NA_JANELA} && H.y > ${n3(J.y0)} && H.y < ${n3(J.y1)}) e = uFz;
       e *= mix(0.3, 1.0, corpos(P, R, 2.0));
       sv = 0.0;
-      float F = pow(1.0 - max(dot(-v, N), 0.0), 3.0);
-      return (0.03 + 0.5 * F) * e;
+      return e;
+    }
+    float brilhoDo(vec3 P, vec3 N){
+      float F = pow(1.0 - max(dot(normalize((uInvB * vec4(cameraPosition, 1.0)).xyz - P), N), 0.0), 3.0);
+      return ${n3(S.polido ?? 1)} * (0.03 + 0.5 * F);
+    }
+    // o ar dentro da luz: quanto do olhar, do olho até P, passa por dentro dela (a janela, estendida para onde a luz vai)
+    float ar(vec3 P){
+      vec3 o = (uInvB * vec4(cameraPosition, 1.0)).xyz;
+      vec3 A = ${leste ? 'vec3(' + n3(X1) + ' - o.x, o.y, o.z)' : 'vec3(' + n3(Z1) + ' - o.z, o.y, o.x)'}, B = ${leste ? 'vec3(' + n3(X1) + ' - P.x, P.y, P.z)' : 'vec3(' + n3(Z1) + ' - P.z, P.y, P.x)'};
+      vec2 k = ${leste ? 'uLz.yz / uLz.x' : 'uLz.yx / uLz.z'};
+      A.yz += k * A.x; B.yz += k * B.x;
+      vec3 d = B - A; d += 1e-5 * (step(0.0, d) * 2.0 - 1.0);
+      vec3 t0 = (vec3(0.0, ${n3(J.y0)}, ${n3(J.a0)}) - A) / d, t1 = (vec3(99.0, ${n3(J.y1)}, ${n3(J.a1)}) - A) / d, a = min(t0, t1), b = max(t0, t1);
+      float L = max(0.0, min(min(b.x, min(b.y, b.z)), 1.0) - max(max(a.x, max(a.y, a.z)), 0.0)) * distance(o, P);
+      return ${n3(S.ar ?? 0)} * (1.0 - exp(-L * 0.3));
     }`;
   const mat = (o: Peca = {}) => {
     const TOM = o.janela
-      ? 'float v = uFz * (0.56 + 0.14 * nv);'
+      ? `float v = uFz * (${n3(S.tomJanela ?? 0.56)} + 0.14 * nv);`
       : o.papel
-      ? 'float e = claro(P + N * 0.02, N); float v = clamp(0.6 + e * 0.5, 0.0, 0.97);'
-      : `float v = ${n3(o.tom ?? 0.86)} * claro(P, N) * (0.95 + 0.1 * nv)${o.fosca ? '' : ' + (N.y > 0.4 ? smoothstep(0.4, 1.0, N.y) * espelho(P, N) : 0.0)'};`;
-    const COR = o.papel ? 'v * vec3(1.0, 0.985, 0.92)' : 'min(v, 0.69) * vec3(0.98, 0.98, 1.06)';
+      ? 'float e = claro(P + N * 0.02, N); float v = clamp(0.3 + e * 0.55, 0.0, 0.88) * mix(0.72, 1.0, smoothstep(0.93, 0.985, dot(N, normalize(vec3(0.9, 0.38, 0.0)))));'
+      : `float v = ${n3(o.tom ?? 0.86)} * claro(P, N) * (${n3(S.ar ? 0.98 : 0.95)} + ${n3(S.ar ? 0.04 : 0.1)} * nv)${o.fosca ? '' : S.polido ? '; if (N.y > 0.4) v = mix(v, espelho(P, N), smoothstep(0.4, 1.0, N.y) * brilhoDo(P, N))' : ' + (N.y > 0.4 ? smoothstep(0.4, 1.0, N.y) * brilhoDo(P, N) * espelho(P, N) : 0.0)'};`;
+    const COR = o.papel ? 'v * vec3(1.0, 0.96, 0.84)' : `min(v, ${n3(S.cimo ?? 0.69)}) * vec3(0.98, 0.98, 1.06)`;
+    const AR = S.ar && !o.janela && !o.papel ? `v = mix(v, ${n3(S.cimo ?? 0.69)}, ${o.tom ? '0.25 * ' : ''}ar(P));` : '';
     const m = new THREE.MeshBasicMaterial({ color: 0xffffff, side: o.lado ?? THREE.FrontSide });
     m.onBeforeCompile = (sh: Sh) => {
       Object.assign(sh.uniforms, { uInvB: inv, uLz: luz, uCp: corpos, uAb: aberta, uFo: temFolha, uFz: forca, uDimA: fxDim, uTm: fxClock });
@@ -176,9 +202,11 @@ export function comecaBranca(S: SalaBranca) {
           vec2 q = abs(N.y) > 0.7 ? P.xz : vec2(P.x + P.z, P.y);
           float nv = rB(q * 0.55 + 3.0) * 0.6 + rB(q * 1.7) * 0.4;
           ${TOM}
+          ${AR}
           outgoingLight = ${COR} * uDimA; // (a pedra nunca chega ao creme: só a folha é de papel)
         }
-        #include <opaque_fragment>`,
+        #include <opaque_fragment>
+        gl_FragColor.a = 0.0; // (aqui o motor não põe a sombra de contato: Room.lisa)`,
         );
     };
     m.customProgramCacheKey = () => `branca|${JSON.stringify({ o, S })}`;
@@ -187,7 +215,7 @@ export function comecaBranca(S: SalaBranca) {
   return {
     S,
     pedra: mat(),
-    laje: mat({ tom: 0.2 }),
+    laje: mat({ tom: S.tomLaje ?? 0.2 }),
     junta: mat({ tom: 0.12, fosca: true }),
     janela: mat({ janela: true }),
     papel: mat({ papel: true, lado: THREE.DoubleSide }),
@@ -357,19 +385,22 @@ export function folhaDaSala(kit: Kit, A: ArteBranca, seed: number, nGraos: numbe
   kit.group.add(graos(ps, 0xffffff, 0.8));
 }
 
-// A FOLHA DELA, em pé contra a laje: a beira de dentro rasgada, o papel um pouco curvo (0,19 × 0,26 m, como as outras)
+// A FOLHA DELA, em pé contra a laje: a beira de dentro rasgada, dobrada ao meio uma vez (0,26 × 0,36 m, maior que as outras: tem de se ler papel do outro lado da sala)
 export function folhaDela(A: ArteBranca) {
-  const g = new THREE.PlaneGeometry(0.19, 0.26, 7, 10);
+  const [LG, AL] = [0.26, 0.36];
+  let g: THREE.BufferGeometry = new THREE.PlaneGeometry(LG, AL, 7, 10);
   const p = g.attributes.position as THREE.BufferAttribute;
   const r = rng(1346);
-  const rasgo = Array.from({ length: 11 }, () => r() * 0.016);
+  const rasgo = Array.from({ length: 11 }, () => r() * 0.024);
   for (let i = 0; i < p.count; i++) {
     const [ix, iy] = [i % 8, Math.floor(i / 8)];
     const x = p.getX(i) + (ix === 0 ? rasgo[iy] : 0);
-    const u = p.getX(i) / 0.095;
-    const v = p.getY(i) / 0.13;
-    p.setXYZ(i, x, p.getY(i), 0.012 * (1 - u * u) + 0.014 * Math.max(0, v) ** 2 + (ix === 7 && iy === 0 ? 0.02 : 0));
+    const u = p.getX(i) / (LG / 2);
+    const v = p.getY(i) / (AL / 2);
+    // (já foi dobrada ao meio: a metade de cima apanha a luz, a de baixo não; e um canto solto vira para a frente)
+    p.setXYZ(i, x, p.getY(i), 0.004 * (1 - u * u) + 0.05 * (1 - Math.abs(v)) + 0.03 * Math.max(0, u + v - 1.2));
   }
+  g = g.toNonIndexed(); // (o vinco é seco)
   g.computeVertexNormals();
   g.rotateY(Math.PI / 2); // (de frente para o leste, para quem entra)
   return enfeite(new THREE.Mesh(g, A.papel));
@@ -418,7 +449,8 @@ export function corredorLiso(): (pts: [number, number][], y: number) => Corridor
             float e = 0.05 + 0.3 * exp(-da * 0.75) + 0.3 * exp(-db * 0.75);
             e *= (0.8 + 0.35 * max(normalize(vNB).y, 0.0)) * (1.0 - 0.35 * abs(h - 1.3) / 1.4);
             outgoingLight = vec3(0.985, 0.985, 1.03) * e * 0.86 * uDimA; }
-            #include <opaque_fragment>`);
+            #include <opaque_fragment>
+            gl_FragColor.a = 0.0;`);
       };
       m.customProgramCacheKey = () => 'corredorLiso';
       const W = c.w / 2;

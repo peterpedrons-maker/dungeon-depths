@@ -39,14 +39,20 @@ const H = SALA.planta.teto;
 export function buildC6NemNinguem(ctx: Ctx): Room {
   comeca6();
   const kit = new Kit(TEMA6);
-  const PALETA = { de: usePalette(64), para: 64, k: 0 };
+  const PALETA = { de: usePalette(65), para: 65, k: 0 };
   const A = comecaBranca({
     caixa: SALA.caixa,
     teto: H,
     portas: [{ parede: 'O', c: SALA.mundo.saida.z }, { parede: 'L', c: SALA.mundo.entrada.z }],
-    // a janela está por cima da entrada, nas costas de quem chega, e a página de luz cai aos pés da porta de saída, dobrada entre o chão e a laje
-    janela: { parede: 'L', a0: -4.83, a1: -1.17, y0: 3.3, y1: 5.45, sobe: 0.34, desvia: 0.25, balanca: 0.02 },
-    clara: 0.26,
+    // a janela é uma página em pé ao lado da entrada, quase do chão ao teto, nas costas de quem chega: a luz entra rasa, corre o chão todo até a porta de saída e sobe por ela
+    janela: { parede: 'L', a0: -7.55, a1: -4.4, y0: 0.42, y1: 5.45, sobe: 0.17, desvia: 0.003, balanca: 0.006 },
+    clara: 0.48,
+    sol: 0.5,
+    cimo: 0.78,
+    tomLaje: 0.042,
+    tomJanela: 0.8,
+    ar: 0.34,
+    polido: 1.1,
     folha: SALA.folha.p,
   });
   const M = { rocha: A.pedra };
@@ -75,8 +81,8 @@ export function buildC6NemNinguem(ctx: Ctx): Room {
   const pg = HER_PAGES.find((p) => p.id === F.id);
   const tem = () => (diaryStore.get().pages ?? []).includes(F.id);
   const folha = folhaDela(A);
-  folha.position.set(F.p[0], 0.126, F.p[1]);
-  folha.rotation.z = 0.22; // (encostada: o alto na laje)
+  folha.position.set(F.p[0], 0.17, F.p[1]);
+  folha.rotation.z = 0.24; // (encostada: o alto na laje)
 
   B.flush(kit);
   kit.bake();
@@ -112,6 +118,7 @@ export function buildC6NemNinguem(ctx: Ctx): Room {
     entry: entrance.entry,
     vistaSeguinte: () => porta > 0 && noQuadro(ctx, [[X0, SALA.mundo.saida.z - 1], [X0, SALA.mundo.saida.z + 1]]),
     paleta: () => PALETA, // (arte: mais cinzas, para a pedra polida)
+    lisa: true,
     dressCorridor: corredorLiso(),
     start: V(X1 - 0.9, 0, SALA.mundo.entrada.z),
     startYaw: Math.PI / 2, // (de frente para o oeste)

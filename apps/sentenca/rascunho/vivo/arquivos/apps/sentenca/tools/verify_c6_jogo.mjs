@@ -1765,6 +1765,22 @@ async function passossalvo(room) {
     ok(e.resolvida && e.desce >= 1 && e.fora === fora && e.abre === abre && e.cartaoT < 0, `s15, guardada ${diz}: a porta no chão, ${fora} lances, a fresta ${abre ? 'larga' : 'estreita'}, sem cartão`);
     await cx.close();
   }
+  // e guardada na s1, depois do altar: a fresta larga, e a pé para a s15
+  {
+    const { page, cx, ate } = await salva('Papel em Pé', { room: room - 14, x: -4.5, z: -2.5, solvedHere: true, done: ['Papel em Pé', 'Vinte Passos'] }, [...M6, 'cap6', 'fim6']);
+    await page.waitForTimeout(2500);
+    if (FOTOS) await page.setViewportSize({ width: 640, height: 360 });
+    await page.evaluate((i) => window.__mdd.placeIn(i, -3.6, -2.5, Math.PI / 2, 0.25, 0), room - 14);
+    await page.waitForTimeout(1500);
+    if (FOTOS) await page.screenshot({ path: `${FOTOS}/c6_s1_volta.png`, timeout: 120000 });
+    await page.evaluate((i) => window.__mdd.placeIn(i, -4.5, -2.5, Math.PI / 2, 0, 0), room - 14);
+    await page.keyboard.down('w');
+    ok(await ate((k) => window.__mdd.state().room === k, room, 60000), 's1, guardada depois do altar: pela fresta larga volta-se à s15');
+    await page.waitForTimeout(1200);
+    await page.keyboard.up('w');
+    ok(Math.abs((await v(page)).pes - 15) < 0.1, 's15: de pé no último patamar');
+    await cx.close();
+  }
 }
 
 const TODAS = { portao, papelempe, porumtriz, bocafechada, amaisnova, retrato, corrente, letramiuda, fundo, vistacansada, malcontado, pescoco, papeldeseda, nemninguem, passocurto, vintepassos, conto4, altar, salvo };

@@ -24,6 +24,7 @@ import { corredor6, noQuadro } from './c6arte';
 import { fogo6 } from './c6fogo';
 import { comeca6, mats6, TEMA6 } from './c6kit';
 import { FIADA, fraseDaFileira, paredeEscrita } from './c6parede';
+import { aPorta, arDosPassos, osFogos } from './c6som';
 import { corredorDaVolta, osVinteLances } from './c6vintepassosFim';
 import type { Box, Casa, Ctx, Painel, Parada, Rect, Riscavel, Room, Socket } from '../types';
 import { T } from '../../i18n';
@@ -36,6 +37,7 @@ const SALA = {
   "planta": {"nivel": -145, "largura": 14.6, "comprimento": 16, "teto": 23},
   "caixa": {"X0": -7.3, "X1": 7.3, "Z0": -16, "Z1": 0},
   "mundo": {"origem": [10.7, 126], "entrada": {"parede": "S", "x": 0.3, "y": 1}, "saida": {"parede": "N", "x": 3.8, "y": 0}, "volta": {"parede": "L", "z": -13.5, "y": 15}},
+  "fisica4": {"speed": 10, "up": 0.1, "g": 14, "e": 0.35, "fr": 3},
   "patamar": {"rect": [-1.2, -2.4, 1.8, 0], "y": 1, "degraus": {"x0": -0.7, "x1": 1.3, "n": 4, "fundo": 0.35}},
   "escada": {
     "sul": {"x0": 2.4, "z": -1.8, "n": 10, "piso": 0.3},
@@ -224,6 +226,7 @@ export function buildC6VintePassos(ctx: Ctx): Room {
   const bras = makeBrazier(kit, ctx, SALA.lamparina[0], SALA.lamparina[1], false, 0.62, PY, 1.2, 0.6);
   boxes.push(...bras.boxes);
   const fogo = fogo6(ctx, 'lamparina', bras); // i18n-ok (id)
+  const somFogo = osFogos(ctx, [fogo]);
 
   // ══ O ALTAR ══ o mesmo dos outros cinco capítulos, a olhar para o leste; e não dá nada
   const N6 = chapter(6);
@@ -263,7 +266,7 @@ export function buildC6VintePassos(ctx: Ctx): Room {
   boxes.push(...tampas);
 
   // as luzes: a escrita é a luz (a da parede é dela); estas são para o dado, a mão e as pedras
-  for (const [x, y, z, k] of [[-0.5, 4.4, -6.6, 20], [-4.6, 4, -4, 14], [3.6, 5.4, -2.8, 12], [5.2, 7, -5.4, 10], [0.4, 5, -12.4, 18], [-1.6, 3, -12.4, 6]]) kit.light(x, y, z, 0xe6e6ea, k).shadow = false;
+  for (const [x, y, z, k] of [[-0.5, 4.4, -6.6, 20], [-4.6, 4, -4, 14], [3.6, 5.4, -2.8, 12], [5.2, 7, -5.4, 10], [0.4, 5, -12.4, 18], [-1.6, 3, -12.4, 2.5]]) kit.light(x, y, z, 0xe6e6ea, k).shadow = false;
 
   B.flush(kit);
   kit.bake();
@@ -459,14 +462,16 @@ export function buildC6VintePassos(ctx: Ctx): Room {
   };
   const rastro = () => [ctx.entao.rastro, ctx.entao.rastroEco].some((r) => !!r && r.indexOf('a1') >= 0 && r.indexOf('a1') < r.length - 1); // i18n-ok (id)
   const meioPorta = V(PE.x, PE.y[0], FZ);
+  const som = aPorta(ctx, meioPorta);
   const troca2 = (a: string, b: string, segura: string[]) => {
     const nova = troca(porta, a, b, segura);
     if (!nova) {
       // (o arco falou; a pedra com o peso em cima não saiu do lugar)
       for (const w of [a, b]) if (porta.includes(w) && a !== b) daPedra(w).treme = 0.4;
-      if (a !== b) ctx.sfx('plateDown', undefined, meioPorta, 0.5);
+      if (a !== b) som.presa(porta, a, b);
       return;
     }
+    som.troca(porta, a, b); // (antes de trocar: a ordem em que elas estavam)
     porta = nova;
     for (const w of [a, b]) {
       const q = daPedra(w);
@@ -474,11 +479,11 @@ export function buildC6VintePassos(ctx: Ctx): Room {
       q.para = porta.indexOf(w);
       q.u = 0;
     }
-    ctx.sfx('rise', 'curto', meioPorta, 0.9); // (docs/cap6/som.md: à espera do som próprio)
   };
   const oQueFaz = {
     arco(q: { arco: string; par: [string, string]; presas: string[] }) {
       falou[q.arco as Arco] = 1;
+      som.fala(porta, q.par[0], q.par[1], meioDa(q.arco as Arco));
       troca2(q.par[0], q.par[1], q.presas);
     },
     pulsa: () => ctx.entao.aconteceu('a1'), // i18n-ok (id)
@@ -486,14 +491,14 @@ export function buildC6VintePassos(ctx: Ctx): Room {
     cede() {
       naLaje = true;
       cedeu = 1;
-      ctx.sfx('plateDown', undefined, V((px0 + px1) / 2, PY, -1.2), 1);
+      ctx.sfx('cap6', 'lajeEscuta', V((px0 + px1) / 2, PY, -1.2));
       ctx.shake(0.12, 0.2);
     },
     juiz() {
       const r = julga(porta, COMECO, CERTA);
       if (r === 'abre') {
         solved = true;
-        ctx.sfx('door', undefined, meioPorta);
+        som.abre();
       } else if (r === 'recusa') ctx.recusa({ entrada: true });
     },
   };
@@ -502,6 +507,7 @@ export function buildC6VintePassos(ctx: Ctx): Room {
   const passouPor = (id: 'd1' | 'd2') => {
     const d = diz(id);
     if (d) ouve(fila, { tipo: 'arco', arco: id, par: d, presas: presas(), pulso: id === 'd1' && rastro() });
+    else if (id === 'd1') ctx.sfx('cap6', 'arcoMudo', meioDa(id));
   };
   const daEscada = (x: number, z: number, pes: number) => pes > 0.85 && x > px1 - 0.3 && z > ES.alto.z - 0.4 && (z > ES.sul.z - 0.3 || x > cxF - 0.3);
   const onde = () => {
@@ -588,13 +594,15 @@ export function buildC6VintePassos(ctx: Ctx): Room {
     const k = Math.min(SALA.lances.n, k0 + (dt / CE.cada) * pressa);
     lances.poeFora(k);
     while (ultima < Math.min(SALA.lances.n, Math.floor(k) + 1)) {
-      ctx.musicaDoAltar?.('fileira', ultima, SALA.lances.n); // (a nota dela, na mesma hora: som.md §17. O som da pedra a sair é do sonoplasta, por cima disto)
+      ctx.musicaDoAltar?.('fileira', ultima, SALA.lances.n); // (a nota dela, na mesma hora: som.md §17.)
+      ctx.sfx('cap6', 'lance', lances.lances.find((q) => q.k === ultima + 1)?.meio);
       ultima++;
     }
     if (cena > CE.solta) solta();
     if (k >= SALA.lances.n && !abriu) {
       abriu = true;
       ctx.musicaDoAltar?.('abre');
+      ctx.sfx('cap6', 'fresta', V(X1, FR.y[0], (fz0 + fz1) / 2));
       cena = -1;
       solta();
     }
@@ -622,6 +630,7 @@ export function buildC6VintePassos(ctx: Ctx): Room {
       disparar: () => {
         falou.longe = 1;
         const [a, b] = par(C6_PASSOS.entaipado);
+        som.fala(porta, a, b, meioDa('longe'));
         troca2(a, b, fila.noPulso?.presas ?? presas());
       },
     },
@@ -679,7 +688,7 @@ export function buildC6VintePassos(ctx: Ctx): Room {
     ambient: { color: 0x9a9aa2, intensity: 1.8 },
     boxes: [...boxes, ...kit.boxes],
     sockets: [...sockets, bras.socket],
-    ambience: { size: 0.9, semMusica: true, quiet: true, quarto: { trickle: 0, trickleNear: 0, dripBase: 0, air: 0, windTone: 0.03, caverna: 0.003, verbLP: 4600, sizeK: 1.1, nearK: 1 } }, // (à espera do sonoplasta)
+    ambience: arDosPassos({ x: X1, y: (FR.y[0] + FR.y[1]) / 2, z: (fz0 + fz1) / 2 }, () => abre > 0, () => !solved && calada(fila), somFogo.ar),
     surfaceAt: () => 'stone',
     eco: true,
     nao: true,
@@ -719,7 +728,8 @@ export function buildC6VintePassos(ctx: Ctx): Room {
     update(dt, t) {
       kit.tick(dt, t);
       bras.update(t);
-      if (ctx.dark() <= 0) fogo.toque();
+      if (ctx.dark() <= 0 && fogo.toque()) ctx.sfx('cap6', 'folhaAcende_1', meioDa('d1'), 1.2); // (a pedra escrita estala ao aquecer)
+      somFogo.ouve();
       const q = ctx.player.pos;
       const aqui = ctx.here() && !ctx.paused();
       // ── por onde ele passa ── (um salto maior que um passo é um teletransporte: nem fala, nem julga)

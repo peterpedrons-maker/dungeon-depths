@@ -90,6 +90,7 @@ export function buildC6PassoCurto(ctx: Ctx): Room {
     entry: entrance.entry,
     vistaSeguinte: () => doorK > 0 && noQuadro(ctx, [[SALA.mundo.saida.x - 1, Z0], [SALA.mundo.saida.x + 1, Z0]]),
     paleta: () => PALETA, // (arte: mais cinzas, para a pedra polida)
+    lisa: true,
     dressCorridor: corredorLiso(),
     start: V(X1 - 0.9, 0, SALA.mundo.entrada.z),
     startYaw: Math.PI / 2, // (de frente para o oeste)

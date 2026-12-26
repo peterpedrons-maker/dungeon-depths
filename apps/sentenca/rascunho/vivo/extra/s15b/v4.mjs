@@ -1,0 +1,10 @@
+import { b, abre } from './comum.mjs';
+const { p, i, vai } = await abre(640, 360, 'cap6=1&ir=papelempe');
+await p.addStyleTag({ content: '.clicktoplay,.hint,.toast{display:none!important}' });
+const f = async (n, a) => { await vai(...a); await p.waitForTimeout(1500); await p.screenshot({ path: `${n}.png`, timeout: 120000 }); };
+await f('k_antes_longe', [-2.2, -2.5, -7.14, 3.5, -2.5]);
+await f('k_antes_perto', [-6.4, -2.5, -9, 4.4, -2.5]);
+await p.evaluate(() => window.__mdd.setFlag('cap6'));
+await p.waitForTimeout(1500);
+await f('k_depois_longe', [-2.2, -2.5, -7.14, 3.5, -2.5]);
+await b.close();

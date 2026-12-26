@@ -287,3 +287,30 @@ export function arDoLimiar(aqui: () => boolean): Ambience {
     quarto: { windTone: 0.015, caverna: 0, dripBase: 0, verbLP: 5200, sizeK: 1, nearK: 1.2, shaft: 0.2, shaftT: 0.085, passos: 4 },
   };
 }
+
+// (s15, «Vinte Passos») VINTE E TRÊS METROS DE ESCRITA, e nenhuma música até o altar: o ar parado, e o teto que devolve tudo 0,13 s depois. Em cima, pela fresta, entra um fio de ar: quem sobe
+// ouve-o chegar, e mais quando ela alarga. De longe em longe, um grão solta-se lá do alto (nunca depois de um gesto, nem com a Casa a ouvir, nem com a música)
+export function arDosPassos(fresta: { x: number; y: number; z: number }, larga: () => boolean, quieta: () => boolean, fogo: Ambience): Ambience {
+  return {
+    size: 0.9,
+    quiet: true,
+    semMusica: true,
+    quarto: { trickle: 0, trickleNear: 0, dripBase: 0, air: 0, windTone: 0.035, caverna: 0.003, verbLP: 4600, sizeK: 1.1, nearK: 1, shaft: 0.3, shaftT: 0.134 },
+    get fontes() {
+      return [{ som: 'sopro' as const, ...fresta, r: 19, v: larga() ? 0.32 : 0.16 }];
+    },
+    raros: [...(fogo.raros ?? []), { som: 'c6alto', cada: [45, 110] as [number, number], x: -6, y: 12, z: -9, r: 26, quando: quieta }],
+  };
+}
+// O QUE A PORTA FAZ. As duas pedras de um arco, na ordem em que estão na porta: a troca de volta soa ao contrário da de ida. De longe, mais baixo (do alto da escada, 3 dB)
+const PEDRAS15 = ['escuro', 'fogo', 'dizer', 'tempo', 'sino']; // i18n-ok (ids: a ordem de PEDRA15, audioCap6.ts)
+export function aPorta(ctx: Ctx, em: THREE.Vector3) {
+  const longe = () => 1 / (1 + (Math.hypot(em.x - ctx.player.pos.x, em.z - ctx.player.pos.z) / 13) ** 2);
+  const par = (porta: string[], a: string, b: string) => [a, b].sort((x, y) => porta.indexOf(x) - porta.indexOf(y)).map((w) => PEDRAS15.indexOf(w)).join('_');
+  return {
+    fala: (porta: string[], a: string, b: string, arco: THREE.Vector3) => a !== b && ctx.sfx('cap6', `arcoFala_${par(porta, a, b)}`, arco),
+    troca: (porta: string[], a: string, b: string) => ctx.sfx('cap6', `pedras_${par(porta, a, b)}`, em, longe()),
+    presa: (porta: string[], a: string, b: string) => ctx.sfx('cap6', `presa_${par(porta, a, b)}`, em, longe()),
+    abre: () => ctx.sfx('door', 'muro', em),
+  };
+}

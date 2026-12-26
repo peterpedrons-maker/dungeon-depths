@@ -14076,3 +14076,18 @@ Na tela, «Pé Ante Pé» e «Nó na Garganta». Links: `?cap5=1&ir=quasesemsom`
   porque o jogo guardado salta toda sala resolvida.
 - **O pensamento mudou:** «Pela primeira vez, da minha altura.» não era verdade («Com Licença», cap. 5). Ficou «Somos da mesma altura.».
 - **Falta:** a arte, os sons, e o Pedro escolher se o tema do Escrivão toca (`?tema14=1`).
+
+## 302. Capítulo 6, sala 15: a escada que se desfaz ao descer, e o último altar (26/12; com `?cap6=1`; forma simples)
+
+**A sala.** «Vinte Passos» («Fim da Linha»). Por cima da escada há arcos escritos: passar por baixo de um, nos dois sentidos, troca duas pedras da
+porta; na volta os mesmos arcos desfazem tudo. Voltar à laje do patamar é o julgamento (porta igual ao começo: nada; certa: abre; outra: a Casa recusa).
+As seis faces são necessárias (provado). O projeto e as ideias rejeitadas: `docs/cap6/s15_projeto.md`; a ficha: `docs/cap6/puzzles.md` §16.
+
+**Três regras seguram o puzzle:** a Casa ouve uma frase de cada vez; o Peso só se pousa na porta de perto; não se sai da escada sem passar pelos arcos.
+A guarda da escada é vazada porque, cheia, escondia a porta: sem ver a troca não há puzzle.
+
+**O último altar** tem um modo próprio (`igual`): sem face, sem luz e sem festa; o dado volta igual. As vinte fileiras da parede saem e viram vinte
+lances até a fresta da sala 1, que só alarga com o marco `cap6`; a porta da luz dá, por agora, na tela «Continua no capítulo sete» (`fim6`).
+A música «Voltou Igual» (`music6.ts`, aprovada pelo Pedro) entra com a 1ª fileira: é a primeira do capítulo.
+
+**Faixa 5** entrou na régua (`docs/DIFICULDADE.md`).

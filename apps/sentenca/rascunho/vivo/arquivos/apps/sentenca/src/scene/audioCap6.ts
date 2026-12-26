@@ -250,6 +250,18 @@ export function portaDeBaixo(M: Mesa, v: number, pan: number) {
   M.n('cello', 36, 1.6, 0.24 * v, { verb: 0.9, pan: p * 0.5 });
 }
 
+// (s15) escuro, fogo, dizer, tempo, sino
+const PEDRA15 = [0.6, 0.72, 0.87, 1.05, 1.27];
+// (s15) a porta escrita desce para dentro do muro (1,8 s): a pedra lisa e o peso das sete; assenta no chão. E o violoncelo de toda porta que a Casa abre
+export function portaNoMuro(M: Mesa, v: number, pan: number) {
+  const p = lado(pan, 0.6);
+  M.abre(2.6);
+  parte(M, 'c6_pedra', 'cunha', 0.34 * v, 0.7, 0, 0.45, p, 1800);
+  M.t('c5_relogio', 0.85 * v, 0.89, 0.02, 0.5, p, 2600, 1.6, 2.2);
+  M.t('roll', 0.34 * v, 0.6, 0.06, 0.5, p, 400, 0.4, 1.7);
+  parte(M, 'c6_pedra', 'grande', 0.42 * v, 0.66, 1.76, 0.6, p, 900);
+  M.n('cello', 36, 0.1, 0.42, { verb: 0.8 });
+}
 export function cap6(M: Mesa, key: string, v: number, pan: number) {
   if (key.startsWith('lei')) return maquina6(M, key, v, lado(pan, 0.65));
   const p = lado(pan, 0.65);
@@ -258,7 +270,49 @@ export function cap6(M: Mesa, key: string, v: number, pan: number) {
     return peca(M, qual, +n, v, p);
   }
   const P = (q: keyof typeof AT, vol: number, r: number, delay = 0, verb = 0.28, lp = 0, dur = 9) => parte(M, 'c6_pedra', q, vol * v, r, delay, verb, p, lp, dur);
+  // ── s15, «Vinte Passos»: A PORTA. Cada pedra tem a sua altura (`PEDRA15`, sempre a mesma). `X_Y` = as duas que trocam, na ordem em que estavam na porta: na volta estão ao contrário, e
+  // soa ao contrário. O ARCO diz as duas, de perto e leve; a PORTA responde com as mesmas, de longe e pesadas: levantam juntas, correm por baixo, e assentam uma depois da outra
+  if (key.startsWith('arcoFala_') || key.startsWith('pedras_') || key.startsWith('presa_')) {
+    const [q, x, y] = key.split('_');
+    const [a, b] = [PEDRA15[+x] ?? 1, PEDRA15[+y] ?? 1];
+    if (q === 'arcoFala') {
+      P('pousa', 0.28, 1.5 * a, 0, 0.3, 3600, 0.16);
+      P('pousa', 0.28, 1.5 * b, 0.11, 0.3, 3600, 0.16);
+      return;
+    }
+    P('pousa', 0.16, 1.3, 0.03, 0.4, 1600, 0.1); // (soltam-se)
+    if (q === 'pedras') {
+      M.abre(0.9);
+      M.t('roll', 0.34 * v, 0.8, 0.05, 0.4, p, 520, 0.4, 0.42);
+      for (const [r, t] of [[a, 0.35], [b, 0.52]]) {
+        P('pousa', 1.05, r, t, 0.5, 4200);
+        M.s('bounce3', 0.34 * v, 0.62 * r, t, 0.45, p, 2600); // (o osso da pedra: é ele que se ouve num celular)
+      }
+      return;
+    }
+    // e a que tem o PESO em cima não sai: as duas levantam, o peso do dado as assenta no mesmo lugar, juntas, num baque só e surdo
+    M.s('face_weight', 0.3 * v, 0.95, 0.2, 0.3, p, 1100);
+    P('cunha', 0.42, 0.78, 0.22, 0.3, 1500, 0.3);
+    return;
+  }
   switch (key) {
+    case 'arcoMudo': // o arco às escuras: a pedra em cima da cabeça, e mais nada
+      P('pousa', 0.05, 0.7, 0, 0.5, 700, 0.3);
+      return;
+    case 'lajeEscuta': // a laje do patamar cede, sempre igual; e tudo em volta se cala enquanto a porta não responde
+      M.abre(1.1);
+      P('pousa', 0.62, 0.62, 0, 0.25, 1300);
+      M.s('plate_down', 0.26 * v, 0.84, 0, 0.25, p, 2200);
+      M.s('latch', 0.05 * v, 0.6, 0.02, 0.25, p, 1500);
+      return;
+    case 'lance': // uma fileira sai da parede (0,4 s): só o peso, por baixo da nota dela
+      M.t('roll', 0.1 * v, 0.7, 0, 0.35, p, 360, 0.4, 0.36);
+      P('pousa', 0.11, 0.6, 0.34, 0.4, 900);
+      return;
+    case 'fresta': // a parede abre, 15 m acima (1,6 s), e a porta da luz com ela: pedra lisa e longe, por baixo da música
+      M.t('c5_relogio', 0.2 * v, 0.95, 0, 0.8, p, 900, 1.6, 1.9);
+      M.t('roll', 0.12 * v, 0.55, 0.05, 0.8, p, 340, 0.4, 1.6);
+      return;
     // ── O PORTÃO «PEQUENO» do abismo (2,6 s): a grade de pedra sai da água. Por baixo, o violoncelo de toda porta, mais fundo e mais baixo
     case 'portao':
       M.musica(0.55, 2.4, 2);
@@ -530,6 +584,10 @@ export function lugar6(M: Mesa, key: string, v: number, pan: number) {
       return;
     case 'c6dadoRecua':
       M.s('catch', 0.13 * v, 0.76, 0, 0.06, 0, 1300);
+      return;
+    case 'c6alto': // (s15) um grão solto da parede, lá do alto: bate, e o eco dos 23 m
+      M.s('bounce2', 0.16 * v, 1.9, 0, 1, p, 3000, 0, 0, true);
+      M.s('bounce4', 0.09 * v, 2.3, 0.21, 1, p, 2600, 0, 0, true);
       return;
     case 'c6capuz': // o capuz que se inclina ou se ergue: menos ainda
       M.t('c5_gente', 0.07 * v, 0.98, 0, 0.25, p, 1500, 3.5, 0.5);
