@@ -11,7 +11,7 @@ import { buildRespiro4 } from '../rooms/respiro4';
 import { buildC2BalancaGrande } from '../rooms/c2balancagrande';
 import { buildC4OsQueFicaram } from '../rooms/c4osqueficaram';
 import { acaso, type Cena, entre, fazDado, limita, macio, passa, V } from './base';
-import { fazCadernoCubo, fazDadoGemas } from './cubo';
+import { fazCadernoCubo, fazDadoGemas, VESTE_MAO } from './cubo';
 import { fazArremesso, NA_CHEGADA } from './arremesso';
 import { fraco } from './recuo';
 import { solta } from '../engine/preparo';
@@ -51,6 +51,7 @@ const final: Final = function* (cx, palco) {
     naCasa();
     P.c.g.add(gemas.g);
     gemas.g.visible = true;
+    gemas.tom(...VESTE_MAO);
     A.esconde(true);
   };
   const AR_QUEDA = { ...AR.parede, forca: 0.26, paleta: usePalette(76), contato: 0.6 };
@@ -287,7 +288,7 @@ const final: Final = function* (cx, palco) {
       entra(q) {
         H.c.mostra();
         q.veu(0, 0);
-        q.ar({ ...AR_AMANHECE, forca: 1.15, traco: 0.2, contato: 0.35 });
+        q.ar({ ...AR_AMANHECE, forca: 1.15, traco: 0.2, contato: 0.35, vaza: 0.3 }); // (quem está contra o sol lê-se escuro)
       },
       quadro: (q) => F.folha(q),
     },

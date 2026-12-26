@@ -61,6 +61,7 @@ export interface Ar {
   forca: number;
   paleta: number;
   traco?: number; // o contorno escuro das coisas (1 = o do jogo)
+  vaza?: number; // quanto a luz forte vaza para os vizinhos (1 = o do jogo)
   contato?: number; // a sombra de contato que o pós-processo põe em tudo (1 = a do jogo; 0 = nenhuma, para uma coisa filmada fora da escala dela)
 }
 

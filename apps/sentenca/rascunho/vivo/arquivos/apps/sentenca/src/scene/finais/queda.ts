@@ -6,7 +6,7 @@ import type { Palco, Quadro } from '../engine/finais';
 import { configStore } from '../../story/config';
 import { acaso, type Dado, entre, fazGiz, fazPo, limita, macio, passa, V } from './base';
 import type { fazDadoGemas } from './cubo';
-import type { LugarParede } from './lugares';
+import { MURETA, type LugarParede } from './lugares';
 import { BATIDAS, PAROU } from './lancarTempos';
 
 const M = 0.17; // (m) meia aresta
@@ -181,8 +181,8 @@ export function fazQueda(palco: Palco, P: LugarParede, gemas: ReturnType<typeof 
   // ── as duas trincas: no dado (a face do UM, no alto) e na parede ──
   const noDado = fazTrinca((u, v) => V(u, 0.5, -v), 0.034, V(0, 1, 0));
   gemas.g.add(noDado.g);
-  const T = { x: 0.3, y: 1.28, l: 4.4, a: 2.3 }; // (na parede: o meio, e o tamanho do desenho)
-  const naParede = fazTrinca((u, v) => V(T.x + u * T.l, T.y + v * T.a, 0.03), 0.13, V(0, 0, 1));
+  const T = { x: 0.3, y: 1.28, l: 4.4, a: 2.3 }; // (na parede: o meio, e o tamanho do desenho; para cima, só até à beira da mureta)
+  const naParede = fazTrinca((u, v) => V(T.x + u * T.l, T.y + v * (v > 0 ? Math.min(T.a, 2 * (MURETA - 0.02 - T.y)) : T.a), 0.03), 0.13, V(0, 0, 1));
   g.add(naParede.g);
   const pedacos = fazPedacos(gemas.caixa.material as THREE.Material[]);
   gemas.g.add(pedacos.g);
@@ -414,7 +414,7 @@ export function fazQueda(palco: Palco, P: LugarParede, gemas: ReturnType<typeof 
         doDado.pos.y = 0.45;
         doDado.intensity = 1 + 2 * passa(s, 0, 0.6);
         c.cam(q, V(0.62, 1.0 - 0.1 * s, 3.3 - 0.12 * s).add(abana), V(0.12, 0.2, 2.13), 40, corta, 0.6);
-        q.veu(0xfff4dc, (configStore.get().reduceFlash ? 0.35 : 1) * passa(s, 0.3, 0.88));
+        q.veu(0xfff4dc, (configStore.get().reduceFlash ? 0.35 : 1) * passa(s, 0.6, 0.88));
       }
     },
   };

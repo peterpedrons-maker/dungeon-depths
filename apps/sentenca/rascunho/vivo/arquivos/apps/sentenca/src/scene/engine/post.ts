@@ -104,6 +104,7 @@ export function createPost(cx: PostCtx) {
       uBloom: { value: 1 },
       uBright: { value: 1 },
       uGlowK: { value: 0.16 },
+      uVaza: { value: 1 }, // (as cenas dos finais: quanto a luz forte vaza; 1 = o do jogo)
       uBlur: { value: 0 },
       uFocus: { value: 1 },
       tSnap: { value: cx.rtSnap.texture },
@@ -146,6 +147,7 @@ export function createPost(cx: PostCtx) {
       uniform float uBloom;
       uniform float uBright;
       uniform float uGlowK;
+      uniform float uVaza;
       uniform float uBlur; // profundidade de campo da tela inicial: o chão em volta do dado nítido, o resto da sala desfocado
       uniform float uFocus; // a distância (m) em que está o dado (o plano em foco)
       uniform sampler2D tSnap;
@@ -330,7 +332,7 @@ export function createPost(cx: PostCtx) {
             vec3 sm = texture2D(tRoom, vUv + vec2(cos(a), sin(a)) * o * 2.5).rgb;
             glow += max(sm - 0.7, 0.0);
           }
-          c += glow * uGlowK;
+          c += glow * uGlowK * uVaza;
         }
         c *= uBright;
         if (hud.a < 0.5) c *= uGrade;

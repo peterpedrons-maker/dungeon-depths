@@ -14214,3 +14214,8 @@ A revisão do `enigmista` achou que nada ligava as gemas à parede lisa: quem es
 `HISTORIA.md` G3 e nunca tinha sido feita. Quando a 21ª gema encaixa, a cena dela é a inteira, e no fim a cruz solta-se do couro, inclina-se 5° sobre a quina de baixo, hesita e cai de
 volta no lugar com o som de um dado (`gemRola`): quer rolar. Sem texto nenhum. Tempos e ângulo: `RODA` e `rodaEm` em `src/scene/gemscene.ts`; o desenho: `tombaCruz` em
 `src/book/bookart.ts` (pixel a pixel, com o vazio e a sombra dela no couro). Nas outras 20 gemas, nada muda.
+
+## 314. O balão do dado nos finais já não pisca (26/12, pedido do Pedro)
+
+Nas cenas dos finais, o balão do dado aparecia num quadro e sumia no outro. Dois donos escreviam o lugar dele (`--die-x`, `--die-y`, `--die-up`): a cena (`finais.ts`, `balao`), em cima do dado que se vê, e o
+HUD (`diehud.ts`, `publishDieScreen`), em cima do dado da mão, que ali está escondido mas continuava a balançar. Agora, com a câmera solta e a mão fora da imagem, o HUD cala-se.

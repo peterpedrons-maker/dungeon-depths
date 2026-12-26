@@ -94,7 +94,7 @@ export const PALETTE_AMANHECE = [
   '#5a1a10', '#a8321a', '#ff5a1f', '#ffb02e', '#a87a28', '#d4ac4e', '#2a2050', '#4a3a7a', '#7a5ab0', '#4a1020', '#a02840',
 ];
 // A QUEDA (o final secreto): os cinzas das salas lisas sem o marfim, que punha uma nódoa creme onde a luz do dado bate na pedra; e os vermelhos dele
-const PALETTE_QUEDA = [...PALETTE_BRANCO.filter((c) => c !== '#d6cbb0' && c !== '#efebe0'), '#3c1210', '#7c2016', '#e8e8ee'];
+const PALETTE_QUEDA = [...PALETTE_BRANCO.filter((c) => c !== '#d6cbb0' && c !== '#efebe0'), '#3c1210', '#7c2016', '#b4604e', '#dca094', '#e8e8ee']; // (os dois rosados: o couro a clarear quando o dado se parte)
 const OWN: Record<number, string[]> = { 76: PALETTE_QUEDA, 75: PALETTE_AMANHECE, 74: PALETTE_MAO, 73: PALETTE_BRASEIRO, 72: PALETTE_MANHA, 71: PALETTE_LEMBRA, 5: PALETTE_CAP5, 6: PALETTE_CAP6, 7: PALETTE_CAP7, 61: PALETTE_CASA1, 62: PALETTE_CAP7, 63: PALETTE_SEDA, 64: PALETTE_BRANCO, 65: PALETTE_BRANCO13 };
 export function usePalette(ch: number) {
   if (!PALETTES[ch] && OWN[ch]) PALETTES[ch] = OWN[ch];

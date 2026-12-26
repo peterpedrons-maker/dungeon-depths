@@ -17,6 +17,8 @@ const REDE: Record<number, [number, number]> = { 1: [1, 0], 3: [0, 1], 2: [1, 1]
 const face0 = (f: number) => (f * (f - 1)) / 2; // a primeira gema da face
 const [LUME, TOM] = [1.15, 0.62]; // (o dado das gemas tem um lume próprio, e apanha menos a luz dos lugares: o vermelho é o mesmo em todos)
 
+export const VESTE_MAO: [number, number, number] = [1.5, 0.75, 0.65]; // (junto da mão: a paleta tem os castanhos da pele, e o couro puxa mais para o vermelho)
+
 // a pele de cada face: o recorte da capa (couro, fio de ouro, furos) e o brilho dos furos
 function peles(quadro: HTMLCanvasElement, luz: { value: number }, sempre: { value: number }): THREE.MeshLambertMaterial[] {
   return [1, 2, 3, 4, 5, 6].map((f) => {
@@ -246,7 +248,7 @@ export function* fazCadernoCubo(palco: Palco) {
       // (acaba igual ao dado que vai para a mão: o lume dele, sem o clarão, e o resto no escuro)
       const igual = passa(t, fim.t - 0.75, fim.t - 0.05);
       lume.value = LUME * igual;
-      for (const m of pele) m.color.setScalar(entre(1, TOM, igual));
+      for (const m of pele) m.color.setRGB(...(VESTE_MAO.map((k) => entre(1, TOM * k, igual)) as [number, number, number]));
       dentro.material.opacity *= 1 - igual;
       L3.intensity *= 1 - 0.7 * igual;
       cruz.updateWorldMatrix(true, false);

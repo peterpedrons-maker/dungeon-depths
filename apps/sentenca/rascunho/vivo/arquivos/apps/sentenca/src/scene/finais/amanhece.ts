@@ -151,9 +151,10 @@ export function fazLaFora(H: Casa, dado: Dado, papel: THREE.Texture, miudo: () =
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vAlto;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAlto = position.y;');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying float vAlto;')
-      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = vAlto > 1.6 ? vec3(0.02, 0.015, 0.02) : vAlto > 1.43 ? vec3(0.09, 0.05, 0.045) : vAlto > 0.62 ? vec3(0.11, 0.1, 0.14) : vec3(0.05, 0.03, 0.03);');
+      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = vAlto > 1.6 ? vec3(0.02, 0.015, 0.02) : vAlto > 1.43 ? vec3(0.05, 0.028, 0.026) : vAlto > 0.62 ? vec3(0.07, 0.06, 0.085) : vec3(0.05, 0.03, 0.03);');
   };
   pano.customProgramCacheKey = () => 'finais-alguem';
+  pano.fog = false; // (a névoa da manhã clareava-a: uma silhueta é escura)
   const alguem = makeCorpo(pano);
   alguem.malha.castShadow = true;
   const quem = new THREE.Group();
@@ -191,10 +192,11 @@ export function fazLaFora(H: Casa, dado: Dado, papel: THREE.Texture, miudo: () =
       quem.visible = false; // (daqui ainda não se deve dar por ela)
       // o companheiro, na pedra ao lado dele: olha para ele, e depois para onde ele olha
       H.c.g.add(dado.g);
+      dado.brilho(2); // (à luz do dia, os riscos do rosto têm de se ver)
       const vira = macio(limita((q.t - 5.5) / 0.8, 0, 1));
       dado.g.visible = true;
-      dado.g.scale.setScalar(0.3);
-      dado.g.position.set(1.25, 0.15 + 0.09 * Math.max(0, Math.sin(Math.PI * vira)), 4.3);
+      dado.g.scale.setScalar(0.36);
+      dado.g.position.set(1.15, 0.18 + 0.09 * Math.max(0, Math.sin(Math.PI * vira)), 3.75);
       dado.g.rotation.set(0, entre(Math.PI + 0.45, 0.55, vira), 0);
       dado.olha({ ex: 0, ey: vira > 0.5 ? -1 : -2, by: -2, expr: 'alegria', closed: q.t > 4.8 && q.t < 4.92 });
       const pouco = configStore.get().reduceMotion;
