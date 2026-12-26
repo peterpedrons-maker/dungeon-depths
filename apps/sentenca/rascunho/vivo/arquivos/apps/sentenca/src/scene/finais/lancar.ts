@@ -38,7 +38,7 @@ const final: Final = (cx, palco) => {
     return g;
   });
   // ── a folha e a chave, no chão do Poço ──
-  const folha = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.4, 8, 6).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: papelDela(), side: THREE.DoubleSide, color: 0x8c8c8c, transparent: true })); // (desenhada depois da coluna de luz, que senão lhe lavava a letra)
+  const folha = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.4, 8, 6).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: papelDela(), side: THREE.DoubleSide, color: 0xb0a8b4, transparent: true })); // (desenhada depois da coluna de luz, que senão lhe lavava a letra)
   folha.renderOrder = 6;
   {
     const p = folha.geometry.attributes.position as THREE.BufferAttribute;
@@ -51,7 +51,7 @@ const final: Final = (cx, palco) => {
   folha.receiveShadow = true;
   const chave = fazChave(true);
   chave.scale.setScalar(0.62);
-  chave.position.copy(ali).add(V(-0.35, 0.02, 0.03));
+  chave.position.copy(ali).add(V(-0.38, 0.02, 0.05));
   chave.rotation.y = 1.15;
   O.c.g.add(folha, chave);
   const luzFolha = O.c.kit.light(ali.x + 0.5, 1.9, ali.z + 0.9, 0xe6ecfa, 1.6);
@@ -217,6 +217,7 @@ const final: Final = (cx, palco) => {
       palco: true,
       entra(q) {
         falou = 0;
+        D.c.mostra();
         q.som('dobra');
       },
       quadro(q) {

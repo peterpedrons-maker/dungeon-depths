@@ -2,7 +2,7 @@
 // inteira, e por uma porta de 1,9 m vê-se um cone estreito dela. Aqui, de cada malha da vizinha pergunta-se se a caixa dela toca o cone que sai do olho e passa pelas bocas da
 // passagem (a porta de uma, a entrada da outra). A que não toca não é desenhada NESTE quadro: a camada dela apaga-se enquanto o three escolhe o que desenhar e volta logo a
 // seguir, antes dos mapas de sombra e dos reflexos. Nada na sala muda (nem `visible`, nem a sombra), e o que se mexe é medido onde está em cada quadro.
-// Só para quem está nas salas dos capítulos 5 em diante; por uma passagem sem bocas (um poço) nada se corta.
+// Só para quem está nas salas dos capítulos 5 em diante, e nas que o pedem (`cortaVizinhas`); por uma passagem sem bocas (um poço) nada se corta.
 import * as THREE from 'three';
 import { DH, DW } from '../kit';
 import type { Room } from '../types';
@@ -12,7 +12,7 @@ export interface Boca { x: number; y: number; z: number; dx: number; dz: number 
 // (`janela`: uma abertura de `views`, e a boca é a caixa dela; `varanda`: a porta de uma sala cujo corredor de saída é aberto dos lados)
 export interface Passagem { a: number; b: number; box: THREE.Box3; quando?: () => boolean; bocas?: Boca[]; janela?: boolean; varanda?: Boca }
 
-const F = 0.15; // a folga à volta da boca (m)
+const F = 0.25; // a folga à volta da boca (m)
 const GRAO = 0.8; // e a mais do que não tem tamanho certo: grãos, faíscas, halos
 type Peca = THREE.Mesh | THREE.Points | THREE.Sprite;
 interface Ficha { o: Peca; g: THREE.BufferGeometry; c: THREE.Vector3; e: THREE.Vector3; v: number; solta: boolean }
@@ -122,14 +122,18 @@ export function cortaPelasPortas(cx: { readonly rooms: Room[]; readonly portals:
     if (!reflexo) quadro++;
     olho.setFromMatrixPosition(camera.matrixWorld);
     if (!reflexo) livre = estado.on && cx.mode === 'play' && olho.distanceToSquared(cx.pos) <= 1; // (numa cena com a câmera longe do corpo, nada se corta)
+    if (estado.quais && !reflexo) estado.quais = [];
     if (!livre) return;
     const a = cx.curRoom;
-    if (cx.portals.some((p) => p.a === a && p.varanda && (olho.x - p.varanda.x) * p.varanda.dx + (olho.z - p.varanda.z) * p.varanda.dz > -0.6)) return; // (na varanda)
+    const naVaranda = cx.portals.some((p) => p.a === a && p.varanda && (olho.x - p.varanda.x) * p.varanda.dx + (olho.z - p.varanda.z) * p.varanda.dz > -0.6);
+    const so = (cx.rooms[a]?.chapter ?? 0) < 5 ? (cx.rooms[a]?.cortaVizinhas ?? []) : null;
+    if (so && !so.length) return;
     cx.activeRooms.forEach((i) => {
-      if (i === a || cx.culledRooms.has(i) || (cx.rooms[a]?.chapter ?? 0) < 5) return;
+      if (i === a || cx.culledRooms.has(i) || (so && !so.some((n) => cx.rooms[i].name.endsWith(n)))) return;
       const cs: Cone[][] = [];
       for (const p of cx.portals) {
         if (!((p.a === a && p.b === i) || (p.b === a && p.a === i)) || (p.quando && !p.quando())) continue;
+        if (naVaranda && (p.b === a || p.janela)) return; // (da varanda, a sala de trás e o abismo veem-se pelo ar)
         const k = (p.janela ? [coneDaCaixa(p.box)] : (p.bocas ?? []).map((b) => cone(b, p.a === a ? 1 : -1))).filter((v) => v !== null);
         if (!k.length) return; // (uma passagem sem boca, ou já dentro dela: a sala inteira)
         cs.push(k);

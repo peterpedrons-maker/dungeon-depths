@@ -475,7 +475,7 @@ export function createFrame(cx: FrameCtx) {
     });
   };
   const cortePorta = cortaPelasPortas(cx);
-  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__cortePorta = cortePorta.estado; // (testes: `.on = false` desliga)
+  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__cortePorta = Object.assign(cortePorta.estado, { antes: cortePorta.antes, volta: cortePorta.volta }); // (testes: `.on = false` desliga)
   let stillYaw = 0;
   let stillPitch = 0;
   const PROBE = import.meta.env.DEV ? ((globalThis as Record<string, unknown>).__probe = (globalThis as Record<string, unknown>).__probe ?? []) as Record<string, number | string>[] : null;

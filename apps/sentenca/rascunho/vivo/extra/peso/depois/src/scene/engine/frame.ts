@@ -475,7 +475,7 @@ export function createFrame(cx: FrameCtx) {
     });
   };
   const cortePorta = cortaPelasPortas(cx);
-  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__cortePorta = cortePorta.estado; // (testes: `.on = false` desliga)
+  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__cortePorta = Object.assign(cortePorta.estado, { antes: cortePorta.antes, volta: cortePorta.volta }); // (testes: `.on = false` desliga)
   let stillYaw = 0;
   let stillPitch = 0;
   const PROBE = import.meta.env.DEV ? ((globalThis as Record<string, unknown>).__probe = (globalThis as Record<string, unknown>).__probe ?? []) as Record<string, number | string>[] : null;
@@ -1056,7 +1056,7 @@ export function createFrame(cx: FrameCtx) {
     const toCenter = -1 + 2 * su;
     soapGroup.position.set(
       cx.handX + (-cx.handX - cx.handX) * su + toCenter * kk * 0.15,
-      soapBase.y - cx.painel.kNow() * 0.3 + Math.sin(cx.t * 1.4 + 1.3) * 0.012 + kk * 0.07 + (moving ? Math.sin(cx.bob) * 0.012 : 0) + Math.sin(Math.PI * su) * 0.05,
+      soapBase.y - Math.max(cx.painel.kNow() * 0.3, cx.tool === 'chalk' ? cx.painel.maoK() * 0.45 : 0) + /* (cap. 7, s3: no painel de escrever, o giz sai de cima das covinhas) */ Math.sin(cx.t * 1.4 + 1.3) * 0.012 + kk * 0.07 + (moving ? Math.sin(cx.bob) * 0.012 : 0) + Math.sin(Math.PI * su) * 0.05,
       soapBase.z,
     );
     const sgn = 2 * su - 1; // espelha a inclinação conforme a mão

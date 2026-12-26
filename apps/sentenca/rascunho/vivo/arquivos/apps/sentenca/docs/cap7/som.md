@@ -41,3 +41,8 @@ Uma peça só, com três cores. É a viagem inteira: o tema do jogo no tom de ca
 fica a tocar por baixo dos seguintes. No capítulo 6, silêncio. E depois todos. A cor: Cumprir tem o cravo e desce até ao Lá maior; Absolver tem o coro e vai dar ao Dó; Repetir belisca as cordas
 e vai dar ao Ré. Os créditos duram agora entre 90 e 106 s em qualquer tela (antes iam de 68 s no PC a 116 s no celular), a peça estica ou encolhe para acabar com eles, e **o último acorde só chega com o último glifo**, uma nota por palavra. Quem apressa os créditos ouve o mesmo fecho.
 No secreto: o vento, o dia, um pássaro de vez em quando, e uma vez a harpa sozinha com o tema, que em vez de voltar para baixo sobe.
+
+## 6. Conferido e por conferir
+- **No jogo:** as três salas (cada som soou quando devia, sem erro) e as deixas de Cumprir, Absolver e do secreto, com o pulo e os créditos. Os quatro finais correram inteiros, sem erro, com
+  este som ligado. As deixas de Repetir só foram medidas na faixa gravada fora do navegador (o mesmo motor de som).
+- **Falta:** o ouvido do Pedro; um celular de verdade (os créditos chegam a ter umas 45 notas a soar juntas); voltar a acertar a mão da s3 e qualquer plano cujos tempos mudem.

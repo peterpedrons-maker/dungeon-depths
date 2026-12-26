@@ -166,6 +166,7 @@ export class Kit {
   // o que as tochas de ENFEITE têm de respeitar (DESIGN.md §67): [ponto, distância mínima da chama]. Tochas dos puzzles, lousas e braseiros
   // se registram aqui; as escritas entram sozinhas (kit.inscriptions). No `bake`, a tocha que estiver perto demais desliza pela parede.
   keepClear: [THREE.Vector3, number][] = [];
+  brasasJuntas = false; // (docs/cap6/peso.md) as cinco brasas de cada braseiro num desenho só, nas salas com muitos braseiros
   private poolTex: THREE.Texture | null = null;
   private flicker = true;
   // lively: chamas mais vivas (a luz oscila de verdade e o ponto de luz treme alguns cm: com as luzes de sombra, a sombra dança)

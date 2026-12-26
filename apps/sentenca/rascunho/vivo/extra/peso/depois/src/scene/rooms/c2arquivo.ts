@@ -1473,6 +1473,7 @@ export function buildC2Arquivo(ctx: Ctx): Room {
     // (DESIGN.md §136) a entrada vem da porta alta da Biblioteca (o fim da passarela de cima), não da porta da sala anterior na lista (a s9, que
     // leva ao vão alto): o motor faz o corredor desta ligação, e esta sala é a dona dele
     linkedEntry: true,
+    cortaVizinhas: ['A Biblioteca'], // i18n-ok (das costas da estela, a Biblioteca inteira era desenhada atrás da parede: 738 desenhos; docs/cap6/peso.md)
     links: [{ id: 'bib-arquivo', at: { x: entrance.entry.x, z: entrance.entry.z, dx: 0, dz: 1 }, y: 0, own: true, dress: dressLink }], // (da face de dentro, como os corredores da fila: o corredor cobre a espessura da parede)
     // (a arte, §136.1) pela grade no chão, a Balança do capítulo 1 lá embaixo (a caixa é a boca da grade e o poço)
     views: [{ room: 'A Balança', box: [GRADE.x0, -GRADE.fundo - 0.1, GRADE.z0, GRADE.x1, 0.05, GRADE.z1] }], // i18n-ok (o nome da sala é chave)

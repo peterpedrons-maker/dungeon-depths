@@ -1264,6 +1264,7 @@ export function makeAbismo(kit: Kit, ctx: Ctx, o: AbismoOpts = {}): Abismo {
   const brasas: THREE.MeshLambertMaterial[] = [];
   const chamas: THREE.Sprite[] = [];
   const BRASA = new THREE.Color();
+  kit.brasasJuntas = true;
   nBraz.forEach((c) => {
     const antes = kit.group.children.length;
     const b = makeBrazier(kit, ctx, c.x + 0.12, c.z, false, 0.6, c.y, 1.2, 0.6);
@@ -1274,7 +1275,7 @@ export function makeAbismo(kit: Kit, ctx: Ctx, o: AbismoOpts = {}): Abismo {
     braseiros.push(b);
     for (const m of kit.group.children.slice(antes)) if (m instanceof THREE.Group) m.visible = false; // (a tigela é a de pedra, em `nichoGeo`)
     // (as brasas apagadas têm um resto de vermelho próprio: a 25 m, no violeta, ele caía no vermelho e no rosa DELA na paleta. Frias, não brilham)
-    const brasa = kit.group.children.slice(antes).find((m) => m instanceof THREE.Mesh && m.geometry instanceof THREE.DodecahedronGeometry) as THREE.Mesh;
+    const brasa = kit.group.children.slice(antes).find((m) => m.name === 'brasas') as THREE.Mesh;
     brasas.push(brasa.material as THREE.MeshLambertMaterial);
     BRASA.copy(brasas[brasas.length - 1].emissive);
     luzes.push(e);

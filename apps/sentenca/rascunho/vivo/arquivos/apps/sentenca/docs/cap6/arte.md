@@ -510,3 +510,4 @@ precisa. Nenhuma lâmina mudou de comprimento.
 - **No pé da estela:** duas pilhas baixas de tábuas, em cima do pé dela, com a barreira delas (16 cm; longe da laje e do caminho).
 - **Papéis:** nenhum. O arquivo dos Contáveis é de pedra e madeira; papel, nesta Casa, só o dela.
 - **A passarela da Biblioteca** (`bibGiz.ts`): os 66 cm ao lado da mureta do giz são o único caminho para o Arquivo, por isso não se taparam, alargaram-se: com o Atravessar, a ponta da mureta está partida e a passagem tem 89 cm. Sem a chave, é a de sempre.
+- **O custo:** a peça toda são 22 desenhos. Da balança, 195 a 230 (PC) e 220 (celular). Das costas da estela, 810 a 1.280: uns 740 são da Biblioteca, que o motor desenha quando se olha dali para a entrada. Já era assim na sala publicada, e não se mexeu nisso.

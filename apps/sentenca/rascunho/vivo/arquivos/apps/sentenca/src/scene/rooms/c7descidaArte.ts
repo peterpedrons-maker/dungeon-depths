@@ -436,6 +436,10 @@ export function arteDescida7(kit: Kit, ctx: Ctx, S: Descida7, boxes: Box[], rect
     // o muro dele
     const n = new Monte();
     n.poe(POCO, varre([[I.x[1], -0.6], [I.x[1], 2.95]], PZ0 + 0.02, zT(1.42), 40, { direito: true, liso: true }));
+    // a cinta de pedra no arranque da abóbada, que desce com a escada (e, do lado do muro dele, segue até onde ele acaba)
+    const cinta = (x: number, s: number, z1: number) => n.poe(LAV, varre([[x, 2.98], [x - s * 0.13, 2.94], [x - s * 0.13, 2.8], [x - s * 0.02, 2.7]], PZ0 - 0.3, z1, 1.6));
+    cinta(I.x[0], -1, zT(1) + 0.3);
+    cinta(I.x[1], 1, zT(1.42) + 0.2);
     n.larga(trechos[0]);
   }
   var braseiro!: ReturnType<typeof makeBrazier>; // eslint-disable-line no-var
