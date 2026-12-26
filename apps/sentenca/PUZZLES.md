@@ -3144,7 +3144,7 @@ porta da s6 continua pedindo DIZER, e o segredo do Fio (cap. 1) continua pedindo
 Não é um puzzle: são os finais do jogo. A ficha inteira: `docs/cap7/puzzles.md`. Na parede está VOCÊ CONDENADO e uma casa vazia.
 
 1. Pegue no giz. Escreva à mão livre na casa, ou chegue perto e use «Escrever», que abre a casa para ligar os pontos.
-2. A parede só lê quando ele guarda o giz, sai do painel ou dá um passo atrás.
+2. A parede só lê quando ele **grava**: o botão «Gravar» da lousa (Enter no PC, X no controle), ou a tecla de agir fora dela. Guardar o giz ou dar um passo atrás também valem; sair da lousa, não.
 3. Na casa vazia: **CONFIRMADO** é Cumprir, **NÃO** é Absolver, **DE NOVO** é Repetir.
-4. **O final secreto:** com as 21 gemas e a casa de cima vazia, encoste o giz na pedra lisa, embaixo. Nasce uma fila de casas. Escreva **LANÇAR CASA**, um símbolo em cada: IR, DADO, SALA, MUITOS. Com CONFIRMADO no fim também vale.
+4. **O final secreto:** com as 21 gemas e a casa de cima vazia, duas casas esperam embaixo da frase. Escreva **LANÇAR**: IR na da esquerda, DADO na da direita (a mesma lousa mostra as duas), e «Gravar». LANÇAR CASA (IR, DADO, SALA, MUITOS) também vale, e com CONFIRMADO no fim também vale.
 5. A PERGUNTA chama a mão dela, que a apaga. Tudo o resto desbota, sempre igual.

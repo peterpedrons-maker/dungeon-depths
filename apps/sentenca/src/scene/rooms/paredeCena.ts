@@ -18,7 +18,7 @@ import { leParede } from '../paredeRegra';
 import { CASA_F, CASA_S, casaPontos, covinha, PALAVRA_SIZE, type CasaPontos } from './c4casaPontos';
 import type { C4Mats } from './c4kit';
 import { monteDePo, pedraDaCasa } from './c7paredeArte';
-import type { Box, Ctx, Painel, PainelAlvo } from '../types';
+import type { Interactable, Box, Ctx, Painel, PainelAlvo } from '../types';
 
 const LEX = WORDS as unknown as Parameters<typeof leCasa7>[1];
 const K = CASA7.s / CASA_S; // (as casas daqui são as do capítulo 4, maiores)
@@ -155,6 +155,16 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
       c.mesh.updateMatrixWorld();
       aros[i + 1].position.set(x, y, Z + 0.05);
     });
+  };
+  // COM AS 21 GEMAS duas casas já esperam embaixo, vazias, por baixo da frase (Pedro, 26/12: mais fácil de escrever, e a pedra diz que há onde): são as da palavra que falta. Sem as
+  // 21, nada: a casa de baixo só nasce onde o giz encosta, como sempre
+  let espera = 0;
+  const esperam = () => {
+    espera = GEMS.every((g) => diary.hasGem(g.id)) ? 2 : 0;
+    if (!espera) return;
+    filaX = -0.5 * CASA7.passo;
+    filaY = Y - 0.86;
+    poeFila(espera);
   };
   const cabem = () => Math.min(QUANTAS, Math.floor((C.x1 - 0.1 - F - filaX) / CASA7.passo) + 1);
 
@@ -351,6 +361,7 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
     halos.forEach((m) => (m.opacity = 0));
     limpa();
     poeFila(0);
+    esperam();
     fase = 'livre';
     cena = null;
     pend = false;
@@ -392,50 +403,83 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
     mao.fecha(covinha(c, 2), primeira, { apaga: (v) => ((u = v), pinta()), fala: () => pensamento(C7_PAREDE.mao, 'pergunta7') }, fim);
   };
 
+  // ══ GRAVAR ══ (Pedro, 26/12: «escreve, e confirma»; em nenhuma outra sala se guarda o giz para valer) dentro da lousa, um botão; fora dela, a tecla de agir. Guardar o giz ou dar um
+  // passo atrás continuam a valer; só sair da lousa, não: quem volta atrás não respondeu
+  const GRAVAR = T('Gravar', 'Carve', 'Grabar');
+  let gravou = false;
+  const gravar: Interactable = {
+    pos: V(0, 1.3, Z),
+    r: 4.5,
+    depois: true,
+    label: GRAVAR,
+    enabled: () => fase === 'livre' && aberta < 0 && pend && !ctx.chalk.riscando && ctx.chalk.naMao && lidas.some(Boolean),
+    use: () => void (gravou = true),
+  };
+
   // ══ LIGAR OS PONTOS ══ a lousa-painel de cada casa: no PC, no toque e no controle, sem mira fina
   let aberta = -1;
-  let lig: Ligado = { linhas: [], pontos: [], lados: [], de: -1 };
+  const NADA_LIGADO: Ligado = { linhas: [], pontos: [], lados: [], de: -1 };
+  const ligs: Ligado[] = casas.map(() => NADA_LIGADO);
+  let vis: number[] = []; // as casas na lousa aberta: a de cima sozinha; as de baixo, todas as que houver, numa lousa só
+  let mexe = 0; // a casa em que o giz está
   const marca = solta(new THREE.Mesh(new THREE.RingGeometry(0.03, 0.042, 4), new THREE.MeshBasicMaterial({ color: FRIO, transparent: true, opacity: 0.9, depthWrite: false })));
   marca.visible = false;
+  const trezes: (() => PainelAlvo[])[] = [];
+  const covs: ((k: number) => THREE.Vector3)[] = [];
   casas.forEach((c, i) => {
     const n = V(0, 0, 1);
     const cov = (k: number) => V(c.c.x + ((k % 3) - 1) * CASA7.s, c.c.y + (1 - Math.floor(k / 3)) * CASA7.s, c.c.z);
     const lado = (k: number) => V(c.c.x + [0, F, 0, -F][k], c.c.y + [F, 0, -F, 0][k], c.c.z);
     // (sempre os mesmos treze: o motor procura o alvo tocado nesta lista; só o lugar deles muda, com a casa)
     const treze: PainelAlvo[] = Array.from({ length: 13 }, () => ({ p: V(0, 0, 0), n }));
-    const alvos = () => (treze.forEach((a, k) => a.p.copy(k < 9 ? cov(k) : lado(k - 9))), treze);
+    trezes.push(() => (treze.forEach((a, k) => a.p.copy(k < 9 ? cov(k) : lado(k - 9))), treze));
+    covs.push(cov);
+    const naLousa = () => (aberta === i ? vis : i ? Array.from({ length: nascidas }, (_, k) => k + 1) : [0]);
     const painel: Painel = {
-      center: (out) => out.copy(c.c),
+      center: (out) => {
+        const v = naLousa();
+        return out.copy(casas[v[0]].c).add(casas[v[v.length - 1]].c).multiplyScalar(0.5);
+      },
       normal: n,
       span: F + 0.12,
+      get largura() {
+        const v = naLousa();
+        return v.length > 1 ? (casas[v[v.length - 1]].c.x - casas[v[0]].c.x) / 2 + F + 0.1 : undefined;
+      },
       pick: 0.09,
-      alvos,
-      ativo: () => fase === 'livre' && (i === 0 || i <= nascidas) && (ctx.chalk.naMao || aberta === i),
+      alvos: () => naLousa().flatMap((k) => trezes[k]()),
+      // (com um símbolo já feito, a ação à mão passa a ser «Gravar», e a casa não se volta a abrir; com o dado na mão também se abre: a lousa pega no giz)
+      ativo: () => fase === 'livre' && (aberta === i || ((i === 0 || i <= nascidas) && !lidas[i])),
       giz: true,
       maoFora: true,
       aberto(on) {
+        vis = on ? naLousa() : [];
         aberta = on ? i : -1;
         marca.visible = false;
-        if (on) lig = doGiz(pontos(c), LEX);
+        if (on) for (const k of vis) ligs[k] = doGiz(pontos(casas[k]), LEX);
         else {
           rev = ctx.chalk.revision;
           leTudo();
           segue();
-          // (sair do painel é tirar a mão da pedra; mas embaixo a frase são várias casas, cada uma com o seu painel: aí a parede espera que ele guarde o giz ou dê um passo atrás)
-          if (i === 0) baixou = true;
         }
       },
-      toque(k) {
-        const n0 = lig.linhas.length;
-        lig = toca(lig, k);
-        som(lig.linhas.length > n0 ? 'c7traco' : 'c5gizPonto', c.c, 0.9);
-        ctx.chalk.clear(c.mesh);
-        ctx.chalk.poe(c.mesh, traca(lig).map(([u, v]) => V(c.c.x + u, c.c.y + v, c.c.z)), n);
+      toque(t) {
+        const j = vis[Math.floor(t / 13)];
+        if (j === undefined) return;
+        const d = casas[j];
+        if (j !== mexe) ligs[mexe] = { ...ligs[mexe], de: -1 }; // (mudou de casa: o giz levanta-se)
+        mexe = j;
+        const n0 = ligs[j].linhas.length;
+        const lig = (ligs[j] = toca(ligs[j], t % 13));
+        som(lig.linhas.length > n0 ? 'c7traco' : 'c5gizPonto', d.c, 0.9);
+        ctx.chalk.clear(d.mesh);
+        ctx.chalk.poe(d.mesh, traca(lig).map(([u, v]) => V(d.c.x + u, d.c.y + v, d.c.z)), n);
         marca.visible = lig.de >= 0;
-        if (lig.de >= 0) marca.position.copy(cov(lig.de)).setZ(Z + 0.055);
+        if (lig.de >= 0) marca.position.copy(covs[j](lig.de)).setZ(Z + 0.055);
       },
+      grava: () => gravar.use(),
       rotulo: T('Escrever', 'Write', 'Escribir'),
-      dica: { pc: T('Clique num ponto', 'Click a dot', 'Haz clic en un punto'), toque: T('Toque num ponto', 'Tap a dot', 'Toca un punto') },
+      dica: { pc: T('Clique num ponto', 'Click a dot', 'Haz clic en un punto'), toque: T('Toque num ponto', 'Tap a dot', 'Toca un punto'), grava: GRAVAR },
     };
     c.mesh.userData.painel = painel;
   });
@@ -463,7 +507,7 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
     if (!nascidas) return;
     let u = 0;
     lidas.forEach((q, i) => i > 0 && q !== null && (u = i));
-    const n = Math.min(cabem(), u + 1);
+    const n = Math.max(espera, Math.min(cabem(), u + 1));
     if (n !== nascidas) poeFila(n);
   };
   const update = (dt: number) => {
@@ -471,6 +515,16 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
     if (aqui && !entrou) {
       entrou = true;
       ctx.milestone('parede7');
+      esperam();
+      // (?cap7=1&ir=paredelisa&fim=conf|nao|denovo|lancar: o link de teste que vai direto ao filme de um final)
+      const Q = new URLSearchParams(location.search);
+      const ja = Q.get('ir') ? (Q.get('fim') as FimId | null) : null;
+      if (ja && ['conf', 'nao', 'denovo', 'lancar'].includes(ja)) {
+        fase = 'fim';
+        ctx.fimVem?.(ja);
+        ctx.fim?.(ja);
+        return;
+      }
     }
     // saiu com a frase a meio, ou com ela a ser lida: desbota atrás dele
     if (naSala && !aqui && fase !== 'fim') {
@@ -510,7 +564,7 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
       }
       // a primeira vez que o giz encosta embaixo: o toque vira a casa (o risco pára ali; o próximo já é dentro dela)
       const vazia = lidas.slice(1).every((q) => q === null) && fila.slice(0, nascidas).every((c) => !ctx.chalk.dotsOn(c.mesh).length);
-      const p = vazia ? ctx.chalk.dotsOn(pedra).find((d) => d.y < ZONA) : undefined;
+      const p = vazia && !espera ? ctx.chalk.dotsOn(pedra).find((d) => d.y < ZONA) : undefined;
       if (p) {
         ctx.chalk.larga();
         ctx.chalk.clear(pedra);
@@ -538,7 +592,8 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
     // baixou o giz, ou afastou-se um passo: a parede lê
     if (!ctx.chalk.naMao && aberta < 0) baixou = true;
     if (ctx.chalk.riscando) baixou = false;
-    if (pend && !para && aberta < 0 && !ctx.chalk.riscando && (baixou || dist > dRisco + 0.8)) {
+    if (pend && !para && aberta < 0 && !ctx.chalk.riscando && (gravou || baixou || dist > dRisco + 0.8)) {
+      gravou = false;
       leTudo();
       rev = ctx.chalk.revision;
       if (!haGiz()) return void (pend = false);
@@ -546,7 +601,7 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
       cena = parede();
       cena.next(0);
     }
-    if (!pend) baixou = false;
+    if (!pend) baixou = gravou = false;
   };
   const reset = () => {
     mao.para();
@@ -555,10 +610,10 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
 
   if (import.meta.env.DEV)
     (window as unknown as Record<string, unknown>).__c7parede = () => ({
-      fase, ultimo, maos, tempos, lidas: [...lidas], nascidas, soltos, pend, aberta, lig, graos: graos.length, halos: halos.map((m) => +m.opacity.toFixed(2)), gemas: gemas(),
+      fase, ultimo, maos, tempos, lidas: [...lidas], nascidas, soltos, pend, aberta, vis, ligs: vis.map((k) => ligs[k]), graos: graos.length, halos: halos.map((m) => +m.opacity.toFixed(2)), gemas: gemas(),
       casas: casas.slice(0, nascidas + 1).map((c) => [c.c.x, c.c.y, c.c.z]), casa7: CASA7,
     });
-  return { update, reset, pedra, frase };
+  return { update, reset, pedra, frase, gravar };
 }
 const simbolosDe = (id: string): number => {
   const w = (WORDS as unknown as { id: string; g?: unknown; c?: string[] }[]).find((q) => q.id === id)!;

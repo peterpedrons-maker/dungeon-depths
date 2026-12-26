@@ -72,7 +72,7 @@ export function buildC7Parede(ctx: Ctx): Room {
     eco: true,
     nao: true,
     riscaveis: () => [],
-    interactables: [],
+    interactables: [cena.gravar],
     rects: () => [...rects, ...kit.rects, ...entrance.rects()],
     clampDie(p, v, k, R) {
       const bb = (axis: 'x' | 'y' | 'z', at: number, sgn: 1 | -1) => {

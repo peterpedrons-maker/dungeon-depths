@@ -3,6 +3,9 @@
 > 26/12, atrás de `?cap7=1` (`?cap7=1&ir=paredelisa`). Os textos: `docs/cap7/textos.md` §4 e §5 (do `narrador`); a planta: `docs/cap7/planta.md`. As provas: `node tools/verify_c7_parede.mjs` (a regra, a sorte e a
 > legibilidade) e, no navegador, `tools/verify_c7_jogo.mjs --so <caso>`. As salas 1 e 2 (a Descida, o Juiz) não têm puzzle.
 
+> **26/12, pedido do Pedro («esse monte de passo é muita coisa»):** o final secreto passou de quatro símbolos (LANÇAR CASA) para dois (LANÇAR), e com as 21 gemas duas casas já esperam embaixo da frase, vazias; sem
+> as 21 a pedra continua lisa. Onde este documento diz LANÇAR CASA, leia-se LANÇAR, com CASA ou sem ela. O teste: `verify_c7_jogo --so lousa|lancar|rato`. Links que vão direto ao filme: `?cap7=1&ir=paredelisa&fim=conf|nao|denovo|lancar`.
+
 ## 1. A sala 3 · «De Cara para a Parede»
 Não é um puzzle: é a pergunta do jogo. Não há resposta certa nem errada entre as três da casa de cima, e nada na sala diz que há uma quarta embaixo.
 
@@ -14,7 +17,7 @@ Em cima: VOCÊ CONDENADO e uma casa vazia. Escreve-se com o giz e guarda-se o gi
 | CONFIRMADO | na casa vazia | Cumprir (`conf`) |
 | NÃO | na casa vazia | Absolver (`nao`) |
 | DE NOVO | na casa vazia | Repetir (`denovo`) |
-| LANÇAR CASA (IR, DADO, SALA, MUITOS), com ou sem CONFIRMADO no fim | embaixo, com a casa de cima vazia e as 21 gemas | o secreto (`lancar`) |
+| LANÇAR (IR, DADO), com ou sem CONFIRMADO no fim; LANÇAR CASA também vale | embaixo, com a casa de cima vazia e as 21 gemas | o secreto (`lancar`) |
 | PERGUNTA, sozinha ou dentro de outra palavra | em qualquer casa | nenhum: a mão dela desce antes de a parede ler |
 | qualquer outra coisa | | desbota |
 
@@ -30,9 +33,10 @@ Em cima: VOCÊ CONDENADO e uma casa vazia. Escreve-se com o giz e guarda-se o gi
 
 ### 1.3 Escrever sem mira fina
 - À mão livre (rato, dedo, controle), ou na lousa-painel («Escrever»): toca-se numa covinha e noutra e nasce a linha; duas vezes na mesma, o ponto cheio; num lado, o lado. Repetir tira.
-- Sair da lousa da casa de cima faz a parede ler; sair de uma de baixo não (a frase são várias casas): ela lê quando ele guarda o giz ou dá um passo atrás. Prova: `verify_c7_jogo --so lousa`.
+- **«Gravar» (Pedro, 26/12):** é o que faz a parede ler. Na lousa, um botão (Enter no PC, X no controle); fora dela, a tecla de agir, quando há um símbolo feito e a mira não está numa casa vazia. Guardar o giz ou
+  dar um passo atrás também valem; sair da lousa («Voltar», E), não. Prova: `verify_c7_jogo --so nao|denovo|lousa`.
 - Embaixo, onde o giz encosta nasce uma casa e o risco pára ali; há sempre mais uma à frente da última escrita, até 12.
-- A parede só lê com o giz fora da mão. O aro fraco de uma casa diz que ali se lê um símbolo, qualquer um.
+- A parede só lê quando ele grava (ou guarda o giz, ou se afasta). O aro fraco de uma casa diz que ali se lê um símbolo, qualquer um.
 - `src/scene/paredeMedidas.js`: a casa é maior que a do capítulo 4 (passo de 0,17 m), e há dois leitores, o de sempre e um tolerante, que ajeita o desenho inteiro e o compara com cada símbolo.
 
 ### 1.4 O que foi medido

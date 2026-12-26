@@ -14147,3 +14147,15 @@ planos que existem e vêm os créditos. A parede dos finais usa as mesmas funç�
 
 ### A mureta a 2,1 m e o braço de verdade (26/12, pedido do Pedro)
 A 3,1 m, o braço dele tinha de esticar para chegar à casa. A mureta desceu até ele alcançar com o corpo aprovado, debruçado. Regra do projeto: nenhum corpo estica (`CLAUDE.md`).
+
+## 309. «Gravar», e o final secreto em dois símbolos (26/12, pedido do Pedro)
+- **O que ele disse:** «esse monte de passo é muita coisa, mesmo para um final secreto»; e, do giz: «você já ensinou alguma vez que ele tem que guardar o giz para que seja validado? Poderia ser: escreve, aí confirma, gravar». Não: nenhuma
+  sala o ensinava. Era uma regra só da parede lisa, e uma mecânica escondida.
+- **Gravar:** com um símbolo feito, a ação à mão passa a ser «Gravar». Na lousa é um botão (o toque, o clique, Enter, X no controle); fora dela, a tecla de agir. Guardar o giz ou dar um passo atrás continuam a valer. Sair da lousa deixou de
+  responder: quem volta atrás não respondeu. A proteção contra a escolha sem querer fica (BOATO e CONFIRMADO diferem por um ponto). No motor: `Painel.grava`, `PainelDica.grava` e `Interactable.depois` (`types.ts`).
+- **O secreto:** escreve-se LANÇAR (IR, DADO), que é a ordem inteira: na sala só há uma coisa para lançar. LANÇAR CASA continua a valer. Com as 21 gemas, duas casas já esperam embaixo da frase; sem elas, a pedra é lisa e a mesma frase desbota.
+  A sorte: 1 em 14 641 com dois símbolos ao acaso, e só depois das 21.
+- **Uma lousa só:** as casas de baixo abrem-se juntas, e o giz passa de uma à outra. Antes era sair e entrar em cada uma.
+- **No celular a lousa não abria** (26/12, Pedro). Com o giz na mão, a tela não tinha botão de agir: os botões eram só do dado. E tocar na lousa riscava. Agora tocar na lousa abre-a, em todas as salas (`input.ts`, `naLousa`): o toque curto e parado
+  abre; quem arrasta ou segura risca, desde o ponto em que encostou. O aviso de ação também é um botão no toque, e o AGIR aparece com o giz. A lousa de escrever abre-se com qualquer mão e põe o giz nela (`painel.ts`, `enter`). O teste antigo chamava a
+  função em vez de tocar na tela, e por isso passava: `verify_c7_jogo --so denovo` toca agora sempre na tela.

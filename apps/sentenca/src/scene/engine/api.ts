@@ -62,6 +62,7 @@ export interface SceneApi {
   toTitle(): void; // salva e volta à tela inicial
   saveNow(): void; // salva agora (pausa, sair)
   lock(): void;
+  painelGrava(): void; // (cap. 7, s3) o botão «Gravar» da lousa de escrever
   painelSair(): void; // (§184, ?painel=1) sai da lousa-painel (o botão de voltar no celular) // (PC) captura o mouse de novo (precisa de um clique ou tecla)
   // (teste de desempenho, ?bench=1) os nomes das salas; pôr a câmera na entrada da sala i, girada `yaw` (radianos, a partir do olhar de
   // entrada) e inclinada `pitch`; null solta a câmera. E a resolução interna (linhas desenhadas)

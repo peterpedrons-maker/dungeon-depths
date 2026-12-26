@@ -33,6 +33,7 @@ export interface InputCtx {
   readonly lookLocked: () => boolean;
   readonly mode: 'title' | 'play' | 'load';
   readonly opts: SceneOptions;
+  readonly hudQuiet: () => boolean;
   readonly painel: import('./painel').PainelApi; // (§184, ?painel=1) a lousa-painel: o toque escolhe a casa, o olhar fica parado
   pitch: number;
   readonly place: () => void;
@@ -62,6 +63,11 @@ export function createInput(cx: InputCtx) {
   const keys = START_KEYS;
   const onKeyDown = (e: KeyboardEvent) => {
     if (ui.blocked() || cx.book.isOut() || cx.quizPh !== 'idle') return;
+    // (cap. 7, s3) Enter: «Gravar», na lousa de escrever
+    if (e.key === 'Enter' && cx.painel.painelAny()) {
+      if (!e.repeat && cx.painel.grava()) requestLock();
+      return;
+    }
     const k = config.translate(e.key.toLowerCase()); // teclas remapeadas nas configurações → a tecla padrão da ação
     if (!k) return;
     keys.add(k);
@@ -189,6 +195,23 @@ export function createInput(cx: InputCtx) {
       /* ponteiro já não está ativo: segue sem captura */
     }
   };
+  // (26/12, Pedro: «no celular, clicar na lousa para ativar ela não funciona») TOCAR NA LOUSA abre-a, com o dado ou com o giz na mão. Com o giz, o mesmo dedo também risca: o toque
+  // curto e parado abre; quem arrasta, ou segura, risca, desde o ponto em que encostou
+  let naLousa: { id: number; x: number; y: number; t: number; c: NonNullable<ReturnType<typeof cx.painel.candidate>>; risca: PointerEvent | null } | null = null;
+  const dedoNdc = new THREE.Vector2();
+  const riscaDaqui = (e: PointerEvent) => {
+    cx.brush.active = true;
+    cx.brush.erase = false;
+    cx.brush.id = e.pointerId;
+    cx.brush.mouse = false;
+    setBrushNdc(e);
+    cx.chalk.beginStroke();
+  };
+  const comecaRisco = () => {
+    if (!naLousa?.risca) return;
+    if (!cx.brush.active && cx.tool === 'chalk' && !cx.busy() && !cx.painel.painelAny()) riscaDaqui(naLousa.risca);
+    naLousa = null;
+  };
   const onDown = (e: PointerEvent) => {
     if (cx.painel.painelAny()) {
       // (§184) na lousa-painel o mouse fica solto: o clique (botão esquerdo) ou o toque escolhe a casa; o botão direito sai
@@ -219,6 +242,19 @@ export function createInput(cx: InputCtx) {
     }
     const rect = cx.canvas.getBoundingClientRect();
     const rx = (e.clientX - rect.left) / rect.width;
+    if (!mouse && !naLousa && !cx.brush.active && !cx.lookLocked() && !cx.hudQuiet()) {
+      dedoNdc.set(rx * 2 - 1, 1 - ((e.clientY - rect.top) / rect.height) * 2);
+      const c = cx.painel.candidate(dedoNdc);
+      if (c) {
+        const risca = cx.tool === 'chalk' && cx.chalkMode === 'draw' && rx < LOOK_EDGE && !(rx < 0.42 && stickId === -1);
+        const eu = (naLousa = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), c, risca: risca ? e : null });
+        if (risca) {
+          window.setTimeout(() => naLousa === eu && comecaRisco(), 260);
+          capture(e.pointerId);
+          return;
+        }
+      }
+    }
     if (!mouse && rx < 0.42 && stickId === -1) {
       stickId = e.pointerId;
       stickOx = e.clientX;
@@ -257,6 +293,10 @@ export function createInput(cx: InputCtx) {
       cx.painel.hover(e.clientX, e.clientY); // (§184: a mãozinha do cursor sobre uma casa; o olhar fica parado)
       return;
     }
+    if (naLousa?.id === e.pointerId && Math.hypot(e.clientX - naLousa.x, e.clientY - naLousa.y) > 7) {
+      if (naLousa.risca) return comecaRisco(); // (o ponto onde encostou; o movimento seguinte leva o traço)
+      naLousa = null;
+    }
     if (cx.lookLocked() && e.pointerId !== cx.brush.id) {
       // cena (abertura, o dado falando, o caderno achado): o olhar não se mexe
     } else if (e.pointerType === 'mouse' && locked()) {
@@ -286,6 +326,8 @@ export function createInput(cx: InputCtx) {
     }
   };
   const onUp = (e: PointerEvent) => {
+    const l = naLousa?.id === e.pointerId ? naLousa : null;
+    if (l) naLousa = null;
     if (e.pointerId === cx.brush.id && cx.brush.active) {
       const mouseBtn = e.pointerType === 'mouse' && e.type === 'pointerup';
       if (!mouseBtn || (cx.brush.erase ? e.button === 2 : e.button === 0)) {
@@ -305,6 +347,7 @@ export function createInput(cx: InputCtx) {
       cx.stickY = 0;
       emitStick(false);
     }
+    if (l && e.type === 'pointerup' && performance.now() - l.t < 400 && !cx.busy() && !cx.painel.painelAny() && l.c.p.ativo()) cx.painel.enter(l.c);
   };
   const onContext = (e: Event) => e.preventDefault();
   cx.canvas.addEventListener('contextmenu', onContext);
@@ -355,6 +398,7 @@ export function createInput(cx: InputCtx) {
       else if (rep) return;
       else if (b === 'a' || b === 'rt') cx.painel.padPick();
       else if (b === 'b' || b === 'menu') cx.painel.exit();
+      else if (b === 'x') cx.painel.grava();
       else if (b === 'lb') turn(-1);
       else if (b === 'rb') turn(1);
       return;

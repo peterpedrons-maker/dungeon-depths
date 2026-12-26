@@ -140,7 +140,7 @@ const CASOS = {
     ok(await j.ate(...fimDe('conf')), 'o final CUMPRIR começa');
     await j.cx.close();
   },
-  // NÃO, na lousa-painel, com o mouse; sair do painel é baixar o giz
+  // NÃO, na lousa-painel, com o mouse: sair dela não responde; «Gravar», fora dela, sim
   async nao() {
     const j = await abre();
     await j.giz(true);
@@ -162,7 +162,12 @@ const CASOS = {
     await j.foto('nao_painel');
     ok((await j.est()).fase === 'livre', 'com o painel aberto, a parede espera');
     await j.page.keyboard.press('e');
-    ok(await j.ate(...fimDe('nao')), 'fechado o painel, a parede lê, e o final ABSOLVER começa');
+    await j.ate(() => window.__c7parede().aberta === -1);
+    await j.page.waitForTimeout(3000);
+    ok((await j.est()).fase === 'livre', 'sair da lousa não responde: a parede espera');
+    ok(await j.ate(() => window.__mdd.hud().prompt === 'Gravar', null, 60000), 'o aviso passa a «Gravar»');
+    await j.page.keyboard.press('e');
+    ok(await j.ate(...fimDe('nao')), 'gravado, a parede lê, e o final ABSOLVER começa');
     await j.cx.close();
   },
   // DE NOVO, no painel com o controle; e no painel com o dedo
@@ -202,39 +207,69 @@ const CASOS = {
         };
         for (const k of passos) await foco(k), await bt(0);
         const leu = await j.ate(() => window.__c7parede().lidas[0] === 'denovo', null, 120000);
-        ok(leu, 'controle: com o direcional e A, a casa lê DE NOVO' + (leu ? '' : ' ' + JSON.stringify((await j.est()).lig)));
-        await bt(1); // B: sai
+        ok(leu, 'controle: com o direcional e A, a casa lê DE NOVO' + (leu ? '' : ' ' + JSON.stringify((await j.est()).ligs)));
+        await bt(2); // X: grava
       } else {
-        await j.giz(true);
+        // (Pedro, 26/12: «no celular, clicar na lousa para ativar ela não funciona»: aqui toca-se SEMPRE na tela, nunca na função) o botão, o próprio aviso e a lousa, com o giz e com o dado
+        const aberta = () => j.ate(() => window.__c7parede().aberta === 0 && window.__mdd.painel().k >= 1, null, 120000);
+        const sai = async () => {
+          const v = await j.page.locator('.touchbtns button[aria-label="Voltar"]').first().boundingBox({ timeout: 60000 });
+          await j.page.touchscreen.tap(v.x + v.width / 2, v.y + v.height / 2);
+          await j.ate(() => window.__c7parede().aberta === -1 && !window.__mdd.painel().k);
+        };
+        const noMeio = async (sel) => {
+          const v = await j.page.locator(sel).first().boundingBox({ timeout: 60000 });
+          await j.page.touchscreen.tap(v.x + v.width / 2, v.y + v.height / 2);
+        };
         await j.vai(c[0], c[1]);
+        await j.quadros(6);
+        const { width: W, height: H } = j.page.viewportSize();
+        const naLousa = async () => {
+          const [[x, y]] = await j.ndc([[c[0] + 0.05, c[1] - 0.05]]);
+          await j.page.touchscreen.tap(((x + 1) / 2) * W, ((1 - y) / 2) * H);
+        };
+        await naLousa();
+        ok(await aberta(), 'toque: com o dado na mão, tocar na lousa abre-a');
+        ok((await j.page.evaluate(() => window.__mdd.state().tool)) === 'chalk', 'e o giz vem à mão');
+        await sai();
         await j.aviso();
-        await j.page.evaluate(() => window.__mdd.act());
-        ok(await j.ate(() => window.__c7parede().aberta === 0, null, 120000), 'toque: AGIR abre a lousa-painel');
-        await j.ate(() => window.__mdd.painel().k >= 1);
+        await naLousa();
+        ok(await aberta(), 'toque: com o giz na mão, tocar na lousa abre-a');
+        ok((await j.est()).ligs[0].linhas.length + (await j.est()).ligs[0].pontos.length === 0, 'e o toque não deixou risco nenhum');
+        await sai();
+        await j.aviso();
+        await j.foto('toque_aviso');
+        await noMeio('.touchbtns button.main');
+        ok(await aberta(), 'toque: com o giz na mão, o botão AGIR abre a lousa');
+        await sai();
+        await j.aviso();
+        await noMeio('.prompt');
+        ok(await aberta(), 'toque: o próprio aviso «Escrever» também');
         for (const k of passos) {
           await j.page.touchscreen.tap(...(await j.page.evaluate((k) => window.__mdd.painel().tela(k), k)));
           await j.quadros(4);
         }
         await j.foto('denovo_toque');
         const leu = await j.ate(() => window.__c7parede().lidas[0] === 'denovo', null, 120000);
-        ok(leu, 'toque: com o dedo, a casa lê DE NOVO' + (leu ? '' : ' ' + JSON.stringify((await j.est()).lig)));
-        const v = await j.page.locator('button.main[aria-label]').first().boundingBox({ timeout: 60000 }); // («Voltar»)
+        ok(leu, 'toque: com o dedo, a casa lê DE NOVO' + (leu ? '' : ' ' + JSON.stringify((await j.est()).ligs)));
+        const v = await j.page.locator('.touchbtns button[aria-label="Gravar"]').first().boundingBox({ timeout: 60000 });
         await j.page.touchscreen.tap(v.x + v.width / 2, v.y + v.height / 2);
       }
-      ok(await j.ate(...fimDe('denovo')), `${como}: fechado o painel, o final REPETIR começa`);
+      ok(await j.ate(...fimDe('denovo')), `${como}: «Gravar», e o final REPETIR começa`);
       await j.cx.close();
     }
   },
-  // LANÇAR CASA (e com CONFIRMADO por hábito), com as 21; e sem uma delas, desbota
+  // LANÇAR CASA (e com CONFIRMADO por hábito), com as 21; e LANÇAR sem uma delas, desbota
   async lancar() {
-    for (const [n, frase, quer] of [[GEMAS.length - 1, ['ir', 'dado', 'sala', 'muitos'], 'desbota'], [GEMAS.length, ['ir', 'dado', 'sala', 'muitos', 'conf'], 'lancar']]) {
+    for (const [n, frase, quer] of [[GEMAS.length - 1, ['ir', 'dado'], 'desbota'], [GEMAS.length, ['ir', 'dado', 'sala', 'muitos', 'conf'], 'lancar']]) {
       const j = await abre({ gemas: GEMAS.slice(0, n) });
       await j.giz(true);
-      ok(await j.encosta(-1.7, 0.7), 'onde o giz encosta, nasce uma casa');
+      if (n < GEMAS.length) ok((await j.est()).nascidas === 0 && (await j.encosta(-1.7, 0.7)), 'sem as 21, a pedra de baixo é lisa; onde o giz encosta, nasce uma casa');
+      else ok((await j.est()).nascidas === 2, 'com as 21, duas casas já esperam embaixo');
       for (let k = 0; k < frase.length; k++) {
         await j.risca(k + 1, frase[k]);
         const q = await j.est();
-        if (!ok(q.lidas[k + 1] === frase[k] && q.nascidas === k + 2, `a casa ${k + 1} lê ${frase[k]}, e há mais uma à frente (${q.nascidas})`)) console.log(JSON.stringify(q.lidas), q.soltos);
+        if (!ok(q.lidas[k + 1] === frase[k] && q.nascidas === Math.max(k + 2, n < GEMAS.length ? 0 : 2), `a casa ${k + 1} lê ${frase[k]}, e há mais uma à frente (${q.nascidas})`)) console.log(JSON.stringify(q.lidas), q.soltos);
       }
       await j.vai(0, 1.1, 3);
       await j.page.waitForTimeout(400);
@@ -377,44 +412,48 @@ const CASOS = {
     ok(await j.ate(...fimDe('conf')), 'guardado o giz, no botão dele: a parede lê, e o final começa');
     await j.cx.close();
   },
-  // LANÇAR CASA casa a casa na lousa-painel, com o link que dá as 21 (&gemas=21): sair de uma lousa de baixo não faz a parede ler o que ainda está a meio
+  // LANÇAR casa a casa na lousa-painel, com o link que dá as 21 (&gemas=21): sair de uma lousa de baixo não faz a parede ler o que ainda está a meio
   async lousa() {
     const j = await abre({ link: '&gemas=21' });
     ok((await j.est()).gemas === true, 'o link dá as 21 gemas');
     await j.giz(true);
-    ok(await j.encosta(-1.7, 0.7), 'onde o giz encosta, nasce uma casa');
+    ok((await j.est()).nascidas === 2, 'duas casas já esperam embaixo');
     const L = [9, 10, 11, 12];
     const dois = (l) => l.flatMap((k) => [k, k]);
-    const passos = [['ir', [3, 1, 5, 5, 1, 7]], ['dado', [...L, ...dois([0, 2, 4, 6, 8])]], ['sala', [...L, 0, 2, 8, 6, 0]], ['muitos', dois([2, 5])]];
+    const passos = [['ir', [3, 1, 5, 5, 1, 7]], ['dado', [...L, ...dois([0, 2, 4, 6, 8])]]];
+    // uma lousa só, com as duas casas: abre-se por qualquer uma, e o giz passa de uma à outra
+    const c = (await j.est()).casas[2];
+    await j.vai(c[0], c[1]);
+    await j.aviso();
+    await j.page.keyboard.press('e');
+    if (!ok(await j.ate(() => window.__c7parede().aberta === 2 && window.__c7parede().vis.join() === '1,2'), 'E abre a lousa com as duas casas')) return void console.log(JSON.stringify(await j.est()));
+    await j.ate(() => window.__mdd.painel().k >= 1);
+    const toca = async (n, k) => {
+      const p = await j.page.evaluate((k) => window.__mdd.painel().tela(k), n * 13 + k);
+      if (!(p[0] > 8 && p[1] > 8 && p[0] < j.page.viewportSize().width - 8 && p[1] < j.page.viewportSize().height - 8)) ok(false, `o ponto ${k} da casa ${n + 1} cabe na tela (${p.map(Math.round)})`);
+      await j.page.mouse.click(...p);
+      await j.quadros(3);
+    };
     for (const [n, [id, ks]] of passos.entries()) {
-      const c = (await j.est()).casas[n + 1];
-      await j.vai(c[0], c[1]);
-      await j.aviso();
-      await j.page.keyboard.press('e');
-      if (!ok(await j.ate((k) => window.__c7parede().aberta === k, n + 1), `E abre a lousa da casa ${n + 1}`)) return void console.log(JSON.stringify(await j.est()));
-      await j.ate(() => window.__mdd.painel().k >= 1);
-      for (const k of ks) {
-        await j.page.mouse.click(...(await j.page.evaluate((k) => window.__mdd.painel().tela(k), k)));
-        await j.quadros(4);
-      }
+      for (const k of ks) await toca(n, k);
       const leu = await j.ate(([k, id]) => window.__c7parede().lidas[k] === id, [n + 1, id], 20000);
-      ok(leu, `a casa ${n + 1} lê ${id}` + (leu ? '' : ' ' + JSON.stringify((await j.est()).lig)));
-      if (n === 1) await j.foto('lousa_painel');
-      await j.page.keyboard.press('e');
-      await j.ate(() => window.__c7parede().aberta === -1);
-      await j.page.waitForTimeout(2500);
-      ok((await j.est()).fase === 'livre', 'fechada a lousa, a parede espera pelo resto');
+      ok(leu, `a casa ${n + 1} lê ${id}` + (leu ? '' : ' ' + JSON.stringify((await j.est()).ligs)));
     }
-    await j.vai(0, 1.1, 3);
-    await j.quadros(4);
+    await j.foto('lousa_painel');
+    // sair e voltar não perde nada nem responde
+    await j.page.keyboard.press('e');
+    await j.ate(() => window.__c7parede().aberta === -1);
+    await j.page.waitForTimeout(2500);
+    ok((await j.est()).fase === 'livre' && (await j.est()).lidas.slice(1, 3).join() === 'ir,dado', 'fechada a lousa, a parede espera, com as duas palavras');
+    ok(await j.ate(() => window.__mdd.hud().prompt === 'Gravar', null, 60000), 'e o aviso é «Gravar»');
     await j.foto('lousa');
-    await j.page.keyboard.press('Tab');
-    ok(await j.ate(...fimDe('lancar')), 'guardado o giz, o final secreto começa');
+    await j.page.keyboard.press('e');
+    ok(await j.ate(...fimDe('lancar')), '«Gravar», e o final secreto começa');
     await j.cx.close();
   },
-  // O RATO PRESO, a arrastar o giz de verdade, como no PC: o olhar anda com ele. DE NOVO na casa de cima; depois LANÇAR CASA embaixo, com as 21 e sem CONFIRMADO
+  // O RATO PRESO, a arrastar o giz de verdade, como no PC: o olhar anda com ele. DE NOVO na casa de cima; depois LANÇAR embaixo, com as 21 e sem CONFIRMADO
   async rato() {
-    for (const [frase, gemas, id] of [[['denovo'], [], 'denovo'], [['ir', 'dado', 'sala', 'muitos'], GEMAS, 'lancar']]) {
+    for (const [frase, gemas, id] of [[['denovo'], [], 'denovo'], [['ir', 'dado'], GEMAS, 'lancar']]) {
       const j = await abre({ gemas });
       const { width: W, height: H } = j.page.viewportSize();
       await j.vai(0, 1.6);
@@ -463,10 +502,6 @@ const CASOS = {
       };
       if (frase.length === 1) await escreve(0, frase[0]);
       else {
-        await j.vai(-1.7, 0.7);
-        await j.quadros(4);
-        await traco([[-1.7, 0.7], [-1.55, 0.72]]);
-        ok(await j.ate(() => window.__c7parede().nascidas === 1), 'rato: onde o giz encosta, nasce uma casa');
         for (let k = 0; k < frase.length; k++) await escreve(k + 1, frase[k]);
       }
       await j.foto(`rato_${id}`);
@@ -531,7 +566,7 @@ const CASOS = {
       vistos.push(id);
       await j.quadros(10);
       const q = await j.est();
-      ok((await sala()) === 'A Parede Lisa' && q.fase === 'livre' && q.lidas.every((x) => x === null) && !q.nascidas && !q.soltos && !q.graos && q.halos.every((h) => !h), `${id}: «Continuar» volta à parede, com a casa vazia`);
+      ok((await sala()) === 'A Parede Lisa' && q.fase === 'livre' && q.lidas.every((x) => x === null) && q.nascidas === (q.gemas ? 2 : 0) && !q.soltos && !q.graos && q.halos.every((h) => !h), `${id}: «Continuar» volta à parede, com a casa vazia`);
       const m = await montes();
       ok(m.join() === [...vistos].sort().join(), `${id}: os montinhos são os dos finais vistos (${m.join(', ')})`);
       const depois = await salvo();
@@ -556,12 +591,12 @@ const CASOS = {
       await j.quadros(20);
       const q = await j.est();
       const c = await j.page.evaluate(() => [window.__mdd.chalkCount(), Object.keys(window.__mdd.flags()).filter((k) => /^fim(conf|nao|denovo|lancar)$/.test(k)), window.__mdd.rooms()[window.__mdd.state().room].n, window.__mdd.fim()]);
-      ok(/A Parede Lisa/.test(c[2]) && q.fase === 'livre' && q.lidas.every((x) => x === null) && !q.nascidas && !q.pend && !c[0], `${que}: ele está diante da parede, lisa, sem giz (${c[2]}, ${c[0]} pontos)`);
+      ok(/A Parede Lisa/.test(c[2]) && q.fase === 'livre' && q.lidas.every((x) => x === null) && q.nascidas === (q.gemas ? 2 : 0) && !q.pend && !c[0], `${que}: ele está diante da parede, lisa, sem giz (${c[2]}, ${c[0]} pontos)`);
       ok(!c[1].length && !c[3], `${que}: e nenhum final fica visto (${c[1].join()})`);
     };
     await j.giz(true);
     await j.risca(0, 'conf');
-    ok(await j.encosta(-1.7, 0.7), 'a fila nasce');
+    ok((await j.est()).nascidas === 2, 'com as 21, as duas casas de baixo esperam');
     await j.risca(1, 'ir');
     const q = await j.est();
     ok(q.lidas[0] === 'conf' && q.lidas[1] === 'ir', 'CONFIRMADO em cima e IR embaixo, com o giz na mão');

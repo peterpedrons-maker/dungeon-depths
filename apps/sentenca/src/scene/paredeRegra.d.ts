@@ -3,6 +3,6 @@ import type { simbolos } from './sofaRegra';
 import type { FimId } from '../story/c7textos';
 export type FazParede = FimId | 'nada' | 'pergunta' | 'desbota';
 export const RESPONDE: Record<string, FimId>;
-export const ORDEM: string[];
+export const ORDENS: string[][];
 export const GEMAS: number;
 export function leParede(q: { casa?: string | null; fila?: (string | null)[]; gemas?: boolean }, lex: Parameters<typeof simbolos>[1]): { faz: FazParede; casa: boolean; fila: number; cai: boolean };

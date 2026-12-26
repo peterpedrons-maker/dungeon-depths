@@ -1520,6 +1520,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   const empurraIt: Interactable = { pos: new THREE.Vector3(), r: 0, label: T('Empurrar', 'Push', 'Empujar'), enabled: () => true, use: () => void entaoEmpurra() };
   const scanInteract = () => {
     let best: Interactable | null = null;
+    let depois: Interactable | null = null; // (o que só vale se não houver mais nada: «Gravar», na parede lisa)
     let bd = Infinity;
     if (!busy()) {
       camera.getWorldDirection(lookDir);
@@ -1529,6 +1530,10 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
           toW(i, it.pos, toIns).sub(camera.position);
           const d = Math.hypot(toIns.x, toIns.z);
           if (d > it.r || lookDir.dot(toIns.normalize()) < 0.3) continue;
+          if (it.depois) {
+            depois = it;
+            continue;
+          }
           if (d < bd) {
             bd = d;
             best = it;
@@ -1544,6 +1549,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
         best = painelIt;
       }
     }
+    if (!best && !hudQuiet()) best = depois;
     if (!best && !busy() && !hudQuiet() && tool === 'die' && entaoMira() !== null) best = empurraIt;
     nearest = best;
     // (§152) no momento de roteiro o aviso some; na cena travada que espera uma ação (`pin`) ele fica: é a ação que ela espera. O que a tecla faz
@@ -1758,6 +1764,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     },
     saveNow: () => saveGame(),
     lock: requestLock,
+    painelGrava: () => void (painel.grava() && !coarse && requestLock()),
     painelSair: () => painel.exit(),
     benchRooms: () => rooms.map((r) => r.name),
     benchView: (v) => {

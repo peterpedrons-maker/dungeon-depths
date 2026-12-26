@@ -77,6 +77,7 @@
 /* o aviso de ação: embaixo, perto do centro */
 .prompt { left: 0; right: 0; margin: 0 auto; width: fit-content; transform: none; gap: calc(var(--kp) * 4); font-size: var(--fm); color: var(--marfim);
   padding: calc(var(--kp) * 4) calc(var(--kp) * 9) calc(var(--kp) * 5) calc(var(--kp) * 5); animation: ui-in 0.3s steps(5) both; }
+@media (pointer: coarse) { .prompt { pointer-events: auto; } } /* (no toque, o próprio aviso é um botão) */
 /* o «anotado no caderno»: no canto de cima, some sozinho */
 .toast { padding: calc(var(--kp) * 3) calc(var(--kp) * 9) calc(var(--kp) * 4) calc(var(--kp) * 5); gap: calc(var(--kp) * 4); font-size: var(--fm); color: var(--marfim);
   animation-name: toast3; }
@@ -96,6 +97,9 @@
   animation: ui-in 0.3s steps(5) both; }
 /* a dica da lousa-painel */
 .painel-hud { padding: calc(var(--kp) * 3) calc(var(--kp) * 10) calc(var(--kp) * 4) calc(var(--kp) * 9); color: var(--marfim); font-size: var(--fm); animation: ui-in 0.3s steps(5) both; }
+/* (cap. 7, s3) «Gravar» dentro da dica: também se clica (no painel o mouse está solto) */
+.painel-grava { all: unset; pointer-events: auto; cursor: pointer; color: var(--ouro, #f0c25e); padding: 0 calc(var(--kp) * 2); }
+.painel-grava:hover { text-decoration: underline; }
 @media (pointer: coarse) { .painel-hud { font-size: var(--fs); } }
 /* a dica dos controles no começo */
 .hint { left: 0; right: 0; margin: 0 auto; width: fit-content; max-width: 86vw; padding: calc(var(--kp) * 5) calc(var(--kp) * 12) calc(var(--kp) * 6) calc(var(--kp) * 11);

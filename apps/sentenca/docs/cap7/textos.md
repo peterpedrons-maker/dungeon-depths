@@ -101,6 +101,8 @@
 
 ### 4.3 O que responde a quê
 
+> **26/12 (Pedro):** LANÇAR sozinho basta para o final secreto; LANÇAR CASA continua a valer. E a parede responde ao «Gravar», não ao giz guardado (`docs/cap7/puzzles.md`).
+
 | ele escreve | a parede |
 |---|---|
 | na casa, `conf` · `atravessar` · `denovo` | §5.1 · §5.2 · §5.3 |

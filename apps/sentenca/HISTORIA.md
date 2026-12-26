@@ -897,6 +897,8 @@ o jogador fez, custa achar tudo, e os três da gramática continuam completos se
   jogo diz isso; está aqui para o final secreto ter razão de existir.
 
 ### G3. O final secreto «LANÇAR CASA» (absorve o antigo epílogo das 21 gemas)
+
+> **26/12 (Pedro: quatro símbolos eram passo demais):** na parede escreve-se só **LANÇAR** (IR, DADO). O nome do final, entre os autores, fica; escrever LANÇAR CASA continua a valer.
 - **O que pede:** as **21 gemas** (o dado do fundo do caderno inteiro) **e** a palavra **LANÇAR** (achada nos segredos; G4). CASA o jogador já sabe:
   está no caminho principal. E a ideia, que ninguém **diz**: a Casa é um dado e pode ser lançada. Que ela é um dado, os desenhos mostram (a abertura, os filmes do cap. 4, os furos, as faces no mapa, as gemas); que falta lançá-la, ninguém dá.
 - **Sem as gemas:** ele escreve «LANÇAR CASA», a Casa não responde, o giz desbota (é boato) e a parede volta a esperar. Nada trava: ele ainda pode

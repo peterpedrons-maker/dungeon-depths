@@ -25,7 +25,7 @@ export const C7_JUIZ: Tx = T('Era isto que a voz lia.', 'This is what the voice 
 // s3, «De Cara para a Parede» (chave «A Parede Lisa»; §4)
 export const C7_PAREDE = {
   frase: ['voce', 'condenado'], // e uma casa vazia
-  ordem: ['lancar', 'casa'], // embaixo, com as 21 gemas (`lancar casa conf` também vale: a marca cai primeiro)
+  ordem: ['lancar'], // embaixo, com as 21 gemas (`lancar casa` também vale; e CONFIRMADO no fim de uma ou de outra: a marca cai primeiro)
   mao: T("Não pesa nada. E não solta.", "It weighs nothing. And it won't let go.", 'No pesa nada. Y no suelta.'), // (a mão dela no giz, só na 1ª vez: marco `pergunta7`)
 };
 

@@ -1,7 +1,7 @@
 // A PAREDE LISA (cap. 7, s3): a gramática das quatro respostas (textos.md §4.3), a sorte, e a legibilidade do giz na casa. Node puro.
 //   node tools/verify_c7_parede.mjs [--so gramatica|frases|sorte|giz]
 import { readFileSync } from 'node:fs';
-import { leParede, GEMAS, ORDEM } from '../src/scene/paredeRegra.js';
+import { leParede, GEMAS, ORDENS } from '../src/scene/paredeRegra.js';
 import { simbolos } from '../src/scene/sofaRegra.js';
 import { desenhar } from '../src/scene/gizPontos.js';
 import { CASA7, leCasa7, toca, traca, doGiz, LADOS } from '../src/scene/paredeMedidas.js';
@@ -29,7 +29,7 @@ if (!so || so === 'gramatica') {
     ['boato', [], 'desbota', 'desbota'], ['mem', [], 'desbota', 'desbota'], ['', [], 'desbota', 'desbota'],
     [null, F('voce', 'condenado', 'conf'), 'desbota', 'desbota'], [null, F('voce', 'condenado', 'atravessar'), 'desbota', 'desbota'], [null, F('voce', 'condenado', 'denovo'), 'desbota', 'desbota'],
     [null, F('conf'), 'desbota', 'desbota'], [null, F('atravessar'), 'desbota', 'desbota'], [null, F('denovo'), 'desbota', 'desbota'],
-    [null, F('casa', 'lancar'), 'desbota', 'desbota'], [null, F('voce', 'lancar', 'casa'), 'desbota', 'desbota'], [null, F('lancar'), 'desbota', 'desbota'], [null, F('casa'), 'desbota', 'desbota'],
+    [null, F('casa', 'lancar'), 'desbota', 'desbota'], [null, F('voce', 'lancar', 'casa'), 'desbota', 'desbota'], [null, F('lancar'), 'desbota', 'lancar'], [null, F('lancar', 'conf'), 'desbota', 'lancar'], [null, F('lancar', 'sala'), 'desbota', 'desbota'], [null, F('dado', 'ir'), 'desbota', 'desbota'], [null, F('casa'), 'desbota', 'desbota'],
     [null, F('lancar', 'casa', 'boato'), 'desbota', 'desbota'], [null, F('lancar', 'casa', 'atravessar'), 'desbota', 'desbota'], [null, F('lancar', 'casa', 'denovo'), 'desbota', 'desbota'],
     [null, F('lancar', 'casa', 'conf', 'conf'), 'desbota', 'desbota'], [null, [...F('lancar', 'casa'), ''], 'desbota', 'desbota'],
     ['boato', F('lancar', 'casa'), 'desbota', 'desbota'], ['', F('lancar', 'casa'), 'desbota', 'desbota'], ['abrir', F('lancar', 'casa'), 'desbota', 'desbota'],
@@ -67,20 +67,20 @@ if (!so || so === 'frases') {
   }
   console.log(`  ${n.toLocaleString('pt-BR')} frases; respondem: ${achou.join(' · ')}`);
   diz(!erros, 'as outras desbotam; as que têm PERGUNTA chamam a mão');
-  // (todas as que respondem são a mesma sequência de símbolos: LANÇAR CASA, inteira ou com as compostas abertas, com ou sem CONFIRMADO)
-  const alvo = S('lancar').concat(S('casa')).join(' ');
-  diz(achou.length > 0 && achou.every((q) => [alvo, alvo + ' conf'].includes(q.split(' ').flatMap(S).join(' '))), 'as que respondem são todas LANÇAR CASA, escrita de um modo ou de outro');
+  // (as que respondem são LANÇAR ou LANÇAR CASA, com as compostas inteiras ou abertas, com ou sem CONFIRMADO)
+  const alvos = ORDENS.flatMap((o) => [o.flatMap(S).join(' '), o.flatMap(S).join(' ') + ' conf']);
+  diz(achou.length > 0 && achou.every((q) => alvos.includes(q.split(' ').flatMap(S).join(' '))), 'as que respondem são todas LANÇAR ou LANÇAR CASA, escritas de um modo ou de outro');
 }
 
 if (!so || so === 'sorte') {
   console.log('\n3 · A SORTE');
   const g = glifos.length;
   console.log(`  na casa: 3 respostas em ${g} símbolos (1 em ${(g / 3).toFixed(0)}); não há resposta errada nem certa entre as três`);
-  const p4 = g ** 4, p2 = lex.length ** 2;
-  console.log(`  LANÇAR CASA: 1 em ${p4.toLocaleString('pt-BR')} por símbolos ao acaso; 1 em ${p2.toLocaleString('pt-BR')} para quem escreve duas palavras do caderno ao acaso`);
-  // a força bruta de quem já desconfia de que é uma ordem à CASA: um verbo e CASA (ou o contrário)
-  console.log(`  quem já sabe que uma das duas é CASA, e em que lugar: 1 em ${lex.length}; cada tentativa são 4 símbolos e 3,5 s de desbotar: ${((lex.length / 2) * (4 * 3 + 6.5) / 60).toFixed(0)} min em média`);
-  diz(p2 > 20000, 'por acaso, menos de 1 em 20 mil');
+  // (LANÇAR sozinha, desde 26/12: dois símbolos, e só para quem tem as 21; sem elas desbota como tudo)
+  const p2 = g ** 2;
+  console.log(`  LANÇAR: 1 em ${p2.toLocaleString('pt-BR')} por dois símbolos ao acaso; 1 em ${lex.length} para quem escreve uma palavra do caderno ao acaso`);
+  console.log(`  à força, o caderno inteiro: ${((lex.length / 2) * (2 * 4 + 6.5) / 60).toFixed(0)} min em média, e só depois das ${GEMAS} gemas`);
+  diz(p2 > 10000, 'por acaso, menos de 1 em 10 mil');
 }
 
 if (!so || so === 'giz') {

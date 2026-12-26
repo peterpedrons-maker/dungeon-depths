@@ -262,8 +262,8 @@ export function createPainel(cx: PainelCtx) {
   const painelOn = () => !!cur && cur.dir === 1;
   const painelAny = () => !!cur;
 
-  // a lousa sob a mira, ao alcance (para o aviso «Tocar a lousa»)
-  const candidate = (): { room: number; p: Painel } | null => {
+  // a lousa sob a mira, ao alcance (para o aviso «Tocar a lousa»); no celular, também a que está debaixo do dedo (`em`: input.ts)
+  const candidate = (em = cx.ndc0): { room: number; p: Painel } | null => {
     if (!PAINEL || cur || cx.mode !== 'play' || !cx.hasDie || dark()) return null; // (não entra no escuro)
     const ri = cx.curRoom;
     const r = cx.rooms[ri];
@@ -271,7 +271,7 @@ export function createPainel(cx: PainelCtx) {
     const g = reg(r);
     if (!g.paineis.length) return null;
     cx.camera.updateMatrixWorld();
-    cx.ray.setFromCamera(cx.ndc0, cx.camera);
+    cx.ray.setFromCamera(em, cx.camera);
     cx.ray.far = PAINEL_CFG.alcance;
     const hit = cx.ray.intersectObjects(cx.nearSurfaces(), false)[0];
     if (!hit) return null;
@@ -305,7 +305,7 @@ export function createPainel(cx: PainelCtx) {
     const pitch1 = Math.atan2(dir.y, Math.hypot(dir.x, dir.z));
     cur = { room, p, k: 0, dir: 1, cam, yaw0: cx.yaw, pitch0: cx.pitch, yaw1, pitch1, pos0: V().copy(cx.pos), pend: null, handFrames: 0 };
     magnetOn = false;
-    if (cx.tool !== 'die' && !p.giz) cx.setTool('die');
+    if (cx.tool !== (p.giz ? 'chalk' : 'die')) cx.setTool(p.giz ? 'chalk' : 'die'); // (cada painel pede a sua mão: ninguém tem de a trocar antes)
     p.aberto?.(true);
     cx.onPainel?.(true, p.dica); // (antes de soltar o mouse: soltar não pausa o jogo, input.ts)
     if (!cx.coarse && cx.locked()) document.exitPointerLock();
@@ -318,6 +318,15 @@ export function createPainel(cx: PainelCtx) {
     padFocus = -1;
     cx.canvas.style.cursor = '';
     cx.onPainel?.(false);
+  };
+
+  // (cap. 7, s3) «Gravar»: fecha o painel e dá por escrito o que lá está; `false` = este painel não tem isso
+  const grava = () => {
+    const p = cur?.dir === 1 ? cur.p : null;
+    if (!p?.grava) return false;
+    exit();
+    p.grava();
+    return true;
   };
 
   // ── O CONTROLE NA LOUSA-PAINEL (DESIGN.md §222): o direcional anda de casa em casa (a vizinha mais perto naquela direção, na tela), A toca a
@@ -596,6 +605,6 @@ export function createPainel(cx: PainelCtx) {
   const kNow = () => (cur ? ease(cur.k) : 0);
   // (§223) quanto o dado da mão desce para o canto: o de sempre, ou para fora da tela (`maoFora`)
   const maoK = () => kNow() * (cur?.p.maoFora ? 2.6 : 1);
-  return { kNow, maoK, scanMagnet, suppress, aimMagnet, magnetSocket, aimDir, candidate, enter, exit, frame, tap, hover, padNav, padPick, painelOn, painelAny, dispose, debug };
+  return { kNow, maoK, scanMagnet, suppress, aimMagnet, magnetSocket, aimDir, candidate, enter, exit, grava, frame, tap, hover, padNav, padPick, painelOn, painelAny, dispose, debug };
 }
 export type PainelApi = ReturnType<typeof createPainel>;

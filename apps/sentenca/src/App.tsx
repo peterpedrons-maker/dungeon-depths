@@ -638,7 +638,7 @@ export default function App() {
 
       {/* AVISO DE AÇÃO (INTERFACE.md §4): a TECLA (de pedra, com a letra na fonte do jogo) + o ÍCONE da ação + o texto curto */}
       {prompt && !speaking && !inMenu && (
-        <Plate name="aviso-acao" className="prompt">
+        <Plate name="aviso-acao" className="prompt" toca={coarse ? () => sceneRef.current?.action() : undefined}>
           <KeyHint className="hint-pc" k={keyName(cfg.keys.agir)} pad="a" />
           <PixelIcon name={actionIcon(prompt)} size={32} />
           <span>{prompt}</span>
@@ -659,10 +659,19 @@ export default function App() {
       {painel && !inMenu && !complete && !uis.bookOut && (
         <Plate name="painel-dica" className="painel-hud">
           {onPad ? (
-            <PadLine items={[[['dpad'], tx(A.painelPadPick)], [['a'], tx(A.painelPadTap)], [['b'], tx(A.painelPadOut)]]} />
+            <PadLine items={[[['dpad'], tx(A.painelPadPick)], [['a'], tx(A.painelPadTap)], ...(painelDica?.grava ? [[['x'], tx(painelDica.grava).toLowerCase()] as [PadIcon[], string]] : []), [['b'], tx(A.painelPadOut)]]} />
           ) : (
             <span className="hint-pc">
-              {tx(painelDica?.pc ?? A.painelClique)} · {tx(A.painelSair)}
+              {tx(painelDica?.pc ?? A.painelClique)} ·{' '}
+              {painelDica?.grava && (
+                <>
+                  <button className="painel-grava" onClick={() => sceneRef.current?.painelGrava()}>
+                    Enter · {tx(painelDica.grava).toLowerCase()}
+                  </button>{' '}
+                  ·{' '}
+                </>
+              )}
+              {tx(A.painelSair)}
             </span>
           )}
           <span className="hint-touch">{tx(painelDica?.toque ?? A.painelToque)}</span>
@@ -670,8 +679,8 @@ export default function App() {
       )}
       {painel && !inMenu && !complete && !uis.bookOut && (
         <div className="touchbtns">
-          {!oneFace && <FaceChip where="touch" />}
-          {!oneFace && (
+          {!oneFace && tool === 'die' && <FaceChip where="touch" />}
+          {!oneFace && tool === 'die' && (
             <button
               className="btn-rotate"
               onPointerDown={(e) => {
@@ -682,6 +691,18 @@ export default function App() {
             >
               <span className="ico"><PixelIcon name="girar" size={48} grid={24} /></span>
               <span>{tx(A.turn)}</span>
+            </button>
+          )}
+          {painelDica?.grava && (
+            <button
+              onPointerDown={(e) => {
+                e.preventDefault();
+                sceneRef.current?.painelGrava();
+              }}
+              aria-label={tx(painelDica.grava)}
+            >
+              <span className="ico"><PixelIcon name="confirmar" size={48} grid={24} /></span>
+              <span>{tx(painelDica.grava)}</span>
             </button>
           )}
           <button
@@ -721,7 +742,8 @@ export default function App() {
         </Plate>
       )}
 
-      {!complete && !inMenu && !inv.die && prompt && !speaking && (
+      {/* (26/12: com o GIZ na mão também há o que fazer (abrir a lousa, gravar), e o celular não tinha onde apertar) */}
+      {!complete && !inMenu && !painel && (!inv.die || tool === 'chalk') && prompt && !speaking && (
         <div className="touchbtns">
           <button className="btn-throw main" onPointerDown={(e) => { e.preventDefault(); sceneRef.current?.action(); }} aria-label={prompt}>
             <span className="ico"><PixelIcon name={actionIcon(prompt)} size={32} /></span>
@@ -822,7 +844,7 @@ export default function App() {
         </div>
       )}
 
-      {tool === 'chalk' && !complete && (
+      {!painel && tool === 'chalk' && !complete && (
         <div className="lookzone" aria-hidden="true">
           <span><PixelIcon name="olhar" size={32} /></span>
           <span>{tx(A.look)}</span>
