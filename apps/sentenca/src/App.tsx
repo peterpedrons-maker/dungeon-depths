@@ -14,6 +14,7 @@ import { chatterStore } from './story/chatter';
 import { useStore } from './story/store';
 import { prologoStore } from './story/prologo';
 import { contoStore } from './story/conto';
+import { finalStore } from './story/final';
 import { ui, uiStore } from './story/ui';
 import { PixelIcon } from './ui/PixelIcon';
 import { BoatoBubble } from './ui/BoatoBubble';
@@ -54,6 +55,7 @@ if (CONTO) {
   contoStore.set({ prova: true, n: h === 2 || h === 3 || h === 4 ? h : 1, done: () => {} });
 }
 const FilmeScreen = lazy(() => import('./ui/conto/FilmeScreen')); // (as histórias do Contador, cap. 4)
+const FinalScreen = lazy(() => import('./ui/final/FinalScreen')); // (depois do último plano de um final: o cartão, os créditos, o último glifo; docs/cap7/textos.md §5.6)
 const PrologoScreen = lazy(() => import('./ui/conto/PrologoScreen')); // (o prólogo em mural, antes da abertura: DESIGN.md §233)
 
 // o ícone de cada aviso de ação (pelo verbo do texto)
@@ -180,7 +182,7 @@ const mark = (k: string) => {
 // O TESTE DE DESEMPENHO (?bench=1, ui/Bench.tsx, DESIGN.md §102): sem tela inicial, sem interface do jogo, nada gravado
 const BENCH = !DEMO && Q.has('bench');
 // (?cap3=1&ir=...: o link de teste do capítulo 3 entra direto no lugar, sem a tela inicial; DESIGN.md §191, engine/ir.ts)
-// (?ir=juiz: a sala do Juiz, DESIGN.md §210, também entra direto)
+// (?ir=juizprova: a sala de prova do Juiz, DESIGN.md §210, também entra direto)
 // (a VERSÃO DEMO, DESIGN.md §224: nenhuma dessas chaves de teste vale)
 const SHOW_TITLE = !PLAY_NOW && !BENCH && (DEMO || (!Q.has('demo') && !Q.has('lab'))) && Q.get('intro') !== '0' && Q.get('titulo') !== '0' && (DEMO || (!(Q.get('cap3') !== '0' && Q.has('ir')) && Q.get('ir') !== 'juiz'));
 // O IDIOMA (src/i18n.ts): ?lang=pt|en|es escolhe direto (testes, links); senão, na 1ª vez que o jogo abre, uma tela pergunta (antes da abertura)
@@ -264,6 +266,7 @@ export default function App() {
   const talking = useStore(dialogueStore) !== null;
   const filme = useStore(contoStore); // (uma história do Contador está tocando: story/conto.ts)
   const prologoOn = useStore(prologoStore) !== null || filme !== null; // (o prólogo em mural está tocando: §233)
+  const final = useStore(finalStore);
   const dieTalking = useStore(chatterStore) !== null; // o balão do dado
   const uis = useStore(uiStore);
   const prog = useStore(progressStore);
@@ -549,6 +552,11 @@ export default function App() {
       <div className="vignette" />
       {prologoOn && (
         <Suspense fallback={null}>{filme ? <FilmeScreen /> : <PrologoScreen />}</Suspense>
+      )}
+      {final && (
+        <Suspense fallback={null}>
+          <FinalScreen id={final.id} fim={() => sceneRef.current?.toTitle()} />
+        </Suspense>
       )}
       <div className={`bars${uis.bars ? ' on' : ''}`} aria-hidden="true">
         <i />

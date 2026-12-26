@@ -2,7 +2,7 @@
 // O que manda no olho: a PORTA é a única coisa clara (pedra clara, a letra é um sulco escuro: o contrário da parede, onde a pedra é escura e a letra é cal); a parede é funda e só se
 // lê de perto; no alto, o CORTE da s1 deita uma lâmina de luz de cima a baixo na parede do oeste, e é ela que alarga no fim. A pedra e a luz são as do capítulo (c6arte.ts).
 // Nada daqui muda a regra: posições, vergas, letras, alvos e colisão são da sala (c6vintepassos.ts).
-const CAP7 = false as boolean; // (até o capítulo 7 entrar)
+import { CAP7 } from '../plan';
 import * as THREE from 'three';
 import { crispGlyphMips } from '../glyphtex';
 import { glyphStrip, pxTex, rng } from '../fundo';

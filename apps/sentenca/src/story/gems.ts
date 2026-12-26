@@ -41,6 +41,8 @@ export const GEMS: { id: string; chapter: number; room: string; where: string }[
   { id: 'c12', chapter: 6, room: 'Vista Cansada', where: 'o nicho da parede sul (cap. 6, s9), a constelação C12: na parede do leste, em cal, três linhas brancas partidas, que só se veem no escuro; os pontos são o que não está escrito, e na lousa do nicho cada ponto é um furo sem tampão' },
   // (docs/cap6/puzzles.md §13) a 3ª do capítulo 6 (a «gema 3» da planta), de sala: em «Papel de Seda» (só com ?cap6=1)
   { id: 'seda', chapter: 6, room: 'Papel de Seda', where: 'o nicho da parede sul (cap. 6, s12): TODOS VER IGUAL; com os dois fogos acesos, a mesma frase lida dos dois lados da fila (o cinco nas duas pontas, feito de um e quatro e de dois e três, e SALA no meio), e as outras duas folhas riscadas' },
+  // (docs/cap6/gema4.md) a 4ª do capítulo 6 (a «gema 4» da planta), o segredo de volta: «O Arquivo Alto», do capítulo 2 (só com ?cap6=1, depois do Atravessar)
+  { id: 'arquivo', chapter: 6, room: 'O Arquivo Alto', where: 'o nicho das costas da estela da lei (cap. 2, a volta; só depois do Atravessar): quatro descansos da balança, cada um com cinza nova, todos com os pratos iguais e duas verdades de pé; três com o dado do NÃO cravado numa tábua, e o último é a resposta velha' },
 ];
 
 // quantas faces estão completas com n gemas

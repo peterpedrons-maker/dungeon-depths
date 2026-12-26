@@ -1039,6 +1039,36 @@ function Settings({ onBack, snd }: { onBack: () => void; snd: UiSound }) {
   );
 }
 
+// a lista dos sons, dos modelos e das letras (a mesma na tela inicial e no fim do jogo)
+export function CreditosLista() {
+  return (
+    <>
+      <h3>{tx(M.cInst)}</h3>
+      <p>{tx(M.cInstSrc)}</p>
+      <p>{tx(M.cInstList)}</p>
+      <h3>{tx(M.cSfx)}</h3>
+      <p>CC0, via OpenGameArt.org</p>
+      <p>Kenney (RPG Sound Pack)</p>
+      <p>Vehicle (Fantasy Accessory SFX Library)</p>
+      <p>rubberduck (100 CC0 SFX)</p>
+      <p>Fantozzi ({tx(M.cSteps)})</p>
+      <p>qubodup ({tx(M.cBall)})</p>
+      <p>Independent.nu ({tx(M.cDrops)})</p>
+      <p>LEGIT Audio ({tx(M.cFire)})</p>
+      <p>Tsorthan Grove ({tx(M.cWind)})</p>
+      <p>NenadSimic ({tx(M.cDrum)})</p>
+      <p>{tx(M.cRec)}</p>
+      <h3>{tx(M.cModels)}</h3>
+      <p>{tx(M.cBrazier)}</p>
+      <p>{tx(M.cTorch)}</p>
+      <p>{tx(M.cScribe)}</p>
+      <p>{tx(M.cLib)}</p>
+      <h3>{tx(M.cFont)}</h3>
+      <p>{tx(M.cFontTxt)}</p>
+    </>
+  );
+}
+
 // ── créditos (os sons CC0 e o soundfont CC BY pedem crédito) ──
 export function Credits({ onBack, snd, roll }: { onBack: () => void; snd: UiSound; roll?: boolean }) {
   useLang();
@@ -1053,28 +1083,7 @@ export function Credits({ onBack, snd, roll }: { onBack: () => void; snd: UiSoun
         <div className="roll-win">
           <div className="roll-txt">
             <Logo />
-            <h3>{tx(M.cInst)}</h3>
-            <p>{tx(M.cInstSrc)}</p>
-            <p>{tx(M.cInstList)}</p>
-            <h3>{tx(M.cSfx)}</h3>
-            <p>CC0, via OpenGameArt.org</p>
-            <p>Kenney (RPG Sound Pack)</p>
-            <p>Vehicle (Fantasy Accessory SFX Library)</p>
-            <p>rubberduck (100 CC0 SFX)</p>
-            <p>Fantozzi ({tx(M.cSteps)})</p>
-            <p>qubodup ({tx(M.cBall)})</p>
-            <p>Independent.nu ({tx(M.cDrops)})</p>
-            <p>LEGIT Audio ({tx(M.cFire)})</p>
-            <p>Tsorthan Grove ({tx(M.cWind)})</p>
-            <p>NenadSimic ({tx(M.cDrum)})</p>
-            <p>{tx(M.cRec)}</p>
-            <h3>{tx(M.cModels)}</h3>
-            <p>{tx(M.cBrazier)}</p>
-            <p>{tx(M.cTorch)}</p>
-            <p>{tx(M.cScribe)}</p>
-            <p>{tx(M.cLib)}</p>
-            <h3>{tx(M.cFont)}</h3>
-            <p>{tx(M.cFontTxt)}</p>
+            <CreditosLista />
           </div>
         </div>
         <Plaque onClick={onBack} snd={snd} k="voltar">

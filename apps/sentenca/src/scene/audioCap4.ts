@@ -30,6 +30,8 @@ export const C4_FILES = ['c4_troca', 'c4_pedra', 'c4_tabua', 'c4_viga', 'c4_ferr
   'c5_lamparina', 'c5_trilho', 'c5_laje', 'c5_polida', 'c5_baque', 'c5_relogio', 'c5_correntes', 'c5_murmurio', 'c5_assento', 'c5_gente', 'c5_calha', 'c5_descida', 'c5_lago', 'c5_cinza', 'step_raso_l', 'step_raso_r',
   // (e as do capítulo 6: audioCap6.ts)
   'c6_nao', 'c6_pedra', 'c6_portao',
+  // (e a dos finais: audioFim7.ts)
+  'c7_respira',
   // (e as da 3ª história do Contador)
   'baldes_quarto', 'baldes_agua', 'baldes_praca', 'baldes_sobem', 'baldes_riso'];
 // onde começa cada parte dos arquivos de duas partes (início, duração): os mesmos tempos de tools/build_audio.py

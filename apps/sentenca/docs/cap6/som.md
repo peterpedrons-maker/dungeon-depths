@@ -441,5 +441,59 @@ Nenhum arquivo novo. As misturas estão em `src/scene/audioCap6.ts`; quem as cha
 - **No celular** a pedra presa e a laje perdem o corpo grave.
 - **O «resolvido» de sempre toca junto com a porta** e cobre parte da pedra lisa a descer. Os dois juntos chegam ao teto do volume por um instante, como na porta comum (e menos que nela).
 
-## 19. Em aberto
+## 19. A 5ª história do Contador, «Tamanho Único» (música e sons; 26/12; falta o ouvido do Pedro)
+Da família das quatro primeiras: os mesmos instrumentos, a mesma sala, e cada som de plano é uma deixa. Nenhum arquivo novo. O filme está ligado ao jogo (o sino `a5` e o marco `visita6`).
+A música está em `src/scene/musicConto.ts` (`historia5`); o giz, em `src/scene/gizConto5.ts`; os outros sons, em `audio.ts` (`contoFx`, os `c5…`); a lista por plano, em `src/ui/conto/filme5.ts` (`sons`).
+
+**O giz: cada traço que se vê tem o seu som,** no instante dele, medido nos quadros. É o giz macio do Sofá: um toque quando a ponta encosta e, nos traços compridos, o giz a correr, escuro.
+
+| quem | o giz dele |
+|---|---|
+| o 1º, que não se vê | certo, a compasso, igual ao de sempre |
+| o 2º, na ponta dos pés | leve, um pouco mais agudo |
+| o 3º, o alto | traços compridos e deitados, quase sem bater |
+| a 4ª, pequena | picadinho, miúdo |
+| o 5º, largo | grosso, grave, devagar |
+
+- **Começa longe,** à direita, no plano 1; chega-se no 2; e cala-se a meio de um traço quando ele chega ao banco.
+- **Cala-se sempre da mesma maneira:** no 3, ao segundo toque do 8, ao puxão do 11 e ao toque do 12. A música cala-se com ele.
+- **O silêncio do 14** (6,3 s): calam-se o giz, a trompa e o eco da sala. Não há nada durante uns três segundos, até à harpa.
+
+**A música: uma roda.** Uma valsa curta em Sol menor, quatro compassos, que acaba na nota em que começa.
+- **O toque no ombro corta-a sempre no mesmo lugar,** no dó do terceiro compasso. **Quem a acaba é o manto:** enquanto passa de uns ombros para os outros soam dó, lá e fá sustenido, no instrumento de quem chega. O sol, onde ela acaba e recomeça, cai quando o giz torna a tocar na parede.
+- **Um instrumento por Escrivão:** violoncelo, clarinete grave, corne-inglês (o jogo não tem oboé), trompa. A batida encurta: 0,48 s, 0,38 s, 0,24 s.
+
+| planos | o que se ouve |
+|---|---|
+| 1 a 3 | só o giz, o pó, os pés e o banco |
+| 4 e 5 | o violoncelo diz a roda quando o manto lhe cai nos ombros. Quando a mão foge, volta às três primeiras notas, e outra vez, e nunca passa delas |
+| 6 e 7 | quase nada; no 6, dos 3 s em diante, só o giz e os passos dela. A bota cala tudo |
+| 8 | a roda, no passo das botas; o toque |
+| 9 e 10 | o clarinete; com os pontinhos, a celesta diz a mesma roda, fria e lenta, e não chega ao fim |
+| 11 e 12 | corne-inglês e trompa, com os de antes por baixo |
+| 13 | todos, a única vez que é grande; os cinco dedos caem nas batidas. Para na nota antes da última |
+| 14 | a trompa sozinha, devagar, até ao fá sustenido. Falta uma nota |
+| a parede | o Contador fecha a mão: a harpa dá o sol. Por baixo, muito baixo, o violoncelo e o contrabaixo ficam a ressoar com ela até se apagarem, uns 8 s |
+
+**A nota da harpa:** o roteiro pedia-a sozinha. Sozinha é ela que toca; as cordas graves só ressoam por baixo, para o final ter corpo e não ser uma nota magra num celular.
+
+**A sombra não tem dono:** três passos de qualquer pessoa, atrás de nós; o braço dela não se ouve. Nenhum cravo, nada do som do Escrivão, e o quinto conta nos dedos sem o som do Contador. A marca PERGUNTA não soa em lado nenhum.
+
+**Os pés** dos planos 2, 6, 11 e 12 foram contados no desenho (`passada`): cada um soa quando pousa.
+
+**Para gravar outra vez:** `HISTORIA=5 node tools/conto_audio.mjs <saida> tudo,musica,efeitos 1 filme`.
+
+**No jogo:** a última nota vem 1,95 s depois de a parede voltar (`fecho`), quando o Contador fecha a mão na tela; se isso mudar no desenho, muda-se esse número. Na volta à cidade, a gota, a rajada e o respirar da Casa esperam 7 s ou mais, para não caírem em cima dela.
+
+**O sino que chama (`a5`):** o mesmo da praça, cinco badaladas inteiras, uma a cada 2,6 s, cada vez um pouco mais baixas (-24 a -27 dB de outra sala, -20 a -23 na cidade). A última cai aos 10,4 s; a da cidade espera 14 s pela de fora, por isso nunca se misturam.
+
+**Medido (gravação inteira, sem o ganho do vídeo):** juntos -27,7 LUFS, pico -10 dB; a música -27,8; os sons -35,4. O giz quase não tem nada acima de 4,5 kHz (1% ou menos).
+
+**O que pode estar fraco:**
+- nos planos 5, 7, 10 e 13 a música cobre parte do giz; num celular ele pode sumir;
+- o giz do 2º é o mais claro dos cinco;
+- os três segundos sem nada do 14 podem parecer uma falha a quem ouve sem fones;
+- todos param de repente na passagem do 13 para o 14 (é o que o roteiro pede).
+
+## 20. Em aberto
 - **O tema do Escrivão na s14:** fica sem (26/12). As duas faixas estão feitas (§16), se o Pedro mudar de ideia.

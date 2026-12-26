@@ -14,7 +14,7 @@ import { poePe } from '../pe';
 import { setPatinaFloor } from '../patina';
 import { fixCoplanar, type CoplanarStats } from '../coplanar';
 import { buildConnector, corridorEnd, route, type Connector, type XZ } from '../connector';
-import { CAP4, PLAN_ORIGIN, PLANTA_ON, PONTES, planPlace, nasLaminas, noAbismo } from '../plan';
+import { CAP4, PLAN_ORIGIN, PLANTA_ON, PONTES, planPlace, nasLaminas, noAbismo, noCentro } from '../plan';
 import { shortRoom, type MapLink, type MapRoom, type World } from '../../story/worldmap';
 import { MAP_AREA } from '../../book/pages';
 import type { Ctx, Room } from '../types';
@@ -221,7 +221,7 @@ export function createWorld(cx: WorldCtx) {
     cx.rooms[i] = room;
     marcaEstado0(i, room); // (L3, DESIGN.md §159) o estado do começo, para conferir o recomeçar depois de uma recusa
     cx.lutFor(room.chapter ?? 1); // (a paleta do capítulo já fica pronta no carregamento: nada de engasgo ao cruzar de um capítulo para o outro)
-    if (room.chapter === 6 && room.paleta) cx.lutFor(room.paleta(0, 0, 0).de); // (a s12 tem uns tons só dela)
+    if ((room.chapter === 6 || room.chapter === 7) && room.paleta) cx.lutFor(room.paleta(0, 0, 0).de); // (a s12 tem uns tons só dela)
     autosDa(room, i);
   };
   // DESMONTAR UMA SALA: sai da cena, solta o que é dela e deixa o fantasma no lugar
@@ -399,8 +399,8 @@ export function createWorld(cx: WorldCtx) {
   // a -3,9, sair dele), o subsolo (até -11 m) e o subsolo fundo; o fosso, a escadaria e o Poço de Carga aparecem em mais de um. Só aparecem as
   // abas que têm sala. Os índices ficam os de antes (T 0, S 1; os novos depois: F 2, 2º 3, e no capítulo 4 o templo G 4, até -80 m, e a cidade H 5: §275), porque os riscos do jogador guardam o índice.
   function realWorld(): World {
-    const KEYS = ['T', 'S', 'F', '2', 'G', 'H', 'K', 'L']; // (L, 7: o capítulo 6, também pela sala; K, 6: o abismo, o capítulo 5, pela sala e não pela altura: `noAbismo`)
-    const HIGH = [3, 0, 1, 2, 4, 5, 6, 7]; // (a ordem das abas, de cima para baixo no prédio)
+    const KEYS = ['T', 'S', 'F', '2', 'G', 'H', 'K', 'L', 'M']; // (M, 8: o capítulo 7; L, 7: o capítulo 6, também pela sala; K, 6: o abismo, o capítulo 5, pela sala e não pela altura: `noAbismo`)
+    const HIGH = [3, 0, 1, 2, 4, 5, 6, 7, 8]; // (a ordem das abas, de cima para baixo no prédio)
     const flOf = (y: number) => (y >= 5 ? 3 : y >= -3.5 ? 0 : y >= -11 ? 1 : y >= -50 ? 2 : y >= -80 ? 4 : 5);
     // (§275) a metade montada, mais a OUTRA, gravada em `mapa_metades.json` (`tools/bake_mapa.mjs`): o mapa é sempre o do mundo inteiro, no mesmo
     // tamanho dos dois lados (os riscos do jogador ficam no lugar deles)
@@ -409,20 +409,23 @@ export function createWorld(cx: WorldCtx) {
     const fora = cx.rooms.some((r) => ehFantasma(r)) && CAP4 ? (MAPA_METADES as unknown as MapaCru[]) : [];
     const salas = [...aqui.salas, ...fora.flatMap((m) => m.salas.filter((r) => !tem.has(r.k)))];
     const paths = [...aqui.paths, ...fora.flatMap((m) => m.paths.filter((p) => !tem.has(p.a) && !tem.has(p.b) && (!p.se || progress.has(p.se))))];
-    const em = tamanhoDoMapa(salas);
+    const em = tamanhoDoMapa(salas.filter((r) => !noCentro(r.k)));
     const { u0, v0, s } = em;
     diary.mapaDoMundo(em, CAP4 ? tamanhoDoMapa((MAPA_METADES as unknown as MapaCru[])[0].salas) : null);
     const U = (z: number) => (-z - u0) * s;
-    const V = (x: number) => (x - v0) * s;
+    // (a aba do capítulo 7 tem MOLDURA PRÓPRIA, na mesma escala: a sala do Juiz passa 35 m a oeste do resto do mundo; docs/cap7/planta.md §5)
+    const xs7 = salas.filter((r) => noCentro(r.k)).flatMap((r) => [r.r[0], r.r[2]]);
+    const dx7 = xs7.length ? v0 + em.ph / s / 2 - (Math.min(...xs7) + Math.max(...xs7)) / 2 : 0;
     const mrooms: MapRoom[] = salas.map(({ k, y, r: [x0, z0, x1, z1], parts: ps, holes: hs }) => {
-      const fl = noAbismo(k) ? [6] : nasLaminas(k) ? [7] : [...new Set(y.map(flOf))].sort();
+      const V = (x: number) => (x + (noCentro(k) ? dx7 : 0) - v0) * s;
+      const fl = noCentro(k) ? [8] : noAbismo(k) ? [6] : nasLaminas(k) ? [7] : [...new Set(y.map(flOf))].sort();
       // a forma de verdade (salas que não são um retângulo): cada retângulo da sala, no mundo e no mapa
       const parts = ps?.map(([ax, az, bx, bz]) => ({ x: U(Math.max(az, bz)), y: V(Math.min(ax, bx)), w: Math.abs(bz - az) * s, h: Math.abs(bx - ax) * s }));
       // os furos de luz do teto (DESIGN.md §73, passo 4): o mapa marca cada um, e os de um grupo de salas formam uma face do dado
       const holes = hs?.map(([wx, wz]) => ({ x: U(wz), y: V(wx) }));
       return { key: k, floor: fl[0], floors: fl.length > 1 ? fl : undefined, x: U(z1), y: V(x0), w: (z1 - z0) * s, h: (x1 - x0) * s, parts, holes };
     });
-    const links: MapLink[] = paths.map((p) => ({ a: p.a, b: p.b, path: [], floor: nasLaminas(p.a) || nasLaminas(p.b) ? 7 : noAbismo(p.a) || noAbismo(p.b) ? 6 : flOf(p.y), pts: p.pts.map(([x, z]) => [U(z), V(x)] as [number, number]) }));
+    const links: MapLink[] = paths.map((p) => ({ a: p.a, b: p.b, path: [], floor: noCentro(p.a) ? 8 : nasLaminas(p.a) || nasLaminas(p.b) ? 7 : noAbismo(p.a) || noAbismo(p.b) ? 6 : flOf(p.y), pts: p.pts.map(([x, z]) => [U(z), (x + (noCentro(p.a) ? dx7 : 0) - v0) * s] as [number, number]) }));
     const used = new Set(mrooms.flatMap((r) => r.floors ?? [r.floor]));
     used.add(0);
     const tabs = HIGH.filter((f) => used.has(f));
@@ -502,6 +505,7 @@ export function createWorld(cx: WorldCtx) {
   }
   // a planta de uma sala (nas coordenadas dela): a caixa do que é dela, sem o pátio lá fora do Poço, os céus e os corredores da porta e da entrada
   function footprint(r: Room) {
+    if (r.caixa) return new THREE.Box3(new THREE.Vector3(...r.caixa.slice(0, 3)), new THREE.Vector3(...r.caixa.slice(3)));
     const box = new THREE.Box3();
     const b = new THREE.Box3();
     r.group.updateMatrixWorld(true);

@@ -2049,6 +2049,13 @@ if want('juiz_gente'):
     fo = lambda n, r: nrm(fade(rd(p('x', '100-CC0-SFX_0', f'paper_0{n}.ogg'), af=rate(r, 'highpass=f=500,lowpass=f=4200')), 0.03, 0.12))
     F = [(fo('3', 1.25), 6.15, -4), (fo('2', 1.35), 6.55, 0), (fo('3', 1.45), 6.95, -7)]
     wr(at(P + S + L + [(nrm(ela), 3.5, -2), (nrm(ele), 4.7, 0)] + F, 7.3), 'juiz_gente')
+# ══ 34ª leva: OS FINAIS (docs/cap7/som.md): nada novo para baixar ══════════════════
+# A RESPIRAÇÃO DELE (c7_respira.mp3, 2,5 s; mikeask, breathing tired, CC0; só no final secreto e no fundo do Poço). 0: puxa o ar (1,05 s); 1,15: solta (1,35 s). A gravação é de alguém
+# cansado e com pressa: mais lenta e sem o agudo, fica calma, e de ninguém em particular
+if want('c7_respira'):
+    AR = lambda a, d, r, lp, f1, f2: fade(rd(p('breathing_tired.wav'), a, d, 'aresample=44100,' + rate(r, f'highpass=f=260,lowpass=f={lp}')), f1, f2)
+    wr(at([(nrm(AR(0.1, 0.62, 0.6, 3200, 0.3, 0.35))[:int(1.02 * SR)], 0, -3), (nrm(AR(1.24, 0.72, 0.54, 2200, 0.12, 0.8))[:int(1.33 * SR)], 1.15, 0)], 2.5), 'c7_respira')
+
 # instrumentos reais: uma nota a cada 3 semitons, tocada com playbackRate pra cobrir o resto (o nome de cada nota: `name`, na 9ª leva)
 INST = {
     'cello': (36, 66),          # C2..F#4  graves longos (as duas de cima, Mib 4 e Fá# 4: o violoncelo que sobe na troca de lugar do capítulo 4)

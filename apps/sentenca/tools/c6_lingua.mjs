@@ -15,6 +15,7 @@ const le = (arq) => readFileSync(new URL(`../src/scene/rooms/${arq}.ts`, import.
 // os achados do capítulo 5 que o 6 usa
 const CAP5 = [
   { sala: 'cap. 5, s7 Boca Seca', arq: 'c5bocaseca', ensina: { ir: /"achado"/ } },
+  { sala: 'cap. 5, s9 Bem Encerado', arq: 'c5bemencerado', ensina: { memoria: /words: \['memoria'\]/ } },
   { sala: 'cap. 5, s11 Quem Vem Lá', arq: 'c5quemvemla', ensina: { vir: /\(\['vir', 'ir'\] as const\)\.map/ } },
   { sala: 'cap. 5, s12 Parapeito', arq: 'c5parapeito', ensina: { acima: /"ensaio": \["acima"/, abaixo: /"ensaio": \["acima", "abaixo"\]/ } },
   { sala: 'cap. 5, s14 Cinza Fria', arq: 'c5cinzafria', ensina: { fogo: /"achado": \{[^}]*"palavra": "fogo"/ } },

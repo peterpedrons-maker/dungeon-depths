@@ -63,7 +63,25 @@ export const PALETTE_SEDA = [...PALETTE_CAP6, '#7c4424', '#c4702a', '#ffd46a', '
 export const PALETTE_BRANCO = [...PALETTE_CAP6.filter((c) => c !== '#a8a6a0'), '#484850', '#707078', '#96969c', '#a9a9b2', '#bebec6', '#d6d6de'];
 // (a s13 é a mais branca das duas: mais dois claros, frios, entre a pedra e o marfim do papel; e o marfim na sombra, só do papel)
 export const PALETTE_BRANCO13 = [...PALETTE_BRANCO, '#cacad2', '#e6e6ee', '#cfc8b6'];
-const OWN: Record<number, string[]> = { 5: PALETTE_CAP5, 6: PALETTE_CAP6, 7: PALETTE_CAP7, 61: PALETTE_CASA1, 62: PALETTE_CAP7, 63: PALETTE_SEDA, 64: PALETTE_BRANCO, 65: PALETTE_BRANCO13 };
+// A DESCIDA (cap. 7, s1): a Casa lembra-se de si. Os cinzas do 7 e, de cada capítulo, só os tons que ainda lhe ficaram (a pedra morna; a molhada e a ferrugem; o azul do vazio; o
+// verde-cobre; o violeta). Mais abaixo, a paleta passa à do 7, e não há cor nenhuma
+export const PALETTE_LEMBRA = [
+  ...PALETTE_CAP7, '#3b3b41', '#60606a', '#96969c', '#d6d6da',
+  '#2c2220', '#46352f', '#64504a', '#86604a', '#b08060',
+  '#222b28', '#3b4743', '#5a6a64', '#5e3626', '#8a5434',
+  '#141b2a', '#263350', '#42557a', '#7088ac',
+  '#1c3a34', '#3a7466', '#7cc4aa',
+  '#262036', '#463e60', '#7c729c',
+];
+// A MANHÃ (o final Absolver): a única luz de dia do jogo. Sem o roxo dela nem o verde da cal: o céu, o capim, a pedra ao sol, o couro e o papel, e o dado (que é só um dado)
+export const PALETTE_MANHA = [
+  '#000000', '#16161a', '#2c2a2c', '#46423f', '#645e58', '#857d73', '#a89f91', '#c9c1b1', '#e6e0d2', '#ffffff',
+  '#6d8da6', '#92b1c6', '#b4cddb', '#d3e3ea', '#ecf2f0',
+  '#28301f', '#3c4a2a', '#586a35', '#7a8a45', '#a0a95c', '#c8c680', '#e6dfa6',
+  '#3a2418', '#5e3b24', '#8a5a34', '#b98a58', '#dcbc84', '#f0deb4',
+  '#5a1a10', '#a8321a', '#ff5a1f', '#ffb02e', '#d4ac4e', '#2a2438', '#43386a',
+];
+const OWN: Record<number, string[]> = { 72: PALETTE_MANHA, 71: PALETTE_LEMBRA, 5: PALETTE_CAP5, 6: PALETTE_CAP6, 7: PALETTE_CAP7, 61: PALETTE_CASA1, 62: PALETTE_CAP7, 63: PALETTE_SEDA, 64: PALETTE_BRANCO, 65: PALETTE_BRANCO13 };
 export function usePalette(ch: number) {
   if (!PALETTES[ch] && OWN[ch]) PALETTES[ch] = OWN[ch];
   return ch;

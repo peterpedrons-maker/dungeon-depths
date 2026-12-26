@@ -28,12 +28,13 @@ import type { Inscription } from '../inscription';
 import { FLAME_H, FLAME_W } from '../textures';
 import { shotGate } from './shell';
 import { traces } from './dress';
-import { PLANTA_ON, planDoors } from '../plan';
+import { CAP6, IR, PLANTA_ON, planDoors } from '../plan';
 import type { Box, Ctx, Interactable, Rect, Room } from '../types';
 import type { CorridorDress } from '../connector';
 import { T } from '../../i18n';
 import { diary, diaryStore } from '../../story/diary';
 import { HER_PAGES } from '../../story/herpages';
+import { makeVoltaArquivo } from './c2arquivoVolta'; // (a gema 4 do capítulo 6: só com ?cap6=1 e o NÃO no dado)
 
 // A GRADE NO CHÃO (a arte, DESIGN.md §136.1; a oportunidade da planta, docs/cap2/planta.md): o Arquivo fica em cima da Balança do capítulo 1, e a
 // balança nova bem em cima da velha (girada 90°). Por uma grade de ferro na frente do prato da direita se vê, 3,8 m abaixo do poço, o prato da
@@ -419,6 +420,8 @@ export function buildC2Arquivo(ctx: Ctx): Room {
   const BA = SALA.balanca;
   const MO = SALA.moldura;
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+  // (docs/cap6/gema4.md) A VOLTA com o NÃO: `c2arquivoVolta.ts`. Sem a chave ou sem a face, nada dela é montado, e a sala é a do capítulo 2, peça por peça
+  const VOLTA = CAP6 && (ctx.flag('atravessar') || IR === 'arquivo6');
   const TW = 0.4;
   const wallBox = (x0: number, z0: number, x1: number, z1: number, h: number) => {
     B.stone(x1 - x0, h, z1 - z0, M.wall, (x0 + x1) / 2, h / 2, (z0 + z1) / 2);
@@ -593,6 +596,9 @@ export function buildC2Arquivo(ctx: Ctx): Room {
   }
   // O CRIME: uma pedra lavrada na bacia da esquerda, atrás da estante, com o rótulo no alto (o peso dele está na lisa)
   const PDR = SALA.pedra;
+  const BC = new Batch();
+  let crimeBox!: Box;
+  let crimeIns!: Inscription;
   {
     const px = panXOf(PDR.lado) + PDR.x;
     const pz = BA.z + PDR.z;
@@ -600,13 +606,14 @@ export function buildC2Arquivo(ctx: Ctx): Room {
     // no alto, a argola de ferro de levantar, de perfil para quem olha da frente (de frente, um aro leria como sinal); tudo dentro da caixa de
     // antes, menos a argola, que ganha a dela
     const top = BA.panY + PDR.h;
-    B.stone(PDR.w, PDR.h - 0.05, PDR.d, M.dressed, px, BA.panY + (PDR.h - 0.05) / 2, pz);
-    B.stone(PDR.w + 0.03, 0.05, PDR.d + 0.03, M.dressed, px, top - 0.025, pz);
-    B.add(placed(new THREE.BoxGeometry(0.05, 0.03, 0.12), M.ironDark, px, top + 0.015, pz)); // (o grampo)
-    B.add(placed(new THREE.TorusGeometry(0.075, 0.016, 4, 10).rotateY(Math.PI / 2), M.ironDark, px, top + 0.09, pz)); // (a argola)
-    boxes.push({ min: V(px - PDR.w / 2, BA.panY - 0.02, pz - PDR.d / 2), max: V(px + PDR.w / 2, top, pz + PDR.d / 2) });
+    const b = VOLTA ? BC : B; // (na volta, a pedra tem nome e risca-se: fica à parte)
+    b.stone(PDR.w, PDR.h - 0.05, PDR.d, M.dressed, px, BA.panY + (PDR.h - 0.05) / 2, pz);
+    b.stone(PDR.w + 0.03, 0.05, PDR.d + 0.03, M.dressed, px, top - 0.025, pz);
+    b.add(placed(new THREE.BoxGeometry(0.05, 0.03, 0.12), M.ironDark, px, top + 0.015, pz)); // (o grampo)
+    b.add(placed(new THREE.TorusGeometry(0.075, 0.016, 4, 10).rotateY(Math.PI / 2), M.ironDark, px, top + 0.09, pz)); // (a argola)
+    boxes.push((crimeBox = { min: V(px - PDR.w / 2, BA.panY - 0.02, pz - PDR.d / 2), max: V(px + PDR.w / 2, top, pz + PDR.d / 2) }));
     boxes.push({ min: V(px - 0.03, top, pz - 0.095), max: V(px + 0.03, top + 0.18, pz + 0.095) });
-    kit.inscribe({ words: ['crime'], x: px, y: BA.panY + PDR.h - 0.16, z: pz + PDR.d / 2 + 0.01, nx: 0, nz: 1, size: PDR.size, age: 0.2, seed: 957, frame: true });
+    crimeIns = kit.inscribe({ words: ['crime'], x: px, y: BA.panY + PDR.h - 0.16, z: pz + PDR.d / 2 + 0.01, nx: 0, nz: 1, size: PDR.size, age: 0.2, seed: 957, frame: true });
   }
   const woodMs = { P: lambert(woodTexture('P', TM.P.w, TM.P.h), 0xffffff), G: lambert(woodTexture('G', TM.G.w, TM.G.h), 0xffffff) };
   const ashM = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -1146,7 +1153,33 @@ export function buildC2Arquivo(ctx: Ctx): Room {
   const lisaV = lisa.panels.map(() => 0);
   const ensinoV = ensino.panels.map((_, k) => (k < EN.pre ? 1 : 0));
   const gate = shotGate(ctx.die);
-  const armed = () => !solved && fase === 'livre';
+  // (docs/cap6/gema4.md) a volta com o NÃO: null sem a chave ou sem a face
+  const caixa = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number): Box => ({ min: V(x0, y0, z0), max: V(x1, y1, z1) });
+  const pedraCrime = new THREE.Group();
+  if (VOLTA) {
+    kit.group.add(pedraCrime);
+    for (const m of BC.flush(kit)) pedraCrime.attach(m);
+  }
+  const volta = VOLTA
+    ? makeVoltaArquivo({
+        kit, ctx, M, S: SALA, frases, bal,
+        arte: { madeira: woodMs.G, deitadas: layerM, gasta: faceM, geoMadeira: (w, h, e) => woodGeo(w, h, e, Math.round(TM.G.h * 48), 0.03), geoCinza: (w, h, e) => ashGeo(w, h, e, 5003), cinza: ashM },
+        crime: { box: crimeBox, grupo: pedraCrime, ins: crimeIns },
+        estela: { z: MO.z - MO.d },
+        confirmadas: [
+          { id: 'lei', caixa: caixa(MO.x - MO.w / 2, 2.1, MO.z - 0.1, MO.x + MO.w / 2, 2.6, MO.z + 0.03) },
+          { id: 'lisa', caixa: caixa(LI.x - LI.w_ / 2, LI.y - LI.h_ / 2, MO.z, LI.x + LI.w_ / 2, LI.y + LI.h_ / 2, MO.z + 0.07) },
+          { id: 'velha', caixa: caixa(CR.x - CR.w / 2, CR.ped, CR.z - 0.08, CR.x + CR.w / 2, CR.ped + CR.h, CR.z + 0.31) },
+          ...[...TB.zs, EN.z].map((z, k) => ({ id: `estante${k}`, caixa: caixa(ES.x - 0.02, ES.tabua, z - TB.w / 2, ES.x + 0.1, ES.tabua + TB.h, z + TB.w / 2) })),
+        ],
+        resolvida: () => solved,
+        verdades: () => verdadeiras().map((f) => f.i),
+        dePe: () => frases.forEach(standUp),
+        cinza: (i) => turnToAsh(frases[i]),
+        carga: () => panLoad(),
+      })
+    : null;
+  const armed = () => (!solved && fase === 'livre') || !!volta?.armada;
   const ignite = (f: Frase) => {
     f.state = 'fogo';
     f.t = 0;
@@ -1163,7 +1196,8 @@ export function buildC2Arquivo(ctx: Ctx): Room {
   };
   // (L3, DESIGN.md §159) a recusa: as tábuas inteiras e de pé de novo, a balança travada no meio (a lisa lida fica lida)
   const recomecar = () => {
-    resetAll();
+    if (volta?.acordada) volta.recomeca(); // (a s10 continua resolvida, com a porta aberta)
+    else resetAll();
     releaseDie = true; // (o dado que ficou na bacia não pede outro julgamento: volta para a mão)
   };
   // o giz esfregado numa tábua lisa mostra, símbolo por símbolo, o que está talhado embaixo (o `rub` de fire.ts, numa parede de frente para +z
@@ -1318,7 +1352,7 @@ export function buildC2Arquivo(ctx: Ctx): Room {
       p.mat.color.setScalar(floor + (1 - floor) * Math.min(1, p.fire));
     };
     lei.panels.forEach((p) => ease(p, solved ? 1 : 0));
-    if (solved) for (const f of verdadeiras()) f.ins.panels.forEach((p) => ease(p, 1));
+    if (solved && !volta?.acordada) for (const f of verdadeiras()) f.ins.panels.forEach((p) => ease(p, 1));
     // a lisa (frotagem): escura no giz; acesa em ouro quando a Casa aceita
     lisa.panels.forEach((p) => {
       p.fire = (p.fire ?? 0) + ((solved ? 1 : 0) - (p.fire ?? 0)) * Math.min(1, dt * 6);
@@ -1330,6 +1364,7 @@ export function buildC2Arquivo(ctx: Ctx): Room {
     doorK += ((solved && ft > 0.8 ? 1 : 0) - doorK) * Math.min(1, dt * 2.2);
     if (solved) ft += dt;
     door.setOpen(doorK);
+    volta?.update(dt, t);
   };
 
   if (import.meta.env.DEV)
@@ -1347,6 +1382,7 @@ export function buildC2Arquivo(ctx: Ctx): Room {
         ensino: ensinoV.map((v) => +v.toFixed(2)),
         ala: alaLit,
         frases: frases.map((f) => f.state),
+        ...(volta ? { volta: volta.estado() } : {}),
       }),
       frase: (i: number) => frasC(frases[i]).toArray(),
       pan: (side: -1 | 1) => [bal.panX(side), bal.panY(side), BA.z + SALA.dado_z],
@@ -1444,11 +1480,12 @@ export function buildC2Arquivo(ctx: Ctx): Room {
     startYaw: 0,
     fog: { color: '#0b0a0a', near: 8, far: 30 },
     ambient: { color: 0x6c6a70, intensity: 1.0 },
-    boxes: [...boxes, ...kit.boxes, ...bal.boxes, ...frases.map((f) => f.box)],
+    boxes: [...boxes, ...kit.boxes, ...bal.boxes, ...frases.map((f) => f.box), ...(volta ? volta.boxes : [])],
     sockets: [...bal.sockets, { x: P23.x, y: sockY + 0.08, z: P23.z, r: 0.25, autoAim: false }], // (§184: o soquete da p23 é segredo)
-    interactables,
+    interactables: volta ? [...interactables, ...volta.interactables] : interactables,
+    ...(volta ? { nao: true, riscaveis: () => volta.riscaveis() } : {}),
     ambience: { size: 0.7 },
-    rects: () => [...rects, ...kit.rects, ...entrance.rects(), ...door.rects(doorK > 0.9), ...bal.rects],
+    rects: () => [...rects, ...kit.rects, ...entrance.rects(), ...door.rects(doorK > 0.9), ...bal.rects, ...(volta ? volta.rects() : [])],
     fireAim(o, dir) {
       let best: THREE.Vector3 | null = null;
       let bt = Infinity;
@@ -1508,6 +1545,7 @@ export function buildC2Arquivo(ctx: Ctx): Room {
       }
       // o toque do Fogo numa tábua, a cada passo (a regra da s8, DESIGN.md §133.2)
       const d = ctx.die;
+      if (volta && d.face === 3 && d.thrown) volta.toqueFogo(p, R);
       if (touch < 0 && d.face === 3 && d.thrown && gate.ready())
         for (const f of frases) {
           if (f.state !== 'pe' || (lock >= 0 && lock !== f.i)) continue;
@@ -1531,8 +1569,9 @@ export function buildC2Arquivo(ctx: Ctx): Room {
       update(dt, t);
     },
     recomecar,
-    estado: () => ({ fase, frases: frases.map((f) => f.state), solved }),
+    estado: () => ({ fase, frases: frases.map((f) => f.state), solved, ...(volta ? { volta: volta.estado() } : {}) }),
     reset() {
+      if (volta && solved && (volta.acordada || volta.aberta)) return volta.recomeca(); // (nenhum puzzle resolvido se desfaz: o recomeçar é só da volta)
       resetAll();
       solved = false;
       doorK = 0;
@@ -1557,6 +1596,7 @@ export function buildC2Arquivo(ctx: Ctx): Room {
       doorK = 1;
       door.setOpen(1);
       door.lampMats.forEach((m) => m.color.setHex(0xff7a2e));
+      volta?.salvo();
     },
     isSolved: () => solved,
     dispose() {},

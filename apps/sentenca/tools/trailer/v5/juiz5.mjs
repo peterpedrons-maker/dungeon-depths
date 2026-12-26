@@ -14,7 +14,7 @@ const VD = arg('vd', 4.2); // o empurrão no escuro (o jogo freia o passo lá: r
 const SALTO = arg('salto', 1.6); // s de escuro andando antes do salto invisível para perto do tremor
 const ZS = arg('zs', 10.4); // para onde o salto leva (o tremor é em z = 8)
 const TFIM = arg('tfim', 19.0); // até quantos segundos depois do tremor a tomada vai
-const { browser, page, ev, step } = await open({ url: '?ir=juiz&titulo=0&splash=0&lang=en' });
+const { browser, page, ev, step } = await open({ url: '?ir=juizprova&titulo=0&splash=0&lang=en' });
 await page.addStyleTag({ content: '.vignette{display:none!important}' });
 await ev(() => window.__vtStart());
 await step(30);

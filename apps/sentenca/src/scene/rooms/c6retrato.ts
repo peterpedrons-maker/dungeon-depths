@@ -192,6 +192,7 @@ export function buildC6Retrato(ctx: Ctx): Room {
   };
   poeCab();
   const sino4 = sinoChama(ctx, 4, V(px0 - 14, y1 + 2, mz), 0.8, true); // (docs/cap6/historia4.md: de longe, do lado da cidade; uma vez por visita ao jogo, até ele a ouvir)
+  const sino5 = sinoChama(ctx, 5, V(px0 - 14, y1 + 2, mz), 0.8, true); // (docs/cap6/historia5.md §11: quem viu a 4ª já com a s6 resolvida ouve a 5ª ao sair da cidade)
   const naBocaDoAlto = () => ctx.flag('cidade6') && ctx.player.pos.x < px0 + W + 0.35 && ctx.player.pos.y > y1 - 3;
   const elevador = (dt: number) => {
     const q = ctx.player.pos;
@@ -324,7 +325,7 @@ export function buildC6Retrato(ctx: Ctx): Room {
       alto.visible = ctx.player.pos.x < px1 + 2.3; // (só se desenha de quem está ao pé do poço, nele ou na cidade)
       folha.visible = !!pg && pg.body.length > 0 && !tomada;
       pensa();
-      if (ctx.feetY() > y1 - 0.3 && ctx.player.pos.x > px0 - 3 && ctx.player.pos.x < px1) sino4(dt);
+      if (ctx.feetY() > y1 - 0.3 && ctx.player.pos.x > px0 - 3 && ctx.player.pos.x < px1) (sino4(dt), sino5(dt));
     },
     reset() {
       ctx.eco.clear();

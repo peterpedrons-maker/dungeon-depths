@@ -15,7 +15,8 @@ import { T, type Tx } from '../i18n';
 import { HISTORIA1, HISTORIA1_TITULO, HISTORIA2, HISTORIA2_TITULO } from './c4contador';
 import { HISTORIA3, HISTORIA3_BALAO1, HISTORIA3_BALAO2, HISTORIA3_TITULO } from './c5contador';
 import { C5_LICENCA, C5_SOFA } from './c5textos';
-import { HISTORIA4, HISTORIA4_PAREDE, HISTORIA4_TITULO } from './c6contador';
+import { C7_FINS, C7_LINHAS, C7_PAREDE } from './c7textos';
+import { HISTORIA4, HISTORIA4_PAREDE, HISTORIA4_TITULO, HISTORIA5, HISTORIA5_TITULO } from './c6contador';
 import { C6_LIMIAR, C6_PASSOS, C6_VARAL } from './c6textos';
 import type { Flag } from './progress';
 
@@ -203,6 +204,20 @@ export const CONVERSAS: Conv[] = [
       { id: 'conto4-e', sala: '—', falas: [HISTORIA4_PAREDE.fim] },
     ],
   },
+  // a 5ª história dele (docs/cap6/historia5.md §12): a sombra do fim não fica aqui
+  {
+    id: 'conto5',
+    cap: 6,
+    lugar: 'Os Que Ficaram',
+    titulo: HISTORIA5_TITULO,
+    depois: false,
+    parts: [
+      { id: 'conto5-a', sala: '—', falas: [['voce']] },
+      { id: 'conto5-b', sala: '—', falas: [HISTORIA5[0]] },
+      { id: 'conto5-c', sala: '—', falas: [HISTORIA5[1]] },
+      { id: 'conto5-d', sala: '—', falas: [HISTORIA5[2]] },
+    ],
+  },
   // «Roupa no Varal»: a frase do Contador e o que ela respondeu a giz (docs/cap6/textos.md §10.6; rooms/varalCena.ts). Os números dele, não
   {
     id: 'varal',
@@ -228,6 +243,13 @@ export const CONVERSAS: Conv[] = [
     marco: 'cap6',
     parts: [{ id: 'silencio-a', sala: 'Vinte Passos', falas: C6_PASSOS.dado }, { id: 'silencio-b', sala: 'Vinte Passos', falas: [C6_PASSOS.linha] }],
   },
+  // ── capítulo 7 (docs/cap7/textos.md §7): a sentença inteira, a linha que ficou por ele, e o que disse cada final já visto (entram pelos marcos: scene.ts `onMilestone` e, os finais, ao recarregar) ──
+  { id: 'veredito-a', cap: 7, lugar: 'O Juiz', depois: false, marco: 'juiz7', parts: [{ id: 'veredito-a', sala: 'O Juiz', falas: C7_LINHAS }] },
+  { id: 'veredito-b', cap: 7, lugar: 'A Parede Lisa', depois: false, marco: 'parede7', parts: [{ id: 'veredito-b', sala: 'A Parede Lisa', falas: [C7_PAREDE.frase] }] },
+  { id: 'fim-conf', cap: 7, lugar: 'A Parede Lisa', depois: false, marco: 'fimconf', parts: [{ id: 'fim-conf', sala: '—', falas: [[...C7_PAREDE.frase, 'conf'], C7_FINS.conf.dado!, C7_FINS.conf.cinza!] }] },
+  { id: 'fim-nao', cap: 7, lugar: 'A Parede Lisa', depois: false, marco: 'fimnao', parts: [{ id: 'fim-nao', sala: '—', falas: [[...C7_PAREDE.frase, 'atravessar'], C7_FINS.nao.dado!] }] },
+  { id: 'fim-denovo', cap: 7, lugar: 'A Parede Lisa', depois: false, marco: 'fimdenovo', parts: [{ id: 'fim-denovo', sala: '—', falas: [[...C7_PAREDE.frase, 'denovo'], C7_FINS.denovo.dado!, ...C7_FINS.denovo.poco!] }] },
+  { id: 'fim-lancar', cap: 7, lugar: 'A Parede Lisa', depois: false, marco: 'fimlancar', parts: [{ id: 'fim-lancar', sala: '—', falas: [C7_PAREDE.ordem] }] },
 ];
 
 // «Sala 4 · O Fio de Fogo» → «O Fio de Fogo»

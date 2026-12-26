@@ -3,6 +3,7 @@
 // câmera: o plano seguinte é outro desenho, maior, na mesma moldura (a ideia do Pedro). Aqui moram o pintor (as formas cheias, que cobrem o que está
 // atrás; os traços grossos; o giz mais velho ao longe) e o BONECO articulado (a `figura`), que anda, aponta, corre e se encolhe por ângulos.
 // As cenas são funções do tempo: ui/conto/estrelaviva.ts.
+import type { Corpo } from './gente';
 import type { Relevo } from './relevo';
 import { bayer, chaikin, hash, rnd } from '../../scene/chalkdraw';
 
@@ -42,7 +43,9 @@ export interface VNevoa {
   t?: number;
 }
 // (a 3ª história) um desenho pixel a pixel (o reflexo dos glifos na água): recebe o pixel e a escala da tela, devolve o tom (-9 = nada)
-export type VPix = (X: number, Y: number, q: { bx: number; by: number; sc: number; W: number; H: number }) => number;
+export interface VQuadro { bx: number; by: number; sc: number; W: number; H: number }
+// (`folha`: quem já tem o quadro inteiro pintado dá-o de uma vez, em vez de pixel a pixel)
+export type VPix = ((X: number, Y: number, q: VQuadro) => number) & { folha?: (q: VQuadro) => Int8Array };
 export type VItem = VCheio | VTraco | VPonto | VRelevo;
 export interface VGrupo {
   i: VItem[];
@@ -81,9 +84,16 @@ export interface VCena {
 export type Vivo = (t: number, passo: number) => VCena;
 
 // (o grão do giz de cada pixel, calculado uma vez por tamanho de tela: o tom do traço, −9 = falha; o do cheio; e o limiar do cheio)
-let GRAO: { W: number; H: number; tr: Int8Array; ch: Int8Array; li: Float32Array; ld: Float32Array; po: Uint8Array } | null = null;
+interface Grao { W: number; H: number; tr: Int8Array; ch: Int8Array; li: Float32Array; ld: Float32Array; po: Uint8Array }
+let GRAO: Grao | null = null;
+// (os murais dos créditos, ui/final/mural.ts, pintam cada pessoa numa folha pequena: guardam-se `n` tamanhos; nos filmes, um só)
+let GRAOS: Grao[] = [];
+let quantosGraos = 1;
+export const guardaGraos = (n: number) => { quantosGraos = n; if (n < 2) { GRAOS = []; GRAO = null; } };
 const grao = (W: number, H: number) => {
   if (GRAO && GRAO.W === W && GRAO.H === H) return GRAO;
+  const ja = GRAOS.find((q) => q.W === W && q.H === H);
+  if (ja) return (GRAO = ja);
   const n = W * H;
   const G = { W, H, tr: new Int8Array(n), ch: new Int8Array(n), li: new Float32Array(n), ld: new Float32Array(n), po: new Uint8Array(n) };
   for (let y = 0, i = 0; y < H; y++)
@@ -97,6 +107,7 @@ const grao = (W: number, H: number) => {
       const h2 = hash(x * 31, y * 17);
       G.po[i] = h2 < 0.0125 ? 1 : h2 < 0.05 ? 2 : 0;
     }
+  if (quantosGraos > 1) GRAOS = [...GRAOS.slice(1 - quantosGraos), G];
   return (GRAO = G);
 };
 
@@ -220,10 +231,15 @@ export function pintaVivo(tone: Int8Array, W: number, H: number, cena: VCena, q:
         const TF = [tom(0, it.t), tom(1, it.t), tom(2, it.t)];
         let a = 1e9;
         let b = -1e9;
+        let c = 1e9;
+        let d = -1e9;
         for (const p of pts) {
           a = Math.min(a, p[1]);
           b = Math.max(b, p[1]);
+          c = Math.min(c, p[0]);
+          d = Math.max(d, p[0]);
         }
+        if (d < X0 - 1 || c > X1 + 1) continue; // (cai toda fora da tela, para um dos lados)
         for (let y = Math.max(Y0, Math.floor(a)); y <= Math.min(Y1 - 1, Math.ceil(b)); y++) {
           const xs: number[] = [];
           const yy = y + 0.5;
@@ -232,7 +248,8 @@ export function pintaVivo(tone: Int8Array, W: number, H: number, cena: VCena, q:
             const [xj, yj] = pts[j];
             if (yi > yy !== yj > yy) xs.push(xi + ((yy - yi) / (yj - yi)) * (xj - xi));
           }
-          xs.sort((m, n) => m - n);
+          if (xs.length !== 2) xs.sort((m, n) => m - n);
+          else if (xs[0] > xs[1]) [xs[0], xs[1]] = [xs[1], xs[0]];
           for (let i = 0; i + 1 < xs.length; i += 2) {
             // (o giz deitado: cheio de grão, nunca chapado)
             const x0 = Math.max(X0, Math.round(xs[i]));
@@ -376,6 +393,10 @@ export function pintaVivo(tone: Int8Array, W: number, H: number, cena: VCena, q:
     }
     if (gr.pix) {
       const Q = { bx, by, sc, W, H };
+      const F = gr.pix.folha?.(Q);
+      if (F) {
+        for (let y = Y0; y < Y1; y++) for (let j = y * W + X0, f = y * W + X1; j < f; j++) if (F[j] !== NADA) tone[j] = F[j];
+      } else
       for (let y = Y0; y < Y1; y++)
         for (let x = X0; x < X1; x++) {
           const v = gr.pix(x, y, Q);
@@ -408,7 +429,7 @@ export const congela = (chave: string, g: () => VGrupo[]): VPix => {
 const CAMADAS = new Map<string, { n: number; W: number; H: number; D: Int8Array }>();
 export const camada = (chave: string, n: number, g: () => VGrupo[]): VPix => {
   let D: Int8Array | null = null;
-  return (X, Y, Q) => {
+  const pix: VPix = (X, Y, Q) => {
     if (!D) {
       let f = CAMADAS.get(chave);
       if (!f || f.n !== n || f.W !== Q.W || f.H !== Q.H) {
@@ -420,6 +441,8 @@ export const camada = (chave: string, n: number, g: () => VGrupo[]): VPix => {
     }
     return D[Y * Q.W + X];
   };
+  pix.folha = (Q) => (pix(0, 0, Q), D!);
+  return pix;
 };
 
 // o desenho sendo RISCADO: só a parte `u` (0..1) dele, na ordem (do fundo para a frente), pelo comprimento dos traços
@@ -527,6 +550,8 @@ export interface Roupa {
   semPiscar?: boolean; // (idem)
   vira?: -1 | 0 | 1 | 2; // só a cabeça olha para este lado; o corpo fica como `rosto` diz (olhar por cima do ombro); (idem)
   soBracos?: boolean; // só os braços (o corpo está atrás de uma mesa, e as mãos por cima dela); (idem)
+  ombros?: number; // os ombros mais juntos (0,5 = o corpo de lado a valer); (a 5ª história do Contador)
+  coleta?: (c: Corpo) => void; // entrega as partes do corpo a quem as quer vestir por cima (o manto), em vez de só as desenhar; (idem)
   barba?: boolean; // a barba curta, escura (o vizinho, na 2ª história do Contador)
   serio?: boolean; // de frente: a boca reta e apertada, as sobrancelhas baixas (concentrado, preocupado)
   rosto?: -1 | 0 | 1 | 2; // de perto: para onde olha (−1 esquerda, 0 para nós, 1 direita, 2 de costas); sem isto, a cabeça cheia (de longe)

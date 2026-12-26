@@ -305,7 +305,8 @@ export function createPainel(cx: PainelCtx) {
     const pitch1 = Math.atan2(dir.y, Math.hypot(dir.x, dir.z));
     cur = { room, p, k: 0, dir: 1, cam, yaw0: cx.yaw, pitch0: cx.pitch, yaw1, pitch1, pos0: V().copy(cx.pos), pend: null, handFrames: 0 };
     magnetOn = false;
-    if (cx.tool !== 'die') cx.setTool('die');
+    if (cx.tool !== 'die' && !p.giz) cx.setTool('die');
+    p.aberto?.(true);
     cx.onPainel?.(true, p.dica); // (antes de soltar o mouse: soltar não pausa o jogo, input.ts)
     if (!cx.coarse && cx.locked()) document.exitPointerLock();
   };
@@ -313,6 +314,7 @@ export function createPainel(cx: PainelCtx) {
     if (!cur || cur.dir === -1) return;
     cur.dir = -1;
     cur.pend = null;
+    cur.p.aberto?.(false);
     padFocus = -1;
     cx.canvas.style.cursor = '';
     cx.onPainel?.(false);

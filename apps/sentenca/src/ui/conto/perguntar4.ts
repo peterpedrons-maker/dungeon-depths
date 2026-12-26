@@ -57,20 +57,20 @@ export const cenaA = (o: CenaA): VGrupo[] => {
 export const sombraA = (x: number, y: number, h: number): VItem => ({ f: roda(x + 0.05 * h, y, 0.19 * h, 14, 0.032 * h), k: 0.6, x: true });
 
 // ══ O LIVRO ══ fechado: a capa, a lombada, as folhas do lado. (x, y) = o meio
-const livroF = (x: number, y: number, s: number, ang: number, deita = 1): VItem[] => {
+export const livroF = (x: number, y: number, s: number, ang: number, deita = 1): VItem[] => {
   const a = (ang * Math.PI) / 180;
   const at = (p: number, q: number) => [x + (p * Math.cos(a) - q * Math.sin(a)) * s, y + (p * Math.sin(a) + q * Math.cos(a)) * s * deita];
   const R = (x0: number, y0: number, x1: number, y1: number) => [at(x0, y0), at(x1, y0), at(x1, y1), at(x0, y1)];
   return [{ f: R(-1.12, -0.92, 1.12, 0.92), k: 0 }, { f: R(-1, -0.8, 1, 0.8), k: 0.95, t: 1 }, { f: R(-0.9, 0.5, 0.94, 0.72), k: 0 }, { f: R(-0.86, 0.54, 0.9, 0.68), k: 0.9, t: 3 }, { p: [at(-0.72, -0.8), at(-0.72, 0.48)], apaga: true, e: 0.12 * s }, { p: [at(-0.4, -0.5), at(0.66, -0.5), at(0.66, 0.2), at(-0.4, 0.2), at(-0.4, -0.5)], apaga: true, e: 0.1 * s }, { p: roda(...(at(0.13, -0.15) as [number, number]), 0.18 * s, 8), apaga: true, e: 0.1 * s }];
 };
 // aberto, nas mãos de alguém que o lê (`ab` 0..1): as duas folhas em V, com as linhas
-const livroA = (x: number, y: number, s: number, ab: number): VItem[] => {
+export const livroA = (x: number, y: number, s: number, ab: number): VItem[] => {
   const o: VItem[] = [];
   for (const l of [-1, 1]) { const w = mix(0.25, 1.15, ab) * s; const f = [[x, y + 0.35 * s], [x, y - 0.75 * s], [x + l * w, y - 1.02 * s], [x + l * w, y + 0.08 * s]]; o.push({ f: f.map(([a, b]) => [a + l * 0.16 * s, b + (b > y - 0.3 * s ? 0.18 : -0.16) * s]), k: 0 }, { f, k: 0.97, t: 3 }); for (const k of [0.25, 0.5, 0.75]) o.push({ p: [[x + l * 0.2 * w, y - (0.62 - k * 0.8) * s], [x + l * 0.8 * w, y - (0.78 - k * 0.8) * s]], apaga: true, fino: true }); }
   return [...o, { p: [[x, y + 0.35 * s], [x, y - 0.75 * s]], apaga: true, e: 0.12 * s }];
 };
 // ══ A BARRIGA QUADRADA ══ o livro debaixo da túnica: o pano esticado em quatro quinas, as pregas que saem delas. `d` = quanto já escorregou (em alturas de gente)
-const barriga = (x: number, gyy: number, h: number, d: number, ang: number): VItem[] => {
+export const barriga = (x: number, gyy: number, h: number, d: number, ang: number): VItem[] => {
   const cx = x;
   const cy = gyy - (0.545 - d) * h;
   const a = (ang * Math.PI) / 180;

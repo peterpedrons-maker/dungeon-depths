@@ -36,9 +36,9 @@ import { argola } from '../argola'; // (§245) a tampa que julga
 import { leito } from '../leito';
 import { makeContadorConta, toothFromBumps } from './contador';
 import { contadorConta } from './c4historia';
-import { CONTO_FLAG } from '../../story/conto';
+import { CONTO_FLAG, type ContoN } from '../../story/conto';
 import { muralTexture } from '../muralgiz';
-import { MURAL4_H, MURAL4_PONTO, MURAL4_W, MURAL_H, MURAL_W, muralBaldes, muralBoca, muralCidade, muralPergunta } from '../muralHistorias';
+import { MURAL4_H, MURAL4_PONTO, MURAL4_W, MURAL5_H, MURAL5_W, MURAL_H, MURAL_W, muralBaldes, muralBanco, muralBoca, muralCidade, muralPergunta } from '../muralHistorias';
 import { contaMoradores, type QuemSome } from './c4conta'; // (a cena do Contador e os ecos que somem)
 import { aguaCidade, arteCidade, cabineElevador, juntaAtlas } from './c4cidadeArte'; // (§255) a arte da cidade e a água que corre
 
@@ -1093,15 +1093,19 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
     // (quem desce para ouvir: os cinco da praça e cinco das janelas)
     const descem = [...perto.filter((pe) => /^(M1|M2|K1|S1|A1)$/.test(pe.k)).map((pe) => (v: number) => pe.fig.some(v)), ...[0, 4, 8, 12, 16].map((i) => (v: number) => longe.some(i, v))];
     // o que ele deixou riscado: um desenho por história contada, no alto do muro dele, um de cada lado; o da 3ª (cap. 5), fora da moldura, à esquerda;
-    // o da 4ª (cap. 6), menor, à esquerda dele, ao alcance da mão: o ponto do desenho cai no dedo (contador.ts, o gesto `ponto`)
+    // o da 4ª (cap. 6), menor, à esquerda dele, ao alcance da mão: o ponto do desenho cai no dedo (contador.ts, o gesto `ponto`);
+    // o da 5ª, do outro lado dele, ao lado da mão que se fecha (o gesto `abre`): o banco, à altura em que no filme a tela entra por entre as pernas dele
     const LM = 1.58;
     const DEDO: [number, number] = [-1.07, 1.4]; // (o ponto: ao longo do muro, a partir dele, e a altura)
     const L4 = 1.12;
-    const riscos = (CAP6 ? ([1, 2, 3, 4] as const) : ([1, 2, 3] as const)).map((n) => {
-      const [w, h, larg] = n === 4 ? [MURAL4_W, MURAL4_H, L4] : [MURAL_W, MURAL_H, LM];
-      const tex = muralTexture(n === 1 ? muralCidade() : n === 2 ? muralBoca() : n === 3 ? muralBaldes() : muralPergunta(), { w, h, ppu: 1.7, seed: 1700 + n, fundo: 'nada', tone: n === 4 ? 1 : 0.95, traco: 2 });
+    const L5 = 1.12;
+    const BANCO: [number, number] = [-2.75, 1.12]; // (por baixo da fila dos baldes, longe da luz da janela; o meio do banco: ao longo do muro, a partir dele, e a altura; c4historia.ts sabe onde é)
+    const riscos = (CAP6 ? ([1, 2, 3, 4, 5] as const) : ([1, 2, 3] as const)).map((n) => {
+      const [w, h, larg] = n === 4 ? [MURAL4_W, MURAL4_H, L4] : n === 5 ? [MURAL5_W, MURAL5_H, L5] : [MURAL_W, MURAL_H, LM];
+      const tex = muralTexture(n === 1 ? muralCidade() : n === 2 ? muralBoca() : n === 3 ? muralBaldes() : n === 4 ? muralPergunta() : muralBanco(), { w, h, ppu: 1.7, seed: 1700 + n, fundo: 'nada', tone: n >= 4 ? 1 : 0.95, traco: 2 });
       const m = new THREE.Mesh(new THREE.PlaneGeometry(larg, (larg * h) / w), new THREE.MeshLambertMaterial({ map: tex, transparent: true, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -2 }));
       if (n === 4) m.position.set(X1 - 0.045, DEDO[1] + (MURAL4_PONTO[1] / MURAL4_H - 0.5) * ((L4 * h) / w), cz + DEDO[0] + (0.5 - MURAL4_PONTO[0] / MURAL4_W) * L4);
+      else if (n === 5) m.position.set(X1 - 0.045, BANCO[1], cz + BANCO[0]);
       else m.position.set(X1 - 0.045, n === 3 ? 2.3 : 2.98, cz + (n === 3 ? -2.75 : n === 1 ? -0.82 : 0.82));
       m.rotation.y = -Math.PI / 2;
       m.userData.noCollide = true;
@@ -1111,14 +1115,14 @@ export function buildC4OsQueFicaram(ctx: Ctx): Room {
       kit.group.add(m);
       return m;
     });
-    const historia = contadorConta({ ctx, pai: kit.group, p: V(X1, cy, cz), sino: V(SALA.sino.p[0], 2.6, SALA.sino.p[1]), longe: descem, dedo: (no) => contagem.dedo(no) });
+    const historia = contadorConta({ ctx, pai: kit.group, p: V(X1, cy, cz), sino: V(SALA.sino.p[0], 2.6, SALA.sino.p[1]), longe: descem, dedo: (no) => contagem.dedo(no), mao: (aberta) => contagem.mao(aberta) });
     const contagem = contaMoradores({ ctx, contador, p: V(X1, cy, cz), ecos, calado: historia.calado });
     return { ...contagem, historia, riscos };
   })();
   interactables.push(...conta.historia.interactables);
   upd.push((dt, t) => {
     conta.historia.update(dt, t);
-    conta.riscos.forEach((m, i) => (m.visible = ctx.flag(CONTO_FLAG[(i + 1) as 1 | 2 | 3 | 4])));
+    conta.riscos.forEach((m, i) => (m.visible = ctx.flag(CONTO_FLAG[(i + 1) as ContoN])));
     conta.update(dt);
   });
   // (§280) O FIM, POR ENQUANTO: com o capítulo fechado (o altar), a tela «continua» vem uma vez, 3 s depois de os ecos da 2ª história irem embora, ou

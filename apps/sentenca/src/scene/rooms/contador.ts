@@ -81,6 +81,7 @@ interface Pose {
   n: number; // o número da cabeça (0 = o anel)
   hand?: number; // quantos dedos riscados na mão direita (a mão erguida), 0..5
   headless?: boolean;
+  mao?: number; // (a 5ª história) a mão direita PEQUENA, de cinco risquinhos: 1 = aberta, 0 = fechada. Cabe em 3/4 do anel da cabeça
   bodyless?: boolean; // (só a cabeça: as trocas de número enquanto conta nos dedos)
   dir?: number; // (andando: os dois pés apontam para onde ele vai, +1 direita, −1 esquerda; parado, cada pé aponta para fora)
 }
@@ -144,6 +145,7 @@ function figure(p: Pose, seed: number): Stroke[] {
     for (const sx of [-1, 1]) add([tr(j(sx * 0.112), j(0.625)), tr(j(sx * 0.152), j(0.578))], 'torso');
     // os braços: do canto de cima do peito; o antebraço começa um pouco longe do fim do braço (riscos soltos)
     const wrists: P2[] = [];
+    const sobram: [P2, P2][] = []; // (os dois dedos a mais da mão pequena vão para o fim da lista: os outros riscos ficam na ordem dos gestos de sempre)
     ([-1, 1] as const).forEach((sx, i) => {
       const [a, b] = p.arm[i];
       const sh = tr(sx * 0.2, 1.33); // (o ombro fica para fora do peito: o braço não se mistura com os riscos do tronco)
@@ -156,7 +158,17 @@ function figure(p: Pose, seed: number): Stroke[] {
       add([[j(e2[0]), j(e2[1])], [j(wr[0]), j(wr[1])]], 'arm');
       wrists.push(wr);
       // a MÃO, insinuada: três risquinhos em leque na ponta do antebraço (a de cinco riscos só aparece quando ele conta nos dedos)
-      if (!(p.hand && i === 1)) {
+      if (p.mao !== undefined && i === 1) {
+        const ang0 = Math.atan2(sx * Math.sin(b), Math.cos(b));
+        ([[0.02, 0.057], [-0.6, 0.054], [0.6, 0.05], [-1.18, 0.038], [1.15, 0.036]] as const).forEach(([da, l], k) => {
+          const an = ang0 + da * (0.7 + 0.3 * p.mao!);
+          const g0 = 0.028 - 0.012 * (1 - p.mao!);
+          const g1 = g0 + l * (0.42 + 0.58 * p.mao!);
+          const r2: [P2, P2] = [[wr[0] + Math.sin(an) * g0, wr[1] - Math.cos(an) * g0], [wr[0] + Math.sin(an) * g1, wr[1] - Math.cos(an) * g1]];
+          if (k < 3) add([r2[0], [j(r2[1][0], 0.001), j(r2[1][1], 0.001)]], 'arm', 'r', DRAW_S * 0.4, 0, true);
+          else sobram.push(r2);
+        });
+      } else if (!(p.hand && i === 1)) {
         const ang0 = Math.atan2(sx * Math.sin(b), Math.cos(b)); // (o ângulo do antebraço, a partir de "para baixo")
         for (const [da, l] of [[-0.55, 0.048], [0.02, 0.058], [0.6, 0.04]] as const) {
           const an = ang0 + da;
@@ -198,6 +210,7 @@ function figure(p: Pose, seed: number): Stroke[] {
       add([[f1[0] + fx * 0.016, f1[1] + 0.012], [f1[0] + fx * 0.05, f1[1] + 0.026]], 'foot', 'r', DRAW_S * 0.4, 0, true);
       add([[f1[0] + fx * 0.02, f1[1] - 0.003], [f1[0] + fx * 0.056, f1[1] - 0.004]], 'foot', 'r', DRAW_S * 0.4, 0, true);
     });
+    for (const r2 of sobram) add(r2, 'arm', 'r', DRAW_S * 0.4, 0, true);
   }
   // a cabeça: o 4 e o 5 como a face de um dado um pouco de lado (a grade a 3/4 da largura) e inclinada ~27°: assim NENHUM par de pontos fica
   // a menos de 26° da horizontal (num quadrado, qualquer giro deixa um par a 22° ou menos, e em pé o par de cima lia como olhos; estreitando
@@ -1329,9 +1342,13 @@ export function makeContadorVivo(o: { origin: THREE.Vector3; u: THREE.Vector3; n
 //    contando de um em um, o número inteiro tem de ler de longe, e a fileira torta nunca lê como olhos (DIRECAO_DE_ARTE.md §10.4);
 //  · `esc`: maior que gente, porque se lê do outro lado da praça.
 // Quem conduz é a sala (rooms/c4conta.ts): `gesto`, `numero`, `cai`, `rabisco`, `lembra` marcam o que muda e quando; `paint` só desenha.
-export type GestoConta = 'calmo' | 'aponta0' | 'aponta1' | 'aponta2' | 'raiva0' | 'raiva1' | 'olhaE' | 'olhaD' | 'peito' | 'toca' | 'feliz' | 'pula' | 'ponto';
+export type GestoConta = 'apaga0' | 'apaga1' | 'baixa' | 'calmo' | 'aponta0' | 'aponta1' | 'aponta2' | 'raiva0' | 'raiva1' | 'olhaE' | 'olhaD' | 'peito' | 'toca' | 'feliz' | 'pula' | 'ponto' | 'abre' | 'fecha';
 const GESTOS: Record<GestoConta, Pose> = {
   calmo: STAND,
+  // (cap. 7, s1: a mão de cinco riscos passa pela própria cabeça, de um lado ao outro, e a conta sai; depois, a cabeça baixa)
+  apaga0: { ...STAND, arm: [[0.4, 0.2], [1.95, 3.75]], head: { dx: 0.0, dy: -0.05, tilt: -0.2 } },
+  apaga1: { ...STAND, arm: [[0.4, 0.2], [2.25, 4.35]], head: { dx: -0.03, dy: -0.05, tilt: -0.3 } },
+  baixa: { ...STAND, lean: 0.03, head: { dx: 0.0, dy: -0.07, tilt: -0.3 } },
   // (aponta a cidade, uma fileira de seis de cada vez: no alto, em frente, do outro lado)
   aponta0: { ...STAND, arm: [[0.4, 0.2], [1.95, 2.3]], head: { dx: 0.0, tilt: -0.47 } },
   aponta1: { ...STAND, arm: [[0.4, 0.2], [1.45, 1.62]], head: { dx: 0.05, tilt: 0.47 } },
@@ -1346,6 +1363,9 @@ const GESTOS: Record<GestoConta, Pose> = {
   feliz: { ...COUNT, lean: 0.12, head: { dx: -0.1, tilt: 0.5 } }, // (o contente da parede do cap. 3, o mesmo desenho)
   pula: { ...COUNT, lean: 0.06, by: 0.07, arm: [[1.2, 2.95], [1.2, 2.95]], leg: [[0.3, -0.1], [0.3, -0.1]], head: { dx: -0.05, dy: 0.02, tilt: 0.5 } },
   ponto: { ...STAND, lean: 0.24, arm: [[1.0, 1.1], [0.3, 0.05]], head: { dx: -0.2, dy: -0.03, tilt: 0.47 } }, // (a 4ª história: o dedo no ponto do desenho, à esquerda dele)
+  // (a 5ª: a mão aberta ao lado do banco que riscou, à direita dele; e a mesma mão, fechada)
+  abre: { ...STAND, arm: [[0.4, 0.2], [1.2, 2.3]], head: { dx: 0.02, tilt: 0.47 }, mao: 1 },
+  fecha: { ...STAND, arm: [[0.4, 0.2], [1.2, 2.3]], head: { dx: 0.02, tilt: 0.47 }, mao: 0 },
 };
 const QX0 = -1.02; // o quadro dele (metros do desenho, antes da escala)
 const QX1 = 1.02;
@@ -1455,15 +1475,16 @@ export function makeContadorConta(o: { origin: THREE.Vector3; u: THREE.Vector3; 
   const gesto: ContadorConta['gesto'] = (g, now, modo = 'traco') => {
     if (g === G) return;
     const novo = riscos(g);
-    const muda = novo.map((r, i) => !igual(r, corpo[i].r));
+    const muda = novo.map((r, i) => !corpo[i] || !igual(r, corpo[i].r)); // (só a mão pequena da 5ª história tem riscos a mais)
     const quantos = muda.filter(Boolean).length;
     const passo = modo === 'ja' ? 0 : Math.min(0.06, 0.55 / Math.max(1, quantos));
     let k = 0;
+    for (const c of corpo.slice(novo.length)) indo.push({ ...c, t1: now, dis: modo === 'ja' ? 0.1 : 0.4 });
     corpo = novo.map((r, i) => {
       const c = corpo[i];
       if (!muda[i]) return c;
       const t0 = now + k++ * passo;
-      indo.push({ ...c, t1: modo === 'ja' ? now : t0, dis: modo === 'ja' ? 0.1 : 0.4 });
+      if (c) indo.push({ ...c, t1: modo === 'ja' ? now : t0, dis: modo === 'ja' ? 0.1 : 0.4 });
       return { r, t0: modo === 'ja' ? now - 0.5 : t0, dur: modo === 'ja' ? 0.01 : 0.12, t1: NUNCA, dis: 0.4, pulso: -99 };
     });
     G = g;

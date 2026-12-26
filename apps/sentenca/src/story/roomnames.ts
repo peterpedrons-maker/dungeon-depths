@@ -19,6 +19,10 @@ export const ROOM_NAMES: Record<string, Tx> = {
   'Nem Ninguém': T('Deu Branco', 'Drawing a Blank', 'En Blanco'), // (s13)
   'Passo Curto': T('Depois de Você', 'After You', 'Después de Usted'), // (s14)
   'Vinte Passos': T('Fim da Linha', 'End of the Line', 'Fin de la Línea'), // (s15)
+  // o capítulo 7 (docs/cap7/textos.md §1)
+  'A Descida': T('Sem Corrimão', 'No Handrail', 'Sin Pasamanos'),
+  'O Juiz': T('Cadeira Cativa', 'Best Seat in the House', 'Asiento Reservado'),
+  'A Parede Lisa': T('De Cara para a Parede', 'Facing the Wall', 'De Cara a la Pared'),
   // ── CAPÍTULO 5 (narrador, docs/cap5/textos.md) ──
   'Pedra Molhada': T('Piso Molhado', 'Wet Floor', 'Piso Mojado'),
   'Escorregão': T('Joelho Ralado', 'Skinned Knee', 'Rodilla Raspada'),

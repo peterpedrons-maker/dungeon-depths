@@ -52,6 +52,7 @@ export interface ChapterRoom {
   shaft?: number; // o ECO DO POÇO (salas muito altas): quanto dos sons do mundo volta do teto, abafado e repetido baixo; 0/ausente = nada
   shaftT?: number; // e em quanto tempo (s): ida e volta até o teto (28 m ≈ 0,165 s)
   passos?: number; // (cap. 6, s13) quanto da sala volta nos passos do jogador: 1/ausente = o de sempre; só os passos, nada mais
+  giz?: number; // (cap. 7) quanto o passo já é de giz e não de laje: 0/ausente = pedra, 1 = só a escrita
   caverna?: number; // (cap. 4) o ar de uma caverna enorme em volta da sala (`vg_caverna`, o mesmo do fundo do poço da cabine): nível, 0/ausente = nada
 }
 // (uma sala muda o quarto do capítulo dela com `Room.ambience.quarto`, só nos campos que quiser; o motor monta a mistura quando a sala muda)
@@ -77,10 +78,12 @@ export const CHAPTER_ROOM: Record<number, ChapterRoom> = {
   // 6 · Atravessar: O SILÊNCIO (docs/cap6/som.md). Rocha em folhas, seca: nada pinga, nada corre, nenhuma máquina, nem a caverna em volta; do vento de sempre, um fio. A
   // folha devolve de perto, curto e sem brilho. O pouco que soa é de cada sala (a trinca e a fresta da s1), e a Casa não respira aqui (audio.ts)
   6: { windTone: 0.2, air: 0, trickle: 0, trickleNear: 0, dripBase: 0, dripEvery: [9, 20], dripFar: 0, bigDrips: 0, dripRate: [0.9, 1], iron: null, verbLP: 4200, sizeK: 0.8, nearK: 1, caverna: 0.004 },
+  // 7 · O Veredito (docs/cap7/som.md): seco como o 6; fica o fundo da Casa, o ar grave de sempre. O que muda de sala para sala: rooms/c7som.ts
+  7: { windTone: 0.5, air: 0, trickle: 0, trickleNear: 0, dripBase: 0, dripEvery: [9, 20], dripFar: 0, bigDrips: 0, dripRate: [0.9, 1], iron: null, verbLP: 4200, sizeK: 0.8, nearK: 1, caverna: 0 },
 };
 // (docs/cap6/som.md; decisão do Pedro, 24/12) OS CAPÍTULOS SEM MÚSICA: toda sala deles e os corredores que dão nelas, sem a sala precisar dizer nada (engine/ambience.ts). A sala que
 // for exceção (o último altar, a s15) diz `ambience: { get semMusica() { return !altarAceso; } }`: quando der `false`, a música pode voltar
-export const SEM_MUSICA = new Set([6]);
+export const SEM_MUSICA = new Set([6, 7]);
 // AJUDA (docs/cap4/som.md): o quarto de um lugar MUDO, só com o fogo e os passos: nada pinga, nada corre, nem a caverna se ouve
 export const QUARTO_MUDO: Partial<ChapterRoom> = { air: 0, trickle: 0, trickleNear: 0, dripBase: 0, caverna: 0, windTone: 0.35 };
 export const chapterRoom = (ch = 1): ChapterRoom => CHAPTER_ROOM[ch] ?? CHAPTER_ROOM[Math.max(...Object.keys(CHAPTER_ROOM).map(Number).filter((k) => k <= ch))] ?? CHAPTER_ROOM[1];

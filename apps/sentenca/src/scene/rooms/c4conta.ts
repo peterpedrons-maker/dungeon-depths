@@ -204,6 +204,7 @@ export function contaMoradores(o: { ctx: Ctx; contador: ContadorConta; p: THREE.
   }
   const it = laco();
   let dedo = false; // (a 4ª história acabou de ser contada: a cena do dedo no ponto ainda se pinta, com ele calado)
+  let fecha: [number, number] | null = null; // (a 5ª: quando a mão se fecha, e quando ele a baixa)
   let espera = 0;
   let pintou = -1;
 
@@ -220,6 +221,16 @@ export function contaMoradores(o: { ctx: Ctx; contador: ContadorConta; p: THREE.
       agora += 0.6;
       C.paint(agora);
     },
+    // (docs/cap6/historia5.md §4) a mão pequena, aberta, ao lado do banco que ele riscou; e fecha-a
+    mao(aberta: boolean) {
+      dedo = true;
+      if (!aberta) return void (fecha = [agora + 0.95, agora + 2.7]);
+      fecha = null;
+      C.numero([0], agora - 1); // (nenhum número)
+      C.gesto('abre', agora, 'ja');
+      agora += 0.6;
+      C.paint(agora);
+    },
     update(dt: number) {
       if (dt <= 0) return;
       anda(dt);
@@ -227,6 +238,13 @@ export function contaMoradores(o: { ctx: Ctx; contador: ContadorConta; p: THREE.
         // (há uma história para contar: c4historia.ts)
         if (dedo) {
           agora += dt;
+          if (fecha && agora >= fecha[0]) {
+            C.gesto('fecha', agora, 'ja');
+            fecha[0] = Infinity;
+          } else if (fecha && agora >= fecha[1]) {
+            C.gesto('calmo', agora);
+            fecha = null;
+          }
           if (Math.floor(agora * 24) !== pintou && C.vivo(agora - 0.1)) {
             pintou = Math.floor(agora * 24);
             C.paint(agora);
@@ -234,6 +252,8 @@ export function contaMoradores(o: { ctx: Ctx; contador: ContadorConta; p: THREE.
         }
         return;
       }
+      if (fecha) C.gesto('calmo', agora);
+      fecha = null;
       dedo = false;
       if (!ctx.here() || ctx.paused()) return;
       const q = ctx.player.pos;
@@ -267,8 +287,8 @@ export function contaMoradores(o: { ctx: Ctx; contador: ContadorConta; p: THREE.
     },
   };
   if (!import.meta.env.DEV) return cena;
-  // (testes, capturas: `__conta.para = true` segura a cena; `__conta.vai(s)` anda `s` segundos de uma vez; `__conta.dedo(true)` põe o dedo dele no ponto)
-  const teste = { para: false, dedo: cena.dedo, vai: (s: number) => { for (let k = 0; k < s; k += 0.04) cena.update(0.04); return cena.estado(); } };
+  // (testes, capturas: `__conta.para = true` segura a cena; `__conta.vai(s)` anda `s` segundos de uma vez; `__conta.dedo(true)` põe o dedo dele no ponto; `__conta.mao(true)` abre a mão da 5ª, e `mao(false)` fecha-a)
+  const teste = { para: false, dedo: cena.dedo, mao: cena.mao, vai: (s: number) => { for (let k = 0; k < s; k += 0.04) cena.update(0.04); return cena.estado(); } };
   (globalThis as Record<string, unknown>).__conta = teste;
   return { ...cena, update: (dt: number) => void (teste.para || cena.update(dt)) };
 }

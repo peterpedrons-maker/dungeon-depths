@@ -7,6 +7,7 @@
 // Arquivo. Pegar o giz é do jogador. Uma vez só (o marco `escrivao`); pula-se como a abertura (`ctx.cutscene`); pular deixa o estado final.
 // Coordenadas LOCAIS da Biblioteca (o Átrio: x de -6 a 6, z de -26 a 2; a passarela de cima com o chão a 8,8).
 import * as THREE from 'three';
+import { CAP6 } from '../plan';
 import { Kit } from '../kit';
 import { sparkTexture } from '../textures';
 import { makeScribeRig } from '../scribeRig';
@@ -159,12 +160,25 @@ export function cenaDoGiz(kit: Kit, ctx: Ctx, o: GizOpts) {
   }
   // A MURETA: pedra lavrada na altura da cintura, da parede até 0,75 m dela, com a capa (onde fica o giz)
   {
-    const cx = (MURETA.x0 + AX) / 2;
+    // (docs/cap6/gema4.md) quem volta com o Atravessar encontra a ponta dela partida: os 66 cm ao lado do guarda-corpo eram justos para um corpo de 60, e agora são
+    // 89. É por aqui que se vai e se vem do Arquivo, por isso o vão não se tapa: alarga-se. Sem a chave, ou antes da face 6, é a de sempre
+    const partida = CAP6 && ctx.flag('atravessar');
+    const x0 = partida ? 5.65 : MURETA.x0;
+    const cx = (x0 + AX) / 2;
     const cz = (MURETA.z0 + MURETA.z1) / 2;
-    kit.box(AX - MURETA.x0, MURETA.h - 0.06, MURETA.z1 - MURETA.z0, kit.stone, cx, PASS_Y + (MURETA.h - 0.06) / 2, cz);
-    kit.box(AX - MURETA.x0 + 0.06, 0.06, MURETA.z1 - MURETA.z0 + 0.08, kit.slab, cx - 0.03, PASS_Y + MURETA.h - 0.03, cz);
-    o.boxes.push({ min: V3(MURETA.x0 - 0.03, PASS_Y, MURETA.z0 - 0.04), max: V3(AX, PASS_Y + MURETA.h, MURETA.z1 + 0.04) });
-    o.rects.push([MURETA.x0 - 0.03, MURETA.z0 - 0.04, AX, MURETA.z1 + 0.04, PASS_Y + MURETA.h, PASS_Y]);
+    if (partida) {
+      const e = MURETA.z1 - MURETA.z0;
+      kit.box(AX - x0, 0.62, e, kit.stone, cx, PASS_Y + 0.31, cz);
+      kit.box(AX - x0 - 0.05, MURETA.h - 0.68, e, kit.stone, cx + 0.025, PASS_Y + 0.62 + (MURETA.h - 0.68) / 2, cz);
+      kit.box(AX - x0 - 0.1, 0.06, e + 0.08, kit.slab, cx + 0.05, PASS_Y + MURETA.h - 0.03, cz);
+      // (o que caiu ficou do lado de lá, encostado à parede)
+      for (const [x, z, w, h, ry] of [[5.82, -20.02, 0.24, 0.16, 0.5], [5.9, -20.3, 0.15, 0.1, -0.7], [5.66, -19.95, 0.1, 0.07, 1.1]]) kit.box(w, h, w * 0.8, kit.stone, x, PASS_Y + h / 2, z, false).rotation.y = ry;
+    } else {
+      kit.box(AX - MURETA.x0, MURETA.h - 0.06, MURETA.z1 - MURETA.z0, kit.stone, cx, PASS_Y + (MURETA.h - 0.06) / 2, cz);
+      kit.box(AX - MURETA.x0 + 0.06, 0.06, MURETA.z1 - MURETA.z0 + 0.08, kit.slab, cx - 0.03, PASS_Y + MURETA.h - 0.03, cz);
+    }
+    o.boxes.push({ min: V3(x0 - 0.03, PASS_Y, MURETA.z0 - 0.04), max: V3(AX, PASS_Y + MURETA.h, MURETA.z1 + 0.04) });
+    o.rects.push([x0 - 0.03, MURETA.z0 - 0.04, AX, MURETA.z1 + 0.04, PASS_Y + MURETA.h, PASS_Y]);
   }
 
   // ══ AS TRÊS FRASES A GIZ (frias: traço branco falhado, sem sulco nem brilho) ══

@@ -12,6 +12,7 @@ import { shortNote } from '../../story/reading';
 import { useStore } from '../../story/store';
 import { makeConto } from './contoart';
 import { CONTOS } from './contosvivos';
+import { FILME5 } from './filme5';
 import { border, type CFrame } from './moldura';
 import { glifoPx, makeTela, tintaDe } from './telaviva';
 import { riscando } from './vivo';
@@ -59,7 +60,7 @@ export default function FilmeScreen() {
   };
 
   useEffect(() => {
-    const F = CONTOS[n];
+    const F = n === 5 ? FILME5 : CONTOS[n];
     const quadros: CFrame[] = [
       { items: border(), line: [], draw: RISCA, vivo: (t) => (F.abre ? F.abre(t) : riscando(F.planos[0].f(0, 0), (t / RISCA) ** 1.4)) },
       { items: border(), line: [], draw: 0.2, vivo: () => F.fim() },

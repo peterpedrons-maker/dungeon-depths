@@ -192,7 +192,7 @@ export function DialogueBox({ onSound }: { onSound?: (name: 'uiblip' | 'uinew' |
         {line.glyphs ? (
           <div className="dlg-glyphs" ref={rowRef}>
             {line.glyphs.slice(0, shown).map((id, i) => {
-              const n = notesOn || peek === i ? shortNote(id, peek === i ? 18 : 11) : '';
+              const n = notesOn || line.notas || peek === i ? shortNote(id, peek === i ? 18 : 11) : '';
               return (
                 <span className={`dlg-tile${hov === i ? ' hov' : ''}`} key={`${key}-${i}`} data-i={i} style={line.resta ? { transition: `opacity ${RESTA.apaga}ms`, opacity: soUltimo === key && i < total - 1 ? 0 : 1 } : undefined}>
                   <WordGlyph id={id} size={Math.round(50 * k)} color={INK} draw={skipped ? 0 : PART_MS - 100} />

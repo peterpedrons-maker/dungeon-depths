@@ -1,4 +1,4 @@
-// AS FAIXAS DO FILME DO CONTADOR (docs/cap4/som.md, «Os filmes do Contador»): grava a história 1 (ou, com HISTORIA=2, 3 ou 4, a outra) com o motor de som de verdade (src/scene/audioRender.ts),
+// AS FAIXAS DO FILME DO CONTADOR (docs/cap4/som.md, «Os filmes do Contador»): grava a história 1 (ou, com HISTORIA=2, 3, 4 ou 5, a outra) com o motor de som de verdade (src/scene/audioRender.ts),
 // com os tempos que a LISTA1 tiver agora (src/ui/conto/contosvivos.ts). Pede o servidor (npx vite --port 5317;
 // outro: SERVIDOR=http://...). A história 2, enquanto a LISTA2 for rascunho, usa os tempos do roteiro (LISTA2, abaixo); a 3,
 // enquanto a LISTA3 não tiver os sons, os tempos firmes dela (docs/cap5/historia_estrela.md, seção 9): a LISTA3 daqui.
@@ -62,7 +62,7 @@ const LISTA4 = [
   [5.0, 4, [[0.55, 'c4po'], [2.42, 'c4manta'], [2.85, 'c4alivio'], [3.35, 'c4vao']]], // 13 a manta
   [8.0, 5, [[0.62, 'c4dobra'], [2.4, 'c4olha'], [2.95, 'c4foge'], [5.0, 'c4fim']]], // 14 a palavra que fica
 ].map(([d, ato, sons]) => ({ d, ato, sons }));
-const H = process.env.HISTORIA === '4' ? 4 : process.env.HISTORIA === '3' ? 3 : process.env.HISTORIA === '2' ? 2 : 1;
+const H = process.env.HISTORIA === '5' ? 5 : process.env.HISTORIA === '4' ? 4 : process.env.HISTORIA === '3' ? 3 : process.env.HISTORIA === '2' ? 2 : 1;
 const SERV = process.env.SERVIDOR ?? 'http://127.0.0.1:5317';
 const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--autoplay-policy=no-user-gesture-required', '--mute-audio'] });
 const p = await (await b.newContext()).newPage();
@@ -76,6 +76,11 @@ const E = await p.evaluate(async ([cams, esc, variante, H, lista2, lista3, lista
   const { renderAudio } = await import('/src/scene/audioRender.ts');
   const C = await import('/src/ui/conto/contosvivos.ts');
   const P = await import('/src/ui/conto/prologovivo.ts');
+  // (a 5ª ainda não está ligada ao jogo: vem do arquivo dela. O filme gravado abre em 3 s, e a parede volta 3 s antes do fim, com a última nota)
+  const cinco = H === 5 ? (await import('/src/ui/conto/filme5.ts')).FILME5 : null;
+  if (cinco) C.CONTOS[5] = cinco;
+  const ABRE = cinco ? 3 : 5.5;
+  const GIZ0 = cinco ? 0 : 1.4;
   const giz = (t) => ({ f: 0, on: t >= 0 && (C.CONTOS[H].giz ? C.CONTOS[H].giz(t) : t < 2.45 && Math.sin(t * 13) > -0.75), x: 0.5 + 0.3 * Math.sin(t * 5.3), y: 0.5 + 0.2 * Math.sin(t * 8.1), n: Math.floor(t * 6), dots: 0, leg: 0, legX: 0.5, wipe: false });
   const res = {}; let info = null;
   for (const cam of cams.split(',')) {
@@ -86,11 +91,11 @@ const E = await p.evaluate(async ([cams, esc, variante, H, lista2, lista3, lista
     const planos = (pro ? P.PLANOS : H === 2 && C.CONTOS[2].planos.length < 5 ? lista2 : H === 3 && !C.CONTOS[3].planos.some((q) => q.sons) ? lista3 : H === 4 && !C.CONTOS[4]?.planos.some((q) => q.sons) ? lista4 : C.CONTOS[H].planos).map((q) => ({ ...q, d: pro ? q.d : q.d * esc }));
     const nome = cam.replace('pro_', '');
     ops.push([0, 'vol', 0.8, nome === 'efeitos' ? 0 : 0.6, nome === 'musica' ? 0 : 0.8]);
-    const T0 = pro ? 1 : 1 + 5.5;
+    const T0 = pro ? 1 : 1 + ABRE;
     if (pro) ops.push([1, 'pro', 'prepara'], [1, 'pro', 'pega', 0]);
     else {
       ops.push([1, 'conto', H, 'prepara']);
-      for (let t = 0; t < 5.5; t += 1 / 24) ops.push([1 + t, 'proCena', { fogo: t < 0.6 ? [0, 0] : [1, 1], vento: 0, giz: giz(t - 1.4) }]);
+      for (let t = 0; t < ABRE; t += 1 / 24) ops.push([1 + t, 'proCena', { fogo: t < 0.6 || cinco ? [0, 0] : [1, 1], vento: 0, giz: giz(t - GIZ0) }]);
     }
     let t = T0, ato = -1; const marcas = [];
     planos.forEach((q, i) => {
@@ -103,8 +108,8 @@ const E = await p.evaluate(async ([cams, esc, variante, H, lista2, lista3, lista
       t += q.d;
     });
     const fim = t;
-    if (!pro) { for (let u = 0; u < 4.6; u += 1 / 24) ops.push([fim + u, 'proCena', { fogo: u < 4 && variante !== 'filme' ? [1, 1] : [0, 0], vento: 0, giz: giz(9) }]); ops.push([fim + 4.6, 'conto', H, 'fim']); }
-    const secs = fim + (pro ? 1 : H >= 3 ? 8.5 : 6.5);
+    if (!pro) { for (let u = 0; u < 4.6; u += 1 / 24) ops.push([fim + u, 'proCena', { fogo: u < 4 && variante !== 'filme' ? [1, 1] : cinco && u < 4 ? [0.001, 0.001] : [0, 0], vento: 0, giz: giz(9) }]); ops.push([fim + 4.6, 'conto', H, 'fim']); }
+    const secs = fim + (pro ? 1 : H === 5 ? 12 : H >= 3 ? 8.5 : 6.5);
     info = { T0, fim, secs, marcas };
     if (variante === 'esc') { const k = T0 + 48; ops.splice(0, ops.length, ...ops.filter((o) => o[0] < k)); ops.push([k, 'conto', H, 'pular'], [k + 1.3, 'conto', H, 'fim']); }
     res[cam] = await renderAudio(secs, ops, 48000, true);

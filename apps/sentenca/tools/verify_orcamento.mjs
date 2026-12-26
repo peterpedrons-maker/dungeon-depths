@@ -20,9 +20,16 @@ const tem = (cap, nome, sim) => {
   console.log(`${sim ? '✓' : '✗'} cap. ${cap} · ${nome}`);
 };
 
-// ── as gemas (story/gems.ts): 3, 3, 3, 4 ──
+// ── as gemas (story/gems.ts): 3, 3, 3, 4, 4, 4 (a do capítulo 6, só quando a chave dele sair; até lá, a conta aparece sem falhar) ──
 const gemas = [...le('story/gems.ts').matchAll(/\{ id: '(\w+)', chapter: (\d), room: '([^']+)'/g)].map((m) => ({ id: m[1], cap: +m[2], sala: m[3] }));
-[3, 3, 3, 4].forEach((n, i) => conta(i + 1, 'gemas', gemas.filter((g) => g.cap === i + 1).length, n));
+const CAP6_FEITO = !/export const CAP6 = [^\n]*Q\.get\('cap6'\) === '1'/.test(le('scene/plan.ts'));
+const PEDE = JSON.parse(le('story/gems.ts').match(/GEMS_PER_CHAPTER = (\[[^\]]*\])/)[1]);
+PEDE.forEach((n, i) => {
+  const t = gemas.filter((g) => g.cap === i + 1).length;
+  if (i < 5 || CAP6_FEITO || t === n) conta(i + 1, 'gemas', t, n);
+  else console.log(`· cap. 6 · gemas: ${t} de ${n}`);
+});
+tem(6, 'a soma das gemas é 21', PEDE.reduce((a, b) => a + b, 0) === 21);
 const DONO = { patio: 'c4patiopartido', cidade: 'c4osqueficaram', c10: 'c4verde', museu: 'bibMuseu' }; // (o nicho de cada uma: `makeGemNiche`)
 for (const [id, sala] of Object.entries(DONO)) tem(4, `gema «${id}»: o nicho dela (${sala})`, gemas.some((g) => g.id === id) && /makeGemNiche\(/.test(SALAS[sala] ?? ''));
 
@@ -178,6 +185,7 @@ const O6 = [
   ['Vinte Passos', 'as vinte fileiras que viram lances (s15)', 'c6vintepassos', /osVinteLances\([^]*musicaDoAltar\?\.\('fileira'/],
   ['Vinte Passos', 'a fresta larga: o atalho de volta à s1 (s15)', 'c6vintepassos', /id: 'volta6'[^]*se: 'cap6'/],
   ['Papel em Pé', 'a outra ponta do atalho, só depois do último altar (s1)', 'c6papelempe', /^(?=[^]*id: 'volta6')[^]*ctx\.flag\('cap6'\)\) alarga\(\)/],
+  ['Papel de Seda', 'a gema 4, o segredo de volta (O Arquivo Alto, cap. 2): só com o NÃO', 'c2arquivoVolta', /GEMA6 = 'arquivo'[^]*makeGemNiche\(kit, ctx, [^\n]*GEMA6\)/],
   ['Vinte Passos', 'o cartão do fecho e o marco (s15)', 'c6vintepassos', /ctx\.milestone\('cap6'\)[^]*ctx\.cartao\(6\)/],
 ];
 let falta6 = 0;
@@ -190,6 +198,30 @@ const semNome6 = salas6.filter((n) => !nomes.includes(`'${n}'`));
 tem(6, `nomes das salas em três idiomas${semNome6.length ? ` (faltam: ${semNome6.join(', ')})` : ''}`, semNome6.length === 0);
 if (CAP6_ABERTO) conta(6, 'salas na planta', salas6.length, 15);
 else console.log(`  (capítulo 6 em feitura, atrás de ?cap6=1: ${salas6.length} de 15 salas; destas, ${falta6} coisas do orçamento por fazer)`);
+
+// ── o capítulo 7 (docs/cap7/planta.md), atrás de `?cap7=1`: três salas, nenhum puzzle, dois achados e quatro finais; a conta passa a obrigatória quando a chave sair
+const CAP7_ABERTO = !/export const CAP7 = [^\n]*Q\.get\('cap7'\) === '1'/.test(le('scene/plan.ts'));
+const le7 = (f) => { try { return le(f); } catch { return ''; } };
+const [D7, J7, P7] = ['c7descida', 'c7juiz', 'c7parede'].map((n) => le7(`scene/rooms/${n}.ts`) + le7(`scene/rooms/${n}Arte.ts`));
+const planos = (id) => (le7(`scene/finais/${id}.ts`).match(/quadro(\(|:)|entra(\(|:)/g) ?? []).length;
+let falta7 = 0;
+for (const [nome, c] of [
+  ['o cartão de abertura (s1)', /cartao\(7, 'open'\)/.test(D7)],
+  ['o Contador conta os passos e para (s1)', /contou7/.test(D7)],
+  ['o Escrivão na mureta, contra a luz (s1)', /mureta7/.test(D7)],
+  ['o achado de PRENDER (s1)', /prender/.test(D7)],
+  ['o achado de LEI (s1)', /['"]lei['"]/.test(D7)],
+  ['as sete linhas passam diante do Juiz (s2)', /C7_LINHAS/.test(J7) && /juiz7/.test(J7)],
+  ['a escrita na parede lisa pede um final (s3)', /ctx\.fim\?*\.*\(/.test(P7)],
+  ['a mão dela na pergunta (s3)', /pergunta7/.test(P7)],
+  ...[['conf', 'Cumprir'], ['nao', 'Absolver'], ['denovo', 'Repetir'], ['lancar', 'o secreto']].map(([id, n]) => [`o final «${n}», com a cena dele`, planos(id) > 4]),
+  ['os créditos e o último glifo', /C7_ULTIMO/.test(le7('ui/final/FinalScreen.tsx'))],
+  ['as Conversas do capítulo e dos finais', /'fim-lancar'/.test(le('story/conversas.ts'))],
+]) {
+  if (c || CAP7_ABERTO) tem(7, nome, c);
+  else { falta7++; console.log(`· cap. 7 · falta fazer: ${nome}`); }
+}
+if (!CAP7_ABERTO) console.log(`  (capítulo 7 em feitura, atrás de ?cap7=1; ${falta7} coisas do orçamento por fazer)`);
 
 console.log(falhou ? `\n${falhou} coisa(s) do orçamento faltando` : '\nO orçamento dos capítulos publicados está inteiro.');
 process.exit(falhou ? 1 : 0);

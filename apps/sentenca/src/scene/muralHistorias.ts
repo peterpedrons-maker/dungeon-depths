@@ -1,7 +1,7 @@
 // O QUE FICA NO MURO DA PRAÇA depois de cada história do Contador (docs/cap4/historias_contador.md, «A parede, fechando»): na 1ª, a cidade com a Casa
 // atrás; na 2ª, ao lado, a Casa de volta à cova, vista de cima, com a boca do UM; na 3ª (cap. 5), à esquerda das duas, a
 // Casa partida e a fila que volta com os baldes cheios; na 4ª (cap. 6), embaixo, ao alcance da mão dele, a parede com o
-// ponto no risco e a mesa com o dado parado. Riscados pelo mesmo pincel dos murais (muralgiz.ts), e ficam para sempre.
+// ponto no risco e a mesa com o dado parado; na 5ª (cap. 6), do outro lado dele, um banco de três pés, vazio, com o pano dobrado em cima. Riscados pelo mesmo pincel dos murais (muralgiz.ts), e ficam para sempre.
 import { circle, sun, type CItem } from './muralgiz';
 
 export const MURAL_W = 60;
@@ -113,5 +113,21 @@ export function muralPergunta(): CItem[] {
     { dot: [cx - 4.7, gy - 7.0, 0.85] },
     { dot: [cx - 1.9, gy - 3.2, 0.85] },
     ...[0.22, 0.5, 0.78].map((k): CItem => ({ dot: [cx + l * k, gy - q * k - h * (1 - k), 0.85] })),
+  ];
+}
+// o banco de três pés, com o pano dobrado em cima e uma ponta caída (os mesmos traços da parede que fecha o filme, ui/conto/tamanho7.ts)
+export const MURAL5_W = 38;
+export const MURAL5_H = 40;
+export function muralBanco(): CItem[] {
+  const D = (ps: number[][]): number[][] => ps.map(([x, y]) => [x - 41.4, y - 4.4]);
+  return [
+    { p: D([[43.6, 15.2], [52, 15], [67.6, 14.9]]), w: 3 }, // (o tampo; a ponta do pano tapa o resto)
+    { p: D([[43.8, 16.4], [52, 16.3], [68.6, 16.2]]), w: 3 },
+    { p: D([[48.6, 17.4], [46.9, 29], [44.6, 41.8]]), c: true, w: 3 },
+    { p: D([[61.4, 17.2], [61.9, 24], [61.5, 34.4]]), c: true, w: 3 },
+    { p: D([[74.0, 27.2], [74.6, 33], [75.9, 41.2]]), c: true, w: 3 },
+    { p: D([[47.6, 13.6], [46.4, 11.9], [47.8, 10.2], [51.6, 9.2], [56.4, 7.4], [62, 7.9], [67.4, 7.2], [72.2, 9.2], [75.2, 12.2], [76.6, 16.6], [75.4, 21.2], [76.8, 25.6], [73.6, 24.6], [70.6, 26.2], [68.9, 21], [70, 17.4], [68.4, 14.2], [58, 13.6], [47.6, 13.6]]) },
+    { p: D([[49, 11.8], [54, 11.5], [62, 10.3], [68.4, 11.2], [71.8, 14.4], [72.7, 18.4], [71.8, 23.6]]), c: true, w: 1 },
+    { p: D([[57, 8.6], [62.6, 9], [70.4, 9.8], [74, 14.6], [74.2, 22.6]]), c: true, w: 1 },
   ];
 }

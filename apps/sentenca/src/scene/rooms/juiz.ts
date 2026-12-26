@@ -30,7 +30,7 @@ import { FOG_PARS, fogFade, fxClock, fxDim, share, withFog } from '../fx';
 import { PER_GLYPH, softCapsule } from '../firefx';
 import { CELL, PAD } from '../glyphcell';
 import { glyphsOf } from '../../story/lexicon';
-import { LIGHT, ZW, pathTexture, shellGeo, smoothTexture } from './cap7estilo';
+import { LIGHT as LUZ_QUADRO, ZW, pathTexture, shellGeo, smoothTexture } from './cap7estilo';
 import type { Ctx, Room } from '../types';
 import { T } from '../../i18n';
 
@@ -223,6 +223,8 @@ export interface JuizSetOpts {
   revelar?: boolean; // o contorno que acende de baixo para cima (`JuizQuadro.rise`/`edge`): monta o sombreamento na pedra da cátedra
   hold?: number; // segundos que a linha fica acesa depois de talhada (padrão 5)
   onGlyph?: (i: number, n: number, at: THREE.Vector3) => void; // cada símbolo que ele talha (local da sala): a nota da escrita que acende
+  poco?: { x: number; z: number; r: number; top: number }; // (cap. 7, s2) onde cai a luz do poço (padrão: a do quadro de estilo)
+  ecos?: false; // (cap. 7, s2) sem os quatro ecos do quadro: a sala põe os dela
   luzes?: THREE.Object3D; // onde fica a luz de verdade do poço (padrão o grupo do kit; a sala a põe fora do grupo que ela esconde)
 }
 // o que a peça mostra num quadro
@@ -241,6 +243,7 @@ export interface JuizQuadro {
 export function makeJuizSet(kit: Kit, o: JuizSetOpts = {}) {
   const upd: ((dt: number, t: number) => void)[] = [];
   const luzes = o.luzes ?? kit.group;
+  const LIGHT = o.poco ?? LUZ_QUADRO;
   // a pedra da cátedra: a MESMA pedra lisa (é o chão que subiu), um tom acima, para a silhueta se ler contra a parede
   const SEATSTONE = new THREE.MeshLambertMaterial({ map: smoothTexture(709, 162) });
   // (a cor das quinas acesas: um ouro pálido, puxado para o marfim; o ouro cheio, na meia-luz, caía no vermelho do fogo da paleta)
@@ -462,7 +465,6 @@ export function makeJuizSet(kit: Kit, o: JuizSetOpts = {}) {
     kit.group.add(sm);
     return line;
   });
-  void marks;
 
   // ══ A BOCA: o losango no espaldar; a haste; o risco. Marfim fosco (apagados) e as camadas de luz por cima (o sopro marfim, a voz dourada) ══
   const zB = BACK.f + 0.03;
@@ -583,7 +585,7 @@ export function makeJuizSet(kit: Kit, o: JuizSetOpts = {}) {
   // brilho que os ecos do cap. 3: aqui eles são o povo do tribunal. No silêncio, cabeça baixa e apagados; quando ele fala, acendem e erguem o
   // rosto para a estela, cada um no seu tempo)
   const toThrone = (x: number, z: number) => Math.atan2(0 - x, -11.5 - z);
-  const ecoDefs: { x: number; z: number; rest: EcoPose; look: EcoPose; lag: number; seed: number; n: number }[] = [
+  const ecoDefs: { x: number; z: number; rest: EcoPose; look: EcoPose; lag: number; seed: number; n: number }[] = o.ecos === false ? [] : [
     { x: -3.3, z: -8.75, rest: { head: 0.7, lean: 0.14 }, look: { head: -0.8, lean: -0.1 }, lag: 0.0, seed: 71, n: 300 },
     { x: 3.5, z: -8.3, rest: { crouch: 0.85, head: 0.7, lean: 0.45, armR: [0.5, 0.1, 0.6], armL: [0.5, 0.1, 0.6] }, look: { crouch: 0.85, head: -0.6, lean: 0.0, armR: [0.3, 0.1, 0.4], armL: [0.3, 0.1, 0.4] }, lag: 0.5, seed: 73, n: 270 },
     { x: -6.9, z: -7.4, rest: { book: 1, head: 0.6, lean: 0.12, armL: [0.9, 0.12, 1.25] }, look: { book: 1, head: -0.6, lean: -0.06, armL: [0.35, 0.12, 0.7] }, lag: 0.9, seed: 79, n: 290 },
@@ -826,6 +828,7 @@ export function makeJuizSet(kit: Kit, o: JuizSetOpts = {}) {
     update,
     rects,
     tempos: { rule: T_RULE, lineEnd, glow: [T_GLOW, T_GLOW + SWEEP, T_GLOW + SWEEP + SETTLE], fade: T_FADE, close: T_CLOSE, speech: SPEECH, silent: SILENT, glyphs: Math.round(totalUnits - WORD_GAP * (WORDS.length - 1)) },
+    marks, // (os finais: CONFIRMADO e BOATO, para acender e apagar)
     mouth: new THREE.Vector3(0, MOUTH.y, zB),
   };
 }

@@ -35,7 +35,7 @@ import type { Box, Ctx, Interactable, Rect, Room } from '../types';
 import { windNear } from '../ambience';
 import { bakeProps, loadPack, placeProp } from '../props';
 import { ceilingWithHoles, holeCeilingMat, skyHole } from '../skyhole';
-import { CAP2, CAP3, CAP4, ponteThrough } from '../plan';
+import { CAP2, CAP3, CAP4, CAP6, ponteThrough } from '../plan';
 import { BIB_ELE_Z, bibElevador } from './bibElevador';
 import { museuDeVolta, type Peca } from './bibMuseu';
 import { COLUNAS, CASAS, COVAS, FUROS, FOGO, PESO, abre, afunda, grade, luz, type NaCama } from '../mesaLuz';
@@ -279,6 +279,8 @@ export function buildBiblioteca(ctx: Ctx): Room {
     nova?.setOpen(v);
     nova?.lampMats[0].color.setHex(v > 0.5 ? 0xff7a2e : LAMP_OFF);
   };
+  // (docs/cap6/gema4.md) quem volta da outra metade do mundo com o Atravessar chega pela cabine, e não pelo lado da Balança Acesa: a porta já está aberta
+  if (CAP6 && ctx.flag('atravessar')) setNova((novaWant = 1));
   if (import.meta.env.DEV && CAP2) (globalThis as Record<string, unknown>).__bibNova = (v: number) => ((novaWant = v), setNova(v));
   // a escada desabada (entulho num canto do fundo)
   // (§271: com o elevador da cidade, a porta dele fica nesse canto: o entulho foi empurrado para o lado)
@@ -332,7 +334,8 @@ export function buildBiblioteca(ctx: Ctx): Room {
     kit.plane(l, WH, kit.brick([l / T, WH / T], 0.95, seed + 1), side * WX, WH / 2, cz, 0, side < 0 ? Math.PI / 2 : -Math.PI / 2);
     kit.plane(w, WH, kit.brick([w / T, WH / T], 0.95, seed + 2), cx, WH / 2, z0, 0, 0);
     kit.plane(w, WH, kit.brick([w / T, WH / T], 0.95, seed + 3), cx, WH / 2, z1, 0, Math.PI);
-    rects.push(side < 0 ? [-WX - 2, z0, -WX, z1] : [WX, z0, WX + 2, z1], [x0, z0 - 2, x1, z0], [x0, z1, x1, z1 + 2]);
+    // (com a altura delas: sem o 5º número, tapavam também o vão da passarela alta, e dela não se voltava à Balança Acesa)
+    rects.push(side < 0 ? [-WX - 2, z0, -WX, z1, WH] : [WX, z0, WX + 2, z1, WH], [x0, z0 - 2, x1, z0, WH], [x0, z1, x1, z1 + 2, WH]);
     kit.aoSides(x0, x1, z0, z1, WH);
     if (torch) kit.torch(torch[0], 2.4, torch[1], torch[2], 0, seed, 0xffa860, 24);
     else kit.torch(side * (WX - 0.1), 2.4, cz, -side, 0, seed, 0xffa860, 24);

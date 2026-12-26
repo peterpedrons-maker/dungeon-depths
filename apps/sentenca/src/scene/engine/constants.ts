@@ -1,6 +1,6 @@
 // Constantes do motor (fora do createScene): as chaves da URL, a lista das salas (a ordem do jogo) e as faces do dado.
 // (Saiu do scene.ts: DESIGN.md §145.)
-import { CAP2, CAP3, CAP4, CAP5, CAP6, DURO, JUIZ } from '../plan';
+import { CAP2, CAP3, CAP4, CAP5, CAP6, CAP7, DURO, JUIZ } from '../plan';
 import { DEMO } from '../../demo';
 import type { RoomBuilder } from '../types';
 import { buildVestibulo } from '../rooms/vestibulo';
@@ -107,6 +107,9 @@ import { buildC6PapelDeSeda } from '../rooms/c6papeldeseda';
 import { buildC6NemNinguem } from '../rooms/c6nemninguem';
 import { buildC6PassoCurto } from '../rooms/c6passocurto';
 import { buildC6VintePassos } from '../rooms/c6vintepassos';
+import { buildC7Descida } from '../rooms/c7descida';
+import { buildC7Juiz } from '../rooms/c7juiz';
+import { buildC7Parede } from '../rooms/c7parede';
 import { buildAbismoLab } from '../rooms/abismolab';
 import { ESTILOS_FUNDO } from '../rooms/estilosFundo';
 import { buildJuizSala } from '../rooms/juizsala';
@@ -146,7 +149,7 @@ export const QUARTO = DEMO ? 0 : Number(new URLSearchParams(location.search).get
 const ESTILOS_MEIO: Record<string, RoomBuilder> = { cap3: buildCap3Estilo, cap4: buildCap4Estilo, contador: buildContador, conto: buildContador, ecoconversa: buildEcoConversa, escrivao: buildEscrivaoDesenho, trailerfrase: buildTrailerFrase, agua: buildAguaEstilo, entao: buildEntaoLab, nao: buildNaoLab, abismo: buildAbismoLab };
 // (?vitrine=cap2: a SALA-QUADRO DE ESTILO do capítulo 2, rooms/cap2estilo.ts; fora do jogo, só para ver o visual: docs/cap2/arte.md)
 // (?vitrine=cap5, cap6, cap7, casafrase: as dos capítulos fundos, rooms/estilosFundo.ts; docs/cap5/arte.md e seguintes, docs/casa_frase.md)
-// (?ir=juiz: A SALA DO JUIZ, rooms/juizsala.ts; DESIGN.md §210: uma sala só, fora da planta e sem salvar)
+// (?ir=juizprova: A SALA DO JUIZ, rooms/juizsala.ts; DESIGN.md §210: uma sala só, fora da planta e sem salvar)
 // (A DEMO, §224: só a lista do jogo, e nela só o capítulo 1; as salas de teste, as vitrines e os outros capítulos ficam fora do pacote)
 // (a condição escrita por extenso, e não `DEMO`: o Vite a troca por `true`/`false` no próprio arquivo, antes de o Rollup decidir o que entra)
 export const BUILDERS: RoomBuilder[] = import.meta.env.MODE === 'demo' ? MAIN_BUILDERS() : JUIZ ? [buildJuizSala] : VITRINE ? [new URLSearchParams(location.search).get('vitrine') === 'cap2' ? buildCap2Estilo : ESTILOS_FUNDO[new URLSearchParams(location.search).get('vitrine') ?? ''] ?? ESTILOS_MEIO[new URLSearchParams(location.search).get('vitrine') ?? ''] ?? buildVitrine] : LAB ? [buildLab] : MAIN_BUILDERS();
@@ -161,7 +164,8 @@ const METADE_TESTE = import.meta.env.MODE !== 'demo' && !JUIZ && !VITRINE && new
 // `?metades=teste` sai do lugar
 const CAP5_SALAS: RoomBuilder[] = import.meta.env.MODE !== 'demo' && CAP5 ? [buildC5PedraMolhada, buildC5Escorregao, buildC5FrioNosPes, buildC5Beira, buildC5FerroVelho, buildC5AguaParada, buildC5BocaSeca, buildC5ComLicenca, buildC5BemEncerado, buildC5Encosta, buildC5QuemVemLa, buildC5Parapeito, buildC5Abismo, buildC5CinzaFria, buildC5QuaseSemSom, buildC5CincoLinhas] : []; // (o capítulo 5, só com ?cap5=1; docs/cap5/planta.md)
 const CAP6_SALAS: RoomBuilder[] = import.meta.env.MODE !== 'demo' && CAP6 ? [buildC6PapelEmPe, buildC6PorUmTriz, buildC6BocaFechada, buildC6AMaisNova, buildC6Retrato, buildC6Corrente, buildC6LetraMiuda, buildC6Fundo, buildC6VistaCansada, buildC6MalContado, buildC6Pescoco, buildC6PapelDeSeda, buildC6NemNinguem, buildC6PassoCurto, buildC6VintePassos] : []; // (o capítulo 6, só com ?cap6=1; docs/cap6/planta.md)
-const CAP4_SALAS: RoomBuilder[] = import.meta.env.MODE !== 'demo' && CAP4 && !JUIZ && !VITRINE && !LAB ? [buildC4PedraSolta, buildC4ObraParada, buildC4ColunasDeitadas, buildC4Nave, buildC4OndeAAguaCai, buildC4PorCimaDasCasas, buildC4PatioPartido, buildC4Entulho, buildC4PedraMaisVelha, buildC4OsQueFicaram, buildC4PortasIguais, buildC4SemNome, buildC4DebaixoDoTemplo, buildC4Verde, buildC4EmbaixoDoRio, buildC4CeuPequeno, buildC4QuatroLinhas, ...CAP5_SALAS, ...CAP6_SALAS] : [];
+const CAP7_SALAS: RoomBuilder[] = import.meta.env.MODE !== 'demo' && CAP7 ? [buildC7Descida, buildC7Juiz, buildC7Parede] : []; // (o capítulo 7, só com ?cap7=1; docs/cap7/planta.md)
+const CAP4_SALAS: RoomBuilder[] = import.meta.env.MODE !== 'demo' && CAP4 && !JUIZ && !VITRINE && !LAB ? [buildC4PedraSolta, buildC4ObraParada, buildC4ColunasDeitadas, buildC4Nave, buildC4OndeAAguaCai, buildC4PorCimaDasCasas, buildC4PatioPartido, buildC4Entulho, buildC4PedraMaisVelha, buildC4OsQueFicaram, buildC4PortasIguais, buildC4SemNome, buildC4DebaixoDoTemplo, buildC4Verde, buildC4EmbaixoDoRio, buildC4CeuPequeno, buildC4QuatroLinhas, ...CAP5_SALAS, ...CAP6_SALAS, ...CAP7_SALAS] : [];
 export const METADES: RoomBuilder[][] = [BUILDERS, CAP4_SALAS.length ? CAP4_SALAS : METADE_TESTE ? [buildCap4Estilo] : []];
 export const SALAS: RoomBuilder[] = METADES.flat();
 export const metadeDe = (i: number) => (i < METADES[0].length ? 0 : 1);

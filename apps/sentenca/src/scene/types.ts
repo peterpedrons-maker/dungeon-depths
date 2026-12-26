@@ -101,6 +101,8 @@ export interface Painel {
   maoFora?: boolean; // (§223) o dado da mão sai de vez da tela no painel (o ábaco ocupa a largura toda; no canto, o dado tapava as contas de baixo)
   naTela?: boolean; // (§243) o toque escolhe a casa mais perto NA TELA (as casas fora de um plano: as palavras nos espelhos dos degraus), não no plano do painel
   rotulo?: Text;
+  giz?: boolean; // (cap. 7, s3) painel de ESCREVER: entra-se com o giz na mão, e ele fica nela (os outros trocam para o dado)
+  aberto?(on: boolean): void; // (cap. 7, s3) entrou-se no painel, saiu-se dele
   // (DESIGN.md §203) a dica pequena de dentro do painel (sem ela, «Clique numa casa» / «Toque numa casa»): a porta de «Ninguém em Casa» se toca nos cravos
   dica?: PainelDica;
 }
@@ -219,8 +221,9 @@ export interface Ctx {
   emprestaDado(segue: ((o: { p: THREE.Vector3; q: THREE.Quaternion; s: number }) => void) | null, chega?: () => void): boolean;
   calaDado(secs: number): void; // o dado não puxa conversa por `secs` segundos (e o balão que estiver na tela some)
   faceQ(n: number): THREE.Quaternion; // o giro que vira a face `n` para +z
-  conto?(n: 1 | 2 | 3 | 4, done: () => void): void; // a história `n` do Contador, em filme a giz por cima do jogo (story/conto.ts); `done` = acabou ou foi pulada
+  conto?(n: 1 | 2 | 3 | 4 | 5, done: () => void): void; // a história `n` do Contador, em filme a giz por cima do jogo (story/conto.ts); `done` = acabou ou foi pulada
   cartao(n: number, qual?: 'open' | 'close'): void; // o cartão de FECHO do capítulo `n` por cima do jogo (sem travar): a saída da última sala, quando não há passagem
+  fim?(id: import('../story/c7textos').FimId): void; // (cap. 7, s3) a parede leu um final: a cena, os créditos e a volta à tela inicial (engine/finais.ts)
   fimPorAgora?(n: number): void; // (§280) o capítulo `n` é o último que existe: a tela «continua», com «Continuar explorando» (o jogo segue de onde parou)
   viaja?(): boolean; // (§271) entra na cabine desta sala (`cabines[0]`): a viagem para a outra metade. false = agora não dá
   // A ESCOLHA na pedra (story/escolha.ts): duas teclas grandes; solta o mouse. O jogo para até ele escolher
@@ -317,6 +320,11 @@ export interface Ctx {
     dotsOn(surface: THREE.Object3D): ChalkDot[];
     clear(surface: THREE.Object3D): number; // (DESIGN.md §139) a Casa apaga o giz desta superfície (devolve quantos pontinhos saíram)
     readonly revision: number; // muda sempre que o desenho muda
+    // (cap. 7, s3) o giz está na mão de escrever; está a riscar agora; `larga()`: o risco para aqui (a mão dela no giz); `poe`: um traço pronto (pontos LOCAIS) numa superfície
+    readonly naMao: boolean;
+    readonly riscando: boolean;
+    larga(): void;
+    poe(surface: THREE.Object3D, pts: THREE.Vector3[], n: THREE.Vector3): void;
   };
 }
 
@@ -348,6 +356,7 @@ export interface Room {
   wellTop?: THREE.Vector3; // a boca do poço lá em cima, do lado de fora (local, no nível do chão do pátio): cena da abertura
   // a sala seguinte começa mais baixa (ou mais alta) que esta: a porta de saída fica em y = exitDy (padrão 0)
   exitDy?: number;
+  caixa?: [number, number, number, number, number, number]; // (cap. 7) a caixa da sala dita por ela (x0, y0, z0, x1, y1, z1): para a que é funda ou comprida demais para a conta das malhas (world.ts, `footprint`)
   // a LUZ PRINCIPAL da sala, que projeta sombra de verdade (DIRECAO_DE_ARTE.md §4.2): o motor só atualiza o mapa de sombra quando o jogador está nela
   shadowLight?: THREE.SpotLight;
   // a ENTRADA desta sala fica em y = entranceY (padrão 0): salas em que se entra por cima (o fosso) ou por um patamar alto
@@ -415,6 +424,9 @@ export interface Room {
   autoAim?: false | { raio?: number; ang?: number; chega?: boolean | ((p: THREE.Vector3, face: number) => boolean) };
   alvos?(): THREE.Vector3[];
   painel?: false; // (§184) false = nenhuma lousa da sala vira painel
+  // (cap. 6, s15) OLHAR DE PERTO, sem sair do lugar: o campo de visão vertical (graus) que a sala pede agora; 0 = o de sempre. `base` = o do jogador, `linhas` = a
+  // altura da imagem em pontos (~195 no celular, ~270 no PC). Só o campo: a mira, a auto-mira e o alcance são os mesmos. Uma cena (`ctx.zoom`) manda mais
+  campo?(base: number, linhas: number, dt: number): number;
   // MIRA DE FOGO (frases acendíveis): com a face de Fogo na mão, o motor pergunta a cada quadro se a mira (raio em coordenadas da sala) está
   // sobre algo que o Fogo acende. A sala realça o alvo e devolve o ponto (local) aonde o arremesso deve ir; null = nada.
   fireAim?(o: THREE.Vector3, d: THREE.Vector3): THREE.Vector3 | null;

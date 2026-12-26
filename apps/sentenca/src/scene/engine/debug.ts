@@ -153,6 +153,7 @@ export interface installDebugHooksCtx {
   readonly rt: THREE.WebGLRenderTarget<THREE.Texture<unknown, THREE.TextureEventMap>>;
   readonly rtHud: THREE.WebGLRenderTarget<THREE.Texture<unknown, THREE.TextureEventMap>>;
   readonly saveGame: (then?: () => void, quiet?: boolean) => void;
+  readonly finais: ReturnType<typeof import('./finais').createFinais>;
   readonly saySay: (glyphs: string[], o?: { pic?: string; delay?: number; joy?: boolean; }) => void;
   readonly scene: THREE.Scene<THREE.Object3DEventMap>;
   readonly scribeDrop: null | { ph: number; t: number; done: () => void; thrown: boolean; pose: ScribePose; yaw: number; arrived: boolean; leanT?: number };
@@ -538,9 +539,11 @@ export function installDebugHooks(cx: installDebugHooksCtx) {
         cx.yaw = y + cx.places[i].yaw;
         cx.pitch = p;
       },
+      // (testes) os finais: começar um, ver onde está, saltar para um plano
+      fim: (id?: import('../../story/c7textos').FimId, plano?: number, ate?: number, para?: boolean) => (id && (cx.finais.larga(), cx.finais.comeca(id)), plano !== undefined && cx.finais.vai(plano, ate, para), cx.finais.estado()),
       where: (i: number) => {
         const l = cx.toL(i, cx.pos.clone());
-        return { x: +l.x.toFixed(2), z: +l.z.toFixed(2), yaw: +(cx.yaw - cx.places[i].yaw).toFixed(3), pitch: +cx.pitch.toFixed(3) };
+        return { x: +l.x.toFixed(2), z: +l.z.toFixed(2), yaw: +(cx.yaw - cx.places[i].yaw).toFixed(3), pitch: +cx.pitch.toFixed(3), pes: +(cx.feetY - cx.places[i].pos.y).toFixed(3) };
       },
       placeIn: (i: number, x: number, z: number, y: number, p: number, feet?: number) => {
         cx.toW(i, cx.pos.set(x, 0, z));

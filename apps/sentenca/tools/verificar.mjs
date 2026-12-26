@@ -16,7 +16,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const TUDO = args.includes('--tudo');
 const RAPIDO = args.includes('--rapido');
-const SERVIDOR = new Set(['verify_colisao.mjs', 'verify_gema.mjs', 'verify_desempenho.mjs', 'verify_relatorios.mjs', 'verify_recusa.mjs', 'verify_automira.mjs', 'verify_metades.mjs', 'verify_entao_jogo.mjs', 'verify_c5_jogo.mjs', 'verify_nao_jogo.mjs', 'verify_c6_jogo.mjs', 'verify_c6_maos.mjs', 'verify_c6_escadas.mjs', 'verify_c6_giz.mjs', 'verify_c5_salvo.mjs', 'verify_c5_gema4_jogo.mjs']);
+const SERVIDOR = new Set(['verify_colisao.mjs', 'verify_gema.mjs', 'verify_desempenho.mjs', 'verify_relatorios.mjs', 'verify_recusa.mjs', 'verify_automira.mjs', 'verify_metades.mjs', 'verify_entao_jogo.mjs', 'verify_c5_jogo.mjs', 'verify_nao_jogo.mjs', 'verify_c6_jogo.mjs', 'verify_c6_maos.mjs', 'verify_c6_escadas.mjs', 'verify_c6_giz.mjs', 'verify_c5_salvo.mjs', 'verify_c5_gema4_jogo.mjs', 'verify_c6_gema4_jogo.mjs', 'verify_c7_jogo.mjs', 'verify_c7_anda.mjs']);
 const PORTA = 5317;
 
 const falhas = [];
@@ -77,6 +77,9 @@ if (TUDO) {
     await roda('verify_c6_escadas.mjs', 'node', ['tools/verify_c6_escadas.mjs', '--url', url]); // (as escadas da s11, da boca do abismo e da s15, andadas a três ritmos de imagem)
     await roda('verify_c6_giz.mjs', 'node', ['tools/verify_c6_giz.mjs', '--url', url]); // (o giz com ela, no mouse, no toque e no controle)
     await roda('verify_c5_gema4_jogo.mjs', 'node', ['tools/verify_c5_gema4_jogo.mjs', '--url', url]); // (a gema 4, e a sala do cap. 1 igual com e sem a chave)
+    await roda('verify_c6_gema4_jogo.mjs', 'node', ['tools/verify_c6_gema4_jogo.mjs', '--url', url]); // (a gema 4 do cap. 6, a s10 do cap. 2 igual sem o NÃO, e a volta a pé)
+    await roda('verify_c7_anda.mjs', 'node', ['tools/verify_c7_anda.mjs', '--url', url]); // (a pé, da descida ao pé da parede, e de volta)
+    await roda('verify_c7_jogo.mjs', 'node', ['tools/verify_c7_jogo.mjs', '--url', url]); // (a parede lisa: as quatro respostas, a PERGUNTA e o desbotar, escritos de verdade)
     await roda('verify_c5_salvo.mjs', 'node', ['tools/verify_c5_salvo.mjs', '--url', url]); // (o jogo salvo e recarregado nas s15 e s16)
     // (as duas metades do mundo: a troca nos dois sentidos; DESIGN.md §234)
   }

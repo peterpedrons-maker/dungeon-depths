@@ -1,6 +1,6 @@
 // AS SALAS DO CAPÍTULO 6 NO JOGO (?cap6=1): o portão do abismo, a solução de cada sala com o teclado e o arremesso de verdade (engine/nao.ts), a porta que
 // abre, e erros que a Casa recusa. PEDE SERVIDOR: npx vite --config vite.nohmr.config.ts --port 5321 --strictPort
-// Uso: node tools/verify_c6_jogo.mjs [--url http://127.0.0.1:5321/] [--fotos <pasta>] [--sala portao|papelempe|porumtriz|bocafechada|amaisnova|retrato|corrente|letramiuda|fundo|vistacansada|malcontado|pescoco|papeldeseda|nemninguem|passocurto|vintepassos|vintefim|passossalvo|conto4|altar|salvo]. A prova da resposta única é dos
+// Uso: node tools/verify_c6_jogo.mjs [--url http://127.0.0.1:5321/] [--fotos <pasta>] [--sala portao|papelempe|porumtriz|bocafechada|amaisnova|retrato|corrente|letramiuda|fundo|vistacansada|malcontado|pescoco|papeldeseda|nemninguem|passocurto|vintepassos|vintefim|passossalvo|conto4|conto5|altar|salvo]. A prova da resposta única é dos
 // verificadores de cada sala (tools/verify_c6_*.mjs).
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
@@ -429,7 +429,7 @@ async function salvo() {
 // a s5, um respiro: a folha e o pensamento, a saída aberta, e o ELEVADOR DA CIDADE: a pé, para cima e para baixo; o caminho do cais, que ele abre para sempre; e o jogo salvo
 const MARCOS = ['intro', 'caiu', 'dado', 'caderno', 'giz', 'fogo', 'dois', 'tres', 'peso', 'eco', 'passagem1', 'passagem2', 'cap3', 'troca', 'passagem3', 'cap4', 'fim4', 'cap5abre', 'deslizar', 'atravessar', 'cap5', 'fim5', 'abismo5', 'cap6abre', 'dela6'];
 async function salva(sala, meta, marcos, busca = 'cap6=1', folhas = ['p45']) {
-  const cx = await browser.newContext({ viewport: { width: 320, height: 180 } });
+  const cx = await browser.newContext({ viewport: { width: FOTOS ? 640 : 320, height: FOTOS ? 360 : 180 } });
   const page = await cx.newPage();
   page.on('pageerror', (e) => erros.push(e.message));
   await page.addInitScript(([meta, prog, diario, quiz]) => {
@@ -599,7 +599,7 @@ async function conto4() {
   ok(r2.every((r, k) => r - raio[k] > 0.08 && r - raio[k] < 0.42), `conto4: cada um deu um passo atrás (${r2.map((r, k) => (r - raio[k]).toFixed(2)).join(' ')})`);
   ok(await ate(() => window.__historia.estado().f === 'nada', null, 120000), 'conto4: e foram embora; ele volta à conta dele');
   const muro = (p) => p.evaluate(() => window.__cidade().riscos.join());
-  ok((await muro(page)) === 'true,true,true,true', 'conto4: os quatro desenhos no muro');
+  ok((await muro(page)) === 'true,true,true,true,false', 'conto4: os quatro desenhos no muro, e o quinto ainda não');
   await foto('conto4_muro');
   const folhas = (p) => p.evaluate(() => (JSON.parse(localStorage.getItem('mdd-slot1-diary')).convs ?? []).filter((k) => k.startsWith('conto4-')).join(' '));
   ok((await folhas(page)) === 'conto4-a conto4-b conto4-c conto4-d conto4-e', `conto4: as cinco folhas no caderno (${await folhas(page)})`);
@@ -609,7 +609,7 @@ async function conto4() {
   await page.reload({ waitUntil: 'domcontentloaded', timeout: 180000 });
   await page.waitForFunction(() => window.__mdd?.nao && window.__mdd.boot().mode === 'play' && window.__cidade, null, { timeout: 180000 });
   await page.waitForTimeout(4000);
-  ok((await hist()).f === 'nada' && (await muro(page)) === 'true,true,true,true' && !(await sinos()), 'conto4: recarregado, o muro com os quatro, e nada chama outra vez');
+  ok((await hist()).f === 'nada' && (await muro(page)) === 'true,true,true,true,false' && !(await sinos()), 'conto4: recarregado, o muro com os quatro, e nada chama outra vez');
   await cx.close();
   // sem a chave do capítulo 6, o mesmo jogo salvo: a cidade como estava
   const q = await salva('Os Que Ficaram', { room: 70, x: -2, z: -28, chapter: 4, face: 5 }, [...DELAS, 'cidade6', 'conto4'], 'cap5=1');
@@ -619,6 +619,81 @@ async function conto4() {
   await q1.page.waitForTimeout(6000);
   ok((await q1.page.evaluate(() => window.__historia.estado().f)) === 'nada' && !(await q1.page.evaluate(() => window.__sinos)) && (await muro(q1.page)) === 'true,true,true', 'conto4: sem a chave, nem sino, nem roda, nem desenho');
   await q1.cx.close();
+}
+// a 5ª, «Tamanho Único» (docs/cap6/historia5.md §4 e §11): só chama depois de a 4ª ter sido vista E de ele ter saído da cidade; cinco badaladas; a mão pequena que se fecha; ninguém dá um passo
+// atrás; o quinto desenho; as quatro folhas; e o jogo recarregado
+async function conto5() {
+  const DELAS = [...MARCOS, 'vida6', 'portas', 'conto1', 'conto2', 'sino5', 'beira5', 'conto3', 'cidade6', 'conto4'];
+  const { page, cx, ate } = await salva('Retrato', { room: 98, x: -14.75, z: -16, feet: 26 }, DELAS);
+  const foto = (n) => FOTOS && page.screenshot({ path: `${FOTOS}/c6_${n}.png`, timeout: 120000 });
+  const hist = () => page.evaluate(() => window.__historia.estado());
+  const sinos = () => page.evaluate(() => (window.__sinos ?? []).join(', '));
+  const muro = (p) => p.evaluate(() => window.__cidade().riscos.join());
+  await page.waitForTimeout(5000);
+  ok(!(await sinos()) && (await muro(page)) === 'true,true,true,true,false', 'conto5: sem o marco da s6, nada chama, e o muro tem quatro');
+  // a espera: a 5ª nunca vem colada à 4ª
+  const espera = await page.evaluate(async () => {
+    const { conto } = await import('/src/story/conto.ts');
+    const { progressStore } = await import('/src/story/progress.ts');
+    const s0 = progressStore.get();
+    const f = (...k) => progressStore.set({ ...s0, flags: { ...s0.flags, ...Object.fromEntries(k) } });
+    const r = [];
+    f(['visita6', true], ['conto4', false], ['cidade6', false]);
+    r.push(conto.pendente()); // (sem a 4ª)
+    f(['visita6', true], ['conto4', false]);
+    r.push(conto.pendente()); // (a 4ª primeiro)
+    conto.play(4, () => {});
+    conto.end();
+    r.push(conto.pendente()); // (acabada de ver, na praça)
+    conto.saiuDaCidade();
+    r.push(conto.pendente());
+    progressStore.set(s0);
+    return JSON.stringify(r);
+  });
+  ok(espera === '[null,4,null,5]', `conto5: depois da 4ª e de sair da cidade, e só então (${espera})`);
+  await page.evaluate(async () => (await import('/src/story/progress.ts')).progress.set('visita6'));
+  ok(await ate(() => (window.__sinos ?? []).length === 1, null, 60000) && (await sinos()) === 'a5 fora', `conto5: o sino chama, cinco vezes, de longe (${await sinos()})`);
+  const cid = await page.evaluate(() => window.__mdd.rooms().findIndex((r) => r.n.endsWith('Os Que Ficaram')));
+  const vai = (x, z, a, b, c, f = 0) => page.evaluate(([i, x, z, a, b, c, f]) => window.__mdd.placeIn(i, x, z, Math.atan2(-(a - x), -(c - z)), Math.atan2(b - 1.6 - f, Math.hypot(a - x, c - z)), f), [cid, x, z, a, b, c, f]);
+  await vai(-2, -28, -2, 1.6, -40);
+  ok(await ate(() => window.__historia.estado().f === 'reunidos' && window.__historia.estado().n === 5, null, 60000), 'conto5: na cidade, a roda já está formada');
+  ok(await ate(() => (window.__sinos ?? []).length === 2, null, 60000) && (await sinos()) === 'a5 fora, a5 praca', `conto5: e o sino da praça toca outra vez (${await sinos()})`);
+  const [mx, mz] = [9.45, -50.5];
+  await vai(mx - 7.4, mz, mx, 1.5, mz);
+  ok(await ate(() => window.__historia.estado().f === 'livre', null, 60000), 'conto5: ele fica livre');
+  await vai(mx - 2.4, mz, mx, 1.5, mz);
+  ok(await ate(() => window.__mdd.inv().prompt === 'Ouvir'), 'conto5: «Ouvir»');
+  const raio = (await hist()).raio;
+  await page.keyboard.press('e');
+  ok(await ate(() => window.__historia.estado().f === 'filme'), 'conto5: o filme');
+  await page.waitForTimeout(5000);
+  await foto('conto5_filme');
+  await vai(mx - 5, mz - 1.6, mx, 1.5, mz - 1.6);
+  await page.keyboard.press('Escape');
+  ok(await ate(() => window.__historia.estado().f === 'dispersa' && window.__mdd.flags().conto5 === true), 'conto5: pulado com Esc, o marco fica');
+  await foto('conto5_mao');
+  ok(await ate(() => window.__historia.estado().t > 1.6, null, 60000), 'conto5: de volta à praça');
+  await foto('conto5_fecha');
+  ok(await ate(() => window.__historia.estado().t > 2.2, null, 60000), 'conto5: a mão fechou-se');
+  const r2 = (await hist()).raio;
+  ok(r2.filter((r, k) => Math.abs(r - raio[k]) < 0.08).length >= 5, `conto5: ninguém dá o passo atrás da 4ª (${r2.map((r, k) => (r - raio[k]).toFixed(2)).join(' ')})`);
+  for (const [k, s] of [['a', 5], ['b', 8]]) { await ate((s) => window.__historia.estado().t > s || window.__historia.estado().f === 'nada', s, 60000); await foto(`conto5_volta_${k}`); }
+  ok(await ate(() => window.__historia.estado().f === 'nada', null, 120000), 'conto5: e foram embora');
+  ok((await muro(page)) === 'true,true,true,true,true', 'conto5: os cinco desenhos no muro');
+  await foto('conto5_muro');
+  await vai(mx - 2.6, mz - 2.3, mx, 1.5, mz - 2.3);
+  await page.waitForTimeout(1500);
+  await foto('conto5_banco');
+  const folhas = await page.evaluate(() => (JSON.parse(localStorage.getItem('mdd-slot1-diary')).convs ?? []).filter((k) => k.startsWith('conto5-')).join(' '));
+  ok(folhas === 'conto5-a conto5-b conto5-c conto5-d', `conto5: as quatro folhas no caderno (${folhas})`);
+  ok(await page.evaluate(async () => (await Promise.all(['a', 'b', 'c', 'd'].map((k) => new Promise((f) => { const i = new Image(); i.onload = () => f(i.width === 100); i.onerror = () => f(false); i.src = `conversas/conto5-${k}.png`; })))).every(Boolean)), 'conto5: e as quatro gravuras');
+  const at = await page.evaluate(() => window.__mdd.meta().at);
+  await page.waitForFunction((t) => (window.__mdd.save(), window.__mdd.meta().at > t), at, { timeout: 90000, polling: 400 }).catch(() => ok(false, 'conto5: o jogo não salvou'));
+  await page.reload({ waitUntil: 'domcontentloaded', timeout: 180000 });
+  await page.waitForFunction(() => window.__mdd?.nao && window.__mdd.boot().mode === 'play' && window.__cidade, null, { timeout: 180000 });
+  await page.waitForTimeout(4000);
+  ok((await hist()).f === 'nada' && (await muro(page)) === 'true,true,true,true,true' && !(await sinos()), 'conto5: recarregado, o muro com os cinco, e nada chama outra vez');
+  await cx.close();
 }
 // a s6: a pressa que falta (a Casa recusa e cada um volta ao lugar), a resposta, a porta; e o segredo, que não toca nela
 async function corrente() {
@@ -1783,7 +1858,7 @@ async function passossalvo(room) {
   }
 }
 
-const TODAS = { portao, papelempe, porumtriz, bocafechada, amaisnova, retrato, corrente, letramiuda, fundo, vistacansada, malcontado, pescoco, papeldeseda, nemninguem, passocurto, vintepassos, conto4, altar, salvo };
+const TODAS = { portao, papelempe, porumtriz, bocafechada, amaisnova, retrato, corrente, letramiuda, fundo, vistacansada, malcontado, pescoco, papeldeseda, nemninguem, passocurto, vintepassos, conto4, conto5, altar, salvo };
 if (SO) await { ...TODAS, vintefim, passossalvo }[SO]();
 else for (const f of Object.values(TODAS)) await f(); // (uma por vez: cada página monta a metade inteira do mundo)
 ok(erros.length === 0, `sem erros no navegador ${erros.slice(0, 2).join(' | ')}`);

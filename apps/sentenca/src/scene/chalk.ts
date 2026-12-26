@@ -133,6 +133,14 @@ export class Chalk {
     this.revision++;
   }
 
+  // (cap. 7, s3) um traço pronto, posto de uma vez (a lousa-painel de escrever: quem liga os pontos não arrasta o giz)
+  poe(ds: ChalkDot[]) {
+    for (const d of ds) if (this.dots.length < CAP) this.dots.push(d);
+    this.last = null;
+    this.rebuild();
+    this.revision++;
+  }
+
   // borracha: remove os pontinhos a até r metros de p
   erase(p: THREE.Vector3, r: number): number {
     const r2 = r * r;

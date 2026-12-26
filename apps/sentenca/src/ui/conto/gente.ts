@@ -58,7 +58,7 @@ export const uniao = (fs: Forma[], o: { k: number; e: number; t?: number; tc?: n
 // ── UM CORPO É UMA FORMA SÓ ── (Pedro, 22/12: «dá para ver onde começa um membro e termina outro; faça um único bloco»). As partes entram na ordem, da mais
 // longe para a mais perto; o contorno claro é o da silhueta INTEIRA; dentro dela cada parte é só o cheio dela, encostado no vizinho, sem emenda. Onde um
 // braço passa por cima do corpo, o que o separa é um fio escuro bem fino, que some perto da junta
-interface Parte {
+export interface Parte {
   fs: Forma[];
   k: number;
   t?: number;
@@ -66,13 +66,34 @@ interface Parte {
   nos?: number[][]; // [x, y, raio]: perto daqui, sem fio (as juntas)
   mudo?: boolean; // sem fio nenhum
   br?: boolean; // é de um braço (`soBracos`)
+  la?: number; // de qual: 1 = o esquerdo do quadro, -1 = o direito
+}
+// (a 5ª história do Contador) o corpo aos pedaços, antes de virar um bloco só, e onde ficaram as juntas (`coleta`): quem o veste mete o pano no meio das partes
+export interface Corpo {
+  ps: Parte[];
+  h: number;
+  E: number;
+  HR: number;
+  cab: P2; // o meio da cabeça
+  ang: number; // e quanto ela tomba
+  pesc: P2;
+  oE: P2;
+  oD: P2;
+  bE: P2[]; // os braços: o ombro, o cotovelo, o pulso
+  bD: P2[];
+  pE: P2[]; // as pernas: o quadril, o joelho, o tornozelo
+  pD: P2[];
+  quad: P2;
+  iPesc: number; // onde começam o pescoço (e a túnica, logo a seguir), a cabeça, e o que vem depois dela
+  iCab: number;
+  iFim: number;
 }
 const dentroDe = (p: number[], q: number[][]) => {
   let c = false;
   for (let i = 0, j = q.length - 1; i < q.length; j = i++) if (q[i][1] > p[1] !== q[j][1] > p[1] && p[0] < ((q[j][0] - q[i][0]) * (p[1] - q[i][1])) / (q[j][1] - q[i][1]) + q[i][0]) c = !c;
   return c;
 };
-const corpoSo = (ps: Parte[], e: number, halo: number, fio = true, eFio = 0): VItem[] => {
+export const corpoSo = (ps: Parte[], e: number, halo: number, fio = true, eFio = 0): VItem[] => {
   const i: VItem[] = [];
   for (const p of ps) for (const f of p.fs) i.push({ f: f(e / 2 + halo), k: 0 });
   for (const p of ps) for (const f of p.fs) i.push({ f: f(e / 2), k: 0.97 });
@@ -151,7 +172,7 @@ export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {},
   const tr = 0.3 * h * (kid ? 0.92 : 1);
   const fino = o.cabelo === 'coque' || o.cabelo === 'solto' || o.cabelo === 'pano' || o.cabelo === 'tranca';
   const lado3 = face === 1 || face === -1 ? 0.86 : 1; // (meio de lado, os ombros se fecham um pouco)
-  const sh = (fino ? 0.094 : 0.106) * h * (kid ? 0.88 : 1) * lado3;
+  const sh = (fino ? 0.094 : 0.106) * h * (kid ? 0.88 : 1) * lado3 * (o.ombros ?? 1);
   const oE = gira([-sh, -tr + (0.018 - 0.0035 * resp) * h], inc);
   const oD = gira([sh, -tr + (0.018 - 0.0035 * resp) * h], inc);
   const pe = p.cab ?? 0;
@@ -273,7 +294,7 @@ export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {},
       const om = [mix(n0[0], a[0], 0.72), mix(n0[1], a[1], 0.72) + 0.008 * h, 0.043 * h]; // (`mantaCaida`: o ombro redondo, onde o pano dobra)
       ps.push({ fs: o.mantaCaida ? [tubo([c[0], om]), (d: number) => roda(om[0], om[1], om[2] + d, 16), tubo([om, c[3]])] : [tubo(c)], k: longe ? 0.7 : 0.92, dep: ls, mudo: true });
     }
-    for (let k = n0; k < ps.length; k++) ps[k].br = true;
+    for (let k = n0; k < ps.length; k++) { ps[k].br = true; ps[k].la = lado; }
   };
   if (maos) {
     const pt = (b: number[], a: number): P2 => [b[0] + Math.sin(a * G) * 0.036 * h, b[1] + Math.cos(a * G) * 0.036 * h];
@@ -286,6 +307,7 @@ export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {},
   if (trE) braco(pE, be[1], 1, true);
   if (trD) braco(pD, bd[1], -1, true);
   // ── o pescoço ──
+  const iPesc = ps.length;
   const npe = w(pesc);
   pele([tubo([[npe[0], npe[1] + 0.02 * h, 0.03 * h], [mix(npe[0], hx, 0.45), mix(npe[1], hy, 0.4), 0.0255 * h], [hx, hy + HR * 0.4, 0.026 * h]])]);
   // ── A TÚNICA: os ombros caídos, o peito, a cintura marcada, a barra que segue as pernas e o vento ──
@@ -470,6 +492,7 @@ export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {},
       if (F !== 0) ps.push(pontas);
     }
   }
+  const iFim = ps.length;
   if (!trE) braco(pE, be[1], 1, false);
   if (!trD) braco(pD, bd[1], -1, false);
   if (o.cabelo === 'tranca' && h >= 7) {
@@ -496,6 +519,7 @@ export function figura(x: number, gy: number, h: number, p: Pose, o: Roupa = {},
     if (h > 9) jd.push({ p: [[hx - 0.062 * h, y - 0.065 * h], [hx, y - 0.058 * h], [hx + 0.062 * h, y - 0.065 * h]], c: true, apaga: true, fino: h < 24, e: 0.008 * h });
     if (h > 24) jd.push({ p: Array.from({ length: 9 }, (_, n) => [hx + (-0.058 + n * 0.0145) * h, y - (n % 2 ? 0.088 : 0.078) * h]), apaga: true, e: 0.005 * h });
   }
+  o.coleta?.({ ps, h, E, HR, cab: [hx, hy], ang: ca, pesc: npe, oE: w(oE), oD: w(oD), bE: pE, bD: pD, pE: L.map(w), pD: D.map(w), quad: w([0, 0]), iPesc, iCab, iFim });
   return corpoSo(o.soBracos ? ps.filter((q) => q.br) : ps, E, perto ? E * 0.9 : 0.12, perto, 0.0045 * h);
 }
 

@@ -197,3 +197,7 @@ export const AUTOS_CAP6: Record<string, string> = {
   'Vinte Passos': 'para', // (não é palavra da porta, dos arcos nem da parede; não se lê ainda; docs/cap6/textos.md §17.6)
 };
 Object.assign(ROOM_AUTOS, AUTOS_CAP6);
+
+// O CAPÍTULO 7 (docs/cap7/textos.md §1): só a sala do Juiz tem título, por cima da boca por onde se entra (JULGAR + quem faz). As outras duas, nenhum
+export const AUTOS_CAP7: Record<string, string> = { 'O Juiz': 'juiz' }; // i18n-ok (chave da planta)
+Object.assign(ROOM_AUTOS, AUTOS_CAP7);

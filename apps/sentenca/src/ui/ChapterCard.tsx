@@ -16,9 +16,11 @@ import { Glyph, WordGlyph } from './Glyph';
 // O cartão está fora do mundo: não manda nada ao caderno.
 const CHALK = '#dfe6e8'; // o branco frio do giz (o do mundo, `chalk` em makeInscription)
 
-export function ChapterCard({ n, kind, out, stay, onSound }: { n: number; kind: 'close' | 'open'; out?: boolean; stay?: boolean; onSound?: (name: 'write', v?: number) => void }) {
+// `linha`: a linha do fecho dita por quem chama (o fim do jogo: a sentença com a palavra que o jogador escreveu)
+export function ChapterCard({ n, kind, out, stay, linha, onSound }: { n: number; kind: 'close' | 'open'; out?: boolean; stay?: boolean; linha?: string[]; onSound?: (name: 'write', v?: number) => void }) {
   useLang();
-  const c = chapter(n);
+  const c0 = chapter(n);
+  const c = useMemo(() => (c0 && linha ? { ...c0, line: linha } : c0), [c0, linha]);
   const [step, setStep] = useState(0); // 0 a faixa entrando, 1 número e nome, 2 a linha sendo escrita
   useEffect(() => {
     const a = window.setTimeout(() => setStep(1), 250);

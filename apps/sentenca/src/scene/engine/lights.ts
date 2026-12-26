@@ -46,7 +46,7 @@ export interface LightsCtx {
   readonly worldDie: THREE.Group<THREE.Object3DEventMap>;
   // (§239) as luzes da VIAGEM (a lanterna da cabine e o líquen do poço; posição no MUNDO): entram no mesmo rodízio das chamas das salas, sem
   // luz nova na cena (o número de luzes não muda, os programas não recompilam). `so`: a cabine dentro do poço fechado, só elas contam
-  readonly luzesViagem: () => { luzes: readonly Emitter[]; so: boolean } | null;
+  readonly luzesViagem: () => { luzes: readonly Emitter[]; so: boolean; ja?: boolean } | null; // (`ja`, os finais: um corte de câmera, as luzes trocam de lugar neste quadro)
 }
 
 export function createLights(cx: LightsCtx) {
@@ -101,10 +101,14 @@ export function createLights(cx: LightsCtx) {
   const posW = (room: number, v: THREE.Vector3, out: THREE.Vector3) => (room < 0 ? out.copy(v) : cx.toW(room, v, out));
   const updateLights = (dt: number) => {
     lightTick -= dt;
+    const lv = cx.luzesViagem();
+    if (lv?.ja) {
+      lightTick = 0;
+      for (const sl of [...cx.slots, ...cx.sslots]) (sl.em = null), (sl.w = 0), (sl.leaving = false);
+    }
     if (lightTick <= 0) {
       lightTick = 0.1;
       const cand: { e: Emitter; room: number; score: number }[] = [];
-      const lv = cx.luzesViagem();
       if (!lv?.so)
         cx.activeRooms.forEach((i) => {
           for (const e of cx.rooms[i].emitters) {
@@ -131,7 +135,7 @@ export function createLights(cx: LightsCtx) {
         if (free) {
           free.em = c.e;
           free.room = c.room;
-          free.w = 0;
+          free.w = lv?.ja ? 1 : 0;
           free.leaving = false;
           free.fresh = true;
         }
@@ -148,7 +152,7 @@ export function createLights(cx: LightsCtx) {
         if (free) {
           free.em = c.e;
           free.room = c.room;
-          free.w = 0;
+          free.w = lv?.ja ? 1 : 0;
           free.leaving = false;
         }
       }

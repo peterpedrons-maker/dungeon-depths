@@ -118,7 +118,8 @@ const LISTA4: PlanoConto[] = [
   { nr: 14, d: 8.0, f: aPalavraQueFica, ato: 5, sons: [[0.62, 'c4dobra'], [2.4, 'c4olha'], [2.95, 'c4foge'], [5.0, 'c4fim']] }, // 14 a palavra fica, e vem até nós
 ];
 
-export const CONTOS: Record<ContoN, Filme> = {
+// (a 5ª é o FILME5, em filme5.ts: a tela do filme junta-a)
+export const CONTOS: Record<Exclude<ContoN, 5>, Filme> = {
   1: monta(HISTORIA1, LISTA1, cidadeComCasa),
   2: monta(HISTORIA2, LISTA2, casaNaCova),
   3: monta(HISTORIA3, LISTA3, aFilaNoMuro),

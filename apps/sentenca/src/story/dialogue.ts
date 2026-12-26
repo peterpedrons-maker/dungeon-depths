@@ -15,6 +15,7 @@ export interface Line {
   // (cap. 5, a nota; docs/cap5/textos.md §7.2, passo 7) um respiro antes do último glifo; todos ficam um pouco, os outros se apagam e o ÚLTIMO fica
   // sozinho; a fala passa sem toque (um toque passa antes)
   resta?: boolean;
+  notas?: boolean; // (os finais) o que o jogador anotou aparece embaixo dos glifos, mesmo com a opção desligada
 }
 
 export interface Conversation {

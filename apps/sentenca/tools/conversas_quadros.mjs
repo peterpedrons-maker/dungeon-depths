@@ -269,6 +269,11 @@ const RECORTES = {
   'conto3-a': [150, 120, 1000], 'conto3-b': [130, 200, 1020], 'conto3-c': [0, 60, 1240], 'conto3-d': [0, 14, 1240],
   // (a 4ª, cap. 6: quadros de 1920×1080 dos planos 2, 4, 6, 10 e 12: o dado na quina, a parede e a cidade que chega, o dado parado, a rua que se abre, ele e o dado)
   'conto4-a': [300, 90, 1560], 'conto4-b': [80, 230, 1100], 'conto4-c': [390, 165, 1470], 'conto4-d': [180, 180, 1560], 'conto4-e': [240, 270, 1500],
+  // (a 5ª, cap. 6: quadros de 960×540 dos planos 5, 6, 7 e 12: a palavra a sair pelo buraco de luz, a mão aberta para trás e a manta, a roda de luz vazia, os três no banco)
+  'conto5-a': [237, 45, 300], 'conto5-b': [150, 40, 680], 'conto5-c': [60, 130, 820], 'conto5-d': [310, 210, 640],
+  // (conversas_giz.mjs: o altar que não dá nada, o Juiz, a parede lisa; e os finais, dos murais dos créditos)
+  'silencio-a': [0, 0, 1000], 'silencio-b': [0, 0, 1000], 'veredito-a': [0, 0, 1000], 'veredito-b': [0, 0, 1000],
+  'fim-conf': [660, 330, 560], 'fim-nao': [760, 330, 440], 'fim-denovo': [480, 250, 800], 'fim-lancar': [740, 400, 400],
   'pro-1': [0, 60, 1280], 'pro-2': [0, 60, 1280], 'pro-3': [0, 20, 1280], 'pro-4': [0, 40, 1280],
 };
 async function gravura(page, png, rec) {

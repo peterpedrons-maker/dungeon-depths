@@ -40,6 +40,8 @@ export const marcaEstado0 = (i: number, r: Room) => {
 // o que o trecho usa do createScene (getters e setters lá no scene.ts)
 export interface RoomCtxCtx {
   readonly corpo: Corpo;
+  readonly brush: { active: boolean; erase: boolean };
+  readonly tool: 'die' | 'chalk';
   readonly busy: () => boolean;
   readonly camera: THREE.PerspectiveCamera;
   camTween: null | { y0: number; p0: number; y1: number; p1: number; t: number; dur: number };
@@ -85,6 +87,7 @@ export interface RoomCtxCtx {
   readonly recall: () => void;
   readonly resetDie: () => void;
   readonly rooms: Room[];
+  readonly finais: { comeca(id: import('../../story/c7textos').FimId): void };
   roomSkip: { room: number; f: () => void } | null;
   saveIn: number;
   readonly saySay: (glyphs: string[], o?: { pic?: string; delay?: number; joy?: boolean; }) => void;
@@ -245,6 +248,7 @@ export function createRoomCtx(cx: RoomCtxCtx) {
           { ev: (e, k) => cx.sfx.conto(n, e, k), cena: (c) => cx.sfx.prologoCena(c), fx: (k) => cx.sfx.proFx(k), destrava: () => cx.sfx.unlock() },
         );
       },
+      fim: (id) => cx.finais.comeca(id),
       cartao: (n, qual = 'close') => cx.showCard(n, qual),
       fimPorAgora: (n) => {
         if (cx.complete) return;
@@ -500,6 +504,20 @@ export function createRoomCtx(cx: RoomCtxCtx) {
         clear: (o) => cx.chalk.clearOn(o.id),
         get revision() {
           return cx.chalk.revision;
+        },
+        get naMao() {
+          return cx.tool === 'chalk';
+        },
+        get riscando() {
+          return cx.brush.active && cx.tool === 'chalk';
+        },
+        larga: () => {
+          cx.brush.active = false;
+          cx.chalk.beginStroke();
+        },
+        poe: (o, pts, n) => {
+          const [nx, ny, nz] = pl.dirToWorld(gn.copy(n)).toArray();
+          cx.chalk.poe(pts.map((p) => ({ x: pl.toWorld(gp.copy(p)).x, y: gp.y, z: gp.z, nx, ny, nz, s: o.id })));
         },
       },
     };

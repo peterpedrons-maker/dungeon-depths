@@ -25,6 +25,7 @@ import { olhaPara } from './c5kit';
 import { comeca6, lamina, TEMA6, type LaminaDef } from './c6kit';
 import { marcasPelaPorta, pelaPorta, pelaPortaX, semCostas } from './c6corte';
 import { corredor6, emCinza, noQuadro } from './c6arte';
+import { sinoChama } from './c4historia';
 import { caixaS6, comecaS6, DA_COMPRIDA, luzDaGente, paraLaS6, pedrasNoMeio, poseS6, remateS6, saidaS6, sombraS6 } from './c6correnteArte';
 import { arDaVisita, passosDosEcos } from './c6som';
 import type { Inscription } from '../inscription';
@@ -270,6 +271,7 @@ export function buildC6Corrente(ctx: Ctx): Room {
     if (x > PAT.x1 || z < PAT.z0 || z >= DEG.zLow) return 0;
     return z <= PAT.z1 ? PAT.y : Math.min(PAT.y, (Math.ceil((DEG.zLow - z) / dp - 1e-6) * PAT.y) / DEG.n);
   };
+  const sino5 = sinoChama(ctx, 5, V(X0 - 14, 5, SALA.mundo.entrada.z), 9); // (docs/cap6/historia5.md §11: de longe, da cidade; só para quem já ouviu a 4ª e saiu de lá)
   const abreTudo = () => {
     solved = true;
     ctx.milestone('visita6'); // (o gancho da 5ª história do Contador: ../../story/conto.ts)
@@ -337,6 +339,7 @@ export function buildC6Corrente(ctx: Ctx): Room {
     holdsDie: () => false,
     update(dt, t) {
       kit.tick(dt, t);
+      sino5(dt);
       if (ctx.dark() <= 0) {
         for (const l of anda(REGRA, gente, aberta, dt)) if (l !== 'sala' && ctx.here()) ctx.sfx('cap6', 'acham', corpos.find((c) => c.p.junto === l && !c.k)?.e.points.position);
         // (as que têm gente dentro continuam sem ser, aconteça o que acontecer com o dado; resolvida, todas)
