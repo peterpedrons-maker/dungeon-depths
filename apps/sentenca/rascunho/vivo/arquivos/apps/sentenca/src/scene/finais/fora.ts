@@ -29,6 +29,7 @@ export function* lugarFora(palco: Palco) {
     for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * su, uv.getY(i) * sv);
     return geo;
   };
+  yield;
   const laje = new THREE.Mesh(uvM(new THREE.CircleGeometry(4.7, 26), 4, 4).rotateX(-Math.PI / 2).translate(0, 0.015, 0), pedra);
   laje.receiveShadow = true;
   g.add(laje);
@@ -60,6 +61,7 @@ export function* lugarFora(palco: Palco) {
     m.castShadow = true;
     g.add(m);
   }
+  yield;
   // ── a boca: rasa, cheia de pó branco ──
   {
     const geo = new THREE.CircleGeometry(R0 + 0.01, 30, 0, Math.PI * 2);

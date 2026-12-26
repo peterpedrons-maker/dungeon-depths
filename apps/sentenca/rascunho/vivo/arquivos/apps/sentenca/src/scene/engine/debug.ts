@@ -543,6 +543,7 @@ export function installDebugHooks(cx: installDebugHooksCtx) {
       fim: (id?: import('../../story/c7textos').FimId, plano?: number, ate?: number, para?: boolean) => (id && (cx.finais.larga(), cx.finais.comeca(id)), plano !== undefined && cx.finais.vai(plano, ate, para), cx.finais.estado()),
       fimVem: (id: import('../../story/c7textos').FimId) => cx.finais.prepara(id),
       fimPreparo: () => cx.finais.preparo(),
+      fimJa: (id: import('../../story/c7textos').FimId) => cx.finais.comeca(id), // (como a parede o pede: com o que já está preparado)
       where: (i: number) => {
         const l = cx.toL(i, cx.pos.clone());
         return { x: +l.x.toFixed(2), z: +l.z.toFixed(2), yaw: +(cx.yaw - cx.places[i].yaw).toFixed(3), pitch: +cx.pitch.toFixed(3), pes: +(cx.feetY - cx.places[i].pos.y).toFixed(3) };

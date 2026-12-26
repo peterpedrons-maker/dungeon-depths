@@ -78,7 +78,7 @@ export const PALETTE_BRASEIRO = [...PALETTE_LEMBRA.filter((c) => !['#141b2a', '#
 // A MANHÃ (o final Absolver): a única luz de dia do jogo. Sem o roxo dela nem o verde da cal: o céu, o capim, a pedra ao sol, o couro e o papel, e o dado (que é só um dado)
 export const PALETTE_MANHA = [
   '#000000', '#16161a', '#2c2a2c', '#46423f', '#645e58', '#857d73', '#a89f91', '#c9c1b1', '#e6e0d2', '#ffffff',
-  '#6d8da6', '#92b1c6', '#b4cddb', '#d3e3ea', '#ecf2f0', '#bccfe0', '#ffe9bf', '#7f9c98', '#9fbdb8', '#7d9474', '#9486c2', '#e6c04e', '#6f8260', '#94a57c', '#a6b67c', '#bccb92', '#2f4020', '#4a6230', '#5f7a38',
+  '#6d8da6', '#92b1c6', '#b4cddb', '#d3e3ea', '#ecf2f0', '#bccfe0', '#ffe9bf', '#7f9c98', '#9fbdb8', '#74946a', '#9486c2', '#e6c04e', '#68864f', '#8aa56a', '#9fb664', '#b6cc7e', '#2f4020', '#4a6230', '#5f7a38',
   '#28301f', '#3c4a2a', '#586a35', '#7a8a45', '#a0a95c', '#c8c680', '#e6dfa6',
   '#3a2418', '#5e3b24', '#8a5a34', '#b98a58', '#dcbc84', '#f0deb4',
   '#5a1a10', '#a8321a', '#ff5a1f', '#ffb02e', '#d4ac4e', '#2a2438', '#43386a',

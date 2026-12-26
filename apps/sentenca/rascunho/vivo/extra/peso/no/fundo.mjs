@@ -1,0 +1,6 @@
+// node fundo.mjs <pacote> <saida.bin> : a profundidade de cada ponto em 24 poses do Abismo e da Pedra Molhada (para comparar dois pacotes; com o corte desligado)
+console.warn = () => {}; import { abre } from './abre.mjs'; import { gancho } from './gancho.mjs'; import { olha, Z, D } from './ve.mjs'; import { writeFileSync } from 'node:fs';
+const { W, M } = await abre({ pacote: process.argv[2], ir: 'papelempe' }); gancho(); const T = M.three(), G = window.__G; if (window.__cortePorta) window.__cortePorta.on = false; const out = [];
+for (const n of [/Pedra Molhada/, /O Abismo/]) { const i = T.rooms.findIndex((r) => n.test(r.name)); M.skipRoom(i); M.goto(i); for (let k = 0; k < 130; k++) { W.quadro(); if (k % 10 === 9) await W.dorme(2); }
+  const p = window.__chao(i, 2.4); for (let q = 0; q < 12; q++) { const [x, z, f] = p[Math.floor((q * p.length) / 12)]; M.placeIn(i, x, z, q * 1.7, -0.1, f); W.quadro(); W.quadro(); G.quem = []; W.quadro(); const L = G.quem; G.quem = null; olha(L.filter((l) => l[6] === T.camera && l[0].isMesh && !l[0].isSkinnedMesh)); out.push(Float32Array.from(Z)); } }
+const b = Buffer.concat(out.map((a) => Buffer.from(a.buffer))); writeFileSync(process.argv[3], b); console.log(out.length); process.exit(0);

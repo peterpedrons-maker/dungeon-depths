@@ -1,5 +1,5 @@
 // A PAREDE LISA, JOGADA (cap. 7, s3; docs/cap7/textos.md §4): escreve-se a giz, à mão livre e na lousa-painel (mouse, toque, controle), e vê-se o que a parede faz. PEDE SERVIDOR.
-// Uso: node tools/verify_c7_jogo.mjs [--url http://127.0.0.1:5321/] [--so conf|nao|denovo|lancar|pergunta|desbota|dedo] [--fotos <pasta>]
+// Uso: node tools/verify_c7_jogo.mjs [--url http://127.0.0.1:5321/] [--so conf|nao|denovo|lancar|pergunta|desbota|dedo|rato|volta|recarrega] [--fotos <pasta>]
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
@@ -28,11 +28,24 @@ const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=sw
 let semente = 11;
 const acaso = () => (semente = (semente * 16807) % 2147483647) / 2147483647;
 
-async function abre({ gemas = [], marcos = [], toque = false } = {}) {
+// (um jogo SALVO de verdade, no fim do capítulo 6, à entrada da parede: o que os marcos do link de teste não provam)
+const MARCOS = ['intro', 'caiu', 'dado', 'caderno', 'giz', 'fogo', 'dois', 'tres', 'escrivao', 'selo', 'brasas', 'peso', 'gema', 'cap1', 'eco', 'passagem1', 'corredor1', 'cap2', 'passagem2', 'cap3', 'troca', 'passagem3', 'elevador', 'cap4', 'fim4', 'cap5abre', 'deslizar', 'abismo5', 'atravessar', 'cap5', 'fim5', 'cap6abre', 'dela6', 'cidade6', 'varal6fim', 'limiar6viu', 'limiar6', 'limiar6foi', 'cap6', 'fim6', 'cap7abre', 'contou7', 'mureta7', 'juiz7'];
+async function abre({ gemas = [], marcos = [], toque = false, salvo = false, titulo = false } = {}) {
   const cx = await browser.newContext(toque ? { viewport: { width: 640, height: 300 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 } : { viewport: FOTOS ? { width: 640, height: 360 } : { width: 320, height: 180 } });
   const page = await cx.newPage();
   page.on('pageerror', (e) => ok(false, 'erro na página: ' + e.message.slice(0, 200)));
-  await page.addInitScript(([gemas, marcos]) => {
+  if (salvo) await page.addInitScript(([meta, prog, diario]) => {
+    const ler = Storage.prototype.getItem;
+    const r = JSON.stringify(Object.fromEntries(Array.from({ length: 40 }, (_, k) => [`q${k}`, { tries: 1, ok: true, wait: false }])));
+    Storage.prototype.getItem = function (k) { return /quiz/.test(k) ? r : ler.call(this, k); };
+    if (localStorage.getItem('teste-posto')) return;
+    for (const [k, v] of [['teste-posto', '1'], ['mdd-slot', '1'], ['mdd-slot1-meta', meta], ['mdd-slot1-progress', prog], ['mdd-slot1-diary', diario]]) localStorage.setItem(k, v);
+  }, [
+    JSON.stringify({ room: 0, roomName: 'Sala 1 · A Parede Lisa', x: 0, z: -3, feet: 0, yaw: 0, solvedHere: false, bonus: [], gems: gemas.length, time: 100, chapter: 7, duro: true, done: [], metade: 1, fora: [], face: 6, at: 1 }),
+    JSON.stringify({ flags: Object.fromEntries(MARCOS.map((m) => [m, true])), burned: {} }),
+    JSON.stringify({ gems: gemas, rooms: Array.from({ length: 130 }, (_, k) => `Sala ${k + 1} · A Parede Lisa`), strokes: [], stamps: [], pages: ['p23'] }),
+  ]);
+  else await page.addInitScript(([gemas, marcos]) => {
     const ler = Storage.prototype.getItem;
     const r = JSON.stringify(Object.fromEntries(Array.from({ length: 40 }, (_, k) => [`q${k}`, { tries: 1, ok: true, wait: false }])));
     Storage.prototype.getItem = function (k) {
@@ -44,10 +57,13 @@ async function abre({ gemas = [], marcos = [], toque = false } = {}) {
     window.__pad = { on: false, b: new Array(16).fill(0), a: [0, 0, 0, 0] };
     navigator.getGamepads = () => (window.__pad.on ? [{ index: 0, id: 'teste', connected: true, mapping: 'standard', timestamp: performance.now(), axes: window.__pad.a, buttons: window.__pad.b.map((v) => ({ pressed: v > 0.5, touched: v > 0, value: v })) }] : []);
   }, [gemas, marcos]);
-  await page.goto(`${URL0}?cap7=1&ir=paredelisa&titulo=0&intro=0&splash=0&lang=pt`, { waitUntil: 'domcontentloaded', timeout: 180000 });
-  await page.waitForFunction(() => window.__mdd?.boot && window.__mdd.boot().mode === 'play' && window.__c7parede, null, { timeout: 240000 });
-  await page.waitForTimeout(1500);
-  const i = await page.evaluate(() => window.__mdd.state().room);
+  await page.goto(`${URL0}?cap7=1&${salvo ? (titulo ? '' : 'titulo=0&') : 'ir=paredelisa&titulo=0&intro=0&'}splash=0&lang=pt`, { waitUntil: 'domcontentloaded', timeout: 180000 });
+  const joga = async () => {
+    await page.waitForFunction(() => window.__mdd?.boot && window.__mdd.boot().mode === 'play' && window.__c7parede, null, { timeout: 400000 });
+    await page.waitForTimeout(1500);
+  };
+  if (!titulo) await joga();
+  let i = titulo ? -1 : await page.evaluate(() => window.__mdd.state().room);
   const est = () => page.evaluate(() => window.__c7parede());
   const ate = (f, arg, ms = 120000) => page.waitForFunction(f, arg, { timeout: ms, polling: 50 }).then(() => true, () => false);
   const vai = (x, y, d = 1.6) => page.evaluate(([i, x, y, d]) => window.__mdd.placeIn(i, x, -14 + d, 0, Math.atan2(y - 1.6, d), 0), [i, x, y, d]);
@@ -90,10 +106,12 @@ async function abre({ gemas = [], marcos = [], toque = false } = {}) {
     await st.evaluate((e) => e.remove());
   };
   const aviso = () => ate(() => window.__mdd.hud().prompt, null, 120000); // (o aviso de ação na tela)
-  return { cx, page, i, est, quadros, ate, vai, giz, ndc, risca, encosta, foto, aviso };
+  return { cx, page, i, est, quadros, ate, vai, giz, ndc, risca, encosta, foto, aviso, joga, reve: (n) => void (i = n) };
 }
 const fimDe = (id) => [(id) => window.__mdd.fim()?.id === id, id, 300000]; // (numa máquina cheia o relógio do jogo anda devagar)
 
+// as linhas seguidas (0-2, 2-6, 6-8) numa passada só, como a mão faz
+const juntas = (ls) => ls.reduce((a, [p, q]) => (a.length && a.at(-1).at(-1) === p ? (a.at(-1).push(q), a) : [...a, [p, q]]), []);
 const CASOS = {
   // CONFIRMADO, à mão livre; a parede espera enquanto o giz está na mão
   async conf() {
@@ -346,6 +364,166 @@ const CASOS = {
     const b = await j.page.locator('.soap-swap').first().boundingBox({ timeout: 60000 });
     await j.page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
     ok(await j.ate(...fimDe('conf')), 'guardado o giz, no botão dele: a parede lê, e o final começa');
+    await j.cx.close();
+  },
+  // O RATO PRESO, a arrastar o giz de verdade, como no PC: o olhar anda com ele. DE NOVO na casa de cima; depois LANÇAR CASA embaixo, com as 21 e sem CONFIRMADO
+  async rato() {
+    for (const [frase, gemas, id] of [[['denovo'], [], 'denovo'], [['ir', 'dado', 'sala', 'muitos'], GEMAS, 'lancar']]) {
+      const j = await abre({ gemas });
+      const { width: W, height: H } = j.page.viewportSize();
+      await j.vai(0, 1.6);
+      await j.page.mouse.click(W / 2, H / 2);
+      if (!ok(await j.ate(() => !!document.pointerLockElement), 'o primeiro clique prende o rato')) return;
+      await j.page.keyboard.press('Tab');
+      ok(await j.ate(() => window.__mdd.state().tool === 'chalk'), 'Tab: o giz na mão');
+      const manda = (tipo, x = 0, y = 0) => j.page.evaluate(([t, x, y]) => window.__mdd.three().renderer.domElement.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerType: 'mouse', pointerId: 1, button: 0, movementX: x, movementY: y })), [tipo, x, y]);
+      // leva o meio da tela até ao ponto da parede (o rato anda o que falta, até lá chegar)
+      const leva = async ([x, y]) => {
+        for (let t = 0; t < 12; t++) {
+          const [n] = await j.ndc([[x, y]]);
+          const [a, b] = await j.page.evaluate(([n]) => { const c = window.__mdd.three().camera; const t = Math.tan((c.fov * Math.PI) / 360); return [Math.atan(n[0] * t * c.aspect), Math.atan(n[1] * t)]; }, [n]);
+          if (Math.hypot(a, b) < 0.005) return;
+          await manda('pointermove', a / 0.0022, -b / 0.0022);
+          await j.quadros(2);
+        }
+      };
+      const traco = async (pts) => {
+        await leva(pts[0]);
+        await manda('pointerdown');
+        await j.quadros(2);
+        for (let q = 1; q < pts.length; q++) {
+          const [[ax, ay], [bx, by]] = [pts[q - 1], pts[q]];
+          const n = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / 0.08));
+          for (let k = 1; k <= n; k++) await leva([ax + ((bx - ax) * k) / n, ay + ((by - ay) * k) / n]);
+        }
+        await manda('pointerup');
+        await j.quadros(3);
+      };
+      const { s: S, f: F } = CASA7;
+      const cel = (k) => [((k % 3) - 1) * S, (1 - Math.floor(k / 3)) * S];
+      const treme = () => (acaso() - 0.5) * 0.016;
+      const escreve = async (k, w) => {
+        const c = (await j.est()).casas[k];
+        await j.vai(c[0], c[1], 1.6);
+        await j.quadros(4);
+        const q = g(w);
+        const quadro = (r) => [[-r, r], [r, r], [r, -r], [-r, -r], [-r, r]];
+        const ts = [...(q.F === 'full' ? [quadro(F)] : []), ...juntas(q.l ?? []).map((l) => l.map(cel))];
+        const pontas = new Set((q.l ?? []).flat());
+        for (const p of q.p) if (!pontas.has(p)) ts.push([cel(p), [cel(p)[0] + 0.018, cel(p)[1] + 0.012], [cel(p)[0] - 0.012, cel(p)[1] - 0.012]]);
+        for (const t of ts) await traco(t.map(([u, v]) => [c[0] + u + treme(), c[1] + v + treme()]));
+        const leu = await j.ate(([k, w]) => window.__c7parede().lidas[k] === w, [k, w], 20000);
+        ok(leu, `rato: a casa ${k ? `${k} da fila` : 'de cima'} lê ${w}` + (leu ? '' : ` (leu «${(await j.est()).lidas[k]}»)`));
+      };
+      if (frase.length === 1) await escreve(0, frase[0]);
+      else {
+        await j.vai(-1.7, 0.7);
+        await j.quadros(4);
+        await traco([[-1.7, 0.7], [-1.55, 0.72]]);
+        ok(await j.ate(() => window.__c7parede().nascidas === 1), 'rato: onde o giz encosta, nasce uma casa');
+        for (let k = 0; k < frase.length; k++) await escreve(k + 1, frase[k]);
+      }
+      await j.foto(`rato_${id}`);
+      ok((await j.est()).fase === 'livre', 'com o giz na mão, a parede espera');
+      await j.page.keyboard.press('Tab');
+      ok(await j.ate(...fimDe(id)), `guardado o giz, o final começa (${id}${gemas.length ? `, com as ${gemas.length} e sem CONFIRMADO` : ''})`);
+      await j.cx.close();
+    }
+  },
+  // A VOLTA: um jogo salvo de verdade. Cada final, pulado com a tecla; o cartão, os créditos; «Continuar»: a parede com a casa vazia, os montinhos dos finais vistos, e mais nada mudado; e o seguinte
+  async volta() {
+    const j = await abre({ salvo: true, titulo: true, gemas: GEMAS });
+    const continua = async () => {
+      await j.page.waitForFunction(() => window.__mdd?.boot && window.__mdd.boot().mode === 'title', null, { timeout: 400000 });
+      const b = j.page.getByRole('button', { name: 'Continuar' }).first();
+      await b.waitFor({ state: 'visible', timeout: 400000 });
+      for (let k = 0; k < 8; k++) {
+        await b.click({ timeout: 60000, force: true }).catch(() => {});
+        if (await j.ate(() => window.__mdd?.boot && window.__mdd.boot().mode !== 'title', null, 30000)) break;
+      }
+      await j.joga();
+    };
+    const salvo = () => j.page.evaluate(() => ({ meta: JSON.parse(localStorage['mdd-slot1-meta']), prog: JSON.parse(localStorage['mdd-slot1-progress']), diario: JSON.parse(localStorage['mdd-slot1-diary']) }));
+    const montes = () => j.page.evaluate(() => { const v = {}; window.__mdd.rooms(); window.__mdd.three().scene.traverse((o) => { if (/^monte-/.test(o.name)) v[o.name.slice(6)] = o.visible; }); return Object.keys(v).filter((k) => v[k]).sort(); });
+    await continua();
+    const sala = () => j.page.evaluate(() => window.__mdd.rooms()[window.__mdd.state().room].n.replace(/^Sala \d+ · /, ''));
+    ok((await sala()) === 'A Parede Lisa', '«Continuar» de um jogo salvo: diante da parede');
+    const vistos = [];
+    for (const id of (opt('--finais') ?? 'conf,nao,denovo,lancar').split(',')) {
+      await j.quadros(20);
+      const antes = await salvo();
+      j.reve(await j.page.evaluate(() => window.__mdd.state().room));
+      await j.giz(true);
+      if (id === 'lancar') {
+        await j.encosta(-1.7, 0.7);
+        for (const [k, w] of ['ir', 'dado', 'sala', 'muitos'].entries()) await j.risca(k + 1, w);
+      } else await j.risca(0, { conf: 'conf', nao: 'atravessar', denovo: 'denovo' }[id]);
+      await j.giz(false);
+      ok(await j.ate(...fimDe(id)), `${id}: o final começa`);
+      await j.ate(() => window.__mdd.fim()?.i >= 1, null, 300000);
+      const p0 = await j.page.evaluate(() => window.__mdd.fim());
+      ok(await j.page.evaluate((id) => !window.__mdd.flags()['fim' + id], id), `${id}: a meio (${p0?.plano}), ainda não está visto`);
+      // segurar para pular
+      const pulou = await (async () => {
+        for (let k = 0; k < 4; k++) {
+          await j.page.keyboard.down('Space');
+          const foi = await j.ate(() => { const q = window.__mdd.fim(); return q && q.i >= q.planos.length - 1; }, null, 60000);
+          await j.page.keyboard.up('Space');
+          if (foi) return true;
+        }
+        return false;
+      })();
+      ok(pulou, `${id}: segurar para pular leva ao último plano`);
+      ok(await j.page.evaluate((id) => !!window.__mdd.flags()['fim' + id], id), `${id}: e ele fica visto`);
+      ok(await j.ate(() => !!document.querySelector('.final-tela'), null, 400000), `${id}: o fecho, por cima`);
+      await j.page.evaluate(() => (window.__velha = true));
+      await j.page.keyboard.down('Space'); // (segurar apressa os créditos)
+      ok(await j.page.waitForFunction(() => !window.__velha, null, { timeout: 500000, polling: 500 }).then(() => true, () => false), `${id}: depois dos créditos, a tela inicial`);
+      await j.page.keyboard.up('Space');
+      await continua();
+      vistos.push(id);
+      await j.quadros(10);
+      const q = await j.est();
+      ok((await sala()) === 'A Parede Lisa' && q.fase === 'livre' && q.lidas.every((x) => x === null) && !q.nascidas && !q.soltos && !q.graos && q.halos.every((h) => !h), `${id}: «Continuar» volta à parede, com a casa vazia`);
+      const m = await montes();
+      ok(m.join() === [...vistos].sort().join(), `${id}: os montinhos são os dos finais vistos (${m.join(', ')})`);
+      const depois = await salvo();
+      const novos = Object.keys(depois.prog.flags).filter((k) => depois.prog.flags[k] && !antes.prog.flags[k]);
+      const perdidos = Object.keys(antes.prog.flags).filter((k) => antes.prog.flags[k] && !depois.prog.flags[k]);
+      ok(novos.join() === `fim${id}` && !perdidos.length, `${id}: nos marcos, só \`fim${id}\` é novo (${novos.join(', ')}${perdidos.length ? '; perdidos: ' + perdidos.join(', ') : ''})`);
+      const muda = ['gems', 'rooms', 'pages', 'stamps', 'strokes'].filter((k) => JSON.stringify(antes.diario[k]) !== JSON.stringify(depois.diario[k]));
+      const metaMuda = ['roomName', 'gems', 'chapter', 'metade', 'face', 'fora', 'done', 'bonus'].filter((k) => JSON.stringify(antes.meta[k]) !== JSON.stringify(depois.meta[k]));
+      ok(!muda.length && !metaMuda.length, `${id}: o caderno, as gemas, a face e o lugar são os mesmos${muda.length || metaMuda.length ? ` (mudou: ${[...muda, ...metaMuda].map((k) => `${k} ${JSON.stringify(antes.meta[k] ?? antes.diario[k])?.slice(0, 80)} → ${JSON.stringify(depois.meta[k] ?? depois.diario[k])?.slice(0, 80)}`).join('; ')})` : ''}`);
+    }
+    await j.cx.close();
+  },
+  // RECARREGAR: com a frase a meio, e com um final a meio (antes do último plano): a parede lisa, e nada visto
+  async recarrega() {
+    const j = await abre({ salvo: true, gemas: GEMAS });
+    j.reve(await j.page.evaluate(() => window.__mdd.state().room));
+    const lisa = async (que) => {
+      await j.page.reload({ waitUntil: 'domcontentloaded', timeout: 180000 });
+      await j.joga();
+      await j.quadros(20);
+      const q = await j.est();
+      const c = await j.page.evaluate(() => [window.__mdd.chalkCount(), Object.keys(window.__mdd.flags()).filter((k) => /^fim(conf|nao|denovo|lancar)$/.test(k)), window.__mdd.rooms()[window.__mdd.state().room].n, window.__mdd.fim()]);
+      ok(/A Parede Lisa/.test(c[2]) && q.fase === 'livre' && q.lidas.every((x) => x === null) && !q.nascidas && !q.pend && !c[0], `${que}: ele está diante da parede, lisa, sem giz (${c[2]}, ${c[0]} pontos)`);
+      ok(!c[1].length && !c[3], `${que}: e nenhum final fica visto (${c[1].join()})`);
+    };
+    await j.giz(true);
+    await j.risca(0, 'conf');
+    ok(await j.encosta(-1.7, 0.7), 'a fila nasce');
+    await j.risca(1, 'ir');
+    const q = await j.est();
+    ok(q.lidas[0] === 'conf' && q.lidas[1] === 'ir', 'CONFIRMADO em cima e IR embaixo, com o giz na mão');
+    await lisa('recarregar com a frase a meio');
+    await j.giz(true);
+    await j.risca(0, 'conf');
+    ok((await j.est()).lidas[0] === 'conf', 'e escreve-se outra vez');
+    await j.giz(false);
+    await j.ate(...fimDe('conf'));
+    await j.ate(() => window.__mdd.fim()?.i >= 1, null, 300000);
+    await lisa('recarregar com o final a meio');
     await j.cx.close();
   },
 };

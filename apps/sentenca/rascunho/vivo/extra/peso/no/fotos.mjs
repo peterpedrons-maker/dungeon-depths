@@ -1,0 +1,3 @@
+import { readFileSync, writeFileSync } from 'node:fs'; const J = (f) => JSON.parse(readFileSync(f)); const A = J('r/pc_a2.json'), B = J('r/pc_d4.json'); const L = [];
+for (const n of new Set(Object.keys(B).map((k) => k.split('|')[0]))) { const c = ['aberta', 'fechada'].flatMap((e) => (A[`${n}|${e}`]?.piorD ?? []).map((q) => [q, e])).filter(([, e]) => e === 'aberta').sort((a, b) => b[0][0] - a[0][0])[0]; if (!c) continue; const [q] = c; L.push([n.split('· ')[1], q[2], q[3], q[4], +((q[5] * Math.PI) / 3).toFixed(3), -0.02, 1, 0]); }
+writeFileSync('../foto4/lista_f.json', JSON.stringify(L)); console.log(L.length, L[0].join());

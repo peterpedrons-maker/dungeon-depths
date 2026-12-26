@@ -382,6 +382,7 @@ function* fazPortas(palco: Palco) {
   const c = new Cena(palco, palco.cenas);
   const g = c.g;
   const VAO = 6.4;
+  yield;
   const tipos = [
     { m: reliefMat(masonry({ rows: [18, 26], blocks: [30, 54], seed: 3801, theme: 'ruin' })), w: ROOM_AUTOS['A Ponte de Madeira'] },
     { m: new THREE.MeshLambertMaterial({ map: smoothTexture(781, 120), color: 0x8a84a8 }), w: AUTOS_CAP5['Com Licença'] },

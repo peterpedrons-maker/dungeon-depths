@@ -402,6 +402,7 @@ export function createFinais(cx: FinaisCtx) {
       if (F.i >= 0) veu(0x000000, 1);
       return;
     }
+    if (F.quer) veu(0x000000, 0);
     F.quer = null;
     entraNo(i);
     for (let k = 0.05; k <= ate + 1e-6 && F.i === i; k += 0.05) anda(0.05, performance.now() / 1000 - ate + k);
@@ -477,7 +478,7 @@ export function createFinais(cx: FinaisCtx) {
     preparo() {
       if (!obra) return null;
       const p = pesa(obra.palco.grupo);
-      return { id: obra.id, acabou: !obra.passos, onde: obra.onde, prontos: obra.prontos, ms: Math.round(obra.ms), quadros: obra.quadros, maior: Math.round(obra.maior * 10) / 10, lentas: obra.lentas, malhasMB: +(p.malhas / 1e6).toFixed(2), imagensMB: +(p.imagens / 1e6).toFixed(2) };
+      return { id: obra.id, acabou: !obra.passos, onde: obra.onde, prontos: obra.prontos, ms: Math.round(obra.ms), quadros: obra.quadros, maior: Math.round(obra.maior * 10) / 10, lentas: obra.lentas, malhasMB: +(p.malhas / 1e6).toFixed(2), imagensMB: +(p.imagens / 1e6).toFixed(2), grandes: [...p.texs].map((t) => t.image as { width: number; height: number }).map((i) => [i?.width ?? 0, i?.height ?? 0]).sort((a, b) => b[0] * b[1] - a[0] * a[1]).slice(0, 14).map((v) => v.join('x')), placa: { ...cx.renderer.info.memory, programas: cx.renderer.info.programs?.length } };
     },
     // as luzes do palco para o motor (com ele à vista, só elas); `ja` = um corte: trocam de lugar neste quadro
     luzes() {

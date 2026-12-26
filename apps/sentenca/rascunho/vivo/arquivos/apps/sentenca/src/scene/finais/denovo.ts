@@ -26,22 +26,8 @@ const final: Final = function* (cx, palco) {
   const dado = fazDado();
   P.c.g.add(dado.g);
 
-  // ── a frase que se escreve outra vez, e outra: por baixo, e depois em toda a parede ──
   const copias: Inscription[] = [];
-  for (const [cxs, y0] of [[0, 1], [-2.75, 0], [2.75, 0], [-5, 0], [5, 0]] as [number, number][])
-    for (let k = y0; k < 7; k++) {
-      const y = cxs === 0 ? FRASE_Y - 0.42 * k : FRASE_Y + 0.84 - 0.42 * k;
-      if (y < 0.24) continue;
-      copias.push(P.c.kit.inscribe({ words: ['voce', 'condenado', 'denovo'], x: cxs * 0.92, y, z: 0.006, nx: 0, nz: 1, size: LETRA, age: 0.05, seed: 4711 + copias.length, hidden: true, chalk: true }));
-      yield;
-    }
-
-  // ── as sete linhas que voltam a sair pela boca por onde entraram: o mesmo caminho da sala (rooms/c7juizArte.ts), de trás para a frente ──
-  const linhas = C7_LINHAS.map((l) => {
-    const m = new LinhaQuePassa(l);
-    J.c.g.add(m.mesh);
-    return m;
-  });
+  const linhas: LinhaQuePassa[] = [];
   const CURVA = new THREE.CatmullRomCurve3([V(-3.5, 2.7, 9.6), V(-6.0, 2.5, 4.2), V(-6.9, 2.15, -1.6), V(-4.2, 2.1, -6.3), V(0, 2.1, -7.4), V(4.4, 2.1, -6.6), V(10, 2.0, -3.6), V(16.5, 1.75, -0.8), V(20.5, 1.6, 0), V(23.4, 1.6, 0)]);
   const COMPR = CURVA.getLength();
 
@@ -390,7 +376,27 @@ const final: Final = function* (cx, palco) {
     pisca(dela, performance.now() / 1000, { by: -1, expr: 'curioso' }, 1.3);
   }
   yield planos;
+  yield 2;
+
+  // ── a frase que se escreve outra vez, e outra: por baixo, e depois em toda a parede ──
+  for (const [cxs, y0] of [[0, 1], [-2.75, 0], [2.75, 0], [-5, 0], [5, 0]] as [number, number][])
+    for (let k = y0; k < 7; k++) {
+      const y = cxs === 0 ? FRASE_Y - 0.42 * k : FRASE_Y + 0.84 - 0.42 * k;
+      if (y < 0.24) continue;
+      copias.push(P.c.kit.inscribe({ words: ['voce', 'condenado', 'denovo'], x: cxs * 0.92, y, z: 0.006, nx: 0, nz: 1, size: LETRA, age: 0.05, seed: 4711 + copias.length, hidden: true, chalk: true }));
+      yield;
+    }
+  yield 3;
+  // ── as sete linhas que voltam a sair pela boca por onde entraram: o mesmo caminho da sala (rooms/c7juizArte.ts), de trás para a frente ──
+  for (const l of C7_LINHAS) {
+    const m = new LinhaQuePassa(l);
+    m.mesh.visible = false;
+    J.c.g.add(m.mesh);
+    linhas.push(m);
+    yield;
+  }
   yield 4;
+
   // ── as portas e os braseiros que passam para trás ──
   const R = yield* fazRecuo(palco);
   yield 6;
@@ -423,8 +429,11 @@ function* fazRecuo(palco: Palco) {
   const VAO = 5.2;
   const N = 11;
   const temas = ['ruin', 'umida', 'crypt', 'ember', 'moss', 'frost'];
-  const mats = temas.map((tema, i) => reliefMat(masonry({ rows: [18, 26], blocks: [30, 54], seed: 3300 + i, theme: tema })));
-  yield;
+  const mats: THREE.MeshLambertMaterial[] = [];
+  for (const [i, tema] of temas.entries()) {
+    mats.push(reliefMat(masonry({ rows: [18, 26], blocks: [30, 54], seed: 3300 + i, theme: tema })));
+    yield;
+  }
   const pau = new THREE.MeshLambertMaterial({ map: tabuas() });
   const ferro = new THREE.MeshLambertMaterial({ color: 0x2c2a30 });
   const vaos: { z: number; fl: THREE.Group[]; br: { x: number; fogo: THREE.Sprite; aura: THREE.Sprite }[]; luz: ReturnType<typeof c.kit.light> }[] = [];

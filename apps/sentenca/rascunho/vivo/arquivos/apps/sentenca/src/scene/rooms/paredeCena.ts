@@ -89,6 +89,7 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
   pedra.position.set((C.x0 + C.x1) / 2, 1.5, Z + FR / 2);
   pedra.userData.noShadow = true;
   kit.add(pedra);
+  C.boxes.push({ min: V(C.x0, 0, Z), max: V(C.x1, 3, Z + FR) });
 
   // ══ A FRASE E A CASA VAZIA ══
   const Y = 1.62;
@@ -116,6 +117,7 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
   C.boxes.push({ min: V(CX - F - 0.1, Y - F - 0.1, Z), max: V(CX + F + 0.1, Y + F + 0.1, Z + 0.08) });
   const LONGE = -60;
   const fila = Array.from({ length: QUANTAS }, () => casa(0, LONGE, false)); // (por nascer)
+  for (const c of fila) c.mesh.userData.noCollide = true; // (rentes à parede; e, por nascer, longe de tudo)
   const casas = [cima, ...fila]; // 0 = a de cima
   for (const c of casas) c.mesh.updateMatrixWorld();
 
@@ -298,6 +300,7 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
     const seq = [...(r.casa ? [0] : []), ...cheias.slice(0, r.fila)];
     tira([...casas.map((c, i) => ({ o: c.mesh as THREE.Object3D, k: seq.indexOf(i) })), { o: pedra, k: -1 }]);
     lidas = casas.map(() => null);
+    if (r.faz === 'conf' || r.faz === 'nao' || r.faz === 'denovo' || r.faz === 'lancar') ctx.fimVem?.(r.faz); // (o motor começa a montar a cena por trás; nada se vê nem se ouve)
     // símbolo a símbolo, com o murmúrio; tudo no mesmo tempo, diga o que disser
     const n = NF + seq.length;
     for (let i = 0; i < n; i++) {

@@ -26,15 +26,28 @@ function arco(raio: number, y0: number, y1: number, abre: number, W: number, H: 
   const k = document.createElement('canvas');
   k.width = W;
   k.height = H;
-  const x = k.getContext('2d')!;
+  const T = tinta(W, H);
   for (let i = 0; i < W; i++)
     for (let j = 0; j < H; j++) {
       const c = pinta((0.5 - (i + 0.5) / W) * abre, y1 - ((j + 0.5) / H) * (y1 - y0), i, j);
-      if (!c) continue;
-      x.fillStyle = c;
-      x.fillRect(i, j, 1, 1);
+      if (c) T.p[j * W + i] = abgr(c);
     }
+  T.poe(k);
   return tela(raio, y0, y1, abre, k);
+}
+// pintar ponto a ponto num bloco de memória (um `fillRect` por ponto custava dez vezes mais)
+const CORES = new Map<string, number>();
+function abgr(h: string) {
+  let v = CORES.get(h);
+  if (v === undefined) {
+    const n = parseInt(h.slice(1), 16);
+    CORES.set(h, (v = (0xff000000 | ((n & 0xff) << 16) | (n & 0xff00) | (n >> 16)) >>> 0));
+  }
+  return v;
+}
+function tinta(W: number, H: number) {
+  const d = new ImageData(W, H);
+  return { p: new Uint32Array(d.data.buffer), poe: (k: HTMLCanvasElement) => k.getContext('2d')!.putImageData(d, 0, 0) };
 }
 function tela(raio: number, y0: number, y1: number, abre: number, k: HTMLCanvasElement, transp = false) {
   const geo = new THREE.CylinderGeometry(raio, raio, y1 - y0, 48, 1, true, Math.PI - (abre * RAD) / 2, abre * RAD).translate(0, (y0 + y1) / 2, 0);
@@ -78,12 +91,13 @@ function ceu() {
 }
 
 // ══ AS NUVENS ══ montes de bolas com a base direita: de cada ponto sabe-se para onde a nuvem está virada, e daí o tom
-function nuvens() {
+function* nuvens() {
   const [W, H, ABRE, Y0, Y1, R] = [1024, 192, 200, 1.5, 24, 36];
   const k = document.createElement('canvas');
   k.width = W;
   k.height = H;
-  const x = k.getContext('2d')!;
+  const tt = tinta(W, H);
+  const poe = (x: number, y: number, c: string) => void (x >= 0 && x < W && y >= 0 && y < H && (tt.p[y * W + x] = abgr(c)));
   const pm = W / (ABRE * RAD * R); // pontos por metro
   const TOM = ['#b4cddb', '#bccfe0', '#d3e3ea', '#ecf2f0', '#ffffff', '#ffe9bf'];
   // [azimute, altura da base, largura, altura (m), semente]
@@ -122,9 +136,9 @@ function nuvens() {
         const l = 0.42 * nx * lado + 0.5 * -ny + 0.2 * nz + 0.62 * altura + 0.1 * noise3(i * 0.3, j * 0.3, s, 5);
         const borda = nz < 0.5 && nx * lado - ny * 0.8 > 0.32;
         const n = borda && altura > 0.2 ? 5 : l < 0.16 ? 0 : l < 0.32 ? 1 : l < 0.5 ? 2 : l < 0.74 ? 3 : 4;
-        x.fillStyle = TOM[n];
-        x.fillRect(Math.round(cx + i), Math.round(base + j), 1, 1);
+        poe(Math.round(cx + i), Math.round(base + j), TOM[n]);
       }
+    yield;
   }
   // as compridas, rentes ao horizonte: o sol pinta-as por baixo
   for (const [az, y, w, s] of [[24, 4.6, 14, 1], [36, 5.6, 10, 2], [12, 5.5, 8, 3], [-14, 4.9, 12, 4], [52, 4.3, 12, 5], [-58, 5.4, 12, 6]]) {
@@ -133,25 +147,25 @@ function nuvens() {
       const u = i / ((w / 2) * pm);
       const e = (1 - u * u) * 3.4 * (0.6 + 0.5 * noise3(i * 0.08, s, 0, 11));
       for (let j = Math.round(-e); j < e * 0.6; j++) {
-        x.fillStyle = j > e * 0.1 ? (perto ? '#ffe9bf' : '#ecf2f0') : perto ? '#ecd3a4' : '#bccfe0';
-        x.fillRect(Math.round((0.5 - az / ABRE) * W + i), Math.round(((Y1 - y) / (Y1 - Y0)) * H + j), 1, 1);
+        poe(Math.round((0.5 - az / ABRE) * W + i), Math.round(((Y1 - y) / (Y1 - Y0)) * H + j), j > e * 0.1 ? (perto ? '#ffe9bf' : '#ecf2f0') : perto ? '#ecd3a4' : '#bccfe0');
       }
     }
   }
+  tt.poe(k);
   const m = tela(R, Y0, Y1, ABRE, k);
   m.renderOrder = -3;
   return m;
 }
 
 // ══ AS COLINAS ══ quatro planos, cada um mais claro; a crista tem mato e o lado do sol debruado, e o pé perde-se na névoa
-function colinas(g: THREE.Group) {
+function* colinas(g: THREE.Group) {
   const T: { r: number; base: number; amp: number; f: number; s: number; tons: string[]; mato: number; W: number }[] = [
     { r: 35.4, base: 3.2, amp: 2.4, f: 2.4, s: 5, tons: ['#ecf2f0', '#b4cddb', '#b4cddb', '#bccfe0', '#d3e3ea', '#ecf2f0'], mato: 0, W: 1100 },
     { r: 34.2, base: 2.2, amp: 1.8, f: 3.2, s: 9, tons: ['#d3e3ea', '#92b1c6', '#92b1c6', '#b4cddb', '#d3e3ea', '#ecf2f0'], mato: 0.16, W: 1300 },
-    { r: 33, base: 1.25, amp: 1.25, f: 4, s: 14, tons: ['#bccb92', '#7f9c98', '#7f9c98', '#9fbdb8', '#d3e3ea', '#ecf2f0'], mato: 0.36, W: 1500 },
-    { r: 31.6, base: 0.5, amp: 0.8, f: 5, s: 21, tons: ['#c8c680', '#6f8260', '#7d9474', '#9fbdb8', '#d3e3ea', '#ecf2f0'], mato: 0.62, W: 1700 },
+    { r: 33, base: 1.25, amp: 1.25, f: 4, s: 14, tons: ['#b6cc7e', '#7f9c98', '#7f9c98', '#9fbdb8', '#d3e3ea', '#ecf2f0'], mato: 0.36, W: 1500 },
+    { r: 31.6, base: 0.5, amp: 0.8, f: 5, s: 21, tons: ['#c8c680', '#68864f', '#74946a', '#9fbdb8', '#d3e3ea', '#ecf2f0'], mato: 0.62, W: 1700 },
   ];
-  T.forEach((c, n) => {
+  for (const [n, c] of T.entries()) {
     const y1 = c.base + c.amp + 1.2;
     const passo = (Math.PI * 2 * c.r) / c.W; // (m) um ponto
     const H = Math.ceil((y1 + 2) / passo);
@@ -186,7 +200,8 @@ function colinas(g: THREE.Group) {
     });
     m.renderOrder = -2 + n * 0.1;
     g.add(m);
-  });
+    yield;
+  }
 }
 // a névoa baixa, em lençóis entre os planos; anda devagar
 function nevoas(g: THREE.Group) {
@@ -326,20 +341,23 @@ const doLugar = (x: number, z: number, i: number) => {
   const v = 0.82 + 0.5 * m + 0.14 * (acaso(i, 77) - 0.5) + 0.12 * s;
   return new THREE.Color(v * (1 + 0.14 * s), v, v * (0.95 - 0.1 * s));
 };
-export function capim(g: THREE.Group) {
+function* capim(g: THREE.Group) {
   const perto = folha(48, 40, 3, (x, v) => {
     for (let i = 0; i < 26; i++) erva(x, 5 + acaso(i, v + 1) * 38, 40, 12 + acaso(i, v + 5) * (v === 2 ? 26 : 20), (acaso(i, v + 9) - 0.35) * 13, acaso(i, v + 13) < 0.35 ? 2 : 1, acaso(i, v + 17) * 2.6);
     if (v === 2) for (const [a, b] of [[14, 4], [27, 7], [36, 3]]) (x.fillStyle = '#c8c680'), x.fillRect(a, b, 1, 34), (x.fillStyle = '#e6dfa6'), x.fillRect(a - 1, b, 3, 6), x.fillRect(a, b - 2, 1, 2); // (as espigas)
   });
   g.add(plantas(5, perto, 3, 1.05, 0.86, roda(1150, 4.95, 10.5, 21).map(({ x, z, r, a, i }) => ({ x, z, e: (0.5 + 0.55 * acaso(i, 25)) * (0.5 + 0.5 * passa(r, 4.9, 7)), gira: -a + (acaso(i, 26) - 0.5) * 1.3, c: doLugar(x, z, i), v: acaso(i, 27) < 0.12 ? 2 : i % 2 })), 0.34));
+  yield;
   const meio = folha(64, 28, 2, (x, v) => {
     for (let i = 0; i < 46; i++) erva(x, 3 + acaso(i, v + 31) * 58, 28, 8 + acaso(i, v + 35) * 17, (acaso(i, v + 39) - 0.35) * 8, 1, 0.5 + acaso(i, v + 43) * 2.6);
   });
   g.add(plantas(3, meio, 2, 1.9, 0.8, roda(1250, 10, 20, 41).map(({ x, z, a, i }) => ({ x, z, e: 0.62 + 0.5 * acaso(i, 45), gira: -a + (acaso(i, 46) - 0.5) * 0.7, c: doLugar(x, z, i), v: i % 2 })), 0.3));
+  yield;
   const longe = folha(96, 16, 2, (x, v) => {
     for (let i = 0; i < 110; i++) erva(x, 1 + acaso(i, v + 51) * 93, 16, 5 + acaso(i, v + 55) * 10, (acaso(i, v + 59) - 0.3) * 4, 1, 1.2 + acaso(i, v + 63) * 2.4);
   });
   g.add(plantas(2, longe, 2, 3.6, 0.62, roda(620, 19, 31, 61).map(({ x, z, a, i }) => ({ x, z, e: 0.7 + 0.6 * acaso(i, 65), gira: -a + (acaso(i, 66) - 0.5) * 0.4, c: doLugar(x, z, i), v: i % 2 })), 0.16));
+  yield;
   // as flores: raras, em manchas; brancas, amarelas, lilases
   const flor = folha(9, 24, 3, (x, v) => {
     x.fillStyle = '#586a35';
@@ -362,10 +380,10 @@ const FORMAS: Record<'carvalho' | 'esguia' | 'torta', Forma> = {
   esguia: { alto: 1.3, r: 0.1, abre: 0.36, anda: 0.86, vezes: 4, filhos: 2, bola: 0.5, chata: 1.15, vento: 0.04 },
   torta: { alto: 1.15, r: 0.15, abre: 0.7, anda: 0.84, vezes: 3, filhos: 3, bola: 0.62, chata: 0.5, vento: 0.42 },
 };
-export function arvores(g: THREE.Group, onde: { f: keyof typeof FORMAS; x: number; z: number; e: number; s: number; perto?: boolean }[]) {
+function* arvores(g: THREE.Group, onde: { f: keyof typeof FORMAS; x: number; z: number; e: number; s: number; perto?: boolean }[]) {
   const [lp, lc, li]: number[][] = [[], [], []]; // a lenha
   const [fp, fc, fu, fi]: number[][] = [[], [], [], []]; // as folhas
-  const RAMPA = ['#2f4020', '#3d5228', '#4a6230', '#5f7a38', '#7f9648', '#a6b67c', '#c8c680', '#ece4b0'].map(cor);
+  const RAMPA = ['#2f4020', '#3d5228', '#4a6230', '#5f7a38', '#7f9648', '#9fb664', '#c8c680', '#ece4b0'].map(cor);
   const LENHA = ['#2c2a2c', '#3a2418', '#645e58', '#a89f91'].map(cor);
   const eixo = V(0, 1, 0);
   for (const o of onde) {
@@ -438,6 +456,7 @@ export function arvores(g: THREE.Group, onde: { f: keyof typeof FORMAS; x: numbe
         fi.push(i0, i0 + 1, i0 + 2, i0, i0 + 2, i0 + 3);
       }
     }
+    yield;
   }
   const geo = (p: number[], c: number[], i: number[], u?: number[]) => {
     const b = new THREE.BufferGeometry();
@@ -504,18 +523,17 @@ function passaros(g: THREE.Group) {
 export function* fazCampo(g: THREE.Group): Generator<void, (t: number) => void> {
   g.add(ceu());
   yield;
-  const nu = nuvens();
+  const nu = yield* nuvens();
   g.add(nu);
   yield;
-  colinas(g);
-  yield;
+  yield* colinas(g);
   const ne = nevoas(g);
   yield;
   g.add(chao());
   yield;
-  capim(g);
+  yield* capim(g);
   yield;
-  arvores(g, [
+  yield* arvores(g, [
     { f: 'carvalho', x: -5.3, z: -5.4, e: 1.12, s: 3, perto: true },
     { f: 'esguia', x: 7.6, z: -9.2, e: 1.15, s: 5, perto: true },
     { f: 'carvalho', x: -9.5, z: -21, e: 1.35, s: 8 },

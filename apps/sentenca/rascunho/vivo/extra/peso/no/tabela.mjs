@@ -1,6 +1,6 @@
 // node tabela.mjs : as linhas da tabela do peso.md (pior das duas: porta fechada e aberta)
 import { readFileSync, existsSync } from 'node:fs'; const J = (f) => (existsSync(f) ? JSON.parse(readFileSync(f)) : {});
-const [pa, pd, ca, cd] = ['pc_a2', 'pc_d5', 'cel_a', 'cel_d5'].map((n) => J(`r/${n}.json`)); for (const [o, a] of [[pa, 'pc_a'], [pd, 'pc_d5'], [ca, 'cel_a'], [cd, 'cel_d5']]) Object.assign(o, J(`r/arq_${a}.json`));
+const [pa, pd, ca, cd] = ['pc_a2', 'pc_d4', 'cel_a', 'cel_d4'].map((n) => J(`r/${n}.json`)); for (const [o, a] of [[pa, 'pc_a'], [pd, 'pc_d4'], [ca, 'cel_a'], [cd, 'cel_d4']]) Object.assign(o, J(`r/arq_${a}.json`));
 const P = (D, n) => { const l = ['fechada', 'aberta'].map((e) => D[`${n}|${e}`]).filter(Boolean); if (!l.length) return null; const m = (f) => Math.max(...l.map(f)); return { d: m((r) => r.piorD[0][0]), t: m((r) => r.piorT[0][1]), luz: l[0].luz, comS: l[0].comS, s: m((r) => r.sombra[0]), tex: m((r) => r.tex[1]), ntex: m((r) => r.tex[0]) }; };
 const f = (r) => (r ? `${r.d} · ${Math.round(r.t / 1000)}` : '—'); const nomes = [...new Set([...Object.keys(pa), ...Object.keys(ca), ...Object.keys(pd)].map((k) => k.split('|')[0]))];
 const T = { 2: [], 4: [], 5: [], 6: [] }; for (const n of nomes) { const r = [pa, pd, ca, cd].map((D) => P(D, n)); const cap = (pa[`${n}|fechada`] ?? ca[`${n}|fechada`] ?? pd[`${n}|fechada`]).cap; const b = r[0] ?? r[2] ?? r[1]; T[cap]?.push([n.replace(/^Sala \d+ · /, ''), ...r.map(f), `${b.luz} (${b.comS})`, `${b.ntex} · ${b.tex}`]); }
