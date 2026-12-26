@@ -367,6 +367,7 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean;
   let scrib = 0;
   let voltaT = 0;
   let chegou = 0; // há quantos quadros ele está aqui (0: acabou de aparecer, ou a cena o trocou de lugar)
+  let pediu = false; // (`assenta`: só quem o chama tem as mãos já no sítio no 1º quadro; nas outras cenas, tudo como sempre)
   let gx0 = 0;
   let gz0 = 0;
   let gyaw0 = 0;
@@ -767,7 +768,7 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean;
       if (w > 0.002) {
         if (pose.restAt) _v2.set(pose.restAt[0], pose.restAt[1], pose.restAt[2]);
         else _v2.set(0.22, pose.ledgeY ?? 0.86, (pose.press ?? 0.12) + 0.14);
-        if (w < 0.02 || chegou === 1) maoE.poe(_v2);
+        if (w < 0.02 || (pediu && chegou === 1)) maoE.poe(_v2);
         _v2.copy(maoE.passo(_v2, 11, dt));
         noMundo(_v2);
         _v1.lerp(_v2, w);
@@ -811,7 +812,7 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean;
         _v4.set(q ? q[0] : -0.15, q ? q[1] : 1.05, q ? q[2] : 1.0);
         _v2.lerp(_v4, k);
         if (Math.max(wr, h) < 0.02) maoD.poe(_v2);
-        if (pose.direto || chegou === 1) maoD.poe(_v2);
+        if (pose.direto || (pediu && chegou === 1)) maoD.poe(_v2);
         else _v2.copy(maoD.passo(_v2, 11, dt));
         // ESCREVER (DESIGN.md §114): risca curto, vai e volta; levanta o giz de vez em quando, respira, e volta a riscar
         const ritmo = suave(1.35 + 1.6 * Math.sin(t * 0.9) + 0.5 * ruido(t * 0.7, 61));
@@ -852,7 +853,7 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean;
       const abre = M.open.x;
       fecha(rig.maos.R, THREE.MathUtils.lerp(THREE.MathUtils.lerp(mole, 0.2, p), 0.95, M.grip.x) * (1 - abre) + abre * (p > 0.5 ? 0.12 : -0.05));
       if (pose.cadaDedo && rig.maos.R.soltos) rig.maos.R.soltos.forEach((d, i) => d.forEach((j) => j.b.quaternion.copy(j.q).multiply(_q1.setFromAxisAngle(j.eixo, pose.cadaDedo![i] * j.k))));
-      fecha(rig.maos.L, THREE.MathUtils.lerp(mole + 0.05 * ruido(t * 0.27, 73), 0.24, M.rest.x));
+      fecha(rig.maos.L, THREE.MathUtils.lerp(mole + 0.05 * ruido(t * 0.27, 73), pose.espalma ? 0 : 0.24, M.rest.x));
       // abrir: a palma se inclina para fora
       if (abre > 0.01) {
         giroMundo(group, _q1);
@@ -927,7 +928,10 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean;
     head,
     ready,
     animate,
-    assenta: () => void (chegou = 0),
+    assenta() {
+      chegou = 0;
+      pediu = true;
+    },
     pousos: () => passos.pousos,
     tecido: () => rig?.pano ?? null,
     maoLivre: () => maoLivre.value as number,

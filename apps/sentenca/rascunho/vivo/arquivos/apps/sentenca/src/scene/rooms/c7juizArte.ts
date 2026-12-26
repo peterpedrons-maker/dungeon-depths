@@ -421,7 +421,7 @@ export function arteJuiz7(kit: Kit, ctx: Ctx, boxes: Box[], rects: Rect[]) {
   const VEU: [number, number, number, number] = [1, 1, 1, 0];
   let veu = 0;
   boca.abre(abre);
-  const som = somDasLinhas(ctx, { vem: T.vem, para: 4 * T.simbolo + T.inteira + T.apaga, vai: T.vai });
+  const som = somDasLinhas(ctx, { passo: T.passo, vem: T.vem, toda: linhas.map((l) => l.m.toda), parte: linhas.map((l) => l.m.parte) });
   const PAREDE7 = V(BOCA7.x, BOCA7.y, 0);
   const dentro = (z: number) => z < BACK + 1.2;
 

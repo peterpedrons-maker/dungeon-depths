@@ -113,7 +113,7 @@ export function arteParede7(kit: Kit, ctx: Ctx, L: LugarParede7) {
 
   // ══ ELA ══ o corpo de sempre, com a chave: o que ela faz na mureta está em maoDela.ts
   let pe = false;
-  const ela = elaNaMureta(kit.group, { z: z0 + 0.02, topo: Y, x: 0.15, x0, x1, pisa: (p) => ctx.sfx('lugar4', (pe = !pe) ? 'c7corre_l' : 'c7corre_r', p, 1) });
+  const ela = elaNaMureta(kit.group, { z: z0 + 0.02, topo: Y, x: 0.15, x0, x1, pisa: (p) => ctx.sfx('lugar4', (pe = !pe) ? 'c7corre_l' : 'c7corre_r', p, 1), debruca: (p) => ctx.sfx('lugar4', 'c7debruca', p, 1) });
   void ela.rig.ready.then((ok) => ok && adoptLayers(kit.group, ela.rig.group));
   const olho = V();
 

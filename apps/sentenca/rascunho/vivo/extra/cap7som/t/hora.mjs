@@ -26,7 +26,7 @@ if (!so || so === 'juiz') {
   for (const z of [25, 23, 21, 19, 17, 15, 13, 11, 9, 7, 5, 3, 2]) { await p.evaluate(([i, z]) => window.__mdd.placeIn(i, 0, z, 0, 0, 0), [i, z]); await p.waitForTimeout(700); }
   for (let k = 0; k < 60; k++) { await p.waitForTimeout(2500); if (await p.evaluate(() => window.__juiz7.fase().abre >= 1)) break; }
   await p.waitForTimeout(26000);
-  const F = await p.evaluate(() => window.__fases); const L = await lista(p, 'juiz'); const z0 = F[0][0]; const T = [...F.map((q) => [q[0], '## ' + q[1]]), ...L.filter((q) => /c7/.test(q[1]))].sort((a, b) => a[0] - b[0]);
+  const F = await p.evaluate(() => window.__fases); const L = await lista(p, 'juiz'); const z0 = (F.find((q) => /linhas/.test(q[1])) ?? F[0])[0]; const T = [...F.map((q) => [q[0], '## ' + q[1]]), ...L.filter((q) => /c7/.test(q[1]))].sort((a, b) => a[0] - b[0]);
   console.log(T.map((q) => `${(q[0] - z0).toFixed(1)} ${q[1]}`).join(' | ')); console.log('erros', er); await b.close();
 }
 console.log('FIM');

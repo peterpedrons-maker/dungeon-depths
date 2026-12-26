@@ -163,6 +163,18 @@ se mediu de onde vêm; também lá estavam antes.
 **O que fica acima de 200:** «Os Que Ficaram», «Portas Iguais», «Quatro Linhas» e «Por Cima das Casas» veem a cidade, por dentro ou por uma porta, e no PC ela aparece duas vezes (o canal
 espelha-a). Em algumas vistas a porta deixa passar uma sala que depois um pilar ou a volta do corredor tapa: o corte não sabe disso. Baixar mais pedia mexer no que se vê.
 
+## Abrir o jogo na metade de baixo: onde vai o tempo (só medido, nada mexido)
+
+Perfil do processador no navegador do servidor, celular emulado (844×390, placa por programa), entrando pelo link de teste `?ir=pedrasolta`, uma corrida de cada: **21,7 s** só com o
+capítulo 4 e **30,7 s** com os capítulos 5 a 7. (Os 37 s e 57 s de antes foram medidos com a máquina ocupada.) Os três maiores custos, nos 30,7 s:
+1. **montar a metade de cima para logo a deitar fora: 9,9 s.** O `buildWorld` monta sempre a metade A no arranque, e só depois se troca para a B. É tempo igual com ou sem os capítulos novos,
+   e acontece também a quem abre um jogo salvo na metade de baixo (`engine/boot.ts`, `trocaAgora`);
+2. **montar as salas dos capítulos 5 a 7: 10,5 s a mais** (a metade de baixo passa de 3,3 s para 13,8 s; as oficinas dela e a pedra comum contam-se na primeira sala que as pede).
+   A mais cara é «Retrato», 1,9 s, quase tudo o mural (`muralS5`, 1,5 s só na luz dele); depois «O Abismo» 0,8 s e «Papel de Seda» 0,7 s;
+3. **escrever as inscrições em textura: 3,7 s** (`makeInscription`, todas as salas das duas metades). Parte deste tempo já está nos dois primeiros.
+
+A conferência das faces coplanares (`fixCoplanar`) vem logo a seguir, com 2,8 s.
+
 ## Como se mediu
 
 O jogo inteiro a correr em Node, sem placa de vídeo (a janela e o WebGL são de faz de conta, e o `renderer.info` do three conta na mesma), numa grelha de 2,4 m pelo chão alcançável e seis

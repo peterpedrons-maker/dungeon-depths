@@ -32,6 +32,7 @@ export interface LugarDela {
   x0: number;
   x1: number;
   pisa(p: THREE.Vector3): void; // um pé no chão, a correr
+  debruca?(p: THREE.Vector3): void; // (o som) o corpo dobra-se sobre o beiral, e a outra mão pousa
 }
 
 function texturaMancha() {
@@ -167,6 +168,7 @@ export function elaNaMureta(grupo: THREE.Group, L: LugarDela) {
   let espera = 0;
   let vai0 = 0; // (o segundo em que o corpo tem de chegar)
   let pisa = 0;
+  let dobrada = false;
   let vel = 0;
   const aponta = (p: THREE.Vector3) => {
     casa.copy(p);
@@ -271,13 +273,15 @@ export function elaNaMureta(grupo: THREE.Group, L: LugarDela) {
     vel = Math.sign(falta) * Math.min(passoMax, pede);
     P.x += Math.abs(vel * dt) > Math.abs(falta) ? falta : vel * dt;
     if (chama !== null && Math.abs(vel) > 1.2) {
-      if ((pisa -= Math.abs(vel) * dt) <= 0) (pisa = 0.62), L.pisa(P);
+      if ((pisa -= Math.abs(vel) * dt) <= 0) (pisa = Math.max(0.62, 0.19 * Math.abs(vel))), L.pisa(P); // (depressa, o passo é mais largo: nunca mais de cinco por segundo)
     } else pisa = 0;
 
     // ── a dobra e a mão ──
     const perto = chama === null ? 0 : 1 - passa(Math.abs(falta), 0.25, 1.1);
     const sobe = solta > 0.7;
     desce += ((sobe ? 0.75 : perto) - desce) * (1 - Math.exp(-dt * (chama !== null ? 11 : 4.2)));
+    if (desce > 0.3 && !dobrada) (dobrada = true), L.debruca?.(P);
+    else if (desce < 0.08) dobrada = false;
     braco += ((sobe ? 0.35 : perto > 0.35 ? 1 : 0) - braco) * (1 - Math.exp(-dt * (chama !== null ? (sobe ? 7 : 13) : 5)));
     paira += ((q0 ? 0 : 1) - paira) * (1 - Math.exp(-dt * (q0 ? 22 : 6)));
     const k = lim((1.79 - (casa.y + mao.y)) / 0.17, 0, 2.3);
@@ -304,6 +308,7 @@ export function elaNaMureta(grupo: THREE.Group, L: LugarDela) {
     r.group.updateMatrixWorld(true);
     const dir = (v: THREE.Vector3): [number, number, number] => [v.x * Math.cos(giro) - v.z * Math.sin(giro), v.y, v.x * Math.sin(giro) + v.z * Math.cos(giro)];
     pulso.sub(P);
+    const apoio = lim((0.61 * desce - 0.1) / 0.5, 0, 1);
     const pose: ScribePose = {
       walk: Math.abs(vel) > 0.25 ? Math.abs(vel) * (1 - desce) : 0,
       lean: 0.35 + 0.61 * desce,
@@ -312,7 +317,9 @@ export function elaNaMureta(grupo: THREE.Group, L: LugarDela) {
       headYaw: mix(0.65 * yaw, -0.25, desce),
       headPitch: mix(baixo - 0.2, -0.3, desce),
       rest: Math.abs(vel) > 1.2 ? 0 : 1,
-      restAt: [mix(0.24, 0.44, desce), CINTURA + 0.055, mix(0.2, 0.18, desce)], // (a outra mão, no alto da mureta, segura o peso)
+      // (a outra mão, deitada no alto da mureta, segura o peso: mais para o lado quanto mais ela se debruça; as medidas são as dos finais, em finais/lugares.ts)
+      restAt: [0.25 + 0.33 * apoio, CINTURA + 0.006 + 0.012 * apoio * apoio, 0.21 + 0.05 * apoio - (Math.abs(vel) > 1.2 ? 0.12 : 0)],
+      espalma: true,
       ledgeY: CINTURA,
       press: RECUO - 0.17,
       parapeito: [CINTURA, RECUO + BEIRAL],

@@ -83,8 +83,8 @@ const final: Final = function* (_cx, palco) {
     const ergue = passa(t, 3.9, 5.0);
     const queda = limita((t - 5.5) / 3.6, 0, 1);
     P.ela.pose(q, {
-      lean: entre(0.45, 0.24, ergue),
-      headPitch: entre(entre(0.4, 0.62, vira), -0.62, ergue),
+      lean: entre(0.54, 0.46, ergue),
+      headPitch: entre(entre(0.36, 0.58, vira), -0.8, ergue),
       headYaw: entre(-0.28, -0.1, ergue),
       rest: 1,
       ...NA_MURETA,

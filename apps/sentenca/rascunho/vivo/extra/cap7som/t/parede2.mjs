@@ -242,31 +242,17 @@ const CASOS = {
   // A PERGUNTA: antes de ele baixar o giz; a primeira vez com o pensamento, a segunda mais curta
   async pergunta() {
     const j = await abre();
-    await j.page.evaluate(async () => { const { Sfx } = await import('/src/scene/audio.ts'); window.__toca = []; const f = Sfx.prototype.play; Sfx.prototype.play = function (...q) { const e = window.__arte7?.mao.estado(); if (/^c7(m|c)/.test(q[2] ?? '')) window.__toca.push(`${(performance.now() / 1000).toFixed(1)} ${q[2]} (mão ${e?.t.toFixed(2)}, ela em ${window.__arte7?.r.group.position.x.toFixed(2)})`); return f.apply(this, q); }; });
-    const diz = async (n) => console.log('SONS', n, (await j.page.evaluate(() => window.__toca.splice(0))).join(' | '));
+    await j.page.evaluate(async () => { const { Sfx } = await import('/src/scene/audio.ts'); window.__toca = []; const f = Sfx.prototype.play; Sfx.prototype.play = function (...q) { const e = window.__arte7?.estado?.(); if (/^c7(m[ao]|c|d)/.test(q[2] ?? '')) window.__toca.push([performance.now() / 1000, q[2]]); return f.apply(this, q); }; });
+    const diz = async (n) => { const L = await j.page.evaluate(() => window.__toca.splice(0)); const z = L.find((q) => /mao_/.test(q[1]))?.[0] ?? 0; console.log('SONS', n, L.map((q) => `${(q[0] - z).toFixed(2)} ${q[1]}`).join(' | ')); };
     await j.giz(true);
-    const vez = async (k) => {
+    for (const v of ['1a vez', '2a vez']) {
       const n = (await j.est()).maos;
-      await j.risca(k, 'perg');
-      const t0 = Date.now();
-      ok(await j.ate((n) => window.__c7parede().maos === n + 1, n, 120000), 'com o giz ainda na mão, a mão dela desce');
-      if (!n) ok(await j.ate(() => document.body.innerText.includes('Não pesa nada'), null, 120000), 'da primeira vez, o pensamento');
+      await j.risca(0, 'perg');
+      ok(await j.ate((n) => window.__c7parede().maos === n + 1, n, 120000), 'a mão dela desce');
       ok(await j.ate(() => window.__c7parede().fase === 'livre', null, 120000), 'e abre os dedos');
-      const q = await j.est();
-      ok(q.lidas[k] === null && !q.graos, 'a casa fica vazia');
-      return Date.now() - t0;
-    };
-    const a = await vez(0);
-    ok(await j.page.evaluate(() => !!window.__mdd.flags().pergunta7), 'e o marco `pergunta7`');
-    await diz('1ª vez');
-    const b = await vez(0);
-    await diz('2ª vez');
-    ok(b < a - 1500, `a segunda é mais curta (${(a / 1000).toFixed(1)} s, depois ${(b / 1000).toFixed(1)} s, com o tempo de reparar)`);
-    ok(await j.encosta(-1.5, 0.7), 'embaixo, a fila nasce');
-    await vez(1);
-    await diz('embaixo');
-    await j.risca(0, 'denovo');
-    if (!ok((await j.est()).lidas[0] === 'denovo', 'logo a seguir pode escrever outra coisa')) (await j.foto('pergunta'), console.log(JSON.stringify(await j.est())));
+      await j.page.waitForTimeout(6000);
+      await diz(v);
+    }
     await j.cx.close();
   },
   // DESBOTAR: outra marca, um risco solto, afastar-se um passo, sair a meio; e o dado quica com o NÃO

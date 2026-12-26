@@ -124,8 +124,9 @@ export function arDoJuiz(ctx: Ctx, fase: () => string): Ambience {
   };
 }
 const SIMBOLOS = C7_LINHAS.map((l) => glyphSeq(l).filter(Boolean).length);
-// a cada quadro da cena: `u` = o tempo da linha i (s); `T` = os tempos dela; `onde` = o meio dela; `parede` = já entra na parede. Cada som, uma vez
-export function somDasLinhas(ctx: Ctx, T: { vem: number; para: number; vai: number }) {
+// a cada quadro da cena: `u` = o tempo da linha i (s); `T` = quando assentam na pedra clara, e (de cada uma) quando está toda acesa e quando se solta: c7juizArte.ts, `marcos7`; `parede` = já
+// entra na parede. Cada som, uma vez
+export function somDasLinhas(ctx: Ctx, T: { passo: number; vem: number; toda: number[]; parte: number[] }) {
   const deu = new Set<string>();
   const uma = (k: string, som: string, p: THREE.Vector3, v = 1) => {
     if (deu.has(k)) return;
@@ -134,16 +135,16 @@ export function somDasLinhas(ctx: Ctx, T: { vem: number; para: number; vai: numb
   };
   const FRENTE = new THREE.Vector3(0, 2.1, -7.4);
   const BOCA = new THREE.Vector3(0, 3.2, 10);
+  const PEDRA = new THREE.Vector3(0, 12.5, -12); // (a pedra clara do espaldar, onde cada uma assenta e é lida)
   const CADEIRA = new THREE.Vector3(0, 2, -9);
   let sopros = 0;
   let ex0 = 1;
   return {
     linha(i: number, u: number, parede: boolean, saida: THREE.Vector3) {
-      if (u > 0.25 && u < 1.5) uma(`v${i}`, `c7linha_${i}`, BOCA);
-      const n = SIMBOLOS[i];
-      const le = Math.max(1.4, T.vem + T.para / 2 - (n * 0.45) / 2);
-      if (u > le && u < le + 1) uma(`l${i}`, `c7le_${n}`, FRENTE);
-      if (u > T.vem + T.para + 0.4 && u < T.vem + T.para + 1.5) uma(`s${i}`, 'c7segue', FRENTE);
+      const entra = Math.max(0.25, i ? T.toda[i - 1] - T.passo + 0.15 : 0); // (nunca por cima da leitura da anterior)
+      if (u > entra && u < entra + 1) uma(`v${i}`, `c7linha_${i}`, BOCA);
+      if (u >= T.vem && u < T.vem + 1) uma(`l${i}`, `c7le_${SIMBOLOS[i]}`, PEDRA);
+      if (u >= T.parte[i] && u < T.parte[i] + 1) uma(`s${i}`, 'c7segue', PEDRA);
       if (parede) uma(`p${i}`, 'c7entra', saida);
     },
     abre: (p: THREE.Vector3) => uma('abre', 'c7abre', p),

@@ -18,16 +18,20 @@ const po = (M: Mesa, v: number, t: number, dur: number, p: number, n = 7) => {
   for (let i = 0; i < n; i++) M.s(i % 2 ? 'step_rubble_r' : 'step_rubble_l', 0.085 * v * (1 - (0.7 * i) / n), 1.9 + 0.09 * ((i * 5) % 7), t + dur * Math.pow(i / n, 1.15), 0.3, p + 0.06 * ((i % 3) - 1), 3000);
 };
 
-// A VOZ QUE LIA (c5_murmurio, a do Sofá: não trocar): `n` pedaços de 0,45 s, um por símbolo. Cada linha começa no começo de uma frase da gravação, e nunca duas vezes seguidas na mesma
+// A VOZ QUE LIA (c5_murmurio, a do Sofá: não trocar): `n` pedaços, um a cada 0,36 s, quando o símbolo acende na pedra (rooms/c7juizArte.ts, TEMPO7.simbolo). Um murmúrio de leitura, sem palavra
+// nenhuma. Cada linha começa no começo de uma frase da gravação, e nunca duas vezes seguidas na mesma. `IGUAL` = quanto cada pedaço da gravação sobe ou desce para todos terem a mesma força (medido,
+// até 5 dB): nenhum símbolo pesa mais do que outro, seja qual for a palavra
 let frase = 0;
 const FRASES = [0, 6, 12, 3, 9, 15];
+const SIMB = 0.36;
+const IGUAL = [0.81, 1.04, 0.98, 0.99, 1.4, 0.99, 0.85, 0.94, 1.09, 0.95, 0.95, 1.16, 0.82, 0.94, 1.73, 0.81, 0.95, 0.95];
 function le(M: Mesa, n: number, v: number, p: number) {
   const k0 = FRASES[frase++ % FRASES.length];
   for (let k = 0; k < n; k++) {
-    const off = ((k0 + k) % 18) * 0.45;
-    const f = v * (k === n - 1 ? 0.8 : 1);
-    M.t('c5_murmurio', 0.12 * f, 1, k * 0.45, 0.55, p, 0, off, 0.5);
-    M.m('c5_murmurio', 0.2 * f, 1, p, { delay: k * 0.45, off, dur: 0.5, hp: 330, lp: 3400, sala: 0.5 }); // (o meio da voz, para se ouvir da cadeira à parede, e num celular)
+    const q = (k0 + k) % 18;
+    const f = v * IGUAL[q];
+    M.t('c5_murmurio', 0.1 * f, 1, k * SIMB, 0.8, p, 3000, q * 0.45, 0.41); // (do alto da pedra clara, a 17 m: mais sala do que boca)
+    M.m('c5_murmurio', 0.22 * f, 1, p, { delay: k * SIMB, off: q * 0.45, dur: 0.41, hp: 330, lp: 3200, sala: 0.6 }); // (o meio da voz, para se ouvir da cadeira à parede, e num celular)
   }
 }
 
@@ -44,7 +48,7 @@ export function lugar7(M: Mesa, key: string, v: number, pan: number) {
       return;
     // O Contador risca-se na parede quando ele entra: um risco a cada 0,035 s (contador.ts, `risca`), o giz numa corrida só, e o ponto da cabeça
     case 'c7risca': {
-      const d = Math.max(0.3, Math.min(1.2, +arg / 100));
+      const d = Math.max(0.3, Math.min(1.8, +arg / 100));
       toque(M, 0.8 * v, 0, p, 1);
       M.t('pro_giz', 0.21 * v, 0.74, 0.02, 0.35, p, 1900, 0.8, d);
       toque(M, 1.1 * v, d + 0.02, p, 0, 0.35);
@@ -96,7 +100,7 @@ export function lugar7(M: Mesa, key: string, v: number, pan: number) {
       return;
     }
 
-    // ══ S2, «CADEIRA CATIVA» ══ as sete linhas. O giz que corre quando cada uma entra e quando segue; a voz, enquanto ela para diante da cadeira
+    // ══ S2, «CADEIRA CATIVA» ══ as sete linhas. O giz que corre quando cada uma entra; a voz, enquanto ela acende símbolo a símbolo na pedra clara; um sopro quando se solta
     case 'c7linha': {
       const q = M.t('pro_giz', 0.26 * v, 0.62, 0, 0.7, p, 1350, [0.7, 2.45, 0.8][+arg % 3], 1.15);
       if (q) {
@@ -110,11 +114,13 @@ export function lugar7(M: Mesa, key: string, v: number, pan: number) {
       return;
     }
     case 'c7le':
-      M.abre(+arg * 0.45 + 0.4);
+      M.abre(+arg * SIMB + 0.4);
       le(M, +arg, v, p);
       return;
-    case 'c7segue': // (parte a acelerar)
-      M.t('pro_giz', 0.17 * v, 0.66, 0, 0.7, p, 1300, 2.6, 0.7);
+    case 'c7segue': // apagou-se, e solta-se da pedra a giz: um sopro macio, uns grãos que caem, e o giz que parte devagar para o lado
+      M.m('gust', 0.085 * v, 1.25, p, { off: 0.75, dur: 1.5, hp: 180, lp: 850, sala: 0.6 });
+      po(M, 0.75 * v, 0.1, 1.1, p, 5);
+      M.t('pro_giz', 0.11 * v, 0.6, 0.7, 0.8, Math.min(1, p + 0.25), 1200, 2.6, 0.7);
       return;
     case 'c7entra': // e entra na parede: a pedra lisa bebe-a, e larga um pó
       M.s('put1', 0.17 * v, 0.6, 0, 0.8, p, 700);
@@ -164,6 +170,11 @@ export function lugar7(M: Mesa, key: string, v: number, pan: number) {
     case 'c7corre': // e os pés dela na mureta, a correr para cima da casa: leves, sem salto, atrás da pedra. O esquerdo e o direito
       M.s(arg === 'r' ? 'step_stone_r' : 'step_stone_l', 0.17 * v, arg === 'r' ? 1.2 : 1.14, 0, 0.4, p, 1500);
       M.s('c5_gente', 0.1 * v, 1.05, 0.01, 0.3, p, 1300, arg === 'r' ? 0.22 : 0, 0.18);
+      return;
+    case 'c7debruca': // e o corpo inteiro que se debruça: o pano passa no beiral, e a outra mão pousa e segura o peso. Discreto: o gesto é a mão
+      M.t('c4_pano', 0.17 * v, 0.82, 0, 0.3, p, 1500, C4_AT.manga[0], 0.6);
+      M.s('put1', 0.13 * v, 0.62, 0.2, 0.25, p + 0.05, 650);
+      M.s('catch', 0.06 * v, 0.6, 0.2, 0.2, p + 0.05, 900);
       return;
     case 'c7mao': {
       const [fecha, apaga, abre, dedo, sobe] = arg === '1' ? [1, 3.6, 5.08, 0.13, 5.7] : [0.3, 1.1, 2.54, 0.065, 2.85];

@@ -137,7 +137,7 @@ const final: Final = function* (_cx, palco) {
         P.ela.group.rotation.y = 1.45 * passa(t, 4.7, 5.5);
         P.ela.pose(q, {
           walk: 0.62 * passa(t, 5, 5.5),
-          lean: entre(entre(0.45, 0.6, pousa), 0.42, Math.max(baixa, ergue * 0.6)) * (1 - passa(t, 4.6, 5.2)),
+          lean: entre(entre(0.54, 0.62, pousa), 0.52, Math.max(baixa, ergue * 0.6)) * (1 - passa(t, 4.6, 5.2)),
           headPitch: entre(entre(0.42, 0.55, pousa), 0.2, ergue),
           headYaw: entre(-0.3, 0, ergue),
           rest: 1 - passa(t, 4.3, 4.9),

@@ -24,7 +24,7 @@ const despeja = (t0) => { for (const [u, k, v, pan] of F.splice(0)) poe(t0 + u, 
 const ar = S7.arDaDescida(ctx, S, onde);
 // ── patamar
 m('patamar'); amb(0, { size: 0.6, quarto: ar.quarto, fontes: { sopro: { v: 0.3, pan: -0.5, lp: 3000 } } });
-poe(1.2, 'c7risca_50', 0.85, 0.5);
+poe(0.8, 'c7risca_145', 0.85, 0.5);
 poe(2.4, 'c7poco', 0.8, -0.5);
 for (let i = 0; i < 10; i++) ops.push([3.2 + i * 0.44, 'steps', 'stone', 1, 0], [3.34 + i * 0.44, 'play', 'ecoFala', 0.8, 'bate', 0.5]);
 ops.push([7.6, 'steps', 'stone', 1, 0]);
@@ -55,15 +55,20 @@ t = 34; m('volta');
   t += 3.4; fase = 'concha'; P.z = 5; m('a luz volta'); poe(t, 'c7luz'); amb(t, { size: 1, quarto: aj.quarto, fontes: { sopro: { v: 0.2, pan: 0, lp: 3000 } } }); for (let i = 0; i < 5; i++) ops.push([t + 0.6 + i * 0.5, 'steps', 'stone', 1, 0]);
   // duas linhas do começo, e a última com a parede (o relógio da cena; do meio salta-se)
   t += T.volta + T.nada; m('linhas 1 e 2, e a 7'); cam.s = 1; P.x = 0; P.z = 0;
-  const L = S7.somDasLinhas(ctx, T); const saida = { x: 23, y: 1.6, z: 0 }; const dura = T.vem + T.para + T.vai;
-  const quais = [0, 1, 6]; for (agora = 0; agora < 2 * T.passo + dura + 0.5; agora += 0.05) { quais.forEach((i, n) => { const w = agora - n * T.passo; if (w > 0 && w < dura) L.linha(i, w, w > T.vem + T.para + 0.75 * T.vai, saida); }); if (agora > 2 * T.passo + dura - 0.35) L.abre(saida); }
-  despeja(t); t += 2 * T.passo + dura - 0.35; m('a parede abre'); t += T.abre + T.pensa + 3; m('a cadeira'); poe(t, 'c7cadeira', 0.9);
+  const nn = [0, 1, 2, 3, 4, 5, 6].map((i) => { S7.somDasLinhas(ctx, { passo: 6, vem: 4, toda: Array(7).fill(5), parte: Array(7).fill(9) }).linha(i, 4.01, false, P); return +F.splice(0).find((q) => /c7le/.test(q[1]))[1].split('_')[1]; });
+  console.log('simbolos', nn.join(' '));
+  const toda = nn.map((n) => T.vem + n * T.simbolo); const parte = toda.map((v) => v + T.inteira + T.apaga); const quais = [0, 1, 6];
+  const tq = [toda[0], toda[1], toda[6]]; const pq = [parte[0], parte[1], parte[6]];
+  const saida = { x: 23, y: 1.6, z: 0 }; const L = quais.map(() => null); const Lx = S7.somDasLinhas(ctx, { passo: T.passo, vem: T.vem, toda: [tq[0], tq[1], 0, 0, 0, tq[1], tq[2]], parte: [pq[0], pq[1], 0, 0, 0, 0, pq[2]] }); void L;
+  const fimL = 2 * T.passo + pq[2] + T.vai;
+  for (agora = 0; agora < fimL + 0.5; agora += 0.05) { quais.forEach((i, n) => { const w = agora - n * T.passo; if (w > 0 && w < pq[n] + T.vai) Lx.linha(i, w, w > pq[n] + 0.85 * T.vai, saida); }); if (agora > fimL - 0.35) Lx.abre(saida); }
+  despeja(t); t += fimL - 0.35; m('a parede abre'); t += T.abre + T.pensa + 3; m('a cadeira'); poe(t, 'c7cadeira', 0.9);
   void fim;
 }
 // ── a mão
 t += 6; m('a mão, 1ª vez'); amb(t - 0.6, { size: 0.42, quarto: S7.arDaParede.quarto });
 [['c7traco', 0.4], ['c5gizPonto', 1.2], ['c5gizPonto', 1.9]].forEach(([k, s]) => poe(t + s, k, 0.9));
-const pes = (at) => [0, 1, 2, 3].forEach((i) => poe(at + 0.05 + i * 0.19, i % 2 ? 'c7corre_r' : 'c7corre_l', 0.8, -0.3 + 0.12 * i));
+const pes = (at) => { [0, 1, 2].forEach((i) => poe(at + 0.03 + i * 0.2, i % 2 ? 'c7corre_r' : 'c7corre_l', 1, -0.3 + 0.12 * i)); poe(at + 0.55, 'c7debruca', 1, 0); };
 t += 2.15; poe(t, 'c7mao_1'); pes(t);
 t += 9; m('a mão, 2ª vez'); [['c7traco', 0], ['c5gizPonto', 0.8], ['c5gizPonto', 2.3]].forEach(([k, s]) => poe(t + s, k, 0.9)); poe(t + 0.85, 'c7manga'); pes(t + 0.85); poe(t + 2.55, 'c7mao_2');
 t += 8; m('fim');
