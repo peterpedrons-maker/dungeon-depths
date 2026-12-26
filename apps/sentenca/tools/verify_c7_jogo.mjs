@@ -30,10 +30,20 @@ const acaso = () => (semente = (semente * 16807) % 2147483647) / 2147483647;
 
 // (um jogo SALVO de verdade, no fim do capítulo 6, à entrada da parede: o que os marcos do link de teste não provam)
 const MARCOS = ['intro', 'caiu', 'dado', 'caderno', 'giz', 'fogo', 'dois', 'tres', 'escrivao', 'selo', 'brasas', 'peso', 'gema', 'cap1', 'eco', 'passagem1', 'corredor1', 'cap2', 'passagem2', 'cap3', 'troca', 'passagem3', 'elevador', 'cap4', 'fim4', 'cap5abre', 'deslizar', 'abismo5', 'atravessar', 'cap5', 'fim5', 'cap6abre', 'dela6', 'cidade6', 'varal6fim', 'limiar6viu', 'limiar6', 'limiar6foi', 'cap6', 'fim6', 'cap7abre', 'contou7', 'mureta7', 'juiz7'];
-async function abre({ gemas = [], marcos = [], toque = false, salvo = false, titulo = false } = {}) {
+async function abre({ gemas = [], marcos = [], toque = false, salvo = false, titulo = false, link = '' } = {}) {
   const cx = await browser.newContext(toque ? { viewport: { width: 640, height: 300 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 } : { viewport: FOTOS ? { width: 640, height: 360 } : { width: 320, height: 180 } });
   const page = await cx.newPage();
   page.on('pageerror', (e) => ok(false, 'erro na página: ' + e.message.slice(0, 200)));
+  // O RATO PRESO É IMITADO: com ele preso de verdade, o Chromium sem janela manda a si próprio movimentos de zero sem parar, e, enquanto a página está ocupada, eles amontoam-se até à morte
+  // dela (3 GB em 20 s, numa página VAZIA; não é do jogo). O jogo só vê o que o navegador lhe diz: o elemento preso, o aviso, e o `movementX/Y` de cada movimento
+  await page.addInitScript((fotos) => {
+    let preso = null;
+    if (!fotos && !localStorage.getItem('mdd-config-v1')) localStorage.setItem('mdd-config-v1', JSON.stringify({ quality: 'baixa', shadows: 'desligadas', pixel: 'grosso' })); // (a «Mínima» do menu: o teste não olha para a luz)
+    const muda = (e) => { if (e !== preso) (preso = e), setTimeout(() => document.dispatchEvent(new Event('pointerlockchange')), 0); };
+    Object.defineProperty(document, 'pointerLockElement', { get: () => preso, configurable: true });
+    HTMLElement.prototype.requestPointerLock = function () { return navigator.userActivation?.hasBeenActive ? (muda(this), Promise.resolve()) : Promise.reject(new DOMException('sem gesto', 'NotAllowedError')); };
+    document.exitPointerLock = () => muda(null);
+  }, !!FOTOS);
   if (salvo) await page.addInitScript(([meta, prog, diario]) => {
     const ler = Storage.prototype.getItem;
     const r = JSON.stringify(Object.fromEntries(Array.from({ length: 40 }, (_, k) => [`q${k}`, { tries: 1, ok: true, wait: false }])));
@@ -57,7 +67,7 @@ async function abre({ gemas = [], marcos = [], toque = false, salvo = false, tit
     window.__pad = { on: false, b: new Array(16).fill(0), a: [0, 0, 0, 0] };
     navigator.getGamepads = () => (window.__pad.on ? [{ index: 0, id: 'teste', connected: true, mapping: 'standard', timestamp: performance.now(), axes: window.__pad.a, buttons: window.__pad.b.map((v) => ({ pressed: v > 0.5, touched: v > 0, value: v })) }] : []);
   }, [gemas, marcos]);
-  await page.goto(`${URL0}?cap7=1&${salvo ? (titulo ? '' : 'titulo=0&') : 'ir=paredelisa&titulo=0&intro=0&'}splash=0&lang=pt`, { waitUntil: 'domcontentloaded', timeout: 180000 });
+  await page.goto(`${URL0}?cap7=1&${salvo ? (titulo ? '' : 'titulo=0&') : 'ir=paredelisa&titulo=0&intro=0&'}splash=0&lang=pt${link}`, { waitUntil: 'domcontentloaded', timeout: 180000 });
   const joga = async () => {
     await page.waitForFunction(() => window.__mdd?.boot && window.__mdd.boot().mode === 'play' && window.__c7parede, null, { timeout: 400000 });
     await page.waitForTimeout(1500);
@@ -367,6 +377,41 @@ const CASOS = {
     ok(await j.ate(...fimDe('conf')), 'guardado o giz, no botão dele: a parede lê, e o final começa');
     await j.cx.close();
   },
+  // LANÇAR CASA casa a casa na lousa-painel, com o link que dá as 21 (&gemas=21): sair de uma lousa de baixo não faz a parede ler o que ainda está a meio
+  async lousa() {
+    const j = await abre({ link: '&gemas=21' });
+    ok((await j.est()).gemas === true, 'o link dá as 21 gemas');
+    await j.giz(true);
+    ok(await j.encosta(-1.7, 0.7), 'onde o giz encosta, nasce uma casa');
+    const L = [9, 10, 11, 12];
+    const dois = (l) => l.flatMap((k) => [k, k]);
+    const passos = [['ir', [3, 1, 5, 5, 1, 7]], ['dado', [...L, ...dois([0, 2, 4, 6, 8])]], ['sala', [...L, 0, 2, 8, 6, 0]], ['muitos', dois([2, 5])]];
+    for (const [n, [id, ks]] of passos.entries()) {
+      const c = (await j.est()).casas[n + 1];
+      await j.vai(c[0], c[1]);
+      await j.aviso();
+      await j.page.keyboard.press('e');
+      if (!ok(await j.ate((k) => window.__c7parede().aberta === k, n + 1), `E abre a lousa da casa ${n + 1}`)) return void console.log(JSON.stringify(await j.est()));
+      await j.ate(() => window.__mdd.painel().k >= 1);
+      for (const k of ks) {
+        await j.page.mouse.click(...(await j.page.evaluate((k) => window.__mdd.painel().tela(k), k)));
+        await j.quadros(4);
+      }
+      const leu = await j.ate(([k, id]) => window.__c7parede().lidas[k] === id, [n + 1, id], 20000);
+      ok(leu, `a casa ${n + 1} lê ${id}` + (leu ? '' : ' ' + JSON.stringify((await j.est()).lig)));
+      if (n === 1) await j.foto('lousa_painel');
+      await j.page.keyboard.press('e');
+      await j.ate(() => window.__c7parede().aberta === -1);
+      await j.page.waitForTimeout(2500);
+      ok((await j.est()).fase === 'livre', 'fechada a lousa, a parede espera pelo resto');
+    }
+    await j.vai(0, 1.1, 3);
+    await j.quadros(4);
+    await j.foto('lousa');
+    await j.page.keyboard.press('Tab');
+    ok(await j.ate(...fimDe('lancar')), 'guardado o giz, o final secreto começa');
+    await j.cx.close();
+  },
   // O RATO PRESO, a arrastar o giz de verdade, como no PC: o olhar anda com ele. DE NOVO na casa de cima; depois LANÇAR CASA embaixo, com as 21 e sem CONFIRMADO
   async rato() {
     for (const [frase, gemas, id] of [[['denovo'], [], 'denovo'], [['ir', 'dado', 'sala', 'muitos'], GEMAS, 'lancar']]) {
@@ -435,7 +480,8 @@ const CASOS = {
   async volta() {
     const j = await abre({ salvo: true, titulo: true, gemas: GEMAS });
     const continua = async () => {
-      await j.page.waitForFunction(() => window.__mdd?.boot && window.__mdd.boot().mode === 'title', null, { timeout: 400000 });
+      if (!(await j.ate(() => window.__mdd?.boot && window.__mdd.boot().mode === 'title', null, 300000)))
+        return void ok(false, 'a tela inicial não chegou: ' + (await Promise.race([j.page.evaluate(() => JSON.stringify({ boot: window.__mdd?.boot?.() ?? null, texto: document.body.innerText.slice(0, 300), erro: localStorage['mdd-erro'], guarda: localStorage['mdd-bootguard'], url: location.href, pronto: document.readyState, visto: document.visibilityState })), new Promise((f) => setTimeout(() => f('a página não responde'), 20000))])));
       const b = j.page.getByRole('button', { name: 'Continuar' }).first();
       await b.waitFor({ state: 'visible', timeout: 400000 });
       for (let k = 0; k < 8; k++) {
@@ -493,7 +539,9 @@ const CASOS = {
       const perdidos = Object.keys(antes.prog.flags).filter((k) => antes.prog.flags[k] && !depois.prog.flags[k]);
       ok(novos.join() === `fim${id}` && !perdidos.length, `${id}: nos marcos, só \`fim${id}\` é novo (${novos.join(', ')}${perdidos.length ? '; perdidos: ' + perdidos.join(', ') : ''})`);
       const muda = ['gems', 'rooms', 'pages', 'stamps', 'strokes'].filter((k) => JSON.stringify(antes.diario[k]) !== JSON.stringify(depois.diario[k]));
-      const metaMuda = ['roomName', 'gems', 'chapter', 'metade', 'face', 'fora', 'done', 'bonus'].filter((k) => JSON.stringify(antes.meta[k]) !== JSON.stringify(depois.meta[k]));
+      // (o 1º `antes` é o jogo salvo que este teste inventou, com o número da sala e a lista `bonus` por fazer: o jogo escreve-os ao salvar. Do 2º final em diante compara-se tudo)
+      const nu = (m, k) => JSON.stringify(k === 'roomName' ? m[k].replace(/^Sala \d+ · /, '') : m[k]);
+      const metaMuda = ['roomName', 'gems', 'chapter', 'metade', 'face', 'fora', 'done', ...(vistos.length > 1 ? ['bonus'] : [])].filter((k) => nu(antes.meta, k) !== nu(depois.meta, k));
       ok(!muda.length && !metaMuda.length, `${id}: o caderno, as gemas, a face e o lugar são os mesmos${muda.length || metaMuda.length ? ` (mudou: ${[...muda, ...metaMuda].map((k) => `${k} ${JSON.stringify(antes.meta[k] ?? antes.diario[k])?.slice(0, 80)} → ${JSON.stringify(depois.meta[k] ?? depois.diario[k])?.slice(0, 80)}`).join('; ')})` : ''}`);
     }
     await j.cx.close();

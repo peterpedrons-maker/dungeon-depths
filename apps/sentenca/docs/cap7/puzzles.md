@@ -30,6 +30,7 @@ Em cima: VOCÊ CONDENADO e uma casa vazia. Escreve-se com o giz e guarda-se o gi
 
 ### 1.3 Escrever sem mira fina
 - À mão livre (rato, dedo, controle), ou na lousa-painel («Escrever»): toca-se numa covinha e noutra e nasce a linha; duas vezes na mesma, o ponto cheio; num lado, o lado. Repetir tira.
+- Sair da lousa da casa de cima faz a parede ler; sair de uma de baixo não (a frase são várias casas): ela lê quando ele guarda o giz ou dá um passo atrás. Prova: `verify_c7_jogo --so lousa`.
 - Embaixo, onde o giz encosta nasce uma casa e o risco pára ali; há sempre mais uma à frente da última escrita, até 12.
 - A parede só lê com o giz fora da mão. O aro fraco de uma casa diz que ali se lê um símbolo, qualquer um.
 - `src/scene/paredeMedidas.js`: a casa é maior que a do capítulo 4 (passo de 0,17 m), e há dois leitores, o de sempre e um tolerante, que ajeita o desenho inteiro e o compara com cada símbolo.
@@ -52,4 +53,19 @@ Ao entrar, o marco `parede7`. O que está escrito não se guarda: quem sai ou re
 ### 1.6 O que a arte e o som não podem mudar
 - Até ao fim do segundo de nada, tudo o que se escreve é tratado igual: luz, som, ela e o dado.
 - Desbotar não é recusar: sem mensagem, sem som de erro, sem escuro.
-- As casas ficam onde estão e do tamanho que têm (`CASA7`); a pedra lisa, livre até 1,26 m do chão.
+- As casas ficam onde estão e do tamanho que têm (`CASA7`); a pedra lisa, livre até 1,26 m do chão. O alto da parede é a mureta, a 2,1 m (`SALA.mureta.y`); a frase está a 1,62 m (`SALA.frase.y`), e lê-se dali.
+- A mão dela não entra na pedra: nem a que apaga, nem a que se apoia na mureta (`maoDela.ts`). A correr para a casa, a que se apoia vai a rasar por cima.
+
+### 1.7 O que foi jogado (`tools/verify_c7_jogo.mjs --so <caso>`)
+Um caso por corrida, com um navegador de cada vez: cada um leva de 2 a 15 minutos e pede uns 4 GB.
+
+| caso | o que joga |
+|---|---|
+| `conf`, `nao`, `denovo` | cada final da casa de cima: à mão livre, na lousa-painel com o rato, com o controle e com o dedo |
+| `lancar` | LANÇAR CASA com 20 gemas (desbota) e com as 21 e CONFIRMADO por hábito (o final) |
+| `rato` | o rato preso a arrastar o giz: DE NOVO em cima; LANÇAR CASA com as 21 e sem CONFIRMADO |
+| `pergunta`, `desbota`, `dedo` | a mão dela; o que desbota, sempre no mesmo tempo, e o dado que quica; o giz contínuo com o dedo |
+| `volta` (`--finais nao,denovo`) | um jogo salvo: escreve, vê o final começar, pula, os créditos, «Continuar»; a casa vazia, os montinhos certos, só o marco daquele final a mais; e o final seguinte |
+| `recarrega` | recarregar com a frase a meio e com um final a meio: a casa vazia, sem giz, nenhum final visto |
+
+O teste imita o rato preso. Com ele preso de verdade, o Chromium sem janela manda a si próprio movimentos de zero sem parar, e a página, ocupada, acumula-os até morrer (3 GB em 20 s, numa página vazia).

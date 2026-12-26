@@ -11,12 +11,14 @@
 //    ?cap4=1&ir=museupeso, antes da Troca (só a folha p22, com o Peso)
 //  · ?cap6=1&ir=<sala>  uma sala do capítulo 6 (ir=papelempe, ir=porumtriz, ir=bocafechada, ir=amaisnova... ir=vintepassos, esta com o limiar já passado), com o 5 terminado e o Atravessar na mão. ?cap6=1&ir=abismo: diante do lago,
 //                       com o Atravessar também: o portão PEQUENO sobe para quem chega nele
+//  · ...&gemas=21     (Pedro, 26/12) com tantas gemas no caderno: para ver o final secreto na Parede Lisa sem juntar as 21 (?cap7=1&ir=paredelisa&gemas=21)
 // É um jogo de teste: NADA vai para o aparelho (o espaço, os marcos, o caderno e as perguntas ficam só na memória, scene.ts), e o salvamento de
 // verdade do jogador fica como estava. Sem ?cap3=1, `IR` é null e nada daqui roda.
 import * as THREE from 'three';
 import { progress, type Flag } from '../../story/progress';
 import { METADES, metadeDe, mundo } from './constants';
 import { diary } from '../../story/diary';
+import { GEMS } from '../../story/gems';
 import { roomTitle } from '../../story/roomnames';
 import type { Text } from '../../i18n';
 import { CAP4, CAP5, CAP6 } from '../plan';
@@ -118,6 +120,8 @@ export function irStart(cx: IrCtx, ir: string | null = new URLSearchParams(locat
   // (?cap6=1&ir=abismo: o caminho do capítulo 6 começa no portão do fundo; o 5 já terminado)
   if (CAP6 && key.endsWith('abismo')) for (const f of ['abismo5', 'atravessar', 'cap5', 'fim5'] as const) progress.set(f);
   if (cx.hasDie) cx.applyFace(cap6 || arquivo6 ? 6 : cap5 || seguir ? 5 : cap4 || key === 'museu' ? 4 : key === 'museupeso' ? 2 : 1); // (o Eco na mão: a face do capítulo 3; a Troca no capítulo 4)
+  const gemas = Number(new URLSearchParams(location.search).get('gemas')) || 0;
+  for (const g of GEMS.slice(0, gemas)) diary.addGem(g.id);
   for (let i = 0; i < idx; i++) cx.announced.add(i);
   cx.announced.add(idx);
   diary.visitRoom(r.name);

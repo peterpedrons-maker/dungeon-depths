@@ -421,7 +421,8 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
           rev = ctx.chalk.revision;
           leTudo();
           segue();
-          baixou = true; // (sair do painel é tirar a mão da pedra)
+          // (sair do painel é tirar a mão da pedra; mas embaixo a frase são várias casas, cada uma com o seu painel: aí a parede espera que ele guarde o giz ou dê um passo atrás)
+          if (i === 0) baixou = true;
         }
       },
       toque(k) {
