@@ -5,7 +5,7 @@ import { makeScribeRig } from '../scribeRig';
 import { smoothTexture } from '../rooms/cap7estilo';
 import { bocaLisa7, concha7, mudos7, pedraLisa7 } from '../rooms/c7juizArte';
 import { makeJuizSet } from '../rooms/juiz';
-import { BEIRAL, beiralParede7, chaoGasto7, luzAlta7, pedraDaCasa, pedraParede7 } from '../rooms/c7paredeArte';
+import { BEIRAL, beiralParede7, CINTURA, chaoGasto7, luzAlta7, pedraDaCasa, pedraParede7 } from '../rooms/c7paredeArte';
 import { CASA_F, CASA_S, PALAVRA_SIZE } from '../rooms/c4casaPontos';
 import { SALA as PAREDE } from '../rooms/c7parede';
 import { CASA7 } from '../paredeMedidas';
@@ -50,8 +50,8 @@ export function fazEla(c: Cena, o: { vento?: number; contraluz?: boolean; chave?
 // (as alturas são as da SALA, rooms/c7parede.ts: mudando lá, os quatro finais seguem. Os planos medem-se a partir de MURETA)
 export const MURETA = PAREDE.mureta.y;
 export const FRASE_Y = (PAREDE as { frase?: { y: number } }).frase?.y ?? 1.62;
-export const LETRA = 0.36; // (as frases que se escrevem sozinhas; a de cima e a dele têm o tamanho das da sala)
-export { BEIRAL };
+export const LETRA = 0.28; // (as frases que se escrevem sozinhas; a de cima e a dele têm o tamanho das da sala)
+export { BEIRAL, CINTURA };
 export function* lugarParede(palco: Palco) {
   const todas = palco.cenas;
   usePalette(64);
@@ -66,13 +66,13 @@ export function* lugarParede(palco: Palco) {
     c.kit.add(me);
     return me;
   };
-  const face = cx(-6, 0, -0.43, 6, MURETA - 0.12, 0); // a parede, até o alto da mureta; o beiral, o reflexo do chão e o gasto dos pés são os da sala
+  const face = cx(-6, 0, -0.43, 6, MURETA - 0.06, 0); // a parede, até o alto da mureta; o beiral, o reflexo do chão e o gasto dos pés são os da sala
   beiralParede7(c.kit, { x0: -6, x1: 6, z0: 0, Y: MURETA, M });
   chaoGasto7(c.kit, 0, 14);
-  cx(-6, 0, -4.4, 6, MURETA - 0.8, -0.43, M2); // o chão lá de cima
+  cx(-6, 0, -4.4, 6, MURETA - CINTURA, -0.43, M2); // o chão lá de cima
   cx(-6, 0, -5, 6, 10, -4.4, M2);
-  for (const s of [-1, 1]) cx(s < 0 ? -6.6 : 6, 0, -5, s < 0 ? -6 : 6.6, 10, 16, M2);
-  cx(-6.6, -0.4, -5, 6.6, 0, 16, M2);
+  for (const s of [-1, 1]) cx(s < 0 ? -6.6 : 6, 0, -5, s < 0 ? -6 : 6.6, 10, 16, M);
+  cx(-6.6, -0.4, -5, 6.6, 0, 16, M);
   yield;
   // a luz do Poço, das costas; e a que devolve o chão
   const luz = c.kit.light(0.7, 4.7, 6.4, 0xf4f2ea, 64);
@@ -82,7 +82,7 @@ export function* lugarParede(palco: Palco) {
   luzAlta7(c.kit, 0);
   const ela = fazEla(c);
   yield* chega(ela.ready);
-  ela.group.position.set(0.15, MURETA - 0.8, -0.62);
+  ela.group.position.set(0.15, MURETA - CINTURA, -0.62);
   const giz = fazGiz();
   c.g.add(giz);
   // a sombra dele na parede: o corpo de sempre (corpo.ts), que ninguém vê, entre a luz e a pedra

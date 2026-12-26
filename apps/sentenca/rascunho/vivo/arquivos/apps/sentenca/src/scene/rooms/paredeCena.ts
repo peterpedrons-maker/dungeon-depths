@@ -70,6 +70,7 @@ export interface ParedeLugar {
   z: number; // a face da parede
   x0: number;
   x1: number;
+  alto?: number; // (m) até onde vai a laje do giz: por baixo do beiral da mureta
   M: THREE.MeshLambertMaterial; // a pedra dela
   boxes: Box[];
   mao?: MaoDela;
@@ -90,11 +91,12 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
   };
 
   // ══ A PEDRA LISA ══ uma laje só dela, para o giz (as outras paredes são outra superfície)
-  const pedra = new THREE.Mesh(new THREE.BoxGeometry(C.x1 - C.x0, 3, 0.02), C.M);
-  pedra.position.set((C.x0 + C.x1) / 2, 1.5, Z + FR / 2);
+  const ALTO = C.alto ?? 3;
+  const pedra = new THREE.Mesh(new THREE.BoxGeometry(C.x1 - C.x0, ALTO, 0.02), C.M);
+  pedra.position.set((C.x0 + C.x1) / 2, ALTO / 2, Z + FR / 2);
   pedra.userData.noShadow = true;
   kit.add(pedra);
-  C.boxes.push({ min: V(C.x0, 0, Z), max: V(C.x1, 3, Z + FR) });
+  C.boxes.push({ min: V(C.x0, 0, Z), max: V(C.x1, ALTO, Z + FR) });
 
   // ══ A FRASE E A CASA VAZIA ══
   const Y = 1.62;

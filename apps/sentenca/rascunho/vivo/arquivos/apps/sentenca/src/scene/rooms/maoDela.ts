@@ -15,8 +15,10 @@ const ALCANCE = 1.4; // (m, do chão dele) o mais baixo a que o giz chega na mã
 const PASSO = { corre: 5.6, anda: 0.7 }; // (m/s)
 const PEGA = { a: 0.652, e: 0.044 }; // onde o giz passa, dentro do punho (ao longo do braço e para a palma, na pose de ligação); o pulso está a 0,535
 const PULSO = 0.535;
+const LUVA = { luz: [3.1, 2.75, 3.7] as const, propria: 1.0, tinta: 0xe2d6ff }; // (puxada para o roxo dela: em cinza, perdia-se na pedra)
 const GIZ = new THREE.Vector3(0.8, -0.16, 0.58).normalize(); // do bico (na pedra) para fora
-const LONGO = 0.2;
+const LONGO = 0.27;
+const NO_PUNHO = 0.1; // (m) do bico ao meio do punho: o resto, com a tira vermelha, sai do outro lado da mão
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const passa = THREE.MathUtils.smoothstep;
@@ -56,6 +58,37 @@ function texturaMancha() {
   return t;
 }
 
+// A LUVA À LUZ: no corpo todo ela é o que há de mais escuro, e aqui é o que se tem de ver. O mesmo desenho e a mesma cor, com mais luz (o mesmo programa de pano: só muda o material dos triângulos dela)
+function claraALuva(m: THREE.SkinnedMesh) {
+  const g = m.geometry;
+  const ix = g.index!;
+  const cam = (g.attributes._camada ?? g.attributes._CAMADA) as THREE.BufferAttribute;
+  const si = g.attributes.skinIndex;
+  const luva = (i: number) => {
+    if (cam.getX(i) > -3.5) return false;
+    let b: THREE.Object3D | null = m.skeleton.bones[si.getX(i)];
+    while (b && !b.name.endsWith('ForeArm')) b = b.parent;
+    return !!b;
+  };
+  const corpo: number[] = [];
+  const maos: number[] = [];
+  for (let t = 0; t < ix.count; t += 3) {
+    const tri = [ix.getX(t), ix.getX(t + 1), ix.getX(t + 2)];
+    (tri.every(luva) ? maos : corpo).push(...tri);
+  }
+  g.setIndex(new THREE.BufferAttribute(new Uint16Array([...corpo, ...maos]), 1));
+  g.clearGroups();
+  g.addGroup(0, corpo.length, 0);
+  g.addGroup(corpo.length, maos.length, 1);
+  const a = m.material as THREE.MeshLambertMaterial;
+  const b = new THREE.MeshLambertMaterial({ map: a.map, emissive: LUVA.tinta, emissiveMap: a.emissiveMap, emissiveIntensity: LUVA.propria, side: a.side, fog: a.fog });
+  b.color.setRGB(...LUVA.luz);
+  if (a.defines) b.defines = { ...a.defines };
+  b.onBeforeCompile = a.onBeforeCompile;
+  b.customProgramCacheKey = a.customProgramCacheKey;
+  m.material = [a, b];
+}
+
 export function elaNaMureta(grupo: THREE.Group, L: LugarDela) {
   const PISO = L.topo - CINTURA;
   const r = makeScribeRig({ fog: false, dedos: true });
@@ -92,6 +125,8 @@ export function elaNaMureta(grupo: THREE.Group, L: LugarDela) {
   const daMao: number[] = [];
   void r.ready.then((ok) => {
     if (!ok) return;
+    // (a sombra de contato, aos pés dela, saía da pedra do lado de cá)
+    for (const o of r.group.children) if ((o as THREE.Mesh).isMesh) o.visible = false;
     r.group.traverse((o) => {
       const m = o as THREE.SkinnedMesh;
       if (m.isSkinnedMesh && m.name !== 'Chave') pele ??= m;
@@ -105,6 +140,7 @@ export function elaNaMureta(grupo: THREE.Group, L: LugarDela) {
       while (b && b !== osso.RightHand) b = b.parent;
       if (b) daMao.push(i);
     }
+    claraALuva(pele);
   });
 
   // ── a pose ──
@@ -249,7 +285,7 @@ export function elaNaMureta(grupo: THREE.Group, L: LugarDela) {
     e.set(0, 0, -1).addScaledVector(d, d.z).normalize();
     e.applyQuaternion(quat.setFromAxisAngle(d, rola));
     lado.copy(GIZ).applyQuaternion(quat);
-    c.copy(casa).setZ(face + 0.004).addScaledVector(GIZ, LONGO / 2).add(mao);
+    c.copy(casa).setZ(face + 0.004).addScaledVector(GIZ, NO_PUNHO).add(mao);
     c.y += 0.16 * paira;
     c.z += 0.07 * paira;
     pulso.copy(c).addScaledVector(d, PULSO - PEGA.a).addScaledVector(e, -PEGA.e);
@@ -276,7 +312,7 @@ export function elaNaMureta(grupo: THREE.Group, L: LugarDela) {
       headYaw: mix(0.65 * yaw, -0.25, desce),
       headPitch: mix(baixo - 0.2, -0.3, desce),
       rest: Math.abs(vel) > 1.2 ? 0 : 1,
-      restAt: [mix(0.24, 0.44, desce), CINTURA + 0.055, mix(0.27, 0.2, desce)], // (a outra mão, no alto da mureta, segura o peso)
+      restAt: [mix(0.24, 0.44, desce), CINTURA + 0.055, mix(0.2, 0.18, desce)], // (a outra mão, no alto da mureta, segura o peso)
       ledgeY: CINTURA,
       press: RECUO - 0.17,
       parapeito: [CINTURA, RECUO + BEIRAL],
@@ -309,7 +345,7 @@ export function elaNaMureta(grupo: THREE.Group, L: LugarDela) {
     if (dele.visible && osso.RightHand) {
       // (vai no punho de verdade, não onde ele devia estar)
       grupo.worldToLocal(osso.RightHand.getWorldPosition(q)).addScaledVector(d, PEGA.a - PULSO).addScaledVector(e, PEGA.e);
-      dele.position.copy(q).addScaledVector(lado, -LONGO / 2);
+      dele.position.copy(q).addScaledVector(lado, -NO_PUNHO);
       dele.quaternion.setFromUnitVectors(q2.set(0, 1, 0), lado);
     }
     r.hand.updateWorldMatrix(true, false);

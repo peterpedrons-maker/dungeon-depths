@@ -6,12 +6,12 @@ import type { Kit } from '../kit';
 import { adoptLayers } from '../models';
 import { worldUV } from '../fundo';
 import { pathTexture, smoothTexture } from './cap7estilo';
-import { BEIRAL, CINTURA, elaNaMureta } from './maoDela';
+import { BEIRAL, CINTURA, elaNaMureta, RECUO } from './maoDela';
 import type { Ctx } from '../types';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const pedraParede7 = () => new THREE.MeshLambertMaterial({ map: smoothTexture(711, 176) });
-export { BEIRAL };
+export { BEIRAL, CINTURA, RECUO }; // (as do corpo dela: maoDela.ts)
 export const GROSSO = 0.1; // (m) o beiral, do alto à parte de baixo: fino, para não tocar a moldura da casa
 
 const MURO = 0.17; // (m) a espessura da mureta: ela chega-se à frente até à pedra
@@ -36,9 +36,9 @@ export function beiralParede7(kit: Kit, { x0, x1, z0, Y, M }: { x0: number; x1: 
     me.userData.noCollide = me.userData.noPlan = true;
     kit.add(me);
   };
-  // o beiral, em dois degraus, e a sombra que ele faz na parede
-  cx([x0, Y - 0.06, z0 - MURO - 0.02], [x1, Y, z0 + BEIRAL]);
-  cx([x0, Y - GROSSO, z0 - 0.1], [x1, Y - 0.06, z0 + BEIRAL * 0.5]);
+  // o beiral, num degrau só, e a sombra que ele faz na parede
+  cx([x0, Y - GROSSO, z0 - MURO - 0.02], [x1, Y, z0 + BEIRAL]);
+  cx([x0, Y - 0.14, z0 - 0.1], [x1, Y - GROSSO, z0 - 0.002]); // (fecha a junta com a parede das cenas, que acaba um pouco mais abaixo)
   const veu = (w: number, h: number, cor: number, forca: number, soma: boolean, alfa: (u: number, v: number) => number) => {
     const c = document.createElement('canvas');
     c.width = 64;

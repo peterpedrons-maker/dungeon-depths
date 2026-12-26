@@ -9,7 +9,7 @@ import { fineDust } from '../fx';
 import { LinhaQuePassa } from '../rooms/c7escrita';
 import type { Inscription } from '../inscription';
 import { acelera, Cena, clarao, entre, fazDado, fazGiz, limita, macio, passa, pisca, V } from './base';
-import { AR, FRASE_Y, gizNaMao, LETRA, lugarJuiz, lugarParede, lugarPoco, poeFrase, MURETA } from './lugares';
+import { BEIRAL, AR, CINTURA, FRASE_Y, gizNaMao, LETRA, lugarJuiz, lugarParede, lugarPoco, MURETA, poeFrase } from './lugares';
 
 const T = C7_FINS.denovo;
 // (a abertura: onde ela estende a mão, e o tamanho do dado na mão dela)
@@ -176,7 +176,7 @@ const final: Final = function* (cx, palco) {
           headPitch: entre(0.35, 0.6, vai),
           headYaw: entre(-0.15, 0, vai),
           rest: 1,
-          ledgeY: 0.8,
+          ledgeY: CINTURA, parapeito: [CINTURA, 0.62 + BEIRAL],
           press: 0.15,
           hold: 1,
           holdAt: [entre(entre(-0.3, -0.42, pousa), -0.18, vai), entre(entre(1.25, 0.9, pousa), 0.72, vai) + 0.22 * Math.sin(Math.PI * passa(t, 1.5, 2.6)), entre(0.62, 0.95, vai)],
@@ -379,11 +379,12 @@ const final: Final = function* (cx, palco) {
   yield 2;
 
   // ── a frase que se escreve outra vez, e outra: por baixo, e depois em toda a parede ──
-  for (const [cxs, y0] of [[0, 1], [-2.75, 0], [2.75, 0], [-5, 0], [5, 0]] as [number, number][])
-    for (let k = y0; k < 7; k++) {
-      const y = cxs === 0 ? FRASE_Y - 0.42 * k : FRASE_Y + 0.84 - 0.42 * k;
-      if (y < 0.24) continue;
-      copias.push(P.c.kit.inscribe({ words: ['voce', 'condenado', 'denovo'], x: cxs * 0.92, y, z: 0.006, nx: 0, nz: 1, size: LETRA, age: 0.05, seed: 4711 + copias.length, hidden: true, chalk: true }));
+  // (mais miúdas do que a primeira, para caberem entre o chão e o beiral)
+  for (const [x, y0] of [[-1, 2], [1, 2], [-3.1, 0], [3.1, 0], [-5.05, 0], [5.05, 0]] as [number, number][])
+    for (let k = y0; k < 5; k++) {
+      const y = FRASE_Y - 0.32 * k;
+      copias.push(P.c.kit.inscribe({ words: ['voce', 'condenado', 'denovo'], x, y, z: 0.006, nx: 0, nz: 1, size: LETRA, age: 0.05, seed: 4711 + copias.length, hidden: true, chalk: true }));
+      for (const p of copias[copias.length - 1].panels) (p.mat.color.setRGB(0.86, 0.9, 1), p.mat.emissive.set(0xaab4c6), (p.mat.emissiveIntensity = 0.75)); // (a cal da sala)
       yield;
     }
   yield 3;

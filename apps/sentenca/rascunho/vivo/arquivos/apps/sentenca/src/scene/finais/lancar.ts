@@ -12,7 +12,7 @@ import { makeContadorConta } from '../rooms/contador';
 import { acaso, Cena, entre, fazChave, fazDado, fazGiz, limita, macio, passa, V } from './base';
 import { BATE, fazCadernoCubo, fazRola } from './cubo';
 import { fazQueda, tabuas } from './denovo';
-import { ACESA, AR, FRASE_Y, gizNaMao, lugarJuiz, lugarParede, lugarPoco, MURETA, poeFrase, poeOrdem } from './lugares';
+import { BEIRAL, ACESA, AR, CINTURA, FRASE_Y, gizNaMao, lugarJuiz, lugarParede, lugarPoco, MURETA, poeFrase, poeOrdem } from './lugares';
 
 const final: Final = function* (cx, palco) {
   const J = yield* palco.comum('juiz', () => lugarJuiz(palco));
@@ -53,7 +53,7 @@ const final: Final = function* (cx, palco) {
         ordem.luz.forEach((m, i) => m.color.copy(ACESA).multiplyScalar(0.55 + 0.45 * passa(q.t, 0.7 + i * 0.9, 1.3 + i * 0.9)));
         vez(0, q.t > 0.7, () => q.som('le'));
         vez(1, q.t > 1.6, () => q.som('le', 1.1));
-        P.c.cam(q, V(0.25 - 0.2 * q.u, 1.5, 2.75 - 0.2 * macio(q.u)), V(0.05, 1.32, 0), 48);
+        P.c.cam(q, V(0.25 - 0.2 * q.u, 1.5, 3.05 - 0.2 * macio(q.u)), V(0.05, 1.32, 0), 48);
       },
     },
     {
@@ -107,14 +107,14 @@ const final: Final = function* (cx, palco) {
       entra(q) {
         P.c.mostra();
         P.ela.group.visible = P.giz.visible = true;
-        P.ela.group.position.set(0.15, MURETA - 0.8, -0.62);
+        P.ela.group.position.set(0.15, MURETA - CINTURA, -0.62);
         falou = 0;
         void q;
       },
       quadro(q) {
         const t = q.t;
         const abre = passa(t, 1.1, 1.5);
-        P.ela.pose(q, { lean: 0.75, headPitch: 0.62, rest: 1, ledgeY: 0.8, press: 0.15, hold: 1, holdAt: [-0.28, 1.02 + 0.015 * Math.sin(t * 1.7), 0.98], grip: 1 - abre, open: abre });
+        P.ela.pose(q, { lean: 0.75, headPitch: 0.62, rest: 1, ledgeY: CINTURA, parapeito: [CINTURA, 0.62 + BEIRAL], press: 0.15, hold: 1, holdAt: [-0.28, 1.02 + 0.015 * Math.sin(t * 1.7), 0.98], grip: 1 - abre, open: abre });
         const T0 = 1.35;
         const T1 = T0 + 0.8;
         if (t < T0) {

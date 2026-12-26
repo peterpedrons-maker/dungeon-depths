@@ -15,7 +15,7 @@ import { makeContadorConta } from '../rooms/contador';
 import { SENTA_Y } from '../scribeRig';
 import { blobShadowTexture } from '../textures';
 import { Cena, entre, fazChave, fazDado, limita, macio, passa, pisca, V } from './base';
-import { AR, fazEla, gizNaMao, lugarJuiz, lugarParede, poeFrase, MURETA } from './lugares';
+import { BEIRAL, AR, CINTURA, fazEla, gizNaMao, lugarJuiz, lugarParede, MURETA, poeFrase } from './lugares';
 
 const T = C7_FINS.conf;
 
@@ -120,7 +120,7 @@ const final: Final = function* (_cx, palco) {
         P.c.mostra();
         P.ela.group.visible = P.giz.visible = true;
         P.ela.group.rotation.y = 0;
-        P.ela.group.position.set(0.15, MURETA - 0.8, -0.62);
+        P.ela.group.position.set(0.15, MURETA - CINTURA, -0.62);
         dado.g.visible = false;
         falou = 0;
         void q;
@@ -140,7 +140,7 @@ const final: Final = function* (_cx, palco) {
           headPitch: entre(entre(0.42, 0.55, pousa), 0.2, ergue),
           headYaw: entre(-0.3, 0, ergue),
           rest: 1 - passa(t, 4.3, 4.9),
-          ledgeY: 0.8,
+          ledgeY: CINTURA, parapeito: [CINTURA, 0.62 + BEIRAL],
           press: 0.15,
           hold: 1 - baixa,
           holdAt: [entre(entre(-0.2, -0.4, pousa), -0.3, ergue), entre(entre(1.38, 0.9, pousa), 1.22, ergue), entre(entre(0.5, 0.64, pousa), 0.6, ergue)],

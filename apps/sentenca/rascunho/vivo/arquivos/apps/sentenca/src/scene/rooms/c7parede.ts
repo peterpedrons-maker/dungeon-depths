@@ -43,7 +43,7 @@ export function buildC7Parede(ctx: Ctx): Room {
   B.flush(kit);
   const arte = arteParede7(kit, ctx, { x0: X0, x1: X1, z0: Z0, z1: Z1, h: H, mureta: SALA.mureta.y, M });
   boxes.push({ min: new THREE.Vector3(X0, SALA.mureta.y - GROSSO, Z0), max: new THREE.Vector3(X1, SALA.mureta.y, Z0 + BEIRAL) });
-  const cena = cenaParede(kit, ctx, { z: Z0, x0: X0, x1: X1, M, boxes, mao: arte.mao }); // o que se escreve, a leitura e as respostas
+  const cena = cenaParede(kit, ctx, { z: Z0, x0: X0, x1: X1, alto: SALA.mureta.y - GROSSO, M, boxes, mao: arte.mao }); // o que se escreve, a leitura e as respostas
   kit.bake();
 
   return {

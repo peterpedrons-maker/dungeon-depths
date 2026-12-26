@@ -6,7 +6,7 @@ import { C7_FINS } from '../../story/c7textos';
 import { fazQuedaDoPano } from './manto';
 import { acaso, clarao, entre, fazChave, fazDado, fazPo, fazRisco, limita, macio, passa, pisca, V } from './base';
 import { AR_MANHA, lugarFora } from './fora';
-import { AR, BEIRAL, FRASE_Y, gizNaMao, lugarJuiz, lugarParede, MURETA, poeFrase } from './lugares';
+import { AR, BEIRAL, CINTURA, FRASE_Y, gizNaMao, lugarJuiz, lugarParede, MURETA, poeFrase } from './lugares';
 import { fazSubida } from './subida';
 
 const T = C7_FINS.nao;
@@ -20,12 +20,13 @@ const final: Final = function* (_cx, palco) {
   // ── o risco na parede: da palavra dele, por cima da frase inteira, até o canto, e pela outra parede ──
   const n0 = V(0, 0, 1);
   const n1 = V(1, 0, 0);
+  const CANTO = Math.min(FRASE_Y + 0.42, MURETA - 0.42); // (por baixo do beiral)
   const rp = fazRisco(
     [
-      { p: V(vaga.x, FRASE_Y - 0.05, 0.022), n: n0 },
+      { p: V(vaga.x, FRASE_Y - 0.05, 0.085), n: n0 },
       { p: V(-1.4, FRASE_Y + 0.05, 0.022), n: n0 },
-      { p: V(-5.985, FRASE_Y + 0.42, 0.014), n: n0 },
-      { p: V(-5.985, FRASE_Y + 0.42, 0.014), n: n1 },
+      { p: V(-5.985, CANTO, 0.014), n: n0 },
+      { p: V(-5.985, CANTO, 0.014), n: n1 },
       { p: V(-5.985, FRASE_Y + 1.15, 9), n: n1 },
     ],
     0.075,
@@ -56,6 +57,8 @@ const final: Final = function* (_cx, palco) {
   P.c.g.add(dado.g);
   const chave = fazChave();
   P.c.g.add(chave);
+  ((chave.children[0] as THREE.Mesh).material as THREE.MeshLambertMaterial).emissive.set(0x8c8a96); // (o chão é claro: ela tem de ser o que há de mais claro nele)
+  const forcaDaParede = P.luz.intensity;
   const O = palco.O;
   const cai = fazQuedaDoPano(O.y + MURETA, O.z + BEIRAL, O.x + 0.15);
   yield* chega(P.ela.ready);
@@ -84,7 +87,7 @@ const final: Final = function* (_cx, palco) {
       headPitch: entre(entre(0.4, 0.62, vira), -0.62, ergue),
       headYaw: entre(-0.28, -0.1, ergue),
       rest: 1,
-      ledgeY: 0.8,
+      ledgeY: CINTURA,
       press: 0.15,
       hold: 1,
       holdAt: [entre(-0.2, -0.16, vira), entre(entre(1.34, 1.24, vira), 1.12, ergue), 0.52],
@@ -257,7 +260,7 @@ const final: Final = function* (_cx, palco) {
         P.c.mostra();
         dado.g.visible = pontaP.visible = chave.visible = false;
         P.ela.group.visible = P.giz.visible = po.p.visible = true;
-        P.ela.group.position.set(0.15, MURETA - 0.8, -0.62);
+        P.ela.group.position.set(0.15, MURETA - CINTURA, -0.62);
         P.ela.setKey?.(true);
         cai.k.value = 0;
         q.ar(CLARO);
@@ -280,6 +283,7 @@ const final: Final = function* (_cx, palco) {
         P.c.mostra();
         P.ela.group.visible = true;
         chave.visible = true;
+        dado.g.visible = pontaP.visible = false;
         falou = 0;
         void q;
       },
@@ -317,8 +321,11 @@ const final: Final = function* (_cx, palco) {
         chave.rotation.set(entre(g, 0, fim) * (t > T0 ? 1 : 0), 0.7 + g * 0.22, entre(g * 0.4, 0, fim));
         vez(0, t > T1, () => q.som('chave'));
         const s = macio(passa(t, T0 + 0.1, T1 + 0.5));
+        P.luz.intensity = forcaDaParede * (1 - 0.72 * s); // (a sala apaga-se à volta da chave)
+        q.ar({ ...CLARO, forca: entre(CLARO.forca, 0.26, s) });
         P.c.cam(q, V(-0.12 + 0.1 * s, entre(1.75, 1.35, s), entre(3.35, 3.0, s)), V(0.15, entre(MURETA, 0.05, s), entre(-0.1, 1.55, s)), 46);
       },
+      sai: () => void (P.luz.intensity = forcaDaParede),
     },
     {
       // 7. o risco abriu degraus à volta da coluna de luz. Ele sobe. À frente, sempre um pouco acima, o pó. Em volta a Casa é escrita, depois risco, depois nada
