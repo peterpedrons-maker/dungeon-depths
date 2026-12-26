@@ -74,7 +74,14 @@ export function createTitle(cx: TitleCtx) {
   const titlePlace = (): { room: number; x: number; z: number; yaw: number } | null => {
     const m = saves.meta();
     if (!progress.has('cap1') || !m || m.room < 0 || m.room >= cx.rooms.length) return null;
-    return { room: m.room, x: m.x, z: m.z, yaw: m.yaw };
+    // (a lista de salas pode ter mudado desde o salvo: vale o NOME, como ao continuar, engine/boot.ts)
+    const bare = (n: unknown) => String(n ?? '').replace(/^Sala \d+ · /, '');
+    let room = m.room;
+    if (bare(cx.rooms[room].name) !== bare(m.roomName)) {
+      const k = cx.rooms.findIndex((r) => bare(r.name) === bare(m.roomName));
+      if (k >= 0) room = k;
+    }
+    return { room, x: m.x, z: m.z, yaw: m.yaw };
   };
   const titleBase = new THREE.Vector3();
   // onde o dado está caído NO CHÃO DA SALA (o dado é o do HUD, desenhado por cima exatamente nesse ponto, no tamanho certo para a distância)

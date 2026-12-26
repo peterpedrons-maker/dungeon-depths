@@ -175,6 +175,36 @@ capítulo 4 e **30,7 s** com os capítulos 5 a 7. (Os 37 s e 57 s de antes foram
 
 A conferência das faces coplanares (`fixCoplanar`) vem logo a seguir, com 2,8 s.
 
+## Abrir um jogo salvo na metade de baixo (26/12): a de cima já não se monta
+
+**O que se descobriu:** escolher outro espaço, ou começar um jogo novo, recarrega a página; a tela inicial só serve ao espaço ativo, e o salvo dele já se conhece antes de montar o
+mundo. E o fundo dela, depois do capítulo 1, é o último lugar salvo (`engine/title.ts`), não o Poço: com um salvo de baixo, essa sala era um fantasma e a tela inicial ficava **vazia, só o
+dado no preto** (no jogo público, desde o capítulo 4).
+
+**O que se fez:** com o jogo salvo na metade de baixo, o mundo nasce já com ela (`scene.ts`, antes do `buildWorld`). A de cima não chega a existir, a tela inicial mostra o lugar salvo e o
+«Continuar» não monta nada. Os índices não mudam (as salas de cima são fantasmas, como depois da viagem). A tela inicial acha a sala salva pelo **nome**, como o carregar já fazia. Jogo novo,
+salvo em cima, `?ir=`, as chaves de teste, a viagem 3→4 e o elevador seguem pelo caminho de antes.
+
+Segundos, celular emulado (844×390, placa por programa), uma corrida de cada, sem o clique de quem joga:
+
+| caso | até a tela inicial | do «Continuar» até poder começar | soma |
+|---|---|---|---|
+| jogo novo | 32,5 → 29,6 | — | — |
+| salvo em cima | 40,0 → 39,6 | 6,8 → 6,6 | 46,8 → 46,2 |
+| salvo embaixo (como o público hoje) | 20,6 → **17,7** | 10,8 → **5,7** | 31,4 → **23,4** |
+| salvo embaixo, com os capítulos 5 a 7 | 21,2 → **42,9** | 33,0 → **6,2** | 54,2 → **49,1** |
+
+Entrando direto, depois de escolher outro espaço: 25,6 → **18,1** s; com os capítulos 5 a 7, 53,4 → **44,2** s. As diferenças do jogo novo e do salvo em cima são o ruído da medição: o
+código deles é o mesmo. **O preço:** com os capítulos 5 a 7 ligados, a espera passa do «Continuar» para a abertura (a tela inicial demora o dobro a chegar e o jogo começa logo).
+
+**A prova:** com um salvo em «Vinte Passos» e os sete capítulos, o mundo depois de continuar é o mesmo pelos dois caminhos (as peças de cada sala, o que está resolvido, as ligações, os
+caminhos e o mapa das duas metades); só muda, por centímetros, a pose do Escrivão parado. A tela inicial foi posta em 51 salas de baixo, até cinco lugares em cada: nenhum erro e nenhum
+marco gravado. `verify_metades` e `verify_c5_salvo` passam. A tela inicial do jogo novo e dos salvos de cima difere entre versões tanto quanto entre duas aberturas da mesma (o dado e a
+câmera mexem-se sempre): não há prova ponto a ponto, há o mesmo código.
+
+**Fica por ver:** no celular, o índice de quem usa cada textura (`engine/boot.ts`, `vramIndex`) faz-se uma vez só e não se refaz depois de uma troca de metade: depois da viagem 3→4 as
+texturas das salas longe da metade nova não saem da placa. Quem abre o jogo já embaixo deixou de ter isso.
+
 ## Como se mediu
 
 O jogo inteiro a correr em Node, sem placa de vídeo (a janela e o WebGL são de faz de conta, e o `renderer.info` do three conta na mesma), numa grelha de 2,4 m pelo chão alcançável e seis

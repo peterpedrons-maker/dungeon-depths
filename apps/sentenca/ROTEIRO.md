@@ -3,7 +3,7 @@
 Uma página só, para não se perder. **Atualizar a cada commit de sala ou decisão.** O detalhe de cada coisa mora no documento dela
 (mapa abaixo); aqui fica só o estado e o próximo passo.
 
-Última atualização: 23/12 (o capítulo 4 publicado).
+Última atualização: 26/12 (o capítulo 7 e os quatro finais no link de teste, v428).
 
 ## O jogo em três linhas
 Puzzle de masmorra 3D em primeira pessoa, pixel art. O jogador está condenado por uma sentença escrita numa língua inventada (os Contáveis) e
@@ -164,6 +164,12 @@ auto-mira das casas, o ✕, a troca à vista, `ctx.troca`, `__mdd.troca()`. Os s
   **A sombra de quem joga (26/12, v423, pedido do Pedro):** refeita no jogo inteiro com corpo de gente (`DESIGN.md` §303).
   **A SALA 15 DO CAPÍTULO 6, «Fim da Linha» (26/12, v424):** puzzle, altar, os vinte lances, a volta à s1 e a porta da luz com a arte acabada (`docs/cap6/arte.md`). **A gema 4** (O Arquivo Alto,
   com o NÃO), a 5ª história do Contador e a porta que se lê da escada: feitas e no ar atrás da chave (v425 e v426, `DESIGN.md` §304). **O capítulo 6 está completo;** falta vê-lo num celular de verdade.
+  **O CAPÍTULO 7 E OS QUATRO FINAIS (26/12, v428, com `?cap7=1`):** as três salas (Sem Corrimão, Cadeira Cativa, De Cara para a Parede) com puzzle, arte, som e textos; os quatro finais, os créditos e a
+  volta à parede (`DESIGN.md` §305 e §306, `docs/cap7/`). Pedido do Pedro: o braço do Escrivão é o corpo de verdade, debruçado (nada estica), e a sentença acende na pedra clara do trono, lida em silêncio.
+  O capítulo 4 ficou muito mais leve (corte pela porta e pelo reflexo, `docs/cap6/peso.md`). **Falta:** acabar os testes da parede (rato, sair e voltar, recarregar), o ouvido do Pedro nos sons do 7, um
+  celular de verdade, montar só a metade certa ao abrir um jogo salvo (menos um terço da espera), FECHAR nos dois portões da escada de serviço do 3, e abrir os capítulos 5, 6 e 7 ao público.
+  **A MÃO DO ESCRIVÃO (Pedro, 26/12, à frente de tudo):** ele jogou o final Cumprir e emocionou-se com a música e a cena (**Cumprir aprovado**). Pediu, para todas as vezes em que ele aparece, dedos
+  separados e o pulso a virar como o de uma pessoa. Em feitura: a mão nova nas duas mãos, limites do pulso e um verificador que corre todas as cenas dele.
   **O CAPÍTULO 7 E OS FINAIS (26/12, atrás de `?cap7=1`):** as cenas dos quatro finais correm até aos créditos (`DESIGN.md` §305), com som e música (`docs/cap7/som.md`). Em feitura: a arte das s1 e s2, a
   parede lisa (s3), a paisagem do Absolver e a espera antes da cena. Depois: a conta dos três capítulos, o mapa e abrir o 5, o 6 e o 7 ao público.
   **ATÉ O FIM SEM PEDIR AUTORIZAÇÃO (Pedro, 26/12; `CLAUDE.md`):** as salas que faltam, os finais e tudo o resto, até o jogo ficar pronto.
