@@ -58,7 +58,7 @@ export function arteParede7(kit: Kit, ctx: Ctx, L: LugarParede7) {
   }
 
   // ══ A LUZ ══ do Poço, pelas costas: entra por cima da porta (a luz de verdade está a 26 m da entrada; esta fica à entrada, para a sombra de quem escreve ter o tamanho dele)
-  const luz = kit.light(0.9, 4.1, z1 + 0.2, 0xf4f2ea, 170);
+  const luz = kit.light(0.9, 3.2, z1 + 0.2, 0xf4f2ea, 170);
   luz.range = 24;
   luz.sombraDe = 1.2;
   luz.shadow = true;

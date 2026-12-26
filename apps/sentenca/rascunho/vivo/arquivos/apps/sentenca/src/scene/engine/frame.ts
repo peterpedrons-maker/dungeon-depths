@@ -946,7 +946,7 @@ export function createFrame(cx: FrameCtx) {
       ghost.position.copy(aim.p).addScaledVector(aim.n, R + 0.02);
       ghost.rotation.y = cx.t * 0.8;
       // (a cor da face, não a da luz da mão: na face 4 a luz é lavada, §241; no capítulo 6, cinza claro: a paleta de lá não tem as cores das faces e o fantasma virava um quadrado roxo)
-      ghostMat.color.set(rooms[cx.curRoom]?.chapter === 6 ? '#d8d8d8' : (FACES[cx.face - 1]?.color ?? '#ffffff'));
+      ghostMat.color.set((rooms[cx.curRoom]?.chapter ?? 1) >= 6 ? '#d8d8d8' : (FACES[cx.face - 1]?.color ?? '#ffffff'));
     }
 
     // ── mãos (dado e giz trocam de lugar com um deslize suave) ──

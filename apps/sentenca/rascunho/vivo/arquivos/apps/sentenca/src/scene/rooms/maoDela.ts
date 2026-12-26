@@ -130,7 +130,7 @@ export function maoDela(grupo: THREE.Group, L: LugarDaMao): MaoDela & { visivel(
       ge.addGroup(a, b - a, P[a].dedo === 5 ? 1 : 0);
       a = b;
     }
-    const me = new THREE.Mesh(ge, [pele(2.6, 1.1), pele(1.7, 0.5)]);
+    const me = new THREE.Mesh(ge, [pele(3.6, 1.7), pele(2.1, 0.7)]);
     me.frustumCulled = false;
     me.castShadow = me.receiveShadow = true;
     me.userData.noCollide = me.userData.noPlan = true;

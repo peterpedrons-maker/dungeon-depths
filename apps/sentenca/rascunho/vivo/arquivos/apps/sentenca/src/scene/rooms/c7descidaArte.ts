@@ -738,15 +738,18 @@ export function arteDescida7(kit: Kit, ctx: Ctx, S: Descida7, boxes: Box[], rect
     const NZ = Math.ceil(LI / DZ);
     const NH = 5;
     const sai = [0, 1].map(() => new Float32Array(NZ * NH)); // (quanto sai, em cada faixa e altura)
+    const rente = [0, 1].map(() => new Float32Array(NZ)); // (o que mal sai do chão só pára o dado)
     const [a, b, c, q, ab, ac] = Array.from({ length: 6 }, () => new THREE.Vector3());
     const conta = (x: number, y: number, z: number) => {
       if (z > I.z0 || z < I.z1 || x < I.x[0] || x > I.x[1]) return;
       const h = y - yI(z);
-      if (h < 0.18 || h >= NH * DH) return;
+      if (h < 0.09 || h >= NH * DH) return;
       const lado = x < CX ? 0 : 1;
       const w = lado ? I.x[1] - x : x - I.x[0];
       if (w > 1.7 || w < 0.03) return;
-      const k = Math.min(NZ - 1, Math.floor((I.z0 - z) / DZ)) * NH + Math.floor(h / DH);
+      const n = Math.min(NZ - 1, Math.floor((I.z0 - z) / DZ));
+      if (h < 0.18) return void (w < 0.7 && (rente[lado][n] = Math.max(rente[lado][n], w)));
+      const k = n * NH + Math.floor(h / DH);
       if (w > sai[lado][k]) sai[lado][k] = w;
     };
     for (const o of trechos)
@@ -793,7 +796,7 @@ export function arteDescida7(kit: Kit, ctx: Ctx, S: Descida7, boxes: Box[], rect
         rects.push([x0, z0, x1, z1, yI(z1) + 2.4, yI(z0) - 2.4]);
       });
       for (let h = 0; h < NH; h++)
-        junta((k) => S[k * NH + h], (k0, k1, w) => {
+        junta((k) => (h ? S[k * NH + h] : Math.max(S[k * NH], rente[l][k])), (k0, k1, w) => {
           const [x0, x1] = X(w);
           const [z0, z1] = [I.z0 - k1 * DZ, I.z0 - k0 * DZ];
           boxes.push({ min: V(x0, yI(z0) + h * DH, z0), max: V(x1, yI(z1) + (h + 1) * DH, z1) });

@@ -193,6 +193,7 @@ export function createFinais(cx: FinaisCtx) {
   let obra: Obra | null = null;
   let fora = 0; // há quanto tempo ele saiu de perto
   let trabalhou = 0;
+  let quadroAntes = 0;
   const placa: Placa = {
     renderer: cx.renderer,
     scene: cx.scene,
@@ -280,13 +281,17 @@ export function createFinais(cx: FinaisCtx) {
   const nome = () => bare(cx.rooms[cx.curRoom]?.name ?? '');
   const cuida = (dt: number) => {
     if (performance.now() - trabalhou < 5 && F?.i !== -1) return; // (num quadro com mais de um passo de simulação, uma vez só)
-    if (F) return trabalha(F.i < 0 || F.quer || F.t > (F.planos[F.i]?.dur ?? 0) ? 16 : 5);
+    // (uma parte do quadro, e não um número fixo: num aparelho que já desenha devagar, 5 ms por quadro nunca acabavam)
+    const agoraMs = performance.now();
+    const quadro = Math.min(400, agoraMs - quadroAntes);
+    quadroAntes = agoraMs;
+    if (F) return trabalha(F.i < 0 || F.quer || F.t > (F.planos[F.i]?.dur ?? 0) ? Math.max(16, quadro * 0.6) : Math.max(5, quadro * 0.25));
     if (cx.mode !== 'play' || !cx.quente()) return;
     const n = nome();
     if (n === NOMES7[3]) {
       fora = 0;
       if (!obra) comecaObra();
-      trabalha(3);
+      trabalha(Math.max(3, quadro * 0.15));
     } else if (obra && (fora += dt) > (n === NOMES7[2] ? 90 : 8)) larga(); // (foi-se embora: a memória volta)
   };
   const veu = (cor: number, k: number) => {
