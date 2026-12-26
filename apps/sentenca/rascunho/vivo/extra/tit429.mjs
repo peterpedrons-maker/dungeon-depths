@@ -1,0 +1,15 @@
+import { createRequire } from 'module'; import http from 'http'; import fs from 'fs'; import path from 'path';
+const { chromium } = createRequire('/home/user/dungeon-depths/apps/sentenca/')('playwright');
+const D = process.argv[2], T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.glb': 'model/gltf-binary', '.png': 'image/png', '.svg': 'image/svg+xml', '.wasm': 'application/wasm' };
+const srv = http.createServer((q, r) => { let p = decodeURIComponent(new URL(q.url, 'http://x').pathname).replace('/dungeon-depths/sentenca', ''); if (p === '/' || !p) p = '/index.html'; const f = path.join(D, p); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(f)] ?? 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(0);
+await new Promise((r) => srv.on('listening', r));
+const U = `http://127.0.0.1:${srv.address().port}/dungeon-depths/sentenca/`;
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--mute-audio'] });
+const c = await b.newContext({ viewport: { width: 960, height: 540 }, serviceWorkers: 'block' }); const p = await c.newPage(); const er = []; p.on('pageerror', (e) => er.push(e.message));
+await c.addInitScript(() => { if (localStorage.getItem('feito')) return; localStorage.setItem('feito', '1');
+  const fl = Object.fromEntries('intro prologo dado giz fogo dois tres escrivao selo brasas caderno cap1 peso cap2 eco cap3 troca passagem3 cap4'.split(' ').map((k) => [k, true]));
+  localStorage.setItem('mdd-lang', 'pt'); localStorage.setItem('mdd-slot1-progress', JSON.stringify({ flags: fl, burned: {} }));
+  localStorage.setItem('mdd-slot1-meta', JSON.stringify({ room: 61, roomName: 'Pedra Solta', x: 0, z: -4, feet: 0, yaw: 0, metade: 1, fora: [], bonus: [], time: 9, duro: true, solvedHere: false, at: 1, chapter: 4 })); });
+const t0 = Date.now(); await p.goto(U + '?splash=0&lang=pt');
+await p.waitForTimeout(28000); await p.screenshot({ path: process.argv[3].replace('.png','a.png') }); await p.waitForTimeout(22000);
+await p.screenshot({ path: process.argv[3] }); console.log('erros', er.length, er[0] ?? '', Math.round((Date.now() - t0) / 1000) + ' s'); await b.close(); srv.close(); process.exit(0);
