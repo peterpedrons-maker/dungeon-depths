@@ -94,8 +94,9 @@ async function abre({ q = 'cap6=1&ir=escada3&', meta = null, flags = COM, url = 
   };
   const face = async (f) => { await page.keyboard.press(String(f)); await page.waitForTimeout(400); };
   const act = () => page.evaluate(() => window.__mdd.act());
-  const recolhe = async () => { if (await page.evaluate(() => window.__mdd.quiz().why.dieState !== 'hand')) await act(); return naMao(); };
-  const PAL = { pe: [-4.03, 3.32, [-2.87, -2.53]], alto: [-3.7, 18.62, [-0.25, 0.03]] };
+  // (com o G: ao pé do trinco, o toque e o E prendem o portão, que é o que o aviso diz)
+  const recolhe = async () => { if (await page.evaluate(() => window.__mdd.quiz().why.dieState !== 'hand')) await page.keyboard.press('g'); return naMao(); };
+  const PAL = { pe: [-4.03, 3.22, [-2.87, -2.53]], alto: [-3.7, 18.62, [-0.25, 0.03]] };
   const risca = async (id, torto = 0) => {
     const [x, y, f] = PAL[id];
     for (let k = 0; k < 3; k++) {
@@ -200,7 +201,7 @@ if (quer('ponte')) {
   await p.olha(POCO, -5.08, 18.7, -0.37);
   ok(await p.ate(() => window.__mdd.inv().prompt === 'Prender o portão', null, 5000), 'e dali se chega ao trinco');
   await p.recolhe();
-  await p.abriu('alto', false);
+  ok((await p.abriu('alto', false)) && !(await p.portao('alto')).preso, 'com o dado na mão, fecha');
   a = await p.anda(DESCE.slice(1), 120000);
   ok(a.foi && a.quedas === 0 && a.y < 2.6, `desce a escada inteira com os dois fechados (${a.y?.toFixed(2)})`);
   ok((await p.risca('pe')) && (await p.abriu('pe')), 'e o do pé abre-se de dentro');

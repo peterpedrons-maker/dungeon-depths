@@ -4,7 +4,7 @@ const A = '/home/user/dungeon-depths/apps/sentenca/'; const { chromium } = creat
 const [cena, porta = '5351', sep = '1', dir = 'seg'] = process.argv.slice(2); const PASSO = +sep; const D = '/tmp/claude-0/s/744101831698/scratchpad/mao/';
 const M5 = ['nota5', 'nota5caiu', 'sofa5'];
 const C = {
-  poco: { url: '', prog: { intro: true }, async prep(j) { await j.ev(() => { const m = window.__mdd; m.placeIn(0, 0, 0, 0, 0); }); const l = await j.ev(() => window.__mdd.interactables()); console.log(JSON.stringify(l)); const p = l.find((q) => q.on) ?? l[0]; await j.ev((p) => window.__mdd.placeIn(0, p.p[0], p.p[2] + 1.2, 0, 0), p); await j.anda(6); console.log('usa', await j.ev(() => window.__mdd.interact())); await j.ate(() => window.__mdd.opening().ph >= 6, 1500, true); }, n: 7 * 24 },
+  poco: { url: '', intro: true, async prep(j) { let porta = 0; for (let f = 0; f < 5000; f++) { await j.anda(1); if (f % 8 === 0) { const st = await j.ev(() => { const m = window.__mdd, o = m.opening(); return { ph: o.ph, cine: m.cine(), next: !!document.querySelector('.dlg-next'), it: m.interactables?.().find((q) => q.on && /porta/.test(q.l.pt ?? q.l)) }; }); if (st.ph !== null && st.ph >= 6) return console.log('o braço', f); if (st.next && f % 40 === 0) await p.keyboard.press('Enter'); if (!st.cine && !st.next && st.ph === null && st.it && f - porta > 120) { porta = f; await j.ev((q) => window.__mdd.placeIn(0, q.p[0], q.p[2] + 1.3, 0, 0), st.it); await j.anda(4); console.log(f, 'porta', await j.ev(() => window.__mdd.interact())); } if (f % 400 === 0) console.log(f, JSON.stringify(st).slice(0, 160)); } } console.log('NÃO CHEGOU'); }, n: 7 * 24 },
   conf: { url: 'cap7=1&ir=paredelisa&gemas=21', fim: ['conf', 'giz', 0], n: 6 * 24 },
   denovo: { url: 'cap7=1&ir=paredelisa&gemas=21', fim: ['denovo', 'giz', 0], n: 6.5 * 24 },
   sofa: { url: 'cap5=1&ir=encosta', prog5: true, async prep(j) { await j.ev(() => { const m = window.__mdd, i = m.state().room; window.__i = i; m.placeIn(i, 6.2, -7.2, -1.25, -0.02); }); await j.anda(110); console.log(JSON.stringify(await j.ev(() => { const { casas, ...e } = window.__c5sofa(); return e; }))); }, n: 9 * 24, cam: { olho: [6.5, 1.5, -5.4], alvo: [8.5, 1.05, -6.6], fov: 52 } },
@@ -17,7 +17,7 @@ const cx = await b.newContext({ viewport: { width: 960, height: 540 } }); await 
 if (c.prog) await cx.addInitScript((f) => { localStorage.clear(); localStorage.setItem('mdd-progress-v1', JSON.stringify({ flags: f, burned: {} })); }, c.prog);
 if (c.prog5) await cx.addInitScript((ms) => { const ler = Storage.prototype.getItem; Storage.prototype.getItem = function (k) { const v = ler.call(this, k); if (/progress/.test(k)) { const q = JSON.parse(v ?? '{"flags":{},"burned":{}}'); for (const m of ms) q.flags[m] = true; return JSON.stringify(q); } return v; }; }, ['nota5', 'nota5caiu']);
 const p = await cx.newPage(); p.on('pageerror', (e) => console.log('ERRO', e.message.slice(0, 300)));
-await p.goto(`http://127.0.0.1:${porta}/?${c.url}&titulo=0&intro=0&splash=0&lang=pt`, { waitUntil: 'domcontentloaded', timeout: 200000 });
+await p.goto(`http://127.0.0.1:${porta}/?${c.url}&titulo=0${c.intro ? '' : '&intro=0'}&splash=0&lang=pt`, { waitUntil: 'domcontentloaded', timeout: 200000 });
 await p.waitForFunction(() => window.__mdd?.boot && window.__mdd.boot().mode === 'play', null, { timeout: 400000 }); await p.waitForTimeout(2500);
 const ev = (f, a) => p.evaluate(f, a);
 await p.addStyleTag({ content: 'body *:not(canvas):not(:has(canvas)){visibility:hidden!important}' });

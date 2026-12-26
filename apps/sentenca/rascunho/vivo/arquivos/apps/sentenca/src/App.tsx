@@ -679,8 +679,8 @@ export default function App() {
       )}
       {painel && !inMenu && !complete && !uis.bookOut && (
         <div className="touchbtns">
-          {!oneFace && <FaceChip where="touch" />}
-          {!oneFace && (
+          {!oneFace && tool === 'die' && <FaceChip where="touch" />}
+          {!oneFace && tool === 'die' && (
             <button
               className="btn-rotate"
               onPointerDown={(e) => {
@@ -844,7 +844,7 @@ export default function App() {
         </div>
       )}
 
-      {tool === 'chalk' && !complete && (
+      {!painel && tool === 'chalk' && !complete && (
         <div className="lookzone" aria-hidden="true">
           <span><PixelIcon name="olhar" size={32} /></span>
           <span>{tx(A.look)}</span>

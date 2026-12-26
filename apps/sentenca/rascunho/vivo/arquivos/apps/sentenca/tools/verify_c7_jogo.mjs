@@ -566,7 +566,7 @@ const CASOS = {
       vistos.push(id);
       await j.quadros(10);
       const q = await j.est();
-      ok((await sala()) === 'A Parede Lisa' && q.fase === 'livre' && q.lidas.every((x) => x === null) && !q.nascidas && !q.soltos && !q.graos && q.halos.every((h) => !h), `${id}: «Continuar» volta à parede, com a casa vazia`);
+      ok((await sala()) === 'A Parede Lisa' && q.fase === 'livre' && q.lidas.every((x) => x === null) && q.nascidas === (q.gemas ? 2 : 0) && !q.soltos && !q.graos && q.halos.every((h) => !h), `${id}: «Continuar» volta à parede, com a casa vazia`);
       const m = await montes();
       ok(m.join() === [...vistos].sort().join(), `${id}: os montinhos são os dos finais vistos (${m.join(', ')})`);
       const depois = await salvo();
@@ -591,12 +591,12 @@ const CASOS = {
       await j.quadros(20);
       const q = await j.est();
       const c = await j.page.evaluate(() => [window.__mdd.chalkCount(), Object.keys(window.__mdd.flags()).filter((k) => /^fim(conf|nao|denovo|lancar)$/.test(k)), window.__mdd.rooms()[window.__mdd.state().room].n, window.__mdd.fim()]);
-      ok(/A Parede Lisa/.test(c[2]) && q.fase === 'livre' && q.lidas.every((x) => x === null) && !q.nascidas && !q.pend && !c[0], `${que}: ele está diante da parede, lisa, sem giz (${c[2]}, ${c[0]} pontos)`);
+      ok(/A Parede Lisa/.test(c[2]) && q.fase === 'livre' && q.lidas.every((x) => x === null) && q.nascidas === (q.gemas ? 2 : 0) && !q.pend && !c[0], `${que}: ele está diante da parede, lisa, sem giz (${c[2]}, ${c[0]} pontos)`);
       ok(!c[1].length && !c[3], `${que}: e nenhum final fica visto (${c[1].join()})`);
     };
     await j.giz(true);
     await j.risca(0, 'conf');
-    ok(await j.encosta(-1.7, 0.7), 'a fila nasce');
+    ok((await j.est()).nascidas === 2, 'com as 21, as duas casas de baixo esperam');
     await j.risca(1, 'ir');
     const q = await j.est();
     ok(q.lidas[0] === 'conf' && q.lidas[1] === 'ir', 'CONFIRMADO em cima e IR embaixo, com o giz na mão');

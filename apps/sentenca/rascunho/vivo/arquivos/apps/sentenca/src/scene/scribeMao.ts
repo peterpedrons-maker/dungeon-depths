@@ -569,7 +569,7 @@ export interface Pede {
   palma: THREE.Vector3; // para onde ela olha
   peso: number;
 }
-const VIRA_MAX = 18; // rad/s
+const VIRA_MAX = [10, 18]; // rad/s: num gesto, e a arrancar (`direto`)
 const _cima = new THREE.Vector3(0, 1, 0);
 export class Pulso {
   private yaw0 = 0;
@@ -698,7 +698,8 @@ export class Pulso {
     if (!o.ja && dt > 1e-6) {
       const de = this.R.premultiply(_q2);
       const anda = de.angleTo(_R);
-      if (anda > VIRA_MAX * dt) _R.copy(de.slerp(_R, (VIRA_MAX * dt) / anda));
+      const pode = VIRA_MAX[o.direto ? 1 : 0] * dt;
+      if (anda > pode) _R.copy(de.slerp(_R, pode / anda));
     }
     this.R.copy(_R);
     poeGiro(this.h.pulso, _q2.copy(_R).multiply(this.q0), 1);

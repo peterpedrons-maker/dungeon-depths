@@ -42,7 +42,7 @@ export function palavraDoPortao(ctx: Ctx, sala: Sala, id: PortaoId): () => Risca
     // (a mira gruda na face que ele vê)
     const z = ctx.player.pos.z - oz;
     const [a, b] = P.palavra.faces;
-    alvo.set(P.palavra.x + ox, P.palavra.y + oy, (z < (a + b) / 2 ? a - 0.03 : b + 0.03) + oz);
+    alvo.set(P.palavra.x + ox, P.palavra.y + oy, (z < (a + b) / 2 ? a - 0.05 : b + 0.05) + oz);
     return r;
   };
 }
@@ -129,6 +129,6 @@ export function pilarDoPe(B: Batch, pedra: THREE.Material): { boxes: Box[]; rect
   const [x0, y0, z0, x1, y1, z1] = PORTOES.pe.pilar;
   const [x, z] = [(x0 + x1) / 2, (z0 + z1) / 2];
   B.stone(x1 - x0, y1 - y0 - 0.1, z1 - z0, pedra, x, (y0 + y1 - 0.1) / 2, z);
-  B.stone(x1 - x0 + 0.08, 0.1, z1 - z0 + 0.1, pedra, x, y1 - 0.05, z);
-  return { boxes: [cx3('poco', PORTOES.pe.pilar), cx3('poco', [x0 - 0.04, y1 - 0.1, z0 - 0.05, x1 + 0.04, y1, z1 + 0.05])], rect: [x0, z0, x1, z1, y1] };
+  B.stone(x1 - x0 + 0.08, 0.1, z1 - z0 + 0.04, pedra, x, y1 - 0.05, z);
+  return { boxes: [cx3('poco', PORTOES.pe.pilar), cx3('poco', [x0 - 0.04, y1 - 0.1, z0 - 0.02, x1 + 0.04, y1, z1 + 0.02])], rect: [x0, z0, x1, z1, y1] };
 }

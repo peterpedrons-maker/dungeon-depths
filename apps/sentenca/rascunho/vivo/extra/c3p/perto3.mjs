@@ -9,9 +9,9 @@ await pg.waitForFunction(() => window.__mdd?.boot && window.__mdd.boot().mode ==
 await pg.waitForTimeout(3000);
 const mao = () => pg.waitForFunction(() => window.__mdd.quiz().why.dieState === 'hand', null, { timeout: 15000 }).then(() => 1, () => 0);
 const L = [];
-for (const [x, z, y] of [[-4.75, -2.3, 2.24],[-4.9, -2.3, 2.24],[-4.55, -2.3, 2.24],[-4.75,-2.3,2.24]]) L.push(['pe', x, z, y]);
+for (const [x, z, y] of [[-4.75, -2.3, 2.24],[-4.9, -2.3, 2.24],[-4.55, -2.3, 2.24],[-4.55,-2.3,2.48],[-4.6,-2.25,2.48],[-4.8,-3.1,2],[-4.6,-3.2,2],[-4.7,-1.9,2.48]]) L.push(['pe', x, z, y]);
 
-const P = { pe: [-4.03, 3.32, -2.87, -2.53], alto: [-3.7, 18.62, -0.25, 0.03] };
+const P = { pe: [-4.03, 3.22, -2.87, -2.53], alto: [-3.7, 18.62, -0.25, 0.03] };
 let bom = 0;
 for (const [id, x, z, y] of L) for (const modo of ['act','act']) {
   await mao();
