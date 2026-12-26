@@ -1102,7 +1102,12 @@ function renderConv(ctx: CanvasRenderingContext2D, side: 'L' | 'R', x0: number, 
   const sel = view.convSel && view.convSel.s === s && cells[view.convSel.i] ? view.convSel.i : null;
   if (side === 'L') {
     const full = convTitle(h.conv);
-    drawCentered(ctx, full.length > 16 ? `${full.slice(0, 15).trimEnd()}…` : full, x0 + CW / 2, 12, INK2);
+    // (um título comprido, como o da 3ª e o da 4ª história do Contador, vai em duas linhas, partido na palavra mais perto do meio; o quadro começa em y = 25)
+    const palavras = full.split(' ');
+    const partes = palavras.slice(1).map((_, i) => [palavras.slice(0, i + 1).join(' '), palavras.slice(i + 1).join(' ')]);
+    const duas = full.length > 16 ? partes.sort((p, q) => Math.max(p[0].length, p[1].length) - Math.max(q[0].length, q[1].length))[0] : undefined;
+    if (duas && Math.max(duas[0].length, duas[1].length) <= 16) duas.forEach((l, i) => drawCentered(ctx, l, x0 + CW / 2, 3 + i * 10, INK2));
+    else drawCentered(ctx, full.length > 16 ? `${full.slice(0, 15).trimEnd()}…` : full, x0 + CW / 2, 12, INK2);
     // o quadro: uma gravura colada (a sombra do papel embaixo e à direita, o fio de tinta em volta)
     const img = quadro(h.part.id);
     if (heard[k + 1]) quadro(heard[k + 1].part.id); // (a da folha seguinte já vem vindo)

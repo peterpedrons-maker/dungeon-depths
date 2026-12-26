@@ -202,7 +202,7 @@ else console.log(`  (capítulo 6 em feitura, atrás de ?cap6=1: ${salas6.length}
 // ── o capítulo 7 (docs/cap7/planta.md), atrás de `?cap7=1`: três salas, nenhum puzzle, dois achados e quatro finais; a conta passa a obrigatória quando a chave sair
 const CAP7_ABERTO = !/export const CAP7 = [^\n]*Q\.get\('cap7'\) === '1'/.test(le('scene/plan.ts'));
 const le7 = (f) => { try { return le(f); } catch { return ''; } };
-const [D7, J7, P7] = ['c7descida', 'c7juiz', 'c7parede'].map((n) => le7(`scene/rooms/${n}.ts`) + le7(`scene/rooms/${n}Arte.ts`));
+const [D7, J7, P7] = ['c7descida', 'c7juiz', 'c7parede'].map((n) => [n, `${n}Arte`, `${n}Cena`, n === 'c7parede' ? 'paredeCena' : ''].map((f) => f && le7(`scene/rooms/${f}.ts`)).join(''));
 const planos = (id) => (le7(`scene/finais/${id}.ts`).match(/quadro(\(|:)|entra(\(|:)/g) ?? []).length;
 let falta7 = 0;
 for (const [nome, c] of [
@@ -210,10 +210,10 @@ for (const [nome, c] of [
   ['o Contador conta os passos e para (s1)', /contou7/.test(D7)],
   ['o Escrivão na mureta, contra a luz (s1)', /mureta7/.test(D7)],
   ['o achado de PRENDER (s1)', /prender/.test(D7)],
-  ['o achado de LEI (s1)', /['"]lei['"]/.test(D7)],
+  ['o achado de LEI (s1)', /\blei\b/.test(D7) && /prender/.test(D7)],
   ['as sete linhas passam diante do Juiz (s2)', /C7_LINHAS/.test(J7) && /juiz7/.test(J7)],
   ['a escrita na parede lisa pede um final (s3)', /ctx\.fim\?*\.*\(/.test(P7)],
-  ['a mão dela na pergunta (s3)', /pergunta7/.test(P7)],
+  ['a mão dela na pergunta (s3), a de verdade e não a provisória', /pergunta7/.test(P7) && /\bmao: [a-zA-Z]/.test(le7('scene/rooms/c7parede.ts'))],
   ...[['conf', 'Cumprir'], ['nao', 'Absolver'], ['denovo', 'Repetir'], ['lancar', 'o secreto']].map(([id, n]) => [`o final «${n}», com a cena dele`, planos(id) > 4]),
   ['os créditos e o último glifo', /C7_ULTIMO/.test(le7('ui/final/FinalScreen.tsx'))],
   ['as Conversas do capítulo e dos finais', /'fim-lancar'/.test(le('story/conversas.ts'))],
