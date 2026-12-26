@@ -103,8 +103,9 @@ PC: 1280×720, qualidade alta, sombras altas. Celular: 844×390, qualidade médi
   ali o escuro do fundo (a pior: Escorregão, 80 pontos numa linha no pé da parede). No Arquivo Alto é 1 ponto, numa das sete. A vista que falta para as 22 está fora do
   mundo (a câmera dentro da rocha), aonde o jogador não vai.
 - **As fatias e as brasas:** a profundidade de cada ponto em 24 poses do Abismo e da Pedra Molhada, com o jogo de antes e o de agora: igual em todas.
-- **Colisão** (`verify_colisao`, sala fechada e resolvida): Pedra Molhada, Ferrugem, O Abismo e A Biblioteca sem buraco. O Arquivo Alto com a balança da gema 4 tem um buraco do dado,
-  que já lá estava antes destas mudanças (o mesmo resultado com o jogo de antes).
+- **No celular** (844×390, média), a mesma prova em 71 vistas dos capítulos 5 e 6 (as que mudavam no PC e uma amostra das outras) e nas 7 do Arquivo Alto: 56 iguais, 15 com 1 a 56 pontos,
+  nas mesmas frestas; as 7 do Arquivo iguais.
+- **Colisão** (`verify_colisao`, sala fechada e resolvida): Pedra Molhada, Ferrugem, O Abismo, A Biblioteca e O Arquivo Alto (com a balança da gema 4) sem buraco.
 
 ## O que não vale a pena baixar
 

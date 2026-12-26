@@ -326,6 +326,7 @@ export interface Ctx {
     readonly riscando: boolean;
     larga(): void;
     poe(surface: THREE.Object3D, pts: THREE.Vector3[], n: THREE.Vector3): void;
+    tinta(cor: number | null): void; // a cor do giz dele enquanto está nesta sala (null: a de sempre)
   };
 }
 
@@ -495,6 +496,7 @@ export interface Room {
   veu?(): [number, number, number, number] | null;
   // (DESIGN.md §210) A MÃO DESCE PARA O CANTO (0..1, a sala suaviza): o dado da mão sai da frente do que se tem de ver inteiro, como na lousa-painel
   // (o Juiz na revelação)
+  gizFora?(): boolean; // (cap. 7, s3) o giz sai da mão dele: está noutra
   maoNoCanto?(): number;
   // (DESIGN.md §191) depois de montar o mundo, o motor diz se há uma sala depois desta na lista (a descida do capítulo 3 tampa a boca do túnel
   // enquanto a sala seguinte não existe)

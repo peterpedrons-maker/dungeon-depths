@@ -105,7 +105,7 @@ export function* aquece(cx: Placa, raiz: THREE.Object3D, feitos: WeakSet<THREE.O
     });
     yield;
   }
-  yield* chega(Promise.all(esperas));
+  yield* chega(Promise.race([Promise.all(esperas), new Promise((r) => window.setTimeout(r, 3000))])); // (nunca mais que isto: um aparelho lento acaba o programa ao desenhar)
   // 2. as imagens
   agora.faz = 'imagens';
   const texs = new Set<THREE.Texture>();

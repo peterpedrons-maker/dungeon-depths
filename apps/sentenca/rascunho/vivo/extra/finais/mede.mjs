@@ -8,7 +8,7 @@ for (const id of ids) {
     const pg = await br.newPage({ viewport: { width: 640, height: 360 } });
     pg.on('console', (m) => /MEDE/.test(m.text()) && console.log(m.text()));
     pg.on('pageerror', (e) => console.log('ERRO', e.message.slice(0, 200)));
-    await pg.goto('http://127.0.0.1:5321/?cap7=1&ir=paredelisa&titulo=0&intro=0&splash=0&lang=pt', { timeout: 180000 });
+    await pg.goto('http://127.0.0.1:5357/?cap7=1&ir=paredelisa&titulo=0&intro=0&splash=0&lang=pt', { timeout: 180000 });
     await pg.waitForFunction(() => window.__mdd?.fim && window.__mdd.state?.(), null, { timeout: 180000 });
     await pg.waitForTimeout(8000);
     const cdp = await pg.context().newCDPSession(pg);

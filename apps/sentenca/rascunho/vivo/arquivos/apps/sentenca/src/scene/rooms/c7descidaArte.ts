@@ -742,7 +742,7 @@ export function arteDescida7(kit: Kit, ctx: Ctx, S: Descida7, boxes: Box[], rect
     const conta = (x: number, y: number, z: number) => {
       if (z > I.z0 || z < I.z1 || x < I.x[0] || x > I.x[1]) return;
       const h = y - yI(z);
-      if (h < 0.32 || h >= NH * DH) return;
+      if (h < 0.18 || h >= NH * DH) return;
       const lado = x < CX ? 0 : 1;
       const w = lado ? I.x[1] - x : x - I.x[0];
       if (w > 1.7 || w < 0.03) return;
@@ -787,7 +787,7 @@ export function arteDescida7(kit: Kit, ctx: Ctx, S: Descida7, boxes: Box[], rect
       const S = sai[l];
       const X = (w: number) => (l ? [I.x[1] - w, I.x[1] + 0.3] : [I.x[0] - 0.3, I.x[0] + w]);
       const fogo = (k: number) => !l && Math.abs(I.z0 - (k + 0.5) * DZ - zT(0.26)) < 1.2; // (o braseiro já tem a cunha dele)
-      junta((k) => fogo(k) ? 0 : Math.max(S[k * NH], S[k * NH + 1], S[k * NH + 2] > 0 ? Math.min(0.12, S[k * NH + 2]) : 0), (k0, k1, w) => {
+      junta((k) => fogo(k) ? 0 : Math.max(S[k * NH], S[k * NH + 1], S[k * NH + 2] > 0 ? Math.min(0.5, S[k * NH + 2]) : 0), (k0, k1, w) => {
         const [x0, x1] = X(Math.min(w, 0.75));
         const [z0, z1] = [I.z0 - k1 * DZ, I.z0 - k0 * DZ];
         rects.push([x0, z0, x1, z1, yI(z1) + 2.4, yI(z0) - 2.4]);

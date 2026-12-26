@@ -516,6 +516,7 @@ export function createRoomCtx(cx: RoomCtxCtx) {
           cx.brush.active = false;
           cx.chalk.beginStroke();
         },
+        tinta: (cor) => void (cx.chalk.mesh.material as THREE.MeshBasicMaterial).color.set(cor ?? 0xf0ecdc),
         poe: (o, pts, n) => {
           const [nx, ny, nz] = pl.dirToWorld(gn.copy(n)).toArray();
           cx.chalk.poe(pts.map((p) => ({ x: pl.toWorld(gp.copy(p)).x, y: gp.y, z: gp.z, nx, ny, nz, s: o.id })));
