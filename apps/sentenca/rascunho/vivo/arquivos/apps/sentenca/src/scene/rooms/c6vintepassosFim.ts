@@ -170,7 +170,7 @@ export function osVinteLances(kit: Kit, S: SalaEscada, chao: THREE.Material) {
     piso(x: number, z: number, pes: number): Piso | null {
       if (fora <= 0) return null;
       let m: Piso | null = null;
-      for (const p of pisos) if (p.k <= fora + 1e-6 && x >= p.r[0] && x <= p.r[2] && z >= p.r[1] && z <= p.r[3] && p.y <= pes + 0.35 && (!m || p.y > m.y)) m = p;
+      for (const p of pisos) if (p.k <= fora + 1e-6 && x >= p.r[0] - 1e-3 && x <= p.r[2] + 1e-3 && z >= p.r[1] - 1e-3 && z <= p.r[3] + 1e-3 && p.y <= pes + 0.5 && (!m || p.y > m.y)) m = p;
       return m;
     },
     rects: () => barras.filter((b) => b.k <= fora + 1e-6).map((b) => b.r),

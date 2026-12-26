@@ -1,0 +1,17 @@
+import { b, abre } from './comum.mjs';
+const { p, i, vai } = await abre(640, 360);
+await p.addStyleTag({ content: '.clicktoplay,.hint,.toast{display:none!important}' });
+const f = async (n, a) => { await vai(...a); await p.waitForTimeout(1200); await p.screenshot({ path: `h_${n}.png`, timeout: 120000 }); console.log(n, await p.evaluate(() => window.__mdd.perf().calls)); };
+const s1 = await p.evaluate(() => window.__mdd.rooms().findIndex((r) => r.n.endsWith('Papel em Pé')));
+const em1 = async (n, x, z, a, bb, c, fe = 0) => { await p.evaluate(([i, x, z, a, b, c, f]) => window.__mdd.placeIn(i, x, z, Math.atan2(-(a - x), -(c - z)), Math.atan2(b - 1.6 - f, Math.hypot(a - x, c - z)), f), [s1, x, z, a, bb, c, fe]); await p.waitForTimeout(1500); await p.screenshot({ path: `h_${n}.png`, timeout: 120000 }); console.log(n, await p.evaluate(() => window.__mdd.perf().calls)); };
+await f('lance1', [3.5, -0.9, 0.3, 1.5, -8.8, 1.7]);
+await f('lance2', [6.3, -3.4, 0.3, 1.4, -8.8, 3.6]);
+await f('alto', [6.3, -6.2, -3, 0.9, -12.9, 4.5]);
+await em1('s1_antes', -4.4, -4.2, -7.14, 5.5, -2.5);
+await p.evaluate(() => { const M = window.__mdd; M.setFlag('cap6'); });
+await vai(0, -12, 0, 1, -13);
+await p.evaluate(() => { const M = window.__mdd; M.three().rooms[M.state().room].skip(); });
+await p.waitForTimeout(1500);
+await f('lances', [2.5, -10.8, -7, 4.5, -13.5]);
+await em1('s1_depois', -4.4, -4.2, -7.14, 3, -2.5);
+await b.close();

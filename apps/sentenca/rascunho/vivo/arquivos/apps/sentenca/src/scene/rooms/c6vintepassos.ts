@@ -43,7 +43,7 @@ const SALA = {
     "leste": {"z0": -2.1, "x": 5.5, "n": 10, "piso": 0.3},
     "alto": {"z": -6.9, "y": 4.5},
     "espelho": 0.175,
-    "parapeito": 1.0
+    "parapeito": 0.8
   },
   "arcos": {
     "d1": {"eixo": "x", "c": 1.8, "de": -2.95, "ate": 0, "meio": -1.45, "vao": [-1.8, 0], "pe": 1, "letra": 0.46},
@@ -56,11 +56,11 @@ const SALA = {
   "polido": [-1.15, -1.25, 1.75, -0.55, 1],
   "paradas": {"a1": [1.4, -0.9], "lon": [-0.75, -0.9]},
   "muro": {"z": [-9.2, -8.8], "topo": 3.7, "vao": [-1.5, 2.1], "h": 3.1},
-  "pedras": {"larg": 0.66, "alto": 0.6, "passo": 0.72, "x": 0.3, "y": [2.02, 0.86], "fundo": 0.42, "conf": 2.45},
+  "pedras": {"larg": 0.8, "alto": 0.74, "passo": 0.86, "x": 0.3, "y": [2.15, 0.86], "fundo": 0.42, "conf": 2.5},
   "estela": {"x": -3.2, "z": -8.2, "larg": 2.3, "alto": 1.5, "grosso": 0.24, "nivel": 1.02, "letra": 0.44},
   "altar": {"x0": -3.7, "z": -12.9, "w": 1.8, "d": 0.95, "h": 0.95},
   "lances": {
-    "n": 20, "corre": 0.95, "degraus": 4, "beira": 0.35,
+    "n": 20, "corre": 0.95, "degraus": 5, "beira": 0.35,
     "tramos": [
       {"lances": [1, 2, 3, 4], "eixo": "x", "de": -1.85, "dir": -1, "dentro": -9.2, "fora": -10.7},
       {"lances": [5, 6, 7, 8], "eixo": "z", "de": -10.7, "dir": -1, "dentro": -7.3, "fora": -5.65},
@@ -124,6 +124,7 @@ export function buildC6VintePassos(ctx: Ctx): Room {
   rects.push([X0, Z1, px0, Z1 + 0.45], [px1, Z1, X1, Z1 + 0.45]);
   const entrance = buildEntrance(kit, { x0: X0, x1: X1, z: Z1, y0: PY, h: H - PY, wallMat: M.rocha, uvScale: ST, thick: 0.45, frame: entryFrame('F', SALA.mundo.entrada.x, X0, X1, Z0, Z1) });
   const porta7 = buildDoor(kit, { x0: 0, x1: 0, z0: 0, h: H, lamps: 0, connected: false, fria: true, wallMat: M.rocha, uvScale: ST, thick: 0.45, frame: doorFrame('B', SALA.mundo.saida.x, X0, X1, Z0, Z1) });
+  rects.push([SALA.mundo.saida.x - 1.6, Z0 - 0.45, SALA.mundo.saida.x + 1.6, Z0, H, 3.4]); // (o vão dela é só em baixo: por cima passam os lances)
   // atrás dela: um corredor curto e claro (quando o capítulo 7 existir, segue para lá)
   const claro = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 2.65), new THREE.MeshBasicMaterial({ color: 0xf4f2ec, fog: false }));
   claro.position.set(SALA.mundo.saida.x, 1.32, Z0 - 3.15);
@@ -181,9 +182,19 @@ export function buildC6VintePassos(ctx: Ctx): Room {
     rects.push([x0, z0, x1, z1]);
   };
   const cxF = ES.leste.x; // (o canto de dentro)
-  for (const [a, b] of [[px1 + 0.1, 2.9], [2.9, 4.1], [4.1, cxF]]) barra(a, 0, ES.sul.z - G, b, sulY(b) + ES.parapeito, ES.sul.z);
-  for (const [a, b] of [[ES.leste.z0 + 0.15, -3.0], [-3.0, -4.2], [-4.2, ES.alto.z - G]]) barra(cxF - G, 0, b, cxF, lesY(b) + ES.parapeito, a);
-  barra(cxF, 0, ES.alto.z - G, X1, ES.alto.y + ES.parapeito, ES.alto.z);
+  // a guarda é VAZADA: da escada, a porta vê-se por baixo da barra (cheia, tapava-a do 2º lance inteiro: tools/verify_c6_escadas.mjs mede-o); a barreira é a mesma
+  const guarda = (x0: number, z0: number, x1: number, z1: number, pes: number) => {
+    solido(B, M.rocha, boxes, [], x0, pes + ES.parapeito - 0.07, z0, x1, pes + ES.parapeito, z1);
+    rects.push([x0, z0, x1, z1]);
+  };
+  const poste = (x: number, z: number, pes: number) => solido(B, M.rocha, boxes, [], x, 0, z, x + 0.07, pes + ES.parapeito, z + 0.07);
+  guarda(px1 + 0.1, ES.sul.z - G, ES.sul.x0, ES.sul.z, PY);
+  for (let x = ES.sul.x0; x < cxF - 0.01; x += ES.sul.piso) guarda(x, ES.sul.z - G, Math.min(cxF, x + ES.sul.piso), ES.sul.z, sulY(x + 0.01));
+  for (let z = ES.leste.z0; z > ES.alto.z + 0.01; z -= ES.leste.piso) guarda(cxF - G, z - ES.leste.piso, cxF, z, lesY(z - 0.01));
+  rects.push([cxF - G, ES.leste.z0, cxF, ES.sul.z]);
+  guarda(cxF, ES.alto.z - G, X1, ES.alto.z, ES.alto.y);
+  for (const x of [3.6, 4.8]) poste(x, ES.sul.z - 0.12, sulY(x));
+  for (const z of [-4.9, ES.alto.z - 0.12]) poste(cxF - 0.12, z, lesY(z + 0.07));
 
   // ══ OS ARCOS ══ uma verga escrita dos dois lados, em dois pés; o do oeste está entaipado
   const AL = SALA.arco;
@@ -199,8 +210,9 @@ export function buildC6VintePassos(ctx: Ctx): Room {
     solido(B, M.rocha, boxes, [], q.min.x, q.min.y, q.min.z, q.max.x, q.max.y, q.max.z);
     const g = AL.grosso / 2;
     const pe = (u0: number, u1: number, y0 = 0) => (a.eixo === 'x' ? barra(a.c - g, y0, u0, a.c + g, a.pe + AL.alto, u1) : barra(u0, y0, a.c - g, u1, a.pe + AL.alto, a.c + g));
-    if (id === 'd1') pe(a.vao[0] - 0.22, a.vao[0]);
-    else if (id === 'd2') pe(a.vao[0] - 0.2, a.vao[0]);
+    // (os pés são finos: quem acaba de passar por baixo olha para a porta, e eles estão no caminho dos olhos)
+    if (id === 'd1') solido(B, M.rocha, boxes, rects, a.c - 0.05, 0, a.vao[0] - 0.15, a.c + 0.05, a.pe + AL.alto, a.vao[0] - 0.05);
+    else if (id === 'd2') solido(B, M.rocha, boxes, rects, a.vao[0] - 0.13, 0, a.c - 0.05, a.vao[0] - 0.03, a.pe + AL.alto, a.c + 0.05);
     else pe(a.de, a.ate); // (entaipado)
   }
 
@@ -290,7 +302,7 @@ export function buildC6VintePassos(ctx: Ctx): Room {
     m.position.z = PE.fundo / 2;
     g.add(m);
     kit.surfaces.push(m);
-    const ins = kit.inscribe({ words: [w], x: 0, y: 0, z: PE.fundo + 0.012, nx: 0, nz: 1, size: w === 'escuro' ? 0.31 : 0.46, age: 0.04, seed: 9000 + i }); // i18n-ok (id)
+    const ins = kit.inscribe({ words: [w], x: 0, y: 0, z: PE.fundo + 0.012, nx: 0, nz: 1, size: w === 'escuro' ? 0.38 : 0.56, age: 0.04, seed: 9000 + i }); // i18n-ok (id)
     g.add(ins.panels[0].mesh);
     g.position.copy(LUGAR[i]);
     folha.add(g);
@@ -307,11 +319,11 @@ export function buildC6VintePassos(ctx: Ctx): Room {
   const lousa: Painel = {
     center: (out) => out.set(PE.x + 0.1, (PE.y[0] + PE.y[1]) / 2 + 0.12, FZ),
     normal: V(0, 0, 1),
-    span: 1.35,
-    largura: 1.75,
+    span: 1.4,
+    largura: 2.05,
     pick: 0.5,
     alvos: () => alvos,
-    ativo: () => !solved,
+    ativo: () => !solved && pousado < 0.5, // (assente o Peso, a lousa fecha-se: o mesmo botão passa a recolhê-lo)
     rotulo: T('Tocar a porta', 'Touch the door', 'Tocar la puerta'),
     dica: { pc: T('Clique numa pedra', 'Click a stone', 'Haz clic en una piedra'), toque: T('Toque numa pedra', 'Tap a stone', 'Toca una piedra') },
   };
@@ -379,7 +391,7 @@ export function buildC6VintePassos(ctx: Ctx): Room {
     casaDe(`d2_${i}`, F2, i, (p) => caixa(p.x - 0.36, v2.min.y - 0.05, v2.min.z - 0.24, p.x + 0.36, v2.max.y + 0.05, v2.max.z + 0.24), false, () => arco2Agora[i], () => !some.d2, () => V(x, y, naFrente(AR.d2.c) ? v2.max.z + 0.04 : v2.min.z - 0.04));
     casaDe(`est_${i}`, FE, i, (p) => caixa(p.x - 0.36, ET.nivel - 0.36, ET.z - 0.02, p.x + 0.36, ET.nivel + 0.36, ET.z + 0.26), false, () => estelaAgora[i], () => !some.estela);
   }
-  casas.push(...LUGAR.map((l, i): Casa => ({ id: `porta_${i}`, especie: 'palavra', get familia() { return FAM[porta[i]]; }, ponto: V(l.x, l.y, FZ + 0.03), caixa: [l.x - 0.33, l.y - 0.3, mz1, l.x + 0.33, l.y + 0.3, FZ + 0.24], conteudo: () => porta[i], nunca: true, ativa: () => !solved, corpo: () => [folha] })));
+  casas.push(...LUGAR.map((l, i): Casa => ({ id: `porta_${i}`, especie: 'palavra', get familia() { return FAM[porta[i]]; }, ponto: V(l.x, l.y, FZ + 0.03), caixa: [l.x - PE.larg / 2, l.y - PE.alto / 2, mz1, l.x + PE.larg / 2, l.y + PE.alto / 2, FZ + 0.24], conteudo: () => porta[i], nunca: true, ativa: () => !solved, corpo: () => [folha] })));
   // (a palavra do 2º arco está escrita dos dois lados: trocam as duas. No lado de quem desce, a mesma ordem)
   const lugarDe = (id: string) => ({ F: id.startsWith('d2') ? F2 : FE, frase: id.startsWith('d2') ? arco2Agora : estelaAgora, i: +id.at(-1)! });
   const painelDe = (f: Inscription, i: number) => f.panels.indexOf(f.panels.filter((p) => p.id)[i]);
@@ -420,6 +432,7 @@ export function buildC6VintePassos(ctx: Ctx): Room {
   let fila: Fila = novaFila();
   let p = 0; // onde ele está: 0 a laje (e o chão), 1 entre os arcos, 2 depois do 2º
   let solved = false;
+  let pousado = 0; // (s) há quanto tempo o dado pesa numa pedra
   let desce = 0; // a folha da porta (0..1)
   let laje = 0; // a laje do patamar (0..1)
   let naLaje = false;
@@ -729,6 +742,7 @@ export function buildC6VintePassos(ctx: Ctx): Room {
         else if (!naLaje && calada(fila)) oQueFaz.cede();
       }
       antes.copy(q);
+      pousado = ctx.die.state === 'rest' && ctx.die.face === 2 && !ctx.die.thrown && ctx.die.pos.z > mz1 && ctx.die.pos.z < FZ + 0.1 && ctx.die.pos.y > 1 ? pousado + dt : 0;
       laje += ((naLaje ? 1 : 0) - laje) * Math.min(1, dt * (naLaje ? 16 : 5));
       cedeu = Math.max(0, cedeu - dt);
       lajeM.position.y = PY - 0.03 - 0.035 * laje;

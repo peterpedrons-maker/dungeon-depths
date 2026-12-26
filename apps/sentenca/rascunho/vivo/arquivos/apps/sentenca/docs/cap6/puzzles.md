@@ -838,7 +838,54 @@ O roteiro é o do narrador (`docs/cap6/textos.md` §16). A sala: `src/scene/room
 - **O que a arte não pode mudar:** o lugar dele e os dois lugares na parede; a boca das portas; o chão livre entre eles; nada que se leia como letra.
 - **O quadro das Conversas:** o código espera `public/conversas/limiar-a.png` (e, da s8, `varal-a.png`, `varal-b.png`, `varal-c.png` e `varal-d.png`, que também faltam). 100 × 50, em tinta do caderno.
 
-## 16. O que foi conferido jogando
+## 16. s15 · «Vinte Passos» («Fim da Linha») · a porta com as seis faces, e o último altar · faixa 5 · `tools/verify_c6_vintepassos.mjs`
+
+O projeto e o porquê: `docs/cap6/s15_projeto.md`. O modelo inteiro: `tools/vintepassos_modelo.mjs`. Os textos: `docs/cap6/textos.md` §17 e `C6_PASSOS`. A sala: `src/scene/rooms/c6vintepassos.ts`; a regra pura:
+`src/scene/vintepassosRegra.js`; a parede: `c6parede.ts` (a mesma que se vê da s1); os lances e o corredor de volta: `c6vintepassosFim.ts`.
+
+### 16.1 A regra
+Cada arco diz «EM VEZ DE x, y». Passar por baixo dele, a subir ou a descer, troca de lugar as pedras x e y da porta. Às escuras ou riscado, não diz nada. Uma pedra com o Peso (ou o eco dele) em cima não sai do lugar, mas o arco falou na
+mesma, e o pulso do ENTÃO parte. Voltar à laje é o julgamento: igual ao começo, nada; certa, abre; outra coisa, a recusa. A suposição a largar: que a subida e a descida se anulam sempre.
+
+### 16.2 As três garantias (sem elas o puzzle fura; cada uma tem o seu teste)
+1. **A Casa ouve uma frase de cada vez.** Fila: arco (0,55 s), o pulso dele até chegar, a laje (0,75 s), o julgamento. Sem ela, quem corre abre a porta em 10 gestos, sem Peso, Eco nem NÃO.
+2. **O Peso só se pousa na porta de perto.** Arremessado, bate no plano das pedras e cai; a mira não gruda nelas; da escada são 6,7 m, e pousa-se até 3,2 m. Sem isto, o NÃO sobra.
+3. **Não se sai da escada sem passar pelos arcos.** Parapeito de 1 m, sem falha, conferido a andar em `verify_c6_escadas.mjs --so passos`.
+
+### 16.3 As medidas
+| | |
+|---|---|
+| estados do modelo; portas diferentes que se podem levar ao julgamento | 48 024; 57 |
+| solução mais curta | 14 gestos (16 com a espera dos pulsos); 252 ordens, 4 conjuntos de preparos |
+| faces necessárias | as seis: sem qualquer uma, não abre |
+| a sorte | 1 em 2 380 654 |
+| quem testa tudo, na melhor ordem | 57,8 h |
+| quem já percebeu o esqueleto e chuta o resto | 1 em 144 |
+| arrumações da porta escritas na parede | 1 de 120 |
+
+### 16.4 O momento do julgamento
+A laje desce 3,5 cm, com som e um tremor leve, e só depois a porta responde. Cede também na primeira entrada e a quem volta dos degraus. Quem desce a escada ouve primeiro o arco, depois o pulso, e só então a laje.
+
+### 16.5 As mãos
+Só a porta tem a lousa-painel («Tocar a porta»): uma pedra, um toque. Com o Peso assente, a lousa fecha-se sozinha, e o mesmo botão recolhe. A estela, o 2º arco e a lamparina vão pela auto-mira. O passo 9 faz-se através do 1º arco, a 1 m dele.
+
+### 16.6 A parede e os lances
+As fileiras têm 0,75 m, e as vinte viram vinte lances de 0,75 m: 15 m, da pedra do chão à soleira da fresta, a 38°. Acima da vigésima, a parede repete-as até o teto. As duas da porta leem-se do chão, a 1,9 e a 3,4 m.
+
+### 16.7 Depois da porta
+O altar racha quando ele passa a porta. O dado volta com a mesma face. Os tempos são os de `textos.md` §17.7. As deixas da música: `ctx.musicaDoAltar('fileira', i, 20)` e `('abre')` (`docs/cap6/som.md` §17). Os marcos: `cap6`, gravado
+quando o dado volta à mão (quem carregar depois encontra tudo aberto), e `fim6`, quando a tela «continua» já apareceu.
+
+### 16.8 A volta à s1
+Com `cap6`, e só com ele, a fresta da s1 alarga para 1,9 × 7 m a partir do chão, e um corredor de 3 m liga as duas. Antes, a s1 é a que o Pedro aprovou, peça por peça. No mapa do caderno a ligação só aparece com o marco.
+
+### 16.9 O que a arte não pode mudar
+- As vergas dos arcos e as letras delas, dos dois lados; o vão entre a laje e os arcos; o parapeito, que não pode subir (tapa a porta) nem baixar (salta-se).
+- As pedras da porta soltas e claras contra o ferro: é a troca delas, vista da escada, que ensina a sala.
+- O CONFIRMADO da moldura às escuras até a porta abrir. Nenhuma fileira da parede mais clara, maior ou mais gasta que as outras.
+- O altar à vista do alto da escada, por cima do muro, sem rachas antes de ele passar.
+
+## 17. O que foi conferido jogando
 - **A caixa do pensamento da s4** (refeita com a linha gasta), medida em 844 × 390 e 740 × 360 (toque) e em 960 × 540: a última linha acaba a 71% da altura da tela, e a caixa começa a 80%.
 - **O caminho inteiro da entrada** (`verify_c6_jogo.mjs --sala altar`): a frase da s16, o altar, o NÃO no dado, o elevador sem a tela «continua», e, da porta da s14, a pé pelo lago até o
   portão, que sobe sem recarregar o jogo. **De um salto, sem andar:** o trecho entre o alto do elevador e a porta da s14.

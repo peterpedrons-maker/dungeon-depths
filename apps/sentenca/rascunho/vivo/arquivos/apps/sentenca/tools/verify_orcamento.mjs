@@ -171,6 +171,14 @@ const O6 = [
   ['Nem Ninguém', 'o marco que esvazia a s8 (s13)', 'c6nemninguem', /milestone\('varal6fim'\)/],
   ['Passo Curto', 'o Escrivão, 2ª aparição, frente a frente: VOCÊ ESCOLHER ? (s14)', 'limiarCena', /C6_LIMIAR\.fala[^]*makeScribeRig\([^]*milestone\('limiar6'\)/],
   ['Passo Curto', 'o pensamento (s14)', 'limiarCena', /C6_LIMIAR\.pensa[^]*milestone\('limiar6viu'\)/],
+  ['Vinte Passos', 'a porta com as seis faces (s15)', 'c6vintepassos', /eco: true,\s*nao: true,\s*troca: true,\s*entao: true/],
+  ['Vinte Passos', 'o último altar: a linha 6 a giz, e o dado volta igual (s15)', 'c6vintepassos', /linha: N6\.line[^]*igual: \{ volta/],
+  ['Vinte Passos', '«Voltou igual.», uma vez (s15)', 'c6vintepassos', /text: C6_PASSOS\.pensa/],
+  ['Vinte Passos', 'a linha 6 nas Conversas (s15)', 'c6vintepassos', /diary\.hearTalk\(C6_PASSOS\.linha/],
+  ['Vinte Passos', 'as vinte fileiras que viram lances (s15)', 'c6vintepassos', /osVinteLances\([^]*musicaDoAltar\?\.\('fileira'/],
+  ['Vinte Passos', 'a fresta larga: o atalho de volta à s1 (s15)', 'c6vintepassos', /id: 'volta6'[^]*se: 'cap6'/],
+  ['Papel em Pé', 'a outra ponta do atalho, só depois do último altar (s1)', 'c6papelempe', /^(?=[^]*id: 'volta6')[^]*ctx\.flag\('cap6'\)\) alarga\(\)/],
+  ['Vinte Passos', 'o cartão do fecho e o marco (s15)', 'c6vintepassos', /ctx\.milestone\('cap6'\)[^]*ctx\.cartao\(6\)/],
 ];
 let falta6 = 0;
 for (const [sala, nome, arq, prova] of O6) {

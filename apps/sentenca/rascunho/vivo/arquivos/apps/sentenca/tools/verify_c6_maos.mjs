@@ -162,6 +162,64 @@ async function maos(tipo) {
     }
     if (opt('--sala')) return void (await cx.close());
   }
+  // a s15: a pedra da porta (a lousa), a estela, o 2º arco dos dois lados, a lamparina, e o chão polido através do 1º arco (docs/cap6/puzzles.md §16)
+  if (!opt('--sala') || opt('--sala') === 'Vinte Passos') {
+    const V = 'Vinte Passos';
+    const naMao = () => ate(() => window.__mdd.quiz().why.dieState === 'hand', null, 20000);
+    const usa = async (f, de, p, t) => {
+      await naMao();
+      await page.evaluate((f) => window.__mdd.face(f), f);
+      await olha(V, de, p, t);
+      await quadros(14);
+      await arremessa();
+    };
+    await usa(3, [0.6, -1.0, 1], [1.42, 1.75, -2.12], torto);
+    ok(await ate(() => window.__c6vinte().lamparina, null, 20000), `${tipo}: ${V}, a ${torto}° ao lado, o Fogo na lamparina`);
+    await usa(4, [-3, -5.6, 0], [-3.1, 1.02, -8.2], torto);
+    ok(await ate(() => window.__mdd.troca().marca?.casa === 'est_1', null, 20000), `${tipo}: marca-se FOGO na estela`);
+    await usa(4, [6.6, -0.5, 2.75], [6.95, 5.45, -1.8], -torto);
+    ok(await ate(() => window.__c6vinte().d2 === 'trocar tempo fogo', null, 20000), `${tipo}: e troca-se com SINO, no 2º arco`);
+    await usa(6, [6.3, -3.6, 3.6], [6.2, 5.45, -1.95], torto);
+    ok(await ate(() => window.__mdd.nao().dado?.id === 'd2', null, 20000), `${tipo}: o NÃO nele, de quem desce`);
+    await arremessa();
+    // o Peso, pela lousa
+    await naMao();
+    await page.evaluate(() => window.__mdd.face(2));
+    await olha(V, [0.3, -6.6, 0], [0.3, 1.2, -8.4]);
+    ok(await ate(() => window.__mdd.inv().prompt === 'Tocar a porta', null, 15000), `${tipo}: de frente para a porta, a ação é tocar nela`);
+    if (toque) await arremessa();
+    else await botao('a');
+    await ate(() => window.__mdd.painel().on && window.__mdd.painel().k >= 1, null, 20000);
+    await page.waitForTimeout(600);
+    const [cx15, cy15] = await page.evaluate(() => window.__mdd.painel().tela(5));
+    if (toque) {
+      const outra = await page.evaluate(() => { const a = window.__mdd.painel(); const [p, q] = [a.tela(5), a.tela(6)]; return Math.hypot(p[0] - q[0], p[1] - q[1]); });
+      ok(outra >= 44, `toque: entre duas pedras da porta, ${outra.toFixed(0)} px de dedo`);
+      await page.touchscreen.tap(cx15, cy15);
+    } else {
+      await botao('down');
+      for (let k = 0; k < 8 && (await page.evaluate(() => window.__mdd.painel().foco)) !== 5; k++) await botao(k < 4 ? 'left' : 'right');
+      await botao('a');
+    }
+    ok(await ate(() => window.__c6vinte().presas.join() === 'dizer', null, 20000), `${tipo}: o Peso pousa em DIZER`);
+    ok(await ate(() => window.__mdd.painel().k === 0, null, 15000), `${tipo}: a lousa fecha-se sozinha`);
+    await quadros(6);
+    await arremessa();
+    ok(await naMao(), `${tipo}: e o mesmo botão recolhe-o`);
+    // o passo 9: de fora do 1º arco, pôr e empurrar (posto pelo gancho, que o botão de posicionar é o de sempre; o empurrão é o de verdade)
+    await page.evaluate(() => window.__mdd.face(5));
+    await olha(V, [2.45, -0.95, 1], [1.4, 1, -0.9], torto);
+    await quadros(14);
+    await page.evaluate(() => window.__mdd.put());
+    ok(await ate(() => window.__mdd.entao().dado?.ids.join() === 'a1', null, 15000), `${tipo}: através do 1º arco, o ENTÃO posto`);
+    await olha(V, [2.45, -0.95, 1], [-0.75, 1, -0.9], torto);
+    ok(await ate(() => window.__mdd.entao().mira === 'lon', null, 15000), `${tipo}: a mira acha o arco de longe`);
+    await quadros(6);
+    if (toque) await arremessa();
+    else await botao('a');
+    ok(await ate(() => window.__mdd.entao().dado?.ids.join(' ') === 'a1 lon', null, 15000), `${tipo}: e empurra-se`);
+    if (opt('--sala')) return void (await cx.close());
+  }
   // a s9: empurrar um biombo, e um furo na lousa da gema
   await olha('Vista Cansada', [-5, -15, 0], [-5, 1.3, -13.5]);
   await ate(() => window.__mdd.inv().prompt === 'Empurrar');

@@ -63,6 +63,22 @@ export function comecaBranca(S: SalaBranca) {
     // (o vão: a laje escura; aberto, o corredor, mais escuro ainda)
     return `if (${d} < 0.02) { vec2 q = vec2(abs(${a} - ${n3(p.c)}), P.y); float r = q.y > ${n3(DH)} ? length(q - vec2(0.0, ${n3(DH)})) : q.x; tom *= mix(1.0, ${i === 0 ? '(P.y > 2.7 * (1.0 - uAb) ? 0.12 : 0.2)' : '0.12'}, smoothstep(${n3(DW)} + sv, ${n3(DW)} - sv, r)); }`;
   };
+  // em volta de cada porta: o aro solta-se da parede, e a laje assenta no fundo dele (no celular não há a sombra de contato do motor)
+  const aro = (i: number) => {
+    const p = S.portas[i];
+    const [d, a, m] = p.parede === 'N' ? [`P.z - ${n3(Z0)}`, 'P.x', 'n.z'] : p.parede === 'O' ? [`P.x - ${n3(X0)}`, 'P.z', 'n.x'] : [`${n3(X1)} - P.x`, 'P.z', 'n.x'];
+    return `{ float d = ${d}; if (d < 0.32 && P.y < 4.0) { vec2 q = vec2(abs(${a} - ${n3(p.c)}), P.y); float r = q.y > ${n3(DH)} ? length(q - vec2(0.0, ${n3(DH)})) : q.x;
+        if (${m} < 0.5) e *= n.y > 0.7 && P.y < 0.05 ? 1.0 : r > 0.85 && r < 1.3 ? 0.74 : 1.0;
+        else if (d > -0.02 && d < 0.04) e *= 1.0 - 0.3 * exp(-max(r - 1.25, 0.0) * 9.0) * step(1.1, r);
+        else if (d < -0.02) e *= 1.0 - 0.34 * exp(-max(${n3(DW)} - r, 0.0) * 9.0); } }`;
+  };
+  const ATE_J = leste ? `(${n3(X1)} - P.x) / uLz.x` : `(${n3(Z1)} - P.z) / uLz.z`;
+  const AO_LONGO = leste ? 'P.z + uLz.z * t' : 'P.x + uLz.x * t';
+  const DE_FRENTE = leste ? 'l.x' : 'l.z';
+  const PE_DA_FOLHA = S.folha ? `{ vec3 q = (P - vec3(${n3(S.folha[0])}, 0.1, ${n3(S.folha[1])})) / vec3(0.13, 0.17, 0.14); e *= 1.0 - 0.4 * uFo * exp(-dot(q, q)); }` : '';
+  const NA_JANELA = leste ? `if (H.x > ${n3(X1 - 0.02)} && H.z > ${n3(J.a0)} && H.z < ${n3(J.a1)}` : `if (H.z > ${n3(Z1 - 0.02)} && H.x > ${n3(J.a0)} && H.x < ${n3(J.a1)}`;
+  const NOS_AROS = S.portas.map((_, i) => aro(i)).join('\n      ');
+  const NAS_PORTAS = S.portas.map((_, i) => porta(i)).join(' ');
   const PARS = /* glsl */ `
     varying vec3 vPB; varying vec3 vNB; uniform mat4 uInvB; uniform vec3 uLz; uniform vec4 uCp[3]; uniform float uAb; uniform float uFo; uniform float uFz; uniform float uDimA; uniform float uTm;
     ${RUIDO}
@@ -94,8 +110,8 @@ export function comecaBranca(S: SalaBranca) {
       return s;
     }
     float janelaB(vec3 P){
-      float t = ${leste ? `(${n3(X1)} - P.x) / uLz.x` : `(${n3(Z1)} - P.z) / uLz.z`};
-      float a = ${leste ? 'P.z + uLz.z * t' : 'P.x + uLz.x * t'}, y = P.y + uLz.y * t, w = 0.01 + 0.006 * t + sv;
+      float t = ${ATE_J};
+      float a = ${AO_LONGO}, y = P.y + uLz.y * t, w = 0.01 + 0.006 * t + sv;
       return smoothstep(${n3(J.a0)} - w, ${n3(J.a0)} + w, a) * smoothstep(${n3(J.a1)} + w, ${n3(J.a1)} - w, a) * smoothstep(${n3(J.y0)} - w, ${n3(J.y0)} + w, y) * smoothstep(${n3(J.y1)} + w, ${n3(J.y1)} - w, y);
     }
     float claro(vec3 P, vec3 N){
@@ -107,14 +123,15 @@ export function comecaBranca(S: SalaBranca) {
       float ao = 1.0 - 0.26 * sqrt(sqrt(c3.x + c3.y + c3.z));
       float e = ${n3(S.clara)} * (0.86 + 0.14 * N.y) * ao;
       vec3 l = vec3(${n3(meio.x)}, ${n3(meio.y)}, ${n3(meio.z)}) - P; float d2 = dot(l, l); l /= sqrt(d2);
-      e += uFz * 0.5 * (0.25 + 0.75 * max(dot(N, l), 0.0)) * (0.35 + 0.65 * max(${leste ? 'l.x' : 'l.z'}, 0.0)) / (1.0 + d2 * ${n3(1.6 / areaJ)});
+      e += uFz * 0.5 * (0.25 + 0.75 * max(dot(N, l), 0.0)) * (0.35 + 0.65 * max(${DE_FRENTE}, 0.0)) / (1.0 + d2 * ${n3(1.6 / areaJ)});
       l = vec3(${n3(chega.x)}, ${n3(chega.y)}, ${n3(chega.z)}) - P; d2 = dot(l, l); l /= sqrt(max(d2, 0.01));
       e += uFz * 0.3 * (0.35 + 0.65 * max(dot(N, l), 0.0)) / (1.0 + d2 * 0.06);
       float c = dot(N, uLz);
       if (c > 0.0) e += uFz * 0.42 * mix(0.85, 1.0, c) * smoothstep(0.0, 0.12, c) * janelaB(P) * corpos(P, uLz, 9.0);
       // rente ao pé de cada um, a sombra do contato
       for (int i = 0; i < 3; i++) if (uCp[i].w > 0.5 && uCp[i].w != 2.0) e *= 1.0 - 0.3 * n.y * exp(-max(length(P.xz - uCp[i].xy) - 0.2, 0.0) * 7.0) * step(P.y, 0.4);
-      ${S.folha ? `{ vec3 q = (P - vec3(${n3(S.folha[0])}, 0.1, ${n3(S.folha[1])})) / vec3(0.13, 0.17, 0.14); e *= 1.0 - 0.4 * uFo * exp(-dot(q, q)); }` : ''}
+      ${PE_DA_FOLHA}
+      ${NOS_AROS}
       return e;
     }
     // o que se vê de uma parede no espelho do polido
@@ -127,15 +144,21 @@ export function comecaBranca(S: SalaBranca) {
       vec3 H = P + R * t;
       float tom = 0.86;
       sv = 0.02 + 0.045 * t;
-      { vec3 P = H; ${S.portas.map((_, i) => porta(i)).join(' ')} }
+      { vec3 P = H; ${NAS_PORTAS} }
       float e = claro(H, M) * tom;
-      ${leste ? `if (H.x > ${n3(X1 - 0.02)} && H.z > ${n3(J.a0)} && H.z < ${n3(J.a1)}` : `if (H.z > ${n3(Z1 - 0.02)} && H.x > ${n3(J.a0)} && H.x < ${n3(J.a1)}`} && H.y > ${n3(J.y0)} && H.y < ${n3(J.y1)}) e = uFz;
+      ${NA_JANELA} && H.y > ${n3(J.y0)} && H.y < ${n3(J.y1)}) e = uFz;
       e *= mix(0.3, 1.0, corpos(P, R, 2.0));
       sv = 0.0;
       float F = pow(1.0 - max(dot(-v, N), 0.0), 3.0);
       return (0.03 + 0.5 * F) * e;
     }`;
   const mat = (o: Peca = {}) => {
+    const TOM = o.janela
+      ? 'float v = uFz * (0.56 + 0.14 * nv);'
+      : o.papel
+      ? 'float e = claro(P + N * 0.02, N); float v = clamp(0.6 + e * 0.5, 0.0, 0.97);'
+      : `float v = ${n3(o.tom ?? 0.86)} * claro(P, N) * (0.95 + 0.1 * nv)${o.fosca ? '' : ' + (N.y > 0.4 ? smoothstep(0.4, 1.0, N.y) * espelho(P, N) : 0.0)'};`;
+    const COR = o.papel ? 'v * vec3(1.0, 0.985, 0.92)' : 'min(v, 0.69) * vec3(0.98, 0.98, 1.06)';
     const m = new THREE.MeshBasicMaterial({ color: 0xffffff, side: o.lado ?? THREE.FrontSide });
     m.onBeforeCompile = (sh: Sh) => {
       Object.assign(sh.uniforms, { uInvB: inv, uLz: luz, uCp: corpos, uAb: aberta, uFo: temFolha, uFz: forca, uDimA: fxDim, uTm: fxClock });
@@ -152,14 +175,8 @@ export function comecaBranca(S: SalaBranca) {
           // (o polido: nuvens largas, quase nada, como a polpa numa folha contra a luz)
           vec2 q = abs(N.y) > 0.7 ? P.xz : vec2(P.x + P.z, P.y);
           float nv = rB(q * 0.55 + 3.0) * 0.6 + rB(q * 1.7) * 0.4;
-          ${
-            o.janela
-              ? 'float v = uFz * (0.56 + 0.14 * nv);'
-              : o.papel
-                ? 'float e = claro(P + N * 0.02, N); float v = clamp(0.6 + e * 0.5, 0.0, 0.97);'
-                : `float v = ${n3(o.tom ?? 0.86)} * claro(P, N) * (0.95 + 0.1 * nv)${o.fosca ? '' : ' + (N.y > 0.4 ? smoothstep(0.4, 1.0, N.y) * espelho(P, N) : 0.0)'};`
-          }
-          outgoingLight = ${o.papel ? 'v * vec3(1.0, 0.985, 0.92)' : 'min(v, 0.69) * vec3(0.98, 0.98, 1.06)'} * uDimA; // (a pedra nunca chega ao creme: só a folha é de papel)
+          ${TOM}
+          outgoingLight = ${COR} * uDimA; // (a pedra nunca chega ao creme: só a folha é de papel)
         }
         #include <opaque_fragment>`,
         );
@@ -199,8 +216,7 @@ export function portasLisas(A: ArteBranca, os: THREE.Object3D[], laje: THREE.Obj
     o.traverse((q) => {
       const m = q as THREE.Mesh;
       if (!m.isMesh || m.material === A.pedra) return;
-      if (m.userData.walkOver) return void (m.material = A.pedra); // (a soleira)
-      if (m.geometry.type === 'BoxGeometry' || m.geometry.type === 'CircleGeometry') return void (m.visible = false); // (e as lâmpadas do aro)
+      if (m.geometry.type === 'BoxGeometry' || m.geometry.type === 'CircleGeometry') return void (m.visible = false); // (e as lâmpadas do aro, e a pedra da soleira: o chão passa inteiro)
       let naLaje = false;
       for (let p: THREE.Object3D | null = m; p; p = p.parent) naLaje ||= p === laje;
       m.material = naLaje ? (Array.isArray(m.material) ? m.material.map(() => A.laje) : A.laje) : m.geometry.type === 'ExtrudeGeometry' ? A.pedra : m.userData.corridor && m.rotation.x < 0 ? A.pedra : A.junta; // (o chão da soleira é o da sala)
@@ -293,6 +309,24 @@ export function folhaDaSala(kit: Kit, A: ArteBranca, seed: number, nGraos: numbe
   }
   g.setIndex(idx);
   kit.group.add(enfeite(new THREE.Mesh(g, A.pedra)));
+  // a parede da entrada, outra vez, 3 mm à frente: as pontas das paredes do corredor (connector.ts) acabam no plano dela e piscavam em volta do aro
+  for (const p of A.S.portas) {
+    if (p.parede !== 'L') continue;
+    const f = new THREE.Shape();
+    f.moveTo(Z0, 0);
+    f.lineTo(p.c - 1.1, 0);
+    f.lineTo(p.c - 1.1, DH);
+    f.absarc(p.c, DH, 1.1, Math.PI, 0, true);
+    f.lineTo(p.c + 1.1, 0);
+    f.lineTo(Z1, 0);
+    f.lineTo(Z1, H);
+    f.lineTo(Z0, H);
+    f.closePath();
+    const m = enfeite(new THREE.Mesh(new THREE.ShapeGeometry(f, 12), A.pedra));
+    m.rotation.y = -Math.PI / 2;
+    m.position.x = X1 - E;
+    kit.group.add(m);
+  }
   // a janela: a lâmina de pedra por onde a luz passa, rente à parede
   const w = new THREE.Mesh(new THREE.PlaneGeometry(J.a1 - J.a0, J.y1 - J.y0), A.janela);
   if (J.parede === 'L') {

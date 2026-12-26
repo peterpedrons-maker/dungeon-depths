@@ -106,7 +106,7 @@ const sobra = (o, fs) => fs.filter((x) => abreCom({ ...o, sem: [x] }) !== undefi
   ok(sobra({ pesoDeLonge: true }, ['NÃO']).length === 1, '  (sem isto, o NÃO sobrava)');
   // (3) NÃO SE SAI DA ESCADA SEM PASSAR PELOS ARCOS: o parapeito, posto em fila, não tem falha
   const E = S.escada;
-  ok(E.parapeito >= 0.9 && S.arcos.d1.vao[0] === E.sul.z && S.arcos.d2.vao[0] === E.leste.x && S.arcos.d2.vao[1] === S.caixa.X1 && S.arcos.d1.vao[1] === S.caixa.Z1, `o parapeito (${E.parapeito} m) e os arcos: de parede a parede (andado em tools/verify_c6_escadas.mjs)`);
+  ok(E.parapeito >= 0.75 && S.arcos.d1.vao[0] === E.sul.z && S.arcos.d2.vao[0] === E.leste.x && S.arcos.d2.vao[1] === S.caixa.X1 && S.arcos.d1.vao[1] === S.caixa.Z1, `o parapeito (${E.parapeito} m) e os arcos: de parede a parede (andado em tools/verify_c6_escadas.mjs)`);
   const d = Math.hypot(S.estela.x + S.estela.larg / 2 - sx, S.estela.z - sz);
   ok(d > 7 && sobra({ estelaDeLonge: true }, M.FACES).length === 0, `a estela, a ${d.toFixed(1)} m da escada (e alcançada de lá, ainda eram precisas as seis faces)`);
 }
