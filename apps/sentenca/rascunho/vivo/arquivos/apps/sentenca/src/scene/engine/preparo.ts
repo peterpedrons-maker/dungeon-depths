@@ -35,26 +35,36 @@ export interface Placa {
 }
 
 export const agora = { faz: '' }; // (testes) em que parte vai
-let alvo: THREE.WebGLRenderTarget | null = null; // (o programa de quem desenha para uma imagem não é o de quem desenha para a tela)
-export function* aquece(cx: Placa, raiz: THREE.Object3D, feitos: WeakSet<THREE.Object3D>): Passo<void> {
-  const lista: Desenho[] = [];
-  raiz.traverse((o) => {
-    const d = o as Desenho & { isPoints?: boolean; isLine?: boolean; isSprite?: boolean };
-    if (!(d.isMesh || d.isPoints || d.isLine || d.isSprite) || !d.material || feitos.has(o)) return;
-    feitos.add(o);
-    lista.push(d);
-  });
-  if (!lista.length) return;
-  alvo ??= new THREE.WebGLRenderTarget(16, 16);
-  // uma cena de faz de conta: as luzes do motor (o número delas entra no programa) e as peças, sem as tirar de onde estão
+// ══ AQUECER ══ enquanto o programa de uma peça não está pronto na placa, a peça NÃO se desenha (senão o quadro inteiro ficava parado à espera dele): aparece quando estiver.
+// `esconde`: tira da vista o que acabou de nascer. `aquece`: compila, espera sem travar, sobe imagens e malhas; com `pressa`, não espera, e o que falta fica para `resto`, por trás da cena
+interface Frio { o: Desenho; mascara: number; desde: number }
+const TARDE = 20000; // (ms) um programa que nunca diz que está pronto: desenha-se na mesma
+export function criaAquecedor(cx: Placa) {
+  let vistos = new WeakSet<THREE.Object3D>();
+  let compilados = new WeakSet<THREE.Material>();
+  let subidas = new WeakSet<THREE.Texture>();
+  let nascidos: Frio[] = [];
+  let atrasados: Frio[] = [];
+  const alvo = new THREE.WebGLRenderTarget(16, 16); // (o programa de quem desenha para uma imagem não é o de quem desenha para a tela)
   const cena = new THREE.Scene();
-  const arma = (os: THREE.Object3D[]) => {
-    cena.fog = cx.scene.fog;
+  const props = (cx.renderer as unknown as { properties: { get(o: unknown): { currentProgram?: { isReady(): boolean } } } }).properties;
+  const pronto = (f: Frio) => performance.now() - f.desde > TARDE || matsDe(f.o).every((m) => compilados.has(m) && (props.get(m).currentProgram?.isReady() ?? true));
+
+  const esconde = (raiz: THREE.Object3D) =>
+    raiz.traverse((o) => {
+      const d = o as Desenho & { isPoints?: boolean; isLine?: boolean; isSprite?: boolean };
+      if (!(d.isMesh || d.isPoints || d.isLine || d.isSprite) || !d.material || vistos.has(o)) return;
+      vistos.add(o);
+      nascidos.push({ o: d, mascara: o.layers.mask, desde: performance.now() });
+      o.layers.mask = 0;
+    });
+  // uma cena de faz de conta: as luzes do motor (o número delas entra no programa) e as peças, sem as tirar de onde estão
+  const comCena = <T>(os: Desenho[], raiz: THREE.Object3D, f: () => T): T => {
     const luzes: THREE.Object3D[] = [];
     const ve = (o: THREE.Object3D) => {
       if (!o.visible || o === raiz || cx.deSala(o)) return;
       if ((o as THREE.Light).isLight && o.layers.test(cx.camera.layers)) luzes.push(o);
-      else for (const f of o.children) ve(f);
+      else for (const c of o.children) ve(c);
     };
     for (const o of cx.scene.children) ve(o);
     for (let k = luzes.filter((l) => l.castShadow && (l as THREE.PointLight).isPointLight).length; k < cx.sombras(); k++) {
@@ -63,80 +73,138 @@ export function* aquece(cx: Placa, raiz: THREE.Object3D, feitos: WeakSet<THREE.O
       l.shadow.autoUpdate = false;
       luzes.push(l);
     }
-    cena.children = [...luzes, ...os];
-  };
-  const comAlvo = <T>(f: () => T): T => {
-    const rt = cx.renderer.getRenderTarget();
-    const pede = cx.renderer.shadowMap.needsUpdate;
-    cx.renderer.shadowMap.needsUpdate = false;
-    cx.renderer.setRenderTarget(alvo);
+    const era = os.map((o) => [o.visible, o.frustumCulled, o.children, o.layers.mask] as const);
+    for (const o of os) (o.visible = true), (o.frustumCulled = false), (o.children = []), (o.layers.mask = cx.camera.layers.mask);
+    const R = cx.renderer;
+    const [rt, pede, confere] = [R.getRenderTarget(), R.shadowMap.needsUpdate, R.debug.checkShaderErrors];
+    R.shadowMap.needsUpdate = false;
+    R.debug.checkShaderErrors = false; // (perguntar à placa pelos erros de cada programa é uma ida e volta que trava; os do jogo já foram conferidos)
+    R.setRenderTarget(alvo);
+    cena.fog = cx.scene.fog;
+    cena.children = luzes;
     try {
       return f();
     } finally {
-      cx.renderer.setRenderTarget(rt);
-      cx.renderer.shadowMap.needsUpdate = pede;
+      R.setRenderTarget(rt);
+      R.shadowMap.needsUpdate = pede;
+      R.debug.checkShaderErrors = confere;
       cena.children = [];
+      os.forEach((o, k) => ([o.visible, o.frustumCulled, o.children, o.layers.mask] = [era[k][0], era[k][1], era[k][2], era[k][3]]));
     }
   };
-  // 1. os programas
-  agora.faz = 'programas';
-  const vistos = new Set<THREE.Material>();
-  const um = lista.filter((o) => {
-    const novo = matsDe(o).some((m) => !vistos.has(m));
-    for (const m of matsDe(o)) vistos.add(m);
-    return novo;
-  });
-  const esperas: Promise<unknown>[] = [];
-  for (let i = 0; i < um.length; i += 3) {
-    arma([]);
-    const luzes = cena.children;
-    const so = new THREE.Group();
-    const parte = um.slice(i, i + 3);
-    const filhos = parte.map((o) => o.children);
-    so.children = parte;
-    comAlvo(() => {
-      cena.children = luzes;
-      for (const o of parte) o.children = []; // (só eles, sem os filhos)
+  // os programas: só se pedem; quem os monta é a placa, ao lado (KHR_parallel_shader_compile, quando existe)
+  const pede = (os: Desenho[], raiz: THREE.Object3D) =>
+    comCena(os, raiz, () => {
+      const so = new THREE.Group();
+      so.children = os;
       try {
-        esperas.push(cx.renderer.compileAsync(so, cx.camera, cena).catch(() => undefined));
-      } finally {
-        parte.forEach((o, k) => (o.children = filhos[k]));
+        cx.renderer.compile(so, cx.camera, cena);
+      } catch {
+        /* (monta-se na primeira vez que aparecer) */
       }
+      for (const o of os) for (const m of matsDe(o)) compilados.add(m);
     });
-    yield;
-  }
-  yield* chega(Promise.race([Promise.all(esperas), new Promise((r) => window.setTimeout(r, 6000))])); // (nunca mais que isto: um aparelho lento acaba o programa ao desenhar)
-  // 2. as imagens
-  agora.faz = 'imagens';
-  const texs = new Set<THREE.Texture>();
-  for (const m of vistos) texturasDe(m, texs);
-  for (const t of texs) {
+  const imagens = (o: Desenho) => {
+    const t = new Set<THREE.Texture>();
+    for (const m of matsDe(o)) texturasDe(m, t);
+    return [...t].filter((x) => !subidas.has(x));
+  };
+  const sobe = (t: THREE.Texture) => {
+    subidas.add(t);
     try {
       cx.renderer.initTexture(t);
     } catch {
       /* (sobe quando aparecer) */
     }
-    yield;
-  }
-  agora.faz = 'malhas';
-  // 3. as malhas: desenhadas uma vez, umas poucas de cada vez
-  for (let i = 0; i < lista.length; i += 6) {
-    const parte = lista.slice(i, i + 6);
-    const era = parte.map((o) => [o.visible, o.frustumCulled, o.children] as const);
-    arma(parte);
-    comAlvo(() => {
-      for (const o of parte) (o.visible = true), (o.frustumCulled = false), (o.children = []);
+  };
+  // desenha-as uma vez onde ninguém vê, e põe-nas à vista
+  const mostra = (fs: Frio[], raiz: THREE.Object3D) => {
+    const os = fs.map((f) => f.o);
+    comCena(os, raiz, () => {
+      cena.children = [...cena.children, ...os];
       try {
         cx.renderer.render(cena, cx.camera);
       } catch {
         /* (prepara-se na primeira vez que aparecer) */
-      } finally {
-        parte.forEach((o, k) => ([o.visible, o.frustumCulled, o.children] = [era[k][0], era[k][1], era[k][2]]));
       }
     });
-    yield;
-  }
-  agora.faz = '';
+    for (const f of fs) f.o.layers.mask = f.mascara;
+  };
+  const novosDe = (fs: Frio[]) => {
+    const ja = new Set<THREE.Material>();
+    return fs.map((f) => f.o).filter((o) => {
+      const ms = matsDe(o).filter((m) => !compilados.has(m) && !ja.has(m));
+      ms.forEach((m) => ja.add(m));
+      return ms.length > 0;
+    });
+  };
+  return {
+    esconde,
+    *aquece(raiz: THREE.Object3D, pressa: () => boolean): Passo<void> {
+      esconde(raiz);
+      let lote = nascidos;
+      nascidos = [];
+      agora.faz = 'programas';
+      const um = novosDe(lote);
+      for (let i = 0; i < um.length; i += 3) {
+        pede(um.slice(i, i + 3), raiz);
+        if (!pressa()) yield;
+      }
+      while (lote.length) {
+        const ja = lote.filter(pronto);
+        lote = lote.filter((f) => !ja.includes(f));
+        for (let i = 0; i < ja.length; i += 6) {
+          const parte = ja.slice(i, i + 6);
+          if (pressa()) {
+            atrasados.push(...parte);
+            continue;
+          }
+          agora.faz = 'imagens';
+          for (const f of parte) for (const t of imagens(f.o)) sobe(t), yield;
+          agora.faz = 'malhas';
+          mostra(parte, raiz);
+          yield;
+        }
+        agora.faz = '';
+        if (!lote.length) return;
+        if (pressa()) {
+          atrasados.push(...lote);
+          return;
+        }
+        yield 'espera';
+      }
+    },
+    // o que ficou para trás: um passo de cada vez, primeiro o que está no cenário à vista. false: agora não há nada a fazer
+    resto(raiz: THREE.Object3D, aVista: (o: THREE.Object3D) => boolean): boolean {
+      if (!atrasados.length) return false;
+      const ja = atrasados.filter(pronto);
+      if (!ja.length) return false;
+      const na = ja.filter((f) => aVista(f.o));
+      const parte = (na.length ? na : ja).slice(0, 3);
+      for (const f of parte)
+        for (const t of imagens(f.o)) {
+          sobe(t);
+          return true;
+        }
+      atrasados = atrasados.filter((f) => !parte.includes(f));
+      mostra(parte, raiz);
+      return true;
+    },
+    faltam: () => atrasados.length,
+    frio: (raiz: THREE.Object3D) =>
+      raiz.traverse((o) => {
+        vistos.delete(o);
+        const m = (o as Desenho).material;
+        if (m) for (const x of Array.isArray(m) ? m : [m]) compilados.delete(x);
+      }),
+    limpa() {
+      vistos = new WeakSet();
+      compilados = new WeakSet();
+      subidas = new WeakSet();
+      nascidos = [];
+      atrasados = [];
+    },
+  };
 }
 
 // o peso de uma árvore de peças: as malhas e as imagens, em bytes (as imagens com os níveis mais pequenos)

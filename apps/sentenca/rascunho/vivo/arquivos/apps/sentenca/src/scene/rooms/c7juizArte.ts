@@ -394,7 +394,7 @@ export function arteJuiz7(kit: Kit, ctx: Ctx, boxes: Box[], rects: Rect[]) {
       const anda = eu && !ctx.paused();
       if (!feito && ctx.flag('juiz7')) this.pronto();
       tf += dt;
-      const muda = (f: Fase) => ((fase = f), (tf = 0));
+      const muda = (f: Fase) => ((fase = f), (tf = 0), f === 'escuro' && som.corta());
       // ── a chegada ──
       if (fase === 'branco') {
         veu = eu ? brancoEm(p.z) : 0;
@@ -474,6 +474,7 @@ export function arteJuiz7(kit: Kit, ctx: Ctx, boxes: Box[], rects: Rect[]) {
       // ── a cadeira: a linha de luz sobe pelas quinas quando a luz volta (o desenho aprovado no §210) e, só depois de tudo, ela respira ──
       const rise = luz <= 0 || luz >= 1 ? -50 : -0.4 + 30 * luz * luz;
       const resp = feito && calou > 3 ? undefined : 0;
+      if (resp === undefined && calou < 99) som.respira(t);
       set.update(dt, t, { E: -1, breath: resp ?? null, bt: t, puff: resp === undefined ? undefined : 0, luz: L, rise, edge: 0.5 * (luz > 0 && luz < 1 ? 1 - L : 0) });
       if (feito && calou < 99) calou += dt;
       mudos.update(t, L);

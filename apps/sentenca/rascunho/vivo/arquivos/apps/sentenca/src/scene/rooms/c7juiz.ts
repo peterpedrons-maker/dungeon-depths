@@ -51,6 +51,7 @@ export function buildC7Juiz(ctx: Ctx): Room {
 
   return {
     chapter: 7,
+    semMira: true,
     name: NOMES7[2],
     subtitle: T('Ninguém levanta a cabeça.', 'No one looks up.', 'Nadie levanta la cabeza.'),
     quieta: true,

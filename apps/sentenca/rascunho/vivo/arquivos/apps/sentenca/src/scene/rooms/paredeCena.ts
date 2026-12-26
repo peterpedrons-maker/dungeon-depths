@@ -101,7 +101,7 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
   const TAM = PALAVRA_SIZE * K;
   const frase = kit.inscribe({ words: [...C7_PAREDE.frase], x: -0.5, y: Y, z: Z + FR + 0.004, nx: 0, nz: 1, size: TAM, age: 0.1, seed: 7301, chalk: true, longe: 3.2 });
   const larg = (m: THREE.Mesh) => (m.geometry as THREE.PlaneGeometry).parameters.width;
-  for (const p of frase.panels) (p.mat.color.setRGB(0.62, 0.66, 0.74), p.mat.emissive.set(0x7c8694));
+  for (const p of frase.panels) (p.mat.color.setRGB(0.86, 0.9, 1), p.mat.emissive.set(0xaab4c6));
   const ult = frase.panels[frase.panels.length - 1].mesh;
   const CX = ult.position.x + larg(ult) / 2 + 0.16 + F;
   const casa = (x: number, y: number, colar: boolean) => {
@@ -530,7 +530,7 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
       vindo = true;
       mao.vem(covinha(casas[[...quaseEm][0]], 2));
       som('c7manga', casas[[...quaseEm][0]].c, 1);
-    } else if (!quase && vindo) (vindo = false), mao.volta?.();
+    } else if (!quase && vindo) (vindo = false), mao.volta?.(), som('c7mangaVai', casas[0].c, 1);
     // baixou o giz, ou afastou-se um passo: a parede lê
     if (!ctx.chalk.naMao && aberta < 0) baixou = true;
     if (ctx.chalk.riscando) baixou = false;

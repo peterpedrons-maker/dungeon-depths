@@ -5,6 +5,10 @@ import { makeScribeRig } from '../scribeRig';
 import { smoothTexture } from '../rooms/cap7estilo';
 import { bocaLisa7, concha7, mudos7, pedraLisa7 } from '../rooms/c7juizArte';
 import { makeJuizSet } from '../rooms/juiz';
+import { BEIRAL, beiralParede7, chaoGasto7, luzAlta7, pedraDaCasa, pedraParede7 } from '../rooms/c7paredeArte';
+import { CASA_F, CASA_S, PALAVRA_SIZE } from '../rooms/c4casaPontos';
+import { CASA7 } from '../paredeMedidas';
+import { LEX } from '../../story/lexicon';
 import { buildVestibulo } from '../rooms/vestibulo';
 import { usePalette, worldUV } from '../fundo';
 import { makeCorpo } from '../corpo';
@@ -44,12 +48,13 @@ export function fazEla(c: Cena, o: { vento?: number; contraluz?: boolean; chave?
 // ══ A PAREDE LISA ══ (0;0;0) é o pé da parede, no meio; a parede olha para +z e ela está em cima, atrás da mureta. A luz do Poço vem de +z, de longe
 export const MURETA = 3.1;
 export const FRASE_Y = 1.62;
-export const LETRA = 0.36;
+export const LETRA = 0.36; // (as frases que se escrevem sozinhas; a de cima e a dele têm o tamanho das da sala)
+export { BEIRAL };
 export function* lugarParede(palco: Palco) {
   const todas = palco.cenas;
   usePalette(64);
   const c = new Cena(palco, todas);
-  const M = new THREE.MeshLambertMaterial({ map: smoothTexture(711, 176) });
+  const M = pedraParede7();
   const M2 = new THREE.MeshLambertMaterial({ map: smoothTexture(713, 150), color: 0x6a6a72 }); // (atrás dela, mais escuro: a figura solta-se)
   const cx = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, m = M) => {
     const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0).translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
@@ -59,8 +64,9 @@ export function* lugarParede(palco: Palco) {
     c.kit.add(me);
     return me;
   };
-  const face = cx(-6, 0, -0.43, 6, MURETA - 0.1, 0); // a parede, até o alto da mureta
-  cx(-6, MURETA - 0.1, -0.47, 6, MURETA, 0.05); // a capa dela
+  const face = cx(-6, 0, -0.43, 6, MURETA - 0.12, 0); // a parede, até o alto da mureta; o beiral, o reflexo do chão e o gasto dos pés são os da sala
+  beiralParede7(c.kit, { x0: -6, x1: 6, z0: 0, Y: MURETA, M });
+  chaoGasto7(c.kit, 0, 14);
   cx(-6, 0, -4.4, 6, MURETA - 0.8, -0.43, M2); // o chão lá de cima
   cx(-6, 0, -5, 6, 10, -4.4, M2);
   for (const s of [-1, 1]) cx(s < 0 ? -6.6 : 6, 0, -5, s < 0 ? -6 : 6.6, 10, 16, M2);
@@ -71,6 +77,7 @@ export function* lugarParede(palco: Palco) {
   luz.range = 15;
   luz.sombraDe = 2;
   luz.shadow = true;
+  luzAlta7(c.kit, 0);
   const ela = fazEla(c);
   yield* chega(ela.ready);
   ela.group.position.set(0.15, MURETA - 0.8, -0.62);
@@ -86,8 +93,54 @@ export function* lugarParede(palco: Palco) {
   return { c, face, luz, ela, giz, corpo, pe, M, M2 };
 }
 export type LugarParede = Feito<typeof lugarParede>;
-// a frase, a giz, com a palavra dele (null: a casa vazia)
-export const poeFrase = (P: LugarParede, marca: string | null) => P.c.kit.inscribe({ words: ['voce', 'condenado', marca], x: 0, y: FRASE_Y, z: 0.006, nx: 0, nz: 1, size: LETRA, age: 0.05, seed: 4711, chalk: true });
+// A FRASE, com a casa e a palavra dele (null: vazia), no sítio, no tamanho e na cor em que a sala a deixa (rooms/paredeCena.ts): a parede acabou de a ler, e está acesa
+export const ACESA = new THREE.Color(0xf2c458);
+const K = CASA7.s / CASA_S;
+const F = CASA7.f;
+const simbolos = (id: string): number => {
+  const w = (LEX as unknown as Record<string, { c?: string[] }>)[id];
+  return w?.c ? w.c.reduce((n, x) => n + simbolos(x), 0) : 1;
+};
+export function escreve(P: LugarParede, words: (string | null)[], x: number, y: number, z = 0.006) {
+  const ins = P.c.kit.inscribe({ words, x, y, z, nx: 0, nz: 1, size: PALAVRA_SIZE * K, age: 0.1, seed: 7301, chalk: true });
+  for (const p of ins.panels) (p.mat.color.set(0), p.mat.emissive.copy(ACESA));
+  return ins;
+}
+export function casaDaParede(P: LugarParede, x: number, y: number, aro: boolean) {
+  const lado = (2 * CASA_F + 0.06) * K;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(lado, lado), pedraDaCasa(CASA_F, CASA_S));
+  m.position.set(x, y, 0.012);
+  m.receiveShadow = true;
+  P.c.g.add(m);
+  if (!aro) return;
+  const o = F + 0.075;
+  const barra = (w: number, h: number, bx: number, by: number) => {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.06), P.M);
+    worldUV(b.geometry, 3);
+    b.position.set(bx, by, 0.03);
+    b.castShadow = b.receiveShadow = true;
+    P.c.g.add(b);
+  };
+  for (const s of [-1, 1]) (barra(0.06, 2 * o + 0.06, x + s * o, y), barra(2 * o - 0.06, 0.06, x, y + s * o));
+}
+export function poeFrase(P: LugarParede, marca: string | null) {
+  const ins = escreve(P, ['voce', 'condenado'], -0.5, FRASE_Y);
+  const u = ins.panels[ins.panels.length - 1].mesh;
+  const vaga = V(u.position.x + (u.geometry as THREE.PlaneGeometry).parameters.width / 2 + 0.16 + F, FRASE_Y, 0);
+  casaDaParede(P, vaga.x, vaga.y, true);
+  if (marca) escreve(P, [marca], vaga.x, vaga.y, 0.018);
+  return { ins, vaga };
+}
+// as palavras que ele escreveu embaixo, cada símbolo na sua casa
+export function poeOrdem(P: LugarParede, words: string[], x: number, y: number) {
+  const ins = escreve(P, words, x, y, 0.018);
+  for (const p of ins.panels) {
+    const n = simbolos(p.id!);
+    const w = (p.mesh.geometry as THREE.PlaneGeometry).parameters.width;
+    for (let i = 0; i < n; i++) casaDaParede(P, p.mesh.position.x - w / 2 + (w / n) * (i + 0.5), y, false);
+  }
+  return ins;
+}
 // o giz na mão direita dela (a ponta para a frente e para baixo)
 const _p = V();
 export function gizNaMao(L: { c: Cena; ela: ReturnType<typeof fazEla>; giz: THREE.Group }) {

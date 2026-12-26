@@ -12,15 +12,14 @@ import { makeContadorConta } from '../rooms/contador';
 import { acaso, Cena, entre, fazChave, fazDado, fazGiz, limita, macio, passa, V } from './base';
 import { BATE, fazCadernoCubo, fazRola } from './cubo';
 import { fazQueda, tabuas } from './denovo';
-import { AR, FRASE_Y, gizNaMao, LETRA, lugarJuiz, lugarParede, lugarPoco, MURETA, poeFrase } from './lugares';
+import { ACESA, AR, FRASE_Y, gizNaMao, lugarJuiz, lugarParede, lugarPoco, MURETA, poeFrase, poeOrdem } from './lugares';
 
 const final: Final = function* (cx, palco) {
   const J = yield* palco.comum('juiz', () => lugarJuiz(palco));
   const P = yield* palco.comum('parede', () => lugarParede(palco));
-  const frase = poeFrase(P, null);
+  const { vaga } = poeFrase(P, null);
   // ── a parede: a frase com a casa vazia; por baixo, as duas palavras dele ──
-  const ordem = P.c.kit.inscribe({ words: C7_PAREDE.ordem, x: 0.1, y: FRASE_Y - 0.62, z: 0.006, nx: 0, nz: 1, size: LETRA, age: 0.05, seed: 4790, chalk: true });
-  const vaga = frase.panels[frase.panels.length - 1].mesh.position.clone();
+  const ordem = poeOrdem(P, C7_PAREDE.ordem, -0.1, FRASE_Y - 0.78);
   const dado = fazDado();
   P.c.g.add(dado.g);
   // ── o giz que se parte ──
@@ -51,7 +50,7 @@ const final: Final = function* (cx, palco) {
         falou = 0;
       },
       quadro(q) {
-        ordem.panels.forEach((p, i) => p.mat.emissive.setScalar(0.42 + 0.58 * passa(q.t, 0.7 + i * 0.9, 1.3 + i * 0.9)));
+        ordem.panels.forEach((p, i) => p.mat.emissive.copy(ACESA).multiplyScalar(0.55 + 0.45 * passa(q.t, 0.7 + i * 0.9, 1.3 + i * 0.9)));
         vez(0, q.t > 0.7, () => q.som('le'));
         vez(1, q.t > 1.6, () => q.som('le', 1.1));
         P.c.cam(q, V(0.25 - 0.2 * q.u, 1.5, 2.75 - 0.2 * macio(q.u)), V(0.05, 1.32, 0), 48);
@@ -80,7 +79,7 @@ const final: Final = function* (cx, palco) {
         dado.g.position.lerpVectors(mao, fim, u);
         dado.g.position.y += 0.72 * u * (1 - u) - 0.05 * agacha + 0.05 * Math.max(0, Math.sin((t - 0.4) * 9)) * acorda * (1 - passa(t, 0.8, 1.2));
         const bate = t - 3.45;
-        const tam = entre(0.22, 0.27, u) * (1 + (bate > 0 ? 0.12 * Math.exp(-bate * 9) * Math.cos(bate * 30) : 0));
+        const tam = entre(0.22, 0.36, u) * (1 + (bate > 0 ? 0.12 * Math.exp(-bate * 9) * Math.cos(bate * 30) : 0));
         dado.g.scale.set(tam * (1 + 0.1 * agacha), tam * (1 - 0.16 * agacha), tam);
         // olha para a parede, volta-se para ele, e salta às arrecuas (o rosto sempre para nós)
         const vira = passa(t, 1.0, 1.5);

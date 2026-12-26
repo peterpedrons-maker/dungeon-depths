@@ -120,6 +120,7 @@ export function buildC7Descida(ctx: Ctx): Room {
 
   return {
     chapter: 7,
+    semMira: true,
     name: NOMES7[1],
     subtitle: T('Ainda tem degrau.', 'There are still steps.', 'Todavía hay escalones.'),
     quieta: true,

@@ -24,7 +24,7 @@ const ok = (c, m) => {
   if (!c) fail++;
   return c;
 };
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--mute-audio'] });
+const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--mute-audio', '--js-flags=--optimize-for-size --max-old-space-size=1400'] });
 let semente = 11;
 const acaso = () => (semente = (semente * 16807) % 2147483647) / 2147483647;
 
@@ -61,6 +61,7 @@ async function abre({ gemas = [], marcos = [], toque = false, salvo = false, tit
   const joga = async () => {
     await page.waitForFunction(() => window.__mdd?.boot && window.__mdd.boot().mode === 'play' && window.__c7parede, null, { timeout: 400000 });
     await page.waitForTimeout(1500);
+    await page.requestGC?.().catch(() => {}); // (a memória que sobrou do carregamento)
   };
   if (!titulo) await joga();
   let i = titulo ? -1 : await page.evaluate(() => window.__mdd.state().room);

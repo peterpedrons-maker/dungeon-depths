@@ -941,7 +941,7 @@ export function createFrame(cx: FrameCtx) {
     }
     const aim = cx.dieState === 'hand' && cx.tool === 'die' && !quiet ? aimCache : null;
     // some quando o ponto está colado na câmera (o fantasma tamparia a tela toda)
-    ghost.visible = !!aim && aim.p.distanceTo(camera.position) > 1.1 && !cx.devNoHud && cx.darkK < 0.3 && !(import.meta.env.DEV && (globalThis as Record<string, unknown>).__semMira); // (no escuro, a marca some: não cobre a cal; `__semMira`: o trailer)
+    ghost.visible = !!aim && !rooms[cx.curRoom]?.semMira && aim.p.distanceTo(camera.position) > 1.1 && !cx.devNoHud && cx.darkK < 0.3 && !(import.meta.env.DEV && (globalThis as Record<string, unknown>).__semMira); // (no escuro, a marca some: não cobre a cal; `__semMira`: o trailer)
     if (aim) {
       ghost.position.copy(aim.p).addScaledVector(aim.n, R + 0.02);
       ghost.rotation.y = cx.t * 0.8;

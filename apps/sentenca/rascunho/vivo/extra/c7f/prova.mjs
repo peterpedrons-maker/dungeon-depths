@@ -114,16 +114,17 @@ const fimDe = (id) => [(id) => window.__mdd.fim()?.id === id, id, 300000]; // (n
 const juntas = (ls) => ls.reduce((a, [p, q]) => (a.length && a.at(-1).at(-1) === p ? (a.at(-1).push(q), a) : [...a, [p, q]]), []);
 const CASOS = { async x() {
   const mem = () => { const o = execSync("ps -eo pid,ppid,rss,args").toString().split('\n'); const eu = String(process.pid); const pais = new Set([eu]); let m = {}; for (let v = 0; v < 6; v++) for (const l of o) { const [p, q] = l.trim().split(/\s+/); if (pais.has(q)) pais.add(p); } for (const l of o) { const [p, , r, ...a] = l.trim().split(/\s+/); if (pais.has(p) && /chrome/.test(l)) { const t = (l.match(/--type=(\S+)/) ?? [, 'main'])[1]; m[t] = (m[t] ?? 0) + Math.round(r / 1024); } } return JSON.stringify(m); };
-  console.log('antes', mem());
+  let que = 'abre'; const t0 = Date.now(); let ant = '';
+  const rel = setInterval(() => { const m = mem(); console.log(((Date.now() - t0) / 1000).toFixed(0), que, m); }, 4000);
   const j = await abre();
-  const t0 = Date.now();
-  for (let k = 0; k < 40; k++) {
-    const q = await j.page.evaluate(() => { const p = window.__mdd.fimPreparo(); const r = window.__mdd.three().renderer.info; return [p && [p.onde, p.acabou, p.ms, p.maior], Math.round(performance.memory.usedJSHeapSize / 1e6), r.memory, r.programs.length]; }).catch((e) => 'CAIU ' + e.message.slice(0, 80));
-    console.log(((Date.now() - t0) / 1000).toFixed(0), mem(), JSON.stringify(q));
-    if (typeof q === 'string') break;
-    await new Promise((r) => setTimeout(r, 5000));
-    if (q[0]?.[1]) break;
-  }
+  que = 'parado'; await new Promise((r) => setTimeout(r, 15000));
+  const c = (await j.est()).casas[0];
+  que = 'vai'; await j.vai(0, 1.6); await j.quadros(4);
+  que = 'giz'; await j.giz(true); await j.quadros(4);
+  que = 'vai casa'; await j.vai(c[0], c[1]); await j.quadros(4);
+  que = 'olha'; for (let k = 0; k < 10; k++) { await j.quadros(4); }
+  console.log(JSON.stringify(await j.page.evaluate(() => window.__mdd.fimPreparo())).slice(0, 600));
+  clearInterval(rel);
 } };
 const so = opt('--so');
 for (const [n, f] of Object.entries(CASOS)) {

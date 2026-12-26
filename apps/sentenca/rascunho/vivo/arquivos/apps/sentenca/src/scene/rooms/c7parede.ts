@@ -10,7 +10,7 @@ import { solido } from './c4kit';
 import { comeca6, TEMA6 } from './c6kit';
 import { NOMES7 } from './c7nomes';
 import { cenaParede } from './paredeCena';
-import { arteParede7, pedraParede7 } from './c7paredeArte';
+import { arteParede7, BEIRAL, pedraParede7 } from './c7paredeArte';
 import { arDaParede } from './c7som';
 import type { Box, Ctx, Rect, Room } from '../types';
 
@@ -42,11 +42,13 @@ export function buildC7Parede(ctx: Ctx): Room {
   const entrance = buildEntrance(kit, { x0: X0, x1: X1, z: Z1, h: H, wallMat: M, uvScale: ST, thick: 0.45, frame: entryFrame('F', 0, X0, X1, Z0, Z1) });
   B.flush(kit);
   const arte = arteParede7(kit, ctx, { x0: X0, x1: X1, z0: Z0, z1: Z1, h: H, mureta: SALA.mureta.y, M });
+  boxes.push({ min: new THREE.Vector3(X0, SALA.mureta.y - 0.3, Z0), max: new THREE.Vector3(X1, SALA.mureta.y, Z0 + BEIRAL) });
   const cena = cenaParede(kit, ctx, { z: Z0, x0: X0, x1: X1, M, boxes, mao: arte.mao }); // o que se escreve, a leitura e as respostas
   kit.bake();
 
   return {
     chapter: 7,
+    semMira: true,
     name: NOMES7[3],
     subtitle: '', // (de propósito: qualquer frase ali seria lida como dica; narrador, docs/cap7/textos.md §1)
     quieta: true,

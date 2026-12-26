@@ -251,7 +251,7 @@ export function maoDela(grupo: THREE.Group, L: LugarDaMao): MaoDela & { visivel(
       p[o + 1] = q.y + (u1.y * k.e + u2.y * k.f) * r + bal.y * boca * 0.4;
       p[o + 2] = q.z + (u1.z * k.e + u2.z * k.f) * r + bal.z * boca;
       // (o pano encosta e achata; por cima da moldura da casa e do beiral da mureta, por fora deles)
-      const min = L.z + 0.1 + 0.02 * boca;
+      const min = L.z + 0.1 + 0.02 * boca + 0.09 * lim((p[o + 1] - L.topo + 0.5) / 0.2, 0, 1);
       if (p[o + 2] < min) p[o + 2] = min + 0.06 * (p[o + 2] - min);
       nn[o] = tg.x * k.na + u1.x * k.ne + u2.x * k.nf;
       nn[o + 1] = tg.y * k.na + u1.y * k.ne + u2.y * k.nf;

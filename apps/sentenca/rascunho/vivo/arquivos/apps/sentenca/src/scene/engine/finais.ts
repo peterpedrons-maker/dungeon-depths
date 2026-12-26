@@ -20,7 +20,7 @@ import type { Place } from '../place';
 import type { Ctx, Room } from '../types';
 import { Emitter } from '../kit';
 import { NOMES7 } from '../rooms/c7nomes';
-import { agora, aquece, chega, pesa, solta, type Passo, type Placa } from './preparo';
+import { agora, chega, criaAquecedor, pesa, solta, type Passo, type Placa } from './preparo';
 
 export interface FinaisCtx {
   readonly rooms: Room[];
@@ -168,7 +168,7 @@ export function createFinais(cx: FinaisCtx) {
         if (!comuns.has(nome)) comuns.set(nome, yield* faz());
         return comuns.get(nome) as never;
       },
-      frio: (o) => o.traverse((x) => void feitos.delete(x)),
+      frio: (o) => aq.frio(o),
       grupo,
       O: LONGE.clone(),
       monta(constroi, x = 0, y = 0, z = 0) {
@@ -188,12 +188,14 @@ export function createFinais(cx: FinaisCtx) {
     };
   };
   // ══ O PREPARO ══ `obra`: o palco a ser montado. Começa quando ele entra na parede lisa (o que os quatro têm em comum) e continua com o final pedido
-  let feitos = new WeakSet<THREE.Object3D>(); // (o que já foi aquecido)
-  interface Obra { id: FimId | null; palco: Palco; montadas: Room[]; planos: Plano[]; prontos: number; passos: Passo<void> | null; ms: number; quadros: number; maior: number; lentas: [string, number][]; onde: string; falhou: boolean }
+  interface Obra { id: FimId | null; palco: Palco; montadas: Room[]; planos: Plano[]; prontos: number; passos: Passo<void> | null; ms: number; quadros: number; maior: number; lentas: [string, number][]; onde: string; falhou: boolean; pressa: boolean; parado: number }
   let obra: Obra | null = null;
   let fora = 0; // há quanto tempo ele saiu de perto
+  let frio = 0; // há quanto tempo ele está na parede com o mundo ainda por aquecer
   let trabalhou = 0;
   let quadroAntes = 0;
+  let quadro = 0; // (ms) o último quadro, até 400
+  let desde = 0; // (relógio) quando se começou a esperar por um plano; 0: não se espera
   const placa: Placa = {
     renderer: cx.renderer,
     scene: cx.scene,
@@ -201,16 +203,18 @@ export function createFinais(cx: FinaisCtx) {
     deSala: (o) => cx.rooms.some((r) => r.group === o),
     sombras: () => cx.sombras(),
   };
+  const aq = criaAquecedor(placa);
+  const aquece = (o: Obra) => aq.aquece(o.palco.grupo, () => o.pressa);
   function* comum(o: Obra): Passo<void> {
     const m = yield* chega(import('../finais/lugares'));
     if (!m) return void (o.falhou = true);
     o.onde = 'juiz';
     yield* o.palco.comum('juiz', () => m.lugarJuiz(o.palco));
-    yield* aquece(placa, o.palco.grupo, feitos);
+    yield* aquece(o);
     o.onde = 'parede';
     yield* o.palco.comum('parede', () => m.lugarParede(o.palco));
-    yield* aquece(placa, o.palco.grupo, feitos);
-    for (const k of Object.values(TODOS)) yield* chega(k().then(() => undefined)); // (os arquivos dos quatro: nada a esperar da rede depois da frase)
+    yield* aquece(o);
+    for (const k of Object.values(TODOS)) void k().catch(() => undefined); // (os arquivos dos quatro: nada a esperar da rede depois da frase)
   }
   function* proprio(o: Obra, id: FimId): Passo<void> {
     o.onde = id;
@@ -220,12 +224,15 @@ export function createFinais(cx: FinaisCtx) {
     for (let v = g.next(); !v.done; v = g.next()) {
       if (Array.isArray(v.value)) o.planos.push(...v.value);
       else if (typeof v.value === 'number') {
-        yield* aquece(placa, o.palco.grupo, feitos);
+        yield* aquece(o);
         o.prontos = v.value;
         o.onde = `${id} ${v.value}`;
-      } else yield v.value;
+      } else {
+        aq.esconde(o.palco.grupo); // (o cenário pode já estar à vista: o que nasce nele só aparece depois de aquecido)
+        yield v.value;
+      }
     }
-    yield* aquece(placa, o.palco.grupo, feitos);
+    yield* aquece(o);
     o.prontos = Infinity;
   }
   function* junta(a: Passo<void> | null, b: Passo<void>): Passo<void> {
@@ -234,8 +241,8 @@ export function createFinais(cx: FinaisCtx) {
   }
   const comecaObra = () => {
     const montadas: Room[] = [];
-    feitos = new WeakSet();
-    obra = { id: null, palco: palcoNovo(montadas), montadas, planos: [], prontos: 0, passos: null, ms: 0, quadros: 0, maior: 0, lentas: [], onde: '', falhou: false };
+    aq.limpa();
+    obra = { id: null, palco: palcoNovo(montadas), montadas, planos: [], prontos: 0, passos: null, ms: 0, quadros: 0, maior: 0, lentas: [], onde: '', falhou: false, pressa: false, parado: 0 };
     obra.passos = comum(obra);
   };
   const larga = () => {
@@ -256,10 +263,21 @@ export function createFinais(cx: FinaisCtx) {
   };
   const trabalha = (ms: number) => {
     const o = obra;
-    if (!o?.passos) return;
+    if (!o || (!o.passos && !aq.faltam())) return;
     const t0 = performance.now();
     o.quadros++;
-    for (let t = t0; o.passos; ) {
+    let t = t0;
+    const conta = () => {
+      const n = performance.now();
+      if (n - t > o.maior) o.maior = n - t;
+      if (n - t > 4) o.lentas.push([`${o.onde} ${agora.faz}`, Math.round((n - t) * 10) / 10]);
+      t = n;
+      return n - t0 < ms;
+    };
+    // primeiro o que já devia estar à vista e ficou para trás
+    let cabe = true;
+    while (cabe && aq.resto(o.palco.grupo, naVista)) cabe = conta();
+    while (o.passos && (cabe || o.pressa)) {
       let v: IteratorResult<unknown, void>;
       try {
         v = o.passos.next();
@@ -268,12 +286,17 @@ export function createFinais(cx: FinaisCtx) {
         o.falhou = true;
         v = { done: true, value: undefined };
       }
-      const n = performance.now();
-      if (n - t > o.maior) o.maior = n - t;
-      if (n - t > 4) o.lentas.push([`${o.onde} ${agora.faz}`, Math.round((n - t) * 10) / 10]);
-      t = n;
+      cabe = conta();
       if (v.done) o.passos = null;
-      if (v.done || v.value === 'espera' || n - t0 >= ms) break;
+      if (v.value === 'espera') {
+        // (uma espera que não anda: o arquivo não veio. Conta-se em quadros, e não de relógio: um quadro parado não é culpa dela)
+        o.parado += Math.min(500, quadro);
+        if (F && o.parado > 15000) (o.falhou = true), (o.passos = null);
+        break;
+      }
+      o.parado = 0;
+      if (!cabe && !o.pressa) break;
+      if (t - t0 > 120) break;
     }
     trabalhou = performance.now();
     o.ms += trabalhou - t0;
@@ -283,13 +306,21 @@ export function createFinais(cx: FinaisCtx) {
     if (performance.now() - trabalhou < 5 && F?.i !== -1) return; // (num quadro com mais de um passo de simulação, uma vez só)
     // (uma parte do quadro, e não um número fixo: num aparelho que já desenha devagar, 5 ms por quadro nunca acabavam)
     const agoraMs = performance.now();
-    const quadro = Math.min(400, agoraMs - quadroAntes);
+    quadro = Math.min(400, agoraMs - quadroAntes);
     quadroAntes = agoraMs;
-    if (F) return trabalha(F.i < 0 || F.quer || F.t > (F.planos[F.i]?.dur ?? 0) ? Math.max(16, quadro * 0.6) : Math.max(5, quadro * 0.25));
-    if (cx.mode !== 'play' || !cx.quente()) return;
+    if (F) {
+      // O LIMITE: por relógio, nunca se espera mais do que isto por um plano; depois monta-se o que falta de uma vez, sem esperar pela placa, e a cena segue com o que houver pronto
+      const espera = F.i < 0 || !!F.quer || F.t > (F.planos[F.i]?.dur ?? Infinity);
+      if (!espera) desde = 0;
+      else if (!desde) desde = agoraMs;
+      if (obra) obra.pressa = espera && agoraMs - desde > (F.i < 0 ? 3000 : 2500);
+      return trabalha(espera ? Math.max(16, quadro * 0.6) : Math.max(5, quadro * 0.25));
+    }
+    if (cx.mode !== 'play') return;
     const n = nome();
     if (n === NOMES7[3]) {
       fora = 0;
+      if (!cx.quente() && (frio += dt) < 10) return; // (o mundo ainda a preparar-se: deixa-se-lhe a placa, mas não para sempre)
       if (!obra) comecaObra();
       trabalha(Math.max(3, quadro * 0.15));
     } else if (obra && (fora += dt) > (n === NOMES7[2] ? 90 : 8)) larga(); // (foi-se embora: a memória volta)
@@ -298,6 +329,17 @@ export function createFinais(cx: FinaisCtx) {
     cx.fadeMat.color.setHex(cor);
     cx.fadeMat.opacity = k;
     cx.fadeQuad.visible = k > 0.002;
+  };
+  // um erro num plano não pára a cena: o tempo dele corre na mesma e vem o seguinte
+  let queixou = '';
+  const tenta = (f: () => void) => {
+    try {
+      f();
+    } catch (e) {
+      const onde = `${F?.id} ${F?.planos[F.i]?.nome}`;
+      if (queixou !== onde) console.error('[finais] um plano falhou:', onde, e); // i18n-ok
+      queixou = onde;
+    }
   };
   const entraNo = (i: number) => {
     const f = F!;
@@ -320,8 +362,8 @@ export function createFinais(cx: FinaisCtx) {
       cx.saveGame();
       cx.saveIn = Infinity;
     }
-    p.entra?.(f.q);
-    p.quadro?.(f.q);
+    tenta(() => p.entra?.(f.q));
+    tenta(() => p.quadro?.(f.q));
     depois();
   };
   const depois = () => {
@@ -391,7 +433,7 @@ export function createFinais(cx: FinaisCtx) {
       room: cx.curRoom,
       f: () => {
         if (!F || F.i < 0) return;
-        F.planos[F.i].sai?.(F.q);
+        tenta(() => F?.planos[F.i]?.sai?.(F.q));
         cx.sfx.final(id, 'pula', 1); // (o som do último plano, sem o que ficou para trás)
         vaiPara(F.planos.length - 1);
       },
@@ -437,12 +479,14 @@ export function createFinais(cx: FinaisCtx) {
     f.q.t = f.t;
     f.q.dt = dt;
     f.q.u = Math.min(1, f.t / p.dur);
-    if (p.palco) for (const r of f.montadas) if (naVista(r.group)) r.update(dt, t);
-    p.quadro?.(f.q);
+    tenta(() => {
+      if (p.palco) for (const r of f.montadas) if (naVista(r.group)) r.update(dt, t);
+      p.quadro?.(f.q);
+    });
     depois();
     if (f.t < p.dur) return;
     if (f.i + 1 < f.planos.length && !pronto(f.i + 1) && !obra?.falhou) return; // (aparelho muito lento: o plano dura mais um pouco)
-    p.sai?.(f.q);
+    tenta(() => p.sai?.(f.q));
     if (f.i + 1 < f.planos.length && pronto(f.i + 1)) return entraNo(f.i + 1);
     acaba();
   };
@@ -465,7 +509,7 @@ export function createFinais(cx: FinaisCtx) {
     comeca,
     prepara: (id: FimId) => void (F || prepara(id)),
     tick,
-    ativo: () => chamou,
+    ativo: () => chamou, // (com um final a correr, o mundo não volta a ver-se: boot.ts deixa de o preparar)
     noPalco: () => !!F && !!F.planos[F.i]?.palco, // (nenhuma sala precisa ser desenhada)
     // (testes) larga o final que corre, para começar outro na mesma página
     larga() {
@@ -476,14 +520,14 @@ export function createFinais(cx: FinaisCtx) {
       chamou = parado = false;
     },
     // (testes) onde está a cena, e saltar para um plano
-    estado: () => (F ? { id: F.id, i: F.i, plano: F.planos[F.i]?.nome ?? 'fim', t: +F.t.toFixed(2), planos: F.planos.map((p) => [p.nome, p.dur]) } : null),
+    estado: () => (F ? { id: F.id, i: F.i, plano: F.i < 0 ? 'prepara' : (F.planos[F.i]?.nome ?? 'fim'), t: +F.t.toFixed(2), planos: F.planos.map((p) => [p.nome, p.dur]) } : null),
     // (`ate`: e anda até aquele segundo dele, em passos de 1/20 s, sem desenhar; `para`: e fica ali, para a fotografia)
     vai: vaiPara,
     // (testes) o que o preparo gastou, em ms de trabalho, e o que pesa
     preparo() {
       if (!obra) return null;
       const p = pesa(obra.palco.grupo);
-      return { id: obra.id, acabou: !obra.passos, onde: obra.onde, prontos: obra.prontos, ms: Math.round(obra.ms), quadros: obra.quadros, maior: Math.round(obra.maior * 10) / 10, lentas: obra.lentas, malhasMB: +(p.malhas / 1e6).toFixed(2), imagensMB: +(p.imagens / 1e6).toFixed(2), grandes: [...p.texs].map((t) => t.image as { width: number; height: number }).map((i) => [i?.width ?? 0, i?.height ?? 0]).sort((a, b) => b[0] * b[1] - a[0] * a[1]).slice(0, 14).map((v) => v.join('x')), placa: { ...cx.renderer.info.memory, programas: cx.renderer.info.programs?.length } };
+      return { id: obra.id, acabou: !obra.passos, faltam: aq.faltam(), pressa: obra.pressa, falhou: obra.falhou, faz: agora.faz, onde: obra.onde, prontos: obra.prontos, ms: Math.round(obra.ms), quadros: obra.quadros, maior: Math.round(obra.maior * 10) / 10, lentas: obra.lentas, malhasMB: +(p.malhas / 1e6).toFixed(2), imagensMB: +(p.imagens / 1e6).toFixed(2), grandes: [...p.texs].map((t) => t.image as { width: number; height: number }).map((i) => [i?.width ?? 0, i?.height ?? 0]).sort((a, b) => b[0] * b[1] - a[0] * a[1]).slice(0, 14).map((v) => v.join('x')), placa: { ...cx.renderer.info.memory, programas: cx.renderer.info.programs?.length } };
     },
     // as luzes do palco para o motor (com ele à vista, só elas); `ja` = um corte: trocam de lugar neste quadro
     luzes() {

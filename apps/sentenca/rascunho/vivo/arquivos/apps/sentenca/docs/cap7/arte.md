@@ -89,7 +89,8 @@ mesma conta nas duas salas, `brancoEm`), 0,9 s de branco, o escuro, e a luz que 
 mexer nas peças não precisa de refazer caixas à mão. O braseiro está num nicho do muro do poente, fora da linha entre a porta e a boca da ida.
 
 **«A Parede Lisa»** (`rooms/c7paredeArte.ts`). A pedra lisa e mais nada: dois muros altos, o chão gasto no meio, e ao fundo a parede em que se escreve, que acaba aos 3,1 m numa mureta com ela atrás. O
-enquadramento, a pedra e a paleta (64) são os do plano dos finais, que começa aqui. A luz vem da entrada, pelas costas: a sombra dele cai na pedra em que ele escreve. *A casa vazia* é a mesma pedra, com o
+enquadramento, a pedra e a paleta (64) são os do plano dos finais, que começa aqui. A luz vem da entrada, pelas costas: a sombra dele cai na pedra em que ele escreve; outra, fraca, desce do alto pela pedra e morre para os lados.
+A mureta tem beiral de três degraus e a sombra dele, e o chão devolve um pouco da parede. O cubo claro que mostra onde o dado vai pousar não aparece nas três salas (`Room.semMira`): na pedra lisa parecia uma mancha. *A casa vazia* é a mesma pedra, com o
 quadrado e as nove covinhas riscados fino (`pedraDaCasa`). *O giz* é branco-frio nesta sala (`ctx.chalk.tinta`); o que a parede lê fica dourado, símbolo a símbolo, a frase incluída, e cai em pó branco: igual para
 tudo o que se escreva. *Os montinhos* são pó de giz (`monteDePo`), iguais em tudo menos no acaso.
 

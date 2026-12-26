@@ -6,7 +6,7 @@ import { C7_FINS } from '../../story/c7textos';
 import { fazQuedaDoPano } from './manto';
 import { acaso, clarao, entre, fazChave, fazDado, fazPo, fazRisco, limita, macio, passa, pisca, V } from './base';
 import { AR_MANHA, lugarFora } from './fora';
-import { AR, FRASE_Y, gizNaMao, lugarJuiz, lugarParede, MURETA, poeFrase } from './lugares';
+import { AR, BEIRAL, FRASE_Y, gizNaMao, lugarJuiz, lugarParede, MURETA, poeFrase } from './lugares';
 import { fazSubida } from './subida';
 
 const T = C7_FINS.nao;
@@ -14,7 +14,7 @@ const T = C7_FINS.nao;
 const final: Final = function* (_cx, palco) {
   const J = yield* palco.comum('juiz', () => lugarJuiz(palco));
   const P = yield* palco.comum('parede', () => lugarParede(palco));
-  poeFrase(P, 'atravessar');
+  const { vaga } = poeFrase(P, 'atravessar');
   yield;
 
   // ── o risco na parede: da palavra dele, por cima da frase inteira, até o canto, e pela outra parede ──
@@ -22,8 +22,8 @@ const final: Final = function* (_cx, palco) {
   const n1 = V(1, 0, 0);
   const rp = fazRisco(
     [
-      { p: V(1.15, FRASE_Y - 0.05, 0.014), n: n0 },
-      { p: V(-1.4, FRASE_Y + 0.05, 0.014), n: n0 },
+      { p: V(vaga.x, FRASE_Y - 0.05, 0.022), n: n0 },
+      { p: V(-1.4, FRASE_Y + 0.05, 0.022), n: n0 },
       { p: V(-5.985, FRASE_Y + 0.42, 0.014), n: n0 },
       { p: V(-5.985, FRASE_Y + 0.42, 0.014), n: n1 },
       { p: V(-5.985, FRASE_Y + 1.15, 9), n: n1 },
@@ -57,7 +57,7 @@ const final: Final = function* (_cx, palco) {
   const chave = fazChave();
   P.c.g.add(chave);
   const O = palco.O;
-  const cai = fazQuedaDoPano(O.y + MURETA, O.z + 0.05, O.x + 0.15);
+  const cai = fazQuedaDoPano(O.y + MURETA, O.z + BEIRAL, O.x + 0.15);
   yield* chega(P.ela.ready);
   cai.liga(P.ela.group);
   palco.frio(P.ela.group); // (o pano dela passa a saber cair: outro programa)
@@ -287,7 +287,7 @@ const final: Final = function* (_cx, palco) {
         const t = q.t;
         poeEla(q, 10.5 + t);
         // cai (0,55 s de nada antes), bate, salta duas vezes e pára
-        const z = (u: number) => entre(0.12, 1.75, u);
+        const z = (u: number) => entre(BEIRAL + 0.07, 1.75, u);
         const T0 = 0.55;
         const T1 = T0 + Math.sqrt((2 * (MURETA - 0.05)) / 9.8);
         let y = MURETA;
