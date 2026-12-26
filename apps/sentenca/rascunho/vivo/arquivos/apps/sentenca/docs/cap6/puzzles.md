@@ -960,4 +960,18 @@ Os descansos a meio não se guardam.
 - A porta aberta à vista da entrada. A vaga vazia e a folha p23 ficam como estão.
 
 ### 18.8 O caminho de volta
-@@CAMINHO@@
+Andado com a tecla W, a passo (`verify_c6_gema4_jogo.mjs --so caminho`; tempo do jogo, sem se enganar no caminho; a correr é menos):
+
+| trecho | tempo |
+|---|---|
+| da s12 à s5, para trás: as sete portas passam-se, os degraus também | 37 s |
+| da s5 à cabine da Biblioteca (o elevador da cidade incluído) | 32 s |
+| a viagem na cabine | 14 s |
+| da Biblioteca ao Arquivo, pela porta nova e pela gaiola da s9 | 33 s |
+| **desde a s5; desde a s12** | **1 min 20 s; 2 min** |
+
+**Pendente: a porta nova do Átrio está fechada para quem chega pela cabine.** Só abre a quem vem do lado da s9, e não se guarda; a cabine monta a metade de novo. O último trecho mediu-se abrindo-a com `__bibNova`.
+Com ela fechada, vai-se a pé pelo capítulo 1 e pelo 2: 23 salas, 708 m em linha reta, 2,8 min no mínimo, por conta e não andado. O conserto é na Biblioteca, sala publicada, e espera autorização.
+
+**Também pendente, e já no jogo publicado:** as paredes das alas da Biblioteca (`biblioteca.ts`, a linha dos `[x0, z1, x1, z1 + 2]`) não têm altura e barram a passarela de cima. Da passarela não se volta à s9, e a porta alta do Arquivo
+só se passa pelo lado do fundo. Quem apanhou a gema não volta por onde veio.

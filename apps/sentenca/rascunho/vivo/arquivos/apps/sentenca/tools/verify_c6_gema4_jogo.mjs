@@ -69,8 +69,8 @@ async function abre({ q = '', meta = null, flags = COM, gems = [], tela = null, 
         await vai(x, -6.5, x, y, z);
         await page.waitForTimeout(300);
         await act();
-        foi = await ate((i) => window.__arquivo.state().frases[i] === 'cinza', i, 15000);
-        if (!foi) console.log(`  (o Fogo na ${i}: outra vez)`);
+        foi = (await ate((i) => window.__arquivo.state().frases[i] !== 'pe', i, 15000)) && (await ate((i) => window.__arquivo.state().frases[i] === 'cinza', i, 90000)); // (a arder já não se atira outra vez: o dado passava pelo lugar vazio e queimava a do lado)
+        if (!foi) console.log(`  (o Fogo na ${i}: outra vez; ficou ${JSON.stringify(await page.evaluate(() => { const s = window.__arquivo.state(); const q = window.__mdd.quiz().why; return [s.frases.map((f) => f[0]).join(''), q.dieState, q.talk, window.__mdd.nao().dado?.id ?? null, window.__mdd.meta().face]; }))})`);
       }
       if (!foi) return ok(false, `a tábua ${i} não ardeu`);
     }
@@ -121,7 +121,7 @@ const TRES = async (p) => {
   for (const [n, cinza, nao] of [[1, [1], 0], [2, [2, 3], 8], [3, [7], 0]]) {
     await p.queima(...cinza);
     await p.risca(nao);
-    ok(await p.laje(n), `descanso ${n}: a laje desce um entalhe`);
+    if (ok(await p.laje(n), `descanso ${n}: a laje desce um entalhe`)) { const u = (await p.st()).volta.descansos.at(-1); if (u.r !== nao) console.log('  (o descanso:', `${JSON.stringify(u)})`); }
     await p.recolhe();
   }
 };
@@ -204,13 +204,15 @@ if (quer('meio')) {
 }
 if (quer('salvo')) {
   console.log('── salvar e carregar ──');
+  // (o dado da mão pode estar noutra face: o jogo salvo começa com a 6)
   const i = await (async () => { const p = await abre({ q: LINK }); const n = await p.page.evaluate(() => window.__mdd.state().room); await p.cx.close(); return n; })();
   const p = await abre({ q: 'cap6=1&', meta: { room: i, roomName: SALA, x: 0, z: 0.5 } });
   ok((await p.st()).volta?.acordada === true, 'um jogo salvo na sala, com o NÃO: a volta está lá');
   await TRES(p);
   await p.queima(5, 6);
+  await p.page.evaluate(() => setInterval(() => { const v = window.__arquivo.state().volta; if (v.descansos.length === 4) window.__quatro = JSON.stringify(v.descansos); }, 50));
   await p.pesa(1);
-  ok(await p.ate(() => window.__arquivo.state().volta.aberta, null, 60000), 'aceite');
+  if (!ok(await p.ate(() => window.__arquivo.state().volta.aberta, null, 60000), 'aceite')) console.log('  os quatro:', await p.page.evaluate(() => window.__quatro));
   await p.recolhe();
   const salvaE = async () => {
     const at = await p.page.evaluate(() => window.__mdd.meta().at);

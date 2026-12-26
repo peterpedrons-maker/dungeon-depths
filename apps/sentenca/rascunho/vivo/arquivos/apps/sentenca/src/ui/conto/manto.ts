@@ -2,7 +2,6 @@
 // manto é o mesmo e a pessoa não. Aqui moram o PANO (tiras que pendem de uma linha, com peso, folga e chão: a conta faz-se uma vez por plano e guarda-se), o desenho dele (as pregas, a
 // barra cosida, o remendo), o CAPUZ, e a maneira de o vestir por cima da gente de gente.ts sem se ver onde um acaba e o outro começa. Não é o do Escrivão do jogo: o capuz é redondo, a
 // cor é de carvão, não há capa em V nem mangas em sino.
-import { hash } from '../../scene/chalkdraw';
 import { chapa, corpoSo, figura, tubo, type Corpo, type Forma, type Parte } from './gente';
 import { cl, HORA, mix, suave, type P2, type Pose, type Roupa, type VItem } from './vivo';
 
@@ -160,7 +159,7 @@ export interface Gola {
   larg?: number; // solto: metade da distância entre as mãos
   sy?: number; // solto: a altura das mãos
   sx?: number;
-  falta?: number; // a abertura à frente (radianos para cada lado; o manto que não fecha)
+  falta?: number; nuca?: number; // a abertura à frente (radianos para cada lado; o manto que não fecha)
 }
 export const gola = (g: Gola): { p: P2[]; z: number[] } => {
   const Y = (g.yaw * Math.PI) / 180;
@@ -174,7 +173,7 @@ export const gola = (g: Gola): { p: P2[]; z: number[] } => {
     const f = Math.PI + s * (Math.PI - d);
     const ax = g.rx * Math.sin(f) * Math.cos(Y) + g.rz * Math.cos(f) * Math.sin(Y);
     const az = g.rz * Math.cos(f) * Math.cos(Y) - g.rx * Math.sin(f) * Math.sin(Y);
-    const ay = -0.2 * g.rx * (1 - Math.abs(Math.sin(f))); // (à frente e atrás a gola sobe até o pescoço)
+    const ay = -(g.nuca ?? 0.2) * g.rx * (1 - Math.abs(Math.sin(f))); // (à frente e atrás a gola sobe até o pescoço)
     const bx = -s * (g.larg ?? g.rx);
     const by = 0.16 * (g.larg ?? 0) * (1 - s * s); // (esticado, o pano faz barriga)
     p.push([mix(g.x + ax * Math.cos(I) - ay * Math.sin(I), (g.sx ?? g.x) + bx, so), mix(g.y + ax * Math.sin(I) + ay * Math.cos(I), (g.sy ?? g.y) + by, so)]);
@@ -392,52 +391,6 @@ export const daGola = (pesc: P2, b: P2[]): P2[] => [[mix(pesc[0], b[0][0], 0.5),
 // as mangas vazias, penduradas do pano que ninguém veste
 export const mangasVazias = (T: P2[][], L: number, r: number): Parte[] => [1, TIRAS - 2].flatMap((i) => { const s = T[i][0][0] < T[(TIRAS - 1) / 2][0][0] ? -1 : 1; const q = [T[i][0], T[i][2], T[i][4], T[i][6]].map((p, k): P2 => [p[0] + s * r * [0, 0.35, 0.5, 0.45][k], p[1] + r * 0.7]); return manga(q, L, r * 0.86, [], { r0: 1 }); });
 
-// ══ O GIZ, E O QUE ELE ESCREVE ══ riscos miúdos que não são glifo nenhum: cada mão tem a sua letra. Um risco atrás do outro, com a hora de cada um; a ponta do giz anda por eles
-export interface Letra {
-  alt: number; // a altura dos riscos
-  vao: number;
-  inc: number; // inclinada (tan)
-  sobe: number; // a linha sobe (tan)
-  sd: number;
-}
-export interface Risco {
-  p: P2[];
-  t0: number;
-  t1: number;
-}
-export const escrita = (x: number, y: number, larg: number, L: Letra, ritmo = 6.2, t0 = 0): Risco[] => {
-  const o: Risco[] = [];
-  let a = 0;
-  let k = 0;
-  let resta = 3 + Math.floor(hash(L.sd, 1) * 4);
-  let t = t0;
-  while (a < larg) {
-    const h = hash(k * 7 + L.sd, L.sd * 3 + 5);
-    const g = hash(k * 11 + 2, L.sd + 9);
-    const H = L.alt * (0.55 + 0.6 * h);
-    const yb = y - a * L.sobe + (g - 0.5) * L.alt * 0.16;
-    const pt = (u: number, v: number): P2 => [x + a + u * L.vao + v * H * L.inc, yb - v * H];
-    const p: P2[] = g < 0.34 ? [pt(0.1, 1), pt(0.02, 0.05)] : g < 0.56 ? [pt(-0.05, 0.75), pt(0.2, 0.05), pt(0.62, 0.55)] : g < 0.74 ? [pt(0.45, 0.95), pt(0, 0.5), pt(0.1, 0), pt(0.5, 0.12)] : g < 0.88 ? [pt(-0.1, 0.42), pt(0.6, 0.5)] : [pt(0, 1.12), pt(0.12, 0), pt(0.42, -0.24)];
-    const d = (0.55 + 0.5 * h) / ritmo;
-    o.push({ p, t0: t, t1: t + d });
-    t += d * 1.35;
-    a += L.vao * (0.72 + 0.5 * h);
-    k++;
-    if (--resta <= 0) { a += L.vao * 1.05; t += 0.5 / ritmo; resta = 2 + Math.floor(hash(k, L.sd + 3) * 5); }
-  }
-  return o;
-};
-const ao = (p: P2[], u: number): P2 => { const l = p.slice(1).map((q, i) => Math.hypot(q[0] - p[i][0], q[1] - p[i][1])); let d = l.reduce((a, b) => a + b, 0) * u; for (let i = 0; i < l.length; i++) { if (d <= l[i]) return [mix(p[i][0], p[i + 1][0], d / l[i]), mix(p[i][1], p[i + 1][1], d / l[i])]; d -= l[i]; } return p[p.length - 1]; };
-// o que já está escrito ao fim de `t`, e onde vai a ponta do giz
-export const escrito = (rs: Risco[], t: number, e = 0.32, tom = 2): VItem[] => rs.filter((r) => t > r.t0).map((r): VItem => { const u = cl((t - r.t0) / (r.t1 - r.t0)); return { p: u >= 1 ? r.p : [r.p[0], ...r.p.slice(1, -1).filter((_, i) => (i + 1) / (r.p.length - 1) < u), ao(r.p, u)], c: r.p.length > 2, e, t: tom }; });
-export const ponta = (rs: Risco[], t: number): P2 => {
-  let k = 0;
-  while (k < rs.length - 1 && t > rs[k].t1) k++;
-  const r = rs[k];
-  if (t >= r.t0 || k === 0) return ao(r.p, suave((t - r.t0) / (r.t1 - r.t0)));
-  const a = rs[k - 1].p[rs[k - 1].p.length - 1];
-  const u = suave((t - rs[k - 1].t1) / (r.t0 - rs[k - 1].t1));
-  return [mix(a[0], r.p[0][0], u), mix(a[1], r.p[0][1], u)];
-};
+// ══ O GIZ ══ (o que ele escreve: parede5.ts)
 // o giz entre os dedos: um toco claro, da palma à ponta
 export const giz = (a: P2, b: P2, e: number): VItem[] => [{ p: [a, b], apaga: true, e: e * 1.9, reto: true }, { p: [a, b], e, t: 3, reto: true }];

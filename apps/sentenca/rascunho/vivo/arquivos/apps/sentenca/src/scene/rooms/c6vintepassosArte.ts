@@ -72,7 +72,7 @@ export function comecaS15(S: SalaS15) {
     U,
     uFe,
     uPo,
-    perto: { pars: LUZ, uniforms: { uFe, uPo } },
+    perto: { pars: LUZ, uniforms: { uFe, uPo }, porta: new THREE.Vector4(S.mundo.entrada.x, S.patamar.y, 1.05, 2.75) },
     rocha: pedra6(U, { ...b, tom: 0.7, amb: 0.05 }),
     clara: pedra6(U, { ...b, tom: 1, amb: 0.09 }),
     parede: pedra6(U, { ...b, geo: true, tom: 0.9, amb: 0.1, veios: { v: new THREE.Vector2(-9, -8), k: 0.35, raro: 0.6 } }),
@@ -82,7 +82,7 @@ export function comecaS15(S: SalaS15) {
     ferro: pedra6(U, { ...b, geo: true, tom: 0.62, liso: 0.8, amb: 0.1 }),
     fundo: pedra6(U, { ...b, tom: 0.16, liso: 0.9, amb: 0.05 }), // (o ferro da porta: o mais escuro, atrás das pedras)
     tipo: pedra6(U, { ...b, geo: true, tom: 1.75, liso: 0.9, amb: 1.05, teto: 0.41, relevo: 0.05, extra: 'if (abs(N6.x) > 0.6) alb6 *= 0.4;' }), // as sete pedras
-    altar: pedra6(U, { ...b, tom: 1.5, liso: 0.8, amb: 0.36, teto: 0.42 }),
+    altar: pedra6(U, { ...b, tom: 1.5, liso: 0.95, amb: 0.5, teto: 0.42 }),
     anda(kit: Kit) {
       U.anda(kit);
     },
@@ -402,7 +402,7 @@ export function altarS15(os: THREE.Object3D[], A: ArteS15) {
       else if (m.material.blending === THREE.AdditiveBlending) {
         const c = (m.material as THREE.MeshBasicMaterial).color;
         c?.setScalar?.(Math.max(c.r, c.g, c.b));
-      } else if (!m.renderOrder) emCinza(m.material, 1.2); // (o nicho e a rachadura; a escrita do tampo, não)
+      } else if (m.renderOrder !== 1) emCinza(m.material, 1.2); // (o nicho e a rachadura; a escrita do tampo, não)
     });
 }
 

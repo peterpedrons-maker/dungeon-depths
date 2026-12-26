@@ -65,7 +65,7 @@ Variam só tábuas equivalentes; a forma é uma só. A armadilha está no 2º de
 
 ## 6. O caminho de volta
 s5 «Retrato», o elevador da cidade → a cidade → o elevador da Biblioteca (um dos dois cruzamentos permitidos) → o Átrio → a gaiola da s9 → a passarela alta → o Arquivo.
-**Cerca de 3 min desde a s5 e 4 a 5 desde a s12**, por conta sobre a planta; ninguém o andou. Falta confirmar que as portas da s12 à s5 se passam para trás.
+**Andado: 1 min 20 s desde a s5 e 2 min desde a s12**, se a porta nova do Átrio estiver aberta. Hoje está fechada para quem chega pela cabine: `puzzles.md` §18.8. As portas da s12 à s5 passam-se todas para trás.
 Depois da s12 o jogo só desce, por isso nada na s13 à s15 pode lembrar esta gema.
 
 ## 7. A prova

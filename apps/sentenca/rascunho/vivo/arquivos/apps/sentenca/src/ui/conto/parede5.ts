@@ -118,13 +118,15 @@ export const ponta5 = (T: Texto5, t: number): P2 => {
   }
   return ant ? noMuro(ant.g, ant.r.p[ant.r.p.length - 1]) : [0, 0];
 };
+// por onde anda o corpo de quem escreve: atrás da mão, devagar (a média de meio segundo para cada lado)
+export const atras5 = (T: Texto5, t: number): number => { let s = 0; for (let k = -4; k <= 4; k++) s += ponta5(T, t + k * 0.14)[0]; return s / 9; };
 // (o giz está encostado à pedra?)
 export const risca5 = (T: Texto5, t: number): boolean => T.gs.some((g) => g.tr.some((r) => t >= r.t0 && t < r.t1));
 
 // ══ AS JUNTAS DAS PEDRAS ══ nenhuma corta um glifo: a junta em pé vai para o vão mais próximo entre as letras que estão naquela fiada
 export const desviaJuntas = (T: Texto5) => (ya: number, yb: number, x: number): number => {
   const gs = T.gs.filter((g) => g.y + FORMA * g.u * g.L.ay > ya && g.y - FORMA * g.u * g.L.ay < yb);
-  const mal = (q: number) => gs.reduce((s, g) => { const f = 0.35 + Math.abs(FORMA * g.L.inc * g.L.ay * g.u); return s + (q > g.a - f && q < g.b + f ? 1 : 0); }, 0);
+  const mal = (q: number) => gs.reduce((s, g) => { const f = 0.35 + Math.abs(FORMA * g.L.inc * g.L.ay * g.u); return s + (q > g.a && q < g.b ? 1 + (4 * Math.min(q - g.a, g.b - q)) / (g.b - g.a) : q > g.a - f && q < g.b + f ? 0.3 : 0); }, 0); // (quando não há vão nenhum: antes encostada a um glifo do que pelo meio dele)
   let melhor = x;
   let m = mal(x);
   for (let d = 0.3; d < 9 && m; d += 0.3) for (const q of [x - d, x + d]) { const v = mal(q); if (v < m) { m = v; melhor = q; } }

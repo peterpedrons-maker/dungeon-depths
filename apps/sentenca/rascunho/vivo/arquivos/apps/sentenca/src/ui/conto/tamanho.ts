@@ -229,7 +229,7 @@ export const pano4 = simula({
 });
 const cam4 = (t: number): Cam => { const u = de(t, 2.95, 4.1); return { z: mix(1.02, 1.62, u), x: mix(57, 68, u) + 1.5 * de(t, 4.6, 6.4), y: mix(24.5, 19.4, u) }; };
 // o que o 1º deixou escrito, na letra dele; acaba em «voce ver ninguem», ao pé do banco
-const TEXTO4 = pagina(0, -14, [48, 46.5, 47.5, 48.6], [9.2, 14.1, 19.6, 24.5], H4);
+export const TEXTO4 = pagina(0, -14, [48, 46.5, 47.5, 48.6], [9.2, 14.1, 19.6, 24.5], H4);
 const fundo4 = (): VItem[] => [...pedra(-12, 134, -14, 48, 10.4, 5, luz4, desviaJuntas(TEXTO4)), ...lajes(-12, 134, 48, 62, 40, (x, y) => cl(1.2 - 0.95 * Math.hypot((x - 14) / 26, (y - 54) / 7)) + 0.12 * luz4(x, 40))];
 
 export const vesteOManto = (t: number, passo: number): VCena => {

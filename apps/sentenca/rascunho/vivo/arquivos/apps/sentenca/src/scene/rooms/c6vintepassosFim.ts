@@ -6,6 +6,8 @@ import * as THREE from 'three';
 import type { CorridorDress } from '../connector';
 import type { Kit } from '../kit';
 import type { Box, Rect } from '../types';
+import { fxDim } from '../fx';
+import { rng } from '../fundo';
 import { FIADA, folhaDaParede, fraseDaFileira } from './c6parede';
 import { enfeite, Luz6, pedra6 } from './c6arte';
 import { Malha } from './c5quasesemsomArte';
@@ -141,7 +143,7 @@ export function osVinteLances(kit: Kit, S: SalaEscada, A: ArteS15) {
   const gP = M.geo();
   gP.setAttribute('aK', new THREE.Float32BufferAttribute(kk, 1));
   gP.setAttribute('aSai', new THREE.Float32BufferAttribute(dd, 3));
-  const pedra = new THREE.Mesh(gP, poe(pedra6(A.U, { geo: true, luz: 0, alto: [30, 60], tom: 1.15, amb: 0.13 })));
+  const pedra = new THREE.Mesh(gP, poe(pedra6(A.U, { geo: true, luz: 0, alto: [30, 60], tom: 1.15, amb: 0.3 })));
   const gL = geo(letras.pos, letras.kk, letras.dd);
   gL.setAttribute('uv', new THREE.Float32BufferAttribute(letras.uv, 2));
   const tinta = new THREE.Mesh(gL, poe(new THREE.MeshBasicMaterial({ alphaMap: F.t, color: 0xf2eee4, transparent: true, alphaTest: 0.3, depthWrite: false })));
@@ -150,8 +152,55 @@ export function osVinteLances(kit: Kit, S: SalaEscada, A: ArteS15) {
     m.visible = false;
     kit.group.add(m);
   }
+  // O PÓ de cada fileira que sai: cai da junta dela, e assenta (um desenho, e só enquanto há pó no ar)
+  const uPk = { value: 0 };
+  const r = rng(9160);
+  const gr: number[] = [];
+  const gk: number[] = [];
+  const ga: number[] = [];
+  for (const T of S.tramos)
+    T.lances.forEach((k, i) => {
+      const s = Math.sign(T.fora - T.dentro);
+      for (let j = 0; j < 14; j++) {
+        const u = T.de + T.dir * (i + r()) * S.corre;
+        const d = T.dentro + s * (0.3 + r() * (Math.abs(T.fora - T.dentro) - 0.2));
+        const y = (k - 1) * FIADA - 0.1 + (r() < 0.4 ? FIADA : 0);
+        gr.push(...(T.eixo === 'x' ? [u, y, d] : [d, y, u]));
+        gk.push(k);
+        ga.push(r());
+      }
+    });
+  const gG = new THREE.BufferGeometry();
+  gG.setAttribute('position', new THREE.Float32BufferAttribute(gr, 3));
+  gG.setAttribute('aK', new THREE.Float32BufferAttribute(gk, 1));
+  gG.setAttribute('aR', new THREE.Float32BufferAttribute(ga, 1));
+  const po = new THREE.Points(
+    gG,
+    new THREE.ShaderMaterial({
+      uniforms: { uPk, uDim: fxDim },
+      transparent: true,
+      depthWrite: false,
+      vertexShader: `attribute float aK; attribute float aR; uniform float uPk; varying float vA; void main(){
+        float u = (uPk - aK + 0.4 - aR * 0.5) * 0.4; // (s)
+        vA = u < 0.0 ? 0.0 : smoothstep(1.7, 0.5, u) * (0.45 + 0.5 * aR);
+        vec3 p = position; p.y -= max(u, 0.0) * max(u, 0.0) * (0.5 + 1.1 * aR); p.xz += (vec2(fract(aR * 17.0), fract(aR * 31.0)) - 0.5) * 0.3 * max(u, 0.0);
+        gl_PointSize = aR > 0.72 ? 2.0 : 1.0; gl_Position = vA > 0.0 ? projectionMatrix * modelViewMatrix * vec4(p, 1.0) : vec4(0.0, 0.0, 2.0, 1.0); }`,
+      fragmentShader: 'uniform float uDim; varying float vA; void main(){ gl_FragColor = vec4(vec3(0.5) * uDim, vA); }',
+    }),
+  );
+  po.frustumCulled = false;
+  po.visible = false;
+  kit.group.add(enfeite(po));
+  const assentou = S.n + 7;
+  const tick = (dt: number) => {
+    if (fora <= 0 || uPk.value >= assentou) return void (po.visible = false);
+    uPk.value = fora < S.n ? fora : Math.min(assentou, Math.max(uPk.value, S.n - 2) + dt / 0.4);
+    po.visible = true;
+  };
   let fora = 0; // quantos já saíram (inteiros; a fração está a sair)
-  const poeFora = (k: number) => {
+  // (`feito`: num jogo carregado, sem pó)
+  const poeFora = (k: number, feito = false) => {
+    uPk.value = feito ? assentou : k <= 0 ? 0 : uPk.value;
     fora = k;
     uK.value = k;
     pedra.visible = tinta.visible = k > 0;
@@ -165,6 +214,7 @@ export function osVinteLances(kit: Kit, S: SalaEscada, A: ArteS15) {
     boxes: caixas.map((c) => c.b),
     lances,
     poeFora,
+    tick,
     fora: () => fora,
     // o piso em cima dos lances (null = nenhum): o mais alto a que um passo chega
     piso(x: number, z: number, pes: number): Piso | null {

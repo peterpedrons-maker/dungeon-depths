@@ -10,8 +10,8 @@ const W = +(process.env.LARG ?? 640), H = +(process.env.ALT ?? 360);
 const planos = h === 'pro' ? M.PLANOS : h === '5' ? M.F5 : M.CONTOS[h].planos;
 const tela = M.makeTela(); tela.resize(W, H);
 const png = (f) => execFileSync('convert', ['-size', `${W}x${H}`, '-depth', '8', 'rgba:-', '-scale', `${(+(process.env.ESC ?? 1)) * 100}%`, f], { input: Buffer.from(ctx.ult.data.buffer), maxBuffer: 1e9 });
-const fs_ = []; const dir = saida.endsWith('/') ? saida : fs.mkdtempSync('/tmp/claude-0/s/744101831698/scratchpad/filme5/q-') + '/'; fs.mkdirSync(dir, { recursive: true });
+const fs_ = []; const dir = saida.endsWith('/') ? saida : execFileSync('bash', ['/tmp/claude-0/s/744101831698/scratchpad/filme5/nova.sh']).toString().trim() + '/'; fs.mkdirSync(dir, { recursive: true });
 for (const x of ps) { const [k, ts] = x.split('@'); const n = planos.findIndex((p, i) => (p.nr ?? i + 1) === +k);
   for (const t of ts.split(',').map(Number)) { const t0 = performance.now(); const passo = Math.floor(t * 12 + 1e-6); tela.pinta(planos[n].f(t, passo), passo); const ms = performance.now() - t0; if (process.env.MS) console.log(k, t, ms.toFixed(0) + ' ms');
     const f = `${dir}p${String(k).padStart(2, '0')}_${t.toFixed(2)}.png`; png(f); fs_.push(f); } }
-if (!saida.endsWith('/')) { execFileSync('montage', [...fs_, '-tile', `${process.env.COL ?? 2}x`, '-filter', 'point', '-geometry', '+4+4', '-background', '#222', saida]); fs.rmSync(dir, { recursive: true }); }
+if (!saida.endsWith('/')) { execFileSync('montage', [...fs_, '-tile', `${process.env.COL ?? 2}x`, '-filter', 'point', '-geometry', '+4+4', '-background', '#222', saida]); }

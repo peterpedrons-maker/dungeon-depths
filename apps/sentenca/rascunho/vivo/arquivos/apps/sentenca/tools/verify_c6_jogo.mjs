@@ -1491,7 +1491,7 @@ async function passocurto() {
       await p.evaluate((i) => window.__mdd.placeIn(i, 0.3, -11, 0, 0, 0), i);
       ok(await a(() => window.__c6passo().f === 'lado', null, 120000) && (await fase(p)).alvo === 1, 's14: o jogador afasta-se, e ele segue para a parede livre');
     } else {
-      ok(await a((q) => window.__c6passo().f === q, quer, 120000), `s14: ${diz}`);
+      ok(await a((q) => window.__c6passo().f === q, quer, 300000), `s14: ${diz}`); // (num computador cheio, os primeiros 6 s de jogo já levaram 112 s de relógio)
       if (quer === 'lado') ok((await fase(p)).alvo === 1, 's14: (à outra parede: o jogador estava no lugar dele)');
     }
     await cx.close();

@@ -137,12 +137,14 @@ export function makeVoltaArquivo(o: VoltaDeps): VoltaArquivo {
 
   // ══ O QUE SE TOCA ══
   const caixaCheia: Box = { min: V(L.x - PX - 0.13, 0, ZL - L.grossa / 2 - 0.02), max: V(L.x + PX + 0.13, 4.2, Z) };
-  const caixas: Box[] = Array.from({ length: 5 }, () => ({ min: V(0, -50, 0), max: V(0, -50, 0) }));
+  const caixas: Box[] = Array.from({ length: 7 }, () => ({ min: V(0, -50, 0), max: V(0, -50, 0) }));
+  const frente = Z - (L.folga + L.grossa + 0.2); // (os trilhos saem um palmo à frente da laje)
   const poeCaixas = () => {
     const some = (b: Box) => (b.min.set(0, -50, 0), b.max.set(0, -50, 0));
     caixas.forEach(some);
     if (!g.visible) return;
     const { min, max } = caixaCheia;
+    [-1, 1].forEach((s, k) => (caixas[5 + k].min.set(L.x + s * PX - 0.13, 0, frente), caixas[5 + k].max.set(L.x + s * PX + 0.13, 3, Z)));
     if (!aberta) return void (caixas[0].min.copy(min), caixas[0].max.copy(max));
     const [jx, jy] = L.vao;
     const q = [[min.x, min.y, L.x - jx, max.y], [L.x + jx, min.y, max.x, max.y], [L.x - jx, min.y, L.x + jx, L.nicho - jy], [L.x - jx, L.nicho + jy, L.x + jx, max.y]];
@@ -381,7 +383,7 @@ export function makeVoltaArquivo(o: VoltaDeps): VoltaArquivo {
     },
     riscaveis: () => (acordada ? riscs : []),
     boxes: caixas,
-    rects: () => (g.visible ? [[caixaCheia.min.x, caixaCheia.min.z, caixaCheia.max.x, Z]] : []),
+    rects: () => (g.visible ? [[caixaCheia.min.x, frente, caixaCheia.max.x, Z]] : []),
     interactables: [{ ...niche.interactable, enabled: () => aberta && !vista && tampaFora() && niche.interactable.enabled() }],
     estado: () => ({ acordada, aberta, vista, naHora, entalhes: ds.length, laje: +laK.toFixed(2), descansos: ds, julga: +julga.toFixed(2), tampa: tampaFora() }),
   };

@@ -63,6 +63,7 @@ type Quad = (p: THREE.Vector3[], luz: number | number[], tom: number, pe?: numbe
 export interface DePerto {
   pars: string; // GLSL: `float luz15(vec3 P, vec3 N)`
   uniforms: Record<string, { value: unknown }>;
+  porta: THREE.Vector4; // a da entrada, no plano z = 0: o meio em x, o pé, a meia largura e a altura
 }
 export function paredeEscrita(panos: Pano[], o: { some?: [number, number]; escuro?: [number, number]; ar?: boolean; mais?: (q: Quad) => void; perto?: DePerto } = {}) {
   const F = folhaDaParede();
@@ -157,15 +158,20 @@ export function paredeEscrita(panos: Pano[], o: { some?: [number, number]; escur
 function talhada(uAt: THREE.Texture, L: DePerto) {
   const e = ((0.024 / LETRA) * ((CEL - 14) / CEL)) / 8; // (a meia largura do sulco, na folha)
   return new THREE.ShaderMaterial({
-    uniforms: { uAt: { value: uAt }, uTx: { value: texturaFolhas() }, uDim: fxDim, ...L.uniforms },
+    uniforms: { uAt: { value: uAt }, uTx: { value: texturaFolhas() }, uDim: fxDim, uPorta: { value: L.porta }, ...L.uniforms },
     side: THREE.DoubleSide,
     vertexShader: 'attribute vec4 aD; varying vec4 vD; varying vec2 vU; varying vec3 vP; varying vec3 vO; void main(){ vD = aD; vU = uv; vP = position; vO = (inverse(modelViewMatrix) * vec4(0.0, 0.0, 0.0, 1.0)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: /* glsl */ `
-      uniform sampler2D uAt; uniform sampler2D uTx; uniform float uDim; varying vec4 vD; varying vec2 vU; varying vec3 vP; varying vec3 vO;
+      uniform sampler2D uAt; uniform sampler2D uTx; uniform float uDim; uniform vec4 uPorta; varying vec4 vD; varying vec2 vU; varying vec3 vP; varying vec3 vO;
       ${L.pars}
       float h7(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
       float n7(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h7(i), h7(i + vec2(1.0, 0.0)), f.x), mix(h7(i + vec2(0.0, 1.0)), h7(i + 1.0), f.x), f.y); }
       void main(){
+        // (vista da s14: só o que a porta da entrada deixa ver. O resto está atrás da parede de lá, e um topo de fileira visto de raspão ainda punha um ponto por cima dela)
+        if (vO.z > 0.3 && vO.y < 6.0) {
+          vec2 Q = mix(vO.xy, vP.xy, vO.z / (vO.z - vP.z)) - uPorta.xy;
+          if (abs(Q.x) > uPorta.z || Q.y < -0.1 || Q.y > uPorta.w) discard;
+        }
         vec3 N = normalize(cross(dFdx(vP), dFdy(vP)));
         vec3 V = vO - vP;
         float longe = length(V);

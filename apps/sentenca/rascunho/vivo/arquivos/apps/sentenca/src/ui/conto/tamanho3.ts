@@ -6,8 +6,7 @@ import { poDeGiz } from './perguntar';
 import { abasDoManto, bloco, cabecao, capuz, cotovelo, giz, gola, manga, simula, TIRAS, type Gola } from './manto';
 import { PAREDE5 } from '../../story/c6contador';
 import { aoLongo, desviaJuntas, LETRAS, naParede, pagina, pedaco, ponta5, umaFrase } from './parede5';
-import { cam, MANGA, pano4, pedra, type Cam } from './tamanho';
-import { pano9 } from './tamanho2';
+import { cam, MANGA, pedra, type Cam } from './tamanho';
 import { camada, cl, de, mix, roda, suave, type P2, type VCena, type VItem } from './vivo';
 
 export const T14 = { entra: 0.7, para: 3.7, braco: 4.4, chega: 6.1, cala: 6.3, preto: 7.0 };
@@ -25,17 +24,9 @@ const quando = (t: number) => Math.min(t, T14.cala);
 // o corpo respira e acompanha o braço, com peso
 const meneio = (t: number) => { const u = quando(t); return { dx: 0.5 * Math.sin(u * 1.5) * vivo14(t) + 0.05 * (ponta5(NOVA, u)[0] - 86), dy: 0.45 * Math.sin(u * 2.1) * vivo14(t) }; };
 const gola14 = (t: number): Gola => { const m = meneio(t); return { x: X + m.dx, y: 30.5 + m.dy, rx: 21, rz: 9, yaw: 180, inc: 1.2 * Math.sin(quando(t) * 1.5) * vivo14(t), falta: 0.9 }; };
-const pano14 = simula({ pecas: [{ n: TIRAS, L: Array(TIRAS).fill(52), barra: 2, roda: 1.16 }], T: 7.6, antes: 1, ancora: (t) => [gola(gola14(Math.max(0, t))).p], chao: () => 200, sopra: (t, x) => 50 * Math.sin(t * 1.9 + x * 0.12) * vivo14(t) });
-// O PANO FEITO ANTES DA HORA: a conta do manto (4, 9 e 14) não pode cair toda no primeiro quadro de um plano. O filme chama isto a cada quadro dos planos anteriores, com os
-// milésimos que lhe sobram (4 bastam); devolve `true` quando já não há nada a fazer. Se ninguém o chamar, o pano faz-se à mesma, só até ao instante pedido.
-export const adiantaPanos = (ms = 4): boolean => {
-  const fim = performance.now() + ms;
-  for (const p of [pano4, pano9, pano14]) if (!p.adianta(Math.max(0, fim - performance.now()))) return false;
-  return true;
-};
-
+export const pano14 = simula({ pecas: [{ n: TIRAS, L: Array(TIRAS).fill(52), barra: 2, roda: 1.16 }], T: 7.6, antes: 1, ancora: (t) => [gola(gola14(Math.max(0, t))).p], chao: () => 200, sopra: (t, x) => 50 * Math.sin(t * 1.9 + x * 0.12) * vivo14(t) });
 // A MÃO, de costas para nós: a palma e os dedos, na mesma massa do braço. `ds` = quanto cada um está aberto (o indicador, o médio, o anelar, o mindinho, o polegar)
-const mao = (p: P2, ang: number, s: number, lado: number, ds: number[]): { fs: Forma[]; dep: VItem[] } => {
+export const mao = (p: P2, ang: number, s: number, lado: number, ds: number[]): { fs: Forma[]; dep: VItem[] } => {
   const a = (ang * Math.PI) / 180;
   const u: P2 = [Math.sin(a), -Math.cos(a)];
   const n: P2 = [-u[1] * lado, u[0] * lado];

@@ -22,7 +22,7 @@ import { anda, calada, julga, novaFila, ouve, par, troca, type Fila } from '../v
 import { makeAltarEco } from './c2altareco';
 import { solido } from './c4kit';
 import { corredor6, emCinza, noQuadro, pecasEmCinza } from './c6arte';
-import { semCostas } from './c6corte';
+import { pelaPorta, semCostas } from './c6corte';
 import { fogo6 } from './c6fogo';
 import { comeca6, TEMA6 } from './c6kit';
 import { FIADA, fraseDaFileira, paredeEscrita } from './c6parede';
@@ -592,7 +592,7 @@ export function buildC6VintePassos(ctx: Ctx): Room {
     ctx.milestone('cap6'); // (quem carregar daqui em diante encontra tudo aberto)
   };
   const tudoFora = () => {
-    lances.poeFora(SALA.lances.n);
+    lances.poeFora(SALA.lances.n, true);
     abriu = true;
     poePortas(1);
   };
@@ -671,8 +671,11 @@ export function buildC6VintePassos(ctx: Ctx): Room {
   const estado = () => ({ porta: porta.join(' '), lamparina: fogo.aceso(), d2: arco2Agora.join(' '), estela: estelaAgora.join(' '), resolvida: solved });
   poeFolha(0);
   poePortas(0);
+  // (vista da s14, pela porta da entrada: só as peças que essa porta deixa ver)
+  const daS14 = pelaPorta(kit, { eixo: 'z', c: Z1, m: SALA.mundo.entrada.x, y: PY, dir: -1 }, () => false);
   if (import.meta.env.DEV)
     (globalThis as Record<string, unknown>).__c6vinte = () => ({
+      poeFecho: (k: number, a: number) => (poeFolha(1), lances.poeFora(k), poePortas(a)), // (só para as fotos do fecho)
       ...estado(), p, fila: fila.itens.length + (fila.agora ? 1 : 0), agora: fila.agora?.tipo ?? null, presas: presas(), rastro: rastro(), laje, desce, altar: altar.debug(), fora: lances.fora(), abre, cena, cartaoT, piso: !!lances.piso(ctx.player.pos.x, ctx.player.pos.z, ctx.feetY()), SALA,
     });
 
@@ -748,6 +751,8 @@ export function buildC6VintePassos(ctx: Ctx): Room {
     update(dt, t) {
       kit.tick(dt, t);
       A.anda(kit);
+      lances.tick(dt);
+      daS14(ctx.aim().o, ctx.here() || ctx.aim().o.z < 0.6);
       costas(ctx.aim().o); // (a escrita de costas para quem olha não se desenha)
       bras.update(t);
       if (ctx.dark() <= 0 && fogo.toque()) ctx.sfx('cap6', 'folhaAcende_1', meioDa('d1'), 1.2); // (a pedra escrita estala ao aquecer)
