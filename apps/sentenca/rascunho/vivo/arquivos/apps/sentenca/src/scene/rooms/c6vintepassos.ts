@@ -7,6 +7,7 @@
 // O JULGAMENTO: voltar à laje da entrada. Ela cede um dedo, e a porta responde: igual ao começo, nada; certa, abre; outra coisa, a recusa.
 // DEPOIS DA PORTA: o altar, que não dá nada; os vinte lances (c6vintepassosFim.ts), a volta à s1, a porta da luz, o cartão. Forma simples do enigmista: a arte é do cenógrafo;
 // os textos, do narrador; os sons próprios, do sonoplasta (a música dele entra por `ctx.musicaDoAltar`).
+import { CAP7 } from '../plan';
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
 import { floorPlane, ST } from '../arch';
@@ -656,6 +657,29 @@ export function buildC6VintePassos(ctx: Ctx): Room {
     },
   ];
 
+  // ══ LER A PORTA DE LONGE ══ parado, com a mira na porta, o campo fecha meio segundo, e só o que faltar para a pedra mais longe ter LE.alto pontos de altura
+  // (no celular, do 2º lance, tinha uns 10). Ao andar, ou com a mira fora dela, volta. A mira e o alcance não mudam: só o campo (`Room.campo`)
+  const LE = { alto: 16.5, parado: 0.12, fecha: 0.5, volta: 0.3, minimo: 38, folga: 0.5, solta: 1 };
+  const lendo = { k: 0, fov: 0, quieto: 0, em: V(0, 0, 0) };
+  const campo = (base: number, linhas: number, dt: number) => {
+    const q = ctx.player.pos;
+    lendo.quieto = Math.hypot(q.x - lendo.em.x, q.z - lendo.em.z) < 0.004 ? lendo.quieto + dt : 0;
+    lendo.em.copy(q);
+    const { o, d } = ctx.aim();
+    const u = d.z < -0.05 ? (FZ - o.z) / d.z : -1;
+    const [x, y, m] = [o.x + d.x * u, o.y + d.y * u, lendo.k > 0 ? LE.solta : LE.folga];
+    const nela = !solved && ctx.dark() <= 0 && u > 0 && x > vx0 - m && x < vx1 + m && y > -m && y < SALA.muro.h + m;
+    if (nela && lendo.quieto > LE.parado) {
+      // (a altura, em pontos, da pedra mais longe: a da ponta de lá da fileira de cima)
+      const longe = LUGAR[q.x > PE.x ? 0 : 3];
+      const chao = Math.hypot(o.x - longe.x, o.z - FZ);
+      const tem = (PE.alto * chao * linhas) / (2 * (chao * chao + (o.y - longe.y) ** 2) * Math.tan((base * Math.PI) / 360));
+      lendo.fov = Math.max(LE.minimo, Math.min(base, (360 / Math.PI) * Math.atan((Math.tan((base * Math.PI) / 360) * tem) / LE.alto)));
+      lendo.k = Math.min(1, lendo.k + dt / LE.fecha);
+    } else lendo.k = Math.max(0, lendo.k - dt / LE.volta);
+    return lendo.k > 0 ? base + (lendo.fov - base) * suave(lendo.k) : 0;
+  };
+
   const groundY = (x: number, z: number, pes = 0) => {
     if (z > pz0 && x >= px0 && x <= px1) return PY;
     if (x > px1 && z > ES.sul.z) return x < ES.sul.x0 ? PY : x < ES.canto.x ? sulY(x) : ES.canto.y;
@@ -744,6 +768,7 @@ export function buildC6VintePassos(ctx: Ctx): Room {
       if (q.z < Z0 + R) bb('z', Z0 + R, 1);
       else if (q.z > Z1 - R) bb('z', Z1 - R, -1);
     },
+    campo,
     groundY,
     dieFloor: (x, z) => (z < mz0 ? 0 : groundY(x, z, ctx.feetY())),
     // (o Peso posto numa pedra da porta não volta sozinho para a mão)
@@ -833,6 +858,7 @@ export function buildC6VintePassos(ctx: Ctx): Room {
       if (cena >= 0) andaCena(dt);
       if (abriu && abre < 1) poePortas(Math.min(1, abre + dt / CE.abre));
       claro.visible = abre > 0;
+      if (CAP7) (claro.material as THREE.ShaderMaterial).uniforms.uAb.value = Math.min(1, Math.max(0, (Z0 + 1.2 - q.z) / 2)); // (dos 4,9 m aos 2,9 m do fundo)
       // ── O FECHO DO CAPÍTULO: o cartão, quando ele torna a andar (1 m), depois da última fileira ──
       if (cartaoT >= 0) cartaoT += dt;
       if (abriu && !cartaoFeito && aqui && abre >= 1) {
@@ -845,7 +871,7 @@ export function buildC6VintePassos(ctx: Ctx): Room {
       }
       ult.copy(q);
       // ── ATRÁS DA PORTA DA LUZ, por enquanto: a tela «continua», uma vez, depois de o cartão sair ──
-      if (abre >= 1 && ctx.flag('cap6') && !ctx.flag('fim6') && aqui && q.z < Z0 - 0.9 && (cartaoT < 0 ? cartaoFeito : cartaoT > 11.6)) {
+      if (!CAP7 && abre >= 1 && ctx.flag('cap6') && !ctx.flag('fim6') && aqui && q.z < Z0 - 0.9 && (cartaoT < 0 ? cartaoFeito : cartaoT > 11.6)) {
         if ((fimT += dt) > 0.4) {
           ctx.milestone('fim6');
           ctx.fimPorAgora?.(6);

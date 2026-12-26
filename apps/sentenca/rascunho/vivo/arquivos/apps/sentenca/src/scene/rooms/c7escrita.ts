@@ -132,17 +132,25 @@ export function perto7(o: THREE.Object3D, lugar: THREE.Vector3, olho: THREE.Vect
   o.scale.setScalar(base * k);
 }
 export function farol7() {
+  const N = 64;
   const c = document.createElement('canvas');
-  c.width = 32;
-  c.height = 32;
+  c.width = c.height = N;
   const g = c.getContext('2d')!;
-  for (let x = 0; x < 32; x++)
-    for (let y = 0; y < 32; y++) {
-      const e = Math.abs(x + 0.5 - 16) / 16;
-      g.fillStyle = `rgba(255,253,246,${Math.min(1, (1 - e) * 2.6) * (0.75 + 0.25 * (y / 31))})`;
-      g.fillRect(x, y, 1, 1);
+  // (9 m por 9 m, com o chão a 1,2 m da borda de baixo: a coluna, de 5 m, mais clara no meio; o halo dela; e a poça no chão)
+  for (let i = 0; i < N; i++)
+    for (let j = 0; j < N; j++) {
+      const x = ((i + 0.5) / N - 0.5) * 9;
+      const y = (1 - (j + 0.5) / N) * 9 - 1.2;
+      const col = y > -0.1 ? 0.62 + 0.38 * (1 - ss(Math.abs(x), 0.6, 2.4)) : 0;
+      const a1 = Math.abs(x) < 2.45 ? col : 0;
+      const a2 = y > -0.1 ? 0.3 * (1 - ss(Math.abs(x), 2.3, 4.4)) * (1 - 0.5 * ss(y, 3, 7)) : 0;
+      const r = Math.hypot(x / 4.3, (y + 0.05) / 0.9);
+      const a3 = 1 - ss(r, 0.55, 1);
+      g.fillStyle = `rgba(255,253,246,${Math.min(1, Math.max(a1, a2, a3))})`;
+      g.fillRect(i, j, 1, 1);
     }
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 5.4), new THREE.MeshBasicMaterial({ map: pxTex(c, false), transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide }));
+  const geo = new THREE.PlaneGeometry(9, 9).translate(0, 0.6, 0); // (a origem: 2,7 m acima do chão)
+  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: pxTex(c, false), transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide }));
   m.userData.noCollide = m.userData.noPlan = true;
   m.frustumCulled = false;
   return m;

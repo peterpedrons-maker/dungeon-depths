@@ -2,6 +2,7 @@
 // O que manda no olho: a PORTA é a única coisa clara (pedra clara, a letra é um sulco escuro: o contrário da parede, onde a pedra é escura e a letra é cal); a parede é funda e só se
 // lê de perto; no alto, o CORTE da s1 deita uma lâmina de luz de cima a baixo na parede do oeste, e é ela que alarga no fim. A pedra e a luz são as do capítulo (c6arte.ts).
 // Nada daqui muda a regra: posições, vergas, letras, alvos e colisão são da sala (c6vintepassos.ts).
+import { CAP7 } from '../plan';
 import * as THREE from 'three';
 import { crispGlyphMips } from '../glyphtex';
 import { glyphStrip, pxTex, rng } from '../fundo';
@@ -407,6 +408,7 @@ export function altarS15(os: THREE.Object3D[], A: ArteS15) {
 }
 
 // ══ A PORTA DA LUZ ══ atrás dela, um corredor curto e claro
+// (com o capítulo 7, o corredor é o de verdade, que leva à descida: daqui só fica o branco do fundo, que os olhos vencem ao chegar perto; `uAb`, de 0 a 1)
 export function corredorDaLuz(kit: Kit, S: SalaS15) {
   const x = S.mundo.saida.x;
   const z = S.caixa.Z0;
@@ -414,15 +416,18 @@ export function corredorDaLuz(kit: Kit, S: SalaS15) {
   const m = new THREE.Mesh(
     g,
     new THREE.ShaderMaterial({
-      uniforms: { uDim: fxDim },
+      uniforms: { uDim: fxDim, uAb: { value: 0 } },
+      transparent: CAP7,
+      depthWrite: !CAP7,
       side: THREE.BackSide,
       vertexShader: 'varying vec3 vP; varying vec3 vN; void main(){ vP = position; vN = normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: `uniform float uDim; varying vec3 vP; varying vec3 vN;
+      fragmentShader: `uniform float uDim; uniform float uAb; varying vec3 vP; varying vec3 vN;
         void main(){
+          ${CAP7 ? 'if (vN.z > -0.5 || uAb > 0.99) discard;' : ''}
           float f = clamp((${n3(z - 0.45)} - vP.z) / 3.2, 0.0, 1.0);
           float l = vN.z < -0.5 ? 1.0 : mix(abs(vN.y) > 0.5 ? (vN.y < 0.0 ? 0.36 : 0.22) : 0.28, 1.0, smoothstep(0.1, 0.9, f));
           if (vN.z > 0.5) discard;
-          gl_FragColor = vec4(vec3(l) * uDim, 1.0); }`,
+          gl_FragColor = vec4(vec3(l) * uDim, 1.0 - uAb); }`,
     }),
   );
   m.userData.noPlan = true;

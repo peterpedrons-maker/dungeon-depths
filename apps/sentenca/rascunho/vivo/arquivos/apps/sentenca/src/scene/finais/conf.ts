@@ -56,7 +56,7 @@ const final: Final = (_cx, palco) => {
       quadro(q) {
         vez(0, q.t > 0.55, () => (J.conf.set(true), q.som('confirmado')));
         J.anda(q, { sopro: 0.2, luz: 1, ecos: 1 });
-        J.c.cam(q, V(-0.6 - 0.5 * q.u, 2.1, 8.9 - q.u * 1.0), V(-1.5 - q.u * 0.6, 5.1, -10.5), 56);
+        J.c.cam(q, V(-0.6 - 0.5 * q.u, 2.1, 8.6 - q.u * 1.0), V(-1.5 - q.u * 0.6, 5.1, -10.5), 56);
       },
     },
     {
@@ -79,7 +79,7 @@ const final: Final = (_cx, palco) => {
         const u = macio(limita(q.t / 1.7, 0, 1));
         dado.g.position.set(-0.02, entre(1.1, 1.36, u) + Math.sin(q.t * 1.9) * 0.006, 1.72);
         dado.g.scale.setScalar(0.24);
-        dado.g.rotation.set(entre(0.55, 0.24, u), entre(-0.5, -0.12, u) + Math.sin(q.t * 0.8) * 0.03, 0);
+        dado.g.rotation.set(entre(0.55, 0.24, u), entre(0.5, 0.12, u) + Math.sin(q.t * 0.8) * 0.03, 0);
         pisca(dado, q.t, { ey: q.t < 0.7 ? 1 : 0, by: q.t < 1.9 ? 0 : -1, expr: q.t < 1.9 ? 'neutro' : 'alegria', closed: q.t > 1.82 && q.t < 1.98 ? true : undefined });
         P.c.cam(q, V(0.06 - q.u * 0.05, 1.6, 2.66 - q.u * 0.14), V(-0.02, 1.4, 1.6), 42);
         q.balao(P.c.noMundo(dado.g.position).add(V(0, 0.16, 0)));
@@ -108,7 +108,7 @@ const final: Final = (_cx, palco) => {
         // e pesa: baixa um pouco, e já não flutua
         const peso = macio(limita((t - 3.5) / 1.2, 0, 1));
         dado.g.position.set(-0.02, 1.34 + Math.sin(t * 1.9) * 0.006 * (1 - peso) - 0.05 * peso, 1.72);
-        dado.g.rotation.set(0.42, -0.14, 0);
+        dado.g.rotation.set(0.42, 0.14, 0);
         dado.g.scale.setScalar(0.24);
         P.c.cam(q, V(0.01, 1.78 - 0.02 * q.u, 2.42 - 0.12 * q.u), V(-0.02, 1.33, 1.7), 40);
       },
@@ -154,11 +154,11 @@ const final: Final = (_cx, palco) => {
           largado.copy(P.giz.position);
         } else {
           const u = passa(t, 2.62, 2.76);
-          P.giz.position.set(largado.x, entre(largado.y, MURETA + 0.02, u), Math.min(largado.z, -0.08));
-          P.giz.rotation.set(0, 0.45, Math.PI / 2);
+          P.giz.position.set(largado.x, entre(largado.y, MURETA + 0.024, u), entre(largado.z, 0.03, u));
+          P.giz.rotation.set(0, 0.2, Math.PI / 2);
         }
         vez(0, t > 2.68, () => q.som('giz'));
-        P.c.cam(q, V(0.7, 1.75 + 0.2 * macio(q.u), 3.4 - 0.45 * macio(q.u)), V(0.08, 3.42, -0.35), 38);
+        P.c.cam(q, V(0.7, 1.75 + 0.2 * macio(q.u), 3.4 - 0.45 * macio(q.u)), V(0.08, 3.46, -0.35), 34);
       },
     },
     {
@@ -184,7 +184,7 @@ const final: Final = (_cx, palco) => {
         P.ela.group.rotation.y = entre(-Math.PI / 2, -Math.PI, passa(q.t, 3.4, 4.4));
         P.ela.pose(q, { walk: q.t < 0.6 ? 0.9 : 1.05 * (1 - passa(q.t, 3.2, 4.1)), headPitch: 0.05, headYaw: 0.12 * passa(q.t, 5, 5.6) });
         P.corpo.update(q.dt, { yaw: 0, pitch: -0.12, bob: 0, amp: 0, dado: false });
-        P.c.cam(q, V(-0.1, 1.45, 2.62 - 0.2 * q.u), V(-0.06, 1.24, 0), 58);
+        P.c.cam(q, V(-0.1, 1.45, 2.62 - 0.2 * q.u), V(-0.06, 1.4, 0), 62);
       },
       sai() {
         P.luz.pos.copy(luzDaParede);
@@ -198,7 +198,7 @@ const final: Final = (_cx, palco) => {
       palco: true,
       entra(q) {
         G.c.mostra();
-        q.ar({ cor: 0x050405, perto: 12, longe: 70, luz: 0x8a7c74, forca: 0.72, paleta: 61 });
+        q.ar({ cor: 0x050405, perto: 12, longe: 70, luz: 0x9a8c84, forca: 1.15, paleta: 61 });
         falou = 0;
         q.som('volta');
       },
@@ -224,7 +224,7 @@ function fazVolta(palco: Palco, cenas: Cena[]) {
   return {
     c,
     anda(q: Quadro) {
-      P = 1.5 * (1 - macio(limita((q.t - 0.2) / 5.6, 0, 1)));
+      P = entre(1.5, -1.3, macio(limita((q.t - 0.1) / 6, 0, 1)));
       olho.set(0.3 - 0.25 * q.u, 1.6, 2.4 - 2.6 * macio(q.u));
       casa.update(Math.max(1e-4, q.dt), q.t + 7);
       c.cam(q, olho, V(-0.05, 2.3, -24), 62);
@@ -259,7 +259,7 @@ function fazMuseu(palco: Palco, cenas: Cena[]) {
   }
   B.flush(k);
   k.contact(0, 0, 1.05);
-  const luz = k.light(0.5, 2.7, 1.5, 0xffc88a, 26);
+  const luz = k.light(0.5, 2.7, 1.5, 0xffd8a8, 34);
   luz.range = 7;
   luz.shadow = true;
   const chave = fazChave();
@@ -311,18 +311,18 @@ function fazMuseu(palco: Palco, cenas: Cena[]) {
         chave.position.set(solta.x, entre(solta.y, y + 0.026 + Math.sin(0.13 * a) * solta.x, u), solta.z);
         chave.rotation.set(0, 0.35, 0.13 * a * u);
       }
-      c.cam(q, V(0.55 - 0.3 * macio(q.u), 1.42 - 0.1 * q.u, 2.35 - 0.25 * macio(q.u)), V(0, 0.74, 0.05), 40);
+      c.cam(q, V(0.55 - 0.3 * macio(q.u), 1.78 - 0.08 * q.u, 2.2 - 0.25 * macio(q.u)), V(0, 0.8, 0.05), 40);
     },
   };
 }
 
 // ══ O FOGO ══ o patamar à beira da luz (a descida do capítulo 7), o braseiro, ela sentada no chão à direita, o dado de pedra entre os dois
 function fazFogo(palco: Palco, cenas: Cena[]) {
-  usePalette(7);
+  usePalette(71);
   const c = new Cena(palco, cenas);
   const k = c.kit;
-  const S = new THREE.MeshLambertMaterial({ map: smoothTexture(731, 150) });
-  const S2 = new THREE.MeshLambertMaterial({ map: smoothTexture(733, 165) });
+  const S = new THREE.MeshLambertMaterial({ map: smoothTexture(731, 150), color: 0x57575e });
+  const S2 = new THREE.MeshLambertMaterial({ map: smoothTexture(733, 165), color: 0x4a4a52 });
   const laje = new THREE.Mesh(new THREE.BoxGeometry(9, 0.5, 7).translate(0.9, -0.25, 0.4), S);
   laje.receiveShadow = true;
   const uv = laje.geometry.attributes.uv as THREE.BufferAttribute;
@@ -338,13 +338,12 @@ function fazFogo(palco: Palco, cenas: Cena[]) {
   fria.range = 7;
   const braz = makeBrazier(k, palco.mudo(), 0.1, -1.15, true);
   const fogo = k.emitters[k.emitters.length - 1];
-  void fogo;
   // a cinza espalhada ao pé do braseiro, e as três palavras que o dedo abre nela
   const CW = 192;
   const CH = 72;
   const LARG = 1.28;
   const ALT = (LARG * CH) / CW;
-  const CENTRO = V(0.42, 0.006, 0.42);
+  const CENTRO = V(0.52, 0.006, 0.5);
   const cv = document.createElement('canvas');
   cv.width = CW;
   cv.height = CH;
@@ -360,12 +359,12 @@ function fazFogo(palco: Palco, cenas: Cena[]) {
       for (let x = 0; x < CW; x++) {
         const d = Math.hypot((x - CW / 2) / (CW * 0.5), (y - CH / 2) / (CH * 0.5)) + 0.07 * Math.sin(x * 0.21 + y * 0.13) + 0.05 * Math.sin(x * 0.53);
         if (d + r() * 0.16 > 1) continue;
-        g.fillStyle = r() < 0.12 ? '#8d8983' : r() < 0.25 ? '#a29e97' : '#97938c';
+        g.fillStyle = r() < 0.12 ? '#c9c4ba' : r() < 0.25 ? '#efe9dc' : '#ddd7ca';
         g.fillRect(x, y, 1, 1);
       }
   }
   const tex = pxTex(cv, false);
-  const cinza = new THREE.Mesh(new THREE.PlaneGeometry(LARG, ALT).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: tex, transparent: true, alphaTest: 0.4, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
+  const cinza = new THREE.Mesh(new THREE.PlaneGeometry(LARG, ALT).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: tex, color: 0x6c7484, transparent: true, alphaTest: 0.4, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
   cinza.position.copy(CENTRO);
   cinza.receiveShadow = true;
   k.group.add(cinza);
@@ -382,8 +381,8 @@ function fazFogo(palco: Palco, cenas: Cena[]) {
     seq.forEach((s, i) => {
       const f = limita(v - i, 0, 1);
       if (f <= 0) return;
-      drawGlyphPart(g2, s, px(i) + 1, CH / 2 + 1, 33, '#c4c0b8', f, 3); // (a cinza que o dedo empurra para o lado)
-      drawGlyphPart(g2, s, px(i), CH / 2, 33, '#26222a', f, 3);
+      drawGlyphPart(g2, s, px(i) + 1, CH / 2 + 1, 33, '#ffffff', f, 3); // (a cinza que o dedo empurra para o lado)
+      drawGlyphPart(g2, s, px(i), CH / 2, 33, '#1a171c', f, 4);
     });
     tex.needsUpdate = true;
   };
@@ -394,7 +393,7 @@ function fazFogo(palco: Palco, cenas: Cena[]) {
   dado.pedra(1);
   dado.g.scale.setScalar(0.3);
   dado.g.position.set(-0.62, 0.152, 0.3);
-  dado.g.rotation.y = 0.42;
+  dado.g.rotation.y = 0.6; // (o lado que se vê é o UM)
   k.group.add(dado.g);
   const sombra = (x: number, z: number, w: number) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: blobShadowTexture(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 }));
@@ -405,8 +404,8 @@ function fazFogo(palco: Palco, cenas: Cena[]) {
   sombra(-0.62, 0.3, 0.62);
   // ela
   const ESC = 0.92;
-  const EX = 1.42;
-  const EZ = -0.12;
+  const EX = 1.2;
+  const EZ = -0.05;
   const GIRO = -0.92;
   const ela = fazEla(c, { chave: false });
   ela.group.scale.setScalar(ESC);
@@ -428,12 +427,13 @@ function fazFogo(palco: Palco, cenas: Cena[]) {
       ultimo = -1;
       conta.gesto('olhaD', 0, 'ja');
       conta.numero([], 0);
-      q.ar({ cor: 0x040405, perto: 6, longe: 26, luz: 0x8f8f9c, forca: 0.24, paleta: 7 });
+      q.ar({ cor: 0x040405, perto: 6, longe: 26, luz: 0x8f8f9c, forca: 0.3, paleta: 71 });
       q.som('fogo');
     },
     anda(q: Quadro) {
       const t = q.t;
       braz.update(t + 3);
+      fogo.intensity *= 0.62;
       // o dedo na cinza, devagar: do 1º ao último traço
       const DE = 1.0;
       const ATE = 7.4;
@@ -452,7 +452,7 @@ function fazFogo(palco: Palco, cenas: Cena[]) {
         colo: { coxa: 0.42, abre: 0.62, pes: [0.2, 0.5], largo: [0.42, 0.5, 0.46], barra: 0, recosta: 0 },
         sit: 1,
         banco: [0.05, 0.3],
-        lean: 0.34 * (1 - larga),
+        lean: 0.8 * (1 - larga),
         headPitch: entre(0.62, 0.12, larga),
         headYaw: entre(-0.25, 0.28, larga),
         rest: 1,
@@ -466,7 +466,7 @@ function fazFogo(palco: Palco, cenas: Cena[]) {
       if (falou === 1 && t > 11) falou++, conta.numero([2], t, true), q.som('conta');
       conta.paint(t);
       const s = macio(limita((t - 6.6) / 4.6, 0, 1));
-      c.cam(q, V(entre(0.0, -0.75, s), entre(0.86, 1.12, s) , entre(1.75, 3.1, s) + 0.012 * t * s), V(entre(0.36, 0.1, s), entre(0.04, 0.98, s), entre(0.3, -1.0, s)), entre(50, 46, s));
+      c.cam(q, V(entre(0.2, -0.7, s), entre(0.98, 1.12, s), entre(1.75, 3.15, s) + 0.012 * t * s), V(entre(0.5, 0.12, s), entre(0.16, 0.86, s), entre(0.3, -1.0, s)), entre(46, 46, s));
     },
   };
 }

@@ -96,7 +96,7 @@ export function fazDado(o: { cima?: number; frente?: number; semRosto?: boolean 
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', '#include <common>\nuniform float uPedra;')
         .replace('#include <map_fragment>', `#include <map_fragment>
-          { float l = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.94, 0.92, 0.9) * (0.13 + pow(l, 0.7) * 0.75), uPedra); }`)
+          { float l = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.88, 0.91, 1.0) * (0.17 + min(l, 0.55) * 0.36), uPedra); }`)
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= 1.0 - uPedra;');
     };
     m.customProgramCacheKey = () => 'finais-dado';
@@ -155,7 +155,7 @@ export function fazDado(o: { cima?: number; frente?: number; semRosto?: boolean 
       const e = document.createElement('canvas');
       c.width = c.height = e.width = e.height = 64;
       const u = UP_LOCAL[iC].clone().applyQuaternion(q); // (o alto da textura, no plano do chão)
-      mk = { c: c.getContext('2d')!, e: e.getContext('2d')!, tc: px(c), te: px(e), base, giro: Math.atan2(u.x, -u.z) };
+      mk = { c: c.getContext('2d')!, e: e.getContext('2d')!, tc: px(c), te: px(e), base, giro: Math.atan2(u.x, -u.z) + Math.PI };
       mats[iC].map = mk.tc;
       mats[iC].emissiveMap = mk.te;
       mats[iC].needsUpdate = true;
@@ -212,10 +212,10 @@ export function pisca(d: Dado, t: number, l: Partial<RostoLook> = {}, seed = 0) 
 }
 
 // ══ O GIZ ══ o toco que ela segura (comprido, meio gasto)
-export function fazGiz(l = 0.13) {
+export function fazGiz(l = 0.17) {
   const g = new THREE.Group();
-  const m = new THREE.MeshLambertMaterial({ color: 0xf1ebd9, emissive: 0x6a665c });
-  const a = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.018, l, 7), m);
+  const m = new THREE.MeshLambertMaterial({ color: 0xf2f4ff, emissive: 0x8c909c }); // (frio: um branco morno ganha uma beira vermelha no brilho)
+  const a = new THREE.Mesh(new THREE.CylinderGeometry(0.021, 0.023, l, 7), m);
   a.castShadow = true;
   g.add(a);
   return g;
@@ -223,7 +223,7 @@ export function fazGiz(l = 0.13) {
 
 // ══ A CHAVE ══ a dela: a mesma de ferro do Museu (rooms/biblioteca.ts), deitada ao longo de x, com o anel do lado de −x
 export function fazChave() {
-  const ferro = new THREE.MeshLambertMaterial({ color: 0x7a7a86, emissive: 0x1c1a20 });
+  const ferro = new THREE.MeshLambertMaterial({ color: 0xb8b6c0, emissive: 0x34323a });
   const g = new THREE.Group();
   const poe = (geo: THREE.BufferGeometry, x: number, y = 0, z = 0, rx = 0, rz = 0) => {
     const m = new THREE.Mesh(geo, ferro);
@@ -238,3 +238,73 @@ export function fazChave() {
   for (const [dx, w] of [[0.17, 0.035], [0.205, 0.028]]) poe(new THREE.BoxGeometry(w, 0.022, 0.085), dx, 0, 0.05);
   return g;
 }
+
+// ══ UM RISCO DE LUZ ══ uma fita que se abre ao longo de um caminho (cada ponto: onde, e para que lado olha a face onde ele corre). Um traço de giz, com a beira comida; `ate(u)` = até onde já foi
+export function fazRisco(pts: { p: THREE.Vector3; n: THREE.Vector3 }[], larg: number, o: { cor?: number; semente?: number; passo?: number } = {}) {
+  const P: THREE.Vector3[] = [];
+  const pos: number[] = [];
+  const idx: number[] = [];
+  const passo = o.passo ?? 0.05;
+  const d = V();
+  const l = V();
+  let s = (o.semente ?? 5) * 7919 + 13;
+  const r = () => ((s = (s * 16807) % 2147483647) & 0xffff) / 0x10000;
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const a = pts[i];
+    const b = pts[i + 1];
+    d.subVectors(b.p, a.p);
+    const n = Math.max(1, Math.round(d.length() / passo));
+    d.normalize();
+    l.crossVectors(a.n, d).normalize();
+    for (let k = 0; k <= n; k++) {
+      const p = a.p.clone().lerp(b.p, k / n);
+      const w = larg * (0.75 + 0.4 * r());
+      const j = (r() - 0.5) * larg * 0.5;
+      const m = pos.length / 3;
+      pos.push(p.x + l.x * (w / 2 + j), p.y + l.y * (w / 2 + j), p.z + l.z * (w / 2 + j), p.x - l.x * (w / 2 - j), p.y - l.y * (w / 2 - j), p.z - l.z * (w / 2 - j));
+      if (k) idx.push(m - 2, m - 1, m + 1, m - 2, m + 1, m);
+      P.push(p);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: o.cor ?? 0xffffff, side: THREE.DoubleSide, fog: false }));
+  m.frustumCulled = false;
+  const ponta = V();
+  return {
+    m,
+    ponta,
+    ate(u: number) {
+      const q = limita(u, 0, 1) * (idx.length / 6);
+      g.setDrawRange(0, Math.floor(q) * 6);
+      ponta.copy(P[Math.min(P.length - 1, Math.floor(limita(u, 0, 1) * (P.length - 1)))]);
+      m.visible = u > 0;
+    },
+  };
+}
+
+// ══ O PÓ DE GIZ QUE SOBE ══ grãos que nascem de um lugar e vão para cima, apanhando a luz
+export function fazPo(n: number, o: { cor?: number; px?: number } = {}) {
+  const g = new THREE.BufferGeometry();
+  const pos = new Float32Array(n * 3).fill(-999);
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
+  const mat = new THREE.PointsMaterial({ color: o.cor ?? 0xf6f2e6, size: o.px ?? 2, sizeAttenuation: false, transparent: true, opacity: 1, depthWrite: false, fog: false });
+  const p = new THREE.Points(g, mat);
+  p.frustumCulled = false;
+  return {
+    p,
+    mat,
+    n,
+    poe(i: number, x: number, y: number, z: number) {
+      pos[i * 3] = x;
+      pos[i * 3 + 1] = y;
+      pos[i * 3 + 2] = z;
+    },
+    vai: () => void (g.attributes.position.needsUpdate = true),
+  };
+}
+export const acaso = (i: number, k = 0) => {
+  const x = Math.sin(i * 127.1 + k * 311.7 + 74.7) * 43758.5453;
+  return x - Math.floor(x);
+};

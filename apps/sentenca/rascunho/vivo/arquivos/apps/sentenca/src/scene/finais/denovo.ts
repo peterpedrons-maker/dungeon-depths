@@ -4,9 +4,9 @@ import * as THREE from 'three';
 import type { Final, Quadro } from '../engine/finais';
 import { C7_FINS, C7_LINHAS } from '../../story/c7textos';
 import { masonry, reliefMat, stoneBox } from '../arch';
-import { glyphStrip, pxTex, stripMesh } from '../fundo';
+import { pxTex } from '../fundo';
 import { fineDust } from '../fx';
-import { MOUTH } from '../rooms/juiz';
+import { LinhaQuePassa } from '../rooms/c7escrita';
 import type { Inscription } from '../inscription';
 import { acelera, Cena, clarao, entre, fazDado, fazGiz, limita, macio, passa, pisca, V } from './base';
 import { AR, FRASE_Y, gizNaMao, LETRA, lugarJuiz, lugarParede, lugarPoco, MURETA } from './lugares';
@@ -35,15 +35,14 @@ const final: Final = (cx, palco) => {
       copias.push(P.c.kit.inscribe({ words: ['voce', 'condenado', 'denovo'], x: cxs * 0.92, y, z: 0.006, nx: 0, nz: 1, size: LETRA, age: 0.05, seed: 4711 + copias.length, hidden: true, chalk: true }));
     }
 
-  // ── as sete linhas que voltam a sair pela boca ──
-  const linhas = C7_LINHAS.map((l, i) => {
-    const s = glyphStrip([l], { ink: '#ffe9b8', halo: 'rgba(255,190,90,A)', thick: 3 });
-    const h = 0.62;
-    const m = stripMesh(s, V(0, 0, 0), V(1, 0, 0), V(0, 0, 1), s.units * h, h);
-    m.geometry.translate((-s.units * h) / 2, 0, 0);
-    J.c.g.add(m);
-    return { m, i };
+  // ── as sete linhas que voltam a sair pela boca por onde entraram: o mesmo caminho da sala (rooms/c7juizArte.ts), de trás para a frente ──
+  const linhas = C7_LINHAS.map((l) => {
+    const m = new LinhaQuePassa(l);
+    J.c.g.add(m.mesh);
+    return m;
   });
+  const CURVA = new THREE.CatmullRomCurve3([V(-3.5, 2.7, 9.6), V(-6.0, 2.5, 4.2), V(-6.9, 2.15, -1.6), V(-4.2, 2.1, -6.3), V(0, 2.1, -7.4), V(4.4, 2.1, -6.6), V(10, 2.0, -3.6), V(16.5, 1.75, -0.8), V(20.5, 1.6, 0), V(23.4, 1.6, 0)]);
+  const COMPR = CURVA.getLength();
 
   // ── as portas e os braseiros que passam para trás ──
   const R = fazRecuo(palco, cenas);
@@ -54,11 +53,14 @@ const final: Final = (cx, palco) => {
   const ela = O.ela!;
   const dela = fazDado({ cima: 3, frente: 2 });
   dela.brilho(3);
+  semNevoa(dela.g);
   O.c.g.add(dela.g);
   const pousado = fazGiz(0.3); // (atravessado na borda, com a ponta de fora: é o que se vê de baixo)
-  pousado.scale.setScalar(1.5);
-  pousado.rotation.set(Math.PI / 2, 0, -1.2, 'ZYX');
-  pousado.position.set(O.W.x + 1.04, O.W.y + 0.83, O.W.z + 0.3);
+  semNevoa(pousado);
+  pousado.scale.setScalar(1.4);
+  const raio = V(0.95, 0, 0.31).normalize();
+  pousado.quaternion.setFromUnitVectors(V(0, 1, 0), V(0.86, 0, 0.6).normalize());
+  pousado.position.copy(O.W).addScaledVector(raio, 1.17).add(V(0, 0.83, 0));
   O.c.g.add(pousado);
   const po = nuvemDePo(O.c, V(O.sh.x, 0.1, O.sh.z));
 
@@ -90,7 +92,7 @@ const final: Final = (cx, palco) => {
       palco: true,
       entra(q) {
         J.c.mostra();
-        linhas.forEach((l) => (l.m.visible = false));
+        linhas.forEach((l) => (l.mesh.visible = false));
         J.conf.set(true, true);
         J.boato.set(true, true);
         q.ar(AR.juiz);
@@ -99,7 +101,7 @@ const final: Final = (cx, palco) => {
       quadro(q) {
         if (q.t > 0.9) (J.conf.set(false), J.boato.set(false));
         J.anda(q, { sopro: 0.35 * (1 - passa(q.t, 0.9, 2.2)), luz: 1, ecos: 1 });
-        J.c.cam(q, V(0, 2.1, 9.4 + q.u * 0.7), V(0, 5.3, -10.5), 58);
+        J.c.cam(q, V(0, 2.1, 8.7 + q.u * 0.7), V(0, 5.3, -10.5), 58);
       },
     },
     {
@@ -152,28 +154,26 @@ const final: Final = (cx, palco) => {
     {
       // 3b. as sete linhas voltam a sair pela boca por onde entraram
       nome: 'boca',
-      dur: 2.1,
+      dur: 2.6,
       palco: true,
       entra(q) {
         J.c.mostra();
         J.conf.set(false, true);
         J.boato.set(false, true);
-        linhas.forEach((l) => (l.m.visible = true));
+        J.boca.abre(1);
         q.ar(AR.juiz);
         q.som('linhas');
       },
       quadro(q) {
-        J.anda(q, { sopro: 1, luz: 1, ecos: 1 });
-        const cam = V(0, 2.4, 6.5 + q.u * 2);
-        for (const { m, i } of linhas) {
-          const u = acelera(limita((q.t - (6 - i) * 0.17) / 1.05, 0, 1));
-          m.visible = u > 0;
-          const lado = ((i * 2.4) % 1.7) - 0.85;
-          m.position.set(lado * 9 * u, entre(MOUTH.y, cam.y + 1.2 + ((i * 1.9) % 3.4) - 1.6, u), entre(-13.2, cam.z + 1.5, u));
-          m.scale.setScalar(entre(0.12, 1.15, Math.min(1, u * 2.2)));
-          m.lookAt(J.c.noMundo(cam));
-        }
-        J.c.cam(q, cam, V(0, 6.1, -12), 60);
+        J.anda(q, { sopro: 0.5, luz: 1, ecos: 1 });
+        // cada uma sai da parede do lado às arrecuas, passa por diante da cadeira e foge por trás de quem olha
+        linhas.forEach((l, i) => {
+          const u = limita((q.t + 0.35 - (6 - i) * 0.2) / 1.5, 0, 1);
+          l.mesh.visible = u > 0 && u < 1;
+          l.poe(entre(COMPR, -l.len, 0.35 * u + 0.65 * u * u), COMPR, (x, p) => void CURVA.getPointAt(x / COMPR, p).setY(CURVA.getPointAt(x / COMPR).y + (i % 3) * 0.72 - 0.35), q.t);
+        });
+        const s = macio(q.u);
+        J.c.cam(q, V(-1.5, 1.7, entre(6.2, 8.4, s)), V(entre(9, 1.5, s), 2.6, -7), 64);
       },
     },
     {
@@ -221,8 +221,8 @@ const final: Final = (cx, palco) => {
           de.copy(P.giz.position);
         } else {
           const u = passa(t, 1.35, 1.5);
-          P.giz.position.set(de.x, entre(de.y, MURETA + 0.02, u), Math.min(de.z, -0.1));
-          P.giz.rotation.set(0, 0.45, Math.PI / 2);
+          P.giz.position.set(de.x, entre(de.y, MURETA + 0.024, u), entre(de.z, 0.03, u));
+          P.giz.rotation.set(0, 0.2, Math.PI / 2);
         }
         q.t - q.dt < 1.42 && q.t >= 1.42 && q.som('giz');
         // o dado: sai de baixo (da mão dele), sobe, e pára na dela
@@ -230,11 +230,11 @@ const final: Final = (cx, palco) => {
         P.c.g.worldToLocal(P.ela.hand.getWorldPosition(mao));
         dado.g.position.set(-0.35, 1.0, 1.5).lerp(mao.setY(mao.y - 0.16), s);
         dado.g.position.y += 0.3 * Math.sin(Math.PI * s) * (1 - s);
-        dado.g.rotation.set(0.35 * (1 - s) + 0.5 * s, s * Math.PI * 2 + 0.2, 0);
+        dado.g.rotation.set(0.35 * (1 - s) + 0.5 * s, 0.3 + 0.5 * Math.sin(s * Math.PI * 3) * (1 - s), 0);
         dado.g.visible = t > 2.1;
         pisca(dado, t, { ey: -1, by: -1, expr: 'alegria' });
         q.t - q.dt < 3.8 && q.t >= 3.8 && q.som('pega');
-        P.c.cam(q, V(0.75 - 0.2 * q.u, 1.75, 3.5 - 0.35 * macio(q.u)), V(0.02, 3.3, -0.35), 40);
+        P.c.cam(q, V(0.75 - 0.2 * q.u, 1.75, 3.5 - 0.35 * macio(q.u)), V(0.02, 3.36, -0.35), 36);
       },
     },
     {
@@ -337,6 +337,7 @@ const final: Final = (cx, palco) => {
       entra(q) {
         O.c.mostra();
         ela.group.visible = pousado.visible = dela.g.visible = true;
+        dela.brilho(3);
         q.ar(O.ar);
         falou = 0;
       },
@@ -379,6 +380,7 @@ const final: Final = (cx, palco) => {
           giro.setFromUnitVectors(V(-0.62 * acalma, 0.12 * acalma, 1).normalize(), EIXO);
           dela.g.quaternion.setFromAxisAngle(EIXO, (1 - Math.pow(u, 0.8)) * 15 * acalma).multiply(giro);
           dela.g.scale.setScalar(entre(NA_MAO, 0.34, s));
+          dela.brilho(entre(3, 0.9, passa(u, 0.15, 0.6)));
           dela.olha({ ex: 0, ey: 0, by: -2, closed: false, expr: u > 0.45 ? 'alegria' : 'curioso' });
           q.veu(0, passa(u, 0.955, 0.985));
         }
@@ -462,7 +464,7 @@ function fazRecuo(palco: Parameters<Final>[1], cenas: Cena[]) {
       c.g.add(fogo, aura);
       return { x, fogo, aura };
     });
-    const luz = c.kit.light(0, 1.9, z - VAO + 1.7, 0xffb066, 26);
+    const luz = c.kit.light(0, 1.9, z - VAO + 1.7, 0xffc890, 24);
     luz.range = 7.5;
     vaos.push({ z, fl, br, luz });
   }
@@ -480,7 +482,7 @@ function fazRecuo(palco: Parameters<Final>[1], cenas: Cena[]) {
         v.fl[0].rotation.y = -1.5 * (1 - acelera(fecha));
         v.fl[1].rotation.y = 1.5 * (1 - acelera(fecha));
         const aceso = 1 - passa(passou, 3.4, 6.2);
-        v.luz.intensity = 26 * aceso * (1 + 0.12 * Math.sin(q.t * 19 + i));
+        v.luz.intensity = 24 * aceso * (1 + 0.12 * Math.sin(q.t * 19 + i));
         for (const b of v.br) {
           b.fogo.visible = aceso > 0.06;
           b.fogo.scale.set(0.5 * aceso, 0.95 * aceso, 1);
@@ -531,8 +533,15 @@ export function fazQueda(palco: Parameters<Final>[1], cenas: Cena[], cor = 0xe8e
     },
   };
 }
+// (contra o céu, a 17 m: sem a névoa da sala, como ela)
+function semNevoa(g: THREE.Object3D) {
+  g.traverse((o) => {
+    const m = (o as THREE.Mesh).material;
+    for (const x of Array.isArray(m) ? m : m ? [m] : []) (x as THREE.MeshLambertMaterial).fog = false;
+  });
+}
 // as tábuas de uma folha de porta
-function tabuas() {
+export function tabuas() {
   const k = document.createElement('canvas');
   k.width = 32;
   k.height = 64;

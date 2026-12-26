@@ -1162,7 +1162,8 @@ export function buildC2Arquivo(ctx: Ctx): Room {
   }
   const volta = VOLTA
     ? makeVoltaArquivo({
-        kit, ctx, M, S: SALA, frases, bal, madeira: woodMs.G,
+        kit, ctx, M, S: SALA, frases, bal,
+        arte: { madeira: woodMs.G, deitadas: layerM, gasta: faceM, geoMadeira: (w, h, e) => woodGeo(w, h, e, Math.round(TM.G.h * 48), 0.03), geoCinza: (w, h, e) => ashGeo(w, h, e, 5003), cinza: ashM },
         crime: { box: crimeBox, grupo: pedraCrime, ins: crimeIns },
         estela: { z: MO.z - MO.d },
         confirmadas: [

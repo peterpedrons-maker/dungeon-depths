@@ -6,6 +6,7 @@ import { T, tx, useLang } from '../../i18n';
 import { C7_CREDITOS, C7_FINS, C7_PAREDE, C7_ULTIMO, type FimId } from '../../story/c7textos';
 import { cardMs } from '../../story/chapters';
 import { PART_MS, wordMs } from '../../story/writing';
+import { finalStore } from '../../story/final';
 import { ChapterCard } from '../ChapterCard';
 import { WordGlyph } from '../Glyph';
 import { CreditosLista, Logo } from '../Menus';
@@ -17,7 +18,8 @@ const CRIACAO = T('Criação e direção', 'Created and directed by', 'Creación
 const AUTOR = ''; // (o nome que o Pedro quiser; vazio = a linha não aparece)
 const PRIMEIROS = T('Quem jogou primeiro', 'First to play', 'Quienes jugaron primero');
 const TESTADORES: string[] = []; // (idem)
-const VEL = 46; // px de interface por segundo, a subir
+const som = (k: string, v = 1) => finalStore.get()?.som?.(k, v); // (docs/cap7/som.md)
+const VEL = 22; // px de interface por segundo, a subir (uns 85 s: o mural tem tempo de se desenhar, e segurar uma tecla acelera)
 
 export default function FinalScreen({ id, fim }: { id: FimId; fim: () => void }) {
   useLang();
@@ -37,8 +39,8 @@ export default function FinalScreen({ id, fim }: { id: FimId; fim: () => void })
       const ms = cardMs(7, 'close') + 1500 + C7_FINS[id].marca.reduce((a, g) => a + wordMs(g), 0);
       em(ms - 1600, () => setSai(true));
       em(ms, () => setFase('creditos'));
-    } else if (fase === 'glifo') em(1200 + C7_ULTIMO.reduce((a, g) => a + wordMs(g), 0) + 4200, () => setFase('fim'));
-    else if (fase === 'fim') em(1400, () => fimRef.current());
+    } else if (fase === 'glifo') (som('glifo'), em(1200 + C7_ULTIMO.reduce((a, g) => a + wordMs(g), 0) + 4200, () => setFase('fim')));
+    else if (fase === 'fim') (som('fim'), em(1400, () => fimRef.current()));
     return () => ts.forEach((x) => window.clearTimeout(x));
   }, [fase, id, secreto]);
   // os créditos: sobem ao passo deles, e o mural desenha-se ao lado, pelo quanto já subiu
@@ -46,6 +48,7 @@ export default function FinalScreen({ id, fim }: { id: FimId; fim: () => void })
     if (fase !== 'creditos') return;
     const el = rolo.current!;
     const m = criaMural(tela.current!, id);
+    som('rolo', (innerHeight + el.offsetHeight) / (VEL * (parseFloat(getComputedStyle(el).getPropertyValue('--ui')) || 1))); // (quanto vai durar: a música acaba com ele)
     let raf = 0;
     let y = 0;
     let ant = performance.now();
@@ -80,7 +83,7 @@ export default function FinalScreen({ id, fim }: { id: FimId; fim: () => void })
   const [vistos, setVistos] = useState(0);
   useEffect(() => {
     if (fase !== 'glifo') return;
-    const ts = atrasos.map((d, k) => window.setTimeout(() => setVistos(k + 1), d));
+    const ts = atrasos.map((d, k) => window.setTimeout(() => (som(`palavra${k}`), setVistos(k + 1)), d));
     return () => ts.forEach((x) => window.clearTimeout(x));
   }, [fase, atrasos]);
   return (

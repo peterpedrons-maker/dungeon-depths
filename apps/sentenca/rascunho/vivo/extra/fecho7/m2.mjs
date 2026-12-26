@@ -9802,7 +9802,7 @@ const labaredas = (t, a) => {
 };
 const VEM = [
 	{
-		k: .4,
+		k: .38,
 		x: 66.5,
 		gy: 39.5,
 		h: 26,
@@ -9813,10 +9813,10 @@ const VEM = [
 			cabelo: "solto",
 			cheio: .5
 		},
-		de: 38
+		de: 42
 	},
 	{
-		k: .5,
+		k: .47,
 		x: 108.5,
 		gy: 38.6,
 		h: 27,
@@ -9828,11 +9828,11 @@ const VEM = [
 			barba: true,
 			cheio: .4
 		},
-		de: 131,
+		de: 128,
 		leva: "trouxa"
 	},
 	{
-		k: .6,
+		k: .56,
 		x: 75.5,
 		gy: 35.6,
 		h: 24.5,
@@ -9843,10 +9843,10 @@ const VEM = [
 			cabelo: "curto",
 			cheio: .62
 		},
-		de: 38
+		de: 42
 	},
 	{
-		k: .7,
+		k: .65,
 		x: 100.4,
 		gy: 35.6,
 		h: 24,
@@ -9857,10 +9857,10 @@ const VEM = [
 			cabelo: "pano",
 			cheio: .42
 		},
-		de: 131
+		de: 128
 	},
 	{
-		k: .8,
+		k: .74,
 		x: 113.5,
 		gy: 47.5,
 		h: 27,
@@ -9871,19 +9871,19 @@ const VEM = [
 			cabelo: "coque",
 			cheio: .55
 		},
-		de: 134,
+		de: 128,
 		leva: "pao"
 	}
 ];
-const ANDA = .07;
-const chega = (v, t, k) => {
-	const ka = cl((k - v.k) / ANDA);
-	const u = suave((k - v.k - ANDA) / .012);
+const VAI = 12;
+const levam = (v) => Math.abs(v.x - v.de) / VAI;
+const chega = (v, t, q) => {
+	const ka = cl(q / levam(v));
+	const u = suave((q - levam(v)) / .9);
 	const f = v.k * 40;
 	const dist = Math.abs(v.x - v.de);
-	const s = dist * (1 - (1 - ka) ** 1.15);
+	const s = dist * ka;
 	const x = v.x - v.d * (dist - s);
-	const w = .12 * v.h;
 	const g = [];
 	const fala = u >= 1 ? Math.max(0, Math.sin(t * .31 + f)) ** 6 : 0;
 	let i;
@@ -9920,7 +9920,7 @@ const chega = (v, t, k) => {
 		dx: x - v.x,
 		ferve: 0,
 		treme: .1
-	}, ...w ? [] : []];
+	}];
 };
 const coisa = (q, x, y, h) => {
 	const s = .09 * h;
@@ -10057,7 +10057,17 @@ const deCostas = (ela, t) => {
 		}))
 	];
 };
+const relogio = () => {
+	const q = /* @__PURE__ */ new Map();
+	return (de, t, k) => {
+		if (k < de) return -1;
+		let a = q.get(de);
+		if (a === void 0) q.set(de, a = t - (k - de) * 45);
+		return t - a;
+	};
+};
 const cumprir = () => {
+	const desde = relogio();
 	const luzP = (x, y) => cl(.1 + .6 * Math.exp(-((x - FOGO.x) ** 2) / 900 - (y - 20) ** 2 / 420) - .004 * Math.abs(x - 88));
 	const luzC = (x, y) => cl(.1 + .56 * Math.exp(-((x - FOGO.x) ** 2) / 800 - (y - 40) ** 2 / 190));
 	const pecas = [
@@ -10240,13 +10250,14 @@ const cumprir = () => {
 			const m = [];
 			const poe = (v) => {
 				if (k < v.k) return;
-				const anda = k < v.k + ANDA + .012;
-				const ka = cl((k - v.k) / ANDA);
+				const q = desde(v.k, t, k);
+				const anda = q < levam(v) + .95;
+				const ka = cl(q / levam(v));
 				const dist = Math.abs(v.x - v.de);
-				const x = -v.d * dist * (1 - ka) ** 1.15;
+				const x = -v.d * dist * (1 - ka);
 				m.push({
 					id: `v${v.k}`,
-					n: anda ? Math.round(k * 1e5) : 1e6 + passo(t, 4, v.k * 7),
+					n: anda ? passo(t) : 1e6 + passo(t, 4, v.k * 7),
 					c: [
 						v.x - 17,
 						v.gy - 31,
@@ -10254,7 +10265,7 @@ const cumprir = () => {
 						v.gy + 3
 					],
 					dx: x,
-					g: () => chega(v, t, k).map((g) => ({
+					g: () => chega(v, t, q).map((g) => ({
 						...g,
 						dx: 0
 					}))
@@ -10302,8 +10313,8 @@ const cumprir = () => {
 	};
 };
 const ESTRADA = 52.6;
-const CAMINHO = 3e3;
-const CASAS = Array.from({ length: 14 }, (_, n) => ({
+const PASSO = 17;
+const CASAS = Array.from({ length: 24 }, (_, n) => ({
 	x: 84 + n * 37 + 9 * hash(n, 2),
 	w: 15 + 5 * hash(n, 3),
 	h: 9 + 3.4 * hash(n, 4),
@@ -10837,6 +10848,7 @@ const caminhante = (t, dist, u) => {
 	return [sombra(-1.4, 0, h, .6), ...comNosBracos(c, h, caderno(x - .02 * h, -.545 * h, h), 1)];
 };
 const absolver = () => {
+	const desde = relogio();
 	const morro = (x, a, s) => a - 5 * Math.sin(x * .045 + s) - 2.4 * Math.sin(x * .11 + s * 2.1);
 	const crista = (a, s) => Array.from({ length: 24 }, (_, k) => [34 + k * 4, morro(34 + k * 4, a, s)]);
 	const C1 = crista(21, .7);
@@ -11113,7 +11125,7 @@ const absolver = () => {
 		},
 		pecas,
 		quadro: (t, k) => {
-			const D = CAMINHO * Math.max(0, k - K0);
+			const D = PASSO * Math.max(0, desde(K0, t, k));
 			const m = [];
 			if (k > .12) m.push({
 				id: "aves",
@@ -11151,7 +11163,7 @@ const absolver = () => {
 				}]
 			});
 			for (const c of CASAS) {
-				const x = c.x - .16 * D;
+				const x = c.x - .24 * D;
 				if (x > 122 || x < 18) continue;
 				const u = Math.max(cl((118 - x) / 16), c.x < 118 ? cl((k - .12) / .05) : 0) * (k > .12 ? 1 : 0);
 				m.push({

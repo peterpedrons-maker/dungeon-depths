@@ -9,6 +9,7 @@ import { solido } from './c4kit';
 import { comeca6, TEMA6 } from './c6kit';
 import { arteJuiz7, BOCA7 } from './c7juizArte';
 import { NOMES7 } from './c7nomes';
+import { arDoJuiz } from './c7som';
 import type { Box, Ctx, Rect, Room } from '../types';
 import { T } from '../../i18n';
 
@@ -71,7 +72,7 @@ export function buildC7Juiz(ctx: Ctx): Room {
     ambient: ROOM_AR.ambient,
     ritmo: arte.ritmo,
     veu: arte.veu,
-    ambience: { size: () => 1, quiet: true },
+    ambience: arDoJuiz(ctx, () => arte.fase().fase),
     vistaSeguinte: arte.aberta,
     boxes: [...boxes, ...kit.boxes],
     surfaceAt: () => 'stone',

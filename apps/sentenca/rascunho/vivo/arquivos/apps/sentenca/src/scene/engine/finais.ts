@@ -194,6 +194,7 @@ export function createFinais(cx: FinaisCtx) {
     chatter.clear();
     cx.cineCam = null;
     cx.fovCine = 0;
+    cx.camera.up.set(0, 1, 0); // (um plano pode ter torcido a câmera)
     corte = true;
     const p = f.planos[i];
     f.q.palco.grupo.visible = !!p.palco;
@@ -255,7 +256,7 @@ export function createFinais(cx: FinaisCtx) {
           dialogue.say([{ who: 'thought', text }], { block: false });
         },
         dado: (glyphs) => cx.say(glyphs, { delay: 0 }),
-        som: (k, v = 1) => cx.sfx.final?.(id, k, v),
+        som: (k, v = 1) => cx.sfx.final(id, k, v),
         ar: (a) => void (cx.ar = a),
         fala(quem, glyphs, notas) {
           F!.pensou = true;
@@ -275,6 +276,7 @@ export function createFinais(cx: FinaisCtx) {
         f: () => {
           if (!F) return;
           F.planos[F.i].sai?.(F.q);
+          cx.sfx.final(id, 'pula', 1); // (o som do último plano, sem o que ficou para trás)
           entraNo(F.planos.length - 1);
         },
       };
@@ -282,7 +284,7 @@ export function createFinais(cx: FinaisCtx) {
       palco.grupo.visible = true;
       const pronto = () => {
         palco.grupo.visible = false;
-        cx.sfx.final?.(id, 'comeca', 1);
+        cx.sfx.final(id, 'comeca', 1);
         entraNo(0);
       };
       const teto = new Promise<void>((r) => window.setTimeout(r, 4000)); // (nunca mais que isto)
@@ -309,8 +311,8 @@ export function createFinais(cx: FinaisCtx) {
     f.i = f.planos.length;
     if (f.pensou) dialogue.clear();
     veu(f.id === 'lancar' ? 0xffffff : 0x000000, 1);
-    cx.sfx.final?.(f.id, 'creditos', 1);
-    finalStore.set({ id: f.id, marca: C7_FINS[f.id].marca });
+    cx.sfx.final(f.id, 'creditos', 1);
+    finalStore.set({ id: f.id, marca: C7_FINS[f.id].marca, som: (k, v = 1) => cx.sfx.final(f.id, k, v) });
   };
   return {
     comeca,
@@ -319,6 +321,7 @@ export function createFinais(cx: FinaisCtx) {
     noPalco: () => !!F && !!F.planos[F.i]?.palco, // (nenhuma sala precisa ser desenhada)
     // (testes) larga o final que corre, para começar outro na mesma página
     larga() {
+      if (F?.pensou) dialogue.clear();
       F?.q.palco.grupo.removeFromParent();
       F = null;
       chamou = parado = false;

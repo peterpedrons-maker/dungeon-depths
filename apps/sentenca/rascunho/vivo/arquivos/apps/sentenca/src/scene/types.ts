@@ -424,6 +424,9 @@ export interface Room {
   autoAim?: false | { raio?: number; ang?: number; chega?: boolean | ((p: THREE.Vector3, face: number) => boolean) };
   alvos?(): THREE.Vector3[];
   painel?: false; // (§184) false = nenhuma lousa da sala vira painel
+  // (cap. 6, s15) OLHAR DE PERTO, sem sair do lugar: o campo de visão vertical (graus) que a sala pede agora; 0 = o de sempre. `base` = o do jogador, `linhas` = a
+  // altura da imagem em pontos (~195 no celular, ~270 no PC). Só o campo: a mira, a auto-mira e o alcance são os mesmos. Uma cena (`ctx.zoom`) manda mais
+  campo?(base: number, linhas: number, dt: number): number;
   // MIRA DE FOGO (frases acendíveis): com a face de Fogo na mão, o motor pergunta a cada quadro se a mira (raio em coordenadas da sala) está
   // sobre algo que o Fogo acende. A sala realça o alvo e devolve o ponto (local) aonde o arremesso deve ir; null = nada.
   fireAim?(o: THREE.Vector3, d: THREE.Vector3): THREE.Vector3 | null;

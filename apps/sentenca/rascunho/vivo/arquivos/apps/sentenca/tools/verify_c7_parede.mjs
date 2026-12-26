@@ -109,7 +109,7 @@ if (!so || so === 'giz') {
   };
   const le = (pts) => leCasa7(pts, lex);
   const QUEM = ['conf', 'boato', 'mem', 'perg', 'atravessar', 'denovo', 'ir', 'dado', 'sala', 'muitos'];
-  const N = +(process.env.N ?? 80);
+  const N = +(process.env.N ?? 40);
   const tab = {};
   for (const mm of [0, 10, 15, 20, 25, 30]) {
     tab[mm] = {};

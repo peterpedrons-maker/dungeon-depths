@@ -56,21 +56,22 @@ const labaredas = (t: number, a: number): VItem[] => {
 interface Vem { k: number; x: number; gy: number; h: number; d: 1 | -1; r: Roupa; de: number; leva?: 'trouxa' | 'pao' }
 // quem vem: ninguém dos filmes. O último traz pão
 const VEM: Vem[] = [
-  { k: 0.4, x: 66.5, gy: 39.5, h: 26, d: 1, r: { saia: 0.25, listras: 2, cabelo: 'solto', cheio: 0.5 }, de: 38 },
-  { k: 0.5, x: 108.5, gy: 38.6, h: 27, d: -1, r: { saia: 0.11, listras: 3, cabelo: 'curto', barba: true, cheio: 0.4 }, de: 131, leva: 'trouxa' },
-  { k: 0.6, x: 75.5, gy: 35.6, h: 24.5, d: 1, r: { saia: 0.1, listras: 1, cabelo: 'curto', cheio: 0.62 }, de: 38 },
-  { k: 0.7, x: 100.4, gy: 35.6, h: 24, d: -1, r: { saia: 0.26, listras: 1, cabelo: 'pano', cheio: 0.42 }, de: 131 },
-  { k: 0.8, x: 113.5, gy: 47.5, h: 27, d: -1, r: { saia: 0.22, listras: 2, cabelo: 'coque', cheio: 0.55 }, de: 134, leva: 'pao' },
+  { k: 0.38, x: 66.5, gy: 39.5, h: 26, d: 1, r: { saia: 0.25, listras: 2, cabelo: 'solto', cheio: 0.5 }, de: 42 },
+  { k: 0.47, x: 108.5, gy: 38.6, h: 27, d: -1, r: { saia: 0.11, listras: 3, cabelo: 'curto', barba: true, cheio: 0.4 }, de: 128, leva: 'trouxa' },
+  { k: 0.56, x: 75.5, gy: 35.6, h: 24.5, d: 1, r: { saia: 0.1, listras: 1, cabelo: 'curto', cheio: 0.62 }, de: 42 },
+  { k: 0.65, x: 100.4, gy: 35.6, h: 24, d: -1, r: { saia: 0.26, listras: 1, cabelo: 'pano', cheio: 0.42 }, de: 128 },
+  { k: 0.74, x: 113.5, gy: 47.5, h: 27, d: -1, r: { saia: 0.22, listras: 2, cabelo: 'coque', cheio: 0.55 }, de: 128, leva: 'pao' },
 ];
-const ANDA = 0.07; // (em `k`: quanto levam a chegar)
-const chega = (v: Vem, t: number, k: number): VGrupo[] => {
-  const ka = cl((k - v.k) / ANDA);
-  const u = suave((k - v.k - ANDA) / 0.012);
+const VAI = 12; // (o passo deles, em unidades por segundo: anda-se pelo relógio, e não pelos créditos, que podem durar 40 s ou 2 min)
+const levam = (v: Vem) => Math.abs(v.x - v.de) / VAI;
+// `q` = há quantos segundos entrou
+const chega = (v: Vem, t: number, q: number): VGrupo[] => {
+  const ka = cl(q / levam(v));
+  const u = suave((q - levam(v)) / 0.9);
   const f = v.k * 40;
   const dist = Math.abs(v.x - v.de);
-  const s = dist * (1 - (1 - ka) ** 1.15);
+  const s = dist * ka;
   const x = v.x - v.d * (dist - s);
-  const w = 0.12 * v.h;
   const g: VItem[] = [];
   const fala = u >= 1 ? Math.max(0, Math.sin(t * 0.31 + f)) ** 6 : 0;
   let i: VItem[];
@@ -86,7 +87,7 @@ const chega = (v: Vem, t: number, k: number): VGrupo[] => {
     if (v.leva === 'trouxa') g.push(...coisa('trouxa', v.x - 0.2 * v.h, v.gy - 0.02 * v.h, v.h));
   }
   const tudo = [...g, ...(v.d < 0 ? espelha(i, v.x) : i)];
-  return [{ i: tudo, dx: x - v.x, ferve: 0, treme: 0.1 }, ...(w ? [] : [])];
+  return [{ i: tudo, dx: x - v.x, ferve: 0, treme: 0.1 }, ];
 };
 export const coisa = (q: 'trouxa' | 'pao', x: number, y: number, h: number): VItem[] => {
   const s = 0.09 * h;
@@ -107,7 +108,10 @@ const deCostas = (ela: boolean, t: number): VItem[] => {
   const saco = chapa([[x - 1.25 * R, y + 1.55 * R], [x, y + 2.0 * R], [x + 1.25 * R, y + 1.55 * R], [x + 1.3 * R, y + 2.5 * R], [x + 0.75 * R, y + 3.6 * R], [x, y + 4.15 * R], [x - 0.75 * R, y + 3.6 * R], [x - 1.3 * R, y + 2.5 * R]], 2);
   return [...c, { f: saco(0.4), k: 0 }, { f: saco(0.1), k: 0.97 }, { f: saco(-0.3), k: 0.2, t: 4 }, { p: [[x - 0.9 * R, y + 1.95 * R], [x - 0.35 * R, y + 2.5 * R], [x + 0.35 * R, y + 2.5 * R], [x + 0.9 * R, y + 1.95 * R]], c: true, e: 0.09 * R, t: 0 }, { p: [[x - 0.8 * R, y + 2.7 * R], [x - 0.1 * R, y + 3.35 * R], [x + 0.6 * R, y + 2.85 * R]], c: true, fino: true, t: 5 }, ...cp.frente.fs.map((f): VItem => ({ p: [...f(0), f(0)[0]], fino: true, t: 1 }))];
 };
+// há quantos segundos os créditos passaram por `de` (aberto no meio: a conta de uns 45 s de créditos)
+const relogio = () => { const q = new Map<number, number>(); return (de: number, t: number, k: number) => { if (k < de) return -1; let a = q.get(de); if (a === undefined) q.set(de, (a = t - (k - de) * 45)); return t - a; }; };
 export const cumprir = (): Desenho => {
+  const desde = relogio();
   const luzP = (x: number, y: number) => cl(0.1 + 0.6 * Math.exp(-((x - FOGO.x) ** 2) / 900 - (y - 20) ** 2 / 420) - 0.004 * Math.abs(x - 88));
   const luzC = (x: number, y: number) => cl(0.1 + 0.56 * Math.exp(-((x - FOGO.x) ** 2) / 800 - (y - 40) ** 2 / 190));
   const pecas: Peca[] = [
@@ -129,11 +133,12 @@ export const cumprir = (): Desenho => {
       const m: Movel[] = [];
       const poe = (v: Vem) => {
         if (k < v.k) return;
-        const anda = k < v.k + ANDA + 0.012;
-        const ka = cl((k - v.k) / ANDA);
+        const q = desde(v.k, t, k);
+        const anda = q < levam(v) + 0.95;
+        const ka = cl(q / levam(v));
         const dist = Math.abs(v.x - v.de);
-        const x = -v.d * dist * (1 - ka) ** 1.15; // (a folha vai com ele)
-        m.push({ id: `v${v.k}`, n: anda ? Math.round(k * 1e5) : 1e6 + passo(t, 4, v.k * 7), c: [v.x - 17, v.gy - 31, v.x + 17, v.gy + 3], dx: x, g: () => chega(v, t, k).map((g) => ({ ...g, dx: 0 })) });
+        const x = -v.d * dist * (1 - ka); // (a folha vai com ele)
+        m.push({ id: `v${v.k}`, n: anda ? passo(t) : 1e6 + passo(t, 4, v.k * 7), c: [v.x - 17, v.gy - 31, v.x + 17, v.gy + 3], dx: x, g: () => chega(v, t, q).map((g) => ({ ...g, dx: 0 })) });
       };
       VEM.filter((v) => v.gy < 41).forEach(poe);
       if (k > 0.165) m.push({ id: 'fogo', n: passo(t), c: [FOGO.x - 12, -4, FOGO.x + 12, FOGO.y + 0.6], g: () => [{ i: labaredas(t, acende(k)), ferve: 0 }] });
@@ -146,9 +151,9 @@ export const cumprir = (): Desenho => {
 
 // ══ ABSOLVER ══ de dia. Quem anda fica sempre no mesmo lugar do quadro: o que passa é o mundo, o que está perto mais depressa
 const ESTRADA = 52.6;
-const CAMINHO = 3000; // (o que ele anda, do princípio ao fim)
+const PASSO = 17; // (o que ele anda, por segundo)
 export interface CasaL { x: number; w: number; h: number; y: number; gente: number; s: number }
-const CASAS: CasaL[] = Array.from({ length: 14 }, (_, n) => ({ x: 84 + n * 37 + 9 * hash(n, 2), w: 15 + 5 * hash(n, 3), h: 9 + 3.4 * hash(n, 4), y: 30.4 + 1.9 * hash(n, 5), gente: n % 5, s: n }));
+const CASAS: CasaL[] = Array.from({ length: 24 }, (_, n) => ({ x: 84 + n * 37 + 9 * hash(n, 2), w: 15 + 5 * hash(n, 3), h: 9 + 3.4 * hash(n, 4), y: 30.4 + 1.9 * hash(n, 5), gente: n % 5, s: n }));
 export const casaL = (c: CasaL, t: number): VItem[] => {
   const { w, h, s } = c;
   const o: VItem[] = [];
@@ -225,6 +230,7 @@ const caminhante = (t: number, dist: number, u: number): VItem[] => {
   return [sombra(x - 1.4, 0, h, 0.6), ...comNosBracos(c, h, caderno(x - 0.02 * h, -0.545 * h, h), 1)];
 };
 export const absolver = (): Desenho => {
+  const desde = relogio();
   const morro = (x: number, a: number, s: number) => a - 5 * Math.sin(x * 0.045 + s) - 2.4 * Math.sin(x * 0.11 + s * 2.1);
   const crista = (a: number, s: number) => Array.from({ length: 24 }, (_, k) => [34 + k * 4, morro(34 + k * 4, a, s)]);
   const C1 = crista(21, 0.7);
@@ -245,13 +251,13 @@ export const absolver = (): Desenho => {
     },
     pecas,
     quadro: (t, k) => {
-      const D = CAMINHO * Math.max(0, k - K0);
+      const D = PASSO * Math.max(0, desde(K0, t, k));
       const m: Movel[] = [];
       // três pássaros, lá em cima, que vão e vêm
       if (k > 0.12) m.push({ id: 'aves', n: passo(t, 8), c: [-8, -5, 10, 6], dx: 76 + 24 * Math.sin(t * 0.07), dy: 12 + 3 * Math.sin(t * 0.11), g: () => [{ i: [0, 1, 2].map((j): VItem => { const b = Math.sin(t * 6 + j * 1.4); const [x, y] = [j * 3.4 - 3, (j % 2) * 2.4]; return { p: [[x - 1.5, y - 0.9 * b], [x - 0.6, y - 0.5 * Math.abs(b)], [x, y], [x + 0.6, y - 0.5 * Math.abs(b)], [x + 1.5, y - 0.9 * b]], c: true, e: 0.26, t: 3 }; }), ferve: 0 }] });
       // as casas: riscam-se ao entrar no quadro, e ficam com a gente delas
       for (const c of CASAS) {
-        const x = c.x - 0.16 * D;
+        const x = c.x - 0.24 * D;
         if (x > 122 || x < 18) continue;
         const u = Math.max(cl((118 - x) / 16), c.x < 118 ? cl((k - 0.12) / 0.05) : 0) * (k > 0.12 ? 1 : 0);
         m.push({ id: `c${c.s}`, n: passo(t, 6, c.s * 0.37), u, c: [-3, -29, 31, 3], dx: x, dy: c.y, g: () => [{ i: casaL(c, t), ferve: 0, treme: 0.1 }] });

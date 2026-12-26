@@ -45,7 +45,7 @@ for (const id of ['conf', 'nao', 'denovo', 'lancar']) {
   if (!quer(`fim-${id}`)) continue;
   const c = tela();
   const m = M.criaMural(c, id);
-  const k = { conf: 0.395, nao: 0.6, denovo: 0.62, lancar: 0.295 }[id];
+  const k = { conf: 0.37, nao: 0.6, denovo: 0.62, lancar: 0.295 }[id];
   for (let j = 6; j >= 0; j--) m.quadro(20 + k * 110 - j / 12 + 0.001, k);
   png(`fim-${id}`, c.img.data, c.img.width, c.img.height, 200);
 }

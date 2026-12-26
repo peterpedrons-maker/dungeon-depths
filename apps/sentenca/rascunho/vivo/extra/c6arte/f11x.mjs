@@ -35,8 +35,9 @@ for (const q of quais.split(',')) {
     }
   } else if (c[6]) { await p.evaluate((s) => new Function('i', s)(window.__mdd.state().room), c[6]); await p.waitForTimeout(c[7] ?? 800); }
   await p.evaluate(([i, x, z, a, y, c, f]) => window.__mdd.placeIn(i, x, z, Math.atan2(-(a - x), -(c - z)), Math.atan2(y - 1.6 - f, Math.hypot(a - x, c - z)), f), [i, ...c.slice(0, 6)]);
-  await p.waitForTimeout(1300);
+  await p.waitForTimeout(+(process.env.ESP || 1300));
   await p.screenshot({ path: `${pre}_${q}.png`, timeout: 180000 });
   console.log(q, JSON.stringify(await p.evaluate(() => new Promise((ok) => { const T = window.__mdd.three(); const r = T.renderer; const o = r.render; r.render = function (s, c) { const [a, t] = [r.info.render.calls, r.info.render.triangles]; o.call(this, s, c); if (s !== T.scene) return; r.render = o; ok([r.info.render.calls - a, r.info.render.triangles - t]); }; }))));
 }
+if (process.env.QUEM) console.log(JSON.stringify(await p.evaluate(() => new Promise((ok) => { const T = window.__mdd.three(); const r = T.renderer; const o = r.render; r.render = function (s, c) { if (s !== T.scene) return o.call(this, s, c); r.render = o; const conta = () => { const a = r.info.render.calls; o.call(r, s, c); return r.info.render.calls - a; }; const out = { tudo: conta() }; const v = window.__mdd.three().rooms; v.forEach((q, i) => { if (!q.group.visible) return; q.group.visible = false; const n = conta(); q.group.visible = true; if (out.tudo - n) out[q.name] = out.tudo - n; }); const gs = window.__volta?.g; if (gs) { const w = gs.visible; gs.visible = false; out.volta = out.tudo - conta(); gs.visible = w; } ok(out); }; }))));
 await b.close();

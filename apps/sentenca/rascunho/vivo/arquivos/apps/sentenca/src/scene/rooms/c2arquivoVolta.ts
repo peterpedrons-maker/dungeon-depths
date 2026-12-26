@@ -3,15 +3,15 @@
 // As doze tábuas estão outra vez de pé, com a porta aberta. O dado parado na balança é um DESCANSO: o de Peso num prato, ou o do NÃO cravado numa tábua. A cada
 // descanso com cinza nova, a LAJE atrás da estela desce um entalhe, certo ou errado. Ela é alta: a cabeça passa por cima da estela, e da balança vê-se
 // descer. No quarto, a Casa julga os quatro. A janela da laje fica então à frente do nicho, nas costas da estela, que uma tábua de boato fecha.
-// GRAYBOX: as peças são as da sala (pedra lavrada, ferro, madeira); a arte e os sons são do cenógrafo e do sonoplasta.
+// A forma das peças é a de c2arquivoVoltaArte.ts (cenógrafo); aqui ficam a regra, as medidas e o que se toca.
 import * as THREE from 'three';
 import type { Kit } from '../kit';
-import { Batch, type PesoMats } from '../peso';
-import { ST } from '../arch';
+import type { PesoMats } from '../peso';
 import type { Roberval } from '../pesoRoberval';
 import type { Inscription } from '../inscription';
 import { makeGemNiche } from '../firegrid';
 import { aceita, conta, ENTALHES, type Descanso, type SalaArquivo } from '../arquivoVoltaRegra';
+import { chamaDoNicho, lajeArte, nichoArte, poDaLaje, trilhosArte, type MatsVolta } from './c2arquivoVoltaArte';
 import type { Box, Ctx, Interactable, Rect, Riscavel } from '../types';
 
 export const GEMA6 = 'arquivo';
@@ -55,7 +55,7 @@ export interface VoltaDeps {
   bal: Roberval;
   crime: { box: Box; grupo: THREE.Object3D; ins: Inscription };
   estela: { z: number }; // (as costas dela)
-  madeira: THREE.Material;
+  arte: Omit<MatsVolta, 'M'>;
   confirmadas: { id: string; caixa: Box }[]; // o que quica: a lei, a lisa, as tábuas da história
   resolvida(): boolean;
   verdades(): number[]; // as tábuas de pé que dizem a verdade
@@ -78,62 +78,29 @@ export function makeVoltaArquivo(o: VoltaDeps): VoltaArquivo {
   const nr = kit.rects.length;
   const nb = kit.boxes.length;
   const niche = makeGemNiche(kit, ctx, L.x, L.nicho, Z, 0, -1, undefined, GEMA6);
+  const luzDaGema = kit.emitters[kit.emitters.length - 1]; // (aqui ela brilha entre dois trilhos, a um palmo: com a força de sempre, a pedra estourava)
   kit.rects.splice(nr); // (as caixas dele só valem com a volta acordada, e são as daqui)
   kit.boxes.splice(nb);
   const nicho = niche.slab.parent!;
   g.attach(nicho);
   niche.slab.removeFromParent(); // (quem o tapa é a laje grande)
   const TB = { w: 0.68, h: 0.8, e: 0.05, z: Z - 0.31 };
-  const tabua = new THREE.Mesh(new THREE.BoxGeometry(TB.w, TB.h, TB.e), o.madeira);
-  tabua.position.set(L.x, L.nicho, TB.z);
+  const LA = { ...L, entalhes: ENTALHES, Z, ZL };
+  const arte: MatsVolta = { ...o.arte, M };
+  const { tabua, cinza: cinzaT } = nichoArte(nicho as THREE.Group, LA, arte, TB);
+  g.add(cinzaT);
   g.add(tabua);
   const dizer = kit.inscribe({ words: ['acender', 'n2', 'grande', 'boato'], x: L.x, y: L.nicho, z: TB.z - TB.e / 2 - 0.006, nx: 0, nz: -1, size: 0.075, age: 0.2, seed: 1009 });
   for (const p of dizer.panels) g.attach(p.mesh);
   dizer.hidden = true;
 
   // ══ OS DOIS TRILHOS de pedra e a LAJE entre eles ══
-  const B = new Batch();
   const PX = L.meia + 0.02 + 0.1;
-  for (const s of [-1, 1]) {
-    B.stone(0.2, 3.0, L.folga + L.grossa + 0.12, M.dressed, L.x + s * PX, 1.5, Z - (L.folga + L.grossa + 0.12) / 2);
-    B.stone(0.26, 0.16, L.folga + L.grossa + 0.2, M.dressed, L.x + s * PX, 0.08, Z - (L.folga + L.grossa + 0.2) / 2);
-  }
-  const antes = kit.group.children.length;
-  B.flush(kit);
-  for (const c of kit.group.children.slice(antes)) g.attach(c);
-  const laje = new THREE.Group();
+  const lingua = trilhosArte(kit, g, LA, M);
+  const laje = lajeArte(LA, M);
   g.add(laje);
-  {
-    // (a forma na altura de baixo, a do quarto entalhe: a janela à frente do nicho. Os dentes, nas duas beiras da cabeça, um por entalhe)
-    const sh = new THREE.Shape();
-    const m = L.meia;
-    const d = 0.09;
-    const dentes = Array.from({ length: ENTALHES }, (_, k) => L.topo - 0.13 - k * L.passo);
-    sh.moveTo(-m, L.pe);
-    sh.lineTo(m, L.pe);
-    for (const y of [...dentes].reverse()) for (const [x, yy] of [[m, y - 0.05], [m - d, y], [m, y + 0.05]]) sh.lineTo(x, yy);
-    sh.lineTo(m, L.topo);
-    sh.lineTo(-m, L.topo);
-    for (const y of dentes) for (const [x, yy] of [[-m, y + 0.05], [-m + d, y], [-m, y - 0.05]]) sh.lineTo(x, yy);
-    sh.closePath();
-    const [jx, jy] = L.vao;
-    const j = new THREE.Path();
-    j.moveTo(-jx, L.nicho - jy);
-    j.lineTo(-jx, L.nicho + jy);
-    j.lineTo(jx, L.nicho + jy);
-    j.lineTo(jx, L.nicho - jy);
-    j.closePath();
-    sh.holes.push(j);
-    const geo = new THREE.ExtrudeGeometry(sh, { depth: L.grossa, bevelEnabled: false });
-    const uv = geo.attributes.uv as THREE.BufferAttribute;
-    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / ST, uv.getY(i) / ST);
-    geo.translate(L.x, 0, ZL - L.grossa / 2);
-    const clara = M.dressed.clone(); // (mais clara que a viga do teto atrás dela: é a silhueta da cabeça que se lê da balança)
-    clara.color.multiplyScalar(1.9);
-    const pedra = new THREE.Mesh(geo, clara);
-    pedra.castShadow = pedra.receiveShadow = true;
-    laje.add(pedra);
-  }
+  const po = poDaLaje(g, LA);
+  const chama = chamaDoNicho(kit, g, L.x, TB.z);
 
   // ══ O QUE SE TOCA ══
   const caixaCheia: Box = { min: V(L.x - PX - 0.13, 0, ZL - L.grossa / 2 - 0.02), max: V(L.x + PX + 0.13, 4.2, Z) };
@@ -174,6 +141,7 @@ export function makeVoltaArquivo(o: VoltaDeps): VoltaArquivo {
   const poeTampa = () => {
     tabua.visible = !queimada && !tampaRiscada && !vista;
     for (const p of dizer.panels) p.mesh.visible = tabua.visible && queimando < 0;
+    cinzaT.visible = queimada;
     dizer.hidden = !(aberta && tabua.visible);
     poeCaixas();
   };
@@ -185,7 +153,9 @@ export function makeVoltaArquivo(o: VoltaDeps): VoltaArquivo {
     laAlvo = n;
     laT = ja ? 1 : 0;
     if (ja) laK = n;
+    else po.cai(L.topo + (ENTALHES - laK) * L.passo);
     poeLaje();
+    lingua.poe(ja && n > 0 ? 1 : 0);
   };
   let laAlvo = 0;
   const deNovo = () => {
@@ -270,6 +240,8 @@ export function makeVoltaArquivo(o: VoltaDeps): VoltaArquivo {
     ...o.confirmadas.map((c): Riscavel => ({ ...c, confirmado: true, ativo: () => acordada, riscar: () => {} })),
   ];
   const S_H = crime.box.max.y - crime.box.min.y;
+  // (só para as fotos da arte: descer a laje, abri-la, queimar a tábua)
+  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__volta = { g, desce: (n: number) => naLaje(n), abre: () => abre(true), queima: () => void ((queimando = 0), poeTampa()), sem: () => void ((queimada = true), poeTampa(), niche.open()) };
 
   return {
     get acordada() {
@@ -298,13 +270,16 @@ export function makeVoltaArquivo(o: VoltaDeps): VoltaArquivo {
         return;
       }
       niche.update(dt, t);
+      luzDaGema.intensity *= 0.3;
       if (niche.taken && !vista) {
         vista = true;
         ctx.nao.limpar();
         poeTampa();
       }
+      po.anda(dt);
       if (laT < 1) {
         laT = Math.min(1, laT + dt / L.desce);
+        lingua.poe(Math.max(0, (laT - 0.86) / 0.14)); // (as linguetas caem no dente quando ela assenta)
         laK = laDe + (laAlvo - laDe) * laT * laT * (3 - 2 * laT);
         poeLaje();
       }
@@ -313,7 +288,9 @@ export function makeVoltaArquivo(o: VoltaDeps): VoltaArquivo {
         const k = Math.min(1, queimando / 1.3);
         tabua.scale.y = 1 - 0.85 * k;
         tabua.position.y = L.nicho - (TB.h * 0.85 * k) / 2;
+        chama(Math.min(1, queimando / 0.2, (1.3 - queimando) / 0.25), L.nicho - TB.h / 2 + TB.h * (1 - 0.85 * k), 0.62, t);
         if (k >= 1) {
+          chama(0, 0, 0, t);
           queimando = -1;
           queimada = true;
           poeTampa();

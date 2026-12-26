@@ -59,6 +59,7 @@ export type RenderOp =
   | [number, 'entao', EntaoSom, number?, number?]
   | [number, 'corre' | 'luz', number, number, number]
   | [number, 'nao', NaoSom, number?, number?, boolean?] // (docs/cap6/som.md) o Atravessar: lado, volume, a coisa tem corpo
+  | [number, 'final', 'conf' | 'nao' | 'denovo' | 'lancar', string, number?] // (docs/cap7/som.md)
   | [number, 'nua', number] // o dado da face NÃO batendo na rocha, a tantos m/s
   | [number, 'quique', number]; // o dado batendo, a tantos m/s (depois de um `cap5` 'dadoFundo': lá embaixo)
 
@@ -134,6 +135,9 @@ export async function renderAudio(secs: number, ops: RenderOp[], sr = 48000, dry
           break;
         case 'esc':
           esc = { modo: o[2], until: o[0] + o[3] };
+          break;
+        case 'final': // (os quatro finais: qual, a deixa, a força)
+          s.final(o[2], o[3], o[4] ?? 1);
           break;
         case 'volta':
           s.musicaDoAltar(o[2], o[3], o[4]);

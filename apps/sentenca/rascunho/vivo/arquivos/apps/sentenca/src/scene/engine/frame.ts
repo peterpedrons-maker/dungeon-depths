@@ -606,7 +606,8 @@ export function createFrame(cx: FrameCtx) {
     const shR = shakeA * 0.004 * Math.sin(cx.t * 47 + 2.1);
     const speedFrac = Math.min(1, Math.hypot(moveVel.x, moveVel.z) / MAX_SPEED);
     // sensação de velocidade: o campo de visão abre um pouquinho correndo
-    const fovTarget = cx.fovCine > 0 ? cx.fovCine : cx.fovBase + (dbg.bob ? 2.5 : 0) * Math.min(1.3, speedFrac); // (reduzir movimento: sem o campo de visão abrindo)
+    const campo = cx.mode === 'play' && !busy() ? (rooms[cx.curRoom]?.campo?.(cx.fovBase, canvas.height, dt) ?? 0) : 0; // (a s15: ler a porta de longe)
+    const fovTarget = cx.fovCine > 0 ? cx.fovCine : campo > 0 ? campo : cx.fovBase + (dbg.bob ? 2.5 : 0) * Math.min(1.3, speedFrac); // (reduzir movimento: sem o campo de visão abrindo)
     if (Math.abs(camera.fov - fovTarget) > 0.01) {
       camera.fov += (fovTarget - camera.fov) * Math.min(1, dt * (cx.fovCine > 0 ? 2.2 : 8));
       camera.updateProjectionMatrix();

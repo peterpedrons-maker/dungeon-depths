@@ -54,6 +54,12 @@ export function cenaDescida7(kit: Kit, ctx: Ctx, C: Cena7) {
     fim = 9;
   };
   const alvo = V(0, 0, 0);
+  // (o som dele, do lugar dele)
+  const boca7 = V(0, 0, 0);
+  const conta7 = (nome: 'ecoFala' | 'lugar4', k: string) => {
+    boca7.set(C.muro.x, y + 1.9, C.muro.z0 + anda.a);
+    ctx.sfx(nome, k, boca7, 0.45 + 0.55 * Math.max(0, 1 - boca7.distanceTo(ctx.player.pos) / 14));
+  };
   const olha = (ang: number, max: number) => {
     const { o, d } = ctx.aim();
     const v = alvo.clone().sub(o);
@@ -107,7 +113,7 @@ export function cenaDescida7(kit: Kit, ctx: Ctx, C: Cena7) {
       dele.visible = cima && !ctx.flag('parede7');
       if (dele.visible) {
         perto7(dele, C.mureta, p);
-        scribe.animate(dt, t, { lean: 0.45, headPitch: 1.1, rest: 1, ledgeY: 0.82, press: 0.2 });
+        scribe.animate(dt, t, { lean: 0.45, headPitch: 1.1, rest: 1, ledgeY: 0.64, press: 0.2 });
         if (!foi && !ctx.paused()) {
           alvo.copy(PEITO.copy(C.mureta).setY(C.mureta.y + 1.2));
           const perto = alvo.distanceTo(p);
@@ -148,6 +154,7 @@ export function cenaDescida7(kit: Kit, ctx: Ctx, C: Cena7) {
           n += k;
           anda.passo(PASSO * k, -1, t);
           anda.numero(algarismos(n), t);
+          conta7('ecoFala', 'bate');
           livre = t + 0.41;
         }
         anda.paint(t);
@@ -176,10 +183,11 @@ export function cenaDescida7(kit: Kit, ctx: Ctx, C: Cena7) {
         passa(2.45, () => {
           conta.gesto('apaga1', t);
           conta.numero([], t, true);
+          conta7('lugar4', 'c7apaga_0');
         });
         passa(2.95, () => conta.gesto('apaga0', t));
-        passa(3.4, () => conta.gesto('apaga1', t));
-        passa(4.0, () => conta.gesto('baixa', t));
+        passa(3.4, () => (conta.gesto('apaga1', t), conta7('lugar4', 'c7apaga_1')));
+        passa(4.0, () => (conta.gesto('baixa', t), conta7('lugar4', 'c6baixa')));
         conta.paint(t);
         conta.mesh.visible = true;
         if (tf > 5.4) {

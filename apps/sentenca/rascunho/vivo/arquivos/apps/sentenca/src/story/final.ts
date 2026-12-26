@@ -2,4 +2,4 @@
 import { createStore } from './store';
 import type { FimId } from './c7textos';
 
-export const finalStore = createStore<null | { id: FimId; marca: string[] }>(null);
+export const finalStore = createStore<null | { id: FimId; marca: string[]; som?: (k: string, v?: number) => void }>(null);

@@ -13,6 +13,7 @@ import { C7_JUIZ, C7_LINHAS } from '../../story/c7textos';
 import { COVE, ZW, smoothTexture } from './cap7estilo';
 import { makeJuizSet } from './juiz';
 import { brancoEm, Faixas, farol7, LinhaQuePassa } from './c7escrita';
+import { somDasLinhas } from './c7som';
 import type { Kit } from '../kit';
 import type { Box, Ctx, Rect } from '../types';
 
@@ -26,7 +27,7 @@ const BACK = ZW + 2 * RA; // a parede de trás: z = 10
 const ALTO = 46;
 const CENTRO = ZW + RA; // o z do centro das curvas
 export const BOCA7 = { x: LW + RA, z: 0, w: 1.25, h: COVE - COVE * Math.cos((9 / 10) * (Math.PI / 2)), y: 1.6 }; // a do lado (a altura é a de um anel da concha); `y` = onde as linhas entram
-export const GARGANTA7 = { w: 2.2, h: 5.4, z1: 26.15 + 3.2 };
+export const GARGANTA7 = { w: 2.2, h: 5.4, z1: 26.15 };
 
 const PERFIL: [number, number][] = (() => {
   const p: [number, number][] = [];
@@ -129,8 +130,9 @@ export function concha7(g: THREE.Object3D, STONE: THREE.Material, saida = 3.2) {
     poe(new THREE.PlaneGeometry(2 * GARGANTA7.w, 2.6).rotateX(Math.PI / 2).translate(0, GARGANTA7.h, BACK + 1.3)),
     poe(new THREE.PlaneGeometry(2 * GARGANTA7.w, 2.6).rotateX(-Math.PI / 2).translate(0, 0, BACK + 1.3)),
     // a boca do lado e o corredor dela
-    ...[-1, 1].map((s) => poe(ombreira(BOCA7.h, saida + 0.4).applyMatrix4(new THREE.Matrix4().set(-1, 0, 0, BOCA7.x - 0.2, 0, 1, 0, 0, 0, 0, 1, s * BOCA7.w, 0, 0, 0, 1)))),
-    poe(new THREE.PlaneGeometry(saida + 0.8, 2 * BOCA7.w).rotateX(Math.PI / 2).translate(BOCA7.x + saida / 2 - 0.2, BOCA7.h, 0)),
+    // (o pé da curva em z = ±1,25 não é o mesmo dos dois lados: a concha é redonda)
+    ...[-1, 1].map((s) => poe(ombreira(BOCA7.h, saida + 0.6).applyMatrix4(new THREE.Matrix4().set(-1, 0, 0, LW + Math.sqrt(RA * RA - (s * BOCA7.w - CENTRO) ** 2), 0, 1, 0, 0, 0, 0, 1, s * BOCA7.w, 0, 0, 0, 1)))),
+    poe(new THREE.PlaneGeometry(saida + 1, 2 * BOCA7.w).rotateX(Math.PI / 2).translate(BOCA7.x + saida / 2 - 0.1, BOCA7.h, 0)),
   ];
   return lista;
 }
@@ -220,7 +222,7 @@ export function sentado7(rects: Rect[], boxes: Box[]) {
 }
 
 // ══ O CAMINHO DAS LINHAS ══ da boca por onde ele veio, pela esquerda dele, por diante da cadeira, até a parede do lado. Quem está na luz lê-as sempre da esquerda para a direita
-const CURVA = new THREE.CatmullRomCurve3([V(0, 3.4, BACK + 2.4), V(-1.2, 3.2, 8.2), V(-6.2, 2.5, 4.2), V(-6.9, 2.15, -1.6), V(-4.2, 2.1, -6.3), V(0, 2.1, -7.4), V(4.4, 2.1, -6.6), V(10, 2.0, -3.6), V(16.5, 1.75, -0.8), V(20.5, BOCA7.y, 0), V(23.1, BOCA7.y, 0)], false, 'centripetal');
+const CURVA = new THREE.CatmullRomCurve3([V(0, 3.4, BACK + 2.4), V(-1.2, 3.2, 8.2), V(-6.2, 2.5, 4.2), V(-7.4, 2.2, -1.2), V(-4.8, 2.15, -5.2), V(0, 2.15, -6.2), V(4.8, 2.15, -5.6), V(10, 2.0, -3.4), V(16.5, 1.75, -0.8), V(20.5, BOCA7.y, 0), V(23.1, BOCA7.y, 0)], false, 'centripetal');
 CURVA.arcLengthDivisions = 400;
 const L_CAMINHO = CURVA.getLength();
 const S_FRENTE = (() => {
@@ -228,7 +230,7 @@ const S_FRENTE = (() => {
   let [m, s] = [1e9, 0];
   for (let i = 0; i <= 200; i++) {
     const p = CURVA.getPointAt(i / 200);
-    if (p.z < -6 && Math.abs(p.x) < m) [m, s] = [Math.abs(p.x), (i / 200) * L_CAMINHO];
+    if (p.z < -5 && Math.abs(p.x) < m) [m, s] = [Math.abs(p.x), (i / 200) * L_CAMINHO];
   }
   return s;
 })();
@@ -251,7 +253,8 @@ export function arteJuiz7(kit: Kit, ctx: Ctx, boxes: Box[], rects: Rect[]) {
   const STONE = pedraLisa7();
   const raiz = new THREE.Group();
   g.add(raiz);
-  concha7(raiz, STONE);
+  const casa = concha7(raiz, STONE);
+  kit.surfaces.push(...casa);
   const boca = bocaLisa7(raiz);
   const set = makeJuizSet(kit, { ela: false, revelar: true, ecos: false, poco: { x: 0, z: 0, r: 2.5, top: 40 }, luzes: g });
   boxes.push(...kit.boxes.splice(0));
@@ -264,6 +267,10 @@ export function arteJuiz7(kit: Kit, ctx: Ctx, boxes: Box[], rects: Rect[]) {
   const banco = kit.light(-4.6, 2.4, -1.4, 0xd8d8de, 0);
   banco.range = 8;
 
+  const saida = kit.light(BOCA7.x + 1.6, 2.1, 0, 0xe6e6ea, 0); // (o corredor do poente, depois de aberto)
+  saida.range = 7;
+
+  const ESC = new THREE.MeshBasicMaterial({ color: 0x050506, side: THREE.BackSide }); // (a cor do ar de onde se olha)
   // ══ A GARGANTA ══ as linhas da descida ainda correm nas paredes, no teto e no chão, cada vez mais apagadas, até a pedra lisa
   {
     const F = new Faixas();
@@ -280,31 +287,26 @@ export function arteJuiz7(kit: Kit, ctx: Ctx, boxes: Box[], rects: Rect[]) {
       F.poe(V(x, 0.012, zA), dir, V(0, 1, 0), len, 0.3, luz, x * 0.9 + 0.3);
     }
     raiz.add(F.malha());
-    // (o escuro atrás delas)
-    const N = new THREE.MeshBasicMaterial({ color: 0x050506 });
-    const plano = (geo: THREE.BufferGeometry) => {
-      const m = new THREE.Mesh(geo, N);
-      m.userData.noCollide = m.userData.noPlan = true;
-      raiz.add(m);
-    };
-    const zm = (zA + BACK + 2.6) / 2;
+    // (o escuro atrás delas: um tubo, para não se ver a concha por fora)
+    const N = ESC;
     const L = zA - BACK - 2.6;
-    plano(new THREE.PlaneGeometry(2 * GARGANTA7.w, L).rotateX(-Math.PI / 2).translate(0, 0, zm));
+    const tubo = new THREE.Mesh(new THREE.BoxGeometry(2 * GARGANTA7.w + 0.16, GARGANTA7.h + 0.1, L).translate(0, GARGANTA7.h / 2, BACK + 2.6 + L / 2), [N, N, N, N, new THREE.MeshBasicMaterial({ visible: false }), new THREE.MeshBasicMaterial({ visible: false })]);
+    tubo.userData.noCollide = tubo.userData.noPlan = true;
+    raiz.add(tubo);
   }
-
   const farol = farol7(); // (a luz do fundo, até tudo ficar branco)
   farol.position.set(0, 2.7, 0);
   raiz.add(farol);
 
   // ══ O TÍTULO DOS AUTOS ══ `juiz`, a giz, por cima da boca por onde se entra (lê-se da concha, olhando para trás)
-  const titulo = makeInscription(g, { words: ['juiz'], x: 0, y: GARGANTA7.h + 1.0, z: BACK - 0.03, nx: 0, nz: -1, size: 1.15, age: 0.15, seed: 7210, chalk: true, longe: 3 }, []);
+  const titulo = makeInscription(g, { words: ['juiz'], x: 0, y: GARGANTA7.h + 1.45, z: BACK - 0.03, nx: 0, nz: -1, size: 1.9, age: 0.15, seed: 7210, chalk: true, longe: 3 }, []);
   titulo.chalk = titulo.autos = true;
   kit.inscriptions.push(titulo);
   const luzTitulo = kit.light(0, GARGANTA7.h + 1.2, BACK - 2.6, 0xd8d8de, 0);
   luzTitulo.range = 6;
 
   // ══ AS SETE LINHAS ══
-  const linhas = C7_LINHAS.map((l) => new LinhaQuePassa(l));
+  const linhas = C7_LINHAS.map((l) => new LinhaQuePassa(l, 0.96));
   for (const l of linhas) raiz.add(l.mesh);
   const caminho = (s: number, p: THREE.Vector3) => void CURVA.getPointAt(Math.max(0, Math.min(1, s / L_CAMINHO)), p);
   // o pó que cada uma larga ao entrar na parede
@@ -343,6 +345,8 @@ export function arteJuiz7(kit: Kit, ctx: Ctx, boxes: Box[], rects: Rect[]) {
   const VEU: [number, number, number, number] = [1, 1, 1, 0];
   let veu = 0;
   boca.abre(abre);
+  const som = somDasLinhas(ctx, T);
+  const PAREDE7 = V(BOCA7.x, BOCA7.y, 0);
   const dentro = (z: number) => z < BACK + 1.2;
 
   return {
@@ -352,6 +356,8 @@ export function arteJuiz7(kit: Kit, ctx: Ctx, boxes: Box[], rects: Rect[]) {
     ritmo: () => (feito || fase === 'concha' ? 1 : fase === 'escuro' ? 0.5 : 0.7),
     fechado: () => fase === 'escuro',
     veu: () => (veu > 0.002 ? ((VEU[3] = veu), VEU) : null),
+    // (os testes) as linhas, aos `s` segundos
+    linhasEm: (s: number) => void ((fase = 'concha'), (luz = 1), (veu = 0), (chegou = 99), (tl = s)),
     // (os testes e a volta de um jogo salvo) tudo feito
     pronto() {
       feito = pensou = true;
@@ -381,13 +387,13 @@ export function arteJuiz7(kit: Kit, ctx: Ctx, boxes: Box[], rects: Rect[]) {
       } else if (fase === 'escuro') {
         VEU[0] = VEU[1] = VEU[2] = 0;
         veu = 1;
-        if (dentro(p.z) && tf > 1.2) muda('concha');
+        if (dentro(p.z) && tf > 1.2) muda('concha'), som.luz();
       } else {
         luz = Math.min(1, luz + dt / T.volta);
         veu = Math.max(0, veu - dt / 1.6);
       }
       const L = ss(luz, 0, 1);
-      farol.visible = fase === 'branco' || fase === 'cheio';
+      farol.visible = eu && (fase === 'branco' || fase === 'cheio');
 
       // ── as linhas ──
       if (!feito && fase === 'concha') {
@@ -406,6 +412,7 @@ export function arteJuiz7(kit: Kit, ctx: Ctx, boxes: Box[], rects: Rect[]) {
           if (!on) return;
           const s = ondeVai(u, l.len);
           l.poe(s, L_CAMINHO, caminho, t);
+          som.linha(i, u, s + l.len > L_CAMINHO, PAREDE7);
           if (s + l.len > L_CAMINHO && Math.random() < dt * 40) solta(1);
         });
         // o dado segue com os olhos a que vai à frente da cadeira, sem parar em marca nenhuma
@@ -417,7 +424,7 @@ export function arteJuiz7(kit: Kit, ctx: Ctx, boxes: Box[], rects: Rect[]) {
         }
         // ── a última entra, e a parede abre-se por onde ela entrou ──
         if (tl > FIM - 0.35 && abre < 1) {
-          if (abre === 0) solta(NP);
+          if (abre === 0) solta(NP), som.abre(PAREDE7);
           abre = Math.min(1, abre + dt / T.abre);
           boca.abre(ss(abre, 0, 1));
         }
@@ -450,9 +457,14 @@ export function arteJuiz7(kit: Kit, ctx: Ctx, boxes: Box[], rects: Rect[]) {
       set.update(dt, t, { E: -1, breath: resp ?? null, bt: t, puff: resp === undefined ? undefined : 0, luz: L, rise, edge: 0.5 * (luz > 0 && luz < 1 ? 1 - L : 0) });
       if (feito && calou < 99) calou += dt;
       mudos.update(t, L);
-      larga.intensity = 34 * L;
+      larga.intensity = 44 * L;
+      saida.intensity = 9 * ss(abre, 0, 1);
+      // (de quem ainda desce, só se vê a garganta e a luz ao fundo: a concha é uma surpresa)
+      const fora = !eu && p.z > GARGANTA7.z1 - 0.5;
+      for (const o of casa) o.visible = !fora && fase !== 'branco' && fase !== 'cheio';
       banco.intensity = 5 * L;
-      luzTitulo.intensity = 5 * L;
+      luzTitulo.intensity = 13 * L;
+      ESC.color.set(eu ? 0x020203 : 0x0a0a0c);
     },
     ar(room: { fog: { near: number; far: number }; ambient: { intensity: number } }) {
       room.ambient.intensity = fase === 'concha' ? 0.34 * ss(luz, 0, 1) + 0.02 : 0.3;

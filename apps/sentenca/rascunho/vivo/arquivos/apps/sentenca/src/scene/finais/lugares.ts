@@ -2,7 +2,8 @@
 // de verdade não se mexem. As medidas da parede são as da sala 3 do capítulo 7 (rooms/c7parede.ts): o alto da mureta a 3,1 m, a luz do Poço pelas costas de quem lê.
 import * as THREE from 'three';
 import { makeScribeRig } from '../scribeRig';
-import { shellGeo, smoothTexture, ZW } from '../rooms/cap7estilo';
+import { smoothTexture } from '../rooms/cap7estilo';
+import { bocaLisa7, concha7, mudos7, pedraLisa7 } from '../rooms/c7juizArte';
 import { makeJuizSet } from '../rooms/juiz';
 import { buildVestibulo } from '../rooms/vestibulo';
 import { usePalette, worldUV } from '../fundo';
@@ -14,7 +15,7 @@ import { Cena, fazGiz, V } from './base';
 // ── os ares ──
 export const AR = {
   juiz: { cor: 0x020203, perto: 18, longe: 66, luz: 0x8a8a92, forca: 0.3, paleta: 7 },
-  parede: { cor: 0x050506, perto: 14, longe: 44, luz: 0x9a9aa4, forca: 0.26, paleta: 7 },
+  parede: { cor: 0x050506, perto: 14, longe: 44, luz: 0x9a9aa4, forca: 0.2, paleta: 64 },
   preto: { cor: 0x000000, perto: 6, longe: 40, luz: 0x9a9aa4, forca: 0.3, paleta: 7 },
 } satisfies Record<string, Ar>;
 
@@ -44,7 +45,7 @@ export const MURETA = 3.1;
 export const FRASE_Y = 1.62;
 export const LETRA = 0.36;
 export function lugarParede(palco: Palco, todas: Cena[], marca: string | null, o: { gente?: boolean } = {}) {
-  usePalette(7);
+  usePalette(64);
   const c = new Cena(palco, todas);
   const M = new THREE.MeshLambertMaterial({ map: smoothTexture(711, 176) });
   const M2 = new THREE.MeshLambertMaterial({ map: smoothTexture(713, 150), color: 0x6a6a72 }); // (atrás dela, mais escuro: a figura solta-se)
@@ -65,8 +66,8 @@ export function lugarParede(palco: Palco, todas: Cena[], marca: string | null, o
   // a frase, a giz, com a palavra dele
   const frase = c.kit.inscribe({ words: ['voce', 'condenado', ...(marca ? [marca] : [null])], x: 0, y: FRASE_Y, z: 0.006, nx: 0, nz: 1, size: LETRA, age: 0.05, seed: 4711, chalk: true });
   // a luz do Poço, das costas; e a que devolve o chão
-  const luz = c.kit.light(0.7, 4.7, 6.4, 0xf4f2ea, 88);
-  luz.range = 17;
+  const luz = c.kit.light(0.7, 4.7, 6.4, 0xf4f2ea, 64);
+  luz.range = 15;
   luz.shadow = true;
   const ela = fazEla(c);
   ela.group.position.set(0.15, MURETA - 0.8, -0.62);
@@ -88,20 +89,24 @@ const _p = V();
 export function gizNaMao(L: { c: Cena; ela: ReturnType<typeof fazEla>; giz: THREE.Group }) {
   L.ela.hand.updateWorldMatrix(true, false);
   L.giz.position.copy(L.c.g.worldToLocal(L.ela.hand.getWorldPosition(_p)));
-  L.giz.position.y -= 0.045;
-  L.giz.rotation.set(1.15, 0.3, 0);
+  L.giz.position.add(_p.set(-0.02, 0.05, 0.07));
+  L.giz.rotation.set(0.5, 0, 0.45);
 }
 
-// ══ A SALA DO JUIZ ══ a concha e a cátedra aprovadas (rooms/juiz.ts); as marcas acendem e apagam quando o plano manda
+// ══ A SALA DO JUIZ ══ a do capítulo 7 (rooms/c7juizArte.ts): a mesma concha, a mesma cátedra, os três mudos no banco deles. As marcas acendem e apagam quando o plano manda
 export function lugarJuiz(palco: Palco, todas: Cena[]) {
   usePalette(7);
   const c = new Cena(palco, todas);
-  const S = new THREE.MeshLambertMaterial({ map: smoothTexture(701, 150), side: THREE.DoubleSide });
-  const chao = new THREE.PlaneGeometry(70, 50).rotateX(-Math.PI / 2).translate(0, 0, ZW + 24.5);
-  worldUV(chao, 3);
-  c.kit.add(new THREE.Mesh(chao, S));
-  c.kit.add(new THREE.Mesh(shellGeo(), S));
-  const set = makeJuizSet(c.kit, { ela: false });
+  const S = pedraLisa7();
+  concha7(c.g, S);
+  const boca = bocaLisa7(c.g);
+  const set = makeJuizSet(c.kit, { ela: false, ecos: false, poco: { x: 0, z: 0, r: 2.5, top: 40 }, luzes: c.g });
+  const mudos = mudos7(c.g, S);
+  // a luz que o disco devolve à sala, e a do banco (as da sala)
+  const larga = c.kit.light(0, 6.5, 1.5, 0xdedee4, 26);
+  larga.range = 30;
+  const banco = c.kit.light(-4.6, 2.4, -1.4, 0xd8d8de, 9);
+  banco.range = 8;
   const [conf, boato] = set.marks;
   // a luz de cada marca na pedra em volta
   const lc = c.kit.light(-5.9, 4.9, -8.4, 0xffc870, 0);
@@ -113,9 +118,15 @@ export function lugarJuiz(palco: Palco, todas: Cena[]) {
     set,
     conf,
     boato,
+    boca,
+    mudos,
+    larga,
+    banco,
     // `sopro` 0..1: a luz marfim do assento; `luz` a do Poço; `ecos` 0..1 à vista
     anda(q: Quadro, o: { sopro?: number; luz?: number; ecos?: number; fala?: number } = {}) {
-      set.update(q.dt, q.t + 20, { E: -1, breath: o.sopro ?? 0.2, puff: 0, luz: o.luz ?? 1, ecos: o.ecos ?? 1, snap: true });
+      set.update(q.dt, q.t + 20, { E: -1, breath: o.sopro ?? 0.2, puff: 0, luz: o.luz ?? 1, snap: true });
+      mudos.update(q.t + 20, o.ecos ?? 1);
+      larga.intensity = 26 * (o.luz ?? 1);
       lc.intensity = 30 * conf.level();
       lb.intensity = 30 * boato.level();
     },

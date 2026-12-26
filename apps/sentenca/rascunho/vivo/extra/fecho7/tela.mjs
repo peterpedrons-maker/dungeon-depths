@@ -11,9 +11,10 @@ const s = await p.evaluate(() => { const f = window.__mdd.fim(); return { n: f.p
 await p.evaluate((n) => void window.__mdd.fim(undefined, n), s.n - 1);
 await p.waitForSelector('.final-mural', { timeout: 200000 }); console.log('creditos');
 for (const [k, espera] of [[0, 9000], [1, 0], [2, 0], [3, 0]]) {
-  if (espera) await p.waitForTimeout(espera); else { await p.keyboard.down('Space'); await p.waitForTimeout(4200); await p.keyboard.up('Space'); await p.waitForTimeout(600); }
+  if (espera) await p.waitForTimeout(espera); else { await p.keyboard.down('Space'); await p.waitForTimeout(3000); await p.keyboard.up('Space'); await p.waitForTimeout(600); }
   if (!(await p.$('.final-mural'))) { console.log('acabou'); break; }
+  console.log(k, await p.evaluate(() => { const a = [...(window.__muralMs ?? [])].sort((x, y) => x - y); return `${a.length} quadros, mediana ${a[a.length >> 1]?.toFixed(0)}, p95 ${a[Math.floor(a.length * 0.95)]?.toFixed(0)}, max ${a.at(-1)?.toFixed(0)}`; }));
   await p.screenshot({ path: `${dir}/tela_${id}_${w}_${k}.png` });
 }
-console.log('ms', await p.evaluate(() => { const a = [...(window.__muralMs ?? [])].sort((x, y) => x - y); return `${a.length} quadros, mediana ${a[a.length >> 1]?.toFixed(0)}, p95 ${a[Math.floor(a.length * 0.95)]?.toFixed(0)}, max ${a.at(-1)?.toFixed(0)}`; }));
+console.log('ms');
 await b.close();

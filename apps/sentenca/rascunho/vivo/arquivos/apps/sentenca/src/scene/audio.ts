@@ -7,6 +7,9 @@ import { chapterRoom, type ChapterRoom } from './ambience';
 import { A_TOA, A_TOA_ESPERA, C4_AT, C4_FILES, cap4, lugar4, type Mesa } from './audioCap4';
 import { barra5, cap5, CORRE5, deslizar, longe5, lugar5, PARA5, type EntaoSom } from './audioCap5';
 import { cap6, lugar6, nao, nua, portaDeBaixo, portaNoMuro, type NaoSom } from './audioCap6';
+import { lugar7 } from './audioCap7';
+import { AR_FIM7, FUNDO7, sonsFim7 } from './audioFim7';
+import { creditos7, creditosSecretos, fecho7, trecho7, type Fim7 } from './music7';
 import { phrase2, type Note2 } from './music2';
 import { phrase3, PROG3 } from './music3';
 import { phrase4, PROG4 } from './music4';
@@ -250,7 +253,7 @@ const sstep = (a: number, b: number, x: number) => {
 const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
 
 // Muda quando qualquer arquivo de áudio é trocado: força o navegador/PWA a baixar de novo
-const AUDIO_VERSION = 38;
+const AUDIO_VERSION = 39;
 // quanto duravam as notas antes de o silêncio do fim sair dos arquivos (tools/build_audio.py, `aparar`): o envelope da música conta com isto
 const NOTA_DUR: Record<string, number> = { celesta: 3.128875, pizzicato_strings: 3.128875, timpani: 3.128875, tubular_bells: 3.128875, orchestral_harp: 3.128875, marimba: 1.4 };
 
@@ -299,6 +302,9 @@ const VG_CREAK = [0.1, 0.27, 0.44, 0.58, 0.76, 0.9];
 const PRO_RISCA: [number, number][] = [[0, 0.4], [0.5, 0.45], [1.1, 0.62]];
 // (§238) o volume da faixa da música do prólogo (rala como a da tela inicial; medido na faixa de demonstração)
 const PRO_GAIN = 1.25;
+// (docs/cap7/som.md) o volume da música dos finais, e o do fundo da Casa no secreto
+const FIM7_GAIN = 1;
+const FUNDO7_VOL = 3;
 // (§238) os instrumentos da música do prólogo (uma seção só entra com todos eles prontos)
 const PRO_INST = ['contrabass', 'voice_oohs', 'orchestral_harp', 'celesta', 'flute', 'string_ensemble_1', 'tubular_bells', 'timpani', 'cello', 'blown_bottle'];
 // (docs/cap4/som.md, «Os filmes do Contador») o volume da faixa da música deles; as três partes do conto_caco.mp3 (início, duração); e, dos sons compridos
@@ -391,7 +397,7 @@ interface Inst {
   bufs: Map<number, AudioBuffer>;
 }
 // as duas músicas têm cada uma a sua "faixa" (seco, reverberação e eco), com volume próprio: uma some enquanto a outra entra
-type LaneName = 'game' | 'title' | 'pro' | 'esc' | 'nota' | 'volta'; // ('volta' = a do último altar do cap. 6, music6.ts) ('pro' = o prólogo em mural, §238; 'esc' = o tema do Escrivão; 'nota' = a nota do cartão do cap. 6, docs/cap6/som.md)
+type LaneName = 'game' | 'title' | 'pro' | 'esc' | 'nota' | 'volta' | 'fim'; // ('volta' = a do último altar do cap. 6, music6.ts) ('pro' = o prólogo em mural, §238; 'esc' = o tema do Escrivão; 'nota' = a nota do cartão do cap. 6, docs/cap6/som.md)
 interface Lane {
   dry: GainNode;
   verb: GainNode;
@@ -892,7 +898,7 @@ export class Sfx {
       echo.connect(this.mDelay);
       return { dry, verb, echo };
     };
-    this.lanes = { game: lane(), title: lane(), pro: lane(), esc: lane(), nota: lane(), volta: lane() };
+    this.lanes = { game: lane(), title: lane(), pro: lane(), esc: lane(), nota: lane(), volta: lane(), fim: lane() };
     // (docs/som_escrivao.md) entre a faixa do jogo e a mesa, um volume só do tema do Escrivão: a música recua e volta por aqui, e as frases dela seguem o
     // relógio delas por baixo, sem saber (o `laneTo` do jogo e este não se atropelam)
     const { game } = this.lanes;
@@ -1160,7 +1166,7 @@ export class Sfx {
     for (const k of FONTES) {
       const q = L[k];
       if (!q) continue;
-      const f = this.amb.fontes?.[k];
+      const f = this.f7 ? undefined : this.amb.fontes?.[k];
       // (a bica passeia devagar em volta da altura dela: quem fica dez minutos ao lado não ouve o laço voltar)
       const tom = k === 'canal' ? 0.8 : k === 'bica' ? (this.bicaTom = f?.tom ?? this.bicaTom) * (1 + 0.025 * Math.sin(now * 0.19) + 0.015 * Math.sin(now * 0.53)) : k === 'sopro' ? 0.55 + 0.02 * Math.sin(now * 0.23) : 1;
       // (o sopro enche e esvazia devagar, e abre mais espaço que as águas: por cima dele se ouvem um sino e o dado lá embaixo)
@@ -1479,6 +1485,7 @@ export class Sfx {
     }
     const now = this.ac.currentTime;
     this.musicScene = s;
+    if (s === 'title') this.fim7Larga(0.7);
     if (this.fadedAll) {
       // (tudo tinha sumido para a página recarregar, e ela não recarregou: o som volta)
       this.fadedAll = false;
@@ -2025,7 +2032,7 @@ export class Sfx {
           this.corrida(key, v, pan); // (s10 do cap. 5: ele desliza no assento)
           break;
         }
-        (key?.startsWith('c6') ? lugar6 : key?.startsWith('c5') ? lugar5 : lugar4)(this.mesa(), key ?? '', v, pan);
+        (key?.startsWith('c7') ? lugar7 : key?.startsWith('c6') ? lugar6 : key?.startsWith('c5') ? lugar5 : lugar4)(this.mesa(), key ?? '', v, pan);
         break;
       case 'escrivao': {
         const p = Math.max(-1, Math.min(1, pan)) * 0.7;
@@ -3175,7 +3182,9 @@ export class Sfx {
     if (!b) return;
     this.dbg(`step_${surface}_${side}`);
     // (wet = pedra molhada, capítulo 2: o passo de pedra com a película de água; um pouco mais claro e com um pouco mais de eco)
-    const vol = { stone: 0.36, stair: 0.42, rubble: 0.4, rug: 0.4, plate: 0.5, water: 0.42, wet: 0.38, raso: 0.3 }[surface];
+    const giz = this.quartoQ.giz ?? 0; // (cap. 7: a laje desfaz-se debaixo dos pés, e o que se pisa é a escrita)
+    if (giz > 0.02) this.passoDeGiz(giz, side);
+    const vol = (1 - 0.92 * giz) * { stone: 0.36, stair: 0.42, rubble: 0.4, rug: 0.4, plate: 0.5, water: 0.42, wet: 0.38, raso: 0.3 }[surface];
     const rate = { stone: 0.94, stair: 0.9, rubble: 0.95, rug: 0.86, plate: 0.84, water: 0.9, wet: 0.93, raso: 1 }[surface];
     const cut = { stone: 2600, stair: 2300, rubble: 3600, rug: 700, plate: 950, water: 2400, wet: 4200, raso: 2600 }[surface];
     const verb = { stone: 0.16, stair: 0.18, rubble: 0.14, rug: 0.03, plate: 0.14, water: 0.12, wet: 0.18, raso: 0.3 }[surface];
@@ -3205,6 +3214,16 @@ export class Sfx {
     v.gain.value = verb * (0.6 + 0.8 * this.sizeLevel) * (1 + (this.ambBoost - 1) * 0.8) * (this.quartoQ.passos ?? 1);
     out.connect(v).connect(this.space);
     s.start(now);
+  }
+
+  // o passo na escrita: o giz encosta e o pó cede. Dois pés, sempre na mesma ordem, como em todo piso
+  private passoDeGiz(k: number, side: 'l' | 'r') {
+    const l = side === 'l';
+    const p = l ? -0.12 : 0.12;
+    const sala = 0.16 * (0.6 + 0.8 * this.sizeLevel);
+    this.sample('chalk1', 0.27 * k, l ? 0.6 : 0.65, 0, sala, p, 2300, 0.3, 0.12);
+    this.sample(l ? 'step_rubble_l' : 'step_rubble_r', 0.22 * k, l ? 1.7 : 1.78, 0.015, sala, p, 2600);
+    this.sample('c5_gente', 0.24 * k, 0.9, 0.02, sala, p, 1500, l ? 0 : 0.22, 0.2);
   }
 
   // O 1º ECO (o fecho do capítulo 2, DESIGN.md §162; o molde 2→3 de docs/cap2/cena_entre_capitulos.md §9: «os passos voltam atrasados»). Muito
@@ -3414,7 +3433,149 @@ export class Sfx {
   // As portas são as do prólogo (o mundo calado, a faixa 'pro', a saída `proOut`, o giz e o fogo da parede em `prologoCena`); a música é de cada uma
   // (musicConto.ts), chamada por DEIXAS: o ato ('quadro') e os sons de dentro dos planos, que entram por `proFx`. Nada aqui tem relógio próprio
   // OS FINAIS (engine/finais.ts): `k` = 'comeca', o nome do plano ou um som de dentro dele, 'creditos'. (O sonoplasta veste)
-  final?(id: 'conf' | 'nao' | 'denovo' | 'lancar', k: string, v: number): void;
+  // `rolo` (v = quantos segundos eles vão durar), `glifo`, `palavra0`.., `fim`: ui/final/FinalScreen.tsx; `pula`: quem segurou para pular
+  private f7: null | { id: Fim7; ar: AmbientState & { fogo?: number }; fila: { at: number; i: number; L: Note2[] }[]; soa: NoteHandle[]; corta: GainNode[]; dia: number; ant: number } = null;
+  private fundo7: null | { s: AudioBufferSourceNode; f: BiquadFilterNode[]; g: GainNode } = null;
+  final(id: Fim7, k: string, v: number) {
+    const ac = this.ac;
+    if (!ac) return;
+    const now = ac.currentTime;
+    this.dbg(`fim7:${id}.${k}`);
+    if (k === 'comeca' || !this.f7) {
+      this.fim7Larga(0.1);
+      this.f7 = { id, ar: { ...this.amb }, fila: [], soa: [], corta: [], dia: Infinity, ant: now };
+      this.fim7Inst(true);
+      this.laneTo('game', 0, 0.4);
+      this.laneTo('fim', 1, 0.02);
+      if (id === 'lancar' && k !== 'pula') this.fundo7Liga(now);
+    }
+    const f = this.f7;
+    const cred = k === 'creditos';
+    const ar = cred ? (id === 'lancar' ? AR_FIM7.nao.fora : AR_FIM7.denovo.bate) : k === 'fim' ? AR_FIM7.denovo.bate : AR_FIM7[id][k];
+    if (ar) f.ar = { ...f.ar, fogo: 0, fontes: undefined, dark: 0, semMusica: true, quiet: true, chapter: 7, ...ar };
+    // a música
+    if (this.mode === 0) {
+      const T = k === 'pula' ? { notas: [], corta: 0.5 } : k === 'glifo' && id !== 'lancar' ? { notas: fecho7(id, -1), corta: 0.7 } : k.startsWith('palavra') && id !== 'lancar' ? { notas: fecho7(id, +k.slice(7)) }
+        : k === 'rolo' ? { notas: id === 'lancar' ? creditosSecretos(v) : creditos7(id, v), corta: 1.2 } : trecho7(id, k);
+      if (T?.corta) this.fim7Corta(T.corta, now);
+      if (T?.notas.length) f.fila.push({ at: now + 0.02, i: 0, L: T.notas });
+      this.fim7Tick(now);
+    }
+    if (this.mode === 2) return;
+    // o secreto: o fundo da Casa
+    if (id === 'lancar') {
+      if (k === 'fundo') this.fundo7Vai(FUNDO7.racha, 0.5, 1.25);
+      else if (k === 'batida') this.fundo7Vai(FUNDO7.batidas[Math.min(4, this.fundoN++)], 0.25, 1);
+      else if (k === 'silencio' || k === 'pula') this.fundo7Vai(0, 0.03, 0);
+      if (cred) f.dia = now + 1.5;
+    }
+    if (k === 'corta') {
+      // (o dado ainda rola. Mas já não se ouve: nem ele, nem a sala)
+      for (const g of f.corta) (holdParam(g.gain, now), g.gain.linearRampToValueAtTime(0, now + 0.012));
+      f.corta = [];
+      this.contoSeca(1.5);
+    }
+    if (k === 'fim') f.dia = Infinity;
+    sonsFim7(this.mesa(), id, k, v, (g) => void (g && f.corta.push(g)));
+  }
+  private fundoN = 0;
+  // o que soa some em `dur` s; o que ainda não soou já não soa
+  private fim7Corta(dur: number, now: number) {
+    const f = this.f7!;
+    f.fila = [];
+    for (const h of f.soa) {
+      if (h.t > now + 0.01) h.s.stop(h.t);
+      else {
+        holdParam(h.g.gain, now);
+        h.g.gain.linearRampToValueAtTime(0, now + dur);
+      }
+    }
+    f.soa = [];
+  }
+  private fim7Tick(now: number) {
+    const f = this.f7;
+    if (!f) return;
+    const dt = now - f.ant;
+    f.ant = now;
+    f.soa = f.soa.filter((h) => h.t > now - 6);
+    for (const q of f.fila) {
+      if (dt > 1.5) q.at += dt; // (o jogo esteve fora da vista: a cena parou, e a música com ela)
+      while (q.i < q.L.length && q.at + q.L[q.i].t < now + 0.6) {
+        const n = q.L[q.i++];
+        const h = this.note(n.inst, n.midi, Math.max(now, q.at + n.t), n.vol * FIM7_GAIN, { ...n.o, lane: 'fim' });
+        if (h) f.soa.push(h);
+      }
+    }
+    f.fila = f.fila.filter((q) => q.i < q.L.length);
+    // (os créditos do secreto: o dia lá fora, de vez em quando um pássaro)
+    if (now > f.dia) {
+      this.sample('conto_passaros', rand(0.05, 0.12), rand(0.88, 1.06), 0, 0.3, rand(-0.6, 0.6), 5000);
+      f.dia = now + rand(7, 15);
+    }
+  }
+  // (a tela inicial voltou: o que soa acaba, e o ar volta a ser o da sala)
+  private fim7Larga(tc: number) {
+    if (this.fundo7) this.fundo7Vai(0, 0.05, 0);
+    if (!this.f7) return;
+    this.fim7Corta(tc * 3, this.ac!.currentTime);
+    this.laneTo('fim', 0, tc);
+    this.f7 = null;
+    this.fim7Inst(false);
+  }
+  // os instrumentos dos capítulos: todos (os bytes já estão aqui)
+  private fim7Inst(on: boolean) {
+    if (!this.real) return;
+    for (const [nome, raw] of this.rawInst) {
+      if (!on) {
+        if (CH_INST[nome] !== this.ch2Want) delete this.inst[nome];
+      } else if (!this.inst[nome]) {
+        const inst: Inst = { notes: [...raw.keys()].sort((a, b) => a - b), bufs: new Map() };
+        void Promise.all([...raw].map(async ([m, bytes]) => void inst.bufs.set(m, await this.ctx!.decodeAudioData(bytes.slice(0))))).then(
+          () => void (this.f7 && (this.inst[nome] = inst)),
+          () => undefined,
+        );
+      }
+    }
+  }
+  // O FUNDO DA CASA, que se ouve enfim: o mesmo laço de vento grave de sempre (`toneG`), a passar por três filtros muito estreitos, que lhe acham uma nota
+  private fundo7Liga(now: number) {
+    const b = this.buf.get('wind');
+    if (!b || this.fundo7) return;
+    const ac = this.ctx!;
+    const s = ac.createBufferSource();
+    s.buffer = b;
+    s.loop = true;
+    s.playbackRate.value = 0.62;
+    const g = ac.createGain();
+    g.gain.value = 0;
+    const f = [1, 2, 3].map((n) => {
+      const q = ac.createBiquadFilter();
+      q.type = 'bandpass';
+      q.Q.value = 22 + 6 * n;
+      q.frequency.value = FUNDO7.casa * n;
+      const v = ac.createGain();
+      v.gain.value = [1, 0.8, 0.55][n - 1];
+      s.connect(q).connect(v).connect(g);
+      return q;
+    });
+    g.connect(this.bus);
+    s.start(0, 3);
+    this.fundo7 = { s, f, g };
+    this.fundoN = 0;
+    g.gain.setTargetAtTime(FUNDO7_VOL * 0.55, now, 9);
+  }
+  private fundo7Vai(hz: number, tc: number, vol: number) {
+    const q = this.fundo7;
+    if (!q || !this.ac) return;
+    const now = this.ac.currentTime;
+    if (hz) q.f.forEach((f, i) => (holdParam(f.frequency, now), f.frequency.setTargetAtTime(hz * (i + 1), now, tc)));
+    holdParam(q.g.gain, now);
+    q.g.gain.setTargetAtTime(FUNDO7_VOL * vol, now, tc);
+    if (!hz) {
+      q.s.stop(now + 1);
+      this.fundo7 = null;
+    }
+  }
   conto(n: 1 | 2 | 3 | 4 | 5, ev: ProEvento, k = 0) {
     if (ev === 'prepara' || ev === 'achado') {
       if (this.contoN !== n) {
@@ -4479,7 +4640,7 @@ export class Sfx {
 
   // ── ambiente: vento, o ar da sala, rajadas, gotas, estalos do fogo e a Casa respirando ──
   private ambientTick(dt: number, now: number) {
-    const a = this.amb;
+    const a = this.f7 ? this.f7.ar : this.amb; // (num final, a cena manda no ar)
     const on = this.mode !== 2 && this.loaded > 0;
     // o ambiente abre espaço para o que importa: pausa, porta, erro, o escuro (baixa por ~1,6 s)
     const duck = (a.paused ? 0.45 : 1) * (now < this.duckUntil ? 0.5 : 1);
@@ -4642,13 +4803,14 @@ export class Sfx {
     const ac = this.ac;
     if (!ac) return;
     const now = ac.currentTime;
-    this.fireLevel += (this.fireTarget - this.fireLevel) * Math.min(1, dt * 3);
+    this.fireLevel += ((this.f7 ? (this.f7.ar.fogo ?? 0) : this.fireTarget) - this.fireLevel) * Math.min(1, dt * 3);
     this.c4Tick();
     this.ambientTick(dt, now);
     if (this.mode !== 0) return;
     this.titleMusic(now);
     this.gameMusic(now);
     this.voltaTick(now);
+    this.fim7Tick(now);
     this.escTick(now);
   }
 
@@ -4668,7 +4830,7 @@ export class Sfx {
   private escV = 0; // o volume pedido
   private escSoa: NoteHandle[] = []; // (as notas agendadas: as que ainda não soaram são tiradas quando ele some)
   escrivao(modo: ModoEscrivao) {
-    if (!this.ac) return;
+    if (!this.ac || this.f7) return; // (num final, a pergunta dela é dita pela música dele: music7.ts)
     this.escEm = this.ac.currentTime;
     this.escModo = modo;
   }

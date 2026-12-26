@@ -10,6 +10,7 @@ import { solido } from './c4kit';
 import { comeca6, TEMA6 } from './c6kit';
 import { NOMES7 } from './c7nomes';
 import { cenaParede } from './paredeCena';
+import { arDaParede } from './c7som';
 import type { Box, Ctx, Rect, Room } from '../types';
 
 // ── A SALA (JSON puro entre `const SALA = ` e `; // fim da SALA`) ──
@@ -62,6 +63,7 @@ export function buildC7Parede(ctx: Ctx): Room {
     ambient: { color: 0xa2a2a8, intensity: 1.2 },
     boxes: [...boxes, ...kit.boxes],
     surfaceAt: () => 'stone',
+    ambience: arDaParede,
     eco: true,
     nao: true,
     riscaveis: () => [],

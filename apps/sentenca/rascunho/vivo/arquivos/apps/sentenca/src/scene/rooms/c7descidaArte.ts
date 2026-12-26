@@ -20,6 +20,7 @@ import type { Box, Ctx, Rect } from '../types';
 const ss = THREE.MathUtils.smoothstep;
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 type P2 = [number, number];
+type P3 = [number, number, number];
 export interface Descida7 {
   patamar: number[];
   alcova: number[];
@@ -76,14 +77,15 @@ function metros(g: THREE.BufferGeometry, k = 1 / ST) {
   return g;
 }
 // menos cor: a mesma pedra, com a cor a ir-se
-function menosCor<M extends THREE.Material>(m: M, sat: number, ganho = 1): M {
+function menosCor<M extends THREE.Material>(m: M, sat: number, tom: [number, number, number] = [1, 1, 1]): M {
+  const T = `vec3(${tom.map((v) => v.toFixed(3)).join(', ')})`;
   const antes = m.onBeforeCompile.bind(m);
   const chave = m.customProgramCacheKey.bind(m);
   m.onBeforeCompile = (sh, r) => {
     antes(sh, r);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `outgoingLight = mix(vec3(dot(outgoingLight, vec3(0.3, 0.55, 0.15))), outgoingLight, ${sat.toFixed(3)}) * ${ganho.toFixed(3)};\n#include <opaque_fragment>`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `outgoingLight = mix(vec3(dot(outgoingLight, vec3(0.3, 0.55, 0.15))), outgoingLight, ${sat.toFixed(3)}) * ${T};\n#include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `${chave()}|mc${sat}|${ganho}`;
+  m.customProgramCacheKey = () => `${chave()}|mc${sat}|${T}`;
   return m;
 }
 const lam = (cor: number, em = 0) => new THREE.MeshLambertMaterial({ color: cor, emissive: em });
@@ -158,7 +160,7 @@ export function arteDescida7(kit: Kit, ctx: Ctx, S: Descida7, boxes: Box[], rect
     parede(POCO, 'z', AZ1, PX0, AX1, 0, H, -1);
     parede(POCO, 'x', AX1, PZ1, AZ1, 0, H, -1);
     parede(POCO, 'x', PX1, PZ0, PZ1, 0, H, -1);
-    parede(POCO, 'z', PZ0, PX0, PX1, 0, H, 1, [arco(CX, -0.01, HW - 0.12, 2.7)]);
+    parede(POCO, 'z', PZ0, PX0, PX1, -0.4, H, 1, [arco(CX, -0.39, HW - 0.12, 3.09)]);
     // o sul: por cima da porta, a mureta
     parede(POCO, 'z', PZ1, AX1, -1.45, 0, 6, -1);
     parede(POCO, 'z', PZ1, AX1, PX1, 6, H, -1, [arco(CX, 6.2, 1.35, 1.9)]);
@@ -182,7 +184,7 @@ export function arteDescida7(kit: Kit, ctx: Ctx, S: Descida7, boxes: Box[], rect
     const bay = [-10.55, -7.1, -3.65];
     for (const z of bay) M.caixa(POCO_L, PX0, 0, z - 0.24, PX0 + 0.16, 8.2, z + 0.24);
     for (const x of [-4.2, -0.62]) M.caixa(POCO_L, x - 0.24, 0, PZ0, x + 0.24, 8.2, PZ0 + 0.16);
-    for (const [x0, z0, x1, z1] of [[PX0, PZ0, PX0 + 0.24, AZ1], [PX0, PZ0, PX1, PZ0 + 0.24], [PX1 - 0.24, PZ0, PX1, PZ1], [AX1, PZ1 - 0.24, PX1, PZ1]]) {
+    for (const [x0, z0, x1, z1] of [[PX0, PZ0, PX0 + 0.24, AZ1], [PX0, PZ0, PX1, PZ0 + 0.24], [PX1 - 0.24, PZ0, PX1, PZ1], [AX1, PZ1 - 0.24, CX - 1.72, PZ1], [CX + 1.72, PZ1 - 0.24, PX1, PZ1]]) {
       M.caixa(POCO_L, x0, 8.2, z0, x1, 8.5, z1);
       M.caixa(POCO_L, x0, H - 0.35, z0, x1, H, z1);
     }
@@ -244,11 +246,11 @@ export function arteDescida7(kit: Kit, ctx: Ctx, S: Descida7, boxes: Box[], rect
     const n0 = g.children.length;
     kit.beamDust(lx, lz, lr * 0.94, -13, S.alto + 6, 80, 0xf4f0e4, 0.1);
     for (const o of g.children.slice(n0)) gP.add(o);
-    const e = kit.light(lx + 1.6, 2.6, lz - 2.2, 0xf4f1e6, 46);
+    const e = kit.light(lx + 1.6, 2.6, lz - 2.2, 0xf4f1e6, 62);
     e.range = 13;
-    const e2 = kit.light(lx + 1.2, 8.2, lz - 2.4, 0xeceae2, 34);
+    const e2 = kit.light(lx + 1.2, 8.2, lz - 2.4, 0xeceae2, 44);
     e2.range = 12;
-    const e3 = kit.light(1.6, 3.2, -6.4, 0xd8d4ca, 9); // (o muro do nascente, onde ele se risca)
+    const e3 = kit.light(1.6, 3.2, -6.4, 0xd8d4ca, 16); // (o muro do nascente, onde ele se risca)
     e3.range = 8;
     for (const q of [e, e2, e3]) q.shadow = false;
   }
@@ -264,7 +266,10 @@ export function arteDescida7(kit: Kit, ctx: Ctx, S: Descida7, boxes: Box[], rect
   const zT = (k: number) => I.z0 - LT * k;
   const trechos = Array.from({ length: NT }, (_, k) => grupo(`trecho${k + 1}`));
   // um perfil (x, altura acima do degrau) varrido pela descida; a face olha para o meio da galeria
-  const varre = (perfil: P2[], z0: number, z1: number, passo: number, o: { amp?: number; seed?: number; liso?: boolean; direito?: boolean; fora?: number } = {}) => {
+  type Ov = { amp?: number; seed?: number; liso?: boolean; direito?: boolean; fora?: number };
+  const varre = (perfil: P2[], z0: number, z1: number, passo: number, o: Ov = {}): THREE.BufferGeometry => {
+    // (parte-se onde o chão deixa de ser de nível)
+    if (z0 > I.z0 + 0.01 && z1 < I.z0 - 0.01) return mergeGeometries([varre(perfil, z0, I.z0, passo, o), varre(perfil, I.z0, z1, passo, o)].map((q) => (q.index ? q.toNonIndexed() : q)))!;
     const n = Math.max(1, Math.round(Math.abs(z1 - z0) / passo));
     const [pos, uv, idx]: number[][] = [[], [], []];
     const ac = [0];
@@ -378,11 +383,12 @@ export function arteDescida7(kit: Kit, ctx: Ctx, S: Descida7, boxes: Box[], rect
 
   // ── 1 · O FOGO: a cantaria, a abóbada de berço, a porta de madeira, o braseiro sobre as lajes dele ──
   {
-    const PAR = reliefMat(cant('crypt', 7311, { cracks: 0.25 }), 4.2);
-    const ABO = reliefMat(cant('crypt', 7312, { rows: [14, 20], blocks: [22, 42], tint: 0.86 }), 2.6);
-    const LAV = reliefMat(cant('crypt', 7313, { rows: [24, 32], blocks: [48, 84], tint: 1.14, cracks: 0.1 }), 2.4);
-    const MAD = lam(0x5a3c28);
-    const MAD2 = lam(0x4a3020);
+    const M1: P3 = [1.08, 1, 0.84]; // (a pedra morna do primeiro capítulo)
+    const PAR = menosCor(reliefMat(cant('crypt', 7311, { cracks: 0.25 }), 4.2), 1, M1);
+    const ABO = menosCor(reliefMat(cant('crypt', 7312, { rows: [14, 20], blocks: [22, 42], tint: 0.86 }), 2.6), 1, M1);
+    const LAV = menosCor(reliefMat(cant('crypt', 7313, { rows: [24, 32], blocks: [48, 84], tint: 1.14, cracks: 0.1 }), 2.4), 1, M1);
+    const MAD = menosCor(lam(0x54443a), 0.7);
+    const MAD2 = menosCor(lam(0x443830), 0.7);
     const FER = lam(0x2c2c32);
     // (o último muro inteiro: a parede do nascente é uma só, do patamar até onde ele deixa de contar)
     muros(PAR, PZ0 - 0.3, zT(1), 2.9, [-1]);
@@ -410,7 +416,7 @@ export function arteDescida7(kit: Kit, ctx: Ctx, S: Descida7, boxes: Box[], rect
     }
     for (const h of [0.45, 1.45]) M.caixa(FER, X, yp + h, zp - 0.62, X + 0.07, yp + h + 0.1, zp + 0.4);
     M.poe(FER, new THREE.TorusGeometry(0.09, 0.022, 5, 10).rotateY(Math.PI / 2).translate(X + 0.1, yp + 0.95, zp + 0.42));
-    degraus(lajes('crypt', 7314), 0, 7315);
+    degraus(menosCor(lajes('crypt', 7314), 1, M1), 0, 7315);
     M.caixa(CHAO0, I.x[0] - 0.3, -0.5, I.z0, I.x[1] + 0.3, 0, PZ0 + 0.01);
     // as lajes do braseiro: um patim no degrau, de nível
     const zb = zT(0.26);
@@ -421,7 +427,7 @@ export function arteDescida7(kit: Kit, ctx: Ctx, S: Descida7, boxes: Box[], rect
     boxes.push({ min: V(X, yb - 1.2, zb - 0.56), max: V(X + 0.98, yb, zb + 0.56) });
     const n0 = g.children.length;
     const n1 = kit.rects.length;
-    braseiro = makeBrazier(kit, ctx, X + 0.48, zb, true, 0.92, yb, 1.5, 0.95);
+    braseiro = makeBrazier(kit, ctx, X + 0.48, zb, true, 0.92, yb, 0.5, 0.95);
     kit.rects.splice(n1);
     kit.soot(X + 0.02, yb + 2.5, zb, 1, 0, 1.1, 1.9);
     for (const o of g.children.slice(n0)) trechos[0].add(o);
@@ -436,7 +442,7 @@ export function arteDescida7(kit: Kit, ctx: Ctx, S: Descida7, boxes: Box[], rect
 
   // ── 2 · O PESO: a pedra molhada, os lintéis grossos que descem em degraus, a balança pendurada, as correntes ──
   {
-    const sat = 0.86;
+    const sat = 0.8;
     const PAR = menosCor(reliefMat(cant('umida', 7321, { rows: [30, 44], blocks: [60, 110] }), 4.2), sat);
     const LAV = menosCor(reliefMat(cant('umida', 7322, { rows: [40, 56], blocks: [80, 128], tint: 1.14 }), 2.4), sat);
     const FER = lam(0x46525a, 0x05070a);
@@ -489,10 +495,11 @@ export function arteDescida7(kit: Kit, ctx: Ctx, S: Descida7, boxes: Box[], rect
   const ecoZ = zT(2.62);
   const eco = makeEco({ x: 0, z: 0, yaw: -Math.PI / 2, period: 10, n: 300, seed: 7331, gain: 1.7, limbs: 2.4, color: 0xa8c0ee, keys: [[0, { head: 0.1, headYaw: 0.2, armR: [2.1, 0.5, 2.0], armL: [0.1, 0.06, 0.2] }], [0.5, { head: 0.26, headYaw: -0.1, lean: 0.12, armR: [2.15, 0.5, 2.0], armL: [0.12, 0.06, 0.3] }]] });
   {
-    const sat = 0.8;
-    const PAR = menosCor(reliefMat(cant('frost', 7332, { cracks: 0.4 }), 4.2), sat);
-    const LAV = menosCor(reliefMat(cant('frost', 7333, { rows: [24, 32], blocks: [48, 84], tint: 1.2 }), 2.4), sat);
-    const ROC = menosCor(new THREE.MeshLambertMaterial({ map: strataTexture(7334, [74, 86, 118], { bands: 3, speck: 0.03 }) }), sat);
+    const sat = 0.6;
+    const M3: P3 = [0.74, 0.98, 1.1]; // (o azul do vazio, sem roxo)
+    const PAR = menosCor(reliefMat(cant('frost', 7332, { cracks: 0.4 }), 4.2), sat, M3);
+    const LAV = menosCor(reliefMat(cant('frost', 7333, { rows: [24, 32], blocks: [48, 84], tint: 1.2 }), 2.4), sat, M3);
+    const ROC = menosCor(new THREE.MeshLambertMaterial({ map: strataTexture(7334, [74, 86, 118], { bands: 3, speck: 0.03 }) }), sat, M3);
     const x0 = I.x[0];
     const x1 = I.x[1];
     muros(PAR, zT(2), zT(3), 1.75);
@@ -504,7 +511,7 @@ export function arteDescida7(kit: Kit, ctx: Ctx, S: Descida7, boxes: Box[], rect
     }
     M.poe(ROC, varre([[x0, 1.5], [x0 - 0.15, 2.4], [x0 - 0.05, 3.2], [x0 + 0.55, 4.2], [CX - 0.6, 5.0], [CX, 5.35], [CX + 0.6, 5.0], [x1 - 0.55, 4.2], [x1 + 0.05, 3.2], [x1 + 0.15, 2.4], [x1, 1.5]], zT(2), zT(3), 0.8, { amp: 0.55, seed: 33 }));
     // as frestas: altas, estreitas, o vazio lá fora
-    const AZUL = new THREE.MeshBasicMaterial({ map: grade((v) => [0.12 + 0.5 * v * v, 0.2 + 0.62 * v * v, 0.42 + 0.95 * v]), side: THREE.DoubleSide });
+    const AZUL = new THREE.MeshBasicMaterial({ map: grade((v) => [0.07 + 0.36 * v * v, 0.17 + 0.42 * v * v, 0.3 + 0.44 * v]), side: THREE.DoubleSide });
     for (const [s, u] of [[-1, 2.2], [-1, 2.52], [-1, 2.84], [1, 2.3], [1, 2.78]] as P2[]) {
       const z = zT(u);
       const y = yI(z) + 0.95;
@@ -531,32 +538,33 @@ export function arteDescida7(kit: Kit, ctx: Ctx, S: Descida7, boxes: Box[], rect
     eco.points.position.set(x1 - 0.62, S.piso(x1 - 0.6, ecoZ), ecoZ);
     trechos[2].add(eco.points);
     moldura(ROC, LAV, zT(3));
-    degraus(menosCor(lajes('frost', 7335), sat), 2, 7336);
-    luzT(2, 0.36, 1.2, 2.6, 0x7e9cdc, 11);
-    luzT(2, 0.8, 2.8, 2.6, 0x7e9cdc, 10);
+    degraus(menosCor(lajes('frost', 7335), sat, M3), 2, 7336);
+    luzT(2, 0.36, 1.2, 2.6, 0x94a8d4, 11);
+    luzT(2, 0.8, 2.8, 2.6, 0x94a8d4, 10);
     M.larga(trechos[2]);
   }
 
   // ── 4 · A TROCA: a caverna, os cristais verde-cobre, um arco de cantaria no meio do nada, a casa de alguém ──
   {
-    const sat = 0.7;
+    const sat = 0.55;
     const ROC = menosCor(new THREE.MeshLambertMaterial({ map: strataTexture(7341, [84, 88, 88], { bands: 2, veins: 2, speck: 0.04 }) }), sat);
     const LAV = menosCor(reliefMat(cant('crypt', 7342, { rows: [24, 32], blocks: [48, 84], tint: 1.2 }), 2.4), 0.5);
     const CASA = menosCor(reliefMat(cant('ruin', 7343, { rows: [16, 22], blocks: [26, 50], tint: 1.15 }), 3), 0.6);
-    const CRI = menosCor(lam(0x4aa48c, 0x1e5648), sat);
-    const CRI2 = menosCor(lam(0x8ee0c4, 0x3c8a74), sat);
+    const CRI = menosCor(lam(0x3e8c78, 0x184a3e), sat);
+    const CRI2 = menosCor(lam(0x6cc0a6, 0x2c6a58), sat);
     const [x0, x1] = I.x;
     M.poe(ROC, varre([[x0 + 0.05, -0.6], [x0 - 0.1, 0.3], [x0 - 0.45, 1.6], [x0 - 0.4, 2.9], [x0 + 0.5, 4.3], [CX - 0.8, 5.1], [CX + 0.4, 5.2], [x1 - 0.5, 4.4], [x1 + 0.4, 3.0], [x1 + 0.45, 1.6], [x1 + 0.1, 0.3], [x1 - 0.05, -0.6]], zT(3), zT(4), 0.75, { amp: 1.0, seed: 41 }));
     const cacho = (x: number, h: number, u: number, dx: number, dy: number, e: number, seed: number) => {
       const r = rng(seed);
       const z = zT(u);
       for (let i = 0; i < 7; i++) {
-        const L = (0.35 + r() * 0.6) * e;
-        const d = V(dx + (r() - 0.5) * 1.1, dy + (r() - 0.3) * 0.7, (r() - 0.5) * 1.5).normalize();
-        const c = new THREE.CylinderGeometry(0.0, 0.075 * e * (0.8 + r() * 0.7), L * 0.35, 5).translate(0, L * 0.85, 0);
-        const b = new THREE.CylinderGeometry(0.075 * e, 0.06 * e, L * 0.75, 5).translate(0, L * 0.3, 0);
+        const L = (0.5 + r() * 0.85) * e;
+        const d = V(dx + (r() - 0.5) * 0.7, dy + (r() - 0.3) * 0.8, (r() - 0.5) * 1.1).normalize();
+        const c = new THREE.CylinderGeometry(0.0, 0.062 * e, L * 0.22, 5).translate(0, L * 0.86, 0);
+        const b = new THREE.CylinderGeometry(0.062 * e, 0.045 * e, L * 0.95, 5).translate(0, L * 0.275, 0);
         const q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d);
-        for (const w of [b, c]) M.poe(i % 3 ? CRI : CRI2, w.toNonIndexed().applyQuaternion(q).translate(x + (r() - 0.5) * 0.35 * e, yI(z) + h + (r() - 0.5) * 0.3 * e, z + (r() - 0.5) * 0.5 * e));
+        const [px, py, pz] = [x + (r() - 0.5) * 0.35 * e, yI(z) + h + (r() - 0.5) * 0.3 * e, z + (r() - 0.5) * 0.5 * e];
+      for (const w of [b, c]) M.poe(i % 3 ? CRI : CRI2, w.toNonIndexed().applyQuaternion(q).translate(px, py, pz));
       }
     };
     cacho(x0 - 0.25, 1.1, 3.16, 1, 0.5, 1.15, 1);
@@ -589,7 +597,7 @@ export function arteDescida7(kit: Kit, ctx: Ctx, S: Descida7, boxes: Box[], rect
 
   // ── 5 · O DESLIZAR: a rocha escura e polida, sem quina; o frio que corre nela em riscos compridos ──
   {
-    const sat = 0.6;
+    const sat = 0.42;
     const POL = menosCor(polished(strataTexture(7351, [64, 58, 84], { bands: 4, speck: 0 }), 0xffffff, 60, 0x8a80a8), sat);
     const FRIO = menosCor(new THREE.MeshBasicMaterial({ color: 0xa8a0cc }), sat);
     const FRIO2 = menosCor(new THREE.MeshBasicMaterial({ color: 0x5c527c }), sat);
@@ -764,6 +772,7 @@ export function arteDescida7(kit: Kit, ctx: Ctx, S: Descida7, boxes: Box[], rect
     onde,
     yI,
     G: () => G,
+    coisas: GAL.nichos.map((n, i) => ({ id: C7_DESCIDA.coisas[i], u: n.u, x: n.x, y: n.y, z: n.z })), // (o som: c7som.ts)
     soltaTudo: () => void ((foi = G = 99), nas.forEach((c) => c.ja())),
     update(dt: number, t: number) {
       const p = ctx.player.pos;
@@ -887,10 +896,11 @@ function galeria7(gV: THREE.Group, o: Gal) {
     const s = k.lado;
     const n = V(-s, 0, 0);
     const X = (d: number) => k.x + s * d;
-    const i0 = () => k.u - 2.2 + r() * 2.4;
+    const i0 = () => Math.min(k.u - 3, inicio(k.u, 1.2, 0.5));
+    const i1 = () => k.u - 1.4 + r() * 0.8;
     for (let a = 0; a < 2; a++) for (let b = 0; b < 4; b++) bs.push({ p: V(X(NICHO.d + 0.06), k.y + (b + 0.5) * (NICHO.h / 4), k.z + (a - 0.5) * NICHO.w), n, q: Q(V(0, 0, s), V(0, 1, 0)), s: V(NICHO.w - 0.015, NICHO.h / 4 - 0.015, 0.12), ini: i0(), tipo: 0 });
     for (const a of [-1, 1]) for (let b = 0; b < 4; b++) bs.push({ p: V(X(NICHO.d / 2 - 0.03), k.y + (b + 0.5) * (NICHO.h / 4), k.z + a * (NICHO.w + 0.1)), n, q: Q(V(0, 0, s), V(0, 1, 0)), s: V(0.24, NICHO.h / 4 - 0.015, NICHO.d + 0.1), ini: i0(), tipo: 1 });
-    for (const [h, e] of [[-0.12, 0.24], [NICHO.h + 0.14, 0.28]]) bs.push({ p: V(X(NICHO.d / 2 - 0.05), k.y + h, k.z), n, q: Q(V(0, 0, s), V(0, 1, 0)), s: V(2 * NICHO.w + 0.44, e, NICHO.d + 0.14), ini: i0(), tipo: 1 });
+    for (const [h, e] of [[-0.12, 0.24], [NICHO.h + 0.14, 0.28]]) bs.push({ p: V(X(NICHO.d / 2 - 0.05), k.y + h, k.z), n, q: Q(V(0, 0, s), V(0, 1, 0)), s: V(2 * NICHO.w + 0.44, e, NICHO.d + 0.14), ini: h < 0 ? i1() : i0(), tipo: 1 });
   }
   // a abóbada: anéis de aduelas, cada um um degrau abaixo do anterior
   const NV = 9;
@@ -1071,7 +1081,7 @@ function galeria7(gV: THREE.Group, o: Gal) {
 function coisa7(kit: Kit, gV: THREE.Group, n: Nicho7, id: string, i: number) {
   const o = new THREE.Group();
   o.position.set(n.x, n.y, n.z);
-  o.rotation.y = n.lado > 0 ? -Math.PI / 2 : Math.PI / 2; // (z local: para dentro da galeria)
+  o.rotation.y = (n.lado > 0 ? -Math.PI / 2 : Math.PI / 2) - n.lado * 0.32; // (z local: para dentro da galeria)
   const gs: THREE.BufferGeometry[] = [];
   const poe = (g0: THREE.BufferGeometry, cor: number, liso = false) => {
     let q = g0.index && !liso ? g0.toNonIndexed() : g0.index ? g0.toNonIndexed() : g0;
@@ -1084,7 +1094,7 @@ function coisa7(kit: Kit, gV: THREE.Group, n: Nicho7, id: string, i: number) {
     gs.push(q);
   };
   const cx = (w: number, h: number, d: number, x: number, y: number, z: number, cor: number, rx = 0, rz = 0) => poe(new THREE.BoxGeometry(w, h, d).rotateX(rx).rotateZ(rz).translate(x, y, z), cor);
-  const [PED, PED2, MAD, MAD2, FER] = [0x9c9ca2, 0x7c7c82, 0x7a6a5c, 0x64574c, 0x55565e];
+  const [PED, PED2, MAD, MAD2, FER] = [0xc2c2c8, 0x94949a, 0xa09488, 0x84796f, 0x6c6d76];
   const Z = -0.36; // (o meio do nicho)
   let yc = 1.15; // a altura da palavra
   let tam = 0.95;
@@ -1156,7 +1166,7 @@ function coisa7(kit: Kit, gV: THREE.Group, n: Nicho7, id: string, i: number) {
   }
   const geo = mergeGeometries(gs)!;
   const uK = { value: 0 };
-  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x0c0c0e });
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x26262a });
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uK = uK;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vC7;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvC7 = position;');
@@ -1194,8 +1204,8 @@ function coisa7(kit: Kit, gV: THREE.Group, n: Nicho7, id: string, i: number) {
     id,
     ja: () => void ((k = 1), poeK()),
     update(dt: number, G: number) {
-      if (k >= 1 || G < n.u - 3) return;
-      k = Math.min(1, k + dt / 1.5);
+      if (k >= 1 || G < n.u - 2.3) return;
+      k = Math.min(1, k + dt / 1.2);
       poeK();
     },
   };

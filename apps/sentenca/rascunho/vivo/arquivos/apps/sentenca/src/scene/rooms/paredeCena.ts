@@ -263,6 +263,7 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
   let cena: Passo | null = null;
   let fase: 'livre' | 'le' | 'cai' | 'mao' | 'fim' = 'livre';
   let ultimo = ''; // (testes) a última resposta
+  let maos = 0; // (testes) quantas vezes ela desceu a mão
   function* dura(s: number, f?: (u: number) => void): Passo {
     for (let t = 0; t < s; ) {
       t += yield;
@@ -308,6 +309,7 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
     yield* dura(T_NADA);
     if (r.faz === 'conf' || r.faz === 'nao' || r.faz === 'denovo' || r.faz === 'lancar') {
       if (r.cai) {
+        som('c7marcaCai', casas[seq[seq.length - 1]].c, 1);
         yield* cai((g) => g.k === seq.length - 1); // (a marca posta por hábito: cai sozinha, e a ordem fica)
         yield* dura(T_NADA);
       }
@@ -316,6 +318,7 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
       return;
     }
     fase = 'cai';
+    som('c7desbota', V(0, 1.1, Z), 1);
     yield* cai(
       () => true,
       (u) => halos.forEach((m) => (m.opacity = 0.75 * Math.max(0, 1 - u * 1.6))),
@@ -345,6 +348,7 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
     const primeira = !ctx.flag('pergunta7');
     fase = 'mao';
     ultimo = 'pergunta';
+    maos++;
     ctx.chalk.larga();
     const c = casas[i];
     tira([{ o: c.mesh, k: 0 }]);
@@ -352,7 +356,7 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
     chaves[i] = '';
     quaseEm.delete(i);
     vindo = false;
-    som('c5maoNoGiz', c.c, 1);
+    som(primeira ? 'c7mao_1' : 'c7mao_2', c.c, 1);
     // (os dois pontos primeiro, depois o risco, da esquerda para a direita)
     const quando = (g: Grao) => (g.y > c.c.y + 0.07 ? 0.45 : 0.55) * ((g.x - c.c.x + F) / (2 * F)) + (g.y > c.c.y + 0.07 ? 0 : 0.45);
     let u = 0;
@@ -388,11 +392,17 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
         aberta = on ? i : -1;
         marca.visible = false;
         if (on) lig = doGiz(pontos(c), LEX);
-        else pend ||= haGiz();
-        baixou = !on;
+        else {
+          rev = ctx.chalk.revision;
+          leTudo();
+          segue();
+          baixou = true; // (sair do painel é tirar a mão da pedra)
+        }
       },
       toque(k) {
+        const n0 = lig.linhas.length;
         lig = toca(lig, k);
+        som(lig.linhas.length > n0 ? 'c7traco' : 'c5gizPonto', c.c, 0.9);
         ctx.chalk.clear(c.mesh);
         ctx.chalk.poe(c.mesh, traca(lig).map(([u, v]) => V(c.c.x + u, c.c.y + v, c.c.z)), n);
         marca.visible = lig.de >= 0;
@@ -424,6 +434,15 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
   let dRisco = 0; // a que distância da parede estava ele no último risco
   let entrou = false;
   let naSala = false;
+  // o que se escreveu espera a leitura; e há sempre mais uma casa à frente da última escrita
+  const segue = () => {
+    pend = haGiz();
+    if (!nascidas) return;
+    let u = 0;
+    lidas.forEach((q, i) => i > 0 && q !== null && (u = i));
+    const n = Math.min(cabem(), u + 1);
+    if (n !== nascidas) poeFila(n);
+  };
   const update = (dt: number) => {
     const aqui = ctx.here();
     if (aqui && !entrou) {
@@ -458,6 +477,10 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
     if (ctx.chalk.riscando || aberta >= 0) dRisco = dist;
     revT += dt;
     if (ctx.chalk.revision !== rev) {
+      if (ctx.chalk.naMao) {
+        baixou = false; // (está a escrever, daqui)
+        dRisco = dist;
+      }
       // a primeira vez que o giz encosta embaixo: o toque vira a casa (o risco pára ali; o próximo já é dentro dela)
       const vazia = lidas.slice(1).every((q) => q === null) && fila.slice(0, nascidas).every((c) => !ctx.chalk.dotsOn(c.mesh).length);
       const p = vazia ? ctx.chalk.dotsOn(pedra).find((d) => d.y < ZONA) : undefined;
@@ -472,14 +495,7 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
         rev = ctx.chalk.revision;
         revT = 0;
         leTudo();
-        pend = haGiz();
-        // sempre mais uma casa à frente da última escrita
-        if (nascidas) {
-          let u = 0;
-          lidas.forEach((q, i) => i > 0 && q !== null && (u = i));
-          const n = Math.min(cabem(), u + 1);
-          if (n !== nascidas) poeFila(n);
-        }
+        segue();
       }
     }
     // A PERGUNTA: um quarto de segundo com ela lida chega (quem ainda ia pôr outro traço já perguntou)
@@ -490,6 +506,7 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
     if (quase && !vindo && ctx.flag('pergunta7')) {
       vindo = true;
       mao.vem(covinha(casas[[...quaseEm][0]], 2));
+      som('c7manga', casas[[...quaseEm][0]].c, 1);
     } else if (!quase) vindo = false;
     // baixou o giz, ou afastou-se um passo: a parede lê
     if (!ctx.chalk.naMao && aberta < 0) baixou = true;
@@ -511,7 +528,7 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
 
   if (import.meta.env.DEV)
     (window as unknown as Record<string, unknown>).__c7parede = () => ({
-      fase, ultimo, lidas: [...lidas], nascidas, soltos, pend, aberta, lig, graos: graos.length, halos: halos.map((m) => +m.opacity.toFixed(2)), gemas: gemas(),
+      fase, ultimo, maos, lidas: [...lidas], nascidas, soltos, pend, aberta, lig, graos: graos.length, halos: halos.map((m) => +m.opacity.toFixed(2)), gemas: gemas(),
       casas: casas.slice(0, nascidas + 1).map((c) => [c.c.x, c.c.y, c.c.z]), casa7: CASA7,
     });
   return { update, reset, pedra, frase };

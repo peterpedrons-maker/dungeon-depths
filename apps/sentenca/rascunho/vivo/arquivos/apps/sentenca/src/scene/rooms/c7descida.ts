@@ -10,6 +10,7 @@ import { comeca6, TEMA6 } from './c6kit';
 import { arteDescida7, pedra7 } from './c7descidaArte';
 import { cenaDescida7 } from './c7descidaCena';
 import { brancoEm } from './c7escrita';
+import { arDaDescida, somDaDescida } from './c7som';
 import { NOMES7 } from './c7nomes';
 import type { Box, Ctx, Rect, Room } from '../types';
 import { T } from '../../i18n';
@@ -105,8 +106,9 @@ export function buildC7Descida(ctx: Ctx): Room {
   // o que barra o jogador fora do caminho (em planta os dois lances não se cruzam: basta o desenho do chão)
   rects.push([I.x[1], I.z1 - 5, I.x[1] + E, PZ0], [W.x[1], I.z1, I.x[0], PZ0 - 0.9], [W.x[0] - E, mz0 - E, W.x[0], Z_SAI], [mx0 - E, mz0 - E, mx1 + E, mz0]);
   const arte = arteDescida7(kit, ctx, { ...SALA, sai: Z_SAI, piso: pisoDaDescida }, boxes, rects);
-  const cena = cenaDescida7(kit, ctx, { muro: { x: PX1, z0: -3.6 }, mureta: V((I.x[0] + I.x[1]) / 2, 6.02, PZ1 + 0.22), piso: pisoDaDescida, onde: arte.onde });
+  const cena = cenaDescida7(kit, ctx, { muro: { x: PX1, z0: -3.6 }, mureta: V((I.x[0] + I.x[1]) / 2, 6.24, PZ1 + 0.22), piso: pisoDaDescida, onde: arte.onde });
   if (ctx.flag('juiz7')) arte.soltaTudo();
+  const som = somDaDescida(ctx, SALA, arte.onde, pisoDaDescida, arte.coisas);
   if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__descida7 = { arte, cena }; // (os testes)
   const AR = { fog: { color: '#0a0a0c', near: 14, far: 44 }, ambient: { color: 0xa2a2a8, intensity: 0.8 } };
   let veu = 0;
@@ -136,9 +138,11 @@ export function buildC7Descida(ctx: Ctx): Room {
     startYaw: 0,
     fog: AR.fog,
     ambient: AR.ambient,
+    ritmo: (x, z) => (arte.onde(x, z) === 'volta' && !ctx.flag('juiz7') ? 0.72 : 1),
     veu: () => (veu > 0.002 ? ((VEU[3] = veu), VEU) : null),
     boxes: [...boxes, ...kit.boxes],
     surfaceAt: () => 'stone',
+    ambience: arDaDescida(ctx, SALA, arte.onde),
     eco: true,
     nao: true,
     riscaveis: () => [],
@@ -159,6 +163,7 @@ export function buildC7Descida(ctx: Ctx): Room {
       kit.tick(dt, t);
       arte.update(dt, t);
       cena.update(dt, t);
+      som(arte.G());
       const p = ctx.player.pos;
       const q = arte.onde(p.x, p.z);
       // a cor acaba com a ida; o ar fecha-se um pouco lá dentro; e, no fim da volta, o branco (a conta segue na garganta do Juiz)
