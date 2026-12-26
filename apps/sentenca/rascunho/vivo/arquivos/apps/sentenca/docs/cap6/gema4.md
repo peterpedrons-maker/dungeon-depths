@@ -2,7 +2,7 @@
 
 > **APROVADO (26/12):** o Pedro autorizou mexer na sala do capítulo 2, atrás da chave («Pode»). A ideia C e o ponto fraco do §5 (1 em 12, só para quem já teve a ideia) ficam aceites.
 
-Projeto do `enigmista`, sem código. As contas são de rascunho, sobre as doze tábuas que estão no jogo (`SALA.frases` de `c2arquivo.ts`).
+**FEITO.** O que está aqui é o porquê; o que está no jogo, com as medidas finais, é a ficha: `docs/cap6/puzzles.md` §18. Os números do §5 já são os do verificador (`tools/verify_c6_gema4.mjs`): três deles mudaram em relação ao rascunho aprovado, e estão marcados.
 
 ## 1. As ideias
 
@@ -35,7 +35,7 @@ estados que antes não existiam.
 | 3 | D7 | NÃO em E0 | 6 e 6 | as mesmas |
 | 4 | E5 e D6 | Peso no prato da direita | 6 e 6 | as duas «ACENDER DOIS GRANDE»: **a resposta velha** |
 
-Variam só tábuas equivalentes; a forma é uma só. A armadilha está no 2º descanso: há 240 maneiras de o acertar com três cinzas, e em 180 delas queima-se uma pequena da direita, o que não deixa chegar ao quarto.
+Variam só tábuas equivalentes; a forma é uma só. A armadilha está no 2º descanso: há 240 maneiras de o acertar com três cinzas, e só 12 deixam chegar ao quarto (o rascunho dizia 60).
 
 ## 3. Onde fica, e como se desconfia
 - **O nicho:** nas costas da estela da lei, por onde se passa a caminho da tábua mais velha. A laje de quatro entalhes tapa-o. Por baixo dela há uma tábua de BOATO, como as doze, que se risca ou se queima: é a «gema atrás de um boato».
@@ -52,10 +52,10 @@ Variam só tábuas equivalentes; a forma é uma só. A armadilha está no 2º de
 
 | quem | chance ou custo |
 |---|---|
-| equilibra os quatro descansos e não lê a lei | 324 filas certas em 84 milhões: **1 em 260 mil** |
-| o mesmo, queimando sempre o mínimo | mais de 800 mil filas niveladas antes da primeira certa |
+| equilibra os quatro descansos e não lê a lei | 324 filas certas em 122 milhões: **1 em 377 mil** (o rascunho, sem o CRIME riscado, dizia 260 mil) |
+| o mesmo, queimando sempre o mínimo | 496 800 filas niveladas (o rascunho dizia mais de 800 mil) antes da primeira certa |
 | lê a lei, não prevê | **1 em 480**; queimando sempre o mínimo, 1 em 17 |
-| **já adivinhou que o fim é a resposta velha**, e daí só equilibra | **1 em 12: cerca de 12 tentativas de 1 min** |
+| **já adivinhou que o fim é a resposta velha**, e daí só equilibra | **1 em 10: cerca de 9 tentativas de 1 min** (o rascunho dizia 1 em 12: contava uma paragem sem cinza, que a regra não conta) |
 
 **O ponto fraco é a última linha:** fica fora da L1. Esse jogador já teve a ideia da sala, mas pode acabar por tentativa. Faixa 4, por estimativa; pensar, 12 a 15 min.
 
@@ -80,7 +80,5 @@ Depois da s12 o jogo só desce, por isso nada na s13 à s15 pode lembrar esta ge
 - **`tools/verify_orcamento.mjs`:** a linha da gema 4, e a conta por capítulo, que hoje para no 4 (`3, 3, 3, 4`), estendida ao 5 e ao 6.
 - **`docs/cap6/puzzles.md` e `PUZZLES.md`:** a ficha e a solução. Nenhum texto novo: a tábua do nicho repete uma frase da balança.
 
-## 9. A decidir antes do código
-1. A ideia C no lugar da leitura direta (A), que fica como último gesto.
-2. O ponto fraco do §5: aceitar, ou procurar mais uma condição.
-3. A sala é publicada: mexer nela, mesmo só com a chave, pede o sim do Pedro.
+## 9. O que se decidiu
+As três perguntas (a ideia C, o ponto fraco e mexer numa sala publicada, só com a chave) tiveram o sim do Pedro.

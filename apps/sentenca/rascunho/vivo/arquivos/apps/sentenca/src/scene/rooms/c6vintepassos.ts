@@ -28,7 +28,7 @@ import { comeca6, TEMA6 } from './c6kit';
 import { FIADA, fraseDaFileira, paredeEscrita } from './c6parede';
 import { aPorta, arDosPassos, osFogos } from './c6som';
 import { corredorDaVolta, osVinteLances } from './c6vintepassosFim';
-import { altarS15, caixaS15, comecaS15, corredorDaLuz, frestaS15, geoTipo, laminaS15, letraDoTipo } from './c6vintepassosArte';
+import { altarS15, caixaS15, comecaS15, corredorDaLuz, frestaS15, geoTipo, laminaS15, letraDoTipo, apagavel } from './c6vintepassosArte';
 import type { Box, Casa, Ctx, Painel, Parada, Rect, Riscavel, Room, Socket } from '../types';
 import { T } from '../../i18n';
 
@@ -366,6 +366,8 @@ export function buildC6VintePassos(ctx: Ctx): Room {
     porta: PE.y.map((y, k) => A.U.linha(V(PE.x - PE.passo * (k ? 1 : 1.5), y, FZ), V(PE.x + PE.passo * (k ? 1 : 1.5), y, FZ), V(0, 0, 1), { forca: k ? 0.8 : 0.95, alcance: 6.5 })),
     fogo: [A.U.linha(V(SALA.lamparina[0], PY + 0.95, SALA.lamparina[1]), V(SALA.lamparina[0], PY + 1.15, SALA.lamparina[1]), null, { forca: 1.1, alcance: 5 })],
   };
+  // (o brilho da cal é do motor, a cada quadro: quem está às escuras apaga-se aqui, no material)
+  const luzDe = new Map([...F1, ...F2, ...FL, ...FE, ...marcas].flatMap((i) => i.panels.map((c) => [c, apagavel(c.mat)] as const)));
   const costas = semCostas(kit);
   const estelaAgora = [...C6_PASSOS.estela];
   const arco2Agora = [...C6_PASSOS.arco2];
@@ -798,8 +800,7 @@ export function buildC6VintePassos(ctx: Ctx): Room {
         for (const i of F) {
           i.hidden = k < 0.5;
           for (const c of i.panels) {
-            c.mat.color.setScalar(k < 0.5 ? 0.09 : 1);
-            c.mat.emissiveIntensity = k < 0.5 ? 0 : 1 + 2.4 * f;
+            luzDe.get(c)!.value = k < 0.5 ? 0.02 : 1 + f;
             c.fire = k < 0.5 ? 0 : f;
           }
         }
@@ -814,8 +815,8 @@ export function buildC6VintePassos(ctx: Ctx): Room {
       for (const f of daEscrita.fogo) f.liga(fogo.arde() ? 0.92 + 0.08 * Math.sin(t * 9) * Math.sin(t * 5.3) : 0);
       luz(FL, 'longe', 1);
       luz(FE, null, some.estela ? 0 : 1);
-      if (desce === 0) for (const m of marcas) for (const c of m.panels) (c.mat.color.setScalar(0.022), (c.mat.emissiveIntensity = 0));
-      else for (const m of marcas) for (const c of m.panels) (c.mat.color.setScalar(1), (c.mat.emissiveIntensity = 1));
+      if (desce === 0) for (const m of marcas) for (const c of m.panels) luzDe.get(c)!.value = 0.02;
+      else for (const m of marcas) for (const c of m.panels) luzDe.get(c)!.value = 1;
       // ── a porta desce ──
       if (solved && desce < 1) poeFolha(Math.min(1, desce + dt / 1.8));
       // ── o altar racha quando ele passa a porta (não antes: vê-se do alto da escada) ──

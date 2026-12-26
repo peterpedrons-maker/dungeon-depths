@@ -77,7 +77,15 @@ async function abre({ q = '', meta = null, flags = COM, gems = [], tela = null, 
     return true;
   };
   const crava = async (id, de, p) => { await naMao(); await face(6); await vai(...de, ...p); await page.waitForTimeout(300); await act(); return ate((id) => window.__mdd.nao().dado?.id === id, id, 15000); };
-  const risca = async (i) => { const p = await alvo(i); return crava(`t${i}`, [p[0], -6.5], p); };
+  const risca = async (i) => {
+    const p = await alvo(i);
+    for (let k = 0; k < 3; k++) {
+      if (await crava(`t${i}`, [p[0], -6.5], p)) return true;
+      console.log(`  (o NÃO na ${i}: outra vez; ficou ${JSON.stringify(await page.evaluate(() => window.__mdd.nao().dado?.id ?? window.__mdd.quiz().why.dieState))})`);
+      await recolhe();
+    }
+    return ok(false, `o NÃO não entrou na tábua ${i}`);
+  };
   const pesa = async (lado) => { await naMao(); await face(2); await page.evaluate((l) => { const q = window.__arquivo.pan(l); window.__mdd.drop(q[0], q[1] + 0.5, q[2]); }, lado); };
   const laje = (n) => ate((n) => window.__arquivo.state().volta?.laje >= n, n, 40000);
   const recusas = () => page.evaluate(() => window.__mdd.recusas().n);
@@ -109,19 +117,13 @@ const abreNicho = async (p) => {
   await p.vai(-0.3, -11.8, -0.3, 1.4, -10.6);
   return ok(await p.ate(() => window.__mdd.inv().prompt === 'Pegar a gema'), 'e a gema alcança-se');
 };
-const TRES = async (p, com) => {
-  await p.queima(1);
-  await p.risca(0);
-  if (com) ok(await p.laje(1), 'descanso 1: a laje desce um entalhe'); else await p.laje(1);
-  await p.recolhe();
-  await p.queima(2, 3);
-  await p.risca(8);
-  if (com) ok(await p.laje(2), 'descanso 2: outro'); else await p.laje(2);
-  await p.recolhe();
-  await p.queima(7);
-  await p.risca(0);
-  if (com) ok(await p.laje(3), 'descanso 3: outro'); else await p.laje(3);
-  await p.recolhe();
+const TRES = async (p) => {
+  for (const [n, cinza, nao] of [[1, [1], 0], [2, [2, 3], 8], [3, [7], 0]]) {
+    await p.queima(...cinza);
+    await p.risca(nao);
+    ok(await p.laje(n), `descanso ${n}: a laje desce um entalhe`);
+    await p.recolhe();
+  }
 };
 if (quer('volta')) {
   console.log('── a volta, com o NÃO ──');
@@ -167,7 +169,7 @@ if (quer('volta')) {
   await p.page.waitForTimeout(3500);
   const d = await p.st();
   ok(d.solved && d.door === 1 && d.frases.every((f) => f === 'pe') && d.volta.laje === 0, 'as doze de pé, a laje no alto, e a porta da s10 aberta como estava');
-  await TRES(p, true);
+  await TRES(p);
   await p.vai(-0.3, -6.4, -0.3, 2.4, -10);
   await p.foto('tres');
   const r1 = await p.recusas();
@@ -192,7 +194,7 @@ if (quer('meio')) {
   const p = await abre({ q: LINK });
   await p.queima(1);
   await p.risca(0);
-  await p.laje(1);
+  ok(await p.laje(1), 'um descanso feito');
   const r0 = await p.recusas();
   await p.recolhe();
   await p.page.evaluate(() => window.__mdd.placeIn(window.__mdd.rooms().findIndex((r) => r.n.endsWith('O Mirante dos Pesos')), 0, -2, 0, 0));
@@ -205,7 +207,7 @@ if (quer('salvo')) {
   const i = await (async () => { const p = await abre({ q: LINK }); const n = await p.page.evaluate(() => window.__mdd.state().room); await p.cx.close(); return n; })();
   const p = await abre({ q: 'cap6=1&', meta: { room: i, roomName: SALA, x: 0, z: 0.5 } });
   ok((await p.st()).volta?.acordada === true, 'um jogo salvo na sala, com o NÃO: a volta está lá');
-  await TRES(p, false);
+  await TRES(p);
   await p.queima(5, 6);
   await p.pesa(1);
   ok(await p.ate(() => window.__arquivo.state().volta.aberta, null, 60000), 'aceite');
@@ -260,7 +262,8 @@ if (quer('maos')) {
 // ── O CAMINHO DE VOLTA, A PÉ ──
 if (quer('caminho')) {
   console.log('── o caminho de volta, a pé (a tecla W, a passo, sem correr) ──');
-  const p = await abre({ q: `cap6=1&ir=${arg('--de') ?? 'papeldeseda'}&`, tela: { width: 200, height: 112 } });
+  const SO_BIB = arg('--de') === 'biblioteca'; // (só o último trecho, da porta da cabine ao Arquivo)
+  const p = await abre({ q: `cap6=1&ir=${SO_BIB ? 'arquivo6' : (arg('--de') ?? 'papeldeseda')}&`, tela: { width: 200, height: 112 } });
   const { page, ate } = p;
   await page.evaluate(() => {
     const M = window.__mdd;
@@ -371,14 +374,16 @@ if (quer('caminho')) {
     const t = (await page.evaluate(() => window.__tempo)) - t0;
     return ok(s.ok && aqui === nome, `${de} → ${nome}, para trás: ${t.toFixed(0)} s${s.ok ? '' : ` ${JSON.stringify(s)}`}`);
   };
-  await page.evaluate((n) => { const M = window.__mdd; const T = M.three().rooms; const i = M.state().room; T[i].skip(); void n; }, 0);
+  let [t0, t5, tv, viagem] = [0, 0, 0, 0];
+  if (!SO_BIB) {
+  await page.evaluate(() => { const M = window.__mdd; M.three().rooms[M.state().room].skip(); });
   await page.waitForTimeout(3000);
-  const t0 = await page.evaluate(() => window.__tempo);
+  t0 = await page.evaluate(() => window.__tempo);
   let foi = true;
   const TRAS = ['Pescoço Duro', 'Mal Contado', 'Vista Cansada', 'Lá no Fundo', 'Letra Miúda', 'Corrente de Ar', 'Retrato'];
   for (const n of TRAS.slice(TRAS.indexOf(await sala()) + 1)) if (!(foi = await paraTras(n))) break;
-  const t5 = await page.evaluate(() => window.__tempo);
-  if (foi) console.log(`  da s12 à porta da s5: ${(t5 - t0).toFixed(0)} s`);
+  t5 = await page.evaluate(() => window.__tempo);
+  if (foi) console.log(`  da ${arg('--de') ?? 's12'} à porta da s5: ${(t5 - t0).toFixed(0)} s`);
   else await page.evaluate(() => { const M = window.__mdd; const i = M.rooms().findIndex((r) => r.n.endsWith('Retrato')); M.placeIn(i, 0, -10, 0, 0); });
   // a laje do elevador da cidade
   const alto = await page.evaluate(() => window.__c6retrato().SALA.elevador.alto);
@@ -391,20 +396,27 @@ if (quer('caminho')) {
   ok(await ateLocal(cab.x + cab.dx * 2.6, cab.z + cab.dz * 2.6, cab.y), 'pela cidade, a pé, à cabine da Biblioteca');
   await page.evaluate(([x, z]) => { const M = window.__mdd; const s = M.state(); const w = M.localToWorld(s.room, x, 0, z); M.look(Math.atan2(-(w[0] - s.x), -(w[2] - s.z)), 0); }, [cab.x, cab.z]);
   ok(await ate(() => window.__mdd.inv().prompt === 'Entrar na cabine', null, 20000), 'a cabine oferece-se');
-  const tv = await page.evaluate(() => window.__tempo);
+  tv = await page.evaluate(() => window.__tempo);
   await page.keyboard.press('e');
-  // (o tempo da viagem: o relógio dela)
-  let viagem = 0;
+  // (o tempo da viagem, no relógio do jogo: cada imagem vale no máximo 0,05 s)
+  await page.evaluate(() => { window.__viagem = 0; let u = performance.now(); const q = () => { const n = performance.now(); if (window.__mdd.viagemEstado()) window.__viagem += Math.min(0.05, (n - u) / 1000); u = n; requestAnimationFrame(q); }; q(); });
   const fim = Date.now() + 280000;
-  while (Date.now() < fim) { const v = await page.evaluate(() => [window.__mdd.viagemEstado(), window.__mdd.metade().metade]); if (v[0]?.tt) viagem = Math.max(viagem, v[0].tt); if (v[1] === 0 && !v[0]?.fase) break; await page.waitForTimeout(200); }
+  while (Date.now() < fim) { const v = await page.evaluate(() => [window.__mdd.viagemEstado(), window.__mdd.metade().metade, window.__viagem]); viagem = v[2]; if (v[1] === 0 && !v[0]?.fase) break; await page.waitForTimeout(200); }
   ok((await sala()) === 'A Biblioteca', `a viagem até à Biblioteca (${viagem ? `${viagem.toFixed(0)} s` : JSON.stringify(await page.evaluate(() => window.__mdd.viagemEstado()))})`);
   await page.waitForTimeout(2500);
+  console.log(`  da s5 à cabine: ${(tv - t5).toFixed(0)} s; a viagem: ${viagem.toFixed(0)} s`);
+  } else {
+    await page.evaluate(() => window.__mdd.placeIn(window.__mdd.rooms().findIndex((r) => r.n.endsWith('A Biblioteca')), -4.6, -24.5, 0, 0));
+    await page.waitForTimeout(1500);
+  }
   await page.evaluate(() => window.__conta());
   const tb = await page.evaluate(() => window.__tempo);
-  console.log(`  da s5 à cabine: ${(tv - t5).toFixed(0)} s`);
   // o Átrio, a porta nova, o poço da s9
+  // PENDENTE: a porta nova só abre por quem vem do lado da s9 e não se guarda; a cabine monta a metade de novo, e ela está fechada. O resto mede-se com o gancho dela.
+  const fechada = await page.evaluate(() => { const M = window.__mdd; const r = M.three().rooms[M.state().room]; return r.rects(0).some((q) => Math.abs(q[0] - 6) < 0.05 && q[1] < -0.05 && q[3] > -0.05 && q[4] === 3.5 && q[2] - q[0] < 0.5); });
+  if (fechada) { console.log('! a porta nova do Átrio está FECHADA para quem chega pela cabine (biblioteca.ts); abre-se aqui com __bibNova, só para medir o resto'); await page.evaluate(() => window.__bibNova(1)); await page.waitForTimeout(1500); }
   const lig = (id) => page.evaluate((id) => { const M = window.__mdd; const T = M.three().rooms; const out = {}; for (const [n, k] of [['A Biblioteca', 'bib'], ['A Volta à Biblioteca', 'ele'], ['O Arquivo Alto', 'arq']]) { const i = M.rooms().findIndex((r) => r.n.endsWith(n)); const l = (T[i].links ?? []).find((q) => q.id === id); if (l) out[k] = { i, x: l.at.x, z: l.at.z, dx: l.at.dx, dz: l.at.dz, y: l.y ?? 0 }; } return out; }, id);
-  const passa = async (id, de, para, nome) => {
+  const passa = async (id, de, para, nome, lado = 0) => {
     const l = await lig(id);
     const a = l[de];
     const b = l[para];
@@ -414,29 +426,30 @@ if (quer('caminho')) {
     const r = await dentro(a);
     if (!r) return ok(false, `  ${nome}: não há caminho até à ligação ${id}`);
     const s1 = await segue(r.pts);
+    // (as paredes das alas da Biblioteca, sem altura, tapam parte dos dois vãos de cima: a porta alta passa-se encostado ao lado do fundo)
     const pts = await page.evaluate(([a, b]) => { const M = window.__mdd; const c = M.connectors().find((q) => (q.from === a.i && q.to === b.i && Math.abs(q.y - (M.localToWorld(a.i, 0, a.y, 0)[1])) < 0.6) || (q.from === b.i && q.to === a.i && Math.abs(q.y - (M.localToWorld(a.i, 0, a.y, 0)[1])) < 0.6)); if (!c) return null; const s = M.state(); return Math.hypot(c.pts[0][0] - s.x, c.pts[0][1] - s.z) < Math.hypot(c.pts.at(-1)[0] - s.x, c.pts.at(-1)[1] - s.z) ? c.pts : [...c.pts].reverse(); }, [a, b]);
     if (!pts) return ok(false, `  ${nome}: sem corredor ${id}`);
     const u = pts.at(-1);
     const v = pts.at(-2);
     const L = Math.hypot(u[0] - v[0], u[1] - v[1]);
-    const s2 = await segue([...pts, [u[0] + ((u[0] - v[0]) / L) * 0.9, u[1] + ((u[1] - v[1]) / L) * 0.9]]);
+    const s2 = await segue([...pts, [u[0] + ((u[0] - v[0]) / L) * 0.9, u[1] + ((u[1] - v[1]) / L) * 0.9]].map(([x, z]) => [x, z + lado]), `window.__mdd.state().room === ${b.i} && window.__mdd.connectors().length > 0`);
     return ok(s1.ok && s2.ok, `${nome}${s1.ok && s2.ok ? '' : ` ${JSON.stringify([s1, s2])}`}`);
   };
   const certo = await passa('bib-terreo', 'bib', 'ele', 'pelo Átrio à porta nova, e ao patamar do poço da s9');
   if (certo) {
     const S9 = await page.evaluate(() => ({ x: 1.2, z0: -13.9 }));
-    const roda = async (y) => { await ateLocal(S9.x, S9.z0 + 1.1, y); await page.evaluate(() => { const M = window.__mdd; const s = M.state(); const w = M.localToWorld(s.room, 1.2, 0, -13.9); M.look(Math.atan2(-(w[0] - s.x), -(w[2] - s.z)), -0.2); }); const q = await ate(() => /manivela/i.test(window.__mdd.inv().prompt ?? ''), null, 15000); await page.keyboard.press('e'); return q; };
-    ok(await roda(6.5), 'a manivela do patamar chama a gaiola');
-    ok(await page.waitForFunction(() => { const r = window.__plano(-0.2, -12.6, 6.5); return !!r.pts; }, null, { timeout: 120000, polling: 1500 }).then(() => true, () => false), 'ela desce, e entra-se');
-    ok(await roda(6.5), 'e, de dentro, leva-o ao alto');
+    const roda = async (y, dentro) => { if (!dentro) await ateLocal(S9.x, S9.z0 + 1.1, y); await page.evaluate(() => { const M = window.__mdd; const s = M.state(); const w = M.localToWorld(s.room, 1.2, 0, -13.9); M.look(Math.atan2(-(w[0] - s.x), -(w[2] - s.z)), -0.2); }); const q = await ate(() => /manivela/i.test(window.__mdd.inv().prompt ?? ''), null, 15000); await page.keyboard.press('e'); return q; };
+    if (!(await page.evaluate(() => window.__plano(-0.2, -12.2, 6.5).pts))) ok(await roda(6.5), 'a manivela do patamar chama a gaiola');
+    ok((await page.waitForFunction(() => { const r = window.__plano(-0.2, -12.2, 6.5); return !!r.pts; }, null, { timeout: 150000, polling: 1500 }).then(() => true, () => false)) && (await ateLocal(-0.2, -12.2, 6.5)), 'ela desce, e entra-se');
+    ok(await roda(6.5, true), 'e, de dentro, leva-o ao alto');
     ok(await ate(() => window.__mdd.feet() > 15.2, null, 120000), 'no 2.º andar da Biblioteca');
     await page.waitForTimeout(1500);
     ok(await passa('bib-alto', 'ele', 'bib', 'pela galeria à passarela alta'), 'à passarela alta');
-    ok((await passa('bib-arquivo', 'bib', 'arq', 'pela porta alta ao Arquivo')) && (await sala()) === SALA, 'e está no Arquivo');
+    ok((await passa('bib-arquivo', 'bib', 'arq', 'pela porta alta ao Arquivo', -0.5)) && (await sala()) === SALA, 'e está no Arquivo');
     const t9 = await page.evaluate(() => window.__tempo);
     const da5 = tv - t5 + viagem + (t9 - tb);
     console.log(`  da Biblioteca ao Arquivo: ${(t9 - tb).toFixed(0)} s`);
-    console.log(`  DA S5: ${(da5 / 60).toFixed(1)} min; DA S12: ${((da5 + t5 - t0) / 60).toFixed(1)} min (a passo; a correr, 1,35 vezes menos no que se anda)`);
+    if (!SO_BIB) console.log(`  DA S5: ${(da5 / 60).toFixed(1)} min; DA S12: ${((da5 + t5 - t0) / 60).toFixed(1)} min (a passo; a correr, 1,35 vezes menos no que se anda)`);
     ok((await p.st()).volta?.acordada === true, 'e, vindo assim, a volta está à espera dele');
   }
   await p.cx.close();

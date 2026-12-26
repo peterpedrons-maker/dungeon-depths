@@ -60,7 +60,7 @@ export function comecaS15(S: SalaS15) {
         vec3 a = min(i0, i1), b = max(i0, i1);
         float e = max(max(a.x, a.y), a.z), s = min(min(b.x, b.y), b.z);
         if (s > e && s > 0.02 && e > 0.004) f *= 0.12;
-        r += uPo * f * (0.3 + 0.95 * max(dot(N, normalize(d)), 0.0)) * (P.z < ${n3(S.muro.z[0])} ? 1.0 : 0.0) * mix(1.5, 1.0, smoothstep(1.0, 9.0, length(P - vec3(${n3(S.mundo.saida.x)}, 0.0, ${n3(Z0)}))));
+        r += uPo * f * (P.x < ${n3(X0 + 0.6)} ? 0.22 : 1.0) * (0.75 + 1.1 * max(dot(N, normalize(d)), 0.0)) * (P.z < ${n3(S.muro.z[0])} ? 1.0 : 0.0) * mix(1.5, 1.0, smoothstep(1.0, 9.0, length(P - vec3(${n3(S.mundo.saida.x)}, 0.0, ${n3(Z0)}))));
       }
       return r;
     }`;
@@ -75,13 +75,14 @@ export function comecaS15(S: SalaS15) {
     perto: { pars: LUZ, uniforms: { uFe, uPo } },
     rocha: pedra6(U, { ...b, tom: 0.7, amb: 0.05 }),
     clara: pedra6(U, { ...b, tom: 1, amb: 0.09 }),
-    parede: pedra6(U, { ...b, geo: true, tom: 0.9, amb: 0.075, veios: { v: new THREE.Vector2(-9, -8), k: 0.35, raro: 0.6 } }),
-    pecas: pedra6(U, { ...b, geo: true, tom: 1.1, amb: 0.125 }),
+    parede: pedra6(U, { ...b, geo: true, tom: 0.9, amb: 0.1, veios: { v: new THREE.Vector2(-9, -8), k: 0.35, raro: 0.6 } }),
+    pecas: pedra6(U, { ...b, geo: true, tom: 1.1, amb: 0.19 }),
+    teto: pedra6(U, { luz: 0, geo: true, tom: 0.8, amb: 0.34, alto: [900, 999] }),
     chao: pedra6(U, { ...b, lajes: [1.35, 1.1], tom: 0.9, amb: 0.055 }),
-    ferro: pedra6(U, { ...b, geo: true, tom: 0.34, liso: 0.8, amb: 0.06 }),
+    ferro: pedra6(U, { ...b, geo: true, tom: 0.62, liso: 0.8, amb: 0.1 }),
     fundo: pedra6(U, { ...b, tom: 0.16, liso: 0.9, amb: 0.05 }), // (o ferro da porta: o mais escuro, atrás das pedras)
-    tipo: pedra6(U, { ...b, geo: true, tom: 1.75, liso: 0.55, amb: 0.75, teto: 0.41, relevo: 0.05 }), // as sete pedras
-    altar: pedra6(U, { ...b, tom: 1.5, liso: 0.8, amb: 0.1, teto: 0.42 }),
+    tipo: pedra6(U, { ...b, geo: true, tom: 1.75, liso: 0.9, amb: 1.05, teto: 0.41, relevo: 0.05, extra: 'if (abs(N6.x) > 0.6) alb6 *= 0.4;' }), // as sete pedras
+    altar: pedra6(U, { ...b, tom: 1.5, liso: 0.8, amb: 0.36, teto: 0.42 }),
     anda(kit: Kit) {
       U.anda(kit);
     },
@@ -149,6 +150,11 @@ export function caixaS15(kit: Kit, A: ArteS15, S: SalaS15) {
   const sx = S.mundo.saida.x;
   paredeDeFolhas(M, norte, sx - 1.4, sx + 1.4, 0, 4 * FIADA, { larg: 0.5, alt: 1.6, sai: 0.02, tem: fora6([[sx - 1.36, 0, sx + 1.36, 2.98]]) });
   kit.group.add(M.malha(A.parede));
+
+  // O TETO: lajes largas, uma a uma; fecha a sala, tão longe que quase não se vê
+  const K = new Malha(9115);
+  for (let x = X0; x < X1 - 0.1; x += (X1 - X0) / 5) for (let z = Z0; z < Z1 - 0.1; z += (Z1 - Z0) / 6) K.ret(x, x + (X1 - X0) / 5, z, z + (Z1 - Z0) / 6, -0.02, 0.03 + K.r() * 0.1, (a, h, d) => V(a, H - d, h), { k: 0.75 + K.r() * 0.5, q: 0.05, lascas: 0.4 });
+  kit.group.add(enfeite(K.malha(A.teto)));
 
   const P = new Malha(9111);
   // O MURO: a mesma altura de fileira da parede, sem escrita; e uma capa de lajes por cima
@@ -282,10 +288,10 @@ export function caixaS15(kit: Kit, A: ArteS15, S: SalaS15) {
   const xb = xa + ((E.canto.y - PY) / E.espelho) * E.sul.piso;
   const zb = E.leste.z0 + E.leste.piso / 2 - ((E.alto.y - E.canto.y) / E.espelho) * E.leste.piso;
   const linha = [V(px1 + 0.16, PY, zS), V(xa, PY, zS), V(Math.min(xb, xL), naSul(Math.min(xb, xL)), zS), V(xL, E.canto.y, zS), V(xL, E.canto.y, E.leste.z0 + E.leste.piso / 2), V(xL, E.alto.y, zb), V(xL, E.alto.y, zA), V(X1, E.alto.y, zA)];
-  for (let i = 0; i < linha.length - 1; i++) if (linha[i].distanceTo(linha[i + 1]) > 0.02) barra(R, linha[i].clone().setY(linha[i].y + h), linha[i + 1].clone().setY(linha[i + 1].y + h), 0.05, 0.036, 1.6);
+  for (let i = 0; i < linha.length - 1; i++) if (linha[i].distanceTo(linha[i + 1]) > 0.02) barra(R, linha[i].clone().setY(linha[i].y + h), linha[i + 1].clone().setY(linha[i + 1].y + h), 0.042, 0.032, 1.5);
   // (os varões: um por degrau e meio, finos; e os três cantos, mais grossos, com a cabeça)
   for (let x = px1 + 0.5; x < xL - 0.2; x += 0.45) pau(R, x, zS, sulY(x) - 0.02, naSul(x) + h, 0.013);
-  for (let z = zS - 0.4; z > zA + 0.2; z -= 0.45) pau(R, xL, z, lesY(z) - 0.02, naLes(z) + h, 0.013);
+  for (let z = zS - 0.95; z > zA + 0.4; z -= 0.95) pau(R, xL, z, lesY(z) - 0.02, naLes(z) + h, 0.01); // (mais raros: é daqui que se lê a porta)
   for (let x = xL + 0.45; x < X1; x += 0.45) pau(R, x, zA, E.alto.y - 0.02, E.alto.y + h, 0.013);
   for (const [x, z, y] of [[px1 + 0.16, zS, PY], [xL, zS, E.canto.y], [xL, zA, E.alto.y]]) {
     pau(R, x, z, y - 0.3, y + h + 0.05, 0.034, 1.2);
@@ -336,6 +342,20 @@ export function laminaS15(kit: Kit, A: ArteS15, S: SalaS15) {
   kit.group.add(enfeite(m));
 }
 
+// uma palavra que se pode apagar de verdade (0 = só o sulco, sem luz nenhuma)
+export function apagavel(m: THREE.Material) {
+  const u = { value: 1 };
+  const [antes, chave] = [m.onBeforeCompile, m.customProgramCacheKey];
+  m.onBeforeCompile = (sh, r) => {
+    antes.call(m, sh, r);
+    sh.uniforms.uApaga = u;
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uApaga;').replace('#include <opaque_fragment>', 'outgoingLight *= uApaga;\n#include <opaque_fragment>');
+  };
+  m.customProgramCacheKey = () => `${chave.call(m)}|apaga15`;
+  m.needsUpdate = true;
+  return u;
+}
+
 // ══ AS PEDRAS DA PORTA ══ como os tipos de quem compõe uma página: um bloco claro, de quinas gastas, e a letra um sulco largo e escuro
 export const geoTipo = (larg: number, alto: number, fundo: number, seed: number) => {
   const M = new Malha(9130 + seed);
@@ -344,7 +364,11 @@ export const geoTipo = (larg: number, alto: number, fundo: number, seed: number)
 };
 export function letraDoTipo(ins: Inscription, w: string, larg: number, alto: number, seed: number) {
   const C = 128;
-  const q = (ink: string) => glyphStrip([[w]], { ink, thick: 10, cell: C, seed }).canvas;
+  // (o traço: o mais grosso que ainda deixa ver o que há dentro. O dado de pontos leva o mais fino, e as molduras o do meio)
+  const n = glyphStrip([[w]], { cell: C, thick: 2 }).canvas;
+  const cheias = n.getContext('2d')!.getImageData(0, 0, n.width, C).data.reduce((a, v, i) => a + (i % 4 === 3 && v > 40 ? 1 : 0), 0);
+  const thick = n.width > C * 1.3 ? 5 : cheias > 700 ? 8 : 10;
+  const q = (ink: string) => glyphStrip([[w]], { ink, thick, cell: C, seed }).canvas;
   const [preta, clara] = [q('#040405'), q('#f4f2ec')];
   // (o símbolo cortado rente: ocupa a pedra toda. As pequenas, um tico menos, para não ficarem maiores do que as cheias)
   const d = preta.getContext('2d')!.getImageData(0, 0, preta.width, C).data;
@@ -355,7 +379,7 @@ export function letraDoTipo(ins: Inscription, w: string, larg: number, alto: num
   [cv.width, cv.height] = [Math.ceil(lw) + 8, Math.ceil(lh) + 8];
   const g = cv.getContext('2d')!;
   const [ox, oy] = [(cv.width - (x1 - x0)) / 2 - x0, (cv.height - (y1 - y0)) / 2 - y0];
-  g.drawImage(clara, ox, oy + 2.5); // (a beira de baixo do sulco, que pega a luz)
+  if (thick > 5) g.drawImage(clara, ox, oy + 1.5); // (a beira de baixo do sulco, que pega a luz)
   g.drawImage(preta, ox, oy);
   const t = crispGlyphMips(pxTex(cv, false));
   const k = Math.min(larg / cv.width, alto / cv.height);
@@ -428,9 +452,7 @@ export function frestaS15(kit: Kit, A: ArteS15, S: SalaS15) {
   const a = peca(F.y[0], fz0, F.y[1], cz0, 9120);
   const b = peca(F.y[0], cz1, F.y[1], fz1, 9121);
   const c = peca(F.y[0], cz0, F.peitoril, cz1, 9122);
-  const luz = enfeite(new THREE.Mesh(new THREE.PlaneGeometry(cz1 - cz0, F.y[1] - F.peitoril).rotateY(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xf2f0ea, fog: false })));
-  luz.position.set(X1 + 0.5, (F.y[1] + F.peitoril) / 2, (cz0 + cz1) / 2);
-  g.add(luz);
+  kit.group.add(luzDaFresta(A, S));
   kit.group.add(g);
   return (k: number) => {
     const u = suave(Math.min(1, k));
@@ -438,7 +460,26 @@ export function frestaS15(kit: Kit, A: ArteS15, S: SalaS15) {
     a.position.z = -u * (cz0 - fz0 + 0.02);
     b.position.z = u * (fz1 - cz1 + 0.02);
     c.position.y = -u * (F.peitoril - F.y[0] + 0.02);
-    luz.visible = k <= 0;
     g.visible = k < 1;
   };
+}
+// a claridade da s1, vista de longe pela fresta (alarga com ela); quem chega lá em cima atravessa-a, e vê o corredor
+function luzDaFresta(A: ArteS15, S: SalaS15) {
+  const F = S.fresta;
+  const m = new THREE.Mesh(
+    new THREE.PlaneGeometry(1, 1),
+    new THREE.ShaderMaterial({
+      uniforms: { uFe: A.uFe, uDim: fxDim },
+      transparent: true,
+      side: THREE.DoubleSide,
+      vertexShader: `uniform float uFe; varying float vA; varying vec2 vU; void main(){
+        vU = uv;
+        vec3 p = vec3(${n3(S.caixa.X1 + 0.56)}, mix(mix(${n3(F.peitoril)}, ${n3(F.y[0])}, uFe), ${n3(F.y[1])}, uv.y), mix(mix(${n3(F.corte[0])}, ${n3(F.z[0])}, uFe), mix(${n3(F.corte[1])}, ${n3(F.z[1])}, uFe), uv.x));
+        vec4 mv = modelViewMatrix * vec4(p, 1.0); vA = smoothstep(3.0, 8.5, length(mv.xyz)); gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: 'uniform float uDim; varying float vA; varying vec2 vU; void main(){ gl_FragColor = vec4(vec3(mix(0.86, 1.0, vU.y)) * uDim, vA); }',
+    }),
+  );
+  m.frustumCulled = false;
+  m.userData.noPlan = true;
+  return enfeite(m);
 }

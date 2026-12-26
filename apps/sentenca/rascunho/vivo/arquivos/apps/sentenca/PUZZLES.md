@@ -2956,6 +2956,21 @@ Por quê: subir e descer desfaz tudo, porque são as mesmas trocas ao contrário
 Subir e descer sem ter preparado nada não custa nada: a porta volta ao começo, a laje cede e mais nada acontece.
 Depois: o altar. O dado entra e **volta igual**. As vinte fileiras da parede saem e viram vinte lances, até a fresta no alto, que dá na primeira sala do capítulo; a porta da luz abre.
 
+### Cap. 6, gema 4 — o segredo de volta em O Arquivo Alto (cap. 2, s10; faixa 4; `?cap6=1&ir=arquivo6`; `tools/verify_c6_gema4.mjs`)
+Quem volta com o NÃO à sala da balança e das doze tábuas encontra a porta aberta, como a deixou, mas as doze tábuas de pé. Nas costas da pedra da lei há uma laje alta, com quatro entalhes.
+Cada vez que o dado para na balança depois de alguma tábua nova ter ardido, a laje desce um entalhe. À quarta, a Casa julga as quatro paragens juntas: em todas, os pratos iguais e **duas** tábuas verdadeiras de pé.
+Uma tábua com o NÃO não pesa e não diz nada, mas não conta como queimada; e o dado, cravado, também não pesa.
+
+A solução (E = prato da esquerda, D = da direita; as pequenas contam-se da esquerda para a direita, a fila da frente primeiro):
+1. **Fogo (3)** em «CRIME IGUAL QUATRO GRANDE» (E, frente, a do meio). **NÃO (6)** em «ACENDER DOIS GRANDE» (E, frente, a primeira). Pratos: 8 e 8. A laje desce.
+2. **Fogo** em «ACENDER UM PEQUENO» (E, frente, a terceira) e em «ACENDER TRÊS GRANDE» (E, atrás, a primeira). **NÃO** na pequena «ACENDER DOIS PEQUENO» (D, atrás, a última). 7 e 7.
+3. **Fogo** na GRANDE «CRIME IGUAL DADO» (D, atrás). **NÃO** outra vez em «ACENDER DOIS GRANDE» (E, frente, a primeira). 6 e 6.
+4. **Fogo** em «CRIME IGUAL TRÊS PEQUENO» (E, atrás, a última) e na GRANDE «CRIME IGUAL QUATRO PEQUENO» (D, atrás). **Peso (2)** no prato da **direita**. 6 e 6: é a resposta que ele já tinha dado, no capítulo 2.
+5. Nas costas da pedra da lei, a janela da laje mostra uma tábua. **NÃO** ou **Fogo** nela, e a gema está atrás.
+
+Por quê: a resposta velha é o fim, e agora conta também o caminho até ela. As pequenas da direita têm de ficar de pé, porque a resposta velha precisa das quatro. O engano é acertar as primeiras paragens queimando alguma delas.
+Errar não estraga nada: as doze levantam-se, e a porta da sala continua aberta.
+
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
 | # | Quando | Glifo | Resposta certa (as outras opções) |

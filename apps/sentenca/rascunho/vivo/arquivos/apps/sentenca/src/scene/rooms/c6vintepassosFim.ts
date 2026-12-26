@@ -195,7 +195,7 @@ export function corredorDaVolta(alto: number) {
         const W = c.w / 2;
         // (a claridade da s1 passa por aqui)
         const U = new Luz6(1);
-        const M = { rocha: pedra6(U, { luz: 0, tom: 1.2, amb: 0.5, alto: [900, 999] }), clara: pedra6(U, { luz: 0, tom: 1.3, amb: 0.5, lajes: [1.1, 0.95], alto: [900, 999] }) };
+        const M = { rocha: pedra6(U, { luz: 0, tom: 1.2, amb: 1.1, alto: [900, 999] }), clara: pedra6(U, { luz: 0, tom: 1.3, amb: 0.6, lajes: [1.1, 0.95], alto: [900, 999] }) };
         const [a, b] = [pts[0], pts[pts.length - 1]];
         const [x0, x1] = [Math.min(a[0], b[0]) - 0.02, Math.max(a[0], b[0]) + 0.02];
         const z = a[1];

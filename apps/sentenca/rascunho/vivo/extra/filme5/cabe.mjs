@@ -1,0 +1,5 @@
+import fs from 'node:fs';
+globalThis.window ??= globalThis; globalThis.location ??= { search: '', href: 'http://x/', pathname: '/' }; globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} };globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} }); globalThis.addEventListener ??= () => {};globalThis.document ??= { createElement: () => ({ getContext: () => ({}), style: {} }), documentElement: { style: {} }, addEventListener() {}, body: { style: {} } };
+const M=await import('./novo.mjs');const {umaFrase,LETRAS}=M.P5;
+const src=fs.readFileSync('/home/user/dungeon-depths/apps/sentenca/src/story/c6contador.ts','utf8');const P=eval(src.slice(src.indexOf('PAREDE5: string[][][] = ')+24).replace(/;\s*$/,''));
+const h=+process.argv[2]||46;P.forEach((p,n)=>console.log(n+1,'u',(LETRAS[n].u*h).toFixed(2),'vao',(LETRAS[n].frase*LETRAS[n].u*h*LETRAS[n].ax).toFixed(1),p.map(w=>w.slice(1).join('.')+' '+umaFrase(w,0,0,h,LETRAS[n]).x1.toFixed(1)).join(' | ')));

@@ -1,5 +1,15 @@
 // \0rolldown/runtime.js
+var __defProp = Object.defineProperty;
 var __commonJSMin = (cb, mod) => () => (mod || (cb((mod = { exports: {} }).exports, mod, mod.exports), cb = null), mod.exports);
+var __exportAll = (all, no_symbols) => {
+	let target = {};
+	for (var name in all) __defProp(target, name, {
+		get: all[name],
+		enumerable: true
+	});
+	if (!no_symbols) __defProp(target, Symbol.toStringTag, { value: "Module" });
+	return target;
+};
 // node_modules/react/cjs/react.production.js
 /**
 * @license React
@@ -1442,6 +1452,115 @@ const HISTORIA4_PAREDE = {
 		"conf"
 	]
 };
+const PAREDE5 = [
+	[
+		[
+			"voce",
+			"ver",
+			"grande",
+			"sala"
+		],
+		[
+			"voce",
+			"ler",
+			"agora"
+		],
+		[
+			"voce",
+			"esperar",
+			"alguem"
+		],
+		[
+			"voce",
+			"ver",
+			"ninguem"
+		]
+	],
+	[
+		[
+			"voce",
+			"colocar",
+			"mesa"
+		],
+		[
+			"voce",
+			"ver",
+			"todos",
+			"vir"
+		],
+		[
+			"voce",
+			"esperar",
+			"sino"
+		],
+		[
+			"voce",
+			"fazer",
+			"grande",
+			"mesa"
+		]
+	],
+	[
+		[
+			"voce",
+			"ler",
+			"livro"
+		],
+		[
+			"voce",
+			"abrir",
+			"pequeno",
+			"porta"
+		],
+		[
+			"voce",
+			"contar",
+			"sala"
+		]
+	],
+	[
+		[
+			"voce",
+			"ver",
+			"dentro"
+		],
+		[
+			"voce",
+			"dizer",
+			"medo"
+		],
+		[
+			"voce",
+			"ver",
+			"grande",
+			"porta"
+		]
+	],
+	[
+		[
+			"voce",
+			"abrir",
+			"porta"
+		],
+		[
+			"voce",
+			"colocar",
+			"livro",
+			"dentro"
+		],
+		[
+			"voce",
+			"ver",
+			"todos",
+			"ir"
+		],
+		[
+			"voce",
+			"esperar",
+			"agora"
+		]
+	]
+];
 // src/scene/chalkdraw.ts
 const hash = (x, y) => {
 	let h = x * 374761393 + y * 668265263 | 0;
@@ -3939,7 +4058,7 @@ const vez$1 = (m, v) => [
 	1,
 	2
 ].map((r) => m[0][r] * v[0] + m[1][r] * v[1] + m[2][r] * v[2]);
-const junta = (a, b) => [
+const junta$1 = (a, b) => [
 	vez$1(a, b[0]),
 	vez$1(a, b[1]),
 	vez$1(a, b[2])
@@ -4127,7 +4246,7 @@ const LADOS$1 = [
 		]
 	}
 ];
-const giro$1 = (tomba, gira, rola = 0) => junta(gx(tomba), junta(gz(rola), gy(gira)));
+const giro$1 = (tomba, gira, rola = 0) => junta$1(gx(tomba), junta$1(gz(rola), gy(gira)));
 function dado(x, y, s, m, o = {}) {
 	const out = [];
 	const at = (p) => {
@@ -7596,7 +7715,7 @@ const doMorro = (R, dx, y) => {
 		DADO.z - dx * Math.sin(a)
 	];
 };
-const larg = (y, l) => {
+const larg$1 = (y, l) => {
 	const p = l < 0 ? PERFIL.slice(0, 7) : PERFIL.slice(6).reverse();
 	for (let k = 0; k + 1 < p.length; k++) if (y >= p[k][1] && y <= p[k + 1][1]) return mix(p[k][0], p[k + 1][0], (y - p[k][1]) / (p[k + 1][1] - p[k][1]));
 	return 0;
@@ -7624,7 +7743,7 @@ const morro = (R) => {
 		const l = [];
 		for (let k = 0; k <= 7; k++) {
 			const y = 39.5 * (1 - k / 7 * (.62 + .3 * hash(Math.round(u * 50), 3)));
-			l.push(at(larg(y, u) * Math.abs(u) + 1.5 * Math.sin(k * 1.7 + u * 9), y));
+			l.push(at(larg$1(y, u) * Math.abs(u) + 1.5 * Math.sin(k * 1.7 + u * 9), y));
 		}
 		o.push(...R.r(l, {
 			c: true,
@@ -7634,7 +7753,7 @@ const morro = (R) => {
 	}
 	for (let k = 0; k < 13; k++) {
 		const y = 4 + k * 2.6;
-		const x = larg(y, 1);
+		const x = larg$1(y, 1);
 		o.push(...R.r([at(x * .94, y), at(x * .94 - 9 - 3 * hash(k, 5), y - 4)], {
 			fino: true,
 			t: 5
@@ -7643,7 +7762,7 @@ const morro = (R) => {
 	const q = rnd(515);
 	for (let k = 0; k < 26; k++) {
 		const y = 3 + q() * 34;
-		const x = mix(larg(y, -1), larg(y, 1), .08 + .84 * q());
+		const x = mix(larg$1(y, -1), larg$1(y, 1), .08 + .84 * q());
 		o.push(...R.r([
 			at(x - 1, y + 1.3),
 			at(x, y),
@@ -22362,7 +22481,7 @@ const POL_ABERTO = [
 const mistura3 = (a, b, u) => a.map((p, i) => p.map((c, j) => mix(c, b[i][j], u)));
 const MEIA_ARESTA = .36;
 const DE_LADO = {
-	m: junta(gz(40), junta(gy(-58), gx(-6))),
+	m: junta$1(gz(40), junta$1(gy(-58), gx(-6))),
 	d: giro$1(27, -32),
 	p: [
 		.525,
@@ -22416,8 +22535,8 @@ const DE_LADO = {
 const EM_PE_M = gz(-30);
 const ERGUIDA = {
 	...DE_LADO,
-	m: junta(EM_PE_M, DE_LADO.m),
-	d: junta(EM_PE_M, DE_LADO.d)
+	m: junta$1(EM_PE_M, DE_LADO.m),
+	d: junta$1(EM_PE_M, DE_LADO.d)
 };
 const gira = (a, b, u) => {
 	const n = (v) => {
@@ -23594,7 +23713,7 @@ const jarroCai = (t) => {
 };
 const QUINA = 1.2;
 const PARA = 2.36;
-const V4 = junta(gx(33), gy(-27));
+const V4 = junta$1(gx(33), gy(-27));
 const S4 = 7.6;
 const naQuina = (t) => {
 	const at = (x, y, z) => {
@@ -23627,13 +23746,13 @@ const naQuina = (t) => {
 	if (t < .78) {
 		const u = 1 - (1 - t / .78) ** 1.5;
 		const th = -270 * (1 - u);
-		W = junta(gz(th), junta(gy(-90), deitado));
+		W = junta$1(gz(th), junta$1(gy(-90), deitado));
 		x = 4.4 + 6 * (1 - u);
 		const r = (th % 90 + 90) % 90;
 		y = Math.SQRT1_2 * 2 * Math.cos((r - 45) * (Math.PI / 180));
 	} else if (t < 1.02) {
 		const u = suave((t - .78) / .24);
-		W = junta(gy(-90 * (1 - u)), deitado);
+		W = junta$1(gy(-90 * (1 - u)), deitado);
 		x = mix(4.4, 2, u);
 	} else {
 		if (t < QUINA) psi = 49 * Math.sin((t - 1.02) / .17999999999999994 * Math.PI / 2);
@@ -23642,7 +23761,7 @@ const naQuina = (t) => {
 			psi = 45 + 4.6 * Math.cos(s * 8.6) * Math.exp(-s * 1.25) + .7 * Math.sin(s * 23);
 		} else if (t < PARA) psi = 45 + 45 * ((t - 2.12) / .23999999999999977) ** 2.1;
 		else psi = 90 - 5 * Math.exp(-(t - PARA) * 9) * Math.abs(Math.sin((t - PARA) * 22));
-		W = junta(gz(psi), deitado);
+		W = junta$1(gz(psi), deitado);
 		const a = (45 - psi) * Math.PI / 180;
 		x = 1 + Math.SQRT2 * Math.sin(a);
 		y = Math.SQRT2 * Math.cos(a);
@@ -23853,7 +23972,7 @@ const naQuina = (t) => {
 		i: dedos,
 		ferve: 3
 	}, { i: po }, { i: corre }, {
-		i: dado(dx, dy, S4, junta(V4, W)),
+		i: dado(dx, dy, S4, junta$1(V4, W)),
 		ferve: 3,
 		treme: .1
 	});
@@ -25270,7 +25389,7 @@ const pequenoDemais = (t) => {
 		] } : {}
 	}, hs);
 	const mao = hs[0] ?? maoV;
-	const giroD = junta(gx(24), gy(-30));
+	const giroD = junta$1(gx(24), gy(-30));
 	const di = t < POS && !larga ? dado(mao[0] - 1, mao[1] + 1.2, S, giroD) : [];
 	const no2 = t >= POS || larga ? [
 		{
@@ -26845,7 +26964,7 @@ const inversa = (m) => [
 		m[2][2]
 	]
 ];
-const MAO9 = junta(junta(M9, inversa(gy(90))), junta(junta(gx(-24), gy(40)), junta(inversa(DE_LADO.d), DE_LADO.m)));
+const MAO9 = junta$1(junta$1(M9, inversa(gy(90))), junta$1(junta$1(gx(-24), gy(40)), junta$1(inversa(DE_LADO.d), DE_LADO.m)));
 const ipsilon9 = (x, y, s) => {
 	const at = (v) => {
 		const q = vez(M9, v);
@@ -26979,14 +27098,14 @@ const estendido = (t) => {
 	});
 	const S = 5.4;
 	const E = gz(-14 * sobe);
-	const M = junta(E, DE_LADO.m);
+	const M = junta$1(E, DE_LADO.m);
 	const dx = mix(76, 82, sobe);
 	const dy = mix(40, 15, sobe);
 	const [mx, my] = poeEm(mix(93, dx, vai), mix(58, dy, vai), S, M, DE_LADO.p);
 	const pos = {
 		x: dx,
 		y: dy,
-		m: junta(E, DE_LADO.d)
+		m: junta$1(E, DE_LADO.d)
 	};
 	const ab = 1 - fecha;
 	const mm = maoViva(mx, my, S, {
@@ -27082,7 +27201,7 @@ const estendido = (t) => {
 	});
 	return c;
 };
-const MAOF = junta(junta(giro$1(22, -48), inversa(junta(gx(90), gy(270)))), junta(junta(gx(2), junta(gy(12), gz(-42))), junta(inversa(DE_LADO.d), DE_LADO.m)));
+const MAOF = junta$1(junta$1(giro$1(22, -48), inversa(junta$1(gx(90), gy(270)))), junta$1(junta$1(gx(2), junta$1(gy(12), gz(-42))), junta$1(inversa(DE_LADO.d), DE_LADO.m)));
 const umOlho = (t) => {
 	const c = cidadeDia(t + 26, {
 		p: [
@@ -27105,7 +27224,7 @@ const umOlho = (t) => {
 	const fe = s > .6;
 	const S = 5.6;
 	const E = gz(-12 * (1 - ergue));
-	const M = junta(E, MAOF);
+	const M = junta$1(E, MAOF);
 	const dx = mix(40, 33, ergue);
 	const dy = mix(38, 15.5, ergue) + .25 * Math.sin(t * 5);
 	const [mx, my] = poeEm(dx, dy, S, M, DE_LADO.p);
@@ -27138,7 +27257,7 @@ const umOlho = (t) => {
 		pol: DE_LADO.pol,
 		manga: 0
 	});
-	const D = dado(dx, dy - .3, 2.5, junta(E, giro$1(22, -48)), { e: .42 });
+	const D = dado(dx, dy - .3, 2.5, junta$1(E, giro$1(22, -48)), { e: .42 });
 	c.g.push({
 		i: f,
 		ferve: 2
@@ -27249,7 +27368,7 @@ const oQueEleVe = (t) => {
 	const sx = mix(86, MX + (1 - aj) * (4.5 + 1.2 * Math.sin(t * 7)), alto);
 	const sy = mix(74, MY + (1 - aj) * (4 + .8 * Math.sin(t * 9)), alto) + (t > CASOU && t < BAIXA ? .06 * Math.sin(t * 23) : 0);
 	const E = gz((1 - aj) * 6 * Math.sin(t * 5 + 1) + 10 * (1 - alto));
-	const M = junta(E, MAO9);
+	const M = junta$1(E, MAO9);
 	const [mx, my] = poeEm(sx, sy + 1.9, MAO_S, M, DE_LADO.p);
 	const m = maoViva(mx, my, MAO_S, {
 		m: M,
@@ -27288,7 +27407,7 @@ const oQueEleVe = (t) => {
 			k: .86
 		});
 	}
-	m.push(...dado(sx, sy, D9, junta(E, M9), { e: .5 }));
+	m.push(...dado(sx, sy, D9, junta$1(E, M9), { e: .5 }));
 	const pul = ondeFica(mx, my, MAO_S, M, [
 		0,
 		-1.12,
@@ -31109,7 +31228,7 @@ const oPreto = (t) => {
 const NADA = -9;
 const meioTraco = (u) => Math.max(1, Math.round(u * .055));
 const raioDe = (g, u, i) => Math.max(1, Math.round(u * (g.big.includes(i) ? .38 : g.s ? .2 : .27)));
-const lados$1 = (g, u) => {
+const lados$2 = (g, u) => {
 	let a = 1e9;
 	let b = -1e9;
 	const j = (x, r) => {
@@ -31159,7 +31278,7 @@ const onde = (ws, u) => {
 	let w = 0;
 	defs(ws).forEach(({ g, j }, i, t) => {
 		if (i) w += u * (j ? .75 : 1.7);
-		const [a, b] = i === t.length - 1 ? [-1.27 * u, 1.27 * u] : lados$1(g, 1e3).map((v) => v / 1e3 * u);
+		const [a, b] = i === t.length - 1 ? [-1.27 * u, 1.27 * u] : lados$2(g, 1e3).map((v) => v / 1e3 * u);
 		x.push(w - a);
 		w += b - a;
 	});
@@ -32203,7 +32322,7 @@ const T12J = {
 	ombro: 5.8,
 	viu: 6.62
 };
-const V12 = junta(gx(33), gy(-27));
+const V12 = junta$1(gx(33), gy(-27));
 const S12 = 4.2;
 const X0 = -8.6;
 const Z0 = -3.1;
@@ -33067,7 +33186,7 @@ const mesaA = (dadoX = 0) => {
 		}, {
 			f: roda(a, b, 2.5, 12),
 			k: 0
-		}, ...dado(a, b, 1.42, junta(gx(16), gy(-27))));
+		}, ...dado(a, b, 1.42, junta$1(gx(16), gy(-27))));
 	}
 	return o;
 };
@@ -34865,13 +34984,13 @@ const oDadoCai = (t) => {
 	if (t < .78) {
 		const u = 1 - (1 - t / .78) ** 1.5;
 		const th = -270 * (1 - u);
-		W = junta(gz(th), junta(gy(-90), deitado));
+		W = junta$1(gz(th), junta$1(gy(-90), deitado));
 		x = 3.6 + 8.4 * (1 - u);
 		const r = (th % 90 + 90) % 90;
 		y = Math.SQRT1_2 * 2 * Math.cos((r - 45) * (Math.PI / 180));
 	} else if (t < 1.02) {
 		const u = suave((t - .78) / .24);
-		W = junta(gy(-90 * (1 - u)), deitado);
+		W = junta$1(gy(-90 * (1 - u)), deitado);
 		x = mix(3.6, 1.2, u);
 	} else {
 		if (t < Q) psi = 49 * Math.sin((t - 1.02) / (Q - 1.02) * Math.PI / 2);
@@ -34880,7 +34999,7 @@ const oDadoCai = (t) => {
 			psi = 45 + 4.8 * Math.cos(s * 8.4) * Math.exp(-s * 1.15) + .7 * Math.sin(s * 23);
 		} else if (t < P) psi = 45 + 45 * ((t - 2.16) / (P - 2.16)) ** 2.1;
 		else psi = 90 - 5 * Math.exp(-(t - P) * 9) * Math.abs(Math.sin((t - P) * 22));
-		W = junta(gz(psi), deitado);
+		W = junta$1(gz(psi), deitado);
 		const a = (45 - psi) * Math.PI / 180;
 		x = .2 + Math.SQRT2 * Math.sin(a);
 		y = Math.SQRT2 * Math.cos(a);
@@ -35036,7 +35155,7 @@ const oDadoCai = (t) => {
 		{ i: po },
 		{ i: corre },
 		{
-			i: [...t > 1.02 && t > P ? [M.roda(x)] : [], ...dado(dx, dy, S, junta(V12, W))],
+			i: [...t > 1.02 && t > P ? [M.roda(x)] : [], ...dado(dx, dy, S, junta$1(V12, W))],
 			ferve: 3,
 			treme: .1
 		}
@@ -39073,8 +39192,8 @@ const pega = (t) => {
 	const dx = mix(60.5, 66, sobe);
 	const dy = mix(36.5, 17.5, sobe);
 	const E = gz(-16 * sobe);
-	const M = junta(E, DE_LADO.m);
-	const DADO_M = junta(E, DE_LADO.d);
+	const M = junta$1(E, DE_LADO.m);
+	const DADO_M = junta$1(E, DE_LADO.d);
 	const [mx, my] = poeEm(mix(86, dx, vai), mix(62, dy, vai), S, M, DE_LADO.p);
 	const pos = {
 		x: dx,
@@ -39196,13 +39315,13 @@ const para = (t) => {
 	const hy = y + treme * .4;
 	const E = gz(-sac * 5 - treme * 2);
 	const i = maoViva(hx - 1, hy + 5, 11, {
-		m: junta(E, ERGUIDA.m),
+		m: junta$1(E, ERGUIDA.m),
 		dedos: ERGUIDA.dedos,
 		pol: ERGUIDA.pol,
 		dado: {
 			p: ERGUIDA.p,
 			s: MEIA_ARESTA,
-			m: junta(E, ERGUIDA.d)
+			m: junta$1(E, ERGUIDA.d)
 		}
 	});
 	c.g.push({
@@ -39289,7 +39408,7 @@ const devolve = (t) => {
 	});
 	const H = S / MEIA_ARESTA;
 	const E = gz(-14 * (1 - bx));
-	const M = junta(gz(6 * vai), junta(E, DE_LADO.m));
+	const M = junta$1(gz(6 * vai), junta$1(E, DE_LADO.m));
 	const dx = X + 14 * (1 - bx);
 	const [mx, my] = poeEm(dx + 30 * vai + 2 * solta, Y + dy + 34 * vai + 1 * solta, H, M, DE_LADO.p);
 	const mm = maoViva(mx, my, H, {
@@ -39302,7 +39421,7 @@ const devolve = (t) => {
 			y: Y + dy,
 			z: vez(M, DE_LADO.p)[2] * H,
 			s: S,
-			m: junta(E, DE_LADO.d)
+			m: junta$1(E, DE_LADO.d)
 		}
 	});
 	c.g.push({
@@ -39904,10 +40023,10 @@ const sacode = (t, passo) => {
 	const y = mix(66, 28, vai) + sac * 2.1 + cai * 7 - sobe * 17;
 	const x = 60 + sac * 1.1;
 	const abre = de(t, 1.96, 2.12);
-	const E = junta(gz(-sac * 7), gx(cai * 8));
+	const E = junta$1(gz(-sac * 7), gx(cai * 8));
 	const LARGA = 1.96;
-	const M = junta(E, ERGUIDA.m);
-	const aberta = junta(gz(0), junta(gy(-14), gx(6)));
+	const M = junta$1(E, ERGUIDA.m);
+	const aberta = junta$1(gz(0), junta$1(gy(-14), gx(6)));
 	const mao = (q) => abre > 0 ? gira(q, aberta, abre) : q;
 	const px = x - 1;
 	const py = y + 5;
@@ -39918,7 +40037,7 @@ const sacode = (t, passo) => {
 		y: ey - voo * 190,
 		z: vez(M, ERGUIDA.p)[2] * S_MAO + voo * 40,
 		s: S_MAO * MEIA_ARESTA + voo * 14,
-		m: voo > 0 ? junta(gx(voo * 60), junta(gz(-sac * 7 + voo * 40), junta(ERGUIDA.d, gy(voo * 700)))) : junta(E, ERGUIDA.d)
+		m: voo > 0 ? junta$1(gx(voo * 60), junta$1(gz(-sac * 7 + voo * 40), junta$1(ERGUIDA.d, gy(voo * 700)))) : junta$1(E, ERGUIDA.d)
 	};
 	const i = maoViva(px, py, S_MAO, {
 		m: mao(M),
@@ -40397,7 +40516,7 @@ const vejam = (t) => {
 		ferve: 2
 	}, {
 		i: maoViva(mao[0] - 1.2 * u, mao[1] - 2.2 * u + (1 - u) * 2.2, 3.1, {
-			m: junta(gz(mix(180, 40, u)), junta(gx(12), gy(180))),
+			m: junta$1(gz(mix(180, 40, u)), junta$1(gx(12), gy(180))),
 			dedos: [[
 				6,
 				6,
@@ -40480,7 +40599,7 @@ const vejam = (t) => {
 		ferve: 2
 	}, {
 		i: maoViva(70.6, 46.6, 4.1, {
-			m: junta(gz(-82), junta(gx(26), gy(180))),
+			m: junta$1(gz(-82), junta$1(gx(26), gy(180))),
 			dedos: ABERTA.map(([p, q, r, a], n) => [
 				p + 22,
 				q + 16,
@@ -41141,7 +41260,7 @@ const silencio = (t) => {
 		ferve: 3
 	}, {
 		i: ab > 0 ? maoViva(mo[0] - 2.6, mo[1] - .6, 4.2, {
-			m: junta(gz(-98), junta(gx(26), gy(180))),
+			m: junta$1(gz(-98), junta$1(gx(26), gy(180))),
 			dedos: ABERTA.map(([p, q, r, z]) => [
 				p + 22,
 				q + 16,
@@ -42052,7 +42171,7 @@ const ancas = (c) => ({
 	t: CARVAO.t,
 	mudo: true
 });
-const lados = (c, y, folga = 1) => {
+const lados$1 = (c, y, folga = 1) => {
 	const h = c.h;
 	let a = 1e9;
 	let b = -1e9;
@@ -42105,12 +42224,12 @@ const porFora = (g, c) => {
 		];
 		for (let k = -3; k <= 3; k++) {
 			const p = 4 - Math.abs(k);
-			const l = lados(c, y + k * .06 * c.h);
+			const l = lados$1(c, y + k * .06 * c.h);
 			a += l[0] * p;
 			b += l[1] * p;
 			n += p;
 		}
-		const l = lados(c, y);
+		const l = lados$1(c, y);
 		return [Math.min(a / n, l[0]), Math.max(b / n, l[1])];
 	};
 	const r = [];
@@ -42241,28 +42360,11 @@ const manga = (cam, L, r, mao, o = {}) => {
 		return [x - u[0] * s * .72, y - u[1] * s * .72];
 	})];
 	const Hs = Math.min(H, (F - S * .98) * .62);
-	const sb = [
-		[
-			0,
-			.34,
-			.9
-		],
-		[
-			.34,
-			.6,
-			.62
-		],
-		[
-			.6,
-			.86,
-			.34
-		],
-		[
-			.86,
-			1.15,
-			.15
-		]
-	].map(([g0, g1, k]) => {
+	const sb = Array.from({ length: 9 }, (_, k) => [
+		k * .13,
+		(k + 1) * .13,
+		.86 * (1 - k / 9) ** 1.3
+	]).map(([g0, g1, k]) => {
 		const [p, q] = [em(Math.min(F, S * .98 + g0 * Hs)), em(Math.min(F, S * .98 + g1 * Hs))];
 		const w = rp * 1.42;
 		const N = [-u[1] * w, u[0] * w];
@@ -42414,7 +42516,7 @@ const escrita = (x, y, larg, L, ritmo = 6.2, t0 = 0) => {
 	}
 	return o;
 };
-const ao = (p, u) => {
+const ao$1 = (p, u) => {
 	const l = p.slice(1).map((q, i) => Math.hypot(q[0] - p[i][0], q[1] - p[i][1]));
 	let d = l.reduce((a, b) => a + b, 0) * u;
 	for (let i = 0; i < l.length; i++) {
@@ -42429,7 +42531,7 @@ const escrito = (rs, t, e = .32, tom = 2) => rs.filter((r) => t > r.t0).map((r) 
 		p: u >= 1 ? r.p : [
 			r.p[0],
 			...r.p.slice(1, -1).filter((_, i) => (i + 1) / (r.p.length - 1) < u),
-			ao(r.p, u)
+			ao$1(r.p, u)
 		],
 		c: r.p.length > 2,
 		e,
@@ -42440,7 +42542,7 @@ const ponta = (rs, t) => {
 	let k = 0;
 	while (k < rs.length - 1 && t > rs[k].t1) k++;
 	const r = rs[k];
-	if (t >= r.t0 || k === 0) return ao(r.p, suave((t - r.t0) / (r.t1 - r.t0)));
+	if (t >= r.t0 || k === 0) return ao$1(r.p, suave((t - r.t0) / (r.t1 - r.t0)));
 	const a = rs[k - 1].p[rs[k - 1].p.length - 1];
 	const u = suave((t - rs[k - 1].t1) / (r.t0 - rs[k - 1].t1));
 	return [mix(a[0], r.p[0][0], u), mix(a[1], r.p[0][1], u)];
@@ -42456,6 +42558,407 @@ const giz = (a, b, e) => [{
 	t: 3,
 	reto: true
 }];
+// src/ui/conto/parede5.ts
+var parede5_exports = /* @__PURE__ */ __exportAll({
+	LETRAS: () => LETRAS,
+	aoLongo: () => aoLongo,
+	desviaJuntas: () => desviaJuntas,
+	grande5: () => grande5,
+	naParede: () => naParede,
+	noMuro: () => noMuro,
+	pagina: () => pagina,
+	pedaco: () => pedaco,
+	ponta5: () => ponta5,
+	risca5: () => risca5,
+	umaFrase: () => umaFrase
+});
+const LETRAS = [
+	{
+		u: .0235,
+		ax: 1,
+		ay: 1,
+		inc: 0,
+		sobe: 0,
+		torta: 0,
+		e: .18,
+		letra: .8,
+		pal: 1.7,
+		frase: 6
+	},
+	{
+		u: .0235,
+		ax: .94,
+		ay: 1,
+		inc: 0,
+		sobe: .055,
+		torta: 0,
+		e: .18,
+		letra: .55,
+		pal: 1.25,
+		frase: 5.4
+	},
+	{
+		u: .0235,
+		ax: .78,
+		ay: 1.22,
+		inc: .3,
+		sobe: 0,
+		torta: 0,
+		e: .17,
+		letra: 1.2,
+		pal: 2.5,
+		frase: 7.5
+	},
+	{
+		u: .0165,
+		ax: .95,
+		ay: 1,
+		inc: 0,
+		sobe: 0,
+		torta: .34,
+		e: .17,
+		letra: .5,
+		pal: 1.1,
+		frase: 5
+	},
+	{
+		u: .0245,
+		ax: 1.3,
+		ay: 1,
+		inc: 0,
+		sobe: 0,
+		torta: 0,
+		e: .24,
+		letra: .95,
+		pal: 1.9,
+		frase: 6.4
+	}
+];
+const FORMA = 1.65;
+const CANTO = {
+	full: [
+		[-1, -1],
+		[-1, 1],
+		[1, 1],
+		[1, -1],
+		[-1, -1]
+	],
+	U: [
+		[-1, -1],
+		[-1, 1],
+		[1, 1],
+		[1, -1]
+	],
+	N: [
+		[-1, 1],
+		[-1, -1],
+		[1, -1],
+		[1, 1]
+	],
+	R: [
+		[1, -1],
+		[-1, -1],
+		[-1, 1],
+		[1, 1]
+	],
+	L: [
+		[-1, -1],
+		[1, -1],
+		[1, 1],
+		[-1, 1]
+	]
+};
+const cel = (i) => [i % 3 - 1, Math.floor(i / 3) - 1];
+const riscos = (g) => {
+	const m = (q) => q.map(([a, b]) => [a * FORMA, b * FORMA]);
+	const o = [];
+	if (g.F === "V") o.push({ p: m([[-1, -1], [-1, 1]]) }, { p: m([[1, -1], [1, 1]]) });
+	else if (g.F) o.push({ p: m(CANTO[g.F]) });
+	for (const [a, b] of g.l) o.push({ p: [cel(a), cel(b)] });
+	for (const i of g.ring) o.push({ p: Array.from({ length: 13 }, (_, k) => {
+		const a = k / 12 * Math.PI * 2;
+		return [cel(i)[0] + .42 * Math.sin(a), cel(i)[1] - .42 * Math.cos(a)];
+	}) });
+	for (const i of g.p) o.push({
+		p: [cel(i)],
+		r: g.big.includes(i) ? .38 : g.s ? .2 : .27
+	});
+	return o;
+};
+const compr = (p) => p.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - p[i][0], q[1] - p[i][1]), 0);
+const ao = (p, u) => {
+	let d = compr(p) * cl(u);
+	for (let i = 1; i < p.length; i++) {
+		const l = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
+		if (d <= l && l > 0) return [mix(p[i - 1][0], p[i][0], d / l), mix(p[i - 1][1], p[i][1], d / l)];
+		d -= l;
+	}
+	return p[p.length - 1];
+};
+const lados = (g) => {
+	let a = 9;
+	let b = -9;
+	for (const r of riscos(g)) for (const [x] of r.p) {
+		a = Math.min(a, x - (r.r ?? 0));
+		b = Math.max(b, x + (r.r ?? 0));
+	}
+	return [a, b];
+};
+const NUNCA = -1e9;
+const umaFrase = (ws, x, y, h, L, grande = 1) => {
+	const gs = [];
+	let w = x;
+	ws.forEach((id, n) => glyphsOf(id).forEach((g, j) => {
+		const k = n === 0 ? grande : 1;
+		const u = L.u * h * k;
+		if (gs.length) w += (j ? L.letra : L.pal) * L.u * h * L.ax * (n === 1 && j === 0 ? Math.min(2, grande ** .5) : 1);
+		const [a, b] = lados(g);
+		const cx = w - a * u * L.ax;
+		const cy = y - (w - x) * L.sobe + (L.torta ? L.torta * u * Math.sin(w * 1.7 + y) : 0);
+		w = cx + b * u * L.ax;
+		gs.push({
+			x: cx,
+			y: cy,
+			u,
+			L,
+			tr: riscos(g).map((r) => ({
+				...r,
+				t0: NUNCA,
+				t1: NUNCA
+			})),
+			a: cx + a * u * L.ax,
+			b: w,
+			id
+		});
+	}));
+	return {
+		gs,
+		x0: x,
+		x1: w,
+		frases: [{
+			ws,
+			x0: x,
+			x1: w,
+			y
+		}]
+	};
+};
+const junta = (ts) => ({
+	gs: ts.flatMap((t) => t.gs),
+	x0: Math.min(...ts.map((t) => t.x0)),
+	x1: Math.max(...ts.map((t) => t.x1)),
+	frases: ts.flatMap((t) => t.frases)
+});
+const larg = (ws, h, L) => umaFrase(ws, 0, 0, h, L).x1;
+const pagina = (n, x0, fim, ys, h, o = {}) => {
+	const F = PAREDE5[n];
+	const L = LETRAS[n];
+	let k = o.ult ?? F.length - 1;
+	const ts = [];
+	for (let r = ys.length - 1; r >= 0; r--) {
+		let x = fim[r];
+		for (let c = 0; o.quantas ? c < o.quantas[r] : x > x0;) {
+			const ws = F[(k % F.length + F.length) % F.length];
+			const w = larg(ws, h, L);
+			const p = (o.pula ?? []).find((q) => q[0] === r && x > q[1] && x - w < q[2]);
+			if (p) {
+				x = p[1];
+				continue;
+			}
+			ts.unshift(umaFrase(ws, x - w, ys[r], h, L));
+			x -= w + L.frase * L.u * h * L.ax;
+			k--;
+			c++;
+		}
+	}
+	return junta(ts);
+};
+const pedaco = junta;
+const grande5 = (n, x, y, u) => {
+	const L = LETRAS[n];
+	const h = u / L.u;
+	return aoLongo(umaFrase(["voce"], x - FORMA * u * L.ax, y, h, L), 0, 1);
+};
+const aoLongo = (T, t0, t1) => {
+	const R = T.gs.flatMap((g) => g.tr.map((r) => ({
+		g,
+		r
+	})));
+	const quanto = (r) => r.r ? .9 : .5 + compr(r.p);
+	const voo = R.map((q, i) => {
+		if (!i) return 0;
+		const a = R[i - 1];
+		const [x0, y0] = noMuro(a.g, a.r.p[a.r.p.length - 1]);
+		const [x1, y1] = noMuro(q.g, q.r.p[0]);
+		return .5 + .55 * Math.hypot(x1 - x0, y1 - y0) / q.g.u;
+	});
+	const tot = R.reduce((s, q, i) => s + quanto(q.r) + voo[i], 0);
+	let t = 0;
+	const hora = /* @__PURE__ */ new Map();
+	R.forEach((q, i) => {
+		t += voo[i];
+		const a = t;
+		t += quanto(q.r);
+		hora.set(q.r, [mix(t0, t1, a / tot), mix(t0, t1, t / tot)]);
+	});
+	return {
+		...T,
+		gs: T.gs.map((g) => ({
+			...g,
+			tr: g.tr.map((r) => {
+				const [a, b] = hora.get(r);
+				return {
+					...r,
+					t0: a,
+					t1: b
+				};
+			})
+		}))
+	};
+};
+const noMuro = (g, [a, b]) => [g.x + (a * g.L.ax - b * g.L.ay * g.L.inc) * g.u, g.y + b * g.L.ay * g.u];
+const ponta5 = (T, t) => {
+	let ant;
+	for (const g of T.gs) for (const r of g.tr) {
+		if (t < r.t0) {
+			if (!ant) return noMuro(g, r.p[0]);
+			const a = noMuro(ant.g, ant.r.p[ant.r.p.length - 1]);
+			const b = noMuro(g, r.p[0]);
+			const u = suave((t - ant.r.t1) / Math.max(1e-6, r.t0 - ant.r.t1));
+			return [mix(a[0], b[0], u), mix(a[1], b[1], u) - .12 * Math.hypot(b[0] - a[0], b[1] - a[1]) * Math.sin(Math.PI * u)];
+		}
+		if (t < r.t1) return noMuro(g, ao(r.p, (t - r.t0) / (r.t1 - r.t0)));
+		ant = {
+			g,
+			r
+		};
+	}
+	return ant ? noMuro(ant.g, ant.r.p[ant.r.p.length - 1]) : [0, 0];
+};
+const risca5 = (T, t) => T.gs.some((g) => g.tr.some((r) => t >= r.t0 && t < r.t1));
+const desviaJuntas = (T) => (ya, yb, x) => {
+	const gs = T.gs.filter((g) => g.y + FORMA * g.u * g.L.ay > ya && g.y - FORMA * g.u * g.L.ay < yb);
+	const mal = (q) => gs.reduce((s, g) => {
+		const f = .35 + Math.abs(FORMA * g.L.inc * g.L.ay * g.u);
+		return s + (q > g.a - f && q < g.b + f ? 1 : 0);
+	}, 0);
+	let melhor = x;
+	let m = mal(x);
+	for (let d = .3; d < 9 && m; d += .3) for (const q of [x - d, x + d]) {
+		const v = mal(q);
+		if (v < m) {
+			m = v;
+			melhor = q;
+		}
+	}
+	return melhor;
+};
+const FORCA = [
+	[
+		4,
+		4,
+		4,
+		4
+	],
+	[
+		4,
+		4,
+		4,
+		5
+	],
+	[
+		4,
+		5,
+		5,
+		0
+	],
+	[
+		5,
+		0,
+		0,
+		1
+	],
+	[
+		5,
+		0,
+		1,
+		1
+	],
+	[
+		0,
+		1,
+		2,
+		2
+	],
+	[
+		5,
+		1,
+		2,
+		3
+	]
+];
+const naParede = (Ts, C, t, forca) => {
+	let D = null;
+	return (X, Y, Q) => {
+		if (!D) {
+			const { bx, by, sc, W, H } = Q;
+			const M = D = new Int8Array(W * H).fill(-9);
+			const X0 = (x) => bx + (60 + (x - C.x) * C.z) * sc;
+			const Y0 = (y) => by + (25 + (y - C.y) * C.z) * sc;
+			const poe = (x, y, v) => {
+				if (x >= 0 && y >= 0 && x < W && y < H) M[y * W + x] = v;
+			};
+			for (const T of Ts) for (const g of T.gs) {
+				const xm = X0((g.a + g.b) / 2);
+				const lp = (g.b - g.a) * C.z * sc;
+				if (xm < -lp || xm > W + lp) continue;
+				const f = forca(g.x, g.y);
+				if (f <= .03) continue;
+				const nv = FORCA[Math.min(FORCA.length - 1, Math.floor(cl(f) * FORCA.length))];
+				const ux = Math.max(1.5, g.u * g.L.ax * C.z * sc);
+				const uy = Math.max(1.5, g.u * g.L.ay * C.z * sc);
+				const ox = Math.round(X0(g.x));
+				const oy = Math.round(Y0(g.y));
+				const u = Math.min(ux, uy);
+				const gr = Math.max(1, Math.round(Math.sqrt(ux * uy) * g.L.e * (g.u > 1.8 * g.L.u * 46 ? .8 : 1)));
+				const px = ([a, b]) => [ox + Math.round(a * ux) - Math.round(b * uy * g.L.inc), oy + Math.round(b * uy)];
+				const ld = [];
+				const ps = [];
+				for (const r of g.tr) {
+					if (t <= r.t0) continue;
+					const k = r.t1 > r.t0 ? cl((t - r.t0) / (r.t1 - r.t0)) : 1;
+					if (r.r) {
+						ps.push([...px(r.p[0]), Math.max(gr * .75, 1, u * r.r * (.4 + .6 * k))]);
+						continue;
+					}
+					const L = compr(r.p) * k;
+					let l = 0;
+					for (let i = 1; i < r.p.length && l < L; i++) {
+						const d = Math.hypot(r.p[i][0] - r.p[i - 1][0], r.p[i][1] - r.p[i - 1][1]);
+						const [a, b] = [px(r.p[i - 1]), px(r.p[i])];
+						const v = cl((L - l) / d);
+						const n = Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]), 1);
+						for (let c = 0; c <= Math.round(n * v); c++) ld.push([Math.round(a[0] + (b[0] - a[0]) * c / n), Math.round(a[1] + (b[1] - a[1]) * c / n)]);
+						l += d;
+					}
+				}
+				const m = Math.max(1, Math.round(u * .07));
+				const lo = -Math.floor((gr - 1) / 2);
+				const grao = (x, y) => {
+					const h = hash((x - ox) * 7 + 5, (y - oy) * 13 + ox);
+					return nv[h < .05 ? 0 : h < .26 ? 1 : h < .55 ? 2 : 3];
+				};
+				if (u > 5) {
+					for (const [x, y] of ld) for (let b = lo - m; b < lo + gr + m; b++) for (let a = lo - m; a < lo + gr + m; a++) poe(x + a, y + b, -2);
+					for (const [x, y, r] of ps) for (let b = -Math.ceil(r + m); b <= r + m; b++) for (let a = -Math.ceil(r + m); a <= r + m; a++) if (a * a + b * b <= (r + m) ** 2) poe(x + a, y + b, -2);
+				}
+				for (const [x, y] of ld) for (let b = lo; b < lo + gr; b++) for (let a = lo; a < lo + gr; a++) poe(x + a, y + b, grao(x + a, y + b));
+				for (const [x, y, r] of ps) for (let b = -Math.ceil(r); b <= r; b++) for (let a = -Math.ceil(r); a <= r; a++) if (a * a + b * b <= r * r + r * .6) poe(x + a, y + b, grao(x + a, y + b));
+			}
+		}
+		return D[Y * Q.W + X];
+	};
+};
 // src/ui/conto/tamanho.ts
 const cam = (c, g) => ({
 	...g,
@@ -42468,7 +42971,7 @@ const cam = (c, g) => ({
 	dy: 25 - c.y
 });
 const leva = (c, p) => [60 + (p[0] - c.x) * c.z, 25 + (p[1] - c.y) * c.z];
-const pedra = (x0, x1, y0, y1, H, sd, luz) => {
+const pedra = (x0, x1, y0, y1, H, sd, luz, junta = (_a, _b, x) => x) => {
 	const i = [];
 	const n = Math.ceil((y1 - y0) / H);
 	for (let r = 0; r < n; r++) {
@@ -42476,7 +42979,7 @@ const pedra = (x0, x1, y0, y1, H, sd, luz) => {
 		const yb = ya + H;
 		let x = x0 - H * 2.4 * hash(r, sd);
 		for (let k = 0; x < x1; k++) {
-			const w = H * (1.5 + 1.3 * hash(k * 3 + r * 17, sd + 1));
+			const w = Math.max(3, junta(ya, yb, x + H * (1.5 + 1.3 * hash(k * 3 + r * 17, sd + 1))) - x);
 			const j = .14;
 			const P = [
 				[x + j, ya + j],
@@ -42765,13 +43268,6 @@ const G4 = {
 const GIZ4 = [59.5, 54.2];
 const MANGA = .24;
 const MANTO = .735 * H4;
-const letra1 = {
-	alt: 1.9,
-	vao: 1.15,
-	inc: 0,
-	sobe: 0,
-	sd: 3
-};
 const luz4 = (x, y) => {
 	const d = Math.hypot((x - 22) / 62, (y - 34) / 46);
 	return cl(.86 - .62 * d) * (y < 6 ? .8 : 1);
@@ -42871,8 +43367,8 @@ const quem4 = (t) => {
 	const arco = Math.sin(Math.PI * troca) ** .8;
 	const hy = mix(mix(BANCO4[1] - 3, 19.75, abre), 18.85, troca) - 13 * arco - 2.2 * Math.sin(Math.PI * de(t, .66, 1));
 	const hx = mix(BANCO4[0] - 3, cx, abre) - 3 * Math.sin(Math.PI * de(t, .7, 1.1));
-	const lg = mix(2.4, 10.4, abre) - 3 * de(t, 1.3, 1.6);
-	const fecha = de(t, 1.44, 1.85);
+	const lg = mix(2.4, 10.4, abre) - 2.2 * de(t, 1.3, 1.6);
+	const fecha = de(t, 1.52, 1.88);
 	const solta = de(t, 2.15, 2.5);
 	const peito = [cx, 26.950000000000003];
 	const ja = de(t, .1, .4);
@@ -42987,21 +43483,18 @@ const cam4 = (t) => {
 		y: mix(24.5, 19.4, u)
 	};
 };
-const linhas1 = [
-	0,
-	1,
-	2,
-	3,
-	4
-].map((k) => escrita(-14, 4.2 + k * 4.1, k === 4 ? 60 : 74 + 3 * hash(k, 9), {
-	...letra1,
-	sd: 3 + k
-}));
-const fundo4 = () => [
-	...pedra(-12, 134, -14, 48, 10.4, 5, luz4),
-	...lajes(-12, 134, 48, 62, 40, (x, y) => cl(1.2 - .95 * Math.hypot((x - 14) / 26, (y - 54) / 7)) + .12 * luz4(x, 40)),
-	...linhas1.flatMap((l) => escrito(l, 1e9, .3, 1))
-];
+const TEXTO4 = pagina(0, -14, [
+	48,
+	46.5,
+	47.5,
+	48.6
+], [
+	9.2,
+	14.1,
+	19.6,
+	24.5
+], H4);
+const fundo4 = () => [...pedra(-12, 134, -14, 48, 10.4, 5, luz4, desviaJuntas(TEXTO4)), ...lajes(-12, 134, 48, 62, 40, (x, y) => cl(1.2 - .95 * Math.hypot((x - 14) / 26, (y - 54) / 7)) + .12 * luz4(x, 40))];
 const vesteOManto = (t, passo) => {
 	const C = cam4(t);
 	const c = corpo4(t);
@@ -43051,7 +43544,7 @@ const vesteOManto = (t, passo) => {
 	const r = .041 * H4;
 	const L = MANGA * H4;
 	const bal = .5 * Math.sin(t * 6.5);
-	const vira = de(t, 1.46, 1.64);
+	const vira = t < VOLTA4 ? 0 : 1;
 	const dobra = (b, la) => {
 		if (t < 1.4 || t > 1.8) return b;
 		const [k0, k1] = [1, -1].map((s) => cotovelo(b[0], b[2], .168 * H4, .15 * H4, s * la));
@@ -43160,7 +43653,10 @@ const vesteOManto = (t, passo) => {
 			pix: camada("t5-4", anda, () => [cam(C, {
 				i: fundo4(),
 				ferve: 0
-			})])
+			}), {
+				i: [],
+				pix: naParede([TEXTO4], C, 0, (x, y) => 1.25 * luz4(x, y))
+			}])
 		},
 		cam(C, {
 			i: [
@@ -43218,6 +43714,8 @@ const V = {
 	y: 15.4,
 	u: 4.4
 };
+const VOCE9 = grande5(2, V.x, V.y, V.u);
+const caneta9 = (k) => ponta5(VOCE9, k);
 const CAM = {
 	z: .95,
 	x: 60,
@@ -43279,7 +43777,7 @@ const corpoA = guarda((t) => {
 const kB = (t) => .3 * de(t, T9.parede + .05, 5.05) + .14 * cl((t - 5.05) / .45);
 const quemB = (t) => {
 	const k = kB(t);
-	const v = caneta(V.x, V.y, V.u, k);
+	const v = caneta9(k);
 	const par = de(t, 4.02, T9.parede);
 	const x = 34 + 3 * de(t, 1.2, 1.75) - 2.5 * de(t, 2.1, 2.6) + 20.5 * de(t, 3.75, T9.parede) + 2 * de(t, 4.9, 5.5);
 	const pas = Math.sin(Math.PI * de(t, 3.75, T9.parede));
@@ -43375,6 +43873,7 @@ const botas = (c) => [c.pD, c.pE].map(([, j, b]) => {
 		}]
 	};
 });
+const desce9 = (t) => de(t, 2.26, 2.72);
 const golaDe = (c, yaw, inc, k) => ({
 	x: (c.oE[0] + c.oD[0]) / 2,
 	y: (c.oE[1] + c.oD[1]) / 2 - .5,
@@ -43390,15 +43889,15 @@ const gola9 = (t, A, B) => {
 	const a = [(A.oE[0] + A.oD[0]) / 2, (A.oE[1] + A.oD[1]) / 2];
 	const b = [(B.oE[0] + B.oD[0]) / 2, (B.oE[1] + B.oD[1]) / 2 - .4];
 	const P = [
-		[69.5, 29],
-		[68, 28.5],
+		[69.5, 38],
+		[67, 33],
 		[57, 19.5],
 		[42, 18.5],
 		[b[0] - 4, b[1] + 5],
 		b
 	];
-	if (dono && t < 2.5) P[0] = a;
-	const u = cl((t - 2.3) / (T9.veste - .12 - 2.3)) * (P.length - 1);
+	if (dono && t < 2.8) P[0] = [a[0], a[1] + 9.5];
+	const u = cl((t - 2.6) / (T9.veste - .1 - 2.6)) * (P.length - 1);
 	const i = Math.min(P.length - 2, Math.floor(u));
 	const f = u - i;
 	const q = (k) => P[cl(k, 0, P.length - 1)];
@@ -43411,12 +43910,18 @@ const gola9 = (t, A, B) => {
 		];
 		return .5 * (2 * p1 + (p2 - p0) * f + (2 * p0 - 5 * p1 + 4 * p2 - p3) * f * f + (3 * p1 - p0 - 3 * p2 + p3) * f * f * f);
 	};
+	if (dono) {
+		const d = desce9(t);
+		g.y += 9.5 * d;
+		g.rx *= 1 + .12 * d;
+		g.rz *= 1 + .35 * d;
+	}
 	return {
 		...g,
-		solto: de(t, T9.solta, 2.55) * (1 - de(t, T9.sobe, T9.veste)),
+		solto: de(t, 2.6, 2.84) * (1 - de(t, T9.sobe, T9.veste)),
 		sx: cr(0),
 		sy: cr(1),
-		larg: 9.5 - 2.5 * Math.sin(Math.PI * de(t, 2.4, 3.8))
+		larg: 9.5 - 2.5 * Math.sin(Math.PI * de(t, 2.6, 3.8))
 	};
 };
 const pano9 = simula({
@@ -43435,33 +43940,39 @@ const pano9 = simula({
 	chao: () => 72.3,
 	fora: (t) => em(t, () => {
 		const u = Math.max(0, t);
-		if (u > 2.4 && u < 3.55) return [];
+		if (u > 2.68 && u < 3.55) return [];
 		const [A, B] = [corpoA(u), corpoB(u)];
 		return porFora(gola9(u, A, B), u < 3 ? A : B);
 	}),
 	trava: (t) => t > T9.solta && t < 4.3 ? .95 : .978,
-	forma: (t) => .012 * de(t, 2.4, 2.7) + .033 * de(t, 3.48, 3.66) - .045 * de(t, 4.3, 4.7),
+	forma: (t) => .012 * de(t, 2.65, 2.9) + .033 * de(t, 3.48, 3.66) - .045 * de(t, 4.3, 4.7),
 	sopra: (t, x, y) => 44 * Math.sin(t * 2.1 + x * .16 + y * .05)
 });
 const luz9 = (x, y) => cl(.82 - .62 * Math.hypot((x - 40) / 74, (y - 20) / 48)) * (y < 0 ? .85 : 1);
-const fundo9 = () => [
-	...pedra(-6, 126, -18, 66, 13, 23, luz9),
-	...lajes(-6, 126, 66, 80, 40, (x) => .3 * luz9(x, 40)),
-	...[
-		0,
-		1,
-		2,
-		3,
+const TEXTO9 = pagina(1, -12, [
+	50.8,
+	77,
+	76,
+	73.5
+], [
+	6,
+	11.7,
+	19,
+	24.7
+], HA, {
+	quantas: [
 		4,
+		6,
+		6,
 		5
-	].flatMap((k) => escrito(escrita(-12, 5 + k * 5.4, k === 5 ? 62 : 83 + 3 * Math.sin(k * 5), {
-		alt: 2.5,
-		vao: 1.5,
-		inc: 0,
-		sobe: .07,
-		sd: 21 + k
-	}), 1e9, .36, 1))
-];
+	],
+	pula: [[
+		1,
+		50.8,
+		62.4
+	]]
+});
+const fundo9 = () => [...pedra(-6, 126, -18, 66, 13, 23, luz9, desviaJuntas(TEXTO9)), ...lajes(-6, 126, 66, 80, 40, (x) => .3 * luz9(x, 40))];
 const oMantoPassa = (t) => {
 	const A = corpoA(t);
 	const B = corpoB(t);
@@ -43486,8 +43997,43 @@ const oMantoPassa = (t) => {
 	const da = bracoDe(A, -1, !noA);
 	const yaw = qa.r.yaw;
 	let ga;
-	if (noA) {
-		const cai = de(t, T9.solta - .12, T9.solta + .14);
+	const d9 = desce9(t);
+	if (noA && d9 > .02) {
+		const cz = capuz(A.cab[0] + 7, A.cab[1] + 7.5 + 9.5 * d9, RC$1 * .85, {
+			yaw,
+			ang: A.ang + 50 + 40 * d9
+		});
+		const mg = (la) => {
+			const [o, k, w] = la > 0 ? A.bE : A.bD;
+			const [l1, l2] = [Math.hypot(k[0] - o[0], k[1] - o[1]), Math.hypot(w[0] - k[0], w[1] - k[1])];
+			const s = .8 * d9 * (l1 + l2);
+			const at = (q) => q < l1 ? [mix(o[0], k[0], q / l1), mix(o[1], k[1], q / l1)] : [mix(k[0], w[0], (q - l1) / l2), mix(k[1], w[1], (q - l1) / l2)];
+			return manga([
+				at(s),
+				at(mix(s, l1 + l2, .5)),
+				w
+			], Math.min(L, (l1 + l2 - s) * .9), r * (1 + .15 * d9), maoDe(A, la), {
+				peso: .04 * HA * (1 + d9),
+				bal: bal * la,
+				r0: 1.05,
+				pulso: .0155 * HA
+			});
+		};
+		ga = bloco([
+			...ab.tras,
+			...cz,
+			...bracoDe(A, 1, true),
+			...mg(1),
+			...sa.baixo,
+			...sa.tronco,
+			...ab.frente,
+			...sa.tronco.slice(0, 1),
+			...sa.cabeca,
+			...bracoDe(A, -1, true),
+			...mg(-1)
+		], HA, .0105, .0052);
+	} else if (noA) {
+		const cai = de(t, T9.solta - .28, T9.solta + .02);
 		const cz = capuz(A.cab[0] + 7 * cai, A.cab[1] + 7.5 * cai, RC$1 * (1 - .15 * cai), {
 			yaw,
 			ang: A.ang + 50 * cai
@@ -43601,7 +44147,7 @@ const oMantoPassa = (t) => {
 	], HA) : [];
 	const mao = t < T9.pega ? qa.r.pegaD : qb.r.pegaE;
 	const k = kB(t);
-	const v = caneta(V.x, V.y, V.u, k);
+	const v = caneta9(k);
 	const p0 = [mao[0] + (t < T9.pega && yaw < 0 ? -.4 : .4), mao[1] - .2];
 	const vira = suave(cl((90 - yaw) / 176));
 	const p1 = t >= T9.parede ? v : t < T9.pega ? [mao[0] + mix(2.2, -3.2, vira), mao[1] - 1.2] : [mao[0] + 2.4, mao[1] - 1.4];
@@ -43611,7 +44157,7 @@ const oMantoPassa = (t) => {
 		2
 	].flatMap((n) => {
 		const t0 = T9.parede + .12 + n * .32;
-		const q = caneta(V.x, V.y, V.u, kB(t0));
+		const q = caneta9(kB(t0));
 		return t > t0 ? poDeGiz(q[0], q[1], t - t0, {
 			n: 9,
 			w: .7,
@@ -43627,11 +44173,14 @@ const oMantoPassa = (t) => {
 			pix: congela("t5-9", () => [cam(CAM, {
 				i: fundo9(),
 				ferve: 0
-			})])
+			}), {
+				i: [],
+				pix: naParede([TEXTO9], CAM, 0, (x, y) => 1.25 * luz9(x, y))
+			}])
 		},
 		{
 			i: [],
-			pix: voce(...leva(CAM, [V.x, V.y]), V.u * CAM.z, k)
+			pix: naParede([VOCE9], CAM, k, () => 1)
 		},
 		cam(CAM, {
 			i: po,
@@ -43827,7 +44376,11 @@ const formasDaSombra = (t) => {
 			e
 		];
 		r.push(tubo([
-			[...q.om, 4.1],
+			[
+				q.om[0] - .9,
+				q.om[1] + .6,
+				3.5
+			],
 			[...q.c, 3.2],
 			[
 				q.m[0] - u[0] * 1.5,
@@ -43937,15 +44490,15 @@ const aSombra = (t, passo) => {
 		return v <= 0 ? 0 : 1 + .12 * Math.sin(v * Math.PI) - (1 - v) ** 2;
 	});
 	const toque = TD.reduce((a, b) => a + Math.max(0, Math.sin(Math.PI * cl((u - b + .06) / .36))), 0);
-	const wE = [21.8 + m.dx, 42.6 + m.dy - 1.1 * toque];
+	const wE = [20.6 + m.dx, 40.8 + m.dy - 1.1 * toque];
 	const oE = [G.x - 17.5, G.y + 3.4];
 	const cE = cotovelo(oE, wE, 16.5, 14.5, 1);
-	const hE = mao(wE, -7 + 2 * toque, 1.04, 1, [...ds, 0]);
+	const hE = mao(wE, -30 + 3 * toque, 1.04, 1, [...ds, 0]);
 	const brE = manga([
 		[G.x - 7, G.y + 1.4],
 		oE,
 		cE,
-		[wE[0], wE[1] + 1.2]
+		[wE[0] + .6, wE[1] + 1]
 	], L, 5, [{
 		fs: hE.fs,
 		k: .86,
@@ -44095,4 +44648,4 @@ const F5 = [
 		f: aSombra
 	}
 ];
-export { CONTOS, F5, PLANOS, adiantaPanos, makeTela };
+export { CONTOS, F5, parede5_exports as P5, PLANOS, adiantaPanos, makeTela };

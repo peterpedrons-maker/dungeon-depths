@@ -3,7 +3,9 @@
 import { hash } from '../../scene/chalkdraw';
 import { chapa, tubo, type Forma } from './gente';
 import { poDeGiz } from './perguntar';
-import { abasDoManto, bloco, cabecao, capuz, cotovelo, escrita, escrito, giz, gola, manga, ponta, simula, TIRAS, type Gola, type Letra } from './manto';
+import { abasDoManto, bloco, cabecao, capuz, cotovelo, giz, gola, manga, simula, TIRAS, type Gola } from './manto';
+import { PAREDE5 } from '../../story/c6contador';
+import { aoLongo, desviaJuntas, LETRAS, naParede, pagina, pedaco, ponta5, umaFrase } from './parede5';
 import { cam, MANGA, pano4, pedra, type Cam } from './tamanho';
 import { pano9 } from './tamanho2';
 import { camada, cl, de, mix, roda, suave, type P2, type VCena, type VItem } from './vivo';
@@ -14,11 +16,14 @@ const H5 = 100; // (a altura dele, se se visse inteiro)
 const RC = 7.3; // (o capuz)
 export const CABECA14 = 2.15 * 0.073 * H5 * 0.95; // (a cabeça, por baixo dele)
 const vivo14 = (t: number) => 1 - de(t, T14.cala - 0.05, T14.cala + 0.2); // (depois, nem a respiração)
-const letra5: Letra = { alt: 3.3, vao: 2.5, inc: 0, sobe: 0, sd: 71 };
-const NOVA = escrita(78.5, 3.4, 60, letra5, 1.6, -1.2);
+// O QUE ELE ESCREVEU, na letra larga: em cima, «voce abrir porta», «voce colocar livro dentro»; embaixo, «voce ver todos ir», e «voce esperar agora», que escreve à nossa frente. Nenhum
+// glifo passa por trás do capuz; o último risco de `agora` cai quando o giz se cala
+const LINHA14 = [0.4, 8.7];
+const VELHO14 = pedaco([pagina(4, -14, [103], [LINHA14[0]], 66, { ult: 1 }), pagina(4, -14, [52.5], [LINHA14[1]], 66, { ult: 2 })]);
+const NOVA = aoLongo(umaFrase(PAREDE5[4][3], 72.4, LINHA14[1], 66, LETRAS[4]), -1.1, T14.cala);
 const quando = (t: number) => Math.min(t, T14.cala);
 // o corpo respira e acompanha o braço, com peso
-const meneio = (t: number) => { const u = quando(t); return { dx: 0.5 * Math.sin(u * 1.5) * vivo14(t) + 0.05 * (ponta(NOVA, u)[0] - 86), dy: 0.45 * Math.sin(u * 2.1) * vivo14(t) }; };
+const meneio = (t: number) => { const u = quando(t); return { dx: 0.5 * Math.sin(u * 1.5) * vivo14(t) + 0.05 * (ponta5(NOVA, u)[0] - 86), dy: 0.45 * Math.sin(u * 2.1) * vivo14(t) }; };
 const gola14 = (t: number): Gola => { const m = meneio(t); return { x: X + m.dx, y: 30.5 + m.dy, rx: 21, rz: 9, yaw: 180, inc: 1.2 * Math.sin(quando(t) * 1.5) * vivo14(t), falta: 0.9 }; };
 const pano14 = simula({ pecas: [{ n: TIRAS, L: Array(TIRAS).fill(52), barra: 2, roda: 1.16 }], T: 7.6, antes: 1, ancora: (t) => [gola(gola14(Math.max(0, t))).p], chao: () => 200, sopra: (t, x) => 50 * Math.sin(t * 1.9 + x * 0.12) * vivo14(t) });
 // O PANO FEITO ANTES DA HORA: a conta do manto (4, 9 e 14) não pode cair toda no primeiro quadro de um plano. O filme chama isto a cada quadro dos planos anteriores, com os
@@ -92,9 +97,7 @@ const formasDaSombra = (t: number): Forma[] => {
 };
 const luz14 = (x: number, y: number) => cl(1.06 - 0.8 * Math.hypot((x - 42) / 74, (y - 24) / 52));
 const fundo14 = (): VItem[] => [
-  ...pedra(-8, 130, -20, 64, 17, 41, luz14),
-  ...escrito(escrita(-10, -4.6, 140, { ...letra5, sd: 72 }), 1e9, 0.55, 1),
-  ...escrito(escrita(-10, 3.4, 85.5, { ...letra5, sd: 73 }), 1e9, 0.55, 1),
+  ...pedra(-8, 130, -20, 64, 17, 41, luz14, desviaJuntas(pedaco([VELHO14, NOVA]))),
 ];
 const cam14 = (t: number): Cam => { const u = cl(t / 7.5); return { z: mix(1, 1.13, mix(u, suave(u), 0.5)), x: mix(60, 58, u), y: mix(25, 24, u) }; };
 
@@ -105,7 +108,7 @@ export const aSombra = (t: number, passo: number): VCena => {
   const T = pano14(Math.min(t, T14.cala + 0.6))[0];
   const { z } = gola(G);
   const m = meneio(t);
-  const pt = ponta(NOVA, u);
+  const pt = ponta5(NOVA, u);
   // ── a mão que escreve ──
   const w: P2 = [pt[0] - 2.6, pt[1] + 7.4];
   // (os ombros, os cotovelos: o braço tem sempre o mesmo comprimento, e dobra)
@@ -134,13 +137,15 @@ export const aSombra = (t: number, passo: number): VCena => {
   for (const [d, k] of [[1.7, 0.18], [1, 0.22], [0.2, 0.36]]) dele.push({ f: chapa([[G.x - 6, 0], [G.x + 11, -5], [G.x + 21, 5], [G.x + 22, 17], [G.x + 35, 24], [G.x + 41, 38], [G.x + 43, 70], [G.x - 6, 70]], 2)(d), k, x: true });
   const F = t > T14.entra - 0.1 ? formasDaSombra(t) : [];
   const som: VItem[] = [[1.5, 0.16], [1.15, 0.2], [0.8, 0.24], [0.45, 0.32], [0, 0.92]].flatMap(([d, k]) => F.map((f): VItem => ({ f: f(d), k, x: true })));
-  const po = [0, 1, 2, 3, 4, 5, 6, 7].flatMap((n) => { const t0 = 0.2 + n * 0.8; const q = ponta(NOVA, t0); return t > t0 ? poDeGiz(q[0], q[1], t - t0, { n: 6, w: 0.8, ate: () => 90, sd: n * 7 + 11, g: 22 }) : []; });
+  const po = [0, 1, 2, 3, 4, 5, 6, 7].flatMap((n) => { const t0 = 0.2 + n * 0.8; const q = ponta5(NOVA, t0); return t > t0 ? poDeGiz(q[0], q[1], t - t0, { n: 6, w: 0.8, ate: () => 90, sd: n * 7 + 11, g: 22 }) : []; });
   // (o pó que anda na luz, e que passa pela frente da sombra)
   const ar: VItem[] = Array.from({ length: 26 }, (_, k): VItem => { const s = 1.2 + 2 * hash(k, 5); const a = (hash(k, 3) * 130 + t * s) % 130 - 5; const b = (hash(k, 4) * 70 + t * 0.9 * hash(k, 6)) % 70 - 9; return { dot: [a + 0.8 * Math.sin(t * 0.8 + k), b, 0.13 + 0.14 * hash(k, 7)], t: luz14(a, b) > 0.6 ? 1 : 5 }; });
   return {
     g: [
-      { i: [], pix: camada('t5-14', passo, () => [cam(C, { i: fundo14(), ferve: 0 })]) },
-      cam(C, { i: [...dele, ...escrito(NOVA, u, 0.6, 3), ...som, ...po, ...ar], ferve: 0 }),
+      { i: [], pix: camada('t5-14', passo, () => [cam(C, { i: fundo14(), ferve: 0 }), { i: [], pix: naParede([VELHO14], C, 0, (x, y) => 1.1 * luz14(x, y)) }]) },
+      cam(C, { i: dele, ferve: 0 }),
+      { i: [], pix: naParede([NOVA], C, u, () => 1) },
+      cam(C, { i: [...som, ...po, ...ar], ferve: 0 }),
       cam(C, { i: [...corpo, ...cost, ...giz([w[0] + 0.7, w[1] - 4.2], pt, 1.0)], treme: 0.09, ferve: t > T14.cala ? 0 : 1 }),
     ],
     escuro: de(t, T14.preto, 7.42),

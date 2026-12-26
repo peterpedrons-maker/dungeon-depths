@@ -4,7 +4,8 @@ import { hash } from '../../scene/chalkdraw';
 import { chapa, type Corpo } from './gente';
 import { DA_MANTA } from './baldes';
 import { frase, onde, poDeGiz } from './perguntar';
-import { abasDoManto, agarra, ancas, cotovelo, daGola, manga, mangasVazias, porFora, bloco, bracoDe, cabecao, capuzCaido, escrita, escrito, giz, gola, guarda, maoDe, pedacos, semBracos, simula, TIRAS, type Gola, type Letra, type Risco } from './manto';
+import { abasDoManto, agarra, ancas, cotovelo, daGola, manga, mangasVazias, porFora, bloco, bracoDe, cabecao, capuzCaido, giz, gola, guarda, maoDe, pedacos, semBracos, simula, TIRAS, type Gola } from './manto';
+import { desviaJuntas, naParede, pagina } from './parede5';
 import { camada, cl, de, HORA, mistura, mix, roda, suave, type P2, type Pose, type Roupa, type VCena, type VGrupo, type VItem, type VPix } from './vivo';
 
 // O CAPUZ, DO 4 PARA O 6: no 4 ele está de cabeça descoberta; no 6, a da trança só vê um capuz. É no FIM DO 5 que o sobe, com a mão livre, a tremer: tem frio.
@@ -15,7 +16,7 @@ export const cam = (c: Cam, g: VGrupo): VGrupo => ({ ...g, esc: [c.z, c.x, c.y],
 export const leva = (c: Cam, p: P2): P2 => [60 + (p[0] - c.x) * c.z, 25 + (p[1] - c.y) * c.z];
 
 // ══ A PEDRA ══ fiadas grandes, cada pedra com a sua luz: `luz(x, y)` 0..1. Quem está longe da luz some no escuro
-export const pedra = (x0: number, x1: number, y0: number, y1: number, H: number, sd: number, luz: (x: number, y: number) => number): VItem[] => {
+export const pedra = (x0: number, x1: number, y0: number, y1: number, H: number, sd: number, luz: (x: number, y: number) => number, junta: (ya: number, yb: number, x: number) => number = (_a, _b, x) => x): VItem[] => {
   const i: VItem[] = [];
   const n = Math.ceil((y1 - y0) / H);
   for (let r = 0; r < n; r++) {
@@ -23,7 +24,7 @@ export const pedra = (x0: number, x1: number, y0: number, y1: number, H: number,
     const yb = ya + H;
     let x = x0 - H * 2.4 * hash(r, sd);
     for (let k = 0; x < x1; k++) {
-      const w = H * (1.5 + 1.3 * hash(k * 3 + r * 17, sd + 1));
+      const w = Math.max(3, junta(ya, yb, x + H * (1.5 + 1.3 * hash(k * 3 + r * 17, sd + 1))) - x); // (`junta`: a junta em pé desvia-se dos glifos)
       const j = 0.14;
       const P = [[x + j, ya + j], [x + w - j, ya + j], [x + w - j, yb - j], [x + j, yb - j]];
       const cor = 0.8 + 0.36 * hash(k + r * 31, sd + 2);
@@ -120,7 +121,6 @@ const G4 = { x: 76.5, y: 13.6, u: 3.9 };
 const GIZ4: P2 = [59.5, 54.2];
 export const MANGA = 0.24; // (o comprimento da manga, em partes da altura do de camisa: é igual nos cinco)
 export const MANTO = 0.735 * H4; // (O MESMO PANO: o comprimento dele, em unidades de quem tem 46 de altura)
-const letra1: Letra = { alt: 1.9, vao: 1.15, inc: 0, sobe: 0, sd: 3 };
 const luz4 = (x: number, y: number) => {
   const d = Math.hypot((x - 22) / 62, (y - 34) / 46);
   return cl(0.86 - 0.62 * d) * (y < 6 ? 0.8 : 1);
@@ -163,8 +163,8 @@ const quem4 = (t: number): { x: number; p: Pose; r: Roupa; m: [number, number, n
   const arco = Math.sin(Math.PI * troca) ** 0.8;
   const hy = mix(mix(BANCO4[1] - 3, Sy + 0.4, abre), Sy - 0.5, troca) - 13 * arco - 2.2 * Math.sin(Math.PI * de(t, 0.66, 1.0));
   const hx = mix(BANCO4[0] - 3, cx, abre) - 3 * Math.sin(Math.PI * de(t, 0.7, 1.1));
-  const lg = mix(2.4, 10.4, abre) - 3 * de(t, 1.3, 1.6);
-  const fecha = de(t, 1.44, 1.85); // (fecha o manto no peito)
+  const lg = mix(2.4, 10.4, abre) - 2.2 * de(t, 1.3, 1.6);
+  const fecha = de(t, 1.52, 1.88); // (fecha o manto no peito)
   const solta = de(t, 2.15, 2.5);
   const peito: P2 = [cx, Sy + 7.6];
   const ja = de(t, 0.1, 0.4); // (a esquerda chega ao pano um pouco depois)
@@ -228,8 +228,9 @@ export const pano4 = simula({
   sopra: (t, x, y) => 46 * Math.sin(t * 2.1 + x * 0.16 + y * 0.05),
 });
 const cam4 = (t: number): Cam => { const u = de(t, 2.95, 4.1); return { z: mix(1.02, 1.62, u), x: mix(57, 68, u) + 1.5 * de(t, 4.6, 6.4), y: mix(24.5, 19.4, u) }; };
-const linhas1 = [0, 1, 2, 3, 4].map((k): Risco[] => escrita(-14, 4.2 + k * 4.1, k === 4 ? 60 : 74 + 3 * hash(k, 9), { ...letra1, sd: 3 + k }));
-const fundo4 = (): VItem[] => [...pedra(-12, 134, -14, 48, 10.4, 5, luz4), ...lajes(-12, 134, 48, 62, 40, (x, y) => cl(1.2 - 0.95 * Math.hypot((x - 14) / 26, (y - 54) / 7)) + 0.12 * luz4(x, 40)), ...linhas1.flatMap((l) => escrito(l, 1e9, 0.3, 1))];
+// o que o 1º deixou escrito, na letra dele; acaba em «voce ver ninguem», ao pé do banco
+const TEXTO4 = pagina(0, -14, [48, 46.5, 47.5, 48.6], [9.2, 14.1, 19.6, 24.5], H4);
+const fundo4 = (): VItem[] => [...pedra(-12, 134, -14, 48, 10.4, 5, luz4, desviaJuntas(TEXTO4)), ...lajes(-12, 134, 48, 62, 40, (x, y) => cl(1.2 - 0.95 * Math.hypot((x - 14) / 26, (y - 54) / 7)) + 0.12 * luz4(x, 40))];
 
 export const vesteOManto = (t: number, passo: number): VCena => {
   const C = cam4(t);
@@ -261,7 +262,7 @@ export const vesteOManto = (t: number, passo: number): VCena => {
   const L = MANGA * H4;
   const bal = 0.5 * Math.sin(t * 6.5);
   // o braço que escreve; a manga escorrega um pouco quando ele o ergue
-  const vira = de(t, 1.46, 1.64);
+  const vira = t < VOLTA4 ? 0 : 1;
   // (o cotovelo passa de baixo para o lado: vem à frente dele, e o braço nunca salta)
   const dobra = (b: P2[], la: 1 | -1): P2[] => {
     if (t < 1.4 || t > 1.8) return b;
@@ -310,7 +311,7 @@ export const vesteOManto = (t: number, passo: number): VCena => {
   const po = t > T4.parede ? [0, 1, 2, 3, 4].flatMap((n) => { const t0 = T4.parede + 0.15 + n * 0.5; return t > t0 ? poDeGiz(caneta(G4.x, G4.y, G4.u, k4(t0))[0], caneta(G4.x, G4.y, G4.u, k4(t0))[1], t - t0, { n: 9, w: 0.7, ate: () => GY4, sd: n * 7 + 3 }) : []; }) : [];
   return {
     g: [
-      { i: [], pix: camada('t5-4', anda, () => [cam(C, { i: fundo4(), ferve: 0 })]) },
+      { i: [], pix: camada('t5-4', anda, () => [cam(C, { i: fundo4(), ferve: 0 }), { i: [], pix: naParede([TEXTO4], C, 0, (x, y) => 1.25 * luz4(x, y)) }]) },
       cam(C, { i: [{ f: roda(sx + 5, GY4 + 0.4, 11, 18, 1.5), k: 0.8, x: true }, { f: roda(BANCO4[0] + 2, GY4 - 1.6, 7.5, 16, 1.1), k: 0.8, x: true }, ...banco(...BANCO4, 12.4, 5.2)], ferve: 0 }),
       { i: [], pix: voce(gx, gy, G4.u * C.z, k) },
       cam(C, { i: [...po, ...(naMao ? [] : gz)], ferve: 0 }),

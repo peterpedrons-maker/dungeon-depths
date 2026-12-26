@@ -175,7 +175,8 @@ function talhada(uAt: THREE.Texture, L: DePerto) {
         float dentro = luz15(vP, N);
         float sobe = smoothstep(4.0, 23.0, vP.y);
         float amb = 0.95 * mix(1.0, 0.55, sobe);
-        float pedra = 0.046 * mix(1.0, vD.y, 0.5) * (0.35 + 0.9 * T.r) * (amb * vD.x + 3.0 * dentro);
+        float grao = n7(vec2(ao, vP.y) * vec2(1.3, 3.1)); // (manchas largas, deitadas)
+        float pedra = 0.036 * mix(1.0, vD.y, 0.7) * (0.25 + 1.5 * T.r * T.r + 0.05 * T.g) * (0.6 + 0.8 * grao) * (amb * vD.x + 3.0 * dentro);
         float l = pedra;
         if (vD.z > 0.5) {
           float a = smoothstep(0.2, 0.55, texture2D(uAt, vU).r);
