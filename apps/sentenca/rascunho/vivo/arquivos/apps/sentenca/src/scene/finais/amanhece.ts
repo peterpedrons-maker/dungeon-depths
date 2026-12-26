@@ -9,6 +9,8 @@ import { noise3, pxTex } from '../fundo';
 import { acaso, type Dado, entre, fazChave, limita, macio, passa, V } from './base';
 import { ALI, encosta, type fazCasaAberta, TRILHO } from './casaAberta';
 import { DUR, PESSOA } from './lancarTempos';
+import { fraco } from './recuo';
+import { fazRelva, type Pe } from './relva';
 
 type Casa = ReturnType<typeof fazCasaAberta> extends Generator<unknown, infer T> ? T : never;
 
@@ -64,8 +66,11 @@ function mantoDobrado() {
 }
 
 // AS PEGADAS: a erva pisada, um pé e outro, e o risco escuro no orvalho que se vê de longe. Assentam no chão da encosta
+// (os primeiros, que se veem de perto, são os da relva.ts: desenham-se aqui por último, e no plano do chão ficam de fora)
+const DE_PERTO = 5;
 function pegadas() {
   const g = new THREE.Group();
+  const perto: Pe[] = [];
   const L = TRILHO.getLength();
   const n = Math.floor(L / 0.62);
   const forma = document.createElement('canvas');
@@ -86,11 +91,12 @@ function pegadas() {
     const lado = i % 2 ? 1 : -1;
     const [px, pz] = [p.x - d.z * 0.12 * lado, p.z + d.x * 0.12 * lado];
     const nn = normal(px, pz);
+    if (i < DE_PERTO) perto.push({ x: px, z: pz, d: d.clone(), lado });
     // (a ponta do pé, o −z da figura, vai para onde ela foi)
     c.copy(d).negate().addScaledVector(nn, d.dot(nn)).normalize();
     a.crossVectors(nn, c).normalize();
     m.makeBasis(a, nn, c).setPosition(b.set(px, encosta(px, pz) + 0.045, pz));
-    pes.setMatrixAt(i, m);
+    pes.setMatrixAt(n - 1 - i, m);
   }
   pes.receiveShadow = true;
   g.add(pes);
@@ -118,11 +124,11 @@ function pegadas() {
   const fita = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x1d3230, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 }));
   fita.renderOrder = 1;
   g.add(fita);
-  return g;
+  return { g, perto, longe: (so: boolean) => void (pes.count = so ? n - DE_PERTO : n) };
 }
 
 // (`miudo`: a tela tem poucas linhas, e a folha lê-se de mais perto)
-export function fazLaFora(H: Casa, dado: Dado, papel: THREE.Texture, miudo: () => boolean) {
+export function* fazLaFora(H: Casa, dado: Dado, papel: THREE.Texture, miudo: () => boolean) {
   const g = new THREE.Group();
   H.c.g.add(g);
   const manto = mantoDobrado();
@@ -143,7 +149,11 @@ export function fazLaFora(H: Casa, dado: Dado, papel: THREE.Texture, miudo: () =
   folha.position.copy(ALI).add(V(0, 0.012, -0.08));
   folha.rotation.y = -0.04;
   folha.castShadow = folha.receiveShadow = true;
-  g.add(folha, pegadas());
+  const marcas = pegadas();
+  g.add(folha, marcas.g);
+  // a relva de perto, só para o plano do chão
+  const relva = yield* fazRelva(marcas.perto, V(ALI.x - 0.03, ALI.y + 1.12, ALI.z - 0.95), miudo() || fraco());
+  g.add(relva);
   // ALGUÉM: gente como ele, sem manto. Contra o sol: vê-se a figura e a beira acesa dela
   // (a cor vai pela altura: o cabelo e a pele, a túnica clara dos condenados, as pernas)
   const pano = new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true });
@@ -189,6 +199,8 @@ export function fazLaFora(H: Casa, dado: Dado, papel: THREE.Texture, miudo: () =
       H.ele.position.set(0.35, 0, -1.25);
       H.corpo.update(Math.max(1e-3, q.dt), { yaw: 0, pitch: 0.12, bob: 0, amp: 0, dado: false });
       poePessoa(q.dt, 0);
+      relva.visible = false;
+      marcas.longe(false);
       quem.visible = false; // (daqui ainda não se deve dar por ela)
       // o companheiro, na pedra ao lado dele: olha para ele, e depois para onde ele olha
       H.c.g.add(dado.g);
@@ -212,6 +224,8 @@ export function fazLaFora(H: Casa, dado: Dado, papel: THREE.Texture, miudo: () =
       dia(t + 80);
       dado.g.removeFromParent();
       H.ele.visible = false;
+      relva.visible = true;
+      marcas.longe(true);
       quem.visible = true;
       poePessoa(q.dt, t);
       const olho = V(ALI.x - 0.05, 0, ALI.z - 0.95);

@@ -203,6 +203,7 @@ const final: Final = function* (cx, palco) {
       entra(q) {
         falou = 0;
         naCasa();
+        A.esconde(false);
         Q.entra();
         q.veu(0, 0);
         q.ar(AR_QUEDA);
@@ -222,6 +223,7 @@ const final: Final = function* (cx, palco) {
       palco: true,
       entra(q) {
         naCasa();
+        A.esconde(false);
         Q.entra();
         q.ar(AR_QUEDA);
       },
@@ -236,6 +238,7 @@ const final: Final = function* (cx, palco) {
       entra(q) {
         falou = 0;
         naCasa();
+        A.esconde(false);
         Q.entra();
         q.ar(AR_QUEDA);
       },
@@ -448,7 +451,7 @@ const final: Final = function* (cx, palco) {
   yield 9;
   const H = yield* fazCasaAberta(cx, palco);
   yield 10;
-  const F = fazLaFora(H, dado, papelDela(), () => cx.rt.height < 230);
+  const F = yield* fazLaFora(H, dado, papelDela(), () => cx.rt.height < 230);
   palco.acende([F.lume], H.c.g);
   yield 12;
 };
