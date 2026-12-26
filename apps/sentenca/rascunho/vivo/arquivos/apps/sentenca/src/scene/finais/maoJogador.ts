@@ -238,6 +238,18 @@ export function* fazMaoJogador() {
   });
   for (let k = 0; k < 3; k++) (bones[O_POL + k].position.copy(POL[k])), raiz.add(bones[O_POL + k]); // (o polegar vai osso a osso, à parte)
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  // onde ela encosta ao dado, a pele fica um tom mais escura, e só isso (`dado`: do mundo para o cubo de 1 m, com o tamanho dele em metros em `lado`; 0 = não há dado)
+  const dado = { value: new THREE.Matrix4() };
+  const lado = { value: 0 };
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uDado = dado;
+    sh.uniforms.uLado = lado;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform mat4 uDado;\nvarying vec3 vDado;').replace('#include <project_vertex>', '#include <project_vertex>\nvDado = (uDado * modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uLado;\nvarying vec3 vDado;')
+      .replace('#include <color_fragment>', '#include <color_fragment>\n{ float d = length(max(abs(vDado) - 0.5, 0.0)) * uLado; diffuseColor.rgb *= uLado > 0.0 ? mix(0.6, 1.0, smoothstep(0.004, 0.05, d)) : 1.0; }');
+  };
+  mat.customProgramCacheKey = () => 'finais-mao';
   const malha = new THREE.SkinnedMesh(geo, mat);
   malha.frustumCulled = false;
   malha.add(raiz);
@@ -269,17 +281,18 @@ export function* fazMaoJogador() {
       bones[O_POL + k].quaternion.setFromUnitVectors(eraPol[k], p[k + 1].clone().sub(p[k]).normalize());
     }
   };
-  // OS DEDOS FECHAM ATÉ TOCAR: cada junta dobra, uma depois da outra, e pára quando o osso dela encosta ao dado (centro `c`, meia aresta `h`, nos eixos da mão)
-  const pega = (c: THREE.Vector3, h: number): Mao3 => {
+  // OS DEDOS FECHAM ATÉ TOCAR: cada junta dobra, uma depois da outra, e pára quando o osso dela encosta ao dado (centro `c`, meia aresta `h`, deitado na palma e rodado `vira` graus nela; `abre`: para que lado vai cada dedo)
+  const pega = (c: THREE.Vector3, h: number, vira = 0, abre = [6, 1, -5, -27]): Mao3 => {
+    const [co, se] = [Math.cos(vira * G), Math.sin(vira * G)];
     const longe = (a: THREE.Vector3, b: THREE.Vector3, r: number) => {
       let d = 9;
       for (let k = 0; k <= 8; k++) {
         const q = a.clone().lerp(b, k / 8).sub(c);
-        d = Math.min(d, Math.hypot(Math.max(0, Math.abs(q.x) - h), Math.max(0, Math.abs(q.y) - h), Math.max(0, Math.abs(q.z) - h)) - r);
+        d = Math.min(d, Math.hypot(Math.max(0, Math.abs(q.x * co + q.y * se) - h), Math.max(0, Math.abs(q.y * co - q.x * se) - h), Math.max(0, Math.abs(q.z) - h)) - r);
       }
       return d;
     };
-    const m: Mao3 = { d: [], a: [6, 1, -5, -27], p: [] };
+    const m: Mao3 = { d: [], a: abre, p: [] };
     for (let i = 0; i < 4; i++) {
       const ang: Tres = [-4, 0, 0];
       const q = new THREE.Quaternion();
@@ -294,7 +307,7 @@ export function* fazMaoJogador() {
           o.copy(b);
         }
       };
-      const MAX = [30, 96, 58];
+      const MAX = [86, 100, 62];
       for (let n = 0; n < 3; n++)
         for (; ang[n] < MAX[n]; ang[n] += 1) {
           ang[n] += 1;
@@ -327,6 +340,11 @@ export function* fazMaoJogador() {
     g,
     malha,
     mat,
+    // o dado que ela tem (ou não) na mão
+    toca(d: THREE.Object3D | null) {
+      lado.value = d ? d.scale.x : 0;
+      if (d) d.updateWorldMatrix(true, false), dado.value.copy(d.matrixWorld).invert();
+    },
     poe,
     pega,
     mistura,

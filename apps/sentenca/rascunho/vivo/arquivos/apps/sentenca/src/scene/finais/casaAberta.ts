@@ -142,7 +142,7 @@ function* terra(g: THREE.Group) {
       }
   });
   yield;
-  const geo = new THREE.PlaneGeometry(76, 76, 72, 72).rotateX(-HP);
+  const geo = new THREE.PlaneGeometry(92, 92, 80, 80).rotateX(-HP);
   const p = geo.attributes.position as THREE.BufferAttribute;
   const uv = geo.attributes.uv as THREE.BufferAttribute;
   for (let i = 0; i < p.count; i++) {
@@ -275,7 +275,7 @@ export function* fazCasaAberta(cx: FinaisCtx, palco: Palco) {
   po.frustumCulled = false;
   g.add(po);
   // de cima, o chão é só luz (o SEIS não se mostra)
-  const claro = new THREE.Mesh(new THREE.PlaneGeometry(L * 1.5, L * 1.5).rotateX(-HP).translate(0, 0.06, 0), new THREE.MeshBasicMaterial({ map: brilho(), transparent: true, opacity: 0, depthWrite: false, fog: false }));
+  const claro = new THREE.Mesh(new THREE.PlaneGeometry(L * 1.42, L * 1.42).rotateX(-HP).translate(0, 0.06, 0), new THREE.MeshBasicMaterial({ map: brilho(), transparent: true, opacity: 0, depthWrite: false, fog: false }));
   claro.renderOrder = 8;
   g.add(claro);
   c.pronta();
@@ -335,7 +335,7 @@ export function* fazCasaAberta(cx: FinaisCtx, palco: Palco) {
     poe,
     ALTO,
     vento: (t: number) => void (uT.value = t),
-    noSitio: (x: number, z: number) => void ar.position.set(x, 0, z),
+    noSitio: (x: number, z: number) => void (ar.position.set(x, 0, z), (ar.visible = true)),
     abre(q: Quadro) {
       const t = q.t;
       uT.value = t + 60;
@@ -346,6 +346,7 @@ export function* fazCasaAberta(cx: FinaisCtx, palco: Palco) {
       meioL.intensity = 5 * (1 - passa(t, 1.2, 3));
       const m = claro.material as THREE.MeshBasicMaterial;
       m.opacity = 0;
+      ar.visible = t < ALTO; // (de cima, o anel dos montes via-se por fora)
       if (t < PAREDES[1] - 0.15) {
         // de dentro, virado para o CINCO: a fresta em cima enche-se de luz, e a parede vai-se embora
         const u = t / (PAREDES[1] - 0.15);
@@ -365,7 +366,7 @@ export function* fazCasaAberta(cx: FinaisCtx, palco: Palco) {
         // (sobe do clarão do meio até caber a cruz inteira, direita como no caderno)
         const u = passa(s, 0, (DUR.abre - ALTO) * 0.85);
         m.opacity = 0.95;
-        if (corta) q.ar({ ...AR_AMANHECE, perto: 40, longe: 120, forca: 1.7 });
+        if (corta) q.ar({ ...AR_AMANHECE, perto: 40, longe: 120, forca: 2.1 });
         c.cam(q, V(0, entre(15, 36, u), -L / 2 + entre(L / 2 + 1.4, 0.5, u)), V(0, 0, entre(0, -L / 2, u)), 62, corta, 0.3);
         cx.camera.up.set(0, 0, -1);
       }

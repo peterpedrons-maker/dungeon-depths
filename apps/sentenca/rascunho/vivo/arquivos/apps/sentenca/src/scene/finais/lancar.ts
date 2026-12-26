@@ -136,8 +136,9 @@ const final: Final = function* (cx, palco) {
         P.ela.group.visible = P.giz.visible = false;
         naCasa();
         P.c.g.add(gemas.g);
+        gemas.g.visible = true;
         A.esconde(true);
-        q.ar({ ...AR.parede, paleta: usePalette(74) });
+        q.ar({ ...AR.parede, paleta: usePalette(74), contato: 0 });
       },
       quadro(q) {
         A.anda(q);
@@ -151,7 +152,7 @@ const final: Final = function* (cx, palco) {
       nome: 'ar',
       dur: DUR.ar,
       palco: true,
-      entra: () => N.entra(),
+      entra: () => (A.esconde(false), (gemas.g.visible = true), N.entra()),
       quadro: (q) => N.anda(q),
       sai: () => (N.sai(), gemas.g.removeFromParent()),
     },
@@ -201,6 +202,7 @@ const final: Final = function* (cx, palco) {
       quadro(q) {
         H.poe(99);
         H.vento(q.t + 70);
+        H.noSitio(0, 0);
         H.c.cam(q, V(-1.5, 1.7, 1 + 0.4 * q.u), V(0.5, 2.6, 12), 60);
       },
     },
@@ -218,6 +220,7 @@ const final: Final = function* (cx, palco) {
         const t = q.t;
         H.poe(99);
         H.vento(t + 80);
+        H.noSitio(ali.x, 0);
         const sobe = macio(limita((t - 7) / 3.4, 0, 1));
         H.c.cam(q, V(ali.x, ali.y + entre(0.95, 1.6, sobe), ali.z - 0.75), V(ali.x, ali.y, ali.z).lerp(V(ali.x - 1, 6, 40), sobe), entre(40, 46, sobe));
         q.veu(0xffffff, passa(t, DUR.folha - 1.4, DUR.folha - 0.2));
@@ -232,6 +235,8 @@ const final: Final = function* (cx, palco) {
   usePalette(74);
   const mao = yield* fazMaoJogador();
   const gemas = fazDadoGemas();
+  P.c.g.add(gemas.g); // (já aqui, para a placa o preparar antes de ele se ver)
+  gemas.g.visible = false;
   yield;
   const A = fazArremesso(P, mao, gemas);
   A.esconde(false);
@@ -281,9 +286,9 @@ const final: Final = function* (cx, palco) {
     ar: { ...AR.parede, forca: 0.34 },
     // (ela fica ao lado do dado: a imagem roda à volta dele, e ela passa de um canto ao outro sem nunca lhe ficar por trás)
     de: V(-1.35, MURETA + 1.6, 3.3),
-    ate: V(-0.95, MURETA + 1.75, 3.5),
+    ate: V(-1.12, MURETA + 1.75, 3.6),
     olha: V(-1.1, MURETA + 0.95, -0.3),
-    olha2: V(-0.95, MURETA + 1.42, -0.3),
+    olha2: V(-1.12, MURETA + 1.42, -0.3),
     fov: 58,
     perto: 1.35,
     luz: 3,

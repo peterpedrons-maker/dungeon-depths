@@ -28,8 +28,8 @@ export const CAP6 = DEMO ? false : CAP5 && Q.get('cap6') !== '0';
 export const CAP7 = DEMO ? false : CAP6 && Q.get('cap7') !== '0';"""),
 ])
 # os testes que comparam com o jogo de antes, ou que só querem as salas de um capítulo
-ed('tools/verify_colisao.mjs',[("${CAP5 || VOLTA5 ? '&cap5=1' : ''}${CAP6 ? '&cap6=1' : ''}${CAP7 ? '&cap7=1' : ''}${VOLTA6 ? '&cap6=1&ir=arquivo6' : ''}",
-  "${CAP5 || VOLTA5 || VOLTA6 ? '' : '&cap5=0'}${CAP6 || VOLTA6 ? '' : '&cap6=0'}${CAP7 ? '' : '&cap7=0'}${VOLTA6 ? '&ir=arquivo6' : ''}")])
+ed('tools/verify_colisao.mjs',[("${CAP5 || VOLTA5 ? '&cap5=1' : ''}${CAP6 ? '&cap6=1' : ''}${CAP7 ? '&cap7=1' : ''}${VOLTA6 ? '&cap6=1&ir=arquivo6' : ESCADA3 ? '&cap6=1&ir=escada3' : ''}",
+  "${CAP5 || VOLTA5 || VOLTA6 || ESCADA3 ? '' : '&cap5=0'}${CAP6 || VOLTA6 || ESCADA3 ? '' : '&cap6=0'}${CAP7 ? '' : '&cap7=0'}${VOLTA6 ? '&ir=arquivo6' : ESCADA3 ? '&ir=escada3' : ''}")])
 ed('tools/verify_c5_gema4_jogo.mjs',[("${chave ? 'cap5=1&' : ''}","${chave ? '' : 'cap5=0&'}")])
 ed('tools/verify_c6_gema4_jogo.mjs',[("await tira('ir=oarquivoalto&', skip)","await tira('cap6=0&ir=oarquivoalto&', skip)")])
 ed('tools/bake_mapa.mjs',[("'&cap5=1' : ''","'&cap5=1' : ''")])
