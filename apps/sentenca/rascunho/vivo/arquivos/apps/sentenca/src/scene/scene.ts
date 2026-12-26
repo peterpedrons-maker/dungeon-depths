@@ -1060,6 +1060,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     get palMix() { return palMix; }, set palMix(v) { palMix = v; },
     get semMao() { return devNoHud; }, set semMao(v) { devNoHud = v; },
     poeAr: () => (blendAtmosphere(0, true), shapeLight(), void (postMat.uniforms.uContato.value = arDaCena?.contato ?? 1), void (postMat.uniforms.uTraco.value = arDaCena?.traco ?? 1)),
+    rt,
     lutFor,
     renderer,
     get mode() { return mode; },

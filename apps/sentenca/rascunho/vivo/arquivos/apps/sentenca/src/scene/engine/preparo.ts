@@ -47,7 +47,6 @@ export function criaAquecedor(cx: Placa) {
   let atrasados: Frio[] = [];
   // (igual à imagem da sala, scene.ts `rt`: para a placa, desenhar para outro formato é outro programa, e o primeiro quadro de cada peça pagava-o outra vez)
   const alvo = new THREE.WebGLRenderTarget(16, 16, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, type: THREE.HalfFloatType, depthTexture: Object.assign(new THREE.DepthTexture(16, 16), { type: THREE.UnsignedIntType }) });
-  const olho = new THREE.PerspectiveCamera(75, 1.78, 0.15, 40);
   const cena = new THREE.Scene();
   const props = (cx.renderer as unknown as { properties: { get(o: unknown): { currentProgram?: { isReady(): boolean } } } }).properties;
   const pronto = (f: Frio) => performance.now() - f.desde > TARDE || matsDe(f.o).every((m) => compilados.has(m) && (props.get(m).currentProgram?.isReady() ?? true));
@@ -191,32 +190,6 @@ export function criaAquecedor(cx: Placa) {
       atrasados = atrasados.filter((f) => !parte.includes(f));
       mostra(parte, raiz);
       return true;
-    },
-    // O ENSAIO: um cenário inteiro desenhado uma vez às escondidas, já como vai aparecer (a neblina, a sombra), para o corte para ele não custar nada. `de` e `olha` no mundo
-    ensaia(raiz: THREE.Object3D, so: THREE.Object3D, de: THREE.Vector3, olha: THREE.Vector3) {
-      const era = [raiz.visible, ...raiz.children.map((o) => o.visible)];
-      raiz.visible = true;
-      for (const o of raiz.children) o.visible = o === so;
-      olho.position.copy(de);
-      olho.lookAt(olha);
-      olho.layers.mask = cx.camera.layers.mask;
-      olho.updateMatrixWorld();
-      comCena([], raiz, () => {
-        const sombras = cena.children.filter((l) => l.castShadow) as THREE.PointLight[];
-        const onde = sombras.map((l) => l.position.clone());
-        const forca = sombras.map((l) => l.intensity);
-        for (const l of sombras) l.position.copy(de), (l.intensity = 1), (l.shadow.needsUpdate = true);
-        cena.children = [...cena.children, raiz];
-        cx.renderer.shadowMap.needsUpdate = true;
-        try {
-          cx.renderer.render(cena, olho);
-        } catch {
-          /* (prepara-se na primeira vez que aparecer) */
-        }
-        sombras.forEach((l, k) => (l.position.copy(onde[k]), (l.intensity = forca[k]), (l.shadow.needsUpdate = true)));
-      });
-      raiz.visible = era[0];
-      raiz.children.forEach((o, k) => (o.visible = era[k + 1]));
     },
     faltam: () => atrasados.length,
     frio: (raiz: THREE.Object3D) =>

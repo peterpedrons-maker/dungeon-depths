@@ -1,6 +1,6 @@
-// O CADERNO QUE SE DOBRA EM CUBO (o final que não pede nada): a cruz das 21 gemas, no fundo do caderno (book/bookart.ts), sai da capa, dobra-se num cubo, racha e acende por dentro. E o cubo
-// grande, a rolar no escuro, até parar com o UM para cima. As faces são as da cruz: DOIS à frente, UM em cima, SEIS embaixo, TRÊS à esquerda, QUATRO à direita, CINCO atrás. O SEIS nunca se
-// mostra no cubo: enquanto ele rola para longe, essa face vai do lado que a câmera não vê; na última aresta, vira-se para o chão.
+// O CADERNO QUE SE DOBRA EM CUBO (o final que não pede nada): a cruz das 21 gemas, no fundo do caderno (book/bookart.ts), sai da capa, dobra-se num cubo e acende por dentro.
+// As faces são as da cruz: DOIS à frente, UM em cima, SEIS embaixo, TRÊS à esquerda, QUATRO à direita, CINCO atrás. O SEIS nunca se
+// mostra no cubo: é a primeira a recolher-se, e fica para baixo.
 import * as THREE from 'three';
 import { BOARD_H, BOARD_W, diaryLeatherArt, drawGemBoard, gemSocketPx } from '../../book/bookart';
 import { GEM_TOTAL } from '../../story/gems';
@@ -15,18 +15,13 @@ const LADO = 34; // o lado de uma face da cruz, em pixels da capa (bookart.ts)
 const [NX, NY] = [19, 18];
 const REDE: Record<number, [number, number]> = { 1: [1, 0], 3: [0, 1], 2: [1, 1], 4: [2, 1], 6: [1, 2], 5: [1, 3] };
 const face0 = (f: number) => (f * (f - 1)) / 2; // a primeira gema da face
-const RACHA = 1.4;
 const [LUME, TOM] = [1.15, 0.62]; // (o dado das gemas tem um lume próprio, e apanha menos a luz dos lugares: o vermelho é o mesmo em todos)
 
-interface Pele {
-  mat: THREE.MeshLambertMaterial;
-  racha: { value: number };
-}
-// a pele de cada face: o recorte da capa (couro, fio de ouro, furos), o brilho dos furos, e as rachas por onde sai a luz
-function peles(quadro: HTMLCanvasElement, racha: { value: number }, luz: { value: number }, sempre: { value: number }): Pele[] {
+// a pele de cada face: o recorte da capa (couro, fio de ouro, furos) e o brilho dos furos
+function peles(quadro: HTMLCanvasElement, luz: { value: number }, sempre: { value: number }): THREE.MeshLambertMaterial[] {
   return [1, 2, 3, 4, 5, 6].map((f) => {
     const [cx, cy] = REDE[f];
-    const E = 4; // (4 px do quadro por pixel da capa: a racha é mais fina que o couro)
+    const E = 4; // (4 px do quadro por pixel da capa: o furo fica redondo)
     const N = LADO * E;
     const c = document.createElement('canvas');
     const e = document.createElement('canvas');
@@ -37,21 +32,6 @@ function peles(quadro: HTMLCanvasElement, racha: { value: number }, luz: { value
     g.drawImage(quadro, NX + cx * LADO + 1, NY + cy * LADO + 1, LADO - 1, LADO - 1, 0, 0, N, N);
     h.fillStyle = '#000';
     h.fillRect(0, 0, N, N);
-    // as rachas: três raízes que saem de uma quina e se partem. O tom guarda a hora em que cada pedaço abre (o brilho acende-as por ordem)
-    const risco = (x: number, y: number, a: number, n: number, t: number, w: number) => {
-      for (let i = 0; i < n; i++) {
-        a += (acaso(i + f * 31, w * 7 + n) - 0.5) * 1.1;
-        x += Math.cos(a) * 2;
-        y += Math.sin(a) * 2;
-        const v = Math.round(255 * (1 - 0.75 * Math.min(1, t + i / 90)));
-        h.fillStyle = `rgb(${v},0,0)`;
-        h.fillRect(Math.round(x), Math.round(y), w, w);
-        if (acaso(i, f + n) < 0.05 && w > 1) risco(x, y, a + (acaso(i, 3) < 0.5 ? 0.9 : -0.9), Math.round(n * 0.45), t + i / 90, w - 1);
-      }
-    };
-    if (f === 1) (risco(2, 6, 0.9, 24, 0, 3), risco(N - 3, N - 9, 4.0, 20, 0.1, 3)); // (na face do UM só se partem as quinas: o que se vê é o ponto)
-    else (risco(2, N * acaso(f, 1), 0.2, 74, 0, 3), risco(N * acaso(f, 2), 2, 1.5, 60, 0.1, 3));
-    if (f > 1) risco(N - 3, N * (0.3 + 0.5 * acaso(f, 3)), 3.3, 46, 0.25, 2);
     // os furos (no verde): por eles sai a luz
     for (let k = 0; k < f; k++) {
       const p = gemSocketPx(face0(f) + k);
@@ -65,38 +45,37 @@ function peles(quadro: HTMLCanvasElement, racha: { value: number }, luz: { value
     const mat = new THREE.MeshLambertMaterial({ map: pxTex(c, false), emissive: 0xffffff, emissiveMap: pxTex(e, false) });
     mat.emissiveMap!.colorSpace = THREE.NoColorSpace;
     mat.onBeforeCompile = (sh) => {
-      sh.uniforms.uRacha = racha;
       sh.uniforms.uLuz = luz;
       sh.uniforms.uSempre = sempre;
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uRacha; uniform float uLuz; uniform float uSempre;').replace(
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLuz; uniform float uSempre;').replace(
         '#include <emissivemap_fragment>',
         `vec4 eT = texture2D(emissiveMap, vEmissiveMapUv);
-         float abre = step(0.1, eT.r) * smoothstep(1.0 - uRacha, 1.02 - uRacha, eT.r);
          float furo = step(0.5, eT.g);
-         diffuseColor.rgb *= (1.0 - abre) * (1.0 - furo * clamp(uLuz * 6.0, 0.0, 1.0));
-         totalEmissiveRadiance = vec3(1.0, 0.97, 0.86) * abre * 1.1 + mix(vec3(0.22, 0.77, 0.91), vec3(1.0, 0.98, 0.9) * 1.6, clamp(uLuz * 6.0, 0.0, 1.0)) * furo * (0.35 + 1.2 * uLuz) + diffuseColor.rgb * uSempre * (1.0 - abre);`,
+         diffuseColor.rgb *= (1.0 - furo * clamp(uLuz * 6.0, 0.0, 1.0));
+         totalEmissiveRadiance = mix(vec3(0.22, 0.77, 0.91), vec3(1.0, 0.98, 0.9) * 1.6, clamp(uLuz * 6.0, 0.0, 1.0)) * furo * (0.35 + 1.2 * uLuz) + diffuseColor.rgb * uSempre;`,
       );
     };
     mat.customProgramCacheKey = () => 'finais-pele';
-    return { mat, racha };
+    return mat;
   });
 }
 
-// ══ O DADO DAS GEMAS ══ o cubo já fechado, para a mão e para o ar: uma caixa de 1 m, com as faces da cruz (o UM em cima, o DOIS à frente, o SEIS embaixo). Inteiro (`racha` 0), a luz sai pelos furos
+// ══ O DADO DAS GEMAS ══ o cubo já fechado, para a mão e para o ar: uma caixa de 1 m, com as faces da cruz (o UM em cima, o DOIS à frente, o SEIS embaixo). A luz sai pelos furos
 export function fazDadoGemas() {
   const quadro = document.createElement('canvas');
   quadro.width = BOARD_W;
   quadro.height = BOARD_H;
   drawGemBoard(quadro.getContext('2d')!, GEM_TOTAL);
-  const racha = { value: 0 };
   const luz = { value: 1 };
-  const p = peles(quadro, racha, luz, { value: LUME }).map((x) => x.mat); // (um lume próprio: o vermelho lê-se em qualquer sala)
-  for (const m of p) m.color.setScalar(TOM);
+  const p = peles(quadro, luz, { value: LUME }); // (um lume próprio: o vermelho lê-se em qualquer sala)
+  // (num lugar de paleta parda, o couro puxa para o vermelho, para continuar a ser o mesmo dado)
+  const tom = (r = 1, v = 1, a = 1) => p.forEach((m) => m.color.setRGB(TOM * r, TOM * v, TOM * a));
+  tom();
   const g = new THREE.Group();
   const caixa = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), [p[3], p[2], p[0], p[5], p[1], p[4]]);
   caixa.castShadow = true;
   g.add(caixa);
-  return { g, caixa, racha, luz };
+  return { g, caixa, luz, tom };
 }
 
 // ══ O CADERNO E A DOBRA ══
@@ -156,20 +135,18 @@ export function* fazCadernoCubo(palco: Palco) {
     p.add(new THREE.Mesh(new THREE.PlaneGeometry(W - 0.04, H - 0.04).translate(W / 2, 0, 0), escrita(pD)));
     // (o verso da folha: a página da esquerda)
     p.add(new THREE.Mesh(new THREE.PlaneGeometry(W - 0.04, H - 0.04).rotateY(Math.PI).translate(W / 2, 0, -0.002), escrita(pE)));
-    void i;
     livro.add(p);
     return p;
   });
 
   yield;
   // a cruz: as faces penduradas umas nas outras pelas dobradiças
-  const racha = { value: 0 };
   const acesa = { value: 0 };
   const lume = { value: 0 };
-  const pele = peles(quadro, racha, acesa, lume);
+  const pele = peles(quadro, acesa, lume);
   const S = LADO * U;
   const E = 0.026;
-  const placa = (f: number) => new THREE.Mesh(new THREE.BoxGeometry(S * 0.995, S * 0.995, E).translate(0, 0, -E / 2), [couro, couro, couro, couro, pele[f - 1].mat, couro]);
+  const placa = (f: number) => new THREE.Mesh(new THREE.BoxGeometry(S * 0.995, S * 0.995, E).translate(0, 0, -E / 2), [couro, couro, couro, couro, pele[f - 1], couro]);
   const cruz = new THREE.Group();
   const centro = V((REDE[2][0] + 0.5) * S + NX * U - W / 2, H / 2 - NY * U - (REDE[2][1] + 0.5) * S, 0.006);
   g.add(cruz);
@@ -212,8 +189,8 @@ export function* fazCadernoCubo(palco: Palco) {
   const HP = Math.PI / 2;
   const meio = V();
   const orig = V();
-  // `o` 0..1 abre o livro; `v` 0..1 vira as folhas; `sai` 0..1 a cruz sai da capa; `d` os cinco graus da dobra; `r` a racha; `l` a luz de dentro
-  const poe = (o: { o: number; v: number; sai: number; d: number; r: number; l: number; t: number }) => {
+  // `o` 0..1 abre o livro; `v` 0..1 vira as folhas; `sai` 0..1 a cruz sai da capa; `d` os cinco graus da dobra; `l` a luz de dentro
+  const poe = (o: { o: number; v: number; sai: number; d: number; l: number; t: number }) => {
     lombo.rotation.y = -Math.PI * 0.97 * o.o;
     lombo.position.z = 0.01 + 0.1 * Math.sin(Math.PI * o.o);
     folhas.forEach((p, i) => (p.rotation.y = -Math.PI * 0.96 * macio(limita(o.v * 1.7 - (2 - i) * 0.35, 0, 1))));
@@ -231,7 +208,6 @@ export function* fazCadernoCubo(palco: Palco) {
     // (o cubo gira em volta do meio dele, e não da face da frente)
     const g1 = passa(o.d, 0.5, 1);
     cruz.rotation.set(0.42 * g1 + 0.03 * Math.sin(o.t * 0.9), -0.5 * g1 - 0.12 * o.l, 0.02 * Math.sin(o.t * 0.7));
-    racha.value = o.r * RACHA;
     acesa.value = o.l;
     for (const { s } of raios) (s.material.opacity = 0.18 * Math.min(1, o.o * 1.2) * (o.sai > 0.002 ? 1 : 0) * Math.max(0, 1 - o.d * 6));
     dentro.position.copy(cruz.position).add(V(0, 0, -S * 0.4));
@@ -249,11 +225,11 @@ export function* fazCadernoCubo(palco: Palco) {
     abre(q: Quadro) {
       const t = q.t;
       lume.value = 0;
-      for (const m of pele) m.mat.color.setScalar(1);
+      for (const m of pele) m.color.setScalar(1);
       livro.visible = true;
       livro.position.set(0, 0, 0);
       const o = macio(limita((t - 0.3) / 1.5, 0, 1));
-      poe({ o, v: limita((t - 0.9) / 1.5, 0, 1), sai: 0.16 * macio(limita((t - 3.0) / 1.7, 0, 1)), d: 0, r: 0, l: 0, t });
+      poe({ o, v: limita((t - 0.9) / 1.5, 0, 1), sai: 0.16 * macio(limita((t - 3.0) / 1.7, 0, 1)), d: 0, l: 0, t });
       c.cam(q, V(entre(-0.55, 0.1, o), 0.18 + 0.1 * Math.sin(t * 0.3), entre(3.3, 2.75, macio(q.u))), V(entre(-0.3, 0, o), 0, 0), 40, q.t === 0, 1.4);
     },
     // (`fim`: o segundo em que o cubo está como o dado que vai para a mão: a mesma pose, a mesma distância, a mesma lente)
@@ -264,13 +240,13 @@ export function* fazCadernoCubo(palco: Palco) {
       livro.position.set(0, 0, -2.6 * macio(limita((t - 0.4) / 2.0, 0, 1))); // (o livro fica para trás, no escuro)
       const d = limita((t - 1.0) / 3.0, 0, 1);
       const l = 0.75 * macio(limita((t - 3.4) / 1.4, 0, 1));
-      poe({ o: 1, v: 1, sai: entre(0.16, 1, s), d, r: 0, l, t: t + 5 });
+      poe({ o: 1, v: 1, sai: entre(0.16, 1, s), d, l, t: t + 5 });
       const perto = macio(limita((t - 2.6) / (fim.t - 2.6), 0, 1));
       cruz.rotation.set(entre(cruz.rotation.x, fim.giro.x, perto), entre(cruz.rotation.y, fim.giro.y, perto), cruz.rotation.z * (1 - perto));
       // (acaba igual ao dado que vai para a mão: o lume dele, sem o clarão, e o resto no escuro)
       const igual = passa(t, fim.t - 0.75, fim.t - 0.05);
       lume.value = LUME * igual;
-      for (const m of pele) m.mat.color.setScalar(entre(1, TOM, igual));
+      for (const m of pele) m.color.setScalar(entre(1, TOM, igual));
       dentro.material.opacity *= 1 - igual;
       L3.intensity *= 1 - 0.7 * igual;
       cruz.updateWorldMatrix(true, false);

@@ -44,6 +44,7 @@ export interface FinaisCtx {
   palMix: { de: number; para: number; k: number } | null;
   semMao: boolean;
   readonly poeAr: () => void; // aplica o ar JÁ (o corte e a cor no mesmo quadro)
+  readonly rt: THREE.WebGLRenderTarget; // a imagem da sala, antes do pós-processo
   readonly lutFor: (ch: number) => THREE.Data3DTexture;
   readonly renderer: THREE.WebGLRenderer;
   readonly mode: string;
@@ -144,7 +145,7 @@ export function createFinais(cx: FinaisCtx) {
       l.pai.updateWorldMatrix(true, false);
       l.m.pos.copy(l.e.pos).applyMatrix4(l.pai.matrixWorld);
       l.m.jit.copy(l.e.jit);
-      [l.m.color, l.m.intensity, l.m.range, l.m.shadow, l.m.ouve, l.m.sombraDe, l.m.sombraAte] = [l.e.color, l.e.intensity, l.e.range, l.e.shadow, l.e.ouve, l.e.sombraDe, l.e.sombraAte];
+      [l.m.color, l.m.intensity, l.m.range, l.m.shadow, l.m.ouve, l.m.sombraDe] = [l.e.color, l.e.intensity, l.e.range, l.e.shadow, l.e.ouve, l.e.sombraDe];
       l.m.mexe = true; // (nas cenas alguém se mexe sempre: a sombra é refeita no rodízio)
       vistas.push(l.m);
     }
@@ -177,8 +178,31 @@ export function createFinais(cx: FinaisCtx) {
       paleta: (n) => cx.renderer.initTexture(cx.lutFor(n)),
       ensaia(c, de, olha) {
         if (obra?.pressa) return;
-        const no = (v: THREE.Vector3) => v.clone().add(c.g.position).add(LONGE);
-        aq.ensaia(grupo, c.g, no(de), no(olha));
+        // como há de aparecer: a mesma cena, a mesma câmera, a mesma imagem (o quadro que vem a seguir desenha-se por cima, ninguém o vê), e as sombras também
+        const [K, R] = [cx.camera, cx.renderer];
+        const era = { f: K.fov, p: K.position.clone(), q: K.quaternion.clone(), v: grupo.visible, cs: grupo.children.map((o) => o.visible) };
+        grupo.visible = true;
+        for (const o of grupo.children) o.visible = o === c.g;
+        K.position.copy(de).add(c.g.position).add(LONGE);
+        K.fov = 125; // (o que está em volta também: a câmera anda e roda)
+        K.updateProjectionMatrix();
+        K.lookAt(olha.clone().add(c.g.position).add(LONGE));
+        for (const o of cx.scene.children) if ((o as THREE.PointLight).isPointLight && o.castShadow) (o as THREE.PointLight).shadow.needsUpdate = true;
+        R.shadowMap.needsUpdate = true;
+        R.setRenderTarget(cx.rt);
+        try {
+          R.render(cx.scene, K);
+        } catch {
+          /* (prepara-se na primeira vez que aparecer) */
+        }
+        R.setRenderTarget(null);
+        K.fov = era.f;
+        K.updateProjectionMatrix();
+        K.position.copy(era.p);
+        K.quaternion.copy(era.q);
+        grupo.visible = era.v;
+        grupo.children.forEach((o, k) => (o.visible = era.cs[k]));
+        corte = true; // (as sombras eram as do outro cenário: refazem-se já)
       },
       grupo,
       O: LONGE.clone(),

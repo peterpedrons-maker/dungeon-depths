@@ -58,7 +58,6 @@ const RAMOS: Braco[] = BRACOS.flatMap((b, i) =>
 );
 // a trinca numa superfície: `leva` põe um ponto do desenho no lugar; o escuro da fenda, e a luz que há de vir por ela. `ate(k)`: 0..2, até que hora já abriu
 function fazTrinca(leva: (u: number, v: number) => THREE.Vector3, larg: number, nz: THREE.Vector3) {
-  const tiras: { h: number; a: number }[] = [];
   const pos: [number[], number[]] = [[], []];
   const segs: { h: number; i: number }[] = [];
   const quad = (a: THREE.Vector3, b: THREE.Vector3, wa: number, wb: number) => {
@@ -69,7 +68,6 @@ function fazTrinca(leva: (u: number, v: number) => THREE.Vector3, larg: number, 
       for (const [c, w] of [[a, p], [a, -p], [b, q], [b, q], [a, -p], [b, -q]] as [THREE.Vector3, number][]) pos[k].push(c.x + l.x * w + sobe.x, c.y + l.y * w + sobe.y, c.z + l.z * w + sobe.z);
     });
   };
-  void tiras;
   const todos = [...BRACOS.map((b) => ({ ...b, w: 1 })), ...RAMOS.map((b) => ({ ...b, w: 0.6 }))];
   for (const b of todos)
     for (let k = 0; k + 1 < b.p.length; k++) {
@@ -291,11 +289,10 @@ export function fazQueda(palco: Palco, P: LugarParede, gemas: ReturnType<typeof 
   // onde a câmera acaba: o UM lê-se, e a sombra dele
   const FIM = { p: V(0.62, 1.18, 3.42), o: V(0.1, 0.14, 2.12), fov: 40 };
   const parada = (q: Quadro, corta: boolean) => c.cam(q, FIM.p, FIM.o, FIM.fov, corta, 0);
-  const luzes = (t: number) => {
+  const luzes = () => {
     foco.pos.set(D.position.x + 0.9, 1.9, Z + 1.3);
     foco.intensity = 3;
     fenda.intensity = doDado.intensity = 0;
-    void t;
   };
   const entra = () => {
     c.mostra();
@@ -328,7 +325,7 @@ export function fazQueda(palco: Palco, P: LugarParede, gemas: ReturnType<typeof 
       poeDado(t);
       poeGiz(t);
       poePo(t);
-      luzes(t);
+      luzes();
       const k = macio(limita((t - 1.2) / (PAROU - 1.25), 0, 1));
       const tr = 0.045 * tremor(t);
       if (t >= PAROU) return parada(q, q.t === 0); // (o único momento parado do filme)
@@ -340,7 +337,7 @@ export function fazQueda(palco: Palco, P: LugarParede, gemas: ReturnType<typeof 
       poeDado(PAROU);
       poeGiz(9);
       poePo(9);
-      luzes(9);
+      luzes();
       parada(q, q.t === 0);
     },
     trinca(q: Quadro) {
@@ -348,7 +345,7 @@ export function fazQueda(palco: Palco, P: LugarParede, gemas: ReturnType<typeof 
       poeDado(PAROU);
       poeGiz(9);
       poePo(9);
-      luzes(9);
+      luzes();
       const cm = (de: number) => t >= de && t - q.dt < de;
       // no dado: a primeira do UM para fora; depois as outras, e a luz
       noDado.ate(1.02 * passa(t, H.t1, H.t1 + 0.75) + 1.1 * passa(t, H.t2, H.t2 + 0.6), 0.25 * clara(t, H.t1 + 0.5) + 0.75 * clara(t, H.t2 + 0.1));

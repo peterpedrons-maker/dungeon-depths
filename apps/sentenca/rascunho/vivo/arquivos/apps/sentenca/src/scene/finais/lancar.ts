@@ -84,13 +84,12 @@ const final: Final = function* (cx, palco) {
       nome: 'salta',
       dur: DUR.salta,
       palco: true,
-      entra(q) {
+      entra() {
         P.c.mostra();
-        dado.g.visible = true;
+        naCasa(); // (o preparo dos planos de lá de fora pode já o ter levado)
         dado.pedra(0);
         dado.brilho(1.5);
         falou = 0;
-        void q;
       },
       quadro(q) {
         const t = q.t;
@@ -313,7 +312,7 @@ const final: Final = function* (cx, palco) {
   const salas: Cena[] = [];
   const N = fazNoAr(cx, palco, gemas, lugares);
   const noAr = (n: number, l: Lugar) => {
-    palco.acende(N.alumia(l), l.c.g);
+    palco.acende([N.alumia(l)], l.c.g);
     lugares[n] = l;
   };
   const larga = V();
@@ -398,7 +397,12 @@ const final: Final = function* (cx, palco) {
   const ensaia = (n: number) => {
     const l = lugares[n]!;
     palco.paleta(paletaComDado(l.ar.paleta));
+    const era = { pai: gemas.g.parent, v: gemas.g.visible };
+    l.c.g.add(gemas.g); // (com o dado: em cada lugar a luz é outra, e o programa dele também)
+    gemas.g.visible = true;
     palco.ensaia(l.c, l.de, l.olha);
+    gemas.g.visible = era.v;
+    era.pai?.add(gemas.g);
   };
   yield 5;
   for (const n of [74, 75, 76]) (palco.paleta(usePalette(n)), yield);
@@ -417,9 +421,9 @@ const final: Final = function* (cx, palco) {
   yield;
   // no aparelho fraco são duas salas: a primeira vê-se de dois sítios, e a cena dura o mesmo
   const S = [
-    { n: 1, faz: buildRespiro4, de: V(0.6, 3.6, -2.4), ate: V(0.4, 4.2, -3.0), olha: V(2.6, 6.2, -7.6), forca: 1, sombra: undefined, que: ['papel', 'livro', 'papel'] as const },
-    { n: 2, faz: buildC2BalancaGrande, de: V(0, 6, 0), ate: V(0, 6.6, -1), olha: V(0, 5.4, -8), forca: 1.1, sombra: { luz: 190, a: 7.5, corpo: 11 }, que: ['peso', 'peso', 'papel'] as const },
-    { n: 3, faz: buildC4OsQueFicaram, de: V(2.8, 7.4, -55), ate: V(2.4, 8, -53.6), olha: V(2.2, 5.6, -46), forca: 1.7, sombra: { luz: 150, a: 7, corpo: 10.2 }, que: ['papel', 'livro'] as const },
+    { n: 1, faz: buildRespiro4, de: V(0.6, 3.6, -2.4), ate: V(0.4, 4.2, -3.0), olha: V(2.6, 6.2, -7.6), forca: 1, que: ['papel', 'livro', 'papel'] as const },
+    { n: 2, faz: buildC2BalancaGrande, de: V(0, 6, 0), ate: V(0, 6.6, -1), olha: V(0, 5.4, -8), forca: 1.1, que: ['peso', 'peso', 'papel'] as const },
+    { n: 3, faz: buildC4OsQueFicaram, de: V(2.8, 7.4, -55), ate: V(2.4, 8, -53.6), olha: V(2.2, 5.6, -46), forca: 1.7, que: ['papel', 'livro'] as const },
   ];
   const duas = fraco();
   for (const s of S) {
@@ -431,21 +435,19 @@ const final: Final = function* (cx, palco) {
     const soltas = fazSoltas(c, de, eixo, { que: [...s.que], n: duas ? 9 : 16, r0: 1.3, r1: 3.4, longe: [2.4, 8], semente: s.n * 11 });
     // (na cidade, os ecos também largam o chão)
     const ecos = s.n === 3 ? fazEcosSoltos(c, [[-1.0, 6.2, -49.8, 0.4], [5.4, 7.4, -49, -0.7], [3.6, 4.4, -48.4, 2.6], [0.2, 9.4, -47.6, 1.4]]) : null;
-    noAr(s.n, { c, ar, de, ate, olha, sombra: s.sombra, anda: (q, t) => (soltas(t), ecos?.(q.t, t)) });
+    noAr(s.n, { c, ar, de, ate, olha, veste: s.n === 3 ? [1.35, 0.72, 0.62] : undefined, anda: (q, t) => (soltas(t), ecos?.(q.t, t)) });
     if (duas && s.n === 1) noAr(2, { c, ar, de: V(-0.6, 4.6, -4.4), ate: V(-0.2, 4.4, -3.6), olha: V(-3.4, 3.0, 0.6), anda: (_q, t) => soltas(t + 3) });
     yield 5;
     ensaia(s.n);
     yield;
   }
-  if (import.meta.env.DEV) (window as unknown as { __ar?: unknown }).__ar = { lugares, THREE }; // (só na oficina: escolher de onde se vê cada sala)
   yield 6;
   const Q = fazQueda(palco, P, gemas, dado, vaga);
   Q.some();
   yield 9;
   const H = yield* fazCasaAberta(cx, palco);
   yield 10;
-  const F = fazLaFora(H, dado, papelDela());
-  F.esconde();
+  const F = fazLaFora(H, dado, papelDela(), () => cx.rt.height < 230);
   palco.acende([F.lume], H.c.g);
   yield 12;
 };

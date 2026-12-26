@@ -34,7 +34,7 @@ export const SOL = V(-4.5, 11.5, 36);
 export const ALI = V(-1.2, encosta(-1.2, 13.2) + 0.04, 13.2);
 export const TRILHO = new THREE.CatmullRomCurve3([V(-0.75, 0, 13.75), V(-0.2, 0, 15.6), V(-1.6, 0, 18.4), V(-3.4, 0, 21.4), V(-2.9, 0, 24.4), V(-3.1, 0, 26.6)], false, 'centripetal');
 const PASSOS = TRILHO.getSpacedPoints(60);
-const pisado = (x: number, z: number, f = 0.42) => (z > 12 && Math.hypot(x - ALI.x, z - ALI.z) < 1.15) || (z > 13 && PASSOS.some((p) => Math.hypot(p.x - x, p.z - z) < f));
+const pisado = (x: number, z: number, f = 0.42) => (z > 12 && Math.hypot(x - ALI.x, z - ALI.z) < 0.8) || (z > 13 && PASSOS.some((p) => Math.hypot(p.x - x, p.z - z) < f));
 const TONS = ['#1d3230', '#2a483e', '#3d624a', '#5a7f56', '#5a7f56', '#85a068'];
 
 function ceu() {
@@ -285,10 +285,9 @@ export function* fazCasaAberta(cx: FinaisCtx, palco: Palco) {
   yield;
   // ── a luz: o sol, rente à encosta; o que o céu devolve; e a do meio (a do dado que se partiu), que de cima cobre o chão ──
   const sol = c.kit.light(SOL.x, SOL.y, SOL.z, 0xffd8a8, 0);
-  sol.range = 400;
+  sol.range = 150;
   sol.shadow = true;
   sol.sombraDe = 4;
-  sol.sombraAte = 70;
   const cimaL = c.kit.light(0, 5, 0, 0xbcc8f0, 0);
   cimaL.range = 18;
   const meioL = c.kit.light(0, 2.2, 0, 0xfff2d8, 0);
@@ -341,7 +340,6 @@ export function* fazCasaAberta(cx: FinaisCtx, palco: Palco) {
     // (de cima, o sol está mais longe e mais forte: a cruz inteira apanha a mesma luz)
     const cima = t >= ALTO && t < 50;
     sol.pos.copy(SOL).multiplyScalar(cima ? 1.7 : 1);
-    sol.sombraAte = cima ? 110 : 70;
     sol.intensity = cima ? 34000 : 5200 * (0.75 + 0.25 * passa(a5, 0.05, 1.2));
     cimaL.intensity = 16 * passa(t, PAREDES[2], PAREDES[2] + TOMBA);
     raios.poe(a5, t);

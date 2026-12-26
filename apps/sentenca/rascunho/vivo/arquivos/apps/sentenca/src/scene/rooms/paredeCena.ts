@@ -414,8 +414,8 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
   const PAUSA = 0.9; // (s) ao fechar a lousa, «Gravar» só vem depois disto: a tecla que a fecha (E) e o botão («Voltar») são os mesmos que gravam, e dois toques seguidos davam um final
   let fechou = PAUSA;
   const gravar: Interactable = {
-    pos: V(0, 1.3, Z),
-    r: 4.5,
+    pos: V(0, 1.3, Z), // (sempre o pedaço de parede à frente dele: escreve-se nela de ponta a ponta)
+    r: 3.5,
     depois: true,
     label: GRAVAR,
     enabled: () => fase === 'livre' && aberta < 0 && fechou >= PAUSA && pend && !ctx.chalk.riscando, // (com o giz ou com o dado na mão, haja o que houver escrito)
@@ -542,6 +542,7 @@ export function cenaParede(kit: Kit, ctx: Ctx, C: ParedeLugar) {
     naSala = aqui;
     if (!aqui) return;
     fechou += dt;
+    gravar.pos.x = Math.max(C.x0, Math.min(C.x1, ctx.player.pos.x));
     mao.update(dt); // (também com ele a escrever: a mão que já vem a caminho)
     const para = ctx.paused() && !pensa && fase !== 'mao' && aberta < 0;
     aros.forEach((m, i) => {

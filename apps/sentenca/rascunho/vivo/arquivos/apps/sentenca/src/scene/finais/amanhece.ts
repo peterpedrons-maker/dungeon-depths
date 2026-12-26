@@ -121,7 +121,8 @@ function pegadas() {
   return g;
 }
 
-export function fazLaFora(H: Casa, dado: Dado, papel: THREE.Texture) {
+// (`miudo`: a tela tem poucas linhas, e a folha lê-se de mais perto)
+export function fazLaFora(H: Casa, dado: Dado, papel: THREE.Texture, miudo: () => boolean) {
   const g = new THREE.Group();
   H.c.g.add(g);
   const manto = mantoDobrado();
@@ -224,7 +225,7 @@ export function fazLaFora(H: Casa, dado: Dado, papel: THREE.Texture) {
       p.y = encosta(p.x, p.z) + entre(0, 0.75, passa(no, 0.6, 1));
       const alvo = chao.lerp(p, passa(s, 0, 0.35));
       const perto = passa(t, PESSOA, DUR.folha);
-      H.c.cam(q, V(olho.x + 0.04 * le, ALI.y + entre(1.12, 1.62, macio(limita((t - 6.4) / 2.6, 0, 1))), olho.z + 0.35 * passa(t, 9.6, 15)), alvo, entre(entre(48, 24, le), entre(36, 27, perto), passa(s, 0, 0.8)), t === 0, 0.7);
+      H.c.cam(q, V(olho.x + 0.04 * le, ALI.y + entre(1.12, 1.62, macio(limita((t - 6.4) / 2.6, 0, 1))), olho.z + 0.35 * passa(t, 9.6, 15)), alvo, entre(entre(48, miudo() ? 17 : 22, le), entre(36, 27, perto), passa(s, 0, 0.8)), t === 0, 0.7);
       q.veu(0xffffff, Math.pow(passa(t, DUR.folha - 2.6, DUR.folha - 0.15), 1.5));
     },
     esconde: () => dado.g.removeFromParent(),
