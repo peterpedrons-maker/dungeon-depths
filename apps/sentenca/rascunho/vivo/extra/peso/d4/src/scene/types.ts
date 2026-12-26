@@ -480,7 +480,7 @@ export interface Room {
   // (docs/cap6/peso.md) a saída desta sala não é uma porta comum: `boca` = a boca dela é mais larga que uma porta (só a entrada da seguinte corta a vista); `varanda` = o
   // caminho até a seguinte é aberto dos lados, e quem está nele vê as vizinhas sem ser por porta nenhuma: ali nada se corta (engine/corteporta.ts)
   saidaLarga?: 'boca' | 'varanda';
-  // antes do capítulo 5: as vizinhas (pelo nome) de que, estando nesta sala, só se desenha o que a porta deixa ver (do 5 em diante são todas)
+  // antes do capítulo 4: as vizinhas (pelo nome) de que, estando nesta sala, só se desenha o que a porta deixa ver (do 4 em diante são todas)
   cortaVizinhas?: string[];
   // (DESIGN.md §136) a entrada desta sala NÃO vem da porta da sala anterior na lista: vem por uma das `links` (o Arquivo Alto, que se entra pela
   // porta alta da Biblioteca, depois da s9). O motor não faz o corredor da fila entre as duas, nem a passagem, nem o caminho no mapa

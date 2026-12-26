@@ -17,11 +17,11 @@ try {
   const t0 = Date.now();
   await pg.goto('http://127.0.0.1:5346/?cap7=1&ir=paredelisa&titulo=0&intro=0&splash=0&lang=pt', { timeout: 180000 });
   await pg.waitForFunction(() => window.__mdd?.fim && window.__mdd.state?.(), null, { timeout: 180000 });
-  await pg.waitForTimeout(4000);
+  await pg.waitForFunction(() => window.__mdd.fimPreparo?.()?.acabou, null, { timeout: 900000 });
   console.log('jogo', Date.now() - t0);
   for (const f of ps) {
     const [fim, modo] = f.split(':');
-    await pg.evaluate((f) => { window.__v = []; void window.__mdd.fim(f); }, fim);
+    await pg.evaluate((f) => { window.__v = []; void window.__mdd.fimJa(f); }, fim);
     let ult = '', pulou = false; const t1 = Date.now();
     while (Date.now() - t1 < 420000) {
       await pg.waitForTimeout(400);

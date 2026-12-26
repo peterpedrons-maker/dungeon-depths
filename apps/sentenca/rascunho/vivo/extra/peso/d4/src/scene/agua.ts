@@ -217,13 +217,13 @@ export class Espelho {
     P[6] = this.clip.y;
     P[10] = this.clip.z + 1 - 0.003;
     P[14] = this.clip.w;
+    if (!corteDoReflexo.antes(cam, this.malhas, this.p.y)) return; // (nada dela à vista: fica o reflexo falso, que ninguém vê)
     for (const x of this.malhas) x.visible = false;
     const sh = renderer.shadowMap.autoUpdate;
     renderer.shadowMap.autoUpdate = false;
     renderer.setRenderTarget(this.rt);
     renderer.state.buffers.depth.setMask(true);
     renderer.clear();
-    corteDoReflexo.antes(cam, m, this.p.y);
     renderer.render(scene, cam);
     corteDoReflexo.volta();
     renderer.shadowMap.autoUpdate = sh;
@@ -817,6 +817,7 @@ export function superficie(kit: Pick<Kit, 'group'>, o: SuperficieOpts): Superfic
   if (CENA) {
     mat.uniforms.tCor.value = mat.uniforms.tFun.value = noiseTex();
   }
+  if (so) mesh.userData.fica = () => mat.uniforms.uHasCube.value < 1; // (a foto dela ainda por tirar ou a aparecer: engine/corteporta.ts não a corta)
   if (esp || so || CENA)
     mesh.onBeforeRender = (renderer, scene, camera) => {
       // (dentro do reflexo ou da foto de outra superfície, não: um de cada vez)
