@@ -916,3 +916,62 @@ Com `cap6`, e só com ele, a fresta da s1 alarga para 1,9 × 7 m a partir do ch�
   da frase, depois dela e depois de ele ir. O mais perto que os dois corpos ficam: 0,58 m. **As duas, no toque e no controle** (`verify_c6_maos.mjs --sala 'Passo Curto'`, simulados), de ponta a ponta; no toque, o caderno
   fechou-se pelo gancho do teste, e não com o dedo. A colisão das duas, sem buraco.
 - **O motor do ENTÃO e o do NÃO**, depois de aprenderem o corte: `verify_entao_jogo.mjs`, `verify_nao_jogo.mjs` e uma sala do capítulo 5 (`verify_c5_jogo.mjs --sala ferrugem`).
+
+## 18. Gema 4 · o segredo de volta em «O Arquivo Alto» (cap. 2, s10) · faixa 4 · `tools/verify_c6_gema4.mjs`
+
+O projeto e o porquê: `docs/cap6/gema4.md`. A regra pura: `src/scene/arquivoVoltaRegra.js`; as peças: `src/scene/rooms/c2arquivoVolta.ts`; a sala: `c2arquivo.ts` (só os encaixes). Link: `?cap6=1&ir=arquivo6`.
+
+### 18.1 Quando acorda
+Com `?cap6=1` e o NÃO no dado, a volta é construída; só acorda com a s10 resolvida e ele fora da sala. Sem a chave, ou sem o NÃO, a sala é a publicada: `verify_c6_gema4_jogo.mjs --so igual` compara peça por peça (malhas, cores, caixas,
+retângulos, interações), por resolver e resolvida. `verify_c2_arquivo.mjs` passa sem mudar uma linha.
+
+### 18.2 A regra
+- Um **descanso** é o dado parado na balança: o de Peso num prato, ou o de NÃO cravado numa tábua (que então não pesa nem conta, e não é cinza).
+- Só conta com **cinza nova** desde o último que contou. Cada um desce a laje um de quatro entalhes, certo ou errado.
+- No quarto, a Casa julga os quatro: em cada um, os pratos iguais e exatamente duas verdades de pé. O CRIME riscado nunca vale: a lisa confirma quanto ele pesa.
+- Errado: a recusa, as doze de pé, a laje em cima. Sair a meio: o mesmo, sem recusa. **A porta da s10 e a s10 resolvida nunca se desfazem.**
+- Certo: a janela da laje fica à frente do nicho, e nele há uma tábua de BOATO, que se risca ou se queima. Atrás, a gema.
+- O dado do NÃO quica na lei, na lisa, na tábua mais velha e nos rótulos das estantes.
+
+### 18.3 As medidas
+| | |
+|---|---|
+| forma da solução | uma só; 9 filas de cinza, com tábuas equivalentes |
+| sem o NÃO | um descanso certo em toda a sala: faltam três |
+| equilibra os quatro e não lê a lei | 1 em 377 041; queimando sempre o mínimo, 496 800 filas antes da primeira certa |
+| lê a lei e não prevê | 1 em 480; queimando sempre o mínimo, 1 em 17 |
+| já sabe que o fim é a resposta velha, e só equilibra | 1 em 10, uns 10 min (**fora da L1; aceite pelo Pedro**) |
+| a armadilha | 240 descansos certos com três em cinza; só 12 deixam chegar ao quarto |
+
+### 18.4 O que liga a balança à laje
+A laje está nas costas da estela, mas a **cabeça dela passa por cima**: da balança vêem-se 99 cm no alto, depois 75, 51, 27 e 3. Cada entalhe tem o baque da pedra e um tremor curto.
+
+### 18.5 Quem só passa
+Logo à entrada, a porta da s10 está aberta e clara, à esquerda, com as lamparinas acesas. As doze de pé leem-se com ela à vista.
+
+### 18.6 Salvar
+O marco `arquivo6` guarda a aceitação: quem salvar antes de apanhar a gema encontra a laje em baixo. A tábua do nicho volta a estar lá, e tira-se outra vez. Com a gema apanhada ficam as seis cinzas da resposta velha e o nicho vazio.
+Os descansos a meio não se guardam.
+
+### 18.7 O que a arte não pode mudar
+- A cabeça da laje acima da estela, clara contra a viga do teto: é o que se vê da balança.
+- A janela da laje e o nicho a 1,4 m do chão; os quatro entalhes nos trilhos.
+- Nenhuma luz no nicho enquanto a tábua o tapa: a gema só brilha depois.
+- A porta aberta à vista da entrada. A vaga vazia e a folha p23 ficam como estão.
+
+### 18.8 O caminho de volta
+Andado com a tecla W, a passo (`verify_c6_gema4_jogo.mjs --so caminho`; tempo do jogo, sem se enganar no caminho; a correr é menos):
+
+| trecho | tempo |
+|---|---|
+| da s12 à s5, para trás: as sete portas passam-se, os degraus também | 37 s |
+| da s5 à cabine da Biblioteca (o elevador da cidade incluído) | 32 s |
+| a viagem na cabine | 10 a 18 s |
+| da Biblioteca ao Arquivo, pela porta nova e pela gaiola da s9 | 33 s |
+| **desde a s5; desde a s12** | **1 min 20 s; 2 min** |
+
+**Pendente: a porta nova do Átrio está fechada para quem chega pela cabine.** Só abre a quem vem do lado da s9, e não se guarda; a cabine monta a metade de novo. O último trecho mediu-se abrindo-a com `__bibNova`.
+Com ela fechada, vai-se a pé pelo capítulo 1 e pelo 2: 23 salas, 708 m em linha reta, 2,8 min no mínimo, por conta e não andado. O conserto é na Biblioteca, sala publicada, e espera autorização.
+
+**Também pendente, e já no jogo publicado:** as paredes das alas da Biblioteca (`biblioteca.ts`, a linha dos `[x0, z1, x1, z1 + 2]`) não têm altura e barram a passarela de cima. Da passarela não se volta à s9, e a porta alta do Arquivo
+só se passa pelo lado do fundo. Quem apanhou a gema não volta por onde veio. Na mesma passarela, a estante do giz deixa 66 cm para um corpo de 60.

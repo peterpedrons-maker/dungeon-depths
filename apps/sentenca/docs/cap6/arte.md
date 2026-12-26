@@ -436,8 +436,39 @@ Código: `c6brancoArte.ts` (as duas). Os blocos `SALA`, a cena, os textos e as c
 
 Na s14, uns 100 são da s15 em forma simples, que se desenha pela porta aberta; sozinha, ficava entre 25 e 55.
 - **O aro** solta-se da parede por uma sombra feita na conta do material (no celular não há a de contato do motor). A parede da entrada e a soleira da saída têm uma folha por cima, 3 a 5 mm à frente: pelas emendas com o corredor viam-se pontos escuros.
-- **Por ver num aparelho:** com a s15 aberta, a parede escrita dela (`c6parede.ts`) deixa às vezes um a três pixels escuros por cima da parede da s14, que mudam ao mexer a câmera 1 cm. A parede da s14 está inteira ali; o mais provável são os lados das fileiras vistos de topo, no renderizador por software dos testes.
+- **Os pontinhos** que a parede da s15 deixava por cima da parede da s14 saíram com a arte da s15 (ver lá).
 - **As Conversas:** `limiar-a` e `varal-a` a `varal-d` feitos com `tools/conversas_quadros.mjs`, como os outros.
+
+## s15 · Vinte Passos (na tela «Fim da Linha») · a última (26/12)
+**Para que servia:** a parede onde a Casa escreveu tudo o que confirmou, do chão ao teto, e a porta que se compõe com pedras soltas. **O que manda no olho:** a porta; depois, a parede acima; depois, a luz lá no alto.
+`c6vintepassosArte.ts` (a sala), `c6parede.ts` (a parede escrita), `c6vintepassosFim.ts` (os lances). A luz e a pedra são as do capítulo (`Luz6`, `pedra6`).
+
+- **A inversão.** Na parede, a pedra é escura e a letra é cal. Nas sete pedras da porta é ao contrário: pedra clara, letra em sulco escuro, como os tipos de quem compõe uma página, contra um fundo de ferro quase preto. É a única coisa clara da
+  sala, da entrada e da escada. O traço muda com o símbolo (o dado de pontos leva o mais fino, senão os pontos fecham-se), e cada símbolo ocupa a pedra. Posições e tamanho das pedras: os mesmos.
+- **A parede é talhada:** a luz vem de cima, a beira de cima do sulco faz sombra e a de baixo pega luz. O que está perto é claro e lê-se; a mais de uns 15 m é textura. A idade (a cal que saiu em lascas) é um ruído só, corrido, igual para todas: nenhuma
+  fileira é mais clara, maior ou mais gasta. A s1 continua com o material dela, sem mudar.
+- **A lâmina de luz.** O corte que dá para a s1 deita uma faixa em pé na parede do oeste, dos 9 m ao teto. É a mesma conta (`luz15`) na pedra e na escrita. Quando a fresta alarga, a faixa alarga com ela. Não toca nas fileiras de baixo, onde está a resposta.
+- **Às escuras de verdade.** O motor repunha a cada quadro o brilho da cal, e a verga do 1º arco e os dois CONFIRMADO da moldura apareciam acesos quando deviam estar apagados. `apagavel()` corta a luz no próprio material: agora só se vê o sulco.
+- **O entaipado:** a ombreira que havia, e dentro do vão pedra de todo o tamanho, sem fiada, cada uma com a sua fundura; duas lascas no pé.
+- **A guarda** é um corrimão de ferro só, do 1º arco ao alto, com varões e três cabeças nos cantos. No 2º lance os varões são mais raros: é dali que se lê a porta. Medido: seis ou sete pedras à vista em 52 de 54 posições; na pior, 5 (eram 50 e 4).
+- **O altar** é o único do jogo sem parede atrás, e a única coisa desta sala que ninguém escreveu: a pedra clara e lisa das sete da porta. Sem ouro nas frestas: a luz branca do capítulo.
+- **O fecho.** Cada fileira sai com o pó da junta dela; a fresta abre porque as pedras que a tapam entram na parede; e a porta do norte deita um leque de luz no chão que acaba no altar, com a sombra dele atrás. O corredor atrás dela vai do cinza ao branco.
+- **Os pontinhos na s14** eram de duas coisas, achadas escondendo peça por peça: a parede escrita (os topos das fileiras vistos de raspão) e uma letra dos arcos. Agora, de fora, só se desenha o que a porta da entrada deixa ver (na parede, no material; nas outras
+  peças, `pelaPorta`). Em oito poses da s14 com a saída aberta, nenhum.
+- **As manchas vermelhas e laranja** eram os cinzas do material comum a cair nas cores do fogo da paleta. Com a pedra do capítulo, só há laranja na chama.
+
+| vista | desenhos (PC) | celular (844 × 390) |
+|---|---|---|
+| da entrada | 94 | 94 |
+| a olhar para cima | 31 | 33 |
+| do 2º lance | 89 | 92 |
+| do alto da escada | 78 | 79 |
+| fileiras a sair, do chão | 33 | 34 |
+| porta da luz e altar | 58 | 58 |
+| do último patamar, para baixo | 125 | 130 |
+| **do último patamar, a s1 pelo corredor (a pior)** | **144** | **173** |
+
+Triângulos: 15 a 37 mil.
 
 ## O que falta (s9 e s10)
 - **Aparelho de verdade:** a sombra ponto a ponto só foi medida em software.
@@ -462,3 +493,8 @@ precisa. Nenhuma lâmina mudou de comprimento.
 - **As mesas, no celular:** a essa distância o veio da madeira não se vê; ficam o volume e o contorno.
 - **A folha mais longe do fogo** fica quase só em dois tons escuros.
 - **Ao entrar pela porta da 11,** a pedra morna aparece de uma vez, com a troca de paleta.
+
+## O que falta (s15)
+- **As letras da porta no celular, do 2º lance:** uma pedra tem 9 a 10 pontos de altura no ecrã. As setas distinguem-se; SINO, DIZER e TEMPO, que têm todas moldura, leem-se com atenção. Mais do que isto só com pedras maiores ou mais perto.
+- **O corrimão** passa por cima de uma pedra da porta em parte do 2º lance; um passo resolve.
+- **Aparelho de verdade:** só medida em software.

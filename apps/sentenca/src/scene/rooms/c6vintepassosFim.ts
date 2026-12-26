@@ -6,9 +6,12 @@ import * as THREE from 'three';
 import type { CorridorDress } from '../connector';
 import type { Kit } from '../kit';
 import type { Box, Rect } from '../types';
+import { fxDim } from '../fx';
+import { rng } from '../fundo';
 import { FIADA, folhaDaParede, fraseDaFileira } from './c6parede';
-import { enfeite } from './c6arte';
-import { mats6 } from './c6kit';
+import { enfeite, Luz6, pedra6 } from './c6arte';
+import { Malha } from './c5quasesemsomArte';
+import type { ArteS15 } from './c6vintepassosArte';
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 export interface SalaEscada {
@@ -25,30 +28,24 @@ interface Piso {
   k: number; // o lance dele
 }
 
-export function osVinteLances(kit: Kit, S: SalaEscada, chao: THREE.Material) {
+export function osVinteLances(kit: Kit, S: SalaEscada, A: ArteS15) {
   const pisos: Piso[] = [];
   const caixas: { b: Box; k: number; y0: number; y1: number }[] = [];
   const barras: { r: Rect; k: number }[] = [];
   const lances: { k: number; meio: THREE.Vector3 }[] = [];
-  const pos: number[] = [];
-  const nor: number[] = [];
+  const M = new Malha(9150);
   const kk: number[] = [];
   const dd: number[] = [];
   const letras = { pos: [] as number[], uv: [] as number[], kk: [] as number[], dd: [] as number[] };
   const F = folhaDaParede();
   // um bloco do lance `k`; recolhido, está achatado contra a parede (`plano` no eixo `e`)
-  const bloco = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, k: number, e: 'x' | 'z', plano: number) => {
-    const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0).toNonIndexed();
-    const p = g.attributes.position;
-    const n = g.attributes.normal;
-    for (let i = 0; i < p.count; i++) {
-      const v = V(p.getX(i) + (x0 + x1) / 2, p.getY(i) + (y0 + y1) / 2, p.getZ(i) + (z0 + z1) / 2);
-      pos.push(v.x, v.y, v.z);
-      nor.push(n.getX(i), n.getY(i), n.getZ(i));
+  const bloco = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, k: number, e: 'x' | 'z', plano: number, o: { k?: number; q?: number } = {}) => {
+    const n0 = M.pos.length;
+    M.caixa(x0, y0, z0, x1, y1, z1, { k: (o.k ?? 1) * (0.92 + M.r() * 0.16), q: o.q ?? 0.018, fundo: true });
+    for (let i = n0; i < M.pos.length; i += 3) {
       kk.push(k);
-      dd.push(e === 'x' ? v.x - plano : 0, 0, e === 'z' ? v.z - plano : 0);
+      dd.push(e === 'x' ? M.pos[i] - plano : 0, 0, e === 'z' ? M.pos[i + 2] - plano : 0);
     }
-    g.dispose();
   };
   for (const T of S.tramos) {
     const e = T.eixo === 'x' ? 'z' : 'x'; // (corre em x: sai da parede em z)
@@ -65,13 +62,15 @@ export function osVinteLances(kit: Kit, S: SalaEscada, chao: THREE.Material) {
         const y = +(yb + (FIADA / S.degraus) * (j + 1)).toFixed(4);
         const r = ret(j * passo, (j + 1) * passo, T.dentro, T.fora);
         pisos.push({ r, y, k });
-        bloco(r[0], yb - 0.1, r[1], r[2], y, r[3], k, e, T.dentro);
+        // (o piso claro, e o corpo do degrau mais escuro por baixo: de lance em lance lê-se cada degrau)
+        bloco(r[0], y - 0.05, r[1], r[2], y, r[3], k, e, T.dentro, { k: 1.25 });
+        bloco(r[0] + 0.004, yb - 0.1, r[1], r[2] - 0.004, y - 0.048, r[3], k, e, T.dentro, { k: 0.62, q: 0.006 });
         caixas.push({ b: { min: V(r[0], -500, r[1]), max: V(r[2], -499.9, r[3]) }, k, y0: yb - 0.1, y1: y });
       }
       // a beira de fora
       const s = Math.sign(T.fora - T.dentro);
       const b = ret(0, S.corre, T.fora - s * 0.12, T.fora);
-      bloco(b[0], yb - 0.1, b[1], b[2], yb + FIADA + S.beira, b[3], k, e, T.dentro);
+      bloco(b[0], yb - 0.1, b[1], b[2], yb + FIADA + S.beira, b[3], k, e, T.dentro, { k: 0.9, q: 0.025 });
       caixas.push({ b: { min: V(b[0], -500, b[1]), max: V(b[2], -499.9, b[3]) }, k, y0: yb - 0.1, y1: yb + FIADA + S.beira });
       barras.push({ r: [...b, yb + FIADA + 0.9, yb + 0.3], k });
       // (quem está no chão não entra por baixo dos primeiros; quem está em cima deles não é barrado)
@@ -132,16 +131,19 @@ export function osVinteLances(kit: Kit, S: SalaEscada, chao: THREE.Material) {
     return g;
   };
   const poe = (m: THREE.Material) => {
-    m.onBeforeCompile = (s) => {
+    const [antes, chave] = [m.onBeforeCompile, m.customProgramCacheKey];
+    m.onBeforeCompile = (s, r) => {
+      antes.call(m, s, r);
       s.uniforms.uK = uK;
       s.vertexShader = `${SAI}\n${s.vertexShader}`.replace('#include <begin_vertex>', `#include <begin_vertex>\n${MEXE}`);
     };
-    m.customProgramCacheKey = () => 'lances15'; // i18n-ok (chave)
+    m.customProgramCacheKey = () => `${chave.call(m)}|lances15`; // i18n-ok (chave)
     return m;
   };
-  const gP = geo(pos, kk, dd);
-  gP.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-  const pedra = new THREE.Mesh(gP, poe(chao.clone()));
+  const gP = M.geo();
+  gP.setAttribute('aK', new THREE.Float32BufferAttribute(kk, 1));
+  gP.setAttribute('aSai', new THREE.Float32BufferAttribute(dd, 3));
+  const pedra = new THREE.Mesh(gP, poe(pedra6(A.U, { geo: true, luz: 0, alto: [30, 60], tom: 1.15, amb: 0.2 })));
   const gL = geo(letras.pos, letras.kk, letras.dd);
   gL.setAttribute('uv', new THREE.Float32BufferAttribute(letras.uv, 2));
   const tinta = new THREE.Mesh(gL, poe(new THREE.MeshBasicMaterial({ alphaMap: F.t, color: 0xf2eee4, transparent: true, alphaTest: 0.3, depthWrite: false })));
@@ -150,8 +152,55 @@ export function osVinteLances(kit: Kit, S: SalaEscada, chao: THREE.Material) {
     m.visible = false;
     kit.group.add(m);
   }
+  // O PÓ de cada fileira que sai: cai da junta dela, e assenta (um desenho, e só enquanto há pó no ar)
+  const uPk = { value: 0 };
+  const r = rng(9160);
+  const gr: number[] = [];
+  const gk: number[] = [];
+  const ga: number[] = [];
+  for (const T of S.tramos)
+    T.lances.forEach((k, i) => {
+      const s = Math.sign(T.fora - T.dentro);
+      for (let j = 0; j < 14; j++) {
+        const u = T.de + T.dir * (i + r()) * S.corre;
+        const d = T.dentro + s * (0.3 + r() * (Math.abs(T.fora - T.dentro) - 0.2));
+        const y = (k - 1) * FIADA - 0.1 + (r() < 0.4 ? FIADA : 0);
+        gr.push(...(T.eixo === 'x' ? [u, y, d] : [d, y, u]));
+        gk.push(k);
+        ga.push(r());
+      }
+    });
+  const gG = new THREE.BufferGeometry();
+  gG.setAttribute('position', new THREE.Float32BufferAttribute(gr, 3));
+  gG.setAttribute('aK', new THREE.Float32BufferAttribute(gk, 1));
+  gG.setAttribute('aR', new THREE.Float32BufferAttribute(ga, 1));
+  const po = new THREE.Points(
+    gG,
+    new THREE.ShaderMaterial({
+      uniforms: { uPk, uDim: fxDim },
+      transparent: true,
+      depthWrite: false,
+      vertexShader: `attribute float aK; attribute float aR; uniform float uPk; varying float vA; void main(){
+        float u = (uPk - aK + 0.4 - aR * 0.5) * 0.4; // (s)
+        vA = u < 0.0 ? 0.0 : smoothstep(1.7, 0.5, u) * (0.45 + 0.5 * aR);
+        vec3 p = position; p.y -= max(u, 0.0) * max(u, 0.0) * (0.5 + 1.1 * aR); p.xz += (vec2(fract(aR * 17.0), fract(aR * 31.0)) - 0.5) * 0.3 * max(u, 0.0);
+        gl_PointSize = aR > 0.72 ? 2.0 : 1.0; gl_Position = vA > 0.0 ? projectionMatrix * modelViewMatrix * vec4(p, 1.0) : vec4(0.0, 0.0, 2.0, 1.0); }`,
+      fragmentShader: 'uniform float uDim; varying float vA; void main(){ gl_FragColor = vec4(vec3(0.5) * uDim, vA); }',
+    }),
+  );
+  po.frustumCulled = false;
+  po.visible = false;
+  kit.group.add(enfeite(po));
+  const assentou = S.n + 7;
+  const tick = (dt: number) => {
+    if (fora <= 0 || uPk.value >= assentou) return void (po.visible = false);
+    uPk.value = fora < S.n ? fora : Math.min(assentou, Math.max(uPk.value, S.n - 2) + dt / 0.4);
+    po.visible = true;
+  };
   let fora = 0; // quantos já saíram (inteiros; a fração está a sair)
-  const poeFora = (k: number) => {
+  // (`feito`: num jogo carregado, sem pó)
+  const poeFora = (k: number, feito = false) => {
+    uPk.value = feito ? assentou : k <= 0 ? 0 : uPk.value;
     fora = k;
     uK.value = k;
     pedra.visible = tinta.visible = k > 0;
@@ -165,6 +214,7 @@ export function osVinteLances(kit: Kit, S: SalaEscada, chao: THREE.Material) {
     boxes: caixas.map((c) => c.b),
     lances,
     poeFora,
+    tick,
     fora: () => fora,
     // o piso em cima dos lances (null = nenhum): o mais alto a que um passo chega
     piso(x: number, z: number, pes: number): Piso | null {
@@ -193,7 +243,9 @@ export function corredorDaVolta(alto: number) {
         const grupo = (g = new THREE.Group());
         grupo.visible = quer;
         const W = c.w / 2;
-        const M = mats6();
+        // (a claridade da s1 passa por aqui)
+        const U = new Luz6(1);
+        const M = { rocha: pedra6(U, { luz: 0, tom: 1.1, amb: 0.5, alto: [900, 999] }), clara: pedra6(U, { luz: 0, tom: 1.2, amb: 0.3, lajes: [1.1, 0.95], alto: [900, 999] }) };
         const [a, b] = [pts[0], pts[pts.length - 1]];
         const [x0, x1] = [Math.min(a[0], b[0]) - 0.02, Math.max(a[0], b[0]) + 0.02];
         const z = a[1];
