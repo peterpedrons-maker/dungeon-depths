@@ -106,8 +106,8 @@ export function cenaLimiar(kit: Kit, ctx: Ctx, C: LimiarLugar) {
   // o que está no chão e ele não pisa: o jogador, o dado parado e o eco dele, cada um com o seu espaço
   const noChao = (): [number, number, number][] => {
     const o: [number, number, number][] = [[ctx.player.pos.x, ctx.player.pos.z, 1.05]];
-    if (ctx.die.state === 'rest') o.push([ctx.die.pos.x, ctx.die.pos.z, 0.72]);
-    if (ctx.eco.here) o.push([ctx.eco.pos.x, ctx.eco.pos.z, 0.72]);
+    if (ctx.die.state === 'rest') o.push([ctx.die.pos.x, ctx.die.pos.z, 0.95]);
+    if (ctx.eco.here) o.push([ctx.eco.pos.x, ctx.eco.pos.z, 0.95]);
     return o;
   };
   const barra = ([ax, az]: number[]) => {
@@ -308,7 +308,7 @@ export function cenaLimiar(kit: Kit, ctx: Ctx, C: LimiarLugar) {
       if (d < 0.04) quando('encosta');
       else if (barra(a)) {
         barrado += passa;
-        if (barrado > 2.5 && !barra(C.lados[1 - alvo])) {
+        if (barrado > 2.5 && folga(C.lados[1 - alvo]) > 0.62) { // (com os dois caminhos tapados, espera parado)
           alvo = 1 - alvo;
           barrado = 0;
         }
@@ -354,6 +354,6 @@ export function cenaLimiar(kit: Kit, ctx: Ctx, C: LimiarLugar) {
     passou: () => f === 'encosta' || f === 'lado' || f === 'fim', // (o caminho está livre)
     rects: (): Rect[] => (f !== 'fim' ? [[s.x - 0.28, s.z - 0.28, s.x + 0.28, s.z + 0.28]] : []),
     acaba,
-    estado: () => ({ f, t: +t.toFixed(2), x: s.x, z: s.z, yaw: s.yaw, alvo, conversa, barrado, temaLigado: TEMA, tema, preso, atalho }),
+    estado: () => ({ f, t: +t.toFixed(2), x: s.x, z: s.z, yaw: s.yaw, alvo, conversa, barrado, eco: ctx.eco.here, temaLigado: TEMA, tema, preso, atalho }),
   };
 }

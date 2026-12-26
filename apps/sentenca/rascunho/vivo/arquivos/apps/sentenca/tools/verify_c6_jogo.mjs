@@ -1468,14 +1468,28 @@ async function passocurto() {
       await p.evaluate(([i]) => window.__mdd.placeIn(i, -2.6, -11, Math.atan2(-2.9, 4.5), 0, 0), [i]);
       await p.keyboard.down('Shift');
       await p.keyboard.down('w');
-      ok(await a(() => window.__c6passo().atalho, null, 30000), 's14: quem corre por fora até à saída encontra a pergunta na soleira');
+      ok(await a(() => window.__c6passo().atalho, null, 120000), 's14: quem corre por fora até à saída encontra a pergunta na soleira');
       ok(await a(() => window.__fases.includes('fala'), null, 120000), `s14: e ele escreve (${await p.evaluate(() => window.__fases.join(' '))})`);
       await p.keyboard.up('w');
       await p.keyboard.up('Shift');
       ok((await le(p)) && !(await tem(p, 'limiar6viu')) && !(await fase(p)).preso, 's14: lida, o jogador está solto; e o pensamento, nesse caso, não vem');
-      await p.evaluate(() => window.__mdd.drop(3.1, 0.3, -14.3)); // (o dado, no lugar dele na parede; largado só agora: a tecla da frase também o recolhe)
       ok(await p.evaluate(() => Object.keys(localStorage).some((k) => localStorage[k].includes('limiar-a'))), 's14: a fala fica nas Conversas');
-      ok(await a(() => window.__c6passo().f === 'lado', null, 120000) && (await fase(p)).alvo === 1, 's14: com o dado no lugar dele, e o jogador à porta, vai para a outra parede');
+      // OS DOIS LADOS TAPADOS: o eco do dado no lugar dele na parede, o jogador no outro caminho (o dado parado volta sozinho para a mão; o eco fica)
+      await p.evaluate((i) => {
+        window.__mdd.placeIn(i, 0.6, -13.9, Math.PI / 2, 0, 0);
+        window.__semVolta = true;
+        window.__mdd.drop(3.1, 0.3, -14.3);
+      }, i);
+      await a(() => window.__mdd.state().dieState === 'rest', null, 30000);
+      await p.evaluate(() => { window.__mdd.face(1); window.__mdd.act(); });
+      ok(await a(() => window.__mdd.state().dieState === 'hand' && window.__c6passo().eco, null, 30000), 's14: (o eco fica no lugar dele)');
+      ok(await a(() => window.__c6passo().barrado > 4, null, 120000), 's14: com o eco num lado e o jogador no outro, ele espera');
+      const x0 = await fase(p);
+      await a(() => window.__c6passo().barrado > 8, null, 120000);
+      const x1 = await fase(p);
+      ok(Math.hypot(x1.x - x0.x, x1.z - x0.z) < 0.02 && (await menor(p)) > 0.45, 's14: parado, sem andar de um lado para o outro nem tocar em ninguém');
+      await p.evaluate((i) => window.__mdd.placeIn(i, 0.3, -11, 0, 0, 0), i);
+      ok(await a(() => window.__c6passo().f === 'lado', null, 120000) && (await fase(p)).alvo === 1, 's14: o jogador afasta-se, e ele segue para a parede livre');
     } else {
       ok(await a((q) => window.__c6passo().f === q, quer, 120000), `s14: ${diz}`);
       if (quer === 'lado') ok((await fase(p)).alvo === 1, 's14: (à outra parede: o jogador estava no lugar dele)');

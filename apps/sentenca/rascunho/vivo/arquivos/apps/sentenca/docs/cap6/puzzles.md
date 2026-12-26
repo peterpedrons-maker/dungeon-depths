@@ -830,7 +830,7 @@ O roteiro é o do narrador (`docs/cap6/textos.md` §16). A sala: `src/scene/room
 - **A cena:** a 3,4 m, o pensamento; o dado recua; a mão ergue-se; a frase; 1,8 s de espera; ele dá 1,9 m até à parede, ao lado da porta.
 - **Quem não para:** ao pisar na soleira da saída, a cena salta para a mão que se ergue, e o jogador vira-se para ele. Só aí, e enquanto a frase está na tela, o jogador para.
 - **Os marcos:** `limiar6viu` (o pensamento), `limiar6` (a frase acabou), `limiar6foi` (já não está). Sair antes da frase deixa tudo à espera. Depois dela, ele some fora da vista do jogador, e fica o pó onde esteve.
-- **Ninguém atravessa ninguém:** ele para a 1,05 m do jogador e a 0,72 m do dado e do eco do dado; barrado 2,5 s, vai para a outra parede. Se as duas estiverem tapadas, espera.
+- **Ninguém atravessa ninguém:** ele para a 1,05 m do jogador e a 0,95 m do dado e do eco do dado; barrado 2,5 s, vai para a outra parede. Se as duas estiverem tapadas, espera parado.
 - **O jogo guardado** salta toda sala «resolvida», e esta diz sempre que está: por isso o `skip()` dela não toca na cena. Quem manda são os marcos. **Quando a s15 existir,** o `?ir=` para ela tem de pôr `limiar6` e `limiar6foi`
   (`engine/ir.ts`), ou ele ainda estará lá para quem voltar atrás.
 - **A passagem para a s15:** aberta desde o começo assim que ela entrar na planta (a chave `Vinte Passos`). Até lá a laje fica fechada, e a soleira é a mesma.
@@ -861,7 +861,7 @@ O roteiro é o do narrador (`docs/cap6/textos.md` §16). A sala: `src/scene/room
 - **A s12** (`--sala papeldeseda`): a tinta de cá e a soma de lá, a recusa que devolve as palavras, a gema inteira, o corpo dentro de uma terceira folha (CINCO CINCO, e o nicho fechado), a solução inteira (as trocas e os riscos com arremessos de verdade), a saída a pé, e a sala salva já resolvida. No toque
   e no controle (simulados): dois riscos, uma troca de palavra e a dos fogos. A colisão, sem buraco.
 - **A s13** (`--sala nemninguem`): sem a folha não se passa; o caderno que abre sozinho; a porta que espera e desce; a volta; a ida a pé à s12 e à s14; a s8 vazia depois dela; e o jogo guardado com a folha já no caderno.
-- **A s14** (`--sala passocurto`): a chegada a passo, a correr e com o dado longe; quem recua, quem sai da sala, quem corre por fora até à saída, quem está no lugar dele na parede (o jogador, e o dado); o jogo guardado antes
+- **A s14** (`--sala passocurto`): a chegada a passo, a correr e com o dado longe; quem recua, quem sai da sala, quem corre por fora até à saída, quem está no lugar dele na parede (o jogador, e o eco do dado com o jogador no outro lado: ele espera parado); o jogo guardado antes
   da frase, depois dela e depois de ele ir. O mais perto que os dois corpos ficam: 0,58 m. **As duas, no toque e no controle** (`verify_c6_maos.mjs --sala 'Passo Curto'`, simulados), de ponta a ponta; no toque, o caderno
   fechou-se pelo gancho do teste, e não com o dedo. A colisão das duas, sem buraco.
 - **O motor do ENTÃO e o do NÃO**, depois de aprenderem o corte: `verify_entao_jogo.mjs`, `verify_nao_jogo.mjs` e uma sala do capítulo 5 (`verify_c5_jogo.mjs --sala ferrugem`).
