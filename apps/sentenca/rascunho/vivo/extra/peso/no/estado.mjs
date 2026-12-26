@@ -1,0 +1,13 @@
+// node estado.mjs <pacote> <title|load> <sala> <saida.json> [quadros] : o mundo depois de continuar um jogo salvo em <sala>, em números
+console.warn = () => {}; import { monta } from './casca.mjs'; import { writeFileSync } from 'node:fs';
+const [pac, como, sala, saida, extra = 0] = process.argv.slice(2); const erros = []; console.error = (...a) => erros.push(a.map((v) => v?.stack ?? String(v)).join(' ').slice(0, 260));
+const W = monta({ cel: false, busca: '?cap7=1&splash=0&lang=pt', config: { quality: 'alta', shadows: 'altas' } }); globalThis.__noCatchUp = true;
+const fl = Object.fromEntries('intro prologo dado giz fogo dois tres escrivao selo brasas caderno cap1 peso cap2 eco cap3 troca passagem3 cap4 deslizar cap5 atravessar cap6'.split(' ').map((k) => [k, true]));
+localStorage.setItem('mdd-slot1-progress', JSON.stringify({ flags: fl, burned: {} })); localStorage.setItem('mdd-slot1-meta', JSON.stringify({ room: 0, roomName: sala, x: 0, z: -4, feet: 0, yaw: 0, metade: 1, fora: ['O Poço', 'O Vestíbulo'], bonus: [], time: 9, duro: true, solvedHere: false, at: 1, chapter: 4 }));
+const { createScene } = await import(pac); const api = createScene(W.canvas, { title: como === 'title', load: como === 'load' }); const an = async (n) => { for (let k = 0; k < n; k++) { W.quadro(); if (k % 5 === 4) await W.dorme(2); } }; await an(60);
+const M = globalThis.__mdd, T = M.three(); if (como === 'title') { api.titleGo(); await an(200); } for (let k = 0; k < 200 && M.boot().mode !== 'load' && M.boot().mode !== 'play'; k++) await an(5); (api.loadGo ?? M.loadGo)?.(); await an(150 + +extra);
+const n = (v) => +v.toFixed(2); const S = {};
+for (const r of T.rooms) { if (!r.name) continue; const l = []; r.group.updateMatrixWorld(true); r.group.traverse((o) => l.push([o.type, o.visible ? 1 : 0, ...o.matrixWorld.elements.slice(12, 15).map(n), n(o.material?.opacity ?? 1)].join())); S[r.name] = { res: r.isSolved?.() ?? null, n: l.length, l, em: (r.emitters ?? []).map((e) => n(e.lit ?? -1)).join(), ob: (r.rects?.(0) ?? []).length + '/' + (r.boxes ?? []).length }; }
+const cena = T.scene.children.filter((c) => !T.rooms.some((r) => r.group === c)).map((c) => c.type + ' ' + c.position.toArray().map(n)).sort();
+writeFileSync(saida, JSON.stringify({ S, lig: M.connectors().map((c) => [c.from, c.to, c.y, c.pts]), pas: M.paths?.(), cena: cena.length, mapa: JSON.stringify(await mapa()) })); async function mapa() { return M.world?.() ?? M.mapa?.() ?? null; }
+console.log(pac, como, 'modo', M.boot().mode, 'metade', M.metade().metade, 'sala', T.rooms[M.state().room].name, 'erros', erros.join(' | ') || 0); process.exit(0);

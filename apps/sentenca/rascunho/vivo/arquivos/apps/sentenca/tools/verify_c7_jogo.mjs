@@ -445,7 +445,8 @@ const CASOS = {
   async volta() {
     const j = await abre({ salvo: true, titulo: true, gemas: GEMAS });
     const continua = async () => {
-      await j.page.waitForFunction(() => window.__mdd?.boot && window.__mdd.boot().mode === 'title', null, { timeout: 400000 });
+      if (!(await j.ate(() => window.__mdd?.boot && window.__mdd.boot().mode === 'title', null, 300000)))
+        return void ok(false, 'a tela inicial não chegou: ' + (await Promise.race([j.page.evaluate(() => JSON.stringify({ boot: window.__mdd?.boot?.() ?? null, texto: document.body.innerText.slice(0, 300), erro: localStorage['mdd-erro'], guarda: localStorage['mdd-bootguard'], url: location.href, pronto: document.readyState, visto: document.visibilityState })), new Promise((f) => setTimeout(() => f('a página não responde'), 20000))])));
       const b = j.page.getByRole('button', { name: 'Continuar' }).first();
       await b.waitFor({ state: 'visible', timeout: 400000 });
       for (let k = 0; k < 8; k++) {
