@@ -251,14 +251,14 @@ export function portaDeBaixo(M: Mesa, v: number, pan: number) {
 }
 
 // (s15) escuro, fogo, dizer, tempo, sino
-const PEDRA15 = [0.6, 0.72, 0.87, 1.05, 1.27];
+const PEDRA15 = [0.56, 0.7, 0.87, 1.09, 1.36];
 // (s15) a porta escrita desce para dentro do muro (1,8 s): a pedra lisa e o peso das sete; assenta no chão. E o violoncelo de toda porta que a Casa abre
 export function portaNoMuro(M: Mesa, v: number, pan: number) {
   const p = lado(pan, 0.6);
   M.abre(2.6);
   parte(M, 'c6_pedra', 'cunha', 0.34 * v, 0.7, 0, 0.45, p, 1800);
-  M.t('c5_relogio', 0.85 * v, 0.89, 0.02, 0.5, p, 2600, 1.6, 2.2);
-  M.t('roll', 0.34 * v, 0.6, 0.06, 0.5, p, 400, 0.4, 1.7);
+  M.t('c5_relogio', 0.66 * v, 0.89, 0.02, 0.5, p, 2600, 1.6, 2.2);
+  M.t('roll', 0.22 * v, 0.6, 0.06, 0.5, p, 400, 0.4, 1.7);
   parte(M, 'c6_pedra', 'grande', 0.42 * v, 0.66, 1.76, 0.6, p, 900);
   M.n('cello', 36, 0.1, 0.42, { verb: 0.8 });
 }
@@ -276,17 +276,18 @@ export function cap6(M: Mesa, key: string, v: number, pan: number) {
     const [q, x, y] = key.split('_');
     const [a, b] = [PEDRA15[+x] ?? 1, PEDRA15[+y] ?? 1];
     if (q === 'arcoFala') {
-      P('pousa', 0.28, 1.5 * a, 0, 0.3, 3600, 0.16);
-      P('pousa', 0.28, 1.5 * b, 0.11, 0.3, 3600, 0.16);
+      M.s('maq_tecla', 0.13 * v, a, 0, 0.35, p, 3000, 0, 0.16);
+      M.s('maq_tecla', 0.13 * v, b, 0.12, 0.35, p, 3000, 0, 0.16);
       return;
     }
     P('pousa', 0.16, 1.3, 0.03, 0.4, 1600, 0.1); // (soltam-se)
     if (q === 'pedras') {
       M.abre(0.9);
-      M.t('roll', 0.34 * v, 0.8, 0.05, 0.4, p, 520, 0.4, 0.42);
+      M.t('roll', 0.34 * v, 0.7, 0.05, 0.4, p, 380, 0.4, 0.34);
       for (const [r, t] of [[a, 0.35], [b, 0.52]]) {
-        P('pousa', 1.05, r, t, 0.5, 4200);
-        M.s('bounce3', 0.34 * v, 0.62 * r, t, 0.45, p, 2600); // (o osso da pedra: é ele que se ouve num celular)
+        P('pousa', 0.6, 0.6, t, 0.4, 240); // (o peso, igual em todas)
+        M.s('maq_tecla', 0.66 * v, r, t, 0.45, p, 3800); // (a altura dela: a pedra que tem nota, e a mesma nota uma oitava abaixo. É o que se ouve num celular)
+        M.s('put1', 0.34 * v, 1.09 * r, t, 0.45, p, 700);
       }
       return;
     }

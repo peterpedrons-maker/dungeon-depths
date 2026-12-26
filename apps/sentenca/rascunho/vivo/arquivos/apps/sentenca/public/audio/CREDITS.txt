@@ -383,7 +383,7 @@ EFEITOS SONOROS (todos CC0 / domínio público, via OpenGameArt.org)
     juiz_gente.mp3: a cidade que puxa o ar e o solta (Breathing Tired, de mikeask, em várias alturas), o livro no chão (RPG Sounds, da Kenney), o riso dela
     (Group giggling, de Nocturnal_Vanguard / AuraVoice), o dele (Do you remember laughter?, de Supergeek) e a folha na rua (papel do 100 CC0 SFX, de
     rubberduck). A música: os instrumentos do FluidR3_GM.
-  - As salas 5 a 14 do capítulo 6 (docs/cap6/som.md): nenhum arquivo novo. O elevador, a cidade, os passos e o encontro dos ecos, a máquina de leis, o giz e o pano da s8, os fogos e o biombo da s9 e a máquina de contar da s10, as lajes da s11, as folhas da s12, a laje da s13 e o giz da s14 são
+  - As salas 5 a 15 do capítulo 6 (docs/cap6/som.md): nenhum arquivo novo. O elevador, a cidade, os passos e o encontro dos ecos, a máquina de leis, o giz e o pano da s8, os fogos e o biombo da s9 e a máquina de contar da s10, as lajes da s11, as folhas da s12, a laje da s13, o giz da s14 e a porta da s15 são
     misturas, no motor, de gravações já creditadas acima; as duas vozes do encontro são do FluidR3_GM, e a música do último altar (s15, src/scene/music6.ts) também, toda.
   - Os instrumentos do FluidR3_GM que se apagam sozinhos (celesta, pizzicato, marimba, tímpano, sinos) perderam o silêncio do fim (`aparar`, em tools/build_audio.py).
 

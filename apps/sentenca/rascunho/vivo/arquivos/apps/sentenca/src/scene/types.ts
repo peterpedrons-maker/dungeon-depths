@@ -468,7 +468,7 @@ export interface Room {
   // (DESIGN.md §191) A COR NO CAMINHO: uma sala que liga dois capítulos diz, pelo ponto (local, pés em `feet`), quanto da paleta de um já passou
   // para a do outro (k = 0 só `de`, 1 só `para`); o motor mistura as duas em pontilhado. Sem isto, a paleta é a de `chapter`
   paleta?(x: number, z: number, feet: number): { de: number; para: number; k: number };
-  // (cap. 6, s13 e s14) a sala sem quinas: a pedra dela, desenhada com alfa 0, não recebe a sombra de contato nem o contorno do pós-processo; quem está nela, sim
+  // (cap. 6, s13) a sala sem quinas: a pedra dela, desenhada com alfa 0, não recebe a sombra de contato nem o contorno do pós-processo; quem está nela, sim
   lisa?: boolean;
   // (DESIGN.md §210) O VÉU: a imagem do mundo vai para uma cor chapada, [r, g, b, quanto] (0..1, na cor da tela), com o dado e a mão por cima,
   // inteiros (a luz que toma a tela no corredor da sala do Juiz). Sem isto, ou com `quanto` 0, nada

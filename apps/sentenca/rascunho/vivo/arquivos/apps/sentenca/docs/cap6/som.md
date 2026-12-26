@@ -370,7 +370,7 @@ Nenhum arquivo novo. As misturas estão em `audioCap6.ts` (`c6folha`, `c6lajeFun
 - **No celular,** o pano, a mão que desce e o dado que se encolhe podem sumir.
 - **A volta dos passos na s13** é forte de propósito. Se parecer banheiro, baixar `passos` de 12 para 8 (`arDaFolha`).
 
-## 17. A música do último altar, «Voltou Igual» (s15; 26/12; falta o ouvido do Pedro)
+## 17. A música do último altar, «Voltou Igual» (s15; 26/12; aprovada pelo Pedro)
 > **A música do último altar APROVADA pelo Pedro (26/12, «A música está ótima!»): não mexer.**
 
 
@@ -401,7 +401,45 @@ A primeira música em quinze salas. Nenhum arquivo novo. A peça está em `src/s
 **O que pode estar fraco**
 - **Ela quase não muda de volume:** o que cresce é a altura e quem canta. Se parecer pouco para a espera, dar mais flauta e cordas no Dó.
 - **No celular** some o Lá grave da 1ª fileira e do fim; fica a oitava de cima, na harpa e no violoncelo.
-- **As fileiras** ainda não têm som de pedra: entram com os outros sons da s15, e terão de ficar embaixo da nota.
+- **As fileiras** ganharam som de pedra, embaixo da nota (§18).
 
-## 18. Em aberto
-- **O tema do Escrivão na s14:** com ou sem. As duas faixas estão feitas (§16).
+## 18. Sala 15, «Vinte Passos»: o puzzle (26/12; falta o ouvido do Pedro)
+> **Os sons da s15: o Pedro respondeu «Pode» (26/12) à pergunta dos sons e da gema juntos; vale como aprovação dos dois.**
+
+
+Nenhum arquivo novo. As misturas estão em `src/scene/audioCap6.ts`; quem as chama, `aPorta` e `arDosPassos` em `src/scene/rooms/c6som.ts`.
+
+**A troca na porta: duas alturas que se cruzam**
+- **Cada pedra que se move tem uma altura sua, sempre a mesma:** ESCURO a mais grave, depois FOGO, DIZER, TEMPO e SINO a mais aguda (326, 407, 506, 634 e 792 Hz, da mesma gravação).
+- **A porta diz as duas, da esquerda para a direita, como estavam antes de trocar.** Levantam-se juntas, correm, e assentam uma depois da outra (0,17 s).
+- **A mesma troca ao descer soa ao contrário** sem nenhuma conta especial: as pedras estão trocadas, e a ordem inverte-se sozinha.
+- **O arco diz antes as mesmas duas alturas,** perto e leves; a porta responde de longe, com peso. Quem está de costas na escada ouve de onde veio.
+- **Não é dica:** só diz quais pedras se moveram, e isso vê-se. Certa ou errada, soa igual.
+
+**O resto da fila**
+- **A pedra presa pelo Peso:** o arco fala igual; na porta, um baque só, surdo, sem as duas alturas. Não usa o som do erro.
+- **O arco às escuras** não fala: só um toque de pedra muito baixo, quase nada.
+- **O pulso do ENTÃO** é o de sempre. O arco entaipado fala quando ele chega.
+- **A laje** cede sempre igual, e o ambiente baixa enquanto a Casa ouve. Depois: nada, a porta, ou a recusa de sempre.
+- **A porta** desce para dentro do muro em 1,8 s: pedra lisa, o assento no chão, e o violoncelo de toda porta (`ctx.sfx('door', 'muro')`, com as reações de sempre).
+- **A lamparina** acende com o som de sempre, e a pedra escrita do arco estala ao aquecer.
+
+**Depois do altar:** cada fileira que sai é só um peso grave, 15 dB abaixo da nota dela; a fresta que alarga, uma pedra lisa e longe. Nenhum dos dois abaixa a música.
+
+**O lugar:** 23 m, seco, sem música. O teto devolve os sons 0,13 s depois. Pela fresta entra um fio de ar, que se ouve mais ao subir. De longe em longe um grão solta-se do alto, nunca com a Casa a ouvir.
+
+| som | LUFS | som | LUFS |
+|---|---|---|---|
+| a troca, ao pé da porta / do alto da escada | -16 / -19 | o arco fala | -34 |
+| a pedra presa | -18 | o arco às escuras | -47 |
+| a laje cede | -22 | a fileira / a nota dela | -37 / -23 |
+| a porta (a comum: -10) | -13 | a fresta alarga | -29 |
+
+**O que pode estar fraco**
+- **As pedras têm um pouco de nota.** Se parecer xilofone, baixar `maq_tecla` e subir `pousa` em `pedras_`.
+- **Duas alturas vizinhas** (DIZER e TEMPO) distinguem-se menos que as afastadas.
+- **No celular** a pedra presa e a laje perdem o corpo grave.
+- **O «resolvido» de sempre toca junto com a porta** e cobre parte da pedra lisa a descer. Os dois juntos chegam ao teto do volume por um instante, como na porta comum (e menos que nela).
+
+## 19. Em aberto
+- **O tema do Escrivão na s14:** fica sem (26/12). As duas faixas estão feitas (§16), se o Pedro mudar de ideia.

@@ -47,9 +47,10 @@ export function buildC6NemNinguem(ctx: Ctx): Room {
     // a janela é uma página em pé ao lado da entrada, quase do chão ao teto, nas costas de quem chega: a luz entra rasa, corre o chão todo até a porta de saída e sobe por ela
     janela: { parede: 'L', a0: -7.55, a1: -4.4, y0: 0.42, y1: 5.45, sobe: 0.17, desvia: 0.003, balanca: 0.006 },
     clara: 0.48,
+    semQuinas: true,
     sol: 0.5,
     cimo: 0.78,
-    tomLaje: 0.042,
+    tomLaje: 0.056,
     tomJanela: 0.8,
     ar: 0.34,
     polido: 1.1,
