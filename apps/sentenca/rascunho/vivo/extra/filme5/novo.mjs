@@ -41477,105 +41477,124 @@ PLANOS.reduce((a, p) => a + p.d, 0);
 const DT = 1 / 96;
 const POR_QUADRO = 4;
 const simula = (o) => {
-	let F = null;
+	const F = [];
 	const antes = o.antes ?? 1;
 	const off = o.pecas.map((_, k) => o.pecas.slice(0, k).reduce((a, q) => a + q.n * 11, 0));
 	const N = o.pecas.reduce((a, q) => a + q.n * 11, 0);
-	const faz = () => {
-		const x = new Float32Array(N * 2);
-		const v = new Float32Array(N * 2);
-		F = [];
-		const a0 = o.ancora(-antes);
-		o.pecas.forEach((q, p) => {
-			for (let i = 0; i < q.n; i++) for (let j = 0; j < 11; j++) {
+	const passos = Math.ceil((o.T + antes) / DT);
+	const x = new Float32Array(N * 2);
+	const v = new Float32Array(N * 2);
+	let s = 0;
+	let A0 = [];
+	let A1 = [];
+	let pf = [];
+	let bx = /* @__PURE__ */ new Float32Array(0);
+	const passo = () => {
+		if (s === 0) {
+			A1 = o.ancora(-antes);
+			o.pecas.forEach((q, p) => {
+				for (let i = 0; i < q.n; i++) for (let j = 0; j < 11; j++) {
+					const k = (off[p] + i * 11 + j) * 2;
+					const c = o.inicio ? o.inicio(p, i, j, A1[p][i]) : [A1[p][i][0], A1[p][i][1] + q.L[i] * j / 10];
+					x[k] = v[k] = c[0];
+					x[k + 1] = v[k + 1] = c[1];
+				}
+			});
+		}
+		const t = -antes + s * DT;
+		if (s % POR_QUADRO === 0) {
+			A0 = A1;
+			A1 = o.ancora(t + POR_QUADRO * DT);
+			pf = o.fora?.(t) ?? [];
+			bx = new Float32Array(pf.length * 11);
+		}
+		const w = s % POR_QUADRO / POR_QUADRO;
+		const A = A0.map((q, p) => q.map((c, i) => [mix(c[0], A1[p][i][0], w), mix(c[1], A1[p][i][1], w)]));
+		const Y = o.chao(t);
+		const tv = o.trava?.(t) ?? .982;
+		const fm = o.forma?.(t) ?? 0;
+		for (let k = 0; k < N * 2; k += 2) {
+			const [a, b] = [x[k], x[k + 1]];
+			x[k] += (a - v[k]) * tv + (o.sopra?.(t, a, b) ?? 0) * DT * DT;
+			x[k + 1] += (b - v[k + 1]) * tv + 380 * DT * DT;
+			v[k] = a;
+			v[k + 1] = b;
+		}
+		if (fm > 0) o.pecas.forEach((q, p) => {
+			const mx = A[p].reduce((a, b) => a + b[0], 0) / q.n;
+			for (let i = 0; i < q.n; i++) for (let j = 1; j < 11; j++) {
 				const k = (off[p] + i * 11 + j) * 2;
-				const s = o.inicio ? o.inicio(p, i, j, a0[p][i]) : [a0[p][i][0], a0[p][i][1] + q.L[i] * j / 10];
-				x[k] = v[k] = s[0];
-				x[k + 1] = v[k + 1] = s[1];
+				const u = j / 10;
+				x[k] += (mx + (A[p][i][0] - mx) * mix(1, q.roda ?? 1, u) - x[k]) * fm;
+				x[k + 1] += (Math.min(Y, A[p][i][1] + q.L[i] * u) - x[k + 1]) * fm;
 			}
 		});
-		const passos = Math.ceil((o.T + antes) / DT);
-		for (let s = 0; s <= passos; s++) {
-			const t = -antes + s * DT;
-			const A = o.ancora(t);
-			const Y = o.chao(t);
-			const pf = o.fora?.(t) ?? [];
-			const tv = o.trava?.(t) ?? .982;
-			const fm = o.forma?.(t) ?? 0;
-			for (let k = 0; k < N * 2; k += 2) {
-				const [a, b] = [x[k], x[k + 1]];
-				x[k] += (a - v[k]) * tv + (o.sopra?.(t, a, b) ?? 0) * DT * DT;
-				x[k + 1] += (b - v[k + 1]) * tv + 380 * DT * DT;
-				v[k] = a;
-				v[k + 1] = b;
-			}
-			if (fm > 0) o.pecas.forEach((q, p) => {
-				const mx = A[p].reduce((a, b) => a + b[0], 0) / q.n;
-				for (let i = 0; i < q.n; i++) for (let j = 1; j < 11; j++) {
-					const k = (off[p] + i * 11 + j) * 2;
-					const u = j / 10;
-					x[k] += (mx + (A[p][i][0] - mx) * mix(1, q.roda ?? 1, u) - x[k]) * fm;
-					x[k + 1] += (Math.min(Y, A[p][i][1] + q.L[i] * u) - x[k + 1]) * fm;
-				}
-			});
-			for (let it = 0; it < 9; it++) o.pecas.forEach((q, p) => {
-				for (let i = 0; i < q.n; i++) {
-					const k0 = (off[p] + i * 11) * 2;
-					x[k0] = A[p][i][0];
-					x[k0 + 1] = A[p][i][1];
-					const l = q.L[i] / 10;
-					for (let j = 1; j < 11; j++) {
-						const k = k0 + j * 2;
-						const dx = x[k] - x[k - 2];
-						const dy = x[k + 1] - x[k - 1];
-						const d = Math.hypot(dx, dy) || 1e-6;
-						if (d > l || d < l * .55) {
-							const c = (d - (d > l ? l : l * .55)) / d * (j === 1 ? 1 : .5);
-							if (j > 1) {
-								x[k - 2] += dx * c;
-								x[k - 1] += dy * c;
-							}
-							x[k] -= dx * c;
-							x[k + 1] -= dy * c;
+		pf.forEach((f, n) => {
+			for (let j = 1; j < 11; j++) bx[n * 11 + j] = f.x(x[(off[f.p] + f.i * 11 + j) * 2 + 1]);
+		});
+		for (let it = 0; it < 9; it++) o.pecas.forEach((q, p) => {
+			for (let i = 0; i < q.n; i++) {
+				const k0 = (off[p] + i * 11) * 2;
+				x[k0] = A[p][i][0];
+				x[k0 + 1] = A[p][i][1];
+				const l = q.L[i] / 10;
+				for (let j = 1; j < 11; j++) {
+					const k = k0 + j * 2;
+					const dx = x[k] - x[k - 2];
+					const dy = x[k + 1] - x[k - 1];
+					const d = Math.hypot(dx, dy) || 1e-6;
+					if (d > l || d < l * .55) {
+						const c = (d - (d > l ? l : l * .55)) / d * (j === 1 ? 1 : .5);
+						if (j > 1) {
+							x[k - 2] += dx * c;
+							x[k - 1] += dy * c;
 						}
-						if (i + 1 < q.n) {
-							const m = k + 22;
-							const ex = x[m] - x[k];
-							const u = j / 10;
-							const dA = A[p][i + 1][0] - A[p][i][0];
-							const f = (ex - (q.roda ? dA * mix(1, q.roda, u) : mix(Math.abs(dA), q.barra, Math.pow(u, .7)))) * .09;
-							x[k] += f;
-							x[m] -= f;
-							const g = (x[m + 1] - x[k + 1]) * .04;
-							x[k + 1] += g;
-							x[m + 1] -= g;
-						}
-						if (x[k + 1] > Y) {
-							x[k + 1] = Y;
-							x[k] = mix(x[k], v[k], .35);
-						}
+						x[k] -= dx * c;
+						x[k + 1] -= dy * c;
+					}
+					if (i + 1 < q.n) {
+						const m = k + 22;
+						const u = j / 10;
+						const dA = A[p][i + 1][0] - A[p][i][0];
+						const r = q.roda ? dA * mix(1, q.roda, u) : mix(Math.abs(dA), q.barra, Math.pow(u, .7));
+						const f = (x[m] - x[k] - r) * .09;
+						x[k] += f;
+						x[m] -= f;
+						const g = (x[m + 1] - x[k + 1]) * .04;
+						x[k + 1] += g;
+						x[m + 1] -= g;
+					}
+					if (x[k + 1] > Y) {
+						x[k + 1] = Y;
+						x[k] = mix(x[k], v[k], .35);
 					}
 				}
-				for (const f of pf) if (f.p === p) for (let j = 1; j < 11; j++) {
-					const k = (off[p] + f.i * 11 + j) * 2;
-					const b = f.x(x[k + 1]);
-					if ((x[k] - b) * f.lado < 0) x[k] = b;
-				}
-			});
-			if (s % POR_QUADRO === 0) F.push(x.slice());
-		}
+			}
+			for (let n = 0; n < pf.length; n++) if (pf[n].p === p) for (let j = 1; j < 11; j++) {
+				const k = (off[p] + pf[n].i * 11 + j) * 2;
+				const b = bx[n * 11 + j];
+				if ((x[k] - b) * pf[n].lado < 0) x[k] = b;
+			}
+		});
+		if (s % POR_QUADRO === 0) F.push(x.slice());
+		s++;
 	};
-	return (t) => {
-		if (!F) faz();
-		const s = cl((t + antes) / (DT * POR_QUADRO), 0, F.length - 1.001);
-		const a = F[Math.floor(s)];
-		const b = F[Math.floor(s) + 1];
-		const u = s % 1;
-		return o.pecas.map((q, p) => Array.from({ length: q.n }, (_, i) => Array.from({ length: 11 }, (_, j) => {
+	const f = (t) => {
+		const q = cl((t + antes) / (DT * POR_QUADRO), 0, Math.floor(passos / POR_QUADRO) - .001);
+		while (F.length < Math.floor(q) + 2) passo();
+		const a = F[Math.floor(q)];
+		const b = F[Math.floor(q) + 1];
+		const u = q % 1;
+		return o.pecas.map((c, p) => Array.from({ length: c.n }, (_, i) => Array.from({ length: 11 }, (_, j) => {
 			const k = (off[p] + i * 11 + j) * 2;
 			return [mix(a[k], b[k], u), mix(a[k + 1], b[k + 1], u)];
 		})));
 	};
+	return Object.assign(f, { adianta: (ms) => {
+		const t0 = performance.now();
+		while (s <= passos && performance.now() - t0 < ms) passo();
+		return s > passos;
+	} });
 };
 const CARVAO = {
 	k: .13,
@@ -41878,9 +41897,14 @@ const capuz = (x, y, R, o) => {
 	}
 	return ps;
 };
-const capuzCaido = (x, y, R, l, bal = 0) => {
+const capuzCaido = (x, y, R, l, bal = 0, ang = 0) => {
 	const f = Math.abs(l);
-	const at = (p, q) => [x + p * R * (l < 0 ? -1 : 1), y + q * R];
+	const [ca, sa] = [Math.cos(ang * Math.PI / 180), Math.sin(ang * Math.PI / 180)];
+	const at = (p, q) => {
+		const a = p * R * (l < 0 ? -1 : 1);
+		const b = q * R;
+		return [x + a * ca - b * sa, y + a * sa + b * ca];
+	};
 	const saco = [
 		[-.9 + .1 * f, -.75],
 		[.7 - .5 * f, -.75],
@@ -41998,6 +42022,11 @@ const guarda = (f) => {
 		return c;
 	};
 };
+const maoDe = (c, la) => c.ps.filter((q) => q.la === la).slice(0, 1).map((q) => ({
+	...q,
+	fs: q.fs.slice(1),
+	k: .86
+}));
 const bracoDe = (c, la, manga = false) => c.ps.filter((q) => q.la === la).slice(0, manga ? 9 : 1);
 const semBracos = (c) => ({
 	baixo: c.ps.slice(0, c.iPesc).filter((q) => !q.br),
@@ -42005,6 +42034,24 @@ const semBracos = (c) => ({
 	cabeca: c.ps.slice(c.iCab, c.iFim)
 });
 const bloco = (ps, h, e = .0105, fio = .0045) => corpoSo(ps, e * h, e * h * .9, true, fio * h);
+const ancas = (c) => ({
+	fs: [...[c.pE, c.pD].map((p) => tubo([
+		[...p[0], .054 * c.h],
+		[...p[1], .044 * c.h],
+		[
+			mix(p[1][0], p[2][0], .3),
+			mix(p[1][1], p[2][1], .3),
+			.036 * c.h
+		]
+	])), tubo([[
+		(c.oE[0] + c.oD[0]) / 2,
+		(c.oE[1] + c.oD[1]) / 2 + .05 * c.h,
+		.08 * c.h
+	], [...c.quad, .084 * c.h]])],
+	k: CARVAO.k,
+	t: CARVAO.t,
+	mudo: true
+});
 const lados = (c, y, folga = 1) => {
 	const h = c.h;
 	let a = 1e9;
@@ -42050,6 +42097,22 @@ const porFora = (g, c) => {
 	if ((g.solto ?? 0) > .35) return [];
 	const Y = g.yaw * Math.PI / 180;
 	const w = Math.hypot(g.rx * Math.cos(Y), g.rz * Math.sin(Y));
+	const macio = (y) => {
+		let [a, b, n] = [
+			0,
+			0,
+			0
+		];
+		for (let k = -3; k <= 3; k++) {
+			const p = 4 - Math.abs(k);
+			const l = lados(c, y + k * .06 * c.h);
+			a += l[0] * p;
+			b += l[1] * p;
+			n += p;
+		}
+		const l = lados(c, y);
+		return [Math.min(a / n, l[0]), Math.max(b / n, l[1])];
+	};
 	const r = [];
 	gola({
 		...g,
@@ -42062,7 +42125,7 @@ const porFora = (g, c) => {
 			i,
 			lado: Math.sign(f),
 			x: (y) => {
-				const [a, b] = lados(c, y);
+				const [a, b] = macio(y);
 				const m = (a + b) / 2;
 				return m + (f > 0 ? b - m : a - m) * Math.min(1, Math.abs(f) * 1.03);
 			}
@@ -42070,63 +42133,227 @@ const porFora = (g, c) => {
 	});
 	return r;
 };
-const caido = (o, c, m, tr, h, bal = 0, r = .036 * h) => {
-	const f = [mix(c[0], m[0], .3), mix(c[1], m[1], .3)];
-	const n = (a, b, r) => {
-		const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-		const s = b[0] >= a[0] ? 1 : -1;
-		return [(b[1] - a[1]) / l * r * s, -(b[0] - a[0]) / l * r * s];
-	};
-	const n1 = n(o, c, r);
-	const n2 = n(c, f, r * .94);
-	const dx = Math.abs(f[0] - tr[0]);
-	const pende = (.05 + .1 * cl(dx / (.2 * h))) * h;
-	const q = [
-		[o[0] + n1[0] * 1.15, o[1] + n1[1] * 1.15],
-		[c[0] + (n1[0] + n2[0]) / 2, c[1] + (n1[1] + n2[1]) / 2],
-		[f[0] + n2[0], f[1] + n2[1]],
-		[f[0] + (f[0] - c[0]) * .12, f[1] + .012 * h],
-		[f[0] - n2[0] + bal * .4, f[1] - n2[1] + pende * .35],
-		[mix(f[0], tr[0], .3) + bal, Math.max(f[1], mix(f[1], tr[1], .3)) + pende],
-		[mix(f[0], tr[0], .66) + bal * .6, mix(f[1], tr[1], .72) + pende * .8],
-		tr,
-		[o[0] - n1[0], o[1] - n1[1]]
+const cotovelo = (o, m, l1, l2, lado) => {
+	const [dx, dy] = [m[0] - o[0], m[1] - o[1]];
+	const D = cl(Math.hypot(dx, dy), Math.abs(l1 - l2) + .001, l1 + l2 - .001);
+	const a = Math.atan2(dx, dy) + lado * Math.acos(cl((l1 * l1 + D * D - l2 * l2) / (2 * l1 * D), -1, 1));
+	return [o[0] + Math.sin(a) * l1, o[1] + Math.cos(a) * l1];
+};
+const manga = (cam, L, r, mao, o = {}) => {
+	let q = [cam[0], ...cam.slice(1).flatMap((p, i) => [.36, .68].map((u) => [mix(cam[i][0], p[0], u), mix(cam[i][1], p[1], u)]).concat([[p[0], p[1]]]))];
+	for (let k = 0; k < 3; k++) q = [
+		q[0],
+		...q.slice(0, -1).flatMap((p, i) => [[mix(p[0], q[i + 1][0], .25), mix(p[1], q[i + 1][1], .25)], [mix(p[0], q[i + 1][0], .75), mix(p[1], q[i + 1][1], .75)]]),
+		q[q.length - 1]
 	];
-	const d = [];
-	for (const u of [
-		.25,
-		.5,
-		.78
-	]) d.push({
-		p: [[mix(o[0], f[0], u), mix(o[1], f[1], u) + .01 * h], [mix(tr[0], f[0], u * .8) + bal * .5, mix(tr[1], f[1], u * .75) + pende * .7]],
-		fino: true,
-		t: u === .5 ? 5 : 4
+	const ac = [0];
+	for (let i = 1; i < q.length; i++) ac.push(ac[i - 1] + Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]));
+	const S = Math.min(L, ac[ac.length - 1] * .97);
+	const em = (d) => {
+		let i = 1;
+		while (i < ac.length - 1 && ac[i] < d) i++;
+		const u = (d - ac[i - 1]) / (ac[i] - ac[i - 1] || 1);
+		return [mix(q[i - 1][0], q[i][0], u), mix(q[i - 1][1], q[i][1], u)];
+	};
+	const n = 18;
+	const A = [];
+	const B = [];
+	let u = [0, 1];
+	for (let k = 0; k <= n; k++) {
+		const f = k / n;
+		const p = em(f * S);
+		const e = .06 * S;
+		const [a, b] = [em(Math.max(0, f * S - e)), em(Math.min(S, f * S + e))];
+		const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+		u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
+		const N = [-u[1], u[0]];
+		const R = r * mix(o.r0 ?? 1.2, 1, suave(f * 2.2)) * (1 + .12 * suave((f - .7) / .3));
+		const g = (o.peso ?? 0) * suave(f * 1.25);
+		const bl = (o.bal ?? 0) * f * f;
+		A.push([p[0] + N[0] * (R + g * Math.max(0, N[1])) + bl * Math.max(0, N[1]), p[1] + N[1] * (R + g * Math.max(0, N[1]))]);
+		B.push([p[0] - N[0] * (R + g * Math.max(0, -N[1])) + bl * Math.max(0, -N[1]), p[1] - N[1] * (R + g * Math.max(0, -N[1]))]);
+	}
+	const [a, b] = [A[n], B[n]];
+	const c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+	const h = [(a[0] - b[0]) / 2, (a[1] - b[1]) / 2];
+	const H = Math.hypot(h[0], h[1]);
+	const f = .4 * H;
+	const oval = (e, a0, a1, m = 18) => Array.from({ length: m + 1 }, (_, k) => {
+		const g = mix(a0, a1, k / m);
+		return [c[0] + h[0] * e * Math.cos(g) + u[0] * f * e * Math.sin(g), c[1] + h[1] * e * Math.cos(g) + u[1] * f * e * Math.sin(g)];
 	});
-	d.push({
-		p: [[f[0] + n2[0] - (f[0] - c[0]) * .15, f[1] + n2[1] - (f[1] - c[1]) * .15], [f[0] - n2[0] - (f[0] - c[0]) * .15 + bal * .4, f[1] - n2[1] + pende * .2]],
-		fino: true,
+	const T = Math.PI * 2;
+	const E = r * .13;
+	const d = o.longe ? [] : [{
+		p: A.slice(5),
+		c: true,
+		e: E,
 		t: 1
-	});
-	return {
-		fs: [
-			chapa(q, 2),
-			tubo([[
-				mix(o[0], c[0], .6),
-				mix(o[1], c[1], .6),
-				r * .98
-			], [...c, r * 1.02]]),
-			tubo([[...c, r * 1.02], [
-				mix(c[0], f[0], .8),
-				mix(c[1], f[1], .8),
-				r * .95
-			]])
+	}, {
+		p: B.slice(5),
+		c: true,
+		e: E,
+		t: 1
+	}];
+	for (const [k, m] of [[7, .5], [10, .62]]) d.push({
+		p: [
+			A[k],
+			[mix(A[k][0], B[k][0], m * .6), mix(A[k][1], B[k][1], m * .6)],
+			[mix(A[k + 2][0], B[k + 2][0], m), mix(A[k + 2][1], B[k + 2][1], m)]
 		],
+		c: true,
+		fino: true,
+		t: 5
+	});
+	const pano = {
+		fs: [chapa([...A, ...B.reverse()], 0)],
 		k: CARVAO.k,
 		t: CARVAO.t,
 		dep: d,
 		mudo: true
 	};
+	const boca = {
+		fs: [chapa(oval(1, 0, T).slice(0, -1), 0)],
+		k: 0,
+		mudo: true,
+		dep: [{
+			p: oval(.97, 0, T),
+			c: true,
+			e: E * 1.25,
+			t: 1
+		}]
+	};
+	if (!mao.length) return [pano, boca];
+	const F = ac[ac.length - 1];
+	const rp = o.pulso ?? r * .38;
+	const ante = tubo([
+		0,
+		.35,
+		.7,
+		1
+	].map((g) => [...em(mix(S * .98, F, g)), rp * mix(1.5, 1, g)]));
+	const pele = [{
+		...mao[0],
+		fs: [ante, ...mao[0].fs]
+	}, ...mao.slice(1)];
+	const fundo = [...oval(.86, Math.PI, T, 12), ...oval(.86, 0, Math.PI, 12).map(([x, y]) => {
+		const s = (x - c[0]) * u[0] + (y - c[1]) * u[1];
+		return [x - u[0] * s * .72, y - u[1] * s * .72];
+	})];
+	const Hs = Math.min(H, (F - S * .98) * .62);
+	const sb = Array.from({ length: 9 }, (_, k) => [
+		k * .13,
+		(k + 1) * .13,
+		.86 * (1 - k / 9) ** 1.3
+	]).map(([g0, g1, k]) => {
+		const [p, q] = [em(Math.min(F, S * .98 + g0 * Hs)), em(Math.min(F, S * .98 + g1 * Hs))];
+		const w = rp * 1.42;
+		const N = [-u[1] * w, u[0] * w];
+		return {
+			f: [
+				[p[0] + N[0], p[1] + N[1]],
+				[q[0] + N[0], q[1] + N[1]],
+				[q[0] - N[0], q[1] - N[1]],
+				[p[0] - N[0], p[1] - N[1]]
+			],
+			k,
+			x: true
+		};
+	});
+	const w = o.contorno ?? 0;
+	return [
+		pano,
+		boca,
+		...w > 0 ? [{
+			fs: pele[0].fs.map((g) => (e) => e > 0 ? [] : g(w)),
+			k: 0,
+			mudo: true
+		}] : [],
+		...pele,
+		{
+			fs: [(e) => e > 0 ? [] : fundo],
+			k: 0,
+			mudo: true,
+			dep: [...sb, {
+				p: oval(.97, Math.PI, T, 12),
+				c: true,
+				e: E * 1.25,
+				t: 1
+			}]
+		}
+	];
 };
+const agarra = (p, u, h, aperta = 1) => {
+	const N = u[0] >= -.6 ? [u[1], -u[0]] : [-u[1], u[0]];
+	const at = (a, b) => [p[0] + (u[0] * a + N[0] * b) * h, p[1] + (u[1] * a + N[1] * b) * h];
+	const pulso = at(-.012, -.056);
+	const fs = [tubo([
+		[...pulso, .017 * h],
+		[...at(-.004, -.036), .023 * h],
+		[...at(0, -.02), .0265 * h]
+	])];
+	const dep = [];
+	const I = [
+		-1.5,
+		-.5,
+		.5,
+		1.5
+	];
+	const L = [
+		.024,
+		.029,
+		.028,
+		.022
+	];
+	I.forEach((i, k) => fs.push(tubo([
+		[...at(i * .0145, -.02), .0085 * h],
+		[...at(i * .0145, mix(0, L[k] * .6, aperta)), .0092 * h],
+		[...at(i * .0145 + .002, mix(.012, L[k], aperta)), .0084 * h]
+	])));
+	fs.push(tubo([
+		[...at(-.02, -.03), .0085 * h],
+		[...at(-.034, -.016), .0075 * h],
+		[...at(-.037, .001), .0062 * h]
+	]));
+	for (const i of [
+		-1,
+		0,
+		1
+	]) dep.push({
+		p: [at(i * .0145, -.014), at(i * .0145 + .001, .034)],
+		apaga: true,
+		e: .0034 * h
+	});
+	dep.push({
+		p: [at(-.0265, -.02), at(-.0285, -.004)],
+		apaga: true,
+		e: .0042 * h
+	});
+	return {
+		pele: {
+			fs,
+			k: .86,
+			dep
+		},
+		pulso
+	};
+};
+const daGola = (pesc, b) => [[mix(pesc[0], b[0][0], .5), mix(pesc[1], b[0][1], .72)], ...b];
+const mangasVazias = (T, L, r) => [1, 17].flatMap((i) => {
+	const s = T[i][0][0] < T[9][0][0] ? -1 : 1;
+	const q = [
+		T[i][0],
+		T[i][2],
+		T[i][4],
+		T[i][6]
+	].map((p, k) => [p[0] + s * r * [
+		0,
+		.35,
+		.5,
+		.45
+	][k], p[1] + r * .7]);
+	return manga(q, L, r * .86, [], { r0: 1 });
+});
 const escrita = (x, y, larg, L, ritmo = 6.2, t0 = 0) => {
 	const o = [];
 	let a = 0;
@@ -42515,10 +42742,11 @@ const GY4 = 55;
 const BANCO4 = [67, 41.5];
 const G4 = {
 	x: 76.5,
-	y: 12.6,
+	y: 13.6,
 	u: 3.9
 };
 const GIZ4 = [59.5, 54.2];
+const MANGA = .24;
 const MANTO = .735 * H4;
 const letra1 = {
 	alt: 1.9,
@@ -42549,13 +42777,14 @@ const ROUPA4 = {
 	listras: 0,
 	cheio: .62
 };
+const VOLTA4 = 1.6;
 const quem4 = (t) => {
 	const ag = de(t, 2.3, 2.85) * (1 - de(t, 2.98, 3.4));
 	const pux = de(t, T4.agarra, 5.1);
 	const k = k4(t);
 	const m = caneta(G4.x, G4.y, G4.u, k);
 	const safa = pux * (.5 - .5 * Math.cos((t - T4.agarra) * 8.4));
-	const x = 50 - 3 * de(t, .1, .8) + 7 * de(t, 3, 3.6) + 4.5 * de(t, T4.foge, 4) + 13.5 * de(t, 4.55, 5.75) + 2.6 * pux + 1.5 * (1 - safa) * pux * de(t, 4.9, 5.2) - 5 * de(t, 6, 6.3);
+	const x = 50 - 3 * de(t, .1, .8) + 7 * de(t, 3, 3.6) + 4.5 * de(t, T4.foge, 4);
 	const yaw = 92 * de(t, 2.05, 2.55);
 	const passo = Math.sin(Math.PI * de(t, 3, 3.6));
 	let p = {
@@ -42578,12 +42807,12 @@ const quem4 = (t) => {
 	p.inc = (p.inc ?? 0) - 7 * Math.sin(Math.PI * de(t, .8, 1.15)) + 5 * Math.sin(Math.PI * de(t, 1.12, 1.6));
 	p.cab = (p.cab ?? 0) + 9 * de(t, 1.75, 2.05) * (1 - de(t, 2.15, 2.45));
 	p = mistura(p, {
-		le: [66, -46],
-		ld: [58, -36],
+		le: [60, -44],
+		ld: [52, -34],
 		be: [22, 40],
 		bd: [30, 20],
-		inc: 62,
-		cab: 6
+		inc: 58,
+		cab: 2
 	}, ag);
 	p = mistura(p, {
 		le: [-30 * passo, -34 * passo],
@@ -42607,9 +42836,18 @@ const quem4 = (t) => {
 		ld: [50, 14],
 		be: [0, 0],
 		bd: [0, 0],
-		inc: -14 - 13 * safa,
+		inc: -13 - 11 * safa,
 		cab: 9 + 5 * safa
 	}, pux);
+	const ica = de(k, .6, .86) * (1 - .75 * de(k, .89, .95)) * pux;
+	p = mistura(p, {
+		le: [2, -3],
+		ld: [16, 6],
+		be: [0, 0],
+		bd: [0, 0],
+		inc: -5 - 4 * safa,
+		cab: 2
+	}, ica);
 	const abre = de(t, .08, T4.ergue);
 	const troca = de(t, T4.roda, T4.cai);
 	const cx = x + .4;
@@ -42627,7 +42865,14 @@ const quem4 = (t) => {
 	mD = vai(mD, [GIZ4[0] - .6, GIZ4[1] - 1.8], de(t, 2.3, T4.giz - .06));
 	mD = vai(mD, [BANCO4[0] - 1, BANCO4[1] - 4.6], de(t, 3.02, T4.sobe), 3);
 	mD = vai(mD, [m[0] - 1.9, m[1] + 1.1], cl((t - T4.foge) / (T4.parede - T4.foge)) ** 2 * (t > T4.foge ? 1 : 0), -1.5);
-	mE = vai(mE, [x + 3.6, 32.85], solta);
+	if (t > T4.foge && t < T4.parede) {
+		const o = [x + 1.2, 19.950000000000003];
+		const d = [mD[0] - o[0], mD[1] - o[1]];
+		const l = Math.hypot(d[0], d[1]);
+		const f = mix(1, Math.max(1, 16.5 / l), Math.sin(Math.PI * cl((t - T4.foge) / (T4.parede - T4.foge))) ** .5);
+		mD = [o[0] + d[0] * f, o[1] + d[1] * f];
+	}
+	mE = vai(mE, [x + 3.6 + 4.5 * ag, mix(32.85, 45.6, ag)], solta);
 	const olha = de(t, 3.72, 4);
 	p.cab = (p.cab ?? 0) - 16 * olha * (1 - .4 * pux);
 	return {
@@ -42645,28 +42890,30 @@ const quem4 = (t) => {
 			ombros: mix(1, .62, cl(yaw / 90)),
 			sobe: 0,
 			chora: de(t, 1.72, 1.95) * (1 - de(t, 2.12, 2.3)),
-			pontas: de(t, T4.foge + .1, T4.parede) * (1 - .8 * pux),
-			pegaE: [...mE, yaw > 45 || t > 1.14 || t < .2 ? -1 : 1],
-			pegaD: [...mD, t > 2.25 ? t > T4.foge ? -1 : 1 : t > 1.14 || t < .2 ? 1 : -1],
+			pontas: de(t, T4.foge + .1, T4.parede) * (1 - pux + ica),
+			pegaE: [...mE, yaw > 45 || t > VOLTA4 || t < .2 ? -1 : 1],
+			pegaD: [...mD, t > 2.25 ? t > T4.foge ? -1 : 1 : t > VOLTA4 || t < .2 ? 1 : -1],
 			pasmo: de(t, 3.75, 3.95) * (1 - .35 * pux),
 			semPiscar: t > 3.5 || t > 1.7 && t < 2.3
 		}
 	};
 };
+const PEGA4 = 4.62;
 const corpo4 = guarda((t) => {
 	const q = quem4(t);
-	const u = de(t, 4.4, T4.agarra);
-	if (u <= 0) return pedacos(q.x, GY4, H4, q.p, q.r);
-	const [, a, b] = pedacos(q.x, GY4, H4, q.p, q.r).bD;
-	const e = q.r.pegaE;
-	return pedacos(q.x, GY4, H4, q.p, {
-		...q.r,
-		pegaE: [
-			mix(e[0], mix(b[0], a[0], .36), u),
-			mix(e[1], mix(b[1], a[1], .36) + .35, u),
-			-1
-		]
-	});
+	let x = q.x;
+	let c = pedacos(x, GY4, H4, q.p, q.r);
+	const leva = de(t, 3.95, 4.5);
+	if (leva > 0) {
+		const pux = de(t, T4.agarra, 5.1);
+		const R = .314 * H4 * (.8 - .05 * pux + .13 * pux * (.5 - .5 * Math.cos((t - T4.agarra) * 8.4)));
+		const m = q.r.pegaD;
+		const dy = m[1] - c.oD[1];
+		const falta = m[0] - Math.sqrt(Math.max((.64 * R) ** 2, R * R - dy * dy)) - c.oD[0];
+		x += falta * leva;
+		c = pedacos(x, GY4, H4, q.p, q.r);
+	}
+	return c;
 });
 const gola4 = (t, c) => {
 	const q = quem4(t);
@@ -42747,13 +42994,26 @@ const vesteOManto = (t, passo) => {
 	const { z } = gola(G);
 	const { baixo, tronco, cabeca } = semBracos(c);
 	const segura = t < 1.16;
-	const atras = t >= 1.16 && G.solto > .5;
-	const ab = abasDoManto(T, z, {
+	const atras = t >= 1.16 && t < VOLTA4;
+	const cv = .75 * de(q.p.inc ?? 0, 6, 34) * (1 - cl(G.solto * 9));
+	const Tc = cv > 0 ? T.map((s) => {
+		const r = s.map((p) => [p[0], p[1]]);
+		for (const j of [
+			1,
+			2,
+			3
+		]) for (const e of [0, 1]) r[j][e] = mix(s[j][e], mix(s[0][e], s[4][e], j / 4), .85 * de(q.p.inc ?? 0, 6, 16));
+		r[0] = [mix(r[0][0], r[1][0], cv), mix(r[0][1], r[1][1], cv)];
+		return r;
+	}) : T;
+	const ab = abasDoManto(Tc, z, {
 		remendo: true,
 		tudo: segura || atras
 	});
-	const hood = capuzCaido(c.pesc[0], c.pesc[1] + .3, c.HR, mix(0, .9, cl(q.r.yaw / 90)), .12 * Math.sin(t * 6));
-	const mD = [q.r.pegaD[0], q.r.pegaD[1]];
+	const hood = capuzCaido(c.pesc[0], c.pesc[1] + .3, c.HR, mix(0, .9, cl(q.r.yaw / 90)), .12 * Math.sin(t * 6), .75 * (q.p.inc ?? 0));
+	const [, jD, wD] = c.bD;
+	const lD = Math.hypot(wD[0] - jD[0], wD[1] - jD[1]);
+	const mD = [wD[0] + (wD[0] - jD[0]) / lD * .03 * H4, wD[1] + (wD[1] - jD[1]) / lD * .03 * H4];
 	const mg = T[Math.floor(19 / 2)];
 	const bolsa = {
 		fs: [chapa([
@@ -42768,43 +43028,92 @@ const vesteOManto = (t, passo) => {
 		mudo: true
 	};
 	const cd = cabecao(G, c.HR);
-	const E = bracoDe(c, 1, !(G.solto < .5));
-	const D = bracoDe(c, -1, !(G.solto < .5));
-	const tE = T[13][4];
-	const tD = q.r.yaw > 45 ? T[1][3] : T[5][4];
-	const comE = t < 2.3 || t > 4.4;
+	const vestido = t >= VOLTA4;
+	const E = bracoDe(c, 1, !vestido);
+	const D = bracoDe(c, -1, !vestido);
+	const r = .041 * H4;
+	const L = MANGA * H4;
 	const bal = .5 * Math.sin(t * 6.5);
+	const vira = de(t, 1.46, 1.64);
+	const dobra = (b, la) => {
+		if (t < 1.4 || t > 1.8) return b;
+		const [k0, k1] = [1, -1].map((s) => cotovelo(b[0], b[2], .168 * H4, .15 * H4, s * la));
+		return [
+			b[0],
+			[mix(k0[0], k1[0], vira), mix(k0[1], k1[1], vira)],
+			b[2]
+		];
+	};
+	const mD4 = manga(daGola(c.pesc, dobra(c.bD, -1)), L - 1.3 * de(t, T4.foge, T4.parede), r, maoDe(c, -1), {
+		peso: .04 * H4,
+		bal,
+		pulso: .0155 * H4
+	});
+	let bE = dobra(c.bE, 1);
+	let pE = maoDe(c, 1);
+	const vai = de(t, 4.3, PEGA4);
+	if (vai > 0) {
+		const [, a, b] = c.bD;
+		const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+		const u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
+		const p = [b[0] - u[0] * 1.5, b[1] - u[1] * 1.5];
+		const alvo = agarra(p, u, H4).pulso;
+		const m = [mix(c.bE[2][0], alvo[0], vai), mix(c.bE[2][1], alvo[1], vai) + 1.6 * Math.sin(Math.PI * vai)];
+		const k0 = cotovelo(c.oE, m, .168 * H4, .15 * H4, -1);
+		const s = mix(1, .45, de(t, PEGA4, 5));
+		const k = [mix(mix(c.oE[0], m[0], .53), k0[0], s), mix(mix(c.oE[1], m[1], .53), k0[1], s)];
+		bE = [
+			c.oE,
+			k,
+			m
+		];
+		const ap = de(t, 4.5, 4.68);
+		const q0 = [p[0] + m[0] - alvo[0], p[1] + m[1] - alvo[1]];
+		pE = [agarra(q0, u, H4, mix(.55, 1, ap)).pele];
+	}
+	const mE4 = manga(daGola(c.pesc, bE), L, r, pE, {
+		peso: .04 * H4,
+		bal: -bal,
+		pulso: .016 * H4,
+		contorno: vai > 0 ? .0052 * H4 : 0
+	});
+	const vazias = mangasVazias(T, L, r);
+	const atrasD = t > 2.52;
 	const gente = segura ? [...bloco([
 		...baixo,
 		...tronco,
 		...cabeca,
+		...D,
+		...t < .4 ? [] : E,
+		...vazias,
 		...ab.frente,
 		bolsa,
-		...E,
-		...D
-	], H4)] : atras ? [...bloco([bolsa, ...ab.frente], H4), ...bloco([
+		...t < .4 ? E : maoDe(c, 1),
+		...maoDe(c, -1)
+	], H4)] : atras ? [...bloco([
+		bolsa,
+		...vazias,
+		...ab.frente
+	], H4), ...bloco([
 		...baixo,
 		...tronco,
-		...cabeca,
 		...E,
-		...D
+		...D,
+		...cabeca
 	], H4)] : [...bloco([
 		...ab.tras,
 		hood.tras,
-		...D.map((x) => ({
-			...x,
-			k: .8
-		})),
-		caido(c.bD[0], c.bD[1], c.bD[2], tD, H4, -bal),
+		...atrasD ? mD4 : [],
 		...baixo,
-		...tronco,
+		...q.r.yaw > 45 ? [ancas(c)] : tronco,
 		...ab.frente,
 		cd,
 		...tronco.slice(0, 1),
 		hood.frente,
 		...cabeca,
-		...comE ? [...E, caido(c.bE[0], c.bE[1], c.bE[2], tE, H4, bal)] : []
-	], H4, .0105, t > 4.4 ? .0055 : .0045)];
+		...atrasD ? [] : mD4,
+		...mE4
+	], H4, .0105, .0052)];
 	const naMao = t >= T4.giz;
 	const k = k4(t);
 	const pt = caneta(G4.x, G4.y, G4.u, k);
@@ -42877,9 +43186,9 @@ const T9 = {
 	pega: 1.75,
 	solta: 2.25,
 	meio: 3,
-	sobe: 3.7,
-	veste: 4,
-	capuz: 4.32,
+	sobe: 3.4,
+	veste: 3.72,
+	capuz: 4.36,
 	parede: 4.4
 };
 const GY = 72;
@@ -42936,7 +43245,7 @@ const quemA = (t) => {
 			manta: false,
 			listras: 0,
 			cheio: .62,
-			cotovelo: true,
+			cotovelo: t > 2.6,
 			rosto: lado,
 			yaw,
 			ombros: mix(1, .66, cl(Math.abs(yaw) / 90)),
@@ -42993,7 +43302,7 @@ const quemB = (t) => {
 			cabeca: .9,
 			pegaE: [...m, -1],
 			pegaD: [
-				x + 7,
+				x + mix(7, -1, de(t, 3.7, 4.1)),
 				40.1,
 				1
 			],
@@ -43109,12 +43418,12 @@ const pano9 = simula({
 	chao: () => 72.3,
 	fora: (t) => em(t, () => {
 		const u = Math.max(0, t);
-		if (u > 2.4 && u < 3.8) return [];
+		if (u > 2.4 && u < 3.55) return [];
 		const [A, B] = [corpoA(u), corpoB(u)];
 		return porFora(gola9(u, A, B), u < 3 ? A : B);
 	}),
 	trava: (t) => t > T9.solta && t < 4.3 ? .95 : .978,
-	forma: (t) => .012 * de(t, 2.4, 2.7) + .033 * de(t, 3.75, 3.95) - .045 * de(t, 4.3, 4.7),
+	forma: (t) => .012 * de(t, 2.4, 2.7) + .033 * de(t, 3.48, 3.66) - .045 * de(t, 4.3, 4.7),
 	sopra: (t, x, y) => 44 * Math.sin(t * 2.1 + x * .16 + y * .05)
 });
 const luz9 = (x, y) => cl(.82 - .62 * Math.hypot((x - 40) / 74, (y - 20) / 48)) * (y < 0 ? .85 : 1);
@@ -43153,6 +43462,8 @@ const oMantoPassa = (t) => {
 	});
 	const bal = .6 * Math.sin(t * 5.5);
 	const cd = cabecao(G, A.HR);
+	const L = MANGA * HA;
+	const r = .041 * HA;
 	const sa = semBracos(A);
 	const ea = bracoDe(A, 1, !noA);
 	const da = bracoDe(A, -1, !noA);
@@ -43165,12 +43476,18 @@ const oMantoPassa = (t) => {
 			ang: A.ang + 50 * cai
 		});
 		const esc = yaw > 45;
-		const bra = [...da, caido(A.bD[0], A.bD[1], A.bD[2], esc ? T[1][3] : T[5][4], HA, bal)];
+		const mg = (la) => manga(daGola(A.pesc, la > 0 ? A.bE : A.bD), L, r, maoDe(A, la), {
+			peso: .04 * HA,
+			bal: bal * la,
+			pulso: .0155 * HA
+		});
+		const [bra, outro] = [mg(-1), mg(1)];
+		const fr = Math.abs(yaw) < 45;
 		ga = bloco([
 			...ab.tras,
-			...esc ? bra : [],
+			...esc ? bra : fr ? [] : outro,
 			...sa.baixo,
-			...sa.tronco,
+			...fr ? sa.tronco : [ancas(A)],
 			...ab.frente,
 			cd,
 			...cai > .35 ? [
@@ -43182,8 +43499,8 @@ const oMantoPassa = (t) => {
 				...sa.cabeca,
 				...cz
 			],
-			...esc ? [] : bra
-		], HA);
+			...esc ? outro : fr ? [...outro, ...bra] : bra
+		], HA, .0105, .0052);
 	} else ga = bloco([
 		...qa.r.rosto === -1 ? ea : [],
 		...sa.baixo,
@@ -43198,16 +43515,22 @@ const oMantoPassa = (t) => {
 	const bt = botas(B);
 	let gb;
 	if (noB) {
-		const s = de(t, T9.veste, T9.capuz);
+		const s = de(t, 4, T9.capuz);
 		const cz = capuz(B.cab[0] - 6.5 * (1 - s), B.cab[1] + 8 * (1 - s) - 2.6 * Math.sin(Math.PI * s), RC$1 * mix(.85, 1.06, s), {
 			yaw: 90,
 			ang: B.ang - 55 * (1 - s)
 		});
+		const mb = (la) => manga(daGola(B.pesc, la > 0 ? B.bE : B.bD), L, r * 1.04, maoDe(B, la), {
+			peso: .04 * HA,
+			bal: bal * la,
+			pulso: .0155 * HB
+		});
 		gb = bloco([
 			...ab.tras,
+			...mb(-1),
 			...sb.baixo,
+			ancas(B),
 			...bt,
-			...sb.tronco,
 			...ab.frente,
 			cd,
 			...s < .5 ? [
@@ -43219,9 +43542,8 @@ const oMantoPassa = (t) => {
 				...sb.cabeca,
 				...cz
 			],
-			...eb,
-			caido(B.bE[0], B.bE[1], B.bE[2], T[13][4], HB, bal)
-		], HB, .0085);
+			...mb(1)
+		], HB, .0085, .004);
 	} else gb = bloco([
 		...db,
 		...sb.baixo,
@@ -43255,7 +43577,11 @@ const oMantoPassa = (t) => {
 			t: 1
 		}]
 	};
-	const pano = solto ? bloco([...ab.frente, bolsa], HA) : [];
+	const pano = solto ? bloco([
+		...mangasVazias(T, L, r),
+		...ab.frente,
+		bolsa
+	], HA) : [];
 	const mao = t < T9.pega ? qa.r.pegaD : qb.r.pegaE;
 	const k = kB(t);
 	const v = caneta(V.x, V.y, V.u, k);
@@ -43299,7 +43625,7 @@ const oMantoPassa = (t) => {
 			treme: .1
 		}),
 		cam(CAM, {
-			i: [...ga, ...comA ? giz9 : []],
+			i: [...ga, ...comA && (t < .36 || t > .56) ? giz9 : []],
 			treme: .1
 		}),
 		cam(CAM, {
@@ -43362,6 +43688,15 @@ const pano14 = simula({
 	chao: () => 200,
 	sopra: (t, x) => 50 * Math.sin(t * 1.9 + x * .12) * vivo14(t)
 });
+const adiantaPanos = (ms = 4) => {
+	const fim = performance.now() + ms;
+	for (const p of [
+		pano4,
+		pano9,
+		pano14
+	]) if (!p.adianta(Math.max(0, fim - performance.now()))) return false;
+	return true;
+};
 const mao = (p, ang, s, lado, ds) => {
 	const a = ang * Math.PI / 180;
 	const u = [Math.sin(a), -Math.cos(a)];
@@ -43475,7 +43810,11 @@ const formasDaSombra = (t) => {
 			e
 		];
 		r.push(tubo([
-			[...q.om, 4.1],
+			[
+				q.om[0] - .9,
+				q.om[1] + .6,
+				3.5
+			],
 			[...q.c, 3.2],
 			[
 				q.m[0] - u[0] * 1.5,
@@ -43550,8 +43889,9 @@ const aSombra = (t, passo) => {
 	const m = meneio(t);
 	const pt = ponta(NOVA, u);
 	const w = [pt[0] - 2.6, pt[1] + 7.4];
-	const oD = [G.x + 17.5, G.y + 1.5];
-	const cD = [mix(oD[0], w[0], .62) + 6.5, G.y + 5.5 + .08 * (86 - pt[0])];
+	const L = 31.86;
+	const oD = [G.x + 17.5, G.y + 3.4];
+	const cD = cotovelo(oD, w, 16.5, 15.5, -1);
 	const hD = mao(w, -6 + 3 * Math.sin(u * 11), 1.18, -1, [
 		.42,
 		.24,
@@ -43559,27 +43899,20 @@ const aSombra = (t, passo) => {
 		.08,
 		.1
 	]);
-	const brD = {
-		fs: [tubo([
-			[
-				mix(cD[0], w[0], .12),
-				mix(cD[1], w[1], .12),
-				3.7
-			],
-			[
-				mix(cD[0], w[0], .45),
-				mix(cD[1], w[1], .45),
-				3.7
-			],
-			[
-				w[0],
-				w[1] + 1.5,
-				1.75
-			]
-		]), ...hD.fs],
+	const brD = manga([
+		[G.x + 7, G.y + 1.4],
+		oD,
+		cD,
+		[w[0], w[1] + 1.2]
+	], L, 5, [{
+		fs: hD.fs,
 		k: .86,
 		dep: hD.dep
-	};
+	}], {
+		peso: 2.4,
+		bal: .5 * Math.sin(u * 4),
+		pulso: 1.8
+	});
 	const TD = [
 		.35,
 		1.35,
@@ -43591,47 +43924,38 @@ const aSombra = (t, passo) => {
 		return v <= 0 ? 0 : 1 + .12 * Math.sin(v * Math.PI) - (1 - v) ** 2;
 	});
 	const toque = TD.reduce((a, b) => a + Math.max(0, Math.sin(Math.PI * cl((u - b + .06) / .36))), 0);
-	const wE = [24.5 + m.dx, 43.2 + m.dy - 1.1 * toque];
-	const oE = [G.x - 17.5, G.y + 1.5];
-	const cE = [33.5 + m.dx, 57.5 + m.dy];
-	const hE = mao(wE, -7 + 2 * toque, 1.18, 1, [...ds, 0]);
-	const brE = {
-		fs: [tubo([
-			[
-				mix(cE[0], wE[0], .12),
-				mix(cE[1], wE[1], .12),
-				3.7
-			],
-			[
-				mix(cE[0], wE[0], .5),
-				mix(cE[1], wE[1], .5),
-				3.6
-			],
-			[
-				wE[0],
-				wE[1] + 1.4,
-				1.75
-			]
-		]), ...hE.fs],
+	const wE = [20.6 + m.dx, 40.8 + m.dy - 1.1 * toque];
+	const oE = [G.x - 17.5, G.y + 3.4];
+	const cE = cotovelo(oE, wE, 16.5, 14.5, 1);
+	const hE = mao(wE, -30 + 3 * toque, 1.04, 1, [...ds, 0]);
+	const brE = manga([
+		[G.x - 7, G.y + 1.4],
+		oE,
+		cE,
+		[wE[0] + .6, wE[1] + 1]
+	], L, 5, [{
+		fs: hE.fs,
 		k: .86,
 		dep: hE.dep
-	};
+	}], {
+		peso: 2.4,
+		bal: .4 * Math.sin(u * 3),
+		pulso: 1.7
+	});
 	const ab = abasDoManto(T, z);
-	const i0 = z.findIndex((q) => q >= 0);
-	const i1 = 18 - i0;
-	const [tE, tD] = T[i0][0][0] < T[i1][0][0] ? [T[i0], T[i1]] : [T[i1], T[i0]];
 	const cz = capuz(G.x + .4, 13.2 + m.dy * 1.2, RC, {
 		yaw: 180,
 		ang: 3 + 1.6 * Math.sin(u * .9) * vivo14(t),
 		largo: 1.1
 	});
 	const corpo = bloco([
-		brE,
-		caido(oE, cE, wE, tE[4], 74, .4 * Math.sin(u * 3), 5),
-		brD,
-		caido(oD, cD, w, tD[4], 74, .6 * Math.sin(u * 4), 5),
+		...brE,
+		...brD,
 		...ab.frente,
-		cabecao(G, RC),
+		cabecao({
+			...G,
+			rx: 18.5
+		}, RC),
 		...cz
 	], H5, .0075);
 	const mei = T[9];
@@ -43758,4 +44082,4 @@ const F5 = [
 		f: aSombra
 	}
 ];
-export { CONTOS, F5, PLANOS, makeTela };
+export { CONTOS, F5, PLANOS, adiantaPanos, makeTela };

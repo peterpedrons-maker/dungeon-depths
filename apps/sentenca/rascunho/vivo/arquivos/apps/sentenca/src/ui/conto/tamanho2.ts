@@ -3,11 +3,11 @@
 import { chapa, tubo, type Corpo, type Parte } from './gente';
 import { DA_MANTA } from './baldes';
 import { poDeGiz } from './perguntar';
-import { abasDoManto, bloco, bracoDe, cabecao, caido, capuz, escrita, escrito, estica, giz, gola, guarda, pedacos, porFora, semBracos, simula, TIRAS, type Gola } from './manto';
-import { cam, caneta, em, lajes, leva, pedra, voce, type Cam } from './tamanho';
+import { abasDoManto, ancas, bloco, bracoDe, cabecao, capuz, daGola, escrita, escrito, estica, giz, gola, guarda, manga, mangasVazias, maoDe, pedacos, porFora, semBracos, simula, TIRAS, type Gola } from './manto';
+import { cam, caneta, em, lajes, leva, MANGA, pedra, voce, type Cam } from './tamanho';
 import { cl, congela, de, mistura, mix, suave, type P2, type Pose, type Roupa, type VCena, type VItem } from './vivo';
 
-export const T9 = { vira: 0.3, estende: 1.15, pega: 1.75, solta: 2.25, meio: 3.0, sobe: 3.7, veste: 4.0, capuz: 4.32, parede: 4.4 };
+export const T9 = { vira: 0.3, estende: 1.15, pega: 1.75, solta: 2.25, meio: 3.0, sobe: 3.4, veste: 3.72, capuz: 4.36, parede: 4.4 };
 const GY = 72;
 const HA = 55; // o de camisa
 const HB = 76; // o alto
@@ -39,7 +39,7 @@ const quemA = (t: number): { x: number; p: Pose; r: Roupa } => {
   let mE: P2 = [x - 3, sy + 15];
   mE = vai(mE, [x - 2.6, sy + 10], frio);
   const lado = yaw > 45 ? 1 : yaw < -45 ? -1 : 0;
-  return { x, p, r: { ...DA_MANTA, manta: false, listras: 0, cheio: 0.62, cotovelo: true, rosto: lado, yaw, ombros: mix(1, 0.66, cl(Math.abs(yaw) / 90)), pegaE: [...mE, lado < 0 ? 1 : -1], pegaD: [...mD, lado > 0 ? -1 : 1], pasmo: 0.75 * de(t, 2.5, 2.7) * (1 - de(t, 3.3, 3.8)) } };
+  return { x, p, r: { ...DA_MANTA, manta: false, listras: 0, cheio: 0.62, cotovelo: t > 2.6, rosto: lado, yaw, ombros: mix(1, 0.66, cl(Math.abs(yaw) / 90)), pegaE: [...mE, lado < 0 ? 1 : -1], pegaD: [...mD, lado > 0 ? -1 : 1], pasmo: 0.75 * de(t, 2.5, 2.7) * (1 - de(t, 3.3, 3.8)) } };
 };
 const corpoA = guarda((t) => { const q = quemA(t); return pedacos(q.x, GY, HA, q.p, q.r); });
 
@@ -61,7 +61,7 @@ const quemB = (t: number): { x: number; p: Pose; r: Roupa } => {
   m = vai(m, [55.2, GY - 0.775 * HA + 3.4], de(t, 1.15, T9.pega), 1);
   m = vai(m, [x + 9.5, sy + 13.5], de(t, 1.95, 2.45), 1);
   m = vai(m, [v[0] - 2.2, v[1] + 1.4], par * par, 2);
-  return { x, p, r: { saia: 0.1, cabelo: 'curto', barba: true, cheio: 0.36, rosto: 1, yaw: 90, ombros: 0.66, cabeca: 0.9, pegaE: [...m, -1], pegaD: [x + 7, sy + 27, 1], pasmo: 0.8 * de(t, 3.2, 3.5) } };
+  return { x, p, r: { saia: 0.1, cabelo: 'curto', barba: true, cheio: 0.36, rosto: 1, yaw: 90, ombros: 0.66, cabeca: 0.9, pegaE: [...m, -1], pegaD: [x + mix(7, -1, de(t, 3.7, 4.1)), sy + 27, 1], pasmo: 0.8 * de(t, 3.2, 3.5) } };
 };
 const FINO = 0.86;
 const corpoB = guarda((t) => { const q = quemB(t); return estica(pedacos(q.x, GY, HB, q.p, { ...q.r, pegaE: [q.x + (q.r.pegaE![0] - q.x) / FINO, q.r.pegaE![1], q.r.pegaE![2]] }), q.x, FINO); });
@@ -90,15 +90,15 @@ const gola9 = (t: number, A: Corpo, B: Corpo): Gola => {
   const cr = (c: 0 | 1) => { const [p0, p1, p2, p3] = [q(i - 1)[c], q(i)[c], q(i + 1)[c], q(i + 2)[c]]; return 0.5 * (2 * p1 + (p2 - p0) * f + (2 * p0 - 5 * p1 + 4 * p2 - p3) * f * f + (3 * p1 - p0 - 3 * p2 + p3) * f * f * f); };
   return { ...g, solto: de(t, T9.solta, 2.55) * (1 - de(t, T9.sobe, T9.veste)), sx: cr(0), sy: cr(1), larg: 9.5 - 2.5 * Math.sin(Math.PI * de(t, 2.4, 3.8)) };
 };
-const pano9 = simula({
+export const pano9 = simula({
   pecas: [{ n: TIRAS, L: Array(TIRAS).fill(PANO), barra: 2, roda: 1.42 }],
   T: 5.6,
   antes: 1.2,
   ancora: (t) => em(t, () => { const u = Math.max(0, t); return [gola(gola9(u, corpoA(u), corpoB(u))).p]; }),
   chao: () => GY + 0.3,
-  fora: (t) => em(t, () => { const u = Math.max(0, t); if (u > 2.4 && u < 3.8) return []; const [A, B] = [corpoA(u), corpoB(u)]; return porFora(gola9(u, A, B), u < 3 ? A : B); }),
+  fora: (t) => em(t, () => { const u = Math.max(0, t); if (u > 2.4 && u < 3.55) return []; const [A, B] = [corpoA(u), corpoB(u)]; return porFora(gola9(u, A, B), u < 3 ? A : B); }),
   trava: (t) => (t > T9.solta && t < 4.3 ? 0.95 : 0.978),
-  forma: (t) => 0.012 * de(t, 2.4, 2.7) + 0.033 * de(t, 3.75, 3.95) - 0.045 * de(t, 4.3, 4.7),
+  forma: (t) => 0.012 * de(t, 2.4, 2.7) + 0.033 * de(t, 3.48, 3.66) - 0.045 * de(t, 4.3, 4.7),
   sopra: (t, x, y) => 44 * Math.sin(t * 2.1 + x * 0.16 + y * 0.05),
 });
 const luz9 = (x: number, y: number) => cl(0.82 - 0.62 * Math.hypot((x - 40) / 74, (y - 20) / 48)) * (y < 0 ? 0.85 : 1);
@@ -122,6 +122,8 @@ export const oMantoPassa = (t: number): VCena => {
   const ab = abasDoManto(T, z, { remendo: true, tudo: solto });
   const bal = 0.6 * Math.sin(t * 5.5);
   const cd = cabecao(G, A.HR);
+  const L = MANGA * HA; // (a mesma manga nos dois: ao alto mal lhe passa do cotovelo)
+  const r = 0.041 * HA;
   // ── o de camisa ──
   const sa = semBracos(A);
   const ea = bracoDe(A, 1, !noA);
@@ -133,8 +135,10 @@ export const oMantoPassa = (t: number): VCena => {
     const cai = de(t, T9.solta - 0.12, T9.solta + 0.14);
     const cz = capuz(A.cab[0] + 7 * cai, A.cab[1] + 7.5 * cai, RC * (1 - 0.15 * cai), { yaw, ang: A.ang + 50 * cai });
     const esc = yaw > 45;
-    const bra = [...da, caido(A.bD[0], A.bD[1], A.bD[2], esc ? T[1][3] : T[5][4], HA, bal)];
-    ga = bloco([...ab.tras, ...(esc ? bra : []), ...sa.baixo, ...sa.tronco, ...ab.frente, cd, ...(cai > 0.35 ? [...cz, ...sa.tronco.slice(0, 1), ...sa.cabeca] : [...sa.tronco.slice(0, 1), ...sa.cabeca, ...cz]), ...(esc ? [] : bra)], HA);
+    const mg = (la: 1 | -1) => manga(daGola(A.pesc, la > 0 ? A.bE : A.bD), L, r, maoDe(A, la), { peso: 0.04 * HA, bal: bal * la, pulso: 0.0155 * HA });
+    const [bra, outro] = [mg(-1), mg(1)];
+    const fr = Math.abs(yaw) < 45;
+    ga = bloco([...ab.tras, ...(esc ? bra : fr ? [] : outro), ...sa.baixo, ...(fr ? sa.tronco : [ancas(A)]), ...ab.frente, cd, ...(cai > 0.35 ? [...cz, ...sa.tronco.slice(0, 1), ...sa.cabeca] : [...sa.tronco.slice(0, 1), ...sa.cabeca, ...cz]), ...(esc ? outro : fr ? [...outro, ...bra] : bra)], HA, 0.0105, 0.0052);
   } else ga = bloco([...(qa.r.rosto === -1 ? ea : []), ...sa.baixo, ...sa.tronco, ...sa.cabeca, ...(qa.r.rosto === -1 ? [] : ea), ...da], HA);
   // ── o alto ──
   const sb = semBracos(B);
@@ -143,14 +147,15 @@ export const oMantoPassa = (t: number): VCena => {
   const bt = botas(B);
   let gb: VItem[];
   if (noB) {
-    const s = de(t, T9.veste, T9.capuz); // (o capuz sobe pela nuca e cai-lhe por cima dos olhos)
+    const s = de(t, 4.0, T9.capuz); // (o capuz sobe pela nuca e cai-lhe por cima dos olhos)
     const cz = capuz(B.cab[0] - 6.5 * (1 - s), B.cab[1] + 8 * (1 - s) - 2.6 * Math.sin(Math.PI * s), RC * mix(0.85, 1.06, s), { yaw: 90, ang: B.ang - 55 * (1 - s) });
-    gb = bloco([...ab.tras, ...sb.baixo, ...bt, ...sb.tronco, ...ab.frente, cd, ...(s < 0.5 ? [...cz, ...sb.tronco.slice(0, 1), ...sb.cabeca] : [...sb.tronco.slice(0, 1), ...sb.cabeca, ...cz]), ...eb, caido(B.bE[0], B.bE[1], B.bE[2], T[13][4], HB, bal)], HB, 0.0085);
+    const mb = (la: 1 | -1) => manga(daGola(B.pesc, la > 0 ? B.bE : B.bD), L, r * 1.04, maoDe(B, la), { peso: 0.04 * HA, bal: bal * la, pulso: 0.0155 * HB });
+    gb = bloco([...ab.tras, ...mb(-1), ...sb.baixo, ancas(B), ...bt, ...ab.frente, cd, ...(s < 0.5 ? [...cz, ...sb.tronco.slice(0, 1), ...sb.cabeca] : [...sb.tronco.slice(0, 1), ...sb.cabeca, ...cz]), ...mb(1)], HB, 0.0085, 0.004);
   } else gb = bloco([...db, ...sb.baixo, ...bt, ...sb.tronco, ...sb.cabeca, ...eb], HB, 0.0085);
   // ── o pano sozinho, com a bolsa do capuz pendurada ──
   const mg = T[(TIRAS - 1) / 2];
   const bolsa: Parte = { fs: [chapa([[mg[0][0] - 4.6, mg[0][1] - 0.8], [mg[0][0] + 4.6, mg[0][1] - 0.8], [mg[2][0] + 4.2, mg[1][1] + 2], [mg[2][0], mg[2][1] + 1.6], [mg[2][0] - 4.2, mg[1][1] + 2]], 2)], k: 0.42, t: 4, mudo: true, dep: [{ p: [[mg[0][0] - 4.4, mg[0][1] + 0.4], [mg[2][0] - 3.7, mg[1][1] + 1.6], [mg[2][0], mg[2][1] + 1.2], [mg[2][0] + 3.7, mg[1][1] + 1.6], [mg[0][0] + 4.4, mg[0][1] + 0.4]], c: true, fino: true, t: 1 }] };
-  const pano = solto ? bloco([...ab.frente, bolsa], HA) : [];
+  const pano = solto ? bloco([...mangasVazias(T, L, r), ...ab.frente, bolsa], HA) : [];
   // ── o giz ──
   const mao = t < T9.pega ? qa.r.pegaD! : qb.r.pegaE!;
   const k = kB(t);
@@ -167,7 +172,7 @@ export const oMantoPassa = (t: number): VCena => {
       { i: [], pix: voce(...leva(CAM, [V.x, V.y]), V.u * CAM.z, k) },
       cam(CAM, { i: po, ferve: 0 }),
       cam(CAM, { i: pano, treme: 0.1 }),
-      cam(CAM, { i: [...ga, ...(comA ? giz9 : [])], treme: 0.1 }),
+      cam(CAM, { i: [...ga, ...(comA && (t < 0.36 || t > 0.56) ? giz9 : [])], treme: 0.1 }),
       cam(CAM, { i: [...gb, ...(comA ? [] : giz9)], treme: 0.1 }),
     ],
   };

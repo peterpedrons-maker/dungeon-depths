@@ -406,7 +406,7 @@ Código: `c6papeldesedaArte.ts`. O bloco `SALA`, a regra, as colisões e os text
 
 ## s13 · Nem Ninguém e s14 · Passo Curto · as duas lisas (26/12)
 
-> **A arte da s14 APROVADA pelo Pedro (26/12, «Está. Ficou ótima.»): não mexer sem ele pedir.** A s13 está em retoque.
+> **A arte da s14 APROVADA pelo Pedro (26/12, «Está. Ficou ótima.»): não mexer sem ele pedir.** **A da s13, APROVADA (26/12, «Ficou bom»), depois do retoque:** igual.
 Código: `c6brancoArte.ts` (as duas). Os blocos `SALA`, a cena, os textos e as colisões não mudaram.
 **Intenção:** a Casa ficou sem palavras. Depois da s12, quente e cheia de letra, uma sala que é uma folha em branco. **A imagem da s13:** um choque de branco, e uma estrada de luz que corre o chão todo até a porta, a única coisa escura. Quem pisa nela vê a própria sombra chegar lá antes. **A da s14:** duas sombras do mesmo tamanho, lado a lado.
 - **Uma pedra só,** polida, sem junta, estrato nem marca. O chão sobe e vira parede (raio 0,35 m), a parede vira a outra e vira teto (0,5 m). As arestas que há são as das portas e a da janela. Junto das portas a curva desfaz-se, para o vão cair a direito.
@@ -423,12 +423,13 @@ Código: `c6brancoArte.ts` (as duas). Os blocos `SALA`, a cena, os textos e as c
 | vista | desenhos (PC) | celular (844 × 390) |
 |---|---|---|
 | s13, da entrada | 36 | 36 |
+| s13, dentro da luz | 32 | 32 |
 | s13, a folha | 31 | 31 |
 | s13, a porta aberta | 53 | |
 | s13, a olhar para trás, com a s12 | 100 | 100 |
-| s14, da entrada, com a s15 à vista | 130 | 130 |
-| s14, frente a frente | 125 | 127 |
-| s14, do canto do sudoeste (a pior) | 159 | 159 |
+| s14, da entrada, com a s15 à vista | 131 | 131 |
+| s14, frente a frente | 126 | 127 |
+| s14, do canto do sudoeste (a pior) | 161 | 161 |
 
 Na s14, uns 100 são da s15 em forma simples, que se desenha pela porta aberta; sozinha, ficava entre 25 e 55.
 - **O aro** solta-se da parede por uma sombra feita na conta do material (no celular não há a de contato do motor). A parede da entrada e a soleira da saída têm uma folha por cima, 3 a 5 mm à frente: pelas emendas com o corredor viam-se pontos escuros.

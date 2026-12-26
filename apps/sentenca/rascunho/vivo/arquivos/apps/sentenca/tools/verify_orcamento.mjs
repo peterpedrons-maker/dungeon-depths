@@ -20,9 +20,16 @@ const tem = (cap, nome, sim) => {
   console.log(`${sim ? '✓' : '✗'} cap. ${cap} · ${nome}`);
 };
 
-// ── as gemas (story/gems.ts): 3, 3, 3, 4 ──
+// ── as gemas (story/gems.ts): 3, 3, 3, 4, 4, 4 (a do capítulo 6, só quando a chave dele sair; até lá, a conta aparece sem falhar) ──
 const gemas = [...le('story/gems.ts').matchAll(/\{ id: '(\w+)', chapter: (\d), room: '([^']+)'/g)].map((m) => ({ id: m[1], cap: +m[2], sala: m[3] }));
-[3, 3, 3, 4].forEach((n, i) => conta(i + 1, 'gemas', gemas.filter((g) => g.cap === i + 1).length, n));
+const CAP6_FEITO = !/export const CAP6 = [^\n]*Q\.get\('cap6'\) === '1'/.test(le('scene/plan.ts'));
+const PEDE = JSON.parse(le('story/gems.ts').match(/GEMS_PER_CHAPTER = (\[[^\]]*\])/)[1]);
+PEDE.forEach((n, i) => {
+  const t = gemas.filter((g) => g.cap === i + 1).length;
+  if (i < 5 || CAP6_FEITO || t === n) conta(i + 1, 'gemas', t, n);
+  else console.log(`· cap. 6 · gemas: ${t} de ${n}`);
+});
+tem(6, 'a soma das gemas é 21', PEDE.reduce((a, b) => a + b, 0) === 21);
 const DONO = { patio: 'c4patiopartido', cidade: 'c4osqueficaram', c10: 'c4verde', museu: 'bibMuseu' }; // (o nicho de cada uma: `makeGemNiche`)
 for (const [id, sala] of Object.entries(DONO)) tem(4, `gema «${id}»: o nicho dela (${sala})`, gemas.some((g) => g.id === id) && /makeGemNiche\(/.test(SALAS[sala] ?? ''));
 
@@ -178,6 +185,7 @@ const O6 = [
   ['Vinte Passos', 'as vinte fileiras que viram lances (s15)', 'c6vintepassos', /osVinteLances\([^]*musicaDoAltar\?\.\('fileira'/],
   ['Vinte Passos', 'a fresta larga: o atalho de volta à s1 (s15)', 'c6vintepassos', /id: 'volta6'[^]*se: 'cap6'/],
   ['Papel em Pé', 'a outra ponta do atalho, só depois do último altar (s1)', 'c6papelempe', /^(?=[^]*id: 'volta6')[^]*ctx\.flag\('cap6'\)\) alarga\(\)/],
+  ['Papel de Seda', 'a gema 4, o segredo de volta (O Arquivo Alto, cap. 2): só com o NÃO', 'c2arquivoVolta', /GEMA6 = 'arquivo'[^]*makeGemNiche\(kit, ctx, [^\n]*GEMA6\)/],
   ['Vinte Passos', 'o cartão do fecho e o marco (s15)', 'c6vintepassos', /ctx\.milestone\('cap6'\)[^]*ctx\.cartao\(6\)/],
 ];
 let falta6 = 0;

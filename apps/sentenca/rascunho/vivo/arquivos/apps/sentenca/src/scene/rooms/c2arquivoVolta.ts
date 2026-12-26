@@ -203,7 +203,6 @@ export function makeVoltaArquivo(o: VoltaDeps): VoltaArquivo {
       frases.forEach((f) => S.solucao.queimar.includes(f.i) && f.state !== 'cinza' && o.cinza(f.i));
       naLaje(ENTALHES, true);
     }
-    niche.open();
     poeTampa();
   };
   const acorda = () => {
@@ -262,6 +261,8 @@ export function makeVoltaArquivo(o: VoltaDeps): VoltaArquivo {
       riscar: (on) => {
         tampaRiscada = on;
         poeTampa();
+        if (on) niche.open(); // (a luz da gema e o som de segredo só vêm com a tábua fora: antes disso, a luz atravessava-a)
+        else niche.reset();
       },
     },
     ...o.confirmadas.map((c): Riscavel => ({ ...c, confirmado: true, ativo: () => acordada, riscar: () => {} })),
@@ -314,6 +315,7 @@ export function makeVoltaArquivo(o: VoltaDeps): VoltaArquivo {
           queimando = -1;
           queimada = true;
           poeTampa();
+          niche.open();
         }
       }
       if (aberta) return;

@@ -4,8 +4,10 @@ import { hash } from '../../scene/chalkdraw';
 import { chapa, type Corpo } from './gente';
 import { DA_MANTA } from './baldes';
 import { frase, onde, poDeGiz } from './perguntar';
-import { abasDoManto, caido, porFora, bloco, bracoDe, cabecao, capuzCaido, escrita, escrito, giz, gola, guarda, pedacos, semBracos, simula, TIRAS, type Gola, type Letra, type Risco } from './manto';
+import { abasDoManto, agarra, ancas, cotovelo, daGola, manga, mangasVazias, porFora, bloco, bracoDe, cabecao, capuzCaido, escrita, escrito, giz, gola, guarda, maoDe, pedacos, semBracos, simula, TIRAS, type Gola, type Letra, type Risco } from './manto';
 import { camada, cl, de, HORA, mistura, mix, roda, suave, type P2, type Pose, type Roupa, type VCena, type VGrupo, type VItem, type VPix } from './vivo';
+
+// O CAPUZ, DO 4 PARA O 6: no 4 ele está de cabeça descoberta; no 6, a da trança só vê um capuz. É no FIM DO 5 que o sobe, com a mão livre, a tremer: tem frio.
 
 // ══ A CÂMERA ══ z = quanto chega perto; (x, y) = o que fica no meio do quadro. `cam` põe um grupo inteiro nela; `leva`, um ponto (os glifos, que são pixels inteiros)
 export interface Cam { z: number; x: number; y: number }
@@ -114,8 +116,9 @@ export const T4 = { ergue: 0.62, roda: 0.9, cai: 1.42, veste: 1.8, larga: 2.3, g
 const H4 = 46;
 const GY4 = 55;
 const BANCO4: P2 = [67, 41.5];
-const G4 = { x: 76.5, y: 12.6, u: 3.9 };
+const G4 = { x: 76.5, y: 13.6, u: 3.9 };
 const GIZ4: P2 = [59.5, 54.2];
+export const MANGA = 0.24; // (o comprimento da manga, em partes da altura do de camisa: é igual nos cinco)
 export const MANTO = 0.735 * H4; // (O MESMO PANO: o comprimento dele, em unidades de quem tem 46 de altura)
 const letra1: Letra = { alt: 1.9, vao: 1.15, inc: 0, sobe: 0, sd: 3 };
 const luz4 = (x: number, y: number) => {
@@ -125,6 +128,7 @@ const luz4 = (x: number, y: number) => {
 const k4 = (t: number) => { const a = [[T4.parede, 0], [4.55, 0.3], [5.45, 0.6], [6.02, 0.88], [T4.ponto, 0.95], [6.6, 1]]; for (let i = 1; i < a.length; i++) if (t < a[i][0]) return mix(a[i - 1][1], a[i][1], cl((t - a[i - 1][0]) / (a[i][0] - a[i - 1][0]))); return 1; };
 const ROUPA4: Roupa = { ...DA_MANTA, manta: false, listras: 0, cheio: 0.62 };
 // onde ele está, a cada instante: o corpo, a pose, as mãos
+const VOLTA4 = 1.6; // (os cotovelos, que iam em baixo, sobem para os lados ao fechar o manto)
 const quem4 = (t: number): { x: number; p: Pose; r: Roupa; m: [number, number, number] } => {
   const ag = de(t, 2.3, 2.85) * (1 - de(t, 2.98, 3.4)); // (agacha-se para o giz)
   const pux = de(t, T4.agarra, 5.1); // (puxa)
@@ -132,7 +136,7 @@ const quem4 = (t: number): { x: number; p: Pose; r: Roupa; m: [number, number, n
   const m = caneta(G4.x, G4.y, G4.u, k);
   const safa = pux * (0.5 - 0.5 * Math.cos((t - T4.agarra) * 8.4)); // (aos puxões)
   // (a mão arrasta-o: primeiro para a ponta dos pés, depois para o lado, os pés a escorregar)
-  const x = 50 - 3 * de(t, 0.1, 0.8) + 7 * de(t, 3.0, 3.6) + 4.5 * de(t, T4.foge, 4.0) + 13.5 * de(t, 4.55, 5.75) + 2.6 * pux + 1.5 * (1 - safa) * pux * de(t, 4.9, 5.2) - 5 * de(t, 6.0, 6.3);
+  const x = 50 - 3 * de(t, 0.1, 0.8) + 7 * de(t, 3.0, 3.6) + 4.5 * de(t, T4.foge, 4.0) ;
   const yaw = 92 * de(t, 2.05, 2.55);
   const passo = Math.sin(Math.PI * de(t, 3.0, 3.6));
   let p: Pose = { le: [-7, -4], ld: [7, 4], be: [-12, -5], bd: [12, 5], inc: 0, cab: 0 };
@@ -142,12 +146,15 @@ const quem4 = (t: number): { x: number; p: Pose; r: Roupa; m: [number, number, n
   // (o balanço para jogar o manto, e os ombros que descem de alívio)
   p.inc = (p.inc ?? 0) - 7 * Math.sin(Math.PI * de(t, 0.8, 1.15)) + 5 * Math.sin(Math.PI * de(t, 1.12, 1.6));
   p.cab = (p.cab ?? 0) + 9 * de(t, 1.75, 2.05) * (1 - de(t, 2.15, 2.45));
-  p = mistura(p, { le: [66, -46], ld: [58, -36], be: [22, 40], bd: [30, 20], inc: 62, cab: 6 }, ag);
+  p = mistura(p, { le: [60, -44], ld: [52, -34], be: [22, 40], bd: [30, 20], inc: 58, cab: 2 }, ag);
   p = mistura(p, { le: [-30 * passo, -34 * passo], ld: [26 * passo, 6 * passo], be: p.be, bd: p.bd, inc: 5, cab: 0 }, passo * 0.85);
   // (a puxar: o corpo todo para trás, os pés à frente, os joelhos dobrados)
   const est = de(t, T4.foge, T4.parede) * (1 - pux);
   p = mistura(p, { le: [-3, -4], ld: [5, 3], be: [-16, 6], bd: [0, 0], inc: 7, cab: -6 }, est);
-  p = mistura(p, { le: [30, 6], ld: [50, 14], be: [0, 0], bd: [0, 0], inc: -14 - 13 * safa, cab: 9 + 5 * safa }, pux);
+  p = mistura(p, { le: [30, 6], ld: [50, 14], be: [0, 0], bd: [0, 0], inc: -13 - 11 * safa, cab: 9 + 5 * safa }, pux);
+  // (o traço que sobe leva-o consigo: endireita-o à força, até à ponta dos pés)
+  const ica = de(k, 0.6, 0.86) * (1 - 0.75 * de(k, 0.89, 0.95)) * pux;
+  p = mistura(p, { le: [2, -3], ld: [16, 6], be: [0, 0], bd: [0, 0], inc: -5 - 4 * safa, cab: 2 }, ica);
   // ── as mãos ──
   const abre = de(t, 0.08, T4.ergue);
   const troca = de(t, T4.roda, T4.cai);
@@ -168,20 +175,37 @@ const quem4 = (t: number): { x: number; p: Pose; r: Roupa; m: [number, number, n
   mD = vai(mD, [GIZ4[0] - 0.6, GIZ4[1] - 1.8], de(t, 2.3, T4.giz - 0.06));
   mD = vai(mD, [BANCO4[0] - 1, BANCO4[1] - 4.6], de(t, 3.02, T4.sobe), 3);
   mD = vai(mD, [m[0] - 1.9, m[1] + 1.1], cl((t - T4.foge) / (T4.parede - T4.foge)) ** 2 * (t > T4.foge ? 1 : 0), -1.5);
+  // (foge pela frente dele, de braço esticado: não é ele quem a leva)
+  if (t > T4.foge && t < T4.parede) {
+    const o: P2 = [x + 1.2, Sy + 0.6];
+    const d: P2 = [mD[0] - o[0], mD[1] - o[1]];
+    const l = Math.hypot(d[0], d[1]);
+    const f = mix(1, Math.max(1, 16.5 / l), Math.sin(Math.PI * cl((t - T4.foge) / (T4.parede - T4.foge))) ** 0.5);
+    mD = [o[0] + d[0] * f, o[1] + d[1] * f];
+  }
   // a esquerda: fica no joelho, depois agarra o pulso da outra e puxa
-  mE = vai(mE, [x + 3.6, Sy + 13.5], solta);
+  mE = vai(mE, [x + 3.6 + 4.5 * ag, mix(Sy + 13.5, GY4 - 9.4, ag)], solta);
   const olha = de(t, 3.72, 4.0); // (olha para a mão: a cabeça ergue-se)
   p.cab = (p.cab ?? 0) - 16 * olha * (1 - 0.4 * pux);
-  return { x, p, m: [hx, hy, lg], r: { ...ROUPA4, rosto: yaw > 45 ? 1 : 0, yaw, ombros: mix(1, 0.62, cl(yaw / 90)), sobe: 0.0, chora: de(t, 1.72, 1.95) * (1 - de(t, 2.12, 2.3)), pontas: de(t, T4.foge + 0.1, T4.parede) * (1 - 0.8 * pux), pegaE: [...mE, yaw > 45 || t > 1.14 || t < 0.2 ? -1 : 1], pegaD: [...mD, t > 2.25 ? (t > T4.foge ? -1 : 1) : t > 1.14 || t < 0.2 ? 1 : -1], pasmo: de(t, 3.75, 3.95) * (1 - 0.35 * pux), semPiscar: t > 3.5 || (t > 1.7 && t < 2.3) } };
+  return { x, p, m: [hx, hy, lg], r: { ...ROUPA4, rosto: yaw > 45 ? 1 : 0, yaw, ombros: mix(1, 0.62, cl(yaw / 90)), sobe: 0.0, chora: de(t, 1.72, 1.95) * (1 - de(t, 2.12, 2.3)), pontas: de(t, T4.foge + 0.1, T4.parede) * (1 - pux + ica), pegaE: [...mE, yaw > 45 || t > VOLTA4 || t < 0.2 ? -1 : 1], pegaD: [...mD, t > 2.25 ? (t > T4.foge ? -1 : 1) : t > VOLTA4 || t < 0.2 ? 1 : -1], pasmo: de(t, 3.75, 3.95) * (1 - 0.35 * pux), semPiscar: t > 3.5 || (t > 1.7 && t < 2.3) } };
 };
+const PEGA4 = 4.62; // (a outra mão fecha-se em volta do pulso)
 const corpo4 = guarda((t: number): Corpo => {
   const q = quem4(t);
-  const u = de(t, 4.4, T4.agarra);
-  if (u <= 0) return pedacos(q.x, GY4, H4, q.p, q.r);
-  // (primeiro o braço que escreve; depois a outra mão vai ter ao pulso dele, onde quer que esteja)
-  const [, a, b] = pedacos(q.x, GY4, H4, q.p, q.r).bD;
-  const e = q.r.pegaE!;
-  return pedacos(q.x, GY4, H4, q.p, { ...q.r, pegaE: [mix(e[0], mix(b[0], a[0], 0.36), u), mix(e[1], mix(b[1], a[1], 0.36) + 0.35, u), -1] });
+  let x = q.x;
+  let c = pedacos(x, GY4, H4, q.p, q.r);
+  // (o corpo vai atrás da mão: ela arrasta-o, e ele recua o que pode, sem nunca esticar o braço todo)
+  const leva = de(t, 3.95, 4.5);
+  if (leva > 0) {
+    const pux = de(t, T4.agarra, 5.1);
+    const R = 0.314 * H4 * (0.8 - 0.05 * pux + 0.13 * pux * (0.5 - 0.5 * Math.cos((t - T4.agarra) * 8.4)));
+    const m = q.r.pegaD!;
+    const dy = m[1] - c.oD[1];
+    const falta = m[0] - Math.sqrt(Math.max((0.64 * R) ** 2, R * R - dy * dy)) - c.oD[0];
+    x += falta * leva;
+    c = pedacos(x, GY4, H4, q.p, q.r);
+  }
+  return c;
 });
 const gola4 = (t: number, c: Corpo): Gola => {
   const q = quem4(t);
@@ -190,7 +214,7 @@ const gola4 = (t: number, c: Corpo): Gola => {
   return { x: (c.oE[0] + c.oD[0]) / 2, y: (c.oE[1] + c.oD[1]) / 2 - 0.4 + cai, rx: 0.135 * H4, rz: 0.112 * H4, yaw, inc: q.p.inc, solto: 1 - de(t, 1.36, 1.72), larg: q.m[2], sx: q.m[0], sy: q.m[1], falta: 0.2 };
 };
 export const em = <T,>(t: number, f: () => T): T => { const a = HORA.t; HORA.t = t; const r = f(); HORA.t = a; return r; };
-const pano4 = simula({
+export const pano4 = simula({
   pecas: [{ n: TIRAS, L: Array(TIRAS).fill(MANTO), barra: 2, roda: 1.42 }],
   T: 6.6,
   antes: 1 / 96,
@@ -216,25 +240,63 @@ export const vesteOManto = (t: number, passo: number): VCena => {
   const { z } = gola(G);
   const { baixo, tronco, cabeca } = semBracos(c);
   const segura = t < 1.16; // (o pano à frente dele)
-  const atras = t >= 1.16 && G.solto! > 0.5;
-  const ab = abasDoManto(T, z, { remendo: true, tudo: segura || atras });
-  const hood = capuzCaido(c.pesc[0], c.pesc[1] + 0.3, c.HR, mix(0, 0.9, cl(q.r.yaw! / 90)), 0.12 * Math.sin(t * 6));
-  const mD = [q.r.pegaD![0], q.r.pegaD![1]];
+  const atras = t >= 1.16 && t < VOLTA4;
+  // (curvado, o pano começa mais abaixo, por dentro dos ombros: a gola não faz bico nas costas)
+  const cv = 0.75 * de(q.p.inc ?? 0, 6, 34) * (1 - cl(G.solto! * 9));
+  const Tc = cv > 0 ? T.map((s): P2[] => { const r = s.map((p): P2 => [p[0], p[1]]); for (const j of [1, 2, 3]) for (const e of [0, 1] as const) r[j][e] = mix(s[j][e], mix(s[0][e], s[4][e], j / 4), 0.85 * de(q.p.inc ?? 0, 6, 16)); r[0] = [mix(r[0][0], r[1][0], cv), mix(r[0][1], r[1][1], cv)]; return r; }) : T;
+  const ab = abasDoManto(Tc, z, { remendo: true, tudo: segura || atras });
+  const hood = capuzCaido(c.pesc[0], c.pesc[1] + 0.3, c.HR, mix(0, 0.9, cl(q.r.yaw! / 90)), 0.12 * Math.sin(t * 6), 0.75 * (q.p.inc ?? 0));
+  // (onde a mão está mesmo, que nem sempre chega aonde quer: o giz vai com ela)
+  const [, jD, wD] = c.bD;
+  const lD = Math.hypot(wD[0] - jD[0], wD[1] - jD[1]);
+  const mD = [wD[0] + ((wD[0] - jD[0]) / lD) * 0.03 * H4, wD[1] + ((wD[1] - jD[1]) / lD) * 0.03 * H4];
   // o capuz, enquanto o pano está nas mãos: uma bolsa pendurada no meio da gola
   const mg = T[Math.floor(TIRAS / 2)];
   const bolsa = { fs: [chapa([[mg[0][0] - 4, mg[0][1] - 0.6], [mg[0][0] + 4, mg[0][1] - 0.6], [mg[2][0] + 3.6, mg[1][1] + 2], [mg[2][0], mg[2][1] + 1.6], [mg[2][0] - 3.6, mg[1][1] + 2]], 2)], k: 0.34, t: 4, mudo: true };
   const cd = cabecao(G, c.HR);
-  const E = bracoDe(c, 1, !(G.solto! < 0.5));
-  const D = bracoDe(c, -1, !(G.solto! < 0.5));
-  const tE = T[13][4]; // (de onde o pano pende debaixo de cada braço)
-  const tD = q.r.yaw! > 45 ? T[1][3] : T[5][4];
-  const comE = t < 2.3 || t > 4.4; // (o braço de cá, quando não faz nada, está debaixo do manto)
+  const vestido = t >= VOLTA4; // (os braços entram nas mangas quando o pano já lhe caiu nos ombros)
+  const E = bracoDe(c, 1, !vestido);
+  const D = bracoDe(c, -1, !vestido);
+  const r = 0.041 * H4;
+  const L = MANGA * H4;
   const bal = 0.5 * Math.sin(t * 6.5);
+  // o braço que escreve; a manga escorrega um pouco quando ele o ergue
+  const vira = de(t, 1.46, 1.64);
+  // (o cotovelo passa de baixo para o lado: vem à frente dele, e o braço nunca salta)
+  const dobra = (b: P2[], la: 1 | -1): P2[] => {
+    if (t < 1.4 || t > 1.8) return b;
+    const [k0, k1] = [1, -1].map((s) => cotovelo(b[0], b[2], 0.168 * H4, 0.15 * H4, s * la));
+    return [b[0], [mix(k0[0], k1[0], vira), mix(k0[1], k1[1], vira)], b[2]];
+  };
+  const mD4 = manga(daGola(c.pesc, dobra(c.bD, -1)), L - 1.3 * de(t, T4.foge, T4.parede), r, maoDe(c, -1), { peso: 0.04 * H4, bal, pulso: 0.0155 * H4 });
+  // o outro: ao lado do corpo, depois vai buscar o pulso daquele, e fecha-se nele
+  let bE = dobra(c.bE, 1);
+  let pE = maoDe(c, 1);
+  const vai = de(t, 4.3, PEGA4);
+  if (vai > 0) {
+    const [, a, b] = c.bD;
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const u: P2 = [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
+    const p: P2 = [b[0] - u[0] * 1.5, b[1] - u[1] * 1.5];
+    const alvo = agarra(p, u, H4).pulso;
+    const m: P2 = [mix(c.bE[2][0], alvo[0], vai), mix(c.bE[2][1], alvo[1], vai) + 1.6 * Math.sin(Math.PI * vai)];
+    // (a puxar, o cotovelo aponta quase para nós: dobra pouco à vista, e a manga não salta quando o corpo chega mais perto)
+    const k0 = cotovelo(c.oE, m, 0.168 * H4, 0.15 * H4, -1);
+    const s = mix(1, 0.45, de(t, PEGA4, 5));
+    const k: P2 = [mix(mix(c.oE[0], m[0], 0.53), k0[0], s), mix(mix(c.oE[1], m[1], 0.53), k0[1], s)];
+    bE = [c.oE, k, m];
+    const ap = de(t, PEGA4 - 0.12, PEGA4 + 0.06);
+    const q0: P2 = [p[0] + m[0] - alvo[0], p[1] + m[1] - alvo[1]];
+    pE = [agarra(q0, u, H4, mix(0.55, 1, ap)).pele];
+  }
+  const mE4 = manga(daGola(c.pesc, bE), L, r, pE, { peso: 0.04 * H4, bal: -bal, pulso: 0.016 * H4, contorno: vai > 0 ? 0.0052 * H4 : 0 });
+  const vazias = mangasVazias(T, L, r);
+  const atrasD = t > 2.52; // (o braço de lá, só depois de a mão sair do peito)
   const gente: VItem[] = segura
-    ? [...bloco([...baixo, ...tronco, ...cabeca, ...ab.frente, bolsa, ...E, ...D], H4)]
+    ? [...bloco([...baixo, ...tronco, ...cabeca, ...D, ...(t < 0.4 ? [] : E), ...vazias, ...ab.frente, bolsa, ...(t < 0.4 ? E : maoDe(c, 1)), ...maoDe(c, -1)], H4)]
     : atras
-      ? [...bloco([bolsa, ...ab.frente], H4), ...bloco([...baixo, ...tronco, ...cabeca, ...E, ...D], H4)]
-      : [...bloco([...ab.tras, hood.tras, ...D.map((x) => ({ ...x, k: 0.8 })), caido(c.bD[0], c.bD[1], c.bD[2], tD, H4, -bal), ...baixo, ...tronco, ...ab.frente, cd, ...tronco.slice(0, 1), hood.frente, ...cabeca, ...(comE ? [...E, caido(c.bE[0], c.bE[1], c.bE[2], tE, H4, bal)] : [])], H4, 0.0105, t > 4.4 ? 0.0055 : 0.0045)];
+      ? [...bloco([bolsa, ...vazias, ...ab.frente], H4), ...bloco([...baixo, ...tronco, ...E, ...D, ...cabeca], H4)]
+      : [...bloco([...ab.tras, hood.tras, ...(atrasD ? mD4 : []), ...baixo, ...(q.r.yaw! > 45 ? [ancas(c)] : tronco), ...ab.frente, cd, ...tronco.slice(0, 1), hood.frente, ...cabeca, ...(atrasD ? [] : mD4), ...mE4], H4, 0.0105, 0.0052)];
   // o giz: no chão, depois na mão
   const naMao = t >= T4.giz;
   const k = k4(t);

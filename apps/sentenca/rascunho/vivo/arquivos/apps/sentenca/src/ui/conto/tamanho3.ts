@@ -1,10 +1,11 @@
 // A 5ª HISTÓRIA DO CONTADOR, «TAMANHO ÚNICO» · 14: A SOMBRA QUE CHEGA AO OMBRO (7,5 s). As costas do quinto, largas, de capuz; a mão que escreve, a mão que conta. A luz vem de trás de
 // nós, e na parede, ao lado dele, entra a sombra de alguém: cabeça e ombros, nada mais. Quem chega nunca se vê. A sombra não tem capuz nem nada que diga quem é.
 import { hash } from '../../scene/chalkdraw';
-import { chapa, tubo, type Forma, type Parte } from './gente';
+import { chapa, tubo, type Forma } from './gente';
 import { poDeGiz } from './perguntar';
-import { abasDoManto, bloco, cabecao, caido, capuz, escrita, escrito, giz, gola, ponta, simula, TIRAS, type Gola, type Letra } from './manto';
-import { cam, pedra, type Cam } from './tamanho';
+import { abasDoManto, bloco, cabecao, capuz, cotovelo, escrita, escrito, giz, gola, manga, ponta, simula, TIRAS, type Gola, type Letra } from './manto';
+import { cam, MANGA, pano4, pedra, type Cam } from './tamanho';
+import { pano9 } from './tamanho2';
 import { camada, cl, de, mix, roda, suave, type P2, type VCena, type VItem } from './vivo';
 
 export const T14 = { entra: 0.7, para: 3.7, braco: 4.4, chega: 6.1, cala: 6.3, preto: 7.0 };
@@ -20,6 +21,13 @@ const quando = (t: number) => Math.min(t, T14.cala);
 const meneio = (t: number) => { const u = quando(t); return { dx: 0.5 * Math.sin(u * 1.5) * vivo14(t) + 0.05 * (ponta(NOVA, u)[0] - 86), dy: 0.45 * Math.sin(u * 2.1) * vivo14(t) }; };
 const gola14 = (t: number): Gola => { const m = meneio(t); return { x: X + m.dx, y: 30.5 + m.dy, rx: 21, rz: 9, yaw: 180, inc: 1.2 * Math.sin(quando(t) * 1.5) * vivo14(t), falta: 0.9 }; };
 const pano14 = simula({ pecas: [{ n: TIRAS, L: Array(TIRAS).fill(52), barra: 2, roda: 1.16 }], T: 7.6, antes: 1, ancora: (t) => [gola(gola14(Math.max(0, t))).p], chao: () => 200, sopra: (t, x) => 50 * Math.sin(t * 1.9 + x * 0.12) * vivo14(t) });
+// O PANO FEITO ANTES DA HORA: a conta do manto (4, 9 e 14) não pode cair toda no primeiro quadro de um plano. O filme chama isto a cada quadro dos planos anteriores, com os
+// milésimos que lhe sobram (4 bastam); devolve `true` quando já não há nada a fazer. Se ninguém o chamar, o pano faz-se à mesma, só até ao instante pedido.
+export const adiantaPanos = (ms = 4): boolean => {
+  const fim = performance.now() + ms;
+  for (const p of [pano4, pano9, pano14]) if (!p.adianta(Math.max(0, fim - performance.now()))) return false;
+  return true;
+};
 
 // A MÃO, de costas para nós: a palma e os dedos, na mesma massa do braço. `ds` = quanto cada um está aberto (o indicador, o médio, o anelar, o mindinho, o polegar)
 const mao = (p: P2, ang: number, s: number, lado: number, ds: number[]): { fs: Forma[]; dep: VItem[] } => {
@@ -76,7 +84,7 @@ const formasDaSombra = (t: number): Forma[] => {
     const v: P2 = [Math.sin(g), -Math.cos(g)];
     const n: P2 = [-v[1], v[0]];
     const M = (c: number, d: number, e: number) => [q.m[0] + v[0] * c + n[0] * d, q.m[1] + v[1] * c + n[1] * d, e];
-    r.push(tubo([[...q.om, 4.1], [...q.c, 3.2], [q.m[0] - u[0] * 1.5, q.m[1] - u[1] * 1.5, 1.8]]), tubo([[...q.m, 1.75], M(1.6, 0, 1.95), M(2.8, 0, 1.75)]));
+    r.push(tubo([[q.om[0] - 0.9, q.om[1] + 0.6, 3.5], [...q.c, 3.2], [q.m[0] - u[0] * 1.5, q.m[1] - u[1] * 1.5, 1.8]]), tubo([[...q.m, 1.75], M(1.6, 0, 1.95), M(2.8, 0, 1.75)]));
     [[-1.35, 2.6, -0.5], [-0.45, 3.3, -0.12], [0.45, 3.2, 0.3], [1.3, 2.5, 0.75]].forEach(([d, l, k]) => r.push(tubo([M(2.6, d, 0.56), M(2.8 + l * 0.6, d + k * 0.5, 0.52), M(2.8 + l, d + k, 0.4)])));
     r.push(tubo([M(0.3, -1.2, 0.7), M(1.6, -2.5, 0.56), M(2.7, -3.1, 0.42)]));
   }
@@ -100,25 +108,24 @@ export const aSombra = (t: number, passo: number): VCena => {
   const pt = ponta(NOVA, u);
   // ── a mão que escreve ──
   const w: P2 = [pt[0] - 2.6, pt[1] + 7.4];
-  const oD: P2 = [G.x + 17.5, G.y + 1.5];
-  const cD: P2 = [mix(oD[0], w[0], 0.62) + 6.5, G.y + 5.5 + 0.08 * (86 - pt[0])];
+  // (os ombros, os cotovelos: o braço tem sempre o mesmo comprimento, e dobra)
+  const L = MANGA * 89 + 10.5; // (a mesma manga, a esta escala)
+  const oD: P2 = [G.x + 17.5, G.y + 3.4];
+  const cD = cotovelo(oD, w, 16.5, 15.5, -1);
   const hD = mao(w, -6 + 3 * Math.sin(u * 11), 1.18, -1, [0.42, 0.24, 0.12, 0.08, 0.1]);
-  const brD: Parte = { fs: [tubo([[mix(cD[0], w[0], 0.12), mix(cD[1], w[1], 0.12), 3.7], [mix(cD[0], w[0], 0.45), mix(cD[1], w[1], 0.45), 3.7], [w[0], w[1] + 1.5, 1.75]]), ...hD.fs], k: 0.86, dep: hD.dep };
+  const brD = manga([[G.x + 7, G.y + 1.4], oD, cD, [w[0], w[1] + 1.2]], L, 5, [{ fs: hD.fs, k: 0.86, dep: hD.dep }], { peso: 2.4, bal: 0.5 * Math.sin(u * 4), pulso: 1.8 });
   // ── a mão que conta ── um, dois, três, quatro: cada dedo salta, e a mão dá um toque no ar
   const TD = [0.35, 1.35, 2.35, 3.35];
   const ds = TD.map((a) => { const v = cl((u - a) / 0.2); return v <= 0 ? 0 : 1 + 0.12 * Math.sin(v * Math.PI) - (1 - v) ** 2; });
   const toque = TD.reduce((a, b) => a + Math.max(0, Math.sin(Math.PI * cl((u - b + 0.06) / 0.36))), 0);
-  const wE: P2 = [24.5 + m.dx, 43.2 + m.dy - 1.1 * toque];
-  const oE: P2 = [G.x - 17.5, G.y + 1.5];
-  const cE: P2 = [33.5 + m.dx, 57.5 + m.dy];
-  const hE = mao(wE, -7 + 2 * toque, 1.18, 1, [...ds, 0]);
-  const brE: Parte = { fs: [tubo([[mix(cE[0], wE[0], 0.12), mix(cE[1], wE[1], 0.12), 3.7], [mix(cE[0], wE[0], 0.5), mix(cE[1], wE[1], 0.5), 3.6], [wE[0], wE[1] + 1.4, 1.75]]), ...hE.fs], k: 0.86, dep: hE.dep };
+  const wE: P2 = [20.6 + m.dx, 40.8 + m.dy - 1.1 * toque];
+  const oE: P2 = [G.x - 17.5, G.y + 3.4];
+  const cE = cotovelo(oE, wE, 16.5, 14.5, 1);
+  const hE = mao(wE, -30 + 3 * toque, 1.04, 1, [...ds, 0]);
+  const brE = manga([[G.x - 7, G.y + 1.4], oE, cE, [wE[0] + 0.6, wE[1] + 1]], L, 5, [{ fs: hE.fs, k: 0.86, dep: hE.dep }], { peso: 2.4, bal: 0.4 * Math.sin(u * 3), pulso: 1.7 });
   const ab = abasDoManto(T, z);
-  const i0 = z.findIndex((q) => q >= 0);
-  const i1 = TIRAS - 1 - i0;
-  const [tE, tD] = T[i0][0][0] < T[i1][0][0] ? [T[i0], T[i1]] : [T[i1], T[i0]];
   const cz = capuz(G.x + 0.4, 13.2 + m.dy * 1.2, RC, { yaw: 180, ang: 3 + 1.6 * Math.sin(u * 0.9) * vivo14(t), largo: 1.1 });
-  const corpo = bloco([brE, caido(oE, cE, wE, tE[4], 74, 0.4 * Math.sin(u * 3), 5), brD, caido(oD, cD, w, tD[4], 74, 0.6 * Math.sin(u * 4), 5), ...ab.frente, cabecao(G, RC), ...cz], H5, 0.0075);
+  const corpo = bloco([...brE, ...brD, ...ab.frente, cabecao({ ...G, rx: 18.5 }, RC), ...cz], H5, 0.0075);
   // (a costura do meio das costas, e a do capuz)
   const mei = T[(TIRAS - 1) / 2];
   const cost: VItem[] = Array.from({ length: 9 }, (_, k): VItem => { const a = mei[Math.min(10, k)]; const b = mei[Math.min(10, k + 1)]; return { p: [[a[0] - 0.7, mix(a[1], b[1], 0.4)], [a[0] + 0.7, mix(a[1], b[1], 0.55)]], fino: true, t: 0 }; }).slice(1);

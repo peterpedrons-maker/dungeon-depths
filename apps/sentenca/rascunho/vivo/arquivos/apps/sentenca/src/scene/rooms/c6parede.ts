@@ -58,7 +58,13 @@ export interface Pano {
 }
 type Quad = (p: THREE.Vector3[], luz: number | number[], tom: number, pe?: number) => void;
 // `some` = de que altura a que altura ela se perde no escuro; `ar` = vista de longe, pelo ar; `mais` = o que a vista da s1 junta (os lados da câmara)
-export function paredeEscrita(panos: Pano[], o: { some?: [number, number]; escuro?: [number, number]; ar?: boolean; mais?: (q: Quad) => void } = {}) {
+// `perto` = a vista de dentro da s15: a escrita TALHADA (a luz vem de cima: a beira do sulco em cima faz sombra, a de baixo pega luz), com a luz da sala; o que se lê de perto é claro, e
+// o que está longe é textura. Vale igual para todas as fileiras: a distância e a luz é que mudam, nunca a pedra de uma
+export interface DePerto {
+  pars: string; // GLSL: `float luz15(vec3 P, vec3 N)`
+  uniforms: Record<string, { value: unknown }>;
+}
+export function paredeEscrita(panos: Pano[], o: { some?: [number, number]; escuro?: [number, number]; ar?: boolean; mais?: (q: Quad) => void; perto?: DePerto } = {}) {
   const F = folhaDaParede();
   const pos: number[] = [];
   const uv: number[] = [];
@@ -99,7 +105,8 @@ export function paredeEscrita(panos: Pano[], o: { some?: [number, number]; escur
           quad([E(a0, h0, d), E(a1, h0, d), E(a1, h1, d), E(a0, h1, d)], [U(a0, h0), U(a1, h0), U(a1, h1), U(a0, h1)], [1, 1, topo, topo], tom);
           quad([E(a0, h1, d), E(a1, h1, d), E(a1, h1, 0), E(a0, h1, 0)], null, [2.4, 2.4, 0.6, 0.6], tom); // o alto da fileira, aceso pela linha de cima
           quad([E(a1, h0, d), E(a0, h0, d), E(a0, h0, 0), E(a1, h0, 0)], null, 0.02, tom);
-          for (const [x, s] of [[a0, 1], [a1, -1]] as const) quad(s > 0 ? [E(x, h0, 0), E(x, h0, d), E(x, h1, d), E(x, h1, 0)] : [E(x, h0, d), E(x, h0, 0), E(x, h1, 0), E(x, h1, d)], null, 0.18, tom);
+          // (de perto, só os topos que se veem, os das pontas: entre duas pedras são fios de lado, e um fio visto de topo põe pontos na tela por cima de tudo o que está à frente)
+          for (const [x, s] of [[a0, 1], [a1, -1]] as const) if (!o.perto || (s > 0 ? p - P.a0 < 0.05 : P.a1 - q < 0.05) || vs.some((v) => Math.abs(p - v[1]) < 0.01 || Math.abs(q - v[0]) < 0.01)) quad(s > 0 ? [E(x, h0, 0), E(x, h0, d), E(x, h1, d), E(x, h1, 0)] : [E(x, h0, d), E(x, h0, 0), E(x, h1, 0), E(x, h1, d)], null, 0.18, tom);
         }
         a = b;
       }
@@ -113,6 +120,7 @@ export function paredeEscrita(panos: Pano[], o: { some?: [number, number]; escur
   G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   G.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   G.setAttribute('aD', new THREE.Float32BufferAttribute(dado, 4));
+  if (o.perto) return enfeite(new THREE.Mesh(G, talhada(F.t, o.perto)));
   const m = new THREE.Mesh(
     G,
     new THREE.ShaderMaterial({
@@ -143,4 +151,46 @@ export function paredeEscrita(panos: Pano[], o: { some?: [number, number]; escur
     }),
   );
   return enfeite(m);
+}
+
+// a pedra da s15
+function talhada(uAt: THREE.Texture, L: DePerto) {
+  const e = ((0.024 / LETRA) * ((CEL - 14) / CEL)) / 8; // (a meia largura do sulco, na folha)
+  return new THREE.ShaderMaterial({
+    uniforms: { uAt: { value: uAt }, uTx: { value: texturaFolhas() }, uDim: fxDim, ...L.uniforms },
+    side: THREE.DoubleSide,
+    vertexShader: 'attribute vec4 aD; varying vec4 vD; varying vec2 vU; varying vec3 vP; varying vec3 vO; void main(){ vD = aD; vU = uv; vP = position; vO = (inverse(modelViewMatrix) * vec4(0.0, 0.0, 0.0, 1.0)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: /* glsl */ `
+      uniform sampler2D uAt; uniform sampler2D uTx; uniform float uDim; varying vec4 vD; varying vec2 vU; varying vec3 vP; varying vec3 vO;
+      ${L.pars}
+      float h7(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
+      float n7(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h7(i), h7(i + vec2(1.0, 0.0)), f.x), mix(h7(i + vec2(0.0, 1.0)), h7(i + 1.0), f.x), f.y); }
+      void main(){
+        vec3 N = normalize(cross(dFdx(vP), dFdy(vP)));
+        vec3 V = vO - vP;
+        float longe = length(V);
+        if (dot(N, V) < 0.0) N = -N;
+        float ao = vP.z + vP.x;
+        vec4 T = texture2D(uTx, vec2(vP.y, ao) / vec2(4.0, 8.0)); // (deitadas: as camadas da pedra correm com as linhas)
+        float dentro = luz15(vP, N);
+        float sobe = smoothstep(4.0, 23.0, vP.y);
+        float amb = 0.95 * mix(1.0, 0.55, sobe);
+        float pedra = 0.046 * mix(1.0, vD.y, 0.5) * (0.35 + 0.9 * T.r) * (amb * vD.x + 3.0 * dentro);
+        float l = pedra;
+        if (vD.z > 0.5) {
+          float a = smoothstep(0.2, 0.55, texture2D(uAt, vU).r);
+          float cima = texture2D(uAt, vU + vec2(0.0, ${e.toFixed(5)})).r, baixo = texture2D(uAt, vU - vec2(0.0, ${e.toFixed(5)})).r;
+          float quina = clamp(cima - baixo, 0.0, 1.0), sombra = clamp(baixo - cima, 0.0, 1.0);
+          // a idade: a cal saiu em lascas, aqui e ali, na parede toda por igual
+          float gasta = smoothstep(0.62, 0.8, 0.6 * n7(vec2(ao, vP.y) * vec2(3.1, 5.0)) + 0.4 * n7(vec2(ao, vP.y) * 19.0));
+          float ve = mix(1.0, 0.5, smoothstep(6.5, 20.0, longe)) * mix(1.0, 0.75, sobe);
+          float cal = mix(0.36, 0.13, gasta) * (0.8 + 0.35 * T.r) * (ve + 2.6 * dentro);
+          l = mix(pedra * (1.0 + 0.5 * texture2D(uAt, vU, 3.0).r), cal, a);
+          l *= 1.0 - 0.62 * sombra;
+          l += quina * 0.16 * (ve + 2.0 * dentro);
+        }
+        l = l > 0.55 ? max(l, 0.86) : min(l, 0.4);
+        gl_FragColor = vec4(vec3(l, l, l * 1.03) * uDim, 1.0);
+      }`,
+  });
 }

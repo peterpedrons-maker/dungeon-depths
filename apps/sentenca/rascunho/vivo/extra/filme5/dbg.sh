@@ -1,0 +1,2 @@
+bash junta.sh /home/user/dungeon-depths/apps/sentenca $PWD/novo.mjs 1 >/dev/null; cp novo.mjs d.mjs; echo ';globalThis.__c4=corpo4;' >> d.mjs
+node -e "import('./d.mjs').then(()=>{for(let i=136;i<152;i++){const t=i/24;const c=globalThis.__c4(t);const f=(a)=>a.map(v=>v.toFixed(1)).join(',');console.log(i,'oE',f(c.oE),'oD',f(c.oD),'mD',f(c.bD[2]),'dE',Math.hypot(c.oE[0]-c.bD[2][0],c.oE[1]-c.bD[2][1]).toFixed(1),'dD',Math.hypot(c.oD[0]-c.bD[2][0],c.oD[1]-c.bD[2][1]).toFixed(1))}})"
