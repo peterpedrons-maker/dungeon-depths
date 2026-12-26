@@ -26,6 +26,7 @@ import { ecoEm, ecoLimpar } from './eco';
 import { trocaEm, trocaLimpar } from './troca';
 import { entaoAconteceu, entaoEm, entaoLimpar } from './entao';
 import { naoEm, naoEspera, naoLimpar } from './nao';
+import type { Corpo } from '../corpo';
 
 // (L3, DESIGN.md §159) o ESTADO DO COMEÇO de cada sala que declara `estado()` (gravado por world.ts logo depois de montá-la) e a conta das
 // recusas (testes: `__mdd.recusas()`); `difere` = a última recusa NÃO levou a sala ao estado do começo (o recomeçar esqueceu alguma coisa)
@@ -38,6 +39,7 @@ export const marcaEstado0 = (i: number, r: Room) => {
 
 // o que o trecho usa do createScene (getters e setters lá no scene.ts)
 export interface RoomCtxCtx {
+  readonly corpo: Corpo;
   readonly busy: () => boolean;
   readonly camera: THREE.PerspectiveCamera;
   camTween: null | { y0: number; p0: number; y1: number; p1: number; t: number; dur: number };
@@ -202,6 +204,9 @@ export function createRoomCtx(cx: RoomCtxCtx) {
       player: {
         get pos() {
           return pl.toLocal(cx.pos, lp);
+        },
+        get corpo() {
+          return cx.corpo.malha;
         },
       },
       feetY: () => cx.feetY - pl.pos.y,

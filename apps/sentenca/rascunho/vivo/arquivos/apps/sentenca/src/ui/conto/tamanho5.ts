@@ -10,7 +10,7 @@ import { barriga, DONA, ELE, livroA } from './perguntar4';
 import { baque } from './perguntar';
 import { comNosBracos, corpoDe, COMPR, DE_LADO, despido, escrevente, golaEm, junta1, OS_CINCO, poe, vestido } from './escrivaes';
 import { aoLongo, atras5, desviaJuntas, grande5, LETRAS, naParede, pagina, pedaco, ponta5, umaFrase } from './parede5';
-import { cam, em, lajes, leva, pedra, type Cam } from './tamanho';
+import { cam, em, lajes, leva, pedra, umaVez, type Cam } from './tamanho';
 import { ar, coluna, ESC2, GY, lugar, luzB, LUZ, passada, poca, TEXTO4 } from './tamanho4';
 import { camada, cl, de, figura, mistura, mix, roda, suave, type P2, type Pose, type Roupa, type VBalao, type VCena, type VGrupo, type VItem } from './vivo';
 
@@ -21,8 +21,8 @@ const chao5 = (x0: number, x1: number, lx: number) => lajes(x0, x1, 48, 68, 40, 
 // ══ 6 · A MANTA ══ ele, de costas, na ponta dos pés; passam por trás dele, da luz para o escuro. Ela para; vê um capuz. A mão dele que não escreve abre-se, a um palmo da manta
 export const T6 = { para: 3.6, abre: 3.95, aberta: 4.6, puxa: 4.95, segue: 5.35 };
 const X6 = 42;
-const TEXTO6 = pagina(1, -40, [32.8, 33.6, 31.5, 33], [3.4, 14.1, 19.6, 24.5], 46, { ult: 0 });
-const JA6 = umaFrase(PAREDE5[1][0], 47.6, 3.4, 46, LETRAS[1]);
+const TEXTO6 = pagina(1, -40, [32.8, 33.6, 31.5, 33], [9.2, 14.1, 19.6, 24.5], 46, { ult: 0 });
+const JA6 = umaFrase(PAREDE5[1][0], 47.6, 9.2, 46, LETRAS[1]);
 const NOVA6 = aoLongo(umaFrase(PAREDE5[1][1], 48.8, 14.1, 46, LETRAS[1]), -0.6, 8.4);
 const luz6 = (x: number, y: number) => cl(0.92 - 0.72 * Math.hypot((x - 2) / 72, (y - 26) / 50));
 const corpo6a = (t: number, mao: P2, livre: P2, aberta: boolean) => corpoDe(Q2, 0, 0, { le: [-5, -3], ld: [5, 3], be: [0, 0], bd: [0, 0], inc: 1.6 + 0.8 * Math.sin(t * 2.1), cab: 1.5 }, { rosto: 2, yaw: 180, pontas: 0.75 + 0.25 * Math.sin(t * 2.3), aberta, pegaE: [...livre, 1], pegaD: [...mao, -1] });
@@ -54,6 +54,7 @@ const PASSAM: Passa[] = [
   { t0: 0.35, v: 24, y: 61.6, h: 45.5, r: DONA, q: 'livro' },
   { t0: 1.0, v: 27, y: 63.4, h: 47.5, r: FILA[6], q: '' },
 ];
+const fundo6 = umaVez((): VItem[] => [...pedra(-50, 130, -14, 48, 10.4, 31, luz6, desviaJuntas(pedaco([TEXTO6, JA6, NOVA6]))), ...chao5(-50, 130, -18)]);
 export const aManta = (t: number, passo: number): VCena => {
   const u = de(t, 2.6, 5.2);
   const C: Cam = { z: mix(0.98, 1.2, u), x: mix(45, 34, u), y: mix(28.4, 30.6, u) };
@@ -98,7 +99,7 @@ export const aManta = (t: number, passo: number): VCena => {
   const k = claro(x);
   const gela = cam(C, { i: ela, treme: 0.1, ...(k === undefined ? {} : { t: k }) });
   return { g: [
-    { i: [], pix: camada('t5-6', passo, () => [cam(C, { i: [...pedra(-50, 130, -14, 48, 10.4, 31, luz6, desviaJuntas(pedaco([TEXTO6, JA6, NOVA6]))), ...chao5(-50, 130, -18)], ferve: 0 }), { i: [], pix: naParede([TEXTO6, JA6], C, 0, (a, b) => 0.82 * luz6(a, b)) }]) },
+    { i: [], pix: camada('t5-6', passo < 32 ? -1 : passo > 62 ? -2 : passo, () => [cam(C, { i: fundo6(), ferve: 0 }), { i: [], pix: naParede([TEXTO6, JA6], C, 0, (a, b) => 0.82 * luz6(a, b)) }]) },
     { i: [], pix: naParede([NOVA6], C, t, () => 0.86) },
     cam(C, { i: [{ f: roda(X + 4, GY + 0.6, 11, 18, 1.5), k: 0.7, x: true }], ferve: 0 }),
     ele,

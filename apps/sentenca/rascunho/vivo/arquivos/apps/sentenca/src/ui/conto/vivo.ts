@@ -43,7 +43,9 @@ export interface VNevoa {
   t?: number;
 }
 // (a 3ª história) um desenho pixel a pixel (o reflexo dos glifos na água): recebe o pixel e a escala da tela, devolve o tom (-9 = nada)
-export type VPix = (X: number, Y: number, q: { bx: number; by: number; sc: number; W: number; H: number }) => number;
+export interface VQuadro { bx: number; by: number; sc: number; W: number; H: number }
+// (`folha`: quem já tem o quadro inteiro pintado dá-o de uma vez, em vez de pixel a pixel)
+export type VPix = ((X: number, Y: number, q: VQuadro) => number) & { folha?: (q: VQuadro) => Int8Array };
 export type VItem = VCheio | VTraco | VPonto | VRelevo;
 export interface VGrupo {
   i: VItem[];
@@ -221,10 +223,15 @@ export function pintaVivo(tone: Int8Array, W: number, H: number, cena: VCena, q:
         const TF = [tom(0, it.t), tom(1, it.t), tom(2, it.t)];
         let a = 1e9;
         let b = -1e9;
+        let c = 1e9;
+        let d = -1e9;
         for (const p of pts) {
           a = Math.min(a, p[1]);
           b = Math.max(b, p[1]);
+          c = Math.min(c, p[0]);
+          d = Math.max(d, p[0]);
         }
+        if (d < X0 - 1 || c > X1 + 1) continue; // (cai toda fora da tela, para um dos lados)
         for (let y = Math.max(Y0, Math.floor(a)); y <= Math.min(Y1 - 1, Math.ceil(b)); y++) {
           const xs: number[] = [];
           const yy = y + 0.5;
@@ -233,7 +240,8 @@ export function pintaVivo(tone: Int8Array, W: number, H: number, cena: VCena, q:
             const [xj, yj] = pts[j];
             if (yi > yy !== yj > yy) xs.push(xi + ((yy - yi) / (yj - yi)) * (xj - xi));
           }
-          xs.sort((m, n) => m - n);
+          if (xs.length !== 2) xs.sort((m, n) => m - n);
+          else if (xs[0] > xs[1]) [xs[0], xs[1]] = [xs[1], xs[0]];
           for (let i = 0; i + 1 < xs.length; i += 2) {
             // (o giz deitado: cheio de grão, nunca chapado)
             const x0 = Math.max(X0, Math.round(xs[i]));
@@ -377,6 +385,10 @@ export function pintaVivo(tone: Int8Array, W: number, H: number, cena: VCena, q:
     }
     if (gr.pix) {
       const Q = { bx, by, sc, W, H };
+      const F = gr.pix.folha?.(Q);
+      if (F) {
+        for (let y = Y0; y < Y1; y++) for (let j = y * W + X0, f = y * W + X1; j < f; j++) if (F[j] !== NADA) tone[j] = F[j];
+      } else
       for (let y = Y0; y < Y1; y++)
         for (let x = X0; x < X1; x++) {
           const v = gr.pix(x, y, Q);
@@ -409,7 +421,7 @@ export const congela = (chave: string, g: () => VGrupo[]): VPix => {
 const CAMADAS = new Map<string, { n: number; W: number; H: number; D: Int8Array }>();
 export const camada = (chave: string, n: number, g: () => VGrupo[]): VPix => {
   let D: Int8Array | null = null;
-  return (X, Y, Q) => {
+  const pix: VPix = (X, Y, Q) => {
     if (!D) {
       let f = CAMADAS.get(chave);
       if (!f || f.n !== n || f.W !== Q.W || f.H !== Q.H) {
@@ -421,6 +433,8 @@ export const camada = (chave: string, n: number, g: () => VGrupo[]): VPix => {
     }
     return D[Y * Q.W + X];
   };
+  pix.folha = (Q) => (pix(0, 0, Q), D!);
+  return pix;
 };
 
 // o desenho sendo RISCADO: só a parte `u` (0..1) dele, na ordem (do fundo para a frente), pelo comprimento dos traços

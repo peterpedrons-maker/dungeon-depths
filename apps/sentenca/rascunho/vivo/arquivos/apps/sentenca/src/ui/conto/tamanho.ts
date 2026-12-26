@@ -213,6 +213,8 @@ const gola4 = (t: number, c: Corpo): Gola => {
   const cai = 0.022 * H4 * de(t, 1.8, 2.15) * (1 - de(t, 2.3, 2.6));
   return { x: (c.oE[0] + c.oD[0]) / 2, y: (c.oE[1] + c.oD[1]) / 2 - 0.4 + cai, rx: 0.135 * H4, rz: 0.112 * H4, yaw, inc: q.p.inc, solto: 1 - de(t, 1.36, 1.72), larg: q.m[2], sx: q.m[0], sy: q.m[1], falta: 0.2 };
 };
+// (as pedras de um fundo são sempre as mesmas: fazem-se uma vez)
+export const umaVez = <T,>(f: () => T): (() => T) => { let v: T | undefined; return () => (v ??= f()); };
 export const em = <T,>(t: number, f: () => T): T => { const a = HORA.t; HORA.t = t; const r = f(); HORA.t = a; return r; };
 export const pano4 = simula({
   pecas: [{ n: TIRAS, L: Array(TIRAS).fill(MANTO), barra: 2, roda: 1.42 }],

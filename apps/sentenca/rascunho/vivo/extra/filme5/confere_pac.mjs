@@ -42848,7 +42848,7 @@ const FORCA = [
 		3
 	]
 ];
-const naParede = (Ts, C, t, forca) => { globalThis.__T?.push(Ts); globalThis.__N?.push([Ts, t]);
+const naParede = (Ts, C, t, forca) => { globalThis.__T?.push(Ts);
 	let D = null;
 	return (X, Y, Q) => {
 		if (!D) {
@@ -45899,9 +45899,9 @@ const luz3 = (x, y) => cl(.86 - .62 * Math.hypot((x - 22) / 62, (y - 34) / 46)) 
 const ninguem = (t, passo) => {
 	const f = de(t, 2.9, 4.6);
 	const C = {
-		z: mix(1.02, 1.62, f),
+		z: mix(1.02, 1.5, f),
 		x: mix(57, 62.5, f),
-		y: mix(24.5, 30.6, f)
+		y: mix(24.5, 29.1, f)
 	};
 	const bt = T3.bate;
 	let ang = 0;
@@ -46145,12 +46145,12 @@ const TEXTO6 = pagina(1, -40, [
 	31.5,
 	33
 ], [
-	3.4,
+	9.2,
 	14.1,
 	19.6,
 	24.5
 ], 46, { ult: 0 });
-const JA6 = umaFrase(PAREDE5[1][0], 47.6, 3.4, 46, LETRAS[1]);
+const JA6 = umaFrase(PAREDE5[1][0], 47.6, 9.2, 46, LETRAS[1]);
 const NOVA6 = aoLongo(umaFrase(PAREDE5[1][1], 48.8, 14.1, 46, LETRAS[1]), -.6, 8.4);
 const luz6 = (x, y) => cl(.92 - .72 * Math.hypot((x - 2) / 72, (y - 26) / 50));
 const corpo6a = (t, mao, livre, aberta) => corpoDe(Q2$1, 0, 0, {

@@ -470,8 +470,7 @@ function luzDaFresta(A: ArteS15, S: SalaS15) {
     new THREE.PlaneGeometry(1, 1),
     new THREE.ShaderMaterial({
       uniforms: { uFe: A.uFe, uDim: fxDim },
-      transparent: true,
-      side: THREE.DoubleSide,
+      transparent: true, // (só a face que dá para esta sala: da s1 não se vê)
       vertexShader: `uniform float uFe; varying float vA; varying vec2 vU; void main(){
         vU = uv;
         vec3 p = vec3(${n3(S.caixa.X1 + 0.56)}, mix(mix(${n3(F.peitoril)}, ${n3(F.y[0])}, uFe), ${n3(F.y[1])}, uv.y), mix(mix(${n3(F.corte[0])}, ${n3(F.z[0])}, uFe), mix(${n3(F.corte[1])}, ${n3(F.z[1])}, uFe), uv.x));

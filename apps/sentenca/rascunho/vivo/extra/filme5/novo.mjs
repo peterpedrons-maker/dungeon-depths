@@ -45899,9 +45899,9 @@ const luz3 = (x, y) => cl(.86 - .62 * Math.hypot((x - 22) / 62, (y - 34) / 46)) 
 const ninguem = (t, passo) => {
 	const f = de(t, 2.9, 4.6);
 	const C = {
-		z: mix(1.02, 1.62, f),
+		z: mix(1.02, 1.5, f),
 		x: mix(57, 62.5, f),
-		y: mix(24.5, 30.6, f)
+		y: mix(24.5, 29.1, f)
 	};
 	const bt = T3.bate;
 	let ang = 0;
@@ -46145,12 +46145,12 @@ const TEXTO6 = pagina(1, -40, [
 	31.5,
 	33
 ], [
-	3.4,
+	9.2,
 	14.1,
 	19.6,
 	24.5
 ], 46, { ult: 0 });
-const JA6 = umaFrase(PAREDE5[1][0], 47.6, 3.4, 46, LETRAS[1]);
+const JA6 = umaFrase(PAREDE5[1][0], 47.6, 9.2, 46, LETRAS[1]);
 const NOVA6 = aoLongo(umaFrase(PAREDE5[1][1], 48.8, 14.1, 46, LETRAS[1]), -.6, 8.4);
 const luz6 = (x, y) => cl(.92 - .72 * Math.hypot((x - 2) / 72, (y - 26) / 50));
 const corpo6a = (t, mao, livre, aberta) => corpoDe(Q2$1, 0, 0, {
@@ -47913,16 +47913,16 @@ const contador = (o) => {
 	const f = o.aperta ?? 0;
 	const an0 = Math.PI - mD[2];
 	if (o.dedos > 0) [
-		[-1.1, .14],
-		[-.45, .17],
-		[-.08, .19],
-		[.27, .18],
-		[.6, .15]
+		[-1, .075],
+		[-.5, .1],
+		[-.1, .115],
+		[.27, .108],
+		[.62, .085]
 	].slice(0, o.dedos).forEach(([a, l]) => {
 		const g = an0 + a * mix(1, .75, f);
-		const q = .05;
-		const L = l * mix(1, .3, f);
-		ri([mD[0] + Math.sin(g) * q, mD[1] + Math.cos(g) * q], [mD[0] + Math.sin(g) * (q + L), mD[1] + Math.cos(g) * (q + L)], .036, f > 0 && f < 1 ? 3 : 1);
+		const q = .046;
+		const L = l * mix(1, .34, f);
+		ri([mD[0] + Math.sin(g) * q, mD[1] + Math.cos(g) * q], [mD[0] + Math.sin(g) * (q + L), mD[1] + Math.cos(g) * (q + L)], .026, f > 0 && f < 1 ? 3 : 1);
 	});
 	else for (const [da, l] of [
 		[-.55, .048],

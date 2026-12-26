@@ -974,4 +974,4 @@ Andado com a tecla W, a passo (`verify_c6_gema4_jogo.mjs --so caminho`; tempo do
 Com ela fechada, vai-se a pé pelo capítulo 1 e pelo 2: 23 salas, 708 m em linha reta, 2,8 min no mínimo, por conta e não andado. O conserto é na Biblioteca, sala publicada, e espera autorização.
 
 **Também pendente, e já no jogo publicado:** as paredes das alas da Biblioteca (`biblioteca.ts`, a linha dos `[x0, z1, x1, z1 + 2]`) não têm altura e barram a passarela de cima. Da passarela não se volta à s9, e a porta alta do Arquivo
-só se passa pelo lado do fundo. Quem apanhou a gema não volta por onde veio.
+só se passa pelo lado do fundo. Quem apanhou a gema não volta por onde veio. Na mesma passarela, a estante do giz deixa 66 cm para um corpo de 60.

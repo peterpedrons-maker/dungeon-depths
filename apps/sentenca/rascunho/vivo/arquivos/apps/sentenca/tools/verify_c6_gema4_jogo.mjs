@@ -3,9 +3,10 @@
 //  volta    com arremessos e teclado: as doze de pé e a porta aberta; o que quica; a armadilha e a recusa; a solução; a tábua do nicho; a gema
 //  meio     sair a meio: tudo de pé outra vez, sem recusa
 //  salvo    aceite e não apanhada, salva e recarregada; depois apanhada e recarregada
+//  tabua    aceite noutra visita; a tábua do nicho queimada com o Fogo
 //  maos     no toque e no controle, com a mira torta
 //  caminho  a volta a pé, da s12 e da s5 ao Arquivo, com o tempo do jogo (a passo, sem correr)
-// Uso: node tools/verify_c6_gema4_jogo.mjs [--url http://127.0.0.1:5321/] [--so igual|volta|meio|salvo|maos|caminho] [--fotos pasta] [--de vistacansada] (caminho: começa noutra sala)
+// Uso: node tools/verify_c6_gema4_jogo.mjs [--url http://127.0.0.1:5321/] [--so igual|volta|meio|salvo|tabua|maos|caminho] [--fotos pasta] [--de vistacansada] (caminho: começa noutra sala)
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 import { difere, impressao } from './arquivo_impressao.mjs';
@@ -232,6 +233,23 @@ if (quer('salvo')) {
   ok(b.volta.vista && b.door === 1 && b.frases.filter((f) => f === 'cinza').length === 6, 'salvo depois: a gema fica, o nicho fica aberto e vazio, as seis cinzas no lugar');
   await p.cx.close();
 }
+if (quer('tabua')) {
+  console.log('── a tábua do nicho, com o Fogo ──');
+  const i = 34;
+  const p = await abre({ q: 'cap6=1&', meta: { room: i, roomName: SALA, x: 0, z: 0.5 }, flags: [...COM, 'arquivo6'] });
+  ok((await p.st()).volta?.aberta === true, 'aceite noutra visita: a laje em baixo');
+  await p.naMao();
+  await p.face(3);
+  await p.vai(-0.3, -13, -0.3, 1.4, -10.6, 3);
+  await p.page.waitForTimeout(500);
+  await p.act();
+  if (!(await p.ate(() => window.__mdd.quiz().why.dieState !== 'hand', null, 4000))) console.log('  (o dado não saiu da mão: outra vez)', await p.page.evaluate(() => (window.__mdd.act(), JSON.stringify([window.__mdd.inv().prompt, window.__mdd.quiz().why]))));
+  ok(await p.ate(() => window.__arquivo.state().volta.tampa, null, 60000), 'o Fogo queima-a, com a mira 3 graus torta');
+  await p.recolhe();
+  await p.vai(-0.3, -11.8, -0.3, 1.4, -10.6);
+  ok(await p.ate(() => window.__mdd.inv().prompt === 'Pegar a gema'), 'e a gema alcança-se');
+  await p.cx.close();
+}
 if (quer('maos')) {
   for (const tipo of ['toque', 'controle']) {
     console.log(`── ${tipo} ──`);
@@ -274,9 +292,10 @@ if (quer('caminho')) {
     // o tempo do jogo: o dt que a sala do jogador recebe
     window.__conta = () => T.rooms.forEach((r, i) => { if (!r || r.__c) return; r.__c = 1; const u = r.update.bind(r); r.update = (dt, t) => { if (M.state().room === i) window.__tempo += dt; u(dt, t); }; });
     window.__conta();
-    const [C, PR] = [0.2, 0.3];
+    const PR = 0.3;
     // o caminho dentro da sala, de onde ele está a (x, z), nas colisões dela agora
-    window.__plano = (gx, gz, gy) => {
+    window.__plano = (gx, gz, gy) => window.__malha(gx, gz, gy, 0.2);
+    window.__malha = (gx, gz, gy, C) => {
       const s = M.state();
       const i = s.room;
       const r = T.rooms[i];
@@ -284,20 +303,21 @@ if (quer('caminho')) {
       const f0 = M.feet();
       const RS = new Map();
       const rects = (f) => { const k = Math.round(f * 4); if (!RS.has(k)) RS.set(k, r.rects(f).filter((q) => !(q[4] !== undefined && f >= q[4] - 0.3) && !(q[5] !== undefined && f < q[5] - 0.5))); return RS.get(k); };
-      const livre = (x, z, f, mais = 0.02) => !rects(f).some((q) => { const dx = x - Math.max(q[0], Math.min(q[2], x)); const dz = z - Math.max(q[1], Math.min(q[3], z)); return dx * dx + dz * dz < (PR + mais) ** 2; });
+      const livre = (x, z, f, mais = 0.02) => !rects(f).some((q) => { const dx = x - Math.max(q[0], Math.min(q[2], x)); const dz = z - Math.max(q[1], Math.min(q[3], z)); return dx * dx + dz * dz < (PR + (C < 0.2 ? 0.005 : mais)) ** 2; });
       const key = (a, b, f) => `${a},${b},${Math.round(f * 2)}`;
       const ini = { a: 0, b: 0, x: x0, z: z0, f: f0, g: 0, de: null };
       const abertos = [ini];
       const visto = new Map([[key(0, 0, f0), 0]]);
       let fim = null;
       let perto = 1e9;
+      let melhor = ini;
       const h = (n) => Math.hypot(n.x - gx, n.z - gz);
       while (abertos.length && visto.size < 90000) {
         let m = 0;
         for (let k = 1; k < abertos.length; k++) if (abertos[k].g + h(abertos[k]) < abertos[m].g + h(abertos[m])) m = k;
         const n = abertos.splice(m, 1)[0];
-        perto = Math.min(perto, h(n));
-        if (h(n) < C && (gy === undefined || Math.abs(n.f - gy) < 0.6)) { fim = n; break; }
+        if (h(n) < perto) [perto, melhor] = [h(n), n];
+        if (h(n) < 0.2 && (gy === undefined || Math.abs(n.f - gy) < 0.6)) { fim = n; break; }
         for (const [da, db] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
           const [a, b] = [n.a + da, n.b + db];
           const [x, z] = [x0 + a * C, z0 + b * C];
@@ -310,7 +330,7 @@ if (quer('caminho')) {
           abertos.push({ a, b, x, z, f, g, de: n });
         }
       }
-      if (!fim) return { falta: +perto.toFixed(2), sala: r.name, de: [x0, z0, f0].map((v) => +v.toFixed(2)), a: [gx, gz] };
+      if (!fim) return { falta: +perto.toFixed(2), casas: visto.size, onde: [melhor.x, melhor.z, melhor.f].map((v) => +v.toFixed(2)), barra: rects(melhor.f).filter((q) => melhor.x > q[0] - 0.6 && melhor.x < q[2] + 0.6 && melhor.z > q[1] - 0.6 && melhor.z < q[3] + 0.6), sala: r.name, de: [x0, z0, f0].map((v) => +v.toFixed(2)), a: [gx, gz] };
       const ps = [];
       for (let n = fim; n; n = n.de) ps.unshift(n);
       // (endireita: fica só o que é preciso para não encostar)
@@ -418,15 +438,17 @@ if (quer('caminho')) {
   const fechada = await page.evaluate(() => { const M = window.__mdd; const r = M.three().rooms[M.state().room]; return r.rects(0).some((q) => Math.abs(q[0] - 6) < 0.05 && q[1] < -0.05 && q[3] > -0.05 && q[4] === 3.5 && q[2] - q[0] < 0.5); });
   if (fechada) { console.log('! a porta nova do Átrio está FECHADA para quem chega pela cabine (biblioteca.ts); abre-se aqui com __bibNova, só para medir o resto'); await page.evaluate(() => window.__bibNova(1)); await page.waitForTimeout(1500); }
   const lig = (id) => page.evaluate((id) => { const M = window.__mdd; const T = M.three().rooms; const out = {}; for (const [n, k] of [['A Biblioteca', 'bib'], ['A Volta à Biblioteca', 'ele'], ['O Arquivo Alto', 'arq']]) { const i = M.rooms().findIndex((r) => r.n.endsWith(n)); const l = (T[i].links ?? []).find((q) => q.id === id); if (l) out[k] = { i, x: l.at.x, z: l.at.z, dx: l.at.dx, dz: l.at.dz, y: l.y ?? 0 }; } return out; }, id);
+  const onde = () => page.evaluate(() => { const M = window.__mdd; const s = M.state(); return { sala: M.rooms()[s.room].n, local: M.worldToLocal(s.room, s.x, 0, s.z).map((v) => +v.toFixed(2)), pes: M.feet(), barra: M.rectsNear(s.x, s.z, 0.3).map((q) => q.local ?? q.mundo) }; });
   const passa = async (id, de, para, nome, lado = 0) => {
     const l = await lig(id);
     const a = l[de];
     const b = l[para];
     if (!a || !b) return ok(false, `  a ligação ${id} ${JSON.stringify(l)}`);
     // (cada ponta aponta para fora da sala dela, ou para dentro: serve o lado que se pisa)
-    const dentro = async (o) => { for (const s of [-1, 1]) { const r = await page.evaluate(([x, z, y]) => window.__plano(x, z, y), [o.x + s * o.dx * 0.9, o.z + s * o.dz * 0.9, o.y]); if (r.pts) return r; } return null; };
+    // (malha fina se a grossa não acha: a estante do giz, na passarela, deixa 66 cm para um corpo de 60)
+    const dentro = async (o) => { for (const [s, C] of [[-1, 0.2], [1, 0.2], [-1, 0.05]]) { const r = await page.evaluate(([x, z, y, C]) => window.__malha(x, z, y, C), [o.x + s * o.dx * 0.9, o.z + s * o.dz * 0.9, o.y, C]); if (r.pts) return r; } return null; };
     const r = await dentro(a);
-    if (!r) return ok(false, `  ${nome}: não há caminho até à ligação ${id}`);
+    if (!r) return ok(false, `  ${nome}: não há caminho até à ligação ${id} ${JSON.stringify(await onde())}`);
     const s1 = await segue(r.pts);
     // (as paredes das alas da Biblioteca, sem altura, tapam parte dos dois vãos de cima: a porta alta passa-se encostado ao lado do fundo)
     const pts = await page.evaluate(([a, b]) => { const M = window.__mdd; const c = M.connectors().find((q) => (q.from === a.i && q.to === b.i && Math.abs(q.y - (M.localToWorld(a.i, 0, a.y, 0)[1])) < 0.6) || (q.from === b.i && q.to === a.i && Math.abs(q.y - (M.localToWorld(a.i, 0, a.y, 0)[1])) < 0.6)); if (!c) return null; const s = M.state(); return Math.hypot(c.pts[0][0] - s.x, c.pts[0][1] - s.z) < Math.hypot(c.pts.at(-1)[0] - s.x, c.pts.at(-1)[1] - s.z) ? c.pts : [...c.pts].reverse(); }, [a, b]);
@@ -437,6 +459,14 @@ if (quer('caminho')) {
     const s2 = await segue([...pts, [u[0] + ((u[0] - v[0]) / L) * 0.9, u[1] + ((u[1] - v[1]) / L) * 0.9]].map(([x, z]) => [x, z + lado]), `window.__mdd.state().room === ${b.i} && window.__mdd.connectors().length > 0`);
     return ok(s1.ok && s2.ok, `${nome}${s1.ok && s2.ok ? '' : ` ${JSON.stringify([s1, s2])}`}`);
   };
+  if (process.argv.includes('--alto')) { // (só a passarela alta)
+    const i = await page.evaluate(() => window.__mdd.rooms().findIndex((r) => r.n.endsWith('A Biblioteca')));
+    await page.evaluate((i) => window.__mdd.placeIn(i, 5.23, -1.95, 0, 0, 8.8), i);
+    await page.waitForTimeout(1500);
+    ok(await passa('bib-arquivo', 'bib', 'arq', 'pela porta alta ao Arquivo', -0.5), `no Arquivo: ${await sala()}`);
+    await browser.close();
+    process.exit(0);
+  }
   const certo = await passa('bib-terreo', 'bib', 'ele', 'pelo Átrio à porta nova, e ao patamar do poço da s9');
   if (certo) {
     const S9 = await page.evaluate(() => ({ x: 1.2, z0: -13.9 }));

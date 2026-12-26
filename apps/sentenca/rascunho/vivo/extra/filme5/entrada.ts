@@ -22,3 +22,4 @@ export { tintaDe, glifoPx } from '@src/ui/conto/telaviva';
 export { glyphsOf } from '@src/story/lexicon';
 import * as T7 from '@src/ui/conto/tamanho7';
 F5.push({ nr: 0, d: 3, f: T7.muroAbre }, { nr: 15, d: 3, f: T7.muroFecha });
+export { pintaVivo, camada } from '@src/ui/conto/vivo';

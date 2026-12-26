@@ -59,7 +59,8 @@ export const contador = (o: { M: number; seed: number; bE?: [number, number]; bD
   const mD = braco(1, o.bD);
   const f = o.aperta ?? 0; // (fecha a mão: os cinco riscos encolhem até ao arco dos nós)
   const an0 = Math.PI - mD[2]; // (para onde aponta a mão, a partir de «para cima»)
-  if (o.dedos > 0) [[-1.1, 0.14], [-0.45, 0.17], [-0.08, 0.19], [0.27, 0.18], [0.6, 0.15]].slice(0, o.dedos).forEach(([a, l]) => { const g = an0 + a * mix(1, 0.75, f); const q = 0.05; const L = l * mix(1, 0.3, f); ri([mD[0] + Math.sin(g) * q, mD[1] + Math.cos(g) * q], [mD[0] + Math.sin(g) * (q + L), mD[1] + Math.cos(g) * (q + L)], 0.036, f > 0 && f < 1 ? 3 : 1); });
+  // (a mão inteira, do pulso às pontas e de um lado ao outro, cabe em 3/4 do anel da cabeça)
+  if (o.dedos > 0) [[-1, 0.075], [-0.5, 0.1], [-0.1, 0.115], [0.27, 0.108], [0.62, 0.085]].slice(0, o.dedos).forEach(([a, l]) => { const g = an0 + a * mix(1, 0.75, f); const q = 0.046; const L = l * mix(1, 0.34, f); ri([mD[0] + Math.sin(g) * q, mD[1] + Math.cos(g) * q], [mD[0] + Math.sin(g) * (q + L), mD[1] + Math.cos(g) * (q + L)], 0.026, f > 0 && f < 1 ? 3 : 1); });
   else for (const [da, l] of [[-0.55, 0.048], [0.02, 0.058], [0.6, 0.04]]) { const an = mD[2] + da; ri([mD[0] + Math.sin(an) * 0.02, mD[1] - Math.cos(an) * 0.02], [mD[0] + Math.sin(an) * (0.02 + l), mD[1] - Math.cos(an) * (0.02 + l)], 0.03); }
   for (const s of [-1, 1]) {
     const k = [s * (0.075 + 0.05), 0.59 - 0.3];

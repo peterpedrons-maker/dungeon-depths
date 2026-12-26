@@ -118,7 +118,7 @@ export const escrevente = (n: number, T = 8, chao = 0.3): Escreve => {
 // um desenho que se vê só em parte: `falta(x, y, h)` 0..1 em cada ponto do quadro (unidades), `h` = o acaso daquele grão. Serve para quem se desfaz
 export const peneira = (g: VGrupo[], falta: (x: number, y: number, h: number) => boolean): VPix => {
   let D: Int8Array | null = null;
-  return (X, Y, Q) => {
+  const pix: VPix = (X, Y, Q) => {
     if (!D) {
       D = new Int8Array(Q.W * Q.H);
       pintaVivo(D, Q.W, Q.H, { g }, { bx: Q.bx, by: Q.by, sc: Q.sc, cheia: true }, 0, NADA);
@@ -126,6 +126,8 @@ export const peneira = (g: VGrupo[], falta: (x: number, y: number, h: number) =>
     }
     return D[Y * Q.W + X];
   };
+  pix.folha = (Q) => (pix(0, 0, Q), D!);
+  return pix;
 };
 // alguém que o pó, a cair, vai fazendo dos pés para a cabeça: cada grão tem a sua hora; antes dela, vem a cair de cima. `pe`, `alt` = os pés e a altura dele no quadro
 export const junta1 = (g: VGrupo[], t: number, o: { t0: number; dura: number; pe: number; alt: number }): VPix => {

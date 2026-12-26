@@ -133,7 +133,7 @@ export const panoDobrado = (x: number, y: number, af = 0): VItem[] => {
 const luz3 = (x: number, y: number) => cl(0.86 - 0.62 * Math.hypot((x - 22) / 62, (y - 34) / 46)) * (y < 6 ? 0.8 : 1);
 export const ninguem = (t: number, passo: number): VCena => {
   const f = de(t, 2.9, 4.6);
-  const C: Cam = { z: mix(1.02, 1.62, f), x: mix(57, 62.5, f), y: mix(24.5, 30.6, f) };
+  const C: Cam = { z: mix(1.02, 1.5, f), x: mix(57, 62.5, f), y: mix(24.5, 29.1, f) };
   // ── o banco: três batidas, cada uma mais curta
   const bt = T3.bate;
   let ang = 0;

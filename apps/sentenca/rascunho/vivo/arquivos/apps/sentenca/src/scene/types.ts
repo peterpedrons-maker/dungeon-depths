@@ -193,7 +193,7 @@ export interface Ctx {
   // `igual` (o último altar, cap. 6, s15; docs/cap6/textos.md §17.7): a mesma cena, o mesmo tempo, e nada: o dado entra e volta com a face que tinha na mão, sem luz,
   // sinos, brilho nem festa; nenhum marco (quem o grava é a sala, no fim)
   altar(o: { at: THREE.Vector3; n: THREE.Vector3; flag: Flag; face: number; igual?: boolean; onPhase(p: AltarPhase): void }): boolean;
-  player: { readonly pos: THREE.Vector3 }; // olhos do jogador
+  player: { readonly pos: THREE.Vector3; readonly corpo?: THREE.Mesh }; // olhos do jogador; o corpo dele, que ninguém vê (corpo.ts: só para a sombra)
   feetY(): number;
   say(lines: Line[], opts?: { block?: boolean; onEnd?: () => void }): void; // janela de conversa
   seen(id: string): void; // o jogador viu este símbolo (vai pro diário como "avistado")
@@ -434,6 +434,7 @@ export interface Room {
   ambience?: Ambience; // vento, gotas e o tamanho do som da sala (§60)
   dieFloor(x: number, z: number): number; // chão "inclinado" (rampa) para o dado
   update(dt: number, t: number): void;
+  antesDoQuadro?(r: THREE.WebGLRenderer): void; // logo antes de o mundo ser desenhado, com quem joga nesta sala (os recortes da sombra nas salas brancas do cap. 6)
   holdsDie(): boolean; // true = não recolhe o dado sozinho (ex.: placa apertada)
   onDieRest?(): void;
   exitReached?(): boolean; // só a última sala: fim da demonstração

@@ -4,6 +4,7 @@
 //  · QUEM ESTÁ NELA FAZ SOMBRA, de verdade: o raio de cada ponto até a janela é cortado pelos corpos. Na s13 há uma sombra só, a do jogador; na s14, duas, do mesmo tamanho.
 //  · O REFLEXO é o da caixa da sala (as paredes, a porta, a janela), na conta do material: nenhuma passada a mais.
 import * as THREE from 'three';
+import { Silhueta, SILHUETA_GLSL } from '../silhueta';
 import { fxClock, fxDim } from '../fx';
 import type { Kit } from '../kit';
 import type { CorridorDress } from '../connector';
@@ -55,6 +56,10 @@ export function comecaBranca(S: SalaBranca) {
   const inv = { value: new THREE.Matrix4() };
   const luz = { value: V(1, 1, 1) };
   const corpos = { value: Array.from({ length: 3 }, () => new THREE.Vector4()) }; // (x, z, a altura do pé, quem: 0 ninguém, 1 ele, 2 o jogador, 3 o dado)
+  // a sombra de gente (silhueta.ts): o recorte dele e o de quem joga, vistos de onde vem a luz
+  const sil = [new Silhueta(), new Silhueta()];
+  const silC = { value: [new THREE.Vector4(), new THREE.Vector4()] };
+  let vestido = false;
   const aberta = { value: 0 };
   const temFolha = { value: S.folha ? 1 : 0 };
   const forca = { value: 1 };
@@ -144,13 +149,14 @@ export function comecaBranca(S: SalaBranca) {
       float h = (y - 1.64) / 0.15;
       return max(r * step(y, 1.6), 0.125 * sqrt(max(0.0, 1.0 - h * h)));
     }
-    // quanto dos corpos está entre P e o que há para o lado L (sem = quem não conta)
     float sv = 0.0; // (no espelho, as beiras desmancham-se com a distância)
+    ${SILHUETA_GLSL}
+    // quanto dos corpos está entre P e o que há para o lado L (sem = quem não conta; 9 = na luz da janela, só o dado: a gente é recorte)
     float corpos(vec3 P, vec3 L, float sem){
       float s = 1.0;
       for (int i = 0; i < 3; i++) {
         vec4 q = uCp[i];
-        if (q.w < 0.5 || q.w == sem) continue;
+        if (q.w < 0.5 || q.w == sem || (sem > 8.0 && q.w < 2.5)) continue;
         vec2 a = q.xy - P.xz;
         float t = dot(a, L.xz) / max(dot(L.xz, L.xz), 1e-4);
         if (t < 0.0) continue;
@@ -173,7 +179,10 @@ export function comecaBranca(S: SalaBranca) {
       l = vec3(${n3(chega.x)}, ${n3(chega.y)}, ${n3(chega.z)}) - P; d2 = dot(l, l); l /= sqrt(max(d2, 0.01));
       e += uFz * 0.3 * (0.35 + 0.65 * max(dot(N, l), 0.0)) / (1.0 + d2 * 0.06);
       float c = dot(${NR}, uLz);
-      if (c > 0.0) e += uFz * ${n3(S.sol ?? 0.42)} * mix(0.85, 1.0, c) * smoothstep(0.0, 0.12, c) * janelaB(P) * corpos(P, uLz, 9.0);
+      // a gente na luz: tapa a janela e um pouco da claridade que ela espalha (a sombra lê-se no branco)
+      float jn = c > 0.0 ? smoothstep(0.0, 0.12, c) * janelaB(P) : 0.0, rc = jn > 0.0 ? recorte(uSil0, uSC[0], P, sv) * recorte(uSil1, uSC[1], P, sv) : 1.0;
+      e *= 1.0 - 0.2 * jn * (1.0 - rc);
+      if (jn > 0.0) e += uFz * ${n3(S.sol ?? 0.42)} * mix(0.85, 1.0, c) * jn * corpos(P, uLz, 9.0) * rc;
       // rente ao pé de cada um, a sombra do contato
       for (int i = 0; i < 3; i++) if (uCp[i].w > 0.5 && uCp[i].w != 2.0) e *= 1.0 - ${S.semQuinas ? '0.45 * abs(Nr.y)' : '0.3 * n.y'} * exp(-max(length(P.xz - uCp[i].xy) - 0.2, 0.0) * 7.0) * step(P.y, 0.4);
       ${PE_DA_FOLHA}
@@ -208,7 +217,7 @@ export function comecaBranca(S: SalaBranca) {
     const AR = S.ar && !o.janela && !o.papel ? `v = mix(v, ${n3(S.cimo ?? 0.69)}, ${o.tom ? '0.25 * ' : ''}ar(P));` : '';
     const m = new THREE.MeshBasicMaterial({ color: 0xffffff, side: o.lado ?? THREE.FrontSide });
     m.onBeforeCompile = (sh: Sh) => {
-      Object.assign(sh.uniforms, { uInvB: inv, uLz: luz, uCp: corpos, uAb: aberta, uFo: temFolha, uFz: forca, uDimA: fxDim, uTm: fxClock });
+      Object.assign(sh.uniforms, { uInvB: inv, uLz: luz, uCp: corpos, uSil0: { value: sil[0].rt.texture }, uSil1: { value: sil[1].rt.texture }, uSC: silC, uAb: aberta, uFo: temFolha, uFz: forca, uDimA: fxDim, uTm: fxClock });
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vPB; varying vec3 vNB; uniform mat4 uInvB;')
         .replace('#include <project_vertex>', '#include <project_vertex>\n{ mat4 m = uInvB * modelMatrix; vPB = (m * vec4(transformed, 1.0)).xyz; vNB = mat3(m) * normal; }');
@@ -233,6 +242,10 @@ export function comecaBranca(S: SalaBranca) {
     m.customProgramCacheKey = () => `branca|${JSON.stringify({ o, S })}`;
     return m;
   };
+  let quem: (THREE.Vector4 | null)[] = [null, null];
+  let pes = 0;
+  let sala = new THREE.Matrix4();
+  const pe = V(0, 0, 0);
   return {
     S,
     pedra: mat(),
@@ -242,6 +255,20 @@ export function comecaBranca(S: SalaBranca) {
     papel: mat({ papel: true, lado: THREE.DoubleSide }),
     aberta,
     temFolha,
+    // o corpo dele para a sombra (quando o modelo chega)
+    vesteEle(grupo: THREE.Object3D) {
+      const ms: THREE.Mesh[] = [];
+      grupo.traverse((o) => (o as THREE.Mesh).isMesh && o.castShadow && o.visible && ms.push(o as THREE.Mesh));
+      sil[0].veste(ms);
+    },
+    // (Room.antesDoQuadro) os recortes de agora
+    recorta(r: THREE.WebGLRenderer) {
+      sil.forEach((s, i) => {
+        const q = quem[i];
+        if (q) s.desenha(r, sala, pe.set(q.x, i ? pes : 0, q.y), luz.value);
+        silC.value[i].set(s.centro.x, s.centro.y, s.centro.z, q && s.pronta ? 1 : 0);
+      });
+    },
     // (a cada quadro: a luz que anda, e quem está nela)
     anda(kit: Kit, ctx: Ctx, t: number, ele?: { x: number; z: number } | null) {
       inv.value.copy(kit.group.matrixWorld).invert();
@@ -252,6 +279,11 @@ export function comecaBranca(S: SalaBranca) {
       else c[0].w = 0;
       const p = ctx.player.pos;
       c[1].set(p.x, p.z, 0, p.x > X0 - 0.5 && p.x < X1 + 0.5 && p.z > Z0 - 0.5 && p.z < Z1 + 0.5 ? 2 : 0);
+      quem = [ele ? c[0] : null, c[1].w > 0 ? c[1] : null];
+      pes = ctx.feetY();
+      if (!vestido && ctx.player.corpo) sil[1].veste([ctx.player.corpo]);
+      vestido = !!ctx.player.corpo;
+      sala = kit.group.matrixWorld;
       const d = ctx.die.pos;
       c[2].set(d.x, d.z, d.y, ctx.die.state !== 'hand' && d.x > X0 && d.x < X1 && d.z > Z0 && d.z < Z1 ? 3 : 0);
     },

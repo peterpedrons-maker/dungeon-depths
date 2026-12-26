@@ -137,7 +137,7 @@ export const desviaJuntas = (T: Texto5) => (ya: number, yb: number, x: number): 
 const FORCA: number[][] = [[4, 4, 4, 4], [4, 4, 4, 5], [4, 5, 5, 0], [5, 0, 0, 1], [5, 0, 1, 1], [0, 1, 2, 2], [5, 1, 2, 3]];
 export const naParede = (Ts: Texto5[], C: Cam, t: number, forca: (x: number, y: number) => number): VPix => {
   let D: Int8Array | null = null;
-  return (X, Y, Q) => {
+  const pix: VPix = (X, Y, Q) => {
     if (!D) {
       const { bx, by, sc, W, H } = Q;
       const M = (D = new Int8Array(W * H).fill(-9));
@@ -189,4 +189,6 @@ export const naParede = (Ts: Texto5[], C: Cam, t: number, forca: (x: number, y: 
     }
     return D[Y * Q.W + X];
   };
+  pix.folha = (Q) => (pix(0, 0, Q), D!);
+  return pix;
 };

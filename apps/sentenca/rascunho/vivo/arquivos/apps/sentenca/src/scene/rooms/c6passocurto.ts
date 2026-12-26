@@ -69,6 +69,7 @@ export function buildC6PassoCurto(ctx: Ctx): Room {
 
   const cena = cenaLimiar(kit, ctx, SALA.ele);
   boxes.push(cena.corpo);
+  void cena.pronta.then(() => A.vesteEle(cena.figura));
   const doorK = comS15 ? 1 : 0;
   door.setOpen(doorK);
   A.aberta.value = doorK;
@@ -123,6 +124,7 @@ export function buildC6PassoCurto(ctx: Ctx): Room {
       cena.update(dt, t);
       A.anda(kit, ctx, t, cena.presente() ? cena.estado() : null);
     },
+    antesDoQuadro: (r) => A.recorta(r),
     reset() {
       ctx.eco.clear();
       ctx.nao.limpar();

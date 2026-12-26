@@ -5,7 +5,7 @@ import { giz, gola, guarda, simula, TIRAS } from './manto';
 import { baque } from './perguntar';
 import { bancoComprido, braseiro, COMPR, corpoDe, DE_LADO, despido, golaEm, OS_CINCO, panoSolto, passaOManto, peneira, poe, pontinhos, sentado, vestido } from './escrivaes';
 import { aoLongo, atras5, desviaJuntas, grande5, LETRAS, naParede, pagina, pedaco, ponta5, umaFrase, type Texto5 } from './parede5';
-import { banco, cam, em, lajes, pedra, type Cam } from './tamanho';
+import { banco, cam, em, lajes, pedra, umaVez, type Cam } from './tamanho';
 import { mao } from './tamanho3';
 import { GY, passada } from './tamanho4';
 import { camada, cl, de, mistura, mix, roda, suave, type P2, type Pose, type VCena, type VGrupo, type VItem } from './vivo';
@@ -138,6 +138,7 @@ const inc4 = () => 3;
 export const TROCA11 = passaOManto({ qa: Q3, qb: Q4, A: alto11, B: pequena11, ia: inc3, ib: inc4, yb: 90, sai: T11.sai, veste: T11.veste, alto: 9, T: 6.1, chao: (t) => (t > T11.banco + 0.12 ? mix(GY + 0.3, B11[1] + 5.5, de(t, T11.banco + 0.12, T11.cima + 0.1)) : GY + 0.3) });
 // a trouxa dela: um pano atado, cheio
 const trouxa = (x: number, y: number, s: number): VItem[] => { const f = chapa([[x - 1.1 * s, y - 0.2 * s], [x - 0.75 * s, y - 1.0 * s], [x - 0.12 * s, y - 1.28 * s], [x + 0.55 * s, y - 1.1 * s], [x + 1.1 * s, y - 0.35 * s], [x + 0.75 * s, y], [x - 0.8 * s, y]], 2); const n = chapa([[x - 0.1 * s, y - 1.2 * s], [x - 0.75 * s, y - 1.85 * s], [x - 0.1 * s, y - 1.55 * s], [x + 0.45 * s, y - 1.95 * s], [x + 0.18 * s, y - 1.2 * s]], 1); return [{ f: n(0.35), k: 0 }, { f: n(0), k: 0.85, t: 2 }, { f: f(0.4), k: 0 }, { f: f(0.12), k: 0.96, t: 3 }, { f: f(-0.2), k: 0 }, { f: f(-0.2), k: 0.6, t: 1 }, { p: [[x - 0.1 * s, y - 1.15 * s], [x - 0.5 * s, y - 0.6 * s], [x - 0.6 * s, y - 0.15 * s]], c: true, apaga: true, fino: true }, { p: [[x + 0.1 * s, y - 1.12 * s], [x + 0.35 * s, y - 0.6 * s], [x + 0.3 * s, y - 0.12 * s]], c: true, apaga: true, fino: true }, { p: [[x + 0.2 * s, y - 1.1 * s], [x + 0.75 * s, y - 0.65 * s]], c: true, apaga: true, fino: true }]; };
+const fundo11 = umaVez((): VItem[] => [...pedra(-60, 160, -14, 48, 10.4, 61, luz11, desviaJuntas(pedaco([TEXTO11, NOVA11, VOCE11]))), ...chao6(-60, 160, 10)]);
 export const sobraPano = (t: number, passo: number): VCena => {
   const u = de(t, 4.1, 5.3);
   const C: Cam = { z: mix(1.02, 1.2, u), x: mix(mix(22, 27, cl(t / 3)), 70, u), y: mix(26, 31.4, u) };
@@ -172,7 +173,7 @@ export const sobraPano = (t: number, passo: number): VCena => {
   if (f === 1) g.push(ela, cam(C, { i: gz.splice(0), ferve: 0 }), cam(C, { i: panoSolto(T), treme: 0.1 })); else g.push(ela); // (o giz, na mão dela, fica atrás do pano que passa)
   const tm = [...Array.from({ length: 7 }, (_, k) => 0.02 + k * 0.19)].map((q, k) => baque(pequena11(q).pE[2][0] + (k % 2 ? 2 : 0), GY, t - q, 0.5, 0.35)).flat();
   return { g: [
-    { i: [], pix: camada('t5-11', passo, () => [cam(C, { i: [...pedra(-60, 160, -14, 48, 10.4, 61, luz11, desviaJuntas(pedaco([TEXTO11, NOVA11, VOCE11]))), ...chao6(-60, 160, 10)], ferve: 0 }), { i: [], pix: naParede([TEXTO11], C, 0, (a, b) => 0.8 * luz11(a, b)) }]) },
+    { i: [], pix: camada('t5-11', passo > 35 && passo < 50 ? -1 : passo > 63 ? -2 : passo, () => [cam(C, { i: fundo11(), ferve: 0 }), { i: [], pix: naParede([TEXTO11], C, 0, (a, b) => 0.8 * luz11(a, b)) }]) },
     { i: [], pix: naParede([NOVA11], C, t, () => 0.78) },
     ...(t > T11.risca ? [{ i: [], pix: naParede([VOCE11], C, kv11(t), () => 0.95) } as VGrupo] : []),
     cam(C, { i: [{ f: roda(c3.pE[2][0] + 2, GY + 0.4, 11, 18, 1.4), k: 0.6 * (1 - de(t, 3.9, 4.3)), x: true }, { f: roda(c4.quad[0] + 2, GY + 0.4, 7, 16, 1.1), k: 0.6, x: true }, ...banco(B11[0], B11[1] + 0.2, 12.2, 5.2), ...tm], ferve: 0 }),
