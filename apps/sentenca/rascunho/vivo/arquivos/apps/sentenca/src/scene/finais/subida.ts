@@ -48,7 +48,7 @@ export function fazSubida(palco: Palco, todas: Cena[]) {
   fineDust(g, V(0, 18, 0), V(0, -2, 0), 1.4, 1.4, 420, 0xffffff);
   // a parede em volta: a escrita das sete linhas, em anéis; mais acima, o que resta de cada linha é um risco; depois, nada
   const F = 9.0; // (até onde há parede)
-  const pedra = new THREE.Mesh(new THREE.CylinderGeometry(RP + 0.05, RP + 0.05, F + 3, 40, 1, true).translate(0, (F - 3) / 2, 0), new THREE.MeshLambertMaterial({ map: smoothTexture(763, 140), side: THREE.BackSide, transparent: true }));
+  const pedra = new THREE.Mesh(new THREE.CylinderGeometry(RP + 0.05, RP + 0.05, F + 3, 40, 1, true).translate(0, (F - 3) / 2, 0), new THREE.MeshLambertMaterial({ map: smoothTexture(763, 140), side: THREE.BackSide }));
   {
     const uv = pedra.geometry.attributes.uv as THREE.BufferAttribute;
     for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 12, uv.getY(i) * 4);
@@ -121,7 +121,6 @@ export function fazSubida(palco: Palco, todas: Cena[]) {
         po.poe(n, centro.x + Math.cos(b) * r + Math.sin(a) * atras * 0.9, centro.y + (acaso(n, 3) - 0.5) * 0.8 + 0.1 * Math.sin(t * 2 + n) - atras * 0.45, centro.z + Math.sin(b) * r + Math.cos(a) * atras * 0.9);
       }
       po.vai();
-      pedra.material.opacity = 1;
       for (const s of aneis) (s.m.material as THREE.MeshBasicMaterial).color.setScalar(entre(0.62, 0.9, L));
       c.cam(q, olho, frente, 66, q.t === 0, 1.2);
       return i;

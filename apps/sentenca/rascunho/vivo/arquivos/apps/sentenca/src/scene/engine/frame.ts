@@ -599,7 +599,8 @@ export function createFrame(cx: FrameCtx) {
       const want = Math.max(0.35, Math.min(1, (dA / 1.3) ** 2));
       cx.accentNear += (want - cx.accentNear) * Math.min(1, dt * 5);
     }
-    accentLight.intensity = 6 * cx.accentK * cx.accentNear * lightScale(); // a luz que o dado da mão carrega também apaga (numa sala baixa ela acendia o teto)
+    accentLight.intensity = cx.cineCam && cx.devNoHud ? 0 : 6 * cx.accentK * cx.accentNear * lightScale(); // (numa cena de final não há mão, nem a luz dela)
+    // a luz que o dado da mão carrega também apaga (numa sala baixa ela acendia o teto)
     shapeLight();
     cx.landKick = Math.max(0, cx.landKick - dt * 4);
     // o tremor do chão (ctx.shake): uns milímetros de câmera e um quase nada de giro, que somem no fim; "reduzir movimento" não treme
@@ -1055,7 +1056,7 @@ export function createFrame(cx: FrameCtx) {
     const toCenter = -1 + 2 * su;
     soapGroup.position.set(
       cx.handX + (-cx.handX - cx.handX) * su + toCenter * kk * 0.15,
-      soapBase.y - cx.painel.kNow() * 0.3 + Math.sin(cx.t * 1.4 + 1.3) * 0.012 + kk * 0.07 + (moving ? Math.sin(cx.bob) * 0.012 : 0) + Math.sin(Math.PI * su) * 0.05,
+      soapBase.y - Math.max(cx.painel.kNow() * 0.3, cx.tool === 'chalk' ? cx.painel.maoK() * 0.45 : 0) + /* (cap. 7, s3: no painel de escrever, o giz sai de cima das covinhas) */ Math.sin(cx.t * 1.4 + 1.3) * 0.012 + kk * 0.07 + (moving ? Math.sin(cx.bob) * 0.012 : 0) + Math.sin(Math.PI * su) * 0.05,
       soapBase.z,
     );
     const sgn = 2 * su - 1; // espelha a inclinação conforme a mão

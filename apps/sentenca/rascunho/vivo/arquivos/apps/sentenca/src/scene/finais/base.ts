@@ -97,7 +97,7 @@ export function fazDado(o: { cima?: number; frente?: number; semRosto?: boolean 
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', '#include <common>\nuniform float uPedra;')
         .replace('#include <map_fragment>', `#include <map_fragment>
-          { float l = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.88, 0.91, 1.0) * (0.13 + min(l, 0.4) * 0.3), uPedra); }`)
+          { float l = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.96, 0.96, 1.0) * (0.16 + min(l, 0.5) * 0.34), uPedra); }`)
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= 1.0 - uPedra;');
     };
     m.customProgramCacheKey = () => 'finais-dado';
@@ -232,7 +232,7 @@ export function fazGiz(l = 0.17) {
 // ══ A CHAVE ══ a dela: a mesma de ferro do Museu (rooms/biblioteca.ts), deitada ao longo de x, com o anel do lado de −x
 // `claro`: debaixo de uma luz forte o ferro tem de ser escuro, senão estoura
 export function fazChave(claro = false) {
-  const ferro = new THREE.MeshLambertMaterial(claro ? { color: 0x3c3a42 } : { color: 0xb8b6c0, emissive: 0x34323a });
+  const ferro = new THREE.MeshLambertMaterial(claro ? { color: 0x64626c } : { color: 0xb8b6c0, emissive: 0x34323a });
   const g = new THREE.Group();
   const poe = (geo: THREE.BufferGeometry, x: number, y = 0, z = 0, rx = 0, rz = 0) => {
     const m = new THREE.Mesh(geo, ferro);

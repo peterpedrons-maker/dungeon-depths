@@ -17,6 +17,7 @@ const [NX, NY] = [19, 18];
 const REDE: Record<number, [number, number]> = { 1: [1, 0], 3: [0, 1], 2: [1, 1], 4: [2, 1], 6: [1, 2], 5: [1, 3] };
 const face0 = (f: number) => (f * (f - 1)) / 2; // a primeira gema da face
 const RACHA = 1.4;
+const R1 = 3.5; // (o furo do UM no cubo grande, em pixels: come a gema inteira)
 
 interface Pele {
   mat: THREE.MeshLambertMaterial;
@@ -59,12 +60,13 @@ function peles(quadro: HTMLCanvasElement, racha: { value: number }, luz: { value
       const y = (p.y - NY - cy * LADO + 0.0) * E;
       h.fillStyle = 'rgb(0,255,0)';
       h.beginPath();
-      h.arc(x + E / 2 - E, y + E / 2 - E, 2.7 * E, 0, 7);
+      const rf = uma && f === 1 ? R1 : 2.7;
+      h.arc(x + E / 2 - E, y + E / 2 - E, rf * E, 0, 7);
       h.fill();
       if (uma && f === 1) {
         g.globalCompositeOperation = 'destination-out';
         g.beginPath();
-        g.arc(x + E / 2 - E, y + E / 2 - E, 2.7 * E, 0, 7);
+        g.arc(x + E / 2 - E, y + E / 2 - E, rf * E, 0, 7);
         g.fill();
         g.globalCompositeOperation = 'source-over';
       }
@@ -79,8 +81,8 @@ function peles(quadro: HTMLCanvasElement, racha: { value: number }, luz: { value
         `vec4 eT = texture2D(emissiveMap, vEmissiveMapUv);
          float abre = step(0.1, eT.r) * smoothstep(1.0 - uRacha, 1.02 - uRacha, eT.r);
          float furo = step(0.5, eT.g);
-         diffuseColor.rgb *= 1.0 - abre;
-         totalEmissiveRadiance = vec3(1.0, 0.97, 0.86) * abre * 1.1 + mix(vec3(0.22, 0.77, 0.91), vec3(1.0, 0.98, 0.9) * 1.6, clamp(uLuz, 0.0, 1.0)) * furo * (0.35 + 1.2 * uLuz);`,
+         diffuseColor.rgb *= (1.0 - abre) * (1.0 - furo * clamp(uLuz * 6.0, 0.0, 1.0));
+         totalEmissiveRadiance = vec3(1.0, 0.97, 0.86) * abre * 1.1 + mix(vec3(0.22, 0.77, 0.91), vec3(1.0, 0.98, 0.9) * 1.6, clamp(uLuz * 6.0, 0.0, 1.0)) * furo * (0.35 + 1.2 * uLuz);`,
       );
     };
     mat.customProgramCacheKey = () => `finais-pele${uma ? 1 : 0}`;
@@ -246,7 +248,7 @@ export function fazCadernoCubo(palco: Palco, todas: Cena[]) {
       livro.position.set(0, 0, -2.6 * macio(limita((t - 0.4) / 2.0, 0, 1))); // (o livro fica para trás, no escuro)
       const d = limita((t - 1.0) / 3.0, 0, 1);
       const r = limita((t - 4.5) / 1.9, 0, 1);
-      const l = macio(limita((t - 4.9) / 2.2, 0, 1));
+      const l = macio(limita((t - 4.7) / 2.4, 0, 1));
       poe({ o: 1, v: 1, sai: entre(0.16, 1, s), d, r, l, t: t + 5 });
       const perto = macio(limita((t - 3.4) / 4.4, 0, 1));
       c.cam(q, V(0.1 - 0.1 * s, entre(0.18, 0.3, s), entre(2.75, 2.15, perto)), V(0, 0, 0).lerp(cruz.localToWorld(meio.set(0, 0, -S / 2)).sub(c.g.getWorldPosition(orig)), Math.max(s * 0.4, macio(d))).add(V(0, -0.04 * perto, 0)), entre(40, 36, perto), q.t === 0, 1.2);
@@ -280,7 +282,7 @@ export function fazRola(palco: Palco, todas: Cena[]) {
   caixa.castShadow = true;
   cubo.add(caixa);
   // o furo do UM: um poço a sério, para dentro, com o branco no fundo
-  const RF = (2.7 / (LADO - 1)) * L;
+  const RF = (R1 / (LADO - 1)) * L;
   const poco = new THREE.CylinderGeometry(RF * 1.02, RF * 1.02, L * 0.98, 20, 8, true).translate(0, L * 0.01, 0);
   {
     const q = poco.attributes.position as THREE.BufferAttribute;
@@ -292,7 +294,8 @@ export function fazRola(palco: Palco, todas: Cena[]) {
     }
     poco.setAttribute('color', new THREE.BufferAttribute(col, 3));
   }
-  cubo.add(new THREE.Mesh(poco, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false })));
+  const parede = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false });
+  cubo.add(new THREE.Mesh(poco, parede));
   const fim = new THREE.Mesh(new THREE.CircleGeometry(RF * 1.02, 20).rotateX(-HP).translate(0, -L * 0.47, 0), new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false }));
   cubo.add(fim);
   // o chão: a mesma pedra lisa, sem fim, e o que ela devolve da luz
@@ -405,6 +408,7 @@ export function fazRola(palco: Palco, todas: Cena[]) {
     anda(q: Quadro, t: number, corta: boolean) {
       poe(t);
       po(t);
+      parede.color.setScalar(9); // (de longe, o ponto é só luz)
       luzes(t);
       const z = entre(C[0].z, 0, macio(limita(t / 6.6, 0, 1)) * 0.94 + 0.06 * passa(t, 5, 8));
       const x = entre(L, 0, macio(limita((t - 7.6) / 2.4, 0, 1)));
@@ -424,6 +428,7 @@ export function fazRola(palco: Palco, todas: Cena[]) {
       const px = entre(4.9, 0, s);
       const pz = entre(6.4, 0.02, s);
       const vira = 0.5 * q.t;
+      parede.color.setScalar(entre(9, 1, passa(q.t, 0.6, 2.6))); // (de perto, vê-se que é um furo)
       if (s > 0.6) cx3.set(Math.sin(vira) * (s - 0.6), 1 - (s - 0.6) * 2.4, -Math.cos(vira) * (s - 0.6)).normalize();
       else cx3.set(0, 1, 0);
       c.cam(q, V(px, y, pz), V(0, Math.min(1.5, y - 2), 0), entre(40, 46, u), q.t === 0, 0.25 * (1 - u));

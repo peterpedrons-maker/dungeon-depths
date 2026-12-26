@@ -42,6 +42,7 @@ export interface FinaisCtx {
   semMao: boolean;
   readonly poeAr: () => void; // aplica o ar JÁ (o corte e a cor no mesmo quadro)
   readonly renderer: THREE.WebGLRenderer;
+  readonly comSombra: () => void; // (com as sombras desligadas nas Configurações) acende UMA luz com sombra, a mais barata, até ao fim da cena
 }
 // o AR de um plano: a cor e o alcance da névoa, a luz que vem de todo lado, e a paleta (a chave de `PALETTES`)
 export interface Ar {
@@ -119,6 +120,7 @@ const TODOS: Record<FimId, () => Promise<{ default: Final }>> = {
 export function createFinais(cx: FinaisCtx) {
   let F: null | { id: FimId; planos: Plano[]; i: number; t: number; pensou: boolean; montadas: Room[]; q: Quadro } = null;
   let parado = false; // (testes)
+  delete document.documentElement.dataset.final; // (o caderno e a pausa, no celular: story.css)
   let chamou = false; // (o arquivo do final a chegar: um por jogo aberto)
   const bare = (n: string) => n.replace(/^Sala \d+ · /, '');
   // ── as LUZES do palco: as das peças à vista, levadas ao mundo a cada quadro (o motor empresta as de verdade, como às das salas) ──
@@ -223,6 +225,8 @@ export function createFinais(cx: FinaisCtx) {
     cx.holds++;
     cx.saveIn = Infinity;
     ui.setBars(true);
+    document.documentElement.dataset.final = id;
+    cx.comSombra();
     chatter.clear();
     void TODOS[id]().then((m) => {
       const montadas: Room[] = [];
@@ -324,6 +328,7 @@ export function createFinais(cx: FinaisCtx) {
       if (F?.pensou) dialogue.clear();
       F?.q.palco.grupo.removeFromParent();
       F = null;
+      delete document.documentElement.dataset.final;
       chamou = parado = false;
       luzes = [];
     },

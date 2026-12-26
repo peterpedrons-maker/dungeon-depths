@@ -1,0 +1,306 @@
+/* ── janela de conversa (RPG clássico, no rodapé) ───────────────────────── */
+.dlg { position: absolute; left: 50%; bottom: 4%; transform: translateX(-50%); width: min(calc(900px * var(--ui, 1)), 94vw); z-index: 20;
+  display: flex; align-items: stretch; gap: 12px; padding: 12px 18px 12px 12px; box-sizing: border-box;
+  background: linear-gradient(180deg, rgba(24, 19, 34, 0.96), rgba(10, 8, 18, 0.97));
+  border: 3px solid #c9a35a;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.12), inset 0 -3px 0 rgba(0, 0, 0, 0.5), 0 0 0 2px #05040a, 6px 6px 0 #05040a;
+  animation: dlgin 0.24s steps(5); }
+@keyframes dlgin { from { opacity: 0; transform: translate(-50%, 14px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.dlg-plate { flex: none; min-width: calc(74px * var(--ui, 1)); display: flex; align-items: center; justify-content: center; padding: 0 8px;
+  background: rgba(0, 0, 0, 0.4); border: 2px solid rgba(201, 163, 90, 0.55); }
+.dlg-body { flex: 1; min-width: 0; min-height: calc(64px * var(--ui, 1)); display: flex; align-items: center; }
+.dlg-glyphs { display: flex; flex-wrap: wrap; gap: calc(8px * var(--ui, 1)) calc(12px * var(--ui, 1)); }
+.dlg-tile { display: inline-flex; flex-direction: column; align-items: center; padding: 2px 4px; position: relative; }
+/* AS ANOTAÇÕES DO JOGADOR (DESIGN.md §101): a letra DELE, a lápis (nunca o dourado da Casa nem a sépia dela). `.gnote` = embaixo do símbolo (opção
+   em Acessibilidade); `.gtag` = a etiqueta de papel do símbolo apontado; `.aimnote` = a da palavra da parede sob a mira; `.readstrip` = a tira */
+.gnote { margin-top: 2px; font-size: var(--fs); line-height: 1; color: #cfc4ad; white-space: nowrap; letter-spacing: 0.02em; }
+.gtag, .aimnote { position: absolute; z-index: 2; padding: calc(2px * var(--ui, 1)) calc(7px * var(--ui, 1)); white-space: nowrap; pointer-events: none;
+  font-size: var(--fm); line-height: 1.2; color: #2f2a2e; background: #e6d8b6; border: 2px solid #05040a; box-shadow: 2px 2px 0 #05040a;
+  animation: tagin 0.18s steps(3) both; }
+.gtag { left: 50%; bottom: calc(100% + 4px); transform: translateX(-50%); }
+.aimnote { left: 50%; top: calc(50% + 14px * var(--ui, 1)); transform: translateX(-50%); z-index: 11; }
+@keyframes tagin { from { opacity: 0; } to { opacity: 1; } }
+.dlg-tile.hov::after { content: ''; position: absolute; left: 4px; right: 4px; bottom: -3px; height: 2px; background: rgba(255, 211, 107, 0.75); }
+.readstrip { position: absolute; left: 50%; bottom: 3%; transform: translateX(-50%); z-index: 12; display: flex; gap: calc(10px * var(--ui, 1)); max-width: 92vw;
+  flex-wrap: wrap; justify-content: center; padding: calc(6px * var(--ui, 1)) calc(14px * var(--ui, 1)); pointer-events: none;
+  background: #e6d8b6; border: 2px solid #05040a; box-shadow: 3px 3px 0 #05040a; animation: tagin 0.25s steps(4) both; }
+.readstrip .rs-tile { display: inline-flex; flex-direction: column; align-items: center; }
+.readstrip .gnote { color: #2f2a2e; }
+.readstrip .gnote.empty { color: rgba(47, 42, 46, 0.35); }
+.readstrip .rs-gap { display: block; margin-top: 4px; border: 2px solid #3a2214; box-sizing: border-box; }
+.readstrip .rs-from { align-self: center; font-size: var(--fs); color: #6a5a4a; margin-right: calc(4px * var(--ui, 1)); }
+@keyframes gpop { from { opacity: 0; transform: translateY(6px) scale(0.85); } to { opacity: 1; transform: none; } }
+.dlg.thought { border-color: #7f90c4; }
+.dlg.thought p { margin: 0;  font-size: var(--fl); line-height: 1.5; color: #d4dcf6; min-height: 1.5em; }
+/* o texto aparece escrito: a parte ainda não escrita (`.ghost`) já ocupa o lugar, para a frase não mudar de posição na caixa */
+.dlg.thought p .ghost { visibility: hidden; }
+.dlg-next { position: absolute; right: 14px; bottom: 8px; width: 0; height: 0; border: 6px solid transparent; border-top: 7px solid #ffd36b; border-bottom: 0;
+  filter: drop-shadow(2px 2px 0 #05040a); animation: blink 0.9s steps(2) infinite; } /* (um triângulo de ouro desenhado, não um símbolo da fonte) */
+/* pensamentos que não param o jogo: não seguram toques */
+.dlg.free { pointer-events: none; }
+/* celular: a caixa fica entre os botões dos dois lados */
+@media (pointer: coarse) { .dlg { width: calc(100vw - 270px); } }
+@media (max-height: 520px) {
+  .dlg { bottom: 3%; padding: 8px 14px 8px 8px; }
+  .dlg-body { min-height: 48px; }
+  .dlg.thought p { font-size: var(--fm); }
+  .dlg-glyphs svg { height: 40px; width: auto; }
+}
+
+/* ── aviso de símbolo novo ───────────────────────────────────────────────── */
+.toast { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 15; display: flex; align-items: center; gap: 10px;
+  padding: 6px 14px 6px 10px; pointer-events: none; background: rgba(14, 10, 8, 0.9); border: 2px solid #c9a35a;
+  box-shadow: 3px 3px 0 #05040a; animation: toast 3.2s steps(16) forwards; font-size: var(--fm); color: #e6d8b8; }
+.toast b { color: #ffd36b; }
+@keyframes toast { 0% { opacity: 0; transform: translate(-50%, -10px); } 8%, 82% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
+
+/* botão do diário no canto */
+:root[data-final] .hudbtns { display: none; } /* (nas cenas dos finais não há botões: finais.ts) */
+.hudbtns button.diary-btn { position: relative; display: flex; align-items: center; justify-content: center; padding: 0; }
+.hudbtns .badge { position: absolute; right: -5px; top: -5px; min-width: 15px; height: 15px; padding: 0 3px; box-sizing: border-box;
+  font-size: var(--fs); line-height: 11px;  color: #1a1208; background: #ffd36b; border: 2px solid #05040a; }
+
+
+/* balão do dado falante: pequeno, perto do dado (embaixo à direita), não segura toques */
+.boato { position: absolute; left: var(--die-x, 72%); top: var(--die-y, 58%); transform: translate(-50%, calc(-100% - var(--die-up, 19vh))); z-index: 14; display: flex; align-items: center; gap: calc(6px * var(--ui, 1)); padding: calc(6px * var(--ui, 1)) calc(10px * var(--ui, 1)); pointer-events: none;
+  background: rgba(10, 8, 20, 0.82); border: 2px solid rgba(201, 163, 90, 0.7); animation: bin 0.25s steps(4) both; }
+@keyframes bin { from { opacity: 0; transform: translate(-50%, calc(-100% - var(--die-up, 19vh) + 8px)); } to { opacity: 1; transform: translate(-50%, calc(-100% - var(--die-up, 19vh))); } }
+.boato::after { content: ''; position: absolute; left: 50%; bottom: -9px; width: 10px; height: 10px; background: rgba(10, 8, 20, 0.95);
+  border-right: 2px solid rgba(201, 163, 90, 0.7); border-bottom: 2px solid rgba(201, 163, 90, 0.7); transform: translateX(-50%) rotate(45deg); }
+.prompt { position: absolute; left: 50%; bottom: 17%; transform: translateX(-50%); z-index: 12; padding: 7px 14px; pointer-events: none;
+  background: rgba(10, 8, 20, 0.85); border: 2px solid rgba(255, 211, 107, 0.8); color: #ffd36b; font-size: var(--fl); }
+.prompt b { color: #fff; margin-right: 8px; border: 1px solid rgba(255, 255, 255, 0.5); padding: 0 6px; }
+
+/* faixas de cinema nas cenas (a história toma a tela) */
+.bars { position: absolute; inset: 0; z-index: 13; pointer-events: none; }
+.bars i { position: absolute; left: 0; right: 0; height: 11vh; background: #000; transition: transform 0.7s ease; }
+.bars i:first-child { top: 0; transform: translateY(-100%); }
+.bars i:last-child { bottom: 0; transform: translateY(100%); }
+.bars.on i { transform: none; }
+
+/* símbolos que se formam: traço a traço e depois os pontos */
+@keyframes gdraw { to { stroke-dashoffset: 0; } } /* parte do valor do próprio traço (comprimento real, no estilo) */
+@keyframes gdot { 0% { opacity: 0; transform: scale(0.2); } 100% { opacity: 1; transform: scale(1); } }
+
+/* o caderno achado: tela escurecida, só o botão do diário aceso e pulsando em dourado */
+.book-call { position: absolute; inset: 0; background: rgba(4, 3, 8, 0.72); opacity: 0; pointer-events: none; transition: opacity 0.6s; z-index: 30; }
+.book-call.on { opacity: 1; }
+.hudbtns { z-index: 31; }
+.hudbtns button.diary-btn.call { animation: book-call 1.1s ease-in-out infinite; border-color: #f0c868; color: #ffe8a0; }
+@keyframes book-call {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(240, 200, 104, 0.85), 0 0 calc(10px * var(--ui, 1)) rgba(240, 200, 104, 0.6); transform: scale(1); }
+  50% { box-shadow: 0 0 0 calc(7px * var(--ui, 1)) rgba(240, 200, 104, 0), 0 0 calc(22px * var(--ui, 1)) rgba(240, 200, 104, 0.9); transform: scale(1.12); }
+}
+.book-call.on ~ .hudbtns button:not(.diary-btn) { opacity: 0.2; pointer-events: none; }
+/* (DESIGN.md §183) o caderno achado, no PC: «Aperte [J] para abrir o seu caderno», grande, no meio da tela, numa placa de pedra (o kit da
+   interface, §155), por cima do escuro; respira devagar com o ícone. Nunca no toque (lá se toca no ícone). */
+.book-keyhint { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 32; display: flex; align-items: center;
+  gap: calc(14px * var(--ui, 1)); padding: calc(10px * var(--ui, 1)) calc(22px * var(--ui, 1)); pointer-events: none; white-space: nowrap;
+  font-size: var(--fl); color: #ffe8a0; text-shadow: 3px 3px 0 #05040a; background: #1d1922; background-clip: padding-box;
+  border: calc(var(--px, 1px) * 8) solid transparent; border-image: var(--frame-gold) 8 / calc(var(--px, 1px) * 8) stretch; image-rendering: pixelated;
+  box-shadow: 6px 6px 0 rgba(5, 4, 10, 0.8); animation: book-keyhint-in 0.5s steps(5) both, book-keyhint 2.2s ease-in-out 0.5s infinite; }
+.book-keyhint .keycap-hud { font-size: var(--fl); padding: 2px 10px 5px; }
+@keyframes book-keyhint-in { from { opacity: 0; transform: translate(-50%, calc(-50% + 8px)); } to { opacity: 1; transform: translate(-50%, -50%); } }
+@keyframes book-keyhint { 50% { color: #fff3cc; filter: drop-shadow(0 0 calc(8px * var(--ui, 1)) rgba(240, 200, 104, 0.55)); } }
+@media (pointer: coarse) { .book-keyhint { display: none; } }
+/* (DESIGN.md §219) O TUTORIAL GUIADO DO ECO (a Vertigem, até o 1º eco): a mesma plaquinha dourada do aviso do caderno, no alto (a mira e o alvo
+   ficam livres), um passo de cada vez; embaixo, pequeno, o botão no celular (ou a roda do mouse no PC). Aparece também no toque */
+.eco-tut { position: absolute; left: 50%; top: 21%; transform: translateX(-50%); z-index: 13; display: flex; flex-direction: column; align-items: center;
+  gap: calc(4px * var(--ui, 1)); max-width: 86vw; padding: calc(8px * var(--ui, 1)) calc(20px * var(--ui, 1)); pointer-events: none; text-align: center;
+  font-size: var(--fl); color: #ffe8a0; text-shadow: 3px 3px 0 #05040a; background: #1d1922; background-clip: padding-box;
+  border: calc(var(--px, 1px) * 8) solid transparent; border-image: var(--frame-gold) 8 / calc(var(--px, 1px) * 8) stretch; image-rendering: pixelated;
+  box-shadow: 6px 6px 0 rgba(5, 4, 10, 0.8); animation: eco-tut-in 0.5s steps(5) both, book-keyhint 2.2s ease-in-out 0.5s infinite; }
+.eco-tut-line { display: flex; align-items: center; justify-content: center; gap: calc(14px * var(--ui, 1)); }
+.eco-tut .keycap-hud { font-size: var(--fl); padding: 2px 10px 5px; }
+.eco-tut small { font-size: var(--fm); color: #d8c8a8; }
+@keyframes eco-tut-in { from { opacity: 0; transform: translate(-50%, -8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media (max-height: 520px) { .eco-tut { top: 19%; padding: 4px 16px 6px; } }
+/* (§219) a plaquinha da face PULSA enquanto o tutorial pede para girar até o DE NOVO (um contorno na cor da face escolhida, que respira) */
+.facechip.call .fc-main::after { content: ''; position: absolute; inset: calc(var(--kp) * -3); border: var(--kp) solid #5be7ff; box-sizing: border-box;
+  animation: fc-call 1.1s steps(6) infinite; pointer-events: none; }
+.facechip.call .fc-face { animation: fc-call-face 1.1s steps(6) infinite; }
+@keyframes fc-call { 0%, 100% { opacity: 0.25; inset: calc(var(--kp) * -2); } 50% { opacity: 1; inset: calc(var(--kp) * -5); } }
+@keyframes fc-call-face { 0%, 100% { transform: none; filter: drop-shadow(var(--kp) var(--kp) 0 rgba(5, 4, 10, 0.75)); } 50% { transform: scale(1.12); filter: brightness(1.35) drop-shadow(var(--kp) var(--kp) 0 rgba(5, 4, 10, 0.75)); } }
+.facechip.still.call .fc-face { animation: none !important; }
+.facechip.still.call .fc-main::after { animation: fc-call-still 1.1s steps(2) infinite; inset: calc(var(--kp) * -3); }
+@keyframes fc-call-still { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+/* (§219) no PC, o que o recolher faz agora, ao lado da plaquinha da face: com o DE NOVO na mão e o dado parado numa sala que ecoa */
+.eco-recall { position: absolute; right: calc(var(--kp) * 62); bottom: calc(var(--kp) * 10); z-index: 11; display: flex; align-items: center;
+  gap: calc(8px * var(--ui, 1)); padding: 2px 12px 2px 6px; pointer-events: none; color: #efe6d0; font-size: var(--fm); text-shadow: 2px 2px 0 #05040a;
+  white-space: nowrap; background: #1d1922; background-clip: padding-box; border: calc(var(--px, 1px) * 8) solid transparent;
+  border-image: var(--frame-stone) 8 / calc(var(--px, 1px) * 8) stretch; image-rendering: pixelated; box-shadow: 4px 4px 0 rgba(5, 4, 10, 0.7); }
+@media (pointer: coarse) { .eco-recall { display: none; } }
+/* (§219) o botão de recolher em duas linhas: «RECOLHER» / «DEIXA O ECO» */
+.touchbtns span.two { line-height: 1.15; text-align: center; }
+/* a tecla do caderno embaixo do botão (PC), quando uma folha dela foi achada e ainda não foi lida (DESIGN.md §78) */
+.hudbtns .book-key { position: absolute; left: 50%; top: calc(100% + 6px); transform: translateX(-50%); font-size: var(--fs); pointer-events: none; }
+
+/* ── a pergunta do dado: o glifo grande ao lado do dado e as 5 opções embaixo ───────────────── */
+.quiz { position: absolute; inset: 0; z-index: 22; pointer-events: none; }
+.quiz-glyph { position: absolute; left: 50%; top: 50%; transform: translate(calc(-100% - 25vh), -50%); padding: calc(8px * var(--ui, 1)) calc(12px * var(--ui, 1));
+  background: rgba(10, 8, 20, 0.86); border: 3px solid #c9a35a; box-shadow: 0 0 0 2px #05040a, 5px 5px 0 #05040a; animation: quizin 0.3s steps(5) both; transition: opacity 0.5s; }
+.quiz-glyph.ok { border-color: #ffe08a; animation: quizok 1.1s ease-in-out infinite; }
+.quiz-glyph.gone { opacity: 0; }
+@keyframes quizin { from { opacity: 0; transform: translate(calc(-100% - 25vh), calc(-50% + 10px)); } to { opacity: 1; transform: translate(calc(-100% - 25vh), -50%); } }
+@keyframes quizok { 0%, 100% { box-shadow: 0 0 0 2px #05040a, 0 0 calc(10px * var(--ui, 1)) rgba(255, 224, 138, 0.55); } 50% { box-shadow: 0 0 0 2px #05040a, 0 0 calc(30px * var(--ui, 1)) rgba(255, 224, 138, 1); } }
+.quiz-opts { position: absolute; left: 50%; bottom: 2.5vh; transform: translateX(-50%); display: flex; gap: calc(8px * var(--ui, 1)); pointer-events: auto;
+  width: min(calc(940px * var(--ui, 1)), 96vw); animation: dlgin 0.24s steps(5); }
+.quiz-opts button { flex: 1 1 0; min-width: 0; min-height: calc(50px * var(--ui, 1)); display: flex; align-items: center; justify-content: center; gap: 6px; padding: 4px 6px;
+  font: inherit; font-size: var(--fm); line-height: 1.15; color: #efe6d0; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent; background: linear-gradient(180deg, rgba(34, 27, 46, 0.97), rgba(14, 11, 22, 0.97)); border: 3px solid #c9a35a;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.12), inset 0 -3px 0 rgba(0, 0, 0, 0.5), 3px 3px 0 #05040a; transition: opacity 0.35s; }
+.quiz-opts button:hover:not(:disabled) { border-color: #ffe08a; color: #fff; }
+.quiz-opts button:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.3), 1px 1px 0 #05040a; }
+.quiz-opts button.idk { flex: 0.7 1 0; border-color: rgba(127, 144, 196, 0.85); color: #c8d2f0;  }
+.quiz-opts button i { font-style: normal; font-size: var(--fs); color: #ffd36b; border: 1px solid rgba(255, 211, 107, 0.6); padding: 0 4px; flex: none; }
+.quiz-opts.answered button { opacity: 0.18; cursor: default; }
+.quiz-opts.answered button.picked { opacity: 1; border-color: #f2e6c9; }
+@media (max-height: 520px) { .quiz-opts button { font-size: var(--fm); min-height: 44px; } .quiz-opts { bottom: 1.5vh; } }
+
+/* ── CAIXAS DE TEXTO (INTERFACE.md §5; DESIGN.md §112) ───────────────────────────────────────
+   (pedido do Pedro) TODA fala é a mesma tira de PAPEL do caderno, rasgada nas pontas: o pensamento do jogador, o dado, o Escrivão, os ecos.
+   Os glifos do mundo são escritos nela em tinta, como no caderno. O papel é desenhado num ::before (o recorte rasgado não pode cortar a aba
+   do nome, que fica para fora); a sombra é um drop-shadow na caixa inteira, para pegar a tira e a aba juntas. */
+.dlg.world, .dlg.thought { background: none; border: none; box-shadow: none; filter: drop-shadow(4px 4px 0 rgba(5, 4, 10, 0.75));
+  padding: calc(8px * var(--ui, 1)) calc(26px * var(--ui, 1)); }
+.dlg.world::before, .dlg.thought::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: #e6d8b0; background-image: radial-gradient(rgba(120, 90, 40, 0.12) 1px, transparent 1px); background-size: 6px 6px;
+  clip-path: polygon(0 6%, 2% 0, 98% 4%, 100% 12%, 99% 30%, 100% 52%, 98.6% 74%, 100% 94%, 97% 100%, 3% 96%, 0 100%, 1.2% 78%, 0 56%, 1% 34%); }
+/* o NOME de quem fala: uma orelha do mesmo papel, saindo da borda de cima, com o glifo do nome em tinta vermelha (a rubrica dos manuscritos:
+   o nome em vermelho, a fala em preto). Fica parada lá enquanto ele fala e nunca na linha da fala, para ninguém lê-la como mais um símbolo. */
+.dlg.world { margin-top: calc(28px * var(--ui, 1)); }
+.dlg.world .dlg-plate { position: absolute; left: calc(22px * var(--ui, 1)); bottom: calc(100% - 3px); min-width: 0;
+  padding: calc(4px * var(--ui, 1)) calc(12px * var(--ui, 1)) calc(2px * var(--ui, 1)); border: none; box-shadow: none;
+  background: #e6d8b0; background-image: radial-gradient(rgba(120, 90, 40, 0.12) 1px, transparent 1px); background-size: 6px 6px;
+  clip-path: polygon(0 100%, 4% 22%, 12% 0, 88% 5%, 96% 26%, 100% 100%); }
+.dlg.world .dlg-plate svg { height: calc(32px * var(--ui, 1)); width: auto; }
+.stage.book-out .dlg.world { top: calc(1% + 34px * var(--ui, 1)); }
+.dlg.thought p { color: #3a2614; text-shadow: none; }
+/* em papel, tudo em tinta: as anotações a lápis, o símbolo apontado e o triângulo de "continua" */
+.dlg.world .gnote { color: #6a5a4a; }
+.dlg.world .dlg-tile.hov::after { background: rgba(58, 34, 20, 0.55); }
+.dlg .dlg-next { border-top-color: #7a5030; filter: none; }
+
+/* a pergunta do dado: 5 plaquinhas de pedra; "não sei" lisa, sem talho */
+.quiz-opts button { background: #26212c; border: 3px solid; border-color: #9a9286 #3e3a38 #2a2628 #6e6862;
+  box-shadow: inset 0 0 0 2px #0e0b12, 3px 3px 0 #05040a; color: #efe6d0; text-shadow: 2px 2px 0 #05040a;
+  clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px)); }
+.quiz-opts button:hover:not(:disabled) { border-color: #ffd36b #c9a35a #6a5024 #c9a35a; background: #2e2733; }
+.quiz-opts button.idk { background: #1b1820; border-color: #4e4844 #2e2a2a #221e20 #403a38; box-shadow: 3px 3px 0 #05040a; color: #cfc6b4; clip-path: none; }
+.quiz-opts button i { border: none; padding: 0; color: #c9a35a; }
+.quiz-opts.answered button.picked { border-color: #ffe08a #c9a35a #8a6a30 #c9a35a; }
+.quiz-glyph { background: #1d1922; background-clip: padding-box; border: calc(var(--px, 1px) * 8) solid transparent;
+  border-image: var(--frame-stone) 8 / calc(var(--px, 1px) * 8) stretch; image-rendering: pixelated; box-shadow: 5px 5px 0 rgba(5, 4, 10, 0.8); }
+.quiz-glyph.ok { border-image-source: var(--frame-gold); }
+
+/* avisos (avistado, gema): plaquinha pequena de pedra no canto de cima, um de cada vez */
+.toast { left: 12px; top: 12px; transform: none; background: #1d1922; background-clip: padding-box; border: calc(var(--px, 1px) * 8) solid transparent;
+  border-image: var(--frame-stone) 8 / calc(var(--px, 1px) * 8) stretch; image-rendering: pixelated; box-shadow: 4px 4px 0 rgba(5, 4, 10, 0.75); padding: 2px 8px 2px 4px;
+  animation-name: toast2; }
+@keyframes toast2 { 0% { opacity: 0; transform: translateY(-10px); } 8%, 82% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+
+/* o aviso de ação: plaquinha de pedra embaixo, perto do centro: a tecla de pedra + o ícone + o texto */
+.prompt { display: flex; align-items: center; gap: calc(8px * var(--ui, 1)); bottom: 15%; padding: 2px 12px 2px 6px; color: #efe6d0; font-size: var(--fm);
+  background: #1d1922; background-clip: padding-box; border: calc(var(--px, 1px) * 8) solid transparent; border-image: var(--frame-stone) 8 / calc(var(--px, 1px) * 8) stretch;
+  image-rendering: pixelated; box-shadow: 4px 4px 0 rgba(5, 4, 10, 0.7); text-shadow: 2px 2px 0 #05040a; white-space: nowrap; }
+.prompt b { display: none; }
+.keycap-hud { min-width: 1.6em; padding: 2px 6px 4px; text-align: center; font-size: var(--fm); color: #fff6dc; background: #2a2530; border: 3px solid;
+  border-color: #9a9286 #3e3a38 #2a2628 #6e6862; box-shadow: 0 3px 0 #05040a; }
+@media (pointer: coarse) { .prompt { bottom: 22%; } }
+
+/* com o caderno aberto, os pensamentos sobem para o alto (o rodapé das páginas tem as ferramentas do mapa) */
+.stage.book-out .dlg { top: 2%; bottom: auto; animation-name: dlgin-top; }
+@keyframes dlgin-top { from { opacity: 0; transform: translate(-50%, -14px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.stage.book-out .dlg { top: 1%; width: min(calc(760px * var(--ui, 1)), 80vw); padding-top: 4px; padding-bottom: 4px; }
+.stage.book-out .dlg-body { min-height: 0; }
+.stage.book-out .dlg.thought p { font-size: var(--fm); line-height: 1.35; }
+
+/* O CARTÃO DE CAPÍTULO (DESIGN.md §122): o número em glifo e o nome; no fecho, a linha a giz com as anotações a lápis embaixo.
+   Desde §191 POR CIMA DA IMAGEM (o jogo continua por baixo): nada de escuro na tela inteira, só uma faixa macia atrás das letras (a leitura),
+   e o cartão some devagar (`.out`). O de fecho fica na metade de cima (a de baixo é da tela de fim, quando ela vem); o de abertura, maior, no meio. */
+.chcard { position: absolute; inset: 0; z-index: 26; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  padding-top: 9vh; pointer-events: none; animation: chcard-in 0.9s ease-out both; }
+.chcard-band { display: flex; flex-direction: column; align-items: center; gap: calc(16px * var(--ui, 1));
+  padding: calc(26px * var(--ui, 1)) calc(110px * var(--ui, 1));
+  background: radial-gradient(closest-side, rgba(6, 5, 11, 0.74) 0%, rgba(6, 5, 11, 0.56) 52%, rgba(6, 5, 11, 0) 100%); }
+.chcard.open { padding-top: 13vh; animation-duration: 1s; }
+.chcard.out { animation: chcard-out var(--chout, 1.6s) ease-in forwards; }
+.chcard.open .chcard-title { font-size: calc(var(--fl) * 1.45); letter-spacing: 0.1em; }
+/* (as letras sobre a imagem: a sombra dura do jogo, e o giz com um contorno escuro para não sumir numa parede clara) */
+.chcard-num svg { filter: drop-shadow(3px 3px 0 #05040a); }
+.chcard .chcard-chalk svg { filter: drop-shadow(2px 2px 0 rgba(5, 4, 10, 0.9)); }
+@keyframes chcard-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes chcard-out { from { opacity: 1; } to { opacity: 0; } }
+.chcard-head { display: flex; flex-direction: column; align-items: center; gap: calc(8px * var(--ui, 1)); opacity: 0; }
+.chcard-head.on { animation: chcard-in 1.1s ease-out both; }
+.chcard-num { display: flex; gap: 2px; }
+.chcard-title { font-size: var(--fl); color: #efe6d0; letter-spacing: 0.06em; text-shadow: 3px 3px 0 #05040a; }
+.chcard-line { display: flex; gap: calc(14px * var(--ui, 1)); align-items: flex-start; }
+.chcard-word { display: flex; flex-direction: column; align-items: center; min-width: calc(60px * var(--ui, 1)); }
+.chcard-chalk { display: block; min-height: 64px; filter: url(#chalk-rough); opacity: 0.92; }
+.chcard-note { margin-top: 4px; font-size: var(--fs); color: #a8a398; text-shadow: 2px 2px 0 #05040a; opacity: 0; animation: chcard-in 0.8s ease-out forwards; }
+.chcard-note.off { animation: none; opacity: 0; }
+.done.over-card { justify-content: flex-end; padding-bottom: 6vh; background: linear-gradient(to top, rgba(7, 6, 11, 0.85), rgba(7, 6, 11, 0) 45%); z-index: 27; }
+@media (max-height: 520px) {
+  /* (no celular deitado: abaixo da faixa de cinema de cima; com a tela de fim por cima, o cartão encolhe para caber acima dela) */
+  .chcard { padding-top: 11vh; }
+  .chcard.open { padding-top: 15vh; }
+  .chcard-band { gap: 8px; padding: 10px 60px; }
+  .chcard.fim { padding-top: 10vh; }
+  .chcard.fim .chcard-band { gap: 4px; padding: 6px 50px; }
+  .chcard.fim .chcard-num svg { height: 26px; }
+  .chcard.fim .chcard-chalk, .chcard.fim .chcard-chalk svg { min-height: 28px; height: 28px; }
+  .chcard.fim .chcard-note { display: none; }
+  .chcard-num svg { height: 44px; width: auto; }
+  .chcard-chalk { min-height: 42px; }
+  .chcard-chalk svg { height: 42px; width: auto; }
+  .chcard-line { gap: 8px; }
+  .chcard.open .chcard-num svg { height: 58px; }
+  .done.over-card { padding-bottom: 3vh; gap: 4px; }
+}
+
+/* ── A PLAQUINHA DA FACE (DESIGN.md §218; ui/FaceChip.tsx): a face escolhida à vista, e a do dado lá fora ao lado. Pixel do kit (--kp). ── */
+.facechip { --fc: calc(var(--kp) * 26); --fo: calc(var(--kp) * 20); display: flex; align-items: flex-end; gap: calc(var(--kp) * 3); pointer-events: none; }
+.facechip img { display: block; image-rendering: pixelated; user-select: none; }
+.facechip.pc { position: absolute; right: calc(var(--kp) * 9); bottom: calc(var(--kp) * 9); z-index: 11; }
+@media (pointer: coarse) { .facechip.pc { display: none; } }
+.facechip.touch { margin: 0 calc(var(--kp) * 2) calc(var(--kp) * 1) 0; }
+.fc-main { position: relative; width: var(--fc); height: var(--fc); flex: none; }
+.fc-face { position: relative; width: 100%; height: 100%; filter: drop-shadow(var(--kp) var(--kp) 0 rgba(5, 4, 10, 0.75)); transform-origin: 70% 80%; }
+.facechip.touch .fc-face { transform-origin: 80% 50%; }
+.fc-halo { position: absolute; left: calc(var(--kp) * -10); top: calc(var(--kp) * -10); width: calc(var(--kp) * 46); height: calc(var(--kp) * 46); opacity: 0; }
+.fc-ring { position: absolute; inset: 0; border: var(--kp) solid var(--fcol); opacity: 0; box-sizing: border-box; }
+/* a face lá fora: menor, um pouco mais apagada (está longe), com a sombra no chão; sai da grande quando o dado sai da mão, e volta para ela */
+.fc-out { width: var(--fo); height: var(--fo); flex: none; margin-bottom: calc(var(--kp) * 1); filter: brightness(0.82) drop-shadow(var(--kp) var(--kp) 0 rgba(5, 4, 10, 0.75));
+  animation: fc-out-in 0.28s steps(4) both; }
+.fc-out img { width: 100%; height: 100%; }
+.fc-out.back { animation: fc-out-back 0.3s steps(4) both; }
+@keyframes fc-out-in { from { transform: translateX(calc(var(--fc) * 0.9)) scale(0.5); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fc-out-back { from { transform: none; opacity: 1; } to { transform: translateX(calc(var(--fc) * 0.9)) scale(0.5); opacity: 0; } }
+/* A TROCA (0,9 s, o mesmo tempo do brilho do dado): a plaquinha salta e o halo pontilhado acende na cor da face, cada face com a sua assinatura */
+.fc-main.go .fc-face { animation: fc-pop 0.5s steps(5) both; }
+.fc-main.go .fc-halo { animation: fc-halo 0.9s steps(6) both; }
+@keyframes fc-pop { 0% { transform: scale(1.6); filter: brightness(1.8) drop-shadow(var(--kp) var(--kp) 0 rgba(5, 4, 10, 0.75)); } 40% { transform: scale(1.3); } 100% { transform: none; } }
+@keyframes fc-halo { 0% { opacity: 1; } 45% { opacity: 0.8; } 100% { opacity: 0; } }
+/* Fogo: o halo tremula como chama (de brasa em brasa) */
+.fc-main.go.k-fire .fc-halo { animation: fc-fire 0.9s linear both; }
+@keyframes fc-fire { 0% { opacity: 1; } 12% { opacity: 0.55; } 20% { opacity: 1; } 34% { opacity: 0.6; } 44% { opacity: 0.95; } 60% { opacity: 0.45; } 70% { opacity: 0.7; } 100% { opacity: 0; } }
+/* Peso: cai de cima e bate (o baque aos 0,12 s, como o do dado), o halo fosco só no baque */
+.fc-main.go.k-weight .fc-face { animation: fc-thud 0.5s linear both; }
+.fc-main.go.k-weight .fc-halo { animation: fc-thud-halo 0.7s steps(5) both; filter: saturate(0.55) brightness(0.8); }
+@keyframes fc-thud { 0% { transform: translateY(calc(var(--kp) * -9)) scale(1.4); filter: brightness(1.5) drop-shadow(var(--kp) var(--kp) 0 rgba(5, 4, 10, 0.75)); } 24% { transform: translateY(var(--kp)) scale(1.3, 1.18); } 34% { transform: translateY(0) scale(1.22); } 100% { transform: none; } }
+@keyframes fc-thud-halo { 0%, 18% { opacity: 0; } 24% { opacity: 1; } 100% { opacity: 0; } }
+/* Eco: duas vezes, a segunda mais fraca (aos 0 e aos 0,4 s, como o glifo do dado); dois anéis saem da plaquinha */
+.fc-main.go.k-echo .fc-halo { animation: fc-echo 0.9s steps(9) both; }
+@keyframes fc-echo { 0% { opacity: 1; } 30% { opacity: 0; } 44% { opacity: 0.55; } 70%, 100% { opacity: 0; } }
+.fc-main.go.k-echo .fc-ring { animation: fc-ring 0.42s steps(5) both; }
+.fc-main.go.k-echo .fc-ring.r2 { animation-delay: 0.4s; --ring-a: 0.5; }
+@keyframes fc-ring { 0% { inset: 0; opacity: var(--ring-a, 0.9); } 100% { inset: calc(var(--kp) * -9); opacity: 0; } }
+/* a face selada: a plaquinha estremece e fica como estava */
+.fc-main.go.k-nope .fc-face { animation: fc-nope 0.32s steps(8) both; }
+@keyframes fc-nope { 0%, 50%, 100% { transform: none; } 12%, 62% { transform: translateX(calc(var(--kp) * -2)); } 37%, 87% { transform: translateX(calc(var(--kp) * 2)); } }
+/* «Reduzir o movimento»: sem saltar, cair nem estremecer (fica o halo); «Reduzir clarões»: o halo pela metade */
+.facechip.still .fc-face, .facechip.still .fc-out { animation: none !important; }
+.facechip.still .fc-ring { display: none; }
+.facechip.calm .fc-main.go .fc-halo { filter: opacity(0.5); }
+.facechip.calm .fc-main.go.k-weight .fc-halo { filter: saturate(0.55) brightness(0.8) opacity(0.5); }

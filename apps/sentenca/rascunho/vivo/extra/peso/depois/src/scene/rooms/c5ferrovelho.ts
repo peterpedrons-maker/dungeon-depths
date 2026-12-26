@@ -888,6 +888,7 @@ export function buildC5FerroVelho(ctx: Ctx): Room {
     // A VARANDA até a s6 (c5varanda.ts): o abismo só se desenha com a porta aberta à vista, ou de dentro dela
     dressCorridor: VARANDA.veste,
     vistaSeguinte: naVaranda,
+    saidaLarga: 'varanda',
     views: [vistaDoAbismo(VARANDA.porta, () => doorK > 0), vistaDoAbismo(VARANDA.tudo, naVaranda)],
     ambience: {
       size: (x, z) => 0.7 + 0.3 * varanda.k(x, z),

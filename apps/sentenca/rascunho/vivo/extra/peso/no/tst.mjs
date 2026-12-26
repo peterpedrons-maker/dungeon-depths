@@ -1,0 +1,5 @@
+// confere o pintor com um triângulo que passa por trás do olho: a fundura tem de bater com a conta exata
+import { olha, Z, D, LARG as W, ALT as H } from './ve.mjs'; import * as T from '/home/user/dungeon-depths/apps/sentenca/node_modules/three/build/three.module.js';
+const cam = new T.PerspectiveCamera(66, 16 / 9, 0.05, 100); cam.position.set(0, 1.6, 0); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+const g = new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(new Float32Array([-20, 0, 20, 20, 0, 20, 0, 0, -30]), 3)); const m = new T.Mesh(g, new T.MeshBasicMaterial({ side: 2 })); m.updateMatrixWorld();
+olha([[m, m.material, 1, 1, null, g, cam]]); const ty = Math.tan(33 * Math.PI / 180); let pior = 0, n = 0; for (let y = H / 2 + 5; y < H; y++) for (let x = 0; x < W; x++) { const q = y * W + x; if (D[q] < 0) continue; n++; const v = (1 - (y + 0.5) / H * 2) * ty; pior = Math.max(pior, Math.abs(1 / Z[q] - 1.6 / -v) / (1.6 / -v)); } console.log(n, 'pior erro relativo', pior);

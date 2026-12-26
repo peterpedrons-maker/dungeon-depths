@@ -25,6 +25,7 @@ import { progress } from '../../story/progress';
 import { metadeDe, mundo, SALAS } from './constants';
 import { marcaEstado0 } from './roomctx';
 import type { Boca, Passagem } from './corteporta';
+import { reparte } from '../fatias';
 
 // (§275) uma metade do mundo para o mapa do caderno, em metros do mundo
 interface MapaCru {
@@ -218,6 +219,7 @@ export function createWorld(cx: WorldCtx) {
     poePe(room.group, bare(room.name), room.theme ?? 'crypt'); // (a terra e o cascalho no pé das paredes, §267; depois da conferência das faces: ela já tem dono)
     const vl = poeVelas(room.group, bare(room.name), room.emitters, [entryOf(room), exitOf(room)]); // (as velas nos cantos escuros, §268)
     if (vl) dripUpd[i].push(vl);
+    reparte(room.group); // (as malhas grandes marcadas, em pedaços que o quadro pode deixar de fora: fatias.ts)
     cx.scene.add(room.group);
     cx.rooms[i] = room;
     marcaEstado0(i, room); // (L3, DESIGN.md §159) o estado do começo, para conferir o recomeçar depois de uma recusa
@@ -287,8 +289,9 @@ export function createWorld(cx: WorldCtx) {
           new THREE.Vector3(Math.max(door[0], ent[0]) + 1.6, Math.max(y0, yb) + 4.2, Math.max(door[1], ent[1]) + 1.6),
         );
         // (as bocas: a porta de A e a entrada de B, no sentido de A para B; engine/corteporta.ts)
-        const bocas: Boca[] = [{ x: door[0], y: y0, z: door[1], dx: Math.round(da.x), dz: Math.round(da.z) }, { x: ent[0], y: yb, z: ent[1], dx: Math.round(db.x), dz: Math.round(db.z) }];
-        portals.push({ a: i, b: i + 1, box, quando: a.vistaSeguinte, bocas });
+        const porta: Boca = { x: door[0], y: y0, z: door[1], dx: Math.round(da.x), dz: Math.round(da.z) };
+        const entrada: Boca = { x: ent[0], y: yb, z: ent[1], dx: Math.round(db.x), dz: Math.round(db.z) };
+        portals.push({ a: i, b: i + 1, box, quando: a.vistaSeguinte, bocas: a.saidaLarga === 'boca' ? [entrada] : [porta, entrada], varanda: a.saidaLarga === 'varanda' ? porta : undefined });
       }
       // uma PONTE (plan.ts): o caminho passa pelos pontos dela (pela passarela da Biblioteca) antes de seguir até a entrada
       const pn = PONTES.find((p) => p.de === bare(a.name));
@@ -363,7 +366,8 @@ export function createWorld(cx: WorldCtx) {
         connectors.push(c);
         const box = new THREE.Box3().setFromObject(c.group).expandByScalar(1.2);
         box.expandByPoint(new THREE.Vector3(s[0], y + 3, s[1])).expandByPoint(new THREE.Vector3(e[0], y + 3, e[1]));
-        portals.push({ a: i, b: j, box, quando: la.quando });
+        const bocas: Boca[] = [{ x: s[0], y, z: s[1], dx: dA[0], dz: dA[1] }, { x: e[0], y: cx.places[j].pos.y + lb.y, z: e[1], dx: Math.round(db.x), dz: Math.round(db.z) }];
+        portals.push({ a: i, b: j, box, quando: la.quando, bocas });
       }
     });
     // AS SALAS VISTAS POR UMA ABERTURA (DESIGN.md §136.1; `Room.views`): só a passagem para o desenho (a grade do Arquivo Alto e a Balança lá
@@ -378,7 +382,7 @@ export function createWorld(cx: WorldCtx) {
           const [wx, wz] = cx.places[i].xz(x, z);
           box.expandByPoint(new THREE.Vector3(wx, cx.places[i].pos.y + y0, wz)).expandByPoint(new THREE.Vector3(wx, cx.places[i].pos.y + y1, wz));
         }
-        portals.push({ a: i, b: j, box, quando: v.quando });
+        portals.push({ a: i, b: j, box, quando: v.quando, janela: true });
       }
     });
   };

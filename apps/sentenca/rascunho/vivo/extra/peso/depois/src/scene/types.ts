@@ -474,6 +474,9 @@ export interface Room {
   views?: { room: string; box: [number, number, number, number, number, number]; quando?: () => boolean }[];
   // (cap. 5, a varanda 5→6) a sala seguinte só se vê desta, e esta dela, quando isto diz que sim (uma galeria que dobra duas vezes entre as duas portas)
   vistaSeguinte?: () => boolean;
+  // (docs/cap6/peso.md) a saída desta sala não é uma porta comum: `boca` = a boca dela é mais larga que uma porta (só a entrada da seguinte corta a vista); `varanda` = o
+  // caminho até a seguinte é aberto dos lados, e quem está nele vê as vizinhas sem ser por porta nenhuma: ali nada se corta (engine/corteporta.ts)
+  saidaLarga?: 'boca' | 'varanda';
   // (DESIGN.md §136) a entrada desta sala NÃO vem da porta da sala anterior na lista: vem por uma das `links` (o Arquivo Alto, que se entra pela
   // porta alta da Biblioteca, depois da s9). O motor não faz o corredor da fila entre as duas, nem a passagem, nem o caminho no mapa
   linkedEntry?: boolean;

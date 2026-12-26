@@ -9,7 +9,7 @@ const p = await (await b.newContext({ viewport: { width: +(process.env.VW || 640
 p.on('pageerror', (e) => console.log('ERRO', e.message.slice(0, 600)));
 p.on('console', (m) => m.type() === 'error' && console.log('CONSOLE', m.text().slice(0, 900)));
 if (process.env.FLAGS) await p.addInitScript((f) => { window.__flags7 = f.split(','); }, process.env.FLAGS);
-await p.goto(`http://127.0.0.1:${process.env.PORTA || 5321}/?cap7=1&ir=${sala}&titulo=0&intro=0&splash=0&lang=pt${process.env.MAIS || ''}`, { waitUntil: 'domcontentloaded' });
+await p.goto(`http://127.0.0.1:${process.env.PORTA || 5347}/?cap7=1&ir=${sala}&titulo=0&intro=0&splash=0&lang=pt${process.env.MAIS || ''}`, { waitUntil: 'domcontentloaded' });
 await p.waitForFunction(() => window.__mdd?.nao && window.__mdd.boot().mode === 'play', null, { timeout: 240000 });
 await p.waitForTimeout(3000);
 await p.evaluate(() => window.__mdd.noHud?.(true));

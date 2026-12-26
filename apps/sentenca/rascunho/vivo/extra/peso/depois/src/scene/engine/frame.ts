@@ -599,7 +599,8 @@ export function createFrame(cx: FrameCtx) {
       const want = Math.max(0.35, Math.min(1, (dA / 1.3) ** 2));
       cx.accentNear += (want - cx.accentNear) * Math.min(1, dt * 5);
     }
-    accentLight.intensity = 6 * cx.accentK * cx.accentNear * lightScale(); // a luz que o dado da mão carrega também apaga (numa sala baixa ela acendia o teto)
+    accentLight.intensity = cx.cineCam && cx.devNoHud ? 0 : 6 * cx.accentK * cx.accentNear * lightScale(); // (numa cena de final não há mão, nem a luz dela)
+    // a luz que o dado da mão carrega também apaga (numa sala baixa ela acendia o teto)
     shapeLight();
     cx.landKick = Math.max(0, cx.landKick - dt * 4);
     // o tremor do chão (ctx.shake): uns milímetros de câmera e um quase nada de giro, que somem no fim; "reduzir movimento" não treme

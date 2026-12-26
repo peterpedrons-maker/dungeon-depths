@@ -2,19 +2,23 @@
 // inteira, e por uma porta de 1,9 m vê-se um cone estreito dela. Aqui, de cada malha da vizinha pergunta-se se a caixa dela toca o cone que sai do olho e passa pelas bocas da
 // passagem (a porta de uma, a entrada da outra). A que não toca não é desenhada NESTE quadro: a camada dela apaga-se enquanto o three escolhe o que desenhar e volta logo a
 // seguir, antes dos mapas de sombra e dos reflexos. Nada na sala muda (nem `visible`, nem a sombra), e o que se mexe é medido onde está em cada quadro.
-// Só as salas dos capítulos 5 em diante; as passagens sem bocas (uma janela, um poço, `views`) não cortam.
+// Só para quem está nas salas dos capítulos 5 em diante; por uma passagem sem bocas (um poço) nada se corta.
 import * as THREE from 'three';
 import { DH, DW } from '../kit';
 import type { Room } from '../types';
 
-// uma boca, no mundo: o meio dela no chão e o sentido de quem a atravessa (da sala `a` para a `b` da passagem)
+// uma boca, no mundo: o meio dela no chão, o sentido de quem a atravessa (da sala `a` para a `b` da passagem)
 export interface Boca { x: number; y: number; z: number; dx: number; dz: number }
-export interface Passagem { a: number; b: number; box: THREE.Box3; quando?: () => boolean; bocas?: Boca[] }
+// (`janela`: uma abertura de `views`, e a boca é a caixa dela; `varanda`: a porta de uma sala cujo corredor de saída é aberto dos lados)
+export interface Passagem { a: number; b: number; box: THREE.Box3; quando?: () => boolean; bocas?: Boca[]; janela?: boolean; varanda?: Boca }
 
 const F = 0.15; // a folga à volta da boca (m)
 const GRAO = 0.8; // e a mais do que não tem tamanho certo: grãos, faíscas, halos
 type Peca = THREE.Mesh | THREE.Points | THREE.Sprite;
 interface Ficha { o: Peca; g: THREE.BufferGeometry; c: THREE.Vector3; e: THREE.Vector3; v: number; solta: boolean }
+
+// o espelho da água (agua.ts) desenha o mundo outra vez: a mesma conta, da câmera dele
+export const corteDoReflexo: { antes: (camera: THREE.Camera) => void; volta: () => void } = { antes: () => {}, volta: () => {} };
 
 export function cortaPelasPortas(cx: { readonly rooms: Room[]; readonly portals: Passagem[]; readonly curRoom: number; readonly activeRooms: Set<number>; readonly culledRooms: Set<number>; readonly renderer: THREE.WebGLRenderer; readonly pos: THREE.Vector3; readonly mode: string }) {
   const estado: { on: boolean; cortadas: number; quais?: Peca[] } = { on: true, cortadas: 0 }; // (`quais`: só nos testes, a lista do último quadro)
@@ -65,13 +69,38 @@ export function cortaPelasPortas(cx: { readonly rooms: Room[]; readonly portals:
     const falta = (b.x - olho.x) * dx + (b.z - olho.z) * dz;
     if (falta < 0.6) return null; // (já na boca, ou para lá dela)
     const canto = (l: number, y: number, v: THREE.Vector3) => v.set(b.x - dz * l - olho.x, b.y + y - olho.y, b.z + dx * l - olho.z);
-    const c = [canto(-DW - F, -F, new THREE.Vector3()), canto(DW + F, -F, new THREE.Vector3()), canto(DW + F, DH + DW + F, new THREE.Vector3()), canto(-DW - F, DH + DW + F, new THREE.Vector3())];
+    const [w, h] = [DW + F, DH + DW + F];
+    const c = [canto(-w, -F, new THREE.Vector3()), canto(w, -F, new THREE.Vector3()), canto(w, h, new THREE.Vector3()), canto(-w, h, new THREE.Vector3())];
     canto(0, 1.3, p0);
     const lados = c.map((q, i) => {
       const n = new THREE.Vector3().crossVectors(q, c[(i + 1) % 4]).normalize();
       return n.dot(p0) < 0 ? n.negate() : n;
     });
     return { nx: dx, nz: dz, d: b.x * dx + b.z * dz, lados };
+  };
+  // e o de uma janela: o cone que abraça a caixa inteira dela, à volta da linha do olho ao meio
+  const coneDaCaixa = (b: THREE.Box3): Cone | null => {
+    caixa.copy(b).expandByScalar(F);
+    if (caixa.distanceToPoint(olho) < 0.6) return null;
+    const eixo = caixa.getCenter(new THREE.Vector3()).sub(olho).normalize();
+    const u = new THREE.Vector3().crossVectors(eixo, Math.abs(eixo.y) > 0.9 ? p0.set(1, 0, 0) : p0.set(0, 1, 0)).normalize();
+    const v = new THREE.Vector3().crossVectors(u, eixo);
+    const m = [Infinity, -Infinity, Infinity, -Infinity];
+    for (let i = 0; i < 8; i++) {
+      p0.set(i & 1 ? caixa.max.x : caixa.min.x, i & 2 ? caixa.max.y : caixa.min.y, i & 4 ? caixa.max.z : caixa.min.z).sub(olho);
+      const w = p0.dot(eixo);
+      if (w < 0.15) return null; // (perto demais, de lado: não há cone)
+      const [a, c] = [p0.dot(u) / w, p0.dot(v) / w];
+      m[0] = Math.min(m[0], a);
+      m[1] = Math.max(m[1], a);
+      m[2] = Math.min(m[2], c);
+      m[3] = Math.max(m[3], c);
+    }
+    const lado = (e: THREE.Vector3, k: number, s: number) => e.clone().multiplyScalar(s).addScaledVector(eixo, -k * s).normalize();
+    const x = Math.abs(eixo.x) > Math.abs(eixo.z);
+    const s = Math.sign(x ? eixo.x : eixo.z) || 1;
+    const face = x ? (s > 0 ? caixa.min.x : caixa.max.x) : s > 0 ? caixa.min.z : caixa.max.z; // (a face de cá da caixa)
+    return { nx: x ? s : 0, nz: x ? 0 : s, d: face * s, lados: [lado(u, m[0], 1), lado(u, m[1], -1), lado(v, m[2], 1), lado(v, m[3], -1)] };
   };
   const fora = (f: Ficha, cs: Cone[]) => {
     const m = f.o.matrixWorld.elements;
@@ -85,20 +114,23 @@ export function cortaPelasPortas(cx: { readonly rooms: Room[]; readonly portals:
     }
     return false;
   };
+  let livre = false;
   const tirou: { o: Peca; m: number }[] = [];
   // logo antes de o mundo ser desenhado (com a câmera e o corte das vizinhas já no lugar)
-  const antes = (camera: THREE.Camera) => {
-    quadro++;
-    estado.cortadas = 0;
+  // (`reflexo`: a câmera do espelho da água, por baixo dela: a linha de vista é a mesma, dobrada na água)
+  const antes = (camera: THREE.Camera, reflexo = false) => {
+    if (!reflexo) quadro++;
     olho.setFromMatrixPosition(camera.matrixWorld);
-    if (!estado.on || cx.mode !== 'play' || olho.distanceToSquared(cx.pos) > 1) return; // (numa cena com a câmera longe do corpo, nada se corta)
+    if (!reflexo) livre = estado.on && cx.mode === 'play' && olho.distanceToSquared(cx.pos) <= 1; // (numa cena com a câmera longe do corpo, nada se corta)
+    if (!livre) return;
     const a = cx.curRoom;
+    if (cx.portals.some((p) => p.a === a && p.varanda && (olho.x - p.varanda.x) * p.varanda.dx + (olho.z - p.varanda.z) * p.varanda.dz > -0.6)) return; // (na varanda)
     cx.activeRooms.forEach((i) => {
-      if (i === a || cx.culledRooms.has(i) || Math.min(cx.rooms[i]?.chapter ?? 0, cx.rooms[a]?.chapter ?? 0) < 5) return;
+      if (i === a || cx.culledRooms.has(i) || (cx.rooms[a]?.chapter ?? 0) < 5) return;
       const cs: Cone[][] = [];
       for (const p of cx.portals) {
         if (!((p.a === a && p.b === i) || (p.b === a && p.a === i)) || (p.quando && !p.quando())) continue;
-        const k = p.bocas?.map((b) => cone(b, p.a === a ? 1 : -1)).filter((v) => v !== null) ?? [];
+        const k = (p.janela ? [coneDaCaixa(p.box)] : (p.bocas ?? []).map((b) => cone(b, p.a === a ? 1 : -1))).filter((v) => v !== null);
         if (!k.length) return; // (uma passagem sem boca, ou já dentro dela: a sala inteira)
         cs.push(k);
       }
@@ -116,7 +148,7 @@ export function cortaPelasPortas(cx: { readonly rooms: Room[]; readonly portals:
       }
     });
     estado.cortadas = tirou.length;
-    if (estado.quais) estado.quais = tirou.map((t) => t.o);
+    if (estado.quais && !reflexo) estado.quais = tirou.map((t) => t.o);
   };
   const volta = () => {
     for (const t of tirou) t.o.layers.mask = t.m;
@@ -129,5 +161,7 @@ export function cortaPelasPortas(cx: { readonly rooms: Room[]; readonly portals:
     volta();
     render.call(mapas, luzes, cena, camera);
   };
+  corteDoReflexo.antes = (camera) => antes(camera, true);
+  corteDoReflexo.volta = volta;
   return { antes, volta, estado };
 }

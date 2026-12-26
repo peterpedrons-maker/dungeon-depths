@@ -48,6 +48,8 @@ export function olha(L) {
   const opaco = (m) => !m.transparent && !(m.alphaTest > 0) && m.depthWrite !== false && m.depthTest !== false;
   for (let i = 0; i < L.length; i++) { const [ob, m] = L[i]; if (!ob.isMesh || !opaco(m) || ob.isSkinnedMesh) { depois.push(i); continue; } malha(L[i], i, 0); }
   for (let j = 0; j < D.length; j++) if (D[j] >= 0) px[D[j]]++;
-  for (const i of depois) { const [ob, m] = L[i]; px[i] = m.depthTest === false ? 1 : ob.isSprite || ob.isPoints ? pontos(L[i]) : ob.isMesh ? (ob.isSkinnedMesh ? 1 : malha(L[i], i, 1)) : 1; }
+  for (const i of depois) { const [ob, m] = L[i]; px[i] = m.depthTest === false ? 1 : ob.isSprite || ob.isPoints ? pontos(L[i]) : !ob.geometry ? 1 : ob.isMesh ? (ob.isSkinnedMesh ? 1 : malha(L[i], i, 1)) : 1; }
   return px;
 }
+import { createRequire as cr } from 'node:module'; import { writeFileSync as wf } from 'node:fs';
+export function pinta(nome, cor) { const { createCanvas } = cr('/opt/node-tools/node_modules/x.js')('@napi-rs/canvas'); const c = createCanvas(W, H), g = c.getContext('2d'); const im = g.createImageData(W, H); for (let j = 0; j < D.length; j++) { const [r, gg, b] = D[j] < 0 ? [0, 0, 0] : cor(D[j]); const s = Math.max(0.25, Math.min(1, 0.25 + Z[j] * 2.5)); im.data.set([r * s, gg * s, b * s, 255], j * 4); } g.putImageData(im, 0, 0); wf(nome, c.toBuffer('image/png')); }

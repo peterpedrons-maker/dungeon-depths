@@ -3,11 +3,11 @@ const { chromium } = createRequire('/home/user/dungeon-depths/apps/sentenca/tool
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio'] });
 const p = await (await b.newContext({ viewport: { width: 480, height: 270 } })).newPage();
 p.on('pageerror', (e) => console.log('ERRO', e.message.slice(0, 400)));
-await p.goto('http://127.0.0.1:5321/?cap7=1&ir=descida&titulo=0&intro=0&splash=0&lang=pt', { waitUntil: 'domcontentloaded' });
+await p.goto('http://127.0.0.1:5347/?cap7=1&ir=descida&titulo=0&intro=0&splash=0&lang=pt', { waitUntil: 'domcontentloaded' });
 await p.waitForFunction(() => window.__mdd?.nao && window.__mdd.boot().mode === 'play', null, { timeout: 240000 });
 await p.waitForTimeout(2500);
 const quadros = () => p.evaluate(() => new Promise((ok) => { let n = 0; const t = performance.now(); const f = () => (++n, performance.now() - t > 3000 ? ok(n / 3) : requestAnimationFrame(f)); f(); }));
-console.log('quadros/s', await quadros());
+const fps = await quadros(); console.log('quadros/s', fps); await p.evaluate((k) => (window.__timeScale = k), Math.min(5, Math.max(1, 20 / fps)));
 const i = await p.evaluate(() => window.__mdd.state().room);
 const est = () => p.evaluate(() => window.__descida7.cena.estado());
 const foto = (n) => p.screenshot({ path: `c_${n}.png`, timeout: 90000 }).catch(() => console.log('sem foto', n));

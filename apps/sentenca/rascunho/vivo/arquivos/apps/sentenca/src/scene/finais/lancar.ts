@@ -38,7 +38,8 @@ const final: Final = (cx, palco) => {
     return g;
   });
   // ── a folha e a chave, no chão do Poço ──
-  const folha = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.4, 8, 6).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: papelDela(), side: THREE.DoubleSide, color: 0x8c8c8c }));
+  const folha = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.4, 8, 6).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: papelDela(), side: THREE.DoubleSide, color: 0x8c8c8c, transparent: true })); // (desenhada depois da coluna de luz, que senão lhe lavava a letra)
+  folha.renderOrder = 6;
   {
     const p = folha.geometry.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < p.count; i++) p.setY(i, 0.012 + 0.02 * Math.pow(Math.abs(p.getX(i)) / 0.23, 3) + 0.012 * Math.pow(Math.max(0, p.getZ(i)) / 0.2, 2));
@@ -220,7 +221,7 @@ const final: Final = (cx, palco) => {
       },
       quadro(q) {
         D.dobra(q);
-        if (q.t >= 4.9) q.ar({ cor: 0x000000, perto: 3.4, longe: 7, luz: 0xa0a0ac, forca: 0.36, paleta: 64 }); // (a luz de dentro é branca, em cinzas)
+        if (q.t >= 5.2) q.ar({ cor: 0x000000, perto: 3.4, longe: 7, luz: 0xa0a0ac, forca: 0.36, paleta: 64 }); // (a luz de dentro é branca, em cinzas)
         vez(0, q.t > 4.1, () => q.som('racha'));
         vez(1, q.t > 5.1, () => q.som('fundo')); // (o som de fundo da Casa muda de altura)
         q.veu(0xffffff, passa(q.t, 7.55, 8));
@@ -335,7 +336,7 @@ const final: Final = (cx, palco) => {
         const olho = V(O.olhos.x, entre(entre(0.34, 0.64, vira), 0.5, sobe) + 0.01 * Math.sin(t * 1.4), O.olhos.z - 0.27 * vira * (1 - sobe));
         const luz = V(O.W.x, O.W.y, O.W.z);
         const daqui = V(O.W.x + 0.25, O.W.y, O.W.z - 0.4);
-        const papel = V(ali.x - 0.04, 0, ali.z + 0.02);
+        const papel = V(ali.x - 0.04, 0, ali.z + 0.05);
         // (o olhar gira, em ângulo: do alto ao chão pela porta, e outra vez ao alto)
         const dir = (p: THREE.Vector3) => p.clone().sub(olho).normalize();
         const porta = V(olho.x - 0.1, 1.0, olho.z - 6);
@@ -381,7 +382,7 @@ function fazPortas(palco: Palco, cenas: Cena[]) {
     { m: new THREE.MeshLambertMaterial({ map: smoothTexture(783, 165), color: 0xc8c8cc }), w: AUTOS_CAP6['Vinte Passos'] },
   ];
   const pau = new THREE.MeshLambertMaterial({ map: tabuas() });
-  pau.color.setRGB(2.1, 1.25, 0.65); // (a única cor do corredor)
+  pau.color.setRGB(1.0, 1.08, 1.3); // (em cinzas, como o resto: o lugar já não tem cor)
   const ferro = new THREE.MeshLambertMaterial({ color: 0x2c2a30 });
   const nomes = tipos.map(({ m, w }, i) => {
     const x = i * VAO;

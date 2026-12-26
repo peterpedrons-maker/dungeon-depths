@@ -267,7 +267,7 @@ function fazCaderno() {
   const A = (L * PH) / PW;
   const g = new THREE.Group();
   const couro = new THREE.MeshLambertMaterial({ color: 0x5e3b24, emissive: 0x1a0f08 });
-  const miolo = new THREE.MeshLambertMaterial({ color: 0x8a7650 });
+  const miolo = new THREE.MeshLambertMaterial({ color: 0xc4a878 });
   for (const s of [-1, 1]) {
     const capa = new THREE.Mesh(new THREE.BoxGeometry(L + 0.012, 0.008, A + 0.016).translate((s * (L + 0.008)) / 2, 0.002, 0), couro);
     capa.castShadow = capa.receiveShadow = true;
@@ -278,7 +278,7 @@ function fazCaderno() {
   const nota = HER_PAGES.find((p) => p.id === 'nota')!;
   const pag = (map: THREE.Texture, s: number) => {
     const geo = new THREE.PlaneGeometry(L, A, 10, 8).rotateX(-Math.PI / 2).translate((s * L) / 2, 0, 0);
-    const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide, color: 0x96959c }));
+    const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide, color: 0xf0ece4, emissive: 0x2a2620 }));
     m.castShadow = m.receiveShadow = true;
     m.frustumCulled = false;
     g.add(m);

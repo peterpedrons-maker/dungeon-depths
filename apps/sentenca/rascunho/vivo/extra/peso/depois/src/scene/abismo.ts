@@ -1241,6 +1241,7 @@ export function makeAbismo(kit: Kit, ctx: Ctx, o: AbismoOpts = {}): Abismo {
   const BOLA = { x: 3.9, z: -8.9, r: 0.55 };
   pedras.push(pinta(new THREE.SphereGeometry(BOLA.r, 16, 11).translate(BOLA.x, fundoY(BOLA.x, BOLA.z) + BOLA.r - 0.04, BOLA.z), 1.3));
   const rocha = new THREE.Mesh(juntaPedras(pedras), ROCHA);
+  rocha.userData.fatias = [2, 2, 2]; // (49 mil triângulos: em oito pedaços, só se paga o que está à vista; fatias.ts)
   const calha = new THREE.Mesh(cal.dentro, CALHA);
   const lisa = lajeDoMuro();
   const laje = new THREE.Mesh(lisa.g, rochaDoAbismo(lisa.tex, U, 30));
