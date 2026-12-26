@@ -18,19 +18,21 @@ export const POSES = {
 const q = [], rot = [];
 for (const [n, P] of Object.entries(POSES)) {
   if (quais && !quais.includes(n)) continue;
-  const sc = M.makeScribeRig({}); await sc.ready; const x = malhas(sc); const osso = (k) => x.skeleton.bones.find((b) => b.name === k);
+  const sc = M.makeScribeRig({}); await sc.ready; const x = malhas(sc); const osso = (k) => x.skeleton.bones.find((b) => b.name === k) ?? x.skeleton.bones.find((b) => b.name === (/_R_/.test(k) ? 'mixamorigRightHandIndex1' : 'mixamorigLeftHandIndex1'));
   let extra = []; const pose = { ...P.pose };
   const lado = P.lado ?? 'D';
   for (let i = 0; i < 90; i++) {
     sc.group.updateMatrixWorld(true);
     const h = osso(P.l === 'R' ? 'mixamorigRightHand' : 'mixamorigLeftHand'), w = V().setFromMatrixPosition(h.matrixWorld);
     const g = P.gesto ? { ...P.gesto } : { forma: 'solta' };
-    if (P.dado || P.dadoCima) { const m1 = V().setFromMatrixPosition(osso('mao_R_10').matrixWorld); const c = w.clone().lerp(m1, P.dado ? 0.72 : 0.95); const hh = P.dado ?? P.dadoCima; const mm = P.dado ? mat(c.x, c.y - 0.024 - hh, c.z, 0, 0.12, 0) : mat(c.x, c.y + 0.0195 + hh, c.z, 0, 0.3, 0); g.toca = [{ caixa: mm, meio: hh }]; if (P.dado) g.forma = 'dado'; if (P.dadoCima) g.forma = 'palma'; extra = cubo(mm, hh); }
-    if (P.giz) { const g0 = sc.giz.localToWorld(V(0, 0, 0)), g1 = sc.giz.localToWorld(V(0, 1, 0)).sub(g0); const a = g0.clone().addScaledVector(g1, -0.075), b = g0.clone().addScaledVector(g1, 0.032); extra = barra(a, b, 0.009, [235, 232, 220]); }
-    pose.maos = { [lado]: g }; sc.animate(1 / 60, i / 60, pose);
+    if (P.dado || P.dadoCima) { const m1 = V().setFromMatrixPosition(osso('mao_R_10').matrixWorld); const c = w.clone().lerp(m1, P.dado ? 0.72 : 0.95); const hh = P.dado ?? P.dadoCima; const mm = P.dado ? mat(c.x, c.y - 0.0285 - hh, c.z, 0, 0.12, 0) : mat(c.x, c.y + 0.0245 + hh, c.z, 0, 0.3, 0); g.toca = [{ caixa: mm, meio: hh }]; if (P.dado) g.forma = 'dado'; if (P.dadoCima) g.forma = 'palma'; extra = cubo(mm, hh); }
+    if (P.giz && !sc.giz) { const a = sc.hand.getWorldPosition(V()).add(V(-0.02, 0.05, 0.07)); const d = V(0, 1, 0).applyEuler(new T.Euler(0.5, 0, 0.45)); extra = barra(a.clone().addScaledVector(d, -0.05), a.clone().addScaledVector(d, 0.05), 0.009, [235, 232, 220]); }
+    if (P.giz && sc.giz) { const g0 = sc.giz.localToWorld(V(0, 0, 0)), g1 = sc.giz.localToWorld(V(0, 1, 0)).sub(g0); const a = g0.clone().addScaledVector(g1, -0.075), b = g0.clone().addScaledVector(g1, 0.032); extra = barra(a, b, 0.009, [235, 232, 220]); }
+    pose.maos = { [lado]: g }; if (!sc.giz) { if (P.dado || P.giz) { pose.grip = 1; } } sc.animate(1 / 60, i / 60, pose);
   }
   const X = pele(sc, x); const o = V().setFromMatrixPosition(osso(P.l === 'R' ? 'mao_R_10' : 'mao_L_10').matrixWorld);
   for (const c of P.cam) q.push(desenha(X, x.geometry, P.caixas ?? [], [o.x + c[0] * 0.8, o.y + c[1] * 0.8, o.z + c[2] * 0.8], o.toArray(), 24, 300, 300, extra));
   rot.push(n, '');
 }
+if (process.env.SOLTAS) { q.forEach((x, i) => folha([x], 1, process.env.SOLTAS + '_' + rot[i - (i % 2)] + (i % 2) + '.png')); process.exit(0); }
 folha(q, 4, '/tmp/claude-0/s/744101831698/scratchpad/mao/' + sai, rot); process.exit(0);

@@ -1,6 +1,21 @@
 // AS CENAS DO ESCRIVÃO, para as mãos (tools/verify_escrivao_mao.mjs): o que cada lugar do jogo pede ao corpo dele, quadro a quadro, com os mesmos números, tempos e demoras do arquivo da sala
 // (`de`). Mudou a pose numa sala, muda aqui. `f(S, t, dt)` escreve `S.pose`; `obj(t)` = o que está na mão ou debaixo dela.
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { rolldown } from 'rolldown';
 import { CENAS as DO_PANO } from './verify_escrivao_pano.mjs';
+// (os gestos, as pinças e as contas de onde vai o pulso são os do jogo: src/scene/scribeMao.ts)
+const dir = mkdtempSync(join(tmpdir(), 'mao-'));
+writeFileSync(join(dir, 'm.mjs'), (await (await rolldown({ input: join(fileURLToPath(new URL('..', import.meta.url)), 'src/scene/scribeMao.ts'), platform: 'browser', logLevel: 'silent' })).generate({ format: 'esm' })).output[0].code);
+export const { VIRA, COTOVELO_FORA, comPeso, contraPedra, doLado, espelho, naPedra, pulsoDe, DEDOS } = await import(pathToFileURL(join(dir, 'm.mjs')).href);
+rmSync(dir, { recursive: true, force: true });
+const PAREDE = contraPedra([0, 0, 1], 'giz');
+const comGiz = (k = 1) => ({ forma: k > 0.5 ? 'gizGrosso' : 'larga', vira: comPeso(VIRA.giz, k) });
+const comDado = (m, q, k = 1) => ({ forma: k > 0.5 ? 'dado' : 'larga', vira: VIRA.porCima, leva: k > 0.5 ? { p: [0, -0.083 - m, 0.03], q, meio: m } : undefined }); // (finais/lugares.ts)
+const JOELHOS = { D: { forma: 'pousada', vira: VIRA.joelho }, E: { forma: 'pousada', vira: espelho(VIRA.joelho) } };
+const NO_AR = (k) => (k > 0.05 ? { forma: 'giz', vira: comPeso(PAREDE, k) } : undefined);
 const lim = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const suave = (u) => ((u = lim(u)), u * u * (3 - 2 * u));
 const passa = (t, a, b) => suave((t - a) / (b - a));
@@ -26,6 +41,8 @@ export const CENAS = {
     else if (t < 12.5) S.pose = { lean: 1.05, rest: 1, headPitch: 0.5 };
     else S.pose = { lean: 0, rest: 0, headPitch: 0.1 };
     Object.assign(S.pose, POCO);
+    const tem = t >= 5 && t < 8.12;
+    if (S.pose.hold) S.pose.maos = { D: comDado(0.11, undefined, tem ? 1 : 0) };
   } },
   'Os Nichos (atravessa a grade)': { de: 'rooms/respiro1.ts', dur: 6, f: (S, t) => { S.z = 0.89 * t; S.pose = { walk: 8 / 9, headYaw: Math.sin(t * 6) * 0.2 }; } },
   'A Mais Nova (respiro 3)': { de: 'rooms/respiro3.ts', dur: 7, f: (S, t) => { const up = lim((t - 4) * 1.6); S.pose = { lean: 1 - 0.8 * up, rest: 1 - up, press: 0.2, ledgeY: 0.75, write: 1 - up, writeAt: [-0.08, 0.86, 0.62], headPitch: 0.25 * (1 - up) }; } },
@@ -34,20 +51,22 @@ export const CENAS = {
     const k = Math.floor(t / 0.95) % 5;
     if (t < 7) S.pose = { lean: 0.08, headPitch: 0.1, write: 1, writeAt: [-0.25 + 0.12 * k, 1.5, 0.42], headYaw: t > 3 && t < 4.6 ? -1.4 : 0 };
     else if (t < 8) S.pose = { lean: 0.08, headPitch: 0.2 };
+    if (t < 7) { S.pose.writeAt = pulsoDe([-0.25 + 0.12 * k, 1.5, 0.52], PAREDE, 'giz'); S.pose.maos = { D: { forma: 'giz', vira: PAREDE } }; }
+    if (t < 8) {}
     else { const l = t - 8; S.pose = { lean: 0.35, headPitch: 0.2, back: l < 1.2 ? 1 : 0, reach: l >= 1.2 && l < 2.8 ? 1 : 0, open: l > 2.2 && l < 2.8 ? 1 : 0 }; }
   } },
   // ── capítulo 2 ──
-  'A Balança que Fala (Cestos)': { de: 'rooms/c2cestos.ts', dur: 9, f: (S, t) => { if (t < 4.5) S.pose = { lean: 0.12, write: 1, writeAt: [0.05, 1.62, 0.5], headPitch: -0.15 }; else if (t < 5.4) { S.yaw = 1.57 * ((t - 4.5) / 0.9); S.pose = { walk: 0.3 }; } else { S.x = (t - 5.4) * 0.8; S.pose = { walk: 0.8 }; } } },
+  'A Balança que Fala (Cestos)': { de: 'rooms/c2cestos.ts', dur: 9, f: (S, t) => { if (t < 4.5) S.pose = { lean: 0.12, write: 1, writeAt: pulsoDe([0.05, 1.62, 0.5], PAREDE, 'giz'), headPitch: -0.15 }; else if (t < 5.4) { S.yaw = 1.57 * ((t - 4.5) / 0.9); S.pose = { walk: 0.3 }; } else { S.x = (t - 5.4) * 0.8; S.pose = { walk: 0.8 }; } } },
   // ── capítulo 3 ──
   'A Varanda': { de: 'rooms/c3varanda.ts', dur: 11, f: (S, t) => {
-    if (t < 4) S.pose = { lean: 0.08, write: 1, writeAt: [-0.2 + 0.03 * t, 1.42, 0.45], headPitch: 0.12 };
+    if (t < 4) S.pose = { lean: 0.08, write: 1, writeAt: pulsoDe([-0.2 + 0.03 * t, 1.42, 0.45], PAREDE, 'giz'), headPitch: 0.12 };
     else if (t < 5) S.pose = { headPitch: 0.05 };
     else if (t < 6.6) { S.yaw = 0.45 * lim((t - 5) / 0.7); S.pose = { lean: t < 6 ? 0.75 : 0, headPitch: 0.3 }; }
     else { S.z = (t - 6.6) * 0.85; S.pose = { walk: 0.85 }; }
   } },
   'Sempre Embaixo': { de: 'rooms/c3sempreembaixo.ts', dur: 7, f: (S, t) => { const o = passa(t, 3, 4); if (t < 3) S.z = t * 0.8; S.pose = { walk: t < 3 ? 0.8 : 0, lean: 0.05 * o, headPitch: 0.62 * o, headYaw: -0.35 * o }; } },
   // ── capítulo 4 ──
-  'O Limiar': { de: 'rooms/limiarCena.ts', dur: 9, f: (S, t, dt) => { S.m ??= 0; S.m += ((t > 2 && t < 6 ? 1 : 0) - S.m) * (1 - Math.exp(-dt * 5)); S.pose = { headPitch: 0.2, hold: suave(S.m), holdAt: [-0.12 + 0.12 * Math.sin(t * 2.3) * S.m, 1.36 + 0.05 * Math.sin(t * 5.1), 0.5], grip: 0.6 * S.m }; } },
+  'O Limiar': { de: 'rooms/limiarCena.ts', dur: 9, f: (S, t, dt) => { S.m ??= 0; S.m += ((t > 2 && t < 6 ? 1 : 0) - S.m) * (1 - Math.exp(-dt * 5)); S.pose = { headPitch: 0.2, hold: suave(S.m), holdAt: [-0.12 + 0.12 * Math.sin(t * 2.3) * S.m, 1.36 + 0.05 * Math.sin(t * 5.1), 0.5], maos: { D: NO_AR(suave(S.m)) } }; } },
   'O Museu (Sem Nome): sentado, com o dado': { de: 'rooms/semnomeCena.ts', dur: 27, obj: (t) => (t > 6.6 && t < 13 ? 'dado' : null), f: (S, t, dt) => {
     let H = [-0.17, 1.12, 0.4], L = [0.17, 1.12, 0.4], r = 3.5; const p = { ...SENTADO, hold: 1, rest: 1 };
     if (t < 3) { S.pose = { walk: 0, hold: 1, holdAt: vai(S, 'H', [-0.12 + 0.24 * Math.sin(t * 3.1), 1.5 + 0.1 * Math.cos(t * 6.2), 0.9], 6, dt), restAt: L, headPitch: 0.12 }; return; } // (limpa a parede com a mão)
@@ -75,9 +94,9 @@ export const CENAS = {
   } },
   'O Sofá': { de: 'rooms/sofaCena.ts', dur: 14, f: (S, t, dt) => {
     const m = t > 2 && t < 8 ? [-0.55, 1.5 + 0.02 * Math.sin(t * 9), 0.05 + 0.09 * (t - 2)] : t > 10 && t < 12.5 ? [-0.5, 1.3, 0.35] : null;
-    S.pose = { ...SENTADO, banco: [0.42, 0.26], colo: COLO, peito: m ? -0.48 : 0, headYaw: m ? -1 : 0.3 * Math.sin(t), hold: 1, rest: 1, restAt: [0.2, 1.08, 0.35], holdAt: vai(S, 'H', m ?? [-0.18, 1.08, 0.35], m ? 8 : 4, dt), grip: m ? 0 : 0.6 };
+    S.pose = { ...SENTADO, banco: [0.42, 0.26], colo: COLO, peito: (S.pt = (S.pt ?? 0) + ((m ? -0.48 : 0) - (S.pt ?? 0)) * (1 - Math.exp(-dt * 2.6))), headYaw: m ? -1 : 0.3 * Math.sin(t), hold: 1, rest: 1, restAt: [0.2, 1.08, 0.35], holdAt: vai(S, 'H', m ?? [-0.18, 1.08, 0.35], m ? 8 : 4, dt), grip: m ? 0 : 0.6 };
   } },
-  'O Varal': { de: 'rooms/varalCena.ts', dur: 12, f: (S, t, dt) => { const m = t > 2 && t < 8 ? [-0.3 + 0.1 * (t - 2) * 0.5, 1.45, 0.55] : null; S.pose = { ...SENTADO, banco: [0.05, 0.3], colo: COLO, hold: 1, rest: 1, restAt: [0.2, 1.02, 0.36], holdAt: vai(S, 'H', m ?? [-0.18, 1.02, 0.36], m ? 8 : 4, dt), grip: m ? 0 : 0.6 }; } },
+  'O Varal': { de: 'rooms/varalCena.ts', dur: 12, f: (S, t, dt) => { const m = t > 2 && t < 8 ? [-0.3 + 0.1 * (t - 2) * 0.5, 1.45, 0.55] : null; S.pose = { peito: (S.pt = (S.pt ?? 0) + ((m ? 0.95 : 0) - (S.pt ?? 0)) * (1 - Math.exp(-dt * 2.6))), ...SENTADO, banco: [0.05, 0.3], colo: COLO, hold: 1, rest: 1, restAt: [0.2, 1.02, 0.36], holdAt: vai(S, 'H', m ?? [-0.18, 1.02, 0.36], m ? 8 : 4, dt), grip: m ? 0 : 0.6 }; } },
   'O Abismo (senta e escorrega)': { de: 'rooms/c5abismoCena.ts', dur: 6, f: (S, t) => { S.pose = { sit: lim((t - 2) / 0.7), banco: [0.05, 0.3], headYaw: t < 1.5 ? 0.8 : 0 }; } },
   'Com Licença': { de: 'rooms/licencaCena.ts', dur: 6, f: (S, t) => { if (t > 2) S.z = (t - 2) * 0.85; S.pose = { headYaw: t < 2 ? 0.8 : 0, walk: t > 2 ? 0.85 : 0 }; } },
   // ── capítulo 7 ──
@@ -91,4 +110,37 @@ export const CENAS = {
   'Final Recusar: abre a mão e olha a palma': { de: 'finais/nao.ts', dur: 7, esc: 1, f: (S, t) => { const v = passa(t, 1.5, 2.6), er = passa(t, 4, 5.4); S.pose = apoia({ lean: mix(0.54, 0.46, er), headPitch: mix(mix(0.36, 0.58, v), -0.8, er), rest: 1, ...MURO, hold: 1, holdAt: [mix(-0.33, -0.24, v), mix(mix(1.2, 1.16, v), 1.12, er), 0.52], grip: 1 - v, open: v, palma: v }); } },
   'Final Lançar: larga o giz': { de: 'finais/lancar.ts', dur: 5, esc: 1, f: (S, t) => { const a = passa(t, 1.1, 1.5); S.pose = apoia({ lean: 0.75, headPitch: 0.62, rest: 1, ...MURO, hold: 1, holdAt: [-0.28, 1.02 + 0.015 * Math.sin(t * 1.7), 0.69], grip: 1 - a, open: a }); } },
 };
+// ── AS MÃOS de cada cena, como as salas as pedem (`pose.maos`) ──
+const mais = (n, g) => { const c = CENAS[n]; if (!c) throw new Error(n); const f = c.f; c.f = (S, t, dt) => { f(S, t, dt); g(S.pose, t, S); }; };
+const q3 = (x, y, z, w) => ({ x, y, z, w, isQuaternion: true, _x: x, _y: y, _z: z, _w: w });
+const giroX = q3(Math.SQRT1_2, 0, 0, Math.SQRT1_2), reto = q3(0, Math.sin(0.15), 0, Math.cos(0.15));
+mais('O Museu (Sem Nome): sentado, com o dado', (p, t) => {
+  const k = p.hold ?? 0, DADO = { forma: 'palma', leva: { p: [0, 0.125, 0], q: q3(-Math.sin(0.475), 0, 0, Math.cos(0.475)), meio: 0.147 } };
+  if (t < 3) { p.maos = { D: { forma: 'esfrega', vira: contraPedra([0, 0, 1], 'palma') } }; return; }
+  p.maos = t < 24.6 ? { D: { forma: 'pousada', vira: comPeso(VIRA.joelho, k) }, E: { forma: 'pousada', vira: comPeso(espelho(VIRA.joelho), k) } } : {};
+  if (t >= 5 && t < 6.6) p.maos.D = { forma: 'palma' };
+  if (t >= 6.6 && t < 13) p.maos.D = DADO;
+  if (t >= 13 && t < 14) p.maos.D = { forma: 'larga' };
+  if (t >= 14 && t < 17) (p.palma = 0), (p.maos.D = { forma: 'aponta', vira: { dedos: [-0.5, 0.12, 0.85], palma: [0.55, -0.8, 0.3], peso: 1 } });
+  if (t >= 17 && t < 20) p.maos.D = { forma: 'palma' };
+  if (t >= 20 && t < 20.7) p.maos.D = { forma: 'punho' };
+});
+mais('O Museu: aponta de pé', (p) => { p.maos = { D: { forma: 'esfrega', vira: contraPedra([0, 0, 1], 'palma') } }; });
+mais('A nota (Fundo de Lago)', (p, t) => { const k = p.hold ?? 0; p.maos = { D: t < 7.05 ? { forma: 'papel', vira: VIRA.papel } : t < 10 ? { forma: 'larga', vira: comPeso(VIRA.papel, k) } : k > 0.02 ? { forma: 'giz', vira: comPeso(PAREDE, k) } : undefined }; });
+// (no colo, os joelhos; na pedra, o giz de um lado e a palma do outro. A parede fica de lado, no Sofá, e atrás, no Varal)
+const naParede = (p, S, m, n) => { p.cotovelo = COTOVELO_FORA; p.maos = { ...JOELHOS }; delete p.grip; if (m) p.maos.D = { forma: 'giz', vira: contraPedra(n, 'giz') }; };
+mais('O Sofá', (p, t, S) => naParede(p, S, (t > 2 && t < 8) || (t > 10 && t < 12.5), doLado(1, 0, -(Math.PI / 2 + 0.5))));
+mais('O Varal', (p, t, S) => naParede(p, S, t > 2 && t < 8, doLado(0, 1, Math.PI - 0.7)));
+mais('Final Cumprir: pousa o giz', (p, t) => { p.maos = { D: t < 3 ? comGiz(1 - passa(t, 2.6, 2.9)) : undefined }; });
+mais('Final Cumprir: a chave no prato', (p, t) => { const a = passa(t, 3.5, 3.8); p.maos = { D: { forma: a < 0.5 ? 'dado' : 'larga', vira: comPeso(VIRA.porCima, Math.max(0, passa(t, 0.4, 1.8) - passa(t, 4.4, 5.6))), leva: a < 0.5 ? { haste: [[-0.12, -0.103, 0.05], [0.16, -0.103, 0.05]], raio: 0.018 } : undefined } }; });
+mais('Final Cumprir: escreve na cinza', (p, t) => {
+  const l = passa(t, 7.7, 9.1), v = lim((t - 1) / 6.4), a = pulsoDe([-0.3 + 0.45 * v, 0.62, 0.86], VIRA.risca, 'dedo');
+  p.holdAt = [mix(a[0], -0.24, l), mix(a[1], 1.13, l) + 0.12 * Math.sin(Math.PI * l), mix(a[2], 0.42, l)];
+  p.cotovelo = COTOVELO_FORA; delete p.grip; delete p.open;
+  p.maos = { D: l < 0.45 ? { forma: 'aponta', vira: VIRA.risca } : JOELHOS.D, E: JOELHOS.E };
+});
+mais('Final Repetir: pousa o giz e apanha o dado', (p, t) => { p.maos = { D: t < 1.6 ? comGiz(1 - passa(t, 1.2, 1.5)) : comDado(0.11, reto, passa(t, 3.7, 3.72)) }; });
+mais('Final Repetir: sacode e lança', (p, t) => { p.maos = { D: comDado(0.11, giroX, t < 3.55 ? 1 : 0) }; });
+mais('Final Recusar: abre a mão e olha a palma', (p, t) => { p.maos = { D: t < 1.45 ? comGiz() : undefined }; });
+mais('Final Lançar: larga o giz', (p, t) => { p.maos = { D: comGiz(1 - passa(t, 1.1, 1.5)) }; });
 export const BASE = DO_PANO;

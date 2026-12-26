@@ -2,13 +2,13 @@
 import { rolldown } from '/home/user/dungeon-depths/apps/sentenca/node_modules/rolldown/dist/index.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-export const R = '/home/user/dungeon-depths/apps/sentenca';
+export const R = process.env.RAIZ || '/home/user/dungeon-depths/apps/sentenca';
 const ctx = new Proxy({}, { get: (_, k) => (k === 'createImageData' || k === 'getImageData' ? (a, b, c, d) => ({ data: new Uint8ClampedArray((c ?? a) * (d ?? b) * 4) }) : () => ({ addColorStop() {}, width: 0 })), set: () => true });
 globalThis.document = { createElement: () => ({ width: 0, height: 0, style: {}, getContext: () => ctx }), createElementNS: () => { const o = {}; return { width: 512, height: 256, addEventListener: (n, f) => (o[n] = f), removeEventListener() {}, set src(_v) { setTimeout(() => o.load?.call(this, {}), 0); } }; } };
 globalThis.self = globalThis; globalThis.location = { search: '', pathname: '/', href: 'http://x/', hash: '' }; globalThis.window = globalThis; globalThis.addEventListener ??= () => {}; globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} }; globalThis.matchMedia = () => ({ matches: false, addEventListener() {} }); globalThis.document.addEventListener = () => {}; globalThis.document.documentElement = { style: {}, lang: 'pt' }; globalThis.devicePixelRatio = 1; globalThis.innerWidth = 1280; globalThis.innerHeight = 720; globalThis.requestAnimationFrame = () => 0; globalThis.Image = class {}; globalThis.Audio = class {}; globalThis.ProgressEvent ??= class { constructor(t) { this.type = t; } };
 globalThis.fetch = async (r) => new Response(readFileSync(R + '/public' + new URL(typeof r === 'string' ? r : r.url, 'http://x/').pathname), { status: 200 });
 export async function modulo(extra = '') {
-  writeFileSync('/tmp/claude-0/s/744101831698/scratchpad/mao/ent.ts', `export * from '${R}/src/scene/scribeRig';\nexport { FORMAS, distancia } from '${R}/src/scene/scribeMao';\nexport * as THREE from '${R}/node_modules/three/build/three.module.js';\n${extra}`);
+  writeFileSync('/tmp/claude-0/s/744101831698/scratchpad/mao/ent.ts', `export * from '${R}/src/scene/scribeRig';\n${process.env.RAIZ ? '' : `export { FORMAS, distancia } from '${R}/src/scene/scribeMao';`}\nexport * as THREE from '${R}/node_modules/three/build/three.module.js';\n${extra}`);
   const b = await rolldown({ input: '/tmp/claude-0/s/744101831698/scratchpad/mao/ent.ts', platform: 'browser', logLevel: 'silent', resolve: { alias: { three: R + '/node_modules/three' } } });
   const cod = (await b.generate({ format: 'esm', inlineDynamicImports: true })).output[0].code.replaceAll('import.meta.env', '({"BASE_URL":"http://x/","DEV":false,"MODE":"test"})');
   const f = `/tmp/claude-0/s/744101831698/scratchpad/mao/rig_${process.pid}.mjs`; writeFileSync(f, cod); return import(f);

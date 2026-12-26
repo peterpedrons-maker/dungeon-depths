@@ -7,7 +7,7 @@
 //   volta da linha do ombro ao pulso; a mão nunca se parte;
 // · os DEDOS (`FORMAS`, `Dedos.fecha`): cada gesto tem os seus ângulos, desiguais; o que se segura ou em que se pousa trava cada junta quando lhe toca.
 import * as THREE from 'three';
-import { giraMundo, giroMundo, Mola, poeGiro, ruido } from './scribeMotion';
+import { giraMundo, giroMundo, Mola, poeGiro, ruido, Vira as Memoria } from './scribeMotion';
 
 const G = Math.PI / 180;
 const lim = THREE.MathUtils.clamp;
@@ -23,39 +23,43 @@ interface DedoM {
 }
 const E_DEDO = -0.003;
 export const DEDOS: DedoM[] = [
-  { a: 0.648, g: 0.0345, l: [0.045, 0.028, 0.022], r: [0.0108, 0.0098, 0.0088, 0.0072] }, // o indicador
-  { a: 0.655, g: 0.0115, l: [0.05, 0.032, 0.024], r: [0.0112, 0.01, 0.009, 0.0074] },
-  { a: 0.65, g: -0.0115, l: [0.046, 0.03, 0.023], r: [0.0106, 0.0096, 0.0086, 0.007] },
-  { a: 0.639, g: -0.0335, l: [0.036, 0.022, 0.02], r: [0.0096, 0.0084, 0.0076, 0.0062] }, // o mindinho
+  { a: 0.646, g: 0.041, l: [0.045, 0.028, 0.022], r: [0.0132, 0.0121, 0.011, 0.0092] }, // o indicador
+  { a: 0.654, g: 0.0135, l: [0.05, 0.032, 0.024], r: [0.0137, 0.0124, 0.0113, 0.0095] },
+  { a: 0.649, g: -0.014, l: [0.046, 0.03, 0.023], r: [0.013, 0.0118, 0.0107, 0.009] },
+  { a: 0.637, g: -0.04, l: [0.036, 0.022, 0.02], r: [0.0118, 0.0104, 0.0095, 0.008] }, // o mindinho
 ];
-const POLEGAR = { a: 0.565, e: 0.008, g: 0.024, dir: V(0.7, 0.26, 0.66).normalize(), l: [0.044, 0.035, 0.029], r: [0.0155, 0.0128, 0.0116, 0.009] };
+const POLEGAR = { a: 0.565, e: 0.008, g: 0.029, dir: V(0.7, 0.26, 0.66).normalize(), l: [0.044, 0.035, 0.029], r: [0.0188, 0.0156, 0.0143, 0.0115] };
 // (a unha do polegar olha para `-W`; ele fecha para `W`, por cima da palma)
 const POL_W = V(-0.3, 0.42, -0.85).addScaledVector(POLEGAR.dir, -V(-0.3, 0.42, -0.85).dot(POLEGAR.dir)).normalize();
 
 // ══ AS FORMAS ══ (graus) cada dedo: a base, o meio, a ponta e o quanto abre para o lado do polegar; o polegar: vem à frente da palma, abre para o lado, e as duas dobras
-export type Forma = 'solta' | 'pousada' | 'palma' | 'giz' | 'aponta' | 'papel' | 'dado' | 'esfrega' | 'larga' | 'abraca';
+export type Forma = 'solta' | 'pousada' | 'palma' | 'giz' | 'aponta' | 'papel' | 'dado' | 'esfrega' | 'larga' | 'abraca' | 'gizGrosso' | 'punho';
 export interface Angulos {
   d: [number, number, number, number][];
   p: [number, number, number, number];
 }
 export const FORMAS: Record<Forma, Angulos> = {
-  solta: { d: [[16, 24, 12, 4], [25, 32, 16, 0], [33, 38, 18, -4], [37, 40, 20, -11]], p: [18, 4, 12, 16] },
+  solta: { d: [[5, 15, 8, 13], [17, 25, 13, 3], [31, 38, 18, -8], [19, 28, 14, -22]], p: [10, 14, 8, 14] },
   pousada: { d: [[-6, 14, 8, 8], [-4, 16, 8, 1], [-4, 17, 9, -5], [-2, 16, 9, -14]], p: [-6, 14, 8, 6] },
   palma: { d: [[0, 9, 5, 9], [6, 13, 7, 2], [13, 18, 9, -5], [17, 20, 10, -15]], p: [4, 18, 4, 8] },
-  giz: { d: [[56, 46, 8, 1], [70, 42, 20, 0], [78, 66, 32, -3], [80, 74, 38, -7]], p: [65, 14, 0, 10] },
+  giz: { d: [[56, 38, 8, 1], [71, 34, 15, 2], [78, 64, 30, -3], [80, 74, 38, -8]], p: [65, 14, 0, 0] },
+  gizGrosso: { d: [[50, 30, 14, 1], [58, 62, 20, 3], [72, 70, 32, -3], [78, 78, 40, -8]], p: [60, 14, 0, 0] }, // (o giz dos finais, com 3 cm)
   aponta: { d: [[3, 5, 3, 2], [66, 84, 44, 0], [74, 90, 48, -2], [76, 88, 48, -6]], p: [50, -6, 30, 34] },
   papel: { d: [[34, 44, 14, 3], [44, 52, 20, 0], [52, 58, 26, -4], [56, 60, 28, -9]], p: [36, -2, 14, 10] },
   dado: { d: [[24, 26, 16, 12], [24, 30, 18, 2], [26, 30, 18, -8], [28, 28, 16, -19]], p: [26, 26, 10, 14] },
   esfrega: { d: [[4, 12, 7, 5], [6, 14, 8, 0], [8, 15, 8, -5], [10, 16, 9, -12]], p: [10, 6, 8, 10] },
-  larga: { d: [[-10, 10, 6, 13], [-5, 13, 7, 3], [-2, 16, 9, -7], [2, 18, 10, -19]], p: [0, 26, 2, 4] },
+  punho: { d: [[62, 78, 40, 1], [68, 84, 42, 0], [72, 86, 44, -2], [74, 86, 44, -5]], p: [52, 0, 28, 32] },
+  larga: { d: [[-10, 10, 6, 14], [-5, 13, 7, 4], [-2, 16, 9, -7], [2, 18, 10, -20]], p: [0, 26, 2, 4] },
   abraca: { d: [[-8, 6, 4, 9], [-6, 6, 4, 1], [-6, 6, 4, -7], [-6, 6, 4, -17]], p: [-30, 24, 0, 0] }, // (de onde ela fecha em volta do dado: o polegar por cima da aresta, para descer pelo lado)
 };
 // a pinça da forma `giz`: por onde ele passa entre as polpas dos três dedos (a, e, g, a contar do pulso) e para onde o bico aponta
-export const PINCA = { em: V(0.112, 0.068, 0.0345), bico: V(0.217, 0.937, -0.273).normalize() };
+export const PINCA_G = { em: V(0.1183, 0.0702, 0.0411), bico: V(0.321, 0.894, -0.314).normalize() };
+export const PINCA = { em: V(0.113, 0.071, 0.041), bico: V(0.248, 0.915, -0.319).normalize() };
 const FECHADA: Angulos = { d: [[82, 98, 56, 0], [84, 100, 58, 0], [86, 100, 58, -1], [88, 98, 56, -3]], p: [58, -4, 46, 52] };
 
 // ══ O QUE A MÃO TOCA ══ (no mundo) uma caixa (o dado: a matriz dela e a metade do lado), um plano (a mureta, a mesa, a parede: a normal para fora e um ponto) ou uma haste (o giz)
-export type Toque = { caixa: THREE.Matrix4; meio: number } | { normal: THREE.Vector3; ponto: THREE.Vector3 } | { haste: [THREE.Vector3, THREE.Vector3]; raio: number };
+// (`beira` e `fora`: a laje acaba ali, e os dedos dobram por cima da beira)
+export type Toque = { caixa: THREE.Matrix4; meio: number } | { normal: THREE.Vector3; ponto: THREE.Vector3; beira?: THREE.Vector3; fora?: THREE.Vector3 } | { haste: [THREE.Vector3, THREE.Vector3]; raio: number };
 const _a = V();
 const _b = V();
 const _c = V();
@@ -67,12 +71,65 @@ export function distancia(o: Toque, p: THREE.Vector3) {
     const [x, y, z] = [Math.abs(_a.x) - o.meio / s, Math.abs(_a.y) - o.meio / s, Math.abs(_a.z) - o.meio / s];
     return (Math.hypot(Math.max(x, 0), Math.max(y, 0), Math.max(z, 0)) + Math.min(0, Math.max(x, y, z))) * s;
   }
-  if ('normal' in o) return _a.copy(p).sub(o.ponto).dot(o.normal);
+  if ('normal' in o) {
+    const d = _a.copy(p).sub(o.ponto).dot(o.normal);
+    if (!o.beira || !o.fora) return d;
+    const f = _a.copy(p).sub(o.beira).dot(o.fora);
+    return d > 0 && f > 0 ? Math.hypot(d, f) : Math.max(d, f);
+  }
   _b.subVectors(o.haste[1], o.haste[0]);
   _a.copy(p).sub(o.haste[0]);
   const u = lim(_a.dot(_b) / _b.lengthSq(), 0, 1);
   return _a.addScaledVector(_b, -u).length() - o.raio;
 }
+
+// PARA ONDE A MÃO OLHA diante de uma pedra em pé: `n` = para que lado ela fica (nas coordenadas dele). `giz`: a pinça chega o bico à pedra, os dedos sobem para o meio; `palma`: a mão aberta, deitada
+// nela, os dedos para cima. `mesa` 0..1: a pedra deitada (escreve-se para baixo)
+type Tres = [number, number, number];
+export function contraPedra(n: Tres, como: 'giz' | 'palma', mesa = 0): Vira {
+  const l = Math.hypot(n[0], n[2]) || 1;
+  const [x, z] = [n[0] / l, n[2] / l];
+  // (`s` = o lado da mão esquerda dele, de frente para a pedra)
+  const v = (frente: number, cima: number, s: number): Tres => [x * frente + z * s, cima, z * frente - x * s];
+  if (como === 'palma') return { dedos: v(0.12, 0.92, 0.36), palma: v(1, -0.12, 0), peso: 1 };
+  const m = (a: number, b: number) => a + (b - a) * mesa;
+  return { dedos: v(m(0.55, 0.93), m(0.72, 0.08), 0.38), palma: v(m(0.8, 0.08), m(-0.6, -1), m(0.12, 0.1)), peso: 1 };
+}
+
+// OUTRAS MANEIRAS DE TER A MÃO (nas coordenadas dele; a direita. A esquerda é o espelho: `espelho`)
+export interface Vira {
+  dedos: Tres;
+  palma: Tres;
+  peso: number;
+}
+export const VIRA = {
+  porCima: { dedos: [0.12, -0.06, 1], palma: [0, -1, -0.06], peso: 1 }, // a palma para baixo, sobre o que segura
+  joelho: { dedos: [0.12, -0.3, 1], palma: [0.1, -1, -0.3], peso: 1 },
+  giz: { dedos: [0.3, -0.05, 0.95], palma: [0.93, -0.3, -0.25], peso: 1 }, // o giz deitado, à frente do peito
+  papel: { dedos: [0.42, 0.62, 0.66], palma: [-0.15, 0.72, -0.62], peso: 1 }, // a folha de pé, para ele a ler
+  risca: { dedos: [0.12, -0.78, 0.62], palma: [0.05, -0.62, -0.78], peso: 1 }, // o dedo para o chão
+} satisfies Record<string, Vira>;
+export const COTOVELO_FORA: Tres = [-1.2, 1.3, -0.3]; // sentado, do colo à parede: o cotovelo sai por fora, à altura do ombro (por baixo, a meio caminho, ele chicoteava)
+export const espelho = (v: Vira): Vira => ({ dedos: [-v.dedos[0], v.dedos[1], v.dedos[2]], palma: [-v.palma[0], v.palma[1], v.palma[2]], peso: v.peso });
+export const comPeso = (v: Vira, k: number): Vira => ({ ...v, peso: v.peso * k });
+// ONDE FICA O PULSO para o bico do giz, a palma ou a ponta do indicador chegarem a `p` (nas coordenadas dele, a mão virada como em `v`)
+const PONTA = { giz: V(PINCA.em.x, PINCA.em.y, PINCA.em.z).addScaledVector(PINCA.bico, 0.034), palma: V(0.115, 0.032, 0), dedo: V(0.206, 0.012, 0.043) };
+export function pulsoDe(p: Tres, v: Vira, qual: keyof typeof PONTA, esquerda = false): Tres {
+  const d = V(...v.dedos).normalize();
+  const e = V(...v.palma);
+  e.addScaledVector(d, -e.dot(d)).normalize();
+  const g = esquerda ? V().crossVectors(e, d) : V().crossVectors(d, e);
+  const o = PONTA[qual];
+  return [p[0] - d.x * o.x - e.x * o.y - g.x * o.z, p[1] - d.y * o.x - e.y * o.y - g.y * o.z, p[2] - d.z * o.x - e.z * o.y - g.z * o.z];
+}
+
+// A MÃO NUMA PEDRA EM PÉ: `p` = o ponto dela a que o giz (ou a palma) chega, `n` = para que lado a pedra fica; os dois nas coordenadas dele. Dá o pulso e o gesto
+export function naPedra(p: Tres, n: Tres, como: 'giz' | 'palma'): { pulso: Tres; D: { forma: Forma; vira: Vira } } {
+  const vira = contraPedra(n, como);
+  return { pulso: pulsoDe(p, vira, como), D: { forma: como === 'giz' ? 'giz' : 'esfrega', vira } };
+}
+// (uma direção da sala, no chão, nas coordenadas de quem está virado para `yaw`)
+export const doLado = (x: number, z: number, yaw: number): Tres => [x * Math.cos(yaw) - z * Math.sin(yaw), 0, x * Math.sin(yaw) + z * Math.cos(yaw)];
 
 // ══ A MALHA ══
 interface Ponto {
@@ -162,16 +219,16 @@ function forma() {
 
   // a palma: do antebraço (dentro da manga) aos nós: [a, para o polegar, para o mindinho, o dorso, a palma, tom, osso, osso, quanto]
   const PALMA: [number, number, number, number, number, number, [number, number, number]][] = [
-    [0.41, 0.037, 0.037, 0.036, 0.036, 0.5, [0, 0, 0]],
-    [0.47, 0.034, 0.034, 0.03, 0.03, 0.62, [0, 0, 0]],
-    [0.505, 0.0315, 0.0315, 0.024, 0.024, 0.74, [0, 1, 0.35]],
-    [0.535, 0.032, 0.032, 0.0205, 0.0205, 0.84, [0, 1, 0.75]],
-    [0.562, 0.038, 0.036, 0.0185, 0.021, 0.92, [1, 1, 0]],
-    [0.592, 0.043, 0.041, 0.0175, 0.0205, 0.96, [1, 1, 0]],
-    [0.618, 0.0455, 0.043, 0.0162, 0.0172, 1, [1, 1, 0]],
-    [0.636, 0.0458, 0.043, 0.0142, 0.0142, 1.02, [1, 1, 0]],
-    [0.65, 0.0445, 0.041, 0.0118, 0.0112, 0.98, [1, 1, 0]],
-    [0.66, 0.038, 0.035, 0.0075, 0.008, 0.6, [1, 1, 0]],
+    [0.41, 0.041, 0.041, 0.04, 0.04, 0.5, [0, 0, 0]],
+    [0.47, 0.0395, 0.0395, 0.035, 0.035, 0.62, [0, 0, 0]],
+    [0.505, 0.038, 0.038, 0.029, 0.029, 0.74, [0, 1, 0.35]],
+    [0.535, 0.0385, 0.0385, 0.025, 0.025, 0.84, [0, 1, 0.75]],
+    [0.562, 0.0455, 0.043, 0.0225, 0.0255, 0.92, [1, 1, 0]],
+    [0.592, 0.0515, 0.049, 0.0213, 0.025, 0.96, [1, 1, 0]],
+    [0.618, 0.0545, 0.0515, 0.0198, 0.021, 1, [1, 1, 0]],
+    [0.636, 0.0548, 0.0515, 0.0174, 0.0174, 1.02, [1, 1, 0]],
+    [0.65, 0.0532, 0.049, 0.0144, 0.0137, 0.98, [1, 1, 0]],
+    [0.66, 0.0455, 0.042, 0.0092, 0.0098, 0.6, [1, 1, 0]],
   ];
   const NP = 14;
   cose(
@@ -197,7 +254,7 @@ function forma() {
   );
   // a carne do polegar: um monte na palma, meio da mão, meio dele
   {
-    const c = V(0.584, 0.012, 0.024);
+    const c = V(0.584, 0.0145, 0.029);
     const d = V(0.86, 0.1, 0.42).normalize();
     const u = V(0.0, 1, -0.05).addScaledVector(d, -V(0.0, 1, -0.05).dot(d)).normalize();
     const s = V().crossVectors(d, u);
@@ -207,7 +264,7 @@ function forma() {
       for (let i = 0; i < SEG; i++) {
         const t = ((i + 0.5) / SEG) * Math.PI * 2;
         const n = V().addScaledVector(u, Math.cos(t)).addScaledVector(s, Math.sin(t));
-        const p = V().copy(c).addScaledVector(d, x * 0.033).addScaledVector(u, Math.cos(t) * r * 0.0165).addScaledVector(s, Math.sin(t) * r * 0.0185);
+        const p = V().copy(c).addScaledVector(d, x * 0.033).addScaledVector(u, Math.cos(t) * r * 0.0202).addScaledVector(s, Math.sin(t) * r * 0.0226);
         R.p.push([p.x, p.y, p.z]);
         R.n.push([n.x, n.y, n.z]);
         R.k.push(0.5 + 0.22 * Math.max(0, n.y));
@@ -443,7 +500,7 @@ export class Dedos {
     return q;
   }
   // `alvo` = a forma pedida (graus); `aberta` = de onde fecha, quando há o que tocar
-  passo(dt: number, t: number, alvo: Angulos, o: { tocam?: Toque[]; aberta?: Angulos; R: THREE.Quaternion; esc: number; ja: boolean; vivo: number; w?: number }) {
+  passo(dt: number, t: number, alvo: Angulos, o: { tocam?: Toque[]; aberta?: Angulos; fecha?: number[]; R: THREE.Quaternion; esc: number; ja: boolean; vivo: number; w?: number }) {
     const w = o.w ?? 13;
     if (o.tocam?.length) this.quadro(o.R, o.esc);
     for (let i = 0; i < 5; i++) {
@@ -463,6 +520,12 @@ export class Dedos {
         const n = ruido(t * (0.31 + 0.05 * i), this.sem + i * 7) * v;
         if (pol) (q[0] += n * 4 * G), (q[2] += n * 5 * G);
         else (q[0] += n * 5 * G), (q[1] += n * 7 * G), (q[2] += n * 3 * G);
+      }
+      // (cada dedo por sua vez: 0 = largou, 1 = a forma pedida)
+      if (o.fecha) {
+        const l = (pol ? FORMAS.larga.p : FORMAS.larga.d[i]).map((v) => v * G);
+        const k = lim(o.fecha[i], 0, 1);
+        for (let c = 0; c < 4; c++) q[c] = l[c] + (q[c] - l[c]) * k;
       }
       const onde = pol ? this.ang.p : this.ang.d[i];
       for (let c = 0; c < 4; c++) onde[c] = o.ja ? this.m[i * 4 + c].poe(q[c]) : this.m[i * 4 + c].passo(q[c], w, dt);
@@ -508,6 +571,8 @@ export class Pulso {
   lado = new Mola();
   giro = new Mola();
   cotovelo = new Mola(); // (o quanto o cotovelo rodou, para a mão não ter de se partir)
+  // (a referência da palma sai do plano do cotovelo; com o braço quase direito, ela girava mais depressa do que uma mão)
+  readonly memo = new Memoria(4, 0.45);
   readonly R = new THREE.Quaternion(); // o giro da mão no mundo, a contar da pose de ligação
   private liga: THREE.Matrix4;
   private q0: THREE.Quaternion;
@@ -540,7 +605,8 @@ export class Pulso {
     return out;
   }
   private A = [0, 0, 0];
-  passo(dt: number, natural: [number, number, number], pede: Pede | null, o: { ja: boolean; direto?: boolean; tronco: THREE.Vector3; escala: number }) {
+  passo(dt: number, natural: [number, number, number], pede: Pede | null, o: { ja: boolean; direto?: boolean; tronco: THREE.Vector3; escala: number; yaw: number }) {
+    (this.memo.dt = dt), (this.memo.yaw = o.yaw), (this.memo.novo = this.memo.novo || o.ja);
     _S.setFromMatrixPosition(this.braco.matrixWorld);
     _E.setFromMatrixPosition(this.ante.matrixWorld);
     _W.setFromMatrixPosition(this.h.pulso.matrixWorld);
@@ -570,6 +636,9 @@ export class Pulso {
       _W.setFromMatrixPosition(this.h.pulso.matrixWorld);
     }
     this.eixos(_E);
+    this.memo.passo(_t, _F);
+    if (this.h.sinal > 0) _p0.crossVectors(_t, _F);
+    else _p0.crossVectors(_F, _t);
     // ── os três ângulos ──
     const A = this.A;
     if (pede && k > 0) {

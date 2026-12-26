@@ -1,0 +1,15 @@
+import fs from 'fs';
+const R='/home/user/dungeon-depths/apps/sentenca/src/';
+const LEX=JSON.parse(fs.readFileSync(R+'story/lexicon.json','utf8'));
+const M=await import(R+'scene/paredeMedidas.js'); const G=await import(R+'scene/gizPontos.js');
+console.log(Object.keys(M),Object.keys(G)); const {s:S,f:F}=M.CASA7;
+const le=(a,b)=>{const r=M.leCasa7(a,b); return typeof r==="object"?JSON.stringify(r):r};
+const t=(n,g)=>{ let r; try{ r=le(G.desenhar({F:'',l:[],p:[],...g},S,F),LEX);}catch(e){r='ERRO '+e.message} console.log(n,JSON.stringify(r)?.slice(0,120)); };
+t('conf linha+ponto',{l:[[3,5]],p:[4]}); t('conf 3 pontos',{l:[[3,5]],p:[3,4,5]}); t('nao',{l:[[1,7],[2,6]]}); t('denovo',{l:[[0,2],[2,6],[6,8]]}); t('ir',{l:[[1,3],[1,5],[1,7]]});
+t('dado',{F:'full',p:[0,2,4,6,8]}); t('sala',{F:'full',l:[[0,2],[0,6],[2,8],[6,8]]});
+for(const p of [[2,5],[1,4],[0,3],[4,7],[5,8],[3,6],[0,1]]) t('muitos '+p,{p});
+const toques=(n,ts)=>{let q={linhas:[],pontos:[],lados:[],de:-1};for(const i of ts)(q=M.toca(q,typeof i==="string"?9+M.LADOS.indexOf(i):i));console.log('painel',n,JSON.stringify(q),le(M.traca(q),LEX));};
+toques('nao',[1,7,2,6]);toques('denovo',[0,2,2,6,6,8]);toques('conf',[3,5,4,4]);toques('ir',[1,3,1,5,1,7]);toques('dado',['T','R','B','L',0,0,2,2,4,4,6,6,8,8]);toques('sala',['T','R','B','L',0,2,2,8,8,6,6,0]);toques('muitos',[2,2,5,5]);toques('muitos14',[1,1,4,4]);
+console.log('---'); toques('nao 2,6,6?',[2,6,7,1]); toques('nao 1 7 7 7 2 6',[1,7,7,7,2,6]);
+console.log('=== certas'); toques('conf',[3,5,5,4,4]); toques('nao',[1,7,7,2,6]); toques('nao2',[2,6,6,1,7]); toques('denovo',[0,2,6,8]); toques('ir',[3,1,5,5,1,7]); toques('ir2',[3,1,7,7,1,5]);
+toques('dado',['T','R','B','L',0,0,2,2,4,4,6,6,8,8]); toques('sala',['T','R','B','L',0,2,8,6,0]); toques('muitos',[2,2,5,5]);

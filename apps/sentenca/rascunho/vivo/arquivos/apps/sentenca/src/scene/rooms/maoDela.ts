@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { fazGiz } from '../finais/base';
 import { makeScribeRig } from '../scribeRig';
+import { VIRA } from '../scribeMao';
 import type { ScribePose } from '../scribe';
 import type { MaoDela } from './paredeCena';
 
@@ -13,7 +14,7 @@ export const BEIRAL = 0.05; // (m) o que a mureta sai da parede: fino, para o br
 const LADO = 0.42; // (m) debruçada, o corpo fica à direita do que a mão procura: vê-se a cara, o braço e a mão
 const ALCANCE = 1.4; // (m, do chão dele) o mais baixo a que o giz chega na mão dela
 const PASSO = { corre: 5.6, anda: 0.7 }; // (m/s)
-const PEGA = { a: 0.652, e: 0.044 }; // onde o giz passa, dentro do punho (ao longo do braço e para a palma, na pose de ligação); o pulso está a 0,535
+const PEGA = { a: 0.654, e: 0.049 }; // onde o giz passa, dentro do punho (ao longo do braço e para a palma, na pose de ligação); o pulso está a 0,535
 const PULSO = 0.535;
 const LUVA = { luz: [3.1, 2.75, 3.7] as const, propria: 1.0, tinta: 0xe2d6ff }; // (puxada para o roxo dela: em cinza, perdia-se na pedra)
 const GIZ = new THREE.Vector3(0.8, -0.16, 0.58).normalize(); // do bico (na pedra) para fora
@@ -92,13 +93,14 @@ function claraALuva(m: THREE.SkinnedMesh) {
 
 export function elaNaMureta(grupo: THREE.Group, L: LugarDela) {
   const PISO = L.topo - CINTURA;
-  const r = makeScribeRig({ fog: false, dedos: true });
+  const r = makeScribeRig({ fog: false });
   r.setKey?.(true);
   r.group.position.set(L.x, PISO, L.z - RECUO);
   grupo.add(r.group);
   const semCaixa = (o: THREE.Object3D) => ((o.userData.noCollide = o.userData.noPlan = true), o);
   // o giz dela: na mão, parado; quando a mão desce, fica pousado na mureta, e espera
   const giz = semCaixa(fazGiz());
+  giz.children[0].scale.set(0.72, 1, 0.72); // (3 cm: cabe entre três dedos)
   grupo.add(giz);
   // o giz dele, na mão dela
   const dele = new THREE.Group();
@@ -308,6 +310,9 @@ export function elaNaMureta(grupo: THREE.Group, L: LugarDela) {
     r.group.updateMatrixWorld(true);
     const dir = (v: THREE.Vector3): [number, number, number] => [v.x * Math.cos(giro) - v.z * Math.sin(giro), v.y, v.x * Math.sin(giro) + v.z * Math.cos(giro)];
     pulso.sub(P);
+    // (o giz dele atravessa o punho: um ponto dele, a contar da âncora da mão)
+    const [dl, el, ll] = [dir(d), dir(e), dir(lado)];
+    const noPunho = (s: number): [number, number, number] => [0, 1, 2].map((i) => dl[i] * (PEGA.a - PULSO - 0.086) + el[i] * PEGA.e + ll[i] * s - (i === 1 ? 0.055 : 0)) as [number, number, number];
     const apoio = lim((0.61 * desce - 0.1) / 0.5, 0, 1);
     const pose: ScribePose = {
       walk: Math.abs(vel) > 0.25 ? Math.abs(vel) * (1 - desce) : 0,
@@ -328,7 +333,13 @@ export function elaNaMureta(grupo: THREE.Group, L: LugarDela) {
       holdAt: dir(pulso),
       cotovelo: [-0.55, 0.85, 1.2],
       punho: { dedos: dir(d), palma: dir(e), peso: passa(b, 0.25, 0.8) },
-      cadaDedo: dedos.map((x, i) => mix(i === 4 ? 0.75 : 0.85, x, passa(b, 0.1, 0.4))),
+      // (os dedos fecham-se em volta do giz dele, um a um, até lhe tocarem; fora da pedra, a mão segura o dela)
+      maos: {
+        D:
+          b > 0.02
+            ? { forma: 'solta', fecha: dedos, leva: { haste: [noPunho(-0.2), noPunho(0.2)], raio: 0.019 } }
+            : { forma: 'gizGrosso', vira: { ...VIRA.giz, peso: 1 } },
+      },
       direto: true,
     };
     r.animate(Math.max(1e-4, dt), t, pose);
@@ -356,16 +367,16 @@ export function elaNaMureta(grupo: THREE.Group, L: LugarDela) {
       dele.position.copy(q).addScaledVector(lado, -NO_PUNHO);
       dele.quaternion.setFromUnitVectors(q2.set(0, 1, 0), lado);
     }
-    r.hand.updateWorldMatrix(true, false);
-    q.copy(grupo.worldToLocal(r.hand.getWorldPosition(q2)));
-    q.x -= 0.02;
-    q.y += 0.05;
-    q.z += 0.07;
+    // (o dela, na pinça)
+    r.giz!.updateWorldMatrix(true, false);
+    q.copy(grupo.worldToLocal(r.giz!.localToWorld(q2.set(0, -0.03, 0))));
     const pousa = passa(Math.max(desce, chama !== null ? Math.min(1, Math.abs(vel)) : 0), 0.05, 0.3);
     if (pousa <= 0) pousado.set(q.x, L.topo + 0.015, L.z - 0.09);
     giz.position.copy(q).lerp(pousado, pousa);
-    giz.rotation.set(mix(0.5, 0, pousa), 0.3 * pousa, mix(0.45, Math.PI / 2, pousa));
+    giz.quaternion.copy(r.giz!.getWorldQuaternion(quat)).premultiply(grupo.getWorldQuaternion(qg).invert()).slerp(DEITADO, pousa);
   }
+  const qg = new THREE.Quaternion();
+  const DEITADO = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0.3, Math.PI / 2));
   const pousado = V(L.x - 0.2, L.topo + 0.015, L.z - 0.09);
 
   const mede = () => {

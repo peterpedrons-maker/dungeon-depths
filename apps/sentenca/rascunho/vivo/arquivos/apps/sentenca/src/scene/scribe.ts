@@ -12,11 +12,15 @@
 
 import * as THREE from 'three';
 
-import type { Forma, Toque } from './scribeMao';
+import type { Forma, Toque, Vira } from './scribeMao';
 
 export interface Gesto {
   forma: Forma;
   toca?: Toque[]; // (no mundo) o que ela segura, ou em que pousa: os dedos fecham até lhe tocarem, e não passam
+  // (a direita) o que vai com ela, a contar da âncora `hand`: um cubo (o meio dele, o giro nas coordenadas dele, e a metade do lado) ou uma haste
+  leva?: { p: [number, number, number]; q?: THREE.Quaternion; meio: number } | { haste: [[number, number, number], [number, number, number]]; raio: number };
+  fecha?: number[]; // 0..1, do indicador ao mindinho e o polegar: quanto cada um já fechou
+  vira?: Vira; // para onde apontam os dedos e olha a palma (local); scribeMao.ts, `contraPedra`
 }
 export interface ScribePose {
   walk?: number; // velocidade de caminhada (m/s); 0 = parado
@@ -49,8 +53,8 @@ export interface ScribePose {
   espalma?: boolean; // a mão esquerda pousada fica deitada na pedra (sem isto, os dedos seguem o antebraço, para baixo)
   direto?: boolean; // o pulso, a dobra e o passo vão ao que se pede sem atraso (quem chama já os leva macios)
   cotovelo?: [number, number, number]; // com `hold`: para que lado o cotovelo dobra (um ponto, local)
+  giz?: boolean; // o toco de giz na pinça da mão direita (a escrever, `write`, ele está lá sem se pedir)
   maos?: { D?: Gesto; E?: Gesto }; // o que cada mão faz com os dedos (scribeMao.ts); sem isto, sai do `grip`, do `open`, do `write`, do `palma` e do `rest`
-  cadaDedo?: number[]; // 0..1, do indicador ao mindinho e o polegar (só com `dedos` no corpo)
   colo?: Colo; // (só o sentado do Sofá, cap. 5: sem isto, tudo como sempre)
 }
 

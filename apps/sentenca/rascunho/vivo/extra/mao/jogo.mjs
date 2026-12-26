@@ -13,14 +13,15 @@ await p.waitForTimeout(3000); await p.evaluate(() => window.__mdd.noHud?.(true))
 await p.evaluate(async () => {
   const R = await import('/src/scene/scribeRig.ts'); const F = await import('/src/scene/finais/base.ts'); const THREE = await import('/node_modules/.vite/deps/three.js').catch(() => null);
   const T = window.__mdd.three(); const r = R.makeScribeRig({}); await r.ready; r.setKey?.(false); r.setAlpha?.(1);
-  const dado = F.fazDado({}); const giz = F.fazGiz(); const g = new T.scene.constructor(); g.add(r.group, dado.g, giz); T.scene.add(g); r.group.scale.setScalar(0.92);
-  window.__m = { r, dado, giz, g, T, V: r.group.position.constructor, novo: !!r.giz, on: false, pose: {}, t: 0, tipo: '' };
+  const dado = F.fazDado({}); const giz = F.fazGiz(0.13); giz.traverse((o) => o.isMesh && (o.scale.x *= 0.6, o.scale.z *= 0.6)); const { mureta } = { mureta: null }; const g = new T.scene.constructor(); g.add(r.group, dado.g, giz); T.scene.add(g); r.group.scale.setScalar(0.92);
+  const Caixa = await import('/node_modules/three/build/three.module.js'); const laje = new (dado.g.children[0].children[0].constructor)(new Caixa.BoxGeometry(1.5, 0.12, 0.5), new Caixa.MeshLambertMaterial({ color: 0x6d6a70 })); laje.receiveShadow = true; g.add(laje);
+  window.__m = { laje, r, dado, giz, g, T, V: r.group.position.constructor, novo: !!r.giz, on: false, pose: {}, t: 0, tipo: '' };
   const M = window.__m; const orig = T.renderer.render;
   M.quadro = (dt) => {
     M.t += dt; const { V } = M; const pose = { ...M.pose }; r.group.updateMatrixWorld(true);
-    dado.g.visible = giz.visible = false;
+    dado.g.visible = giz.visible = laje.visible = false; if (M.tipo === 'mesa') { laje.visible = true; laje.position.set(0.1, 0, 0.26 + 0.25).multiplyScalar(0.92).applyAxisAngle(new V(0, 1, 0), M.yaw).add(r.group.position); laje.position.y = M.mesaY - 0.06; laje.rotation.y = M.yaw; }
     const h = r.hand.getWorldPosition(new V());
-    if (/dado/.test(M.tipo)) { dado.g.visible = true; dado.g.scale.setScalar(0.11); dado.g.rotation.set(0, M.yaw + (M.tipo === 'dadoCima' ? 0.35 : 0.12), 0); dado.g.position.set(h.x, h.y + (M.tipo === 'dadoCima' ? 0.022 : -0.126), h.z); dado.g.updateMatrixWorld(true); }
+    if (/dado/.test(M.tipo)) { dado.g.visible = true; dado.g.scale.setScalar(0.11); dado.g.rotation.set(0, M.yaw + (M.tipo === 'dadoCima' ? 0.35 : 0.12), 0); dado.g.position.set(h.x, h.y + (M.tipo === 'dadoCima' ? 0.027 : -0.131), h.z); dado.g.updateMatrixWorld(true); }
     if (M.novo) { const maos = {}; if (/dado/.test(M.tipo)) maos.D = { forma: M.tipo === 'dado' ? 'dado' : 'palma', toca: [{ caixa: dado.g.matrixWorld, meio: 0.055 }] }; if (M.tipo === 'giz') maos.D = { forma: 'giz' }; if (M.tipo === 'aponta') maos.D = { forma: 'aponta' }; if (M.tipo === 'palma') maos.D = { forma: 'palma' };
       if (M.tipo === 'mesa') maos.E = { forma: 'pousada', toca: [{ normal: new V(0, 1, 0), ponto: new V(0, M.mesaY, 0) }] }; pose.maos = maos; }
     r.animate(dt, M.t, pose); r.group.updateMatrixWorld(true);

@@ -22,8 +22,8 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 import { makeScribe, type Scribe, type ScribePose } from './scribe';
 import { ClothSim } from './scribeCloth';
 import { Pano, type CorpoDoPano } from './scribePano';
-import { Dedos, FORMAS, PINCA, poeMaos, Pulso, type Angulos, type Pede } from './scribeMao';
-import { doisOssos, Folego, giraMundo, giroMundo, Mola, Mola3, Passos, PE_X, PE_Z, Piscada, poeGiro, ruido, suave, volta } from './scribeMotion';
+import { contraPedra, Dedos, FORMAS, PINCA, PINCA_G, poeMaos, Pulso, type Angulos, type Pede } from './scribeMao';
+import { doisOssos, Vira, Folego, giraMundo, giroMundo, Mola, Mola3, Passos, PE_X, PE_Z, Piscada, poeGiro, ruido, suave, volta } from './scribeMotion';
 
 // O PANO DESENHADO (`tools/escrivao_feitura.py`): no alfa da textura vai a inclinação de cada dobra (0 = buraco da barra puída): a luz pega um lado
 // dela e larga o outro. A LUZ DE RECORTE: um fio frio na beira do pano, mais em cima, para o vulto não se fundir ao escuro (some no preto do
@@ -129,7 +129,7 @@ const pano = (sh: THREE.WebGLProgramParametersWithUniforms, some: THREE.IUniform
   sh.fragmentShader = sh.fragmentShader
     .replace('#include <common>', `#include <common>\n${PANO_PARS}`)
     .replace('#include <map_fragment>', `#include <map_fragment>\n${PANO_MAPA}`)
-    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance *= 1.0 + vEsMao;')
+    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance *= (1.0 + vEsMao) * (abs(vEsMao) > 0.001 ? 1.9 : 1.0);')
     .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${PANO_NORMAL}`)
     .replace('#include <opaque_fragment>', `${PANO_LUZ}\n#include <opaque_fragment>`);
 };
@@ -253,6 +253,16 @@ function stillClip(src: THREE.AnimationClip, t: number, name: string) {
 let pisaEsq = -1;
 
 const mix = THREE.MathUtils.lerp;
+const TOCO_G = new THREE.CylinderGeometry(0.0095, 0.0105, 0.085, 6).translate(0, -0.012, 0);
+// (o que as mãos tocam, reaproveitado a cada quadro)
+const FORA_L = new THREE.Vector3();
+const BEIRA_L = new THREE.Vector3();
+const TOCA_L: { normal: THREE.Vector3; ponto: THREE.Vector3; beira?: THREE.Vector3; fora?: THREE.Vector3 } = { normal: new THREE.Vector3(0, 1, 0), ponto: new THREE.Vector3() };
+const TOCAS_L = [TOCA_L];
+const TOCA_C = { caixa: new THREE.Matrix4(), meio: 0.1 };
+const TOCAS_C = [TOCA_C];
+const TOCA_H = { haste: [new THREE.Vector3(), new THREE.Vector3()] as [THREE.Vector3, THREE.Vector3], raio: 0.02 };
+const TOCAS_H = [TOCA_H];
 const _v1 = new THREE.Vector3();
 const _v2 = new THREE.Vector3();
 const _v3 = new THREE.Vector3();
@@ -284,7 +294,7 @@ interface MaoOsso {
 
 // `wind`: brisa nos lugares abertos (0 a 1), mexe a roupa mesmo parado
 // `colo`: para as cenas que passam `pose.colo` (o Sofá, cap. 5): a luz no colo e a sombra do joelho para baixo
-export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean; dedos?: boolean } = {}): Scribe & { ready: Promise<boolean>; pousos?: () => number; pernas?: () => [THREE.Vector3, THREE.Vector3, number][]; tecido?: () => Pano | null; maoLivre?: () => number } {
+export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean } = {}): Scribe & { ready: Promise<boolean>; pousos?: () => number; pernas?: () => [THREE.Vector3, THREE.Vector3, number][]; tecido?: () => Pano | null; maoLivre?: () => number } {
   const fallback = makeScribe();
   // (personagem: a conferência de colisão não o mede como objeto; cada sala põe a caixa dele onde ele está, DESIGN.md §124)
   fallback.group.userData.noCollide = true;
@@ -297,6 +307,10 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean;
   const hand = new THREE.Group();
   const head = new THREE.Group();
   const giz = new THREE.Group();
+  // o toco com que ele escreve (some quando a mão não escreve; as cenas que têm o seu giz não o pedem)
+  const toco = new THREE.Mesh(TOCO_G, new THREE.MeshLambertMaterial({ color: 0xe9e6dc, emissive: 0x5a5a5e }));
+  toco.visible = false;
+  toco.userData.noCollide = toco.userData.noPlan = true;
   fallback.hand.add(hand);
   fallback.head.add(head);
   // O CORPO, dentro do grupo que a cena move: atrasa e assenta (a inércia); os pés e as mãos que tocam alguma coisa não dependem dele
@@ -367,6 +381,8 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean;
   const foraM = [new Mola3(), new Mola3()]; // o quanto cada mão sai de dentro da roupa
   const maoD = new Mola3(); // onde o pulso direito está indo (`writeAt`, `holdAt`)
   const maoE = new Mola3(); // e o esquerdo (`restAt`, a borda)
+  const viraE = new Vira(); // para que lado cada cotovelo dobra, com memória
+  const viraD = new Vira();
   const passos = new Passos();
   const folego = new Folego();
   const pisca = new Piscada();
@@ -376,7 +392,6 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean;
   let scrib = 0;
   let voltaT = 0;
   let chegou = 0; // há quantos quadros ele está aqui (0: acabou de aparecer, ou a cena o trocou de lugar)
-  let pediu = false; // (`assenta`: só quem o chama tem as mãos já no sítio no 1º quadro; nas outras cenas, tudo como sempre)
   let gx0 = 0;
   let gz0 = 0;
   let gyaw0 = 0;
@@ -521,6 +536,7 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean;
     head.scale.set(1 / hs.x, 1 / hs.y, 1 / hs.z);
     head.quaternion.copy(hq);
     // a âncora do dado: no grupo, reposta a cada quadro em cima da palma (o dado fica sempre de pé, apoiado nela)
+    giz.add(toco);
     group.add(hand, giz);
     hand.position.set(0, 1, 0);
     hand.rotation.set(0, 0, 0);
@@ -593,7 +609,18 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean;
     }
   };
 
+  let aquece = false;
   const animate = (dt: number, t: number, pose: ScribePose) => {
+    anima(dt, t, pose);
+    // a aparecer (ou a mudar de lugar): a roupa e a mão empurram-se uma à outra até se acomodarem, em meia dúzia de quadros. Isso passa-se antes de alguém ver
+    if (rig?.pano && chegou === 1 && group.visible && CLOTH && !aquece) {
+      aquece = true;
+      const quieta = { ...pose, walk: 0 };
+      for (let i = 0; i < 12; i++) anima(1 / 60, t, quieta);
+      aquece = false;
+    }
+  };
+  const anima = (dt: number, t: number, pose: ScribePose) => {
     if (!rig) {
       fallback.animate(dt, t, pose);
       return;
@@ -746,7 +773,11 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean;
     }
     // os braços balançam ao contrário dos pés: a mão esquerda com o pé direito
     const vaiPe = THREE.MathUtils.clamp((((pR.x - pL.x) * S + (pR.z - pL.z) * C) / sc / 0.55) * wW, -1, 1);
+    // a pedra em que a mão esquerda pousa (a mureta, a mesa): sem `restAt`, ou com a mão deitada nela
+    const laje = pose.ledgeY ?? 0.86;
+    const pousaE = !pose.restAt || !!pose.espalma;
     const PE = rig.maos.L.pede;
+    for (const v of [viraE, viraD]) (v.dt = dt), (v.yaw = gyaw), (v.novo = v.novo || chegou === 1 || !!pose.direto);
     const PD = rig.maos.R.pede;
     PE.peso = PD.peso = 0;
     // a mão ESQUERDA: junto do corpo, ou pousada na borda à frente, no joelho, no dado (rest)
@@ -757,13 +788,14 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean;
       if (w > 0.002) {
         if (pose.restAt) _v2.set(pose.restAt[0], pose.restAt[1], pose.restAt[2]);
         else _v2.set(0.22, pose.ledgeY ?? 0.86, (pose.press ?? 0.12) + 0.14);
-        if (w < 0.02 || (pediu && chegou === 1)) maoE.poe(_v2);
+        if (pousaE) _v2.y = Math.max(_v2.y, laje + 0.029); // (a palma por cima da pedra: a mão tem a sua grossura)
+        if (w < 0.02 || chegou === 1) maoE.poe(_v2); // (a aparecer já com a mão pousada, ela nasce lá)
         _v2.copy(maoE.passo(_v2, 11, dt));
         noMundo(_v2);
         _v1.lerp(_v2, w);
         _v3.lerp(noMundo(_v4.set(0.9, 0.6, -0.3)), w);
       }
-      doisOssos(b.LeftArm, b.LeftForeArm, b.LeftHand, _v1, _v3, 1);
+      doisOssos(b.LeftArm, b.LeftForeArm, b.LeftHand, _v1, _v3, 1, viraE);
       if (w > 0.01) {
         // (pousada: a palma para baixo, os dedos para a frente)
         _v1.setFromMatrixPosition(rig.maos.L.mao.matrixWorld).sub(_v2.setFromMatrixPosition(rig.maos.L.cot.matrixWorld)).normalize();
@@ -803,7 +835,7 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean;
         _v4.set(q ? q[0] : -0.15, q ? q[1] : 1.05, q ? q[2] : 1.0);
         _v2.lerp(_v4, k);
         if (Math.max(wr, h) < 0.02) maoD.poe(_v2);
-        if (pose.direto || (pediu && chegou === 1)) maoD.poe(_v2);
+        if (pose.direto || chegou === 1) maoD.poe(_v2);
         else _v2.copy(maoD.passo(_v2, 11, dt));
         // ESCREVER (DESIGN.md §114): risca curto, vai e volta; levanta o giz de vez em quando, respira, e volta a riscar
         const ritmo = suave(1.35 + 1.6 * Math.sin(t * 0.9) + 0.5 * ruido(t * 0.7, 61));
@@ -822,7 +854,7 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean;
         _v3.lerp(_v4, m);
         w = 1 - (1 - w) * (1 - w2);
       }
-      doisOssos(b.RightArm, b.RightForeArm, b.RightHand, _v1, _v3, w);
+      doisOssos(b.RightArm, b.RightForeArm, b.RightHand, _v1, _v3, w, viraD);
     }
     // AS MÃOS: para onde a cena as quer viradas. A palma para cima quando ele oferece ou segura o dado (`palma`; o `reach` sempre a mostra); `punho` = o que a cena disser. O pulso e os dedos
     // resolvem-se no fim, com o braço já no sítio dele (scribeMao.ts)
@@ -835,6 +867,22 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean;
       PD.palma.set(0, 1, 0).addScaledVector(PD.dedos, 0.12);
       PD.peso = mostra;
     }
+    const vira = (P: Pede, o: { dedos: [number, number, number]; palma: [number, number, number]; peso: number }, k = 1) => {
+      giroMundo(group, _q4);
+      _v1.fromArray(o.dedos).applyQuaternion(_q4).normalize();
+      _v2.fromArray(o.palma).applyQuaternion(_q4).normalize();
+      const w = o.peso * k;
+      if (w < 0.002) return;
+      // (duas vontades: a que pesa mais leva a maior parte)
+      const u = P.peso > 0.002 ? w / (w + P.peso * (1 - w)) : 1;
+      P.dedos.lerp(_v1, u).normalize();
+      P.palma.lerp(_v2, u).normalize();
+      P.peso = 1 - (1 - P.peso) * (1 - w);
+    };
+    // a escrever: o bico do giz para a pedra em frente; na mesa, para baixo
+    if (M.write.x > 0.003) vira(PD, contraPedra([0, 0, 1], 'giz', 1 - suave(((pose.writeAt?.[1] ?? 1.36) - 0.98) / 0.24)), M.write.x * (1 - M.hold.x));
+    if (pose.maos?.D?.vira) vira(PD, pose.maos.D.vira);
+    if (pose.maos?.E?.vira) vira(PE, pose.maos.E.vira);
     if (pose.punho) {
       giroMundo(group, _q4);
       PD.dedos.fromArray(pose.punho.dedos).applyQuaternion(_q4).normalize();
@@ -863,22 +911,14 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean;
     {
       _v4.setFromMatrixPosition(b.Spine1.matrixWorld);
       const ja = chegou <= 1;
-      const G2 = pose.maos;
       for (const l of ['L', 'R'] as const) {
         const H = rig.maos[l];
         const sem = l === 'L' ? 0 : 9;
         // (pendurado, o cotovelo abre para fora: a mão compensa, e a palma fica para a coxa)
         _v1.setFromMatrixPosition(H.cot.matrixWorld).sub(_v2.setFromMatrixPosition(H.mao.matrixWorld));
         const pende = suave((_v1.y / _v1.length() - 0.45) / 0.45);
-        const nat: [number, number, number] = [0.12 + 0.05 * ruido(t * 0.21, 71 + sem) * quieto + 0.1 * wW * vaiPe * (l === 'L' ? 1 : -1), -0.04 + 0.03 * ruido(t * 0.17, 75 + sem) * quieto, mix(-0.3, 1.15, pende) + 0.06 * ruido(t * 0.13, 77 + sem) * quieto];
-        H.pulso.passo(dt, nat, H.pede.peso > 0.002 ? H.pede : null, { ja, direto: pose.direto, tronco: _v4, escala: sc });
-        const gesto = l === 'L' ? G2?.E : G2?.D;
-        const abre = l === 'R' ? M.open.x : 0;
-        let A: Angulos;
-        if (gesto) A = FORMAS[gesto.forma];
-        else if (l === 'L') A = mistura(FORMAS.solta, FORMAS.pousada, M.rest.x);
-        else A = mistura(mistura(mistura(FORMAS.solta, FORMAS.palma, mostra), FORMAS.giz, Math.max(M.grip.x, M.write.x)), FORMAS.larga, abre);
-        H.dedos.passo(dt, t, A, { tocam: gesto?.toca, aberta: gesto?.forma === 'dado' ? FORMAS.abraca : undefined, R: H.pulso.R, esc: sc, ja, vivo: gesto && gesto.forma !== 'solta' ? 0.35 : 1 });
+        const nat: [number, number, number] = [0.12 + 0.05 * ruido(t * 0.21, 71 + sem) * quieto + 0.1 * wW * vaiPe * (l === 'L' ? 1 : -1), -0.04 + 0.03 * ruido(t * 0.17, 75 + sem) * quieto, mix(-0.3, 0.55, pende) + 0.06 * ruido(t * 0.13, 77 + sem) * quieto];
+        H.pulso.passo(dt, nat, H.pede.peso > 0.002 ? H.pede : null, { ja, direto: pose.direto, tronco: _v4, escala: sc, yaw: gyaw });
       }
     }
     // o dado: em cima da palma (o meio entre o pulso e a base dos dedos, um pouco acima)
@@ -886,15 +926,50 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean;
     hand.position.copy(group.worldToLocal(_v1));
     hand.position.y += 0.055;
     hand.updateMatrixWorld(true);
+    // os dedos: a forma do gesto, ou o que as quantidades da pose dizem; com alguma coisa na mão, fecham até lhe tocar
+    for (const l of ['L', 'R'] as const) {
+      const H = rig.maos[l];
+      const ja = chegou <= 1;
+      const gesto = l === 'L' ? pose.maos?.E : pose.maos?.D;
+      const abre = l === 'R' ? M.open.x : 0;
+      let toca = gesto?.toca;
+      let A: Angulos;
+      if (gesto) A = FORMAS[gesto.forma];
+      else if (l === 'L') A = mistura(FORMAS.solta, FORMAS.pousada, M.rest.x);
+      else A = mistura(mistura(mistura(FORMAS.solta, FORMAS.palma, mostra), FORMAS.giz, Math.max(M.grip.x, M.write.x)), FORMAS.larga, abre);
+      if (l === 'L' && !toca && pousaE && M.rest.x > 0.9) {
+        // (a laje, no mundo)
+        noMundo(TOCA_L.ponto.set(0, laje, 0));
+        if (pose.parapeito) (TOCA_L.fora = FORA_L.set(S, 0, C)), (TOCA_L.beira = noMundo(BEIRA_L.set(0, laje, pose.parapeito[1])));
+        else TOCA_L.fora = TOCA_L.beira = undefined;
+        toca = TOCAS_L;
+      }
+      if (gesto?.leva) {
+        const g = gesto.leva;
+        group.updateWorldMatrix(true, false);
+        if ('haste' in g) {
+          for (const i of [0, 1]) TOCA_H.haste[i].copy(hand.position).add(_v2.fromArray(g.haste[i])).applyMatrix4(group.matrixWorld);
+          TOCA_H.raio = g.raio * sc;
+          toca = TOCAS_H;
+        } else {
+          TOCA_C.meio = g.meio * sc;
+          TOCA_C.caixa.compose(_v1.copy(hand.position).add(_v2.fromArray(g.p)), g.q ?? _q1.identity(), _v3.set(1, 1, 1)).premultiply(group.matrixWorld);
+          toca = TOCAS_C;
+        }
+      }
+      H.dedos.passo(dt, t, A, { tocam: toca, aberta: gesto?.forma === 'dado' ? FORMAS.abraca : undefined, fecha: gesto?.fecha, R: H.pulso.R, esc: sc, ja, vivo: gesto && gesto.forma !== 'solta' ? 0.35 : 1 });
+    }
     // o giz, na pinça
     {
       const { D, E, G: Gv, pulso } = rig.maos.R.dedos.h;
       const no = (v: THREE.Vector3, o: THREE.Vector3) => o.set(0, 0, 0).addScaledVector(D, v.x).addScaledVector(E, v.y).addScaledVector(Gv, v.z).applyQuaternion(rig!.maos.R.pulso.R);
-      no(PINCA.em, _v1).multiplyScalar(sc).add(_v2.setFromMatrixPosition(pulso.matrixWorld));
+      const pinca = pose.maos?.D?.forma === 'gizGrosso' ? PINCA_G : PINCA;
+      no(pinca.em, _v1).multiplyScalar(sc).add(_v2.setFromMatrixPosition(pulso.matrixWorld));
       giz.position.copy(group.worldToLocal(_v1));
-      no(PINCA.bico, _v1).applyQuaternion(giroMundo(group, _q1).invert());
+      no(pinca.bico, _v1).applyQuaternion(giroMundo(group, _q1).invert());
       giz.quaternion.setFromUnitVectors(_v2.set(0, 1, 0), _v1);
       giz.updateMatrixWorld(true);
+      toco.visible = !!pose.giz || (pose.giz !== false && M.write.x > 0.25);
     }
     // A ROUPA: o bico do capuz (uma mola), e os panos, depois de tudo o que o corpo fez neste quadro
     if (group.visible && CLOTH) {
@@ -939,7 +1014,6 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean;
     animate,
     assenta() {
       chegou = 0;
-      pediu = true;
     },
     pousos: () => passos.pousos,
     tecido: () => rig?.pano ?? null,

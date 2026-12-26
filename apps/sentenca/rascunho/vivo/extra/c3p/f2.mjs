@@ -1,0 +1,21 @@
+import { createRequire } from 'node:module';
+import { execSync } from 'node:child_process';
+const { chromium } = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--mute-audio'] });
+const pg = await (await b.newContext({ viewport: { width: 800, height: 450 } })).newPage();
+await pg.goto('http://127.0.0.1:5321/?cap6=1&ir=escada3&titulo=0&splash=0&lang=pt&intro=0', { waitUntil: 'domcontentloaded', timeout: 180000 });
+await pg.waitForFunction(() => window.__mdd?.boot && window.__mdd.boot().mode === 'play' && window.__portoes, null, { timeout: 240000 });
+await pg.addStyleTag({ content: '.clicktoplay,.keyhints { display: none !important }' });
+await pg.waitForTimeout(9000);
+const f = async (n, x, z, feet, a, bb, c) => {
+  await pg.evaluate(([x, z, feet, a, b, c]) => { const M = window.__mdd; const alto = feet > 17.9; M.placeIn(alto ? 48 : 57, alto ? x - 17 : x, alto ? z - 44 : z, 0, 0, alto ? 0 : feet); const w = M.localToWorld(57, a, b, c), s = M.state(); M.look(Math.atan2(-(w[0] - s.x), -(w[2] - s.z)), Math.atan2(w[1] - 1.6 - s.y, Math.hypot(w[0] - s.x, w[2] - s.z))); M.noHud(true); }, [x, z, feet, a, bb, c]);
+  await pg.waitForTimeout(2500);
+  await pg.screenshot({ path: `${process.argv[2] ?? 'v'}_${n}.png` });
+};
+await f('ponte', -4.1, 1.5, 18, -4.2, 18.6, -0.1);
+await f('patamar', -4.6, -1.5, 18, -4.1, 18.6, -0.1);
+await f('desce', -4.5, -1.1, 18, -4.2, 17.2, -3.6);
+await f('meio', 4.7, -3.0, 2 + 0.2388 * 31, 4.0, 9, -6.5);
+await f('chao', 1.5, -6, 0, -4.5, 6, -1.0);
+await f('dentro', -4.4, -1.55, 2.96, -4.5, 3.1, -2.7);
+await b.close();
