@@ -34,6 +34,16 @@ async function abre({ gemas = [], marcos = [], toque = false, salvo = false, tit
   const cx = await browser.newContext(toque ? { viewport: { width: 640, height: 300 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 } : { viewport: FOTOS ? { width: 640, height: 360 } : { width: 320, height: 180 } });
   const page = await cx.newPage();
   page.on('pageerror', (e) => ok(false, 'erro na página: ' + e.message.slice(0, 200)));
+  // O RATO PRESO É IMITADO: com ele preso de verdade, o Chromium sem janela manda a si próprio movimentos de zero sem parar, e, enquanto a página está ocupada, eles amontoam-se até à morte
+  // dela (3 GB em 20 s, numa página VAZIA; não é do jogo). O jogo só vê o que o navegador lhe diz: o elemento preso, o aviso, e o `movementX/Y` de cada movimento
+  await page.addInitScript((fotos) => {
+    let preso = null;
+    if (!fotos && !localStorage.getItem('mdd-config-v1')) localStorage.setItem('mdd-config-v1', JSON.stringify({ quality: 'baixa', shadows: 'desligadas', pixel: 'grosso' })); // (a «Mínima» do menu: o teste não olha para a luz)
+    const muda = (e) => { if (e !== preso) (preso = e), setTimeout(() => document.dispatchEvent(new Event('pointerlockchange')), 0); };
+    Object.defineProperty(document, 'pointerLockElement', { get: () => preso, configurable: true });
+    HTMLElement.prototype.requestPointerLock = function () { return navigator.userActivation?.hasBeenActive ? (muda(this), Promise.resolve()) : Promise.reject(new DOMException('sem gesto', 'NotAllowedError')); };
+    document.exitPointerLock = () => muda(null);
+  }, !!FOTOS);
   if (salvo) await page.addInitScript(([meta, prog, diario]) => {
     const ler = Storage.prototype.getItem;
     const r = JSON.stringify(Object.fromEntries(Array.from({ length: 40 }, (_, k) => [`q${k}`, { tries: 1, ok: true, wait: false }])));
@@ -493,7 +503,9 @@ const CASOS = {
       const perdidos = Object.keys(antes.prog.flags).filter((k) => antes.prog.flags[k] && !depois.prog.flags[k]);
       ok(novos.join() === `fim${id}` && !perdidos.length, `${id}: nos marcos, só \`fim${id}\` é novo (${novos.join(', ')}${perdidos.length ? '; perdidos: ' + perdidos.join(', ') : ''})`);
       const muda = ['gems', 'rooms', 'pages', 'stamps', 'strokes'].filter((k) => JSON.stringify(antes.diario[k]) !== JSON.stringify(depois.diario[k]));
-      const metaMuda = ['roomName', 'gems', 'chapter', 'metade', 'face', 'fora', 'done', 'bonus'].filter((k) => JSON.stringify(antes.meta[k]) !== JSON.stringify(depois.meta[k]));
+      // (o 1º `antes` é o jogo salvo que este teste inventou, com o número da sala e a lista `bonus` por fazer: o jogo escreve-os ao salvar. Do 2º final em diante compara-se tudo)
+      const nu = (m, k) => JSON.stringify(k === 'roomName' ? m[k].replace(/^Sala \d+ · /, '') : m[k]);
+      const metaMuda = ['roomName', 'gems', 'chapter', 'metade', 'face', 'fora', 'done', ...(vistos.length > 1 ? ['bonus'] : [])].filter((k) => nu(antes.meta, k) !== nu(depois.meta, k));
       ok(!muda.length && !metaMuda.length, `${id}: o caderno, as gemas, a face e o lugar são os mesmos${muda.length || metaMuda.length ? ` (mudou: ${[...muda, ...metaMuda].map((k) => `${k} ${JSON.stringify(antes.meta[k] ?? antes.diario[k])?.slice(0, 80)} → ${JSON.stringify(depois.meta[k] ?? depois.diario[k])?.slice(0, 80)}`).join('; ')})` : ''}`);
     }
     await j.cx.close();

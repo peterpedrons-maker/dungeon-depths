@@ -316,9 +316,10 @@ export function elaNaMureta(grupo: THREE.Group, L: LugarDela) {
       tomba: desce * (0.55 + 0.17 * k),
       headYaw: mix(0.65 * yaw, -0.25, desce),
       headPitch: mix(baixo - 0.2, -0.3, desce),
-      rest: Math.abs(vel) > 1.2 ? 0 : 1,
-      // (a outra mão, deitada no alto da mureta, segura o peso: mais para o lado quanto mais ela se debruça; as medidas são as dos finais, em finais/lugares.ts)
-      restAt: [0.25 + 0.33 * apoio, CINTURA + 0.006 + 0.012 * apoio * apoio, 0.21 + 0.05 * apoio - (Math.abs(vel) > 1.2 ? 0.12 : 0)],
+      rest: 1,
+      // (a outra mão, deitada no alto da mureta, segura o peso: mais para o lado quanto mais ela se debruça; as medidas são as dos finais, em finais/lugares.ts. A correr, não baloiça ao lado
+      // do corpo, onde entraria na pedra: vai por cima dela, a rasar)
+      restAt: [0.25 + 0.33 * apoio, CINTURA + 0.006 + 0.012 * apoio * apoio + 0.05 * passa(Math.abs(vel), 0.4, 1.6), 0.21 + 0.05 * apoio],
       espalma: true,
       ledgeY: CINTURA,
       press: RECUO - 0.17,

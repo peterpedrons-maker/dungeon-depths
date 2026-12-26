@@ -43,7 +43,7 @@ import { type ScribePose } from './scribe';
 import { makeScribeRig, preloadScribeRig } from './scribeRig';
 import { makeGemScene } from './gemscene';
 
-import { BENCH, FOG, LAB, VITRINE } from './engine/constants';
+import { BENCH, FOG, LAB, VITRINE, METADES, mundo } from './engine/constants';
 import type { PalMix, PassageState, Slot, TitleAct } from './engine/kinds';
 import type { ChalkMode, SceneApi, SceneOptions, Tool } from './engine/api';
 export type { ChalkMode, SceneApi, SceneOptions, StickState, Tool } from './engine/api';
@@ -1391,6 +1391,13 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   };
 
   let chatFn: (key: string) => void = () => {};
+  // O MUNDO NASCE NA METADE DO JOGO SALVO (docs/cap6/peso.md, «Abrir o jogo salvo na metade de baixo»). O espaço ativo já se conhece aqui (escolher outro, ou um jogo novo,
+  // recarrega a página), e o fundo da tela inicial é o último lugar salvo: com um salvo da metade de baixo, a de cima não chega a ser montada. Sem a tela inicial nem o
+  // carregar de um espaço (os testes, os links `?ir=`) fica como era: a de cima primeiro
+  {
+    const m = (opts.title || opts.load) && !DEMO && !IR && !JUIZ && !BENCH ? saves.meta() : null;
+    mundo.metade = m?.metade === 1 && METADES[1].length > 0 && progress.has('intro') && progress.has('cap1') ? 1 : 0;
+  }
   buildWorld();
   scene.updateMatrixWorld(true); // (todas as salas com a posição certa uma vez; depois só as ativas: `updateWorld`)
   scene.matrixWorldAutoUpdate = false;
