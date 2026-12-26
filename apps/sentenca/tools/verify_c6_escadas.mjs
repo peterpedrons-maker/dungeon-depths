@@ -1,7 +1,7 @@
 // AS ESCADAS DA S11 «Pescoço Duro» E DA BOCA DO ABISMO (docs/cap6/puzzles.md §12.12), por simulação: o andar do motor (src/scene/engine/movement.ts: `move` e `vertical`) nos chãos,
 // nos muros e nas bordas da própria sala, a 60, 30 e 20 quadros, a passo e a correr. Se `move`, `vertical`, MAX_SPEED, SPRINT, PR ou DEGRAU mudarem lá, mude-os aqui (o verificador confere os números).
 // Falha: quem fica preso, quem cai (pousa) ao descer andando, quem dá um pulo ao subir, e a pedra que se vê a mais de um degrau do que se pisa.
-// PEDE SERVIDOR (de desenvolvimento). Uso: node tools/verify_c6_escadas.mjs [--url http://127.0.0.1:5321/] [--so lances|lajes1|lajes2|frente|solucao|buracos|boca]
+// PEDE SERVIDOR (de desenvolvimento). Uso: node tools/verify_c6_escadas.mjs [--url http://127.0.0.1:5321/] [--so lances|lajes1|lajes2|frente|solucao|buracos|boca|passos]
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
@@ -113,6 +113,7 @@ const abre = async (sala) => {
       let [vx, vz, vy, pousos, pulo, t] = [0, 0, 0, 0, 0, 0];
       M.placeIn(i, x, z, 0, 0, pes);
       R.clampPlayer?.(p0.set(x, 0, z));
+      let onde = '';
       const aqui = () => `${x.toFixed(2)}, ${z.toFixed(2)}, pés ${pes.toFixed(2)}`;
       for (const [a, c, quer, cai] of rota.slice(1)) {
         let [melhor, parado, chegou] = [1e9, 0, false];
@@ -147,7 +148,8 @@ const abre = async (sala) => {
                 const e = Math.hypot(x - qx, z - qz);
                 if (e < PR && e > 1e-6) [x, z] = [qx + ((x - qx) / e) * PR, qz + ((z - qz) / e) * PR];
               }
-            R.clampPlayer?.(p0.set(x, 0, z));
+            p0.set(x, 0, z); // (nem toda sala tem `clampPlayer`)
+            R.clampPlayer?.(p0);
             [x, z] = [p0.x, p0.z];
           }
           const g = R.groundY(x, z, pes);
@@ -158,7 +160,7 @@ const abre = async (sala) => {
           } else {
             vy -= 22 * dt;
             pes += vy * dt;
-            if (pes <= g) [pousos, pes, vy] = [pousos + 1, g, 0];
+            if (pes <= g) [pousos, pes, vy, onde] = [pousos + 1, g, 0, `${x.toFixed(3)}, ${z.toFixed(3)}, ${g.toFixed(2)}`];
           }
         }
         if (cai === 'barra') {
@@ -168,7 +170,7 @@ const abre = async (sala) => {
         if (!chegou) return { mal: `PRESO a caminho de ${a.toFixed(2)}, ${c.toFixed(2)}: ${aqui()}` };
         if (quer !== undefined && quer !== null && Math.abs(pes - quer) > 0.35) return { mal: `à altura errada (${quer.toFixed(2)}): ${aqui()}` };
         if (cai) pousos = antes;
-        else if (pousos > antes) return { mal: `CAIU a caminho de ${a.toFixed(2)}, ${c.toFixed(2)}: ${aqui()}` };
+        else if (pousos > antes) return { mal: `CAIU a caminho de ${a.toFixed(2)}, ${c.toFixed(2)}: ${aqui()} (pousou em ${onde})` };
       }
       return { pulo, t };
     };
@@ -229,7 +231,7 @@ const diz = (cs, out, livre) => {
     ok(!mal.length && (livre || pulo <= PULO) && !pedraMal, `${nome}: ${mal.length ? `${mal.length} mal; ${mal[0]}` : `${l.length * 6} andadas`}, o maior passo para cima ${(pulo * 100).toFixed(0)} cm${pd.length ? `; pedra-chão ${(menos * 100).toFixed(0)} a +${(mais * 100).toFixed(0)} cm${nada ? `, SEM PEDRA em ${nada} de ${n}` : ''}` : ''}`);
   }
 };
-if (SO !== 'boca') {
+if (SO !== 'boca' && SO !== 'passos') {
   const p = await abre('pescoco');
   for (const [g, cs] of Object.entries(casos)) {
     if (SO && SO !== g) continue;
@@ -290,6 +292,63 @@ if (!SO || SO === 'boca') {
     return { casas: visto.size, pts: pts.length, fora: pts.filter(([x, z]) => !visto.has(k(Math.round(x / G), Math.round(z / G)))) };
   });
   ok(o.casas > 500 && !o.fora.length, `do pé da escada alcançam-se ${o.casas} casas do lago, e os ${o.pts} pontos rasos da beira${o.fora.length ? `, menos ${o.fora.length}: ${o.fora.slice(0, 12).join(' · ')}` : ''}`);
+}
+// a s15: os degraus do patamar, a escada de vinte degraus (e o parapeito dela, sem falha: a 3ª garantia do puzzle), e os vinte lances que saem da parede depois do altar
+if (!SO || SO === 'passos') {
+  console.log('── s15, «Vinte Passos» ──');
+  const p = await abre('vintepassos');
+  const [E, D] = [0.6, 0.45].map((d) => [-d, 0, d]);
+  const vira = (l) => l.map((q) => [q[0], q[1], q[2]]).reverse();
+  const ida = (nome, rota, volta = `${nome}, a descer`) => [{ nome, rota }, { nome: volta, rota: vira(rota) }];
+  const cs = [
+    ...E.flatMap((d) => ida('do chão ao patamar', [[0.3 + d, -5, 0], [0.3 + d, -1.2, 1]])),
+    ...D.flatMap((d) => ida('a escada, da laje ao alto', [[0.6, -0.9 + d, 1], [6.4 + d, -0.9 + d, 2.75], [6.4 + d, -6.4, 4.5]])),
+    // (o parapeito: de cada passo da escada, para fora, de frente e de esguelha; e do alto)
+    ...[2.1, 2.6, 3.4, 4.2, 5.0, 5.35].flatMap((x) => [-0.8, 0, 0.8].filter((k) => x + k < 5.2 && x < 5.2).map((k) => ({ nome: 'o parapeito do 1º lance barra', rota: [[x, -0.9], [x + k, -3.6, null, 'barra']] }))),
+    ...[-2.4, -3, -3.9, -4.7, -5.6, -6.4].flatMap((z) => [-0.8, 0, 0.8].filter((k) => z + k < -2.35).map((k) => ({ nome: 'o parapeito do 2º lance barra', rota: [[6.4, z, 4], [4, z + k, null, 'barra']] }))),
+    ...[5.8, 6.4, 7].map((x) => ({ nome: 'o alto não dá para lado nenhum', rota: [[x, -6.3, 4.5], [x, -8.6, null, 'barra']] })),
+    ...[-0.4, 0, 0.4].map((d) => ({ nome: 'o arco entaipado não se passa', rota: [[0, -0.9 + d, 1], [-3, -0.9 + d, null, 'barra']] })),
+  ];
+  for (let i = 0; i < cs.length; i += 12) (cs.out ??= []).push(...(await p.evaluate((c) => window.__corre(c, []), cs.slice(i, i + 12))));
+  diz(cs, cs.out);
+  // A PORTA VÊ-SE DA ESCADA: a cada passo, a subir e a descer, os raios do olho às sete pedras (o centro e quatro cantos de cada uma)
+  const vs = await p.evaluate(async () => {
+    const THREE = await import('/@id/three');
+    const M = window.__mdd, R = M.three().rooms[M.state().room], G = R.group;
+    G.updateMatrixWorld(true);
+    const S = window.__c6vinte().SALA, P = S.pedras, FZ = S.muro.z[1] + P.fundo;
+    const vis = [];
+    G.traverseVisible((o) => o.isMesh && o.material.colorWrite !== false && !o.material.transparent && vis.push(o));
+    const ray = new THREE.Raycaster();
+    const L = [0, 1, 2, 3, 4, 5, 6].map((k) => (k < 4 ? [P.x + (k - 1.5) * P.passo, P.y[0]] : [P.x + (k - 5) * P.passo, P.y[1]]));
+    const pts = [];
+    for (let x = 0.9; x < 6.2; x += 0.3) pts.push([x, -0.95]);
+    for (let z = -0.95; z > -6.3; z -= 0.3) pts.push([6.4, z], [5.95, z]);
+    return pts.map(([x, z]) => {
+      const o = G.localToWorld(new THREE.Vector3(x, R.groundY(x, z, 3) + 1.6, z));
+      const n = L.map(([a, c]) => [[0, 0], [-0.25, -0.22], [0.25, -0.22], [-0.25, 0.22], [0.25, 0.22]].filter(([u, w]) => {
+        const d = G.localToWorld(new THREE.Vector3(a + u, c + w, FZ + 0.03)).sub(o);
+        ray.far = d.length() - 0.05;
+        ray.set(o, d.normalize());
+        return !ray.intersectObjects(vis, false).length;
+      }).length);
+      return { x, z, vistas: n.filter((q) => q >= 2).length, n: n.join('') };
+    });
+  });
+  const pior = vs.reduce((a, q) => (q.vistas < a.vistas ? q : a));
+  const cheias = vs.filter((q) => q.vistas >= 6).length;
+  ok(pior.vistas >= 3 && cheias >= vs.length * 0.75, `da escada, em ${vs.length} passos, a porta vê-se: seis ou sete pedras em ${cheias} deles; no pior, ${pior.vistas} (${pior.x.toFixed(1)}, ${pior.z.toFixed(1)}: ${pior.n})${cheias < vs.length * 0.75 ? ' · ' + vs.filter((q) => q.vistas < 6).map((q) => `${q.x.toFixed(2)},${q.z.toFixed(2)}:${q.n}`).join(' ') : ''}`);
+  await p.evaluate(() => { const M = window.__mdd; M.setFlag('cap6'); M.three().rooms[M.state().room].skip(); });
+  await p.waitForTimeout(3000);
+  const ls = [
+    ...D.flatMap((d) => ida('os vinte lances, do chão à fresta', [[-1.2, -9.95 + d, 0], [-6.48 + d * 0.8, -9.95 + d, 3], [-6.48 + d * 0.8, -15.25 + d * 0.8, 6], [6.5 + d * 0.8, -15.25 + d * 0.8, 15], [6.5 + d * 0.8, -13.5, 15]])),
+    ...[2.9, 3.8, 4.7].map((x) => ({ nome: 'por cima da porta da luz, a parede barra', rota: [[x, -15, 6 + ((x + 5.65) / 0.95) * 0.75], [x, -17.5, null, 'barra']] })),
+    ...D.flatMap((d) => ida('pela soleira da fresta', [[6.4, -13.5 + d, 15], [7.7, -13.5 + d, 15]])),
+  ];
+  const out = [];
+  for (let i = 0; i < ls.length; i += 3) out.push(...(await p.evaluate((c) => window.__corre(c, []), ls.slice(i, i + 3))));
+  diz(ls, out);
+  await p.close();
 }
 await b.close();
 ok(!erros.length, `sem erros no navegador ${erros.slice(0, 2).join(' | ')}`);

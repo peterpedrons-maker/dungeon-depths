@@ -54,8 +54,7 @@ Até aqui ele herdava o do 5, com água escorrendo e pingando. Agora: nenhuma á
 Casa não toca no capítulo 6.
 **A regra da música** (`SEM_MUSICA`, `ambience.ts`; `engine/ambience.ts`): toda sala do capítulo 6 e todo corredor que dá nela calam a música. Nenhuma sala precisa dizer nada.
 - **Entrar:** a música do abismo sai em uns 4 s, já no corredor do portão. **Voltar** ao abismo ou à cidade: uns 14 s de silêncio, e a música de lá começa uma frase nova.
-- **A exceção da s15:** a sala diz `ambience: { get semMusica() { return !altarAceso; } }`; quando der `false`, a música pode voltar. Ainda não há música composta para
-  esse momento: hoje tocaria a do capítulo 5.
+- **A s15 não é exceção:** a música do altar tem a sua faixa (§17), e a regra continua a calar a de sempre. O motor agora garante isso no capítulo 6 inteiro, mesmo que a sala diga `semMusica: false`.
 
 ## 7. Medidas (LUFS momentâneo máximo, sozinhos)
 Para comparar: a porta de sempre -10, um passo na pedra -28.
@@ -333,6 +332,114 @@ O ar parado: a s11 -61 no fundo, -43 no alto, -32 na boca aberta; a s12 -66, sem
 - **No celular,** a laje que tomba perde o grave: ficam o golpe e as pedrinhas. A folha que some é curta e baixa.
 - **O vento do alto** quase dobra quando a boca abre. É de propósito; se incomodar quem fica por ali, abaixar `naBoca`.
 
-## 16. Em aberto
-- **O tema do Escrivão na s14.** Na s8 ele não toca (decisão do Pedro). Ele não obedece à regra da música: se uma sala o chamar, toca, como nas salas 10 e 15 do capítulo 5. Decidir quando a s14 existir:
-  o tema de sempre, uma versão mais nua, ou nada.
+## 16. Salas 13 e 14 (26/12; falta o ouvido do Pedro)
+
+Nenhum arquivo novo. As misturas estão em `audioCap6.ts` (`c6folha`, `c6lajeFunda`, `c6maoDesce`, `c6encosta`, `c6dadoRecua`) e em `audio.ts` (`vozAr`); o ar, em `rooms/c6som.ts` (`arDaFolha`, `arDoLimiar`).
+
+**Sala 13, «Nem Ninguém»: o silêncio mais fundo do jogo**
+- **É um lugar, e não o som desligado.** Do ar fica um resto que quase não se ouve. O silêncio aparece pelo passo: quatro paredes lisas devolvem o passo do jogador, claro e repetido, e ele se ouve demais.
+  O passo é o de sempre, aprovado; muda só a volta dele (`quarto.passos`, novo, 12 aqui e 4 na s14; ausente = 1, e nenhuma outra sala mudou).
+- **A folha** é só papel saindo do chão, sem as notas de achado.
+- **A laje** desce em 1,4 s: a pedra lisa da s9 do capítulo 5, com o peso por baixo, e assenta. Sem corrente e sem o violoncelo das portas: a Casa não diz nada. O dado e o controle ficam quietos, e o jogo salva.
+- Nada soa sozinho nesta sala, nunca.
+
+**Sala 14, «Passo Curto»: a cena**
+- **O giz no ar** (`voz: 'ar'` na fala) é o do Sofá, com um pouco menos de corpo: não há parede embaixo. Só bate, nunca risca. A mão não para, nem antes da última marca.
+- **Os passos e o pano dele** são os de sempre: três passos em 1,9 m. **A mão que desce** é um pano, menor que a que se ergue.
+- **As costas na parede:** pano e um toque macio na pedra.
+- **O dado se encolhe:** um toque pequeno e surdo na mão, também quando se passa rente a ele.
+- Nenhum som da cena abre espaço na música (`abre`): o tema entraria baixo e subiria depois.
+
+| som (s13) | LUFS | som (s14) | LUFS |
+|---|---|---|---|
+| o passo do jogador | -28 | o giz no ar | -33 |
+| a folha | -33 | os passos dele | -32 |
+| a laje (a porta comum: -10) | -20 | a mão sobe / desce | -37 / -39 |
+| | | as costas na parede | -32 |
+| | | o dado se encolhe | -39 |
+
+**O tema do Escrivão na s14, medido** (`?tema14=1`; ele não foi mexido)
+- **Entra** quando a mão desce, sobe em 0,8 s, e a primeira nota do cravo cai 1,1 s depois do gesto, dentro dos 1,8 s.
+- **Sai** quando o jogador deixa a sala: uns 0,8 s depois começa a se desfazer, sem corte, e em 3 s já não se ouve. Até a s15 há silêncio.
+- **Toca uma vez só:** no jogo, quem saiu e voltou não o ouviu.
+- **Nenhum degrau de volume** ao entrar nem ao sair. No meio, dos 9 aos 11 s, o contrabaixo fica uns 6 dB mais baixo: é a composição de sempre. Aqui se nota mais, porque não há nada em volta.
+- **Ele cobre a cena:** fica uns 12 dB acima dos sons dela. O pano e as costas na parede somem, e dos três passos se ouve parte.
+- **Recomendação do sonoplasta: sem o tema.** Ele apaga justamente os passos que dão nome à sala, e gasta, pouco antes, a volta da música no altar da s15. O narrador recomenda com (`textos.md` §16.8). O Pedro decide.
+
+**O que pode estar fraco**
+- **No celular,** o pano, a mão que desce e o dado que se encolhe podem sumir.
+- **A volta dos passos na s13** é forte de propósito. Se parecer banheiro, baixar `passos` de 12 para 8 (`arDaFolha`).
+
+## 17. A música do último altar, «Voltou Igual» (s15; 26/12; aprovada pelo Pedro)
+> **A música do último altar APROVADA pelo Pedro (26/12, «A música está ótima!»): não mexer.**
+
+
+A primeira música em quinze salas. Nenhum arquivo novo. A peça está em `src/scene/music6.ts`; o gancho, em `audio.ts` (`musicaDoAltar`).
+
+**A ideia: a música faz o que a parede faz.** O altar não deu nada; a parede dá um caminho, e o caminho vai dar à sala 1.
+- **Volta ao tom do capítulo 1.** Cada capítulo desceu uma quinta (Lá, Ré, Sol, Dó, Fá). Aqui, Lá outra vez.
+- **A 1ª fileira é a nota do cartão,** o Lá mais grave. E a peça acaba nela, sozinha.
+- **A escada:** uma nota de harpa por fileira, sempre a subir, até o mi. As do acorde ficam a soar, como as fileiras que ficam de fora.
+- **A fresta alarga:** Fá maior com a sétima, claro e sem descanso, e o tema do jogo inteiro. Cantam a flauta e o violoncelo, juntos: na música do capítulo 5 eles se revezavam.
+- **Os degraus:** o chão sobe um grau por acorde. No capítulo 5 descia. As três notas que lá caíam aqui sobem.
+- **Voltou igual:** o tema volta duas vezes, com as mesmas notas; só o chão embaixo é outro. Na última, o violoncelo está sozinho.
+- **Não é vitória nem aviso:** sem cadência, sem tímpano, sem subir de volume; o último acorde é uma quinta vazia, nem maior nem menor.
+- **Não tocam os sinos nem a celesta,** que são do altar que dá, nem o cravo, que é do Escrivão.
+
+**O gancho (para a sala)**
+- `ctx.musicaDoAltar?.('fileira', i, n)`: no quadro em que a fileira `i` (de 0) de `n` sai. A nota toca nesse instante.
+- `ctx.musicaDoAltar?.('abre')`: uma vez, quando a fresta começa a alargar. O resto toca sozinho.
+- **De 12 a 20 fileiras:** com menos de vinte, a escada salta degraus e chega sempre ao mesmo mi. Não há relógio: fileiras mais depressa, mais devagar ou paradas não a desacertam.
+- **Quem carrega o jogo** com tudo aberto não a ouve: não chamar nada.
+- **Só soa no capítulo 6.** Quem sai dele a desfaz em uns 4 s. Acabada, fica o silêncio do capítulo; não repete.
+- **Volume:** é o da música, sempre o mesmo pela escada, pela sala 1 e pela porta da luz. O narrador pedia que baixasse na sala 1; deixei igual, para não haver queda sem motivo.
+
+**O altar, antes: não acrescentar nada.** Ficam os sons de pedra dos outros altares, iguais, e tira-se só o `altarGlow`. É por o resto ser igual que se ouve o que falta. O dado sai sem som próprio.
+
+**Medido:** −21 LUFS, um pouco acima da música do capítulo 1 (−23). Da última arcada até −50 dB, nunca cai mais de 3 dB em 0,25 s; some em uns 10 s. Da 1ª fileira ao fim, 1min45.
+
+**O que pode estar fraco**
+- **Ela quase não muda de volume:** o que cresce é a altura e quem canta. Se parecer pouco para a espera, dar mais flauta e cordas no Dó.
+- **No celular** some o Lá grave da 1ª fileira e do fim; fica a oitava de cima, na harpa e no violoncelo.
+- **As fileiras** ganharam som de pedra, embaixo da nota (§18).
+
+## 18. Sala 15, «Vinte Passos»: o puzzle (26/12; falta o ouvido do Pedro)
+> **Os sons da s15: o Pedro respondeu «Pode» (26/12) à pergunta dos sons e da gema juntos; vale como aprovação dos dois.**
+
+
+Nenhum arquivo novo. As misturas estão em `src/scene/audioCap6.ts`; quem as chama, `aPorta` e `arDosPassos` em `src/scene/rooms/c6som.ts`.
+
+**A troca na porta: duas alturas que se cruzam**
+- **Cada pedra que se move tem uma altura sua, sempre a mesma:** ESCURO a mais grave, depois FOGO, DIZER, TEMPO e SINO a mais aguda (326, 407, 506, 634 e 792 Hz, da mesma gravação).
+- **A porta diz as duas, da esquerda para a direita, como estavam antes de trocar.** Levantam-se juntas, correm, e assentam uma depois da outra (0,17 s).
+- **A mesma troca ao descer soa ao contrário** sem nenhuma conta especial: as pedras estão trocadas, e a ordem inverte-se sozinha.
+- **O arco diz antes as mesmas duas alturas,** perto e leves; a porta responde de longe, com peso. Quem está de costas na escada ouve de onde veio.
+- **Não é dica:** só diz quais pedras se moveram, e isso vê-se. Certa ou errada, soa igual.
+
+**O resto da fila**
+- **A pedra presa pelo Peso:** o arco fala igual; na porta, um baque só, surdo, sem as duas alturas. Não usa o som do erro.
+- **O arco às escuras** não fala: só um toque de pedra muito baixo, quase nada.
+- **O pulso do ENTÃO** é o de sempre. O arco entaipado fala quando ele chega.
+- **A laje** cede sempre igual, e o ambiente baixa enquanto a Casa ouve. Depois: nada, a porta, ou a recusa de sempre.
+- **A porta** desce para dentro do muro em 1,8 s: pedra lisa, o assento no chão, e o violoncelo de toda porta (`ctx.sfx('door', 'muro')`, com as reações de sempre).
+- **A lamparina** acende com o som de sempre, e a pedra escrita do arco estala ao aquecer.
+
+**Depois do altar:** cada fileira que sai é só um peso grave, 15 dB abaixo da nota dela; a fresta que alarga, uma pedra lisa e longe. Nenhum dos dois abaixa a música.
+
+**O lugar:** 23 m, seco, sem música. O teto devolve os sons 0,13 s depois. Pela fresta entra um fio de ar, que se ouve mais ao subir. De longe em longe um grão solta-se do alto, nunca com a Casa a ouvir.
+
+| som | LUFS | som | LUFS |
+|---|---|---|---|
+| a troca, ao pé da porta / do alto da escada | -16 / -19 | o arco fala | -34 |
+| a pedra presa | -18 | o arco às escuras | -47 |
+| a laje cede | -22 | a fileira / a nota dela | -37 / -23 |
+| a porta (a comum: -10) | -13 | a fresta alarga | -29 |
+
+**O que pode estar fraco**
+- **As pedras têm um pouco de nota.** Se parecer xilofone, baixar `maq_tecla` e subir `pousa` em `pedras_`.
+- **Duas alturas vizinhas** (DIZER e TEMPO) distinguem-se menos que as afastadas.
+- **No celular** a pedra presa e a laje perdem o corpo grave.
+- **O «resolvido» de sempre toca junto com a porta** e cobre parte da pedra lisa a descer. Os dois juntos chegam ao teto do volume por um instante, como na porta comum (e menos que nela).
+
+## 19. Em aberto
+- **O tema do Escrivão na s14:** fica sem (26/12). As duas faixas estão feitas (§16), se o Pedro mudar de ideia.

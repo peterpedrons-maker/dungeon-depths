@@ -108,6 +108,7 @@ export function createPost(cx: PostCtx) {
       tSnap: { value: cx.rtSnap.texture },
       uDis: { value: -1 },
       uAO: { value: 1 },
+      uLisa: { value: 0 }, // (Room.lisa: a pedra que se desenha com alfa 0 não recebe a sombra de contato nem o contorno)
       uTan: { value: new THREE.Vector2(1, 1) },
       tBack: { value: null as THREE.Texture | null },
       uBack: { value: 0 },
@@ -146,6 +147,7 @@ export function createPost(cx: PostCtx) {
       uniform float uFocus; // a distância (m) em que está o dado (o plano em foco)
       uniform sampler2D tSnap;
       uniform float uDis; // transição em pontilhado: < 0 desligada; 0..1 = quanto da imagem nova já apareceu
+      uniform float uLisa;
       uniform float uAO; // força da oclusão de ambiente (0 = desligada)
       uniform vec2 uTan; // tangente da metade do campo de visão (x, y): para voltar da tela à posição no espaço da câmera
       uniform float uShoulder;
@@ -277,7 +279,7 @@ export function createPost(cx: PostCtx) {
         if (uAO < -150.0) { vec3 P = viewP(vUv); vec3 N = normalize(cross(viewP(vUv + vec2(o.x, 0.0)) - P, viewP(vUv + vec2(0.0, o.y)) - P)); gl_FragColor = vec4(N * 0.5 + 0.5, 1.0); return; }
         if (uAO < -50.0) { gl_FragColor = vec4(vec3(fract(linZ(vUv))), 1.0); return; }
         if (uAO < 0.0) { gl_FragColor = vec4(vec3(ambientOccK(vUv, o, -uAO)), 1.0); return; }
-        if (uAO > 0.0 && hud.a < 0.5 && uBlur < 0.01) {
+        if (uAO > 0.0 && hud.a < 0.5 && uBlur < 0.01 && !(uLisa > 0.5 && texture2D(tRoom, ruv).a < 0.02)) {
           // o que já está bem iluminado pela chama perto quase não escurece (a oclusão é da luz ambiente)
           float lum = dot(room, vec3(0.299, 0.587, 0.114));
           room *= mix(ambientOcc(vUv, o), 1.0, smoothstep(0.45, 1.6, lum));
@@ -304,6 +306,11 @@ export function createPost(cx: PostCtx) {
         float ly = invZ(vUv - vec2(0.0, o.y)) + invZ(vUv + vec2(0.0, o.y)) - 2.0 * ic;
         float edge = step(0.1 * ic + 0.025, max(lx, ly)) * (hud.a > 0.5 ? 1.0 : 1.0 - min(1.0, uBlur * 0.5 * coc));
         edge *= 1.0 - min(1.0, hzF * 1.4); // (dentro da névoa o contorno some junto: o que está longe vira silhueta macia, não desenho a traço)
+        if (uLisa > 0.5 && edge > 0.0 && hud.a < 0.5) {
+          // (Room.lisa) entre pedra e pedra, nenhum traço; em volta de quem está na sala, o de sempre
+          float a = max(texture2D(tRoom, vUv).a, max(max(texture2D(tRoom, vUv - vec2(o.x, 0.0)).a, texture2D(tRoom, vUv + vec2(o.x, 0.0)).a), max(texture2D(tRoom, vUv - vec2(0.0, o.y)).a, texture2D(tRoom, vUv + vec2(0.0, o.y)).a)));
+          if (a < 0.02) edge = 0.0;
+        }
         if (uEdgeFog.z > 0.0 && hud.a < 0.5) {
           // na neblina, quem está longe não tem contorno: some inteiro, e o contorno volta conforme ele chega (o lado de perto da borda manda)
           float zc = min(linZ(vUv), min(min(linZ(vUv - vec2(o.x, 0.0)), linZ(vUv + vec2(o.x, 0.0))), min(linZ(vUv - vec2(0.0, o.y)), linZ(vUv + vec2(0.0, o.y)))));

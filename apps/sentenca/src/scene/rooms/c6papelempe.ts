@@ -6,7 +6,7 @@
 // O JULGAMENTO: a placa em cima agora e a frase da porta sem risco. Senão, a recusa. Graybox: a arte é do cenógrafo; os textos, do narrador (docs/cap6/textos.md).
 import * as THREE from 'three';
 import { buildDoor, buildEntrance, doorFrame, entryFrame, Kit } from '../kit';
-import { floorPlane, ST } from '../arch';
+import { floorPlane, ST, stoneBox } from '../arch';
 import { Batch } from '../peso';
 import { makePlate } from '../pesoFisica';
 import { planPlace } from '../plan';
@@ -40,6 +40,7 @@ const SALA = {
   "misula": {"rect": [-6.2, -1.8, -3.2, 0], "y": 4.2, "alto": 0.95, "nome": ["placa"]},
   "placa": {"p": [-4.7, -0.95], "half": 0.8, "pedra": [1.2, 1.6, 1.4]},
   "fresta": {"z": [-2.75, -2.25], "y": [0.9, 7], "fundo": {"x": -25.6, "z": [-5, 11], "y": [-15, 8]}},
+  "volta": {"z": [-3.45, -1.55], "alto": 7},
   "agua": {"x": [3.3, 4.1], "z": [-17.2, -8.2], "trinca": -8.1},
   "custo": {"arremesso": 5, "recolher": 2, "eco": 4, "andar": 3, "tentar": 10, "pensar": 480}
 }; // fim da SALA
@@ -94,13 +95,39 @@ export function buildC6PapelEmPe(ctx: Ctx): Room {
   const [FZ0, FZ1] = SALA.fresta.z;
   const [FY0, FY1] = SALA.fresta.y;
   for (const [y0, z0, y1, z1] of [[0, -9, H, FZ0], [0, FZ1, H, Z1], [0, FZ0, FY0, FZ1], [FY1, FZ0, H, FZ1]]) solido(B, M.lamina, boxes, [], X0 - 0.14, y0, z0, X0, y1, z1);
-  rects.push([X0 - 0.6, -9, X0, Z1]);
+  const daLisa: Rect = [X0 - 0.6, -9, X0, Z1];
+  const caixasDaLisa = boxes.slice(-4);
   for (const [y0, z0, y1, z1] of [[FY0 - 0.4, FZ0 - 0.6, FY1 + 0.4, FZ0], [FY0 - 0.4, FZ1, FY1 + 0.4, FZ1 + 0.6], [FY0 - 0.4, FZ0, FY0, FZ1], [FY1, FZ0, FY1 + 0.4, FZ1]]) boxes.push({ min: V(X0 - 4, y0, z0), max: V(X0 - 0.14, y1, z1) });
   boxes.push({ min: V(X0 - 4.2, FY0, FZ0), max: V(X0 - 0.5, FY1, FZ1) }); // (o dado não se perde lá dentro)
-  B.flush(kit);
+  const lisas = B.flush(kit).filter((m) => m.material === M.lamina);
   kit.bake();
   caixaS1(kit, A, SALA);
+  const antesDaFresta = kit.group.children.length;
   frestaS1(kit, A, SALA);
+  // ══ A FRESTA LARGA (docs/cap6/puzzles.md §16.8) ══ só depois do último altar (o marco `cap6`): é por ela que se volta da s15. Até lá, tudo fica como está
+  const estreita = [...lisas, ...kit.group.children.slice(antesDaFresta)];
+  const [wz0, wz1] = SALA.volta.z;
+  const larga = new THREE.Group();
+  const caixasLarga: Box[] = [];
+  for (const [y0, z0, y1, z1] of [[0, -9, H, wz0], [0, wz1, H, Z1], [SALA.volta.alto, wz0, H, wz1]]) {
+    const m = stoneBox(0.14, y1 - y0, z1 - z0, M.lamina, X0 - 0.07, (y0 + y1) / 2, (z0 + z1) / 2);
+    larga.add(m);
+    caixasLarga.push({ min: V(X0 - 0.14, -500, z0), max: V(X0, -499.9, z1) });
+  }
+  larga.visible = false;
+  larga.userData.noPlan = true;
+  kit.group.add(larga);
+  boxes.push(...caixasLarga);
+  const fechos = [...caixasDaLisa, ...boxes.slice(boxes.indexOf(caixasDaLisa[3]) + 1, -3)]; // (as da lisa, as da goela e a que segura o dado)
+  let aberta = false;
+  const alarga = () => {
+    aberta = true;
+    for (const o of estreita) o.visible = false;
+    larga.visible = true;
+    for (const b of fechos) (b.min.y = -500), (b.max.y = -499.9);
+    [[0, H], [0, H], [SALA.volta.alto, H]].forEach(([a, b], i) => ((caixasLarga[i].min.y = a), (caixasLarga[i].max.y = b)));
+  };
+  const comVolta = !!planPlace('Vinte Passos'); // i18n-ok (chave da planta)
   // ══ A ÁGUA do abismo: um fio que entra pela rocha e some numa trinca do chão, do lado de cá da primeira lâmina ══
   const agua = aguaS1(kit, SALA, A);
   const ecos = vidaS1(kit);
@@ -199,7 +226,10 @@ export function buildC6PapelEmPe(ctx: Ctx): Room {
     entry: entrance.entry,
     // A ENTRADA vem do portão PEQUENO do abismo (c6portao.ts, dono do corredor), não da sala anterior da fila («Cinco Linhas»)
     linkedEntry: true,
-    links: [{ id: 'portao6', at: { x: entrance.entry.x, z: entrance.entry.z, dx: 1, dz: 0 }, y: PAT.y }],
+    links: [
+      { id: 'portao6', at: { x: entrance.entry.x, z: entrance.entry.z, dx: 1, dz: 0 }, y: PAT.y },
+      { id: 'volta6', at: { x: X0 - 0.14, z: (wz0 + wz1) / 2, dx: -1, dz: 0 }, y: 0 }, // (a volta da s15, dona do corredor: c6vintepassos.ts)
+    ],
     // (a s2 só se desenha pela porta aberta; ao norte da parede dela, a s1 não se vê mais)
     vistaSeguinte: () => doorK > 0 && ctx.player.pos.z > Z0 - 14 && noQuadro(ctx, [[SALA.mundo.saida.x - 1, Z0], [SALA.mundo.saida.x + 1, Z0]]),
     dressCorridor: corredor6(),
@@ -243,7 +273,7 @@ export function buildC6PapelEmPe(ctx: Ctx): Room {
         },
       },
     ],
-    rects: () => [...rects, ...laminas.flatMap((l) => l.rects()), ...kit.rects, ...door.rects(doorK > 0.9), ...entrance.rects()],
+    rects: () => [...rects, ...(aberta ? ([[X0 - 0.6, -9, X0, wz0], [X0 - 0.6, wz1, X0, Z1]] as Rect[]) : [daLisa]), ...laminas.flatMap((l) => l.rects()), ...kit.rects, ...door.rects(doorK > 0.9), ...entrance.rects()],
     clampDie(p, vel, e, R) {
       const bb = (axis: 'x' | 'y' | 'z', v: number, sgn: 1 | -1) => {
         p[axis] = v;
@@ -260,6 +290,7 @@ export function buildC6PapelEmPe(ctx: Ctx): Room {
     holdsDie: () => false,
     update(dt, t) {
       kit.tick(dt, t);
+      if (!aberta && comVolta && ctx.flag('cap6')) alarga();
       A.U.anda(kit);
       // (o abismo só se desenha para quem o vê pela boca do patamar: a faixa do leste, ou a sala toda com a lâmina do caminho riscada)
       DO_ABISMO.seVe = (ctx.player.pos.x > SALA.laminas[0].c - 0.4 || ctx.nao.naoE('A')) && Math.abs(ctx.player.pos.z - SALA.mundo.entrada.z) < 1 + (X1 - ctx.player.pos.x) * 1.1 && noQuadro(ctx, [[X1, SALA.mundo.entrada.z - 0.95], [X1, SALA.mundo.entrada.z + 0.95]], 0.6);

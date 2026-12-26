@@ -39,7 +39,7 @@ As **chaves** continuam as da planta; muda só o que aparece na tela.
 - **Cemitério de Elefantes** precisa do campo dos dados de pedra. Se ele sair da s10, a reserva é **Quintal** · Backyard · Patio de Atrás.
 - **Outras reservas:** s1, Papel em Pé · Standing Paper · Papel de Pie. s14, Soleira · Doorstep · Umbral. s15, Ponto Final · Full Stop · Punto Final.
 - **De fora:** «Papel Aceita Tudo» (existe nas três línguas, mas diz por que uma frase se risca) e «Contracapa» na s15 (mandaria olhar o fundo do caderno, onde estão as gemas).
-- As legendas das salas 3 e 4 estão na §7.1, as das salas 5 e 6 na §8, as das salas 7 e 8 na §9, a da 9 na §11, a da 10 na §12, a da 11 na §13 e a da 12 na §14; as das salas 13 a 15 entram com cada sala, quando ela existir.
+- As legendas das salas 3 e 4 estão na §7.1, as das salas 5 e 6 na §8, as das salas 7 e 8 na §9, a da 9 na §11, a da 10 na §12, a da 11 na §13, a da 12 na §14, a da 13 na §15 e a da 14 na §16; a da 15 na §17.
 
 ---
 
@@ -165,7 +165,7 @@ A tradução é só para os autores; na tela, só os glifos.
 - **Nenhum estrato da s2 tem número, PEDRA, PLACA, PORTA, ACIMA ou ABAIXO,** para o cenário não parecer pista. Se o jogador os ler ali, são da peça.
 
 ### 3.7 A parede do fundo (s15), vista pela fresta
-**Proposta, para quando a s15 for feita:** só frases com CONFIRMADO, as oito da 3.3, fileira sobre fileira. O que vira degrau tem de segurar, e o dado não as risca. Da s1, a 20 m, é luz; de perto, na s15, ele reconhece as que leu pelo caminho.
+**Fechado na §17.3 (as vinte fileiras, por ordem).** Só frases com CONFIRMADO, as oito da 3.3, fileira sobre fileira. O que vira degrau tem de segurar, e o dado não as risca. Da s1, a 20 m, é luz; de perto, na s15, ele reconhece as que leu pelo caminho.
 
 ---
 
@@ -661,3 +661,334 @@ Um prédio de paredes finas: ouve-se um pouco de cada andar. **Quanto mais alto,
 ### 14.3 Os últimos ecos: nenhum texto
 A cena não pede nada. Nem pensamento, nem aviso, nem fala do dado: qualquer frase ali faria o jogador reparar neles, e daí a perguntar por quê é um passo. Que não há mais nenhum, ele descobre na s13, sozinho. A quem fizer a arte e o som: nenhum
 gesto de despedida.
+
+---
+
+## 15. A sala 13 · «Deu Branco» (chave «Nem Ninguém») · a última folha · 25/12
+
+**O que a sala tem de deixar:** ela esteve aqui sozinha, sem nada para ler, e ainda esperava uma resposta. Ele já sabe que não veio.
+**O tom:** uma folha em branco. Depois de doze salas de conversa, nenhuma.
+
+### 15.1 O lugar (o desenho é do `cenografo`)
+12 × 12 m, teto 6, tudo no mesmo nível. Entra-se pelo leste, perto do canto do sul; sai-se pelo oeste, 3 m mais para o norte.
+
+| o quê | onde | para quê |
+|---|---|---|
+| **a porta de saída** | na parede do oeste. Uma laje lisa: sem argola, sem frase, sem moldura que brilhe | fechada até a folha ser lida. Por ela se veria a s14 |
+| **a folha** | **em pé, encostada na porta**, no meio dela, no chão | é a única coisa da sala, e está onde ele vai passar: não se procura |
+| o resto | parede, chão e teto lisos e claros, sem quinas. A luz entra de um lado só, rasa, por uma lâmina de pedra ao lado da entrada, e corre o chão até a porta | a folha tem de ser verdade |
+
+**O que não há:** estrato, eco, gema, título, giz dela, pó ou marca no chão, pensamento, balão do dado, aviso (só o rótulo da folha). O dado quica em tudo.
+
+### 15.2 A legenda: nenhuma
+O nome aparece sozinho: «Deu Branco», e embaixo nada. É a única sala do jogo assim, e o nome já é a piada. A tela aceita (`subtitle: ''`: sem texto, a linha não se desenha). **Reserva,** se parecer defeito: «Só parede.» / «Just walls.» / «Solo paredes.»
+
+### 15.3 A ordem do que ele vê
+
+| nº | s | o que se vê e o que se ouve |
+|---|---|---|
+| 1 | | Do corredor: uma sala clara e vazia. Os sons da s12 ficam para trás. Lá dentro, só os passos dele |
+| 2 | | O nome, sem legenda |
+| 3 | 3 a 4 | Atravessa a sala. No fundo, a porta fechada e um papel claro ao pé dela |
+| 4 | 0,6 | «Pegar a folha» / «Take the page» / «Tomar la hoja». **O caderno abre nela sozinho**, como abriu na nota: ninguém fica diante de uma porta fechada sem saber que tem de abrir o caderno |
+| 5 | | A p46. É a última folha do caderno: depois dela não há mais nenhuma rasgada adiante |
+| 6 | 0,8 | Fecha o caderno. Silêncio |
+| 7 | 1,4 | A laje desce para dentro do chão, sem pressa. Atrás dela, o corredor. De frente para a porta não se vê ninguém; só muito de lado se apanha o Escrivão ao fundo da s14 |
+
+- **Não é um puzzle.** A porta espera a folha e mais nada. Fechar o caderno logo, sem ler, também a abre.
+- **A folha não some do caminho de quem corre:** ele tem de parar ali de qualquer jeito.
+
+### 15.4 A folha (texto fechado, `HISTORIA.md` F6)
+
+| pt | en | es |
+|---|---|---|
+| Aqui não tem desenho, nem marca, nem ninguém. | There are no drawings here, no marks, no one. | Aquí no hay dibujos, ni marcas, ni nadie. |
+| Se eu chegar ao fim, vou saber a palavra? | If I reach the end, will I know the word? | Si llego al final, ¿sabré la palabra? |
+
+**Depois da nota:** a nota é do caminho (cap. 5, s6), e por isso todos já a leram quando chegam aqui. A pergunta dela já tem resposta, e o jogador é o único que a sabe. Ninguém o diz: nem ele, nem o dado, nem a sala.
+
+### 15.5 Quem volta, quem sai, quem recarrega
+| o jogador faz | acontece |
+|---|---|
+| volta depois | a sala vazia, sem a folha. A porta continua aberta |
+| pega a folha e o jogo fecha antes de o caderno fechar | a folha está no caderno e a porta está aberta |
+| volta para a s12 sem pegar a folha | nada. A folha continua ali |
+| joga o dado na folha, na porta ou na parede | quica |
+
+**O marco:** nenhum novo. A folha no caderno (`p46`) já diz que a porta está aberta.
+
+**O que o código ainda faz de outro modo (25/12, `c6nemninguem.ts`):** a porta está aberta desde o começo e a folha está deitada no meio da sala. Assim (1) quem atravessa a correr pode não a ler, e é a última folha dela; (2) de uns 15 a 23 % da
+sala (conta minha, pela planta, com o vão entre 2 e 2,5 m) já se vê o Escrivão na s14, e «nem ninguém» fica falso antes de ser lido. A porta fechada resolve as duas coisas. Se tiver de ficar aberta, a folha vai para a soleira.
+
+---
+
+## 16. A sala 14 · «Depois de Você» (chave «Passo Curto») · frente a frente · 25/12
+
+**O que a cena tem de deixar:** ela lhe faz uma pergunta e lhe dá passagem. O que ele vai escolher, ela não sabe.
+**O tom:** duas pessoas diante da mesma porta, e uma delas deixa a outra ir na frente.
+**O jogador só para enquanto a frase está na tela** (uns 4,5 s, e ele pode apressá-la), como em toda fala dela. No resto anda, olha e passa. **A saída está aberta desde o começo.**
+
+### 16.1 O lugar (o desenho é do `cenografo`)
+14,6 × 15,5 m, teto 10, tudo no mesmo nível: nem degrau, nem beira, nem banco, nem uma linha nas paredes. As medidas são as da sala no código (`c6passocurto.ts`: x para o leste, z para o norte com sinal menos).
+
+| o quê | onde (x; z) | para quê |
+|---|---|---|
+| a entrada | (7,3; -9,5), na parede do leste | |
+| **a saída** | (0,3; -15,5), na parede do norte. **Aberta** | o caminho vira ali à direita |
+| **ela** | **(3,5; -13,0)**, de pé, a 4,1 m da saída, virada para a entrada | na linha reta da entrada à saída, a 5,2 m de quem entra, e onde a s13 não a vê pela porta aberta (`enigmista`, 25/12). A sala é larga: **dá para passar por ela** |
+| **o lugar dela no fim** | (3,1; -14,85), de costas para a parede do norte; se estiver ocupado, (-2,5; -14,85) | ao lado da porta, como quem a segura para outro |
+| o resto da sala | o sul inteiro, vazio e liso | ela é a única coisa que há |
+
+- **Os olhos dela à altura dos dele:** 1,60 m. Com a escala de sempre (0,92) ficam a 1,57; nesta sala, 0,94.
+- **A barra do manto** acaba em pó, como na s8. O giz é um toco.
+
+### 16.2 A cena, passo a passo
+**Ao entrar:** ela já está virada para ele, parada, os braços baixos. Não escreve: é a primeira vez no capítulo que ela está à vista e não se ouve giz. O capuz segue-o.
+**O gatilho:** o jogador a 3,4 m dela, sem legenda nem caderno na tela.
+
+| nº | s | o que se vê e o que se ouve |
+|---|---|---|
+| 1 | 0,5 | Nada. Os dois parados |
+| 2 | 2,9 | **«Somos da mesma altura.»** Ela não se mexe |
+| 3 | 1,1 | O dado recua um pouco na mão |
+| 4 | 0,8 | Ela ergue a mão do giz entre os dois |
+| 5 | 4,5 | **Escreve, sem parar e sem tirar o capuz dele: `voce` `escolher` `perg`.** No ar, no balão. Só o som do giz |
+| 6 | 1,8 | A mão desce. Ela espera. Não há resposta para dar: nenhum botão, nenhuma casa |
+| 7 | 0,9 + 2,6 | **Sai do caminho:** vira-se e dá os passos curtos do nome da sala, 1,9 m, até a parede |
+| 8 | 1,0 | Vira-se de costas para a parede, ao lado da porta. As mãos descem. O capuz, nele |
+| 9 | | Não faz mais nada |
+
+- **Uns 16 s ao todo,** e em nenhum momento a porta está fechada.
+- **Se ele não parar:** ao pisar na soleira sem ter visto a frase, a cena salta para o passo 4, com o rosto dele virado para ela. São uns 5 s, uma vez no jogo. Ninguém passa sem a pergunta, e ninguém espera pela cena inteira. O pensamento, nesse caso, não vem.
+- **No ar, de frente, e não na parede.** Para escrever na pedra teria de lhe dar as costas, e a cena é o frente a frente. É assim que ela sempre falou com ele: a primeira frase do Poço veio num balão, de cima; esta, a última, vem no mesmo
+  balão, da altura dele. E a sala continua lisa: nem uma linha fica nela.
+- **Sem parar antes da PERGUNTA.** Uma pausa ali faria olhar para a marca, e a marca é assunto da parede lisa.
+- **Nenhum dedo, nenhum aceno, nenhuma mão aberta para a porta.** Sair da frente já basta.
+
+| glifos | pt | en | es |
+|---|---|---|---|
+| `voce escolher perg` | Você escolhe? | Is it your choice? | ¿Eliges tú? |
+
+### 16.3 A conversa a giz: não há
+A da s8 foi a última. **É O LIMITE:** a pergunta é dela, e a resposta não se dá aqui.
+- **Não há fila de casas,** nem nada que convide a escrever. O giz dele funciona nas paredes, como em qualquer sala.
+- **Se ele escreve,** o capuz continua nele, e mais nada. Não olha para o que ficou escrito, não murmura (murmurar é ler), não se aproxima, não apaga, não escreve.
+- **É igual para tudo o que se escreva,** letras, glifos ou desenho. O jogo nem lê o que é. Assim não há frase que ganhe um sim, um não ou meio segundo a mais.
+
+### 16.4 O dado (roteiro, 0.4)
+Desde que ela aparece, o olhar fica nela, sem vaguear. Perto, recua um pouco na mão. Quieto a cena inteira, e no corredor até a s15: sem balão, sem cochilo, sem cara nova. **Não olha para a frase, nem para a porta.** Arremessado nela, quica, com qualquer face.
+
+### 16.5 O que ele pode fazer
+
+| o jogador faz | acontece |
+|---|---|
+| fica longe, sem se aproximar | ela espera, sem prazo |
+| afasta-se antes da frase (mais de 7 m) | ela fica onde está. De volta, recomeça desse pedaço, sem repetir o pensamento |
+| passa por ela sem parar | a frase vem na soleira (§16.2) |
+| fica na frente dela no passo 7 | ela para a um passo; se ele não sai, vai para a outra parede. Ninguém empurra ninguém |
+| fica depois da frase | ela o olha. Nada muda, por mais que ele espere. A frase não se repete: está no caderno |
+| volta para a s13 antes da frase | ela continua à espera |
+| vai embora depois da frase, por qualquer porta | ela já não está quando ele volta. Não se vê para onde foi: só some fora da vista dele |
+| volta depois | a sala vazia. Um pouco de pó onde ela esteve parada, no meio do caminho |
+| abre o caderno ou a pausa | tudo espera |
+
+### 16.6 Os marcos e o caderno
+
+| marco | quando | ao recarregar |
+|---|---|---|
+| nenhum | | ela está no meio do caminho; a cena começa do começo |
+| `limiar6viu` | o pensamento saiu | a cena recomeça sem ele |
+| `limiar6` | a frase acabou | ela está ao lado da porta |
+| `limiar6foi` | ele saiu da sala | ninguém |
+
+**O que o código ainda faz de outro modo (25/12, `limiarCena.ts` e `c6passocurto.ts`):** a porta só abre quando ela sai da frente, uns 16 s depois do gatilho; aqui, está aberta desde o começo, e quem não para recebe a frase na soleira. A altura (0,94),
+o tema (§16.8) e o pó no chão também faltam.
+
+**No caderno (Conversas):** `voce escolher perg`, no lugar «Depois de Você». Entra sozinha, quando a frase aparece inteira, como as outras falas dela. O quadro da ficha é o do passo 5.
+
+### 16.7 A legenda e o pensamento
+
+| | pt | en | es |
+|---|---|---|---|
+| legenda | Tudo liso até a porta. | Smooth all the way to the door. | Todo liso hasta la puerta. |
+| pensamento | Somos da mesma altura. | We're the same height. | Somos de la misma altura. |
+
+- **Um pensamento só.** Nenhum sobre a pergunta: quem a responde é o jogador.
+- **Decidido (25/12):** era «Pela primeira vez, da minha altura.», mas em «Com Licença» (cap. 5, s8) o Escrivão já esteve de pé, a 1,8 m, no mesmo chão. A frase nova é verdade sempre, é mais curta, e diz sem querer que os dois são
+  parecidos.
+
+### 16.8 O tema do Escrivão (o Pedro ouve com e sem, e decide)
+**Recomendo que toque, uma vez só, depois da pergunta.** É a cena para a qual ficou guardado na s8, e as quatro notas do cravo são uma pergunta que não se resolve, como a dela.
+- **Entra** no passo 6 (`perto`), quando a mão desce e ela espera uma resposta que não há. Antes, nada: nem ao entrar, nem com o pensamento, nem com o giz. O giz sozinho é a voz dela; a música vem quando ela se cala.
+- **Sai** quando ele deixa a sala, e se desfaz no corredor. **Tem de haver silêncio antes da s15,** ou a música do altar perde a entrada. Quem fica na sala ouve cada vez menos, como já é do tema.
+- **Quem volta depois** não o ouve.
+- **No código:** desligado; `?tema14=1` liga-o, para o Pedro ouvir as duas versões.
+- **Sem tema:** a cena fica de pé com o giz e os passos dela. É mais seca, e a s13 e a s14 ficam uma só coisa muda até o altar.
+- **Para o `sonoplasta`:** a primeira nota do cravo tem de cair dentro do passo 6 (1,8 s). Mais tarde, já não parece vir da pergunta.
+
+### 16.9 O que se pode deduzir, e o que não se diz
+
+| o que se vê | entrega | não entrega |
+|---|---|---|
+| ela à espera, no caminho | esperava por ele | há quanto tempo, nem por quê |
+| a pergunta | há uma escolha à frente | entre o quê, nem quando |
+| sai da frente | não o impede nem o leva | qual fim ela quer |
+| não responde ao giz | a conversa acabou | que haja uma frase certa |
+
+- **Nunca aqui:** CONFIRMADO, NÃO, DE NOVO, BOATO, LANÇAR, PUNIR, CONDENADO, SENTENÇA, DADO ou CASA; nada da s15 à vista pela porta que diga marca nenhuma; a chave do cinto como coisa que se peça; «a próxima», «agora é você».
+- **ESCOLHER** já se lê desde o cap. 4 (Por Cima das Casas), e a PERGUNTA desde o cap. 1. Nenhuma palavra nova.
+- **A primeira fala dela no jogo foi uma pergunta com VOCÊ, vinda de cima** (`voce viver perg`, no Poço). Esta é a última, da altura dele. Ninguém o comenta: quem folhear as Conversas acha as duas.
+
+### 16.10 A leitura às cegas
+Fiz eu; falta a de alguém de fora.
+
+| o que se entende sem ler | o engano possível | o que faço com ele |
+|---|---|---|
+| estava à minha espera, perguntou-me uma coisa, saiu da frente | «tenho de lhe responder» | não há casas nem botão, e ela sai do caminho sem esperar mais de 2 s |
+| | «vai barrar-me» | a porta está aberta, e passa-se por ela desde o começo |
+| | «escolher é entre ficar com ela e ir» | é possível, e não faz mal: quem fica vê que nada acontece |
+
+---
+
+## 17. A sala 15 · «Fim da Linha» (chave «Vinte Passos») · o último altar · 26/12
+O puzzle é o de `s15_projeto.md`. **Todas as frases da sala estão num lugar só: `C6_PASSOS`, em `src/story/c6textos.ts`;** o bloco `SALA` copia dali.
+
+**O que a sala tem de deixar:** o altar que sempre deu alguma coisa não dá nada. Depois, a parede dá-lhe um caminho, e o caminho vai para onde ele começou.
+
+### 17.1 A porta: ficam as palavras todas
+
+| | glifos | pt | en | es |
+|---|---|---|---|---|
+| ao chegar | `escuro ir fogo vir` | O escuro vai, o fogo vem. | Dark goes, fire comes. | La oscuridad se va, el fuego viene. |
+| certa | `fogo ir escuro vir` | O fogo vai, o escuro vem. | Fire goes, dark comes. | El fuego se va, la oscuridad viene. |
+| a 2ª, sempre | `sino dizer tempo` | O sino diz a hora. | The bell tells the time. | La campana da la hora. |
+
+- **É a frase certa para este ponto.** Ao chegar, a porta diz o que ele fez o jogo inteiro: entrou no escuro e trouxe fogo. A Casa só abre ao contrário.
+- **Com o sino embaixo, é uma hora do dia:** a noite cai. Não é ameaça, e não é sobre ele: não tem VOCÊ, CASA, SENTENÇA nem culpa.
+- **Não empurra um final.** O fogo que vai pode ser a Casa que se desfaz (Absolver), e o escuro que vem, a pena (Cumprir): lê-se para os dois lados, e nenhum dos dois é o que a porta pede.
+- **O que vem atrás dela é luz.** A Casa confirma que o escuro vem, e pouco depois abre-se a porta da luz. Ninguém o comenta.
+- **As duas frases ele já as leu,** cada uma numa lâmina onde o dado quicou: a do sino na s2, a do fogo na s10. A parede confirma o que ele pode lembrar.
+- **O CONFIRMADO da moldura fica apagado até a porta abrir.** Aceso por cima da frase errada, a Casa confirmava uma coisa falsa. Só acende no julgamento: antes, não diz se está certo.
+- **As frases do meio** (todas as arrumações das cinco palavras) não dizem nada proibido. A mais estranha, `sino dizer escuro`, é bonita e não faz mal.
+
+### 17.2 Os arcos e a estela: EM VEZ DE vem primeiro
+
+| onde | glifos | pt | en | es |
+|---|---|---|---|---|
+| 1º arco | `trocar dizer tempo conf` | Em vez de dizer, o tempo. | Instead of saying, time. | En vez de decir, el tiempo. |
+| 2º arco | `trocar tempo sino` | Em vez do tempo, o sino. | Instead of time, the bell. | En vez del tiempo, la campana. |
+| 2º arco, depois da Troca | `trocar tempo fogo` | Em vez do tempo, o fogo. | Instead of time, fire. | En vez del tiempo, el fuego. |
+| arco entaipado | `trocar tempo escuro conf` | Em vez do tempo, o escuro. | Instead of time, the dark. | En vez del tiempo, la oscuridad. |
+| estela | `trocar fogo sino` | Em vez do fogo, o sino. | Instead of fire, the bell. | En vez del fuego, la campana. |
+| estela, depois da Troca | `trocar sino sino` | Em vez do sino, o sino. | Instead of the bell, the bell. | En vez de la campana, la campana. |
+
+- **Nenhuma palavra mudou, só o lugar do EM VEZ DE:** à frente, e não no meio. É a regra da língua (`LINGUA.md`) e a forma da linha 4, `trocar alguem voce`, que ele leu no altar do capítulo 4 e na tábua dela.
+- **Para o enigmista:** o EM VEZ DE é da moldura, não é casa da Troca. Só as duas palavras depois dele se tocam. A ordem delas não conta para a regra, e por isso a prova fica igual.
+- **ESCURO são dois símbolos** (LUZ e O CONTRÁRIO). A pedra dele tem de os levar juntos, para continuar a ser uma pedra só.
+- **«Em vez do sino, o sino»** não faz nada, e é verdade. Fica: é a única graça da sala.
+
+### 17.3 A parede do fundo: as vinte fileiras, de baixo para cima
+
+| fileira | glifos | | fileira | glifos |
+|---|---|---|---|---|
+| 1 | `todos ir conf` | | 11 | `todos ir conf` |
+| 2 | `n2 pequeno igual grande conf` | | 12 | `n1 mais n1 igual n2 conf` |
+| **3** | **`sino dizer tempo conf`** | | **13** | **`sino dizer tempo conf`** |
+| 4 | `n1 mais n1 igual n2 conf` | | 14 | `tempo ir conf` |
+| **5** | **`fogo ir escuro vir conf`** | | 15 | `alguem vir depois conf` |
+| 6 | `alguem vir depois conf` | | 16 | `dizer igual fazer conf` |
+| 7 | `tempo ir conf` | | 17 | `n2 pequeno igual grande conf` |
+| 8 | `dizer igual fazer conf` | | 18 | `n1 mais n1 igual n2 conf` |
+| 9 | `n2 pequeno igual grande conf` | | 19 | `todos ir conf` |
+| **10** | **`fogo ir escuro vir conf`** | | 20 | `tempo ir conf` |
+
+- **São as oito da §3.3,** com a tradução de lá: tudo o que a Casa confirmou pelo capítulo, junto. Nenhuma é nova.
+- **Nada aponta para as duas da porta:** vêm duas vezes, e quatro das outras vêm três; nunca estão juntas; a do sino está **embaixo** da do fogo, ao contrário da porta. Nenhuma fileira tem mais luz, outra cor ou letra maior.
+- **São as únicas duas que cabem na porta** com as pedras que há. É a dedução da sala, e ninguém a diz.
+- **As oito de baixo têm cada uma a sua vez,** para tudo o que é preciso se ler do chão. A 5ª fica a uns 6,4 m: a letra tem de se ler dali, também no celular.
+- **Uma frase por fileira,** repetida ao longo dela com um vão largo. Hoje a vista pela fresta, na s1, mistura três frases em cada linha (`c6papelempeArte.ts`, `paredeDoFundo`): quando a s15 existir, tem de ser a mesma parede.
+
+### 17.4 As palavras: todas ensinadas
+TEMPO, SINO, DIZER e ESCURO, dos capítulos 1 a 4; EM VEZ DE no 3; IR, VIR e FOGO no 5 (s7, s11 e s14). Conferi por programa, pondo-as na conta da última sala: só VIR faltava, e é da lista, não do jogo. **`tools/c6_lingua.mjs` não tem o achado de VIR**
+(cap. 5, s11, o biombo de `c5quemvemla.ts`): sem essa linha, o verificador vai acusar a s15.
+
+### 17.5 O que a sala não diz
+- **LANÇAR não se forma:** IR está na porta e na parede, mas DADO não está escrito em lugar nenhum da sala. Fica assim: nem num rótulo em glifos, nem no chão.
+- **Sem VOCÊ, CASA, NÃO, DE NOVO, BOATO ou PERGUNTA** antes do altar. No altar, só a linha 6.
+- **A linha 6 é giz:** o dado quica nela, com qualquer face. Nenhuma linha dele se risca antes da parede lisa.
+
+### 17.6 O nome, a legenda, o título, o pensamento
+
+| | pt | en | es |
+|---|---|---|---|
+| nome | Fim da Linha | End of the Line | Fin de la Línea |
+| legenda | Escrito até o teto. | Written up to the ceiling. | Escrito hasta el techo. |
+| pensamento | Voltou igual. | It came back the same. | Volvió igual. |
+| cartão de fecho | O Silêncio | The Silence | El Silencio |
+| a tela | Continua no capítulo sete | To be continued in chapter seven | Continúa en el capítulo siete |
+
+- **A legenda** vem depois de duas salas sem nada escrito. É o que se nota ao entrar.
+- **O título dos autos: PARA (`para`),** a giz, por cima da entrada. Não é palavra da porta, dos arcos nem da parede. Ainda não se lê.
+- **Um pensamento só,** o do altar. Nenhum ao ler a linha 6, com a porta, com os degraus, com a luz nem ao chegar à sala 1.
+- **Os rótulos** são os de sempre: «Empurrar a pedra», «Pôr o dado». A lousa: «Tocar a porta» / «Touch the door» / «Tocar la puerta»; no 2º arco, «Tocar o arco» / «Touch the arch» / «Tocar el arco»; na estela, «Tocar a pedra» / «Touch the stone» / «Tocar la piedra».
+
+### 17.7 A cena, batida por batida
+**Antes de pôr o dado, ele está solto.** A pedra do altar racha quando ele passa da porta (não antes: o altar vê-se do alto da escada). Empurra-a; a linha 6 está a giz no tampo; o dado diz `eu dentro` · `voce esperar`, como nos outros cinco.
+**O fundo do nicho é liso.** Nos outros havia uma palavra talhada lá dentro.
+
+| nº | s | o que se vê e o que se ouve |
+|---|---|---|
+| 1 | 0 a 4,4 | «Pôr o dado». As faixas. O dado entra, com a face que ele tinha na mão |
+| 2 | 4,6 a 5,2 | A pedra fecha-se |
+| 3 | 5,2 a 8,6 | **Nada.** Sem luz nas frestas, sem tremor, sem sinos. O mesmo tempo dos outros altares, em silêncio |
+| 4 | 8,6 a 11,2 | A pedra abre-se. O dado sai **com a mesma face**, sem brilho |
+| 5 | 11,7 | De novo na mão. Dá uma volta devagar, a olhar para si, e para. Nenhum balão |
+| 6 | 12,7 | **«Voltou igual.»** |
+| 7 | 15,0 | Silêncio, 0,9 s |
+| 8 | 15,9 | **A 1ª fileira sai da pedra. A música começa com ela, na mesma nota.** O olhar vira-se para a parede, em 0,9 s |
+| 9 | 17,1 | Já saíram quatro. O olhar não sobe com elas |
+| 10 | **18,3** | **O jogador tem o controle.** As faixas saem |
+| 11 | até 23,9 | As outras saem sozinhas, uma a cada 0,4 s, até lá em cima: vinte |
+| 12 | 23,9 a 25,5 | Com a última, a fresta alarga, 15 m acima. Ao mesmo tempo a porta do norte abre, e a luz atravessa o chão até o altar |
+| 13 | 25,5 | O cartão «UM ZERO · O Silêncio», com a linha 6, assim que ele andar 1 m. Dura 11,2 s, por cima do jogo |
+
+- **18,3 s sem controle.** 11,7 são os do ritual que ele já conhece; só 6,6 são novos.
+- **O passo 3 é a cena.** Se for mais curto que nos outros altares, parece defeito; com um som qualquer, parece que aconteceu alguma coisa.
+- **O olhar não vai à fresta nem à porta da luz.** Que ele deu a volta, descobre-o ao subir. A luz no chão chama sozinha.
+- **Quem sobe logo** não apanha a parede parada: se chegar perto da última fileira que saiu, a seguinte sai já. Nenhuma sai por baixo dos pés dele.
+- **O cartão espera a última fileira,** para não ficar por cima da subida. A nota grave do cartão da abertura não toca aqui: já há música.
+
+**A música.** Entra no passo 8 e nunca antes, nem com «Voltou igual.»: a Casa cala-se com ele, e depois responde. Uma nota por fileira, a subir: a do capítulo 5 era uma descida, degrau por degrau, e esta sobe os vinte. Quando a fresta alarga, o tema do jogo, uma
+vez. Segue com ele pelos degraus e pelo corredor da luz, e baixa ao voltar à s1, que continua sem música. Sem o cravo do Escrivão. **Ainda não está composta** (`som.md` §6): é do `sonoplasta`, e o Pedro ouve.
+
+### 17.8 O que o caderno guarda
+Nas Conversas, no lugar «Fim da Linha», dois trechos:
+
+| quadro | glifos | entra quando |
+|---|---|---|
+| `silencio-a` | `eu dentro` · `voce esperar` | o dado o diz |
+| `silencio-b` | `voce atravessar dizer atravessar boato` (Dizem que você não disse não. / They say you didn't say no. / Dicen que no dijiste que no.) | ele lê a linha no tampo |
+
+**Diferença dos outros altares:** as fichas dos capítulos 2 a 5 guardam só o que o **dado** diz, e acabam na palavra nova; as linhas 1 a 5 não estão nas Conversas. Aqui não há palavra nova, e no lugar dela fica a linha. A linha não é fala: a sala tem de chamar
+`diary.hearTalk(C6_PASSOS.linha, 'Vinte Passos')`.
+
+### 17.9 A tela do fim
+Atrás da porta da luz, ao entrar no corredor claro: «Continua no capítulo sete», com «Continuar explorando», uma vez (o marco `fim6`). **Só depois de o cartão ter saído:** do altar ao corredor são uns segundos, e os dois ao mesmo tempo tapam-se.
+- **Um engano à espera:** embaixo, a tela diz se ele achou todas as gemas do capítulo. O jogo conta três no 6, e a quarta (Arquivo Alto) ainda não existe. Quem tiver as três lê «Você achou todas as gemas escondidas.», e deixa de ser verdade quando ela entrar.
+
+### 17.10 Para o enigmista
+1. **O altar não tem o modo sem face.** `makeAltarEco` (`c2altareco.ts`) e a cena do motor (`startAltar`, `scene.ts`) põem sempre uma: o glifo no fundo, a luz, os sinos, o brilho, a alegria do dado, a palavra dita duas vezes, `voce abrir livro`, o botão do caderno a
+   pulsar e a placa. Aqui, nada disso. Ficam a pedra, a linha, as duas falas de antes e o tempo.
+2. **As fileiras e os degraus não batem certo no esboço.** As vinte fileiras vão de 2,2 a 22 m de altura, mas a fresta começa a 15: só treze ficam abaixo dela. Se cada fileira sair à sua altura, a escada tem treze lances, não vinte. Ou as fileiras ficam mais juntas
+   embaixo, ou as de cima descem. Para o texto, o que conta é cada lance levar a frase da sua fileira, inteira, na frente.
+3. **Os marcos** `cap6` e `fim6` já estão em `progress.ts`.
+4. **Quem carrega o jogo entre o altar e o cartão** encontra tudo aberto, sem o pensamento e sem o cartão. Aceito: são poucos segundos.
+
+### 17.11 A leitura às cegas
+Fiz eu; falta a de alguém de fora.
+
+| o que se entende sem ler | o engano possível | o que faço com ele |
+|---|---|---|
+| pôs o dado e não aconteceu nada | «é defeito» | o pensamento diz que ele também reparou, e logo a seguir a parede mexe-se |
+| a parede virou escada | «a saída é só por ali» | a luz no chão mostra a outra |
+| o escuro vem, e veio luz | «errei a porta» | a porta abriu, e a marca acendeu |

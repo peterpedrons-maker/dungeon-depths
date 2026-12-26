@@ -5,11 +5,12 @@
 //  · A ÁGUA desce por uma racha da parede do norte, corre rente ao patamar e some na trinca.
 import * as THREE from 'three';
 import { superficie } from '../agua';
-import { glyphStrip, rng } from '../fundo';
+import { rng } from '../fundo';
 import { fxClock, fxDim } from '../fx';
+import { FIADA, paredeEscrita } from './c6parede';
 import type { Kit } from '../kit';
 import { chainGeometry } from '../peso';
-import { ecoRalo, enfeite, graos, lascas, Luz6, paredeDeFolhas, pedra6, texturaFolhas } from './c6arte';
+import { ecoRalo, enfeite, graos, lascas, Luz6, paredeDeFolhas, pedra6 } from './c6arte';
 import { Malha, type Em } from './c5quasesemsomArte';
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -145,117 +146,29 @@ export function frestaS1(kit: Kit, A: Mats, S: SalaS1) {
   kit.group.add(paredeDoFundo(F, XB), neblina());
 }
 
-// A PAREDE DO FUNDO DA S15: fiadas de pedra, cada uma com a sua saída, e uma linha inteira de escrita em cada (as frases com CONFIRMADO do capítulo,
-// docs/cap6/textos.md §3.7). A luz é dela: cada linha acende a sua pedra, o alto da fiada de baixo e as paredes dos lados. Um desenho só
+// A PAREDE DO FUNDO DA S15, vista daqui: a MESMA que lá está, fileira por fileira (c6parede.ts; o chão da s15 fica 15 m abaixo do desta sala). A luz é dela: cada linha acende a
+// sua pedra, o alto da fileira de baixo e as paredes dos lados. Um desenho só
 function paredeDoFundo(F: SalaS1['fresta']['fundo'], XB: number) {
-  const FR = [['tempo', 'ir', 'conf'], ['sino', 'dizer', 'tempo', 'conf'], ['n2', 'pequeno', 'igual', 'grande', 'conf'], ['todos', 'ir', 'conf'], ['dizer', 'igual', 'fazer', 'conf'], ['n1', 'mais', 'n1', 'igual', 'n2', 'conf'], ['fogo', 'ir', 'escuro', 'vir', 'conf'], ['alguem', 'vir', 'depois', 'conf']];
-  // as oito linhas numa folha: cada uma dá a volta certa na largura (repete sem emenda)
-  const [W, CEL] = [1024, 64];
-  const cv = document.createElement('canvas');
-  [cv.width, cv.height] = [W, CEL * 8];
-  const g = cv.getContext('2d')!;
-  g.fillStyle = '#000';
-  g.fillRect(0, 0, W, CEL * 8);
-  const prop = FR.map((f, i) => {
-    const s = glyphStrip([f, FR[(i + 3) % 8], FR[(i + 5) % 8], []], { ink: '#fff', thick: 6, seed: 6170 + i }).canvas;
-    const alt = Math.min(CEL - 14, (W * s.height) / s.width);
-    g.drawImage(s, 0, i * CEL + (CEL - alt) / 2, W, alt);
-    return W / alt;
-  });
-  const at = new THREE.CanvasTexture(cv);
-  at.wrapS = THREE.RepeatWrapping;
-  at.minFilter = THREE.LinearMipmapLinearFilter;
-  at.magFilter = THREE.LinearFilter;
-  at.anisotropy = 4;
-
-  const pos: number[] = [];
-  const uv: number[] = [];
-  const dado: number[] = []; // a luz, o tom, se tem escrita, se a camada da pedra corre em pé
-  const r = rng(6111);
-  const quad = (p: THREE.Vector3[], q: [number, number][] | null, luz: number | number[], tom: number, pe = 0) => {
-    for (const i of [0, 1, 2, 0, 2, 3]) {
-      pos.push(p[i].x, p[i].y, p[i].z);
-      uv.push(...(q ? q[i] : [0, 0]));
-      dado.push(Array.isArray(luz) ? luz[i] : luz, tom, q ? 1 : 0, pe);
-    }
-  };
-  // (só para se ver daqui: ela vai 9 m além da ponta norte da câmara, para encher o corte de quem se encosta nele, e some no escuro em cima; quando a s15
-  // existir, é a parede dela que conta)
+  // (só para se ver daqui: ela vai 9 m além da ponta norte da câmara, para encher o corte de quem se encosta nele, e some no escuro em cima)
   const [zA, zB] = [-14, F.z[1]];
-  const [yA, yB] = [-4, 13];
-  const passo = [1, 0.86, 1.5, 0.86, 1, 1.18, 0.86, 1.34, 0.86];
-  let y = yA;
-  const sai = (k: number) => 0.14 + 0.62 * ((k * 0.618) % 1) * (k % 2 ? 1 : 0.55) + (passo[k % passo.length] > 1.3 ? 0.3 : 0);
-  for (let k = 0; y < yB - 0.3; k++) {
-    const h = 1.3 * passo[k % passo.length];
-    const li = (k * 3) % 8;
-    const P = prop[li] * h * 0.72; // (de quantos em quantos metros a linha se repete)
-    const alt = 0.72 * h * (CEL / (W / prop[li])); // (a célula inteira, com as margens)
-    const v0 = 1 - (li + 1) / 8;
-    const base = sai(k);
-    const topo = 0.95 - 1.5 * Math.max(0, Math.min(1, (sai(k + 1) - base) * 2.2)); // (a fiada de cima, mais para fora, faz sombra nesta)
-    const des = r() * P;
-    let z = zA;
-    // o alto mais escuro: a parede não acaba, some
-    const some = 1 - 0.94 * THREE.MathUtils.smoothstep(y, 5.6, 9.2);
-    while (z < zB - 0.01) {
-      const w = Math.min(zB - z, 1.1 + r() * 2.7);
-      const b = zB - z - w < 0.6 ? zB : z + w;
-      const x = F.x + base + (r() - 0.5) * 0.16;
-      const [a0, a1, h0, h1] = [z + 0.015, b - 0.015, y + 0.05, y + h - 0.03];
-      const tom = (0.72 + r() * 0.5) * some;
-      const U = (zz: number, yy: number): [number, number] => [-(zz + des) / P, v0 + ((yy - (y + h / 2)) / alt + 0.5) / 8];
-      quad([V(x, h0, a1), V(x, h0, a0), V(x, h1, a0), V(x, h1, a1)], [U(a1, h0), U(a0, h0), U(a0, h1), U(a1, h1)], [1, 1, topo, topo], tom);
-      quad([V(x, h1, a1), V(x, h1, a0), V(F.x, h1, a0), V(F.x, h1, a1)], null, [2.4, 2.4, 0.6, 0.6], tom); // o alto da fiada, aceso pela linha de cima
-      quad([V(x, h0, a0), V(x, h0, a1), V(F.x, h0, a1), V(F.x, h0, a0)], null, 0.02, tom);
-      for (const [zz, s] of [[a0, 1], [a1, -1]] as const) quad(s > 0 ? [V(F.x, h0, zz), V(x, h0, zz), V(x, h1, zz), V(F.x, h1, zz)] : [V(x, h0, zz), V(F.x, h0, zz), V(F.x, h1, zz), V(x, h1, zz)], null, 0.18, tom);
-      z = b;
-    }
-    y += h;
-  }
-  // o vão atrás das fiadas, e o resto da câmara: as duas paredes dos lados e o teto, que só têm a luz que vem dela
-  quad([V(F.x, yA, zB), V(F.x, yA, zA), V(F.x, yB, zA), V(F.x, yB, zB)], null, 0.02, 0.6);
-  const N = 6;
-  for (let i = 0; i < N; i++) {
-    const X = (t: number) => F.x + (XB - F.x) * t;
-    const [u, v] = [i / N, (i + 1) / N];
-    const L = (t: number) => 0.95 * Math.exp(-t * 2.9);
-    quad([V(X(u), yA, zA), V(X(v), yA, zA), V(X(v), yB, zA), V(X(u), yB, zA)], null, [L(u), L(v), L(v), L(u)], 0.8, 1);
-    quad([V(X(v), yA, zB), V(X(u), yA, zB), V(X(u), yB, zB), V(X(v), yB, zB)], null, [L(v), L(u), L(u), L(v)], 0.8, 1);
-  }
-  const G = new THREE.BufferGeometry();
-  G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  G.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  G.setAttribute('aD', new THREE.Float32BufferAttribute(dado, 4));
-  const m = new THREE.Mesh(
-    G,
-    new THREE.ShaderMaterial({
-      uniforms: { uAt: { value: at }, uTx: { value: texturaFolhas() }, uDim: fxDim },
-      side: THREE.DoubleSide,
-      vertexShader: 'attribute vec4 aD; varying vec4 vD; varying vec2 vU; varying vec3 vP; varying float vZ; void main(){ vD = aD; vU = uv; vP = position; vec4 mv = modelViewMatrix * vec4(position, 1.0); vZ = -mv.z; gl_Position = projectionMatrix * mv; }',
-      fragmentShader: /* glsl */ `
-        uniform sampler2D uAt; uniform sampler2D uTx; uniform float uDim; varying vec4 vD; varying vec2 vU; varying vec3 vP; varying float vZ;
-        void main(){
-          // (deitadas: as camadas da pedra correm com as linhas)
-          vec2 q = vD.w > 0.5 ? vec2(vP.x + vP.z, vP.y) / vec2(4.0, 8.0) : vec2(vP.y + vP.x, vP.z) / vec2(4.0, 8.0);
-          float t = texture2D(uTx, q).r;
-          float l = 0.62 * vD.y * t * vD.x;
-          float alto = 1.0 - 0.94 * smoothstep(6.6, 9.6, vP.y);
-          if (vD.z > 0.5) {
-            float halo = texture2D(uAt, vU, 3.2).r;
-            float a = texture2D(uAt, vU).r;
-            l = max(l, 0.02) * 0.8 + halo * 0.42 * min(vD.y, 1.0);
-            l = mix(min(l, 0.42), 1.0, smoothstep(0.17, 0.42, a) * alto);
-          } else l = min(l, 1.0);
-          // (entre o cinza mais claro e o branco não há pedra: só o marfim das frases acendíveis)
-          l = l > 0.47 ? max(l, 0.86) : min(l, 0.42);
-          // o ar entre aqui e lá, claro do que ela dá: o escuro das juntas sobe
-          l = max(l, mix(l, 0.1, clamp((vZ - 9.0) / 22.0, 0.0, 0.5)));
-          gl_FragColor = vec4(vec3(l, l, l * 1.03) * uDim, 1.0);
-        }`,
-    }),
-  );
-  return enfeite(m);
+  const [de, ate] = [15, 37]; // (as fileiras que se veem daqui)
+  const [yA, yB] = [-15 + (de - 1) * FIADA, -15 + ate * FIADA];
+  return paredeEscrita([{ em: (a, y, d) => V(F.x + d, y, -a), a0: -zB, a1: -zA, y0: -15, de, ate }], {
+    some: [5.6, 9.2],
+    escuro: [6.6, 9.6],
+    ar: true,
+    // o resto da câmara: as duas paredes dos lados, que só têm a luz que vem dela
+    mais(quad) {
+      const N = 6;
+      for (let i = 0; i < N; i++) {
+        const X = (t: number) => F.x + (XB - F.x) * t;
+        const [u, v] = [i / N, (i + 1) / N];
+        const L = (t: number) => 0.95 * Math.exp(-t * 2.9);
+        quad([V(X(u), yA, zA), V(X(v), yA, zA), V(X(v), yB, zA), V(X(u), yB, zA)], [L(u), L(v), L(v), L(u)], 0.8, 1);
+        quad([V(X(v), yA, zB), V(X(u), yA, zB), V(X(u), yB, zB), V(X(v), yB, zB)], [L(v), L(u), L(u), L(v)], 0.8, 1);
+      }
+    },
+  });
 }
 
 // O AR entre a goela e a parede: uma névoa parada, acesa por ela, que anda devagar (um desenho)

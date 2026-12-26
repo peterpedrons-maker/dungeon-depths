@@ -353,6 +353,7 @@ export function createWorld(cx: WorldCtx) {
         const pts = route(s, dA, e, [Math.round(db.x), Math.round(db.z)], 0);
         const y = cx.places[i].pos.y + la.y;
         const c = buildConnector(i, j, pts, y, a.theme ?? 'crypt', { dress: la.dress?.(pts, y, (v) => cx.places[i].toLocal(v.clone())) });
+        if (la.se) c.group.userData.se = la.se; // (no mapa, só com o marco)
         applyShadowFlags(c.group);
         if (COPLANAR) fixCoplanar(c.group);
         cx.scene.add(c.group);
@@ -480,7 +481,7 @@ export function createWorld(cx: WorldCtx) {
       const c = connectors.find((x) => x.from === i);
       paths.push({ a: nome(i), b: nome(i + 1), pts: c ? [door, ...c.pts] : [door, ent], y: cx.places[i].pos.y + (cx.rooms[i].exitDy ?? 0) });
     }
-    for (const c of connectors) if (Math.abs(c.to - c.from) !== 1) paths.push({ a: nome(c.from), b: nome(c.to), pts: c.pts, y: c.y }); // (as ligações fora da fila, §135)
+    for (const c of connectors) if (Math.abs(c.to - c.from) !== 1 && (tudo || !c.group.userData.se || progress.has(c.group.userData.se))) paths.push({ a: nome(c.from), b: nome(c.to), pts: c.pts, y: c.y, se: c.group.userData.se }); // (as ligações fora da fila, §135)
     // (§209) o alçapão: um ponto no andar de cada ponta, depois de aberto
     for (const v of alcapoes) if (tudo || !v.aberta || v.aberta()) for (const [p, y] of [[v.pts[0], v.ya], [v.pts[1], v.yb]] as [XZ, number][]) paths.push({ a: nome(v.a), b: nome(v.b), pts: [p, p], y, se: v.aberta ? 'alcapao' : undefined });
     return { salas, paths };

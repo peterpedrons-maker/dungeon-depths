@@ -93,7 +93,7 @@ function pousa(M: Mesa, key: string, v: number, p: number): boolean {
 
 // OS SONS À TOA (docs/som_escrivao.md, «os raros do capítulo 1»): coisas velhas que cedem sozinhas. Não tocam nos segundos seguintes a um gesto do jogador
 // nem a um som do puzzle (audio.ts, `gestoEm`): nenhum pode passar por resposta
-export const A_TOA = new Set(['bancoRange', 'cordaRange', 'correnteRange', 'gotaSeca', 'tina', 'balde', 'pote', 'travessa', 'corrente', 'panoAlto', 'tiras',
+export const A_TOA = new Set(['bancoRange', 'cordaRange', 'c6alto', 'correnteRange', 'gotaSeca', 'tina', 'balde', 'pote', 'travessa', 'corrente', 'panoAlto', 'tiras',
   'varal', 'cortina', 'graxa', 'lonaObra', 'andaime', 'lonaAbrigo', 'carroca', 'capas', 'gotaPote', 'cinza', 'avental', 'poteGrande', 'c5ferro', 'c5seco', 'c5forte', 'c5fraco', 'c5lustra']);
 export const A_TOA_ESPERA = 6; // (s)
 

@@ -2928,6 +2928,34 @@ Por quê: CINCO não está escrito em lado nenhum; só se faz somando (três com
 
 **A gema** (no nicho do sul: TODOS VER IGUAL): do começo, troque o TRÊS do fundo com o UM do fundo da 5ª, o DOIS com o UM da entrada da 5ª, e a MESA com a SALA; acenda **também** o braseiro do fundo com o **Fogo (3)**; risque a 1ª e a 2ª. Dos dois lados lê-se CINCO SALA CINCO.
 
+### Cap. 6, s13 — Nem Ninguém, «Deu Branco» (respiro, sem puzzle; `?cap6=1&ir=nemninguem`; `tools/verify_c6_limiar.mjs`)
+Uma folha dela em pé, encostada na porta de saída. Pegar a folha, fechar o caderno que se abre sozinho, e a porta desce.
+
+### Cap. 6, s14 — Passo Curto, «Depois de Você» (cena, sem puzzle; `?cap6=1&ir=passocurto`; o tema: `&tema14=1`)
+O Escrivão espera no meio do caminho. Chegar perto (ou ir direto à saída): ele escreve «VOCÊ ESCOLHER ?», sai da frente e encosta-se à parede. Não há resposta a dar.
+
+### Cap. 6, s15 — Vinte Passos, «Fim da Linha» (a porta com as seis faces; faixa 5; `?cap6=1&ir=vintepassos`; `tools/verify_c6_vintepassos.mjs`)
+A porta é feita de pedras escritas: **ESCURO IR FOGO VIR** e, embaixo, **SINO DIZER TEMPO**. A parede do fundo, até o teto, diz as frases certas da Casa; duas delas são **FOGO IR ESCURO VIR** e **SINO DIZER TEMPO**.
+Cada arco diz **EM VEZ DE x, y**: quem passa por baixo dele, a subir ou a descer, faz as pedras x e y trocarem de lugar na porta. Pisar outra vez a laje da entrada é tentar abrir.
+Os arcos: o 1º (às escuras) **DIZER, TEMPO**; o 2º **TEMPO, SINO**; o entaipado, do outro lado da laje, **TEMPO, ESCURO**. A pedra ao lado da porta: **FOGO, SINO**.
+
+A solução:
+1. **Peso (2)** na pedra **DIZER** da porta (toque a porta, toque a pedra). Recolha com o **DE NOVO (1)** na mão: o eco fica lá a pesar.
+2. **EM VEZ DE (4)** na palavra **FOGO** da pedra ao lado da porta. Fica marcada.
+3. **Fogo (3)** na lamparina da laje: o 1º arco acende.
+4. **ENTÃO (5)**: pouse o dado ao pé do 1º arco e empurre-o pelo chão polido até o arco entaipado.
+5. Passe o 1º arco. A porta: TEMPO IR FOGO VIR / SINO DIZER ESCURO. Recolha o dado.
+6. **EM VEZ DE (4)** na palavra **SINO** do 2º arco. Ele passa a dizer TEMPO, FOGO.
+7. Passe o 2º arco. A porta: FOGO IR TEMPO VIR / SINO DIZER ESCURO.
+8. **NÃO (6)** no 2º arco. Desça por baixo dele: não muda nada. Recolha.
+9. Sem passar o 1º arco, refaça o **ENTÃO (5)** através dele: pouse e empurre como no passo 4.
+10. Passe o 1º arco. A porta: **FOGO IR ESCURO VIR / SINO DIZER TEMPO**. Abre.
+
+Por quê: subir e descer desfaz tudo, porque são as mesmas trocas ao contrário. FOGO e ESCURO nunca aparecem juntos num arco: trocam-se por meio de TEMPO, em três passos, e o primeiro e o último são a mesma frase. É por isso que a mesma coisa se faz na ida e na volta, e só o arco do meio se cala na descida. O 1º arco tem de falar (é ele que manda o ENTÃO), mas sem mexer em DIZER: daí o Peso.
+
+Subir e descer sem ter preparado nada não custa nada: a porta volta ao começo, a laje cede e mais nada acontece.
+Depois: o altar. O dado entra e **volta igual**. As vinte fileiras da parede saem e viram vinte lances, até a fresta no alto, que dá na primeira sala do capítulo; a porta da luz abre.
+
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
 | # | Quando | Glifo | Resposta certa (as outras opções) |

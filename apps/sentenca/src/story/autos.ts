@@ -193,5 +193,7 @@ export const AUTOS_CAP6: Record<string, string> = {
   'Mal Contado': 'grande', // (conferido: não está na porta, nos cochos nem nas lâminas; tools/verify_c6_malcontado.mjs)
   'Pescoço Duro': 'dentro', // (o mesmo da boca do abismo, que dá para o alto dela; não é palavra da porta. A s3 o ensina; docs/cap6/textos.md §13)
   'Papel de Seda': 'depois', // (fecha ANTES e AGORA, do cap. 2; não é palavra das folhas, da porta nem do nicho; docs/cap6/textos.md §14)
+  // (a s13, «Nem Ninguém», é respiro, e a s14, «Passo Curto», é lisa e muda: as duas sem título; docs/cap6/textos.md §§4, 15 e 16)
+  'Vinte Passos': 'para', // (não é palavra da porta, dos arcos nem da parede; não se lê ainda; docs/cap6/textos.md §17.6)
 };
 Object.assign(ROOM_AUTOS, AUTOS_CAP6);

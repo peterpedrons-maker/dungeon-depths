@@ -747,6 +747,18 @@ export const HER_PAGES: HerPage[] = [
         ]
       : [],
   },
+  {
+    id: 'p46',
+    // onde: 'Deu Branco (a chave «Nem Ninguém», cap. 6, s13)': no caminho, encostada na porta de saída, a única coisa da sala; fechado o caderno, a porta abre
+    // (docs/cap6/textos.md §15; a última do caderno. O texto é o de HISTORIA.md F6, sem mudança. Todos já leram a nota (cap. 5, s6): sabem que ela chegou ao fim
+    // e que não soube. A sala não tem estrato, eco, título nem legenda, para a folha ser verdade. Medida: 8 / 8 / 8 linhas de 16 letras)
+    body: CAP6
+      ? [
+          T('Aqui não tem desenho, nem marca, nem ninguém.', 'There are no drawings here, no marks, no one.', 'Aquí no hay dibujos, ni marcas, ni nadie.'),
+          T('Se eu chegar ao fim, vou saber a palavra?', 'If I reach the end, will I know the word?', 'Si llego al final, ¿sabré la palabra?'),
+        ]
+      : [],
+  },
 ];
 
 // as anotações dela no dicionário de símbolos (tinta sépia, desbotada; o jogador não apaga). Uma linha só, sem quebra: no máximo 18 letras.

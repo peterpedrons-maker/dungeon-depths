@@ -94,7 +94,7 @@ Fontes: `docs/CAPITULOS_4-7.md` §3 e `docs/ROTEIRO_CENAS_4-7.md` §3.
 | 11 | **a mesa dela** (segredo, só arte), no alto, junto da boca; **achado de DENTRO**, que é o título da boca | enigmista, cenógrafo |
 | 12 | **gema 3**, de sala; os últimos ecos do jogo | enigmista |
 | 13 | **respiro 3**: a sala muda e a **folha p46**; nem pensamento | narrador, cenógrafo |
-| 14 | o Escrivão, 2ª vez, frente a frente: «VOCÊ ESCOLHER ?»; «Pela primeira vez, da minha altura.» | narrador, motor |
+| 14 | o Escrivão, 2ª vez, frente a frente: «VOCÊ ESCOLHER ?»; «Somos da mesma altura.» | narrador, motor |
 | 15 | **o último altar**: a linha 6; o dado volta igual; «Voltou igual.»; o cartão de fecho; os degraus de escrita; a porta da luz | narrador, cenógrafo, motor |
 | cap. 2, O Arquivo Alto | **gema 4, o segredo de volta** | enigmista |
 | a cidade | a 4ª e a 5ª histórias do Contador | narrador, motor |

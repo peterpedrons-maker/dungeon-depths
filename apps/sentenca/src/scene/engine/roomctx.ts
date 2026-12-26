@@ -181,7 +181,7 @@ export function createRoomCtx(cx: RoomCtxCtx) {
           if (at) relance(pl.toWorld(at, new THREE.Vector3()));
           cx.life.mood('porta');
           cx.chatFn('door');
-        } else if (n === 'lugar4' && (key === 'c5porta' || key === 'c5lajeFecha')) {
+        } else if (n === 'lugar4' && (key === 'c5porta' || key === 'c5lajeFecha' || key === 'c6lajeFunda')) {
           cx.saveIn = Math.min(cx.saveIn, 3); // (s6 do cap. 5: a porta aberta por fora. Não é a Casa que aceita: o dado e o controle ficam quietos, mas o jogo salva, como em toda porta)
         } else if (n === 'error') {
           cx.life.react('shake');
@@ -394,6 +394,7 @@ export function createRoomCtx(cx: RoomCtxCtx) {
       },
       dark: () => cx.darkK,
       musica: (on) => cx.sfx.silence(on ? 0 : Infinity), // (§210)
+      musicaDoAltar: (ev, i, n) => cx.sfx.musicaDoAltar(ev, i, n), // (docs/cap6/som.md §17)
       temaEscrivao: (modo) => void (ctx.here() && cx.sfx.escrivao(modo)), // (docs/som_escrivao.md)
       shake: (k, secs = 0.3, hold = 0) => {
         cx.shakeK = k;

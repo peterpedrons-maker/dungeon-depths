@@ -897,6 +897,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     q: THREE.Quaternion; // a face `face` virada para fora da parede (para o jogador)
     flag: Flag;
     face: number;
+    igual: boolean; // (o último altar, cap. 6: nada muda no dado)
     on: (p: AltarPhase) => void;
     fired: Set<string>;
   } = null;
@@ -904,12 +905,12 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   const startAltar = (room: number, o: Parameters<Ctx['altar']>[0]) => {
     if (altar || dieState !== 'hand' || !hasDie || busy()) return false;
     const nW = places[room].dirToWorld(o.n.clone().setY(0)).normalize();
-    const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), nW).multiply(faceQ(o.face));
-    altar = { t: 0, room, at: o.at.clone(), mouth: o.at.clone().addScaledVector(o.n, 0.75), q, flag: o.flag, face: o.face, on: o.onPhase, fired: new Set() };
+    const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), nW).multiply(faceQ(o.igual ? face : o.face));
+    altar = { t: 0, room, at: o.at.clone(), mouth: o.at.clone().addScaledVector(o.n, 0.75), q, flag: o.flag, face: o.igual ? face : o.face, igual: !!o.igual, on: o.onPhase, fired: new Set() };
     if (tool !== 'die') setTool('die');
     endSketch();
     dieRoom = room;
-    thrownFace = o.face; // (a face que brilha mais no dado lá fora: a que vai mudar)
+    thrownFace = o.igual ? face : o.face; // (a face que brilha mais no dado lá fora: a que vai mudar)
     dieThrown = false;
     updateMats();
     handWorld(altarFrom);
@@ -978,11 +979,12 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       toL(a.room, worldDie.position, dieP);
     }
     // o dado brilha quando sai (a face nova), e o brilho assenta até a mão
-    talkGlow = t > AL.open ? Math.max(0, 1 - (t - AL.open) / 3.2) : 0;
+    talkGlow = t > AL.open && !a.igual ? Math.max(0, 1 - (t - AL.open) / 3.2) : 0;
     once('slide', AL.turn, () => sfx.play('altarSlide'));
     once('shut', AL.shut, () => a.on('shut'));
     once('shutHit', AL.shutHit, () => sfx.play('altarShut'));
     once('glow', AL.glow, () => {
+      if (a.igual) return a.on('glow'); // (nada: nem luz, nem sinos)
       progress.set(a.flag); // a face nova (story/progress.ts): o dado lá dentro já volta com ela
       sfx.play('altarGlow', 1, `f${a.face}`); // (a face: o altar da Troca troca a ordem dos sinos, §217)
       a.on('glow');
@@ -997,6 +999,10 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       holds = Math.max(0, holds - 1);
       ui.setBars(false);
       talkGlow = 0;
+      if (a.igual) {
+        saveIn = Math.min(saveIn, 1.5);
+        return a.on('done');
+      }
       selectFace(a.face); // a face nova na mão, com o glifo dela acendendo no dado (DESIGN.md §147)
       life.react('joy');
       life.mood('achado');

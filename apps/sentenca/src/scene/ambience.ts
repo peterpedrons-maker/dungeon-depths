@@ -51,6 +51,7 @@ export interface ChapterRoom {
   nearK: number; // as reflexões de perto (a sala curta): teto baixo e pilares grossos = mais
   shaft?: number; // o ECO DO POÇO (salas muito altas): quanto dos sons do mundo volta do teto, abafado e repetido baixo; 0/ausente = nada
   shaftT?: number; // e em quanto tempo (s): ida e volta até o teto (28 m ≈ 0,165 s)
+  passos?: number; // (cap. 6, s13) quanto da sala volta nos passos do jogador: 1/ausente = o de sempre; só os passos, nada mais
   caverna?: number; // (cap. 4) o ar de uma caverna enorme em volta da sala (`vg_caverna`, o mesmo do fundo do poço da cabine): nível, 0/ausente = nada
 }
 // (uma sala muda o quarto do capítulo dela com `Room.ambience.quarto`, só nos campos que quiser; o motor monta a mistura quando a sala muda)

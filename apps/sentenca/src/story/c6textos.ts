@@ -47,3 +47,39 @@ export const C6_VARAL = {
   ponto: T('Desta vez, só um ponto.', 'Only a dot, this time.', 'Esta vez, solo un punto.'),
   soPonto: T('Só um ponto.', 'Just a dot.', 'Solo un punto.'), // (no lugar de `ponto`, para quem não tem o marco `sofa5faltou`)
 };
+
+// s14, «Depois de Você» (chave «Passo Curto»; a cena inteira: docs/cap6/textos.md §16). (A s13, «Deu Branco», não tem texto nenhum além da folha p46, e a legenda dela é vazia: §15)
+export const C6_LIMIAR = {
+  legenda: T('Tudo liso até a porta.', 'Smooth all the way to the door.', 'Todo liso hasta la puerta.'),
+  pensa: T('Somos da mesma altura.', "We're the same height.", 'Somos de la misma altura.'), // uma vez no jogo (o marco `limiar6viu`), antes de a mão se erguer
+  fala: ['voce', 'escolher', 'perg'], // no balão, de frente, como toda fala dela para ele. É O LIMITE: nada além, e nenhuma resposta a nada que se escreva a giz ali
+};
+
+// s15, «Fim da Linha» (chave «Vinte Passos»; docs/cap6/textos.md §17; o puzzle: docs/cap6/s15_projeto.md). AS FRASES DA SALA MORAM SÓ AQUI: o bloco SALA dela copia estas.
+// O EM VEZ DE vem primeiro, como na linha 4 («TROCAR ALGUÉM VOCÊ»), e nunca se troca: só as duas palavras depois dele são casas da Troca
+const C6_CONF: Record<string, string[]> = {
+  tempo: ['tempo', 'ir', 'conf'],
+  sino: ['sino', 'dizer', 'tempo', 'conf'], // (a 2ª fileira da porta)
+  pesos: ['n2', 'pequeno', 'igual', 'grande', 'conf'],
+  todos: ['todos', 'ir', 'conf'],
+  fazer: ['dizer', 'igual', 'fazer', 'conf'],
+  soma: ['n1', 'mais', 'n1', 'igual', 'n2', 'conf'],
+  fogo: ['fogo', 'ir', 'escuro', 'vir', 'conf'], // (a 1ª fileira da porta, quando está certa)
+  depois: ['alguem', 'vir', 'depois', 'conf'],
+};
+export const C6_PASSOS = {
+  legenda: T('Escrito até o teto.', 'Written up to the ceiling.', 'Escrito hasta el techo.'),
+  porta: [['escuro', 'ir', 'fogo', 'vir'], ['sino', 'dizer', 'tempo']], // como está quando ele chega (o CONFIRMADO é da moldura)
+  certa: [['fogo', 'ir', 'escuro', 'vir'], ['sino', 'dizer', 'tempo']],
+  arco1: ['trocar', 'dizer', 'tempo', 'conf'],
+  arco2: ['trocar', 'tempo', 'sino'],
+  entaipado: ['trocar', 'tempo', 'escuro', 'conf'],
+  estela: ['trocar', 'fogo', 'sino'],
+  // as vinte fileiras da parede do fundo, de BAIXO para CIMA: uma frase por fileira, repetida ao longo dela. São as oito com CONFIRMADO que ele leu pelo capítulo (o dado quica).
+  // As oito de baixo têm cada uma a sua vez; as duas da porta aparecem duas vezes, como as outras ou menos, e nunca juntas
+  parede: ['todos', 'pesos', 'sino', 'soma', 'fogo', 'depois', 'tempo', 'fazer', 'pesos', 'fogo', 'todos', 'soma', 'sino', 'tempo', 'depois', 'fazer', 'pesos', 'soma', 'todos', 'tempo'].map((k) => C6_CONF[k]), // i18n-ok (chaves)
+  // o altar: a linha 6, a giz, no tampo; o dado diz o de sempre antes de entrar, e NADA na volta
+  linha: ['voce', 'atravessar', 'dizer', 'atravessar', 'boato'],
+  dado: [['eu', 'dentro'], ['voce', 'esperar']],
+  pensa: T('Voltou igual.', 'It came back the same.', 'Volvió igual.'), // uma vez, com o dado de novo na mão
+};

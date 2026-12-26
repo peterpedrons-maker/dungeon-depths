@@ -11,6 +11,7 @@ import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { desenhar } from '../src/scene/gizPontos.js';
 
 let chromium;
 try {
@@ -160,7 +161,69 @@ async function cenaGiz(page, shot) {
   await shot('giz-c');
 }
 
+// ROUPA NO VARAL (cap. 6, s8): a frase do Contador ao lado dele, e as três respostas dela a giz, cada uma a uma pergunta escrita de verdade na fila
+// (a mesma conversa de tools/verify_c6_jogo.mjs --sala fundo). `vai` = [x, z, para onde olha: x, y, z]
+const entra6 = async (page, ir) => {
+  await page.goto(`${URL0}?cap6=1&ir=${ir}&splash=0&titulo=0&intro=0&lang=pt`, { waitUntil: 'load' });
+  await page.waitForFunction(() => globalThis.__mdd?.nao && globalThis.__mdd.boot().mode === 'play', null, { timeout: 240000 });
+  await sleep(2500);
+  await page.addStyleTag({ content: HIDE });
+  await page.evaluate(() => globalThis.__mdd.noHud(true));
+  return {
+    vai: (x, z, a, y, c) =>
+      page.evaluate(([x, z, a, y, c]) => {
+        const m = globalThis.__mdd;
+        m.placeIn(m.state().room, x, z, Math.atan2(-(a - x), -(c - z)), Math.atan2(y - 1.6, Math.hypot(a - x, c - z)), 0);
+      }, [x, z, a, y, c]),
+    ate: (f, v, ms = 120000) => page.waitForFunction(f, v, { timeout: ms, polling: 100 }),
+  };
+};
+async function cenaVaral(page, shot) {
+  const LEX = JSON.parse(fs.readFileSync(new URL('../src/story/lexicon.json', import.meta.url), 'utf8'));
+  const g = (id) => (Array.isArray(LEX) ? LEX : LEX.words).find((w) => w.id === id).g;
+  const { vai, ate } = await entra6(page, 'lanofundo');
+  if (!SO || SO.has('varal-a')) {
+    await vai(3.7, -17.6, 4.1, 1.6, -14.7);
+    await ate(() => globalThis.__mdd.flags().conta6frase === true);
+    await vai(4.7, -17.7, 5.0, 1.45, -14.6);
+    await sleep(700);
+    await shot('varal-a');
+  }
+  await vai(-5.4, -4.4, -7.3, 1, -2.5);
+  await ate(() => globalThis.__mdd.flags().varal6 === true);
+  const casas = await page.evaluate(() => globalThis.__c6fundo().casas);
+  for (const [id, r, ws] of [['varal-b', 'desvia', ['voce', 'escrever', 'agente']], ['varal-c', 'esquece', ['voce', 'ver', 'mem']], ['varal-d', 'devolve', ['voce', 'igual', 'vida']]]) {
+    if (SO && !SO.has(id)) continue;
+    await page.evaluate(() => (globalThis.__c6fundoLimpa(), globalThis.__mdd.tool('chalk')));
+    for (let k = 0; k < ws.length; k++) {
+      const c = casas[k];
+      await vai(c.c[0], c.c[2] - 1.4, c.c[0], c.c[1], c.c[2]);
+      await sleep(450);
+      await page.evaluate(([c, pts]) => {
+        const m = globalThis.__mdd;
+        const i = m.state().room;
+        for (const [u, v] of pts) m.stroke([m.ndc(...m.w(i, c.c[0] + c.r[0] * u, c.c[1] + v, c.c[2] + c.r[2] * u))]);
+      }, [c, desenhar(g(ws[k]), 0.13, 0.22)]);
+      await ate(([k, w]) => globalThis.__c6fundo().lidas[k] === w, [k, ws[k]], 20000);
+    }
+    await vai(-5.5, -5.0, -6.6, 1.05, -2);
+    await ate((r) => !globalThis.__c6fundo().ocupada && globalThis.__c6fundo().naParede === r, r);
+    await sleep(500);
+    await shot(id);
+  }
+}
+// DEPOIS DE VOCÊ (cap. 6, s14): frente a frente, a mão do giz erguida entre os dois, enquanto a frase está no ar
+async function cenaLimiar(page, shot) {
+  const { vai, ate } = await entra6(page, 'passocurto');
+  await vai(5.2, -11.35, 3.5, 1.3, -13);
+  await ate(() => globalThis.__c6passo().f === 'fala');
+  await sleep(1800);
+  await shot('limiar-a');
+}
+
 const CENAS = [
+  { ids: ['varal-a', 'varal-b', 'varal-c', 'varal-d'], faz: cenaVaral },
+  { ids: ['limiar-a'], faz: cenaLimiar },
   { ids: ['poco-a', 'poco-b', 'poco-c'], faz: abertura },
   { ids: ['giz-a', 'giz-b', 'giz-c'], faz: cenaGiz },
 ];
@@ -196,6 +259,7 @@ const RECORTES = {
   'giz-a': [300, 170, 420], 'giz-b': [380, 220, 260], 'museu-a': [300, 130, 420],
   'trib-a': [240, 90, 480], 'eco-a': [260, 130, 440], 'troca-a': [240, 150, 460], 'deslizar-a': [170, 124, 620], 'atravessar-a': [170, 134, 620],
   'sempre-a': [290, 30, 380], 'licenca-a': [500, 270, 440],
+  'varal-a': [250, 200, 430], 'varal-b': [310, 200, 390], 'varal-c': [310, 200, 390], 'varal-d': [310, 200, 390], 'limiar-a': [250, 80, 620],
   // a conversa a giz do sofá (cap. 5, s10): capturas de 1280×720 com a resposta na parede, pela opção --de
   'sofa-a': [640, 90, 560], 'sofa-b': [450, 290, 580],
   // o prólogo (o filme a giz, §261): quadros de 1280×720 da tela cheia (telaviva.ts em 214×120, sem a cidade atrás: a briga, «vejam», a boca 2 com a

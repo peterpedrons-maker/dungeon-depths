@@ -14059,3 +14059,35 @@ Na tela, «Pé Ante Pé» e «Nó na Garganta». Links: `?cap5=1&ir=quasesemsom`
 - **A peça cortada continua a fazer sombra** (`corteSombra.ts`): o que o corte de desenhos esconde volta só enquanto se faz o mapa de sombra. Corrige o defeito da v418 na s7 (sombras a faltar vistas da s6 e da s8).
 - **A frase cabe na lâmina:** `tamanho` e `vao` opcionais por lâmina (`c6kit.ts`); usados na s9 e na s10.
 - **Falta:** medir a sombra da s9 num celular de verdade. Arte: `docs/cap6/arte.md`. Textos: `docs/cap6/textos.md` §§11 e 12; sons: `docs/cap6/som.md` §14. Verificadores: `verify_c6_vistacansada.mjs`, `verify_c6_malcontado.mjs`.
+
+## 300. Capítulo 6, salas 11 e 12: o castelo de cartas e a folha de dois lados (25/12; com `?cap6=1`; v421)
+- **s11 «Pescoço Duro» («Arranha-Céu»), faixa 4** (`cartasRegra.js`): cada parede segura uma laje. Sem uma ponta, a laje vira escada; sem as duas, parte-se. O que se derruba é a única subida. No alto, a
+  mesa dela e a boca «DENTRO», cuja pedra cai e vira a escada até ao lago do abismo.
+- **As escadas da 11 foram refeitas a pedido do Pedro** («tenha certeza das escadas não estarem bugadas»): os três lances da rocha passaram de 66 a 69 graus para 49. `verify_c6_escadas.mjs` anda em todas
+  (e na do abismo) a 60, 30 e 20 quadros, a passo e a correr: ninguém preso, sem pulo, e a pedra desenhada bate com o chão.
+- **s12 «Papel de Seda» («Última Chamada»), faixa 4** (`sedaRegra.js`): cinco folhas de pedra com um talho de cada lado. Com fogo atrás, os dois talhos leem-se como um só. CINCO não está escrito em lado
+  nenhum. É a única sala do 6 com tons quentes próprios (`PALETTE_SEDA`): com a paleta comum, a luz no chão saía verde.
+- **O fantasma do dado é cinza claro no capítulo 6:** a paleta não tem as cores das faces, e a marca de «posicionar» virava um quadrado roxo.
+
+## 301. Capítulo 6, salas 13 e 14: a sala muda e o frente a frente (26/12; com `?cap6=1`; sem puzzle)
+- **s13 «Nem Ninguém» («Deu Branco»):** só a folha p46, encostada na porta fechada. A porta depende só de a folha estar no caderno: um jogo salvo a meio não prende ninguém. O pensamento comum das folhas
+  não aparece ali (exceção em `App.tsx`). Da s13 não se vê o Escrivão de ponto nenhum (`verify_c6_limiar.mjs`): a folha diz «nem ninguém».
+- **s14 «Passo Curto» («Depois de Você»):** ele espera na reta da entrada à saída. Quem não para recebe a pergunta na soleira. Quem manda são os marcos `limiar6viu`, `limiar6` e `limiar6foi`, e não o `skip()`,
+  porque o jogo guardado salta toda sala resolvida.
+- **O pensamento mudou:** «Pela primeira vez, da minha altura.» não era verdade («Com Licença», cap. 5). Ficou «Somos da mesma altura.».
+- **Falta:** a arte, os sons, e o Pedro escolher se o tema do Escrivão toca (`?tema14=1`).
+
+## 302. Capítulo 6, sala 15: a escada que se desfaz ao descer, e o último altar (26/12; com `?cap6=1`; forma simples)
+
+**A sala.** «Vinte Passos» («Fim da Linha»). Por cima da escada há arcos escritos: passar por baixo de um, nos dois sentidos, troca duas pedras da
+porta; na volta os mesmos arcos desfazem tudo. Voltar à laje do patamar é o julgamento (porta igual ao começo: nada; certa: abre; outra: a Casa recusa).
+As seis faces são necessárias (provado). O projeto e as ideias rejeitadas: `docs/cap6/s15_projeto.md`; a ficha: `docs/cap6/puzzles.md` §16.
+
+**Três regras seguram o puzzle:** a Casa ouve uma frase de cada vez; o Peso só se pousa na porta de perto; não se sai da escada sem passar pelos arcos.
+A guarda da escada é vazada porque, cheia, escondia a porta: sem ver a troca não há puzzle.
+
+**O último altar** tem um modo próprio (`igual`): sem face, sem luz e sem festa; o dado volta igual. As vinte fileiras da parede saem e viram vinte
+lances até a fresta da sala 1, que só alarga com o marco `cap6`; a porta da luz dá, por agora, na tela «Continua no capítulo sete» (`fim6`).
+A música «Voltou Igual» (`music6.ts`, aprovada pelo Pedro) entra com a 1ª fileira: é a primeira do capítulo.
+
+**Faixa 5** entrou na régua (`docs/DIFICULDADE.md`).

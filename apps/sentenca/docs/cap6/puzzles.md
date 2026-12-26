@@ -807,7 +807,89 @@ A argola alcança-se dos dois lados da fila sem riscar nada. A recusa devolve as
 **As palavras das folhas** já têm todas achado (`verify_c6_vocabulario.mjs` lê as dez). A versão de 25/12 tinha CHÃO, que nunca foi ensinada. O que se mediu: das palavras de coisa, só CHÃO faz com outra uma terceira (com MESA, SALA; com COISA, PLACA; com CAMINHO, FOGO). Entre
 as ensinadas, os 12 pares que dão palavra devolvem sempre a de cá (SALA com MESA ou PEDRA; LIVRO com DADO, PEDRA ou COISA; PLACA, DADO, GIZ, CHAVE e SINO com COISA; SINO com PLACA; BRASA com PEDRA). A sala passou a usar isso: a palavra de trás tem de caber na da frente. Só os números fazem ainda uma palavra que não está lá.
 
-## 14. O que foi conferido jogando
+## 14. s13 · «Nem Ninguém» («Deu Branco») · respiro 3, sem puzzle · `tools/verify_c6_limiar.mjs`
+
+O roteiro é o do narrador (`docs/cap6/textos.md` §15). O código: `src/scene/rooms/c6nemninguem.ts`.
+
+- **O lugar:** 12 × 12 m, teto 6, tudo no mesmo nível. Entra-se pelo leste, sai-se pelo oeste. Não há mais nada além da folha p46, em pé, encostada na porta de saída.
+- **A passagem:** pega-se a folha; 0,6 s depois o caderno abre nela; fecha-se; 0,8 s; a laje desce para dentro do chão em 1,4 s.
+- **Nunca preso:** a única conta é «folha no caderno = porta aberta». Vale para quem volta e para um jogo guardado com o caderno por fechar. Antes de a folha entrar no caderno, ela continua no chão.
+- **O marco `varal6fim`** é posto ao entrar: quem passou direto pela s8 deixou lá os dois, e eles vão-se agora.
+- **Muda de verdade:** sem legenda, sem pergunta do dado, sem o pensamento que as outras folhas trazem (`src/App.tsx`, uma exceção para a p46).
+- **Da s13 não se vê ninguém na s14,** nem com a porta aberta. O corredor é reto, de 4 m, e a planta não dá para uma dobra: por isso foi ELE que mudou de lugar (§15). Provado com as duas bocas do corredor: a
+  reta que passa mais perto dele fica a 0,19 m de um corpo de 0,5 m de raio.
+- **A laje:** tirei nas duas salas o emblema redondo que toda porta do jogo tem; o encaixe dele ainda está pintado na textura (fica para a arte).
+- **O que a arte não pode mudar:** a porta fechada e a folha encostada nela; nenhuma marca, linha, eco, nem pó no chão (no ar, só uns grãos parados dentro da luz); a largura das duas bocas do corredor (0,95 m para cada lado).
+
+## 15. s14 · «Passo Curto» («Depois de Você») · cena, sem puzzle · `tools/verify_c6_limiar.mjs`
+
+O roteiro é o do narrador (`docs/cap6/textos.md` §16). A sala: `src/scene/rooms/c6passocurto.ts`; a cena: `src/scene/rooms/limiarCena.ts`, com os tempos numa tabela só (`TEMPO`).
+
+- **O lugar:** 14,6 × 15,5 m, teto 10, tudo no mesmo nível. Entra-se pelo leste (z -9,5), sai-se pelo norte (x 0,3).
+- **Ele está em (3,5; -13,0),** na reta da entrada à saída, a 5,2 m de quem entra, e passa-se por ele dos dois lados. O primeiro lugar pensado, (0,3; -12,7), via-se da s13.
+- **A cena:** a 3,4 m, o pensamento; o dado recua; a mão ergue-se; a frase; 1,8 s de espera; ele dá 1,9 m até à parede, ao lado da porta.
+- **Quem não para:** ao pisar na soleira da saída, a cena salta para a mão que se ergue, e o jogador vira-se para ele. Só aí, e enquanto a frase está na tela, o jogador para.
+- **Os marcos:** `limiar6viu` (o pensamento), `limiar6` (a frase acabou), `limiar6foi` (já não está). Sair antes da frase deixa tudo à espera. Depois dela, ele some fora da vista do jogador, e fica o pó onde esteve.
+- **Ninguém atravessa ninguém:** ele para a 1,05 m do jogador e a 0,95 m do dado e do eco do dado; barrado 2,5 s, vai para a outra parede. Se as duas estiverem tapadas, espera parado.
+- **O jogo guardado** salta toda sala «resolvida», e esta diz sempre que está: por isso o `skip()` dela não toca na cena. Quem manda são os marcos. **Quando a s15 existir,** o `?ir=` para ela tem de pôr `limiar6` e `limiar6foi`
+  (`engine/ir.ts`), ou ele ainda estará lá para quem voltar atrás.
+- **A passagem para a s15:** aberta desde o começo assim que ela entrar na planta (a chave `Vinte Passos`). Até lá a laje fica fechada, e a soleira é a mesma.
+- **O tema dele:** desligado. `?tema14=1` liga-o: entra uma vez, quando a mão desce, e sai com o jogador.
+- **O que a arte não pode mudar:** o lugar dele e os dois lugares na parede; a boca das portas; o chão livre entre eles; nada que se leia como letra.
+- **O quadro das Conversas:** o código espera `public/conversas/limiar-a.png` (e, da s8, `varal-a.png`, `varal-b.png`, `varal-c.png` e `varal-d.png`, que também faltam). 100 × 50, em tinta do caderno.
+
+## 16. s15 · «Vinte Passos» («Fim da Linha») · a porta com as seis faces, e o último altar · faixa 5 · `tools/verify_c6_vintepassos.mjs`
+
+O projeto e o porquê: `docs/cap6/s15_projeto.md`. O modelo inteiro: `tools/vintepassos_modelo.mjs`. Os textos: `docs/cap6/textos.md` §17 e `C6_PASSOS`. A sala: `src/scene/rooms/c6vintepassos.ts`; a regra pura:
+`src/scene/vintepassosRegra.js`; a parede: `c6parede.ts` (a mesma que se vê da s1); os lances e o corredor de volta: `c6vintepassosFim.ts`.
+
+### 16.1 A regra
+Cada arco diz «EM VEZ DE x, y». Passar por baixo dele, a subir ou a descer, troca de lugar as pedras x e y da porta. Às escuras ou riscado, não diz nada. Uma pedra com o Peso (ou o eco dele) em cima não sai do lugar, mas o arco falou na
+mesma, e o pulso do ENTÃO parte. Voltar à laje é o julgamento: igual ao começo, nada; certa, abre; outra coisa, a recusa. A suposição a largar: que a subida e a descida se anulam sempre.
+
+### 16.2 As três garantias (sem elas o puzzle fura; cada uma tem o seu teste)
+1. **A Casa ouve uma frase de cada vez.** Fila: arco (0,55 s), o pulso dele até chegar, a laje (0,75 s), o julgamento. Sem ela, quem corre abre a porta em 10 gestos, sem Peso, Eco nem NÃO.
+2. **O Peso só se pousa na porta de perto.** Arremessado, bate no plano das pedras e cai; a mira não gruda nelas; da escada são 6,7 m, e pousa-se até 3,2 m. Sem isto, o NÃO sobra.
+3. **Não se sai da escada sem passar pelos arcos.** Uma guarda de 0,8 m, vazada mas sem falha (a barreira é inteira), conferida a andar em `verify_c6_escadas.mjs --so passos`.
+
+### 16.3 As medidas
+| | |
+|---|---|
+| estados do modelo; portas diferentes que se podem levar ao julgamento | 48 024; 57 |
+| solução mais curta | 14 gestos (16 com a espera dos pulsos); 252 ordens, 4 conjuntos de preparos |
+| faces necessárias | as seis: sem qualquer uma, não abre |
+| a sorte | 1 em 2 380 654 |
+| quem testa tudo, na melhor ordem | 57,8 h |
+| quem já percebeu o esqueleto e chuta o resto | 1 em 144 |
+| arrumações da porta escritas na parede | 1 de 120 |
+
+### 16.4 O momento do julgamento
+A laje desce 3,5 cm, com som e um tremor leve, e só depois a porta responde. Cede também na primeira entrada e a quem volta dos degraus. Quem desce a escada ouve primeiro o arco, depois o pulso, e só então a laje.
+
+### 16.5 As mãos
+Só a porta tem a lousa-painel («Tocar a porta»): uma pedra, um toque. Com o Peso assente, a lousa fecha-se sozinha, e o mesmo botão recolhe. A estela, o 2º arco e a lamparina vão pela auto-mira. O passo 9 faz-se através do 1º arco, a 1 m dele.
+
+### 16.6 A parede e os lances
+As fileiras têm 0,75 m, e as vinte viram vinte lances de 0,75 m: 15 m, da pedra do chão à soleira da fresta, a 38°. Acima da vigésima, a parede repete-as até o teto. As duas da porta leem-se do chão, a 1,9 e a 3,4 m.
+
+### 16.6b Os desenhos
+Medidos no PC, a 960 × 540: 113 da entrada, 114 na pior vista da escada, 77 com os lances de fora. A parede escrita é um desenho só; os vinte lances, dois; as sete pedras, catorze.
+
+### 16.7 Depois da porta
+O altar racha quando ele passa a porta. O dado volta com a mesma face. Os tempos são os de `textos.md` §17.7. As deixas da música: `ctx.musicaDoAltar('fileira', i, 20)` e `('abre')` (`docs/cap6/som.md` §17). Os marcos: `cap6`, gravado
+quando o dado volta à mão (quem carregar depois encontra tudo aberto), e `fim6`, quando a tela «continua» já apareceu.
+
+### 16.8 A volta à s1
+Com `cap6`, e só com ele, a fresta da s1 alarga para 1,9 × 7 m a partir do chão, e um corredor de 3 m liga as duas. Antes, a s1 é a que o Pedro aprovou, peça por peça. No mapa do caderno a ligação só aparece com o marco.
+
+### 16.9 O que a arte não pode mudar
+- As vergas dos arcos e as letras delas, dos dois lados; o vão entre a laje e os arcos.
+- **A guarda da escada é vazada, e os pés dos arcos são finos.** Cheia, a guarda tapava a porta do 2º lance inteiro, e sem ver a troca não há puzzle. O verificador mede-o: das 54 posições na escada, em 50 veem-se seis ou sete pedras; na pior, quatro.
+- As pedras da porta soltas e claras contra o ferro: é a troca delas, vista da escada, que ensina a sala.
+- O CONFIRMADO da moldura às escuras até a porta abrir. Nenhuma fileira da parede mais clara, maior ou mais gasta que as outras.
+- O altar à vista do alto da escada, por cima do muro, sem rachas antes de ele passar.
+
+## 17. O que foi conferido jogando
 - **A caixa do pensamento da s4** (refeita com a linha gasta), medida em 844 × 390 e 740 × 360 (toque) e em 960 × 540: a última linha acaba a 71% da altura da tela, e a caixa começa a 80%.
 - **O caminho inteiro da entrada** (`verify_c6_jogo.mjs --sala altar`): a frase da s16, o altar, o NÃO no dado, o elevador sem a tela «continua», e, da porta da s14, a pé pelo lago até o
   portão, que sobe sem recarregar o jogo. **De um salto, sem andar:** o trecho entre o alto do elevador e a porta da s14.
@@ -829,4 +911,8 @@ as ensinadas, os 12 pares que dão palavra devolvem sempre a de cá (SALA com ME
   A colisão, também resolvida, sem buraco. No toque e no controle (simulados), duas lâminas.
 - **A s12** (`--sala papeldeseda`): a tinta de cá e a soma de lá, a recusa que devolve as palavras, a gema inteira, o corpo dentro de uma terceira folha (CINCO CINCO, e o nicho fechado), a solução inteira (as trocas e os riscos com arremessos de verdade), a saída a pé, e a sala salva já resolvida. No toque
   e no controle (simulados): dois riscos, uma troca de palavra e a dos fogos. A colisão, sem buraco.
+- **A s13** (`--sala nemninguem`): sem a folha não se passa; o caderno que abre sozinho; a porta que espera e desce; a volta; a ida a pé à s12 e à s14; a s8 vazia depois dela; e o jogo guardado com a folha já no caderno.
+- **A s14** (`--sala passocurto`): a chegada a passo, a correr e com o dado longe; quem recua, quem sai da sala, quem corre por fora até à saída, quem está no lugar dele na parede (o jogador, e o eco do dado com o jogador no outro lado: ele espera parado); o jogo guardado antes
+  da frase, depois dela e depois de ele ir. O mais perto que os dois corpos ficam: 0,58 m. **As duas, no toque e no controle** (`verify_c6_maos.mjs --sala 'Passo Curto'`, simulados), de ponta a ponta; no toque, o caderno
+  fechou-se pelo gancho do teste, e não com o dedo. A colisão das duas, sem buraco.
 - **O motor do ENTÃO e o do NÃO**, depois de aprenderem o corte: `verify_entao_jogo.mjs`, `verify_nao_jogo.mjs` e uma sala do capítulo 5 (`verify_c5_jogo.mjs --sala ferrugem`).

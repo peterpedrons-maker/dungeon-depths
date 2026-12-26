@@ -157,6 +157,9 @@ export interface AltarEcoOpts {
   pensa?: Tx | Tx[] | null; // o pensamento depois de ler a linha (padrão: «Que crime?»; null = nenhum; uma lista = um depois do outro, a virada do cap. 4)
   depois?: string; // o que o dado diz depois do caderno, olhando para `plate` (padrão: PLACA)
   seed?: number; // (as sementes da escrita: outro altar, outra mão)
+  // (docs/cap6/textos.md §17.7) O ÚLTIMO ALTAR: o mesmo bloco e os mesmos tempos, e o dado volta igual. Fundo do nicho liso, nenhuma luz, nem fala na volta; `volta` = ele está
+  // de novo na mão (o que vem depois é da sala, e é ela que grava o marco `flag`)
+  igual?: { volta(): void };
 }
 export type AltarEcoSt = 'sealed' | 'cracked' | 'pushing' | 'open' | 'ritual' | 'done';
 // a linha 2 da acusação (HISTORIA.md, parte C; chapters.ts): o cartão de fecho do capítulo 2 escreve a mesma
@@ -171,6 +174,7 @@ export function makeAltarEco(kit: Kit, ctx: Ctx, o: AltarEcoOpts) {
   const PENSA = o.pensa === undefined ? T('Que crime?', 'What crime?', '¿Qué crimen?') : o.pensa;
   const DEPOIS = o.depois ?? 'placa'; // i18n-ok (id do léxico)
   const SEED = o.seed ?? 0;
+  const IGUAL = o.igual;
   const XF = X0 + D; // a frente do bloco
   const ZA = AZ - W / 2;
   const ZB = AZ + W / 2;
@@ -291,6 +295,7 @@ export function makeAltarEco(kit: Kit, ctx: Ctx, o: AltarEcoOpts) {
   halo.userData.noCollide = true;
   kit.group.add(halo);
   const showDenovo = (on: boolean, fire: number) => {
+    if (IGUAL) on = false; // (o fundo é liso)
     if (on) denovo.reveal();
     else {
       denovo.hidden = true;
@@ -418,7 +423,7 @@ export function makeAltarEco(kit: Kit, ctx: Ctx, o: AltarEcoOpts) {
   const toDone = () => {
     st = 'done';
     slabK = slabTo = 0;
-    glow = glowTo = 0.18; // fica uma brasa de luz lá dentro
+    glow = glowTo = IGUAL ? 0 : 0.18; // fica uma brasa de luz lá dentro
     crack.visible = false;
     showLine(true);
     showDenovo(true, 1);
@@ -479,12 +484,14 @@ export function makeAltarEco(kit: Kit, ctx: Ctx, o: AltarEcoOpts) {
         n: new THREE.Vector3(1, 0, 0),
         flag: FLAG,
         face: FACE,
+        igual: !!IGUAL,
         onPhase(p) {
           if (p === 'in') {
             st = 'ritual';
             pensar = false; // (pôs o dado antes de o pensamento vir: ele não vem depois, em cima da fala do dado)
           }
           else if (p === 'shut') slabTo = 1;
+          else if (IGUAL && (p === 'glow' || p === 'out')) return;
           else if (p === 'glow') {
             glowTo = 1;
             shake = 1.4;
@@ -492,10 +499,11 @@ export function makeAltarEco(kit: Kit, ctx: Ctx, o: AltarEcoOpts) {
             ctx.seen(GLIFO); // (o glifo da face: §147; o marco `eco` já liberou a face neste instante)
           } else if (p === 'open') {
             slabTo = 0;
-            glowTo = 0.5;
+            glowTo = IGUAL ? 0 : 0.5;
             ctx.lookAt(STONE_AT, 0.8);
           } else if (p === 'done') {
             toDone();
+            if (IGUAL) return IGUAL.volta();
             // o dado comemora a face nova e pede o caderno, como no Tribunal (§149); quando o balão termina, o botão do caderno pulsa
             call = 'talk';
             const ms = ctx.dieTalk([{ glyphs: [GLIFO], joy: true }, { glyphs: [GLIFO] }, { glyphs: ['voce', 'abrir', 'livro'], pic: 'abrir' }], { delay: 0.4, quiet: true });

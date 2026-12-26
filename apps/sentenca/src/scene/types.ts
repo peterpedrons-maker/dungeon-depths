@@ -190,7 +190,9 @@ export interface Ctx {
   // O ALTAR (DESIGN.md §77): a cena em que o dado sai da mão, entra devagar num nicho da parede e volta com uma face nova. `at` = o fundo do
   // nicho e `n` = para fora da parede (locais da sala). A sala anima a pedra conforme as fases (`onPhase`); o motor cuida do dado, da câmera,
   // do som e do marco `flag` (que libera a face `face`, na fase 'glow'). Devolve false se o dado não está na mão.
-  altar(o: { at: THREE.Vector3; n: THREE.Vector3; flag: Flag; face: number; onPhase(p: AltarPhase): void }): boolean;
+  // `igual` (o último altar, cap. 6, s15; docs/cap6/textos.md §17.7): a mesma cena, o mesmo tempo, e nada: o dado entra e volta com a face que tinha na mão, sem luz,
+  // sinos, brilho nem festa; nenhum marco (quem o grava é a sala, no fim)
+  altar(o: { at: THREE.Vector3; n: THREE.Vector3; flag: Flag; face: number; igual?: boolean; onPhase(p: AltarPhase): void }): boolean;
   player: { readonly pos: THREE.Vector3 }; // olhos do jogador
   feetY(): number;
   say(lines: Line[], opts?: { block?: boolean; onEnd?: () => void }): void; // janela de conversa
@@ -258,6 +260,8 @@ export interface Ctx {
   // (DESIGN.md §210) A MÚSICA CALA (false) na hora, a frase em curso some em ~0,2 s e o silêncio fica até `musica(true)`, que a deixa voltar no
   // tempo dela (um silêncio curto e a próxima frase). A sala do Juiz: o tremor antes da revelação
   musica?(on: boolean): void;
+  // A MÚSICA DO ÚLTIMO ALTAR DO CAPÍTULO 6 (docs/cap6/som.md §17): 'fileira', i, n = a fileira i (de 0) de n sai da parede, no quadro em que sai; 'abre' = a fresta alarga, uma vez. O resto é dela
+  musicaDoAltar?(ev: 'fileira' | 'abre', i?: number, n?: number): void;
   // O TEMA DO ESCRIVÃO (docs/som_escrivao.md): chamar a CADA QUADRO em que ele está à vista do jogador; parar de chamar desfaz o tema (e a música do
   // capítulo volta). 'longe' = atrás de uma janela, no alto; 'sala' = no mesmo lugar, à distância; 'perto' = frente a frente; 'fundo' = ele está ali,
   // mas quem fala é a Casa; 'mudo' = o quarto sem som da s12; 'calado' = música nenhuma, nem o tema (a cena da nota). Fora da sala do jogador não faz nada
@@ -443,7 +447,8 @@ export interface Room {
   // capítulo 2): sem corredor; o motor faz só a passagem (a caixa entre os dois `y`, para desenhar uma sala da outra) e o ponto no mapa, e o
   // mapa só o mostra quando `aberta()` diz que sim (a ponta dona decide)
   // `quando` (a ponta dona): uma sala só se desenha vista da outra quando isto diz que sim (como em `views`)
-  links?: { id: string; at: Opening; y: number; own?: boolean; vertical?: boolean; aberta?: () => boolean; quando?: () => boolean; dress?: (pts: XZ[], y: number, toRoom: (v: THREE.Vector3) => THREE.Vector3) => CorridorDress | undefined }[];
+  // `se` (a ponta dona): no mapa do caderno, a ligação só aparece com este marco (a volta da s15 à s1, no cap. 6)
+  links?: { id: string; at: Opening; y: number; se?: Flag; own?: boolean; vertical?: boolean; aberta?: () => boolean; quando?: () => boolean; dress?: (pts: XZ[], y: number, toRoom: (v: THREE.Vector3) => THREE.Vector3) => CorridorDress | undefined }[];
   // (DESIGN.md §209) a faixa de altura (local, dos pés) em que esta sala vale para o motor saber onde está o jogador (`roomAt`): duas salas uma
   // em cima da outra, ligadas por um alçapão, dividem a coluna dele no plano do piso (abaixo, a de baixo; acima, a de cima)
   faixaY?: { min?: number; max?: number };
@@ -463,6 +468,8 @@ export interface Room {
   // (DESIGN.md §191) A COR NO CAMINHO: uma sala que liga dois capítulos diz, pelo ponto (local, pés em `feet`), quanto da paleta de um já passou
   // para a do outro (k = 0 só `de`, 1 só `para`); o motor mistura as duas em pontilhado. Sem isto, a paleta é a de `chapter`
   paleta?(x: number, z: number, feet: number): { de: number; para: number; k: number };
+  // (cap. 6, s13) a sala sem quinas: a pedra dela, desenhada com alfa 0, não recebe a sombra de contato nem o contorno do pós-processo; quem está nela, sim
+  lisa?: boolean;
   // (DESIGN.md §210) O VÉU: a imagem do mundo vai para uma cor chapada, [r, g, b, quanto] (0..1, na cor da tela), com o dado e a mão por cima,
   // inteiros (a luz que toma a tela no corredor da sala do Juiz). Sem isto, ou com `quanto` 0, nada
   veu?(): [number, number, number, number] | null;

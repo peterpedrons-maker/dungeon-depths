@@ -93,6 +93,7 @@ Cinco notas de 0 a 3 (a soma é a nota) e o tempo T.
 | 2 | 7 a 9 | I ≥ 2, O ≥ 2, F ≥ 2 | as introduções de uma face (no máximo duas) |
 | 3 | 10 a 12 | I ≥ 2, O ≥ 2, M ≥ 2 ou Inf ≥ 2, F = 3 | **toda sala de puzzle** depois das introduções |
 | 4 | 13 a 15 | I ≥ 2, O ≥ 2, M + Inf ≥ 4, F = 3 | o fim do capítulo e os segredos de gema mais fundos |
+| 5 | 15 | 3 em cada uma das cinco; todas as faces que o jogador tem, provadas necessárias; sorte ≤ 1 em 10 mil; 45 a 75 minutos a pensar | uma por ato, no máximo: a porta que fecha uma metade do jogo (a s15 do capítulo 6, 26/12) |
 
 Abaixo da faixa 2 (nota 6 ou menos, ou sem os mínimos) a sala **não entra no jogo**. A faixa é a mais alta cuja nota e cujos mínimos a sala cumpre.
 Os números de 1 a 10 do §17 deixam de ser usados.

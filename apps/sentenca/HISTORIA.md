@@ -134,6 +134,7 @@ que eu", e para). Nada explica o jogo: nem o caderno, nem as legendas das salas,
 - O boato «ALGUÉM ACENDER CASA» não tinha acusado. O Juiz não lançou: **perguntou**. A Casa trocou ALGUÉM por VOCÊ (linha 4 da acusação).
 - **O primeiro VOCÊ** (Pedro, 24/12): o homem da manta listrada da história 3, que tocou a pedra fria, sabia que não houve fogo e repetiu a palavra. Vê-se na 4ª história do Contador
   (`docs/cap6/historia4.md`); não se diz em texto.
+- **O 2º Escrivão** (Pedro, 26/12): é esse mesmo homem. O manto já estava no banco quando ele chegou, no lugar que o Juiz deixou; de onde veio não se diz. Vê-se na 5ª história do Contador, «Tamanho Único» (`docs/cap6/historia5.md`), com o 3º (altíssimo, de botas), o 4º (uma mulher muito pequena) e o 5º (largo, o Contador).
 - Para que valesse, o Juiz escreveu a sentença e **talhou CONFIRMADO** onde ninguém confirmou nada: a primeira mentira de um povo para quem dizer era
   fazer. **O Juiz foi o primeiro Escrivão.**
 - Os Contáveis foram chamados um a um como VOCÊ. Quando não sobrou nenhum, o VOCÊ começou a alcançar gente de fora.

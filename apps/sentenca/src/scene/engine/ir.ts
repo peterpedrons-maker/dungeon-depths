@@ -9,7 +9,7 @@
 //  · ?cap4=1&ir=museu   (docs/cap4/puzzles.md §18) a volta à Biblioteca, na entrada do Museu dos Nomes, com a Troca na mão (a gema `museu`); e
 //    ?cap5=1&ir=seguir: a volta a «O Fogo que Corre» com o Deslizar (docs/cap5/puzzles.md §17)
 //    ?cap4=1&ir=museupeso, antes da Troca (só a folha p22, com o Peso)
-//  · ?cap6=1&ir=<sala>  uma sala do capítulo 6 (ir=papelempe, ir=porumtriz, ir=bocafechada, ir=amaisnova), com o 5 terminado e o Atravessar na mão. ?cap6=1&ir=abismo: diante do lago,
+//  · ?cap6=1&ir=<sala>  uma sala do capítulo 6 (ir=papelempe, ir=porumtriz, ir=bocafechada, ir=amaisnova... ir=vintepassos, esta com o limiar já passado), com o 5 terminado e o Atravessar na mão. ?cap6=1&ir=abismo: diante do lago,
 //                       com o Atravessar também: o portão PEQUENO sobe para quem chega nele
 // É um jogo de teste: NADA vai para o aparelho (o espaço, os marcos, o caderno e as perguntas ficam só na memória, scene.ts), e o salvamento de
 // verdade do jogador fica como estava. Sem ?cap3=1, `IR` é null e nada daqui roda.
@@ -107,6 +107,7 @@ export function irStart(cx: IrCtx, ir: string | null = new URLSearchParams(locat
   // (?cap6=1&ir=<sala>) e numa do 6: também o 5 terminado e o Atravessar na mão
   const cap6 = cx.rooms[idx].chapter === 6;
   if (cap6) for (const f of ['atravessar', 'cap5', 'fim5'] as const) progress.set(f);
+  if (cap6 && bare(r.name) === 'Vinte Passos') for (const f of ['limiar6viu', 'limiar6', 'limiar6foi'] as const) progress.set(f); // (a s14 já vazia: ele já lá não está)
   const cap5 = cap6 || cx.rooms[idx].chapter === 5;
   if (cap5) for (const f of ['cap4', 'fim4', 'deslizar'] as const) progress.set(f);
   // (?cap6=1&ir=abismo: o caminho do capítulo 6 começa no portão do fundo; o 5 já terminado)

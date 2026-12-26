@@ -726,12 +726,12 @@ Medida: 9 / 11 / 10. O dado quer pousar (B7); relê a p12. Não diz qual fim, n�
   |---|---|---|---|
   | `voce escolher perg` | Você escolhe? | Is it your choice? | ¿Eliges tú? |
 
-  Escreve e sai do caminho (para o lado, contra a parede). **É o limite:** nada além. O pensamento vem antes da fala, quando ele chega perto (a
-  primeira vez que ela não está acima dele: no poço, na galeria, na laje):
+  Escreve e sai do caminho (para o lado, contra a parede). **É o limite:** nada além. O pensamento vem antes da fala, quando ele chega perto (trocado em
+  25/12: era «Pela primeira vez, da minha altura.», e em Com Licença, no cap. 5, ela já esteve no mesmo chão):
 
   | pt | en | es |
   |---|---|---|
-  | Pela primeira vez, da minha altura. | For the first time, at my height. | Por primera vez, a mi altura. |
+  | Somos da mesma altura. | We're the same height. | Somos de la misma altura. |
 
 ### C6.7 · s15 · o último altar · caminho
 - A linha 6 a giz:

@@ -194,6 +194,8 @@ export function createAmbience(cx: AmbienceCtx) {
     4: [new THREE.Vector3(0.94, 1.01, 1.03), new THREE.Vector3(0.96, 1.01, 1.01)],
     6: [new THREE.Vector3(1, 1, 1), new THREE.Vector3(1, 1, 1)], // (o capítulo 6 quase não tem cor: o banho do 1 levava os cinzas dele para o roxo)
     63: [new THREE.Vector3(1, 1, 1), new THREE.Vector3(1, 1, 1)], // (a paleta da s12 do capítulo 6, «Papel de Seda», fundo.ts)
+    64: [new THREE.Vector3(1, 1, 1), new THREE.Vector3(1, 1, 1)], // (a das salas lisas, s13 e s14, fundo.ts)
+    65: [new THREE.Vector3(1, 1, 1), new THREE.Vector3(1, 1, 1)],
   };
   let lutCh = 1;
   let lutMixOn = false;
@@ -216,6 +218,7 @@ export function createAmbience(cx: AmbienceCtx) {
       if (v) u.set(v[0], v[1], v[2], Math.max(0, Math.min(1, v[3])));
       else u.w = 0;
     }
+    postMat.uniforms.uLisa.value = rooms[cx.curRoom]?.lisa ? 1 : 0;
     const mix = mixNow();
     let ch = rooms[cx.curRoom]?.chapter ?? 1;
     if (mix) {

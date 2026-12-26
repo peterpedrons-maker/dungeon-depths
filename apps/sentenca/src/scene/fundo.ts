@@ -58,7 +58,12 @@ export const PALETTE_CASA1 = [...PALETTE_CAP6, '#3a2a28', '#5a4540', '#7a5e54', 
 // salas do capítulo a pedra perto do fogo continua a cair nos cinzas
 export const PALETTE_SEDA = [...PALETTE_CAP6, '#7c4424', '#c4702a', '#ffd46a', '#44302a', '#64442c', '#735943', '#9a785a'];
 // (chaves das paletas das salas-quadro: 5, 6, 7 e, para a casa-frase, 61 e 62; nenhuma sala do jogo usa capítulo acima de 2)
-const OWN: Record<number, string[]> = { 5: PALETTE_CAP5, 6: PALETTE_CAP6, 7: PALETTE_CAP7, 61: PALETTE_CASA1, 62: PALETTE_CAP7, 63: PALETTE_SEDA };
+// AS SALAS LISAS (cap. 6, s13 e s14): a do 6 com seis cinzas a mais entre os dela, para a luz descer pela pedra polida sem faixas
+// (e sem o cinza morno dele, que manchava a pedra de verde)
+export const PALETTE_BRANCO = [...PALETTE_CAP6.filter((c) => c !== '#a8a6a0'), '#484850', '#707078', '#96969c', '#a9a9b2', '#bebec6', '#d6d6de'];
+// (a s13 é a mais branca das duas: mais dois claros, frios, entre a pedra e o marfim do papel; e o marfim na sombra, só do papel)
+export const PALETTE_BRANCO13 = [...PALETTE_BRANCO, '#cacad2', '#e6e6ee', '#cfc8b6'];
+const OWN: Record<number, string[]> = { 5: PALETTE_CAP5, 6: PALETTE_CAP6, 7: PALETTE_CAP7, 61: PALETTE_CASA1, 62: PALETTE_CAP7, 63: PALETTE_SEDA, 64: PALETTE_BRANCO, 65: PALETTE_BRANCO13 };
 export function usePalette(ch: number) {
   if (!PALETTES[ch] && OWN[ch]) PALETTES[ch] = OWN[ch];
   return ch;

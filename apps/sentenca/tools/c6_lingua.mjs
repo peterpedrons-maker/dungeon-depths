@@ -15,9 +15,16 @@ const le = (arq) => readFileSync(new URL(`../src/scene/rooms/${arq}.ts`, import.
 // os achados do capítulo 5 que o 6 usa
 const CAP5 = [
   { sala: 'cap. 5, s7 Boca Seca', arq: 'c5bocaseca', ensina: { ir: /"achado"/ } },
+  { sala: 'cap. 5, s11 Quem Vem Lá', arq: 'c5quemvemla', ensina: { vir: /\(\['vir', 'ir'\] as const\)\.map/ } },
   { sala: 'cap. 5, s12 Parapeito', arq: 'c5parapeito', ensina: { acima: /"ensaio": \["acima"/, abaixo: /"ensaio": \["acima", "abaixo"\]/ } },
   { sala: 'cap. 5, s14 Cinza Fria', arq: 'c5cinzafria', ensina: { fogo: /"achado": \{[^}]*"palavra": "fogo"/ } },
 ];
+// as palavras da s15 vêm de src/story/c6textos.ts (C6_PASSOS): a porta, os arcos, a estela e as duas fileiras que se procuram na parede (as outras são as frases do capítulo)
+const passos15 = () => {
+  const s = readFileSync(new URL('../src/story/c6textos.ts', import.meta.url), 'utf8');
+  const b = s.slice(s.indexOf('export const C6_PASSOS'));
+  return ['porta', 'certa', 'arco1', 'arco2', 'entaipado', 'estela'].flatMap((n) => [...b.match(new RegExp(`\\n  ${n}: (\\[.*\\]),`))[1].matchAll(/'([a-z0-9]+)'/g)].map((m) => m[1]));
+};
 // na ordem do caminho. `ensina`: a palavra e a prova de que o achado está lá (figura, rótulo ou efeito); `pede`: o que é preciso ler para resolver
 export const CAP6 = [
   { sala: 's1 Papel em Pé', arq: 'c6papelempe', ensina: { atravessar: /nao: true/ }, pede: (S) => S.porta.palavras },
@@ -33,6 +40,9 @@ export const CAP6 = [
   { sala: 's10 Mal Contado', arq: 'c6malcontado', ensina: {}, pede: (S) => [...S.verga, ...S.cochos.map((c) => `n${c.diz}`), 'pedra'] },
   { sala: 's11 Pescoço Duro', arq: 'c6pescoco', ensina: {}, pede: (S) => S.porta },
   { sala: 's12 Papel de Seda', arq: 'c6papeldeseda', ensina: {}, pede: (S) => [...S.verga, ...S.segredo, ...S.diz.e, ...S.diz.f, ...S.folhas.flatMap((q) => [q.e, q.f])] }, // (e as dez palavras das folhas, também as que sobram: o jogador não sabe quais servem)
+  { sala: 's13 Nem Ninguém', arq: 'c6nemninguem', ensina: {}, pede: () => [] },
+  { sala: 's14 Passo Curto', arq: 'c6passocurto', ensina: {}, pede: () => ['voce', 'escolher'] }, // (a fala dele: não é puzzle, mas lê-se)
+  { sala: 's15 Vinte Passos', arq: 'c6vintepassos', ensina: {}, pede: () => passos15() },
 ];
 // o que falta em cada sala: [{ sala, pede, falta }]. `sem`: um achado que se finge não haver (para provar que ele é preciso)
 export function confere(sem = null) {

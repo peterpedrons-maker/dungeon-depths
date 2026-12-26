@@ -74,7 +74,7 @@ if (TUDO) {
     await roda('verify_nao_jogo.mjs', 'node', ['tools/verify_nao_jogo.mjs', '--url', url]); // (o Atravessar no jogo, na sala de teste)
     await roda('verify_c6_jogo.mjs', 'node', ['tools/verify_c6_jogo.mjs', '--url', url]); // (o portão do abismo e as salas do capítulo 6)
     await roda('verify_c6_maos.mjs', 'node', ['tools/verify_c6_maos.mjs', '--url', url]); // (o toque e o controle nas salas do capítulo 6)
-    await roda('verify_c6_escadas.mjs', 'node', ['tools/verify_c6_escadas.mjs', '--url', url]); // (as escadas da s11 e da boca do abismo, andadas a três ritmos de imagem)
+    await roda('verify_c6_escadas.mjs', 'node', ['tools/verify_c6_escadas.mjs', '--url', url]); // (as escadas da s11, da boca do abismo e da s15, andadas a três ritmos de imagem)
     await roda('verify_c6_giz.mjs', 'node', ['tools/verify_c6_giz.mjs', '--url', url]); // (o giz com ela, no mouse, no toque e no controle)
     await roda('verify_c5_gema4_jogo.mjs', 'node', ['tools/verify_c5_gema4_jogo.mjs', '--url', url]); // (a gema 4, e a sala do cap. 1 igual com e sem a chave)
     await roda('verify_c5_salvo.mjs', 'node', ['tools/verify_c5_salvo.mjs', '--url', url]); // (o jogo salvo e recarregado nas s15 e s16)

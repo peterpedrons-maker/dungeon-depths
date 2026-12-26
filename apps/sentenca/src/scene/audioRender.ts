@@ -52,6 +52,7 @@ export type RenderOp =
   // (docs/cap4/som.md) o gesto da Troca, com o lado de cada casa
   // (docs/som_escrivao.md) o Escrivão à vista por s segundos: a sala chama `escrivao(modo)` a cada passo, como no jogo
   | [number, 'esc', ModoEscrivao, number]
+  | [number, 'volta', 'fileira' | 'abre', number?, number?] // (docs/cap6/som.md §17) a música do último altar do cap. 6: uma fileira (i de n), ou a fresta
   | [number, 'trilha', number, number] // (docs/cap4/som.md) o fogo correndo: nível e lado, até a próxima (0 = parou)
   | [number, 'troca', 'marca' | 'desfaz' | 'troca' | 'quica', number?, number?, boolean?]
   // (docs/cap5/som.md) um evento do Deslizar (lado, rastro); o dado correndo por s segundos, de um lado a outro; a luz correndo, idem
@@ -133,6 +134,9 @@ export async function renderAudio(secs: number, ops: RenderOp[], sr = 48000, dry
           break;
         case 'esc':
           esc = { modo: o[2], until: o[0] + o[3] };
+          break;
+        case 'volta':
+          s.musicaDoAltar(o[2], o[3], o[4]);
           break;
         case 'trilha':
           tri = { v: o[2], pan: o[3] };
