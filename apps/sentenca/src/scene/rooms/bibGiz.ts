@@ -11,6 +11,7 @@ import { CAP6 } from '../plan';
 import { Kit } from '../kit';
 import { sparkTexture } from '../textures';
 import { makeScribeRig } from '../scribeRig';
+import { contraPedra, doLado, pulsoDe } from '../scribeMao';
 import { adoptLayers } from '../models';
 import { diaryStore } from '../../story/diary';
 import { FRISO } from '../../story/friso';
@@ -410,7 +411,7 @@ export function cenaDoGiz(kit: Kit, ctx: Ctx, o: GizOpts) {
     } else if (ph === 9) {
       if (lamp.parent !== scribe.hand) {
         scribe.hand.attach(lamp); // (pega a lamparina e vai com ela)
-        lamp.position.set(0, -0.05, 0);
+        lamp.position.set(0.045, -0.215, 0.04); // (o gargalo dentro dos dedos, a chama por cima deles)
       }
       // ele vai: pela passarela, para o fundo, no escuro, rumo à porta do Arquivo (não some por mágica: o escuro e a distância o levam)
       sc.z -= dt * 0.75;
@@ -445,6 +446,7 @@ export function cenaDoGiz(kit: Kit, ctx: Ctx, o: GizOpts) {
     scribe.group.rotation.y = sc.yaw;
     // o pulso no símbolo da vez, nas coordenadas dele
     let writeAt: [number, number, number] | undefined;
+    const paraA = contraPedra(doLado(1, 0, sc.yaw), 'giz'); // (a parede do giz, a leste dele)
     if (writing) {
       const li = ph === 3 ? 1 : ph === 8 ? 2 : 0;
       const ins = chalk[li];
@@ -455,7 +457,7 @@ export function cenaDoGiz(kit: Kit, ctx: Ctx, o: GizOpts) {
       const dz = g.z - sc.z;
       const s = Math.sin(sc.yaw);
       const c = Math.cos(sc.yaw);
-      writeAt = [(dx * c - dz * s) / 0.92, (g.y - PASS_Y) / 0.92, (dx * s + dz * c) / 0.92];
+      writeAt = pulsoDe([(dx * c - dz * s) / 0.92, (g.y - PASS_Y) / 0.92, (dx * s + dz * c) / 0.92], paraA, 'giz');
     }
     // no PERGUNTA, só o capuz se vira para o jogador
     let headYaw = 0;
@@ -472,6 +474,10 @@ export function cenaDoGiz(kit: Kit, ctx: Ctx, o: GizOpts) {
       headPitch: writing ? 0.1 : 0.2,
       write: writing && ph !== 0 ? 1 : ph === 0 ? 0.6 : 0,
       writeAt,
+      hold: ph === 9 ? 1 : 0,
+      holdAt: [-0.27, 1.12, 0.3],
+      // (a escrever, o bico na parede; a levar a lamparina, os dedos no gargalo dela)
+      maos: { D: writing ? { forma: 'giz', vira: paraA } : ph === 9 ? { forma: 'larga', vira: { dedos: [0.2, 0.05, 1], palma: [1, 0, -0.2], peso: 1 }, leva: { haste: [[0.045, -0.15, 0.04], [0.045, 0.05, 0.04]], raio: 0.016 } } : undefined },
       back: leaving && t < 1.2 ? 1 : 0,
       reach: leaving && t >= 1.2 && t < 2.8 ? 1 : 0,
       open: leaving && t > 2.2 && t < 2.8 ? 1 : 0,

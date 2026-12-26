@@ -32,6 +32,7 @@ import { makeRoda, rodaChain, rodaWheel } from '../pesoRoda';
 import { makeBurnLine } from '../burnline';
 import { makeGemNiche } from '../firegrid';
 import { makeScribeRig } from '../scribeRig';
+import { contraPedra, pulsoDe } from '../scribeMao';
 import { adoptLayers } from '../models';
 import { shotGate, slopedWall, stairs } from './shell';
 import { paleStone, ropeMat0 } from './c2lousapedra';
@@ -1119,7 +1120,7 @@ export function buildC2Cestos(ctx: Ctx): Room {
     if (escFase !== 'foi') {
       const here = ctx.here() && pl.z < Z1 - 0.2;
       if (escFase === 'escreve') {
-        scribe.animate(dt, t, { walk: 0, lean: 0.12, write: 1, writeAt: [0.05, ESC.titulo[1] - BO.y, Math.abs(ESC.z - Z0) - 0.05], headPitch: -0.15 });
+        scribe.animate(dt, t, { walk: 0, lean: 0.12, write: 1, writeAt: pulsoDe([0.05, ESC.titulo[1] - BO.y, Math.abs(ESC.z - Z0) - 0.05], contraPedra([0, 0, 1], 'giz'), 'giz'), headPitch: -0.15 });
         if (here && !ctx.paused()) escK = Math.min(1, escK + dt / TQ.escreve);
         titulo.panels.forEach((_, k) => titulo.setReveal(k, escK));
         if (escK >= 1) {

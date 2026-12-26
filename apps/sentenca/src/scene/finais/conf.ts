@@ -15,8 +15,11 @@ import { makeContadorConta } from '../rooms/contador';
 import { SENTA_Y } from '../scribeRig';
 import { blobShadowTexture } from '../textures';
 import { Cena, entre, fazChave, fazDado, limita, macio, passa, pisca, V } from './base';
-import { AR, fazEla, GIZ_Z, gizNaMao, lugarJuiz, lugarParede, MURETA, NA_MURETA, noMuro, poeFrase } from './lugares';
+import { AR, fazEla, GIZ_Z, comGiz, gizNaMao, lugarJuiz, lugarParede, MURETA, NA_MURETA, noMuro, poeFrase } from './lugares';
+import { comPeso, COTOVELO_FORA, espelho, pulsoDe, VIRA } from '../scribeMao';
 
+export const DEITADO = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0.2, Math.PI / 2)); // o giz no alto da mureta
+const NA_PALMA = [0.02, -0.103, 0.05] as const; // a chave na mão dela, a contar da âncora
 const T = C7_FINS.conf;
 
 const final: Final = function* (_cx, palco) {
@@ -34,6 +37,7 @@ const final: Final = function* (_cx, palco) {
     if (falou === n && sim) (falou++, f());
   };
   const largado = V();
+  const deitou = new THREE.Quaternion(); // (como ele estava na mão dela)
   const luzDaParede = P.luz.pos.clone();
   const forcaDaParede = P.luz.intensity;
 
@@ -146,14 +150,16 @@ const final: Final = function* (_cx, palco) {
           holdAt: [entre(entre(-0.34, -0.4, pousa), -0.32, ergue), entre(entre(1.2, 0.9, pousa), 1.16, ergue), entre(entre(0.52, 0.34, pousa), 0.46, ergue)],
           grip: 1 - larga,
           open: larga,
+          maos: { D: t < 3 ? comGiz(1 - larga) : undefined },
         });
         if (t < 2.62) {
           gizNaMao(P);
           largado.copy(P.giz.position);
+          deitou.copy(P.giz.quaternion);
         } else {
           const u = passa(t, 2.62, 2.76);
           P.giz.position.set(largado.x, entre(largado.y, MURETA + 0.024, u), entre(largado.z, GIZ_Z, u));
-          P.giz.rotation.set(0, 0.2, Math.PI / 2);
+          P.giz.quaternion.slerpQuaternions(deitou, DEITADO, u);
         }
         vez(0, t > 2.68, () => q.som('giz'));
         P.c.cam(q, V(0.7, 1.75 + 0.2 * macio(q.u), 3.4 - 0.45 * macio(q.u)), V(0.08, MURETA + 0.36, -0.35), 34);
@@ -307,17 +313,20 @@ function* fazMuseu(palco: Palco) {
         holdAt: [entre(-0.42, -0.06, vem), entre(entre(1.05, 1.36, vem), 1.21, desce) + 0.12 * vai, entre(0.4, 0.98, vem) - 0.3 * vai],
         grip: 1 - abre,
         open: abre,
+        // (a haste da chave atravessada nos dedos, debaixo da palma)
+        maos: { D: { forma: abre < 0.5 ? 'dado' : 'larga', vira: comPeso(VIRA.porCima, Math.max(0.01, passa(t, 0.4, 0.9) * (1 - vai))), leva: abre < 0.5 ? { haste: [[-0.12, NA_PALMA[1], NA_PALMA[2]], [0.16, NA_PALMA[1], NA_PALMA[2]]], raio: 0.018 } : undefined } },
       });
       ela.hand.updateWorldMatrix(true, false);
       c.g.worldToLocal(ela.hand.getWorldPosition(h));
       if (t < 3.6) {
-        chave.position.copy(h).add(V(0.02, -0.075, 0.06));
-        chave.rotation.set(0, 0.35, -0.25 * (1 - desce));
+        c.g.worldToLocal(ela.hand.localToWorld(chave.position.fromArray(NA_PALMA)));
+        chave.rotation.set(0, 0.12, 0);
+        chave.quaternion.premultiply(ela.hand.quaternion);
         solta.copy(chave.position);
       } else {
         const u = passa(t, 3.6, 3.85);
         chave.position.set(solta.x, entre(solta.y, y + 0.026 + Math.sin(0.13 * a) * solta.x, u), solta.z);
-        chave.rotation.set(0, 0.35, 0.13 * a * u);
+        chave.rotation.set(0, 0.12, 0.13 * a * u);
       }
       c.cam(q, V(0.55 - 0.3 * macio(q.u), 1.78 - 0.08 * q.u, 2.2 - 0.25 * macio(q.u)), V(0, 0.8, 0.05), 40);
     },
@@ -456,6 +465,7 @@ function* fazFogo(palco: Palco) {
       alvo.y += 0.035 * (1 - Math.abs(Math.sin(f * Math.PI)) ** 0.4);
       ela.group.updateWorldMatrix(true, false);
       ela.group.worldToLocal(local.copy(c.noMundo(alvo)));
+      const risco = pulsoDe([local.x, local.y, local.z], VIRA.risca, 'dedo'); // (é a ponta do dedo que vai à cinza)
       const J: [number, number, number] = [-0.24, 1.13, 0.42]; // o joelho, com a mão aberta em cima
       ela.pose(q, {
         colo: { coxa: 0.42, abre: 0.62, pes: [0.2, 0.5], largo: [0.42, 0.5, 0.46], barra: 0, recosta: 0 },
@@ -467,9 +477,9 @@ function* fazFogo(palco: Palco) {
         rest: 1,
         restAt: [0.2, 1.02, 0.36],
         hold: 1,
-        holdAt: [entre(local.x, J[0], larga), entre(local.y, J[1], larga) + 0.12 * Math.sin(Math.PI * larga), entre(local.z, J[2], larga)],
-        grip: 0.55 * (1 - larga),
-        open: larga,
+        holdAt: [entre(risco[0], J[0], larga), entre(risco[1], J[1], larga) + 0.12 * Math.sin(Math.PI * larga), entre(risco[2], J[2], larga)],
+        cotovelo: COTOVELO_FORA,
+        maos: { D: larga < 0.45 ? { forma: 'aponta', vira: VIRA.risca } : { forma: 'pousada', vira: VIRA.joelho }, E: { forma: 'pousada', vira: espelho(VIRA.joelho) } },
       });
       // o Contador: a cabeça volta a acender
       if (falou === 1 && t > 11) falou++, conta.numero([2], t, true), q.som('conta');

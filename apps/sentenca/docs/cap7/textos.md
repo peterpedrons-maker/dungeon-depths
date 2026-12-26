@@ -207,7 +207,7 @@ O único toque dela no jogo inteiro. Não é um final, e acontece todas as vezes
 |---|---|---|---|
 | 1 | 3 | **Corte para o Juiz: as duas marcas apagam-se.** Nada. É a única resposta sem som | |
 | 2 | 4 | O dado olha para ele, e não tem medo | o dado: `eu vir depois` |
-| 3 | 6 | Na parede a frase escreve-se outra vez por baixo, e outra, depressa. As sete linhas voltam a sair pela boca por onde entraram. Portas, braseiros e salas passam para trás | |
+| 3 | 6 | Na parede a frase escreve-se outra vez por baixo, e outra, depressa. As sete linhas voltam a sair pela boca por onde entraram. Ele é puxado de costas por seis salas do jogo, do capítulo 6 ao 1, e a porta de cada uma cai à frente dele (`DESIGN.md` §310) | |
 | 4 | 4 | **Ela pousa o giz na mureta.** A mão procura outra coisa: estende-se para o dado, e o dado sobe da mão dele para a dela | |
 | 5 | 5 | O chão falta. A luz lá em cima vai ficando pequena. Redonda. Preto | |
 | 6 | 5 | **Um baque. Poeira. A luz entra. O teto do Poço,** exatamente como no primeiro minuto do jogo | |

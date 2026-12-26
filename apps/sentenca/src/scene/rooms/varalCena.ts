@@ -8,6 +8,7 @@
 // Cada roteiro é um gerador: cada `yield` é um quadro, e devolve o tempo que passou (0 com o caderno aberto: tudo espera).
 import * as THREE from 'three';
 import { makeScribeRig, SENTA_Y } from '../scribeRig';
+import { COTOVELO_FORA, doLado, espelho, naPedra as maoNaPedra, VIRA } from '../scribeMao';
 import { blobShadowTexture } from '../textures';
 import { adoptLayers } from '../models';
 import { entende6 } from '../varalRegra';
@@ -20,7 +21,7 @@ import { WORDS } from '../../story/lexicon';
 import { C6_VARAL } from '../../story/c6textos';
 import { ui } from '../../story/ui';
 import type { Text } from '../../i18n';
-import type { ScribePose } from '../scribe';
+import type { Gesto, ScribePose } from '../scribe';
 import type { Inscription } from '../inscription';
 import type { Kit } from '../kit';
 import type { Flag } from '../../story/progress';
@@ -353,6 +354,9 @@ export function cenaVaral(kit: Kit, ctx: Ctx, C: VaralLugar) {
   let naParede: Resp | null = null;
   let olho: THREE.Vector3 | null = null; // para onde vai o capuz (null = o jogador)
   let mw: THREE.Vector3 | null = null; // onde a mão toca (null = no colo)
+  let escrevendo = false; // (a mão na pedra escreve; senão, pousa nela ou passa a manga)
+  let ritmo = 4;
+  let naPedraJa = false;
   let risca = 0;
   let relogio = 0;
   const cabeca = () => {
@@ -372,6 +376,7 @@ export function cenaVaral(kit: Kit, ctx: Ctx, C: VaralLugar) {
     let k = -1;
     let t = 0;
     risca = 1;
+    escrevendo = true;
     while (t < n * RISCO) {
       if (para?.()) break;
       t += yield;
@@ -385,6 +390,7 @@ export function cenaVaral(kit: Kit, ctx: Ctx, C: VaralLugar) {
   }
   function* manga(ins: Inscription, s = 0.8): Passo {
     som('c5manga', V(R.x, R.y, Z));
+    escrevendo = false;
     yield* dura(s, (u) => {
       mw = V(R.x + 0.45 - 0.9 * u, R.y, Z);
       ins.panels.forEach((_, i) => ins.setReveal(i, u > (i + 0.6) / ins.panels.length ? 0 : 1));
@@ -489,6 +495,7 @@ export function cenaVaral(kit: Kit, ctx: Ctx, C: VaralLugar) {
     const p = V(C.ponto[0], C.ponto[1], Z);
     olho = p;
     som('c6pano', p, 0.8);
+    escrevendo = true;
     yield* dura(0.8, () => (mw = V(p.x - 0.08, p.y + 0.08, Z - 0.03)));
     som('c5gizCurva', p, 1);
     risca = 0.4;
@@ -670,13 +677,24 @@ export function cenaVaral(kit: Kit, ctx: Ctx, C: VaralLugar) {
     pose.lean = 0;
     pose.hold = pose.rest = 1;
     pose.restAt = [0.2, 1.02, 0.36];
+    // (é o bico do giz, ou a palma, que chega à pedra: não o pulso. No colo, as duas pousadas nos joelhos)
+    let D: Gesto = { forma: 'pousada', vira: VIRA.joelho };
     if (mw) {
       const m = local(mw);
-      HA.set(m.x, m.y, m.z);
-    } else HA.set(-0.18, 1.02, 0.36);
-    H.lerp(HA, 1 - Math.exp(-dt * (mw ? 8 : 4)));
+      const c = maoNaPedra([m.x, m.y, m.z], doLado(0, 1, scribe.group.rotation.y), escrevendo ? 'giz' : 'palma');
+      HA.set(...c.pulso);
+      D = c.D;
+    } else {
+      escrevendo = false;
+      HA.set(-0.18, 1.02, 0.36);
+    }
+    if (!!mw !== naPedraJa) (naPedraJa = !!mw), (ritmo = 2); // (parte devagar)
+    ritmo += ((mw ? 8 : 4) - ritmo) * (1 - Math.exp(-dt * 5));
+    H.lerp(HA, Math.min(1 - Math.exp(-dt * ritmo), (2 * dt) / Math.max(1e-6, H.distanceTo(HA)))); // (nunca a mais de 2 m/s: é um braço)
     pose.holdAt = [H.x, H.y + (risca ? 0.012 * Math.sin(relogio * 21) * risca : 0), H.z];
-    pose.grip = toco.visible ? 0 : 0.6;
+    pose.cotovelo = COTOVELO_FORA;
+    pose.giz = D.forma === 'giz';
+    pose.maos = { D, E: { forma: 'pousada', vira: espelho(VIRA.joelho) } };
     if (ctx.here()) scribe.animate(dt, time, pose);
   };
   let recuou = false;

@@ -16,6 +16,7 @@
 //   --cap6        o mesmo que --cap5, com as salas do capítulo 6 montadas (?cap6=1)
 //   --volta5      (docs/cap5/puzzles.md §17) o mesmo que --volta4, com ?cap5=1 e o Deslizar: o nicho da gema 4 (O Fogo que Corre: --volta5 --sala 20)
 //   --volta6      (docs/cap6/puzzles.md §18) O Arquivo Alto com o NÃO, já resolvido: a laje e o nicho da gema 4 (--volta6 --sala 35)
+//   --escada3     (docs/cap6/puzzles.md §19) o capítulo 3 com o NÃO: os portões da escada de serviço do poço (--escada3 --marco escada3pe,escada3alto --sala 58, e a 49)
 //   --marco M     com o marco M já dado (docs/cap6: `--marco boca6 --sala 91`, a escada da boca do abismo), e o jogador lá, para a sala se arrumar
 //   --de x,y,z    o jogador começa ali (local da sala), e não na entrada
 // Sai com erro se alguma sala tiver buraco.
@@ -37,6 +38,7 @@ const CAP3 = args.includes('--cap3'); // (§192) com as salas do capítulo 3 (s�
 const MARCO = opt('--marco');
 const DE = opt('--de')?.split(',').map(Number);
 const VOLTA6 = args.includes('--volta6');
+const ESCADA3 = args.includes('--escada3');
 const VOLTA5 = args.includes('--volta5');
 const VOLTA4 = VOLTA5 || args.includes('--volta4');
 const CAP7 = args.includes('--cap7'); // (e as do capítulo 7: ?cap7=1, que liga também o 5 e o 6)
@@ -57,7 +59,7 @@ await page.addInitScript((ECO_FLAG) => {
   localStorage.clear();
   localStorage.setItem('mdd-progress-v1', JSON.stringify({ flags: { intro: true, caiu: true, dado: true, caderno: true, fogo: true, passagem1: true, ...(ECO_FLAG ? { peso: true, eco: true } : {}), ...(ECO_FLAG >= 2 ? { troca: true, elevador: true } : {}), ...(ECO_FLAG === 3 ? { deslizar: true } : {}) }, burned: {} }));
 }, VOLTA5 ? 3 : VOLTA4 ? 2 : ECO);
-await page.goto(`${URL0}?titulo=0&intro=0&splash=0&cap2=1${CAP3 ? '&cap3=1' : ''}${CAP4 || VOLTA4 || VOLTA6 ? '&cap4=1' : '&cap4=0'}${CAP5 || VOLTA5 ? '&cap5=1' : ''}${CAP6 ? '&cap6=1' : ''}${CAP7 ? '&cap7=1' : ''}${VOLTA6 ? '&cap6=1&ir=arquivo6' : ''}&lang=pt`, { waitUntil: 'networkidle' });
+await page.goto(`${URL0}?titulo=0&intro=0&splash=0&cap2=1${CAP3 ? '&cap3=1' : ''}${CAP4 || VOLTA4 || VOLTA6 || ESCADA3 ? '&cap4=1' : '&cap4=0'}${CAP5 || VOLTA5 ? '&cap5=1' : ''}${CAP6 ? '&cap6=1' : ''}${CAP7 ? '&cap7=1' : ''}${VOLTA6 ? '&cap6=1&ir=arquivo6' : ESCADA3 ? '&cap6=1&ir=escada3' : ''}&lang=pt`, { waitUntil: 'networkidle' });
 await page.waitForFunction(() => window.__mdd, null, { timeout: 180000 });
 await page.waitForTimeout(6000); // (os modelos 3D chegam depois)
 if (CAP4) {
@@ -67,7 +69,7 @@ if (CAP4) {
   await page.waitForTimeout(3000);
 }
 if (MARCO) {
-  await page.evaluate(([m, i]) => (window.__mdd.setFlag(m), i && window.__mdd.goto(i - 1)), [MARCO, ONLY]);
+  await page.evaluate(([m, i]) => (m.split(',').forEach((q) => window.__mdd.setFlag(q)), i && window.__mdd.goto(i - 1)), [MARCO, ONLY]);
   await page.waitForTimeout(3500);
 }
 const rooms = await page.evaluate(() => window.__mdd.rooms().map((r) => r.n));

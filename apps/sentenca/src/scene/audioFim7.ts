@@ -5,6 +5,7 @@
 import { C4_AT, type Mesa } from './audioCap4';
 import type { AmbientState } from './audio';
 import type { Fim7 } from './music7';
+import { RECUO } from './finais/recuoTempos';
 
 export const RESPIRA = { puxa: [0, 1.05], solta: [1.15, 1.35] } as const; // (c7_respira.mp3)
 
@@ -141,12 +142,11 @@ export function sonsFim7(M: Mesa, id: Fim7, k: string, v: number, solta: Solta) 
         M.m('c5_murmurio', 0.13 * v, 1.12, 0.4 - 0.12 * i, { delay: 0.32 * i, off: 0.9 * i, dur: 0.5, hp: 250, lp: 2600, sala: 0.5 });
       }
       return;
-    case 'denovo.paratras': // as folhas de cada portal batem-se atrás de quem passou, e os braseiros dele apagam-se (os segundos em que cada uma fecha: finais/denovo.ts, `fazRecuo`)
-      [0.42, 0.89, 1.27, 1.54, 1.81, 2.04, 2.27, 2.48, 2.68, 2.87].forEach((t, i) => {
-        M.s('door_shut', (0.2 + 0.012 * i) * v, 0.86 + 0.05 * i, t, 0.35, i % 2 ? 0.4 : -0.4, 1700, 0, 0.5);
-        if (i % 2) M.s('burnout', 0.16 * v, 0.9 + 0.05 * i, t - 0.12, 0.35, -0.4, 1700, 0, 0.5);
-        else M.s('latch_shut', 0.16 * v, 0.8 + 0.03 * i, t + 0.02, 0.35, 0.4, 1700);
-      });
+    case 'denovo.paratras': // o puxão: o ar das salas passa por ele, uma de cada vez (as durações: finais/recuo.ts)
+      RECUO.reduce((t, d, i) => (M.s('gust', (0.12 + 0.03 * i) * v, 0.95 + 0.09 * i, t, 0.35, i % 2 ? 0.45 : -0.45, 1800), t + d), 0);
+      return;
+    case 'denovo.laje': // a porta de pedra ou de madeira de cada sala cai à frente dele: a mesma que se ouviu fechar o jogo todo
+      M.s('door_shut', 0.62 * v, 0.95, 0, 0.35);
       return;
     case 'denovo.giz':
       pousaGiz(M, 0.9 * v);

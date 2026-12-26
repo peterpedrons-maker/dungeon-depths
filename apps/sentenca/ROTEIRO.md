@@ -166,10 +166,14 @@ auto-mira das casas, o ✕, a troca à vista, `ctx.troca`, `__mdd.troca()`. Os s
   com o NÃO), a 5ª história do Contador e a porta que se lê da escada: feitas e no ar atrás da chave (v425 e v426, `DESIGN.md` §304). **O capítulo 6 está completo;** falta vê-lo num celular de verdade.
   **O CAPÍTULO 7 E OS QUATRO FINAIS (26/12, v428, com `?cap7=1`):** as três salas (Sem Corrimão, Cadeira Cativa, De Cara para a Parede) com puzzle, arte, som e textos; os quatro finais, os créditos e a
   volta à parede (`DESIGN.md` §305 e §306, `docs/cap7/`). Pedido do Pedro: o braço do Escrivão é o corpo de verdade, debruçado (nada estica), e a sentença acende na pedra clara do trono, lida em silêncio.
-  O capítulo 4 ficou muito mais leve (corte pela porta e pelo reflexo, `docs/cap6/peso.md`). **Falta:** acabar os testes da parede (rato, sair e voltar, recarregar), o ouvido do Pedro nos sons do 7, um
-  celular de verdade, montar só a metade certa ao abrir um jogo salvo (menos um terço da espera), FECHAR nos dois portões da escada de serviço do 3, e abrir os capítulos 5, 6 e 7 ao público.
+  O capítulo 4 ficou muito mais leve (corte pela porta e pelo reflexo, `docs/cap6/peso.md`). **Falta:** o ouvido do Pedro nos sons do 7, um
+  celular de verdade, montar só a metade certa ao abrir um jogo salvo (menos um terço da espera), e abrir os capítulos 5, 6 e 7 ao público.
   **A MÃO DO ESCRIVÃO (Pedro, 26/12, à frente de tudo):** ele jogou o final Cumprir e emocionou-se com a música e a cena (**Cumprir aprovado**). Pediu, para todas as vezes em que ele aparece, dedos
-  separados e o pulso a virar como o de uma pessoa. Em feitura: a mão nova nas duas mãos, limites do pulso e um verificador que corre todas as cenas dele.
+  separados e o pulso a virar como o de uma pessoa. **Feito (v433, `DESIGN.md` §307):** a mão nova em todas as cenas, com o verificador `verify_escrivao_mao`.
+  **Os finais, pelo Pedro (26/12):** Cumprir é o melhor; Absolver «ótimo»; **Repetir** refeito pelas salas do jogo, «ficou perfeito» (v433, §310). **O secreto vai ser refeito (aprovado; `docs/cap7/secreto.md`):** a ideia dele é o jogador
+  arremessar o dado, tudo girar em volta enquanto ele está no ar, o dado cair, trincar e quebrar com o cenário, entrar luz e ver-se o lado de fora. Com os cuidados: quem quebra é o dado das gemas (o companheiro fica inteiro), a Casa
+  abre-se em cruz como o desenho do caderno, amanhece lá fora, com o manto do Escrivão dobrado, a chave, a folha e, ao longe, quem espera; saem o Contador, as três portas e a queda no Poço.
+  **Os dois portões de FECHAR do capítulo 3 abrem com o NÃO** (v433, `?cap6=1`; `docs/cap6/puzzles.md` §19, `DESIGN.md` §311): a escada de serviço do poço liga o fundo à ponte 5→6. Falta o `bake_mapa`, ao abrir o capítulo 6.
   **O CAPÍTULO 7 E OS FINAIS (26/12, atrás de `?cap7=1`):** as cenas dos quatro finais correm até aos créditos (`DESIGN.md` §305), com som e música (`docs/cap7/som.md`). Em feitura: a arte das s1 e s2, a
   parede lisa (s3), a paisagem do Absolver e a espera antes da cena. Depois: a conta dos três capítulos, o mapa e abrir o 5, o 6 e o 7 ao público.
   **ATÉ O FIM SEM PEDIR AUTORIZAÇÃO (Pedro, 26/12; `CLAUDE.md`):** as salas que faltam, os finais e tudo o resto, até o jogo ficar pronto.

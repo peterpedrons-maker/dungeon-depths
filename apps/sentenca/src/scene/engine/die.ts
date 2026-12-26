@@ -15,7 +15,7 @@ import type { Connector } from '../connector';
 import type { Tool } from './api';
 import { PAINEL, type PainelApi } from './painel';
 import { ecoAoRecolher } from './eco';
-import { naoLarga } from './nao';
+import { naoLarga, naoTocado } from './nao';
 import { trocaLivre, trocaMira, trocaPontos } from './troca';
 import { rumble } from '../../input/gamepad';
 import { dieFaceHud, faceKindOf } from '../../story/dieface';
@@ -361,7 +361,8 @@ export function createDieThrow(cx: DieThrowCtx) {
     ray.far = PLACE_RANGE;
     // só dá pra posicionar dentro do salão (não no corredor, que é só passagem)
     const inside = (pt: THREE.Vector3) => {
-      if (connectorAt(pt)) return -1;
+      const cn = connectorAt(pt);
+      if (cn) return cx.face === 6 && naoTocado(cn.from, pt) ? cn.from : -1; // (com o NÃO na mão, uma palavra riscável do corredor que a sala veste: FECHAR, na ponte do capítulo 3)
       const ri = roomAt(pt);
       const lp = toL(ri, pt, wtmp);
       if (lp.z < rooms[ri].doorZ - 0.1 || lp.z > rooms[ri].entranceZ - 0.15) return -1; // (a própria porta conta: há portas que são lousas)

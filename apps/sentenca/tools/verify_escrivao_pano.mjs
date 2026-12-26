@@ -31,16 +31,19 @@ function navegador(raiz) {
     },
   };
   globalThis.self = globalThis;
+  globalThis.location ??= { search: '', href: 'http://x/', pathname: '/' };
+  globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} };
+  globalThis.window ??= Object.assign(globalThis, { addEventListener() {}, matchMedia: () => ({ matches: false, addEventListener() {} }) });
   globalThis.ProgressEvent ??= class { constructor(t) { this.type = t; } };
   globalThis.fetch = async (r) => {
     const u = typeof r === 'string' ? r : r.url;
     return new Response(readFileSync(join(raiz, 'public', new URL(u, 'http://x/').pathname)), { status: 200 });
   };
 }
-export async function carrega(raiz) {
+export async function carrega(raiz, qual = 'src/scene/scribeRig.ts') {
   navegador(raiz);
   const dir = mkdtempSync(join(tmpdir(), 'escrivao-'));
-  const b = await rolldown({ input: join(raiz, 'src/scene/scribeRig.ts'), platform: 'browser', logLevel: 'silent' });
+  const b = await rolldown({ input: join(raiz, qual), platform: 'browser', logLevel: 'silent' });
   const cod = (await b.generate({ format: 'esm' })).output[0].code.replaceAll('import.meta.env', '({"BASE_URL":"http://x/","DEV":false,"MODE":"test"})');
   writeFileSync(join(dir, 'rig.mjs'), cod);
   const m = await import(pathToFileURL(join(dir, 'rig.mjs')).href);
@@ -287,7 +290,7 @@ export async function mede(m, { raiz, cenas = Object.keys(CENAS), fps = [30, 60,
 // da frente troca e destroca cinco vezes ou mais num segundo). O teste antigo só olhava «parado», de pé, que é a pose em que nenhuma regra briga
 // com outra: sentado e debruçado passavam com a capa pulando 10 cm a cada quadro ──
 const SENTADO = { sit: 1, hold: 1, rest: 1, holdAt: [-0.17, 1.12, 0.4], restAt: [0.17, 1.12, 0.4] };
-const POCO = { lean: 1.05, rest: 1, press: 0.11, headPitch: 0.4 };
+const POCO = { lean: 1.05, rest: 1, press: 0.11, ledgeY: 0.8, cotovelo: [-1.2, 0.9, 0.1], headPitch: 0.4 }; // (engine/opening.ts)
 export const PARADAS = {
   'de pé': {}, 'mão estendida, de pé': { hold: 1, palma: 1, open: 0.25, holdAt: [-0.2, 1.22, 0.7] },
   sentado: SENTADO, 'sentado, mão estendida': { ...SENTADO, holdAt: [-0.2, 1.22, 0.7], palma: 1, open: 0.25 }, 'sentado, olha o dado': { ...SENTADO, holdAt: [-0.14, 1.24, 0.5], restAt: [0.05, 1.5, 0.52], palma: 1, headPitch: 0.42, headYaw: -0.12 },

@@ -3,18 +3,20 @@
 import * as THREE from 'three';
 import type { Final, Palco, Plano, Quadro } from '../engine/finais';
 import { C7_FINS, C7_LINHAS } from '../../story/c7textos';
-import { masonry, reliefMat, stoneBox } from '../arch';
+import { masonry } from '../arch';
 import { pxTex } from '../fundo';
 import { fineDust } from '../fx';
 import { LinhaQuePassa } from '../rooms/c7escrita';
 import type { Inscription } from '../inscription';
 import { acelera, Cena, clarao, entre, fazDado, fazGiz, limita, macio, passa, pisca, V } from './base';
-import { AR, FRASE_Y, GIZ_Z, gizNaMao, LETRA, lugarJuiz, lugarParede, lugarPoco, MURETA, NA_MURETA, noMuro, poeFrase } from './lugares';
+import { fazRecuo, planosDoRecuo, recuo } from './recuo';
+import { AR, comDado, comGiz, FRASE_Y, GIZ_Z, gizNaMao, SOB_A_PALMA, LETRA, lugarJuiz, lugarParede, lugarPoco, MURETA, NA_MURETA, noMuro, poeFrase } from './lugares';
 
 const T = C7_FINS.denovo;
 // (a abertura: onde ela estende a mão, e o tamanho do dado na mão dela)
 const HOLD_AT: [number, number, number] = [-0.5, 1.4, 1.25];
 const NA_MAO = 0.22;
+const GIRO_NA_MAO = new THREE.Euler(Math.PI / 2, 0, 0.25); // (uma face inteira encostada à palma; o rosto para baixo, para nós)
 
 const final: Final = function* (cx, palco) {
   const J = yield* palco.comum('juiz', () => lugarJuiz(palco));
@@ -48,9 +50,13 @@ const final: Final = function* (cx, palco) {
   };
   // o lançamento
   const de = V();
+  const deitou = new THREE.Quaternion();
+  const DEITADO = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0.2, Math.PI / 2)); // o giz no alto da mureta
+  const naMaoQ = new THREE.Quaternion(); // o giro do dado na mão dela
   const giro = new THREE.Quaternion();
   const EIXO = V();
 
+  const salas: Parameters<typeof planosDoRecuo>[0] = [];
   const planos: Plano[] = [
     {
       // 1. as duas marcas apagam-se. Nada: é a única resposta sem som
@@ -143,18 +149,8 @@ const final: Final = function* (cx, palco) {
         J.c.cam(q, V(-1.5, 1.7, entre(6.2, 8.4, s)), V(entre(9, 1.5, s), 2.6, -7), 64);
       },
     },
-    {
-      // 3c. portas, braseiros e salas passam para trás
-      nome: 'paratras',
-      dur: 3,
-      palco: true,
-      entra(q) {
-        R.c.mostra();
-        q.ar({ cor: 0x08070a, perto: 9, longe: 34, luz: 0x9a96a8, forca: 0.5, paleta: 1 });
-        q.som('paratras');
-      },
-      quadro: (q) => R.anda(q),
-    },
+    // 3c. puxado de costas pelas salas do jogo, do capítulo 6 ao 1 (finais/recuo.ts)
+    ...planosDoRecuo(salas),
     {
       // 4. ela pousa o giz na mureta. A mão procura outra coisa: o dado sobe da mão dele para a dela
       nome: 'giz',
@@ -183,22 +179,27 @@ const final: Final = function* (cx, palco) {
           holdAt: [entre(entre(-0.3, -0.42, pousa), -0.18, vai), entre(entre(1.25, 0.9, pousa), 0.8, vai) + 0.22 * Math.sin(Math.PI * passa(t, 1.5, 2.6)), entre(0.36, 0.68, vai)],
           grip: Math.max(1 - larga, passa(t, 3.7, 4.1)),
           open: larga * (1 - passa(t, 3.7, 4.1)),
+          // (o giz; a mão aberta por cima do que vem; e os dedos fecham-se em volta dele)
+          maos: { D: t < 1.6 ? comGiz(1 - larga) : comDado(NA_MAO / 2, naMaoQ.setFromEuler(new THREE.Euler(0, 0.3, 0)), passa(t, 3.7, 3.72)) },
         });
         if (t < 1.35) {
           gizNaMao(P);
           de.copy(P.giz.position);
+          deitou.copy(P.giz.quaternion);
         } else {
           const u = passa(t, 1.35, 1.5);
           P.giz.position.set(de.x, entre(de.y, MURETA + 0.024, u), entre(de.z, GIZ_Z, u));
-          P.giz.rotation.set(0, 0.2, Math.PI / 2);
+          P.giz.quaternion.slerpQuaternions(deitou, DEITADO, u);
         }
         q.t - q.dt < 1.42 && q.t >= 1.42 && q.som('giz');
         // o dado: sai de baixo (da mão dele), sobe, e pára na dela
         const s = macio(limita((t - 2.2) / 1.6, 0, 1));
-        P.c.g.worldToLocal(P.ela.hand.getWorldPosition(mao));
-        dado.g.position.set(-0.35, 1.0, 1.5).lerp(mao.setY(mao.y - 0.16), s);
+        P.ela.hand.updateWorldMatrix(true, false);
+        P.c.g.worldToLocal(P.ela.hand.localToWorld(mao.set(...SOB_A_PALMA(NA_MAO / 2))));
+        dado.g.position.set(-0.35, 1.0, 1.5).lerp(mao, s);
         dado.g.position.y += 0.3 * Math.sin(Math.PI * s) * (1 - s);
-        dado.g.rotation.set(0.35 * (1 - s) + 0.5 * s, 0.3 + 0.5 * Math.sin(s * Math.PI * 3) * (1 - s), 0);
+        dado.g.rotation.set(0.35 * (1 - s), 0.3 + 0.5 * Math.sin(s * Math.PI * 3) * (1 - s), 0);
+        dado.g.quaternion.premultiply(P.ela.hand.quaternion);
         dado.g.visible = t > 2.1;
         pisca(dado, t, { ey: -1, by: -1, expr: 'alegria' });
         q.t - q.dt < 3.8 && q.t >= 3.8 && q.som('pega');
@@ -262,7 +263,7 @@ const final: Final = function* (cx, palco) {
       },
       quadro(q) {
         const u = passa(q.t, 1.2, 3.9);
-        ela.pose(q, { lean: 1.05 * u, rest: Math.min(1, u * 1.6), headPitch: 0.1 + 0.25 * u, press: O.press });
+        ela.pose(q, { lean: 1.05 * u, rest: Math.min(1, u * 1.6), headPitch: 0.1 + 0.25 * u, press: O.press, ledgeY: 0.8 });
         local(ela.head, cab);
         const alvo = V(O.W.x, O.W.y + 1.0, O.W.z + 0.35).lerp(cab.add(V(0, -0.25, 0.18)), u);
         deBaixo(q, alvo, q.t < 0.5 ? 44 : q.t < 2 ? 24 : FOV_UP());
@@ -287,7 +288,7 @@ const final: Final = function* (cx, palco) {
       quadro(q) {
         const t = q.t;
         const b = passa(t, 0.6, 2.6);
-        ela.pose(q, { lean: 1.05, rest: 1, headPitch: 0.35 + 0.05 * b, hold: b, holdAt: HOLD_AT, grip: 1, press: O.press });
+        ela.pose(q, { lean: 1.05, rest: 1, headPitch: 0.35 + 0.05 * b, hold: b, holdAt: HOLD_AT, grip: 1, press: O.press, ledgeY: 0.8, cotovelo: [-1.2, 0.9, 0.1], maos: { D: comDado(NA_MAO / 2, naMaoQ.setFromEuler(GIRO_NA_MAO)) } });
         naMaoDela(b);
         local(ela.head, cab);
         local(ela.hand, mao);
@@ -325,14 +326,16 @@ const final: Final = function* (cx, palco) {
           holdAt: [HOLD_AT[0] + 0.07 * sacode * Math.sin(w) - 0.1 * arma, HOLD_AT[1] + 0.09 * sacode * Math.cos(w * 1.1) + 0.28 * arma - 0.22 * lanca, HOLD_AT[2] - 0.12 * arma + 0.1 * lanca],
           grip: 1 + 0 * fecha,
           open: lanca,
+          maos: { D: comDado(NA_MAO / 2, naMaoQ.setFromEuler(new THREE.Euler(GIRO_NA_MAO.x, 0, GIRO_NA_MAO.z + sacode * 0.35 * Math.sin(w * 0.9))), t < SOLTA ? 1 : 0) },
           press: O.press,
+          ledgeY: 0.8,
+          cotovelo: [-1.2, 0.9, 0.1],
         });
         local(ela.head, cab);
         local(ela.hand, mao);
         const olho = O.olhos;
         if (t < SOLTA) {
-          naMaoDela(1);
-          dela.g.rotation.z += sacode * 0.35 * Math.sin(w * 0.9);
+          naMaoDela(1, sacode * 0.35 * Math.sin(w * 0.9));
           de.copy(dela.g.position);
         } else {
           // vem para nós: a queda a sério (a gravidade), e um giro em volta do eixo que nos olha, entre o DOIS e o UM: nunca mostra o fundo dele
@@ -367,12 +370,13 @@ const final: Final = function* (cx, palco) {
   ];
 
   // o dado preso por baixo da palma dela, como na abertura; `k`: sai de trás da mureta
-  function naMaoDela(k: number) {
+  function naMaoDela(k: number, balanca = 0) {
     dela.g.visible = k > 0.05;
     ela.hand.updateWorldMatrix(true, false);
-    dela.g.position.set(0, -0.15, 0.02);
+    dela.g.position.set(...SOB_A_PALMA(NA_MAO / 2));
     O.c.g.worldToLocal(ela.hand.localToWorld(dela.g.position));
-    dela.g.rotation.set(1.25, 0, 0.25);
+    dela.g.rotation.set(GIRO_NA_MAO.x, 0, GIRO_NA_MAO.z + balanca);
+    dela.g.quaternion.premultiply(ela.hand.quaternion);
     dela.g.scale.setScalar(NA_MAO);
     pisca(dela, performance.now() / 1000, { by: -1, expr: 'curioso' }, 1.3);
   }
@@ -399,12 +403,13 @@ const final: Final = function* (cx, palco) {
   }
   yield 4;
 
-  // ── as portas e os braseiros que passam para trás ──
-  const R = yield* fazRecuo(palco);
-  yield 6;
+  // ── as salas do caminho de volta: a cada uma que fica pronta, mais um plano se pode mostrar ──
+  for (const i of fazRecuo(palco, salas)) yield i === undefined ? undefined : 5 + i;
+  const N = recuo().length;
+  yield 5 + N;
   // ── a queda ──
   const Q = yield* fazQueda(palco);
-  yield 7;
+  yield 6 + N;
 
   // ── lá em cima, no Poço: o dado na mão dela, o giz pousado na mureta, a chave que apanha a luz ──
   const O = yield* lugarPoco(palco);
@@ -423,95 +428,6 @@ const final: Final = function* (cx, palco) {
   const po = nuvemDePo(O.c, V(O.sh.x, 0.1, O.sh.z));
 };
 export default final;
-
-// ══ O RECUO ══ uma fila de portais, cada um de uma pedra da Casa, com as duas folhas e um braseiro de cada lado. Anda-se de costas por ela, cada vez mais depressa: as folhas batem atrás
-// de quem passou e os braseiros apagam-se
-function* fazRecuo(palco: Palco) {
-  const c = new Cena(palco, palco.cenas, 'ruin');
-  const VAO = 5.2;
-  const N = 11;
-  const temas = ['ruin', 'umida', 'crypt', 'ember', 'moss', 'frost'];
-  const mats: THREE.MeshLambertMaterial[] = [];
-  for (const [i, tema] of temas.entries()) {
-    mats.push(reliefMat(masonry({ rows: [18, 26], blocks: [30, 54], seed: 3300 + i, theme: tema })));
-    yield;
-  }
-  const pau = new THREE.MeshLambertMaterial({ map: tabuas() });
-  const ferro = new THREE.MeshLambertMaterial({ color: 0x2c2a30 });
-  const vaos: { z: number; fl: THREE.Group[]; br: { x: number; fogo: THREE.Sprite; aura: THREE.Sprite }[]; luz: ReturnType<typeof c.kit.light> }[] = [];
-  for (let i = 0; i < N; i++) {
-    const z = -i * VAO;
-    const M = mats[i % mats.length];
-    const larg = 2.9 + (i % 3) * 0.5;
-    const alto = 4.2 + ((i * 2) % 3) * 0.7;
-    const b = (w: number, h: number, d: number, x: number, y: number, zz: number) => {
-      const m = stoneBox(w, h, d, M, x, y, zz);
-      m.castShadow = m.receiveShadow = true;
-      c.kit.add(m);
-    };
-    for (const s of [-1, 1]) {
-      b(0.4, alto, VAO, s * (larg + 0.2), alto / 2, z - VAO / 2);
-      b(larg - 1.0, alto, 0.5, s * (1.0 + (larg - 1.0) / 2), alto / 2, z);
-    }
-    b(2, alto - 2.9, 0.5, 0, 2.9 + (alto - 2.9) / 2, z);
-    b(larg * 2 + 0.8, 0.3, VAO, 0, -0.15, z - VAO / 2);
-    b(larg * 2 + 0.8, 0.3, VAO, 0, alto + 0.15, z - VAO / 2);
-    const fl = [-1, 1].map((s) => {
-      const f = new THREE.Group();
-      const t = new THREE.Mesh(new THREE.BoxGeometry(1.0, 2.88, 0.09).translate(-s * 0.5, 1.44, 0), pau);
-      t.castShadow = true;
-      f.add(t);
-      for (const y of [0.5, 1.5, 2.4]) f.add(new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.1, 0.13).translate(-s * 0.5, y, 0), ferro));
-      f.position.set(s * 1.0, 0, z + 0.2);
-      c.g.add(f);
-      return f;
-    });
-    const br = [-1, 1].map((s) => {
-      const x = s * 1.62;
-      const zz = z - VAO + 0.8;
-      const pe = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.17, 0.85, 8).translate(x, 0.42, zz), M);
-      const tz = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.2, 0.26, 10).translate(x, 0.96, zz), ferro);
-      c.g.add(pe, tz);
-      const fogo = new THREE.Sprite(new THREE.SpriteMaterial({ map: c.kit.frame(i, true), fog: false, alphaTest: 0.5, depthWrite: false }));
-      fogo.scale.set(0.5, 0.95, 1);
-      fogo.center.set(0.5, 0.12);
-      fogo.position.set(x, 1.04, zz);
-      const aura = clarao(0xff9a3c, 2, 0.35);
-      aura.position.set(x, 1.4, zz);
-      c.g.add(fogo, aura);
-      return { x, fogo, aura };
-    });
-    const luz = c.kit.light(0, 1.9, z - VAO + 1.7, 0xffc890, 24);
-    luz.range = 7.5;
-    vaos.push({ z, fl, br, luz });
-    if (i % 3 === 2) yield;
-  }
-  c.pronta();
-  const FIM = -VAO * (N - 1) + 1;
-  return {
-    c,
-    anda(q: Quadro) {
-      // de costas: olha para −z e recua para +z, cada vez mais depressa
-      const u = 0.12 * q.u + 0.88 * Math.pow(q.u, 1.7);
-      const z = entre(FIM + 2, 3.5, u);
-      for (const [i, v] of vaos.entries()) {
-        const passou = z - v.z; // > 0: o portal já ficou à frente dos olhos
-        const fecha = passa(passou, 0.9, 5.5);
-        v.fl[0].rotation.y = -1.5 * (1 - acelera(fecha));
-        v.fl[1].rotation.y = 1.5 * (1 - acelera(fecha));
-        const aceso = 1 - passa(passou, 3.4, 6.2);
-        v.luz.intensity = 24 * aceso * (1 + 0.12 * Math.sin(q.t * 19 + i));
-        for (const b of v.br) {
-          b.fogo.visible = aceso > 0.06;
-          b.fogo.scale.set(0.5 * aceso, 0.95 * aceso, 1);
-          b.fogo.material.map = c.kit.frame(q.t * 11 + i * 2 + b.x, true);
-          b.aura.material.opacity = 0.35 * aceso;
-        }
-      }
-      c.cam(q, V(0.12 * Math.sin(q.t * 2), 1.6, z), V(0, 1.75, z - 6), entre(62, 84, acelera(q.u)));
-    },
-  };
-}
 
 // ══ A QUEDA ══ o tubo do Poço visto por quem cai de costas: o círculo de luz encolhe até ser um ponto. `ela`: ninguém na boca
 export function* fazQueda(palco: Palco, cor = 0xe8ecf6) {

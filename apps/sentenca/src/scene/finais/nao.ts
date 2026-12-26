@@ -6,7 +6,7 @@ import { C7_FINS } from '../../story/c7textos';
 import { fazQuedaDoPano } from './manto';
 import { acaso, clarao, entre, fazChave, fazDado, fazPo, fazRisco, limita, macio, passa, pisca, V } from './base';
 import { AR_MANHA, lugarFora } from './fora';
-import { AR, BEIRAL, FRASE_Y, gizNaMao, lugarJuiz, lugarParede, MURETA, MURO, NA_MURETA, noMuro, poeFrase } from './lugares';
+import { AR, BEIRAL, comGiz, FRASE_Y, gizNaMao, lugarJuiz, lugarParede, MURETA, MURO, NA_MURETA, noMuro, poeFrase } from './lugares';
 import { fazSubida } from './subida';
 
 const T = C7_FINS.nao;
@@ -93,6 +93,7 @@ const final: Final = function* (_cx, palco) {
       grip: 1 - Math.max(desfaz * 0.4, vira),
       open: vira,
       palma: vira,
+      maos: { D: t < 1.45 ? comGiz() : undefined },
     });
     cai.k.value = queda;
     if (!noAr.length)

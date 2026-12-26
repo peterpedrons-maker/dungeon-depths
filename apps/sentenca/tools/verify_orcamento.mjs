@@ -168,6 +168,8 @@ const O6 = [
   ['Mal Contado', 'a corrente da Casa, que só se corta (s10)', 'c6malcontado', /rastrosDaCasa: \(\) => SALA\.rastros/],
   ['Mal Contado', 'os ecos parados (s10)', 'c6malcontado', /makeEco\(/],
   ['Mal Contado', 'o campo dos dados de pedra, da passarela (s10)', 'c6malcontado', /of SALA\.dados\)/],
+  ['Letra Miúda', 'a volta ao cap. 3: FECHAR no portão do pé da escada de serviço (Sempre Embaixo da Luz), com o NÃO', 'c3sempreembaixo', /palavraDoPortao\(ctx, 'poco', 'pe'\)[^]*escada3/],
+  ['Letra Miúda', 'a volta ao cap. 3: FECHAR no portão do alto, na ponte 5→6 (A Varanda)', 'c3varanda', /palavraDoPortao\(ctx, 'varanda', 'alto'\)/],
   ['Pescoço Duro', 'o achado de DENTRO, ao pé da boca (s11; falta a leitura às cegas da figura)', 'c6pescoco', /kit\.inscribe\(\{ words: \[D\.palavra\]/],
   ['Pescoço Duro', 'a boca do abismo abre por dentro, e desce ao lago (s11)', 'c6boca', /ctx\.flag\('boca6'\)[^]*aberta/],
   ['Pescoço Duro', 'a mesa dela, no canto do alto (s11; faltam as folhas, que são arte)', 'c6pescoco', /COR\.mesa/],

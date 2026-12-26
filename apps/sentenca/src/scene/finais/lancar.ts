@@ -12,7 +12,7 @@ import { makeContadorConta } from '../rooms/contador';
 import { acaso, Cena, entre, fazChave, fazDado, fazGiz, limita, macio, passa, V } from './base';
 import { BATE, fazCadernoCubo, fazRola } from './cubo';
 import { fazQueda, tabuas } from './denovo';
-import { ACESA, AR, FRASE_Y, gizNaMao, lugarJuiz, lugarParede, lugarPoco, MURETA, NA_MURETA, noMuro, poeFrase, poeOrdem } from './lugares';
+import { ACESA, AR, comGiz, FRASE_Y, gizNaMao, lugarJuiz, lugarParede, lugarPoco, MURETA, NA_MURETA, noMuro, poeFrase, poeOrdem } from './lugares';
 
 const final: Final = function* (cx, palco) {
   const J = yield* palco.comum('juiz', () => lugarJuiz(palco));
@@ -34,6 +34,7 @@ const final: Final = function* (cx, palco) {
     if (falou === n && sim) (falou++, f());
   };
   const larga = V();
+  const gira = new THREE.Quaternion();
 
   const planos: Plano[] = [
     {
@@ -115,19 +116,19 @@ const final: Final = function* (cx, palco) {
       quadro(q) {
         const t = q.t;
         const abre = passa(t, 1.1, 1.5);
-        P.ela.pose(q, { lean: 0.75, headPitch: 0.62, rest: 1, ...NA_MURETA, hold: 1, holdAt: [-0.28, 1.02 + 0.015 * Math.sin(t * 1.7), 0.69], grip: 1 - abre, open: abre });
+        P.ela.pose(q, { lean: 0.75, headPitch: 0.62, rest: 1, ...NA_MURETA, hold: 1, holdAt: [-0.28, 1.02 + 0.015 * Math.sin(t * 1.7), 0.69], grip: 1 - abre, open: abre, maos: { D: comGiz(1 - abre) } });
         const T0 = 1.35;
         const T1 = T0 + 0.8;
         if (t < T0) {
           gizNaMao(P);
-          P.giz.rotation.set(0.1, 0, 0.25);
           larga.copy(P.giz.position);
+          gira.copy(P.giz.quaternion);
         }
         P.giz.visible = t < T1;
         if (t >= T0 && t < T1) {
           const s = (t - T0) / (T1 - T0);
           P.giz.position.set(larga.x, entre(larga.y, 0.05, s * s), larga.z + 0.25 * s);
-          P.giz.rotation.set(0.1 + s * 5, 0, 0.25 + s * 2.2);
+          P.giz.quaternion.setFromEuler(new THREE.Euler(s * 5, 0, s * 2.2)).multiply(gira);
         }
         meios.forEach((m, i) => {
           m.visible = t >= T1;

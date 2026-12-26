@@ -4,8 +4,9 @@
 // entregou, também `c4_entregou`). Pula-se (depois da escolha) como a abertura. Se o jogo fechar no meio, o dado está na mão ao voltar.
 import * as THREE from 'three';
 import { makeScribeRig, SENTA_Y } from '../scribeRig';
+import { comPeso, contraPedra, espelho, pulsoDe, VIRA, type Vira } from '../scribeMao';
 import { adoptLayers } from '../models';
-import type { ScribePose } from '../scribe';
+import type { Gesto, ScribePose } from '../scribe';
 import { C4_ESCAPA, C4_ESCOLHA, C4_FALA, C4_OUVIR, C4_PENSA } from '../../story/c4cena';
 import { T } from '../../i18n';
 import type { Kit } from '../kit';
@@ -24,6 +25,9 @@ type Fase = 'limpa' | 'vira' | 'senta' | 'espera' | 'pede' | 'passa' | 'gira' | 
 const ESC = 0.92;
 const FRENTE = 7.66; // de pé diante do degrau (x)
 const DEGRAU = 8.0; // a beira da frente do degrau em que ele senta (x): o pano da roupa cai nela
+const DADO = 0.27; // (m) o lado do dado na mão dele
+const NA_PALMA = 0.176; // (m) o meio dele, a contar da âncora da mão
+const LE: Vira = { dedos: [-0.5, -0.72, 0.5], palma: [-0.2, -0.45, -0.87], peso: 1 }; // a esquerda, com o dedo na face
 const LESTE = Math.PI / 2;
 const OESTE = -Math.PI / 2;
 
@@ -102,16 +106,25 @@ export function cenaEscrivao(kit: Kit, ctx: Ctx, C: CenaLugar, marcas: THREE.Mes
   };
   const deitado = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0.35, 0, 'YXZ')).multiply(ctx.faceQ(5)); // (no degrau, a face lisa para cima)
   const naPalma = (o: { p: THREE.Vector3; q: THREE.Quaternion; s: number }) => {
-    scribe.hand.getWorldPosition(o.p);
-    kit.group.worldToLocal(o.p);
-    o.p.y += 0.035;
-    o.q.copy(face.q);
-    o.s = 0.27;
+    scribe.hand.updateWorldMatrix(true, false);
+    kit.group.worldToLocal(scribe.hand.localToWorld(o.p.set(0, NA_PALMA, 0))); // (assente na palma, e os dedos à volta dele)
+    qi.setFromAxisAngle(eixoA.set(0, 1, 0), s.yaw);
+    o.q.copy(qi).multiply(scribe.hand.quaternion).multiply(qi.invert()).multiply(face.q);
+    o.s = DADO;
   };
+  // (o mesmo dado, para os dedos: no corpo dele)
+  const virada = new THREE.Quaternion(); // para onde a face mostrada olha
+  const qi = new THREE.Quaternion();
+  const qd = new THREE.Quaternion();
+  const eixoA = V(0, 0, 0);
+  const eixoB = V(0, 0, 0);
+  const eixoN = V(0, 0, 0);
+  const giroInv = () => qi.setFromAxisAngle(eixoA.set(0, 1, 0), -s.yaw);
+  const comDado = (): Gesto => ({ forma: 'palma', leva: { p: [0, NA_PALMA, 0], q: qd.copy(giroInv()).multiply(face.q), meio: DADO / 2 / ESC } });
   // vira a face `n` do dado para cima e para o jogador (ele a vê de cima, na palma)
   const mostra = (n: number, giro = 0) => {
     const d = ctx.player.pos.clone().sub(cabeca());
-    face.q.setFromEuler(new THREE.Euler(-0.95, Math.atan2(d.x, d.z) + giro, 0, 'YXZ')).multiply(ctx.faceQ(n));
+    face.q.copy(virada.setFromEuler(new THREE.Euler(-0.95, Math.atan2(d.x, d.z) + giro, 0, 'YXZ'))).multiply(ctx.faceQ(n));
   };
   const escapou = { palavra: C4_ESCAPA, limpa: () => (manga = 0) };
 
@@ -225,6 +238,9 @@ export function cenaEscrivao(kit: Kit, ctx: Ctx, C: CenaLugar, marcas: THREE.Mes
     HA.set(-0.17, 1.12, 0.4);
     LA.set(0.17, 1.12, 0.4);
     let rH = 4;
+    // (o que cada mão faz: pousada no joelho, senão o que a fase disser)
+    let D: Gesto | undefined;
+    let E: Gesto | undefined;
     const sentado = () => {
       s.x = ASSENTO.x;
       s.y = ASSENTO.y;
@@ -232,6 +248,8 @@ export function cenaEscrivao(kit: Kit, ctx: Ctx, C: CenaLugar, marcas: THREE.Mes
       vira(dt, OESTE, 6);
       pose.sit = 1;
       pose.hold = pose.rest = 1;
+      D = { forma: 'pousada', vira: VIRA.joelho };
+      E = { forma: 'pousada', vira: espelho(VIRA.joelho) };
       encara();
     };
     if (ctx.here() && (f === 'espera' || f === 'pede' || f === 'baixa') && (olhaT -= dt) < 0) {
@@ -249,6 +267,7 @@ export function cenaEscrivao(kit: Kit, ctx: Ctx, C: CenaLugar, marcas: THREE.Mes
       } else if (ctx.here()) {
         // a manga: três passadas largas, e a marca sai por baixo dela
         pose.hold = 1;
+        D = { forma: 'esfrega', vira: contraPedra([0, 0, 1], 'palma') };
         const w = Math.max(0, t - 0.9);
         HA.set(-0.12 + 0.24 * Math.sin(w * 3.1), C.marcas[k][1] / ESC - 0.12 + 0.1 * Math.cos(w * 6.2), 1.02);
         rH = 9;
@@ -292,6 +311,8 @@ export function cenaEscrivao(kit: Kit, ctx: Ctx, C: CenaLugar, marcas: THREE.Mes
       }
       senta(t / 1.5);
       pose.hold = pose.rest = Math.min(1, t);
+      D = { forma: 'pousada', vira: comPeso(VIRA.joelho, pose.hold) };
+      E = { forma: 'pousada', vira: comPeso(espelho(VIRA.joelho), pose.hold) };
       if (t > 1.7 && !ctx.paused()) {
         quando('espera');
         ctx.say([{ who: 'thought', text: C4_PENSA.quer }], { block: false });
@@ -303,13 +324,14 @@ export function cenaEscrivao(kit: Kit, ctx: Ctx, C: CenaLugar, marcas: THREE.Mes
       const q = local(p);
       const a = Math.max(-0.9, Math.min(0.7, Math.atan2(q.x, q.z)));
       HA.set(-0.2 + 0.5 * Math.sin(a), 1.22, 0.14 + 0.56 * Math.cos(a)); // (abaixo dos olhos: vê-se a palma por cima)
-      pose.open = f === 'pede' ? 0.25 : 0;
       pose.palma = 1;
+      D = f === 'pede' ? { forma: 'palma' } : comDado();
     } else if (f === 'gira' || f === 'dedo' || f === 'antes') {
       sentado();
       // o dado perto do rosto: as quatro faces com glifo, e para numa lisa; a ponta do dedo nela
       HA.set(-0.14, 1.24, 0.5);
       pose.palma = 1;
+      D = comDado();
       pose.headYaw = -0.12;
       pose.headPitch = 0.42;
       if (f === 'gira') {
@@ -319,7 +341,15 @@ export function cenaEscrivao(kit: Kit, ctx: Ctx, C: CenaLugar, marcas: THREE.Mes
         if (t > 4.3) quando('dedo');
       } else {
         const c = scribe.hand.position;
-        LA.set(c.x + 0.17, c.y + 0.24 + 0.012 * Math.sin(t * 2.6), c.z + 0.0 + 0.02 * Math.sin(t * 1.7)); // (a ponta do dedo na face de cima, devagar, como quem lê pontos)
+        // (a ponta do dedo na face de cima, devagar, como quem lê pontos: anda sobre ela, encostada)
+        const k = (DADO / 2 + 0.008) / ESC;
+        eixoN.set(0, 0, 1).applyQuaternion(virada).applyQuaternion(giroInv());
+        eixoB.crossVectors(eixoN, eixoA.set(1, 0, 0)).normalize();
+        eixoA.crossVectors(eixoB, eixoN);
+        const [u, v] = [0.045 * Math.sin(t * 1.7), 0.03 * Math.sin(t * 2.6)];
+        const alvo = [c.x + eixoN.x * k + eixoA.x * u + eixoB.x * v, c.y + NA_PALMA + eixoN.y * k + eixoA.y * u + eixoB.y * v, c.z + eixoN.z * k + eixoA.z * u + eixoB.z * v] as [number, number, number];
+        LA.set(...pulsoDe(alvo, LE, 'dedo', true));
+        E = { forma: 'aponta', vira: LE };
         if (f === 'dedo' && t > 2.4) {
           quando('antes');
           diz([{ who: 'escrivao', glyphs: C4_FALA.antes }], () => quando('pousa'));
@@ -330,6 +360,7 @@ export function cenaEscrivao(kit: Kit, ctx: Ctx, C: CenaLugar, marcas: THREE.Mes
       const c = local(PEGA);
       HA.set(c.x, c.y + 0.16, c.z - 0.02);
       pose.palma = 0.9;
+      D = dadoNoDegrau ? { forma: 'larga' } : comDado();
       pose.headYaw = -0.6;
       pose.headPitch = 0.4;
       rH = 3;
@@ -350,17 +381,19 @@ export function cenaEscrivao(kit: Kit, ctx: Ctx, C: CenaLugar, marcas: THREE.Mes
     } else if (f === 'depois') {
       sentado();
       HA.set(-0.42, 1.42, 0.55); // (aponta o caminho à frente: a porta do outro lado da sala)
-      pose.palma = 0.7;
+      pose.palma = 0;
+      D = { forma: 'aponta', vira: { dedos: [-0.5, 0.12, 0.85], palma: [0.55, -0.8, 0.3], peso: 1 } };
       if (t < 2.4) pose.headYaw = -0.45;
     } else if (f === 'baixa') {
       sentado();
       // segura mais um instante, fecha os dedos, baixa a mão; o capuz inclina uma vez
       if (t < 1.0) {
         HA.set(-0.2, 1.22, 0.66);
-        pose.open = 0.25;
         pose.palma = 1;
+        D = { forma: 'palma' };
       } else {
-        pose.grip = 1;
+        // (os dedos fecham-se sobre nada, e a mão volta ao joelho)
+        D = t < 1.7 ? { forma: 'punho' } : { forma: 'pousada', vira: VIRA.joelho };
         rH = 2.4;
         if (t < 2.2) pose.headPitch = 0.42;
       }
@@ -403,6 +436,7 @@ export function cenaEscrivao(kit: Kit, ctx: Ctx, C: CenaLugar, marcas: THREE.Mes
       const u = suave(Math.min(1, manga / 0.8));
       HA.set(0.25 - 0.6 * u, 1.38, 0.52);
       rH = 10;
+      D = { forma: 'esfrega', vira: contraPedra([0, 0, 1], 'palma') };
       if (manga > 1.1) manga = -1;
     }
 
@@ -418,6 +452,7 @@ export function cenaEscrivao(kit: Kit, ctx: Ctx, C: CenaLugar, marcas: THREE.Mes
     if ((f as Fase) !== 'fim' && s.alpha > 0.4 && (f !== 'limpa' || (perto < 9 && ctx.feetY() < 0.9))) ctx.temaEscrivao?.('mudo');
     H.lerp(HA, 1 - Math.exp(-dt * rH));
     L.lerp(LA, 1 - Math.exp(-dt * 3.5));
+    pose.maos = { D, E };
     pose.holdAt = [H.x, H.y, H.z];
     pose.restAt = [L.x, L.y, L.z];
     // (a beira é medida para onde ele olha: só vale de costas para o degrau; ao virar para sair, o degrau ia junto e a saia ficava apoiada no ar)

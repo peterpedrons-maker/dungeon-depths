@@ -25,7 +25,10 @@ import { mergeInto, rockMass, rockSheet } from '../rocha';
 import { fineDust, lightShaft } from '../fx';
 import { stainTexture } from '../textures';
 import type { C3Mats } from './c3kit';
-import type { Box, Rect } from '../types';
+import { CAP6 } from '../plan';
+import { DESVIO, noPatamar, PATAMAR } from '../escadaRegra';
+import { makePortao, type Portao } from './c3portoes'; // (docs/cap6/puzzles.md §19: só com ?cap6=1)
+import type { Box, Ctx, Interactable, Rect } from '../types';
 
 // ── as medidas (locais da Varanda; o caminho é o da planta: a porta em (78; 123) no plano, para o leste até (98; 123) e para o norte até a entrada
 // da s6, (98; 119,5)) ──
@@ -77,6 +80,7 @@ export interface Ponte {
   boxes: Box[];
   plug: THREE.Object3D;
   plugRect: Rect;
+  portao: { rects(): Rect[]; trinco: Interactable } | null; // (?cap6=1) o portão da escada de serviço
   // o chão (do jogador e do dado) na região da ponte; fora dela, `null` (a sala decide)
   floor(x: number, z: number): number | null;
   // a região da ponte para o dado: o corredor da porta, a boca, o túnel de lá (onde `clampDie` da sala passa a vez para cá)
@@ -85,7 +89,7 @@ export interface Ponte {
   update(dt: number, t: number): void;
 }
 
-export function buildPonte(kit: Kit, M: C3Mats, o: { comPoco: boolean; x0: number }): Ponte {
+export function buildPonte(kit: Kit, M: C3Mats, o: { comPoco: boolean; x0: number; ctx: Ctx }): Ponte {
   const B = new Batch();
   const rects: Rect[] = [];
   const boxes: Box[] = [];
@@ -93,6 +97,7 @@ export function buildPonte(kit: Kit, M: C3Mats, o: { comPoco: boolean; x0: numbe
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
   const box = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number): Box => ({ min: V(Math.min(x0, x1), y0, Math.min(z0, z1)), max: V(Math.max(x0, x1), y1, Math.max(z0, z1)) });
   const rect = (x0: number, z0: number, x1: number, z1: number, top?: number, bottom?: number): Rect => [Math.min(x0, x1), Math.min(z0, z1), Math.max(x0, x1), Math.max(z0, z1), top, bottom];
+  let portao: Portao | null = null;
   const Z = P.z;
   const first = kit.group.children.length;
 
@@ -232,12 +237,14 @@ export function buildPonte(kit: Kit, M: C3Mats, o: { comPoco: boolean; x0: numbe
       }
     }
     // (o parapeito inteiro é obstáculo: o jogador não chega à borda; o dado bate até o alto do corrimão e passa por cima dele)
-    rects.push(rect(P.xb, zc - P.pw / 2, P.xa, zc + P.pw / 2, 1.1, 0));
+    if (s < 0 && CAP6) for (const [a, b] of [[P.xb, GATE.x1], [GATE.x0, P.xa]]) rects.push(rect(a, zc - P.pw / 2, b, zc + P.pw / 2, 1.1, 0)); // (o vão é do portão)
+    else rects.push(rect(P.xb, zc - P.pw / 2, P.xa, zc + P.pw / 2, 1.1, 0));
     const pb = (x0: number, x1: number) => boxes.push(box(x0, 0, zc - (P.pw + 0.16) / 2, x1, 1.16, zc + (P.pw + 0.16) / 2)); // (até a borda dos capitéis)
     if (s > 0) pb(P.xb, P.xa);
     else {
       pb(ROTO.x0 - 0.05, P.xa);
-      pb(P.xb, ROTO.x1 + 0.05);
+      if (CAP6) pb(P.xb, GATE.x1);
+      pb(CAP6 ? GATE.x0 : P.xb, ROTO.x1 + 0.05);
       boxes.push(box(ROTO.x1, 0, Z - P.hw - 0.06, ROTO.x0, 1.03, Z - P.hw + 0.02)); // (a grade do vão remendado)
     }
   }
@@ -246,16 +253,29 @@ export function buildPonte(kit: Kit, M: C3Mats, o: { comPoco: boolean; x0: numbe
     const zc = Z - P.hw - P.pw / 2;
     const gx = (GATE.x0 + GATE.x1) / 2;
     const gw = GATE.x0 - GATE.x1;
-    B.stone(gw, 0.06, 0.06, M.iron, gx, 0.14, zc);
-    B.stone(gw, 0.06, 0.06, M.iron, gx, 1.04, zc);
-    B.stone(gw, 0.05, 0.05, M.iron, gx, 0.6, zc);
-    for (let k = 0; k <= 6; k++) B.stone(0.045, 0.98, 0.045, M.iron, GATE.x0 - 0.04 - (k * (gw - 0.08)) / 6, 0.6, zc);
+    const G = CAP6 ? new Batch() : B; // (na volta com o NÃO, a folha corre: fica à parte)
+    G.stone(gw, 0.06, 0.06, M.iron, gx, 0.14, zc);
+    G.stone(gw, 0.06, 0.06, M.iron, gx, 1.04, zc);
+    G.stone(gw, 0.05, 0.05, M.iron, gx, 0.6, zc);
+    for (let k = 0; k <= 6; k++) G.stone(0.045, 0.98, 0.045, M.iron, GATE.x0 - 0.04 - (k * (gw - 0.08)) / 6, 0.6, zc);
     // (a tranca, do lado da escada: daqui só se vê a lingueta)
-    B.stone(0.16, 0.1, 0.08, M.iron, GATE.x1 + 0.16, 0.62, zc - 0.07);
+    G.stone(0.16, 0.1, 0.08, M.iron, GATE.x1 + 0.16, 0.62, zc - 0.07);
     // o patamar, em consola sobre o poço, encostado na face de lá
     B.stone(1.5, 0.28, 1.2, M.dressed, -21.6, -0.16, Z - DECK - 0.6);
     B.stone(1.5, 0.3, 0.8, M.dressed, -21.6, -0.45, Z - DECK - 0.45);
-    boxes.push(box(-22.5, -0.6, Z - DECK, -20.85, 0, Z - DECK - 1.22));
+    if (CAP6) {
+      const [zp, zq] = [PATAMAR.z0 - DESVIO.z, PATAMAR.z1 - DESVIO.z];
+      boxes.push(box(-22.5, -0.6, zp, -20.85, 0, zq));
+      B.stone(1.5, 0.24, 0.24, M.dressed, -21.6, -0.121, zp + 0.12); // (a emenda da laje até o 1º degrau)
+      const folha = new THREE.Group();
+      folha.add(...G.flush(kit, false));
+      kit.group.add(folha);
+      const barra = box(GATE.x1, 0, zc - 0.06, GATE.x0, 1.1, zc + 0.06);
+      boxes.push(barra);
+      portao = makePortao({ ctx: o.ctx, kit, sala: 'varanda', id: 'alto', folha, barra, ferro: M.iron, seed: 6994 });
+      // (as beiras do patamar: a do poço, a parede e a quina da rocha)
+      rects.push(rect(-20.85, zp - 0.3, -20.4, zq, 1.1, 0), rect(-22.9, zp, P.xb, zq, 1.1, 0), rect(P.xb - 0.1, zp - 0.13, -22.1, zp + 0.37, 1.1, 0), rect(P.xb - 0.1, zp + 0.37, -21.9, zp + 0.9, 1.1, 0));
+    } else boxes.push(box(-22.5, -0.6, Z - DECK, -20.85, 0, Z - DECK - 1.22));
   }
 
   // ══ OS PORTAIS (as duas bocas da passagem na rocha): ombreiras, impostas, o arco de aduelas, o tímpano em volta e o lintel ══
@@ -477,11 +497,13 @@ export function buildPonte(kit: Kit, M: C3Mats, o: { comPoco: boolean; x0: numbe
     boxes,
     plug,
     plugRect,
+    portao,
     owns,
     floor(x, z) {
       if (!owns(x, z)) return null;
       // (o corredor da porta, o túnel de lá e o tabuleiro: o chão; o resto é o vazio, até o fundo do poço)
       if (x > P.xa || x < P.xb || Math.abs(z - Z) < edgeAt(x, z - Z)) return 0;
+      if (CAP6 && x < PATAMAR.x1 - DESVIO.x && noPatamar(x + DESVIO.x, z + DESVIO.z, PATAMAR.y)) return 0;
       return P.bottom;
     },
     clampDie(p, _vel, R, b, fechada) {
@@ -526,6 +548,8 @@ export function buildPonte(kit: Kit, M: C3Mats, o: { comPoco: boolean; x0: numbe
       const zn = p.x > P.opW ? P.nW : p.x < P.opE ? P.nE : null;
       if (zn !== null && p.z > zn - R) b('z', zn - R, -1);
       // (o poço redondo; e, junto das duas juntas da boca com ele, a rocha da parede do poço: o dado fica do lado de dentro)
+      // (com a volta do NÃO, em cima do patamar o dado passa rente à quina da rocha)
+      if (CAP6 && p.y > -0.3 && noPatamar(p.x + DESVIO.x, p.z + DESVIO.z, p.y + DESVIO.y)) return;
       if (p.z < P.sZ || (p.z < Z - DECK - 0.1 && (p.x < -21.0 || p.x > -13.0))) {
         const ddx = p.x - POCO.x;
         const ddz = p.z - POCO.z;
@@ -537,7 +561,8 @@ export function buildPonte(kit: Kit, M: C3Mats, o: { comPoco: boolean; x0: numbe
         }
       }
     },
-    update(_dt, t) {
+    update(dt, t) {
+      portao?.update(dt);
       // a lanterna balança um nada no ar que sobe do poço
       swing.rotation.z = Math.sin(t * 0.9) * 0.035 + Math.sin(t * 2.3) * 0.012;
       swing.rotation.x = Math.sin(t * 0.7 + 1.3) * 0.025;

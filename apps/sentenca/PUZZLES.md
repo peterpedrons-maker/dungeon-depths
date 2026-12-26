@@ -2971,6 +2971,14 @@ A solução (E = prato da esquerda, D = da direita; as pequenas contam-se da esq
 Por quê: a resposta velha é o fim, e agora conta também o caminho até ela. As pequenas da direita têm de ficar de pé, porque a resposta velha precisa das quatro. O engano é acertar as primeiras paragens queimando alguma delas.
 Errar não estraga nada: as doze levantam-se, e a porta da sala continua aberta.
 
+### Cap. 6, a volta ao capítulo 3 — os dois portões de FECHAR (faixa 2, um atalho; `?cap6=1&ir=escada3` e `?cap6=1&ir=ponte3`; `tools/verify_c6_portoes.mjs`)
+São as duas pontas da mesma escada de serviço: uma no fundo do poço, em «Sempre Embaixo da Luz», ao lado da porta; a outra 16 m acima, na ponte que sai da «Varanda». Cada portão tem ao lado um pilar com uma palavra só, **FECHAR**, sem marca.
+1. **NÃO (6)** em FECHAR. O portão não fecha: abre, e fica aberto enquanto a palavra estiver riscada.
+2. Passe com o dado cravado no pilar. Do lado da escada há um trinco: **Prender o portão**. Fica aberto para sempre.
+3. Suba (ou desça) a escada. No outro portão, a mesma coisa: NÃO na palavra, que também está talhada do lado de dentro, e o trinco.
+
+Quem recolhe o dado antes de usar o trinco vê o portão fechar-se atrás de si, e risca a palavra outra vez, de dentro. Ninguém fica preso na escada. Com os dois presos, o caminho entra no mapa do caderno.
+
 ## As perguntas do dado ("você sabe o que é isso?")
 De tempos em tempos, num momento calmo, o dado **treme** na mão, vem **grande ao centro da tela**, mostra um glifo e pergunta «VOCÊ SABER ?». Embaixo aparecem **5 opções** (4 significados embaralhados e "não sei"; clique/toque ou teclas **1 a 5**). Certo: ele pula e mostra CONFIRMADO. Errado: fica abatido, sem punição. "Não sei": «EU ESPERAR». A escolha (certa ou errada) é anotada na página daquele glifo no diário, abaixo do que já estava escrito; "não sei" não escreve nada. Quem errou ou não soube é perguntado de novo **só depois de ler aquela palavra outra vez em outro lugar** (no máximo 3 vezes).
 | # | Quando | Glifo | Resposta certa (as outras opções) |

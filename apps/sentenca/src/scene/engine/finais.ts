@@ -523,6 +523,13 @@ export function createFinais(cx: FinaisCtx) {
     estado: () => (F ? { id: F.id, i: F.i, plano: F.i < 0 ? 'prepara' : (F.planos[F.i]?.nome ?? 'fim'), t: +F.t.toFixed(2), planos: F.planos.map((p) => [p.nome, p.dur]) } : null),
     // (`ate`: e anda até aquele segundo dele, em passos de 1/20 s, sem desenhar; `para`: e fica ali, para a fotografia)
     vai: vaiPara,
+    // (para filmar, quadro a quadro) anda este tempo e volta a parar
+    passo(dt: number, t: number) {
+      parado = false;
+      anda(dt, t);
+      parado = true;
+      if (cx.fovCine) (cx.camera.fov = cx.fovCine), cx.camera.updateProjectionMatrix();
+    },
     // (testes) o que o preparo gastou, em ms de trabalho, e o que pesa
     preparo() {
       if (!obra) return null;

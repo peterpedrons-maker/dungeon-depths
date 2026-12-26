@@ -279,8 +279,39 @@ function aponta(o: THREE.Object3D, de: THREE.Vector3, para: THREE.Vector3) {
   giroMundo(o, _q1).premultiply(_q2.setFromUnitVectors(de, para));
   poeGiro(o, _q1, 1);
 }
+// PARA ONDE O COTOVELO DOBRA, com memória: quando o lado pedido passa pela linha do braço, ele saltava de um lado para o outro num quadro, e a mão com ele. Aqui roda à volta dessa linha, com a
+// velocidade de um braço. Guardado nas coordenadas do corpo (`yaw`): virar o corpo não conta
+const _va = new THREE.Vector3();
+const _vb = new THREE.Vector3();
+const _vy = new THREE.Vector3(0, 1, 0);
+export class Vira {
+  private p = new THREE.Vector3();
+  private v = 0;
+  novo = true;
+  dt = 0;
+  yaw = 0;
+  constructor(private max = 5.5, private atraso = 9) {} // (rad/s, e quanto pode ficar para trás)
+  passo(p: THREE.Vector3, eixo: THREE.Vector3) {
+    if (!this.novo) {
+      _va.copy(this.p).applyAxisAngle(_vy, this.yaw);
+      _va.addScaledVector(eixo, -_va.dot(eixo));
+      if (_va.lengthSq() > 1e-4) {
+        _va.normalize();
+        const a = Math.atan2(eixo.dot(_vb.crossVectors(_va, p)), _va.dot(p));
+        // (parte e chega sem tranco)
+        const teto = this.max + 30 * Math.max(0, Math.abs(a) - this.atraso); // (longe de mais, apressa-se)
+        const quer = Math.max(-teto, Math.min(teto, a * 13));
+        this.v += (quer - this.v) * (1 - Math.exp(-28 * this.dt));
+        const d = this.v * this.dt;
+        p.copy(_va).applyAxisAngle(eixo, Math.abs(d) > Math.abs(a) && d * a > 0 ? a : d);
+      }
+    } else this.v = 0;
+    this.novo = false;
+    this.p.copy(p).applyAxisAngle(_vy, -this.yaw);
+  }
+}
 // o braço: o pulso (`fim`) vai ao `alvo`, com o cotovelo para o lado do `polo`; tudo no mundo
-export function doisOssos(up: THREE.Object3D, low: THREE.Object3D, fim: THREE.Object3D, alvo: THREE.Vector3, polo: THREE.Vector3, peso: number) {
+export function doisOssos(up: THREE.Object3D, low: THREE.Object3D, fim: THREE.Object3D, alvo: THREE.Vector3, polo: THREE.Vector3, peso: number, vira?: Vira) {
   if (peso <= 0.001) return;
   _ku.copy(up.quaternion);
   _kl.copy(low.quaternion);
@@ -303,6 +334,7 @@ export function doisOssos(up: THREE.Object3D, low: THREE.Object3D, fim: THREE.Ob
   _p.addScaledVector(_d, -_p.dot(_d));
   if (_p.lengthSq() < 1e-6) _p.set(0, -1, 0);
   _p.normalize();
+  if (vira) vira.passo(_p, _d);
   _e.copy(_d).multiplyScalar(cos).addScaledVector(_p, sen); // (do ombro ao cotovelo)
   aponta(up, _b.sub(_a).normalize(), _e);
   _b.setFromMatrixPosition(low.matrixWorld);

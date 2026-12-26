@@ -69,6 +69,8 @@ function coisas(ri: number): Riscavel[] {
   return out;
 }
 export const naoAlvos = (ri: number): Riscavel[] => coisas(ri).filter((c) => c.alvo && !riscado(ri, c.id));
+// este ponto (do mundo) está numa coisa riscável da sala `ri`? (o posicionar do NÃO num corredor vestido pela sala: a ponte do capítulo 3)
+export const naoTocado = (ri: number, p: THREE.Vector3) => coisas(ri).some((c) => c.id !== ECO_ID && cx!.toL(ri, p, C).clamp(c.caixa.min, c.caixa.max).distanceTo(cx!.toL(ri, p, B)) < 0.12);
 const riscado = (ri: number, id: string) => (estados.get(ri)?.get(id) ?? 'e') !== 'e';
 
 // ── O DESENHO: por riscada (o dado, o eco), um risco de luz que corta a coisa; por coisa que não é, o contorno de pontos do que ela era ──

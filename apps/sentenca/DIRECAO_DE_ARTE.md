@@ -371,6 +371,9 @@ cores próprias (roxo, debrum de ouro, estola vermelha) em todos os capítulos: 
 do debrum e o vermelho dela ficam na LUT**, como o laranja do fogo. Nos capítulos fundos ela vira, sem fazer nada, a coisa de mais cor do quadro.
 Tamanho de gente (1,8 m); enquadrada como pintor (§4.10): um ponto de luz, o resto em penumbra. Os **olhos quadrados acesos são só dela**: nenhum
 eco, figura ou objeto do cenário tem dois quadrados acesos lado a lado.
+- **A mão (Pedro, 26/12; `DESIGN.md` §307):** quatro dedos e um polegar que se leem separados, cheios como o resto do corpo, até 3/4 da cabeça, num cinza neutro que clareia no escuro e não passa por giz na luz. Cada
+  uso tem a sua forma (pousar, segurar o dado, escrever, apontar, soltar) e o dedo para onde toca. O pulso não passa do que um pulso de gente faz: se a mão não chega, roda-se o cotovelo ou muda-se a
+  pose do corpo. Gesto novo entra em `tools/escrivao_cenas.mjs` e passa em `tools/verify_escrivao_mao.mjs`.
 - **Decidido (Pedro, 12/12): nos caps. 1–4 ela fica como o modelo de hoje; as fases de desenho que se desfaz (`?vitrine=escrivao&fase=2..4`)
   ficam guardadas para os caps. 5–7.** O estudo, ela DESENHADA (`?vitrine=escrivao&fase=0..4`, `src/scene/rooms/escrivaodesenho.ts`; a vitrine
   antiga do Escrivão de código ao lado do animado foi para `?vitrine=escrivao0`). O problema: a textura meio realista do modelo é a «cara de IA»

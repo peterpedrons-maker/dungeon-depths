@@ -20,12 +20,13 @@ import { MAP_AREA } from '../../book/pages';
 import type { Ctx, Room } from '../types';
 import MAPA_METADES from '../mapa_metades.json';
 import { diary } from '../../story/diary';
-import { progress } from '../../story/progress';
+import { progress, type Flag } from '../../story/progress';
 
 import { metadeDe, mundo, SALAS } from './constants';
 import { marcaEstado0 } from './roomctx';
 import type { Boca, Passagem } from './corteporta';
 import { reparte } from '../fatias';
+import { applyShadowFlags } from './shadowflags';
 
 // (§275) uma metade do mundo para o mapa do caderno, em metros do mundo
 interface MapaCru {
@@ -82,7 +83,7 @@ export function createWorld(cx: WorldCtx) {
   // vizinha só se vê por ela; se a caixa está fora do campo de visão (ou além da névoa), a sala vizinha não é desenhada naquele quadro
   const portals: Passagem[] = [];
   // (§209) as ligações por alçapão (sem corredor): para o mapa
-  const alcapoes: { a: number; b: number; pts: XZ[]; ya: number; yb: number; aberta?: () => boolean }[] = [];
+  const alcapoes: { a: number; b: number; pts: XZ[]; ya: number; yb: number; aberta?: () => boolean; se?: Flag }[] = [];
   // o corredor de ligação em que está um ponto (`y` = a altura dele: pés, ou o ponto da mira)
   const connectorAt = (p: THREE.Vector3, y = p.y): Connector | null => {
     for (const c of connectors) {
@@ -348,7 +349,7 @@ export function createWorld(cx: WorldCtx) {
           const yb = cx.places[j].pos.y + lb.y;
           const box = new THREE.Box3(new THREE.Vector3(Math.min(s[0], e[0]) - 1.4, Math.min(ya, yb) - 0.2, Math.min(s[1], e[1]) - 1.4), new THREE.Vector3(Math.max(s[0], e[0]) + 1.4, Math.max(ya, yb) + 3, Math.max(s[1], e[1]) + 1.4));
           portals.push({ a: i, b: j, box });
-          alcapoes.push({ a: i, b: j, pts: [s, e], ya, yb, aberta: la.aberta });
+          alcapoes.push({ a: i, b: j, pts: [s, e], ya, yb, aberta: la.aberta, se: la.se });
           continue;
         }
         const da = cx.places[i].dirToWorld(new THREE.Vector3(la.at.dx, 0, la.at.dz));
@@ -493,7 +494,7 @@ export function createWorld(cx: WorldCtx) {
     }
     for (const c of connectors) if (Math.abs(c.to - c.from) !== 1 && (tudo || !c.group.userData.se || progress.has(c.group.userData.se))) paths.push({ a: nome(c.from), b: nome(c.to), pts: c.pts, y: c.y, se: c.group.userData.se }); // (as ligações fora da fila, §135)
     // (§209) o alçapão: um ponto no andar de cada ponta, depois de aberto
-    for (const v of alcapoes) if (tudo || !v.aberta || v.aberta()) for (const [p, y] of [[v.pts[0], v.ya], [v.pts[1], v.yb]] as [XZ, number][]) paths.push({ a: nome(v.a), b: nome(v.b), pts: [p, p], y, se: v.aberta ? 'alcapao' : undefined });
+    for (const v of alcapoes) if (tudo || !v.aberta || v.aberta()) for (const [p, y] of [[v.pts[0], v.ya], [v.pts[1], v.yb]] as [XZ, number][]) paths.push({ a: nome(v.a), b: nome(v.b), pts: [p, p], y, se: v.aberta ? (v.se ?? 'alcapao') : undefined });
     return { salas, paths };
   }
   // a porta e a entrada de uma sala (nas coordenadas dela): as que ela declarou, ou as de sempre (meio do fundo, meio da frente)
@@ -532,19 +533,6 @@ export function createWorld(cx: WorldCtx) {
     return box;
   }
 
-  // SOMBRAS EM TODA SALA (DESIGN.md §64): tudo que é sólido recebe sombra; projeta o que tem volume (caixas, colunas, pedestais, objetos);
-  // não projetam os planos (paredes antigas, chão, decalques, escritas), o que é transparente ou "aceso" (MeshBasic) e o que pediu `noShadow`
-  function applyShadowFlags(g: THREE.Object3D) {
-    const FLAT = new Set(['PlaneGeometry', 'ShapeGeometry', 'CircleGeometry', 'RingGeometry']);
-    g.traverse((o) => {
-      const m = o as THREE.Mesh;
-      if (!m.isMesh) return;
-      const mat = (Array.isArray(m.material) ? m.material[0] : m.material) as THREE.Material;
-      if (!mat || mat.transparent || (mat as THREE.MeshBasicMaterial).isMeshBasicMaterial || (mat as THREE.ShaderMaterial).isShaderMaterial) return;
-      m.receiveShadow = true;
-      if (!FLAT.has(m.geometry.type) && !m.userData.noShadow) m.castShadow = true;
-    });
-  }
   // em que sala está um ponto do mundo (o corredor da porta pertence à sala da porta). Pela caixa da sala nas coordenadas dela: entre a
   // entrada e o fim do corredor da porta, e dentro da largura e da altura dela (`feet` = a altura dos pés; há salas umas por cima das outras,
   // DESIGN.md §73). Duas salas no mesmo ponto: fica a do jogador. Fora de todas: a mais perto.
@@ -555,6 +543,7 @@ export function createWorld(cx: WorldCtx) {
   const roomAt = (p: THREE.Vector3, feet = p.y) => {
     const cn = connectorAt(p, feet + 0.1);
     if (cn) return cn.from; // (o corredor de ligação é a saída da sala da porta)
+    for (let i = 0; i < cx.rooms.length; i++) if (cx.rooms[i].minha && (cx.toL(i, p, rA), cx.rooms[i].minha!(rA.x, rA.z, feet - cx.places[i].pos.y))) return i;
     let hit = -1;
     let loose = -1;
     for (let i = 0; i < cx.rooms.length; i++) {

@@ -540,6 +540,7 @@ export function installDebugHooks(cx: installDebugHooksCtx) {
         cx.pitch = p;
       },
       // (testes) os finais: começar um, ver onde está, saltar para um plano
+      fimPasso: (dt: number, t: number) => (cx.finais.passo(dt, t), cx.finais.estado()), // (tools: filmar um final quadro a quadro)
       fim: (id?: import('../../story/c7textos').FimId, plano?: number, ate?: number, para?: boolean) => (id && (cx.finais.larga(), cx.finais.comeca(id)), plano !== undefined && cx.finais.vai(plano, ate, para), cx.finais.estado()),
       fimVem: (id: import('../../story/c7textos').FimId) => cx.finais.prepara(id),
       fimPreparo: () => cx.finais.preparo(),

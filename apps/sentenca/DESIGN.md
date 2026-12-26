@@ -14148,6 +14148,24 @@ planos que existem e vêm os créditos. A parede dos finais usa as mesmas funç�
 ### A mureta a 2,1 m e o braço de verdade (26/12, pedido do Pedro)
 A 3,1 m, o braço dele tinha de esticar para chegar à casa. A mureta desceu até ele alcançar com o corpo aprovado, debruçado. Regra do projeto: nenhum corpo estica (`CLAUDE.md`).
 
+## 307. A mão do Escrivão (26/12, pedido do Pedro)
+
+O que ele disse: a mão «não tem dedos individuais» e «de vez em quando, vira de um jeito meio estranho». Vale para todas as aparições 3D (os filmes a giz ficaram como estavam).
+- **A mão** (`scribeMao.ts`): quatro dedos com três juntas e um polegar oponível, até 3/4 da altura da cabeça. A primeira versão tinha dedos finos e parecia de osso; ficaram 23% mais grossos, com o punho a acompanhar.
+  Em repouso, cada dedo dobra um tanto diferente, para se lerem separados de longe. A cor é um cinza neutro com brilho próprio e um teto (`scribeRig.ts`): clareia no escuro, onde se perdia, e não estoura na luz, onde passava por giz; em lilás, a paleta do capítulo 7 arredondava-a para um violeta vivo.
+- **As formas** (`FORMAS`): cada uso tem a sua (solta, pousada, palma, giz, giz grosso, aponta, papel, dado, esfrega, punho, larga, abraça, plana). O dedo que toca numa coisa (dado, giz, pedra, haste) trava nela, junta a junta.
+- **O pulso** (`Pulso`): dobra até 70°, para os lados até 30°, giro até 85°, com metade do giro no antebraço. Quando o gesto pede mais, é o COTOVELO que roda até a mão caber. Contada do corpo, nenhuma mão vira a mais de 10 rad/s (18 na Parede Lisa).
+- **O objeto vai com a mão:** a âncora `hand` gira com a mão verdadeira; o dado, o giz e a folha prendem-se a ela, e não a um ponto no ar.
+- **A abertura:** o dado vem agora em cima da palma, e não por baixo dela. De baixo, que é de onde o jogador olha, ele tapava a mão inteira. No fim a mão inclina-se e ele escorrega pelos dedos (`naPalma`); cai no
+  mesmo instante de antes. No final Repetir fica por baixo da palma, porque ali o rosto dele olha para o jogador.
+- **A nota:** a folha está presa entre o polegar e os quatro dedos, que se veem na frente dela, com o alto inclinado para quem olha de baixo. Ele chega-a ao rosto só até o
+  queixo: mais alta, tapava os olhos (`notaCena.ts`).
+- **As cenas:** cada uma pede o que quer («palma na pedra», «giz na parede»: `naPedra`, `contraPedra`, `doLado`) e os tempos não mudaram. Na descida do Juiz ele debruça-se mais: a mão pairava 13 cm acima da pedra.
+- **O pano** (`scribePano.ts`): a manga segue o antebraço, e já não a mão. Um ponto que vai e vem entre dois apoios perde o passo e assenta (a manga e o capuz tremiam contra o braço debruçado); com a mão parada, a manga segue-a com calma.
+- **A conferência:** `tools/verify_escrivao_mao.mjs` corre as 24 cenas (`tools/escrivao_cenas.mjs`) e a Parede Lisa com o código dela: ângulos, saltos, comprimento do braço, dedo dobrado para trás, dedo dentro do que segura.
+  Na Parede Lisa o limite do salto é 1100°/s, e não 620: ela arranca o giz do jogador do repouso à pedra em 0,3 s.
+- **Os furos da roupa** variam com o instante em que a cena começa: compare-se a média de cinco arranques, nunca um número só.
+
 ## 309. «Gravar», e o final secreto em dois símbolos (26/12, pedido do Pedro)
 - **O que ele disse:** «esse monte de passo é muita coisa, mesmo para um final secreto»; e, do giz: «você já ensinou alguma vez que ele tem que guardar o giz para que seja validado? Poderia ser: escreve, aí confirma, gravar». Não: nenhuma
   sala o ensinava. Era uma regra só da parede lisa, e uma mecânica escondida.
@@ -14159,3 +14177,18 @@ A 3,1 m, o braço dele tinha de esticar para chegar à casa. A mureta desceu at�
 - **No celular a lousa não abria** (26/12, Pedro). Com o giz na mão, a tela não tinha botão de agir: os botões eram só do dado. E tocar na lousa riscava. Agora tocar na lousa abre-a, em todas as salas (`input.ts`, `naLousa`): o toque curto e parado
   abre; quem arrasta ou segura risca, desde o ponto em que encostou. O aviso de ação também é um botão no toque, e o AGIR aparece com o giz. A lousa de escrever abre-se com qualquer mão e põe o giz nela (`painel.ts`, `enter`). O teste antigo chamava a
   função em vez de tocar na tela, e por isso passava: `verify_c7_jogo --so denovo` toca agora sempre na tela.
+
+## 310. Repetir: puxado de costas pelas salas do jogo (26/12, pedido do Pedro)
+- **O que ele disse:** o corredor do filme «não é o cenário do jogo; até as portas abrem de uma forma que o nosso jogo não faz; seria legal passar por cenários que a gente já criou».
+- **Como ficou:** seis salas verdadeiras, uma de cada capítulo, do 6 ao 1, montadas inteiras no palco com os construtores delas (`finais/recuo.ts`). Ele entra de costas pela porta de saída, a laje da porta cai à frente dele, como cai no jogo,
+  e sai pela entrada. Cada sala dura menos que a anterior (`finais/recuoTempos.ts`: a imagem, a música e o som leem os mesmos tempos). A última é a Lousa; dali cai no Poço, onde tudo começou.
+- **A música** (`music7.ts`, `paratras`): um acorde por sala, a harpa cada vez mais miúda, o baixo a descer a Casa de ré a sol, até ao Lá que pede volta.
+- `buildDoor` deixa a porta à mão em `group.userData.porta`; as sombras de sala saíram de `world.ts` para `engine/shadowflags.ts`, porque o palco também as usa.
+
+## 311. A escada de serviço do poço anda-se com o NÃO (26/12; com `?cap6=1`)
+- **O que é:** os dois portões de FECHAR do capítulo 3 abrem com a face 6. Riscada a palavra do pilar, o portão abre; passa-se com o dado lá preso; do lado da escada prende-se o portão e ele fica aberto para sempre. A escada liga o fundo do poço à
+  ponte 5→6. A solução está em `PUZZLES.md` e a ficha em `docs/cap6/puzzles.md` §19.
+- **A regra e as medidas** estão em `escadaRegra.js`. `Room.minha` diz que um lugar é de uma sala mesmo fora da caixa dela: a escada é de «Sempre Embaixo da Luz», o patamar do alto é da Varanda. A palavra do portão do alto risca-se das duas salas,
+  com um estado só. Uma ligação `vertical` pode ter o seu próprio marco no mapa (`se`).
+- Para quem volta com o NÃO, a travessia do Escrivão na ponte não acontece.
+- **A conferência:** `tools/verify_c6_portoes.mjs` (a regra) e `tools/verify_c6_portoes_jogo.mjs` (jogado).

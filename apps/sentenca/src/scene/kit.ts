@@ -1119,6 +1119,16 @@ export function buildDoor(kit: Kit, o0: DoorOpts) {
   const zEnd = o.z0 - CORR;
   const [odx, odz] = frameDir(q, 0, -1);
   const exit: Opening = { x: fr ? FX : 0, z: fr ? FZ : o.z0, dx: Math.round(odx), dz: Math.round(odz) };
+  const setOpen = (v: number) => {
+    if (DOOR_PEEK.v !== null) v = DOOR_PEEK.v;
+    slabG.position.y = v * (ARCH_TOP + 0.2);
+    // aberta de todo, a laje some: lá em cima ela fica atrás da parede e acima do teto do corredor, e em parede fina ou mais baixa que
+    // ela (5,5 m) ela aparecia por cima, "dentro" da parede (varredura do cenógrafo, DESIGN.md §67)
+    slabG.visible = v < 0.98;
+    rune.visible = v < 0.5;
+    corridorLight.intensity = v * (o.curto ? 4 : o.fria ? 10 : 28); // (num corredor curto ela fica colada na pedra)
+  };
+  kit.group.userData.porta = (v: number) => setOpen(v); // (finais/recuo.ts: a laje cai atrás de quem é puxado)
   return {
     lampMats,
     zExit: o.z0 - 1.2,
@@ -1127,15 +1137,7 @@ export function buildDoor(kit: Kit, o0: DoorOpts) {
     // (DESIGN.md §245) a LAJE (o grupo que sobe; a face da frente em z = 0,09 dele): a argola das portas que julgam vai nela (argola.ts,
     // `argolaNaPorta`) e sobe junto
     slab: slabG,
-    setOpen(v: number) {
-      if (DOOR_PEEK.v !== null) v = DOOR_PEEK.v;
-      slabG.position.y = v * (ARCH_TOP + 0.2);
-      // aberta de todo, a laje some: lá em cima ela fica atrás da parede e acima do teto do corredor, e em parede fina ou mais baixa que
-      // ela (5,5 m) ela aparecia por cima, "dentro" da parede (varredura do cenógrafo, DESIGN.md §67)
-      slabG.visible = v < 0.98;
-      rune.visible = v < 0.5;
-      corridorLight.intensity = v * (o.curto ? 4 : o.fria ? 10 : 28); // (num corredor curto ela fica colada na pedra)
-    },
+    setOpen,
     // paredes ao lado da abertura, aro e (fechada) a própria porta
     rects(open: boolean): Rect[] {
       const top = y0 + 3.5;

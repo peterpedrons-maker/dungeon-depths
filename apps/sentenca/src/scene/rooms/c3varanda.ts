@@ -29,10 +29,13 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { FOG_PARS, fogFade, share, withFog, fxClock, fxDim } from '../fx';
 import { stainTexture } from '../textures';
 import { makeScribeRig } from '../scribeRig';
+import { contraPedra, pulsoDe } from '../scribeMao';
 import { adoptLayers } from '../models';
-import { planDoors, planPlace } from '../plan';
+import { CAP6, planDoors, planPlace } from '../plan';
 import { c3Mats } from './c3kit';
 import { buildPonte, PONTE } from './c3ponte';
+import { palavraDoPortao } from './c3portoes';
+import { DESVIO, noPatamar } from '../escadaRegra';
 import type { Box, Ctx, Rect, Room } from '../types';
 import { T } from '../../i18n';
 
@@ -542,7 +545,8 @@ export function buildC3Varanda(ctx: Ctx): Room {
   if (fundoLivre) kit.light(-15.6, -11.5, -19, 0xff9a3c, 6);
   // A PONTE 5→6 e A BOCA DO POÇO (rooms/c3ponte.ts, DESIGN.md §200): esta sala veste o corredor da porta dela, que atravessa a boca do poço até a
   // s6. A ponte, o túnel de lá e as faces da boca ficam sempre; o poço redondo, a luz e o fundo (s14) saem sozinhos quando a s14 entrar na planta
-  const ponte = buildPonte(kit, M, { comPoco, x0: X0 });
+  const ponte = buildPonte(kit, M, { comPoco, x0: X0, ctx });
+  const fecharDaPonte = CAP6 ? palavraDoPortao(ctx, 'varanda', 'alto') : null; // (docs/cap6/puzzles.md §19)
   upd.push((dt, t) => ponte.update(dt, t));
   // A BRUMA que sobe do fundo, em duas camadas que andam devagar (vistas de frente, de quem olha o outro lado)
   const mist: THREE.Texture[] = [];
@@ -737,6 +741,16 @@ export function buildC3Varanda(ctx: Ctx): Room {
     entry: entrance.entry,
     // (sem a s4 na planta, a entrada não vem da sala anterior da fila: sem corredor, e tampada)
     linkedEntry: !comDomingo,
+    // (docs/cap6/puzzles.md §19, só com ?cap6=1) o portão da escada de serviço na ponte, com FECHAR, e o patamar dele, que é desta sala
+    ...(fecharDaPonte
+      ? {
+          nao: true,
+          riscaveis: () => [fecharDaPonte()],
+          interactables: [ponte.portao!.trinco],
+          minha: (x: number, z: number, pes: number) => noPatamar(x + DESVIO.x, z + DESVIO.z, pes + DESVIO.y),
+          links: [{ id: 'escada3', at: { x: -21.6, z: -44.8, dx: 0, dz: 0 }, y: 0, vertical: true }],
+        }
+      : {}),
     skyHoles: [[HOLE.x, HOLE.z]],
     // (as salas que se veem daqui, quando existirem: a margem de lá pela arcada, o poço lá no fim; o motor só as desenha se a abertura estiver à vista)
     views: [
@@ -778,7 +792,7 @@ export function buildC3Varanda(ctx: Ctx): Room {
     rects: () => {
       const r: Rect[] = [...rects, ...kit.rects, ...entrance.rects(), ...door.rects(true)];
       if (plugIn) r.push([-1.4, Z1 - 0.1, 1.4, Z1 + 2]);
-      r.push(...ponte.rects);
+      r.push(...ponte.rects, ...(ponte.portao?.rects() ?? []));
       if (fechada) r.push(ponte.plugRect);
       return r;
     },
@@ -886,7 +900,7 @@ export function buildC3Varanda(ctx: Ctx): Room {
       }
       const g = scribe.group;
       if (fase === 'espera' || fase === 'escreve') {
-        scribe.animate(dt, t, { walk: 0, lean: 0.08, write: 1, writeAt: fase === 'espera' ? handAt(0) : handAt(T0), headPitch: 0.12 });
+        scribe.animate(dt, t, { walk: 0, lean: 0.08, write: 1, writeAt: pulsoDe(fase === 'espera' ? handAt(0) : handAt(T0), contraPedra([0, 0, 1], 'giz'), 'giz'), headPitch: 0.12 });
         if (fase === 'escreve' && T0 > T_END + 0.2) {
           fase = 'olha';
           ft = 0;

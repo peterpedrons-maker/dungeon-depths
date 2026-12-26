@@ -6,6 +6,7 @@
 // Marcos: `limiar6viu` (o pensamento), `limiar6` (a frase), `limiar6foi` (já não está).
 import * as THREE from 'three';
 import { makeScribeRig } from '../scribeRig';
+import { comPeso, contraPedra } from '../scribeMao';
 import { adoptLayers } from '../models';
 import { dialogue } from '../../story/dialogue';
 import { diary } from '../../story/diary';
@@ -335,7 +336,8 @@ export function cenaLimiar(kit: Kit, ctx: Ctx, C: LimiarLugar) {
     H.set(-0.12 + 0.12 * Math.sin(time * 2.3) * mao, 1.36 + 0.05 * Math.sin(time * 5.1), 0.5);
     pose.hold = suave(mao);
     pose.holdAt = [H.x, H.y, H.z];
-    pose.grip = 0.6 * mao;
+    pose.giz = mao > 0.3;
+    pose.maos = { D: mao > 0.05 ? { forma: 'giz', vira: comPeso(contraPedra([0, 0, 1], 'giz'), suave(mao)) } : undefined };
     poeCorpo();
     scribe.group.position.set(s.x, 0, s.z);
     scribe.group.rotation.y = s.yaw;

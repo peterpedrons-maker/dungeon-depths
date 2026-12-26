@@ -121,7 +121,7 @@ export function cenaDescida7(kit: Kit, ctx: Ctx, C: Cena7) {
       }
       if (dele.visible) {
         perto7(dele, C.mureta, p);
-        scribe.animate(dt, t, { lean: 0.45, headPitch: 1.1, rest: 1, ledgeY: 0.64, press: 0.2 });
+        scribe.animate(dt, t, { lean: 0.76, headPitch: 0.9, rest: 1, ledgeY: 0.64, press: 0.2 });
         if (!foi && !ctx.paused()) {
           alvo.copy(PEITO.copy(C.mureta).setY(C.mureta.y + 1.2));
           const perto = alvo.distanceTo(p);

@@ -28,10 +28,12 @@ import { holeRim } from '../skyhole';
 import { patina } from '../patina';
 import { makeScribeRig } from '../scribeRig';
 import { adoptLayers } from '../models';
-import { planDoors } from '../plan';
+import { CAP6, planDoors } from '../plan';
 import { c3Mats } from './c3kit';
 import { gotas, gotasBatem } from './c3miudos';
 import { PONTE, POCO } from './c3ponte';
+import { corrimao, makePortao, palavraDoPortao, pilarDoPe, type Portao } from './c3portoes'; // (docs/cap6/puzzles.md §19: a volta com o NÃO, só com ?cap6=1)
+import { degrau, naEscada, noPatamar, PATAMAR, prende } from '../escadaRegra';
 import type { Box, Ctx, Interactable, Rect, Room, Surface } from '../types';
 import { diary, diaryStore } from '../../story/diary';
 import { HER_PAGES } from '../../story/herpages';
@@ -82,10 +84,13 @@ export function buildC3SempreEmbaixo(ctx: Ctx): Room {
   const kit = new Kit('eco');
   kit.lively = true;
   const B = new Batch(); // a cantaria de baixo (na planta da sala)
+  const ferros = new Batch(); // (o corrimão da escada de serviço, só na volta com o NÃO)
   const BR = new Batch(); // o alto do poço (fora da planta)
   const boxes: Box[] = [];
   const rects: Rect[] = [];
   const upd: ((dt: number, t: number) => void)[] = [];
+  let pilar: Rect | null = null;
+  let portao: Portao | null = null; // (?cap6=1) o portão do pé da escada de serviço
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
   const box = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number): Box => ({ min: V(Math.min(x0, x1), y0, Math.min(z0, z1)), max: V(Math.max(x0, x1), y1, Math.max(z0, z1)) });
   const PD = planDoors('Sempre Embaixo da Luz'); // i18n-ok (a chave da planta)
@@ -213,6 +218,21 @@ export function buildC3SempreEmbaixo(ctx: Ctx): Room {
     const [xe] = pol(a0, RR);
     rock.push(rockSheet({ origin: V(xw - 0.05, BASE - 0.1, -1.0), u: V(1, 0, 0), v: V(0, 1, 0), lu: VX(PONTE.xa) - xw + 0.1, lv: H - BASE + 0.5, cell: 0.6, amp: 0.25, seed: 1420, pin: (s, t) => Math.min(1, s / 0.5, t / 1.2) }));
     rock.push(rockSheet({ origin: V(X0 - 0.05, BASE - 0.1, -1.0), u: V(1, 0, 0), v: V(0, 1, 0), lu: xe - X0 + 0.1, lv: H - BASE + 0.5, cell: 0.6, amp: 0.2, seed: 1421, pin: (_s, t) => Math.min(1, t / 1.2) }));
+    // (na volta com o NÃO anda-se rente a ela) O FUNDO DAS FENDAS: as folhas da rocha não se tocam em toda a altura, e pelas emendas via-se o vazio (a maior, à esquerda de quem desce do
+    // patamar). Atrás delas, mais rocha: uma volta 45 cm para dentro e, na quina da boca, uma folha de través
+    if (CAP6) {
+      const fundo = (ax: number, az: number, bx: number, bz: number, seed: number) => {
+        const lu = Math.hypot(bx - ax, bz - az);
+        rockAlto.push(rockSheet({ origin: V(ax, BASE - 0.1, az), u: V((bx - ax) / lu, 0, (bz - az) / lu), v: V(0, 1, 0), lu, lv: H - BASE + 0.5, cell: 0.9, amp: 0.05, freq: 0.9, seed }));
+      };
+      fundo(-5.3, -0.9, -4.85, -1.5, 1431);
+      const f0 = 158 * deg;
+      for (let k = 0; k < NS; k++) {
+        const [x0, z0] = pol(f0 + ((a1 - 5 * deg - f0) * k) / NS, RR + 0.5);
+        const [x1, z1] = pol(f0 + ((a1 - 5 * deg - f0) * (k + 1)) / NS, RR + 0.5);
+        fundo(x0, z0, x1, z1, 1432); // (o mesmo sorteio: as emendas destas encontram-se)
+      }
+    }
     // o TETO (ao sul da boca; o da boca é da ponte), com o furo; calmo junto do aro
     rockAlto.push(
       rockSheet({
@@ -378,7 +398,7 @@ export function buildC3SempreEmbaixo(ctx: Ctx): Room {
         const [cx, cz] = pol(am, (ESP.ri + wall) / 2);
         const hw = ((wall - ESP.ri) / 2) * 1.05 + 0.1;
         boxes.push(box(cx - hw - 0.12, 0, cz - hw - 0.12, cx + hw + 0.12, top, cz + hw + 0.12));
-        rects.push([cx - hw * 0.8, cz - hw * 0.8, cx + hw * 0.8, cz + hw * 0.8, top]);
+        rects.push([cx - hw * 0.8, cz - hw * 0.8, cx + hw * 0.8, cz + hw * 0.8, CAP6 ? GAL : top]); // (com a volta do NÃO, só para quem está no chão: na escada, a beira e a parede são do `clampPlayer`)
       } else {
         gomo(bt, M.dressed, am, half, ESP.ri, wall + 0.3, top - 0.24, top - 0.07);
         gomo(bt, M.wall, am, half * 0.55, wall - 0.42, wall + 0.3, top - 0.5, top - 0.24);
@@ -392,15 +412,29 @@ export function buildC3SempreEmbaixo(ctx: Ctx): Room {
     }
     // A GRADE no pé (fechada; a tranca do lado de lá): o batente de ferro chumbado no tambor e no parapeito, as barras, o cadeado na corrente
     const gz = GRADE.z;
-    const iron = (w: number, h: number, d: number, x: number, y: number, z: number) => B.add(at(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M.iron), x, y, z));
+    const BG = CAP6 ? new Batch() : B; // (na volta com o NÃO, a folha corre: fica à parte)
+    const iron = (w: number, h: number, d: number, x: number, y: number, z: number) => BG.add(at(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M.iron), x, y, z));
     const gx0 = GRADE.x0;
     const gx1 = GRADE.x1;
     for (const y of [GAL + 0.08, GAL + 1.0, GAL + 1.92]) iron(gx1 - gx0, 0.05, 0.05, (gx0 + gx1) / 2, y, gz);
     for (let k = 0; k <= 6; k++) iron(0.04, 1.9, 0.04, gx0 + 0.05 + (k * (gx1 - gx0 - 0.1)) / 6, GAL + 0.98, gz);
     for (let k = 0; k < 6; k++) iron(0.012 + (k % 2) * 0.02, 0.055, 0.032 - (k % 2) * 0.02, gx1 - 0.18, GAL + 1.0 - k * 0.045, gz - 0.035); // (a corrente)
     iron(0.09, 0.11, 0.05, gx1 - 0.18, GAL + 0.7, gz - 0.05); // (o cadeado)
-    boxes.push(box(gx0, GAL, gz - 0.06, gx1, GAL + 1.95, gz + 0.06));
-    rects.push([gx0, gz - 0.06, gx1, gz + 0.06]);
+    const barra = box(gx0, GAL, gz - 0.06, gx1, GAL + 1.95, gz + 0.06);
+    boxes.push(barra);
+    if (CAP6) {
+      const folha = new THREE.Group();
+      folha.add(...BG.flush(kit));
+      kit.group.add(folha);
+      const pl = pilarDoPe(B, M.dressed);
+      corrimao(ferros);
+      boxes.push(...pl.boxes);
+      rects.push(pl.rect);
+      pilar = pl.rect;
+      portao = makePortao({ ctx, kit, sala: 'poco', id: 'pe', folha, barra, ferro: M.iron, seed: 6990 });
+      upd.push((dt) => portao!.update(dt));
+      boxes.push(box(PATAMAR.x0, PATAMAR.y - 0.6, PATAMAR.z0, PATAMAR.x1, PATAMAR.y, PATAMAR.z1)); // (o patamar do alto, da ponte: o dado de quem está nos últimos degraus)
+    } else rects.push([gx0, gz - 0.06, gx1, gz + 0.06]);
   }
 
   // ══ O QUE CAIU DA PONTE (os balaústres do vão remendado, lá em cima, e um pedaço da borda do tabuleiro) ══
@@ -512,6 +546,7 @@ export function buildC3SempreEmbaixo(ctx: Ctx): Room {
 
   B.flush(kit);
   for (const m of BR.flush(kit, false)) m.userData.noPlan = true;
+  for (const m of ferros.flush(kit, false)) m.userData.noPlan = m.userData.noCollide = true;
   {
     // (o alto: a mesma rocha, com o frio do céu assado; a 20 m do jogador a luz de verdade de lá se apaga, §64, e o alto do poço ficava preto)
     const frio = patina(new THREE.MeshLambertMaterial({ map: M.rock.map, bumpMap: M.rock.bumpMap, bumpScale: M.rock.bumpScale, color: M.rock.color.getHex(), emissive: 0x6a84c0, emissiveMap: M.rock.map, emissiveIntensity: 0.55 }));
@@ -587,7 +622,9 @@ export function buildC3SempreEmbaixo(ctx: Ctx): Room {
     if (fase === 'espera') {
       // depois da luz, a caminho do banco (de onde a ponte se vê), ou um tempo depois de chegar ao chão
       const passou = here && feet < 0.6 && p.z < C.z - LUZ_R + 0.2;
-      if (passou || (here && tChao >= 0 && t - tChao > 16)) {
+      // (docs/cap6/puzzles.md §19) quem volta com o NÃO pode subir à ponte pela escada em 12 s, e dava com ele a meio dela: para esse, ele já passou
+      const volta = CAP6 && ctx.flag('atravessar');
+      if (!volta && (passou || (here && tChao >= 0 && t - tChao > 16))) {
         fase = 'voz';
         ft = 0;
         voz();
@@ -662,13 +699,17 @@ export function buildC3SempreEmbaixo(ctx: Ctx): Room {
   // ══ O CHÃO DE QUEM ANDA ══
   const naES = (x: number, z: number) => x >= ES.x0 && z > ES.zFoot && z < ES.zTop;
   const naXS = (x: number, z: number) => x <= XS.xFoot && x >= XS.xTop && z > XS.z0 && z < XS.z1;
-  const groundY = (x: number, z: number) => {
+  const groundY = (x: number, z: number, pes?: number) => {
+    if (CAP6 && pes !== undefined && naEscada(x, z, pes)) return degrau(x, z, pes)!; // (a escada de serviço, uma volta inteira por cima da sala)
     if (x > EL.x0 && x < EL.x1 && z > EL.z0) return GAL; // (o patamar e o vão da entrada)
     if (x < XL.x1 && z > XL.z0 - 0.5 && z < XL.z1) return GAL; // (o patamar e o vão da porta)
     if (naES(x, z)) return Math.ceil(((z - ES.zFoot) / (ES.zTop - ES.zFoot)) * ES.n - 1e-6) * (GAL / ES.n);
     if (naXS(x, z)) return Math.ceil(((XS.xFoot - x) / (XS.xFoot - XS.xTop)) * XS.n - 1e-6) * (GAL / XS.n);
     return 0;
   };
+  const sobe = (pes: number, p: { x: number; z: number } = ctx.player.pos) => naEscada(p.x, p.z, pes) || (pes > GAL + 0.1 && Math.hypot(p.x - C.x, p.z - C.z) < RR && !noPatamar(p.x, p.z, pes));
+  if (portao) interactables.push((portao as Portao).trinco);
+  const palavras = CAP6 ? [palavraDoPortao(ctx, 'poco', 'pe'), palavraDoPortao(ctx, 'poco', 'alto')] : [];
   const surfaceAt = (x: number, z: number): Surface => (Math.hypot(x - C.x, z - C.z) < 1.25 ? 'wet' : 'stone');
   const inBoca = (p: THREE.Vector3, r: number) => p.y > BASE + r && p.z > -1 && p.x > X0 + r && p.x < DECK.xa - r;
 
@@ -712,9 +753,24 @@ export function buildC3SempreEmbaixo(ctx: Ctx): Room {
       fechada = !t;
       door.setOpen(fechada ? 0 : 1);
     },
+    ...(CAP6
+      ? {
+          nao: true,
+          minha: naEscada,
+          riscaveis: () => palavras.map((f) => f()),
+          links: [{ id: 'escada3', at: { x: -4.8, z: -3.1, dx: 0, dz: 0 }, y: GAL, own: true, vertical: true, aberta: () => ctx.flag('escada3'), se: 'escada3' as const }],
+        }
+      : {}),
     surfaceAt,
-    rects: () => [...rects, ...kit.rects, ...entrance.rects(), ...door.rects(!fechada)],
+    rects: (pes?: number) => {
+      if (portao && pes !== undefined && sobe(pes)) return [...portao.rects(), ...(pilar ? [pilar] : [])]; // (na escada, só o portão e o pilar dele: a beira e a parede são do `clampPlayer`; o resto da sala fica embaixo)
+      return [...rects, ...(portao?.rects() ?? []), ...kit.rects, ...entrance.rects(), ...door.rects(!fechada)];
+    },
     clampPlayer(p) {
+      if (portao && sobe(ctx.feetY(), p)) {
+        [p.x, p.z] = prende(p.x, p.z, ctx.feetY());
+        return;
+      }
       const dx = p.x - C.x;
       const dz = p.z - C.z;
       const d = Math.hypot(dx, dz);
@@ -739,7 +795,7 @@ export function buildC3SempreEmbaixo(ctx: Ctx): Room {
       const dx = p.x - C.x;
       const dz = p.z - C.z;
       const d = Math.hypot(dx, dz);
-      const lim = R - 0.12 - Rd;
+      const lim = (CAP6 && p.y > BASE + 0.2 ? RR - 0.1 : R - 0.12) - Rd; // (com a volta do NÃO, o dado anda na escada do alto, onde a rocha recua)
       if (d > lim) {
         p.x = C.x + (dx * lim) / d;
         p.z = C.z + (dz * lim) / d;

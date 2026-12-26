@@ -12,6 +12,7 @@ import { buildDoor, buildEntrance, Kit, lambert } from '../kit';
 import { makeBrazier } from '../brazier';
 import { makeGemNiche } from '../firegrid';
 import { makeScribeRig } from '../scribeRig';
+import { contraPedra, pulsoDe } from '../scribeMao';
 import { adoptLayers } from '../models';
 import { chalkTexture, decalRes } from '../chalkdraw';
 import { mkBox, Z1 } from './shell';
@@ -161,6 +162,7 @@ export function buildRespiro3(ctx: Ctx): Room {
   kit.group.add(scribe.group);
   // o banco, nas coordenadas dele (a borda da frente a 44 cm, o assento a 45 cm do chão)
   const SB = { front: (X0 + 1.33 - (X0 + 0.85)) / 0.92, top: 0.45 / 0.92 };
+  const ESCREVE = pulsoDe([-0.06, SB.top + 0.012, SB.front + 0.24], contraPedra([0, 0, 1], 'giz', 1), 'giz'); // (o bico no tampo do banco)
   let scribeK = 0; // 0 = sentado; sobe; some
   let moonTick = 0;
   let scribeGone = false;
@@ -505,7 +507,7 @@ export function buildRespiro3(ctx: Ctx): Room {
         const near = pz < -14;
         // (debruçado escrevendo; quando o jogador chega perto, ele se endireita e some)
         const up = Math.min(1, scribeK * 1.6);
-        scribe.animate(dt, t, { walk: 0, lean: 1 - 0.8 * up, rest: 1 - up, press: SB.front, ledgeY: SB.top + 0.25, write: 1 - up, writeAt: [-0.08, SB.top + 0.36, SB.front + 0.42], headPitch: 0.25 * (1 - up) });
+        scribe.animate(dt, t, { walk: 0, lean: 1 - 0.8 * up, rest: 1 - up, press: SB.front, ledgeY: SB.top, write: 1 - up, writeAt: ESCREVE, headPitch: 0.25 * (1 - up) });
         // (o tema dele: da galeria, olhando para o fundo; e quando ele se endireita, de perto)
         if (scribeK > 0 ? scribeK < 0.9 : pz < -3 && Math.abs(ctx.player.pos.x) < X1 && ctx.aim().d.z < -0.35) ctx.temaEscrivao?.(near ? 'perto' : 'sala');
         if (near) scribeK += dt;

@@ -975,3 +975,38 @@ Com ela fechada, vai-se a pé pelo capítulo 1 e pelo 2: 23 salas, 708 m em linh
 
 **Também pendente, e já no jogo publicado:** as paredes das alas da Biblioteca (`biblioteca.ts`, a linha dos `[x0, z1, x1, z1 + 2]`) não têm altura e barram a passarela de cima. Da passarela não se volta à s9, e a porta alta do Arquivo
 só se passa pelo lado do fundo. Quem apanhou a gema não volta por onde veio. Na mesma passarela, a estante do giz deixa 66 cm para um corpo de 60. (26/12: alargado para 89 cm, a ponta da mureta partida, `bibGiz.ts`.)
+
+## 19. A volta ao capítulo 3 · os dois portões de FECHAR · atalho · faixa 2 · `tools/verify_c6_portoes.mjs`
+
+> 26/12. A última volta do orçamento (`planta.md`, «Um retoque no capítulo 3»; `docs/REGRAS_FACES.md` §7). Só com `?cap6=1`. Links: `ir=escada3` (diante do portão do pé) e `ir=ponte3` (na ponte,
+> diante do do alto). No navegador: `tools/verify_c6_portoes_jogo.mjs`.
+
+### 19.1 O lugar
+A escada de serviço sobe a parede do poço numa volta inteira, 66 degraus, do patamar da porta de «Sempre Embaixo da Luz» (y 2) ao patamar da ponte 5→6 (y 18). Já lá estava, desenhada e fechada nas duas pontas.
+Agora anda-se. As medidas e a regra: `src/scene/escadaRegra.js`; os portões: `src/scene/rooms/c3portoes.ts`.
+
+### 19.2 A regra
+- FECHAR, sem marca, no pilar ao lado de cada portão, nas duas faces. No do alto, o pilar é o pedestal da balaustrada que já lá estava; no do pé, é um pilar novo, com o mesmo desenho.
+- Riscada pelo dado ou pelo eco, o portão corre para dentro da parede. Solta, volta a fechar, a não ser que haja alguém no vão: aí espera (§0).
+- **O trinco** está do lado da escada e só se oferece com o portão aberto. Prende-o para sempre (marcos `escada3pe` e `escada3alto`; com os dois, `escada3`).
+
+### 19.3 O que o jogador tem de perceber
+Um verbo sem marca numa coisa é o que essa coisa faz: este portão **fecha**. O NÃO nega-o. A palavra vê-se no capítulo 3 e só se lê no 6 (o achado é o da s7). É um atalho e não uma sala: por isso a faixa 2, sem julgamento nem recusa.
+
+### 19.4 Provado
+- **A escada:** subida e descida por cinco raios, ponto a ponto: nenhum buraco, nenhum degrau acima de 0,24 m (desce-se a andar até 0,34 m), e cada ponto é de uma sala só.
+- **O alcance:** de todos os lugares medidos a até 3 m, dos dois lados de cada portão, a primeira coisa que o dado toca é a palavra.
+- **Nunca preso:** todas as situações possíveis (onde ele está, o dado, o eco, os dois portões): 56 sem o eco e 152 com ele. De todas se chega às duas pontas e aos dois portões presos. Em nenhuma o portão fecha com alguém dentro.
+- **A ordem do capítulo 3 não se fura:** sem o NÃO, nada se abre. Quem o tem já passou pelos capítulos 3, 4 e 5. As outras cinco faces, arremessadas na palavra, não fazem nada.
+- **Sorte:** não há o que adivinhar. Quem arremessa o NÃO na única palavra à vista acerta; é o que se quer de um atalho.
+
+### 19.5 Decisões
+- **A escada é de «Sempre Embaixo da Luz» e o patamar do alto é da Varanda** (`Room.minha`, novo no motor). Mudar de sala traz o dado à mão, como sempre: quem risca o do alto ainda na escada e sobe com ele cravado
+  vê-o fechar, e risca-o do patamar. Dos últimos degraus o trinco já se alcança.
+- **Quem está na escada não cai:** não há parapeito do lado do poço; os pés param a 12 cm da beira.
+- **O Escrivão já não atravessa a ponte para quem volta com o NÃO.** Ele leva mais de 20 s a passar e a escada sobe-se em cerca de 10: o jogador podia encontrá-lo a meio da ponte, mais perto do que a tabela de aparições deixa.
+- **Posicionar o dado (G) na ponte:** o motor não deixava posicionar nada num corredor. Agora deixa, só com o NÃO na mão e só em cima de uma palavra riscável.
+- **O mapa:** o caminho aparece nos dois andares quando os dois portões estão presos. O mapa guardado da outra metade (`mapa_metades.json`) só o terá depois de se correr o `bake_mapa.mjs`.
+
+### 19.6 O que a arte não pode mudar
+A palavra nas duas faces de cada pilar, à altura em que está; o vão livre de 1 m; o trinco à vista de quem entra na escada; os 66 degraus e o patamar.

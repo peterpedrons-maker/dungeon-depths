@@ -10,8 +10,9 @@ import { dialogue } from '../../story/dialogue';
 import { ui } from '../../story/ui';
 import { progress } from '../../story/progress';
 import type { DieState, Room } from '../types';
-import type { ScribePose } from '../scribe';
+import type { Gesto, ScribePose } from '../scribe';
 import { makeScribeRig } from '../scribeRig';
+import { comPeso, naPalma, TOMBA } from '../scribeMao';
 import { DIE_FACES } from './constants';
 
 // o que o trecho usa do createScene (getters e setters lá no scene.ts)
@@ -202,7 +203,9 @@ export function createOpening(cx: OpeningCtx) {
   const aim = new THREE.Vector3();
   // onde ele estende a mão com o dado (nas coordenadas dele: o braço erguido para fora da borda, sobre a boca do poço, e de lado, para que de
   // baixo a manga e o dado fiquem contra o céu e não na frente do capuz; o braço dele não alcança o meio do furo e se estica até onde dá)
-  const HOLD_AT: [number, number, number] = [-0.5, 1.4, 1.25];
+  const HOLD_AT: [number, number, number] = [-0.5, 1.24, 1.25];
+  const EIXO_X = new THREE.Vector3(1, 0, 0);
+  const giroDoDado = new THREE.Quaternion();
   let aimOn = false;
   let aimRate = 2;
   // o zoom do olhar lá para cima (o círculo de céu enche a tela; ele, contra o céu). Na tela larga e baixa do celular deitado, um pouco mais
@@ -225,9 +228,14 @@ export function createOpening(cx: OpeningCtx) {
       cx.sPos.copy(cx.SCRIBE_AT).add(W);
       cx.topScribe.group.position.copy(cx.sPos);
       cx.topScribe.group.rotation.set(0, Math.PI, 0);
-      cx.topScribe.animate(dt, t, { ...S.pose, press: cx.SCRIBE_AT.z - cx.RIM_OUT - 0.01 });
-      // o dado: preso por baixo da palma, nos dedos fechados (a âncora `hand` fica em cima da palma)
-      if (cx.scribeDie) cx.scribeDie.position.set(0, -0.15, 0.02);
+      // o dado vem em cima da palma, com os dedos à volta: de baixo, vê-se a mão clara contra o preto dele (por baixo da palma, tapava-a toda). No fim, a mão inclina-se, ele escorrega
+      // pelos dedos e cai (o instante da queda é o mesmo)
+      const tomba = S.ph === 6 ? THREE.MathUtils.smoothstep(S.t, 2.2, 3.1) : S.ph >= 7 ? 1 : 0;
+      const { p, vira } = naPalma(cx.DIE_IN_HAND / 2, tomba);
+      const comEle = !!cx.scribeDie?.visible;
+      const D: Gesto | undefined = S.pose.hold ? { forma: comEle ? 'palma' : 'larga', vira: comPeso(vira, S.pose.hold), leva: comEle ? { p, q: giroDoDado.setFromAxisAngle(EIXO_X, tomba * TOMBA), meio: cx.DIE_IN_HAND / 2 } : undefined } : undefined;
+      cx.topScribe.animate(dt, t, { ...S.pose, maos: { D }, cotovelo: [-1.2, 0.9, 0.1], press: cx.SCRIBE_AT.z - cx.RIM_OUT - 0.01, ledgeY: 0.8 });
+      if (cx.scribeDie) cx.scribeDie.position.set(...p), cx.scribeDie.quaternion.copy(giroDoDado);
       // (docs/som_escrivao.md) o tema dele, de quando o capuz começa a surgir até ele sumir atrás da mureta (a queda do dado é dentro disso: ele está lá em cima)
       if ((S.ph > 4 || S.t > 0.9) && !(S.ph === 9.2 && S.t > 2.2) && S.ph <= 9.2) cx.sfx.escrivao('longe');
     }
@@ -331,7 +339,7 @@ export function createOpening(cx: OpeningCtx) {
         if (cx.scribeDie) cx.scribeDie.visible = true;
         // o dado tem um brilho fraco próprio ("Um dado… e ele brilha"): contra o céu, na mão escura dele, é o que se lê
         cx.talkGlow = 0.8 * THREE.MathUtils.smoothstep(S.t, 0, 1.2);
-        S.pose = { lean: 1.05, rest: 1, headPitch: 0.4, hold: 1, holdAt: HOLD_AT, grip: 1 };
+        S.pose = { lean: 1.05, rest: 1, headPitch: 0.4, hold: 0.02 + 0.98 * THREE.MathUtils.smoothstep(S.t, 0, 1.3), holdAt: HOLD_AT, grip: 1 };
         cx.topScribe!.hand.getWorldPosition(cx.scribeHand);
         headAt(cx.tmpV);
         aim.copy(cx.tmpV).lerp(cx.scribeHand, THREE.MathUtils.smoothstep(S.t, 0.3, 2.0) * 0.6);

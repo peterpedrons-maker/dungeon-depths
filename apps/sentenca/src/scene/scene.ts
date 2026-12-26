@@ -1087,9 +1087,9 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     // (por enquanto os marcos só mudam a luz e a cal; faces novas chegam bem depois)
     // (§209) o alçapão do atalho aberto: o mapa do caderno ganha a ligação
     // (§284) a tampa do atalho da s1 do capítulo 5: salva como uma porta que abriu
-    if (f === 'atalho5') saveIn = Math.min(saveIn, 1.4);
+    if (f === 'atalho5' || f === 'escada3pe' || f === 'escada3alto') saveIn = Math.min(saveIn, 1.4); // (docs/cap6/puzzles.md §19: e os dois portões da escada de serviço do poço)
     if (f === 'juiz7' || f === 'parede7') diary.hearParts(convsFromMarcos((m) => m === f)); // (cap. 7: o que ele leu fica nas Conversas)
-    if (f === 'alcapao' && PLANTA_ON && (DEMO || new URLSearchParams(location.search).get('demo') !== 'mapa')) setWorld(realWorld());
+    if ((f === 'alcapao' || f === 'escada3') && PLANTA_ON && (DEMO || new URLSearchParams(location.search).get('demo') !== 'mapa')) setWorld(realWorld());
   };
 
   // ── dado queimando (acender com o Fogo): ~1,5 s, câmera parada, qualquer toque pula o resto ──

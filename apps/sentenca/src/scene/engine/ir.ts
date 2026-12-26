@@ -8,6 +8,7 @@
 //                       (Fogo, Peso, Eco e Troca).
 //  · ?cap4=1&ir=museu   (docs/cap4/puzzles.md §18) a volta à Biblioteca, na entrada do Museu dos Nomes, com a Troca na mão (a gema `museu`); e
 //    ?cap5=1&ir=seguir: a volta a «O Fogo que Corre» com o Deslizar (docs/cap5/puzzles.md §17); ?cap6=1&ir=arquivo6: a volta a «O Arquivo Alto» com o Atravessar
+//    ?cap6=1&ir=escada3 (ou ir=ponte3): os portões da escada de serviço do poço do capítulo 3, o do pé (ou o do alto), com o Atravessar (docs/cap6/puzzles.md §19)
 //    ?cap4=1&ir=museupeso, antes da Troca (só a folha p22, com o Peso)
 //  · ?cap6=1&ir=<sala>  uma sala do capítulo 6 (ir=papelempe, ir=porumtriz, ir=bocafechada, ir=amaisnova... ir=vintepassos, esta com o limiar já passado), com o 5 terminado e o Atravessar na mão. ?cap6=1&ir=abismo: diante do lago,
 //                       com o Atravessar também: o portão PEQUENO sobe para quem chega nele
@@ -47,7 +48,7 @@ export interface IrCtx {
 export function irFlags(ir: string): Flag[] {
   const base: Flag[] = ['intro', 'dado', 'giz', 'caderno', 'fogo', 'dois', 'tres', 'escrivao', 'selo', 'brasas', 'peso', 'gema', 'cap1', 'passagem1', 'corredor1', 'eco'];
   if (CAP5 && ir === 'seguir') return [...base, 'cap2', 'passagem2', 'cap3', 'troca', 'passagem3', 'elevador', 'cap4', 'fim4', 'deslizar'];
-  if (CAP6 && ir === 'arquivo6') return [...base, 'cap2', 'passagem2', 'cap3', 'troca', 'passagem3', 'elevador', 'cap4', 'fim4', 'deslizar', 'abismo5', 'atravessar', 'cap5', 'fim5', 'cidade6'];
+  if (CAP6 && (ir === 'arquivo6' || ir === 'escada3' || ir === 'ponte3')) return [...base, 'cap2', 'passagem2', 'cap3', 'troca', 'passagem3', 'elevador', 'cap4', 'fim4', 'deslizar', 'abismo5', 'atravessar', 'cap5', 'fim5', 'cidade6'];
   return ir === 'rocha' ? base : [...base, 'cap2', 'passagem2'];
 }
 
@@ -67,7 +68,9 @@ export function irStart(cx: IrCtx, ir: string | null = new URLSearchParams(locat
   const museu = CAP4 && (key === 'museu' || key === 'museupeso');
   const seguir = CAP5 && key === 'seguir'; // (a gema 4 do cap. 5: O Fogo que Corre já resolvida, com o Deslizar na mão; os marcos já vêm do `irFlags`)
   const arquivo6 = CAP6 && key === 'arquivo6'; // (a gema 4 do cap. 6: O Arquivo Alto já resolvido, com o Atravessar na mão; docs/cap6/gema4.md)
-  let idx = arquivo6 ? cx.rooms.findIndex((r) => bare(r.name) === 'O Arquivo Alto') : seguir ? cx.rooms.findIndex((r) => bare(r.name) === 'O Fogo que Corre') : museu ? cx.rooms.findIndex((r) => bare(r.name) === 'A Biblioteca') : rocha ? cx.rooms.findIndex((r) => bare(r.name) === 'A Balança Grande') : cx.rooms.findIndex((r) => chaveDe(r.name) === key); // i18n-ok (a chave da sala)
+  // (os portões da escada de serviço do poço, com o Atravessar na mão: diante do do pé, e na ponte, diante do do alto; docs/cap6/puzzles.md §19)
+  const escada3 = CAP6 && (key === 'escada3' || key === 'ponte3');
+  let idx = escada3 ? cx.rooms.findIndex((r) => bare(r.name) === (key === 'ponte3' ? 'A Varanda' : 'Sempre Embaixo da Luz')) : arquivo6 ? cx.rooms.findIndex((r) => bare(r.name) === 'O Arquivo Alto') : seguir ? cx.rooms.findIndex((r) => bare(r.name) === 'O Fogo que Corre') : museu ? cx.rooms.findIndex((r) => bare(r.name) === 'A Biblioteca') : rocha ? cx.rooms.findIndex((r) => bare(r.name) === 'A Balança Grande') : cx.rooms.findIndex((r) => chaveDe(r.name) === key); // i18n-ok (a chave da sala)
   if (idx < 0 && !rocha) idx = cx.rooms.findIndex((r) => chaveDe(r.name).includes(key));
   // (§240) não está na metade montada: a sala pode ser da outra (as do capítulo 4, com ?cap4=1). Monta-se a metade B e procura-se de novo
   if (idx < 0 && !rocha && mundo.metade === 0 && METADES[1].length) {
@@ -94,6 +97,15 @@ export function irStart(cx: IrCtx, ir: string | null = new URLSearchParams(locat
     cx.yaw = cx.places[idx].yaw;
     cx.pitch = -0.04;
   }
+  if (escada3) {
+    const p = key === 'ponte3' ? new THREE.Vector3(-20.2, 0, -42.8) : new THREE.Vector3(-4.75, 2, -4.1);
+    cx.toW(idx, p, cx.pos);
+    cx.feetY = cx.pos.y;
+    cx.pos.y = cx.feetY + cx.EYE;
+    cx.yaw = cx.places[idx].yaw + (key === 'ponte3' ? 0.6 : Math.PI);
+    cx.pitch = -0.1;
+    for (const f of ['cap3', 'cap4', 'cap5'] as const) progress.set(f);
+  }
   if (museu) {
     // (no Átrio, diante da passagem do Museu, de frente para ele: o leste da sala)
     const p = new THREE.Vector3(4.6, 0, -7);
@@ -119,7 +131,7 @@ export function irStart(cx: IrCtx, ir: string | null = new URLSearchParams(locat
   if (cap5) for (const f of ['cap4', 'fim4', 'deslizar'] as const) progress.set(f);
   // (?cap6=1&ir=abismo: o caminho do capítulo 6 começa no portão do fundo; o 5 já terminado)
   if (CAP6 && key.endsWith('abismo')) for (const f of ['abismo5', 'atravessar', 'cap5', 'fim5'] as const) progress.set(f);
-  if (cx.hasDie) cx.applyFace(cap6 || arquivo6 ? 6 : cap5 || seguir ? 5 : cap4 || key === 'museu' ? 4 : key === 'museupeso' ? 2 : 1); // (o Eco na mão: a face do capítulo 3; a Troca no capítulo 4)
+  if (cx.hasDie) cx.applyFace(cap6 || arquivo6 || escada3 ? 6 : cap5 || seguir ? 5 : cap4 || key === 'museu' ? 4 : key === 'museupeso' ? 2 : 1); // (o Eco na mão: a face do capítulo 3; a Troca no capítulo 4)
   const gemas = Number(new URLSearchParams(location.search).get('gemas')) || 0;
   for (const g of GEMS.slice(0, gemas)) diary.addGem(g.id);
   for (let i = 0; i < idx; i++) cx.announced.add(i);

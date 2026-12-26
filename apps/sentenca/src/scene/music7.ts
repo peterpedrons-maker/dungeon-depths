@@ -9,6 +9,7 @@
 //  · o SECRETO não tem música (só os créditos dele, e no fim).
 // Tudo é uma lista de notas por DEIXA (o som de dentro do plano), sem relógio próprio: a cena manda, e quem a pula chega ao último plano com a música dele.
 import type { Note2 } from './music2';
+import { RECUO } from './finais/recuoTempos';
 
 type O = Note2['o'];
 export interface Trecho7 {
@@ -244,16 +245,26 @@ function repetir(k: string): Trecho7 | null {
       return { notas: F.lista };
     }
     case 'paratras': {
-      // portas, braseiros e salas para trás: todos, a girar, sobre o Lá que pede volta. E param no ar
-      F.chao(33, 0, 2.7, 0.6);
-      const E = [57, 61, 64, 69, 61, 64, 69, 73, 64, 69, 73, 76, 69, 73, 76, 81, 73, 76, 81, 85];
-      E.forEach((m, i) => {
-        const t = 2.8 * Math.pow(i / 20, 0.86);
-        F.n(t, 'orchestral_harp', m, 0.3 + 0.008 * i, { fadeIn: 0.004, fadeOut: 0.8, verb: 0.5, pan: i % 2 ? 0.4 : -0.4 });
-        if (m < 76) F.n(t, 'pizzicato_strings', m - 12, 0.5, { fadeIn: 0.003, fadeOut: 0.25, verb: 0.35, pan: i % 2 ? -0.3 : 0.3 });
+      // puxado de costas pelas salas, uma de cada capítulo: cada sala é um acorde, e a harpa corre cada vez mais miúda (as durações são as de finais/recuo.ts). O baixo desce a Casa
+      // toda, de ré a sol, e sobe aos dois últimos meios-tons: o Lá que pede volta. E param no ar
+      const D = RECUO;
+      const AC = [[50, 57, 62, 65, 69], [48, 57, 60, 65, 69], [46, 58, 62, 65, 70], [55, 58, 62, 67, 70], [56, 59, 62, 65, 71], [57, 61, 64, 69, 73]];
+      const BX = [38, 36, 34, 31, 32, 33];
+      let t0 = 0;
+      D.forEach((d, k) => {
+        const c = AC[k];
+        const n = Math.round(d / (0.235 - 0.027 * k)); // (notas por sala: o passo encurta de sala em sala)
+        for (let i = 0; i < n; i++) {
+          const t = t0 + (d * i) / n;
+          const m = c[1 + (i % 4)] + 12 * (Math.floor(i / 4) % 2) + (k > 3 ? 12 : 0);
+          F.n(t, 'orchestral_harp', m, 0.27 + 0.022 * k, { fadeIn: 0.004, fadeOut: 0.8, verb: 0.5, pan: i % 2 ? 0.4 : -0.4 });
+          if (i % 2 === 0) F.n(t, 'pizzicato_strings', c[(i / 2) % 4], 0.36 + 0.035 * k, { fadeIn: 0.003, fadeOut: 0.25, verb: 0.35, pan: i % 4 ? -0.3 : 0.3 });
+        }
+        F.n(t0, 'contrabass', BX[k], 0.44 + 0.03 * k, { fadeIn: 0.02, hold: Math.max(0.1, d - 0.45), fadeOut: 0.4, verb: 0.4 });
+        for (const [j, m] of [c[1], c[2], c[3]].entries()) F.n(t0, 'string_ensemble_1', m, 0.16 + 0.045 * k, { fadeIn: 0.35, hold: Math.max(0.05, d - 0.6), fadeOut: 0.45, verb: 0.6, pan: (j - 1) * 0.4 });
+        if (k > 3) for (let i = 0, m = Math.round(d / 0.13); i < m; i++) F.n(t0 + (d * i) / m, 'timpani', 45, 0.1 + 0.05 * (k - 4) + 0.012 * i, { fadeIn: 0.005, fadeOut: 0.25, verb: 0.5 });
+        t0 += d;
       });
-      [57, 61, 64].forEach((m, j) => F.n(0, 'string_ensemble_1', m, 0.38, { fadeIn: 1.9, hold: 0.4, fadeOut: 0.5, verb: 0.6, pan: (j - 1) * 0.4 }));
-      for (let i = 0; i < 9; i++) F.n(1.35 + i * 0.165, 'timpani', 45, 0.1 + 0.028 * i, { fadeIn: 0.005, fadeOut: 0.25, verb: 0.5 });
       return { notas: F.lista };
     }
     case 'giz': // ela pousa o giz, e tudo fica preso num fio

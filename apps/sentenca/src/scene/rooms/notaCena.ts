@@ -4,6 +4,7 @@
 // pula ou fecha o jogo no meio: §7.6. Marcos: `nota5caiu` (a folha está na margem), a página `nota` no caderno (pegou), `nota5` (acabou).
 import * as THREE from 'three';
 import { makeScribeRig } from '../scribeRig';
+import { comPeso, contraPedra, VIRA } from '../scribeMao';
 import { adoptLayers } from '../models';
 import type { ScribePose } from '../scribe';
 import { C5_NOTA } from '../../story/c5textos';
@@ -123,9 +124,11 @@ export function cenaNota(kit: Kit, ctx: Ctx, C: NotaLugar) {
     luz(0.3, 0.3); // (a racha de luz bate em cheio nele: sem isto a folha estoura em branco e as linhas somem)
     scribe.hand.getWorldPosition(papel.position);
     kit.group.worldToLocal(papel.position);
-    papel.position.y += 0.1;
-    papel.rotation.set(0, s.yaw + Math.PI, 0, 'YXZ');
-    papel.rotateX(0.35);
+    // (pela beira de baixo, entre o polegar, que fica do lado dele, e os quatro dedos, do lado de quem olha)
+    const [px, py, pz] = [0.005, 0.134, 0.016];
+    papel.position.add(V(px * Math.cos(s.yaw) + pz * Math.sin(s.yaw), py, -px * Math.sin(s.yaw) + pz * Math.cos(s.yaw)));
+    papel.rotation.set(0, s.yaw + Math.PI + 0.32, 0, 'YXZ');
+    papel.rotateX(-0.2);
     papel.rotateZ(vira * Math.PI);
   };
   const noChao = () => {
@@ -223,7 +226,7 @@ export function cenaNota(kit: Kit, ctx: Ctx, C: NotaLugar) {
     pose.hold = 1;
     pose.open = pose.grip = pose.rest = 0;
     pose.headYaw = pose.headPitch = 0;
-    HA.set(-0.12, 1.12, 0.42);
+    HA.set(-0.12, 1.06, 0.42);
     let r = 4;
     // (o som, docs/cap5/som.md) o tema dele só enquanto ele lê, parado; dali até a porta, música nenhuma
     ctx.temaEscrivao?.(f === 'espera' ? 'mudo' : 'calado');
@@ -248,7 +251,7 @@ export function cenaNota(kit: Kit, ctx: Ctx, C: NotaLugar) {
     } else if (f === 'tenta') {
       // aproxima a folha do rosto, vira-a de cabeça para baixo e a desvira, e baixa a mão
       const perto = suave((t - 0.8) / 0.6) - suave((t - 2.7) / 0.5); // (0,8 s: a câmera chega primeiro)
-      HA.set(-0.12 + 0.05 * perto, 1.12 + 0.3 * perto, 0.42 - 0.04 * perto);
+      HA.set(-0.12 + 0.03 * perto, 1.06 + 0.07 * perto, 0.42 - 0.02 * perto); // (chega ao rosto sem nunca tapar os olhos)
       r = 7;
       pose.headPitch = 0.3 - 0.12 * perto;
       naMao(suave((t - 1.35) / 0.45) - suave((t - 2.15) / 0.45));
@@ -403,6 +406,11 @@ export function cenaNota(kit: Kit, ctx: Ctx, C: NotaLugar) {
     } else pisa = 0.6;
     H.lerp(HA, 1 - Math.exp(-dt * r));
     pose.holdAt = [H.x, H.y, H.z];
+    // as mãos: a direita tem a folha (o polegar de um lado, os dedos do outro), larga-a, e depois fala com o giz no ar
+    const k = pose.hold ?? 0;
+    const tem1 = f === 'espera' || f === 'tenta' || (f === 'solta' && t < 0.85);
+    pose.giz = f === 'pergunta' && k > 0.4;
+    pose.maos = { D: tem1 ? { forma: 'papel', vira: VIRA.papel } : f === 'solta' || f === 'chao' ? { forma: 'larga', vira: comPeso(VIRA.papel, k) } : (f === 'pergunta' || f === 'cala') && k > 0.02 ? { forma: 'giz', vira: comPeso(contraPedra([0, 0, 1], 'giz'), k) } : undefined };
     scribe.group.position.set(s.x, s.y, s.z);
     scribe.group.rotation.y = s.yaw;
     scribe.animate(dt, time, pose);

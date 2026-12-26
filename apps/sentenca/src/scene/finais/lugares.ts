@@ -2,6 +2,7 @@
 // de verdade não se mexem. As medidas da parede são as da sala 3 do capítulo 7 (rooms/c7parede.ts), a luz do Poço pelas costas de quem lê.
 import * as THREE from 'three';
 import { makeScribeRig } from '../scribeRig';
+import { comPeso, VIRA } from '../scribeMao';
 import { smoothTexture } from '../rooms/cap7estilo';
 import { bocaLisa7, concha7, mudos7, pedraLisa7 } from '../rooms/c7juizArte';
 import { makeJuizSet } from '../rooms/juiz';
@@ -14,7 +15,7 @@ import { buildVestibulo } from '../rooms/vestibulo';
 import { usePalette, worldUV } from '../fundo';
 import { makeCorpo } from '../corpo';
 import type { Ar, Palco, Quadro } from '../engine/finais';
-import type { ScribePose } from '../scribe';
+import type { Gesto, ScribePose } from '../scribe';
 import { chega, type Feito } from '../engine/preparo';
 import { Cena, fazGiz, V } from './base';
 
@@ -46,7 +47,7 @@ export function fazEla(c: Cena, o: { vento?: number; contraluz?: boolean; chave?
       if (p.espalma) {
         const d = THREE.MathUtils.clamp(((p.lean ?? 0) - 0.45) / 0.5, 0, 1);
         const w = p.rest ?? 0;
-        p = { ...p, restAt: [0.25 + 0.33 * d, CINTURA + PULSO_ALTO + 0.012 * d * d + 0.5 * w * (1 - w), 0.21 + 0.05 * d - 0.12 * (1 - w)] };
+        p = { ...p, restAt: [0.25 + 0.33 * d, CINTURA + 0.005 + PULSO_ALTO + 0.034 * d * d + 0.5 * w * (1 - w), 0.21 + 0.05 * d - 0.12 * (1 - w)] };
       }
       r.animate(Math.max(1e-4, q.dt), q.t + 40, p);
     },
@@ -102,6 +103,7 @@ export function* lugarParede(palco: Palco) {
   for (const o of ela.group.children) if ((o as THREE.Mesh).isMesh) o.visible = false; // (a sombra de contato aos pés dela saía da pedra do lado de cá)
   noMuro({ ela });
   const giz = fazGiz();
+  giz.children[0].scale.set(0.72, 1, 0.72); // (3 cm: cabe entre três dedos)
   c.g.add(giz);
   // a sombra dele na parede: o corpo de sempre (corpo.ts), que ninguém vê, entre a luz e a pedra
   const corpo = makeCorpo(new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide }));
@@ -166,13 +168,18 @@ export function poeOrdem(P: LugarParede, words: string[], x: number, y: number) 
   }
   return ins;
 }
-// o giz na mão direita dela (a ponta para a frente e para baixo)
+// o giz na mão direita dela, na pinça dos três dedos: `k` = quanto a mão ainda o segura (largando-o, ela volta ao natural)
 const _p = V();
+const _r = new THREE.Quaternion();
+export const comGiz = (k = 1): Gesto => ({ forma: k > 0.5 ? 'gizGrosso' : 'larga', vira: comPeso(VIRA.giz, k) });
+// O DADO preso por baixo da palma, os dedos à volta: `m` = a metade do lado; `q` = o giro dele. O alto dele encosta à palma
+export const SOB_A_PALMA = (m: number): [number, number, number] => [0, -0.083 - m, 0.03];
+export const comDado = (m: number, q?: THREE.Quaternion, k = 1): Gesto => ({ forma: k > 0.5 ? 'dado' : 'larga', vira: VIRA.porCima, leva: k > 0.5 ? { p: SOB_A_PALMA(m), q, meio: m } : undefined });
 export function gizNaMao(L: { c: Cena; ela: ReturnType<typeof fazEla>; giz: THREE.Group }) {
   L.ela.hand.updateWorldMatrix(true, false);
-  L.giz.position.copy(L.c.g.worldToLocal(L.ela.hand.getWorldPosition(_p)));
-  L.giz.position.add(_p.set(-0.02, 0.05, 0.07));
-  L.giz.rotation.set(0.5, 0, 0.45);
+  // (segura-o perto do bico)
+  L.giz.position.copy(L.c.g.worldToLocal(L.ela.giz!.localToWorld(_p.set(0, -0.03, 0))));
+  L.giz.quaternion.copy(L.ela.giz!.getWorldQuaternion(_r)).premultiply(L.c.g.getWorldQuaternion(_r.clone()).invert());
 }
 
 // ══ A SALA DO JUIZ ══ a do capítulo 7 (rooms/c7juizArte.ts): a mesma concha, a mesma cátedra, os três mudos no banco deles. As marcas acendem e apagam quando o plano manda

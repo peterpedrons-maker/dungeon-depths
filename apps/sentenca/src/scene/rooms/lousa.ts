@@ -192,6 +192,7 @@ export function buildLousa(ctx: Ctx): Room {
   const grateBox = mkBox(X0, 0, GRATE_Z - 0.1, X1, H, GRATE_Z + 0.1);
   S.boxes.push(grateBox);
   let grateK = 0;
+  kit.group.userData.grade = (v: number) => void (grate.position.y = v * (H - 0.3)); // (finais/recuo.ts: a grade cai à frente de quem é puxado)
   let grateUp = false;
 
   // ── as lousas ──

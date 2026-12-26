@@ -8,6 +8,7 @@
 // O roteiro é um gerador: cada `yield` é um quadro, e devolve o tempo que passou (0 com o caderno aberto: tudo espera).
 import * as THREE from 'three';
 import { makeScribeRig, SENTA_Y } from '../scribeRig';
+import { COTOVELO_FORA, doLado, espelho, naPedra, VIRA } from '../scribeMao';
 import { blobShadowTexture } from '../textures';
 import { adoptLayers } from '../models';
 import { entende } from '../sofaRegra';
@@ -19,7 +20,7 @@ import { WORDS } from '../../story/lexicon';
 import { C5_LICENCA, C5_SOFA } from '../../story/c5textos';
 import { ui } from '../../story/ui';
 import { lang, tx, type Text } from '../../i18n';
-import type { ScribePose } from '../scribe';
+import type { Gesto, ScribePose } from '../scribe';
 import type { Inscription } from '../inscription';
 import type { Kit } from '../kit';
 import type { Ctx } from '../types';
@@ -169,6 +170,9 @@ export function cenaSofa(kit: Kit, ctx: Ctx, C: SofaLugar) {
   let yawQ = 0;
   let olho: THREE.Vector3 | null = null; // para onde vai o capuz (null = o jogador)
   let mao: THREE.Vector3 | null = null; // onde a mão direita toca a parede (null = no colo)
+  let jeito: 'giz' | 'palma' | 'convida' = 'palma'; // o que ela faz lá: escreve, passa a manga (ou pousa), ou oferece o lugar
+  let ritmo = 4;
+  let naPedraJa = false;
   let risca = 0;
   let presente = false;
   let foi = false;
@@ -251,6 +255,7 @@ export function cenaSofa(kit: Kit, ctx: Ctx, C: SofaLugar) {
     yawQ = 0.3;
     yield* desliza(C.parede.z + 0.25);
     som('c5manga', V(FACE, C.parede.y, C.parede.z));
+    jeito = 'palma';
     yield* dura(0.8, (u) => {
       mao = V(FACE - 0.05, C.parede.y, C.parede.z - 0.5 + 0.9 * u);
       ins.panels.forEach((_, i) => ins.setReveal(i, u > (i + 0.6) / ins.panels.length ? 0 : 1));
@@ -264,6 +269,7 @@ export function cenaSofa(kit: Kit, ctx: Ctx, C: SofaLugar) {
     const larg = n * 0.2 * 1.2;
     let k = -1;
     risca = 1;
+    jeito = 'giz';
     yield* dura(n * (ate - de) * RISCO, (u) => {
       const v = de + (ate - de) * u;
       ins.setReveal(i, v);
@@ -423,6 +429,7 @@ export function cenaSofa(kit: Kit, ctx: Ctx, C: SofaLugar) {
     const n = PALAVRA().length;
     escreveu = true;
     let k = -1;
+    jeito = 'giz';
     yield* dura(3.3, (u) => {
       const v = u * n;
       const i = Math.floor(v);
@@ -461,6 +468,7 @@ export function cenaSofa(kit: Kit, ctx: Ctx, C: SofaLugar) {
     const de = V(HX - 0.3, C.assento.y + 0.62, z - 0.3);
     const ate = V(HX - 0.12, C.assento.y + 0.82, z - 0.62);
     olho = V(FACE, C.casas[0].c.y, MEIO);
+    jeito = 'convida';
     yield* dura(0.9, (u) => (mao = de.clone().lerp(ate, suave(u))));
     yield* dura(0.7);
     olho = null;
@@ -480,6 +488,7 @@ export function cenaSofa(kit: Kit, ctx: Ctx, C: SofaLugar) {
     yawQ = 0.3;
     zAlvo = z = limZ(casa(2) + 0.5);
     mao = naCasa(3, -0.12);
+    jeito = 'giz';
     risca = 0.25;
     while (aqui < 2.2) yield;
     risca = 1;
@@ -693,13 +702,29 @@ export function cenaSofa(kit: Kit, ctx: Ctx, C: SofaLugar) {
     pose.lean = 0;
     pose.hold = pose.rest = 1;
     pose.restAt = [0.2, 1.08, 0.35];
+    // (é o bico do giz, ou a palma, que chega à pedra: não o pulso. No colo, as duas pousadas nos joelhos)
+    let D: Gesto = { forma: 'pousada', vira: VIRA.joelho };
     if (mao) {
       const m = local(mao);
-      HA.set(m.x, m.y, m.z);
-    } else HA.set(-0.18, 1.08, 0.35);
-    H.lerp(HA, 1 - Math.exp(-dt * (mao ? 8 : 4)));
+      if (jeito === 'convida') {
+        HA.set(m.x, m.y, m.z);
+        D = { forma: 'palma', vira: { dedos: [-0.55, 0.1, 0.8], palma: [0.1, 1, -0.1], peso: 1 } };
+      } else {
+        const c = naPedra([m.x, m.y, m.z], doLado(1, 0, scribe.group.rotation.y), jeito);
+        HA.set(...c.pulso);
+        D = c.D;
+      }
+    } else {
+      jeito = 'palma';
+      HA.set(-0.18, 1.08, 0.35);
+    }
+    if (!!mao !== naPedraJa) (naPedraJa = !!mao), (ritmo = 2); // (parte devagar)
+    ritmo += ((mao ? 8 : 4) - ritmo) * (1 - Math.exp(-dt * 5));
+    H.lerp(HA, Math.min(1 - Math.exp(-dt * ritmo), (2 * dt) / Math.max(1e-6, H.distanceTo(HA)))); // (nunca a mais de 2 m/s: é um braço)
     pose.holdAt = [H.x, H.y + (risca ? 0.012 * Math.sin(relogio * 21) * risca : 0), H.z];
-    pose.grip = toco.visible ? 0 : 0.6;
+    pose.cotovelo = COTOVELO_FORA;
+    pose.giz = D.forma === 'giz';
+    pose.maos = { D, E: { forma: 'pousada', vira: espelho(VIRA.joelho) } };
     scribe.animate(dt, time, pose);
   };
 
