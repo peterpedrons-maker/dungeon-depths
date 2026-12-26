@@ -1,0 +1,58 @@
+import { createRequire } from 'node:module';
+import { writeFileSync } from 'node:fs';
+const { chromium } = createRequire('/home/user/dungeon-depths/apps/sentenca/')('playwright');
+const D = '/tmp/claude-0/s/744101831698/scratchpad/gif';
+const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+const page = await b.newPage({ viewport: { width: 800, height: 450 } });
+page.on('pageerror', (e) => console.log('erro', e.message.slice(0, 200)));
+await page.addInitScript(() => {
+  let preso = null;
+  const muda = (e) => { if (e !== preso) (preso = e), setTimeout(() => document.dispatchEvent(new Event('pointerlockchange')), 0); };
+  Object.defineProperty(document, 'pointerLockElement', { get: () => preso, configurable: true });
+  HTMLElement.prototype.requestPointerLock = function () { return navigator.userActivation?.hasBeenActive ? (muda(this), Promise.resolve()) : Promise.reject(new DOMException('sem gesto', 'NotAllowedError')); };
+  document.exitPointerLock = () => muda(null);
+});
+await page.goto('http://127.0.0.1:5341/?cap7=1&ir=paredelisa&gemas=21&titulo=0&intro=0&splash=0&lang=pt', { waitUntil: 'domcontentloaded' });
+await page.waitForFunction(() => window.__mdd?.boot && window.__mdd.boot().mode === 'play' && window.__c7parede, null, { timeout: 400000 });
+await page.waitForTimeout(2500);
+const lista = [];
+let n = 0;
+const foto = async (passo, ms, rato) => {
+  const f = `${D}/q${String(n++).padStart(3, '0')}.png`;
+  await page.screenshot({ path: f, timeout: 180000 });
+  lista.push({ passo, ms, f, rato: rato ?? null });
+};
+const quadros = (k) => page.evaluate((n) => new Promise((f) => { let k = 0; const r = () => (++k >= n ? f() : requestAnimationFrame(r)); requestAnimationFrame(r); }), k);
+const est = () => page.evaluate(() => window.__c7parede());
+const i = await page.evaluate(() => window.__mdd.state().room);
+const vai = (x, y, d) => page.evaluate(([i, x, y, d]) => window.__mdd.placeIn(i, x, -14 + d, 0, Math.atan2(y - 1.6, d), 0), [i, x, y, d]);
+const c = (await est()).casas[1];
+await vai(0, 1.5, 3.4); await quadros(6); await foto(1, 1300);
+await page.evaluate(() => window.__mdd.tool('chalk')); await quadros(20); await page.waitForTimeout(900); await foto(1, 1300);
+for (const k of [0.35, 0.7, 1]) { await vai(c[0] * k, 1.5 + (c[1] - 1.5) * k, 3.4 - 1.7 * k); await quadros(3); await foto(1, k < 1 ? 350 : 500); }
+await page.waitForFunction(() => window.__mdd.hud().prompt, null, { timeout: 120000 }); await page.waitForTimeout(500); await foto(1, 1900);
+await page.keyboard.press('e');
+await page.waitForFunction(() => window.__mdd.painel().k >= 1, null, { timeout: 120000 }); await page.waitForTimeout(800); await foto(2, 1300);
+const toca = async (passo, casa, k) => {
+  const p = await page.evaluate((k) => window.__mdd.painel().tela(k), casa * 13 + k);
+  await foto(passo, 280, p);
+  await page.mouse.move(...p); await page.mouse.click(...p); await quadros(4);
+  await foto(passo, 420, p);
+};
+const L = [9, 10, 11, 12], dois = (l) => l.flatMap((k) => [k, k]);
+for (const k of [3, 1, 5, 5, 1, 7, 7]) await toca(2, 0, k);
+await foto(2, 1500);
+for (const k of [...L, ...dois([0, 2, 4, 6, 8])]) await toca(3, 1, k);
+await foto(3, 1500);
+console.log((await est()).lidas.join());
+const g = await page.locator('.painel-grava').boundingBox();
+const pg = [g.x + g.width / 2, g.y + g.height / 2];
+await foto(4, 900); await foto(4, 900, pg);
+await page.mouse.click(...pg);
+await foto(4, 500);
+await page.waitForFunction(() => window.__mdd.fim()?.id === 'lancar', null, { timeout: 300000 });
+await foto(4, 700);
+await page.waitForFunction(() => window.__mdd.fim()?.i >= 0, null, { timeout: 300000 }); await page.waitForTimeout(800); await foto(4, 1500);
+writeFileSync(D + '/lista.json', JSON.stringify(lista));
+console.log('fim', n);
+await b.close();

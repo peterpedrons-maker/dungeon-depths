@@ -314,13 +314,14 @@ function* fazMuseu(palco: Palco) {
         grip: 1 - abre,
         open: abre,
         // (a haste da chave atravessada nos dedos, debaixo da palma)
-        maos: { D: { forma: abre < 0.5 ? 'dado' : 'larga', vira: comPeso(VIRA.porCima, Math.max(0, vem - vai)), leva: abre < 0.5 ? { haste: [[-0.12, NA_PALMA[1], NA_PALMA[2]], [0.16, NA_PALMA[1], NA_PALMA[2]]], raio: 0.018 } : undefined } },
+        maos: { D: { forma: abre < 0.5 ? 'dado' : 'larga', vira: comPeso(VIRA.porCima, Math.max(0.01, passa(t, 0.4, 0.9) * (1 - vai))), leva: abre < 0.5 ? { haste: [[-0.12, NA_PALMA[1], NA_PALMA[2]], [0.16, NA_PALMA[1], NA_PALMA[2]]], raio: 0.018 } : undefined } },
       });
       ela.hand.updateWorldMatrix(true, false);
       c.g.worldToLocal(ela.hand.getWorldPosition(h));
       if (t < 3.6) {
-        chave.position.copy(h).add(V(NA_PALMA[0], NA_PALMA[1], NA_PALMA[2]));
-        chave.rotation.set(0, 0.12, -0.25 * (1 - desce));
+        c.g.worldToLocal(ela.hand.localToWorld(chave.position.fromArray(NA_PALMA)));
+        chave.rotation.set(0, 0.12, 0);
+        chave.quaternion.premultiply(ela.hand.quaternion);
         solta.copy(chave.position);
       } else {
         const u = passa(t, 3.6, 3.85);

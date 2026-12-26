@@ -548,6 +548,8 @@ export function buildPonte(kit: Kit, M: C3Mats, o: { comPoco: boolean; x0: numbe
       const zn = p.x > P.opW ? P.nW : p.x < P.opE ? P.nE : null;
       if (zn !== null && p.z > zn - R) b('z', zn - R, -1);
       // (o poço redondo; e, junto das duas juntas da boca com ele, a rocha da parede do poço: o dado fica do lado de dentro)
+      // (com a volta do NÃO, em cima do patamar o dado passa rente à quina da rocha)
+      if (CAP6 && p.y > -0.3 && noPatamar(p.x + DESVIO.x, p.z + DESVIO.z, p.y + DESVIO.y)) return;
       if (p.z < P.sZ || (p.z < Z - DECK - 0.1 && (p.x < -21.0 || p.x > -13.0))) {
         const ddx = p.x - POCO.x;
         const ddz = p.z - POCO.z;

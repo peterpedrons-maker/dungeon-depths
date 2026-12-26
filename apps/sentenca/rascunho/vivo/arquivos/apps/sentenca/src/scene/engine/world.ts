@@ -26,6 +26,7 @@ import { metadeDe, mundo, SALAS } from './constants';
 import { marcaEstado0 } from './roomctx';
 import type { Boca, Passagem } from './corteporta';
 import { reparte } from '../fatias';
+import { applyShadowFlags } from './shadowflags';
 
 // (§275) uma metade do mundo para o mapa do caderno, em metros do mundo
 interface MapaCru {
@@ -532,19 +533,6 @@ export function createWorld(cx: WorldCtx) {
     return box;
   }
 
-  // SOMBRAS EM TODA SALA (DESIGN.md §64): tudo que é sólido recebe sombra; projeta o que tem volume (caixas, colunas, pedestais, objetos);
-  // não projetam os planos (paredes antigas, chão, decalques, escritas), o que é transparente ou "aceso" (MeshBasic) e o que pediu `noShadow`
-  function applyShadowFlags(g: THREE.Object3D) {
-    const FLAT = new Set(['PlaneGeometry', 'ShapeGeometry', 'CircleGeometry', 'RingGeometry']);
-    g.traverse((o) => {
-      const m = o as THREE.Mesh;
-      if (!m.isMesh) return;
-      const mat = (Array.isArray(m.material) ? m.material[0] : m.material) as THREE.Material;
-      if (!mat || mat.transparent || (mat as THREE.MeshBasicMaterial).isMeshBasicMaterial || (mat as THREE.ShaderMaterial).isShaderMaterial) return;
-      m.receiveShadow = true;
-      if (!FLAT.has(m.geometry.type) && !m.userData.noShadow) m.castShadow = true;
-    });
-  }
   // em que sala está um ponto do mundo (o corredor da porta pertence à sala da porta). Pela caixa da sala nas coordenadas dela: entre a
   // entrada e o fim do corredor da porta, e dentro da largura e da altura dela (`feet` = a altura dos pés; há salas umas por cima das outras,
   // DESIGN.md §73). Duas salas no mesmo ponto: fica a do jogador. Fora de todas: a mais perto.

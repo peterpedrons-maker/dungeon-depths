@@ -26,7 +26,7 @@ const ESC = 0.92;
 const FRENTE = 7.66; // de pé diante do degrau (x)
 const DEGRAU = 8.0; // a beira da frente do degrau em que ele senta (x): o pano da roupa cai nela
 const DADO = 0.27; // (m) o lado do dado na mão dele
-const NA_PALMA = 0.125; // (m) o meio dele, a contar da âncora da mão
+const NA_PALMA = 0.176; // (m) o meio dele, a contar da âncora da mão
 const LE: Vira = { dedos: [-0.5, -0.72, 0.5], palma: [-0.2, -0.45, -0.87], peso: 1 }; // a esquerda, com o dedo na face
 const LESTE = Math.PI / 2;
 const OESTE = -Math.PI / 2;
@@ -106,10 +106,10 @@ export function cenaEscrivao(kit: Kit, ctx: Ctx, C: CenaLugar, marcas: THREE.Mes
   };
   const deitado = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0.35, 0, 'YXZ')).multiply(ctx.faceQ(5)); // (no degrau, a face lisa para cima)
   const naPalma = (o: { p: THREE.Vector3; q: THREE.Quaternion; s: number }) => {
-    scribe.hand.getWorldPosition(o.p);
-    kit.group.worldToLocal(o.p);
-    o.p.y += NA_PALMA * ESC; // (assente na palma, e os dedos à volta dele)
-    o.q.copy(face.q);
+    scribe.hand.updateWorldMatrix(true, false);
+    kit.group.worldToLocal(scribe.hand.localToWorld(o.p.set(0, NA_PALMA, 0))); // (assente na palma, e os dedos à volta dele)
+    qi.setFromAxisAngle(eixoA.set(0, 1, 0), s.yaw);
+    o.q.copy(qi).multiply(scribe.hand.quaternion).multiply(qi.invert()).multiply(face.q);
     o.s = DADO;
   };
   // (o mesmo dado, para os dedos: no corpo dele)

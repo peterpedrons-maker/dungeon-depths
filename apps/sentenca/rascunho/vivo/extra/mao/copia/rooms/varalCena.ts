@@ -355,6 +355,7 @@ export function cenaVaral(kit: Kit, ctx: Ctx, C: VaralLugar) {
   let olho: THREE.Vector3 | null = null; // para onde vai o capuz (null = o jogador)
   let mw: THREE.Vector3 | null = null; // onde a mão toca (null = no colo)
   let escrevendo = false; // (a mão na pedra escreve; senão, pousa nela ou passa a manga)
+  let ritmo = 4;
   let risca = 0;
   let relogio = 0;
   const cabeca = () => {
@@ -686,7 +687,8 @@ export function cenaVaral(kit: Kit, ctx: Ctx, C: VaralLugar) {
       escrevendo = false;
       HA.set(-0.18, 1.02, 0.36);
     }
-    H.lerp(HA, 1 - Math.exp(-dt * (mw ? 8 : 4)));
+    ritmo += ((mw ? 8 : 4) - ritmo) * (1 - Math.exp(-dt * 5)); // (parte devagar)
+    H.lerp(HA, 1 - Math.exp(-dt * ritmo));
     pose.holdAt = [H.x, H.y + (risca ? 0.012 * Math.sin(relogio * 21) * risca : 0), H.z];
     pose.cotovelo = COTOVELO_FORA;
     pose.giz = D.forma === 'giz';

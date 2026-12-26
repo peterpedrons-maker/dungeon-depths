@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { fazGiz } from '../finais/base';
 import { makeScribeRig } from '../scribeRig';
-import { VIRA } from '../scribeMao';
+import { comPeso, VIRA } from '../scribeMao';
 import type { ScribePose } from '../scribe';
 import type { MaoDela } from './paredeCena';
 
@@ -172,6 +172,7 @@ export function elaNaMureta(grupo: THREE.Group, L: LugarDela) {
   let pisa = 0;
   let dobrada = false;
   let vel = 0;
+  let anda = 0;
   const aponta = (p: THREE.Vector3) => {
     casa.copy(p);
     longe = p.y < ALCANCE;
@@ -314,8 +315,9 @@ export function elaNaMureta(grupo: THREE.Group, L: LugarDela) {
     const [dl, el, ll] = [dir(d), dir(e), dir(lado)];
     const noPunho = (s: number): [number, number, number] => [0, 1, 2].map((i) => dl[i] * (PEGA.a - PULSO - 0.086) + el[i] * PEGA.e + ll[i] * s - (i === 1 ? 0.055 : 0)) as [number, number, number];
     const apoio = lim((0.61 * desce - 0.1) / 0.5, 0, 1);
+    anda += (Math.abs(vel) - anda) * (1 - Math.exp(-dt * 9)); // (o corpo ganha a corrida em dois ou três passos, e não num quadro)
     const pose: ScribePose = {
-      walk: Math.abs(vel) > 0.25 ? Math.abs(vel) * (1 - desce) : 0,
+      walk: anda > 0.2 ? anda * (1 - desce) : 0,
       lean: 0.35 + 0.61 * desce,
       curva: desce * 0.35 * k,
       tomba: desce * (0.55 + 0.17 * k),
@@ -324,7 +326,7 @@ export function elaNaMureta(grupo: THREE.Group, L: LugarDela) {
       rest: 1,
       // (a outra mão, deitada no alto da mureta, segura o peso: mais para o lado quanto mais ela se debruça; as medidas são as dos finais, em finais/lugares.ts. A correr, não baloiça ao lado
       // do corpo, onde entraria na pedra: vai por cima dela, a rasar)
-      restAt: [0.25 + 0.33 * apoio, CINTURA + 0.006 + 0.012 * apoio * apoio + 0.05 * passa(Math.abs(vel), 0.4, 1.6), 0.21 + 0.05 * apoio],
+      restAt: [0.25 + 0.33 * apoio, CINTURA + 0.009 + 0.034 * apoio * apoio + 0.05 * passa(Math.abs(vel), 0.4, 1.6) + (chama === null ? 0.14 * desce * (1 - desce) : 0), 0.21 + 0.05 * apoio],
       espalma: true,
       ledgeY: CINTURA,
       press: RECUO - 0.17,
@@ -336,9 +338,9 @@ export function elaNaMureta(grupo: THREE.Group, L: LugarDela) {
       // (os dedos fecham-se em volta do giz dele, um a um, até lhe tocarem; fora da pedra, a mão segura o dela)
       maos: {
         D:
-          b > 0.02
-            ? { forma: 'solta', fecha: dedos, leva: { haste: [noPunho(-0.2), noPunho(0.2)], raio: 0.019 } }
-            : { forma: 'gizGrosso', vira: { ...VIRA.giz, peso: 1 } },
+          q0 || (braco > 0.02 && chama !== null)
+            ? { forma: 'solta', fecha: dedos, vira: comPeso(VIRA.giz, 1 - passa(b, 0.1, 0.6)), leva: q0 && q0.t < q0.abre + 0.3 ? { haste: [noPunho(-0.2), noPunho(0.2)], raio: 0.019 } : undefined }
+            : { forma: 'gizGrosso', vira: comPeso(VIRA.giz, 1 - passa(b, 0.1, 0.6)) },
       },
       direto: true,
     };

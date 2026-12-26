@@ -129,7 +129,7 @@ const pano = (sh: THREE.WebGLProgramParametersWithUniforms, some: THREE.IUniform
   sh.fragmentShader = sh.fragmentShader
     .replace('#include <common>', `#include <common>\n${PANO_PARS}`)
     .replace('#include <map_fragment>', `#include <map_fragment>\n${PANO_MAPA}`)
-    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance *= (1.0 + vEsMao) * (abs(vEsMao) > 0.001 ? 1.9 : 1.0);')
+    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\tif (abs(vEsMao) > 0.001) { totalEmissiveRadiance *= vec3(3.3, 3.15, 3.55); diffuseColor.rgb *= vec3(1.75, 1.7, 1.85); } // (a luva, mais clara do que a pedra e do que o preto da manga)\n\ttotalEmissiveRadiance *= 1.0 + vEsMao;')
     .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${PANO_NORMAL}`)
     .replace('#include <opaque_fragment>', `${PANO_LUZ}\n#include <opaque_fragment>`);
 };
@@ -294,7 +294,7 @@ interface MaoOsso {
 
 // `wind`: brisa nos lugares abertos (0 a 1), mexe a roupa mesmo parado
 // `colo`: para as cenas que passam `pose.colo` (o Sofá, cap. 5): a luz no colo e a sombra do joelho para baixo
-export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean } = {}): Scribe & { ready: Promise<boolean>; pousos?: () => number; pernas?: () => [THREE.Vector3, THREE.Vector3, number][]; tecido?: () => Pano | null; maoLivre?: () => number } {
+export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean } = {}): Scribe & { ready: Promise<boolean>; pousos?: () => number; pernas?: () => [THREE.Vector3, THREE.Vector3, number][]; tecido?: () => Pano | null; maoLivre?: () => number; pulsos?: () => { L?: Pulso; R?: Pulso } } {
   const fallback = makeScribe();
   // (personagem: a conferência de colisão não o mede como objeto; cada sala põe a caixa dele onde ele está, DESIGN.md §124)
   fallback.group.userData.noCollide = true;
@@ -389,6 +389,7 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean 
   const corpoP = { vento: o.wind ?? 0 } as unknown as CorpoDoPano;
   let chaoY = 0;
   let nasceSentado = false;
+  let calma = 1;
   let scrib = 0;
   let voltaT = 0;
   let chegou = 0; // há quantos quadros ele está aqui (0: acabou de aparecer, ou a cena o trocou de lugar)
@@ -587,6 +588,14 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean 
     return true;
   });
 
+  // (o giro de uma mão com os dedos em `d` e a palma em `p`)
+  const MB = new THREE.Matrix4();
+  const B3 = new THREE.Vector3();
+  const base = (d: THREE.Vector3, p: THREE.Vector3, o: THREE.Quaternion) => {
+    d.normalize();
+    p.addScaledVector(d, -p.dot(d)).normalize();
+    return o.setFromRotationMatrix(MB.makeBasis(d, p, B3.crossVectors(d, p)));
+  };
   const noMundo = (v: THREE.Vector3) => v.applyMatrix4(group.matrixWorld);
   // a chave se deita na roupa: no cinto, pendurada por cima do casaco; com ele sentado, no colo
   const chaveNoPano = (p: Pano, sc: number) => {
@@ -612,11 +621,11 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean 
   let aquece = false;
   const animate = (dt: number, t: number, pose: ScribePose) => {
     anima(dt, t, pose);
-    // a aparecer (ou a mudar de lugar): a roupa e a mão empurram-se uma à outra até se acomodarem, em meia dúzia de quadros. Isso passa-se antes de alguém ver
+    // a aparecer (ou a mudar de lugar): a roupa e a mão empurram-se uma à outra até se acomodarem, em duas dúzias de quadros. Isso passa-se antes de alguém ver
     if (rig?.pano && chegou === 1 && group.visible && CLOTH && !aquece) {
       aquece = true;
       const quieta = { ...pose, walk: 0 };
-      for (let i = 0; i < 12; i++) anima(1 / 60, t, quieta);
+      for (let i = 0; i < 24; i++) anima(1 / 60, t, quieta);
       aquece = false;
     }
   };
@@ -698,8 +707,10 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean 
     passos.lado = pose.colo?.pes[0] ?? PE_X;
     passos.frente = PE_Z + ((pose.colo?.pes[1] ?? 0.4) - PE_Z) * suave(sit * 1.3); // (sentado, os pés vêm para baixo dos joelhos)
     passos.passo(dt, gx, gz, gyaw, sc, anda0);
+    const wW0 = M.wW.x;
     let wW = M.wW.passo(passos.anda ? THREE.MathUtils.clamp(Math.max(anda0, Math.hypot(passos.vx, passos.vz)) / 0.45, 0, 1) : 0, 5.5, dt);
-    if (pose.direto) M.wW.poe((wW = THREE.MathUtils.clamp(anda0 / 0.45, 0, 1)));
+    // (`direto`: a cena manda no passo; mesmo assim o corpo endireita-se para correr em meia dúzia de quadros, e não num)
+    if (pose.direto) M.wW.poe((wW = wW0 + THREE.MathUtils.clamp(THREE.MathUtils.clamp(anda0 / 0.45, 0, 1) - wW0, -8 * dt, 6 * dt)));
     const [pL, pR] = passos.pes;
     const noAr = (pL.u >= 0 ? 1 : 0) - (pR.u >= 0 ? 1 : 0); // +1: o esquerdo no ar (o peso vai para o direito, −x)
 
@@ -787,13 +798,17 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean 
       const w = M.rest.x;
       if (w > 0.002) {
         if (pose.restAt) _v2.set(pose.restAt[0], pose.restAt[1], pose.restAt[2]);
-        else _v2.set(0.22, pose.ledgeY ?? 0.86, (pose.press ?? 0.12) + 0.14);
+        else {
+          // (quanto mais ele se debruça, mais para o lado ela apoia: por baixo do peito não há lugar para um braço)
+          const d = THREE.MathUtils.clamp((M.lean.x - 0.45) / 0.5, 0, 1);
+          _v2.set(0.24 + 0.42 * d, laje + 0.029 + 0.042 * d * d + 0.8 * w * (1 - w), (pose.press ?? 0.12) + 0.14 + 0.05 * d - 0.12 * (1 - w)); // (e passa por cima da beira, ao chegar e ao sair)
+        }
         if (pousaE) _v2.y = Math.max(_v2.y, laje + 0.029); // (a palma por cima da pedra: a mão tem a sua grossura)
         if (w < 0.02 || chegou === 1) maoE.poe(_v2); // (a aparecer já com a mão pousada, ela nasce lá)
         _v2.copy(maoE.passo(_v2, 11, dt));
         noMundo(_v2);
         _v1.lerp(_v2, w);
-        _v3.lerp(noMundo(_v4.set(0.9, 0.6, -0.3)), w);
+        _v3.lerp(noMundo(pousaE ? _v4.set(0.5, 1.1, -0.9) : _v4.set(0.9, 0.6, -0.3)), w); // (debruçado, o cotovelo fica atrás: por fora, ele dava a volta quando a mão se afastava)
       }
       doisOssos(b.LeftArm, b.LeftForeArm, b.LeftHand, _v1, _v3, 1, viraE);
       if (w > 0.01) {
@@ -801,11 +816,11 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean 
         _v1.setFromMatrixPosition(rig.maos.L.mao.matrixWorld).sub(_v2.setFromMatrixPosition(rig.maos.L.cot.matrixWorld)).normalize();
         _v1.y *= 0.35;
         _v1.y -= 0.12;
-        if (pose.espalma) _v1.set(S + 0.3 * C, -0.03, C - 0.3 * S); // (para a frente e um pouco para fora, esteja o cotovelo onde estiver)
+        if (pousaE) _v1.y = -0.03; // (deitada na pedra, ela segue o antebraço)
         _v1.normalize();
         PE.dedos.copy(_v1);
         PE.palma.set(0, -1, 0);
-        PE.peso = w;
+        PE.peso = pousaE ? suave(w * 1.8) : w; // (a chegar, os dedos levantam-se antes de passar a beira)
       }
     }
     // a mão DIREITA: junto do corpo; para dentro do manto (back), à frente (reach), erguida (raise); e o que a cena mandar (write, hold)
@@ -881,14 +896,11 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean 
     };
     // a escrever: o bico do giz para a pedra em frente; na mesa, para baixo
     if (M.write.x > 0.003) vira(PD, contraPedra([0, 0, 1], 'giz', 1 - suave(((pose.writeAt?.[1] ?? 1.36) - 0.98) / 0.24)), M.write.x * (1 - M.hold.x));
-    if (pose.maos?.D?.vira) vira(PD, pose.maos.D.vira);
+    // (a mão que vai depressa de um lado para o outro segue o braço; vira-se para o que a cena quer ao chegar)
+    calma += (1 - 0.9 * suave((maoD.v.length() - 0.7) / 1.3) - calma) * (1 - Math.exp(-dt * (chegou === 1 ? 1e3 : 14)));
+    if (pose.maos?.D?.vira) vira(PD, pose.maos.D.vira, pose.maos.D.leva || pose.direto ? 1 : calma);
     if (pose.maos?.E?.vira) vira(PE, pose.maos.E.vira);
-    if (pose.punho) {
-      giroMundo(group, _q4);
-      PD.dedos.fromArray(pose.punho.dedos).applyQuaternion(_q4).normalize();
-      PD.palma.fromArray(pose.punho.palma).applyQuaternion(_q4).normalize();
-      PD.peso = Math.max(PD.peso, pose.punho.peso);
-    }
+    if (pose.punho) vira(PD, pose.punho);
     // a mão que cairia dentro da roupa sai para o lado dela (o braço vai junto)
     if (rig.pano)
       for (let l = 0; l < 2; l++) {
@@ -897,7 +909,7 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean 
         _v4.copy(M3.x).applyAxisAngle(Y, gyaw);
         rig.pano.foraDaMao(l, _v4, _v1);
         _v1.applyAxisAngle(Y, -gyaw);
-        if (l === 0 && pose.espalma) _v1.y = Math.max(0, _v1.y) + (1 - M.rest.x) * Math.min(0, _v1.y); // (pousada na pedra: sai para o lado, nunca para baixo)
+        if (l === 0 && pousaE) _v1.y = Math.max(0, _v1.y) + (1 - M.rest.x) * Math.min(0, _v1.y); // (pousada na pedra: sai para o lado, nunca para baixo)
         if (chegou < 8) M3.poe(_v1);
         else M3.passo(_v1, 32, dt);
         if (M3.x.lengthSq() < 1e-6) continue;
@@ -924,7 +936,17 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean 
     // o dado: em cima da palma (o meio entre o pulso e a base dos dedos, um pouco acima)
     _v1.setFromMatrixPosition(b.RightHand.matrixWorld).lerp(_v2.setFromMatrixPosition(rig.maos.R.dedos.h.dedos[1][0].matrixWorld), 0.72);
     hand.position.copy(group.worldToLocal(_v1));
-    hand.position.y += 0.055;
+    // (o que ela segura vai preso a ela: enquanto o pulso não chega ao que a cena pediu, o objeto vira com a mão, em vez de lhe entrar nos dedos)
+    if (pose.maos?.D?.leva && PD.peso > 0.002) {
+      const { D, E } = rig.maos.R.dedos.h;
+      const R = rig.maos.R.pulso.R;
+      base(_v1.copy(D).applyQuaternion(R), _v2.copy(E).applyQuaternion(R), _q1);
+      base(_v1.copy(PD.dedos), _v2.copy(PD.palma), _q2);
+      _q1.multiply(_q2.invert());
+      giroMundo(group, _q2);
+      hand.quaternion.copy(_q2).invert().multiply(_q1).multiply(_q2);
+    } else hand.quaternion.identity();
+    hand.position.add(_v1.set(0, 0.055, 0).applyQuaternion(hand.quaternion));
     hand.updateMatrixWorld(true);
     // os dedos: a forma do gesto, ou o que as quantidades da pose dizem; com alguma coisa na mão, fecham até lhe tocar
     for (const l of ['L', 'R'] as const) {
@@ -948,16 +970,16 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean 
         const g = gesto.leva;
         group.updateWorldMatrix(true, false);
         if ('haste' in g) {
-          for (const i of [0, 1]) TOCA_H.haste[i].copy(hand.position).add(_v2.fromArray(g.haste[i])).applyMatrix4(group.matrixWorld);
+          for (const i of [0, 1]) TOCA_H.haste[i].fromArray(g.haste[i]).applyMatrix4(hand.matrixWorld);
           TOCA_H.raio = g.raio * sc;
           toca = TOCAS_H;
         } else {
           TOCA_C.meio = g.meio * sc;
-          TOCA_C.caixa.compose(_v1.copy(hand.position).add(_v2.fromArray(g.p)), g.q ?? _q1.identity(), _v3.set(1, 1, 1)).premultiply(group.matrixWorld);
+          TOCA_C.caixa.compose(_v1.fromArray(g.p), g.q ?? _q1.identity(), _v3.set(1, 1, 1)).premultiply(hand.matrixWorld);
           toca = TOCAS_C;
         }
       }
-      H.dedos.passo(dt, t, A, { tocam: toca, aberta: gesto?.forma === 'dado' ? FORMAS.abraca : undefined, fecha: gesto?.fecha, R: H.pulso.R, esc: sc, ja, vivo: gesto && gesto.forma !== 'solta' ? 0.35 : 1 });
+      H.dedos.passo(dt, t, A, { tocam: toca, fecha: gesto?.fecha, R: H.pulso.R, esc: sc, ja, vivo: !gesto || gesto.forma === 'solta' ? 1 : gesto.forma.startsWith('giz') ? 0.1 : 0.35 });
     }
     // o giz, na pinça
     {
@@ -1018,6 +1040,7 @@ export function makeScribeRig(o: { fog?: boolean; wind?: number; colo?: boolean 
     pousos: () => passos.pousos,
     tecido: () => rig?.pano ?? null,
     maoLivre: () => maoLivre.value as number,
+    pulsos: () => ({ L: rig?.maos.L.pulso, R: rig?.maos.R.pulso }), // (as ferramentas)
     pernas: () => rig?.pano?.pernasMundo(group.getWorldScale(_v1).x) ?? [], // (tools/verify_escrivao_pano.mjs)
     setAlpha(v) {
       alpha = Math.max(0, Math.min(1, v));

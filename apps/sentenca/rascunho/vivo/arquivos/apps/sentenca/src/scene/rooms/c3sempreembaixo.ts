@@ -736,6 +736,7 @@ export function buildC3SempreEmbaixo(ctx: Ctx): Room {
     ...(CAP6
       ? {
           nao: true,
+          minha: naEscada,
           riscaveis: () => palavras.map((f) => f()),
           links: [{ id: 'escada3', at: { x: -4.8, z: -3.1, dx: 0, dz: 0 }, y: GAL, own: true, vertical: true, aberta: () => ctx.flag('escada3'), se: 'escada3' as const }],
         }
@@ -745,7 +746,6 @@ export function buildC3SempreEmbaixo(ctx: Ctx): Room {
       if (portao && pes !== undefined && sobe(pes)) return portao.rects(); // (na escada, só o portão: a beira e a parede são do `clampPlayer`; o resto da sala fica embaixo)
       return [...rects, ...(portao?.rects() ?? []), ...kit.rects, ...entrance.rects(), ...door.rects(!fechada)];
     },
-    minha: CAP6 ? naEscada : undefined,
     clampPlayer(p) {
       if (portao && sobe(ctx.feetY(), p)) {
         [p.x, p.z] = prende(p.x, p.z, ctx.feetY());
@@ -775,7 +775,7 @@ export function buildC3SempreEmbaixo(ctx: Ctx): Room {
       const dx = p.x - C.x;
       const dz = p.z - C.z;
       const d = Math.hypot(dx, dz);
-      const lim = R - 0.12 - Rd;
+      const lim = (CAP6 && p.y > BASE + 0.2 ? RR - 0.1 : R - 0.12) - Rd; // (com a volta do NÃO, o dado anda na escada do alto, onde a rocha recua)
       if (d > lim) {
         p.x = C.x + (dx * lim) / d;
         p.z = C.z + (dz * lim) / d;

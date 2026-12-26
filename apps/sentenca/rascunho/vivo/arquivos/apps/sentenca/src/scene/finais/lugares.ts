@@ -47,7 +47,7 @@ export function fazEla(c: Cena, o: { vento?: number; contraluz?: boolean; chave?
       if (p.espalma) {
         const d = THREE.MathUtils.clamp(((p.lean ?? 0) - 0.45) / 0.5, 0, 1);
         const w = p.rest ?? 0;
-        p = { ...p, restAt: [0.25 + 0.33 * d, CINTURA + PULSO_ALTO + 0.012 * d * d + 0.5 * w * (1 - w), 0.21 + 0.05 * d - 0.12 * (1 - w)] };
+        p = { ...p, restAt: [0.25 + 0.33 * d, CINTURA + 0.003 + PULSO_ALTO + 0.034 * d * d + 0.5 * w * (1 - w), 0.21 + 0.05 * d - 0.12 * (1 - w)] };
       }
       r.animate(Math.max(1e-4, q.dt), q.t + 40, p);
     },

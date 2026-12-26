@@ -98,7 +98,7 @@ export function makePortao(o: { ctx: Ctx; kit: Kit; sala: Sala; id: PortaoId; fo
     rects: () => (k > 0.6 ? [] : [[vao[0] + ox, vao[2] + oz, vao[3] + ox, vao[5] + oz, vao[4] + oy, vao[1] + oy]]),
     trinco: {
       pos: tr,
-      r: 1.9,
+      r: 2.3, // (o do alto alcança-se também dos últimos degraus)
       label: T('Prender o portão', 'Latch the gate', 'Trabar el portón'),
       enabled: () => !ctx.flag(MARCO[id]) && portaoAberto(ctx, id) && k > 0.6 && deDentro(id, ctx.player.pos.z - oz) && Math.abs(ctx.feetY() - (vao[1] + oy)) < 1.2,
       use: () => {

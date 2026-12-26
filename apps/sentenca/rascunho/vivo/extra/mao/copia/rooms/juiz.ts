@@ -820,7 +820,7 @@ export function makeJuizSet(kit: Kit, o: JuizSetOpts = {}) {
     // ela: a silhueta do Poço (debruçada no peitoril, a mão pousada), de cabeça baixa. Não olha para ele
     if (scribe) {
       scribe.group.visible = !q.semEla;
-      scribe.animate(dt, t, { lean: 0.45, headPitch: 1.1, rest: 1, ledgeY: 0.68, press: 0.2 });
+      scribe.animate(dt, t, { lean: 0.68, headPitch: 0.95, rest: 1, ledgeY: 0.68, press: 0.2 });
     }
   };
 

@@ -1,0 +1,1 @@
+for j in 0 11 23 37 51; do for x in varA var; do (cd /tmp/claude-0/s/744101831698/scratchpad/mao/$x; JIT=$j timeout 300 node tools/verify_escrivao_pano.mjs --cena=sentar,levantar_e_andar,sentado_dado,sofa,estender,abertura,escrever,escrever_debrucado,deixar_giz > ../jit_${x}_$j.txt 2>&1) & done; wait; done

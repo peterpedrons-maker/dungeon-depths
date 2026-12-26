@@ -58,8 +58,10 @@ export function makePortao(o: { ctx: Ctx; kit: Kit; sala: Sala; id: PortaoId; fo
   const P = PORTOES[id];
   const [ox, oy, oz] = LOCAL[sala];
   const { palavra, vao } = P;
-  for (const [k, z] of palavra.faces.entries())
-    kit.inscribe({ words: ['fechar'], x: palavra.x + ox, y: palavra.y + oy, z: z + oz + (k ? 0.012 : -0.012), nx: 0, nz: k ? 1 : -1, size: 0.25, age: 0.06, seed: o.seed + k });
+  for (const [k, z] of palavra.faces.entries()) {
+    const ins = kit.inscribe({ words: ['fechar'], x: palavra.x + ox, y: palavra.y + oy, z: z + oz + (k ? 0.012 : -0.012), nx: 0, nz: k ? 1 : -1, size: 0.25, age: 0.06, seed: o.seed + k });
+    kit.surfaces.push(...ins.panels.map((p) => p.mesh)); // (na ponte nada é superfície: sem isto, não se posicionava o dado na palavra)
+  }
   // o TRINCO: a caixa de ferro chumbada na parede e a língua, que cai no caminho da folha
   const tr = new THREE.Vector3(P.trinco[0] + ox, P.trinco[1] + oy, P.trinco[2] + oz);
   const peca = (w: number, h: number, d: number) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), o.ferro);

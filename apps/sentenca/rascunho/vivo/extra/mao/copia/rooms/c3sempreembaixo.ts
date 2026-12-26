@@ -602,7 +602,9 @@ export function buildC3SempreEmbaixo(ctx: Ctx): Room {
     if (fase === 'espera') {
       // depois da luz, a caminho do banco (de onde a ponte se vê), ou um tempo depois de chegar ao chão
       const passou = here && feet < 0.6 && p.z < C.z - LUZ_R + 0.2;
-      if (passou || (here && tChao >= 0 && t - tChao > 16)) {
+      // (docs/cap6/puzzles.md §20) quem volta com o NÃO pode subir à ponte pela escada em 12 s, e dava com ele a meio dela: para esse, ele já passou
+      const volta = CAP6 && ctx.flag('atravessar');
+      if (!volta && (passou || (here && tChao >= 0 && t - tChao > 16))) {
         fase = 'voz';
         ft = 0;
         voz();

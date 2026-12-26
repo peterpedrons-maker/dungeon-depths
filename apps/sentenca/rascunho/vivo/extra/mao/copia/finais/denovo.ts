@@ -202,10 +202,12 @@ const final: Final = function* (cx, palco) {
         q.t - q.dt < 1.42 && q.t >= 1.42 && q.som('giz');
         // o dado: sai de baixo (da mão dele), sobe, e pára na dela
         const s = macio(limita((t - 2.2) / 1.6, 0, 1));
-        P.c.g.worldToLocal(P.ela.hand.getWorldPosition(mao));
-        dado.g.position.set(-0.35, 1.0, 1.5).lerp(mao.add(V(...SOB_A_PALMA(NA_MAO / 2))), s);
+        P.ela.hand.updateWorldMatrix(true, false);
+        P.c.g.worldToLocal(P.ela.hand.localToWorld(mao.set(...SOB_A_PALMA(NA_MAO / 2))));
+        dado.g.position.set(-0.35, 1.0, 1.5).lerp(mao, s);
         dado.g.position.y += 0.3 * Math.sin(Math.PI * s) * (1 - s);
         dado.g.rotation.set(0.35 * (1 - s), 0.3 + 0.5 * Math.sin(s * Math.PI * 3) * (1 - s), 0);
+        dado.g.quaternion.premultiply(P.ela.hand.quaternion);
         dado.g.visible = t > 2.1;
         pisca(dado, t, { ey: -1, by: -1, expr: 'alegria' });
         q.t - q.dt < 3.8 && q.t >= 3.8 && q.som('pega');
@@ -269,7 +271,7 @@ const final: Final = function* (cx, palco) {
       },
       quadro(q) {
         const u = passa(q.t, 1.2, 3.9);
-        ela.pose(q, { lean: 1.05 * u, rest: Math.min(1, u * 1.6), headPitch: 0.1 + 0.25 * u, press: O.press });
+        ela.pose(q, { lean: 1.05 * u, rest: Math.min(1, u * 1.6), headPitch: 0.1 + 0.25 * u, press: O.press, ledgeY: 0.8 });
         local(ela.head, cab);
         const alvo = V(O.W.x, O.W.y + 1.0, O.W.z + 0.35).lerp(cab.add(V(0, -0.25, 0.18)), u);
         deBaixo(q, alvo, q.t < 0.5 ? 44 : q.t < 2 ? 24 : FOV_UP());
@@ -294,7 +296,7 @@ const final: Final = function* (cx, palco) {
       quadro(q) {
         const t = q.t;
         const b = passa(t, 0.6, 2.6);
-        ela.pose(q, { lean: 1.05, rest: 1, headPitch: 0.35 + 0.05 * b, hold: b, holdAt: HOLD_AT, grip: 1, press: O.press, maos: { D: comDado(NA_MAO / 2, naMaoQ.setFromEuler(GIRO_NA_MAO)) } });
+        ela.pose(q, { lean: 1.05, rest: 1, headPitch: 0.35 + 0.05 * b, hold: b, holdAt: HOLD_AT, grip: 1, press: O.press, ledgeY: 0.8, cotovelo: [-1.2, 0.9, 0.1], maos: { D: comDado(NA_MAO / 2, naMaoQ.setFromEuler(GIRO_NA_MAO)) } });
         naMaoDela(b);
         local(ela.head, cab);
         local(ela.hand, mao);
@@ -334,13 +336,14 @@ const final: Final = function* (cx, palco) {
           open: lanca,
           maos: { D: comDado(NA_MAO / 2, naMaoQ.setFromEuler(new THREE.Euler(GIRO_NA_MAO.x, 0, GIRO_NA_MAO.z + sacode * 0.35 * Math.sin(w * 0.9))), t < SOLTA ? 1 : 0) },
           press: O.press,
+          ledgeY: 0.8,
+          cotovelo: [-1.2, 0.9, 0.1],
         });
         local(ela.head, cab);
         local(ela.hand, mao);
         const olho = O.olhos;
         if (t < SOLTA) {
-          naMaoDela(1);
-          dela.g.rotation.z += sacode * 0.35 * Math.sin(w * 0.9);
+          naMaoDela(1, sacode * 0.35 * Math.sin(w * 0.9));
           de.copy(dela.g.position);
         } else {
           // vem para nós: a queda a sério (a gravidade), e um giro em volta do eixo que nos olha, entre o DOIS e o UM: nunca mostra o fundo dele
@@ -375,12 +378,13 @@ const final: Final = function* (cx, palco) {
   ];
 
   // o dado preso por baixo da palma dela, como na abertura; `k`: sai de trás da mureta
-  function naMaoDela(k: number) {
+  function naMaoDela(k: number, balanca = 0) {
     dela.g.visible = k > 0.05;
     ela.hand.updateWorldMatrix(true, false);
     dela.g.position.set(...SOB_A_PALMA(NA_MAO / 2));
     O.c.g.worldToLocal(ela.hand.localToWorld(dela.g.position));
-    dela.g.rotation.copy(GIRO_NA_MAO);
+    dela.g.rotation.set(GIRO_NA_MAO.x, 0, GIRO_NA_MAO.z + balanca);
+    dela.g.quaternion.premultiply(ela.hand.quaternion);
     dela.g.scale.setScalar(NA_MAO);
     pisca(dela, performance.now() / 1000, { by: -1, expr: 'curioso' }, 1.3);
   }

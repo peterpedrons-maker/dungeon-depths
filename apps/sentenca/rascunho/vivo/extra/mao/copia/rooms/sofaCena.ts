@@ -171,6 +171,7 @@ export function cenaSofa(kit: Kit, ctx: Ctx, C: SofaLugar) {
   let olho: THREE.Vector3 | null = null; // para onde vai o capuz (null = o jogador)
   let mao: THREE.Vector3 | null = null; // onde a mão direita toca a parede (null = no colo)
   let jeito: 'giz' | 'palma' | 'convida' = 'palma'; // o que ela faz lá: escreve, passa a manga (ou pousa), ou oferece o lugar
+  let ritmo = 4;
   let risca = 0;
   let presente = false;
   let foi = false;
@@ -716,7 +717,8 @@ export function cenaSofa(kit: Kit, ctx: Ctx, C: SofaLugar) {
       jeito = 'palma';
       HA.set(-0.18, 1.08, 0.35);
     }
-    H.lerp(HA, 1 - Math.exp(-dt * (mao ? 8 : 4)));
+    ritmo += ((mao ? 8 : 4) - ritmo) * (1 - Math.exp(-dt * 5)); // (parte devagar)
+    H.lerp(HA, 1 - Math.exp(-dt * ritmo));
     pose.holdAt = [H.x, H.y + (risca ? 0.012 * Math.sin(relogio * 21) * risca : 0), H.z];
     pose.cotovelo = COTOVELO_FORA;
     pose.giz = D.forma === 'giz';

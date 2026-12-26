@@ -12,7 +12,7 @@ import { progress } from '../../story/progress';
 import type { DieState, Room } from '../types';
 import type { Gesto, ScribePose } from '../scribe';
 import { makeScribeRig } from '../scribeRig';
-import { VIRA } from '../scribeMao';
+import { comPeso, VIRA } from '../scribeMao';
 import { DIE_FACES } from './constants';
 
 // o que o trecho usa do createScene (getters e setters lá no scene.ts)
@@ -228,8 +228,8 @@ export function createOpening(cx: OpeningCtx) {
       cx.topScribe.group.rotation.set(0, Math.PI, 0);
       // o dado: preso por baixo da palma, os dedos à volta (a âncora `hand` fica em cima dela). O alto dele encosta à palma; largado, a mão abre-se
       const comEle = !!cx.scribeDie?.visible;
-      const D: Gesto | undefined = S.pose.hold ? { forma: comEle ? 'dado' : 'larga', vira: VIRA.porCima, leva: comEle ? { p: [0, -0.083 - cx.DIE_IN_HAND / 2, 0.03], meio: cx.DIE_IN_HAND / 2 } : undefined } : undefined;
-      cx.topScribe.animate(dt, t, { ...S.pose, maos: { D }, press: cx.SCRIBE_AT.z - cx.RIM_OUT - 0.01 });
+      const D: Gesto | undefined = S.pose.hold ? { forma: comEle ? 'dado' : 'larga', vira: comPeso(VIRA.porCima, S.pose.hold), leva: comEle ? { p: [0, -0.083 - cx.DIE_IN_HAND / 2, 0.03], meio: cx.DIE_IN_HAND / 2 } : undefined } : undefined;
+      cx.topScribe.animate(dt, t, { ...S.pose, maos: { D }, cotovelo: [-1.2, 0.9, 0.1], press: cx.SCRIBE_AT.z - cx.RIM_OUT - 0.01, ledgeY: 0.8 });
       if (cx.scribeDie) cx.scribeDie.position.set(0, -0.083 - cx.DIE_IN_HAND / 2, 0.03);
       // (docs/som_escrivao.md) o tema dele, de quando o capuz começa a surgir até ele sumir atrás da mureta (a queda do dado é dentro disso: ele está lá em cima)
       if ((S.ph > 4 || S.t > 0.9) && !(S.ph === 9.2 && S.t > 2.2) && S.ph <= 9.2) cx.sfx.escrivao('longe');
@@ -334,7 +334,7 @@ export function createOpening(cx: OpeningCtx) {
         if (cx.scribeDie) cx.scribeDie.visible = true;
         // o dado tem um brilho fraco próprio ("Um dado… e ele brilha"): contra o céu, na mão escura dele, é o que se lê
         cx.talkGlow = 0.8 * THREE.MathUtils.smoothstep(S.t, 0, 1.2);
-        S.pose = { lean: 1.05, rest: 1, headPitch: 0.4, hold: 1, holdAt: HOLD_AT, grip: 1 };
+        S.pose = { lean: 1.05, rest: 1, headPitch: 0.4, hold: 0.02 + 0.98 * THREE.MathUtils.smoothstep(S.t, 0, 1.3), holdAt: HOLD_AT, grip: 1 };
         cx.topScribe!.hand.getWorldPosition(cx.scribeHand);
         headAt(cx.tmpV);
         aim.copy(cx.tmpV).lerp(cx.scribeHand, THREE.MathUtils.smoothstep(S.t, 0.3, 2.0) * 0.6);

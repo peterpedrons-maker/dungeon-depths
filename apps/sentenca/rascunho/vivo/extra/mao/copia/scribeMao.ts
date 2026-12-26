@@ -33,7 +33,7 @@ const POLEGAR = { a: 0.565, e: 0.008, g: 0.029, dir: V(0.7, 0.26, 0.66).normaliz
 const POL_W = V(-0.3, 0.42, -0.85).addScaledVector(POLEGAR.dir, -V(-0.3, 0.42, -0.85).dot(POLEGAR.dir)).normalize();
 
 // ══ AS FORMAS ══ (graus) cada dedo: a base, o meio, a ponta e o quanto abre para o lado do polegar; o polegar: vem à frente da palma, abre para o lado, e as duas dobras
-export type Forma = 'solta' | 'pousada' | 'palma' | 'giz' | 'aponta' | 'papel' | 'dado' | 'esfrega' | 'larga' | 'abraca' | 'gizGrosso' | 'punho';
+export type Forma = 'solta' | 'pousada' | 'palma' | 'giz' | 'aponta' | 'papel' | 'dado' | 'esfrega' | 'larga' | 'abraca' | 'gizGrosso' | 'punho' | 'plana';
 export interface Angulos {
   d: [number, number, number, number][];
   p: [number, number, number, number];
@@ -42,15 +42,17 @@ export const FORMAS: Record<Forma, Angulos> = {
   solta: { d: [[5, 15, 8, 13], [17, 25, 13, 3], [31, 38, 18, -8], [19, 28, 14, -22]], p: [10, 14, 8, 14] },
   pousada: { d: [[-6, 14, 8, 8], [-4, 16, 8, 1], [-4, 17, 9, -5], [-2, 16, 9, -14]], p: [-6, 14, 8, 6] },
   palma: { d: [[0, 9, 5, 9], [6, 13, 7, 2], [13, 18, 9, -5], [17, 20, 10, -15]], p: [4, 18, 4, 8] },
-  giz: { d: [[56, 38, 8, 1], [71, 34, 15, 2], [78, 64, 30, -3], [80, 74, 38, -8]], p: [65, 14, 0, 0] },
-  gizGrosso: { d: [[50, 30, 14, 1], [58, 62, 20, 3], [72, 70, 32, -3], [78, 78, 40, -8]], p: [60, 14, 0, 0] }, // (o giz dos finais, com 3 cm)
+  giz: { d: [[55, 36, 6, 1], [69, 32, 15, 2], [78, 64, 30, -3], [80, 74, 38, -8]], p: [65, 14, 0, 0] },
+  gizGrosso: { d: [[50, 28, 12, 1], [55, 62, 20, 3], [72, 70, 32, -3], [78, 78, 40, -8]], p: [60, 14, 0, 0] }, // (o giz dos finais, com 3 cm)
   aponta: { d: [[3, 5, 3, 2], [66, 84, 44, 0], [74, 90, 48, -2], [76, 88, 48, -6]], p: [50, -6, 30, 34] },
   papel: { d: [[34, 44, 14, 3], [44, 52, 20, 0], [52, 58, 26, -4], [56, 60, 28, -9]], p: [36, -2, 14, 10] },
   dado: { d: [[24, 26, 16, 12], [24, 30, 18, 2], [26, 30, 18, -8], [28, 28, 16, -19]], p: [26, 26, 10, 14] },
   esfrega: { d: [[4, 12, 7, 5], [6, 14, 8, 0], [8, 15, 8, -5], [10, 16, 9, -12]], p: [10, 6, 8, 10] },
   punho: { d: [[62, 78, 40, 1], [68, 84, 42, 0], [72, 86, 44, -2], [74, 86, 44, -5]], p: [52, 0, 28, 32] },
   larga: { d: [[-10, 10, 6, 14], [-5, 13, 7, 4], [-2, 16, 9, -7], [2, 18, 10, -20]], p: [0, 26, 2, 4] },
-  abraca: { d: [[-8, 6, 4, 9], [-6, 6, 4, 1], [-6, 6, 4, -7], [-6, 6, 4, -17]], p: [-30, 24, 0, 0] }, // (de onde ela fecha em volta do dado: o polegar por cima da aresta, para descer pelo lado)
+  abraca: { d: [[-8, 6, 4, 9], [-6, 6, 4, 1], [-6, 6, 4, -7], [-6, 6, 4, -17]], p: [-34, 24, 0, 0] },
+  plana: { d: [[-24, 0, 0, 8], [-24, 0, 0, 1], [-24, 0, 0, -5], [-24, 0, 0, -13]], p: [-42, 18, 0, 0] }, // (de onde ela desce sobre uma laje)
+ // (de onde ela fecha em volta do dado: o polegar por cima da aresta, para descer pelo lado)
 };
 // a pinça da forma `giz`: por onde ele passa entre as polpas dos três dedos (a, e, g, a contar do pulso) e para onde o bico aponta
 export const PINCA_G = { em: V(0.1183, 0.0702, 0.0411), bico: V(0.321, 0.894, -0.314).normalize() };
@@ -508,7 +510,8 @@ export class Dedos {
       const q = (pol ? alvo.p : alvo.d[i]).map((v) => v * G);
       let teto: number[] | null = null;
       if (o.tocam?.length) {
-        const ab = o.aberta ?? FORMAS.larga;
+        // (de onde fecham: em volta de uma haste, da mão larga; sobre um cubo ou uma laje, com o polegar para trás, fora dele)
+        const ab = o.aberta ?? ('caixa' in o.tocam[0] ? FORMAS.abraca : 'normal' in o.tocam[0] ? FORMAS.plana : FORMAS.larga);
         const de = (pol ? ab.p : ab.d[i]).map((v) => v * G);
         const ate = (pol ? FECHADA.p : FECHADA.d[i]).map((v) => v * G);
         if (!pol) ate[3] = de[3];
@@ -604,7 +607,7 @@ export class Pulso {
     out[2] = giro;
     return out;
   }
-  private A = [0, 0, 0];
+  readonly A = [0, 0, 0]; // (o que se pediu, antes dos limites)
   passo(dt: number, natural: [number, number, number], pede: Pede | null, o: { ja: boolean; direto?: boolean; tronco: THREE.Vector3; escala: number; yaw: number }) {
     (this.memo.dt = dt), (this.memo.yaw = o.yaw), (this.memo.novo = this.memo.novo || o.ja);
     _S.setFromMatrixPosition(this.braco.matrixWorld);
@@ -625,7 +628,7 @@ export class Pulso {
         const x = (v: number, m: number) => Math.max(0, Math.abs(v) - m * 0.88) ** 2;
         // (nem para dentro do corpo, nem acima do ombro)
         const d = Math.hypot(_p.x - o.tronco.x, _p.z - o.tronco.z);
-        const custo = k * (6 * x(db, PODE.dobra) + 9 * x(ld, PODE.lado) + 4 * x(gr, PODE.giro)) + 0.16 * f * f + 30 * Math.max(0, Math.min(perto, 0.3 * o.escala) - d) ** 2 + 3 * Math.max(0, _p.y - Math.max(_S.y, _E.y) - 0.02) ** 2;
+        const custo = k * (6 * x(db, PODE.dobra) + 9 * x(ld, PODE.lado) + 4 * x(gr, PODE.giro)) + 0.16 * f * f + (o.ja ? 0 : 0.35 * (f - this.cotovelo.x) ** 2) /* (sem trocar de ideia a cada quadro) */ + 30 * Math.max(0, Math.min(perto, 0.3 * o.escala) - d) ** 2 + 3 * Math.max(0, _p.y - Math.max(_S.y, _E.y) - 0.02) ** 2;
         if (custo < melhor) (melhor = custo), (fi = f);
       }
     }
@@ -657,9 +660,9 @@ export class Pulso {
       return m.x;
     };
     const w = o.direto ? 34 : 13;
-    const db = anda(this.dobra, alvo(0, PODE.dobra), w, 6);
-    const ld = anda(this.lado, alvo(1, PODE.lado), w, 4);
-    const gr = anda(this.giro, alvo(2, PODE.giro), w, 7);
+    const db = anda(this.dobra, alvo(0, PODE.dobra), w, 5.2);
+    const ld = anda(this.lado, alvo(1, PODE.lado), w, 3.6);
+    const gr = anda(this.giro, alvo(2, PODE.giro), w, 6);
     // ── a mão ── gira com o antebraço, e só depois dobra
     const base = (g: number, q: THREE.Quaternion) => {
       _x.copy(_p0).applyAxisAngle(_F, g * this.h.sinal);

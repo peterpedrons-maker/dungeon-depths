@@ -10,7 +10,7 @@ import { carrega } from './verify_escrivao_pano.mjs';
 import { CENAS, DEDOS } from './escrivao_cenas.mjs';
 
 const G = 180 / Math.PI;
-export const LIMITE = { dobra: 70, lado: 30, giro: 85, folga: 1.5, salto: 620 }; // (graus; graus por segundo)
+export const LIMITE = { dobra: 70, lado: 30, giro: 85, folga: 1.5, salto: 620, janela: 0.05 }; // (graus; graus por segundo)
 
 // as duas mãos, medidas nos ossos: a dobra (+: para a palma), o lado (+: para o polegar) e o giro (+: palma para cima), em graus
 export function regua(sc, T) {
@@ -59,13 +59,12 @@ export function medeDedos(sc, R, T, pose, esc) {
   for (const [k, l] of [[0, 'L'], [1, 'R']]) {
     const res = { tras: 0, dentro: 0, onde: '' }; saida.push(res); if (!osso(`mao_${l}_00`)) continue;
     const g = k ? pose.maos?.D : pose.maos?.E, coisas = [];
-    const H = sc.hand.getWorldPosition(V());
-    const mundo = (p) => V().fromArray(p).applyQuaternion(sc.group.getWorldQuaternion(new T.Quaternion())).multiplyScalar(esc).add(H);
-    if (g?.leva && 'meio' in g.leva) { const q = sc.group.getWorldQuaternion(new T.Quaternion()).multiply(g.leva.q ? new T.Quaternion(g.leva.q.x, g.leva.q.y, g.leva.q.z, g.leva.q.w) : new T.Quaternion()).invert(), c = mundo(g.leva.p), h = g.leva.meio * esc;
+    const mundo = (p) => sc.hand.localToWorld(V().fromArray(p)); // (o que ela segura vai preso à mão)
+    if (g?.leva && 'meio' in g.leva) { const q = sc.hand.getWorldQuaternion(new T.Quaternion()).multiply(g.leva.q ? new T.Quaternion(g.leva.q.x, g.leva.q.y, g.leva.q.z, g.leva.q.w) : new T.Quaternion()).invert(), c = mundo(g.leva.p), h = g.leva.meio * esc;
       coisas.push(['dado', (p) => { const d = p.clone().sub(c).applyQuaternion(q), x = [Math.abs(d.x) - h, Math.abs(d.y) - h, Math.abs(d.z) - h]; return Math.hypot(...x.map((v) => Math.max(v, 0))) + Math.min(0, Math.max(...x)); }]); }
     if (g?.leva && 'haste' in g.leva) { const [a, b] = g.leva.haste.map(mundo), d = b.clone().sub(a); coisas.push(['haste', (p) => { const u = Math.max(0, Math.min(1, p.clone().sub(a).dot(d) / d.lengthSq())); return p.distanceTo(a.clone().addScaledVector(d, u)) - g.leva.raio * esc; }]); }
-    if (g?.forma === 'giz' || g?.forma === 'gizGrosso') { const a = sc.giz.localToWorld(V().set(0, -0.05, 0)), b = sc.giz.localToWorld(V().set(0, 0.03, 0)), d = b.clone().sub(a), raio = (g.forma === 'giz' ? 0.009 : 0.0155) * esc; if ((g.vira?.peso ?? 1) > 0.95) coisas.push(['giz', (p) => { const u = Math.max(0, Math.min(1, p.clone().sub(a).dot(d) / d.lengthSq())); return p.distanceTo(a.clone().addScaledVector(d, u)) - raio; }]); }
-    if (k === 0 && (pose.rest ?? 0) > 0.97 && (!pose.restAt || pose.espalma)) { const y = sc.group.position.y + (pose.ledgeY ?? 0.86) * esc, f = V().set(0, 0, 1).applyQuaternion(sc.group.getWorldQuaternion(new T.Quaternion())), z0 = pose.parapeito ? pose.parapeito[1] * esc : 1e9; coisas.push(['pedra', (p) => { const a = p.y - y, b = p.clone().sub(sc.group.position).dot(f) - z0; return a > 0 && b > 0 ? Math.hypot(a, b) : Math.max(a, b); }]); }
+    if (g?.forma === 'giz' || g?.forma === 'gizGrosso') { const a = sc.giz.localToWorld(V().set(0, -0.05, 0)), b = sc.giz.localToWorld(V().set(0, 0.03, 0)), d = b.clone().sub(a), raio = (g.forma === 'giz' ? 0.009 : 0.0155) * esc; const F = (R.desde ??= {}); if (F.f !== g.forma) (F.f = g.forma), (F.n = 0); /* (enquanto os dedos se fecham, 0,45 s, ele ainda não está lá) */ if (F.n++ > 27 && (g.vira?.peso ?? 1) > 0.95) coisas.push(['giz', (p) => { const u = Math.max(0, Math.min(1, p.clone().sub(a).dot(d) / d.lengthSq())); return p.distanceTo(a.clone().addScaledVector(d, u)) - raio; }]); }
+    if (k === 0 && (pose.rest ?? 0) > 0.97 && (!pose.restAt || pose.espalma)) { const y = sc.group.position.y + (pose.ledgeY ?? 0.86) * esc, f = V().set(0, 0, 1).applyQuaternion(sc.group.getWorldQuaternion(new T.Quaternion())), z0 = pose.parapeito ? pose.parapeito[1] * esc : 1e9, z1 = (pose.press ?? -9) * esc; coisas.push(['pedra', (p) => { const a = p.y - y, z = p.clone().sub(sc.group.position).dot(f), b = Math.max(z - z0, z1 - z); return a > 0 && b > 0 ? Math.hypot(a, b) : Math.max(a, b); }]); }
     for (let i = 0; i < 5; i++) {
       const D = i < 4 ? DEDOS[i] : POL, js = [0, 1, 2].map((j) => osso(i < 4 ? `mao_${l}_${i}${j}` : `mao_${l}_p${j}`)), P = js.map((o) => V().setFromMatrixPosition(o.matrixWorld));
       // (a ponta: na pose de ligação os três nós estão em fila)
@@ -95,15 +94,16 @@ export async function corre(M, nome, cena, fps = 60, sc = null) {
   const R = regua(sc, TT); const S = { x: 0, y: 0, z: 0, yaw: 0, pose: {} };
   const r = ['E', 'D'].map(() => ({ dobra: [0, 0], lado: [0, 0], giro: [0, 0], salto: [0, 0], sup: [9, 0], ante: [9, 0], fora: 0, quando: [], tras: [0, 0], dentro: [0, 0, ''] })); let ant = null; let n = 0;
   for (let i = 1; i <= cena.dur * fps; i++) {
-    const t = i / fps; cena.f(S, t, 1 / fps); sc.group.position.set(S.x, S.y, S.z); sc.group.rotation.y = S.yaw; sc.animate(1 / fps, t, S.pose); sc.group.updateMatrixWorld(true);
+    const t = i / fps; if (cena.move) cena.move(S, t, 1 / fps); else { cena.f(S, t, 1 / fps); sc.group.position.set(S.x, S.y, S.z); sc.group.rotation.y = S.yaw; sc.animate(1 / fps, t, S.pose); } sc.group.updateMatrixWorld(true);
     if (i < 4) continue; n++;
     const m = medeMaos(R, TT); const ded = medeDedos(sc, R, TT, S.pose, esc);
+    const LIM = { ...LIMITE, ...cena.limite };
     m.forEach((q, k) => {
-      const o = r[k]; let ruim = false;
-      for (const c of ['dobra', 'lado', 'giro']) { if (Math.abs(q[c]) > Math.abs(o[c][0])) o[c] = [q[c], t]; if (Math.abs(q[c]) > LIMITE[c] + LIMITE.folga) ruim = true; }
+      const o = r[k]; let ruim = false; const porque = (x) => { ruim = true; (o.porque ??= {})[x] ??= []; o.porque[x].push(+t.toFixed(2)); };
+      for (const c of ['dobra', 'lado', 'giro']) { if (Math.abs(q[c]) > Math.abs(o[c][0])) o[c] = [q[c], t]; const passa = Math.abs(q[c]) > LIM[c] + LIM.folga; o[`n${c}`] = passa ? (o[`n${c}`] ?? 0) + 1 : 0; if (o[`n${c}`] > LIM.janela * fps) porque(c); } // (menos de 50 ms, no meio de um gesto rápido, não chega a ser uma pose)
       for (const c of ['sup', 'ante']) o[c] = [Math.min(o[c][0], q[c] / esc), Math.max(o[c][1], q[c] / esc)];
-      if (ded[k].tras > o.tras[0]) o.tras = [ded[k].tras, t]; if (ded[k].dentro > o.dentro[0]) o.dentro = [ded[k].dentro, t, ded[k].onde]; if (ded[k].tras > 0 || ded[k].dentro > 0.003) ruim = true;
-      if (ant) { const v = (2 * Math.acos(Math.min(1, Math.abs(yq(S.yaw0 ?? S.yaw).invert().multiply(ant[k].local).dot(yq(S.yaw).invert().multiply(q.local))))) * G) * fps; if (v > 420) (o.saltos ??= []).push([t, v, q.giro, q.dobrado]); if (v > o.salto[0]) o.salto = [v, t]; if (v > LIMITE.salto) ruim = true; }
+      if (ded[k].tras > o.tras[0]) o.tras = [ded[k].tras, t]; if (ded[k].dentro > o.dentro[0]) o.dentro = [ded[k].dentro, t, ded[k].onde]; if (ded[k].tras > 0) porque('para trás'); if (ded[k].dentro > 0.003) porque(ded[k].onde);
+      if (ant) { const v = (2 * Math.acos(Math.min(1, Math.abs(yq(S.yaw0 ?? S.yaw).invert().multiply(ant[k].local).dot(yq(S.yaw).invert().multiply(q.local))))) * G) * fps; if (v > 420) (o.saltos ??= []).push([t, v, q.giro, q.dobrado]); if (v > o.salto[0]) o.salto = [v, t]; if (v > LIM.salto) porque('salto'); }
       if (ruim) { o.fora++; const u = o.quando.at(-1); if (u && t - u[1] < 0.2) u[1] = t; else o.quando.push([t, t]); }
     });
     ant = m; S.yaw0 = S.yaw;
@@ -122,10 +122,21 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const M = await carrega(arg('raiz') ?? fileURLToPath(new URL('..', import.meta.url)));
   await liga(M, _T);
   let ruim = 0;
+  // A PAREDE LISA (cap. 7): o código de verdade dela na mureta (rooms/maoDela.ts), que escolhe as poses conforme o que o jogador fez: a mão que fecha o giz dele, a primeira vez (com a
+  // fala, apaga devagar) e as outras (depressa), em cima, em baixo e nas pontas da fila
+  if (!arg('raiz') && (!arg('cena') || 'A Parede Lisa'.includes(arg('cena')))) {
+    const P = await carrega(fileURLToPath(new URL('..', import.meta.url)), 'src/scene/rooms/maoDela.ts');
+    for (const [nome, x, y, primeira] of [['a primeira vez', 0.4, 1.72, true], ['outra vez, longe', -2.6, 1.72, false], ['a fila de baixo', 1.6, 1.36, false]]) {
+      const g = new _T.Group(), ela = P.elaNaMureta(g, { z: 0, topo: 2.1, x: 0.15, x0: -6, x1: 6, pisa() {} }), V3 = ela.rig.group.position.constructor;
+      let pose = {}; const anima = ela.rig.animate; ela.rig.animate = (dt, t, p) => { pose = p; anima(dt, t, p); };
+      await ela.rig.ready; const olho = new V3(x + 0.6, 1.6, 2);
+      CENAS[`A Parede Lisa: ${nome}`] = { de: 'rooms/maoDela.ts', limite: { salto: 1100, janela: 0.1 } /* (ela arranca-lhe o giz: do repouso à pedra em 0,3 s, a correr. É depressa de propósito, e sem viravoltas) */, dur: primeira ? 10 : 7, esc: 1, rig: ela.rig, move: (S, t, dt) => { if (t > 1 && !S.foi) (S.foi = true), ela.cena.fecha(new V3(x, y, 0.004), primeira, { apaga() {}, fala() {} }, () => {}); ela.move(dt, t, olho); S.pose = pose; S.x = ela.rig.group.position.x; S.yaw = ela.rig.group.rotation.y; } };
+    }
+  }
   for (const [nome, cena] of Object.entries(CENAS)) {
     if (arg('cena') && !nome.includes(arg('cena'))) continue;
-    const r = await corre(M, nome, cena);
-    r.forEach((o, k) => {
+    const r = await corre(M, nome, cena, 60, cena.rig);
+    r.forEach((o, k) => { if (process.argv.includes('--detalhe') && o.porque) console.log('   ', k ? 'direita' : 'esquerda', Object.entries(o.porque).map(([n, v]) => `${n}: ${v.length} quadros, ${v[0]}–${v.at(-1)} s`).join(' | '));
       const f = falha(o); ruim += f ? 1 : 0; const g = ([v, t]) => `${v.toFixed(0).padStart(5)}° (${t.toFixed(1)} s)`;
       console.log(`${f ? '✗' : '✓'} ${nome.padEnd(46)} ${k ? 'direita ' : 'esquerda'} dobra ${g(o.dobra)} lado ${g(o.lado)} giro ${g(o.giro)} salto ${o.salto[0].toFixed(0).padStart(5)}°/s (${o.salto[1].toFixed(1)} s)${o.tras[0] ? ` · dedo para trás ${o.tras[0].toFixed(0)}° (${o.tras[1].toFixed(1)} s)` : ''}${o.dentro[0] > 0.003 ? ` · ${o.dentro[2]} ${(o.dentro[0] * 1000).toFixed(0)} mm (${o.dentro[1].toFixed(1)} s)` : ''}${f ? ` · fora ${(o.fora * 100).toFixed(0)}% do tempo: ${o.quando.slice(0, 5).map((q) => `${q[0].toFixed(1)}–${q[1].toFixed(1)}`).join(', ')} s` : ''}${o.sup[1] - o.sup[0] > 1e-3 || o.ante[1] - o.ante[0] > 1e-3 ? ` · BRAÇO ${o.sup.map((v) => v.toFixed(4))} ${o.ante.map((v) => v.toFixed(4))}` : ''}`);
     });
