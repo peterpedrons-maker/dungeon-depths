@@ -201,7 +201,7 @@ const final: Final = function* (cx, palco) {
         dado.g.visible = t > 2.1;
         pisca(dado, t, { ey: -1, by: -1, expr: 'alegria' });
         q.t - q.dt < 3.8 && q.t >= 3.8 && q.som('pega');
-        P.c.cam(q, V(0.75 - 0.2 * q.u, 1.75, 3.5 - 0.35 * macio(q.u)), V(0.02, 3.36, -0.35), 36);
+        P.c.cam(q, V(0.75 - 0.2 * q.u, 1.75, 3.5 - 0.35 * macio(q.u)), V(0.02, MURETA + 0.26, -0.35), 36);
       },
     },
     {

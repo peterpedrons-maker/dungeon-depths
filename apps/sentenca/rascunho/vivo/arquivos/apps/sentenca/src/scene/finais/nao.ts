@@ -64,7 +64,7 @@ const final: Final = function* (_cx, palco) {
   const po = fazPo(520);
   P.c.g.add(po.p);
   const noAr: THREE.Object3D[] = []; // o que nela não é pano (os olhos, o halo): some antes
-  const luzDela = P.c.kit.light(-0.5, 6.4, 1.6, 0xfaf6ea, 0);
+  const luzDela = P.c.kit.light(-0.5, MURETA + 3.3, 1.6, 0xfaf6ea, 0);
   luzDela.range = 8;
   palco.acende([luzDela], P.c.g);
 
@@ -268,7 +268,7 @@ const final: Final = function* (_cx, palco) {
         vez(1, q.t > 5.5, () => q.som('manto'));
         poeEla(q, q.t);
         const s = macio(q.u);
-        P.c.cam(q, V(entre(0.85, 0.5, s), entre(1.8, 2.1, s), entre(3.4, 3.15, s)), V(0.1, entre(3.5, 3.7, s), -0.35), entre(36, 42, s));
+        P.c.cam(q, V(entre(0.85, 0.5, s), entre(1.8, 2.1, s), entre(3.4, 3.15, s)), V(0.1, entre(MURETA + 0.4, MURETA + 0.6, s), -0.35), entre(36, 42, s));
       },
     },
     {
@@ -317,7 +317,7 @@ const final: Final = function* (_cx, palco) {
         chave.rotation.set(entre(g, 0, fim) * (t > T0 ? 1 : 0), 0.7 + g * 0.22, entre(g * 0.4, 0, fim));
         vez(0, t > T1, () => q.som('chave'));
         const s = macio(passa(t, T0 + 0.1, T1 + 0.5));
-        P.c.cam(q, V(-0.12 + 0.1 * s, entre(1.75, 1.35, s), entre(3.35, 3.0, s)), V(0.15, entre(3.1, 0.05, s), entre(-0.1, 1.55, s)), 46);
+        P.c.cam(q, V(-0.12 + 0.1 * s, entre(1.75, 1.35, s), entre(3.35, 3.0, s)), V(0.15, entre(MURETA, 0.05, s), entre(-0.1, 1.55, s)), 46);
       },
     },
     {

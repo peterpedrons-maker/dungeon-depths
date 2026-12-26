@@ -4884,7 +4884,8 @@ export class Sfx {
     }
     const M = ESC_MODO[this.escModo];
     const abre = now < this.duckUntil ? 0.5 : this.amb.fala ? 0.55 : 1;
-    this.escVol(ESC_GAIN * M.v * abre * (this.amb.paused ? 0.6 : 1), abre < 1 ? 0.12 : 0.6);
+    const silencio = this.amb.chapter === 7 ? 0.48 : 1; // (na descida não há música nem quase som: o mesmo tema, mais longe ainda)
+    this.escVol(ESC_GAIN * M.v * silencio * abre * (this.amb.paused ? 0.6 : 1), abre < 1 ? 0.12 : 0.6);
     if (this.escIni + ESC_TRECHO < now - 1) this.escIni = now + 0.2 - ESC_TRECHO; // (a música esteve desligada: segue daqui)
     // (as notas são agendadas só 0,6 s à frente: quando ele some, quase nada fica por tocar)
     for (;;) {

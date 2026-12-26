@@ -46,7 +46,7 @@ export function lugar7(M: Mesa, key: string, v: number, pan: number) {
     case 'c7risca': {
       const d = Math.max(0.3, Math.min(1.2, +arg / 100));
       toque(M, 0.8 * v, 0, p, 1);
-      M.t('pro_giz', 0.24 * v, 0.8, 0.02, 0.35, p, 2300, 0.8, d);
+      M.t('pro_giz', 0.21 * v, 0.74, 0.02, 0.35, p, 1900, 0.8, d);
       toque(M, 1.1 * v, d + 0.02, p, 0, 0.35);
       return;
     }

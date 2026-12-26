@@ -31,7 +31,7 @@ for (const linha of process.argv.slice(2)) {
     await pg.goto('http://127.0.0.1:5346/?cap7=1&ir=paredelisa&titulo=0&intro=0&splash=0&lang=pt', { timeout: 180000 });
     await pg.waitForFunction(() => window.__mdd?.fimJa && window.__mdd.state?.(), null, { timeout: 300000 });
     if (o.quente === '1') await pg.waitForFunction(() => window.__mdd.progs().warm === 'done', null, { timeout: 600000 });
-    if (o.quente === '2') await pg.waitForFunction(() => window.__mdd.fimPreparo()?.acabou, null, { timeout: 600000 });
+    if (o.quente === '2') { let ok = false; for (let k = 0; k < 90 && !ok; k++) { await pg.waitForTimeout(8000); const e = await pg.evaluate(() => { const p = window.__mdd.fimPreparo(); window.__k = (window.__k ?? 0); return { w: window.__mdd.progs().warm, acabou: p?.acabou, onde: p?.onde, faz: p?.faz, ms: p?.ms, mode: window.__mdd.boot?.().mode, quadros: p?.quadros }; }); ok = !!e.acabou; if (k % 6 === 5 || ok) console.log('   espera', k * 8, JSON.stringify(e)); } }
     const base = await pg.evaluate(([id, l]) => { window.__lenta = l; window.__mdd.fimJa(id); return performance.now(); }, [o.id, !!o.lenta]);
     let ult = '', pulou = false, vazio = 0;
     const max = +(o.max ?? 200) * 1000; const t0 = Date.now();

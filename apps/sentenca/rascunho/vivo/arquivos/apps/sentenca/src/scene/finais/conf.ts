@@ -156,7 +156,7 @@ const final: Final = function* (_cx, palco) {
           P.giz.rotation.set(0, 0.2, Math.PI / 2);
         }
         vez(0, t > 2.68, () => q.som('giz'));
-        P.c.cam(q, V(0.7, 1.75 + 0.2 * macio(q.u), 3.4 - 0.45 * macio(q.u)), V(0.08, 3.46, -0.35), 34);
+        P.c.cam(q, V(0.7, 1.75 + 0.2 * macio(q.u), 3.4 - 0.45 * macio(q.u)), V(0.08, MURETA + 0.36, -0.35), 34);
       },
     },
     {

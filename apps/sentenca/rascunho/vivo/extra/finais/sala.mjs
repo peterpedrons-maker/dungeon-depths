@@ -29,8 +29,8 @@ try {
       console.log(JSON.stringify((await pg.evaluate(() => window.__c7parede())).lidas[0]));
     }
     await vai(0.05, 1.4, 2.7); await pg.evaluate(() => window.__mdd.tool('die')); 
-    if (id !== 'lancar') await pg.waitForFunction(() => window.__c7parede().halos.every((h) => h >= 0.99) && window.__mdd.fim(), null, { timeout: 300000 }).catch(() => console.log('não leu'));
-    await quadros(3);
+    if (id !== 'lancar') await pg.waitForFunction(() => window.__c7parede().halos.every((h) => h >= 0.99), null, { timeout: 300000 }).catch(() => console.log('não leu'));
+    await pg.addStyleTag({ content: 'body *:not(:has(canvas)):not(canvas) { visibility: hidden !important; }' });
     await pg.screenshot({ path: `sala_${id}.png`, timeout: 180000 });
     const t0 = Date.now(); let ult = '';
     while (id !== 'lancar' && Date.now() - t0 < 120000) { const e = await pg.evaluate(() => { const e = window.__mdd.fim(); return [e?.plano, e?.i, e?.t]; }); if (e[0] !== ult) console.log(((Date.now() - t0) / 1000).toFixed(1), (ult = e[0])); if (e[1] >= 0) break; await pg.waitForTimeout(100); }

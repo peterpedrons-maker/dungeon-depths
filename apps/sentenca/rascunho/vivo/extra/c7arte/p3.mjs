@@ -41,11 +41,12 @@ const V = {
   async le() { await p.evaluate(() => (window.__timeScale = 1)); await giz(false); await ate(() => window.__c7parede().fase === 'le'); await ate(() => { if (window.__c7parede().halos.filter((x) => x > 0.9).length >= 2) return ((window.__timeScale = 0.0001), true); }); await foto('le1'); await escala(1); await ate(() => { if (window.__c7parede().fase === 'cai') return ((window.__timeScale = 0.0001), true); }); await foto('le2'); await escala(1); await p.waitForTimeout(400); await ate(() => { if (window.__c7parede().halos[0] < 0.2) return ((window.__timeScale = 0.0001), true); }); await foto('cai'); await escala(1); await ate(() => window.__c7parede().fase === 'livre'); },
   async mao() {
     await giz(true); await risca(0, 'perg'); await ate(() => { if (window.__c7parede().fase === 'mao') return ((window.__timeScale = 0.0001), true); });
-    await poe(casa[0] - 0.05, -12.75, casa[0], casa[1] + 0.05, -14);
-    const quando = (process.env.TS || '0.4,1.6,3.95,4.7,5.35,5.7').split(',').map(Number);
-    let t = 0;
-    for (const T of quando) { await escala(1); await p.evaluate(([T]) => new Promise((ok) => { const r = () => (window.__arte7.estado().mao.t >= T || window.__arte7.estado().mao.t < 0 ? ((window.__timeScale = 0.0001), ok()) : requestAnimationFrame(r)); r(); }), [T]); await foto('mao' + String(T).replace('.', '_')); }
-    await poe(casa[0] - 0.9, -11.2, casa[0], 2.6, -14); await foto('maolonge'); await escala(1);
+    const jogo = () => poe(casa[0] - 0.15, -12.35, casa[0] + 0.12, casa[1] + 0.28, -14);
+    const quando = (process.env.TS || '0.4,0.8,1.2,2.6,3.95,4.7,5.35,5.8').split(',').map(Number); const lado = (process.env.LADO || '0.8,2.6,4.7,5.8').split(',').map(Number);
+    await jogo(); let tam = [];
+    for (const T of quando) { await escala(1); const r = await p.evaluate(([T]) => new Promise((ok) => { const L = []; const r = () => { const m = window.__arte7.estado().mao; L.push([m.braco, m.ante]); m.t >= T || m.t < 0 ? ((window.__timeScale = 0.0001), ok(L)) : requestAnimationFrame(r); }; r(); }), [T]); tam.push(...r); await foto('mao' + String(T).replace('.', '_')); if (lado.includes(T)) { await poe(casa[0] + 2.6, -13.15, casa[0] + 0.1, 2.05, -13.9, 0.35); await foto('lado' + String(T).replace('.', '_')); await jogo(); } }
+    const mm = (k) => [Math.min(...tam.map((x) => x[k])), Math.max(...tam.map((x) => x[k]))].map((v) => v.toFixed(5)).join('..'); console.log('COMPRIMENTOS em', tam.length, 'quadros: ombro-cotovelo', mm(0), 'cotovelo-punho', mm(1));
+    await poe(casa[0] - 0.9, -10.6, casa[0], 2.2, -14); await foto('maolonge'); await escala(1);
   },
   async segura() { await giz(true); await risca(0, 'perg'); await ate(() => { if (window.__arte7.estado().mao.t > 1.7) return ((window.__timeScale = 0.0001), true); }); await poe(casa[0] - 1.1, -11, casa[0], 2.5, -14); await foto('segura'); await poe(casa[0] - 0.5, -13, casa[0], casa[1], -14); await foto('segura2'); await poe(casa[0] + 0.7, -13.2, casa[0], casa[1] + 0.1, -14); await foto('segura3'); await escala(1); },
 };

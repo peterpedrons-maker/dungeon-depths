@@ -1,5 +1,5 @@
 // OS LUGARES DAS CENAS DOS FINAIS que mais de um final usa: a parede lisa com ela por cima, a sala do Juiz e o Poço. Cada um é uma `Cena` do palco (base.ts), com liberdade de câmera; as salas
-// de verdade não se mexem. As medidas da parede são as da sala 3 do capítulo 7 (rooms/c7parede.ts): o alto da mureta a 3,1 m, a luz do Poço pelas costas de quem lê.
+// de verdade não se mexem. As medidas da parede são as da sala 3 do capítulo 7 (rooms/c7parede.ts), a luz do Poço pelas costas de quem lê.
 import * as THREE from 'three';
 import { makeScribeRig } from '../scribeRig';
 import { smoothTexture } from '../rooms/cap7estilo';
@@ -7,6 +7,7 @@ import { bocaLisa7, concha7, mudos7, pedraLisa7 } from '../rooms/c7juizArte';
 import { makeJuizSet } from '../rooms/juiz';
 import { BEIRAL, beiralParede7, chaoGasto7, luzAlta7, pedraDaCasa, pedraParede7 } from '../rooms/c7paredeArte';
 import { CASA_F, CASA_S, PALAVRA_SIZE } from '../rooms/c4casaPontos';
+import { SALA as PAREDE } from '../rooms/c7parede';
 import { CASA7 } from '../paredeMedidas';
 import { LEX } from '../../story/lexicon';
 import { buildVestibulo } from '../rooms/vestibulo';
@@ -46,8 +47,9 @@ export function fazEla(c: Cena, o: { vento?: number; contraluz?: boolean; chave?
 }
 
 // ══ A PAREDE LISA ══ (0;0;0) é o pé da parede, no meio; a parede olha para +z e ela está em cima, atrás da mureta. A luz do Poço vem de +z, de longe
-export const MURETA = 3.1;
-export const FRASE_Y = 1.62;
+// (as alturas são as da SALA, rooms/c7parede.ts: mudando lá, os quatro finais seguem. Os planos medem-se a partir de MURETA)
+export const MURETA = PAREDE.mureta.y;
+export const FRASE_Y = (PAREDE as { frase?: { y: number } }).frase?.y ?? 1.62;
 export const LETRA = 0.36; // (as frases que se escrevem sozinhas; a de cima e a dele têm o tamanho das da sala)
 export { BEIRAL };
 export function* lugarParede(palco: Palco) {
@@ -103,8 +105,13 @@ const simbolos = (id: string): number => {
 };
 export function escreve(P: LugarParede, words: (string | null)[], x: number, y: number, z = 0.006) {
   const ins = P.c.kit.inscribe({ words, x, y, z, nx: 0, nz: 1, size: PALAVRA_SIZE * K, age: 0.1, seed: 7301, chalk: true });
-  for (const p of ins.panels) (p.mat.color.set(0), p.mat.emissive.copy(ACESA));
-  return ins;
+  // (a cor acesa não depende da luz do plano: a mesma escrita, em dourado, como na sala)
+  const luz = ins.panels.map((p) => {
+    const m = new THREE.MeshBasicMaterial({ map: p.mat.map, color: ACESA, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -10 });
+    p.mesh.material = m;
+    return m;
+  });
+  return { panels: ins.panels, luz };
 }
 export function casaDaParede(P: LugarParede, x: number, y: number, aro: boolean) {
   const lado = (2 * CASA_F + 0.06) * K;

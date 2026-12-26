@@ -1,30 +1,35 @@
-// A MÃO DELA NA PAREDE LISA (cap. 7, s3; docs/cap7/textos.md §4.4), o único toque dela no jogo. A mão, os dedos e a manga são os do corpo aprovado (public/models/escrivao.glb), tirados da
-// pose de ligação e postos aqui numa peça só, dobrada na CPU: a mão desce da mureta pela frente da parede, os dedos fecham-se no giz dele, o lado da mão apaga, e abrem-se um a um.
-// A manga pende do pulso ao braço dela, lá em cima, e só estica no pano liso, por cima das faixas douradas. Nada atravessa a pedra: o pano encosta e achata, a mão pára à flor dela.
+// ELA NA MURETA (cap. 7, s3; docs/cap7/textos.md §4.4), e o único toque dela no jogo. É o corpo aprovado inteiro (scribeRig.ts): corre até à casa, dobra a cintura sobre o beiral, o ombro direito
+// desce, e a mão chega à pedra porque a mureta está ao alcance do braço. Nada estica: o braço dobra-se no cotovelo, e o que não alcança, não alcança (a fila de baixo: o gesto basta).
 import * as THREE from 'three';
-import { panoDela, preloadScribeRig } from '../scribeRig';
+import { fazGiz } from '../finais/base';
+import { makeScribeRig } from '../scribeRig';
+import type { ScribePose } from '../scribe';
 import type { MaoDela } from './paredeCena';
+
+// ── AS MEDIDAS ── (tiradas do corpo: docs/cap7/arte.md). O alto da mureta vem da sala (c7parede.ts); dele saem o chão dela e o sítio dos pés
+export const CINTURA = 0.75; // (m) do chão dela ao alto da mureta
+export const RECUO = 0.33; // (m) do meio do corpo à face da parede
+export const BEIRAL = 0.05; // (m) o que a mureta sai da parede: fino, para o braço descer por fora dele
+const LADO = 0.42; // (m) debruçada, o corpo fica à direita do que a mão procura: vê-se a cara, o braço e a mão
+const ALCANCE = 1.4; // (m, do chão dele) o mais baixo a que o giz chega na mão dela
+const PASSO = { corre: 5.6, anda: 0.7 }; // (m/s)
+const PEGA = { a: 0.652, e: 0.044 }; // onde o giz passa, dentro do punho (ao longo do braço e para a palma, na pose de ligação); o pulso está a 0,535
+const PULSO = 0.535;
+const GIZ = new THREE.Vector3(0.8, -0.16, 0.58).normalize(); // do bico (na pedra) para fora
+const LONGO = 0.2;
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const passa = THREE.MathUtils.smoothstep;
 const lim = THREE.MathUtils.clamp;
-// o eixo do braço direito na pose de ligação (o `extras.braco` do modelo): D = do ombro à mão, E1 = para onde olha a palma, E2 = o lado do mindinho
-const O = V(-0.28246, 1.3212, 0.01604);
-const D = V(-0.7513, -0.65914, -0.03294);
-const E1 = V(-0.02476, -0.02173, 0.99946);
-const E2 = V(-0.65949, 0.75171, 0);
-const NO = 0.672; // os nós dos dedos, ao longo do braço; a dobra do meio; o pulso
-const MEIO = 0.722;
-const PULSO = 0.54;
-const PEGA = { a: 0.652, e: 0.044 }; // onde o giz passa, dentro do punho
-const GIZ = V(0.8, -0.16, 0.58).normalize(); // do bico (na pedra) para fora
-const LONGO = 0.2;
+const mix = THREE.MathUtils.lerp;
 
-export interface LugarDaMao {
-  z: number; // a face da pedra
+export interface LugarDela {
+  z: number; // a face da parede lisa
   topo: number; // o alto da mureta
-  manga(out: THREE.Vector3): THREE.Vector3; // onde a manga some, no braço dela (local da sala)
-  chama(x: number | null): void; // ela vai para cima da casa (null: volta a olhar para ele)
+  x: number; // onde ela espera
+  x0: number;
+  x1: number;
+  pisa(p: THREE.Vector3): void; // um pé no chão, a correr
 }
 
 function texturaMancha() {
@@ -51,372 +56,287 @@ function texturaMancha() {
   return t;
 }
 
-interface Ponto {
-  a: number;
-  e: number;
-  f: number;
-  dedo: number; // -1 = a palma e o pulso; 0..3 = os dedos, do indicador ao mindinho; 4 = o polegar; 5 = a manga
-  na: number;
-  ne: number;
-  nf: number;
-}
-
-export function maoDela(grupo: THREE.Group, L: LugarDaMao): MaoDela & { visivel(): boolean; temGiz(): boolean; estado(): unknown } {
-  const g = new THREE.Group();
-  g.name = 'mao-dela';
-  g.visible = false;
-  g.userData.noCollide = g.userData.noPlan = true;
-  grupo.add(g);
-  const P: Ponto[] = [];
-  let pos: THREE.BufferAttribute | null = null;
-  let nor: THREE.BufferAttribute | null = null;
-  void preloadScribeRig().then((glb) => {
-    const m = glb?.scene.getObjectByName('Escrivao') as THREE.SkinnedMesh | undefined;
-    if (!m?.isSkinnedMesh) return;
-    glb!.scene.updateMatrixWorld(true);
-    m.skeleton.update();
-    const geo = m.geometry;
-    const pano = (geo.attributes._pano ?? geo.attributes._PANO) as THREE.BufferAttribute;
-    const cam = (geo.attributes._camada ?? geo.attributes._CAMADA) as THREE.BufferAttribute;
-    const uv = geo.attributes.uv as THREE.BufferAttribute;
-    const n0 = geo.attributes.normal as THREE.BufferAttribute;
-    const ix = geo.index!;
-    const v = V();
-    const w = V();
-    const nm = new THREE.Matrix3().getNormalMatrix(m.matrixWorld);
-    const inv = glb!.scene.matrixWorld.clone().invert();
-    const loc: [number, number, number][] = [];
-    for (let i = 0; i < cam.count; i++) {
-      m.getVertexPosition(i, v).applyMatrix4(m.matrixWorld).applyMatrix4(inv).sub(O);
-      loc.push([v.dot(D), v.dot(E1), v.dot(E2)]);
-    }
-    const daMao = (i: number) => Math.abs(cam.getX(i) + 4) < 0.1 && pano.getX(i) < 0.5 && loc[i][0] > 0.42 && loc[i][0] < 0.85 && Math.abs(loc[i][2]) < 0.2;
-    const daManga = (i: number) => Math.round(pano.getX(i)) === 6 && Math.abs(cam.getX(i) - 3.5) > 0.1;
-    const uvs: number[] = [];
-    // (os dedos do modelo são peças soltas: a de cada um sai de onde ele está, de lado)
-    const qual = (a: number, e: number, f: number) => {
-      if (f < -0.07 || (f < -0.045 && a < 0.65 && a > 0.56 && e > 0.001)) return 4;
-      if (a < NO - 0.002) return -1;
-      return f < -0.0275 ? 0 : f < -0.0005 ? 1 : f < 0.0295 ? 2 : 3;
-    };
-    for (let t = 0; t < ix.count; t += 3) {
-      const tri = [ix.getX(t), ix.getX(t + 1), ix.getX(t + 2)];
-      const mao = tri.every(daMao);
-      if (!mao && !tri.every(daManga)) continue;
-      const meio = [0, 1, 2].map((k) => (loc[tri[0]][k] + loc[tri[1]][k] + loc[tri[2]][k]) / 3);
-      const dedo = mao ? qual(meio[0], meio[1], meio[2]) : 5;
-      for (const i of tri) {
-        w.fromBufferAttribute(n0, i).applyMatrix3(nm).normalize();
-        P.push({ a: loc[i][0], e: loc[i][1], f: loc[i][2], dedo, na: w.dot(D), ne: w.dot(E1), nf: w.dot(E2) });
-        uvs.push(uv.getX(i), uv.getY(i));
-      }
-    }
-    const ge = new THREE.BufferGeometry();
-    pos = new THREE.BufferAttribute(new Float32Array(P.length * 3), 3).setUsage(THREE.DynamicDrawUsage);
-    nor = new THREE.BufferAttribute(new Float32Array(P.length * 3), 3).setUsage(THREE.DynamicDrawUsage);
-    ge.setAttribute('position', pos);
-    ge.setAttribute('normal', nor);
-    ge.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-    // (a luva é o que há de mais escuro nela, e aqui é o que se tem de ver: o mesmo desenho, com mais luz)
-    const pele = (luz: number, propria: number) => {
-      const mt = panoDela(((m.material as THREE.MeshStandardMaterial).map ?? null) as THREE.Texture | null);
-      mt.color.setScalar(luz);
-      mt.emissiveIntensity = propria;
-      return mt;
-    };
-    for (let a = 0; a < P.length; ) {
-      let b = a;
-      while (b < P.length && (P[b].dedo === 5) === (P[a].dedo === 5)) b++;
-      ge.addGroup(a, b - a, P[a].dedo === 5 ? 1 : 0);
-      a = b;
-    }
-    const me = new THREE.Mesh(ge, [pele(3.6, 1.7), pele(2.1, 0.7)]);
-    me.frustumCulled = false;
-    me.castShadow = me.receiveShadow = true;
-    me.userData.noCollide = me.userData.noPlan = true;
-    g.add(me);
-  });
+export function elaNaMureta(grupo: THREE.Group, L: LugarDela) {
+  const PISO = L.topo - CINTURA;
+  const r = makeScribeRig({ fog: false, dedos: true });
+  r.setKey?.(true);
+  r.group.position.set(L.x, PISO, L.z - RECUO);
+  grupo.add(r.group);
+  const semCaixa = (o: THREE.Object3D) => ((o.userData.noCollide = o.userData.noPlan = true), o);
+  // o giz dela: na mão, parado; quando a mão desce, fica pousado na mureta, e espera
+  const giz = semCaixa(fazGiz());
+  grupo.add(giz);
   // o giz dele, na mão dela
-  const giz = new THREE.Group();
+  const dele = new THREE.Group();
   {
-    const peca = (r: number, a: number, b: number, cor: number, luz: number) => {
-      const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, b - a, 8).translate(0, (a + b) / 2, 0), new THREE.MeshLambertMaterial({ color: cor, emissive: luz }));
+    const peca = (raio: number, a: number, b: number, cor: number, luz: number) => {
+      const m = semCaixa(new THREE.Mesh(new THREE.CylinderGeometry(raio, raio, b - a, 8).translate(0, (a + b) / 2, 0), new THREE.MeshLambertMaterial({ color: cor, emissive: luz })));
       m.castShadow = true;
-      m.userData.noCollide = m.userData.noPlan = true;
-      giz.add(m);
+      dele.add(m);
     };
     peca(0.018, 0, LONGO, 0xf2f4ff, 0x8c909c);
     peca(0.021, LONGO * 0.68, LONGO * 0.92, 0xa02840, 0x3a0c18); // (a tira dele)
+    dele.visible = false;
+    grupo.add(dele);
   }
   // a mancha clara que fica na pedra onde ela esfregou
-  const mancha = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.34), new THREE.MeshBasicMaterial({ map: texturaMancha(), color: 0xd4dae6, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -5 }));
-  mancha.userData.noCollide = mancha.userData.noPlan = mancha.userData.noShadow = true;
+  const mancha = semCaixa(new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.42), new THREE.MeshBasicMaterial({ map: texturaMancha(), color: 0xd4dae6, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }))) as THREE.Mesh;
+  mancha.userData.noShadow = true;
   mancha.visible = false;
   mancha.renderOrder = 3;
   grupo.add(mancha);
-  giz.quaternion.setFromUnitVectors(V(0, 1, 0), GIZ);
-  g.add(giz);
 
-  // ── a pose ── o punho (onde o giz passa) em `c`; `rola` = o lado da mão virado para a pedra; `dedos` 0 = abertos, 1 = fechados; `toca` = quanto a mão encosta
-  const c = V();
-  const cv = V();
-  const alvo = V();
-  const dedos = [0, 0, 0, 0, 0];
-  let rola = 0;
-  let toca = 0;
-  const bal = V(); // (o atraso da boca da manga)
-  const bv = V();
-  const ant = V();
-  const d = V();
-  const e = V();
-  const f = V();
-  const T = V();
-  const W = V();
-  const C1 = V();
+  // ── os ossos e os pontos da mão dela (para ela parar à flor da pedra, e para a prova) ──
+  let pele: THREE.SkinnedMesh | null = null;
+  const osso: Record<string, THREE.Bone> = {};
+  const daMao: number[] = [];
+  void r.ready.then((ok) => {
+    if (!ok) return;
+    r.group.traverse((o) => {
+      const m = o as THREE.SkinnedMesh;
+      if (m.isSkinnedMesh && m.name !== 'Chave') pele ??= m;
+    });
+    if (!pele) return;
+    const ossos = pele.skeleton.bones;
+    for (const n of ['RightArm', 'RightForeArm', 'RightHand']) osso[n] = ossos.find((b) => b.name.endsWith(n))!;
+    const si = pele.geometry.attributes.skinIndex;
+    for (let i = 0; i < si.count; i++) {
+      let b: THREE.Object3D | null = ossos[si.getX(i)];
+      while (b && b !== osso.RightHand) b = b.parent;
+      if (b) daMao.push(i);
+    }
+  });
+
+  // ── a pose ──
+  const c = V(); // onde o giz passa no punho
+  const d = V(); // os dedos
+  const e = V(); // a palma
+  const pulso = V();
+  const lado = V();
   const q = V();
-  const tg = V();
-  const u1 = V();
-  const u2 = V();
+  const q2 = V();
   const quat = new THREE.Quaternion();
-  const poe = () => {
-    if (!pos || !nor) return;
-    d.set(-0.12, -0.95, -0.28).normalize();
-    e.set(0, 0, -1).addScaledVector(d, d.z).normalize();
-    f.crossVectors(d, e).multiplyScalar(-1); // (o mindinho para a esquerda de quem olha)
-    quat.setFromAxisAngle(d, rola);
-    e.applyQuaternion(quat);
-    f.applyQuaternion(quat);
-    // a mão: os dedos dobram nos nós e no meio
-    let fundo = 9;
-    const p = pos.array as Float32Array;
-    const nn = nor.array as Float32Array;
-    for (let i = 0; i < P.length; i++) {
-      const k = P[i];
-      if (k.dedo === 5) continue;
-      let { a, e: y, f: z, na, ne, nf } = k;
-      if (k.dedo >= 0 && k.dedo < 4) {
-        const x = dedos[k.dedo];
-        const giro = (ang: number, a0: number, e0: number) => {
-          const [co, si] = [Math.cos(ang), Math.sin(ang)];
-          [a, y] = [a0 + (a - a0) * co - (y - e0) * si, e0 + (a - a0) * si + (y - e0) * co];
-          [na, ne] = [na * co - ne * si, na * si + ne * co];
-        };
-        if (a > MEIO - 0.004) giro(0.12 + 1.36 * x, MEIO, 0);
-        giro(0.1 + 0.98 * x, NO, 0);
-      } else if (k.dedo === 4) {
-        // o polegar vem por cima do giz, para o meio da mão
-        const x = dedos[4];
-        const ang = 0.75 * x;
-        const [co, si] = [Math.cos(ang), Math.sin(ang)];
-        const [a0, f0] = [0.572, -0.055];
-        [y, z] = [y + (z - f0) * -si * 0.7 + 0.012 * x, f0 + (z - f0) * co];
-        a = a0 + (a - a0) * (1 - 0.12 * x);
-        [ne, nf] = [ne * co - nf * si, ne * si + nf * co];
-      }
-      const o = i * 3;
-      a -= PEGA.a;
-      y -= PEGA.e;
-      p[o] = c.x + d.x * a + e.x * y + f.x * z;
-      p[o + 1] = c.y + d.y * a + e.y * y + f.y * z;
-      p[o + 2] = c.z + d.z * a + e.z * y + f.z * z;
-      nn[o] = d.x * na + e.x * ne + f.x * nf;
-      nn[o + 1] = d.y * na + e.y * ne + f.y * nf;
-      nn[o + 2] = d.z * na + e.z * ne + f.z * nf;
-      if (p[o + 2] < fundo) fundo = p[o + 2];
-    }
-    // à flor da pedra: nunca por dentro, e encostada quando é para encostar
-    const falta = face + 0.004 - fundo;
-    const dz = falta > 0 ? falta : falta * toca;
-    for (let i = 0; i < P.length; i++) if (P[i].dedo !== 5) p[i * 3 + 2] += dz;
-    c.z += dz;
-    // a manga: do pulso, na direção do braço, até ao braço dela
-    W.copy(c).addScaledVector(d, PULSO - PEGA.a - 0.055).addScaledVector(e, -PEGA.e);
-    L.manga(T);
-    C1.copy(W).addScaledVector(d, -Math.max(0.25, 0.45 * W.distanceTo(T)));
-    for (let i = 0; i < P.length; i++) {
-      const k = P[i];
-      if (k.dedo !== 5) continue;
-      // (até 0,35 do ombro o pano é liso: é ele que estica; dali à boca vai com o antebraço)
-      const s = k.a < 0.35 ? 1 - ((k.a - 0.17) / 0.18) * (1 - 0.17 / Math.max(0.4, W.distanceTo(T))) : (0.17 / Math.max(0.4, W.distanceTo(T))) * (1 - (k.a - 0.35) / (0.53 - 0.35));
-      const t = lim(s, 0, 1);
-      const m = 1 - t;
-      q.set(0, 0, 0).addScaledVector(W, m * m).addScaledVector(C1, 2 * m * t).addScaledVector(T, t * t);
-      tg.copy(W).sub(C1).multiplyScalar(m).addScaledVector(u1.copy(C1).sub(T), t).normalize();
-      u1.copy(e).addScaledVector(tg, -e.dot(tg)).normalize();
-      u2.crossVectors(tg, u1).multiplyScalar(-1);
-      const boca = lim((k.a - 0.3) / 0.23, 0, 1);
-      const r = (k.a < 0.35 ? 0.62 : 0.72) * (1 - 0.25 * t);
-      const o = i * 3;
-      p[o] = q.x + (u1.x * k.e + u2.x * k.f) * r + bal.x * boca;
-      p[o + 1] = q.y + (u1.y * k.e + u2.y * k.f) * r + bal.y * boca * 0.4;
-      p[o + 2] = q.z + (u1.z * k.e + u2.z * k.f) * r + bal.z * boca;
-      // (o pano encosta e achata; por cima da moldura da casa e do beiral da mureta, por fora deles)
-      const min = L.z + 0.1 + 0.02 * boca + 0.09 * lim((p[o + 1] - L.topo + 0.5) / 0.2, 0, 1);
-      if (p[o + 2] < min) p[o + 2] = min + 0.06 * (p[o + 2] - min);
-      nn[o] = tg.x * k.na + u1.x * k.ne + u2.x * k.nf;
-      nn[o + 1] = tg.y * k.na + u1.y * k.ne + u2.y * k.nf;
-      nn[o + 2] = tg.z * k.na + u1.z * k.ne + u2.z * k.nf;
-    }
-    pos.needsUpdate = nor.needsUpdate = true;
+  const casa = V(); // o bico do giz dele, na pedra
+  let face = L.z;
+  let longe = false; // (a casa está abaixo do alcance dela)
+  let chama: number | null = null; // ela vai para lá
+  let desce = 0; // 0 = de pé, a olhar; 1 = debruçada
+  let braco = 0; // 0 = a mão em descanso; 1 = a mão na pedra
+  let paira = 0; // 1 = a mão à espera, por cima da casa
+  let rola = 0;
+  let afasta = 0; // (o que falta à mão para não entrar na pedra)
+  const dedos = [0, 0, 0, 0, 0];
+  const mao = V(); // para onde o punho vai, a partir da casa
+  let q0: null | { t: number; vem: number; fechou: number; limpa: number; abre: number; dur: number; falou: boolean; o: { apaga(u: number): void; fala(): void }; fim: () => void } = null;
+  let espera = 0;
+  let vai0 = 0; // (o segundo em que o corpo tem de chegar)
+  let pisa = 0;
+  let vel = 0;
+  const aponta = (p: THREE.Vector3) => {
+    casa.copy(p);
+    longe = p.y < ALCANCE;
+    casa.y = Math.max(p.y, ALCANCE);
+    face = p.z - 0.003;
+    chama = p.x;
   };
-
-  // ── a cena ──
-  let q0: null | { t: number; vem: number; fechou: number; limpa: number; abre: number; dur: number; falou: boolean; p: THREE.Vector3; o: { apaga(u: number): void; fala(): void }; fim: () => void } = null;
-  let espera = 0; // (s) já vinha a caminho, e ele ainda não acabou de escrever
-  let some = 0; // a subir
-  let fora = true;
-  const casa = V();
-  let face = L.z; // (a pedra em que a mão toca: a da casa sai um dedo da parede)
-  const alto = (x: number) => alvo.set(x, L.topo + 0.25, L.z + 0.3);
-  const nasce = (x: number) => {
-    if (!fora) return;
-    fora = false;
-    c.copy(alto(x));
-    ant.copy(c);
-    cv.set(0, 0, 0);
-    bal.set(0, 0, 0);
-    bv.set(0, 0, 0);
-    dedos.fill(0.18);
-    rola = toca = 0;
-    g.visible = true;
+  const volta = () => {
+    chama = null;
+    espera = 0;
   };
-  // o punho com o bico do giz em `p`
-  const punho = (p: THREE.Vector3, out: THREE.Vector3) => out.copy(p).setZ(face + 0.004).addScaledVector(GIZ, 0.1);
-  const vai = (k: number, dt: number) => {
-    // (uma mola sem ressalto: parte e chega macio)
-    const w = k;
-    u1.copy(c).sub(alvo);
-    u2.copy(cv).addScaledVector(u1, w).multiplyScalar(dt);
-    const ex = Math.exp(-w * dt);
-    cv.addScaledVector(u2, -w).multiplyScalar(ex);
-    c.copy(alvo).add(u1.add(u2).multiplyScalar(ex));
-  };
-  return {
-    visivel: () => g.visible,
-    temGiz: () => !!q0 && q0.t > q0.vem * 0.8 && q0.t < q0.abre + 0.3,
-    estado: () => ({ t: q0?.t ?? -1, c: c.toArray().map((x) => +x.toFixed(3)), visivel: g.visible, pontos: P.length, dedos: dedos.map((x) => +x.toFixed(2)) }),
+  const cena: MaoDela = {
     vem(p) {
-      casa.copy(p);
-      face = p.z - 0.003;
-      nasce(p.x);
-      L.chama(p.x);
+      if (q0) return;
+      aponta(p);
       espera = 6;
-      some = 0;
     },
     volta() {
-      if (!q0 && !fora) {
-        espera = 0;
-        some = Math.max(some, 1e-3);
-        L.chama(null);
-      }
+      if (!q0) volta();
     },
     fecha(p, primeira, o, fim) {
-      casa.copy(p);
-      face = p.z - 0.003;
+      aponta(p);
       mancha.visible = false;
-      nasce(p.x);
-      L.chama(p.x);
-      some = espera = 0;
-      q0 = primeira
-        ? { t: 0, vem: 0.7, fechou: 1, limpa: 3.6, abre: 5, dur: 6, falou: false, p: p.clone(), o, fim }
-        : { t: 0, vem: 0.12, fechou: 0.3, limpa: 1.1, abre: 2.5, dur: 3, falou: true, p: p.clone(), o, fim };
+      espera = 0;
+      vai0 = 0.75;
+      q0 = primeira ? { t: 0, vem: 0.7, fechou: 1, limpa: 3.6, abre: 5, dur: 6, falou: false, o, fim } : { t: 0, vem: 0.12, fechou: 0.3, limpa: 1.1, abre: 2.5, dur: 3, falou: true, o, fim };
     },
-    update(dt) {
-      if (fora || dt <= 0) return;
-      let k = 9;
-      let quer = 0.18;
-      if (q0) {
-        const Q = q0;
-        Q.t += dt;
-        const t = Q.t;
-        if (!Q.falou && t > Q.fechou + 0.4) {
-          Q.falou = true;
-          Q.o.fala();
-        }
-        const u = lim((t - Q.limpa) / (Q.abre - Q.limpa), 0, 1);
-        Q.o.apaga(u);
-        if (u > 0) {
-          mancha.visible = true;
-          mancha.position.set(casa.x - 0.13, casa.y - 0.07, face + 0.002);
-          (mancha.material as THREE.MeshBasicMaterial).opacity = 0.34 * u;
-        }
-        punho(Q.p, alvo);
-        k = t < Q.vem ? 8 / Q.vem : 26;
-        const segura = passa(t, Q.vem, Q.fechou);
-        quer = 0.18 + 0.82 * segura;
-        rola = 0;
-        toca = 0;
-        if (u > 0 && u < 1) {
-          // o lado da mão: os dois pontos, da esquerda para a direita; e o risco, outra vez da esquerda para a direita
-          const s = 0.13;
-          const [a, b] = u < 0.45 ? [u / 0.45, 0] : [(u - 0.45) / 0.55, 1];
-          const vem = passa(u, 0, 0.07);
-          alvo.x += vem * (-2 * s - 0.1 + a * (2 * s + 0.12));
-          alvo.y += b ? -s * passa(a, 0, 0.16) - s * 0.55 * passa(a, 0.1, 0.3) : 0;
-          rola = -1.05 * vem;
-          toca = vem;
-          k = 30;
-        } else if (u >= 1) {
-          // abre os dedos um a um, e sobe
-          const w = lim((t - Q.abre) / (Q.dur - Q.abre), 0, 1);
-          rola = -1.05 * (1 - passa(w, 0, 0.3));
-          for (let i = 0; i < 4; i++) dedos[3 - i] = Math.min(dedos[3 - i], 1 - 0.95 * passa(w, 0.05 + i * 0.13, 0.22 + i * 0.13));
-          dedos[4] = Math.min(dedos[4], 1 - 0.95 * passa(w, 0.5, 0.65));
-          quer = -1;
-          alvo.x -= 0.13;
-          alvo.y -= 0.13;
-          alvo.z += 0.1 * passa(w, 0.35, 0.8);
-          if (w > 0.7) alvo.lerp(u1.set(casa.x, L.topo + 0.25, L.z + 0.32), passa(w, 0.7, 1));
-          k = 12;
-        }
-        if (t > Q.dur) {
-          q0 = null;
-          some = 1e-3;
-          L.chama(null);
-          Q.fim();
-        }
-      } else if (some > 0) {
-        some += dt;
-        alto(casa.x);
-        quer = 0.1;
-        rola *= Math.exp(-6 * dt);
-        toca = 0;
-        k = 5;
-        if (some > 1.3) {
-          fora = true;
-          g.visible = false;
-          return;
-        }
-      } else {
-        // a caminho: por cima da casa, à espera do segundo ponto
-        espera -= dt;
-        punho(casa, alvo);
-        alvo.y += 0.3;
-        alvo.z += 0.07;
-        k = 6;
-        if (espera <= 0) {
-          some = 1e-3;
-          L.chama(null);
-        }
-      }
-      if (quer >= 0) for (let i = 0; i < 5; i++) dedos[i] += (quer - dedos[i]) * (1 - Math.exp(-18 * dt));
-      giz.visible = !!q0 && q0.t > q0.vem * 0.8 && q0.t < q0.abre + 0.3;
-      vai(k, dt);
-      // (a boca da manga atrasa-se e balança)
-      u1.copy(c).sub(ant).divideScalar(dt).clampLength(0, 5);
-      ant.copy(c);
-      const h = Math.min(dt, 0.04);
-      bv.addScaledVector(u1, -2.2 * h * 6).addScaledVector(bal, -120 * h).multiplyScalar(Math.exp(-9 * h));
-      bal.addScaledVector(bv, h).clampLength(0, 0.14);
-      poe();
-      giz.position.copy(c).addScaledVector(GIZ, -0.1);
-    },
+    update() {},
     para() {
       q0 = null;
-      some = espera = 0;
-      fora = true;
-      g.visible = mancha.visible = false;
-      L.chama(null);
+      volta();
+      desce = braco = paira = rola = 0;
+      dele.visible = mancha.visible = false;
     },
+  };
+  const segura = () => !!q0 && !longe && q0.t > q0.vem * 0.8 && q0.t < q0.abre + 0.3;
+
+  // `olho` = os olhos de quem está na sala (local)
+  function move(dt: number, t: number, olho: THREE.Vector3) {
+    const P = r.group.position;
+    mao.set(0, 0, 0);
+    let quer = 0.2;
+    let gira = 0;
+    let ritmo = 9;
+    let u = 0;
+    let solta = 0;
+    if (q0) {
+      const Q = q0;
+      Q.t += dt;
+      const s = Q.t;
+      if (!Q.falou && s > Q.fechou + 0.4) {
+        Q.falou = true;
+        Q.o.fala();
+      }
+      u = lim((s - Q.limpa) / (Q.abre - Q.limpa), 0, 1);
+      Q.o.apaga(u);
+      if (u > 0 && !longe) {
+        mancha.visible = true;
+        mancha.position.set(casa.x - 0.17, casa.y - 0.09, face + 0.002);
+        (mancha.material as THREE.MeshBasicMaterial).opacity = 0.34 * u;
+      }
+      quer = 0.2 + 0.8 * passa(s, Q.vem, Q.fechou);
+      if (u > 0 && u < 1) {
+        // o lado da mão: os dois pontos, da esquerda para a direita; e o risco, outra vez da esquerda para a direita
+        const [a, b] = u < 0.45 ? [u / 0.45, 0] : [(u - 0.45) / 0.55, 1];
+        const vem = passa(u, 0, 0.08);
+        const largo = longe ? 0.2 : 0.34;
+        // (entre uma e outra a mão volta à esquerda, em arco)
+        const x = b ? (a < 0.22 ? 1 - passa(a, 0, 0.22) : passa(a, 0.22, 1)) : passa(a, 0.12, 1);
+        mao.x = vem * (-largo + x * largo);
+        mao.y = b ? -0.17 * passa(a, 0, 0.22) : 0;
+        mao.z = b ? 0.05 * Math.sin(Math.PI * lim(a / 0.22, 0, 1)) : 0;
+        gira = -1.05 * vem;
+      } else if (u >= 1) {
+        // abre os dedos um a um, e sobe
+        const w = lim((s - Q.abre) / (Q.dur - Q.abre), 0, 1);
+        solta = w;
+        mao.set(0, -0.17, 0.1 * passa(w, 0.35, 0.8));
+        gira = -1.05 * (1 - passa(w, 0, 0.3));
+        for (let i = 0; i < 4; i++) dedos[3 - i] = Math.min(dedos[3 - i], 1 - 0.95 * passa(w, 0.05 + i * 0.13, 0.22 + i * 0.13));
+        dedos[4] = Math.min(dedos[4], 1 - 0.95 * passa(w, 0.5, 0.65));
+        quer = -1;
+      }
+      ritmo = 30;
+      if (s > Q.dur) {
+        q0 = null;
+        volta();
+        Q.fim();
+      }
+    } else if (chama !== null && (espera -= dt) <= 0) volta();
+    if (quer >= 0) for (let i = 0; i < 5; i++) dedos[i] += (quer - dedos[i]) * (1 - Math.exp(-18 * dt));
+    rola += (gira - rola) * (1 - Math.exp(-ritmo * dt));
+
+    // ── o corpo, ao longo da mureta: corre até à casa, e volta devagar ──
+    // (junto à ponta da mureta não há lugar à direita: põe-se por cima)
+    const alvoX = chama === null ? L.x : lim(chama + LADO + 0.45 * mao.x, L.x0 + 0.65, L.x1 - 0.65);
+    const falta = alvoX - P.x;
+    const passoMax = chama === null ? (braco > 0.05 ? 0 : PASSO.anda) : PASSO.corre;
+    const pede = q0 && vai0 > 0 ? Math.max(Math.abs(falta) * 6, (1.5 * Math.abs(falta)) / Math.max(0.12, vai0)) : Math.abs(falta) * 6;
+    vai0 -= dt;
+    vel = Math.sign(falta) * Math.min(passoMax, pede);
+    P.x += Math.abs(vel * dt) > Math.abs(falta) ? falta : vel * dt;
+    if (chama !== null && Math.abs(vel) > 1.2) {
+      if ((pisa -= Math.abs(vel) * dt) <= 0) (pisa = 0.62), L.pisa(P);
+    } else pisa = 0;
+
+    // ── a dobra e a mão ──
+    const perto = chama === null ? 0 : 1 - passa(Math.abs(falta), 0.25, 1.1);
+    const sobe = solta > 0.7;
+    desce += ((sobe ? 0.75 : perto) - desce) * (1 - Math.exp(-dt * (chama !== null ? 11 : 4.2)));
+    braco += ((sobe ? 0.35 : perto > 0.35 ? 1 : 0) - braco) * (1 - Math.exp(-dt * (chama !== null ? (sobe ? 7 : 13) : 5)));
+    paira += ((q0 ? 0 : 1) - paira) * (1 - Math.exp(-dt * (q0 ? 22 : 6)));
+    const k = lim((1.79 - (casa.y + mao.y)) / 0.17, 0, 2.3);
+    d.set(-0.35, -0.9, -0.2).normalize();
+    e.set(0, 0, -1).addScaledVector(d, d.z).normalize();
+    e.applyQuaternion(quat.setFromAxisAngle(d, rola));
+    lado.copy(GIZ).applyQuaternion(quat);
+    c.copy(casa).setZ(face + 0.004).addScaledVector(GIZ, LONGO / 2).add(mao);
+    c.y += 0.16 * paira;
+    c.z += 0.07 * paira;
+    pulso.copy(c).addScaledVector(d, PULSO - PEGA.a).addScaledVector(e, -PEGA.e);
+    pulso.z += afasta;
+    // (do descanso à pedra a mão passa por cima do beiral e por fora dele)
+    const b = passa(braco, 0, 1);
+    q.set(P.x - 0.2, PISO + 0.98, P.z + 0.42);
+    q2.set(mix(q.x, pulso.x, 0.6), L.topo + 0.22, L.z + 0.34);
+    pulso.multiplyScalar(b * b).addScaledVector(q, (1 - b) * (1 - b)).addScaledVector(q2, 2 * b * (1 - b));
+    // os olhos dela: nele; debruçada, na mão
+    q.set(olho.x - P.x, olho.y - (P.y + mix(1.62, 1.1, desce)), olho.z - P.z);
+    const yaw = lim(Math.atan2(q.x, q.z), -0.9, 0.9);
+    const baixo = lim(-Math.atan2(q.y, Math.hypot(q.x, q.z)), -0.3, 1.15);
+    const giro = 0.35 * yaw * (1 - desce);
+    r.group.rotation.y = giro;
+    r.group.updateMatrixWorld(true);
+    const dir = (v: THREE.Vector3): [number, number, number] => [v.x * Math.cos(giro) - v.z * Math.sin(giro), v.y, v.x * Math.sin(giro) + v.z * Math.cos(giro)];
+    pulso.sub(P);
+    const pose: ScribePose = {
+      walk: Math.abs(vel) > 0.25 ? Math.abs(vel) * (1 - desce) : 0,
+      lean: 0.35 + 0.61 * desce,
+      curva: desce * 0.35 * k,
+      tomba: desce * (0.55 + 0.17 * k),
+      headYaw: mix(0.65 * yaw, -0.25, desce),
+      headPitch: mix(baixo - 0.2, -0.3, desce),
+      rest: Math.abs(vel) > 1.2 ? 0 : 1,
+      restAt: [mix(0.24, 0.44, desce), CINTURA + 0.055, mix(0.27, 0.2, desce)], // (a outra mão, no alto da mureta, segura o peso)
+      ledgeY: CINTURA,
+      press: RECUO - 0.17,
+      parapeito: [CINTURA, RECUO + BEIRAL],
+      hold: 1,
+      holdAt: dir(pulso),
+      cotovelo: [-0.55, 0.85, 1.2],
+      punho: { dedos: dir(d), palma: dir(e), peso: passa(b, 0.25, 0.8) },
+      cadaDedo: dedos.map((x, i) => mix(i === 4 ? 0.75 : 0.85, x, passa(b, 0.1, 0.4))),
+      direto: true,
+    };
+    r.animate(Math.max(1e-4, dt), t, pose);
+
+    // ── à flor da pedra ── a mão nunca entra nela; a esfregar, encosta
+    if (pele && osso.RightHand && b > 0.3) {
+      r.group.updateWorldMatrix(true, true);
+      let fundo = 9;
+      for (const i of daMao) {
+        pele.getVertexPosition(i, q).applyMatrix4(pele.matrixWorld);
+        grupo.worldToLocal(q);
+        // (a moldura da casa sai mais da parede do que o meio dela)
+        const f = Math.abs(q.x - (casa.x - 0.17)) > 0.27 || q.y > casa.y + 0.13 ? 0.035 : 0;
+        fundo = Math.min(fundo, q.z - f);
+      }
+      const erro = face + 0.006 - fundo;
+      afasta = lim(afasta + (erro > 0 ? erro : gira !== 0 ? 0.35 * erro : -Math.min(afasta, 0.2 * dt)), -0.05, 0.12);
+    } else afasta = 0;
+
+    // ── os dois gizes ──
+    dele.visible = segura();
+    if (dele.visible && osso.RightHand) {
+      // (vai no punho de verdade, não onde ele devia estar)
+      grupo.worldToLocal(osso.RightHand.getWorldPosition(q)).addScaledVector(d, PEGA.a - PULSO).addScaledVector(e, PEGA.e);
+      dele.position.copy(q).addScaledVector(lado, -LONGO / 2);
+      dele.quaternion.setFromUnitVectors(q2.set(0, 1, 0), lado);
+    }
+    r.hand.updateWorldMatrix(true, false);
+    q.copy(grupo.worldToLocal(r.hand.getWorldPosition(q2)));
+    q.x -= 0.02;
+    q.y += 0.05;
+    q.z += 0.07;
+    const pousa = passa(Math.max(desce, chama !== null ? Math.min(1, Math.abs(vel)) : 0), 0.05, 0.3);
+    if (pousa <= 0) pousado.set(q.x, L.topo + 0.015, L.z - 0.09);
+    giz.position.copy(q).lerp(pousado, pousa);
+    giz.rotation.set(mix(0.5, 0, pousa), 0.3 * pousa, mix(0.45, Math.PI / 2, pousa));
+  }
+  const pousado = V(L.x - 0.2, L.topo + 0.015, L.z - 0.09);
+
+  const mede = () => {
+    if (!osso.RightHand) return null;
+    const [a, b, m] = ['RightArm', 'RightForeArm', 'RightHand'].map((n) => grupo.worldToLocal(osso[n].getWorldPosition(V())));
+    return { ombro: a.toArray(), cotovelo: b.toArray(), punho: m.toArray(), braco: a.distanceTo(b), ante: b.distanceTo(m), falta: m.distanceTo(pulso.clone().add(r.group.position)) };
+  };
+  return {
+    rig: r,
+    cena,
+    move,
+    mostra: (v: boolean) => (r.group.visible = giz.visible = v),
+    mexe: () => braco > 0.02 || chama !== null, // ela faz alguma coisa (a sombra dela tem de ir atrás)
+    temGiz: segura,
+    mede,
+    estado: () => ({ ...mede(), t: q0?.t ?? -1, x: +r.group.position.x.toFixed(3), desce: +desce.toFixed(2), mao: +braco.toFixed(2), afasta: +afasta.toFixed(3), dedos: dedos.map((x) => +x.toFixed(2)), longe }),
   };
 }

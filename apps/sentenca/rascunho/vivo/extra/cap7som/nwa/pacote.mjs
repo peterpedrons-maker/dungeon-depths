@@ -3141,12 +3141,22 @@ function lugar7(M, key, v, pan) {
       M.n("blown_bottle", 50, 0, 0.05 * v, { fadeIn: 1.4, hold: 0.6, fadeOut: 1.9, verb: 1, pan: p });
       M.s("gust", 0.05 * v, 0.6, 0.2, 1, p, 700, 0, 0, true);
       return;
-    // O Contador: a mão de cinco riscos passa pela cabeça, e os pontos somem. Pano na pedra, e o giz que cai
-    case "c7apaga":
-      passa(M, 1.15 * v, 0, p, 2600, 0.92);
-      M.m("erase", 0.1 * v, 0.7, p, { delay: 0.05, off: 0.05, dur: 0.8, hp: 300, lp: 2400, sala: 0.3 });
-      if (arg === "0") po(M, 0.8 * v, 0.35, 0.8, p, 5);
+    // O Contador risca-se na parede quando ele entra: um risco a cada 0,035 s (contador.ts, `risca`), o giz numa corrida só, e o ponto da cabeça
+    case "c7risca": {
+      const d = Math.max(0.3, Math.min(1.2, +arg / 100));
+      toque(M, 0.8 * v, 0, p, 1);
+      M.t("pro_giz", 0.21 * v, 0.74, 0.02, 0.35, p, 1900, 0.8, d);
+      toque(M, 1.1 * v, d + 0.02, p, 0, 0.35);
       return;
+    }
+    // e no fim a mão de cinco riscos passa pela cabeça, para lá e para cá, duas vezes; na segunda passada (0) os pontos somem; a última (1) leva o que ficou. Pano na pedra, e o giz que cai
+    case "c7apaga": {
+      const fim = arg === "1";
+      passa(M, (arg === "2" ? 0.85 : 1.15) * v, 0, p, 2600, arg === "2" ? 1.45 : fim ? 1 : 1.3);
+      M.m("erase", (arg === "2" ? 0.07 : 0.1) * v, arg === "2" ? 0.76 : 0.7, p, { off: 0.05, dur: fim ? 0.8 : 0.42, hp: 300, lp: 2400, sala: 0.3 });
+      if (arg === "0") po(M, 0.8 * v, 0.2, 0.9, p, 5);
+      return;
+    }
     // A CASA LEMBRA-SE DE SI: em cada trecho da ida, uma vez, a mecânica que era daquele capítulo, de muito longe, como numa lembrança. No sexto, nada
     case "c7lembra": {
       const L = (n, vol, r, o = {}) => M.m(n, vol * v, r, p, { hp: 160, lp: 1500, echo: 0.6, sala: 0.5, ...o });
@@ -3157,19 +3167,19 @@ function lugar7(M, key, v, pan) {
       else if (arg === "5") L("c5_polida", 0.24, 0.75, { off: 0.4, dur: 1.5, lp: 1100 });
       return;
     }
-    // A PEDRA SOLTA-SE: um bloco de cada vez. No começo da volta ainda é pedra que larga a parede; no fim já é só o símbolo que acende, um toque de giz. `arg` = 0 a 9, quanto já se desfez
+    // A PEDRA SOLTA-SE, um bloco atrás do outro, sem parar enquanto ele desce: a JUNTA acorda (o símbolo na face: um toque de giz), e meio segundo depois o bloco larga a parede, sem cair
+    // (só o corpo de uma pedra grande que se mexe, e uns grãos). `arg` = 0 a 9, quão longe: a galeria começa a desfazer-se no fundo e vem ao encontro dele
     case "c7bloco": {
-      const u = +arg / 9;
+      const longe = +arg / 9;
       const k = blocos++ % 4;
-      const pedra = 1 - u;
-      if (pedra > 0.1) {
-        M.s(k % 2 ? "step_stair_r" : "step_stair_l", 0.2 * pedra * v, [0.62, 0.7, 0.56, 0.66][k], 0, 0.35 + 0.2 * u, p, 900);
-        M.s(k % 2 ? "step_rubble_l" : "step_rubble_r", 0.09 * pedra * v, 1.2 + 0.9 * u, 0.07, 0.35, p, 2600);
-      }
-      toque(M, (0.25 + 0.95 * u) * v, 0.18, p, k, 0.2, 2300);
+      const lp = 1 - 0.6 * longe;
+      const f = v * (1 - 0.62 * longe) * [1, 0.62, 0.84, 0.55][k];
+      toque(M, 0.55 * f, 0, p, k, 0.25 + 0.5 * longe, 2500 * lp);
+      M.s(k % 2 ? "step_stair_r" : "step_stair_l", 0.27 * f, [0.62, 0.7, 0.56, 0.66][k], 0.5, 0.35 + 0.45 * longe, p, 1e3 * lp);
+      if (longe < 0.7) M.s(k % 2 ? "step_rubble_l" : "step_rubble_r", 0.1 * f, [1.3, 1.6, 1.45, 1.75][k], 0.58, 0.35, p, 2600 * lp);
       return;
     }
-    // AS OITO COISAS: cada uma soa ao que é, uma última vez e já de longe; desfaz-se em pó; e a palavra dela fica, em três toques de giz (1,5 s, com o desenho)
+    // AS OITO COISAS: cada uma soa ao que é, uma última vez e já de longe; desfaz-se em pó; e a palavra dela fica, em três toques de giz (1,2 s, com o desenho)
     case "c7coisa": {
       const s = (n, vol, r, lp, off = 0, dur = 0, verb = 0.4) => M.s(n, vol * v, r, 0, verb, p, lp, off, dur);
       if (arg === "porta") s("creak", 0.2, 0.85, 1500);
@@ -3180,8 +3190,8 @@ function lugar7(M, key, v, pan) {
       else if (arg === "pedra") s("c4_pedra", 0.3, 0.85, 1500);
       else if (arg === "prender") s("c5_correntes", 0.26, 0.86, 2200, 1.8, 0.9);
       else if (arg === "lei") s("c4_pedra", 0.34, 0.6, 1e3), M.s("put1", 0.2 * v, 0.55, 0.12, 0.4, p, 900);
-      po(M, 1.1 * v, 0.35, 0.95, p, 6);
-      for (let i = 0; i < 3; i++) toque(M, 0.75 * v, 0.95 + 0.17 * i, p, i);
+      po(M, 1.1 * v, 0.15, 0.8, p, 6);
+      for (let i = 0; i < 3; i++) toque(M, 0.75 * v, 0.62 + 0.2 * i, p, i);
       return;
     }
     // ══ S2, «CADEIRA CATIVA» ══ as sete linhas. O giz que corre quando cada uma entra e quando segue; a voz, enquanto ela para diante da cadeira
@@ -3217,6 +3227,14 @@ function lugar7(M, key, v, pan) {
     case "c7luz":
       M.s("gust", 0.09 * v, 0.55, 0, 1, 0, 520, 0, 0, true);
       return;
+    case "c7corta":
+      M.corta(4);
+      return;
+    case "c7cadeira":
+      M.s("gust", 0.12 * v, 0.46, 0, 0.9, p, 420, 0, 0, true);
+      M.m("gust", 0.05 * v, 0.62, p, { delay: 0.25, off: 0, dur: 3.4, hp: 220, lp: 900, sala: 0.7 });
+      po(M, 0.6 * v, 1.3, 2.2, p, 5);
+      return;
     // ══ S3, «DE CARA PARA A PAREDE» ══
     case "c7traco":
       toque(M, 0.9 * v, 0, p, 0, 0.12);
@@ -3232,21 +3250,30 @@ function lugar7(M, key, v, pan) {
       po(M, 0.9 * v, 0.2, 1.9, p, 6);
       return;
     // A MANGA DELA. É a única vez no jogo que ela tem pressa: o pano desce depressa; a mão fecha-se no giz dele, e tudo se cala; apaga com o lado da mão, os pontos e depois o risco; os
-    // dedos abrem-se um a um; a mão sobe. (Os tempos são os da cena: rooms/paredeCena.ts, `maoProvisoria`)
+    // dedos abrem-se um a um; a mão sobe. (Os tempos são os dela: rooms/maoDela.ts, `fecha`)
     case "c7manga":
       M.t("c4_pano", 0.26 * v, 1.3, 0, 0.25, p, 2600, C4_AT.tunica[0], 0.62);
       return;
+    case "c7mangaVai":
+      M.t("c4_pano", 0.12 * v, 0.95, 0, 0.3, p, 1800, C4_AT.tunica[0], 0.8);
+      return;
+    case "c7corre":
+      M.s(arg === "r" ? "step_stone_r" : "step_stone_l", 0.17 * v, arg === "r" ? 1.2 : 1.14, 0, 0.4, p, 1500);
+      M.s("c5_gente", 0.1 * v, 1.05, 0.01, 0.3, p, 1300, arg === "r" ? 0.22 : 0, 0.18);
+      return;
     case "c7mao": {
-      const [fecha, apaga, abre] = arg === "1" ? [1, 3.6, 5.05] : [0.3, 1.1, 2.4];
-      M.abre(abre + 1);
-      if (arg === "1") M.t("c4_pano", 0.34 * v, 1.25, 0.25, 0.25, p, 2800, C4_AT.tunica[0], 0.68);
+      const [fecha, apaga, abre, dedo, sobe] = arg === "1" ? [1, 3.6, 5.08, 0.13, 5.7] : [0.3, 1.1, 2.54, 0.065, 2.85];
+      M.abre(sobe + 1);
+      M.corta(apaga - fecha, fecha);
+      if (arg === "1") M.t("c4_pano", 0.34 * v, 1.25, 0.02, 0.25, p, 2800, C4_AT.tunica[0], 0.7);
       M.s("catch", 0.4 * v, 0.66, fecha - 0.05, 0.12, p, 1500);
       M.s("chalk1", 0.2 * v, 0.62, fecha - 0.03, 0.12, p, 1900, 0.3, 0.09);
       passa(M, 1.1 * v, apaga, p);
-      passa(M, 0.9 * v, apaga + 0.66, p);
+      passa(M, 0.9 * v, apaga + 0.63, p);
       po(M, 0.8 * v, apaga + 0.4, 1, p, 5);
-      for (let i = 0; i < 4; i++) M.s("catch", (0.07 - 0.01 * i) * v, 0.9 + 0.05 * i, abre + 0.13 * i, 0.12, p, 1500);
-      M.t("c4_pano", 0.15 * v, 0.95, abre + 0.5, 0.3, p, 1900, C4_AT.tunica[0], 0.8);
+      for (let i = 0; i < 4; i++) M.s("catch", (0.07 - 0.01 * i) * v, 0.9 + 0.05 * i, abre + dedo * i, 0.12, p, 1500);
+      M.s("catch", 0.05 * v, 0.8, abre + 3.6 * dedo, 0.12, p, 1300);
+      M.t("c4_pano", 0.15 * v, 0.95, sobe, 0.3, p, 1900, C4_AT.tunica[0], 0.8);
       return;
     }
   }
@@ -6373,6 +6400,8 @@ var Sfx = class {
   // pé esquerdo / direito (alternam sempre na mesma ordem)
   duckUntil = 0;
   // até quando o ambiente fica mais baixo (uma porta, um erro)
+  corte = [0, 0];
+  // (cap. 7) de quando a quando o ar do lugar se CALA de vez, em seco
   lastStep = 0;
   // giz
   scratchNext = 0;
@@ -8307,7 +8336,12 @@ var Sfx = class {
       m: (n, vol, rate, pan, o) => this.memory(n, vol, rate, pan, o),
       n: (inst, midi, delay, vol, o) => void this.note(inst, midi, this.ac.currentTime + delay, vol, { ...o, toMusic: false }),
       musica: (d, h, rel) => this.duckMusic(d, h, rel),
-      abre: (secs) => void (this.duckUntil = Math.max(this.duckUntil, this.ac.currentTime + secs))
+      abre: (secs) => void (this.duckUntil = Math.max(this.duckUntil, this.ac.currentTime + secs)),
+      corta: (secs, delay = 0) => {
+        const t = this.ac.currentTime + delay;
+        this.corte = [t, t + secs];
+        this.paramAt = 0;
+      }
     };
     M.now = this.ac.currentTime;
     return M;
@@ -10779,7 +10813,8 @@ var Sfx = class {
   ambientTick(dt, now) {
     const a = this.f7 ? this.f7.ar : this.amb;
     const on = this.mode !== 2 && this.loaded > 0;
-    const duck = (a.paused ? 0.45 : 1) * (now < this.duckUntil ? 0.5 : 1);
+    const mudo = now > this.corte[0] - 0.1 && now < this.corte[1];
+    const duck = mudo ? 0 : (a.paused ? 0.45 : 1) * (now < this.duckUntil ? 0.5 : 1);
     const resting = this.mode === 0 && this.musicScene === "game" && (this.gm.st === "rest" || this.gm.st === "fade" && this.gm.faded);
     this.ambBoost += ((resting ? 1.33 : 1) - this.ambBoost) * Math.min(1, dt * 0.25);
     const boost = this.ambBoost;
@@ -10810,7 +10845,7 @@ var Sfx = class {
       const wm = this.windMod;
       if (this.windG) this.windG.gain.setTargetAtTime(on ? 0.38 * Math.pow(w, 1.3) * duck * boost * wm * vw : 0, now, 0.25);
       if (this.windLP) this.windLP.frequency.setTargetAtTime((350 + 4200 * w * w) * (0.8 + 0.3 * wm), now, 0.3);
-      if (this.toneG) this.toneG.gain.setTargetAtTime(on ? (0.06 + 0.05 * this.sizeLevel + 0.08 * w) * duck * (1 + (boost - 1) * 0.7) * (0.85 + 0.15 * wm) * this.qTone * vw : 0, now, 0.4);
+      if (this.toneG) this.toneG.gain.setTargetAtTime(on ? (0.06 + 0.05 * this.sizeLevel + 0.08 * w) * duck * (1 + (boost - 1) * 0.7) * (0.85 + 0.15 * wm) * this.qTone * vw : 0, mudo ? Math.max(now, this.corte[0]) : now, mudo ? 0.02 : 0.4);
       this.setSpace(this.sizeLevel);
       const amb = (1 + (boost - 1) * 0.7) * (a.paused ? 0.45 : 1) * vw;
       this.spaceLP?.frequency.setTargetAtTime(vs ? vs.lp : Q3.verbLP, now, 0.8);
@@ -10828,7 +10863,7 @@ var Sfx = class {
       this.aguaTick(now);
       this.trilhaTick(now);
       this.entaoTick(now);
-      this.c4Fontes(now, amb, on);
+      this.c4Fontes(now, amb, on && !mudo);
       const fl2 = this.fireLevel;
       if (this.fireG) this.fireG.gain.setTargetAtTime(this.mode === 2 ? 0 : fl2 * 0.95 * duck * Math.sqrt(boost), now, 0.1);
       if (this.fireLP) this.fireLP.frequency.setTargetAtTime(900 + 6e3 * fl2 * fl2, now, 0.15);
@@ -10986,7 +11021,8 @@ var Sfx = class {
     }
     const M = ESC_MODO[this.escModo];
     const abre = now < this.duckUntil ? 0.5 : this.amb.fala ? 0.55 : 1;
-    this.escVol(ESC_GAIN * M.v * abre * (this.amb.paused ? 0.6 : 1), abre < 1 ? 0.12 : 0.6);
+    const silencio = this.amb.chapter === 7 ? 0.48 : 1;
+    this.escVol(ESC_GAIN * M.v * silencio * abre * (this.amb.paused ? 0.6 : 1), abre < 1 ? 0.12 : 0.6);
     if (this.escIni + ESC_TRECHO < now - 1) this.escIni = now + 0.2 - ESC_TRECHO;
     for (; ; ) {
       while (this.escK < this.escNotas.length && this.escIni + this.escNotas[this.escK].t < now + 0.6) {
@@ -26459,6 +26495,7 @@ var PALETTE_LEMBRA = [
   "#463e60",
   "#7c729c"
 ];
+var PALETTE_BRASEIRO = [...PALETTE_LEMBRA.filter((c) => !["#141b2a", "#263350", "#42557a", "#7088ac"].includes(c)), "#2e2350", "#3a2d66", "#6a559c"];
 function glyphSeq(words) {
   const out = [];
   words.forEach((w, i) => {
@@ -26696,10 +26733,17 @@ var C7_CREDITOS = [
   T("A quem deixou os seus sons para qualquer um usar, obrigado.", "To everyone who left their sounds for anyone to use, thank you.", "A quienes dejaron sus sonidos para que cualquiera los use, gracias.")
 ];
 
-// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/rooms/c7som.ts
+// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/rooms/c7escrita.ts
+init_define_import_meta_env();
 var ss = MathUtils.smoothstep;
+var brancoEm = (d) => Math.pow(1 - ss(d, 21, 37), 1.5);
+
+// ../../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/rooms/c7som.ts
+var ss2 = MathUtils.smoothstep;
 var lerp2 = MathUtils.lerp;
 var CAMPOS = ["windTone", "air", "trickle", "trickleNear", "dripBase", "dripFar", "bigDrips", "verbLP", "sizeK", "nearK", "caverna"];
+var BRANCO_CHEIO = 2.2;
+var fundoEm = (d, antes) => lerp2(antes, BRANCO_CHEIO, brancoEm(d));
 var TRECHOS = 6;
 var FATIAS = 24;
 function arDaDescida(ctx, S, onde) {
@@ -26717,9 +26761,12 @@ function arDaDescida(ctx, S, onde) {
     return q;
   });
   const PATAMAR = { ...ida[0], windTone: 0.8, sizeK: 1 };
+  const LZ = S.luz.p[1];
   const volta = Array.from({ length: FATIAS + 1 }, (_, i) => {
     const u = i / FATIAS;
-    return { windTone: lerp2(0.25, 1.15, u), sizeK: lerp2(0.8, 0.1, ss(u, 0.05, 0.85)), nearK: lerp2(1, 0.12, ss(u, 0.05, 0.85)), verbLP: lerp2(4200, 2200, u), caverna: 0, giz: ss(u, 0.08, 0.85) };
+    const m = u * LW;
+    const some = ss2(m, 1, 16);
+    return { windTone: fundoEm(LZ - (S.volta.z0 + m), lerp2(0.25, 0.8, u)), sizeK: lerp2(0.8, 0.1, some), nearK: lerp2(1, 0.12, some), verbLP: lerp2(4200, 2200, u), caverna: 0, giz: ss2(m, 11, 19) };
   });
   const naVolta = (z) => Math.max(0, Math.min(1, (z - S.volta.z0) / LW));
   return {
@@ -26738,12 +26785,13 @@ function arDaDescida(ctx, S, onde) {
 }
 function somDaDescida(ctx, S, onde, piso, coisas) {
   const LT = (S.ida.z0 - S.ida.z1) / TRECHOS;
-  const LW = S.volta.z1 - S.volta.z0;
   const V = new Vector3();
   const cx = (S.volta.x[0] + S.volta.x[1]) / 2;
+  const ESPACO = [1.1, 1.5, 0.9, 1.7, 1.3, 1, 1.8];
   let trecho = 0;
   let g0 = -1;
   let bloco = 0;
+  let sai = 1.6;
   return (G) => {
     if (G > 97) return void (g0 = 99);
     if (g0 < 0) g0 = G;
@@ -26756,26 +26804,30 @@ function somDaDescida(ctx, S, onde, piso, coisas) {
         ctx.sfx("lugar4", `c7lembra_${k}`, V.set(p.x + (k % 2 ? 2 : -2), p.y, p.z - 4), 1);
       }
     }
-    for (const c of coisas) if (g0 < c.u - 3 && G >= c.u - 3) ctx.sfx("lugar4", `c7coisa_${c.id}`, V.set(c.x, c.y + 1.2, c.z), 1);
-    while (bloco * 1.3 < G) {
-      const z = S.volta.z0 + bloco * 1.3 + 2.5;
-      ctx.sfx("lugar4", `c7bloco_${Math.round(9 * Math.min(1, bloco * 1.3 / (0.9 * LW)))}`, V.set(cx + (bloco % 2 ? 2.2 : -2.2), piso(cx, z) + 1.4, z), 1);
-      bloco++;
+    for (const c of coisas) if (g0 < c.u - 2.3 && G >= c.u - 2.3)
+      ctx.sfx("lugar4", `c7coisa_${c.id}`, V.set(c.x, c.y + 1.2, c.z), 1);
+    while (sai < G && sai < 27) {
+      const u = Math.max(0.5, 24 - sai);
+      const z = S.volta.z0 + u;
+      ctx.sfx("lugar4", `c7bloco_${Math.round(9 * Math.min(1, Math.abs(z - p.z) / 20))}`, V.set(cx + (bloco % 2 ? 2.2 : -2.2), piso(cx, z) + 1.4, z), 1);
+      sai += ESPACO[bloco++ % ESPACO.length];
     }
     g0 = G;
   };
 }
 var NADA2 = { windTone: 0, sizeK: 0.1, nearK: 0.12, verbLP: 2200, caverna: 0 };
 function arDoJuiz(ctx, fase) {
-  const BRANCO = { ...NADA2, windTone: 1.3, giz: 1 };
+  const BRANCO = Array.from({ length: 9 }, (_, i) => ({ ...NADA2, windTone: fundoEm(21 + i, 0.8), giz: 1 }));
+  const GARG = { ...NADA2, windTone: 0.85, giz: 1 };
   const ESCURO = { ...NADA2, giz: 0.55 };
   const CONCHA2 = { windTone: 0.85, sizeK: 1.35, nearK: 0.5, verbLP: 5200, caverna: 0.02, shaft: 0.32, shaftT: 0.27 };
   return {
     size: () => fase() === "concha" ? 1 : 0.2,
     get quarto() {
       const f = fase();
-      if (f !== "concha") return f === "escuro" ? ESCURO : BRANCO;
-      return ctx.player.pos.z > 11 ? BRANCO : CONCHA2;
+      const z = ctx.player.pos.z;
+      if (f !== "concha") return f === "escuro" ? ESCURO : BRANCO[Math.max(0, Math.min(8, Math.round(z - 21)))];
+      return z > 11 ? GARG : CONCHA2;
     },
     quiet: true,
     fontes: [{ som: "sopro", x: 0, y: 3, z: 0, r: 15, v: 0.3 }]
@@ -26791,6 +26843,9 @@ function somDasLinhas(ctx, T2) {
   };
   const FRENTE = new Vector3(0, 2.1, -7.4);
   const BOCA = new Vector3(0, 3.2, 10);
+  const CADEIRA = new Vector3(0, 2, -9);
+  let sopros = 0;
+  let ex0 = 1;
   return {
     linha(i, u, parede, saida) {
       if (u > 0.25 && u < 1.5) uma(`v${i}`, `c7linha_${i}`, BOCA);
@@ -26801,7 +26856,13 @@ function somDasLinhas(ctx, T2) {
       if (parede) uma(`p${i}`, "c7entra", saida);
     },
     abre: (p) => uma("abre", "c7abre", p),
-    luz: () => uma("luz", "c7luz", FRENTE)
+    luz: () => uma("luz", "c7luz", FRENTE),
+    corta: () => uma("corta", "c7corta", FRENTE),
+    // a cadeira, a cada quadro depois de tudo: ouve-se quando o pó dela começa a subir (juiz.ts, `exhaleAt`, a cada 9 s), três vezes, cada uma mais longe; depois só se vê
+    respira(ex) {
+      if (ex > 0 && ex0 <= 0 && sopros < 3 && ctx.here()) ctx.sfx("lugar4", "c7cadeira", CADEIRA, [1, 0.65, 0.4][sopros++]);
+      ex0 = ex;
+    }
   };
 }
 var arDaParede = { size: 0.42, quiet: true, quarto: { windTone: 0.3, caverna: 0, sizeK: 0.8, nearK: 1.1, verbLP: 4200 } };

@@ -1,0 +1,11 @@
+import { createRequire } from 'module';
+const { chromium } = createRequire('/home/user/dungeon-depths/apps/sentenca/')('playwright');
+const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+const p = await b.newPage({ viewport: { width: 320, height: 180 } });
+p.on('pageerror', (e) => console.log('ERRO', e.message.slice(0, 200)));
+await p.goto('http://127.0.0.1:5321/?cap6=1&ir=retrato&titulo=0&intro=0&lang=pt', { timeout: 240000 });
+await p.waitForFunction(() => window.__mdd?.state, null, { timeout: 400000 });
+await p.waitForTimeout(8000);
+console.log('chaves', await p.evaluate(() => Object.keys(window.__mdd).join(' ')));
+console.log(JSON.stringify(await p.evaluate(() => { const s = window.__mdd.state(); return s; })).slice(0, 600));
+await b.close();

@@ -15,6 +15,7 @@ try {
   });
   await pg.goto('http://127.0.0.1:5346/?cap7=1&ir=paredelisa&titulo=0&intro=0&splash=0&lang=pt', { timeout: 180000 });
   await pg.waitForFunction(() => window.__mdd?.fim && window.__mdd.state?.(), null, { timeout: 300000, polling: 50 });
+  if (process.env.QUENTE) await pg.waitForFunction(() => window.__mdd.progs().warm === 'done', null, { timeout: 900000, polling: 500 });
   const t0 = Date.now(); const T = () => ((Date.now() - t0) / 1000).toFixed(1);
   let cdp; if (perfil) { cdp = await pg.context().newCDPSession(pg); await cdp.send('Profiler.enable'); await cdp.send('Profiler.start'); }
   await pg.evaluate((f) => { window.__q.max = 0; (window.__mdd.fimJa ?? window.__mdd.fim)(f); }, id);

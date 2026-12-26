@@ -9,7 +9,6 @@ import { chapterRoom, type ChapterRoom } from '../ambience';
 import { glyphSeq } from '../fundo';
 import { C7_LINHAS } from '../../story/c7textos';
 import { brancoEm } from './c7escrita';
-import { exhaleAt } from './juiz';
 
 const ss = THREE.MathUtils.smoothstep;
 const lerp = THREE.MathUtils.lerp;
@@ -151,8 +150,7 @@ export function somDasLinhas(ctx: Ctx, T: { vem: number; para: number; vai: numb
     luz: () => uma('luz', 'c7luz', FRENTE),
     corta: () => uma('corta', 'c7corta', FRENTE),
     // a cadeira, a cada quadro depois de tudo: ouve-se quando o pó dela começa a subir (juiz.ts, `exhaleAt`, a cada 9 s), três vezes, cada uma mais longe; depois só se vê
-    respira(t: number) {
-      const ex = exhaleAt(t);
+    respira(ex: number) {
       if (ex > 0 && ex0 <= 0 && sopros < 3 && ctx.here()) ctx.sfx('lugar4', 'c7cadeira', CADEIRA, [1, 0.65, 0.4][sopros++]);
       ex0 = ex;
     },

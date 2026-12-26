@@ -50,7 +50,7 @@ const final: Final = function* (cx, palco) {
         falou = 0;
       },
       quadro(q) {
-        ordem.panels.forEach((p, i) => p.mat.emissive.copy(ACESA).multiplyScalar(0.55 + 0.45 * passa(q.t, 0.7 + i * 0.9, 1.3 + i * 0.9)));
+        ordem.luz.forEach((m, i) => m.color.copy(ACESA).multiplyScalar(0.55 + 0.45 * passa(q.t, 0.7 + i * 0.9, 1.3 + i * 0.9)));
         vez(0, q.t > 0.7, () => q.som('le'));
         vez(1, q.t > 1.6, () => q.som('le', 1.1));
         P.c.cam(q, V(0.25 - 0.2 * q.u, 1.5, 2.75 - 0.2 * macio(q.u)), V(0.05, 1.32, 0), 48);
@@ -139,7 +139,7 @@ const final: Final = function* (cx, palco) {
         });
         vez(0, t >= T1, () => q.som('parte'));
         const s = macio(limita((t - T0 - 0.05) / 1.05, 0, 1));
-        P.c.cam(q, V(-0.35 + 0.15 * s, entre(1.8, 1.05, s), entre(3.3, 2.55, s)), V(entre(-0.02, -0.12, s), entre(3.3, 0.06, s), entre(-0.2, 0.68, s)), entre(40, 36, s));
+        P.c.cam(q, V(-0.35 + 0.15 * s, entre(1.8, 1.05, s), entre(3.3, 2.55, s)), V(entre(-0.02, -0.12, s), entre(MURETA + 0.2, 0.06, s), entre(-0.2, 0.68, s)), entre(40, 36, s));
       },
     },
     {

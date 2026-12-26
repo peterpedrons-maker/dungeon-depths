@@ -11,7 +11,7 @@ import { makeEco, type Eco, type EcoPose } from '../ecos';
 import { makeInscription } from '../inscription';
 import { C7_JUIZ, C7_LINHAS } from '../../story/c7textos';
 import { COVE, ZW, smoothTexture } from './cap7estilo';
-import { makeJuizSet } from './juiz';
+import { exhaleAt, makeJuizSet } from './juiz';
 import { brancoEm, Faixas, farol7, LinhaQuePassa } from './c7escrita';
 import { somDasLinhas } from './c7som';
 import type { Kit } from '../kit';
@@ -474,7 +474,7 @@ export function arteJuiz7(kit: Kit, ctx: Ctx, boxes: Box[], rects: Rect[]) {
       // ── a cadeira: a linha de luz sobe pelas quinas quando a luz volta (o desenho aprovado no §210) e, só depois de tudo, ela respira ──
       const rise = luz <= 0 || luz >= 1 ? -50 : -0.4 + 30 * luz * luz;
       const resp = feito && calou > 3 ? undefined : 0;
-      if (resp === undefined && calou < 99) som.respira(t);
+      if (resp === undefined && calou < 99) som.respira(exhaleAt(t));
       set.update(dt, t, { E: -1, breath: resp ?? null, bt: t, puff: resp === undefined ? undefined : 0, luz: L, rise, edge: 0.5 * (luz > 0 && luz < 1 ? 1 - L : 0) });
       if (feito && calou < 99) calou += dt;
       mudos.update(t, L);
