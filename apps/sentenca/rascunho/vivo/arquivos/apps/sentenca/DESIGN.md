@@ -14158,7 +14158,8 @@ O que ele disse: a mão «não tem dedos individuais» e «de vez em quando, vir
 - **O objeto vai com a mão:** a âncora `hand` gira com a mão verdadeira; o dado, o giz e a folha prendem-se a ela, e não a um ponto no ar.
 - **A abertura:** o dado vem agora em cima da palma, e não por baixo dela. De baixo, que é de onde o jogador olha, ele tapava a mão inteira. No fim a mão inclina-se e ele escorrega pelos dedos (`naPalma`); cai no
   mesmo instante de antes. No final Repetir fica por baixo da palma, porque ali o rosto dele olha para o jogador.
-- **A nota:** a folha está presa entre o polegar e os quatro dedos, que se veem na frente dela, com o alto inclinado para quem olha de baixo.
+- **A nota:** a folha está presa entre o polegar e os quatro dedos, que se veem na frente dela, com o alto inclinado para quem olha de baixo. Ele chega-a ao rosto só até o
+  queixo: mais alta, tapava os olhos (`notaCena.ts`).
 - **As cenas:** cada uma pede o que quer («palma na pedra», «giz na parede»: `naPedra`, `contraPedra`, `doLado`) e os tempos não mudaram. Na descida do Juiz ele debruça-se mais: a mão pairava 13 cm acima da pedra.
 - **O pano** (`scribePano.ts`): a manga segue o antebraço, e já não a mão. Um ponto que vai e vem entre dois apoios perde o passo e assenta (a manga e o capuz tremiam contra o braço debruçado); com a mão parada, a manga segue-a com calma.
 - **A conferência:** `tools/verify_escrivao_mao.mjs` corre as 24 cenas (`tools/escrivao_cenas.mjs`) e a Parede Lisa com o código dela: ângulos, saltos, comprimento do braço, dedo dobrado para trás, dedo dentro do que segura.
@@ -14183,3 +14184,11 @@ O que ele disse: a mão «não tem dedos individuais» e «de vez em quando, vir
   e sai pela entrada. Cada sala dura menos que a anterior (`finais/recuoTempos.ts`: a imagem, a música e o som leem os mesmos tempos). A última é a Lousa; dali cai no Poço, onde tudo começou.
 - **A música** (`music7.ts`, `paratras`): um acorde por sala, a harpa cada vez mais miúda, o baixo a descer a Casa de ré a sol, até ao Lá que pede volta.
 - `buildDoor` deixa a porta à mão em `group.userData.porta`; as sombras de sala saíram de `world.ts` para `engine/shadowflags.ts`, porque o palco também as usa.
+
+## 311. A escada de serviço do poço anda-se com o NÃO (26/12; com `?cap6=1`)
+- **O que é:** os dois portões de FECHAR do capítulo 3 abrem com a face 6. Riscada a palavra do pilar, o portão abre; passa-se com o dado lá preso; do lado da escada prende-se o portão e ele fica aberto para sempre. A escada liga o fundo do poço à
+  ponte 5→6. A solução está em `PUZZLES.md` e a ficha em `docs/cap6/puzzles.md` §19.
+- **A regra e as medidas** estão em `escadaRegra.js`. `Room.minha` diz que um lugar é de uma sala mesmo fora da caixa dela: a escada é de «Sempre Embaixo da Luz», o patamar do alto é da Varanda. A palavra do portão do alto risca-se das duas salas,
+  com um estado só. Uma ligação `vertical` pode ter o seu próprio marco no mapa (`se`).
+- Para quem volta com o NÃO, a travessia do Escrivão na ponte não acontece.
+- **A conferência:** `tools/verify_c6_portoes.mjs` (a regra) e `tools/verify_c6_portoes_jogo.mjs` (jogado).

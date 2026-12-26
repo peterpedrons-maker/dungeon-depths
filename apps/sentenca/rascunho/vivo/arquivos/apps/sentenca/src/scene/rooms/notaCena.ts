@@ -226,7 +226,7 @@ export function cenaNota(kit: Kit, ctx: Ctx, C: NotaLugar) {
     pose.hold = 1;
     pose.open = pose.grip = pose.rest = 0;
     pose.headYaw = pose.headPitch = 0;
-    HA.set(-0.12, 1.12, 0.42);
+    HA.set(-0.12, 1.06, 0.42);
     let r = 4;
     // (o som, docs/cap5/som.md) o tema dele só enquanto ele lê, parado; dali até a porta, música nenhuma
     ctx.temaEscrivao?.(f === 'espera' ? 'mudo' : 'calado');
@@ -251,7 +251,7 @@ export function cenaNota(kit: Kit, ctx: Ctx, C: NotaLugar) {
     } else if (f === 'tenta') {
       // aproxima a folha do rosto, vira-a de cabeça para baixo e a desvira, e baixa a mão
       const perto = suave((t - 0.8) / 0.6) - suave((t - 2.7) / 0.5); // (0,8 s: a câmera chega primeiro)
-      HA.set(-0.12 + 0.05 * perto, 1.12 + 0.3 * perto, 0.42 - 0.04 * perto);
+      HA.set(-0.12 + 0.03 * perto, 1.06 + 0.07 * perto, 0.42 - 0.02 * perto); // (chega ao rosto sem nunca tapar os olhos)
       r = 7;
       pose.headPitch = 0.3 - 0.12 * perto;
       naMao(suave((t - 1.35) / 0.45) - suave((t - 2.15) / 0.45));

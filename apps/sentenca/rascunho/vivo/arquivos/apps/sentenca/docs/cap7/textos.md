@@ -227,6 +227,8 @@ O único toque dela no jogo inteiro. Não é um final, e acontece todas as vezes
 - **O que se entende de o ver:** é o começo outra vez, mas ele lê, ela já não escreve, e o dado foi lançado a sério. O resultado ainda não caiu.
 
 ### 5.4 O secreto · `lancar casa`
+> **26/12: a cena mudou a partir do nº 3. Vale o roteiro de `secreto.md`,** aprovado pelo Pedro; a tabela abaixo é a versão antiga.
+
 **O que se sente:** o silêncio depois de um barulho que durava desde sempre. **Nenhum pensamento, nenhuma fala, nem do dado.** A cena é a de `HISTORIA.md` G3; aqui, a ordem e as pausas.
 
 | nº | s | o que se vê e o que se ouve |

@@ -12,11 +12,11 @@ await p.evaluate(() => window.__mdd.fim('lancar'));
 await p.waitForFunction(() => window.__mdd.fim()?.planos?.length > 5, null, { timeout: 200000 });
 await p.waitForTimeout(1500);
 console.log('na cena: faixa', await p.evaluate(() => !!document.querySelector('.lookzone')), 'giz', await p.evaluate(() => window.__mdd.state().tool));
-const q = [['le', 3], ['salta', 3], ['salta', 5.5], ['giz', 1.6], ['giz', 4], ['juiz', 0.6], ['juiz', 2.6], ['conta', 1.5], ['portas', 1], ['portas', 4.5], ['caderno', 3.5], ['cubo', 2], ['cubo', 4.6], ['cubo', 6.8], ['rola', 2], ['rola', 6], ['rola', 11.5], ['ponto', 2.5], ['queda', 3], ['folha', 6]];
-let k = 0;
+const q = [['salta', 5.5], ['giz', 1.6], ['juiz', 1.2], ['conta', 1.5], ['portas', 2.5], ['caderno', 3.5], ['cubo', 4.6], ['rola', 5.2], ['rola', 11.5], ['ponto', 2.5], ['queda', 3], ['folha', 6]];
+let k = 0; const N = await p.evaluate(() => { const l = window.__mdd.fim().planos; return l.map((x) => (Array.isArray(x) ? x[0] : x.nome ?? x)); }); console.log(N.join()); 
 for (const [pl, t] of q) {
-  await p.evaluate(([pl, t]) => window.__mdd.fim(undefined, pl, t, true), [pl, t]);
-  await p.waitForFunction(([pl, t]) => { const f = window.__mdd.fim(); return f && f.plano === pl && f.t >= t - 0.05; }, [pl, t], { timeout: 90000 }).catch(() => console.log('demorou', pl, t));
+  await p.evaluate(([pl, t]) => window.__mdd.fim(undefined, pl, t, true), [N.indexOf(pl), t]);
+  await p.waitForFunction((pl) => window.__mdd.fim()?.plano === pl, pl, { timeout: 30000 }).catch(() => console.log('demorou', pl)); await p.waitForTimeout(1800);
   await p.waitForTimeout(500);
   await p.screenshot({ path: `/tmp/claude-0/s/744101831698/scratchpad/lan/${String(k++).padStart(2, '0')}_${pl}.png`, timeout: 90000 });
 }
