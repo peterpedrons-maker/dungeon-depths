@@ -14,7 +14,8 @@ const ok = (c, t) => {
   console.log(`${c ? '✓' : '✗'} ${t}`);
   if (!c) erros++;
 };
-const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--mute-audio'] });
+// (o Chromium completo: no «headless shell», com a placa imitada pelo processador, a página trava dezenas de segundos por conta dele e a memória dispara; o jogo não tem culpa)
+const b = await chromium.launch({ channel: 'chromium', args: ['--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--mute-audio'] });
 const retrato = () => {
   const { rooms } = window.__mdd.three();
   const cena = rooms.find((r) => r.group.parent).group.parent;

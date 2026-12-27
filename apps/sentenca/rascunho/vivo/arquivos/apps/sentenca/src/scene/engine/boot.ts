@@ -896,14 +896,6 @@ export function createBoot(cx: BootCtx) {
     while (restoPasso() && cx.mode === 'load' && performance.now() - t0 < folga);
     gasto = performance.now() - t0;
   };
-  const tudoDeUmaVez = () => {
-    fullWarm();
-    if (VRAM) cx.vramRoom = -1;
-    quadros.length = 0;
-    fase = 'pronto';
-    tPasso = performance.now();
-    if (import.meta.env.DEV) console.info(`[mundo aos poucos] pronto ${Math.round(performance.now())} ms depois de a página abrir`); // i18n-ok
-  };
   let tFase = 0; // (quando a última sala entrou)
   let cerca: WebGLSync | null = null; // (a última leva de salas, ainda na placa)
   let tCerca = 0;
@@ -931,18 +923,9 @@ export function createBoot(cx: BootCtx) {
       tPasso = agora;
       cx.aosPoucos.passo();
     } else if (fase === 'texturas') {
-      if (cx.mode === 'load') {
-        // (atrás da tela de carregamento, tudo de uma vez: com os materiais montados, um quadro só com o mundo inteiro, como antes. Em levas, cada uma esperava a placa e a conta era maior)
-        if (jobs > 0 && agora - tFase < 60000) {
-          tPasso = agora; // (não está parado: é a placa que monta os materiais)
-          return false;
-        }
-        tudoDeUmaVez();
-      } else if (texQueue.length) tPasso = agora;
-      else if (jobs === 0 || agora - tPasso > 8000) fase = 'quadros';
-      return false;
-    } else if (cx.mode === 'load' && quadros.length > 4) {
-      tudoDeUmaVez(); // (as salas já subiam uma a uma na tela inicial quando se apertou o botão)
+      // (os materiais e as texturas primeiro: um quadro que tivesse de esperar por eles parava a página inteira)
+      if (texQueue.length || (jobs > 0 && agora - tFase < 60000)) tPasso = agora;
+      else fase = 'quadros';
       return false;
     } else {
       if (cerca) {
@@ -954,10 +937,12 @@ export function createBoot(cx: BootCtx) {
         gl.deleteSync(cerca);
         cerca = null;
       }
-      const gs = quadros.splice(cx.mode === 'title' ? -1 : -6).reverse();
+      // (atrás da tela de carregamento, várias salas por quadro; os corredores, que são pequenos e ficam para o fim, todos juntos)
+      const soCorredores = cx.mode === 'load' && !!quadros.length && !!quadros[quadros.length - 1].userData.connector;
+      const gs = quadros.splice(-(cx.mode !== 'load' ? 1 : soCorredores ? quadros.length : 16)).reverse();
       if (gs.length) {
         quadroDe(gs);
-        // (e a leva seguinte espera que a placa acabe esta, sem travar a página: com tudo de uma vez, a fila entre o jogo e a placa crescia sem fim num aparelho lento)
+        // (e a leva seguinte espera que a placa acabe esta, sem travar a página: a barra continua a andar num aparelho lento)
         const gl = cx.renderer.getContext() as WebGL2RenderingContext;
         cerca = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
         tCerca = performance.now();
