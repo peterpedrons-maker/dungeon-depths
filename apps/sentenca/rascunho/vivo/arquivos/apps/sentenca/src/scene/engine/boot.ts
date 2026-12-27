@@ -871,6 +871,7 @@ export function createBoot(cx: BootCtx) {
       vramZera();
       if (espera) lugar();
       fase = 'texturas';
+      tFase = performance.now();
       const seen = new Set<THREE.Texture>();
       const perto = VRAM ? (vramIndex(), vramNear(cx.curRoom, VRAM.keep)) : null;
       // (os corredores nasceram agora: os materiais são os das salas)
@@ -895,6 +896,15 @@ export function createBoot(cx: BootCtx) {
     while (restoPasso() && cx.mode === 'load' && performance.now() - t0 < folga);
     gasto = performance.now() - t0;
   };
+  const tudoDeUmaVez = () => {
+    fullWarm();
+    if (VRAM) cx.vramRoom = -1;
+    quadros.length = 0;
+    fase = 'pronto';
+    tPasso = performance.now();
+    if (import.meta.env.DEV) console.info(`[mundo aos poucos] pronto ${Math.round(performance.now())} ms depois de a página abrir`); // i18n-ok
+  };
+  let tFase = 0; // (quando a última sala entrou)
   let cerca: WebGLSync | null = null; // (a última leva de salas, ainda na placa)
   let tCerca = 0;
   let folga = 45;
@@ -921,9 +931,18 @@ export function createBoot(cx: BootCtx) {
       tPasso = agora;
       cx.aosPoucos.passo();
     } else if (fase === 'texturas') {
-      // (atrás da tela de carregamento, o quadro de cada leva de salas sobe as texturas e acaba os materiais ele mesmo, tudo de uma vez: esperar por eles em separado só somava)
-      if (texQueue.length) tPasso = agora;
+      if (cx.mode === 'load') {
+        // (atrás da tela de carregamento, tudo de uma vez: com os materiais montados, um quadro só com o mundo inteiro, como antes. Em levas, cada uma esperava a placa e a conta era maior)
+        if (jobs > 0 && agora - tFase < 60000) {
+          tPasso = agora; // (não está parado: é a placa que monta os materiais)
+          return false;
+        }
+        tudoDeUmaVez();
+      } else if (texQueue.length) tPasso = agora;
       else if (jobs === 0 || agora - tPasso > 8000) fase = 'quadros';
+      return false;
+    } else if (cx.mode === 'load' && quadros.length > 4) {
+      tudoDeUmaVez(); // (as salas já subiam uma a uma na tela inicial quando se apertou o botão)
       return false;
     } else {
       if (cerca) {
@@ -935,9 +954,7 @@ export function createBoot(cx: BootCtx) {
         gl.deleteSync(cerca);
         cerca = null;
       }
-      // (atrás da tela de carregamento, várias salas por quadro; os corredores, que são pequenos e ficam para o fim, todos juntos)
-      const soCorredores = cx.mode === 'load' && !!quadros.length && !!quadros[quadros.length - 1].userData.connector;
-      const gs = quadros.splice(-(cx.mode !== 'load' ? 1 : soCorredores ? quadros.length : 6)).reverse();
+      const gs = quadros.splice(cx.mode === 'title' ? -1 : -6).reverse();
       if (gs.length) {
         quadroDe(gs);
         // (e a leva seguinte espera que a placa acabe esta, sem travar a página: com tudo de uma vez, a fila entre o jogo e a placa crescia sem fim num aparelho lento)
@@ -954,7 +971,8 @@ export function createBoot(cx: BootCtx) {
   // 0..1: quanto falta para o jogo poder começar (a barra)
   const quantoResto = () => (fase === 'salas' ? 0.7 * cx.aosPoucos.quanto() : fase === 'texturas' ? 0.75 : fase === 'quadros' ? 0.95 : 1);
   // a tela de carregamento cobre tudo e o mundo ainda não está inteiro (engine/frame.ts não o pinta)
-  const tapado = () => cx.mode === 'load' && cx.goT < 0 && fase !== 'pronto' && cx.warmState !== 'going' && cx.drawn >= 2;
+  // (e, já inteiro, depois dos primeiros quadros dele: enquanto a frase da tela acaba de se encher, pintar o mundo que ninguém vê só fazia um aparelho lento esperar mais)
+  const tapado = () => cx.mode === 'load' && cx.goT < 0 && cx.warmState !== 'going' && cx.drawn >= 2 && (fase !== 'pronto' || (inteiroDesde >= 0 && cx.drawn >= inteiroDesde + 3));
   let inteiroDesde = -1; // (quantos quadros já havia quando o mundo ficou inteiro: uns poucos têm de ser pintados antes de o jogo abrir)
   const emRitmo = (r: 'para' | 'devagar' | 'livre') => {
     ritmo = r;
