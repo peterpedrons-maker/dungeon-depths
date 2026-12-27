@@ -169,7 +169,7 @@ const CAP4_SALAS: RoomBuilder[] = import.meta.env.MODE !== 'demo' && CAP4 && !JU
 export const METADES: RoomBuilder[][] = [BUILDERS, CAP4_SALAS.length ? CAP4_SALAS : METADE_TESTE ? [buildCap4Estilo] : []];
 export const SALAS: RoomBuilder[] = METADES.flat();
 export const metadeDe = (i: number) => (i < METADES[0].length ? 0 : 1);
-export const mundo = { metade: 0 };
+export const mundo = { metade: 0, versao: 0 }; // (`versao`: sobe quando uma sala entra ou sai do mundo; quem guarda uma lista tirada das salas a refaz)
 // o mundo montado pela PLANTA NOVA do capítulo 1 (DESIGN.md §73; plan.ts), o padrão: cada sala no seu lugar e com o seu giro, ligadas por
 // corredores com curvas. ?planta=0: a fila antiga (para comparar).
 function MAIN_BUILDERS(): RoomBuilder[] {

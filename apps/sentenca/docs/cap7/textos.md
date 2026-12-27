@@ -273,13 +273,13 @@ A folha (decidida, `HISTORIA.md` G3; 6 / 6 / 5 linhas):
 ### 5.6 Depois do último plano
 1. **Preto (ou branco, no secreto), 2 s.**
 2. **O cartão de fecho,** nos três da gramática: «UM UM · O Veredito», e a linha a giz com a palavra **dele:** `voce condenado conf`, inteira e firme; `voce condenado atravessar`, que é riscada e vira pó; `voce condenado denovo`, que se apaga e recomeça a escrever-se quando o cartão já some. **No secreto não há cartão:** a frase não foi respondida.
-3. **Os créditos,** a subir por cima de um **mural a giz** daquele final, mudo, no traço das histórias do Contador:
+3. **Os créditos,** escritos a giz **no próprio mural** daquele final, mudo, no traço das histórias do Contador. O desenho enche a tela e é mais largo do que ela: a vista passeia por ele, e os nomes riscam-se no friso da parede ou no céu e apagam-se com a mão (`DESIGN.md` §316):
 
-   | final | o que se desenha, devagar, ao lado dos nomes |
+   | final | o que se vê, por baixo dos nomes |
    |---|---|
-   | Cumprir | duas pessoas e um fogo. Vêm outras, uma a uma, sentar-se. Ninguém está de capuz |
-   | Absolver | uma estrada. Alguém anda por ela com um caderno debaixo do braço. As casas do fundo têm gente |
-   | Repetir | um risco que cai, salta, cai, salta, e nunca chega ao fim da tela |
+   | Cumprir | um corredor da Casa, de noite, até duas pessoas e um fogo. Vêm outras, uma a uma, sentar-se. Ninguém está de capuz |
+   | Absolver | uma estrada, ao amanhecer. Alguém anda por ela com um caderno debaixo do braço. As casas do fundo têm gente |
+   | Repetir | um risco que cai, salta, cai, salta, sempre nas mesmas coisas, e nunca chega ao fim da tela. Nos pilares, a contagem de alguém é cada vez maior |
    | secreto | a praça da cidade, com todos: a da trança e a criança, o da manta com a manta, o altíssimo, a pequena, o largo com os dedos ocupados a segurar pão. Em cima da mesa, um dado parado, para que ninguém olha |
 
 4. **O último glifo.** Acabados os nomes, a tela fica vazia e o giz escreve no meio: **`voce ler conf`.** «Você leu.» É a primeira ordem que lhe deram (`voce ler`) e a pergunta da nota (`voce ler perg`), agora com a marca. **No secreto, não aparece:** ali as marcas calaram-se.

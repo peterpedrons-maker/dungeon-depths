@@ -16,7 +16,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const TUDO = args.includes('--tudo');
 const RAPIDO = args.includes('--rapido');
-const SERVIDOR = new Set(['verify_colisao.mjs', 'verify_gema.mjs', 'verify_desempenho.mjs', 'verify_relatorios.mjs', 'verify_recusa.mjs', 'verify_automira.mjs', 'verify_metades.mjs', 'verify_entao_jogo.mjs', 'verify_c5_jogo.mjs', 'verify_nao_jogo.mjs', 'verify_c6_jogo.mjs', 'verify_c6_maos.mjs', 'verify_c6_escadas.mjs', 'verify_c6_giz.mjs', 'verify_c5_salvo.mjs', 'verify_c5_gema4_jogo.mjs', 'verify_c6_gema4_jogo.mjs', 'verify_c6_portoes_jogo.mjs', 'verify_c7_jogo.mjs', 'verify_c7_anda.mjs']);
+const SERVIDOR = new Set(['verify_colisao.mjs', 'verify_gema.mjs', 'verify_desempenho.mjs', 'verify_relatorios.mjs', 'verify_recusa.mjs', 'verify_automira.mjs', 'verify_metades.mjs', 'verify_carga.mjs', 'verify_entao_jogo.mjs', 'verify_c5_jogo.mjs', 'verify_nao_jogo.mjs', 'verify_c6_jogo.mjs', 'verify_c6_maos.mjs', 'verify_c6_escadas.mjs', 'verify_c6_giz.mjs', 'verify_c5_salvo.mjs', 'verify_c5_gema4_jogo.mjs', 'verify_c6_gema4_jogo.mjs', 'verify_c6_portoes_jogo.mjs', 'verify_c7_jogo.mjs', 'verify_c7_anda.mjs']);
 const PORTA = 5317;
 
 const falhas = [];
@@ -69,6 +69,7 @@ if (TUDO) {
     await roda('verify_recusa.mjs', 'node', ['tools/verify_recusa.mjs', '--url', url]); // (a lei L3: a recusa da Casa em toda sala de puzzle; DESIGN.md §159)
     await roda('verify_automira.mjs', 'node', ['tools/verify_automira.mjs', '--url', url]); // (?painel=1: a auto-mira e as lousas-painel; DESIGN.md §184)
     await roda('verify_metades.mjs', 'node', ['tools/verify_metades.mjs', '--url', url]);
+    await roda('verify_carga.mjs', 'node', ['tools/verify_carga.mjs', '--url', url]); // (o mundo montado aos poucos é o mesmo de uma vez; DESIGN.md §317)
     await roda('verify_entao_jogo.mjs', 'node', ['tools/verify_entao_jogo.mjs', '--url', url]); // (o Deslizar no jogo, na sala de teste)
     await roda('verify_c5_jogo.mjs', 'node', ['tools/verify_c5_jogo.mjs', '--url', url]); // (as salas do capítulo 5 resolvidas com o motor de verdade)
     await roda('verify_nao_jogo.mjs', 'node', ['tools/verify_nao_jogo.mjs', '--url', url]); // (o Atravessar no jogo, na sala de teste)

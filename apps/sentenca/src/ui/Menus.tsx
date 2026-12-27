@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { SLOTS, occupied, readMeta, saveStore, saves, type SlotMeta } from '../story/save';
 import { ACTION_LABEL, DEFAULT_KEYS, config, configStore, keyName, type Action, type Config } from '../story/config';
 import { useStore } from '../story/store';
-import { T, tx, useLang, LANGS, type Lang } from '../i18n';
+import { T, tx, useLang, LANGS, type Lang, type Tx } from '../i18n';
 import { roomTitle } from '../story/roomnames';
 import { PixelIcon, type IconName } from './PixelIcon';
 import { LOGO } from './logo';
@@ -435,7 +435,7 @@ const M = {
   instShow: T('Ver como', 'Show me', 'Ver cómo'),
   // créditos
   cInst: T('Instrumentos', 'Instruments', 'Instrumentos'),
-  cInstSrc: T('Amostras reais do soundfont FluidR3_GM, de Frank Wen (CC BY 3.0)', 'Real samples from the FluidR3_GM soundfont, by Frank Wen (CC BY 3.0)', 'Muestras reales del soundfont FluidR3_GM, de Frank Wen (CC BY 3.0)'),
+  cInstSrc: T('Amostras reais do soundfont FluidR3_GM (CC BY 3.0)', 'Real samples from the FluidR3_GM soundfont (CC BY 3.0)', 'Muestras reales del soundfont FluidR3_GM (CC BY 3.0)'),
   cInstList: T('violoncelo, contrabaixo, cordas, coro, vozes, harpa, celesta, glockenspiel, flauta, garrafa soprada, cravo, tímpano e sinos tubulares', 'cello, double bass, strings, choir, voices, harp, celesta, glockenspiel, flute, blown bottle, harpsichord, timpani and tubular bells', 'violonchelo, contrabajo, cuerdas, coro, voces, arpa, celesta, glockenspiel, flauta, botella soplada, clavecín, timbales y campanas tubulares'),
   cSfx: T('Efeitos', 'Sound effects', 'Efectos'),
   cSteps: T('passos', 'footsteps', 'pasos'),
@@ -446,10 +446,13 @@ const M = {
   cDrum: T('tambor ao longe', 'distant drum', 'tambor a lo lejos'),
   cRec: T('gravações de giz, borracha, porta de pedra, arrastos, pedras, estalos e vapor', 'recordings of chalk, eraser, stone door, scrapes, stones, cracks and steam', 'grabaciones de tiza, borrador, puerta de piedra, arrastres, piedras, chasquidos y vapor'),
   cModels: T('Modelos 3D', '3D models', 'Modelos 3D'),
-  cBrazier: T('braseiro: Stone Column Brazier, de Amarveer (Sketchfab, CC BY 4.0), adaptado para o pixel', 'brazier: Stone Column Brazier, by Amarveer (Sketchfab, CC BY 4.0), adapted to pixel art', 'brasero: Stone Column Brazier, de Amarveer (Sketchfab, CC BY 4.0), adaptado al píxel'),
-  cTorch: T('tocha de parede: Medieval Wall Torch, de Kigha (Sketchfab, CC BY 4.0), adaptada para o pixel', 'wall torch: Medieval Wall Torch, by Kigha (Sketchfab, CC BY 4.0), adapted to pixel art', 'antorcha de pared: Medieval Wall Torch, de Kigha (Sketchfab, CC BY 4.0), adaptada al píxel'),
-  cScribe: T('animações do Escrivão: esqueleto e movimentos do Mixamo (Adobe)', 'the Scribe\'s animations: rig and motions from Mixamo (Adobe)', 'animaciones del Escribano: esqueleto y movimientos de Mixamo (Adobe)'),
-  cLib: T('Biblioteca: estantes de Paul Wortmann, velas da AnyRPG e livros da Quaternius (CC0); candelabro de Marco Antonio Meireles Carvalho, do jogo Radya: Visions From The Past', 'Library: shelves by Paul Wortmann, candles by AnyRPG and books by Quaternius (CC0); candelabrum by Marco Antonio Meireles Carvalho, from the game Radya: Visions From The Past', 'Biblioteca: estanterías de Paul Wortmann, velas de AnyRPG y libros de Quaternius (CC0); candelabro de Marco Antonio Meireles Carvalho, del juego Radya: Visions From The Past'),
+  cBrazier: T('braseiro: Stone Column Brazier (Sketchfab, CC BY 4.0), adaptado para o pixel', 'brazier: Stone Column Brazier (Sketchfab, CC BY 4.0), adapted to pixel art', 'brasero: Stone Column Brazier (Sketchfab, CC BY 4.0), adaptado al píxel'),
+  cTorch: T('tocha de parede: Medieval Wall Torch (Sketchfab, CC BY 4.0), adaptada para o pixel', 'wall torch: Medieval Wall Torch (Sketchfab, CC BY 4.0), adapted to pixel art', 'antorcha de pared: Medieval Wall Torch (Sketchfab, CC BY 4.0), adaptada al píxel'),
+  cScribe: T('animações do Escrivão: esqueleto e movimentos', 'the Scribe\'s animations: rig and motions', 'animaciones del Escribano: esqueleto y movimientos'),
+  cShelf: T('Biblioteca: estantes (CC0)', 'Library: shelves (CC0)', 'Biblioteca: estanterías (CC0)'),
+  cCandle: T('Biblioteca: velas (CC0)', 'Library: candles (CC0)', 'Biblioteca: velas (CC0)'),
+  cBooks: T('Biblioteca: livros (CC0)', 'Library: books (CC0)', 'Biblioteca: libros (CC0)'),
+  cCandel: T('Biblioteca: candelabro, do jogo Radya: Visions From The Past', 'Library: candelabrum, from the game Radya: Visions From The Past', 'Biblioteca: candelabro, del juego Radya: Visions From The Past'),
   cFont: T('Letra', 'Lettering', 'Letra'),
   cFontTxt: T('a letra do caderno, desenhada pixel a pixel para o jogo', 'the notebook\'s lettering, drawn pixel by pixel for the game', 'la letra del cuaderno, dibujada píxel a píxel para el juego'),
 };
@@ -1039,32 +1042,37 @@ function Settings({ onBack, snd }: { onBack: () => void; snd: UiSound }) {
   );
 }
 
-// a lista dos sons, dos modelos e das letras (a mesma na tela inicial e no fim do jogo)
+// a lista inteira: um nome por linha, e ao lado (ou por baixo, na que sobe) o que é dele
+const LISTA: { titulo: Tx; nota?: string; itens: [string, Tx | string][]; resto?: Tx }[] = [
+  { titulo: M.cInst, itens: [['Frank Wen', M.cInstSrc]], resto: M.cInstList },
+  {
+    titulo: M.cSfx, nota: 'CC0, via OpenGameArt.org',
+    itens: [['Kenney', 'RPG Sound Pack'], ['Vehicle', 'Fantasy Accessory SFX Library'], ['rubberduck', '100 CC0 SFX'], ['Fantozzi', M.cSteps], ['qubodup', M.cBall], ['Independent.nu', M.cDrops], ['LEGIT Audio', M.cFire], ['Tsorthan Grove', M.cWind], ['NenadSimic', M.cDrum]],
+    resto: M.cRec,
+  },
+  { titulo: M.cModels, itens: [['Amarveer', M.cBrazier], ['Kigha', M.cTorch], ['Mixamo (Adobe)', M.cScribe], ['Paul Wortmann', M.cShelf], ['AnyRPG', M.cCandle], ['Quaternius', M.cBooks], ['Marco Antonio Meireles Carvalho', M.cCandel]] },
+  { titulo: M.cFont, itens: [], resto: M.cFontTxt },
+];
 export function CreditosLista() {
   return (
     <>
-      <h3>{tx(M.cInst)}</h3>
-      <p>{tx(M.cInstSrc)}</p>
-      <p>{tx(M.cInstList)}</p>
-      <h3>{tx(M.cSfx)}</h3>
-      <p>CC0, via OpenGameArt.org</p>
-      <p>Kenney (RPG Sound Pack)</p>
-      <p>Vehicle (Fantasy Accessory SFX Library)</p>
-      <p>rubberduck (100 CC0 SFX)</p>
-      <p>Fantozzi ({tx(M.cSteps)})</p>
-      <p>qubodup ({tx(M.cBall)})</p>
-      <p>Independent.nu ({tx(M.cDrops)})</p>
-      <p>LEGIT Audio ({tx(M.cFire)})</p>
-      <p>Tsorthan Grove ({tx(M.cWind)})</p>
-      <p>NenadSimic ({tx(M.cDrum)})</p>
-      <p>{tx(M.cRec)}</p>
-      <h3>{tx(M.cModels)}</h3>
-      <p>{tx(M.cBrazier)}</p>
-      <p>{tx(M.cTorch)}</p>
-      <p>{tx(M.cScribe)}</p>
-      <p>{tx(M.cLib)}</p>
-      <h3>{tx(M.cFont)}</h3>
-      <p>{tx(M.cFontTxt)}</p>
+      {LISTA.map((g, k) => (
+        <section key={k} className="cred-g">
+          <h3>{tx(g.titulo)}</h3>
+          {g.nota && <p className="cred-n">{g.nota}</p>}
+          {g.itens.length > 0 && (
+            <dl>
+              {g.itens.map(([nome, que]) => (
+                <div key={nome}>
+                  <dt>{nome}</dt>
+                  <dd>{typeof que === 'string' ? que : tx(que)}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          {g.resto && <p className="cred-n">{tx(g.resto)}</p>}
+        </section>
+      ))}
     </>
   );
 }
@@ -1076,6 +1084,16 @@ export function Credits({ onBack, snd, roll }: { onBack: () => void; snd: UiSoun
   const board = useBoard('board', 'creditos', ref);
   useMenuKeys(true, ref, onBack, snd);
   useScrollCue(ref);
+  // (na tábua só há um botão: para cima e para baixo rolam a lista, no teclado e no controle)
+  useEffect(() => {
+    const kd = (e: KeyboardEvent) => {
+      const d = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+      const el = ref.current?.querySelector<HTMLElement>('.credits-t');
+      if (d && el) el.scrollBy({ top: d * el.clientHeight * 0.4 });
+    };
+    window.addEventListener('keydown', kd);
+    return () => window.removeEventListener('keydown', kd);
+  }, []);
   if (roll)
     // na tela inicial: os nomes sobem devagar enquanto a câmera gira em volta do dado (INTERFACE.md §3.1)
     return (
@@ -1096,19 +1114,7 @@ export function Credits({ onBack, snd, roll }: { onBack: () => void; snd: UiSoun
       <div ref={board} className="board board-w credits-b">
         <Heading name="creditos">{tx(M.credits)}</Heading>
         <div className="credits-t">
-          <p>
-            <b>{tx(M.cInst)}</b>: {tx(M.cInstSrc)}: {tx(M.cInstList)}.
-          </p>
-          <p>
-            <b>{tx(M.cSfx)}</b> (CC0, via OpenGameArt.org): Kenney (RPG Sound Pack), Vehicle (Fantasy Accessory SFX Library), rubberduck (100 CC0 SFX), Fantozzi ({tx(M.cSteps)}), qubodup ({tx(M.cBall)}),
-            Independent.nu ({tx(M.cDrops)}), LEGIT Audio ({tx(M.cFire)}), Tsorthan Grove ({tx(M.cWind)}), NenadSimic ({tx(M.cDrum)}); {tx(M.cRec)}.
-          </p>
-          <p>
-            <b>{tx(M.cModels)}</b>: {tx(M.cBrazier)}; {tx(M.cTorch)}; {tx(M.cScribe)}. {tx(M.cLib)}.
-          </p>
-          <p>
-            <b>{tx(M.cFont)}</b>: {tx(M.cFontTxt)}.
-          </p>
+          <CreditosLista />
         </div>
         <div className="row-btns">
           <Plaque onClick={onBack} snd={snd} k="voltar">

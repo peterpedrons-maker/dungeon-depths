@@ -276,8 +276,15 @@
 
 .credits-b { text-align: left; }
 .credits-t { font-size: var(--fm); line-height: 1.45; color: var(--marfim); text-shadow: var(--kp) var(--kp) 0 #05040a; }
-.credits-t p { margin: 0 0 10px; }
-.credits-t b { color: var(--gold-old); font-weight: normal; }
+/* a lista inteira (Menus.tsx, CreditosLista): o título em ouro, o nome em marfim, e o que é dele mais apagado. Na tábua, em duas colunas; na que sobe, um por baixo do outro */
+.cred-g dl, .cred-g dd, .cred-g p { margin: 0; }
+.cred-g dt { color: #fff6e0; }
+.cred-g dd, .cred-n { color: #b9ad99; }
+.cred-g h3 { font-size: var(--fl); font-weight: normal; color: var(--gold); }
+.credits-t .cred-g + .cred-g { margin-top: 22px; }
+.credits-t h3 { margin: 0 0 6px; }
+.credits-t dl > div { display: grid; grid-template-columns: minmax(0, 30%) minmax(0, 1fr); gap: calc(var(--kp) * 6); padding: 2px 0; }
+.credits-t .cred-n { margin: 6px 0; }
 
 /* ── o dado salvando (DESIGN.md §115): o dado 2D dando pulinhos sobre o sulco que a luz enche; entra e sai em degraus ── */
 .saving { position: absolute; right: 16px; top: 12px; z-index: 18; pointer-events: none; animation: saving 2.4s steps(1) forwards;
@@ -331,10 +338,13 @@
   justify-content: flex-end; gap: 12px; padding-bottom: 4vh; z-index: 41; }
 .roll-win { position: relative; flex: 1; width: 100%; overflow: hidden;
   -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 80%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 80%, transparent 100%); }
-.roll-txt { position: absolute; left: 0; right: 0; top: 100%; text-align: center; animation: roll 34s linear infinite; text-shadow: 2px 2px 0 #05040a; }
+.roll-txt { position: absolute; left: 0; right: 0; top: 100%; text-align: center; animation: roll 44s linear infinite; text-shadow: 2px 2px 0 #05040a; }
 .roll-txt .logo { justify-content: center; margin-bottom: 30px; }
-.roll-txt h3 { margin: 26px 0 8px; font-size: var(--fl); font-weight: normal; color: var(--gold); }
-.roll-txt p { margin: 0 0 6px; font-size: var(--fm); line-height: 1.4; }
+.roll-txt { font-size: var(--fm); line-height: 1.35; }
+.roll-txt h3 { margin: 44px 0 12px; }
+.roll-txt dl > div { margin-bottom: 13px; }
+.roll-txt dd, .roll-txt .cred-n { text-wrap: balance; }
+.roll-txt .cred-n { margin: 0 0 14px; }
 @keyframes roll { from { transform: translateY(0); } to { transform: translateY(calc(-100% - 90vh)); } }
 /* jogo novo: o branco do feixe vira o preto da cena de acordar */
 .white-in { position: absolute; inset: 0; z-index: 60; background: #f4f2ff; pointer-events: none; animation: whitein 1.1s steps(8) forwards; }

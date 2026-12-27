@@ -52,9 +52,10 @@ export interface SceneApi {
   titleLook(x: number, y: number): void;
   titleMood(m: 'new' | 'quit' | null): void;
   titleCredits(on: boolean): void;
-  titleNew(done: () => void): void;
+  titleNew(done: () => void, aqui?: boolean): void; // (`aqui`: o jogo novo começa sem recarregar a página, §317)
   titleGo(done?: () => void, reload?: boolean): void;
   fadeInFromBlack(): void;
+  emRitmo(r: 'para' | 'devagar' | 'livre'): void; // (§317) quanto o mundo pode se montar por trás: a editora em cena, a tela inicial, a escolha do idioma
   titleReveal(): void; // a tela inicial aparece: o preto se abre sobre o cenário (depois da tela da editora)
   loadGo(): void; // fim da tela de carregamento: o jogo começa (ou a cena de acordar, num jogo novo)
   bootGo(): void; // fim da tela de carregamento da abertura: o dado sai pulando, a parede escurece e o resto da abertura segue (onBooted)

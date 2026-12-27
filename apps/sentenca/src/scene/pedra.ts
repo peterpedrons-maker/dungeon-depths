@@ -692,16 +692,24 @@ export function alturaCanais(a: ArrayLike<number>, w: number, h: number): Uint8C
       s += a[l + ((x + R + 1) % w)] - a[l + ((x - R + w) % w)];
     }
   }
-  for (let x = 0; x < w; x++) {
-    let s = 0;
-    for (let k = -R; k <= R; k++) s += t[(((k % h) + h) % h) * w + x];
-    for (let y = 0; y < h; y++) {
-      const i = (y * w + x) * 4;
-      o[i] = Math.round(Math.max(0, Math.min(1, a[y * w + x])) * 255);
-      o[i + 1] = Math.round((s / D) * 255);
+  // (as colunas todas juntas, linha a linha: a mesma conta, na ordem em que a memória está; §317)
+  const S = new Float64Array(w);
+  for (let k = -R; k <= R; k++) {
+    const l = (((k % h) + h) % h) * w;
+    for (let x = 0; x < w; x++) S[x] += t[l + x];
+  }
+  for (let y = 0; y < h; y++) {
+    const l = y * w;
+    const l1 = ((y + R + 1) % h) * w;
+    const l0 = ((y - R + h) % h) * w;
+    for (let x = 0; x < w; x++) {
+      const i = (l + x) * 4;
+      const v = a[l + x];
+      o[i] = Math.round((v < 0 ? 0 : v > 1 ? 1 : v) * 255);
+      o[i + 1] = Math.round((S[x] / D) * 255);
       o[i + 2] = o[i];
       o[i + 3] = 255;
-      s += t[((y + R + 1) % h) * w + x] - t[((y - R + h) % h) * w + x];
+      S[x] += t[l1 + x] - t[l0 + x];
     }
   }
   return o;

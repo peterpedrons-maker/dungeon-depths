@@ -19,6 +19,7 @@
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { modelo } from './modelo';
 import { makeScribe, type Scribe, type ScribePose } from './scribe';
 import { ClothSim } from './scribeCloth';
 import { Pano, type CorpoDoPano } from './scribePano';
@@ -147,7 +148,7 @@ export function preloadScribeRig() {
     const base = (import.meta as unknown as { env: { BASE_URL: string } }).env.BASE_URL;
     rigP = new Promise((res) =>
       new GLTFLoader().load(
-        `${base}models/escrivao.glb`,
+        modelo(base, 'escrivao.glb'),
         (g) => res(g),
         undefined,
         () => {

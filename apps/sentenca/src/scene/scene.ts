@@ -31,6 +31,7 @@ import { reports } from '../story/relatorios';
 import { configStore } from '../story/config';
 import { saves } from '../story/save';
 import { createMetades } from './engine/metades';
+import { createAosPoucos } from './engine/aospoucos';
 import { convsFromMarcos } from '../story/conversas';
 import { createFinais } from './engine/finais';
 import { createViagem } from './engine/viagem';
@@ -43,7 +44,7 @@ import { type ScribePose } from './scribe';
 import { makeScribeRig, preloadScribeRig } from './scribeRig';
 import { makeGemScene } from './gemscene';
 
-import { BENCH, FOG, LAB, VITRINE, METADES, mundo } from './engine/constants';
+import { BENCH, FOG, LAB, VITRINE, METADES, metadeDe, mundo, SALAS } from './engine/constants';
 import type { PalMix, PassageState, Slot, TitleAct } from './engine/kinds';
 import type { ChalkMode, SceneApi, SceneOptions, Tool } from './engine/api';
 export type { ChalkMode, SceneApi, SceneOptions, StickState, Tool } from './engine/api';
@@ -84,7 +85,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     get animFrom() { return animFrom; }, get animT() { return animT; }, set animT(v) { animT = v; }, get animTo() { return animTo; },
     get realWorld() { return realWorld; }, get mapaCru() { return mapaCru; }, get montaSala() { return montaSala; }, get desmontaSala() { return desmontaSala; }, get ligaTudo() { return ligaTudo; }, get ehFantasma() { return ehFantasma; },
     get finais() { return finais; }, get chaoViagem() { return viagem.chao; }, get viagemTick() { return viagem.tick; }, get viagemParte() { return viagem.parte; }, get viagemCabine() { return viagem.parteDaCabine; }, get showCard() { return showCard; }, get cardLeft() { return cardLeft; }, get viagemEstado() { return viagem.estado; }, get viagemFechada() { return viagem.fechada; }, get luzesViagem() { return () => finais.luzes() ?? viagem.luzes(); },
-    get memNaChegada() { return memNaChegada; }, get filaDaPlaca() { return filaDaPlaca; }, get trocaAgora() { return metades.agora; }, get trocando() { return metades.trocando; }, get trocaPasso() { return metades.passo; }, get viajarTeste() { return viajarTeste; }, get foraDaMetade() { return foraDaMetade; },
+    get memNaChegada() { return memNaChegada; }, get filaDaPlaca() { return filaDaPlaca; }, get aosPoucos() { return aosPoucos; }, get tapado() { return tapado; }, get restoDoMundo() { return restoDoMundo; }, get lugarDoMundo() { return lugarDoMundo; }, get emEspera() { return emEspera; }, get trocaAgora() { return metades.agora; }, get trocando() { return metades.trocando; }, get trocaPasso() { return metades.passo; }, get viajarTeste() { return viajarTeste; }, get foraDaMetade() { return foraDaMetade; },
     get announced() { return announced; }, get applyActive() { return applyActive; }, get applyFace() { return applyFace; },
     get arcTo() { return arcTo; }, get autoWalk() { return autoWalk; }, set autoWalk(v) { autoWalk = v; }, get begin() { return begin; },
     get benchCam() { return benchCam; }, get blendAtmosphere() { return blendAtmosphere; }, get bob() { return bob; }, set bob(v) { bob = v; },
@@ -242,6 +243,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   // ── (fim do contexto) ──
   // som: só liga depois do primeiro toque/tecla (regra dos navegadores)
   const sfx = new Sfx();
+  sfx.tudoJa = saves.meta()?.metade === 1 || new URLSearchParams(location.search).has('ir'); // (o salvo da metade de baixo: as gravações de lá também seguram a barra)
   sfx.prepare(); // as gravações já baixam e decodificam agora (o som só sai depois do 1º gesto)
   const unlockAudio = () => sfx.unlock();
   window.addEventListener('pointerdown', unlockAudio, { passive: true });
@@ -676,10 +678,12 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   // ── O MUNDO (engine/world.ts) ──
   const {
     mapaCru, bounds, dripUpd, connectors, portals, connectorAt, buildWorld, realWorld, exitOf, entryOf, inExitCorridor, roomAt, activeRooms, updateWorld,
-    culledRooms, setCulled, applyActive, nearSurfaces, montaSala, desmontaSala, ligaTudo, ehFantasma,
+    culledRooms, setCulled, applyActive, emEspera, nearSurfaces, montaSala, desmontaSala, ligaTudo, ehFantasma,
   } = createWorld(cx);
   // ── AS DUAS METADES DO MUNDO: a troca em passos (engine/metades.ts; DESIGN.md §234) ──
   const metades = createMetades(cx);
+  // (§317) as salas que entram uma por vez, por trás da tela inicial (engine/aospoucos.ts)
+  const aosPoucos = createAosPoucos(cx);
   // (só para os testes, enquanto a 1ª passagem entre as metades não existe: tools/verify_metades.mjs) troca de metade no preto e põe o jogador
   // na sala `sala` (pelo nome; sem nome, a 1ª sala da metade). A viagem de verdade (a cabine, a névoa, o tranco) é do engine/viagem.ts
   const viajarTeste = (para: number, sala?: string) => {
@@ -1400,7 +1404,20 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     const m = (opts.title || opts.load) && !DEMO && !IR && !JUIZ && !BENCH ? saves.meta() : null;
     mundo.metade = m?.metade === 1 && METADES[1].length > 0 && progress.has('intro') && progress.has('cap1') ? 1 : 0;
   }
-  buildWorld();
+  let lugarDoMundo = 0;
+  let mundoTodo = false;
+  // (§317) pela tela inicial, ou pela de carregamento: primeiro só o lugar que se vê; o resto entra aos poucos. Os testes e os links montam tudo aqui
+  const AOS_POUCOS = (opts.title || opts.load) && !IR && !JUIZ && !BENCH && !LAB && !VITRINE && PLANTA_ON && new URLSearchParams(location.search).get('mundo') !== 'tudo';
+  if (AOS_POUCOS) {
+    const m = saves.meta();
+    // (o mesmo lugar que a tela inicial mostra, engine/title.ts; ou, entrando direto no jogo, o do salvo)
+    const k = progress.has(opts.title ? 'cap1' : 'intro') && m && (m.metade ?? 0) === mundo.metade && Number.isFinite(m.room) && metadeDe(m.room) === mundo.metade && m.room >= 0 && m.room < SALAS.length ? m.room : METADES[0].length * mundo.metade;
+    buildWorld(aosPoucos.primeiras(k));
+    lugarDoMundo = k;
+    // (um salvo de quando as salas tinham outros números: a tela inicial e o carregar procuram a sala pelo NOME, e a certa pode não estar na primeira leva: monta-se tudo já, como antes)
+    const nu = (n: unknown) => String(n ?? '').replace(/^Sala \d+ · /, '');
+    if (m?.roomName && k === m.room && nu(rooms[k]?.name) !== nu(m.roomName)) mundoTodo = true;
+  } else buildWorld();
   scene.updateMatrixWorld(true); // (todas as salas com a posição certa uma vez; depois só as ativas: `updateWorld`)
   scene.matrixWorldAutoUpdate = false;
   if (DEMO || new URLSearchParams(location.search).get('demo') !== 'mapa') setWorld(PLANTA_ON ? realWorld() : layoutWorld(rooms.map((r) => r.name)));
@@ -1467,7 +1484,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   let titleGone = false; // o dado saiu do quadro (transição)
   let titleCreditsOn = false;
   let titleMood: 'new' | 'quit' | null = null;
-  let titleTr: { k: 'new' | 'go' | 'out'; t: number; done?: () => void; snapped?: boolean } | null = null;
+  let titleTr: { k: 'new' | 'go' | 'out'; t: number; done?: () => void; snapped?: boolean; aqui?: boolean } | null = null;
   let disT = -1; // transição em pontilhado em curso (0..1)
   let disDir = 1; // 1 = a imagem nova aparece; -1 = some para o preto
   let snapWant: 'frame' | 'black' | null = null;
@@ -1490,11 +1507,12 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   let warmState: 'no' | 'going' | 'done' = 'no';
   let warmT0 = 0;
   let vramRoom = -1;
-  const { begin, bootTick, bootGo, loadGo, finishGo, texQueue, VRAM, vramStats, readyTick, loadBackTick, loadTarget } = createBoot(cx);
+  const { begin, bootTick, bootGo, loadGo, finishGo, texQueue, vramZera, tapado, emRitmo, resto: restoDoMundo, VRAM, vramStats, readyTick, loadBackTick, loadTarget } = createBoot(cx);
   // (§234, a troca de metade) a fila das texturas é da metade montada: esvazia ao sair, e a placa esquenta de novo ao chegar (o `readyTick`
   // vê o `warmState` em 'no' e refaz a lista: as salas perto do jogador primeiro)
   const filaDaPlaca = (esquenta: boolean) => {
     texQueue.length = 0;
+    vramZera();
     if (esquenta) warmState = 'no';
   };
   applyConfig();
@@ -1680,6 +1698,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   let cullOn = true; // (testes: __mdd.cull(false) desliga, para comparar)
   // ── O LAÇO (engine/frame.ts) ──
   const { cineStats, loop } = createFrame(cx);
+  if (mundoTodo) aosPoucos.agora();
   raf = requestAnimationFrame(loop);
   // (DESIGN.md §148) o que o relatório de erro conta: a sala, o capítulo, o que estava acontecendo e o perfil de imagem (lido só na hora dele)
   reports.attach(() => {
@@ -1736,10 +1755,10 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
       titleCreditsOn = on;
     },
     // as transições: jogo novo (sobe pelo feixe até o branco), continuar (pulinho e pontilhado para o lugar salvo), outro espaço (pontilhado para o preto)
-    titleNew: (done: () => void) => {
+    titleNew: (done: () => void, aqui = false) => {
       if (titleTr) return;
       requestLock(); // (ainda dentro do clique: sem gesto do jogador o navegador recusa prender o mouse)
-      titleTr = { k: 'new', t: 0, done };
+      titleTr = { k: 'new', t: 0, done, aqui };
       sfx.play('room', 0.6);
       sfx.leaveTitle('new'); // um arpejo sobe com a câmera até o branco, e o som some antes de a página recarregar
     },
@@ -1753,6 +1772,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     },
     // ao abrir a página logo depois de escolher outro espaço: aparece em pontilhado a partir do preto
     titleReveal,
+    emRitmo,
     bootGo,
     loadGo: () => {
       if (mode === 'load') loadGo();

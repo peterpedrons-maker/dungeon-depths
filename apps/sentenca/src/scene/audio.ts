@@ -753,7 +753,11 @@ export class Sfx {
   private loaded = 0;
   // quantos ARQUIVOS já estão prontos (para a barra da tela de carregamento); os instrumentos só se sabem depois de ler o índice
   private filesDone = 0;
-  private filesTotal = SFX_FILES.length + C4_FILES.length + 91;
+  private filesTotal = SFX_FILES.length + 110;
+  // (DESIGN.md §317) O QUE A BARRA ESPERA: os efeitos e os instrumentos de sempre (a tela inicial, o prólogo, o capítulo 1). As gravações dos capítulos 4 a 7 e os
+  // instrumentos de um capítulo só vêm logo a seguir, por trás do jogo; quem abre um salvo da metade de baixo (`tudoJa`) espera por elas também, como antes
+  tudoJa = false;
+  private chegouTudo = false;
   private loadP: Promise<void> | null = null;
   get state() {
     return this.ac ? this.ac.state : 'sem-contexto';
@@ -1009,6 +1013,29 @@ export class Sfx {
   private async loadAll() {
     const base = `${import.meta.env.BASE_URL}audio/`;
     // efeitos primeiro (são pequenos), depois os instrumentos da música
+    const tudoJa = this.tudoJa || !this.real; // (o teste que grava o som num arquivo precisa de todas)
+    const manP: Promise<Record<string, number[]>> = fetch(`${base}inst/manifest.json?v=${AUDIO_VERSION}`)
+      .then((r) => r.json())
+      .catch(() => ({}));
+    const depois = INSTRUMENTS.filter((n) => this.real && n in CH_INST && !tudoJa);
+    const antes = INSTRUMENTS.filter((n) => !depois.includes(n));
+    // (os do capítulo 4 em diante: só os bytes; decodificam quando o jogador chega à metade de baixo do mundo, `c4Tick`)
+    const c4 = () =>
+      Promise.all(
+        C4_FILES.map(async (n) => {
+          try {
+            const q = await fetch(`${base}sfx/${n}.mp3?v=${AUDIO_VERSION}`);
+            if (q.ok) this.c4Raw.set(n, await q.arrayBuffer());
+          } catch {
+            /* sem esta gravação */
+          }
+          if (tudoJa) this.filesDone++;
+        }),
+      );
+    const insts = manP.then(async (man) => {
+      this.filesTotal = SFX_FILES.length + (tudoJa ? C4_FILES.length : 0) + antes.reduce((a, n) => a + (man[n]?.length ?? 0), 0);
+      await Promise.all(antes.map((n) => this.instrumento(base, n, man[n] ?? [], true)));
+    });
     await Promise.all([
       ...SFX_FILES.map(async (n) => {
         const b = await this.decode(`${base}sfx/${n}.mp3?v=${AUDIO_VERSION}`);
@@ -1016,16 +1043,7 @@ export class Sfx {
         this.loaded++;
         this.filesDone++;
       }),
-      // (os do capítulo 4: só os bytes; decodificam quando o jogador chega à metade de baixo do mundo, `c4Tick`)
-      ...C4_FILES.map(async (n) => {
-        try {
-          const q = await fetch(`${base}sfx/${n}.mp3?v=${AUDIO_VERSION}`);
-          if (q.ok) this.c4Raw.set(n, await q.arrayBuffer());
-        } catch {
-          /* sem esta gravação */
-        }
-        this.filesDone++;
-      }),
+      ...(tudoJa ? [c4()] : []),
     ]);
     if (!this.real) await this.c4Decode();
     // (o toque do Eco de trás para frente, para o eco do dado nascendo: invertido aqui, uma vez, sem decodificar nada de novo)
@@ -1036,44 +1054,46 @@ export class Sfx {
       this.buf.set('face_echo_rev', r);
     }
     this.startLoops();
-    try {
-      const man = (await (await fetch(`${base}inst/manifest.json?v=${AUDIO_VERSION}`)).json()) as Record<string, number[]>;
-      this.filesTotal = SFX_FILES.length + C4_FILES.length + INSTRUMENTS.reduce((a, n) => a + (man[n]?.length ?? 0), 0);
-      for (const name of INSTRUMENTS) {
-        const notes = man[name] ?? [];
-        if (this.real && name in CH_INST) {
-          const raw = new Map<number, ArrayBuffer>();
-          await Promise.all(
-            notes.map(async (m) => {
-              try {
-                const r = await fetch(`${base}inst/${name}/${m}.mp3?v=${AUDIO_VERSION}`);
-                if (r.ok) raw.set(m, await r.arrayBuffer());
-              } catch {
-                /* sem esta nota */
-              }
-              this.filesDone++;
-            }),
-          );
-          this.rawInst.set(name, raw);
-          this.loaded++;
-          if (this.ch2Want === CH_INST[name]) void this.ch2Decode(name, this.ch2Gen); // (a música do capítulo já pediu antes de os bytes chegarem)
-          continue;
-        }
-        const inst: Inst = { notes, bufs: new Map() };
-        await Promise.all(
-          notes.map(async (m) => {
-            const b = await this.decode(`${base}inst/${name}/${m}.mp3?v=${AUDIO_VERSION}`);
-            if (b) inst.bufs.set(m, b);
-            this.filesDone++;
-          }),
-        );
-        this.inst[name] = inst; // (só entra quando todas as notas chegaram: a música não começa com um instrumento pela metade)
-        this.loaded++;
-      }
-    } catch {
-      /* sem instrumentos: só os efeitos tocam */
-    }
+    await insts.catch(() => undefined); // (sem instrumentos: só os efeitos tocam)
     this.filesDone = this.filesTotal; // (o que falhou não vai chegar: a barra não fica esperando)
+    if (!tudoJa) {
+      const man = await manP;
+      await Promise.all(depois.map((n) => this.instrumento(base, n, man[n] ?? [], false)));
+      await c4();
+    }
+    this.chegouTudo = true;
+  }
+  // um instrumento inteiro. Os de um capítulo só (`CH_INST`) ficam em bytes e decodificam quando a música deles pede (`ch2Decode`)
+  private async instrumento(base: string, name: string, notes: number[], conta: boolean) {
+    const url = (m: number) => `${base}inst/${name}/${m}.mp3?v=${AUDIO_VERSION}`;
+    if (this.real && name in CH_INST) {
+      const raw = new Map<number, ArrayBuffer>();
+      await Promise.all(
+        notes.map(async (m) => {
+          try {
+            const r = await fetch(url(m));
+            if (r.ok) raw.set(m, await r.arrayBuffer());
+          } catch {
+            /* sem esta nota */
+          }
+          if (conta) this.filesDone++;
+        }),
+      );
+      this.rawInst.set(name, raw);
+      this.loaded++;
+      if (this.ch2Want === CH_INST[name]) void this.ch2Decode(name, this.ch2Gen); // (a música do capítulo já pediu antes de os bytes chegarem)
+      return;
+    }
+    const inst: Inst = { notes, bufs: new Map() };
+    await Promise.all(
+      notes.map(async (m) => {
+        const b = await this.decode(url(m));
+        if (b) inst.bufs.set(m, b);
+        if (conta) this.filesDone++;
+      }),
+    );
+    this.inst[name] = inst; // (só entra quando todas as notas chegaram: a música não começa com um instrumento pela metade)
+    this.loaded++;
   }
 
   // AS GRAVAÇÕES DO CAPÍTULO 4 (docs/cap4/som.md): decodificadas quando o jogador está numa sala do 4 em diante, ou na cabine que leva a elas (a
@@ -1086,7 +1106,7 @@ export class Sfx {
   private c4Tick() {
     // ('volta': numa sala de um capítulo velho em que o Deslizar voltou a servir, a gema 4: só as poucas gravações de que ela precisa)
     const want = !!this.vg || this.contoN > 0 || (this.amb.chapter ?? 1) >= 4 ? 'tudo' : this.amb.deslizar ? 'volta' : '';
-    if (want === this.c4On || !this.real || (want && this.c4Raw.size < C4_FILES.length && this.filesDone < this.filesTotal)) return;
+    if (want === this.c4On || !this.real || (want && this.c4Raw.size < C4_FILES.length && !this.chegouTudo)) return;
     if (want === 'tudo' || (want && !this.c4On)) void this.c4Decode(want);
     else {
       // (soltar; e, se é a volta que segue, as dela vêm no quadro seguinte)

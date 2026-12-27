@@ -233,6 +233,7 @@ export interface FrameCtx {
   restReturn: number;
   restTimer: number;
   readonly roomAt: (p: THREE.Vector3, feet?: number) => number;
+  readonly tapado: () => boolean;
   readonly rooms: Room[];
   readonly roomSkippable: () => boolean;
   readonly rostoP: number[];
@@ -513,17 +514,18 @@ export function createFrame(cx: FrameCtx) {
     // a cena da gema durava sete vezes mais, com o jogador travado, e parecia o jogo congelado
     const wallDt = paused ? 0 : Math.max(0, Math.min(0.25, (now - cx.last) / 1000));
     const dt = paused ? 0 : rdt * (import.meta.env.DEV ? (((globalThis as Record<string, unknown>).__timeScale as number | undefined) ?? 1) : 1); // (testes: câmera lenta)
+    const ldt = cx.mode === 'load' ? Math.max(0, Math.min(0.25, (now - cx.last) / 1000)) : rdt; // (§317) a tela de carregamento anda no RELÓGIO também: com o tempo cortado, num aparelho lento a barra e a frase dela levavam várias vezes mais do que o carregamento
     cx.last = now;
     cx.t += dt;
     disTick(Math.max(0, Math.min(0.05, (now - cx.last + 16) / 1000)));
     veilTick(rdt);
-    readyTick(rdt);
+    readyTick(ldt);
     if (cx.mode === 'title') {
       titleTick(dt);
       titleCam();
       if (cx.booting) bootTick(rdt);
     } else if (cx.mode === 'load') {
-      cx.loadT += rdt;
+      cx.loadT += ldt;
       if (cx.goT >= 0) {
         cx.goT += rdt;
         if (cx.goT >= 0.5) {
@@ -531,7 +533,7 @@ export function createFrame(cx: FrameCtx) {
           finishGo(false);
         }
       }
-      if (cx.mode === 'load') loadBackTick(rdt);
+      if (cx.mode === 'load') loadBackTick(ldt);
     } else if (!paused) {
       cx.playTime += dt;
       players.tick(dt); // (o tempo jogando de verdade, para a tela de administrador, §108)
@@ -1151,13 +1153,20 @@ export function createFrame(cx: FrameCtx) {
     if (PROBE) pf.logic = pr - p0;
     const progs0 = renderer.info.programs?.length ?? 0;
     const tex0 = renderer.info.memory.textures;
-    rooms[cx.curRoom]?.antesDoQuadro?.(renderer);
+    const tapado = cx.tapado();
+    if (!tapado) rooms[cx.curRoom]?.antesDoQuadro?.(renderer);
     renderer.setRenderTarget(rt);
     renderer.setClearColor(cx.fogColor, 1);
     renderer.clear();
-    cortePorta.antes(camera); // (da vizinha, só o que a porta deixa ver: engine/corteporta.ts)
-    renderer.render(scene, camera);
-    cortePorta.volta();
+    if (tapado) {
+      // (§317) atrás da tela de carregamento, com o mundo ainda a montar-se: o véu é preto e o mundo não se vê; pintar tudo a cada quadro só atrasava a montagem
+      renderer.setClearColor(0x000000, 1);
+      renderer.clear();
+    } else {
+      cortePorta.antes(camera); // (da vizinha, só o que a porta deixa ver: engine/corteporta.ts)
+      renderer.render(scene, camera);
+      cortePorta.volta();
+    }
     if (PROBE) {
       pf.render = performance.now() - pr;
       pf.newProgs = (renderer.info.programs?.length ?? 0) - progs0;

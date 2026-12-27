@@ -129,6 +129,8 @@ export const saves = {
     for (const p of PARTS) ls.del(keyOf(slot, p));
     saves.play(slot);
   },
+  // (§317; o caderno, quem confere é ele mesmo: diary.emBranco) o espaço ativo está vazio E nada foi mexido desde que a página abriu: um jogo novo nele pode começar aqui mesmo, sem recarregar a página
+  virgem: (slot: number) => slot === active && persist && PARTS.every((p) => p === 'diary' || ls.get(keyOf(slot, p)) === null),
   erase(slot: number) {
     for (const p of PARTS) ls.del(keyOf(slot, p));
     if (slot === active) persist = false;

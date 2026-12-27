@@ -54,7 +54,7 @@ export interface TitleCtx {
   titleIdle: number;
   readonly titleRim: THREE.DirectionalLight;
   titleTarget: LifeTarget | null;
-  titleTr: { k: 'new' | 'go' | 'out'; t: number; done?: () => void; snapped?: boolean } | null;
+  titleTr: { k: 'new' | 'go' | 'out'; t: number; done?: () => void; snapped?: boolean; aqui?: boolean } | null;
   titleY: number;
   readonly toW: (i: number, v: THREE.Vector3, out?: THREE.Vector3) => THREE.Vector3;
   veil: number;
@@ -392,7 +392,14 @@ export function createTitle(cx: TitleCtx) {
         if (cx.titleTr.t > 3.2 && cx.titleTr.done) {
           const d = cx.titleTr.done;
           cx.titleTr.done = undefined;
-          d();
+          if (cx.titleTr.aqui) {
+            // (§317) o jogo novo no espaço vazio: sem recarregar a página (o mundo já está montado, ou quase); o branco dá na tela de carregamento, como sempre
+            cx.titleTr = null;
+            cx.titleGone = false;
+            cx.eyesShut = false;
+            d();
+            cx.begin(true);
+          } else d();
         }
       } else if (cx.titleTr.t > 0.5 && !cx.titleTr.snapped) {
         cx.titleTr.snapped = true;

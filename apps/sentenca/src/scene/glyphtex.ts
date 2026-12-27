@@ -59,26 +59,25 @@ function levelsOf(img: ImageData, rimA: number, maxLevels = 5): ImageData[] {
     const nsk = new Float32Array(nw * nh * 3);
     for (let y = 0; y < nh; y++)
       for (let x = 0; x < nw; x++) {
+        // (a média dos quatro, escrita por extenso: é a conta mais repetida da subida das texturas; o que é vazio nos quatro já é zero; §317)
         const j = y * nw + x;
-        let n = 0;
-        for (let dy = 0; dy < 2; dy++)
-          for (let dx = 0; dx < 2; dx++) {
-            const sx = Math.min(w - 1, x * 2 + dx);
-            const sy = Math.min(h - 1, y * 2 + dy);
-            const i = sy * w + sx;
-            n++;
-            ncl[j] += cl[i];
-            nck[j] += ck[i];
-            for (let c = 0; c < 3; c++) {
-              nsl[j * 3 + c] += sl[i * 3 + c];
-              nsk[j * 3 + c] += sk[i * 3 + c];
-            }
-          }
-        ncl[j] /= n;
-        nck[j] /= n;
-        for (let c = 0; c < 3; c++) {
-          nsl[j * 3 + c] /= n;
-          nsk[j * 3 + c] /= n;
+        const x0 = Math.min(w - 1, x * 2);
+        const x1 = Math.min(w - 1, x * 2 + 1);
+        const l0 = Math.min(h - 1, y * 2) * w;
+        const l1 = Math.min(h - 1, y * 2 + 1) * w;
+        const a = l0 + x0;
+        const b = l0 + x1;
+        const c = l1 + x0;
+        const e = l1 + x1;
+        const L = cl[a] + cl[b] + cl[c] + cl[e];
+        const K = ck[a] + ck[b] + ck[c] + ck[e];
+        if (L > 0) {
+          ncl[j] = L / 4;
+          for (let q = 0; q < 3; q++) nsl[j * 3 + q] = (sl[a * 3 + q] + sl[b * 3 + q] + sl[c * 3 + q] + sl[e * 3 + q]) / 4;
+        }
+        if (K > 0) {
+          nck[j] = K / 4;
+          for (let q = 0; q < 3; q++) nsk[j * 3 + q] = (sk[a * 3 + q] + sk[b * 3 + q] + sk[c * 3 + q] + sk[e * 3 + q]) / 4;
         }
       }
     w = nw;

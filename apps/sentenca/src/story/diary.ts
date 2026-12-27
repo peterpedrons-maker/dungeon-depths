@@ -127,6 +127,11 @@ const ajustaMapa = () => {
 diaryStore.subscribe(ajustaMapa);
 
 export const diary = {
+  // (§317) nada escrito, visto nem achado: só a 1ª sala, que a tela inicial já visita (um jogo novo pode começar por cima dele, sem recarregar a página)
+  emBranco: () => {
+    const d = diaryStore.get();
+    return !d.order.length && !d.free && !d.texts.length && !d.pages.length && !d.gems.length && !d.convs?.length && !d.strokes.length && !d.stamps.length && !Object.keys(d.notes).length && d.rooms.length <= 1;
+  },
   // o mapa do mundo de agora (engine/world.ts, a cada vez que ele é montado)
   mapaDoMundo(em: MapaEm, antes: MapaEm | null) {
     mapaAgora = em;

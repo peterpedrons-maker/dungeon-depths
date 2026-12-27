@@ -509,6 +509,9 @@ export default function App() {
       sceneRef.current?.titleReveal();
     }
   }, [titleNow, titleShown]);
+  // (§317) quanto do resto do mundo se monta por trás: nada com a editora em cena, à vontade na escolha do idioma, devagar na tela inicial
+  const ritmo = splashOn && !langAsk && !booting ? 'para' : langAsk && !booting ? 'livre' : 'devagar';
+  useEffect(() => sceneRef.current?.emRitmo(ritmo), [ritmo, sceneReady]);
   const cfg = useStore(configStore);
   const [whiteIn, setWhiteIn] = useState(FROM_WHITE);
   const titleApi = useMemo<TitleApi>(
@@ -516,12 +519,15 @@ export default function App() {
       look: (x, y) => sceneRef.current?.titleLook(x, y),
       mood: (m) => sceneRef.current?.titleMood(m),
       credits: (on) => sceneRef.current?.titleCredits(on),
-      newGame: (slot) =>
+      newGame: (slot) => {
+        // (§317) um jogo novo num espaço vazio começa aqui mesmo; por cima de outro jogo (ou noutro espaço), a página recarrega, como sempre
+        if (saves.virgem(slot) && diary.emBranco()) return void sceneRef.current?.titleNew(() => setWhiteIn(true), true);
         sceneRef.current?.titleNew(() => {
           mark('mdd-white');
           bootGuard.ok(); // (a tela inicial funcionou: o recarregar escolhido pelo jogador não conta como abertura que falhou)
           saves.newGame(slot);
-        }),
+        });
+      },
       play: (slot) => {
         if (slot === saves.active()) sceneRef.current?.titleGo();
         else

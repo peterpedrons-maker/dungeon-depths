@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { modelo } from './modelo';
 import { adoptLayers } from './models';
 
 const base = () => (import.meta as unknown as { env: { BASE_URL: string } }).env.BASE_URL;
@@ -51,7 +52,7 @@ export function loadPack(id: string): Promise<Pack> {
   if (!p) {
     p = new Promise<Pack>((res, rej) =>
       new GLTFLoader().load(
-        base() + PACK_URL[id],
+        modelo(base(), PACK_URL[id].replace('models/', '')),
         (g) => {
           const map: Pack = new Map();
           g.scene.updateMatrixWorld(true);

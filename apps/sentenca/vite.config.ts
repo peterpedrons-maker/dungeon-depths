@@ -1,9 +1,18 @@
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
-import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
 
 // a versão do jogo nos relatórios de erro (DESIGN.md §148): o nome do cache do service worker, que sobe a cada mudança publicada
 const VERSAO = /const CACHE = '([^']+)'/.exec(readFileSync(new URL("./public/sw.js", import.meta.url), "utf8"))?.[1] ?? "?";
+
+// a versão de cada modelo 3D (src/scene/modelo.ts): o resumo do arquivo
+const PASTA = new URL("./public/models/", import.meta.url);
+const MODELOS = Object.fromEntries(
+  readdirSync(PASTA)
+    .filter((n) => n.endsWith(".glb"))
+    .map((n) => [n, createHash("sha1").update(readFileSync(new URL(n, PASTA))).digest("hex").slice(0, 8)]),
+);
 
 // A VERSÃO DEMO (DESIGN.md §224, docs/DEMO_VERCEL.md): `npm run build:demo` = `vite build --mode demo`. Só o capítulo 1 (src/demo.ts), servida
 // na raiz do Vercel (`base: '/'`), na pasta `dist-demo` (o `dist` do jogo normal fica como está), sem o endereço do github.io no cartão do link:
@@ -27,7 +36,7 @@ export default defineConfig(({ mode }) => ({
   base: mode === "production" ? "/dungeon-depths/sentenca/" : "/",
   server: { port: 8083 },
   plugins: mode === "demo" ? [react(), demoHtml()] : [react()],
-  define: { __VERSAO__: JSON.stringify(VERSAO) },
+  define: { __VERSAO__: JSON.stringify(VERSAO), __MODELOS__: JSON.stringify(MODELOS) },
   // (a demo: os ramos dos outros capítulos viram `false` e as importações deles saem do pacote; `inlineConst` leva as constantes de um arquivo
   // para o outro, para o corte valer também onde a chave é lida, e não só onde ela nasce; e os arquivos que só os outros capítulos, as salas de
   // teste e as vitrines usam são marcados «sem efeito ao carregar», para saírem inteiros quando nada deles é usado)

@@ -6,6 +6,7 @@
 // `tools/braseiro_glb.py` a partir do .zip do Sketchfab.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { modelo } from './modelo';
 
 const q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('braseiro') : null;
 export const brazierModelMode: 'novo' | null = q === 'antigo' ? null : 'novo';
@@ -20,7 +21,7 @@ const TOP = 1.1; // o topo da cesta fica na altura da tigela dos braseiros do jo
 
 if (brazierModelMode) {
   const base = (import.meta as unknown as { env: { BASE_URL: string } }).env.BASE_URL;
-  const url = `${base}models/braseiro.glb`;
+  const url = modelo(base, 'braseiro.glb');
   new GLTFLoader().load(url, (gltf) => {
     const root = gltf.scene;
     root.updateMatrixWorld(true);
@@ -96,7 +97,7 @@ const torchWaiting: ((m: THREE.Group | null) => void)[] = [];
 {
   const base = (import.meta as unknown as { env: { BASE_URL: string } }).env.BASE_URL;
   new GLTFLoader().load(
-    `${base}models/tocha.glb`,
+    modelo(base, 'tocha.glb'),
     (gltf) => {
       const root = gltf.scene;
       root.updateMatrixWorld(true);

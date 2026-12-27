@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { dialogueStore } from '../../story/dialogue';
 import { chatterStore } from '../../story/chatter';
 import { FRENTE_VIVA, frentes } from '../trilha';
-import { QUARTO } from './constants';
+import { mundo, QUARTO } from './constants';
 import { lightEnv, type Emitter } from '../kit';
 import { MOTH_EACH, MOTH_SLOTS, mothSwarm } from '../fx';
 import { configStore } from '../../story/config';
@@ -239,8 +239,8 @@ export function createAmbience(cx: AmbienceCtx) {
         postMat.uniforms.tLut.value = lutFor(ch);
       }
     }
-    if (chRoomsN !== rooms.length) {
-      chRoomsN = rooms.length;
+    if (chRoomsN !== mundo.versao) {
+      chRoomsN = mundo.versao;
       chRooms.clear();
       rooms.forEach((r, i) => {
         const c = r.chapter ?? 1;
@@ -376,8 +376,8 @@ export function createAmbience(cx: AmbienceCtx) {
   let hzRooms: number[] = []; // as salas com névoa (só o Claustro): procuradas de novo só quando a lista de salas muda
   let hzN = -1;
   const updateHaze = () => {
-    if (hzN !== rooms.length) {
-      hzN = rooms.length;
+    if (hzN !== mundo.versao) {
+      hzN = mundo.versao;
       hzRooms = rooms.flatMap((r, i) => (r.haze ? [i] : []));
     }
     let hi = -1;

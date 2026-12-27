@@ -93,7 +93,9 @@ const toPlay = async (page) => {
   // (o jogo carregado de verdade: desde a moldura da tela cheia, DESIGN.md §168, o jogo é importado depois do `load` da página, e o modo 'play'
   // chega antes do fim do carregamento)
   await page.waitForFunction(() => window.__mdd?.boot?.().mode === 'play' && window.__mdd?.boot?.().ready && window.__mdd?.state?.(), null, { timeout: 240000 });
-  await sleep(2500); // (os primeiros quadros de jogo não contam)
+  await sleep(2500);
+  // (os primeiros 60 quadros de jogo não contam no registro: esperam-se por quadros, e não por tempo, que nesta máquina varia muito)
+  await page.evaluate(() => new Promise((fim) => { let n = 0; const q = () => (++n > 90 ? fim() : requestAnimationFrame(q)); requestAnimationFrame(q); }));
 };
 const throwLater = (page, msg) => page.evaluate((m) => setTimeout(() => { throw new Error(m); }), msg);
 const block = (page, ms) => page.evaluate((ms) => { const t = performance.now(); while (performance.now() - t < ms); }, ms);

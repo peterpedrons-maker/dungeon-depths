@@ -94,6 +94,7 @@ export function createWorld(cx: WorldCtx) {
   };
   const bare = (n: string) => n.replace(/^Sala \d+ · /, '');
   const p0 = PLANTA_ON ? PLAN_ORIGIN : undefined;
+  const ALTURA = new Map((MAPA_METADES as unknown as MapaCru[]).flatMap((m) => m.salas.map((r) => [r.k, r.y[0]] as [string, number])));
   // ── AS DUAS METADES (DESIGN.md §234): a sala da metade que não está montada é um FANTASMA (vazia, no mesmo índice) ──
   const ehFantasma = (r: Room | undefined) => !!r && (r as Room & { fantasma?: boolean }).fantasma === true;
   const LONGE = 1e9;
@@ -196,6 +197,8 @@ export function createWorld(cx: WorldCtx) {
       const pv = cx.places[i - 1];
       pl.set(0, 0, pv.pos.y + (cx.rooms[i - 1].exitDy ?? 0) - (room.entranceY ?? 0), pv.pos.z + cx.rooms[i - 1].doorZ - CORRIDOR - room.entranceZ);
     }
+    // (§317: montada antes da anterior, a altura do chão é a do mapa gravado: `tools/bake_mapa.mjs`)
+    else if (i > 0) pl.set(0, 0, ALTURA.get(shortRoom(room.name)) ?? 0, 0);
     const e = planPlace(bare(room.name));
     // (§192: a planta do capítulo 3 também diz a ALTURA do chão, `y`: a sala fica nela mesmo que a anterior na fila ainda não exista)
     if (e && p0) pl.set(QUARTER[e.d] ?? 0, e.x - p0.x, e.y ?? pl.pos.y, e.z - p0.z); // (o Poço fica na origem: a abertura e a tela inicial contam com isso)
@@ -223,6 +226,7 @@ export function createWorld(cx: WorldCtx) {
     reparte(room.group); // (as malhas grandes marcadas, em pedaços que o quadro pode deixar de fora: fatias.ts)
     cx.scene.add(room.group);
     cx.rooms[i] = room;
+    mundo.versao++;
     marcaEstado0(i, room); // (L3, DESIGN.md §159) o estado do começo, para conferir o recomeçar depois de uma recusa
     cx.lutFor(room.chapter ?? 1); // (a paleta do capítulo já fica pronta no carregamento: nada de engasgo ao cruzar de um capítulo para o outro)
     if ((room.chapter === 6 || room.chapter === 7) && room.paleta) cx.lutFor(room.paleta(0, 0, 0).de); // (a s12 tem uns tons só dela)
@@ -255,6 +259,7 @@ export function createWorld(cx: WorldCtx) {
     geos.forEach((g) => g.dispose());
     texs.forEach((t) => !(t as THREE.Texture & { isRenderTargetTexture?: boolean }).isRenderTargetTexture && t.dispose());
     poeFantasma(i);
+    mundo.versao++;
   };
   // LIGAR TUDO: solta os corredores e as passagens que houver e refaz os das salas montadas (os corredores da fila, as ligações fora da fila,
   // as vistas). Roda ao montar o mundo e de novo depois de trocar de metade
@@ -387,7 +392,8 @@ export function createWorld(cx: WorldCtx) {
       }
     });
   };
-  const buildWorld = () => {
+  // (`so`: só estas salas; as outras da metade ficam fantasmas até o engine/aospoucos.ts as montar)
+  const buildWorld = (so?: Set<number>) => {
     cx.rooms.forEach((r) => {
       cx.scene.remove(r.group);
       r.dispose();
@@ -396,7 +402,7 @@ export function createWorld(cx: WorldCtx) {
     cx.places.length = 0;
     bounds.length = 0;
     for (let i = 0; i < SALAS.length; i++) {
-      if (metadeDe(i) === mundo.metade) montaSala(i);
+      if (metadeDe(i) === mundo.metade && (!so || so.has(i))) montaSala(i);
       else poeFantasma(i);
     }
     ligaTudo();
@@ -611,6 +617,14 @@ export function createWorld(cx: WorldCtx) {
     else culledRooms.delete(i);
     setLayer(g, hide ? 2 : 0);
   };
+  // uma sala montada agora, longe do jogador: fora do desenho e do relógio até uma troca de sala a chamar
+  const emEspera = (i: number) => {
+    const g = cx.rooms[i].group;
+    g.updateMatrixWorld(true);
+    if (activeRooms.has(i)) return;
+    setLayer(g, 1);
+    idleGroups.add(g);
+  };
   const applyActive = () => {
     activeRooms.clear();
     surfCache = [];
@@ -635,6 +649,6 @@ export function createWorld(cx: WorldCtx) {
     connectors.forEach((c) => !(activeRooms.has(c.from) || activeRooms.has(c.to)) && idleGroups.add(c.group));
   };
   const nearSurfaces = () => surfCache;
-  return { mapaCru, bounds, dripUpd, connectors, portals, connectorAt, buildWorld, realWorld, exitOf, entryOf, inExitCorridor, roomAt, activeRooms, updateWorld, culledRooms, setCulled, applyActive, montaSala, desmontaSala, ligaTudo, ehFantasma, nearSurfaces };
+  return { mapaCru, bounds, dripUpd, connectors, portals, connectorAt, buildWorld, realWorld, exitOf, entryOf, inExitCorridor, roomAt, activeRooms, updateWorld, culledRooms, setCulled, applyActive, emEspera, montaSala, desmontaSala, ligaTudo, ehFantasma, nearSurfaces };
 
 }
