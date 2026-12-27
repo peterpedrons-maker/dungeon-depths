@@ -14282,6 +14282,8 @@ inicial mostra; o resto entra por trás. `?mundo=tudo` volta ao modo antigo (só
 - **Com tudo pronto, o mundo tapado deixa de ser pintado** (`tapado()`, depois de 3 quadros), e a barra e a frase da tela andam no relógio (até 1/4 s por quadro): num aparelho lento, a tela ficava mais
   tempo do que o carregamento.
 - **Sala nova com luz de verdade (SpotLight ou outra):** pô-la em `COM_LUZ` (`engine/aospoucos.ts`); em desenvolvimento, o console avisa.
+- **Os links de teste (`?ir=…`) engasgam nos primeiros segundos, o jogo não** (medido em 27/12, contando os programas da placa): o link pula a tela de carregamento e as centenas de programas da
+  metade preparam-se já com o jogador andando; pelo caminho normal («Novo jogo») são 169 ao entrar e os mesmos 169 doze segundos depois. Ao medir desempenho por um link, esperar isso passar.
 - **Conferido** por `tools/verify_carga.mjs` (as mesmas salas, corredores, malhas e luzes nos dois modos; jogador novo; salvo nas duas metades; toque).
 
 ## 318. Qual face está na mão: a figura, a fileira e a cor do dado (27/12, pedido do Pedro; v440)
