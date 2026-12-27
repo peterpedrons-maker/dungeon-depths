@@ -565,7 +565,7 @@ function laje(a, x, y, w, h, rampa, o = {}) {
 const gizado = (seed, c1 = '#fffaf0', c2 = '#c9c4b8', c3 = '#8d899a') => (x, y) => { const h = hash(x, y, seed); return h > 0.42 ? c1 : h > 0.1 ? c2 : c3; };
 const mats = (o) => o;
 
-// ── A FACE DO DADO COM AS GEMAS (S14 a S17, pedido do Pedro): a gema lapidada em cima, vista de frente, encaixada na pedra ──
+// ── A FACE DO DADO COM AS GEMAS (S12 a S17, pedido do Pedro): a gema lapidada em cima, vista de frente, encaixada na pedra ──
 // (dx, dy) = a distância ao meio da gema, r = o raio dela; devolve a cor, ou nada fora do encaixe: a mesa partida em duas pelo reflexo, a coroa de
 // oito facetas (cada uma com o seu tom), o aro de latão e, em volta, o rebaixo na pedra (escuro do lado da luz, claro do outro)
 function joia(dx, dy, r) {
@@ -928,27 +928,9 @@ const ICONES = {
     face(a, ['#070d0c', '#0f1b19', '#182a27', '#243b36', '#34514a', '#54766c', '#86a89c'], [], { seed: 17, lx: 16, ly: 12, grande: 13.5 });
   },
 
-  // Par: a gema e o reflexo dela na água da cisterna
+  // Par: a face do dado, duas gemas na diagonal
   S13(a) {
-    a.cada((x, y) => (y < 33 ? R.fria[clamp(Math.floor(2.5 - Math.hypot(x - 32, y - 20) / 15 + (ruido(x / 4, y / 4, 2) - 0.5) * 1.2 + (bayer(x, y) - 0.5) * 0.8), 0, 3)] : ['#04141c', '#082530', '#0d3a48', '#165a68'][clamp(Math.floor(2.6 - Math.abs(x - 32) / 14 - (y - 33) / 20 + (ruido(x / 7, y / 1.2, 5) - 0.5) * 2), 0, 3)]));
-    a.luz(32, 19, 22, '#4fd0e2', 0.7, 6);
-    const g = { gema: { r: R.gema, lapida: 1 } };
-    const f = [{ m: 'gema', f: octa(9.4, 12.4) }];
-    volumes(a, f, mats(g), { cx: 32, cy: 20, amb: 0.35, pitch: 0.1 });
-    const e = new Arte();
-    e.cada(() => '#ff00ff');
-    volumes(e, f, mats(g), { cx: 32, cy: 20, amb: 0.35, pitch: 0.1, contorno: null });
-    a.cada((x, y) => {
-      if (y < 35) return null;
-      const v = 66 - y + 0;
-      const des = Math.round(Math.sin(y * 1.9) * (0.5 + (y - 35) / 12));
-      if ((y - 35) % 5 === 4) return null;
-      const c = e.get(x + des, v);
-      return c[0] === 255 && c[1] === 0 ? null : c.map((k, i) => k * [0.3, 0.62, 0.66][i] + [4, 18, 30][i]);
-    });
-    for (const [x, y, w] of [[13, 34, 9], [40, 34, 12], [9, 40, 6], [47, 42, 8], [12, 49, 9], [43, 50, 9]]) a.rect(x, y, w, 1, '#3f9fb2');
-    a.rect(24, 34, 16, 1, '#96f0f8');
-    brilho(a, 27, 15, 3);
+    face(a, ['#0d0a0c', '#1c1722', '#2b2430', '#3d3440', '#544858', '#7c6e80', '#aa9cac'], [[1, -1], [-1, 1]], { seed: 23, lx: 20, ly: 10 });
   },
 
   // Trinca: a face do dado, três gemas na diagonal
