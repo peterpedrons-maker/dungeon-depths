@@ -895,6 +895,8 @@ export function createBoot(cx: BootCtx) {
     while (restoPasso() && cx.mode === 'load' && performance.now() - t0 < folga);
     gasto = performance.now() - t0;
   };
+  let cerca: WebGLSync | null = null; // (a última leva de salas, ainda na placa)
+  let tCerca = 0;
   let folga = 45;
   let tQuadro = performance.now();
   let gasto = 0; // (o que o próprio passo tomou do quadro passado)
@@ -924,14 +926,26 @@ export function createBoot(cx: BootCtx) {
       else if (jobs === 0 || agora - tPasso > 8000) fase = 'quadros';
       return false;
     } else {
-      const gs = quadros.splice(-(cx.mode !== 'load' ? 1 : 6)).reverse(); // (atrás da tela de carregamento, várias salas por quadro)
+      if (cerca) {
+        const gl = cx.renderer.getContext() as WebGL2RenderingContext;
+        if (gl.getSyncParameter(cerca, gl.SYNC_STATUS) !== gl.SIGNALED && agora - tCerca < 30000) {
+          tPasso = agora; // (não está parado: é a placa que trabalha)
+          return false;
+        }
+        gl.deleteSync(cerca);
+        cerca = null;
+      }
+      // (atrás da tela de carregamento, várias salas por quadro; os corredores, que são pequenos e ficam para o fim, todos juntos)
+      const soCorredores = cx.mode === 'load' && !!quadros.length && !!quadros[quadros.length - 1].userData.connector;
+      const gs = quadros.splice(-(cx.mode !== 'load' ? 1 : soCorredores ? quadros.length : 6)).reverse();
       if (gs.length) {
         quadroDe(gs);
-        // (e espera que a placa as receba: sem isto, as texturas de dezenas de salas ficavam na fila entre o jogo e a placa, e a memória passava de 6 GB na metade de baixo)
-        cx.renderer.getContext().getError();
-        { const mm = (performance as unknown as { memory: { usedJSHeapSize: number } }).memory; console.info(`TMP ${gs.map((g) => cx.rooms.findIndex((r) => r.group === g)).join(',')} ${Math.round(performance.now() - agora)}ms tex ${cx.renderer.info.memory.textures} prog ${cx.renderer.info.programs?.length} heap ${Math.round(mm.usedJSHeapSize / 1e6)} fila ${texQueue.length}`); }
-      }
-      else fase = 'pronto';
+        // (e a leva seguinte espera que a placa acabe esta, sem travar a página: com tudo de uma vez, a fila entre o jogo e a placa crescia sem fim num aparelho lento)
+        const gl = cx.renderer.getContext() as WebGL2RenderingContext;
+        cerca = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+        tCerca = performance.now();
+        gl.flush();
+      } else fase = 'pronto';
       tPasso = performance.now();
       if (import.meta.env.DEV && fase === 'pronto') console.info(`[mundo aos poucos] pronto ${Math.round(performance.now())} ms depois de a página abrir`); // i18n-ok
     }

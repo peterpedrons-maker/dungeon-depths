@@ -46,9 +46,9 @@ var init_define_import_meta_env = __esm({
   }
 });
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/node_modules/react/cjs/react.development.js
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/node_modules/react/cjs/react.development.js
 var require_react_development = __commonJS({
-  "../../../../../home/user/dungeon-depths/apps/sentenca/node_modules/react/cjs/react.development.js"(exports, module) {
+  "../../../../../../home/user/dungeon-depths/apps/sentenca/node_modules/react/cjs/react.development.js"(exports, module) {
     "use strict";
     init_define_import_meta_env();
     (function() {
@@ -1044,9 +1044,9 @@ var require_react_development = __commonJS({
   }
 });
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/node_modules/react/index.js
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/node_modules/react/index.js
 var require_react = __commonJS({
-  "../../../../../home/user/dungeon-depths/apps/sentenca/node_modules/react/index.js"(exports, module) {
+  "../../../../../../home/user/dungeon-depths/apps/sentenca/node_modules/react/index.js"(exports, module) {
     "use strict";
     init_define_import_meta_env();
     if (false) {
@@ -1057,16 +1057,16 @@ var require_react = __commonJS({
   }
 });
 
-// cap7som/nwa/ent.ts
+// ../cap7som/nwa/ent.ts
 init_define_import_meta_env();
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/audioRender.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/audioRender.ts
 init_define_import_meta_env();
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/audio.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/audio.ts
 init_define_import_meta_env();
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/ambience.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/ambience.ts
 init_define_import_meta_env();
 var CHAPTER_ROOM = {
   // 1 · Fogo: a borda, catacumba seca, com luz de fora; é o som de sempre (DESIGN.md §60)
@@ -1094,7 +1094,7 @@ var CHAPTER_ROOM = {
 };
 var chapterRoom = (ch = 1) => CHAPTER_ROOM[ch] ?? CHAPTER_ROOM[Math.max(...Object.keys(CHAPTER_ROOM).map(Number).filter((k) => k <= ch))] ?? CHAPTER_ROOM[1];
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/audioCap4.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/audioCap4.ts
 init_define_import_meta_env();
 var C4_FILES = [
   "c4_troca",
@@ -1621,7 +1621,7 @@ function lugar4(M, key, v, pan) {
   }
 }
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/audioCap5.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/audioCap5.ts
 init_define_import_meta_env();
 var AT = {
   pousa: [0, 0.4],
@@ -2493,7 +2493,7 @@ function lugar5(M, key, v, pan) {
   }
 }
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/audioCap6.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/audioCap6.ts
 init_define_import_meta_env();
 var AT2 = {
   crava: [0, 0.32],
@@ -3107,7 +3107,7 @@ function lugar6(M, key, v, pan) {
   M.m(key.endsWith("1") ? "step_stair_r" : "step_stair_l", (atras ? 0.34 : 0.2) * v, 0.86, lado2(pan, 0.8), { hp: 170, lp: atras ? 520 : 1500, echo: 0.4 });
 }
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/audioCap7.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/audioCap7.ts
 init_define_import_meta_env();
 var lado3 = (pan, k) => Math.max(-1, Math.min(1, pan)) * k;
 var manga = 0;
@@ -3288,10 +3288,10 @@ function lugar7(M, key, v, pan) {
   }
 }
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/audioFim7.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/audioFim7.ts
 init_define_import_meta_env();
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/finais/lancarTempos.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/finais/lancarTempos.ts
 init_define_import_meta_env();
 var PLANOS = [
   ["le", 3.6],
@@ -3325,17 +3325,17 @@ var LUGARES = [0, 2.6, 4.9, 7.1, 9.2, 11.6];
 var PAREDES = [0.8, 2.6, 4.2];
 var PESSOA = 9.5;
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/music7.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/music7.ts
 init_define_import_meta_env();
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/finais/recuoTempos.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/finais/recuoTempos.ts
 init_define_import_meta_env();
 var RECUO = [2.6, 2.1, 1.8, 1.5, 1.25, 1.05];
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/story/final.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/story/final.ts
 init_define_import_meta_env();
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/story/store.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/story/store.ts
 init_define_import_meta_env();
 var import_react = __toESM(require_react(), 1);
 function createStore(initial) {
@@ -3358,20 +3358,20 @@ function createStore(initial) {
   };
 }
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/story/final.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/story/final.ts
 var finalStore = createStore(null);
 var PRETO_S = 1;
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/story/chapters.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/story/chapters.ts
 init_define_import_meta_env();
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/i18n.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/i18n.ts
 init_define_import_meta_env();
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/story/config.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/story/config.ts
 init_define_import_meta_env();
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/story/bootguard.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/story/bootguard.ts
 init_define_import_meta_env();
 var K = "mdd-bootguard";
 var Q = typeof location !== "undefined" ? new URLSearchParams(location.search) : new URLSearchParams();
@@ -3401,7 +3401,7 @@ var bootGuard = {
   }
 };
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/lang.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/lang.ts
 init_define_import_meta_env();
 var T = (pt, en, es) => ({ pt, en, es });
 function guessLang() {
@@ -3411,7 +3411,7 @@ function guessLang() {
   return "en";
 }
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/story/config.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/story/config.ts
 var KEY = "mdd-config-v1";
 var DEFAULT_KEYS = {
   frente: "w",
@@ -3521,13 +3521,13 @@ var KEY_NAMES = {
   backspace: T("Apagar", "Backspace", "Retroceso")
 };
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/story/writing.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/story/writing.ts
 init_define_import_meta_env();
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/story/lexicon.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/story/lexicon.ts
 init_define_import_meta_env();
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/story/lexicon.json
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/story/lexicon.json
 var lexicon_default = [
   {
     id: "n0",
@@ -7544,7 +7544,7 @@ var lexicon_default = [
   }
 ];
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/story/lexicon.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/story/lexicon.ts
 var WORDS = lexicon_default;
 var LEX = Object.fromEntries(WORDS.map((w) => [w.id, w]));
 function glyphsOf(id) {
@@ -7554,7 +7554,7 @@ function glyphsOf(id) {
   return (w.c ?? []).flatMap(glyphsOf);
 }
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/story/writing.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/story/writing.ts
 var PART_MS = 950;
 var LINGER_MS = 3600;
 var applySpeed = () => {
@@ -7566,7 +7566,7 @@ applySpeed();
 configStore.subscribe(applySpeed);
 var wordMs = (id) => Math.max(1, glyphsOf(id).length) * PART_MS + 150;
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/story/chapters.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/story/chapters.ts
 var CHAPTERS = [
   { n: 1, num: ["n1"], title: T("O Ato", "The Act", "El Acto"), line: ["voce", "acender", "casa", "boato"] },
   { n: 2, num: ["n2"], title: T("A Medida", "The Measure", "La Medida"), line: ["pena", "igual", "crime", "boato"] },
@@ -7578,7 +7578,7 @@ var CHAPTERS = [
 ];
 var CARD_LINE = 1500;
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/story/c7textos.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/story/c7textos.ts
 init_define_import_meta_env();
 var C7_DESCIDA = {
   conta: 35,
@@ -7625,7 +7625,7 @@ var C7_CREDITOS = [
   T("A quem deixou os seus sons para qualquer um usar, obrigado.", "To everyone who left their sounds for anyone to use, thank you.", "A quienes dejaron sus sonidos para que cualquiera los use, gracias.")
 ];
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/music7.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/music7.ts
 var Folha = class {
   out = [];
   n(t, inst, midi, vol, o = {}) {
@@ -8222,7 +8222,7 @@ function creditosSecretos(secs) {
   return F.lista;
 }
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/audioFim7.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/audioFim7.ts
 var RESPIRA = { puxa: [0, 1.05], solta: [1.15, 1.35] };
 var toque2 = (M, v, t, p, k, verb = 0.25, lp = 2600) => M.s("chalk1", [0.24, 0.19, 0.27][k % 3] * v, [0.84, 0.9, 0.72][k % 3], t, verb, p, lp, 0.3, [0.085, 0.085, 0.12][k % 3]);
 var po2 = (M, v, t, dur, p = 0, n = 7) => {
@@ -8545,7 +8545,7 @@ var AR_FIM7 = {
 };
 var FUNDO7 = { casa: 73.4, racha: 98, batidas: [92.5, 82.4, 73.4, 61.7, 55] };
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/music2.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/music2.ts
 init_define_import_meta_env();
 var PROG2 = [
   { root: 38, fifth: 45, pad: [50, 53, 57], scale: [50, 53, 55, 57, 60, 62] },
@@ -8624,7 +8624,7 @@ function phrase2(cycles, rnd = Math.random) {
   return { notes: out.sort((a, b) => a.t - b.t), len: tc + 14 };
 }
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/music3.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/music3.ts
 init_define_import_meta_env();
 var SLOT = 0.7;
 var BAR = 6 * SLOT;
@@ -8729,7 +8729,7 @@ function phrase3(cycles, rnd = Math.random) {
   return { notes: out.sort((a, b) => a.t - b.t), len: tc + 14 };
 }
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/music4.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/music4.ts
 init_define_import_meta_env();
 var CHORD4 = 18;
 var PROG4 = [
@@ -8820,7 +8820,7 @@ function phrase4(cycles, rnd = Math.random) {
   return { notes: out.sort((a, b) => a.t - b.t), len: tc + 14 };
 }
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/music5.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/music5.ts
 init_define_import_meta_env();
 var CHORD5 = 14;
 var DESCIDA5 = [
@@ -8920,7 +8920,7 @@ function phrase5(rnd = Math.random) {
   return { notes: out.sort((a, b) => a.t - b.t), len: tf + 7.5 };
 }
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/music6.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/music6.ts
 init_define_import_meta_env();
 var ESCADA6 = [33, 40, 45, 48, 50, 52, 53, 55, 57, 59, 60, 62, 64, 65, 67, 69, 71, 72, 74, 76];
 function fileira6(i, n, chao) {
@@ -9012,7 +9012,7 @@ function volta6() {
   return { notes: out.sort((a, b) => a.t - b.t), len: tf + 13 };
 }
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/musicPrologo.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/musicPrologo.ts
 init_define_import_meta_env();
 function proPhrase(sec) {
   const out = [];
@@ -9252,7 +9252,7 @@ function proPhrase(sec) {
   return out;
 }
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/musicConto.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/musicConto.ts
 init_define_import_meta_env();
 var PULSO = 0.65;
 var TEMA = [[69, 1], [72, 1], [74, 2], [72, 1], [69, 1], [67, 2]];
@@ -10535,7 +10535,7 @@ function historia5(nome) {
   return null;
 }
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/gizConto5.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/gizConto5.ts
 init_define_import_meta_env();
 var MAOS5 = [
   { toque: [0.24, 0.86, 0.085, 2900], corre: [0.3, 0.7, 1600, 0.36] },
@@ -10586,7 +10586,7 @@ var GIZ5 = {
 };
 var TROCA5 = { 11: [5e3, 3], 12: [2e3, 4] };
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/musicEscrivao.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/musicEscrivao.ts
 init_define_import_meta_env();
 var ESC_MODO = {
   longe: { v: 0.72, verb: 1.35 },
@@ -10635,7 +10635,7 @@ function trechoEscrivao(i, modo, capitulo) {
   return out.sort((x, y) => x.t - y.t);
 }
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/audio.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/audio.ts
 var FONTES = ["queda", "canal", "rio", "brilho", "bica", "sopro"];
 var FONTE_VOL = { queda: 0.36, canal: 0.2, rio: 0.2, brilho: 0.18, bica: 0.36, sopro: 0.23 };
 var rand = (a, b) => a + Math.random() * (b - a);
@@ -11205,7 +11205,11 @@ var Sfx = class {
   loaded = 0;
   // quantos ARQUIVOS já estão prontos (para a barra da tela de carregamento); os instrumentos só se sabem depois de ler o índice
   filesDone = 0;
-  filesTotal = SFX_FILES.length + C4_FILES.length + 91;
+  filesTotal = SFX_FILES.length + 110;
+  // (DESIGN.md §317) O QUE A BARRA ESPERA: os efeitos e os instrumentos de sempre (a tela inicial, o prólogo, o capítulo 1). As gravações dos capítulos 4 a 7 e os
+  // instrumentos de um capítulo só vêm logo a seguir, por trás do jogo; quem abre um salvo da metade de baixo (`tudoJa`) espera por elas também, como antes
+  tudoJa = false;
+  chegouTudo = false;
   loadP = null;
   get state() {
     return this.ac ? this.ac.state : "sem-contexto";
@@ -11434,6 +11438,24 @@ var Sfx = class {
   }
   async loadAll() {
     const base2 = `${"/"}audio/`;
+    const tudoJa = this.tudoJa || !this.real;
+    const manP = fetch(`${base2}inst/manifest.json?v=${AUDIO_VERSION}`).then((r) => r.json()).catch(() => ({}));
+    const depois2 = INSTRUMENTS.filter((n) => this.real && n in CH_INST && !tudoJa);
+    const antes = INSTRUMENTS.filter((n) => !depois2.includes(n));
+    const c4 = () => Promise.all(
+      C4_FILES.map(async (n) => {
+        try {
+          const q = await fetch(`${base2}sfx/${n}.mp3?v=${AUDIO_VERSION}`);
+          if (q.ok) this.c4Raw.set(n, await q.arrayBuffer());
+        } catch {
+        }
+        if (tudoJa) this.filesDone++;
+      })
+    );
+    const insts = manP.then(async (man) => {
+      this.filesTotal = SFX_FILES.length + (tudoJa ? C4_FILES.length : 0) + antes.reduce((a, n) => a + (man[n]?.length ?? 0), 0);
+      await Promise.all(antes.map((n) => this.instrumento(base2, n, man[n] ?? [], true)));
+    });
     await Promise.all([
       ...SFX_FILES.map(async (n) => {
         const b = await this.decode(`${base2}sfx/${n}.mp3?v=${AUDIO_VERSION}`);
@@ -11441,15 +11463,7 @@ var Sfx = class {
         this.loaded++;
         this.filesDone++;
       }),
-      // (os do capítulo 4: só os bytes; decodificam quando o jogador chega à metade de baixo do mundo, `c4Tick`)
-      ...C4_FILES.map(async (n) => {
-        try {
-          const q = await fetch(`${base2}sfx/${n}.mp3?v=${AUDIO_VERSION}`);
-          if (q.ok) this.c4Raw.set(n, await q.arrayBuffer());
-        } catch {
-        }
-        this.filesDone++;
-      })
+      ...tudoJa ? [c4()] : []
     ]);
     if (!this.real) await this.c4Decode();
     const fe = this.buf.get("face_echo");
@@ -11459,42 +11473,45 @@ var Sfx = class {
       this.buf.set("face_echo_rev", r);
     }
     this.startLoops();
-    try {
-      const man = await (await fetch(`${base2}inst/manifest.json?v=${AUDIO_VERSION}`)).json();
-      this.filesTotal = SFX_FILES.length + C4_FILES.length + INSTRUMENTS.reduce((a, n) => a + (man[n]?.length ?? 0), 0);
-      for (const name of INSTRUMENTS) {
-        const notes = man[name] ?? [];
-        if (this.real && name in CH_INST) {
-          const raw = /* @__PURE__ */ new Map();
-          await Promise.all(
-            notes.map(async (m) => {
-              try {
-                const r = await fetch(`${base2}inst/${name}/${m}.mp3?v=${AUDIO_VERSION}`);
-                if (r.ok) raw.set(m, await r.arrayBuffer());
-              } catch {
-              }
-              this.filesDone++;
-            })
-          );
-          this.rawInst.set(name, raw);
-          this.loaded++;
-          if (this.ch2Want === CH_INST[name]) void this.ch2Decode(name, this.ch2Gen);
-          continue;
-        }
-        const inst = { notes, bufs: /* @__PURE__ */ new Map() };
-        await Promise.all(
-          notes.map(async (m) => {
-            const b = await this.decode(`${base2}inst/${name}/${m}.mp3?v=${AUDIO_VERSION}`);
-            if (b) inst.bufs.set(m, b);
-            this.filesDone++;
-          })
-        );
-        this.inst[name] = inst;
-        this.loaded++;
-      }
-    } catch {
-    }
+    await insts.catch(() => void 0);
     this.filesDone = this.filesTotal;
+    if (!tudoJa) {
+      const man = await manP;
+      await Promise.all(depois2.map((n) => this.instrumento(base2, n, man[n] ?? [], false)));
+      await c4();
+    }
+    this.chegouTudo = true;
+  }
+  // um instrumento inteiro. Os de um capítulo só (`CH_INST`) ficam em bytes e decodificam quando a música deles pede (`ch2Decode`)
+  async instrumento(base2, name, notes, conta) {
+    const url = (m) => `${base2}inst/${name}/${m}.mp3?v=${AUDIO_VERSION}`;
+    if (this.real && name in CH_INST) {
+      const raw = /* @__PURE__ */ new Map();
+      await Promise.all(
+        notes.map(async (m) => {
+          try {
+            const r = await fetch(url(m));
+            if (r.ok) raw.set(m, await r.arrayBuffer());
+          } catch {
+          }
+          if (conta) this.filesDone++;
+        })
+      );
+      this.rawInst.set(name, raw);
+      this.loaded++;
+      if (this.ch2Want === CH_INST[name]) void this.ch2Decode(name, this.ch2Gen);
+      return;
+    }
+    const inst = { notes, bufs: /* @__PURE__ */ new Map() };
+    await Promise.all(
+      notes.map(async (m) => {
+        const b = await this.decode(url(m));
+        if (b) inst.bufs.set(m, b);
+        if (conta) this.filesDone++;
+      })
+    );
+    this.inst[name] = inst;
+    this.loaded++;
   }
   // AS GRAVAÇÕES DO CAPÍTULO 4 (docs/cap4/som.md): decodificadas quando o jogador está numa sala do 4 em diante, ou na cabine que leva a elas (a
   // viagem dura ~11 s: chegam prontas), e soltas quando ele volta para cima. Nunca no quadro de um som: `sample` sem a gravação não toca nada
@@ -11506,7 +11523,7 @@ var Sfx = class {
   // (a altura da última bica: saindo de perto, ela some sem mudar de altura)
   c4Tick() {
     const want = !!this.vg || this.contoN > 0 || (this.amb.chapter ?? 1) >= 4 ? "tudo" : this.amb.deslizar ? "volta" : "";
-    if (want === this.c4On || !this.real || want && this.c4Raw.size < C4_FILES.length && this.filesDone < this.filesTotal) return;
+    if (want === this.c4On || !this.real || want && this.c4Raw.size < C4_FILES.length && !this.chegouTudo) return;
     if (want === "tudo" || want && !this.c4On) void this.c4Decode(want);
     else {
       this.c4On = "";
@@ -16076,7 +16093,7 @@ var Sfx = class {
   }
 };
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/audioRender.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/audioRender.ts
 async function renderAudio(secs, ops, sr = 48e3, dry = false) {
   const oac = new OfflineAudioContext(2, Math.ceil(secs * sr), sr);
   const s = new Sfx();
@@ -16302,7 +16319,7 @@ function wavB64(b) {
   return btoa(bin);
 }
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/rooms/c7som.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/rooms/c7som.ts
 var c7som_exports = {};
 __export(c7som_exports, {
   arDaDescida: () => arDaDescida,
@@ -16313,10 +16330,10 @@ __export(c7som_exports, {
 });
 init_define_import_meta_env();
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/node_modules/three/build/three.module.js
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/node_modules/three/build/three.module.js
 init_define_import_meta_env();
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/node_modules/three/build/three.core.js
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/node_modules/three/build/three.core.js
 init_define_import_meta_env();
 var REVISION = "187";
 var PCFShadowMap = 1;
@@ -25679,7 +25696,7 @@ if (typeof window !== "undefined") {
   }
 }
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/node_modules/three/build/three.module.js
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/node_modules/three/build/three.module.js
 var alphahash_fragment = "#ifdef USE_ALPHAHASH\n	if ( diffuseColor.a < getAlphaHashThreshold( vPosition ) ) discard;\n#endif";
 var alphahash_pars_fragment = "#ifdef USE_ALPHAHASH\n	const float ALPHA_HASH_SCALE = 0.05;\n	float hash2D( vec2 value ) {\n		return fract( 1.0e4 * sin( 17.0 * value.x + 0.1 * value.y ) * ( 0.1 + abs( sin( 13.0 * value.y + value.x ) ) ) );\n	}\n	float hash3D( vec3 value ) {\n		return hash2D( vec2( hash2D( value.xy ), value.z ) );\n	}\n	float getAlphaHashThreshold( vec3 position ) {\n		float maxDeriv = max(\n			length( dFdx( position.xyz ) ),\n			length( dFdy( position.xyz ) )\n		);\n		float pixScale = 1.0 / ( ALPHA_HASH_SCALE * maxDeriv );\n		vec2 pixScales = vec2(\n			exp2( floor( log2( pixScale ) ) ),\n			exp2( ceil( log2( pixScale ) ) )\n		);\n		vec2 alpha = vec2(\n			hash3D( floor( pixScales.x * position.xyz ) ),\n			hash3D( floor( pixScales.y * position.xyz ) )\n		);\n		float lerpFactor = fract( log2( pixScale ) );\n		float x = ( 1.0 - lerpFactor ) * alpha.x + lerpFactor * alpha.y;\n		float a = min( lerpFactor, 1.0 - lerpFactor );\n		vec3 cases = vec3(\n			x * x / ( 2.0 * a * ( 1.0 - a ) ),\n			( x - 0.5 * a ) / ( 1.0 - a ),\n			1.0 - ( ( 1.0 - x ) * ( 1.0 - x ) / ( 2.0 * a * ( 1.0 - a ) ) )\n		);\n		float threshold = ( x < ( 1.0 - a ) )\n			? ( ( x < a ) ? cases.x : cases.y )\n			: cases.z;\n		return clamp( threshold , 1.0e-6, 1.0 );\n	}\n#endif";
 var alphamap_fragment = "#ifdef USE_ALPHAMAP\n	diffuseColor.a *= texture2D( alphaMap, vAlphaMapUv ).g;\n#endif";
@@ -26975,10 +26992,10 @@ var DATA = new Uint16Array([
   1183
 ]);
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/fundo.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/fundo.ts
 init_define_import_meta_env();
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/book/font.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/book/font.ts
 init_define_import_meta_env();
 var COMPOSED = {};
 var add = (base2, list, acc) => [...list].forEach((c, i) => COMPOSED[c] = [base2[i] ?? base2[0], acc]);
@@ -26994,14 +27011,14 @@ add("c", "\xE7", "cedil");
 add("C", "\xC7", "cedil");
 add("u", "\xFC", "uml");
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/palettes.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/palettes.ts
 init_define_import_meta_env();
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/fx.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/fx.ts
 init_define_import_meta_env();
 var fxEye = new Vector3();
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/fundo.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/fundo.ts
 var FIXED = [
   // o FOGO
   "#5a1a10",
@@ -27110,22 +27127,22 @@ function glyphSeq(words) {
   return out;
 }
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/rooms/c7escrita.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/rooms/c7escrita.ts
 init_define_import_meta_env();
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/firefx.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/firefx.ts
 init_define_import_meta_env();
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/glyphcell.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/glyphcell.ts
 init_define_import_meta_env();
 var CELL = 96;
 var GLYPH_SIZE = CELL / 0.86 * 0.94;
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/rooms/c7escrita.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/rooms/c7escrita.ts
 var ss = MathUtils.smoothstep;
 var brancoEm = (d) => Math.pow(1 - ss(d, 21, 37), 1.5);
 
-// ../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/rooms/c7som.ts
+// ../../../../../../home/user/dungeon-depths/apps/sentenca/src/scene/rooms/c7som.ts
 var ss2 = MathUtils.smoothstep;
 var lerp2 = MathUtils.lerp;
 var CAMPOS = ["windTone", "air", "trickle", "trickleNear", "dripBase", "dripFar", "bigDrips", "verbLP", "sizeK", "nearK", "caverna"];

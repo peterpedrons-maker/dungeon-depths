@@ -25,7 +25,7 @@ export interface AosPoucosCtx {
   readonly realWorld: () => World;
 }
 
-// as salas da metade de cima com uma LUZ DE VERDADE só delas (a lua do Vestíbulo, a chama do nicho da Lousa, a da Galeria): entram logo na primeira leva. O número de
+// as salas com uma LUZ DE VERDADE só delas (em cima: a lua do Vestíbulo, a chama do nicho da Lousa, a da Galeria; embaixo: O Juiz): entram logo na primeira leva. O número de
 // luzes da cena faz parte dos programas da placa de vídeo: uma luz a mais no meio remontaria todos (§144)
 const COM_LUZ = [1, 2, 14, 110];
 

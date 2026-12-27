@@ -6,6 +6,8 @@ const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftsha
 const c = await b.newContext({ viewport: { width: 480, height: 270 } });
 const F = ['intro','caiu','dado','caderno','giz','fogo','dois','tres','cap1','peso','passagem1','eco','cap2','passagem2','cap3','troca','passagem3','cap4','fim4','deslizar'];
 await c.addInitScript((o) => { localStorage.setItem('mdd-slot1-meta', o.m); localStorage.setItem('mdd-slot1-progress', o.p); }, { m: JSON.stringify({ room: +sala, roomName: nome, x: 0, z: 0, feet: 0, yaw: 0, solvedHere: false, bonus: [], metade: +metade, fora: [], time: 1, chapter: 1, duro: true, done: [], face: 3, at: 1 }), p: JSON.stringify({ flags: Object.fromEntries(F.map((k) => [k, true])), burned: {} }) });
+if (process.env.SEMCSS) await c.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const e = document.createElement('style'); e.textContent = '*,*::before,*::after{animation:none!important;transition:none!important}'; document.head.append(e); }));
+if (process.env.SEMSOM) await c.addInitScript(() => { AudioContext.prototype.resume = () => new Promise(() => {}); });
 const p = await c.newPage(); const t0 = Date.now(); const rss = () => { try { const q = execSync("ps -eo rss,args | grep -v grep | grep -- '--type=renderer' | awk '{s+=$1} END{print int(s/1024)}'").toString().trim(); const g = execSync("ps -eo rss,args | grep -v grep | grep -- '--type=gpu' | awk '{s+=$1} END{print int(s/1024)}'").toString().trim(); return 'rss ' + q + ' gpu ' + g; } catch { return '?'; } };
 p.on('console', (m) => { if (/TMP|pronto/.test(m.text())) console.log(s() + 's', m.text().slice(0, 200), rss()); });
 const s = () => ((Date.now() - t0) / 1000).toFixed(0);

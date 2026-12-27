@@ -14271,5 +14271,7 @@ inicial mostra; o resto entra por trás. `?mundo=tudo` volta ao modo antigo (só
 - **De uma versão para a outra** (`public/sw.js`): sons e modelos ficam numa gaveta própria (`sentenca-midia`), com a versão de cada arquivo no endereço (`scene/modelo.ts`, `vite.config.ts`): uma
   atualização do jogo só baixa os que mudaram.
 - **Um erro velho apanhado no caminho:** no celular, a conta de que texturas são de que sala não se refazia ao trocar de metade (`vramZera`).
+- **Uma leva de cada vez na placa** (a `cerca` em `restoPasso`): cada leva de salas só segue quando a placa acabou a anterior, sem travar a página. Sem isso, num aparelho lento a metade de baixo
+  passava de 6 GB de memória enquanto carregava; com a cerca, 3,4 GB, no mesmo tempo (medido sem placa de vídeo).
 - **Sala nova com luz de verdade (SpotLight ou outra):** pô-la em `COM_LUZ` (`engine/aospoucos.ts`); em desenvolvimento, o console avisa.
 - **Conferido** por `tools/verify_carga.mjs` (as mesmas salas, corredores, malhas e luzes nos dois modos; jogador novo; salvo nas duas metades; toque).
