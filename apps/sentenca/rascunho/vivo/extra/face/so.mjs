@@ -5,7 +5,7 @@ const b = await chromium.launch({ channel: 'chromium', args: ['--use-gl=angle', 
 const p = await b.newPage({ viewport: { width: +w, height: +h }, hasTouch: toque, isMobile: toque }); p.on('pageerror', (e) => console.log('ERRO', e.message.slice(0, 300))); p.on('console', (m) => { if (m.text().includes('sem desenho 3D')) { console.log(m.text().slice(0, 400)); process.exit(1); } if (m.type() === 'error' || /THREE.*rror/.test(m.text())) console.log('CON', m.text().slice(0, 400)); });
 await p.goto(`http://127.0.0.1:5321/?ir=${sala}&titulo=0&intro=0&splash=0&lang=pt${q}`, { waitUntil: 'load' });
 await p.waitForFunction(() => window.__mdd?.boot?.().mode === 'play' && window.__mdd?.state?.(), null, { timeout: 100000 });
-await p.waitForTimeout(5000); const T = (n) => p.screenshot({ path: `${D}${w}_${n}.png` });
+await p.waitForTimeout(+(process.env.ESP || 5000)); const T = (n) => p.screenshot({ timeout: 90000, path: `${D}${w}_${n}.png` });
 const lin = () => p.evaluate(() => [...document.querySelectorAll('.facechip')].filter((e) => getComputedStyle(e).display !== 'none').map((e) => [e.className, ...[...e.querySelectorAll('.fc-item')].map((i) => { const r = i.getBoundingClientRect(); return [i.className, Math.round(r.x), Math.round(r.y), Math.round(r.width), getComputedStyle(i).opacity].join(' '); })]));
 for (const k of (process.env.KS || '1,2,3,4,5,6').split(',')) { await p.keyboard.press(String(k)); await p.waitForTimeout(900); await T(k); if (k === '2') console.log(JSON.stringify(await lin())); }
 await b.close(); process.exit(0);
