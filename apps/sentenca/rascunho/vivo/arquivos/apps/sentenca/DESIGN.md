@@ -14271,7 +14271,9 @@ inicial mostra; o resto entra por trás. `?mundo=tudo` volta ao modo antigo (só
 - **De uma versão para a outra** (`public/sw.js`): sons e modelos ficam numa gaveta própria (`sentenca-midia`), com a versão de cada arquivo no endereço (`scene/modelo.ts`, `vite.config.ts`): uma
   atualização do jogo só baixa os que mudaram.
 - **Um erro velho apanhado no caminho:** no celular, a conta de que texturas são de que sala não se refazia ao trocar de metade (`vramZera`).
-- **Uma leva de cada vez na placa** (a `cerca` em `restoPasso`): cada leva de salas só segue quando a placa acabou a anterior, sem travar a página. Sem isso, num aparelho lento a metade de baixo
-  passava de 6 GB de memória enquanto carregava; com a cerca, 3,4 GB, no mesmo tempo (medido sem placa de vídeo).
+- **Atrás da tela de carregamento, o fim é de uma vez** (`tudoDeUmaVez` em `engine/boot.ts`): com as salas montadas e os materiais prontos, um quadro só com o mundo inteiro (o `fullWarm` de sempre). Em
+  levas, cada uma esperava a placa: o preparo levava 103 s em vez de uns 50 (medido sem placa de vídeo). Na tela inicial continua uma sala por vez, e a seguinte espera a anterior sair da placa (`cerca`).
+- **Com tudo pronto, o mundo tapado deixa de ser pintado** (`tapado()`, depois de 3 quadros), e a barra e a frase da tela andam no relógio (até 1/4 s por quadro): num aparelho lento, a tela ficava mais
+  tempo do que o carregamento.
 - **Sala nova com luz de verdade (SpotLight ou outra):** pô-la em `COM_LUZ` (`engine/aospoucos.ts`); em desenvolvimento, o console avisa.
 - **Conferido** por `tools/verify_carga.mjs` (as mesmas salas, corredores, malhas e luzes nos dois modos; jogador novo; salvo nas duas metades; toque).
