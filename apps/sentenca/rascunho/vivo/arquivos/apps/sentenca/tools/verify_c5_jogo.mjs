@@ -1268,13 +1268,14 @@ async function s16() {
   await page.evaluate((i) => window.__mdd.placeIn(i, -13.9, -1.95, Math.PI / 2, 0, 24), i);
   await page.waitForTimeout(600);
   await foto('emcima');
+  const cima = await pes();
+  ok(cima > 23.5, `s16: no alto (${cima.toFixed(2)})`);
   await page.keyboard.down('w');
   // (com o capítulo 6 aberto o jogo segue direto; a tela «continua» do jogo que acaba no 5, `?cap6=0`, é do verify_c5_salvo)
   ok(!(await ate(() => !!document.querySelector('.done'), null, 6000)), 's16: nenhuma tela de fim, o jogo segue');
+  console.log(`  (seis segundos adiante, os pés a ${(await pes()).toFixed(2)})`);
   await page.keyboard.up('w');
-  await page.waitForTimeout(800);
   await foto('emcima2');
-  ok((await pes()) > 23.5, 's16: no alto');
   // o corredor 3→4 (x 74 na planta, 20,2 m a oeste da origem da sala), e por ele à beira, a pé
   const olha = (yaw) => page.evaluate((y) => window.__mdd.look(y, 0), yaw);
   await olha(Math.PI / 2);
