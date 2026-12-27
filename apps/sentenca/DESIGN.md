@@ -14329,4 +14329,6 @@ face só, o dado é o de sempre, em ouro. No PC, o aviso «recolher deixa o eco�
   quem já tem anotação leva um **visto** pequeno no canto (era um pontinho dourado, que parecia um dos pontos do símbolo).
 - O mesmo círculo na Cópia e nas Conversas; na bandeja de carimbos do mapa, onde não cabe um círculo, um risco vermelho por baixo. A região de toque não mudou.
 - A anotação mais comprida dela («acho que é acender») passava da margem: agora fica centrada.
-- **Os ícones das conquistas** (§319): o Pedro recusou a Trinca, a Quadra, a Quina e o Dado Cheio da 1ª folha; viraram faces do dado de pedra com gemas no lugar dos pontos.
+- **Os ícones das conquistas** (§319): o Pedro recusou a Trinca, a Quadra, a Quina e o Dado Cheio da 1ª folha; viraram faces do dado de pedra com gemas no lugar dos pontos. Depois (aprovados esses quatro): o
+  sininho do «Sem Sotaque» parecia o sino do «O Silêncio», e «Um Furo» e «A Casa Inteira» não se entendiam; viraram um balão de ouro com louros, a face do dado com uma gema só e a Casa de noite com as janelas acesas.
+- **Aprovado pelo Pedro (27/12):** o círculo de caneta e os vistos («ficou muito bom, muito melhor»).

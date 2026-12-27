@@ -585,9 +585,29 @@ function joia(dx, dy, r) {
   if (oct <= r + 2.05) return luz > 0 ? '#05040a' : null;
   return null;
 }
+// a mesma gema, grande (S12): a coroa tem dois andares de facetas e a mesa, três tons
+function joiona(dx, dy, r) {
+  const an = Math.atan2(dy, dx);
+  const k = Math.round(an / (Math.PI / 4));
+  const oct = Math.hypot(dx, dy) * Math.cos(an - (k * Math.PI) / 4);
+  const luz = (a) => Math.cos(a + Math.PI * 0.75);
+  const g = R.gema;
+  if (oct <= r * 0.52) { const t = (dx + dy) / r; return oct > r * 0.52 - 1 && luz((k * Math.PI) / 4) < 0.3 ? g[6] : t < -0.34 ? g[5] : t < -0.08 ? g[7] : t < 0.04 ? g[5] : t < 0.16 ? g[6] : t < 0.44 ? g[5] : g[4]; }
+  if (oct <= r) {
+    // (as facetas de dentro são triângulos com a base na mesa; as de fora, os pares entre eles)
+    const lado = Math.abs(an - (k * Math.PI) / 4) / (Math.PI / 8); // 0 = o meio da faceta, 1 = a quina
+    const u = (oct / r - 0.52) / 0.48;
+    const l = u < 1 - lado ? luz((k * Math.PI) / 4) : luz(an + (an > (k * Math.PI) / 4 ? 0.35 : -0.35)) - 0.22;
+    return g[l > 0.8 ? 6 : l > 0.2 ? 5 : l > -0.2 ? 4 : l > -0.75 ? 3 : 2];
+  }
+  const l = luz((k * Math.PI) / 4);
+  if (oct <= r + 2.2) return oct <= r + 1.1 ? (l > 0 ? R.ouro[3] : R.ouro[4]) : l > 0.5 ? R.ouro[6] : l > -0.5 ? R.ouro[4] : R.ouro[2];
+  if (oct <= r + 3.2) return l > 0 ? '#05040a' : null;
+  return null;
+}
 // a face de frente, enchendo a moldura: a pedra escura chanfrada, as cantoneiras de latão com o cravo, e os pontos [coluna, linha] de -1 a 1
 function face(a, rampa, pontos, o = {}) {
-  const { seed = 1, lx = 14, ly = 12, veio = 0 } = o;
+  const { seed = 1, lx = 14, ly = 12, veio = 0, grande = 0 } = o;
   a.cada((x, y) => {
     const d = Math.min(x - IN0, y - IN0, IN1 - x, IN1 - y);
     const claro = Math.min(x - IN0, y - IN0) <= Math.min(IN1 - x, IN1 - y);
@@ -598,10 +618,13 @@ function face(a, rampa, pontos, o = {}) {
     return rampa[clamp(Math.floor(v), 0, rampa.length - 1)];
   });
   const P = pontos.map(([i, j]) => [31.5 + i * 12, 31.5 + j * 12]);
+  if (grande) (a.luz(31.5, 31.5, 31, '#4fd0e2', 0.8, 6), a.luz(36, 36, 22, '#96f0f8', 0.4, 4), a.cada((i, j) => joiona(i - 31.5, j - 31.5, grande)), brilho(a, 23, 23, 2));
+  else {
   // a luz que sai de cada gema para a pedra: mais forte do lado oposto ao da luz, por onde ela atravessa
   for (const [x, y] of P) (a.luz(x + 1.5, y + 1.5, 13, '#4fd0e2', 0.75, 5), a.luz(x + 5, y + 5, 7, '#96f0f8', 0.5, 3));
   for (const [x, y] of P) a.cada((i, j) => joia(i - x, j - y, 6));
   for (const [x, y] of P) (a.px(x - 1.5, y - 2.5, '#ffffff'), a.px(x - 2.5, y - 1.5, '#ffffff'), a.px(x - 2.5, y - 2.5, '#ffffff'));
+  }
   // as cantoneiras
   const L = ['mhhhhhhhhk', 'hllllllllk', 'hlmmmmmmdk', 'hlmdkkkkk.', 'hlmkhk....', 'hlmkkk....', 'hlmk......', 'hlmk......', 'hldk......', 'kkkk......'];
   const pal = { h: R.ouro[5], l: R.ouro[4], m: R.ouro[3], d: R.ouro[2], k: '#0a0810' };
@@ -859,56 +882,50 @@ const ICONES = {
     glifo(a, gl('sentenca'), 32, 34, { s: 3, h: 5, r: 0.5, cor: '#f8a088', moldura: '#f8a088', sulco: '#5a0e1c' });
   },
 
-  // A Casa Inteira: o corte da rocha, com as salas todas acesas
+  // A Casa Inteira: a casa de fora, de noite, com todas as janelas e a porta acesas
+  // (o jeito das casas do prólogo: adobe, terraços em degraus, a faixa de dente de serra; NUNCA a forma de um cubo, que contaria a história)
   S11(a) {
-    a.cada((x, y) => ['#07070d', '#0d0e18', '#151726'][clamp(Math.floor(2.4 - (y - 7) / 26 + (bayer(x, y) - 0.5)), 0, 2)]);
-    const beira = (x, y) => { const n = (ruido(x / 5, y / 5, 4) - 0.5) * 5; return y > 11.5 + n * 0.4 && x > 8 + n * 0.5 + Math.max(0, y - 42) * 0.8 && x < 56 + n * 0.5 - Math.max(0, y - 42) * 0.8 && y < 56 + n * 0.2; };
-    a.cada((x, y) => {
-      if (!beira(x, y)) return beira(x + 1, y) || beira(x, y + 1) || beira(x - 1, y) || beira(x, y - 1) ? TINTA : null;
-      const b = !beira(x - 1, y) || !beira(x, y - 1);
-      return R.pedra[b ? 6 : clamp(Math.floor(2.6 + (ruido(x / 6, y / 1.7, 6) - 0.5) * 2 - (y - 12) / 40), 1, 4)];
-    });
-    // [x, y (chão), largura, altura, teto (a = arco, r = reto), cores (fundo, meio, luz), o que há nela]
-    const q = ['#8c3a18', '#d87c30', '#ffd070'];
-    const salas = [
-      [12, 24, 12, 8, 'r', ['#34607c', '#74aac4', '#e4f6fc'], 'poco'], [28, 23, 9, 7, 'a', q, 'fogo'], [41, 24, 11, 9, 'a', q, 'coluna'],
-      [11, 37, 9, 8, 'a', q, 'mesa'], [24, 37, 15, 10, 'a', ['#7a4418', '#c89038', '#ffe49a'], 'livros'], [43, 37, 10, 8, 'r', ['#40584e', '#7c9c8a', '#d8f0e0'], 'prato'],
-      [15, 48, 10, 8, 'a', ['#24407c', '#5c84cc', '#d0e4ff'], 'gente'], [29, 48, 9, 7, 'r', ['#1c5a3c', '#44a870', '#c8ffe0'], 'agua'], [41, 48, 8, 7, 'a', ['#40307c', '#7c68c4', '#dcd4ff'], 'coluna'],
-    ];
-    for (const [x, y, w, h] of [[23, 22, 6, 2], [36, 22, 6, 2], [46, 24, 2, 6], [38, 35, 6, 2], [19, 35, 6, 2], [16, 24, 2, 6], [24, 46, 6, 2], [37, 46, 5, 2], [33, 37, 2, 5], [31, 23, 2, 5], [21, 37, 0, 0]]) { a.rect(x, y, w, h, '#a8602c'); if (h === 2) a.rect(x, y, w, 1, '#5c2c18'); }
-    a.rect(16, 11, 4, 6, '#74aac4');
-    a.rect(17, 11, 2, 6, '#ffffff');
-    for (const [x, y, w, h, t, c, o] of salas) {
-      const den = (i, j) => i >= 0 && j >= 0 && i < w && j < h && !(t === 'a' && ((j === 0 && (i < 2 || i > w - 3)) || (j === 1 && (i < 1 || i > w - 2))));
-      for (let j = -1; j < h; j++) for (let i = -1; i <= w; i++) {
-        if (!den(i, j)) { if (den(i + 1, j) || den(i, j + 1) || den(i - 1, j)) a.px(x + i, y - h + j, j < 0 || i < 0 ? '#0d0b14' : '#0d0b14'); continue; }
-        const d = Math.hypot(i - w / 2 + 0.5, (j - h * 0.62) * 1.25) / (w * 0.5);
-        a.px(x + i, y - h + j, c[d < 0.42 ? 2 : d < 0.84 ? 1 : 0]);
+    a.cada((x, y) => ['#0e1638', '#182454', '#263a78', '#3a549c', '#5674bc'][clamp(Math.floor((y - 7) / 7.4 + (bayer(x, y) - 0.5) * 0.9), 0, 4)]);
+    for (const [x, y, c] of [[11, 11, 1], [17, 17, 0], [24, 10, 0], [52, 13, 1], [50, 20, 0], [54, 21, 0], [10, 22, 0], [28, 13, 1], [15, 23, 0]]) c ? brilho(a, x, y, 1, '#e8f0ff', '#7f9ae0') : a.px(x, y, '#a8bcec');
+    // a serra, e o chão
+    a.cada((x, y) => (y > 40 + Math.sin(x / 6) * 1.6 + Math.sin(x / 2.7) * 0.7 ? '#1a2450' : null));
+    a.cada((x, y) => (y >= 50 ? ['#07070f', '#0d0e1c', '#15172a', '#20223a'][clamp(Math.floor(3.4 - (y - 50) / 2.4 + (ruido(x / 4, y / 1.5, 3) - 0.5)), 0, 3)] : null));
+    // [x, topo, largura, tom]: a torre atrás, as alas, o corpo da frente
+    const corpos = [[34, 11, 12, 1], [9, 30, 14, 1], [42, 27, 13, 0], [19, 22, 25, 2]];
+    for (const [x, y, w, t] of corpos) {
+      for (let j = y; j < 51; j++) for (let i = x; i < x + w; i++) {
+        const v = 1.3 + t * 0.5 - (i - x) / w * 1.1 + (ruido(i / 4, j / 3, 5) - 0.5) * 1.1;
+        a.px(i, j, ['#0a0914', '#110f20', '#19162e', '#231f3e'][clamp(Math.floor(v), 0, 3)]);
       }
-      a.rect(x, y, w, 1, '#a09bac');
-      const [m, S] = [x + (w >> 1), '#1a1012'];
-      if (o === 'fogo') (a.rect(m - 1, y - 3, 3, 1, S), a.rect(m, y - 2, 1, 2, S), a.rect(m, y - 5, 1, 2, '#ff5a1f'));
-      if (o === 'coluna') for (const i of [2, w - 3]) a.rect(x + i, y - h + 2, 1, h - 2, S);
-      if (o === 'mesa') (a.rect(m - 2, y - 3, 5, 1, S), a.rect(m - 2, y - 2, 1, 2, S), a.rect(m + 2, y - 2, 1, 2, S));
-      if (o === 'livros') for (const i of [2, 3, 4, 10, 11, 12]) a.rect(x + i, y - 5 + (i % 2), 1, 5 - (i % 2), i % 3 ? '#7a2a18' : S);
-      if (o === 'prato') (a.rect(m, y - 5, 1, 5, S), a.rect(m - 3, y - 5, 7, 1, S), a.rect(m - 3, y - 3, 2, 1, S), a.rect(m + 2, y - 4, 2, 1, S));
-      if (o === 'gente') for (const i of [2, 5, 7]) (a.rect(x + i, y - 3, 1, 3, '#0a1430'), a.px(x + i, y - 4, '#ffffff'));
-      if (o === 'agua') a.rect(x, y - 1, w, 1, '#e4fff0');
+      for (let j = y; j < 51; j++) (a.px(x - 1, j, '#07060f'), a.px(x + w, j, '#07060f'));
+      // o parapeito do terraço, com a lua em cima, e a faixa
+      a.rect(x - 1, y - 2, w + 2, 2, '#2b2648');
+      a.rect(x - 1, y - 2, w + 2, 1, '#8fa4dc');
+      a.rect(x - 1, y - 3, w + 2, 1, '#07060f');
+      if (w > 12) for (let i = 0; i < w; i++) a.px(x + i, y + 1 + [0, 1, 2, 1][i % 4], '#4a4478');
     }
+    // as janelas e a porta: grandes, todas acesas
+    const luz = ['#fff6cc', '#ffdc7c', '#ffb23e', '#e87c24'];
+    const vao = (x, y, w, h, arco) => {
+      a.rect(x - 1, y - 1, w + 2, h + 2, '#07060f');
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+        if (arco && j < 2 && (i < 2 - j || i > w - 3 + j)) { a.px(x + i, y + j, '#141226'); continue; }
+        const d = Math.hypot((i - (w - 1) / 2) / w, (j - h * 0.62) / h);
+        a.px(x + i, y + j, luz[clamp(Math.floor(d * 5.4), 0, 3)]);
+      }
+      if (!arco) (a.rect(x + ((w - 1) >> 1) + 0, y, 1, h, '#7a3a14'), a.rect(x, y + ((h - 1) >> 1), w, 1, '#7a3a14'), a.rect(x - 1, y + h, w + 2, 1, '#c87830'));
+    };
+    const J = [[37, 12, 6, 6], [12, 36, 7, 7], [46, 33, 7, 7], [21, 27, 7, 7], [35, 27, 7, 7]];
+    for (const [x, y, w, h] of [...J, [27, 38, 9, 13]]) a.luz(x + w / 2, y + h / 2, w + 4, '#ff9a3c', 0.75, 4);
+    for (const [x, y, w, h] of J) vao(x, y, w, h);
+    vao(27, 38, 9, 13, true);
+    // a luz que sai da porta e desce o caminho
+    a.cada((x, y) => { if (y < 51) return null; const l = 4.5 + (y - 51) * 1.7; const u = Math.abs(x - 31); return u > l ? null : ['#7a3a14', '#c06a24', '#ffb23e', '#ffdc7c'][clamp(Math.floor(3.6 - (y - 51) * 0.5 - (u / l) * 1.3 + (bayer(x, y) - 0.5)), 0, 3)]; });
   },
 
-  // Um Furo: a primeira gema, encaixada no aro de latão
+  // Um Furo: a face do dado com o ponto do meio, uma gema só, grande e acesa
   S12(a) {
-    a.cada((x, y) => R.couro[clamp(Math.floor(2.7 - (x + y - 40) / 40 + (ruido(x / 5, y / 5, 2) - 0.5) * 1.8 + (ruido(x / 1.3, y / 1.3, 5) - 0.5) * 1), 0, 4)]);
-    a.luz(32, 32, 27, '#4fd0e2', 0.35, 5);
-    for (let k = 0; k < 40; k += 2) (a.px(12 + k, 11, '#c49468'), a.px(12 + k, 52, '#a07048'), a.px(11, 12 + k, '#c49468'), a.px(52, 12 + k, '#a07048'));
-    volumes(a, [
-      { m: 'ouro', f: menos(giraX(cilindro(19, 2.6, 1), Math.PI / 2), giraX(cilindro(15.6, 9), Math.PI / 2)) },
-      { m: 'ouro', f: uniao(...[0, 1, 2, 3].map((i) => { const [c, s] = [Math.cos(i * 1.571 + 0.785), Math.sin(i * 1.571 + 0.785)]; return capsula([c * 18, s * 18, 1], [c * 14, s * 14, 5.4], 1.7); })) },
-      { m: 'vao', f: em(caixa(16, 16, 1), 0, 0, -3) },
-      { m: 'gema', f: em(giraX(gemaGeo(15.4), Math.PI / 2 - 0.02), 0, 0, 0) },
-    ], mats({ ouro: { r: R.ouro, s: 0.8, g: 16 }, vao: { r: ['#04202e'] }, gema: { r: R.gema, lapida: 1, t: (x, y) => (Math.hypot(x, y) < 6.3 ? (x - y < -3 ? 0.2 : x - y > 4 ? -0.1 : 0) : 0) } }), { cx: 32, cy: 32, amb: 0.3 });
-    brilho(a, 26, 25, 3);
+    face(a, ['#070d0c', '#0f1b19', '#182a27', '#243b36', '#34514a', '#54766c', '#86a89c'], [], { seed: 17, lx: 16, ly: 12, grande: 13.5 });
   },
 
   // Par: a gema e o reflexo dela na água da cisterna
@@ -1168,22 +1185,48 @@ const ICONES = {
     volumes(a, [rolo(18.5), rolo(-18.5), pau(18.5), pau(-18.5)], mats({ papel: { r: R.papel, t: (x, y, z) => (ruido(x / 5, y, z) - 0.5) * 0.12 }, pau: { r: R.ouro, s: 0.5 } }), { cx: 31.5, cy: 31.5, amb: 0.3 });
   },
 
-  // Sem Sotaque: o sino de mão, de ouro, num toque limpo
+  // Sem Sotaque: a fala perfeita: um balão de ouro, com DIZER talhado, entre dois ramos de louro
   S25(a) {
-    parede(a, R.pedra, { claro: 2.2, lx: 30, ly: 26, r: 38 });
-    a.luz(32, 32, 30, '#f0c860', 0.55, 6);
-    // o som: os arcos dos dois lados, inteiros
-    for (const [r, c] of [[19, '#f0d880'], [23.5, '#a87a28']]) a.cada((x, y) => { const [dx, dy] = [x - 32, y - 38]; const d = Math.hypot(dx, dy); return Math.abs(d - r) < 0.62 && Math.abs(dy + 1) < r * 0.5 ? c : null; });
-    const perfil = [[13, -13], [11, -10.4], [9.4, -5], [8.4, 1], [6.8, 5.6], [3.6, 8], [0, 8.6]];
-    const t = (f) => em(giraZ(f, -0.22), 0, -3, 0);
-    volumes(a, [
-      { m: 'ouro', f: t(casca(perfil, 1.1)) },
-      { m: 'aro', f: t(uniao(em(toro(12.9, 1.4), 0, -13, 0), em(toro(9.8, 0.8), 0, -5.6, 0), em(toro(7.8, 0.7), 0, 4, 0))) },
-      { m: 'aro', f: t(em(cone(3, 1.8, 1, 0.3), 0, 10, 0)) },
-      { m: 'pau', f: t(uniao(em(cone(1.7, 2.5, 4.4, 0.5), 0, 15, 0), em(esfera(2.7), 0, 20, 0))) },
-      { m: 'aro', f: t(em(esfera(3), 1.6, -16, 0)) },
-    ], mats({ ouro: { r: R.ouro, s: 0.9, g: 18 }, aro: { r: R.ouro.slice(1), s: 0.6, g: 14 }, pau: { r: ['#2a120a', '#4e2414', '#7e3c1e', '#b0602e', '#dc944c', '#ffc888'], s: 0.4 } }), { cx: 32, cy: 33, pitch: 0.14, amb: 0.28 });
-    brilho(a, 26, 33, 3, '#ffffff', '#fff0a8');
+    parede(a, ['#0c0a14', '#171226', '#221a38', '#30254c', '#403264'], { claro: 3, lx: 31, ly: 26, r: 38, blocos: false });
+    a.luz(31.5, 28, 27, '#f0c860', 0.5, 6);
+    // os louros: cada ramo sobe do pé, em arco; as folhas aos pares, a de fora e a de dentro
+    const verde = ['#0a1a10', '#1d4a2a', '#3a7a3c', '#6cae4c', '#b4dc78'];
+    const folha = (x, y, an, l) => {
+      const [c, s] = [Math.cos(an), Math.sin(an)];
+      const den = (px, py, m) => { const u = (px - x) * c + (py - y) * s; const v = (py - y) * c - (px - x) * s; return u >= -m && u <= l + m && Math.abs(v) <= 0.25 + m + 1.9 * Math.sin(Math.PI * clamp(u / l) ** 0.8) ? [u, v] : null; };
+      a.cada((i, j) => (den(i, j, 0.75) ? verde[0] : null));
+      a.cada((i, j) => { const q = den(i, j, 0); if (!q) return null; const alto = q[1] * c - 0 < 0 === c > 0 || Math.abs(c) < 0.3 ? q[1] * (c >= 0 ? 1 : -1) < 0 : false; return Math.abs(q[1]) < 0.4 && q[0] < l * 0.75 ? verde[2] : alto ? verde[4] : verde[3 - (q[0] < l * 0.3 ? 1 : 0)]; });
+    };
+    for (const m of [-1, 1]) {
+      const P = (g) => [31.5 + m * Math.sin(g) * 20.2, 31 + Math.cos(g) * 20.2]; // (g = 0 embaixo, no pé; cresce para cima)
+      const pts = [];
+      for (let g = 0.08; g < 2.42; g += 0.12) pts.push(P(g));
+      a.tracos(pts, verde[1], 2);
+      for (let g = 0.36; g < 2.45; g += 0.345) {
+        const [x, y] = P(g);
+        const t = Math.atan2(-Math.sin(g), m * Math.cos(g)); // (a direção em que o ramo sobe)
+        folha(x, y, t + m * 0.62, 7);
+        if (g > 0.6) folha(x, y, t - m * 0.7, 6);
+      }
+      folha(...P(2.45), Math.atan2(-Math.sin(2.45), m * Math.cos(2.45)), 6);
+    }
+    // o laço que os prende
+    a.sprite(27, 48, ['.kk....kk.', 'krrk..krrk', 'krRrkkrRrk', '.krrwwrrk.', '..krRRrk..', '.krrkkrrk.', 'krrk..krrk', '.kk....kk.'], { k: '#16060a', r: '#d4404c', R: '#8c1a2c', w: '#ff9a8c' });
+    // o balão
+    const B = [[20, 15], [43, 15], [46, 18], [46, 35], [43, 38], [35, 38], [28, 45], [28, 38], [20, 38], [17, 35], [17, 18]];
+    const den = (x, y) => dentroPoli(B, x + 0.01, y + 0.01);
+    a.cada((x, y) => (!den(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1], [-1, -1]].some(([i, j]) => den(x + i, y + j)) ? '#140a06' : null));
+    a.cada((x, y) => {
+      if (!den(x, y)) return null;
+      if (!den(x - 1, y) || !den(x, y - 1)) return R.ouro[6];
+      if (!den(x + 1, y) || !den(x, y + 1)) return R.ouro[2];
+      if (!den(x - 2, y) || !den(x, y - 2)) return R.ouro[5];
+      if (!den(x + 2, y) || !den(x, y + 2)) return R.ouro[3];
+      const t = x + y - 48;
+      return t > -9 && t < -5 ? R.ouro[6] : t > -4 && t < -2 ? R.ouro[5] : t < 8 ? '#e4bc58' : R.ouro[4];
+    });
+    glifo(a, gl('dizer'), 29, 27, { s: 7, w: 2, r: 1.9, cor: '#4a2408', sulco: '#fff2b0' });
+    brilho(a, 43, 17, 2, '#ffffff', '#fff0a8');
   },
 
   // Pelo Menos Honesto: o dado olha para o lado, com a PERGUNTA no ar
