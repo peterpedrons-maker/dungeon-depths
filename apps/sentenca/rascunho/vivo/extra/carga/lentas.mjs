@@ -1,0 +1,20 @@
+// o que pesa em montar as salas: node lentas.mjs <porta> <metade> <indices...>  (monta cada uma sozinha no fim, com o perfil ligado)
+import { createRequire } from 'node:module'; import { execSync } from 'node:child_process';
+const { chromium } = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
+const [porta, met] = process.argv.slice(2);
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--mute-audio'] });
+const c = await b.newContext({ viewport: { width: 200, height: 120 } });
+const F = ['intro','caiu','dado','caderno','giz','fogo','dois','tres','cap1','peso','passagem1','eco','cap2','passagem2','cap3','troca','passagem3','cap4','fim4','deslizar'];
+await c.addInitScript((o) => { localStorage.setItem('mdd-slot1-meta', o.m); localStorage.setItem('mdd-slot1-progress', o.p); }, { m: JSON.stringify({ room: +met ? 75 : 20, roomName: +met ? 'Embaixo do Rio' : 'O Claustro do Vento', x: 0, z: 0, feet: 0, yaw: 0, solvedHere: false, bonus: [], metade: +met, fora: [], time: 1, chapter: 1, duro: true, done: [], face: 3, at: 1 }), p: JSON.stringify({ flags: Object.fromEntries(F.map((k) => [k, true])), burned: {} }) });
+const p = await c.newPage(); const cdp = await c.newCDPSession(p);
+await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 1000 }); await cdp.send('Profiler.start');
+await p.goto(`http://127.0.0.1:${porta}/?lang=pt&splash=0&aviso=0&mundo=tudo`, { waitUntil: 'domcontentloaded' });
+await p.waitForFunction(() => window.__mdd?.boot, undefined, { timeout: 60000 });
+const { profile } = await cdp.send('Profiler.stop');
+const id = new Map(profile.nodes.map((n) => [n.id, n])); const pai = new Map(); profile.nodes.forEach((n) => (n.children ?? []).forEach((k) => pai.set(k, n.id)));
+const nome = (n) => n.callFrame.functionName + ' ' + n.callFrame.url.split('/').pop().split('?')[0] + ':' + n.callFrame.lineNumber;
+const self = new Map(), tot = new Map(), porArq = new Map();
+profile.samples.forEach((x, i) => { const d = profile.timeDeltas[i]; let n = id.get(x); self.set(nome(n), (self.get(nome(n)) ?? 0) + d); const v = new Set(); let sala = ''; for (; n; n = id.get(pai.get(n.id))) { const k = nome(n); if (!v.has(k)) { v.add(k); tot.set(k, (tot.get(k) ?? 0) + d); } } });
+const top = (m, n, re) => [...m].filter(([k]) => !re || re.test(k)).sort((a, z) => z[1] - a[1]).slice(0, n).forEach(([k, v]) => console.log((v / 1e6).toFixed(2) + 's', k));
+console.log('— próprio'); top(self, 22); console.log('— com os filhos'); top(tot, 70, /\.(ts|js):/);
+process.exit(0);

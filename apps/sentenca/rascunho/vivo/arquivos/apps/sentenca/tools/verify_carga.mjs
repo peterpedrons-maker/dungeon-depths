@@ -17,11 +17,12 @@ const ok = (c, t) => {
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--mute-audio'] });
 const retrato = () => {
   const { rooms } = window.__mdd.three();
-  const cena = rooms[0].group.parent;
+  const cena = rooms.find((r) => r.group.parent).group.parent;
   let luzes = 0;
   cena.traverse((o) => o.isLight && luzes++);
   return {
     luzes,
+    sala: rooms[window.__mdd.boot().room]?.name.replace(/^Sala \d+ · /, ''),
     corredores: window.__mdd.connectors().map((c) => JSON.stringify(c)).sort(),
     salas: rooms.map((r) => {
       let malhas = 0;
@@ -43,6 +44,7 @@ const compara = (a, z, nome) => {
 const espera = (p, f, a, ms = 260000) => p.waitForFunction(f, a, { timeout: ms, polling: 150 });
 const abre = async (q, prepara, ctx = {}) => {
   const cx = await b.newContext({ viewport: { width: 480, height: 270 }, ...ctx });
+  await cx.addInitScript(() => localStorage.setItem('mdd-instalar', 'nunca'));
   if (prepara) await cx.addInitScript(prepara.f, prepara.a);
   const p = await cx.newPage();
   p.on('pageerror', (e) => ok(false, `erro na página: ${e.message.slice(0, 200)}`));
@@ -76,11 +78,11 @@ const novo = async (celular) => {
   await foto(p, `${celular ? 'cel' : 'novo'}_titulo`);
   await p.evaluate(() => (window.__mesma = 1));
   const n0 = await progs(p);
-  await p.getByText('Novo jogo', { exact: false }).first().click();
+  await p.getByText('Novo jogo', { exact: false }).first().click({ timeout: 150000 });
   await p.waitForTimeout(500);
   const t1 = Date.now();
   console.log('  o caderno antes de começar:', await p.evaluate(() => localStorage.getItem('mdd-slot1-diary')));
-  await p.getByText('Começar aqui').first().click();
+  await p.getByText('Começar aqui').first().click({ timeout: 150000 });
   await espera(p, () => window.__mdd.boot().mode === 'load', undefined, 40000).catch(async () => {
     await foto(p, 'novo_travou');
     ok(false, `${nome}: «Novo jogo» não abriu o carregamento`);
@@ -100,6 +102,15 @@ const novo = async (celular) => {
   await x.cx.close();
   return { z, mapa };
 };
+// os nomes das salas, pela ordem do jogo (src/story/roomnames.ts não os tem todos por número: pergunta-se ao jogo montado)
+const NOMES = JSON.parse(await (async () => {
+  if (so === 'novo' || so === 'celular') return '{}';
+  const x = await abre(so === 'baixo' ? 'titulo=0&intro=0&splash=0&ir=Pedra%20Solta' : 'titulo=0&intro=0&splash=0');
+  await espera(x.p, () => window.__mdd?.three);
+  const r = await x.p.evaluate(() => JSON.stringify(window.__mdd.three().rooms.map((r) => r.name.replace(/^Sala \d+ · /, ''))));
+  await x.cx.close();
+  return r;
+})());
 const salvo = (sala, nome, metade, prog) => ({
   f: (o) => {
     if (localStorage.getItem('teste-posto')) return;
@@ -107,8 +118,9 @@ const salvo = (sala, nome, metade, prog) => ({
     localStorage.setItem('mdd-slot', '1');
     localStorage.setItem('mdd-slot1-meta', o.meta);
     localStorage.setItem('mdd-slot1-progress', o.prog);
+    localStorage.setItem('mdd-slot1-quiz', o.quiz);
   },
-  a: { meta: JSON.stringify({ room: sala, roomName: nome, x: null, z: null, feet: 0, yaw: 0, solvedHere: false, bonus: [], metade, fora: [], time: 100, chapter: 1, duro: true, done: [], face: 3, at: Date.now() }), prog: JSON.stringify(prog) },
+  a: { meta: JSON.stringify({ room: sala, roomName: nome, x: 0, z: 0, feet: 0, yaw: 0, solvedHere: false, bonus: [], metade, fora: [], time: 100, chapter: 1, duro: true, done: [], face: 3, at: Date.now() }), prog: JSON.stringify({ flags: Object.fromEntries(prog.map((k) => [k, true])), burned: {} }), quiz: JSON.stringify(Object.fromEntries(Array.from({ length: 40 }, (_, k) => [`q${k}`, { tries: 1, ok: true, wait: false }]))) },
 });
 const continua = async (nome, sv, sala) => {
   const x = await abre('splash=0&aviso=0', sv);
@@ -118,7 +130,7 @@ const continua = async (nome, sv, sala) => {
   console.log(`  ${nome}: a tela inicial em ${x.t()} s`, JSON.stringify(b0.resto));
   await p.waitForTimeout(1500);
   await foto(p, `${sala}_titulo`);
-  await p.getByText('Continuar', { exact: false }).first().click();
+  await p.getByText('Continuar', { exact: false }).first().click({ timeout: 150000 });
   const t1 = Date.now();
   await espera(p, () => window.__mdd.boot().mode === 'play');
   const q = await p.evaluate(() => ({ sala: window.__mdd.state?.()?.room ?? null, r: window.__mdd.boot().resto }));
@@ -139,15 +151,20 @@ if (!so || so === 'novo') {
   compara(a, n.z, 'de cima');
 }
 if (!so || so === 'celular') await novo(true);
-const FLAGS = ['intro', 'dado', 'giz', 'fogo', 'dois', 'tres', 'escrivao', 'cap1', 'peso', 'eco', 'cap2', 'cap3', 'troca'];
+const FLAGS = ['intro', 'caiu', 'dado', 'caderno', 'giz', 'fogo', 'dois', 'tres', 'cap1', 'peso', 'passagem1', 'eco', 'cap2', 'passagem2', 'cap3', 'troca', 'passagem3', 'cap4', 'fim4', 'deslizar'];
 if (!so || so === 'cima') {
-  const { z, feitas } = await continua('salvo na 41ª sala', salvo(40, 'A Balança que Fala', 0, FLAGS), 40);
+  const { z, feitas } = await continua('salvo na 41ª sala', salvo(40, NOMES[40], 0, FLAGS), 40);
   ok(z.salas.filter((s) => s.endsWith('montada')).length > 50, 'salvo na 41ª sala: a metade de cima inteira');
   const nao = feitas.slice(0, 40).map((f, i) => [i, f]).filter(([, f]) => f === false).length;
   console.log(`  as salas de antes que não se dizem resolvidas: ${nao}; adiante, resolvidas: ${feitas.slice(41).filter(Boolean).length}`);
 }
+if (!so || so === 'trocado') {
+  // um salvo de quando a sala tinha outro número: o nome manda, e o mundo monta-se todo de uma vez
+  const { z } = await continua('salvo com o número antigo', salvo(39, NOMES[40], 0, FLAGS), 41);
+  ok(z.sala === NOMES[40], `salvo com o número antigo: acorda na sala do nome («${z.sala}», «${NOMES[40]}»)`);
+}
 if (!so || so === 'baixo') {
-  const sv = salvo(75, '', 1, FLAGS);
+  const sv = salvo(75, NOMES[75], 1, FLAGS);
   const [a, n] = await Promise.all([deUmaVez('splash=0&aviso=0&mundo=tudo', sv), continua('salvo na metade de baixo', sv, 75)]);
   compara(a, n.z, 'de baixo');
 }

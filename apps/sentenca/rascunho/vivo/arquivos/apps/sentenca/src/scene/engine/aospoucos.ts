@@ -27,7 +27,7 @@ export interface AosPoucosCtx {
 
 // as salas da metade de cima com uma LUZ DE VERDADE só delas (a lua do Vestíbulo, a chama do nicho da Lousa, a da Galeria): entram logo na primeira leva. O número de
 // luzes da cena faz parte dos programas da placa de vídeo: uma luz a mais no meio remontaria todos (§144)
-const COM_LUZ = [1, 2, 14];
+const COM_LUZ = [1, 2, 14, 110];
 
 export function createAosPoucos(cx: AosPoucosCtx) {
   let fila: number[] = [];
@@ -47,7 +47,7 @@ export function createAosPoucos(cx: AosPoucosCtx) {
         if (p.a === nome) s.add(idx(p.b));
         if (p.b === nome) s.add(idx(p.a));
       }
-    if (mundo.metade === 0) COM_LUZ.forEach((i) => s.add(i));
+    COM_LUZ.forEach((i) => s.add(i)); // (as da outra metade caem logo abaixo)
     const ja = new Set([...s].filter((i) => daqui.includes(i)));
     fila = daqui.filter((i) => !ja.has(i)).sort((a, b) => Math.abs(a - k) - Math.abs(b - k));
     total = fila.length;
@@ -70,9 +70,11 @@ export function createAosPoucos(cx: AosPoucosCtx) {
       }
       if (!cx.ehFantasma(cx.rooms[i])) return true;
       try {
+        const t0 = performance.now();
         cx.montaSala(i);
         cx.emEspera(i);
         if (import.meta.env.DEV && luzes(cx.rooms[i].group)) console.warn(`[mundo aos poucos] a sala ${i} tem uma luz de verdade: ponha-a em COM_LUZ (engine/aospoucos.ts)`); // i18n-ok
+        if (import.meta.env.DEV && performance.now() - t0 > 700) console.info(`[mundo aos poucos] a sala ${i} levou ${Math.round(performance.now() - t0)} ms`); // i18n-ok
         aoChegar?.(i);
       } catch (e) {
         console.error('[mundo aos poucos] a sala não montou:', i, e); // i18n-ok

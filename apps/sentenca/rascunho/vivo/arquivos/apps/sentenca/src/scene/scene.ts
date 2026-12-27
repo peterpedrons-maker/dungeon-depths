@@ -1405,6 +1405,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     mundo.metade = m?.metade === 1 && METADES[1].length > 0 && progress.has('intro') && progress.has('cap1') ? 1 : 0;
   }
   let lugarDoMundo = 0;
+  let mundoTodo = false;
   // (§317) pela tela inicial, ou pela de carregamento: primeiro só o lugar que se vê; o resto entra aos poucos. Os testes e os links montam tudo aqui
   const AOS_POUCOS = (opts.title || opts.load) && !IR && !JUIZ && !BENCH && !LAB && !VITRINE && PLANTA_ON && new URLSearchParams(location.search).get('mundo') !== 'tudo';
   if (AOS_POUCOS) {
@@ -1413,6 +1414,9 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
     const k = progress.has(opts.title ? 'cap1' : 'intro') && m && (m.metade ?? 0) === mundo.metade && Number.isFinite(m.room) && metadeDe(m.room) === mundo.metade && m.room >= 0 && m.room < SALAS.length ? m.room : METADES[0].length * mundo.metade;
     buildWorld(aosPoucos.primeiras(k));
     lugarDoMundo = k;
+    // (um salvo de quando as salas tinham outros números: a tela inicial e o carregar procuram a sala pelo NOME, e a certa pode não estar na primeira leva: monta-se tudo já, como antes)
+    const nu = (n: unknown) => String(n ?? '').replace(/^Sala \d+ · /, '');
+    if (m?.roomName && k === m.room && nu(rooms[k]?.name) !== nu(m.roomName)) mundoTodo = true;
   } else buildWorld();
   scene.updateMatrixWorld(true); // (todas as salas com a posição certa uma vez; depois só as ativas: `updateWorld`)
   scene.matrixWorldAutoUpdate = false;
@@ -1694,6 +1698,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions = {}):
   let cullOn = true; // (testes: __mdd.cull(false) desliga, para comparar)
   // ── O LAÇO (engine/frame.ts) ──
   const { cineStats, loop } = createFrame(cx);
+  if (mundoTodo) aosPoucos.agora();
   raf = requestAnimationFrame(loop);
   // (DESIGN.md §148) o que o relatório de erro conta: a sala, o capítulo, o que estava acontecendo e o perfil de imagem (lido só na hora dele)
   reports.attach(() => {
