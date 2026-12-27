@@ -920,13 +920,17 @@ export function createBoot(cx: BootCtx) {
       cx.aosPoucos.passo();
     } else if (fase === 'texturas') {
       // (atrás da tela de carregamento, o quadro de cada leva de salas sobe as texturas e acaba os materiais ele mesmo, tudo de uma vez: esperar por eles em separado só somava)
-      if (cx.mode === 'load') fase = 'quadros';
-      else if (texQueue.length) tPasso = agora;
+      if (texQueue.length) tPasso = agora;
       else if (jobs === 0 || agora - tPasso > 8000) fase = 'quadros';
       return false;
     } else {
-      const gs = quadros.splice(-(cx.mode !== 'load' ? 1 : folga > 200 ? 30 : 6)).reverse(); // (atrás da tela de carregamento, várias salas por quadro)
-      if (gs.length) quadroDe(gs);
+      const gs = quadros.splice(-(cx.mode !== 'load' ? 1 : 6)).reverse(); // (atrás da tela de carregamento, várias salas por quadro)
+      if (gs.length) {
+        quadroDe(gs);
+        // (e espera que a placa as receba: sem isto, as texturas de dezenas de salas ficavam na fila entre o jogo e a placa, e a memória passava de 6 GB na metade de baixo)
+        cx.renderer.getContext().getError();
+        { const mm = (performance as unknown as { memory: { usedJSHeapSize: number } }).memory; console.info(`TMP ${gs.map((g) => cx.rooms.findIndex((r) => r.group === g)).join(',')} ${Math.round(performance.now() - agora)}ms tex ${cx.renderer.info.memory.textures} prog ${cx.renderer.info.programs?.length} heap ${Math.round(mm.usedJSHeapSize / 1e6)} fila ${texQueue.length}`); }
+      }
       else fase = 'pronto';
       tPasso = performance.now();
       if (import.meta.env.DEV && fase === 'pronto') console.info(`[mundo aos poucos] pronto ${Math.round(performance.now())} ms depois de a página abrir`); // i18n-ok

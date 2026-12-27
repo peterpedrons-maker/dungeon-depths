@@ -165,7 +165,9 @@ if (!so || so === 'trocado') {
 }
 if (!so || so === 'baixo') {
   const sv = salvo(75, NOMES[75], 1, FLAGS);
-  const [a, n] = await Promise.all([deUmaVez('splash=0&aviso=0&mundo=tudo', sv), continua('salvo na metade de baixo', sv, 75)]);
+  // (um de cada vez: os dois juntos não cabem na memória desta máquina)
+  const a = await deUmaVez('splash=0&aviso=0&mundo=tudo', sv);
+  const n = await continua('salvo na metade de baixo', sv, 75);
   compara(a, n.z, 'de baixo');
 }
 await b.close();
